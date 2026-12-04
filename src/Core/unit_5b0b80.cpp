@@ -302,14 +302,20 @@ void CMatrix::SetTranslate(float a0, float a1, float a2) {
 }
 
 // 0x5b13d0
-void CMatrix::SetTranslateOnly(float a0, float a1, float a2) { pos.x = a0; pos.y = a1; pos.z = a2; }
+void CMatrix::SetTranslateOnly(float a0, float a1, float a2) {
+    pos.x = a0;
+    pos.y = a1;
+    pos.z = a2;
+}
 
 // Every row, including translation, is rotated about Y.
 // 0x5b14e0
 void CMatrix::Func_5b14e0(float a) {
     float c = (float)cos(a);
     float s = (float)sin(a);
-    struct { float rx, rz, ux, uz, ax, az, px, pz; } rotated;
+    struct {
+        float rx, rz, ux, uz, ax, az, px, pz;
+    } rotated;
     rotated.rx = right.x * c + s * right.z;
     rotated.rz = right.z * c - right.x * s;
     rotated.ux = c * up.x + up.z * s;
@@ -367,23 +373,19 @@ void CMatrix::Func_5b16b0(float x, float y, float z) {
     CVector newRight = {
         yx * right.y + xx * right.x + zx * right.z,
         yy * right.y + xy * right.x + zy * right.z,
-        sx * right.y + xz * right.x + zz * right.z
-    };
+        sx * right.y + xz * right.x + zz * right.z};
     CVector newUp = {
         yx * up.y + xx * up.x + zx * up.z,
         yy * up.y + xy * up.x + zy * up.z,
-        sx * up.y + xz * up.x + zz * up.z
-    };
+        sx * up.y + xz * up.x + zz * up.z};
     CVector newAt = {
         xx * at.x + yx * at.y + zx * at.z,
         xy * at.x + yy * at.y + zy * at.z,
-        xz * at.x + sx * at.y + zz * at.z
-    };
+        xz * at.x + sx * at.y + zz * at.z};
     CVector newPos = {
         yx * pos.y + xx * pos.x + zx * pos.z,
         yy * pos.y + xy * pos.x + zy * pos.z,
-        sx * pos.y + xz * pos.x + zz * pos.z
-    };
+        sx * pos.y + xz * pos.x + zz * pos.z};
     right = newRight;
     up = newUp;
     at = newAt;
@@ -455,10 +457,10 @@ CMatrix* InvertMatrix(CMatrix* m, CMatrix* out) {
 
 // position plus the right and up rows scaled to signed bytes (* 127)
 struct CCompressedMatrix_5b1 {
-    void Compress(CMatrix* m);   // 0x5b1d30
-    CVector pos;                 // +0x0
-    signed char right[3];        // +0xc
-    signed char up[3];           // +0xf
+    void Compress(CMatrix* m); // 0x5b1d30
+    CVector pos;               // +0x0
+    signed char right[3];      // +0xc
+    signed char up[3];         // +0xf
 };
 // 0x5b1d30
 void CCompressedMatrix_5b1::Compress(CMatrix* m) {
@@ -760,13 +762,13 @@ CMatrix::CMatrix(float* rw, bool owns) {
 // quaternion (x, y, z, w) from the rotation part of a matrix (m[0..10], rows of 4)
 struct CQuaternion_5b2 {
     void Set(const float* m);
-    void Get(float* m); // 0x5b27a0
-    void Func_5b2930(const float* m); // 0x5b2930
-    void Func_5b2d00(float rx, float ry, float rz); // 0x5b2d00
-    void SetAxisAngle(CVector* axis, float angle); // 0x5b2e20
-    void Func_5b2e80(float* rx, float* ry, float* rz); // 0x5b2e80
-    void GetAxisAngle(CVector* axis, float* angle); // 0x5b2f90
-    void SlerpWithComputedTheta(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float t); // 0x5b3110
+    void Get(float* m);                                                                                      // 0x5b27a0
+    void Func_5b2930(const float* m);                                                                        // 0x5b2930
+    void Func_5b2d00(float rx, float ry, float rz);                                                          // 0x5b2d00
+    void SetAxisAngle(CVector* axis, float angle);                                                           // 0x5b2e20
+    void Func_5b2e80(float* rx, float* ry, float* rz);                                                       // 0x5b2e80
+    void GetAxisAngle(CVector* axis, float* angle);                                                          // 0x5b2f90
+    void SlerpWithComputedTheta(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float t);                // 0x5b3110
     void Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float theta, float invSinTheta, float t); // 0x5b2ff0
     float x, y, z, w;
 };
@@ -1070,7 +1072,7 @@ int Func_5b34b0(unsigned char a0) { return g_943410[a0]; }
 extern float g_943408; // 0x943408
 // 0x89b510 target: ??__Eg_c40eec@@YAXXZ
 float g_c40eec = g_943408 * 10.0; // 0xc40eec
-extern float g_9434d0; // 0x9434d0
+extern float g_9434d0;            // 0x9434d0
 // 0x89b530 target: ??__Eg_c412f0@@YAXXZ
 float g_c412f0 = g_9434d0 * 10.0; // 0xc412f0
 
@@ -1097,18 +1099,16 @@ void CMatrix::Func_5b13f0(float angle) {
     pos.z = t[7];
 }
 
-
-
 // Field offsets follow the original object layout.
 class CBulkView_5b0b80 {
 public:
     void Func_5b1ab0(float param_2, float param_3, float param_4);
-    void Func_5b22d0(float *param_2);
+    void Func_5b22d0(float* param_2);
 };
 
 // 0x5b1ab0
 void CBulkView_5b0b80::Func_5b1ab0(float param_2, float param_3, float param_4) {
-    float *param_1 = (float *)this;
+    float* param_1 = (float*)this;
     float fVar1;
     float fVar2;
     float fVar3;
@@ -1129,8 +1129,8 @@ void CBulkView_5b0b80::Func_5b1ab0(float param_2, float param_3, float param_4) 
 }
 
 // 0x5b22d0
-void CBulkView_5b0b80::Func_5b22d0(float *param_2) {
-    float *param_1 = (float *)this;
+void CBulkView_5b0b80::Func_5b22d0(float* param_2) {
+    float* param_1 = (float*)this;
     float fVar1;
     float fVar2;
     float fVar3;
@@ -1175,37 +1175,37 @@ void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
     char cVar2;
 
     cVar2 = (char)param_3;
-    if ((*(unsigned int *)(param_2 + 0x5b4) & 0xf) != (param_1 & 0xf)) {
-      *(unsigned int *)(param_2 + 0x5b4) = *(unsigned int *)(param_2 + 0x5b4) & 0xfffffff0 | param_1 & 0xf;
-      ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(0), (char)(cVar2));
+    if ((*(unsigned int*)(param_2 + 0x5b4) & 0xf) != (param_1 & 0xf)) {
+        *(unsigned int*)(param_2 + 0x5b4) = *(unsigned int*)(param_2 + 0x5b4) & 0xfffffff0 | param_1 & 0xf;
+        ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(0), (char)(cVar2));
     }
-    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf0) {
-      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0);
-      ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(1), (char)(cVar2));
+        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0);
+        ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(1), (char)(cVar2));
     }
-    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf00) {
-      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf00);
+        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf00);
     }
-    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf000) {
-      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf000);
+        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf000);
     }
-    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf0000) {
-      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0000);
-      ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(4), (char)(cVar2));
+        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0000);
+        ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(4), (char)(cVar2));
     }
-    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf00000) {
-      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf00000);
-      ((CTypedBulkCall_6df8c0*)(param_2))->Call((unsigned int)(5), (char)(cVar2));
+        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf00000);
+        ((CTypedBulkCall_6df8c0*)(param_2))->Call((unsigned int)(5), (char)(cVar2));
     }
-    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf000000) {
-      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf000000);
-      ((CTypedBulkCall_6df8c0*)(param_2))->Call((unsigned int)(6), (char)(cVar2));
+        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf000000);
+        ((CTypedBulkCall_6df8c0*)(param_2))->Call((unsigned int)(6), (char)(cVar2));
     }
     return;
 }
@@ -1214,25 +1214,25 @@ class CCastBulkCall_5b1920 {
 public:
     void Call(); // 0x5b1920
 };
-extern double gCastDraft_8a3480; // 0x8a3480
-void * CastBulkCall_5b3220(float *, float *, float *); // 0x5b3220
+extern double gCastDraft_8a3480;                   // 0x8a3480
+void* CastBulkCall_5b3220(float*, float*, float*); // 0x5b3220
 
 // Field offsets follow the original object layout.
 class CCastBulkView_5b0b80 {
 public:
-    void Func_5b1c60(float *param_2);
+    void Func_5b1c60(float* param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xc];
-    char field_c;         // +0xc
+    char field_c; // +0xc
     char pad_d[0x3];
-    char field_10;        // +0x10
+    char field_10; // +0x10
 };
 
 // 0x5b1c60
-void CCastBulkView_5b0b80::Func_5b1c60(float *param_2) {
-    float *param_1 = (float *)this;
-    float *pfVar2;
-    unsigned char local_20 [12];
+void CCastBulkView_5b0b80::Func_5b1c60(float* param_2) {
+    float* param_1 = (float*)this;
+    float* pfVar2;
+    unsigned char local_20[12];
     float local_14;
     float local_10;
     float local_c;
@@ -1240,12 +1240,12 @@ void CCastBulkView_5b0b80::Func_5b1c60(float *param_2) {
 
     local_8 = (int)this->field_c;
     *param_2 = (float)local_8 / 127.0;
-    param_2[1] = (float)(int)*(char *)((intptr_t)param_1 + 0xd) / 127.0;
-    param_2[2] = (float)(int)*(char *)((intptr_t)param_1 + 0xe) / 127.0;
-    param_2[4] = (float)(int)*(char *)((intptr_t)param_1 + 0xf) / 127.0;
+    param_2[1] = (float)(int)*(char*)((intptr_t)param_1 + 0xd) / 127.0;
+    param_2[2] = (float)(int)*(char*)((intptr_t)param_1 + 0xe) / 127.0;
+    param_2[4] = (float)(int)*(char*)((intptr_t)param_1 + 0xf) / 127.0;
     param_2[5] = (float)(int)this->field_10 / 127.0;
-    param_2[6] = (float)(int)*(char *)((intptr_t)param_1 + 0x11) / 127.0;
-    pfVar2 = reinterpret_cast<float *>(CastBulkCall_5b3220((float *)(local_20), (float *)(param_2), (float *)(param_2 + 4)));
+    param_2[6] = (float)(int)*(char*)((intptr_t)param_1 + 0x11) / 127.0;
+    pfVar2 = reinterpret_cast<float*>(CastBulkCall_5b3220((float*)(local_20), (float*)(param_2), (float*)(param_2 + 4)));
     local_14 = *pfVar2;
     local_10 = pfVar2[1];
     local_c = pfVar2[2];

@@ -28,10 +28,12 @@ CTaskGangHassleVehicle::CTaskGangHassleVehicle(CReferenced* veh, int unused, cha
 // 0x688360
 int CTaskGangHassleVehicle::GetTaskType() { return 1205; }
 
-struct CVehicleSeat_688 { void Func_70dd60(int seat, bool taken); }; // 0x70dd60 bit `seat` of +0x51b set (else toggled)
-extern const char g_8baa88_688[];             // 0x8baa88 "gangs"
-int GetAnimBlockIndex(const char* name);  // 0x4ddac0
-void RemoveAnimBlockRef(int i);           // 0x4de160
+struct CVehicleSeat_688 {
+    void Func_70dd60(int seat, bool taken);
+}; // 0x70dd60 bit `seat` of +0x51b set (else toggled)
+extern const char g_8baa88_688[];        // 0x8baa88 "gangs"
+int GetAnimBlockIndex(const char* name); // 0x4ddac0
+void RemoveAnimBlockRef(int i);          // 0x4de160
 // 0x688370
 CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
     if (field_10) {
@@ -54,7 +56,9 @@ CTask* CTaskGangHassleVehicle::Clone() { return new CTaskGangHassleVehicle(field
 extern float g_9484d4; // 0x9484d4 1.0
 extern int g_8ba7a4;   // 0x8ba7a4 (999999)
 extern int g_8ba7a8;   // 0x8ba7a8 (1000)
-struct CTrackEntityInit_688 { CTrackEntityInit_688(CReferenced* e, CVector off, char a, int b, float r1, float r2, char c); }; // 0x687b20 CTaskComplexTrackEntity (0x58)
+struct CTrackEntityInit_688 {
+    CTrackEntityInit_688(CReferenced* e, CVector off, char a, int b, float r1, float r2, char c);
+}; // 0x687b20 CTaskComplexTrackEntity (0x58)
 // slot 8: none while fleeing (0x38f) or without the vehicle; the vehicle's health (+0x4c0) under 250:
 // flee it; else track it at +0x24 unless already at 0x4bc / 0x39d
 // 0x6884c0
@@ -71,11 +75,15 @@ void* CTaskGangHassleVehicle::CreateNextSubTask(void* p) {
     return m ? (void*)::new (m) CTrackEntityInit_688(field_10, field_24, 1, -1, 10.0f, 40.0f, 1) : 0;
 }
 
-struct CVehicleSeatFree_688 { int Func_70dd10(); };        // 0x70dd10 a free seat (-1: none)
-extern CBaseModelInfo* gModelInfos[];                             // 0xb12818
-int RandomRange(int lo, int hi);                        // 0x407320
-extern unsigned gTimeMs;                               // 0xc0fd74 game time (ms)
-struct CLeaveCarInit_688 { CLeaveCarInit_688(void* veh, int a, int b, char c, char d); }; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
+struct CVehicleSeatFree_688 {
+    int Func_70dd10();
+}; // 0x70dd10 a free seat (-1: none)
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
+int RandomRange(int lo, int hi);      // 0x407320
+extern unsigned gTimeMs;              // 0xc0fd74 game time (ms)
+struct CLeaveCarInit_688 {
+    CLeaveCarInit_688(void* veh, int a, int b, char c, char d);
+}; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
 // slot 9: notes the driver (+0x460); only for vehicles at most 4 x 8 (the col model's box), with a free
 // seat (taken); a timer of 150-250 s; a leave car first when in one, else slot 8
 // 0x68dea0
@@ -86,7 +94,7 @@ void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
     field_34 = (CReferenced*)((CVehicle*)field_10)->m_driver;
     if (field_34)
         field_34->AddReference(&field_34);
-    char* col = (*(char **)&gModelInfos[((CEntity*)field_10)->m_modelIndex]->m_pColModel);
+    char* col = (*(char**)&gModelInfos[((CEntity*)field_10)->m_modelIndex]->m_pColModel);
     CVector bmin = *(CVector*)col;
     CVector bmax = *(CVector*)(col + 0xc);
     if (bmax.x - bmin.x > 4.0)

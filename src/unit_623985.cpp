@@ -10,84 +10,106 @@
 #include "StaticObjects.h"
 #include "PedGroup.h"
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
-struct CIntelSlot_623 { char data[0x294]; };
+struct CIntelSlot_623 {
+    char data[0x294];
+};
 extern ObjectPool<CIntelSlot_623>* gIntelPool_623; // 0xc018d8
-struct CObj_bffc28_623 { void Func_54d1c0(int a); void Func_54d1e0(int a); }; // 0x54d1c0, 0x54d1e0 (timing bracket)
+struct CObj_bffc28_623 {
+    void Func_54d1c0(int a);
+    void Func_54d1e0(int a);
+}; // 0x54d1c0, 0x54d1e0 (timing bracket)
 extern CObj_bffc28_623 g_bffc28; // 0xbffc28
 struct CIntelSub_623 {
-    void Func_621bd0();                       // 0x621bd0 (on the intelligence)
-    bool Func_61f030(CPed* ped, void* events); // 0x61f030 (on +0x264)
-    void Func_620a50(CPed* ped, void* events); // 0x620a50 (on +0x260)
-    void Func_61c0a0(CPed* ped);               // 0x61c0a0 (vehicle scanner +0xd4)
-    void Func_61bc40(int a, CPed* ped);        // 0x61bc40 (ped scanner +0x124)
-    void Func_4cdf00();                        // 0x4cdf00 (event handler +0x34)
+    void Func_621bd0();                             // 0x621bd0 (on the intelligence)
+    bool Func_61f030(CPed* ped, void* events);      // 0x61f030 (on +0x264)
+    void Func_620a50(CPed* ped, void* events);      // 0x620a50 (on +0x260)
+    void Func_61c0a0(CPed* ped);                    // 0x61c0a0 (vehicle scanner +0xd4)
+    void Func_61bc40(int a, CPed* ped);             // 0x61bc40 (ped scanner +0x124)
+    void Func_4cdf00();                             // 0x4cdf00 (event handler +0x34)
     void Func_61fc70(CPed* ped, void* list, int n); // 0x61fc70 (+0x18c +0x4)
-    void Func_622b40(CPed* ped, int a);        // 0x622b40 (a stateless object)
-    void Func_622e30(CPed* ped);               // 0x622e30 (+0x18c +0x10)
-    void Func_622610(CPed* ped);               // 0x622610 (+0x18c +0x1c)
-    void Func_620380(CPed* ped);               // 0x620380 (+0x18c +0xc8)
-    void Func_61cbc0(CPed* ped);               // 0x61cbc0 (intelligence +0x174)
+    void Func_622b40(CPed* ped, int a);             // 0x622b40 (a stateless object)
+    void Func_622e30(CPed* ped);                    // 0x622e30 (+0x18c +0x10)
+    void Func_622610(CPed* ped);                    // 0x622610 (+0x18c +0x1c)
+    void Func_620380(CPed* ped);                    // 0x620380 (+0x18c +0xc8)
+    void Func_61cbc0(CPed* ped);                    // 0x61cbc0 (intelligence +0x174)
     void Func_620120(CPed* ped, void* list, int n); // 0x620120 (+0x18c +0xbc)
-    float Func_621a80(CPed* other, int a);     // 0x621a80 (on the intelligence)
-    void ManageTasks();                        // 0x6ade70 (task manager +0x4)
-    void Func_61e4c0();                        // 0x61e4c0 (on the intelligence)
+    float Func_621a80(CPed* other, int a);          // 0x621a80 (on the intelligence)
+    void ManageTasks();                             // 0x6ade70 (task manager +0x4)
+    void Func_61e4c0();                             // 0x61e4c0 (on the intelligence)
 };
-struct CIntel18c_623 { void Func_624510(CPed* ped); }; // CPedIntelligence +0x18c
-struct CIntelTimer_623 { void Func_624470(CPed* ped, void* list, int n);
+struct CIntel18c_623 {
+    void Func_624510(CPed* ped);
+}; // CPedIntelligence +0x18c
+struct CIntelTimer_623 {
+    void Func_624470(CPed* ped, void* list, int n);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x4];
-    int field_4;          // +0x4
+    int field_4; // +0x4
 }; // 0x624470 (+0x18c +0xac)
 class CTask;
 #include "Task.h"
 #include "Event.h"
 struct CIntelSub2_623;
-struct CEventGroup_623b { void Add(void* ev, int b); bool Func_4b2d00(void* ev); bool Func_4b2db0(void* ev); }; // 0x4b2b30, 0x4b2d00, 0x4b2db0
+struct CEventGroup_623b {
+    void Add(void* ev, int b);
+    bool Func_4b2d00(void* ev);
+    bool Func_4b2db0(void* ev);
+}; // 0x4b2b30, 0x4b2d00, 0x4b2db0
 struct CTaskMgrRaw_623 {
-    CTask* Func_6adb90();             // 0x6adb90
-    char* Func_6ad990(int a, int b);  // 0x6ad990
-    int Func_6ad8d0();                // 0x6ad8d0 the first non-null primary task
-    bool Func_6ad9e0(int task);       // 0x6ad9e0
+    CTask* Func_6adb90();            // 0x6adb90
+    char* Func_6ad990(int a, int b); // 0x6ad990
+    int Func_6ad8d0();               // 0x6ad8d0 the first non-null primary task
+    bool Func_6ad9e0(int task);      // 0x6ad9e0
 };
-struct CGroupIntelRaw_623 { int Func_6142f0(CPed* ped); }; // 0x6142f0
-struct CStaticRaw_623 { __declspec(noinline) void Func_624cd0(); void Func_624d10(CEntity* ped, int a1, int a2); void Func_624d60(CEntity* ped, int command, CTask* task); void Func_624dc0(CEntity* ped, int command, CTask* task); void Func_624e20(CEntity* ped, int command, CTask* task); }; // 0x624cd0, 0x624d10 (on a g_c98580 record)
-int Func_657d00(CPed* ped);                               // 0x657d00
-extern char gVtblCEventOnFire_8b79c4[];               // 0x8b79c4
-extern char gVtblCEventEscalator_8b7a0c[];            // 0x8b7a0c
-extern unsigned short gModelId_93fefc;        // 0x93fefc (model ids compared with what the ped stands on)
-extern unsigned short gModelId_93ff00;        // 0x93ff00
-extern unsigned gTimeMs;                        // 0xc0fd74 game time (ms)
-extern unsigned g_c97e80_623;                         // 0xc97e80
-char* FindPlayerPed(int player);                  // 0x560ee0
-bool Func_60dae0(CPed* ped);                          // 0x60dae0
+struct CGroupIntelRaw_623 {
+    int Func_6142f0(CPed* ped);
+}; // 0x6142f0
+struct CStaticRaw_623 {
+    __declspec(noinline) void Func_624cd0();
+    void Func_624d10(CEntity* ped, int a1, int a2);
+    void Func_624d60(CEntity* ped, int command, CTask* task);
+    void Func_624dc0(CEntity* ped, int command, CTask* task);
+    void Func_624e20(CEntity* ped, int command, CTask* task);
+}; // 0x624cd0, 0x624d10 (on a g_c98580 record)
+int Func_657d00(CPed* ped);                                             // 0x657d00
+extern char gVtblCEventOnFire_8b79c4[];                                 // 0x8b79c4
+extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7a0c
+extern unsigned short gModelId_93fefc;                                  // 0x93fefc (model ids compared with what the ped stands on)
+extern unsigned short gModelId_93ff00;                                  // 0x93ff00
+extern unsigned gTimeMs;                                                // 0xc0fd74 game time (ms)
+extern unsigned g_c97e80_623;                                           // 0xc97e80
+char* FindPlayerPed(int player);                                        // 0x560ee0
+bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 void GenerateDamageEvent(CPed* ped, int a, int b, int c, int d, int e); // 0x76d6f0
-extern int g_94571c_623;                              // 0x94571c scan interval (ms)
+extern int g_94571c_623;                                                // 0x94571c scan interval (ms)
 struct CIntelScan_623 {
-    bool Func_61ff50(CPed* ped);                      // 0x61ff50
-    void Func_6240a0(CPed* ped, int type, void* list, int n, int* found, int* idx); // 0x6240a0
+    bool Func_61ff50(CPed* ped);                                                       // 0x61ff50
+    void Func_6240a0(CPed* ped, int type, void* list, int n, int* found, int* idx);    // 0x6240a0
     int Func_623b80(CPed* ped, int type, int prev, CPed* other, int* found, int* idx); // 0x623b80
-    bool Func_623150(CPed* ped, int type, CPed* other); // 0x623150
+    bool Func_623150(CPed* ped, int type, CPed* other);                                // 0x623150
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x4];
-    int field_4;          // +0x4
+    int field_4; // +0x4
 };
 extern int g_945720_623;                              // 0x945720
 extern int g_945724_623;                              // 0x945724
 extern float g_c97e7c_623;                            // 0xc97e7c
-bool IsPlayerInSpecialArea();                                   // 0x4449a0
+bool IsPlayerInSpecialArea();                         // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);             // 0x620010
 bool Func_60da60(CEntity* e, CPed* ped, char facing); // 0x60da60
-__declspec(noinline) int GetPedTypeBit(int a0);         // 0x6251d0
-struct CPedSlots_623 { void Update(CPed* ped); };   // 0x639840
-CPedSlots_623* GetPedSlots();               // 0x639950
-extern CStatic_624cb0 g_c98580[128];               // 0xc98580
+__declspec(noinline) int GetPedTypeBit(int a0);       // 0x6251d0
+struct CPedSlots_623 {
+    void Update(CPed* ped);
+}; // 0x639840
+CPedSlots_623* GetPedSlots();        // 0x639950
+extern CStatic_624cb0 g_c98580[128]; // 0xc98580
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                 bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
+                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 // units.txt row 0x623985-0x625a00: trivial functions (generated by build/lowhang/).
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 class CIntelPool_623;
 extern CIntelPool_623* g_c018d8; // 0xc018d8
-extern int g_c98f80; // 0xc98f80
+extern int g_c98f80;             // 0xc98f80
 
 class CUnk_623985 { // placeholder: class unknown (row 0x623985)
 public:
@@ -100,8 +122,8 @@ public:
     int Func_625350(int a0);
     void Func_625330(int a0, int a1);
     int field_0[1]; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
+    int field_4;    // +0x4
+    int field_8;    // +0x8
     char pad_c[0x4];
     int field_10; // +0x10
     char pad_14[0x54c];
@@ -127,8 +149,7 @@ void CIntel::Func_623990() {
         char* e = *(char**)(ped + 0xdc);
         if (e && (e[0x36] & 7) != 3) {
             char* m = *(char**)(ped + 0x14);
-            float d = *(float*)(ped + 0xe4) * *(float*)(m + 0x14) + *(float*)(ped + 0xe0) * *(float*)(m + 0x10)
-                      + *(float*)(ped + 0xe8) * *(float*)(m + 0x18);
+            float d = *(float*)(ped + 0xe4) * *(float*)(m + 0x14) + *(float*)(ped + 0xe0) * *(float*)(m + 0x10) + *(float*)(ped + 0xe8) * *(float*)(m + 0x18);
             if (d < -0.5f)
                 *(unsigned*)(ped + 0x478) |= 0x4000;
         }
@@ -178,37 +199,41 @@ int Func_623aa0(int unused, int handle) {
 #include <string.h>
 #include <stdio.h>
 #include "BaseModelInfo.h"
-struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
+struct CDecision_5dcab0 { // 0x3c bytes: 6 responses
     CDecision_5dcab0();
     void Reset();
     void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
     void Set(const CDecision_5dcab0* src);
-    int types[6];                      // +0x0
-    unsigned char probs[6][4];         // +0x18
-    unsigned char flags[6][2];         // +0x30
+    int types[6];              // +0x0
+    unsigned char probs[6][4]; // +0x18
+    unsigned char flags[6][2]; // +0x30
 };
-struct CDecisionMaker_46a130 { CDecisionMaker_46a130(); ~CDecisionMaker_46a130(); CDecision_5dcab0 decisions[41]; };
+struct CDecisionMaker_46a130 {
+    CDecisionMaker_46a130();
+    ~CDecisionMaker_46a130();
+    CDecision_5dcab0 decisions[41];
+};
 void* operator_new_8535ae(unsigned size); // 0x8535ae
 struct CDecisionMakers_5dcab0 {
     static void* operator new(size_t size) { return operator_new_8535ae(size); }
     CDecisionMakers_5dcab0();
-    void LoadEventMap(int* map, const char* name);                       // 0x5d8ea0
-    void Func_61cb60();                                                  // 0x61cb60
-    void Remove(int i);                                                  // 0x6208d0
-    int  Add(const CDecision_5dcab0* src, unsigned char type, bool group); // 0x6235b0
-    bool HasResponse(class CPed* ped, int* events, int n);               // 0x6207d0
-    int field_0;                       // +0x0: count
-    CDecisionMaker_46a130 makers[20];  // +0x4
-    int eventMap[96];                  // +0xc034: event -> decision index (PedEvent.txt)
-    CDecisionMaker_46a130 defaults[5]; // +0xc1b4
+    void LoadEventMap(int* map, const char* name);                        // 0x5d8ea0
+    void Func_61cb60();                                                   // 0x61cb60
+    void Remove(int i);                                                   // 0x6208d0
+    int Add(const CDecision_5dcab0* src, unsigned char type, bool group); // 0x6235b0
+    bool HasResponse(class CPed* ped, int* events, int n);                // 0x6207d0
+    int field_0;                                                          // +0x0: count
+    CDecisionMaker_46a130 makers[20];                                     // +0x4
+    int eventMap[96];                                                     // +0xc034: event -> decision index (PedEvent.txt)
+    CDecisionMaker_46a130 defaults[5];                                    // +0xc1b4
 };
-extern CDecisionMakers_5dcab0* gDecisionMakers; // 0xc97e78
-extern unsigned char g_c97e28[20]; // 0xc97e28: type of each maker
-extern unsigned char g_c97e64[20]; // 0xc97e64: slot used
+extern CDecisionMakers_5dcab0* gDecisionMakers;     // 0xc97e78
+extern unsigned char g_c97e28[20];                  // 0xc97e28: type of each maker
+extern unsigned char g_c97e64[20];                  // 0xc97e64: slot used
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int   FileClose(FILE* f);                           // 0x548970
-void  SetWorkDir(const char* dir);                  // 0x548760
-bool  FileReadLine(FILE* f, char* buf, int size);    // 0x548950
+int FileClose(FILE* f);                             // 0x548970
+void SetWorkDir(const char* dir);                   // 0x548760
+bool FileReadLine(FILE* f, char* buf, int size);    // 0x548950
 
 static CDecisionMakers_5dcab0* GetDecisionMakers_623cd0() {
     if (!gDecisionMakers)
@@ -328,8 +353,7 @@ void CIntelScan_623::Func_6240a0(CPed* ped, int type, void* list, int n, int* fo
                     goto next;
                 break;
             }
-            if ((type == -1 || type == i)
-                && (((CUnk_623985*)((char*)ped + 0x4e0))->Func_625320(i) & GetPedTypeBit(other->m_pedType)))
+            if ((type == -1 || type == i) && (((CUnk_623985*)((char*)ped + 0x4e0))->Func_625320(i) & GetPedTypeBit(other->m_pedType)))
                 ok = true;
         }
         if (other->m_pedType != 6) {
@@ -413,7 +437,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
     if (gTimeMs <= *(unsigned*)self)
         return;
     char* ped = (char*)pped;
-    char* intel = (*(char **)&pped->m_intelligence);
+    char* intel = (*(char**)&pped->m_intelligence);
     ((CIntelSub_623*)(self + 4))->Func_61fc70(pped, intel + 0xe0, 16);
     char stateless;
     ((CIntelSub_623*)&stateless)->Func_622b40(pped, *(int*)(intel + 0x170));
@@ -439,57 +463,54 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         ((CEvent*)ev)->CEventCtor_4b3720();
         *(void**)ev = gVtblCEventOnFire_8b79c4;
         CTask* t;
-        if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskMgrRaw_623*)(intel + 4))->Func_6adb90())
-            || t->MakeAbortable(pped, 1, ev))
+        if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskMgrRaw_623*)(intel + 4))->Func_6adb90()) || t->MakeAbortable(pped, 1, ev))
             ((CEventGroup_623b*)(intel + 0x68))->Add(ev, 0);
         else
-            GenerateDamageEvent(pped, *(int*)((((char *)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
+            GenerateDamageEvent(pped, *(int*)((((char*)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
         *(void**)ev = gVtblCEventOnFire_8b79c4;
         ((CEvent*)ev)->CEventDtor_4b3770();
     }
     ((CIntelSub_623*)(self + 0xbc))->Func_620120(pped, list130, 16);
-    CTaskMgrRaw_623* tm = (CTaskMgrRaw_623*)((*(char **)&pped->m_intelligence) + 4);
+    CTaskMgrRaw_623* tm = (CTaskMgrRaw_623*)((*(char**)&pped->m_intelligence) + 4);
     char* t;
-    if ((t = tm->Func_6ad990(4, 1000)) || (t = tm->Func_6ad990(3, 1000)) || (t = tm->Func_6ad990(1, 1000))
-        || (t = tm->Func_6ad990(2, 1000))) {
+    if ((t = tm->Func_6ad990(4, 1000)) || (t = tm->Func_6ad990(3, 1000)) || (t = tm->Func_6ad990(1, 1000)) || (t = tm->Func_6ad990(2, 1000))) {
         char* other = *(char**)(t + 0x10);
         if (other) {
             char* oe = *(char**)(other + 0x584);
-            char* me = (((char *)pped->field_584));
+            char* me = (((char*)pped->field_584));
             if (oe && me && oe[0x2f] != me[0x2f]) {
                 char ev[0x18];
                 ((CEvent*)ev)->Ctor_4b9b80(other);
-                ((CEventGroup_623b*)((*(char **)&pped->m_intelligence) + 0x68))->Add(ev, 0);
+                ((CEventGroup_623b*)((*(char**)&pped->m_intelligence) + 0x68))->Add(ev, 0);
                 ((CEvent*)ev)->Dtor_4b9c00();
             }
         }
     }
-    CEntity* standing = (CEntity*)((((char *)pped->field_584)));
+    CEntity* standing = (CEntity*)((((char*)pped->field_584)));
     if (((char*)standing)) {
         int mi = standing->m_modelIndex;
         if (gModelId_93fefc == mi || gModelId_93ff00 == mi) {
             char ev[0x10];
             ((CEvent*)ev)->CEventCtor_4b3720();
             *(void**)ev = gVtblCEventEscalator_8b7a0c;
-            ((CEventGroup_623b*)((*(char **)&pped->m_intelligence) + 0x68))->Add(ev, 0);
+            ((CEventGroup_623b*)((*(char**)&pped->m_intelligence) + 0x68))->Add(ev, 0);
             ((CEvent*)ev)->CEventDtor_4b3770();
         }
     }
-    if ((*f46c & 0x100) && (((char *)pped->field_58c)) && pped->field_58c->m_nVehicleType == 5
-        && !((CPed*)ped)->IsPlayer()) {
-        char* veh = (((char *)pped->field_58c));
+    if ((*f46c & 0x100) && (((char*)pped->field_58c)) && pped->field_58c->m_nVehicleType == 5 && !((CPed*)ped)->IsPlayer()) {
+        char* veh = (((char*)pped->field_58c));
         if (*(char**)(FindPlayerPed(-1) + 0x584) == veh) {
             char ev[0x14];
             ((CEvent*)ev)->Ctor_4b6320(FindPlayerPed(-1), veh, 10);
             *(short*)(ev + 0xe) = 0x2c2;
-            ((CEventGroup_623b*)((*(char **)&pped->m_intelligence) + 0x68))->Add(ev, 0);
+            ((CEventGroup_623b*)((*(char**)&pped->m_intelligence) + 0x68))->Add(ev, 0);
             ((CEvent*)ev)->Dtor_4b63f0();
         }
     }
     if (0.0f >= pped->field_540 && ((CPed*)ped)->IsAlive() && gTimeMs > g_c97e80_623) {
         char ev[0x44];
         ((CEvent*)ev)->Ctor_4b5070(0, 0, 0x37, 3, 0, 0, 0);
-        if (!((CEventGroup_623b*)((*(char **)&pped->m_intelligence) + 0x68))->Func_4b2d00(ev)) {
+        if (!((CEventGroup_623b*)((*(char**)&pped->m_intelligence) + 0x68))->Func_4b2d00(ev)) {
             GenerateDamageEvent(pped, 0, 0x36, 10, 3, 0);
             g_c97e80_623 = gTimeMs + 2000;
         }
@@ -528,10 +549,10 @@ bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicl
 // puts pos 1 above the higher of the ground (buildings, vehicles, dummies) under it and under a
 // point 0.1 to the side, when one is above -99
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
-                             bool b3, bool b4, bool b5, int* b6); // 0x5807f0
-extern float g_8a36b8; // 0x8a36b8 -100
-extern float g_8aef50_624; // 0x8aef50 -99
-extern float g_8a1f3c;         // 0x8a1f3c 0.25 (repeated for the order below)
+                         bool b3, bool b4, bool b5, int* b6);                                                           // 0x5807f0
+extern float g_8a36b8;                                                                                                  // 0x8a36b8 -100
+extern float g_8aef50_624;                                                                                              // 0x8aef50 -99
+extern float g_8a1f3c;                                                                                                  // 0x8a1f3c 0.25 (repeated for the order below)
 CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 (repeated for the order below)
 // 0x624a00
 void Func_624a00(CVector* pos) { Func_5831a0(*pos, g_8a1f3c, nullptr, false, true, false, false, false, false); }
@@ -560,10 +581,10 @@ bool Func_624a40(CVector* pos) {
 }
 
 CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
-int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
-extern CBaseModelInfo* gModelInfos[];   // 0xb12818
-extern char g_c97ff0_624[];        // 0xc97ff0 col points
-extern float g_8a1f3c;         // 0x8a1f3c 0.25
+int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c);     // 0x417140
+extern CBaseModelInfo* gModelInfos[];                                                                                   // 0xb12818
+extern char g_c97ff0_624[];                                                                                             // 0xc97ff0 col points
+extern float g_8a1f3c;                                                                                                  // 0x8a1f3c 0.25
 // the vehicle within 0.25 of the ped whose collision touches it (a vehicle of kind 0 only with flag
 // +0x429 & 4; without that flag it is returned untested), or 0
 // 0x624b60
@@ -575,9 +596,10 @@ CEntity* Func_624b60(CPed* ped) {
     CVehicle* veh = (CVehicle*)e; // Func_5831a0 finds vehicles here (comment above)
     if (veh->m_nVehicleSubType == 0 && !(*((unsigned char*)e + 0x429) & 4))
         return e;
-    return ProcessColModels_417140(ped->m_matrix, (*(void **)&gModelInfos[ped->m_modelIndex]->m_pColModel), e->m_matrix,
-                                (*(void **)&gModelInfos[e->m_modelIndex]->m_pColModel), g_c97ff0_624, 0, 0, false)
-               ? e : 0;
+    return ProcessColModels_417140(ped->m_matrix, (*(void**)&gModelInfos[ped->m_modelIndex]->m_pColModel), e->m_matrix,
+                                   (*(void**)&gModelInfos[e->m_modelIndex]->m_pColModel), g_c97ff0_624, 0, 0, false)
+               ? e
+               : 0;
 }
 
 // the record emptied (state 3, id -1, its ped's reference dropped)
@@ -671,10 +693,17 @@ void CStaticRaw_623::Func_624e20(CEntity* ped, int command, CTask* task) {
 }
 
 // 0x624e80
-void CUnk_623985::Func_624e80(int a0) { field_4 = a0; field_10 = 0; }
+void CUnk_623985::Func_624e80(int a0) {
+    field_4 = a0;
+    field_10 = 0;
+}
 
 // 0x624ea0
-void CUnk_623985::Func_624ea0(int a0) { field_4 = 0; field_8 = a0; field_10 = 1; }
+void CUnk_623985::Func_624ea0(int a0) {
+    field_4 = 0;
+    field_8 = a0;
+    field_10 = 1;
+}
 
 extern const char* gPedTypeNames_945a60[32]; // 0x945a60: "PLAYER1" ... "MISSION8"
 // the first record of g_c98580 with +0x4, +0x8 and +0xc clear (-1 if none)
@@ -716,7 +745,7 @@ void Func_624f50() {
         if (((char*)ped)) {
             if (r->field_4) {
                 r->field_10 = 0;
-                if (((CEventGroup_623b*)((*(char **)&ped->m_intelligence) + 0x68))->Func_4b2db0((void*)r->field_4))
+                if (((CEventGroup_623b*)((*(char**)&ped->m_intelligence) + 0x68))->Func_4b2db0((void*)r->field_4))
                     continue;
                 if (r->field_c)
                     ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
@@ -731,7 +760,7 @@ void Func_624f50() {
                     if (g && ((CGroupIntelRaw_623*)&g->intel)->Func_6142f0((CPed*)r->field_c) == r->field_8)
                         continue;
                 } else {
-                    char* intel = (*(char **)&ped->m_intelligence);
+                    char* intel = (*(char**)&ped->m_intelligence);
                     if (((CTaskMgrRaw_623*)(intel + 4))->Func_6ad8d0() == r->field_8) {
                         r->field_10 = 1;
                         continue;
@@ -833,7 +862,10 @@ void CUnk_623985::Func_625330(int a0, int a1) {
 }
 
 // 0x625350
-int CUnk_623985::Func_625350(int a0) { field_0[a0] = 0; return a0; }
+int CUnk_623985::Func_625350(int a0) {
+    field_0[a0] = 0;
+    return a0;
+}
 
 // 0x625370
 int GetPedDecisionMaker(int a0) { return g_c98f80 + (a0 + a0 * 4) * 4; }
@@ -871,10 +903,10 @@ int Func_625400(int a0) {
 
 // ped relationships (0x14 per ped type at 0xc98f80): respect +0, like +4, neutral +8, dislike +0xc,
 // hate +0x10, each a mask of ped types
-extern unsigned (*gPedRelations_c98f80)[5]; // 0xc98f80
+extern unsigned (*gPedRelations_c98f80)[5];             // 0xc98f80
 FILE* FileOpen_625(const char* name, const char* mode); // 0x5488a0
-char* LoadLine(FILE* f);                            // 0x547000
-int   FileClose_625(FILE* f);                           // 0x548970
+char* LoadLine(FILE* f);                                // 0x547000
+int FileClose_625(FILE* f);                             // 0x548970
 static unsigned ReadTypeMask_625(char* l) {
     unsigned m = 0;
     strtok(l, " ,\t");
@@ -885,11 +917,13 @@ static unsigned ReadTypeMask_625(char* l) {
     return m;
 }
 // DATA\PED.DAT: a ped type line, then its Hate / Dislike / Like / Respect lines
-void Func_6250e0(void* p); // 0x6250e0 (ret: the element dtor of the 0x14-byte array below)
+void Func_6250e0(void* p);                                                          // 0x6250e0 (ret: the element dtor of the 0x14-byte array below)
 void __stdcall VecDtorIter_8542a3(void* ptr, unsigned size, int count, void* dtor); // 0x8542a3
-void operator_delete_arr_443(void* p); // 0x8533b5
-void operator_delete_443(void* p);     // 0x8534bd
-struct CUnk_625460 { void* Func_625460(unsigned char flags); }; // 0x625460
+void operator_delete_arr_443(void* p);                                              // 0x8533b5
+void operator_delete_443(void* p);                                                  // 0x8534bd
+struct CUnk_625460 {
+    void* Func_625460(unsigned char flags);
+}; // 0x625460
 // deleting destructor of a 0x14-byte element with a trivial dtor: flags bit 2 = array (count at -4,
 // returns the block start), bit 1 = free
 // 0x625460
@@ -981,16 +1015,22 @@ void CUnk_623985::Func_6259f0(float a0) { field_560 = a0; }
 extern float g_945a30; // 0x945a30
 // 0x89bc40 target: ??__Eg_c97fe8@@YAXXZ
 float g_c97fe8 = g_945a30 * 10.0; // 0xc97fe8
-extern float g_945a44; // 0x945a44
+extern float g_945a44;            // 0x945a44
 // 0x89bc60 target: ??__Eg_c98570@@YAXXZ
 float g_c98570 = g_945a44 * 10.0; // 0xc98570
-extern float g_945a58; // 0x945a58
+extern float g_945a58;            // 0x945a58
 // 0x89bc80 target: ??__Eg_c98578@@YAXXZ
 float g_c98578 = g_945a58 * 10.0; // 0xc98578
 
 #include "StaticObjects.h"
 // 0x624cb0
-CStatic_624cb0::CStatic_624cb0() { field_0 = -1; field_4 = 0; field_8 = 0; field_c = 0; field_10 = 3; }
+CStatic_624cb0::CStatic_624cb0() {
+    field_0 = -1;
+    field_4 = 0;
+    field_8 = 0;
+    field_c = 0;
+    field_10 = 3;
+}
 // 0x89bca0 target: ??__Eg_c98580@@YAXXZ
 // 0x89dc50 target: ??__Fg_c98580@@YAXXZ
 CStatic_624cb0 g_c98580[128]; // 0xc98580
@@ -1001,43 +1041,43 @@ CStatic_624cb0::~CStatic_624cb0() {}
 extern unsigned int gDraft_c98f84; // 0xc98f84
 
 // 0x625200
-int Func_625200(unsigned char *param_1) {
+int Func_625200(unsigned char* param_1) {
     unsigned char bVar1;
-    unsigned char *pbVar2;
+    unsigned char* pbVar2;
     int iVar3;
-    unsigned char *pbVar4;
+    unsigned char* pbVar4;
     unsigned short uVar5;
     bool bVar6;
 
     uVar5 = 0;
     do {
-      pbVar2 = (unsigned char *)((unsigned int)uVar5 * 0x34 + 4 + gDraft_c98f84);
-      pbVar4 = param_1;
-      do {
-        bVar1 = *pbVar2;
-        bVar6 = bVar1 < *pbVar4;
-        if (bVar1 != *pbVar4) {
-LAB_00625240:
-          iVar3 = (1 - (unsigned int)bVar6) - (unsigned int)(bVar6 != 0);
-          goto LAB_00625245;
+        pbVar2 = (unsigned char*)((unsigned int)uVar5 * 0x34 + 4 + gDraft_c98f84);
+        pbVar4 = param_1;
+        do {
+            bVar1 = *pbVar2;
+            bVar6 = bVar1 < *pbVar4;
+            if (bVar1 != *pbVar4) {
+            LAB_00625240:
+                iVar3 = (1 - (unsigned int)bVar6) - (unsigned int)(bVar6 != 0);
+                goto LAB_00625245;
+            }
+            if (bVar1 == 0) break;
+            bVar1 = pbVar2[1];
+            bVar6 = bVar1 < pbVar4[1];
+            if (bVar1 != pbVar4[1]) goto LAB_00625240;
+            pbVar2 = pbVar2 + 2;
+            pbVar4 = pbVar4 + 2;
+        } while (bVar1 != 0);
+        iVar3 = 0;
+    LAB_00625245:
+        if (iVar3 == 0) {
+            return (unsigned int)uVar5 * 0x34 + gDraft_c98f84;
         }
-        if (bVar1 == 0) break;
-        bVar1 = pbVar2[1];
-        bVar6 = bVar1 < pbVar4[1];
-        if (bVar1 != pbVar4[1]) goto LAB_00625240;
-        pbVar2 = pbVar2 + 2;
-        pbVar4 = pbVar4 + 2;
-      } while (bVar1 != 0);
-      iVar3 = 0;
-LAB_00625245:
-      if (iVar3 == 0) {
-        return (unsigned int)uVar5 * 0x34 + gDraft_c98f84;
-      }
-      uVar5 = uVar5 + 1;
-      if (0x2a < uVar5) {
-        return 0;
-      }
-    } while( true );
+        uVar5 = uVar5 + 1;
+        if (0x2a < uVar5) {
+            return 0;
+        }
+    } while (true);
 }
 
 // 0x6252e0
@@ -1048,11 +1088,11 @@ int Func_6252e0(int param_1) {
     iVar1 = 0;
     iVar2 = gDraft_c98f84;
     do {
-      if (param_1 == iVar2) {
-        return iVar1;
-      }
-      iVar1 = iVar1 + 1;
-      iVar2 = iVar2 + 0x34;
+        if (param_1 == iVar2) {
+            return iVar1;
+        }
+        iVar1 = iVar1 + 1;
+        iVar2 = iVar2 + 0x34;
     } while (iVar1 < 0x2b);
     return 0;
 }
@@ -1061,7 +1101,7 @@ int Func_6252e0(int param_1) {
 float CWeaponInfo::Func_625970(bool param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != '\0') {
-      return (long double)(*(float*)&this->pad_22[42]);
+        return (long double)(*(float*)&this->pad_22[42]);
     }
     return (long double)(*(float*)&this->pad_22[30]);
 }
@@ -1070,20 +1110,20 @@ float CWeaponInfo::Func_625970(bool param_2) {
 float CWeaponInfo::Func_6259a0(bool param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != '\0') {
-      return (long double)(*(float*)&this->pad_22[46]);
+        return (long double)(*(float*)&this->pad_22[46]);
     }
     return (long double)(*(float*)&this->pad_22[34]);
 }
 
-int BulkCall_6250f0(unsigned char *); // 0x6250f0
+int BulkCall_6250f0(unsigned char*); // 0x6250f0
 
 // 0x625430
 int Func_625430(unsigned int param_1) {
     int iVar1;
 
-    iVar1 = BulkCall_6250f0((unsigned char *)(param_1));
+    iVar1 = BulkCall_6250f0((unsigned char*)(param_1));
     if (iVar1 < 0x20) {
-      return 1 << ((unsigned char)iVar1 & 0x1f);
+        return 1 << ((unsigned char)iVar1 & 0x1f);
     }
     return 0;
 }
@@ -1092,7 +1132,7 @@ extern unsigned int gGlobalDraft_c98f80; // 0xc98f80
 
 // 0x625390
 unsigned int Func_625390(int param_1, int param_2) {
-    return *(unsigned int *)(gGlobalDraft_c98f80 + param_1 * 4 + param_2 * 0x14);
+    return *(unsigned int*)(gGlobalDraft_c98f80 + param_1 * 4 + param_2 * 0x14);
 }
 
 class CLayoutBulkCall_4b2db0 {
@@ -1101,27 +1141,27 @@ public:
 };
 class CLayoutBulkCall_6ad9e0 {
 public:
-    bool Call(void *); // 0x6ad9e0
+    bool Call(void*); // 0x6ad9e0
 };
 
 // Field offsets follow the original object layout.
 class CLayoutBulkView_623985 {
 public:
-    void Func_624c90(void *param_2);
+    void Func_624c90(void* param_2);
     void Func_624ca0(int param_2);
 };
 
 // 0x624c90
-void CLayoutBulkView_623985::Func_624c90(void *param_2) {
+void CLayoutBulkView_623985::Func_624c90(void* param_2) {
     int param_1 = (intptr_t)this;
-    ((CLayoutBulkCall_6ad9e0*)((void *)(param_1 + 4)))->Call((void *)(param_2));
+    ((CLayoutBulkCall_6ad9e0*)((void*)(param_1 + 4)))->Call((void*)(param_2));
     return;
 }
 
 // 0x624ca0
 void CLayoutBulkView_623985::Func_624ca0(int param_2) {
     int param_1 = (intptr_t)this;
-    ((CLayoutBulkCall_4b2db0*)((void *)(param_1 + 0x68)))->Call((int)(param_2));
+    ((CLayoutBulkCall_4b2db0*)((void*)(param_1 + 0x68)))->Call((int)(param_2));
     return;
 }
 

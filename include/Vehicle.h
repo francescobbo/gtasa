@@ -9,166 +9,166 @@ void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
-    static void* operator new(size_t size, int handle); // 0x71d280 the vehicle pool slot of a handle
-    static void operator delete(void* p) { VehicleDelete_71d2e0(p); } // vehicle pool (also reached by every deleting dtor of the vehicle classes)
-    void ClearVehicleTexture_70b120(); // 0x70b120
-    bool DriverMatchesModel_70bcf0(int model); // 0x70bcf0
-    bool Func_70bf10(); // 0x70bf10
-    bool Func_70c730(); // 0x70c730
-    void RemoveUpgradesAtSlot_70d7d0(int slot); // 0x70d7d0
-    int FindFreeSeat_70dd10(); // 0x70dd10
-    void Func_70dd60(int index, bool enable); // 0x70dd60
-    int Func_70e170(); // 0x70e170
-    void Func_70c870(void* frame, int variant); // 0x70c870
-    void Func_70dd90(unsigned char value); // 0x70dd90
-    void Func_70deb0(); // 0x70deb0
-    void Func_70def0(); // 0x70def0
-    CEntity* Func_70df40(); // 0x70df40
-    void Func_70df80(float value); // 0x70df80
-    float Func_70e070(); // 0x70e070
-    bool PassengerMatchesModel_70bc90(int model); // 0x70bc90
-    CVehicle(unsigned char createdBy); // 0x710170
-    bool Func_70b3a0(CPed* p);          // 0x70b3a0
-    void Func_70b4e0(CPed* p, int seat); // 0x70b4e0
-    void Func_70d1d0(unsigned char n);   // 0x70d1d0
-    void Func_70b6c0(CPed* p);          // 0x70b6c0
-    bool Func_70c4c0();                 // 0x70c4c0
-    void Func_70c650();                 // 0x70c650 the +0x4a8 alarm / lock state step ("GA_12" garage message)
-    bool Func_70f710();                 // 0x70f710
-    bool Func_70be30();                 // 0x70be30
-    void Func_70bf30();                 // 0x70bf30
-    void ProcessCarAlarm();                 // 0x70c310
-    void UpdateClumpAlpha();                 // 0x70cb20
-    void Func_70cb80();                 // 0x70cb80
-    int HasActiveAlarm(); // 0x5005e0
-    bool IsHandbrakeOn(); // 0x5005a0
-    bool UsesSiren();                 // 0x7124a0
-    bool Func_70be70();                 // 0x70be70
-    bool Func_450e40();                 // 0x450e40
-    int Func_70b040();                  // 0x70b040
-    void Func_712740(int a0, float a1, float a2, float a3, float a4); // 0x712740
+    static void* operator new(size_t size, int handle);                                             // 0x71d280 the vehicle pool slot of a handle
+    static void operator delete(void* p) { VehicleDelete_71d2e0(p); }                               // vehicle pool (also reached by every deleting dtor of the vehicle classes)
+    void ClearVehicleTexture_70b120();                                                              // 0x70b120
+    bool DriverMatchesModel_70bcf0(int model);                                                      // 0x70bcf0
+    bool Func_70bf10();                                                                             // 0x70bf10
+    bool Func_70c730();                                                                             // 0x70c730
+    void RemoveUpgradesAtSlot_70d7d0(int slot);                                                     // 0x70d7d0
+    int FindFreeSeat_70dd10();                                                                      // 0x70dd10
+    void Func_70dd60(int index, bool enable);                                                       // 0x70dd60
+    int Func_70e170();                                                                              // 0x70e170
+    void Func_70c870(void* frame, int variant);                                                     // 0x70c870
+    void Func_70dd90(unsigned char value);                                                          // 0x70dd90
+    void Func_70deb0();                                                                             // 0x70deb0
+    void Func_70def0();                                                                             // 0x70def0
+    CEntity* Func_70df40();                                                                         // 0x70df40
+    void Func_70df80(float value);                                                                  // 0x70df80
+    float Func_70e070();                                                                            // 0x70e070
+    bool PassengerMatchesModel_70bc90(int model);                                                   // 0x70bc90
+    CVehicle(unsigned char createdBy);                                                              // 0x710170
+    bool Func_70b3a0(CPed* p);                                                                      // 0x70b3a0
+    void Func_70b4e0(CPed* p, int seat);                                                            // 0x70b4e0
+    void Func_70d1d0(unsigned char n);                                                              // 0x70d1d0
+    void Func_70b6c0(CPed* p);                                                                      // 0x70b6c0
+    bool Func_70c4c0();                                                                             // 0x70c4c0
+    void Func_70c650();                                                                             // 0x70c650 the +0x4a8 alarm / lock state step ("GA_12" garage message)
+    bool Func_70f710();                                                                             // 0x70f710
+    bool Func_70be30();                                                                             // 0x70be30
+    void Func_70bf30();                                                                             // 0x70bf30
+    void ProcessCarAlarm();                                                                         // 0x70c310
+    void UpdateClumpAlpha();                                                                        // 0x70cb20
+    void Func_70cb80();                                                                             // 0x70cb80
+    int HasActiveAlarm();                                                                           // 0x5005e0
+    bool IsHandbrakeOn();                                                                           // 0x5005a0
+    bool UsesSiren();                                                                               // 0x7124a0
+    bool Func_70be70();                                                                             // 0x70be70
+    bool Func_450e40();                                                                             // 0x450e40
+    int Func_70b040();                                                                              // 0x70b040
+    void Func_712740(int a0, float a1, float a2, float a3, float a4);                               // 0x712740
     void UpdateComponentTilt(void* frame, float heightA, float heightB, CVector anchor, bool flip); // 0x715cf0
     virtual ~CVehicle();
-    virtual void SetModelIndex(int id); // 0x710b50
-    virtual void DeleteRwObject(); // 0x7104a0
+    virtual void SetModelIndex(int id);                                             // 0x710b50
+    virtual void DeleteRwObject();                                                  // 0x7104a0
     virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5); // 0x7106a0 (name from behaviour)
-    virtual unsigned char GetCollisionSubSteps(int a0, int a1); // 0x70ad60 (name from behaviour)
-    virtual void PreRender(); // 0x7104f0 (name from behaviour)
-    virtual void Render(); // 0x70ad10 (name from behaviour)
-    virtual bool SetupLighting(); // 0x56a020 (name from behaviour)
-    virtual void RemoveLighting(int a0); // 0x569410 (name from behaviour)
-    virtual void MarkForRemoval(); // 0x6d4190 (name from behaviour)
+    virtual unsigned char GetCollisionSubSteps(int a0, int a1);                     // 0x70ad60 (name from behaviour)
+    virtual void PreRender();                                                       // 0x7104f0 (name from behaviour)
+    virtual void Render();                                                          // 0x70ad10 (name from behaviour)
+    virtual bool SetupLighting();                                                   // 0x56a020 (name from behaviour)
+    virtual void RemoveLighting(int a0);                                            // 0x569410 (name from behaviour)
+    virtual void MarkForRemoval();                                                  // 0x6d4190 (name from behaviour)
     // Slots 23..65: names from gta-reversed, paired by vtable slot (its CVehicle declares the same 43 virtuals in this
     // order; checked against the slots we had named from behaviour and the constant-returning bodies). Types are ours.
-    virtual void ProcessControlCollisionCheck(int a0); // 0x6f1060
-    virtual void ProcessControlInputs(int a0); // 0x705740
-    virtual void GetComponentWorldPosition(int component, CVector* out); // 0x705750
-    virtual bool IsComponentPresent(int a0); // 0x705760
-    virtual void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6e3f60
-    virtual void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4); // 0x70fa00
-    virtual float GetDooorAngleOpenRatioU32(int a0); // 0x6e3f70
-    virtual float GetDooorAngleOpenRatio(int a0); // 0x70f9f0
-    virtual bool IsDoorReadyU32(int a0); // 0x6f10b0
-    virtual bool IsDoorReady(int a0); // 0x6f1070
-    virtual bool IsDoorFullyOpenU32(int a0); // 0x6f10c0
-    virtual bool IsDoorFullyOpen(int a0); // 0x6f1080
-    virtual bool IsDoorClosedU32(int a0); // 0x6f10d0
-    virtual bool IsDoorClosed(int a0); // 0x6f1090
-    virtual bool IsDoorMissingU32(int a0); // 0x6f10e0
-    virtual bool IsDoorMissing(int a0); // 0x6f10a0
-    virtual bool IsOpenTopCar(); // 0x6e3f80
-    virtual void RemoveRefsToVehicle(int a0); // 0x6f10f0
-    virtual void BlowUpCar(int a0, int a1); // 0x705770
-    virtual void BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3); // 0x6e3f90
-    virtual bool SetUpWheelColModel(int a0); // 0x6f1100
-    virtual bool BurstTyre(int a0, int a1); // 0x6f1110
-    virtual bool IsRoomForPedToLeaveCar(int a0, int a1); // 0x6f1120
-    virtual void ProcessDrivingAnims(int a0, int a1); // 0x719710
-    virtual void* GetRideAnimData(); // 0x6d4180
-    virtual void SetupSuspensionLines(); // 0x6f1130
-    virtual CVector* AddMovingCollisionSpeed(int a0, int a1); // 0x6e3fa0
-    virtual void Fix(); // 0x6f1140
-    virtual void SetupDamageAfterLoad(); // 0x6f1150
-    virtual void DoBurstAndSoftGroundRatios(); // 0x6f1160
-    virtual float GetHeightAboveRoad(); // 0x6f21c0
-    virtual void PlayCarHorn(); // 0x6f1170
-    virtual int GetNumContactWheels(); // 0x6f1180
-    virtual void VehicleDamage(float impulse, int a1, int a2, int a3, int a4, int a5); // 0x6f1190
-    virtual bool CanPedStepOutCar(int a0); // 0x70bff0 (returns al)
-    virtual bool CanPedJumpOutCar(int a0); // 0x70c130 (returns al)
-    virtual bool GetTowHitchPos(int a0, int a1, int a2); // 0x719df0 (returns al)
-    virtual bool GetTowBarPos(int a0, int a1, int a2); // 0x719e60 (returns al)
-    virtual bool SetTowLink(int a0, int a1); // 0x6e3fc0
-    virtual bool BreakTowLink(); // 0x6e3fd0
-    virtual float FindWheelWidth(int a0); // 0x70dfb0
-    virtual bool Save(); // 0x5f0470 save
-    virtual bool Load(); // 0x5ee3e0 load
-    void RemovePassenger(char* ped);   // 0x70b630  (from TheScripts.cpp)
-    void Func_70b9a0(int a);           // 0x70b9a0  (from TheScripts.cpp)
-    void Func_70c480(int a);           // 0x70c480  (from TheScripts.cpp)
-    CVector* GetRight(CVector* out); // 0x41db90  (from unit_427520.cpp)
-    CVector* GetForward(CVector* out);    // 0x41dbf0  (from unit_427520.cpp)
-    void  Func_6d0130(int a);             // 0x6d0130  (from unit_427520.cpp)
-    void  Func_71d740(int a);             // 0x71d740  (from unit_427520.cpp)
-    int  GetRemapIndex();                // 0x70a9c0  (from unit_44a000.cpp)
-    void Func_70aa60(int a);           // 0x70aa60  (from unit_44a000.cpp)
-    char CanBeDeleted();             // 0x70b150  (from TheScripts.cpp)
-    bool Func_70b0a0(char* modelInfo); // 0x70b0a0  (from Vehicle.cpp)
-    char Func_70bec0(CPed* ped); // 0x70bec0 (unwritten)  (from CarEnterExit.cpp)
-    void AutomobileSetup(); // 0x6ddb50  (from CarCtrl.cpp)
-    void BikeSetup(); // 0x6edb00  (from CarCtrl.cpp)
-    bool Func_70d270(unsigned model, int slot, int* replaced); // 0x70d270  (from Vehicle.cpp)
-    void* Func_70d6c0(char* model, char* attachment, void* parent, bool damaged); // 0x70d6c0  (from Vehicle.cpp)
+    virtual void ProcessControlCollisionCheck(int a0);                                          // 0x6f1060
+    virtual void ProcessControlInputs(int a0);                                                  // 0x705740
+    virtual void GetComponentWorldPosition(int component, CVector* out);                        // 0x705750
+    virtual bool IsComponentPresent(int a0);                                                    // 0x705760
+    virtual void OpenDoor(int a0, int a1, int a2, float a3, int a4);                            // 0x6e3f60
+    virtual void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4);                       // 0x70fa00
+    virtual float GetDooorAngleOpenRatioU32(int a0);                                            // 0x6e3f70
+    virtual float GetDooorAngleOpenRatio(int a0);                                               // 0x70f9f0
+    virtual bool IsDoorReadyU32(int a0);                                                        // 0x6f10b0
+    virtual bool IsDoorReady(int a0);                                                           // 0x6f1070
+    virtual bool IsDoorFullyOpenU32(int a0);                                                    // 0x6f10c0
+    virtual bool IsDoorFullyOpen(int a0);                                                       // 0x6f1080
+    virtual bool IsDoorClosedU32(int a0);                                                       // 0x6f10d0
+    virtual bool IsDoorClosed(int a0);                                                          // 0x6f1090
+    virtual bool IsDoorMissingU32(int a0);                                                      // 0x6f10e0
+    virtual bool IsDoorMissing(int a0);                                                         // 0x6f10a0
+    virtual bool IsOpenTopCar();                                                                // 0x6e3f80
+    virtual void RemoveRefsToVehicle(int a0);                                                   // 0x6f10f0
+    virtual void BlowUpCar(int a0, int a1);                                                     // 0x705770
+    virtual void BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3);                     // 0x6e3f90
+    virtual bool SetUpWheelColModel(int a0);                                                    // 0x6f1100
+    virtual bool BurstTyre(int a0, int a1);                                                     // 0x6f1110
+    virtual bool IsRoomForPedToLeaveCar(int a0, int a1);                                        // 0x6f1120
+    virtual void ProcessDrivingAnims(int a0, int a1);                                           // 0x719710
+    virtual void* GetRideAnimData();                                                            // 0x6d4180
+    virtual void SetupSuspensionLines();                                                        // 0x6f1130
+    virtual CVector* AddMovingCollisionSpeed(int a0, int a1);                                   // 0x6e3fa0
+    virtual void Fix();                                                                         // 0x6f1140
+    virtual void SetupDamageAfterLoad();                                                        // 0x6f1150
+    virtual void DoBurstAndSoftGroundRatios();                                                  // 0x6f1160
+    virtual float GetHeightAboveRoad();                                                         // 0x6f21c0
+    virtual void PlayCarHorn();                                                                 // 0x6f1170
+    virtual int GetNumContactWheels();                                                          // 0x6f1180
+    virtual void VehicleDamage(float impulse, int a1, int a2, int a3, int a4, int a5);          // 0x6f1190
+    virtual bool CanPedStepOutCar(int a0);                                                      // 0x70bff0 (returns al)
+    virtual bool CanPedJumpOutCar(int a0);                                                      // 0x70c130 (returns al)
+    virtual bool GetTowHitchPos(int a0, int a1, int a2);                                        // 0x719df0 (returns al)
+    virtual bool GetTowBarPos(int a0, int a1, int a2);                                          // 0x719e60 (returns al)
+    virtual bool SetTowLink(int a0, int a1);                                                    // 0x6e3fc0
+    virtual bool BreakTowLink();                                                                // 0x6e3fd0
+    virtual float FindWheelWidth(int a0);                                                       // 0x70dfb0
+    virtual bool Save();                                                                        // 0x5f0470 save
+    virtual bool Load();                                                                        // 0x5ee3e0 load
+    void RemovePassenger(char* ped);                                                            // 0x70b630  (from TheScripts.cpp)
+    void Func_70b9a0(int a);                                                                    // 0x70b9a0  (from TheScripts.cpp)
+    void Func_70c480(int a);                                                                    // 0x70c480  (from TheScripts.cpp)
+    CVector* GetRight(CVector* out);                                                            // 0x41db90  (from unit_427520.cpp)
+    CVector* GetForward(CVector* out);                                                          // 0x41dbf0  (from unit_427520.cpp)
+    void Func_6d0130(int a);                                                                    // 0x6d0130  (from unit_427520.cpp)
+    void Func_71d740(int a);                                                                    // 0x71d740  (from unit_427520.cpp)
+    int GetRemapIndex();                                                                        // 0x70a9c0  (from unit_44a000.cpp)
+    void Func_70aa60(int a);                                                                    // 0x70aa60  (from unit_44a000.cpp)
+    char CanBeDeleted();                                                                        // 0x70b150  (from TheScripts.cpp)
+    bool Func_70b0a0(char* modelInfo);                                                          // 0x70b0a0  (from Vehicle.cpp)
+    char Func_70bec0(CPed* ped);                                                                // 0x70bec0 (unwritten)  (from CarEnterExit.cpp)
+    void AutomobileSetup();                                                                     // 0x6ddb50  (from CarCtrl.cpp)
+    void BikeSetup();                                                                           // 0x6edb00  (from CarCtrl.cpp)
+    bool Func_70d270(unsigned model, int slot, int* replaced);                                  // 0x70d270  (from Vehicle.cpp)
+    void* Func_70d6c0(char* model, char* attachment, void* parent, bool damaged);               // 0x70d6c0  (from Vehicle.cpp)
     void* Func_70d8a0(char* model, void* parent, unsigned flags, bool damaged, bool keepFrame); // 0x70d8a0  (from Vehicle.cpp)
-    void Func_70d9c0(int model, int node); // 0x70d9c0  (from Vehicle.cpp)
-    void Func_719c90(int model, int node); // 0x719c90  (from Vehicle.cpp)
-    bool Func_70bc60(CPed* ped); // 0x70bc60 ped is one of the passengers  (from unit_664260.cpp)
-    bool Func_70bcd0(CPed* ped); // 0x70bcd0  (from unit_664260.cpp)
-    void Func_70d1f0(int door);  // 0x70d1f0  (from unit_664260.cpp)
-    void Func_70d210(int window); // 0x70d210  (from unit_66668a.cpp)
-    void Func_70d240(int window); // 0x70d240  (from unit_66668a.cpp)
-    bool Func_70ff60(CPed* ped);  // 0x70ff60  (from unit_66668a.cpp)
-    void* SetUpDriver(int pedType, int a, int b);                // 0x70bab0  (from CarCtrl.cpp)
-    CPed* SetupPassenger(int seat, int pedType, int a, int b); // 0x70bb00  (from CarCtrl.cpp)
-    void Func_70ab20(); // 0x70ab20  (from unit_427520.cpp)
-    void Func_70ffe0(int a); // 0x70ffe0  (from unit_443e60.cpp)
-    void Func_71d8c0(); // 0x71d8c0  (from unit_44a000.cpp)
-    char IsSphereTouchingVehicle(float x, float y, float z, float r); // 0x7125c0  (from unit_458e20.cpp)
-    void Func_6ff9d0(); // 0x6ff9d0  (from TheScripts.cpp)
-    void Func_6ffa10(); // 0x6ffa10  (from TheScripts.cpp)
-    CPed* Func_70cbb0(); // 0x70cbb0  (from TheScripts.cpp)
-    void Func_70d1b0(unsigned char mask); // 0x70d1b0  (from Vehicle.cpp)
-    void Func_70d1c0(int mask); // 0x70d1c0  (from Vehicle.cpp)
-    void SetOrientation(float x, float y, float z); // 0x43bee0  (from unit_6f3e47.cpp)
-    float Func_546c30();                         // 0x546c30  (from unit_6f3e47.cpp)
-    void Func_70ab00(unsigned char a);           // 0x70ab00  (from unit_6f3e47.cpp)
-    bool Func_70b260(CEntity* by, int weapon, char* out); // 0x70b260  (from Automobile.cpp)
-    void Func_70f7b0(CPed* p);        // 0x70f7b0  (from Automobile.cpp)
-    bool Func_70d3a0(unsigned int param_2, int param_3); // 0x70d3a0 (moved from the CDraft_70ad60 bucket: its caller 0x719ba0 is a CVehicle method, it calls CVehicle::SetupSuspensionLines on this and reads +0x48b)
-    void Func_70dbf0(unsigned int param_2); // 0x70dbf0 (moved from the bucket: the same caller 0x719ba0; reads the clump +0x18 and model +0x22 only)
-    void Func_717310(float param_2); // 0x717310 (moved from the bucket: CBoat's 0x6f3a90 family calls it on this; reads +0x3ba, +0x44..0x4c)
-    int Func_71df20(unsigned char param_2); // 0x71df20 (moved from the bucket: CVehicle vtable slot 0, the scalar deleting destructor; calls ~CVehicle and frees the pool slot)
-    void ProcessBoatControl(void* flyingHandling, float* a, bool b, bool c); // 0x715e30 (both flags tested as bytes); name: gta-reversed CVehicle::ProcessBoatControl(tBoatHandlingData*, float* lastWaterImmersionDepth, bool collidedWithWorld, bool postCollision); a CVehicle member (E0: same unit, +0x388/+0x494../+0x460)
-    void UpdateTrailerLink(char a0, char a1); // 0x719ed0  name: gta-reversed CVehicle::UpdateTrailerLink(bool applyFullVelocityAtHookUp, bool applyDistToSpeed); the towed vehicle's side
-    void UpdateTractorLink(char a0, char a1); // 0x71a2c0  name: gta-reversed CVehicle::UpdateTractorLink(bool, bool); the towing vehicle's side
-    void Func_70e250(float a0); // 0x70e250
-    unsigned int Func_70e790(int a0); // 0x70e790
-    void Func_70ecb0(void* a0, void* a1, unsigned int* a2, int a3); // 0x70ecb0
-    void Func_70f430(int a0, char a1); // 0x70f430
-    void Func_711d10(int a0, int a1, float a2, float a3, float a4, float a5); // 0x711d10
-    void Func_719ba0(int a0); // 0x719ba0
-    int Func_71a660(unsigned int a0); // 0x71a660
-    void Func_71a820(unsigned int a0, int a1, char a2); // 0x71a820
-    void Func_71cd90(char a0); // 0x71cd90
-    void Func_41cc90(char a0); // 0x41cc90 engine on/off (bit 0x10 of +0x428 unless +0x42d&2)
-    float* Func_70e4d0(float* a0, int a1); // 0x70e4d0
-    float* Func_70e8c0(float* a0, int a1); // 0x70e8c0
-    void Func_70eb20(char a0, int a1); // 0x70eb20
-    void Func_71aa30(int a0, char a1); // 0x71aa30
-    int Func_71daa0(unsigned char* a0, unsigned int* a1); // 0x71daa0
-    void Func_71dfd0(); // 0x71dfd0
-    char Func_554450(char* other);    // 0x554450  (from unit_41b0e0.cpp)
-    void Func_70c5b0(); // 0x70c5b0  (from World.cpp)
+    void Func_70d9c0(int model, int node);                                                      // 0x70d9c0  (from Vehicle.cpp)
+    void Func_719c90(int model, int node);                                                      // 0x719c90  (from Vehicle.cpp)
+    bool Func_70bc60(CPed* ped);                                                                // 0x70bc60 ped is one of the passengers  (from unit_664260.cpp)
+    bool Func_70bcd0(CPed* ped);                                                                // 0x70bcd0  (from unit_664260.cpp)
+    void Func_70d1f0(int door);                                                                 // 0x70d1f0  (from unit_664260.cpp)
+    void Func_70d210(int window);                                                               // 0x70d210  (from unit_66668a.cpp)
+    void Func_70d240(int window);                                                               // 0x70d240  (from unit_66668a.cpp)
+    bool Func_70ff60(CPed* ped);                                                                // 0x70ff60  (from unit_66668a.cpp)
+    void* SetUpDriver(int pedType, int a, int b);                                               // 0x70bab0  (from CarCtrl.cpp)
+    CPed* SetupPassenger(int seat, int pedType, int a, int b);                                  // 0x70bb00  (from CarCtrl.cpp)
+    void Func_70ab20();                                                                         // 0x70ab20  (from unit_427520.cpp)
+    void Func_70ffe0(int a);                                                                    // 0x70ffe0  (from unit_443e60.cpp)
+    void Func_71d8c0();                                                                         // 0x71d8c0  (from unit_44a000.cpp)
+    char IsSphereTouchingVehicle(float x, float y, float z, float r);                           // 0x7125c0  (from unit_458e20.cpp)
+    void Func_6ff9d0();                                                                         // 0x6ff9d0  (from TheScripts.cpp)
+    void Func_6ffa10();                                                                         // 0x6ffa10  (from TheScripts.cpp)
+    CPed* Func_70cbb0();                                                                        // 0x70cbb0  (from TheScripts.cpp)
+    void Func_70d1b0(unsigned char mask);                                                       // 0x70d1b0  (from Vehicle.cpp)
+    void Func_70d1c0(int mask);                                                                 // 0x70d1c0  (from Vehicle.cpp)
+    void SetOrientation(float x, float y, float z);                                             // 0x43bee0  (from unit_6f3e47.cpp)
+    float Func_546c30();                                                                        // 0x546c30  (from unit_6f3e47.cpp)
+    void Func_70ab00(unsigned char a);                                                          // 0x70ab00  (from unit_6f3e47.cpp)
+    bool Func_70b260(CEntity* by, int weapon, char* out);                                       // 0x70b260  (from Automobile.cpp)
+    void Func_70f7b0(CPed* p);                                                                  // 0x70f7b0  (from Automobile.cpp)
+    bool Func_70d3a0(unsigned int param_2, int param_3);                                        // 0x70d3a0 (moved from the CDraft_70ad60 bucket: its caller 0x719ba0 is a CVehicle method, it calls CVehicle::SetupSuspensionLines on this and reads +0x48b)
+    void Func_70dbf0(unsigned int param_2);                                                     // 0x70dbf0 (moved from the bucket: the same caller 0x719ba0; reads the clump +0x18 and model +0x22 only)
+    void Func_717310(float param_2);                                                            // 0x717310 (moved from the bucket: CBoat's 0x6f3a90 family calls it on this; reads +0x3ba, +0x44..0x4c)
+    int Func_71df20(unsigned char param_2);                                                     // 0x71df20 (moved from the bucket: CVehicle vtable slot 0, the scalar deleting destructor; calls ~CVehicle and frees the pool slot)
+    void ProcessBoatControl(void* flyingHandling, float* a, bool b, bool c);                    // 0x715e30 (both flags tested as bytes); name: gta-reversed CVehicle::ProcessBoatControl(tBoatHandlingData*, float* lastWaterImmersionDepth, bool collidedWithWorld, bool postCollision); a CVehicle member (E0: same unit, +0x388/+0x494../+0x460)
+    void UpdateTrailerLink(char a0, char a1);                                                   // 0x719ed0  name: gta-reversed CVehicle::UpdateTrailerLink(bool applyFullVelocityAtHookUp, bool applyDistToSpeed); the towed vehicle's side
+    void UpdateTractorLink(char a0, char a1);                                                   // 0x71a2c0  name: gta-reversed CVehicle::UpdateTractorLink(bool, bool); the towing vehicle's side
+    void Func_70e250(float a0);                                                                 // 0x70e250
+    unsigned int Func_70e790(int a0);                                                           // 0x70e790
+    void Func_70ecb0(void* a0, void* a1, unsigned int* a2, int a3);                             // 0x70ecb0
+    void Func_70f430(int a0, char a1);                                                          // 0x70f430
+    void Func_711d10(int a0, int a1, float a2, float a3, float a4, float a5);                   // 0x711d10
+    void Func_719ba0(int a0);                                                                   // 0x719ba0
+    int Func_71a660(unsigned int a0);                                                           // 0x71a660
+    void Func_71a820(unsigned int a0, int a1, char a2);                                         // 0x71a820
+    void Func_71cd90(char a0);                                                                  // 0x71cd90
+    void Func_41cc90(char a0);                                                                  // 0x41cc90 engine on/off (bit 0x10 of +0x428 unless +0x42d&2)
+    float* Func_70e4d0(float* a0, int a1);                                                      // 0x70e4d0
+    float* Func_70e8c0(float* a0, int a1);                                                      // 0x70e8c0
+    void Func_70eb20(char a0, int a1);                                                          // 0x70eb20
+    void Func_71aa30(int a0, char a1);                                                          // 0x71aa30
+    int Func_71daa0(unsigned char* a0, unsigned int* a1);                                       // 0x71daa0
+    void Func_71dfd0();                                                                         // 0x71dfd0
+    char Func_554450(char* other);                                                              // 0x554450  (from unit_41b0e0.cpp)
+    void Func_70c5b0();                                                                         // 0x70c5b0  (from World.cpp)
 
     // fields saved by 0x5eddd0 / 0x5ede60 (offsets only)
     // Vehicle audio occupies +0x138..+0x384 (sizeof(CAEVehicleAudioEntity) == 0x24c).
@@ -179,17 +179,20 @@ public:
     char pad_138[0x384 - 0x138];
     union {
         unsigned char* m_pHandlingData; // +0x384 handling data (+0xde is the handling class)
-        float* m_handlingData;    // numeric fields used by the suspension and transmission
-        tHandlingData* m_pHandling; // the typed view (gta-reversed: tHandlingData* m_pHandlingData)
+        float* m_handlingData;          // numeric fields used by the suspension and transmission
+        tHandlingData* m_pHandling;     // the typed view (gta-reversed: tHandlingData* m_pHandlingData)
     };
-    void* m_pFlyingHandlingData;    // +0x388 gta-reversed
-    unsigned m_nHandlingFlags;      // +0x38c handling.cfg flags (gta-reversed m_nHandlingFlagsIntValue)
+    void* m_pFlyingHandlingData; // +0x388 gta-reversed
+    unsigned m_nHandlingFlags;   // +0x38c handling.cfg flags (gta-reversed m_nHandlingFlagsIntValue)
     union {
-        CAutoPilot m_autoPilot;     // +0x390 (size 0x98, ctor 0x710090; layout in AutoPilot.h)
-        struct { char pad_autoPilot_38[0x38]; float m_fAutoPilotCurrentSpeed; }; // TEMPORARY alias of m_autoPilot.m_speed for Train.cpp / AEVehicleAudioEntity.cpp (owned by others): remove once they use m_autoPilot.m_speed
+        CAutoPilot m_autoPilot; // +0x390 (size 0x98, ctor 0x710090; layout in AutoPilot.h)
+        struct {
+            char pad_autoPilot_38[0x38];
+            float m_fAutoPilotCurrentSpeed;
+        }; // TEMPORARY alias of m_autoPilot.m_speed for Train.cpp / AEVehicleAudioEntity.cpp (owned by others): remove once they use m_autoPilot.m_speed
     };
     union {
-        int m_nVehicleUpperFlags;              // +0x428
+        int m_nVehicleUpperFlags;            // +0x428
         unsigned char m_vehicleFlagBytes[4]; // +0x428 as flag bytes (+0x42a bit 0 cleared by CHeli / CPlane slot 51)
         struct {
             unsigned char : 8;
@@ -198,7 +201,7 @@ public:
         };
     };
     union {
-        int m_nVehicleLowerFlags;              // +0x42c
+        int m_nVehicleLowerFlags;                 // +0x42c
         unsigned char m_vehicleLowerFlagBytes[4]; // +0x42c as flag bytes (+0x42c bit 5: had a driver last frame, ProcessControl)
         struct {
             unsigned char : 1;
@@ -207,74 +210,74 @@ public:
     };
     char pad_430[4];
     unsigned char m_nPrimaryColor;    // +0x434
-    unsigned char m_nSecondaryColor;    // +0x435
-    unsigned char m_nTertiaryColor;    // +0x436
-    unsigned char m_nQuaternaryColor;    // +0x437
+    unsigned char m_nSecondaryColor;  // +0x435
+    unsigned char m_nTertiaryColor;   // +0x436
+    unsigned char m_nQuaternaryColor; // +0x437
     char pad_438[0x45c - 0x438];
-    short m_nAlarmState;            // +0x45c
+    short m_nAlarmState; // +0x45c
     char pad_45e[2];
-    CPed* m_driver;             // +0x460 (0x65a070: compared with the ped dying in it)
-    CPed* m_passengers[8];      // +0x464 (0x65a070: 0x488 of them)
-    unsigned char m_nNumPassengers;    // +0x484 the number of passengers (0x65e9d0: seats free while < +0x488)
-    unsigned char m_nNumGettingIn;    // +0x485 a count of peds using the doors (CTaskComplexLeaveCar)
+    CPed* m_driver;                 // +0x460 (0x65a070: compared with the ped dying in it)
+    CPed* m_passengers[8];          // +0x464 (0x65a070: 0x488 of them)
+    unsigned char m_nNumPassengers; // +0x484 the number of passengers (0x65e9d0: seats free while < +0x488)
+    unsigned char m_nNumGettingIn;  // +0x485 a count of peds using the doors (CTaskComplexLeaveCar)
     char pad_486[2];
-    unsigned char m_nMaxPassengers;   // +0x488 the number of passenger seats
+    unsigned char m_nMaxPassengers; // +0x488 the number of passenger seats
     char pad_489;
-    unsigned char m_nNitroBoosts;   // +0x48a gta-reversed (ProcessControl sets 0x65)
+    unsigned char m_nNitroBoosts;         // +0x48a gta-reversed (ProcessControl sets 0x65)
     signed char m_vehicleSpecialColIndex; // +0x48b gta-reversed (an index, ProcessControl)
     union {
-        char pad_48c[0x494 - 0x48c];  // other units still index it
+        char pad_48c[0x494 - 0x48c]; // other units still index it
         struct {
             CEntity* field_48c;     // +0x48c an entity (set on a collision, Automobile/Bike ProcessEntityCollision)
             class CFire* field_490; // +0x490 a fire burning the vehicle (Func_549220 on it when the vehicle is removed)
         };
     };
-    float m_steerAngle;          // +0x494
+    float m_steerAngle;         // +0x494
     float m_f2ndSteerAngle;     // +0x498 gta-reversed
-    float m_gasPedal;            // +0x49c
-    float m_brakePedal;          // +0x4a0
-    unsigned char m_nCreatedBy;    // +0x4a4 created by (2: mission; saved when 2, 0x5f0570)
+    float m_gasPedal;           // +0x49c
+    float m_brakePedal;         // +0x4a0
+    unsigned char m_nCreatedBy; // +0x4a4 created by (2: mission; saved when 2, 0x5f0570)
     char pad_4a5;
-    short m_nExtendedRemovalRange;            // +0x4a6 (0xff when a cop picks a criminal in it, 0x5f9e80)
-    unsigned char m_bombFlags;   // +0x4a8 bits 0-2: the bomb on board (gta-reversed m_nBombOnBoard; 5 arms on entry, ProcessControl)
+    short m_nExtendedRemovalRange; // +0x4a6 (0xff when a cop picks a criminal in it, 0x5f9e80)
+    unsigned char m_bombFlags;     // +0x4a8 bits 0-2: the bomb on board (gta-reversed m_nBombOnBoard; 5 arms on entry, ProcessControl)
     char pad_4a9[0x4b4 - 0x4a9];
     unsigned char m_currentGear; // +0x4b4 passed to CalcDriveAcceleration
     char pad_4b5[3];
-    float m_gearChangeTime;      // +0x4b8
-    float m_fWheelSpinForAudio;  // +0x4bc gta-reversed (eased towards the wheel spin, ProcessControl)
-    float m_fHealth;            // +0x4c0 (<= 0: the swat rope task lets go, 0x681b50)
-    CVehicle* m_pTowingVehicle;        // +0x4c4 a vehicle linked to this one (0x4b5c60)
-    CVehicle* m_pVehicleBeingTowed;        // +0x4c8 likewise
+    float m_gearChangeTime;           // +0x4b8
+    float m_fWheelSpinForAudio;       // +0x4bc gta-reversed (eased towards the wheel spin, ProcessControl)
+    float m_fHealth;                  // +0x4c0 (<= 0: the swat rope task lets go, 0x681b50)
+    CVehicle* m_pTowingVehicle;       // +0x4c4 a vehicle linked to this one (0x4b5c60)
+    CVehicle* m_pVehicleBeingTowed;   // +0x4c8 likewise
     CEntity* m_pWhoInstalledBombOnMe; // +0x4cc gta-reversed (copied to +0x4e0 when the bomb arms)
-    int m_nTimeTillWeNeedThisCar;              // +0x4d0 (CPlane 0x6ff9d0)
+    int m_nTimeTillWeNeedThisCar;     // +0x4d0 (CPlane 0x6ff9d0)
     char pad_4d4[0x4de - 0x4d4];
-    short m_wBombTimer;          // +0x4de gta-reversed (1000 / 7000 when armed, ProcessControl)
-    CEntity* m_pWhoDetonatedMe;  // +0x4e0 gta-reversed
+    short m_wBombTimer;         // +0x4de gta-reversed (1000 / 7000 when armed, ProcessControl)
+    CEntity* m_pWhoDetonatedMe; // +0x4e0 gta-reversed
     union {
         char pad_4e4[0x514 - 0x4e4];
         struct {
             char pad_4e4a[0x4f8 - 0x4e4];
-            int m_nDoorLock;                 // +0x4f8 gta-reversed m_nDoorLock (paired by offset)
+            int m_nDoorLock; // +0x4f8 gta-reversed m_nDoorLock (paired by offset)
             char pad_4fc[0x508 - 0x4fc];
             unsigned char m_nLastWeaponDamageType; // +0x508 gta-reversed (paired by offset: a weapon type, 0xff none; scripts 0x31e / 0x468)
             char pad_509[3];
-            CEntity* field_50c;              // +0x50c an entity (set from a collision hit, Automobile; compared by the scripts)
+            CEntity* field_50c; // +0x50c an entity (set from a collision hit, Automobile; compared by the scripts)
         };
     };
-    int m_hornTimer;            // +0x514 counted down by the horn update
+    int m_hornTimer;     // +0x514 counted down by the horn update
     char m_nHornPattern; // +0x518, horn pattern index
     char pad_519[0x57c - 0x519];
     class CFxSystem* m_pFireParticle; // +0x57c an fx system (0x614eb0: still playing = flee)
     union {
-        char pad_580[0x590 - 0x580];  // other units still index it
+        char pad_580[0x590 - 0x580]; // other units still index it
         struct {
-            void* field_580;     // +0x580 an fx system (CAutomobile Kill_4b1a10)
-            char pad_584[4];     // +0x584 flags byte read as pad_580[4]
-            void* field_588;     // +0x588 a texture (RwTextureDestroy; the plate texture)
+            void* field_580; // +0x580 an fx system (CAutomobile Kill_4b1a10)
+            char pad_584[4]; // +0x584 flags byte read as pad_580[4]
+            void* field_588; // +0x588 a texture (RwTextureDestroy; the plate texture)
         };
     };
-    int m_nVehicleType;              // +0x590 the vehicle type (9: a bike, 0x4b7850)
-    int m_nVehicleSubType;              // +0x594 a vehicle kind (-1, 3, 4, 7, 8 tested; see Plane.cpp)
+    int m_nVehicleType;    // +0x590 the vehicle type (9: a bike, 0x4b7850)
+    int m_nVehicleSubType; // +0x594 a vehicle kind (-1, 3, 4, 7, 8 tested; see Plane.cpp)
     char pad_598[0x5a0 - 0x598];
 };
 typedef char CVehicle_size_check[sizeof(CVehicle) == 0x5a0 || sizeof(void*) != 4 ? 1 : -1]; // CAutomobile's own fields start at +0x5a0

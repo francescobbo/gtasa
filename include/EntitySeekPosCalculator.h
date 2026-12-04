@@ -22,23 +22,27 @@ class CEntity;
 class CEntitySeekPosCalculatorXYOffset_68a {
 public:
     virtual void Compute(CPed* ped, CEntity* e, CVector* out); // 0x6c2d40
-    CVector offset; // +0x4
+    CVector offset;                                            // +0x4
 };
 
 // CEntitySeekPosCalculatorFixedPos (RTTI, vtable 0x8bae94): a fixed position
 class CEntitySeekPosCalculatorFixedPos : public CEntitySeekPosCalculator {
 public:
     CEntitySeekPosCalculatorFixedPos(const CVector& p) : pos(p) {} // 0x690ff0
-    CEntitySeekPosCalculatorFixedPos() { pos.x = 0.0f; pos.y = 0.0f; pos.z = 0.0f; } // inline in the seek task ctor 0x696460
+    CEntitySeekPosCalculatorFixedPos() {
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+    } // inline in the seek task ctor 0x696460
     // the implicit operator= (0x69b710) copies pos
     void Compute(CPed* ped, CEntity* e, CVector* out); // 0x6c2f10
-    CVector pos; // +0x4
+    CVector pos;                                       // +0x4
 };
 
 // CEntitySeekPosCalculatorRadiusAngleOffset (RTTI, vtable 0x8a3c40): radius at an angle from the entity's heading
 class CEntitySeekPosCalculatorRadiusAngleOffset : public CEntitySeekPosCalculator {
 public:
     void Compute(CPed* ped, CEntity* e, CVector* out); // 0x6c2d90
-    float radius; // +0x4
-    float angle;  // +0x8
+    float radius;                                      // +0x4
+    float angle;                                       // +0x8
 };

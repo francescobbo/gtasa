@@ -56,7 +56,10 @@ void* CTaskComplexObserveTrafficLights::ControlSubTask(void* p0) {
 }
 
 // 0x653a20
-CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLightsAndAchieveHeading(int a0, float a1) { field_10 = a1; field_c = a0; }
+CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLightsAndAchieveHeading(int a0, float a1) {
+    field_10 = a1;
+    field_c = a0;
+}
 
 // 0x653a50
 int CTaskComplexObserveTrafficLightsAndAchieveHeading::GetTaskType() { return 225; }

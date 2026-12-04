@@ -18,24 +18,23 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 class CAudioEngine;
 extern CAudioEngine g_93c998; // 0x93c998
-extern int g_9e0cd4; // 0x9e0cd4
-extern short g_9e21f4; // 0x9e21f4
+extern int g_9e0cd4;          // 0x9e0cd4
+extern short g_9e21f4;        // 0x9e21f4
 
-
-extern char* gVehiclePool_43c; // 0xc018ac
-extern unsigned char gStreamingInfo_95c8a6[]; // 0x95c8a6
-extern unsigned char gStreamingInfo_95c8b0[]; // 0x95c8b0
-extern char* gModelInfos[]; // 0xb12818
-extern double g_8a1f70; // 0x8a1f70
-extern double g_8a2448; // 0x8a2448
-extern float g_8a269c; // 0x8a269c
-CPed* FindPlayerPed(int player); // 0x560ee0
-void RequestModel_408b00(int model, int flags); // 0x408b00
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
-void SetModelIsDeletable_40a060(int model); // 0x40a060
-void SetModelTxdIsDeletable_40a0c0(int model); // 0x40a0c0
-void* VehicleNew_71d270(unsigned size); // 0x71d270
-void WorldAdd_57c410(void* entity); // 0x57c410
+extern char* gVehiclePool_43c;                                            // 0xc018ac
+extern unsigned char gStreamingInfo_95c8a6[];                             // 0x95c8a6
+extern unsigned char gStreamingInfo_95c8b0[];                             // 0x95c8b0
+extern char* gModelInfos[];                                               // 0xb12818
+extern double g_8a1f70;                                                   // 0x8a1f70
+extern double g_8a2448;                                                   // 0x8a2448
+extern float g_8a269c;                                                    // 0x8a269c
+CPed* FindPlayerPed(int player);                                          // 0x560ee0
+void RequestModel_408b00(int model, int flags);                           // 0x408b00
+void LoadAllRequestedModels_40fc00(bool onlyPriority);                    // 0x40fc00
+void SetModelIsDeletable_40a060(int model);                               // 0x40a060
+void SetModelTxdIsDeletable_40a0c0(int model);                            // 0x40a0c0
+void* VehicleNew_71d270(unsigned size);                                   // 0x71d270
+void WorldAdd_57c410(void* entity);                                       // 0x57c410
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, void* entity); // 0x48bfe0
 
 // 0x43c620
@@ -70,62 +69,62 @@ void* SpawnVehicleCheat_43c620(int model) {
     void* veh = 0;
     void* mem = 0;
     switch (*(int*)(gModelInfos[model] + 0x3c)) {
-    case 1:
-        mem = VehicleNew_71d270(0x99c);
-        if (mem)
-            veh = ((CVehicleSpawn_43c*)mem)->Ctor_6fd7a0(model, 1);
-        break;
-    case 2:
-        mem = VehicleNew_71d270(0x9bc);
-        if (mem)
-            veh = ((CVehicleSpawn_43c*)mem)->Ctor_7032e0(model, 1);
-        break;
-    case 3:
-        mem = VehicleNew_71d270(0xa18);
-        if (mem)
-            veh = ((CVehicleSpawn_43c*)mem)->Ctor_6f8a10(model, 1);
-        break;
-    case 4:
-        mem = VehicleNew_71d270(0xa04);
-        if (mem)
-            veh = ((CVehicleSpawn_43c*)mem)->Ctor_6fdb00(model, 1);
-        break;
-    case 5:
-        mem = VehicleNew_71d270(0x7e8);
-        if (mem)
-            veh = ((CVehicleSpawn_43c*)mem)->Ctor_6f3a90(model, 1);
-        break;
-    case 9:
-        mem = VehicleNew_71d270(0x814);
-        if (mem)
-            veh = ((CVehicleSpawn_43c*)mem)->Ctor_6ee0a0(model, 1);
-        *((unsigned char*)veh + 0x614) |= 0x10;
-        break;
-    case 10:
-        mem = VehicleNew_71d270(0x838);
-        if (mem)
-            veh = ((CVehicleSpawn_43c*)mem)->Ctor_6ee540(model, 1);
-        *((unsigned char*)veh + 0x614) |= 0x10;
-        break;
-    case 11:
-        mem = VehicleNew_71d270(0x9f4);
-        if (mem)
-            veh = ((CVehicleSpawn_43c*)mem)->Ctor_7054c0(model, 1);
-        break;
-    default:
-        mem = VehicleNew_71d270(0x988);
-        if (mem)
-            veh = ((CVehicleSpawn_43c*)mem)->Ctor_6def80(model, 1, true);
-        break;
+        case 1:
+            mem = VehicleNew_71d270(0x99c);
+            if (mem)
+                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6fd7a0(model, 1);
+            break;
+        case 2:
+            mem = VehicleNew_71d270(0x9bc);
+            if (mem)
+                veh = ((CVehicleSpawn_43c*)mem)->Ctor_7032e0(model, 1);
+            break;
+        case 3:
+            mem = VehicleNew_71d270(0xa18);
+            if (mem)
+                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6f8a10(model, 1);
+            break;
+        case 4:
+            mem = VehicleNew_71d270(0xa04);
+            if (mem)
+                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6fdb00(model, 1);
+            break;
+        case 5:
+            mem = VehicleNew_71d270(0x7e8);
+            if (mem)
+                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6f3a90(model, 1);
+            break;
+        case 9:
+            mem = VehicleNew_71d270(0x814);
+            if (mem)
+                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6ee0a0(model, 1);
+            *((unsigned char*)veh + 0x614) |= 0x10;
+            break;
+        case 10:
+            mem = VehicleNew_71d270(0x838);
+            if (mem)
+                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6ee540(model, 1);
+            *((unsigned char*)veh + 0x614) |= 0x10;
+            break;
+        case 11:
+            mem = VehicleNew_71d270(0x9f4);
+            if (mem)
+                veh = ((CVehicleSpawn_43c*)mem)->Ctor_7054c0(model, 1);
+            break;
+        default:
+            mem = VehicleNew_71d270(0x988);
+            if (mem)
+                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6def80(model, 1, true);
+            break;
     }
 
     if (veh) {
         short vehModel = *(short*)((char*)veh + 0x22);
         float dist = *(float*)(*(char**)(gModelInfos[vehModel] + 0x14) + 0x24) + g_8a1f70;
         CPed* p = (CPed*)((char*)FindPlayerPed(-1));
-        CVector* pPos = (*(char **)&p->m_matrix) ? (CVector*)((*(char **)&p->m_matrix) + 0x30) : (CVector*)(((char*)p) + 4);
+        CVector* pPos = (*(char**)&p->m_matrix) ? (CVector*)((*(char**)&p->m_matrix) + 0x30) : (CVector*)(((char*)p) + 4);
         CVector pos = *pPos;
-        char* pMat = (*(char **)&(FindPlayerPed(-1))->m_matrix);
+        char* pMat = (*(char**)&(FindPlayerPed(-1))->m_matrix);
         pos.x += *(float*)(pMat + 0x10) * dist;
         pos.y += *(float*)(pMat + 0x14) * dist;
         pos.z += *(float*)(pMat + 0x18) * dist;
@@ -167,13 +166,13 @@ void SpawnTankerAndTrailerCheat_43caf0() {
         return;
 
     CVector* cabPos = *(char**)((char*)cab + 0x14)
-        ? (CVector*)(*(char**)((char*)cab + 0x14) + 0x30)
-        : (CVector*)((char*)cab + 4);
+                          ? (CVector*)(*(char**)((char*)cab + 0x14) + 0x30)
+                          : (CVector*)((char*)cab + 4);
     ((CVehicleSpawn_43c*)trailer)->SetPosn(cabPos);
     ((CVehicleSpawn_43c*)trailer)->SetOrientation(0.0f, 0.0f, g_8a269c);
     *((unsigned char*)trailer + 0x36) = (*((unsigned char*)trailer + 0x36) & 7) | 0x20;
     WorldAdd_57c410(trailer);
-    typedef void (__thiscall* SetTowLinkFn)(void*, void*, int);
+    typedef void(__thiscall * SetTowLinkFn)(void*, void*, int);
     SetTowLinkFn setTowLink = *(SetTowLinkFn*)(*(char**)trailer + 0xf4);
     setTowLink(trailer, cab, 1);
 }
@@ -191,13 +190,26 @@ void* CPedIntel::GetEventOfType(int type) {
     return ((CEventGroup*)((char*)this + 0x68))->GetEventOfType(type);
 }
 
-struct CRec_9e0ce0 { int a, b, c, d, e, pad[2]; void Reset(char keepNode); };                       // 0x1c bytes
-struct CRec_9e1078 { char a; char pad[7]; short w8, wa; int c, d, e; }; // 0x18 bytes
+struct CRec_9e0ce0 {
+    int a, b, c, d, e, pad[2];
+    void Reset(char keepNode);
+}; // 0x1c bytes
+struct CRec_9e1078 {
+    char a;
+    char pad[7];
+    short w8, wa;
+    int c, d, e;
+}; // 0x18 bytes
 extern CRec_9e0ce0 gRecs_9e0ce0[14]; // 0x9e0ce0
 extern CRec_9e1078 gRecs_9e1078[50]; // 0x9e1078
 extern char g_9e0cc2_43c;            // 0x9e0cc2
-extern int  g_9e0cd4;            // 0x9e0cd4
-struct CConvNode_43c { char name[8]; short yes, no; int speech, yesSpeech, noSpeech; void Clear(); }; // 0x43cca0
+extern int g_9e0cd4;                 // 0x9e0cd4
+struct CConvNode_43c {
+    char name[8];
+    short yes, no;
+    int speech, yesSpeech, noSpeech;
+    void Clear();
+}; // 0x43cca0
 extern CConvNode_43c gConvNodes_43c[]; // 0x9e1078
 // clears the node and (first) its yes / no subtrees
 // 0x43cca0
@@ -248,14 +260,18 @@ void Func_43cd50() {
 }
 
 // 0x43cdb0
-void Func_43cdb0(int a0, int a1) { g_93c998.PreloadMissionAudio(0, a0); g_93c998.AttachMissionAudioToPed(0, (char*)a1); g_9e0cd4 = 1; }
+void Func_43cdb0(int a0, int a1) {
+    g_93c998.PreloadMissionAudio(0, a0);
+    g_93c998.AttachMissionAudioToPed(0, (char*)a1);
+    g_9e0cd4 = 1;
+}
 
-extern int g_9e1528_43d; // 0x9e1528
-extern int g_9e0cc4_43d; // 0x9e0cc4
-extern int g_9e0cd0_43d; // 0x9e0cd0
+extern int g_9e1528_43d;          // 0x9e1528
+extern int g_9e0cc4_43d;          // 0x9e0cc4
+extern int g_9e0cd0_43d;          // 0x9e0cd0
 void ReleasePlayerConversation(); // 0x4ee7d0
-extern int g_9e0cf4_43d[]; // 0x9e0cf4 (+0x14 of the 0x1c records at 0x9e0ce0)
-extern int gRecs_43c[]; // 0x9e0ce0 (14 conversation records of 0x1c)
+extern int g_9e0cf4_43d[];        // 0x9e0cf4 (+0x14 of the 0x1c records at 0x9e0ce0)
+extern int gRecs_43c[];           // 0x9e0ce0 (14 conversation records of 0x1c)
 // the conversations of a ped (records at 0x9e0ce0) are cleared with their node trees
 // 0x43cef0
 void ClearConversationsForPed(int ped) {
@@ -306,7 +322,6 @@ int GetConversationStatus_43d080(int ped) {
     return entry->pad[0]; // sic: dereferences null if not found
 }
 
-
 // 0x43d0e0
 void Func_43d0e0() {
     if (g_9e1528_43d) {
@@ -317,22 +332,26 @@ void Func_43d0e0() {
     g_9e0cc4_43d = 0;
 }
 
-struct CUnk_512cae_43e { char Func_513440(int a); void Func_513450(int a); char Func_513460(int a); }; // 0x513440, 0x513450, 0x513460
+struct CUnk_512cae_43e {
+    char Func_513440(int a);
+    void Func_513450(int a);
+    char Func_513460(int a);
+}; // 0x513440, 0x513450, 0x513460
 extern CUnk_512cae_43e g_93c998_43e; // 0x93c998
 struct CRecUpdate_43e {
     __declspec(noinline) void Update(); // 0x43e860
-    bool CanTalk(int checkGroup); // 0x43d240
+    bool CanTalk(int checkGroup);       // 0x43d240
     char b[0x1c];
 };
-extern CRecUpdate_43e gRecs_43e[14]; // 0x9e0ce0
-struct CPedConv_43d { // 0xca21e0
-    bool Func_635f30(CPed* ped);         // 0x635f30
-    void Func_636020(CPed* ped, int t);  // 0x636020
+extern CRecUpdate_43e gRecs_43e[14];    // 0x9e0ce0
+struct CPedConv_43d {                   // 0xca21e0
+    bool Func_635f30(CPed* ped);        // 0x635f30
+    void Func_636020(CPed* ped, int t); // 0x636020
     void Func_636750(const char* name, CPed* ped, CPed* other, int a4, int a5, int a6, int a7, float a8,
                      int a9, int a10, char force); // 0x636750
 };
-extern CPedConv_43d gIkMgr; // 0xca21e0
-CPed* FindPlayerPed(int player);     // 0x560ee0
+extern CPedConv_43d gIkMgr;      // 0xca21e0
+CPed* FindPlayerPed(int player); // 0x560ee0
 // ends a ped-to-player conversation (state 0, the partner and the player released)
 // 0x43d110
 void EndConversation_43d110() {
@@ -354,10 +373,10 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     char* p = (char*)this;
     if (this->field_46c & 0x100)
         return false;
-    if (((CPedIntel*)(*(char **)&this->m_intelligence))->Func_61d2d0())
+    if (((CPedIntel*)(*(char**)&this->m_intelligence))->Func_61d2d0())
         return false;
     if (checkWanted) {
-        char** d = (*(char ***)&(FindPlayerPed(-1))->m_playerData);
+        char** d = (*(char***)&(FindPlayerPed(-1))->m_playerData);
         if (*(int*)((d ? *d : 0) + 0x2c))
             return false;
     }
@@ -365,9 +384,9 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     if (t == 5 || t == 6 || t == 7)
         return false;
     if (p[0x484] != 2) {
-        if (((CPedIntel*)(*(char **)&this->m_intelligence))->Func_61d280(0x4b4))
+        if (((CPedIntel*)(*(char**)&this->m_intelligence))->Func_61d280(0x4b4))
             return false;
-        if (((CEventGroup*)((*(char **)&this->m_intelligence) + 0x68))->GetEventOfType(0x13))
+        if (((CEventGroup*)((*(char**)&this->m_intelligence) + 0x68))->GetEventOfType(0x13))
             return false;
     }
     return true;
@@ -375,34 +394,50 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
 
 // ped-to-player conversations (state 0x9e1528, partner 0x9e0cd0, topic 0x9e0ccc, the ped's line was a
 // question 0x9e0cc1, timers 0x9e0cc4 / 0x9e0cc8, the player's last vehicle 0x9e1534)
-extern int      g_9e0ccc_43d;      // 0x9e0ccc
-extern int      g_9e0cc8_43d;      // 0x9e0cc8
-extern char     g_9e0cc1_43d;      // 0x9e0cc1
-extern char*    g_9e1534_43d;      // 0x9e1534
-extern int      g_9e1530_43d;      // 0x9e1530 ped pool scan index
-extern unsigned gTimeInMs_43d;     // 0xc0fd74
-extern float    gWind;      // 0xd0d040 (rain)
+extern int g_9e0ccc_43d;          // 0x9e0ccc
+extern int g_9e0cc8_43d;          // 0x9e0cc8
+extern char g_9e0cc1_43d;         // 0x9e0cc1
+extern char* g_9e1534_43d;        // 0x9e1534
+extern int g_9e1530_43d;          // 0x9e1530 ped pool scan index
+extern unsigned gTimeInMs_43d;    // 0xc0fd74
+extern float gWind;               // 0xd0d040 (rain)
 extern unsigned char gClockHours; // 0xbfd4c7
-extern char*    gModelInfos[]; // 0xb12818
-struct CPedPool_43d { CPed* GetAt(int i); char pad[8]; int size; }; // 0x4085d0
-extern CPedPool_43d* gPedPool; // 0xc018a8
-char* FindPlayerVehicle_560da0(int player, bool b);   // 0x560da0
+extern char* gModelInfos[];       // 0xb12818
+struct CPedPool_43d {
+    CPed* GetAt(int i);
+    char pad[8];
+    int size;
+}; // 0x4085d0
+extern CPedPool_43d* gPedPool;                             // 0xc018a8
+char* FindPlayerVehicle_560da0(int player, bool b);        // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-float DotProduct_43d(const CVector* a, const CVector* b); // 0x410150
-float GetStatValue(unsigned short stat);       // 0x56f540
-int   RandomRange(int lo, int hi);             // 0x407320
-bool  Func_4ee730_43d(CPed* ped);              // 0x4ee730
-struct CVec_43d { float x, y, z; float Magnitude(); float Magnitude2D(); }; // 0x408600, 0x406ec0
-struct CVehicleRef_43d { void RegisterReference(char** ref); }; // 0x568e60
-CPad* GetPad(int i);                       // 0x550530
-void* TaskNew(unsigned size);                  // 0x639c00
+float DotProduct_43d(const CVector* a, const CVector* b);  // 0x410150
+float GetStatValue(unsigned short stat);                   // 0x56f540
+int RandomRange(int lo, int hi);                           // 0x407320
+bool Func_4ee730_43d(CPed* ped);                           // 0x4ee730
+struct CVec_43d {
+    float x, y, z;
+    float Magnitude();
+    float Magnitude2D();
+}; // 0x408600, 0x406ec0
+struct CVehicleRef_43d {
+    void RegisterReference(char** ref);
+}; // 0x568e60
+CPad* GetPad(int i);          // 0x550530
+void* TaskNew(unsigned size); // 0x639c00
 struct CTaskInit_43d {
-    void* Sequence();                                              // 0x654f40
-    void* StandStill(int time, char a, char b, float r);           // 0x651550
+    void* Sequence();                                                   // 0x654f40
+    void* StandStill(int time, char a, char b, float r);                // 0x651550
     void* KillPedOnFoot(CPed* e, int time, int a, int b, int c, int d); // 0x640c70
 };
-struct CPedSpeech_43d { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-                        virtual bool CanSay(short context); };
+struct CPedSpeech_43d {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual bool CanSay(short context);
+};
 
 static CVector* PosOf_43d(void* e) {
     char* c = (char*)e;
@@ -425,132 +460,137 @@ static void AttackPlayer_43d(CPed* player) {
 static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
     int seed = (*(unsigned short*)&ped->m_randomSeed);
     switch (g_9e0ccc_43d) {
-    case 0: {
-        CPed* veh = (CPed*)(g_9e1534_43d);
-        if (!((char*)veh))
+        case 0: {
+            CPed* veh = (CPed*)(g_9e1534_43d);
+            if (!((char*)veh))
+                return false;
+            CVec_43d d;
+            CVector* vp = ((CPed*)((char*)veh))->GetPosition();
+            CVector* pp = PosOf_43d(ped);
+            d.x = vp->x - pp->x;
+            d.y = vp->y - pp->y;
+            d.z = vp->z - pp->z;
+            if (!(d.Magnitude2D() < 20.0f))
+                return false;
+            switch (gModelInfos[veh->m_modelIndex][0x4d]) {
+                case 1:
+                case 4:
+                case 5:
+                case 6:
+                    if (!Func_4ee730_43d(ped))
+                        return false;
+                    g_9e0cc1_43d = 0;
+                    *line = 0x30;
+                    return true;
+                case 2:
+                case 3:
+                case 9:
+                    if (!((*(float*)&veh->field_488[14]) > 800.0) || !Func_4ee730_43d(ped))
+                        return false;
+                    g_9e0cc1_43d = 1;
+                    *line = 0x39;
+                    return true;
+            }
             return false;
-        CVec_43d d;
-        CVector* vp = ((CPed*)((char*)veh))->GetPosition();
-        CVector* pp = PosOf_43d(ped);
-        d.x = vp->x - pp->x;
-        d.y = vp->y - pp->y;
-        d.z = vp->z - pp->z;
-        if (!(d.Magnitude2D() < 20.0f))
-            return false;
-        switch (gModelInfos[veh->m_modelIndex][0x4d]) {
-        case 1: case 4: case 5: case 6:
+        }
+        case 1: {
+            int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
+            if (v > 500) {
+                if (!Func_4ee730_43d(ped))
+                    return false;
+                g_9e0cc1_43d = 1;
+                *line = 0x3a;
+                return true;
+            }
+            if (v >= 150 || !Func_4ee730_43d(ped))
+                return false;
+            g_9e0cc1_43d = 0;
+            *line = 0x31;
+            return true;
+        }
+        case 2: {
+            int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
+            char** d = (*(char***)&(FindPlayerPed(-1))->m_playerData);
+            if (!((CClothes*)d[1])->Func_5bb6b0(0))
+                return false;
+            if (v > 500) {
+                if (!Func_4ee730_43d(ped))
+                    return false;
+                g_9e0cc1_43d = 1;
+                *line = 0x3b;
+                return true;
+            }
+            if (v >= 150 && !(GetStatValue(0x1f) < 5.0f))
+                return false;
             if (!Func_4ee730_43d(ped))
                 return false;
             g_9e0cc1_43d = 0;
-            *line = 0x30;
-            return true;
-        case 2: case 3: case 9:
-            if (!((*(float*)&veh->field_488[14]) > 800.0) || !Func_4ee730_43d(ped))
-                return false;
-            g_9e0cc1_43d = 1;
-            *line = 0x39;
+            *line = 0x32;
             return true;
         }
-        return false;
-    }
-    case 1: {
-        int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
-        if (v > 500) {
+        case 3: {
+            int a = (int)(GetStatValue(0x17) + (seed & 0xff) - 128.0);
+            int b = (int)(GetStatValue(0x15) + (seed & 0xff) - 128.0);
+            if (a > 400 && b < 250) {
+                if (!Func_4ee730_43d(ped))
+                    return false;
+                g_9e0cc1_43d = 1;
+                *line = 0x3c;
+                return true;
+            }
+            if (a - b >= 200 || b <= 500 || !Func_4ee730_43d(ped))
+                return false;
+            g_9e0cc1_43d = 0;
+            *line = 0x33;
+            return true;
+        }
+        case 4:
+        case 5:
+        case 6: {
+            int v;
+            if (g_9e0ccc_43d == 4)
+                v = (int)(GetStatValue(0x42) + (seed & 0x3ff) - 512.0);
+            else if (g_9e0ccc_43d == 5)
+                v = (int)(GetStatValue(0x19) + (seed & 0x1ff) - 256.0);
+            else {
+                char** d = (*(char***)&(FindPlayerPed(-1))->m_playerData);
+                if (!((CClothes*)d[1])->Func_5bb710())
+                    return false;
+                v = RandomRange(0, 1000);
+            }
+            if (v > 700) {
+                if (!Func_4ee730_43d(ped))
+                    return false;
+                g_9e0cc1_43d = 1;
+                *line = (short)(0x3d + g_9e0ccc_43d - 4);
+                return true;
+            }
+            if (v >= 300 || !Func_4ee730_43d(ped))
+                return false;
+            g_9e0cc1_43d = 0;
+            *line = (short)(0x34 + g_9e0ccc_43d - 4);
+            return true;
+        }
+        case 7:
+            if (gWind < 0.1) {
+                if ((unsigned char)(gClockHours - 7) > 12 || !Func_4ee730_43d(ped))
+                    return false;
+                g_9e0cc1_43d = 1;
+                *line = 0x40;
+                return true;
+            }
+            if (!(gWind > 0.5f) || !Func_4ee730_43d(ped))
+                return false;
+            g_9e0cc1_43d = 0;
+            *line = 0x37;
+            return true;
+        case 8:
+        case 9:
             if (!Func_4ee730_43d(ped))
                 return false;
+            *line = g_9e0ccc_43d == 8 ? 0xfb : 0xfc;
             g_9e0cc1_43d = 1;
-            *line = 0x3a;
             return true;
-        }
-        if (v >= 150 || !Func_4ee730_43d(ped))
-            return false;
-        g_9e0cc1_43d = 0;
-        *line = 0x31;
-        return true;
-    }
-    case 2: {
-        int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
-        char** d = (*(char ***)&(FindPlayerPed(-1))->m_playerData);
-        if (!((CClothes*)d[1])->Func_5bb6b0(0))
-            return false;
-        if (v > 500) {
-            if (!Func_4ee730_43d(ped))
-                return false;
-            g_9e0cc1_43d = 1;
-            *line = 0x3b;
-            return true;
-        }
-        if (v >= 150 && !(GetStatValue(0x1f) < 5.0f))
-            return false;
-        if (!Func_4ee730_43d(ped))
-            return false;
-        g_9e0cc1_43d = 0;
-        *line = 0x32;
-        return true;
-    }
-    case 3: {
-        int a = (int)(GetStatValue(0x17) + (seed & 0xff) - 128.0);
-        int b = (int)(GetStatValue(0x15) + (seed & 0xff) - 128.0);
-        if (a > 400 && b < 250) {
-            if (!Func_4ee730_43d(ped))
-                return false;
-            g_9e0cc1_43d = 1;
-            *line = 0x3c;
-            return true;
-        }
-        if (a - b >= 200 || b <= 500 || !Func_4ee730_43d(ped))
-            return false;
-        g_9e0cc1_43d = 0;
-        *line = 0x33;
-        return true;
-    }
-    case 4:
-    case 5:
-    case 6: {
-        int v;
-        if (g_9e0ccc_43d == 4)
-            v = (int)(GetStatValue(0x42) + (seed & 0x3ff) - 512.0);
-        else if (g_9e0ccc_43d == 5)
-            v = (int)(GetStatValue(0x19) + (seed & 0x1ff) - 256.0);
-        else {
-            char** d = (*(char ***)&(FindPlayerPed(-1))->m_playerData);
-            if (!((CClothes*)d[1])->Func_5bb710())
-                return false;
-            v = RandomRange(0, 1000);
-        }
-        if (v > 700) {
-            if (!Func_4ee730_43d(ped))
-                return false;
-            g_9e0cc1_43d = 1;
-            *line = (short)(0x3d + g_9e0ccc_43d - 4);
-            return true;
-        }
-        if (v >= 300 || !Func_4ee730_43d(ped))
-            return false;
-        g_9e0cc1_43d = 0;
-        *line = (short)(0x34 + g_9e0ccc_43d - 4);
-        return true;
-    }
-    case 7:
-        if (gWind < 0.1) {
-            if ((unsigned char)(gClockHours - 7) > 12 || !Func_4ee730_43d(ped))
-                return false;
-            g_9e0cc1_43d = 1;
-            *line = 0x40;
-            return true;
-        }
-        if (!(gWind > 0.5f) || !Func_4ee730_43d(ped))
-            return false;
-        g_9e0cc1_43d = 0;
-        *line = 0x37;
-        return true;
-    case 8:
-    case 9:
-        if (!Func_4ee730_43d(ped))
-            return false;
-        *line = g_9e0ccc_43d == 8 ? 0xfb : 0xfc;
-        g_9e0cc1_43d = 1;
-        return true;
     }
     return false;
 }
@@ -564,141 +604,141 @@ void UpdatePedToPlayerConversations_43d720() {
     }
     CPed* conv = (CPed*)g_9e0cd0_43d;
     switch (g_9e1528_43d) {
-    case 0: {
-        if (gTimeInMs_43d <= (unsigned)g_9e0cc4_43d + 30000 || FindPlayerVehicle_560da0(-1, false))
+        case 0: {
+            if (gTimeInMs_43d <= (unsigned)g_9e0cc4_43d + 30000 || FindPlayerVehicle_560da0(-1, false))
+                return;
+            if (FindPlayerPed(-1)->GetWantedLevel() || AnyRecordInUse_43d0c0() || !player->CanTalkToPlayer(1))
+                return;
+            for (int n = 0; n < 8; n++) {
+                if (++g_9e1530_43d >= gPedPool->size)
+                    g_9e1530_43d = 0;
+                CPed* ped = gPedPool->GetAt(g_9e1530_43d);
+                if (!ped || ((char*)ped)[0x484] != 1)
+                    continue;
+                if (!ped->CanTalkToPlayer(1) || (ped->field_474 & 0x800000) || !ped->IsOnScreen())
+                    continue;
+                CVector f, d;
+                CVector* pp = PosOf_43d(ped);
+                CVector* q = player->GetPosition();
+                d.x = q->x - pp->x;
+                d.y = q->y - pp->y;
+                d.z = q->z - pp->z;
+                if (!(DotProduct_43d(ped->GetForward(&f), &d) > 0.0f))
+                    continue;
+                pp = PosOf_43d(ped);
+                q = player->GetPosition();
+                d.x = pp->x - q->x;
+                d.y = pp->y - q->y;
+                d.z = pp->z - q->z;
+                if (!(DotProduct_43d(player->GetForward(&f), &d) > 0.0f))
+                    continue;
+                pp = PosOf_43d(ped);
+                CVector t;
+                q = FindPlayerCoors_560ce0(&t, -1);
+                CVec_43d e;
+                e.x = pp->x - q->x;
+                e.y = pp->y - q->y;
+                e.z = pp->z - q->z;
+                if (!(e.Magnitude() < 7.0))
+                    continue;
+                int type = ped->m_pedType;
+                if (type == 7 || (type >= 9 && type <= 0x10))
+                    g_9e0ccc_43d = RandomRange(8, 10);
+                else
+                    g_9e0ccc_43d = RandomRange(0, 7);
+                if (!((CPedSpeech_43d*)((char*)ped + 0x294))->CanSay((unsigned short)g_9e0ccc_43d))
+                    continue;
+                short line;
+                if (PickLine_43d(ped, player, &line)) {
+                    ped->Say(line, 0, 1.0f, 1, 0, 0);
+                    g_9e1528_43d = 1;
+                    g_9e0cd0_43d = (intptr_t)ped;
+                    ped->RegisterReference((void**)((CPed**)&g_9e0cd0_43d));
+                    g_9e0cc4_43d = gTimeInMs_43d;
+                    g_9e0cc8_43d = gTimeInMs_43d;
+                    ped->DisableSpeech(0);
+                    gIkMgr.Func_636750("Ped2Pl_Conversation", ped, player, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
+                    gIkMgr.Func_636750("Ped2Pl_ConversationP", player, ped, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
+                    return;
+                }
+                if ((rand() & 0xfff) == 3) {
+                    ped->Say(0x58, 0, 1.0f, 0, 0, 0);
+                    return;
+                }
+            }
             return;
-        if (FindPlayerPed(-1)->GetWantedLevel() || AnyRecordInUse_43d0c0() || !player->CanTalkToPlayer(1))
-            return;
-        for (int n = 0; n < 8; n++) {
-            if (++g_9e1530_43d >= gPedPool->size)
-                g_9e1530_43d = 0;
-            CPed* ped = gPedPool->GetAt(g_9e1530_43d);
-            if (!ped || ((char*)ped)[0x484] != 1)
-                continue;
-            if (!ped->CanTalkToPlayer(1) || (ped->field_474 & 0x800000) || !ped->IsOnScreen())
-                continue;
-            CVector f, d;
-            CVector* pp = PosOf_43d(ped);
-            CVector* q = player->GetPosition();
-            d.x = q->x - pp->x;
-            d.y = q->y - pp->y;
-            d.z = q->z - pp->z;
-            if (!(DotProduct_43d(ped->GetForward(&f), &d) > 0.0f))
-                continue;
-            pp = PosOf_43d(ped);
-            q = player->GetPosition();
-            d.x = pp->x - q->x;
-            d.y = pp->y - q->y;
-            d.z = pp->z - q->z;
-            if (!(DotProduct_43d(player->GetForward(&f), &d) > 0.0f))
-                continue;
-            pp = PosOf_43d(ped);
-            CVector t;
-            q = FindPlayerCoors_560ce0(&t, -1);
-            CVec_43d e;
-            e.x = pp->x - q->x;
-            e.y = pp->y - q->y;
-            e.z = pp->z - q->z;
-            if (!(e.Magnitude() < 7.0))
-                continue;
-            int type = ped->m_pedType;
-            if (type == 7 || (type >= 9 && type <= 0x10))
-                g_9e0ccc_43d = RandomRange(8, 10);
-            else
-                g_9e0ccc_43d = RandomRange(0, 7);
-            if (!((CPedSpeech_43d*)((char*)ped + 0x294))->CanSay((unsigned short)g_9e0ccc_43d))
-                continue;
-            short line;
-            if (PickLine_43d(ped, player, &line)) {
-                ped->Say(line, 0, 1.0f, 1, 0, 0);
-                g_9e1528_43d = 1;
-                g_9e0cd0_43d = (intptr_t)ped;
-                ped->RegisterReference((void**)((CPed**)&g_9e0cd0_43d));
-                g_9e0cc4_43d = gTimeInMs_43d;
+        }
+        case 1: {
+            if (!conv)
+                break;
+            if (gTimeInMs_43d > (unsigned)g_9e0cc8_43d + 4000) {
+                g_9e1528_43d = 0;
+                ReleasePlayerConversation();
+                conv->EnableSpeech();
+                if (gIkMgr.Func_635f30(player))
+                    gIkMgr.Func_636020(player, 0xfa);
+                if (!gIkMgr.Func_635f30((CPed*)g_9e0cd0_43d))
+                    return;
+                gIkMgr.Func_636020((CPed*)g_9e0cd0_43d, 0xfa);
+                if (g_9e0cc1_43d)
+                    ((CPed*)g_9e0cd0_43d)->Say(0x38, 0, 1.0f, 0, 0, 0);
+                return;
+            }
+            if (GetPad(0)->Func_551c30()) { // the player answers yes
+                if (!g_9e0cc1_43d) {
+                    player->Say(Func_43cc30(*(int*)((char*)g_9e0cd0_43d + 0x598)) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
+                } else {
+                    static const short kYes[8] = {0x81, 0x82, 0x86, 0x89, 0x8a, 0x8b, 0x8c, 0xea};
+                    if (g_9e0ccc_43d == 8 || g_9e0ccc_43d == 9) {
+                        player->Say(g_9e0ccc_43d == 8 ? 0xec : 0x6b, 0, 1.0f, 1, 0, 0);
+                        if (RandomRange(0, 100) < 75)
+                            AttackPlayer_43d(player);
+                        EndConversation_43d110();
+                        return;
+                    }
+                    if ((unsigned)g_9e0ccc_43d < 8)
+                        player->Say(kYes[g_9e0ccc_43d], 0, 1.0f, 1, 0, 0);
+                }
+                g_9e1528_43d = 3;
                 g_9e0cc8_43d = gTimeInMs_43d;
-                ped->DisableSpeech(0);
-                gIkMgr.Func_636750("Ped2Pl_Conversation", ped, player, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
-                gIkMgr.Func_636750("Ped2Pl_ConversationP", player, ped, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
                 return;
             }
-            if ((rand() & 0xfff) == 3) {
-                ped->Say(0x58, 0, 1.0f, 0, 0, 0);
+            if (!GetPad(0)->Func_551c60()) // nor no
                 return;
-            }
-        }
-        return;
-    }
-    case 1: {
-        if (!conv)
-            break;
-        if (gTimeInMs_43d > (unsigned)g_9e0cc8_43d + 4000) {
-            g_9e1528_43d = 0;
-            ReleasePlayerConversation();
-            conv->EnableSpeech();
-            if (gIkMgr.Func_635f30(player))
-                gIkMgr.Func_636020(player, 0xfa);
-            if (!gIkMgr.Func_635f30((CPed*)g_9e0cd0_43d))
-                return;
-            gIkMgr.Func_636020((CPed*)g_9e0cd0_43d, 0xfa);
-            if (g_9e0cc1_43d)
-                ((CPed*)g_9e0cd0_43d)->Say(0x38, 0, 1.0f, 0, 0, 0);
-            return;
-        }
-        if (GetPad(0)->Func_551c30()) { // the player answers yes
-            if (!g_9e0cc1_43d) {
-                player->Say(Func_43cc30(*(int*)((char*)g_9e0cd0_43d + 0x598)) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
-            } else {
-                static const short kYes[8] = { 0x81, 0x82, 0x86, 0x89, 0x8a, 0x8b, 0x8c, 0xea };
+            if (g_9e0cc1_43d) {
                 if (g_9e0ccc_43d == 8 || g_9e0ccc_43d == 9) {
-                    player->Say(g_9e0ccc_43d == 8 ? 0xec : 0x6b, 0, 1.0f, 1, 0, 0);
-                    if (RandomRange(0, 100) < 75)
-                        AttackPlayer_43d(player);
+                    player->Say(g_9e0ccc_43d == 8 ? 0xeb : 0x6a, 0, 1.0f, 1, 0, 0);
                     EndConversation_43d110();
                     return;
                 }
-                if ((unsigned)g_9e0ccc_43d < 8)
-                    player->Say(kYes[g_9e0ccc_43d], 0, 1.0f, 1, 0, 0);
+                player->Say(Func_43cc30(*(int*)((char*)g_9e0cd0_43d + 0x598)) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
+                g_9e1528_43d = 2;
+                g_9e0cc8_43d = gTimeInMs_43d;
+                return;
             }
+            player->Say(Func_43cc30(*(int*)((char*)g_9e0cd0_43d + 0x598)) ? 0x87 : 0x88, 0, 1.0f, 1, 0, 0);
+            if (*(int*)((char*)g_9e0cd0_43d + 0x598) != 8 && RandomRange(0, 100) < 40)
+                AttackPlayer_43d(player);
             g_9e1528_43d = 3;
             g_9e0cc8_43d = gTimeInMs_43d;
             return;
         }
-        if (!GetPad(0)->Func_551c60()) // nor no
-            return;
-        if (g_9e0cc1_43d) {
-            if (g_9e0ccc_43d == 8 || g_9e0ccc_43d == 9) {
-                player->Say(g_9e0ccc_43d == 8 ? 0xeb : 0x6a, 0, 1.0f, 1, 0, 0);
-                EndConversation_43d110();
+        case 2:
+            if (!conv)
+                break;
+            if (gTimeInMs_43d <= (unsigned)g_9e0cc8_43d + 3000 || conv->IsSpeaking())
                 return;
-            }
-            player->Say(Func_43cc30(*(int*)((char*)g_9e0cd0_43d + 0x598)) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
-            g_9e1528_43d = 2;
+            conv->Say(0x85, 0, 1.0f, 1, 0, 0);
+            g_9e1528_43d = 3;
             g_9e0cc8_43d = gTimeInMs_43d;
             return;
-        }
-        player->Say(Func_43cc30(*(int*)((char*)g_9e0cd0_43d + 0x598)) ? 0x87 : 0x88, 0, 1.0f, 1, 0, 0);
-        if (*(int*)((char*)g_9e0cd0_43d + 0x598) != 8 && RandomRange(0, 100) < 40)
-            AttackPlayer_43d(player);
-        g_9e1528_43d = 3;
-        g_9e0cc8_43d = gTimeInMs_43d;
-        return;
-    }
-    case 2:
-        if (!conv)
-            break;
-        if (gTimeInMs_43d <= (unsigned)g_9e0cc8_43d + 3000 || conv->IsSpeaking())
+        case 3:
+            if (gTimeInMs_43d <= (unsigned)g_9e0cc8_43d + 2500 && conv)
+                return;
+            EndConversation_43d110();
             return;
-        conv->Say(0x85, 0, 1.0f, 1, 0, 0);
-        g_9e1528_43d = 3;
-        g_9e0cc8_43d = gTimeInMs_43d;
-        return;
-    case 3:
-        if (gTimeInMs_43d <= (unsigned)g_9e0cc8_43d + 2500 && conv)
+        default:
             return;
-        EndConversation_43d110();
-        return;
-    default:
-        return;
     }
     // no partner any more
     g_9e1528_43d = 0;
@@ -720,10 +760,10 @@ struct CConversationDraftNode_43d {
 };
 typedef char CConversationDraftNode_43d_size_check[sizeof(CConversationDraftNode_43d) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
-extern int gConversationDraftCount_43d; // 0x9e0cd8
-extern CPed* gConversationDraftPed_43d; // 0x9e0cdc
+extern int gConversationDraftCount_43d;                     // 0x9e0cd8
+extern CPed* gConversationDraftPed_43d;                     // 0x9e0cdc
 extern CConversationDraftNode_43d gConversationDraft_43d[]; // 0x9e0e68
-void StrUpper(char* key); // 0x735d70
+void StrUpper(char* key);                                   // 0x735d70
 
 // 0x43cde0
 void Func_43cde0_lb8(char* ped) {
@@ -758,7 +798,11 @@ void Func_43ce10_9a4(const char* key, const char* yes, const char* no,
 
 // conversation nodes (0x9e1078, 0x18 each: text key +0, yes / no node +8 / +0xa, speech +0xc and of the
 // yes / no answers +0x10 / +0x14; a negative speech is a mission audio)
-struct CConvNode_43e { char name[8]; short yes, no; int speech, yesSpeech, noSpeech; };
+struct CConvNode_43e {
+    char name[8];
+    short yes, no;
+    int speech, yesSpeech, noSpeech;
+};
 extern CConvNode_43e gConvNodes_9e1078[]; // 0x9e1078
 static CRecUpdate_43e* FindConversation_43d(CPed* ped) {
     for (int index = 0; index < 14; ++index) {
@@ -780,7 +824,7 @@ bool CRecUpdate_43e::CanTalk(int checkGroup) {
     CPed* partner = *(CPed**)(b + 8);
     CPed* partnerPed = (CPed*)partner;
     const CVector& partnerPos = partnerPed->m_matrix ? partnerPed->m_matrix->pos
-        : *(CVector*)&partnerPed->m_placement;
+                                                     : *(CVector*)&partnerPed->m_placement;
     CVector tmp;
     const CVector& playerPos = *FindPlayerCoors_560ce0(&tmp, -1);
     float x = playerPos.x - partnerPos.x;
@@ -802,16 +846,14 @@ bool CRecUpdate_43e::CanTalk(int checkGroup) {
     if ((float)sqrt((double)(vx * vx + vy * vy)) > 0.01f)
         return false;
 
-    if ((partner->field_764) == (CPed*)FindPlayerPed(-1)
-        && gTimeInMs_43e < (*(unsigned int*)&partner->field_768) + 6000)
+    if ((partner->field_764) == (CPed*)FindPlayerPed(-1) && gTimeInMs_43e < (*(unsigned int*)&partner->field_768) + 6000)
         return false;
     if ((char)checkGroup) {
         int group = (((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup;
         if (gPedGroups[group].membership.CountFollowers() > 0)
             return false;
     }
-    return ((CPed*)FindPlayerPed(-1))->CanTalkToPlayer((char)checkGroup)
-        && partner->CanTalkToPlayer((char)checkGroup);
+    return ((CPed*)FindPlayerPed(-1))->CanTalkToPlayer((char)checkGroup) && partner->CanTalkToPlayer((char)checkGroup);
 }
 
 // 0x43d3e0
@@ -880,14 +922,16 @@ char Func_43d6d0_89b(char* ped, int checkGroup) {
     return FindConversation_43d((CPed*)ped)->CanTalk(checkGroup);
 }
 
-extern char     g_bfe9b0[];           // 0xbfe9b0
-extern unsigned short g_8a2a38_43e;   // 0x8a2a38 ("Y", NUL)
-extern unsigned short g_8a2a3c_43e;   // 0x8a2a3c ("N", NUL)
-void  ClearScriptTimers();           // 0x6cb870
-void  PrintMessage(const unsigned short* t, int time, int a, int b); // 0x6ccbd0
-void  PrintMessageNow(const unsigned short* t, int time, int a, int b); // 0x6ccaa0
-struct CText_43e { const unsigned short* Get(const char* key); }; // 0x6cda20
-extern CText_43e gText;               // 0x949960
+extern char g_bfe9b0[];                                                // 0xbfe9b0
+extern unsigned short g_8a2a38_43e;                                    // 0x8a2a38 ("Y", NUL)
+extern unsigned short g_8a2a3c_43e;                                    // 0x8a2a3c ("N", NUL)
+void ClearScriptTimers();                                              // 0x6cb870
+void PrintMessage(const unsigned short* t, int time, int a, int b);    // 0x6ccbd0
+void PrintMessageNow(const unsigned short* t, int time, int a, int b); // 0x6ccaa0
+struct CText_43e {
+    const unsigned short* Get(const char* key);
+}; // 0x6cda20
+extern CText_43e gText; // 0x949960
 // a conversation (ped +8, node +4, timers +0xc / +0x10, status +0x14, active +0x18, silent +0x19): the
 // node's line, then after 400 ms the player's yes / no picks the next node
 // 0x43e860
@@ -902,8 +946,7 @@ void CRecUpdate_43e::Update() {
         status = 0;
         return;
     }
-    if (gTimeInMs_43e > last + 10000
-        || (status == 1 && (gTimeInMs_43e > t + 4000 || GetPad(0)->Func_551c60() || GetPad(0)->Func_551c30()))) {
+    if (gTimeInMs_43e > last + 10000 || (status == 1 && (gTimeInMs_43e > t + 4000 || GetPad(0)->Func_551c60() || GetPad(0)->Func_551c30()))) {
         // say the node
         if (!r[0x19]) {
             ClearScriptTimers();
@@ -925,7 +968,12 @@ void CRecUpdate_43e::Update() {
             const char* s = gConvNodes_9e1078[node].name;
             char* d = g_bfe9b0;
             char c;
-            do { c = *s; *d = c; ++s; ++d; } while (c != 0);
+            do {
+                c = *s;
+                *d = c;
+                ++s;
+                ++d;
+            } while (c != 0);
             d = g_bfe9b0;
             while (*d) ++d;
             *(unsigned short*)d = no ? g_8a2a3c_43e : g_8a2a38_43e; // sic: "N" / "Y" word, NUL included
@@ -954,16 +1002,16 @@ end:
 // 0x43ec60
 void UpdateRecords_43ec60() {
     switch (g_9e0cd4) {
-    case 1:
-        if (g_93c998_43e.Func_513440(0) == 1) {
-            g_93c998_43e.Func_513450(0);
-            g_9e0cd4 = 2;
-        }
-        return;
-    case 2:
-        if (!g_93c998_43e.Func_513460(0))
+        case 1:
+            if (g_93c998_43e.Func_513440(0) == 1) {
+                g_93c998_43e.Func_513450(0);
+                g_9e0cd4 = 2;
+            }
             return;
-        g_9e0cd4 = 0;
+        case 2:
+            if (!g_93c998_43e.Func_513460(0))
+                return;
+            g_9e0cd4 = 0;
     }
     for (int r = (intptr_t)gRecs_43e; r < (intptr_t)(gRecs_43e + 14); r += sizeof(CRecUpdate_43e))
         ((CRecUpdate_43e*)r)->Update();
@@ -1047,7 +1095,7 @@ float PathLengthEstimate(const float* p, const float* q, float ax, float ay, flo
 // else the eased blend of the two rays over the straight distance
 // 0x43f0b0
 void PathPositionAndSpeed(const CVector* a, const CVector* b, const CVector* da, const CVector* db, float t,
-                                 int time, CVector* pos, CVector* speed) {
+                          int time, CVector* pos, CVector* speed) {
     if (!(t > 0.0f))
         t = 0.0f;
     else if (!(t < 1.0f))

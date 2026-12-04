@@ -14,12 +14,15 @@ extern float g_8a251c_66f; // 0x8a251c
 // a CTaskSimpleStandStill on the stack (ctor, slot 7 and dtor called directly)
 struct CStandStillLocal_670 {
     CStandStillLocal_670(int time, char looped, char a2, float blend); // 0x651550
-    ~CStandStillLocal_670();       // 0x6515a0
-    bool ProcessPed(void* ped);        // 0x6515b0
+    ~CStandStillLocal_670();                                           // 0x6515a0
+    bool ProcessPed(void* ped);                                        // 0x6515b0
     char b[0x20];
 };
 struct CGoToTarget_670 {
-    char pad[0xc]; CVector pos; float radius; unsigned char flags;
+    char pad[0xc];
+    CVector pos;
+    float radius;
+    unsigned char flags;
     // inlined target setter: only touches the task when the target changed
     __forceinline void Set(const CVector& p, float r) {
         if (pos.x != p.x || pos.y != p.y || pos.z != p.z || radius != r) {
@@ -32,16 +35,19 @@ struct CGoToTarget_670 {
 
 // 0x670fc0
 bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(void* ped) {
-    struct { CVector p; float r; } v; // go-to target (x, y, z, radius) as one 16-byte value
+    struct {
+        CVector p;
+        float r;
+    } v; // go-to target (x, y, z, radius) as one 16-byte value
     Func_66c000(&v.p);
     v.r = g_8badf0_66f;
     ((CGoToTarget_670*)field_8)->Set(v.p, v.r);
-    if (((bool (__thiscall *)(CTask*, void*))(*(void***)field_8)[7])(field_8, ped)) {
+    if (((bool(__thiscall*)(CTask*, void*))(*(void***)field_8)[7])(field_8, ped)) {
         CStandStillLocal_670 s(-1, 0, 0, g_8a251c_66f);
         s.ProcessPed(ped);
         return true;
     }
-    return ((bool (__thiscall *)(void*, void*))(*(void***)field_c)[7])(field_c, ped) != 0;
+    return ((bool(__thiscall*)(void*, void*))(*(void***)field_c)[7])(field_c, ped) != 0;
 }
 
 // 0x66bf10
@@ -52,14 +58,15 @@ CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::~CTaskSimpleCarGoToPointNearDo
 
 void* TaskNew(unsigned size); // 0x639c00
 // the task built from field_8 and field_c (member of the 0x66be00 ctor's class, unnamed)
-struct CTaskCtor_66be { void* Func_66be00(int a, int b, void* c, int d); }; // 0x66be00
+struct CTaskCtor_66be {
+    void* Func_66be00(int a, int b, void* c, int d);
+}; // 0x66be00
 
 // 0x66bf80
 CTask* CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone() {
     void* t = TaskNew(0x10);
     if (t) {
-        return (CTask*)((CTaskCtor_66be*)t)->Func_66be00((*(int*)&field_c->field_8), field_c->field_c,
-                                                 (char*)field_8 + 0xc, ((CTaskSimpleGoTo*)field_8)->field_8 /* the owned go-to-point task's move state */);
+        return (CTask*)((CTaskCtor_66be*)t)->Func_66be00((*(int*)&field_c->field_8), field_c->field_c, (char*)field_8 + 0xc, ((CTaskSimpleGoTo*)field_8)->field_8 /* the owned go-to-point task's move state */);
     }
     return 0;
 }

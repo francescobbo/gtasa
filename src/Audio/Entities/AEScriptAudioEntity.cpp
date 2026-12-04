@@ -16,7 +16,7 @@
 #include "Matrix.h"
 #include "AEAmbienceTrackManager.h"
 
-bool BloodOn();     // 0x54d750
+bool BloodOn();        // 0x54d750
 extern float g_8a2478; // 0x8a2478 (-1000.0f)
 
 // the scripted sound events (script commands' audio event ids): mission sounds in bank slots 0x1a.. (0x4f80c0)
@@ -44,561 +44,668 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         return;
     }
     switch (id) {
-    case 0x3e9:
-        EnableHelicoptors();
-        return;
-    case 0x3ea:
-        Func_4f7f30(2, 0x27, 0x40, (unsigned short)ev, pos, entity, 0.0f, 0.79f, 0x23, 1.0f);
-        return;
-    default:
-        return;
-    case 0x3ed:
-    case 0x406:
-    case 0x47f:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x3ee:
-        AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3ed, this);
-        return;
-    case 0x3ef:
-        a8 = 1.0f; slot = 2; sfx = 0;
-        goto play2;
-    case 0x3f0:
-        AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3ef, this);
-        return;
-    case 0x3f1:
-    case 0x474:
-    case 0x47c:
-        Func_4f7f30(2, 0x27, RandomTrackIndex(0x14, 0x1c), (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-        return;
-    case 0x3f2:
-        Func_4f80c0(ev, pos, (intptr_t)entity, RandomTrackIndex(0, 2), 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x3f3:
-    case 0x43f:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x3f4:
-        if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
+        case 0x3e9:
+            EnableHelicoptors();
             return;
-    case 0x416:
-    case 0x42f:
-        a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 3; sfx = 4; a7 = 2.0f;
-        break;
-    case 0x3f6:
-        a8 = 1.0f; slot = 3; sfx = 10;
-        goto play2;
-    case 0x3f8:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 8, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x3f9:
-        a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 3;
-        sfx = RandomTrackIndex(3, 5);
-        break;
-    case 0x3fa:
-    case 0x45d:
-        a8 = 1.0f; slot = 3; sfx = 7;
-        goto play2;
-    case 0x3fb:
-        if (!AEAudioHardware.IsSoundBankLoaded(0x2c, 0x28)) {
-            if (AESoundManager.AreSoundsPlayingInBankSlot(0x28))
-                AESoundManager.CancelSoundsInBankSlot(0x28, 0);
-            AEAudioHardware.LoadSoundBank(0x2c, 0x28);
-        }
-        (this->field_110) = entity;
-        d[0x7d] = 1;
-        return;
-    case 0x3fc:
-        if (!d[0x7d] || AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical((short)ev, this, entity))
+        case 0x3ea:
+            Func_4f7f30(2, 0x27, 0x40, (unsigned short)ev, pos, entity, 0.0f, 0.79f, 0x23, 1.0f);
             return;
-        Func_4f7f30(0x28, 0x2c, 1, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
-        return;
-    case 0x3fd:
-        if (!d[0x7d])
+        default:
             return;
-        if (!entity)
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3fc, this);
-        else
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x3fc, this, entity);
-        Func_4f7f30(0x28, 0x2c, 2, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
-        return;
-    case 0x3fe:
-        if (!d[0x7d])
+        case 0x3ed:
+        case 0x406:
+        case 0x47f:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
             return;
-        AESoundManager.CancelSoundsInBankSlot(0x28, 1);
-        Func_4f7f30(0x28, 0x2c, 3, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
-        (this->field_110) = 0;
-        d[0x7d] = 0;
-        return;
-    case 0x401:
-        a8 = 1.0f; slot = 3; sfx = 1;
-        goto play2;
-    case 0x402:
-    case 0x441:
-        a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 3; sfx = 0;
-        break;
-    case 0x403:
-        Func_4f7f30(2, 0x27, 0x13, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x46, 1.0f);
-        return;
-    case 0x404:
-        if (!AEAudioHardware.IsSoundBankLoaded(0xf2, 0x1c)) {
-            if (!AEAudioHardware.IsSoundBankLoaded(0x159, 0x1c))
+        case 0x3ee:
+            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3ed, this);
+            return;
+        case 0x3ef:
+            a8 = 1.0f;
+            slot = 2;
+            sfx = 0;
+            goto play2;
+        case 0x3f0:
+            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3ef, this);
+            return;
+        case 0x3f1:
+        case 0x474:
+        case 0x47c:
+            Func_4f7f30(2, 0x27, RandomTrackIndex(0x14, 0x1c), (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            return;
+        case 0x3f2:
+            Func_4f80c0(ev, pos, (intptr_t)entity, RandomTrackIndex(0, 2), 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x3f3:
+        case 0x43f:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x3f4:
+            if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
                 return;
-            Func_4f80c0(ev, pos, (intptr_t)entity, 3, 2, 0, 0.0f, 2.0f, 1.0f);
+        case 0x416:
+        case 0x42f:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            check = 0;
+            slot = 3;
+            sfx = 4;
+            a7 = 2.0f;
+            break;
+        case 0x3f6:
+            a8 = 1.0f;
+            slot = 3;
+            sfx = 10;
+            goto play2;
+        case 0x3f8:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 8, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
-        }
-    case 0x44e:
-    case 0x456:
-    case 0x465:
-    case 0x480:
-        a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 2; sfx = 0; a7 = 2.0f;
-        break;
-    case 0x407:
-        Func_4f80c0(ev, pos, (intptr_t)entity, RandomTrackIndex(2, 6), 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x408:
-    case 0x42a:
-    case 0x432:
-    case 0x442:
-    case 0x461:
-        a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 3; sfx = 1;
-        break;
-    case 0x409:
-    case 0x490:
-        a8 = 1.0f; slot = 3; sfx = 0;
-        goto play2;
-    case 0x40a:
-        if (!entity)
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x409, this);
-        else
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x409, this, entity);
-        return;
-    case 0x40b:
-    case 0x481:
-        a8 = 1.0f;
-        if (entity)
-            pos = (float*)(((CEntity*)entity)->m_matrix ? &((CEntity*)entity)->m_matrix->pos : (CVector*)&((CEntity*)entity)->m_placement);
-        goto door;
-    case 0x40c:
-    case 0x482:
-        if (!entity) {
-            m_door.AddAudioEvent_4e7310(0xa0, (CVector*)pos, 0.0f, 1.0f);
+        case 0x3f9:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            check = 0;
+            slot = 3;
+            sfx = RandomTrackIndex(3, 5);
+            break;
+        case 0x3fa:
+        case 0x45d:
+            a8 = 1.0f;
+            slot = 3;
+            sfx = 7;
+            goto play2;
+        case 0x3fb:
+            if (!AEAudioHardware.IsSoundBankLoaded(0x2c, 0x28)) {
+                if (AESoundManager.AreSoundsPlayingInBankSlot(0x28))
+                    AESoundManager.CancelSoundsInBankSlot(0x28, 0);
+                AEAudioHardware.LoadSoundBank(0x2c, 0x28);
+            }
+            (this->field_110) = entity;
+            d[0x7d] = 1;
             return;
-        }
-        goto doorEntity;
-    case 0x40f:
-        a8 = 1.0f; check = 0; a7 = 1.0f; vol2 = 0.0f; sfx = 0x41;
-        goto play5;
-    case 0x411:
-        a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 3; sfx = 8;
-        break;
-    case 0x412:
-    case 0x48f:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
-        (*(unsigned int*)&this->field_80) = gAudioTimeMs;
-        return;
-    case 0x413:
-        check = 1; slot = 3;
-        goto play1;
-    case 0x414:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 1, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x415:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 5, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x417:
-    case 0x49a:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 1, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x418:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 7, 3, 1, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x419:
-        a8 = 1.0f; vol2 = 0.0f; check = 1; slot = 3; sfx = 6;
-        break;
-    case 0x41a:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 9, 3, 1, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x41b:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 10, 3, 1, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x41c:
-    case 0x41e:
-        AudioEngine.ReportFrontendAudioEvent(0x28, 0.0f, 1.0f);
-        return;
-    case 0x41d:
-    case 0x41f:
-        AudioEngine.ReportFrontendAudioEvent(0xe, 0.0f, 1.0f);
-        return;
-    case 0x420:
-        AudioEngine.ReportFrontendAudioEvent(0x2c, 0.0f, 1.0f);
-        return;
-    case 0x421:
-        AudioEngine.ReportFrontendAudioEvent(0x2d, 0.0f, 1.0f);
-        return;
-    case 0x422:
-    case 0x472:
-    case 0x47d:
-        a8 = 1.0f;
-        goto frontend2b;
-    case 0x423:
-        a8 = 1.0f;
-        goto play3;
-    case 0x424:
-    case 0x45b:
-    case 0x494:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x425:
-    case 0x45c:
-        a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 3; sfx = 3;
-        break;
-    case 0x426:
-        AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x99);
-        return;
-    case 0x427:
-    case 0x42d:
-    case 0x435:
-    case 0x44a:
-    case 0x477:
-    case 0x49e:
-    case 0x4a0:
-    case 0x4a2:
-    case 0x4a4:
-        AEAmbienceTrackManager.StopSpecialMissionAmbienceTrack();
-        return;
-    case 0x428:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 6, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x429:
-    case 0x460:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x42b:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 4, 3, 1, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x42c:
-        AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x96);
-        return;
-    case 0x42e:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 6, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x430:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x431:
-    case 0x497:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 5, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x433:
-        a8 = 0.79f;
-        goto play4;
-    case 0x434:
-        AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x8d);
-        return;
-    case 0x436:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 1, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x437:
-        check = 1; slot = 2; a7 = 3.0f;
-    play1:
-        a8 = 1.0f; vol2 = 0.0f; sfx = 2;
-        break;
-    case 0x438:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 2, 1, 0.0f, 3.0f, 1.0f);
-        return;
-    case 0x439:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 3, 2, 1, 0.0f, 3.0f, 1.0f);
-        a7 = 3.0f;
-        goto pair2;
-    case 0x43a:
-        AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x439, this);
-        Func_4f80c0(ev, pos, (intptr_t)entity, 4, 2, 1, 0.0f, 3.0f, 1.0f);
-        return;
-    case 0x43b:
-        AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
-        return;
-    case 0x43c:
-        AudioEngine.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
-        return;
-    case 0x43d:
-        AudioEngine.ReportFrontendAudioEvent(4, 0.0f, 1.0f);
-        return;
-    case 0x43e:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
-        (*(unsigned int*)&this->field_80) = gAudioTimeMs;
-        d[0x7c] = 0;
-        return;
-    case 0x440:
-        if (!entity)
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x441, this);
-        else
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x441, this, entity);
-        Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x447:
-        Func_4f7f30(2, 0x27, 0x41, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x10, 1.0f);
-        return;
-    case 0x449:
-        AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x91);
-        return;
-    case 0x44c:
-        if (!d[0x7e])
-            Func_4f7f30(2, 0x27, 0x46, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x3e, 1.0f);
-        else
-            Func_4f7f30(2, 0x27, 0x45, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x3f, 1.0f);
-        d[0x7e] = (char)((d[0x7e] + 1) % 2);
-        return;
-    case 0x44d:
-        if (!d[0x7e])
-            Func_4f7f30(2, 0x27, 0x46, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x19, 1.0f);
-        else
-            Func_4f7f30(2, 0x27, 0x45, (unsigned short)ev, pos, entity, 0.0f, 0.94f, 0x21, 1.0f);
-        d[0x7e] = (char)((d[0x7e] + 1) % 2);
-        return;
-    case 0x44f:
-    case 0x450:
-    case 0x457:
-    case 0x489:
-        a8 = 1.0f; slot = 2; sfx = 1;
-        goto play2;
-    case 0x453:
-        if (!AEAudioHardware.IsSoundBankLoaded(0xa7, 0x1c)) {
-            if (!AEAudioHardware.IsSoundBankLoaded(0x159, 0x1c))
+        case 0x3fc:
+            if (!d[0x7d] || AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical((short)ev, this, entity))
                 return;
-            Func_4f80c0(ev, pos, (intptr_t)entity, 4, 2, 0, 0.0f, 2.0f, 1.0f);
+            Func_4f7f30(0x28, 0x2c, 1, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
+            return;
+        case 0x3fd:
+            if (!d[0x7d])
+                return;
+            if (!entity)
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3fc, this);
+            else
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x3fc, this, entity);
+            Func_4f7f30(0x28, 0x2c, 2, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
+            return;
+        case 0x3fe:
+            if (!d[0x7d])
+                return;
+            AESoundManager.CancelSoundsInBankSlot(0x28, 1);
+            Func_4f7f30(0x28, 0x2c, 3, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
+            (this->field_110) = 0;
+            d[0x7d] = 0;
+            return;
+        case 0x401:
+            a8 = 1.0f;
+            slot = 3;
+            sfx = 1;
+            goto play2;
+        case 0x402:
+        case 0x441:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            check = 0;
+            slot = 3;
+            sfx = 0;
+            break;
+        case 0x403:
+            Func_4f7f30(2, 0x27, 0x13, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x46, 1.0f);
+            return;
+        case 0x404:
+            if (!AEAudioHardware.IsSoundBankLoaded(0xf2, 0x1c)) {
+                if (!AEAudioHardware.IsSoundBankLoaded(0x159, 0x1c))
+                    return;
+                Func_4f80c0(ev, pos, (intptr_t)entity, 3, 2, 0, 0.0f, 2.0f, 1.0f);
+                return;
+            }
+        case 0x44e:
+        case 0x456:
+        case 0x465:
+        case 0x480:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            check = 0;
+            slot = 2;
+            sfx = 0;
+            a7 = 2.0f;
+            break;
+        case 0x407:
+            Func_4f80c0(ev, pos, (intptr_t)entity, RandomTrackIndex(2, 6), 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x408:
+        case 0x42a:
+        case 0x432:
+        case 0x442:
+        case 0x461:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            check = 0;
+            slot = 3;
+            sfx = 1;
+            break;
+        case 0x409:
+        case 0x490:
+            a8 = 1.0f;
+            slot = 3;
+            sfx = 0;
+            goto play2;
+        case 0x40a:
+            if (!entity)
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x409, this);
+            else
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x409, this, entity);
+            return;
+        case 0x40b:
+        case 0x481:
+            a8 = 1.0f;
+            if (entity)
+                pos = (float*)(((CEntity*)entity)->m_matrix ? &((CEntity*)entity)->m_matrix->pos : (CVector*)&((CEntity*)entity)->m_placement);
+            goto door;
+        case 0x40c:
+        case 0x482:
+            if (!entity) {
+                m_door.AddAudioEvent_4e7310(0xa0, (CVector*)pos, 0.0f, 1.0f);
+                return;
+            }
+            goto doorEntity;
+        case 0x40f:
+            a8 = 1.0f;
+            check = 0;
+            a7 = 1.0f;
+            vol2 = 0.0f;
+            sfx = 0x41;
+            goto play5;
+        case 0x411:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            check = 0;
+            slot = 3;
+            sfx = 8;
+            break;
+        case 0x412:
+        case 0x48f:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
+            (*(unsigned int*)&this->field_80) = gAudioTimeMs;
+            return;
+        case 0x413:
+            check = 1;
+            slot = 3;
+            goto play1;
+        case 0x414:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x415:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 5, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x417:
+        case 0x49a:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x418:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 7, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x419:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            check = 1;
+            slot = 3;
+            sfx = 6;
+            break;
+        case 0x41a:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 9, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x41b:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 10, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x41c:
+        case 0x41e:
+            AudioEngine.ReportFrontendAudioEvent(0x28, 0.0f, 1.0f);
+            return;
+        case 0x41d:
+        case 0x41f:
+            AudioEngine.ReportFrontendAudioEvent(0xe, 0.0f, 1.0f);
+            return;
+        case 0x420:
+            AudioEngine.ReportFrontendAudioEvent(0x2c, 0.0f, 1.0f);
+            return;
+        case 0x421:
+            AudioEngine.ReportFrontendAudioEvent(0x2d, 0.0f, 1.0f);
+            return;
+        case 0x422:
+        case 0x472:
+        case 0x47d:
+            a8 = 1.0f;
+            goto frontend2b;
+        case 0x423:
+            a8 = 1.0f;
+            goto play3;
+        case 0x424:
+        case 0x45b:
+        case 0x494:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x425:
+        case 0x45c:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            check = 0;
+            slot = 3;
+            sfx = 3;
+            break;
+        case 0x426:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x99);
+            return;
+        case 0x427:
+        case 0x42d:
+        case 0x435:
+        case 0x44a:
+        case 0x477:
+        case 0x49e:
+        case 0x4a0:
+        case 0x4a2:
+        case 0x4a4:
+            AEAmbienceTrackManager.StopSpecialMissionAmbienceTrack();
+            return;
+        case 0x428:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 6, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x429:
+        case 0x460:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x42b:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 4, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x42c:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x96);
+            return;
+        case 0x42e:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 6, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x430:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x431:
+        case 0x497:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 5, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x433:
+            a8 = 0.79f;
+            goto play4;
+        case 0x434:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x8d);
+            return;
+        case 0x436:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x437:
+            check = 1;
+            slot = 2;
+            a7 = 3.0f;
+        play1:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            sfx = 2;
+            break;
+        case 0x438:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 1, 2, 1, 0.0f, 3.0f, 1.0f);
+            return;
+        case 0x439:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 3, 2, 1, 0.0f, 3.0f, 1.0f);
+            a7 = 3.0f;
+            goto pair2;
+        case 0x43a:
+            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x439, this);
+            Func_4f80c0(ev, pos, (intptr_t)entity, 4, 2, 1, 0.0f, 3.0f, 1.0f);
+            return;
+        case 0x43b:
+            AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
+            return;
+        case 0x43c:
+            AudioEngine.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
+            return;
+        case 0x43d:
+            AudioEngine.ReportFrontendAudioEvent(4, 0.0f, 1.0f);
+            return;
+        case 0x43e:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
+            (*(unsigned int*)&this->field_80) = gAudioTimeMs;
+            d[0x7c] = 0;
+            return;
+        case 0x440:
+            if (!entity)
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x441, this);
+            else
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x441, this, entity);
+            Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x447:
+            Func_4f7f30(2, 0x27, 0x41, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x10, 1.0f);
+            return;
+        case 0x449:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x91);
+            return;
+        case 0x44c:
+            if (!d[0x7e])
+                Func_4f7f30(2, 0x27, 0x46, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x3e, 1.0f);
+            else
+                Func_4f7f30(2, 0x27, 0x45, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x3f, 1.0f);
+            d[0x7e] = (char)((d[0x7e] + 1) % 2);
+            return;
+        case 0x44d:
+            if (!d[0x7e])
+                Func_4f7f30(2, 0x27, 0x46, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x19, 1.0f);
+            else
+                Func_4f7f30(2, 0x27, 0x45, (unsigned short)ev, pos, entity, 0.0f, 0.94f, 0x21, 1.0f);
+            d[0x7e] = (char)((d[0x7e] + 1) % 2);
+            return;
+        case 0x44f:
+        case 0x450:
+        case 0x457:
+        case 0x489:
+            a8 = 1.0f;
+            slot = 2;
+            sfx = 1;
+            goto play2;
+        case 0x453:
+            if (!AEAudioHardware.IsSoundBankLoaded(0xa7, 0x1c)) {
+                if (!AEAudioHardware.IsSoundBankLoaded(0x159, 0x1c))
+                    return;
+                Func_4f80c0(ev, pos, (intptr_t)entity, 4, 2, 0, 0.0f, 2.0f, 1.0f);
+                return;
+            }
+            sfx = 3;
+            a7 = 2.0f;
+            goto pair3;
+        case 0x454:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
+            Func_4f80c0(ev, pos, (intptr_t)entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x455:
+            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x454, this);
+        case 0x405:
+        case 0x451:
+            check = 0;
+            slot = 2;
+            a7 = 2.0f;
+            goto play1;
+        case 0x459:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, -18.0f, 2.0f, 1.0f);
+            (*(float*)&this->field_8c) = 1.0f;
+            return;
+        case 0x45a:
+        case 0x45f:
+            (*(float*)&this->field_8c) = 2.0f;
+            return;
+        case 0x45e:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 1, -18.0f, 2.0f, 1.0f);
+            (*(float*)&this->field_8c) = 1.0f;
+            return;
+        case 0x462:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 1, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x463:
+        case 0x49b:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 4, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x464:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            check = 1;
+            slot = 3;
+            sfx = 5;
+            break;
+        case 0x466:
+            sfx = 1;
+            goto pair1;
+        case 0x467:
+            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x466, this);
+            Func_4f80c0(ev, pos, (intptr_t)entity, 2, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x468:
+            sfx = 2;
+        pair1:
+            Func_4f80c0(ev, pos, (intptr_t)entity, sfx, 2, 0, 0.0f, 2.0f, 1.0f);
+            a7 = 2.0f;
+        pair2:
+            sfx = 0;
+        pair3:
+            Func_4f80c0(ev, pos, (intptr_t)entity, sfx, 2, 0, 0.0f, a7, 1.0f);
+            return;
+        case 0x469:
+            if (!entity)
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x468, this);
+            else
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x468, this, entity);
+            vol2 = 0.0f;
+            check = 0;
+            slot = 2;
+            sfx = 3;
+            a7 = 2.0f;
+            a8 = 1.0f;
+            break;
+        case 0x46a:
+            Func_4f7f30(5, 0x8f, 0x3a, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            a8 = 1.0f;
+            check = 0;
+            a7 = 1.0f;
+            vol2 = 0.0f;
+            sfx = 0x28;
+            goto play5;
+        case 0x46b:
+            Func_4f7f30(2, 0x27, 0x21, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            Func_4f7f30(2, 0x27, 0x32, (unsigned short)ev, pos, entity, 0.0f, 0.79f, 0x16, 1.0f);
+            return;
+        case 0x46c:
+            if (entity) {
+                AudioEngine.ReportWeaponEvent(0x91, 0x2b, (intptr_t)entity);
+                return;
+            }
+            a8 = 1.0f;
+            check = 0;
+            a7 = 1.0f;
+            vol2 = 0.0f;
+            entity = 0;
+            sfx = 0x2d;
+            goto play5;
+        case 0x46d:
+            AudioEngine.ReportFrontendAudioEvent(0x2e, 0.0f, 1.0f);
+            return;
+        case 0x46e:
+            AudioEngine.ReportFrontendAudioEvent(0x10, 0.0f, 1.0f);
+            return;
+        case 0x46f:
+            Func_4f7f30(5, 0x8f, 0x22, (unsigned short)ev, pos, entity, 5.0f, 1.0f, 0, 1.0f);
+            a8 = 1.0f;
+            check = 0;
+            a7 = 1.0f;
+            vol2 = 0.0f;
+            sfx = 0x28;
+            goto play5;
+        case 0x470:
+            a8 = 1.0f;
+            check = 0;
+            a7 = 1.0f;
+            sfx = 0x52;
+            vol2 = -3.0f;
+            goto play5;
+        case 0x471:
+            a8 = 1.12f;
+            goto frontend2b;
+        case 0x473:
+            a8 = 1.26f;
+        frontend2b:
+            AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, a8);
+            return;
+        case 0x475:
+            Func_4f7f30(2, 0x27, RandomTrackIndex(0x14, 0x1c), (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            Func_4f7f30(2, 0x27, 0x41, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            return;
+        case 0x476:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0xa0);
+            return;
+        case 0x478:
+            if (!entity) {
+                AudioEngine.ReportWaterSplashAtPosition(*(CVector*)pos, -6.0f);
+                return;
+            }
+            AudioEngine.ReportWaterSplash((CPed*)entity, -6.0f, 0);
+            return;
+        case 0x479:
+            Func_4f7f30(2, 0x27, 0x13, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x41, 1.0f);
+            return;
+        case 0x47b:
+            if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
+                return;
+            Func_4f7f30(0x11, 0x4a, 7, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            (*(unsigned int*)&this->field_80) = gAudioTimeMs;
+            return;
+        case 0x47e:
+            AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
+            return;
+        case 0x483:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x484:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            check = 0;
+            slot = 2;
+            sfx = 1;
+            break;
+        case 0x485:
+            if (!entity)
+                return;
+            AudioEngine.ReportWeaponEvent(0x91, 0x1f, (intptr_t)entity);
+            return;
+        case 0x486:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
+            return;
+        case 0x487:
+            if (entity)
+                pos = (float*)(((CEntity*)entity)->m_matrix ? &((CEntity*)entity)->m_matrix->pos : (CVector*)&((CEntity*)entity)->m_placement);
+            m_explosion.AddAudioEvent_4e76c0(0x81, (CVector*)pos, 0.0f);
+            return;
+        case 0x48a:
+            if (!entity)
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x489, this);
+            else
+                AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x489, this, entity);
+            return;
+        case 0x48b:
+            Func_4f7f30(0x29, 0, 0, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
+            return;
+        case 0x48c: {
+            CVector v;
+            v.x = -1.0f;
+            v.z = 0.0f;
+            v.y = 0.0f;
+            Func_4f80c0(ev, (float*)&v, 0, 0, 3, 0, 0.0f, 2.0f, 1.0f);
+            v.x = 1.0f;
+            v.y = 0.0f;
+            v.z = 0.0f;
+            Func_4f80c0(ev, (float*)&v, 0, 1, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
         }
-        sfx = 3; a7 = 2.0f;
-        goto pair3;
-    case 0x454:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
-        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x455:
-        AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x454, this);
-    case 0x405:
-    case 0x451:
-        check = 0; slot = 2; a7 = 2.0f;
-        goto play1;
-    case 0x459:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, -18.0f, 2.0f, 1.0f);
-        (*(float*)&this->field_8c) = 1.0f;
-        return;
-    case 0x45a:
-    case 0x45f:
-        (*(float*)&this->field_8c) = 2.0f;
-        return;
-    case 0x45e:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 1, -18.0f, 2.0f, 1.0f);
-        (*(float*)&this->field_8c) = 1.0f;
-        return;
-    case 0x462:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 1, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x463:
-    case 0x49b:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 4, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x464:
-        a8 = 1.0f; vol2 = 0.0f; check = 1; slot = 3; sfx = 5;
-        break;
-    case 0x466:
-        sfx = 1;
-        goto pair1;
-    case 0x467:
-        AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x466, this);
-        Func_4f80c0(ev, pos, (intptr_t)entity, 2, 2, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x468:
-        sfx = 2;
-    pair1:
-        Func_4f80c0(ev, pos, (intptr_t)entity, sfx, 2, 0, 0.0f, 2.0f, 1.0f);
-        a7 = 2.0f;
-    pair2:
-        sfx = 0;
-    pair3:
-        Func_4f80c0(ev, pos, (intptr_t)entity, sfx, 2, 0, 0.0f, a7, 1.0f);
-        return;
-    case 0x469:
-        if (!entity)
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x468, this);
-        else
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x468, this, entity);
-        vol2 = 0.0f; check = 0; slot = 2; sfx = 3; a7 = 2.0f; a8 = 1.0f;
-        break;
-    case 0x46a:
-        Func_4f7f30(5, 0x8f, 0x3a, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-        a8 = 1.0f; check = 0; a7 = 1.0f; vol2 = 0.0f; sfx = 0x28;
-        goto play5;
-    case 0x46b:
-        Func_4f7f30(2, 0x27, 0x21, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-        Func_4f7f30(2, 0x27, 0x32, (unsigned short)ev, pos, entity, 0.0f, 0.79f, 0x16, 1.0f);
-        return;
-    case 0x46c:
-        if (entity) {
-            AudioEngine.ReportWeaponEvent(0x91, 0x2b, (intptr_t)entity);
+        case 0x48d:
+            a8 = 0.79f;
+            if (entity)
+                pos = (float*)(((CEntity*)entity)->m_matrix ? &((CEntity*)entity)->m_matrix->pos : (CVector*)&((CEntity*)entity)->m_placement);
+        door:
+            m_door.AddAudioEvent_4e7310(0x9f, (CVector*)pos, 0.0f, a8);
             return;
-        }
-        a8 = 1.0f; check = 0; a7 = 1.0f; vol2 = 0.0f; entity = 0; sfx = 0x2d;
-        goto play5;
-    case 0x46d:
-        AudioEngine.ReportFrontendAudioEvent(0x2e, 0.0f, 1.0f);
-        return;
-    case 0x46e:
-        AudioEngine.ReportFrontendAudioEvent(0x10, 0.0f, 1.0f);
-        return;
-    case 0x46f:
-        Func_4f7f30(5, 0x8f, 0x22, (unsigned short)ev, pos, entity, 5.0f, 1.0f, 0, 1.0f);
-        a8 = 1.0f; check = 0; a7 = 1.0f; vol2 = 0.0f; sfx = 0x28;
-        goto play5;
-    case 0x470:
-        a8 = 1.0f; check = 0; a7 = 1.0f; sfx = 0x52; vol2 = -3.0f;
-        goto play5;
-    case 0x471:
-        a8 = 1.12f;
-        goto frontend2b;
-    case 0x473:
-        a8 = 1.26f;
-    frontend2b:
-        AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, a8);
-        return;
-    case 0x475:
-        Func_4f7f30(2, 0x27, RandomTrackIndex(0x14, 0x1c), (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-        Func_4f7f30(2, 0x27, 0x41, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-        return;
-    case 0x476:
-        AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0xa0);
-        return;
-    case 0x478:
-        if (!entity) {
-            AudioEngine.ReportWaterSplashAtPosition(*(CVector*)pos, -6.0f);
+        case 0x48e:
+            if (!entity) {
+                m_door.AddAudioEvent_4e7310(0xa0, (CVector*)pos, 0.0f, 1.0f);
+                return;
+            }
+        doorEntity:
+            m_door.AddAudioEvent_4e7310(0xa0, (((CEntity*)entity)->m_matrix ? &((CEntity*)entity)->m_matrix->pos : (CVector*)&((CEntity*)entity)->m_placement), 0.0f, 1.0f);
             return;
-        }
-        AudioEngine.ReportWaterSplash((CPed*)entity, -6.0f, 0);
-        return;
-    case 0x479:
-        Func_4f7f30(2, 0x27, 0x13, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x41, 1.0f);
-        return;
-    case 0x47b:
-        if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
+        case 0x491:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
-        Func_4f7f30(0x11, 0x4a, 7, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-        (*(unsigned int*)&this->field_80) = gAudioTimeMs;
-        return;
-    case 0x47e:
-        AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
-        return;
-    case 0x483:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x484:
-        a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 2; sfx = 1;
-        break;
-    case 0x485:
-        if (!entity)
+        case 0x492:
+            a8 = 1.0f;
+            vol2 = 0.0f;
+            check = 0;
+            slot = 3;
+            sfx = 6;
+            break;
+        case 0x493:
+            a8 = 1.0f;
+        play4:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 0, 0.0f, 2.0f, a8);
             return;
-        AudioEngine.ReportWeaponEvent(0x91, 0x1f, (intptr_t)entity);
-        return;
-    case 0x486:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x487:
-        if (entity)
-            pos = (float*)(((CEntity*)entity)->m_matrix ? &((CEntity*)entity)->m_matrix->pos : (CVector*)&((CEntity*)entity)->m_placement);
-        m_explosion.AddAudioEvent_4e76c0(0x81, (CVector*)pos, 0.0f);
-        return;
-    case 0x48a:
-        if (!entity)
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x489, this);
-        else
-            AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x489, this, entity);
-        return;
-    case 0x48b:
-        Func_4f7f30(0x29, 0, 0, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-        return;
-    case 0x48c: {
-        CVector v;
-        v.x = -1.0f;
-        v.z = 0.0f;
-        v.y = 0.0f;
-        Func_4f80c0(ev, (float*)&v, 0, 0, 3, 0, 0.0f, 2.0f, 1.0f);
-        v.x = 1.0f;
-        v.y = 0.0f;
-        v.z = 0.0f;
-        Func_4f80c0(ev, (float*)&v, 0, 1, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    }
-    case 0x48d:
-        a8 = 0.79f;
-        if (entity)
-            pos = (float*)(((CEntity*)entity)->m_matrix ? &((CEntity*)entity)->m_matrix->pos : (CVector*)&((CEntity*)entity)->m_placement);
-    door:
-        m_door.AddAudioEvent_4e7310(0x9f, (CVector*)pos, 0.0f, a8);
-        return;
-    case 0x48e:
-        if (!entity) {
-            m_door.AddAudioEvent_4e7310(0xa0, (CVector*)pos, 0.0f, 1.0f);
+        case 0x495:
+            vol2 = 0.0f;
+            check = 0;
+            slot = 3;
+            sfx = 5;
+            a8 = 0.67f;
+            break;
+        case 0x496:
+            a8 = 0.79f;
+        play3:
+            slot = 3;
+            sfx = 5;
+        play2:
+            Func_4f80c0(ev, pos, (intptr_t)entity, sfx, slot, 0, 0.0f, 2.0f, a8);
             return;
-        }
-    doorEntity:
-        m_door.AddAudioEvent_4e7310(0xa0, (((CEntity*)entity)->m_matrix ? &((CEntity*)entity)->m_matrix->pos : (CVector*)&((CEntity*)entity)->m_placement), 0.0f, 1.0f);
-        return;
-    case 0x491:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 0, 0.0f, 2.0f, 1.0f);
-        return;
-    case 0x492:
-        a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 3; sfx = 6;
-        break;
-    case 0x493:
-        a8 = 1.0f;
-    play4:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 0, 0.0f, 2.0f, a8);
-        return;
-    case 0x495:
-        vol2 = 0.0f; check = 0; slot = 3; sfx = 5; a8 = 0.67f;
-        break;
-    case 0x496:
-        a8 = 0.79f;
-    play3:
-        slot = 3; sfx = 5;
-    play2:
-        Func_4f80c0(ev, pos, (intptr_t)entity, sfx, slot, 0, 0.0f, 2.0f, a8);
-        return;
-    case 0x498:
-        vol2 = 0.0f; check = 1; slot = 3; sfx = 8; a8 = 0.38f;
-        break;
-    case 0x499:
-        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
-        (*(unsigned int*)&this->field_80) = gAudioTimeMs;
-        return;
-    case 0x49c:
-        vol2 = 0.0f; check = 0; slot = 3; sfx = 7; a8 = 1.0f;
-        break;
-    case 0x49d:
-        AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0xac);
-        return;
-    case 0x49f:
-        AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x95);
-        return;
-    case 0x4a1:
-        AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x8e);
-        return;
-    case 0x4a3:
-        AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0xa1);
-        return;
-    case 0x4a5:
-        if (!BloodOn() || !entity || (((CEntity*)entity)->m_typeStatus & 7) != 3)
+        case 0x498:
+            vol2 = 0.0f;
+            check = 1;
+            slot = 3;
+            sfx = 8;
+            a8 = 0.38f;
+            break;
+        case 0x499:
+            Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
+            (*(unsigned int*)&this->field_80) = gAudioTimeMs;
             return;
-        ((CPed*)entity)->m_audio.Func_4ed9e0(0x77, 0.0f, 1.0f, (intptr_t)entity, 0, 0, 0);
-        return;
-    case 0x4a6:
-        a8 = 1.0f; check = 0; a7 = 1.0f; vol2 = 0.0f;
-        sfx = RandomTrackIndex(0x4e, 0x50);
-    play5:
-        // here a7 / vol2 / check / a8 are the 0x4f7f30 arguments a7 / a6 / a8 / a9
-        Func_4f7f30(5, 0x8f, sfx, (unsigned short)ev, pos, entity, vol2, a7, check, a8);
-        return;
+        case 0x49c:
+            vol2 = 0.0f;
+            check = 0;
+            slot = 3;
+            sfx = 7;
+            a8 = 1.0f;
+            break;
+        case 0x49d:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0xac);
+            return;
+        case 0x49f:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x95);
+            return;
+        case 0x4a1:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x8e);
+            return;
+        case 0x4a3:
+            AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0xa1);
+            return;
+        case 0x4a5:
+            if (!BloodOn() || !entity || (((CEntity*)entity)->m_typeStatus & 7) != 3)
+                return;
+            ((CPed*)entity)->m_audio.Func_4ed9e0(0x77, 0.0f, 1.0f, (intptr_t)entity, 0, 0, 0);
+            return;
+        case 0x4a6:
+            a8 = 1.0f;
+            check = 0;
+            a7 = 1.0f;
+            vol2 = 0.0f;
+            sfx = RandomTrackIndex(0x4e, 0x50);
+        play5:
+            // here a7 / vol2 / check / a8 are the 0x4f7f30 arguments a7 / a6 / a8 / a9
+            Func_4f7f30(5, 0x8f, sfx, (unsigned short)ev, pos, entity, vol2, a7, check, a8);
+            return;
     }
     Func_4f80c0(ev, pos, (intptr_t)entity, sfx, slot, check, vol2, a7, a8);
 }
@@ -613,7 +720,6 @@ void CAEScriptAudioEntity::ReportMissionAudioEvent(int ev, void* entity, float a
     pos[2] = pos[1] = pos[0] = -1000.0f;
     ProcessMissionAudioEvent(ev, pos, entity, a2, a3);
 }
-
 
 // 0x4f7980
 int CAEScriptAudioEntity::GetMissionAudioEvent(unsigned char slot) { return m_aMissionAudioSlots[slot].m_Event; }
@@ -798,7 +904,7 @@ void* CAEScriptAudioEntity::GetMissionAudioPosition(unsigned char slot) {
 // listener when pos is unset / zero)
 // 0x4f7f30
 void CAEScriptAudioEntity::Func_4f7f30(int bank, int sfx, int a2, unsigned short event, float* pos, void* entity,
-                              float a6, float a7, int a8, float a9) {
+                                       float a6, float a7, int a8, float a9) {
     char* d = (char*)this;
     bool frontEnd = false;
     if (!AEAudioHardware.IsSoundBankLoaded(sfx, bank))
@@ -916,7 +1022,7 @@ play:
 
 // 0x4f82c0
 void CAEScriptAudioEntity::Service() {
-    float pos[3] = { g_8a2478, g_8a2478, g_8a2478 };
+    float pos[3] = {g_8a2478, g_8a2478, g_8a2478};
     if (this->field_110 && (short)AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x3fb, this) == 0)
         Func_4f7f30(0x28, 0x2c, 0, 0x3fb, pos, this->field_110, 0.0f, 1.0f, 0, 2.5f);
 }
@@ -927,7 +1033,7 @@ void CAEScriptAudioEntity::Service() {
 void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     CAESound* s = sound;
     char* d = (char*)this;
-    float pos[3] = { -1000.0f, -1000.0f, -1000.0f };
+    float pos[3] = {-1000.0f, -1000.0f, -1000.0f};
     if (!s)
         return;
     for (int i = 0; i < 4; i++) {
@@ -951,68 +1057,68 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         unsigned& start = (*(unsigned int*)&this->field_80);
         int ev = s->m_Event;
         switch (ev) {
-        case 0x68:
-            if (now > start + 300) {
-                s->StopSoundAndForget();
-                start = 0;
-                Func_4f7f30(0x28, 0x2c, 2, 0x3fd, (float*)((char*)s + 0x24), (*(void **)&s->m_PhysicalEntity), -12.0f, 1.0f, 0,
-                            2.5f);
-            } else {
-                *sv = (*(float*)&this->field_84);
-                *ss = this->field_88;
+            case 0x68:
+                if (now > start + 300) {
+                    s->StopSoundAndForget();
+                    start = 0;
+                    Func_4f7f30(0x28, 0x2c, 2, 0x3fd, (float*)((char*)s + 0x24), (*(void**)&s->m_PhysicalEntity), -12.0f, 1.0f, 0,
+                                2.5f);
+                } else {
+                    *sv = (*(float*)&this->field_84);
+                    *ss = this->field_88;
+                }
+                break;
+            case 0x43e:
+                if (now > start + 4500) {
+                    if (*sv > -40.0f)
+                        *sv = (float)(*sv - (double)0.1f);
+                    else {
+                        s->StopSoundAndForget();
+                        start = 0;
+                    }
+                    if (*ss > 0.0f) {
+                        float n = (float)(*ss - (double)0.001f);
+                        *ss = 0.0f > n ? 0.0f : n;
+                    }
+                }
+                if (now > start + 4800 && !d[0x7c]) {
+                    Func_4f80c0(0x488, pos, 0, RandomTrackIndex(1, 3), 3, 0, 0.0f, 2.0f, 1.0f);
+                    d[0x7c] = 1;
+                }
+                break;
+            case 0x459:
+            case 0x45e: {
+                float target = (float)gFrontendVolumes[ev];
+                float mode = (*(float*)&this->field_8c);
+                if (mode == 1.0f) {
+                    if (target > *sv) {
+                        float n = (float)(*sv + (double)0.1f);
+                        *sv = target <= n ? target : n;
+                    }
+                } else if (mode == 2.0f) {
+                    target = target - 18.0f;
+                    if (target < *sv) {
+                        float n = (float)(*sv - (double)0.1f);
+                        *sv = target >= n ? target : n;
+                    } else
+                        s->StopSoundAndForget();
+                }
+                break;
             }
-            break;
-        case 0x43e:
-            if (now > start + 4500) {
-                if (*sv > -40.0f)
-                    *sv = (float)(*sv - (double)0.1f);
-                else {
+            case 0x412:
+            case 0x48f:
+            case 0x499:
+                if (now > start + 300) {
                     s->StopSoundAndForget();
                     start = 0;
                 }
-                if (*ss > 0.0f) {
-                    float n = (float)(*ss - (double)0.001f);
-                    *ss = 0.0f > n ? 0.0f : n;
-                }
-            }
-            if (now > start + 4800 && !d[0x7c]) {
-                Func_4f80c0(0x488, pos, 0, RandomTrackIndex(1, 3), 3, 0, 0.0f, 2.0f, 1.0f);
-                d[0x7c] = 1;
-            }
-            break;
-        case 0x459:
-        case 0x45e: {
-            float target = (float)gFrontendVolumes[ev];
-            float mode = (*(float*)&this->field_8c);
-            if (mode == 1.0f) {
-                if (target > *sv) {
-                    float n = (float)(*sv + (double)0.1f);
-                    *sv = target <= n ? target : n;
-                }
-            } else if (mode == 2.0f) {
-                target = target - 18.0f;
-                if (target < *sv) {
-                    float n = (float)(*sv - (double)0.1f);
-                    *sv = target >= n ? target : n;
-                } else
+                break;
+            case 0x47b:
+                if (now > start + 500) {
                     s->StopSoundAndForget();
-            }
-            break;
-        }
-        case 0x412:
-        case 0x48f:
-        case 0x499:
-            if (now > start + 300) {
-                s->StopSoundAndForget();
-                start = 0;
-            }
-            break;
-        case 0x47b:
-            if (now > start + 500) {
-                s->StopSoundAndForget();
-                start = 0;
-            }
-            break;
+                    start = 0;
+                }
+                break;
         }
     }
 }

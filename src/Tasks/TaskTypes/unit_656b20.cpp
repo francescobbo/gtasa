@@ -20,7 +20,7 @@ inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool 
 }
 inline CTaskSimpleStandStill::~CTaskSimpleStandStill() {}
 void Func_657d30(int); // 0x657d30
-extern int gTimeMs; // 0xc0fd74
+extern int gTimeMs;    // 0xc0fd74
 
 // 0x656b20
 CTaskSimpleClearLookAt::CTaskSimpleClearLookAt() {}
@@ -45,16 +45,18 @@ void* CTaskComplexUseClosestFreeScriptedAttractor::ControlSubTask(void* p) { ret
 
 // CTaskComplexUseMobilePhone as a raw view (the class declares no slots yet; the original vtable is
 // stored by hand)
-struct CTaskComplexCtor_656 { void Ctor_639a30(); };         // 0x639a30 CTaskComplex ctor
-extern char gVtbl_CTaskComplexUseMobilePhone_656[];          // 0x8b93f0
+struct CTaskComplexCtor_656 {
+    void Ctor_639a30();
+}; // 0x639a30 CTaskComplex ctor
+extern char gVtbl_CTaskComplexUseMobilePhone_656[]; // 0x8b93f0
 struct CUseMobilePhoneRaw_656 {
     CUseMobilePhoneRaw_656* Ctor_656d50(int time); // 0x656d50
     void Func_656ee0(void* ped);                   // 0x656ee0 hangs up once (+0x1d): its own slot 6
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x18];
-    short field_18;       // +0x18
+    short field_18; // +0x18
     char pad_1a[0x2];
-    short field_1c;       // +0x1c
+    short field_1c; // +0x1c
 };
 // 0x656d50
 CUseMobilePhoneRaw_656* CUseMobilePhoneRaw_656::Ctor_656d50(int time) {
@@ -111,7 +113,11 @@ bool CTaskSimpleWaitUntilAreaCodesMatch::MakeAbortable(void* p0, int a1, void* p
 
 // the ped's scripted brain task in the 48 x 0x10 table at 0xca6108 ({ped (referenced), .., task}):
 // replaces (deletes) the old one or takes a free entry; none free: the task is deleted, 0
-struct CBrainEntry_657 { CReferenced* ped; int pad[2]; CTask* task; };
+struct CBrainEntry_657 {
+    CReferenced* ped;
+    int pad[2];
+    CTask* task;
+};
 extern CBrainEntry_657 gScriptedBrains_ca6108[48]; // 0xca6108
 // 0x657c60
 int SetScriptedBrainTask(char* ped, void* t) {
@@ -200,43 +206,49 @@ bool CTaskSimpleStandUp::ProcessPed(void* p0) {
 }
 
 // ---- 0x65b640 CTaskComplexUseAttractor::CreateFirstSubTask (the class is in TaskComplexUseAttractor.cpp)
-struct CPedAttractorV_65b { virtual int GetType(); };
+struct CPedAttractorV_65b {
+    virtual int GetType();
+};
 CAttrMgr* GetPedAttractorManager(); // 0x608cd0
-struct CRemarks_65b { void Func_61e970(int what, void* ped); }; // 0x61e970
+struct CRemarks_65b {
+    void Func_61e970(int what, void* ped);
+}; // 0x61e970
 extern CRemarks_65b g_c97e88; // 0xc97e88
 struct CBrains_65b {
     bool Func_46fb80(char* brain);                    // 0x46fb80 the brain's script is loaded
     void Func_4707c0(char* brain, void* ped, bool b); // 0x4707c0 starts it for the ped
 };
-extern CBrains_65b gBrains; // 0xb08648
-void Func_657da0(void* ped); // 0x657da0
-int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
+extern CBrains_65b gBrains;                             // 0xb08648
+void Func_657da0(void* ped);                            // 0x657da0
+int RandomRange(int lo, int hi);                        // 0x407320 random int in [lo, hi)
 extern char gTaskSimpleUseAtmVtbl_8a39d4[];             // 0x8a39d4
 extern char gTaskComplexWaitForDryWeatherVtbl_8b90ac[]; // 0x8b90ac
 // ---- 0x65ab80 CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask (class in unit_6533a0.cpp)
-struct CTaskSitIdleInit_65a { void* Ctor_653210(int time, bool flag); }; // 0x653210 CTaskSimpleSitIdle (0x20)
+struct CTaskSitIdleInit_65a {
+    void* Ctor_653210(int time, bool flag);
+}; // 0x653210 CTaskSimpleSitIdle (0x20)
 // after the stand-still: down (or straight to the idle with +0x11), unless the anims are wanted and
 // not loaded yet (another stand-still); down, idle, up, then done
 // 0x65ab80
 void* CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask(void* ped) {
     switch (m_pSubTask->GetTaskType()) {
-    case 0xcb:
-        if (field_10 && !field_12) {
-            void* m = CTask::operator new(0x20);
-            return m ? ((CTaskSimpleStandStill*)m)->Func_651550(100, 0, 0, 8.0f) : 0;
-        }
-        if (!field_11)
-            return new CTaskSimpleSitDown(field_10);
-        {
+        case 0xcb:
+            if (field_10 && !field_12) {
+                void* m = CTask::operator new(0x20);
+                return m ? ((CTaskSimpleStandStill*)m)->Func_651550(100, 0, 0, 8.0f) : 0;
+            }
+            if (!field_11)
+                return new CTaskSimpleSitDown(field_10);
+            {
+                void* m = CTask::operator new(0x20);
+                return m ? ((CTaskSitIdleInit_65a*)m)->Ctor_653210(field_c, field_10) : 0;
+            }
+        case 0xdc: {
             void* m = CTask::operator new(0x20);
             return m ? ((CTaskSitIdleInit_65a*)m)->Ctor_653210(field_c, field_10) : 0;
         }
-    case 0xdc: {
-        void* m = CTask::operator new(0x20);
-        return m ? ((CTaskSitIdleInit_65a*)m)->Ctor_653210(field_c, field_10) : 0;
-    }
-    case 0xdd:
-        return new CTaskSimpleStandUp(field_10);
+        case 0xdd:
+            return new CTaskSimpleStandUp(field_10);
     }
     return 0;
 }
@@ -249,57 +261,57 @@ void* CTaskComplexUseAttractor::CreateFirstSubTask(void* ped) {
     void* t = 0;
     CPedAttractorV_65b* a = (CPedAttractorV_65b*)field_c;
     switch (a->GetType()) {
-    case 0: {
-        t = new CTaskSimpleUseAtm();
-        break;
-    }
-    case 1:
-    case 9: {
-        int time = RandomRange(0, 100) > 0x28 ? 9999999 : RandomRange(15000, 60000);
-        t = new CTaskComplexSitDownThenIdleThenStandUp(time, ((CPedAttractorV_65b*)field_c)->GetType() == 9, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
-        break;
-    }
-    case 2: {
-        t = new CTaskComplexWaitForBus();
-        break;
-    }
-    case 3: {
-        int time = RandomRange(6000, 12000);
-        t = new CTaskSimpleStandStill(time, false, false, 8.0f);
-        break;
-    }
-    case 4: {
-        t = new CTaskComplexWaitForDryWeather();
-        break;
-    }
-    case 5: {
-        if ((*(unsigned*)((char*)ped + 0x474) & 0x800000) || !gBrains.Func_46fb80((char*)field_c + 0x84))
+        case 0: {
+            t = new CTaskSimpleUseAtm();
             break;
-        char* e = *(char**)((char*)field_c + 8);
-        if (!e)
+        }
+        case 1:
+        case 9: {
+            int time = RandomRange(0, 100) > 0x28 ? 9999999 : RandomRange(15000, 60000);
+            t = new CTaskComplexSitDownThenIdleThenStandUp(time, ((CPedAttractorV_65b*)field_c)->GetType() == 9, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
             break;
-        if ((*(unsigned char*)(e + 0x36) & 7) != 4 || (*(unsigned char*)(e + 0x143) & 1))
-            gBrains.Func_4707c0((char*)field_c + 0x84, ped, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
-        Func_657da0(ped);
-        t = new CTaskComplexUseScriptedBrain((char*)field_c + 0x84);
-        break;
-    }
-    case 6: {
-        int time = RandomRange(3000, 6000);
-        t = new CTaskSimpleStandStill(time, false, false, 8.0f);
-        break;
-    }
-    case 7: {
-        t = new CTaskComplexUseScriptedAttractor((int)field_c);
-        break;
-    }
-    case 8: {
-        t = new CTaskComplexSunbathe(0, 1);
-        break;
-    }
+        }
+        case 2: {
+            t = new CTaskComplexWaitForBus();
+            break;
+        }
+        case 3: {
+            int time = RandomRange(6000, 12000);
+            t = new CTaskSimpleStandStill(time, false, false, 8.0f);
+            break;
+        }
+        case 4: {
+            t = new CTaskComplexWaitForDryWeather();
+            break;
+        }
+        case 5: {
+            if ((*(unsigned*)((char*)ped + 0x474) & 0x800000) || !gBrains.Func_46fb80((char*)field_c + 0x84))
+                break;
+            char* e = *(char**)((char*)field_c + 8);
+            if (!e)
+                break;
+            if ((*(unsigned char*)(e + 0x36) & 7) != 4 || (*(unsigned char*)(e + 0x143) & 1))
+                gBrains.Func_4707c0((char*)field_c + 0x84, ped, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
+            Func_657da0(ped);
+            t = new CTaskComplexUseScriptedBrain((char*)field_c + 0x84);
+            break;
+        }
+        case 6: {
+            int time = RandomRange(3000, 6000);
+            t = new CTaskSimpleStandStill(time, false, false, 8.0f);
+            break;
+        }
+        case 7: {
+            t = new CTaskComplexUseScriptedAttractor((int)field_c);
+            break;
+        }
+        case 8: {
+            t = new CTaskComplexSunbathe(0, 1);
+            break;
+        }
     }
     if (!t)
-        GetPedAttractorManager()->Func_608fa0((CPed *)(ped), (void*)field_c);
+        GetPedAttractorManager()->Func_608fa0((CPed*)(ped), (void*)field_c);
     *(unsigned*)((char*)ped + 0x474) &= ~0x200000u;
     return t;
 }
@@ -328,10 +340,16 @@ void* CTaskComplexSequence::CreateFirstSubTask(void* p) {
 }
 
 // 0x65bbc0
-void* CTaskComplexBeInGroup::ControlSubTask(void* p0) { Func_6554d0(p0); return Func_655420(p0); }
+void* CTaskComplexBeInGroup::ControlSubTask(void* p0) {
+    Func_6554d0(p0);
+    return Func_655420(p0);
+}
 
 // raw deleting dtors (the classes declare no ctor here, so no vtable of ours is emitted)
-struct CIKManagerRaw_65c { void Dtor_655c60(); void* DeletingDtor_65c4f0(unsigned flags); }; // 0x655c60
+struct CIKManagerRaw_65c {
+    void Dtor_655c60();
+    void* DeletingDtor_65c4f0(unsigned flags);
+}; // 0x655c60
 // 0x65c4f0
 void* CIKManagerRaw_65c::DeletingDtor_65c4f0(unsigned flags) {
     Dtor_655c60();
@@ -356,10 +374,14 @@ bool CTaskSimpleIKChain::MakeAbortable(void* p0, int a1, void* p2) {
 }
 
 // CTaskSimpleIKLookAt's deleting dtor with CTaskSimpleIKChain's dtor (0x655ec0) inlined
-extern CIkMgr gIkMgr; // 0xca21e0
-extern char gVtbl_CTaskSimpleIKChain_65c[];                      // 0x8b89ec
-struct CTaskSimpleDtor_65c { void Destruct(); };                // 0x639a20
-struct CIKLookAtRaw_65c { void* DeletingDtor_65c670(unsigned flags); };
+extern CIkMgr gIkMgr;                       // 0xca21e0
+extern char gVtbl_CTaskSimpleIKChain_65c[]; // 0x8b89ec
+struct CTaskSimpleDtor_65c {
+    void Destruct();
+}; // 0x639a20
+struct CIKLookAtRaw_65c {
+    void* DeletingDtor_65c670(unsigned flags);
+};
 // 0x65c670
 void* CIKLookAtRaw_65c::DeletingDtor_65c670(unsigned flags) {
     char* b = (char*)this;
@@ -402,13 +424,16 @@ extern float g_946bc8; // 0x946bc8
 
 // 0x89bf70 target: ??__Eg_ca5100@@YAXXZ
 float g_ca5100 = g_946bc8 * 10.0; // 0xca5100
-extern float g_94759c; // 0x94759c
+extern float g_94759c;            // 0x94759c
 // 0x89c000 target: ??__Eg_ca6408@@YAXXZ
 float g_ca6408 = g_94759c * 10.0; // 0xca6408
 
 #include "StaticObjects.h"
 // 0x650e00
-CStatic_650e00::CStatic_650e00() { field_0 = 0; field_c = 0; }
+CStatic_650e00::CStatic_650e00() {
+    field_0 = 0;
+    field_c = 0;
+}
 // 0x89bfc0 target: ??__Eg_ca6108@@YAXXZ
 // 0x89dd50 target: ??__Fg_ca6108@@YAXXZ
 CStatic_650e00 g_ca6108[48]; // 0xca6108
@@ -424,9 +449,9 @@ CStatic_650e00::~CStatic_650e00() {}
 #include "IkMgr.h"
 #include "PedIntelligence.h"
 #include "tasks/TaskPlaceholders.h"
-extern CCamera gCamera;               // 0xbfc448
-extern char g_cc6090[];               // 0xcc6090 script attractor in use
-extern int gScrRecA[64][9];           // 0xcc60d8 4 models, 4 ped types, flag
+extern CCamera gCamera;                  // 0xbfc448
+extern char g_cc6090[];                  // 0xcc6090 script attractor in use
+extern int gScrRecA[64][9];              // 0xcc60d8 4 models, 4 ped types, flag
 extern char gScriptAttractors[64][0x40]; // 0xcc69d8
 
 // 0x656b70
@@ -528,27 +553,27 @@ bool CTaskComplexUseMobilePhone::MakeAbortable(void* p, int b, void* e) {
 void* CTaskComplexUseMobilePhone::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
     switch (m_pSubTask->GetTaskType()) {
-    case 0x642:
-        if (field_c >= 0) {
-            field_10 = gTimeMs;
-            field_14 = field_c;
-            field_18 = 1;
-        }
-        return new CTaskSimpleRunAnim(0, 0x93, 4.0f, 0x641, "PhoneChat", 0);
-    case 0x641:
-        return new CTaskSimpleRunAnim(0, 0x92, 4.0f, 0x643, "PhoneOut", 0);
-    case 0xca:
-        field_1c = 0;
-        field_18 = 0;
-        if (!field_1d)
-            return CreateFirstSubTask(p);
-        break;
-    case 0x643:
-        if (!field_1d && field_1c)
-            return new CTaskSimplePause(1000);
-        break;
-    default:
-        return 0;
+        case 0x642:
+            if (field_c >= 0) {
+                field_10 = gTimeMs;
+                field_14 = field_c;
+                field_18 = 1;
+            }
+            return new CTaskSimpleRunAnim(0, 0x93, 4.0f, 0x641, "PhoneChat", 0);
+        case 0x641:
+            return new CTaskSimpleRunAnim(0, 0x92, 4.0f, 0x643, "PhoneOut", 0);
+        case 0xca:
+            field_1c = 0;
+            field_18 = 0;
+            if (!field_1d)
+                return CreateFirstSubTask(p);
+            break;
+        case 0x643:
+            if (!field_1d && field_1c)
+                return new CTaskSimplePause(1000);
+            break;
+        default:
+            return 0;
     }
     ped->field_478 &= ~2u;
     ped->field_474 &= ~0x400000u;
@@ -614,8 +639,8 @@ void* CTaskComplexUseMobilePhone::ControlSubTask(void* p) {
 }
 
 #include "PedGroup.h"
-bool Func_62f140(int model); // 0x62f140 the model swims (unit_62d160.cpp)
-extern int g_9e22a4;         // 0x9e22a4
+bool Func_62f140(int model);                       // 0x62f140 the model swims (unit_62d160.cpp)
+extern int g_9e22a4;                               // 0x9e22a4
 extern CTaskComplexSequence gSequences_ca5108[64]; // 0xca5108 the script sequences
 
 // 0x657430
@@ -625,13 +650,13 @@ bool CTaskComplexUseGoggles::MakeAbortable(void* a, int b, void* c) { return m_p
 void* CTaskComplexUseGoggles::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
     switch (m_pSubTask->GetTaskType()) {
-    case 0x645:
-        ped->Func_5ff800();
-        ped->m_weaponAudio.Func_4f1c70(0x91);
-        break;
-    case 0x646:
-        ped->Func_6023d0();
-        break;
+        case 0x645:
+            ped->Func_5ff800();
+            ped->m_weaponAudio.Func_4f1c70(0x91);
+            break;
+        case 0x646:
+            ped->Func_6023d0();
+            break;
     }
     return 0;
 }
@@ -899,11 +924,11 @@ void* CTaskComplexUseScriptedBrain::ControlSubTask(void* ped) {
 #include "Vehicle.h"
 #include "EventHandler.h"
 #include "EventGroup.h"
-char* FindPlayerPed(int player);                     // 0x560ee0 the player's ped (-1: the current player)
-void IncrementStat(unsigned short stat, float v);    // 0x572cd0
+char* FindPlayerPed(int player);                                                     // 0x560ee0 the player's ped (-1: the current player)
+void IncrementStat(unsigned short stat, float v);                                    // 0x572cd0
 CUnk_4d8050* BlendAnimation_4de620(void* clump, void* hier, int flags, float blend); // 0x4de620
-void Func_651e20(void* anim, void* task);            // 0x651e20 the death anim's finish callback
-void Func_653fe0(void* anim, void* task);            // 0x653fe0 the turn anim's finish callback
+void Func_651e20(void* anim, void* task);                                            // 0x651e20 the death anim's finish callback
+void Func_653fe0(void* anim, void* task);                                            // 0x653fe0 the turn anim's finish callback
 
 // 0x658150
 CTask* CTaskSimpleSetStayInSamePlace::Clone() { return new CTaskSimpleSetStayInSamePlace(field_8); }
@@ -1193,7 +1218,6 @@ bool CTaskSimpleTired::ProcessPed(void* ped) {
     return false;
 }
 
-
 void Func_6531f0(void* anim, void* task); // 0x6531f0 the sit anim's finish callback
 // 0x65a6f0
 void CTaskSimpleSitDown::Func_65a6f0(void* p) {
@@ -1207,7 +1231,6 @@ void CTaskSimpleSitDown::Func_65a6f0(void* p) {
     a->Func_4d8e10((intptr_t)Func_6531f0, (intptr_t)this);
 }
 
-
 // 0x65af00
 void CTaskSimpleTurn180::Func_65af00(void* p) {
     CUnk_4d8050* a = Func_4de870(((CPed*)p)->m_rwObject, 0, 0x88, 4.0f);
@@ -1215,24 +1238,23 @@ void CTaskSimpleTurn180::Func_65af00(void* p) {
     a->Func_4d8e10((intptr_t)Func_653fe0, (intptr_t)this);
 }
 
-
 #include <stdlib.h>
 #include "AnimBlock.h"
-void RequestModel(int id, int flags);   // 0x408b00
-void AddAnimBlockRef(int block);        // 0x4de140
-int Func_654450();                      // 0x654450 sunbathing weather (10:00-17:59, sunny)
+void RequestModel(int id, int flags); // 0x408b00
+void AddAnimBlockRef(int block);      // 0x4de140
+int Func_654450();                    // 0x654450 sunbathing weather (10:00-17:59, sunny)
 
 // 0x65af70
 void* CTaskComplexHitResponse::CreateFirstSubTask(void* p) {
     switch (field_c) {
-    case 0:
-        return new CTaskSimpleHitFromFront();
-    case 1:
-        return new CTaskSimpleHitFromLeft();
-    case 2:
-        return new CTaskSimpleHitFromBack();
-    case 3:
-        return new CTaskSimpleHitFromRight();
+        case 0:
+            return new CTaskSimpleHitFromFront();
+        case 1:
+            return new CTaskSimpleHitFromLeft();
+        case 2:
+            return new CTaskSimpleHitFromBack();
+        case 3:
+            return new CTaskSimpleHitFromRight();
     }
     return 0;
 }
@@ -1281,41 +1303,40 @@ void* CTaskComplexSunbathe::Func_65b270(int type, void* p) {
     if (m_pSubTask && m_pSubTask->GetTaskType() == type)
         return m_pSubTask;
     switch (type) {
-    case 0x1ad: {
-        int anim;
-        if (field_20 == 0)
-            anim = RandomRange(0, 3) + 0xfe;
-        else if (field_20 == 2)
-            anim = RandomRange(0, 3) + 0x101;
-        else
-            anim = 0x1ad;
-        return new CTaskSimpleRunAnim(0x30, anim, 4.0f, 0x1ad, "idle sunbathing", 1);
-    }
-    case 0xca:
-        if ((!field_28->field_10 && Func_6544a0()) || !field_24->field_10)
-            return new CTaskSimplePause(10000);
-        return new CTaskSimplePause(RandomRange(1000, 5000));
-    case 0x1a2: {
-        int v = field_20;
-        int time;
-        if (!field_28->field_10 || (v != 0 && v != 2))
-            time = field_14.GetTimeLeft() + 1000;
-        else {
-            int hi = field_14.GetTimeLeft() + 1000 < 12001 ? field_14.GetTimeLeft() + 1000 : 12000;
-            time = RandomRange(3000, hi);
+        case 0x1ad: {
+            int anim;
+            if (field_20 == 0)
+                anim = RandomRange(0, 3) + 0xfe;
+            else if (field_20 == 2)
+                anim = RandomRange(0, 3) + 0x101;
+            else
+                anim = 0x1ad;
+            return new CTaskSimpleRunAnim(0x30, anim, 4.0f, 0x1ad, "idle sunbathing", 1);
         }
-        return new CTaskSimpleRunTimedAnim(0x2f, v + 0xef, 4.0f, -4.0f, time, 0x1a2, "sunbathe", 1);
-    }
-    case 0x1ac:
-        return new CTaskSimpleRunAnim(0x30, field_20 + 0xf4, 4.0f, 0x1ac, "start sunbathing", 1);
-    case 0x1ae:
-        return new CTaskSimpleRunAnim(0x30, field_20 + 0xf9, 4.0f, 0x1ae, "stop sunbathing", 0);
-    case 0x516:
-        return 0;
+        case 0xca:
+            if ((!field_28->field_10 && Func_6544a0()) || !field_24->field_10)
+                return new CTaskSimplePause(10000);
+            return new CTaskSimplePause(RandomRange(1000, 5000));
+        case 0x1a2: {
+            int v = field_20;
+            int time;
+            if (!field_28->field_10 || (v != 0 && v != 2))
+                time = field_14.GetTimeLeft() + 1000;
+            else {
+                int hi = field_14.GetTimeLeft() + 1000 < 12001 ? field_14.GetTimeLeft() + 1000 : 12000;
+                time = RandomRange(3000, hi);
+            }
+            return new CTaskSimpleRunTimedAnim(0x2f, v + 0xef, 4.0f, -4.0f, time, 0x1a2, "sunbathe", 1);
+        }
+        case 0x1ac:
+            return new CTaskSimpleRunAnim(0x30, field_20 + 0xf4, 4.0f, 0x1ac, "start sunbathing", 1);
+        case 0x1ae:
+            return new CTaskSimpleRunAnim(0x30, field_20 + 0xf9, 4.0f, 0x1ae, "stop sunbathing", 0);
+        case 0x516:
+            return 0;
     }
     return 0;
 }
-
 
 // 0x65ba00
 void* CTaskComplexWaitForBus::CreateFirstSubTask(void* p) { return new CTaskSimpleWaitForBus(); }
@@ -1330,56 +1351,56 @@ void* CTaskComplexSunbathe::CreateNextSubTask(void* p) {
     void* r = 0;
     int now = gTimeMs;
     switch (m_pSubTask->GetTaskType()) {
-    case 0xca:
-        if (!field_d) {
-            if (field_28->field_10 && field_24->field_10) {
-                if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x1ac)
-                    return new CTaskSimpleRunAnim(0x30, field_20 + 0xf4, 4.0f, 0x1ac, "start sunbathing", 1);
-                return m_pSubTask;
+        case 0xca:
+            if (!field_d) {
+                if (field_28->field_10 && field_24->field_10) {
+                    if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x1ac)
+                        return new CTaskSimpleRunAnim(0x30, field_20 + 0xf4, 4.0f, 0x1ac, "start sunbathing", 1);
+                    return m_pSubTask;
+                }
+                goto keepGetUp;
             }
-            goto keepGetUp;
-        }
-        if (!Func_6544a0() || !field_28->field_10)
-            goto keepGetUp2;
-        break;
-    default:
-        return r;
-    case 0x1a2:
-        if (!field_28->field_10)
-            return Func_65b270(0xca, p);
-        if (Func_654450() && !field_14.IsOutOfTime() && (field_20 == 0 || field_20 == 2))
-            return Func_65b270(0x1ad, p);
-        break;
-    case 0x1ac:
-        if (field_24->field_10) {
-            int len = RandomRange(20000, 100000);
-            field_14.start = now;
-            field_14.length = len;
-            field_14.set = 1;
-            r = Func_65b270(0x1a2, p);
-            field_d = 1;
+            if (!Func_6544a0() || !field_28->field_10)
+                goto keepGetUp2;
+            break;
+        default:
             return r;
-        }
-    keepGetUp2:
-        if (!m_pSubTask)
-            return 0;
-        if (m_pSubTask->GetTaskType() != 0x516)
-            return 0;
-        return m_pSubTask;
-    case 0x1ad:
-        if (field_24->field_10)
-            return Func_65b270(0x1a2, p);
-    keepGetUp:
-        if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x516)
-            return 0;
-        return m_pSubTask;
-    case 0x1ae:
-        if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x516)
-            r = 0;
-        else
-            r = m_pSubTask;
-        field_d = 0;
-        return r;
+        case 0x1a2:
+            if (!field_28->field_10)
+                return Func_65b270(0xca, p);
+            if (Func_654450() && !field_14.IsOutOfTime() && (field_20 == 0 || field_20 == 2))
+                return Func_65b270(0x1ad, p);
+            break;
+        case 0x1ac:
+            if (field_24->field_10) {
+                int len = RandomRange(20000, 100000);
+                field_14.start = now;
+                field_14.length = len;
+                field_14.set = 1;
+                r = Func_65b270(0x1a2, p);
+                field_d = 1;
+                return r;
+            }
+        keepGetUp2:
+            if (!m_pSubTask)
+                return 0;
+            if (m_pSubTask->GetTaskType() != 0x516)
+                return 0;
+            return m_pSubTask;
+        case 0x1ad:
+            if (field_24->field_10)
+                return Func_65b270(0x1a2, p);
+        keepGetUp:
+            if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x516)
+                return 0;
+            return m_pSubTask;
+        case 0x1ae:
+            if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x516)
+                r = 0;
+            else
+                r = m_pSubTask;
+            field_d = 0;
+            return r;
     }
     return Func_65b270(0x1ae, p);
 }
@@ -1437,8 +1458,8 @@ make:
 }
 
 #include "PedAttractor.h"
-int* Func_72a030(char* fx);      // 0x72a030 the slot records of a script 2d effect (count, then 4 x 9 ints)
-int Func_7297f0(char* fx);       // 0x7297f0 a script effect's index (< 0: none)
+int* Func_72a030(char* fx);         // 0x72a030 the slot records of a script 2d effect (count, then 4 x 9 ints)
+int Func_7297f0(char* fx);          // 0x7297f0 a script effect's index (< 0: none)
 extern char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
 extern int gScrIds_cc5f10[0x40];    // 0xcc5f10
 static CUnk_6ac4b8_2* TaskMgrOf(CPed* ped) { return (CUnk_6ac4b8_2*)&((CUnk_61bb76*)ped->m_intelligence)->field_4; }
@@ -1522,29 +1543,28 @@ abort:
 // 0x65be70
 void* CTaskComplexUsePairedAttractor::Func_65be70(int type, void* ped) {
     switch (type) {
-    case 0xf9:
-        if (field_10) {
-            ((CPed*)field_10)->CleanUpOldReference((void**)&field_10);
-            field_10 = 0;
-        }
-        field_14 = 0;
-        field_18 = 0;
-        return new CTaskComplexUseScriptedAttractor(field_c);
-    case 0xf7:
-        if (!field_14)
-            TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf6);
-        return new CTaskComplexUseAttractorPartner(field_14, field_18);
-    case 0xf8:
-        if (!field_14)
-            TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf6);
-        return new CTaskComplexAttractorPartnerWait(field_14, field_18);
-    case 0x516:
-        GetPedAttractorManager()->Func_608fa0((CPed*)ped, (void*)field_c);
-        break;
+        case 0xf9:
+            if (field_10) {
+                ((CPed*)field_10)->CleanUpOldReference((void**)&field_10);
+                field_10 = 0;
+            }
+            field_14 = 0;
+            field_18 = 0;
+            return new CTaskComplexUseScriptedAttractor(field_c);
+        case 0xf7:
+            if (!field_14)
+                TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf6);
+            return new CTaskComplexUseAttractorPartner(field_14, field_18);
+        case 0xf8:
+            if (!field_14)
+                TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf6);
+            return new CTaskComplexAttractorPartnerWait(field_14, field_18);
+        case 0x516:
+            GetPedAttractorManager()->Func_608fa0((CPed*)ped, (void*)field_c);
+            break;
     }
     return 0;
 }
-
 
 // 0x65c060
 void* CTaskComplexAttractorPartnerWait::CreateFirstSubTask(void* ped) {
@@ -1552,13 +1572,11 @@ void* CTaskComplexAttractorPartnerWait::CreateFirstSubTask(void* ped) {
     return new CTaskComplexUseSequence(seq);
 }
 
-
 // 0x65c140
 void* CTaskComplexUseAttractorPartner::CreateFirstSubTask(void* ped) {
     int seq = field_c ? ((int*)field_10)[2] : ((int*)field_10)[6];
     return new CTaskComplexUseSequence(seq);
 }
-
 
 // the sequence of the script effect this attractor is on
 // 0x65c220
@@ -1647,10 +1665,9 @@ void* CTaskComplexUsePairedAttractor::CreateFirstSubTask(void* ped) {
 }
 
 #include "Fire.h"
-bool Func_54d7f0();                         // 0x54d7f0 (a global flag at 0xbffed8)
-void Func_655800(CPed* ped, float* out);    // 0x655800 out: two floats and a flag (+0x8)
+bool Func_54d7f0();                                          // 0x54d7f0 (a global flag at 0xbffed8)
+void Func_655800(CPed* ped, float* out);                     // 0x655800 out: two floats and a flag (+0x8)
 void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b); // 0x4c23f0 (unit_4c12b0.cpp)
-
 
 // 0x65c320
 void* CTaskComplexOnFire::CreateNextSubTask(void* p) {
@@ -1737,12 +1754,12 @@ void* CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(void* ped)
         return 0;
     g_c97e88.Func_61e970(3, ped);
     switch (field_c) {
-    case 4:
-        return new CTaskComplexUseEffect(fx, 0);
-    case 6:
-        return new CTaskComplexUseEffectRunning(fx, 0);
-    case 7:
-        return new CTaskComplexUseEffectSprinting(fx, 0);
+        case 4:
+            return new CTaskComplexUseEffect(fx, 0);
+        case 6:
+            return new CTaskComplexUseEffectRunning(fx, 0);
+        case 7:
+            return new CTaskComplexUseEffectSprinting(fx, 0);
     }
     return new CTaskComplexUseEffect(fx, 0);
 }

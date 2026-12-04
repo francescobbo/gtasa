@@ -15,9 +15,6 @@
 #include "AEStreamThread.h"
 #include "AEMP3TrackLoader.h"
 
-
-
-
 // 0x4fe3f0
 CAEStreamThread::CAEStreamThread() {}
 
@@ -70,7 +67,9 @@ inline void CAEStreamThread::CacheStatus() {
 // (the next track and the requested one opened, the channel given them), else the cached status
 // 0x4fe4c0
 __forceinline void CAEStreamThread::Service() { // also inlined into MainLoop, as in the original
-    struct { int v; } zero = {};
+    struct {
+        int v;
+    } zero = {};
     if (m_bStopRequest != (unsigned char)zero.v) {
         *(unsigned char*)&m_bStopRequest = (unsigned char)zero.v;
         m_pStreamingChannel->Stop();

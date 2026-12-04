@@ -58,10 +58,10 @@ public:
     CUnk_566000_t442540* Func_567430(char a0);
     CUnk_566000_t442540* Func_567490(char a0);
     CUnk_566000_t442540* Func_5674f0(char a0);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
+    int field_0;   // +0x0
+    int field_4;   // +0x4
+    int field_8;   // +0x8
+    int field_c;   // +0xc
     char field_10; // +0x10
 };
 
@@ -69,9 +69,7 @@ public:
 // 0x566000
 void Func_566000() {
     static const int def[17][2] = {
-        {70000, 8}, {3200, 12}, {500, 20}, {140, 0x7c4}, {110, 0xa18}, {13500, 0x38}, {350, 0x19c},
-        {2550, 0x38}, {10150, 0x30}, {500, 0x80}, {200, 0x44}, {64, 100}, {32, 0x1a4}, {64, 0x24},
-        {16, 0x20}, {140, 0x294}, {64, 0xc4}};
+        {70000, 8}, {3200, 12}, {500, 20}, {140, 0x7c4}, {110, 0xa18}, {13500, 0x38}, {350, 0x19c}, {2550, 0x38}, {10150, 0x30}, {500, 0x80}, {200, 0x44}, {64, 100}, {32, 0x1a4}, {64, 0x24}, {16, 0x20}, {140, 0x294}, {64, 0xc4}};
     for (int i = 0; i < 17; i++)
         gPools_c0189c[i] = NewPool_566000(def[i][0], def[i][1]);
 }
@@ -443,7 +441,10 @@ bool CUnk_56061a::Func_567bf0(int a0, int a1, int a2) { return false; }
 // 0x567c00
 bool CUnk_56061a::Func_567c00(int a0, int a1, int a2) { return false; }
 
-struct CPtrNode_567 { void* item; CPtrNode_567* next; };
+struct CPtrNode_567 {
+    void* item;
+    CPtrNode_567* next;
+};
 struct CPtrList_567 {
     bool IsMember(void* item); // 0x567cb0
     void Flush();              // 0x567ec0
@@ -474,7 +475,9 @@ extern CPtrNodePool_567* gPtrNodeSinglePool_c0189c; // 0xc0189c
 // pool New for 8-byte list nodes (see include/Pool.h)
 // 0x567d20
 void* CPtrNodePool_567::New() {
-    struct Slot { char data[8]; };
+    struct Slot {
+        char data[8];
+    };
     ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
     bool wrapped = false;
     do {
@@ -501,7 +504,9 @@ extern CPtrNodeDoublePool_567* gPtrNodeDoublePool_c018a0; // 0xc018a0
 // pool New for 12-byte list nodes (see include/Pool.h)
 // 0x567da0
 void* CPtrNodeDoublePool_567::New() {
-    struct Slot { char data[12]; };
+    struct Slot {
+        char data[12];
+    };
     ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
     bool wrapped = false;
     do {
@@ -567,7 +572,11 @@ void CPtrList_567::Flush() {
     }
 }
 
-struct CPtrNodeDouble_567 { void* item; CPtrNodeDouble_567* next; CPtrNodeDouble_567* prev; };
+struct CPtrNodeDouble_567 {
+    void* item;
+    CPtrNodeDouble_567* next;
+    CPtrNodeDouble_567* prev;
+};
 struct CPtrListDouble_567 {
     void Flush(); // 0x567f20
     CPtrNodeDouble_567* head;
@@ -608,64 +617,62 @@ bool CUnk_566000_2::Func_567f90(CUnk_566000_2* p0) {
 // 0x89acc0 target: ??__Eg_c018e0@@YAXXZ
 float g_c018e0 = g_9400fc * 10.0; // 0xc018e0
 
-
-
 // Field offsets follow the original object layout.
 class CBulkView_566000 {
 public:
     void Func_567d80(int param_2);
     void Func_567e00(int param_2);
-    void Func_567c30(int *param_2);
+    void Func_567c30(int* param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x4];
-    int field_4;          // +0x4
+    int field_4; // +0x4
 };
 
 // 0x567c30
-void CBulkView_566000::Func_567c30(int *param_2) {
+void CBulkView_566000::Func_567c30(int* param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
 
     iVar2 = *param_2;
     if (iVar2 == param_1) {
-      *param_2 = this->field_4;
-      return;
+        *param_2 = this->field_4;
+        return;
     }
     if (iVar2 != 0) {
-      while (iVar1 = *(int *)(iVar2 + 4), iVar1 != param_1) {
-        iVar2 = iVar1;
-        if (iVar1 == 0) {
-          return;
+        while (iVar1 = *(int*)(iVar2 + 4), iVar1 != param_1) {
+            iVar2 = iVar1;
+            if (iVar1 == 0) {
+                return;
+            }
         }
-      }
-      *(unsigned int *)(iVar2 + 4) = (*(unsigned int*)&this->field_4);
+        *(unsigned int*)(iVar2 + 4) = (*(unsigned int*)&this->field_4);
     }
     return;
 }
 
 // 0x567d80
 void CBulkView_566000::Func_567d80(int param_2) {
-    int *param_1 = (int *)this;
+    int* param_1 = (int*)this;
     int iVar1;
 
     iVar1 = param_2 - *param_1 >> 3;
-    *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) | 0x80;
+    *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
     if (iVar1 < param_1[3]) {
-      param_1[3] = iVar1;
+        param_1[3] = iVar1;
     }
     return;
 }
 
 // 0x567e00
 void CBulkView_566000::Func_567e00(int param_2) {
-    int *param_1 = (int *)this;
+    int* param_1 = (int*)this;
     int iVar1;
 
     iVar1 = (param_2 - *param_1) / 0xc;
-    *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) | 0x80;
+    *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
     if (iVar1 < param_1[3]) {
-      param_1[3] = iVar1;
+        param_1[3] = iVar1;
     }
     return;
 }

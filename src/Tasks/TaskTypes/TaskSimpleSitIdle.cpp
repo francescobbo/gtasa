@@ -11,13 +11,15 @@ extern int gTimeMs; // 0xc0fd74
 // CTaskSimpleSitIdle (0x20) as raw views: the header's class has no fields or slots yet, so the
 // original vtable is stored and no vtable of ours is emitted. +0x8 a flag (seat anims), +0xc the
 // time, +0x10 the anim, +0x14 start, +0x18 duration, +0x1c started
-struct CTaskSimpleRaw_653 { void Construct(); }; // 0x639a10 (CTaskSimple ctor)
-extern char gTaskSimpleSitIdleVtbl_8b8e24[];      // 0x8b8e24
-extern CIkMgr gIkMgr; // 0xca21e0
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+struct CTaskSimpleRaw_653 {
+    void Construct();
+}; // 0x639a10 (CTaskSimple ctor)
+extern char gTaskSimpleSitIdleVtbl_8b8e24[]; // 0x8b8e24
+extern CIkMgr gIkMgr;                        // 0xca21e0
+void AssocDeleteCB(void*, void*);            // 0x4db9e0, an empty function used as a callback
 struct CTaskSimpleSitIdleRaw_653 {
-    char* Ctor_653210(int time, bool flag);           // 0x653210
-    void* DeletingDtor_65a750(unsigned flags);        // 0x65a750
+    char* Ctor_653210(int time, bool flag);    // 0x653210
+    void* DeletingDtor_65a750(unsigned flags); // 0x65a750
     bool flag() { return ((char*)this)[8] != 0; }
 };
 // 0x653210
@@ -35,15 +37,14 @@ char* CTaskSimpleSitIdleRaw_653::Ctor_653210(int time, bool flag) {
     return b;
 }
 
-
 class CUnk_653210 { // placeholder: class unknown (row 0x653210)
 public:
     void Func_653270(int a0);
     char pad_0[0xc];
     int field_c; // +0xc
     char pad_10[0x4];
-    int field_14; // +0x14
-    int field_18; // +0x18
+    int field_14;  // +0x14
+    int field_18;  // +0x18
     char field_1c; // +0x1c
 };
 
@@ -51,7 +52,12 @@ public:
 int CTaskSimpleSitIdle::GetTaskType() { return 221; }
 
 // 0x653270
-void CUnk_653210::Func_653270(int a0) { field_c = a0; field_14 = gTimeMs; field_18 = a0; field_1c = 1; }
+void CUnk_653210::Func_653270(int a0) {
+    field_c = a0;
+    field_14 = gTimeMs;
+    field_18 = a0;
+    field_1c = 1;
+}
 
 // urgent: the anim blended out fast (-1000) and dropped, the look-at ended within 750 ms, true;
 // else the timer made endless and restarted, false
@@ -65,8 +71,8 @@ bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
             ((CUnk_4d8050*)t->field_10)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             t->field_10 = (CUnk_4d8050*)(intptr_t)(0);
         }
-        if (gIkMgr.Func_635f30((CPed *)(ped)))
-            gIkMgr.Func_636020((CPed *)(ped), 0x2ee);
+        if (gIkMgr.Func_635f30((CPed*)(ped)))
+            gIkMgr.Func_636020((CPed*)(ped), 0x2ee);
         return true;
     }
     t->field_c = -1;
@@ -77,8 +83,10 @@ bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
 }
 
 // the deleting dtor (the vtable store, ~CTaskSimple, back to the task pool)
-struct CTaskSimpleD_65a { void Destruct(); }; // 0x639a20
-void TaskPoolDelete_65a(void* p);              // 0x639c10
+struct CTaskSimpleD_65a {
+    void Destruct();
+}; // 0x639a20
+void TaskPoolDelete_65a(void* p); // 0x639c10
 // 0x65a750
 void* CTaskSimpleSitIdleRaw_653::DeletingDtor_65a750(unsigned flags) {
     *(char**)this = gTaskSimpleSitIdleVtbl_8b8e24;
@@ -92,8 +100,12 @@ void* CTaskSimpleSitIdleRaw_653::DeletingDtor_65a750(unsigned flags) {
 // (intelligence +0x124) when in front and 25% luck, else a spot 1..5 ahead and up to 4 aside; done
 // when the timer runs out (the look-at ended)
 int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
-struct CPedScan_65a { int Func_61c160(); };                        // 0x61c160 the closest ped
-struct CTaskSimpleSitIdleStart_65a { void Func_653310(void* ped); }; // 0x653310
+struct CPedScan_65a {
+    int Func_61c160();
+}; // 0x61c160 the closest ped
+struct CTaskSimpleSitIdleStart_65a {
+    void Func_653310(void* ped);
+}; // 0x653310
 // 0x65a780
 bool CTaskSimpleSitIdle::ProcessPed(void* p) {
     char* b = (char*)this;
@@ -103,7 +115,7 @@ bool CTaskSimpleSitIdle::ProcessPed(void* p) {
     if (!gIkMgr.Func_635f30(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 5) {
-            CEntity* other = (CEntity*)((CPedScan_65a*)((*(char **)&ped->m_intelligence) + 0x124))->Func_61c160();
+            CEntity* other = (CEntity*)((CPedScan_65a*)((*(char**)&ped->m_intelligence) + 0x124))->Func_61c160();
             r = (float)((rand() & 0xffff) * 3.0517578125e-05);
             float time = (float)(3000 - (int)(r * -5000.0));
             bool done = false;

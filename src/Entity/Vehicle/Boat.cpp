@@ -6,7 +6,6 @@
 #include "Pool.h"
 #include <math.h>
 
-
 class CUnk_6f0fc0 { // placeholder: class unknown (row 0x6f0fc0)
 public:
     void Func_6f1dc0(CUnk_6f0fc0* p0);
@@ -85,480 +84,480 @@ void CBoat::ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4) {}
 // 0x6f1220
 bool CBoat::IsComponentPresent(int a0) { return true; }
 
-extern CPlaceable gCamera;          // 0xbfc448
-extern float gCamFront_bfcdcc;        // 0xbfcdcc
-extern float gCamFrontY;        // 0xbfcdd0
+extern CPlaceable gCamera;                    // 0xbfc448
+extern float gCamFront_bfcdcc;                // 0xbfcdcc
+extern float gCamFrontY;                      // 0xbfcdd0
 extern ObjectPool<char[0xa18]>* gVehiclePool; // 0xc018ac
-extern CVehicle* gNearBoats[4];  // 0xca8944
+extern CVehicle* gNearBoats[4];               // 0xca8944
 static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 
 // Draft (haiku workflow): not matched yet.
 #include "Pad.h"
-CPad* GetPad(int); // 0x550530
-long double Func_854b20(); // 0x854b20
-void DraftVirtCall(unsigned int obj, int off, ...); // draft: indirect call of vtable slot at obj+off
+CPad* GetPad(int);                                            // 0x550530
+long double Func_854b20();                                    // 0x854b20
+void DraftVirtCall(unsigned int obj, int off, ...);           // draft: indirect call of vtable slot at obj+off
 void __fastcall Fn_5b11d0(void* matrix, int, void* rwMatrix); // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
-void __fastcall Fn_70ad10(void* self, int); // 0x70ad10 (called directly on the vehicle)
-int Fn_823c60(...); // 0x00823c60
-int Fn_823d30(...); // 0x00823d30
-int Fn_823d60(...); // 0x00823d60
-extern float gD_008a1dc8; // 0x008a1dc8
-extern float gD_008a1e10; // 0x008a1e10
-extern float gD_008a301c; // 0x008a301c
-extern float gD_008a35e4; // 0x008a35e4
-extern float gD_008a4078; // 0x008a4078
-extern unsigned int gD_008ae8f8; // 0x008ae8f8
-extern unsigned int gD_008bb810; // 0x008bb810
-extern unsigned int gD_008bcbbc; // 0x008bcbbc
-extern unsigned int gD_008bcbc0; // 0x008bcbc0
-extern unsigned int gD_008bcbc4; // 0x008bcbc4
-extern unsigned int gD_008bcbc8; // 0x008bcbc8
-extern unsigned int gD_008bcbcc; // 0x008bcbcc
-extern unsigned int gD_008bcbd0; // 0x008bcbd0
-extern unsigned int gD_008bcbd4; // 0x008bcbd4
-extern unsigned int gD_008bcbd8; // 0x008bcbd8
-extern unsigned int gD_008bcbdc; // 0x008bcbdc
-extern unsigned int gD_008bcbe0; // 0x008bcbe0
-extern unsigned int gD_008bcbe4; // 0x008bcbe4
-extern unsigned int gD_008bcbe8; // 0x008bcbe8
-extern unsigned int gD_008bcbec; // 0x008bcbec
-extern unsigned int gD_008bcbf0; // 0x008bcbf0
-extern unsigned int gD_008bcbf4; // 0x008bcbf4
-extern unsigned int gD_008bcbf8; // 0x008bcbf8
-extern unsigned int gD_008bcbfc; // 0x008bcbfc
-extern unsigned int gD_008bcc00; // 0x008bcc00
-extern unsigned int gD_008bcc04; // 0x008bcc04
-extern unsigned int gD_008bcc08; // 0x008bcc08
-extern unsigned int gD_008bcc0c; // 0x008bcc0c
-extern unsigned int gD_008bcc10; // 0x008bcc10
-extern unsigned int gD_008bcc14; // 0x008bcc14
-extern unsigned int gD_008bcc18; // 0x008bcc18
-extern unsigned int gD_008bcc1c; // 0x008bcc1c
-extern unsigned int gD_008bcc20; // 0x008bcc20
-extern unsigned int gD_008bcc24; // 0x008bcc24
-extern unsigned int gD_008bcc28; // 0x008bcc28
-extern unsigned int gD_008bcc2c; // 0x008bcc2c
-extern unsigned int gD_008bcc30; // 0x008bcc30
-extern unsigned int gD_008bcc34; // 0x008bcc34
-extern unsigned int gD_008bcc38; // 0x008bcc38
-extern unsigned int gD_008bcc3c; // 0x008bcc3c
-extern unsigned int gD_008bcc40; // 0x008bcc40
-extern unsigned int gD_008bcc44; // 0x008bcc44
-extern unsigned int gD_008bcc48; // 0x008bcc48
-extern unsigned int gD_008bcc4c; // 0x008bcc4c
-extern unsigned int gD_008bcc50; // 0x008bcc50
-extern unsigned int gD_008bcc54; // 0x008bcc54
-extern unsigned int gD_008bcc58; // 0x008bcc58
-extern unsigned int gD_008bcc5c; // 0x008bcc5c
-extern unsigned int gD_008bcc60; // 0x008bcc60
-extern unsigned int gD_008bcc64; // 0x008bcc64
-extern unsigned int gD_008bcc68; // 0x008bcc68
-extern unsigned int gD_008bcc6c; // 0x008bcc6c
-extern unsigned int gD_008bcc70; // 0x008bcc70
-extern unsigned int gD_008bcc74; // 0x008bcc74
-extern unsigned int gD_008bcc78; // 0x008bcc78
-extern unsigned int gD_008bcc7c; // 0x008bcc7c
-extern unsigned int gD_008bcc80; // 0x008bcc80
-extern unsigned int gD_008bcc84; // 0x008bcc84
-extern unsigned int gD_008bcc88; // 0x008bcc88
-extern char gD_009e0c73; // 0x009e0c73
-extern unsigned int gD_00c0fd74; // 0x00c0fd74
-extern unsigned int gD_00ca88a8; // 0x00ca88a8
-extern unsigned int gD_00ca88ac; // 0x00ca88ac
-extern unsigned int gD_00ca88b0; // 0x00ca88b0
-extern unsigned int gD_00ca88c0; // 0x00ca88c0
-extern unsigned int gD_00ca88c4; // 0x00ca88c4
-extern unsigned int gD_00ca88c8; // 0x00ca88c8
-extern unsigned int gD_00ca88cc; // 0x00ca88cc
-extern unsigned int gD_00ca88d0; // 0x00ca88d0
-extern unsigned int gD_00ca88d4; // 0x00ca88d4
-extern unsigned int gD_00ca88e4; // 0x00ca88e4
-extern unsigned int gD_00ca88e8; // 0x00ca88e8
-extern unsigned int gD_00ca88ec; // 0x00ca88ec
-extern unsigned int gD_00ca88f0; // 0x00ca88f0
-extern unsigned int gD_00ca88f4; // 0x00ca88f4
-extern unsigned int gD_00ca88f8; // 0x00ca88f8
-extern unsigned int gD_00ca8908; // 0x00ca8908
-extern unsigned int gD_00ca890c; // 0x00ca890c
-extern unsigned int gD_00ca8910; // 0x00ca8910
-extern unsigned int gD_00ca8914; // 0x00ca8914
-extern unsigned int gD_00ca8918; // 0x00ca8918
-extern unsigned int gD_00ca891c; // 0x00ca891c
-extern unsigned int gD_00ca892c; // 0x00ca892c
-extern unsigned int gD_00ca8930; // 0x00ca8930
-extern unsigned int gD_00ca8934; // 0x00ca8934
-extern unsigned int gD_00ca8938; // 0x00ca8938
-extern unsigned int gD_00ca893c; // 0x00ca893c
-extern unsigned int gD_00ca8940; // 0x00ca8940
-extern unsigned int gD_00cbef38; // 0x00cbef38
-extern unsigned int gD_00d23664; // 0x00d23664
-extern double gDf_8a3248; // 0x008a3248
-extern double gDf_8a1d10; // 0x008a1d10
-extern double gDf_8a1e28; // 0x008a1e28
-extern double gDf_8a2248; // 0x008a2248
-extern double gDf_8bc5f0; // 0x008bc5f0
-extern double gDf_8a1db0; // 0x008a1db0
-extern double gDf_8a1fc0; // 0x008a1fc0
-extern double gDf_8a1fa8; // 0x008a1fa8
-extern double gDf_8a2b68; // 0x008a2b68
-extern float gDf_c0fd50; // 0x00c0fd50
-extern float gDf_c007c4; // 0x00c007c4
-extern float gDf_8bcaa4; // 0x008bcaa4
-extern double gDf_8a1dc0; // 0x008a1dc0
-extern double gDf_8a1df8; // 0x008a1df8
-extern float gDf_94a624; // 0x0094a624
-extern float gDf_94a628; // 0x0094a628
-extern float gDf_94a62c; // 0x0094a62c
-extern unsigned char gD_00bfc063; // 0xbfc063
-extern char gD_00cb92d2; // 0xcb92d2
-extern unsigned int gD_00cb92d4; // 0xcb92d4
+void __fastcall Fn_70ad10(void* self, int);                   // 0x70ad10 (called directly on the vehicle)
+int Fn_823c60(...);                                           // 0x00823c60
+int Fn_823d30(...);                                           // 0x00823d30
+int Fn_823d60(...);                                           // 0x00823d60
+extern float gD_008a1dc8;                                     // 0x008a1dc8
+extern float gD_008a1e10;                                     // 0x008a1e10
+extern float gD_008a301c;                                     // 0x008a301c
+extern float gD_008a35e4;                                     // 0x008a35e4
+extern float gD_008a4078;                                     // 0x008a4078
+extern unsigned int gD_008ae8f8;                              // 0x008ae8f8
+extern unsigned int gD_008bb810;                              // 0x008bb810
+extern unsigned int gD_008bcbbc;                              // 0x008bcbbc
+extern unsigned int gD_008bcbc0;                              // 0x008bcbc0
+extern unsigned int gD_008bcbc4;                              // 0x008bcbc4
+extern unsigned int gD_008bcbc8;                              // 0x008bcbc8
+extern unsigned int gD_008bcbcc;                              // 0x008bcbcc
+extern unsigned int gD_008bcbd0;                              // 0x008bcbd0
+extern unsigned int gD_008bcbd4;                              // 0x008bcbd4
+extern unsigned int gD_008bcbd8;                              // 0x008bcbd8
+extern unsigned int gD_008bcbdc;                              // 0x008bcbdc
+extern unsigned int gD_008bcbe0;                              // 0x008bcbe0
+extern unsigned int gD_008bcbe4;                              // 0x008bcbe4
+extern unsigned int gD_008bcbe8;                              // 0x008bcbe8
+extern unsigned int gD_008bcbec;                              // 0x008bcbec
+extern unsigned int gD_008bcbf0;                              // 0x008bcbf0
+extern unsigned int gD_008bcbf4;                              // 0x008bcbf4
+extern unsigned int gD_008bcbf8;                              // 0x008bcbf8
+extern unsigned int gD_008bcbfc;                              // 0x008bcbfc
+extern unsigned int gD_008bcc00;                              // 0x008bcc00
+extern unsigned int gD_008bcc04;                              // 0x008bcc04
+extern unsigned int gD_008bcc08;                              // 0x008bcc08
+extern unsigned int gD_008bcc0c;                              // 0x008bcc0c
+extern unsigned int gD_008bcc10;                              // 0x008bcc10
+extern unsigned int gD_008bcc14;                              // 0x008bcc14
+extern unsigned int gD_008bcc18;                              // 0x008bcc18
+extern unsigned int gD_008bcc1c;                              // 0x008bcc1c
+extern unsigned int gD_008bcc20;                              // 0x008bcc20
+extern unsigned int gD_008bcc24;                              // 0x008bcc24
+extern unsigned int gD_008bcc28;                              // 0x008bcc28
+extern unsigned int gD_008bcc2c;                              // 0x008bcc2c
+extern unsigned int gD_008bcc30;                              // 0x008bcc30
+extern unsigned int gD_008bcc34;                              // 0x008bcc34
+extern unsigned int gD_008bcc38;                              // 0x008bcc38
+extern unsigned int gD_008bcc3c;                              // 0x008bcc3c
+extern unsigned int gD_008bcc40;                              // 0x008bcc40
+extern unsigned int gD_008bcc44;                              // 0x008bcc44
+extern unsigned int gD_008bcc48;                              // 0x008bcc48
+extern unsigned int gD_008bcc4c;                              // 0x008bcc4c
+extern unsigned int gD_008bcc50;                              // 0x008bcc50
+extern unsigned int gD_008bcc54;                              // 0x008bcc54
+extern unsigned int gD_008bcc58;                              // 0x008bcc58
+extern unsigned int gD_008bcc5c;                              // 0x008bcc5c
+extern unsigned int gD_008bcc60;                              // 0x008bcc60
+extern unsigned int gD_008bcc64;                              // 0x008bcc64
+extern unsigned int gD_008bcc68;                              // 0x008bcc68
+extern unsigned int gD_008bcc6c;                              // 0x008bcc6c
+extern unsigned int gD_008bcc70;                              // 0x008bcc70
+extern unsigned int gD_008bcc74;                              // 0x008bcc74
+extern unsigned int gD_008bcc78;                              // 0x008bcc78
+extern unsigned int gD_008bcc7c;                              // 0x008bcc7c
+extern unsigned int gD_008bcc80;                              // 0x008bcc80
+extern unsigned int gD_008bcc84;                              // 0x008bcc84
+extern unsigned int gD_008bcc88;                              // 0x008bcc88
+extern char gD_009e0c73;                                      // 0x009e0c73
+extern unsigned int gD_00c0fd74;                              // 0x00c0fd74
+extern unsigned int gD_00ca88a8;                              // 0x00ca88a8
+extern unsigned int gD_00ca88ac;                              // 0x00ca88ac
+extern unsigned int gD_00ca88b0;                              // 0x00ca88b0
+extern unsigned int gD_00ca88c0;                              // 0x00ca88c0
+extern unsigned int gD_00ca88c4;                              // 0x00ca88c4
+extern unsigned int gD_00ca88c8;                              // 0x00ca88c8
+extern unsigned int gD_00ca88cc;                              // 0x00ca88cc
+extern unsigned int gD_00ca88d0;                              // 0x00ca88d0
+extern unsigned int gD_00ca88d4;                              // 0x00ca88d4
+extern unsigned int gD_00ca88e4;                              // 0x00ca88e4
+extern unsigned int gD_00ca88e8;                              // 0x00ca88e8
+extern unsigned int gD_00ca88ec;                              // 0x00ca88ec
+extern unsigned int gD_00ca88f0;                              // 0x00ca88f0
+extern unsigned int gD_00ca88f4;                              // 0x00ca88f4
+extern unsigned int gD_00ca88f8;                              // 0x00ca88f8
+extern unsigned int gD_00ca8908;                              // 0x00ca8908
+extern unsigned int gD_00ca890c;                              // 0x00ca890c
+extern unsigned int gD_00ca8910;                              // 0x00ca8910
+extern unsigned int gD_00ca8914;                              // 0x00ca8914
+extern unsigned int gD_00ca8918;                              // 0x00ca8918
+extern unsigned int gD_00ca891c;                              // 0x00ca891c
+extern unsigned int gD_00ca892c;                              // 0x00ca892c
+extern unsigned int gD_00ca8930;                              // 0x00ca8930
+extern unsigned int gD_00ca8934;                              // 0x00ca8934
+extern unsigned int gD_00ca8938;                              // 0x00ca8938
+extern unsigned int gD_00ca893c;                              // 0x00ca893c
+extern unsigned int gD_00ca8940;                              // 0x00ca8940
+extern unsigned int gD_00cbef38;                              // 0x00cbef38
+extern unsigned int gD_00d23664;                              // 0x00d23664
+extern double gDf_8a3248;                                     // 0x008a3248
+extern double gDf_8a1d10;                                     // 0x008a1d10
+extern double gDf_8a1e28;                                     // 0x008a1e28
+extern double gDf_8a2248;                                     // 0x008a2248
+extern double gDf_8bc5f0;                                     // 0x008bc5f0
+extern double gDf_8a1db0;                                     // 0x008a1db0
+extern double gDf_8a1fc0;                                     // 0x008a1fc0
+extern double gDf_8a1fa8;                                     // 0x008a1fa8
+extern double gDf_8a2b68;                                     // 0x008a2b68
+extern float gDf_c0fd50;                                      // 0x00c0fd50
+extern float gDf_c007c4;                                      // 0x00c007c4
+extern float gDf_8bcaa4;                                      // 0x008bcaa4
+extern double gDf_8a1dc0;                                     // 0x008a1dc0
+extern double gDf_8a1df8;                                     // 0x008a1df8
+extern float gDf_94a624;                                      // 0x0094a624
+extern float gDf_94a628;                                      // 0x0094a628
+extern float gDf_94a62c;                                      // 0x0094a62c
+extern unsigned char gD_00bfc063;                             // 0xbfc063
+extern char gD_00cb92d2;                                      // 0xcb92d2
+extern unsigned int gD_00cb92d4;                              // 0xcb92d4
 
 // 0x6f1230
 void __fastcall Func_6f1230(int param_1)
 
 {
-  int iVar1;
-  unsigned char local_44[64];
-  
-  *(int *)(param_1 + 0x4d0) = gD_00c0fd74 + 3000;
-  if (gD_009e0c73 == '\0') {
-    Fn_70ad10((void*)(intptr_t)param_1, 0);
-  }
-  if (*(short *)(param_1 + 0x22) != 0x1cc) {
-    gD_00ca88c0 = 0xffffffff;
-    gD_00ca88e4 = 0xffffffff;
-    gD_00ca8908 = 0xffffffff;
-    gD_00ca892c = 0xffffffff;
-    gD_00ca8938 = 0x20000;
-    gD_00ca893c = 0x10001;
-    gD_00ca8940 = 0x30002;
-    switch(*(unsigned short *)(param_1 + 0x22)) {
-    case 0x1ae:
-      gD_00ca88a8 = gD_008bcc5c;
-      gD_00ca88cc = gD_008ae8f8;
-      gD_00ca88d0 = gD_008a35e4;
-      gD_00ca88d4 = gD_008bcc58;
-      gD_00ca88f0 = gD_008bcc5c;
-      gD_00ca8918 = gD_008bcc54;
-      gD_00ca891c = gD_008bcc58;
-      gD_00ca8914 = gD_008ae8f8;
-      break;
-    case 0x1af:
-    case 0x1b0:
-    case 0x1b1:
-    case 0x1b2:
-    case 0x1b3:
-    case 0x1b4:
-    case 0x1b5:
-    case 0x1b6:
-    case 0x1b7:
-    case 0x1b8:
-    case 0x1b9:
-    case 0x1ba:
-    case 0x1bb:
-    case 0x1bc:
-    case 0x1bd:
-    case 0x1bf:
-    case 0x1c0:
-    case 0x1c1:
-    case 0x1c2:
-    case 0x1c3:
-    case 0x1c7:
-    case 0x1c8:
-    case 0x1c9:
-    case 0x1ca:
-    case 0x1cb:
-    case 0x1cc:
-    case 0x1cd:
-    case 0x1ce:
-    case 0x1cf:
-    case 0x1d0:
-    case 0x1d1:
-    case 0x1d2:
-    case 0x1d3:
-    case 0x1d4:
-    case 0x1d5:
-    case 0x1d6:
-    case 0x1d7:
-    case 0x1da:
-    case 0x1db:
-    case 0x1dc:
-    case 0x1dd:
-    case 0x1de:
-    case 0x1df:
-    case 0x1e0:
-    case 0x1e1:
-    case 0x1e2:
-    case 0x1e3:
-    case 0x1e5:
-    case 0x1e6:
-    case 0x1e7:
-    case 0x1e8:
-    case 0x1e9:
-    case 0x1ea:
-    case 0x1eb:
-    case 0x1ec:
-    case 0x1ed:
-    case 0x1ee:
-    case 0x1ef:
-    case 0x1f0:
-    case 0x1f1:
-    case 0x1f2:
-    case 499:
-    case 500:
-    case 0x1f5:
-    case 0x1f6:
-    case 0x1f7:
-    case 0x1f8:
-    case 0x1f9:
-    case 0x1fa:
-    case 0x1fb:
-    case 0x1fc:
-    case 0x1fd:
-    case 0x1fe:
-    case 0x1ff:
-    case 0x200:
-    case 0x201:
-    case 0x202:
-    case 0x203:
-    case 0x204:
-    case 0x205:
-    case 0x206:
-    case 0x207:
-    case 0x208:
-    case 0x209:
-    case 0x20a:
-    case 0x20b:
-    case 0x20c:
-    case 0x20d:
-    case 0x20e:
-    case 0x20f:
-    case 0x210:
-    case 0x211:
-    case 0x212:
-    case 0x213:
-    case 0x214:
-    case 0x215:
-    case 0x216:
-    case 0x217:
-    case 0x218:
-    case 0x219:
-    case 0x21a:
-    case 0x21b:
-    case 0x21c:
-    case 0x21d:
-    case 0x21e:
-    case 0x21f:
-    case 0x220:
-    case 0x221:
-    case 0x222:
-    case 0x223:
-    case 0x224:
-    case 0x225:
-    case 0x226:
-    case 0x227:
-    case 0x228:
-    case 0x229:
-    case 0x22a:
-    case 0x22b:
-    case 0x22c:
-    case 0x22d:
-    case 0x22e:
-    case 0x22f:
-    case 0x230:
-    case 0x231:
-    case 0x232:
-    case 0x233:
-    case 0x234:
-    case 0x235:
-    case 0x236:
-    case 0x237:
-    case 0x238:
-    case 0x239:
-    case 0x23a:
-    case 0x23b:
-    case 0x23c:
-    case 0x23d:
-    case 0x23e:
-    case 0x23f:
-    case 0x240:
-    case 0x241:
-    case 0x242:
-    case 0x243:
-    case 0x244:
-    case 0x245:
-    case 0x246:
-    case 0x247:
-    case 0x248:
-    case 0x249:
-    case 0x24a:
-    case 0x24b:
-    case 0x24c:
-    case 0x24d:
-    case 0x24e:
-    case 0x24f:
-    case 0x250:
-    case 0x251:
-    case 0x252:
-      gD_00ca88c0 = 0xffffffff;
-      gD_00ca88e4 = 0xffffffff;
-      gD_00ca8908 = 0xffffffff;
-      gD_00ca892c = 0xffffffff;
-      gD_00ca8938 = 0x20000;
-      gD_00ca893c = 0x10001;
-      gD_00ca8940 = 0x30002;
-      return;
-    case 0x1be:
-      gD_00ca88a8 = gD_008bcc18;
-      gD_00ca88cc = gD_008bcc0c;
-      gD_00ca88d0 = gD_008bcc14;
-      gD_00ca88d4 = gD_008bcc10;
-      gD_00ca88f0 = gD_008bcc08;
-      gD_00ca8914 = gD_008bcbfc;
-      gD_00ca8918 = gD_008bcc04;
-      gD_00ca891c = gD_008bcc00;
-      break;
-    case 0x1c4:
-      gD_00ca88a8 = gD_008bcc80;
-      gD_00ca88cc = gD_008bb810;
-      gD_00ca88d0 = gD_008bcc7c;
-      gD_00ca88d4 = gD_008bcc78;
-      gD_00ca88f0 = gD_008bcc80;
-      gD_00ca8918 = gD_008a4078;
-      gD_00ca891c = gD_008bcc78;
-      gD_00ca8914 = gD_008bb810;
-      break;
-    case 0x1c5:
-      gD_00ca88f0 = gD_008bcc74;
-      gD_00ca8914 = gD_008a35e4;
-      gD_00ca8918 = gD_008bcc70;
-      gD_00ca891c = 0x3f800000;
-      gD_00ca88a8 = gD_008bcc6c;
-      gD_00ca88cc = gD_008bcc60;
-      gD_00ca88d0 = gD_008bcc68;
-      gD_00ca88d4 = gD_008bcc64;
-      break;
-    case 0x1c6:
-      gD_00ca88a8 = gD_008bcbdc;
-      gD_00ca88cc = gD_008bcbd4;
-      gD_00ca88d0 = gD_008bcbd8;
-      gD_00ca88d4 = gD_008bcbf0;
-      gD_00ca88f0 = gD_008bcbdc;
-      gD_00ca891c = gD_008bcbcc;
-      gD_00ca8914 = gD_008bcbd4;
-      gD_00ca8918 = gD_008bcbd0;
-      break;
-    case 0x1d8:
-      gD_00ca88a8 = gD_008bcc30;
-      gD_00ca88cc = gD_008bcc24;
-      gD_00ca88d0 = gD_008bcc2c;
-      gD_00ca88d4 = gD_008bcc28;
-      gD_00ca88f0 = gD_008bcc20;
-      gD_00ca8914 = gD_008bcc1c;
-      gD_00ca8918 = gD_008bcc88;
-      gD_00ca891c = gD_008bcc84;
-      break;
-    case 0x1d9:
-      gD_00ca88a8 = gD_008bcc50;
-      gD_00ca88cc = gD_008bcc44;
-      gD_00ca88d0 = gD_008bcc4c;
-      gD_00ca88d4 = gD_008bcc48;
-      gD_00ca88f0 = gD_008bcc40;
-      gD_00ca8914 = gD_008bcc34;
-      gD_00ca8918 = gD_008bcc3c;
-      gD_00ca891c = gD_008bcc38;
-      break;
-    case 0x1e4:
-      gD_00ca88a8 = gD_008bcbf8;
-      gD_00ca88cc = gD_008bcbec;
-      gD_00ca88d0 = gD_008bcbf4;
-      gD_00ca88d4 = gD_008bcbf0;
-      gD_00ca88f0 = gD_008bcbe8;
-      gD_00ca8914 = gD_008bcbe0;
-      gD_00ca8918 = gD_008bcbe4;
-      gD_00ca891c = gD_008bcbf0;
-      break;
-    case 0x253:
-      gD_00ca88a8 = gD_008a1dc8;
-      gD_00ca88d4 = gD_008a1e10;
-      gD_00ca88cc = 0x3f800000;
-      gD_00ca88d0 = gD_008a301c;
-      gD_00ca88f0 = gD_008a1dc8;
-      gD_00ca8918 = gD_008bcbc8;
-      gD_00ca891c = gD_008a1e10;
-      gD_00ca8914 = 0x3f800000;
-      break;
-    default:
-      gD_00ca8940 = 0x30002;
-      gD_00ca893c = 0x10001;
-      gD_00ca8938 = 0x20000;
-      gD_00ca892c = 0xffffffff;
-      gD_00ca8908 = 0xffffffff;
-      gD_00ca88e4 = 0xffffffff;
-      gD_00ca88c0 = 0xffffffff;
-      return;
-    }
-    gD_00ca88c4 = 0;
-    gD_00ca88c8 = 0;
-    gD_00ca88ec = 0;
-    gD_00ca890c = 0;
-    gD_00ca88e8 = 0x3f800000;
-    gD_00ca8910 = 0x3f800000;
-    gD_00ca8930 = 0x3f800000;
-    gD_00ca8934 = 0x3f800000;
-    gD_00ca88ac = gD_00ca88d0;
-    gD_00ca88b0 = gD_00ca88d4;
-    gD_00ca88f4 = gD_00ca8918;
-    gD_00ca88f8 = gD_00ca891c;
-    DraftVirtCall(gD_00d23664, 0x20, 1,gD_00cbef38);
-    DraftVirtCall(gD_00d23664, 0x20, 0xc,1);
-    DraftVirtCall(gD_00d23664, 0x20, 0xe,0);
-    DraftVirtCall(gD_00d23664, 0x20, 10,1);
-    DraftVirtCall(gD_00d23664, 0x20, 0xb,2);
+    int iVar1;
+    unsigned char local_44[64];
+
+    *(int*)(param_1 + 0x4d0) = gD_00c0fd74 + 3000;
     if (gD_009e0c73 == '\0') {
-      Fn_5b11d0(*(void**)(param_1 + 0x14), 0, local_44);
-      iVar1 = Fn_823c60(&gD_00ca88a8,4,local_44,1);
-      if (iVar1 != 0) {
-        Fn_823d60(3,&gD_00ca8938,6);
-        Fn_823d30();
-      }
+        Fn_70ad10((void*)(intptr_t)param_1, 0);
     }
-    if (*(short *)(param_1 + 0x22) == 0x1d8) {
-      gD_00ca88a8 = gD_008bcc20;
-      gD_00ca88ac = gD_008bcc88;
-      gD_00ca88b0 = gD_008bcc84;
-      gD_00ca88cc = gD_008bcc1c;
-      gD_00ca88d0 = gD_008bcc88;
-      gD_00ca88d4 = gD_008bcc84;
-      gD_00ca88f0 = gD_008bcbc4;
-      gD_00ca88f4 = gD_008bcbc0;
-      gD_00ca88f8 = gD_008bcc84;
-      gD_00ca8914 = gD_008bcbbc;
-      gD_00ca8918 = gD_008bcbc0;
-      gD_00ca891c = gD_008bcc84;
-      gD_00ca88c4 = 0;
-      gD_00ca88c8 = 0;
-      gD_00ca88e8 = 0x3f800000;
-      gD_00ca8910 = 0x3f800000;
-      gD_00ca8930 = 0x3f800000;
-      gD_00ca8934 = 0x3f800000;
-      gD_00ca88ec = 0;
-      gD_00ca890c = 0;
-      if (gD_009e0c73 == '\0') {
-        Fn_5b11d0(*(void**)(param_1 + 0x14), 0, local_44);
-        iVar1 = Fn_823c60(&gD_00ca88a8,4,local_44,1);
-        if (iVar1 != 0) {
-          Fn_823d60(3,&gD_00ca8938,6);
-          Fn_823d30();
+    if (*(short*)(param_1 + 0x22) != 0x1cc) {
+        gD_00ca88c0 = 0xffffffff;
+        gD_00ca88e4 = 0xffffffff;
+        gD_00ca8908 = 0xffffffff;
+        gD_00ca892c = 0xffffffff;
+        gD_00ca8938 = 0x20000;
+        gD_00ca893c = 0x10001;
+        gD_00ca8940 = 0x30002;
+        switch (*(unsigned short*)(param_1 + 0x22)) {
+            case 0x1ae:
+                gD_00ca88a8 = gD_008bcc5c;
+                gD_00ca88cc = gD_008ae8f8;
+                gD_00ca88d0 = gD_008a35e4;
+                gD_00ca88d4 = gD_008bcc58;
+                gD_00ca88f0 = gD_008bcc5c;
+                gD_00ca8918 = gD_008bcc54;
+                gD_00ca891c = gD_008bcc58;
+                gD_00ca8914 = gD_008ae8f8;
+                break;
+            case 0x1af:
+            case 0x1b0:
+            case 0x1b1:
+            case 0x1b2:
+            case 0x1b3:
+            case 0x1b4:
+            case 0x1b5:
+            case 0x1b6:
+            case 0x1b7:
+            case 0x1b8:
+            case 0x1b9:
+            case 0x1ba:
+            case 0x1bb:
+            case 0x1bc:
+            case 0x1bd:
+            case 0x1bf:
+            case 0x1c0:
+            case 0x1c1:
+            case 0x1c2:
+            case 0x1c3:
+            case 0x1c7:
+            case 0x1c8:
+            case 0x1c9:
+            case 0x1ca:
+            case 0x1cb:
+            case 0x1cc:
+            case 0x1cd:
+            case 0x1ce:
+            case 0x1cf:
+            case 0x1d0:
+            case 0x1d1:
+            case 0x1d2:
+            case 0x1d3:
+            case 0x1d4:
+            case 0x1d5:
+            case 0x1d6:
+            case 0x1d7:
+            case 0x1da:
+            case 0x1db:
+            case 0x1dc:
+            case 0x1dd:
+            case 0x1de:
+            case 0x1df:
+            case 0x1e0:
+            case 0x1e1:
+            case 0x1e2:
+            case 0x1e3:
+            case 0x1e5:
+            case 0x1e6:
+            case 0x1e7:
+            case 0x1e8:
+            case 0x1e9:
+            case 0x1ea:
+            case 0x1eb:
+            case 0x1ec:
+            case 0x1ed:
+            case 0x1ee:
+            case 0x1ef:
+            case 0x1f0:
+            case 0x1f1:
+            case 0x1f2:
+            case 499:
+            case 500:
+            case 0x1f5:
+            case 0x1f6:
+            case 0x1f7:
+            case 0x1f8:
+            case 0x1f9:
+            case 0x1fa:
+            case 0x1fb:
+            case 0x1fc:
+            case 0x1fd:
+            case 0x1fe:
+            case 0x1ff:
+            case 0x200:
+            case 0x201:
+            case 0x202:
+            case 0x203:
+            case 0x204:
+            case 0x205:
+            case 0x206:
+            case 0x207:
+            case 0x208:
+            case 0x209:
+            case 0x20a:
+            case 0x20b:
+            case 0x20c:
+            case 0x20d:
+            case 0x20e:
+            case 0x20f:
+            case 0x210:
+            case 0x211:
+            case 0x212:
+            case 0x213:
+            case 0x214:
+            case 0x215:
+            case 0x216:
+            case 0x217:
+            case 0x218:
+            case 0x219:
+            case 0x21a:
+            case 0x21b:
+            case 0x21c:
+            case 0x21d:
+            case 0x21e:
+            case 0x21f:
+            case 0x220:
+            case 0x221:
+            case 0x222:
+            case 0x223:
+            case 0x224:
+            case 0x225:
+            case 0x226:
+            case 0x227:
+            case 0x228:
+            case 0x229:
+            case 0x22a:
+            case 0x22b:
+            case 0x22c:
+            case 0x22d:
+            case 0x22e:
+            case 0x22f:
+            case 0x230:
+            case 0x231:
+            case 0x232:
+            case 0x233:
+            case 0x234:
+            case 0x235:
+            case 0x236:
+            case 0x237:
+            case 0x238:
+            case 0x239:
+            case 0x23a:
+            case 0x23b:
+            case 0x23c:
+            case 0x23d:
+            case 0x23e:
+            case 0x23f:
+            case 0x240:
+            case 0x241:
+            case 0x242:
+            case 0x243:
+            case 0x244:
+            case 0x245:
+            case 0x246:
+            case 0x247:
+            case 0x248:
+            case 0x249:
+            case 0x24a:
+            case 0x24b:
+            case 0x24c:
+            case 0x24d:
+            case 0x24e:
+            case 0x24f:
+            case 0x250:
+            case 0x251:
+            case 0x252:
+                gD_00ca88c0 = 0xffffffff;
+                gD_00ca88e4 = 0xffffffff;
+                gD_00ca8908 = 0xffffffff;
+                gD_00ca892c = 0xffffffff;
+                gD_00ca8938 = 0x20000;
+                gD_00ca893c = 0x10001;
+                gD_00ca8940 = 0x30002;
+                return;
+            case 0x1be:
+                gD_00ca88a8 = gD_008bcc18;
+                gD_00ca88cc = gD_008bcc0c;
+                gD_00ca88d0 = gD_008bcc14;
+                gD_00ca88d4 = gD_008bcc10;
+                gD_00ca88f0 = gD_008bcc08;
+                gD_00ca8914 = gD_008bcbfc;
+                gD_00ca8918 = gD_008bcc04;
+                gD_00ca891c = gD_008bcc00;
+                break;
+            case 0x1c4:
+                gD_00ca88a8 = gD_008bcc80;
+                gD_00ca88cc = gD_008bb810;
+                gD_00ca88d0 = gD_008bcc7c;
+                gD_00ca88d4 = gD_008bcc78;
+                gD_00ca88f0 = gD_008bcc80;
+                gD_00ca8918 = gD_008a4078;
+                gD_00ca891c = gD_008bcc78;
+                gD_00ca8914 = gD_008bb810;
+                break;
+            case 0x1c5:
+                gD_00ca88f0 = gD_008bcc74;
+                gD_00ca8914 = gD_008a35e4;
+                gD_00ca8918 = gD_008bcc70;
+                gD_00ca891c = 0x3f800000;
+                gD_00ca88a8 = gD_008bcc6c;
+                gD_00ca88cc = gD_008bcc60;
+                gD_00ca88d0 = gD_008bcc68;
+                gD_00ca88d4 = gD_008bcc64;
+                break;
+            case 0x1c6:
+                gD_00ca88a8 = gD_008bcbdc;
+                gD_00ca88cc = gD_008bcbd4;
+                gD_00ca88d0 = gD_008bcbd8;
+                gD_00ca88d4 = gD_008bcbf0;
+                gD_00ca88f0 = gD_008bcbdc;
+                gD_00ca891c = gD_008bcbcc;
+                gD_00ca8914 = gD_008bcbd4;
+                gD_00ca8918 = gD_008bcbd0;
+                break;
+            case 0x1d8:
+                gD_00ca88a8 = gD_008bcc30;
+                gD_00ca88cc = gD_008bcc24;
+                gD_00ca88d0 = gD_008bcc2c;
+                gD_00ca88d4 = gD_008bcc28;
+                gD_00ca88f0 = gD_008bcc20;
+                gD_00ca8914 = gD_008bcc1c;
+                gD_00ca8918 = gD_008bcc88;
+                gD_00ca891c = gD_008bcc84;
+                break;
+            case 0x1d9:
+                gD_00ca88a8 = gD_008bcc50;
+                gD_00ca88cc = gD_008bcc44;
+                gD_00ca88d0 = gD_008bcc4c;
+                gD_00ca88d4 = gD_008bcc48;
+                gD_00ca88f0 = gD_008bcc40;
+                gD_00ca8914 = gD_008bcc34;
+                gD_00ca8918 = gD_008bcc3c;
+                gD_00ca891c = gD_008bcc38;
+                break;
+            case 0x1e4:
+                gD_00ca88a8 = gD_008bcbf8;
+                gD_00ca88cc = gD_008bcbec;
+                gD_00ca88d0 = gD_008bcbf4;
+                gD_00ca88d4 = gD_008bcbf0;
+                gD_00ca88f0 = gD_008bcbe8;
+                gD_00ca8914 = gD_008bcbe0;
+                gD_00ca8918 = gD_008bcbe4;
+                gD_00ca891c = gD_008bcbf0;
+                break;
+            case 0x253:
+                gD_00ca88a8 = gD_008a1dc8;
+                gD_00ca88d4 = gD_008a1e10;
+                gD_00ca88cc = 0x3f800000;
+                gD_00ca88d0 = gD_008a301c;
+                gD_00ca88f0 = gD_008a1dc8;
+                gD_00ca8918 = gD_008bcbc8;
+                gD_00ca891c = gD_008a1e10;
+                gD_00ca8914 = 0x3f800000;
+                break;
+            default:
+                gD_00ca8940 = 0x30002;
+                gD_00ca893c = 0x10001;
+                gD_00ca8938 = 0x20000;
+                gD_00ca892c = 0xffffffff;
+                gD_00ca8908 = 0xffffffff;
+                gD_00ca88e4 = 0xffffffff;
+                gD_00ca88c0 = 0xffffffff;
+                return;
         }
-      }
+        gD_00ca88c4 = 0;
+        gD_00ca88c8 = 0;
+        gD_00ca88ec = 0;
+        gD_00ca890c = 0;
+        gD_00ca88e8 = 0x3f800000;
+        gD_00ca8910 = 0x3f800000;
+        gD_00ca8930 = 0x3f800000;
+        gD_00ca8934 = 0x3f800000;
+        gD_00ca88ac = gD_00ca88d0;
+        gD_00ca88b0 = gD_00ca88d4;
+        gD_00ca88f4 = gD_00ca8918;
+        gD_00ca88f8 = gD_00ca891c;
+        DraftVirtCall(gD_00d23664, 0x20, 1, gD_00cbef38);
+        DraftVirtCall(gD_00d23664, 0x20, 0xc, 1);
+        DraftVirtCall(gD_00d23664, 0x20, 0xe, 0);
+        DraftVirtCall(gD_00d23664, 0x20, 10, 1);
+        DraftVirtCall(gD_00d23664, 0x20, 0xb, 2);
+        if (gD_009e0c73 == '\0') {
+            Fn_5b11d0(*(void**)(param_1 + 0x14), 0, local_44);
+            iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
+            if (iVar1 != 0) {
+                Fn_823d60(3, &gD_00ca8938, 6);
+                Fn_823d30();
+            }
+        }
+        if (*(short*)(param_1 + 0x22) == 0x1d8) {
+            gD_00ca88a8 = gD_008bcc20;
+            gD_00ca88ac = gD_008bcc88;
+            gD_00ca88b0 = gD_008bcc84;
+            gD_00ca88cc = gD_008bcc1c;
+            gD_00ca88d0 = gD_008bcc88;
+            gD_00ca88d4 = gD_008bcc84;
+            gD_00ca88f0 = gD_008bcbc4;
+            gD_00ca88f4 = gD_008bcbc0;
+            gD_00ca88f8 = gD_008bcc84;
+            gD_00ca8914 = gD_008bcbbc;
+            gD_00ca8918 = gD_008bcbc0;
+            gD_00ca891c = gD_008bcc84;
+            gD_00ca88c4 = 0;
+            gD_00ca88c8 = 0;
+            gD_00ca88e8 = 0x3f800000;
+            gD_00ca8910 = 0x3f800000;
+            gD_00ca8930 = 0x3f800000;
+            gD_00ca8934 = 0x3f800000;
+            gD_00ca88ec = 0;
+            gD_00ca890c = 0;
+            if (gD_009e0c73 == '\0') {
+                Fn_5b11d0(*(void**)(param_1 + 0x14), 0, local_44);
+                iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
+                if (iVar1 != 0) {
+                    Fn_823d60(3, &gD_00ca8938, 6);
+                    Fn_823d30();
+                }
+            }
+        }
+        DraftVirtCall(gD_00d23664, 0x20, 0xe, 1);
+        DraftVirtCall(gD_00d23664, 0x20, 10, 5);
+        DraftVirtCall(gD_00d23664, 0x20, 0xb, 6);
+        return;
     }
-    DraftVirtCall(gD_00d23664, 0x20, 0xe,1);
-    DraftVirtCall(gD_00d23664, 0x20, 10,5);
-    DraftVirtCall(gD_00d23664, 0x20, 0xb,6);
     return;
-  }
-  return;
 }
 
 // 0x6f1a00
@@ -665,7 +664,6 @@ bool Func_6f1e60(float param_1, float param_2, float param_3, int* param_4) {
     return local_5 != 0;
 }
 
-
 // Collects up to four vehicles of type 5 (+0x590) with +0x644 set that lie in front of the camera
 // (-15..100 along its x/y direction) within 80 units; when full, the nearest listed one is replaced
 // by a nearer one or by one whose status bits are 0.
@@ -746,29 +744,29 @@ public:
 // 0x6f1e00
 void CBulkView_6f0fc0::Func_6f1e00() {
     int param_1 = (intptr_t)this;
-    float *pfVar1;
+    float* pfVar1;
     unsigned short uVar2;
 
     uVar2 = 0;
-    while( true ) {
-      pfVar1 = (float *)(param_1 + 0x748 + (unsigned int)uVar2 * 4);
-      if (*(float *)(param_1 + 0x748 + (unsigned int)uVar2 * 4) <= 0.0) {
-        this->field_644 = uVar2;
-        return;
-      }
-      if (*pfVar1 <= gDraft_c0fd50) break;
-      uVar2 = uVar2 + 1;
-      *pfVar1 = *pfVar1 - gDraft_c0fd50;
-      if (0x1f < uVar2) {
-        return;
-      }
+    while (true) {
+        pfVar1 = (float*)(param_1 + 0x748 + (unsigned int)uVar2 * 4);
+        if (*(float*)(param_1 + 0x748 + (unsigned int)uVar2 * 4) <= 0.0) {
+            this->field_644 = uVar2;
+            return;
+        }
+        if (*pfVar1 <= gDraft_c0fd50) break;
+        uVar2 = uVar2 + 1;
+        *pfVar1 = *pfVar1 - gDraft_c0fd50;
+        if (0x1f < uVar2) {
+            return;
+        }
     }
-    *(unsigned int *)(param_1 + 0x748 + (unsigned int)uVar2 * 4) = 0;
+    *(unsigned int*)(param_1 + 0x748 + (unsigned int)uVar2 * 4) = 0;
     this->field_644 = uVar2;
     return;
 }
 
-extern double gIndexedDraft_8a1df8; // 0x8a1df8
+extern double gIndexedDraft_8a1df8;       // 0x8a1df8
 extern unsigned int gIndexedDraft_b12818; // 0xb12818
 
 // Field offsets follow the original object layout.
@@ -777,19 +775,19 @@ public:
     long double Func_6f21c0();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x22];
-    short field_22;       // +0x22
+    short field_22; // +0x22
 };
 
 // Draft (haiku workflow): not matched yet. Per-slot shorts at 0xca8954 / 0xca895c, indexed by param_5 * 2.
 extern unsigned char g_ca8954[]; // 0xca8954
 extern unsigned char g_ca895c[]; // 0xca895c
-extern float g_94a624; // 0x94a624
-extern float g_94a628; // 0x94a628
-extern float g_94a62c; // 0x94a62c
-extern float g_94a630; // 0x94a630
-extern float g_ca8968; // 0xca8968
-extern float g_8a1f7c; // 0x8a1f7c
-extern float g_8a1f80; // 0x8a1f80
+extern float g_94a624;           // 0x94a624
+extern float g_94a628;           // 0x94a628
+extern float g_94a62c;           // 0x94a62c
+extern float g_94a630;           // 0x94a630
+extern float g_ca8968;           // 0xca8968
+extern float g_8a1f7c;           // 0x8a1f7c
+extern float g_8a1f80;           // 0x8a1f80
 
 // 0x6f1f80
 long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char* param_4, short param_5, char param_6) {
@@ -823,9 +821,13 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char
             short v = cur;
             bool store = true;
             if (fVar2 <= g_8a1f7c) {
-                if (g_8a1f80 < fVar2) { if (v > 2) v = 2; }
-                else if (g_8a1f7c < fVar2) { if (v > 1) v = 1; }  // sic: dead as written in the original
-                else store = false;
+                if (g_8a1f80 < fVar2) {
+                    if (v > 2) v = 2;
+                } else if (g_8a1f7c < fVar2) {
+                    if (v > 1) v = 1;
+                } // sic: dead as written in the original
+                else
+                    store = false;
             } else if (v > 3) {
                 v = 3;
             }
@@ -839,8 +841,8 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char
 // 0x6f21c0
 long double CBulkIndexedView_6f0fc0::Func_6f21c0() {
     int param_1 = (intptr_t)this;
-    return (long double)(*(float *)(*(int *)((&gIndexedDraft_b12818)[this->field_22] + 0x14) + 8) *
-                    (float)gIndexedDraft_8a1df8);
+    return (long double)(*(float*)(*(int*)((&gIndexedDraft_b12818)[this->field_22] + 0x14) + 8) *
+                         (float)gIndexedDraft_8a1df8);
 }
 
 class CTypedBulkCall_43bee0 {
@@ -856,9 +858,9 @@ public:
     void Call(int); // 0x710b50
 };
 void TypedBulkCall_4cf4a0(int, unsigned int); // 0x4cf4a0
-void TypedBulkCall_57c410(int *); // 0x57c410
-void TypedBulkCall_57c480(int *); // 0x57c480
-void TypedBulkCall_71d2e0(int); // 0x71d2e0
+void TypedBulkCall_57c410(int*);              // 0x57c410
+void TypedBulkCall_57c480(int*);              // 0x57c480
+void TypedBulkCall_71d2e0(int);               // 0x71d2e0
 
 // Field offsets follow the original object layout.
 class CTypedBulkView_6f0fc0 {
@@ -869,9 +871,9 @@ public:
 // 0x6f21f0
 unsigned int CTypedBulkView_6f0fc0::Func_6f21f0(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_6f0fc0*)((unsigned int *)param_1))->Call();
+    ((CTypedBulkCall_6f0fc0*)((unsigned int*)param_1))->Call();
     if ((param_2 & 1) != 0) {
-      TypedBulkCall_71d2e0((int)(param_1));
+        TypedBulkCall_71d2e0((int)(param_1));
     }
     return param_1;
 }
@@ -898,24 +900,48 @@ void CBoat::SetModelIndex(int param_2) {
 
 // Draft (haiku workflow): not matched yet. Outline of the vehicle update: the calls and field
 // stores are in the original's order, the float maths and the branch details are approximate.
-extern float g_8bcaa4; // 0x8bcaa4
-extern float g_8bca98; // 0x8bca98
-extern float g_8bccc8; // 0x8bccc8
-extern float g_8a38d4; // 0x8a38d4
+extern float g_8bcaa4;  // 0x8bcaa4
+extern float g_8bca98;  // 0x8bca98
+extern float g_8bccc8;  // 0x8bccc8
+extern float g_8a38d4;  // 0x8a38d4
 extern double g_8a1fb0; // 0x8a1fb0 (double)
 extern double g_8a3908; // 0x8a3908
 extern double g_8a3248; // 0x8a3248
-extern float g_c0fd50; // 0xc0fd50
+extern float g_c0fd50;  // 0xc0fd50
 
 // Thiscall callees: each is a member of a placeholder class, so `->Call()` passes the object in ecx.
-class CCallee_7104f0 { public: void Call(); }; // 0x7104f0
-class CCallee_715b80 { public: void Call(void* frame, int axis, float angle, bool a3); }; // 0x715b80
-class CCallee_50de40 { public: void Call(); }; // 0x50de40
-class CCallee_70b320 { public: void Call(); }; // 0x70b320
-class CCallee_70c310 { public: void Call(); }; // 0x70c310
-class CCallee_70cb20 { public: void Call(); }; // 0x70cb20
-class CCallee_717310 { public: void Call(float x); }; // 0x717310
-class CCallee_6f5ab0 { public: void Call(void* v, void* a, void* b, void* pos); }; // 0x6f5ab0
+class CCallee_7104f0 {
+public:
+    void Call();
+}; // 0x7104f0
+class CCallee_715b80 {
+public:
+    void Call(void* frame, int axis, float angle, bool a3);
+}; // 0x715b80
+class CCallee_50de40 {
+public:
+    void Call();
+}; // 0x50de40
+class CCallee_70b320 {
+public:
+    void Call();
+}; // 0x70b320
+class CCallee_70c310 {
+public:
+    void Call();
+}; // 0x70c310
+class CCallee_70cb20 {
+public:
+    void Call();
+}; // 0x70cb20
+class CCallee_717310 {
+public:
+    void Call(float x);
+}; // 0x717310
+class CCallee_6f5ab0 {
+public:
+    void Call(void* v, void* a, void* b, void* pos);
+}; // 0x6f5ab0
 float Func_853d40(float x); // 0x853d40
 
 class CUnk_6f2270 {
@@ -923,17 +949,17 @@ public:
     void Func_6f2270();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x12c];
-    float field_12c;      // +0x12c
+    float field_12c; // +0x12c
     char pad_130[0x364];
-    float field_494;      // +0x494
+    float field_494; // +0x494
     char pad_498[0x10c];
-    float field_5a4;      // +0x5a4
-    float field_5a8;      // +0x5a8
+    float field_5a4; // +0x5a4
+    float field_5a8; // +0x5a8
     char pad_5ac[0x10];
-    void *field_5bc;      // +0x5bc
+    void* field_5bc; // +0x5bc
     char pad_5c0[0x8];
-    void *field_5c8;      // +0x5c8
-    void *field_5cc;      // +0x5cc
+    void* field_5c8; // +0x5c8
+    void* field_5cc; // +0x5cc
 };
 
 // 0x6f2270
@@ -968,19 +994,18 @@ void CUnk_6f2270::Func_6f2270() {
 // 0x6f31d0
 void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) {
     int param_1 = (intptr_t)this;
-    TypedBulkCall_57c480((int *)((int *)param_1));
+    TypedBulkCall_57c480((int*)((int*)param_1));
     if ((*(int*)&this->m_matrix) == 0) {
-      (*(unsigned int*)&this->m_placement.x) = *(unsigned int *)&param_2;
-      (*(unsigned int*)&this->m_placement.y) = *(unsigned int *)&param_3;
-      (*(unsigned int*)&this->m_placement.z) = *(unsigned int *)&param_4;
-    }
-    else {
-      *(unsigned int *)((*(int*)&this->m_matrix) + 0x30) = *(unsigned int *)&param_2;
-      *(unsigned int *)((*(int*)&this->m_matrix) + 0x34) = *(unsigned int *)&param_3;
-      *(unsigned int *)((*(int*)&this->m_matrix) + 0x38) = *(unsigned int *)&param_4;
+        (*(unsigned int*)&this->m_placement.x) = *(unsigned int*)&param_2;
+        (*(unsigned int*)&this->m_placement.y) = *(unsigned int*)&param_3;
+        (*(unsigned int*)&this->m_placement.z) = *(unsigned int*)&param_4;
+    } else {
+        *(unsigned int*)((*(int*)&this->m_matrix) + 0x30) = *(unsigned int*)&param_2;
+        *(unsigned int*)((*(int*)&this->m_matrix) + 0x34) = *(unsigned int*)&param_3;
+        *(unsigned int*)((*(int*)&this->m_matrix) + 0x38) = *(unsigned int*)&param_4;
     }
     if (param_5 != '\0') {
-      ((CTypedBulkCall_43bee0*)(param_1))->Call(0.0f, 0.0f, 0.0f);
+        ((CTypedBulkCall_43bee0*)(param_1))->Call(0.0f, 0.0f, 0.0f);
     }
     (*(unsigned int*)&this->m_moveSpeed[0]) = 0;
     (*(unsigned int*)&this->m_moveSpeed[1]) = 0;
@@ -988,7 +1013,7 @@ void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) 
     (*(unsigned int*)&this->m_turnSpeed[0]) = 0;
     (*(unsigned int*)&this->m_turnSpeed[1]) = 0;
     (*(unsigned int*)&this->m_turnSpeed[2]) = 0;
-    TypedBulkCall_57c410((int *)((int *)param_1));
+    TypedBulkCall_57c410((int*)((int*)param_1));
     return;
 }
 
@@ -997,20 +1022,20 @@ int MoreBulkCall_8251a0(int); // 0x8251a0
 // Field offsets follow the original object layout.
 class CMoreBulkView_6f0fc0 {
 public:
-    void Func_6f11f0(int param_2, unsigned int *param_3);
+    void Func_6f11f0(int param_2, unsigned int* param_3);
 };
 
 // 0x6f11f0
-void CMoreBulkView_6f0fc0::Func_6f11f0(int param_2, unsigned int *param_3) {
+void CMoreBulkView_6f0fc0::Func_6f11f0(int param_2, unsigned int* param_3) {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
     unsigned int uVar2;
     int iVar3;
 
-    iVar3 = MoreBulkCall_8251a0((int)(*(unsigned int *)(param_1 + 0x5b0 + param_2 * 4)));
-    uVar1 = *(unsigned int *)(iVar3 + 0x34);
-    uVar2 = *(unsigned int *)(iVar3 + 0x38);
-    *param_3 = *(unsigned int *)(iVar3 + 0x30);
+    iVar3 = MoreBulkCall_8251a0((int)(*(unsigned int*)(param_1 + 0x5b0 + param_2 * 4)));
+    uVar1 = *(unsigned int*)(iVar3 + 0x34);
+    uVar2 = *(unsigned int*)(iVar3 + 0x38);
+    *param_3 = *(unsigned int*)(iVar3 + 0x30);
     param_3[1] = uVar1;
     param_3[2] = uVar2;
     return;
@@ -1039,25 +1064,25 @@ public:
 
 // 0x6f0fc0
 void CEhBulkView_6f0fc0::Func_6f0fc0() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     try {
         int iVar1;
-        unsigned int *puVar2;
+        unsigned int* puVar2;
 
         *param_1 = (uintptr_t)gDraftVtable_8bcab4;
         if (param_1[0x15f] != 0) {
-          ((CEhBulkCall_4b1a10*)(param_1[0x15f]))->Call();
-          param_1[0x15f] = 0;
+            ((CEhBulkCall_4b1a10*)(param_1[0x15f]))->Call();
+            param_1[0x15f] = 0;
         }
         puVar2 = param_1 + 0x18a;
         iVar1 = 2;
         do {
-          if (*puVar2 != 0) {
-            ((CEhBulkCall_4b1a10*)(*puVar2))->Call();
-            *puVar2 = 0;
-          }
-          puVar2 = puVar2 + 1;
-          iVar1 = iVar1 + -1;
+            if (*puVar2 != 0) {
+                ((CEhBulkCall_4b1a10*)(*puVar2))->Call();
+                *puVar2 = 0;
+            }
+            puVar2 = puVar2 + 1;
+            iVar1 = iVar1 + -1;
         } while (iVar1 != 0);
         ((CEhBulkCall_507550*)((intptr_t)(param_1 + 0x4e)))->Call();
         ((CEhBulkCall_71cff0*)(param_1))->Call();
@@ -1075,17 +1100,16 @@ public:
     void Func_6f1d60();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x384];
-    int field_384;        // +0x384
+    int field_384; // +0x384
 };
 
 // 0x6f1d60
 void CMathBulkView_6f0fc0::Func_6f1d60() {
     int param_1 = (intptr_t)this;
-    char local_44 [64];
+    char local_44[64];
 
-    sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(*(float *)(this->field_384 + 0x7c) *
-                     *(float *)(this->field_384 + 4)));
-    sprintf((char*)(local_44), (const char*)("Rudder Angle  %3.2f"), (double)*(float *)(this->field_384 + 0xa0));
+    sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(*(float*)(this->field_384 + 0x7c) * *(float*)(this->field_384 + 4)));
+    sprintf((char*)(local_44), (const char*)("Rudder Angle  %3.2f"), (double)*(float*)(this->field_384 + 0xa0));
     return;
 }
 
@@ -1093,7 +1117,7 @@ void CMathBulkView_6f0fc0::Func_6f1d60() {
 // block, the player-vehicle lookup and the final field copies follow the original's order; the
 // vehicle-kind switch (jump table at 0x6f31b8) and its branch bodies are not written.
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-char* FindPlayerPed(int player); // 0x560ee0
+char* FindPlayerPed(int player);       // 0x560ee0
 char* Func_560da0(int player, bool b); // 0x560da0
 
 class CUnk_6f2860 {
@@ -1105,16 +1129,16 @@ public:
     char pad_37[0x9];
     unsigned int field_40; // +0x40
     char pad_44[0x48];
-    float field_8c;       // +0x8c
+    float field_8c; // +0x8c
     char pad_90[0x10];
-    float field_a0;       // +0xa0
+    float field_a0; // +0xa0
     char pad_a4[0x384];
     unsigned char field_428; // +0x428
     char pad_429[0x6b];
-    float field_494;      // +0x494
+    float field_494; // +0x494
     char pad_498[0x4];
-    float field_49c;      // +0x49c
-    float field_4a0;      // +0x4a0
+    float field_49c; // +0x49c
+    float field_4a0; // +0x4a0
     char pad_4a4[0x108];
     unsigned char field_5ac; // +0x5ac
 };
@@ -1142,9 +1166,9 @@ void CUnk_6f2860::Func_6f2860() {
 
     unsigned char kind = (unsigned char)(this->field_36 >> 3);
     switch (kind) {
-    default:
-        // the jump-table cases are not written yet
-        gta_missing_at(0x6f2860, "vehicle kind branch of 0x6f2860");
+        default:
+            // the jump-table cases are not written yet
+            gta_missing_at(0x6f2860, "vehicle kind branch of 0x6f2860");
     }
 
     // the common tail of the original: flags, the pad-driven copy of the matrix
@@ -1182,17 +1206,50 @@ extern float g_8bcaa4;
 extern int g_c0fd74;
 extern float g_8a1e10; // 0x8a1e10
 
-class CCallee_517080 { public: void Call(float c, float x, float y, float z); }; // 0x517080, object at 0xbfc448
-class CCallee_70bd20 { public: void Call(); };                    // 0x70bd20
-class CCallee_70c480 { public: void Call(int a); };               // 0x70c480
-class CCallee_5b8ee0 { public: void* Call(); };                   // 0x5b8ee0 (CObject ctor, returns this)
-class CCallee_5b6210 { public: void Call(int model); };           // 0x5b6210
-class CCallee_5b3380 { public: void Call(); };                    // 0x5b3380 (Vector::Normalise)
-class CCallee_5437b0 { public: void Call(void* rw, bool updateMatrix); }; // 0x5437b0
-class CCallee_503200 { public: void Call(void* vehicle); };       // 0x503200 (AE audio init)
-class CCallee_4d2800 { public: void Call(char* c1, char* c2, char* c3, char* c4, int a); }; // 0x4d2800
-class CCallee_6f88f0 { public: void* Call(unsigned char id); };   // 0x6f88f0
-class CCallee_6f8920 { public: void* Call(int index); };          // 0x6f8920
+class CCallee_517080 {
+public:
+    void Call(float c, float x, float y, float z);
+}; // 0x517080, object at 0xbfc448
+class CCallee_70bd20 {
+public:
+    void Call();
+}; // 0x70bd20
+class CCallee_70c480 {
+public:
+    void Call(int a);
+}; // 0x70c480
+class CCallee_5b8ee0 {
+public:
+    void* Call();
+}; // 0x5b8ee0 (CObject ctor, returns this)
+class CCallee_5b6210 {
+public:
+    void Call(int model);
+}; // 0x5b6210
+class CCallee_5b3380 {
+public:
+    void Call();
+}; // 0x5b3380 (Vector::Normalise)
+class CCallee_5437b0 {
+public:
+    void Call(void* rw, bool updateMatrix);
+}; // 0x5437b0
+class CCallee_503200 {
+public:
+    void Call(void* vehicle);
+}; // 0x503200 (AE audio init)
+class CCallee_4d2800 {
+public:
+    void Call(char* c1, char* c2, char* c3, char* c4, int a);
+}; // 0x4d2800
+class CCallee_6f88f0 {
+public:
+    void* Call(unsigned char id);
+}; // 0x6f88f0
+class CCallee_6f8920 {
+public:
+    void* Call(int index);
+}; // 0x6f8920
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
 class CVTable6_6f3290 {
 public:
@@ -1204,16 +1261,16 @@ public:
     virtual void V5();
     virtual void V6(int a0);
 };
-void Func_766980(int a, int b);                   // 0x766980 (cdecl)
+void Func_766980(int a, int b);                                                                                // 0x766980 (cdecl)
 void AddExplosion(int victim, int creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
-void Func_4408d0(int self, int a1);               // 0x4408d0
-void Func_780710(int a, int b);                   // 0x780710
-void Func_766fb0(int a, int b);                   // 0x766fb0
-int Func_77e650(int a);                           // 0x77e650
-int Func_824c20();                                // 0x824c20
-void Func_825a10(void* obj, void* fn, void* out); // 0x825a10
-void Func_6f0fa0(int param_1, int *param_2);      // 0x6f0fa0 (callback)
-void* Func_5b90b0(unsigned size);                 // 0x5b90b0 (object pool new)
+void Func_4408d0(int self, int a1);                                                                            // 0x4408d0
+void Func_780710(int a, int b);                                                                                // 0x780710
+void Func_766fb0(int a, int b);                                                                                // 0x766fb0
+int Func_77e650(int a);                                                                                        // 0x77e650
+int Func_824c20();                                                                                             // 0x824c20
+void Func_825a10(void* obj, void* fn, void* out);                                                              // 0x825a10
+void Func_6f0fa0(int param_1, int* param_2);                                                                   // 0x6f0fa0 (callback)
+void* Func_5b90b0(unsigned size);                                                                              // 0x5b90b0 (object pool new)
 
 // the position block of a vehicle-like object: its frame's +0x30 when it has one, else own +4
 static char* Pos_6f3290(char* p) {
@@ -1226,28 +1283,28 @@ public:
     void Func_6f3290(int a0, int a1);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x4];
-    float field_4;        // +0x4
-    float field_8;        // +0x8
-    float field_c;        // +0xc
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
     char pad_10[0x4];
-    char *field_14;       // +0x14
-    int field_18;         // +0x18
+    char* field_14; // +0x14
+    int field_18;   // +0x18
     char pad_1c[0x6];
-    short field_22;       // +0x22
+    short field_22; // +0x22
     char pad_24[0x1c];
     unsigned int field_40; // +0x40
-    int field_44;         // +0x44
-    int field_48;         // +0x48
-    float field_4c;       // +0x4c
+    int field_44;          // +0x44
+    int field_48;          // +0x48
+    float field_4c;        // +0x4c
     char pad_50[0x4];
-    float field_54;       // +0x54
-    float field_58;       // +0x58
+    float field_54; // +0x54
+    float field_58; // +0x58
     char pad_5c[0x464];
-    float field_4c0;      // +0x4c0
+    float field_4c0; // +0x4c0
     char pad_4c4[0x1a];
     unsigned short field_4de; // +0x4de
     char pad_4e0[0xd4];
-    int field_5b4;        // +0x5b4
+    int field_5b4; // +0x5b4
 };
 
 // 0x6f3290
@@ -1291,7 +1348,7 @@ void CUnk_6f3290::Func_6f3290(int a0, int a1) {
     int r = Func_77e650(a1);
     int* d = (int*)(dst + 0x10);
     int* s = (int*)fr;
-    for (int k = 0; k < 16; k++) d[k] = s[k];   // rep movsd of the 64-byte matrix
+    for (int k = 0; k < 16; k++) d[k] = s[k]; // rep movsd of the 64-byte matrix
     Func_780710(r, dst);
     Func_766fb0(r, 0);
     ((CCallee_5437b0*)obj)->Call((void*)r, true);
@@ -1344,19 +1401,19 @@ public:
     void Func_6f3640(float a0, float a1, float a2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x4];
-    float field_4;        // +0x4
-    float field_8;        // +0x8
+    float field_4; // +0x4
+    float field_8; // +0x8
     char pad_c[0x38];
-    float field_44;       // +0x44
-    float field_48;       // +0x48
-    float field_4c;       // +0x4c
+    float field_44; // +0x44
+    float field_48; // +0x48
+    float field_4c; // +0x4c
     char pad_50[0x5f4];
     unsigned short field_644; // +0x644
     char pad_646[0x2];
-    float field_648;      // +0x648
-    float field_64c;      // +0x64c
+    float field_648; // +0x648
+    float field_64c; // +0x64c
     char pad_650[0xf8];
-    float field_748;      // +0x748
+    float field_748; // +0x748
     char pad_74c[0x7c];
     unsigned char field_7c8; // +0x7c8
 };
@@ -1390,8 +1447,8 @@ void CUnk_6f3640::Func_6f3640(float a0, float a1, float a2) {
     unsigned short n = this->field_644;
     unsigned short dx;
     if ((p[0x36] & 0xf8) == 0) dx = n < 0x1f ? n : 0x1f;
-    else if (p[0x4a4] == 2)    dx = n < 0x14 ? n : 0x14;
-    else                       dx = n < 0xf ? n : 0xf;
+    else if (p[0x4a4] == 2) dx = n < 0x14 ? n : 0x14;
+    else dx = n < 0xf ? n : 0xf;
 
     char* ea = p + 0x64c + dx * 8;
     char* ec = p + 0x748 + dx * 4;
@@ -1435,7 +1492,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     TypedBulkCall_4cf4a0((*(int*)&this->m_rwObject), (uintptr_t)((char*)p + 0x5b0));
 
     char* e = (char*)(0xcaca24u + (unsigned int)kind * 0xe0);
-    (*(char **)&p->m_pHandlingData) = e;
+    (*(char**)&p->m_pHandlingData) = e;
     (*(int*)&this->m_nHandlingFlags) = *(int*)(e + 0xd0);
     this->m_pFlyingHandlingData = ((CCallee_6f88f0*)0xcaca10)->Call(kind);
     this->m_BoatHandling = ((CCallee_6f8920*)0xcaca10)->Call(kind);

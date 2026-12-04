@@ -5,7 +5,10 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x653ca0
-CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(int a0, float a1) { field_10 = a1; field_c = a0; }
+CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(int a0, float a1) {
+    field_10 = a1;
+    field_c = a0;
+}
 
 // 0x653cd0
 int CTaskComplexCrossRoadLookAndAchieveHeading::GetTaskType() { return 227; }
@@ -39,9 +42,11 @@ void* CTaskComplexCrossRoadLookAndAchieveHeading::CreateNextSubTask(void* p) {
 }
 
 // 0x653eb0 target: ?CreateFirstSubTask@CTaskComplexCrossRoadLookAndAchieveHeading@@UAEPAXPAX@Z
-struct CTask6914d0_ret_4 { void* AchieveHeading(float heading, float turn, float tolerance); }; // 0x6914d0
-extern float g_8badf4; // 0x8badf4
-extern float g_8badf8; // 0x8badf8
+struct CTask6914d0_ret_4 {
+    void* AchieveHeading(float heading, float turn, float tolerance);
+}; // 0x6914d0
+extern float g_8badf4;        // 0x8badf4
+extern float g_8badf8;        // 0x8badf8
 void* TaskNew(unsigned size); // 0x639c00
 
 void* CTaskComplexCrossRoadLookAndAchieveHeading::CreateFirstSubTask(void* p) {

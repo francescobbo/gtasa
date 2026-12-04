@@ -9,25 +9,25 @@ public:
     void PreRender();
     void Render();
 
-    CPed* m_ped;        // +0x17c
-    int m_boneIndex;    // +0x180 index in the ped's HAnim matrix array
-    void* m_texture;    // +0x184 ped texture used by the hand material
-    bool m_firstFrame;  // +0x188 skip hiding the ped's own hand on the first pre-render
+    CPed* m_ped;       // +0x17c
+    int m_boneIndex;   // +0x180 index in the ped's HAnim matrix array
+    void* m_texture;   // +0x184 ped texture used by the hand material
+    bool m_firstFrame; // +0x188 skip hiding the ped's own hand on the first pre-render
 };
 typedef char CHandObject_size_check[sizeof(CHandObject) == 0x18c || sizeof(void*) != 4 ? 1 : -1];
 
-void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-float* RpHAnimHierarchyGetMatrixArray(void* hierarchy); // 0x7f9920
-int RpHAnimIDGetIndex(void* hierarchy, int id); // 0x7f99a0
-void InitClumpAnimData(void* clump); // 0x4e0da0
-void* FindTextureByKey(void* dictionary, unsigned key); // 0x761cc0
-void* GetFirstTexture(void* dictionary); // 0x7617b0
-void* GetFirstAtomic(void* clump); // 0x761690
+void* GetAnimHierarchyFromSkinClump(void* clump);                 // 0x761890
+float* RpHAnimHierarchyGetMatrixArray(void* hierarchy);           // 0x7f9920
+int RpHAnimIDGetIndex(void* hierarchy, int id);                   // 0x7f99a0
+void InitClumpAnimData(void* clump);                              // 0x4e0da0
+void* FindTextureByKey(void* dictionary, unsigned key);           // 0x761cc0
+void* GetFirstTexture(void* dictionary);                          // 0x7617b0
+void* GetFirstAtomic(void* clump);                                // 0x761690
 void* RpMaterialSetTexture_7823b0(void* material, void* texture); // 0x7823b0
-extern char* gModelInfos[]; // 0xb12818
+extern char* gModelInfos[];                                       // 0xb12818
 
 struct CHandTexturePool_5b5 {
-    char* entries;       // +0x0 texture dictionaries, stride 0xc
+    char* entries;        // +0x0 texture dictionaries, stride 0xc
     unsigned char* flags; // +0x4
 };
 extern CHandTexturePool_5b5* gTxdPool; // 0xd14018

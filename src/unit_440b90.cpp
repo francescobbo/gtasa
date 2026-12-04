@@ -12,9 +12,9 @@
 #include "Pool.h"
 #include <new>
 class CUnk_440b90_2;
-extern CUnk_440b90_2* g_9e229c; // 0x9e229c
-extern int g_9e22a4; // 0x9e22a4
-extern int g_9e22a0; // 0x9e22a0
+extern CUnk_440b90_2* g_9e229c;           // 0x9e229c
+extern int g_9e22a4;                      // 0x9e22a4
+extern int g_9e22a0;                      // 0x9e22a0
 extern unsigned int gIndexedDraft_9e21fc; // 0x9e21fc
 class CUnk_440b90;
 extern CUnk_440b90* g_9e22b0; // 0x9e22b0
@@ -24,7 +24,7 @@ public:
     void Func_441880(char a0);
     int Func_4418c0(int a0);
     int Func_440dd0(int a0);
-    int field_0; // +0x0
+    int field_0;   // +0x0
     char* field_4; // +0x4
     char pad_8[0x9];
     char field_11; // +0x11
@@ -47,10 +47,10 @@ public:
     void Func_441960();
     void Func_4422e0();
     CUnk_440b90_3* Func_442540(char a0);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
+    int field_0;   // +0x0
+    int field_4;   // +0x4
+    int field_8;   // +0x8
+    int field_c;   // +0xc
     char field_10; // +0x10
 };
 
@@ -182,14 +182,11 @@ void CEntryExit::Func_441440(CVector* pos) {
     }
 }
 
-
 // 0x441860
 bool CUnk_440b90_4::Func_441860(int a0) { return field_4[a0].free; }
 
 // 0x441880
 void CUnk_440b90::Func_441880(char a0) { field_11 = a0; }
-
-
 
 // 0x4418c0
 int CUnk_440b90::Func_4418c0(int a0) {
@@ -317,8 +314,8 @@ void LinkEntryExits() {
     }
 }
 
-extern int g_9e22a0;     // 0x9e22a0
-extern char* gEntryExitStack_9e2200[];    // 0x9e2200
+extern int g_9e22a0;                   // 0x9e22a0
+extern char* gEntryExitStack_9e2200[]; // 0x9e2200
 // undoes the stacked entry exits' offsets on pos (newest first): +centre of the entrance rect and its z,
 // - the exit position (+0x20) of the linked one (+0x38, or itself) when it is enabled (+0x32)
 // 0x441c00
@@ -326,7 +323,9 @@ void TransformEntryExitPosition(CVector* pos) {
     for (int i = g_9e22a0; i;) {
         char* e = gEntryExitStack_9e2200[--i];
         float* f = (float*)e;
-        struct V3 { float x, y, z; } c; // CVector locals, as in the original frame
+        struct V3 {
+            float x, y, z;
+        } c; // CVector locals, as in the original frame
         c.x = (f[4] + f[2]) * 0.5;
         c.y = (f[5] + f[3]) * 0.5;
         c.z = f[6];
@@ -349,15 +348,20 @@ void TransformEntryExitPosition(CVector* pos) {
     }
 }
 
-struct CPtrNode_442 { char* item; CPtrNode_442* next; };
+struct CPtrNode_442 {
+    char* item;
+    CPtrNode_442* next;
+};
 struct CPtrList_442 {
     CPtrNode_442* first;
     CPtrList_442() : first(0) {}
     ~CPtrList_442() { Flush(); }
     void Flush(); // 0x567ec0
 };
-struct CQuadTree_442 { void GetAllMatching(const float* rect, CPtrList_442* out); };     // 0x5683c0
-extern CQuadTree_442* gEntryExitQuadTree_9e22a8;   // 0x9e22a8
+struct CQuadTree_442 {
+    void GetAllMatching(const float* rect, CPtrList_442* out);
+}; // 0x5683c0
+extern CQuadTree_442* gEntryExitQuadTree_9e22a8; // 0x9e22a8
 // the nearest entry exit (2D, from the centre of its entrance rect) within r of pos whose area (+0x32, the
 // linked one's) is not `area`; its pool index, or -1
 // 0x441ff0
@@ -365,7 +369,9 @@ int FindNearestEntryExit(const float* pos, float r, int area) {
     char* best = 0;
     CPtrList_442 list;
     float rect[4];
-    struct Pt2 { float x, y; } p = *(const Pt2*)pos;
+    struct Pt2 {
+        float x, y;
+    } p = *(const Pt2*)pos;
     rect[0] = p.x - r;
     rect[3] = p.y - r;
     rect[2] = r + p.x;
@@ -416,19 +422,19 @@ struct CQuadTreeNode_442 {
 // quad tree node pool allocation (operator new in the original)
 void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
 struct CEntryExitPool_442 {
-    void*          objects;
+    void* objects;
     unsigned char* flags;
-    int            size;
-    int            firstFree;
-    bool           ownsArrays; // +0x10
-    bool           field_11;   // +0x11
+    int size;
+    int firstFree;
+    bool ownsArrays; // +0x10
+    bool field_11;   // +0x11
 };
-extern CQuadTreeNode_442*  gEntryExitTree_9e22a8; // 0x9e22a8
+extern CQuadTreeNode_442* gEntryExitTree_9e22a8;  // 0x9e22a8
 extern CEntryExitPool_442* gEntryExitPool_9e22b0; // 0x9e22b0
-extern int  g_9e22a4; // 0x9e22a4
-extern char g_9e2212; // 0x9e2212
-extern int  g_9e22a0; // 0x9e22a0
-extern char g_9e2210; // 0x9e2210
+extern int g_9e22a4;                              // 0x9e22a4
+extern char g_9e2212;                             // 0x9e2212
+extern int g_9e22a0;                              // 0x9e22a0
+extern char g_9e2210;                             // 0x9e2210
 // pool New (see include/Pool.h)
 // 0x442320
 char* CEntryExitPool_441::New() {
@@ -458,7 +464,9 @@ void Func_4423b0() {
     g_9e2210 = 0;
     CEntryExitPool_442* p = new CEntryExitPool_442;
     if (p) {
-        struct CEntryExitSlot_442 { char b[0x3c]; };
+        struct CEntryExitSlot_442 {
+            char b[0x3c];
+        };
         p->objects = new CEntryExitSlot_442[400];
         p->flags = new unsigned char[400];
         p->ownsArrays = true;
@@ -501,8 +509,8 @@ CUnk_440b90_3* CUnk_440b90_3::Func_442540(char a0) {
 }
 
 struct CMatrix_442 {
-    ~CMatrix_442();              // 0x5b1130
-    void SetRotateZ(float h);    // 0x5b2040
+    ~CMatrix_442();           // 0x5b1130
+    void SetRotateZ(float h); // 0x5b2040
     float m[16];
     void* rw;
     int ownsRw;
@@ -512,7 +520,7 @@ struct CQuadTreeNode_4426 {
     void AddItem(void* item, const CRect& r); // 0x5688b0
 };
 extern CQuadTreeNode_4426* gEntryExitTree_4426; // 0x9e22a8
-extern char g_9e2210;            // 0x9e2210
+extern char g_9e2210;                           // 0x9e2210
 // 0x4425a0
 void SetEntryExitFlag4000ByName(const char* name, char on) { SetEntryExitFlagByName(name, 0x4000, on); }
 
@@ -522,11 +530,10 @@ void SetEntryExitFlag4000(int i, char on) {
     SetEntryExitFlag(i, 0x4000, on);
 }
 
-
 // 0x442610
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
-                        float ez, float eangle, char area, unsigned flags, char c1, char c2, int c3, char c4,
-                        const char* name) {
+                 float ez, float eangle, char area, unsigned flags, char c1, char c2, int c3, char c4,
+                 const char* name) {
     char* e = gEntryExits_441->New();
     if (!e)
         return 0;
@@ -609,13 +616,14 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_9145ec; // 0x9145ec
-struct CEntryExit3c_442 { char b[0x3c]; };
-extern CQuadTree* gEntryExitTree_4428; // 0x9e22a8
+struct CEntryExit3c_442 {
+    char b[0x3c];
+};
+extern CQuadTree* gEntryExitTree_4428;                   // 0x9e22a8
 extern ObjectPool<CEntryExit3c_442>* gEntryExitPool_442; // 0x9e22b0
 // deletes entry exit i (out of the quad tree, back to the pool) when in use
 // 0x442380 target: ?Delete@?$ObjectPool@UCEntryExit3c_442@@@@QAEXPAUCEntryExit3c_442@@@Z
 template void ObjectPool<CEntryExit3c_442>::Delete(CEntryExit3c_442*);
-
 
 // 0x4428b0
 void RemoveEntryExit(int i) {
@@ -636,15 +644,15 @@ extern unsigned int gIndexedDraft_9e22a0; // 0x9e22a0
 // 0x440e00
 void Func_440e00(int param_1) {
     int iVar1 = param_1;
-    if (*(int *)(param_1 + 0x38) != 0) {
-        iVar1 = *(int *)(param_1 + 0x38);
+    if (*(int*)(param_1 + 0x38) != 0) {
+        iVar1 = *(int*)(param_1 + 0x38);
     }
     int n = (int)gIndexedDraft_9e22a0;
     if (0 < n && (int)(&gIndexedDraft_9e21fc)[n] == iVar1) {
         gIndexedDraft_9e22a0 = n - 1;
         return;
     }
-    if (*(char *)(iVar1 + 0x32) == 0) {
+    if (*(char*)(iVar1 + 0x32) == 0) {
         gIndexedDraft_9e22a0 = 0;
         return;
     }
@@ -654,45 +662,45 @@ void Func_440e00(int param_1) {
 
 class CVtBulkCall_4b9b80 {
 public:
-    unsigned int * Call(int); // 0x4b9b80
+    unsigned int* Call(int); // 0x4b9b80
 };
 class CVtBulkCall_4b9c00 {
 public:
     void Call(); // 0x4b9c00
 };
 extern void* gDraftVtable_8a2ab4[]; // 0x8a2ab4
-void VtBulkCall_4bd3e0(int); // 0x4bd3e0
+void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
 
 // Field offsets follow the original object layout.
 class CVtBulkView_440b90 {
 public:
-    unsigned int * Func_440b90(unsigned int param_2);
-    unsigned int * Func_440c70(unsigned char param_2);
+    unsigned int* Func_440b90(unsigned int param_2);
+    unsigned int* Func_440c70(unsigned char param_2);
 };
 
 // 0x440b90
-unsigned int * CVtBulkView_440b90::Func_440b90(unsigned int param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_440b90::Func_440b90(unsigned int param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_4b9b80*)(param_1))->Call((int)(param_2));
     *param_1 = (uintptr_t)gDraftVtable_8a2ab4;
     return param_1;
 }
 
 // 0x440c70
-unsigned int * CVtBulkView_440b90::Func_440c70(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_440b90::Func_440c70(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8a2ab4;
     ((CVtBulkCall_4b9c00*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_4bd3e0((int)((intptr_t)param_1));
+        VtBulkCall_4bd3e0((int)((intptr_t)param_1));
     }
     return param_1;
 }
 
-extern unsigned int gGlobalDraft_9e2214; // 0x9e2214
-extern unsigned int gGlobalDraft_9e2218; // 0x9e2218
-extern unsigned int gGlobalDraft_9e229c; // 0x9e229c
-extern unsigned int gGlobalDraft_9e22b4; // 0x9e22b4
+extern unsigned int gGlobalDraft_9e2214;              // 0x9e2214
+extern unsigned int gGlobalDraft_9e2218;              // 0x9e2218
+extern unsigned int gGlobalDraft_9e229c;              // 0x9e229c
+extern unsigned int gGlobalDraft_9e22b4;              // 0x9e22b4
 void GlobalBulkCall_56be00(unsigned int, float, int); // 0x56be00 (the original also pushes a third int, 0x20)
 
 // Field offsets follow the original object layout.
@@ -701,7 +709,7 @@ public:
     void Func_4410c0();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x2c];
-    float field_2c;       // +0x2c
+    float field_2c; // +0x2c
 };
 
 // 0x4410c0
@@ -719,8 +727,8 @@ void CGlobalBulkView_440b90::Func_4410c0() {
 // 0x441810
 void Func_441810() {
     while (gGlobalDraft_9e22b4 != 0) {
-      gGlobalDraft_9e22b4 = gGlobalDraft_9e22b4 + -1;
-      *(unsigned char *)((&gGlobalDraft_9e2218)[gGlobalDraft_9e22b4] + 0x2f) = (unsigned char)gGlobalDraft_9e2214;
+        gGlobalDraft_9e22b4 = gGlobalDraft_9e22b4 + -1;
+        *(unsigned char*)((&gGlobalDraft_9e2218)[gGlobalDraft_9e22b4] + 0x2f) = (unsigned char)gGlobalDraft_9e2214;
     }
     gGlobalDraft_9e22b4 = 0xffffffff;
     return;
@@ -728,8 +736,8 @@ void Func_441810() {
 
 #include <string.h>
 extern unsigned int gMathDraft_bffbe4; // 0xbffbe4
-void MathBulkCall_40ce10(int); // 0x40ce10
-void MathBulkCall_40cfd0(); // 0x40cfd0
+void MathBulkCall_40ce10(int);         // 0x40ce10
+void MathBulkCall_40cfd0();            // 0x40cfd0
 
 // Field offsets follow the original object layout.
 class CMathBulkView_440b90 {
@@ -739,148 +747,147 @@ public:
 
 // 0x441110
 void CMathBulkView_440b90::Func_441110() {
-    char *param_1 = (char *)this;
+    char* param_1 = (char*)this;
     int iVar1;
     unsigned int blk[8]; // the callee reads all eight entries
 
     if (gMathDraft_bffbe4 == 0) {
-      MathBulkCall_40cfd0();
-      return;
+        MathBulkCall_40cfd0();
+        return;
     }
     iVar1 = _stricmp((const char*)("bar1"), (const char*)(param_1));
     if (iVar1 == 0) {
-      blk[0] = 0xc;
-      blk[1] = 0x38;
-      blk[2] = 0x5d;
-      blk[3] = 0x65;
-      blk[4] = 0x14;
-      blk[5] = 0x16;
-      blk[6] = 0x3a;
-      blk[7] = 0x3c;
-      MathBulkCall_40ce10((intptr_t)blk);
+        blk[0] = 0xc;
+        blk[1] = 0x38;
+        blk[2] = 0x5d;
+        blk[3] = 0x65;
+        blk[4] = 0x14;
+        blk[5] = 0x16;
+        blk[6] = 0x3a;
+        blk[7] = 0x3c;
+        MathBulkCall_40ce10((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("strip2"), (const char*)(param_1));
     if (iVar1 == 0) {
-      blk[0] = 0x100;
-      blk[1] = 0x101;
-      blk[2] = 0xffffffff;
-      blk[3] = 0xffffffff;
-      blk[4] = 0xffffffff;
-      blk[5] = 0xffffffff;
-      blk[6] = 0xffffffff;
-      blk[7] = 0xffffffff;
-      MathBulkCall_40ce10((intptr_t)blk);
+        blk[0] = 0x100;
+        blk[1] = 0x101;
+        blk[2] = 0xffffffff;
+        blk[3] = 0xffffffff;
+        blk[4] = 0xffffffff;
+        blk[5] = 0xffffffff;
+        blk[6] = 0xffffffff;
+        blk[7] = 0xffffffff;
+        MathBulkCall_40ce10((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("LAstrip"), (const char*)(param_1));
     if (iVar1 == 0) {
-      blk[0] = 0x57;
-      blk[1] = 0xf4;
-      blk[2] = 0xf6;
-      blk[3] = 0xffffffff;
-      blk[4] = 0xffffffff;
-      blk[5] = 0xffffffff;
-      blk[6] = 0xffffffff;
-      blk[7] = 0xffffffff;
-      MathBulkCall_40ce10((intptr_t)blk);
+        blk[0] = 0x57;
+        blk[1] = 0xf4;
+        blk[2] = 0xf6;
+        blk[3] = 0xffffffff;
+        blk[4] = 0xffffffff;
+        blk[5] = 0xffffffff;
+        blk[6] = 0xffffffff;
+        blk[7] = 0xffffffff;
+        MathBulkCall_40ce10((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("MAFCAS"), (const char*)(param_1));
     if (iVar1 == 0) {
-      blk[0] = 9;
-      blk[1] = 0x28;
-      blk[2] = 0x3b;
-      blk[3] = 0x62;
-      blk[4] = 0x38;
-      blk[5] = 0x52;
-      blk[6] = 0x5f;
-      blk[7] = 0xe;
-      MathBulkCall_40ce10((intptr_t)blk);
+        blk[0] = 9;
+        blk[1] = 0x28;
+        blk[2] = 0x3b;
+        blk[3] = 0x62;
+        blk[4] = 0x38;
+        blk[5] = 0x52;
+        blk[6] = 0x5f;
+        blk[7] = 0xe;
+        MathBulkCall_40ce10((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("TRICAS"), (const char*)(param_1));
     if (iVar1 == 0) {
-      blk[0] = 0xc;
-      blk[1] = 0x14;
-      blk[2] = 0x26;
-      blk[3] = 0x2b;
-      blk[4] = 0x5e;
-      blk[5] = 0x5b;
-      blk[6] = 0x3a;
-      blk[7] = 0x53;
-      MathBulkCall_40ce10((intptr_t)blk);
+        blk[0] = 0xc;
+        blk[1] = 0x14;
+        blk[2] = 0x26;
+        blk[3] = 0x2b;
+        blk[4] = 0x5e;
+        blk[5] = 0x5b;
+        blk[6] = 0x3a;
+        blk[7] = 0x53;
+        MathBulkCall_40ce10((intptr_t)blk);
     }
     return;
 }
 
 #include <string.h>
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a1fa8; // 0x8a1fa8
-extern double gBranchDraft_8a2b68; // 0x8a2b68
-extern unsigned char gBranchDraft_c9d00e; // 0xc9d00e
-extern unsigned int gBranchDraft_945cbc; // 0x945cbc
-extern unsigned int gBranchDraft_9e229c; // 0x9e229c
-extern unsigned int gBranchDraft_bffbe4; // 0xbffbe4
+extern double gBranchDraft_8a1fa8;              // 0x8a1fa8
+extern double gBranchDraft_8a2b68;              // 0x8a2b68
+extern unsigned char gBranchDraft_c9d00e;       // 0xc9d00e
+extern unsigned int gBranchDraft_945cbc;        // 0x945cbc
+extern unsigned int gBranchDraft_9e229c;        // 0x9e229c
+extern unsigned int gBranchDraft_bffbe4;        // 0xbffbe4
 void BranchBulkCall_630f60(CVector v, float f); // 0x630f60 (the vector is copied as three dwords)
-void BranchBulkCall_6343d0(int c, CVector v); // 0x6343d0
+void BranchBulkCall_6343d0(int c, CVector v);   // 0x6343d0
 
 // Field offsets follow the original object layout.
 class CBranchBulkView_440b90 {
 public:
-    void Func_4412c0(unsigned int *param_2);
+    void Func_4412c0(unsigned int* param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x38];
-    int field_38;         // +0x38
+    int field_38; // +0x38
 };
 
 // 0x4412c0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_440b90::Func_4412c0(unsigned int *param_2) {
-    char *param_1 = (char *)this;
+void CBranchBulkView_440b90::Func_4412c0(unsigned int* param_2) {
+    char* param_1 = (char*)this;
     int cVar1;
     int iVar2;
 
     gBranchDraft_c9d00e = 0;
     if (gBranchDraft_bffbe4 == 0) {
-      gBranchDraft_945cbc = 0;
-      BranchBulkCall_630f60(*(CVector *)param_2, (float)(*(float *)(gBranchDraft_9e229c + 0x2c) * gBranchDraft_8a1fa8 / gBranchDraft_8a2b68));
-      return;
+        gBranchDraft_945cbc = 0;
+        BranchBulkCall_630f60(*(CVector*)param_2, (float)(*(float*)(gBranchDraft_9e229c + 0x2c) * gBranchDraft_8a1fa8 / gBranchDraft_8a2b68));
+        return;
     }
     iVar2 = _stricmp((const char*)("POLICE1"), (const char*)(param_1));
     if (iVar2 != 0) {
-      iVar2 = _stricmp((const char*)("POLICE2"), (const char*)(param_1));
-      if (iVar2 != 0) {
-        iVar2 = _stricmp((const char*)("POLICE3"), (const char*)(param_1));
+        iVar2 = _stricmp((const char*)("POLICE2"), (const char*)(param_1));
         if (iVar2 != 0) {
-          iVar2 = _stricmp((const char*)("POLICE4"), (const char*)(param_1));
-          if (iVar2 != 0) goto LAB_00441375;
+            iVar2 = _stricmp((const char*)("POLICE3"), (const char*)(param_1));
+            if (iVar2 != 0) {
+                iVar2 = _stricmp((const char*)("POLICE4"), (const char*)(param_1));
+                if (iVar2 != 0) goto LAB_00441375;
+            }
         }
-      }
     }
     gBranchDraft_c9d00e = 1;
 LAB_00441375:
     if (this->field_38 != 0) {
-      cVar1 = *(char *)(this->field_38 + 0x36);
-    }
-    else {
-      cVar1 = param_1[0x36];
+        cVar1 = *(char*)(this->field_38 + 0x36);
+    } else {
+        cVar1 = param_1[0x36];
     }
     gBranchDraft_945cbc = (int)cVar1;
-    BranchBulkCall_6343d0((int)cVar1, *(CVector *)param_2);
+    BranchBulkCall_6343d0((int)cVar1, *(CVector*)param_2);
 }
 
-extern float gCastDraft_8a2460; // 0x8a2460
-extern int gCastDraft_d19d28; // 0xd19d28
-extern unsigned int gCastDraft_9e2218; // 0x9e2218
-extern unsigned int gCastDraft_9e22b4; // 0x9e22b4
-extern unsigned int gCastDraft_bffbe4; // 0xbffbe4
+extern float gCastDraft_8a2460;           // 0x8a2460
+extern int gCastDraft_d19d28;             // 0xd19d28
+extern unsigned int gCastDraft_9e2218;    // 0x9e2218
+extern unsigned int gCastDraft_9e22b4;    // 0x9e22b4
+extern unsigned int gCastDraft_bffbe4;    // 0xbffbe4
 int CastBulkCall_56ae40(int, float, int); // 0x56ae40
-void * CastBulkCall_560ee0(int); // 0x560ee0
+void* CastBulkCall_560ee0(int);           // 0x560ee0
 
 // 0x441770
 void Func_441770() {
-    void *pvVar1;
+    void* pvVar1;
     int iVar2;
-    void *pvVar3;
+    void* pvVar3;
     int iVar4;
-    int *piVar5;
+    int* piVar5;
 
     piVar5 = &gCastDraft_d19d28;
     iVar2 = CastBulkCall_56ae40((intptr_t)(piVar5), (float)(gCastDraft_8a2460), (int)(0));
@@ -888,19 +895,19 @@ void Func_441770() {
     iVar4 = 0;
     gCastDraft_9e22b4 = 0;
     if (iVar2 != 0) {
-      do {
-        iVar2 = iVar2 + -1;
-        if (iVar4 >= 0x20)
-          break;
-        pvVar1 = (void *)*piVar5;
-        if ((*(unsigned char *)((intptr_t)pvVar1 + 0x2f) == gCastDraft_bffbe4) && (pvVar1 != pvVar3)) {
-          (&gCastDraft_9e2218)[iVar4] = reinterpret_cast<uintptr_t>(pvVar1);
-          gCastDraft_9e22b4 = iVar4 + 1;
-          *(unsigned char *)((intptr_t)pvVar1 + 0x2f) = 0xd;
-          iVar4 = gCastDraft_9e22b4;
-        }
-        piVar5 = piVar5 + 1;
-      } while (iVar2 != 0);
+        do {
+            iVar2 = iVar2 + -1;
+            if (iVar4 >= 0x20)
+                break;
+            pvVar1 = (void*)*piVar5;
+            if ((*(unsigned char*)((intptr_t)pvVar1 + 0x2f) == gCastDraft_bffbe4) && (pvVar1 != pvVar3)) {
+                (&gCastDraft_9e2218)[iVar4] = reinterpret_cast<uintptr_t>(pvVar1);
+                gCastDraft_9e22b4 = iVar4 + 1;
+                *(unsigned char*)((intptr_t)pvVar1 + 0x2f) = 0xd;
+                iVar4 = gCastDraft_9e22b4;
+            }
+            piVar5 = piVar5 + 1;
+        } while (iVar2 != 0);
     }
     gGlobalDraft_9e2214 = gCastDraft_bffbe4;
     return;

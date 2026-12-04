@@ -8,58 +8,58 @@
 // force and damping, and the bike's lean / wheelie / stoppie values. Fields no matched code reads yet are
 // unverified.
 struct tHandlingData {
-    int m_nVehicleId;                 // +0x0
-    float m_fMass;                    // +0x4
-    float m_fMassRecpr;               // +0x8
-    float m_fTurnMass;                // +0xc
-    float m_fDragMult;                // +0x10
-    CVector m_vecCentreOfMass;        // +0x14
-    unsigned char m_nPercentSubmerged; // +0x20
-    float m_fBuoyancyConstant;        // +0x24
-    float m_fTractionMultiplier;      // +0x28
-    CTransmission m_transmissionData; // +0x2c
-    float m_fBrakeDeceleration;       // +0x94
-    float m_fBrakeBias;               // +0x98
-    char m_bABS;                      // +0x9c
-    float m_fSteeringLock;            // +0xa0
-    float m_fTractionLoss;            // +0xa4
-    float m_fTractionBias;            // +0xa8
-    float m_fSuspensionForceLevel;    // +0xac
-    float m_fSuspensionDampingLevel;  // +0xb0
-    float m_fSuspensionHighSpdComDamp; // +0xb4
-    float m_fSuspensionUpperLimit;    // +0xb8
-    float m_fSuspensionLowerLimit;    // +0xbc
+    int m_nVehicleId;                           // +0x0
+    float m_fMass;                              // +0x4
+    float m_fMassRecpr;                         // +0x8
+    float m_fTurnMass;                          // +0xc
+    float m_fDragMult;                          // +0x10
+    CVector m_vecCentreOfMass;                  // +0x14
+    unsigned char m_nPercentSubmerged;          // +0x20
+    float m_fBuoyancyConstant;                  // +0x24
+    float m_fTractionMultiplier;                // +0x28
+    CTransmission m_transmissionData;           // +0x2c
+    float m_fBrakeDeceleration;                 // +0x94
+    float m_fBrakeBias;                         // +0x98
+    char m_bABS;                                // +0x9c
+    float m_fSteeringLock;                      // +0xa0
+    float m_fTractionLoss;                      // +0xa4
+    float m_fTractionBias;                      // +0xa8
+    float m_fSuspensionForceLevel;              // +0xac
+    float m_fSuspensionDampingLevel;            // +0xb0
+    float m_fSuspensionHighSpdComDamp;          // +0xb4
+    float m_fSuspensionUpperLimit;              // +0xb8
+    float m_fSuspensionLowerLimit;              // +0xbc
     float m_fSuspensionBiasBetweenFrontAndRear; // +0xc0
-    float m_fSuspensionAntiDiveMultiplier; // +0xc4
-    float m_fCollisionDamageMultiplier; // +0xc8
-    unsigned m_nModelFlags;           // +0xcc
-    unsigned m_nHandlingFlags;        // +0xd0
-    float m_fSeatOffsetDistance;      // +0xd4
-    unsigned m_nMonetaryValue;        // +0xd8
-    unsigned char m_nFrontLights;     // +0xdc
-    unsigned char m_nRearLights;      // +0xdd
-    unsigned char m_nAnimGroup;       // +0xde
+    float m_fSuspensionAntiDiveMultiplier;      // +0xc4
+    float m_fCollisionDamageMultiplier;         // +0xc8
+    unsigned m_nModelFlags;                     // +0xcc
+    unsigned m_nHandlingFlags;                  // +0xd0
+    float m_fSeatOffsetDistance;                // +0xd4
+    unsigned m_nMonetaryValue;                  // +0xd8
+    unsigned char m_nFrontLights;               // +0xdc
+    unsigned char m_nRearLights;                // +0xdd
+    unsigned char m_nAnimGroup;                 // +0xde
 };
 typedef char tHandlingData_size_check[sizeof(tHandlingData) == 0xe0 || sizeof(void*) != 4 ? 1 : -1];
 typedef char tHandlingData_brake_check[offsetof(tHandlingData, m_fBrakeDeceleration) == 0x94 || sizeof(void*) != 4 ? 1 : -1];
 typedef char tHandlingData_anim_check[offsetof(tHandlingData, m_nAnimGroup) == 0xde || sizeof(void*) != 4 ? 1 : -1];
 
 struct tBikeHandlingData {
-    int m_nVehicleId;          // +0x0
-    float m_fLeanFwdCOM;       // +0x4
-    float m_fLeanFwdForce;     // +0x8
-    float m_fLeanBakCOM;       // +0xc
-    float m_fLeanBakForce;     // +0x10
-    float m_fMaxLean;          // +0x14
-    float m_fFullAnimLean;     // +0x18
-    float m_fDesLean;          // +0x1c
-    float m_fSpeedSteer;       // +0x20
-    float m_fSlipSteer;        // +0x24
-    float m_fNoPlayerCOMz;     // +0x28
-    float m_fWheelieAng;       // +0x2c
-    float m_fStoppieAng;       // +0x30
-    float m_fWheelieSteer;     // +0x34
-    float m_fWheelieStabMult;  // +0x38
-    float m_fStoppieStabMult;  // +0x3c
+    int m_nVehicleId;         // +0x0
+    float m_fLeanFwdCOM;      // +0x4
+    float m_fLeanFwdForce;    // +0x8
+    float m_fLeanBakCOM;      // +0xc
+    float m_fLeanBakForce;    // +0x10
+    float m_fMaxLean;         // +0x14
+    float m_fFullAnimLean;    // +0x18
+    float m_fDesLean;         // +0x1c
+    float m_fSpeedSteer;      // +0x20
+    float m_fSlipSteer;       // +0x24
+    float m_fNoPlayerCOMz;    // +0x28
+    float m_fWheelieAng;      // +0x2c
+    float m_fStoppieAng;      // +0x30
+    float m_fWheelieSteer;    // +0x34
+    float m_fWheelieStabMult; // +0x38
+    float m_fStoppieStabMult; // +0x3c
 };
 typedef char tBikeHandlingData_size_check[sizeof(tBikeHandlingData) == 0x40 || sizeof(void*) != 4 ? 1 : -1];

@@ -19,71 +19,71 @@ struct CFxRenderValues;
 // viewMatrix, the buffers, viewWindow ...): only the prefix the game code reads. Only ever used through a pointer: no size claimed.
 struct RwCamera_fx {
     unsigned char type, subType, flags, privateFlags; // RwObject +0x0
-    void* parent;              // +0x4 the camera's RwFrame
-    char lFrame[8];            // +0x8 RwLLLink
-    void* sync;                // +0x10
-    int projectionType;        // +0x14
-    void* beginUpdate;         // +0x18
-    void* endUpdate;           // +0x1c
-    char viewMatrix[0x40];     // +0x20 RwMatrix
-    void* frameBuffer;         // +0x60
-    void* zBuffer;             // +0x64
-    float viewWindow[2];       // +0x68
-    float recipViewWindow[2];  // +0x70
-    float viewOffset[2];       // +0x78
-    float nearPlane;           // +0x80
-    float farPlane;            // +0x84
-    float fogPlane;            // +0x88
-    float zScale;              // +0x8c
-    float zShift;              // +0x90
+    void* parent;                                     // +0x4 the camera's RwFrame
+    char lFrame[8];                                   // +0x8 RwLLLink
+    void* sync;                                       // +0x10
+    int projectionType;                               // +0x14
+    void* beginUpdate;                                // +0x18
+    void* endUpdate;                                  // +0x1c
+    char viewMatrix[0x40];                            // +0x20 RwMatrix
+    void* frameBuffer;                                // +0x60
+    void* zBuffer;                                    // +0x64
+    float viewWindow[2];                              // +0x68
+    float recipViewWindow[2];                         // +0x70
+    float viewOffset[2];                              // +0x78
+    float nearPlane;                                  // +0x80
+    float farPlane;                                   // +0x84
+    float fogPlane;                                   // +0x88
+    float zScale;                                     // +0x8c
+    float zShift;                                     // +0x90
 };
 typedef float RwMatrix_fx[16];
 
 class FxInfo_c;
 // the info list of a prim blueprint (+0x2c; filled by 0x5d5350)
 struct CFxInfoList {
-    ~CFxInfoList(); // 0x4ab5e0 (empty)
-    void ProcessEmitterInfos(float time, float ratio, float dt, bool useConst, CFxEmitterValues* out); // 0x4ab5f0
+    ~CFxInfoList();                                                                                                       // 0x4ab5e0 (empty)
+    void ProcessEmitterInfos(float time, float ratio, float dt, bool useConst, CFxEmitterValues* out);                    // 0x4ab5f0
     void ProcessMovementInfos(float time, float ratio, float dt, float sysLength, bool useConst, CFxMovementValues* out); // 0x4ab6b0
-    void ProcessRenderInfos(float time, float ratio, float dt, float sysLength, bool useConst, CFxRenderValues* out); // 0x4ab730
-    int m_num;           // +0x0
-    FxInfo_c** m_infos;  // +0x4
-    signed char field_8; // +0x8 first 0x2000 info
-    signed char field_9; // +0x9 first 0x4000/0x8000 info
+    void ProcessRenderInfos(float time, float ratio, float dt, float sysLength, bool useConst, CFxRenderValues* out);     // 0x4ab730
+    int m_num;                                                                                                            // +0x0
+    FxInfo_c** m_infos;                                                                                                   // +0x4
+    signed char field_8;                                                                                                  // +0x8 first 0x2000 info
+    signed char field_9;                                                                                                  // +0x9 first 0x4000/0x8000 info
 };
 
 // a prim blueprint (abstract: every slot of 0x8a4404 is _purecall)
 class FxPrimBP_c {
 public:
-    FxPrimBP_c();                    // 0x4b1330
-    virtual ~FxPrimBP_c() = 0;       // 0x4b1360
+    FxPrimBP_c();              // 0x4b1330
+    virtual ~FxPrimBP_c() = 0; // 0x4b1360
     virtual bool Load(FILE* f, int version, char* textures) = 0;
     virtual bool LoadTextures(char* textures, int version) = 0;
     virtual FxPrim_c* CreateInstance() = 0;
     virtual void Update(float dt) = 0;
     virtual void Render(RwCamera_fx* cam, int a1, float brightness, bool b) = 0;
     virtual bool FreeAParticle(CFxSystem* sys) = 0;
-    bool HasInfo(int type); // 0x4a8db0
+    bool HasInfo(int type);             // 0x4a8db0
     void GetRwMatrix(RwMatrix_fx* out); // 0x4b1400 the prim's own matrix
-    unsigned char m_type;   // +0x4 (0: emitter)
-    unsigned char field_5;  // +0x5
-    unsigned char field_6;  // +0x6
-    unsigned char field_7;  // +0x7
-    short* m_matrix;        // +0x8 3x4 in 1/32767, 0 when identity
-    void* m_textures[4];    // +0xc RwTexture*
+    unsigned char m_type;               // +0x4 (0: emitter)
+    unsigned char field_5;              // +0x5
+    unsigned char field_6;              // +0x6
+    unsigned char field_7;              // +0x7
+    short* m_matrix;                    // +0x8 3x4 in 1/32767, 0 when identity
+    void* m_textures[4];                // +0xc RwTexture*
     char pad_1c[4];
     CList_4b0300 m_particles; // +0x20 live particles
-    CFxInfoList m_infos;    // +0x2c
-    short field_38;         // +0x38
-    short field_3a;         // +0x3a
-    char field_3c;          // +0x3c
-    char field_3d;          // +0x3d
+    CFxInfoList m_infos;      // +0x2c
+    short field_38;           // +0x38
+    short field_3a;           // +0x3a
+    char field_3c;            // +0x3c
+    char field_3d;            // +0x3d
 };
 
 // a prim instance in a system (abstract: every slot of 0x8a4424 is _purecall)
 class FxPrim_c {
 public:
-    FxPrim_c();  // 0x4b1530
+    FxPrim_c();              // 0x4b1530
     virtual ~FxPrim_c() = 0; // 0x4b1550 (pure, but defined: the derived ??_G call it)
     virtual bool Init(FxPrimBP_c* bp, CFxSystem* sys) = 0;
     virtual void Update(float time, float dt) = 0;
@@ -97,60 +97,60 @@ public:
 
 class FxEmitterBP_c : public FxPrimBP_c { // vtable 0x8a411c
 public:
-    FxEmitterBP_c(); // 0x4a81e0
-    static void* operator new(size_t size); // 0x4a8210 from the effects pool
-    virtual ~FxEmitterBP_c() {} // declared (its ??_G 0x4a9590 stores the vtable)
-    virtual bool Load(FILE* f, int version, char* textures); // 0x5d7180
-    virtual bool LoadTextures(char* textures, int version);  // 0x5d51c0
-    virtual FxPrim_c* CreateInstance();                      // 0x4a95c0
-    virtual void Update(float dt);                           // 0x4a9640
+    FxEmitterBP_c();                                                         // 0x4a81e0
+    static void* operator new(size_t size);                                  // 0x4a8210 from the effects pool
+    virtual ~FxEmitterBP_c() {}                                              // declared (its ??_G 0x4a9590 stores the vtable)
+    virtual bool Load(FILE* f, int version, char* textures);                 // 0x5d7180
+    virtual bool LoadTextures(char* textures, int version);                  // 0x5d51c0
+    virtual FxPrim_c* CreateInstance();                                      // 0x4a95c0
+    virtual void Update(float dt);                                           // 0x4a9640
     virtual void Render(RwCamera_fx* cam, int a1, float brightness, bool b); // 0x4a99f0
-    virtual bool FreeAParticle(CFxSystem* sys);              // 0x4a8df0
-    bool UpdateParticle(float dt, CFxParticle* p);           // 0x4a8a50 (true: dead)
-    void RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness); // 0x4a8260
+    virtual bool FreeAParticle(CFxSystem* sys);                              // 0x4a8df0
+    bool UpdateParticle(float dt, CFxParticle* p);                           // 0x4a8a50 (true: dead)
+    void RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness);         // 0x4a8260
 };
 
 class FxEmitter_c : public FxPrim_c { // vtable 0x8a413c
 public:
     FxEmitter_c() {} // 0x4a8230 (out-of-line copy)
     // implicit dtor; its ??_G is 0x4a9610
-    virtual bool Init(FxPrimBP_c* bp, CFxSystem* sys); // 0x4a8e30
-    virtual void Update(float time, float dt); // 0x4ab0d0
-    virtual void Reset();           // 0x4a8e50
-    virtual void AddParticleMat(RwMatrix_fx* m, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local); // 0x4aacb0
-    virtual void AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local); // 0x4aab10
+    virtual bool Init(FxPrimBP_c* bp, CFxSystem* sys);                                                                                           // 0x4a8e30
+    virtual void Update(float time, float dt);                                                                                                   // 0x4ab0d0
+    virtual void Reset();                                                                                                                        // 0x4a8e50
+    virtual void AddParticleMat(RwMatrix_fx* m, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local);       // 0x4aacb0
+    virtual void AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local);            // 0x4aab10
     CFxParticle* CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* m, CVector* vel, float time, CFxPrtMult* mult, float brightness, bool local); // 0x4a8e60
-    void CreateParticles(float time, float dt); // 0x4aae50
-    float m_emitted; // +0x10 emission accumulator
+    void CreateParticles(float time, float dt);                                                                                                  // 0x4aae50
+    float m_emitted;                                                                                                                             // +0x10 emission accumulator
 };
 
 // {prev, next}: the node base of everything kept in a CList_4b0300 (ctor 0x4b02c0, dtor 0x4b02d0 out of line)
 struct CFxListItem {
-    CFxListItem();  // 0x4b02c0
-    ~CFxListItem(); // 0x4b02d0
+    CFxListItem();     // 0x4b02c0
+    ~CFxListItem();    // 0x4b02d0
     CFxListItem* prev; // +0x0
     CFxListItem* next; // +0x4
 };
 
 // the effects memory: one block, bump allocated, shrunk to what was used after loading
 struct CFxMemoryPool {
-    CFxMemoryPool();                     // 0x4b1260 (nothing to do)
-    void Reset();                        // 0x4b12d0
-    bool Init();                         // 0x4b1280 (1 MB)
-    void* GetMem(int size, int align);   // 0x4b12e0
-    void Optimise();                     // 0x4b1310
-    char* m_data; // +0x0
-    int m_size;   // +0x4
-    int m_used;   // +0x8
+    CFxMemoryPool();                   // 0x4b1260 (nothing to do)
+    void Reset();                      // 0x4b12d0
+    bool Init();                       // 0x4b1280 (1 MB)
+    void* GetMem(int size, int align); // 0x4b12e0
+    void Optimise();                   // 0x4b1310
+    char* m_data;                      // +0x0
+    int m_size;                        // +0x4
+    int m_used;                        // +0x8
 };
 
 // a sphere with the index of the frustum plane that rejected it last
 struct CFxSphere {
-    CFxSphere() { m_plane = 0; } // 0x4b1580 (also inlined)
-    bool IsCollision(CFxSphere* s);  // 0x4b15d0 spheres overlap
-    CVector m_centre; // +0x0
-    float m_radius;   // +0xc
-    int m_plane;      // +0x10
+    CFxSphere() { m_plane = 0; }    // 0x4b1580 (also inlined)
+    bool IsCollision(CFxSphere* s); // 0x4b15d0 spheres overlap
+    CVector m_centre;               // +0x0
+    float m_radius;                 // +0xc
+    int m_plane;                    // +0x10
 };
 
 struct CFxPlane {
@@ -161,216 +161,217 @@ struct CFxPlane {
 // the camera frustum as a bounding sphere plus 4 side planes
 struct CFxFrustum {
     int IsCollision(CFxSphere* s); // 0x4b1670
-    CFxSphere m_sphere;    // +0x0
-    CFxPlane m_planes[4];  // +0x14
+    CFxSphere m_sphere;            // +0x0
+    CFxPlane m_planes[4];          // +0x14
 };
 
-struct CFxParticle : CFxListItem { // 0x3c bytes, 1000 of them in the manager
+struct CFxParticle : CFxListItem {            // 0x3c bytes, 1000 of them in the manager
     static void* operator new[](size_t size); // 0x4a81c0 from the effects pool
-    float m_life;        // +0x8 total
-    float m_time;        // +0xc age
-    CVector m_pos;       // +0x10
-    CVector m_vel;       // +0x1c
-    CFxSystem* m_system; // +0x28
-    unsigned char m_mult[6]; // +0x2c the creator's multipliers x 255 (r, g, b, a, size, rotation speed)
-    unsigned char m_rand[3]; // +0x32 random 0..255
-    unsigned char m_brightness; // +0x35 x 100
-    unsigned char m_fixedRot; // +0x36 0xff, or a fixed rotation in 2-degree steps (the AddParticle callers' value x 0.5)
-    unsigned char m_local;   // +0x37 the position is relative to the prim's matrix
-    float m_rotation;    // +0x38
+    float m_life;                             // +0x8 total
+    float m_time;                             // +0xc age
+    CVector m_pos;                            // +0x10
+    CVector m_vel;                            // +0x1c
+    CFxSystem* m_system;                      // +0x28
+    unsigned char m_mult[6];                  // +0x2c the creator's multipliers x 255 (r, g, b, a, size, rotation speed)
+    unsigned char m_rand[3];                  // +0x32 random 0..255
+    unsigned char m_brightness;               // +0x35 x 100
+    unsigned char m_fixedRot;                 // +0x36 0xff, or a fixed rotation in 2-degree steps (the AddParticle callers' value x 0.5)
+    unsigned char m_local;                    // +0x37 the position is relative to the prim's matrix
+    float m_rotation;                         // +0x38
 };
 typedef char CFxParticle_size_check[sizeof(CFxParticle) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
 
 // the emission infos' values (0x4ab5f0 fills it; 0x68 bytes)
 struct CFxEmitterValues {
-    float m_rate;          // +0x0 particles per second
-    float m_radius;        // +0x4 sphere (0: box)
-    CVector m_boxMin;      // +0x8
-    CVector m_boxMax;      // +0x14
-    float m_speed;         // +0x20
-    float m_speedBias;     // +0x24
-    CVector m_dir;         // +0x28 (x > 10: none)
-    float m_angleMin;      // +0x34 degrees
-    float m_angleMax;      // +0x38
-    float m_life;          // +0x3c
-    float m_lifeBias;      // +0x40
-    CVector m_offset;      // +0x44
-    float m_rotMin;        // +0x50
-    float m_rotMax;        // +0x54
-    float m_windMin;       // +0x58 emits only while 0xd0d040 is inside [min, max]
-    float m_windMax;       // +0x5c
-    float m_rainMin;       // +0x60 and 0xd0d074 inside [min, max]
-    float m_rainMax;       // +0x64
+    float m_rate;      // +0x0 particles per second
+    float m_radius;    // +0x4 sphere (0: box)
+    CVector m_boxMin;  // +0x8
+    CVector m_boxMax;  // +0x14
+    float m_speed;     // +0x20
+    float m_speedBias; // +0x24
+    CVector m_dir;     // +0x28 (x > 10: none)
+    float m_angleMin;  // +0x34 degrees
+    float m_angleMax;  // +0x38
+    float m_life;      // +0x3c
+    float m_lifeBias;  // +0x40
+    CVector m_offset;  // +0x44
+    float m_rotMin;    // +0x50
+    float m_rotMax;    // +0x54
+    float m_windMin;   // +0x58 emits only while 0xd0d040 is inside [min, max]
+    float m_windMax;   // +0x5c
+    float m_rainMin;   // +0x60 and 0xd0d074 inside [min, max]
+    float m_rainMax;   // +0x64
 };
 // the movement infos' values (0x4ab6b0; 0x2c bytes)
 struct CFxMovementValues {
-    CVector m_pos;      // +0x0
-    CVector m_vel;      // +0xc
-    float m_rotCwMin;   // +0x18
-    float m_rotCwMax;   // +0x1c
-    float m_rotCcwMin;  // +0x20
-    float m_rotCcwMax;  // +0x24
-    char m_onWater;     // +0x28 keep above the water level
-    char m_underwater;  // +0x29 dies above the water level
+    CVector m_pos;     // +0x0
+    CVector m_vel;     // +0xc
+    float m_rotCwMin;  // +0x18
+    float m_rotCwMax;  // +0x1c
+    float m_rotCcwMin; // +0x20
+    float m_rotCcwMax; // +0x24
+    char m_onWater;    // +0x28 keep above the water level
+    char m_underwater; // +0x29 dies above the water level
     char pad_2a[2];
 };
 // the render infos' values (0x4ab730; filled on 0x4a99f0's stack)
 struct CFxRenderValues {
-    unsigned char m_colour[4];   // +0x0 r, g, b, a
-    unsigned char m_colour2[3];  // +0x4 colour range target
-    unsigned char m_bright;      // +0x7 colour bright range
-    int m_colourMode;            // +0x8 0 plain, 1 range (by the particle's random bytes), 2 bright
-    float m_sizeX;               // +0xc
-    float m_sizeY;               // +0x10
-    float m_sizeBiasX;           // +0x14
-    float m_sizeBiasY;           // +0x18
-    float m_rect[4];             // +0x1c sprite rect (up+, up-, right+, right-)
-    int m_trailType;             // +0x2c 0 none, 1 by velocity, 2 by velocity and camera movement
-    float m_trailLength;         // +0x30
-    char m_animTex;              // +0x34
-    char m_animFrame;            // +0x35 1..4
+    unsigned char m_colour[4];  // +0x0 r, g, b, a
+    unsigned char m_colour2[3]; // +0x4 colour range target
+    unsigned char m_bright;     // +0x7 colour bright range
+    int m_colourMode;           // +0x8 0 plain, 1 range (by the particle's random bytes), 2 bright
+    float m_sizeX;              // +0xc
+    float m_sizeY;              // +0x10
+    float m_sizeBiasX;          // +0x14
+    float m_sizeBiasY;          // +0x18
+    float m_rect[4];            // +0x1c sprite rect (up+, up-, right+, right-)
+    int m_trailType;            // +0x2c 0 none, 1 by velocity, 2 by velocity and camera movement
+    float m_trailLength;        // +0x30
+    char m_animTex;             // +0x34
+    char m_animFrame;           // +0x35 1..4
     char pad_36;
-    char m_selfLit;              // +0x37
-    float m_flatMatrix[16];      // +0x38
-    char m_flat;                 // +0x78
-    char m_dir;                  // +0x79
-    char m_dirFromVel;           // +0x7a
-    signed char m_smoke;         // +0x7b >= 0: leaves smoke
-    CVector m_dirVec;            // +0x7c
-    float m_smokeColour[4];      // +0x88 r, g, b, a (0..255)
-    float m_smokeBrightRange;    // +0x98
-    float m_smokeSize;           // +0x9c
-    float m_smokeLife;           // +0xa0
+    char m_selfLit;           // +0x37
+    float m_flatMatrix[16];   // +0x38
+    char m_flat;              // +0x78
+    char m_dir;               // +0x79
+    char m_dirFromVel;        // +0x7a
+    signed char m_smoke;      // +0x7b >= 0: leaves smoke
+    CVector m_dirVec;         // +0x7c
+    float m_smokeColour[4];   // +0x88 r, g, b, a (0..255)
+    float m_smokeBrightRange; // +0x98
+    float m_smokeSize;        // +0x9c
+    float m_smokeLife;        // +0xa0
 };
 
 // the multipliers a creator passes for a particle (7 floats; ctor 0x4b2970 sets all 1.0)
 struct CFxPrtMult {
-    CFxPrtMult(); // 0x4b2970
+    CFxPrtMult();                                                                           // 0x4b2970
     CFxPrtMult(float r, float g, float b, float a, float size, float rotation, float life); // 0x4b2990
-    float m_mult[6]; // +0x0 r, g, b, a, size, rotation speed
-    float m_life;    // +0x18
+    float m_mult[6];                                                                        // +0x0 r, g, b, a, size, rotation speed
+    float m_life;                                                                           // +0x18
 };
-
 
 // FX_SYSTEM_DATA: one effect as loaded from the project (0x24 bytes)
 struct CFxSystemBP : CFxListItem {
-    CFxSystemBP(); // 0x4b16f0
-    static void* operator new(size_t size); // 0x4b1720 from the effects pool
-    int Update(float dt);                          // 0x4b1750 (always 0)
+    CFxSystemBP();                                           // 0x4b16f0
+    static void* operator new(size_t size);                  // 0x4b1720 from the effects pool
+    int Update(float dt);                                    // 0x4b1750 (always 0)
     void Render(RwCamera_fx* cam, float brightness, bool b); // 0x4b1790
-    void SetBoundingSphere(CVector* centre, float radius);    // 0x4b1820
-    bool FreePrtFromPrims(CFxSystem* sys);                    // 0x4b17d0 one particle of sys freed
-    unsigned m_nameKey;   // +0x8
-    float field_c;        // +0xc
-    float field_10;       // +0x10 loop interval min
-    float field_14;       // +0x14 loop interval max
-    short field_18;       // +0x18 (x 256)
-    char field_1a;        // +0x1a
-    signed char m_numPrims; // +0x1b
-    FxPrimBP_c** m_prims; // +0x1c
-    CFxSphere* m_sphere;  // +0x20
+    void SetBoundingSphere(CVector* centre, float radius);   // 0x4b1820
+    bool FreePrtFromPrims(CFxSystem* sys);                   // 0x4b17d0 one particle of sys freed
+    unsigned m_nameKey;                                      // +0x8
+    float field_c;                                           // +0xc
+    float field_10;                                          // +0x10 loop interval min
+    float field_14;                                          // +0x14 loop interval max
+    short field_18;                                          // +0x18 (x 256)
+    char field_1a;                                           // +0x1a
+    signed char m_numPrims;                                  // +0x1b
+    FxPrimBP_c** m_prims;                                    // +0x1c
+    CFxSphere* m_sphere;                                     // +0x20
 };
 
 // the fire/effect sound entity inside a system (+0x7c; vtable 0x8a44e0 = CAEFireAudioEntity, base
 // CAEAudioEntity 0x8a3170 whose sound member at +0x8 is destroyed by 0x4fb500)
-struct CFxSound_4fb { ~CFxSound_4fb(); }; // 0x4fb500
+struct CFxSound_4fb {
+    ~CFxSound_4fb();
+}; // 0x4fb500
 struct CFxSystemAudio {
-    void Initialise(CFxSystem* sys);              // 0x4e7a50
-    void Terminate();                             // 0x4e7a70
-    void AddAudioEvent(int event, CVector* pos);  // 0x4e7f50
-    const void* m_vtable; // +0x0
-    int field_4;          // +0x4
-    char m_sound[8];      // +0x8
-    int field_10;         // +0x10
+    void Initialise(CFxSystem* sys);             // 0x4e7a50
+    void Terminate();                            // 0x4e7a70
+    void AddAudioEvent(int event, CVector* pos); // 0x4e7f50
+    const void* m_vtable;                        // +0x0
+    int field_4;                                 // +0x4
+    char m_sound[8];                             // +0x8
+    int field_10;                                // +0x10
     char pad_14[0x70];
-    CFxSystem* m_system;  // +0x84
+    CFxSystem* m_system; // +0x84
 };
 
 // a running effect (0x104 bytes)
 struct CFxSystem : CFxListItem {
-    CFxSystem();  // 0x4b25f0
-    ~CFxSystem(); // 0x4b1880
-    bool Init(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent); // 0x4b1de0
-    void Exit();                    // 0x4b1ef0
-    void Play();                    // 0x4b1910
-    void AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local); // 0x4b1a90
+    CFxSystem();                                                                                                                                        // 0x4b25f0
+    ~CFxSystem();                                                                                                                                       // 0x4b1880
+    bool Init(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent);                                                                                // 0x4b1de0
+    void Exit();                                                                                                                                        // 0x4b1ef0
+    void Play();                                                                                                                                        // 0x4b1910
+    void AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local);      // 0x4b1a90
     void AddParticleMat(RwMatrix_fx* m, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local); // 0x4b1b70
-    void GetBoundingBoxWld(float* out); // 0x4b2100 six floats (min,max of x,y,z); by behaviour, the name is ours
-    void GetCompositeMatrix(RwMatrix_fx* out); // 0x4b1f70
-    int GetPlayStatus();            // 0x4b1fb0 (+0x50; 1: stopped)
-    void Stop();                    // 0x4b19b0 time 0, play status 1, prims reset
-    void PlayAndKill();             // 0x4b19f0 play, then kill status 1 unless the blueprint loops (+0x1a)
-    void Kill();             // 0x4b1a10 restart with play status 1, kill status 2; name: gta-reversed FxSystem_c::Kill (Stop + kill status)
-    void SetConstTime(unsigned char on, float time); // 0x4b1d00
-    void SetRateMult(float m);      // 0x4b1d40
-    bool GetBoundingSphereWld(CFxSphere* out); // 0x4b21b0
-    bool Update(RwCamera_fx* cam, float dt);   // 0x4b2660 (true: finished, destroy)
-    void DoFxAudio(CVector pos);               // 0x4b23a0 the audio event for the effect's name
-    bool IsVisible();                          // 0x4b2620
-    void Func_4b1f40(); // 0x4b1f40  (from Ped.cpp)
-    void Func_4b1d80(float m); // 0x4b1d80 (stores m * 1000 truncated at +0x60)
-    void Func_4b1fc0(int a0); // 0x4b1fc0  (from Ped.cpp)
-    void Func_4b1a50(char* ped, int bone); // 0x4b1a50  (from unit_4756df.cpp)
-    CFxSystemBP* m_bp;     // +0x8
-    RwMatrix_fx* m_parent; // +0xc
-    RwMatrix_fx m_local;   // +0x10
-    unsigned char m_playStatus; // +0x50
-    unsigned char m_killStatus; // +0x51
-    unsigned char field_52;     // +0x52
+    void GetBoundingBoxWld(float* out);                                                                                                                 // 0x4b2100 six floats (min,max of x,y,z); by behaviour, the name is ours
+    void GetCompositeMatrix(RwMatrix_fx* out);                                                                                                          // 0x4b1f70
+    int GetPlayStatus();                                                                                                                                // 0x4b1fb0 (+0x50; 1: stopped)
+    void Stop();                                                                                                                                        // 0x4b19b0 time 0, play status 1, prims reset
+    void PlayAndKill();                                                                                                                                 // 0x4b19f0 play, then kill status 1 unless the blueprint loops (+0x1a)
+    void Kill();                                                                                                                                        // 0x4b1a10 restart with play status 1, kill status 2; name: gta-reversed FxSystem_c::Kill (Stop + kill status)
+    void SetConstTime(unsigned char on, float time);                                                                                                    // 0x4b1d00
+    void SetRateMult(float m);                                                                                                                          // 0x4b1d40
+    bool GetBoundingSphereWld(CFxSphere* out);                                                                                                          // 0x4b21b0
+    bool Update(RwCamera_fx* cam, float dt);                                                                                                            // 0x4b2660 (true: finished, destroy)
+    void DoFxAudio(CVector pos);                                                                                                                        // 0x4b23a0 the audio event for the effect's name
+    bool IsVisible();                                                                                                                                   // 0x4b2620
+    void Func_4b1f40();                                                                                                                                 // 0x4b1f40  (from Ped.cpp)
+    void Func_4b1d80(float m);                                                                                                                          // 0x4b1d80 (stores m * 1000 truncated at +0x60)
+    void Func_4b1fc0(int a0);                                                                                                                           // 0x4b1fc0  (from Ped.cpp)
+    void Func_4b1a50(char* ped, int bone);                                                                                                              // 0x4b1a50  (from unit_4756df.cpp)
+    CFxSystemBP* m_bp;                                                                                                                                  // +0x8
+    RwMatrix_fx* m_parent;                                                                                                                              // +0xc
+    RwMatrix_fx m_local;                                                                                                                                // +0x10
+    unsigned char m_playStatus;                                                                                                                         // +0x50
+    unsigned char m_killStatus;                                                                                                                         // +0x51
+    unsigned char field_52;                                                                                                                             // +0x52
     char pad_53;
-    float m_time;          // +0x54
-    float m_camDist;       // +0x58 distance to the camera (last update)
-    short field_5c;        // +0x5c
-    short m_rateMult;      // +0x5e (x 1000)
-    short m_timeMult;      // +0x60 (x 1000)
+    float m_time;     // +0x54
+    float m_camDist;  // +0x58 distance to the camera (last update)
+    short field_5c;   // +0x5c
+    short m_rateMult; // +0x5e (x 1000)
+    short m_timeMult; // +0x60 (x 1000)
     unsigned char m_ownsParent : 1, field_62_b1 : 1, field_62_b2 : 1, field_62_b3 : 1, field_62_b4 : 1,
         field_62_b5 : 1, field_62_b6 : 1, field_62_b7 : 1; // +0x62
     char pad_63;
-    float m_loopInterval;  // +0x64
-    CVector m_velocity;    // +0x68
-    CFxSphere* m_sphere;   // +0x74
-    FxPrim_c** m_prims;    // +0x78
+    float m_loopInterval;   // +0x64
+    CVector m_velocity;     // +0x68
+    CFxSphere* m_sphere;    // +0x74
+    FxPrim_c** m_prims;     // +0x78
     CFxSystemAudio m_audio; // +0x7c
 };
 typedef char CFxSystem_size_check[sizeof(CFxSystem) == 0x104 || sizeof(void*) != 4 ? 1 : -1];
 
 // the manager (0xb12650)
 struct CFxManager {
-    CFxManager();                                     // 0x4b0a10
-    ~CFxManager();                                    // 0x4b05b0
-    bool Init();                                      // 0x4b0f00
-    bool LoadFxProject(char* name);                   // 0x5d6f00 the .fxp text file and its txd (slice3)
-    CFxFrustum* GetFrustumInfo();                     // 0x4b0640
-    void CalcFrustumInfo(RwCamera_fx* cam);           // 0x4b0650
-    void Render(RwCamera_fx* cam, bool b);            // 0x4b0810
-    CFxSystemBP* FindFxSystemBP(const char* name);    // 0x4b0900
-    void SetWindData(void* dir, void* strength);      // 0x4b0980
-    RwMatrix_fx* FxRwMatrixCreate();                  // 0x4b09e0 (from the 8-matrix stack)
-    void FxRwMatrixDestroy(RwMatrix_fx* m);           // 0x4b0a00
-    bool ShouldCreate(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b0aa0
-    CFxSystem* Func_4b0b50(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b0b50 the same at a matrix
-    CFxSystem* CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b0c50
-    void DestroyFxSystem(CFxSystem* sys);             // 0x4b0db0
-    void Update(RwCamera_fx* cam, float dt);          // 0x4b1080
-    void Func_4b10f0();                               // 0x4b10f0
-    void Func_4b0e40();                              // 0x4b0e40 (CLayoutBulkCall_4b0e40::Call in unit_4b02b2.cpp)
-    CFxParticle* GetParticle(bool none);              // 0x4b0960 a free particle (0 when none, or when asked for none)
-    void ReturnParticle(CFxParticle* p);              // 0x4b0950
-    void FreeUpParticle();                            // 0x4b09a0 frees one particle of a random system
+    CFxManager();                                                                                            // 0x4b0a10
+    ~CFxManager();                                                                                           // 0x4b05b0
+    bool Init();                                                                                             // 0x4b0f00
+    bool LoadFxProject(char* name);                                                                          // 0x5d6f00 the .fxp text file and its txd (slice3)
+    CFxFrustum* GetFrustumInfo();                                                                            // 0x4b0640
+    void CalcFrustumInfo(RwCamera_fx* cam);                                                                  // 0x4b0650
+    void Render(RwCamera_fx* cam, bool b);                                                                   // 0x4b0810
+    CFxSystemBP* FindFxSystemBP(const char* name);                                                           // 0x4b0900
+    void SetWindData(void* dir, void* strength);                                                             // 0x4b0980
+    RwMatrix_fx* FxRwMatrixCreate();                                                                         // 0x4b09e0 (from the 8-matrix stack)
+    void FxRwMatrixDestroy(RwMatrix_fx* m);                                                                  // 0x4b0a00
+    bool ShouldCreate(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds);          // 0x4b0aa0
+    CFxSystem* Func_4b0b50(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds);     // 0x4b0b50 the same at a matrix
+    CFxSystem* CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds);        // 0x4b0c50
+    void DestroyFxSystem(CFxSystem* sys);                                                                    // 0x4b0db0
+    void Update(RwCamera_fx* cam, float dt);                                                                 // 0x4b1080
+    void Func_4b10f0();                                                                                      // 0x4b10f0
+    void Func_4b0e40();                                                                                      // 0x4b0e40 (CLayoutBulkCall_4b0e40::Call in unit_4b02b2.cpp)
+    CFxParticle* GetParticle(bool none);                                                                     // 0x4b0960 a free particle (0 when none, or when asked for none)
+    void ReturnParticle(CFxParticle* p);                                                                     // 0x4b0950
+    void FreeUpParticle();                                                                                   // 0x4b09a0 frees one particle of a random system
     CFxSystem* CreateFxSystemByName(const char* name, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b1200
-    CFxSystem* Func_4b11a0(const char* name, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b11a0 the same at a matrix
-    int Func_4b12e0(int, int); // 0x4b12e0  (from unit_4ab0fb.cpp)
-    CList_4b0300 m_systemBPs;     // +0x0
-    CList_4b0300 m_systems;       // +0xc
-    CFxParticle* m_particles;     // +0x18
-    CList_4b0300 m_freeParticles; // +0x1c
-    int m_txdSlot;                // +0x28
-    void* m_windDir;              // +0x2c
-    void* m_windStrength;         // +0x30
-    CFxFrustum m_frustum;         // +0x34
-    int m_numMatrices;            // +0x88
-    RwMatrix_fx* m_matrices[8];   // +0x8c
-    CFxMemoryPool m_pool;         // +0xac
-    char field_b8;                // +0xb8
+    CFxSystem* Func_4b11a0(const char* name, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds);    // 0x4b11a0 the same at a matrix
+    int Func_4b12e0(int, int);                                                                               // 0x4b12e0  (from unit_4ab0fb.cpp)
+    CList_4b0300 m_systemBPs;                                                                                // +0x0
+    CList_4b0300 m_systems;                                                                                  // +0xc
+    CFxParticle* m_particles;                                                                                // +0x18
+    CList_4b0300 m_freeParticles;                                                                            // +0x1c
+    int m_txdSlot;                                                                                           // +0x28
+    void* m_windDir;                                                                                         // +0x2c
+    void* m_windStrength;                                                                                    // +0x30
+    CFxFrustum m_frustum;                                                                                    // +0x34
+    int m_numMatrices;                                                                                       // +0x88
+    RwMatrix_fx* m_matrices[8];                                                                              // +0x8c
+    CFxMemoryPool m_pool;                                                                                    // +0xac
+    char field_b8;                                                                                           // +0xb8
 };
 extern CFxManager gFxManager; // 0xb12650

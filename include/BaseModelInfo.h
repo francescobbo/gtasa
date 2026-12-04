@@ -8,37 +8,37 @@ class CColModel;
 
 class CBaseModelInfo { // vtable 0x8a5714
 public:
-    virtual ~CBaseModelInfo(); // slot 0: scalar deleting dtor 0x4ceac0
-    virtual void* AsAtomicModelInfoPtr(); // 0x4cea50
+    virtual ~CBaseModelInfo();                  // slot 0: scalar deleting dtor 0x4ceac0
+    virtual void* AsAtomicModelInfoPtr();       // 0x4cea50
     virtual void* AsDamageAtomicModelInfoPtr(); // 0x4cea60
-    virtual void* AsLodAtomicModelInfoPtr(); // 0x4cea70
+    virtual void* AsLodAtomicModelInfoPtr();    // 0x4cea70
     virtual char GetModelType() = 0;
     virtual void* GetTimeInfo(); // 0x4cea80
-    virtual void Init(); // 0x4ceaf0
-    virtual void Shutdown(); // 0x4ced70
+    virtual void Init();         // 0x4ceaf0
+    virtual void Shutdown();     // 0x4ced70
     virtual void DeleteRwObject() = 0;
     virtual int GetRwModelType() = 0;
     virtual void* CreateInstanceMat(int a0) = 0; // gta-reversed: the CreateInstance(RwMatrix*) overload (distinct name: MSVC groups overloaded virtuals in the vtable)
-    virtual char* CreateInstance() = 0; // CreateInstance
-    virtual void SetAnimFile(int a0); // 0x4cea90
-    virtual void ConvertAnimFileIndex(); // 0x4ceaa0
-    virtual int GetAnimFileIndex(); // 0x4ceab0
-    unsigned m_nKey;                 // +0x4 name hash (HashKeyUpper; FindOtherTimeModel compares it)
-    short m_nRefCount;               // +0x8 (AddRef/RemoveRef; ctor 0; signed: Streaming tests > 0 / < 1)
-    short m_nTxdIndex;               // +0xa (ctor/Init -1)
-    unsigned char m_nAlpha;          // +0xc (Streaming: a[0xc] on an atomic model)
-    unsigned char m_n2dfxCount;      // +0xd (SetAtomic adds the geometry's 2d effect count)
-    short m_n2dEffectIndex;          // +0xe (Init -1)
-    short m_nObjectInfoIndex;        // +0x10 (Init -1)
-    unsigned short m_nFlags;         // +0x12 (Init 0xc0; see Flags12)
-    CColModel* m_pColModel;          // +0x14
-    float m_fDrawDistance;           // +0x18 (Init 2000.0)
-    char* m_pRwObject;               // +0x1c the atomic or clump (gta-reversed: RwObject*)
-    void ClearTexDictionary();     // 0x4ceb60 (gta-reversed name)
-    void SetTexDictionary(const char* name); // 0x4ceb30
-    void AddTexDictionaryRef();    // 0x4ceb70 (gta-reversed name)
-    void RemoveTexDictionaryRef(); // 0x4ceb80
-    void AddRef();    // 0x4ceb90 (Entity.cpp: CreateRwObject)
+    virtual char* CreateInstance() = 0;          // CreateInstance
+    virtual void SetAnimFile(int a0);            // 0x4cea90
+    virtual void ConvertAnimFileIndex();         // 0x4ceaa0
+    virtual int GetAnimFileIndex();              // 0x4ceab0
+    unsigned m_nKey;                             // +0x4 name hash (HashKeyUpper; FindOtherTimeModel compares it)
+    short m_nRefCount;                           // +0x8 (AddRef/RemoveRef; ctor 0; signed: Streaming tests > 0 / < 1)
+    short m_nTxdIndex;                           // +0xa (ctor/Init -1)
+    unsigned char m_nAlpha;                      // +0xc (Streaming: a[0xc] on an atomic model)
+    unsigned char m_n2dfxCount;                  // +0xd (SetAtomic adds the geometry's 2d effect count)
+    short m_n2dEffectIndex;                      // +0xe (Init -1)
+    short m_nObjectInfoIndex;                    // +0x10 (Init -1)
+    unsigned short m_nFlags;                     // +0x12 (Init 0xc0; see Flags12)
+    CColModel* m_pColModel;                      // +0x14
+    float m_fDrawDistance;                       // +0x18 (Init 2000.0)
+    char* m_pRwObject;                           // +0x1c the atomic or clump (gta-reversed: RwObject*)
+    void ClearTexDictionary();                   // 0x4ceb60 (gta-reversed name)
+    void SetTexDictionary(const char* name);     // 0x4ceb30
+    void AddTexDictionaryRef();                  // 0x4ceb70 (gta-reversed name)
+    void RemoveTexDictionaryRef();               // 0x4ceb80
+    void AddRef();                               // 0x4ceb90 (Entity.cpp: CreateRwObject)
     // the flag word at +0x12 as bits (a type only; the class declares no fields yet): kind = bits 11-14
     struct Flags12 {
         unsigned short low : 10;
@@ -52,36 +52,36 @@ public:
 class CAtomicModelInfo : public CBaseModelInfo { // vtable 0x8a576c
 public:
     virtual ~CAtomicModelInfo();
-    virtual void* AsAtomicModelInfoPtr(); // 0x4cf590
-    virtual char GetModelType(); // 0x4cf5a0
-    virtual void Init(); // 0x4ce3d0
-    virtual void DeleteRwObject(); // 0x4ce3e0
-    virtual int GetRwModelType(); // 0x4cf5b0
+    virtual void* AsAtomicModelInfoPtr();    // 0x4cf590
+    virtual char GetModelType();             // 0x4cf5a0
+    virtual void Init();                     // 0x4ce3d0
+    virtual void DeleteRwObject();           // 0x4ce3e0
+    virtual int GetRwModelType();            // 0x4cf5b0
     virtual void* CreateInstanceMat(int a0); // 0x4ce490
-    virtual char* CreateInstance(); // 0x4ce4f0
-    virtual void SetAtomic(int a0); // 0x4ce300
-    int Func_4224b0(); // 0x4224b0 flags +0x12 & 0x7800 is 0x800 or 0x1000 (from Object.cpp)
+    virtual char* CreateInstance();          // 0x4ce4f0
+    virtual void SetAtomic(int a0);          // 0x4ce300
+    int Func_4224b0();                       // 0x4224b0 flags +0x12 & 0x7800 is 0x800 or 0x1000 (from Object.cpp)
 };
 typedef char CAtomicModelInfo_size_check[sizeof(CAtomicModelInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 class CClumpModelInfo : public CBaseModelInfo { // vtable 0x8a58d4
 public:
     virtual ~CClumpModelInfo();
-    virtual char GetModelType(); // 0x4cf780
-    virtual void Init(); // 0x4cee70
-    virtual void Shutdown(); // 0x4cee90
-    virtual void DeleteRwObject(); // 0x4ceea0
-    virtual int GetRwModelType(); // 0x4cf790
+    virtual char GetModelType();             // 0x4cf780
+    virtual void Init();                     // 0x4cee70
+    virtual void Shutdown();                 // 0x4cee90
+    virtual void DeleteRwObject();           // 0x4ceea0
+    virtual int GetRwModelType();            // 0x4cf790
     virtual void* CreateInstanceMat(int a0); // 0x4cf160
-    virtual char* CreateInstance(); // 0x4cf190: CreateInstance
-    virtual void SetAnimFile(int a0); // 0x4cf260
-    virtual void ConvertAnimFileIndex(); // 0x4cf2b0
-    virtual int GetAnimFileIndex(); // 0x4cf7a0
-    virtual int GetBoundingBox(); // 0x4cf770
-    virtual void SetClump(int a0); // 0x4cefb0
+    virtual char* CreateInstance();          // 0x4cf190: CreateInstance
+    virtual void SetAnimFile(int a0);        // 0x4cf260
+    virtual void ConvertAnimFileIndex();     // 0x4cf2b0
+    virtual int GetAnimFileIndex();          // 0x4cf7a0
+    virtual int GetBoundingBox();            // 0x4cf770
+    virtual void SetClump(int a0);           // 0x4cefb0
     union {
-        int m_nAnimFileIndex;        // +0x20 (Init -1)
-        char* m_animFileName;        // SetAnimFile keeps a copy of the name here
+        int m_nAnimFileIndex; // +0x20 (Init -1)
+        char* m_animFileName; // SetAnimFile keeps a copy of the name here
     };
 };
 typedef char CClumpModelInfo_size_check[sizeof(CClumpModelInfo) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
@@ -90,10 +90,10 @@ class CLodAtomicModelInfo : public CAtomicModelInfo { // vtable 0x8a57fc
 public:
     virtual ~CLodAtomicModelInfo();
     virtual void* AsLodAtomicModelInfoPtr(); // 0x4cf680
-    virtual char GetModelType(); // 0x4cf670
-    virtual void Init(); // 0x4cf530
-    short m_numChildren;             // +0x20 (ctor 0xcf650 zeroes the dword; gta-reversed names)
-    short m_numChildrenRendered;     // +0x22
+    virtual char GetModelType();             // 0x4cf670
+    virtual void Init();                     // 0x4cf530
+    short m_numChildren;                     // +0x20 (ctor 0xcf650 zeroes the dword; gta-reversed names)
+    short m_numChildrenRendered;             // +0x22
 };
 typedef char CLodAtomicModelInfo_size_check[sizeof(CLodAtomicModelInfo) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 typedef char CBaseModelInfo_size_check[sizeof(CBaseModelInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];

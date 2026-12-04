@@ -9,22 +9,22 @@ struct CListNode_4b0300 {
     CListNode_4b0300* next; // +0x4
 };
 struct CList_4b0300 {
-    CList_4b0300();  // 0x4b02e0 clears the three fields
-    ~CList_4b0300(); // 0x4b02f0 (empty)
-    void AddToFront(CListNode_4b0300* node); // 0x4b0300
-    void Remove(CListNode_4b0300* node);     // 0x4b0340
-    CListNode_4b0300* RemoveHead();          // 0x4b0380 (0 when empty)
+    CList_4b0300();                                // 0x4b02e0 clears the three fields
+    ~CList_4b0300();                               // 0x4b02f0 (empty)
+    void AddToFront(CListNode_4b0300* node);       // 0x4b0300
+    void Remove(CListNode_4b0300* node);           // 0x4b0340
+    CListNode_4b0300* RemoveHead();                // 0x4b0380 (0 when empty)
     CListNode_4b0300* GetAt(bool fromHead, int i); // 0x4b0520 (0 past the end)
-    CListNode_4b0300* head; // +0x0
-    CListNode_4b0300* tail; // +0x4
-    int count;              // +0x8
+    CListNode_4b0300* head;                        // +0x0
+    CListNode_4b0300* tail;                        // +0x4
+    int count;                                     // +0x8
 };
 
 // a {0, 0} pair built by the out-of-line 0x4b02c0 (placeholder name; 0xc bytes in every use)
 struct CPair_4b02c0 {
     CPair_4b02c0();  // 0x4b02c0
     ~CPair_4b02c0(); // 0x4b02d0 (empty)
-    int field_0; // +0x0
-    void* field_4; // +0x4
-    int field_8; // +0x8
+    int field_0;     // +0x0
+    void* field_4;   // +0x4
+    int field_8;     // +0x8
 };

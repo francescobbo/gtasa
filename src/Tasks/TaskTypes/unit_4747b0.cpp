@@ -6,25 +6,32 @@
 #include "Matrix.h"
 #include "Vehicle.h"
 
-extern unsigned gTimeMs; // 0xc0fd74
-extern unsigned gFrameCounter; // 0xc0fd40
-bool PedsInSameGroup_475(CPed* a, CPed* b); // 0x613ac0
-CPed* FindPlayerPed(int player); // 0x560ee0
-bool Func_624a40(CVector* pos); // 0x624a40
+extern unsigned gTimeMs;                                                          // 0xc0fd74
+extern unsigned gFrameCounter;                                                    // 0xc0fd40
+bool PedsInSameGroup_475(CPed* a, CPed* b);                                       // 0x613ac0
+CPed* FindPlayerPed(int player);                                                  // 0x560ee0
+bool Func_624a40(CVector* pos);                                                   // 0x624a40
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a); // 0x54ca40
+float LimitAngle(float a);                                                        // 0x54ca40
 
 // the subtasks' calls these slots make (views)
-struct CStandStillLocal_474 { // CTaskSimpleStandStill (0x20) on the stack
+struct CStandStillLocal_474 {                                            // CTaskSimpleStandStill (0x20) on the stack
     CStandStillLocal_474(int time, bool looped, bool idle, float blend); // 0x651550
-    ~CStandStillLocal_474();      // 0x6515a0
-    bool ProcessPed(CPed* ped);   // 0x6515b0
+    ~CStandStillLocal_474();                                             // 0x6515a0
+    bool ProcessPed(CPed* ped);                                          // 0x6515b0
     char pad[0x20];
 };
-struct CGoToSetTarget_475 { void SetTarget(CVector* p, float r, float r2, char force); };       // 0x46fdd0 CTaskComplexGoToPointAndStandStill
-struct CFollowSetTarget_475 { void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool force); }; // 0x69bf60 CTaskComplexFollowNodeRoute
+struct CGoToSetTarget_475 {
+    void SetTarget(CVector* p, float r, float r2, char force);
+}; // 0x46fdd0 CTaskComplexGoToPointAndStandStill
+struct CFollowSetTarget_475 {
+    void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool force);
+}; // 0x69bf60 CTaskComplexFollowNodeRoute
 struct CSeekMatrix_475 : CMatrix { // a CMatrix with the attached rw matrix cleared, destroyed at the end
-    CSeekMatrix_475() { m_attached = 0; m_ownsAttached = 0; }
+    CSeekMatrix_475() {
+        m_attached = 0;
+        m_ownsAttached = 0;
+    }
     ~CSeekMatrix_475(); // 0x5b1130
 };
 
@@ -52,7 +59,8 @@ static inline CVector* EntityPos_475(CEntity* e) {
 }
 
 // 0x4747b0 target: ?Clone@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@XZ
-template <class T> CTask* CTaskComplexSeekEntity<T>::Clone() {
+template <class T>
+CTask* CTaskComplexSeekEntity<T>::Clone() {
     CTaskComplexSeekEntity<T>* t =
         new CTaskComplexSeekEntity<T>(entity, time, retargetTime, radius, radius2, field_24, bit0, true);
     t->moveState = moveState;
@@ -65,51 +73,52 @@ template <class T> CTask* CTaskComplexSeekEntity<T>::Clone() {
 // the next subtask: after the go-to, look at the entity when near (bit1) or go on (any means
 // beyond radius3); a stand still again while +0xfc; a tired one has the ped stand for good
 // 0x474850 target: ?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAX@Z
-template <class T> void* CTaskComplexSeekEntity<T>::CreateNextSubTask(void* p) {
+template <class T>
+void* CTaskComplexSeekEntity<T>::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
     void* r = 0;
     if (!entity)
         return r;
     switch (m_pSubTask->GetTaskType()) {
-    case 0x387:
-    case 0x38a: {
-        CVector pos = GetSeekPos(ped);
-        float d2 = DistSqr2D_475(EntityPos_475(ped), pos);
-        if (Sq_475(radius) < d2) {
-            if (radius3 != 0.0f) {
-                if (Sq_475(radius3) < d2)
-                    return CreateSubTask(0x38a, ped);
-                return CreateSubTask(0x387, ped);
+        case 0x387:
+        case 0x38a: {
+            CVector pos = GetSeekPos(ped);
+            float d2 = DistSqr2D_475(EntityPos_475(ped), pos);
+            if (Sq_475(radius) < d2) {
+                if (radius3 != 0.0f) {
+                    if (Sq_475(radius3) < d2)
+                        return CreateSubTask(0x38a, ped);
+                    return CreateSubTask(0x387, ped);
+                }
+                return CreateSubTask(0x38a, ped);
             }
-            return CreateSubTask(0x38a, ped);
-        }
-        if (bit1) {
+            if (bit1) {
+                bit2 = 1;
+                return CreateSubTask(0x398, ped);
+            }
             bit2 = 1;
-            return CreateSubTask(0x398, ped);
-        }
-        bit2 = 1;
-        return r;
-    }
-    case 0xf4:
-    case 0x398:
-        return r;
-    case 0xdb: {
-        CStandStillLocal_474 still(-1, false, false, 8.0f);
-        still.ProcessPed(ped);
-        return r;
-    }
-    case 0x2c0:
-        if (ped->field_46c & 0x100)
             return r;
-        return CreateSubTask(0x2cf, ped);
-    case 0x2cf:
-        r = CreateFirstSubTask(ped);
-        return r;
-    case 0xcb:
-        if (ped->m_attachedTo)
-            return CreateSubTask(0xcb, ped);
-        r = CreateFirstSubTask(ped);
-        return r;
+        }
+        case 0xf4:
+        case 0x398:
+            return r;
+        case 0xdb: {
+            CStandStillLocal_474 still(-1, false, false, 8.0f);
+            still.ProcessPed(ped);
+            return r;
+        }
+        case 0x2c0:
+            if (ped->field_46c & 0x100)
+                return r;
+            return CreateSubTask(0x2cf, ped);
+        case 0x2cf:
+            r = CreateFirstSubTask(ped);
+            return r;
+        case 0xcb:
+            if (ped->m_attachedTo)
+                return CreateSubTask(0xcb, ped);
+            r = CreateFirstSubTask(ped);
+            return r;
     }
     return r;
 }
@@ -117,7 +126,8 @@ template <class T> void* CTaskComplexSeekEntity<T>::CreateNextSubTask(void* p) {
 // the first subtask: tired without an entity, leave the car, a look-at-and-stand when near,
 // else go to it (stand still within radius3, any means beyond or without radius3)
 // 0x474c50 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAX@Z
-template <class T> void* CTaskComplexSeekEntity<T>::CreateFirstSubTask(void* p) {
+template <class T>
+void* CTaskComplexSeekEntity<T>::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     int rt = retargetTime;
     retargetTimer.start = gTimeMs;
@@ -152,21 +162,21 @@ template <class T> void* CTaskComplexSeekEntity<T>::CreateFirstSubTask(void* p) 
 // go-to every retargetTime ms (switching between stand-still and any means at radius3 -/+ 1);
 // followers of the player say something now and then
 // 0x474f90 target: ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAX@Z
-template <class T> void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
+template <class T>
+void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CTask* result = m_pSubTask;
     CEntity* e = entity;
     if (e && e->m_type == 3 && PedsInSameGroup_475(ped, (CPed*)e)) {
         CEntity* veh = 0;
         if (!(((CPed*)e)->m_physicalFlags & 0x100)) { // e is a ped (m_type 3)
-            CEntity* v = ((CEntity *)((CPed*)e)->field_568);
-            if (v && v->m_type == 2 && ((((CEntity *)ped->field_568)) == v || (ped->field_584) == v)) {
+            CEntity* v = ((CEntity*)((CPed*)e)->field_568);
+            if (v && v->m_type == 2 && ((((CEntity*)ped->field_568)) == v || (ped->field_584) == v)) {
                 if (((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             } else {
                 v = ((CPed*)e)->field_584;
-                if (v && v->m_type == 2 && ((((CEntity *)ped->field_568)) == v || (ped->field_584) == v)
-                    && ((CVehicle*)v)->m_nVehicleType == 5)
+                if (v && v->m_type == 2 && ((((CEntity*)ped->field_568)) == v || (ped->field_584) == v) && ((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             }
         }

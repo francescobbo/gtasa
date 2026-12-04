@@ -16,7 +16,7 @@ public:
         first = n;
         return n;
     }
-    CPtrNodeDouble* first; // +0x0  (from Physical.cpp)
+    CPtrNodeDouble* first;       // +0x0  (from Physical.cpp)
     void AddItem(void* item);    // 0x542f60 a new node (0x567e70) at the head
     void DeleteItem(void* item); // 0x542fa0 unlinks and frees the first node holding item
 };

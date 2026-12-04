@@ -14,7 +14,6 @@ CAEStaticChannel::CAEStaticChannel(IDirectSound8* directSound, short channelId, 
     m_bHardwareMixAvailable = hardwareMixAvailable;
 }
 
-
 // 0x4fcb40
 CAEStaticChannel::~CAEStaticChannel() {
     if (m_pBuffer)
@@ -82,9 +81,7 @@ bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short
     }
     bufferDesc.dwSize = sizeof(bufferDesc);
     // Matching: select LOCHARDWARE (4) or LOCSOFTWARE (8) arithmetically.
-    bufferDesc.dwFlags = (m_bHardwareMixAvailable == 0) * DSBCAPS_LOCHARDWARE
-        + (DSBCAPS_LOCHARDWARE | DSBCAPS_GLOBALFOCUS | DSBCAPS_CTRL3D
-           | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME);
+    bufferDesc.dwFlags = (m_bHardwareMixAvailable == 0) * DSBCAPS_LOCHARDWARE + (DSBCAPS_LOCHARDWARE | DSBCAPS_GLOBALFOCUS | DSBCAPS_CTRL3D | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME);
     bufferDesc.dwReserved = 0;
     bufferDesc.lpwfxFormat = &m_format;
     bufferDesc.guid3DAlgorithm = gGuidNull;

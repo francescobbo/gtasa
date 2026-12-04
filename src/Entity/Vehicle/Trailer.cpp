@@ -8,11 +8,11 @@
 class CTrailer : public CAutomobile { // vtable 0x8bd3ec
 public:
     CTrailer(int model, int createdBy); // 0x7054c0
-    void Func_6d06e0(); // 0x6d06e0
+    void Func_6d06e0();                 // 0x6d06e0
     void Vfunc67();
-    virtual void ProcessControl(); // 0x703db0 (slot 11; was CTypedBulkView_703db0::Func_703db0)
-    virtual void PreRender(); // 0x704c30 (slot 18; was CBranchBulkView_703db0::Func_704c30)
-    virtual bool Vfunc66(int* flags); // 0x7046e0 (slot 66; was CBranchBulkView_703db0::Func_7046e0)
+    virtual void ProcessControl();                             // 0x703db0 (slot 11; was CTypedBulkView_703db0::Func_703db0)
+    virtual void PreRender();                                  // 0x704c30 (slot 18; was CBranchBulkView_703db0::Func_704c30)
+    virtual bool Vfunc66(int* flags);                          // 0x7046e0 (slot 66; was CBranchBulkView_703db0::Func_7046e0)
     bool Func_703f90(CVector* out, char flag, CEntity* other); // 0x703f90
     bool Func_704090();                                        // 0x704090
     void Func_704290();                                        // 0x704290
@@ -28,11 +28,13 @@ public:
     float field_9f0; // +0x9f0
 };
 
-extern int gModelInfoPtrs[];                // 0xb12818 (model infos, indexed by m_modelIndex)
-extern double gTypedDraft_8a1dc0;           // 0x8a1dc0
-extern double gTypedDraft_8a1dd0;           // 0x8a1dd0
-extern float gTypedDraft_8a2478;            // 0x8a2478
-struct CVehAudio_704090 { void AddAudioEvent(int ev, float a); }; // 0x501ec0
+extern int gModelInfoPtrs[];      // 0xb12818 (model infos, indexed by m_modelIndex)
+extern double gTypedDraft_8a1dc0; // 0x8a1dc0
+extern double gTypedDraft_8a1dd0; // 0x8a1dd0
+extern float gTypedDraft_8a2478;  // 0x8a2478
+struct CVehAudio_704090 {
+    void AddAudioEvent(int ev, float a);
+}; // 0x501ec0
 
 // 0x703f50
 void CTrailer::Vfunc67() {
@@ -47,7 +49,7 @@ bool CTrailer::Func_703f90(CVector* out, char flag, CEntity* other) {
     CVector tmp;
     int info = gModelInfoPtrs[m_modelIndex];
     int rw = *(int*)(info + 0x5c);
-    *(int*)out = *(int*)(rw + 0x6c);          // the original copies the floats as dwords
+    *(int*)out = *(int*)(rw + 0x6c); // the original copies the floats as dwords
     ((int*)out)[1] = *(int*)(rw + 0x70);
     ((int*)out)[2] = *(int*)(rw + 0x74);
     if (other != 0 && other->m_modelIndex == 0x20d) return false;
@@ -94,8 +96,8 @@ extern double gTypedDraft_8a1dd8; // 0x8a1dd8
 extern double gTypedDraft_8a2300; // 0x8a2300
 extern double gTypedDraft_8a3158; // 0x8a3158
 extern double gTypedDraft_8a8d20; // 0x8a8d20
-extern float gTypedDraft_94b4f0; // 0x94b4f0
-extern float gTypedDraft_c0fd50; // 0xc0fd50
+extern float gTypedDraft_94b4f0;  // 0x94b4f0
+extern float gTypedDraft_c0fd50;  // 0xc0fd50
 
 // Field offsets follow the original object layout.
 
@@ -108,51 +110,47 @@ void CTrailer::ProcessControl() {
     CAutomobile::ProcessControl();
     fVar1 = gTypedDraft_c0fd50;
     if ((param_1->m_flags >> 6 & 1) != 0) {
-      return;
+        return;
     }
     if ((float)gTypedDraft_8a8d20 == this->field_9ec) {
-      return;
+        return;
     }
     if ((*(int*)&this->m_pTowingVehicle) != 0) {
-      if (0.0 < this->field_9ec) {
-        fVar1 = this->field_9ec - gTypedDraft_c0fd50 * (float)gTypedDraft_8a2300;
-        if ((float)gTypedDraft_8a1dd8 <= fVar1) {
-          this->field_9ec = fVar1;
+        if (0.0 < this->field_9ec) {
+            fVar1 = this->field_9ec - gTypedDraft_c0fd50 * (float)gTypedDraft_8a2300;
+            if ((float)gTypedDraft_8a1dd8 <= fVar1) {
+                this->field_9ec = fVar1;
+            } else {
+                (*(unsigned int*)&this->field_9ec) = 0;
+            }
+            goto LAB_00703ef1;
         }
-        else {
-          (*(unsigned int*)&this->field_9ec) = 0;
-        }
-        goto LAB_00703ef1;
-      }
-      if ((*(int*)&this->m_pTowingVehicle) != 0) goto LAB_00703ef1;
+        if ((*(int*)&this->m_pTowingVehicle) != 0) goto LAB_00703ef1;
     }
     if (this->field_9ec < 1.0) {
-      if (this->field_9ec <= (float)gTypedDraft_8a1d10) {
-        this->m_restFrames = 0;
-        this->field_9ec = fVar1 * (float)gTypedDraft_8a3158 + this->field_9ec;
-      }
-      else {
-        fVar1 = gTypedDraft_c0fd50 * (float)gTypedDraft_8a2300 + this->field_9ec;
-        if (fVar1 <= (float)gTypedDraft_8a1dc0) {
-          this->m_restFrames = 0;
-          this->field_9ec = fVar1;
+        if (this->field_9ec <= (float)gTypedDraft_8a1d10) {
+            this->m_restFrames = 0;
+            this->field_9ec = fVar1 * (float)gTypedDraft_8a3158 + this->field_9ec;
+        } else {
+            fVar1 = gTypedDraft_c0fd50 * (float)gTypedDraft_8a2300 + this->field_9ec;
+            if (fVar1 <= (float)gTypedDraft_8a1dc0) {
+                this->m_restFrames = 0;
+                this->field_9ec = fVar1;
+            } else {
+                this->m_restFrames = 0;
+                (*(unsigned int*)&this->field_9ec) = 0x3f800000;
+            }
         }
-        else {
-          this->m_restFrames = 0;
-          (*(unsigned int*)&this->field_9ec) = 0x3f800000;
-        }
-      }
     }
 LAB_00703ef1:
     bVar2 = param_1->m_typeStatus >> 3;
     if ((bVar2 == 10) || (bVar2 == 0xb)) {
-      fVar1 = gTypedDraft_94b4f0;
-      if (gTypedDraft_94b4f0 <= this->field_9ec) {
+        fVar1 = gTypedDraft_94b4f0;
+        if (gTypedDraft_94b4f0 <= this->field_9ec) {
+            fVar1 = this->field_9ec;
+        }
+    } else {
         fVar1 = this->field_9ec;
-      }
-    }
-    else {
-      fVar1 = this->field_9ec;
     }
     this->field_9f0 = fVar1;
     (*(unsigned int*)&this->field_9e0) = (*(unsigned int*)&this->field_9f0);
@@ -165,21 +163,21 @@ public:
     void Call(); // 0x6d40e0
 };
 extern void* gDraftVtable_8bd3ec[]; // 0x8bd3ec
-void VtBulkCall_71d2e0(int); // 0x71d2e0
+void VtBulkCall_71d2e0(int);        // 0x71d2e0
 
 // Field offsets follow the original object layout.
 class CVtBulkView_703db0 {
 public:
-    unsigned int * Func_704260(unsigned char param_2);
+    unsigned int* Func_704260(unsigned char param_2);
 };
 
 // 0x704260
-unsigned int * CVtBulkView_703db0::Func_704260(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_703db0::Func_704260(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bd3ec;
     ((CVtBulkCall_6d40e0*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_71d2e0((int)((intptr_t)param_1));
+        VtBulkCall_71d2e0((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -198,7 +196,7 @@ public:
 };
 class CBranchBulkCall_5b2470 {
 public:
-    void Call(unsigned int *, bool); // 0x5b2470
+    void Call(unsigned int*, bool); // 0x5b2470
 };
 class CBranchBulkCall_6d8e40 {
 public:
@@ -206,22 +204,22 @@ public:
 };
 class CBranchBulkCall_6e2e00 {
 public:
-    bool Call(unsigned int *); // 0x6e2e00
+    bool Call(unsigned int*); // 0x6e2e00
 };
 class CBranchBulkCall_704110 {
 public:
     void Call(); // 0x704110
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a1d10; // 0x8a1d10
-extern double gBranchDraft_8a1dd0; // 0x8a1dd0
-extern double gBranchDraft_8a1dd8; // 0x8a1dd8
-extern double gBranchDraft_8a1fa8; // 0x8a1fa8
-extern double gBranchDraft_8a1fb0; // 0x8a1fb0
-extern double gBranchDraft_8a8d20; // 0x8a8d20
-extern float gBranchDraft_8a1e20; // 0x8a1e20
-extern float gBranchDraft_8a2564; // 0x8a2564
-extern float gBranchDraft_c0fd50; // 0xc0fd50
+extern double gBranchDraft_8a1d10;       // 0x8a1d10
+extern double gBranchDraft_8a1dd0;       // 0x8a1dd0
+extern double gBranchDraft_8a1dd8;       // 0x8a1dd8
+extern double gBranchDraft_8a1fa8;       // 0x8a1fa8
+extern double gBranchDraft_8a1fb0;       // 0x8a1fb0
+extern double gBranchDraft_8a8d20;       // 0x8a8d20
+extern float gBranchDraft_8a1e20;        // 0x8a1e20
+extern float gBranchDraft_8a2564;        // 0x8a2564
+extern float gBranchDraft_c0fd50;        // 0xc0fd50
 extern unsigned int gBranchDraft_b12818; // 0xb12818
 
 // Field offsets follow the original object layout.
@@ -239,29 +237,29 @@ bool CTrailer::Vfunc66(int* param_2) {
     bVar3 = CAutomobile::Vfunc66(param_2);
     bVar4 = param_1->m_typeStatus >> 3;
     if ((bVar4 == 4) &&
-       ((gBranchDraft_8a1e20 < this->field_9ec ||
-        (gBranchDraft_8a8d20 == (double)this->field_9ec)))) {
-      ((CBranchBulkCall_704110*)((int *)(intptr_t)param_1))->Call();
-      return bVar3;
+        ((gBranchDraft_8a1e20 < this->field_9ec ||
+          (gBranchDraft_8a8d20 == (double)this->field_9ec)))) {
+        ((CBranchBulkCall_704110*)((int*)(intptr_t)param_1))->Call();
+        return bVar3;
     }
     if ((bVar4 == 10) && ((*(int*)&this->m_pTowingVehicle) != 0)) {
-      if ((double)this->field_9ec != gBranchDraft_8a8d20) {
-        (*(unsigned int*)&this->m_brakePedal) = *(unsigned int *)((*(int*)&this->m_pTowingVehicle) + 0x4a0);
+        if ((double)this->field_9ec != gBranchDraft_8a8d20) {
+            (*(unsigned int*)&this->m_brakePedal) = *(unsigned int*)((*(int*)&this->m_pTowingVehicle) + 0x4a0);
+            return bVar3;
+        }
+        fVar5 = (long double)(gta_missing_at(0x70476b, "unwritten call in bulk reconstruction"), (double)0);
+        fVar1 = (float)fVar5;
+        fVar5 = (long double)(gta_missing_at(0x70476b, "unwritten call in bulk reconstruction"), (double)0);
+        fVar2 = (float)fVar5;
+        if (fVar2 + (float)gBranchDraft_8a1fa8 < fVar1) {
+            this->m_steerAngle = (fVar1 - (float)gBranchDraft_8a1fb0) - fVar2;
+            return bVar3;
+        }
+        if (fVar1 < fVar2 - (float)gBranchDraft_8a1fa8) {
+            fVar1 = fVar1 + (float)gBranchDraft_8a1fb0;
+        }
+        this->m_steerAngle = fVar1 - fVar2;
         return bVar3;
-      }
-      fVar5 = (long double)(gta_missing_at(0x70476b, "unwritten call in bulk reconstruction"), (double)0);
-      fVar1 = (float)fVar5;
-      fVar5 = (long double)(gta_missing_at(0x70476b, "unwritten call in bulk reconstruction"), (double)0);
-      fVar2 = (float)fVar5;
-      if (fVar2 + (float)gBranchDraft_8a1fa8 < fVar1) {
-        this->m_steerAngle = (fVar1 - (float)gBranchDraft_8a1fb0) - fVar2;
-        return bVar3;
-      }
-      if (fVar1 < fVar2 - (float)gBranchDraft_8a1fa8) {
-        fVar1 = fVar1 + (float)gBranchDraft_8a1fb0;
-      }
-      this->m_steerAngle = fVar1 - fVar2;
-      return bVar3;
     }
     return bVar3;
 }
@@ -273,7 +271,7 @@ void CTrailer::PreRender() {
     try {
         int iVar1;
         bool bVar2;
-        unsigned char local_6c [48];
+        unsigned char local_6c[48];
         float local_3c;
         float local_38;
         unsigned int local_2c;
@@ -285,62 +283,63 @@ void CTrailer::PreRender() {
         float local_14;
 
         CAutomobile::PreRender();
-        iVar1 = *(int *)(*(int *)((&gBranchDraft_b12818)[this->m_modelIndex] + 0x14) + 0x2c);
+        iVar1 = *(int*)(*(int*)((&gBranchDraft_b12818)[this->m_modelIndex] + 0x14) + 0x2c);
         local_2c = 0;
         local_28 = 0;
-        if ((((*(int*)&this->m_aCarNodes[20]) != 0) && ('\x04' < *(char *)(iVar1 + 6))) &&
-           (((this->m_moveSpeed[0] != 0.0 ||
-             ((((this->m_moveSpeed[1] != 0.0 || (this->m_moveSpeed[2] != 0.0)) ||
-               (this->m_turnSpeed[0] != 0.0)) ||
-              ((this->m_turnSpeed[1] != 0.0 || (this->m_turnSpeed[2] != 0.0)))))) ||
-            ((*(char*)&this->m_restFrames) == '\0')))) {
-          ((CBranchBulkCall_5b2470*)(local_6c))->Call((unsigned int *)((void *)((*(int*)&this->m_aCarNodes[20]) + 0x10)), (bool)(false));
-          local_14 = (this->field_9e4 + this->field_9e0) * (float)0.5;
-          local_24 = local_3c;
-          local_20 = local_38;
-          if (this->field_9ec < local_14) {
-            local_14 = this->field_9ec;
-          }
-          iVar1 = *(int *)(iVar1 + 0x10);
-          local_18 = local_38 / *(float *)(iVar1 + 0x84);
-          local_14 = (*(float *)(iVar1 + 0x98) - *(float *)(iVar1 + 0x88)) * local_14 +
-                     *(float *)(iVar1 + 0x88);
-          local_1c = local_18 * local_14 - (1.0 - local_18) * this->m_fFrontHeightAboveRoad;
-          if ((*(float*)&this->pad_9e8) < local_1c) {
-            local_1c = (*(float*)&this->pad_9e8);
-          }
-          ((CBranchBulkCall_5b1390*)(local_6c))->Call((float)(local_3c), (float)(local_38), (float)(local_1c));
-          ((CBranchBulkCall_5b1e00*)(local_6c))->Call();
+        if ((((*(int*)&this->m_aCarNodes[20]) != 0) && ('\x04' < *(char*)(iVar1 + 6))) &&
+            (((this->m_moveSpeed[0] != 0.0 ||
+               ((((this->m_moveSpeed[1] != 0.0 || (this->m_moveSpeed[2] != 0.0)) ||
+                  (this->m_turnSpeed[0] != 0.0)) ||
+                 ((this->m_turnSpeed[1] != 0.0 || (this->m_turnSpeed[2] != 0.0)))))) ||
+              ((*(char*)&this->m_restFrames) == '\0')))) {
+            ((CBranchBulkCall_5b2470*)(local_6c))->Call((unsigned int*)((void*)((*(int*)&this->m_aCarNodes[20]) + 0x10)), (bool)(false));
+            local_14 = (this->field_9e4 + this->field_9e0) * (float)0.5;
+            local_24 = local_3c;
+            local_20 = local_38;
+            if (this->field_9ec < local_14) {
+                local_14 = this->field_9ec;
+            }
+            iVar1 = *(int*)(iVar1 + 0x10);
+            local_18 = local_38 / *(float*)(iVar1 + 0x84);
+            local_14 = (*(float*)(iVar1 + 0x98) - *(float*)(iVar1 + 0x88)) * local_14 +
+                       *(float*)(iVar1 + 0x88);
+            local_1c = local_18 * local_14 - (1.0 - local_18) * this->m_fFrontHeightAboveRoad;
+            if ((*(float*)&this->pad_9e8) < local_1c) {
+                local_1c = (*(float*)&this->pad_9e8);
+            }
+            ((CBranchBulkCall_5b1390*)(local_6c))->Call((float)(local_3c), (float)(local_38), (float)(local_1c));
+            ((CBranchBulkCall_5b1e00*)(local_6c))->Call();
         }
         if (this->m_modelIndex == 0x262) {
-          if ((float)6.2831854820251465 < (*(float*)&this->pad_950[8])) {
-            (*(float*)&this->pad_950[8]) = (*(float*)&this->pad_950[8]) - (float)6.2831854820251465;
-          }
-          iVar1 = (*(int*)&this->m_matrix);
-          if (*(float *)(iVar1 + 0x18) * this->m_moveSpeed[2] +
-              this->m_moveSpeed[0] * *(float *)(iVar1 + 0x10) +
-              *(float *)(iVar1 + 0x14) * this->m_moveSpeed[1] <= (float)0.10000000149011612) {
-            local_14 = *(float *)(iVar1 + 0x18) * this->m_moveSpeed[2] +
-                       this->m_moveSpeed[0] * *(float *)(iVar1 + 0x10) +
-                       *(float *)(iVar1 + 0x14) * this->m_moveSpeed[1];
-          }
-          else {
-            local_14 = 0.1f;
-          }
-          bVar2 = (float)0.0 <= local_14;
-          local_14 = 0.0;
-          if ((bVar2) &&
-             (local_14 = 0.1f,
-             *(float *)(iVar1 + 0x18) * this->m_moveSpeed[2] +
-             *(float *)(iVar1 + 0x10) * this->m_moveSpeed[0] +
-             *(float *)(iVar1 + 0x14) * this->m_moveSpeed[1] <= (float)0.10000000149011612)) {
-            local_14 = *(float *)(iVar1 + 0x18) * this->m_moveSpeed[2] +
-                       this->m_moveSpeed[0] * *(float *)(iVar1 + 0x10) +
-                       *(float *)(iVar1 + 0x14) * this->m_moveSpeed[1];
-          }
-          local_18 = (*(float*)&this->pad_950[8]) - local_14 * gBranchDraft_c0fd50;
-          (*(float*)&this->pad_950[8]) = local_18;
-          (gta_missing_at(0x704ee7, "unwritten call in bulk reconstruction"));
+            if ((float)6.2831854820251465 < (*(float*)&this->pad_950[8])) {
+                (*(float*)&this->pad_950[8]) = (*(float*)&this->pad_950[8]) - (float)6.2831854820251465;
+            }
+            iVar1 = (*(int*)&this->m_matrix);
+            if (*(float*)(iVar1 + 0x18) * this->m_moveSpeed[2] +
+                    this->m_moveSpeed[0] * *(float*)(iVar1 + 0x10) +
+                    *(float*)(iVar1 + 0x14) * this->m_moveSpeed[1] <=
+                (float)0.10000000149011612) {
+                local_14 = *(float*)(iVar1 + 0x18) * this->m_moveSpeed[2] +
+                           this->m_moveSpeed[0] * *(float*)(iVar1 + 0x10) +
+                           *(float*)(iVar1 + 0x14) * this->m_moveSpeed[1];
+            } else {
+                local_14 = 0.1f;
+            }
+            bVar2 = (float)0.0 <= local_14;
+            local_14 = 0.0;
+            if ((bVar2) &&
+                (local_14 = 0.1f,
+                 *(float*)(iVar1 + 0x18) * this->m_moveSpeed[2] +
+                         *(float*)(iVar1 + 0x10) * this->m_moveSpeed[0] +
+                         *(float*)(iVar1 + 0x14) * this->m_moveSpeed[1] <=
+                     (float)0.10000000149011612)) {
+                local_14 = *(float*)(iVar1 + 0x18) * this->m_moveSpeed[2] +
+                           this->m_moveSpeed[0] * *(float*)(iVar1 + 0x10) +
+                           *(float*)(iVar1 + 0x14) * this->m_moveSpeed[1];
+            }
+            local_18 = (*(float*)&this->pad_950[8]) - local_14 * gBranchDraft_c0fd50;
+            (*(float*)&this->pad_950[8]) = local_18;
+            (gta_missing_at(0x704ee7, "unwritten call in bulk reconstruction"));
         }
         ((CBranchBulkCall_5b1130*)(local_6c))->Call();
         return;
@@ -349,39 +348,39 @@ void CTrailer::PreRender() {
     }
 }
 
-extern double gCastDraft_8a1dd0; // 0x8a1dd0
-extern double gCastDraft_8a62b0; // 0x8a62b0
-extern unsigned int gCastDraft_b12818; // 0xb12818
-void * CastBulkCall_5b3320(float *, float *, float *); // 0x5b3320
+extern double gCastDraft_8a1dd0;                   // 0x8a1dd0
+extern double gCastDraft_8a62b0;                   // 0x8a62b0
+extern unsigned int gCastDraft_b12818;             // 0xb12818
+void* CastBulkCall_5b3320(float*, float*, float*); // 0x5b3320
 
 // Field offsets follow the original object layout.
 class CCastBulkView_703db0 {
 public:
-    unsigned int Func_704f10(unsigned int *param_2, char param_3, int unused0);
+    unsigned int Func_704f10(unsigned int* param_2, char param_3, int unused0);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x14];
-    void *field_14;       // +0x14
+    void* field_14; // +0x14
     char pad_18[0xa];
-    short field_22;       // +0x22
+    short field_22; // +0x22
     char pad_24[0x874];
-    float field_898;      // +0x898
+    float field_898; // +0x898
 };
 
 // 0x704f10
-unsigned int CCastBulkView_703db0::Func_704f10(unsigned int *param_2, char param_3, int unused0) {
+unsigned int CCastBulkView_703db0::Func_704f10(unsigned int* param_2, char param_3, int unused0) {
     int param_1 = (intptr_t)this;
-    unsigned int *puVar1;
-    unsigned char local_10 [12];
+    unsigned int* puVar1;
+    unsigned char local_10[12];
 
     if (((param_3 == '\0') && (this->field_22 != 0x25e)) &&
-       (this->field_22 != 0x25f)) {
-      return 0;
+        (this->field_22 != 0x25f)) {
+        return 0;
     }
     *param_2 = 0;
-    param_2[1] = *(float *)(*(int *)((&gCastDraft_b12818)[this->field_22] + 0x14) + 4) -
+    param_2[1] = *(float*)(*(int*)((&gCastDraft_b12818)[this->field_22] + 0x14) + 4) -
                  (float)-0.05000000074505806;
     param_2[2] = (float)0.5 - this->field_898;
-    puVar1 = reinterpret_cast<unsigned int *>(CastBulkCall_5b3320((float *)(local_10), (float *)(this->field_14), (float *)(param_2)));
+    puVar1 = reinterpret_cast<unsigned int*>(CastBulkCall_5b3320((float*)(local_10), (float*)(this->field_14), (float*)(param_2)));
     *param_2 = *puVar1;
     param_2[1] = puVar1[1];
     param_2[2] = puVar1[2];
@@ -389,15 +388,33 @@ unsigned int CCastBulkView_703db0::Func_704f10(unsigned int *param_2, char param
 }
 
 // Thiscall shims for the 0x704fa0 callees (ecx = object).
-class CThisCall_553850 { public: void Call(); };          // 0x553850
-class CThisCall_5537f0 { public: void Call(); };          // 0x5537f0
-class CThisCall_71a2c0 { public: void Call(char a, char b); }; // 0x71a2c0
-class CThisCall_4259e0 { public: void Call(void* v); };   // 0x4259e0
-class CThisCall_6ddb50 { public: void Call(); };          // 0x6ddb50
-class CThisCall_5b1f00 { public: void Call(float a); };   // 0x5b1f00
+class CThisCall_553850 {
+public:
+    void Call();
+}; // 0x553850
+class CThisCall_5537f0 {
+public:
+    void Call();
+}; // 0x5537f0
+class CThisCall_71a2c0 {
+public:
+    void Call(char a, char b);
+}; // 0x71a2c0
+class CThisCall_4259e0 {
+public:
+    void Call(void* v);
+}; // 0x4259e0
+class CThisCall_6ddb50 {
+public:
+    void Call();
+}; // 0x6ddb50
+class CThisCall_5b1f00 {
+public:
+    void Call(float a);
+}; // 0x5b1f00
 float Func_8547ea(); // 0x8547ea (x87 args: st0 = other->+0x14->+0x14, st1 = -(other->+0x14->+0x10))
 
-typedef bool (__thiscall *VSlotFn_704fa0)(void* self, void* v, int flag, void* who);
+typedef bool(__thiscall* VSlotFn_704fa0)(void* self, void* v, int flag, void* who);
 static VSlotFn_704fa0 VSlot_704fa0(void* obj, int off) { return *(VSlotFn_704fa0*)(*(char**)obj + off); }
 
 // 0x704fa0
@@ -466,12 +483,27 @@ CTrailer::CTrailer(int model, int createdBy) : CAutomobile(model, createdBy, fal
 }
 
 // Shims for the 0x705160 callees (thiscall unless noted; names unknown).
-class CThisCall_6db560 { public: int Call(void* a, int b); };     // 0x6db560 (ProcessEntityCollision)
-class CThisCall_560570 { public: void Call(); };                  // 0x560570
-class CThisCall_5600f0 { public: void Call(void* a); };           // 0x5600f0
-class CThisCall_545010 { public: unsigned int Call(int a, void* b, void* c, int d); }; // 0x545010 (4-arg form)
-class CThisCall_404b30 { public: float* Call(); };                // 0x404b30
-void __fastcall Func_41aa00(void* dst, int, void* src); // 0x41aa00 CColPoint::operator= (ret 4)
+class CThisCall_6db560 {
+public:
+    int Call(void* a, int b);
+}; // 0x6db560 (ProcessEntityCollision)
+class CThisCall_560570 {
+public:
+    void Call();
+}; // 0x560570
+class CThisCall_5600f0 {
+public:
+    void Call(void* a);
+}; // 0x5600f0
+class CThisCall_545010 {
+public:
+    unsigned int Call(int a, void* b, void* c, int d);
+}; // 0x545010 (4-arg form)
+class CThisCall_404b30 {
+public:
+    float* Call();
+}; // 0x404b30
+void __fastcall Func_41aa00(void* dst, int, void* src);                                                             // 0x41aa00 CColPoint::operator= (ret 4)
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140 cdecl
 
 // 0x705160
@@ -507,7 +539,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
     }
     if ((*(int*)&other->m_matrix) == 0) {
         ((CThisCall_560570*)other)->Call();
-        ((CThisCall_5600f0*)((char*)other + 0x4))->Call((*(void **)&other->m_matrix));
+        ((CThisCall_5600f0*)((char*)other + 0x4))->Call((*(void**)&other->m_matrix));
     }
     int local_18 = (*(int*)&this->m_matrix);
     int local_c = (*(int*)&other->m_matrix);
@@ -522,15 +554,15 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
     } else {
         // first loop: the four contact points against this->+0x7d4..0x7e0
         float* f7d4 = (float*)((char*)this + 0x7d4);
-        char* cp = local_144;                              // 0x2c per contact point
-        char* src = (char*)this + 0x72c;                  // 0x2c per source point
-        float* dst = (float*)((char*)this + 0x8f8);       // 3 floats per point
-        int* slot = (int*)((char*)this + 0x8e8);           // one slot per point
+        char* cp = local_144;                       // 0x2c per contact point
+        char* src = (char*)this + 0x72c;            // 0x2c per source point
+        float* dst = (float*)((char*)this + 0x8f8); // 3 floats per point
+        int* slot = (int*)((char*)this + 0x8e8);    // one slot per point
         for (int i = 0; i < 4; i++) {
             float v = local_3c[i];
             if (v < 1.0f && v < f7d4[i]) {
                 local_14++;
-                f7d4[i] = v;  // decomp shows an int store here; kept as float, check
+                f7d4[i] = v; // decomp shows an int store here; kept as float, check
                 Func_41aa00(src - 0x8, 0, cp);
                 *((unsigned char*)this + 0x574 + i) = src[0x1d];
                 bVar6 = *((unsigned char*)other + 0x36) & 7;
@@ -593,22 +625,25 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
 
 // ---- Drafts (0x704110, 0x704290, 0x704800). Placeholders where names are unknown. ----
 
-extern "C" float g_8a1f80;   // 0x8a1f80 (radius passed to 0x57dc80)
-extern float g_94b4e8;       // 0x94b4e8
-extern float g_94b4f4;       // 0x94b4f4
-extern float g_94b4f8;       // 0x94b4f8
-extern double g_8a1df8;      // 0x8a1df8
-extern double g_8a1de8;      // 0x8a1de8
-extern double g_8a1dd0_d;    // 0x8a1dd0 (double view, same address as gTypedDraft_8a1dd0)
+extern "C" float g_8a1f80; // 0x8a1f80 (radius passed to 0x57dc80)
+extern float g_94b4e8;     // 0x94b4e8
+extern float g_94b4f4;     // 0x94b4f4
+extern float g_94b4f8;     // 0x94b4f8
+extern double g_8a1df8;    // 0x8a1df8
+extern double g_8a1de8;    // 0x8a1de8
+extern double g_8a1dd0_d;  // 0x8a1dd0 (double view, same address as gTypedDraft_8a1dd0)
 
 // (redeclaration of Func_545010 dropped: stubbed above)
-void __fastcall Func_4d2040(void* mi, int, int idx, float* out, int zero); // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
-unsigned int Func_778660(int size, int zero);           // 0x778660
-float __fastcall Func_6ce0b0(void* mi, int, int front); // 0x6ce0b0 the front / rear wheel size (ret 4)
-void* Func_826dc0(unsigned int* list, int node, int mode); // 0x826dc0
-char Func_45dd80(void* ent);                            // 0x45dd80
+void __fastcall Func_4d2040(void* mi, int, int idx, float* out, int zero);                                                                          // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
+unsigned int Func_778660(int size, int zero);                                                                                                       // 0x778660
+float __fastcall Func_6ce0b0(void* mi, int, int front);                                                                                             // 0x6ce0b0 the front / rear wheel size (ret 4)
+void* Func_826dc0(unsigned int* list, int node, int mode);                                                                                          // 0x826dc0
+char Func_45dd80(void* ent);                                                                                                                        // 0x45dd80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-class CDraftCall_6de250 { public: void Call(); }; // 0x6de250
+class CDraftCall_6de250 {
+public:
+    void Call();
+}; // 0x6de250
 
 // 0x704110
 void CBranchBulkCall_704110::Call() {
@@ -629,7 +664,7 @@ void CBranchBulkCall_704110::Call() {
 
     a.x = a.y = a.z = 0.0f;
     b.x = b.y = b.z = 0.0f;
-    cVar2 = ((char (__fastcall*)(CVector*, int, void*))(*(void***)param_1)[0xec / 4])(&a, 0, param_1);
+    cVar2 = ((char(__fastcall*)(CVector*, int, void*))(*(void***)param_1)[0xec / 4])(&a, 0, param_1);
     if (cVar2 == 0) return;
 
     FindObjectsInRange_57dc80(&a, g_8a1f80, true, local_8, 0x10, local_70, false, true, false, false, false);
@@ -638,7 +673,7 @@ void CBranchBulkCall_704110::Call() {
         do {
             piVar1 = (int*)local_70[sVar3];
             if (piVar1 != param_1 &&
-                (cVar2 = ((char (__fastcall*)(CVector*, int, void*))(*(void***)piVar1)[0xf0 / 4])(&b, 0, param_1), cVar2 != 0)) {
+                (cVar2 = ((char(__fastcall*)(CVector*, int, void*))(*(void***)piVar1)[0xf0 / 4])(&b, 0, param_1), cVar2 != 0)) {
                 d.x = a.x - b.x;
                 d.y = a.y - b.y;
                 d.z = a.z - b.z;
@@ -646,7 +681,7 @@ void CBranchBulkCall_704110::Call() {
                 float dist = sqrtf(dist2);
                 float absz = d.z < 0.0f ? -d.z : d.z;
                 if (dist < g_94b4f4 && absz < g_94b4f8) {
-                    ((void (__thiscall*)(void*, int*, int))(*(void***)param_1)[0xf4 / 4])(param_1, piVar1, 0);
+                    ((void(__thiscall*)(void*, int*, int))(*(void***)param_1)[0xf4 / 4])(param_1, piVar1, 0);
                     return;
                 }
             }
@@ -772,8 +807,9 @@ void CTrailer::Func_704290() {
             ((*(float*)(iVar11 + 0x24) + *(float*)(iVar11 + 4) < 0 ? -(*(float*)(iVar11 + 0x24) + *(float*)(iVar11 + 4)) : (*(float*)(iVar11 + 0x24) + *(float*)(iVar11 + 4))) * (float)gTypedDraft_8a1dd0 +
              (ay < 0 ? -ay : ay));
     fVar4 = (this->m_aSuspensionSpringLength[0] *
-             (1.0f - fVar3 / (*(float*)((*(int*)&param_1->m_pHandlingData) + 0xac) * (float)g_8a1de8))
-             - fz) + *(float*)(info + 0x40) * (float)gTypedDraft_8a1dd0;
+                 (1.0f - fVar3 / (*(float*)((*(int*)&param_1->m_pHandlingData) + 0xac) * (float)g_8a1de8)) -
+             fz) +
+            *(float*)(info + 0x40) * (float)gTypedDraft_8a1dd0;
     this->m_fFrontHeightAboveRoad = fVar4;
     this->m_fRearHeightAboveRoad = fVar4;
     fVar1 = *(float*)(*(int*)(blk + 0x10) + 0x88);

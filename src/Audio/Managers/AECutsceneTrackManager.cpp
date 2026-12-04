@@ -20,7 +20,10 @@ void CAECutsceneTrackManager::StopCutsceneTrack() {
 // 0x4e6720
 bool CAECutsceneTrackManager::IsCutsceneTrackActive() {
     // Matching: retain the original byte return without clearing the upper EAX bits.
-    union { char value; bool active; } result;
+    union {
+        char value;
+        bool active;
+    } result;
     result.value = m_nStatus != 8;
     return result.active;
 }
@@ -28,20 +31,20 @@ bool CAECutsceneTrackManager::IsCutsceneTrackActive() {
 // 0x4e6730
 char CAECutsceneTrackManager::GetCutsceneTrackStatus() {
     switch (m_nStatus) {
-    case 0:
-    case 1:
-        return 1;
-    case 2:
-        return 2;
-    case 3:
-        return 3;
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-        return 4;
-    default:
-        return 0;
+        case 0:
+        case 1:
+            return 1;
+        case 2:
+            return 2;
+        case 3:
+            return 3;
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+            return 4;
+        default:
+            return 0;
     }
 }
 
@@ -71,46 +74,46 @@ void CAECutsceneTrackManager::Service(int streamState) {
     this->m_nTrackLengthMs = AEAudioHardware.GetTrackLengthMs();
     this->m_nPlayingTrackId = AEAudioHardware.GetPlayingTrackID();
     switch (st) {
-    case 0:
-        AEAudioHardware.PlayTrack(this->m_nTrackId, -1, this->m_nStartPosition, d[0x1c], 0, 0);
-        st = 1;
-        return;
-    case 1:
-        if (this->m_nTrackPlayTime == -2)
-            st = 2;
-        return;
-    case 2:
-        if (d[0]) {
-            StartTrackPlayback();
-            st = 3;
-            d[0] = 0;
-        }
-        return;
-    case 4:
-    case 6:
-        AEAudioHardware.StopTrack();
-        st = 7;
-        return;
-    case 5:
-        AEAudioHardware.StopSound((*(short*)&this->m_nAudioChannel), 0);
-        st = 6;
-        return;
-    case 7: {
-        int s = this->m_nTrackPlayTime;
-        if (s != -6) {
-            if (s == -2 || s == -7)
-                AEAudioHardware.StopTrack();
+        case 0:
+            AEAudioHardware.PlayTrack(this->m_nTrackId, -1, this->m_nStartPosition, d[0x1c], 0, 0);
+            st = 1;
             return;
-        }
-        break;
-    }
-    case 3:
-        CheckForPause();
-        if (this->m_nTrackPlayTime != -6)
+        case 1:
+            if (this->m_nTrackPlayTime == -2)
+                st = 2;
             return;
-        break;
-    default:
-        return;
+        case 2:
+            if (d[0]) {
+                StartTrackPlayback();
+                st = 3;
+                d[0] = 0;
+            }
+            return;
+        case 4:
+        case 6:
+            AEAudioHardware.StopTrack();
+            st = 7;
+            return;
+        case 5:
+            AEAudioHardware.StopSound((*(short*)&this->m_nAudioChannel), 0);
+            st = 6;
+            return;
+        case 7: {
+            int s = this->m_nTrackPlayTime;
+            if (s != -6) {
+                if (s == -2 || s == -7)
+                    AEAudioHardware.StopTrack();
+                return;
+            }
+            break;
+        }
+        case 3:
+            CheckForPause();
+            if (this->m_nTrackPlayTime != -6)
+                return;
+            break;
+        default:
+            return;
     }
     st = 8;
 }
@@ -130,45 +133,45 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(int track, int wait) {
         this->m_nTrackLengthMs = AEAudioHardware.GetTrackLengthMs();
         this->m_nPlayingTrackId = AEAudioHardware.GetPlayingTrackID();
         switch (st) {
-        case 0:
-            AEAudioHardware.PlayTrack(this->m_nTrackId, -1, this->m_nStartPosition, ((char*)this)[0x1c], 0, 0);
-            this->m_nStatus = 1;
-            break;
-        case 1:
-            if (this->m_nTrackPlayTime == -2)
-                this->m_nStatus = 2;
-            break;
-        case 2:
-            if (((char*)this)[0]) {
-                StartTrackPlayback();
-                this->m_nStatus = 3;
-                ((char*)this)[0] = 0;
-            }
-            break;
-        case 4:
-        case 6:
-            AEAudioHardware.StopTrack();
-            st = 7;
-            break;
-        case 5:
-            AEAudioHardware.StopSound((*(short*)&this->m_nAudioChannel), 0);
-            this->m_nStatus = 6;
-            break;
-        case 7:
-            if (this->m_nTrackPlayTime != -6) {
-                if (this->m_nTrackPlayTime == -2 || this->m_nTrackPlayTime == -7)
-                    AEAudioHardware.StopTrack();
+            case 0:
+                AEAudioHardware.PlayTrack(this->m_nTrackId, -1, this->m_nStartPosition, ((char*)this)[0x1c], 0, 0);
+                this->m_nStatus = 1;
                 break;
-            }
-            this->m_nStatus = 8;
-            break;
-        case 3:
-            CheckForPause();
-            if (this->m_nTrackPlayTime == -6)
+            case 1:
+                if (this->m_nTrackPlayTime == -2)
+                    this->m_nStatus = 2;
+                break;
+            case 2:
+                if (((char*)this)[0]) {
+                    StartTrackPlayback();
+                    this->m_nStatus = 3;
+                    ((char*)this)[0] = 0;
+                }
+                break;
+            case 4:
+            case 6:
+                AEAudioHardware.StopTrack();
+                st = 7;
+                break;
+            case 5:
+                AEAudioHardware.StopSound((*(short*)&this->m_nAudioChannel), 0);
+                this->m_nStatus = 6;
+                break;
+            case 7:
+                if (this->m_nTrackPlayTime != -6) {
+                    if (this->m_nTrackPlayTime == -2 || this->m_nTrackPlayTime == -7)
+                        AEAudioHardware.StopTrack();
+                    break;
+                }
                 this->m_nStatus = 8;
-            break;
-        default:
-            break;
+                break;
+            case 3:
+                CheckForPause();
+                if (this->m_nTrackPlayTime == -6)
+                    this->m_nStatus = 8;
+                break;
+            default:
+                break;
         }
         AEAudioHardware.Service();
     } while (st != 2);

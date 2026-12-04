@@ -43,7 +43,7 @@ public:
     void Func_467e80(int a0, char a1);
     void Func_467f10(int a0, char a1);
     void Func_4681f0(char a0);
-    int field_0; // +0x0
+    int field_0;        // +0x0
     PoolFlags* field_4; // +0x4
     char pad_8[0x14];
     int field_1c; // +0x1c
@@ -87,21 +87,24 @@ public:
 // flags 0xabadd8) per frame within 90 m get a block across the road (two around a median, or one spanning
 // to a matching node within 30 m with no line-of-sight hit); then one of the 16 queued blocks (0xabb448,
 // 0x1c each) is placed once the player is back within 90 m
-extern int      gNumRoadBlockNodes_abaf20;  // 0xabaf20
-extern unsigned gRoadBlockNodes[];   // 0xabaf30 (area | index << 16)
-extern char     gRoadBlockDone[0x145]; // 0xabadd8
-extern char     gRoadBlocksActive;   // 0xabaf24
-struct CQueuedRoadBlock_467 { CVector a, b; char used, armed, flag, pad; };
-extern CQueuedRoadBlock_467 gQueuedRoadBlocks_abb448[16]; // 0xabb448
-extern char*    gPathNodes[];           // 0x9e7294 (ThePaths +0x804)
-extern unsigned gFrameCounter;          // 0xc0fd40
-char* FindPlayerWanted(int player);     // 0x560f00
-char* FindPlayerVehicle_560da0(int player, bool b); // 0x560da0
-CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+extern int gNumRoadBlockNodes_abaf20; // 0xabaf20
+extern unsigned gRoadBlockNodes[];    // 0xabaf30 (area | index << 16)
+extern char gRoadBlockDone[0x145];    // 0xabadd8
+extern char gRoadBlocksActive;        // 0xabaf24
+struct CQueuedRoadBlock_467 {
+    CVector a, b;
+    char used, armed, flag, pad;
+};
+extern CQueuedRoadBlock_467 gQueuedRoadBlocks_abb448[16];                 // 0xabb448
+extern char* gPathNodes[];                                                // 0x9e7294 (ThePaths +0x804)
+extern unsigned gFrameCounter;                                            // 0xc0fd40
+char* FindPlayerWanted(int player);                                       // 0x560f00
+char* FindPlayerVehicle_560da0(int player, bool b);                       // 0x560da0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player);                // 0x560ce0
 bool GetRoadBlockNodeInfo_467(unsigned node, float* width, CVector* dir); // 0x4658c0
-void CreateRoadBlockBetween_467(CVector a, CVector b, char flag); // 0x466360
+void CreateRoadBlockBetween_467(CVector a, CVector b, char flag);         // 0x466360
 bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, void** hit, bool a4, bool a5, bool a6,
-                            bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90
+                        bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90
 
 static CVector Add_467(const CVector& p, const CVector& d, float s) {
     CVector r;
@@ -111,20 +114,20 @@ static CVector Add_467(const CVector& p, const CVector& d, float s) {
     return r;
 }
 
-extern unsigned char gStreamingInfo_95c8b0[]; // 0x95c8b0
-extern CBaseModelInfo* gModelInfos_b12818[]; // 0xb12818
-extern unsigned int gTimeMs_c0fd74; // 0xc0fd74
-extern unsigned short gRoadBlockBarrelModel_93fe08; // 0x93fe08
+extern unsigned char gStreamingInfo_95c8b0[];        // 0x95c8b0
+extern CBaseModelInfo* gModelInfos_b12818[];         // 0xb12818
+extern unsigned int gTimeMs_c0fd74;                  // 0xc0fd74
+extern unsigned short gRoadBlockBarrelModel_93fe08;  // 0x93fe08
 extern unsigned short gRoadBlockBarrierModel_93fe04; // 0x93fe04
-extern short gNumTempObjects_c41b10; // 0xc41b10
-extern CFireMgr gFireMgr_bc9770; // 0xbc9770
+extern short gNumTempObjects_c41b10;                 // 0xc41b10
+extern CFireMgr gFireMgr_bc9770;                     // 0xbc9770
 
 extern const double g_8a1dd0; // 0x8a1dd0
-extern const float g_8a1d68; // 0x8a1d68
+extern const float g_8a1d68;  // 0x8a1d68
 extern const double g_8a1df8; // 0x8a1df8
 extern const double g_8a1f70; // 0x8a1f70
 extern const double g_8a1fc0; // 0x8a1fc0
-extern const float g_8a3610; // 0x8a3610
+extern const float g_8a3610;  // 0x8a3610
 extern const double g_8a1eb8; // 0x8a1eb8
 extern const double g_8a3600; // 0x8a3600
 extern const double g_8a3608; // 0x8a3608
@@ -134,16 +137,16 @@ extern const double g_8a2248; // 0x8a2248
 extern const double g_8a23c8; // 0x8a23c8
 extern const double g_8a1cf8; // 0x8a1cf8
 extern const double g_8a35f0; // 0x8a35f0
-extern const float g_8a35f8; // 0x8a35f8
+extern const float g_8a35f8;  // 0x8a35f8
 extern const double g_8a1f28; // 0x8a1f28
 extern const double g_8a1e28; // 0x8a1e28
 
-int ChoosePoliceCarModel_407ef0(int a0); // 0x407ef0
-int ChooseGangCarModel_6322b0(); // 0x6322b0
-bool IsAreaClearForRoadBlock_465a30(CVector a, CVector b); // 0x465a30
-void* VehicleOpNew_71d270(unsigned int size); // 0x71d270
-void Func_4314d0(void* veh); // 0x4314d0
-void Func_767200(void* rwObj, int a1); // 0x767200
+int ChoosePoliceCarModel_407ef0(int a0);                                                  // 0x407ef0
+int ChooseGangCarModel_6322b0();                                                          // 0x6322b0
+bool IsAreaClearForRoadBlock_465a30(CVector a, CVector b);                                // 0x465a30
+void* VehicleOpNew_71d270(unsigned int size);                                             // 0x71d270
+void Func_4314d0(void* veh);                                                              // 0x4314d0
+void Func_767200(void* rwObj, int a1);                                                    // 0x767200
 float FindGroundZFor3DCoord_582a50(float x, float y, float z, char* found, void* entity); // 0x582a50
 
 // 0x466360
@@ -208,7 +211,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
         }
     }
 
-    float* colBox = (*(float **)&gModelInfos_b12818[modelId]->m_pColModel);
+    float* colBox = (*(float**)&gModelInfos_b12818[modelId]->m_pColModel);
     CVector bbMin, bbMax;
     bbMin.x = colBox[0];
     bbMin.y = colBox[1];
@@ -326,19 +329,19 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     CAutomobile* veh = mem ? (CAutomobile*)((CAutoHelper_466292*)mem)->Ctor_6def80(modelId, 1, true) : 0;
                     veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
 
-                    typedef float (__thiscall *GetHeightFn)(void*);
+                    typedef float(__thiscall * GetHeightFn)(void*);
                     float heightAboveRoad = ((GetHeightFn)(*(void***)veh)[0xd4 / 4])(veh);
                     mat.pos.z += (float)(heightAboveRoad - g_8a23c8);
 
                     ((CMatrix*)((char*)veh + 0x14))->Func_5b1e10(&mat);
                     veh->AutomobileSetup();
-                    typedef void (__thiscall *Vfunc10Fn)(void*, int);
+                    typedef void(__thiscall * Vfunc10Fn)(void*, int);
                     ((Vfunc10Fn)(*(void***)veh)[0x10 / 4])(veh, 0);
 
                     void* rwObj = veh->m_rwObject;
                     if (rwObj) {
                         float* rwMat = (float*)(*(int*)((char*)rwObj + 4) + 0x10);
-                        CMatrix* entMat = (*(CMatrix **)&veh->m_matrix);
+                        CMatrix* entMat = (*(CMatrix**)&veh->m_matrix);
                         if (!entMat) {
                             ((CPlaceable*)veh)->UpdateRwMatrix(rwMat);
                         } else {
@@ -365,16 +368,16 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         if (r == 0) {
                             veh->Func_6d03f0(1);
                         } else {
-                            typedef void (__thiscall *VfuncA8Fn)(void*, int, int, int, int);
+                            typedef void(__thiscall * VfuncA8Fn)(void*, int, int, int, int);
                             ((VfuncA8Fn)(*(void***)veh)[0xa8 / 4])(veh, 1, 1, 1, 1);
                             (*(int*)&veh->pad_4d4[4]) += 1000000;
                             onFire = true;
                         }
                     }
 
-                    CMatrix* vMat = (*(CMatrix **)&veh->m_matrix);
+                    CMatrix* vMat = (*(CMatrix**)&veh->m_matrix);
                     if (vMat->at.z <= (float)g_8a35f0) {
-                        typedef void (__thiscall *DtorFn)(void*, int);
+                        typedef void(__thiscall * DtorFn)(void*, int);
                         ((DtorFn)(*(void***)veh)[0])(veh, 1);
                     } else {
                         Func_767200(veh->m_rwObject, 0);
@@ -387,13 +390,11 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                             CVector* vPos = vMat ? &vMat->pos : (CVector*)((char*)veh + 4);
                             CVector pTmp;
                             CVector* pp = FindPlayerCoors_560ce0(&pTmp, -1);
-                            float sideDot = vMat->right.x * (vPos->x - pp->x)
-                                          + vMat->right.y * (vPos->y - pp->y)
-                                          + vMat->right.z * (vPos->z - pp->z);
+                            float sideDot = vMat->right.x * (vPos->x - pp->x) + vMat->right.y * (vPos->y - pp->y) + vMat->right.z * (vPos->z - pp->z);
                             (*(unsigned char*)&veh->pad_4a9[4]) = (sideDot >= 0.0f) ? 1 : 0;
                         } else {
                             (*(unsigned char*)&veh->pad_4a9[4]) = 2;
-                            typedef void (__thiscall *OpenDoorFn)(void*, int, int, int, float, int);
+                            typedef void(__thiscall * OpenDoorFn)(void*, int, int, int, float, int);
                             int node2 = ((CAutoHelper_466292*)veh)->GetDoorNode_6f5a40(2);
                             if (*(int*)((char*)veh + (node2 + 0x192) * 4) != 0) {
                                 ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node2, 2, 1.0f, 1);
@@ -417,7 +418,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                 } else {
                     CObject* obj = new CObject(gRoadBlockBarrelModel_93fe08, true);
                     ((CMatrix*)((char*)obj + 0x14))->Func_5b1e10(&mat);
-                    CMatrix* oMat = (*(CMatrix **)&obj->m_matrix);
+                    CMatrix* oMat = (*(CMatrix**)&obj->m_matrix);
                     if (!oMat) {
                         obj->m_placement.x = mat.pos.x;
                         obj->m_placement.y = mat.pos.y;
@@ -425,14 +426,14 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     } else {
                         oMat->pos = mat.pos;
                     }
-                    typedef void (__thiscall *Vfunc10Fn)(void*, int);
+                    typedef void(__thiscall * Vfunc10Fn)(void*, int);
                     ((Vfunc10Fn)(*(void***)obj)[0x10 / 4])(obj, 0);
                     ++gNumTempObjects_c41b10;
                     obj->m_objectType = 3;
                     (*(unsigned int*)&obj->m_removalTime) = gTimeMs_c0fd74 + 600000;
                     WorldAdd((CEntity*)obj);
                     gFireMgr_bc9770.StartFire((char*)obj, 0, g_8a35f8, 1, 60000, 2);
-                    char* fire = (*(char **)&obj->m_fire);
+                    char* fire = (*(char**)&obj->m_fire);
                     if (fire) {
                         *(unsigned char*)(fire + 0x21) = 0x5c;
                     }
@@ -443,7 +444,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
     if (!flag) {
         unsigned int barrierModel = gRoadBlockBarrierModel_93fe04;
-        float* bCol = (*(float **)&gModelInfos_b12818[barrierModel]->m_pColModel);
+        float* bCol = (*(float**)&gModelInfos_b12818[barrierModel]->m_pColModel);
         bbMin.x = bCol[0];
         bbMin.y = bCol[1];
         bbMin.z = bCol[2];
@@ -477,8 +478,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
             mat.SetTranslateOnly(
                 perp.x * perpOff + a.x + posAlong * dir.x,
                 perp.y * perpOff + a.y + posAlong * dir.y,
-                perp.z * perpOff + a.z + posAlong * dir.z
-            );
+                perp.z * perpOff + a.z + posAlong * dir.z);
             mat.pos.x += (float)(rand() & 0xf) * (float)g_8a1e28;
             mat.pos.y += (float)(rand() & 0xf) * (float)g_8a1e28;
 
@@ -502,7 +502,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                 if (IsAreaClearForRoadBlock_465a30(worldMin, worldMax)) {
                     CObject* obj = new CObject(barrierModel, true);
                     ((CMatrix*)((char*)obj + 0x14))->Func_5b1e10(&mat);
-                    CMatrix* oMat = (*(CMatrix **)&obj->m_matrix);
+                    CMatrix* oMat = (*(CMatrix**)&obj->m_matrix);
                     if (!oMat) {
                         obj->m_placement.x = mat.pos.x;
                         obj->m_placement.y = mat.pos.y;
@@ -702,9 +702,15 @@ void CUnk_466292_2::Func_467ee0(int a0, char a1) {
 // 0x467f10
 void CUnk_466292::Func_467f10(int a0, char a1) { field_4[a0].id = a1; }
 
-struct CRoute100_467 { char d[100]; };
-struct CRoute24_468 { char d[0x24]; };
-struct CRoute420_468 { char d[0x1a4]; };
+struct CRoute100_467 {
+    char d[100];
+};
+struct CRoute24_468 {
+    char d[0x24];
+};
+struct CRoute420_468 {
+    char d[0x1a4];
+};
 // 0x467f30 target: ?New@?$ObjectPool@UCRoute100_467@@@@QAEPAUCRoute100_467@@XZ
 
 // 0x467f90
@@ -749,10 +755,13 @@ void* Func_468180() { return ((ObjectPool<CRoute24_468>*)g_c018d0)->New(); }
 void Func_468190(int route) { ((ObjectPool<CRoute24_468>*)g_c018d0)->Delete((CRoute24_468*)route); }
 
 // 0x4681d0
-void CUnk_466292_3::Func_4681d0(float a0, float a1, float a2) { field_0 = a0; field_4 = a1; field_8 = a2; }
+void CUnk_466292_3::Func_4681d0(float a0, float a1, float a2) {
+    field_0 = a0;
+    field_4 = a1;
+    field_8 = a2;
+}
 
 extern float gTimeStep_c0fd4c; // 0xc0fd4c
-
 
 // 0x4681f0
 void CUnk_466292::Func_4681f0(char a0) { field_cf0 = a0; }
@@ -770,15 +779,20 @@ unsigned GetRealFrameMilliseconds() {
     return (unsigned)(gTimeStep_c0fd4c / 50.0 * 1000.0);
 }
 
-
 // 0x4682d0
 void CUnk_466292_4::Func_4682d0(int a0, char a1) { field_4[a0].field_0 = a1; }
 
 // 0x4682f0
-CUnk_466292* Func_4682f0(CUnk_466292* p0, CUnk_466292* p1) { p0->field_0 = p1->field_0; return p1; }
+CUnk_466292* Func_4682f0(CUnk_466292* p0, CUnk_466292* p1) {
+    p0->field_0 = p1->field_0;
+    return p1;
+}
 
 // 0x468300
-CUnk_466292_2* Func_468300(CUnk_466292_2* p0, CUnk_466292_2* p1) { p0->field_0 = p1->field_0; return p1; }
+CUnk_466292_2* Func_468300(CUnk_466292_2* p0, CUnk_466292_2* p1) {
+    p0->field_0 = p1->field_0;
+    return p1;
+}
 
 // 0x468320
 int ReadScriptInt(char** cursor) {
@@ -825,12 +839,12 @@ void CUnk_466292::Func_468390(char a0) {
 void CUnk_466292::Func_4683b0(float a0) { field_24 = a0; }
 
 // ---- decision maker (see 0x46a130, 0x5dcab0)
-struct CDecision_5dcab0 {          // 0x3c bytes
-    CDecision_5dcab0();           // 0x6205d0
-    void Reset();                 // 0x61c830
+struct CDecision_5dcab0 { // 0x3c bytes
+    CDecision_5dcab0();   // 0x6205d0
+    void Reset();         // 0x61c830
     char data[0x3c];
 };
-struct CDecisionMaker_46a130 {    // 41 decisions
+struct CDecisionMaker_46a130 { // 41 decisions
     CDecisionMaker_46a130();
     ~CDecisionMaker_46a130();
     void Reset(); // 0x4683d0
@@ -883,7 +897,6 @@ void CTaskComplexSequence::SetClosed(char closed) {
     field_38 = closed;
 }
 
-
 // 0x468550
 CTaskSimpleFinishBrain::CTaskSimpleFinishBrain() {}
 
@@ -898,17 +911,15 @@ int CTaskSimpleFinishBrain::GetTaskType() { return 1801; }
 
 // 0x4685e0 target: ??_GCTaskSimpleFinishBrain@@UAEPAXI@Z
 
-
-
 // Field offsets follow the original object layout.
 class CBulkView_466292 {
 public:
-    void Func_468210(unsigned char *param_2);
+    void Func_468210(unsigned char* param_2);
 };
 
 // 0x468210
-void CBulkView_466292::Func_468210(unsigned char *param_2) {
-    unsigned char *param_1 = (unsigned char *)this;
+void CBulkView_466292::Func_468210(unsigned char* param_2) {
+    unsigned char* param_1 = (unsigned char*)this;
     param_1[0] = param_2[0];
     param_1[1] = param_2[1];
     param_1[2] = param_2[2];

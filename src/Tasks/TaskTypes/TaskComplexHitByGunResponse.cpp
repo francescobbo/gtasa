@@ -25,10 +25,10 @@ void* CTaskComplexHitByGunResponse::ControlSubTask(void* p) { return m_pSubTask;
 // 0x6540e0
 void* CTaskComplexHitByGunResponse::CreateFirstSubTask(void* p) {
     switch (field_c) {
-    case 0: return new CTaskSimpleHitByGunFromFront();
-    case 1: return new CTaskSimpleHitByGunFromLeft();
-    case 2: return new CTaskSimpleHitByGunFromRear();
-    case 3: return new CTaskSimpleHitByGunFromRight();
+        case 0: return new CTaskSimpleHitByGunFromFront();
+        case 1: return new CTaskSimpleHitByGunFromLeft();
+        case 2: return new CTaskSimpleHitByGunFromRear();
+        case 3: return new CTaskSimpleHitByGunFromRight();
     }
     return 0;
 }

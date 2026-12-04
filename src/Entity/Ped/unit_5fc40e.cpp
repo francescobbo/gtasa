@@ -11,10 +11,14 @@
 #include "PedIntelligence.h"
 #include "Vehicle.h"
 
-extern char g_abaa48;        // 0xabaa48
-extern float gTimeStep;      // 0xc0fd50
+extern char g_abaa48;               // 0xabaa48
+extern float gTimeStep;             // 0xc0fd50
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
-struct CVector2D_5fd { float x, y; void Normalise(); float Magnitude(); }; // 0x451f20, 0x4219e0
+struct CVector2D_5fd {
+    float x, y;
+    void Normalise();
+    float Magnitude();
+}; // 0x451f20, 0x4219e0
 
 static inline CVector* PosOf_5fd(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -128,22 +132,35 @@ apply:
     m_moveSpeed[1] = m_moveSpeed[1] + d.y;
 }
 
-struct CBuoyancy_5fd { bool Func_6f8240(CPhysical* e, float f, CVector* centre, CVector* force); }; // 0x6f8240
-extern CBuoyancy_5fd gBuoyancy;  // 0xcac938
-extern float gWaterLevel_5fd;        // 0xcac99c (set by 0x6f8240)
+struct CBuoyancy_5fd {
+    bool Func_6f8240(CPhysical* e, float f, CVector* centre, CVector* force);
+}; // 0x6f8240
+extern CBuoyancy_5fd gBuoyancy; // 0xcac938
+extern float gWaterLevel_5fd;   // 0xcac99c (set by 0x6f8240)
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
-                             bool b3, bool b4, bool b5, int* b6); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
-struct CPlaceable_410 { CMatrix* GetMatrix(); }; // 0x410120
-float Func_578d80();             // 0x578d80
-float Func_578da0();             // 0x578da0
-float Func_578dc0();             // 0x578dc0
+                         bool b3, bool b4, bool b5, int* b6); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
+struct CPlaceable_410 {
+    CMatrix* GetMatrix();
+}; // 0x410120
+float Func_578d80();                                                                      // 0x578d80
+float Func_578da0();                                                                      // 0x578da0
+float Func_578dc0();                                                                      // 0x578dc0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-struct CFx_5fd { void Func_4a7890(CVector* pos); }; // 0x4a7890 (splash)
-extern CFx_5fd gFx;              // 0xb125e0
-extern CAudioEngine gAudio;        // 0x93c998
+struct CFx_5fd {
+    void Func_4a7890(CVector* pos);
+}; // 0x4a7890 (splash)
+extern CFx_5fd gFx;         // 0xb125e0
+extern CAudioEngine gAudio; // 0x93c998
 // CEventInWater (EventClasses.h) is abstract there; built and destroyed by hand in a local buffer
-struct CEventInWater_5fd { void Ctor(float f); void Dtor(); char d[0x40]; }; // 0x4b8c80, 0x4b8cd0
-struct CTaskSwim_5fd { char pad[0x54]; float field_54; };
+struct CEventInWater_5fd {
+    void Ctor(float f);
+    void Dtor();
+    char d[0x40];
+}; // 0x4b8c80, 0x4b8cd0
+struct CTaskSwim_5fd {
+    char pad[0x54];
+    float field_54;
+};
 
 // in water: buoyancy force, splash on entering, the in-water event or the swim task's timer
 // 0x5fdc70
@@ -178,9 +195,7 @@ void CPed::ProcessBuoyancy() {
         CVector pos = *PosOf_5fd(this);
         char colPoint[0x2c];
         CEntity* hit;
-        if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), colPoint, &hit, false, true, false, false, false, false, false)
-            && (hit->m_typeStatus & 7) == 2 && ((CVehicle*)hit)->m_nVehicleType == 5
-            && !(((CPhysical*)hit)->m_physicalFlags & 0x20000000) && 0.0f < ((CPlaceable_410*)hit)->GetMatrix()->at.z) {
+        if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), colPoint, &hit, false, true, false, false, false, false, false) && (hit->m_typeStatus & 7) == 2 && ((CVehicle*)hit)->m_nVehicleType == 5 && !(((CPhysical*)hit)->m_physicalFlags & 0x20000000) && 0.0f < ((CPlaceable_410*)hit)->GetMatrix()->at.z) {
             m_physicalFlags &= ~0x100u;
             return;
         }
@@ -229,7 +244,7 @@ void CPed::ProcessBuoyancy() {
         field_470 |= 0x80000;
         CEventInWater_5fd ev;
         ev.Ctor(0.75f);
-        ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent *)(&ev), false);
+        ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)(&ev), false);
         ev.Dtor();
     } else {
         if (Intel_5fd(this)->GetTaskSwim()) {
@@ -240,7 +255,7 @@ void CPed::ProcessBuoyancy() {
         else {
             CEventInWater_5fd ev;
             ev.Ctor((float)(force.z / (m_mass * 0.008 * gTimeStep)));
-            ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent *)(&ev), false);
+            ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)(&ev), false);
             ev.Dtor();
         }
         field_46c &= ~1u;
@@ -264,36 +279,36 @@ public:
 void CPed::Func_5fc410() {
     int param_1 = (intptr_t)this;
     if ((this->m_pedType != 0) && (this->m_pedType != 1)) {
-      if (this->m_createdBy != '\x02') {
-        ((CTypedBulkCall_61ce70*)((*(int*)&this->m_intelligence)))->Call((int)((int)*(char *)((*(int*)&this->m_pedStats) + 0x32)));
+        if (this->m_createdBy != '\x02') {
+            ((CTypedBulkCall_61ce70*)((*(int*)&this->m_intelligence)))->Call((int)((int)*(char*)((*(int*)&this->m_pedStats) + 0x32)));
+            return;
+        }
+        ((CTypedBulkCall_61ce70*)((*(int*)&this->m_intelligence)))->Call((int)(-1));
         return;
-      }
-      ((CTypedBulkCall_61ce70*)((*(int*)&this->m_intelligence)))->Call((int)(-1));
-      return;
     }
     ((CTypedBulkCall_61ce70*)((*(int*)&this->m_intelligence)))->Call((int)(-2));
     return;
 }
 
 // Callees and pinned constants of 0x5fc460, 0x5fc570 and 0x5fd040 (names by address, not checked against other units).
-float Func_54ced0(float, float, float, float); // 0x54ced0 (atan2-like)
-extern double gAngK_8a1fa8;   // 0x8a1fa8
-extern double gAngD_8a2b68;   // 0x8a2b68
-extern double gPi_8a1fb0;     // 0x8a1fb0
-extern float gRadius_8a1fc8; // 0x8a1fc8
-extern double gOrigin_8a2570; // 0x8a2570
-extern double gStep_8a1dd0;   // 0x8a1dd0
-extern double gLift_8a1dc0;   // 0x8a1dc0
-extern double gEps_8b6ef8;    // 0x8b6ef8
-extern double gSpan_8a2220;   // 0x8a2220
-extern double gDelta_8a1e28;  // 0x8a1e28
-extern double gDelta_8a2490;  // 0x8a2490
-extern float gRadius_8a23c0; // 0x8a23c0
-CVector Func_674f20(CVehicle* vehicle, int door); // 0x674f20
-char Func_583820(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool); // 0x583820
+float Func_54ced0(float, float, float, float);                                                  // 0x54ced0 (atan2-like)
+extern double gAngK_8a1fa8;                                                                     // 0x8a1fa8
+extern double gAngD_8a2b68;                                                                     // 0x8a2b68
+extern double gPi_8a1fb0;                                                                       // 0x8a1fb0
+extern float gRadius_8a1fc8;                                                                    // 0x8a1fc8
+extern double gOrigin_8a2570;                                                                   // 0x8a2570
+extern double gStep_8a1dd0;                                                                     // 0x8a1dd0
+extern double gLift_8a1dc0;                                                                     // 0x8a1dc0
+extern double gEps_8b6ef8;                                                                      // 0x8b6ef8
+extern double gSpan_8a2220;                                                                     // 0x8a2220
+extern double gDelta_8a1e28;                                                                    // 0x8a1e28
+extern double gDelta_8a2490;                                                                    // 0x8a2490
+extern float gRadius_8a23c0;                                                                    // 0x8a23c0
+CVector Func_674f20(CVehicle* vehicle, int door);                                               // 0x674f20
+char Func_583820(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool);             // 0x583820
 CEntity* Func_5831a0(float, float, float, float, CEntity*, bool, bool, bool, bool, bool, bool); // 0x5831a0 first entity in the sphere
-void Func_624a40(CVector* p);        // 0x624a40
-int Func_853e30();                   // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)
+void Func_624a40(CVector* p);                                                                   // 0x624a40
+int Func_853e30();                                                                              // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)
 
 static float Wrap_5fc40e(float v, float pi) {
     if (v <= pi) {
@@ -351,7 +366,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     int k;
 
     if (!veh) {
-        veh = (((CEntity *)this->field_58c));
+        veh = (((CEntity*)this->field_58c));
         if (!veh)
             return false;
     }
@@ -359,7 +374,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         return true;
 
     vi = (float*)veh->GetColModel();
-    m = (*(float **)&veh->m_matrix);
+    m = (*(float**)&veh->m_matrix);
     vehPos = *PosOf_5fd(veh);
     pedPos = *pp;
     unsigned char keepBit = (*(unsigned char*)&this->m_flags) & 1;
@@ -542,15 +557,15 @@ class CNextBulkCall_550700 {
 public:
     short Call(); // 0x550700
 };
-extern float gNextDraft_8a3410; // 0x8a3410
-extern float gNextDraft_8b6f00; // 0x8b6f00
-float NextBulkCall_54ca40(float); // 0x54ca40
+extern float gNextDraft_8a3410;                        // 0x8a3410
+extern float gNextDraft_8b6f00;                        // 0x8b6f00
+float NextBulkCall_54ca40(float);                      // 0x54ca40
 float NextBulkCall_54cae0(float, float, float, float); // 0x54cae0
-unsigned short * NextBulkCall_550530(int); // 0x550530
+unsigned short* NextBulkCall_550530(int);              // 0x550530
 
 // Field offsets follow the original object layout.
-extern const float g_8a1d68; // 0x8a1d68
-extern float gFlt_8a1bc4;    // 0x8a1bc4
+extern const float g_8a1d68;                                                                                                  // 0x8a1d68
+extern float gFlt_8a1bc4;                                                                                                     // 0x8a1bc4
 char Func_584a90(float* a, float* b, void* cp, void* hit, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12); // 0x584a90 (line of sight)
 class CSightCheck_5fd {
 public:
@@ -583,7 +598,7 @@ bool CSightCheck_5fd::Func_5fd2b0(CEntity* other, bool flag) {
 }
 
 struct CSortByDist_5fd {
-    float* GetRefPos();  // 0x404b30
+    float* GetRefPos(); // 0x404b30
     void Sort(CEntity** arr, int lo, int hi);
 };
 
@@ -625,33 +640,31 @@ long double CPed::Func_5fd6a0(float param_2) {
     int iVar1;
     float fVar2;
     short sVar3;
-    void *pvVar4;
+    void* pvVar4;
     long double fVar5;
 
     if (((this->m_pedType == 0) || (this->m_pedType == 1)) &&
-       ((*(int*)&this->m_playerData) != 0)) {
-      pvVar4 = NextBulkCall_550530((int)(0));
-      sVar3 = ((CNextBulkCall_550650*)(pvVar4))->Call();
-      fVar2 = (float)(int)sVar3;
-      pvVar4 = NextBulkCall_550530((int)(0));
-      sVar3 = ((CNextBulkCall_550700*)(pvVar4))->Call();
-      if ((float)(int)sVar3 == 0.0) {
-        if (fVar2 <= 0.0) {
-          if (fVar2 < 0.0) {
-            *(unsigned int *)((*(int*)&this->m_playerData) + 0x50) = 1.5707964f;
-          }
+        ((*(int*)&this->m_playerData) != 0)) {
+        pvVar4 = NextBulkCall_550530((int)(0));
+        sVar3 = ((CNextBulkCall_550650*)(pvVar4))->Call();
+        fVar2 = (float)(int)sVar3;
+        pvVar4 = NextBulkCall_550530((int)(0));
+        sVar3 = ((CNextBulkCall_550700*)(pvVar4))->Call();
+        if ((float)(int)sVar3 == 0.0) {
+            if (fVar2 <= 0.0) {
+                if (fVar2 < 0.0) {
+                    *(unsigned int*)((*(int*)&this->m_playerData) + 0x50) = 1.5707964f;
+                }
+            } else {
+                *(unsigned int*)((*(int*)&this->m_playerData) + 0x50) = -1.5707964f;
+            }
+        } else {
+            iVar1 = (*(int*)&this->m_playerData);
+            fVar5 = (long double)NextBulkCall_54cae0((float)(0), (float)(0), (float)(-fVar2), (float)((float)(int)sVar3));
+            *(float*)(iVar1 + 0x50) = (float)fVar5;
         }
-        else {
-          *(unsigned int *)((*(int*)&this->m_playerData) + 0x50) = -1.5707964f;
-        }
-      }
-      else {
-        iVar1 = (*(int*)&this->m_playerData);
-        fVar5 = (long double)NextBulkCall_54cae0((float)(0), (float)(0), (float)(-fVar2), (float)((float)(int)sVar3));
-        *(float *)(iVar1 + 0x50) = (float)fVar5;
-      }
-      fVar5 = (long double)NextBulkCall_54ca40((float)(*(float *)((*(int*)&this->m_playerData) + 0x50) + param_2));
-      return fVar5;
+        fVar5 = (long double)NextBulkCall_54ca40((float)(*(float*)((*(int*)&this->m_playerData) + 0x50) + param_2));
+        return fVar5;
     }
     return (long double)0;
 }

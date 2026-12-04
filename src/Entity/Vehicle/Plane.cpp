@@ -11,11 +11,10 @@
 #include "Panel.h"
 #include "Ped.h"
 #include "HandlingMgr.h"
-extern int gTimeMs; // 0xc0fd74
-extern char g_94b3e8; // 0x94b3e8
-extern int gPlaneState; // 0xcb9188
+extern int gTimeMs;        // 0xc0fd74
+extern char g_94b3e8;      // 0x94b3e8
+extern int gPlaneState;    // 0xcb9188
 extern int gLastPlaneTime; // 0xcb918c
-
 
 class CUnk_6fdb00 { // placeholder: class unknown (row 0x6fdb00)
 public:
@@ -42,24 +41,28 @@ public:
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // Callees of the 0x6fdb00 family (signatures guessed; see each draft).
 void __fastcall SetDoorStatus_6f54c0(void* self, int, unsigned door, unsigned char status); // 0x6f54c0 (ret 8; self = vehicle + 0x5a0, the CDamageManager)
-void __fastcall SetWheelStatus_6f5490(void* self, int, int wheel, int status); // 0x6f5490 (ret 8; self = vehicle + 0x5a0)
-struct CUnk_421ca0_pl { float Func_421ca0(); }; // 0x421ca0 (this = the entity: the matrix pointer at +0x14 gives the pitch)
+void __fastcall SetWheelStatus_6f5490(void* self, int, int wheel, int status);              // 0x6f5490 (ret 8; self = vehicle + 0x5a0)
+struct CUnk_421ca0_pl {
+    float Func_421ca0();
+}; // 0x421ca0 (this = the entity: the matrix pointer at +0x14 gives the pitch)
 double __stdcall DraftFunc_70ad60_70c760(float param_1, int param_2); // 0x70c760 (static; the caller's ecx is unused)
-struct CCamShake_517080 { void CamShake(float strength, float x, float y, float z); }; // 0x517080 (this = the camera, 0xbfc448)
+struct CCamShake_517080 {
+    void CamShake(float strength, float x, float y, float z);
+}; // 0x517080 (this = the camera, 0xbfc448)
 extern CFxSystem* gFxSmoke; // 0xb12600
 class CBaseModelInfo;
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
-void Func_6d84f0(int, int);             // 0x6d84f0
-float Func_8545b0(float);               // 0x8545b0
-void Func_5b2470(int, int);             // 0x5b2470
-void Func_5b1e00();                     // 0x5b1e00
-void Func_5b2e20(float*, float);        // 0x5b2e20
-void Func_5b27a0(...);                  // 0x5b27a0
-void* Func_761730(int);                 // 0x761730
-void* Func_550530(unsigned int);        // 0x550530
-extern float g_8a2550; // 0x8a2550
-extern float g_8a1fc8; // 0x8a1fc8
-extern float g_8a3244; // 0x8a3244
+void Func_6d84f0(int, int);           // 0x6d84f0
+float Func_8545b0(float);             // 0x8545b0
+void Func_5b2470(int, int);           // 0x5b2470
+void Func_5b1e00();                   // 0x5b1e00
+void Func_5b2e20(float*, float);      // 0x5b2e20
+void Func_5b27a0(...);                // 0x5b27a0
+void* Func_761730(int);               // 0x761730
+void* Func_550530(unsigned int);      // 0x550530
+extern float g_8a2550;                // 0x8a2550
+extern float g_8a1fc8;                // 0x8a1fc8
+extern float g_8a3244;                // 0x8a3244
 
 // Byte-offset field access for the decompiled bodies (Ghidra's param_1 offsets).
 static inline int& AtI(void* b, int off) { return *(int*)((char*)b + off); }
@@ -69,47 +72,47 @@ static inline float& AtF(void* b, int off) { return *(float*)((char*)b + off); }
 static inline void CallVirt0(void* self, int off) { (*(void (**)(void*))(*(int*)self + off))(self); }
 
 // Constant and global placeholders (names by address; float unless noted).
-extern float g_8a250c; // 0x8a250c
-extern float g_8a2454; // 0x8a2454
-extern float g_8a1f7c; // 0x8a1f7c
-extern int g_8bd0b0; // 0x8bd0b0
-extern float g_8b8970; // 0x8b8970
-extern int g_8bc644; // 0x8bc644
-extern int g_8a25b0; // 0x8a25b0
-extern short g_94b3f0; // 0x94b3f0
-extern float g_8a1dc8; // 0x8a1dc8
+extern float g_8a250c;  // 0x8a250c
+extern float g_8a2454;  // 0x8a2454
+extern float g_8a1f7c;  // 0x8a1f7c
+extern int g_8bd0b0;    // 0x8bd0b0
+extern float g_8b8970;  // 0x8b8970
+extern int g_8bc644;    // 0x8bc644
+extern int g_8a25b0;    // 0x8a25b0
+extern short g_94b3f0;  // 0x94b3f0
+extern float g_8a1dc8;  // 0x8a1dc8
 extern double g_8a2258; // 0x8a2258
 extern double g_8a30c0; // 0x8a30c0
 extern double g_8a1df8; // 0x8a1df8
 extern double g_8a1dc0; // 0x8a1dc0
 extern double g_8a1fb0; // 0x8a1fb0
-extern float g_c0fd50; // 0xc0fd50
+extern float g_c0fd50;  // 0xc0fd50
 extern double g_8a1d38; // 0x8a1d38
 extern double g_8a1ee0; // 0x8a1ee0
 extern double g_8a1f28; // 0x8a1f28
-extern float g_8a23c4; // 0x8a23c4
-extern float g_8a2564; // 0x8a2564
+extern float g_8a23c4;  // 0x8a23c4
+extern float g_8a2564;  // 0x8a2564
 extern double g_8a1dd0; // 0x8a1dd0
 extern double g_8a2248; // 0x8a2248
 extern double g_8bd208; // 0x8bd208
 extern double g_8b7588; // 0x8b7588
 extern double g_8bd200; // 0x8bd200
 extern double g_8bd1f8; // 0x8bd1f8
-extern float g_8bd1f0; // 0x8bd1f0
-extern float g_8bd098; // 0x8bd098
-extern float g_8bd0a4; // 0x8bd0a4
-extern float g_8bd09c; // 0x8bd09c
-extern float g_8bd0a0; // 0x8bd0a0
-extern float g_8bd0ac; // 0x8bd0ac
-extern float g_8bd1ec; // 0x8bd1ec
-extern float g_94b3ec; // 0x94b3ec
+extern float g_8bd1f0;  // 0x8bd1f0
+extern float g_8bd098;  // 0x8bd098
+extern float g_8bd0a4;  // 0x8bd0a4
+extern float g_8bd09c;  // 0x8bd09c
+extern float g_8bd0a0;  // 0x8bd0a0
+extern float g_8bd0ac;  // 0x8bd0ac
+extern float g_8bd1ec;  // 0x8bd1ec
+extern float g_94b3ec;  // 0x94b3ec
 extern double g_8a2448; // 0x8a2448
-extern float g_8a1f90; // 0x8a1f90
-extern float g_8b58a8; // 0x8b58a8
-extern float g_8bd1dc; // 0x8bd1dc
-extern float g_8bd1d8; // 0x8bd1d8
-extern float g_8a1f78; // 0x8a1f78
-extern float g_8a22d0; // 0x8a22d0
+extern float g_8a1f90;  // 0x8a1f90
+extern float g_8b58a8;  // 0x8b58a8
+extern float g_8bd1dc;  // 0x8bd1dc
+extern float g_8bd1d8;  // 0x8bd1d8
+extern float g_8a1f78;  // 0x8a1f78
+extern float g_8a22d0;  // 0x8a22d0
 
 // 0x6fdb00
 CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
@@ -384,8 +387,10 @@ void CPlane::Func_6fe1c0() {
 }
 
 // 0x6ff910
-void CPlane::Render() { this->m_nTimeTillWeNeedThisCar = gTimeMs + 3000; // the declared field_4d0 sits at +0xd20 here (CAutomobile is larger than the pads assume)
-    Func_70ad10(); }
+void CPlane::Render() {
+    this->m_nTimeTillWeNeedThisCar = gTimeMs + 3000; // the declared field_4d0 sits at +0xd20 here (CAutomobile is larger than the pads assume)
+    Func_70ad10();
+}
 
 // 0x6ff930
 void CUnk_6fdb00::Func_6ff930() { field_9c0 = gTimeMs + -20000; }
@@ -401,10 +406,18 @@ void CUnk_6fdb00::Func_6ff9d0() {
 }
 
 // 0x6ffa10
-void CUnk_6fdb00::Func_6ffa10() { field_9cc = 0.0f; field_5a5 = 0; field_98 = field_384->field_10 * 0.5 / 1000.0; }
+void CUnk_6fdb00::Func_6ffa10() {
+    field_9cc = 0.0f;
+    field_5a5 = 0;
+    field_98 = field_384->field_10 * 0.5 / 1000.0;
+}
 
 // 0x6ffb30
-void Func_6ffb30() { gPlaneState = 0; gLastPlaneTime = 0; g_94b3e8 = 1; }
+void Func_6ffb30() {
+    gPlaneState = 0;
+    gLastPlaneTime = 0;
+    g_94b3e8 = 1;
+}
 
 #include "Pool.h"
 #include <math.h>
@@ -470,17 +483,17 @@ extern float g_c007c8;
 extern unsigned char g_cb92d3;
 extern int g_cb92d4;
 
-short Func_853e30();  // 0x853e30
-double Func_854b20();  // 0x854b20
-int Func_853e0c();  // 0x853e0c
-int Func_560ee0(int);  // 0x560ee0
-int Func_560da0(int, int);  // 0x560da0
-float Func_854480();  // 0x854480
-float* Func_404b30();  // 0x404b30
+short Func_853e30();       // 0x853e30
+double Func_854b20();      // 0x854b20
+int Func_853e0c();         // 0x853e0c
+int Func_560ee0(int);      // 0x560ee0
+int Func_560da0(int, int); // 0x560da0
+float Func_854480();       // 0x854480
+float* Func_404b30();      // 0x404b30
 class CPlaneDraft_6fdb00 {
 public:
-    void Func_6ffb80(unsigned char p2); // 0x6ffb80
-    void Func_700590();                 // 0x700590
+    void Func_6ffb80(unsigned char p2);                                         // 0x6ffb80
+    void Func_700590();                                                         // 0x700590
     void Func_701310(float p2, float p3, int* p4, float* p5, float p6, int p7); // 0x701310
 };
 
@@ -690,7 +703,6 @@ LAB_7004c1:
     }
 }
 
-
 // the number of vehicles of subclass type 3 or 4 (+0x594: helicopters and planes)
 // 0x7018c0
 int CountAircraft_7018c0() {
@@ -707,7 +719,7 @@ int CountAircraft_7018c0() {
     return n;
 }
 
-extern CPlaceable gCamera; // 0xbfc448
+extern CPlaceable gCamera;        // 0xbfc448
 extern CHandlingMgr gHandlingMgr; // 0xcaca10
 // 0x700590
 void CPlaneDraft_6fdb00::Func_700590() {
@@ -755,96 +767,96 @@ void CPlaneDraft_6fdb00::Func_700590() {
             // terms below follow the asm's shape, not its exact x87 order
             float local_14;
             switch (local_30) {
-            case 0xc:
-            case 0xd:
-            case 0xe:
-            case 0xf: {
-                if (0.0f < AtF(s, 0x994)) {
-                    float lo2 = 1.0f - g_94b4a4;
-                    float hi2 = g_94b4a4 + 1.0f;
-                    int t7 = Func_853e0c();
-                    float a = (float)AtI(s, 0x9d0);
-                    if (AtI(s, 0x9d0) < 0)
-                        a += g_8a1ef8;
-                    float b = (float)g_94b4a0;
-                    if (g_94b4a0 < 0)
-                        b += g_8a1ef8;
-                    float ang = (a * g_8a1fb0) / b;
-                    float t = (float)t7 / g_8a1f20;
-                    float w = lo2 + t * (hi2 - lo2);
-                    float sn = Func_854480();
-                    AtF(s, 0x994) = (float)cnt * g_94b49c * (float)cnt * ang * w * (sn - g_8a1dc0) + AtF(s, 0x994);
-                }
-                local_14 = (float)cnt * g_8a1dd0;
-                break;
-            }
-            case 0x10: {
-                AtF(s, 0x988) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x988);
-                float lo3 = -g_94b498;
-                float hi3 = g_94b498;
-                float t = (float)Func_853e0c() / g_8a1f20;
-                float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (hi3 - lo3)) * g_c0fd50 + AtF(s, 0x988);
-                AtF(s, 0x988) = cur;
-                if (iVar13 >= 0) {
-                    float lo4 = -g_94b494;
-                    float t2 = (float)Func_853e0c() / g_8a1f20;
-                    float v = lo4 + t2 * (g_94b494 - lo4);
-                    char* slot = s + iVar13 * 0x20;
-                    AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
-                    if (local_30 == 0x13) {
-                        fx = AtF(slot, 0x6b8) * g_94b490 + fx;
-                        local_14 = (float)cnt;
-                        break;
+                case 0xc:
+                case 0xd:
+                case 0xe:
+                case 0xf: {
+                    if (0.0f < AtF(s, 0x994)) {
+                        float lo2 = 1.0f - g_94b4a4;
+                        float hi2 = g_94b4a4 + 1.0f;
+                        int t7 = Func_853e0c();
+                        float a = (float)AtI(s, 0x9d0);
+                        if (AtI(s, 0x9d0) < 0)
+                            a += g_8a1ef8;
+                        float b = (float)g_94b4a0;
+                        if (g_94b4a0 < 0)
+                            b += g_8a1ef8;
+                        float ang = (a * g_8a1fb0) / b;
+                        float t = (float)t7 / g_8a1f20;
+                        float w = lo2 + t * (hi2 - lo2);
+                        float sn = Func_854480();
+                        AtF(s, 0x994) = (float)cnt * g_94b49c * (float)cnt * ang * w * (sn - g_8a1dc0) + AtF(s, 0x994);
                     }
-                    fx = fx - AtF(slot, 0x6b8) * g_94b490;
+                    local_14 = (float)cnt * g_8a1dd0;
+                    break;
                 }
-                local_14 = (float)cnt;
-                break;
-            }
-            case 0x11:
-            case 0x12: {
-                AtF(s, 0x98c) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x98c);
-                float lo3 = -g_94b48c;
-                float t = (float)Func_853e0c() / g_8a1f20;
-                float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b48c - lo3)) * g_c0fd50 + AtF(s, 0x98c);
-                AtF(s, 0x98c) = cur;
-                if (iVar13 >= 0) {
-                    float lo4 = -g_94b488;
-                    float t2 = (float)Func_853e0c() / g_8a1f20;
-                    float v = lo4 + t2 * (g_94b488 - lo4);
-                    char* slot = s + iVar13 * 0x20;
-                    AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
-                    if (local_30 == 0x13)
-                        fy = AtF(slot, 0x6b8) * g_94b484 + fy;
-                    else
-                        fy = fy - AtF(slot, 0x6b8) * g_94b484;
+                case 0x10: {
+                    AtF(s, 0x988) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x988);
+                    float lo3 = -g_94b498;
+                    float hi3 = g_94b498;
+                    float t = (float)Func_853e0c() / g_8a1f20;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (hi3 - lo3)) * g_c0fd50 + AtF(s, 0x988);
+                    AtF(s, 0x988) = cur;
+                    if (iVar13 >= 0) {
+                        float lo4 = -g_94b494;
+                        float t2 = (float)Func_853e0c() / g_8a1f20;
+                        float v = lo4 + t2 * (g_94b494 - lo4);
+                        char* slot = s + iVar13 * 0x20;
+                        AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
+                        if (local_30 == 0x13) {
+                            fx = AtF(slot, 0x6b8) * g_94b490 + fx;
+                            local_14 = (float)cnt;
+                            break;
+                        }
+                        fx = fx - AtF(slot, 0x6b8) * g_94b490;
+                    }
+                    local_14 = (float)cnt;
+                    break;
                 }
-                local_14 = (float)cnt * g_8a4058;
-                break;
-            }
-            case 0x13:
-            case 0x14: {
-                AtF(s, 0x990) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x990);
-                float lo3 = -g_94b480;
-                float t = (float)Func_853e0c() / g_8a1f20;
-                float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b480 - lo3)) * g_c0fd50 + AtF(s, 0x990);
-                AtF(s, 0x990) = cur;
-                if (iVar13 >= 0) {
-                    float lo4 = -g_94b47c;
-                    float t2 = (float)Func_853e0c() / g_8a1f20;
-                    float v = lo4 + t2 * (g_94b47c - lo4);
-                    char* slot = s + iVar13 * 0x20;
-                    AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
-                    if (local_30 == 0x13)
-                        fz = AtF(slot, 0x6b8) * g_94b478 + fz;
-                    else
-                        fz = fz - AtF(slot, 0x6b8) * g_94b478;
+                case 0x11:
+                case 0x12: {
+                    AtF(s, 0x98c) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x98c);
+                    float lo3 = -g_94b48c;
+                    float t = (float)Func_853e0c() / g_8a1f20;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b48c - lo3)) * g_c0fd50 + AtF(s, 0x98c);
+                    AtF(s, 0x98c) = cur;
+                    if (iVar13 >= 0) {
+                        float lo4 = -g_94b488;
+                        float t2 = (float)Func_853e0c() / g_8a1f20;
+                        float v = lo4 + t2 * (g_94b488 - lo4);
+                        char* slot = s + iVar13 * 0x20;
+                        AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
+                        if (local_30 == 0x13)
+                            fy = AtF(slot, 0x6b8) * g_94b484 + fy;
+                        else
+                            fy = fy - AtF(slot, 0x6b8) * g_94b484;
+                    }
+                    local_14 = (float)cnt * g_8a4058;
+                    break;
                 }
-                local_14 = (float)cnt * g_8a23f8;
-                break;
-            }
-            default:
-                continue;
+                case 0x13:
+                case 0x14: {
+                    AtF(s, 0x990) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x990);
+                    float lo3 = -g_94b480;
+                    float t = (float)Func_853e0c() / g_8a1f20;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b480 - lo3)) * g_c0fd50 + AtF(s, 0x990);
+                    AtF(s, 0x990) = cur;
+                    if (iVar13 >= 0) {
+                        float lo4 = -g_94b47c;
+                        float t2 = (float)Func_853e0c() / g_8a1f20;
+                        float v = lo4 + t2 * (g_94b47c - lo4);
+                        char* slot = s + iVar13 * 0x20;
+                        AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
+                        if (local_30 == 0x13)
+                            fz = AtF(slot, 0x6b8) * g_94b478 + fz;
+                        else
+                            fz = fz - AtF(slot, 0x6b8) * g_94b478;
+                    }
+                    local_14 = (float)cnt * g_8a23f8;
+                    break;
+                }
+                default:
+                    continue;
             }
 
             // shortcut: the particle spawn near the camera (0x404b30 target, 0x4b1a90 calls) is not drafted
@@ -959,7 +971,7 @@ void CPlaneDraft_6fdb00::Func_701310(float p2, float p3, int* p4, float* p5, flo
             if (AtI(s, 0xdc) != 0 && (fVar1 = local_14, (AtB((char*)AtI(s, 0xdc), 0x36) & 7) == 3))
                 return;
         } else {
-            unsigned int u = (unsigned int)p2 & 0xffffff;   // shortcut: Ghidra masks the float's bits
+            unsigned int u = (unsigned int)p2 & 0xffffff; // shortcut: Ghidra masks the float's bits
             p2 = (float)u;
             char c = ((CVehicle*)this)->Func_70b260((CEntity*)p4, p7, (char*)&p2 + 3);
             if (c == 0)
@@ -1001,7 +1013,8 @@ void CPlaneDraft_6fdb00::Func_701310(float p2, float p3, int* p4, float* p5, flo
             // "fire_med" effect (0x4b1200) are not drafted; the rest of the tail is omitted
         }
     }
-    (void)local_5; (void)p5;
+    (void)local_5;
+    (void)p5;
 }
 
 // whether the camera is within 200 of (-1073, -675, 50) or inside one of two x / y boxes
@@ -1022,8 +1035,8 @@ bool Func_701910() {
     return false;
 }
 
-void WorldRemove(char* e);         // 0x57c480
-extern char g_94b3e8;              // 0x94b3e8
+void WorldRemove(char* e); // 0x57c480
+extern char g_94b3e8;      // 0x94b3e8
 // switching off (when on): every vehicle of kind 3 / 4 (+0x594) with +0x4a4 == 1 removed and deleted
 // 0x701a30
 bool Func_701a30() {
@@ -1063,32 +1076,34 @@ void Func_701af0(char on) {
 }
 
 // Callees and globals of 0x701bb0 (signatures from the asm; placeholder names).
-int Func_560ee0(int);                   // 0x560ee0
-int Func_560da0(int, int);              // 0x560da0
-int Func_853e0c();                      // 0x853e0c
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
-void Func_766980(void* clump, int flags); // 0x766980
-void Func_825a10(void* obj, void* fn, void* out); // 0x825a10
-void* Func_6ce120(void* a, void* b);    // 0x6ce120 (callback)
-void Func_4408d0(void* v, int a);       // 0x4408d0
+int Func_560ee0(int);                                                                  // 0x560ee0
+int Func_560da0(int, int);                                                             // 0x560da0
+int Func_853e0c();                                                                     // 0x853e0c
+void IncrementStat(unsigned short stat, float v);                                      // 0x572cd0
+void Func_766980(void* clump, int flags);                                              // 0x766980
+void Func_825a10(void* obj, void* fn, void* out);                                      // 0x825a10
+void* Func_6ce120(void* a, void* b);                                                   // 0x6ce120 (callback)
+void Func_4408d0(void* v, int a);                                                      // 0x4408d0
 void Func_769940(int, int, int, float, float, float, int, unsigned char, float, char); // 0x769940
-extern float g_8a2290; // 0x8a2290
-extern float g_8a38d4; // 0x8a38d4
-extern double g_8a17c8_d; // 0x8a17c8
-extern char g_c10210[]; // 0xc10210
-extern unsigned char g_c100bc; // 0xc100bc
-extern int g_9e0be8; // 0x9e0be8
-extern int g_9e0bec; // 0x9e0bec
-struct CFireMgr_6fdb { void StartFire(int e, int creator, float size, int a, int time, int b); }; // 0x549da0
+extern float g_8a2290;                                                                 // 0x8a2290
+extern float g_8a38d4;                                                                 // 0x8a38d4
+extern double g_8a17c8_d;                                                              // 0x8a17c8
+extern char g_c10210[];                                                                // 0xc10210
+extern unsigned char g_c100bc;                                                         // 0xc100bc
+extern int g_9e0be8;                                                                   // 0x9e0be8
+extern int g_9e0bec;                                                                   // 0x9e0bec
+struct CFireMgr_6fdb {
+    void StartFire(int e, int creator, float size, int a, int time, int b);
+}; // 0x549da0
 extern CFireMgr_6fdb gFireManager; // 0xbff250
 // this-call helpers used by 0x701bb0 (ecx = the object they are called on)
 struct CPlaneOps_6fdb {
-    void Call6df8c0(unsigned int, char);  // 0x6df8c0
-    void Call6dfb70(unsigned int, char);  // 0x6dfb70
-    void Call6d6670(unsigned int, int);   // 0x6d6670
-    void Func70bd20();                    // 0x70bd20
-    void Func70c480(int);                 // 0x70c480
-    void Func6f5910(int);                 // 0x6f5910 (ecx = this + 0x5a0)
+    void Call6df8c0(unsigned int, char); // 0x6df8c0
+    void Call6dfb70(unsigned int, char); // 0x6dfb70
+    void Call6d6670(unsigned int, int);  // 0x6d6670
+    void Func70bd20();                   // 0x70bd20
+    void Func70c480(int);                // 0x70c480
+    void Func6f5910(int);                // 0x6f5910 (ecx = this + 0x5a0)
 };
 
 // the handles at +0x460..+0x480 get bit 2 of their +0x474 flags; then the vehicle state is reset and
@@ -1210,11 +1225,11 @@ public:
 void CPlane::Fix() {
     CPlane* param_1 = (CPlane*)(intptr_t)(intptr_t)this;
     ((CTypedBulkCall_6f53d0*)((intptr_t)param_1 + 0x5a0))->Call();
-    if ((*(unsigned int *)((*(int*)&param_1->m_pHandlingData) + 0xcc) & 0x100) != 0) {
-      ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(2), (unsigned char)(4));
-      ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(3), (unsigned char)(4));
-      ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(4), (unsigned char)(4));
-      ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(5), (unsigned char)(4));
+    if ((*(unsigned int*)((*(int*)&param_1->m_pHandlingData) + 0xcc) & 0x100) != 0) {
+        ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(2), (unsigned char)(4));
+        ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(3), (unsigned char)(4));
+        ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(4), (unsigned char)(4));
+        ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(5), (unsigned char)(4));
     }
     this->m_vehicleFlagBytes[2] = this->m_vehicleFlagBytes[2] & 0xfe;
     return;
@@ -1223,9 +1238,9 @@ void CPlane::Fix() {
 // 0x6ffb50
 unsigned int CTypedBulkView_6fdb00::Func_6ffb50(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_6fde50*)((unsigned int *)param_1))->Call();
+    ((CTypedBulkCall_6fde50*)((unsigned int*)param_1))->Call();
     if ((param_2 & 1) != 0) {
-      TypedBulkCall_71d2e0((int)(param_1));
+        TypedBulkCall_71d2e0((int)(param_1));
     }
     return param_1;
 }
@@ -1259,7 +1274,7 @@ extern unsigned char gEhDraft_cb9194; // 0xcb9194
 void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int param_6) {
     int param_1 = (intptr_t)this;
     try {
-        unsigned int local_64 [12];
+        unsigned int local_64[12];
         unsigned int local_34;
         float local_30;
         unsigned int local_2c;
@@ -1269,14 +1284,15 @@ void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int 
 
         ((CEhBulkCall_6d4a20*)(param_1))->Call((int)(param_2), (int)(param_3), (int)(param_4), (float)((float)param_5), (char)((char)param_6));
         if ((this->m_modelIndex == 0x201) && (gEhDraft_cb9194 != '\0')) {
-          ((CEhBulkCall_5b2770*)((intptr_t)local_64))->Call((unsigned int)(*(int *)(param_1 + 0x648 + param_3 * 4) + 0x10), (unsigned int)(0));
-          local_1c = local_34;
-          local_14 = local_2c;
-          local_18 = (*(float *)(param_1 + 0x5c4 + param_4 * 0x18) -
-                     *(float *)(param_1 + param_4 * 0x18 + 0x5c8)) + local_30;
-          ((CEhBulkCall_5b1390*)(local_64))->Call(*(float*)&local_34, local_18, *(float*)&local_2c);
-          ((CEhBulkCall_5b1e00*)((intptr_t)local_64))->Call();
-          ((CEhBulkCall_5b1130*)((intptr_t)local_64))->Call();
+            ((CEhBulkCall_5b2770*)((intptr_t)local_64))->Call((unsigned int)(*(int*)(param_1 + 0x648 + param_3 * 4) + 0x10), (unsigned int)(0));
+            local_1c = local_34;
+            local_14 = local_2c;
+            local_18 = (*(float*)(param_1 + 0x5c4 + param_4 * 0x18) -
+                        *(float*)(param_1 + param_4 * 0x18 + 0x5c8)) +
+                       local_30;
+            ((CEhBulkCall_5b1390*)(local_64))->Call(*(float*)&local_34, local_18, *(float*)&local_2c);
+            ((CEhBulkCall_5b1e00*)((intptr_t)local_64))->Call();
+            ((CEhBulkCall_5b1130*)((intptr_t)local_64))->Call();
         }
         return;
     } catch (...) {

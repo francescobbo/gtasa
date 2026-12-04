@@ -11,9 +11,9 @@ public:
     void Func_7055a0(float a0);
     void Func_7055c0(float a0);
     void Func_705680(float a0);
-    short field_0; // +0x0
-    short field_2; // +0x2
-    short field_4; // +0x4
+    short field_0;          // +0x0
+    short field_2;          // +0x2
+    short field_4;          // +0x4
     unsigned short field_6; // +0x6
 };
 
@@ -46,12 +46,12 @@ extern double gDraft_8a1ed8; // 0x8a1ed8
 // Field offsets follow the original object layout.
 class CBulkView_70556b {
 public:
-    void Func_705640(float *param_2);
+    void Func_705640(float* param_2);
 };
 
 // 0x705640
-void CBulkView_70556b::Func_705640(float *param_2) {
-    short *param_1 = (short *)this;
+void CBulkView_70556b::Func_705640(float* param_2) {
+    short* param_1 = (short*)this;
     short sVar1;
     short sVar2;
     float fVar3;

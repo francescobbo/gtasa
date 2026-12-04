@@ -9,32 +9,32 @@
 class CBoat : public CVehicle {
 public:
     // Fields: offsets from the ctor 0x6f3a90 / SetModelIndex 0x6f2220 stores, names after gta-reversed Boat.h (paired by offset).
-    float m_Scan; // +0x5a0
-    float m_EngineSpeed; // +0x5a4
-    float m_PropellerAngle; // +0x5a8
+    float m_Scan;               // +0x5a0
+    float m_EngineSpeed;        // +0x5a4
+    float m_PropellerAngle;     // +0x5a8
     unsigned char m_nBoatFlags; // +0x5ac |= 7 in the ctor (in water, engine in water, anchored)
     char pad_5ad[3];
-    unsigned m_BoatNodes[12]; // +0x5b0 (RW frame data, zeroed and filled by TypedBulkCall_4cf4a0)
-    CDoor_6cf m_BoatDoor; // +0x5e0 (float, float, short, byte as in CDoor_6cf)
-    void* m_BoatHandling; // +0x5f8
-    float m_LockedHeading; // +0x5fc
-    int m_NextTalkTimer; // +0x600
-    int m_TimeOfLastParticle; // +0x604
-    float m_BlowUpTimer; // +0x608
-    int field_60c; // +0x60c
+    unsigned m_BoatNodes[12];    // +0x5b0 (RW frame data, zeroed and filled by TypedBulkCall_4cf4a0)
+    CDoor_6cf m_BoatDoor;        // +0x5e0 (float, float, short, byte as in CDoor_6cf)
+    void* m_BoatHandling;        // +0x5f8
+    float m_LockedHeading;       // +0x5fc
+    int m_NextTalkTimer;         // +0x600
+    int m_TimeOfLastParticle;    // +0x604
+    float m_BlowUpTimer;         // +0x608
+    int field_60c;               // +0x60c
     char pad_610[0x628 - 0x610]; // zeroed in the ctor
-    int field_628; // +0x628
-    int field_62c; // +0x62c
+    int field_628;               // +0x628
+    int field_62c;               // +0x62c
     char pad_630[0x63c - 0x630];
     unsigned char m_CurrentField; // +0x63c
-    unsigned char m_PadNum; // +0x63d
+    unsigned char m_PadNum;       // +0x63d
     char pad_63e[2];
-    float m_PrevVolume; // +0x640
+    float m_PrevVolume;             // +0x640
     unsigned short m_NumWakeCoords; // +0x644
     char pad_646[0x748 - 0x646];
-    float m_WakePtCounters[32]; // +0x748..0x7c8 zeroed in the ctor, read as float (Func_6f1e60)
-    CBoat(int model, int createdBy); // 0x6f3a90
-    virtual void SetModelIndex(int id); // 0x6f2220 (slot 5)
+    float m_WakePtCounters[32];                                // +0x748..0x7c8 zeroed in the ctor, read as float (Func_6f1e60)
+    CBoat(int model, int createdBy);                           // 0x6f3a90
+    virtual void SetModelIndex(int id);                        // 0x6f2220 (slot 5)
     virtual void Teleport(float x, float y, float z, char a3); // 0x6f31d0 (slot 14)
     bool IsComponentPresent(int a0);
     void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4);

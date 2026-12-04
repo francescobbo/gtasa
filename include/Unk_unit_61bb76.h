@@ -37,8 +37,8 @@ public:
 
 class CPedHelper_61bb76 {
 public:
-    void Func_5faca0(int a0);                                 // 0x5faca0
-    void Func_600510(CVector* out, int boneId, int a2);       // 0x600510
+    void Func_5faca0(int a0);                           // 0x5faca0
+    void Func_600510(CVector* out, int boneId, int a2); // 0x600510
 };
 
 class CEventRaw_61bb76 {

@@ -3,19 +3,19 @@
 #include "Task.h"
 #include "DraftArg.h"
 #include "tasks/TaskSimpleClasses.h"
-extern int gTimeMs; // 0xc0fd74
-extern float g_8a2478; // 0x8a2478
-extern float g_8a3ed4; // 0x8a3ed4
-bool __fastcall Func_5fb9a0(void* self, int /* unused edx */);      // 0x5fb9a0 (thiscall, placeholder signature)
-char* __fastcall Func_626c50(void* self, int /* unused edx */);     // 0x626c50 (thiscall, placeholder signature)
+extern int gTimeMs;                                                // 0xc0fd74
+extern float g_8a2478;                                             // 0x8a2478
+extern float g_8a3ed4;                                             // 0x8a3ed4
+bool __fastcall Func_5fb9a0(void* self, int /* unused edx */);     // 0x5fb9a0 (thiscall, placeholder signature)
+char* __fastcall Func_626c50(void* self, int /* unused edx */);    // 0x626c50 (thiscall, placeholder signature)
 void __fastcall Func_4d8df0(void* assoc, int, void* cb, int data); // 0x4d8df0 CAnimBlendAssociation: finish callback (type 2), ret 8
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(void*, void*);                                  // 0x4db9e0, an empty function used as a callback
 
 class CUnk_64d340 { // placeholder: class unknown (row 0x64d340)
 public:
     int Func_650d40();
-    int field_0; // +0x0
-    int field_4; // +0x4
+    int field_0;  // +0x0
+    int field_4;  // +0x4
     char field_8; // +0x8
 };
 
@@ -26,21 +26,23 @@ public:
 #include "Weapon.h"
 #include <math.h>
 
-void* Func_639c00(unsigned size);                                   // 0x639c00 operator new
-struct CSpeech_64d { void Func_61e970(int what, void* ped); }; // 0x61e970 (same object as the other units' g_c97e88)
-extern CSpeech_64d g_c97e88; // 0xc97e88
+void* Func_639c00(unsigned size); // 0x639c00 operator new
+struct CSpeech_64d {
+    void Func_61e970(int what, void* ped);
+}; // 0x61e970 (same object as the other units' g_c97e88)
+extern CSpeech_64d g_c97e88;                                                        // 0xc97e88
 void* __fastcall Func_651550_on(void* obj, int, int time, bool a, bool b, float r); // 0x651550 call on obj (placeholder)
-char __fastcall Func_76dcb0(void* weapon, int); // 0x76dcb0 (the weapon slot's info: GetWeaponInfo(type, 1)->field_0 == 0)
+char __fastcall Func_76dcb0(void* weapon, int);                                     // 0x76dcb0 (the weapon slot's info: GetWeaponInfo(type, 1)->field_0 == 0)
 static inline void* CurWeapon_64d340(void* ped) { return (char*)ped + 0x5a0 + *(char*)((char*)ped + 0x718) * 0x1c; }
-void* __fastcall Func_641f30(void* obj, int, unsigned a, unsigned b, unsigned c, unsigned d); // 0x641f30 (ctor, ret 0x10)
-void* __fastcall Func_641cd0(void* obj, int, unsigned a); // 0x641cd0 (ctor, ret 4)
-void* __fastcall Func_65f0d0(void* obj, int, void* veh, int a, int b, int c, int d); // 0x65f0d0 (ctor, ret 0x14)
-void* __fastcall Func_649840(void* self, int, int type, void* ped); // 0x649840 (CTaskComplexDestroyCarMelee member, ret 8)
+void* __fastcall Func_641f30(void* obj, int, unsigned a, unsigned b, unsigned c, unsigned d);                         // 0x641f30 (ctor, ret 0x10)
+void* __fastcall Func_641cd0(void* obj, int, unsigned a);                                                             // 0x641cd0 (ctor, ret 4)
+void* __fastcall Func_65f0d0(void* obj, int, void* veh, int a, int b, int c, int d);                                  // 0x65f0d0 (ctor, ret 0x14)
+void* __fastcall Func_649840(void* self, int, int type, void* ped);                                                   // 0x649840 (CTaskComplexDestroyCarMelee member, ret 8)
 void* __fastcall Func_46fc70_on(void* obj, int, void* target, int a, int b, float c, float d, float e, int f, int g); // 0x46fc70 (placeholder)
-float Func_54cae0(float a, float b, float c, float d);              // 0x54cae0 (angle between points)
-extern float g_8a251c;                                              // 0x8a251c
-extern float g_8a1f38;                                              // 0x8a1f38
-extern double g_8a1dc0;                                              // 0x8a1dc0
+float Func_54cae0(float a, float b, float c, float d);                                                                // 0x54cae0 (angle between points)
+extern float g_8a251c;                                                                                                // 0x8a251c
+extern float g_8a1f38;                                                                                                // 0x8a1f38
+extern double g_8a1dc0;                                                                                               // 0x8a1dc0
 
 extern char gVtbl_8a3b34[]; // 0x8a3b34 vtable
 // 0x64d340
@@ -49,7 +51,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
     if (field_c == 0) {
         return 0;
     }
-    int r = ((int(__thiscall*)(void*))((*(void***)(*(void **)&this->m_pSubTask))[4]))((*(void **)&this->m_pSubTask));
+    int r = ((int(__thiscall*)(void*))((*(void***)(*(void**)&this->m_pSubTask))[4]))((*(void**)&this->m_pSubTask));
     if (r > 0x38b) {
         if (r != 0x3fb) {
             return 0; // 0x516 and others
@@ -59,7 +61,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
         }
         Func_640ff0(ped);
         float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
-                                                       : (float*)((*(int*)&ped->m_matrix) + 0x30);
+                                                   : (float*)((*(int*)&ped->m_matrix) + 0x30);
         float dx = field_10.x - pf[0], dy = field_10.y - pf[1], dz = field_10.z - pf[2];
         if (dx * dx + dy * dy + dz * dz <= field_1c * field_1c) {
             return Func_647560(0xca, ped);
@@ -86,7 +88,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
     // r == 0xca: ped distance check
     Func_640ff0(ped);
     float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
-                                                   : (float*)((*(int*)&ped->m_matrix) + 0x30);
+                                               : (float*)((*(int*)&ped->m_matrix) + 0x30);
     float dx = field_10.x - pf[0], dy = field_10.y - pf[1], dz = field_10.z - pf[2];
     if (dx * dx + dy * dy + dz * dz <= field_1c * field_1c) {
         return Func_647560(0x3fb, ped);
@@ -110,7 +112,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(void* p) {
     if (field_c != 0) {
         Func_640ff0(ped);
         float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
-                                                       : (float*)((*(int*)&ped->m_matrix) + 0x30);
+                                                   : (float*)((*(int*)&ped->m_matrix) + 0x30);
         float dx = field_10.x - pf[0], dy = field_10.y - pf[1], dz = field_10.z - pf[2];
         if (dx * dx + dy * dy + dz * dz <= field_1c * field_1c) {
             return Func_647560(0x3fb, ped);
@@ -146,9 +148,9 @@ void* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(void* p) {
     }
     CReferenced* target = field_c;
     float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
-                                                   : (float*)((*(int*)&ped->m_matrix) + 0x30);
+                                               : (float*)((*(int*)&ped->m_matrix) + 0x30);
     float* tf = (*(int*)&((CPed*)target)->m_matrix == 0) ? (float*)((char*)target + 4)
-                                                     : (float*)(*(int*)&((CPed*)target)->m_matrix + 0x30);
+                                                         : (float*)(*(int*)&((CPed*)target)->m_matrix + 0x30);
     float dz = tf[2] - pf[2];
     float dist2 = dz * dz + (tf[0] - pf[0]) * (tf[0] - pf[0]) + (tf[1] - pf[1]) * (tf[1] - pf[1]);
     float dist = sqrtf(dist2); // draft: original uses __CIsqrt
@@ -211,7 +213,7 @@ ddad:
 // the original's switch (0x64e8f5, 0x64e9xx) is not yet written.
 void* CTaskComplexKillPedOnFootArmed::ControlSubTask(void* p) {
     if (field_34 != 0) {
-        return ((void* (__thiscall*)(void*, void*))((*(void***)this)[9]))(this, p);
+        return ((void*(__thiscall*)(void*, void*))((*(void***)this)[9]))(this, p);
     }
     return 0; // draft: remaining branches (0x64e6xx..0x64eb7x) not written
 }
@@ -235,7 +237,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(void* a, int b, void* c) {
     field_f = 7;
     if (Func_648750((CPed*)a)) {
         field_10 = field_f;
-        char* sub = (*(char **)&this->field_2c);
+        char* sub = (*(char**)&this->field_2c);
         if (b == 2) {
             *(float*)(sub + 0x1c) = g_8a2478;
         } else if (!(sub[0x2e] & 1)) {
@@ -246,10 +248,10 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(void* a, int b, void* c) {
     if (veh != 0) {
         *(unsigned*)(veh + 0x34) |= 8;
     }
-    if (Func_5fb9a0(a, 0)) { // placeholder signature (thiscall)
+    if (Func_5fb9a0(a, 0)) {                     // placeholder signature (thiscall)
         *(char*)(Func_626c50(a, 0) + 0x153) = 1; // placeholder signature (thiscall)
     }
-    char* sub = (*(char **)&this->field_2c);
+    char* sub = (*(char**)&this->field_2c);
     if (sub != 0) {
         if (!(sub[0x2e] & 1)) {
             float f1c = *(float*)(sub + 0x1c);
@@ -259,7 +261,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(void* a, int b, void* c) {
             }
         }
         Func_4d8df0(sub, 0, (void*)AssocDeleteCB, 0);
-        (*(void **)&this->field_2c) = 0;
+        (*(void**)&this->field_2c) = 0;
     }
     (*(unsigned char*)&this->field_8) = 1;
     return true;
@@ -267,7 +269,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(void* a, int b, void* c) {
 
 // 0x64f320
 void* CTaskComplexDestroyCar::CreateNextSubTask(void* p) {
-    int r = ((int(__thiscall*)(void*))((*(void***)(*(void **)&this->m_pSubTask))[4]))((*(void **)&this->m_pSubTask));
+    int r = ((int(__thiscall*)(void*))((*(void***)(*(void**)&this->m_pSubTask))[4]))((*(void**)&this->m_pSubTask));
     if (r > 0x2c0) {
         return 0;
     }
@@ -340,7 +342,7 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
     int pedPos = *(int*)(ped + 0x14);
     float* pf = (float*)(pedPos == 0 ? ped + 4 : (char*)pedPos + 0x30);
     int tgt = *(int*)((*(int*)&this->field_10) + 0x14);
-    float* tf = (float*)(tgt == 0 ? (*(char **)&this->field_10) + 4 : (char*)tgt + 0x30);
+    float* tf = (float*)(tgt == 0 ? (*(char**)&this->field_10) + 4 : (char*)tgt + 0x30);
     float dz = tf[2] - pf[2];
     if (dz * dz + (tf[0] - pf[0]) * (tf[0] - pf[0]) + (tf[1] - pf[1]) * (tf[1] - pf[1]) <=
         this->field_28 * this->field_28) {
@@ -348,7 +350,7 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
         *(float*)(ped + 0x55c) = ang;
         this->field_30 = -1;
         // draft: CTaskSimpleFightingControl(target, +0x24, +0x20) inlined in the original
-        return new CTaskSimpleFightingControl((CReferenced*)(*(void **)&this->field_10),
+        return new CTaskSimpleFightingControl((CReferenced*)(*(void**)&this->field_10),
                                               (*(float*)&this->pad_24), this->field_20);
     }
     if ((*(unsigned*)(ped + 0x46c) & 0x200000) != 0) {
@@ -357,16 +359,18 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
     this->field_30 = -1;
     void* t = Func_639c00(0x4c);
     if (t != 0) {
-        return Func_46fc70_on(t, 0, (*(void **)&this->field_10), 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
+        return Func_46fc70_on(t, 0, (*(void**)&this->field_10), 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
     }
     return 0;
 }
 
 // Draft helpers for the DestroyCar melee/armed virtuals below.
-extern double g_8a23c8; // 0x8a23c8
-void __fastcall Func_639a10(void* self, int); // 0x639a10 (CTask ctor base)
+extern double g_8a23c8;                                                // 0x8a23c8
+void __fastcall Func_639a10(void* self, int);                          // 0x639a10 (CTask ctor base)
 void* __fastcall Func_649c20_on(void* self, int, int type, void* ped); // 0x649c20 (CTaskComplexDestroyCarArmed member, ret 8)
-struct CPedSkill_64d340 { unsigned char Func_602970(); }; // 0x602970 (ecx = ped)
+struct CPedSkill_64d340 {
+    unsigned char Func_602970();
+}; // 0x602970 (ecx = ped)
 
 // Entity position: the matrix's +0x30 row, or the entity's own +4 when it has no matrix.
 static float* EntityPos_64d340(char* e) {
@@ -412,7 +416,7 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
     if (field_c != 0) {
         return 0;
     }
-    void* holder = (*(void **)&this->m_pSubTask);
+    void* holder = (*(void**)&this->m_pSubTask);
     int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(holder);
     if (r == 0xca || r == 0x3fb) {
         if (*(unsigned*)(ped + 0x46c) & 0x200000) {
@@ -425,7 +429,7 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
         }
         Func_6497b0(ped);
         this->field_30 = -1;
-        return SpawnVehicleTask_64d340((*(void **)&this->field_10));
+        return SpawnVehicleTask_64d340((*(void**)&this->field_10));
     }
     if (r > 0x38b) {
         return 0;
@@ -439,7 +443,7 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
     Func_6497b0(ped);
     // draft: the original compares the squared distance with the range (+0x20) squared;
     // the exact branch sense is not verified yet
-    char* veh = (char*)(*(void **)&this->field_10);
+    char* veh = (char*)(*(void**)&this->field_10);
     float d2 = DistSq_64d340(ped, veh);
     float range = this->field_20;
     if (d2 < range * range) {
@@ -454,11 +458,11 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
 // 0x64fa50
 void* CTaskComplexDestroyCarMelee::ControlSubTask(void* p) {
     char* ped = (char*)p;
-    void* holder = (*(void **)&this->m_pSubTask);
+    void* holder = (*(void**)&this->m_pSubTask);
     if (this->field_d != 0) {
         return CreateFirstSubTask(p);
     }
-    char* veh = (char*)(*(void **)&this->field_10);
+    char* veh = (char*)(*(void**)&this->field_10);
     if (!(0.0f < *(float*)(veh + 0x4c0))) {
         return 0;
     }
@@ -487,11 +491,11 @@ void* CTaskComplexDestroyCarMelee::ControlSubTask(void* p) {
 // 0x64fc10
 void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
     char* ped = (char*)p;
-    char* veh = (char*)(((void *)this->field_10));
+    char* veh = (char*)(((void*)this->field_10));
     if (veh == 0) {
         return 0;
     }
-    void* holder = (*(void **)&this->m_pSubTask);
+    void* holder = (*(void**)&this->m_pSubTask);
     int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(holder);
     if (r > 0x38b) {
         if (r != 0x3fc && r != 0x3fd) {
@@ -525,21 +529,20 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
 }
 
 // Draft helpers for the RoadRage and DestroyCarArmed virtuals below (placeholder signatures).
-int RandomRange(int lo, int hi);                                   // 0x407320
+int RandomRange(int lo, int hi); // 0x407320
 
-
-void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped); // 0x649fe0 (member, ret 8)
-void* __fastcall Func_640c70(void* obj, int, void* tgt, int a, int b, int c, int d, int e); // 0x640c70 (ctor, ret 0x18)
-void* __fastcall Func_6bed10(void* obj, int); // 0x6bed10 (ctor)
+void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped);                             // 0x649fe0 (member, ret 8)
+void* __fastcall Func_640c70(void* obj, int, void* tgt, int a, int b, int c, int d, int e);     // 0x640c70 (ctor, ret 0x18)
+void* __fastcall Func_6bed10(void* obj, int);                                                   // 0x6bed10 (ctor)
 void __fastcall Func_691820_on(void* obj, int, int a, void* b, float c, float d, int e, int f); // 0x691820 (thiscall, placeholder)
-extern float g_8bae00; // 0x8bae00
-extern float g_8badfc; // 0x8badfc
+extern float g_8bae00;                                                                          // 0x8bae00
+extern float g_8badfc;                                                                          // 0x8badfc
 
 // 0x64fee0
 void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
     char* self = (char*)this;
-    if ((((void *)this->field_10)) == 0) {
+    if ((((void*)this->field_10)) == 0) {
         return 0;
     }
     self[0xc] = 0;
@@ -552,7 +555,7 @@ void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
             return NewTaskSimple18_64d340();
         }
         if (self[0x50] == 0) {
-            return SpawnVehicleTask_64d340((((void *)this->field_10)));
+            return SpawnVehicleTask_64d340((((void*)this->field_10)));
         }
         void* obj = Func_639c00(0x28);
         if (obj == 0) {
@@ -570,7 +573,7 @@ void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
 // 0x6500f0
 void* CTaskComplexRoadRage::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
-    char* tgt = (*(char **)&this->field_c);
+    char* tgt = (*(char**)&this->field_c);
     if (tgt == 0) {
         return 0;
     }
@@ -615,11 +618,11 @@ void* CTaskComplexRoadRage::CreateFirstSubTask(void* p) {
 void* CTaskComplexRoadRage::CreateNextSubTask(void* p) {
     char* ped = (char*)p;
     char* self = (char*)this;
-    char* tgt = (*(char **)&this->field_c);
+    char* tgt = (*(char**)&this->field_c);
     if (tgt == 0) {
         return 0;
     }
-    void* holder = (*(void **)&this->m_pSubTask);
+    void* holder = (*(void**)&this->m_pSubTask);
     int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(holder);
     if (r < 0x38c) {
         if (r != 0x38b) {
@@ -664,23 +667,23 @@ void* CTaskComplexRoadRage::CreateNextSubTask(void* p) {
 }
 
 // Draft helpers for 0x650420 / 0x650840 / 0x650a30 (placeholder signatures; thiscall callees take the object as the first arg).
-extern double g_8a4060;                                                // 0x8a4060
-extern float g_8a2000;                                                 // 0x8a2000
-extern float g_8a3610;                                                 // 0x8a3610
-extern float g_8badf4;                                                 // 0x8badf4
-extern float g_8badf8;                                                 // 0x8badf8
-void* __fastcall Func_695120_on(void* obj, int /* unused edx */, void* ref, float a, float b);          // 0x695120 (thiscall, placeholder)
-void* __fastcall Func_664120_on(void* obj, int /* unused edx */, void* a);                              // 0x664120 (thiscall, placeholder)
-void* __fastcall Func_654f40_on(void* obj, int);                       // 0x654f40 (thiscall, placeholder)
+extern double g_8a4060;                                                                                            // 0x8a4060
+extern float g_8a2000;                                                                                             // 0x8a2000
+extern float g_8a3610;                                                                                             // 0x8a3610
+extern float g_8badf4;                                                                                             // 0x8badf4
+extern float g_8badf8;                                                                                             // 0x8badf8
+void* __fastcall Func_695120_on(void* obj, int /* unused edx */, void* ref, float a, float b);                     // 0x695120 (thiscall, placeholder)
+void* __fastcall Func_664120_on(void* obj, int /* unused edx */, void* a);                                         // 0x664120 (thiscall, placeholder)
+void* __fastcall Func_654f40_on(void* obj, int);                                                                   // 0x654f40 (thiscall, placeholder)
 void* __fastcall Func_499130_on(void* obj, int, void* ref, int a, int b, float c, float d, float e, int f, int g); // 0x499130 (thiscall, placeholder)
-void __fastcall Func_6550a0_on(void* obj, int, void* task);                            // 0x6550a0 sequence add (thiscall, placeholder)
+void __fastcall Func_6550a0_on(void* obj, int, void* task);                                                        // 0x6550a0 sequence add (thiscall, placeholder)
 
-void* __fastcall Func_651550_on2(void* obj, int, int time, char a, char b, float r);   // 0x651550 (thiscall, placeholder)
-void __fastcall Func_568cf0_ref(void* obj, int, void** ref); // 0x568cf0 CReferenced::CleanUpOldReference(ref) on *ref
-void __fastcall Func_568e60_ref(void* obj, int, void** ref); // 0x568e60 CReferenced::RegisterReference(ref) on *ref
-void* __fastcall Func_642c90_on(void* self, int); // 0x642c90 (member, no args)
-void* __fastcall Func_642d20_on(void* self, int, void* ped); // 0x642d20 (member, ret 4)
-char __fastcall Func_5fbea0_on(void* obj, int /* unused edx */);                                        // 0x5fbea0 (thiscall, placeholder)
+void* __fastcall Func_651550_on2(void* obj, int, int time, char a, char b, float r); // 0x651550 (thiscall, placeholder)
+void __fastcall Func_568cf0_ref(void* obj, int, void** ref);                         // 0x568cf0 CReferenced::CleanUpOldReference(ref) on *ref
+void __fastcall Func_568e60_ref(void* obj, int, void** ref);                         // 0x568e60 CReferenced::RegisterReference(ref) on *ref
+void* __fastcall Func_642c90_on(void* self, int);                                    // 0x642c90 (member, no args)
+void* __fastcall Func_642d20_on(void* self, int, void* ped);                         // 0x642d20 (member, ret 4)
+char __fastcall Func_5fbea0_on(void* obj, int /* unused edx */);                     // 0x5fbea0 (thiscall, placeholder)
 
 // Position of an entity: the placeable at +0x14 (+0x30) if present, else its own +4.
 static float* Pos_650420(char* e) {
@@ -746,7 +749,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(void* a_) {
         Func_568e60_ref(*ref1, 0, ref1);
         Func_568e60_ref(*ref2, 0, ref2);
         void* so = Func_639c00(0x40);
-        if (so != 0) ret = Func_654f40_on(so, 0);  // draft: sequence object
+        if (so != 0) ret = Func_654f40_on(so, 0); // draft: sequence object
         void* m = Func_639c00(0x54);
         void* seq = m ? Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
         *(unsigned*)((char*)seq + 0x44) = *(unsigned*)&g_8a2000;
@@ -799,7 +802,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
         }
     } else if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
         void* so = Func_639c00(0x40);
-        void* uVar5 = so ? Func_654f40_on(so, 0) : 0;  // draft: sequence object
+        void* uVar5 = so ? Func_654f40_on(so, 0) : 0; // draft: sequence object
         void* m = Func_639c00(0x54);
         void* seq = m ? Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
         *(unsigned*)((char*)seq + 0x44) = *(unsigned*)&g_8a2000;

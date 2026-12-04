@@ -7,22 +7,22 @@
 class CAEVorbisDecoder : public CAEStreamingDecoder {
 public:
     CAEVorbisDecoder(CAEDataStream* stream, bool userTrack);
-    bool     Initialise();
+    bool Initialise();
     unsigned FillBuffer(void* buffer, unsigned size);
-    int      GetStreamLengthMs();
-    int      GetStreamPlayTimeMs();
-    void     SetCursor(unsigned timeMs);
-    int      GetSampleRate();
+    int GetStreamLengthMs();
+    int GetStreamPlayTimeMs();
+    void SetCursor(unsigned timeMs);
+    int GetSampleRate();
     ~CAEVorbisDecoder();
-    int      GetStreamID();
+    int GetStreamID();
 
-    ov_callbacks    m_sCallbacks;          // +0x08
-    OggVorbis_File* m_pVorbisFileHandle;   // +0x18
-    bool            m_bInitialised;        // +0x1c initialised
-    bool            m_bIsUserTrack;        // +0x1d ctor arg: reject streams shorter than 7 s
-    CAEDataStream*  m_pDataStreamCopy;     // +0x20
-    vorbis_info*    m_pVorbisInfo;         // +0x24
-    int             m_nLengthMs;           // +0x28 length in milliseconds
+    ov_callbacks m_sCallbacks;           // +0x08
+    OggVorbis_File* m_pVorbisFileHandle; // +0x18
+    bool m_bInitialised;                 // +0x1c initialised
+    bool m_bIsUserTrack;                 // +0x1d ctor arg: reject streams shorter than 7 s
+    CAEDataStream* m_pDataStreamCopy;    // +0x20
+    vorbis_info* m_pVorbisInfo;          // +0x24
+    int m_nLengthMs;                     // +0x28 length in milliseconds
 };
 
 static_assert(sizeof(CAEVorbisDecoder) == 0x2c || sizeof(void*) != 4, "CAEVorbisDecoder size");

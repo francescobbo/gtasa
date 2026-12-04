@@ -9,10 +9,10 @@ extern float g_8a2478; // 0x8a2478 (float 1.0 bit pattern used as the anim's +0x
 // 0x66b420
 void CTaskSimpleCarCloseDoorFromInside::GetAnimIds_66b420(int* group, int* anim) {
     switch (field_14) {
-    case 10: *anim = 0x16f; break;
-    case 0xb: *anim = 0x171; break;
-    case 8: *anim = 0x170; break;
-    case 9: *anim = 0x172; break;
+        case 10: *anim = 0x16f; break;
+        case 0xb: *anim = 0x171; break;
+        case 8: *anim = 0x170; break;
+        case 9: *anim = 0x172; break;
     }
     *group = gVehicleAnimGroups[((CVehicle*)field_10)->m_pHandlingData[0xde]].Func_71e250(*anim);
 }

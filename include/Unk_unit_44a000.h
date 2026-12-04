@@ -21,5 +21,5 @@ public:
     void Func_4586d0();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x4];
-    int field_4;          // +0x4
+    int field_4; // +0x4
 };

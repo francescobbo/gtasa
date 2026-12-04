@@ -14,9 +14,9 @@
 #include "BaseModelInfo.h"
 
 // Unit 0x73be00-0x73e810 (split from platform/unit_70a21d.cpp; start: low objmap boundary): occluders.
-extern int gNumOccluders; // 0xcd4578
+extern int gNumOccluders;         // 0xcd4578
 extern int gNumInteriorOccluders; // 0xcd42a4
-extern int g_94d168_73b[4];             // 0x94d168
+extern int g_94d168_73b[4];       // 0x94d168
 // 0x73be00
 void Func_73be00() {
     gNumOccluders = 0;
@@ -32,18 +32,18 @@ void Func_73be00() {
 // (count 0xcd4578), 40 interior at 0xcd42a8 (count 0xcd42a4). Fields by offset.
 struct CActiveOccluder_73b;
 struct COccluder_73b {
-    bool MakeActive(CActiveOccluder_73b* a); // 0x73c800
-    bool IsNearCamera();                               // 0x73dbd0
+    bool MakeActive(CActiveOccluder_73b* a);            // 0x73c800
+    bool IsNearCamera();                                // 0x73dbd0
     bool AddEdge(int a, int b, CActiveOccluder_73b* o); // 0x73c2d0
     short x, y, z, length, width, height;
     unsigned char rotZ, rotY, rotX, pad;
     unsigned short flagsAndNext;
 };
-extern COccluder_73b gOccluders_cd4580[1000];         // 0xcd4580
-extern int gNumOccluders;                       // 0xcd4578
-extern COccluder_73b gInteriorOccluders_cd42a8[40];    // 0xcd42a8
-extern int gNumInteriorOccluders;               // 0xcd42a4
-extern short gOccluderListHead_94d168;                 // 0x94d168
+extern COccluder_73b gOccluders_cd4580[1000];       // 0xcd4580
+extern int gNumOccluders;                           // 0xcd4578
+extern COccluder_73b gInteriorOccluders_cd42a8[40]; // 0xcd42a8
+extern int gNumInteriorOccluders;                   // 0xcd42a4
+extern short gOccluderListHead_94d168;              // 0x94d168
 static float WrapAngle_73b(float a) {
     while (a < 0.0f)
         a += 360.0;
@@ -55,7 +55,7 @@ static float WrapAngle_73b(float a) {
 // adds an occlusion volume (needs at least two non-zero sizes)
 // 0x73be40
 void AddOccluder(float x, float y, float z, float w, float l, float h, float rz, float ry, float rx,
-                        int flags, bool interior) {
+                 int flags, bool interior) {
     int il = (int)fabsf(l), iw = (int)fabsf(w), ih = (int)fabsf(h);
     int zeros = 0;
     if (!il)
@@ -102,24 +102,26 @@ void AddOccluder(float x, float y, float z, float w, float l, float h, float rz,
 }
 
 // Active (on-screen) occluders: 28 of 0xac at 0xcd8bd8 (count 0xcd42a0); +0x78 its distance (short).
-struct COccluderLine_73b { float ox, oy, dx, dy, len; }; // 0x14: screen line, d normalised
+struct COccluderLine_73b {
+    float ox, oy, dx, dy, len;
+}; // 0x14: screen line, d normalised
 struct CActiveOccluder_73b {
     bool ScreenPointInside(float x, float y, float r); // 0x73c7a0 (screen point)
-    bool PointBehind(CVector p, float r);             // 0x73dcc0
-    COccluderLine_73b lines[6]; // +0x0
-    short dist;      // +0x78
-    char numLines;   // +0x7a
-    char numPlanes;  // +0x7b
-    CVector normals[3]; // +0x7c facing sides, normalised
-    float planeDist[3]; // +0xa0 normal . a point of that side
+    bool PointBehind(CVector p, float r);              // 0x73dcc0
+    COccluderLine_73b lines[6];                        // +0x0
+    short dist;                                        // +0x78
+    char numLines;                                     // +0x7a
+    char numPlanes;                                    // +0x7b
+    CVector normals[3];                                // +0x7c facing sides, normalised
+    float planeDist[3];                                // +0xa0 normal . a point of that side
 };
 typedef char CActiveOccluder_73b_size_check[sizeof(CActiveOccluder_73b) == 0xac || sizeof(void*) != 4 ? 1 : -1];
-extern CActiveOccluder_73b gActiveOccluders_cd8bd8[28]; // 0xcd8bd8
-extern int gNumActiveOccluders_cd42a0;                   // 0xcd42a0
-extern int gCurrArea;                         // 0xbffbe4
-extern short gNearOccluders_94d16c;   // 0x94d16c
-extern short gFarCursor_94d170;       // 0x94d170
-extern short gFarCursorPrev_94d174;   // 0x94d174
+extern CActiveOccluder_73b gActiveOccluders_cd8bd8[28];           // 0xcd8bd8
+extern int gNumActiveOccluders_cd42a0;                            // 0xcd42a0
+extern int gCurrArea;                                             // 0xbffbe4
+extern short gNearOccluders_94d16c;                               // 0x94d16c
+extern short gFarCursor_94d170;                                   // 0x94d170
+extern short gFarCursorPrev_94d174;                               // 0x94d174
 bool Func_73c210(CActiveOccluder_73b* a, CActiveOccluder_73b* b); // 0x73c210 (a hidden behind b)
 static inline short NextOccluder_73e(int i) { return (short)(gOccluders_cd4580[i].flagsAndNext << 1) >> 1; }
 static inline void SetNextOccluder_73e(int i, unsigned short n) {
@@ -146,17 +148,17 @@ bool COccluder_73b::IsNearCamera() {
     return sqrtf(dx * dx + dy * dy + dz * dz) - r * 0.5 < 250.0;
 }
 
-extern char gCornerOnScreen_cd4290[8];  // 0xcd4290
-extern CVector gCorners_cd9ea8[8];      // 0xcd9ea8 the occluder's corners (world)
-extern CVector gCornersScreen_cd9f18[8]; // 0xcd9f18 and on screen
-extern CVector gOccCentreScreen_cd9f08; // 0xcd9f08
-extern float gOccMinX_cd428c;            // 0xcd428c
-extern float gOccMaxX_cd4288;            // 0xcd4288
-extern float gOccMinY_cd4284;            // 0xcd4284
-extern float gOccMaxY_cd4280;            // 0xcd4280
-extern CMatrix gViewMatrix;   // 0xbfce4c
-extern int gScreenW;          // 0xca3db0
-extern int gScreenH;          // 0xca3db4
+extern char gCornerOnScreen_cd4290[8];                                       // 0xcd4290
+extern CVector gCorners_cd9ea8[8];                                           // 0xcd9ea8 the occluder's corners (world)
+extern CVector gCornersScreen_cd9f18[8];                                     // 0xcd9f18 and on screen
+extern CVector gOccCentreScreen_cd9f08;                                      // 0xcd9f08
+extern float gOccMinX_cd428c;                                                // 0xcd428c
+extern float gOccMaxX_cd4288;                                                // 0xcd4288
+extern float gOccMinY_cd4284;                                                // 0xcd4284
+extern float gOccMaxY_cd4280;                                                // 0xcd4280
+extern CMatrix gViewMatrix;                                                  // 0xbfce4c
+extern int gScreenW;                                                         // 0xca3db0
+extern int gScreenH;                                                         // 0xca3db4
 bool ToScreenScaled_73bb20(CVector* in, CVector* out, float* sx, float* sy); // 0x73bb20
 bool LineCrossesScreen_73bcb0(float px, float py, float dx, float dy);       // 0x73bcb0
 // the screen point of corner i, or (off screen) of the edge to corner j cut 1.1 in front of the camera
@@ -249,7 +251,9 @@ bool COccluder_73b::AddEdge(int a, int b, CActiveOccluder_73b* o) {
 bool COccluder_73b::MakeActive(CActiveOccluder_73b* o) {
     o->numLines = 0;
     CVector c, a, b, k, t;
-    c.x = x * 0.25f; c.y = y * 0.25f; c.z = z * 0.25f;
+    c.x = x * 0.25f;
+    c.y = y * 0.25f;
+    c.z = z * 0.25f;
     float sx, sy;
     if (!ToScreenScaled_73bb20(&c, &gOccCentreScreen_cd9f08, &sx, &sy))
         return false;
@@ -258,10 +262,14 @@ bool COccluder_73b::MakeActive(CActiveOccluder_73b* o) {
     float l = length * 0.25f, w = width * 0.25f, h = height * 0.25f;
     o->dist = (short)(int)(gOccCentreScreen_cd9f08.z - sqrtf(w * w + l * l + h * h));
     CMatrix rx, ry, rz, t1, t2, m;
-    rx.m_attached = 0; rx.m_ownsAttached = 0;
-    ry.m_attached = 0; ry.m_ownsAttached = 0;
-    rz.m_attached = 0; rz.m_ownsAttached = 0;
-    m.m_attached = 0; m.m_ownsAttached = 0;
+    rx.m_attached = 0;
+    rx.m_ownsAttached = 0;
+    ry.m_attached = 0;
+    ry.m_ownsAttached = 0;
+    rz.m_attached = 0;
+    rz.m_ownsAttached = 0;
+    m.m_attached = 0;
+    m.m_ownsAttached = 0;
     rx.SetRotateX(rotX * 0.02454369328916073);
     ry.SetRotateY(rotY * 0.02454369328916073);
     rz.SetRotateZ(rotZ * 0.02454369328916073);
@@ -271,21 +279,41 @@ bool COccluder_73b::MakeActive(CActiveOccluder_73b* o) {
     if (l == 0.0f || w == 0.0f || h == 0.0f) {
         CVector u, v;
         if (l == 0.0f) {
-            u.x = w * 0.5f; u.y = 0.0f; u.z = 0.0f;
-            v.x = 0.0f; v.y = 0.0f; v.z = h * 0.5f;
+            u.x = w * 0.5f;
+            u.y = 0.0f;
+            u.z = 0.0f;
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = h * 0.5f;
         } else if (w == 0.0f) {
-            u.x = 0.0f; u.y = l * 0.5f; u.z = 0.0f;
-            v.x = 0.0f; v.y = 0.0f; v.z = h * 0.5f;
+            u.x = 0.0f;
+            u.y = l * 0.5f;
+            u.z = 0.0f;
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = h * 0.5f;
         } else {
-            u.x = 0.0f; u.y = l * 0.5f; u.z = 0.0f;
-            v.x = w * 0.5f; v.y = 0.0f; v.z = 0.0f;
+            u.x = 0.0f;
+            u.y = l * 0.5f;
+            u.z = 0.0f;
+            v.x = w * 0.5f;
+            v.y = 0.0f;
+            v.z = 0.0f;
         }
         a = *MultiplyMatrixWithVector(&t, &m, &u);
         b = *MultiplyMatrixWithVector(&t, &m, &v);
-        gCorners_cd9ea8[0].x = c.x + a.x + b.x; gCorners_cd9ea8[0].y = c.y + a.y + b.y; gCorners_cd9ea8[0].z = c.z + a.z + b.z;
-        gCorners_cd9ea8[1].x = c.x - a.x + b.x; gCorners_cd9ea8[1].y = c.y - a.y + b.y; gCorners_cd9ea8[1].z = c.z - a.z + b.z;
-        gCorners_cd9ea8[2].x = c.x - a.x - b.x; gCorners_cd9ea8[2].y = c.y - a.y - b.y; gCorners_cd9ea8[2].z = c.z - a.z - b.z;
-        gCorners_cd9ea8[3].x = c.x + a.x - b.x; gCorners_cd9ea8[3].y = c.y + a.y - b.y; gCorners_cd9ea8[3].z = c.z + a.z - b.z;
+        gCorners_cd9ea8[0].x = c.x + a.x + b.x;
+        gCorners_cd9ea8[0].y = c.y + a.y + b.y;
+        gCorners_cd9ea8[0].z = c.z + a.z + b.z;
+        gCorners_cd9ea8[1].x = c.x - a.x + b.x;
+        gCorners_cd9ea8[1].y = c.y - a.y + b.y;
+        gCorners_cd9ea8[1].z = c.z - a.z + b.z;
+        gCorners_cd9ea8[2].x = c.x - a.x - b.x;
+        gCorners_cd9ea8[2].y = c.y - a.y - b.y;
+        gCorners_cd9ea8[2].z = c.z - a.z - b.z;
+        gCorners_cd9ea8[3].x = c.x + a.x - b.x;
+        gCorners_cd9ea8[3].y = c.y + a.y - b.y;
+        gCorners_cd9ea8[3].z = c.z + a.z - b.z;
         for (int i = 0; i < 4; i++) {
             CVector p = gCorners_cd9ea8[i];
             gCornerOnScreen_cd4290[i] = ToScreenScaled_73bb20(&p, &gCornersScreen_cd9f18[i], &sx, &sy);
@@ -304,24 +332,37 @@ bool COccluder_73b::MakeActive(CActiveOccluder_73b* o) {
         return true;
     }
     CVector u, v, q;
-    u.x = 0.0f; u.y = l * 0.5f; u.z = 0.0f;
-    v.x = w * 0.5f; v.y = 0.0f; v.z = 0.0f;
-    q.x = 0.0f; q.y = 0.0f; q.z = h * 0.5f;
+    u.x = 0.0f;
+    u.y = l * 0.5f;
+    u.z = 0.0f;
+    v.x = w * 0.5f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    q.x = 0.0f;
+    q.y = 0.0f;
+    q.z = h * 0.5f;
     a = *MultiplyMatrixWithVector(&t, &m, &u);
     b = *MultiplyMatrixWithVector(&t, &m, &v);
     k = *MultiplyMatrixWithVector(&t, &m, &q);
     CVector side[6];
     side[0] = a;
-    side[1].x = -a.x; side[1].y = -a.y; side[1].z = -a.z;
+    side[1].x = -a.x;
+    side[1].y = -a.y;
+    side[1].z = -a.z;
     side[2] = b;
-    side[3].x = -b.x; side[3].y = -b.y; side[3].z = -b.z;
+    side[3].x = -b.x;
+    side[3].y = -b.y;
+    side[3].z = -b.z;
     side[4] = k;
-    side[5].x = -k.x; side[5].y = -k.y; side[5].z = -k.z;
+    side[5].x = -k.x;
+    side[5].y = -k.y;
+    side[5].z = -k.z;
     CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
     bool f[6];
     for (int i = 0; i < 6; i++)
         f[i] = (c.z + side[i].z - cam->z) * side[i].z + (c.y + side[i].y - cam->y) * side[i].y +
-                   (c.x + side[i].x - cam->x) * side[i].x < 0.0f;
+                   (c.x + side[i].x - cam->x) * side[i].x <
+               0.0f;
     for (int i = 0; i < 8; i++) {
         float sa = i & 1 ? -1.0f : 1.0f, sb = i & 2 ? -1.0f : 1.0f, sk = i & 4 ? -1.0f : 1.0f;
         gCorners_cd9ea8[i].x = c.x + sa * a.x + sb * b.x + sk * k.x;
@@ -334,8 +375,7 @@ bool COccluder_73b::MakeActive(CActiveOccluder_73b* o) {
     }
     // the silhouette: edges between a side facing the camera and one facing away
     static const unsigned char edges[12][4] = {
-        {2, 0, 0, 4}, {3, 0, 2, 6}, {4, 0, 0, 2}, {5, 0, 4, 6}, {2, 1, 1, 5}, {3, 1, 3, 7},
-        {4, 1, 1, 3}, {5, 1, 5, 7}, {4, 2, 0, 1}, {4, 3, 2, 3}, {5, 3, 6, 7}, {5, 2, 4, 5}};
+        {2, 0, 0, 4}, {3, 0, 2, 6}, {4, 0, 0, 2}, {5, 0, 4, 6}, {2, 1, 1, 5}, {3, 1, 3, 7}, {4, 1, 1, 3}, {5, 1, 5, 7}, {4, 2, 0, 1}, {4, 3, 2, 3}, {5, 3, 6, 7}, {5, 2, 4, 5}};
     for (int e = 0; e < 12; e++)
         if (f[edges[e][0]] != f[edges[e][1]] && AddEdge(edges[e][2], edges[e][3], o))
             return false;
@@ -348,7 +388,9 @@ bool COccluder_73b::MakeActive(CActiveOccluder_73b* o) {
             continue;
         CVector n = side[i];
         CVector p;
-        p.x = n.x + c.x; p.y = n.y + c.y; p.z = n.z + c.z;
+        p.x = n.x + c.x;
+        p.y = n.y + c.y;
+        p.z = n.z + c.z;
         n.Normalise();
         o->normals[o->numPlanes] = n;
         o->planeDist[o->numPlanes] = n.z * p.z + n.y * p.y + n.x * p.x;
@@ -385,8 +427,7 @@ bool CActiveOccluder_73b::PointBehind(CVector p, float radius) {
     for (int i = 0; i < numPlanes; ++i) {
         const CVector& n = normals[i];
         float distance = p.z * n.z + p.x * n.x + p.y * n.y - planeDist[i];
-        const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos :
-            *reinterpret_cast<const CVector*>(&gCamera.m_placement);
+        const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : *reinterpret_cast<const CVector*>(&gCamera.m_placement);
         float cameraDistance = camera.z * n.z + camera.x * n.x + camera.y * n.y - planeDist[i];
         if (distance * cameraDistance >= 0.0f || fabsf(distance) < radius)
             return false;
@@ -400,10 +441,10 @@ struct CEntityOcc_73d {
     void AllocateMatrix();             // 0x560570
     CMatrix* GetMatrix();              // 0x410120
     void* vtbl;
-    char transform[0x10];              // +0x4
-    CMatrix* matrix;                   // +0x14
+    char transform[0x10]; // +0x4
+    CMatrix* matrix;      // +0x14
     char pad_18[0xa];
-    short modelIndex;                  // +0x22
+    short modelIndex; // +0x22
 };
 static bool CornerHidden_73d(CActiveOccluder_73b* o, CVector* p) {
     CVector s;
@@ -422,10 +463,10 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         return false;
     if (!(sx < sy))
         sy = sx;
-    float r = *(float*)((*(char **)&gModelInfos[modelIndex]->m_pColModel) + 0x24) * sy * 0.9;
+    float r = *(float*)((*(char**)&gModelInfos[modelIndex]->m_pColModel) + 0x24) * sy * 0.9;
     for (int i = 0; i < gNumActiveOccluders_cd42a0; i++) {
         CActiveOccluder_73b* o = &gActiveOccluders_cd8bd8[i];
-        float* box = (*(float **)&gModelInfos[modelIndex]->m_pColModel);
+        float* box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
         if (!(o->dist < s.z - box[9]))
             continue;
         if (o->ScreenPointInside(s.x, s.y, r) && o->PointBehind(c, box[9]))
@@ -441,7 +482,7 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         MultiplyMatrixWithVector(&p, matrix, (CVector*)box);
         if (!CornerHidden_73d(o, &p))
             vis = true;
-        box = (*(float **)&gModelInfos[modelIndex]->m_pColModel);
+        box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
         if (!matrix) {
             AllocateMatrix();
             ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
@@ -449,8 +490,11 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         p = *MultiplyMatrixWithVector(&q, matrix, (CVector*)(box + 3));
         if (vis || !CornerHidden_73d(o, &p))
             vis = true;
-        box = (*(float **)&gModelInfos[modelIndex]->m_pColModel);
-        CVector k1; k1.x = box[0]; k1.y = box[4]; k1.z = box[5];
+        box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
+        CVector k1;
+        k1.x = box[0];
+        k1.y = box[4];
+        k1.z = box[5];
         if (!matrix) {
             AllocateMatrix();
             ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
@@ -458,8 +502,11 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         p = *MultiplyMatrixWithVector(&q, matrix, &k1);
         if (vis || !CornerHidden_73d(o, &p))
             vis = true;
-        box = (*(float **)&gModelInfos[modelIndex]->m_pColModel);
-        CVector k2; k2.x = box[3]; k2.y = box[1]; k2.z = box[2];
+        box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
+        CVector k2;
+        k2.x = box[3];
+        k2.y = box[1];
+        k2.z = box[2];
         if (!matrix) {
             AllocateMatrix();
             ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
@@ -467,15 +514,21 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         p = *MultiplyMatrixWithVector(&q, matrix, &k2);
         if (vis || !CornerHidden_73d(o, &p))
             continue;
-        box = (*(float **)&gModelInfos[modelIndex]->m_pColModel);
+        box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
         if ((box[3] - box[0] <= 60.0 && box[4] - box[1] <= 60.0) || box[5] - box[2] <= 30.0)
             return true;
-        CVector k3; k3.x = box[0]; k3.y = box[1]; k3.z = box[5];
+        CVector k3;
+        k3.x = box[0];
+        k3.y = box[1];
+        k3.z = box[5];
         p = *MultiplyMatrixWithVector(&q, GetMatrix(), &k3);
         if (!CornerHidden_73d(o, &p))
             vis = true;
-        box = (*(float **)&gModelInfos[modelIndex]->m_pColModel);
-        CVector k4; k4.x = box[3]; k4.y = box[1]; k4.z = box[5];
+        box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
+        CVector k4;
+        k4.x = box[3];
+        k4.y = box[1];
+        k4.z = box[5];
         p = *MultiplyMatrixWithVector(&q, GetMatrix(), &k4);
         if (!vis && CornerHidden_73d(o, &p))
             return true;

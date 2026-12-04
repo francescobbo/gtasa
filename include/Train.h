@@ -6,26 +6,26 @@
 
 class CTrain : public CVehicle { // vtable 0x8bd524
 public:
-    CTrain(int model, int createdBy); // 0x706300
-    ~CTrain(); // 0x7056e0
-    virtual void SetModelIndex(int id); // 0x705780 (slot 5; was CTypedBulkView_7056e0::Func_705780)
+    CTrain(int model, int createdBy);        // 0x706300
+    ~CTrain();                               // 0x7056e0
+    virtual void SetModelIndex(int id);      // 0x705780 (slot 5; was CTypedBulkView_7056e0::Func_705780)
     float GetDooorAngleOpenRatioU32(int a0); // 0x705bb0
     void ProcessControl();
     void Render();
     bool IsRoomForPedToLeaveCar(int a0, int a1);
-    void Func_7104f0(); // 0x7104f0
-    void Func_708510(); // 0x708510
+    void Func_7104f0();                                              // 0x7104f0
+    void Func_708510();                                              // 0x708510
     void Func_7066c0(void* p2, unsigned unused, int slot, float dt); // 0x7066c0
-    void DoVehicleLights(CMatrix*, unsigned); // 0x71be90
+    void DoVehicleLights(CMatrix*, unsigned);                        // 0x71be90
     void PreRender();
     // Fields from the ctor 0x706300 / ProcessControl; names after gta-reversed Train.h (paired by offset). CVehicle is 0x5a0 long.
     unsigned short m_nNodeIndex; // +0x5a0
     char pad_5a2[2];
-    float m_fTrainSpeed; // +0x5a4
+    float m_fTrainSpeed;          // +0x5a4
     float m_fCurrentRailDistance; // +0x5a8
-    float m_fLength; // +0x5ac
-    float m_fTrainGas; // +0x5b0
-    float m_fTrainBrake; // +0x5b4
+    float m_fLength;              // +0x5ac
+    float m_fTrainGas;            // +0x5b0
+    float m_fTrainBrake;          // +0x5b4
     union {
         struct {
             unsigned short b01 : 1;
@@ -48,17 +48,17 @@ public:
     };
     char pad_5ba[2];
     unsigned m_nTimeWhenStoppedAtStation; // +0x5bc
-    char m_nTrackId; // +0x5c0
+    char m_nTrackId;                      // +0x5c0
     char pad_5c1[3];
-    unsigned m_nTimeWhenCreated; // +0x5c4
-    short field_5c8; // +0x5c8
+    unsigned m_nTimeWhenCreated;       // +0x5c4
+    short field_5c8;                   // +0x5c8
     char m_nPassengersGenerationState; // +0x5ca
-    unsigned char m_nPassengerCounts; // +0x5cb low nibble: to leave, high nibble: to enter
-    int m_pTemporaryPassenger; // +0x5cc
-    CTrain* m_pPrevCarriage; // +0x5d0
-    CTrain* m_pNextCarriage; // +0x5d4
-    CDoor_6cf m_aDoors[6]; // +0x5d8 (memset 0x90 in the ctor)
-    void* m_aTrainNodes[17]; // +0x668 (memset 0x44 in the ctor, cleared in SetModelIndex)
+    unsigned char m_nPassengerCounts;  // +0x5cb low nibble: to leave, high nibble: to enter
+    int m_pTemporaryPassenger;         // +0x5cc
+    CTrain* m_pPrevCarriage;           // +0x5d0
+    CTrain* m_pNextCarriage;           // +0x5d4
+    CDoor_6cf m_aDoors[6];             // +0x5d8 (memset 0x90 in the ctor)
+    void* m_aTrainNodes[17];           // +0x668 (memset 0x44 in the ctor, cleared in SetModelIndex)
 };
 // CVehicle is 0x5a0 long; the ctor memsets m_aTrainNodes (0x44 bytes at +0x668), so the class ends at +0x6ac.
 typedef char CTrain_size_check[sizeof(CTrain) == 0x6ac || sizeof(void*) != 4 ? 1 : -1];

@@ -12,14 +12,14 @@
 #include "Vehicle.h"
 #include <stdlib.h>
 #include <new>
-extern short gModelId; // 0x93ffb4 CJ_CIGGY
-extern short gModelId_93ffb0; // 0x93ffb0 CJ_BEAR_BOTTLE
+extern short gModelId;                          // 0x93ffb4 CJ_CIGGY
+extern short gModelId_93ffb0;                   // 0x93ffb0 CJ_BEAR_BOTTLE
 extern float gGangFollowerOffsets_ca6da0[7][2]; // 0xca6da0 x, y per follower slot
 // shortcut: stand-ins for the gang task ctors (classes in tasks/TaskComplexClasses.h are still
 // abstract there, so `new` of them does not compile); switch to the real classes once declared
 struct CGangFollowerInit_612 {
     CGangFollowerInit_612(CPedGroup* g, CPed* leader, int slot, CVector offset, float r); // 0x6871a0 CTaskComplexGangFollower ctor
-    void Func_687570(bool b); // 0x687570 sets flag 4 of +0x3d
+    void Func_687570(bool b);                                                             // 0x687570 sets flag 4 of +0x3d
 };
 struct CGangLeaderInit_612 {
     CGangLeaderInit_612(CPedGroup* g); // 0x6864f0 CTaskComplexGangLeader ctor
@@ -32,12 +32,12 @@ static inline CVector Vec_611(float x, float y, float z) {
     return v;
 }
 int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the seat of passenger i
-extern float g_8badfc; // 0x8badfc 0.5
-extern float g_8bae00; // 0x8bae00 2.0
-extern float g_8badf4; // 0x8badf4 0.5
-extern float g_8badf8; // 0x8badf8 0.2
-extern char g_c96770; // 0xc96770
-extern int g_c96774; // 0xc96774
+extern float g_8badfc;                 // 0x8badfc 0.5
+extern float g_8bae00;                 // 0x8bae00 2.0
+extern float g_8badf4;                 // 0x8badf4 0.5
+extern float g_8badf8;                 // 0x8badf8 0.2
+extern char g_c96770;                  // 0xc96770
+extern int g_c96774;                   // 0xc96774
 
 class CUnk_611790 { // placeholder: class unknown (row 0x611790)
 public:
@@ -47,7 +47,7 @@ public:
     void Func_612d90(int a0);
     int GetMember(int a0);
     int Func_6120d0(int a0);
-    int field_0; // +0x0
+    int field_0;    // +0x0
     int field_4[1]; // +0x4
     char pad_8[0x18];
     int field_20; // +0x20
@@ -222,7 +222,10 @@ CTask* CTaskSimpleWaitUntilLeaderAreaCodesMatch::Clone() { return new CTaskSimpl
 // the members (followers and leader) walk to where they are and face their heading, then
 // take turns: each of n rounds one random member chats while the others stand still (looped)
 // 0x611f80
-CUnk_611790_t4706a0* CUnk_611790_t4706a0::Func_611f80() { Func_6c7cd0(); return this; }
+CUnk_611790_t4706a0* CUnk_611790_t4706a0::Func_611f80() {
+    Func_6c7cd0();
+    return this;
+}
 
 // 0x611fa0
 CTaskAllocatorKillThreatsBasicRandomGroup::CTaskAllocatorKillThreatsBasicRandomGroup(CPed* target)
@@ -240,12 +243,12 @@ extern float g_945660; // 0x945660
 // 0x612990
 float* Func_612990(int type) {
     switch (type) {
-    case 0: return &g_94564c;
-    case 1: return &g_945650;
-    case 2: return &g_945654;
-    case 3: return &g_945658;
-    case 4: return &g_94565c;
-    case 5: return &g_945660;
+        case 0: return &g_94564c;
+        case 1: return &g_945650;
+        case 2: return &g_945654;
+        case 3: return &g_945658;
+        case 4: return &g_94565c;
+        case 5: return &g_945660;
     }
     return 0;
 }
@@ -662,10 +665,14 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(int a0, i
 // 0x6129f0
 CPedGroupIntelligence::CPedGroupIntelligence() {
     for (int i = 0; i < 8; i++) {
-        pairs_c[i].ped = 0; pairs_c[i].task = 0;
-        pairs_ac[i].ped = 0; pairs_ac[i].task = 0;
-        pairs_14c[i].ped = 0; pairs_14c[i].task = 0;
-        pairs_1ec[i].ped = 0; pairs_1ec[i].task = 0;
+        pairs_c[i].ped = 0;
+        pairs_c[i].task = 0;
+        pairs_ac[i].ped = 0;
+        pairs_ac[i].task = 0;
+        pairs_14c[i].ped = 0;
+        pairs_14c[i].task = 0;
+        pairs_1ec[i].ped = 0;
+        pairs_1ec[i].task = 0;
     }
     defaultAllocator = &gPedGroupAllocStandStill_945654;
     field_290 = 0;
@@ -789,8 +796,7 @@ bool CPedGroupIntelligence::Func_613240() {
 bool CPedGroupIntelligence::Func_613280() {
     if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->field_10)->GetEventType() == 0x47) {
         CEvent* in = (CEvent*)((CEventGroupEvent*)field_4)->field_10;
-        if (in->GetSourceEntity() && ((CEntity*)in->GetSourceEntity())->m_type == 3
-            && group->membership.IsMember((CPed*)in->GetSourceEntity()))
+        if (in->GetSourceEntity() && ((CEntity*)in->GetSourceEntity())->m_type == 3 && group->membership.IsMember((CPed*)in->GetSourceEntity()))
             return false;
     }
     return true;
@@ -837,9 +843,9 @@ void CPedGroupIntelligence::Func_6132f0() {
 // the group teleported (not while its current event is 0x4d): the leader to pos; when the leader is on
 // foot the followers in vehicles (not mission peds) are set out first; then each follower to pos plus
 // its offset (0xca6da0) and its primary task aborted
-int Func_675820(void* veh, CPed* ped); // 0x675820 the ped's door
-extern float gGroupOffsets_ca6da0[7][2];          // 0xca6da0
-extern double g_8a1dd8_613;                       // 0x8a1dd8
+int Func_675820(void* veh, CPed* ped);   // 0x675820 the ped's door
+extern float gGroupOffsets_ca6da0[7][2]; // 0xca6da0
+extern double g_8a1dd8_613;              // 0x8a1dd8
 // 0x613550
 CTaskAllocator* Func_613550(CPedGroup*, CPed* target, CPed*) {
     return new CTaskAllocatorKillThreatsDriveby(target);
@@ -876,7 +882,8 @@ void CPedGroup::Teleport_613630(CVector* pos) {
         char* intelp = (char*)p->m_intelligence;
         CTask** prim = (CTask**)(intelp + 4);
         if (prim[0] || prim[1] || prim[2]) {
-            CTask* t = prim[0] ? prim[0] : prim[1] ? prim[1] : prim[2];
+            CTask* t = prim[0] ? prim[0] : prim[1] ? prim[1]
+                                                   : prim[2];
             t->MakeAbortable(p, 0, 0);
         }
     }
@@ -940,9 +947,12 @@ bool PedsInSameGroup(CPed* a, CPed* b) {
     return false;
 }
 
-struct CPedPoolV_613 { char* objects; unsigned char* flags; };   // the ped pool (0x7c4 slots)
-extern CPedPoolV_613* gPedPool;                                  // 0xc018a8
-void ClearBlip(int type, int handle);                           // 0x5a52d0
+struct CPedPoolV_613 {
+    char* objects;
+    unsigned char* flags;
+}; // the ped pool (0x7c4 slots)
+extern CPedPoolV_613* gPedPool;       // 0xc018a8
+void ClearBlip(int type, int handle); // 0x5a52d0
 // member i (7: the leader) dropped: its blip removed, its intelligence reset (0x61cee0) unless it is
 // a player, flag 0x100000 at +0x470 set when the leader is a player
 // 0x613d10

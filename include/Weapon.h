@@ -9,21 +9,21 @@ struct CVector;
 struct CWeaponInfo {
     int fireType; // +0x0 (from TaskSimplePlayerOnFoot.cpp)
     char pad_4[0x4];
-    float range;    // +0x8 (squared against the target distance, 0x6456d0)
-    int model;      // +0xc  (-1: none)
-    int model2;     // +0x10 (-1: none)
-    int slot;       // +0x14 the ped weapon slot (CPed::m_weapons)
-    unsigned flags; // +0x18
-    int animGroup;  // +0x1c
-    float Func_625970(bool duck); // 0x625970 duck ? +0x4c : +0x40
-    float Func_6259a0(bool duck); // 0x6259a0 duck ? +0x50 : +0x44 (CWeaponInfoView_625970 in unit_640540.cpp calls it on a weapon info)
-    int Func_6b2350(); // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0
+    float range;                                 // +0x8 (squared against the target distance, 0x6456d0)
+    int model;                                   // +0xc  (-1: none)
+    int model2;                                  // +0x10 (-1: none)
+    int slot;                                    // +0x14 the ped weapon slot (CPed::m_weapons)
+    unsigned flags;                              // +0x18
+    int animGroup;                               // +0x1c
+    float Func_625970(bool duck);                // 0x625970 duck ? +0x4c : +0x40
+    float Func_6259a0(bool duck);                // 0x6259a0 duck ? +0x50 : +0x44 (CWeaponInfoView_625970 in unit_640540.cpp calls it on a weapon info)
+    int Func_6b2350();                           // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0
     unsigned short Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)  (from unit_768cb0.cpp)
     unsigned short Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2  (from unit_768cb0.cpp)
     int Func_777310();                           // 0x777310 reload time  (from unit_768cb0.cpp)
-    float Func_619750(bool duck); // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
-    float Func_619790(bool duck); // 0x619790 the same for +0xc / +0x4
-    short clipSize; // +0x20
+    float Func_619750(bool duck);                // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
+    float Func_619790(bool duck);                // 0x619790 the same for +0xc / +0x4
+    short clipSize;                              // +0x20
     char pad_22[0x6c - 0x22];
     short field_6c; // +0x6c the aim offset record (0x18 bytes at 0xd162e8)
     char field_6e;  // +0x6e the melee combo (4: the ped's own, CPed +0x72d; see 0x643cd0)
@@ -36,25 +36,25 @@ CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
 // a ped's weapon slot (CPed +0x5a0, 13 of them)
 class CWeapon {
 public:
-    CWeapon();       // 0x444ba0 (fx fields cleared)
-    ~CWeapon();      // 0x443df0 out of line, empty
-    CWeapon(int type, int ammo); // 0x76df20
+    CWeapon();                                                                                                           // 0x444ba0 (fx fields cleared)
+    ~CWeapon();                                                                                                          // 0x443df0 out of line, empty
+    CWeapon(int type, int ammo);                                                                                         // 0x76df20
     bool Func_772e30(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
-    void Shutdown(); // 0x76d690 drops the weapon: model refs released, slot cleared
-    void Reload(CPed* ped); // 0x76dc60 fills the clip from the total (clip size at the ped's skill)
-    bool Func_76dcb0(); // 0x76dcb0 the weapon info (skill 1) +0 is 0
-    void Initialise(int type, int ammo, CPed* ped); // 0x76df90
-    void Update(CPed* owner); // 0x770c00 fire / reload state, reload sounds, the effect
-    void Func_772d40(CVehicle* vehicle, bool left, bool right); // 0x772d40  (from unit_768cb0.cpp)
-    void Func_76de50(); // 0x76de50  (from unit_627771.cpp)
-    bool Func_76dda0(); // 0x76dda0  (from unit_627771.cpp)
-    bool Func_771290(); // 0x771290  (from unit_627771.cpp)
-    char Func_775590(CPed* ped, CVector* a, CVector* b, CEntity* c, CVector* d, CVector* e); // 0x775590 (returns al: the draft's 0/1)  (from TaskSimplePlayerOnFoot.cpp)
-    int type;      // +0x0
-    int state;     // +0x4 (3: out of ammo, see CPed::GiveWeapon)
-    int inClip;    // +0x8
-    int total;     // +0xc
-    int field_10;  // +0x10
+    void Shutdown();                                                                                                     // 0x76d690 drops the weapon: model refs released, slot cleared
+    void Reload(CPed* ped);                                                                                              // 0x76dc60 fills the clip from the total (clip size at the ped's skill)
+    bool Func_76dcb0();                                                                                                  // 0x76dcb0 the weapon info (skill 1) +0 is 0
+    void Initialise(int type, int ammo, CPed* ped);                                                                      // 0x76df90
+    void Update(CPed* owner);                                                                                            // 0x770c00 fire / reload state, reload sounds, the effect
+    void Func_772d40(CVehicle* vehicle, bool left, bool right);                                                          // 0x772d40  (from unit_768cb0.cpp)
+    void Func_76de50();                                                                                                  // 0x76de50  (from unit_627771.cpp)
+    bool Func_76dda0();                                                                                                  // 0x76dda0  (from unit_627771.cpp)
+    bool Func_771290();                                                                                                  // 0x771290  (from unit_627771.cpp)
+    char Func_775590(CPed* ped, CVector* a, CVector* b, CEntity* c, CVector* d, CVector* e);                             // 0x775590 (returns al: the draft's 0/1)  (from TaskSimplePlayerOnFoot.cpp)
+    int type;                                                                                                            // +0x0
+    int state;                                                                                                           // +0x4 (3: out of ammo, see CPed::GiveWeapon)
+    int inClip;                                                                                                          // +0x8
+    int total;                                                                                                           // +0xc
+    int field_10;                                                                                                        // +0x10
     union {
         short field_14; // +0x14 (cleared as a short by the ctor)
         struct {
@@ -62,6 +62,6 @@ public:
             char field_15;  // +0x15
         };
     };
-    int field_18;  // +0x18
+    int field_18; // +0x18
 };
 typedef char CWeapon_size_check[sizeof(CWeapon) == 0x1c || sizeof(void*) != 4 ? 1 : -1];

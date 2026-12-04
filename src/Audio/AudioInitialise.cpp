@@ -33,7 +33,6 @@
 
 // Hardware channel allocation and audio subsystem startup.
 
-
 // 0x5d4090
 CAESoundChannelSlot::CAESoundChannelSlot() {}
 
@@ -326,13 +325,13 @@ void CAECollisionAudioEntity::Initialise() {
     // The cursor starts at a named member; the displacements below are within tCollisionSound.
     char* entry = reinterpret_cast<char*>(&m_CollisionSoundList[0].EntityB);
     for (int i = 0; i < 300; ++i, entry += sizeof(tCollisionSound)) {
-        *(int*)(entry - 4) = 0; // EntityA
-        *(int*)entry = 0; // EntityB
+        *(int*)(entry - 4) = 0;                                           // EntityA
+        *(int*)entry = 0;                                                 // EntityB
         *(unsigned char*)(entry + 0xd) = tCollisionSound::UNUSED_SURFACE; // SurfaceA
         *(unsigned char*)(entry + 0xe) = tCollisionSound::UNUSED_SURFACE; // SurfaceB
-        *(int*)(entry + 4) = 0; // Sound
-        *(unsigned char*)(entry + 0xc) = COLLISION_SOUND_INACTIVE; // Status
-        *(int*)(entry + 8) = 0; // LoopStopTimeMs
+        *(int*)(entry + 4) = 0;                                           // Sound
+        *(unsigned char*)(entry + 0xc) = COLLISION_SOUND_INACTIVE;        // Status
+        *(int*)(entry + 8) = 0;                                           // LoopStopTimeMs
     }
     for (int i = 0; i < 195; i++)
         m_aLastCollisionSoundIds[i] = -1;
@@ -340,11 +339,17 @@ void CAECollisionAudioEntity::Initialise() {
 }
 
 // 0x5d4b30
-void InitialisePoliceScannerState() { g_bf1304 = 0.0f; g_bf135c = 0; g_bf1309 = 0; g_bf1358 = 0; g_bf1354 = 0; gScannerCurrentReport = 0; }
+void InitialisePoliceScannerState() {
+    g_bf1304 = 0.0f;
+    g_bf135c = 0;
+    g_bf1309 = 0;
+    g_bf1358 = 0;
+    g_bf1354 = 0;
+    gScannerCurrentReport = 0;
+}
 
-
-void Func_59cbe0();                 // 0x59cbe0
-void CdStreamRead();                 // 0x59cbf0
+void Func_59cbe0();  // 0x59cbe0
+void CdStreamRead(); // 0x59cbf0
 // 0x5d4b60
 bool CAudioEngine::Initialise() {
     Func_59cbe0();

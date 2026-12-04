@@ -44,13 +44,13 @@ unsigned CAEDataStream::GetCurrentPosition() {
 // 0x4e6c60 target: ?Seek@CAEDataStream@@QAEIJH@Z
 unsigned CAEDataStream::Seek(long offset, int origin) {
     switch (origin) {
-    case SEEK_SET:
-        offset += m_nStartPosition;
-        break;
-    case SEEK_END:
-        offset = m_nLength + m_nStartPosition - offset;
-        origin = SEEK_SET;
-        break;
+        case SEEK_SET:
+            offset += m_nStartPosition;
+            break;
+        case SEEK_END:
+            offset = m_nLength + m_nStartPosition - offset;
+            origin = SEEK_SET;
+            break;
     }
     m_nCurrentPosition = SetFilePointer(m_hFile, offset, NULL, origin);
     return m_nCurrentPosition - m_nStartPosition;

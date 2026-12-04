@@ -13,44 +13,54 @@
 #include "BaseModelInfo.h"
 
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
-struct CDoorsView_667 { int Func_6f5550(int door); }; // 0x6f5550 (vehicle +0x5a0)
-int Func_675820(void* veh, CPed* ped);  // 0x675820 the ped's door
-bool Func_675530(void* veh, int door);  // 0x675530
+struct CDoorsView_667 {
+    int Func_6f5550(int door);
+}; // 0x6f5550 (vehicle +0x5a0)
+int Func_675820(void* veh, CPed* ped);                                                  // 0x675820 the ped's door
+bool Func_675530(void* veh, int door);                                                  // 0x675530
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
-float RandomFloat(float lo, float hi);  // 0x41cc40
-int RandomRange(int lo, int hi);        // 0x407320
-CPed* FindPlayerPed(int player);        // 0x560ee0
-extern unsigned gTimeMs;               // 0xc0fd74
-extern float g_d0d074;                     // 0xd0d074
-extern CBaseModelInfo* gModelInfos_667[];             // 0xb12818
-extern char g_cb9470[];                 // 0xcb9470 0x94-byte records, +0 flags
-extern CPlaceable gCamera;              // 0xbfc448 (its position)
-extern const CVector g_8b9c00_667;          // 0x8b9c00 (0, 0, 1)
-extern const CVector g_8b9c0c_667;          // 0x8b9c0c (1, 0, 0)
-extern const CVector g_8b9c18_667;          // 0x8b9c18 (0, 0, 1)
+float RandomFloat(float lo, float hi);                                                  // 0x41cc40
+int RandomRange(int lo, int hi);                                                        // 0x407320
+CPed* FindPlayerPed(int player);                                                        // 0x560ee0
+extern unsigned gTimeMs;                                                                // 0xc0fd74
+extern float g_d0d074;                                                                  // 0xd0d074
+extern CBaseModelInfo* gModelInfos_667[];                                               // 0xb12818
+extern char g_cb9470[];                                                                 // 0xcb9470 0x94-byte records, +0 flags
+extern CPlaceable gCamera;                                                              // 0xbfc448 (its position)
+extern const CVector g_8b9c00_667;                                                      // 0x8b9c00 (0, 0, 1)
+extern const CVector g_8b9c0c_667;                                                      // 0x8b9c0c (1, 0, 0)
+extern const CVector g_8b9c18_667;                                                      // 0x8b9c18 (0, 0, 1)
 
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers
-struct CEnterCarInit_667 { void* Func_65da60(CReferenced* veh, bool driver, bool a, bool b, bool c); }; // 0x65da60 CTaskComplexEnterCar
-struct CGoToInit_667 { void* Func_66e5a0(CVector* pos, int a); };     // 0x66e5a0 (0x34)
+struct CEnterCarInit_667 {
+    void* Func_65da60(CReferenced* veh, bool driver, bool a, bool b, bool c);
+}; // 0x65da60 CTaskComplexEnterCar
+struct CGoToInit_667 {
+    void* Func_66e5a0(CVector* pos, int a);
+}; // 0x66e5a0 (0x34)
 extern char gVtbl_CTaskComplexEnterCarAsDriver_8b9acc[];    // 0x8b9acc
 extern char gVtbl_CTaskComplexEnterCarAsPassenger_8b9b00[]; // 0x8b9b00
-extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[]; // 0x8b9a2c
-CTask* GetWanderTaskByPedType(CPed* ped);              // 0x69ece0
-struct CTaskComplexInit_667 { void Func_639a30(); };       // 0x639a30 CTaskComplex ctor
+extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[];        // 0x8b9a2c
+CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
+struct CTaskComplexInit_667 {
+    void Func_639a30();
+}; // 0x639a30 CTaskComplex ctor
 
 struct CAnimGroups_666 {
     int Func_71e250(int id); // 0x71e250
     char record[0x94];
 };
-extern CAnimGroups_666 gVehicleAnimGroups[];     // 0xcb9468
-typedef void (*AnimCb_666)(void*, void*); // the build's name resolver needs the callback type named
-struct CAnimAssoc_666 { void SetFinishCallback(AnimCb_666 cb, void* data); }; // 0x4d8e10
+extern CAnimGroups_666 gVehicleAnimGroups[]; // 0xcb9468
+typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
+struct CAnimAssoc_666 {
+    void SetFinishCallback(AnimCb_666 cb, void* data);
+}; // 0x4d8e10
 CAnimAssoc_666* AddAnim(void* clump, int group, int id); // 0x4ddc10 adds an anim
-void Func_660030(void* assoc, void* data);                     // 0x660030
+void Func_660030(void* assoc, void* data);               // 0x660030
 // 0x666e40
 void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
     CVehicle* veh = (CVehicle*)((char*)ped->field_58c);
-    int group = gVehicleAnimGroups[*(unsigned char*)((*(char **)&veh->m_pHandlingData) + 0xde)].Func_71e250(0x182);
+    int group = gVehicleAnimGroups[*(unsigned char*)((*(char**)&veh->m_pHandlingData) + 0xde)].Func_71e250(0x182);
     CAnimAssoc_666* a = AddAnim(ped->m_rwObject, group, 0x182);
     field_c = (intptr_t)a;
     a->SetFinishCallback(Func_660030, this);
@@ -198,8 +208,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         bool ok = true;
         if (*(int*)(veh + 0x594) == 0) {
             int door = Func_675820(veh, ped);
-            if (((CDoorsView_667*)((char*)field_8 + 0x5a0))->Func_6f5550(door) || Func_675530(field_8, door)
-                || !((CVehicle*)field_8)->Func_70ff60(ped))
+            if (((CDoorsView_667*)((char*)field_8 + 0x5a0))->Func_6f5550(door) || Func_675530(field_8, door) || !((CVehicle*)field_8)->Func_70ff60(ped))
                 ok = false;
             veh = (char*)field_8;
             char* seats = *(char**)(((char*)gModelInfos_667[*(short*)(veh + 0x22)]) + 0x5c);
@@ -283,53 +292,53 @@ void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
 CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
     CReferenced* veh = this->field_c;
     switch (type) {
-    case 0x2bc: {
-        void* m = CTask::operator new(0x50);
-        if (!m)
-            return 0;
-        ((CEnterCarInit_667*)m)->Func_65da60(veh, 0, 0, 0, 0);
-        *(void**)m = gVtbl_CTaskComplexEnterCarAsPassenger_8b9b00;
-        *(int*)((char*)m + 0x1c) = 0;
-        return (CTask*)m;
-    }
-    case 0x2bd: {
-        void* m = CTask::operator new(0x50);
-        if (!m)
-            return 0;
-        ((CEnterCarInit_667*)m)->Func_65da60(veh, 1, 0, 0, 0);
-        *(void**)m = gVtbl_CTaskComplexEnterCarAsDriver_8b9acc;
-        return (CTask*)m;
-    }
-    case 0x2c5: {
-        SetUpCar();
-        void* m = CTask::operator new(0x60);
-        if (!m)
-            return 0;
-        return ::new (m) CTaskSimpleCarDrive(this->field_c, 0, 0);
-    }
-    case 0x2ca: {
-        void* m = CTask::operator new(0x14);
-        if (!m)
-            return 0;
-        return ::new (m) CTaskComplexLeaveAnyCar(0, 1, 0);
-    }
-    case 0x2cd: {
-        void* m = CTask::operator new(0xc);
-        if (!m)
-            return 0;
-        ((CTaskComplexInit_667*)m)->Func_639a30();
-        *(void**)m = gVtbl_CTaskComplexEnterAnyCarAsDriver;
-        return (CTask*)m;
-    }
-    case 0x60d: {
-        void* m = CTask::operator new(0x34);
-        if (!m)
-            return 0;
-        CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        return (CTask*)((CGoToInit_667*)m)->Func_66e5a0(p, this->field_14);
-    }
-    case 0x65d:
-        return GetWanderTaskByPedType(ped);
+        case 0x2bc: {
+            void* m = CTask::operator new(0x50);
+            if (!m)
+                return 0;
+            ((CEnterCarInit_667*)m)->Func_65da60(veh, 0, 0, 0, 0);
+            *(void**)m = gVtbl_CTaskComplexEnterCarAsPassenger_8b9b00;
+            *(int*)((char*)m + 0x1c) = 0;
+            return (CTask*)m;
+        }
+        case 0x2bd: {
+            void* m = CTask::operator new(0x50);
+            if (!m)
+                return 0;
+            ((CEnterCarInit_667*)m)->Func_65da60(veh, 1, 0, 0, 0);
+            *(void**)m = gVtbl_CTaskComplexEnterCarAsDriver_8b9acc;
+            return (CTask*)m;
+        }
+        case 0x2c5: {
+            SetUpCar();
+            void* m = CTask::operator new(0x60);
+            if (!m)
+                return 0;
+            return ::new (m) CTaskSimpleCarDrive(this->field_c, 0, 0);
+        }
+        case 0x2ca: {
+            void* m = CTask::operator new(0x14);
+            if (!m)
+                return 0;
+            return ::new (m) CTaskComplexLeaveAnyCar(0, 1, 0);
+        }
+        case 0x2cd: {
+            void* m = CTask::operator new(0xc);
+            if (!m)
+                return 0;
+            ((CTaskComplexInit_667*)m)->Func_639a30();
+            *(void**)m = gVtbl_CTaskComplexEnterAnyCarAsDriver;
+            return (CTask*)m;
+        }
+        case 0x60d: {
+            void* m = CTask::operator new(0x34);
+            if (!m)
+                return 0;
+            CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            return (CTask*)((CGoToInit_667*)m)->Func_66e5a0(p, this->field_14);
+        }
+        case 0x65d:
+            return GetWanderTaskByPedType(ped);
     }
     return 0;
 }
@@ -341,7 +350,7 @@ bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
     CEntity* veh = (CEntity*)ped->field_58c;
     if (!veh)
         return false;
-    float myR = *(float*)((*(char **)&gModelInfos_667a[veh->m_modelIndex]->m_pColModel) + 0x24);
+    float myR = *(float*)((*(char**)&gModelInfos_667a[veh->m_modelIndex]->m_pColModel) + 0x24);
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
     float x = vp->x - this->field_24.x;
     float y = vp->y - this->field_24.y;
@@ -355,7 +364,7 @@ bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
         float ex = ep->x - this->field_24.x;
         float ey = ep->y - this->field_24.y;
         float ez = ep->z - this->field_24.z;
-        float r = *(float*)((*(char **)&gModelInfos_667a[e->m_modelIndex]->m_pColModel) + 0x24);
+        float r = *(float*)((*(char**)&gModelInfos_667a[e->m_modelIndex]->m_pColModel) + 0x24);
         float e2 = ey * ey + ex * ex + ez * ez;
         float r2 = r * r;
         if (r2 > e2) {
@@ -370,7 +379,7 @@ bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
 // 0x6679d0
 void* CTaskComplexCarDriveWander::CreateSubTaskCannotGetInCar(void* ped) { return GetWanderTaskByPedType((CPed*)ped); }
 
-bool Func_469de0();                    // 0x469de0
+bool Func_469de0(); // 0x469de0
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskComplexLeaveBoat's ctor, so its vtable and deleting dtor for 0x666690 exist here
@@ -388,7 +397,6 @@ void* CTaskComplexLeaveCarAndDie::CreateFirstSubTask(void* p) {
     ((CPed*)p)->m_pedState = 0x36;
     return CTaskComplexLeaveCar::CreateFirstSubTask(p);
 }
-
 
 // out of the car (0xc8 / 0x2c0 done): a wander task in primary slot 4 unless one (0x390) is there
 // 0x666800
@@ -414,34 +422,33 @@ void* CTaskComplexLeaveCarAndWander::CreateFirstSubTask(void* p) {
     return new CTaskSimpleNone();
 }
 
-
 // out of a boat (+0x590 5): first a go-to-point (6) to beside it (its up row times -2 bounding radii)
 // 0x6669a0
 void* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
     switch (m_pSubTask->GetTaskType()) {
-    case 0x38e:
-        ped->GetIntelligence()->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);
-        return 0;
-    case 0x384:
-        return CreateSubTask(0x38e);
-    case 0x2c0: {
-        CEntity* veh = (CEntity*)ped->field_58c;
-        if (!veh || ((CVehicle*)veh)->m_nVehicleType != 5)
+        case 0x38e:
+            ped->GetIntelligence()->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);
+            return 0;
+        case 0x384:
             return CreateSubTask(0x38e);
-        CVector up = ((CMatrix*)veh->m_matrix)->up; // sic: no null check
-        veh = (CEntity*)ped->field_58c;
-        float r = *(float*)((*(char **)&gModelInfos_667[veh->m_modelIndex]->m_pColModel) + 0x24);
-        r *= -2.0;
-        up.x *= r;
-        up.y *= r;
-        up.z *= r;
-        CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
-        field_14.x = pos->x + up.x;
-        field_14.y = pos->y + up.y;
-        field_14.z = pos->z + up.z;
-        return new CTaskSimpleGoToPoint(6, &field_14, 0.5f, false, false);
-    }
+        case 0x2c0: {
+            CEntity* veh = (CEntity*)ped->field_58c;
+            if (!veh || ((CVehicle*)veh)->m_nVehicleType != 5)
+                return CreateSubTask(0x38e);
+            CVector up = ((CMatrix*)veh->m_matrix)->up; // sic: no null check
+            veh = (CEntity*)ped->field_58c;
+            float r = *(float*)((*(char**)&gModelInfos_667[veh->m_modelIndex]->m_pColModel) + 0x24);
+            r *= -2.0;
+            up.x *= r;
+            up.y *= r;
+            up.z *= r;
+            CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+            field_14.x = pos->x + up.x;
+            field_14.y = pos->y + up.y;
+            field_14.z = pos->z + up.z;
+            return new CTaskSimpleGoToPoint(6, &field_14, 0.5f, false, false);
+        }
     }
     return 0;
 }
@@ -453,17 +460,17 @@ extern int g_8ba79c;   // 0x8ba79c
 // from 0x65f8a0 (same 4 news, LeaveCar first); the 0x38e path still calls the out-of-line one.
 static CTask* CreateSubTask_666b40(CTaskComplexLeaveCarAndFlee* t, int type) {
     switch (type) {
-    case 0x2c0:
-        return new CTaskComplexLeaveCar((intptr_t)t->field_c, t->field_10, t->field_20, t->field_24, 1);
-    case 0x384:
-        return new CTaskSimpleGoToPoint(6, &t->field_14, 0.5f, false, false);
-    case 0x38e:
-        if (t->field_24) {
-            CEntity* veh = (CEntity*)t->field_c;
-            CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
-            return new CTaskComplexSmartFleePoint(pos, false, g_9484cc, g_8ba79c);
-        }
-        return new CTaskComplexSmartFleePoint(&t->field_14, false, g_9484cc, g_8ba79c);
+        case 0x2c0:
+            return new CTaskComplexLeaveCar((intptr_t)t->field_c, t->field_10, t->field_20, t->field_24, 1);
+        case 0x384:
+            return new CTaskSimpleGoToPoint(6, &t->field_14, 0.5f, false, false);
+        case 0x38e:
+            if (t->field_24) {
+                CEntity* veh = (CEntity*)t->field_c;
+                CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+                return new CTaskComplexSmartFleePoint(pos, false, g_9484cc, g_8ba79c);
+            }
+            return new CTaskComplexSmartFleePoint(&t->field_14, false, g_9484cc, g_8ba79c);
     }
     return 0;
 }
@@ -475,34 +482,31 @@ void* CTaskComplexLeaveCarAndFlee::CreateFirstSubTask(void* p) {
     return CreateSubTask(0x38e);
 }
 
-
 // 0x666c50
 CTask* CTaskComplexScreamInCarThenLeave::CreateSubTask(int type, CPed* ped) {
     switch (type) {
-    case 0x2c2: {
-        CEntity* veh;
-        if (Func_469de0() || (rand() & 0x3ff) > 0x200) {
+        case 0x2c2: {
+            CEntity* veh;
+            if (Func_469de0() || (rand() & 0x3ff) > 0x200) {
+                veh = (CEntity*)field_c;
+                CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+                return new CTaskComplexLeaveCarAndFlee((CReferenced*)veh, pos, 0, 0, false);
+            }
             veh = (CEntity*)field_c;
             CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
-            return new CTaskComplexLeaveCarAndFlee((CReferenced*)veh, pos, 0, 0, false);
+            return new CTaskComplexLeaveCarAndFlee((CReferenced*)veh, pos, 0, 0, true);
         }
-        veh = (CEntity*)field_c;
-        CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
-        return new CTaskComplexLeaveCarAndFlee((CReferenced*)veh, pos, 0, 0, true);
-    }
-    case 0x2c5:
-        field_14.start = gTimeMs;
-        field_14.length = 5000;
-        field_14.set = true;
-        return new CTaskSimpleCarDrive(field_c, 0, 0);
-    case 0x516:
-        ped->GetIntelligence()->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);
-        return 0;
+        case 0x2c5:
+            field_14.start = gTimeMs;
+            field_14.length = 5000;
+            field_14.set = true;
+            return new CTaskSimpleCarDrive(field_c, 0, 0);
+        case 0x516:
+            ped->GetIntelligence()->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);
+            return 0;
     }
     return 0;
 }
 
-
 // 0x667990
 void* CTaskComplexCarDrive::CreateSubTaskCannotGetInCar(void* ped) { return 0; }
-

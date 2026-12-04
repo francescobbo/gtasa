@@ -5,16 +5,16 @@ class CPtrListDouble;
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 void* PtrNodeDoubleAlloc(size_t size); // 0x567e70 the node pool's new
-void PtrNodeDoubleFree(void* p);         // 0x567e80 the node pool's delete
+void PtrNodeDoubleFree(void* p);       // 0x567e80 the node pool's delete
 class CPtrNodeDouble {
 public:
     CPtrNodeDouble(void* item) { this->item = item; } // inline (0x555980, 0x553530)
     static void* operator new(size_t size) { return PtrNodeDoubleAlloc(size); }
     static void operator delete(void* p) { PtrNodeDoubleFree(p); }
-    void* item;            // +0x0  (from Physical.cpp)
-    CPtrNodeDouble* next;  // +0x4
-    CPtrNodeDouble* prev;  // +0x8
-    void AddToList(CPtrListDouble* list); // 0x5422e0 links this node in at the list's head
+    void* item;                                // +0x0  (from Physical.cpp)
+    CPtrNodeDouble* next;                      // +0x4
+    CPtrNodeDouble* prev;                      // +0x8
+    void AddToList(CPtrListDouble* list);      // 0x5422e0 links this node in at the list's head
     void RemoveFromList(CPtrListDouble* list); // 0x542310 unlinks it
 };
 typedef char CPtrNodeDouble_size_check[sizeof(CPtrNodeDouble) == 0xc || sizeof(void*) != 4 ? 1 : -1];

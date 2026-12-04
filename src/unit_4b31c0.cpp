@@ -5,12 +5,12 @@
 // ctor (0x4b31c0), so the class is repeated here; the dtor stays out of line (one definition).
 class CEventGroup {
 public:
-    CEventGroup() {} // own default ctor: the (ped) one is out of line in CEventGroup.cpp
-    virtual ~CEventGroup(); // defined in Events/CEventGroup.cpp (its body, Flush(false), is inlined into 0x4b3190 / 0x4b3230 in the original)
+    CEventGroup() {}                    // own default ctor: the (ped) one is out of line in CEventGroup.cpp
+    virtual ~CEventGroup();             // defined in Events/CEventGroup.cpp (its body, Flush(false), is inlined into 0x4b3190 / 0x4b3230 in the original)
     void Flush(bool keepScriptCommand); // 0x4b2a80
-    void* field_4;     // +0x4: the owning ped
-    int field_8;       // +0x8: event count
-    void* field_c[16]; // +0xc
+    void* field_4;                      // +0x4: the owning ped
+    int field_8;                        // +0x8: event count
+    void* field_c[16];                  // +0xc
 };
 class CEventGlobalGroup : public CEventGroup {
 public:
@@ -39,6 +39,6 @@ CEventGlobalGroup* GetEventGlobalGroup() {
 extern float g_91584c; // 0x91584c
 // 0x899a10 target: ??__Eg_b12710@@YAXXZ
 float g_b12710 = g_91584c * 10.0; // 0xb12710
-extern float g_91589c; // 0x91589c
+extern float g_91589c;            // 0x91589c
 // 0x899a30 target: ??__Eg_b12718@@YAXXZ
 float g_b12718 = g_91589c * 10.0; // 0xb12718

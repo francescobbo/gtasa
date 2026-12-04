@@ -12,11 +12,11 @@ extern float g_8a1f80_691; // 0x8a1f80 10.0
 #include <new>
 #include <math.h>
 #include <stdlib.h>
-extern float gTimeStep; // 0xc0fd50 time step
-extern CIkMgr gIkMgr;    // 0xca21e0
-char* GetPad(int i);         // 0x550530 the pad (+0x10e: touched)
-char* FindPlayerPed(int player); // 0x560ee0 the player's ped
-float LimitAngle(float a);   // 0x54ca40
+extern float gTimeStep;                               // 0xc0fd50 time step
+extern CIkMgr gIkMgr;                                 // 0xca21e0
+char* GetPad(int i);                                  // 0x550530 the pad (+0x10e: touched)
+char* FindPlayerPed(int player);                      // 0x560ee0 the player's ped
+float LimitAngle(float a);                            // 0x54ca40
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers; use `new X` once they declare their slots
 #include "Event.h"
@@ -24,14 +24,25 @@ float DotProduct(const CVector& a, const CVector& b); // 0x410150
 #include "TaskMgr.h"
 #include "PedIntelligence.h"
 #include "Vector2D.h"
-extern unsigned gTimeMs; // 0xc0fd74
+extern unsigned gTimeMs;     // 0xc0fd74
 char Func_4c5610(CEvent* e); // 0x4c5610 event types that are stored separately (temporary)
-struct CStandStillInit_691 { CStandStillInit_691(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
-struct CLeaveCarInit_691 { CLeaveCarInit_691(CEntity* veh, int a, int b, char c, char d); }; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
-struct CPauseInit_691 { CPauseInit_691(int duration); }; // 0x494050 CTaskSimplePause (0x18)
+struct CStandStillInit_691 {
+    CStandStillInit_691(int time, char a, char b, float r);
+}; // 0x651550 CTaskSimpleStandStill (0x20)
+struct CLeaveCarInit_691 {
+    CLeaveCarInit_691(CEntity* veh, int a, int b, char c, char d);
+}; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
+struct CPauseInit_691 {
+    CPauseInit_691(int duration);
+}; // 0x494050 CTaskSimplePause (0x18)
 
 // 0x6914d0
-CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(float a0, float a1, float a2) { field_14 &= 254; field_8 = a0; field_c = a1; field_10 = a2; }
+CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(float a0, float a1, float a2) {
+    field_14 &= 254;
+    field_8 = a0;
+    field_c = a1;
+    field_10 = a2;
+}
 
 // 0x691500
 int CTaskSimpleAchieveHeading::GetTaskType() { return 902; }
@@ -253,11 +264,11 @@ void CTaskComplexGoToPointAndStandStillTimed::StopTimer(void* ev) {
 bool CTaskComplexGoToPointAiming::Func_691ea0(void* ped, int priority, void* ev) {
     if (ev) {
         switch (((CEvent*)ev)->GetEventType()) {
-        case 1:
-        case 5:
-        case 6:
-            m_pSubTask->MakeAbortable(ped, 0, ev);
-            return false;
+            case 1:
+            case 5:
+            case 6:
+                m_pSubTask->MakeAbortable(ped, 0, ev);
+                return false;
         }
     }
     return m_pSubTask->MakeAbortable(ped, priority, ev);
@@ -270,8 +281,7 @@ CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(int moveState, CVector*
     if (field_10)
         field_10->AddReference(&field_10);
     // field_20 / field_2c / field_30 are compared before they were ever set (sic)
-    if (target->x != field_20.x || target->y != field_20.y || target->z != field_20.z || radius != field_2c
-        || radius2 != field_30) {
+    if (target->x != field_20.x || target->y != field_20.y || target->z != field_20.z || radius != field_2c || radius2 != field_30) {
         field_20 = *target;
         field_2c = radius;
         field_34 |= 1;
@@ -293,12 +303,12 @@ CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming() {
 // 0x6920c0
 CTask* CTaskComplexGoToPointAiming::CreateSubTask(int type) {
     switch (type) {
-    case 0x387:
-        return new CTaskComplexGoToPointAndStandStill(field_c, (int*)&field_20, field_2c, field_30, 0, 0);
-    case 0x3fc:
-        if (GetTaskType() == 0x385)
-            return new CTaskSimpleGunControl((CEntity*)field_10, &field_14, 0, 3, 1, 600000);
-        return new CTaskSimpleGunControl((CEntity*)field_10, &field_14, 0, 0, 1, 600000);
+        case 0x387:
+            return new CTaskComplexGoToPointAndStandStill(field_c, (int*)&field_20, field_2c, field_30, 0, 0);
+        case 0x3fc:
+            if (GetTaskType() == 0x385)
+                return new CTaskSimpleGunControl((CEntity*)field_10, &field_14, 0, 3, 1, 600000);
+            return new CTaskSimpleGunControl((CEntity*)field_10, &field_14, 0, 0, 1, 600000);
     }
     return 0;
 }
@@ -316,45 +326,45 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
     CUnk_61bb76* intel = (CUnk_61bb76*)ped->m_intelligence;
     CTaskMgr* mgr = (CTaskMgr*)((char*)ped->m_intelligence + 4);
     switch (m_pSubTask->GetTaskType()) {
-    case 0x3fc:
-        if (intel->Func_61d310()) {
-            CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-            CVector d;
-            d.x = field_20.x - pos->x;
-            d.y = field_20.y - pos->y;
-            d.z = field_20.z - pos->z;
-            CMatrixLink* m = ped->m_matrix;
-            CVector2D v;
-            v.x = d.y * m->right.y + d.x * m->right.x + d.z * m->right.z;
-            float f = d.y * m->up.y + d.x * m->up.x + d.z * m->up.z;
-            v.y = (float)(f * -1.0);
-            float len2 = v.x * v.x + v.y * v.y;
-            if (len2 > field_2c * field_2c) {
-                float inv = 1.0f / (float)sqrt(len2);
-                v.x = inv * v.x;
-                v.y = inv * v.y;
-            } else {
-                v.x = 0.0f;
-                v.y = 0.0f;
+        case 0x3fc:
+            if (intel->Func_61d310()) {
+                CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+                CVector d;
+                d.x = field_20.x - pos->x;
+                d.y = field_20.y - pos->y;
+                d.z = field_20.z - pos->z;
+                CMatrixLink* m = ped->m_matrix;
+                CVector2D v;
+                v.x = d.y * m->right.y + d.x * m->right.x + d.z * m->right.z;
+                float f = d.y * m->up.y + d.x * m->up.x + d.z * m->up.z;
+                v.y = (float)(f * -1.0);
+                float len2 = v.x * v.x + v.y * v.y;
+                if (len2 > field_2c * field_2c) {
+                    float inv = 1.0f / (float)sqrt(len2);
+                    v.x = inv * v.x;
+                    v.y = inv * v.y;
+                } else {
+                    v.x = 0.0f;
+                    v.y = 0.0f;
+                }
+                ((CTaskSimpleUseGun*)mgr->GetTaskPrimary(0))->Func_63dbe0(&v);
             }
-            ((CTaskSimpleUseGun*)mgr->GetTaskPrimary(0))->Func_63dbe0(&v);
-        }
-        break;
-    case 0x387:
-        ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&field_20, 0.5f, 2.0f, 0);
-        if ((info->flags >> 1) & 1) {
-            if (!mgr->GetTaskPrimary(0)) {
-                mgr->SetTaskSecondary(new CTaskSimpleUseGun((CEntity*)field_10, field_14, 1, 1, 0), 0);
-            } else if (intel->Func_61d310()) {
-                if (GetTaskType() == 0x385 && (rand() & 0x3f) == 0)
-                    ((CTaskSimpleUseGun*)mgr->GetTaskPrimary(0))->Func_63db60(ped, (CEntity*)field_10, 2);
-                else
-                    ((CTaskSimpleUseGun*)mgr->GetTaskPrimary(0))->Func_63db60(ped, (CEntity*)field_10, 1);
-            } else {
-                mgr->GetTaskPrimary(0)->MakeAbortable(ped, 1, 0);
+            break;
+        case 0x387:
+            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&field_20, 0.5f, 2.0f, 0);
+            if ((info->flags >> 1) & 1) {
+                if (!mgr->GetTaskPrimary(0)) {
+                    mgr->SetTaskSecondary(new CTaskSimpleUseGun((CEntity*)field_10, field_14, 1, 1, 0), 0);
+                } else if (intel->Func_61d310()) {
+                    if (GetTaskType() == 0x385 && (rand() & 0x3f) == 0)
+                        ((CTaskSimpleUseGun*)mgr->GetTaskPrimary(0))->Func_63db60(ped, (CEntity*)field_10, 2);
+                    else
+                        ((CTaskSimpleUseGun*)mgr->GetTaskPrimary(0))->Func_63db60(ped, (CEntity*)field_10, 1);
+                } else {
+                    mgr->GetTaskPrimary(0)->MakeAbortable(ped, 1, 0);
+                }
             }
-        }
-        break;
+            break;
     }
     return sub;
 }
@@ -379,14 +389,14 @@ int CTaskComplexGoToPointAndStandStillAndAchieveHeading::GetTaskType() { return 
 // 0x6925d0
 CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateSubTask(int type) {
     switch (type) {
-    case 0x384:
-        return new CTaskSimpleGoToPoint(field_c, &field_10, field_1c, 0, 0);
-    case 0xcb:
-        return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
-    case 0x386:
-        return new CTaskSimpleAchieveHeading(field_20, field_24, field_28);
-    case 0x516:
-        return 0;
+        case 0x384:
+            return new CTaskSimpleGoToPoint(field_c, &field_10, field_1c, 0, 0);
+        case 0xcb:
+            return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
+        case 0x386:
+            return new CTaskSimpleAchieveHeading(field_20, field_24, field_28);
+        case 0x516:
+            return 0;
     }
     return 0;
 }
@@ -396,13 +406,12 @@ CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateSubTask(int ty
 
 // 0x697770 target: ??_GCTaskComplexGoToPointAndStandStill@@UAEPAXI@Z
 
-
 // Emits the out-of-line copies of the inline ctors/dtor for 0x691db0, 0x6924a0 and 0x692500
 // (the original calls them out of line from other units).
 #pragma inline_depth(0)
 void EmitOutOfLineCopies_6914d0(CTaskComplexGoToPointAndStandStillTimed* t, CTaskComplexGoToPointShooting* s,
-                                       int moveState, int* pos, float r, float r2, int time, CVector* target,
-                                       CReferenced* aimAt, CVector aimPos, float radius, float radius2) {
+                                int moveState, int* pos, float r, float r2, int time, CVector* target,
+                                CReferenced* aimAt, CVector aimPos, float radius, float radius2) {
     ::new (t) CTaskComplexGoToPointAndStandStillTimed(moveState, pos, r, r2, time);
     ::new (s) CTaskComplexGoToPointShooting(moveState, target, aimAt, aimPos, radius, radius2);
     s->CTaskComplexGoToPointShooting::~CTaskComplexGoToPointShooting();

@@ -8,7 +8,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
-CReferenced* FindPlayerPed(int player); // 0x560ee0
+CReferenced* FindPlayerPed(int player);  // 0x560ee0
 int GetAnimBlockIndex(const char* name); // 0x4ddac0
 void RemoveAnimBlockRef(int i);          // 0x4de160
 
@@ -72,43 +72,63 @@ CTask* CTaskComplexGangFollower::Clone() {
     return t;
 }
 
-
 // ---- for 0x68b4e0
 #include "PedGroup.h"
 #include <new>
 void* GetAssociation(void* clump, int id); // 0x4e07c0 the clump's association
 struct CTaskMgrView_687 {
-    CTask* FindTaskByType(int type); // 0x6ad8f0
+    CTask* FindTaskByType(int type);      // 0x6ad8f0
     CTask* GetTaskSecondary(int slot);    // 0x6ad9d0
     void Func_6adda0(CTask* t, int slot); // 0x6adda0 secondary
 };
 bool AreAudioFloatsEqual(float a, float b, float eps); // 0x4fa550
-bool Func_686ed0();                       // 0x686ed0
-void RequestModel(int id, int flags); // 0x408b00
-void AddAnimBlockRef(int i);   // 0x4de140
-struct CAnimBlockView_687 { char pad[0x10]; char loaded; char pad_11[0xf]; }; // 0x20
+bool Func_686ed0();                                    // 0x686ed0
+void RequestModel(int id, int flags);                  // 0x408b00
+void AddAnimBlockRef(int i);                           // 0x4de140
+struct CAnimBlockView_687 {
+    char pad[0x10];
+    char loaded;
+    char pad_11[0xf];
+}; // 0x20
 extern CAnimBlockView_687 gAnimBlocks[]; // 0xbd4b90
-extern unsigned gTimeMs;             // 0xc0fd74 time (ms)
-struct CFxSystem_687 { void Func_4b1a50(CPed* ped, int bone); void Func_4b19f0(); }; // 0x4b1a50 attach, 0x4b19f0 play and kill
-struct CFxManager_687 { CFxSystem_687* Func_4b1200(const char* name, CVector* pos, void* matrix, bool a); }; // 0x4b1200
-extern CFxManager_687 gFxManager;  // 0xb12650
-int RandomRange(int lo, int hi); // 0x407320
-extern CIkMgr gIkMgr;             // 0xca21e0
-CPed* Func_687150(CPed* ped, CPedGroup* g); // 0x687150 a partner in the group
-int ChooseStareGesture(CPed* ped, CEntity* held);  // 0x686dd0
-extern unsigned short gModelId_93ffb0;  // 0x93ffb0 CJ_BEAR_BOTTLE
-extern unsigned short gModelId;  // 0x93ffb4 CJ_CIGGY
-struct CEventGroupView_687 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
-struct CHandSignalView_687 { void Func_6bf910(int a0, int a1); }; // 0x6bf910
+extern unsigned gTimeMs;                 // 0xc0fd74 time (ms)
+struct CFxSystem_687 {
+    void Func_4b1a50(CPed* ped, int bone);
+    void Func_4b19f0();
+}; // 0x4b1a50 attach, 0x4b19f0 play and kill
+struct CFxManager_687 {
+    CFxSystem_687* Func_4b1200(const char* name, CVector* pos, void* matrix, bool a);
+}; // 0x4b1200
+extern CFxManager_687 gFxManager;                 // 0xb12650
+int RandomRange(int lo, int hi);                  // 0x407320
+extern CIkMgr gIkMgr;                             // 0xca21e0
+CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
+int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
+extern unsigned short gModelId_93ffb0;            // 0x93ffb0 CJ_BEAR_BOTTLE
+extern unsigned short gModelId;                   // 0x93ffb4 CJ_CIGGY
+struct CEventGroupView_687 {
+    CEvent* Add(CEvent* e, int b);
+}; // 0x4b2b30
+struct CHandSignalView_687 {
+    void Func_6bf910(int a0, int a1);
+}; // 0x6bf910
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers
-struct CStandStillInit_687 { CStandStillInit_687(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
-struct CShareInit_687 { CShareInit_687(CPed* partner, char a); };                     // 0x689a60 (0x30)
-struct CHandSignalAnimInit_687 { CHandSignalAnimInit_687(int a, int b, float c, int d); }; // 0x639f80 (0x20)
-struct CPlayHandSignalInit_687 { CPlayHandSignalInit_687(int a, float b); };          // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
+struct CStandStillInit_687 {
+    CStandStillInit_687(int time, char a, char b, float r);
+}; // 0x651550 CTaskSimpleStandStill (0x20)
+struct CShareInit_687 {
+    CShareInit_687(CPed* partner, char a);
+}; // 0x689a60 (0x30)
+struct CHandSignalAnimInit_687 {
+    CHandSignalAnimInit_687(int a, int b, float c, int d);
+}; // 0x639f80 (0x20)
+struct CPlayHandSignalInit_687 {
+    CPlayHandSignalInit_687(int a, float b);
+}; // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
 
 static inline CVector* Pos_687(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static void Chat_687(CPed* ped, int r) {
-    static const short ids[] = { 0x2d, 0x2d, 0x2d, 0xa6, 0xa6, 0xa6, 0xa6, 0xa6, 0x18, 0xc9 };
+    static const short ids[] = {0x2d, 0x2d, 0x2d, 0xa6, 0xa6, 0xa6, 0xa6, 0xa6, 0x18, 0xc9};
     if ((unsigned)r <= 9)
         ped->Say(ids[r], 0, 1.0f, 0, 0, 0);
 }
@@ -253,7 +273,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
     }
     if (!bit0 || ped->field_534 >= 6)
         return m_pSubTask;
-    CEntity* held = (CEntity *)(((CPed*)ped)->GetHeldEntity());
+    CEntity* held = (CEntity*)(((CPed*)ped)->GetHeldEntity());
     if (held) {
         char* a1 = (char*)GetAssociation(ped->m_rwObject, 0x12b);
         char* a2 = (char*)GetAssociation(ped->m_rwObject, 0x12c);

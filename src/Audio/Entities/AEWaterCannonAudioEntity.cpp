@@ -18,28 +18,34 @@ void CAEWaterCannonAudioEntity::ClearSplashInfo() {
 }
 
 // 0x50e450
-void CAEWaterCannonAudioEntity::SetSplashInfo(CVector position, float magnitude) { m_SplashMagnitude = magnitude; (int&)m_SplashPosition.x = (int&)position.x; (int&)m_SplashPosition.y = (int&)position.y; m_bSplashInfoEnabled = 1; (int&)m_SplashPosition.z = (int&)position.z; }
+void CAEWaterCannonAudioEntity::SetSplashInfo(CVector position, float magnitude) {
+    m_SplashMagnitude = magnitude;
+    (int&)m_SplashPosition.x = (int&)position.x;
+    (int&)m_SplashPosition.y = (int&)position.y;
+    m_bSplashInfoEnabled = 1;
+    (int&)m_SplashPosition.z = (int&)position.z;
+}
 
 // sound idx on (started from the tempSound, kept updated) or off
 // 0x50e480
 void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx, short bank, short sfx, float speed, float volume, CVector pos,
-                              float a8) {
+                                                              float a8) {
     if (on) {
-    CAESound** slot = field_90 + idx;
-    if (!*slot) {
-        CAESound* tmp = &m_Sound;
-        tmp->Initialise(bank, sfx, this, pos, volume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-        this->m_Sound.m_RollOffFactor = a8;
-        this->m_Sound.m_Flags = 4;
-        this->m_Sound.m_Volume = volume;
-        this->m_Sound.m_Speed = speed;
-        *slot = AESoundManager.RequestNewSound(tmp);
+        CAESound** slot = field_90 + idx;
+        if (!*slot) {
+            CAESound* tmp = &m_Sound;
+            tmp->Initialise(bank, sfx, this, pos, volume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            this->m_Sound.m_RollOffFactor = a8;
+            this->m_Sound.m_Flags = 4;
+            this->m_Sound.m_Volume = volume;
+            this->m_Sound.m_Speed = speed;
+            *slot = AESoundManager.RequestNewSound(tmp);
+            return;
+        }
+        (*slot)->m_Volume = volume;
+        (*slot)->m_Speed = speed;
+        (*slot)->SetPosition(pos);
         return;
-    }
-    (*slot)->m_Volume = volume;
-    (*slot)->m_Speed = speed;
-    (*slot)->SetPosition(pos);
-    return;
     }
     if (field_90[idx])
         field_90[idx]->StopSound();
@@ -49,7 +55,7 @@ void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx
 // it fires, the hit sounds at +0x80 while +0x7d
 // 0x50e5f0
 void CAEWaterCannonAudioEntity::Service() {
-    char* wc = (*(char **)&this->m_Entity);
+    char* wc = (*(char**)&this->m_Entity);
     char on = 0;
     if (!m_bInitialised)
         return;
@@ -85,7 +91,6 @@ void CAEWaterCannonAudioEntity::Func_50e5c0() {
             field_90[i]->StopSound();
     }
 }
-
 
 // 0x50e3e0
 void CAEWaterCannonAudioEntity::UpdateParameters(CAESound* sound, short playPos) {

@@ -11,10 +11,17 @@
 #include "Fx.h"
 #include <math.h>
 // 0x4e7a50
-void CAEFireAudioEntity::Initialise(CFxSystem* system) { m_FxSystem = system; m_SoundLeft = 0; m_SoundRight = 0; }
+void CAEFireAudioEntity::Initialise(CFxSystem* system) {
+    m_FxSystem = system;
+    m_SoundLeft = 0;
+    m_SoundRight = 0;
+}
 
 // 0x4e7a70
-void CAEFireAudioEntity::Terminate() { AESoundManager.CancelSoundsOwnedByAudioEntity(this, 1); m_FxSystem = 0; }
+void CAEFireAudioEntity::Terminate() {
+    AESoundManager.CancelSoundsOwnedByAudioEntity(this, 1);
+    m_FxSystem = 0;
+}
 
 // 0x4e7a90
 void CAEFireAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosition) {

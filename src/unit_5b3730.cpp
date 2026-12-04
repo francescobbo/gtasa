@@ -20,7 +20,6 @@ struct SockAddrIn {
     char sin_zero[8];
 };
 
-
 class CNetworkPC {
 public:
     int Vfunc1(int port, const char* ip);

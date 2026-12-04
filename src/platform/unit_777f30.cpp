@@ -16,10 +16,10 @@ typedef int (*InputHandler)(int event, void* param);
 int SetInputHandler(int device, InputHandler h); // 0x637310 (app/platform/platform.cpp)
 int KeyboardHandler(int event, void* param);     // 0x777f30
 int PadHandler(int event, void* param);          // 0x7780b0
-int KeyboardDown_7773a0(int* event);  // (unit_7773a0.cpp)
-int KeyboardUp_7779e0(int* event);  // (unit_7773a0.cpp)
-int PadDown_777f70(void);  // 0x777f70 (no args read; name from its use only)
-int PadUp_778000(void);    // 0x778000 (tail-jumped with the caller's args; name from its use only)
+int KeyboardDown_7773a0(int* event);             // (unit_7773a0.cpp)
+int KeyboardUp_7779e0(int* event);               // (unit_7773a0.cpp)
+int PadDown_777f70(void);                        // 0x777f70 (no args read; name from its use only)
+int PadUp_778000(void);                          // 0x778000 (tail-jumped with the caller's args; name from its use only)
 
 // 0x777f30
 int KeyboardHandler(int msg, void* param) {
@@ -36,17 +36,17 @@ void __stdcall Func_53bbc0(int, int); // 0x53bbc0 (stdcall, ret 8: no object)
 void __stdcall Func_53bde0(int, int); // 0x53bde0 (stdcall, ret 8: no object)
 class CClass_bfd4e0 {
 public:
-    void Func_53d7b0(int);                // 0x53d7b0
-    void Func_540360(int, unsigned int);  // 0x540360
-    void Func_540520(int, unsigned int);  // 0x540520
+    void Func_53d7b0(int);               // 0x53d7b0
+    void Func_540360(int, unsigned int); // 0x540360
+    void Func_540520(int, unsigned int); // 0x540520
 };
-extern CClass_bfd4e0 gControls;     // 0xbfd4e0
-extern char g_c007a0;               // 0xc007a0: debug pad on the keyboard
-extern char g_c33994;               // 0xc33994
-extern unsigned char gActiveCam;    // 0xbfc4a1
-extern char gCams[];                // 0xbfc5c8 (0x238 per camera, +0 mode word)
-extern char g_bfe044[];             // 0xbfe044 per-pad byte (index 1..16)
-void* GetPad(int i);                // 0x550530
+extern CClass_bfd4e0 gControls;  // 0xbfd4e0
+extern char g_c007a0;            // 0xc007a0: debug pad on the keyboard
+extern char g_c33994;            // 0xc33994
+extern unsigned char gActiveCam; // 0xbfc4a1
+extern char gCams[];             // 0xbfc5c8 (0x238 per camera, +0 mode word)
+extern char g_bfe044[];          // 0xbfe044 per-pad byte (index 1..16)
+void* GetPad(int i);             // 0x550530
 
 // 0x777f70
 int PadDown_777f70(void) {

@@ -18,15 +18,15 @@ extern void* gDraftVtable_8b913c[]; // 0x8b913c
 // Field offsets follow the original object layout.
 class CVtBulkView_654ea0 {
 public:
-    unsigned int * Func_654ea0();
+    unsigned int* Func_654ea0();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x10];
     unsigned short field_10; // +0x10
 };
 
 // 0x654ea0
-unsigned int * CVtBulkView_654ea0::Func_654ea0() {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_654ea0::Func_654ea0() {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
     *param_1 = (uintptr_t)gDraftVtable_8b913c;
     param_1[2] = 0;

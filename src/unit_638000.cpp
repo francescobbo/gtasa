@@ -16,48 +16,59 @@
 struct CPtrListDouble_638 {
     void Flush(); // 0x567f20
 };
-extern int g_ca3df4_638;                     // 0xca3df4
-extern CPtrListDouble_638 gList_ca3e04_638;  // 0xca3e04
+extern int g_ca3df4_638;                    // 0xca3df4
+extern CPtrListDouble_638 gList_ca3e04_638; // 0xca3e04
 // 100 records of 0x1c (names unknown): a type (1: vehicle, 2: object, 3: a model's 2d effect of
 // type 9, see 0x638aa0), two bytes, a position and an entity
 struct CRec_ca3e08 {
-    char used;         // +0x0 the type, 0 = free
-    char field_1;      // +0x1
+    char used;             // +0x0 the type, 0 = free
+    char field_1;          // +0x1
     unsigned char field_2; // +0x2 (heading byte for type 3)
     char pad_3;
-    CVector pos;       // +0x4
-    CEntity* entity;   // +0x10 registered reference
-    int field_14;      // +0x14
-    int field_18;      // +0x18
+    CVector pos;     // +0x4
+    CEntity* entity; // +0x10 registered reference
+    int field_14;    // +0x14
+    int field_18;    // +0x18
 };
-extern CRec_ca3e08 gRecs_ca3e08[100];         // 0xca3e08
+extern CRec_ca3e08 gRecs_ca3e08[100]; // 0xca3e08
 class CTask;
-struct CVehicleSlot_638 { char data[0xa18]; };
-struct CObjectSlot_638 { char data[0x19c]; };
+struct CVehicleSlot_638 {
+    char data[0xa18];
+};
+struct CObjectSlot_638 {
+    char data[0x19c];
+};
 extern ObjectPool<CVehicleSlot_638>* gVehiclePool; // 0xc018ac
 extern ObjectPool<CObjectSlot_638>* gObjectPool;   // 0xc018b4
-extern unsigned gFrameCounter;                          // 0xc0fd40 frame counter
-extern unsigned short gScanCode;            // 0xc100c0
-void ClearScanCodes();                          // 0x57c660 (called when the scan code wraps)
-struct CPtrNode_638 { CEntity* item; CPtrNode_638* next; };
+extern unsigned gFrameCounter;                     // 0xc0fd40 frame counter
+extern unsigned short gScanCode;                   // 0xc100c0
+void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)
+struct CPtrNode_638 {
+    CEntity* item;
+    CPtrNode_638* next;
+};
 extern CPtrNode_638* gSectors[120 * 120][2]; // 0xc103f0
 struct CPtrNodeDouble_638 {
-    CEntity* item;            // +0x0
-    CPtrNodeDouble_638* next; // +0x4
-    CPtrNodeDouble_638* prev; // +0x8
+    CEntity* item;                          // +0x0
+    CPtrNodeDouble_638* next;               // +0x4
+    CPtrNodeDouble_638* prev;               // +0x8
     static void* operator new(size_t size); // 0x567e70
-    static void operator delete(void* p);         // 0x567e80
+    static void operator delete(void* p);   // 0x567e80
 };
-struct CPtrListDoubleHead_638 { bool IsMemberOfList(CEntity* e); }; // 0x567cb0
-extern CPtrNodeDouble_638* gListHead_ca3e04_638;       // 0xca3e04 (gList_ca3e04_638's head) declcheck-ok: the list object is its head pointer
-extern char g_abaa48;                    // 0xabaa48 (1: scripts not processed)
-extern CBaseModelInfo* gModelInfos[20000];                   // 0xb12818
+struct CPtrListDoubleHead_638 {
+    bool IsMemberOfList(CEntity* e);
+}; // 0x567cb0
+extern CPtrNodeDouble_638* gListHead_ca3e04_638;           // 0xca3e04 (gList_ca3e04_638's head) declcheck-ok: the list object is its head pointer
+extern char g_abaa48;                                      // 0xabaa48 (1: scripts not processed)
+extern CBaseModelInfo* gModelInfos[20000];                 // 0xb12818
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-void* FindPlayerVehicle_560da0(int player, int a);                  // 0x560da0: player's vehicle?
-void Func_6c7bc0(CTask* t, char* a, char* b);          // 0x6c7bc0
+void* FindPlayerVehicle_560da0(int player, int a);         // 0x560da0: player's vehicle?
+void Func_6c7bc0(CTask* t, char* a, char* b);              // 0x6c7bc0
 class CUnk_6c7ba2;
 CUnk_6c7ba2* Func_6c7bf0(int a0, CUnk_6c7ba2* p1, CUnk_6c7ba2* p2); // 0x6c7bf0 clears both flags
-struct CModelInfo2d_638 { char* Get2dEffect(int i); }; // 0x4cec80
+struct CModelInfo2d_638 {
+    char* Get2dEffect(int i);
+}; // 0x4cec80
 
 class CUnk_638000 { // placeholder: class unknown (row 0x638000)
 public:
@@ -69,7 +80,7 @@ public:
 class CUnk_638000_2 { // placeholder: class unknown (row 0x638000)
 public:
     void Func_6397f0(int a0, char a1);
-    int field_0; // +0x0
+    int field_0;  // +0x0
     char field_4; // +0x4
 };
 
@@ -105,15 +116,15 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
         char t = r->used;
         if (t == type) {
             switch (type) {
-            case 1:
-            case 2:
-                if (e == r->entity)
-                    return;
-                break;
-            case 3:
-                if (pos->x == r->pos.x && pos->y == r->pos.y && pos->z == r->pos.z)
-                    return;
-                break;
+                case 1:
+                case 2:
+                    if (e == r->entity)
+                        return;
+                    break;
+                case 3:
+                    if (pos->x == r->pos.x && pos->y == r->pos.y && pos->z == r->pos.z)
+                        return;
+                    break;
             }
         }
         if (t) {
@@ -192,7 +203,7 @@ bool Func_638bc0(CEntity* e) {
     float dy = bc->y - pp->y;
     float dz = bc->z - pp->z;
     float d = sqrt(dx * dx + dy * dy + dz * dz);
-    char* col = (*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel);
+    char* col = (*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel);
     if (*(float*)(col + 0x24) + 30.0 > d)
         return true;
     return false;
@@ -209,12 +220,12 @@ static void AddToListHead_639(CEntity* e) {
     gListHead_ca3e04_638 = n;
 }
 
-extern const float g_8a2488; // 0x8a2488 (initial best distance)
-extern const double g_8a1dd8; // 0x8a1dd8
-extern const double g_8a1de8; // 0x8a1de8
-extern const double g_8a1d60; // 0x8a1d60
-extern const double g_8a3468; // 0x8a3468
-extern const float g_8a1d68; // 0x8a1d68
+extern const float g_8a2488;                            // 0x8a2488 (initial best distance)
+extern const double g_8a1dd8;                           // 0x8a1dd8
+extern const double g_8a1de8;                           // 0x8a1de8
+extern const double g_8a1d60;                           // 0x8a1d60
+extern const double g_8a3468;                           // 0x8a3468
+extern const float g_8a1d68;                            // 0x8a1d68
 void __fastcall Func_568e60(void* ent, int, void* ref); // 0x568e60 CEntity::RegisterReference
 // 0x638c60
 // draft: walks gRecs_ca3e08 (100 records) and keeps the one with the smallest distance that passes
@@ -289,8 +300,8 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
     return (unsigned char*)out;
 }
 
-extern const float g_8a1b10;  // 0x8a1b10
-extern const double g_8a2238; // 0x8a2238
+extern const float g_8a1b10;                    // 0x8a1b10
+extern const double g_8a2238;                   // 0x8a2238
 void __fastcall Func_6c7e40(void* result, int); // 0x6c7e40 clears the 0x13c-byte result (status and the 0x124.. tail)
 void Func_6c7f50(int* status, float x, float y, float z, void* a4, void* p6, void* p7, void* p8,
                  float f9); // 0x6c7f50 nine cdecl args (arg 1 = status + two points)
@@ -302,55 +313,55 @@ float Func_853d40(float x); // 0x853d40 sqrt-like (x87 argument in the original)
 bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
     if (r->field_18 != (intptr_t)who && r->field_14 != (intptr_t)who) return false;
     switch (r->used) {
-    case 1: {
-        CEntity* e = r->entity;
-        if (!e) return false;
-        char* col = (*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel);
-        float c = *(float*)(col + 0xc);
-        float d = *(float*)(col + 0x10);
-        float h = (c <= d ? d : c) + (float)g_8a2238;
-        char* sub = (*(char **)&e->m_matrix);
-        float* p = sub ? (float*)(sub + 0x30) : (float*)((char*)e + 4);
-        float v[3] = { from[0] - p[0], from[1] - p[1], 0.0f };
-        ((CVector*)v)->Normalise(); // 0x5b3380
-        out[0] = p[0] - h * v[0];
-        out[1] = p[1] - h * v[1];
-        out[2] = p[2] - h * v[2];
-        return true;
-    }
-    case 2: {
-        CEntity* e = r->entity;
-        if (!e) return false;
-        char* col = (*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel);
-        struct {
-            int status;
-            float p1[3];
-            float p2[3];
-            char rest[0x13c - 0x1c]; // the result is 0x13c bytes
-        } rr;
-        Func_6c7e40(&rr, 0);
-        Func_6c7f50(&rr.status, from[0], from[1], from[2], (*(void **)&e->m_matrix), col + 0x18,
-                     col, col + 0xc, g_8a1b10);
-        if (rr.status != 2) return false;
-        char* wsub = (*(char **)&who->m_matrix);
-        float* p = wsub ? (float*)(wsub + 0x30) : (float*)((char*)who + 4);
-        float dx1 = rr.p1[0] - p[0], dy1 = rr.p1[1] - p[1];
-        float dx2 = rr.p2[0] - p[0], dy2 = rr.p2[1] - p[1];
-        float d1 = Func_853d40(dx1 * dx1 + dy1 * dy1);
-        float d2 = Func_853d40(dx2 * dx2 + dy2 * dy2);
-        float* src = d2 <= d1 ? rr.p2 : rr.p1;
-        out[0] = src[0];
-        out[1] = src[1];
-        out[2] = src[2];
-        return true;
-    }
-    case 3:
-        out[0] = r->pos.x;
-        out[1] = r->pos.y;
-        out[2] = r->pos.z;
-        return true;
-    default:
-        return false;
+        case 1: {
+            CEntity* e = r->entity;
+            if (!e) return false;
+            char* col = (*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel);
+            float c = *(float*)(col + 0xc);
+            float d = *(float*)(col + 0x10);
+            float h = (c <= d ? d : c) + (float)g_8a2238;
+            char* sub = (*(char**)&e->m_matrix);
+            float* p = sub ? (float*)(sub + 0x30) : (float*)((char*)e + 4);
+            float v[3] = {from[0] - p[0], from[1] - p[1], 0.0f};
+            ((CVector*)v)->Normalise(); // 0x5b3380
+            out[0] = p[0] - h * v[0];
+            out[1] = p[1] - h * v[1];
+            out[2] = p[2] - h * v[2];
+            return true;
+        }
+        case 2: {
+            CEntity* e = r->entity;
+            if (!e) return false;
+            char* col = (*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel);
+            struct {
+                int status;
+                float p1[3];
+                float p2[3];
+                char rest[0x13c - 0x1c]; // the result is 0x13c bytes
+            } rr;
+            Func_6c7e40(&rr, 0);
+            Func_6c7f50(&rr.status, from[0], from[1], from[2], (*(void**)&e->m_matrix), col + 0x18,
+                        col, col + 0xc, g_8a1b10);
+            if (rr.status != 2) return false;
+            char* wsub = (*(char**)&who->m_matrix);
+            float* p = wsub ? (float*)(wsub + 0x30) : (float*)((char*)who + 4);
+            float dx1 = rr.p1[0] - p[0], dy1 = rr.p1[1] - p[1];
+            float dx2 = rr.p2[0] - p[0], dy2 = rr.p2[1] - p[1];
+            float d1 = Func_853d40(dx1 * dx1 + dy1 * dy1);
+            float d2 = Func_853d40(dx2 * dx2 + dy2 * dy2);
+            float* src = d2 <= d1 ? rr.p2 : rr.p1;
+            out[0] = src[0];
+            out[1] = src[1];
+            out[2] = src[2];
+            return true;
+        }
+        case 3:
+            out[0] = r->pos.x;
+            out[1] = r->pos.y;
+            out[2] = r->pos.z;
+            return true;
+        default:
+            return false;
     }
 }
 
@@ -364,34 +375,34 @@ void Func_6391f0() {
     for (int i = 0; i < 100; i++) {
         CRec_ca3e08* r = &gRecs_ca3e08[i];
         switch (r->used) {
-        case 1: {
-            CEntity* e = r->entity;
-            if (e) {
-                if (!e->m_matrix) {
-                    e->AllocateMatrix();
-                    e->m_placement.UpdateMatrix(e->m_matrix);
+            case 1: {
+                CEntity* e = r->entity;
+                if (e) {
+                    if (!e->m_matrix) {
+                        e->AllocateMatrix();
+                        e->m_placement.UpdateMatrix(e->m_matrix);
+                    }
+                    if (!(e->m_matrix->at.z < 0.9f))
+                        continue;
                 }
-                if (!(e->m_matrix->at.z < 0.9f))
-                    continue;
+                break;
             }
-            break;
-        }
-        case 2: {
-            CEntity* e = r->entity;
-            if (e) {
-                float* v = (float*)((char*)e + 0x44);
-                float m = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-                if (!(m > 0.01f))
-                    continue;
+            case 2: {
+                CEntity* e = r->entity;
+                if (e) {
+                    float* v = (float*)((char*)e + 0x44);
+                    float m = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+                    if (!(m > 0.01f))
+                        continue;
+                }
+                break;
             }
-            break;
-        }
-        case 3:
-            if (r->entity)
+            case 3:
+                if (r->entity)
+                    continue;
+                break;
+            default:
                 continue;
-            break;
-        default:
-            continue;
         }
         g_ca3df4_638--;
         r->used = 0;
@@ -511,9 +522,13 @@ void Func_6391f0() {
 
 // 16 {ped, byte} slots (0x80 bytes, instance 0xca48f8)
 struct CPedSlots_639 {
-    void Remove(CPed* ped);  // 0x6397c0
-    void Update(CPed* ped);  // 0x639840
-    struct { CPed* ped; char state; char pad[3]; } slots[16];
+    void Remove(CPed* ped); // 0x6397c0
+    void Update(CPed* ped); // 0x639840
+    struct {
+        CPed* ped;
+        char state;
+        char pad[3];
+    } slots[16];
 };
 extern CPedSlots_639* gPedSlots_ca48f8; // 0xca48f8
 
@@ -598,8 +613,8 @@ public:
 };
 
 // 0x638080
-void Func_638080(float *param_1, unsigned short *param_2, unsigned int *param_3, int param_4) {
-    float *pfVar1;
+void Func_638080(float* param_1, unsigned short* param_2, unsigned int* param_3, int param_4) {
+    float* pfVar1;
     int iVar2;
     unsigned int uVar3;
     unsigned int uVar4;
@@ -607,21 +622,21 @@ void Func_638080(float *param_1, unsigned short *param_2, unsigned int *param_3,
     uVar4 = (unsigned int)*param_2;
     uVar3 = *param_3;
     if (((uVar4 == uVar3) || (uVar4 == param_3[1])) &&
-       ((uVar4 = (unsigned int)param_2[1], uVar4 == uVar3 || (uVar4 == param_3[1])))) {
-      uVar4 = (unsigned int)param_2[2];
+        ((uVar4 = (unsigned int)param_2[1], uVar4 == uVar3 || (uVar4 == param_3[1])))) {
+        uVar4 = (unsigned int)param_2[2];
     }
-    pfVar1 = (float *)(param_4 + uVar3 * 0xc);
+    pfVar1 = (float*)(param_4 + uVar3 * 0xc);
     iVar2 = param_4 + uVar4 * 0xc;
-    *param_1 = *(float *)(param_4 + uVar4 * 0xc) - *pfVar1;
-    param_1[1] = *(float *)(iVar2 + 4) - pfVar1[1];
-    param_1[2] = *(float *)(iVar2 + 8) - pfVar1[2];
+    *param_1 = *(float*)(param_4 + uVar4 * 0xc) - *pfVar1;
+    param_1[1] = *(float*)(iVar2 + 4) - pfVar1[1];
+    param_1[2] = *(float*)(iVar2 + 8) - pfVar1[2];
     return;
 }
 
 // 0x6380e0
 // draft: returns sqrt of the smallest x over the three vertices (idx[0..2] into 12-byte float
 // triples). The original also takes y-minima on the x87 stack; those terms are not traced yet.
-float Func_6380e0(unsigned short *idx, float *verts) {
+float Func_6380e0(unsigned short* idx, float* verts) {
     float mx = verts[idx[0] * 3];
     float x1 = verts[idx[1] * 3];
     float x2 = verts[idx[2] * 3];
@@ -631,30 +646,30 @@ float Func_6380e0(unsigned short *idx, float *verts) {
 }
 
 // 0x6381f0
-void Func_6381f0(unsigned short *param_1, int param_2, unsigned int *param_3, unsigned int *param_4) {
-    float *pfVar1;
-    float *pfVar2;
+void Func_6381f0(unsigned short* param_1, int param_2, unsigned int* param_3, unsigned int* param_4) {
+    float* pfVar1;
+    float* pfVar2;
     unsigned int uVar3;
 
     uVar3 = (unsigned int)*param_1;
-    pfVar1 = (float *)(param_2 + 8 + uVar3 * 0xc);
-    pfVar2 = (float *)(param_2 + 8 + (unsigned int)param_1[1] * 0xc);
-    if ((*pfVar1 < *pfVar2) && (*pfVar1 < *(float *)(param_2 + 8 + (unsigned int)param_1[2] * 0xc))) {
-      *param_3 = (unsigned int)param_1[1];
-      *param_4 = (unsigned int)param_1[2];
-      return;
+    pfVar1 = (float*)(param_2 + 8 + uVar3 * 0xc);
+    pfVar2 = (float*)(param_2 + 8 + (unsigned int)param_1[1] * 0xc);
+    if ((*pfVar1 < *pfVar2) && (*pfVar1 < *(float*)(param_2 + 8 + (unsigned int)param_1[2] * 0xc))) {
+        *param_3 = (unsigned int)param_1[1];
+        *param_4 = (unsigned int)param_1[2];
+        return;
     }
-    if ((*pfVar2 < *pfVar1) && (*pfVar2 < *(float *)(param_2 + 8 + (unsigned int)param_1[2] * 0xc))) {
-      *param_3 = uVar3;
-      *param_4 = (unsigned int)param_1[2];
-      return;
+    if ((*pfVar2 < *pfVar1) && (*pfVar2 < *(float*)(param_2 + 8 + (unsigned int)param_1[2] * 0xc))) {
+        *param_3 = uVar3;
+        *param_4 = (unsigned int)param_1[2];
+        return;
     }
     *param_3 = uVar3;
     *param_4 = (unsigned int)param_1[1];
     return;
 }
 
-static void Cross_638(const float *u, const float *v, float *out) {
+static void Cross_638(const float* u, const float* v, float* out) {
     out[0] = u[1] * v[2] - u[2] * v[1];
     out[1] = u[2] * v[0] - u[0] * v[2];
     out[2] = u[0] * v[1] - u[1] * v[0];
@@ -670,12 +685,12 @@ unsigned int Func_6382a0(int param_1, int param_2, int param_3, int param_4,
                          float param_9, float param_10) {
     unsigned int i = 0;
     if (0 < param_2) {
-        float *n = (float *)(param_4 + 8);
-        unsigned short *idx = (unsigned short *)(param_1 + 4);
+        float* n = (float*)(param_4 + 8);
+        unsigned short* idx = (unsigned short*)(param_1 + 4);
         do {
-            float *a = (float *)(param_3 + (unsigned int)idx[-2] * 0xc);
-            float *b = (float *)(param_3 + (unsigned int)idx[-1] * 0xc);
-            float *c = (float *)(param_3 + (unsigned int)idx[0] * 0xc);
+            float* a = (float*)(param_3 + (unsigned int)idx[-2] * 0xc);
+            float* b = (float*)(param_3 + (unsigned int)idx[-1] * 0xc);
+            float* c = (float*)(param_3 + (unsigned int)idx[0] * 0xc);
             float ds = n[0] * (param_7 - a[2]) + n[-2] * (param_5 - a[0]) + n[-1] * (param_6 - a[1]);
             float de = n[0] * (param_10 - a[2]) + n[-2] * (param_8 - a[0]) + n[-1] * (param_9 - a[1]);
             if (ds * de < 0.0f) {
@@ -713,10 +728,10 @@ unsigned int Func_6382a0(int param_1, int param_2, int param_3, int param_4,
 }
 
 // 0x638710
-void Func_638710(char *param_1) {
-    if (((unsigned char)(*param_1 - 1U) < 3) && (*(int *)(param_1 + 0x10) == 0)) {
-      *param_1 = '\0';
-      gDraft_ca3df4 = gDraft_ca3df4 + -1;
+void Func_638710(char* param_1) {
+    if (((unsigned char)(*param_1 - 1U) < 3) && (*(int*)(param_1 + 0x10) == 0)) {
+        *param_1 = '\0';
+        gDraft_ca3df4 = gDraft_ca3df4 + -1;
     }
     return;
 }
@@ -728,10 +743,10 @@ unsigned char CBulkView_638000::Func_639810(int param_2) {
 
     iVar1 = 0;
     do {
-      if (*(int *)(param_1 + iVar1 * 8) == param_2) {
-        return *(unsigned char *)(param_1 + 4 + iVar1 * 8);
-      }
-      iVar1 = iVar1 + 1;
+        if (*(int*)(param_1 + iVar1 * 8) == param_2) {
+            return *(unsigned char*)(param_1 + 4 + iVar1 * 8);
+        }
+        iVar1 = iVar1 + 1;
     } while (iVar1 < 0x10);
     return 0;
 }
@@ -751,21 +766,21 @@ public:
 void CTypedBulkView_638000::Func_638830(int param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
-    int *piVar2;
+    int* piVar2;
     int iVar3;
 
-    piVar2 = (int *)(param_1 + 0x14);
+    piVar2 = (int*)(param_1 + 0x14);
     iVar3 = 2;
     do {
-      iVar1 = *piVar2;
-      if (iVar1 == param_2) {
-        if (iVar1 != 0) {
-          ((CTypedBulkCall_568cf0*)(iVar1))->Call((int)((intptr_t)piVar2));
+        iVar1 = *piVar2;
+        if (iVar1 == param_2) {
+            if (iVar1 != 0) {
+                ((CTypedBulkCall_568cf0*)(iVar1))->Call((int)((intptr_t)piVar2));
+            }
+            *piVar2 = 0;
         }
-        *piVar2 = 0;
-      }
-      piVar2 = piVar2 + 1;
-      iVar3 = iVar3 + -1;
+        piVar2 = piVar2 + 1;
+        iVar3 = iVar3 + -1;
     } while (iVar3 != 0);
     return;
 }
@@ -783,22 +798,22 @@ public:
 void CBranchBulkView_638000::Func_6387f0(int param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
-    int *piVar2;
+    int* piVar2;
 
     iVar1 = 0;
-    piVar2 = (int *)(param_1 + 0x14);
-    while( true ) {
-      if (*piVar2 == param_2) {
-        return;
-      }
-      if (*piVar2 == 0) break;
-      iVar1 = iVar1 + 1;
-      piVar2 = piVar2 + 1;
-      if (1 < iVar1) {
-        return;
-      }
+    piVar2 = (int*)(param_1 + 0x14);
+    while (true) {
+        if (*piVar2 == param_2) {
+            return;
+        }
+        if (*piVar2 == 0) break;
+        iVar1 = iVar1 + 1;
+        piVar2 = piVar2 + 1;
+        if (1 < iVar1) {
+            return;
+        }
     }
-    piVar2 = (int *)(param_1 + 0x14 + iVar1 * 4);
+    piVar2 = (int*)(param_1 + 0x14 + iVar1 * 4);
     *piVar2 = param_2;
     (gta_missing_at(0x638820, "unwritten call in bulk reconstruction"));
     return;
@@ -814,7 +829,7 @@ unsigned short Func_638680(float a, float b) {
 
 // 0x6386c0
 // Writes a unit direction from a byte angle: p[0] = -sin, p[1] = cos, p[2] = 0. Angle = byte * 2pi/256.
-float * Func_6386c0(float *p, unsigned char a) {
+float* Func_6386c0(float* p, unsigned char a) {
     float ang;
     p[2] = 0.0f;
     ang = (float)((int)a * 0.02454369328916073);

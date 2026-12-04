@@ -7,8 +7,8 @@ class CEntity;
 class CUnk_56061a { // placeholder: class unknown (row 0x56061a)
 public:
     void Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best); // 0x5607a0
-    CEntity* Func_5608f0(CPed* ped); // 0x5608f0 object to pick up in front of the ped
-    void Func_560750(CEntity* e); // 0x560750 sets the registered +0xd8 entity reference
+    CEntity* Func_5608f0(CPed* ped);                                                           // 0x5608f0 object to pick up in front of the ped
+    void Func_560750(CEntity* e);                                                              // 0x560750 sets the registered +0xd8 entity reference
     void Func_561580(int a0);
     bool Func_567bf0(int a0, int a1, int a2);
     bool Func_567c00(int a0, int a1, int a2);
@@ -64,16 +64,16 @@ public:
     int IsAudioTile(int a0);
     int Func_585a00();
     const char* GetPauseMapZoneName(float x, float y); // 0x57aaa0
-    void Func_57ac30(); // 0x57ac30
-    void Func_57ad50(); // 0x57ad50
-    int Func_57b100(); // 0x57b100
-    void Func_57adf0(); // 0x57adf0
-    void Func_57b140(); // 0x57b140
-    void Func_57b240(int type, float* pos, int b); // 0x57b240
-    void Func_57b8c0(); // 0x57b8c0
-    void Func_57be20(int cop); // 0x57be20 a cop taken off the pursuit list
-    void Func_57beb0(); // 0x57beb0
-    int Func_57b160(int, int, int, int, bool); // 0x57b160 (last arg read as a byte)
+    void Func_57ac30();                                // 0x57ac30
+    void Func_57ad50();                                // 0x57ad50
+    int Func_57b100();                                 // 0x57b100
+    void Func_57adf0();                                // 0x57adf0
+    void Func_57b140();                                // 0x57b140
+    void Func_57b240(int type, float* pos, int b);     // 0x57b240
+    void Func_57b8c0();                                // 0x57b8c0
+    void Func_57be20(int cop);                         // 0x57be20 a cop taken off the pursuit list
+    void Func_57beb0();                                // 0x57beb0
+    int Func_57b160(int, int, int, int, bool);         // 0x57b160 (last arg read as a byte)
     int Func_57b520(int a0, int a1, int a2, bool a3);
     void Func_57b490(); // 0x57b490
     void Func_57b510();
@@ -108,7 +108,7 @@ public:
     char field_1; // +0x1
     char pad_2[0x2];
     PoolFlags* field_4; // +0x4
-    int field_8; // +0x8
+    int field_8;        // +0x8
     char pad_c[0x4];
     short field_10; // +0x10
     short field_12; // +0x12
@@ -119,7 +119,7 @@ public:
     char pad_1c[0x2];
     char field_1e; // +0x1e
     char pad_1f[0xd];
-    int field_2c; // +0x2c
+    int field_2c;   // +0x2c
     float field_30; // +0x30
     float field_34; // +0x34
     float field_38; // +0x38
@@ -154,19 +154,19 @@ public:
     CUnk_56061a_2* Func_568a90(float a0, float a1, float a2, float a3);
     CUnk_56061a_2* Func_587900(CUnk_56061a_2* p0, CUnk_56061a_2* p1, CUnk_56061a_2* p2, CUnk_56061a_2* p3);
     void Func_56c140();
-    void Func_56c180(); // 0x56c180
-    void Func_56da80(); // 0x56da80
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-    float field_10; // +0x10
-    float field_14; // +0x14
-    float field_18; // +0x18
+    void Func_56c180();    // 0x56c180
+    void Func_56da80();    // 0x56da80
+    float field_0;         // +0x0
+    float field_4;         // +0x4
+    float field_8;         // +0x8
+    float field_c;         // +0xc
+    float field_10;        // +0x10
+    float field_14;        // +0x14
+    float field_18;        // +0x18
     unsigned int field_1c; // +0x1c
-    float field_20; // +0x20
-    float field_24; // +0x24
-    float field_28; // +0x28
+    float field_20;        // +0x20
+    float field_24;        // +0x24
+    float field_28;        // +0x28
     char pad_2c[0x4];
     float field_30; // +0x30
     float field_34; // +0x34
@@ -189,10 +189,10 @@ public:
     void Func_560710(CUnk_56061a_3* p0, int a1);
     CUnk_56061a_3* Func_568320(CUnk_56061a_3* p0, int a1);
     int Func_5aa7c0(int a0);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
+    int field_0;  // +0x0
+    int field_4;  // +0x4
+    int field_8;  // +0x8
+    int field_c;  // +0xc
     int field_10; // +0x10
     int field_14; // +0x14
     int field_18; // +0x18
@@ -221,7 +221,7 @@ public:
     void Func_564c60(int a0, char a1);
     void Func_564cd0(int a0, char a1);
     void Func_5682d0(int a0, char a1);
-    float field_0[1]; // +0x0
+    float field_0[1];       // +0x0
     unsigned char* field_4; // +0x4
     char pad_8[0x18];
     unsigned char field_20; // +0x20
@@ -233,9 +233,9 @@ public:
 
 // pool header as CPools::Initialise builds it (see include/Pool.h; +0x10 = owns its arrays)
 struct CPoolRaw_566000 {
-    void*          objects;
+    void* objects;
     unsigned char* flags;
-    int            size;
-    int            firstFree;
-    bool           ownsArrays;
+    int size;
+    int firstFree;
+    bool ownsArrays;
 };

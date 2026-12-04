@@ -5,11 +5,11 @@
 // cd image directory: entries (0x20: offset +0, size +4 (u16), name +8)
 class CDirectory {
 public:
-    char* Find(const char* name);                                     // 0x541d60
+    char* Find(const char* name);                                      // 0x541d60
     bool FindItem(const char* name, unsigned* offset, unsigned* size); // 0x541db0
-    char* entries; // +0x0
-    int capacity;  // +0x4
-    int count;     // +0x8
-    void Init(int n, void* entries); // 0x541c10  (from unit_5bb5d7.cpp)
-    void ReadDirFile(const char* name); // 0x541c70  (from unit_5bb5d7.cpp)
+    char* entries;                                                     // +0x0
+    int capacity;                                                      // +0x4
+    int count;                                                         // +0x8
+    void Init(int n, void* entries);                                   // 0x541c10  (from unit_5bb5d7.cpp)
+    void ReadDirFile(const char* name);                                // 0x541c70  (from unit_5bb5d7.cpp)
 };

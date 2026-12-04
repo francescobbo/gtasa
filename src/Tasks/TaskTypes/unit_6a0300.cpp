@@ -6,7 +6,7 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "IkMgr.h"
-extern CIkMgr gIkMgr; // 0xca21e0
+extern CIkMgr gIkMgr;       // 0xca21e0
 extern float gDraft_8a2478; // 0x8a2478
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
@@ -21,7 +21,11 @@ extern float gDraft_8a2478; // 0x8a2478
 void* TaskNew_6a14f0(unsigned size); // 0x639c00
 
 // 0x6a0300
-CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(int a0) { field_c = a0; field_10 = 0; field_14 = 0; }
+CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(int a0) {
+    field_c = a0;
+    field_10 = 0;
+    field_14 = 0;
+}
 
 // 0x6a0330
 int CTaskInteriorBeInHouse::GetTaskType() { return 1402; }
@@ -33,7 +37,11 @@ CTask* CTaskInteriorBeInHouse::Clone() { return new CTaskInteriorBeInHouse(field
 void* CTaskInteriorBeInHouse::ControlSubTask(void* p) { return m_pSubTask; }
 
 // 0x6a0560
-CTaskInteriorBeInOffice::CTaskInteriorBeInOffice(int a0) { field_c = a0; field_10 = 0; field_14 = 0; }
+CTaskInteriorBeInOffice::CTaskInteriorBeInOffice(int a0) {
+    field_c = a0;
+    field_10 = 0;
+    field_14 = 0;
+}
 
 // 0x6a0590
 int CTaskInteriorBeInOffice::GetTaskType() { return 1403; }
@@ -45,7 +53,9 @@ CTask* CTaskInteriorBeInOffice::Clone() { return new CTaskInteriorBeInOffice(fie
 void* CTaskInteriorBeInOffice::ControlSubTask(void* p) { return m_pSubTask; }
 
 // callee FUN_005aa340 (thiscall, not written yet)
-struct Unk_5aa340 { bool Callee3(int, int*, int*); };
+struct Unk_5aa340 {
+    bool Callee3(int, int*, int*);
+};
 static float RandScaled_6a0300() { return (float)(rand() & 0xffff) * 3.0517578125e-05; }
 // 0x6a0640
 void CTaskInteriorBeInOffice::Func_6a0640(int* out) {
@@ -68,7 +78,10 @@ void CTaskInteriorBeInOffice::Func_6a0640(int* out) {
 }
 
 // dir for the ctor below (rand() scaled to 0..8)
-static unsigned char ShopDir_6a0730() { float r = (float)(rand() & 0xffff) * 3.0517578125e-05; return (unsigned char)(r * 8.0); }
+static unsigned char ShopDir_6a0730() {
+    float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
+    return (unsigned char)(r * 8.0);
+}
 // 0x6a0730
 CTaskInteriorBeInShop::CTaskInteriorBeInShop(int a0) : CTaskComplexWander(4, ShopDir_6a0730(), 1, 0.2f) {
     field_28 = a0;
@@ -80,8 +93,12 @@ CTaskInteriorBeInShop::CTaskInteriorBeInShop(int a0) : CTaskComplexWander(4, Sho
 int CTaskInteriorBeInShop::GetTaskType() { return 1404; }
 // 0x6a07e0
 CTask* CTaskInteriorBeInShop::Clone() { return new CTaskInteriorBeInShop(field_28); }
-struct Unk_5aa430 { bool Call(int timeout, float x, float y, float z, float r, int* a, int* b, float* d); };
-struct Unk_4b2b30_6a0840 { void Ctor(int a, int b, int c); };
+struct Unk_5aa430 {
+    bool Call(int timeout, float x, float y, float z, float r, int* a, int* b, float* d);
+};
+struct Unk_4b2b30_6a0840 {
+    void Ctor(int a, int b, int c);
+};
 int RandomRange(int lo, int hi); // 0x407320
 
 // 0x6a0840
@@ -113,7 +130,13 @@ void CTaskInteriorBeInShop::ScanForStuff(void* ped) {
 }
 
 // 0x6a09d0
-CTaskInteriorShopKeeper::CTaskInteriorShopKeeper(int a0, char a1) { field_10 = a0; field_18 = 0; field_1c = 0; field_c = 0; field_14 = a1; }
+CTaskInteriorShopKeeper::CTaskInteriorShopKeeper(int a0, char a1) {
+    field_10 = a0;
+    field_18 = 0;
+    field_1c = 0;
+    field_c = 0;
+    field_14 = a1;
+}
 
 // 0x6a0a00
 int CTaskInteriorShopKeeper::GetTaskType() { return 1405; }
@@ -137,7 +160,11 @@ void* CTaskInteriorShopKeeper::ControlSubTask(void* p) {
 }
 
 // 0x6a0b50
-CTaskInteriorGoToInfo::CTaskInteriorGoToInfo(int a0, int a1, char a2) { field_c = a0; field_10 = a1; field_14 = a2; }
+CTaskInteriorGoToInfo::CTaskInteriorGoToInfo(int a0, int a1, char a2) {
+    field_c = a0;
+    field_10 = a1;
+    field_14 = a2;
+}
 
 // 0x6a0b80
 int CTaskInteriorGoToInfo::GetTaskType() { return 1401; }
@@ -145,8 +172,11 @@ int CTaskInteriorGoToInfo::GetTaskType() { return 1401; }
 // 0x6a0ba0
 CTask* CTaskInteriorGoToInfo::Clone() { return new CTaskInteriorGoToInfo(field_c, field_10, field_14); }
 
-struct Obj18_6a0c10 { void AchieveHeading(float heading, float turn, float tolerance); };
-struct Obj60_6a0c10 { void Ctor(int type, int* tuple, float a, float b, float c, int d, int e, int f);
+struct Obj18_6a0c10 {
+    void AchieveHeading(float heading, float turn, float tolerance);
+};
+struct Obj60_6a0c10 {
+    void Ctor(int type, int* tuple, float a, float b, float c, int d, int e, int f);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x28];
     unsigned int field_28; // +0x28
@@ -164,7 +194,7 @@ void* CTaskInteriorGoToInfo::CreateNextSubTask(void* ped) {
         if (((CTask*)sub)->GetTaskType() != 0x384) return 0;
     }
     int* src = (int*)field_c;
-    float tuple[3] = { *(float*)&src[1], *(float*)&src[2], *(float*)&src[3] };
+    float tuple[3] = {*(float*)&src[1], *(float*)&src[2], *(float*)&src[3]};
     char* p = *(int*)((char*)ped + 0x14) ? (char*)*(int*)((char*)ped + 0x14) + 0x30 : (char*)ped + 4;
     float dx = *(float*)p - tuple[0];
     float dy = *(float*)(p + 4) - tuple[1];
@@ -178,7 +208,7 @@ void* CTaskInteriorGoToInfo::CreateNextSubTask(void* ped) {
     }
     Obj60_6a0c10* o = (Obj60_6a0c10*)TaskNew_6a14f0(0x60);
     if (!o) return 0;
-    int t[3] = { src[1], src[2], src[3] };
+    int t[3] = {src[1], src[2], src[3]};
     o->Ctor(4, t, 0.2f, 3.0f, 2.0f, 0, -1, 1);
     return o;
 }
@@ -325,14 +355,16 @@ CTaskInteriorSitAtDesk::~CTaskInteriorSitAtDesk() {
 }
 
 extern void* gDraftVtable_8bb564[]; // 0x8bb564
-struct CTaskSimpleCtor_6a14f0 { void Construct(); }; // 0x639a10 CTaskSimple::CTaskSimple
+struct CTaskSimpleCtor_6a14f0 {
+    void Construct();
+}; // 0x639a10 CTaskSimple::CTaskSimple
 void* TaskNew_6a14f0(unsigned size); // 0x639c00
 class CVtBulkCall_6a03e0 {
 public:
     void Call(void* ped, void* ppPed); // 0x6a03e0
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xc];
-    Unk_5aa340 *field_c;  // +0xc
+    Unk_5aa340* field_c; // +0xc
 };
 
 // 0x6a03e0
@@ -340,8 +372,13 @@ public:
 void CVtBulkCall_6a03e0::Call(void* ped, void* ppPed) {
     int state = *(int*)((char*)ped + 0x598);
     int lo, span;
-    if (state >= 7 && state <= 0x10) { lo = 0; span = 100; }
-    else { lo = 0x5a; span = 10; }
+    if (state >= 7 && state <= 0x10) {
+        lo = 0;
+        span = 100;
+    } else {
+        lo = 0x5a;
+        span = 10;
+    }
     int* gate = (int*)((char*)this + 0x14);
     int* slot = (int*)((char*)this + 0x10);
     Unk_5aa340* obj = this->field_c;
@@ -383,19 +420,19 @@ CTask* CTaskInteriorSitAtDesk::Clone() {
         return 0;
     ((CTaskSimpleCtor_6a14f0*)n)->Construct();
     n[0] = (uintptr_t)gDraftVtable_8bb564;
-    n[7] = 0;                                        // +0x1c
-    n[8] = 0;                                        // +0x20
-    *(unsigned short*)(n + 9) = 0;                   // +0x24
-    n[10] = 0;                                       // +0x28
-    n[11] = 0;                                       // +0x2c
-    *(unsigned short*)(n + 12) = 0;                  // +0x30
-    n[2] = f8;                                       // +0x8
-    n[5] = 0;                                        // +0x14
-    *(unsigned short*)(n + 13) = 0;                  // +0x34
-    *((unsigned char*)n + 0x36) = 0;                 // +0x36
-    n[3] = fc;                                       // +0xc
-    *((unsigned char*)(n + 4)) = f10;                // +0x10
-    n[6] = 0xffffffff;                               // +0x18
+    n[7] = 0;                         // +0x1c
+    n[8] = 0;                         // +0x20
+    *(unsigned short*)(n + 9) = 0;    // +0x24
+    n[10] = 0;                        // +0x28
+    n[11] = 0;                        // +0x2c
+    *(unsigned short*)(n + 12) = 0;   // +0x30
+    n[2] = f8;                        // +0x8
+    n[5] = 0;                         // +0x14
+    *(unsigned short*)(n + 13) = 0;   // +0x34
+    *((unsigned char*)n + 0x36) = 0;  // +0x36
+    n[3] = fc;                        // +0xc
+    *((unsigned char*)(n + 4)) = f10; // +0x10
+    n[6] = 0xffffffff;                // +0x18
     return (CTask*)n;
 }
 
@@ -464,13 +501,13 @@ void* CTaskInteriorUseInfo::ControlSubTask(void* p) {
     int iVar1;
 
     if (this->field_c == 0) {
-      return 0;
+        return 0;
     }
-    iVar1 = *(int *)(this->field_c + 0x1c);
+    iVar1 = *(int*)(this->field_c + 0x1c);
     if (iVar1 != 0) {
-      *(int *)(param_2 + 0x128) = iVar1;
+        *(int*)(param_2 + 0x128) = iVar1;
     }
-    return (*(void **)&this->m_pSubTask);
+    return (*(void**)&this->m_pSubTask);
 }
 
 // 0x6a11e0
@@ -479,19 +516,19 @@ void Func_6a11e0(int param_1, int param_2) {
     unsigned int uVar2;
 
     uVar2 = *(const unsigned int*)&gDraft_8a2478;
-    sVar1 = *(short *)(param_1 + 0x2c);
-    *(int *)(param_2 + 0x18) = (int)sVar1;
+    sVar1 = *(short*)(param_1 + 0x2c);
+    *(int*)(param_2 + 0x18) = (int)sVar1;
     if (sVar1 == 0x158) {
-      *(unsigned int *)(param_1 + 0x1c) = uVar2;
-      *(unsigned char *)(param_2 + 0x29) = 1;
+        *(unsigned int*)(param_1 + 0x1c) = uVar2;
+        *(unsigned char*)(param_2 + 0x29) = 1;
     }
-    if ((*(char *)(param_2 + 0x2a) != '\0') && (*(int *)(param_2 + 0x18) == 0x157)) {
-      *(unsigned int *)(param_1 + 0x1c) = uVar2;
-      *(unsigned char *)(param_2 + 0x29) = 1;
-      *(unsigned int *)(param_2 + 0x14) = 0;
-      return;
+    if ((*(char*)(param_2 + 0x2a) != '\0') && (*(int*)(param_2 + 0x18) == 0x157)) {
+        *(unsigned int*)(param_1 + 0x1c) = uVar2;
+        *(unsigned char*)(param_2 + 0x29) = 1;
+        *(unsigned int*)(param_2 + 0x14) = 0;
+        return;
     }
-    *(unsigned int *)(param_2 + 0x14) = 0;
+    *(unsigned int*)(param_2 + 0x14) = 0;
     return;
 }
 
@@ -501,20 +538,19 @@ void Func_6a13d0(int param_1, int param_2) {
     unsigned int uVar2;
 
     uVar2 = *(const unsigned int*)&gDraft_8a2478;
-    sVar1 = *(short *)(param_1 + 0x2c);
-    *(int *)(param_2 + 0x18) = (int)sVar1;
-    if ((int)sVar1 == *(int *)(param_2 + 0x2c) + 2) {
-      *(unsigned int *)(param_1 + 0x1c) = uVar2;
-      *(unsigned char *)(param_2 + 0x29) = 1;
+    sVar1 = *(short*)(param_1 + 0x2c);
+    *(int*)(param_2 + 0x18) = (int)sVar1;
+    if ((int)sVar1 == *(int*)(param_2 + 0x2c) + 2) {
+        *(unsigned int*)(param_1 + 0x1c) = uVar2;
+        *(unsigned char*)(param_2 + 0x29) = 1;
     }
-    if ((*(char *)(param_2 + 0x2a) != '\0') && (*(int *)(param_2 + 0x18) == *(int *)(param_2 + 0x2c)))
-    {
-      *(unsigned int *)(param_1 + 0x1c) = uVar2;
-      *(unsigned char *)(param_2 + 0x29) = 1;
-      *(unsigned int *)(param_2 + 0x14) = 0;
-      return;
+    if ((*(char*)(param_2 + 0x2a) != '\0') && (*(int*)(param_2 + 0x18) == *(int*)(param_2 + 0x2c))) {
+        *(unsigned int*)(param_1 + 0x1c) = uVar2;
+        *(unsigned char*)(param_2 + 0x29) = 1;
+        *(unsigned int*)(param_2 + 0x14) = 0;
+        return;
     }
-    *(unsigned int *)(param_2 + 0x14) = 0;
+    *(unsigned int*)(param_2 + 0x14) = 0;
     return;
 }
 
@@ -524,19 +560,19 @@ void Func_6a15f0(int param_1, int param_2) {
     unsigned int uVar2;
 
     uVar2 = *(const unsigned int*)&gDraft_8a2478;
-    sVar1 = *(short *)(param_1 + 0x2c);
-    *(int *)(param_2 + 0x18) = (int)sVar1;
+    sVar1 = *(short*)(param_1 + 0x2c);
+    *(int*)(param_2 + 0x18) = (int)sVar1;
     if (sVar1 == 0x149) {
-      *(unsigned int *)(param_1 + 0x1c) = uVar2;
-      *(unsigned char *)(param_2 + 0x35) = 1;
+        *(unsigned int*)(param_1 + 0x1c) = uVar2;
+        *(unsigned char*)(param_2 + 0x35) = 1;
     }
-    if ((*(char *)(param_2 + 0x36) != '\0') && (*(int *)(param_2 + 0x18) == 0x148)) {
-      *(unsigned int *)(param_1 + 0x1c) = uVar2;
-      *(unsigned char *)(param_2 + 0x35) = 1;
-      *(unsigned int *)(param_2 + 0x14) = 0;
-      return;
+    if ((*(char*)(param_2 + 0x36) != '\0') && (*(int*)(param_2 + 0x18) == 0x148)) {
+        *(unsigned int*)(param_1 + 0x1c) = uVar2;
+        *(unsigned char*)(param_2 + 0x35) = 1;
+        *(unsigned int*)(param_2 + 0x14) = 0;
+        return;
     }
-    *(unsigned int *)(param_2 + 0x14) = 0;
+    *(unsigned int*)(param_2 + 0x14) = 0;
     return;
 }
 
@@ -557,17 +593,17 @@ extern void* gDraftVtable_8bb4e4[]; // 0x8bb4e4
 extern void* gDraftVtable_8bb514[]; // 0x8bb514
 extern void* gDraftVtable_8bb53c[]; // 0x8bb53c
 extern void* gDraftVtable_8bb564[]; // 0x8bb564
-void VtBulkCall_639c10(int); // 0x639c10
+void VtBulkCall_639c10(int);        // 0x639c10
 
 // Field offsets follow the original object layout.
 class CVtBulkView_6a0300 {
 public:
-    unsigned int * Func_6a0e00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned char param_5);
-    unsigned int * Func_6a18f0(unsigned char param_2);
-    unsigned int * Func_6a1d10(unsigned char param_2);
-    unsigned int * Func_6a1000(unsigned int param_2, unsigned int param_3, unsigned char param_4);
-    unsigned int * Func_6a1420(unsigned int param_2, unsigned int param_3, unsigned char param_4);
-    unsigned int * Func_6a1230(unsigned int param_2, unsigned int param_3, char param_4, unsigned char param_5);
+    unsigned int* Func_6a0e00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned char param_5);
+    unsigned int* Func_6a18f0(unsigned char param_2);
+    unsigned int* Func_6a1d10(unsigned char param_2);
+    unsigned int* Func_6a1000(unsigned int param_2, unsigned int param_3, unsigned char param_4);
+    unsigned int* Func_6a1420(unsigned int param_2, unsigned int param_3, unsigned char param_4);
+    unsigned int* Func_6a1230(unsigned int param_2, unsigned int param_3, char param_4, unsigned char param_5);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x10];
     unsigned char field_10; // +0x10
@@ -584,8 +620,8 @@ public:
 };
 
 // 0x6a0e00
-unsigned int * CVtBulkView_6a0300::Func_6a0e00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned char param_5) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a0300::Func_6a0e00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned char param_5) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_639a30*)(param_1))->Call();
     param_1[3] = param_2;
     this->field_18 = param_5;
@@ -596,8 +632,8 @@ unsigned int * CVtBulkView_6a0300::Func_6a0e00(unsigned int param_2, unsigned in
 }
 
 // 0x6a1000
-unsigned int * CVtBulkView_6a0300::Func_6a1000(unsigned int param_2, unsigned int param_3, unsigned char param_4) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a0300::Func_6a1000(unsigned int param_2, unsigned int param_3, unsigned char param_4) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
     *param_1 = (uintptr_t)gDraftVtable_8bb514;
     param_1[7] = 0;
@@ -606,7 +642,7 @@ unsigned int * CVtBulkView_6a0300::Func_6a1000(unsigned int param_2, unsigned in
     param_1[2] = param_2;
     param_1[5] = 0;
     this->field_28 = 0;
-    *(unsigned char *)((intptr_t)param_1 + 0x2a) = 0;
+    *(unsigned char*)((intptr_t)param_1 + 0x2a) = 0;
     param_1[3] = param_3;
     this->field_10 = param_4;
     param_1[6] = 0xffffffff;
@@ -614,8 +650,8 @@ unsigned int * CVtBulkView_6a0300::Func_6a1000(unsigned int param_2, unsigned in
 }
 
 // 0x6a1230
-unsigned int * CVtBulkView_6a0300::Func_6a1230(unsigned int param_2, unsigned int param_3, char param_4, unsigned char param_5) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a0300::Func_6a1230(unsigned int param_2, unsigned int param_3, char param_4, unsigned char param_5) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
     *param_1 = (uintptr_t)gDraftVtable_8bb53c;
     param_1[7] = 0;
@@ -625,16 +661,16 @@ unsigned int * CVtBulkView_6a0300::Func_6a1230(unsigned int param_2, unsigned in
     param_1[2] = param_2;
     param_1[5] = 0;
     this->field_28 = 0;
-    *(unsigned char *)((intptr_t)param_1 + 0x2a) = 0;
-    *(unsigned char *)((intptr_t)param_1 + 0x11) = param_5;
+    *(unsigned char*)((intptr_t)param_1 + 0x2a) = 0;
+    *(unsigned char*)((intptr_t)param_1 + 0x11) = param_5;
     param_1[6] = 0xffffffff;
     param_1[0xb] = (-(unsigned int)(param_4 != '\0') & 3) + 0x151;
     return param_1;
 }
 
 // 0x6a1420
-unsigned int * CVtBulkView_6a0300::Func_6a1420(unsigned int param_2, unsigned int param_3, unsigned char param_4) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a0300::Func_6a1420(unsigned int param_2, unsigned int param_3, unsigned char param_4) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
     *param_1 = (uintptr_t)gDraftVtable_8bb564;
     param_1[7] = 0;
@@ -646,7 +682,7 @@ unsigned int * CVtBulkView_6a0300::Func_6a1420(unsigned int param_2, unsigned in
     param_1[2] = param_2;
     param_1[5] = 0;
     this->field_34 = 0;
-    *(unsigned char *)((intptr_t)param_1 + 0x36) = 0;
+    *(unsigned char*)((intptr_t)param_1 + 0x36) = 0;
     param_1[3] = param_3;
     this->field_10 = param_4;
     param_1[6] = 0xffffffff;
@@ -654,29 +690,29 @@ unsigned int * CVtBulkView_6a0300::Func_6a1420(unsigned int param_2, unsigned in
 }
 
 // 0x6a18f0
-unsigned int * CVtBulkView_6a0300::Func_6a18f0(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a0300::Func_6a18f0(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bb484;
     if (param_1[6] != 0) {
-      *(unsigned char *)(param_1[6] + 1) = 0;
+        *(unsigned char*)(param_1[6] + 1) = 0;
     }
     ((CVtBulkCall_639a50*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((intptr_t)param_1));
+        VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
 
 // 0x6a1d10
-unsigned int * CVtBulkView_6a0300::Func_6a1d10(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a0300::Func_6a1d10(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bb4e4;
     if (param_1[3] != 0) {
-      *(unsigned char *)(param_1[3] + 1) = 0;
+        *(unsigned char*)(param_1[3] + 1) = 0;
     }
     ((CVtBulkCall_639a50*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((intptr_t)param_1));
+        VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -704,19 +740,21 @@ bool CTaskInteriorSitAtDesk::MakeAbortable(void* ped, int priority, void* event)
 }
 
 // ---- 0x6a2850 CTaskInteriorLieInBed::ProcessPed (process)
-extern unsigned gTimeMs;                         // 0xc0fd74
-extern CInteriorMgr gInteriorMgr_c3c788;         // 0xc3c788
-struct CInteriorMgrCall_5ae050 { bool Func_5ae050(int a); }; // 0x5ae050
-extern float gAnimOffsets_ca6430[4][3];          // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
-extern float g_8a3ed4;                           // 0x8a3ed4
-extern float g_8a1d44;                           // 0x8a1d44 3.0f
-extern float g_8a2444;                           // 0x8a2444 the blend of the follow-up anims
-extern float g_8a24b8;                           // 0x8a24b8 4.0f
-extern float g_8a5624;                           // 0x8a5624 0.02f
-extern double g_8a1fa8;                          // 0x8a1fa8
-extern float g_8a1f38;                           // 0x8a1f38
-CVector* MulMatVec_6a2(CVector* out, void* m, CVector* v); // 0x5b3320
-float LimitAngle(float a);                       // 0x54ca40
+extern unsigned gTimeMs;                 // 0xc0fd74
+extern CInteriorMgr gInteriorMgr_c3c788; // 0xc3c788
+struct CInteriorMgrCall_5ae050 {
+    bool Func_5ae050(int a);
+}; // 0x5ae050
+extern float gAnimOffsets_ca6430[4][3];                                           // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
+extern float g_8a3ed4;                                                            // 0x8a3ed4
+extern float g_8a1d44;                                                            // 0x8a1d44 3.0f
+extern float g_8a2444;                                                            // 0x8a2444 the blend of the follow-up anims
+extern float g_8a24b8;                                                            // 0x8a24b8 4.0f
+extern float g_8a5624;                                                            // 0x8a5624 0.02f
+extern double g_8a1fa8;                                                           // 0x8a1fa8
+extern float g_8a1f38;                                                            // 0x8a1f38
+CVector* MulMatVec_6a2(CVector* out, void* m, CVector* v);                        // 0x5b3320
+float LimitAngle(float a);                                                        // 0x54ca40
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 // the interior info record at +0xc: position at +0x4, a direction at +0x10
 struct CInteriorInfoView_6a2850 {
@@ -752,39 +790,51 @@ static __forceinline void AlignToInfo_6a2850(CPed* ped, CInteriorInfoView_6a2850
     ped->field_4dc = d.x * fwd.x + d.y * fwd.y + d.z * fwd.z;
     ped->field_55c = LimitAngle(GetRadianAngleBetweenPoints_54cae0(info->dirX, info->dirY, 0.0f, 0.0f));
 }
-struct CIntelView_6a2850 { char pad_0[0x244]; short field_244; char pad_246; };
+struct CIntelView_6a2850 {
+    char pad_0[0x244];
+    short field_244;
+    char pad_246;
+};
 // +0x2c: the first of the 3 bed anims (group 0x54): lie down, lie, get up
 struct CLieInBedView_6a2850 {
     char pad_0[8];
-    int field_8;                         // +0x8 time to lie (-1: until told to stop)
-    CInteriorInfoView_6a2850* field_c;   // +0xc
+    int field_8;                       // +0x8 time to lie (-1: until told to stop)
+    CInteriorInfoView_6a2850* field_c; // +0xc
     unsigned char field_10;
-    unsigned char field_11;              // +0x11 play the lie-down anim first
+    unsigned char field_11; // +0x11 play the lie-down anim first
     char pad_12[2];
-    CUnk_4d8050* field_14;               // +0x14
-    int field_18;                        // +0x18 id of the anim that ended
-    unsigned field_1c;                   // +0x1c timer start
-    unsigned field_20;                   // +0x20 timer length
-    char field_24;                       // +0x24 timer running
-    char field_25;                       // +0x25 timer restarts
+    CUnk_4d8050* field_14; // +0x14
+    int field_18;          // +0x18 id of the anim that ended
+    unsigned field_1c;     // +0x1c timer start
+    unsigned field_20;     // +0x20 timer length
+    char field_24;         // +0x24 timer running
+    char field_25;         // +0x25 timer restarts
     char pad_26[2];
-    char field_28;                       // +0x28 the get up anim runs
-    char field_29;                       // +0x29 done
-    char field_2a;                       // +0x2a leaving
+    char field_28; // +0x28 the get up anim runs
+    char field_29; // +0x29 done
+    char field_2a; // +0x2a leaving
     char pad_2b;
-    int field_2c;                        // +0x2c
+    int field_2c; // +0x2c
 };
-void Func_6a13d0(int, int);              // 0x6a13d0 anim finish callback
-void Func_6a15f0(int, int);              // 0x6a15f0 the same for the desk
-void Func_6a11e0(int, int);              // 0x6a11e0 the same for the chair
+void Func_6a13d0(int, int); // 0x6a13d0 anim finish callback
+void Func_6a15f0(int, int); // 0x6a15f0 the same for the desk
+void Func_6a11e0(int, int); // 0x6a11e0 the same for the chair
 // 0x6a1ad0 target: ?CreateFirstSubTask@CTaskInteriorGoToInfo@@UAEPAXPAX@Z
 // Draft: receivers of the ctors (ecx) are taken from the asm; the callee structs are placeholders.
-struct Unk_4259e0_6a1ad0 { void SetPosn(CVector* p); };
-struct Unk_5b1f00_6a1ad0 { void Func_5b1f00(float heading); };
-struct CInteriorMgrCall_6a1ad0 { int Func_5ae5d0(void* ped); };
-struct Obj30_6a1ad0 { void* Ctor(int type, int* tuple, float a, int b, int c); };
+struct Unk_4259e0_6a1ad0 {
+    void SetPosn(CVector* p);
+};
+struct Unk_5b1f00_6a1ad0 {
+    void Func_5b1f00(float heading);
+};
+struct CInteriorMgrCall_6a1ad0 {
+    int Func_5ae5d0(void* ped);
+};
+struct Obj30_6a1ad0 {
+    void* Ctor(int type, int* tuple, float a, int b, int c);
+};
 extern int gNodeTable_9e7294[]; // 0x9e7294 node table (index in the low word, record size 0x1c)
-extern double g_8a1ed8;          // 0x8a1ed8 the node coordinate scale
+extern double g_8a1ed8;         // 0x8a1ed8 the node coordinate scale
 void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
     if (field_c == 0) return 0;
     int* src = (int*)field_c;
@@ -794,7 +844,7 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
             unsigned int node = *(unsigned int*)((char*)field_10 + 0x3f0);
             char* e = (char*)gNodeTable_9e7294[node & 0xffff] + (node >> 16) * 0x1c;
             float s = g_8a1ed8;
-            float tuple[3] = { (float)*(short*)(e + 8) * s, (float)*(short*)(e + 0xa) * s, (float)*(short*)(e + 0xc) * s };
+            float tuple[3] = {(float)*(short*)(e + 8) * s, (float)*(short*)(e + 0xa) * s, (float)*(short*)(e + 0xc) * s};
             Obj60_6a0c10* o = (Obj60_6a0c10*)TaskNew_6a14f0(0x60);
             if (!o) return 0;
             o->Ctor(4, (int*)tuple, 0.2f, 3.0f, 2.0f, 0, -1, 1);
@@ -803,10 +853,10 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
         }
         Obj30_6a1ad0* o = (Obj30_6a1ad0*)TaskNew_6a14f0(0x30);
         if (!o) return 0;
-        int t[3] = { src[1], src[2], src[3] };
+        int t[3] = {src[1], src[2], src[3]};
         return o->Ctor(4, t, 0.2f, 0, 0);
     }
-    int pos[3] = { src[1], src[2], src[3] };
+    int pos[3] = {src[1], src[2], src[3]};
     float angle = GetRadianAngleBetweenPoints_54cae0(*(float*)&src[4], *(float*)&src[5], 0.0f, 0.0f);
     ((Unk_4259e0_6a1ad0*)p)->SetPosn((CVector*)pos);
     float heading = LimitAngle(angle);
@@ -822,13 +872,22 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
 
 // 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAXPAX@Z
 // Draft: each TaskNew'd object is the receiver of its ctor; the callee structs are placeholders.
-struct CTaskStandStill_6a1d50 { void* Ctor(int time, char a, char b, float r); }; // 0x651550
-struct CTaskRunAnim_6a1d50 { void* Ctor(int a, int b, DArg c, DArg d, int e, char f); }; // 0x63a250
-struct CTaskCtor_6a1d50 { void* Ctor(int group, int id, float blend, char flag); }; // 0x639f80
-struct CInteriorMgrCall_6a1d50 { bool Func_5ae050(int a); int Func_5aa7c0(int a); }; // 0x5ae050, 0x5aa7c0
-extern float g_8a251c; // 0x8a251c
-void __fastcall Func_654f40(void* self, int);                                       // 0x654f40 sequence ctor
-void __fastcall Func_6550a0(void* self, int, void* task);                           // 0x6550a0 sequence add
+struct CTaskStandStill_6a1d50 {
+    void* Ctor(int time, char a, char b, float r);
+}; // 0x651550
+struct CTaskRunAnim_6a1d50 {
+    void* Ctor(int a, int b, DArg c, DArg d, int e, char f);
+}; // 0x63a250
+struct CTaskCtor_6a1d50 {
+    void* Ctor(int group, int id, float blend, char flag);
+}; // 0x639f80
+struct CInteriorMgrCall_6a1d50 {
+    bool Func_5ae050(int a);
+    int Func_5aa7c0(int a);
+}; // 0x5ae050, 0x5aa7c0
+extern float g_8a251c;                                    // 0x8a251c
+void __fastcall Func_654f40(void* self, int);             // 0x654f40 sequence ctor
+void __fastcall Func_6550a0(void* self, int, void* task); // 0x6550a0 sequence add
 void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
     if (field_c == 0) return 0;
     char kind = *(char*)field_c;
@@ -1014,18 +1073,18 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
 // +0x28: a CTimer (idle fidget), +0x30 its flag
 struct CSitAtDeskView_6a2f50 {
     char pad_0[8];
-    int field_8;                         // +0x8 time to sit (-1: until told to stop)
-    CInteriorInfoView_6a2850* field_c;   // +0xc
-    unsigned char field_10;              // +0x10 play the sit-down anim first
+    int field_8;                       // +0x8 time to sit (-1: until told to stop)
+    CInteriorInfoView_6a2850* field_c; // +0xc
+    unsigned char field_10;            // +0x10 play the sit-down anim first
     char pad_11[3];
-    CUnk_4d8050* field_14;               // +0x14
-    int field_18;                        // +0x18 id of the anim that ended
-    CTimer field_1c;                     // +0x1c
-    CTimer field_28;                     // +0x28
+    CUnk_4d8050* field_14; // +0x14
+    int field_18;          // +0x18 id of the anim that ended
+    CTimer field_1c;       // +0x1c
+    CTimer field_28;       // +0x28
     char pad_32[2];
-    char field_34;                       // +0x34 the follow-up anim runs
-    char field_35;                       // +0x35 done
-    char field_36;                       // +0x36 leaving
+    char field_34; // +0x34 the follow-up anim runs
+    char field_35; // +0x35 done
+    char field_36; // +0x36 leaving
 };
 // 0x6a2d20 target: ??_GCTaskInteriorSitAtDesk@@UAEPAXI@Z
 
@@ -1035,11 +1094,11 @@ extern double g_8a2228; // 0x8a2228
 // Draft: the anim is started with the desk callback; the timer comes from two random rolls (853e0c/853e30).
 struct CSitAtDeskAnim_6a2d90 {
     char pad_0[0x14];
-    CUnk_4d8050* field_14;               // +0x14 the anim assoc
+    CUnk_4d8050* field_14; // +0x14 the anim assoc
     char pad_18[0x10];
-    unsigned int field_28;               // +0x28 gTimeMs at start
-    int field_2c;                        // +0x2c timer
-    char field_30;                       // +0x30 started
+    unsigned int field_28; // +0x28 gTimeMs at start
+    int field_2c;          // +0x2c timer
+    char field_30;         // +0x30 started
 };
 void Func_853e0c(); // 0x853e0c
 int Func_853e30();  // 0x853e30
@@ -1190,26 +1249,33 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
     return false;
 }
 
-struct CSphere_6a2250 { CVector c; float r; };
-struct CIntMgrFind_6a2250 { void Func_5aa430(int a0, CSphere_6a2250 s, char** out, int* a, int* b); }; // 0x5aa430
-struct CIntMgrCall_5ae1b0 { CIntMgrFind_6a2250* Func_5ae1b0(CPed* ped); }; // 0x5ae1b0
-extern CIkMgr gIkMgr; // 0xca21e0
+struct CSphere_6a2250 {
+    CVector c;
+    float r;
+};
+struct CIntMgrFind_6a2250 {
+    void Func_5aa430(int a0, CSphere_6a2250 s, char** out, int* a, int* b);
+}; // 0x5aa430
+struct CIntMgrCall_5ae1b0 {
+    CIntMgrFind_6a2250* Func_5ae1b0(CPed* ped);
+}; // 0x5ae1b0
+extern CIkMgr gIkMgr;            // 0xca21e0
 int RandomRange(int lo, int hi); // 0x407320
-extern float g_8a1f80; // 0x8a1f80
-extern float g_8a1f3c; // 0x8a1f3c 0.25
+extern float g_8a1f80;           // 0x8a1f80
+extern float g_8a1f3c;           // 0x8a1f3c 0.25
 // ---- 0x6a2250 CTaskInteriorSitInChair::ProcessPed (process)
 struct CSitInChairView_6a2250 {
     char pad_0[8];
-    int field_8;                         // +0x8 time to sit (-1: until told to stop)
-    CInteriorInfoView_6a2850* field_c;   // +0xc
-    unsigned char field_10;              // +0x10 play the sit anim first
+    int field_8;                       // +0x8 time to sit (-1: until told to stop)
+    CInteriorInfoView_6a2850* field_c; // +0xc
+    unsigned char field_10;            // +0x10 play the sit anim first
     char pad_11[3];
-    CUnk_4d8050* field_14;               // +0x14
-    int field_18;                        // +0x18 id of the anim that ended
-    CTimer field_1c;                     // +0x1c
-    char field_28;                       // +0x28 the follow-up anim runs
-    char field_29;                       // +0x29 done
-    char field_2a;                       // +0x2a leaving
+    CUnk_4d8050* field_14; // +0x14
+    int field_18;          // +0x18 id of the anim that ended
+    CTimer field_1c;       // +0x1c
+    char field_28;         // +0x28 the follow-up anim runs
+    char field_29;         // +0x29 done
+    char field_2a;         // +0x2a leaving
 };
 // 0x6a2250
 bool CTaskInteriorSitInChair::ProcessPed(void* p) {

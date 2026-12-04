@@ -18,18 +18,18 @@ void* FxEmitterBP_c::operator new(size_t size) { return gFxManager.m_pool.GetMem
 extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (+0x20 render state set)
 typedef int (*RwRenderStateSet_4a9)(int state, int value);
 #define RS_4a9(st, v) ((RwRenderStateSet_4a9) * (void**)(((char*)gRwEngineInstance) + 0x20))(st, v)
-extern int gFxBlendModes_9157dc[]; // 0x9157dc RwBlendFunction by the prim's src/dst blend index
-extern CFxSystem* gFxSmoke; // 0xb12600 (the front end's prt_smoke_huge)
-extern float gTimeStep;   // 0xc0fd50 frame time step (50 = 1 s)
-extern CVector gCamMove_bfce34; // 0xbfce34 (the camera's movement this frame)
+extern int gFxBlendModes_9157dc[];              // 0x9157dc RwBlendFunction by the prim's src/dst blend index
+extern CFxSystem* gFxSmoke;                     // 0xb12600 (the front end's prt_smoke_huge)
+extern float gTimeStep;                         // 0xc0fd50 frame time step (50 = 1 s)
+extern CVector gCamMove_bfce34;                 // 0xbfce34 (the camera's movement this frame)
 void FxRenderBegin(int raster, int a1, int a2); // 0x4a7cb0
-void FxRenderEnd();                               // 0x4a7ec0
+void FxRenderEnd();                             // 0x4a7ec0
 void FxRenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
-                        float u1, float v1, float u2, float v2, float u3, float v3,
-                        int r1, int g1, int b1, int a1, int r2, int g2, int b2, int a2, int r3, int g3, int b3, int a3); // 0x4a7d10
-void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle); // 0x4a8030 in rotated about the unit axis (radians)
-float RwV3dLength(const CVector* v); // 0x8222d0
-void RwV3dTransformPoints(CVector* out, const CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
+                    float u1, float v1, float u2, float v2, float u3, float v3,
+                    int r1, int g1, int b1, int a1, int r2, int g2, int b2, int a2, int r3, int g3, int b3, int a3); // 0x4a7d10
+void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle);                                             // 0x4a8030 in rotated about the unit axis (radians)
+float RwV3dLength(const CVector* v);                                                                                 // 0x8222d0
+void RwV3dTransformPoints(CVector* out, const CVector* in, int n, RwMatrix_fx* m);                                   // 0x8225a0
 static inline CVector V3_4a9(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -58,7 +58,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
     RS_4a9(10, 5);
     RS_4a9(0xb, 2);
     FxRenderBegin((intptr_t)curRaster, 0, 1);
-    float* camMat = (float*)((*(char **)&cam->parent) + 0x10);
+    float* camMat = (float*)((*(char**)&cam->parent) + 0x10);
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
         CVector pos;
@@ -161,13 +161,13 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
         float w1 = rv.m_rect[3] * rv.m_sizeX;
         CVector r1 = V3_4a9(right.x * w1, right.y * w1, w1 * right.z);
         FxRenderAddTri(u0.x + pos.x + r0.x, r0.y + u0.y + pos.y, r0.z + pos.z + u0.z,
-                           u1.x + pos.x + r1.x, u1.y + pos.y + r1.y, u1.z + pos.z + r1.z,
-                           r1.x + u0.x + pos.x, r1.y + u0.y + pos.y, r1.z + pos.z + u0.z,
-                           0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, cr, cg, cb, ca, cr, cg, cb, ca, cr, cg, cb, ca);
+                       u1.x + pos.x + r1.x, u1.y + pos.y + r1.y, u1.z + pos.z + r1.z,
+                       r1.x + u0.x + pos.x, r1.y + u0.y + pos.y, r1.z + pos.z + u0.z,
+                       0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, cr, cg, cb, ca, cr, cg, cb, ca, cr, cg, cb, ca);
         FxRenderAddTri(u1.x + pos.x + r1.x, r1.y + u1.y + pos.y, r1.z + pos.z + u1.z,
-                           u0.x + pos.x + r0.x, u0.y + pos.y + r0.y, u0.z + pos.z + r0.z,
-                           r0.x + u1.x + pos.x, r0.y + u1.y + pos.y, r0.z + pos.z + u1.z,
-                           1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, cr, cg, cb, ca, cr, cg, cb, ca, cr, cg, cb, ca);
+                       u0.x + pos.x + r0.x, u0.y + pos.y + r0.y, u0.z + pos.z + r0.z,
+                       r0.x + u1.x + pos.x, r0.y + u1.y + pos.y, r0.z + pos.z + u1.z,
+                       1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, cr, cg, cb, ca, cr, cg, cb, ca, cr, cg, cb, ca);
     }
     FxRenderEnd();
 }
@@ -253,9 +253,9 @@ bool FxEmitter_c::Init(FxPrimBP_c* bp, CFxSystem* sys) {
 // 0x4a8e50
 void FxEmitter_c::Reset() { m_emitted = 0.0f; }
 
-extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
+extern float gSinTable_c40ef0[256];                                                 // 0xc40ef0: sin(i * 2pi / 256)
 void RwV3dTransformVectors(CVector* out, const CVector* in, int n, RwMatrix_fx* m); // 0x822600
-void Func_4a7f20(CVector* out, CVector* in, CVector* dir); // 0x4a7f20 in into the frame around dir
+void Func_4a7f20(CVector* out, CVector* in, CVector* dir);                          // 0x4a7f20 in into the frame around dir
 static inline float Rand01_4a8() { return (rand() % 10000) * 0.0001f + 0.0f; }
 static inline float RandPm1_4a8() { return (rand() % 10000) * 0.0002f - 1.0f; }
 // 0x4a8e60
@@ -398,7 +398,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
     }
     RS_4a9(0xb, dst);
     FxRenderBegin((intptr_t)curRaster, 0, 1);
-    float* camMat = (float*)((*(char **)&cam->parent) + 0x10); // the camera frame's matrix
+    float* camMat = (float*)((*(char**)&cam->parent) + 0x10); // the camera frame's matrix
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
         CVector pos;
@@ -465,13 +465,13 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
                 float k = gTimeStep / 50.0;
                 CVector rel = V3_4a9(p->m_pos.x - camMat[12], p->m_pos.y - camMat[13], p->m_pos.z - camMat[14]);
                 CVector prev = V3_4a9(p->m_pos.x - k * p->m_vel.x - gCamMove_bfce34.x, p->m_pos.y - p->m_vel.y * k - gCamMove_bfce34.y,
-                             p->m_pos.z - k * p->m_vel.z - gCamMove_bfce34.z);
+                                      p->m_pos.z - k * p->m_vel.z - gCamMove_bfce34.z);
                 trail.x = rv.m_trailLength * (rel.x - prev.x);
                 trail.y = (rel.y - prev.y) * rv.m_trailLength;
                 trail.z = rv.m_trailLength * (rel.z - prev.z);
             } else {
                 CVector prev = V3_4a9(p->m_pos.x - rv.m_trailLength * p->m_vel.x, p->m_pos.y - p->m_vel.y * rv.m_trailLength,
-                             p->m_pos.z - p->m_vel.z * rv.m_trailLength);
+                                      p->m_pos.z - p->m_vel.z * rv.m_trailLength);
                 trail.x = p->m_pos.x - prev.x;
                 trail.y = p->m_pos.y - prev.y;
                 trail.z = p->m_pos.z - prev.z;
@@ -615,18 +615,18 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
         float w1 = rv.m_rect[3] * rv.m_sizeX;
         CVector r1 = V3_4a9(right.x * w1, right.y * w1, w1 * right.z);
         FxRenderAddTri(u0.x + pos.x + r0.x, u0.y + pos.y + r0.y, r0.z + pos.z + u0.z,
-                           u1.x + pos.x + r1.x, u1.y + pos.y + r1.y, u1.z + pos.z + r1.z,
-                           r1.x + u0.x + pos.x, r1.y + u0.y + pos.y, r1.z + pos.z + u0.z,
-                           0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, cr, cg, cb, ca, cr, cg, cb, ca, cr, cg, cb, ca);
+                       u1.x + pos.x + r1.x, u1.y + pos.y + r1.y, u1.z + pos.z + r1.z,
+                       r1.x + u0.x + pos.x, r1.y + u0.y + pos.y, r1.z + pos.z + u0.z,
+                       0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, cr, cg, cb, ca, cr, cg, cb, ca, cr, cg, cb, ca);
         FxRenderAddTri(u1.x + pos.x + r1.x, r1.y + u1.y + pos.y, r1.z + pos.z + u1.z,
-                           u0.x + pos.x + r0.x, u0.y + pos.y + r0.y, u0.z + pos.z + r0.z,
-                           r0.x + u1.x + pos.x, r0.y + u1.y + pos.y, r0.z + pos.z + u1.z,
-                           1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, cr, cg, cb, ca, cr, cg, cb, ca, cr, cg, cb, ca);
+                       u0.x + pos.x + r0.x, u0.y + pos.y + r0.y, u0.z + pos.z + r0.z,
+                       r0.x + u1.x + pos.x, r0.y + u1.y + pos.y, r0.z + pos.z + u1.z,
+                       1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, cr, cg, cb, ca, cr, cg, cb, ca, cr, cg, cb, ca);
     }
     FxRenderEnd();
 }
 
-void RwMatrixUpdate_8260c0(RwMatrix_fx* m);                                     // 0x8260c0
+void RwMatrixUpdate_8260c0(RwMatrix_fx* m);                              // 0x8260c0
 void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
 // one particle at a world position (rotation < 0: free rotation)
 // 0x4aab10
@@ -694,7 +694,7 @@ void FxEmitter_c::AddParticleMat(RwMatrix_fx* mat, CVector* vel, float time, CFx
     gFxManager.FxRwMatrixDestroy(m);
 }
 
-extern float gWind; // 0xd0d040 wind strength
+extern float gWind;    // 0xd0d040 wind strength
 extern float g_d0d074; // 0xd0d074
 // this frame's share of the emission rate (faded out between the prim's near and far camera distance),
 // emitted while the weather is inside the infos' ranges

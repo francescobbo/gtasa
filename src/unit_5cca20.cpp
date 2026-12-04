@@ -2,16 +2,16 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Object.h"
 
-void Func_5f18a0(int); // 0x5f18a0
-void* GetAnimHierarchyFromClump(void* clump);  // 0x761960
-char* RpHAnimHierarchyGetMatrixArray(void* hier);                // 0x7f9920 (the hierarchy's matrices)
-float* RwFrameGetLTM(void* f);                // 0x8251a0
-void InitClumpAnimData(void* clump);          // 0x4e0da0
-unsigned HashKeyUpper(const char* s);         // 0x54d090
+void Func_5f18a0(int);                                                    // 0x5f18a0
+void* GetAnimHierarchyFromClump(void* clump);                             // 0x761960
+char* RpHAnimHierarchyGetMatrixArray(void* hier);                         // 0x7f9920 (the hierarchy's matrices)
+float* RwFrameGetLTM(void* f);                                            // 0x8251a0
+void InitClumpAnimData(void* clump);                                      // 0x4e0da0
+unsigned HashKeyUpper(const char* s);                                     // 0x54d090
 void RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
-extern char* gModelInfos[];                   // 0xb12818
-extern int gPluginAnim;                       // 0xbd6f4c
-extern float gTimeStep;                       // 0xc0fd50
+extern char* gModelInfos[];                                               // 0xb12818
+extern int gPluginAnim;                                                   // 0xbd6f4c
+extern float gTimeStep;                                                   // 0xc0fd50
 
 // 0x5cca20
 CCutsceneObject::CCutsceneObject() {
@@ -29,11 +29,14 @@ CCutsceneObject::CCutsceneObject() {
 
 // atomic callback (0x5ccb00)
 // 0x5ccae0
-int Func_5ccae0(int a0) { Func_5f18a0(a0); return a0; }
+int Func_5ccae0(int a0) {
+    Func_5f18a0(a0);
+    return a0;
+}
 
-extern char g_c510b4;              // 0xc510b4 (hashes made)
+extern char g_c510b4;                // 0xc510b4 (hashes made)
 extern const char* gNames_943bdc[6]; // 0x943bdc
-extern unsigned gHashes_c5109c[6]; // 0xc5109c
+extern unsigned gHashes_c5109c[6];   // 0xc5109c
 // for the 6 named models: 0x5f18a0 on every atomic of the clump
 // 0x5ccb00
 void Func_5ccb00(int model, void* clump) {
@@ -115,22 +118,24 @@ void CCutsceneObject::ProcessControl() {
     m_moveSpeed[0] = 0.0f;
 }
 
-void* GetFirstAtomic(void* clump);            // 0x761690
-int RpSkinGeometryGetSkin(void* geometry);              // 0x7fbd60 (the atomic's skin)
-struct CRenderer_5cca { void Func_7462e0(CEntity* e); }; // 0x7462e0
-extern CRenderer_5cca gRealTimeShadows;            // 0xcdb260
+void* GetFirstAtomic(void* clump);         // 0x761690
+int RpSkinGeometryGetSkin(void* geometry); // 0x7fbd60 (the atomic's skin)
+struct CRenderer_5cca {
+    void Func_7462e0(CEntity* e);
+}; // 0x7462e0
+extern CRenderer_5cca gRealTimeShadows;                                              // 0xcdb260
 void Func_747290(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
-extern int gTimeCycleIndex;                   // 0xc0d064
-extern float gTc_c0d0a8[]; // 0xc0d0a8
-extern float gTc_c0d068[]; // 0xc0d068
-extern float gTc[]; // 0xc0d1a8
-extern float gTc_c0d168[]; // 0xc0d168
-extern float gTc_c0d128[]; // 0xc0d128
-extern float gTc_c0d0e8[]; // 0xc0d0e8
-void Func_5fb660(void* clump);                     // 0x5fb660
+extern int gTimeCycleIndex;                                                          // 0xc0d064
+extern float gTc_c0d0a8[];                                                           // 0xc0d0a8
+extern float gTc_c0d068[];                                                           // 0xc0d068
+extern float gTc[];                                                                  // 0xc0d1a8
+extern float gTc_c0d168[];                                                           // 0xc0d168
+extern float gTc_c0d128[];                                                           // 0xc0d128
+extern float gTc_c0d0e8[];                                                           // 0xc0d0e8
+void Func_5fb660(void* clump);                                                       // 0x5fb660
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
-                      bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
-float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
+                         bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
+float Func_5b5f80(unsigned char packed, float scale);                               // 0x5b5f80
 // 0x5cce80
 void CCutsceneObject::PreRender() {
     if (m_attachBone) {

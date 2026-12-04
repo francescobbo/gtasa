@@ -19,16 +19,16 @@ public:
     int field_0; // +0x0
     int field_4; // +0x4
     char pad_8[0x4];
-    int field_c; // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
+    int field_c;    // +0xc
+    int field_10;   // +0x10
+    int field_14;   // +0x14
     float field_18; // +0x18
     float field_1c; // +0x1c
     char pad_20[0xe];
     unsigned short field_2e; // +0x2e
-    int field_30; // +0x30
-    int field_34; // +0x34
-    int field_38; // +0x38
+    int field_30;            // +0x30
+    int field_34;            // +0x34
+    int field_38;            // +0x38
 };
 
 class CUnk_4d8050_2 { // placeholder: class unknown (row 0x4d8050)
@@ -42,7 +42,11 @@ public:
 int CUnk_4d8050::Func_4d8190(int a0) { return field_4 + (a0 - field_c + (a0 - field_c) * 4) * 4; }
 
 // 0x4d89a0
-CUnk_4d8050* Func_4d89a0(CUnk_4d8050* p0) { p0->field_0 = 0; p0->field_4 = 0; return p0; }
+CUnk_4d8050* Func_4d89a0(CUnk_4d8050* p0) {
+    p0->field_0 = 0;
+    p0->field_4 = 0;
+    return p0;
+}
 
 // 0x4d89f0
 void CUnk_4d8050::Func_4d89f0(int a0) { field_10 = a0; }
@@ -63,19 +67,33 @@ char CUnk_4d8050::Func_4d8ad0(int a0) { return (a0 & field_2e) != 0; }
 int CUnk_4d8050::Func_4d8d70(int a0) { return field_10 + (a0 + a0 * 2) * 8; }
 
 // 0x4d8d90
-void CUnk_4d8050::Func_4d8d90(float a0) { field_2e |= 1; Func_4d8c70(a0); }
+void CUnk_4d8050::Func_4d8d90(float a0) {
+    field_2e |= 1;
+    Func_4d8c70(a0);
+}
 
 // 0x4d8db0
 void CUnk_4d8050::Func_4d8db0(float a0, float a1) { field_1c = (a0 - field_18) * a1; }
 
 // 0x4d8dd0
-void CUnk_4d8050::Func_4d8dd0(float a0, float a1) { field_18 = a0; field_1c = a1; }
+void CUnk_4d8050::Func_4d8dd0(float a0, float a1) {
+    field_18 = a0;
+    field_1c = a1;
+}
 
 // 0x4d8df0
-void CUnk_4d8050::Func_4d8df0(int a0, int a1) { field_30 = 2; field_34 = a0; field_38 = a1; }
+void CUnk_4d8050::Func_4d8df0(int a0, int a1) {
+    field_30 = 2;
+    field_34 = a0;
+    field_38 = a1;
+}
 
 // 0x4d8e10
-void CUnk_4d8050::Func_4d8e10(int a0, int a1) { field_30 = 1; field_34 = a0; field_38 = a1; }
+void CUnk_4d8050::Func_4d8e10(int a0, int a1) {
+    field_30 = 1;
+    field_34 = a0;
+    field_38 = a1;
+}
 
 // ---- static associations and association groups (exe bring-up). Static association (0x14,
 // vtable 0x8a6278): node count +4, anim id +6, group +8, flags +0xa, nodes +0xc (sequence per
@@ -83,21 +101,26 @@ void CUnk_4d8050::Func_4d8e10(int a0, int a1) { field_30 = 1; field_34 = a0; fie
 // +0xc, group id +0x10. Clump anim data (plugin 0xbd6f4c, 0x14): frame count +8, frames +0x10
 // (0x18 each: flags +0, position +4, frame / key +0x10, node id +0x14).
 extern void* const gVtbl_CAnimBlendStaticAssociation_8a6278[]; // 0x8a6278
-extern int gPluginAnim;                                    // 0xbd6f4c
-void* RwMalloc(int size, int hint);  // 0x778660
-void  RwFree(void* p);               // 0x778680
-char* FindFrameFromNameKey(void* clump, unsigned key); // 0x4e0be0
-char* FindFrameFromBoneId(void* clump, int bone);      // 0x4e04c0
-struct CAnimSeq_4d8 { unsigned hash; unsigned short flags; short numFrames; char* frames; };
+extern int gPluginAnim;                                        // 0xbd6f4c
+void* RwMalloc(int size, int hint);                            // 0x778660
+void RwFree(void* p);                                          // 0x778680
+char* FindFrameFromNameKey(void* clump, unsigned key);         // 0x4e0be0
+char* FindFrameFromBoneId(void* clump, int bone);              // 0x4e04c0
+struct CAnimSeq_4d8 {
+    unsigned hash;
+    unsigned short flags;
+    short numFrames;
+    char* frames;
+};
 struct CAnimHier_4d8 {
-    unsigned hash;       // +0x0
-    CAnimSeq_4d8* seqs;  // +0x4
-    short numSeqs;       // +0x8
-    char field_a;        // +0xa
-    char compressed;     // +0xb
-    int blockId;         // +0xc
-    float totalLength;   // +0x10
-    void* cacheLink;     // +0x14 (0x4de380)
+    unsigned hash;      // +0x0
+    CAnimSeq_4d8* seqs; // +0x4
+    short numSeqs;      // +0x8
+    char field_a;       // +0xa
+    char compressed;    // +0xb
+    int blockId;        // +0xc
+    float totalLength;  // +0x10
+    void* cacheLink;    // +0x14 (0x4de380)
 };
 typedef char CAnimHier_4d8_size_check[sizeof(CAnimHier_4d8) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 struct CStaticAssoc_4d8 {
@@ -107,7 +130,7 @@ struct CStaticAssoc_4d8 {
     void* ScalarDeletingDtor(unsigned flags);        // 0x4d9240
     void Destroy();
     __declspec(noinline) void Init(void* clump, CAnimHier_4d8* h); // 0x4d8e50
-    virtual void* DeletingDtor(unsigned flags); // 0x4d8050 (vector deleting with flag 2)
+    virtual void* DeletingDtor(unsigned flags);                    // 0x4d8050 (vector deleting with flag 2)
     short numNodes, animId, groupId;
     unsigned short flags;
     CAnimSeq_4d8** nodes;
@@ -156,18 +179,18 @@ struct CAnimBlock_4d8 {
     int field_14; // +0x14 first index into gAnimations
     int field_18; // +0x18 anim count
 };
-CAnimBlock_4d8* FindAnimBlock(const char* name);          // 0x4dda70
+CAnimBlock_4d8* FindAnimBlock(const char* name);                      // 0x4dda70
 CAnimHier_4d8* GetAnimation_4d8(const char* name, CAnimBlock_4d8* b); // 0x4de4f0
 struct CAssocGroup_4d8 {
     void CreateAssociations(const char* block, void* clump, char** names, int n);
-    void DestroyAssociations();                                  // 0x4d80f0
-    CStaticAssoc_4d8* GetAnimation(const char* name);            // 0x4d8140
-    struct CAnimBlendAssoc_4d8* CopyAnimation(const char* name); // 0x4d81b0
-    void InitMissingNodes(void* clump);                          // 0x4d80b0
-    int GetAnimationId(const char* name);                        // 0x4d82e0
-    void CreateAssociations_4d8380(const char* block);           // 0x4d8380
+    void DestroyAssociations();                                                                           // 0x4d80f0
+    CStaticAssoc_4d8* GetAnimation(const char* name);                                                     // 0x4d8140
+    struct CAnimBlendAssoc_4d8* CopyAnimation(const char* name);                                          // 0x4d81b0
+    void InitMissingNodes(void* clump);                                                                   // 0x4d80b0
+    int GetAnimationId(const char* name);                                                                 // 0x4d82e0
+    void CreateAssociations_4d8380(const char* block);                                                    // 0x4d8380
     void CreateAssociations_4d8520(const char* block, const char* anims, const char* models, int stride); // 0x4d8520
-    void Func_4d8720(const char* blockName, void* clump); // 0x4d8720
+    void Func_4d8720(const char* blockName, void* clump);                                                 // 0x4d8720
     CAnimBlock_4d8* block;
     CStaticAssoc_4d8* assocs;
     int numAssocs;
@@ -239,10 +262,10 @@ void CAssocGroup_4d8::CreateAssociations(const char* blockName, void* clump, cha
 // flags +0x2e (1 playing, 2 looped, 0x20 movement, 0x4000 block referenced), callback +0x30.
 // Node (0x18): theta +0, 1/sin theta +4, frame +8, previous frame +0xa, time left +0xc,
 // sequence +0x10, association +0x14.
-extern void* const gVtbl_CAnimBlendAssociation[]; // 0x8a6280
-void* RwMallocAlign(int size, int align, int hint);   // 0x778710
-void  UncompressAnimation(CAnimHier_4d8* h);          // 0x4de380
-void  AddAnimBlockRef(int block);                     // 0x4de140
+extern void* const gVtbl_CAnimBlendAssociation[];   // 0x8a6280
+void* RwMallocAlign(int size, int align, int hint); // 0x778710
+void UncompressAnimation(CAnimHier_4d8* h);         // 0x4de380
+void AddAnimBlockRef(int block);                    // 0x4de140
 struct CAnimBlendAssoc_4d8;
 struct CAnimBlendNode_4d8 {
     float theta, invSin;
@@ -266,15 +289,15 @@ struct CAnimBlendAssoc_4d8 {
     unsigned short flags;
     void* callback;
     int callbackData[2];
-    CAnimBlendAssoc_4d8* Construct(CStaticAssoc_4d8& s); // 0x4d93c0
+    CAnimBlendAssoc_4d8* Construct(CStaticAssoc_4d8& s);                  // 0x4d93c0
     CAnimBlendAssoc_4d8* ConstructOnClump(void* clump, CAnimHier_4d8* h); // 0x4d92f0
     void InitOnClump(void* clump, CAnimHier_4d8* h);
     void ReferenceAnimBlock();
     void Init(CStaticAssoc_4d8& s);
     void SetCurrentTime(float t);
     void SyncAnimation(CAnimBlendAssoc_4d8* other);
-    void AllocateNodes(int n);                                 // 0x4d8be0
-    void InitFromAssoc(CAnimBlendAssoc_4d8& o);                // 0x4d90c0
+    void AllocateNodes(int n);                                  // 0x4d8be0
+    void InitFromAssoc(CAnimBlendAssoc_4d8& o);                 // 0x4d90c0
     CAnimBlendAssoc_4d8* ConstructCopy(CAnimBlendAssoc_4d8& o); // 0x4d9350 (copy ctor)
     void Destruct();
     CAnimBlendAssoc_4d8* DeletingDtor(unsigned flags);
@@ -309,8 +332,7 @@ void CAnimBlendAssoc_4d8::InitOnClump(void* clump, CAnimHier_4d8* h) {
     hier = h;
     for (int i = 0; i < h->numSeqs; ++i) {
         CAnimSeq_4d8* seq = &h->seqs[i];
-        char* frame = seq->flags & 0x10 ? FindFrameFromBoneId(clump, (short)seq->hash) :
-                                         FindFrameFromNameKey(clump, seq->hash);
+        char* frame = seq->flags & 0x10 ? FindFrameFromBoneId(clump, (short)seq->hash) : FindFrameFromNameKey(clump, seq->hash);
         if (frame && seq->numFrames > 0)
             nodes[(frame - *(char**)(data + 0x10)) / 0x18].seq = seq;
     }
@@ -380,8 +402,8 @@ void CAnimBlendAssoc_4d8::SyncAnimation(CAnimBlendAssoc_4d8* other) {
     SetCurrentTime(t);
 }
 
-void RwFreeAlign(void* p);                     // 0x778740
-void RemoveAnimBlockRef(int b);   // 0x4de160
+void RwFreeAlign(void* p);      // 0x778740
+void RemoveAnimBlockRef(int b); // 0x4de160
 // ~CAnimBlendAssociation: nodes freed, unlinked from the clump's list, block reference dropped
 // 0x4d8f40
 void CAnimBlendAssoc_4d8::Destruct() {
@@ -459,21 +481,29 @@ CAnimBlendAssoc_4d8* CAssocGroup_4d8::CopyAnimation(const char* name) {
 }
 
 struct CModelInfoInst_4d8 {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
     virtual void v10();
     virtual void* CreateInstance(); // +0x2c
 };
-extern CAnimHier_4d8 gAnimations[]; // 0xbc6130 (0x18 each)
-CModelInfoInst_4d8* GetModelInfoByKey_4d8(unsigned key, int* id);     // 0x4cfa10
-CModelInfoInst_4d8* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-extern int g_b26098;                         // 0xb26098 the model search's start
-void  InitClumpAnimData(void* clump);        // 0x4e0da0
-void* GetFirstAtomic(void* clump);           // 0x761690
-void* RpSkinGeometryGetSkin(void* geo);      // 0x7fbd60
-void  RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
-void* AtomicRemoveAnimFromSkin(void* a, void* d); // 0x762330
-void  RpClumpDestroy(void* c);               // 0x77eb00
+extern CAnimHier_4d8 gAnimations[];                                            // 0xbc6130 (0x18 each)
+CModelInfoInst_4d8* GetModelInfoByKey_4d8(unsigned key, int* id);              // 0x4cfa10
+CModelInfoInst_4d8* GetModelInfoByName(const char* name, int* id);             // 0x4cf9a0
+extern int g_b26098;                                                           // 0xb26098 the model search's start
+void InitClumpAnimData(void* clump);                                           // 0x4e0da0
+void* GetFirstAtomic(void* clump);                                             // 0x761690
+void* RpSkinGeometryGetSkin(void* geo);                                        // 0x7fbd60
+void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
+void* AtomicRemoveAnimFromSkin(void* a, void* d);                              // 0x762330
+void RpClumpDestroy(void* c);                                                  // 0x77eb00
 static CStaticAssoc_4d8* NewAssocs_4d8(int n) {
     int* p = (int*)operator new(n * 0x14 + 4);
     if (!p)

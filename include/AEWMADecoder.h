@@ -8,28 +8,28 @@
 class CAEWMADecoder : public CAEStreamingDecoder {
 public:
     CAEWMADecoder(CAEDataStream* stream);
-    bool     Initialise();
+    bool Initialise();
     unsigned FillBuffer(void* buffer, unsigned size);
-    int      GetStreamLengthMs();
-    int      GetStreamPlayTimeMs();
-    void     SetCursor(unsigned timeMs);
-    int      GetSampleRate();
+    int GetStreamLengthMs();
+    int GetStreamPlayTimeMs();
+    void SetCursor(unsigned timeMs);
+    int GetSampleRate();
     ~CAEWMADecoder();
-    int      GetStreamID();
+    int GetStreamID();
 
-    HRESULT     FindAudioStream(IWMProfile* pProfile);
+    HRESULT FindAudioStream(IWMProfile* pProfile);
     static bool InitLibrary();
     static void Shutdown();
 
-    bool           m_bInitialised;         // +0x8
-    QWORD          m_nSampleTime;          // +0x10 last GetNextSample time (100 ns)
-    QWORD          m_nSampleDuration;      // +0x18
-    unsigned char  m_buffer[0x20000];      // +0x20 leftover sample bytes
-    unsigned       m_nBufferedBytes;       // +0x20020
-    WORD           m_nStreamNumber;        // +0x20024
-    int            m_nSampleRate;          // +0x20028
-    int            m_nLengthMs;            // +0x2002c
-    IWMSyncReader* m_pReader;              // +0x20030
+    bool m_bInitialised;             // +0x8
+    QWORD m_nSampleTime;             // +0x10 last GetNextSample time (100 ns)
+    QWORD m_nSampleDuration;         // +0x18
+    unsigned char m_buffer[0x20000]; // +0x20 leftover sample bytes
+    unsigned m_nBufferedBytes;       // +0x20020
+    WORD m_nStreamNumber;            // +0x20024
+    int m_nSampleRate;               // +0x20028
+    int m_nLengthMs;                 // +0x2002c
+    IWMSyncReader* m_pReader;        // +0x20030
 };
 
 static_assert(sizeof(CAEWMADecoder) == 0x20038 || sizeof(void*) != 4, "CAEWMADecoder size");

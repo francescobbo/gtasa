@@ -5,10 +5,10 @@ extern char g_c412f8; // 0xc412f8
 // 0x5b3670
 void Func_5b3670(char a0) { g_c412f8 = a0; }
 
-void Func_853aab(const char *, ...); // 0x853aab (printf-style, prints the literal)
+void Func_853aab(const char*, ...);                           // 0x853aab (printf-style, prints the literal)
 extern "C" int __stdcall WSAStartup(int version, void* data); // 0x84c86c (ws2_32 ordinal 115)
-extern "C" int __stdcall WSACleanup(); // 0x84c866 (ws2_32 ordinal 116)
-__declspec(noreturn) void Func_858006(int); // 0x858006 (exit)
+extern "C" int __stdcall WSACleanup();                        // 0x84c866 (ws2_32 ordinal 116)
+__declspec(noreturn) void Func_858006(int);                   // 0x858006 (exit)
 
 // 0x5b3690
 bool Func_5b3690() {

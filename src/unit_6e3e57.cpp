@@ -10,12 +10,10 @@ public:
 // 0x6e3e90
 int CUnk_6e3e57::Func_6e3e90(unsigned char a0) { return (a0 << 6) + (intptr_t)this + 36692; }
 
-
-
 // 0x6e3ec0
-void Func_6e3ec0(int param_1, int *param_2) {
-    if ((*(unsigned char *)(param_1 + 2) & 4) != 0) {
-      *param_2 = param_1;
+void Func_6e3ec0(int param_1, int* param_2) {
+    if ((*(unsigned char*)(param_1 + 2) & 4) != 0) {
+        *param_2 = param_1;
     }
     return;
 }

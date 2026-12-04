@@ -4,7 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CQuaternion {
 public:
-    void Get(float* rwMatrix);                     // 0x5b27a0 the rotation into a RwMatrix (gta-reversed)
-    void Set(class CVector* axis, float angle);    // 0x5b2e20 from an axis and an angle (gta-reversed Set(RwV3d*, float))
-    float x, y, z, w;                              // +0x0 gta-reversed
+    void Get(float* rwMatrix);                  // 0x5b27a0 the rotation into a RwMatrix (gta-reversed)
+    void Set(class CVector* axis, float angle); // 0x5b2e20 from an axis and an angle (gta-reversed Set(RwV3d*, float))
+    float x, y, z, w;                           // +0x0 gta-reversed
 };

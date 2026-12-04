@@ -6,5 +6,5 @@ class CPed;
 class CPedGroupMembers {
 public:
     int Func_6120d0(int ped); // 0x6120d0  (from unit_468550.cpp)
-    CPed* GetMember(int i); // 0x6120c0  (from PlayerPed.cpp)
+    CPed* GetMember(int i);   // 0x6120c0  (from PlayerPed.cpp)
 };

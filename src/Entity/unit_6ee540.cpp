@@ -7,8 +7,9 @@
 #include <math.h>
 #include "BaseModelInfo.h"
 
-
-struct BmxDestructorAudio_6ee { void Func_507550(); }; // 0x507550
+struct BmxDestructorAudio_6ee {
+    void Func_507550();
+}; // 0x507550
 extern float FuncD44a_8547ea(); // 0x8547ea
 
 // 0x6ee6d0
@@ -42,8 +43,8 @@ void CBmx::Func_6ef240(float* a0, float* a1) {
     *a1 = angle;
 }
 
-extern void* gCBmxVtbl_8bc974[]; // 0x8bc974
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
+extern void* gCBmxVtbl_8bc974[];               // 0x8bc974
+extern CBaseModelInfo* gModelInfos[];          // 0xb12818
 extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac
 CVector GetBikeFramePosition(char* frame, char* root);
 
@@ -51,17 +52,17 @@ struct BmxCtor_6ee {
     BmxCtor_6ee* Construct(int model, unsigned char createdBy);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x594];
-    int field_594;        // +0x594
+    int field_594; // +0x594
     char pad_598[0x18];
-    char *field_5b0;      // +0x5b0
-    char *field_5b4;      // +0x5b4
+    char* field_5b0; // +0x5b0
+    char* field_5b4; // +0x5b4
     char pad_5b8[0x88];
-    int field_640;        // +0x640
+    int field_640; // +0x640
     char pad_644[0x170];
-    short field_7b4;      // +0x7b4
+    short field_7b4; // +0x7b4
     char pad_7b6[0x76];
-    float field_82c;      // +0x82c
-    float field_830;      // +0x830
+    float field_82c; // +0x82c
+    float field_830; // +0x830
 };
 
 // 0x6ee540
@@ -71,7 +72,7 @@ BmxCtor_6ee* BmxCtor_6ee::Construct(int model, unsigned char createdBy) {
     *(void***)bike = gCBmxVtbl_8bc974;
     this->field_594 = 10;
     char* info = ((char*)gModelInfos[model]);
-    typedef int (__thiscall *GetGroup)(void*);
+    typedef int(__thiscall * GetGroup)(void*);
     int group = (*(GetGroup**)info)[14](info);
     int animation = *(int*)gVehicleAnimGroups_bd4bac[group];
     this->field_640 = animation >= 7 && animation <= 9 ? animation : 7;
@@ -93,12 +94,12 @@ BmxCtor_6ee* BmxCtor_6ee::Construct(int model, unsigned char createdBy) {
 #include <math.h>
 #include "ColModel.h"
 char* FindBmxAnimation_6ee(void* clump, int id); // 0x4e07c0
-extern float gBmxHopPhase_94a5e0; // 0x94a5e0
-extern float gBmxHop_94a5e4; // 0x94a5e4
-extern float gBmxLean_94a5e8; // 0x94a5e8
-extern float gBmxHop510_94a5ec; // 0x94a5ec
-extern float gBmxLean510_94a5f0; // 0x94a5f0
-extern float gBmxLeanPhase_ca889c; // 0xca889c
+extern float gBmxHopPhase_94a5e0;                // 0x94a5e0
+extern float gBmxHop_94a5e4;                     // 0x94a5e4
+extern float gBmxLean_94a5e8;                    // 0x94a5e8
+extern float gBmxHop510_94a5ec;                  // 0x94a5ec
+extern float gBmxLean510_94a5f0;                 // 0x94a5f0
+extern float gBmxLeanPhase_ca889c;               // 0xca889c
 
 static float BmxAnimationSine_6ee(const char* animation, float phase) {
     float time = *(const float*)(animation + 0x20);
@@ -110,7 +111,7 @@ static float BmxAnimationSine_6ee(const char* animation, float phase) {
 void CBmx::ProcessControl() {
     CBike::ProcessControl();
     CBmx* bmx = (CBmx*)((char*)this);
-    char* driver = (*(char **)&this->m_driver);
+    char* driver = (*(char**)&this->m_driver);
     if ((bmx->m_flags & 0x40) || (((char*)bmx)[0x36] & 0xf8) || !driver)
         return;
     bool model510 = this->m_modelIndex == 510;
@@ -130,14 +131,14 @@ void CBmx::ProcessControl() {
 }
 
 void Func_6e5ab0(CPed* ped, CVehicle* vehicle, int* group, void* handling, int a4); // 0x6e5ab0
-extern float gBmxBoostThreshold_8bc93c; // 0x8bc93c
-extern float gBmxBoostLimit_8bc940;     // 0x8bc940
-extern float gBmxLeanLimit_8bc924;      // 0x8bc924
-extern float gBmxLeanLimitFast_8bc928;  // 0x8bc928
-extern float gBmxPedalRateLimit_8bc938; // 0x8bc938
-extern float gBmxSprintStartA_8bc948;   // 0x8bc948
-extern float gBmxSprintStartB_8bc950;   // 0x8bc950
-extern float gTimeStep;          // 0xc0fd50
+extern float gBmxBoostThreshold_8bc93c;                                             // 0x8bc93c
+extern float gBmxBoostLimit_8bc940;                                                 // 0x8bc940
+extern float gBmxLeanLimit_8bc924;                                                  // 0x8bc924
+extern float gBmxLeanLimitFast_8bc928;                                              // 0x8bc928
+extern float gBmxPedalRateLimit_8bc938;                                             // 0x8bc938
+extern float gBmxSprintStartA_8bc948;                                               // 0x8bc948
+extern float gBmxSprintStartB_8bc950;                                               // 0x8bc950
+extern float gTimeStep;                                                             // 0xc0fd50
 
 #define BMX_FIELD(type, offset) (*(type*)(bike + (offset)))
 
@@ -189,7 +190,7 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
                     rate = 0.0f;
                 else
                     rate = (float)(forward * 5.0 /
-                                   (gear * *(float*)((*(char **)&this->m_pHandlingData) + 0x88) - 0.25));
+                                   (gear * *(float*)((*(char**)&this->m_pHandlingData) + 0x88) - 0.25));
                 rateLimit = gBmxBoostLimit_8bc940;
             } else {
                 rate = (float)(forward * 3.0);
@@ -273,7 +274,7 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
                 (*(float*)&this->pad_650[4]) = (float)((*(float*)&this->pad_650[4]) * 0.949999988079071);
                 (*(float*)&this->pad_650[8]) = (float)(0.949999988079071 * (*(float*)&this->pad_650[8]));
             } else
-                Func_6e5ab0(ped, this, &(*(int*)&this->pad_640), (*(void **)&this->m_bikeHandling), 0);
+                Func_6e5ab0(ped, this, &(*(int*)&this->pad_640), (*(void**)&this->m_bikeHandling), 0);
             CUnk_4d8050* driving = pedal ? pedal : sprint;
             crank = driving ? BmxAnimPhase_6ee(driving) : 0.0f;
             if (animC4 && animC4->field_18 > (double)0.1f) {
@@ -314,16 +315,16 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
 
 // the player's pad (0x6260e0); its stick / button readers (unit_5483f0.cpp)
 struct BmxPlayer_6f0 : public CPed {
-    CPad* GetPad();               // 0x6260e0
-    float Func_6272f0(int type);        // 0x6272f0
-    float Func_627570(int a);           // 0x627570
+    CPad* GetPad();                         // 0x6260e0
+    float Func_6272f0(int type);            // 0x6272f0
+    float Func_627570(int a);               // 0x627570
     bool Func_6271e0(bool use, float rate); // 0x6271e0
 };
-CPed* FindPlayerPed(int player); // 0x560ee0
+CPed* FindPlayerPed(int player);      // 0x560ee0
 extern float gBmxHopChargeMax_8bc958; // 0x8bc958
 extern float gBmxHopSpeed_8bc968;     // 0x8bc968
-float GetStatModifier(int kind); // 0x570260
-extern char g_9e0c89_6ef; // 0x9e0c89 (multiplies the hop by 5)
+float GetStatModifier(int kind);      // 0x570260
+extern char g_9e0c89_6ef;             // 0x9e0c89 (multiplies the hop by 5)
 
 // the bunny hop anim's (0xce) finish callback (set in 0x6ef340): with both wheels down, the bike
 // is pushed along its up axis by the charge (+0x814) and turned about it
@@ -420,15 +421,17 @@ void CBmx::Func_6ef340() {
     }
 }
 
-extern float gTimeStep; // 0xc0fd50
-extern float gBmxBoostThreshold_8bc93c; // 0x8bc93c
-extern float gBmxBoostLimit_8bc940; // 0x8bc940
-float GetStatModifier(int kind); // 0x570260
+extern float gTimeStep;                  // 0xc0fd50
+extern float gBmxBoostThreshold_8bc93c;  // 0x8bc93c
+extern float gBmxBoostLimit_8bc940;      // 0x8bc940
+float GetStatModifier(int kind);         // 0x570260
 void UpdateSimpleBikeAI(CVehicle* bike); // 0x41ea40
-void MoveSimpleBike(CVehicle* bike); // 0x438c50
-void DriveBikeAI(CVehicle* bike); // 0x43a050
+void MoveSimpleBike(CVehicle* bike);     // 0x438c50
+void DriveBikeAI(CVehicle* bike);        // 0x43a050
 void gta_missing_at(unsigned addr, const char* what);
-struct BikeTransmission_6eb { void CalcGear(float speed, unsigned char& gear); }; // 0x70a320
+struct BikeTransmission_6eb {
+    void CalcGear(float speed, unsigned char& gear);
+}; // 0x70a320
 struct CBmxWheels_6f0 {
     float WheelRotation(int type, CVector* forward, CVector* speed, float radius); // 0x70b200
     void UpdateEffects(int surface, int damage, float contact, float speed, void* colPoint,
@@ -438,13 +441,15 @@ struct CBmxWheels_6f0 {
 
 #define BMX_FIELD(type, offset) (*(type*)(bike + (offset)))
 
-struct CBmxLeanMatrix_6ef { void CalculateLeanMatrix(); }; // 0x6e5920
+struct CBmxLeanMatrix_6ef {
+    void CalculateLeanMatrix();
+}; // 0x6e5920
 struct CBmxQuaternion_6ef {
     void SetAxisAngle(CVector* axis, float angle); // 0x5b2e20
-    void Get(float* matrix);                     // 0x5b27a0
+    void Get(float* matrix);                       // 0x5b27a0
     float x, y, z, w;
 };
-extern char gBmxSuspensionRenderMode_ca88a4; // 0xca88a4
+extern char gBmxSuspensionRenderMode_ca88a4;              // 0xca88a4
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0
 
 // 0x6ef610
@@ -452,7 +457,7 @@ void CBmx::PreRender() {
     CVehicle::PreRender();
     char* bike = (char*)this;
     CColModel* colModel = (CColModel*)(GetColModel());
-    char* colData = (*(char **)&colModel->m_pColData);
+    char* colData = (*(char**)&colModel->m_pColData);
     float* suspension = &this->m_suspensionCompression[0];
     float* contact = &this->m_previousCompression[0];
     float* wheelAngle = &this->m_wheelRotation[0];
@@ -525,7 +530,7 @@ void CBmx::PreRender() {
         CVector speed;
         GetSpeedAtPoint(&speed, point);
         wheelTurn[wheel] = wheels->WheelRotation(wheel == 0 ? 0 : this->m_wheelState[1],
-                                                wheel == 0 ? &frontDirection : &rearDirection, &speed, radius);
+                                                 wheel == 0 ? &frontDirection : &rearDirection, &speed, radius);
         wheelAngle[wheel] += wheelTurn[wheel] * gTimeStep;
     }
 
@@ -634,12 +639,14 @@ void CBmx::PreRender() {
     frame.Func_5b1130();
 }
 
-struct CBmxFx_6f0 { void Func_775260(); }; // 0x775260
+struct CBmxFx_6f0 {
+    void Func_775260();
+}; // 0x775260
 void UpdateCyclingStats(bool sprinting, CVehicle* vehicle); // 0x573390
-extern float gBmxSpinLimit_8bc90c;    // 0x8bc90c
-extern float gBmxSpinLimitNeg_8bca84; // 0x8bca84
-extern float gBmxSprintTap_8bc918;    // 0x8bc918
-extern float gBmxSprint_8bca80;       // 0x8bca80
+extern float gBmxSpinLimit_8bc90c;                          // 0x8bc90c
+extern float gBmxSpinLimitNeg_8bca84;                       // 0x8bca84
+extern float gBmxSprintTap_8bc918;                          // 0x8bc918
+extern float gBmxSprint_8bca80;                             // 0x8bca80
 
 // 0x6f0360
 bool CBmx::ProcessAI(int* flags) {
@@ -656,173 +663,174 @@ bool CBmx::ProcessAI(int* flags) {
     CVector& speed = (*(CVector*)&this->m_moveSpeed);
     bool immobile = (this->m_vehicleFlagBytes[2] & 8) != 0;
     switch (status) {
-    case 0:
-        *flags += 2;
-        bikeFlags &= ~8;
-        if (!driver || !driver->IsPlayer())
-            break;
-        {
-            ProcessControlInputs((*(unsigned char*)&driver->m_pedType));
-            BmxPlayer_6f0* player = (BmxPlayer_6f0*)this->m_driver;
-            CPad* pad = player->GetPad();
-            float lean = (*(float*)&this->pad_650[0]);
-            float* bikeHandling = this->m_bikeHandling;
-            char* handling = (*(char **)&this->m_pHandlingData);
-            CVector& com = (*(CVector*)&this->m_centreOfMass);
-            if (lean < 0.0f) {
-                com.y = bikeHandling[3] * lean + *(float*)(handling + 0x18);
-                if ((brake == 0.0f && !(input & 0x20)) || !(*(char*)&this->m_nNoOfContactWheels)) {
-                    float limit = speed.Magnitude() > 0.1 ? 0.1f : speed.Magnitude();
-                    float force = this->m_modelIndex == 468
-                        ? (float)((gas * 0.7 + 0.3) * lean * m_turnMass * bikeHandling[4] * limit)
-                        : (float)((gas * 0.5 + 0.5) * lean * m_turnMass * bikeHandling[4] * limit);
-                    CVector point = {com.x + m_matrix->up.x, com.y + m_matrix->up.y, com.z + m_matrix->up.z};
-                    force = -force * gTimeStep;
-                    CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
-                    ApplyTurnForce(turn, point);
-                }
-            } else {
-                com.y = bikeHandling[1] * lean + *(float*)(handling + 0x18);
-                if (brake < 0.0f || !(*(char*)&this->m_nNoOfContactWheels)) {
-                    float limit = speed.Magnitude() > 0.1 ? 0.1f : speed.Magnitude();
-                    CVector point = {com.x + m_matrix->up.x, m_matrix->up.y + com.y, m_matrix->up.z + com.z};
-                    float force = m_turnMass * lean * bikeHandling[2] * limit;
-                    force = -force * gTimeStep;
-                    CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
-                    ApplyTurnForce(turn, point);
-                }
-            }
-            PruneReferences();
-            if (!(m_typeStatus & 0xf8))
-                ((CBmxFx_6f0*)this)->Func_775260();
-            DoSoftGroundResistance(flags);
-            float* suspension = &this->m_suspensionCompression[0];
-            if (suspension[0] == 1.0f && suspension[1] == 1.0f && suspension[2] == 1.0f && suspension[3] == 1.0f) {
-                float spin = DotProduct(*(CVector*)&m_turnSpeed[0], m_matrix->at);
-                if ((spin < 0.04f && pad->Func_550550() < 0.0) ||
-                    (spin > -0.04f && pad->Func_550550() > 0.0)) {
-                    float step = gTimeStep;
-                    CMatrixLink* matrix = m_matrix;
-                    CVector point = matrix->up;
-                    float force = (float)(pad->Func_550550() * 0.0078125 * step * 0.002f * m_turnMass);
-                    CVector turn = {force * matrix->right.x, force * matrix->right.y, force * matrix->right.z};
-                    ApplyTurnForce(turn, point);
-                }
-            }
-            Func_6ef340();
-            char* hop = FindBmxAnimation_6ee(this->m_driver->m_rwObject, 0xd0);
-            if (player->Func_6272f0(1) > 1.2f ||
-                (player->Func_627570(1) > 1.0f && hop && *(float*)(hop + 0x18) > 0.5f)) {
-                bikeFlags |= 0x20;
-                sprint = player->m_playerData->m_fMoveSpeed;
-            } else {
-                float rate = (float)(1.0 - pad->GetAccelerate() / 255.0 * 0.5);
-                if (rate < 0.5f)
-                    rate = 0.5f;
-                player->Func_6271e0(false, rate);
-                if (player->Func_627570(1) > 0.0f) {
-                    sprint = 4.9f;
-                    if (gas == 0.0f && brake == 0.0f)
-                        gas = 1.0f;
-                } else if (player->m_playerData->m_fTimeCanRun < 0.0f) {
-                    if (pad->Func_550e60())
-                        sprint = 4.9f;
-                    else {
-                        float decayed = (float)(sprint - 0.4000000059604645);
-                        if (decayed < 0.0)
-                            decayed = 0.0f;
-                        sprint = decayed;
+        case 0:
+            *flags += 2;
+            bikeFlags &= ~8;
+            if (!driver || !driver->IsPlayer())
+                break;
+            {
+                ProcessControlInputs((*(unsigned char*)&driver->m_pedType));
+                BmxPlayer_6f0* player = (BmxPlayer_6f0*)this->m_driver;
+                CPad* pad = player->GetPad();
+                float lean = (*(float*)&this->pad_650[0]);
+                float* bikeHandling = this->m_bikeHandling;
+                char* handling = (*(char**)&this->m_pHandlingData);
+                CVector& com = (*(CVector*)&this->m_centreOfMass);
+                if (lean < 0.0f) {
+                    com.y = bikeHandling[3] * lean + *(float*)(handling + 0x18);
+                    if ((brake == 0.0f && !(input & 0x20)) || !(*(char*)&this->m_nNoOfContactWheels)) {
+                        float limit = speed.Magnitude() > 0.1 ? 0.1f : speed.Magnitude();
+                        float force = this->m_modelIndex == 468
+                                          ? (float)((gas * 0.7 + 0.3) * lean * m_turnMass * bikeHandling[4] * limit)
+                                          : (float)((gas * 0.5 + 0.5) * lean * m_turnMass * bikeHandling[4] * limit);
+                        CVector point = {com.x + m_matrix->up.x, com.y + m_matrix->up.y, com.z + m_matrix->up.z};
+                        force = -force * gTimeStep;
+                        CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
+                        ApplyTurnForce(turn, point);
                     }
-                } else
+                } else {
+                    com.y = bikeHandling[1] * lean + *(float*)(handling + 0x18);
+                    if (brake < 0.0f || !(*(char*)&this->m_nNoOfContactWheels)) {
+                        float limit = speed.Magnitude() > 0.1 ? 0.1f : speed.Magnitude();
+                        CVector point = {com.x + m_matrix->up.x, m_matrix->up.y + com.y, m_matrix->up.z + com.z};
+                        float force = m_turnMass * lean * bikeHandling[2] * limit;
+                        force = -force * gTimeStep;
+                        CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
+                        ApplyTurnForce(turn, point);
+                    }
+                }
+                PruneReferences();
+                if (!(m_typeStatus & 0xf8))
+                    ((CBmxFx_6f0*)this)->Func_775260();
+                DoSoftGroundResistance(flags);
+                float* suspension = &this->m_suspensionCompression[0];
+                if (suspension[0] == 1.0f && suspension[1] == 1.0f && suspension[2] == 1.0f && suspension[3] == 1.0f) {
+                    float spin = DotProduct(*(CVector*)&m_turnSpeed[0], m_matrix->at);
+                    if ((spin < 0.04f && pad->Func_550550() < 0.0) ||
+                        (spin > -0.04f && pad->Func_550550() > 0.0)) {
+                        float step = gTimeStep;
+                        CMatrixLink* matrix = m_matrix;
+                        CVector point = matrix->up;
+                        float force = (float)(pad->Func_550550() * 0.0078125 * step * 0.002f * m_turnMass);
+                        CVector turn = {force * matrix->right.x, force * matrix->right.y, force * matrix->right.z};
+                        ApplyTurnForce(turn, point);
+                    }
+                }
+                Func_6ef340();
+                char* hop = FindBmxAnimation_6ee(this->m_driver->m_rwObject, 0xd0);
+                if (player->Func_6272f0(1) > 1.2f ||
+                    (player->Func_627570(1) > 1.0f && hop && *(float*)(hop + 0x18) > 0.5f)) {
+                    bikeFlags |= 0x20;
+                    sprint = player->m_playerData->m_fMoveSpeed;
+                } else {
+                    float rate = (float)(1.0 - pad->GetAccelerate() / 255.0 * 0.5);
+                    if (rate < 0.5f)
+                        rate = 0.5f;
+                    player->Func_6271e0(false, rate);
+                    if (player->Func_627570(1) > 0.0f) {
+                        sprint = 4.9f;
+                        if (gas == 0.0f && brake == 0.0f)
+                            gas = 1.0f;
+                    } else if (player->m_playerData->m_fTimeCanRun < 0.0f) {
+                        if (pad->Func_550e60())
+                            sprint = 4.9f;
+                        else {
+                            float decayed = (float)(sprint - 0.4000000059604645);
+                            if (decayed < 0.0)
+                                decayed = 0.0f;
+                            sprint = decayed;
+                        }
+                    } else
+                        sprint = 0.0f;
+                }
+                UpdateCyclingStats((bikeFlags >> 5) & 1, this);
+                if (pad->Func_5509f0())
+                    Func_70c650();
+            }
+            break;
+        case 1:
+            *flags += 2;
+            break;
+        case 2: {
+            UpdateSimpleBikeAI(this);
+            CPhysical::ProcessControl();
+            MoveSimpleBike(this);
+            (*(char*)&this->m_previousRearWheelContact) = (*(char*)&this->m_rearWheelContact);
+            (*(short*)&this->m_nNoOfContactWheels) = 0x202;
+            BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)((*(char**)&this->m_pHandlingData) + 0x2c);
+            transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
+            char* model = ((char*)gModelInfos[m_modelIndex]);
+            for (int wheel = 0; wheel < 2; ++wheel) {
+                float radius = (float)(*(float*)(model + 0x40 + wheel * 4) * 0.5);
+                BMX_FIELD(float, 0x750 + wheel * 4) +=
+                    ((CBmxWheels_6f0*)this)->WheelRotation(0, &m_matrix->up, &speed, radius);
+            }
+            ((CBike*)this)->PlayHornIfNecessary();
+            ((CBike*)this)->ReduceHornCounter();
+            this->m_vehicleFlagBytes[3] &= 0xde;
+            sprint = 0.0f;
+            bikeFlags &= ~0x80;
+            break;
+        }
+        case 3:
+            UpdateSimpleBikeAI(this);
+            DriveBikeAI(this);
+            ((CBike*)this)->PlayHornIfNecessary();
+            *flags += 2;
+            bikeFlags &= ~0x80;
+            if (this->m_vehicleFlagBytes[2] & 8) {
+                input |= 0x20;
+                gas = 0.0f;
+                brake = 1.0f;
+            } else
+                bikeFlags &= ~8;
+            if (sprint > 0.0f) {
+                float step = (sprint > 5.0f || (this->m_vehicleLowerFlagBytes[3] & 2))
+                                 ? 0.02f
+                                 : 0.01f;
+                sprint -= gTimeStep * step;
+                if (sprint < 0.0f)
                     sprint = 0.0f;
             }
-            UpdateCyclingStats((bikeFlags >> 5) & 1, this);
-            if (pad->Func_5509f0())
-                Func_70c650();
-        }
-        break;
-    case 1:
-        *flags += 2;
-        break;
-    case 2: {
-        UpdateSimpleBikeAI(this);
-        CPhysical::ProcessControl();
-        MoveSimpleBike(this);
-        (*(char*)&this->m_previousRearWheelContact) = (*(char*)&this->m_rearWheelContact);
-        (*(short*)&this->m_nNoOfContactWheels) = 0x202;
-        BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)((*(char **)&this->m_pHandlingData) + 0x2c);
-        transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
-        char* model = ((char*)gModelInfos[m_modelIndex]);
-        for (int wheel = 0; wheel < 2; ++wheel) {
-            float radius = (float)(*(float*)(model + 0x40 + wheel * 4) * 0.5);
-            BMX_FIELD(float, 0x750 + wheel * 4) +=
-                ((CBmxWheels_6f0*)this)->WheelRotation(0, &m_matrix->up, &speed, radius);
-        }
-        ((CBike*)this)->PlayHornIfNecessary();
-        ((CBike*)this)->ReduceHornCounter();
-        this->m_vehicleFlagBytes[3] &= 0xde;
-        sprint = 0.0f;
-        bikeFlags &= ~0x80;
-        break;
-    }
-    case 3:
-        UpdateSimpleBikeAI(this);
-        DriveBikeAI(this);
-        ((CBike*)this)->PlayHornIfNecessary();
-        *flags += 2;
-        bikeFlags &= ~0x80;
-        if (this->m_vehicleFlagBytes[2] & 8) {
-            input |= 0x20;
-            gas = 0.0f;
-            brake = 1.0f;
-        } else
-            bikeFlags &= ~8;
-        if (sprint > 0.0f) {
-            float step = (sprint > 5.0f || (this->m_vehicleLowerFlagBytes[3] & 2))
-                ? 0.02f : 0.01f;
-            sprint -= gTimeStep * step;
-            if (sprint < 0.0f)
-                sprint = 0.0f;
-        }
-        break;
-    case 4:
-        brake = 0.0f;
-        if (speed.MagnitudeSqrInline() < 0.01f || (bikeFlags & 0x10))
-            input |= 0x20;
-        else
-            input &= ~0x20;
-        gas = 0.0f;
-        this->m_hornTimer = (0);
-        if ((driver || this->m_passengers[0] || immobile) && !(bikeFlags & 0x10))
-            *flags += 2;
-        bikeFlags &= ~0x80;
-        (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = sprint = 0.0f;
-        if (immobile) {
-            input |= 0x20;
-            brake = 1.0f;
-        }
-        break;
-    case 5:
-        input |= 0x20;
-        bikeFlags &= ~0x80;
-        brake = 0.05f;
-        this->m_hornTimer = (0);
-        this->m_steerAngle = gas = sprint = 0.0f;
-        (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = 0.0f;
-        break;
-    case 9:
-        if (speed.MagnitudeSqrInline() >= 0.01f) {
-            input &= ~0x20;
+            break;
+        case 4:
             brake = 0.0f;
-        } else {
+            if (speed.MagnitudeSqrInline() < 0.01f || (bikeFlags & 0x10))
+                input |= 0x20;
+            else
+                input &= ~0x20;
+            gas = 0.0f;
+            this->m_hornTimer = (0);
+            if ((driver || this->m_passengers[0] || immobile) && !(bikeFlags & 0x10))
+                *flags += 2;
+            bikeFlags &= ~0x80;
+            (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = sprint = 0.0f;
+            if (immobile) {
+                input |= 0x20;
+                brake = 1.0f;
+            }
+            break;
+        case 5:
             input |= 0x20;
-            brake = 1.0f;
-        }
-        this->m_steerAngle = gas = sprint = 0.0f;
-        this->m_hornTimer = (0);
-        *flags += 2;
-        bikeFlags &= ~0x80;
-        break;
+            bikeFlags &= ~0x80;
+            brake = 0.05f;
+            this->m_hornTimer = (0);
+            this->m_steerAngle = gas = sprint = 0.0f;
+            (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = 0.0f;
+            break;
+        case 9:
+            if (speed.MagnitudeSqrInline() >= 0.01f) {
+                input &= ~0x20;
+                brake = 0.0f;
+            } else {
+                input |= 0x20;
+                brake = 1.0f;
+            }
+            this->m_steerAngle = gas = sprint = 0.0f;
+            this->m_hornTimer = (0);
+            *flags += 2;
+            bikeFlags &= ~0x80;
+            break;
     }
 
     driver = this->m_driver;
@@ -850,7 +858,8 @@ bool CBmx::ProcessAI(int* flags) {
     if (sprint > 5.0f &&
         !(this->m_suspensionCompression[2] >= 1.0f && this->m_suspensionCompression[3] >= 1.0f)) {
         float scale = (float)((2.3999996185302734 -
-            DotProduct(speed, m_matrix->up) / *(float*)((*(char **)&this->m_pHandlingData) + 0x88)) * 1.5);
+                               DotProduct(speed, m_matrix->up) / *(float*)((*(char**)&this->m_pHandlingData) + 0x88)) *
+                              1.5);
         if (scale > 2.0f)
             scale = 2.0f;
         else if (scale < 0.0f)

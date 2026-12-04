@@ -5,27 +5,27 @@ struct CVector;
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CEntryExit {
 public:
-    bool IsInArea(const CVector* p);   // 0x440e50  (from unit_440b90.cpp)
-    void Func_441440(CVector* pos);    // 0x441440  (from unit_440b90.cpp)
+    bool IsInArea(const CVector* p);    // 0x440e50  (from unit_440b90.cpp)
+    void Func_441440(CVector* pos);     // 0x441440  (from unit_440b90.cpp)
     bool TransitionStarted(char* ped);  // 0x442b40  (from unit_4437ab.cpp)
     bool TransitionFinished(char* ped); // 0x443080  (from unit_4437ab.cpp)
     union {
         char pad_0[0x30]; // other units still index it
         struct {
             char pad_0a[0x20];
-            float m_ExitPos[3];  // +0x20 gta-reversed (paired by offset: scripts 0x94c read it)
-            float m_ExitAngle;   // +0x2c in degrees
+            float m_ExitPos[3]; // +0x20 gta-reversed (paired by offset: scripts 0x94c read it)
+            float m_ExitAngle;  // +0x2c in degrees
         };
     };
-    short field_30;             // +0x30 (saved by 0x5f16e0)
-    char field_32;              // +0x32 (tested by 0x5f00b0)
+    short field_30; // +0x30 (saved by 0x5f16e0)
+    char field_32;  // +0x32 (tested by 0x5f00b0)
     union {
         char pad_33[5]; // other units still index it
         struct {
-            unsigned char m_SkyColor;   // +0x33 gta-reversed (scripts 0x8ad: 0 = none, else 0x5788f0 is given it minus 1)
+            unsigned char m_SkyColor; // +0x33 gta-reversed (scripts 0x8ad: 0 = none, else 0x5788f0 is given it minus 1)
             char pad_34[4];
         };
     };
-    CEntryExit* m_link;         // +0x38 (0x5f00b0 tests the linked one's +0x32 when set)
+    CEntryExit* m_link; // +0x38 (0x5f00b0 tests the linked one's +0x32 when set)
 };
 typedef char CEntryExit_size_check[sizeof(CEntryExit) == 0x3c || sizeof(void*) != 4 ? 1 : -1]; // 0x3c-byte pool slots (0x5f00b0)

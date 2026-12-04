@@ -21,7 +21,6 @@ public:
     int field_40; // +0x40
 };
 
-
 // the anim of a vehicle anim group
 // 0x65d7f0
 int Func_65d7f0(int group, int animation) { return gVehicleAnimGroups[group].Func_71e250(animation); }
@@ -43,4 +42,8 @@ void CPointRoute::CopyFrom_65d870(const CPointRoute& source) {
 void CUnk_65d753::Func_65d8c0(int a0) { field_34 = a0; }
 
 // 0x65d8d0
-void CUnk_65d753::Func_65d8d0(CUnk_65d753* p0) { field_38 = p0->field_0; field_3c = p0->field_4; field_40 = p0->field_8; }
+void CUnk_65d753::Func_65d8d0(CUnk_65d753* p0) {
+    field_38 = p0->field_0;
+    field_3c = p0->field_4;
+    field_40 = p0->field_8;
+}

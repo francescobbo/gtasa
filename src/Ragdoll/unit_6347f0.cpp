@@ -10,26 +10,27 @@
 // an entry of the 128 x 0x98 array at 0xc9d5c8 (built by the vector ctor iterator, dtor 0x634840)
 struct RtQuat_634;
 struct CEntry_6347f0 {
-    CEntry_6347f0(); ~CEntry_6347f0();
-    CPair_4b02c0 field_0;   // +0x0
-    RtQuat_634* field_c;    // +0xc points at the quaternion (+0x10) or another one
+    CEntry_6347f0();
+    ~CEntry_6347f0();
+    CPair_4b02c0 field_0; // +0x0
+    RtQuat_634* field_c;  // +0xc points at the quaternion (+0x10) or another one
     char pad_10[0x30 - 0x10];
-    CList_4b0300 field_30;  // +0x30
+    CList_4b0300 field_30; // +0x30
     char pad_3c[0x94 - 0x3c];
-    float field_94;         // +0x94
-    float Func_634970();    // 0x634970
-    __declspec(noinline) void Func_6350a0();     // 0x6350a0
-    void Func_634990(void* parent); // 0x634990 the matrix (+0x3c) from the quaternion (+0x10) and position (+0x20), then the children
+    float field_94;                           // +0x94
+    float Func_634970();                      // 0x634970
+    __declspec(noinline) void Func_6350a0();  // 0x6350a0
+    void Func_634990(void* parent);           // 0x634990 the matrix (+0x3c) from the quaternion (+0x10) and position (+0x20), then the children
     void Func_635130(bool x, bool y, bool z); // 0x635130
     void Func_6351c0(bool x, bool y, bool z); // 0x6351c0
     bool Func_6353c0(int id, int* src);       // 0x6353c0
     void Func_634b20(float blend);            // 0x634b20
     void Func_635420(float unused);           // 0x635420
 };
-void Func_634d80(void* src, CVector* out);    // 0x634d80
+void Func_634d80(void* src, CVector* out);      // 0x634d80
 void Func_635230(CVector* angles, float* quat); // 0x635230
-extern char g_946361_635;                     // 0x946361
-class CUnk_6347f0 { // placeholder: class unknown (row 0x6347f0)
+extern char g_946361_635;                       // 0x946361
+class CUnk_6347f0 {                             // placeholder: class unknown (row 0x6347f0)
 public:
     void Func_634980(float a0);
     void Func_634910(int a0, float a1, float a2);
@@ -50,9 +51,9 @@ CEntry_6347f0::CEntry_6347f0() {}
 
 #include "Vector.h"
 struct CClass_c9d5c8 {
-    bool Func_635000(); // 0x2e bytes of ids, all -1
-    CListNode_4b0300* Func_635070();            // 0x635070 an entry from the free list
-    void Func_635080(CListNode_4b0300* node);   // 0x635080 back on the free list
+    bool Func_635000();                       // 0x2e bytes of ids, all -1
+    CListNode_4b0300* Func_635070();          // 0x635070 an entry from the free list
+    void Func_635080(CListNode_4b0300* node); // 0x635080 back on the free list
 };
 
 // 0x6348b0
@@ -94,7 +95,16 @@ void CUnk_6347f0::Func_634910(int a0, float a1, float a2) {
 // 0x634970
 float CEntry_6347f0::Func_634970() { return field_94; }
 
-struct RwMatrix_634 { float right[3]; unsigned flags; float up[3]; int pad1; float at[3]; int pad2; float pos[3]; int pad3; };
+struct RwMatrix_634 {
+    float right[3];
+    unsigned flags;
+    float up[3];
+    int pad1;
+    float at[3];
+    int pad2;
+    float pos[3];
+    int pad3;
+};
 void RwMatrixMultiply(void* dst, RwMatrix_634* a, void* b); // 0x8260d0
 // 0x634980
 void CUnk_6347f0::Func_634980(float a0) { field_94 = a0; }
@@ -131,18 +141,23 @@ void CEntry_6347f0::Func_634990(void* parent) {
     m.at[1] = yz - wx;
     m.at[2] = 1.0f - (xx + yy);
     RwMatrixMultiply(q + 0x3c, &m, parent);
-    for (CEntry_6347f0* c = (CEntry_6347f0*)field_30.head; c; c = (((CEntry_6347f0 *)c->field_0.field_4)))
+    for (CEntry_6347f0* c = (CEntry_6347f0*)field_30.head; c; c = (((CEntry_6347f0*)c->field_0.field_4)))
         c->Func_634990(q + 0x3c);
 }
 
-struct RtQuat_634 { float x, y, z, w; };
-struct RtQuatSlerpCache_634 { RtQuat_634 from, to; float omega; int nearlyZeroOm; };
+struct RtQuat_634 {
+    float x, y, z, w;
+};
+struct RtQuatSlerpCache_634 {
+    RtQuat_634 from, to;
+    float omega;
+    int nearlyZeroOm;
+};
 void RtQuatSetupSlerpCache(RtQuat_634* from, RtQuat_634* to, RtQuatSlerpCache_634* cache); // 0x820a30 (RenderWare)
 // sin by its Taylor series, as RenderWare's slerp macro has it
 static float SlerpSin_634(float x) {
     float x2 = x * x;
-    float t = (float)((((1.5896910177115586e-10 * x2 - 2.5050759688838298e-08) * x2 + 2.7557314297155244e-06) * x2
-                       - 0.00019841270113829523) * x2 + 0.008333333767950535);
+    float t = (float)((((1.5896910177115586e-10 * x2 - 2.5050759688838298e-08) * x2 + 2.7557314297155244e-06) * x2 - 0.00019841270113829523) * x2 + 0.008333333767950535);
     float x3 = x2 * x;
     return (float)(x + (t * x2 - 0.1666666716337204) * x3);
 }
@@ -183,7 +198,7 @@ void CEntry_6347f0::Func_634b20(float blend) {
 }
 
 // a table of 32 x 0x28 records at 0x945e60 (+0: a short id): the index of id, else -1
-extern char g_945e60[];  // 0x945e60
+extern char g_945e60[]; // 0x945e60
 // 0x634d50
 int Func_634d50(int id) {
     int i = 0;
@@ -234,7 +249,11 @@ CListNode_4b0300* CClass_c9d5c8::Func_635070() { return ((CList_4b0300*)((char*)
 void CClass_c9d5c8::Func_635080(CListNode_4b0300* node) { ((CList_4b0300*)((char*)this + 0x4c00))->AddToFront(node); }
 
 // the joint limits (+0x7c min, +0x88 max) from the bone's record: centre -/+ range
-struct CBoneRec_635 { short id, parent; float c[3]; float lo0, hi0, lo1, hi1, lo2, hi2; };
+struct CBoneRec_635 {
+    short id, parent;
+    float c[3];
+    float lo0, hi0, lo1, hi1, lo2, hi2;
+};
 // 0x6350a0
 void CEntry_6347f0::Func_6350a0() {
     int i;
@@ -253,7 +272,6 @@ void CEntry_6347f0::Func_6350a0() {
     f[4] = rec.c[1] + rec.hi1;
     f[5] = rec.c[2] + rec.hi2;
 }
-
 
 // unless 0x946361: the angles of the +0x10 data (0x634d80) become both limits (+0x7c.. / +0x88..) of the
 // chosen axes
@@ -301,7 +319,9 @@ void Func_635230(CVector* angles, float* quat) {
     quat[3] = w / n;
 }
 
-struct CListInit_635 { void Func_4b03c0(); }; // 0x4b03c0 clears {head, tail, count}
+struct CListInit_635 {
+    void Func_4b03c0();
+}; // 0x4b03c0 clears {head, tail, count}
 // 0x6353c0
 bool CEntry_6347f0::Func_6353c0(int id, int* src) {
     char* q = (char*)this;
@@ -353,7 +373,7 @@ void CEntry_6347f0::Func_635420(float unused) {
 
 class CTypedBulkCall_4b0300 {
 public:
-    void Call(unsigned int *); // 0x4b0300
+    void Call(unsigned int*); // 0x4b0300
 };
 class CTypedBulkCall_4b03c0 {
 public:
@@ -361,49 +381,48 @@ public:
 };
 class CTypedBulkCall_6adda0 {
 public:
-    void Call(unsigned int *, int); // 0x6adda0
+    void Call(unsigned int*, int); // 0x6adda0
 };
 
 // Field offsets follow the original object layout.
 class CTypedBulkView_6347f0 {
 public:
     void Func_634890(int param_2);
-    void Func_6355b0(unsigned int *param_2);
+    void Func_6355b0(unsigned int* param_2);
     void Func_635040();
 };
 
 // 0x634890
 void CTypedBulkView_6347f0::Func_634890(int param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    *(unsigned int *)(param_2 + 0x2c) = param_1;
-    ((CTypedBulkCall_4b0300*)((unsigned int *)(param_1 + 0x30)))->Call((unsigned int *)((unsigned int *)param_2));
+    *(unsigned int*)(param_2 + 0x2c) = param_1;
+    ((CTypedBulkCall_4b0300*)((unsigned int*)(param_1 + 0x30)))->Call((unsigned int*)((unsigned int*)param_2));
     return;
 }
 
 // 0x635040
 void CTypedBulkView_6347f0::Func_635040() {
     int param_1 = (intptr_t)this;
-    unsigned int *puVar1;
+    unsigned int* puVar1;
     int iVar2;
 
-    puVar1 = (unsigned int *)(param_1 + 0x4c00);
+    puVar1 = (unsigned int*)(param_1 + 0x4c00);
     ((CTypedBulkCall_4b03c0*)(puVar1))->Call();
     iVar2 = 0x80;
     do {
-      ((CTypedBulkCall_4b0300*)(puVar1))->Call((unsigned int *)((unsigned int *)param_1));
-      param_1 = param_1 + 0x98;
-      iVar2 = iVar2 + -1;
+        ((CTypedBulkCall_4b0300*)(puVar1))->Call((unsigned int*)((unsigned int*)param_1));
+        param_1 = param_1 + 0x98;
+        iVar2 = iVar2 + -1;
     } while (iVar2 != 0);
     return;
 }
 
 // 0x6355b0
-void CTypedBulkView_6347f0::Func_6355b0(unsigned int *param_2) {
+void CTypedBulkView_6347f0::Func_6355b0(unsigned int* param_2) {
     int param_1 = (intptr_t)this;
-    ((CTypedBulkCall_6adda0*)(param_1 + 4))->Call((unsigned int *)(param_2), (int)(5));
+    ((CTypedBulkCall_6adda0*)(param_1 + 4))->Call((unsigned int*)(param_2), (int)(5));
     return;
 }
-
 
 // 0x634840
 CEntry_6347f0::~CEntry_6347f0() {}
@@ -412,9 +431,9 @@ class CLayoutBulkCall_4b03c0 {
 public:
     void Call(); // 0x4b03c0
 };
-extern short gLayoutDraft_945e60; // 0x945e60
+extern short gLayoutDraft_945e60;           // 0x945e60
 extern unsigned char gLayoutAddress_946360; // 0x946360
-extern unsigned char gLayoutDraft_946360; // 0x946360
+extern unsigned char gLayoutDraft_946360;   // 0x946360
 
 // Field offsets follow the original object layout.
 class CLayoutBulkView_6347f0 {
@@ -425,49 +444,49 @@ public:
 // 0x635030
 void CLayoutBulkView_6347f0::Func_635030() {
     int param_1 = (intptr_t)this;
-    ((CLayoutBulkCall_4b03c0*)((void *)(param_1 + 0x4c00)))->Call();
+    ((CLayoutBulkCall_4b03c0*)((void*)(param_1 + 0x4c00)))->Call();
     return;
 }
 
 // 0x635130
 void CEntry_6347f0::Func_635130(bool param_2, bool param_3, bool param_4) {
     int param_1 = (intptr_t)this;
-    short *psVar1;
+    short* psVar1;
     int iVar2;
     int iVar3;
-    unsigned int *puVar4;
-    unsigned int *puVar5;
-    unsigned int local_2c [10];
+    unsigned int* puVar4;
+    unsigned int* puVar5;
+    unsigned int local_2c[10];
 
     if (gLayoutDraft_946360 == '\0') {
-      iVar2 = 0;
-      psVar1 = &gLayoutDraft_945e60;
-      do {
-        if (this->field_0.field_8 == (int)*psVar1) goto LAB_00635165;
-        psVar1 = psVar1 + 0x14;
-        iVar2 = iVar2 + 1;
-      } while ((intptr_t)psVar1 < ((uintptr_t)&gLayoutAddress_946360));
-      iVar2 = -1;
-LAB_00635165:
-      puVar4 = (unsigned int *)(&gLayoutDraft_945e60 + iVar2 * 0x14);
-      puVar5 = local_2c;
-      for (iVar3 = 10; iVar3 != 0; iVar3 = iVar3 + -1) {
-        *puVar5 = *puVar4;
-        puVar4 = puVar4 + 1;
-        puVar5 = puVar5 + 1;
-      }
-      if (param_2 != '\0') {
-        (*(unsigned int*)&this->pad_3c[76]) = local_2c[1];
-        (*(unsigned int*)&this->pad_3c[64]) = local_2c[1];
-      }
-      if (param_3 != '\0') {
-        (*(unsigned int*)&this->pad_3c[80]) = local_2c[2];
-        (*(unsigned int*)&this->pad_3c[68]) = local_2c[2];
-      }
-      if (param_4 != '\0') {
-        (*(unsigned int*)&this->pad_3c[84]) = local_2c[3];
-        (*(unsigned int*)&this->pad_3c[72]) = local_2c[3];
-      }
+        iVar2 = 0;
+        psVar1 = &gLayoutDraft_945e60;
+        do {
+            if (this->field_0.field_8 == (int)*psVar1) goto LAB_00635165;
+            psVar1 = psVar1 + 0x14;
+            iVar2 = iVar2 + 1;
+        } while ((intptr_t)psVar1 < ((uintptr_t)&gLayoutAddress_946360));
+        iVar2 = -1;
+    LAB_00635165:
+        puVar4 = (unsigned int*)(&gLayoutDraft_945e60 + iVar2 * 0x14);
+        puVar5 = local_2c;
+        for (iVar3 = 10; iVar3 != 0; iVar3 = iVar3 + -1) {
+            *puVar5 = *puVar4;
+            puVar4 = puVar4 + 1;
+            puVar5 = puVar5 + 1;
+        }
+        if (param_2 != '\0') {
+            (*(unsigned int*)&this->pad_3c[76]) = local_2c[1];
+            (*(unsigned int*)&this->pad_3c[64]) = local_2c[1];
+        }
+        if (param_3 != '\0') {
+            (*(unsigned int*)&this->pad_3c[80]) = local_2c[2];
+            (*(unsigned int*)&this->pad_3c[68]) = local_2c[2];
+        }
+        if (param_4 != '\0') {
+            (*(unsigned int*)&this->pad_3c[84]) = local_2c[3];
+            (*(unsigned int*)&this->pad_3c[72]) = local_2c[3];
+        }
     }
     return;
 }

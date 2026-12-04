@@ -6,7 +6,11 @@
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x6530d0
-CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) { field_8 = a0; field_9 = 0; field_c = 0; }
+CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) {
+    field_8 = a0;
+    field_9 = 0;
+    field_c = 0;
+}
 
 // 0x653100
 int CTaskSimpleSitDown::GetTaskType() { return 220; }

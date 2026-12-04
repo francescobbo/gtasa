@@ -12,27 +12,26 @@
 #include <stdlib.h>
 // the IK chain manager at 0xca21e0 (unit_6355d0.cpp)
 struct CIKChains_65f {
-    bool Func_635f30(CPed* ped); // 0x635f30 the ped has an IK task
+    bool Func_635f30(CPed* ped);        // 0x635f30 the ped has an IK task
     void Func_636020(CPed* ped, int t); // 0x636020
     void Func_636750(const char* name, CPed* ped, void* target, int time, int bone, CVector* pos, bool a7,
                      float a8, int a9, int a10, char force); // 0x636750
 };
-extern CIKChains_65f gIkMgr;       // 0xca21e0
-int RandomRange(int lo, int hi);    // 0x407320
-CPed* FindPlayerPed(int player);    // 0x560ee0
-extern unsigned g_c0fd74_65f;           // 0xc0fd74
+extern CIKChains_65f gIkMgr;     // 0xca21e0
+int RandomRange(int lo, int hi); // 0x407320
+CPed* FindPlayerPed(int player); // 0x560ee0
+extern unsigned g_c0fd74_65f;    // 0xc0fd74
 // a drive target (0x1c): position, a radius (0x8ba1e0), an end time and two values (CarEnterExit.cpp)
 struct CDriveTarget_65f {
-    void* Func_676300(CVector* pos, int time, int a, int b); // 0x676300
-    void Func_676340();                                     // 0x676340 (empty dtor)
+    void* Func_676300(CVector* pos, int time, int a, int b);    // 0x676300
+    void Func_676340();                                         // 0x676340 (empty dtor)
     void Func_677940(void* ped, CReferenced* veh, void* assoc); // 0x677940 (applies the target to the vehicle)
     char data[0x1c];
 };
 class CUnk_65e5f0;
 void Func_4680f0(CUnk_65e5f0*); // 0x4680f0
-int Func_675820(int, int); // 0x675820
+int Func_675820(int, int);      // 0x675820
 class CPed;
-
 
 class CUnk_65e5f0 { // placeholder: class unknown (row 0x65e5f0)
 public:
@@ -40,7 +39,7 @@ public:
     void Func_65f2d0(int a0);
     CUnk_65e5f0* Func_660870(char a0);
     char pad_0[0xc];
-    int field_c; // +0xc
+    int field_c;  // +0xc
     int field_10; // +0x10
 };
 
@@ -191,7 +190,7 @@ CTaskComplexLeaveCar::~CTaskComplexLeaveCar() {
         delete field_1c;
 }
 
-int Func_674d30(void* veh, int door, bool b);                // 0x674d30 the anim flags of a door
+int Func_674d30(void* veh, int door, bool b); // 0x674d30 the anim flags of a door
 // 0x65f210
 void CTaskComplexLeaveCar::Func_65f210(void* ped) {
     unsigned char d = (unsigned char)Func_674d30((void*)field_c, field_10, true);
@@ -316,7 +315,7 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CReferenced* veh, int a1, int a2) {
 // 0x65fc40
 int CTaskSimpleCarDrive::GetTaskType() { return 709; }
 
-void AssocDeleteCB(void*, void*);          // 0x4db9e0 (the callback)
+void AssocDeleteCB(void*, void*); // 0x4db9e0 (the callback)
 // 0x65fc50
 CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     if (field_8)
@@ -336,7 +335,7 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
 
 #include "PedIntelligence.h"
 
-extern int gCarDriveAnims_947560[12];  // 0x947560..0x947590 anim ids looked for on the driver
+extern int gCarDriveAnims_947560[12];       // 0x947560..0x947590 anim ids looked for on the driver
 void* Func_4e07c0_65f(void* clump, int id); // 0x4e07c0 the clump's association with the id
 // on missions 2..6 (5%) the driver looks at the player; on 0xf / 0x10 (5%) at the target car's
 // driver (bone 5), or the car, when the target car is driven (status 2)
@@ -426,7 +425,7 @@ struct CAnimGroups_660 {
     int Func_71e250(int id); // 0x71e250
     char record[0x94];
 };
-extern CAnimGroups_660 gVehicleAnimGroups[];     // 0xcb9468
+extern CAnimGroups_660 gVehicleAnimGroups[]; // 0xcb9468
 // 0x660030
 void Func_660030(void* assoc, void* data) {
     CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)data;
@@ -438,7 +437,7 @@ void Func_660030(void* assoc, void* data) {
     ((CVehicle*)veh)->Func_70d1f0(1);
     if (!(*(int*)&veh->m_driver))
         return;
-    int anim = gVehicleAnimGroups[*(unsigned char*)((*(char **)&veh->m_pHandlingData) + 0xde)].Func_71e250(0x182);
+    int anim = gVehicleAnimGroups[*(unsigned char*)((*(char**)&veh->m_pHandlingData) + 0xde)].Func_71e250(0x182);
     float one = 1.0f;
     veh->ProcessOpenDoor((*(int*)&veh->m_driver), 10, anim, 0x182, *(int*)&one);
 }
@@ -509,9 +508,9 @@ CTaskComplexCarDriveWander::CTaskComplexCarDriveWander(CReferenced* veh, int sty
 // 0x660390
 int CTaskComplexCarDriveWander::GetTaskType() { return 711; }
 
-extern char g_9e0c02;             // 0x9e0c02
-void JoinCarWithRoadSystem(void* veh);      // 0x4314d0
-extern unsigned g_c0fd74_660;         // 0xc0fd74
+extern char g_9e0c02;                  // 0x9e0c02
+void JoinCarWithRoadSystem(void* veh); // 0x4314d0
+extern unsigned g_c0fd74_660;          // 0xc0fd74
 // the driving bytes saved, then (unless 0x9e0c02) the vehicle set to wander: status 3, the speed,
 // the driving style; its +0x428 bit 0x10 set unless +0x42d bit 2
 // 0x6603b0
@@ -547,24 +546,24 @@ int CTaskComplexCarDriveMission::GetTaskType() { return 724; }
 // 0x6605b0
 void CTaskComplexCarDriveMission::SetUpCar() {
     char* q = (char*)this;
-    char* v = (*(char **)&this->field_c);
+    char* v = (*(char**)&this->field_c);
     q[0x1d] = v[0x3b9];
     q[0x1e] = v[0x3ba];
     q[0x1f] = v[0x3d0];
     q[0x20] = 1;
     JoinCarWithRoadSystem(v);
-    v = (*(char **)&this->field_c);
+    v = (*(char**)&this->field_c);
     v[0x36] = (v[0x36] & 7) | 0x18;
-    ((*(char **)&this->field_c))[0x3ba] = q[0x28];
-    ((*(char **)&this->field_c))[0x3d0] = (char)(int)this->field_10;
-    v = (*(char **)&this->field_c);
+    ((*(char**)&this->field_c))[0x3ba] = q[0x28];
+    ((*(char**)&this->field_c))[0x3d0] = (char)(int)this->field_10;
+    v = (*(char**)&this->field_c);
     *(float*)(v + 0x3c8) = (float)*(unsigned char*)(v + 0x3d0);
-    ((*(char **)&this->field_c))[0x3b9] = q[0x18];
-    *(int*)((*(char **)&this->field_c) + 0x41c) = ((intptr_t)this->field_24);
-    *(unsigned*)((*(char **)&this->field_c) + 0x3ac) = g_c0fd74_660;
+    ((*(char**)&this->field_c))[0x3b9] = q[0x18];
+    *(int*)((*(char**)&this->field_c) + 0x41c) = ((intptr_t)this->field_24);
+    *(unsigned*)((*(char**)&this->field_c) + 0x3ac) = g_c0fd74_660;
     if (this->field_24)
-        ((this->field_24))->RegisterReference((void**)((*(char **)&this->field_c) + 0x41c));
-    v = (*(char **)&this->field_c);
+        ((this->field_24))->RegisterReference((void**)((*(char**)&this->field_c) + 0x41c));
+    v = (*(char**)&this->field_c);
     if (!(v[0x42d] & 2))
         v[0x428] |= 0x10;
     else
@@ -659,7 +658,6 @@ CTask* CTaskComplexDriveToPoint::Clone() {
 // 0x661bc0
 CTask* CTaskComplexEnterAnyCarAsDriver::Clone() { return new CTaskComplexEnterAnyCarAsDriver(); }
 
-
 // 0x665280 target: ??_GCTaskComplexLeaveCar@@UAEPAXI@Z
 
 // 0x667d30 target: ??_GCTaskComplexEnterAnyCarAsDriver@@UAEPAXI@Z
@@ -717,8 +715,7 @@ void* CTaskComplexEnterCarAsDriverTimed::ControlSubTask(void* p) {
             field_18.start = g_c0fd74_65f;
             field_18.reset = false;
         }
-        if (field_18.start + field_18.length <= g_c0fd74_65f && m_pSubTask->MakeAbortable(ped, 1, 0)
-            && !(ped->field_46c & 0x100) && !((CVehicle*)field_c)->m_driver) {
+        if (field_18.start + field_18.length <= g_c0fd74_65f && m_pSubTask->MakeAbortable(ped, 1, 0) && !(ped->field_46c & 0x100) && !((CVehicle*)field_c)->m_driver) {
             CTaskSimpleCarSetPedInAsDriver* t = new CTaskSimpleCarSetPedInAsDriver(field_c, 0);
             t->field_18 = 1; // sic: no null check
             return t;
@@ -771,11 +768,9 @@ void* CTaskComplexEnterCarAsPassengerTimed::ControlSubTask(void* p) {
             field_20.start = g_c0fd74_65f;
             field_20.reset = false;
         }
-        if (field_20.start + field_20.length <= g_c0fd74_65f && m_pSubTask->MakeAbortable(ped, 1, 0)
-            && !(ped->field_46c & 0x100)) {
+        if (field_20.start + field_20.length <= g_c0fd74_65f && m_pSubTask->MakeAbortable(ped, 1, 0) && !(ped->field_46c & 0x100)) {
             CVehicle* veh = (CVehicle*)field_c;
-            if ((!field_14 && veh->m_nNumPassengers < veh->m_nMaxPassengers)
-                || !((CVehicle*)field_c)->m_passengers[Func_675900((CVehicle*)field_c, field_14)]) {
+            if ((!field_14 && veh->m_nNumPassengers < veh->m_nMaxPassengers) || !((CVehicle*)field_c)->m_passengers[Func_675900((CVehicle*)field_c, field_14)]) {
                 CTaskSimpleCarSetPedInAsPassenger* t = new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, 0);
                 t->field_1c = 1; // sic: no null check
                 return t;
@@ -836,14 +831,14 @@ void CTaskComplexLeaveCarAsPassengerWait::Func_65ed60(CPed* ped) {
 // 0x65eee0
 CTask* CTaskComplexEnterBoatAsDriver::CreateSubTask(int type) {
     switch (type) {
-    case 0x33e:
-        return new CTaskComplexGoToBoatSteeringWheel(field_c);
-    case 0x32c:
-        return new CTaskSimpleCarSetPedInAsDriver(field_c, 0);
-    case 0x33f:
-        return new CTaskComplexGetOnBoatSeat(field_c);
-    case 0x516:
-        return 0;
+        case 0x33e:
+            return new CTaskComplexGoToBoatSteeringWheel(field_c);
+        case 0x32c:
+            return new CTaskSimpleCarSetPedInAsDriver(field_c, 0);
+        case 0x33f:
+            return new CTaskComplexGetOnBoatSeat(field_c);
+        case 0x516:
+            return 0;
     }
     return 0;
 }
@@ -899,12 +894,12 @@ CTaskComplexLeaveCarAndWander::CTaskComplexLeaveCarAndWander(CReferenced* veh, i
 // 0x65f6d0
 CTask* CTaskComplexLeaveCarAndWander::CreateSubTask(int type) {
     switch (type) {
-    case 0xc8:
-        return new CTaskSimpleNone();
-    case 0x2c0:
-        return new CTaskComplexLeaveCar((intptr_t)field_c, field_10, field_14, field_18, 0);
-    case 0x516:
-        return 0;
+        case 0xc8:
+            return new CTaskSimpleNone();
+        case 0x2c0:
+            return new CTaskComplexLeaveCar((intptr_t)field_c, field_10, field_14, field_18, 0);
+        case 0x516:
+            return 0;
     }
     return 0;
 }
@@ -923,19 +918,19 @@ CTaskComplexLeaveCarAndFlee::CTaskComplexLeaveCarAndFlee(CReferenced* veh, CVect
 // 0x65f8a0
 CTask* CTaskComplexLeaveCarAndFlee::CreateSubTask(int type) {
     switch (type) {
-    case 0x384:
-        return new CTaskSimpleGoToPoint(6, &field_14, 0.5f, false, false);
-    case 0x2c0:
-        return new CTaskComplexLeaveCar((intptr_t)field_c, field_10, field_20, field_24, 1);
-    case 0x38e:
-        if (field_24) {
-            CEntity* veh = (CEntity*)field_c;
-            CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
-            return new CTaskComplexSmartFleePoint(pos, false, g_9484cc, g_8ba79c);
-        }
-        return new CTaskComplexSmartFleePoint(&field_14, false, g_9484cc, g_8ba79c);
-    case 0x516:
-        return 0;
+        case 0x384:
+            return new CTaskSimpleGoToPoint(6, &field_14, 0.5f, false, false);
+        case 0x2c0:
+            return new CTaskComplexLeaveCar((intptr_t)field_c, field_10, field_20, field_24, 1);
+        case 0x38e:
+            if (field_24) {
+                CEntity* veh = (CEntity*)field_c;
+                CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+                return new CTaskComplexSmartFleePoint(pos, false, g_9484cc, g_8ba79c);
+            }
+            return new CTaskComplexSmartFleePoint(&field_14, false, g_9484cc, g_8ba79c);
+        case 0x516:
+            return 0;
     }
     return 0;
 }
@@ -1049,25 +1044,25 @@ bool CTaskComplexShuffleSeats::MakeAbortable(void* a, int b, void* c) {
 CTask* CTaskComplexShuffleSeats::CreateSubTask(int type, CPed* ped) {
     CVehicle* veh = (CVehicle*)field_c;
     switch (type) {
-    case 0x32b:
-        if (veh->m_driver == ped)
-            veh->Func_70b9a0(1);
-        else
+        case 0x32b:
+            if (veh->m_driver == ped)
+                veh->Func_70b9a0(1);
+            else
+                veh->RemovePassenger((char*)ped);
+            return new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, (intptr_t)field_24);
+        case 0x328:
+            return new CTaskSimpleCarShuffle(field_c, field_10, (intptr_t)field_24);
+        case 0x32c:
             veh->RemovePassenger((char*)ped);
-        return new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, (intptr_t)field_24);
-    case 0x328:
-        return new CTaskSimpleCarShuffle(field_c, field_10, (intptr_t)field_24);
-    case 0x32c:
-        veh->RemovePassenger((char*)ped);
-        return new CTaskSimpleCarSetPedInAsDriver(field_c, (intptr_t)field_24);
-    case 0x330: {
-        int door = Func_675820(((intptr_t)ped->field_58c), (intptr_t)ped);
-        return new CTaskSimpleCarSetPedOut((CReferenced*)ped->field_58c, door, true);
-    }
-    case 0x516:
-        if (ped && !(ped->field_46c & 0x100))
-            ped->m_flags |= 1;
-        return 0;
+            return new CTaskSimpleCarSetPedInAsDriver(field_c, (intptr_t)field_24);
+        case 0x330: {
+            int door = Func_675820(((intptr_t)ped->field_58c), (intptr_t)ped);
+            return new CTaskSimpleCarSetPedOut((CReferenced*)ped->field_58c, door, true);
+        }
+        case 0x516:
+            if (ped && !(ped->field_46c & 0x100))
+                ped->m_flags |= 1;
+            return 0;
     }
     return 0;
 }
@@ -1079,50 +1074,50 @@ void* CTaskComplexShuffleSeats::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (field_28) {
         switch (m_pSubTask->GetTaskType()) {
-        case 0x328:
-            return CreateSubTask(0x330, ped);
-        case 0x32b:
-        case 0x32c: {
-            int door = Func_675820(((intptr_t)ped->field_58c), (intptr_t)ped);
-            return new CTaskSimpleCarSetPedOut((CReferenced*)ped->field_58c, door, true);
-        }
-        case 0xc8:
-        case 0x330:
-            break;
-        default:
-            return 0;
+            case 0x328:
+                return CreateSubTask(0x330, ped);
+            case 0x32b:
+            case 0x32c: {
+                int door = Func_675820(((intptr_t)ped->field_58c), (intptr_t)ped);
+                return new CTaskSimpleCarSetPedOut((CReferenced*)ped->field_58c, door, true);
+            }
+            case 0xc8:
+            case 0x330:
+                break;
+            default:
+                return 0;
         }
     } else {
         switch (m_pSubTask->GetTaskType()) {
-        case 0x328: {
-            switch (field_10) {
-            case 8: field_14 = 10; break;
-            case 9: field_14 = 11; break;
-            case 10: field_14 = 8; break;
-            case 11: field_14 = 9; break;
-            }
-            CVehicle* veh = (CVehicle*)field_c;
-            if (field_14 == 10) {
-                if (!veh->m_driver) {
-                    veh->RemovePassenger((char*)ped);
-                    return new CTaskSimpleCarSetPedInAsDriver(field_c, (intptr_t)field_24);
+            case 0x328: {
+                switch (field_10) {
+                    case 8: field_14 = 10; break;
+                    case 9: field_14 = 11; break;
+                    case 10: field_14 = 8; break;
+                    case 11: field_14 = 9; break;
                 }
-            } else if (!((CVehicle*)field_c)->m_passengers[Func_675900(veh, field_14)]) {
-                if (((CVehicle*)field_c)->m_driver == ped)
-                    ((CVehicle*)field_c)->Func_70b9a0(1);
-                else
-                    ((CVehicle*)field_c)->RemovePassenger((char*)ped);
-                return new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, (intptr_t)field_24);
+                CVehicle* veh = (CVehicle*)field_c;
+                if (field_14 == 10) {
+                    if (!veh->m_driver) {
+                        veh->RemovePassenger((char*)ped);
+                        return new CTaskSimpleCarSetPedInAsDriver(field_c, (intptr_t)field_24);
+                    }
+                } else if (!((CVehicle*)field_c)->m_passengers[Func_675900(veh, field_14)]) {
+                    if (((CVehicle*)field_c)->m_driver == ped)
+                        ((CVehicle*)field_c)->Func_70b9a0(1);
+                    else
+                        ((CVehicle*)field_c)->RemovePassenger((char*)ped);
+                    return new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, (intptr_t)field_24);
+                }
+                break;
             }
-            break;
-        }
-        case 0xc8:
-        case 0x32b:
-        case 0x32c:
-        case 0x330:
-            break;
-        default:
-            return 0;
+            case 0xc8:
+            case 0x32b:
+            case 0x32c:
+            case 0x330:
+                break;
+            default:
+                return 0;
         }
     }
     if (ped && !(ped->field_46c & 0x100))
@@ -1261,14 +1256,14 @@ CTask* CTaskComplexDragPedFromCar::Clone() {
 void* CTaskComplexLeaveCarAsPassengerWait::CreateNextSubTask(void* p) {
     void* r = 0;
     switch (m_pSubTask->GetTaskType()) {
-    case 0x2c0:
-        if (field_c != 0) r = CreateSubTask(900, (CPed*)p);
-        break;
-    case 0x2c5:
-    case 900:
-        break;
-    default:
-        break;
+        case 0x2c0:
+            if (field_c != 0) r = CreateSubTask(900, (CPed*)p);
+            break;
+        case 0x2c5:
+        case 900:
+            break;
+        default:
+            break;
     }
     return r;
 }

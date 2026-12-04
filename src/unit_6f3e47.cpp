@@ -26,13 +26,13 @@ public:
     float Func_6f3f00();
     void Func_6f3f40(float a0);
     void Func_6f3f60(float a0);
-    void Func_6f3e80(float a0); // 0x6f3e80
+    void Func_6f3e80(float a0);                                                                                                                                                                                                 // 0x6f3e80
     void Func_6f40c0(float a0, float a1, float a2, float a3, short a4, short a5, short a6, unsigned char a7, unsigned char a8, unsigned char a9, unsigned short a10, unsigned short a11, unsigned char a12, unsigned char a13); // 0x6f40c0
     char pad_0[0x4];
     unsigned char field_4; // +0x4
     char pad_5[0x1];
-    short field_6; // +0x6
-    short field_8; // +0x8
+    short field_6;         // +0x6
+    short field_8;         // +0x8
     unsigned char field_a; // +0xa
     char pad_b[0xf];
     short field_1a; // +0x1a
@@ -95,15 +95,17 @@ void CUnk_6f3e47::Func_6f3f60(float a0) { field_8 = (int)(a0 * 8.0); }
 // 0x6f3e80
 void CUnk_6f3e47::Func_6f3e80(float a0) { field_a = (unsigned char)(int)(a0 * 40.7436637878418); }
 
-
 // 15 (id, name) pairs and their count (object at 0xca8978; the count is 0xca8a68, cleared by 0x6f45e0)
 class CIdNameList_6f3 {
 public:
-    struct Entry { int id; char name[12]; };
+    struct Entry {
+        int id;
+        char name[12];
+    };
     int Find(int id, char* out);
     void Add(int id, const char* name);
-    Entry entries[15]; // +0x0
-    int count;         // +0xf0
+    Entry entries[15];             // +0x0
+    int count;                     // +0xf0
     void Func_6f4040(int param_2); // 0x6f4040: remove entry param_2 (last entry moves into its slot)
 };
 
@@ -133,12 +135,20 @@ void CIdNameList_6f3::Add(int id, const char* name) {
 // 0x6f40a0
 void CUnk_6f3e47::Func_6f40a0() { field_1a = 0; }
 
-struct CRec_ca8978 { int id; char used; char pad[0xb]; };   // 0x10 bytes
-struct CRec_ca8a80 { char pad[0xd]; char used; char pad2[0x12]; }; // 0x20 bytes
-extern int  gNumCarGenerators; // 0xca8974
-extern char g_ca8971_6f4; // 0xca8971
-extern char g_ca8970_6f4; // 0xca8970
-extern int  g_ca8a68_6f4; // 0xca8a68
+struct CRec_ca8978 {
+    int id;
+    char used;
+    char pad[0xb];
+}; // 0x10 bytes
+struct CRec_ca8a80 {
+    char pad[0xd];
+    char used;
+    char pad2[0x12];
+}; // 0x20 bytes
+extern int gNumCarGenerators;         // 0xca8974
+extern char g_ca8971_6f4;             // 0xca8971
+extern char g_ca8970_6f4;             // 0xca8970
+extern int g_ca8a68_6f4;              // 0xca8a68
 extern CRec_ca8978 gRecs_ca8978[15];  // 0xca8978
 extern CRec_ca8a80 gRecs_ca8a80[500]; // 0xca8a80
 // Car generators (0x20 each at 0xca8a70, 500): model +0, colours +2/+3, position * 8 +4..+8, angle
@@ -164,19 +174,22 @@ struct CCarGenerator_6f4 {
 };
 extern CCarGenerator_6f4 gCarGenerators[500]; // 0xca8a70
 extern int gNumCarGenerators;                 // 0xca8974
-extern int gTimeInMs_6f4;                            // 0xc0fd74
+extern int gTimeInMs_6f4;                     // 0xc0fd74
 
-struct CModelInfo_6f4 { char pad[0x3c]; int type; }; // +0x3c: 5 for the generator's check below
-extern CModelInfo_6f4* gModelInfos_6f4[]; // 0xb12818
-extern unsigned char gPlayerIndex;    // 0xc100bc
-extern float g_bfc53c;                // 0xbfc53c (camera range scale)
-extern int gCurrArea;                 // 0xbffbe4
-extern unsigned char gGeneratorsForced_ca8970;     // 0xca8970 (counts down per Process pass)
-CVector* FindPlayerCoors_560f20(int player); // 0x560f20
-CVector* FindPlayerSpeed(int player);     // 0x560d60
-void* Func_560e30(int player);        // 0x560e30
-bool Func_73e3d0_6f4(CVector p, float r); // 0x73e3d0
-extern CCamera gCamera;           // 0xbfc448
+struct CModelInfo_6f4 {
+    char pad[0x3c];
+    int type;
+}; // +0x3c: 5 for the generator's check below
+extern CModelInfo_6f4* gModelInfos_6f4[];      // 0xb12818
+extern unsigned char gPlayerIndex;             // 0xc100bc
+extern float g_bfc53c;                         // 0xbfc53c (camera range scale)
+extern int gCurrArea;                          // 0xbffbe4
+extern unsigned char gGeneratorsForced_ca8970; // 0xca8970 (counts down per Process pass)
+CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
+CVector* FindPlayerSpeed(int player);          // 0x560d60
+void* Func_560e30(int player);                 // 0x560e30
+bool Func_73e3d0_6f4(CVector p, float r);      // 0x73e3d0
+extern CCamera gCamera;                        // 0xbfc448
 
 // whether the generator may create its vehicle now: player in range (and not looking at a vehicle
 // model's spot), area matches (z >= 950 = interior), and the player not heading towards it when near
@@ -234,8 +247,8 @@ bool CCarGenerator_6f4::Func_6f41c0() {
 // a parked car generator in the first free slot (angle in degrees); its index or -1
 // 0x6f4420
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2,
-                           unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
-                           unsigned short maxDelay, unsigned char ipl, unsigned char flag2) {
+                    unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
+                    unsigned short maxDelay, unsigned char ipl, unsigned char flag2) {
     if (model != -1 && (model < 400 || model > 0x276))
         return -1;
     for (int i = 0; i < 500; i++) {
@@ -296,11 +309,17 @@ void CCarGenerator_6f4::SwitchOn() {
     timer = gTimeInMs_6f4 + 4;
 }
 
-struct CColModel_6f4 { float minX, minY, minZ, maxX, maxY, maxZ; float cx, cy, cz, radius; }; // bounds +0x0..+0x24
-struct CModelInfoCol_6f4 { char pad[0x14]; CColModel_6f4* col; }; // +0x14
+struct CColModel_6f4 {
+    float minX, minY, minZ, maxX, maxY, maxZ;
+    float cx, cy, cz, radius;
+}; // bounds +0x0..+0x24
+struct CModelInfoCol_6f4 {
+    char pad[0x14];
+    CColModel_6f4* col;
+}; // +0x14
 extern CModelInfoCol_6f4* gModelInfosCol_6f4[]; // 0xb12818
 void FindObjectsInRange(CVector* pos, float radius, bool a2, short* count, short max, char** out,
-                                   bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
+                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 static inline CVector* EntityPos_6f4(char* e) {
     char* m = *(char**)(e + 0x14);
     return m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
@@ -342,39 +361,57 @@ bool CCarGenerator_6f4::Func_6f4650(int modelId) {
 
 // ---- 0x6f4810: creates the generator's vehicle (callees by address, layouts by offset)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
-float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-extern int gTimeMs_6f4; // 0xc0fd74
-extern ObjectPool<char[0xa18]>* gVehiclePool; // 0xc018ac
-extern unsigned char gStreamingLoaded[][0x14];  // 0x95c8b0 (+0 == 1: loaded)
-extern unsigned char gClockHours;           // 0xbfd4c7
-extern int gNumParkedCars_9e0be0;               // 0x9e0be0
-extern char g_95d5d0_6f4;                       // 0x95d5d0
-extern CIdNameList_6f3 gGenPlateNames_ca8978;   // 0xca8978
-struct CModelInfoV_6f4 { char pad[0x14]; float* col; char pad_18[0xc]; void* txd; char pad_28[0x14]; int vehType; char pad_40[0xd]; char cls; }; // +0x14 +0x24 +0x3c +0x4d
-extern CModelInfoV_6f4* gModelInfosV_6f4[];      // 0xb12818
-struct CPopCycle_6f4 { int ChooseCarModel(int a, int b); }; // 0x62f680
-extern CPopCycle_6f4 gAppropriateCars;          // 0xc9bd50
-int GetZoneInfo(CVector* p, int a);         // 0x585e90
-void RequestModel(int id, int flags);       // 0x408b00
-bool IsBoatModel(int model);                // 0x4cfad0
+float* FindPlayerCoors_560ce0(float* out, int player);                                        // 0x560ce0
+extern int gTimeMs_6f4;                                                                       // 0xc0fd74
+extern ObjectPool<char[0xa18]>* gVehiclePool;                                                 // 0xc018ac
+extern unsigned char gStreamingLoaded[][0x14];                                                // 0x95c8b0 (+0 == 1: loaded)
+extern unsigned char gClockHours;                                                             // 0xbfd4c7
+extern int gNumParkedCars_9e0be0;                                                             // 0x9e0be0
+extern char g_95d5d0_6f4;                                                                     // 0x95d5d0
+extern CIdNameList_6f3 gGenPlateNames_ca8978;                                                 // 0xca8978
+struct CModelInfoV_6f4 {
+    char pad[0x14];
+    float* col;
+    char pad_18[0xc];
+    void* txd;
+    char pad_28[0x14];
+    int vehType;
+    char pad_40[0xd];
+    char cls;
+}; // +0x14 +0x24 +0x3c +0x4d
+extern CModelInfoV_6f4* gModelInfosV_6f4[]; // 0xb12818
+struct CPopCycle_6f4 {
+    int ChooseCarModel(int a, int b);
+}; // 0x62f680
+extern CPopCycle_6f4 gAppropriateCars; // 0xc9bd50
+int GetZoneInfo(CVector* p, int a);    // 0x585e90
+void RequestModel(int id, int flags);  // 0x408b00
+bool IsBoatModel(int model);           // 0x4cfad0
 bool ProcessVerticalLine(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
-                             bool o, bool d, bool a9, int* a10); // 0x5807f0
-void* VehicleNew(unsigned size);            // 0x71d270
-float FindGroundZFor2DCoord(float x, float y);        // 0x5829f0
-struct CNodeAddr_6f4 { CNodeAddr_6f4() {} unsigned short area, node; }; // returned through a hidden pointer
-struct CPaths_6f4 { CNodeAddr_6f4 FindNodeClosestToCoors(CVector p, unsigned char type, float r, bool a, bool b, bool c, bool d, bool e); }; // 0x453020
-extern CPaths_6f4 gPaths;                // 0x9e6a90
-extern char* gPathNodes[];               // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
-extern CNodeAddr_6f4* gPathLinks[];      // 0x9e74d4
-void WorldAdd(char* e);                     // 0x57c410
+                         bool o, bool d, bool a9, int* a10); // 0x5807f0
+void* VehicleNew(unsigned size);                             // 0x71d270
+float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
+struct CNodeAddr_6f4 {
+    CNodeAddr_6f4() {}
+    unsigned short area, node;
+}; // returned through a hidden pointer
+struct CPaths_6f4 {
+    CNodeAddr_6f4 FindNodeClosestToCoors(CVector p, unsigned char type, float r, bool a, bool b, bool c, bool d, bool e);
+}; // 0x453020
+extern CPaths_6f4 gPaths;                                             // 0x9e6a90
+extern char* gPathNodes[];                                            // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
+extern CNodeAddr_6f4* gPathLinks[];                                   // 0x9e74d4
+void WorldAdd(char* e);                                               // 0x57c410
 void SetUpCarOccupants(char* veh, int a, int b, int c, int d, int e); // 0x422980
-char* AddPed(int type, int model, CVector* p, int a); // 0x6301e0
-struct CObj_b08648_6f4 { void Func_4756e0(char* ped, char a, int unused); }; // 0x4756e0 (third argument not read)
-extern CObj_b08648_6f4 gBrains;         // 0xb08648
-extern unsigned gStaticGuard_cac900;            // 0xcac900
-extern CVector gStaticOffs_cac8f4;              // 0xcac8f4
+char* AddPed(int type, int model, CVector* p, int a);                 // 0x6301e0
+struct CObj_b08648_6f4 {
+    void Func_4756e0(char* ped, char a, int unused);
+}; // 0x4756e0 (third argument not read)
+extern CObj_b08648_6f4 gBrains;             // 0xb08648
+extern unsigned gStaticGuard_cac900;        // 0xcac900
+extern CVector gStaticOffs_cac8f4;          // 0xcac8f4
 int RandomRange(int lo, int hi);            // 0x407320
-void SetClumpPluginInt(void* clump, int a);     // 0x767200
+void SetClumpPluginInt(void* clump, int a); // 0x767200
 
 // 0x6f4810
 void CCarGenerator_6f4::Func_6f4810() {
@@ -426,20 +463,20 @@ void CCarGenerator_6f4::Func_6f4810() {
     if (IsBoatModel(mi) || mi == 0x1cc || mi == 0x1bf || mi == 0x1a1) {
         char* mem;
         switch (gModelInfosV_6f4[mi]->vehType) {
-        case 3:
-            mem = (char*)VehicleNew(0xa18);
-            v = mem ? ((CVehCtor*)mem)->Ctor3(mi, 3) : 0;
-            break;
-        case 4:
-            mem = (char*)VehicleNew(0xa04);
-            v = mem ? ((CVehCtor*)mem)->Ctor4(mi, 3) : 0;
-            break;
-        case 5:
-            mem = (char*)VehicleNew(0x7e8);
-            v = mem ? ((CVehCtor*)mem)->Ctor5(mi, 3) : 0;
-            break;
-        default:
-            gta_missing_at(0x6f4d30, "car generator: boat-path vehicle of another type (uninitialised in the original)");
+            case 3:
+                mem = (char*)VehicleNew(0xa18);
+                v = mem ? ((CVehCtor*)mem)->Ctor3(mi, 3) : 0;
+                break;
+            case 4:
+                mem = (char*)VehicleNew(0xa04);
+                v = mem ? ((CVehCtor*)mem)->Ctor4(mi, 3) : 0;
+                break;
+            case 5:
+                mem = (char*)VehicleNew(0x7e8);
+                v = mem ? ((CVehCtor*)mem)->Ctor5(mi, 3) : 0;
+                break;
+            default:
+                gta_missing_at(0x6f4d30, "car generator: boat-path vehicle of another type (uninitialised in the original)");
         }
         z = (float)(this->z * 0.125);
         if (z <= -100.0)
@@ -462,44 +499,44 @@ void CCarGenerator_6f4::Func_6f4810() {
             ((CVehMI*)gModelInfosV_6f4[mi])->SetPlateText(name);
         char* mem;
         switch (gModelInfosV_6f4[mi]->vehType) {
-        case 1:
-            mem = (char*)VehicleNew(0x99c);
-            v = mem ? ((CVehCtor*)mem)->Ctor1(mi, 3) : 0;
-            break;
-        case 2:
-            mem = (char*)VehicleNew(0x9bc);
-            v = mem ? ((CVehCtor*)mem)->Ctor2(mi, 3) : 0;
-            break;
-        case 3:
-            mem = (char*)VehicleNew(0xa18);
-            v = mem ? ((CVehCtor*)mem)->Ctor3(mi, 3) : 0;
-            break;
-        case 4:
-            mem = (char*)VehicleNew(0xa04);
-            v = mem ? ((CVehCtor*)mem)->Ctor4(mi, 3) : 0;
-            break;
-        case 6:
-            mem = (char*)VehicleNew(0x6ac);
-            v = mem ? ((CVehCtor*)mem)->Ctor6(mi, 3) : 0;
-            break;
-        case 9:
-            mem = (char*)VehicleNew(0x814);
-            v = mem ? ((CVehCtor*)mem)->Ctor9(mi, 3) : 0;
-            v[0x614] |= 0x10; // sic: also when the pool was full
-            break;
-        case 10:
-            mem = (char*)VehicleNew(0x838);
-            v = mem ? ((CVehCtor*)mem)->Ctor10(mi, 3) : 0;
-            v[0x614] |= 0x10; // sic
-            break;
-        case 11:
-            mem = (char*)VehicleNew(0x9f4);
-            v = mem ? ((CVehCtor*)mem)->Ctor11(mi, 3) : 0;
-            break;
-        default:
-            mem = (char*)VehicleNew(0x988);
-            v = mem ? ((CVehCtor*)mem)->CtorDefault(mi, 3, true) : 0;
-            break;
+            case 1:
+                mem = (char*)VehicleNew(0x99c);
+                v = mem ? ((CVehCtor*)mem)->Ctor1(mi, 3) : 0;
+                break;
+            case 2:
+                mem = (char*)VehicleNew(0x9bc);
+                v = mem ? ((CVehCtor*)mem)->Ctor2(mi, 3) : 0;
+                break;
+            case 3:
+                mem = (char*)VehicleNew(0xa18);
+                v = mem ? ((CVehCtor*)mem)->Ctor3(mi, 3) : 0;
+                break;
+            case 4:
+                mem = (char*)VehicleNew(0xa04);
+                v = mem ? ((CVehCtor*)mem)->Ctor4(mi, 3) : 0;
+                break;
+            case 6:
+                mem = (char*)VehicleNew(0x6ac);
+                v = mem ? ((CVehCtor*)mem)->Ctor6(mi, 3) : 0;
+                break;
+            case 9:
+                mem = (char*)VehicleNew(0x814);
+                v = mem ? ((CVehCtor*)mem)->Ctor9(mi, 3) : 0;
+                v[0x614] |= 0x10; // sic: also when the pool was full
+                break;
+            case 10:
+                mem = (char*)VehicleNew(0x838);
+                v = mem ? ((CVehCtor*)mem)->Ctor10(mi, 3) : 0;
+                v[0x614] |= 0x10; // sic
+                break;
+            case 11:
+                mem = (char*)VehicleNew(0x9f4);
+                v = mem ? ((CVehCtor*)mem)->Ctor11(mi, 3) : 0;
+                break;
+            default:
+                mem = (char*)VehicleNew(0x988);
+                v = mem ? ((CVehCtor*)mem)->CtorDefault(mi, 3, true) : 0;
+                break;
         }
         ((CVehicle*)v)->Func_546c30();
         v[0x4a8] &= 0xe7;
@@ -507,7 +544,7 @@ void CCarGenerator_6f4::Func_6f4810() {
         ((CVehicle*)v)->Func_70ab00(cp[0x25]);
     }
     CVehicle* vh = (CVehicle*)v; // typed view (v is assigned per vehicle subclass above)
-    (*(void (__thiscall**)(void*, int))(*(char**)((char*)vh) + 0x10))(((char*)vh), 0);
+    (*(void(__thiscall**)(void*, int))(*(char**)((char*)vh) + 0x10))(((char*)vh), 0);
     ((char*)vh)[0x428] &= 0xef;
     float h = (vh)->Func_546c30();
     h = h + z;
@@ -518,7 +555,7 @@ void CCarGenerator_6f4::Func_6f4810() {
     ((char*)vh)[0x42a] ^= ((flags >> 2) ^ ((char*)vh)[0x42a]) & 2;
     int join = -1;
     if (!night && (vh->m_modelIndex == 0x213 || vh->m_modelIndex == 0x214)) {
-        CVector* p = (*(char **)&vh->m_matrix) ? (CVector*)((*(char **)&vh->m_matrix) + 0x30) : (CVector*)(((char*)vh) + 4);
+        CVector* p = (*(char**)&vh->m_matrix) ? (CVector*)((*(char**)&vh->m_matrix) + 0x30) : (CVector*)(((char*)vh) + 4);
         CNodeAddr_6f4 n = gPaths.FindNodeClosestToCoors(*p, 0, 20.0f, false, false, false, false, true);
         if (n.area != 0xffff) {
             char* node = gPathNodes[n.area] + n.node * 0x1c;
@@ -543,7 +580,7 @@ void CCarGenerator_6f4::Func_6f4810() {
     if (join != -1)
         SetUpCarOccupants(((char*)vh), join, 0, 0, 0, 99);
     if (mi == 0x24c && model == 0x24c && g_95d5d0_6f4 == 1) {
-        float* m = (*(float **)&vh->m_matrix);
+        float* m = (*(float**)&vh->m_matrix);
         CVector r;
         r.x = m[0] * 3.0;
         r.y = m[1] * 3.0;
@@ -577,19 +614,17 @@ void CCarGenerator_6f4::Func_6f4810() {
         colour2 = ((char*)vh)[0x435];
     }
     SetClumpPluginInt(vh->m_rwObject, 0);
-    int idx = (char(*)[0xa18])((char*)vh) - gVehiclePool->objects;
+    int idx = (char (*)[0xa18])((char*)vh) - gVehiclePool->objects;
     vehicle = (short)(*(unsigned char*)&gVehiclePool->flags[idx] + (idx << 8));
     if (count < -1) // sic: count is unsigned, never true
         count--;
     timer = gTimeMs_6f4 + 4;
 }
 
-
-
 extern ObjectPool<char[0xa18]>* gVehiclePool; // 0xc018ac
 extern char g_bd6f3e;                         // 0xbd6f3e
-extern char g_abaa48;                      // 0xabaa48
-extern unsigned char gGenPass_ca8971;             // 0xca8971 (which quarter of the generators runs)
+extern char g_abaa48;                         // 0xabaa48
+extern unsigned char gGenPass_ca8971;         // 0xca8971 (which quarter of the generators runs)
 // creates the vehicle when due and allowed; once the player has taken it over (status 0), the next
 // attempt is a minute later
 // 0x6f51a0
@@ -641,7 +676,6 @@ bool Func_6f52f0() { return false; }
 // 0x6f5300
 bool Func_6f5300() { return false; }
 
-
 // 0x6f53d0
 void CUnk_6f53d0::Reset() {
     field_4 = 0;
@@ -676,10 +710,10 @@ void CUnk_6f3e47_2::Func_6f54c0(int a0, char a1) {
 // 0x6f54e0
 void CUnk_6f53d0::Func_6f54e0(int door, int state) {
     switch (door) {
-    case 10: field_5[6] = (unsigned char)state; break;
-    case 8: field_5[7] = (unsigned char)state; break;
-    case 11: field_5[8] = (unsigned char)state; break;
-    case 9: field_5[9] = (unsigned char)state; break;
+        case 10: field_5[6] = (unsigned char)state; break;
+        case 8: field_5[7] = (unsigned char)state; break;
+        case 11: field_5[8] = (unsigned char)state; break;
+        case 9: field_5[9] = (unsigned char)state; break;
     }
 }
 
@@ -693,11 +727,11 @@ int CUnk_6f53d0::Func_6f5530(int door) {
 // 0x6f5550
 int CUnk_6f53d0::Func_6f5550(int door) {
     switch (door) {
-    case 10: return field_5[6];
-    case 8: return field_5[7];
-    case 11: return field_5[8];
-    case 9: return field_5[9];
-    default: return 4;
+        case 10: return field_5[6];
+        case 8: return field_5[7];
+        case 11: return field_5[8];
+        case 9: return field_5[9];
+        default: return 4;
     }
 }
 
@@ -712,9 +746,9 @@ void CUnk_6f53d0::Func_6f55a0(int state) {
 // 0x6f55c0
 int CUnk_6f3e47::Func_6f55c0() { return field_4; }
 
-extern float gTimeStep; // 0xc0fd50
-extern char g_bfc485; // 0xbfc485
-extern float gDoorMaxSpeed_6f5; // 0x94a6b4
+extern float gTimeStep;              // 0xc0fd50
+extern char g_bfc485;                // 0xbfc485
+extern float gDoorMaxSpeed_6f5;      // 0x94a6b4
 extern float gDoorOpenThreshold_6f5; // 0x94a6e0
 void gta_missing_at(unsigned address, const char* reason);
 
@@ -725,7 +759,7 @@ struct CDoorSwing_6f5 {
     char pad_0[0x8];
     unsigned short field_8; // +0x8
     char pad_a[0xa];
-    float field_14;       // +0x14
+    float field_14; // +0x14
 };
 
 // 0x6f5ab0
@@ -756,12 +790,12 @@ bool CDoorSwing_6f5::Func_6f5ab0(CAutomobile* automobile, CVector* previousMove,
 
     CVector direction = {0.0f, 0.0f, 0.0f};
     switch (flags & 0xf) {
-    case 0: direction.x = 1.0f; break;
-    case 1: direction.y = 1.0f; break;
-    case 2: direction.z = 1.0f; break;
-    case 3: direction.x = -1.0f; break;
-    case 4: direction.y = -1.0f; break;
-    case 5: direction.z = -1.0f; break;
+        case 0: direction.x = 1.0f; break;
+        case 1: direction.y = 1.0f; break;
+        case 2: direction.z = 1.0f; break;
+        case 3: direction.x = -1.0f; break;
+        case 4: direction.y = -1.0f; break;
+        case 5: direction.z = -1.0f; break;
     }
     float sine = (float)sin((double)angle);
     float cosine = (float)cos((double)angle);
@@ -854,9 +888,9 @@ bool CDoorSwing_6f5::Func_6f5ff0(CAutomobile* automobile, CVector* previousMove,
     if (directionFlag <= 5) {
         CVector direction;
         switch (directionFlag % 3) {
-        case 0: direction = automobile->m_matrix->right; break;
-        case 1: direction = automobile->m_matrix->up; break;
-        default: direction = automobile->m_matrix->at; break;
+            case 0: direction = automobile->m_matrix->right; break;
+            case 1: direction = automobile->m_matrix->up; break;
+            default: direction = automobile->m_matrix->at; break;
         }
         if (directionFlag >= 3) {
             direction = -1.0f * direction;
@@ -929,25 +963,27 @@ struct CTransmission_70a230 {
 
 // ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-struct CMatrixCopy_6f8 { void Copy(void* m); };            // 0x5b1e10
+struct CMatrixCopy_6f8 {
+    void Copy(void* m);
+}; // 0x5b1e10
 struct CFloat_6f8 {
-    void Func_6f6fe0(char* e, float buoyancy);              // 0x6f6fe0
+    void Func_6f6fe0(char* e, float buoyancy);                         // 0x6f6fe0
     void Func_6f78a0(char* e, CVector p, CVector n, CVector v, int a); // 0x6f78a0 (ret 0x2c: 11 stack dwords)
-    void Func_6f7eb0(char* e);                              // 0x6f7eb0
-    bool Func_6f6b60(char* e, CVector* force, CVector* torque); // 0x6f6b60
+    void Func_6f7eb0(char* e);                                         // 0x6f7eb0
+    bool Func_6f6b60(char* e, CVector* force, CVector* torque);        // 0x6f6b60
     bool Process(char* e, float buoyancy, CVector* force, CVector* torque);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x6c];
-    float field_6c;       // +0x6c
+    float field_6c; // +0x6c
     char pad_70[0x4c];
-    float field_bc;       // +0xbc
-    float field_c0;       // +0xc0
-    float field_c4;       // +0xc4
-    float field_c8;       // +0xc8
+    float field_bc; // +0xbc
+    float field_c0; // +0xc0
+    float field_c4; // +0xc4
+    float field_c8; // +0xc8
 };
 extern double gDraft__DAT_008a1de8; // 0x8a1de8
 extern double gDraft__DAT_008a1dd8; // 0x8a1dd8
-extern float gDraft__DAT_008a1f90; // 0x8a1f90
+extern float gDraft__DAT_008a1f90;  // 0x8a1f90
 extern double gDraft__DAT_008a2270; // 0x8a2270
 // 0x6f6b60
 bool CFloat_6f8::Func_6f6b60(char* e, CVector* force, CVector* torque) {
@@ -1023,7 +1059,6 @@ bool CFloat_6f8::Process(char* e, float buoyancy, CVector* force, CVector* torqu
         return true;
     return r != 0.0f;
 }
-
 
 // index of `word` in a table of `count` fixed-width names (count if absent)
 // 0x6f8470
@@ -1147,22 +1182,22 @@ bool Func_6f89f0(short a0) { return a0 == 19; }
 extern float g_94a640; // 0x94a640
 // 0x89c620 target: ??__Eg_ca8964@@YAXXZ
 float g_ca8964 = g_94a640 * 10.0; // 0xca8964
-extern float gWakeLifetime; // 0x94a624
+extern float gWakeLifetime;       // 0x94a624
 // 0x89c640 target: ??__Eg_ca8968@@YAXXZ
 float g_ca8968 = 1.2000000476837158 / gWakeLifetime; // 0xca8968
-extern float g_94a668; // 0x94a668
+extern float g_94a668;                               // 0x94a668
 // 0x89c660 target: ??__Eg_cac8f0@@YAXXZ
 float g_cac8f0 = g_94a668 * 10.0; // 0xcac8f0
-extern float g_94a67c; // 0x94a67c
+extern float g_94a67c;            // 0x94a67c
 // 0x89c680 target: ??__Eg_cac904@@YAXXZ
 float g_cac904 = g_94a67c * 10.0; // 0xcac904
-extern float g_94a6ac; // 0x94a6ac
+extern float g_94a6ac;            // 0x94a6ac
 // 0x89c6a0 target: ??__Eg_cac908@@YAXXZ
 float g_cac908 = g_94a6ac * 10.0; // 0xcac908
-extern float g_94a6d8; // 0x94a6d8
+extern float g_94a6d8;            // 0x94a6d8
 // 0x89c6c0 target: ??__Eg_cac90c@@YAXXZ
 float g_cac90c = g_94a6d8 * 10.0; // 0xcac90c
-extern float g_94a7b8; // 0x94a7b8
+extern float g_94a7b8;            // 0x94a7b8
 // 0x89c6e0 target: ??__Eg_cac930@@YAXXZ
 float g_cac930 = g_94a7b8 * 10.0; // 0xcac930
 
@@ -1170,8 +1205,6 @@ float g_cac930 = g_94a7b8 * 10.0; // 0xcac930
 // 0x89c700 target: ??__Eg_cac944@@YAXXZ
 // 0x89de70 target: ??__Fg_cac944@@YAXXZ
 CStatic_d5b1130 g_cac944; // 0xcac944
-
-
 
 // Field offsets follow the original object layout.
 class CBulkView_6f3e47 {
@@ -1183,21 +1216,21 @@ void CIdNameList_6f3::Func_6f4040(int param_2) {
     int param_1 = (int)this;
     int iVar1;
     int iVar2;
-    unsigned int *puVar3;
+    unsigned int* puVar3;
 
     if ((-1 < param_2) && (this->count != 0)) {
-      puVar3 = (unsigned int *)(param_2 * 0x10 + param_1);
-      *puVar3 = 0xffffffff;
-      *(unsigned char *)(puVar3 + 1) = 0;
-      iVar2 = this->count;
-      if (param_2 < iVar2 + -1) {
-        iVar1 = param_1 + -0x10 + iVar2 * 0x10;
-        *puVar3 = *(unsigned int *)(param_1 + -0x10 + iVar2 * 0x10);
-        puVar3[1] = *(unsigned int *)(iVar1 + 4);
-        puVar3[2] = *(unsigned int *)(iVar1 + 8);
-        puVar3[3] = *(unsigned int *)(iVar1 + 0xc);
-      }
-      this->count = this->count + -1;
+        puVar3 = (unsigned int*)(param_2 * 0x10 + param_1);
+        *puVar3 = 0xffffffff;
+        *(unsigned char*)(puVar3 + 1) = 0;
+        iVar2 = this->count;
+        if (param_2 < iVar2 + -1) {
+            iVar1 = param_1 + -0x10 + iVar2 * 0x10;
+            *puVar3 = *(unsigned int*)(param_1 + -0x10 + iVar2 * 0x10);
+            puVar3[1] = *(unsigned int*)(iVar1 + 4);
+            puVar3[2] = *(unsigned int*)(iVar1 + 8);
+            puVar3[3] = *(unsigned int*)(iVar1 + 0xc);
+        }
+        this->count = this->count + -1;
     }
     return;
 }
@@ -1206,8 +1239,8 @@ void CIdNameList_6f3::Func_6f4040(int param_2) {
 void CDamageManager::Func_6f53f0(char param_2, int param_3) {
     int param_1 = (int)this;
     this->m_nLightsStatus =
-         ~(3 << (param_2 * '\x02' & 0x1fU)) & this->m_nLightsStatus |
-         param_3 << (param_2 * '\x02' & 0x1fU);
+        ~(3 << (param_2 * '\x02' & 0x1fU)) & this->m_nLightsStatus |
+        param_3 << (param_2 * '\x02' & 0x1fU);
     return;
 }
 
@@ -1215,8 +1248,8 @@ void CDamageManager::Func_6f53f0(char param_2, int param_3) {
 void CDamageManager::Func_6f5440(char param_2, int param_3) {
     int param_1 = (int)this;
     this->m_nPanelsStatus =
-         ~(0xf << (param_2 * '\x04' & 0x1fU)) & this->m_nPanelsStatus |
-         param_3 << (param_2 * '\x04' & 0x1fU);
+        ~(0xf << (param_2 * '\x04' & 0x1fU)) & this->m_nPanelsStatus |
+        param_3 << (param_2 * '\x04' & 0x1fU);
     return;
 }
 
@@ -1227,7 +1260,7 @@ void CDamageManager::Func_6f55d0(char param_2, int param_3) {
 
     bVar1 = (param_2 + -0xc) * '\x02';
     this->m_nPanelsStatus =
-         ~(3 << (bVar1 & 0x1f)) & this->m_nPanelsStatus | param_3 << (bVar1 & 0x1f);
+        ~(3 << (bVar1 & 0x1f)) & this->m_nPanelsStatus | param_3 << (bVar1 & 0x1f);
     return;
 }
 
@@ -1239,8 +1272,8 @@ unsigned int CDamageManager::Func_6f5600(char param_2) {
 
 // 0x6f6470
 void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float param_4) {
-    unsigned short *param_1 = (unsigned short *)this;
-    (*(unsigned int*)&this->field_2) = *(unsigned int *)&param_4;
+    unsigned short* param_1 = (unsigned short*)this;
+    (*(unsigned int*)&this->field_2) = *(unsigned int*)&param_4;
     *param_1 = param_2;
     param_1[1] = param_3;
     (*(unsigned int*)&this->field_4) = 0;
@@ -1252,7 +1285,7 @@ void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float p
     return;
 }
 
-void BulkCall_5b3260(float *, float *, float *); // 0x5b3260
+void BulkCall_5b3260(float*, float*, float*); // 0x5b3260
 
 // Field offsets follow the original object layout.
 class CBulkCallView_6f3e47 {
@@ -1277,20 +1310,20 @@ unsigned int CTypedBulkView_6f3e47::Func_6f84d0() {
     return param_1;
 }
 
-bool NextBulkCall_725b30(float, float, float, float *, bool, void *); // 0x725b30
+bool NextBulkCall_725b30(float, float, float, float*, bool, void*); // 0x725b30
 class CNextBulkCall_6f6270 {
 public:
     void Call(float); // 0x6f6270
 };
-unsigned int NextBulkCall_853e0c(); // 0x853e0c
-void * NextBulkCall_5b3260(float *, float *, float *); // 0x5b3260
+unsigned int NextBulkCall_853e0c();                // 0x853e0c
+void* NextBulkCall_5b3260(float*, float*, float*); // 0x5b3260
 
 // Field offsets follow the original object layout.
 class CNextBulkView_6f3e47 {
 public:
     unsigned int Func_6f5620(unsigned char param_2, int param_3);
-    void Func_6f6c60(int param_2, int param_3, unsigned int *param_4);
-    void Func_6f6d20(int param_2, int param_3, unsigned int *param_4, unsigned int param_5);
+    void Func_6f6c60(int param_2, int param_3, unsigned int* param_4);
+    void Func_6f6d20(int param_2, int param_3, unsigned int* param_4, unsigned int param_5);
 };
 
 // 0x6f5620
@@ -1301,25 +1334,25 @@ unsigned int CNextBulkView_6f3e47::Func_6f5620(unsigned char param_2, int param_
     unsigned int uVar3;
 
     uVar3 = (unsigned int)param_2;
-    if ((uVar3 < 6) && (cVar2 = *(char *)(uVar3 + 9 + param_1), cVar2 != '\x04')) {
-      switch(cVar2) {
-      case '\0':
-      case '\x01':
-        ((CNextBulkCall_6f6270*)((void *)(param_3 + (uVar3 * 3 + 0xb7) * 8)))->Call((float)(0.0));
-        *(unsigned char *)(uVar3 + 9 + param_1) = 2;
-        return 1;
-      case '\x02':
-        *(unsigned char *)(uVar3 + 9 + param_1) = 3;
-        return 1;
-      case '\x03':
-        uVar1 = NextBulkCall_853e0c();
-        if ((uVar1 & 7) != 0) {
-          return 0;
+    if ((uVar3 < 6) && (cVar2 = *(char*)(uVar3 + 9 + param_1), cVar2 != '\x04')) {
+        switch (cVar2) {
+            case '\0':
+            case '\x01':
+                ((CNextBulkCall_6f6270*)((void*)(param_3 + (uVar3 * 3 + 0xb7) * 8)))->Call((float)(0.0));
+                *(unsigned char*)(uVar3 + 9 + param_1) = 2;
+                return 1;
+            case '\x02':
+                *(unsigned char*)(uVar3 + 9 + param_1) = 3;
+                return 1;
+            case '\x03':
+                uVar1 = NextBulkCall_853e0c();
+                if ((uVar1 & 7) != 0) {
+                    return 0;
+                }
+                cVar2 = '\x04';
         }
-        cVar2 = '\x04';
-      }
-      *(char *)(uVar3 + 9 + param_1) = cVar2;
-      return 1;
+        *(char*)(uVar3 + 9 + param_1) = cVar2;
+        return 1;
     }
     return 0;
 }
@@ -1329,17 +1362,17 @@ unsigned int Func_6f59e0(unsigned int param_1) {
     unsigned int uVar1;
 
     uVar1 = 0xffffffff;
-    switch(param_1) {
-    case 0:
-      return 0xf;
-    case 1:
-      return 0xe;
-    case 4:
-      return 0x12;
-    case 5:
-      return 0xc;
-    case 6:
-      uVar1 = 0xd;
+    switch (param_1) {
+        case 0:
+            return 0xf;
+        case 1:
+            return 0xe;
+        case 4:
+            return 0x12;
+        case 5:
+            return 0xc;
+        case 6:
+            uVar1 = 0xd;
     }
     return uVar1;
 }
@@ -1349,77 +1382,77 @@ unsigned int Func_6f5a40(unsigned int param_1) {
     unsigned int uVar1;
 
     uVar1 = 0xffffffff;
-    switch(param_1) {
-    case 0:
-      return 0x10;
-    case 1:
-      return 0x11;
-    case 2:
-      return 10;
-    case 3:
-      return 8;
-    case 4:
-      return 0xb;
-    case 5:
-      uVar1 = 9;
+    switch (param_1) {
+        case 0:
+            return 0x10;
+        case 1:
+            return 0x11;
+        case 2:
+            return 10;
+        case 3:
+            return 8;
+        case 4:
+            return 0xb;
+        case 5:
+            uVar1 = 9;
     }
     return uVar1;
 }
 
 // 0x6f6c60
-void CNextBulkView_6f3e47::Func_6f6c60(int param_2, int param_3, unsigned int *param_4) {
-    float *param_1 = (float *)this;
+void CNextBulkView_6f3e47::Func_6f6c60(int param_2, int param_3, unsigned int* param_4) {
+    float* param_1 = (float*)this;
     float fVar1;
-    float *pfVar2;
+    float* pfVar2;
     float local_10;
     float local_c;
     float local_8;
 
     *param_4 = 1;
-    NextBulkCall_5b3260((float *)(&local_10), (float *)(param_1 + 3), (float *)((void *)param_3));
+    NextBulkCall_5b3260((float*)(&local_10), (float*)(param_1 + 3), (float*)((void*)param_3));
     local_10 = *param_1 + local_10;
-    pfVar2 = (float *)(param_3 + 8);
+    pfVar2 = (float*)(param_3 + 8);
     local_c = param_1[1] + local_c;
-    NextBulkCall_725b30((float)(local_10), (float)(local_c), (float)(param_1[2]), (float *)(pfVar2), (bool)(true), (void *)((void *)0x0));
-    fVar1 = *pfVar2 - (*(float *)(param_2 + 8) + local_8);
+    NextBulkCall_725b30((float)(local_10), (float)(local_c), (float)(param_1[2]), (float*)(pfVar2), (bool)(true), (void*)((void*)0x0));
+    fVar1 = *pfVar2 - (*(float*)(param_2 + 8) + local_8);
     *pfVar2 = fVar1;
     if (param_1[0x1e] < fVar1) {
-      *pfVar2 = param_1[0x1e];
-      *param_4 = 2;
-      return;
+        *pfVar2 = param_1[0x1e];
+        *param_4 = 2;
+        return;
     }
     if (fVar1 < param_1[0x21]) {
-      *pfVar2 = param_1[0x21];
-      *param_4 = 0;
+        *pfVar2 = param_1[0x21];
+        *param_4 = 0;
     }
     return;
 }
 
 // 0x6f6d20
-void CNextBulkView_6f3e47::Func_6f6d20(int param_2, int param_3, unsigned int *param_4, unsigned int param_5) {
-    float *param_1 = (float *)this;
+void CNextBulkView_6f3e47::Func_6f6d20(int param_2, int param_3, unsigned int* param_4, unsigned int param_5) {
+    float* param_1 = (float*)this;
     float fVar1;
-    float *pfVar2;
+    float* pfVar2;
     float local_10;
     float local_c;
     float local_8;
 
     *param_4 = 1;
-    NextBulkCall_5b3260((float *)(&local_10), (float *)(param_1 + 3), (float *)((void *)param_3));
+    NextBulkCall_5b3260((float*)(&local_10), (float*)(param_1 + 3), (float*)((void*)param_3));
     local_10 = *param_1 + local_10;
-    pfVar2 = (float *)(param_3 + 8);
+    pfVar2 = (float*)(param_3 + 8);
     local_c = param_1[1] + local_c;
-    NextBulkCall_725b30((float)(local_10), (float)(local_c), (float)(param_1[2]), (float *)(pfVar2), (bool)(true), (void *)((void *)param_5));
-    fVar1 = *pfVar2 - (*(float *)(param_2 + 8) + local_8);
+    NextBulkCall_725b30((float)(local_10), (float)(local_c), (float)(param_1[2]), (float*)(pfVar2), (bool)(true), (void*)((void*)param_5));
+    fVar1 = *pfVar2 - (*(float*)(param_2 + 8) + local_8);
     *pfVar2 = fVar1;
     if (param_1[0x1e] < fVar1) {
-      *pfVar2 = param_1[0x1e];
-      *param_4 = 2;
-      return;
+        *pfVar2 = param_1[0x1e];
+        *param_4 = 2;
+        return;
     }
     if (fVar1 < param_1[0x21]) {
-      *pfVar2 = param_1[0x21];
-      *param_4 = 0;
+        *pfVar2 = param_1[0x21];
+        *param_4 = 0;
     }
     return;
 }
@@ -1446,16 +1479,16 @@ public:
 };
 class CBranchBulkCall_6f6c60 {
 public:
-    void Call(int, int, unsigned int *); // 0x6f6c60
+    void Call(int, int, unsigned int*); // 0x6f6c60
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern double gBranchDraft_8a1dd0; // 0x8a1dd0
 extern double gBranchDraft_8a2358; // 0x8a2358
 extern double gBranchDraft_8a23c8; // 0x8a23c8
-extern float gBranchDraft_8a1dc8; // 0x8a1dc8
-extern float gBranchDraft_8bcd04; // 0x8bcd04
-extern float gBranchDraft_94a684; // 0x94a684
-extern float gBranchDraft_94a6f0; // 0x94a6f0
+extern float gBranchDraft_8a1dc8;  // 0x8a1dc8
+extern float gBranchDraft_8bcd04;  // 0x8bcd04
+extern float gBranchDraft_94a684;  // 0x94a684
+extern float gBranchDraft_94a6f0;  // 0x94a6f0
 
 // Field offsets follow the original object layout.
 class CBranchBulkView_6f3e47 {
@@ -1466,15 +1499,15 @@ public:
     char pad_0[0x10];
     unsigned int field_10; // +0x10
     char pad_14[0x64];
-    float field_78;       // +0x78
-    float field_7c;       // +0x7c
-    float field_80;       // +0x80
-    float field_84;       // +0x84
+    float field_78; // +0x78
+    float field_7c; // +0x7c
+    float field_80; // +0x80
+    float field_84; // +0x84
     char pad_88[0x14];
-    float field_9c;       // +0x9c
-    float field_a0;       // +0xa0
+    float field_9c; // +0x9c
+    float field_a0; // +0xa0
     char pad_a4[0x18];
-    float field_bc;       // +0xbc
+    float field_bc; // +0xbc
 };
 
 class CBranchBulkCall_6df8c0 {
@@ -1499,64 +1532,72 @@ unsigned int CBranchBulkView_6f3e47::Func_6f57d0(int param_2, int comp, float pa
     if (gBranchDraft_8bcd04 >= dmg)
         return 0;
     switch (group) {
-    case 1:
-        ((CBranchBulkCall_6f5750*)this)->Call((unsigned char)sub);
-        return 1;
-    case 2:
-    case 3:
-    case 4:
-        if (((CNextBulkView_6f3e47*)this)->Func_6f5620((unsigned char)sub, param_2) & 0xff)
-            ((CBranchBulkCall_6dfb70*)param_2)->Call((unsigned char)sub, 0);
-        return 1;
-    case 5:
-        this->field_10 =
-            (this->field_10 & ~(3u << ((unsigned char)(sub * 2)))) | (1u << ((unsigned char)(sub * 2)));
-        /* fall through */
-    case 0:
-        if (((CBranchBulkCall_6f56d0*)this)->Call(sub) & 0xff) {
-            if (group == 0)
-                ((CBranchBulkCall_6df8c0*)param_2)->Call((unsigned char)sub, 0);
-            else
-                ((CBranchBulkCall_6df9f0*)param_2)->Call((unsigned char)sub, 0);
-        }
+        case 1:
+            ((CBranchBulkCall_6f5750*)this)->Call((unsigned char)sub);
+            return 1;
+        case 2:
+        case 3:
+        case 4:
+            if (((CNextBulkView_6f3e47*)this)->Func_6f5620((unsigned char)sub, param_2) & 0xff)
+                ((CBranchBulkCall_6dfb70*)param_2)->Call((unsigned char)sub, 0);
+            return 1;
+        case 5:
+            this->field_10 =
+                (this->field_10 & ~(3u << ((unsigned char)(sub * 2)))) | (1u << ((unsigned char)(sub * 2)));
+            /* fall through */
+        case 0:
+            if (((CBranchBulkCall_6f56d0*)this)->Call(sub) & 0xff) {
+                if (group == 0)
+                    ((CBranchBulkCall_6df8c0*)param_2)->Call((unsigned char)sub, 0);
+                else
+                    ((CBranchBulkCall_6df9f0*)param_2)->Call((unsigned char)sub, 0);
+            }
     }
     return 1;
 }
 
 // Draft, not matched. __stdcall (ret 0x2c): self, segment start p1..p3, end p4..p6, out vector v[3] (+0x24), flag (+0x30).
 // Samples count points along the segment; each point is fed to the fx system and the audio object.
-struct CFxSys_6f78 { void AddParticle(float* pos, float* vel, float time, void* mult, float rot, float bright, float maxb, bool local); }; // 0x4b1a90
-struct CAudio_6f78 { void ReportWaterSplash_513060(void* p, float v, int a); }; // 0x513060
-struct CEnt_6f78 { float* GetPosition(); }; // 0x404b30
-struct CVecOp_6f78 { void Func_5b3380(); }; // 0x5b3380 (thiscall on the out vector)
-float* Func_5b3320_6f78(float* out, void* m, float* v); // 0x5b3320
-int Func_853e0c_6f78(); // 0x853e0c random int
-float Func_54ced0_6f78(float, float, float, float); // 0x54ced0 (atan2-like)
-float Func_54c9d0_6f78(float); // 0x54c9d0
-float Func_854350_6f78(float); // 0x854350 cos
-float Func_854480_6f78(float); // 0x854480 sin
-int Func_61d410_6f78(void* intel); // 0x61d410
+struct CFxSys_6f78 {
+    void AddParticle(float* pos, float* vel, float time, void* mult, float rot, float bright, float maxb, bool local);
+}; // 0x4b1a90
+struct CAudio_6f78 {
+    void ReportWaterSplash_513060(void* p, float v, int a);
+}; // 0x513060
+struct CEnt_6f78 {
+    float* GetPosition();
+}; // 0x404b30
+struct CVecOp_6f78 {
+    void Func_5b3380();
+}; // 0x5b3380 (thiscall on the out vector)
+float* Func_5b3320_6f78(float* out, void* m, float* v);     // 0x5b3320
+int Func_853e0c_6f78();                                     // 0x853e0c random int
+float Func_54ced0_6f78(float, float, float, float);         // 0x54ced0 (atan2-like)
+float Func_54c9d0_6f78(float);                              // 0x54c9d0
+float Func_854350_6f78(float);                              // 0x854350 cos
+float Func_854480_6f78(float);                              // 0x854480 sin
+int Func_61d410_6f78(void* intel);                          // 0x61d410
 void Func_4ed9e0_6f78(int, int, float, int, int, int, int); // 0x4ed9e0
-extern CFxSys_6f78* g_b12618; // 0xb12618 (fx system pointer)
-extern CAudio_6f78 g_93c998; // 0x93c998 (audio object)
-extern float g_94a7c4; // 0x94a7c4 (max length clamp)
-extern double g_8a1e28; // 0x8a1e28 (length threshold)
-extern float g_8a1e20; // 0x8a1e20
-extern float g_8a23c4; // 0x8a23c4
-extern float g_8a2564; // 0x8a2564
-extern double g_8a1dd0; // 0x8a1dd0 (scale for flag)
-extern double g_8a1e70; // 0x8a1e70
-extern double g_8a1df8; // 0x8a1df8
-extern double g_8a1d30; // 0x8a1d30
-extern double g_8a1f20; // 0x8a1f20
-extern double g_8a1dd8; // 0x8a1dd8
-extern float g_8a1dc8; // 0x8a1dc8
-extern float g_8a2550; // 0x8a2550
-extern float g_8a1fc8; // 0x8a1fc8
-extern double g_8a2b68; // 0x8a2b68
-extern float g_8a2290; // 0x8a2290
-extern float g_8a2238; // 0x8a2238
-extern float g_8a36b8; // 0x8a36b8
+extern CFxSys_6f78* g_b12618;                               // 0xb12618 (fx system pointer)
+extern CAudio_6f78 g_93c998;                                // 0x93c998 (audio object)
+extern float g_94a7c4;                                      // 0x94a7c4 (max length clamp)
+extern double g_8a1e28;                                     // 0x8a1e28 (length threshold)
+extern float g_8a1e20;                                      // 0x8a1e20
+extern float g_8a23c4;                                      // 0x8a23c4
+extern float g_8a2564;                                      // 0x8a2564
+extern double g_8a1dd0;                                     // 0x8a1dd0 (scale for flag)
+extern double g_8a1e70;                                     // 0x8a1e70
+extern double g_8a1df8;                                     // 0x8a1df8
+extern double g_8a1d30;                                     // 0x8a1d30
+extern double g_8a1f20;                                     // 0x8a1f20
+extern double g_8a1dd8;                                     // 0x8a1dd8
+extern float g_8a1dc8;                                      // 0x8a1dc8
+extern float g_8a2550;                                      // 0x8a2550
+extern float g_8a1fc8;                                      // 0x8a1fc8
+extern double g_8a2b68;                                     // 0x8a2b68
+extern float g_8a2290;                                      // 0x8a2290
+extern float g_8a2238;                                      // 0x8a2238
+extern float g_8a36b8;                                      // 0x8a36b8
 // 0x6f78a0
 void CFloat_6f8::Func_6f78a0(char* self, CVector argA, CVector argB, CVector argV, int argFlag) {
     float x0 = argA.x, y0 = argA.y, z0 = argA.z, x1 = argB.x, y1 = argB.y, z1 = argB.z;
@@ -1630,10 +1671,10 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
     int iVar2;
     float fVar3;
     int iVar4;
-    float *pfVar5;
-    float local_a4 [5];
-    float local_90 [6];
-    float local_78 [16];
+    float* pfVar5;
+    float local_a4[5];
+    float local_90[6];
+    float local_78[16];
     unsigned int local_38;
     float local_34;
     float local_30;
@@ -1653,34 +1694,33 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
     pfVar5 = local_a4;
     local_c = 3;
     do {
-      iVar4 = 3;
-      local_8 = this->field_80;
-      do {
-        pfVar5[2] = 0.0;
-        pfVar5[1] = 0.0;
-        *pfVar5 = 0.0;
-        local_34 = local_10;
-        local_30 = local_8;
-        local_2c = 0.0;
-        ((CBranchBulkCall_6f6c60*)((float *)param_1))->Call((int)(param_1 + 0x58), (int)((int)&local_34), (unsigned int *)(&local_38));
-        gBranchDraft_94a6f0 = 0x3f800000;
-        if (local_38 == 0) {
-          pfVar5[2] = this->field_84;
-        }
-        else {
-          (gta_missing_at(0x6f7f25, "unwritten call in bulk reconstruction"));
-          fVar3 = local_2c;
-          fVar1 = local_30;
-          *pfVar5 = local_34;
-          pfVar5[1] = fVar1;
-          pfVar5[2] = fVar3;
-        }
-        pfVar5 = pfVar5 + 3;
-        iVar4 = iVar4 + -1;
-        local_8 = local_8 + this->field_a0;
-      } while (iVar4 != 0);
-      local_c = local_c + -1;
-      local_10 = this->field_9c + local_10;
+        iVar4 = 3;
+        local_8 = this->field_80;
+        do {
+            pfVar5[2] = 0.0;
+            pfVar5[1] = 0.0;
+            *pfVar5 = 0.0;
+            local_34 = local_10;
+            local_30 = local_8;
+            local_2c = 0.0;
+            ((CBranchBulkCall_6f6c60*)((float*)param_1))->Call((int)(param_1 + 0x58), (int)((int)&local_34), (unsigned int*)(&local_38));
+            gBranchDraft_94a6f0 = 0x3f800000;
+            if (local_38 == 0) {
+                pfVar5[2] = this->field_84;
+            } else {
+                (gta_missing_at(0x6f7f25, "unwritten call in bulk reconstruction"));
+                fVar3 = local_2c;
+                fVar1 = local_30;
+                *pfVar5 = local_34;
+                pfVar5[1] = fVar1;
+                pfVar5[2] = fVar3;
+            }
+            pfVar5 = pfVar5 + 3;
+            iVar4 = iVar4 + -1;
+            local_8 = local_8 + this->field_a0;
+        } while (iVar4 != 0);
+        local_c = local_c + -1;
+        local_10 = this->field_9c + local_10;
     } while (local_c != 0);
     fVar1 = this->field_78 - this->field_84;
     pfVar5 = local_78;
@@ -1689,53 +1729,53 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
     fVar1 = fVar1 * (float)gBranchDraft_8a1dd0 + this->field_84;
     local_8 = fVar1;
     do {
-      if ((((fVar1 < pfVar5[-9]) && (pfVar5[-9] < this->field_78)) && (fVar1 < *pfVar5))
-         && (*pfVar5 < this->field_78)) {
-        local_1c = 0;
-        local_18 = gBranchDraft_8a1dc8;
-        local_14 = 0;
-        (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
-        fVar1 = local_8;
-      }
-      if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->field_78)) &&
-         ((fVar1 < pfVar5[6] && (pfVar5[6] < this->field_78)))) {
-        local_28 = 0;
-        local_24 = 0x3f800000;
-        local_20 = 0;
-        (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
-        fVar1 = local_8;
-      }
-      pfVar5 = pfVar5 + 9;
-      local_c = local_c + -1;
+        if ((((fVar1 < pfVar5[-9]) && (pfVar5[-9] < this->field_78)) && (fVar1 < *pfVar5)) && (*pfVar5 < this->field_78)) {
+            local_1c = 0;
+            local_18 = gBranchDraft_8a1dc8;
+            local_14 = 0;
+            (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
+            fVar1 = local_8;
+        }
+        if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->field_78)) &&
+            ((fVar1 < pfVar5[6] && (pfVar5[6] < this->field_78)))) {
+            local_28 = 0;
+            local_24 = 0x3f800000;
+            local_20 = 0;
+            (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
+            fVar1 = local_8;
+        }
+        pfVar5 = pfVar5 + 9;
+        local_c = local_c + -1;
     } while (local_c != 0);
     pfVar5 = local_90;
     param_2 = 2;
     do {
-      if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->field_78)) &&
-         ((fVar1 < *pfVar5 && (*pfVar5 < this->field_78)))) {
-        local_28 = gBranchDraft_8a1dc8;
-        local_24 = 0;
-        local_20 = 0;
-        (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
-        fVar1 = local_8;
-      }
-      if ((((fVar1 < pfVar5[0xf]) && (pfVar5[0xf] < this->field_78)) &&
-          (fVar1 < pfVar5[0x12])) && (pfVar5[0x12] < this->field_78)) {
-        local_1c = 0x3f800000;
-        local_18 = 0;
-        local_14 = 0;
-        (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
-        fVar1 = local_8;
-      }
-      pfVar5 = pfVar5 + 3;
-      param_2 = param_2 + -1;
+        if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->field_78)) &&
+            ((fVar1 < *pfVar5 && (*pfVar5 < this->field_78)))) {
+            local_28 = gBranchDraft_8a1dc8;
+            local_24 = 0;
+            local_20 = 0;
+            (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
+            fVar1 = local_8;
+        }
+        if ((((fVar1 < pfVar5[0xf]) && (pfVar5[0xf] < this->field_78)) &&
+             (fVar1 < pfVar5[0x12])) &&
+            (pfVar5[0x12] < this->field_78)) {
+            local_1c = 0x3f800000;
+            local_18 = 0;
+            local_14 = 0;
+            (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
+            fVar1 = local_8;
+        }
+        pfVar5 = pfVar5 + 3;
+        param_2 = param_2 + -1;
     } while (param_2 != 0);
     return;
 }
 
 class CCastBulkCall_545010 {
 public:
-    unsigned char * Call(); // 0x545010
+    unsigned char* Call(); // 0x545010
 };
 extern double gCastDraft_8a1d10; // 0x8a1d10
 extern double gCastDraft_8a1dd0; // 0x8a1dd0
@@ -1766,93 +1806,92 @@ public:
 };
 
 // 0x6f6fe0
-void CCastBulkView_6f3e47::Func_6f6fe0(int param_2, float param_3_f) { unsigned int param_3 = *(unsigned int*)&param_3_f;
-    unsigned int *param_1 = (unsigned int *)this;
+void CCastBulkView_6f3e47::Func_6f6fe0(int param_2, float param_3_f) {
+    unsigned int param_3 = *(unsigned int*)&param_3_f;
+    unsigned int* param_1 = (unsigned int*)this;
     unsigned int uVar1;
     float fVar2;
     float fVar3;
     float fVar4;
-    unsigned int *puVar5;
+    unsigned int* puVar5;
 
-    if (((*(unsigned char *)(param_2 + 0x36) & 7) == 2) && (*(int *)(param_2 + 0x590) == 5)) {
-      *(unsigned char *)((int)param_1 + 0xba) = 1;
+    if (((*(unsigned char*)(param_2 + 0x36) & 7) == 2) && (*(int*)(param_2 + 0x590) == 5)) {
+        *(unsigned char*)((int)param_1 + 0xba) = 1;
+    } else {
+        *(unsigned char*)((int)param_1 + 0xba) = 0;
     }
-    else {
-      *(unsigned char *)((int)param_1 + 0xba) = 0;
-    }
-    puVar5 = reinterpret_cast<unsigned int *>(((CCastBulkCall_545010*)((void *)param_2))->Call());
+    puVar5 = reinterpret_cast<unsigned int*>(((CCastBulkCall_545010*)((void*)param_2))->Call());
     param_1[0x1f] = *puVar5;
     param_1[0x20] = puVar5[1];
     param_1[0x21] = puVar5[2];
     param_1[0x1c] = puVar5[3];
     param_1[0x1d] = puVar5[4];
     param_1[0x1e] = puVar5[5];
-    if (*(char *)((int)param_1 + 0xba) == '\0') {
-      if (*(short *)(param_2 + 0x22) == 0x1a1) {
-        param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.149999976158142);
-        param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.4000000059604645);
-        goto LAB_006f723f;
-      }
-      if (*(short *)(param_2 + 0x22) == 0x1cc) {
-        param_1[0x20] = (unsigned int)((float)param_1[0x1d] * (float)-0.6000000238418579);
-        param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.399999976158142);
-        fVar2 = (float)0.30000001192092896;
-        param_1[0x1c] = (unsigned int)((float)param_1[0x1c] * fVar2);
-        param_1[0x1f] = (unsigned int)(fVar2 * (float)param_1[0x1f]);
-        fVar2 = (float)param_1[0x21] - (float)0.10000000149011612;
-      }
-      else {
-        if (((*(unsigned char *)(param_2 + 0x36) & 7) != 2) || (*(int *)(param_2 + 0x594) != 3))
-        goto LAB_006f723f;
-        param_1[0x20] = (unsigned int)-(float)param_1[0x1d];
-        param_1[0x1e] = (unsigned int)((float)param_1[0x21] * (float)-1.100000023841858);
-        fVar2 = (float)param_1[0x21] * (float)0.8500000238418579;
-      }
-      goto LAB_006f7239;
+    if (*(char*)((int)param_1 + 0xba) == '\0') {
+        if (*(short*)(param_2 + 0x22) == 0x1a1) {
+            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.149999976158142);
+            param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.4000000059604645);
+            goto LAB_006f723f;
+        }
+        if (*(short*)(param_2 + 0x22) == 0x1cc) {
+            param_1[0x20] = (unsigned int)((float)param_1[0x1d] * (float)-0.6000000238418579);
+            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.399999976158142);
+            fVar2 = (float)0.30000001192092896;
+            param_1[0x1c] = (unsigned int)((float)param_1[0x1c] * fVar2);
+            param_1[0x1f] = (unsigned int)(fVar2 * (float)param_1[0x1f]);
+            fVar2 = (float)param_1[0x21] - (float)0.10000000149011612;
+        } else {
+            if (((*(unsigned char*)(param_2 + 0x36) & 7) != 2) || (*(int*)(param_2 + 0x594) != 3))
+                goto LAB_006f723f;
+            param_1[0x20] = (unsigned int)-(float)param_1[0x1d];
+            param_1[0x1e] = (unsigned int)((float)param_1[0x21] * (float)-1.100000023841858);
+            fVar2 = (float)param_1[0x21] * (float)0.8500000238418579;
+        }
+        goto LAB_006f7239;
     }
-    switch(*(unsigned short *)(param_2 + 0x22)) {
-    case 0x1be:
-      fVar2 = (float)0.8999999761581421;
-      param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * fVar2);
-      param_1[0x20] = (unsigned int)(fVar2 * (float)param_1[0x20]);
-      goto LAB_006f723f;
-    default:
-      fVar2 = (float)param_1[0x1d] * (float)1.0499999523162842;
-      goto LAB_006f716d;
-    case 0x1c4:
-      param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.25);
-      param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.8299999833106995);
-      goto LAB_006f723f;
-    case 0x1c5:
-    case 0x1ed:
-      goto switchD_006f7067_caseD_1c5;
-    case 0x1c6:
-      param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.2999999523162842);
-      fVar2 = (float)param_1[0x20] * (float)0.8199999928474426;
-      goto LAB_006f70ca;
-    case 0x1d8:
-      param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.100000023841858);
-      param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.8999999761581421);
-      fVar2 = (float)param_1[0x21] - (float)0.30000001192092896;
-      break;
-    case 0x1d9:
-      param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.2999999523162842);
-      fVar2 = (float)param_1[0x20] * (float)0.8999999761581421;
-LAB_006f70ca:
-      param_1[0x20] = (unsigned int)fVar2;
-      fVar2 = (float)param_1[0x21] - (float)0.20000000298023224;
-      break;
-    case 0x1e4:
-      fVar2 = (float)param_1[0x1d] * (float)1.100000023841858;
-LAB_006f716d:
-      param_1[0x1d] = (unsigned int)fVar2;
-switchD_006f7067_caseD_1c5:
-      param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.8999999761581421);
-      goto LAB_006f723f;
-    case 0x253:
-      param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.25);
-      param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.800000011920929);
-      fVar2 = (float)param_1[0x21] - (float)0.10000000149011612;
+    switch (*(unsigned short*)(param_2 + 0x22)) {
+        case 0x1be:
+            fVar2 = (float)0.8999999761581421;
+            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * fVar2);
+            param_1[0x20] = (unsigned int)(fVar2 * (float)param_1[0x20]);
+            goto LAB_006f723f;
+        default:
+            fVar2 = (float)param_1[0x1d] * (float)1.0499999523162842;
+            goto LAB_006f716d;
+        case 0x1c4:
+            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.25);
+            param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.8299999833106995);
+            goto LAB_006f723f;
+        case 0x1c5:
+        case 0x1ed:
+            goto switchD_006f7067_caseD_1c5;
+        case 0x1c6:
+            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.2999999523162842);
+            fVar2 = (float)param_1[0x20] * (float)0.8199999928474426;
+            goto LAB_006f70ca;
+        case 0x1d8:
+            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.100000023841858);
+            param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.8999999761581421);
+            fVar2 = (float)param_1[0x21] - (float)0.30000001192092896;
+            break;
+        case 0x1d9:
+            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.2999999523162842);
+            fVar2 = (float)param_1[0x20] * (float)0.8999999761581421;
+        LAB_006f70ca:
+            param_1[0x20] = (unsigned int)fVar2;
+            fVar2 = (float)param_1[0x21] - (float)0.20000000298023224;
+            break;
+        case 0x1e4:
+            fVar2 = (float)param_1[0x1d] * (float)1.100000023841858;
+        LAB_006f716d:
+            param_1[0x1d] = (unsigned int)fVar2;
+        switchD_006f7067_caseD_1c5:
+            param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.8999999761581421);
+            goto LAB_006f723f;
+        case 0x253:
+            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.25);
+            param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.800000011920929);
+            fVar2 = (float)param_1[0x21] - (float)0.10000000149011612;
     }
 LAB_006f7239:
     param_1[0x21] = (unsigned int)fVar2;
@@ -1865,21 +1904,19 @@ LAB_006f723f:
     fVar3 = ((float)param_1[0x1e] - (float)param_1[0x21]) * fVar3;
     param_1[0x29] = (unsigned int)fVar3;
     if ((fVar3 <= fVar2) || (fVar3 <= fVar4)) {
-      if ((fVar4 <= fVar2) || (fVar4 <= fVar3)) {
-        param_1[0x2a] = 0x3f800000;
-        param_1[0x2b] = (unsigned int)(fVar4 / fVar2);
-      }
-      else {
-        param_1[0x2a] = (unsigned int)(fVar2 / fVar4);
-        param_1[0x2b] = 0x3f800000;
-        fVar2 = fVar4;
-      }
-      param_1[0x2c] = (unsigned int)(fVar3 / fVar2);
-    }
-    else {
-      param_1[0x2a] = (unsigned int)(fVar2 / fVar3);
-      param_1[0x2b] = (unsigned int)(fVar4 / fVar3);
-      param_1[0x2c] = 0x3f800000;
+        if ((fVar4 <= fVar2) || (fVar4 <= fVar3)) {
+            param_1[0x2a] = 0x3f800000;
+            param_1[0x2b] = (unsigned int)(fVar4 / fVar2);
+        } else {
+            param_1[0x2a] = (unsigned int)(fVar2 / fVar4);
+            param_1[0x2b] = 0x3f800000;
+            fVar2 = fVar4;
+        }
+        param_1[0x2c] = (unsigned int)(fVar3 / fVar2);
+    } else {
+        param_1[0x2a] = (unsigned int)(fVar2 / fVar3);
+        param_1[0x2b] = (unsigned int)(fVar4 / fVar3);
+        param_1[0x2c] = 0x3f800000;
     }
     param_1[0x22] = 0x3f800000;
     this->field_98 = 0;
@@ -1887,11 +1924,10 @@ LAB_006f723f:
     param_1[0x30] = 0;
     param_1[0x31] = 0;
     param_1[0x32] = 0;
-    if (*(int *)(param_2 + 0x14) == 0) {
-      puVar5 = (unsigned int *)(param_2 + 4);
-    }
-    else {
-      puVar5 = (unsigned int *)(*(int *)(param_2 + 0x14) + 0x30);
+    if (*(int*)(param_2 + 0x14) == 0) {
+        puVar5 = (unsigned int*)(param_2 + 4);
+    } else {
+        puVar5 = (unsigned int*)(*(int*)(param_2 + 0x14) + 0x30);
     }
     *param_1 = *puVar5;
     param_1[1] = puVar5[1];
@@ -1910,7 +1946,7 @@ unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 // 0x6f56d0
 unsigned int CBranchBulkCall_6f56d0::Call(char a0) {
     unsigned char s = (unsigned char)(a0 * 4);
-    unsigned int *flags = (unsigned int *)((char *)this + 0x14);
+    unsigned int* flags = (unsigned int*)((char*)this + 0x14);
     unsigned char v = (unsigned char)((*flags >> (s & 0x1f)) & 0xf);
     if (v == 2) {
         if (a0 == 4) {
@@ -1928,7 +1964,7 @@ unsigned int CBranchBulkCall_6f56d0::Call(char a0) {
 // 0x6f5780
 bool CBranchBulkCall_6f5780::Call(char a0) {
     unsigned char s = (unsigned char)((a0 - 12) * 2);
-    unsigned int *flags = (unsigned int *)((char *)this + 0x14);
+    unsigned int* flags = (unsigned int*)((char*)this + 0x14);
     unsigned char v = (unsigned char)((*flags >> s) & 3);
     if (v == 2) return false;
     *flags = (*flags & ~(3u << s)) | ((unsigned int)(unsigned char)(v + 1) << s);
@@ -1969,7 +2005,7 @@ void CDoor_6cf::Func_6f6400(float ratio) {
         field_c = m * ratio;
         return;
     }
-    ((unsigned char *)this)[9] = 1; // sic: pad_9 set when the ratio reaches 1
+    ((unsigned char*)this)[9] = 1; // sic: pad_9 set when the ratio reaches 1
     field_c = m;
 }
 
@@ -1980,8 +2016,8 @@ bool CDoor_6cf::Func_6f6a90() {
     return m == c;
 }
 
-extern float g_94b354_6f3; // 0x94b354
-extern float g_94b358_6f3; // 0x94b358
+extern float g_94b354_6f3;  // 0x94b354
+extern float g_94b358_6f3;  // 0x94b358
 extern double g_8a1de8_6f3; // 0x8a1de8
 extern double g_8adcc0_6f3; // 0x8adcc0
 
@@ -2007,10 +2043,11 @@ void __stdcall Func_6f8540(char* o) {
     *(float*)(o + 0xc8) = (*(float*)(o + 0x4) * *(float*)(o + 0xc8)) / (float)g_8adcc0_6f3;
 }
 
-struct CAircraft_702 { void Func_6f8990(float angle);
+struct CAircraft_702 {
+    void Func_6f8990(float angle);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x14];
-    float *field_14;      // +0x14
+    float* field_14; // +0x14
 }; // 0x6f8990 owner (layout in unit_701f84.cpp)
 
 // 0x6f8990
@@ -2128,48 +2165,51 @@ void CDamageMgr_6cfae0::FuckCarCompletely_6f5910(bool skip) {
 
 // ---- drafts (Haiku workflow): 0x6f64d0, 0x6f6de0, 0x6f7440. Not matched yet. ----
 float* Multiply3x3_MV(void* out, void* m, float* buf); // 0x5b3260
-float* Func_5b3220(void* out, float* v, float* b); // 0x5b3220
-float* Multiply3x3_VM(void* out, float* v, void* m); // 0x5b32c0
-struct CPhysSpeed_6f64 { float* GetSpeedAtPoint(float* out, CVector point); }; // 0x553ca0 (CPhysical, thiscall)
-struct CPhysTurn_6f74 { void ApplyTurnForce(CVector f, CVector point); }; // 0x553a40 (ret 0x18)
-double Func_854b20(); // 0x854b20 (x87 result)
+float* Func_5b3220(void* out, float* v, float* b);     // 0x5b3220
+float* Multiply3x3_VM(void* out, float* v, void* m);   // 0x5b32c0
+struct CPhysSpeed_6f64 {
+    float* GetSpeedAtPoint(float* out, CVector point);
+}; // 0x553ca0 (CPhysical, thiscall)
+struct CPhysTurn_6f74 {
+    void ApplyTurnForce(CVector f, CVector point);
+}; // 0x553a40 (ret 0x18)
+double Func_854b20();                                                                     // 0x854b20 (x87 result)
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-extern float g_94a6c0; // 0x94a6c0
-extern float g_94a6bc; // 0x94a6bc
-extern float g_94a6c8; // 0x94a6c8
-extern double g_8a1df8; // 0x8a1df8
-extern char g_94a784[]; // 0x94a784
-extern char g_94a6f4[]; // 0x94a6f4
-extern char g_94a760[]; // 0x94a760
-extern char g_94a73c[]; // 0x94a73c
-extern float g_94a7c0; // 0x94a7c0
-extern float g_cac910; // 0xcac910
-extern float g_cac914; // 0xcac914
-extern float g_cac918; // 0xcac918
-extern float g_cac91c; // 0xcac91c
-extern float g_cac920; // 0xcac920
-extern float g_cac924; // 0xcac924
-extern unsigned int g_cac928; // 0xcac928
+extern float g_94a6c0;                                                                    // 0x94a6c0
+extern float g_94a6bc;                                                                    // 0x94a6bc
+extern float g_94a6c8;                                                                    // 0x94a6c8
+extern double g_8a1df8;                                                                   // 0x8a1df8
+extern char g_94a784[];                                                                   // 0x94a784
+extern char g_94a6f4[];                                                                   // 0x94a6f4
+extern char g_94a760[];                                                                   // 0x94a760
+extern char g_94a73c[];                                                                   // 0x94a73c
+extern float g_94a7c0;                                                                    // 0x94a7c0
+extern float g_cac910;                                                                    // 0xcac910
+extern float g_cac914;                                                                    // 0xcac914
+extern float g_cac918;                                                                    // 0xcac918
+extern float g_cac91c;                                                                    // 0xcac91c
+extern float g_cac920;                                                                    // 0xcac920
+extern float g_cac924;                                                                    // 0xcac924
+extern unsigned int g_cac928;                                                             // 0xcac928
 
 static float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : v); }
-
 
 class CUnk_6f6de0 { // placeholder: class unknown (row 0x6f3e47), state block
 public:
     float Func_6f6de0(float* v); // 0x6f6de0
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x84];
-    float field_84;       // +0x84
-    float field_88;       // +0x88
+    float field_84; // +0x84
+    float field_88; // +0x88
     char pad_8c[0x1c];
-    float field_a8;       // +0xa8
-    float field_ac;       // +0xac
-    float field_b0;       // +0xb0
+    float field_a8; // +0xa8
+    float field_ac; // +0xac
+    float field_b0; // +0xb0
     char pad_b4[0x8];
-    float field_bc;       // +0xbc
-    float field_c0;       // +0xc0
-    float field_c4;       // +0xc4
-    float field_c8;       // +0xc8
+    float field_bc; // +0xbc
+    float field_c0; // +0xc0
+    float field_c4; // +0xc4
+    float field_c8; // +0xc8
 };
 
 class CUnk_6f7440 { // placeholder: class unknown (row 0x6f3e47), state block
@@ -2177,21 +2217,21 @@ public:
     bool Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6); // 0x6f7440
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x6c];
-    float field_6c;       // +0x6c
+    float field_6c; // +0x6c
     char pad_70[0x8];
-    float field_78;       // +0x78
-    float field_7c;       // +0x7c
-    float field_80;       // +0x80
-    float field_84;       // +0x84
+    float field_78; // +0x78
+    float field_7c; // +0x7c
+    float field_80; // +0x80
+    float field_84; // +0x84
     char pad_88[0x10];
     unsigned char field_98; // +0x98
     char pad_99[0x3];
-    float field_9c;       // +0x9c
-    float field_a0;       // +0xa0
+    float field_9c; // +0x9c
+    float field_a0; // +0xa0
     char pad_a4[0x16];
-    char field_ba;        // +0xba
+    char field_ba; // +0xba
     char pad_bb[0x1];
-    float field_bc;       // +0xbc
+    float field_bc; // +0xbc
 };
 
 // 0x6f64d0
@@ -2330,7 +2370,9 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
     pos[1] = p[1];
     pos[2] = p[2];
     unsigned int r = GetWaterLevel(pos[0], pos[1], pos[2], (float*)(self + 100),
-                                   ((*(unsigned int*)(p2 + 0x40)) >> 0x1b) & 1, 0) ? 1u : 0u;
+                                   ((*(unsigned int*)(p2 + 0x40)) >> 0x1b) & 1, 0)
+                         ? 1u
+                         : 0u;
     if (!(char)r) return false;
 
     ((CMatrixCopy_6f8*)(self + 0xc))->Copy(*(void**)(p2 + 0x14));
@@ -2361,22 +2403,22 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
             float w[3] = {inv * v0, v1 * inv, inv * v2};
             (void)c4;
             switch (*(unsigned short*)(p2 + 0x22)) {
-            case 0x1be:
-            case 0x1c4:
-            case 0x1ed:
-            case 0x253:
-                gBranchDraft_94a6f0 = *(float*)(g_94a784 + iVar8);
-                break;
-            default:
-                gBranchDraft_94a6f0 = *(float*)(g_94a6f4 + iVar8);
-                break;
-            case 0x1d8:
-            case 0x1d9:
-                gBranchDraft_94a6f0 = *(float*)(g_94a760 + iVar8);
-                break;
-            case 0x1e4:
-                gBranchDraft_94a6f0 = *(float*)(g_94a73c + iVar8);
-                break;
+                case 0x1be:
+                case 0x1c4:
+                case 0x1ed:
+                case 0x253:
+                    gBranchDraft_94a6f0 = *(float*)(g_94a784 + iVar8);
+                    break;
+                default:
+                    gBranchDraft_94a6f0 = *(float*)(g_94a6f4 + iVar8);
+                    break;
+                case 0x1d8:
+                case 0x1d9:
+                    gBranchDraft_94a6f0 = *(float*)(g_94a760 + iVar8);
+                    break;
+                case 0x1e4:
+                    gBranchDraft_94a6f0 = *(float*)(g_94a73c + iVar8);
+                    break;
             }
             float cur[3] = {c3, c3, c3};
             (void)cur;
@@ -2403,8 +2445,12 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
                     float imp[3] = {fVar2 * n[0], fVar2 * n[1], n[2] * fVar2};
                     float* pw = (float*)Multiply3x3_MV(imp, self + 0xc, s48);
                     CVector impV, pwV;
-                    impV.x = imp[0]; impV.y = imp[1]; impV.z = imp[2];
-                    pwV.x = pw[0]; pwV.y = pw[1]; pwV.z = pw[2];
+                    impV.x = imp[0];
+                    impV.y = imp[1];
+                    impV.z = imp[2];
+                    pwV.x = pw[0];
+                    pwV.y = pw[1];
+                    pwV.z = pw[2];
                     ((CPhysTurn_6f74*)p2)->ApplyTurnForce(impV, pwV);
                 }
             }

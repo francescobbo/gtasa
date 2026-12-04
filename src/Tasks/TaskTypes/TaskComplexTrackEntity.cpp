@@ -4,8 +4,8 @@
 #include "Referenced.h"
 #include "tasks/TaskComplexClasses.h"
 
-extern int gTimeMs;                 // 0xc0fd74
-extern float gTrackEntityF_8a1dc8;  // 0x8a1dc8
+extern int gTimeMs;                // 0xc0fd74
+extern float gTrackEntityF_8a1dc8; // 0x8a1dc8
 
 // 0x687b20
 CTaskComplexTrackEntity::CTaskComplexTrackEntity(CReferenced* e, int a2, int a3, int a4, unsigned char a5, int a6, float a7, float a8, unsigned char a9) : CTaskComplex() {
@@ -38,17 +38,17 @@ CTaskComplexTrackEntity::~CTaskComplexTrackEntity() {
 
 class CSharedCode_6af7b0 {
 public:
-    bool CallShared_6af7b0(void *, int, void *); // 0x6af7b0
+    bool CallShared_6af7b0(void*, int, void*); // 0x6af7b0
 };
 
 // Field offsets follow the original object layout.
 class CSharedBulkView_687b20 {
 public:
-    bool Func_687c30(void * arg0, int arg1, void * arg2);
+    bool Func_687c30(void* arg0, int arg1, void* arg2);
 };
 
 // 0x687c30
-bool CSharedBulkView_687b20::Func_687c30(void * arg0, int arg1, void * arg2) {
+bool CSharedBulkView_687b20::Func_687c30(void* arg0, int arg1, void* arg2) {
     // The original instruction stream and referenced addresses are the same at 0x6af7b0.
     return ((CSharedCode_6af7b0*)this)->CallShared_6af7b0(arg0, arg1, arg2);
 }
@@ -67,11 +67,11 @@ CTask* CTaskComplexTrackEntity::Clone() {
 
 // Callees, declared as the original calls them (thiscall, callee pops its arguments).
 struct CTaskCtorCallees_687d10 {
-    void* Func_691060(int moveState, void* target, float radius); // 0x691060 CTaskSimpleGoTo base ctor (out-of-line copy)
+    void* Func_691060(int moveState, void* target, float radius);                                           // 0x691060 CTaskSimpleGoTo base ctor (out-of-line copy)
     void* Func_698990(int moveState, void* target, float r1, float r2, float r3, bool a, int time, bool b); // 0x698990 CTaskComplexFollowNodeRoute ctor
-    void* Func_651550(int time, bool a, bool b, float r); // 0x651550 CTaskSimpleStandStill ctor
+    void* Func_651550(int time, bool a, bool b, float r);                                                   // 0x651550 CTaskSimpleStandStill ctor
 };
-void* TaskNew(unsigned size); // 0x639c00
+void* TaskNew(unsigned size);      // 0x639c00
 extern float gTrackEntityF_8a1f3c; // 0x8a1f3c
 extern float gTrackEntityF_8a1e20; // 0x8a1e20
 extern float gTrackEntityF_8a23c4; // 0x8a23c4
@@ -84,13 +84,13 @@ void* CTaskComplexTrackEntity::CreateNextSubTask(void* p) {
     if (field_c == 0)
         return 0;
     CTask* sub = m_pSubTask;
-    if (sub != 0 && ((int (__thiscall*)(void*))(*(void***)sub)[4])(sub) == 0xcb) {
+    if (sub != 0 && ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) == 0xcb) {
         if ((*(float*)&this->field_40[16]) < field_24 * field_24) {
             // the target is nearer than the fine radius: a GoToPointFine task
             int* obj = (int*)TaskNew(0x24);
             if (obj == 0)
                 return 0;
-            int vec[3] = { (*(int*)&this->field_40[4]), (*(int*)&this->field_40[8]), (*(int*)&this->field_40[12]) };
+            int vec[3] = {(*(int*)&this->field_40[4]), (*(int*)&this->field_40[8]), (*(int*)&this->field_40[12])};
             ((CTaskCtorCallees_687d10*)obj)->Func_691060(4, vec, gTrackEntityF_8a1f3c);
             *(float*)((char*)obj + 0x20) = this->field_3c;
             *obj = 0x8baacc; // vtable of CTaskSimpleGoToPointFine, raw store as in the original

@@ -17,35 +17,41 @@
 #include "EventGroup.h"
 #include "events/EventHandler_4cd.h"
 #include "BaseModelInfo.h"
-char __stdcall Func_619130(int pedType, int n, CVector* pos, int type); // 0x619130
-extern CCamera gCamera;     // 0xbfc448
-char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
-float Func_62f090();                   // 0x62f090
+char __stdcall Func_619130(int pedType, int n, CVector* pos, int type);                                       // 0x619130
+extern CCamera gCamera;                                                                                       // 0xbfc448
+char* FindPlayerPed(int player);                                                                              // 0x560ee0 the player's ped
+float Func_62f090();                                                                                          // 0x62f090
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
-int Func_62ef20(short type);           // 0x62ef20 a model for the ped type
-CPed* AddPed(int pedType, int model, CVector* pos, bool b); // 0x6301e0 creates a ped
-void RemovePed_62e8f0(CEntity* e);          // 0x62e8f0 removes a ped
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-void SetClumpPluginInt(void* obj, int v); // 0x767200
-float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
-bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
-extern char gPedGroupAllocator_94565c[4]; // 0x94565c (a CPedGroupDefaultTaskAllocator object)
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
-extern float g_8bae28; // 0x8bae28 0.5
+int Func_62ef20(short type);                                                                                  // 0x62ef20 a model for the ped type
+CPed* AddPed(int pedType, int model, CVector* pos, bool b);                                                   // 0x6301e0 creates a ped
+void RemovePed_62e8f0(CEntity* e);                                                                            // 0x62e8f0 removes a ped
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                             // 0x54cae0 angle between points
+void SetClumpPluginInt(void* obj, int v);                                                                     // 0x767200
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                         // 0x582a50 ground z
+bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);      // 0x583820
+extern char gPedGroupAllocator_94565c[4];                                                                     // 0x94565c (a CPedGroupDefaultTaskAllocator object)
+extern CBaseModelInfo* gModelInfos[];                                                                         // 0xb12818
+extern float g_8bae28;                                                                                        // 0x8bae28 0.5
 // shortcut: stand-in for the CTaskComplexBeInGroup ctor (the class is still abstract in
 // tasks/TaskComplexClasses.h); use `new CTaskComplexBeInGroup` once it declares its slots
-struct CBeInGroupInit_619 { CBeInGroupInit_619(int group, char a); }; // 0x655250
+struct CBeInGroupInit_619 {
+    CBeInGroupInit_619(int group, char a);
+}; // 0x655250
 #include <new>
-struct CPedPool_617 { char* objects; unsigned char* flags; int size; };
-extern CPedPool_617* gPedPool;  // 0xc018a8 (0x7c4 per ped)
-void ClearBlip(int type, int handle); // 0x5a52d0 (blip removal for a ped handle)
-int Func_612050();                     // 0x612050 random held object model (-1 none)
-bool Func_469de0();                    // 0x469de0
-extern char g_c96770;                  // 0xc96770
-extern int g_c96774;                   // 0xc96774
+struct CPedPool_617 {
+    char* objects;
+    unsigned char* flags;
+    int size;
+};
+extern CPedPool_617* gPedPool;                                                   // 0xc018a8 (0x7c4 per ped)
+void ClearBlip(int type, int handle);                                            // 0x5a52d0 (blip removal for a ped handle)
+int Func_612050();                                                               // 0x612050 random held object model (-1 none)
+bool Func_469de0();                                                              // 0x469de0
+extern char g_c96770;                                                            // 0xc96770
+extern int g_c96774;                                                             // 0xc96774
 __declspec(noinline) class CTaskAllocator* Func_617e50(CEvent* e, CPedGroup* g); // 0x617e50 (kept out of line: 0x618090 calls it) the task allocator for a group event
-char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type); // 0x6186a0
-char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type); // 0x618be0
+char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type);               // 0x6186a0
+char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type);               // 0x618be0
 // units.txt row 0x617381-0x61aec0: trivial functions (generated by build/lowhang/).
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 
@@ -56,8 +62,8 @@ public:
     void Func_61abc0(int a0);
     int Func_61ae00(int a0);
     void Func_61ac90(char a0, char a1, char a2);
-    int field_0; // +0x0
-    int field_4; // +0x4
+    int field_0;   // +0x0
+    int field_4;   // +0x4
     short field_8; // +0x8
     char pad_a[0x2];
     char field_c; // +0xc
@@ -69,7 +75,6 @@ public:
     int field_c034[1]; // +0xc034
 };
 
-
 class CUnk_617381_3 { // placeholder: class unknown (row 0x617381)
 public:
     float field_0; // +0x0
@@ -78,12 +83,12 @@ public:
 
 // script-created 3d markers / search lights (8 of 0x2d4 at 0xc96788): active flags at 0xc96768
 struct CScriptMarker_617 {
-    void ClearA();  // 0x616bd0 (on the record)
-    void ClearB();  // 0x612da0 (on record + 0x28)
+    void ClearA(); // 0x616bd0 (on the record)
+    void ClearB(); // 0x612da0 (on record + 0x28)
 };
-extern char gMarkerActive_c96768[8];       // 0xc96768
-extern short gScrRefs8[8];         // 0xc96758
-extern char gPedGroups_c96788[8][0x2d4];     // 0xc96788
+extern char gMarkerActive_c96768[8];     // 0xc96768
+extern short gScrRefs8[8];               // 0xc96758
+extern char gPedGroups_c96788[8][0x2d4]; // 0xc96788
 // ---- group event responses (0x617e50): per event type, the response task (+0xe) against the
 // event's ped (+0x14), as a task allocator
 class CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p); // 0x614640
@@ -115,7 +120,7 @@ class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p);              
 class CTaskAllocator* Func_616720(CEvent* e, CPedGroup* g, CPed* p);                // 0x616720
 class CTaskAllocator* Func_6171a0(CPedGroup* g, CPed* o, CPed* p, int b);           // 0x6171a0
 class CTaskAllocator* Func_617280(CPedGroup* g, CPed* o, CPed* p, int b);           // 0x617280
-int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
+int RandomRange(int lo, int hi);                                                    // 0x407320 random int in [lo, hi)
 static inline CPedGroup* PlayerGroup_617() {
     return &gPedGroups[*(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38)];
 }
@@ -125,7 +130,6 @@ static inline bool InGroup_617(CPedGroup* g, CPed* o) {
             return true;
     return g->membership.leader == o;
 }
-
 
 // event 0x5c: the leader gets the event's lean-on-vehicle task (a stand-in local; the original
 // also builds an unused CTaskSimpleNone, sic)
@@ -148,7 +152,9 @@ class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
 // original also builds an unused CTaskSimpleNone each time (sic)
 // responses 0x5e5 / 0x5ed: o within 12 of the leader: every member hassles o's car (an automobile
 // with a free seat, only when b is clear) or o (mode 2 when b, else 1; 12-20 s)
-struct CVehicleSeat_615 { int Func_70dd10(); }; // 0x70dd10 (-1: none)
+struct CVehicleSeat_615 {
+    int Func_70dd10();
+}; // 0x70dd10 (-1: none)
 extern float g_8b74dc_615; // 0x8b74dc 144
 extern float g_8a2318_615; // 0x8a2318 0.65
 // 0x615ac0
@@ -215,13 +221,15 @@ class CTaskAllocator* Func_615d70(CPedGroup* g, CPed* o, CPed* p) {
 // and o is not a player: the follower nearest o (4..10 away) gets o's "CompDoDealResp" task, o a
 // CEventCreatePartnerTask for it and the group +0 o; the other members look at that follower
 extern const char g_str_8b74e0[]; // 0x8b74e0 "CompDoDealResp"
-struct CEventGroupView_617 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
+struct CEventGroupView_617 {
+    CEvent* Add(CEvent* e, int b);
+}; // 0x4b2b30
 struct CIKChains_615 {
     void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
                      int a10, char force); // 0x636750
 };
 extern CIKChains_615 gIkMgr; // 0xca21e0
-extern float g_8a4448; // 0x8a4448 999999
+extern float g_8a4448;       // 0x8a4448 999999
 // 0x615fd0
 class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !((CUnk_6ac4b8_2*)((char*)o->m_intelligence + 4))->FindTaskByType(0x390))
@@ -646,13 +654,13 @@ class CTaskAllocator* Func_6177b0(CEvent* e, CPedGroup* g, CPed* p) {
     if (!o || InGroup_617(g, o))
         return 0;
     switch (((CEventAcquaintancePed*)e)->field_e) {
-    case 0x5de: return Func_6171a0(g, o, p, 0);
-    case 0x5e0: return Func_615940(g, o, p, 99999999, 0);
-    case 0x5e1: return Func_615e70(g, o, p, 0);
-    case 0x5e5: return Func_615ac0(g, o, p, true);
-    case 0x5e6: return Func_616720(e, g, p);
-    case 0x5ec: return Func_613550(g, o, p);
-    case 0x5ed: return Func_615ac0(g, o, p, false);
+        case 0x5de: return Func_6171a0(g, o, p, 0);
+        case 0x5e0: return Func_615940(g, o, p, 99999999, 0);
+        case 0x5e1: return Func_615e70(g, o, p, 0);
+        case 0x5e5: return Func_615ac0(g, o, p, true);
+        case 0x5e6: return Func_616720(e, g, p);
+        case 0x5ec: return Func_613550(g, o, p);
+        case 0x5ed: return Func_615ac0(g, o, p, false);
     }
     return 0;
 }
@@ -662,9 +670,9 @@ class CTaskAllocator* Func_6177b0(CEvent* e, CPedGroup* g, CPed* p) {
 class CTaskAllocator* Func_6178d0(CEvent* e, CPedGroup* g, CPed* p) {
     CPed* o = (CPed*)((CEventSeenCop*)e)->field_14;
     switch (((CEventSeenCop*)e)->field_e) {
-    case 0x5de: return Func_6171a0(g, o, p, 0);
-    case 0x5e1: return Func_615e70(g, o, p, 0);
-    case 0x5eb: return Func_616500(g, o, p);
+        case 0x5de: return Func_6171a0(g, o, p, 0);
+        case 0x5e1: return Func_615e70(g, o, p, 0);
+        case 0x5eb: return Func_616500(g, o, p);
     }
     return 0;
 }
@@ -683,9 +691,9 @@ CTaskAllocator* Func_617930(CEvent* e, CPedGroup* g, CPed* p) {
             ((CEventEditableResponse*)e)->field_e = 0x5de;
     }
     switch (((CEventEditableResponse*)e)->field_e) {
-    case 0x5de: return Func_6171a0(g, o, p, 0);
-    case 0x5e1: return Func_615e70(g, o, p, 0);
-    case 0x5e6: return Func_616720(e, g, p);
+        case 0x5de: return Func_6171a0(g, o, p, 0);
+        case 0x5e1: return Func_615e70(g, o, p, 0);
+        case 0x5e6: return Func_616720(e, g, p);
     }
     return 0;
 }
@@ -697,9 +705,9 @@ CTaskAllocator* Func_617a20(CEvent* e, CPedGroup* g, CPed* p) {
     if (!src || (src->m_type & 7) != 3)
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
-    case 0x5de: return Func_6171a0(g, (CPed*)src, p, 0);
-    case 0x5e1: return Func_615e70(g, (CPed*)src, p, 0);
-    case 0x5e6: return Func_616720(e, g, p);
+        case 0x5de: return Func_6171a0(g, (CPed*)src, p, 0);
+        case 0x5e1: return Func_615e70(g, (CPed*)src, p, 0);
+        case 0x5e6: return Func_616720(e, g, p);
     }
     return 0;
 }
@@ -712,13 +720,13 @@ CTaskAllocator* Func_617aa0(CEvent* e, CPedGroup* g, CPed* p) {
     if (!src || (src->m_type & 7) != 3)
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
-    case 0x5de:
-        if (src->IsPlayer() && p && p->GetIntelligence()->Func_61e080(src) && !g->field_2d0)
-            return Func_615e70(g, src, p, 0);
-        return Func_6171a0(g, src, p, 0);
-    case 0x5e1: return Func_615e70(g, src, p, 0);
-    case 0x5e6: return Func_616720(e, g, p);
-    case 0x5e7: return Func_614eb0(e, g, p);
+        case 0x5de:
+            if (src->IsPlayer() && p && p->GetIntelligence()->Func_61e080(src) && !g->field_2d0)
+                return Func_615e70(g, src, p, 0);
+            return Func_6171a0(g, src, p, 0);
+        case 0x5e1: return Func_615e70(g, src, p, 0);
+        case 0x5e6: return Func_616720(e, g, p);
+        case 0x5e7: return Func_614eb0(e, g, p);
     }
     return 0;
 }
@@ -738,10 +746,10 @@ CTaskAllocator* Func_617ba0(CEvent* e, CPedGroup* g, CPed* p) {
             ((CEventEditableResponse*)e)->field_e = 0x5de;
     }
     switch (resp) {
-    case 0x5de: r = Func_6171a0(g, src, p, 1); break;
-    case 0x5df: r = Func_617280(g, src, p, 1); break;
-    case 0x5e1: r = Func_615e70(g, src, p, 1); break;
-    case 0x5e6: r = Func_616720(e, g, p); break;
+        case 0x5de: r = Func_6171a0(g, src, p, 1); break;
+        case 0x5df: r = Func_617280(g, src, p, 1); break;
+        case 0x5e1: r = Func_615e70(g, src, p, 1); break;
+        case 0x5e6: r = Func_616720(e, g, p); break;
     }
     return r;
 }
@@ -753,11 +761,11 @@ CTaskAllocator* Func_617cd0(CEvent* e, CPedGroup* g, CPed* p) {
     if (!src || (src->m_type & 7) != 3)
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
-    case 0x5de: return Func_6171a0(g, src, p, 1);
-    case 0x5df: return Func_617280(g, src, p, 1);
-    case 0x5e1: return Func_615e70(g, src, p, 1);
-    case 0x5e6: return Func_616720(e, g, p);
-    case 0x5ec: return Func_613550(g, src, p);
+        case 0x5de: return Func_6171a0(g, src, p, 1);
+        case 0x5df: return Func_617280(g, src, p, 1);
+        case 0x5e1: return Func_615e70(g, src, p, 1);
+        case 0x5e6: return Func_616720(e, g, p);
+        case 0x5ec: return Func_613550(g, src, p);
     }
     return 0;
 }
@@ -974,8 +982,8 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
         int model = Func_62ef20((short)(pedType - 7));
         if (!(*(int*)&gModelInfos[model]->m_pRwObject))
             continue;
-        CEntity* near_[9] = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-        Func_624980(&at, *(float*)((*(char **)&gModelInfos[model]->m_pColModel) + 0x24), 9, near_, 1, 1, 1);
+        CEntity* near_[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+        Func_624980(&at, *(float*)((*(char**)&gModelInfos[model]->m_pColModel) + 0x24), 9, near_, 1, 1, 1);
         bool blocked = false;
         for (int k = 0; k < 9; k++) {
             if (!near_[k])
@@ -1037,14 +1045,14 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
 // 0x6196d0
 char __stdcall Func_6196d0(int a0, int a1, unsigned a2, int type) {
     switch (type) {
-    case 0:
-    case 1:
-        return Func_6186a0(a0, a1, a2, type);
-    case 2:
-    case 3:
-        return Func_618be0(a0, a1, a2, type);
-    case 5:
-        return Func_619130(a0, a1, (CVector*)a2, 5);
+        case 0:
+        case 1:
+            return Func_6186a0(a0, a1, a2, type);
+        case 2:
+        case 3:
+            return Func_618be0(a0, a1, a2, type);
+        case 5:
+            return Func_619130(a0, a1, (CVector*)a2, 5);
     }
     return (char)(a2 >> 24);
 }
@@ -1078,18 +1086,21 @@ CPedMember_50c::CPedMember_50c(CPed* a0) {
 
 // a CMatrix whose ctors clear / attach the rw matrix and that destroys it (0x5b1130)
 struct CMatrix_61a : CMatrix {
-    CMatrix_61a() { m_attached = 0; m_ownsAttached = 0; }
+    CMatrix_61a() {
+        m_attached = 0;
+        m_ownsAttached = 0;
+    }
     CMatrix_61a(float* rw, bool owns); // 0x5b2770
     ~CMatrix_61a();                    // 0x5b1130
 };
-void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-int RpHAnimIDGetIndex(void* hier, int tag);       // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* hier);                    // 0x7f9920 (the hierarchy's matrices, 0x40 each)
+void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890
+int RpHAnimIDGetIndex(void* hier, int tag);                                             // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* hier);                                       // 0x7f9920 (the hierarchy's matrices, 0x40 each)
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
-float LimitAngle(float a);                        // 0x54ca40
-extern int gPluginAnim;                           // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
-extern char g_c97e20;                                 // 0xc97e20
-extern CVector g_9456f4;                              // 0x9456f4 (0, 0, 1)
+float LimitAngle(float a);                                                              // 0x54ca40
+extern int gPluginAnim;                                                                 // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
+extern char g_c97e20;                                                                   // 0xc97e20
+extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
 // the ped's anim frame (0x18-byte records, rw frame at +0x10) of a bone id
 #define BONE_FRAME_61A(data, hier, id) (*(void**)(*(char**)((data) + 0x10) + RpHAnimIDGetIndex(hier, id) * 0x18 + 0x10))
 // +0xc / +0x14 / +0x18 clamped (outside +-0.01 only; +0xc scaled by +0x10, which eases to 1 or
@@ -1193,15 +1204,15 @@ int CPedMember_50c::Func_619a70(float* out, float x, float y, float* lim, float 
     return r;
 }
 
-float LimitAngle(float a);                                   // 0x54ca40
-void* GetAnimHierarchyFromSkinClump(void* clump);            // 0x761890
-int RpHAnimIDGetIndex(void* h, int id);                      // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* hier);            // 0x7f9920
-void* RwMatrixCreate_827290();                               // 0x827290
-int RwMatrixDestroy_827260(void* m);                         // 0x827260
+float LimitAngle(float a);                                                           // 0x54ca40
+void* GetAnimHierarchyFromSkinClump(void* clump);                                    // 0x761890
+int RpHAnimIDGetIndex(void* h, int id);                                              // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* hier);                                    // 0x7f9920
+void* RwMatrixCreate_827290();                                                       // 0x827290
+int RwMatrixDestroy_827260(void* m);                                                 // 0x827260
 void* RwMatrixRotate_81ffd0(void* m, const CVector* axis, float angle, int combine); // 0x81ffd0
-extern float g_945694[6];  // 0x945694 the arm limits (0x619950)
-extern CVector g_9456dc;   // 0x9456dc (1, 0, 0)
+extern float g_945694[6];                                                            // 0x945694 the arm limits (0x619950)
+extern CVector g_9456dc;                                                             // 0x9456dc (1, 0, 0)
 // 0x619b30
 char CPedMember_50c::Func_619b30(float yaw, float pitch, bool b, float s) {
     bool ok = true;
@@ -1278,9 +1289,9 @@ void CPedMember_50c::Func_619de0(CVector* target, float s) {
     Func_619b30(yaw, pitch, false, s);
 }
 
-extern float g_8b751c; // 0x8b751c
-extern float g_8b7524; // 0x8b7524
-extern float g_8b7528; // 0x8b7528
+extern float g_8b751c;  // 0x8b751c
+extern float g_8b7524;  // 0x8b7524
+extern float g_8b7528;  // 0x8b7528
 extern double g_8b7568; // 0x8b7568
 extern char g_945718;   // 0x945718
 // 0x619f90
@@ -1441,7 +1452,6 @@ void CUnk_617381::Func_61aa60(int a0) { field_4 = a0; }
 // 0x61aa90
 void CUnk_617381::Func_61aa90(int a0) { field_0 = a0; }
 
-
 // 0x61aaa0
 bool CUnk_61aaa0::Func_61aaa0(int a) {
     if (!field_20)
@@ -1463,7 +1473,11 @@ bool CUnk_61aaa0::Func_61aad0(int a) {
 }
 
 // 0x61ab10
-CUnk_617381_3* Func_61ab10(CUnk_617381_3* p0, CUnk_617381_3* p1) { p0->field_0 = -p1->field_0; p0->field_4 = -p1->field_4; return p0; }
+CUnk_617381_3* Func_61ab10(CUnk_617381_3* p0, CUnk_617381_3* p1) {
+    p0->field_0 = -p1->field_0;
+    p0->field_4 = -p1->field_4;
+    return p0;
+}
 
 // 0x61ab30
 bool Func_61ab30(int type) { return (unsigned)(type - 7) <= 9; }
@@ -1475,7 +1489,14 @@ bool CEventHandler_4cd::HasEventOfType_61ab50(int type) { return history.HasEven
 void CUnk_617381::Func_61abc0(int a0) { field_10 = a0; }
 
 // 0x61ac90
-void CUnk_617381::Func_61ac90(char a0, char a1, char a2) { field_0 = 0; field_4 = 0; field_8 = 0; field_c = a0; field_d = a1; field_e = a2; }
+void CUnk_617381::Func_61ac90(char a0, char a1, char a2) {
+    field_0 = 0;
+    field_4 = 0;
+    field_8 = 0;
+    field_c = a0;
+    field_d = a1;
+    field_e = a2;
+}
 
 // 0x61ae00
 int CUnk_617381::Func_61ae00(int a0) { return field_c034[a0]; }
@@ -1493,14 +1514,14 @@ struct CAllocatorV_616 {
 void CPedGroupIntelligence::SetDefaultTaskAllocator(CPedGroupDefaultTaskAllocator* a_) {
     CAllocatorV_616* a = (CAllocatorV_616*)a_;
     char* b = (char*)this;
-    (*(CAllocatorV_616 **)&this->defaultAllocator) = a;
+    (*(CAllocatorV_616**)&this->defaultAllocator) = a;
     CTaskV_616** t = (CTaskV_616**)(b + 0x1f0);
     for (int i = 0; i < 8; i++, t = (CTaskV_616**)((char*)t + 0x14)) {
         if (*t)
             (*t)->DeletingDtor(1);
         *t = 0;
     }
-    ((*(CAllocatorV_616 **)&this->defaultAllocator))->AllocateDefaultTasks(*(void**)b, 0);
+    ((*(CAllocatorV_616**)&this->defaultAllocator))->AllocateDefaultTasks(*(void**)b, 0);
 }
 
 extern CAllocatorV_616 gDefaultAllocators_94564c[6]; // 0x94564c: FollowAnyMeans, FollowLimited, ..., (by type)
@@ -1509,12 +1530,12 @@ extern CAllocatorV_616 gDefaultAllocators_94564c[6]; // 0x94564c: FollowAnyMeans
 void CPedGroupIntelligence::SetDefaultTaskAllocatorType(int t) {
     CAllocatorV_616* a = 0;
     switch (t) {
-    case 0: a = &gDefaultAllocators_94564c[0]; break;
-    case 1: a = &gDefaultAllocators_94564c[1]; break;
-    case 2: a = &gDefaultAllocators_94564c[2]; break;
-    case 3: a = &gDefaultAllocators_94564c[3]; break;
-    case 5: a = &gDefaultAllocators_94564c[4]; break;
-    case 4: a = &gDefaultAllocators_94564c[5]; break;
+        case 0: a = &gDefaultAllocators_94564c[0]; break;
+        case 1: a = &gDefaultAllocators_94564c[1]; break;
+        case 2: a = &gDefaultAllocators_94564c[2]; break;
+        case 3: a = &gDefaultAllocators_94564c[3]; break;
+        case 5: a = &gDefaultAllocators_94564c[4]; break;
+        case 4: a = &gDefaultAllocators_94564c[5]; break;
     }
     SetDefaultTaskAllocator((CPedGroupDefaultTaskAllocator*)a);
 }
@@ -1545,48 +1566,52 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
     CPed* p = (CPed*)((CEventGroupEvent*)ge)->field_c;
     CEvent* e = (CEvent*)((CEventGroupEvent*)ge)->field_10;
     switch (e->GetEventType()) {
-    case 0x07: return Func_617aa0(e, g, p);
-    case 0x09: return Func_617ba0(e, g, p);
-    case 0x0f: return Func_617a20(e, g, p);
-    case 0x14: return Func_616fb0(e, g, p);
-    case 0x1f: return Func_617930(e, g, p);
-    case 0x24: case 0x25: return Func_6177b0(e, g, p);
-    case 0x26: case 0x27: return Func_616ee0(e, g, p);
-    case 0x29: case 0x49: return Func_617cd0(e, g, p);
-    case 0x36: return Func_614640(e, g, p);
-    case 0x37: return Func_614eb0(e, g, p);
-    case 0x39: return Func_6152d0(e, g, p);
-    case 0x47: case 0x4c: return Func_617090(e, g, p);
-    case 0x48: return Func_6178d0(e, g, p);
-    case 0x4b: return Func_617150(e, g, p);
-    case 0x4d: return Func_615490(e, g, p);
-    case 0x5a: return Func_6155a0(e, g, p);
-    case 0x5c: return Func_6158a0(e, g, p);
+        case 0x07: return Func_617aa0(e, g, p);
+        case 0x09: return Func_617ba0(e, g, p);
+        case 0x0f: return Func_617a20(e, g, p);
+        case 0x14: return Func_616fb0(e, g, p);
+        case 0x1f: return Func_617930(e, g, p);
+        case 0x24:
+        case 0x25: return Func_6177b0(e, g, p);
+        case 0x26:
+        case 0x27: return Func_616ee0(e, g, p);
+        case 0x29:
+        case 0x49: return Func_617cd0(e, g, p);
+        case 0x36: return Func_614640(e, g, p);
+        case 0x37: return Func_614eb0(e, g, p);
+        case 0x39: return Func_6152d0(e, g, p);
+        case 0x47:
+        case 0x4c: return Func_617090(e, g, p);
+        case 0x48: return Func_6178d0(e, g, p);
+        case 0x4b: return Func_617150(e, g, p);
+        case 0x4d: return Func_615490(e, g, p);
+        case 0x5a: return Func_6155a0(e, g, p);
+        case 0x5c: return Func_6158a0(e, g, p);
     }
     return 0;
 }
 
 // ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
-extern float g_8a1d44;   // 0x8a1d44 (float constant, placeholder name)
-extern double g_8a1dc0;   // 0x8a1dc0 (float constant, z offset)
-extern float g_8a1dcc;   // 0x8a1dcc (float constant, max height difference)
-extern double g_8a1dd0;   // 0x8a1dd0 (float constant)
-extern double g_8a1dd8;   // 0x8a1dd8 (float constant, z offset)
-extern double g_8a1f20;   // 0x8a1f20 (float constant)
-extern double g_8a1fb0;   // 0x8a1fb0 (float constant)
-extern double g_8a1fc0;   // 0x8a1fc0 (float constant)
-extern double g_8a2238;   // 0x8a2238 (float constant)
-extern double g_8b7508;   // 0x8b7508 (float constant)
-extern char g_bfce94[];  // 0xbfce94 (area)
-extern char g_bfcedc[];  // 0xbfcedc (area)
-extern char g_bfcdb8;    // 0xbfcdb8 (flag)
-extern char g_ca6da0[];  // 0xca6da0 (float pairs, stride 8: x at +0, y at +4)
-extern char g_94564c[];  // 0x94564c (allocator object, CPedGroupDefaultTaskAllocator placeholder)
-extern char g_945654[];  // 0x945654 (allocator object, CPedGroupDefaultTaskAllocator placeholder)
+extern float g_8a1d44;                                                  // 0x8a1d44 (float constant, placeholder name)
+extern double g_8a1dc0;                                                 // 0x8a1dc0 (float constant, z offset)
+extern float g_8a1dcc;                                                  // 0x8a1dcc (float constant, max height difference)
+extern double g_8a1dd0;                                                 // 0x8a1dd0 (float constant)
+extern double g_8a1dd8;                                                 // 0x8a1dd8 (float constant, z offset)
+extern double g_8a1f20;                                                 // 0x8a1f20 (float constant)
+extern double g_8a1fb0;                                                 // 0x8a1fb0 (float constant)
+extern double g_8a1fc0;                                                 // 0x8a1fc0 (float constant)
+extern double g_8a2238;                                                 // 0x8a2238 (float constant)
+extern double g_8b7508;                                                 // 0x8b7508 (float constant)
+extern char g_bfce94[];                                                 // 0xbfce94 (area)
+extern char g_bfcedc[];                                                 // 0xbfcedc (area)
+extern char g_bfcdb8;                                                   // 0xbfcdb8 (flag)
+extern char g_ca6da0[];                                                 // 0xca6da0 (float pairs, stride 8: x at +0, y at +4)
+extern char g_94564c[];                                                 // 0x94564c (allocator object, CPedGroupDefaultTaskAllocator placeholder)
+extern char g_945654[];                                                 // 0x945654 (allocator object, CPedGroupDefaultTaskAllocator placeholder)
 void __fastcall Func_421d10(void* ped, int, float x, float y, float z); // 0x421d10 (ecx = the new ped; ret 0xc)
-void __fastcall Func_4259e0(CPed* ped, int, float* v);           // 0x4259e0 shortcut: member Placeable::SetPosnV, ecx = ped's placeable
-void __fastcall Func_6add10(CPed* ped, int, void* t, int slot, int b); // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
-int Func_853e0c();                               // 0x853e0c random int
+void __fastcall Func_4259e0(CPed* ped, int, float* v);                  // 0x4259e0 shortcut: member Placeable::SetPosnV, ecx = ped's placeable
+void __fastcall Func_6add10(CPed* ped, int, void* t, int slot, int b);  // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
+int Func_853e0c();                                                      // 0x853e0c random int
 // the placement a ped is positioned by: its own (+4) or its attached parent's matrix (+0x30)
 static float* EntityPos_617(char* e) {
     char* par = *(char**)(e + 0x14);
@@ -1782,9 +1807,9 @@ CPedGroup gPedGroups[8]; // 0xc96780
 extern float g_945324; // 0x945324
 // 0x89bb10 target: ??__Eg_c96750@@YAXXZ
 float g_c96750 = g_945324 * 10.0; // 0xc96750
-extern float g_945644; // 0x945644
+extern float g_945644;            // 0x945644
 // 0x89bb30 target: ??__Eg_c96778@@YAXXZ
 float g_c96778 = g_945644 * 10.0; // 0xc96778
-extern float g_945710; // 0x945710
+extern float g_945710;            // 0x945710
 // 0x89bbe0 target: ??__Eg_c97e24@@YAXXZ
 float g_c97e24 = g_945710 * 10.0; // 0xc97e24

@@ -8,12 +8,12 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "Weapon.h"
 #include "Fx.h"
 
-extern unsigned gTimeMs; // 0xc0fd74
-void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-int RpHAnimIDGetIndex(void* hier, int tag);       // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* hier); // 0x7f9920 (the hierarchy's matrices, 0x40 each)
+extern unsigned gTimeMs;                                                           // 0xc0fd74
+void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
+int RpHAnimIDGetIndex(void* hier, int tag);                                        // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* hier);                                  // 0x7f9920 (the hierarchy's matrices, 0x40 each)
 void RwV3dTransformPoints(CVector* out, const CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
-bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
+bool VectorsDiffer(const CVector* a, const CVector* b);                            // 0x46fd70
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;

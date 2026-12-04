@@ -14,7 +14,6 @@
 #include "Physical.h"
 #include <math.h>
 
-
 // two thunder pairs at (-0.906, 0.423, 0) / (0.906, 0.423, 0): the first silent (events 1), the second
 // at the volume of the frontend's 0x8d plus 20 log10 of the flash length (at most 0 dB; events 2)
 // 0x511fc0
@@ -51,13 +50,11 @@ void CAEWeatherAudioEntity::Func_511fc0(int ev) {
     }
 }
 
-
 #include "AEAudioEntity.h"
 #include "Cam.h"
 #include "VecMag.h"
 #include "AESound.h"
 #include <math.h>
-
 
 // 0x5109c0
 void CAEWeatherAudioEntity::StaticReset() {
@@ -184,7 +181,7 @@ class CEntity;
 #include "Entity.h"
 int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
 bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o,
-                     bool d, bool a9, bool a10, bool a11); // 0x584a90
+                        bool d, bool a9, bool a10, bool a11); // 0x584a90
 static inline CVector* CamPos_511() {
     CPlaceable* c = &gAudioCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
@@ -341,13 +338,13 @@ fade:
 // the weapon fire sounds by weapon type (0x16-0x2d); +0x84 / +0x88 / +0x8c: the time a looped one was last fed
 
 // Owned settings / state (original initial image).
-float gAmbVol_bfb080 = 0; // 0xbfb080
-float gAmbSpeed_bfb07c = 0; // 0xbfb07c
-float gAmb_93c630 = -33.0f; // 0x93c630
-float gAmb_93c634 = 0.6000000238418579f; // 0x93c634
-float gAmb_93c638 = 0.6000000238418579f; // 0x93c638
-float gAmb_93c63c = 21.0f; // 0x93c63c
-float gAmb_93c640 = 1.2000000476837158f; // 0x93c640
+float gAmbVol_bfb080 = 0;                 // 0xbfb080
+float gAmbSpeed_bfb07c = 0;               // 0xbfb07c
+float gAmb_93c630 = -33.0f;               // 0x93c630
+float gAmb_93c634 = 0.6000000238418579f;  // 0x93c634
+float gAmb_93c638 = 0.6000000238418579f;  // 0x93c638
+float gAmb_93c63c = 21.0f;                // 0x93c63c
+float gAmb_93c640 = 1.2000000476837158f;  // 0x93c640
 float gAmb_93c644 = 0.10000000149011612f; // 0x93c644
 float gAmb_93c648 = 0.10000000149011612f; // 0x93c648
 

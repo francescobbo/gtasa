@@ -11,26 +11,26 @@ extern float g_8add80; // 0x8add80
 // CTaskComplexSunbathe's ctor on a view (the class is abstract here; vtable 0x8b8fe8 stored as the original)
 #include "Referenced.h"
 extern char gVtbl_CTaskComplexSunbathe_8b8fe8[]; // 0x8b8fe8
-void* FindAnimBlock(const char* name);       // 0x4dda70
-int GetAnimBlockIndex(const char* name);     // 0x4ddac0
+void* FindAnimBlock(const char* name);           // 0x4dda70
+int GetAnimBlockIndex(const char* name);         // 0x4ddac0
 struct CSunbatheView_654 {
-    void Ctor_639a30();                                       // 0x639a30 CTaskComplex ctor
+    void Ctor_639a30();                                           // 0x639a30 CTaskComplex ctor
     CSunbatheView_654* Init(CReferenced* towel, unsigned char b); // 0x6542a0
-    void* vtbl;        // +0x0
-    void* parent;      // +0x4
-    void* sub;         // +0x8
-    unsigned char field_c; // +0xc
-    char field_d[4];   // +0xd (one dword cleared)
+    void* vtbl;                                                   // +0x0
+    void* parent;                                                 // +0x4
+    void* sub;                                                    // +0x8
+    unsigned char field_c;                                        // +0xc
+    char field_d[4];                                              // +0xd (one dword cleared)
     char pad_11[3];
-    int field_14;      // +0x14
-    int field_18;      // +0x18
-    short field_1c;    // +0x1c
+    int field_14;   // +0x14
+    int field_18;   // +0x18
+    short field_1c; // +0x1c
     char pad_1e[6];
-    void* beachBlock;  // +0x24
+    void* beachBlock;    // +0x24
     void* sunbatheBlock; // +0x28
-    int beachIndex;    // +0x2c
-    int sunbatheIndex; // +0x30
-    CReferenced* towel; // +0x34
+    int beachIndex;      // +0x2c
+    int sunbatheIndex;   // +0x30
+    CReferenced* towel;  // +0x34
 };
 // 0x6542a0
 CSunbatheView_654* CSunbatheView_654::Init(CReferenced* t, unsigned char b) {
@@ -69,9 +69,9 @@ bool CTaskComplexSunbathe::MakeAbortable(void* a, int b, void* c) {
     return false;
 }
 
-extern unsigned char gClockHours; // 0xbfd4c7
-extern unsigned short gNewWeather;          // 0xd0d06c the weather type
-int Func_651510(short w);                    // 0x651510
+extern unsigned char gClockHours;  // 0xbfd4c7
+extern unsigned short gNewWeather; // 0xd0d06c the weather type
+int Func_651510(short w);          // 0x651510
 // sunbathing weather: 10:00 to 17:59 and a sunny weather type
 // 0x654450
 int Func_654450() {
@@ -105,7 +105,7 @@ public:
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8b8fe8[]; // 0x8b8fe8
-void EhBulkCall_4de160(int); // 0x4de160
+void EhBulkCall_4de160(int);        // 0x4de160
 
 // Field offsets follow the original object layout.
 class CEhBulkView_654296 {
@@ -115,20 +115,20 @@ public:
 
 // 0x654360
 void CEhBulkView_654296::Func_654360() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b8fe8;
         if (param_1[0xd] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[0xd]))->Call((int)((intptr_t)(param_1 + 0xd)));
-          *(unsigned char *)(param_1[0xd] + 0x13c) = 3;
+            ((CEhBulkCall_568cf0*)(param_1[0xd]))->Call((int)((intptr_t)(param_1 + 0xd)));
+            *(unsigned char*)(param_1[0xd] + 0x13c) = 3;
         }
-        if (*(char *)((intptr_t)param_1 + 0xe) != '\0') {
-          EhBulkCall_4de160((int)(param_1[0xb]));
-          *(unsigned char *)((intptr_t)param_1 + 0xe) = 0;
+        if (*(char*)((intptr_t)param_1 + 0xe) != '\0') {
+            EhBulkCall_4de160((int)(param_1[0xb]));
+            *(unsigned char*)((intptr_t)param_1 + 0xe) = 0;
         }
-        if (*(char *)((intptr_t)param_1 + 0xf) != '\0') {
-          EhBulkCall_4de160((int)(param_1[0xc]));
-          *(unsigned char *)((intptr_t)param_1 + 0xf) = 0;
+        if (*(char*)((intptr_t)param_1 + 0xf) != '\0') {
+            EhBulkCall_4de160((int)(param_1[0xc]));
+            *(unsigned char*)((intptr_t)param_1 + 0xf) = 0;
         }
         ((CEhBulkCall_639a50*)(param_1))->Call();
         return;

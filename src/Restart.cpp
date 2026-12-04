@@ -6,27 +6,29 @@
 // Unit 0x464ef0-0x465600 (split from unit_44ac20.cpp; start: high objmap boundary).
 extern char g_ababfb; // 0xababfb
 extern char g_ababf8; // 0xababf8
-extern int g_abadcc; // 0xabadcc
-extern int g_abadd0; // 0xabadd0
-extern int g_abadd4; // 0xabadd4
+extern int g_abadcc;  // 0xabadcc
+extern int g_abadd0;  // 0xabadd0
+extern int g_abadd4;  // 0xabadd4
 
-struct CVec_464 { float x, y, z; };
-extern int      g_abac90_464[10]; // 0xabac90
+struct CVec_464 {
+    float x, y, z;
+};
+extern int g_abac90_464[10];      // 0xabac90
 extern CVec_464 g_abacb8_464[10]; // 0xabacb8
-extern int      g_abac40_464[10]; // 0xabac40
+extern int g_abac40_464[10];      // 0xabac40
 extern CVec_464 g_abad30_464[10]; // 0xabad30
-extern int  g_abac0c_464; // 0xabac0c
-extern int  g_abac14_464; // 0xabac14
-extern int  g_abac10_464; // 0xabac10
-extern int  gFloat; // 0xabac08
-extern int  gFloat_abac00; // 0xabac00
-extern char g_ababfb; // 0xababfb
-extern int  g_abada8_464; // 0xabada8
-extern int  g_abadac_464; // 0xabadac
-extern int  g_abadb0_464; // 0xabadb0
-extern char g_ababfa; // 0xababfa
-extern char g_ababf9; // 0xababf9
-extern char g_ababf8; // 0xababf8
+extern int g_abac0c_464;          // 0xabac0c
+extern int g_abac14_464;          // 0xabac14
+extern int g_abac10_464;          // 0xabac10
+extern int gFloat;                // 0xabac08
+extern int gFloat_abac00;         // 0xabac00
+extern char g_ababfb;             // 0xababfb
+extern int g_abada8_464;          // 0xabada8
+extern int g_abadac_464;          // 0xabadac
+extern int g_abadb0_464;          // 0xabadb0
+extern char g_ababfa;             // 0xababfa
+extern char g_ababf9;             // 0xababf9
+extern char g_ababf8;             // 0xababf8
 
 // 0x464ef0
 void Func_464ef0() {
@@ -59,12 +61,12 @@ void Func_464ef0() {
 }
 
 extern unsigned short gNumListA_abac14, gNumListB_abac10; // 0xabac14, 0xabac10 (declcheck-ok: Func_464ef0 clears 0xabac14 as an int, 0x465030 counts it as a word)
-extern CVector gListAPos_abacb8[];  // 0xabacb8
-extern float gListARadius_abac90[]; // 0xabac90 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
-extern int gListAValue_abac68[];    // 0xabac68
-extern CVector gListBPos_abad30[];  // 0xabad30
-extern float gListBRadius_abac40[]; // 0xabac40 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
-extern int gListBValue_abac18[];    // 0xabac18
+extern CVector gListAPos_abacb8[];                        // 0xabacb8
+extern float gListARadius_abac90[];                       // 0xabac90 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
+extern int gListAValue_abac68[];                          // 0xabac68
+extern CVector gListBPos_abad30[];                        // 0xabad30
+extern float gListBRadius_abac40[];                       // 0xabac40 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
+extern int gListBValue_abac18[];                          // 0xabac18
 // appends a position, a float and a value to list A (count 0xabac14)
 // 0x465030
 void AddToListA(const CVector* pos, float r, int v) {
@@ -96,21 +98,25 @@ void SetInfluencePosition(const CVector* pos, float radius) {
     g_ababfb = 1;
 }
 
-
 // 0x465110
 void Func_465110() { g_ababfb = 0; }
 
 // 0x465120
-void Func_465120(int a0, int a1, int a2) { g_ababf8 = 1; g_abadcc = a0; g_abadd0 = a1; g_abadd4 = a2; }
+void Func_465120(int a0, int a1, int a2) {
+    g_ababf8 = 1;
+    g_abadcc = a0;
+    g_abadd0 = a1;
+    g_abadd4 = a2;
+}
 
 // 0x465150
 void Func_465150() { g_ababf8 = 0; }
 
-extern CVector g_abadb4_464; // 0xabadb4
-extern float g_abac04_464; // 0xabac04
-extern double g_8a1d58; // 0x8a1d58
-extern float g_8a2530; // 0x8a2530
-int Func_585c80(const CVector* pos); // 0x585c80
+extern CVector g_abadb4_464;             // 0xabadb4
+extern float g_abac04_464;               // 0xabac04
+extern double g_8a1d58;                  // 0x8a1d58
+extern float g_8a2530;                   // 0x8a2530
+int Func_585c80(const CVector* pos);     // 0x585c80
 float GetStatValue(unsigned short stat); // 0x56f540
 
 // 0x465160
@@ -165,8 +171,8 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
 }
 
 extern CVector g_abadc0_464; // 0xabadc0
-extern float g_ababfc_464; // 0xababfc
-extern float g_8a2488; // 0x8a2488
+extern float g_ababfc_464;   // 0xababfc
+extern float g_8a2488;       // 0x8a2488
 
 // 0x465390
 void Func_465390(CVector pos, CVector* outPos, float* outHeading) {

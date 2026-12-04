@@ -11,10 +11,10 @@
 #include <stdio.h>
 #include <math.h>
 #include "Pool_763530.h"
-extern char g_d189e4; // 0xd189e4
-extern char g_d18a2c; // 0xd18a2c
-extern int* g_d18988; // 0xd18988
-extern int* g_d18984; // 0xd18984
+extern char g_d189e4;  // 0xd189e4
+extern char g_d18a2c;  // 0xd18a2c
+extern int* g_d18988;  // 0xd18988
+extern int* g_d18984;  // 0xd18984
 extern short g_c00516; // 0xc00516
 extern short g_c00786; // 0xc00786
 extern short g_c00526; // 0xc00526
@@ -27,7 +27,7 @@ extern short g_c00798; // 0xc00798
 extern CPool_763530 gPool_d189f0; // 0xd189f0: small blocks (<= 0x800)
 extern CPool_763530 gPool_d189a8; // 0xd189a8
 extern CPool_763530 gPool_d18a38; // 0xd18a38
-extern char gColPluginBuf[];    // 0xd19c28
+extern char gColPluginBuf[];      // 0xd19c28
 
 // Small sizes from the first pool, falling back to the second.
 // 0x778630
@@ -82,7 +82,10 @@ int Func_778760(int a0) { return a0; }
 int Func_778770(int a0) { return a0; }
 
 // 0x778780
-void Func_778780(char a0) { g_d189e4 = a0; g_d18a2c = a0; }
+void Func_778780(char a0) {
+    g_d189e4 = a0;
+    g_d18a2c = a0;
+}
 
 // 0x7787e0
 int Func_7787e0(int a0) { return g_d18988[a0]; }
@@ -122,13 +125,13 @@ int Func_7788d0(char* p) { return *(int*)(p - 0x10) + 0x10; }
 // 0x7788e0
 int Func_7788e0(char* p) { return *(short*)(p - 0xa); }
 
-extern float gFlt_8a1ef8; // 0x8a1ef8: 2^32 as float, unsigned fix-up
+extern float gFlt_8a1ef8;  // 0x8a1ef8: 2^32 as float, unsigned fix-up
 void Func_778970(char* p); // 0x778970
 
 // View of a pool object as 0x763700 sees it (CHeap_7637e0 in unit_762390): +0 start, +4 end of its range.
 struct CPoolRange_763700 {
-    char* lo; // +0x0
-    char* hi; // +0x4
+    char* lo;                                  // +0x0
+    char* hi;                                  // +0x4
     void* Func_763700(void* p, unsigned size); // 0x763700 (thiscall: this in ecx)
 };
 
@@ -193,12 +196,12 @@ int Func_778d90() {
     return 0;
 }
 
-extern int g_d189a0;      // 0xd189a0: live block count
-extern int g_d189a4;      // 0xd189a4: live block bytes (incl. 0x10 header)
-extern int g_95c898;      // 0x95c898: streaming memory used
-extern int g_914074;      // 0x914074: streaming memory limit
-extern unsigned* g_d189dc; // 0xd189dc
-extern char g_bd6f3e;     // 0xbd6f3e
+extern int g_d189a0;                      // 0xd189a0: live block count
+extern int g_d189a4;                      // 0xd189a4: live block bytes (incl. 0x10 header)
+extern int g_95c898;                      // 0x95c898: streaming memory used
+extern int g_914074;                      // 0x914074: streaming memory limit
+extern unsigned* g_d189dc;                // 0xd189dc
+extern char g_bd6f3e;                     // 0xbd6f3e
 void MakeSpaceFor_40f2e0(unsigned bytes); // 0x40f2e0
 void Func_54c2f0(int a, int b);           // 0x54c2f0
 void Func_4dfc70();                       // 0x4dfc70

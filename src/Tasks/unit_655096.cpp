@@ -29,7 +29,7 @@ void CTaskComplexSequence::Func_6550e0(int i, CTask* t) {
 struct CDeletable_655 {
     virtual void DeletingDtor(unsigned flags);
 };
-extern int  gOpenSequence;               // 0x946bb8
+extern int gOpenSequence;                // 0x946bb8
 extern char gSequenceInUse[0x40];        // 0xca50c0
 extern char gRecords_ca5114[0x40][0x40]; // 0xca5114: +0 count, +4.. 8 owned objects, +0x24 / +0x28
 // 64 records: owned objects deleted, counters cleared

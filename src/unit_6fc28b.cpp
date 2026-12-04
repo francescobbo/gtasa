@@ -5,24 +5,26 @@
 #include "Entity.h"
 #include <math.h>
 
-extern char* gHelis[2];       // 0xcb903c, 0xcb9040
-extern int g_cb9044;             // 0xcb9044
-extern unsigned gNextHeliTime_cb9038; // 0xcb9038
-extern unsigned gTimeMs;         // 0xc0fd74
-extern int gCurrArea;            // 0xbffbe4
-extern char g_94b360;            // 0x94b360
-extern char g_c0fee4;            // 0xc0fee4
-extern char g_95ef84_6fc;            // 0x95ef84
-extern char g_95eed0_6fc;            // 0x95eed0
-extern short gOldWeather;        // 0xd0d070
-extern short gNewWeather;        // 0xd0d06c
-CWanted* FindPlayerWanted(int player); // 0x560f00
-char* FindPlayerPed(int player);           // 0x560ee0
+extern char* gHelis[2];                                // 0xcb903c, 0xcb9040
+extern int g_cb9044;                                   // 0xcb9044
+extern unsigned gNextHeliTime_cb9038;                  // 0xcb9038
+extern unsigned gTimeMs;                               // 0xc0fd74
+extern int gCurrArea;                                  // 0xbffbe4
+extern char g_94b360;                                  // 0x94b360
+extern char g_c0fee4;                                  // 0xc0fee4
+extern char g_95ef84_6fc;                              // 0x95ef84
+extern char g_95eed0_6fc;                              // 0x95eed0
+extern short gOldWeather;                              // 0xd0d070
+extern short gNewWeather;                              // 0xd0d06c
+CWanted* FindPlayerWanted(int player);                 // 0x560f00
+char* FindPlayerPed(int player);                       // 0x560ee0
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-char* Func_6fad60(char* ped, bool police);     // 0x6fad60 creates a helicopter
-void WorldRemove(char* e);                 // 0x57c480
-bool PlayerNoRain();                            // 0x7608e0
-struct CDeletable_6fc { virtual void Delete(int flags); };
+char* Func_6fad60(char* ped, bool police);             // 0x6fad60 creates a helicopter
+void WorldRemove(char* e);                             // 0x57c480
+bool PlayerNoRain();                                   // 0x7608e0
+struct CDeletable_6fc {
+    virtual void Delete(int flags);
+};
 
 static inline bool HeliGone_6fc(char* h) {
     return (*(unsigned*)(h + 0x40) & 0x20000000) || (h[0x42b] & 0x40);
@@ -69,10 +71,10 @@ void UpdateHelis_6fc2b0() {
             char* h = Func_6fad60(FindPlayerPed(-1), makePolice);
             if (gHelis[0] == 0) {
                 gHelis[0] = h;
-                ((CEntity*)h)->RegisterReference((void **)(&gHelis[0]));
+                ((CEntity*)h)->RegisterReference((void**)(&gHelis[0]));
             } else if (gHelis[1] == 0) {
                 gHelis[1] = h;
-                ((CEntity*)h)->RegisterReference((void **)(&gHelis[1]));
+                ((CEntity*)h)->RegisterReference((void**)(&gHelis[1]));
             }
         }
     }
@@ -115,8 +117,8 @@ void UpdateHelis_6fc2b0() {
     }
 }
 
-extern char g_cb9050_6fc[];     // 0xcb9050: 0x4c-byte entries, field offsets below
-extern float g_8a3244_6fc;      // 0x8a3244
+extern char g_cb9050_6fc[];                                                                                                                                  // 0xcb9050: 0x4c-byte entries, field offsets below
+extern float g_8a3244_6fc;                                                                                                                                   // 0x8a3244
 void Func_6fa220(unsigned int, CVector, CVector, float, float, unsigned char, unsigned char, char*, char*, char*, unsigned int, float, float, float, float); // 0x6fa220
 
 // calls 0x6fa220 for each of the g_cb9044 entries (per-entry fields +0x00..+0x40)

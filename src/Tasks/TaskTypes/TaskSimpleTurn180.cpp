@@ -6,7 +6,10 @@
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x653f40
-CTaskSimpleTurn180::CTaskSimpleTurn180() { field_8 = 0; field_c = 0; }
+CTaskSimpleTurn180::CTaskSimpleTurn180() {
+    field_8 = 0;
+    field_c = 0;
+}
 
 // 0x653f60
 int CTaskSimpleTurn180::GetTaskType() { return 228; }

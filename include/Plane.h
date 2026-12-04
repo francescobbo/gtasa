@@ -8,37 +8,37 @@ class CFxSystem;
 class CPlane : public CAutomobile {
 public:
     CPlane(int model, int createdBy); // 0x6fdb00
-    ~CPlane(); // 0x6fde50
-    void Func_6fdf40(); // 0x6fdf40
-    void Func_6fe1c0(); // 0x6fe1c0
+    ~CPlane();                        // 0x6fde50
+    void Func_6fdf40();               // 0x6fdf40
+    void Func_6fe1c0();               // 0x6fe1c0
     bool SetUpWheelColModel(int a0);
     bool BurstTyre(int a0, int a1);
     void SetupDamageAfterLoad();
     void Func_701bb0(int param_2, int); // 0x701bb0
-    void Func_70ad10(); // 0x70ad10
+    void Func_70ad10();                 // 0x70ad10
     void Render();
-    void Fix(); // 0x6ff950 (vtable slot 50; the CAutomobile one is 0x6d1140)
+    void Fix();                                              // 0x6ff950 (vtable slot 50; the CAutomobile one is 0x6d1140)
     void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6ffa40 (slot 27: calls CAutomobile's 0x6d4a20)
-    float m_fLeftRightSkid; // +0x988 gta-reversed (paired by offset); audio ProcessDummyHovercraft reads it (Vortex)
+    float m_fLeftRightSkid;                                  // +0x988 gta-reversed (paired by offset); audio ProcessDummyHovercraft reads it (Vortex)
     char pad_98c[0x994 - 0x98c];
     float m_fAccelerationBreakStatus; // +0x994 gta-reversed (paired by offset); Vortex tests in CAutomobile::ProcessControl, and subtype 4 in 0x6cd..
     char pad_998[0x9a0 - 0x998];
-    unsigned m_StallCounter; // +0x9a0 (0x70ad60 adds to it)
+    unsigned m_StallCounter;      // +0x9a0 (0x70ad60 adds to it)
     float m_planeCreationHeading; // +0x9a4 gta-reversed; AutomobileSetup stores atan2 of the up vector for subtype 4
-    float m_maxAltitude; // +0x9a8 gta-reversed; set by 0x6d0070 (TellPlaneToGoToCoors: car mission 0x16)
-    float field_9ac; // +0x9ac
-    float m_minAltitude; // +0x9b0 gta-reversed; set by 0x6d0070
+    float m_maxAltitude;          // +0x9a8 gta-reversed; set by 0x6d0070 (TellPlaneToGoToCoors: car mission 0x16)
+    float field_9ac;              // +0x9ac
+    float m_minAltitude;          // +0x9b0 gta-reversed; set by 0x6d0070
     char pad_9b4[0x9c4 - 0x9b4];
-    float m_fPropSpeed; // +0x9c4 (audio: ProcessPlayerProp, ProcessDummyJet ...)
-    float field_9c8; // +0x9c8
-    float m_LandingGearAngle; // +0x9cc 1.0 = fully up
-    int m_planeDamageWave; // +0x9d0
-    CFxSystem** m_pGunParticles; // +0x9d4 an fx system per slot (Func_70e170 slots), killed by ~CPlane and 0x70ecb0
+    float m_fPropSpeed;                // +0x9c4 (audio: ProcessPlayerProp, ProcessDummyJet ...)
+    float field_9c8;                   // +0x9c8
+    float m_LandingGearAngle;          // +0x9cc 1.0 = fully up
+    int m_planeDamageWave;             // +0x9d0
+    CFxSystem** m_pGunParticles;       // +0x9d4 an fx system per slot (Func_70e170 slots), killed by ~CPlane and 0x70ecb0
     unsigned char m_nFiringMultiplier; // +0x9d8 (0x70e250 writes it for vehicle subtype 4)
     char pad_9d9[3];
-    unsigned m_FireMissilePressedTime; // +0x9dc
-    int m_LastMissileTarget; // +0x9e0
-    unsigned m_LastHSMissileStruct; // +0x9e4 bit 31: LOS flag, bits 0..30: LOS time
+    unsigned m_FireMissilePressedTime;  // +0x9dc
+    int m_LastMissileTarget;            // +0x9e0
+    unsigned m_LastHSMissileStruct;     // +0x9e4 bit 31: LOS flag, bits 0..30: LOS time
     CFxSystem* m_apJettrusParticles[4]; // +0x9e8 killed by ~CPlane
-    CFxSystem* m_pSmokeParticle; // +0x9f8
+    CFxSystem* m_pSmokeParticle;        // +0x9f8
 };

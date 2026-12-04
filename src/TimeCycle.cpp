@@ -21,7 +21,7 @@ extern float g_c0f6ac; // 0xc0f6ac
 extern float g_c0f6b0; // 0xc0f6b0
 extern float g_c0f6b4; // 0xc0f6b4
 extern float g_c0d054; // 0xc0d054
-extern int g_c0f694; // 0xc0f694
+extern int g_c0f694;   // 0xc0f694
 
 // Time cycle boxes (0x28 each at 0xc0f758, count 0xc0f690): box, far clip +0x18 (short), lod
 // distance multiplier byte +0x1a, extra colour +0x1c, strength +0x20, falloff +0x24. Fields by offset.
@@ -35,10 +35,10 @@ struct CTimeCycleBox_578 {
     float falloff;
 };
 extern CTimeCycleBox_578 gTimeCycleBoxes_c0f758[]; // 0xc0f758
-extern int gNumTimeCycleBoxes_c0f690;               // 0xc0f690
+extern int gNumTimeCycleBoxes_c0f690;              // 0xc0f690
 // 0x578960
 void AddTimeCycleBox(const float* box, short farClip, int extraColour, float strength, float falloff,
-                            float lodDistMult) {
+                     float lodDistMult) {
     CTimeCycleBox_578* t = &gTimeCycleBoxes_c0f758[gNumTimeCycleBoxes_c0f690];
     for (int i = 0; i < 6; i++)
         t->box[i] = box[i];
@@ -69,8 +69,7 @@ void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox_578** best
         if (b == skip)
             continue;
         float f = b->falloff;
-        if (x >= b->box[0] - f && y >= b->box[1] - f && z >= b->box[2] - f / 3.0 && x <= b->box[3] + f
-            && y <= b->box[4] + f && z <= f / 3.0 + b->box[5]) {
+        if (x >= b->box[0] - f && y >= b->box[1] - f && z >= b->box[2] - f / 3.0 && x <= b->box[3] + f && y <= b->box[4] + f && z <= f / 3.0 + b->box[5]) {
             float dx = x > b->box[3] ? x - b->box[3] : (x < b->box[0] ? b->box[0] - x : 0);
             float dy = y > b->box[4] ? y - b->box[4] : (y < b->box[1] ? b->box[1] - y : 0);
             float dz = z > b->box[5] ? z - b->box[5] : (z < b->box[2] ? b->box[2] - z : 0);
@@ -91,9 +90,9 @@ void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox_578** best
 }
 
 extern CColourSet_577 gCurColours_c0f6a0; // 0xc0f6a0
-extern char g_cdb1e6;            // 0xcdb1e6
-extern char g_cdb1e7;            // 0xcdb1e7
-bool PickupSpecialCoronaZone();                       // 0x742760
+extern char g_cdb1e6;                     // 0xcdb1e6
+extern char g_cdb1e7;                     // 0xcdb1e7
+bool PickupSpecialCoronaZone();           // 0x742760
 // fixed colour overrides (two debug switches) when 0x742760 allows them
 // 0x578ca0
 void Func_578ca0() {
@@ -134,7 +133,10 @@ void Func_578ca0() {
 void Func_578c70() {}
 
 // 0x578c80
-void Func_578c80() { g_c0f694 = 0; g_c0d054 = 0.0f; }
+void Func_578c80() {
+    g_c0f694 = 0;
+    g_c0d054 = 0.0f;
+}
 
 // 0x578d80
 float Func_578d80() { return g_c0f6a0 * g_93f8ac; }
@@ -163,36 +165,36 @@ float Func_578e30() { return g_c0f6bc * g_93f8ac; }
 // 0x578e50
 float Func_578e50() { return g_c0f6c0 * g_93f8ac; }
 
-extern unsigned char gClockHours, gClockMinutes; // 0xbfd4c7 0xbfd4c6
-extern unsigned short gClockSeconds;                    // 0xbfd4c4 (read as a byte and as a word)
-extern unsigned char gTimeCycleHours_940840[];               // 0x940840 the hours of the 8 time-cycle entries
-extern unsigned char gTable_940860[];                        // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
-extern int g_940868;                                         // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
-extern short gOldWeather, gNewWeather;         // 0xd0d070 0xd0d06c
-extern short gOldWeather_c0fd18, gNewWeather_c0fd1c;         // 0xc0fd18 0xc0fd1c
-extern float gInterp;                          // 0xd0d05c
-extern float gUnderWaterness, g_d0d084;                             // 0xd0d07c 0xd0d084
-extern float gLightMult;                                      // 0x94c614
-extern int g_c0d060, gTimeCycleIndex;                   // 0xc0d060 0xc0d064
-extern float gSunDirs[16][3];                         // 0xc0fc58
+extern unsigned char gClockHours, gClockMinutes;                                                      // 0xbfd4c7 0xbfd4c6
+extern unsigned short gClockSeconds;                                                                  // 0xbfd4c4 (read as a byte and as a word)
+extern unsigned char gTimeCycleHours_940840[];                                                        // 0x940840 the hours of the 8 time-cycle entries
+extern unsigned char gTable_940860[];                                                                 // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
+extern int g_940868;                                                                                  // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
+extern short gOldWeather, gNewWeather;                                                                // 0xd0d070 0xd0d06c
+extern short gOldWeather_c0fd18, gNewWeather_c0fd1c;                                                  // 0xc0fd18 0xc0fd1c
+extern float gInterp;                                                                                 // 0xd0d05c
+extern float gUnderWaterness, g_d0d084;                                                               // 0xd0d07c 0xd0d084
+extern float gLightMult;                                                                              // 0x94c614
+extern int g_c0d060, gTimeCycleIndex;                                                                 // 0xc0d060 0xc0d064
+extern float gSunDirs[16][3];                                                                         // 0xc0fc58
 extern float gTc_c0d068[16], gTc_c0d0a8[16], gTc_c0d0e8[16], gTc_c0d128[16], gTc_c0d168[16], gTc[16]; // 0xc0d068 0xc0d0a8 0xc0d0e8 0xc0d128 0xc0d168 0xc0d1a8
-extern float gTcAmbBase, g_c0d04c, g_c0d050, g_c0d054;    // 0xc0d048 0xc0d04c 0xc0d050 0xc0d054
-extern int g_c0d058, g_c0d05c, g_c0f694;                // 0xc0d058 0xc0d05c 0xc0f694
-extern unsigned char gFogCol, g_c0f69d, g_c0f69e;           // 0xc0f69c 0xc0f69d 0xc0f69e
-extern int g_c33974;                                         // 0xc33974
-extern float g_bfcdd4;                                       // 0xbfcdd4
-extern char g_d0d000, g_bd6f3d;                         // 0xd0d000 0xbd6f3d
-extern float gTimeStep;                                 // 0xc0fd50
-extern CPlaceable gCamera_578e;                              // 0xbfc448 (its position)
+extern float gTcAmbBase, g_c0d04c, g_c0d050, g_c0d054;                                                // 0xc0d048 0xc0d04c 0xc0d050 0xc0d054
+extern int g_c0d058, g_c0d05c, g_c0f694;                                                              // 0xc0d058 0xc0d05c 0xc0f694
+extern unsigned char gFogCol, g_c0f69d, g_c0f69e;                                                     // 0xc0f69c 0xc0f69d 0xc0f69e
+extern int g_c33974;                                                                                  // 0xc33974
+extern float g_bfcdd4;                                                                                // 0xbfcdd4
+extern char g_d0d000, g_bd6f3d;                                                                       // 0xd0d000 0xbd6f3d
+extern float gTimeStep;                                                                               // 0xc0fd50
+extern CPlaceable gCamera_578e;                                                                       // 0xbfc448 (its position)
 extern unsigned char gTcTable_c0f188[], gTcTable_c0f0d0[], gTcTable_c0f018[], gTcTable_c0ef60[], gTcTable_c0eea8[],
     gTcTable_c0edf0[], gTcTable_c0dcb0[], gTcTable_c0dbf8[], gTcTable_c0db40[], gTcTable_c0da88[], gTcTable_c0f5d8[],
     gTcTable_c0f520[], gTcTable_c0f468[], gTcTable_c0f3b0[], gTcTable_c0f2f8[], gTcTable_c0f240[], gTcTable_c0d9d0[],
     gTcTable_c0d918[], gTcTable_c0d860[], gTcTable_c0d7a8[], gTcTable_c0d6f0[], gTcTable_c0d638[], gTcTable_c0d580[],
-    gTimeCyc[]; // 0xc0f188 0xc0f0d0 0xc0f018 0xc0ef60 0xc0eea8 0xc0edf0 0xc0dcb0 0xc0dbf8 0xc0db40 0xc0da88 0xc0f5d8 0xc0f520 0xc0f468 0xc0f3b0 0xc0f2f8 0xc0f240 0xc0d9d0 0xc0d918 0xc0d860 0xc0d7a8 0xc0d6f0 0xc0d638 0xc0d580 0xc0d4c8
-extern short gTimeCyc_c0e3e0[], gTimeCyc_c0e270[];           // 0xc0e3e0 0xc0e270
+    gTimeCyc[];                                                                                                // 0xc0f188 0xc0f0d0 0xc0f018 0xc0ef60 0xc0eea8 0xc0edf0 0xc0dcb0 0xc0dbf8 0xc0db40 0xc0da88 0xc0f5d8 0xc0f520 0xc0f468 0xc0f3b0 0xc0f2f8 0xc0f240 0xc0d9d0 0xc0d918 0xc0d860 0xc0d7a8 0xc0d6f0 0xc0d638 0xc0d580 0xc0d4c8
+extern short gTimeCyc_c0e3e0[], gTimeCyc_c0e270[];                                                             // 0xc0e3e0 0xc0e270
 void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5); // 0x746e20
-bool PlayerNoRain();                                          // 0x7608e0
-bool WheelEffectsInterior();                                          // 0x7608d0
+bool PlayerNoRain();                                                                                           // 0x7608e0
+bool WheelEffectsInterior();                                                                                   // 0x7608d0
 
 static inline CVector* PlaceablePos_578e(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -536,8 +538,13 @@ void CalcColoursForPoint_578e80(CVector pos, CColourSet_577* out) {
     Func_578ca0();
 }
 
-struct CCamPos_57a { void* vtbl; CVector placementPos; float heading; CMatrix* matrix; };
-extern CCamPos_57a gCamera_57a; // 0xbfc448
+struct CCamPos_57a {
+    void* vtbl;
+    CVector placementPos;
+    float heading;
+    CMatrix* matrix;
+};
+extern CCamPos_57a gCamera_57a;                                  // 0xbfc448
 void CalcColoursForPoint_578e80(CVector p, CColourSet_577* out); // 0x578e80
 // the current colours at the camera
 // 0x57a530
@@ -546,14 +553,14 @@ void Func_57a530() {
     CalcColoursForPoint_578e80(*p, &gCurColours_c0f6a0);
 }
 
-extern float gDraft_c0d054; // 0xc0d054
-extern unsigned int gDraft_c0f694; // 0xc0f694
-void BulkCall_578e80(float, float, unsigned int, float *); // 0x578e80
+extern float gDraft_c0d054;                               // 0xc0d054
+extern unsigned int gDraft_c0f694;                        // 0xc0f694
+void BulkCall_578e80(float, float, unsigned int, float*); // 0x578e80
 
 // 0x57a4c0
 float Func_57a4c0(float param_1, float param_2, float param_3) { // returns st0 (a float); callers pass floats
     bool bVar1;
-    unsigned char local_b4 [80];
+    unsigned char local_b4[80];
     float local_64;
     unsigned int local_8;
 
@@ -561,7 +568,7 @@ float Func_57a4c0(float param_1, float param_2, float param_3) { // returns st0 
     local_8 = *(const unsigned int*)&gDraft_c0d054;
     gDraft_c0d054 = 0;
     gDraft_c0f694 = 0;
-    BulkCall_578e80(param_1, param_2, *(unsigned int*)&param_3, (float *)(local_b4));
+    BulkCall_578e80(param_1, param_2, *(unsigned int*)&param_3, (float*)(local_b4));
     gDraft_c0d054 = local_8;
     gDraft_c0f694 = (unsigned int)bVar1;
     return local_64;

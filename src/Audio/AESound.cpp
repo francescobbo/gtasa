@@ -11,7 +11,6 @@
 #include "Matrix.h"
 #include <math.h>
 
-
 __forceinline float GetSoundDistanceToCamera(float x, float y, float z) {
     CPlaceable* c = &gAudioCamera;
     CVector* p = c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
@@ -138,43 +137,95 @@ void CAESound::StopSound() {
 }
 
 // 0x4fafd0
-int CAESound::IsUncancellable() { int r = 1; if (!(m_Flags & 0x2)) r = 0; return r; }
+int CAESound::IsUncancellable() {
+    int r = 1;
+    if (!(m_Flags & 0x2)) r = 0;
+    return r;
+}
 
 // 0x4fafe0
-int CAESound::IsFrontEnd() { int r = 1; if (!(m_Flags & 0x1)) r = 0; return r; }
+int CAESound::IsFrontEnd() {
+    int r = 1;
+    if (!(m_Flags & 0x1)) r = 0;
+    return r;
+}
 
 // 0x4faff0
-int CAESound::GetRequestUpdates() { int r = 1; if (!(m_Flags & 0x4)) r = 0; return r; }
+int CAESound::GetRequestUpdates() {
+    int r = 1;
+    if (!(m_Flags & 0x4)) r = 0;
+    return r;
+}
 
 // 0x4fb000
-int CAESound::IsUnpausable() { int r = 1; if (!(m_Flags & 0x10)) r = 0; return r; }
+int CAESound::IsUnpausable() {
+    int r = 1;
+    if (!(m_Flags & 0x10)) r = 0;
+    return r;
+}
 
 // 0x4fb010
-int CAESound::GetPlayPhysically() { int r = 1; if (!(m_Flags & 0x8)) r = 0; return r; }
+int CAESound::GetPlayPhysically() {
+    int r = 1;
+    if (!(m_Flags & 0x8)) r = 0;
+    return r;
+}
 
 // 0x4fb020
-int CAESound::GetPlayTimeIsPercentage() { int r = 1; if (!(m_Flags & 0x20)) r = 0; return r; }
+int CAESound::GetPlayTimeIsPercentage() {
+    int r = 1;
+    if (!(m_Flags & 0x20)) r = 0;
+    return r;
+}
 
 // 0x4fb030
-int CAESound::IsMusicMastered() { int r = 1; if (!(m_Flags & 0x40)) r = 0; return r; }
+int CAESound::IsMusicMastered() {
+    int r = 1;
+    if (!(m_Flags & 0x40)) r = 0;
+    return r;
+}
 
 // 0x4fb040
-int CAESound::IsLifespanTiedToPhysicalEntity() { int r = 1; if (!(m_Flags & 0x80)) r = 0; return r; }
+int CAESound::IsLifespanTiedToPhysicalEntity() {
+    int r = 1;
+    if (!(m_Flags & 0x80)) r = 0;
+    return r;
+}
 
 // 0x4fb050
-int CAESound::IsUnduckable() { int r = 1; if (!(m_Flags & 0x100)) r = 0; return r; }
+int CAESound::IsUnduckable() {
+    int r = 1;
+    if (!(m_Flags & 0x100)) r = 0;
+    return r;
+}
 
 // 0x4fb070
-int CAESound::IsIncompressible() { int r = 1; if (!(m_Flags & 0x200)) r = 0; return r; }
+int CAESound::IsIncompressible() {
+    int r = 1;
+    if (!(m_Flags & 0x200)) r = 0;
+    return r;
+}
 
 // 0x4fb090
-int CAESound::GetRolledOff() { int r = 1; if (!(m_Flags & 0x400)) r = 0; return r; }
+int CAESound::GetRolledOff() {
+    int r = 1;
+    if (!(m_Flags & 0x400)) r = 0;
+    return r;
+}
 
 // 0x4fb0b0
-int CAESound::GetSmoothDucking() { int r = 1; if (!(m_Flags & 0x800)) r = 0; return r; }
+int CAESound::GetSmoothDucking() {
+    int r = 1;
+    if (!(m_Flags & 0x800)) r = 0;
+    return r;
+}
 
 // 0x4fb0d0
-int CAESound::IsForcedFront() { int r = 1; if (!(m_Flags & 0x1000)) r = 0; return r; }
+int CAESound::IsForcedFront() {
+    int r = 1;
+    if (!(m_Flags & 0x1000)) r = 0;
+    return r;
+}
 // 0x4fb0f0
 void CAESound::SetFlags(short flags, short enabled) {
     if (enabled) {
@@ -222,7 +273,9 @@ void CAESound::UpdateFrequency() {
 }
 
 // 0x4fb230
-void CAESound::UpdateFrequencyIfNoVariance() { if (m_SpeedVariance == 0.0f) m_ListenerSpeed = m_Speed; }
+void CAESound::UpdateFrequencyIfNoVariance() {
+    if (m_SpeedVariance == 0.0f) m_ListenerSpeed = m_Speed;
+}
 
 // 0x4fb250
 float CAESound::GetRelativePlaybackFrequencyWithDoppler() {
@@ -391,7 +444,7 @@ void CAESound::CalculateVolume() {
 
 // 0x4fbcc0 target: ??0CAESound@@QAE@FFPAVCAEAudioEntity@@UCVector@@MMMMEGM@Z
 CAESound::CAESound(short bankSlot, short sfx, CAEAudioEntity* owner, CVector pos, float volume, float rollOff,
-                           float speed, float dopplerScale, unsigned char frameDelay, unsigned short flags, float speedVar) {
+                   float speed, float dopplerScale, unsigned char frameDelay, unsigned short flags, float speedVar) {
     m_BankSlotId = bankSlot;
     m_ClientVariable = -1.0f;
     m_SoundId = sfx;
@@ -423,8 +476,8 @@ CAESound::CAESound(short bankSlot, short sfx, CAEAudioEntity* owner, CVector pos
 
 // 0x4fbd90
 void CAESound::Initialise(short slot, short sfx, void* owner, CVector position, float volume,
-                                float rollOff, float speed, float dopplerScale, bool frameDelay, unsigned short flags,
-                                float speedVar, short playTime) {
+                          float rollOff, float speed, float dopplerScale, bool frameDelay, unsigned short flags,
+                          float speedVar, short playTime) {
     m_BankSlotId = slot;
     m_SoundId = sfx;
     m_AudioEntity = owner;
@@ -476,10 +529,8 @@ void CAESound::UpdateParameters(int playPos) {
     }
 }
 
-
 // 0x4e7a40
 void CAESound::SetSpeedVariance(float a0) { m_SpeedVariance = a0; }
-
 
 // 0x4e9a60
 void CAESound::SetRollOffFactor(float a0) { m_RollOffFactor = a0; }

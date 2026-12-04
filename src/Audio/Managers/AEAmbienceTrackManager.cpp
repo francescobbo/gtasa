@@ -40,7 +40,6 @@ bool CAEAmbienceTrackManager::HasRadioStation() { return m_AmbienceRadioStation 
 // 0x4e0f30
 void CAEAmbienceTrackManager::PlaySpecialMissionAmbienceTrack(int a0) { m_SpecialMissionAmbienceTrackID = a0; }
 
-
 // 0x4e0f40
 void CAEAmbienceTrackManager::StopSpecialMissionAmbienceTrack() {
     if (m_AmbienceStatus == 0 || m_AmbienceStatus == 1 || m_AmbienceStatus == 2 || m_AmbienceStatus == 3)
@@ -73,7 +72,7 @@ void CAEAmbienceTrackManager::CheckForPause() {
 
 // the object at 0x93c998 (CAudioEngine) whose method 0x5132f0 is a thunk that loads its own ecx (0x91e68c)
 class CAudioEngine; // Audio.h
-int Func_56f630();     // 0x56f630
+int Func_56f630();  // 0x56f630
 
 static inline CVector* CamPos_4e1() { return gAudioCamera.m_matrix ? (CVector*)&((float*)gAudioCamera.m_matrix)[12] : &gCamPos; }
 static inline float CamZ_4e1() { return ((float*)gAudioCamera.m_matrix) ? ((float*)gAudioCamera.m_matrix)[14] : gCamPos.z; }
@@ -114,68 +113,74 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume() {
             goto chosen;
         if (id >= 0) {
             switch (id) {
-            // the case order follows the original's code order (its jump table)
-            case 0x14: track = 0x88; break;
-            case 0x24: track = 0x9b; break;
-            case 0x29: track = 0xa9; (char&)m_OverrideRadio = 1; break;
-            case 0x1c:
-            case 0x1d: track = 0x93; break;
-            case 0x13: track = 0x8a; break;
-            case 5:
-                track = 0x8c;
-                GetPositionRelativeToCamera(&d, &zpos);
-                vol = (float)(GetDistanceAttenuation((float)(d.Magnitude() / 5.0)) - 6.0);
-                break;
-            case 13:
-                track = 0x9d;
-                GetPositionRelativeToCamera(&d, &zpos);
-                vol = (float)(GetDistanceAttenuation((float)(d.Magnitude() / 5.0)) - 6.0);
-                (char&)m_OverrideRadio = 1;
-                break;
-            case 8: track = 0xa5; break;
-            case 0xc: track = 0xa8; break;
-            case 0xf: track = 0xa4; break;
-            case 10:
-                track = 0x8b;
-                GetPositionRelativeToCamera(&d, &zpos);
-                vol = (float)(GetDistanceAttenuation((float)(d.Magnitude() / 5.0)) - 6.0);
-                break;
-            case 4: {
-                track = 0x8f;
-                if (CamPos_4e1()->z > 1372.0f)
-                    vol = -6.0f;
-                else
-                    vol = (float)(-6.0 - (1372.0 - CamPos_4e1()->z) * 9.0);
-                break;
-            }
-            case 0x25: track = 0x90; m_StartAmbienceAtBeginning = 1; break;
-            case 0x11: track = 0x92; break;
-            case 0x17: track = 0x94; break;
-            case 0x2c: track = 0x98; break;
-            case 0x1a: track = 0x9a; break;
-            case 0x33: track = 0x9c; break;
-            case 0x19: track = 0x9e; break;
-            case 0x18: track = 0x9f; break;
-            case 0x32: track = 0xad; break;
-            case 0x22: track = 0xa2; break;
-            case 0x42: track = 0xaa; break;
-            case 0x43: track = 0xab; break;
-            case 0x15: track = 0x87; break;
-            case 0x30: track = 0x89; break;
-            case 0x40: track = 0x97; break;
-            case 0x27: track = 0xa3; break;
-            case 0x34: m_AmbienceRadioStation = 1; break;
-            case 0x35: m_AmbienceRadioStation = 2; break;
-            case 0x36: m_AmbienceRadioStation = 3; break;
-            case 0x37: m_AmbienceRadioStation = 4; break;
-            case 0x38: m_AmbienceRadioStation = 5; break;
-            case 0x39: m_AmbienceRadioStation = 6; break;
-            case 0x3a: m_AmbienceRadioStation = 7; break;
-            case 0x3b: m_AmbienceRadioStation = 8; break;
-            case 0x3c: m_AmbienceRadioStation = 9; break;
-            case 0x3d: m_AmbienceRadioStation = 10; break;
-            case 0x3e: m_AmbienceRadioStation = 11; break;
-            case 0x1e: m_AmbienceRadioStation = Func_56f630(); break;
+                // the case order follows the original's code order (its jump table)
+                case 0x14: track = 0x88; break;
+                case 0x24: track = 0x9b; break;
+                case 0x29:
+                    track = 0xa9;
+                    (char&)m_OverrideRadio = 1;
+                    break;
+                case 0x1c:
+                case 0x1d: track = 0x93; break;
+                case 0x13: track = 0x8a; break;
+                case 5:
+                    track = 0x8c;
+                    GetPositionRelativeToCamera(&d, &zpos);
+                    vol = (float)(GetDistanceAttenuation((float)(d.Magnitude() / 5.0)) - 6.0);
+                    break;
+                case 13:
+                    track = 0x9d;
+                    GetPositionRelativeToCamera(&d, &zpos);
+                    vol = (float)(GetDistanceAttenuation((float)(d.Magnitude() / 5.0)) - 6.0);
+                    (char&)m_OverrideRadio = 1;
+                    break;
+                case 8: track = 0xa5; break;
+                case 0xc: track = 0xa8; break;
+                case 0xf: track = 0xa4; break;
+                case 10:
+                    track = 0x8b;
+                    GetPositionRelativeToCamera(&d, &zpos);
+                    vol = (float)(GetDistanceAttenuation((float)(d.Magnitude() / 5.0)) - 6.0);
+                    break;
+                case 4: {
+                    track = 0x8f;
+                    if (CamPos_4e1()->z > 1372.0f)
+                        vol = -6.0f;
+                    else
+                        vol = (float)(-6.0 - (1372.0 - CamPos_4e1()->z) * 9.0);
+                    break;
+                }
+                case 0x25:
+                    track = 0x90;
+                    m_StartAmbienceAtBeginning = 1;
+                    break;
+                case 0x11: track = 0x92; break;
+                case 0x17: track = 0x94; break;
+                case 0x2c: track = 0x98; break;
+                case 0x1a: track = 0x9a; break;
+                case 0x33: track = 0x9c; break;
+                case 0x19: track = 0x9e; break;
+                case 0x18: track = 0x9f; break;
+                case 0x32: track = 0xad; break;
+                case 0x22: track = 0xa2; break;
+                case 0x42: track = 0xaa; break;
+                case 0x43: track = 0xab; break;
+                case 0x15: track = 0x87; break;
+                case 0x30: track = 0x89; break;
+                case 0x40: track = 0x97; break;
+                case 0x27: track = 0xa3; break;
+                case 0x34: m_AmbienceRadioStation = 1; break;
+                case 0x35: m_AmbienceRadioStation = 2; break;
+                case 0x36: m_AmbienceRadioStation = 3; break;
+                case 0x37: m_AmbienceRadioStation = 4; break;
+                case 0x38: m_AmbienceRadioStation = 5; break;
+                case 0x39: m_AmbienceRadioStation = 6; break;
+                case 0x3a: m_AmbienceRadioStation = 7; break;
+                case 0x3b: m_AmbienceRadioStation = 8; break;
+                case 0x3c: m_AmbienceRadioStation = 9; break;
+                case 0x3d: m_AmbienceRadioStation = 10; break;
+                case 0x3e: m_AmbienceRadioStation = 11; break;
+                case 0x1e: m_AmbienceRadioStation = Func_56f630(); break;
             }
         }
     }
@@ -316,63 +321,62 @@ void CAEAmbienceTrackManager::Service(int streamState) {
     if (!AudioEngine.IsCutsceneTrackActive() && !gUserPause && !gCodePause && !g_c33a1d)
         UpdateAmbienceTrackAndVolume();
     switch (m_AmbienceStatus) {
-    case 0: {
-        int at;
-        if (m_StartAmbienceAtBeginning)
-            at = 0;
-        else if (m_PrevAmbiencePlayTimeMs >= 0) {
-            at = m_PrevAmbiencePlayTimeMs;
-            if (m_PrevAmbienceStopTimeMs)
-                at += (int&)gAudioTimeMs - m_PrevAmbienceStopTimeMs;
-            if (at <= m_PrevAmbiencePlayTimeMs + 7000)
-                at = m_PrevAmbiencePlayTimeMs + 7000;
-        } else
-            at = RandomTrackIndex(0, 600000);
-        AEAudioHardware.PlayTrack(m_RequestedSettings.TrackID, -1, at, m_RequestedSettings.TrackFlags, 0, 0);
-        m_AmbienceStatus = 1;
-        return;
-    }
-    case 1:
-        if (streamState == -2)
-            m_AmbienceStatus = 2;
-        break;
-    case 2:
-        StartTrackPlayback();
-        m_AmbienceStatus = 3;
-        return;
-    case 3:
-        CheckForPause();
-        AEAudioHardware.SetChannelVolume((unsigned short&)m_HwClientHandle, 0, m_Volume, 0);
-        return;
-    case 4:
-        if (m_RequestedSettings.TrackID == m_SpecialMissionAmbienceTrackID) {
-            m_PrevAmbiencePlayTimeMs = -1;
-            m_PrevAmbienceStopTimeMs = 0;
-        } else {
-            m_PrevAmbiencePlayTimeMs = streamState;
-            m_PrevAmbienceStopTimeMs = (int&)gAudioTimeMs;
-        }
-        m_Volume = -100.0f;
-        // fall through
-    case 6:
-        AEAudioHardware.StopTrack();
-        m_AmbienceStatus = 7;
-        return;
-    case 5:
-        AEAudioHardware.StopSound((unsigned short&)m_HwClientHandle, 0);
-        m_AmbienceStatus = 6;
-        return;
-    case 7:
-        if (streamState == -6) {
-            m_AmbienceStatus = 8;
+        case 0: {
+            int at;
+            if (m_StartAmbienceAtBeginning)
+                at = 0;
+            else if (m_PrevAmbiencePlayTimeMs >= 0) {
+                at = m_PrevAmbiencePlayTimeMs;
+                if (m_PrevAmbienceStopTimeMs)
+                    at += (int&)gAudioTimeMs - m_PrevAmbienceStopTimeMs;
+                if (at <= m_PrevAmbiencePlayTimeMs + 7000)
+                    at = m_PrevAmbiencePlayTimeMs + 7000;
+            } else
+                at = RandomTrackIndex(0, 600000);
+            AEAudioHardware.PlayTrack(m_RequestedSettings.TrackID, -1, at, m_RequestedSettings.TrackFlags, 0, 0);
+            m_AmbienceStatus = 1;
             return;
         }
-        if (streamState == -7 || streamState == -2)
+        case 1:
+            if (streamState == -2)
+                m_AmbienceStatus = 2;
+            break;
+        case 2:
+            StartTrackPlayback();
+            m_AmbienceStatus = 3;
+            return;
+        case 3:
+            CheckForPause();
+            AEAudioHardware.SetChannelVolume((unsigned short&)m_HwClientHandle, 0, m_Volume, 0);
+            return;
+        case 4:
+            if (m_RequestedSettings.TrackID == m_SpecialMissionAmbienceTrackID) {
+                m_PrevAmbiencePlayTimeMs = -1;
+                m_PrevAmbienceStopTimeMs = 0;
+            } else {
+                m_PrevAmbiencePlayTimeMs = streamState;
+                m_PrevAmbienceStopTimeMs = (int&)gAudioTimeMs;
+            }
+            m_Volume = -100.0f;
+            // fall through
+        case 6:
             AEAudioHardware.StopTrack();
-        break;
+            m_AmbienceStatus = 7;
+            return;
+        case 5:
+            AEAudioHardware.StopSound((unsigned short&)m_HwClientHandle, 0);
+            m_AmbienceStatus = 6;
+            return;
+        case 7:
+            if (streamState == -6) {
+                m_AmbienceStatus = 8;
+                return;
+            }
+            if (streamState == -7 || streamState == -2)
+                AEAudioHardware.StopTrack();
+            break;
     }
 }
-
 
 // 0x4e1ac0
 float AudioFloatAbs(float value) { return (float)fabs(value); }

@@ -5,13 +5,17 @@
 
 // the ctor as a raw view (storing the original vtable: the class declares no ctor, so no vtable of
 // ours is emitted)
-struct CTaskSimpleRaw_655 { void Construct(); }; // 0x639a10 (CTaskSimple ctor)
-extern char gTaskSimpleIKManagerVtbl_8b92dc[];    // 0x8b92dc
+struct CTaskSimpleRaw_655 {
+    void Construct();
+}; // 0x639a10 (CTaskSimple ctor)
+extern char gTaskSimpleIKManagerVtbl_8b92dc[];              // 0x8b92dc
 struct CTaskSimpleIKManagerRaw_655 : CTaskSimpleIKManager { // same layout as the real class (raw ctor view)
-    char* Ctor_655c20(); // 0x655c20
-    void Dtor_655c60();  // 0x655c60
+    char* Ctor_655c20();                                    // 0x655c20
+    void Dtor_655c60();                                     // 0x655c60
 };
-struct CTaskSimpleDtor_655 { void Destruct(); }; // 0x639a20 (CTaskSimple dtor)
+struct CTaskSimpleDtor_655 {
+    void Destruct();
+}; // 0x639a20 (CTaskSimple dtor)
 // 0x655c20
 char* CTaskSimpleIKManagerRaw_655::Ctor_655c20() {
     char* b = (char*)this;

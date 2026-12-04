@@ -21,10 +21,10 @@ struct CAnimAssoc_4db {
     void UpdateTimeStep_4db9f0(float timeStep, float timeScale);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x14];
-    char *field_14;       // +0x14
+    char* field_14; // +0x14
     char pad_18[0xc];
-    float field_24;       // +0x24
-    float field_28;       // +0x28
+    float field_24; // +0x24
+    float field_28; // +0x28
     char pad_2c[0x2];
     unsigned char field_2e; // +0x2e
 };

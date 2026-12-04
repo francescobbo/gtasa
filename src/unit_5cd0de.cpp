@@ -19,4 +19,7 @@ public:
 };
 
 // 0x5cd0f0
-CUnk_5cd0de_t4706a0* CUnk_5cd0de_t4706a0::Func_5cd0f0() { Func_41a870(); return this; }
+CUnk_5cd0de_t4706a0* CUnk_5cd0de_t4706a0::Func_5cd0f0() {
+    Func_41a870();
+    return this;
+}

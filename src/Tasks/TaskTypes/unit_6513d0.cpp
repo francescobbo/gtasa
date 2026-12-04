@@ -8,10 +8,12 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "Unk_unit_61bb76.h"
-struct CFacialView_651 { void Func_6c06f0(float a, float b); }; // 0x6c06f0
+struct CFacialView_651 {
+    void Func_6c06f0(float a, float b);
+}; // 0x6c06f0
 void* Func_4de870_651(void* clump, int group, int id, float delta); // 0x4de870 blend
-void* Func_4e07c0_651(void* clump, int id);  // 0x4e07c0
-extern unsigned gTimeMs; // 0xc0fd74
+void* Func_4e07c0_651(void* clump, int id);                         // 0x4e07c0
+extern unsigned gTimeMs;                                            // 0xc0fd74
 
 class CUnk_6513d0 { // placeholder: class unknown (row 0x6513d0)
 public:
@@ -48,11 +50,12 @@ int Func_651510(short a0) {
 struct CTaskSimple_651 {
     void Construct(); // 0x639a10 (CTaskSimple ctor)
 };
-extern char gTaskSimpleStandStillVtbl[];      // 0x8b8bf4
-struct CTaskSimpleStandStill_651 { char* Construct(int time, char looped, char a2, float blend);
+extern char gTaskSimpleStandStillVtbl[]; // 0x8b8bf4
+struct CTaskSimpleStandStill_651 {
+    char* Construct(int time, char looped, char a2, float blend);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x14];
-    short field_14;       // +0x14
+    short field_14; // +0x14
 };
 // 0x651550
 char* CTaskSimpleStandStill_651::Construct(int time, char looped, char a2, float blend) {
@@ -156,8 +159,8 @@ void* CTaskComplexBeStill::ControlSubTask(void* p) { return m_pSubTask; }
 // 0x651c60
 int CTaskSimpleDie::GetTaskType() { return 212; }
 
-void* FindAnimBlock_651(const char* name);                 // 0x4dda70
-void* GetAnimation_651(const char* name, void* block);     // 0x4de4f0
+void* FindAnimBlock_651(const char* name);             // 0x4dda70
+void* GetAnimation_651(const char* name, void* block); // 0x4de4f0
 
 // 0x651c20 target: ??0CTaskSimpleDie@@QAE@HHMM@Z
 CTaskSimpleDie::CTaskSimpleDie(int group, int id, float blend, float speed) {
@@ -200,7 +203,11 @@ CTaskSimpleDie::CTaskSimpleDie(const char* anim, const char* block, int flags, f
 }
 
 // 0x651e20
-CUnk_6513d0* Func_651e20(int a0, CUnk_6513d0* p1) { p1->field_20 |= 1; p1->field_24 = 0; return p1; }
+CUnk_6513d0* Func_651e20(int a0, CUnk_6513d0* p1) {
+    p1->field_20 |= 1;
+    p1->field_24 = 0;
+    return p1;
+}
 
 // 0x651e90
 int CTaskSimpleDieInCar::GetTaskType() { return 214; }
@@ -211,15 +218,13 @@ int CTaskComplexDieInCar::GetTaskType() { return 215; }
 // 0x652190
 int CTaskSimpleDrown::GetTaskType() { return 213; }
 
-
-
 // 0x651810
 bool CTaskSimpleSetStayInSamePlace::ProcessPed(void* p_param_2) {
     int param_2 = (int)(intptr_t)p_param_2;
     int param_1 = (intptr_t)this;
-    *(unsigned int *)(param_2 + 0x46c) =
-         *(unsigned int *)(param_2 + 0x46c) ^
-         ((unsigned int)(*(unsigned char*)&this->field_8) << 0x15 ^ *(unsigned int *)(param_2 + 0x46c)) & 0x200000;
+    *(unsigned int*)(param_2 + 0x46c) =
+        *(unsigned int*)(param_2 + 0x46c) ^
+        ((unsigned int)(*(unsigned char*)&this->field_8) << 0x15 ^ *(unsigned int*)(param_2 + 0x46c)) & 0x200000;
     return 1;
 }
 
@@ -233,28 +238,28 @@ public:
 };
 class CVtBulkCall_65f0d0 {
 public:
-    unsigned int * Call(int, unsigned int, unsigned int, unsigned char, unsigned char); // 0x65f0d0
+    unsigned int* Call(int, unsigned int, unsigned int, unsigned char, unsigned char); // 0x65f0d0
 };
 class CVtBulkCall_65f180 {
 public:
     void Call(); // 0x65f180
 };
-extern float gVtDraft_8a24b8; // 0x8a24b8
+extern float gVtDraft_8a24b8;       // 0x8a24b8
 extern void* gDraftVtable_8b8bc4[]; // 0x8b8bc4
 extern void* gDraftVtable_8b8c94[]; // 0x8b8c94
 extern void* gDraftVtable_8b8cbc[]; // 0x8b8cbc
 extern void* gDraftVtable_8b8ce4[]; // 0x8b8ce4
 extern void* gDraftVtable_8b8d14[]; // 0x8b8d14
-void VtBulkCall_639c10(int); // 0x639c10
+void VtBulkCall_639c10(int);        // 0x639c10
 
 // Field offsets follow the original object layout.
 class CVtBulkView_6513d0 {
 public:
-    unsigned int * Func_651490(unsigned char param_2);
-    unsigned int * Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
-    unsigned int * Func_651f00(unsigned int param_2);
-    unsigned int * Func_652150();
-    unsigned int * Func_651e40(unsigned int param_2, unsigned int param_3);
+    unsigned int* Func_651490(unsigned char param_2);
+    unsigned int* Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
+    unsigned int* Func_651f00(unsigned int param_2);
+    unsigned int* Func_652150();
+    unsigned int* Func_651e40(unsigned int param_2, unsigned int param_3);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x18];
     unsigned short field_18; // +0x18
@@ -265,28 +270,28 @@ public:
 };
 
 // 0x6513d0
-unsigned int * CVtBulkView_6513d0::Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6513d0::Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_65f0d0*)(param_1))->Call((int)(param_2), (unsigned int)(param_3), (unsigned int)(param_4), (unsigned char)(0), (unsigned char)(1));
     *param_1 = (uintptr_t)gDraftVtable_8b8bc4;
-    *(unsigned char *)((intptr_t)param_1 + 0x1a) = 1;
+    *(unsigned char*)((intptr_t)param_1 + 0x1a) = 1;
     return param_1;
 }
 
 // 0x651490
-unsigned int * CVtBulkView_6513d0::Func_651490(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6513d0::Func_651490(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b8bc4;
     ((CVtBulkCall_65f180*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((intptr_t)param_1));
+        VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
 
 // 0x651e40
-unsigned int * CVtBulkView_6513d0::Func_651e40(unsigned int param_2, unsigned int param_3) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6513d0::Func_651e40(unsigned int param_2, unsigned int param_3) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
     param_1[6] = 4.0f;
     param_1[2] = param_2;
@@ -301,8 +306,8 @@ unsigned int * CVtBulkView_6513d0::Func_651e40(unsigned int param_2, unsigned in
 }
 
 // 0x651f00
-unsigned int * CVtBulkView_6513d0::Func_651f00(unsigned int param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6513d0::Func_651f00(unsigned int param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_639a30*)(param_1))->Call();
     param_1[3] = param_2;
     *param_1 = (uintptr_t)gDraftVtable_8b8ce4;
@@ -313,8 +318,8 @@ unsigned int * CVtBulkView_6513d0::Func_651f00(unsigned int param_2) {
 }
 
 // 0x652150
-unsigned int * CVtBulkView_6513d0::Func_652150() {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6513d0::Func_652150() {
+    unsigned int* param_1 = (unsigned int*)this;
     unsigned int uVar1;
 
     ((CVtBulkCall_639a10*)(param_1))->Call();
@@ -405,8 +410,11 @@ void* CTaskComplexBeStill::CreateFirstSubTask(void* p) {
 }
 
 extern float gDieAnimSpeed_8a2478; // 0x8a2478
-void AssocDeleteCB(void*, void*); // 0x4db9e0
-struct CEvent_651 { virtual void Slot0(); virtual int Slot1(); };
+void AssocDeleteCB(void*, void*);  // 0x4db9e0
+struct CEvent_651 {
+    virtual void Slot0();
+    virtual int Slot1();
+};
 
 // 0x651d50
 CTaskSimpleDie::~CTaskSimpleDie() {
@@ -433,8 +441,8 @@ bool CTaskSimpleDie::MakeAbortable(void* ped, int b, void* ev) {
 }
 
 extern void* CTaskSimpleDie_vftable_8b8c94; // 0x8b8c94
-void AssocDelete_651(void*, void*); // 0x4db9e0 callback
-void Func_425790_651(void* v); // 0x425790
+void AssocDelete_651(void*, void*);         // 0x4db9e0 callback
+void Func_425790_651(void* v);              // 0x425790
 
 // 0x651ea0
 void __fastcall Func_651ea0(CTaskSimpleDie* self) {
@@ -445,7 +453,7 @@ void __fastcall Func_651ea0(CTaskSimpleDie* self) {
 
 struct CTaskWrap_651f40 {
     char pad_0[8];
-    void* field_8; // +0x8 child task
+    void* field_8;                             // +0x8 child task
     unsigned Func_651f40(int a, int b, int c); // 0x651f40
 };
 
@@ -470,9 +478,13 @@ void __stdcall Func_651f80(void* veh) {
     *(unsigned*)(p + 0x3bc) = gTimeMs + 2000;
 }
 
-struct CSubTaskInit_651 { void* Init(void* veh, int a, int b); };         // 0x65fb50
-struct CVehPedTest_651 { bool Func_70bcd0(void* ped); };                    // 0x70bcd0 (this = ped+0x58c)
-void* Func_639c00_651(unsigned size);                                       // 0x639c00 TaskNew
+struct CSubTaskInit_651 {
+    void* Init(void* veh, int a, int b);
+}; // 0x65fb50
+struct CVehPedTest_651 {
+    bool Func_70bcd0(void* ped);
+}; // 0x70bcd0 (this = ped+0x58c)
+void* Func_639c00_651(unsigned size); // 0x639c00 TaskNew
 
 // 0x651fd0
 void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {

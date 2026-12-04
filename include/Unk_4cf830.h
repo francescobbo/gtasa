@@ -19,6 +19,6 @@ typedef char CUnk_4cf830_size_check[sizeof(CUnk_4cf830) == 0x40 || sizeof(void*)
 class CUnk_4cf830Store { // 0xbc3a20
 public:
     void ForAll(void (CUnk_4cf830::*fn)()); // 0x4d0300
-    int count;              // +0x0
-    CUnk_4cf830 items[1];   // +0x4 (open length)
+    int count;                              // +0x0
+    CUnk_4cf830 items[1];                   // +0x4 (open length)
 };

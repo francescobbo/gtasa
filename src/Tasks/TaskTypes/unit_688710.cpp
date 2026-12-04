@@ -17,41 +17,52 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include <new>
 #include <math.h>
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
-extern unsigned gTimeMs_68a; // 0xc0fd74
-extern float g_8badf4; // 0x8badf4 0.5
-extern float g_8badf8; // 0x8badf8 0.2
-extern float g_8a251c; // 0x8a251c 8.0
+extern unsigned gTimeMs_68a;                                                                  // 0xc0fd74
+extern float g_8badf4;                                                                        // 0x8badf4 0.5
+extern float g_8badf8;                                                                        // 0x8badf8 0.2
+extern float g_8a251c;                                                                        // 0x8a251c 8.0
 #include "PedGroup.h"
 #include <stdlib.h>
 #include "PedIntelligence.h"
 #include "events/EventClasses.h"
 bool PedsInSameGroup_68e(CPed* a, CPed* b); // 0x613ac0
 char* Func_560ee0_68e(int player);          // 0x560ee0 the player's ped
-extern int gFrameCounter;               // 0xc0fd40
-extern int g_8b764c;   // 0x8b764c 30
-extern float g_8a1e20; // 0x8a1e20 0.5
-extern float g_8a2240_68f; // 0x8a2240 5.0
-extern float g_8a1f38; // 0x8a1f38 2.0
-struct CCarDriveInit_68f { CCarDriveInit_68f(CEntity* veh, int a, int b); }; // 0x65fb50 (0x60, shortcut stand-in)
+extern int gFrameCounter;                   // 0xc0fd40
+extern int g_8b764c;                        // 0x8b764c 30
+extern float g_8a1e20;                      // 0x8a1e20 0.5
+extern float g_8a2240_68f;                  // 0x8a2240 5.0
+extern float g_8a1f38;                      // 0x8a1f38 2.0
+struct CCarDriveInit_68f {
+    CCarDriveInit_68f(CEntity* veh, int a, int b);
+}; // 0x65fb50 (0x60, shortcut stand-in)
 // shortcut: stand-ins for task ctors whose classes are still abstract in the task headers; use
 // `new X(...)` once they declare their slots
-struct CStandStillInit_68d { // CTaskSimpleStandStill (0x20)
+struct CStandStillInit_68d {                                // CTaskSimpleStandStill (0x20)
     CStandStillInit_68d(int time, char a, char b, float r); // 0x651550
     ~CStandStillInit_68d();                                 // 0x6515a0
     bool ProcessPed(CPed* ped);                             // 0x6515b0
     char data[0x20];
 };
-struct CSequenceInit_68d { CSequenceInit_68d(); bool AddTask(CTask* t); }; // 0x654f40 CTaskComplexSequence (0x40), 0x6550a0 its AddTask
-struct CPauseInit_68d { CPauseInit_68d(int time); };                                           // 0x652fb0 (0x1c)
-struct CLookAtInit_68d { CLookAtInit_68d(CEntity* e, float a, float b); };                    // 0x695120 (0x28)
-struct CLeaveCarInit_68d { CLeaveCarInit_68d(CEntity* veh, int a, int b, char c, char d); };  // 0x65f0d0 CTaskComplexLeaveCar (0x34)
-struct CGoToStandStillInit_68d { // CTaskComplexGoToPointAndStandStill (0x28)
+struct CSequenceInit_68d {
+    CSequenceInit_68d();
+    bool AddTask(CTask* t);
+}; // 0x654f40 CTaskComplexSequence (0x40), 0x6550a0 its AddTask
+struct CPauseInit_68d {
+    CPauseInit_68d(int time);
+}; // 0x652fb0 (0x1c)
+struct CLookAtInit_68d {
+    CLookAtInit_68d(CEntity* e, float a, float b);
+}; // 0x695120 (0x28)
+struct CLeaveCarInit_68d {
+    CLeaveCarInit_68d(CEntity* veh, int a, int b, char c, char d);
+}; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
+struct CGoToStandStillInit_68d {                                                                             // CTaskComplexGoToPointAndStandStill (0x28)
     CGoToStandStillInit_68d(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); // 0x691820
-    void SetTarget(CVector* p, float r, float r2, char a); // 0x46fdd0
+    void SetTarget(CVector* p, float r, float r2, char a);                                                   // 0x46fdd0
 };
-struct CGoToAnyMeansInit_68d { // CTaskComplexFollowNodeRoute (0x60)
+struct CGoToAnyMeansInit_68d {                                                                            // CTaskComplexFollowNodeRoute (0x60)
     CGoToAnyMeansInit_68d(int moveState, CVector* p, float r, float r2, float r3, char a, int b, char c); // 0x698990
-    void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool a); // 0x69bf60
+    void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool a);                           // 0x69bf60
 };
 
 #include "EntitySeekPosCalculator.h"
@@ -59,38 +70,38 @@ struct CGoToAnyMeansInit_68d { // CTaskComplexFollowNodeRoute (0x60)
 class CTaskComplexSeekEntityXY_68a : public CTaskComplex {
 public:
     CTaskComplexSeekEntityXY_68a(CEntity* e, int time, int retargetTime, float radius, float radius2, float radius3, bool b0, bool b1); // 0x68a6c0
-    ~CTaskComplexSeekEntityXY_68a();      // 0x68a7a0
-    CTask* Clone();                       // 0x68da70
-    int GetTaskType();                    // 0x68a790
-    bool MakeAbortable(void* a, int b, void* c); // 0x68a800
-    void* CreateNextSubTask(void* ped);              // 0x68e3a0
-    void* CreateFirstSubTask(void* ped);              // 0x68e7a0
-    void* ControlSubTask(void* ped);             // 0x68eae0
-    __declspec(noinline) CTask* CreateSubTask(int type, CPed* ped); // 0x68db20
-    CEntity* entity;      // +0xc (referenced)
-    int time;             // +0x10 -1: no limit
-    int retargetTime;     // +0x14
-    float radius;         // +0x18
-    float radius2;        // +0x1c
-    float radius3;        // +0x20 (0 in the ctor)
-    float field_24;       // +0x24
-    unsigned retargetStart; // +0x28 timer
-    unsigned retargetLen;   // +0x2c
-    bool retargetSet;       // +0x30
+    ~CTaskComplexSeekEntityXY_68a();                                                                                                    // 0x68a7a0
+    CTask* Clone();                                                                                                                     // 0x68da70
+    int GetTaskType();                                                                                                                  // 0x68a790
+    bool MakeAbortable(void* a, int b, void* c);                                                                                        // 0x68a800
+    void* CreateNextSubTask(void* ped);                                                                                                 // 0x68e3a0
+    void* CreateFirstSubTask(void* ped);                                                                                                // 0x68e7a0
+    void* ControlSubTask(void* ped);                                                                                                    // 0x68eae0
+    __declspec(noinline) CTask* CreateSubTask(int type, CPed* ped);                                                                     // 0x68db20
+    CEntity* entity;                                                                                                                    // +0xc (referenced)
+    int time;                                                                                                                           // +0x10 -1: no limit
+    int retargetTime;                                                                                                                   // +0x14
+    float radius;                                                                                                                       // +0x18
+    float radius2;                                                                                                                      // +0x1c
+    float radius3;                                                                                                                      // +0x20 (0 in the ctor)
+    float field_24;                                                                                                                     // +0x24
+    unsigned retargetStart;                                                                                                             // +0x28 timer
+    unsigned retargetLen;                                                                                                               // +0x2c
+    bool retargetSet;                                                                                                                   // +0x30
     bool field_31;
     char pad_32[2];
-    unsigned limitStart;  // +0x34 timer
-    unsigned limitLen;    // +0x38
-    bool limitSet;        // +0x3c
+    unsigned limitStart; // +0x34 timer
+    unsigned limitLen;   // +0x38
+    bool limitSet;       // +0x3c
     bool field_3d;
     char pad_3e[2];
     CEntitySeekPosCalculatorXYOffset_68a calc; // +0x40
-    int moveState;        // +0x50 6 in the ctor
-    unsigned char flags;  // +0x54 bit0, bit1 from the ctor; 4 near; 8 for the go-to subtask
+    int moveState;                             // +0x50 6 in the ctor
+    unsigned char flags;                       // +0x54 bit0, bit1 from the ctor; 4 near; 8 for the go-to subtask
     char pad_55[3];
 };
 typedef char CTaskComplexSeekEntityXY_68a_size_check[sizeof(CTaskComplexSeekEntityXY_68a) == 0x58 || sizeof(void*) != 4 ? 1 : -1];
-int Func_4ddac0(int); // 0x4ddac0
+int Func_4ddac0(int);  // 0x4ddac0
 void Func_4de160(int); // 0x4de160
 
 class CUnk_688710 { // placeholder: class unknown (row 0x688710)
@@ -105,8 +116,8 @@ public:
     int field_8; // +0x8
     int field_c; // +0xc
     char pad_10[0x4];
-    int field_14; // +0x14
-    int field_18; // +0x18
+    int field_14;   // +0x14
+    int field_18;   // +0x18
     float field_1c; // +0x1c
     float field_20; // +0x20
     char pad_24[0x4];
@@ -268,7 +279,10 @@ int CTaskSimpleDoHandSignal::GetTaskType() { return 1214; }
 // 0x689180
 bool CTaskSimpleDoHandSignal::MakeAbortable(void* a, int b, void* c) { return true; }
 
-struct CTaskMgr2_689 { CTask* GetTaskSecondary(int slot); void Func_6adda0(CTask* t, int slot); }; // 0x6ad9d0 secondary task, 0x6adda0 set it
+struct CTaskMgr2_689 {
+    CTask* GetTaskSecondary(int slot);
+    void Func_6adda0(CTask* t, int slot);
+}; // 0x6ad9d0 secondary task, 0x6adda0 set it
 struct CTaskInit_689 {
     void* Func_639f80(int group, int id, float blend, char b); // 0x639f80 CTaskSimpleRunAnim (0x20)
     void* Func_63a990(int a, float b);                         // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
@@ -326,10 +340,14 @@ CTaskComplexSignalAtPed::~CTaskComplexSignalAtPed() {
 
 #include <stdlib.h>
 #include "BaseModelInfo.h"
-int ChooseStareGesture(CPed* ped, CEntity* held);  // 0x686dd0
-bool Func_686ed0();                         // 0x686ed0 the gangs anim block is wanted
-struct CStandStillInit_689 { CStandStillInit_689(int time, char a, char b, float r); }; // 0x651550 (0x20)
-struct CLookAtInit_689 { CLookAtInit_689(CEntity* e, float a, float b); };             // 0x695120 (0x28)
+int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
+bool Func_686ed0();                               // 0x686ed0 the gangs anim block is wanted
+struct CStandStillInit_689 {
+    CStandStillInit_689(int time, char a, char b, float r);
+}; // 0x651550 (0x20)
+struct CLookAtInit_689 {
+    CLookAtInit_689(CEntity* e, float a, float b);
+}; // 0x695120 (0x28)
 extern float g_8badf4; // 0x8badf4 0.5
 extern float g_8badf8; // 0x8badf8 0.2
 // 0x689390
@@ -356,8 +374,8 @@ struct CIk_6895 {
     void Func_636750(const char* name, CPed* ped, CPed* target, int time, int bone, CVector* pos, bool a7, float a8,
                      int a9, int a10, char force); // 0x636750 look at
 };
-extern CIk_6895 gIk_6895;                     // 0xca21e0
-extern float g_8a240c_689;                    // 0x8a240c 0.15
+extern CIk_6895 gIk_6895;  // 0xca21e0
+extern float g_8a240c_689; // 0x8a240c 0.15
 // 0x689510
 void* CTaskComplexSignalAtPed::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
@@ -369,13 +387,13 @@ void* CTaskComplexSignalAtPed::CreateFirstSubTask(void* p) {
     return m ? (void*)new (m) CLookAtInit_689((CEntity*)field_c, g_8badf4, g_8badf8) : 0;
 }
 
-int GetAnimBlockIndex_689(const char* name);    // 0x4ddac0
-extern char gAnimBlocks_689[][0x20];            // 0xbd4b90 (+0x10 loaded)
-void RequestModel_689(int id, int flags);       // 0x408b00
-void AddAnimBlockRef_689(int i);                // 0x4de140
-void RemoveAnimBlockRef_689(int i);             // 0x4de160
+int GetAnimBlockIndex_689(const char* name);                                      // 0x4ddac0
+extern char gAnimBlocks_689[][0x20];                                              // 0xbd4b90 (+0x10 loaded)
+void RequestModel_689(int id, int flags);                                         // 0x408b00
+void AddAnimBlockRef_689(int i);                                                  // 0x4de140
+void RemoveAnimBlockRef_689(int i);                                               // 0x4de160
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a);                                 // 0x54ca40
+float LimitAngle(float a);                                                        // 0x54ca40
 // 0x6895e0
 void* CTaskComplexSignalAtPed::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
@@ -546,9 +564,9 @@ struct CIk_689 {
     bool Func_636060(int chain, CPed* ped);           // 0x636060
     void Func_6360a0(int chain, CPed* ped, int time); // 0x6360a0
     void Func_636940(const char* name, int a2, CPed* ped, int a4, int bone, CVector* pos, float a7, int time,
-                     float a9);                       // 0x636940 point an arm
+                     float a9); // 0x636940 point an arm
 };
-extern CIk_689 gIk_689;                               // 0xca21e0
+extern CIk_689 gIk_689; // 0xca21e0
 // 0x689b70
 void* CTaskComplexPassObject::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
@@ -628,7 +646,10 @@ void* CTaskComplexPassObject::ControlSubTask(void* p) {
 }
 
 // 0x689fa0
-CTaskComplexGangJoinRespond::CTaskComplexGangJoinRespond(char a0) { field_c = a0; field_d = 0; }
+CTaskComplexGangJoinRespond::CTaskComplexGangJoinRespond(char a0) {
+    field_c = a0;
+    field_d = 0;
+}
 
 // 0x689fd0
 int CTaskComplexGangJoinRespond::GetTaskType() { return 1219; }
@@ -691,31 +712,38 @@ CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(int a) {
 // 0x68a3d0
 int CTaskComplexProstituteSolicit::GetTaskType() { return 1309; }
 
-char* Func_560ee0_68a(int player);                          // 0x560ee0 the player's ped
-struct CUnk_70be_688 { char Func_70be30(); char Func_70be70(); }; // 0x70be30 0x70be70 (thiscall on the +0x58c task)
-struct CUnk_6adb_688 { int* Func_6adb90(); };                      // 0x6adb90
-struct CUnk_406f_688 { float Func_406f30(); };                     // 0x406f30 (thiscall on the vector)
-bool Func_469de0_688();                                             // 0x469de0
-int Func_444000_688();                                             // 0x444000
-extern double g_8a2228_688;                                         // 0x8a2228
+char* Func_560ee0_68a(int player); // 0x560ee0 the player's ped
+struct CUnk_70be_688 {
+    char Func_70be30();
+    char Func_70be70();
+}; // 0x70be30 0x70be70 (thiscall on the +0x58c task)
+struct CUnk_6adb_688 {
+    int* Func_6adb90();
+}; // 0x6adb90
+struct CUnk_406f_688 {
+    float Func_406f30();
+}; // 0x406f30 (thiscall on the vector)
+bool Func_469de0_688();     // 0x469de0
+int Func_444000_688();      // 0x444000
+extern double g_8a2228_688; // 0x8a2228
 
 // 0x68a4a0
 bool Func_68a4a0(CPed* ped, CPed* other) {
     char* p = (char*)ped;
     char* b = (char*)other;
     if (Func_560ee0_68a(-1) != b || b == 0 || !(other->field_46c & 0x100) ||
-        (((char *)other->field_58c)) == 0 || ((*(unsigned char*)&other->field_474) & 0x40))
+        (((char*)other->field_58c)) == 0 || ((*(unsigned char*)&other->field_474) & 0x40))
         return false;
-    char* t = (*(char **)&other->m_playerData->m_pCurrentProstitutePed);
+    char* t = (*(char**)&other->m_playerData->m_pCurrentProstitutePed);
     if (t != 0 && t != p) return false;
     if (((CVehicle*)other->field_58c)->Func_70b040() != 1) return false;
-    CVehicle* c = (CVehicle*)((((char *)other->field_58c)));
+    CVehicle* c = (CVehicle*)((((char*)other->field_58c)));
     if (reinterpret_cast<CUnk_70be_688*>(((char*)c))->Func_70be30()) return false;
     if (reinterpret_cast<CUnk_70be_688*>(((char*)c))->Func_70be70()) return false;
-    int* ev = reinterpret_cast<CUnk_6adb_688*>((*(char **)&other->m_intelligence) + 4)->Func_6adb90();
+    int* ev = reinterpret_cast<CUnk_6adb_688*>((*(char**)&other->m_intelligence) + 4)->Func_6adb90();
     if (reinterpret_cast<CTask*>(ev)->GetTaskType() != 0x2c5) return false; // slot 4 of the event
-    if ((*(char **)&c->m_driver) != b) return false;
-    char* pt = (((char *)ped->field_58c));
+    if ((*(char**)&c->m_driver) != b) return false;
+    char* pt = (((char*)ped->field_58c));
     if (pt == 0) {
         if (((char*)c)[0x484] != 0) return false;
     } else {
@@ -723,10 +751,10 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
         if (pt[0x484] != 1) return false;
     }
     if (c->m_nMaxPassengers == 0) return false;
-    if ((*(unsigned*)((*(char **)&c->m_pHandlingData) + 0xcc) >> 9) & 1) return false;
-    char* pa = (*(char **)&ped->m_matrix);
+    if ((*(unsigned*)((*(char**)&c->m_pHandlingData) + 0xcc) >> 9) & 1) return false;
+    char* pa = (*(char**)&ped->m_matrix);
     char* pp = pa ? pa + 0x30 : p + 4;
-    char* ba = (*(char **)&other->m_matrix);
+    char* ba = (*(char**)&other->m_matrix);
     char* bp = ba ? ba + 0x30 : b + 4;
     float v[3];
     v[0] = *(float*)bp - *(float*)pp;
@@ -828,16 +856,16 @@ CTask* CTaskComplexSignalAtPed::Clone() { return new CTaskComplexSignalAtPed(fie
 CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstituteSolicit(field_c); }
 
 // ---- 0x68add0 CTaskComplexGangLeader::ControlSubTask (control)
-bool Func_686ed0();                         // 0x686ed0 the gangs anim block is wanted
-int GetAnimBlockIndex_68b(const char* name);    // 0x4ddac0
-extern char gAnimBlocks_68b[][0x20];            // 0xbd4b90 (+0x10 loaded)
-void RequestModel_68b(int id, int flags);       // 0x408b00
-void AddAnimBlockRef_68b(int i);                // 0x4de140
-void RemoveAnimBlockRef_68b(int i);             // 0x4de160
+bool Func_686ed0();                                 // 0x686ed0 the gangs anim block is wanted
+int GetAnimBlockIndex_68b(const char* name);        // 0x4ddac0
+extern char gAnimBlocks_68b[][0x20];                // 0xbd4b90 (+0x10 loaded)
+void RequestModel_68b(int id, int flags);           // 0x408b00
+void AddAnimBlockRef_68b(int i);                    // 0x4de140
+void RemoveAnimBlockRef_68b(int i);                 // 0x4de160
 void StareAtPedSpeech_688(CPed* ped, CPed* target); // 0x686f40
-int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
-int RandomStareRoll_688(int low, int high); // 0x407320
-extern CIkMgr gStareIk_688; // 0xca21e0
+int ChooseStareGesture(CPed* ped, CEntity* held);   // 0x686dd0
+int RandomStareRoll_688(int low, int high);         // 0x407320
+extern CIkMgr gStareIk_688;                         // 0xca21e0
 struct CStareAnim_688 {
     CTask* Construct(int group, int animation, float blend, char hold); // 0x639f80
 };
@@ -892,7 +920,8 @@ void* CTaskGangHasslePed::ControlSubTask(void* p) {
         if (roll >= 51 && roll < 56) {
             void* mem = CTask::operator new(0x20);
             CTask* animation = mem ? static_cast<CStareAnim_688*>(mem)->Construct(
-                0x34, ChooseStareGesture(ped, 0), 4.0f, 0) : 0;
+                                         0x34, ChooseStareGesture(ped, 0), 4.0f, 0)
+                                   : 0;
             manager->Func_6adda0(animation, 4);
         } else if (roll == 100) {
             void* mem = CTask::operator new(0x18);
@@ -910,11 +939,16 @@ void* CTaskGangHasslePed::ControlSubTask(void* p) {
 static CTask* MakeHassleSeek_68d(CReferenced* target, float radius) {
     void* mem = CTask::operator new(0x4c);
     return mem ? static_cast<CTaskHassleSeek_688*>(mem)->Construct(
-        reinterpret_cast<CPed*>(target), 999999, 1000, radius, 2.0f, 2.0f, 0, 1) : 0;
+                     reinterpret_cast<CPed*>(target), 999999, 1000, radius, 2.0f, 2.0f, 0, 1)
+               : 0;
 }
 
-struct CTrackBulk_688710 { void Func_688140(int a); }; // 0x688140 (thiscall on the track task)
-struct CBulkView_688710 { void Func_687a90(float a, float b, float c); };         // 0x687a90 (thiscall on the sub task)
+struct CTrackBulk_688710 {
+    void Func_688140(int a);
+}; // 0x688140 (thiscall on the track task)
+struct CBulkView_688710 {
+    void Func_687a90(float a, float b, float c);
+}; // 0x687a90 (thiscall on the sub task)
 
 // 0x68c200
 void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
@@ -922,7 +956,10 @@ void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
     float& f50 = (*(float*)&this->field_40[16]);
     bool idle = field_c == 0;
     if (!idle && (unsigned char)field_38 != 0) {
-        if (b39 != 0) { field_30 = gTimeMs_68a; b39 = 0; }
+        if (b39 != 0) {
+            field_30 = gTimeMs_68a;
+            b39 = 0;
+        }
         idle = (unsigned)(field_34 + field_30) <= gTimeMs_68a;
     }
     if (idle) {
@@ -937,8 +974,7 @@ void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
     } else if (type == 0x39e) {
         if (field_24 * field_24 <= f50 && m_pSubTask->MakeAbortable(p, 1, 0)) return CreateNextSubTask(p);
         reinterpret_cast<CTrackBulk_688710*>(this)->Func_688140((intptr_t)p);
-        reinterpret_cast<CBulkView_688710*>(m_pSubTask)->Func_687a90(
-            (*(float*)&this->field_40[4]), (*(float*)&this->field_40[8]), (*(float*)&this->field_40[12]));
+        reinterpret_cast<CBulkView_688710*>(m_pSubTask)->Func_687a90((*(float*)&this->field_40[4]), (*(float*)&this->field_40[8]), (*(float*)&this->field_40[12]));
         ((CTaskSimpleGoToPointFine*)m_pSubTask)->field_20 = this->field_3c;
     }
     return m_pSubTask;
@@ -995,7 +1031,7 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
         StareAtPedSpeech_688(ped, target);
         if (!field_24 || gStareIk_688.Func_635f70(ped) != (intptr_t)target) {
             gIk_6895.Func_636750("TaskStareAtPed", ped, target, 9999999, 5, 0, true,
-                                  g_8a240c_689, 500, 3, 0);
+                                 g_8a240c_689, 500, 3, 0);
             field_24 = 1;
         }
         if (field_25 && field_10 && group && group->membership.leader) {
@@ -1016,29 +1052,38 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
     return 0;
 }
 
-struct CWanderDist_68b { float Func_693810(CPed* ped); }; // 0x693810 (the wander subtask)
-struct CFx_68b { void Func_4b1a50(CPed* ped, int bone); void Func_4b19f0(); }; // 0x4b1a50 attach, 0x4b19f0 play and kill
-struct CFxMgr_68b { CFx_68b* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3); }; // 0x4b1200
-extern CFxMgr_68b gFxManager;            // 0xb12650
+struct CWanderDist_68b {
+    float Func_693810(CPed* ped);
+}; // 0x693810 (the wander subtask)
+struct CFx_68b {
+    void Func_4b1a50(CPed* ped, int bone);
+    void Func_4b19f0();
+}; // 0x4b1a50 attach, 0x4b19f0 play and kill
+struct CFxMgr_68b {
+    CFx_68b* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3);
+}; // 0x4b1200
+extern CFxMgr_68b gFxManager; // 0xb12650
 struct CIk_68b {
-    bool Func_635f30(CPed* ped);                // 0x635f30
-    void Func_636020(CPed* ped, int t);         // 0x636020
+    bool Func_635f30(CPed* ped);        // 0x635f30
+    void Func_636020(CPed* ped, int t); // 0x636020
     void Func_636750(const char* name, CPed* ped, CPed* target, int time, int bone, CVector* pos, bool a7, float a8,
                      int a9, int a10, char force); // 0x636750 look at
 };
-extern CIk_68b gIk_ca21e0_68b;                  // 0xca21e0
-int RandomRange_68b(int lo, int hi);            // 0x407320
-void* Func_4e07c0_68b(void* clump, int id);     // 0x4e07c0
-extern unsigned short gModelId_93ffb0;      // 0x93ffb0 CJ_BEAR_BOTTLE
-extern unsigned short gModelId;      // 0x93ffb4 CJ_CIGGY
-int ChooseStareGesture(CPed* ped, CEntity* held);  // 0x686dd0
-CPed* Func_687150(CPed* ped, CPedGroup* g); // 0x687150 a partner in the group
+extern CIk_68b gIk_ca21e0_68b;                    // 0xca21e0
+int RandomRange_68b(int lo, int hi);              // 0x407320
+void* Func_4e07c0_68b(void* clump, int id);       // 0x4e07c0
+extern unsigned short gModelId_93ffb0;            // 0x93ffb0 CJ_BEAR_BOTTLE
+extern unsigned short gModelId;                   // 0x93ffb4 CJ_CIGGY
+int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
+CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
 struct CTaskInit_68b {
     void* Func_639f80(int group, int id, float blend, char b); // 0x639f80 CTaskSimpleRunAnim (0x20)
     void* Func_63a990(int a, float b);                         // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
     void* Func_689a60(CPed* partner, unsigned char b);         // 0x689a60 (0x30)
 };
-struct CFacial_68b { void Func_6bf910(int a0, int a1); }; // 0x6bf910
+struct CFacial_68b {
+    void Func_6bf910(int a0, int a1);
+}; // 0x6bf910
 // the gangs anims are kept loaded while wanted; a wandering leader that waited (+0x10 timer) and
 // is near its point stops (500 ms) and the group's default tasks become type 5; the smoke exhale
 // fx after the +0x28 timer; the slot-11 look-around; while visible, now and then a look at a
@@ -1160,8 +1205,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
     if (a12b || a12c || a12d || a12e)
         return m_pSubTask;
     CPed* partner = Func_687150(ped, field_c);
-    if (!partner || ((CPed*)partner)->GetHeldEntity()
-        || *(int*)((char*)partner + 0x5a0 + partner->m_currentWeaponSlot * 0x1c))
+    if (!partner || ((CPed*)partner)->GetHeldEntity() || *(int*)((char*)partner + 0x5a0 + partner->m_currentWeaponSlot * 0x1c))
         return m_pSubTask;
     if (model == (short)gModelId_93ffb0)
         partner->Say(0x18, 0, 1.0f, 0, 0, 0);
@@ -1197,14 +1241,17 @@ bool CTaskGoToVehicleAndLean::MakeAbortable(void* ped, int prio, void* ev) {
 
 // Shared by the drafts 0x68d3a0, 0x68f7d0 and 0x68fc60 (draft pass, callee shapes are guesses).
 // Slot 4 of an object's vtable: the value the original compares with event ids.
-static int SlotCall4_688(void* obj) { typedef int(__thiscall * Fn)(void*); return ((Fn)(*(void***)obj)[4])(obj); }
-void Func_5b1b70_68f(int v, CMatrix* out);              // 0x5b1b70 matrix of the value at +0x14 into out
-void Func_674f20_68f(CVector* out, int obj, int bone);  // 0x674f20 bone position of obj
-void Func_6cb810_688(int a);                            // 0x6cb810
-extern CText gText_688; // 0x949960
+static int SlotCall4_688(void* obj) {
+    typedef int(__thiscall * Fn)(void*);
+    return ((Fn)(*(void***)obj)[4])(obj);
+}
+void Func_5b1b70_68f(int v, CMatrix* out);                      // 0x5b1b70 matrix of the value at +0x14 into out
+void Func_674f20_68f(CVector* out, int obj, int bone);          // 0x674f20 bone position of obj
+void Func_6cb810_688(int a);                                    // 0x6cb810
+extern CText gText_688;                                         // 0x949960
 void Func_6ccaa0_688(const char* text, int time, int a, int b); // 0x6ccaa0
-extern char g_9e0cb2_688;                               // 0x9e0cb2 (a flag, sic: read as char)
-extern float g_8a1f3c_688;                              // 0x8a1f3c
+extern char g_9e0cb2_688;                                       // 0x9e0cb2 (a flag, sic: read as char)
+extern float g_8a1f3c_688;                                      // 0x8a1f3c
 
 // 0x68d3a0
 void* CTaskGoToVehicleAndLean::CreateNextSubTask(void* p) {
@@ -1239,16 +1286,20 @@ void* CTaskGoToVehicleAndLean::CreateNextSubTask(void* p) {
     return 0;
 }
 
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[];                           // 0xb12818
 CVector* Func_5b3320_68d(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // 0x68d5b0
 CVector CTaskGoToVehicleAndLean::Func_68d5b0(void* p) {
     CPed* ped = (CPed*)p;
     CEntity* veh = (CEntity*)field_c;
-    float* box = (*(float **)&gModelInfos[veh->m_modelIndex]->m_pColModel);
+    float* box = (*(float**)&gModelInfos[veh->m_modelIndex]->m_pColModel);
     float bmin[3], bmax[3];
-    bmin[0] = box[0]; bmin[1] = box[1]; bmin[2] = box[2];
-    bmax[0] = box[3]; bmax[1] = box[4]; bmax[2] = box[5];
+    bmin[0] = box[0];
+    bmin[1] = box[1];
+    bmin[2] = box[2];
+    bmax[0] = box[3];
+    bmax[1] = box[4];
+    bmax[2] = box[5];
     CVector off;
     off.x = 0.0f;
     off.y = 0.0f;
@@ -1285,7 +1336,11 @@ CVector CTaskGoToVehicleAndLean::Func_68d5b0(void* p) {
 // the subtask of a type: stand still (0xcb), pause (0xdb), a look-at-and-stand sequence (0xf4),
 // leave car (0x2c0), go to the entity's point (0x387 / 0x38a), look at it (0x398)
 // 0x68da50
-void CUnk_688710::Func_68da50(CUnk_688710* p0) { field_4 = p0->field_4; field_8 = p0->field_8; field_c = p0->field_c; }
+void CUnk_688710::Func_68da50(CUnk_688710* p0) {
+    field_4 = p0->field_4;
+    field_8 = p0->field_8;
+    field_c = p0->field_c;
+}
 
 // 0x68da70
 CTask* CTaskComplexSeekEntityXY_68a::Clone() {
@@ -1303,48 +1358,48 @@ CTask* CTaskComplexSeekEntityXY_68a::CreateSubTask(int type, CPed* ped) {
     void* m;
     CVector pt;
     switch (type) {
-    case 0xcb:
-        m = CTask::operator new(0x20);
-        return m ? (CTask*)new (m) CStandStillInit_68d(2000, 0, 0, g_8a251c) : 0;
-    case 0xdb:
-        m = CTask::operator new(0x1c);
-        return m ? (CTask*)new (m) CPauseInit_68d(1000) : 0;
-    case 0xf4: {
-        m = CTask::operator new(0x40);
-        CSequenceInit_68d* seq = m ? new (m) CSequenceInit_68d() : 0;
-        if (flags & 2) {
-            m = CTask::operator new(0x28);
-            seq->AddTask(m ? (CTask*)new (m) CLookAtInit_68d(entity, g_8badf4, g_8badf8) : 0);
+        case 0xcb:
+            m = CTask::operator new(0x20);
+            return m ? (CTask*)new (m) CStandStillInit_68d(2000, 0, 0, g_8a251c) : 0;
+        case 0xdb:
+            m = CTask::operator new(0x1c);
+            return m ? (CTask*)new (m) CPauseInit_68d(1000) : 0;
+        case 0xf4: {
+            m = CTask::operator new(0x40);
+            CSequenceInit_68d* seq = m ? new (m) CSequenceInit_68d() : 0;
+            if (flags & 2) {
+                m = CTask::operator new(0x28);
+                seq->AddTask(m ? (CTask*)new (m) CLookAtInit_68d(entity, g_8badf4, g_8badf8) : 0);
+            }
+            m = CTask::operator new(0x20);
+            seq->AddTask(m ? (CTask*)new (m) CStandStillInit_68d(100, 0, 0, g_8a251c) : 0);
+            return (CTask*)seq;
         }
-        m = CTask::operator new(0x20);
-        seq->AddTask(m ? (CTask*)new (m) CStandStillInit_68d(100, 0, 0, g_8a251c) : 0);
-        return (CTask*)seq;
-    }
-    case 0x2c0:
-        m = CTask::operator new(0x34);
-        return m ? (CTask*)new (m) CLeaveCarInit_68d((CEntity*)ped->field_58c, 0, 0, 1, 0) : 0;
-    case 0x2cf:
-        gta_missing_at(0x68db40, "CTaskComplexSeekEntity XY: CTaskSimpleCarDriveTimed subtask");
-        return 0;
-    case 0x387: {
-        m = CTask::operator new(0x28);
-        if (!m)
+        case 0x2c0:
+            m = CTask::operator new(0x34);
+            return m ? (CTask*)new (m) CLeaveCarInit_68d((CEntity*)ped->field_58c, 0, 0, 1, 0) : 0;
+        case 0x2cf:
+            gta_missing_at(0x68db40, "CTaskComplexSeekEntity XY: CTaskSimpleCarDriveTimed subtask");
             return 0;
-        calc.Compute(ped, entity, &pt);
-        CTask* t = (CTask*)new (m) CGoToStandStillInit_68d(moveState, &pt, radius, radius2, 0, 0);
-        char* b = (char*)t + 0x24;
-        *b ^= (flags ^ *b) & 8;
-        return t;
-    }
-    case 0x38a:
-        m = CTask::operator new(0x60);
-        if (!m)
-            return 0;
-        calc.Compute(ped, entity, &pt);
-        return (CTask*)new (m) CGoToAnyMeansInit_68d(moveState, &pt, radius, radius2, field_24, 0, -1, 1);
-    case 0x398:
-        m = CTask::operator new(0x28);
-        return m ? (CTask*)new (m) CLookAtInit_68d(entity, g_8badf4, g_8badf8) : 0;
+        case 0x387: {
+            m = CTask::operator new(0x28);
+            if (!m)
+                return 0;
+            calc.Compute(ped, entity, &pt);
+            CTask* t = (CTask*)new (m) CGoToStandStillInit_68d(moveState, &pt, radius, radius2, 0, 0);
+            char* b = (char*)t + 0x24;
+            *b ^= (flags ^ *b) & 8;
+            return t;
+        }
+        case 0x38a:
+            m = CTask::operator new(0x60);
+            if (!m)
+                return 0;
+            calc.Compute(ped, entity, &pt);
+            return (CTask*)new (m) CGoToAnyMeansInit_68d(moveState, &pt, radius, radius2, field_24, 0, -1, 1);
+        case 0x398:
+            m = CTask::operator new(0x28);
+            return m ? (CTask*)new (m) CLookAtInit_68d(entity, g_8badf4, g_8badf8) : 0;
     }
     return 0;
 }
@@ -1429,7 +1484,11 @@ void* CTaskGoToVehicleAndLean::ControlSubTask(void* p) {
 }
 
 // 0x68e380
-void CUnk_688710::Func_68e380(CUnk_688710* p0) { field_44 = p0->field_4; field_48 = p0->field_8; field_4c = p0->field_c; }
+void CUnk_688710::Func_68e380(CUnk_688710* p0) {
+    field_44 = p0->field_4;
+    field_48 = p0->field_8;
+    field_4c = p0->field_c;
+}
 
 // the next subtask after the current one ends
 // 0x68e3a0
@@ -1439,59 +1498,59 @@ void* CTaskComplexSeekEntityXY_68a::CreateNextSubTask(void* p) {
         return 0;
     void* m;
     switch (m_pSubTask->GetTaskType()) {
-    case 0xf4:
-        return 0;
-    case 0xcb:
-        if (ped->m_attachedTo) {
-            m = CTask::operator new(0x20);
-            return m ? (CTask*)new (m) CStandStillInit_68d(2000, 0, 0, g_8a251c) : 0;
-        }
-        return CreateFirstSubTask(ped);
-    case 0xdb: {
-        CStandStillInit_68d still(-1, 0, 0, g_8a251c);
-        still.ProcessPed(ped);
-        return 0;
-    }
-    case 0x2c0:
-        if (ped->field_46c & 0x100)
+        case 0xf4:
             return 0;
-        return CreateSubTask(0x2cf, ped);
-    case 0x2cf:
-        return CreateFirstSubTask(ped);
-    case 0x387:
-    case 0x38a: {
-        CVector pt;
-        calc.Compute(ped, entity, &pt);
-        CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        float dx = q->x - pt.x;
-        float dy = q->y - pt.y;
-        float d2 = dy * dy + dx * dx + 0.0f;
-        float r2 = radius * radius;
-        if (!(r2 < d2)) {
-            if (flags & 2) {
-                flags |= 4;
-                m = CTask::operator new(0x28);
-                return m ? (CTask*)new (m) CLookAtInit_68d(entity, g_8badf4, g_8badf8) : 0;
+        case 0xcb:
+            if (ped->m_attachedTo) {
+                m = CTask::operator new(0x20);
+                return m ? (CTask*)new (m) CStandStillInit_68d(2000, 0, 0, g_8a251c) : 0;
             }
-            flags |= 4;
+            return CreateFirstSubTask(ped);
+        case 0xdb: {
+            CStandStillInit_68d still(-1, 0, 0, g_8a251c);
+            still.ProcessPed(ped);
             return 0;
         }
-        if (radius3 != 0.0f && !(radius3 * radius3 < d2)) {
-            m = CTask::operator new(0x28);
+        case 0x2c0:
+            if (ped->field_46c & 0x100)
+                return 0;
+            return CreateSubTask(0x2cf, ped);
+        case 0x2cf:
+            return CreateFirstSubTask(ped);
+        case 0x387:
+        case 0x38a: {
+            CVector pt;
+            calc.Compute(ped, entity, &pt);
+            CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            float dx = q->x - pt.x;
+            float dy = q->y - pt.y;
+            float d2 = dy * dy + dx * dx + 0.0f;
+            float r2 = radius * radius;
+            if (!(r2 < d2)) {
+                if (flags & 2) {
+                    flags |= 4;
+                    m = CTask::operator new(0x28);
+                    return m ? (CTask*)new (m) CLookAtInit_68d(entity, g_8badf4, g_8badf8) : 0;
+                }
+                flags |= 4;
+                return 0;
+            }
+            if (radius3 != 0.0f && !(radius3 * radius3 < d2)) {
+                m = CTask::operator new(0x28);
+                if (!m)
+                    return 0;
+                calc.Compute(ped, entity, &pt);
+                CTask* t = (CTask*)new (m) CGoToStandStillInit_68d(moveState, &pt, radius, radius2, 0, 0);
+                char* b = (char*)t + 0x24;
+                *b ^= (flags ^ *b) & 8;
+                return t;
+            }
+            m = CTask::operator new(0x60);
             if (!m)
                 return 0;
             calc.Compute(ped, entity, &pt);
-            CTask* t = (CTask*)new (m) CGoToStandStillInit_68d(moveState, &pt, radius, radius2, 0, 0);
-            char* b = (char*)t + 0x24;
-            *b ^= (flags ^ *b) & 8;
-            return t;
+            return (CTask*)new (m) CGoToAnyMeansInit_68d(moveState, &pt, radius, radius2, field_24, 0, -1, 1);
         }
-        m = CTask::operator new(0x60);
-        if (!m)
-            return 0;
-        calc.Compute(ped, entity, &pt);
-        return (CTask*)new (m) CGoToAnyMeansInit_68d(moveState, &pt, radius, radius2, field_24, 0, -1, 1);
-    }
     }
     return 0;
 }
@@ -1557,14 +1616,13 @@ void* CTaskComplexSeekEntityXY_68a::ControlSubTask(void* p) {
         CEntity* veh = 0;
         CPed* eped = (CPed*)e; // m_type 3 is a ped
         if (!(eped->m_physicalFlags & 0x100)) {
-            CEntity* v = ((CEntity *)eped->field_568);
-            if (v && v->m_type == 2 && ((((CEntity *)ped->field_568)) == v || (ped->field_584) == v)) {
+            CEntity* v = ((CEntity*)eped->field_568);
+            if (v && v->m_type == 2 && ((((CEntity*)ped->field_568)) == v || (ped->field_584) == v)) {
                 if (((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             } else {
                 v = eped->field_584;
-                if (v && v->m_type == 2 && ((((CEntity *)ped->field_568)) == v || (ped->field_584) == v)
-                    && ((CVehicle*)v)->m_nVehicleType == 5)
+                if (v && v->m_type == 2 && ((((CEntity*)ped->field_568)) == v || (ped->field_584) == v) && ((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             }
         }
@@ -1660,10 +1718,14 @@ tail:
 }
 
 // ---- 0x68f230 CTaskComplexGangFollower::CreateNextSubTask (next subtask)
-struct CWanderGangInit_68f { void* Func_699640(int a, unsigned char dir, int time, bool b, float r); }; // 0x699640 CTaskComplexWanderGang (0x38)
-struct CSignalAtPedInit_68f { void* Func_689290(CReferenced* o, int a, int b); };                    // 0x689290 CTaskComplexSignalAtPed (0x18)
-extern float g_8bae28;  // 0x8bae28 0.5
-extern float g_8a1e10_68f;  // 0x8a1e10 0.3
+struct CWanderGangInit_68f {
+    void* Func_699640(int a, unsigned char dir, int time, bool b, float r);
+}; // 0x699640 CTaskComplexWanderGang (0x38)
+struct CSignalAtPedInit_68f {
+    void* Func_689290(CReferenced* o, int a, int b);
+}; // 0x689290 CTaskComplexSignalAtPed (0x18)
+extern float g_8bae28;     // 0x8bae28 0.5
+extern float g_8a1e10_68f; // 0x8a1e10 0.3
 // no leader: none; a leaving member (bit 1) at task 0x4ba leaves the group and wanders (slot 4);
 // too long out of range (+0x274 > 30) or the leader at walk (0x38b while its state < 4): stand
 // (the player leader gets speech 0x5a); after a stand / 0x1aa: a signal at the leader (bit 1), a
@@ -1747,14 +1809,14 @@ void* CTaskComplexGangFollower::CreateFirstSubTask(void* p) {
     return m ? (CTask*)new (m) CStandStillInit_68d(500, 0, 0, g_8a251c) : 0;
 }
 
-extern double gIndexedDraft_8a1dd0; // 0x8a1dd0
-extern double gIndexedDraft_8a1dd8; // 0x8a1dd8
+extern double gIndexedDraft_8a1dd0;       // 0x8a1dd0
+extern double gIndexedDraft_8a1dd8;       // 0x8a1dd8
 extern unsigned int gIndexedDraft_b12818; // 0xb12818
 
 // 0x68cdc0
 void CTaskGangHassleVehicle::Func_68cdc0() {
     int param_1 = (intptr_t)this;
-    float *pfVar1;
+    float* pfVar1;
     float fVar2;
     float fVar3;
     int iVar4;
@@ -1762,36 +1824,36 @@ void CTaskGangHassleVehicle::Func_68cdc0() {
     (*(unsigned int*)&this->field_24.z) = 0;
     (*(unsigned int*)&this->field_24.y) = 0;
     (*(unsigned int*)&this->field_24.x) = 0;
-    pfVar1 = *(float **)((&gIndexedDraft_b12818)[*(short *)((*(int*)&this->field_10) + 0x22)] + 0x14);
+    pfVar1 = *(float**)((&gIndexedDraft_b12818)[*(short*)((*(int*)&this->field_10) + 0x22)] + 0x14);
     fVar2 = pfVar1[1];
     fVar3 = pfVar1[4];
     iVar4 = this->field_14;
     if (iVar4 == 0) {
-      this->field_24.x = (*pfVar1 - this->field_20) + 0.0;
-      this->field_24.y = fVar3 * (float)0.5 + 0.0;
-      return;
+        this->field_24.x = (*pfVar1 - this->field_20) + 0.0;
+        this->field_24.y = fVar3 * (float)0.5 + 0.0;
+        return;
     }
     if (iVar4 == 1) {
-      this->field_24.x = this->field_20 + pfVar1[3] + 0.0;
-      this->field_24.y = fVar3 * (float)0.5 + 0.0;
-      return;
+        this->field_24.x = this->field_20 + pfVar1[3] + 0.0;
+        this->field_24.y = fVar3 * (float)0.5 + 0.0;
+        return;
     }
     if (iVar4 == 2) {
-      this->field_24.x = (*pfVar1 - this->field_20) + 0.0;
-      this->field_24.y = fVar2 * (float)0.5 + 0.0;
-      return;
+        this->field_24.x = (*pfVar1 - this->field_20) + 0.0;
+        this->field_24.y = fVar2 * (float)0.5 + 0.0;
+        return;
     }
     if (iVar4 == 3) {
-      this->field_24.x = this->field_20 + pfVar1[3] + 0.0;
-      this->field_24.y = fVar2 * (float)0.5 + 0.0;
-      return;
+        this->field_24.x = this->field_20 + pfVar1[3] + 0.0;
+        this->field_24.y = fVar2 * (float)0.5 + 0.0;
+        return;
     }
     if (iVar4 == 4) {
-      this->field_24.y = (fVar2 - this->field_20) + (float)0.0;
-      return;
+        this->field_24.y = (fVar2 - this->field_20) + (float)0.0;
+        return;
     }
     if (iVar4 == 5) {
-      this->field_24.y = this->field_20 + fVar3 + (float)0.0;
+        this->field_24.y = this->field_20 + fVar3 + (float)0.0;
     }
     return;
 }
@@ -1811,9 +1873,9 @@ public:
 // 0x68da20
 unsigned int CTypedBulkView_688710::Func_68da20(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_68a3e0*)((unsigned int *)param_1))->Call();
+    ((CTypedBulkCall_68a3e0*)((unsigned int*)param_1))->Call();
     if ((param_2 & 1) != 0) {
-      TypedBulkCall_639c10((int)(param_1));
+        TypedBulkCall_639c10((int)(param_1));
     }
     return param_1;
 }
@@ -1827,15 +1889,15 @@ public:
     void Call(); // 0x639a50
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8baaf4[]; // 0x8baaf4
-extern void* gDraftVtable_8bacfc[]; // 0x8bacfc
+extern void* gDraftVtable_8baaf4[];           // 0x8baaf4
+extern void* gDraftVtable_8bacfc[];           // 0x8bacfc
 unsigned int EhBulkCall_560ee0(unsigned int); // 0x560ee0
-void EhBulkCall_639c10(int); // 0x639c10
+void EhBulkCall_639c10(int);                  // 0x639c10
 
 // Field offsets follow the original object layout.
 class CEhBulkView_688710 {
 public:
-    unsigned int * Func_68c190(unsigned char param_2);
+    unsigned int* Func_68c190(unsigned char param_2);
     void Func_68a3e0();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x2c];
@@ -1844,24 +1906,24 @@ public:
 
 // 0x68a3e0
 void CEhBulkView_688710::Func_68a3e0() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     try {
         int iVar1;
         unsigned int uVar2;
-        unsigned int *puVar3;
+        unsigned int* puVar3;
 
         *param_1 = (uintptr_t)gDraftVtable_8bacfc;
         uVar2 = EhBulkCall_560ee0((unsigned int)(0xffffffff));
         if (uVar2 != 0) {
-          iVar1 = *(int *)(*(int *)(uVar2 + 0x480) + 0xa4);
-          puVar3 = (unsigned int *)(*(int *)(uVar2 + 0x480) + 0xa4);
-          if (iVar1 != 0) {
-            ((CEhBulkCall_568cf0*)(iVar1))->Call((int)((intptr_t)puVar3));
-            *puVar3 = 0;
-          }
-          if (((unsigned short)param_1[0xb] & 0x100) != 0) {
-            this->field_2c = (unsigned short)param_1[0xb] & 0xfeff;
-          }
+            iVar1 = *(int*)(*(int*)(uVar2 + 0x480) + 0xa4);
+            puVar3 = (unsigned int*)(*(int*)(uVar2 + 0x480) + 0xa4);
+            if (iVar1 != 0) {
+                ((CEhBulkCall_568cf0*)(iVar1))->Call((int)((intptr_t)puVar3));
+                *puVar3 = 0;
+            }
+            if (((unsigned short)param_1[0xb] & 0x100) != 0) {
+                this->field_2c = (unsigned short)param_1[0xb] & 0xfeff;
+            }
         }
         ((CEhBulkCall_639a50*)(param_1))->Call();
         return;
@@ -1871,16 +1933,16 @@ void CEhBulkView_688710::Func_68a3e0() {
 }
 
 // 0x68c190
-unsigned int * CEhBulkView_688710::Func_68c190(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CEhBulkView_688710::Func_68c190(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     try {
         *param_1 = (uintptr_t)gDraftVtable_8baaf4;
         if (param_1[3] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((intptr_t)(param_1 + 3)));
+            ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((intptr_t)(param_1 + 3)));
         }
         ((CEhBulkCall_639a50*)(param_1))->Call();
         if ((param_2 & 1) != 0) {
-          EhBulkCall_639c10((int)((intptr_t)param_1));
+            EhBulkCall_639c10((int)((intptr_t)param_1));
         }
         return param_1;
     } catch (...) {
@@ -1893,39 +1955,38 @@ class CNextBulkCall_5b3380 {
 public:
     void Call(); // 0x5b3380
 };
-extern unsigned char gNextDraft_bd4ba0; // 0xbd4ba0
-float NextBulkCall_54ca40(float); // 0x54ca40
+extern unsigned char gNextDraft_bd4ba0;                // 0xbd4ba0
+float NextBulkCall_54ca40(float);                      // 0x54ca40
 float NextBulkCall_54cae0(float, float, float, float); // 0x54cae0
-int NextBulkCall_4ddac0(void *); // 0x4ddac0
-void * NextBulkCall_560ee0(int); // 0x560ee0
-void NextBulkCall_408b00(int, int); // 0x408b00
-void NextBulkCall_4de140(int); // 0x4de140
-void NextBulkCall_4de160(int); // 0x4de160
+int NextBulkCall_4ddac0(void*);                        // 0x4ddac0
+void* NextBulkCall_560ee0(int);                        // 0x560ee0
+void NextBulkCall_408b00(int, int);                    // 0x408b00
+void NextBulkCall_4de140(int);                         // 0x4de140
+void NextBulkCall_4de160(int);                         // 0x4de160
 
 // 0x68a220
 void* CTaskComplexGangJoinRespond::ControlSubTask(void* p_param_2) {
     int param_2 = (int)(intptr_t)p_param_2;
     int param_1 = (intptr_t)this;
     bool bVar1;
-    void *pvVar2;
-    float *pfVar3;
+    void* pvVar2;
+    float* pfVar3;
     int iVar4;
-    float *pfVar5;
+    float* pfVar5;
     long double fVar6;
     float local_10;
     float local_c;
     unsigned int local_8;
 
-    pfVar5 = (float *)(*(int *)(param_2 + 0x14) + 0x30);
-    if (*(int *)(param_2 + 0x14) == 0) {
-      pfVar5 = (float *)(param_2 + 4);
+    pfVar5 = (float*)(*(int*)(param_2 + 0x14) + 0x30);
+    if (*(int*)(param_2 + 0x14) == 0) {
+        pfVar5 = (float*)(param_2 + 4);
     }
     pvVar2 = NextBulkCall_560ee0((int)(-1));
-    if (*(int *)((intptr_t)pvVar2 + 0x14) == 0) {
-      pfVar3 = (float *)((intptr_t)pvVar2 + 4);
-    }
-    else {
-      pfVar3 = (float *)(*(int *)((intptr_t)pvVar2 + 0x14) + 0x30);
+    if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
+        pfVar3 = (float*)((intptr_t)pvVar2 + 4);
+    } else {
+        pfVar3 = (float*)(*(int*)((intptr_t)pvVar2 + 0x14) + 0x30);
     }
     local_10 = *pfVar3 - *pfVar5;
     local_c = pfVar3[1] - pfVar5[1];
@@ -1933,27 +1994,26 @@ void* CTaskComplexGangJoinRespond::ControlSubTask(void* p_param_2) {
     ((CNextBulkCall_5b3380*)(&local_10))->Call();
     fVar6 = (long double)NextBulkCall_54cae0((float)(local_10), (float)(local_c), (float)(0), (float)(0));
     fVar6 = (long double)NextBulkCall_54ca40((float)((float)fVar6));
-    *(float *)(param_2 + 0x55c) = (float)fVar6;
+    *(float*)(param_2 + 0x55c) = (float)fVar6;
     if (this->field_d == '\0') {
-      bVar1 = NextBulkCall_686ed0();
-      if (bVar1) {
-        iVar4 = NextBulkCall_4ddac0((void *)("gangs"));
-        if ((&gNextDraft_bd4ba0)[iVar4 * 0x20] != '\x01') {
-          NextBulkCall_408b00((int)(iVar4 + 0x63e7), (int)(8));
-          return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
+        bVar1 = NextBulkCall_686ed0();
+        if (bVar1) {
+            iVar4 = NextBulkCall_4ddac0((void*)("gangs"));
+            if ((&gNextDraft_bd4ba0)[iVar4 * 0x20] != '\x01') {
+                NextBulkCall_408b00((int)(iVar4 + 0x63e7), (int)(8));
+                return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
+            }
+            NextBulkCall_4de140((int)(iVar4));
+            (*(unsigned char*)&this->field_d) = 1;
+            return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
         }
-        NextBulkCall_4de140((int)(iVar4));
-        (*(unsigned char*)&this->field_d) = 1;
-        return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
-      }
-    }
-    else {
-      bVar1 = NextBulkCall_686ed0();
-      if (!bVar1) {
-        iVar4 = NextBulkCall_4ddac0((void *)("gangs"));
-        NextBulkCall_4de160((int)(iVar4));
-        (*(unsigned char*)&this->field_d) = 0;
-      }
+    } else {
+        bVar1 = NextBulkCall_686ed0();
+        if (!bVar1) {
+            iVar4 = NextBulkCall_4ddac0((void*)("gangs"));
+            NextBulkCall_4de160((int)(iVar4));
+            (*(unsigned char*)&this->field_d) = 0;
+        }
     }
     return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
 }
@@ -1969,14 +2029,14 @@ bool CTaskLeanOnVehicle::MakeAbortable(void* p_param_2, int param_3, void* unuse
     int param_2 = (int)(intptr_t)p_param_2;
     int param_1 = (intptr_t)this;
     if (param_3 == 2) {
-      if ((*(int*)&this->field_14) != 0) {
-        *(unsigned int *)((*(int*)&this->field_14) + 0x1c) = -1e+03f;
-        ((CLayoutBulkCall_4d8df0*)((*(void **)&this->field_14)))->Call((int)(0x4db9e0), (int)(0));
-        (*(unsigned int*)&this->field_14) = 0;
-      }
-      (*(unsigned char*)&this->field_2a) = 1;
-      *(unsigned int *)(param_2 + 0x128) = 0;
-      return 1;
+        if ((*(int*)&this->field_14) != 0) {
+            *(unsigned int*)((*(int*)&this->field_14) + 0x1c) = -1e+03f;
+            ((CLayoutBulkCall_4d8df0*)((*(void**)&this->field_14)))->Call((int)(0x4db9e0), (int)(0));
+            (*(unsigned int*)&this->field_14) = 0;
+        }
+        (*(unsigned char*)&this->field_2a) = 1;
+        *(unsigned int*)(param_2 + 0x128) = 0;
+        return 1;
     }
     (*(unsigned char*)&this->field_29) = 1;
     return 0;
@@ -1984,20 +2044,20 @@ bool CTaskLeanOnVehicle::MakeAbortable(void* p_param_2, int param_3, void* unuse
 
 class CBranchBulkCall_568cf0 {
 public:
-    void Call(void *); // 0x568cf0
+    void Call(void*); // 0x568cf0
 };
 class CBranchBulkCall_68f7d0 {
 public:
     int Call(int, int); // 0x68f7d0
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xc];
-    int field_c;          // +0xc
+    int field_c; // +0xc
     char pad_10[0x1c];
     unsigned short field_2c; // +0x2c
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 bool BranchBulkCall_68a4a0(int, int); // 0x68a4a0
-void * BranchBulkCall_560ee0(int); // 0x560ee0
+void* BranchBulkCall_560ee0(int);     // 0x560ee0
 
 // 0x68f7d0
 // Draft: event 0x38b builds the seek task from the matrix and bone positions, 0x398 a look-at, 0x2d5/0xcb/700/0x2c0 the
@@ -2057,7 +2117,6 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
     return 0;
 }
 
-
 // 0x68fb70
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void* CTaskComplexProstituteSolicit::CreateFirstSubTask(void* p_param_2) {
@@ -2066,36 +2125,35 @@ void* CTaskComplexProstituteSolicit::CreateFirstSubTask(void* p_param_2) {
     int iVar1;
     int iVar2;
     unsigned int uVar3;
-    unsigned int *puVar4;
-    void *pvVar5;
+    unsigned int* puVar4;
+    void* pvVar5;
 
     uVar3 = BranchBulkCall_68a4a0((int)(param_2), (int)(this->field_c));
     if ((char)uVar3 == '\0') {
-      this->field_2c = this->field_2c | 4;
-      return (void*)(intptr_t)(0);
+        this->field_2c = this->field_2c | 4;
+        return (void*)(intptr_t)(0);
     }
-    iVar1 = *(int *)(this->field_c + 0x58c);
-    iVar2 = *(int *)(iVar1 + 0x14);
+    iVar1 = *(int*)(this->field_c + 0x58c);
+    iVar2 = *(int*)(iVar1 + 0x14);
     if (iVar2 == 0) {
-      puVar4 = (unsigned int *)(iVar1 + 4);
-    }
-    else {
-      puVar4 = (unsigned int *)(iVar2 + 0x30);
+        puVar4 = (unsigned int*)(iVar1 + 4);
+    } else {
+        puVar4 = (unsigned int*)(iVar2 + 0x30);
     }
     (*(unsigned int*)&this->field_10[0]) = *puVar4;
     (*(unsigned int*)&this->field_10[1]) = puVar4[1];
     (*(unsigned int*)&this->field_10[2]) = puVar4[2];
-    *(int *)(*(int *)(this->field_c + 0x480) + 0xa4) = param_2;
+    *(int*)(*(int*)(this->field_c + 0x480) + 0xa4) = param_2;
     pvVar5 = BranchBulkCall_560ee0((int)(-1));
     (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
-    iVar1 = *(int *)(this->field_c + 0x480);
-    if (*(int *)(iVar1 + 0xa8) != param_2) {
-      if (*(int *)(iVar1 + 0xa8) != 0) {
-        ((CBranchBulkCall_568cf0*)(*(void **)(iVar1 + 0xa8)))->Call((void *)((void *)(iVar1 + 0xa8)));
-      }
-      *(int *)(*(int *)(this->field_c + 0x480) + 0xa8) = param_2;
-      iVar1 = *(int *)(this->field_c + 0x480);
-      (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
+    iVar1 = *(int*)(this->field_c + 0x480);
+    if (*(int*)(iVar1 + 0xa8) != param_2) {
+        if (*(int*)(iVar1 + 0xa8) != 0) {
+            ((CBranchBulkCall_568cf0*)(*(void**)(iVar1 + 0xa8)))->Call((void*)((void*)(iVar1 + 0xa8)));
+        }
+        *(int*)(*(int*)(this->field_c + 0x480) + 0xa8) = param_2;
+        iVar1 = *(int*)(this->field_c + 0x480);
+        (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
     }
     uVar3 = ((CBranchBulkCall_68f7d0*)(param_1))->Call((int)(0x38b), (int)(param_2));
     return (void*)(intptr_t)(uVar3);
@@ -2109,7 +2167,7 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
     char* self = (char*)this;
     if (this->field_c == 0) return (void*)(intptr_t)(0);
     if ((char)BranchBulkCall_68a4a0(param_2, this->field_c) == 0) this->field_2c |= 4;
-    int id = SlotCall4_688((*(void **)&this->m_pSubTask));
+    int id = SlotCall4_688((*(void**)&this->m_pSubTask));
     if (id < 0x2d6) {
         if (id != 0x2d5) {
             if (id == 0xcb) {
@@ -2165,27 +2223,32 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
 }
 
 // Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
-struct CVec_68ff { float x, y, z; float Func_406f30(); }; // 0x406f30 (thiscall, length)
-extern double g_8a1d38_68ff; // 0x8a1d38 (time scale)
-extern double g_8a1ee0_68ff; // 0x8a1ee0
-extern float g_c0fd50_68ff;  // 0xc0fd50 (time step)
-extern int g_bfc4f8_68ff;    // 0xbfc4f8 (mode flag)
-extern double g_8b7ac8_68ff; // 0x8b7ac8
-extern double g_8a4060_68ff; // 0x8a4060
-extern float g_8ba998_68ff;  // 0x8ba998
-extern float g_8a1f5c_68ff;  // 0x8a1f5c
-int Func_853e0c_68ff();                                           // 0x853e0c (time value)
-void Func_4eed60_68ff(int a, int b, int c, int d, int e);         // 0x4eed60
-char __fastcall Func_551c30_68ff(unsigned pad, int /* unused edx */);                              // 0x551c30 (pad test, 0xc007e8)
-char __fastcall Func_551c60_68ff(unsigned pad, int);                              // 0x551c60
-short __fastcall Func_550e10_68ff(unsigned pad, int /* unused edx */);                             // 0x550e10
-short __fastcall Func_550a90_68ff(unsigned pad, int /* unused edx */);                             // 0x550a90
-struct CWantedView_68ff { void Func_57b580(int a); }; // 0x57b580 (this = the player's wanted record)
-char* Func_560f00_68ff(int player);                               // 0x560f00 (FindPlayerWanted)
-void* __fastcall Func_404b30_68ff(int ent, int);                                  // 0x404b30 (thiscall, a position)
+struct CVec_68ff {
+    float x, y, z;
+    float Func_406f30();
+}; // 0x406f30 (thiscall, length)
+extern double g_8a1d38_68ff;                                           // 0x8a1d38 (time scale)
+extern double g_8a1ee0_68ff;                                           // 0x8a1ee0
+extern float g_c0fd50_68ff;                                            // 0xc0fd50 (time step)
+extern int g_bfc4f8_68ff;                                              // 0xbfc4f8 (mode flag)
+extern double g_8b7ac8_68ff;                                           // 0x8b7ac8
+extern double g_8a4060_68ff;                                           // 0x8a4060
+extern float g_8ba998_68ff;                                            // 0x8ba998
+extern float g_8a1f5c_68ff;                                            // 0x8a1f5c
+int Func_853e0c_68ff();                                                // 0x853e0c (time value)
+void Func_4eed60_68ff(int a, int b, int c, int d, int e);              // 0x4eed60
+char __fastcall Func_551c30_68ff(unsigned pad, int /* unused edx */);  // 0x551c30 (pad test, 0xc007e8)
+char __fastcall Func_551c60_68ff(unsigned pad, int);                   // 0x551c60
+short __fastcall Func_550e10_68ff(unsigned pad, int /* unused edx */); // 0x550e10
+short __fastcall Func_550a90_68ff(unsigned pad, int /* unused edx */); // 0x550a90
+struct CWantedView_68ff {
+    void Func_57b580(int a);
+}; // 0x57b580 (this = the player's wanted record)
+char* Func_560f00_68ff(int player);                                                                    // 0x560f00 (FindPlayerWanted)
+void* __fastcall Func_404b30_68ff(int ent, int);                                                       // 0x404b30 (thiscall, a position)
 bool Func_583820_68ff(CVector* a, CVector* b, bool c, bool d, bool e, bool f, bool g, bool h, bool i); // 0x583820
-void Func_572cd0_68ff(unsigned short stat, float v);              // 0x572cd0 (IncrementStat)
-void __fastcall Func_561860_68ff(void* obj, int, int a);                          // 0x561860 (thiscall)
+void Func_572cd0_68ff(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
+void __fastcall Func_561860_68ff(void* obj, int, int a);                                               // 0x561860 (thiscall)
 
 // 0x68ff70
 // Draft, partial: the top-level flow (timer, slot dispatch, the 0x2d5 and 0x38b/0x2bc branches) follows the asm.
@@ -2196,7 +2259,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     char* self = (char*)this;
     unsigned short& F = this->field_2c;
     unsigned short& TM = this->field_2a;
-    void* sub = (*(void **)&this->m_pSubTask);
+    void* sub = (*(void**)&this->m_pSubTask);
     int ped = this->field_c;
 
     // flags bit 8 follows bit 1 (sic: this is how the original sets it)
@@ -2385,7 +2448,10 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
 
 // Draft (batch 0x689b40/0x68a470/0x68a8e0, first pass).
 // CIkMgr calls on gIkMgr (0xca21e0): 0x636060 is a test, 0x6360a0 is a timed call with t=500.
-struct CIkMgrCalls_689 { char Func_636060(int a, void* p); void Func_6360a0(int a, void* p, int t); };
+struct CIkMgrCalls_689 {
+    char Func_636060(int a, void* p);
+    void Func_6360a0(int a, void* p, int t);
+};
 extern CIkMgrCalls_689 gIkMgr_689; // 0xca21e0
 // 0x689b40
 void __stdcall Func_689b40(void* p) {
@@ -2394,7 +2460,7 @@ void __stdcall Func_689b40(void* p) {
 
 // 0x68a470
 bool CTaskComplexProstituteSolicit::MakeAbortable(void* a, int b, void* c) {
-    void* obj = (*(void **)&this->m_pSubTask);
+    void* obj = (*(void**)&this->m_pSubTask);
     void** vt = *(void***)obj;
     typedef char(__thiscall * Fn)(void*, void*, int, void*);
     char r = ((Fn)vt[6])(obj, a, b, c);
@@ -2403,13 +2469,16 @@ bool CTaskComplexProstituteSolicit::MakeAbortable(void* a, int b, void* c) {
 }
 
 // Owner unknown (no vtable slot found for 0x68a8e0): raw layout, +0x40 is an embedded object with a vtable.
-struct CUnk_68a8e0 { char data[0x44]; void* Func_68a8e0(void* a, int b); };
+struct CUnk_68a8e0 {
+    char data[0x44];
+    void* Func_68a8e0(void* a, int b);
+};
 // 0x68a8e0
 void* CUnk_68a8e0::Func_68a8e0(void* a, int b) {
     char* self = (char*)this;
     void* sub = self + 0x40;
     typedef void(__thiscall * Fn)(void*, void*, void*, void*);
-    ((Fn)(*(void***)sub)[0])(sub, (void*)b, (*(void **)&this->data[12]), a);
+    ((Fn)(*(void***)sub)[0])(sub, (void*)b, (*(void**)&this->data[12]), a);
     return a;
 }
 

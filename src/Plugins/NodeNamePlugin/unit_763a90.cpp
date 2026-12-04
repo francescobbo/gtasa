@@ -14,16 +14,16 @@
 #include "RwGlobals.h"
 
 // Unit 0x763a90-0x763c20 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
-extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
+extern RwGlobals* gRwEngineInstance;                                                 // 0xd23664: RenderWare engine instance (function table)
 int Func_825a70(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x825a70
-int Func_83bdd0(unsigned id, void* read, void* write, void* getSize);               // 0x83bdd0
-extern int gPlugin_d13c6c; // 0xd13c6c
-extern RwGlobals* gRwEngineInstance; // 0xd23664
+int Func_83bdd0(unsigned id, void* read, void* write, void* getSize);                // 0x83bdd0
+extern int gPlugin_d13c6c;                                                           // 0xd13c6c
+extern RwGlobals* gRwEngineInstance;                                                 // 0xd23664
 
 // ---- Plugin 0x253f2fe: a 0x18-byte name string (callbacks below, then the registration).
 void* Func_821340(void* stream, const void* buf, int len); // 0x821340 (RenderWare): stream write
-void* RwStreamRead(void* stream, void* buf, int len);       // 0x8211e0 (RenderWare): stream read
-extern RwGlobals* gRwEngineInstance; // 0xd23664: +0x120 strlen
+void* RwStreamRead(void* stream, void* buf, int len);      // 0x8211e0 (RenderWare): stream read
+extern RwGlobals* gRwEngineInstance;                       // 0xd23664: +0x120 strlen
 
 // ctor: empty string.
 // 0x763a90

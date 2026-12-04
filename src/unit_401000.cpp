@@ -7,11 +7,10 @@
 extern void** gModelInfos[]; // 0xb12818
 
 // 0x403638
-void Func_403638(unsigned int *state, const unsigned int *key)
-{
+void Func_403638(unsigned int* state, const unsigned int* key) {
     state[1] += key[0];
     state[0] += key[1];
-    const unsigned int *k = key + 2;
+    const unsigned int* k = key + 2;
     for (int n = 12; n != 0; --n, k += 2) {
         unsigned int a0 = state[0];
         unsigned int x = a0 ^ state[1];
@@ -25,9 +24,8 @@ void Func_403638(unsigned int *state, const unsigned int *key)
 }
 
 // 0x4036c1
-void Func_4036c1(unsigned int *param_1, const unsigned int *param_2)
-{
-    const unsigned int *piVar5 = param_2 + 0x18;
+void Func_4036c1(unsigned int* param_1, const unsigned int* param_2) {
+    const unsigned int* piVar5 = param_2 + 0x18;
     unsigned int n = 12;
     unsigned int uVar4;
     do {

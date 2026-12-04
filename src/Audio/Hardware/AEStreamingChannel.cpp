@@ -284,8 +284,7 @@ void CAEStreamingChannel::SetReady() {
 
 // 0x4fda70
 bool CAEStreamingChannel::IsSoundPlaying() {
-    if (m_nState == STREAM_STATE_PLAYING || m_nState == STREAM_STATE_ENDED || m_nState == STREAM_STATE_STOPPING
-        || m_nState == STREAM_STATE_PLAY_REQUESTED)
+    if (m_nState == STREAM_STATE_PLAYING || m_nState == STREAM_STATE_ENDED || m_nState == STREAM_STATE_STOPPING || m_nState == STREAM_STATE_PLAY_REQUESTED)
         return true;
     return false;
 }
@@ -376,8 +375,7 @@ bool CAEStreamingChannel::Initialise() {
     bufferDesc.dwSize = sizeof(bufferDesc);
     bufferDesc.dwBufferBytes = STREAM_BUFFER_SIZE;
     bufferDesc.dwReserved = 0;
-    bufferDesc.dwFlags = DSBCAPS_LOCSOFTWARE | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME
-        | DSBCAPS_CTRLFX | DSBCAPS_GLOBALFOCUS | DSBCAPS_GETCURRENTPOSITION2;
+    bufferDesc.dwFlags = DSBCAPS_LOCSOFTWARE | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFX | DSBCAPS_GLOBALFOCUS | DSBCAPS_GETCURRENTPOSITION2;
     m_format.nSamplesPerSec = 48000;
     m_format.nAvgBytesPerSec = 192000;
     m_format.nBlockAlign = 4;
@@ -401,8 +399,7 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* decoder, unsigned ch
         return -1;
     if ((char)stopCurrent) {
         int state = m_nState;
-        if ((state == STREAM_STATE_PLAYING || state == STREAM_STATE_ENDED || state == STREAM_STATE_PLAY_REQUESTED)
-            && !gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
+        if ((state == STREAM_STATE_PLAYING || state == STREAM_STATE_ENDED || state == STREAM_STATE_PLAY_REQUESTED) && !gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
             m_pBuffer->Stop();
         m_nState = STREAM_STATE_STOPPED;
     }

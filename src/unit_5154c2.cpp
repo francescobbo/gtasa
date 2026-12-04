@@ -25,11 +25,11 @@ extern unsigned short g_93fdb4; // 0x93fdb4
 extern unsigned short g_93fe84; // 0x93fe84
 extern unsigned short g_93fe9c; // 0x93fe9c
 extern unsigned short g_93fea8; // 0x93fea8
-extern char g_bfc063; // 0xbfc063
-float Func_516610(float, int); // 0x516610
-extern float gNearClip; // 0xccef2c
-extern float gFarClip; // 0xccef28
-extern char g_bfc472_516; // 0xbfc472: camera +0x2a (a cut this frame)
+extern char g_bfc063;           // 0xbfc063
+float Func_516610(float, int);  // 0x516610
+extern float gNearClip;         // 0xccef2c
+extern float gFarClip;          // 0xccef28
+extern char g_bfc472_516;       // 0xbfc472: camera +0x2a (a cut this frame)
 
 class CUnk_5154c2 { // placeholder: class unknown (row 0x5154c2)
 public:
@@ -37,8 +37,8 @@ public:
     int Func_515b40(int, int, int); // 0x515b40
     int Func_515c20(int a0, int a1);
     bool Func_516ee0();
-    void Func_516200(); // 0x516200
-    void Func_516290(); // 0x516290
+    void Func_516200();                                                                                    // 0x516200
+    void Func_516290();                                                                                    // 0x516290
     void Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov); // 0x516380
     void Func_515ef0(char a0);
     float field_0; // +0x0
@@ -64,7 +64,6 @@ public:
     CVector field_1b4; // +0x1b4
 };
 
-
 // ---- merged from the exe bring-up (build/exe/pending) ----
 // Raw field access for objects whose layout isn't reconstructed yet: B/W/D/F = byte/short/int/float
 // at this_ + offset (this_ = (char*)this).
@@ -72,14 +71,18 @@ public:
 #define W(o) (*(short*)(this_ + (o)))
 #define D(o) (*(int*)(this_ + (o)))
 #define F(o) (*(float*)(this_ + (o)))
-char* GetPad(int i);             // 0x550530 (unit_5483f0.cpp; returns the 0x134-byte pad record)
-extern int gTimeMs;        // 0xc0fd74: a time (copied to pad 0 +0x120)
+char* GetPad(int i); // 0x550530 (unit_5483f0.cpp; returns the 0x134-byte pad record)
+extern int gTimeMs;  // 0xc0fd74: a time (copied to pad 0 +0x120)
 #include "IdleCam.h"
 #include "BaseModelInfo.h"
 
 // 8-byte entry of the 16-entry list at 0xbfc040 (ctor 0x515960, empty dtor 0x515970)
 struct CListEntry_515 {
-    CListEntry_515() { p = 0; b4 = 0; b5 = 0; }
+    CListEntry_515() {
+        p = 0;
+        b4 = 0;
+        b5 = 0;
+    }
     ~CListEntry_515() {}
     char* p;          // +0x0 an entity (its +0x40 flags are read)
     unsigned char b4; // +0x4
@@ -94,7 +97,7 @@ struct CList_515 {
         }
     }
     int Func_515a70();
-    void Func_515a10(CPed* ped); // 0x515a10
+    void Func_515a10(CPed* ped);                                                          // 0x515a10
     CListEntry_515* Func_515b40(CVector* pos, CListEntry_515* exclude, char notFlag8000); // 0x515b40
     CListEntry_515 e[16];
 };
@@ -128,7 +131,10 @@ void Func_515c40(float a0) { gNearClip = a0; }
 void Func_515c50(float a0) { gFarClip = a0; }
 
 // 0x515ed0
-void CUnk_5154c2::Func_515ed0(int a0, char a1) { field_30 = a0; field_14 = a1; }
+void CUnk_5154c2::Func_515ed0(int a0, char a1) {
+    field_30 = a0;
+    field_14 = a1;
+}
 
 // 0x515ef0
 void CUnk_5154c2::Func_515ef0(char a0) { field_12c_b0 = a0; }
@@ -142,7 +148,7 @@ int Func_515f90(int a0) {
 }
 
 CVector* CrossProduct_516(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
-extern float gTimeStep; // 0xc0fd50
+extern float gTimeStep;                                                      // 0xc0fd50
 // moves *cur towards target with the speed *speed, which itself approaches (target - *cur) * accel
 // at rate damp; angles (isAngle) take the short way round; steps capped at 10
 // 0x516050
@@ -464,8 +470,7 @@ CListEntry_515* CList_515::Func_515b40(CVector* pos, CListEntry_515* exclude, ch
     for (int i = 0; i < 16; i++) {
         CListEntry_515* en = &e[i];
         CPed* ped = (CPed*)en->p;
-        if (ped && !en->b4 && !en->b5 && !(ped->m_physicalFlags & 0x100)
-            && (!notFlag8000 || !(ped->field_46c & 0x8000)) && (!exclude || exclude != en)) {
+        if (ped && !en->b4 && !en->b5 && !(ped->m_physicalFlags & 0x100) && (!notFlag8000 || !(ped->field_46c & 0x8000)) && (!exclude || exclude != en)) {
             CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             float dx = pos->x - p->x, dy = pos->y - p->y, dz = pos->z - p->z;
             float d = dz * dz + dy * dy + dx * dx;
@@ -496,7 +501,7 @@ float Func_515cd0(float x) { return (float)tan(x); }
 float Func_515cf0(float x) { return (float)asin(x); }
 
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
-extern CHandlingMgr gHandlingMgr; // 0xcaca10
+extern CHandlingMgr gHandlingMgr;     // 0xcaca10
 // 0x516250
 bool CCam::Func_516250(float* out) {
     if (m_target) {
@@ -533,7 +538,7 @@ void CIdleCam::Func_516850(CEntity* target) {
         (*(int*)&this->pad_4[4]) = (*(int*)&this->pad_4[24]);
         (*(int*)&this->pad_4[8]) = (*(int*)&this->pad_4[28]);
     } else {
-        char* cam = (*(char **)&this->m_Cam);
+        char* cam = (*(char**)&this->m_Cam);
         float x = *(float*)(cam + 0x19c) + *(float*)(cam + 0x190);
         float y = *(float*)(cam + 0x1a0) + *(float*)(cam + 0x194);
         float z = *(float*)(cam + 0x1a4) + *(float*)(cam + 0x198);
@@ -564,12 +569,12 @@ void __stdcall Func_516920(CVector* v, float* elevation, float* heading) {
     *elevation = Func_54cbd0_516(v->z, (float)sqrt(xy));
 }
 
-extern char g_bfc462; // 0xbfc462
-extern char g_bfc463; // 0xbfc463
-extern char g_bfc47f; // 0xbfc47f
-extern char g_bfc4a0; // 0xbfc4a0
-extern unsigned char g_bfc4a1; // 0xbfc4a1 the active cam of the camera's three
-extern char gCams_bfc5bc[]; // 0xbfc5bc the camera's CCams (0x238 each)
+extern char g_bfc462;                                                                            // 0xbfc462
+extern char g_bfc463;                                                                            // 0xbfc463
+extern char g_bfc47f;                                                                            // 0xbfc47f
+extern char g_bfc4a0;                                                                            // 0xbfc4a0
+extern unsigned char g_bfc4a1;                                                                   // 0xbfc4a1 the active cam of the camera's three
+extern char gCams_bfc5bc[];                                                                      // 0xbfc5bc the camera's CCams (0x238 each)
 void Func_516050(float target, float* cur, float* speed, float accel, float damp, bool isAngle); // 0x516050
 // behind a vehicle target: the heading eased towards the target's (its move direction when moving), the
 // source pulled along on the circle of the current distance
@@ -603,8 +608,7 @@ bool CCam::Func_516af0(CVector* pos, float heading) {
     if (fabs(diff) > 0.34906578f && forward && !g_bfc4a0)
         field_4 = 1;
     char look;
-    if (((CPad*)GetPad(0))->Func_550850() || ((CPad*)GetPad(0))->Func_5508a0() || ((CPad*)GetPad(0))->Func_5507b0()
-        || ((CPad*)GetPad(0))->Func_5507f0() || field_28 == 3) {
+    if (((CPad*)GetPad(0))->Func_550850() || ((CPad*)GetPad(0))->Func_5508a0() || ((CPad*)GetPad(0))->Func_5507b0() || ((CPad*)GetPad(0))->Func_5507f0() || field_28 == 3) {
         look = g_bfc462;
     } else {
         look = 1;

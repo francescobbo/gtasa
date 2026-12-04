@@ -14,13 +14,15 @@
 
 // Unit 0x765c20-0x7667c0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): txd store.
 int Func_828450(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x828450
-void* Func_765c20(void*, int, int); // 0x765c20
-void* Func_765c40(void*, int, int); // 0x765c40
-void* Func_765c50(void*, int, int); // 0x765c50
-extern int gPlugin_d14024; // 0xd14024
-void RwTextureDestroy(void* tex); // 0x828060 (RenderWare)
+void* Func_765c20(void*, int, int);                                                  // 0x765c20
+void* Func_765c40(void*, int, int);                                                  // 0x765c40
+void* Func_765c50(void*, int, int);                                                  // 0x765c50
+extern int gPlugin_d14024;                                                           // 0xd14024
+void RwTextureDestroy(void* tex);                                                    // 0x828060 (RenderWare)
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
-struct PoolSlot_765db0 { char b[0xc]; };
+struct PoolSlot_765db0 {
+    char b[0xc];
+};
 struct CPool_765db0 {
     PoolSlot_765db0* slots; // +0x0
     unsigned char* flags;   // +0x4
@@ -66,23 +68,29 @@ void CPool_765db0::Delete_766230(PoolSlot_765db0* p) {
 
 // 0x765e60 target: ?Flush@?$ObjectPool@UPoolSlot_765e60@@@@QAEXXZ
 struct PoolSlot_765e60;
-template <> struct PoolFreesScalar<PoolSlot_765e60> { enum { value = 1 }; }; // scalar delete (0x8534bd), see Pool.h
+template <>
+struct PoolFreesScalar<PoolSlot_765e60> {
+    enum { value = 1 };
+}; // scalar delete (0x8534bd), see Pool.h
 template void ObjectPool<PoolSlot_765e60>::Flush();
 
 // 0x766190 target: ?Flush@?$ObjectPool@UPoolSlot_766190@@@@QAEXXZ
 struct PoolSlot_766190;
-template <> struct PoolFreesScalar<PoolSlot_766190> { enum { value = 1 }; }; // scalar delete (0x8534bd), see Pool.h
+template <>
+struct PoolFreesScalar<PoolSlot_766190> {
+    enum { value = 1 };
+}; // scalar delete (0x8534bd), see Pool.h
 template void ObjectPool<PoolSlot_766190>::Flush();
 
 // 0x8211e0 read, 0x827e40 / 0x827ee0 dictionary create / destroy, 0x827f70 for all textures,
 // 0x8281c0 add texture, engine table +0xb0 native texture read (shapes from memory, unverified).
-int   RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0
-void* RwTexDictionaryCreate();                                   // 0x827e40
-void  RwTexDictionaryDestroy(void* txd);                          // 0x827ee0
-void  RwTexDictionaryForAllTextures(void* txd, void* cb, void* data);    // 0x827f70
-void* ReadTxdFromStream(void* stream);  // (unit_7650c0.cpp)
-void* ReadTxdFirstHalf_765410(char* stream);  // (unit_7650c0.cpp)
-void* ReadTxdSecondHalf_765620(char* stream, void* txd);  // (unit_7650c0.cpp)
+int RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0
+void* RwTexDictionaryCreate();                                                           // 0x827e40
+void RwTexDictionaryDestroy(void* txd);                                                  // 0x827ee0
+void RwTexDictionaryForAllTextures(void* txd, void* cb, void* data);                     // 0x827f70
+void* ReadTxdFromStream(void* stream);                                                   // (unit_7650c0.cpp)
+void* ReadTxdFirstHalf_765410(char* stream);                                             // (unit_7650c0.cpp)
+void* ReadTxdSecondHalf_765620(char* stream, void* txd);                                 // (unit_7650c0.cpp)
 
 // Plugin 0x253f2f5 ctor: clears the int.
 // 0x765c20
@@ -110,8 +118,8 @@ bool Func_765c70() {
 }
 
 void* RwTexDictionaryGetCurrent();         // 0x8282d0 (RenderWare): current texture dictionary
-void  RwTexDictionarySetCurrent(void* txd); // 0x8282b0 (RenderWare): set current texture dictionary
-extern void* gSavedTxd;       // 0xd1401c
+void RwTexDictionarySetCurrent(void* txd); // 0x8282b0 (RenderWare): set current texture dictionary
+extern void* gSavedTxd;                    // 0xd1401c
 
 void RwTexDictionaryRemove(void* tex); // 0x828200 (RenderWare)
 // texture-dictionary destroy callback: drops textures still referenced elsewhere from the dictionary
@@ -166,10 +174,10 @@ void* FindTextureInTxdChain(const char* name) {
 
 // Texture dictionary slots ("TexDictionary" pool, 0x766560), 12 bytes.
 struct CTxdDef_766560 {
-    void*    txd;      // +0x0
-    short    field_4;  // +0x4
-    short    parent;   // +0x6, -1 = none
-    unsigned hash;     // +0x8, HashKeyUpper of the name
+    void* txd;     // +0x0
+    short field_4; // +0x4
+    short parent;  // +0x6, -1 = none
+    unsigned hash; // +0x8, HashKeyUpper of the name
 };
 struct CTxdPool_766130 : ObjectPool<CTxdDef_766560> {
     __declspec(noinline) CTxdPool_766130(int n, const char* name);
@@ -179,7 +187,7 @@ struct CTxdPool_766130 : ObjectPool<CTxdDef_766560> {
 extern CTxdPool_766130* gTxdPool; // 0xd14018
 
 unsigned HashKeyUpper(const char* s); // 0x54d090 (unit_5483f0.cpp)
-extern int gLastTxdFound_d14020; // 0xd14020
+extern int gLastTxdFound_d14020;      // 0xd14020
 // slot of a named dictionary (searched outwards from the last hit), -1 if none
 // 0x765ea0
 int FindTxdSlot(const char* name) {
@@ -258,11 +266,11 @@ CTxdPool_766130::CTxdPool_766130(int n, const char* name) {
     }
 }
 
-unsigned HashKeyUpper(const char* s);   // 0x54d090 (unit_5483f0.cpp)
-void Func_827d10(void* cb);             // 0x827d10 (RenderWare)
-void Func_827d40(void* cb);             // 0x827d40 (RenderWare)
+unsigned HashKeyUpper(const char* s);          // 0x54d090 (unit_5483f0.cpp)
+void Func_827d10(void* cb);                    // 0x827d10 (RenderWare)
+void Func_827d40(void* cb);                    // 0x827d40 (RenderWare)
 void* FindTextureInTxdChain(const char* name); // 0x765d60
-void* Func_765d50();                    // 0x765d50
+void* Func_765d50();                           // 0x765d50
 
 // Out-of-line ObjectPool<CTxdDef_766560>::New (Pool.h) for the TexDictionary pool.
 // 0x7661d0 target: ?New@?$ObjectPool@UCTxdDef_766560@@@@QAEPAUCTxdDef_766560@@XZ
@@ -367,7 +375,7 @@ void FreeTextureDictionaryPool() {
 }
 
 void* RwStreamOpen(int type, int access, const void* data); // 0x821700 (RenderWare): stream open
-int  RwStreamClose(void* stream, void* data);               // 0x821630 (RenderWare): stream close
+int RwStreamClose(void* stream, void* data);                // 0x821630 (RenderWare): stream close
 
 // Opens path (up to 11 tries) and reads the texture dictionary into the slot.
 // 0x7666f0
@@ -406,8 +414,13 @@ int GetTxdNumRefs_766100(int slot) {
 }
 
 // Pool of 0xc-byte slots whose deleting dtor frees the slots' arrays with the scalar delete.
-struct PoolSlot_766260 { char b[0xc]; };
-template <> struct PoolFreesScalar<PoolSlot_766260> { enum { value = 1 }; };
+struct PoolSlot_766260 {
+    char b[0xc];
+};
+template <>
+struct PoolFreesScalar<PoolSlot_766260> {
+    enum { value = 1 };
+};
 struct Pool_766260 : ObjectPool<PoolSlot_766260> {
     Pool_766260* DeletingDtor_766260(unsigned char flags);
 };

@@ -5,10 +5,10 @@
 class CVector2D {
 public:
     CVector2D() {}
-    CVector2D(const CVector2D& v); // 0x404390
-    CVector2D& operator/=(float f);       // 0x59f870 (multiplies by 1 / f)
+    CVector2D(const CVector2D& v);  // 0x404390
+    CVector2D& operator/=(float f); // 0x59f870 (multiplies by 1 / f)
     void Normalise();               // 0x451f20
     float Magnitude();              // 0x4219e0
-    float x; // +0x0
-    float y; // +0x4
+    float x;                        // +0x0
+    float y;                        // +0x4
 };

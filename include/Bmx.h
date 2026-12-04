@@ -14,18 +14,18 @@ public:
     float FindWheelWidth(int a0);
     bool ProcessAI(int* flags);
     void Func_6ef240(float* a0, float* a1); // 0x6ef240
-    void Func_6ef340(); // 0x6ef340
-    void Func_70c650(); // 0x70c650 (CVehicle)
+    void Func_6ef340();                     // 0x6ef340
+    void Func_70c650();                     // 0x70c650 (CVehicle)
     // Fields: the ctor 0x6ee540 zeroes +0x814..+0x828, sets +0x82c/+0x830 from the front/rear fork frames, +0x834 = 0;
     // names after gta-reversed Bmx.h (paired by offset).
-    float m_fControlJump; // +0x814 hop charge
+    float m_fControlJump;     // +0x814 hop charge
     float m_fControlPedaling; // +0x818 pedalling input
     float m_fSprintLeanAngle; // +0x81c
-    float m_fCrankAngle; // +0x820
-    float m_fPedalAngleL; // +0x824
-    float m_fPedalAngleR; // +0x828
-    float m_fMidWheelDistY; // +0x82c wheelbase (front Y - rear Y)
-    float m_fMidWheelFracY; // +0x830 front Y / wheelbase
-    bool m_bIsFreewheeling; // +0x834
+    float m_fCrankAngle;      // +0x820
+    float m_fPedalAngleL;     // +0x824
+    float m_fPedalAngleR;     // +0x828
+    float m_fMidWheelDistY;   // +0x82c wheelbase (front Y - rear Y)
+    float m_fMidWheelFracY;   // +0x830 front Y / wheelbase
+    bool m_bIsFreewheeling;   // +0x834
 };
 typedef char CBmx_size_check[sizeof(CBmx) == 0x838 || sizeof(void*) != 4 ? 1 : -1];

@@ -16,18 +16,18 @@
 #include <math.h>
 #include "BaseModelInfo.h"
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
-void Func_775fa0(int); // 0x775fa0
+void Func_775fa0(int);                  // 0x775fa0
 class SUnk_945b3c;
 extern float g_945b18; // 0x945b18
 class SUnk_c100d0;
 void WorldRemove(int); // 0x57c480
-void WorldAdd(int); // 0x57c410
+void WorldAdd(int);    // 0x57c410
 class CCamera;
-extern CCamera gCamera; // 0xbfc448
+extern CCamera gCamera;  // 0xbfc448
 extern float gTimeScale; // 0xc0fd58
-extern float g_8a2564; // 0x8a2564
+extern float g_8a2564;   // 0x8a2564
 void RemoveGroup(int i); // 0x617430
-int Func_550530(int); // 0x550530
+int Func_550530(int);    // 0x550530
 
 class SUnk_945b3c { // placeholder: struct array element, size 0x20
 public:
@@ -43,23 +43,23 @@ public:
     void ClearAimedAtPed();
     float Func_627570(int a0);
     void ClearWeaponTarget();
-    bool Func_626110();               // 0x626110
-    void Func_6271c0();               // 0x6271c0
-    bool Func_6271e0(bool use, float rate); // 0x6271e0
-    float Func_6272f0(int type);      // 0x6272f0
-    void Func_6264a0();               // 0x6264a0
-    bool Func_5fb160();               // 0x5fb160 (CPed)
-    void Func_6261d0();               // 0x6261d0
-    bool Func_5ff670();               // 0x5ff670 (CPed)
-    bool IsAlive();               // 0x5fbea0 (CPed)
-    char CanPickUpWeapon(int wt, int b); // 0x6262a0
-    unsigned char Func_5ff890(int weapon); // 0x5ff890 (CPed::GetWeaponSkill)
-    void Func_604a80();           // 0x604a80 (CPed::~CPed)
-    void Func_627140();               // 0x627140
-    void Func_6270d0();               // 0x6270d0
-    float Func_626a10(CPed* p);       // 0x626a10
-    void Func_626b90(int level);      // 0x626b90
-    void Func_626e40(bool a1, bool a2, bool a3); // 0x626e40
+    bool Func_626110();                                          // 0x626110
+    void Func_6271c0();                                          // 0x6271c0
+    bool Func_6271e0(bool use, float rate);                      // 0x6271e0
+    float Func_6272f0(int type);                                 // 0x6272f0
+    void Func_6264a0();                                          // 0x6264a0
+    bool Func_5fb160();                                          // 0x5fb160 (CPed)
+    void Func_6261d0();                                          // 0x6261d0
+    bool Func_5ff670();                                          // 0x5ff670 (CPed)
+    bool IsAlive();                                              // 0x5fbea0 (CPed)
+    char CanPickUpWeapon(int wt, int b);                         // 0x6262a0
+    unsigned char Func_5ff890(int weapon);                       // 0x5ff890 (CPed::GetWeaponSkill)
+    void Func_604a80();                                          // 0x604a80 (CPed::~CPed)
+    void Func_627140();                                          // 0x627140
+    void Func_6270d0();                                          // 0x6270d0
+    float Func_626a10(CPed* p);                                  // 0x626a10
+    void Func_626b90(int level);                                 // 0x626b90
+    void Func_626e40(bool a1, bool a2, bool a3);                 // 0x626e40
     bool Func_626bd0(float x, float y, float z, int* p, int a5); // 0x626bd0
     char pad_0[4];
     void* field_4; // +0x4 object pointer (calls)
@@ -72,7 +72,7 @@ public:
     char pad_35[0x7];
     int field_3c; // +0x3c
     char pad_40[0x43c];
-    CIntel* field_47c; // +0x47c
+    CIntel* field_47c;      // +0x47c
     CUnk_625f30* field_480; // +0x480
     char pad_484[0xac];
     int field_530; // +0x530
@@ -84,41 +84,55 @@ public:
     CReferenced* field_79c; // +0x79c
 };
 
-
 class SUnk_c100d0 { // placeholder: struct array element, size 0x190
 public:
     int field_0; // +0x0
     char pad_4[0x18c];
 };
 
-extern SUnk_c100d0 gPlayers[]; // 0xc100d0
-extern char g_9e2307;            // 0x9e2307
-int  Func_444000();                  // 0x444000
-float GetStatModifier(int stat);         // 0x570260 (a stat as float)
-extern float gTimeStep;           // 0xc0fd50 time step
+extern SUnk_c100d0 gPlayers[];     // 0xc100d0
+extern char g_9e2307;              // 0x9e2307
+int Func_444000();                 // 0x444000
+float GetStatModifier(int stat);   // 0x570260 (a stat as float)
+extern float gTimeStep;            // 0xc0fd50 time step
 extern unsigned char gPlayerIndex; // 0xc100bc
-struct CSprintParams_626 { float f[8]; };  // 0x20 bytes per move type
-extern CSprintParams_626 g_945b20_626[];     // 0x945b20
+struct CSprintParams_626 {
+    float f[8];
+}; // 0x20 bytes per move type
+extern CSprintParams_626 g_945b20_626[]; // 0x945b20
 CPad* GetPad_626(int player);            // 0x550530
-struct CCam_626 { bool Func_516ee0(); char data[0x238]; }; // 0x516ee0
-extern CCam_626 gCams_bfc5bc[];          // 0xbfc5bc the camera's cams (0x238 each)
-extern unsigned char gActiveCam;  // 0xbfc4a1
-struct CAnimAssoc_626 { virtual void V0(); virtual void V1(); virtual void V2(); virtual void V3(); virtual char Vfunc4(); char pad_4[0x20]; int field_24; /* +0x24 read by Func_6264a0 */ };
-CAnimAssoc_626* GetAtomicHierarchyId(int a);          // 0x7671c0
-struct CObj5bb_626 { bool Func_5bb690(); };  // 0x5bb690
-int Func_5bc0b0();                           // 0x5bc0b0
-extern CBaseModelInfo* gModelInfos[20000];         // 0xb12818
+struct CCam_626 {
+    bool Func_516ee0();
+    char data[0x238];
+}; // 0x516ee0
+extern CCam_626 gCams_bfc5bc[];  // 0xbfc5bc the camera's cams (0x238 each)
+extern unsigned char gActiveCam; // 0xbfc4a1
+struct CAnimAssoc_626 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual char Vfunc4();
+    char pad_4[0x20];
+    int field_24; /* +0x24 read by Func_6264a0 */
+};
+CAnimAssoc_626* GetAtomicHierarchyId(int a); // 0x7671c0
+struct CObj5bb_626 {
+    bool Func_5bb690();
+}; // 0x5bb690
+int Func_5bc0b0();                             // 0x5bc0b0
+extern CBaseModelInfo* gModelInfos[20000];     // 0xb12818
 void* GetWeaponInfo_626(int type, char skill); // 0x7771e0
-extern char g_ca4908[];                  // 0xca4908 (0x88 per weapon anim slot; anim group id at +0)
-extern char* gAnimAssocGroups;    // 0xbc612c
-extern char gAnimBlocks[];        // 0xbd4b90 anim blocks (0x20 each)
-int GetAnimBlockName(int group);      // 0x4ddb90
-char* FindAnimBlock(int name);         // 0x4dda70
-void AddAnimBlockRef(int block);         // 0x4de140
-void RemoveAnimBlockRef(int block);      // 0x4de160
-void RequestModel(int id, int flags);    // 0x408b00
-extern SUnk_945b3c g_945b3c[]; // 0x945b3c
-extern char gVtbl_8b7eb4[]; // 0x8b7eb4 vtable
+extern char g_ca4908[];                        // 0xca4908 (0x88 per weapon anim slot; anim group id at +0)
+extern char* gAnimAssocGroups;                 // 0xbc612c
+extern char gAnimBlocks[];                     // 0xbd4b90 anim blocks (0x20 each)
+int GetAnimBlockName(int group);               // 0x4ddb90
+char* FindAnimBlock(int name);                 // 0x4dda70
+void AddAnimBlockRef(int block);               // 0x4de140
+void RemoveAnimBlockRef(int block);            // 0x4de160
+void RequestModel(int id, int flags);          // 0x408b00
+extern SUnk_945b3c g_945b3c[];                 // 0x945b3c
+extern char gVtbl_8b7eb4[];                    // 0x8b7eb4 vtable
 // 0x626010
 void CPlayerPed::Vfunc23() {}
 
@@ -169,7 +183,7 @@ bool CUnk_625f30::Func_626110() {
     CIntel* intel = (CIntel*)(((char*)this->field_47c));
     if ((*(int*)&intel->pad_0[4]) || (*(int*)&intel->pad_0[12]))
         return false;
-    CTask* t = (*(CTask **)&intel->pad_0[16]);
+    CTask* t = (*(CTask**)&intel->pad_0[16]);
     if (t && t->GetTaskType() != 0x2c5)
         return false;
     if (((CTaskMgr*)(((char*)intel) + 4))->GetTaskPrimary(0))
@@ -375,23 +389,23 @@ float CUnk_625f30::Func_626a10(CPed* p) {
     CPed* e = ((CPed*)((char*)p));
     float r = g_8a2564;
     switch (e->m_typeStatus & 7) {
-    case 3:
-        if ((*(unsigned char*)&p->m_createdBy) == 2)
-            r = g_8a1f3c;
-        if (p->m_pedType == 8)
-            r = g_8a4078;
-        if (PedsInSameGroup((CPed*)this, p))
-            r = g_8a3244;
-        if (((CUnk_6ac4b8_2*)((*(char **)&p->m_intelligence) + 4))->FindTaskByType(1000) ||
-            ((CUnk_6ac4b8_2*)((*(char **)&p->m_intelligence) + 4))->FindTaskByType(1101))
-            r = g_8a38d4;
-        if (p->field_470 & 0x20000000)
-            r = 1.0f;
-        return r;
-    case 4: {
-        unsigned char t = (*(unsigned char*)&p->m_audio.m_Entity);
-        return (t == 2 || t == 6) ? r : 0.0f;
-    }
+        case 3:
+            if ((*(unsigned char*)&p->m_createdBy) == 2)
+                r = g_8a1f3c;
+            if (p->m_pedType == 8)
+                r = g_8a4078;
+            if (PedsInSameGroup((CPed*)this, p))
+                r = g_8a3244;
+            if (((CUnk_6ac4b8_2*)((*(char**)&p->m_intelligence) + 4))->FindTaskByType(1000) ||
+                ((CUnk_6ac4b8_2*)((*(char**)&p->m_intelligence) + 4))->FindTaskByType(1101))
+                r = g_8a38d4;
+            if (p->field_470 & 0x20000000)
+                r = 1.0f;
+            return r;
+        case 4: {
+            unsigned char t = (*(unsigned char*)&p->m_audio.m_Entity);
+            return (t == 2 || t == 6) ? r : 0.0f;
+        }
     }
     return r;
 }
@@ -447,15 +461,17 @@ void CUnk_625f30::Func_626cd0() {
     }
 }
 
-extern char gPedGroups[8][0x2d4];          // 0xc96780
-extern unsigned char g_c98f8c_627[8];          // 0xc98f8c (one byte per group member slot)
+extern char gPedGroups[8][0x2d4];     // 0xc96780
+extern unsigned char g_c98f8c_627[8]; // 0xc98f8c (one byte per group member slot)
 // group record views (PedGroup.h CPedGroupMembership at +0x8, CPedGroupIntelligence at +0x30)
 struct CMembership_626 {
     int CountFollowers();                          // 0x6121a0
     void RemoveFollowers_616c90(bool keepMission); // 0x616c90
-    CPed* GetMember(int i);                      // 0x6120c0
+    CPed* GetMember(int i);                        // 0x6120c0
 };
-struct CIntel_626 { int AddEvent(CEvent* e); }; // 0x612ef0
+struct CIntel_626 {
+    int AddEvent(CEvent* e);
+}; // 0x612ef0
 
 // 0x626d00
 void CPlayerPed::Func_626d00() {
@@ -515,16 +531,16 @@ void CUnk_625f30::Func_627140() {
 // Callees are thiscall on objects of unknown class: placeholder class, casts on the object address.
 class SUnkCalls_626e40 { // placeholder: thiscall callees, class unknown
 public:
-    int Func_6121a0();                        // 0x6121a0
-    void Func_617720(int t);                  // 0x617720 (SetDefaultTaskAllocatorType)
-    void Func_4b9dc0(int cmd, void* target);  // 0x4b9dc0
-    void Func_4bd620(void* group);            // 0x4bd620
-    bool Func_4b3c90();                       // 0x4b3c90
-    void Func_4b9e60();                       // 0x4b9e60
-    void Func_4b5800(void* ped, void* ev);    // 0x4b5800
-    void Func_612ef0(void* ev);               // 0x612ef0
-    void Func_4b58a0();                       // 0x4b58a0
-    float Func_616a20();                      // 0x616a20
+    int Func_6121a0();                                                 // 0x6121a0
+    void Func_617720(int t);                                           // 0x617720 (SetDefaultTaskAllocatorType)
+    void Func_4b9dc0(int cmd, void* target);                           // 0x4b9dc0
+    void Func_4bd620(void* group);                                     // 0x4bd620
+    bool Func_4b3c90();                                                // 0x4b3c90
+    void Func_4b9e60();                                                // 0x4b9e60
+    void Func_4b5800(void* ped, void* ev);                             // 0x4b5800
+    void Func_612ef0(void* ev);                                        // 0x612ef0
+    void Func_4b58a0();                                                // 0x4b58a0
+    float Func_616a20();                                               // 0x616a20
     int Func_60bd00(int id, int a, float vol, char b, char c, char d); // 0x60bd00
 };
 extern float g_8a1d44; // 0x8a1d44
@@ -738,18 +754,19 @@ void CUnkBulk_625f30::Func_626ca0(char a0) {
 }
 
 // 0x6275f0
-void CUnkBulk_625f30::ResetPlayerBreath() { field_480->field_44 = GetStatModifier(8); field_480->field_34 &= 0xffffff7f; }
-
-
+void CUnkBulk_625f30::ResetPlayerBreath() {
+    field_480->field_44 = GetStatModifier(8);
+    field_480->field_34 &= 0xffffff7f;
+}
 
 // 0x6269c0
 unsigned int Func_6269c0(int param_1) {
     int iVar1;
 
-    if (((*(unsigned int *)(param_1 + 0x46c) & 0x100) != 0) &&
-       ((iVar1 = *(int *)(param_1 + 0x58c), iVar1 == 0 ||
-        ((*(int *)(iVar1 + 0x590) != 9 && ((*(unsigned char *)(iVar1 + 0x42d) & 4) == 0)))))) {
-      return 0;
+    if (((*(unsigned int*)(param_1 + 0x46c) & 0x100) != 0) &&
+        ((iVar1 = *(int*)(param_1 + 0x58c), iVar1 == 0 ||
+                                                ((*(int*)(iVar1 + 0x590) != 9 && ((*(unsigned char*)(iVar1 + 0x42d) & 4) == 0)))))) {
+        return 0;
     }
     return 1;
 }
@@ -759,9 +776,9 @@ public:
     void Call(); // 0x625f30
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x478];
-    int field_478;        // +0x478
+    int field_478; // +0x478
     char pad_47c[0x4];
-    char *field_480;      // +0x480
+    char* field_480; // +0x480
 };
 // CPlayerPed destructor body: vptr store, anim block refs, group, CPed base dtor (no SEH frame here).
 // 0x625f30
@@ -786,7 +803,7 @@ void CTypedBulkCall_625f30::Call() {
 }
 class CTypedBulkCall_771290 {
 public:
-    bool Call();         // 0x771290
+    bool Call(); // 0x771290
 };
 void TypedBulkCall_600a00(int); // 0x600a00
 
@@ -801,10 +818,9 @@ void CPlayerPed::Func_626390() {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
-    uVar1 = ((CTypedBulkCall_771290*)((unsigned int *)(param_1 + 0x5a0 + *(char *)((*(int*)&this->m_playerData) + 0x20) * 0x1c
-                                 )))->Call();
+    uVar1 = ((CTypedBulkCall_771290*)((unsigned int*)(param_1 + 0x5a0 + *(char*)((*(int*)&this->m_playerData) + 0x20) * 0x1c)))->Call();
     if ((char)uVar1 == '\0') {
-      *(unsigned char *)((*(int*)&this->m_playerData) + 0x20) = 0;
+        *(unsigned char*)((*(int*)&this->m_playerData) + 0x20) = 0;
     }
     return;
 }
@@ -812,9 +828,9 @@ void CPlayerPed::Func_626390() {
 // 0x627750
 unsigned int CTypedBulkView_625f30::Func_627750(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_625f30*)((unsigned int *)param_1))->Call();
+    ((CTypedBulkCall_625f30*)((unsigned int*)param_1))->Call();
     if ((param_2 & 1) != 0) {
-      TypedBulkCall_600a00((int)(param_1));
+        TypedBulkCall_600a00((int)(param_1));
     }
     return param_1;
 }

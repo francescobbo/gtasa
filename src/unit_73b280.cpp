@@ -33,21 +33,21 @@ public:
     void Func_73ba50(float a);
     void Func_73ba90(float a);
     void Func_73bad0(float a);
-    short field_0; // +0x0
-    short field_2; // +0x2
-    short field_4; // +0x4
-    short field_6; // +0x6
-    short field_8; // +0x8
-    short field_a; // +0xa
+    short field_0;         // +0x0
+    short field_2;         // +0x2
+    short field_4;         // +0x4
+    short field_6;         // +0x6
+    short field_8;         // +0x8
+    short field_a;         // +0xa
     unsigned char field_c; // +0xc
     unsigned char field_d; // +0xd
     unsigned char field_e; // +0xe
 };
 
-extern CIm3DVertex gLineVerts_cd41f0[2]; // 0xcd41f0
-void Func_551d80();              // 0x551d80
+extern CIm3DVertex gLineVerts_cd41f0[2];                             // 0xcd41f0
+void Func_551d80();                                                  // 0x551d80
 void* RwIm3DTransform_73b(void* verts, int n, void* ltm, int flags); // 0x823c60
-int RwIm3DRenderLine_73b(int v1, int v2);                           // 0x824110
+int RwIm3DRenderLine_73b(int v1, int v2);                            // 0x824110
 int RwIm3DEnd_73b();                                                 // 0x823d30
 // a 3d line from (x1, y1, z1) to (x2, y2, z2), colours RGBA turned into the vertex byte order
 // 0x73b280
@@ -67,9 +67,9 @@ void Func_73b280(float x1, float y1, float z1, float x2, float y2, float z2, uns
     }
 }
 
-extern CIm3DVertex gTempVerts_73b[];   // 0xcef2a8
-extern short gLineIndices_94d11c[];    // 0x94d11c
-int RwIm3DRenderIndexedPrimitive_73b(int type, void* idx, int n);    // 0x823d60
+extern CIm3DVertex gTempVerts_73b[];                              // 0xcef2a8
+extern short gLineIndices_94d11c[];                               // 0x94d11c
+int RwIm3DRenderIndexedPrimitive_73b(int type, void* idx, int n); // 0x823d60
 // the same in up to 7 segments (one per 2.5 units) with the colour blended along it
 // 0x73b300
 void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, unsigned c1, unsigned c2) {
@@ -112,7 +112,7 @@ extern RwGlobals* gRwEngineInstance_73b; // 0xd23664
 typedef int (*RwRenderStateSet_73b)(int state, int value);
 #define RENDERSTATE_73B(a, b) (*(RwRenderStateSet_73b*)&gRwEngineInstance_73b->dOpenDevice.fpRenderStateSet)(a, b)
 // one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
-extern float gLine2D_cd41b8[14]; // 0xcd41b8 two 2d vertices
+extern float gLine2D_cd41b8[14];                     // 0xcd41b8 two 2d vertices
 int Func_761d30(void* verts, int n, int v1, int v2); // 0x761d30 Im2D line
 // a 2d line (x1, y1)-(x2, y2) with two colours
 // 0x73b640
@@ -146,7 +146,7 @@ void Func_73b7b0() {}
 int Func_73b7c0(void* cam) { return 1; }
 
 extern float gTimeScale; // 0xc0fd58
-extern float g_cd4240; // 0xcd4240
+extern float g_cd4240;   // 0xcd4240
 // 0x73b7d0
 int Func_73b7d0() { return 1; }
 
@@ -171,10 +171,10 @@ void Func_73b830() {
 }
 
 #include "Matrix.h"
-extern CMatrix gViewMatrix;   // 0xbfce4c the camera's view matrix
-extern int gScreenW;      // 0xca3db0
-extern int gScreenH;      // 0xca3db4
-extern float gFov;        // 0x94cc04 field of view (degrees)
+extern CMatrix gViewMatrix; // 0xbfce4c the camera's view matrix
+extern int gScreenW;        // 0xca3db0
+extern int gScreenH;        // 0xca3db4
+extern float gFov;          // 0x94cc04 field of view (degrees)
 // p in screen pixels (out.x, out.y; out.z the depth) and the pixel size of one unit at that depth scaled
 // for the field of view (70 / fov); false when not in front (depth up to 1)
 // 0x73b870

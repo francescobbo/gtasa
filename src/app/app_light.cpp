@@ -12,11 +12,11 @@
 #include <math.h>
 #include "Pool_763530.h"
 
-extern char* gAmbientLight;   // 0xd13c40
-extern char* gDirLight;       // 0xd13c44
+extern char* gAmbientLight;                               // 0xd13c40
+extern char* gDirLight;                                   // 0xd13c44
 void* RemoveLightFromWorld_762(void* world, void* light); // 0x786150
-int DestroyLight_762(void* light); // 0x7868c0
-int RwFrameDestroy(void* frame); // 0x824db0
+int DestroyLight_762(void* light);                        // 0x7868c0
+int RwFrameDestroy(void* frame);                          // 0x824db0
 
 extern float gAmbientCol[4];  // 0xd13c2c
 extern char* gExtraLights[6]; // 0xd13c48
@@ -47,22 +47,22 @@ void* RemoveWorldLights_54b(void* world) {
     return world;
 }
 
-extern int gNumPointLights_d13c60;   // 0xd13c60
+extern int gNumPointLights_d13c60;                           // 0xd13c60
 void RpLightSetColor_786280(void* light, const float* rgba); // 0x786280
-extern int gCurrArea;               // 0xbffbe4
-extern float gPointLightStrength_d13bd4[6]; // 0xd13bd4
-void* RwMatrixUpdate_8260c0(void* m);       // 0x8260c0
-void* RwFrameUpdateObjects(void* f); // 0x825120
-class CUnk_762390 { // placeholder: class unknown (row 0x762390)
+extern int gCurrArea;                                        // 0xbffbe4
+extern float gPointLightStrength_d13bd4[6];                  // 0xd13bd4
+void* RwMatrixUpdate_8260c0(void* m);                        // 0x8260c0
+void* RwFrameUpdateObjects(void* f);                         // 0x825120
+class CUnk_762390 {                                          // placeholder: class unknown (row 0x762390)
 public:
     void Func_763290(CUnk_762390* p0);
     void Func_763270(CUnk_762390* p0);
-    int field_0; // +0x0
+    int field_0;  // +0x0
     char field_4; // +0x4
     char pad_5[0x1];
     short field_6; // +0x6
     char pad_8[0x38];
-    int field_40; // +0x40
+    int field_40;   // +0x40
     short field_44; // +0x44
 };
 
@@ -133,7 +133,11 @@ void SetDirectionalColour(const float* rgba) { RpLightSetColor_786280(gDirLight,
 int Func_762e60(CUnk_762390* p0) { return p0->field_0 + (intptr_t)p0 + 16; }
 
 // 0x763270
-void CUnk_762390::Func_763270(CUnk_762390* p0) { p0->field_4 = 1; p0->field_6 = field_44; field_40 += p0->field_0 + 16; }
+void CUnk_762390::Func_763270(CUnk_762390* p0) {
+    p0->field_4 = 1;
+    p0->field_6 = field_44;
+    field_40 += p0->field_0 + 16;
+}
 
 // 0x763290
 void CUnk_762390::Func_763290(CUnk_762390* p0) { field_40 += -16 - p0->field_0; }
@@ -177,10 +181,10 @@ void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
 }
 
 extern float gDirCol_d13c0c[3];    // 0xd13c0c
-extern float gAmbientCol2[3];   // 0xd13c1c
+extern float gAmbientCol2[3];      // 0xd13c1c
 extern float gDirColOut_d13bec[4]; // 0xd13bec
 extern float gAmbColOut_d13bfc[4]; // 0xd13bfc
-extern float gTcAmbBase[3]; // 0xc0d048 (b, g, r order: +0 used for blue)
+extern float gTcAmbBase[3];        // 0xc0d048 (b, g, r order: +0 used for blue)
 // fixed lights for the 3d markers: ambient 0.6 grey, directional white (the argument is not read)
 // 0x7628c0
 void Func_7628c0(float f) {
@@ -254,19 +258,19 @@ char* Func_762e80(char* p) { return p + 0x10; }
 char* Func_762e90(char* p) { return p - 0x10; }
 
 struct CNode_762 {
-    unsigned size;    // +0x0
-    char field_4;     // +0x4
-    char pad_5;       // +0x5
-    short field_6;    // +0x6
-    char pad_8[4];    // +0x8
-    char* field_c;    // +0xc
-    CNode_762* next;  // +0x10
-    CNode_762* prev;  // +0x14
-    char pad_18[0x14];// +0x18
-    CNode_762* head;  // +0x2c
-    unsigned blockSz; // +0x30
-    int field_34;     // +0x34
-    int count;        // +0x38
+    unsigned size;     // +0x0
+    char field_4;      // +0x4
+    char pad_5;        // +0x5
+    short field_6;     // +0x6
+    char pad_8[4];     // +0x8
+    char* field_c;     // +0xc
+    CNode_762* next;   // +0x10
+    CNode_762* prev;   // +0x14
+    char pad_18[0x14]; // +0x18
+    CNode_762* head;   // +0x2c
+    unsigned blockSz;  // +0x30
+    int field_34;      // +0x34
+    int count;         // +0x38
     void Init_762ea0(unsigned sz);
     void Insert_762ef0(CNode_762* n);
     CNode_762* Find_762f10(unsigned sz);
@@ -328,14 +332,14 @@ struct CHeap_7637e0 {
     char pad_0[0x18];
     CNode_762* field_18; // +0x18
     char pad_1c[0x28];
-    int field_44; // +0x44
+    int field_44;                                             // +0x44
     void Func_763400(CNode_762* dst, char* end, unsigned sz); // 0x763400
-    void Func_763040(); // 0x763040
-    void Func_763610(void* p); // 0x763610
+    void Func_763040();                                       // 0x763040
+    void Func_763610(void* p);                                // 0x763610
     void* MoveBlock_7637e0(CNode_762* dst, CNode_762* src);
-    void* Find_7632e0(void* p); // 0x7632e0 (thiscall: this in ecx)
-    int Func_763860(int p); // 0x763860 (thiscall: this in ecx, passed on)
-    void* Func_763700(void* p, unsigned size); // 0x763700
+    void* Find_7632e0(void* p);                                 // 0x7632e0 (thiscall: this in ecx)
+    int Func_763860(int p);                                     // 0x763860 (thiscall: this in ecx, passed on)
+    void* Func_763700(void* p, unsigned size);                  // 0x763700
     void* Func_763890(void* p, unsigned* pOld, unsigned align); // 0x763890
 };
 
@@ -384,14 +388,14 @@ void CHeap_7637e0::Func_763040() {
     }
 }
 
-int Func_5488b0(const char* name); // 0x5488b0
+int Func_5488b0(const char* name);                   // 0x5488b0
 void Func_548910(int fd, const void* buf, int size); // 0x548910
-void Func_548970(int fd); // 0x548970
-void Func_57a8b0(); // 0x57a8b0
-void Func_57a920(); // 0x57a920
-extern char g_8be2e0[1]; // 0x8be2e0 (one-char marker written per block)
-extern char g_8be2e4[]; // 0x8be2e4 "\n%5dK:"
-extern char g_8be2ec[]; // 0x8be2ec "heap.txt"
+void Func_548970(int fd);                            // 0x548970
+void Func_57a8b0();                                  // 0x57a8b0
+void Func_57a920();                                  // 0x57a920
+extern char g_8be2e0[1];                             // 0x8be2e0 (one-char marker written per block)
+extern char g_8be2e4[];                              // 0x8be2e4 "\n%5dK:"
+extern char g_8be2ec[];                              // 0x8be2ec "heap.txt"
 
 // heap dump to heap.txt: a marker per block, '*' for free ones, a "%5dK:" line header every 64 chars
 // 0x763160
@@ -524,8 +528,8 @@ void* CPool_763530::Func_763530(unsigned size) {
     CNode_762* p;
     for (p = (CNode_762*)h[6]; (char*)p != (char*)(h + 8); p = p->next) {
         if (*(unsigned*)p >= size) {
-            *(char**)((*(char **)&p->next) + 0x14) = (*(char **)&p->prev);
-            *(char**)((*(char **)&p->prev) + 0x10) = (*(char **)&p->next);
+            *(char**)((*(char**)&p->next) + 0x14) = (*(char**)&p->prev);
+            *(char**)((*(char**)&p->prev) + 0x10) = (*(char**)&p->next);
             ((CHeap_7637e0*)this)->Func_763400((CNode_762*)p, (char*)p + 0x10 + *(unsigned*)p, size);
             return (char*)p + 0x10;
         }
@@ -623,8 +627,8 @@ void* CHeap_7637e0::Func_763890(void* p, unsigned* pOld, unsigned align) {
     int saved = field_44;
     field_44 = *(short*)((char*)p - 0xa);
     char* newp = (char*)N + 0x10;
-    *(char**)((*(char **)&N->next) + 0x14) = (*(char **)&N->prev);
-    *(char**)((*(char **)&N->prev) + 0x10) = (*(char **)&N->next);
+    *(char**)((*(char**)&N->next) + 0x14) = (*(char**)&N->prev);
+    *(char**)((*(char**)&N->prev) + 0x10) = (*(char**)&N->next);
     Func_763400((CNode_762*)N, (char*)N + *(unsigned*)(char*)N + 0x10, sA);
     field_44 = saved;
     memmove(newp, p, old - (uintptr_t)p);
@@ -687,7 +691,7 @@ void SetLightsWithScale(float f) {
 
 extern float gSavedDirCol_d13bb4[4]; // 0xd13bb4 (for 0x762db0)
 extern float gSavedAmbCol_d13bc4[4]; // 0xd13bc4
-extern float g_94d1ec[4]; // 0x94d1ec
+extern float g_94d1ec[4];            // 0x94d1ec
 // the current light colours saved, both lights set to the infrared colour
 // 0x762d30
 void Func_762d30() {

@@ -27,7 +27,7 @@ extern CRunningScript* gIdleScripts;   // 0xac02cc
 void Func_469cb0(int); // 0x469cb0
 class CUnk_468550;
 extern CUnk_468550* g_abf01c; // 0xabf01c
-extern char g_9e2212; // 0x9e2212
+extern char g_9e2212;         // 0x9e2212
 
 class CUnk_468550 { // placeholder: class unknown (row 0x468550)
 public:
@@ -47,9 +47,13 @@ void Func_468620(char a0) { g_9e2212 = a0; }
 extern char g_lit_ac02d0[]; // 0xac02d0
 // 75 entries of (type byte, handle) and a count byte at +600 (the mission entities at 0xb081a8)
 struct CMissionEntities_4687 {
-    void Add(int handle, char type); // 0x468700
+    void Add(int handle, char type);    // 0x468700
     void Remove(int handle, char type); // 0x46a570
-    struct Entry { char type; char pad[3]; int handle; };
+    struct Entry {
+        char type;
+        char pad[3];
+        int handle;
+    };
     Entry e[0x4b];
     unsigned char count; // +0x258
 };
@@ -77,7 +81,7 @@ bool CUpsideDownCarCheck::IsCarUpsideDown(char* v) {
         wheels = (unsigned char)v[0x804];
     char* m = *(char**)(v + 0x14);
     if ((*(float*)(m + 0x28) < 0.3f && wheels < 4) || *(float*)(m + 0x28) < 0.0f) {
-        if (((char (__thiscall*)(char*, int))(*(void***)v)[0xe4 / 4])(v, 0))
+        if (((char(__thiscall*)(char*, int))(*(void***)v)[0xe4 / 4])(v, 0))
             return true;
     }
     return false;
@@ -145,7 +149,6 @@ char CStuckCarCheck_46a::HasCar(int handle) {
     return 0;
 }
 
-
 // 0x468b90
 int CUnk_468550::Func_468b90(int a0) {
     if (field_dc) {
@@ -175,85 +178,85 @@ int* CRunningScript::GetLocalArrayElement(int base, int index, unsigned char siz
 void CRunningScript::ReadTextLabel(char* out, unsigned char size) {
     char t = *ip++;
     switch (t) {
-    case 9: { // 8-byte literal
-        int n = 8;
-        do {
-            *out++ = *ip++;
-        } while (--n);
-        return;
-    }
-    case 0xa: { // global 8-byte
-        unsigned short o = *(unsigned short*)ip;
-        ip += 2;
-        strncpy(out, gScriptSpace + o, 8);
-        return;
-    }
-    case 0xb: { // local 8-byte (out-of-line 0x468b90 = GetLocalVariable)
-        unsigned short i = *(unsigned short*)ip;
-        ip += 2;
-        strncpy(out, (char*)((CUnk_468550*)this)->Func_468b90(i), 8);
-        return;
-    }
-    case 0xc:
-    case 0x12: { // global arrays (8 / 16 byte)
-        unsigned short* p = (unsigned short*)ip;
-        int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
-        ip += 6;
-        if (t == 0xc)
-            strncpy(out, gScriptSpace + idx * 8 + p[0], 8);
-        else
-            strncpy(out, gScriptSpace + idx * 0x10 + p[0], size < 0x10 ? size : 0x10);
-        return;
-    }
-    case 0xd:
-    case 0x13: { // local arrays
-        unsigned short* p = (unsigned short*)ip;
-        int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
-        ip += 6;
-        if (t == 0xd)
-            strncpy(out, (char*)GetLocalArrayElement(p[0], idx, 2), 8);
-        else
-            strncpy(out, (char*)GetLocalArrayElement(p[0], idx, 4), size < 0x10 ? size : 0x10);
-        return;
-    }
-    case 0xe: { // counted string
-        unsigned char len = (unsigned char)*ip++;
-        int n = (signed char)len;
-        unsigned char k;
-        for (k = 0; k < n; k++)
-            out[k] = *ip++;
-        if (len < size)
-            memset(out + len, 0, (unsigned char)(size - len));
-        return;
-    }
-    case 0xf: // 16-byte literal
-        if (size >= 0x10) {
-            int n = 0x10;
+        case 9: { // 8-byte literal
+            int n = 8;
             do {
                 *out++ = *ip++;
             } while (--n);
             return;
         }
-        if (size) {
-            unsigned char n = size;
-            do {
-                *out++ = *ip++;
-            } while (--n);
+        case 0xa: { // global 8-byte
+            unsigned short o = *(unsigned short*)ip;
+            ip += 2;
+            strncpy(out, gScriptSpace + o, 8);
+            return;
         }
-        ip += (unsigned char)(0x10 - size);
-        return;
-    case 0x10: { // global 16-byte
-        unsigned short o = *(unsigned short*)ip;
-        ip += 2;
-        strncpy(out, gScriptSpace + o, size < 0x10 ? size : 0x10);
-        return;
-    }
-    case 0x11: { // local 16-byte (out-of-line 0x468b90 = GetLocalVariable)
-        unsigned short i = *(unsigned short*)ip;
-        ip += 2;
-        strncpy(out, (char*)((CUnk_468550*)this)->Func_468b90(i), size < 0x10 ? size : 0x10);
-        return;
-    }
+        case 0xb: { // local 8-byte (out-of-line 0x468b90 = GetLocalVariable)
+            unsigned short i = *(unsigned short*)ip;
+            ip += 2;
+            strncpy(out, (char*)((CUnk_468550*)this)->Func_468b90(i), 8);
+            return;
+        }
+        case 0xc:
+        case 0x12: { // global arrays (8 / 16 byte)
+            unsigned short* p = (unsigned short*)ip;
+            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
+            ip += 6;
+            if (t == 0xc)
+                strncpy(out, gScriptSpace + idx * 8 + p[0], 8);
+            else
+                strncpy(out, gScriptSpace + idx * 0x10 + p[0], size < 0x10 ? size : 0x10);
+            return;
+        }
+        case 0xd:
+        case 0x13: { // local arrays
+            unsigned short* p = (unsigned short*)ip;
+            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
+            ip += 6;
+            if (t == 0xd)
+                strncpy(out, (char*)GetLocalArrayElement(p[0], idx, 2), 8);
+            else
+                strncpy(out, (char*)GetLocalArrayElement(p[0], idx, 4), size < 0x10 ? size : 0x10);
+            return;
+        }
+        case 0xe: { // counted string
+            unsigned char len = (unsigned char)*ip++;
+            int n = (signed char)len;
+            unsigned char k;
+            for (k = 0; k < n; k++)
+                out[k] = *ip++;
+            if (len < size)
+                memset(out + len, 0, (unsigned char)(size - len));
+            return;
+        }
+        case 0xf: // 16-byte literal
+            if (size >= 0x10) {
+                int n = 0x10;
+                do {
+                    *out++ = *ip++;
+                } while (--n);
+                return;
+            }
+            if (size) {
+                unsigned char n = size;
+                do {
+                    *out++ = *ip++;
+                } while (--n);
+            }
+            ip += (unsigned char)(0x10 - size);
+            return;
+        case 0x10: { // global 16-byte
+            unsigned short o = *(unsigned short*)ip;
+            ip += 2;
+            strncpy(out, gScriptSpace + o, size < 0x10 ? size : 0x10);
+            return;
+        }
+        case 0x11: { // local 16-byte (out-of-line 0x468b90 = GetLocalVariable)
+            unsigned short i = *(unsigned short*)ip;
+            ip += 2;
+            strncpy(out, (char*)((CUnk_468550*)this)->Func_468b90(i), size < 0x10 ? size : 0x10);
+            return;
+        }
     }
 }
 
@@ -280,55 +283,55 @@ int CRunningScript::PeekIntParam() {
     int v = -1;
     ip = p + 1;
     switch (type) {
-    case 1:
-    case 6:
-        v = *(int*)ip;
-        ip += 4;
-        break;
-    case 2: {
-        unsigned short a = *(unsigned short*)ip;
-        ip += 2;
-        v = *(int*)(gScriptSpace + a);
-        break;
-    }
-    case 3: {
-        unsigned short a = *(unsigned short*)ip;
-        ip += 2;
-        v = isMission ? gMissionLocals[a] : locals[a];
-        break;
-    }
-    case 4:
-        v = (char)*ip;
-        ip += 1;
-        break;
-    case 5: {
-        unsigned short a = *(unsigned short*)ip;
-        ip += 2;
-        v = (short)a;
-        break;
-    }
-    case 7: {
-        unsigned short a = *(unsigned short*)ip;
-        unsigned short iv = *(unsigned short*)(p + 3);
-        int idx;
-        if (*(unsigned short*)(p + 5) & 0x8000)
-            idx = *(int*)(gScriptSpace + iv);
-        else
-            idx = isMission ? gMissionLocals[iv] : locals[iv];
-        v = *(int*)(gScriptSpace + idx * 4 + a);
-        break;
-    }
-    case 8: {
-        unsigned short a = *(unsigned short*)ip;
-        unsigned short iv = *(unsigned short*)(p + 3);
-        int idx;
-        if (*(unsigned short*)(p + 5) & 0x8000)
-            idx = *(int*)(gScriptSpace + iv);
-        else
-            idx = isMission ? gMissionLocals[iv] : locals[iv];
-        v = *GetLocalArrayElement(a, idx, 1);
-        break;
-    }
+        case 1:
+        case 6:
+            v = *(int*)ip;
+            ip += 4;
+            break;
+        case 2: {
+            unsigned short a = *(unsigned short*)ip;
+            ip += 2;
+            v = *(int*)(gScriptSpace + a);
+            break;
+        }
+        case 3: {
+            unsigned short a = *(unsigned short*)ip;
+            ip += 2;
+            v = isMission ? gMissionLocals[a] : locals[a];
+            break;
+        }
+        case 4:
+            v = (char)*ip;
+            ip += 1;
+            break;
+        case 5: {
+            unsigned short a = *(unsigned short*)ip;
+            ip += 2;
+            v = (short)a;
+            break;
+        }
+        case 7: {
+            unsigned short a = *(unsigned short*)ip;
+            unsigned short iv = *(unsigned short*)(p + 3);
+            int idx;
+            if (*(unsigned short*)(p + 5) & 0x8000)
+                idx = *(int*)(gScriptSpace + iv);
+            else
+                idx = isMission ? gMissionLocals[iv] : locals[iv];
+            v = *(int*)(gScriptSpace + idx * 4 + a);
+            break;
+        }
+        case 8: {
+            unsigned short a = *(unsigned short*)ip;
+            unsigned short iv = *(unsigned short*)(p + 3);
+            int idx;
+            if (*(unsigned short*)(p + 5) & 0x8000)
+                idx = *(int*)(gScriptSpace + iv);
+            else
+                idx = isMission ? gMissionLocals[iv] : locals[iv];
+            v = *GetLocalArrayElement(a, idx, 1);
+            break;
+        }
     }
     ip = p;
     return v;
@@ -341,32 +344,32 @@ void CRunningScript::StoreParameters(short count) {
     for (unsigned short k = 0; (short)k < count; k++, in++) {
         char t = *ip++;
         switch (t) {
-        case 2: {
-            unsigned short o = *(unsigned short*)ip;
-            ip += 2;
-            *(int*)(gScriptSpace + o) = *in;
-            break;
-        }
-        case 3: {
-            unsigned short i = *(unsigned short*)ip;
-            ip += 2;
-            *GetLocalVariable(i) = *in;
-            break;
-        }
-        case 7: {
-            unsigned short* p = (unsigned short*)ip;
-            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
-            ip += 6;
-            *(int*)(gScriptSpace + idx * 4 + p[0]) = *in;
-            break;
-        }
-        case 8: {
-            unsigned short* p = (unsigned short*)ip;
-            unsigned idx = (p[2] & 0x8000) ? *(unsigned*)(gScriptSpace + p[1]) : *(unsigned*)GetLocalVariable(p[1]);
-            ip += 6;
-            *GetLocalVariable((idx & 0xffff) + p[0]) = *in;
-            break;
-        }
+            case 2: {
+                unsigned short o = *(unsigned short*)ip;
+                ip += 2;
+                *(int*)(gScriptSpace + o) = *in;
+                break;
+            }
+            case 3: {
+                unsigned short i = *(unsigned short*)ip;
+                ip += 2;
+                *GetLocalVariable(i) = *in;
+                break;
+            }
+            case 7: {
+                unsigned short* p = (unsigned short*)ip;
+                int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
+                ip += 6;
+                *(int*)(gScriptSpace + idx * 4 + p[0]) = *in;
+                break;
+            }
+            case 8: {
+                unsigned short* p = (unsigned short*)ip;
+                unsigned idx = (p[2] & 0x8000) ? *(unsigned*)(gScriptSpace + p[1]) : *(unsigned*)GetLocalVariable(p[1]);
+                ip += 6;
+                *GetLocalVariable((idx & 0xffff) + p[0]) = *in;
+                break;
+            }
         }
     }
 }
@@ -392,16 +395,16 @@ unsigned short CRunningScript::GetIndexOfGlobalVariable() {
     char t = *ip;
     ip++;
     switch (t) {
-    case 2:
-        r = *(unsigned short*)ip;
-        ip += 2;
-        return r;
-    case 7: {
-        unsigned short* p = (unsigned short*)ip;
-        ip += 6;
-        int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
-        return (unsigned short)(p[0] + idx * 4);
-    }
+        case 2:
+            r = *(unsigned short*)ip;
+            ip += 2;
+            return r;
+        case 7: {
+            unsigned short* p = (unsigned short*)ip;
+            ip += 6;
+            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
+            return (unsigned short)(p[0] + idx * 4);
+        }
     }
     return r;
 }
@@ -412,48 +415,53 @@ unsigned short CRunningScript::GetIndexOfGlobalVariable() {
 int* CRunningScript::GetPointerToScriptVariable(int) {
     char t = *ip++;
     switch (t) {
-    case 2:
-    case 0xa:
-    case 0x10: {
-        unsigned short o = *(unsigned short*)ip;
-        ip += 2;
-        return (int*)(gScriptSpace + o);
-    }
-    case 3:
-    case 0xb:
-    case 0x11: {
-        unsigned short i = *(unsigned short*)ip;
-        ip += 2;
-        if (isMission)
-            return &gMissionLocals[i];
-        return &locals[i];
-    }
-    case 7: {
-        unsigned short* p = (unsigned short*)ip;
-        int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]] : locals[p[1]];
-        ip += 6;
-        return (int*)(gScriptSpace + idx * 4 + p[0]);
-    }
-    case 0xc: {
-        unsigned short* p = (unsigned short*)ip;
-        int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]] : locals[p[1]];
-        ip += 6;
-        return (int*)(gScriptSpace + idx * 8 + p[0]);
-    }
-    case 0x12: {
-        unsigned short* p = (unsigned short*)ip;
-        int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]] : locals[p[1]];
-        ip += 6;
-        return (int*)(gScriptSpace + idx * 16 + p[0]);
-    }
-    case 8:
-    case 0xd:
-    case 0x13: {
-        unsigned short* p = (unsigned short*)ip;
-        int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]] : locals[p[1]];
-        ip += 6;
-        return GetLocalArrayElement(p[0], idx, t == 0x13 ? 4 : t == 0xd ? 2 : 1);
-    }
+        case 2:
+        case 0xa:
+        case 0x10: {
+            unsigned short o = *(unsigned short*)ip;
+            ip += 2;
+            return (int*)(gScriptSpace + o);
+        }
+        case 3:
+        case 0xb:
+        case 0x11: {
+            unsigned short i = *(unsigned short*)ip;
+            ip += 2;
+            if (isMission)
+                return &gMissionLocals[i];
+            return &locals[i];
+        }
+        case 7: {
+            unsigned short* p = (unsigned short*)ip;
+            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]]
+                                                                                 : locals[p[1]];
+            ip += 6;
+            return (int*)(gScriptSpace + idx * 4 + p[0]);
+        }
+        case 0xc: {
+            unsigned short* p = (unsigned short*)ip;
+            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]]
+                                                                                 : locals[p[1]];
+            ip += 6;
+            return (int*)(gScriptSpace + idx * 8 + p[0]);
+        }
+        case 0x12: {
+            unsigned short* p = (unsigned short*)ip;
+            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]]
+                                                                                 : locals[p[1]];
+            ip += 6;
+            return (int*)(gScriptSpace + idx * 16 + p[0]);
+        }
+        case 8:
+        case 0xd:
+        case 0x13: {
+            unsigned short* p = (unsigned short*)ip;
+            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : isMission ? gMissionLocals[p[1]]
+                                                                                 : locals[p[1]];
+            ip += 6;
+            return GetLocalArrayElement(p[0], idx, t == 0x13 ? 4 : t == 0xd ? 2
+                                                                            : 1);
+        }
     }
     return 0;
 }
@@ -470,7 +478,8 @@ void CRunningScript_469::Init() {
         *(int*)(b + o) = 0;
     *(int*)(b + 0xcc) = 0;
     *(int*)(b + 0xc4) = 0;
-    b[0xc8] = 0; b[0xc9] = 0xff;
+    b[0xc8] = 0;
+    b[0xc9] = 0xff;
     *(short*)(b + 0x38) = 0;
     for (int o = 0x3c; o <= 0xc0; o += 4)
         *(int*)(b + o) = 0;
@@ -482,15 +491,20 @@ void CRunningScript_469::Init() {
 
 extern CRunningScript_469* gIdleScripts_ac02cc;   // 0xac02cc
 extern CRunningScript_469* gActiveScripts_b02d98; // 0xb02d98
-struct CRect_469 { float left, top, right, bottom; };
-struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
+struct CRect_469 {
+    float left, top, right, bottom;
+};
+struct CRGBA_72f340 {
+    unsigned char r, g, b, a;
+    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
+}; // 0x72f340
 struct CMenuManager_469 {
-    void DrawText_58cbc0(float x, float y, float z, const char* text, const char* text2, char b); // 0x58cbc0
+    void DrawText_58cbc0(float x, float y, float z, const char* text, const char* text2, char b);  // 0x58cbc0
     void DrawWindow_587b40(CRect_469* r, const char* title, int a, CRGBA_72f340 c, int b, bool d); // 0x587b40
 };
-extern CMenuManager_469 gMenu;  // 0xc33938
+extern CMenuManager_469 gMenu; // 0xc33938
 struct CSprite2d_469 {
-    void Draw(CRect_469* r, CRGBA_72f340* c); // 0x757ee0
+    void Draw(CRect_469* r, CRGBA_72f340* c);                                                                   // 0x757ee0
     void Draw(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, CRGBA_72f340* c); // 0x7580c0
     void* texture;
 };
@@ -499,7 +513,9 @@ void DrawRect(CRect_469* r, CRGBA_72f340* c); // 0x757690
 // script draw commands (0x80 of 0x3c at 0xb0a6c0: type +0, before-fade flag +4, sprite +6, x1 y1 x2 y2
 // +8..+0x14, angle +0x18, colour +0x1c, text +0x20 / +0x2a, flags +0x34 / +0x38) of one fade pass
 struct CScriptDraw_469 {
-    int type; char pass, pad5; short sprite;
+    int type;
+    char pass, pad5;
+    short sprite;
     float x1, y1, x2, y2, angle;
     CRGBA_72f340 color;
     char text[10], text2[10];
@@ -513,33 +529,33 @@ void DrawScriptSprites(char pass) {
         if (d->pass != pass)
             continue;
         switch (d->type) {
-        case 1:
-            gMenu.DrawText_58cbc0(d->x1, d->y1, d->x2, d->text, d->text2, d->b34);
-            break;
-        case 2: {
-            CRect_469 r = { d->x1, d->y2, d->x2, d->y1 };
-            gMenu.DrawWindow_587b40(&r, d->text, 0, CRGBA_72f340(0, 0, 0, 0xbe), d->b38, true);
-            break;
-        }
-        case 3: {
-            CRect_469 r = { d->x1, d->y2, d->x2, d->y1 };
-            DrawRect(&r, &d->color);
-            break;
-        }
-        case 4: {
-            CRect_469 r = { d->x1, d->y2, d->x2, d->y1 };
-            gScriptSprites_b0c4c0[d->sprite].Draw(&r, &d->color);
-            break;
-        }
-        case 5: {
-            float cx = (d->x2 + d->x1) * 0.5, cy = (d->y2 + d->y1) * 0.5;
-            float hw = cx - d->x1, hh = cy - d->y1;
-            float c = cos(d->angle), s = sin(d->angle);
-            float a = hh * c, b = hw * s, e = c * hw, f = s * hh, g = -hw * s, h = -hw * c;
-            gScriptSprites_b0c4c0[d->sprite].Draw(cx + f + h, (g - a) + cy, f + e + cx, (b - a) + cy, (h - f) + cx,
-                                                 g + a + cy, cx + (e - f), cy + b + a, &d->color);
-            break;
-        }
+            case 1:
+                gMenu.DrawText_58cbc0(d->x1, d->y1, d->x2, d->text, d->text2, d->b34);
+                break;
+            case 2: {
+                CRect_469 r = {d->x1, d->y2, d->x2, d->y1};
+                gMenu.DrawWindow_587b40(&r, d->text, 0, CRGBA_72f340(0, 0, 0, 0xbe), d->b38, true);
+                break;
+            }
+            case 3: {
+                CRect_469 r = {d->x1, d->y2, d->x2, d->y1};
+                DrawRect(&r, &d->color);
+                break;
+            }
+            case 4: {
+                CRect_469 r = {d->x1, d->y2, d->x2, d->y1};
+                gScriptSprites_b0c4c0[d->sprite].Draw(&r, &d->color);
+                break;
+            }
+            case 5: {
+                float cx = (d->x2 + d->x1) * 0.5, cy = (d->y2 + d->y1) * 0.5;
+                float hw = cx - d->x1, hh = cy - d->y1;
+                float c = cos(d->angle), s = sin(d->angle);
+                float a = hh * c, b = hw * s, e = c * hw, f = s * hh, g = -hw * s, h = -hw * c;
+                gScriptSprites_b0c4c0[d->sprite].Draw(cx + f + h, (g - a) + cy, f + e + cx, (b - a) + cy, (h - f) + cx,
+                                                      g + a + cy, cx + (e - f), cy + b + a, &d->color);
+                break;
+            }
         }
     }
 }
@@ -626,10 +642,10 @@ void CRunningScript::UpdatePC(int target) {
         ip = gScriptSpace + target;
 }
 
-float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
-void  ClearSpaceForMissionEntity(const CVector* pos, void* e); // 0x48bfe0
+float FindGroundZFor2DCoord(float x, float y);                // 0x5829f0
+void ClearSpaceForMissionEntity(const CVector* pos, void* e); // 0x48bfe0
 struct CPedGroup_469;
-CPedGroup_469* FindPedGroupOf(char* ped);                     // 0x6139f0
+CPedGroup_469* FindPedGroupOf(char* ped);                               // 0x6139f0
 typedef void(__thiscall* TeleportFn_469)(void* e, CVector pos, char a); // vtable +0x38
 // ped (or the vehicle it is in) placed at pos (z <= -100: on the ground); b: the ped's base offset added;
 // a: a group led by the ped is moved along
@@ -661,36 +677,39 @@ void CRunningScript::SetCharCoordinates(char* ped, CVector pos, bool a, bool b) 
 // 0x469fd0
 void CRunningScript::Func_469fd0(int pedType, int* model) {
     switch (*model) {
-    case 280: case 281: case 282: case 284:
-        if (pedType == 6)
-            *model = 0;
-        break;
-    case 285:
-        if (pedType == 6)
-            *model = 2;
-        break;
-    case 286:
-        if (pedType == 6)
-            *model = 4;
-        break;
-    case 287:
-        if (pedType == 6)
-            *model = 5;
-        break;
-    case 283:
-        if (pedType == 6)
-            *model = 7;
-        break;
+        case 280:
+        case 281:
+        case 282:
+        case 284:
+            if (pedType == 6)
+                *model = 0;
+            break;
+        case 285:
+            if (pedType == 6)
+                *model = 2;
+            break;
+        case 286:
+            if (pedType == 6)
+                *model = 4;
+            break;
+        case 287:
+            if (pedType == 6)
+                *model = 5;
+            break;
+        case 283:
+            if (pedType == 6)
+                *model = 7;
+            break;
     }
 }
 
 // 0x46a070
 bool FindChunk() { return true; }
 
-extern CCamera gCamera_46a0;   // 0xbfc448
+extern CCamera gCamera_46a0;     // 0xbfc448
 extern char gFadeInAfterMission; // 0xabb8f7
-extern char g_c101ac;          // 0xc101ac
-char* GetPad(int i);           // 0x550530
+extern char g_c101ac;            // 0xc101ac
+char* GetPad(int i);             // 0x550530
 // the mission's pending fade-in (0xabb8f7): a 0.5 s fade in unless 0xc101ac is 1 or 2, and pad bit 5
 // of +0x10e cleared
 // 0x46a080
@@ -706,12 +725,12 @@ void Func_46a080() {
 }
 
 // ---- decision makers singleton (0xc97e78, see 0x5dcab0)
-struct CDecision_5dcab0 {          // 0x3c bytes
-    CDecision_5dcab0();           // 0x6205d0
-    void Reset();                 // 0x61c830
+struct CDecision_5dcab0 { // 0x3c bytes
+    CDecision_5dcab0();   // 0x6205d0
+    void Reset();         // 0x61c830
     char data[0x3c];
 };
-struct CDecisionMaker_46a130 {    // 41 decisions
+struct CDecisionMaker_46a130 { // 41 decisions
     CDecisionMaker_46a130();
     ~CDecisionMaker_46a130();
     CDecision_5dcab0 decisions[41];
@@ -726,16 +745,21 @@ struct CDecisionMakerInline_46a {
 };
 struct CDecisionMakers_5dcab0 {
     CDecisionMakers_5dcab0();
-    int field_0;                           // +0x0
-    CDecisionMaker_46a130 makers[20];      // +0x4
-    int eventMap[96];                  // +0xc034: event -> decision index (PedEvent.txt)
-    CDecisionMakerInline_46a default0, default1, default2, default3, default4;  // +0xc1b4: RANDOM.ped, m_norm.ped, m_plyr.ped, RANDOM.grp, MISSION.grp
+    int field_0;                                                               // +0x0
+    CDecisionMaker_46a130 makers[20];                                          // +0x4
+    int eventMap[96];                                                          // +0xc034: event -> decision index (PedEvent.txt)
+    CDecisionMakerInline_46a default0, default1, default2, default3, default4; // +0xc1b4: RANDOM.ped, m_norm.ped, m_plyr.ped, RANDOM.grp, MISSION.grp
 };
 extern unsigned char g_c97e28[20]; // 0xc97e28
 extern short g_c97e3c[20];         // 0xc97e3c
 extern unsigned char g_c97e64[20]; // 0xc97e64
 
-struct CObjectPool_46a { char* AtHandle(int h); int GetHandle(char* object); char* objects; signed char* flags; }; // 0x19c per object
+struct CObjectPool_46a {
+    char* AtHandle(int h);
+    int GetHandle(char* object);
+    char* objects;
+    signed char* flags;
+}; // 0x19c per object
 // 0x46a0d0
 char* CObjectPool_46a::AtHandle(int h) {
     if (flags[h >> 8] == (char)h)
@@ -765,7 +789,6 @@ CDecisionMakers_5dcab0::CDecisionMakers_5dcab0()
     }
 }
 
-
 struct CPool_46a {
     char* objects;
     signed char* flags;
@@ -787,15 +810,15 @@ static CVec_46a* EntityPos_46a(char* e) {
     return *(char**)(e + 0x14) ? (CVec_46a*)(*(char**)(e + 0x14) + 0x30) : (CVec_46a*)(e + 4);
 }
 struct CEntity_46a3 {
-    bool IsStatic_468240();     // 0x468240
-    void AddToMovingList();     // 0x5537f0
-    void AutomobileSetup();     // 0x6ddb50
-    void BikeSetup();           // 0x6edb00
+    bool IsStatic_468240(); // 0x468240
+    void AddToMovingList(); // 0x5537f0
+    void AutomobileSetup(); // 0x6ddb50
+    void BikeSetup();       // 0x6edb00
 };
 bool HasCollisionLoaded(CVec_46a* pos, int area); // 0x41baa0
 bool HasIplLoaded(CVec_46a* pos, int area);       // 0x4056f0
-extern CPool_46a* gPedPool_46a3;    // 0xc018a8
-extern CPool_46a* gObjectPool_46a3; // 0xc018b4
+extern CPool_46a* gPedPool_46a3;                  // 0xc018a8
+extern CPool_46a* gObjectPool_46a3;               // 0xc018b4
 struct CMissionCleanup_46a {
     void CheckCollisionLoaded();
     char b[0x4b * 8];
@@ -818,22 +841,21 @@ void CMissionCleanup_46a::CheckCollisionLoaded() {
         if (type == 0)
             continue;
         switch (type) {
-        case 1:
-            e = PoolAt_46a3(gVehiclePool_46a, h, 0xa18);
-            break;
-        case 2:
-            e = PoolAt_46a3(gPedPool_46a3, h, 0x7c4);
-            break;
-        case 3:
-            e = PoolAt_46a3(gObjectPool_46a3, h, 0x19c);
-            break;
-        default:
-            continue;
+            case 1:
+                e = PoolAt_46a3(gVehiclePool_46a, h, 0xa18);
+                break;
+            case 2:
+                e = PoolAt_46a3(gPedPool_46a3, h, 0x7c4);
+                break;
+            case 3:
+                e = PoolAt_46a3(gObjectPool_46a3, h, 0x19c);
+                break;
+            default:
+                continue;
         }
         if (!e || !(*(unsigned*)(e + 0x1c) & 0x40000))
             continue;
-        if (!HasCollisionLoaded(EntityPos_46a(e), (unsigned char)e[0x2f])
-            || !HasIplLoaded(EntityPos_46a(e), (unsigned char)e[0x2f]))
+        if (!HasCollisionLoaded(EntityPos_46a(e), (unsigned char)e[0x2f]) || !HasIplLoaded(EntityPos_46a(e), (unsigned char)e[0x2f]))
             continue;
         *(unsigned*)(e + 0x1c) &= 0xfffbffff;
         CEntity_46a3* ent = (CEntity_46a3*)e;
@@ -849,10 +871,13 @@ void CMissionCleanup_46a::CheckCollisionLoaded() {
     }
 }
 
-extern float gTimeStep;          // 0xc0fd50: frame time step (50 = 1 s)
+extern float gTimeStep; // 0xc0fd50: frame time step (50 = 1 s)
 typedef char(__thiscall* VehPred_46a)(void* self, int a);
 
-struct CPool_46a5 { char* objects; signed char* flags; };
+struct CPool_46a5 {
+    char* objects;
+    signed char* flags;
+};
 extern CPool_46a5* gVehiclePool_46a5; // 0xc018ac
 extern CPool_46a5* gPedPool_46a5;     // 0xc018a8
 extern CPool_46a5* gObjectPool_46a5;  // 0xc018b4
@@ -905,15 +930,13 @@ void CUpsideDownCarCheck::UpdateTimers() {
             wheels = ((CAutomobile*)v)->m_nNumContactWheels; // type 0: car
         else if (type == 9)
             wheels = ((CBike*)v)->m_nNoOfContactWheels; // type 9: bike
-        float upZ = *(float*)((*(char **)&v->m_matrix) + 0x28);
-        if (((0.3f <= upZ || wheels >= 4) && 0.0f <= upZ)
-            || !((VehPred_46a)(*(void***)v)[0xe4 / 4])(v, 0))
+        float upZ = *(float*)((*(char**)&v->m_matrix) + 0x28);
+        if (((0.3f <= upZ || wheels >= 4) && 0.0f <= upZ) || !((VehPred_46a)(*(void***)v)[0xe4 / 4])(v, 0))
             e[0] = 0;
         else
             e[0] += ms;
     }
 }
-
 
 extern CUpsideDownCarCheck gScrB; // 0xac029c
 struct CEntity_46a7 {
@@ -922,14 +945,14 @@ struct CEntity_46a7 {
 };
 extern CCamera gCamera_46a7; // 0xbfc448
 struct CPathFind_46a7 {
-    CVec_46a* NodeCoorsForCar(CVec_46a* out, int a, int b, float* heading, bool* found);     // 0x4542d0
+    CVec_46a* NodeCoorsForCar(CVec_46a* out, int a, int b, float* heading, bool* found);                     // 0x4542d0
     int* FindNodeClosest(int* out, CVec_46a pos, int type, float maxDist, int, int, int nth, int, int, int); // 0x4533f0
-    CVec_46a* NodeCoors(CVec_46a* out, int node, bool* ok);                                // 0x454110
-    float NodeHeading(int node);                                                          // 0x453e30
+    CVec_46a* NodeCoors(CVec_46a* out, int node, bool* ok);                                                  // 0x454110
+    float NodeHeading(int node);                                                                             // 0x453e30
 };
-extern CPathFind_46a7 gPaths;   // 0x9e6a90
-extern unsigned gTimeMs;        // 0xc0fd74
-extern CBaseModelInfo* gModelInfos[];     // 0xb12818
+extern CPathFind_46a7 gPaths;         // 0x9e6a90
+extern unsigned gTimeMs;              // 0xc0fd74
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 // stuck car check, 16 slots (0x24): vehicle handle, last position / time, radius, interval, stuck,
 // warp flags (when stuck / upside down / in water) and path-node attempts; stuck cars off screen are
 // warped to a road node
@@ -964,9 +987,9 @@ void CStuckCarCheck_46a::Process() {
                 warp = true;
             if (!(e[0x20] && (v->m_physicalFlags & 0x100)) && !warp)
                 continue;
-            float r = *(float*)((*(char **)&gModelInfos[v->m_modelIndex]->m_pColModel) + 0x24);
+            float r = *(float*)((*(char**)&gModelInfos[v->m_modelIndex]->m_pColModel) + 0x24);
             CVec_46a c;
-            if (gCamera_46a7.IsSphereVisible((CVector *)(((CEntity_46a7*)v)->GetBoundCentre(&c)), r))
+            if (gCamera_46a7.IsSphereVisible((CVector*)(((CEntity_46a7*)v)->GetBoundCentre(&c)), r))
                 continue;
             signed char tries = e[0x21];
             CVec_46a pos;
@@ -1001,10 +1024,8 @@ void CStuckCarCheck_46a::Process() {
     }
 }
 
-
-
-extern CStreamedScripts gStreamedScripts; // 0xabf4d0
-extern char gStreamedScriptRefs_abf4d4[][0x20];     // 0xabf4d4: use count per streamed script
+extern CStreamedScripts gStreamedScripts;         // 0xabf4d0
+extern char gStreamedScriptRefs_abf4d4[][0x20];   // 0xabf4d4: use count per streamed script
 void SetScriptedBrainTask(char* ped, void* task); // 0x657c60
 struct CTaskSimpleCtor_46ab {
     void Construct(); // 0x639a10 (CTaskSimple ctor)
@@ -1016,10 +1037,13 @@ struct CSprite2dD_46a {
     void* texture;
 };
 extern CSprite2dD_46a gScriptSprites2_b0c4c0[0x80]; // 0xb0c4c0
-int  FindTxdSlot(const char* name);    // 0x765ea0
-void RemoveTxd(int slot);              // 0x7664d0
-struct CTxdPool_46a { char* objects; signed char* flags; };
-extern CTxdPool_46a* gTxdPool;         // 0xd14018 (0xc each, +0: the RwTexDictionary)
+int FindTxdSlot(const char* name);                  // 0x765ea0
+void RemoveTxd(int slot);                           // 0x7664d0
+struct CTxdPool_46a {
+    char* objects;
+    signed char* flags;
+};
+extern CTxdPool_46a* gTxdPool; // 0xd14018 (0xc each, +0: the RwTexDictionary)
 // the 0x80 script sprites deleted and the "script" txd removed when loaded
 // 0x46ab90
 void Func_46ab90() {
@@ -1045,39 +1069,38 @@ void CRunningScript::Shutdown() {
         gStreamedScriptRefs_abf4d4[gStreamedScripts.FindByBase(base)][0]--;
     int h = isMission ? gMissionLocals[0] : locals[0];
     switch (brainType) {
-    case 0:
-    case 2:
-    case 3:
-    case 5: {
-        CPool_46a* peds = gPedPool_46a3;
-        int i = h >> 8;
-        if (peds->flags[i] != (char)h)
-            break;
-        char* p = peds->objects + i * 0x7c4;
-        if (!p)
-            break;
-        *(unsigned*)(p + 0x474) &= 0xff7fffff;
-        if (brainType == 5)
-        {
-            void* t = CTask::operator new(8);
-            if (t) {
-                ((CTaskSimpleCtor_46ab*)t)->Construct();
-                *(void***)t = gFinishBrainVtbl_8a3678;
+        case 0:
+        case 2:
+        case 3:
+        case 5: {
+            CPool_46a* peds = gPedPool_46a3;
+            int i = h >> 8;
+            if (peds->flags[i] != (char)h)
+                break;
+            char* p = peds->objects + i * 0x7c4;
+            if (!p)
+                break;
+            *(unsigned*)(p + 0x474) &= 0xff7fffff;
+            if (brainType == 5) {
+                void* t = CTask::operator new(8);
+                if (t) {
+                    ((CTaskSimpleCtor_46ab*)t)->Construct();
+                    *(void***)t = gFinishBrainVtbl_8a3678;
+                }
+                SetScriptedBrainTask(p, t);
             }
-            SetScriptedBrainTask(p, t);
-        }
-        break;
-    }
-    case 1:
-    case 4: {
-        int i = h >> 8;
-        if (gObjectPool_46a3->flags[i] != (char)h)
             break;
-        char* o = gObjectPool_46a3->objects + i * 0x19c;
-        if (o)
-            *(unsigned*)(o + 0x140) = (*(unsigned*)(o + 0x140) & 0xffdfffff) | 0x100000;
-        break;
-    }
+        }
+        case 1:
+        case 4: {
+            int i = h >> 8;
+            if (gObjectPool_46a3->flags[i] != (char)h)
+                break;
+            char* o = gObjectPool_46a3->objects + i * 0x19c;
+            if (o)
+                *(unsigned*)(o + 0x140) = (*(unsigned*)(o + 0x140) & 0xffdfffff) | 0x100000;
+            break;
+        }
     }
 }
 
@@ -1088,15 +1111,15 @@ CStatic_468670::~CStatic_468670() {}
 CStatic_468690::~CStatic_468690() {}
 
 struct CStuckCarEntry_468 {
-    int handle;       // +0x0
-    float previousX;  // +0x4
-    float previousY;  // +0x8
-    float previousZ;  // +0xc
-    int field_10;     // +0x10
-    float field_14;   // +0x14
-    int field_18;     // +0x18
-    int field_1c;     // +0x1c
-    short field_20;   // +0x20
+    int handle;      // +0x0
+    float previousX; // +0x4
+    float previousY; // +0x8
+    float previousZ; // +0xc
+    int field_10;    // +0x10
+    float field_14;  // +0x14
+    int field_18;    // +0x18
+    int field_1c;    // +0x1c
+    short field_20;  // +0x20
 
     void Reset() {
         handle = field_10 = -1;
@@ -1116,7 +1139,7 @@ public:
     CStuckCarEntry_468 entries[16];
 };
 
-extern float g_8a369c;  // 0x8a369c (-5000.0f)
+extern float g_8a369c; // 0x8a369c (-5000.0f)
 
 // 0x4688a0
 CStuckCarEntry_468* CStuckCarEntries_468::ResetEntry(unsigned short index) {
@@ -1134,7 +1157,7 @@ CStuckCarEntry_468* CStuckCarEntries_468::ResetEntry(unsigned short index) {
 // 0x468900
 void CStuckCarEntries_468::ResetAll() {
     float c = g_8a369c;
-    CVec_46a p = { c, c, c };
+    CVec_46a p = {c, c, c};
     for (int i = 0; i < 16; ++i) {
         CStuckCarEntry_468* e = &entries[i];
         e->previousX = p.x;
@@ -1156,7 +1179,7 @@ void CStuckCarEntries_468::ResetByHandle(int handle) {
     do {
         if (e->handle == handle) {
             e->handle = -1;
-            CVec_46a p = { g_8a369c, g_8a369c, g_8a369c };
+            CVec_46a p = {g_8a369c, g_8a369c, g_8a369c};
             e->previousX = p.x;
             e->previousY = p.y;
             e->previousZ = p.z;
@@ -1170,17 +1193,19 @@ void CStuckCarEntries_468::ResetByHandle(int handle) {
     } while (--n);
 }
 
-extern float g_8a24b8;   // 0x8a24b8
-extern double g_8a1de8;  // 0x8a1de8
-extern double g_8a1fa8;  // 0x8a1fa8
-extern double g_8a2b68;  // 0x8a2b68
-extern char g_bfcdb8;    // 0xbfcdb8
-extern char g_bfce94[];  // 0xbfce94
-extern char g_bfcedc[];  // 0xbfcedc
-extern char g_bfc448[];  // 0xbfc448 (ecx = this of 0x421df0)
-struct CUnk_bfc448 { char Func_421df0(CVec_46a* pos, float radius, void* cam); }; // 0x421df0
+extern float g_8a24b8;  // 0x8a24b8
+extern double g_8a1de8; // 0x8a1de8
+extern double g_8a1fa8; // 0x8a1fa8
+extern double g_8a2b68; // 0x8a2b68
+extern char g_bfcdb8;   // 0xbfcdb8
+extern char g_bfce94[]; // 0xbfce94
+extern char g_bfcedc[]; // 0xbfcedc
+extern char g_bfc448[]; // 0xbfc448 (ecx = this of 0x421df0)
+struct CUnk_bfc448 {
+    char Func_421df0(CVec_46a* pos, float radius, void* cam);
+}; // 0x421df0
 void Func_5825a0(CVec_46a* minPos, CVec_46a* maxPos, short* outCount, int maxEntities, int a5, int a6, int a7, int a8); // 0x5825a0
-void Func_4367a0(char* veh, float x, float y, float z, int a5, int a6); // 0x4367a0
+void Func_4367a0(char* veh, float x, float y, float z, int a5, int a6);                                                 // 0x4367a0
 
 // 0x468960
 bool CStuckCarCheck_46a::WarpCar(char* v, CVec_46a* pos, float heading) {
@@ -1191,7 +1216,7 @@ bool CStuckCarCheck_46a::WarpCar(char* v, CVec_46a* pos, float heading) {
         maxPos.x = pos->x + g_8a1de8;
         maxPos.y = pos->y + g_8a1de8;
         maxPos.z = pos->z + g_8a1de8;
-        CVec_46a minPos = { pos->x - g_8a1de8, pos->y - g_8a1de8, pos->z - g_8a1de8 };
+        CVec_46a minPos = {pos->x - g_8a1de8, pos->y - g_8a1de8, pos->z - g_8a1de8};
         short count;
         Func_5825a0(&minPos, &maxPos, &count, 2, 0, 1, 1, 1);
         if (count == 0) {
@@ -1258,7 +1283,6 @@ CRunningScript_469* StartNewScriptAtIndex_469d10(int ip, unsigned short index) {
     s->b[0xc4] = 1;
     return s;
 }
-
 
 bool __stdcall IsCarUpsideDownFree_468750(char* v); // 0x468750
 // 0x46a650

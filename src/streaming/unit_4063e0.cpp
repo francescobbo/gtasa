@@ -5,51 +5,51 @@
 #include <string.h>
 #include <stdio.h>
 #include "Pool.h"
-extern float g_bfc538; // 0xbfc538
-extern unsigned short g_c9c090[]; // 0xc9c090
-extern short gPedGroupCounts[]; // 0xc9bfd0
-extern int g_945cc0[]; // 0x945cc0
-extern short gGroupCounts[]; // 0xc9c018
+extern float g_bfc538;                   // 0xbfc538
+extern unsigned short g_c9c090[];        // 0xc9c090
+extern short gPedGroupCounts[];          // 0xc9bfd0
+extern int g_945cc0[];                   // 0x945cc0
+extern short gGroupCounts[];             // 0xc9c018
 extern unsigned short gPedGroupModels[]; // 0xc9c6b0
 
 // Unit 0x4063e0-0x4071e0 (split from unit_40418d.cpp; start: high objmap boundary): file-handle table and
 // streaming reads (reader thread, channels, overlapped probe of MODELS\\GTA3.IMG); end: low objmap boundary.
 // HANDLE table indexed by (file id >> 24) (0x406980); entries are closed with CloseHandle.
-extern HANDLE g_fileHandles[];   // 0x95bc08
-extern char   g_fileNames[][64]; // 0x95bc90, cleared per slot on close (name inferred: 64-byte strings)
+extern HANDLE g_fileHandles[]; // 0x95bc08
+extern char g_fileNames[][64]; // 0x95bc90, cleared per slot on close (name inferred: 64-byte strings)
 
 // Streaming state set up by 0x406c40 (names from usage).
-extern DWORD  g_fileFlags;       // 0x95bbd8: CreateFile flags, FILE_FLAG_OVERLAPPED (| NO_BUFFERING)
-extern int    gField_95bbdc;     // 0x95bbdc
-extern int    gField_95bbe0;     // 0x95bbe0: overlapped reads work
+extern DWORD g_fileFlags; // 0x95bbd8: CreateFile flags, FILE_FLAG_OVERLAPPED (| NO_BUFFERING)
+extern int gField_95bbdc; // 0x95bbdc
+extern int gField_95bbe0; // 0x95bbe0: overlapped reads work
 // Per-channel read state, 0x30 bytes, LocalAlloc'ed array at 0x95bbf4 (names from usage).
 struct CStreamChannel {
-    unsigned   sector;    // +0x0
-    volatile int  count;    // +0x4, sectors; nonzero while a request is queued
-    void*      buf;       // +0x8
-    char       field_c;   // +0xc
-    volatile char waiting;   // +0xd, someone waits on hSync for this request
-    char       busy;      // +0xe, the reader thread is on it
-    char       pad_f;
-    int        status;    // +0x10, 0 ok, 0xfe read error
-    HANDLE     hSync;     // +0x14, semaphore released when a waited-for request completes
-    HANDLE     hFile;     // +0x18
-    OVERLAPPED ov;        // +0x1c
+    unsigned sector;       // +0x0
+    volatile int count;    // +0x4, sectors; nonzero while a request is queued
+    void* buf;             // +0x8
+    char field_c;          // +0xc
+    volatile char waiting; // +0xd, someone waits on hSync for this request
+    char busy;             // +0xe, the reader thread is on it
+    char pad_f;
+    int status;    // +0x10, 0 ok, 0xfe read error
+    HANDLE hSync;  // +0x14, semaphore released when a waited-for request completes
+    HANDLE hFile;  // +0x18
+    OVERLAPPED ov; // +0x1c
 };
 extern CStreamChannel* gp_95bbf4; // 0x95bbf4
-extern int*   gp_95bbe4;         // 0x95bbe4: ring of queued channel numbers
-extern int    gField_95bbe8;     // 0x95bbe8: ring read index
-extern int    gField_95bbec;     // 0x95bbec: ring write index
-extern int    gField_95bbf0;     // 0x95bbf0: ring size
-extern HANDLE gField_95bbfc;     // 0x95bbfc: semaphore signalled per queued request
-extern DWORD  gField_95bbf8;     // 0x95bbf8: reader thread id
-extern HANDLE gField_95bc00;     // 0x95bc00: reader thread
-extern unsigned g_95c490;   // 0x95c490: end of the last request (pos + count)
-extern int    gField_95bc04;     // 0x95bc04: channel count
-extern int    gField_95bc88;     // 0x95bc88
+extern int* gp_95bbe4;            // 0x95bbe4: ring of queued channel numbers
+extern int gField_95bbe8;         // 0x95bbe8: ring read index
+extern int gField_95bbec;         // 0x95bbec: ring write index
+extern int gField_95bbf0;         // 0x95bbf0: ring size
+extern HANDLE gField_95bbfc;      // 0x95bbfc: semaphore signalled per queued request
+extern DWORD gField_95bbf8;       // 0x95bbf8: reader thread id
+extern HANDLE gField_95bc00;      // 0x95bc00: reader thread
+extern unsigned g_95c490;         // 0x95c490: end of the last request (pos + count)
+extern int gField_95bc04;         // 0x95bc04: channel count
+extern int gField_95bc88;         // 0x95bc88
 
 void* RwMallocAlign(int size, int align, int unused); // 0x778710
-void  RwFreeAlign(void* p);                          // 0x778740
+void RwFreeAlign(void* p);                            // 0x778740
 
 class CUnk_4063e0 { // placeholder: class unknown (row 0x4063e0)
 public:
@@ -70,9 +70,9 @@ public:
 class CUnk_4063e0_2 { // placeholder: class unknown (row 0x4063e0)
 public:
     int* field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
+    int field_4;  // +0x4
+    int field_8;  // +0x8
+    int field_c;  // +0xc
 };
 
 // GetFileSize of the handle in slot 0.
@@ -370,7 +370,7 @@ void Func_406c40(int channels) {
 }
 int OpenFileSlot(const char* name, int unused); // 0x4068d0
 // population model groups: counts at 0xc9bfd0, 23 model ids each at 0xc9c090
-extern short gPedGroupCounts[];      // 0xc9bfd0
+extern short gPedGroupCounts[];                // 0xc9bfd0
 extern unsigned short gPedGroups_c9c090[][23]; // 0xc9c090
 // 0x406de0
 float Abs_406de0(float a0) { return (float)fabs(a0); }
@@ -448,7 +448,7 @@ CVector& CVector::operator-=(const CVector& v) {
 // 0x406f30
 float CVector::MagnitudeSqr() { return x * x + y * y + z * z; }
 
-extern int gCurrArea; // 0xbffbe4
+extern int gCurrArea;            // 0xbffbe4
 extern char gAnimBlocks[][0x20]; // 0xbd4b90
 // 0x407130
 char* GetAnimBlock_407130(int i) { return gAnimBlocks[i]; }
@@ -463,7 +463,6 @@ bool CEntity::IsInCurrentArea() {
         return false;
     return true;
 }
-
 
 // 0x4071c0
 bool CEntity::IsInArea_4071c0(int area) {

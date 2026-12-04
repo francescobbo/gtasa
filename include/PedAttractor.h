@@ -6,7 +6,9 @@
 // 0xc4 bytes, from the pool at 0xc018dc (operator new 0x6078b0, delete inlined into the ??_G).
 #include "Pool.h"
 #include "Vector.h"
-struct CPedAttractorSlot { char data[0xc4]; };
+struct CPedAttractorSlot {
+    char data[0xc4];
+};
 extern ObjectPool<CPedAttractorSlot>* gPedAttractorPool; // 0xc018dc
 
 class CPedAttractor { // vtable 0x8b719c
@@ -15,46 +17,46 @@ public:
     static void* operator new(size_t size) { return gPedAttractorPool->New(); }
     static void operator delete(void* p) { gPedAttractorPool->Delete((CPedAttractorSlot*)p); }
     virtual int GetType() = 0;
-    virtual ~CPedAttractor(); // 0x609830 (deleting: 0x6098d0)
-    virtual bool IsAtHeadOfQueue(int a0); // 0x606bb0
-    virtual void ComputeAttractPos(int a0, int a1); // 0x6069e0
-    virtual void ComputeAttractHeading(int a0, int a1); // 0x606b00
-    virtual bool BroadcastDeparture(int a0); // 0x60aee0 the ped leaves the queue (+0x1c); the others move up
-    bool Func_606980(class CPed* ped);               // 0x606980 ped is in +0xc or the queue (+0x1c)
-    int Func_606bd0(class CPed* ped);                // 0x606bd0 ped's index in the queue (+0x1c), -1
-    class CPed* Func_606c10();                       // 0x606c10 the queue's head (+0x1c), 0 when empty
-    void Func_606c50();                              // 0x606c50 clears every +0x2c entry (deletes its task)
-    bool Func_60ace0(class CPed* ped);               // 0x60ace0 the ped joins the queue (+0x1c) and uses the attractor
-    class CTask* Func_608c20(class CPed* ped);       // 0x608c20 the ped's task (taken off 0xc9671c)
-    bool Func_609ac0(class CPed* ped);               // 0x609ac0 the ped leaves (+0x2c entry, +0xc or the queue)
+    virtual ~CPedAttractor();                             // 0x609830 (deleting: 0x6098d0)
+    virtual bool IsAtHeadOfQueue(int a0);                 // 0x606bb0
+    virtual void ComputeAttractPos(int a0, int a1);       // 0x6069e0
+    virtual void ComputeAttractHeading(int a0, int a1);   // 0x606b00
+    virtual bool BroadcastDeparture(int a0);              // 0x60aee0 the ped leaves the queue (+0x1c); the others move up
+    bool Func_606980(class CPed* ped);                    // 0x606980 ped is in +0xc or the queue (+0x1c)
+    int Func_606bd0(class CPed* ped);                     // 0x606bd0 ped's index in the queue (+0x1c), -1
+    class CPed* Func_606c10();                            // 0x606c10 the queue's head (+0x1c), 0 when empty
+    void Func_606c50();                                   // 0x606c50 clears every +0x2c entry (deletes its task)
+    bool Func_60ace0(class CPed* ped);                    // 0x60ace0 the ped joins the queue (+0x1c) and uses the attractor
+    class CTask* Func_608c20(class CPed* ped);            // 0x608c20 the ped's task (taken off 0xc9671c)
+    bool Func_609ac0(class CPed* ped);                    // 0x609ac0 the ped leaves (+0x2c entry, +0xc or the queue)
     void Func_60a8b0(class CPed* ped, class CTask* task); // 0x60a8b0 the ped's task (+0x2c entry, 0xc9671c)
-    bool Func_60abb0(class CPed* ped);               // 0x60abb0 the ped joins +0xc and goes to its place
-    void* field_4;              // +0x4 the 2d effect (0x606eb0)
-    class CEntity* field_8;     // +0x8 its entity
-    class CPed** field_c; // +0xc a ped list (first, last, end, allocator)
-    class CPed** field_10;  // +0x10
-    class CPed** field_14;   // +0x14
-    int field_18;          // +0x18
-    class CPed** field_1c;   // +0x1c a second ped list
-    class CPed** field_20;    // +0x20
-    class CPed** field_24;     // +0x24
-    int field_28;            // +0x28
-    char* field_2c;          // +0x2c a list of 0x14-byte {ped, task, -1, 0, taken} entries (0x60a8b0)
-    char* field_30;          // +0x30
-    char* field_34;          // +0x34
-    int field_38;            // +0x38
-    int field_3c;               // +0x3c compared with both lists' sizes (0x607dd0)
-    float field_40;          // +0x40 ctor args 5-11
-    float field_44;          // +0x44
-    float field_48;          // +0x48
-    float field_4c;          // +0x4c
-    float field_50;          // +0x50
-    float field_54;          // +0x54
-    float field_58;          // +0x58
-    CVector field_5c;     // +0x5c the effect's world position
-    CVector field_68;     // +0x68 the effect's +0x10 direction, rotated
-    CVector field_74;     // +0x74 the effect's +0x1c direction, rotated
-    int field_80;            // +0x80 ctor arg 3
-    char field_84[0x40];     // +0x84 sprintf of the effect's +0x38 string
+    bool Func_60abb0(class CPed* ped);                    // 0x60abb0 the ped joins +0xc and goes to its place
+    void* field_4;                                        // +0x4 the 2d effect (0x606eb0)
+    class CEntity* field_8;                               // +0x8 its entity
+    class CPed** field_c;                                 // +0xc a ped list (first, last, end, allocator)
+    class CPed** field_10;                                // +0x10
+    class CPed** field_14;                                // +0x14
+    int field_18;                                         // +0x18
+    class CPed** field_1c;                                // +0x1c a second ped list
+    class CPed** field_20;                                // +0x20
+    class CPed** field_24;                                // +0x24
+    int field_28;                                         // +0x28
+    char* field_2c;                                       // +0x2c a list of 0x14-byte {ped, task, -1, 0, taken} entries (0x60a8b0)
+    char* field_30;                                       // +0x30
+    char* field_34;                                       // +0x34
+    int field_38;                                         // +0x38
+    int field_3c;                                         // +0x3c compared with both lists' sizes (0x607dd0)
+    float field_40;                                       // +0x40 ctor args 5-11
+    float field_44;                                       // +0x44
+    float field_48;                                       // +0x48
+    float field_4c;                                       // +0x4c
+    float field_50;                                       // +0x50
+    float field_54;                                       // +0x54
+    float field_58;                                       // +0x58
+    CVector field_5c;                                     // +0x5c the effect's world position
+    CVector field_68;                                     // +0x68 the effect's +0x10 direction, rotated
+    CVector field_74;                                     // +0x74 the effect's +0x1c direction, rotated
+    int field_80;                                         // +0x80 ctor arg 3
+    char field_84[0x40];                                  // +0x84 sprintf of the effect's +0x38 string
 };
 typedef char CPedAttractor_size_check[sizeof(CPedAttractor) == 0xc4 || sizeof(void*) != 4 ? 1 : -1];

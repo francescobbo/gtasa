@@ -50,37 +50,37 @@ int CEventAcquaintancePedHate::GetEventPriority() { return 26; }
 
 class CVtBulkCall_4b7090 {
 public:
-    unsigned int * Call(int); // 0x4b7090
+    unsigned int* Call(int); // 0x4b7090
 };
 class CVtBulkCall_4b7100 {
 public:
     void Call(); // 0x4b7100
 };
 extern void* gDraftVtable_8a2194[]; // 0x8a2194
-void VtBulkCall_4bd3e0(int); // 0x4bd3e0
+void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
 
 // Field offsets follow the original object layout.
 class CVtBulkView_422040 {
 public:
-    unsigned int * Func_422040(unsigned int param_2);
-    unsigned int * Func_422190(unsigned char param_2);
+    unsigned int* Func_422040(unsigned int param_2);
+    unsigned int* Func_422190(unsigned char param_2);
 };
 
 // 0x422040
-unsigned int * CVtBulkView_422040::Func_422040(unsigned int param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_422040::Func_422040(unsigned int param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_4b7090*)(param_1))->Call((int)(param_2));
     *param_1 = (uintptr_t)gDraftVtable_8a2194;
     return param_1;
 }
 
 // 0x422190
-unsigned int * CVtBulkView_422040::Func_422190(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_422040::Func_422190(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8a2194;
     ((CVtBulkCall_4b7100*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_4bd3e0((int)((intptr_t)param_1));
+        VtBulkCall_4bd3e0((int)((intptr_t)param_1));
     }
     return param_1;
 }

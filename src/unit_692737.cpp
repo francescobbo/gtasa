@@ -4,7 +4,7 @@
 #include "Event.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
-extern unsigned gTimeMs; // 0xc0fd74
+extern unsigned gTimeMs;     // 0xc0fd74
 char Func_4c5610(CEvent* e); // 0x4c5610 event types that are stored separately (temporary)
 class CUnk_692737;
 void Func_468190(CUnk_692737*); // 0x468190

@@ -11,9 +11,9 @@ public:
     void Func_693780(class CPed* ped, struct CVector* out, int* node); // 0x693780
     char pad_0[0x18];
     unsigned short field_18; // +0x18
-    short field_1a; // +0x1a
+    short field_1a;          // +0x1a
     unsigned short field_1c; // +0x1c
-    short field_1e; // +0x1e
+    short field_1e;          // +0x1e
 };
 
 // 0x693740
@@ -38,16 +38,16 @@ void CUnk_693738::Func_693780(CPed* ped, CVector* out, int* node) {
 }
 
 extern char* gPathNodes[]; // 0x9e7294
-extern float g_8a4448; // 0x8a4448
-extern unsigned gTimeMs; // 0xc0fd74
+extern float g_8a4448;     // 0x8a4448
+extern unsigned gTimeMs;   // 0xc0fd74
 
 struct CWanderTimer_693 {
     bool Func_6937d0();
     char pad_0[0x28];
-    unsigned started; // +0x28
+    unsigned started;  // +0x28
     unsigned duration; // +0x2c
-    bool running; // +0x30
-    bool restart; // +0x31
+    bool running;      // +0x30
+    bool restart;      // +0x31
 };
 
 // 0x6937d0

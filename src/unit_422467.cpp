@@ -9,7 +9,6 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 class CUnk_422467;
 
-
 // 0x4224b0
 int CUnk_422467::Func_4224b0() {
     if ((field_12 & 30720) != 2048 && (field_12 & 30720) != 4096) {

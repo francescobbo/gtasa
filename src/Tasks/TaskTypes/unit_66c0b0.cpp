@@ -17,40 +17,48 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "VehicleAnimGroup.h"
 
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
-CPed* FindPlayerPed(int player);            // 0x560ee0
+CPed* FindPlayerPed(int player);                // 0x560ee0
 void ReportCrime(int a0, CVehicle* v, CPed* p); // 0x541920
 int Func_675900(CVehicle* v, int a1);           // 0x675900 seat index or -1
 int Func_675820(CVehicle* v, CPed* p);          // 0x675820
 void Func_675e30(CPed* p);                      // 0x675e30
 void Func_675e70(CVehicle* v, CPed* p, int a2); // 0x675e70
-extern double gConst_8a1dc0_d; // 0x8a1dc0
-extern double gConst_8a1fe8_d; // 0x8a1fe8
-char* GetPad(int i);           // 0x550530
-bool Func_624a40(CVector* pos); // 0x624a40
-void* Func_4ddc10(int a, int b, int c); // 0x4ddc10
-void Func_66b690();            // 0x66b690 (anim callback)
-struct CDoorsStatus_66c { int Func_6f55c0(); int Func_6f5550(int door); void Func_6f54e0(int door, int state); }; // object at vehicle +0x5a0 (0x6f55c0, 0x6f5550, 0x6f54e0)
-struct CPad_66c { bool Func_5510a0(); }; // 0x5510a0 (on the pad)
-struct CAnimAssoc_66c { void Func_4d8e10(void* cb, int data); }; // 0x4d8e10
-void* EventNew(int size);                   // 0x4bd3d0 CEvent operator new (event pool)
-struct CEventGroupEvent_66c {                   // CEventGroupEvent (0x14)
-    void Construct(CPed* p, CEvent* e);         // 0x4b5800
-    void Destruct();                            // 0x4b58a0
+extern double gConst_8a1dc0_d;                  // 0x8a1dc0
+extern double gConst_8a1fe8_d;                  // 0x8a1fe8
+char* GetPad(int i);                            // 0x550530
+bool Func_624a40(CVector* pos);                 // 0x624a40
+void* Func_4ddc10(int a, int b, int c);         // 0x4ddc10
+void Func_66b690();                             // 0x66b690 (anim callback)
+struct CDoorsStatus_66c {
+    int Func_6f55c0();
+    int Func_6f5550(int door);
+    void Func_6f54e0(int door, int state);
+}; // object at vehicle +0x5a0 (0x6f55c0, 0x6f5550, 0x6f54e0)
+struct CPad_66c {
+    bool Func_5510a0();
+}; // 0x5510a0 (on the pad)
+struct CAnimAssoc_66c {
+    void Func_4d8e10(void* cb, int data);
+}; // 0x4d8e10
+void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+struct CEventGroupEvent_66c {           // CEventGroupEvent (0x14)
+    void Construct(CPed* p, CEvent* e); // 0x4b5800
+    void Destruct();                    // 0x4b58a0
     char b[0x14];
 };
-struct CEventCopCarBeingStolen_66c {            // CEventCopCarBeingStolen (0x18)
-    void Construct(CPed* p, CVehicle* v);       // 0x4b9060
-    void Destruct();                            // 0x4b9110
+struct CEventCopCarBeingStolen_66c {      // CEventCopCarBeingStolen (0x18)
+    void Construct(CPed* p, CVehicle* v); // 0x4b9060
+    void Destruct();                      // 0x4b9110
     char b[0x18];
 };
-CEventGroup* GetEventGlobalGroup();     // 0x4b31c0
+CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 class CUnk_66c0b0 { // placeholder: class unknown (row 0x66c0b0)
 public:
     char pad_0[0x8];
     char field_8; // +0x8
     char pad_9[0x3];
-    int field_c; // +0xc
+    int field_c;  // +0xc
     int field_10; // +0x10
     char pad_14[0x4];
     int field_18; // +0x18
@@ -113,7 +121,11 @@ bool CTaskSimpleCarGetOut::MakeAbortable(void* p0, int a1, void* p2) {
 }
 
 // 0x66c530
-CUnk_66c0b0* Func_66c530(int a0, CUnk_66c0b0* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }
+CUnk_66c0b0* Func_66c530(int a0, CUnk_66c0b0* p1) {
+    p1->field_c = 0;
+    p1->field_8 = 1;
+    return p1;
+}
 
 // 0x66c550
 CTaskSimpleCarJumpOut::~CTaskSimpleCarJumpOut() {
@@ -129,10 +141,10 @@ CTaskSimpleCarJumpOut::~CTaskSimpleCarJumpOut() {
 // 0x66c5c0
 int CTaskSimpleCarJumpOut::GetTaskType() { return 814; }
 
-bool Func_624a40(CVector* pos);           // 0x624a40
-extern int gIgnoredEntity;                      // 0xc100b0 (the vehicle ignored by 0x624a40)
-extern float g_8a1f78_66c;                    // 0x8a1f78 0.07
-extern float g_8b9f20_66c;                    // 0x8b9f20 0.27
+bool Func_624a40(CVector* pos); // 0x624a40
+extern int gIgnoredEntity;      // 0xc100b0 (the vehicle ignored by 0x624a40)
+extern float g_8a1f78_66c;      // 0x8a1f78 0.07
+extern float g_8b9f20_66c;      // 0x8b9f20 0.27
 // in a vehicle: 0x600090; during the jump-out anims (0x180 / 0x181) the ped is raised towards a
 // free position (0x624a40) by the anim's progress
 // 0x66c660
@@ -162,26 +174,32 @@ bool CTaskSimpleCarJumpOut::SetPedPosition(void* p) {
     return true;
 }
 
-struct CAnimGroups_66c { int Func_71e250(int id); }; // 0x71e250 (records of 0x94 at 0xcb9468)
-extern char gVehAnimGroups_cb9468_66c[];            // 0xcb9468
+struct CAnimGroups_66c {
+    int Func_71e250(int id);
+}; // 0x71e250 (records of 0x94 at 0xcb9468)
+extern char gVehAnimGroups_cb9468_66c[]; // 0xcb9468
 // 0x66c770
 void CTaskSimpleCarJumpOut::Func_66c770(int* group, int* anim) {
     switch (field_18) {
-    case 8:
-    case 9:
-        *anim = 0x181;
-        break;
-    case 10:
-    case 11:
-        *anim = 0x180;
-        break;
+        case 8:
+        case 9:
+            *anim = 0x181;
+            break;
+        case 10:
+        case 11:
+            *anim = 0x180;
+            break;
     }
     unsigned char g = *(unsigned char*)((char*)((CVehicle*)field_10)->m_pHandlingData + 0xde);
     *group = ((CAnimGroups_66c*)(gVehAnimGroups_cb9468_66c + g * 0x94))->Func_71e250(*anim);
 }
 
 // 0x66c7e0
-CUnk_66c0b0* Func_66c7e0(int a0, CUnk_66c0b0* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }
+CUnk_66c0b0* Func_66c7e0(int a0, CUnk_66c0b0* p1) {
+    p1->field_c = 0;
+    p1->field_8 = 1;
+    return p1;
+}
 
 // 0x66c860
 int CTaskSimpleCarForcePedOut::GetTaskType() { return 815; }
@@ -226,7 +244,7 @@ CTaskSimpleCarSetPedOut::~CTaskSimpleCarSetPedOut() {
 }
 
 CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
-bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820 line of sight
+bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);                // 0x583820 line of sight
 // the ped placed beside the vehicle (or its current one): heading from the vehicle; a boat (type 5)
 // tries the ped's position (0.3 up / down) through slot 13, else the ped falls with the boat's speed;
 // otherwise 0x5fc570 unless the spot is clear (sphere tests 0.2 below / above, line of sight)
@@ -249,7 +267,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     else
         ped->m_placement.heading = h;
     if (veh->m_nVehicleType == 5) {
-        if (*(unsigned*)((*(char **)&veh->m_pHandlingData) + 0xcc) & 0x400) {
+        if (*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) & 0x400) {
             CVector* at = &veh->m_matrix->at;
             float x = at->x * 0.5, y = at->y * 0.5, z = at->z * 0.5;
             CMatrixLink* m = ped->m_matrix;
@@ -315,11 +333,11 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
 // the car becomes a plain physical, a model-5 state 1; a cop leaves the siren off), the door / seat
 // counts undone, its speed cleared unless warping, a stationary bike flagged; then its default task
 // (player on foot, a stand-still for mission peds, else its wander) and +0x474 |= 8
-void Func_5fbee0();                                // 0x5fbee0
-void Func_675dc0(CPed* ped);                       // 0x675dc0
-bool Func_44b8f0(CVector* pos);                        // 0x44b8f0
-CTask* GetWanderTaskByPedType(CPed* ped);          // 0x69ece0
-extern double g_8b9f78_66c;                            // 0x8b9f78 0.1
+void Func_5fbee0();                       // 0x5fbee0
+void Func_675dc0(CPed* ped);              // 0x675dc0
+bool Func_44b8f0(CVector* pos);           // 0x44b8f0
+CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
+extern double g_8b9f78_66c;               // 0x8b9f78 0.1
 // 0x66cdf0
 bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
     CPed* ped = (CPed*)pp;
@@ -350,7 +368,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
             if (ped->m_pedType == 6 && ((CVehicle*)ped->field_58c)->Func_70c4c0())
                 ((CVehicle*)ped->field_58c)->Func_70c480(0);
         } else
-            veh->RemovePassenger((char *)(ped));
+            veh->RemovePassenger((char*)(ped));
         CVector pos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
         if (Func_44b8f0(&pos)) {
             *((unsigned char*)ped->field_58c + 0x4a8) &= 0xe7;
@@ -359,8 +377,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
     }
     if (!field_12 && !field_13) {
         char* veh = (char*)ped->field_58c;
-        if (veh && *(int*)(veh + 0x590) == 9 && g_8b9f78_66c > (float)fabs(*(float*)(veh + 0x44))
-            && (float)fabs(*(float*)(veh + 0x48)) < g_8b9f78_66c)
+        if (veh && *(int*)(veh + 0x590) == 9 && g_8b9f78_66c > (float)fabs(*(float*)(veh + 0x44)) && (float)fabs(*(float*)(veh + 0x48)) < g_8b9f78_66c)
             *(unsigned char*)(veh + 0x614) |= 0x10;
     }
     CTask* t;
@@ -408,7 +425,10 @@ CTaskSimpleCarSlowDragPedOut::~CTaskSimpleCarSlowDragPedOut() {
 }
 
 // 0x66d1b0
-bool CTaskSimpleCarSlowDragPedOut::SetPedPosition(void* p0) { field_18->Func_677940(p0, ((intptr_t)field_10), field_c); return true; }
+bool CTaskSimpleCarSlowDragPedOut::SetPedPosition(void* p0) {
+    field_18->Func_677940(p0, ((intptr_t)field_10), field_c);
+    return true;
+}
 
 // 0x66d380
 int CTaskSimpleCarSlowBeDraggedOut::GetTaskType() { return 821; }
@@ -425,7 +445,11 @@ CTaskSimpleCarSlowBeDraggedOut::~CTaskSimpleCarSlowBeDraggedOut() {
 }
 
 // 0x66d470
-CUnk_66c0b0* Func_66d470(int a0, CUnk_66c0b0* p1) { p1->field_8 = 1; p1->field_c = 0; return p1; }
+CUnk_66c0b0* Func_66d470(int a0, CUnk_66c0b0* p1) {
+    p1->field_8 = 1;
+    p1->field_c = 0;
+    return p1;
+}
 
 // 0x66d4f0
 int CTaskSimpleCarSetPedSlowDraggedOut::GetTaskType() { return 822; }
@@ -585,7 +609,6 @@ CTaskSimpleWaitUntilPedIsOutCar::CTaskSimpleWaitUntilPedIsOutCar(CReferenced* pe
         ped->AddReference(&field_8);
 }
 
-
 // 0x66e680
 int CTaskSimpleWaitUntilPedIsOutCar::GetTaskType() { return 829; }
 
@@ -723,11 +746,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(void* p) {
         seat = Func_675900((CVehicle*)field_10, field_14);
         if (seat != -1) {
             CPed* other = *(CPed**)((char*)field_10 + 0x464 + seat * 4);
-            if (other != ped && other
-                && !((CTaskManager*)((char*)other->m_intelligence + 4))->FindActiveTaskByType(704)
-                && !((CTaskManager*)((char*)(*(CPed**)((char*)field_10 + 0x464 + seat * 4))->m_intelligence + 4))->FindActiveTaskByType(824)
-                && !((CTaskManager*)((char*)(*(CPed**)((char*)field_10 + 0x464 + seat * 4))->m_intelligence + 4))->FindActiveTaskByType(705)
-                && !((CTaskManager*)((char*)(*(CPed**)((char*)field_10 + 0x464 + seat * 4))->m_intelligence + 4))->FindActiveTaskByType(826)) {
+            if (other != ped && other && !((CTaskManager*)((char*)other->m_intelligence + 4))->FindActiveTaskByType(704) && !((CTaskManager*)((char*)(*(CPed**)((char*)field_10 + 0x464 + seat * 4))->m_intelligence + 4))->FindActiveTaskByType(824) && !((CTaskManager*)((char*)(*(CPed**)((char*)field_10 + 0x464 + seat * 4))->m_intelligence + 4))->FindActiveTaskByType(705) && !((CTaskManager*)((char*)(*(CPed**)((char*)field_10 + 0x464 + seat * 4))->m_intelligence + 4))->FindActiveTaskByType(826)) {
                 CTaskSimpleCarSetPedOut out(field_10, Func_675820((CVehicle*)field_10, *(CPed**)((char*)field_10 + 0x464 + seat * 4)), true);
                 out.field_11 = 1;
                 out.ProcessPed(*(CPed**)((char*)field_10 + 0x464 + seat * 4));
@@ -787,11 +806,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     *veh = (CEntity*)field_10;
     ((CEntity*)field_10)->RegisterReference((void**)veh);
     CPed* driver = ((CVehicle*)field_10)->m_driver;
-    if (driver != ped && driver
-        && !((CTaskManager*)((char*)driver->m_intelligence + 4))->FindActiveTaskByType(704)
-        && !((CTaskManager*)((char*)(((CVehicle*)field_10)->m_driver)->m_intelligence + 4))->FindActiveTaskByType(824)
-        && !((CTaskManager*)((char*)(((CVehicle*)field_10)->m_driver)->m_intelligence + 4))->FindActiveTaskByType(705)
-        && !((CTaskManager*)((char*)(((CVehicle*)field_10)->m_driver)->m_intelligence + 4))->FindActiveTaskByType(826)) {
+    if (driver != ped && driver && !((CTaskManager*)((char*)driver->m_intelligence + 4))->FindActiveTaskByType(704) && !((CTaskManager*)((char*)(((CVehicle*)field_10)->m_driver)->m_intelligence + 4))->FindActiveTaskByType(824) && !((CTaskManager*)((char*)(((CVehicle*)field_10)->m_driver)->m_intelligence + 4))->FindActiveTaskByType(705) && !((CTaskManager*)((char*)(((CVehicle*)field_10)->m_driver)->m_intelligence + 4))->FindActiveTaskByType(826)) {
         CTaskSimpleCarSetPedOut out(field_10, Func_675820((CVehicle*)field_10, ((CVehicle*)field_10)->m_driver), true);
         out.field_11 = 1;
         out.ProcessPed(((CVehicle*)field_10)->m_driver);
@@ -873,7 +888,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     if (ped->IsPlayer() && field_10 && ((CVehicle*)field_10)->Func_70c4c0()) {
         CEventCopCarBeingStolen_66c ev;
         ev.Construct(ped, (CVehicle*)field_10);
-        GetEventGlobalGroup()->Add((CEvent *)(&ev), 0);
+        GetEventGlobalGroup()->Add((CEvent*)(&ev), 0);
         ev.Destruct();
     }
     return true;
@@ -904,17 +919,17 @@ void CTaskSimpleCarJumpOut::Func_671b90(void* p) {
     CPed* ped = (CPed*)p;
     int anim;
     switch (field_18) {
-    case 8:
-    case 9:
-        anim = 0x181;
-        break;
-    case 10:
-    case 11:
-        anim = 0x180;
-        break;
-    default:
-        anim = (intptr_t)p; // sic: uninitialised in the original (its argument slot is read)
-        break;
+        case 8:
+        case 9:
+            anim = 0x181;
+            break;
+        case 10:
+        case 11:
+            anim = 0x180;
+            break;
+        default:
+            anim = (intptr_t)p; // sic: uninitialised in the original (its argument slot is read)
+            break;
     }
     unsigned char g = *(unsigned char*)((char*)((CVehicle*)field_10)->m_pHandlingData + 0xde);
     int group = ((CAnimGroups_66c*)(gVehAnimGroups_cb9468_66c + g * 0x94))->Func_71e250(anim);
@@ -949,18 +964,18 @@ void CTaskSimpleCarJumpOut::Func_671b90(void* p) {
 // 0x673540
 CTask* CTaskSimpleCarJumpOut::Clone() { return new CTaskSimpleCarJumpOut(field_10, field_18, field_20); }
 
-struct CDamageManager_674 {                     // the vehicle's at +0x5a0 (unit_6f5000-ish, placeholder)
-    int Func_6f5550(int door);                  // 0x6f5550 door state
-    void Func_6f54e0(int door, int state);      // 0x6f54e0
+struct CDamageManager_674 {                // the vehicle's at +0x5a0 (unit_6f5000-ish, placeholder)
+    int Func_6f5550(int door);             // 0x6f5550 door state
+    void Func_6f54e0(int door, int state); // 0x6f54e0
 };
-float LimitAngle(float a);                  // 0x54ca40
-extern float gTimeStep;                      // 0xc0fd50 time step
-extern float g_8ba1b0_674;                      // 0x8ba1b0 0.7333
-extern double g_8b1420_674;                     // 0x8b1420 0.45
-extern double g_8a3ee0_674;                     // 0x8a3ee0 0.96
-extern float g_8a2b70_674;                      // 0x8a2b70 0.35
-extern float g_8b9c94_674;                      // 0x8b9c94 0.15
-extern double g_8a1fa8_674;                     // 0x8a1fa8 pi
+float LimitAngle(float a);  // 0x54ca40
+extern float gTimeStep;     // 0xc0fd50 time step
+extern float g_8ba1b0_674;  // 0x8ba1b0 0.7333
+extern double g_8b1420_674; // 0x8b1420 0.45
+extern double g_8a3ee0_674; // 0x8a3ee0 0.96
+extern float g_8a2b70_674;  // 0x8a2b70 0.35
+extern float g_8b9c94_674;  // 0x8b9c94 0.15
+extern double g_8a1fa8_674; // 0x8a1fa8 pi
 // the jump out: the ped's +0x4dc slides by the decaying start speed until the anim is far enough;
 // in the vehicle: the anim started (0x671b90), and past the anim time for the vehicle kind the ped is
 // set out (heading from the vehicle, flipped when upside down; its speed; an automobile's door one
@@ -972,8 +987,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     char* veh = (char*)field_10;
     CUnk_4d8050* a = field_c;
-    if (!a || (a->field_20 < g_8ba1b0_674 && (*(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2))
-        || (a->field_20 < g_8b1420_674 && *(int*)(veh + 0x590) == 0)) {
+    if (!a || (a->field_20 < g_8ba1b0_674 && (*(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2)) || (a->field_20 < g_8b1420_674 && *(int*)(veh + 0x590) == 0)) {
         float k = (float)pow(g_8a3ee0_674, (double)gTimeStep);
         field_14 = k * field_14;
         ped->field_4dc += field_14 * gTimeStep;
@@ -1057,19 +1071,24 @@ bool CTaskSimpleCarCloseDoorFromOutside::MakeAbortable(void* ped, int priority, 
 }
 
 // ---- car align / pick up bike / get in / set ped in as driver: slots outside their own rows ----
-struct CVehAnimGroup_66e { int Func_71e250(int animation); char d[0x94]; }; // 0x71e250 the anim's group
+struct CVehAnimGroup_66e {
+    int Func_71e250(int animation);
+    char d[0x94];
+}; // 0x71e250 the anim's group
 extern CVehAnimGroup_66e gVehAnimGroups_66e[]; // 0xcb9468 (index: handling +0xde)
-typedef void (*AnimCb_66e)(void*, void*); // the build's name resolver needs the callback type named
-struct CAnimAssoc_66e { void SetFinishCallback(AnimCb_66e cb, void* data); }; // 0x4d8e10
+typedef void (*AnimCb_66e)(void*, void*);      // the build's name resolver needs the callback type named
+struct CAnimAssoc_66e {
+    void SetFinishCallback(AnimCb_66e cb, void* data);
+}; // 0x4d8e10
 CAnimAssoc_66e* BlendAnimation_66e(void* clump, int group, int id, float delta); // 0x4de870
-CVector Func_674f20(CVehicle* veh, int door); // 0x674f20 the door's world position
-void AlignAnimFinished(void* assoc, void* task);  // 0x66adc0
-void PickUpAnimFinished(void* assoc, void* task); // 0x66b2f0
-void GetInAnimFinished(void* assoc, void* task);  // 0x66b830
-extern char gCheat_9e0c8c;       // 0x9e0c8c
-extern float g_9479ac_66e;    // 0x9479ac (0.01)
-extern float g_9479b0_66e;    // 0x9479b0 (10.0)
-extern float gTimeStep;   // 0xc0fd50
+CVector Func_674f20(CVehicle* veh, int door);                                    // 0x674f20 the door's world position
+void AlignAnimFinished(void* assoc, void* task);                                 // 0x66adc0
+void PickUpAnimFinished(void* assoc, void* task);                                // 0x66b2f0
+void GetInAnimFinished(void* assoc, void* task);                                 // 0x66b830
+extern char gCheat_9e0c8c;                                                       // 0x9e0c8c
+extern float g_9479ac_66e;                                                       // 0x9479ac (0.01)
+extern float g_9479b0_66e;                                                       // 0x9479b0 (10.0)
+extern float gTimeStep;                                                          // 0xc0fd50
 static inline int AnimGroup_66e(char* veh, int anim) {
     return gVehAnimGroups_66e[*(unsigned char*)(*(char**)(veh + 0x384) + 0xde)].Func_71e250(anim);
 }
@@ -1099,7 +1118,7 @@ void CTaskSimpleCarAlign::StartAnim_670300(CPed* ped) {
         anim = dz <= 4.4f ? 0x160 : 0x162;
     int group = AnimGroup_66e(((char*)field_10), anim);
     CAnimAssoc_66e* a = BlendAnimation_66e(ped->m_rwObject, group, anim, 4.0f);
-    (*(CAnimAssoc_66e **)&this->field_c) = a;
+    (*(CAnimAssoc_66e**)&this->field_c) = a;
     a->SetFinishCallback(AlignAnimFinished, this);
 }
 
@@ -1108,7 +1127,7 @@ void CTaskSimpleCarAlign::StartAnim_670300(CPed* ped) {
 // 0x6706d0
 void CTaskSimplePickUpBike::StartAnim_6706d0(CPed* ped) {
     CReferenced* veh = (CReferenced*)((char*)field_10);
-    float rz = ((*(CMatrix **)&veh->pad_11[3]))->right.z;
+    float rz = ((*(CMatrix**)&veh->pad_11[3]))->right.z;
     int anim;
     if (field_14 == 10 || field_14 == 0xb)
         anim = 0.0f < rz ? 0x15f : 0x161;
@@ -1126,12 +1145,12 @@ void CTaskSimplePickUpBike::StartAnim_6706d0(CPed* ped) {
 void CTaskSimpleCarGetIn::StartAnim_670c80(CPed* ped) {
     int anim;
     switch (field_1c) {
-    case 8: anim = 0x168; break;
-    case 9: anim = 0x16a; break;
-    case 10: anim = 0x167; break;
-    case 0xb: anim = 0x169; break;
-    case 0x12: anim = 0x16b; break;
-    default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
+        case 8: anim = 0x168; break;
+        case 9: anim = 0x16a; break;
+        case 10: anim = 0x167; break;
+        case 0xb: anim = 0x169; break;
+        case 0x12: anim = 0x16b; break;
+        default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
     }
     int group = AnimGroup_66e((char*)field_18, anim);
     if (group == 0x6b && field_1c == 10) {
@@ -1212,8 +1231,7 @@ bool CTaskSimpleCarGetIn::ProcessPed(void* p) {
     char* a = (char*)field_c;
     if (*(int*)(veh + 0x594) == 10 && a && (a[0x2e] & 1)) {
         short id = *(short*)(a + 0x2c);
-        if ((id == 0x167 || id == 0x168 || id == 0x169 || id == 0x16a)
-            && g_9479b0_66e / 30.0 < *(float*)(a + 0x20)) {
+        if ((id == 0x167 || id == 0x168 || id == 0x169 || id == 0x16a) && g_9479b0_66e / 30.0 < *(float*)(a + 0x20)) {
             float f = *(float*)(veh + 0x8c) * g_9479ac_66e * gTimeStep;
             CMatrix* m = *(CMatrix**)(veh + 0x14);
             CVector force;
@@ -1238,33 +1256,33 @@ bool CTaskSimpleCarGetIn::ProcessPed(void* p) {
 #include "AEAudioEntity.h"
 #include "Matrix.h"
 #include "BaseModelInfo.h"
-extern int gTimeMs;                         // 0xc0fd74
-extern CBaseModelInfo* gModelInfos_66c[];             // 0xb12818 (vehicle infos: +0x3c type, +0x5c seat data; ped infos: +0x14 col model)
-extern unsigned char gStreamingLoaded[][0x14]; // 0x95c8b0 (1: loaded)
-extern CPathFind gPaths;                    // 0x9e6a90
-extern CCamera gCamera;                     // 0xbfc448
-extern CMissionEntities gMissionEntities;   // 0xb081a8
-extern ObjectPool<char[0xa18]>* gVehiclePool; // 0xc018ac
-extern float gSeatOffset_ca6418[3];         // 0xca6418
-int rand_853e0c();                          // 0x853e0c rand
-unsigned char Func_674df0(CVehicle* veh, int door, bool b); // 0x674df0 the door's seat mask
-int Func_674d30(CVehicle* veh, int door, bool b);  // 0x674d30 the anim flags of a door
-bool Func_6754f0(CVehicle* veh, int door);         // 0x6754f0
-bool Func_676ba0(CVehicle* veh, int door, CVector* out); // 0x676ba0
-void JoinCarWithRoadSystem(CVehicle* v);           // 0x4314d0
-CVehicle* CreateCar_434170(int model, CVector pos, bool missionCleanup); // 0x434170
-void CleanUpThisVehicle(CVehicle* veh);            // 0x48bba0
-void RequestModel(int id, int flags);              // 0x408b00
+extern int gTimeMs;                                                                                           // 0xc0fd74
+extern CBaseModelInfo* gModelInfos_66c[];                                                                     // 0xb12818 (vehicle infos: +0x3c type, +0x5c seat data; ped infos: +0x14 col model)
+extern unsigned char gStreamingLoaded[][0x14];                                                                // 0x95c8b0 (1: loaded)
+extern CPathFind gPaths;                                                                                      // 0x9e6a90
+extern CCamera gCamera;                                                                                       // 0xbfc448
+extern CMissionEntities gMissionEntities;                                                                     // 0xb081a8
+extern ObjectPool<char[0xa18]>* gVehiclePool;                                                                 // 0xc018ac
+extern float gSeatOffset_ca6418[3];                                                                           // 0xca6418
+int rand_853e0c();                                                                                            // 0x853e0c rand
+unsigned char Func_674df0(CVehicle* veh, int door, bool b);                                                   // 0x674df0 the door's seat mask
+int Func_674d30(CVehicle* veh, int door, bool b);                                                             // 0x674d30 the anim flags of a door
+bool Func_6754f0(CVehicle* veh, int door);                                                                    // 0x6754f0
+bool Func_676ba0(CVehicle* veh, int door, CVector* out);                                                      // 0x676ba0
+void JoinCarWithRoadSystem(CVehicle* v);                                                                      // 0x4314d0
+CVehicle* CreateCar_434170(int model, CVector pos, bool missionCleanup);                                      // 0x434170
+void CleanUpThisVehicle(CVehicle* veh);                                                                       // 0x48bba0
+void RequestModel(int id, int flags);                                                                         // 0x408b00
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
-CUnk_4d8050* AddAnim_4ddc10(void* clump, int group, int id); // 0x4ddc10
-void SlowDragAnimFinished_66d250(void* assoc, CTaskSimpleCarSlowDragPedOut* t); // 0x66d250
-void FallOutAnimFinished_66e0b0(void* assoc, CTaskSimpleCarFallOut* t);        // 0x66e0b0
-void OpenDoorAnimFinished_66afb0(void* assoc, void* task);       // 0x66afb0
-void OpenLockedDoorAnimFinished_66b190(void* assoc, void* task); // 0x66b190
-void CloseDoorInAnimFinished_66b4a0(void* assoc, void* task);    // 0x66b4a0
-void CloseDoorOutAnimFinished_66b690(void* assoc, void* task);   // 0x66b690
-void ShuffleAnimFinished_66b9d0(void* assoc, void* task);        // 0x66b9d0
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                             // 0x54cae0
+CUnk_4d8050* AddAnim_4ddc10(void* clump, int group, int id);                                                  // 0x4ddc10
+void SlowDragAnimFinished_66d250(void* assoc, CTaskSimpleCarSlowDragPedOut* t);                               // 0x66d250
+void FallOutAnimFinished_66e0b0(void* assoc, CTaskSimpleCarFallOut* t);                                       // 0x66e0b0
+void OpenDoorAnimFinished_66afb0(void* assoc, void* task);                                                    // 0x66afb0
+void OpenLockedDoorAnimFinished_66b190(void* assoc, void* task);                                              // 0x66b190
+void CloseDoorInAnimFinished_66b4a0(void* assoc, void* task);                                                 // 0x66b4a0
+void CloseDoorOutAnimFinished_66b690(void* assoc, void* task);                                                // 0x66b690
+void ShuffleAnimFinished_66b9d0(void* assoc, void* task);                                                     // 0x66b9d0
 
 static inline CVehicleAnimGroup* VehAnimGroup_66c(void* veh) {
     return &gVehicleAnimGroups[((CVehicle*)veh)->m_pHandlingData[0xde]];
@@ -1331,24 +1349,24 @@ void CTaskSimpleCarGetOut::GetAnimIds_66c3f0(int* group, int* anim) {
     }
     if (field_10) {
         switch (field_18) {
-        case 10:
-        case 11:
-            *anim = 0x6c;
-            *group = 0;
-            return;
-        case 8:
-        case 9:
-            *anim = 0x6d;
-            break;
+            case 10:
+            case 11:
+                *anim = 0x6c;
+                *group = 0;
+                return;
+            case 8:
+            case 9:
+                *anim = 0x6d;
+                break;
         }
         *group = 0;
         return;
     }
     switch (field_18) {
-    case 10: *anim = 0x175; break;
-    case 11: *anim = 0x177; break;
-    case 8: *anim = 0x176; break;
-    case 9: *anim = 0x178; break;
+        case 10: *anim = 0x175; break;
+        case 11: *anim = 0x177; break;
+        case 8: *anim = 0x176; break;
+        case 9: *anim = 0x178; break;
     }
     *group = VehAnimGroup_66c(field_14)->Func_71e250(*anim);
 }
@@ -1384,7 +1402,7 @@ bool CTaskSimpleCarGetOut::ProcessPed(void* p) {
         int anim, group;
         GetAnimIds_66c3f0(&group, &anim);
         // slot 28's last argument is a float; Vehicle.h declares it int
-        typedef void (__thiscall *Vfunc28Float)(CReferenced*, CPed*, int, int, int, float);
+        typedef void(__thiscall * Vfunc28Float)(CReferenced*, CPed*, int, int, int, float);
         ((Vfunc28Float)(*(void***)field_14)[28])(field_14, ped, field_18, group, field_c->field_2c, field_c->field_20);
     }
     return false;
@@ -1400,8 +1418,7 @@ bool CTaskSimpleCarJumpOut::MakeAbortable(void* p, int priority, void* e) {
         return true;
     }
     CEvent* ev = (CEvent*)e;
-    if (priority == 1 && ev && (ev->GetEventType() == 0x21 || ev->GetEventType() == 0x42)
-        && field_c && !(((CPed*)p)->field_46c & 0x100)) {
+    if (priority == 1 && ev && (ev->GetEventType() == 0x21 || ev->GetEventType() == 0x42) && field_c && !(((CPed*)p)->field_46c & 0x100)) {
         field_c->field_1c = -2.0f;
         field_8 = 1;
         return true;
@@ -1448,9 +1465,11 @@ bool CTaskSimpleCarForcePedOut::ProcessPed(void* p) {
 // 0x66d1d0
 void CTaskSimpleCarSlowDragPedOut::GetAnimIds_66d1d0(int* group, int* anim) {
     switch (field_14) {
-    case 8: case 9: *anim = 0x16d; break;
-    case 10: case 11: *anim = 0x16c; break;
-    case 0x12: *anim = 0x16e; break;
+        case 8:
+        case 9: *anim = 0x16d; break;
+        case 10:
+        case 11: *anim = 0x16c; break;
+        case 0x12: *anim = 0x16e; break;
     }
     *group = VehAnimGroup_66c((void*)field_10)->Func_71e250(*anim);
 }
@@ -1486,8 +1505,10 @@ CTaskSimpleCarSlowBeDraggedOut::CTaskSimpleCarSlowBeDraggedOut(CReferenced* veh,
 // 0x66d400
 void CTaskSimpleCarSlowBeDraggedOut::GetAnimIds_66d400(int* group, int* anim) {
     switch (field_14) {
-    case 10: case 11: *anim = 0x17a; break;
-    case 8: case 9: *anim = 0x17b; break;
+        case 10:
+        case 11: *anim = 0x17a; break;
+        case 8:
+        case 9: *anim = 0x17b; break;
     }
     *group = VehAnimGroup_66c(field_10)->Func_71e250(*anim);
 }
@@ -1544,24 +1565,24 @@ __declspec(noinline) void CTaskComplexCarSlowBeDraggedOut::Func_66d6d0(CPed* ped
 // 0x66d860
 void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask_66d860(int type, CPed* ped) {
     switch (type) {
-    case 0x2c0: {
-        int g = ((CVehicle*)field_c)->m_pHandlingData[0xde] + 0x58;
-        if (g == 0x67)
-            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 8, 0, 0, 1);
-        if (g == 0x70)
-            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 10, 0, 0, 1);
-        if (field_10 == 8 && g == 0x68)
-            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 8, 0, 0, 1);
-        return 0;
-    }
-    case 0xce:
-        return new CTaskComplexGetUpAndStandStill;
-    case 0x330:
-        return new CTaskSimpleCarSetPedOut((CReferenced*)ped->field_58c, field_10, true);
-    case 0x337:
-        return new CTaskComplexCarSlowBeDraggedOut(field_c, field_10, 0);
-    case 0x516:
-        return 0;
+        case 0x2c0: {
+            int g = ((CVehicle*)field_c)->m_pHandlingData[0xde] + 0x58;
+            if (g == 0x67)
+                return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 8, 0, 0, 1);
+            if (g == 0x70)
+                return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 10, 0, 0, 1);
+            if (field_10 == 8 && g == 0x68)
+                return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 8, 0, 0, 1);
+            return 0;
+        }
+        case 0xce:
+            return new CTaskComplexGetUpAndStandStill;
+        case 0x330:
+            return new CTaskSimpleCarSetPedOut((CReferenced*)ped->field_58c, field_10, true);
+        case 0x337:
+            return new CTaskComplexCarSlowBeDraggedOut(field_c, field_10, 0);
+        case 0x516:
+            return 0;
     }
     return 0;
 }
@@ -1571,21 +1592,21 @@ void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask_66d860(int type, 
 void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
     switch (m_pSubTask->GetTaskType()) {
-    case 0x2c0:
-        return 0;
-    case 0xce:
-        ped->IsPlayer();
-        return 0;
-    case 0x330:
-        return 0;
-    case 0x337:
-        if (ped->IsAlive() && 0.0f < ped->field_540)
-            return new CTaskComplexGetUpAndStandStill;
-        {
-            CEventDeath ev(false);
-            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
-        }
-        return 0;
+        case 0x2c0:
+            return 0;
+        case 0xce:
+            ped->IsPlayer();
+            return 0;
+        case 0x330:
+            return 0;
+        case 0x337:
+            if (ped->IsAlive() && 0.0f < ped->field_540)
+                return new CTaskComplexGetUpAndStandStill;
+            {
+                CEventDeath ev(false);
+                ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+            }
+            return 0;
     }
     return 0;
 }
@@ -1608,18 +1629,25 @@ void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateFirstSubTask(void* p) {
             return CreateSubTask_66d860(0x2c0, ped);
     }
     switch (veh->m_pHandlingData[0xde]) {
-    case 0: case 13: case 14: case 18: case 19: case 22: case 23: case 28:
-        if (field_10 == 10)
-            ped->m_audio.Func_4ed9e0(0x45, 0.0f, 1.0f, 0, 0, 0, 0);
-        else if (field_10 == 8)
-            ped->m_audio.Func_4ed9e0(0x46, 0.0f, 1.0f, 0, 0, 0, 0);
-        break;
-    case 1:
-        ped->m_audio.Func_4ed9e0(0x47, 0.0f, 1.0f, 0, 0, 0, 0);
-        break;
-    case 17:
-        ped->m_audio.Func_4ed9e0(0x49, 0.0f, 1.0f, 0, 0, 0, 0);
-        break;
+        case 0:
+        case 13:
+        case 14:
+        case 18:
+        case 19:
+        case 22:
+        case 23:
+        case 28:
+            if (field_10 == 10)
+                ped->m_audio.Func_4ed9e0(0x45, 0.0f, 1.0f, 0, 0, 0, 0);
+            else if (field_10 == 8)
+                ped->m_audio.Func_4ed9e0(0x46, 0.0f, 1.0f, 0, 0, 0, 0);
+            break;
+        case 1:
+            ped->m_audio.Func_4ed9e0(0x47, 0.0f, 1.0f, 0, 0, 0, 0);
+            break;
+        case 17:
+            ped->m_audio.Func_4ed9e0(0x49, 0.0f, 1.0f, 0, 0, 0, 0);
+            break;
     }
     return new CTaskComplexCarSlowBeDraggedOut(field_c, field_10, 0);
 }
@@ -1836,9 +1864,9 @@ bool Func_66e9c0(CPed* ped, CPed* other, CVehicle* veh, int a) {
 }
 
 // ---- Vfunc7 of the drag / fall-out family ----
-extern double g_8a33c8_674;                     // 0x8a33c8 1.7
-extern float g_8a2444_674;                      // 0x8a2444 1000.0
-typedef void (__thiscall *Vfunc28Float_674)(CReferenced*, CPed*, int, int, int, float);
+extern double g_8a33c8_674; // 0x8a33c8 1.7
+extern float g_8a2444_674;  // 0x8a2444 1000.0
+typedef void(__thiscall* Vfunc28Float_674)(CReferenced*, CPed*, int, int, int, float);
 
 // the ped dragged out says its line (by the vehicle's sound category; the order of the two tries is
 // random) unless the vehicle is of type 0xf / 0x18 (or 0x10 at the door 8); then the vehicle's door
@@ -1917,7 +1945,7 @@ bool CTaskSimpleCarSlowBeDraggedOut::ProcessPed(void* p) {
     return true;
 }
 
-extern float g_8a2444_66c;                  // 0x8a2444 the blend delta (float)
+extern float g_8a2444_66c; // 0x8a2444 the blend delta (float)
 
 // 0x672e50
 void CTaskSimpleCarFallOut::StartAnim_672e50(CPed* ped) {
@@ -1963,11 +1991,11 @@ void CTaskSimpleCarGetOut::StartAnim_671a10(CPed* ped) {
     a->Func_4d8e10((intptr_t)Func_66c530, (intptr_t)this);
 }
 
-extern float g_8a24c8_672;                      // 0x8a24c8 100.0
-extern float g_8a1e10_672;                      // 0x8a1e10 0.3
-extern float g_8a23c0_673;                      // 0x8a23c0 999999.875
-extern float g_8a1d44_673;                      // 0x8a1d44 3.0
-extern float g_8a251c_673;                      // 0x8a251c 8.0
+extern float g_8a24c8_672; // 0x8a24c8 100.0
+extern float g_8a1e10_672; // 0x8a1e10 0.3
+extern float g_8a23c0_673; // 0x8a23c0 999999.875
+extern float g_8a1d44_673; // 0x8a1d44 3.0
+extern float g_8a251c_673; // 0x8a251c 8.0
 
 // the nearest path node's position to the task's where; none: wait out a 2 s timer (+0x28) and
 // finish; else, unless the node is in sight of the camera / the ped, or nothing is near it, the
@@ -2001,7 +2029,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(void* p) {
         if (gCamera.IsSphereVisible(&field_1c, g_8a1d44_673))
             return true;
         if (gCamera.IsSphereVisible(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement,
-                                    *(float*)((*(char **)&gModelInfos_66c[ped->m_modelIndex]->m_pColModel) + 0x24)))
+                                    *(float*)((*(char**)&gModelInfos_66c[ped->m_modelIndex]->m_pColModel) + 0x24)))
             return true;
         if (!Func_624980(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, g_8a1d44_673, -1, 0, true, true, true))
             return true;
@@ -2208,7 +2236,7 @@ CTask* CTaskSimpleWaitUntilPedIsInCar::Clone() { return new CTaskSimpleWaitUntil
 
 extern float g_8a2478; // 0x8a2478
 // vtable slot 28 takes a float last (as in TaskSimpleCarOpenDoorFromOutside.cpp)
-typedef void (__thiscall *Vfunc28Float_670420)(CReferenced*, void*, int, int, int, float);
+typedef void(__thiscall* Vfunc28Float_670420)(CReferenced*, void*, int, int, int, float);
 // 0x670420
 bool CTaskSimpleCarOpenDoorFromOutside::MakeAbortable(void* a, int b, void* c) {
     if (b == 2) {
@@ -2236,11 +2264,11 @@ extern float gDraft__DAT_008a24b8; // 0x8a24b8
 void CTaskSimpleCarOpenDoorFromOutside::StartAnim_6704b0(CPed* ped) {
     int anim;
     switch (field_14) {
-    case 10: anim = 0x163; break;
-    case 0xb: anim = 0x165; break;
-    case 8: anim = 0x164; break;
-    case 9: anim = 0x166; break;
-    default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
+        case 10: anim = 0x163; break;
+        case 0xb: anim = 0x165; break;
+        case 8: anim = 0x164; break;
+        case 9: anim = 0x166; break;
+        default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
     }
     int group = AnimGroup_66e((char*)field_10, anim);
     CUnk_4d8050* a = Func_4de870(ped->m_rwObject, group, anim, gDraft__DAT_008a24b8);
@@ -2275,7 +2303,7 @@ unsigned int CTaskSimpleCarCloseDoorFromInside::Func_6707f0(int a2, int a3) {
         if (field_10) {
             int self = (intptr_t)this;
             GetAnimIds_66b420((int*)&self, &a3);
-            typedef int (__thiscall *Slot70)(void*, int, int, int, int);
+            typedef int(__thiscall * Slot70)(void*, int, int, int, int);
             eax = (*(Slot70*)(*(int*)field_10 + 0x70))(field_10, a2, field_14, self, 0x3f800000);
         }
     }
@@ -2287,11 +2315,11 @@ unsigned int CTaskSimpleCarCloseDoorFromInside::Func_6707f0(int a2, int a3) {
 void CTaskSimpleCarCloseDoorFromInside::StartAnim_670850(CPed* ped) {
     int anim;
     switch (field_14) {
-    case 10: anim = 0x16f; break;
-    case 0xb: anim = 0x171; break;
-    case 8: anim = 0x170; break;
-    case 9: anim = 0x172; break;
-    default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
+        case 10: anim = 0x16f; break;
+        case 0xb: anim = 0x171; break;
+        case 8: anim = 0x170; break;
+        case 9: anim = 0x172; break;
+        default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
     }
     int group = AnimGroup_66e((char*)field_10, anim);
     CUnk_4d8050* a = Func_4de870(ped->m_rwObject, group, anim, g_8a2444_674);
@@ -2301,7 +2329,9 @@ void CTaskSimpleCarCloseDoorFromInside::StartAnim_670850(CPed* ped) {
 
 // the deleting dtors, raw views like the ctors: the class dtor (0x66b580 / 0x66b8e0, own units), then delete
 // if flag bit 0 is set
-struct CTaskSimpleCarCloseDoorFromOutsideDel_66c : CTaskSimpleCarCloseDoorFromOutside { void* Delete_6708f0(unsigned flags); };
+struct CTaskSimpleCarCloseDoorFromOutsideDel_66c : CTaskSimpleCarCloseDoorFromOutside {
+    void* Delete_6708f0(unsigned flags);
+};
 // 0x6708f0
 void* CTaskSimpleCarCloseDoorFromOutsideDel_66c::Delete_6708f0(unsigned flags) {
     this->CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside();
@@ -2313,11 +2343,11 @@ void* CTaskSimpleCarCloseDoorFromOutsideDel_66c::Delete_6708f0(unsigned flags) {
 // 0x6709e0
 void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     char* p = (char*)ped;
-    char* src = (*(char **)&ped->m_matrix) ? (*(char **)&ped->m_matrix) + 0x30 : p + 4;
+    char* src = (*(char**)&ped->m_matrix) ? (*(char**)&ped->m_matrix) + 0x30 : p + 4;
     float zOld = ((float*)src)[2];
     CVector pos = *(CVector*)src;
     Func_624a40(&pos);
-    src = (*(char **)&ped->m_matrix) ? (*(char **)&ped->m_matrix) + 0x30 : p + 4;
+    src = (*(char**)&ped->m_matrix) ? (*(char**)&ped->m_matrix) + 0x30 : p + 4;
     float zNow = (float)(((float*)src)[2] - gConst_8a1dc0_d);
     if (zOld < zNow) {
         field_8 = 1;
@@ -2334,7 +2364,8 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     *(float*)(veh + 0x58) += inc;
     if (ped->IsPlayer()) {
         int sel = ped->m_pedType;
-        char* padp = sel == 0 ? GetPad(0) : sel == 1 ? GetPad(1) : p; // sic: draft, the asm reuses the parameter slot here
+        char* padp = sel == 0 ? GetPad(0) : sel == 1 ? GetPad(1)
+                                                     : p; // sic: draft, the asm reuses the parameter slot here
         short* pad = (short*)padp;
         unsigned char flagB = 0;
         if (*(int*)(veh + 0x590) == 0 && ((CDoorsStatus_66c*)(veh + 0x5a0))->Func_6f55c0() >= 0xe1)
@@ -2360,7 +2391,9 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     assoc->Func_4d8e10((void*)Func_66b690, (intptr_t)this);
 }
 
-struct CTaskSimpleCarShuffleDel_66c : CTaskSimpleCarShuffle { void* Delete_670d80(unsigned flags); };
+struct CTaskSimpleCarShuffleDel_66c : CTaskSimpleCarShuffle {
+    void* Delete_670d80(unsigned flags);
+};
 // 0x670d80
 void* CTaskSimpleCarShuffleDel_66c::Delete_670d80(unsigned flags) {
     this->CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle();
@@ -2369,7 +2402,7 @@ void* CTaskSimpleCarShuffleDel_66c::Delete_670d80(unsigned flags) {
     return this;
 }
 
-extern float g_8a2444; // 0x8a2444 blend time for the door anim
+extern float g_8a2444;          // 0x8a2444 blend time for the door anim
 void Func_66b9d0(void*, void*); // 0x66b9d0 anim finish callback
 // 0x670e00
 void CTaskSimpleCarShuffle::StartAnim_670e00(CPed* ped) {
@@ -2379,7 +2412,9 @@ void CTaskSimpleCarShuffle::StartAnim_670e00(CPed* ped) {
     ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)Func_66b9d0, (intptr_t)this);
 }
 
-struct CTaskSimpleCarWaitForDoorNotToBeInUseDel_66c : CTaskSimpleCarWaitForDoorNotToBeInUse { void* Delete_670ed0(unsigned flags); };
+struct CTaskSimpleCarWaitForDoorNotToBeInUseDel_66c : CTaskSimpleCarWaitForDoorNotToBeInUse {
+    void* Delete_670ed0(unsigned flags);
+};
 // 0x670ed0
 void* CTaskSimpleCarWaitForDoorNotToBeInUseDel_66c::Delete_670ed0(unsigned flags) {
     this->CTaskSimpleCarWaitForDoorNotToBeInUse::~CTaskSimpleCarWaitForDoorNotToBeInUse();
@@ -2387,7 +2422,6 @@ void* CTaskSimpleCarWaitForDoorNotToBeInUseDel_66c::Delete_670ed0(unsigned flags
         CTask::operator delete(this);
     return this;
 }
-
 
 // 0x671990 target: ??_GCTaskSimpleCarGetOut@@UAEPAXI@Z
 
@@ -2410,11 +2444,18 @@ bool CTaskSimpleCarSlowDragPedOut::MakeAbortable(void* a, int b, void* c) {
 void CTaskSimpleCarSlowDragPedOut::StartAnim_671df0(CPed* ped) {
     int anim;
     switch (field_14) {
-    case 10: case 0xb: anim = 0x16c; break;
-    case 8: case 9: anim = 0x16d; break;
-    case 0x12: anim = 0x16e; break;
-    case 0xc: case 0xd: case 0xe: case 0xf: case 0x10: case 0x11:
-    default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
+        case 10:
+        case 0xb: anim = 0x16c; break;
+        case 8:
+        case 9: anim = 0x16d; break;
+        case 0x12: anim = 0x16e; break;
+        case 0xc:
+        case 0xd:
+        case 0xe:
+        case 0xf:
+        case 0x10:
+        case 0x11:
+        default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
     }
     int group = AnimGroup_66e((char*)field_10, anim);
     CUnk_4d8050* assoc = Func_4de870(ped->m_rwObject, group, anim, g_8a2444_674);
@@ -2467,9 +2508,11 @@ void CTaskSimpleCarSlowBeDraggedOut::StartAnim_672040(CPed* ped) {
     Func_675dc0(ped);
     int anim;
     switch (field_14) {
-    case 10: case 11: anim = 0x17a; break;
-    case 8: case 9: anim = 0x17b; break;
-    default: anim = (intptr_t)ped; // sic: the asm falls back to the ped pointer as the anim id
+        case 10:
+        case 11: anim = 0x17a; break;
+        case 8:
+        case 9: anim = 0x17b; break;
+        default: anim = (intptr_t)ped; // sic: the asm falls back to the ped pointer as the anim id
     }
     int group = VehAnimGroup_66c(field_10)->Func_71e250(anim);
     field_c = Func_4de870(ped->m_rwObject, group, anim, 1000.0f);
@@ -2501,10 +2544,10 @@ bool CTaskComplexCarSlowBeDraggedOut::MakeAbortable(void* a, int b, void* c) {
 // 0x672630
 void* CTaskComplexCarSlowBeDraggedOut::CreateSubTask_672630(int type) {
     switch (type) {
-    case 0x330: return new CTaskSimpleCarSetPedOut(field_c, field_10, field_14 == 0);
-    case 0x335: return new CTaskSimpleCarSlowBeDraggedOut(field_c, field_10, (CUnk_6749a5*)field_18, field_14);
-    case 0x336: return new CTaskSimpleCarSetPedSlowDraggedOut(field_c, field_10);
-    case 0x342: return new CTaskSimpleCarFallOut(field_c, field_10, (CUnk_6749a5*)field_18);
+        case 0x330: return new CTaskSimpleCarSetPedOut(field_c, field_10, field_14 == 0);
+        case 0x335: return new CTaskSimpleCarSlowBeDraggedOut(field_c, field_10, (CUnk_6749a5*)field_18, field_14);
+        case 0x336: return new CTaskSimpleCarSetPedSlowDraggedOut(field_c, field_10);
+        case 0x342: return new CTaskSimpleCarFallOut(field_c, field_10, (CUnk_6749a5*)field_18);
     }
     return 0;
 }
@@ -2515,13 +2558,13 @@ void* CTaskComplexCarSlowBeDraggedOut::CreateNextSubTask(void* p) {
     if (!((ped->field_46c & 0x100) && ped->field_58c))
         return 0;
     switch (m_pSubTask->GetTaskType()) {
-    case 0x330:
-    case 0x336:
-        break;
-    case 0x335:
-        return CreateSubTask_672630(0x336);
-    case 0x342:
-        return new CTaskSimpleCarSetPedOut(field_c, field_10, field_14 == 0);
+        case 0x330:
+        case 0x336:
+            break;
+        case 0x335:
+            return CreateSubTask_672630(0x336);
+        case 0x342:
+            return new CTaskSimpleCarSetPedOut(field_c, field_10, field_14 == 0);
     }
     return 0;
 }

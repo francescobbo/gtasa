@@ -2,26 +2,26 @@
 // Names follow the reference transmission; layout is corroborated by v3.0 InitGears/CalcGear
 // and the vehicle-audio consumers. No constructors/default initialisation are introduced.
 struct tTransmissionGear {
-    float MaxVelocity; // +0x0
-    float ChangeUpVelocity; // +0x4
+    float MaxVelocity;        // +0x0
+    float ChangeUpVelocity;   // +0x4
     float ChangeDownVelocity; // +0x8
 };
 typedef char tTransmissionGear_size_check[sizeof(tTransmissionGear) == 0xc || sizeof(void*) != 4 ? 1 : -1];
 class CTransmission {
 public:
-    tTransmissionGear m_aGears[6]; // +0x0, reverse then forward gears
-    unsigned char m_nDriveType; // +0x48 F/R/4
-    unsigned char m_nEngineType; // +0x49 P/D/E
+    tTransmissionGear m_aGears[6];  // +0x0, reverse then forward gears
+    unsigned char m_nDriveType;     // +0x48 F/R/4
+    unsigned char m_nEngineType;    // +0x49 P/D/E
     unsigned char m_nNumberOfGears; // +0x4a
     char pad_4b;
-    unsigned m_handlingFlags; // +0x4c
-    float m_EngineAcceleration; // +0x50
-    float m_EngineInertia; // +0x54
-    float m_MaxVelocity; // +0x58
-    float m_MaxFlatVelocity; // +0x5c
-    float m_MaxReverseVelocity; // +0x60
-    float m_Velocity; // +0x64
-    void InitGears(); // 0x70a230
+    unsigned m_handlingFlags;                        // +0x4c
+    float m_EngineAcceleration;                      // +0x50
+    float m_EngineInertia;                           // +0x54
+    float m_MaxVelocity;                             // +0x58
+    float m_MaxFlatVelocity;                         // +0x5c
+    float m_MaxReverseVelocity;                      // +0x60
+    float m_Velocity;                                // +0x64
+    void InitGears();                                // 0x70a230
     void CalcGear(float speed, unsigned char& gear); // 0x70a320
     float CalcDriveAcceleration(float* gas, unsigned char* gear, float* gearTimer, float* speed,
                                 float* shiftProgress, float* shiftDamping, unsigned char driveWheels,

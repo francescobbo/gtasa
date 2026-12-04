@@ -24,12 +24,12 @@ struct CColData_548 {
     unsigned CountShadowVertices(); // 0x5475b0
     short numSpheres, numBoxes, numFaces;
     unsigned char numLines, flags;
-    char* arrays[5];     // +0x8 spheres, boxes, lines, vertices, faces
-    void* planes;        // +0x1c
-    int   numShadowFaces;    // +0x20
-    int   numShadowVertices; // +0x24
-    char* shadowVertices;    // +0x28
-    char* shadowFaces;       // +0x2c
+    char* arrays[5];       // +0x8 spheres, boxes, lines, vertices, faces
+    void* planes;          // +0x1c
+    int numShadowFaces;    // +0x20
+    int numShadowVertices; // +0x24
+    char* shadowVertices;  // +0x28
+    char* shadowFaces;     // +0x2c
 };
 void* RwMalloc(size_t size, int hint); // 0x778660
 static char* RebaseCol_548(char* data, int off, int base) { return off ? data + off + base : 0; }
@@ -104,28 +104,36 @@ void LoadCollisionModelVer4(const char* buf, int size, char* col, const char*) {
     LoadColVer234_548(buf, size, col, 0x5c, 4);
 }
 
-
 // 0x547ca0
 void LoadCollisionModelVer3(const char* buf, int size, char* col, const char*) {
     LoadColVer234_548(buf, size, col, 0x58, 3);
 }
-
 
 // 0x547e90
 void LoadCollisionModelVer2(const char* buf, int size, char* col, const char*) {
     LoadColVer234_548(buf, size, col, 0x4c, 2);
 }
 
-
 // IPL instance (CFileObjectInstance): position, rotation quaternion, model, area / flags, lod index
-struct CFileObjectInstance_548 { float pos[3]; float rot[4]; int model; unsigned flags; int lod; };
-struct CModelVirt_548 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual char GetModelType(); };
-bool  IsGlassModel(void* e);    // 0x46f6c0
-void  SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)
-CRect* GetColDef_41b590(int slot);    // 0x41b590
-extern CBaseModelInfo* gModelInfos[20000];     // 0xb12818
-extern unsigned short gModelId_93ff3c;      // 0x93ff3c
+struct CFileObjectInstance_548 {
+    float pos[3];
+    float rot[4];
+    int model;
+    unsigned flags;
+    int lod;
+};
+struct CModelVirt_548 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual char GetModelType();
+};
+bool IsGlassModel(void* e);                   // 0x46f6c0
+void SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)
+CRect* GetColDef_41b590(int slot);            // 0x41b590
+extern CBaseModelInfo* gModelInfos[20000];    // 0xb12818
+extern unsigned short gModelId_93ff3c;        // 0x93ff3c
 static inline float* GetPosition_548(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
 }
@@ -184,7 +192,7 @@ placed:
     if (f & 0x800) e->m_flags |= 0x40000000;
     if (f & 0x1000) e->m_flags |= 0x80000000;
     if (f & 0x100) e->m_flags |= 0x20000000;
-    ((char*)e)[0x2f] = (char)f; // top byte of field_2c
+    ((char*)e)[0x2f] = (char)f;     // top byte of field_2c
     e->m_lod = (CEntity*)inst->lod; // the lod index; resolved to a pointer later
     if ((unsigned)inst->model == gModelId_93ff3c) {
         if (!e->m_matrix) {

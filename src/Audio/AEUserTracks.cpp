@@ -27,19 +27,15 @@
 #include "Vehicle.h"
 #include "UserTrackVector.h"
 
-
-
-
-
 // Helpers emitted with user-track pointer vectors. Names describe operations, not recovered template spellings.
 typedef char CUserTracks_size_check[sizeof(CUserTracks) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 typedef char CUserTrackEntryVector_size_check[sizeof(CUserTrackEntryVector) == 0xc || sizeof(void*) != 4 ? 1 : -1];
 
 class CUserTrackPointerAllocator {
 public:
-    void Deallocate(UserTrackEntry** address, int count); // 0x4ff880
-    UserTrackEntry** ConstructElement(UserTrackEntry** destination, UserTrackEntry* const* source); // 0x4ff950
-    UserTrackEntry** CopyElement(UserTrackEntry** destination, UserTrackEntry* const* source); // 0x4ffd40
+    void Deallocate(UserTrackEntry** address, int count);                                                       // 0x4ff880
+    UserTrackEntry** ConstructElement(UserTrackEntry** destination, UserTrackEntry* const* source);             // 0x4ff950
+    UserTrackEntry** CopyElement(UserTrackEntry** destination, UserTrackEntry* const* source);                  // 0x4ffd40
     UserTrackEntry** MoveElements(UserTrackEntry** first, UserTrackEntry** last, UserTrackEntry** destination); // 0x4ffdd0
 };
 // 0x4ffc80
@@ -53,17 +49,18 @@ unsigned CUserTrackEntryVector::GrowCapacity(unsigned count) {
 }
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-void  SetUserFilesWorkDir();                        // 0x548800
-void* RwMalloc(unsigned size, int hint);            // 0x778660
-bool  InitLibrary_512720();                                // 0x512720: WMA decoder library loads
-bool  InitLibrary();                                // 0x4f2fb0: QuickTime starts
-
+void SetUserFilesWorkDir();              // 0x548800
+void* RwMalloc(unsigned size, int hint); // 0x778660
+bool InitLibrary_512720();               // 0x512720: WMA decoder library loads
+bool InitLibrary();                      // 0x4f2fb0: QuickTime starts
 
 // 0x4ff2e0
 const char* Func_4ff2e0(const char* text, int character) { return strrchr(text, character); }
 
 extern char g_vt_bad_alloc_8ab3a0[]; // 0x8ab3a0, imported std::bad_alloc vtable
-struct CExceptionCtor_85633a { void Func_85633a(const char* const& message); }; // 0x85633a
+struct CExceptionCtor_85633a {
+    void Func_85633a(const char* const& message);
+}; // 0x85633a
 
 // 0x4ff2f0 target: ?Func_4ff2f0@@YIPAVbad_alloc@std@@PAV12@HPBD@Z
 std::bad_alloc* __fastcall Func_4ff2f0(std::bad_alloc* self, int /*edx*/, const char* message) {
@@ -88,7 +85,7 @@ int Func_4ff350(int a0, int a1) { return a1; }
 void CUserTracks::SetScanState(int a0) { m_scanState = a0; }
 
 // sa-utrax.dat in the user files folder: 12-byte entries
-void ShutDownWma_4ff(); // 0x5127a0
+void ShutDownWma_4ff();       // 0x5127a0
 void ShutDownQuickTime_4ff(); // 0x4f2b10
 
 // 0x4ff3d0
@@ -135,7 +132,7 @@ void* Func_852ef2(unsigned int sz); // 0x852ef2
 // The original calls these two as CUserTracks members (thiscall, ecx = this, ignored by the callee: `ret 4`).
 struct UserTrackThisCalls {
     char* ResolveShortcut(const char* path); // 0x4ff520
-    int GetDecoder(const char* path); // 0x4ff610
+    int GetDecoder(const char* path);        // 0x4ff610
 };
 // 0x4ff520
 char* UserTrackThisCalls::ResolveShortcut(const char* path) {
@@ -259,7 +256,9 @@ void* Func_4ff8c0(unsigned int count) {
     return p;
 }
 
-struct CExceptionCopy_856442 { void Func_856442(const std::bad_alloc* other); }; // 0x856442
+struct CExceptionCopy_856442 {
+    void Func_856442(const std::bad_alloc* other);
+}; // 0x856442
 
 // 0x4ff920
 std::bad_alloc* __fastcall Func_4ff920(std::bad_alloc* self, int, const std::bad_alloc* other) {
@@ -297,14 +296,19 @@ int* Func_4ff9a0(int* p0, int* p1) {
 }
 
 // 0x4ff9d0
-UserTrackEntry** Func_4ff9d0(UserTrackEntry** p0, UserTrackEntry** p1, UserTrackEntry** a2) { int n = p1 - p0; return (UserTrackEntry**)memmove(a2, p0, n * sizeof(UserTrackEntry*)) + n; }
+UserTrackEntry** Func_4ff9d0(UserTrackEntry** p0, UserTrackEntry** p1, UserTrackEntry** a2) {
+    int n = p1 - p0;
+    return (UserTrackEntry**)memmove(a2, p0, n * sizeof(UserTrackEntry*)) + n;
+}
 
 // 0x4ffa00
 bool CUserTracks::Initialise() {
     unsigned char ok = LoadUserTracks();
     field_19 = ok;
     field_18 = ok;
-    struct { int v; } zero = {};
+    struct {
+        int v;
+    } zero = {};
     *(int*)this = zero.v; // field_0..m_bWMAAvailable cleared in one dword store
     m_bQTAvailable = 0;
     field_1 = 1;
@@ -329,26 +333,26 @@ CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
             if (((const UserTrackEntry*)m_pTracks)[track].decoder == 4) {
                 decoder = new CAEQTDecoder(file, track);
             } else {
-            CAEDataStream* stream = new CAEDataStream(track, file, 0, 0, false);
-            if (stream) {
-                SetUserFilesWorkDir();
-                bool ready = stream->Initialise();
-                SetWorkDir("");
-                if (!ready) {
-                    stream->~CAEDataStream();
-                    operator delete(stream);
-                    return 0;
-                }
-                switch (((const UserTrackEntry*)m_pTracks)[track].decoder) {
-                case 1: decoder = new CAEVorbisDecoder(stream, true); break;
-                case 2: decoder = new CAEWaveDecoder(stream); break;
-                case 3: decoder = new CAEWMADecoder(stream); break;
-                }
-                if (!decoder) {
-                    stream->~CAEDataStream();
-                    operator delete(stream);
-                }
-            } else return 0;
+                CAEDataStream* stream = new CAEDataStream(track, file, 0, 0, false);
+                if (stream) {
+                    SetUserFilesWorkDir();
+                    bool ready = stream->Initialise();
+                    SetWorkDir("");
+                    if (!ready) {
+                        stream->~CAEDataStream();
+                        operator delete(stream);
+                        return 0;
+                    }
+                    switch (((const UserTrackEntry*)m_pTracks)[track].decoder) {
+                        case 1: decoder = new CAEVorbisDecoder(stream, true); break;
+                        case 2: decoder = new CAEWaveDecoder(stream); break;
+                        case 3: decoder = new CAEWMADecoder(stream); break;
+                    }
+                    if (!decoder) {
+                        stream->~CAEDataStream();
+                        operator delete(stream);
+                    }
+                } else return 0;
             }
             return decoder;
         }
@@ -388,7 +392,10 @@ UserTrackEntry** CUserTrackPointerAllocator::CopyElement(UserTrackEntry** p0, Us
 }
 
 // 0x4ffd60
-UserTrackEntry** Func_4ffd60(UserTrackEntry** p0, UserTrackEntry** p1, UserTrackEntry** a2) { int n = p1 - p0; return (UserTrackEntry**)memmove(a2, p0, n * sizeof(UserTrackEntry*)) + n; }
+UserTrackEntry** Func_4ffd60(UserTrackEntry** p0, UserTrackEntry** p1, UserTrackEntry** a2) {
+    int n = p1 - p0;
+    return (UserTrackEntry**)memmove(a2, p0, n * sizeof(UserTrackEntry*)) + n;
+}
 
 // 0x4ffdb0
 int* Func_4ffdb0(int a0, int* p1, int* p2) {
@@ -399,7 +406,10 @@ int* Func_4ffdb0(int a0, int* p1, int* p2) {
 }
 
 // 0x4ffdd0
-UserTrackEntry** CUserTrackPointerAllocator::MoveElements(UserTrackEntry** p0, UserTrackEntry** p1, UserTrackEntry** a2) { int n = p1 - p0; return (UserTrackEntry**)memmove(a2, p0, n * sizeof(UserTrackEntry*)) + n; }
+UserTrackEntry** CUserTrackPointerAllocator::MoveElements(UserTrackEntry** p0, UserTrackEntry** p1, UserTrackEntry** a2) {
+    int n = p1 - p0;
+    return (UserTrackEntry**)memmove(a2, p0, n * sizeof(UserTrackEntry*)) + n;
+}
 
 // 0x4ffe00
 void CUserTrackEntryVector::ReleaseStorage() {
@@ -484,7 +494,7 @@ void CUserTrackEntryVector::PushBack(UserTrackEntry* const* value) {
 }
 
 int FileWrite(FILE* file, const void* buffer, int size); // 0x548910
-void* operator_new_8535ae(unsigned size); // 0x8535ae (cdecl, 12-byte entries)
+void* operator_new_8535ae(unsigned size);                // 0x8535ae (cdecl, 12-byte entries)
 
 // Write the packed path and index files in the same traversal order.
 // The original calls strlen/strcpy/strcat out of line (through their import slots).
@@ -581,7 +591,15 @@ DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
     long offset = 0;
     CoInitialize(0);
     // the original's frame has a dead dword after the vector (matching: slot at ebp-0x14, never referenced)
-    struct L { CUserTrackEntryVector e; int pad; L() { e.first = 0; e.last = 0; e.end = 0; } } ent;
+    struct L {
+        CUserTrackEntryVector e;
+        int pad;
+        L() {
+            e.first = 0;
+            e.last = 0;
+            e.end = 0;
+        }
+    } ent;
     CUserTrackEntryVector& entries = ent.e;
     SetUserFilesWorkDir();
     FILE* paths = FileOpen("sa-ufiles.dat", "wb");
@@ -615,24 +633,23 @@ DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
 bool CUserTracks::ScanUserTracks() {
     bool done = false;
     switch (m_scanState) {
-    case 0:
-        m_scanState = 1;
-        m_hScanThread = CreateThread(NULL, 0, ThreadProc_5002f0, this, 0, &m_scanThreadId);
-        done = false;
-        break;
-    case 1:
-        done = false;
-        break;
-    case 2:
-        done = true;
-        break;
-    case 3:
-        done = true;
-        break;
+        case 0:
+            m_scanState = 1;
+            m_hScanThread = CreateThread(NULL, 0, ThreadProc_5002f0, this, 0, &m_scanThreadId);
+            done = false;
+            break;
+        case 1:
+            done = false;
+            break;
+        case 2:
+            done = true;
+            break;
+        case 3:
+            done = true;
+            break;
     }
     return done;
 }
-
 
 // 0x4ff680
 bool __stdcall IsShortcutPath_4ff680(const char* path) {
@@ -658,5 +675,5 @@ void CUserTracks::StopScan_4ff6c0() {
 CUserTracks gUserTracks; // 0xbfaf34
 
 // Shared audio state storage.
-int g_c339e0 = 0; // 0xc339e0
+int g_c339e0 = 0;             // 0xc339e0
 char gUserTrackRadioMode = 0; // 0xc339e4

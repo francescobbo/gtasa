@@ -8,13 +8,13 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 // the IK manager at 0xca21e0 (class in unit_6355d0.cpp)
-extern CIkMgr gIkMgr; // 0xca21e0
-char* GetPad(int i);            // 0x550530
-char* FindPlayerPed(int player);      // 0x560ee0 the player's ped
+extern CIkMgr gIkMgr;                                 // 0xca21e0
+char* GetPad(int i);                                  // 0x550530
+char* FindPlayerPed(int player);                      // 0x560ee0 the player's ped
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
-extern float g_8a34c8; // 0x8a34c8 9.0
-extern float g_ca649c;     // 0xca649c
-extern float g_8a1f3c; // 0x8a1f3c 0.25
+extern float g_8a34c8;                                // 0x8a34c8 9.0
+extern float g_ca649c;                                // 0xca649c
+extern float g_8a1f3c;                                // 0x8a1f3c 0.25
 
 // 0x691060 target: ??0CTaskSimpleGoTo@@QAE@HPAUCVector@@M@Z
 
@@ -101,8 +101,8 @@ int CTaskSimpleGoToPoint::GetTaskType() { return 900; }
 // a CTaskSimpleStandStill on the stack (ctor, slot 7 and dtor called directly)
 struct CStandStillLocal_691 {
     CStandStillLocal_691(int time, char looped, char a2, float blend); // 0x651550
-    ~CStandStillLocal_691();       // 0x6515a0
-    bool ProcessPed(CPed* ped);        // 0x6515b0
+    ~CStandStillLocal_691();                                           // 0x6515a0
+    bool ProcessPed(CPed* ped);                                        // 0x6515b0
     char b[0x20];
 };
 
@@ -122,4 +122,3 @@ bool CTaskSimpleGoToPoint::MakeAbortable(void* a, int b, void* c) {
 }
 
 // 0x697290 target: ??_GCTaskSimpleGoToPoint@@UAEPAXI@Z
-

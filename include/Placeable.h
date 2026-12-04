@@ -14,58 +14,58 @@ class CPad;
 #include "AEAudioEntity.h"
 
 // position + heading, used until the placeable gets a matrix (0x5600f0, 0x55fe30, 0x5603c0)
-struct CSimpleTransform { // 0x10
-    void UpdateMatrix(CMatrix* m);  // 0x5600f0 translation, then rotation about z
-    void UpdateRwMatrix(float* rw); // 0x560070 the same into a RenderWare matrix
+struct CSimpleTransform {                        // 0x10
+    void UpdateMatrix(CMatrix* m);               // 0x5600f0 translation, then rotation about z
+    void UpdateRwMatrix(float* rw);              // 0x560070 the same into a RenderWare matrix
     void Func_560130(const CSimpleTransform* t); // 0x560130 this = the inverse transform of t
-    CVector* GetRight(CVector* out); // 0x41db10 (cos, sin, 0) of the heading
-    float x, y, z; // +0x0
-    float heading; // +0xc
+    CVector* GetRight(CVector* out);             // 0x41db10 (cos, sin, 0) of the heading
+    float x, y, z;                               // +0x0
+    float heading;                               // +0xc
 };
 // point v transformed by a simple transform t (rotation about z by heading, then translation)
 void TransformSimple_55fe30(float* out, const float* t, const float* v); // 0x55fe30
 void Func_55fff0(CVector* out, int n, CSimpleTransform* t, CVector* in); // 0x55fff0 n vectors rotated by t's heading
-void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fac0 n vectors through the matrix (Physical.cpp)
+void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in);          // 0x55fac0 n vectors through the matrix (Physical.cpp)
 class CPlaceable;
 // a CMatrix in the list at 0xc01600, with its owner and list links (unit_56061a.cpp 0x55fcb0, 0x55fcc0)
 struct CMatrixLink : CMatrix {
-    CMatrixLink();       // 0x55fcb0
-    CPlaceable* owner;   // +0x48
-    CMatrixLink* prev;   // +0x4c
-    CMatrixLink* next;   // +0x50
+    CMatrixLink();     // 0x55fcb0
+    CPlaceable* owner; // +0x48
+    CMatrixLink* prev; // +0x4c
+    CMatrixLink* next; // +0x50
 };
 // used (may be taken back), keep (static) and free lists, each between a head and a tail link
 struct CMatrixLinkList {
-    void Init(int n);         // 0x55fcc0 (name from behaviour)
-    CMatrixLink* AddToList(); // 0x55f850
+    void Init(int n);               // 0x55fcc0 (name from behaviour)
+    CMatrixLink* AddToList();       // 0x55f850
     CMatrixLink usedHead, usedTail; // +0x0, +0x54
     CMatrixLink keepHead, keepTail; // +0xa8, +0xfc
     CMatrixLink freeHead, freeTail; // +0x150, +0x1a4
     CMatrixLink* links;             // +0x1f8
 };
 extern CMatrixLinkList gMatrixLinks; // 0xc01600
-class CPlaceable { // vtable 0x8ae8a4
+class CPlaceable {                   // vtable 0x8ae8a4
 public:
-    CPlaceable();               // 0x5601a0
-    virtual ~CPlaceable();      // 0x5604a0 (slot 0: scalar deleting dtor 0x5605e0)
-    void FreeMatrix();          // 0x5603c0
-    void AllocateStaticMatrix(); // 0x5604d0
-    void AllocateMatrix();      // 0x560570
-    void SetPosn(float x, float y, float z); // 0x421d10 matrix position (or the placement's)
-    void SetPosnV(CVector* v);  // 0x4259e0 matrix position (or the placement's) from v
-    void SetHeading(float h);   // 0x440a80 (the matrix's SetRotateZOnly once it has one)
-    CVector* GetPosition();     // 0x404b30
-    CMatrixLink* GetMatrix();   // 0x410120 allocated (from the placement) on first use the matrix's position, else the placement's
-    float GetHeading();         // 0x444b40 from the matrix (atan2(-up.x, up.y)) or the placement
-    CVector GetRight();         // 0x41db90 matrix right, or (cos, sin, 0) of the heading
-    void SetOrientation(float x, float y, float z); // 0x43bee0
-    bool IsWithinArea_5601c0(float x1, float y1, float x2, float y2); // 0x5601c0 position inside the 2d box (corners in any order)
+    CPlaceable();                                                                         // 0x5601a0
+    virtual ~CPlaceable();                                                                // 0x5604a0 (slot 0: scalar deleting dtor 0x5605e0)
+    void FreeMatrix();                                                                    // 0x5603c0
+    void AllocateStaticMatrix();                                                          // 0x5604d0
+    void AllocateMatrix();                                                                // 0x560570
+    void SetPosn(float x, float y, float z);                                              // 0x421d10 matrix position (or the placement's)
+    void SetPosnV(CVector* v);                                                            // 0x4259e0 matrix position (or the placement's) from v
+    void SetHeading(float h);                                                             // 0x440a80 (the matrix's SetRotateZOnly once it has one)
+    CVector* GetPosition();                                                               // 0x404b30
+    CMatrixLink* GetMatrix();                                                             // 0x410120 allocated (from the placement) on first use the matrix's position, else the placement's
+    float GetHeading();                                                                   // 0x444b40 from the matrix (atan2(-up.x, up.y)) or the placement
+    CVector GetRight();                                                                   // 0x41db90 matrix right, or (cos, sin, 0) of the heading
+    void SetOrientation(float x, float y, float z);                                       // 0x43bee0
+    bool IsWithinArea_5601c0(float x1, float y1, float x2, float y2);                     // 0x5601c0 position inside the 2d box (corners in any order)
     bool IsWithinArea_560290(float x1, float y1, float z1, float x2, float y2, float z2); // 0x560290 the same in 3d
-    void SetMatrix_560620(CMatrix* m); // 0x560620 the placement when m is upright (at.z 1) and there's no matrix yet, else the matrix
-    CVector* GetForward(CVector* out); // 0x41dbf0  (from unit_439140.cpp)
-    void UpdateRwMatrix(float* rw);   // 0x560070  (from unit_4986a0.cpp)
-    CSimpleTransform m_placement; // +0x4
-    CMatrixLink* m_matrix;        // +0x14 (0 until allocated)
+    void SetMatrix_560620(CMatrix* m);                                                    // 0x560620 the placement when m is upright (at.z 1) and there's no matrix yet, else the matrix
+    CVector* GetForward(CVector* out);                                                    // 0x41dbf0  (from unit_439140.cpp)
+    void UpdateRwMatrix(float* rw);                                                       // 0x560070  (from unit_4986a0.cpp)
+    CSimpleTransform m_placement;                                                         // +0x4
+    CMatrixLink* m_matrix;                                                                // +0x14 (0 until allocated)
 };
 typedef char CMatrixLink_size_check[sizeof(CMatrixLink) == 0x54 || sizeof(void*) != 4 ? 1 : -1];
 typedef char CPlaceable_size_check[sizeof(CPlaceable) == 0x18 || sizeof(void*) != 4 ? 1 : -1];

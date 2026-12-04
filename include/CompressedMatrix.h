@@ -7,8 +7,8 @@ class CMatrix;
 // position plus the right and up rows scaled to signed bytes (* 127) (layout from CCompressedMatrix_5b1)
 class CCompressedMatrix {
 public:
-    void Decompress(CMatrix* m);   // 0x5b1c60 into the full matrix
-    void Compress(CMatrix* m);     // 0x5b1d30 from the full matrix
+    void Decompress(CMatrix* m); // 0x5b1c60 into the full matrix
+    void Compress(CMatrix* m);   // 0x5b1d30 from the full matrix
     CVector pos;                 // +0x0
     signed char right[3];        // +0xc
     signed char up[3];           // +0xf

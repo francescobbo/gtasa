@@ -14,16 +14,16 @@ public:
         this->list = list;
     }
     CEntryInfoNode(void* sector, CPtrListDouble* list, CPtrNodeDouble* node); // 0x5530c0
-    void SetSector(void* sector); // 0x553110
-    void SetList(CPtrListDouble* list); // 0x553120
-    void InsertAtHead(CEntryInfoNode** head); // 0x553130
-    void RemoveFromList(CEntryInfoNode** head); // 0x546d00 unlinks it
+    void SetSector(void* sector);                                             // 0x553110
+    void SetList(CPtrListDouble* list);                                       // 0x553120
+    void InsertAtHead(CEntryInfoNode** head);                                 // 0x553130
+    void RemoveFromList(CEntryInfoNode** head);                               // 0x546d00 unlinks it
     static void* operator new(size_t size) { return EntryInfoNodeNew(size); }
     static void operator delete(void* p) { EntryInfoNodeDelete(p); }
-    CPtrListDouble* list;  // +0x0 the sector list the entity is on  (from Physical.cpp)
-    CPtrNodeDouble* node;  // +0x4 its node in that list
-    void* sector;          // +0x8
-    CEntryInfoNode* prev;  // +0xc
-    CEntryInfoNode* next;  // +0x10
+    CPtrListDouble* list; // +0x0 the sector list the entity is on  (from Physical.cpp)
+    CPtrNodeDouble* node; // +0x4 its node in that list
+    void* sector;         // +0x8
+    CEntryInfoNode* prev; // +0xc
+    CEntryInfoNode* next; // +0x10
 };
 typedef char CEntryInfoNode_size_check[sizeof(CEntryInfoNode) == 0x14 || sizeof(void*) != 4 ? 1 : -1];

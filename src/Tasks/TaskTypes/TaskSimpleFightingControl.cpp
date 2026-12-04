@@ -9,10 +9,10 @@
 #include <stdlib.h>
 #include "Vector.h"
 
-extern unsigned gTimeMs; // 0xc0fd74
+extern unsigned gTimeMs;                  // 0xc0fd74
 extern int gMeleeCombos_ca4908[13][0x22]; // 0xca4908 (unit_5d7270.cpp)
-unsigned Func_41cbe0(); // 0x41cbe0 the time step in ms
-int RandomRange(int lo, int hi); // 0x407320
+unsigned Func_41cbe0();                   // 0x41cbe0 the time step in ms
+int RandomRange(int lo, int hi);          // 0x407320
 struct CPedBulkView_604fc0 {
     void Func_604fc0(); // 0x604fc0
 };
@@ -55,7 +55,7 @@ static float* PosPtr_63d7e0(void* e) {
     return m ? (float*)(m + 0x30) : (float*)((char*)e + 4);
 }
 
-extern float gFlt_8a2480; // 0x8a2480
+extern float gFlt_8a2480;                                 // 0x8a2480
 float DotProduct_43d(const CVector* a, const CVector* b); // 0x410150
 
 // 0x63d7e0
@@ -123,8 +123,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
             if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0)
                 move = 0xc;
         }
-    } else if (((CEntity*)field_c)->m_type == 3 && field_20 == 0
-               && RandomFloat(0.0f, 100.0f) < (float)(2.0f * skill / 50.0)) {
+    } else if (((CEntity*)field_c)->m_type == 3 && field_20 == 0 && RandomFloat(0.0f, 100.0f) < (float)(2.0f * skill / 50.0)) {
         field_20 = RandomRange(500, 2000);
         move = 2;
     } else if (field_20) {

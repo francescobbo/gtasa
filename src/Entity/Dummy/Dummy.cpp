@@ -11,10 +11,10 @@ public:
     bool Func_541e80(int a0);
     void Func_541ef0(int a0, char a1);
     void Func_541fb0(char* p); // 0x541fb0 Delete (p's slot free again)
-    char* field_0;      // +0x0 objects
-    PoolFlags* field_4; // +0x4
-    int field_8;        // +0x8 size
-    int field_c;        // +0xc first free
+    char* field_0;             // +0x0 objects
+    PoolFlags* field_4;        // +0x4
+    int field_8;               // +0x8 size
+    int field_c;               // +0xc first free
 };
 
 class CUnk_541e50_2 { // placeholder: class unknown (row 0x541e50)
@@ -111,4 +111,3 @@ bool IsValidPoolDummy_542030(CEntity* entity) {
 
 // CDummy scalar deleting destructor: ~CDummy and operator delete inlined
 // 0x542070 target: ??_GCDummy@@UAEPAXI@Z
-

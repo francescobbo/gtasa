@@ -22,9 +22,11 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CReferenced
         veh->AddReference((CReferenced**)(t + 0x10));
 }
 
-struct CAnimAssoc_66b { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
+struct CAnimAssoc_66b {
+    void SetFinishCallback(void (*cb)(void*, void*), void* data);
+}; // 0x4d8e10
 void AssocDeleteCB(void*, void*); // 0x4db9e0
-char* FindPlayerPed(int player); // 0x560ee0
+char* FindPlayerPed(int player);  // 0x560ee0
 // 0x66ae60
 int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 
@@ -39,7 +41,7 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
     if (veh)
         veh->RemoveReference(&veh);
     if ((this->field_c))
-        ((((CAnimAssoc_66b *)this->field_c)))->SetFinishCallback(AssocDeleteCB, 0);
+        ((((CAnimAssoc_66b*)this->field_c)))->SetFinishCallback(AssocDeleteCB, 0);
     if (t[0x19]) {
         t[0x19] = 0;
         *(unsigned*)(FindPlayerPed(-1) + 0x474) |= 0x4000000;
@@ -47,10 +49,13 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
 }
 
 // 0x66af00
-bool CTaskSimpleCarOpenDoorFromOutside::SetPedPosition(void* p0) { field_1c->Func_677940(p0, ((intptr_t)field_10), ((intptr_t)field_c)); return true; }
+bool CTaskSimpleCarOpenDoorFromOutside::SetPedPosition(void* p0) {
+    field_1c->Func_677940(p0, ((intptr_t)field_10), ((intptr_t)field_c));
+    return true;
+}
 
 // slot 28's last argument is a float; Vehicle.h declares it int
-typedef void (__thiscall *Vfunc28Float_673)(CReferenced*, CPed*, int, int, int, float);
+typedef void(__thiscall* Vfunc28Float_673)(CReferenced*, CPed*, int, int, int, float);
 // 0x673d40
 bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
@@ -69,8 +74,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     if (!field_c) {
         field_20 = veh->GetDooorAngleOpenRatioU32(field_14);
         StartAnim_6704b0(ped);
-        if (field_10 && ((CVehicle*)field_10)->m_driver && ((CVehicle*)field_10)->m_driver->IsPlayer() && field_18 && ped
-            && ped->m_pedType == 6) {
+        if (field_10 && ((CVehicle*)field_10)->m_driver && ((CVehicle*)field_10)->m_driver->IsPlayer() && field_18 && ped && ped->m_pedType == 6) {
             ((CVehicle*)field_10)->m_driver->field_474 &= ~0x4000000u;
             field_19 = 1;
         }
@@ -82,11 +86,11 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     if (limit > cur && !veh->m_nVehicleType) {
         int arg;
         switch (field_14) {
-        case 8: arg = 3; break;
-        case 9: arg = 5; break;
-        case 10: arg = 2; break;
-        case 11: arg = 4; break;
-        default: arg = *(int*)&cur; break; // sic: the original passes an uninitialised slot (cur's bits)
+            case 8: arg = 3; break;
+            case 9: arg = 5; break;
+            case 10: arg = 2; break;
+            case 11: arg = 4; break;
+            default: arg = *(int*)&cur; break; // sic: the original passes an uninitialised slot (cur's bits)
         }
         veh->OpenDoor((intptr_t)ped, field_14, arg, (1.0f - cur / limit) * field_20, 0);
         return false;

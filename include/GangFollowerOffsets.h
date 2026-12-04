@@ -4,9 +4,9 @@
 // its own copy of this struct).
 struct CGangFollowerOffsets_6c2 {
     CGangFollowerOffsets_6c2();
-    ~CGangFollowerOffsets_6c2() {} // the atexit dtor 0x89de10 is a plain ret
+    ~CGangFollowerOffsets_6c2() {}    // the atexit dtor 0x89de10 is a plain ret
     float* Func_62f9b0(int x, int y); // 0x62f9b0 the pair for a (-1..1, -1..1) grid cell
-    float xy[32];  // +0x0
-    float spacing; // +0x80
+    float xy[32];                     // +0x0
+    float spacing;                    // +0x80
 };
 extern CGangFollowerOffsets_6c2 gGangFollowerOffsets; // 0xca6da0

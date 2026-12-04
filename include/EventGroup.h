@@ -5,14 +5,14 @@ class CEvent;
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CEventGroup {
 public:
-    CEvent* Add(CEvent* e, bool unused); // 0x4b2b30  (from unit_41b0e0.cpp)
-    void* GetEventOfType(int type); // 0x4b2d70  (from unit_43c620.cpp)
-    void Flush(bool keepScriptCommand); // 0x4b2a80  (from World.cpp)
-    void Func_4b2fd0(void* a);    // 0x4b2fd0  (from World.cpp)
-    void Func_4b3130(void* ped);  // 0x4b3130  (from World.cpp)
+    CEvent* Add(CEvent* e, bool unused);           // 0x4b2b30  (from unit_41b0e0.cpp)
+    void* GetEventOfType(int type);                // 0x4b2d70  (from unit_43c620.cpp)
+    void Flush(bool keepScriptCommand);            // 0x4b2a80  (from World.cpp)
+    void Func_4b2fd0(void* a);                     // 0x4b2fd0  (from World.cpp)
+    void Func_4b3130(void* ped);                   // 0x4b3130  (from World.cpp)
     bool HasScriptCommandOfTaskType(int taskType); // 0x4b2f70  (from unit_61bb76.cpp)
-    void Construct(void* ped); // 0x4b2a30  (from unit_622500.cpp)
-    void Compact(); // 0x4b2e00  (from unit_639d60.cpp)
-    void RemoveInvalidEvents(bool onlyScript); // 0x4b2e60  (from unit_639d60.cpp)
-    bool Func_4b2d00(CEvent* e);  // 0x4b2d00  (from unit_623985.cpp)
+    void Construct(void* ped);                     // 0x4b2a30  (from unit_622500.cpp)
+    void Compact();                                // 0x4b2e00  (from unit_639d60.cpp)
+    void RemoveInvalidEvents(bool onlyScript);     // 0x4b2e60  (from unit_639d60.cpp)
+    bool Func_4b2d00(CEvent* e);                   // 0x4b2d00  (from unit_623985.cpp)
 };

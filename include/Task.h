@@ -17,8 +17,10 @@ class CPed;
 // eax = int/pointer, fld = float).
 #include "Pool.h"
 
-struct CTaskPoolSlot { char data[0x80]; };      // index = offset >> 7 (0x639be0)
-extern ObjectPool<CTaskPoolSlot>* g_taskPool;  // 0xc018c0
+struct CTaskPoolSlot {
+    char data[0x80];
+}; // index = offset >> 7 (0x639be0)
+extern ObjectPool<CTaskPoolSlot>* g_taskPool; // 0xc018c0
 
 class CTask {
 public:
@@ -26,37 +28,37 @@ public:
     virtual ~CTask();                  // 0x6399c0
     virtual CTask* Clone() = 0;        // overrides build a new task of their own class from their fields
     virtual CTask* GetSubTask() = 0;   // CTaskComplex: m_pSubTask, CTaskSimple: NULL
-    virtual bool   IsSimple() = 0;     // CTaskSimple: true, CTaskComplex: false (0x440cf0, 0x422390)
-    virtual int    GetTaskType() = 0;  // a per-class constant
-    virtual void   StopTimer(void* p) {}  // 0x422370
-    virtual bool   MakeAbortable(void* a, int b, void* c) = 0;
+    virtual bool IsSimple() = 0;       // CTaskSimple: true, CTaskComplex: false (0x440cf0, 0x422390)
+    virtual int GetTaskType() = 0;     // a per-class constant
+    virtual void StopTimer(void* p) {} // 0x422370
+    virtual bool MakeAbortable(void* a, int b, void* c) = 0;
 
     static void* operator new(size_t size); // 0x639c00
-    static void operator delete(void* p);         // 0x639c10
-    void Func_4c5720(float a); // 0x4c5720  (from EventHandler.cpp)
+    static void operator delete(void* p);   // 0x639c10
+    void Func_4c5720(float a);              // 0x4c5720  (from EventHandler.cpp)
 
     CTask* m_Parent; // +0x4, set by CTaskComplex::SetSubTask (0x639ab0)
 };
 
 class CTaskSimple : public CTask {
 public:
-    CTaskSimple();                     // 0x639a10
-    ~CTaskSimple();                    // 0x639a20
-    CTask* GetSubTask() { return 0; }  // 0x440ce0
-    bool   IsSimple() { return true; } // 0x440cf0
+    CTaskSimple();                    // 0x639a10
+    ~CTaskSimple();                   // 0x639a20
+    CTask* GetSubTask() { return 0; } // 0x440ce0
+    bool IsSimple() { return true; }  // 0x440cf0
     virtual bool ProcessPed(void* p) = 0;
     virtual bool SetPedPosition(void* p) { return false; } // 0x440d00
 };
 
 class CTaskComplex : public CTask {
 public:
-    CTaskComplex();                     // 0x639a30
-    void Func_639a30();  // 0x639a30, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
-    ~CTaskComplex();                    // 0x639a50
-    CTask* GetSubTask() { return m_pSubTask; } // 0x422380
-    bool   IsSimple() { return false; } // 0x422390
-    bool   MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c); } // 0x4223a0
-    virtual void  SetSubTask(CTask* t); // 0x639ab0: replaces (deletes) m_pSubTask, sets t->parent
+    CTaskComplex();                                                                            // 0x639a30
+    void Func_639a30();                                                                        // 0x639a30, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
+    ~CTaskComplex();                                                                           // 0x639a50
+    CTask* GetSubTask() { return m_pSubTask; }                                                 // 0x422380
+    bool IsSimple() { return false; }                                                          // 0x422390
+    bool MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c); } // 0x4223a0
+    virtual void SetSubTask(CTask* t);                                                         // 0x639ab0: replaces (deletes) m_pSubTask, sets t->parent
     virtual void* CreateNextSubTask(void* p) = 0;
     virtual void* CreateFirstSubTask(void* p) = 0;
     virtual void* ControlSubTask(void* p) = 0;

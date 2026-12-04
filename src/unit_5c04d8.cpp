@@ -15,9 +15,9 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 class CUnk_4d8050;
 extern CUnk_4d8050 g_c5107c; // 0xc5107c
-extern char g_bd6f40; // 0xbd6f40
-extern char g_c35e68; // 0xc35e68
-void Func_5cb3c0(); // 0x5cb3c0
+extern char g_bd6f40;        // 0xbd6f40
+extern char g_c35e68;        // 0xc35e68
+void Func_5cb3c0();          // 0x5cb3c0
 
 class CUnk_5c04d8 { // placeholder: class unknown (row 0x5c04d8)
 public:
@@ -31,13 +31,13 @@ public:
     void Func_5cca00(unsigned char a0);
     void Func_5ca000();
     void Func_5ca030(FILE* f); // 0x5ca030
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    CUnk_5c04d8* field_18; // +0x18
+    int field_0;               // +0x0
+    int field_4;               // +0x4
+    int field_8;               // +0x8
+    int field_c;               // +0xc
+    int field_10;              // +0x10
+    int field_14;              // +0x14
+    CUnk_5c04d8* field_18;     // +0x18
     unsigned int : 27;
     unsigned int field_1c_b27 : 1; // +0x1c
     unsigned int : 4;
@@ -79,132 +79,146 @@ public:
 struct CTaskCarSetPedOut_5cb {
     CTaskCarSetPedOut_5cb(void* veh, int a1, bool a2); // 0x66c9a0
     ~CTaskCarSetPedOut_5cb();                          // 0x66ca30
-    bool ProcessPed(void* ped);                            // 0x66cdf0
+    bool ProcessPed(void* ped);                        // 0x66cdf0
     char pad_0[0x11];
     char field_11; // +0x11
     char pad_12[6];
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern char gCutsceneName_c50f7c[]; // 0xc50f7c
-extern char g_bd6f3d; // 0xbd6f3d cutscene running
-void SuspendCounter(); // 0x57a7e0
-void ResumeCounter();  // 0x57a810
-struct CCutParticle_5c {   // "peffect" line, 0x6c
-    char name[0x20];       // +0x0
-    void* fx;              // +0x20
-    unsigned start;        // +0x24 ms
-    int duration;          // +0x28 (-1: until the end)
-    int object;            // +0x2c 1-based object index
-    char bone[0x20];       // +0x30
-    CVector pos;           // +0x50
-    CVector dir;           // +0x5c
-    char started;          // +0x68
-    char stopped;          // +0x69
+extern char g_bd6f3d;               // 0xbd6f3d cutscene running
+void SuspendCounter();              // 0x57a7e0
+void ResumeCounter();               // 0x57a810
+struct CCutParticle_5c {            // "peffect" line, 0x6c
+    char name[0x20];                // +0x0
+    void* fx;                       // +0x20
+    unsigned start;                 // +0x24 ms
+    int duration;                   // +0x28 (-1: until the end)
+    int object;                     // +0x2c 1-based object index
+    char bone[0x20];                // +0x30
+    CVector pos;                    // +0x50
+    CVector dir;                    // +0x5c
+    char started;                   // +0x68
+    char stopped;                   // +0x69
     char pad_6a[2];
 };
-struct CCutRemove_5c { float x, y, z; char name[0x20]; }; // "remove" line, 0x2c
-struct CCutAttach_5c { int object, attachTo, bone; };     // "attach" line
-extern CCutParticle_5c gCutParticles_c4ede0[];  // 0xc4ede0
-extern int gNumCutParticles_c5106c;             // 0xc5106c
-extern CCutRemove_5c gCutRemoves_c4f140[];      // 0xc4f140
-extern int gNumCutRemoves_c51068;               // 0xc51068
-extern CCutAttach_5c gCutAttach_c4fad8[];       // 0xc4fad8
-extern int gNumCutAttach_c4faa0;                // 0xc4faa0
-extern char gCutTextKeys_c50030[][8];           // 0xc50030
-extern unsigned gCutTextStart_c4ff30[];         // 0xc4ff30
-extern int gCutTextDur_c4fe30[];                // 0xc4fe30
-extern int gNumCutText_c5105c;                  // 0xc5105c
-extern int gNextCutText_c51060;                 // 0xc51060
-extern int gCutModelIds_c50230[50];             // 0xc50230 (2: needs a model, 3: same as the previous, 1: csplay)
-extern char gCutModelNames_c50938[][32];        // 0xc50938
-extern char gCutAnimNames_c502f8[][32];         // 0xc502f8
-extern char gCutAnimNotFirst_c4faa4[];          // 0xc4faa4
-extern int gNumCutModels_c51058;                // 0xc51058
-extern int gNumUncompressedAnims;                            // 0xc51064
-extern char g_c4fd30[];                         // 0xc4fd30 (8 names of 0x20, first byte cleared)
-extern char g_c4ed68;                           // 0xc4ed68
-extern float gCutOffset_c51090[3];              // 0xc51090
-extern float g_c4eddc; // 0xc4eddc
-extern float g_c4edd8; // 0xc4edd8
-extern float g_945cb0; // 0x945cb0
-extern float g_9141a4; // 0x9141a4
-extern char g_c51074;                           // 0xc51074
-extern int g_c51070;                            // 0xc51070
-extern int g_c0f694;                        // 0xc0f694
-extern int g_c0d05c;                        // 0xc0d05c
-extern int g_bd6f38;                        // 0xbd6f38 cutscene state (1 loading, 2 running)
-extern float gCutsceneTime_c50f78;              // 0xc50f78 seconds
-extern int gNumExtraCutModels_bd6f44;           // 0xbd6f44
-extern char gExtraCutModelNames_bd68f8[][32];   // 0xbd68f8
-extern char gExtraCutAnimNames_bd62b8[][32];    // 0xbd62b8
-extern char gStreamLoaded_95e020[];             // 0x95e020 streaming info of model 300 (+0 per 0x14: 1 = loaded)
-extern CBaseModelInfo* gModelInfos[];                 // 0xb12818
-extern char g_bfe9b0[];                     // 0xbfe9b0
-struct CCutAudioEntry_5c { const char* name; short track; };
-extern CCutAudioEntry_5c gCutAudio_9436e8[];    // 0x9436e8 (cutscene name -> audio track)
-extern CAudioEngine gAudio_93c998_5cb;            // 0x93c998
-extern CCamera gCamera_bfc448_5cb;         // 0xbfc448
-extern char gPlayers[][0x190];          // 0xc100d0
-extern unsigned char gPlayerIndex;          // 0xc100bc
-struct CDir_5cb { bool FindItem(const char* name, unsigned* offset, unsigned* size); }; // 0x541db0
-extern CDir_5cb* gCutDir_bd62b4;                // 0xbd62b4
-char* FindPlayerPed(int player);            // 0x560ee0
-char* GetPad(int i);                        // 0x550530
-void RemoveModel(int id);                   // 0x408cd0
-unsigned HashKeyUpper(const char* s);       // 0x54d090
-void Func_746350(int a0);                       // 0x746350
-void* RwStreamOpen(int type, int access, const void* data); // 0x821700
-void RwStreamSkip(void* s, unsigned n);     // 0x821510
-unsigned RwStreamRead(void* s, void* buf, unsigned n); // 0x8211e0
-void RwStreamClose(void* s, void* data);    // 0x821630
-void Func_578940(char a0);                      // 0x578940
-void Func_5788f0(int v, char instant);          // 0x5788f0
-void SetIplExtraPos(const CVector* pos);    // 0x4045f0
-void SetPopulationEnabled(char on);         // 0x407cd0
-void LoadScene_40fd60(float* pos);                 // 0x40fd60
-void Func_4dfc30(const char* name);             // 0x4dfc30 (uncompress an animation)
-void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-void RequestModel(int id, int flags);       // 0x408b00
+struct CCutRemove_5c {
+    float x, y, z;
+    char name[0x20];
+}; // "remove" line, 0x2c
+struct CCutAttach_5c {
+    int object, attachTo, bone;
+}; // "attach" line
+extern CCutParticle_5c gCutParticles_c4ede0[]; // 0xc4ede0
+extern int gNumCutParticles_c5106c;            // 0xc5106c
+extern CCutRemove_5c gCutRemoves_c4f140[];     // 0xc4f140
+extern int gNumCutRemoves_c51068;              // 0xc51068
+extern CCutAttach_5c gCutAttach_c4fad8[];      // 0xc4fad8
+extern int gNumCutAttach_c4faa0;               // 0xc4faa0
+extern char gCutTextKeys_c50030[][8];          // 0xc50030
+extern unsigned gCutTextStart_c4ff30[];        // 0xc4ff30
+extern int gCutTextDur_c4fe30[];               // 0xc4fe30
+extern int gNumCutText_c5105c;                 // 0xc5105c
+extern int gNextCutText_c51060;                // 0xc51060
+extern int gCutModelIds_c50230[50];            // 0xc50230 (2: needs a model, 3: same as the previous, 1: csplay)
+extern char gCutModelNames_c50938[][32];       // 0xc50938
+extern char gCutAnimNames_c502f8[][32];        // 0xc502f8
+extern char gCutAnimNotFirst_c4faa4[];         // 0xc4faa4
+extern int gNumCutModels_c51058;               // 0xc51058
+extern int gNumUncompressedAnims;              // 0xc51064
+extern char g_c4fd30[];                        // 0xc4fd30 (8 names of 0x20, first byte cleared)
+extern char g_c4ed68;                          // 0xc4ed68
+extern float gCutOffset_c51090[3];             // 0xc51090
+extern float g_c4eddc;                         // 0xc4eddc
+extern float g_c4edd8;                         // 0xc4edd8
+extern float g_945cb0;                         // 0x945cb0
+extern float g_9141a4;                         // 0x9141a4
+extern char g_c51074;                          // 0xc51074
+extern int g_c51070;                           // 0xc51070
+extern int g_c0f694;                           // 0xc0f694
+extern int g_c0d05c;                           // 0xc0d05c
+extern int g_bd6f38;                           // 0xbd6f38 cutscene state (1 loading, 2 running)
+extern float gCutsceneTime_c50f78;             // 0xc50f78 seconds
+extern int gNumExtraCutModels_bd6f44;          // 0xbd6f44
+extern char gExtraCutModelNames_bd68f8[][32];  // 0xbd68f8
+extern char gExtraCutAnimNames_bd62b8[][32];   // 0xbd62b8
+extern char gStreamLoaded_95e020[];            // 0x95e020 streaming info of model 300 (+0 per 0x14: 1 = loaded)
+extern CBaseModelInfo* gModelInfos[];          // 0xb12818
+extern char g_bfe9b0[];                        // 0xbfe9b0
+struct CCutAudioEntry_5c {
+    const char* name;
+    short track;
+};
+extern CCutAudioEntry_5c gCutAudio_9436e8[]; // 0x9436e8 (cutscene name -> audio track)
+extern CAudioEngine gAudio_93c998_5cb;       // 0x93c998
+extern CCamera gCamera_bfc448_5cb;           // 0xbfc448
+extern char gPlayers[][0x190];               // 0xc100d0
+extern unsigned char gPlayerIndex;           // 0xc100bc
+struct CDir_5cb {
+    bool FindItem(const char* name, unsigned* offset, unsigned* size);
+}; // 0x541db0
+extern CDir_5cb* gCutDir_bd62b4;                               // 0xbd62b4
+char* FindPlayerPed(int player);                               // 0x560ee0
+char* GetPad(int i);                                           // 0x550530
+void RemoveModel(int id);                                      // 0x408cd0
+unsigned HashKeyUpper(const char* s);                          // 0x54d090
+void Func_746350(int a0);                                      // 0x746350
+void* RwStreamOpen(int type, int access, const void* data);    // 0x821700
+void RwStreamSkip(void* s, unsigned n);                        // 0x821510
+unsigned RwStreamRead(void* s, void* buf, unsigned n);         // 0x8211e0
+void RwStreamClose(void* s, void* data);                       // 0x821630
+void Func_578940(char a0);                                     // 0x578940
+void Func_5788f0(int v, char instant);                         // 0x5788f0
+void SetIplExtraPos(const CVector* pos);                       // 0x4045f0
+void SetPopulationEnabled(char on);                            // 0x407cd0
+void LoadScene_40fd60(float* pos);                             // 0x40fd60
+void Func_4dfc30(const char* name);                            // 0x4dfc30 (uncompress an animation)
+void* GetModelInfoByName(const char* name, int* id);           // 0x4cf9a0
+void RequestModel(int id, int flags);                          // 0x408b00
 void RequestSpecialModel(int id, const char* name, int flags); // 0x40a1a0
-void LoadAllRequestedModels(bool priorityOnly); // 0x40fc00
+void LoadAllRequestedModels(bool priorityOnly);                // 0x40fc00
 
-void Func_6cc760(int g);                    // 0x6cc760
-extern char gIplLoadingDisabled;            // 0x95c796
-void MakeSpaceFor(unsigned bytes);          // 0x40f2e0
-void Func_407e80();                         // 0x407e80
-void Func_407e90();                         // 0x407e90
+void Func_6cc760(int g);                                              // 0x6cc760
+extern char gIplLoadingDisabled;                                      // 0x95c796
+void MakeSpaceFor(unsigned bytes);                                    // 0x40f2e0
+void Func_407e80();                                                   // 0x407e80
+void Func_407e90();                                                   // 0x407e90
 void LoadAnimFile(void* st, bool compress, const char* uncompressed); // 0x4dea80
-struct CAnimMgr_5ca { void Func_4d8520(const char* cut, char* anims, char* models, int stride); }; // 0x4d8520
-extern CAnimMgr_5ca gObj_c5107c_5ca;            // 0xc5107c
-extern char gCutAnimsLoaded;             // 0xbd6f3c
+struct CAnimMgr_5ca {
+    void Func_4d8520(const char* cut, char* anims, char* models, int stride);
+}; // 0x4d8520
+extern CAnimMgr_5ca gObj_c5107c_5ca;                // 0xc5107c
+extern char gCutAnimsLoaded;                        // 0xbd6f3c
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 bool FileSeek(FILE* f, long offset, int origin);    // 0x548930
-int FileClose(FILE* f);                     // 0x548970
-struct CCamera_5ca { void Func_5ca030(FILE* f); }; // 0x5ca030 reads the cutscene camera splines
-extern CCamera_5ca gCamera_bfc448_5ca;          // 0xbfc448
-extern char gCutCamLoaded;               // 0xc51076
+int FileClose(FILE* f);                             // 0x548970
+struct CCamera_5ca {
+    void Func_5ca030(FILE* f);
+}; // 0x5ca030 reads the cutscene camera splines
+extern CCamera_5ca gCamera_bfc448_5ca; // 0xbfc448
+extern char gCutCamLoaded;             // 0xc51076
 struct CCutsceneObject;
-extern CCutsceneObject* gCutObjects[];   // 0xc50f88
-extern int gNumCutObjects_c51054;               // 0xc51054
-extern char gStreamingLoaded[];              // 0x95c8b0 (0x14 per model; +0 1 = loaded)
-void* GetFirstAtomic(void* clump);          // 0x761690
-int RpSkinGeometryGetSkin(void* geometry);            // 0x7fbd60 (the atomic's skin)
-void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-int RpHAnimIDGetIndex(void* hier, int tag); // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* hier);              // 0x7f9920 (the hierarchy's matrices)
+extern CCutsceneObject* gCutObjects[];                 // 0xc50f88
+extern int gNumCutObjects_c51054;                      // 0xc51054
+extern char gStreamingLoaded[];                        // 0x95c8b0 (0x14 per model; +0 1 = loaded)
+void* GetFirstAtomic(void* clump);                     // 0x761690
+int RpSkinGeometryGetSkin(void* geometry);             // 0x7fbd60 (the atomic's skin)
+void* GetAnimHierarchyFromSkinClump(void* clump);      // 0x761890
+int RpHAnimIDGetIndex(void* hier, int tag);            // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* hier);      // 0x7f9920 (the hierarchy's matrices)
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
-void* RwFrameGetLTM(void* f);               // 0x8251a0
+void* RwFrameGetLTM(void* f);                          // 0x8251a0
 struct CFxMan_5cc {
-    void Func_4a4ef0(float* outMatrix, CVector* pos, CVector* dir); // 0x4a4ef0
+    void Func_4a4ef0(float* outMatrix, CVector* pos, CVector* dir);          // 0x4a4ef0
     void* Func_4b11a0(const char* name, float* matrix, void* parent, int a); // 0x4b11a0
 };
-extern CFxMan_5cc gFx;              // 0xb125e0
-extern CFxMan_5cc gObj_b12650_5cc;              // 0xb12650
-void* Func_5cb180(int model);                   // 0x5cb180 creates a cutscene object, returns it
+extern CFxMan_5cc gFx;                            // 0xb125e0
+extern CFxMan_5cc gObj_b12650_5cc;                // 0xb12650
+void* Func_5cb180(int model);                     // 0x5cb180 creates a cutscene object, returns it
 void Func_5cb260(const char* anim, void* object); // 0x5cb260
 
-extern float gSplineGap_9436e0;                 // 0x9436e0 (32.0 ms)
-extern float gCutCamOffset_bfcccc[3];           // 0xbfcccc (the camera's cutscene offset)
+extern float gSplineGap_9436e0;       // 0x9436e0 (32.0 ms)
+extern float gCutCamOffset_bfcccc[3]; // 0xbfcccc (the camera's cutscene offset)
 // same class as the CUnk_5bfb00 placeholder in unit_5bfb00.cpp (COctTree object); only +0x28/+0x2c used here
 class CUnk_5bfb00 {
 public:
@@ -217,8 +231,8 @@ public:
 // element g_c4ed2c points to (see CUnk_5bfb00_2 in unit_5bfb00.cpp); only the fields used here
 class CUnk_5bfb00_2 {
 public:
-    int Func_5bfb40();   // 0x5bfb40
-    void Func_5c0280();  // 0x5c0280
+    int Func_5bfb40();  // 0x5bfb40
+    void Func_5c0280(); // 0x5c0280
     char pad_0[0x8];
     unsigned char field_8; // +0x8
     char pad_9;
@@ -236,7 +250,7 @@ public:
     void Func_5bfdb0(); // 0x5bfdb0
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x8];
-    char field_8;         // +0x8
+    char field_8; // +0x8
 };
 extern CUnk_5bfb00_2* g_c4ed2c; // 0xc4ed2c
 extern char g_c4ed30;           // 0xc4ed30
@@ -245,13 +259,12 @@ extern double g_8a38c0;         // 0x8a38c0
 
 // count of the eight shorts (+0xa..+0x18) that are >= 0, less one, is the counter step
 static int NonNeg8(const CUnk_5bfb00_2* e) {
-    return (e->field_a >= 0) + (e->field_c >= 0) + (e->field_e >= 0) + (e->field_10 >= 0)
-         + (e->field_12 >= 0) + (e->field_14 >= 0) + (e->field_16 >= 0) + (e->field_18 >= 0);
+    return (e->field_a >= 0) + (e->field_c >= 0) + (e->field_e >= 0) + (e->field_10 >= 0) + (e->field_12 >= 0) + (e->field_14 >= 0) + (e->field_16 >= 0) + (e->field_18 >= 0);
 }
 
 // 0x5c04e0
 bool CUnk_5bfb00::Func_5c04e0(int a0, int a1, int a2) {
-    typedef bool (__thiscall *Fn3)(void*, int, int, int);
+    typedef bool(__thiscall * Fn3)(void*, int, int, int);
     for (;;) {
         g_c4ed30 = 0;
         if (((Fn3)(*(void***)this)[0])(this, a0, a1, a2)) {
@@ -291,16 +304,16 @@ void CUnk_5bfb00::Func_5c05c0(int a0) {
     }
 }
 
-extern double g_8a1d50; // 0x8a1d50
-extern double g_8a1dc0; // 0x8a1dc0
-extern float g_8a1ef8; // 0x8a1ef8
-extern float g_8a1f7c; // 0x8a1f7c
-extern int g_ca3db4; // 0xca3db4
-extern int g_ca3db0; // 0xca3db0
-void Func_736c00(float a0, float a1); // 0x736c00
+extern double g_8a1d50;                                                        // 0x8a1d50
+extern double g_8a1dc0;                                                        // 0x8a1dc0
+extern float g_8a1ef8;                                                         // 0x8a1ef8
+extern float g_8a1f7c;                                                         // 0x8a1f7c
+extern int g_ca3db4;                                                           // 0xca3db4
+extern int g_ca3db0;                                                           // 0xca3db0
+void Func_736c00(float a0, float a1);                                          // 0x736c00
 unsigned* __fastcall Func_72f340(void* self, int, int r, int g, int b, int a); // 0x72f340 CRGBA::CRGBA (self = the colour temporary, returned; ret 0x10)
-void Func_736ca0(unsigned c); // 0x736ca0
-void Func_738180(float x, float y, int text); // 0x738180
+void Func_736ca0(unsigned c);                                                  // 0x736ca0
+void Func_738180(float x, float y, int text);                                  // 0x738180
 
 // 0x5c0660
 // draws one credit line (text key a2) at height a4; a5 picks the colour; *p is the scroll position
@@ -343,34 +356,34 @@ void Func_5c07f0(float a0, int* p) {
 
 // spline position at time t (ms) from a 10-float-per-point spline (time, point, two controls),
 // *idx the current segment (advanced here); out gets the camera offset added
-extern float g_008a1ef8; // 0x008a1ef8
-extern double g_008a2350; // 0x008a2350
-extern double g_008a2458; // 0x008a2458
-extern double g_008a24c0; // 0x008a24c0
-extern double g_008a38c0; // 0x008a38c0
-extern double g_008a47f8; // 0x008a47f8
-extern double g_008adc30; // 0x008adc30
-extern float g_008b2b24; // 0x008b2b24
-extern double g_008b3388; // 0x008b3388
-extern float g_008b3390; // 0x008b3390
-extern char g_00bfc485; // 0x00bfc485
-extern int g_00c0fd74; // 0x00c0fd74
-extern int g_00ca3db0; // 0x00ca3db0
-extern int g_00ca3db4; // 0x00ca3db4
-extern int g_00cceedc; // 0x00cceedc
-extern char g_00cceee0; // 0x00cceee0
-extern CCamera gCamera_5c0; // 0xbfc448
-extern CText gText_5c0; // 0x949960
+extern float g_008a1ef8;                                                                                 // 0x008a1ef8
+extern double g_008a2350;                                                                                // 0x008a2350
+extern double g_008a2458;                                                                                // 0x008a2458
+extern double g_008a24c0;                                                                                // 0x008a24c0
+extern double g_008a38c0;                                                                                // 0x008a38c0
+extern double g_008a47f8;                                                                                // 0x008a47f8
+extern double g_008adc30;                                                                                // 0x008adc30
+extern float g_008b2b24;                                                                                 // 0x008b2b24
+extern double g_008b3388;                                                                                // 0x008b3388
+extern float g_008b3390;                                                                                 // 0x008b3390
+extern char g_00bfc485;                                                                                  // 0x00bfc485
+extern int g_00c0fd74;                                                                                   // 0x00c0fd74
+extern int g_00ca3db0;                                                                                   // 0x00ca3db0
+extern int g_00ca3db4;                                                                                   // 0x00ca3db4
+extern int g_00cceedc;                                                                                   // 0x00cceedc
+extern char g_00cceee0;                                                                                  // 0x00cceee0
+extern CCamera gCamera_5c0;                                                                              // 0xbfc448
+extern CText gText_5c0;                                                                                  // 0x949960
 static inline unsigned Func_006cda20(const char* key) { return (unsigned)(intptr_t)gText_5c0.Get(key); } // 0x6cda20 CText::Get
-void Func_00736d30(int a); // 0x736d30
-void Func_00736d80(float a); // 0x736d80
-void Func_00736db0(unsigned c); // 0x736db0
-void Func_00736e60(int a); // 0x736e60
-void Func_00736e80(int a); // 0x736e80
-void Func_00736e90(int a, int b); // 0x736e90
-void Func_00736ef0(int a); // 0x736ef0
-void Func_00737150(); // 0x737150
-void Func_007615a0(); // 0x7615a0
+void Func_00736d30(int a);                                                                               // 0x736d30
+void Func_00736d80(float a);                                                                             // 0x736d80
+void Func_00736db0(unsigned c);                                                                          // 0x736db0
+void Func_00736e60(int a);                                                                               // 0x736e60
+void Func_00736e80(int a);                                                                               // 0x736e80
+void Func_00736e90(int a, int b);                                                                        // 0x736e90
+void Func_00736ef0(int a);                                                                               // 0x736ef0
+void Func_00737150();                                                                                    // 0x737150
+void Func_007615a0();                                                                                    // 0x7615a0
 static long long Round(double x) { return (long long)x; }
 // 0x5c0870
 void Func_5c0870() {
@@ -383,14 +396,14 @@ void Func_5c0870() {
     unsigned uVar7;
     int local_14;
     int local_8;
-  Func_007615a0();
+    Func_007615a0();
     local_8 = 0;
     fVar1 = (float)(g_00c0fd74 - g_00cceedc);
     if (g_00c0fd74 - g_00cceedc < 0) {
-      fVar1 = fVar1 + g_008a1ef8;
+        fVar1 = fVar1 + g_008a1ef8;
     }
     fVar1 = fVar1 / (float)g_008a2350;
-    Func_00736e90(0,0);
+    Func_00736e90(0, 0);
     Func_00736d80((float)g_00ca3db0 * (float)g_008adc30);
     Func_00736ef0(0);
     Func_00736e80(1);
@@ -403,10 +416,10 @@ void Func_5c0870() {
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED000");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -414,15 +427,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED001");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED002");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -430,15 +443,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED003");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED004");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -446,20 +459,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED005");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED006");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED007");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -467,15 +480,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED008");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED009");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -483,25 +496,25 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD009A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD009B");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD009C");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD009D");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -509,15 +522,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED019");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED020");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -525,15 +538,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED010");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED011");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -541,30 +554,30 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED012");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED013");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED014");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD014A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED015");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -572,25 +585,25 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED016");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD016A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED017");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED018");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -598,15 +611,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED028");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED029");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -614,15 +627,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED030");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED031");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -630,30 +643,30 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED032");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED033");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED034");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED035");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED036");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -661,15 +674,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED047");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED048");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -677,25 +690,25 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED049");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED050");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED051");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED052");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -703,15 +716,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED053");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED054");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -719,20 +732,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED055");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED056");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED057");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -740,15 +753,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED058");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED059");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -756,25 +769,25 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED060");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED061");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED062");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED063");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -782,15 +795,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED021");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED022");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -798,30 +811,30 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED023");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED024");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED025");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED026");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED027");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -829,15 +842,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED064");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED065");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -845,20 +858,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED066");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED067");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED068");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -866,15 +879,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED069");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED070");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -882,30 +895,30 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED071");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED072");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED073");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED074");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED075");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -913,15 +926,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED037");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED038");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -929,15 +942,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED039");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED040");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -945,20 +958,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED041");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED042");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED043");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -966,25 +979,25 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED044");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED991");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED045");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED046");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -992,49 +1005,49 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED076");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED077");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED078");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED079");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED080");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED081");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED100");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED082");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED083");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED084");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED085");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED086");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED087");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1042,48 +1055,48 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED088");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED089");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED090");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED091");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED092");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED093");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED094");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED095");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED096");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED097");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED098");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED099");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED101");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED102");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1091,15 +1104,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED103");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED104");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1107,15 +1120,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED105");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED106");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1123,15 +1136,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED107");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED108");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1139,15 +1152,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED109");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED110");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1155,10 +1168,10 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED111");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 0;
     piVar5 = &local_8;
@@ -1166,10 +1179,10 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED112");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1177,20 +1190,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED113");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED114");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED115");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1198,15 +1211,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED116");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED117");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1214,124 +1227,124 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED118");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED997");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD118A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED119");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED120");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED996");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD120A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED121");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD121A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED995");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED122");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED994");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED123");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED124");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED125");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED126");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD126A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD126B");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED127");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED128");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED129");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD129A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED130");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED131");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED132");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED133");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED134");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED992");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD134A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED135");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED136");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD136A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED137");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED138");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD138A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED139");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED140");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED141");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED993");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED142");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED143");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED717");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED718");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1339,15 +1352,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED144");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED145");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1355,15 +1368,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED146");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED147");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1371,15 +1384,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED148");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED149");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1387,15 +1400,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED150");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED151");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1403,30 +1416,30 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED152");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED153");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD153A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED154");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD154A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1434,15 +1447,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED155");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED156");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1450,25 +1463,25 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED157");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED158");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED159");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     local_14 = (int)(long long)Round(dVar2 + g_008b3388);
     dVar2 = (double)local_14;
     if (local_14 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1476,10 +1489,10 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED199");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1487,15 +1500,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED200");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED201");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1503,15 +1516,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED202");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED203");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1519,15 +1532,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED204");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED205");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1535,15 +1548,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED206");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED207");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1551,15 +1564,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED208");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED209");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1567,15 +1580,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED210");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED211");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1583,15 +1596,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED212");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED213");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1599,25 +1612,25 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED214");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED215");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED216");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED217");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1625,69 +1638,69 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED218");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED219");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED220");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED221");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED222");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED223");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED224");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED225");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED226");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED227");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED228");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED229");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED230");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED231");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED232");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED233");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED234");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1695,15 +1708,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED235");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED236");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1711,20 +1724,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED237");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED238");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED239");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1732,35 +1745,35 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED240");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED241");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED242");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED243");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED244");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED245");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1768,15 +1781,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED246");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED247");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1784,20 +1797,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED248");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED249");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED250");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1805,20 +1818,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED251");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED252");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED253");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1826,20 +1839,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED254");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED255");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED256");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1847,15 +1860,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED257");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED258");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1863,15 +1876,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED259");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED260");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1879,10 +1892,10 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED261");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 0;
     piVar5 = &local_8;
@@ -1890,10 +1903,10 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED262");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1901,15 +1914,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED263");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED264");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1917,20 +1930,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED265");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED266");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED267");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1938,10 +1951,10 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED999");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 0;
     piVar5 = &local_8;
@@ -1949,10 +1962,10 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED998");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1960,35 +1973,35 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED268");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED269");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED270");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED271");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED272");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED273");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -1996,25 +2009,25 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED274");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED275");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED276");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     local_14 = (int)(long long)Round(dVar2 + g_008b3388);
     dVar2 = (double)local_14;
     if (local_14 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2022,10 +2035,10 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED277");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2033,15 +2046,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED278");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED279");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 0;
     piVar5 = &local_8;
@@ -2049,126 +2062,126 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED280");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED281");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED282");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED283");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED284");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED285");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED286");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED287");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED288");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED289");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED290");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED291");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED292");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED293");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED294");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED295");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED296");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED297");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED298");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED299");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED300");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED301");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED302");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED303");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED304");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED305");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED306");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED307");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED308");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD308A");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD308B");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD308C");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD308D");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD308E");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD308F");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD308G");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD308H");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD308I");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD308J");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD308K");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRD308L");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 0;
     piVar5 = &local_8;
@@ -2176,15 +2189,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD308M");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     local_14 = (int)(long long)Round(dVar2 + g_008b3388);
     dVar2 = (double)local_14;
     if (local_14 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 0;
     piVar5 = &local_8;
@@ -2192,10 +2205,10 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD308N");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2203,15 +2216,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED309");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED310");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2219,20 +2232,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED311");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED312");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED313");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2240,377 +2253,377 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED314");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED315");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED316");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED317");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED318");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED319");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED320");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED321");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED322");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED323");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED324");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED325");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED326");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED327");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED328");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED329");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED330");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED331");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED332");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED333");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED334");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED335");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED336");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED337");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED338");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED339");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED340");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED341");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED342");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED343");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED344");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED345");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED346");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED347");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED348");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED349");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED350");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED351");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED352");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED353");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED354");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED355");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED356");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED357");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED358");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED359");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED360");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED361");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED362");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED363");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED364");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED365");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED366");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED367");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED368");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED369");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED370");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED371");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED372");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED373");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED374");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED375");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED376");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED377");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED378");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED379");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED380");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED381");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED382");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED383");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED384");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED385");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED386");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED387");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED388");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED389");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED390");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED391");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED392");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED393");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED394");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED395");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED396");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED397");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2618,15 +2631,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED398");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED399");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2634,20 +2647,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED400");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED401");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED402");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2655,37 +2668,37 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED403");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED404");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED405");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED406");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED407");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED408");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED409");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2693,34 +2706,34 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED410");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED411");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED412");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED413");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED414");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED415");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED416");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2728,146 +2741,146 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED417");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED418");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED419");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED420");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED421");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED422");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED423");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED424");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED425");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED426");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED427");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED428");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED429");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED430");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED431");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED432");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED433");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED434");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED435");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED436");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED437");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED438");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED439");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED440");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED441");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED442");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED443");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED444");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED445");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED446");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED447");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED448");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED449");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2875,15 +2888,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED450");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED451");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2891,15 +2904,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED452");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED453");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2907,15 +2920,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED454");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED455");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2923,15 +2936,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD455A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD455B");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2939,15 +2952,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD455C");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD455D");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -2955,145 +2968,145 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED456");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED457");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED458");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED459");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED460");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED461");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED462");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED463");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED464");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED465");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED466");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED467");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED468");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED469");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED470");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED471");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED472");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED473");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED474");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED475");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED476");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED477");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED478");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED479");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED480");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED481");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED482");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED483");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED484");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED485");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED486");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED487");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED488");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED489");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED490");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED491");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED492");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED493");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED494");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED495");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED496");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED497");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED498");
-    Func_5c0660(g_008b2b24,g_008b2b24,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b2b24, g_008b2b24, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3101,20 +3114,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED499");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED500");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED501");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3122,20 +3135,20 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED502");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED503");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED504");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3143,142 +3156,142 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED505");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED506");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED507");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED508");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED509");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED510");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED511");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED512");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED515");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED516");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED517");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED518");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED519");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED520");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED521");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED522");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED523");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED524");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED525");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED526");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED527");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED529");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED530");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED531");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED532");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED533");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED534");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED535");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED536");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED537");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED538");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED539");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED540");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED541");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD541A");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD541B");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRD541C");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3286,30 +3299,30 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED542");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED543");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED544");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED545");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     local_14 = (int)(long long)Round(dVar2 + g_008b3388);
     dVar2 = (double)local_14;
     if (local_14 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3317,10 +3330,10 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED600");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3328,15 +3341,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED601");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED602");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3344,15 +3357,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED603");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED604");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3360,25 +3373,25 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED605");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED606");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED607");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED608");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3386,45 +3399,45 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED609");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED610");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED611");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED612");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED613");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED614");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED615");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED616");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED617");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED618");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED619");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3432,41 +3445,41 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED620");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED621");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED622");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED623");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED624");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED625");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED626");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED627");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED628");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3474,15 +3487,15 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED629");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED630");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     dVar2 = (double)local_8;
     if (local_8 < 0) {
-      dVar2 = dVar2 + g_008a38c0;
+        dVar2 = dVar2 + g_008a38c0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3490,79 +3503,79 @@ void Func_5c0870() {
     local_8 = local_14;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED700");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED701");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED702");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED703");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED704");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED705");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED706");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED707");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED708");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED709");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED710");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar4 = Func_006cda20("CRED711");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED712");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED713");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED714");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED715");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     uVar7 = 0;
     piVar5 = &local_8;
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED716");
-    Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
+    Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
     Func_00737150();
     if (g_00bfc485 != '\0') {
-      gCamera_5c0.DrawBorders_521770();
+        gCamera_5c0.DrawBorders_521770();
     }
     fVar6 = (float)(g_00ca3db4 + local_8);
     if (g_00ca3db4 + local_8 < 0) {
-      fVar6 = fVar6 + g_008a1ef8;
+        fVar6 = fVar6 + g_008a1ef8;
     }
     if (fVar6 - fVar1 < (float)g_008a24c0) {
-      g_00cceee0 = 0;
+        g_00cceee0 = 0;
     }
     return;
 }
@@ -3593,10 +3606,10 @@ void Func_5c9ba0(float* out, float* spl, float t, unsigned* idx) {
         u = 0.0f;
     if (end < t)
         u = 1.0f;
-    float* p0 = &spl[i - 9];  // point
-    float* c0 = &spl[i - 3];  // control after p0
-    float* p1 = &spl[i + 1];  // next point
-    float* c1 = &spl[i + 4];  // control before p1
+    float* p0 = &spl[i - 9]; // point
+    float* c0 = &spl[i - 3]; // control after p0
+    float* p1 = &spl[i + 1]; // next point
+    float* c1 = &spl[i + 4]; // control before p1
     if (p0[0] == c0[0] && p0[1] == c0[1] && p0[2] == c0[2]) {
         out[0] = (p1[0] - p0[0]) * u + p0[0];
         out[1] = (p1[1] - p0[1]) * u + p0[1];
@@ -3645,8 +3658,7 @@ void Func_5c9e50(float* out, float* spl, float t, unsigned* idx) {
         *out = (spl[i + 1] - spl[i - 3]) * u + spl[i - 3];
         return;
     }
-    *out = v * v * v * spl[i - 3] + v * v * u * 3.0f * spl[i - 1] + u * 3.0f * u * spl[i + 2] * v
-         + spl[i + 1] * u * u * u;
+    *out = v * v * v * spl[i - 3] + v * v * u * 3.0f * spl[i - 1] + u * 3.0f * u * spl[i + 2] * v + spl[i + 1] * u * u * u;
 }
 
 // 0x5ca000
@@ -3700,25 +3712,26 @@ void CUnk_5c04d8::Func_5ca030(FILE* f) {
 
 // the cutscene camera (cam mode 0x11): position (+0x19c), target and front (+0x190), up from the
 // roll spline (+0x1b4), FOV (+0xb4) from the camera's 4 splines (0x5ca030) at the cutscene time (+0x90 ms)
-struct CCam_5ca { void Func_5ca180(struct CVector* a0, float a1, float a2, float a3);
+struct CCam_5ca {
+    void Func_5ca180(struct CVector* a0, float a1, float a2, float a3);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x10];
-    int field_10;         // +0x10
+    int field_10; // +0x10
     char pad_14[0x7c];
-    float field_90;       // +0x90
+    float field_90; // +0x90
     char pad_94[0x20];
-    float field_b4;       // +0xb4
+    float field_b4; // +0xb4
     char pad_b8[0x148 - 0xb8];
-    CVector field_148;    // +0x148 (gta-reversed CCam::m_vecTargetCoorsForFudgeInter; here a copy of the front, 12 bytes)
+    CVector field_148; // +0x148 (gta-reversed CCam::m_vecTargetCoorsForFudgeInter; here a copy of the front, 12 bytes)
 }; // 0x5ca180 (the 4 args unused; types from the caller 0x534e40)
-extern char g_bfc465; // 0xbfc465 (camera flag)
-extern char g_bfc47b; // 0xbfc47b (fly-by started)
-extern float gTimeStep_c0fd4c;             // 0xc0fd4c
-extern float* gCutSplines_bfcda8[4];            // 0xbfcda8 FOV, roll, position, target
-extern unsigned gCutSplineIdx_c4ed54[4];        // 0xc4ed54 FOV, roll, target, position
-extern float gCutFov_c4ed4c; // 0xc4ed4c
-extern float g_c4ed50; // 0xc4ed50
-extern float gCutTimeFrac_bfc588;               // 0xbfc588
+extern char g_bfc465;                    // 0xbfc465 (camera flag)
+extern char g_bfc47b;                    // 0xbfc47b (fly-by started)
+extern float gTimeStep_c0fd4c;           // 0xc0fd4c
+extern float* gCutSplines_bfcda8[4];     // 0xbfcda8 FOV, roll, position, target
+extern unsigned gCutSplineIdx_c4ed54[4]; // 0xc4ed54 FOV, roll, target, position
+extern float gCutFov_c4ed4c;             // 0xc4ed4c
+extern float g_c4ed50;                   // 0xc4ed50
+extern float gCutTimeFrac_bfc588;        // 0xbfc588
 // 0x5ca180
 void CCam_5ca::Func_5ca180(struct CVector*, float, float, float) {
     char* c = (char*)this;
@@ -3805,24 +3818,42 @@ void CCam_5ca::Func_5ca180(struct CVector*, float, float, float) {
 void CUnk_5c04d8::Func_5ca7c0(float a0) { field_24 = a0; }
 
 // 0x5ca7d0
-void CUnk_5c04d8::Func_5ca7d0(CUnk_5c04d8* p0) { field_0 = p0->field_0; field_4 = p0->field_4; field_8 = p0->field_8; }
+void CUnk_5c04d8::Func_5ca7d0(CUnk_5c04d8* p0) {
+    field_0 = p0->field_0;
+    field_4 = p0->field_4;
+    field_8 = p0->field_8;
+}
 
 // 0x5ca7f0
-void CUnk_5c04d8::Func_5ca7f0(CUnk_5c04d8* p0) { field_c = p0->field_0; field_10 = p0->field_4; field_14 = p0->field_8; }
+void CUnk_5c04d8::Func_5ca7f0(CUnk_5c04d8* p0) {
+    field_c = p0->field_0;
+    field_10 = p0->field_4;
+    field_14 = p0->field_8;
+}
 
 // 0x5ca820
-void CUnk_5c04d8::Func_5ca820(int a0) { field_180 = 0; field_17c = a0; }
+void CUnk_5c04d8::Func_5ca820(int a0) {
+    field_180 = 0;
+    field_17c = a0;
+}
 
 // 0x5ca840
-void CUnk_5c04d8::Func_5ca840(int a0, int a1) { field_180 = a0; field_17c = a1; }
+void CUnk_5c04d8::Func_5ca840(int a0, int a1) {
+    field_180 = a0;
+    field_17c = a1;
+}
 
 // 0x5ca870
-void CUnk_5c04d8::Func_5ca870(CUnk_5c04d8* p0) { field_184 = p0->field_0; field_188 = p0->field_4; field_18c = p0->field_8; }
+void CUnk_5c04d8::Func_5ca870(CUnk_5c04d8* p0) {
+    field_184 = p0->field_0;
+    field_188 = p0->field_4;
+    field_18c = p0->field_8;
+}
 
 // loads <name>.IFP (animations) and <name>.DAT (camera splines) from ANIM\CUTS.IMG, state 2
 void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                     bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
-extern CEntity* gCutRemoved_c4f9d8[];           // 0xc4f9d8
+                 bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
+extern CEntity* gCutRemoved_c4f9d8[];                                                   // 0xc4f9d8
 // hides the "remove" entities (model by name within 1.5 of the point) that are visible, keeping a reference
 void Func_8534c8(); // 0x8534c8 (the jmp target of 0x5ca8f0)
 
@@ -3890,42 +3921,48 @@ void Func_5caa90() {
     ((CWanted*)(pd ? *(char**)pd : 0))->Func_57b140();
 }
 
-struct CFxMan2_5ca { void Func_4b0db0(void* fx); }; // 0x4b0db0 destroys an fx system
-extern CFxMan2_5ca gObj_b12650_5ca;             // 0xb12650
-void ClearPrints(bool keep);                // 0x6cb810
-extern char g_bd6f3e_5ca; // 0xbd6f3e
-extern char g_bd6f3f; // 0xbd6f3f
-extern char g_91c1f0;                           // 0x91c1f0
-void WorldRemove(CEntity* e);               // 0x57c480
-void Func_4de060();                             // 0x4de060
-struct CAnimMgr2_5ca { void Func_4d80f0(); };   // 0x4d80f0
-extern CAnimMgr2_5ca gObj_c5107c_5ca2;          // 0xc5107c
-extern CCamera gCamera_bfc448_5ca2;        // 0xbfc448
-void ClearIplExtraPos();                    // 0x404620
+struct CFxMan2_5ca {
+    void Func_4b0db0(void* fx);
+}; // 0x4b0db0 destroys an fx system
+extern CFxMan2_5ca gObj_b12650_5ca; // 0xb12650
+void ClearPrints(bool keep);        // 0x6cb810
+extern char g_bd6f3e_5ca;           // 0xbd6f3e
+extern char g_bd6f3f;               // 0xbd6f3f
+extern char g_91c1f0;               // 0x91c1f0
+void WorldRemove(CEntity* e);       // 0x57c480
+void Func_4de060();                 // 0x4de060
+struct CAnimMgr2_5ca {
+    void Func_4d80f0();
+}; // 0x4d80f0
+extern CAnimMgr2_5ca gObj_c5107c_5ca2; // 0xc5107c
+extern CCamera gCamera_bfc448_5ca2;    // 0xbfc448
+void ClearIplExtraPos();               // 0x404620
 struct CAudio2_5ca {
     void StopCutsceneTrack_513220(int a); // 0x513220
-    void EnableEffectsLoading();      // 0x512f70
+    void EnableEffectsLoading();          // 0x512f70
 };
-extern CAudio2_5ca gAudio_93c998_5ca;           // 0x93c998
-void EnableAllPedSpeech();                         // 0x4eed50
-extern char g_c100b5;                           // 0xc100b5
-void Func_54c670(int a0);                   // 0x54c670
-extern char g_c51075;                       // 0xc51075 (cutscene loaded from the script)
-void Func_40e580();                         // 0x40e580
-void Func_40a5b0();                         // 0x40a5b0
-void Func_408200();                         // 0x408200
-extern int gNumSavedWeapons_c4ed6c;             // 0xc4ed6c
-extern int gSavedWeaponTypes_c4eda4[];          // 0xc4eda4
-extern int gSavedWeaponAmmo_c4ed70[];           // 0xc4ed70
-char* GetWeaponInfo_5ca(int type, char skill);  // 0x7771e0
-extern unsigned char g_95c8a6[];     // 0x95c8a6 (+0x14 per model: flags)
-void SetModelIsDeletable(int id);           // 0x40a060
-struct CScripts_5ca { char Func_475e10(int model, int a); }; // 0x475e10
-extern CScripts_5ca gScriptModels;            // 0xabff18
-void ClearModelFlag4(int id);               // 0x40a130
+extern CAudio2_5ca gAudio_93c998_5ca;          // 0x93c998
+void EnableAllPedSpeech();                     // 0x4eed50
+extern char g_c100b5;                          // 0xc100b5
+void Func_54c670(int a0);                      // 0x54c670
+extern char g_c51075;                          // 0xc51075 (cutscene loaded from the script)
+void Func_40e580();                            // 0x40e580
+void Func_40a5b0();                            // 0x40a5b0
+void Func_408200();                            // 0x408200
+extern int gNumSavedWeapons_c4ed6c;            // 0xc4ed6c
+extern int gSavedWeaponTypes_c4eda4[];         // 0xc4eda4
+extern int gSavedWeaponAmmo_c4ed70[];          // 0xc4ed70
+char* GetWeaponInfo_5ca(int type, char skill); // 0x7771e0
+extern unsigned char g_95c8a6[];               // 0x95c8a6 (+0x14 per model: flags)
+void SetModelIsDeletable(int id);              // 0x40a060
+struct CScripts_5ca {
+    char Func_475e10(int model, int a);
+}; // 0x475e10
+extern CScripts_5ca gScriptModels;                     // 0xabff18
+void ClearModelFlag4(int id);                          // 0x40a130
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-void StreamZonePeds(CVector* pos);          // 0x40b0e0
-void SetLoadSceneArg(int a);                // 0x407cb0
+void StreamZonePeds(CVector* pos);                     // 0x40b0e0
+void SetLoadSceneArg(int a);                           // 0x407cb0
 // ends the cutscene: time cycle back, hidden entities back, effects and objects gone, animations
 // and camera released, player control back, saved weapons back, models released
 // 0x5cac20
@@ -4024,9 +4061,9 @@ void Func_5cac20() {
     GetPad(1)[0x117] = 1;
 }
 
-void RpAtomicResyncSphere(void* atomic);       // 0x77d9e0 (when the atomic's flag 2 is set)
-void RwV3dTransformPoints(float* out, const float* in, int n, const void* m); // 0x8225a0
-float RwV3dLength(const float* v);          // 0x8222d0
+void RpAtomicResyncSphere(void* atomic);                                          // 0x77d9e0 (when the atomic's flag 2 is set)
+void RwV3dTransformPoints(float* out, const float* in, int n, const void* m);     // 0x8225a0
+float RwV3dLength(const float* v);                                                // 0x8222d0
 void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
 // atomic callback: grows *data to the atomic's bounding sphere reach (centre in clump space + radius)
 // 0x5cb000
@@ -4045,7 +4082,7 @@ void* Func_5cb000(char* atomic, void* data) {
     return atomic;
 }
 
-extern char gCutColModels[];             // 0x9e05b0 col models (0x30) of the special models 300..319
+extern char gCutColModels[]; // 0x9e05b0 col models (0x30) of the special models 300..319
 // fits the special model's col model (bounding sphere and box) to the clump, radius at most max(old, 20)
 // 0x5cb0b0
 void Func_5cb0b0(void* clump, int model) {
@@ -4073,7 +4110,7 @@ void* Func_5cb180(int model) {
         char* cm = gCutColModels + (model * 3 - 900) * 0x10;
         ((CModelInfo*)((char*)gModelInfos[model]))->SetColModel(cm, false);
         *(float*)(cm + 0x24) = 0.0f;
-        Func_5cb0b0((*(void **)&gModelInfos[model]->m_pRwObject), model);
+        Func_5cb0b0((*(void**)&gModelInfos[model]->m_pRwObject), model);
     }
     CCutsceneObject* o = new CCutsceneObject; // CObject::operator new (0x5b90b0), 0x19c
     o->SetModelIndex(model);
@@ -4082,22 +4119,25 @@ void* Func_5cb180(int model) {
     return o;
 }
 
-struct CAnimBlock_5cb { char pad_0[0x10]; char* group; };
+struct CAnimBlock_5cb {
+    char pad_0[0x10];
+    char* group;
+};
 struct CAnimAssoc_5cb {
-    void SetCurrentTime(float t);               // 0x4d8c70
+    void SetCurrentTime(float t); // 0x4d8c70
     char pad_0[4];
-    void* link[2];                              // +0x4 (next, prev) in the clump's list
+    void* link[2]; // +0x4 (next, prev) in the clump's list
     char pad_c[8];
-    char* hier;                                 // +0x14
+    char* hier; // +0x14
     char pad_18[0x16];
-    unsigned short flags;                       // +0x2e
+    unsigned short flags; // +0x2e
 };
 struct CAnimMgr_5cb {
     CAnimBlock_5cb* GetAnimBlockByName(const char* name); // 0x4d8140
-    CAnimAssoc_5cb* Func_4d81b0(const char* name);       // 0x4d81b0
+    CAnimAssoc_5cb* Func_4d81b0(const char* name);        // 0x4d81b0
 };
-extern CAnimMgr_5cb gObj_c5107c_5cb;            // 0xc5107c
-extern int gPluginAnim;                     // 0xbd6f4c
+extern CAnimMgr_5cb gObj_c5107c_5cb; // 0xc5107c
+extern int gPluginAnim;              // 0xbd6f4c
 // starts the animation anim on the cutscene object (added to its clump's animation list)
 // 0x5cb260
 void Func_5cb260(const char* anim, void* object) {
@@ -4127,23 +4167,26 @@ void Func_5cb260(const char* anim, void* object) {
 void Func_5cb300(int a0) { g_c5107c.Func_4d8140(a0)->field_a |= 2; }
 
 struct CCamera_5cb {
-    float Func_5176a0();          // 0x5176a0 (1.0: done)
-    void Func_518450(void* a0);   // 0x518450
-    void Func_519280(int a0);     // 0x519280
-    void Func_5188c0();           // 0x5188c0
+    float Func_5176a0();        // 0x5176a0 (1.0: done)
+    void Func_518450(void* a0); // 0x518450
+    void Func_519280(int a0);   // 0x519280
+    void Func_5188c0();         // 0x5188c0
     char pad_0[0x4];
-    float pos[3];                 // +0x4 (the placement)
+    float pos[3]; // +0x4 (the placement)
     char pad_10[0x4];
-    char* m_matrix;               // +0x14
+    char* m_matrix; // +0x14
 };
-extern CCamera_5cb gCamera_5cb; // 0xbfc448
-extern char gCutCamLoaded;           // 0xc51076
+extern CCamera_5cb gCamera_5cb;     // 0xbfc448
+extern char gCutCamLoaded;          // 0xc51076
 extern CCamera gCamera_bfc448_5cb3; // 0xbfc448
 // the cutscene skipped: with the cutscene camera loaded the cutscene time jumps to the camera's end
 // (ms / 1000) and the camera is finished (0x521860); the player ped's flag 0x80 (+0x1c) is set and
 // the player info's 0x561590 runs with (0, 10000.0)
 // 0x5cb390
-void Func_5cb390(CUnk_5c04d8* p0, CUnk_5c04d8* p1) { p0->field_180 = 0; p0->field_17c = p1->field_18->field_4; }
+void Func_5cb390(CUnk_5c04d8* p0, CUnk_5c04d8* p1) {
+    p0->field_180 = 0;
+    p0->field_17c = p1->field_18->field_4;
+}
 
 // 0x5cb3c0
 void Func_5cb3c0() {
@@ -4168,7 +4211,6 @@ bool Func_5cb480() {
         return true;
     return 1.0f == gCamera_5cb.Func_5176a0();
 }
-
 
 // loads <name>.CUT from ANIM\CUTS.IMG: models, animations, texts, attachments, removals, particle
 // effects, the extra colours; requests the models (state 1); without a file straight to 0x5caa90
@@ -4210,7 +4252,7 @@ void Func_5cb4b0() {
     Func_746350(0);
     CPlayerPed* ped = (CPlayerPed*)(FindPlayerPed(-1));
     char* info = gPlayers[gPlayerIndex];
-    char* pd = (*(char **)&ped->m_playerData);
+    char* pd = (*(char**)&ped->m_playerData);
     ((CWanted*)(pd ? *(char**)pd : 0))->Func_57b140();
     ped->m_flags &= ~0x80u;
     ((CPlayerPed*)((char*)ped))->Func_6271c0();
@@ -4247,144 +4289,144 @@ void Func_5cb4b0() {
             continue;
         }
         switch (section) {
-        case 0:
-            if (!strcmp(line, "info")) section = 1;
-            if (!strcmp(line, "model")) section = 2;
-            if (!strcmp(line, "text")) section = 3;
-            if (!strcmp(line, "uncompress")) section = 4;
-            if (!strcmp(line, "attach")) section = 5;
-            if (!strcmp(line, "remove")) section = 6;
-            if (!strcmp(line, "peffect")) section = 7;
-            if (!strcmp(line, "extracol")) section = 8;
-            break;
-        case 1:
-            if (!strncmp(line, "offset", 6)) {
+            case 0:
+                if (!strcmp(line, "info")) section = 1;
+                if (!strcmp(line, "model")) section = 2;
+                if (!strcmp(line, "text")) section = 3;
+                if (!strcmp(line, "uncompress")) section = 4;
+                if (!strcmp(line, "attach")) section = 5;
+                if (!strcmp(line, "remove")) section = 6;
+                if (!strcmp(line, "peffect")) section = 7;
+                if (!strcmp(line, "extracol")) section = 8;
+                break;
+            case 1:
+                if (!strncmp(line, "offset", 6)) {
+                    float x, y, z;
+                    sscanf(line + 7, "%f %f %f", &x, &y, &z);
+                    CPed* pl = (CPed*)FindPlayerPed(-1);
+                    if ((pl->field_46c & 0x100) && pl->field_58c) {
+                        CTaskCarSetPedOut_5cb t((void*)pl->field_58c, 0, true);
+                        t.field_11 = 1;
+                        t.ProcessPed(pl);
+                    }
+                    gCutOffset_c51090[0] = x;
+                    gCutOffset_c51090[1] = y;
+                    gCutOffset_c51090[2] = z;
+                    SetIplExtraPos((CVector*)gCutOffset_c51090);
+                    SetPopulationEnabled(0);
+                    float v[3] = {x, y, z};
+                    LoadScene_40fd60(v);
+                    SetPopulationEnabled(1);
+                }
+                break;
+            case 2: {
+                int id;
+                char model[0x20], anim[0x20];
+                sscanf(strtok(line, " ,"), "%d", &id);
+                strcpy(model, strtok(0, " ,"));
+                char* tok = strtok(0, " ,");
+                _strlwr(model);
+                bool first = true;
+                while (tok) {
+                    anim[0] = 0;
+                    strcpy(anim, tok);
+                    _strlwr(anim);
+                    int n = gNumCutModels_c51058;
+                    strcpy(gCutModelNames_c50938[n], model);
+                    strcpy(gCutAnimNames_c502f8[n], anim);
+                    if (first) {
+                        first = false;
+                        gCutModelIds_c50230[n] = 2;
+                        gCutAnimNotFirst_c4faa4[n] = 0;
+                    } else {
+                        gCutAnimNotFirst_c4faa4[n] = 1;
+                        gCutModelIds_c50230[n] = 3;
+                    }
+                    gNumCutModels_c51058 = n + 1;
+                    tok = strtok(0, " ,");
+                }
+                break;
+            }
+            case 3: {
+                unsigned start;
+                int dur;
+                char key[8];
+                sscanf(line, "%d,%d,%s", &start, &dur, key);
+                for (unsigned char i = 0; i < strlen(key); i++)
+                    if (key[i] >= 'a' && key[i] <= 'z')
+                        key[i] -= 0x20;
+                strcpy(gCutTextKeys_c50030[gNumCutText_c5105c], key);
+                gCutTextStart_c4ff30[gNumCutText_c5105c] = start;
+                gCutTextDur_c4fe30[gNumCutText_c5105c] = dur;
+                gNumCutText_c5105c++;
+                break;
+            }
+            case 4:
+                Func_4dfc30(strtok(line, " ,"));
+                break;
+            case 5: {
+                int a, b, c;
+                sscanf(line, "%d,%d,%d", &a, &b, &c);
+                CCutAttach_5c* r = &gCutAttach_c4fad8[gNumCutAttach_c4faa0];
+                r->object = a;
+                r->attachTo = b;
+                r->bone = c;
+                gNumCutAttach_c4faa0++;
+                break;
+            }
+            case 6: {
                 float x, y, z;
-                sscanf(line + 7, "%f %f %f", &x, &y, &z);
-                CPed* pl = (CPed*)FindPlayerPed(-1);
-                if ((pl->field_46c & 0x100) && pl->field_58c) {
-                    CTaskCarSetPedOut_5cb t((void*)pl->field_58c, 0, true);
-                    t.field_11 = 1;
-                    t.ProcessPed(pl);
-                }
-                gCutOffset_c51090[0] = x;
-                gCutOffset_c51090[1] = y;
-                gCutOffset_c51090[2] = z;
-                SetIplExtraPos((CVector*)gCutOffset_c51090);
-                SetPopulationEnabled(0);
-                float v[3] = {x, y, z};
-                LoadScene_40fd60(v);
-                SetPopulationEnabled(1);
+                char name[0x100];
+                sscanf(line, "%f,%f,%f,%s", &x, &y, &z, name);
+                CCutRemove_5c* r = &gCutRemoves_c4f140[gNumCutRemoves_c51068];
+                r->x = x;
+                r->y = y;
+                r->z = z;
+                strcpy(r->name, name);
+                gNumCutRemoves_c51068++;
+                break;
             }
-            break;
-        case 2: {
-            int id;
-            char model[0x20], anim[0x20];
-            sscanf(strtok(line, " ,"), "%d", &id);
-            strcpy(model, strtok(0, " ,"));
-            char* tok = strtok(0, " ,");
-            _strlwr(model);
-            bool first = true;
-            while (tok) {
-                anim[0] = 0;
-                strcpy(anim, tok);
-                _strlwr(anim);
-                int n = gNumCutModels_c51058;
-                strcpy(gCutModelNames_c50938[n], model);
-                strcpy(gCutAnimNames_c502f8[n], anim);
-                if (first) {
-                    first = false;
-                    gCutModelIds_c50230[n] = 2;
-                    gCutAnimNotFirst_c4faa4[n] = 0;
-                } else {
-                    gCutAnimNotFirst_c4faa4[n] = 1;
-                    gCutModelIds_c50230[n] = 3;
-                }
-                gNumCutModels_c51058 = n + 1;
-                tok = strtok(0, " ,");
+            case 7: {
+                char name[0x20] = {0}, bone[0x20] = {0};
+                strncpy(name, strtok(line, ","), 0x1f);
+                int start = atoi(strtok(0, ","));
+                int dur = atoi(strtok(0, ","));
+                int obj = atoi(strtok(0, ","));
+                strncpy(bone, strtok(0, ","), 0x1f);
+                float px = (float)atof(strtok(0, ","));
+                float py = (float)atof(strtok(0, ","));
+                float pz = (float)atof(strtok(0, ","));
+                float dx = (float)atof(strtok(0, ","));
+                float dy = (float)atof(strtok(0, ","));
+                float dz = (float)atof(strtok(0, ","));
+                CCutParticle_5c* r = &gCutParticles_c4ede0[gNumCutParticles_c5106c];
+                r->fx = 0;
+                r->start = start;
+                r->duration = dur;
+                r->object = obj;
+                strcpy(r->bone, bone);
+                r->pos.x = px;
+                r->pos.y = py;
+                r->pos.z = pz;
+                r->dir.x = dx;
+                r->dir.y = dy;
+                r->dir.z = dz;
+                r->started = 0;
+                r->stopped = 0;
+                strcpy(r->name, name);
+                gNumCutParticles_c5106c++;
+                break;
             }
-            break;
-        }
-        case 3: {
-            unsigned start;
-            int dur;
-            char key[8];
-            sscanf(line, "%d,%d,%s", &start, &dur, key);
-            for (unsigned char i = 0; i < strlen(key); i++)
-                if (key[i] >= 'a' && key[i] <= 'z')
-                    key[i] -= 0x20;
-            strcpy(gCutTextKeys_c50030[gNumCutText_c5105c], key);
-            gCutTextStart_c4ff30[gNumCutText_c5105c] = start;
-            gCutTextDur_c4fe30[gNumCutText_c5105c] = dur;
-            gNumCutText_c5105c++;
-            break;
-        }
-        case 4:
-            Func_4dfc30(strtok(line, " ,"));
-            break;
-        case 5: {
-            int a, b, c;
-            sscanf(line, "%d,%d,%d", &a, &b, &c);
-            CCutAttach_5c* r = &gCutAttach_c4fad8[gNumCutAttach_c4faa0];
-            r->object = a;
-            r->attachTo = b;
-            r->bone = c;
-            gNumCutAttach_c4faa0++;
-            break;
-        }
-        case 6: {
-            float x, y, z;
-            char name[0x100];
-            sscanf(line, "%f,%f,%f,%s", &x, &y, &z, name);
-            CCutRemove_5c* r = &gCutRemoves_c4f140[gNumCutRemoves_c51068];
-            r->x = x;
-            r->y = y;
-            r->z = z;
-            strcpy(r->name, name);
-            gNumCutRemoves_c51068++;
-            break;
-        }
-        case 7: {
-            char name[0x20] = {0}, bone[0x20] = {0};
-            strncpy(name, strtok(line, ","), 0x1f);
-            int start = atoi(strtok(0, ","));
-            int dur = atoi(strtok(0, ","));
-            int obj = atoi(strtok(0, ","));
-            strncpy(bone, strtok(0, ","), 0x1f);
-            float px = (float)atof(strtok(0, ","));
-            float py = (float)atof(strtok(0, ","));
-            float pz = (float)atof(strtok(0, ","));
-            float dx = (float)atof(strtok(0, ","));
-            float dy = (float)atof(strtok(0, ","));
-            float dz = (float)atof(strtok(0, ","));
-            CCutParticle_5c* r = &gCutParticles_c4ede0[gNumCutParticles_c5106c];
-            r->fx = 0;
-            r->start = start;
-            r->duration = dur;
-            r->object = obj;
-            strcpy(r->bone, bone);
-            r->pos.x = px;
-            r->pos.y = py;
-            r->pos.z = pz;
-            r->dir.x = dx;
-            r->dir.y = dy;
-            r->dir.z = dz;
-            r->started = 0;
-            r->stopped = 0;
-            strcpy(r->name, name);
-            gNumCutParticles_c5106c++;
-            break;
-        }
-        case 8:
-            if (!extraColSet) {
-                int v;
-                sscanf(line, "%d", &v);
-                if (v) {
-                    Func_5788f0(v - 1, 0);
-                    extraColSet = 1;
+            case 8:
+                if (!extraColSet) {
+                    int v;
+                    sscanf(line, "%d", &v);
+                    if (v) {
+                        Func_5788f0(v - 1, 0);
+                        extraColSet = 1;
+                    }
                 }
-            }
-            break;
+                break;
         }
     }
     delete[] buf;
@@ -4474,17 +4516,21 @@ void Func_5cc1d0() {
         CCutsceneObject* to = gCutObjects[a->attachTo];
         int bone = a->bone;
         to->m_attachBone = RpHAnimIDGetIndex(GetAnimHierarchyFromSkinClump(o->m_rwObject), bone);
-        (*(char **)&to->m_attachTo) = (char*)o;
+        (*(char**)&to->m_attachTo) = (char*)o;
     }
 }
 
-extern char g_c51075;      // 0xc51075
-extern char g_bd6f3e;      // 0xbd6f3e
-struct CDirectory_5cc { char pad_0[0x8]; int numEntries; void ReadDirFile(const char* name); }; // 0x541c70
+extern char g_c51075; // 0xc51075
+extern char g_bd6f3e; // 0xbd6f3e
+struct CDirectory_5cc {
+    char pad_0[0x8];
+    int numEntries;
+    void ReadDirFile(const char* name);
+}; // 0x541c70
 extern CDirectory_5cc* g_bd62b4; // 0xbd62b4
-void RemoveAllPedModels();        // 0x40be70
-void Func_407d60();        // 0x407d60
-void Func_54c670(int a0);  // 0x54c670
+void RemoveAllPedModels();       // 0x40be70
+void Func_407d60();              // 0x407d60
+void Func_54c670(int a0);        // 0x54c670
 // starts loading the cutscene name (ANIM\CUTS.IMG directory, then 0x5cb4b0)
 // 0x5cc3e0
 void Func_5cc3e0(const char* name) {
@@ -4502,11 +4548,11 @@ void Func_5cc3e0(const char* name) {
     ResumeCounter();
 }
 
-extern int g_c51050;        // 0xc51050
-extern char g_c51090[];     // 0xc51090
+extern int g_c51050;                                 // 0xc51050
+extern char g_c51090[];                              // 0xc51090
 void SetHelpMessage(int a0, int a1, int a2, int a3); // 0x594cb0
-void Func_5f8ea0(float* pos); // 0x5f8ea0
-void Func_552b40();         // 0x552b40
+void Func_5f8ea0(float* pos);                        // 0x5f8ea0
+void Func_552b40();                                  // 0x552b40
 // 0x5cc460
 void Func_5cc460() {
     g_c51050 = 1;
@@ -4520,9 +4566,9 @@ void Func_5cc460() {
     Func_552b40();
 }
 
-char* GetAnimHierarchy(void* clump);             // 0x4dbc50 the clump's first animation (assoc)
-void WorldAdd(CEntity* e);                  // 0x57c410
-void StreamingEnableTimer();                         // 0x57a920
+char* GetAnimHierarchy(void* clump); // 0x4dbc50 the clump's first animation (assoc)
+void WorldAdd(CEntity* e);           // 0x57c410
+void StreamingEnableTimer();         // 0x57a920
 // starts the cutscene: every object to the offset (plus its animation's first translation), into the world
 // 0x5cc4e0
 void Func_5cc4e0() {
@@ -4574,21 +4620,24 @@ void Func_5cc4e0() {
     g_bd6f3d = 1;
 }
 
-
 // 0x5cc720
-void Func_5cc720() { g_c35e68 = 0; g_bd6f40 = 1; Func_5cb3c0(); }
+void Func_5cc720() {
+    g_c35e68 = 0;
+    g_bd6f40 = 1;
+    Func_5cb3c0();
+}
 
-void SetIplExtraPos(const CVector* pos);    // 0x4045f0
-extern CAudioEngine gAudio_93c998_5cc;            // 0x93c998
-void DisableAllPedSpeech();                             // 0x4eed40
-extern float gTimeStep_c0fd4c;              // 0xc0fd4c
-extern CText gText;              // 0x949960
+void SetIplExtraPos(const CVector* pos);                                       // 0x4045f0
+extern CAudioEngine gAudio_93c998_5cc;                                         // 0x93c998
+void DisableAllPedSpeech();                                                    // 0x4eed40
+extern float gTimeStep_c0fd4c;                                                 // 0xc0fd4c
+extern CText gText;                                                            // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
-void Func_5cb0b0(void* clump, int model);       // 0x5cb0b0
-extern CCamera gCamera_bfc448_5cc;          // 0xbfc448
-extern unsigned char gActiveCam;         // 0xbfc4a1
-extern char gCams[];                     // 0xbfc5c8 (+0x238 per cam, word: mode)
-bool IsSkipPressed();                       // 0x4dfea0
+void Func_5cb0b0(void* clump, int model);                                      // 0x5cb0b0
+extern CCamera gCamera_bfc448_5cc;                                             // 0xbfc448
+extern unsigned char gActiveCam;                                               // 0xbfc4a1
+extern char gCams[];                                                           // 0xbfc5c8 (+0x238 per cam, word: mode)
+bool IsSkipPressed();                                                          // 0x4dfea0
 // per frame: finish loading (state 1), or run the cutscene (state 2): start-up steps, particle
 // effects, subtitles, special model animations, the skip check
 // 0x5cc740
@@ -4603,21 +4652,21 @@ void Func_5cc740() {
     if (g_bd6f38 != 2)
         return;
     switch (g_c51050) {
-    case 1:
-        Func_5cc4e0();
-        Func_5ca990();
-        if (_stricmp(gCutsceneName_c50f7c, "finale")) {
-            gAudio_93c998_5cc.DisableEffectsLoading();
-            DisableAllPedSpeech();
-            gAudio_93c998_5cc.PlayPreloadedCutsceneTrack();
-        }
-    case 2:
-    case 3:
-        g_c51050++;
-        break;
-    case 4:
-        g_c51050 = 0;
-        break;
+        case 1:
+            Func_5cc4e0();
+            Func_5ca990();
+            if (_stricmp(gCutsceneName_c50f7c, "finale")) {
+                gAudio_93c998_5cc.DisableEffectsLoading();
+                DisableAllPedSpeech();
+                gAudio_93c998_5cc.PlayPreloadedCutsceneTrack();
+            }
+        case 2:
+        case 3:
+            g_c51050++;
+            break;
+        case 4:
+            g_c51050 = 0;
+            break;
     }
     if (!g_bd6f3d)
         return;
@@ -4646,8 +4695,7 @@ void Func_5cc740() {
         if ((unsigned)(mi - 300) <= 0x13)
             Func_5cb0b0(o->m_rwObject, mi);
     }
-    if (gCutCamLoaded && _stricmp(gCutsceneName_c50f7c, "finale")
-        && *(short*)(gCams + gActiveCam * 0x238) == 0x11 && g_bd6f38 == 2) {
+    if (gCutCamLoaded && _stricmp(gCutsceneName_c50f7c, "finale") && *(short*)(gCams + gActiveCam * 0x238) == 0x11 && g_bd6f38 == 2) {
         if (ms + 1000 > gCamera_bfc448_5cc.Func_5174a0() && !g_c4ed68) {
             g_c4ed68 = 1;
             gCamera_bfc448_5cc.Fade(1.0f, 0);
@@ -4681,7 +4729,7 @@ void CUnk_5c04d8::Func_5cca00(unsigned char a0) { field_1c_b27 = a0; }
 extern float g_94362c; // 0x94362c
 // 0x89b6a0 target: ??__Eg_c4a2a0@@YAXXZ
 float g_c4a2a0 = g_94362c * 10.0; // 0xc4a2a0
-extern float g_943bb4; // 0x943bb4
+extern float g_943bb4;            // 0x943bb4
 // 0x89b780 target: ??__Eg_c51078@@YAXXZ
 float g_c51078 = g_943bb4 * 10.0; // 0xc51078
 
@@ -4693,28 +4741,26 @@ CStatic_541ba0 gPlayerImgDir; // 0xc4ed14
 // 0x89da90 target: ??__FgS_c5107c@@YAXXZ
 CStatic_4d7f70 gS_c5107c; // 0xc5107c
 
-
-
 // 0x5ca8b0
-int Func_5ca8b0(unsigned char *param_1, unsigned char *param_2) {
+int Func_5ca8b0(unsigned char* param_1, unsigned char* param_2) {
     unsigned char bVar1;
     bool bVar2;
 
-    while( true ) {
-      bVar1 = *param_1;
-      bVar2 = bVar1 < *param_2;
-      if (bVar1 != *param_2) break;
-      if (bVar1 == 0) {
-        return 0;
-      }
-      bVar1 = param_1[1];
-      bVar2 = bVar1 < param_2[1];
-      if (bVar1 != param_2[1]) break;
-      param_1 = param_1 + 2;
-      param_2 = param_2 + 2;
-      if (bVar1 == 0) {
-        return 0;
-      }
+    while (true) {
+        bVar1 = *param_1;
+        bVar2 = bVar1 < *param_2;
+        if (bVar1 != *param_2) break;
+        if (bVar1 == 0) {
+            return 0;
+        }
+        bVar1 = param_1[1];
+        bVar2 = bVar1 < param_2[1];
+        if (bVar1 != param_2[1]) break;
+        param_1 = param_1 + 2;
+        param_2 = param_2 + 2;
+        if (bVar1 == 0) {
+            return 0;
+        }
     }
     return (1 - (unsigned int)bVar2) - (unsigned int)(bVar2 != 0);
 }
@@ -4729,20 +4775,20 @@ short Func_5ca910(const char* name) {
 }
 
 // 0x5ca950
-char * Func_5ca950(char *param_1, char *param_2) {
+char* Func_5ca950(char* param_1, char* param_2) {
     char cVar1;
 
     for (; (*param_1 == '\n' || (*param_1 == '\r')); param_1 = param_1 + 1) {
     }
     cVar1 = *param_1;
     if (cVar1 == '\0') {
-      return (char *)0x0;
+        return (char*)0x0;
     }
     while (((cVar1 != '\n' && (cVar1 != '\r')) && (cVar1 != '\0'))) {
-      param_1 = param_1 + 1;
-      *param_2 = cVar1;
-      param_2 = param_2 + 1;
-      cVar1 = *param_1;
+        param_1 = param_1 + 1;
+        *param_2 = cVar1;
+        param_2 = param_2 + 1;
+        cVar1 = *param_1;
     }
     *param_2 = '\0';
     return param_1;
@@ -4755,14 +4801,14 @@ void Func_5cb360(int param_1, int param_2, unsigned int param_3) {
     unsigned int uVar1;
     int iVar2;
 
-    iVar2 = BulkCall_4e0b70((unsigned int)(*(unsigned int *)(param_2 + 0x18)), (unsigned int)(param_3));
-    uVar1 = *(unsigned int *)(iVar2 + 0x10);
-    *(unsigned int *)(param_1 + 0x180) = 0;
-    *(unsigned int *)(param_1 + 0x17c) = uVar1;
+    iVar2 = BulkCall_4e0b70((unsigned int)(*(unsigned int*)(param_2 + 0x18)), (unsigned int)(param_3));
+    uVar1 = *(unsigned int*)(iVar2 + 0x10);
+    *(unsigned int*)(param_1 + 0x180) = 0;
+    *(unsigned int*)(param_1 + 0x17c) = uVar1;
     return;
 }
 
-int MoreBulkCall_7f99a0(int, int); // 0x7f99a0
+int MoreBulkCall_7f99a0(int, int);              // 0x7f99a0
 unsigned int MoreBulkCall_761890(unsigned int); // 0x761890
 
 // 0x5cb330
@@ -4770,9 +4816,9 @@ void Func_5cb330(int param_1, int param_2, unsigned int param_3) {
     unsigned int uVar1;
     unsigned int uVar2;
 
-    uVar1 = MoreBulkCall_761890((unsigned int)(*(unsigned int *)(param_2 + 0x18)));
+    uVar1 = MoreBulkCall_761890((unsigned int)(*(unsigned int*)(param_2 + 0x18)));
     uVar2 = MoreBulkCall_7f99a0((int)(uVar1), (int)(param_3));
-    *(int *)(param_1 + 0x180) = param_2;
-    *(unsigned int *)(param_1 + 0x17c) = uVar2;
+    *(int*)(param_1 + 0x180) = param_2;
+    *(unsigned int*)(param_1 + 0x17c) = uVar2;
     return;
 }

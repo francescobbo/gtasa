@@ -30,7 +30,10 @@ CTaskSimpleCarCloseDoorFromInside::~CTaskSimpleCarCloseDoorFromInside() {
 }
 
 // 0x66b400
-bool CTaskSimpleCarCloseDoorFromInside::SetPedPosition(void* p0) { field_18->Func_677940(p0, (intptr_t)field_10, field_c); return true; }
+bool CTaskSimpleCarCloseDoorFromInside::SetPedPosition(void* p0) {
+    field_18->Func_677940(p0, (intptr_t)field_10, field_c);
+    return true;
+}
 
 #include "Ped.h"
 #include "Vehicle.h"
@@ -48,7 +51,7 @@ bool CTaskSimpleCarCloseDoorFromInside::ProcessPed(void* p) {
         int group, anim;
         GetAnimIds_66b420(&group, &anim);
         // slot 28's last argument is a float; Vehicle.h declares it int
-        typedef void (__thiscall *Vfunc28Float)(CReferenced*, CPed*, int, int, int, float);
+        typedef void(__thiscall * Vfunc28Float)(CReferenced*, CPed*, int, int, int, float);
         ((Vfunc28Float)(*(void***)field_10)[28])(field_10, ped, field_14, group, anim, 1.0f);
         return true;
     }
@@ -59,7 +62,7 @@ bool CTaskSimpleCarCloseDoorFromInside::ProcessPed(void* p) {
     }
     CVehicleAnimGroup* ag = &gVehicleAnimGroups[((CVehicle*)field_10)->m_pHandlingData[0xde]];
     int group = ag->Func_71e250(((CUnk_4d8050*)field_c)->field_2c);
-    typedef void (__thiscall *Vfunc28Float)(CReferenced*, CPed*, int, int, int, float);
+    typedef void(__thiscall * Vfunc28Float)(CReferenced*, CPed*, int, int, int, float);
     ((Vfunc28Float)(*(void***)field_10)[28])(field_10, ped, field_14, group, ((CUnk_4d8050*)field_c)->field_2c, ((CUnk_4d8050*)field_c)->field_20);
     return false;
 }

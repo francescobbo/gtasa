@@ -7,111 +7,111 @@
 
 class CAutomobile : public CVehicle { // vtable 0x8bc49c
 public:
-    CAutomobile(int model, int createdBy, bool setupSuspension); // 0x6def80
-    CPhysical* SpawnFlyingComponent(int node, int type); // 0x6d6670
-    CPhysical* DetachBonnet(); // 0x6d8450 (door 0, node 0x10)
+    CAutomobile(int model, int createdBy, bool setupSuspension);                                 // 0x6def80
+    CPhysical* SpawnFlyingComponent(int node, int type);                                         // 0x6d6670
+    CPhysical* DetachBonnet();                                                                   // 0x6d8450 (door 0, node 0x10)
     void Func_6cff90(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6cff90 TellHeliToGoToCoors
     void Func_6d0070(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6d0070 TellPlaneToGoToCoors
-    void Func_6d12b0(int wheel); // 0x6d12b0
-    void Func_75bf90(void* fire); // 0x75bf90 fire truck / SWAT van water cannon turret (+0x94c/+0x950; a fire truck at a fire, 0x681d90)
-    void Func_6d2210(); // 0x6d2210
-    float Func_6d3e80(); // 0x6d3e80
-    float Func_6d3ef0(); // 0x6d3ef0
-    void Func_6dc560(int node, int door, bool detach); // 0x6dc560
+    void Func_6d12b0(int wheel);                                                                 // 0x6d12b0
+    void Func_75bf90(void* fire);                                                                // 0x75bf90 fire truck / SWAT van water cannon turret (+0x94c/+0x950; a fire truck at a fire, 0x681d90)
+    void Func_6d2210();                                                                          // 0x6d2210
+    float Func_6d3e80();                                                                         // 0x6d3e80
+    float Func_6d3ef0();                                                                         // 0x6d3ef0
+    void Func_6dc560(int node, int door, bool detach);                                           // 0x6dc560
     virtual ~CAutomobile();
-    virtual void SetModelIndex(int id); // 0x6d44b0
-    virtual void ProcessControl(); // 0x6dfe40 (name from behaviour)
-    virtual void Teleport(float x, float y, float z, char a3); // 0x6d7e60 (name from behaviour)
-    virtual void PreRender(); // 0x6d8e40 (name from behaviour)
-    virtual void Render(); // 0x6d0760 (name from behaviour)
-    virtual int ProcessEntityCollision(int a0, int a1); // 0x6db560 (returns a count of col points, see 0x55de60) (name from behaviour)
-    virtual void ProcessControlCollisionCheck(int a0); // 0x6d05d0
-    virtual void ProcessControlInputs(int a0); // 0x6dbd20
-    virtual void GetComponentWorldPosition(int component, CVector* out); // 0x6cfe00
-    virtual bool IsComponentPresent(int a0); // 0x6cfe40
-    virtual void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6d4a20
-    virtual float GetDooorAngleOpenRatioU32(int a0); // 0x6d41c0
-    virtual float GetDooorAngleOpenRatio(int a0); // 0x6cfe60
-    virtual bool IsDoorReadyU32(int a0); // 0x6d4270
-    virtual bool IsDoorReady(int a0); // 0x6cfe80
-    virtual bool IsDoorFullyOpenU32(int a0); // 0x6d4300
-    virtual bool IsDoorFullyOpen(int a0); // 0x6cfec0
-    virtual bool IsDoorClosedU32(int a0); // 0x6d4390
-    virtual bool IsDoorClosed(int a0); // 0x6cff00
-    virtual bool IsDoorMissingU32(int a0); // 0x6d4420
-    virtual bool IsDoorMissing(int a0); // 0x6cff20
-    virtual bool IsOpenTopCar(); // 0x6cff40
-    virtual void RemoveRefsToVehicle(int a0); // 0x6d0c80
-    virtual void BlowUpCar(int a0, int a1); // 0x6e1e50
-    virtual void BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3); // 0x6e22a0
-    virtual bool SetUpWheelColModel(int a0); // 0x6d0cd0
-    virtual bool BurstTyre(int a0, int a1); // 0x6d0f80
-    virtual bool IsRoomForPedToLeaveCar(int a0, int a1); // 0x6d15d0
-    virtual void SetupSuspensionLines(); // 0x6d44d0
-    virtual CVector* AddMovingCollisionSpeed(int a0, int a1); // 0x6cfae0
-    virtual void Fix(); // 0x6d1140
-    virtual void SetupDamageAfterLoad(); // 0x6e2570
-    virtual void DoBurstAndSoftGroundRatios(); // 0x6d2550
-    virtual float GetHeightAboveRoad(); // 0x6d41b0
-    virtual void PlayCarHorn(); // 0x6d14e0
-    virtual int GetNumContactWheels(); // 0x6d41a0
+    virtual void SetModelIndex(int id);                                                // 0x6d44b0
+    virtual void ProcessControl();                                                     // 0x6dfe40 (name from behaviour)
+    virtual void Teleport(float x, float y, float z, char a3);                         // 0x6d7e60 (name from behaviour)
+    virtual void PreRender();                                                          // 0x6d8e40 (name from behaviour)
+    virtual void Render();                                                             // 0x6d0760 (name from behaviour)
+    virtual int ProcessEntityCollision(int a0, int a1);                                // 0x6db560 (returns a count of col points, see 0x55de60) (name from behaviour)
+    virtual void ProcessControlCollisionCheck(int a0);                                 // 0x6d05d0
+    virtual void ProcessControlInputs(int a0);                                         // 0x6dbd20
+    virtual void GetComponentWorldPosition(int component, CVector* out);               // 0x6cfe00
+    virtual bool IsComponentPresent(int a0);                                           // 0x6cfe40
+    virtual void OpenDoor(int a0, int a1, int a2, float a3, int a4);                   // 0x6d4a20
+    virtual float GetDooorAngleOpenRatioU32(int a0);                                   // 0x6d41c0
+    virtual float GetDooorAngleOpenRatio(int a0);                                      // 0x6cfe60
+    virtual bool IsDoorReadyU32(int a0);                                               // 0x6d4270
+    virtual bool IsDoorReady(int a0);                                                  // 0x6cfe80
+    virtual bool IsDoorFullyOpenU32(int a0);                                           // 0x6d4300
+    virtual bool IsDoorFullyOpen(int a0);                                              // 0x6cfec0
+    virtual bool IsDoorClosedU32(int a0);                                              // 0x6d4390
+    virtual bool IsDoorClosed(int a0);                                                 // 0x6cff00
+    virtual bool IsDoorMissingU32(int a0);                                             // 0x6d4420
+    virtual bool IsDoorMissing(int a0);                                                // 0x6cff20
+    virtual bool IsOpenTopCar();                                                       // 0x6cff40
+    virtual void RemoveRefsToVehicle(int a0);                                          // 0x6d0c80
+    virtual void BlowUpCar(int a0, int a1);                                            // 0x6e1e50
+    virtual void BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3);            // 0x6e22a0
+    virtual bool SetUpWheelColModel(int a0);                                           // 0x6d0cd0
+    virtual bool BurstTyre(int a0, int a1);                                            // 0x6d0f80
+    virtual bool IsRoomForPedToLeaveCar(int a0, int a1);                               // 0x6d15d0
+    virtual void SetupSuspensionLines();                                               // 0x6d44d0
+    virtual CVector* AddMovingCollisionSpeed(int a0, int a1);                          // 0x6cfae0
+    virtual void Fix();                                                                // 0x6d1140
+    virtual void SetupDamageAfterLoad();                                               // 0x6e2570
+    virtual void DoBurstAndSoftGroundRatios();                                         // 0x6d2550
+    virtual float GetHeightAboveRoad();                                                // 0x6d41b0
+    virtual void PlayCarHorn();                                                        // 0x6d14e0
+    virtual int GetNumContactWheels();                                                 // 0x6d41a0
     virtual void VehicleDamage(float impulse, int a1, int a2, int a3, int a4, int a5); // 0x6d5600
-    virtual bool GetTowHitchPos(int a0, int a1, int a2); // 0x6dd8f0
-    virtual bool GetTowBarPos(int a0, int a1, int a2); // 0x6dd960
-    virtual bool SetTowLink(int a0, int a1); // 0x6e2a70
-    virtual bool BreakTowLink(); // 0x6d2150
-    virtual float FindWheelWidth(int a0); // 0x6d3f50
-    virtual bool Save(); // 0x5f04e0 save
-    virtual bool Load(); // 0x5ee450 load
-    virtual bool Vfunc66(int* flags); // 0x6e2e00 (ProcessControl returns when it does)
-    virtual void Vfunc67(); // 0x6d06e0
-    virtual void Vfunc68(); // 0x6d65d0
-    virtual void Vfunc69(); // 0x6d2340
-    virtual void Vfunc70(); // 0x6de250
-    void Func_6d15a0();     // 0x6d15a0 slot 54 when +0x3db & 3 and not 0x450e40
+    virtual bool GetTowHitchPos(int a0, int a1, int a2);                               // 0x6dd8f0
+    virtual bool GetTowBarPos(int a0, int a1, int a2);                                 // 0x6dd960
+    virtual bool SetTowLink(int a0, int a1);                                           // 0x6e2a70
+    virtual bool BreakTowLink();                                                       // 0x6d2150
+    virtual float FindWheelWidth(int a0);                                              // 0x6d3f50
+    virtual bool Save();                                                               // 0x5f04e0 save
+    virtual bool Load();                                                               // 0x5ee450 load
+    virtual bool Vfunc66(int* flags);                                                  // 0x6e2e00 (ProcessControl returns when it does)
+    virtual void Vfunc67();                                                            // 0x6d06e0
+    virtual void Vfunc68();                                                            // 0x6d65d0
+    virtual void Vfunc69();                                                            // 0x6d2340
+    virtual void Vfunc70();                                                            // 0x6de250
+    void Func_6d15a0();                                                                // 0x6d15a0 slot 54 when +0x3db & 3 and not 0x450e40
     // called from ProcessControl (0x6dfe40)
-    void Func_6ce1a0();     // 0x6ce1a0
-    bool Func_6cef60(float a0); // 0x6cef60
-    void Func_6d1620();     // 0x6d1620
-    void Func_6d17f0();     // 0x6d17f0
-    void Func_6d1950(float a0); // 0x6d1950 nitro effects
-    void Func_6d1c20(int a0); // 0x6d1c20
-    void Func_6d1ea0();     // 0x6d1ea0
+    void Func_6ce1a0();                                                                                                                 // 0x6ce1a0
+    bool Func_6cef60(float a0);                                                                                                         // 0x6cef60
+    void Func_6d1620();                                                                                                                 // 0x6d1620
+    void Func_6d17f0();                                                                                                                 // 0x6d17f0
+    void Func_6d1950(float a0);                                                                                                         // 0x6d1950 nitro effects
+    void Func_6d1c20(int a0);                                                                                                           // 0x6d1c20
+    void Func_6d1ea0();                                                                                                                 // 0x6d1ea0
     void Func_6d2c90(int a0, int a1, float steer, CVector* speeds, CVector* points, float traction, float accel, float brake, char a8); // 0x6d2c90 one axle
-    bool Func_6d4060();     // 0x6d4060
-    void Func_6d4cc0(CVector* pos, float imp, int weapon); // 0x6d4cc0
-    void Func_6d5000(char a0); // 0x6d5000
-    void Func_6d6d70();     // 0x6d6d70
-    void Func_6d6d70_water(CVector* point, CVector* force); // the in-water part of 0x6d6d70 (no address of its own)
-    void Func_6d77c0();     // 0x6d77c0
-    void Func_6d7f30(int node, int door); // 0x6d7f30 a door of PreRender
-    void Func_6d84f0(int node, int a1); // 0x6d84f0 a wheel of PreRender
-    void Func_6dcef0();     // 0x6dcef0
-    void AutomobileSetup();     // 0x6ddb50 set down on the road
+    bool Func_6d4060();                                                                                                                 // 0x6d4060
+    void Func_6d4cc0(CVector* pos, float imp, int weapon);                                                                              // 0x6d4cc0
+    void Func_6d5000(char a0);                                                                                                          // 0x6d5000
+    void Func_6d6d70();                                                                                                                 // 0x6d6d70
+    void Func_6d6d70_water(CVector* point, CVector* force);                                                                             // the in-water part of 0x6d6d70 (no address of its own)
+    void Func_6d77c0();                                                                                                                 // 0x6d77c0
+    void Func_6d7f30(int node, int door);                                                                                               // 0x6d7f30 a door of PreRender
+    void Func_6d84f0(int node, int a1);                                                                                                 // 0x6d84f0 a wheel of PreRender
+    void Func_6dcef0();                                                                                                                 // 0x6dcef0
+    void AutomobileSetup();                                                                                                             // 0x6ddb50 set down on the road
     // called from slot 66 (0x6e2e00)
-    void Func_6d2890(int* flags); // 0x6d2890
-    void Func_6dc660();     // 0x6dc660
-    short Func_6e2640(void* list); // 0x6e2640
-    short Func_6e2c30();    // 0x6e2c30
-    void Func_6d0130(char a0); // 0x6d0130
-    void Func_6d03f0(char a0); // 0x6d03f0
-    void Func_6d0bd0(); // 0x6d0bd0
-    void Func_6d12d0(int a0, int a1); // 0x6d12d0
-    void Func_6d13b0(int a0, int a1); // 0x6d13b0
-    void Func_6d2270(); // 0x6d2270
-    void Func_6dc760(void* a0); // 0x6dc760
-    void Func_6dd820(); // 0x6dd820
-    void Func_6de070(); // 0x6de070
-    void Func_6de170(); // 0x6de170
+    void Func_6d2890(int* flags);         // 0x6d2890
+    void Func_6dc660();                   // 0x6dc660
+    short Func_6e2640(void* list);        // 0x6e2640
+    short Func_6e2c30();                  // 0x6e2c30
+    void Func_6d0130(char a0);            // 0x6d0130
+    void Func_6d03f0(char a0);            // 0x6d03f0
+    void Func_6d0bd0();                   // 0x6d0bd0
+    void Func_6d12d0(int a0, int a1);     // 0x6d12d0
+    void Func_6d13b0(int a0, int a1);     // 0x6d13b0
+    void Func_6d2270();                   // 0x6d2270
+    void Func_6dc760(void* a0);           // 0x6dc760
+    void Func_6dd820();                   // 0x6dd820
+    void Func_6de070();                   // 0x6de070
+    void Func_6de170();                   // 0x6de170
     void Func_6deb10(float a0, float a1); // 0x6deb10
-    void Func_6df9f0(int a0, char a1); // 0x6df9f0
-    void Func_6dfb70(int a0, char a1); // 0x6dfb70
-    void Func_6e28b0(); // 0x6e28b0
+    void Func_6df9f0(int a0, char a1);    // 0x6df9f0
+    void Func_6dfb70(int a0, char a1);    // 0x6dfb70
+    void Func_6e28b0();                   // 0x6e28b0
 
-    CDamageManager m_damageManager;        // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
-    CDoor_6cf m_doors[6];        // +0x5b8 gta-reversed
-    void* m_aCarNodes[25];       // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
-                                 // 13 rear bumper (+0x67c), 21 misc B (+0x69c; model 0x220: the ped attached follows its LTM, 0x5fbad0)
+    CDamageManager m_damageManager; // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
+    CDoor_6cf m_doors[6];           // +0x5b8 gta-reversed
+    void* m_aCarNodes[25];          // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
+                                    // 13 rear bumper (+0x67c), 21 misc B (+0x69c; model 0x220: the ped attached follows its LTM, 0x5fbad0)
     union {
         char pad_6ac[0x724 - 0x6ac]; // other units still index it
         struct {
@@ -121,61 +121,61 @@ public:
     };
     // +0x724..+0x988: names from gta-reversed's CAutomobile, paired by offset (both 0x988 bytes; its offsets
     // computed from its declarations, checked against its comments at 0x724, 0x7e4, 0x810, 0x868, 0x888, 0x964)
-    CColPoint m_wheelColPoint[4];        // +0x724
-    float m_fWheelsSuspensionCompression[4]; // +0x7d4 1: fully relaxed
+    CColPoint m_wheelColPoint[4];                // +0x724
+    float m_fWheelsSuspensionCompression[4];     // +0x7d4 1: fully relaxed
     float m_fWheelsSuspensionCompressionPrev[4]; // +0x7e4
-    float m_WheelCounts[4];              // +0x7f4
-    float m_fBrakeCount;                 // +0x804
-    float m_fIntertiaValue1;             // +0x808
-    float m_fIntertiaValue2;             // +0x80c
-    int m_wheelSkidmarkType[4];          // +0x810
-    char m_wheelSkidmarkBloodState[4];   // +0x820
-    char m_wheelSkidmarkMuddy[4];        // +0x824
-    float m_wheelRotation[4];            // +0x828
-    float m_wheelPosition[4];          // +0x838 per wheel (CMonsterTruck) (gta-reversed m_wheelPosition)
-    float m_wheelSpeed[4];               // +0x848
-    float m_fWheelBurnoutSpeed[4];       // +0x858
-    unsigned char m_autoFlags;           // +0x868 gta-reversed autoFlags (bit 6: bIsBoggedDownInSand)
+    float m_WheelCounts[4];                      // +0x7f4
+    float m_fBrakeCount;                         // +0x804
+    float m_fIntertiaValue1;                     // +0x808
+    float m_fIntertiaValue2;                     // +0x80c
+    int m_wheelSkidmarkType[4];                  // +0x810
+    char m_wheelSkidmarkBloodState[4];           // +0x820
+    char m_wheelSkidmarkMuddy[4];                // +0x824
+    float m_wheelRotation[4];                    // +0x828
+    float m_wheelPosition[4];                    // +0x838 per wheel (CMonsterTruck) (gta-reversed m_wheelPosition)
+    float m_wheelSpeed[4];                       // +0x848
+    float m_fWheelBurnoutSpeed[4];               // +0x858
+    unsigned char m_autoFlags;                   // +0x868 gta-reversed autoFlags (bit 6: bIsBoggedDownInSand)
     char pad_869;
-    short m_doingBurnout;                // +0x86a gta-reversed bool m_bDoingBurnout; ProcessControl clears 16 bits
+    short m_doingBurnout;                     // +0x86a gta-reversed bool m_bDoingBurnout; ProcessControl clears 16 bits
     unsigned short m_wMiscComponentAngle;     // +0x86c
     unsigned short m_wMiscComponentAnglePrev; // +0x86e
-    unsigned m_nBusDoorTimerEnd;         // +0x870
-    unsigned m_nBusDoorTimerStart;       // +0x874
-    float m_aSuspensionSpringLength[4];  // +0x878
-    float m_aSuspensionLineLength[4];          // +0x888 per wheel (CMonsterTruck) (gta-reversed m_aSuspensionLineLength)
-    float m_fFrontHeightAboveRoad;       // +0x898
-    float m_fRearHeightAboveRoad;        // +0x89c
-    float m_fCarTraction;                // +0x8a0
-    float m_fTireTemperature;            // +0x8a4
+    unsigned m_nBusDoorTimerEnd;              // +0x870
+    unsigned m_nBusDoorTimerStart;            // +0x874
+    float m_aSuspensionSpringLength[4];       // +0x878
+    float m_aSuspensionLineLength[4];         // +0x888 per wheel (CMonsterTruck) (gta-reversed m_aSuspensionLineLength)
+    float m_fFrontHeightAboveRoad;            // +0x898
+    float m_fRearHeightAboveRoad;             // +0x89c
+    float m_fCarTraction;                     // +0x8a0
+    float m_fTireTemperature;                 // +0x8a4
     char pad_8a8[8];
     float m_PrevSpeed; // +0x8b0, audio speed history; reference name
     char pad_8b4[0x8e8 - 0x8b4];
-    CEntity* m_apWheelCollisionEntity[4];       // +0x8e8 an entity per wheel (0x413790 looks one up) (gta-reversed m_apWheelCollisionEntity)
-    CVector m_vWheelCollisionPos[4];     // +0x8f8
-    CEntity* field_928;                  // +0x928 an entity (BlowUpCar/AddExplosion owner)
+    CEntity* m_apWheelCollisionEntity[4]; // +0x8e8 an entity per wheel (0x413790 looks one up) (gta-reversed m_apWheelCollisionEntity)
+    CVector m_vWheelCollisionPos[4];      // +0x8f8
+    CEntity* field_928;                   // +0x928 an entity (BlowUpCar/AddExplosion owner)
     char pad_92c[0x94c - 0x92c];
-    float m_fDoomVerticalRotation;       // +0x94c
+    float m_fDoomVerticalRotation; // +0x94c
     union {
         char pad_950[0x960 - 0x950];
         struct {
-            float m_fDoomHorizontalRotation;     // +0x950 gta-reversed (paired by offset: follows m_fDoomVerticalRotation)
-            float field_954;                     // +0x954 (gta-reversed m_fForcedOrientation)
-            float m_fPropRotate;                 // +0x958 gta-reversed (paired by offset); the ZR-350 pop-up light angle in 0x71be90
-            float field_95c;                     // +0x95c (gta-reversed m_fCumulativeDamage)
+            float m_fDoomHorizontalRotation; // +0x950 gta-reversed (paired by offset: follows m_fDoomVerticalRotation)
+            float field_954;                 // +0x954 (gta-reversed m_fForcedOrientation)
+            float m_fPropRotate;             // +0x958 gta-reversed (paired by offset); the ZR-350 pop-up light angle in 0x71be90
+            float field_95c;                 // +0x95c (gta-reversed m_fCumulativeDamage)
         };
     };
     union {
         struct {
-            unsigned char m_nNumContactWheels;     // +0x960 (0x4b7910, like CBike +0x804) (gta-reversed m_nNumContactWheels)
+            unsigned char m_nNumContactWheels;      // +0x960 (0x4b7910, like CBike +0x804) (gta-reversed m_nNumContactWheels)
             unsigned char m_NumDriveWheelsOnGround; // +0x961
         };
-        short m_wheelCountPair;          // +0x960 both counts, cleared together by ProcessControl
+        short m_wheelCountPair; // +0x960 both counts, cleared together by ProcessControl
     };
     unsigned char m_NumDriveWheelsOnGroundLastFrame; // +0x962
     char pad_963;
-    float m_GasPedalAudioRevs; // +0x964
-    int m_WheelStates[4]; // +0x968
+    float m_GasPedalAudioRevs;                 // +0x964
+    int m_WheelStates[4];                      // +0x968
     struct CFx_6df* m_exhaustNitroFxSystem[2]; // +0x978
     unsigned char m_harvesterParticleCounter;  // +0x980
     unsigned char m_fireParticleCounter;       // +0x981

@@ -4,7 +4,11 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x6a43f0
-CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) { field_c = a0; field_d = a1; field_e = 0; }
+CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) {
+    field_c = a0;
+    field_d = a1;
+    field_e = 0;
+}
 
 // 0x6a4420
 int CTaskComplexInAirAndLand::GetTaskType() { return 240; }

@@ -10,7 +10,6 @@
 // Police scanner dialogue loading, playback and report scheduling.
 #include "AEAudioEntity.h"
 
-
 #include "Ped.h"
 #include "Speech.h"
 #include "PedModelInfo.h"
@@ -93,7 +92,7 @@ void CAEPoliceScannerAudioEntity::Reset() {
 // 0x4f21f0
 void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
     CAESound s;
-    CVector origin = { 0.0f, 1.0f, 0.0f };
+    CVector origin = {0.0f, 1.0f, 0.0f};
     short* state = (short*)&gScannerSlotStateWords[0];
     short i;
     for (i = 0; i < 5; i++)
@@ -156,7 +155,6 @@ float g_bf1300 = g_938380 * 10.0; // 0xbf1300
 #include "Weapon.h"
 
 // the ped weapon audio's events by the ped's current weapon (+0xa0 initialised, +0xa4 the ped)
-
 
 // the two lists of a report, unless one is going on
 // 0x4f1de0
@@ -225,14 +223,14 @@ void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) 
     g_bf1310 = 0;
     gScannerCurrentReport = (short*)&gScannerReports.Pairs[5];
     g_bf1354 = this;
-    PrepSlotsThiscall(this);  // the original's call: this in ecx
+    PrepSlotsThiscall(this); // the original's call: this in ecx
     g_bf1358 = 2;
     g_bf1318 = now + g_93838c;
     g_bf1314 = now + g_938390;
 }
 
-char* FindSmallestZone_585d70(CVector* pos, int a);        // 0x585d70 (a zone: +0x8 its 8-char label, +0x10 x1 y1 z1 x2 y2 shorts)
-char* GetPlayerInfo_560f00(int i);                          // 0x560f00 (+0x21c its police scanner)
+char* FindSmallestZone_585d70(CVector* pos, int a); // 0x585d70 (a zone: +0x8 its 8-char label, +0x10 x1 y1 z1 x2 y2 shorts)
+char* GetPlayerInfo_560f00(int i);                  // 0x560f00 (+0x21c its police scanner)
 // a crime report (event 0xa4, crimes 2..0x16): "a crime" + the crime, the zone (with a direction for
 // big ones), then the suspect: on foot / in a vehicle of a kind and colour
 // 0x4f2460
@@ -254,8 +252,7 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
     int* label = (int*)(z + 8);
     short* box = (short*)(z + 0x10);
     int i;
-    for (i = 0; label[0] != gScannerZoneLabels_9383e0[i][0] || label[1] != gScannerZoneLabels_9383e0[i][1]
-                || gScannerZoneSfx_9389f0[i] < 0;) {
+    for (i = 0; label[0] != gScannerZoneLabels_9383e0[i][0] || label[1] != gScannerZoneLabels_9383e0[i][1] || gScannerZoneSfx_9389f0[i] < 0;) {
         if (++i > 0xc1)
             return;
     }
@@ -267,18 +264,23 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
         w = (float)(w * 0.25);
         h = (float)(h * 0.25);
         if (pos->y > cy + h) {
-            a[2][0] = 0x95; a[2][1] = 2;
+            a[2][0] = 0x95;
+            a[2][1] = 2;
             northSouth = true;
         } else if (pos->y < cy - h) {
-            a[2][0] = 0x95; a[2][1] = 3;
+            a[2][0] = 0x95;
+            a[2][1] = 3;
             northSouth = true;
         }
         if (pos->x > cx + w) {
-            a[3][0] = 0x95; a[3][1] = 1;
+            a[3][0] = 0x95;
+            a[3][1] = 1;
         } else if (pos->x < cx - w) {
-            a[3][0] = 0x95; a[3][1] = 4;
+            a[3][0] = 0x95;
+            a[3][1] = 4;
         } else if (!northSouth) {
-            a[3][0] = 0x95; a[3][1] = 0;
+            a[3][0] = 0x95;
+            a[3][1] = 0;
         }
     }
     a[4][1] = gScannerZoneSfx_9389f0[i];
@@ -290,38 +292,44 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
         if (!(ped->field_46c & 0x100)) {
             CIntelView* in = (CIntelView*)ped->m_intelligence;
             if (in->GetTaskSwim()) {
-                b[4][0] = 0x96; b[4][1] = 2;
+                b[4][0] = 0x96;
+                b[4][1] = 2;
             } else {
                 if (in->GetTaskJetPack())
                     goto report;
-                b[4][0] = 0x96; b[4][1] = 4;
+                b[4][0] = 0x96;
+                b[4][1] = 4;
             }
-            b[0][0] = 0x96; b[0][1] = 7;
+            b[0][0] = 0x96;
+            b[0][1] = 7;
         } else {
             CVehicle* v = (ped->field_58c);
             unsigned k;
             if (v && (k = (unsigned)*((char*)v + 0x1d4)) < 0x2e && gScannerVehSfx_938c40[k] >= 0) {
-                b[0][0] = 0x96; b[0][1] = 7;
+                b[0][0] = 0x96;
+                b[0][1] = 7;
                 b[1][0] = 0x96;
                 b[1][1] = k == 0x19 || k == 0x1d || k == 0x1e || k == 0x25 || k == 0x29 || k == 0x22 ? 3 : 1;
                 if (gScannerVehColoured_938c9c[k]) {
                     if (v->GetRemapIndex() == -1) {
                         unsigned char c = *((unsigned char*)v + 0x434);
                         if (c && c < 0x7f && gScannerColourSfx_938cd0[c] >= 0) {
-                            b[3][0] = 0x94; b[3][1] = gScannerColourSfx_938cd0[c];
+                            b[3][0] = 0x94;
+                            b[3][1] = gScannerColourSfx_938cd0[c];
                         }
                     } else {
-                        b[3][0] = 0x94; b[3][1] = 4;
+                        b[3][0] = 0x94;
+                        b[3][1] = 4;
                     }
                 }
-                b[4][0] = 0x98; b[4][1] = gScannerVehSfx_938c40[k];
+                b[4][0] = 0x98;
+                b[4][1] = gScannerVehSfx_938c40[k];
             }
         }
     }
 report:
     PlayPoliceScannerDialogue(&a[0][0], &b[0][0]);
 }
-
 
 // units.txt row 0x4f28bf-0x4f2a20 (follows CAEPoliceScannerAudioEntity; its static state at 0xbf1300..).
 
@@ -333,55 +341,54 @@ void CAEPoliceScannerAudioEntity::Service() {
     if (gCameraWideScreenOn && g_bf1358)
         g_bf1308 = 1;
     switch (g_bf1358) {
-    case 0:
-        return;
-    case 1:
-        return;
-    case 3:
-        return;
-    case 6:
-        return;
-    case 7:
-        return;
-    case 2:
-        if (gAudioTimeMs > g_bf1314) {
-            Func_4f1eb0();
+        case 0:
             return;
-        }
-        if (g_bf1308) {
-            Func_4f1eb0();
+        case 1:
             return;
-        }
-        Func_4f1f50();
-        return;
-    case 4:
-        if (g_bf1308) {
-            Func_4f1eb0();
+        case 3:
             return;
-        }
-        if (gAudioTimeMs < g_bf1318)
+        case 6:
             return;
-        g_bf1304 = gVehicleAudioRadioDriver ? 0.0f : -8.0f;
-        AudioEngine.ReportFrontendAudioEvent(0x31, g_bf1360 + g_bf1304, 1.0f);
-        AudioEngine.ReportFrontendAudioEvent(0x2f, -6.0f + g_bf1304, 1.0f);
-        g_bf1318 = gAudioTimeMs + g_93839c;
-        g_bf1358 = 5;
-        return;
-    case 5:
-        if (g_bf1308) {
-            Func_4f1eb0();
+        case 7:
             return;
-        }
-        if (gAudioTimeMs < g_bf1318)
+        case 2:
+            if (gAudioTimeMs > g_bf1314) {
+                Func_4f1eb0();
+                return;
+            }
+            if (g_bf1308) {
+                Func_4f1eb0();
+                return;
+            }
+            Func_4f1f50();
             return;
-        if (!g_bf1354)
+        case 4:
+            if (g_bf1308) {
+                Func_4f1eb0();
+                return;
+            }
+            if (gAudioTimeMs < g_bf1318)
+                return;
+            g_bf1304 = gVehicleAudioRadioDriver ? 0.0f : -8.0f;
+            AudioEngine.ReportFrontendAudioEvent(0x31, g_bf1360 + g_bf1304, 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(0x2f, -6.0f + g_bf1304, 1.0f);
+            g_bf1318 = gAudioTimeMs + g_93839c;
+            g_bf1358 = 5;
             return;
-        g_bf1358 = 7;
-        g_bf1354->PlayNextDialogueSound();
-        return;
+        case 5:
+            if (g_bf1308) {
+                Func_4f1eb0();
+                return;
+            }
+            if (gAudioTimeMs < g_bf1318)
+                return;
+            if (!g_bf1354)
+                return;
+            g_bf1358 = 7;
+            g_bf1354->PlayNextDialogueSound();
+            return;
     }
 }
-
 
 // units.txt row 0x4f2820-0x4f28bf: CAEPoliceScannerAudioEntity's sound callback.
 #include "AEAudioEntity.h"

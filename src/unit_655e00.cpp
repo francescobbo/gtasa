@@ -30,17 +30,19 @@ public:
     int Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2, float f,
                     int a10); // 0x6364f0 a chain from the free list
 };
-struct CIKChain_656 {                           // the chain behind CTaskSimpleIKChain::field_10 (unit_6355d0.cpp)
-    void Func_635990(float f);                  // 0x635990
-    void Func_635bc0(char c);                   // 0x635bc0
-    void Func_635b80(int entity);               // 0x635b80 the target entity
-    void Func_635ba0(int boneId, CVector offset); // 0x635ba0 the target's bone and offset
+struct CIKChain_656 {                                                // the chain behind CTaskSimpleIKChain::field_10 (unit_6355d0.cpp)
+    void Func_635990(float f);                                       // 0x635990
+    void Func_635bc0(char c);                                        // 0x635bc0
+    void Func_635b80(int entity);                                    // 0x635b80 the target entity
+    void Func_635ba0(int boneId, CVector offset);                    // 0x635ba0 the target's bone and offset
     void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0
 };
-struct CTaskSimpleCtor_656 { void Construct(); }; // 0x639a10 CTaskSimple::CTaskSimple
-extern char gVtbl_CTaskSimpleIKLookAt_656[];    // 0x8b9304
-extern char g_8a1d6c[];                 // 0x8a1d6c
-extern int gTimeMs;                        // 0xc0fd74 game time (ms)
+struct CTaskSimpleCtor_656 {
+    void Construct();
+}; // 0x639a10 CTaskSimple::CTaskSimple
+extern char gVtbl_CTaskSimpleIKLookAt_656[]; // 0x8b9304
+extern char g_8a1d6c[];                      // 0x8a1d6c
+extern int gTimeMs;                          // 0xc0fd74 game time (ms)
 extern float gTimeStep;                      // 0xc0fd50 time step
 // CTaskSimpleIKLookAt's ctor as a raw view (no vtable of ours emitted: Clone / ??_G live elsewhere)
 struct CIKLookAtRaw_656 : CTaskSimpleIKLookAt {
@@ -204,7 +206,7 @@ CTask* CTaskSimpleIKLookAt::Clone() {
 bool CTaskSimpleIKLookAt::CreateIKChain(void* ped) {
     field_16 = 4;
     field_10 = (void*)(intptr_t)(gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 0, (intptr_t)ped, field_18, field_1c, 4, (intptr_t)field_28,
-                                    field_2c, field_30, field_3c, field_59));
+                                                    field_2c, field_30, field_3c, field_59));
     if (!field_10)
         return false;
     ((CIKChain_656*)field_10)->Func_6362c0(5, false, true, false, 1);
@@ -215,14 +217,20 @@ bool CTaskSimpleIKLookAt::CreateIKChain(void* ped) {
 int CUnk_655e00::Func_656570() { return field_28; }
 
 // 0x656580
-CUnk_655e00* CUnk_655e00::Func_656580(CUnk_655e00* p0) { p0->field_0 = field_30; int y = field_34, z = field_38; p0->field_4 = y; p0->field_8 = z; return p0; }
+CUnk_655e00* CUnk_655e00::Func_656580(CUnk_655e00* p0) {
+    p0->field_0 = field_30;
+    int y = field_34, z = field_38;
+    p0->field_4 = y;
+    p0->field_8 = z;
+    return p0;
+}
 
 // CTaskSimpleIKPointArm's ctor (0x6565a0) as a raw view; the 9 arguments are the ones unit_6355d0.cpp pushes
 struct CIKPointArmCtorRaw_655 : CTaskSimpleIKPointArm {
     void* Construct_6565a0(const char* name, int chain, int a4, int a5, CVector pos, float a7, int a8);
 };
 extern char gVtbl_CTaskSimpleIKPointArm_655[]; // 0x8b9330
-extern float g_8a3244;                          // 0x8a3244
+extern float g_8a3244;                         // 0x8a3244
 
 // 0x6565a0
 void* CIKPointArmCtorRaw_655::Construct_6565a0(const char* name, int chain, int a4, int a5, CVector pos, float a7,
@@ -270,7 +278,6 @@ CTask* CTaskSimpleIKPointArm::Clone() {
     return (CTask*)n;
 }
 
-
 // 0x6564b0
 // a new target for the look-at: entity (referenced, +0x40 set when there is one), its bone and offset,
 // how long (time ms) and the blend time; a running chain takes the target over (0x635b80, 0x635ba0, 0x635bc0)
@@ -304,8 +311,10 @@ void CTaskSimpleIKLookAt::Func_6564b0(int unused0, CPed* ped, CEntity* entity, i
 }
 
 // CTaskSimpleIKChain's dtor body (0x6562f0) as a raw view: the vtable store and the field_10/field_28 cleanup
-extern char gVtbl_CTaskSimpleIKChain_655[];   // 0x8b89ec
-struct CTaskSimpleDtor_655 { void DestroyBase(); }; // 0x639a20 CTaskSimple dtor body
+extern char gVtbl_CTaskSimpleIKChain_655[]; // 0x8b89ec
+struct CTaskSimpleDtor_655 {
+    void DestroyBase();
+}; // 0x639a20 CTaskSimple dtor body
 struct CIKChainDtorRaw_655 : CTaskSimpleIKChain {
     void Func_6562f0();
 };

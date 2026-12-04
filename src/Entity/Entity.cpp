@@ -12,15 +12,13 @@
 #include "PtrListDouble.h"
 void* Func_825120(int); // 0x825120
 
-
-
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
 #include <stdlib.h>
 #include "RwGlobals.h"
-extern CBaseModelInfo* gModelInfos_542[20000];       // 0xb12818
-bool IsGlassModel(void* entity);   // 0x46f6c0
-bool IsTrafficLight(int model);    // 0x4a3ae0
-void AddPreRenderEntity_4a30d0(void* e);  // 0x4a30d0
+extern CBaseModelInfo* gModelInfos_542[20000]; // 0xb12818
+bool IsGlassModel(void* entity);               // 0x46f6c0
+bool IsTrafficLight(int model);                // 0x4a3ae0
+void AddPreRenderEntity_4a30d0(void* e);       // 0x4a30d0
 
 // cd image directory: entries (0x20: offset +0, size +4 (u16), name +8), count +8
 // 0x541d60
@@ -58,7 +56,10 @@ CEntity::CEntity() {
 }
 
 // 0x542430
-void CEntity::SetModelIndex(int a0) { SetModelIndexNoCreate(a0); CreateRwObject(); }
+void CEntity::SetModelIndex(int a0) {
+    SetModelIndexNoCreate(a0);
+    CreateRwObject();
+}
 
 // 0x542460
 void CEntity::UpdateRwFrame() {
@@ -68,10 +69,10 @@ void CEntity::UpdateRwFrame() {
     }
 }
 
-void* GetFirstAtomic_5424(void* clump);                  // 0x761690
-void* RpSkinGeometryGetSkin_5424(void* geo);             // 0x7fbd60
-void* GetAnimHierarchyFromSkinClump(void* clump);   // 0x761890
-void  RpHAnimHierarchyUpdateMatrices_5424(void* hier);   // 0x7f99d0
+void* GetFirstAtomic_5424(void* clump);               // 0x761690
+void* RpSkinGeometryGetSkin_5424(void* geo);          // 0x7fbd60
+void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890
+void RpHAnimHierarchyUpdateMatrices_5424(void* hier); // 0x7f99d0
 // the original keeps the result in a bool (setne/test): 'r = false; if (a) r = ...'
 static inline bool IsClumpSkinned_5424(void* clump) {
     char* a = (char*)GetFirstAtomic_5424(clump);
@@ -133,8 +134,6 @@ bool CEntity::HasPreRenderEffects() {
     return false;
 }
 
-
-
 // model info flag word +0x12: kind (0x7800) 0x800 or 0x1000, else bit 10
 // 0x5426b0
 bool CEntity::Func_5426b0() {
@@ -144,10 +143,10 @@ bool CEntity::Func_5426b0() {
     return ((CBaseModelInfo::Flags12*)(mi + 0x12))->bit10;
 }
 
-extern float gTimeStep;           // 0xc0fd50
-int Func_800d40(void* material);              // 0x800d40
-void Func_800cc0(void* material, float step); // 0x800cc0
-void Func_800920(void* material);             // 0x800920
+extern float gTimeStep;                            // 0xc0fd50
+int Func_800d40(void* material);                   // 0x800d40
+void Func_800cc0(void* material, float step);      // 0x800cc0
+void Func_800920(void* material);                  // 0x800920
 void* Func_5426f0_545(void* material, void* data); // 0x5426f0
 // material callback (0x780f80): steps the material by the frame time (seconds) if 0x800d40 says so
 // 0x5426f0
@@ -161,9 +160,9 @@ void* Func_5426f0_545(void* material, void* data) {
 
 // adds the entity to the world sectors its bounding rect covers
 extern float gWindX, gWindY; // 0xd0d098 0xd0d09c wind direction
-extern char  gUserPause;          // 0xc0fd3a
-extern char  gCodePause;          // 0xc0fd39
-extern unsigned gTimeMs;        // 0xc0fd74
+extern char gUserPause;      // 0xc0fd3a
+extern char gCodePause;      // 0xc0fd39
+extern unsigned gTimeMs;     // 0xc0fd74
 // the matrix, allocated from the placement on first use (CPlaceable::GetMatrix 0x410120, inlined here)
 static inline CMatrixLink* GetMatrixInl_542(CEntity* e) {
     if (!e->m_matrix) {
@@ -224,16 +223,19 @@ bool CEntity::Func_5429a0(int x, int y) {
 }
 
 // 0x542a40
-void CEntity::MarkAsLodEntity() { m_flags = m_flags & -2 | 0x10100; gModelInfos_542[m_modelIndex]->m_nFlags |= 32; }
+void CEntity::MarkAsLodEntity() {
+    m_flags = m_flags & -2 | 0x10100;
+    gModelInfos_542[m_modelIndex]->m_nFlags |= 32;
+}
 
 // turns the rw frame about z with the time (a full turn every 1024 ms)
 // 0x542a60
 void CEntity::Func_542a60() {
     if (!gUserPause && !gCodePause && m_rwObject && (float*)(*(char**)((char*)m_rwObject + 4) + 0x10)) {
         CMatrix m((float*)(*(char**)((char*)m_rwObject + 4) + 0x10), false);
-    m.SetRotateZOnly((float)(gTimeMs & 0x3ff) * 0.0061328127f);
-    m.UpdateRW();
-    UpdateRwFrame();
+        m.SetRotateZOnly((float)(gTimeMs & 0x3ff) * 0.0061328127f);
+        m.UpdateRW();
+        UpdateRwFrame();
     }
 }
 
@@ -247,10 +249,13 @@ void CEntity::Func_542b30() {
 
 // 0x542b70
 // material callback: byte +7 (the colour's alpha) = data
-void* Func_542b70(void* material, void* data) { ((char*)material)[7] = (char)(intptr_t)data; return material; }
+void* Func_542b70(void* material, void* data) {
+    ((char*)material)[7] = (char)(intptr_t)data;
+    return material;
+}
 
-void  RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
-void  RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
+void RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data);     // 0x780f80
+void RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
 // atomic callback: flag 0x40 on the geometry (+0x18, flags +8), then 0x542b70 on each material
 // 0x542b80
 void* Func_542b80(void* atomic, void* data) {
@@ -266,32 +271,32 @@ void CEntity::Func_542bb0(int a) {
     if (!m_rwObject)
         return;
     switch (*(unsigned char*)m_rwObject) {
-    case 1:
-        Func_542b80(m_rwObject, (void*)a);
-        break;
-    case 2:
-        RpClumpForAllAtomics_77e360(m_rwObject, Func_542b80, (void*)a);
-        break;
+        case 1:
+            Func_542b80(m_rwObject, (void*)a);
+            break;
+        case 2:
+            RpClumpForAllAtomics_77e360(m_rwObject, Func_542b80, (void*)a);
+            break;
     }
 }
 
-bool IsBuildingPointerValid(CEntity* entity); // 0x4040f0
-bool IsVehiclePointerValid(CEntity* entity); // 0x71df70
-bool IsPedPointerValid(CPed* ped); // 0x604f30
+bool IsBuildingPointerValid(CEntity* entity);   // 0x4040f0
+bool IsVehiclePointerValid(CEntity* entity);    // 0x71df70
+bool IsPedPointerValid(CPed* ped);              // 0x604f30
 bool IsValidPoolObject_5b9e10(CEntity* entity); // 0x5b9e10
-bool IsValidPoolDummy_542030(CEntity* entity); // 0x542030
+bool IsValidPoolDummy_542030(CEntity* entity);  // 0x542030
 
 // 0x542c00
 bool IsEntityPointerValid(CEntity* entity) {
     if (entity) {
         switch (entity->m_type) {
-        case 0: return false;
-        case 1: return IsBuildingPointerValid(entity);
-        case 2: return IsVehiclePointerValid(entity);
-        case 3: return IsPedPointerValid((CPed*)entity);
-        case 4: return IsValidPoolObject_5b9e10(entity);
-        case 5: return IsValidPoolDummy_542030(entity);
-        case 6: return true;
+            case 0: return false;
+            case 1: return IsBuildingPointerValid(entity);
+            case 2: return IsVehiclePointerValid(entity);
+            case 3: return IsPedPointerValid((CPed*)entity);
+            case 4: return IsValidPoolObject_5b9e10(entity);
+            case 5: return IsValidPoolDummy_542030(entity);
+            case 6: return true;
         }
     }
     return false;
@@ -300,15 +305,22 @@ bool IsEntityPointerValid(CEntity* entity) {
 // World sectors: 120 x 120 of 50 units (buildings single list +0, dummies double list +4) at
 // 0xc103f0, 16 x 16 repeat sectors (vehicles, peds, objects double lists) at 0xc2c5f0, and
 // 30 x 30 lod lists of 200 units at 0xc2d1f0.
-struct CSector_544 { CPtrList buildings; CPtrListDouble dummies; };
-struct CRepeatSector_544 { CPtrListDouble lists[3]; };
-extern CSector_544 gSectors[120 * 120];      // 0xc103f0
+struct CSector_544 {
+    CPtrList buildings;
+    CPtrListDouble dummies;
+};
+struct CRepeatSector_544 {
+    CPtrListDouble lists[3];
+};
+extern CSector_544 gSectors[120 * 120];       // 0xc103f0
 extern CRepeatSector_544 gRepeatSectors[256]; // 0xc2c5f0
-extern CPtrList gLodLists[30 * 30];     // 0xc2d1f0
-void* PtrNodeSingleAlloc(size_t);  // 0x567e30
-void* PtrNodeDoubleAlloc(size_t);  // 0x567e70
-void PtrNodeSingleFree(void* n); // 0x567e40
-struct CPedAttractorManager_542 { bool HasSpace(char* fx, CEntity* e); }; // 0x607dd0
+extern CPtrList gLodLists[30 * 30];           // 0xc2d1f0
+void* PtrNodeSingleAlloc(size_t);             // 0x567e30
+void* PtrNodeDoubleAlloc(size_t);             // 0x567e70
+void PtrNodeSingleFree(void* n);              // 0x567e40
+struct CPedAttractorManager_542 {
+    bool HasSpace(char* fx, CEntity* e);
+}; // 0x607dd0
 CPedAttractorManager_542* GetPedAttractorManager(); // 0x608cd0
 // the world position of the model's 2d effect of type 8 with this id (+0x10), (0, 0, 0) if none; the
 // entity gets a matrix if it has none
@@ -457,23 +469,28 @@ struct CEscalators_543 {
     void Func_46fae0(void* data); // 0x46fae0
 };
 extern CEscalators_543 g_b08648_543; // 0xb08648
-struct CFx_b125e0_543 { void Func_4a7a70(void* entity, void* fxData, void* fx, void* matrix); }; // 0x4a7a70
-extern CFx_b125e0_543 gFx_b125e0_543; // 0xb125e0
-unsigned char Func_729df0(unsigned short id); // 0x729df0
-unsigned short Func_729db0(unsigned short id); // 0x729db0
-unsigned short Func_729d80(unsigned short id); // 0x729d80
+struct CFx_b125e0_543 {
+    void Func_4a7a70(void* entity, void* fxData, void* fx, void* matrix);
+}; // 0x4a7a70
+extern CFx_b125e0_543 gFx_b125e0_543;                                                                                             // 0xb125e0
+unsigned char Func_729df0(unsigned short id);                                                                                     // 0x729df0
+unsigned short Func_729db0(unsigned short id);                                                                                    // 0x729db0
+unsigned short Func_729d80(unsigned short id);                                                                                    // 0x729d80
 char* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
-void * RwFrameSetIdentity(void* frame); // 0x8258c0
-void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
-void* RwFrameTranslate(void* frame, const float* v, int combine); // 0x825640
-void RwFrameUpdateObjects_543(void* frame); // 0x825120
+void* RwFrameSetIdentity(void* frame);                                                                                            // 0x8258c0
+void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine);                                              // 0x825820
+void* RwFrameTranslate(void* frame, const float* v, int combine);                                                                 // 0x825640
+void RwFrameUpdateObjects_543(void* frame);                                                                                       // 0x825120
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
-                     float ez, float eangle, int area, unsigned flags, char c1, char c2, int c3, char c4,
-                     const char* name); // 0x442610
-struct CEntryExitPool_543 { char* objects; unsigned char* flags; };
-extern CEntryExitPool_543* gEntryExits; // 0x9e22b0 (0x3c-byte entries)
-extern unsigned char gClockHours; // 0xbfd4c7
-extern unsigned char gClockDay;   // 0xbfd4c8
+                 float ez, float eangle, int area, unsigned flags, char c1, char c2, int c3, char c4,
+                 const char* name); // 0x442610
+struct CEntryExitPool_543 {
+    char* objects;
+    unsigned char* flags;
+};
+extern CEntryExitPool_543* gEntryExits;                                                    // 0x9e22b0 (0x3c-byte entries)
+extern unsigned char gClockHours;                                                          // 0xbfd4c7
+extern unsigned char gClockDay;                                                            // 0xbfd4c8
 void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool e, CEntity* entity); // 0x734fe0
 // sets the entity up for the 2d effects of its model (0x4cec80: effect i, type at +0xc): 0 flag
 // 0x200000, 1 an fx system at the rw frame, 3 (type 5) the escalator store, 6 an entry/exit, 7 a
@@ -486,105 +503,109 @@ void CEntity::Process2dEffects() {
     for (int i = 0; i < n; i++) {
         char* fx = mi->Get2dEffect(i);
         switch ((unsigned char)fx[0xc]) {
-        case 3:
-            if (fx[0x34] == 5)
-                g_b08648_543.Func_46fae0(fx + 0x38);
-            break;
-        case 1:
-            gFx_b125e0_543.Func_4a7a70(this, fx + 0x10, fx, Func_46f200());
-            break;
-        case 7: {
-            m_flagBits.bit24 = 1;
-            char* lines = *(char**)(fx + 0x28);
-            char* atomic = Func_7340b0(*(float*)(fx + 0x10), *(float*)(fx + 0x14),
-                                       Func_729d80(*(unsigned short*)(fx + 0x24)), lines, lines + 0x10,
-                                       lines + 0x20, lines + 0x30, Func_729db0(*(unsigned short*)(fx + 0x24)),
-                                       Func_729df0(*(unsigned short*)(fx + 0x24)));
-            void* frame = *(void**)(atomic + 4);
-            RwFrameSetIdentity(frame);
-            float ax[3] = {1.0f, 0.0f, 0.0f}, ay[3] = {0.0f, 1.0f, 0.0f}, az[3] = {0.0f, 0.0f, 1.0f};
-            RwFrameRotate_825820(frame, az, *(float*)(fx + 0x20), 0);
-            RwFrameRotate_825820(frame, ax, *(float*)(fx + 0x18), 2);
-            RwFrameRotate_825820(frame, ay, *(float*)(fx + 0x1c), 2);
-            float pos[3] = {((float*)fx)[0], ((float*)fx)[1], ((float*)fx)[2]};
-            RwFrameTranslate(frame, pos, 2);
-            RwFrameUpdateObjects_543(frame);
-            *(char**)(fx + 0x2c) = atomic;
-            break;
-        }
-        case 6: {
-            CVector exitOff = {((float*)fx)[7], ((float*)fx)[8], ((float*)fx)[9]};
-            CVector p = { ((float*)fx)[0] + exitOff.x, ((float*)fx)[1] + exitOff.y, ((float*)fx)[2] + exitOff.z };
-            CVector pos, tmp;
-            GetOffset_542de0(&pos, (CVector*)fx);
-            p = *GetOffset_542e50(&tmp, &p);
-            unsigned char* b = (unsigned char*)fx;
-            if (b[0x3a] & 4) {
-                unsigned day = gClockDay;
-                if (b[0x38] > b[0x39] && gClockHours < b[0x39])
-                    day--;
-                srand(day + (uintptr_t)this);
+            case 3:
+                if (fx[0x34] == 5)
+                    g_b08648_543.Func_46fae0(fx + 0x38);
+                break;
+            case 1:
+                gFx_b125e0_543.Func_4a7a70(this, fx + 0x10, fx, Func_46f200());
+                break;
+            case 7: {
+                m_flagBits.bit24 = 1;
+                char* lines = *(char**)(fx + 0x28);
+                char* atomic = Func_7340b0(*(float*)(fx + 0x10), *(float*)(fx + 0x14),
+                                           Func_729d80(*(unsigned short*)(fx + 0x24)), lines, lines + 0x10,
+                                           lines + 0x20, lines + 0x30, Func_729db0(*(unsigned short*)(fx + 0x24)),
+                                           Func_729df0(*(unsigned short*)(fx + 0x24)));
+                void* frame = *(void**)(atomic + 4);
+                RwFrameSetIdentity(frame);
+                float ax[3] = {1.0f, 0.0f, 0.0f}, ay[3] = {0.0f, 1.0f, 0.0f}, az[3] = {0.0f, 0.0f, 1.0f};
+                RwFrameRotate_825820(frame, az, *(float*)(fx + 0x20), 0);
+                RwFrameRotate_825820(frame, ax, *(float*)(fx + 0x18), 2);
+                RwFrameRotate_825820(frame, ay, *(float*)(fx + 0x1c), 2);
+                float pos[3] = {((float*)fx)[0], ((float*)fx)[1], ((float*)fx)[2]};
+                RwFrameTranslate(frame, pos, 2);
+                RwFrameUpdateObjects_543(frame);
+                *(char**)(fx + 0x2c) = atomic;
+                break;
             }
-            int idx = AddEntryExit(pos.x, pos.y, pos.z,
-                                   (float)(GetHeading() * 180.0 / 3.1415927f + *(float*)(fx + 0x10)),
-                                   *(float*)(fx + 0x14), *(float*)(fx + 0x18), 0.0f, p.x, p.y, p.z,
-                                   (float)(GetHeading() * 180.0 / 3.1415927f + *(float*)(fx + 0x28)),
-                                   *(short*)(fx + 0x2c), (b[0x3a] << 8) + b[0x2e], b[0x2f], b[0x38],
-                                   b[0x39], 0, fx + 0x30);
-            if (idx != -1) {
-                char* e = (gEntryExits->flags[idx] & 0x80) ? 0 : gEntryExits->objects + idx * 0x3c;
-                char* link = *(char**)(e + 0x38);
-                if (link && !(*(unsigned short*)(link + 0x30) & 0x4000))
-                    *(unsigned short*)(e + 0x30) &= 0xbfff;
+            case 6: {
+                CVector exitOff = {((float*)fx)[7], ((float*)fx)[8], ((float*)fx)[9]};
+                CVector p = {((float*)fx)[0] + exitOff.x, ((float*)fx)[1] + exitOff.y, ((float*)fx)[2] + exitOff.z};
+                CVector pos, tmp;
+                GetOffset_542de0(&pos, (CVector*)fx);
+                p = *GetOffset_542e50(&tmp, &p);
+                unsigned char* b = (unsigned char*)fx;
+                if (b[0x3a] & 4) {
+                    unsigned day = gClockDay;
+                    if (b[0x38] > b[0x39] && gClockHours < b[0x39])
+                        day--;
+                    srand(day + (uintptr_t)this);
+                }
+                int idx = AddEntryExit(pos.x, pos.y, pos.z,
+                                       (float)(GetHeading() * 180.0 / 3.1415927f + *(float*)(fx + 0x10)),
+                                       *(float*)(fx + 0x14), *(float*)(fx + 0x18), 0.0f, p.x, p.y, p.z,
+                                       (float)(GetHeading() * 180.0 / 3.1415927f + *(float*)(fx + 0x28)),
+                                       *(short*)(fx + 0x2c), (b[0x3a] << 8) + b[0x2e], b[0x2f], b[0x38],
+                                       b[0x39], 0, fx + 0x30);
+                if (idx != -1) {
+                    char* e = (gEntryExits->flags[idx] & 0x80) ? 0 : gEntryExits->objects + idx * 0x3c;
+                    char* link = *(char**)(e + 0x38);
+                    if (link && !(*(unsigned short*)(link + 0x30) & 0x4000))
+                        *(unsigned short*)(e + 0x30) &= 0xbfff;
+                }
+                break;
             }
-            break;
-        }
-        case 10: {
-            CVector a, bb, c, d;
-            GetOffset_542de0(&a, (CVector*)fx);
-            CVector v1 = {((float*)fx)[4], ((float*)fx)[5], ((float*)fx)[6]};
-            GetOffset_542de0(&bb, &v1);
-            CVector v2 = {((float*)fx)[7], ((float*)fx)[8], ((float*)fx)[9]};
-            GetOffset_542de0(&c, &v2);
-            CVector v3 = {((float*)fx)[10], ((float*)fx)[11], ((float*)fx)[12]};
-            GetOffset_542de0(&d, &v3);
-            Func_734fe0(&a, &bb, &c, &d, fx[0x34] == 0, this);
-            break;
-        }
-        case 0:
-            m_flagBits.bit21 = 1;
-            break;
+            case 10: {
+                CVector a, bb, c, d;
+                GetOffset_542de0(&a, (CVector*)fx);
+                CVector v1 = {((float*)fx)[4], ((float*)fx)[5], ((float*)fx)[6]};
+                GetOffset_542de0(&bb, &v1);
+                CVector v2 = {((float*)fx)[7], ((float*)fx)[8], ((float*)fx)[9]};
+                GetOffset_542de0(&c, &v2);
+                CVector v3 = {((float*)fx)[10], ((float*)fx)[11], ((float*)fx)[12]};
+                GetOffset_542de0(&d, &v3);
+                Func_734fe0(&a, &bb, &c, &d, fx[0x34] == 0, this);
+                break;
+            }
+            case 0:
+                m_flagBits.bit21 = 1;
+                break;
         }
     }
 }
 
-int  RpAtomicDestroy(void* a);            // 0x77e5b0
-void  RwFrameDestroy(void* f);             // 0x824db0
-void* GetFirstAtomic_543(void* clump);         // 0x761690
-void* RpSkinGeometryGetSkin_543(void* geo);    // 0x7fbd60
-void  RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
-void* AtomicRemoveAnimFromSkin(void*, void*); // 0x762330
-void  RpClumpDestroy(void* clump);         // 0x77eb00
-void  RemoveTxdRef_409b50(int slot);              // 0x409b50 (placeholder: callee of +0x28)
-extern int gNumBuildingsWithRw;         // 0xbfeb1c
-extern CPtrListDouble gAnimatedBuildings_c100cc; // 0xc100cc
-extern char gCreatingDamaged;       // 0xb12810
-extern int  gNumBuildingsWithRw;  // 0xbfeb1c
-bool  IsGlassBreakable_543(void* e);       // 0x4a3130
-void  SetupBreakableGlass(void* e);    // 0x4a31c0
-void  SetupAtomicPipeline(char* atomic, int a); // 0x5f2cd0
-void* PtrNodeDoubleAlloc(size_t); // 0x567e70
-void* GetAnimHierarchy_543(char* clump);   // 0x4dbc50
-int   GetLodIndex(void* e);            // 0x409a30
-char* GetFirstAtomic_543(char* clump);     // 0x761690
-int   IsBuildingAtomic(char* atomic);  // 0x5f3a10
-struct CEscalatorsR_543 { void Func_46fb40(void* data); }; // 0x46fb40
-extern CEscalatorsR_543 gEscalatorsR_b08648_543;            // 0xb08648
-struct CFxR_543 { void Func_4a7b10(void* entity); };        // 0x4a7b10
-extern CFxR_543 gFxR_b125e0_543;                            // 0xb125e0
-void  RpAtomicSetFrame_780710(void* a, void* f);              // 0x780710
-int   FindNearestEntryExit(float* pos2d, float radius, int a); // 0x441ff0
-void  RemoveEntryExit(int i);                        // 0x4428b0
+int RpAtomicDestroy(void* a);                                                         // 0x77e5b0
+void RwFrameDestroy(void* f);                                                         // 0x824db0
+void* GetFirstAtomic_543(void* clump);                                                // 0x761690
+void* RpSkinGeometryGetSkin_543(void* geo);                                           // 0x7fbd60
+void RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
+void* AtomicRemoveAnimFromSkin(void*, void*);                                         // 0x762330
+void RpClumpDestroy(void* clump);                                                     // 0x77eb00
+void RemoveTxdRef_409b50(int slot);                                                   // 0x409b50 (placeholder: callee of +0x28)
+extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
+extern CPtrListDouble gAnimatedBuildings_c100cc;                                      // 0xc100cc
+extern char gCreatingDamaged;                                                         // 0xb12810
+extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
+bool IsGlassBreakable_543(void* e);                                                   // 0x4a3130
+void SetupBreakableGlass(void* e);                                                    // 0x4a31c0
+void SetupAtomicPipeline(char* atomic, int a);                                        // 0x5f2cd0
+void* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
+void* GetAnimHierarchy_543(char* clump);                                              // 0x4dbc50
+int GetLodIndex(void* e);                                                             // 0x409a30
+char* GetFirstAtomic_543(char* clump);                                                // 0x761690
+int IsBuildingAtomic(char* atomic);                                                   // 0x5f3a10
+struct CEscalatorsR_543 {
+    void Func_46fb40(void* data);
+}; // 0x46fb40
+extern CEscalatorsR_543 gEscalatorsR_b08648_543; // 0xb08648
+struct CFxR_543 {
+    void Func_4a7b10(void* entity);
+}; // 0x4a7b10
+extern CFxR_543 gFxR_b125e0_543;                             // 0xb125e0
+void RpAtomicSetFrame_780710(void* a, void* f);              // 0x780710
+int FindNearestEntryExit(float* pos2d, float radius, int a); // 0x441ff0
+void RemoveEntryExit(int i);                                 // 0x4428b0
 // undoes 0x5430a0 for the model's 2d effects: escalators (3, kind 5), fx systems (1), road-sign
 // atomics (7) and entry/exits near the effect (6; marked 0x8000 instead when flagged 0x2000)
 // 0x5434c0
@@ -613,7 +634,7 @@ void CEntity::Remove2dEffects() {
         } else if (type == 6) {
             CVector p;
             GetOffset_542de0(&p, (CVector*)fx);
-            float p2[2] = { p.x, p.y };
+            float p2[2] = {p.x, p.y};
             int idx = FindNearestEntryExit(p2, 1.5f, -1);
             if (idx != -1) {
                 char* e = (gEntryExits->flags[idx] & 0x80) ? 0 : gEntryExits->objects + idx * 0x3c;
@@ -836,7 +857,7 @@ static int ClampSector_544(int i) {
 // the centre of the model's collision box (col model +0x18) in the world
 // 0x543cd0
 CVector* CEntity::GetBoundCentre(CVector* out) {
-    CVector* v = (CVector*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18);
+    CVector* v = (CVector*)((*(char**)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18);
     if (m_matrix) {
         CVector tmp, c = *v;
         *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
@@ -848,11 +869,11 @@ CVector* CEntity::GetBoundCentre(CVector* out) {
 // the bound centre into out (the original leaves eax undefined; out returned here)
 // 0x543d50
 void CEntity::GetBoundCentreNoReturn(CVector* out) {
-    GetOffset_542de0(out, (CVector*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18));
+    GetOffset_542de0(out, (CVector*)((*(char**)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18));
 }
 
-extern float* gCamMatrix;            // 0xbfc45c
-extern CVector gCamPos;              // 0xbfc44c
+extern float* gCamMatrix;                            // 0xbfc45c
+extern CVector gCamPos;                              // 0xbfc44c
 void* RenderRoadSign_734130(void* fx, CVector* cam); // 0x734130 (2d effect type 7)
 // the model's 2d effects of type 7 (flag 0x1000000 set) against the camera position
 // 0x543dc0
@@ -870,12 +891,12 @@ void CEntity::RenderRoadSigns() {
     }
 }
 
-void  RenderBreakableGlass_543(void* atomic);  // 0x4a32c0
-void* RpClumpRender(void* clump);          // 0x77e310
-void  SetTxdCurrent(int slot);             // 0x409b00 (placeholder: the +0x28 slot)
-extern unsigned short gModelId_93fecc;     // 0x93fecc
-extern unsigned short gModelId_93fed0;     // 0x93fed0
-extern RwGlobals* gRwEngineInstance;                    // 0xd23664
+void RenderBreakableGlass_543(void* atomic); // 0x4a32c0
+void* RpClumpRender(void* clump);            // 0x77e310
+void SetTxdCurrent(int slot);                // 0x409b00 (placeholder: the +0x28 slot)
+extern unsigned short gModelId_93fecc;       // 0x93fecc
+extern unsigned short gModelId_93fed0;       // 0x93fed0
+extern RwGlobals* gRwEngineInstance;         // 0xd23664
 typedef int (*RwRenderStateFn_543)(int state, void* value);
 // draws the rw object (breakable glass its own way); models with flag 8 (and two ids) with
 // render state 0x1e off; flag 0x2000 while drawing
@@ -913,10 +934,10 @@ void CEntity::Render() {
 // 0x543f10
 bool CEntity::Func_543f10(CEntity* e) {
     CVector c1, c2;
-    GetOffset_542de0(&c1, (CVector*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18));
-    e->GetOffset_542de0(&c2, (CVector*)((*(char **)&gModelInfos_542[e->m_modelIndex]->m_pColModel) + 0x18));
-    float r = *(float*)((*(char **)&gModelInfos_542[e->m_modelIndex]->m_pColModel) + 0x24) +
-              *(float*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x24);
+    GetOffset_542de0(&c1, (CVector*)((*(char**)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18));
+    e->GetOffset_542de0(&c2, (CVector*)((*(char**)&gModelInfos_542[e->m_modelIndex]->m_pColModel) + 0x18));
+    float r = *(float*)((*(char**)&gModelInfos_542[e->m_modelIndex]->m_pColModel) + 0x24) +
+              *(float*)((*(char**)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x24);
     CVector d = {c1.x - c2.x, c1.y - c2.y, c1.z - c2.z};
     return d.MagnitudeSqrInline() < r * r;
 }
@@ -924,8 +945,8 @@ bool CEntity::Func_543f10(CEntity* e) {
 // 0x544060
 bool CEntity::IsPointInBoundSphere(CVector* p, float r) {
     CVector c;
-    GetOffset_542de0(&c, (CVector*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18));
-    r = *(float*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x24) + r;
+    GetOffset_542de0(&c, (CVector*)((*(char**)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18));
+    r = *(float*)((*(char**)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x24) + r;
     c.x -= p->x;
     c.y -= p->y;
     c.z -= p->z;
@@ -935,20 +956,20 @@ bool CEntity::IsPointInBoundSphere(CVector* p, float r) {
 
 // is the bounding sphere visible to the camera (0xbfc448), with its first matrix (0xbfce94) or,
 // while 0xbfcdb8 is set, the second (0xbfcedc)?
-extern CCamera gCamera;     // 0xbfc448
-extern char gCamMat[];      // 0xbfce94
-extern char gCamMatrix2[];      // 0xbfcedc
+extern CCamera gCamera;    // 0xbfc448
+extern char gCamMat[];     // 0xbfce94
+extern char gCamMatrix2[]; // 0xbfcedc
 extern char g_bfcdb8;      // 0xbfcdb8
 // 0x544140
 bool CEntity::IsOnScreen() {
     CVector c;
-    CVector* v = (CVector*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18);
+    CVector* v = (CVector*)((*(char**)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18);
     if (m_matrix) {
         CVector tmp, cc = *v;
         c = *MultiplyMatrixWithVector(&tmp, m_matrix, &cc);
     } else
         TransformSimple_55fe30((float*)&c, (const float*)&m_placement, (const float*)v);
-    float r = *(float*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x24);
+    float r = *(float*)((*(char**)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x24);
     if (gCamera.IsSphereVisibleM(&c, r, gCamMat))
         return true;
     if (g_bfcdb8)
@@ -1025,13 +1046,13 @@ void CEntity::AddToSectors(const CRect* rect) {
         for (int x = x0; x <= x1; x++) {
             CPtrListDouble* list;
             switch (m_type) {
-            case 1:
-                gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].buildings.AddItem(this);
-                continue;
-            case 2: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0]; break;
-            case 3: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[1]; break;
-            case 4: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[2]; break;
-            case 5: list = &gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].dummies; break;
+                case 1:
+                    gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].buildings.AddItem(this);
+                    continue;
+                case 2: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0]; break;
+                case 3: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[1]; break;
+                case 4: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[2]; break;
+                case 5: list = &gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].dummies; break;
             }
             list->AddItem(this);
         }
@@ -1065,19 +1086,19 @@ void CEntity::Remove() {
         for (int x = x0; x <= x1; x++) {
             CPtrListDouble* list;
             switch (m_type) {
-            case 1:
-                gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].buildings.DeleteItem(this);
-                continue;
-            case 2: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0]; break;
-            case 3: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[1]; break;
-            case 4: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[2]; break;
-            case 5: list = &gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].dummies; break;
+                case 1:
+                    gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].buildings.DeleteItem(this);
+                    continue;
+                case 2: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0]; break;
+                case 3: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[1]; break;
+                case 4: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[2]; break;
+                case 5: list = &gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].dummies; break;
             }
             list->DeleteItem(this);
         }
 }
 
-extern float gWind;             // 0xd0d040 wind strength
+extern float gWind; // 0xd0d040 wind strength
 // trees sway in the wind: the frame's at vector gets an x / y lean (a table walk in strong wind,
 // else a sine of time), stronger for model kind 0x1000, plus the local wind sources
 // 0x544b50
@@ -1117,8 +1138,10 @@ void CEntity::Func_544d30() {
     if (gUserPause || gCodePause)
         return;
     unsigned short t = (unsigned short)(((unsigned short)((short)((m_matrix ? m_matrix->pos : *(CVector*)&m_placement).x +
-                                                                  (m_matrix ? m_matrix->pos : *(CVector*)&m_placement).y) << 6) +
-                                         (unsigned short)gTimeMs) << 4);
+                                                                  (m_matrix ? m_matrix->pos : *(CVector*)&m_placement).y)
+                                                          << 6) +
+                                         (unsigned short)gTimeMs)
+                                        << 4);
     unsigned short hi = t >> 11;
     float f = (float)((t & 0x7ff) * 0.00048828125);
     float s = (1.0f - f) * gWindTable_93f738[hi] + f * gWindTable_93f738[(hi + 1) & 0x1f];
@@ -1163,13 +1186,22 @@ char* CEntity::GetColModel() {
         if (i > -1)
             return gColModel[i];
     }
-    return (*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel);
+    return (*(char**)&gModelInfos_542[m_modelIndex]->m_pColModel);
 }
 
 // inline vector arithmetic as the original has it here (the out-of-line operators are 0x410200-0x410280)
-static inline CVector VecAdd_545(const CVector& a, const CVector& b) { CVector r = {a.x + b.x, a.y + b.y, a.z + b.z}; return r; }
-static inline CVector VecSub_545(const CVector& a, const CVector& b) { CVector r = {a.x - b.x, a.y - b.y, a.z - b.z}; return r; }
-static inline CVector VecScale_545(float f, const CVector& v) { CVector r = {f * v.x, f * v.y, f * v.z}; return r; }
+static inline CVector VecAdd_545(const CVector& a, const CVector& b) {
+    CVector r = {a.x + b.x, a.y + b.y, a.z + b.z};
+    return r;
+}
+static inline CVector VecSub_545(const CVector& a, const CVector& b) {
+    CVector r = {a.x - b.x, a.y - b.y, a.z - b.z};
+    return r;
+}
+static inline CVector VecScale_545(float f, const CVector& v) {
+    CVector r = {f * v.x, f * v.y, f * v.z};
+    return r;
+}
 // the four ground corners (z = the position's) of the col box's projection: the longest of the
 // matrix rows' xy extents gives the long axis, the other two the width
 // 0x545050
@@ -1180,13 +1212,16 @@ void CEntity::Func_545050(CVector* o1, CVector* o2, CVector* o3, CVector* o4) {
                      GetMatrixInl_542(this)->up.y * GetMatrixInl_542(this)->up.y);
     float mz = sqrtf(GetMatrixInl_542(this)->at.x * GetMatrixInl_542(this)->at.x +
                      GetMatrixInl_542(this)->at.y * GetMatrixInl_542(this)->at.y);
-    float* box = (*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel);
-    float sx = ((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[3] > -((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[0]
-                   ? box[3] : -box[0];
-    float sy = ((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[4] > -((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[1]
-                   ? box[4] : -box[1];
-    float sz = ((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[5] > -((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[2]
-                   ? box[5] : -box[2];
+    float* box = (*(float**)&gModelInfos_542[m_modelIndex]->m_pColModel);
+    float sx = ((*(float**)&gModelInfos_542[m_modelIndex]->m_pColModel))[3] > -((*(float**)&gModelInfos_542[m_modelIndex]->m_pColModel))[0]
+                   ? box[3]
+                   : -box[0];
+    float sy = ((*(float**)&gModelInfos_542[m_modelIndex]->m_pColModel))[4] > -((*(float**)&gModelInfos_542[m_modelIndex]->m_pColModel))[1]
+                   ? box[4]
+                   : -box[1];
+    float sz = ((*(float**)&gModelInfos_542[m_modelIndex]->m_pColModel))[5] > -((*(float**)&gModelInfos_542[m_modelIndex]->m_pColModel))[2]
+                   ? box[5]
+                   : -box[2];
     float dx = sx * mx * 2.0f;
     float dy = sy * my * 2.0f;
     float dz = sz * mz * 2.0f;
@@ -1244,9 +1279,9 @@ CEntity::~CEntity() {
     ResolveReferences();
 }
 
-void* GetAnimHierarchy_545(void* clump); // 0x4dbc50 (the clump's first anim association)
+void* GetAnimHierarchy_545(void* clump);                      // 0x4dbc50 (the clump's first anim association)
 void UpdateClumpAnim(void* clump, float step, bool onScreen); // 0x4dd630
-extern float gTimeStep_c0fd4c; // 0xc0fd4c
+extern float gTimeStep_c0fd4c;                                // 0xc0fd4c
 // animates the clump: objects of type 4 at +0x13c with 0xc0fd4c, else with the time step and
 // whether the entity is on screen (flag 0x20000: offscreen, set here unless forced)
 // 0x545cf0
@@ -1263,60 +1298,60 @@ void CEntity::UpdateAnim() {
     UpdateClumpAnim(m_rwObject, (float)(gTimeStep / 50.0), !m_flagBits.bit17);
 }
 
-int   Func_846460_545(void* atomic);                       // 0x846460
-void  RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
-void* Func_5426f0_545(void* material, void* data);         // 0x5426f0
-void  SetupClumpPipeline(void* clump, int a);          // 0x5f2dc0
-extern float gNearestTreeDist_9435c0;                      // 0x9435c0
-void  Func_45a3a0_545(void* e);                            // 0x45a3a0
-void  Func_459220_545(void* e);                            // 0x459220
-void  Func_45a6f0_545(void* e);                            // 0x45a6f0
-void  Func_459c10_545(void* e);                            // 0x459c10
-void  Func_4a4050(void* e);                            // 0x4a4050
-void  StoreShadowForPole_74c090(char* e, float x, float y, float z, float height, float width, int id); // 0x74c090
-void  StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
-                                  short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
-                                  unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
-void  AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
-                   float b, char fog, char shadows, void* entity); // 0x73f180
-void  RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
-                         CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
-                         char checkObstacles, char unk, float angle, char longDistance, float nearClip,
-                         char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x730ca0
-void  Func_74e200_545(void* e, unsigned char r, unsigned char g, unsigned char b, unsigned char a, CVector p1, CVector p2); // 0x74e200
-bool  GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
-extern void* gTex;   // 0xcdb304
-extern void* gShadowTex;   // 0xcdb2f4
-extern void* gCoronaTex0;         // 0xccdf98
-extern CVector gCamMatrix_bfcdbc;         // 0xbfcdbc
-extern int   gRtShadowIntensity;     // 0xc0f6e8
-extern char  g_abaa48;            // 0xabaa48
-extern unsigned short gMI_93fe20_545; // 0x93fe20
-extern unsigned short gMI_93fe24_545; // 0x93fe24
-extern unsigned short gMI_93fe28_545; // 0x93fe28
-extern unsigned short gMI_93fe2c_545; // 0x93fe2c
-extern unsigned short gMI_93fe34_545; // 0x93fe34
-extern unsigned short gMI_93ffe8_545; // 0x93ffe8
-extern unsigned short gMI_93fec0_545; // 0x93fec0
-extern unsigned short gMI_93ff68_545; // 0x93ff68
-extern unsigned short gMI_93ffa4_545; // 0x93ffa4
-extern unsigned short gMI_93ff88_545; // 0x93ff88
-extern unsigned short gMI_93ffc8_545; // 0x93ffc8
-extern unsigned short gMI_93ff84_545; // 0x93ff84
-extern unsigned short gMI_93ffa0_545; // 0x93ffa0
-extern unsigned short g_93fd7c; // 0x93fd7c
-extern unsigned short g_93fd80; // 0x93fd80
-extern unsigned short g_93fd84; // 0x93fd84
-extern unsigned short g_93fd88; // 0x93fd88
-extern unsigned short g_93fd8c; // 0x93fd8c
-extern unsigned short g_93fd90; // 0x93fd90
-extern unsigned short g_93fd94; // 0x93fd94
-extern unsigned short g_93fd98; // 0x93fd98
-extern unsigned short g_93fd9c; // 0x93fd9c
-extern unsigned short gMI_93fda0_545; // 0x93fda0
-extern unsigned short gMI_93fda4_545; // 0x93fda4
-extern unsigned short gMI_93fda8_545; // 0x93fda8
-extern unsigned short gMI_93fdac_545; // 0x93fdac
+int Func_846460_545(void* atomic);                                                                     // 0x846460
+void RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data);                      // 0x780f80
+void* Func_5426f0_545(void* material, void* data);                                                     // 0x5426f0
+void SetupClumpPipeline(void* clump, int a);                                                           // 0x5f2dc0
+extern float gNearestTreeDist_9435c0;                                                                  // 0x9435c0
+void Func_45a3a0_545(void* e);                                                                         // 0x45a3a0
+void Func_459220_545(void* e);                                                                         // 0x459220
+void Func_45a6f0_545(void* e);                                                                         // 0x45a6f0
+void Func_459c10_545(void* e);                                                                         // 0x459c10
+void Func_4a4050(void* e);                                                                             // 0x4a4050
+void StoreShadowForPole_74c090(char* e, float x, float y, float z, float height, float width, int id); // 0x74c090
+void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                             short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                             unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
+void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
+              float b, char fog, char shadows, void* entity); // 0x73f180
+void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                           CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
+                           char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                           char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
+void Func_74e200_545(void* e, unsigned char r, unsigned char g, unsigned char b, unsigned char a, CVector p1, CVector p2); // 0x74e200
+bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
+extern void* gTex;                                                                                                         // 0xcdb304
+extern void* gShadowTex;                                                                                                   // 0xcdb2f4
+extern void* gCoronaTex0;                                                                                                  // 0xccdf98
+extern CVector gCamMatrix_bfcdbc;                                                                                          // 0xbfcdbc
+extern int gRtShadowIntensity;                                                                                             // 0xc0f6e8
+extern char g_abaa48;                                                                                                      // 0xabaa48
+extern unsigned short gMI_93fe20_545;                                                                                      // 0x93fe20
+extern unsigned short gMI_93fe24_545;                                                                                      // 0x93fe24
+extern unsigned short gMI_93fe28_545;                                                                                      // 0x93fe28
+extern unsigned short gMI_93fe2c_545;                                                                                      // 0x93fe2c
+extern unsigned short gMI_93fe34_545;                                                                                      // 0x93fe34
+extern unsigned short gMI_93ffe8_545;                                                                                      // 0x93ffe8
+extern unsigned short gMI_93fec0_545;                                                                                      // 0x93fec0
+extern unsigned short gMI_93ff68_545;                                                                                      // 0x93ff68
+extern unsigned short gMI_93ffa4_545;                                                                                      // 0x93ffa4
+extern unsigned short gMI_93ff88_545;                                                                                      // 0x93ff88
+extern unsigned short gMI_93ffc8_545;                                                                                      // 0x93ffc8
+extern unsigned short gMI_93ff84_545;                                                                                      // 0x93ff84
+extern unsigned short gMI_93ffa0_545;                                                                                      // 0x93ffa0
+extern unsigned short g_93fd7c;                                                                                            // 0x93fd7c
+extern unsigned short g_93fd80;                                                                                            // 0x93fd80
+extern unsigned short g_93fd84;                                                                                            // 0x93fd84
+extern unsigned short g_93fd88;                                                                                            // 0x93fd88
+extern unsigned short g_93fd8c;                                                                                            // 0x93fd8c
+extern unsigned short g_93fd90;                                                                                            // 0x93fd90
+extern unsigned short g_93fd94;                                                                                            // 0x93fd94
+extern unsigned short g_93fd98;                                                                                            // 0x93fd98
+extern unsigned short g_93fd9c;                                                                                            // 0x93fd9c
+extern unsigned short gMI_93fda0_545;                                                                                      // 0x93fda0
+extern unsigned short gMI_93fda4_545;                                                                                      // 0x93fda4
+extern unsigned short gMI_93fda8_545;                                                                                      // 0x93fda8
+extern unsigned short gMI_93fdac_545;                                                                                      // 0x93fdac
 // the camera's and the entity's positions, inlined in the original at every use
 static __forceinline CVector* CamPos_545() { return gCamMatrix ? (CVector*)(gCamMatrix + 12) : &gCamPos; }
 static __forceinline CVector* EntPos_545(CEntity* e) {
@@ -1327,12 +1362,12 @@ static __forceinline CVector* EntPos_545(CEntity* e) {
 }
 // a flickering light (intensity c): corona-like shadow, point light and corona at the entity
 static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsigned char g, unsigned char b, float lightRange,
-                        float lr, float lg, float lb, unsigned char cr, unsigned char cg, unsigned char cb) {
+                                      float lr, float lg, float lb, unsigned char cr, unsigned char cg, unsigned char cb) {
     CVector p = *EntPos_545(e);
     StoreShadowToBeRendered(2, gTex, &p, 8.0f, 0.0f, 0.0f, -8.0f, 0xff, r, g, b, 20.0f, 0, 1.0f, 0, 0);
     AddLight(0, p.x, p.y, p.z, 0.0f, 0.0f, 0.0f, lightRange, lr, lg, lb, 0, 1, 0);
     RegisterCorona_730ca0((uintptr_t)e, 0, cr, cg, cb, 0xff, &p, (float)(c * 6.0), 300.0f, gCoronaTex0, 0, 1, 0, 0, 0.0f, 0,
-                       1.5f, 0, 15.0f, 0, 0);
+                          1.5f, 0, 15.0f, 0, 0);
 }
 // pre-render: the model's first-render setup (2d effect lights, pipeline, alpha fade in), tree
 // sway, then per type: buildings' kind 0x4800 effect, objects' specific effects (lights,
@@ -1357,7 +1392,7 @@ void CEntity::PreRender() {
         if (ami)
             SetupAtomicPipeline(*(char**)(ami + 0x1c), 0);
         else if (mi->GetModelType() == 5)
-            SetupClumpPipeline((*(void **)&mi->m_pRwObject), 0);
+            SetupClumpPipeline((*(void**)&mi->m_pRwObject), 0);
     }
     if (!(m_flags & 0x200000))
         return;
@@ -1441,8 +1476,7 @@ void CEntity::PreRender() {
                 StoreShadowToBeRendered(1, gShadowTex, &p1, 0.4f, 0.0f, 0.0f, -0.4f, in, (unsigned char)in,
                                         (unsigned char)in, (unsigned char)in, 20.0f, 0, 1.0f, 0, 0);
             }
-        } else if (id == gMI_93ff68_545 || id == gMI_93ffa4_545 || id == gMI_93ff88_545 || id == gMI_93ffc8_545
-                   || id == gMI_93ff84_545) {
+        } else if (id == gMI_93ff68_545 || id == gMI_93ffa4_545 || id == gMI_93ff88_545 || id == gMI_93ffc8_545 || id == gMI_93ff84_545) {
             d2 = VecSub_545(*CamPos_545(), *EntPos_545(this));
             if (d2.Magnitude() < 110.0f) {
                 p2 = *EntPos_545(this);
@@ -1492,14 +1526,13 @@ bool CEntity::IsVisibleOnScreen() {
     return false;
 }
 
-extern CBaseModelInfo* gModelInfos_546[];            // 0xb12818
+extern CBaseModelInfo* gModelInfos_546[];   // 0xb12818
 extern char gPedBaseOffsets_cb9340[][0x30]; // 0xcb9340
 // height of the col model's base below the entity's origin (min z of the box, negated)
 // 0x546c30
 float CEntity::GetDistanceFromCentreOfMassToBase() {
     return -*(float*)(GetColModel() + 8);
 }
-
 
 // 0x546c70 target: ??_GCEntity@@UAEPAXI@Z
 
@@ -1509,6 +1542,6 @@ float CEntity::GetDistanceFromCentreOfMassToBase() {
 extern float g_93f6ec; // 0x93f6ec
 // 0x89aa90 target: ??__Eg_bfeb18@@YAXXZ
 float g_bfeb18 = g_93f6ec * 10.0; // 0xbfeb18
-extern float g_93f7c4; // 0x93f7c4
+extern float g_93f7c4;            // 0x93f7c4
 // 0x89aab0 target: ??__Eg_bfeb24@@YAXXZ
 float g_bfeb24 = g_93f7c4 * 10.0; // 0xbfeb24

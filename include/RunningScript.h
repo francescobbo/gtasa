@@ -6,22 +6,22 @@ extern int gMissionLocals[];
 static inline int* gMissionLocals_h() { return gMissionLocals; }
 
 struct CRunningScript {
-    CRunningScript* next;      // +0x00
-    CRunningScript* prev;      // +0x04
-    char name[8];              // +0x08
-    char* base;                // +0x10: start of a streamed script (negative jump targets are relative)
-    char* ip;                  // +0x14
-    char* stack[8];            // +0x18: gosub return addresses
-    unsigned short sp;         // +0x38
+    CRunningScript* next; // +0x00
+    CRunningScript* prev; // +0x04
+    char name[8];         // +0x08
+    char* base;           // +0x10: start of a streamed script (negative jump targets are relative)
+    char* ip;             // +0x14
+    char* stack[8];       // +0x18: gosub return addresses
+    unsigned short sp;    // +0x38
     short pad_3a;
-    int locals[32];            // +0x3c
-    int timers[2];             // +0xbc / +0xc0: TIMERA / TIMERB (ms)
-    char active;               // +0xc4
-    char condResult;           // +0xc5
-    char missionCleanup;       // +0xc6
-    char external;             // +0xc7: streamed script
+    int locals[32];      // +0x3c
+    int timers[2];       // +0xbc / +0xc0: TIMERA / TIMERB (ms)
+    char active;         // +0xc4
+    char condResult;     // +0xc5
+    char missionCleanup; // +0xc6
+    char external;       // +0xc7: streamed script
     char field_c8;
-    unsigned char brainType;   // +0xc9
+    unsigned char brainType; // +0xc9
     short pad_ca;
     unsigned wakeTime;         // +0xcc
     unsigned short andOrState; // +0xd0
@@ -29,39 +29,39 @@ struct CRunningScript {
     char deathArrestCheck;     // +0xd3
     char wastedOrBusted;       // +0xd4
     char pad_d5[3];
-    int skipTarget;            // +0xd8
-    char isMission;            // +0xdc
+    int skipTarget; // +0xd8
+    char isMission; // +0xdc
     char pad_dd[3];
 
-    void CollectParameters(short count);                  // 0x468fa0
-    void StoreParameters(short count);                    // 0x4692e0
-    int* GetPointerToScriptVariable(int kind);            // 0x4696d0 (kind: 1 local, 2 global; unused)
+    void CollectParameters(short count);                                                                 // 0x468fa0
+    void StoreParameters(short count);                                                                   // 0x4692e0
+    int* GetPointerToScriptVariable(int kind);                                                           // 0x4696d0 (kind: 1 local, 2 global; unused)
     int* GetLocalVariable(int index) { return isMission ? &gMissionLocals_h()[index] : &locals[index]; } // as 0x468b90
-    void ReadTextLabel(char* out, unsigned char size);    // 0x468c50
-    int* GetLocalArrayElement(int base, int index, unsigned char size); // 0x468bc0
-    int PeekIntParam();                                   // 0x469150 next parameter as int, ip kept
-    void UpdatePC(int target);                            // 0x469e30
-    void SetCharCoordinates(char* ped, struct CVector pos, bool a, bool b); // 0x469e60
-    void Func_469fd0(int pedType, int* model);            // 0x469fd0 cop model kind
-    short GetPadState(unsigned short pad, unsigned short button); // 0x48b040
-    void ReadParametersForNewScript(CRunningScript* s);   // 0x469450
-    void RemoveFromList(CRunningScript** head);           // 0x469c60
-    void AddToList(CRunningScript** head);                // 0x469c90
-    void Shutdown();                                      // 0x46abf0
-    void UpdateCompareFlag(char flag);                    // 0x48af00
-    void LocateCharCommand(int command);                  // 0x48c2f0
-    void LocateCharObjectCommand(int command);            // 0x48cd30
-    void Func_48d370(int command);                        // 0x48d370 commands 0x4e5 / 0x4e6
-    void LocateCharCharCommand(int command);              // 0x48c680
-    void LocateCharCarCommand(int command);               // 0x48c9f0
-    void LocateCarCommand(int command);                   // 0x48d070
-    unsigned short GetIndexOfGlobalVariable();            // 0x469630 global (array element) operand -> its offset
-    void Func_46ad60(int pedHandle, void* task, int command); // 0x46ad60 gives a ped (-1: the open sequence) a script task
-    void Func_475930(int command);                        // 0x475930 commands 0x605 / 0x812 / 0x88a / 0xa1a (play a named anim)
-    void Func_48d610(int command);                        // 0x48d610 commands 0x5f6..0x601 (7 or 9 params)
-    void Func_470360(int command);                        // 0x470360 command 0x70a (10 params)
-    void Func_48df60(int command);                        // 0x48df60 command 0x72d
-    char ProcessCommands0To99(int command);               // 0x46af70
+    void ReadTextLabel(char* out, unsigned char size);                                                   // 0x468c50
+    int* GetLocalArrayElement(int base, int index, unsigned char size);                                  // 0x468bc0
+    int PeekIntParam();                                                                                  // 0x469150 next parameter as int, ip kept
+    void UpdatePC(int target);                                                                           // 0x469e30
+    void SetCharCoordinates(char* ped, struct CVector pos, bool a, bool b);                              // 0x469e60
+    void Func_469fd0(int pedType, int* model);                                                           // 0x469fd0 cop model kind
+    short GetPadState(unsigned short pad, unsigned short button);                                        // 0x48b040
+    void ReadParametersForNewScript(CRunningScript* s);                                                  // 0x469450
+    void RemoveFromList(CRunningScript** head);                                                          // 0x469c60
+    void AddToList(CRunningScript** head);                                                               // 0x469c90
+    void Shutdown();                                                                                     // 0x46abf0
+    void UpdateCompareFlag(char flag);                                                                   // 0x48af00
+    void LocateCharCommand(int command);                                                                 // 0x48c2f0
+    void LocateCharObjectCommand(int command);                                                           // 0x48cd30
+    void Func_48d370(int command);                                                                       // 0x48d370 commands 0x4e5 / 0x4e6
+    void LocateCharCharCommand(int command);                                                             // 0x48c680
+    void LocateCharCarCommand(int command);                                                              // 0x48c9f0
+    void LocateCarCommand(int command);                                                                  // 0x48d070
+    unsigned short GetIndexOfGlobalVariable();                                                           // 0x469630 global (array element) operand -> its offset
+    void Func_46ad60(int pedHandle, void* task, int command);                                            // 0x46ad60 gives a ped (-1: the open sequence) a script task
+    void Func_475930(int command);                                                                       // 0x475930 commands 0x605 / 0x812 / 0x88a / 0xa1a (play a named anim)
+    void Func_48d610(int command);                                                                       // 0x48d610 commands 0x5f6..0x601 (7 or 9 params)
+    void Func_470360(int command);                                                                       // 0x470360 command 0x70a (10 params)
+    void Func_48df60(int command);                                                                       // 0x48df60 command 0x72d
+    char ProcessCommands0To99(int command);                                                              // 0x46af70
     char ProcessCommands2600To2699(int command);
     char ProcessCommands2500To2599(int command);
     char ProcessCommands2400To2499(int command);
@@ -88,7 +88,7 @@ struct CRunningScript {
     char ProcessCommands200To299(int command);
     char ProcessCommands100To199(int command);
     char ProcessCommands900To999(int command);
-    void Init(); // 0x469860  (from unit_46ad39.cpp)
+    void Init();               // 0x469860  (from unit_46ad39.cpp)
     void DoDeathArrestCheck(); // 0x48af80 (TheScripts.cpp) the wasted / busted check of a mission script
 };
 
@@ -107,45 +107,47 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 static inline int ReadScriptValue_468(CRunningScript* s, char t, bool* known) {
     *known = true;
     switch (t) {
-    case 1:
-    case 6: {
-        int v = *(int*)s->ip;
-        s->ip += 4;
-        return v;
-    }
-    case 2: {
-        unsigned short o = *(unsigned short*)s->ip;
-        s->ip += 2;
-        return *(int*)(gScriptSpace + o);
-    }
-    case 3: {
-        unsigned short i = *(unsigned short*)s->ip;
-        s->ip += 2;
-        return s->isMission ? gMissionLocals[i] : s->locals[i];
-    }
-    case 4: {
-        int v = *(signed char*)s->ip;
-        s->ip += 1;
-        return v;
-    }
-    case 5: {
-        int v = *(short*)s->ip;
-        s->ip += 2;
-        return v;
-    }
-    case 7: { // global array: base offset, index variable (global if bit 15 of the third word)
-        unsigned short* p = (unsigned short*)s->ip;
-        int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : s->isMission ? gMissionLocals[p[1]] : s->locals[p[1]];
-        s->ip += 6;
-        return *(int*)(gScriptSpace + idx * 4 + p[0]);
-    }
-    case 8: { // local array
-        unsigned short* p = (unsigned short*)s->ip;
-        unsigned idx = (p[2] & 0x8000) ? *(unsigned*)(gScriptSpace + p[1]) : s->isMission ? gMissionLocals[p[1]] : s->locals[p[1]];
-        s->ip += 6;
-        idx = (idx & 0xffff) + p[0];
-        return s->isMission ? gMissionLocals[idx] : s->locals[idx];
-    }
+        case 1:
+        case 6: {
+            int v = *(int*)s->ip;
+            s->ip += 4;
+            return v;
+        }
+        case 2: {
+            unsigned short o = *(unsigned short*)s->ip;
+            s->ip += 2;
+            return *(int*)(gScriptSpace + o);
+        }
+        case 3: {
+            unsigned short i = *(unsigned short*)s->ip;
+            s->ip += 2;
+            return s->isMission ? gMissionLocals[i] : s->locals[i];
+        }
+        case 4: {
+            int v = *(signed char*)s->ip;
+            s->ip += 1;
+            return v;
+        }
+        case 5: {
+            int v = *(short*)s->ip;
+            s->ip += 2;
+            return v;
+        }
+        case 7: { // global array: base offset, index variable (global if bit 15 of the third word)
+            unsigned short* p = (unsigned short*)s->ip;
+            int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : s->isMission ? gMissionLocals[p[1]]
+                                                                                    : s->locals[p[1]];
+            s->ip += 6;
+            return *(int*)(gScriptSpace + idx * 4 + p[0]);
+        }
+        case 8: { // local array
+            unsigned short* p = (unsigned short*)s->ip;
+            unsigned idx = (p[2] & 0x8000) ? *(unsigned*)(gScriptSpace + p[1]) : s->isMission ? gMissionLocals[p[1]]
+                                                                                              : s->locals[p[1]];
+            s->ip += 6;
+            idx = (idx & 0xffff) + p[0];
+            return s->isMission ? gMissionLocals[idx] : s->locals[idx];
+        }
     }
     *known = false;
     return 0;

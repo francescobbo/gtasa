@@ -40,10 +40,10 @@ public:
     float field_0; // +0x0
     float field_4; // +0x4
     float field_8; // +0x8
-    int field_c; // +0xc
+    int field_c;   // +0xc
     char pad_10[0x4];
-    float field_14; // +0x14
-    float field_18; // +0x18
+    float field_14;        // +0x14
+    float field_18;        // +0x18
     unsigned int field_1c; // +0x1c
     char pad_20[0x14];
     int field_34; // +0x34
@@ -55,7 +55,7 @@ public:
     void Func_5fa890(float a0);
     bool Func_5fa870(int a0);
     char pad_0[0x8];
-    int field_8; // +0x8
+    int field_8;   // +0x8
     float field_c; // +0xc
     char pad_10[0xc];
     int field_1c; // +0x1c
@@ -72,14 +72,14 @@ extern SUnk_c960e8 g_c960e8[]; // 0xc960e8
 // 0x5fa580
 void Func_5fa580(short a0, char a1) { g_c960e8[a0].field_0 = a1; }
 
-extern unsigned char gPedGroupRecs_c960e8[][16];   // 0xc960e8 (byte 0: 0xff when unset)
-extern int gPedTypeGroups[];                // 0x945d98 3 per entry, the third index offset by 0xc9d014
-extern int g_c9d014;                           // 0xc9d014
-extern short gGroupCounts[];            // 0xc9c018
-extern unsigned short gPedGroupModels[][21]; // 0xc9c6b0
-extern unsigned char gStreamingLoaded[][0x14];  // 0x95c8b0 (byte 0 == 1 tested)
-void InitRandomOrder(int n);                       // 0x422900 shuffles 0..n-1
-int  GetRandomOrderItem(int i);                       // 0x422930 the i-th shuffled index
+extern unsigned char gPedGroupRecs_c960e8[][16]; // 0xc960e8 (byte 0: 0xff when unset)
+extern int gPedTypeGroups[];                     // 0x945d98 3 per entry, the third index offset by 0xc9d014
+extern int g_c9d014;                             // 0xc9d014
+extern short gGroupCounts[];                     // 0xc9c018
+extern unsigned short gPedGroupModels[][21];     // 0xc9c6b0
+extern unsigned char gStreamingLoaded[][0x14];   // 0x95c8b0 (byte 0 == 1 tested)
+void InitRandomOrder(int n);                     // 0x422900 shuffles 0..n-1
+int GetRandomOrderItem(int i);                   // 0x422930 the i-th shuffled index
 // the first model of the entry's group whose streaming byte is 1, in shuffled order (-1 when none);
 // for a set record directly the first model of its group
 // 0x5fa5a0
@@ -123,7 +123,11 @@ int Func_5fa680() {
 }
 
 // 0x5fa710
-CUnk_5fa438* CUnk_5fa438::Func_5fa710(CUnk_5fa438* p0) { field_0 = p0->field_0 + field_0; field_4 = p0->field_4 + field_4; return this; }
+CUnk_5fa438* CUnk_5fa438::Func_5fa710(CUnk_5fa438* p0) {
+    field_0 = p0->field_0 + field_0;
+    field_4 = p0->field_4 + field_4;
+    return this;
+}
 
 // 0x5fa730
 void CUnk_5fa438::Func_5fa730(float a0) { field_8 = a0; }
@@ -144,10 +148,16 @@ void CUnk_5fa438_2::Func_5fa820(int a0) { field_8 = a0; }
 void CUnk_5fa438::Func_5fa830(int a0) { field_c = a0; }
 
 // 0x5fa850
-unsigned int CUnk_5fa438::Func_5fa850(unsigned int a0) { field_1c |= a0; return a0; }
+unsigned int CUnk_5fa438::Func_5fa850(unsigned int a0) {
+    field_1c |= a0;
+    return a0;
+}
 
 // 0x5fa860
-unsigned int CUnk_5fa438::Func_5fa860(unsigned int a0) { field_1c &= ~a0; return ~a0; }
+unsigned int CUnk_5fa438::Func_5fa860(unsigned int a0) {
+    field_1c &= ~a0;
+    return ~a0;
+}
 
 // 0x5fa870
 bool CUnk_5fa438_2::Func_5fa870(int a0) { return (field_1c & a0) != 0; }
@@ -167,13 +177,18 @@ void CUnk_5fa438::Func_5fa8c0(float a0) { field_18 = a0; }
 extern float g_94412c; // 0x94412c
 // 0x89b9e0 target: ??__Eg_c960d0@@YAXXZ
 float g_c960d0 = g_94412c * 10.0; // 0xc960d0
-extern float g_94415c; // 0x94415c
+extern float g_94415c;            // 0x94415c
 // 0x89ba00 target: ??__Eg_c960d4@@YAXXZ
 float g_c960d4 = g_94415c * 10.0; // 0xc960d4
 
 #include "StaticObjects.h"
 // 0x5fa520
-CStatic_5fa520::CStatic_5fa520() { field_0 = -1; field_4 = 0; field_8 = 0; field_c = 0; }
+CStatic_5fa520::CStatic_5fa520() {
+    field_0 = -1;
+    field_4 = 0;
+    field_8 = 0;
+    field_c = 0;
+}
 // 0x89ba20 target: ??__EgS_c960e8@@YAXXZ
 // 0x89db00 target: ??__FgS_c960e8@@YAXXZ
 CStatic_5fa520 gS_c960e8[10]; // 0xc960e8

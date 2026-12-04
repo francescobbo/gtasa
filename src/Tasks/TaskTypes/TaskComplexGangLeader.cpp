@@ -11,18 +11,20 @@
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
 extern unsigned gTimeMs_c0fd74_686; // 0xc0fd74
-extern float g_8a251c; // 0x8a251c
-extern float g_8badf4; // 0x8badf4
-extern float g_8badf8; // 0x8badf8
-extern float g_8a3244; // 0x8a3244
-struct CUnk_6120c0_686 { CPed* GetMember(int i); }; // 0x6120c0 the group membership's member i
+extern float g_8a251c;              // 0x8a251c
+extern float g_8badf4;              // 0x8badf4
+extern float g_8badf8;              // 0x8badf8
+extern float g_8a3244;              // 0x8a3244
+struct CUnk_6120c0_686 {
+    CPed* GetMember(int i);
+}; // 0x6120c0 the group membership's member i
 struct CTaskCtor_686 {
-    CTask* StandStill(int time, bool a, bool b, float r);          // 0x651550 CTaskSimpleStandStill (0x20)
-    CTask* TurnToFace(CPed* e, float a, float b);                  // 0x695120 CTaskComplexTurnToFaceEntityOrCoord (0x28)
+    CTask* StandStill(int time, bool a, bool b, float r);                   // 0x651550 CTaskSimpleStandStill (0x20)
+    CTask* TurnToFace(CPed* e, float a, float b);                           // 0x695120 CTaskComplexTurnToFaceEntityOrCoord (0x28)
     CTask* WanderGang(int a, unsigned char dir, int time, bool b, float r); // 0x699640 CTaskComplexWanderGang (0x38)
 };
 static float Rand01_686() { return (float)(unsigned short)rand() * (1.0 / 32768.0); }
-int GetAnimBlockIndex(int); // 0x4ddac0
+int GetAnimBlockIndex(int);   // 0x4ddac0
 void RemoveAnimBlockRef(int); // 0x4de160
 
 // 0x6864f0
@@ -100,11 +102,12 @@ void* CTaskComplexGangLeader::CreateNextSubTask(void* p) {
 // 0x686850
 void* CTaskComplexGangLeader::CreateFirstSubTask(void* p) { return CreateNextSubTask(p); }
 
-
 // ---- 0x686860
-CPed* FindPlayerPed(int player);            // 0x560ee0
-int RandomRange(int lo, int hi);            // 0x407320
-struct CBeInGroupInit_686 { void* Func_655250(int group, char a); }; // 0x655250 CTaskComplexBeInGroup (0x28)
+CPed* FindPlayerPed(int player); // 0x560ee0
+int RandomRange(int lo, int hi); // 0x407320
+struct CBeInGroupInit_686 {
+    void* Func_655250(int group, char a);
+}; // 0x655250 CTaskComplexBeInGroup (0x28)
 // the leader's 10 s look-around (when the +0x1c timer ran out): 5 %: a gang member to lean on each
 // near unused automobile (a group event, then 60 s); 1 %: a random ped of the leader's ped type
 // that is in no group and not the player's group member (and not wandering in mode 4 unless
@@ -127,8 +130,7 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
         char* intel = (char*)ped->m_intelligence;
         for (int i = 0; i < 0x10; i++) {
             char* v = ((char**)(intel + 0xe0))[i];
-            if (!v || *(int*)(v + 0x594) || (*(unsigned char*)(v + 0x36) & 0xf8) != 0x20
-                || (*(unsigned char*)(v + 0x42e) & 1) || *(char*)(v + 0x4a4) == 2)
+            if (!v || *(int*)(v + 0x594) || (*(unsigned char*)(v + 0x36) & 0xf8) != 0x20 || (*(unsigned char*)(v + 0x42e) & 1) || *(char*)(v + 0x4a4) == 2)
                 continue;
             CEntity* ve = (CEntity*)v;
             CVector* vp = ve->m_matrix ? &ve->m_matrix->pos : (CVector*)&ve->m_placement;

@@ -8,13 +8,13 @@ class SUnk_abc1c0;
 
 class SUnk_abc1c0 { // placeholder: struct array element, size 0x14
 public:
-    int field_0; // +0x0
+    int field_0;  // +0x0
     char field_4; // +0x4
     char pad_5[0xf];
 };
 
 extern SUnk_abc1c0 g_abc1c0[]; // 0xabc1c0
-class CUnk_479eb0 { // placeholder: class unknown (row 0x479eb0)
+class CUnk_479eb0 {            // placeholder: class unknown (row 0x479eb0)
 public:
     int Func_47a110();
     int Func_47a150();
@@ -54,16 +54,30 @@ void InitScriptRecords() {
     }
 }
 
-struct CModelInfoAnim_47a { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11();
+struct CModelInfoAnim_47a {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
     virtual void SetAnimFile(const char* name); // +0x30
     virtual void ConvertAnimFileIndex();        // +0x34
-    virtual int GetAnimFileIndex(); };          // +0x38
+    virtual int GetAnimFileIndex();
+}; // +0x38
 extern CModelInfoAnim_47a* gModelInfos[20000]; // 0xb12818
-int GetAnimBlockIndex(const char* name);  // 0x4ddac0
-struct CModelAnimEntry_47a { int model; char name[16]; }; // 0x14
-extern CModelAnimEntry_47a gModelAnims_abc1c0[8];          // 0xabc1c0, model -1 free
+int GetAnimBlockIndex(const char* name);       // 0x4ddac0
+struct CModelAnimEntry_47a {
+    int model;
+    char name[16];
+}; // 0x14
+extern CModelAnimEntry_47a gModelAnims_abc1c0[8]; // 0xabc1c0, model -1 free
 // remembers (model, anim file name) unless already there
 // 0x47a000
 void AddModelAnim(int model, const char* name) {

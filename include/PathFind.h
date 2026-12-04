@@ -11,93 +11,93 @@ struct CNodeAddress_456 {
 // the 0x1c-byte switch records at +0x356c (gta-reversed CNodesSwitchedOnOrOff: box, then on/off, cars/peds)
 struct CNodesSwitchedOnOrOff {
     float xMin, xMax, yMin, yMax, zMin, zMax; // +0x0..+0x14 (0x456a60 writes x0,x1,y0,y1,z0,z1)
-    char isOff;    // +0x18 (0x456a60: the 'off' argument)
-    char isCars;   // +0x19 (the 'vehicleNodes' argument)
+    char isOff;                               // +0x18 (0x456a60: the 'off' argument)
+    char isCars;                              // +0x19 (the 'vehicleNodes' argument)
     char pad_1a[2];
 };
 class CPathFind {
 public:
-    void Func_4512c0(float x0, float x1, float y0, float y1, int a4); // 0x4512c0 (from Object.cpp)
-    void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7); // 0x456ce0  (from TheScripts.cpp)
-    void UnLoadNodes(int area); // 0x4509e0  (from Streaming.cpp)
-    void LoadNodes(void* stream, int area); // 0x456780  (from Streaming.cpp)
-    void LoadSceneForPathNodes(float x, float y, float z); // 0x451780  (from Streaming.cpp)
-    int ColumnFromCoordinate(float x); // 0x4511f0  (from unit_44a000.cpp)
-    int RowFromCoordinate(float y); // 0x451220  (from unit_44a000.cpp)
-    void Init();                  // 0x4509d0  (from unit_5d7270.cpp)
-    CVector* Func_454540(CVector* out, int node, unsigned short seed); // 0x454540  (from unit_693738.cpp)
-    static bool __stdcall Func_450b10(int nodeA, int nodeB);   // 0x450b10 (stdcall, never reads ecx)  (from unit_6939c0.cpp)
-    void Func_4564e0(int a, CVector* from, CVector* to, int* lastNode, int* route); // 0x4564e0 a node route  (from unit_6939c0.cpp)
-    bool Func_4549a0(CVector pos, float radius); // 0x4549a0  (from Streaming.cpp; the definition returns bool)
-    void Func_4557c0(int a, CVector pos, int* prevNode, int* curNode, unsigned char dir, unsigned char* outDir); // 0x4557c0  (from unit_693530.cpp)
-    float ColumnMin(int column); // 0x451250  (from unit_427520.cpp)
-    float RowMin(int row); // 0x451270  (from unit_427520.cpp)
+    void Func_4512c0(float x0, float x1, float y0, float y1, int a4);                                                                     // 0x4512c0 (from Object.cpp)
+    void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7);                                         // 0x456ce0  (from TheScripts.cpp)
+    void UnLoadNodes(int area);                                                                                                           // 0x4509e0  (from Streaming.cpp)
+    void LoadNodes(void* stream, int area);                                                                                               // 0x456780  (from Streaming.cpp)
+    void LoadSceneForPathNodes(float x, float y, float z);                                                                                // 0x451780  (from Streaming.cpp)
+    int ColumnFromCoordinate(float x);                                                                                                    // 0x4511f0  (from unit_44a000.cpp)
+    int RowFromCoordinate(float y);                                                                                                       // 0x451220  (from unit_44a000.cpp)
+    void Init();                                                                                                                          // 0x4509d0  (from unit_5d7270.cpp)
+    CVector* Func_454540(CVector* out, int node, unsigned short seed);                                                                    // 0x454540  (from unit_693738.cpp)
+    static bool __stdcall Func_450b10(int nodeA, int nodeB);                                                                              // 0x450b10 (stdcall, never reads ecx)  (from unit_6939c0.cpp)
+    void Func_4564e0(int a, CVector* from, CVector* to, int* lastNode, int* route);                                                       // 0x4564e0 a node route  (from unit_6939c0.cpp)
+    bool Func_4549a0(CVector pos, float radius);                                                                                          // 0x4549a0  (from Streaming.cpp; the definition returns bool)
+    void Func_4557c0(int a, CVector pos, int* prevNode, int* curNode, unsigned char dir, unsigned char* outDir);                          // 0x4557c0  (from unit_693530.cpp)
+    float ColumnMin(int column);                                                                                                          // 0x451250  (from unit_427520.cpp)
+    float RowMin(int row);                                                                                                                // 0x451270  (from unit_427520.cpp)
     int* FindNodeClosestToCoors_453020(int* out, CVector pos, unsigned char type, float maxDist, bool a, bool b, bool c, bool d, bool e); // 0x453020 (the node address, a 4-byte class, by hidden pointer)
-    CVector* NodeCoors_454110(CVector* out, int node, bool* ok); // 0x454110
-    bool Func_5ef120(); // 0x5ef120 save the +0x3568 records
-    bool Func_5ef160(); // 0x5ef160 load them
+    CVector* NodeCoors_454110(CVector* out, int node, bool* ok);                                                                          // 0x454110
+    bool Func_5ef120();                                                                                                                   // 0x5ef120 save the +0x3568 records
+    bool Func_5ef160();                                                                                                                   // 0x5ef160 load them
     // from unit_44a000.cpp (the former CPathFind_456, CObj_9e6a90, CMoreBulkView_44a000, CGlobalBulkView_44a000, CUnk_unit_44a000)
-    void Func_450940(); // 0x450940 clear
-    void Func_450ad0(unsigned int* record, unsigned short key); // 0x450ad0 insert into the hash table at +4
-    void Func_451930(unsigned int param_2); // 0x451930
+    void Func_450940();                                                           // 0x450940 clear
+    void Func_450ad0(unsigned int* record, unsigned short key);                   // 0x450ad0 insert into the hash table at +4
+    void Func_451930(unsigned int param_2);                                       // 0x451930
     void Func_454930(float param_2, float param_3, float param_4, float param_5); // 0x454930
     void UnloadAll();
     void SwitchNodesInBox(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int area, int c); // 0x4565b0
-    void Func_456d30(int area);                                            // 0x456d30
+    void Func_456d30(int area);                                                                                                    // 0x456d30
     unsigned int* FindNodeClosestToCoors(unsigned int* out, CVector pos, unsigned char type, float maxDist,
-                                         bool a, bool unused, bool b, bool c, bool noInteriors); // 0x453020
-    void UpdateStreaming(char force);                                      // 0x454630
-    void AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, float* y); // 0x451390
-    CVector* GetNodePositionWithLane(CVector* out, unsigned addr, short lanes);  // 0x454540
-    float DistToNodeLinks(const char* node, CVector pos);                        // 0x452d50
-    void FindNodeClosestInArea(unsigned short* out, unsigned short area, CVector pos, unsigned char type, float* best, char a, char b, unsigned char c, int unused); // 0x452e80
-    CNodeAddress_456 FindNodeClosestToCoors(CVector pos, unsigned char type, float maxDist, bool a, bool unused, bool b, bool c, bool noInteriors); // 0x453020
-    void FindNthNodesClosestToCoors(CVector pos, unsigned char type, int n, unsigned* out, float maxDist, char a, int unused, unsigned char c, char noInteriors); // 0x453540
-    void SwitchRoadsInArea(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int c); // 0x456a60
-    bool Func_450ce0(char* node);                                          // 0x450ce0
-    void FindNodePairClosestToCoors(float x, float y, float z, unsigned* first, unsigned* second, char a); // 0x455dc0
-    float CalcRoadDensity(float x, float y); // 0x452b10
+                                         bool a, bool unused, bool b, bool c, bool noInteriors);                                                                                                                                                        // 0x453020
+    void UpdateStreaming(char force);                                                                                                                                                                                                                   // 0x454630
+    void AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, float* y);                                                                                                                                                                        // 0x451390
+    CVector* GetNodePositionWithLane(CVector* out, unsigned addr, short lanes);                                                                                                                                                                         // 0x454540
+    float DistToNodeLinks(const char* node, CVector pos);                                                                                                                                                                                               // 0x452d50
+    void FindNodeClosestInArea(unsigned short* out, unsigned short area, CVector pos, unsigned char type, float* best, char a, char b, unsigned char c, int unused);                                                                                    // 0x452e80
+    CNodeAddress_456 FindNodeClosestToCoors(CVector pos, unsigned char type, float maxDist, bool a, bool unused, bool b, bool c, bool noInteriors);                                                                                                     // 0x453020
+    void FindNthNodesClosestToCoors(CVector pos, unsigned char type, int n, unsigned* out, float maxDist, char a, int unused, unsigned char c, char noInteriors);                                                                                       // 0x453540
+    void SwitchRoadsInArea(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int c);                                                                                                                               // 0x456a60
+    bool Func_450ce0(char* node);                                                                                                                                                                                                                       // 0x450ce0
+    void FindNodePairClosestToCoors(float x, float y, float z, unsigned* first, unsigned* second, char a);                                                                                                                                              // 0x455dc0
+    float CalcRoadDensity(float x, float y);                                                                                                                                                                                                            // 0x452b10
     void DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes, short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode, float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water); // 0x455230
-    void ComputeRoute(int type, CVector* a, CVector* b, unsigned* aNode, int* route); // 0x4564e0
+    void ComputeRoute(int type, CVector* a, CVector* b, unsigned* aNode, int* route);                                                                                                                                                                   // 0x4564e0
     void TrimRouteStart(CVector position, unsigned* route, short* count);
-    void Func_450aa0(char* node); // 0x450aa0
-    bool LinkFlag2_450d70(unsigned a, unsigned b); // 0x450d70
-    bool LinkFlag1_4510d0(unsigned a, unsigned b); // 0x4510d0
-    void FindNextNodeWandering(unsigned type, float x, float y, float z, unsigned* cur, unsigned* next, unsigned char heading, char* dir); // 0x4557c0
+    void Func_450aa0(char* node);                                                                                                                                                  // 0x450aa0
+    bool LinkFlag2_450d70(unsigned a, unsigned b);                                                                                                                                 // 0x450d70
+    bool LinkFlag1_4510d0(unsigned a, unsigned b);                                                                                                                                 // 0x4510d0
+    void FindNextNodeWandering(unsigned type, float x, float y, float z, unsigned* cur, unsigned* next, unsigned char heading, char* dir);                                         // 0x4557c0
     bool GeneratePedCreationCoors(float px, float py, float minR, float maxR, float minOff, float maxOff, CVector* out, int* nodeA, int* nodeB, float* t, bool anyNodes, int cam); // 0x452280
-    void Func_455ef0(char* node, char** next1, char** next2, int off, int restore); // 0x455ef0
-    int  Func_454000(char* node); // 0x454000
-    CNodeAddress_456 FindNodeClosestToCoorsFavourDirection(CVector pos, int type, float dirX, float dirY); // 0x4537e0
+    void Func_455ef0(char* node, char** next1, char** next2, int off, int restore);                                                                                                // 0x455ef0
+    int Func_454000(char* node);                                                                                                                                                   // 0x454000
+    CNodeAddress_456 FindNodeClosestToCoorsFavourDirection(CVector pos, int type, float dirX, float dirY);                                                                         // 0x4537e0
     char* NodesOf(int area) { return *(char**)((char*)this + 0x804 + area * 4); }
     int& Count(int off, int area) { return *(int*)((char*)this + off + area * 4); }
 
     // Layout of the object at 0x9e6a90, size 0x3c80 (the next global, 0x9ea710, starts there). Names paired by
     // offset with gta-reversed CPathFind; the ranges nothing in our code reads are placeholders.
-    char field_0[4];                    // +0x0 (gta-reversed m_Info)
-    unsigned int* m_pathFindHashTable[512]; // +0x4 buckets by key & 0x1ff, doubly linked (0x450ad0)
-    char* m_pPathNodes[72];             // +0x804 per area (64 map + 8 interior), 0x1c-byte nodes
-    char* m_pNaviNodes[72];             // +0x924
-    char* m_pNodeLinks[72];             // +0xa44
-    char* m_pLinkLengths[72];           // +0xb64
-    char* m_pPathIntersections[72];     // +0xc84
-    char* m_pNaviLinks[64];             // +0xda4
-    char* m_aTempNodes[64];             // +0xea4
-    int m_anNumNodes[72];               // +0xfa4
-    int m_anNumVehicleNodes[72];        // +0x10c4
-    int m_anNumPedNodes[72];            // +0x11e4
-    int m_anNumCarPathLinks[72];        // +0x1304
-    int m_anNumAddresses[72];           // +0x1424
-    int field_1544[0x400];              // +0x1544 (gta-reversed m_aDynamicLinksBaseIds[64][16])
-    int field_2544[0x400];              // +0x2544 (m_aDynamicLinksIds[64][16])
-    int m_totalNumNodesInPathFindHashTable; // +0x3544
-    int m_interiorIDs[8];               // +0x3548 reset to -1
-    int m_nNumNodeSwitches;             // +0x3568 count of the 0x1c-byte records at +0x356c
+    char field_0[4];                           // +0x0 (gta-reversed m_Info)
+    unsigned int* m_pathFindHashTable[512];    // +0x4 buckets by key & 0x1ff, doubly linked (0x450ad0)
+    char* m_pPathNodes[72];                    // +0x804 per area (64 map + 8 interior), 0x1c-byte nodes
+    char* m_pNaviNodes[72];                    // +0x924
+    char* m_pNodeLinks[72];                    // +0xa44
+    char* m_pLinkLengths[72];                  // +0xb64
+    char* m_pPathIntersections[72];            // +0xc84
+    char* m_pNaviLinks[64];                    // +0xda4
+    char* m_aTempNodes[64];                    // +0xea4
+    int m_anNumNodes[72];                      // +0xfa4
+    int m_anNumVehicleNodes[72];               // +0x10c4
+    int m_anNumPedNodes[72];                   // +0x11e4
+    int m_anNumCarPathLinks[72];               // +0x1304
+    int m_anNumAddresses[72];                  // +0x1424
+    int field_1544[0x400];                     // +0x1544 (gta-reversed m_aDynamicLinksBaseIds[64][16])
+    int field_2544[0x400];                     // +0x2544 (m_aDynamicLinksIds[64][16])
+    int m_totalNumNodesInPathFindHashTable;    // +0x3544
+    int m_interiorIDs[8];                      // +0x3548 reset to -1
+    int m_nNumNodeSwitches;                    // +0x3568 count of the 0x1c-byte records at +0x356c
     CNodesSwitchedOnOrOff m_aNodeSwitches[64]; // +0x356c
-    bool m_loadAreaRequestPending;      // +0x3c6c
+    bool m_loadAreaRequestPending;             // +0x3c6c
     char pad_3c6d[3];
-    float m_loadAreaRequestMinX;        // +0x3c70
-    float m_loadAreaRequestMaxX;        // +0x3c74
-    float m_loadAreaRequestMinY;        // +0x3c78
-    float m_loadAreaRequestMaxY;        // +0x3c7c
+    float m_loadAreaRequestMinX; // +0x3c70
+    float m_loadAreaRequestMaxX; // +0x3c74
+    float m_loadAreaRequestMinY; // +0x3c78
+    float m_loadAreaRequestMaxY; // +0x3c7c
 };
 typedef char CPathFind_size_check[sizeof(CPathFind) == 0x3c80 || sizeof(void*) != 4 ? 1 : -1];

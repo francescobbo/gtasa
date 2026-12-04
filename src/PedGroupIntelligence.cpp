@@ -5,7 +5,7 @@
 #include "events/EventClasses.h"
 
 char* FindPlayerPed(int player); // 0x560ee0 the player's ped (-1: the current player)
-char* FindPlayerWanted(int i); // 0x560f00 (+0x1e flags)
+char* FindPlayerWanted(int i);   // 0x560f00 (+0x1e flags)
 
 // the task of p's pair in one of the 8-pair lists (0 when p has none)
 static inline CTask* FindTask_614(CPedTaskPair* pairs, CPed* p) {
@@ -165,23 +165,23 @@ void CPedGroupIntelligence::Func_6145e0(CPed* p) {
 }
 
 // draft stand-ins for the original's thiscall callees (ecx = this): free functions until their classes are named
-void __fastcall Func_654f40(void* self, int);                                   // 0x654f40 temp sequence ctor
-void __fastcall Func_6550a0(void* self, int, void* task);                       // 0x6550a0 sequence add
-void __fastcall Func_65bad0(void* self, int);                                   // 0x65bad0 temp sequence dtor
-void __fastcall Func_65ebe0(void* self, int);                                   // 0x65ebe0
-void __fastcall Func_639a10(void* self, int);                                   // 0x639a10 temp CTaskSimple ctor
-void __fastcall Func_639a20(void* self, int);                                   // 0x639a20 temp CTaskSimple dtor
-void __fastcall Func_639a30(void* self, int);                                   // 0x639a30 temp CTaskComplexLeaveAnyCar ctor
-void __fastcall Func_639a50(void* self, int);                                   // 0x639a50 its dtor
-void* Func_639c00(unsigned size);                               // 0x639c00 operator new (TaskNew)
-void* __fastcall Func_65eb40(void* self, int, CPed* src, int type, unsigned flag, int n);   // 0x65eb40
-void* __fastcall Func_657940(void* self, int, int fieldWord);                   // 0x657940
-void* __fastcall Func_65fb50(void* self, int, CPed* src, int a, int b);         // 0x65fb50
-int Func_6121a0_614(void* self);                                // 0x6121a0 (CountFollowers, stand-in)
-int Vcall_614(void* obj, int slot);                             // virtual call at slot*4 of obj (stand-in)
-void Vcall_614_void(void* obj, int slot, int arg);              // virtual call, one int argument (stand-in)
-bool __fastcall Func_5fb9a0(CPed* p, int /* unused edx */);                                      // 0x5fb9a0
-extern char DAT_00ca5118[];                                     // 0xca5118 per-type table, 0x40-byte rows
+void __fastcall Func_654f40(void* self, int);                                             // 0x654f40 temp sequence ctor
+void __fastcall Func_6550a0(void* self, int, void* task);                                 // 0x6550a0 sequence add
+void __fastcall Func_65bad0(void* self, int);                                             // 0x65bad0 temp sequence dtor
+void __fastcall Func_65ebe0(void* self, int);                                             // 0x65ebe0
+void __fastcall Func_639a10(void* self, int);                                             // 0x639a10 temp CTaskSimple ctor
+void __fastcall Func_639a20(void* self, int);                                             // 0x639a20 temp CTaskSimple dtor
+void __fastcall Func_639a30(void* self, int);                                             // 0x639a30 temp CTaskComplexLeaveAnyCar ctor
+void __fastcall Func_639a50(void* self, int);                                             // 0x639a50 its dtor
+void* Func_639c00(unsigned size);                                                         // 0x639c00 operator new (TaskNew)
+void* __fastcall Func_65eb40(void* self, int, CPed* src, int type, unsigned flag, int n); // 0x65eb40
+void* __fastcall Func_657940(void* self, int, int fieldWord);                             // 0x657940
+void* __fastcall Func_65fb50(void* self, int, CPed* src, int a, int b);                   // 0x65fb50
+int Func_6121a0_614(void* self);                                                          // 0x6121a0 (CountFollowers, stand-in)
+int Vcall_614(void* obj, int slot);                                                       // virtual call at slot*4 of obj (stand-in)
+void Vcall_614_void(void* obj, int slot, int arg);                                        // virtual call, one int argument (stand-in)
+bool __fastcall Func_5fb9a0(CPed* p, int /* unused edx */);                               // 0x5fb9a0
+extern char DAT_00ca5118[];                                                               // 0xca5118 per-type table, 0x40-byte rows
 
 static inline unsigned char PedFlag484_614(CPed* p) { return *((unsigned char*)p + 0x484); }
 

@@ -11,8 +11,8 @@ CTaskComplexWaitForDryWeather::CTaskComplexWaitForDryWeather() {}
 // 0x654b90
 int CTaskComplexWaitForDryWeather::GetTaskType() { return 236; }
 
-extern float g_d0d074;   // 0xd0d074
-extern double g_8a1fc0;  // 0x8a1fc0
+extern float g_d0d074;  // 0xd0d074
+extern double g_8a1fc0; // 0x8a1fc0
 
 // 0x654bb0
 void* CTaskComplexWaitForDryWeather::CreateNextSubTask(void* p) {
@@ -23,7 +23,7 @@ void* CTaskComplexWaitForDryWeather::CreateNextSubTask(void* p) {
 extern float g_8a251c; // 0x8a251c 8.0
 
 // CTaskSimpleStandStill(1000, false, false, 8.0f) with its ctor body inlined (the original does not call the out-of-line ctor).
-extern char gTaskSimpleStandStillVtbl[];     // StandStill vtable
+extern char gTaskSimpleStandStillVtbl[]; // StandStill vtable
 // 0x654be0
 void* CTaskComplexWaitForDryWeather::CreateFirstSubTask(void* p) {
     char* b = (char*)CTask::operator new(0x20);

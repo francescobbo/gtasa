@@ -12,9 +12,9 @@ public:
     CCopPed(int copType);
     virtual ~CCopPed();
     virtual void ProcessControl();
-    void Func_5fa030(); // 0x5fa030
-    void Func_5f9e50(CCopPed* partner);   // 0x5f9e50
-    int Func_5f9e80(CPed* ped);           // 0x5f9e80
+    void Func_5fa030();                       // 0x5fa030
+    void Func_5f9e50(CCopPed* partner);       // 0x5f9e50
+    int Func_5f9e80(CPed* ped);               // 0x5f9e80
     void Func_5fa000(CPed* unused, int slot); // 0x5fa000
 };
 
@@ -28,46 +28,46 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     this->field_7a0 = copType;
     float sight;
     switch (copType) {
-    case 1:
-        CPed::SetModelIndex(0x11c);
-        goto plain;
-    case 7:
-        CPed::SetModelIndex(0x11b);
-        goto plain;
-    case 2:
-    case 3:
-        CPed::SetModelIndex(0x11d);
-        SetPendingWeapon(0x1c, 1000);
-        SetCurrentWeapon(0x1c);
-        sight = 50.0f;
-        (*(short*)&this->field_719) = 0x4446;
-        break;
-    case 4:
-        CPed::SetModelIndex(0x11e);
-        SetPendingWeapon(0x1d, 1000);
-        SetCurrentWeapon(0x1d);
-        sight = 100.0f;
-        (*(short*)&this->field_719) = 0x4c3c;
-        break;
-    case 5:
-        CPed::SetModelIndex(0x11f);
-        SetPendingWeapon(0x1f, 1000);
-        SetCurrentWeapon(0x1f);
-        sight = 100.0f;
-        (*(short*)&this->field_719) = 0x5450;
-        break;
-    case 0:
-        CPed::SetModelIndex(GetLoadedCopPed());
-        goto plain;
-    default:
-        CPed::SetModelIndex(copType);
-    plain:
-        GiveWeapon(3, 1000, 1);
-        SetPendingWeapon(0x16, 1000);
-        sight = 0.0f;
-        p[0x71a] = 0x3c;
-        (*(short*)&this->m_currentWeaponSlot) = 0x1e00;
-        break;
+        case 1:
+            CPed::SetModelIndex(0x11c);
+            goto plain;
+        case 7:
+            CPed::SetModelIndex(0x11b);
+            goto plain;
+        case 2:
+        case 3:
+            CPed::SetModelIndex(0x11d);
+            SetPendingWeapon(0x1c, 1000);
+            SetCurrentWeapon(0x1c);
+            sight = 50.0f;
+            (*(short*)&this->field_719) = 0x4446;
+            break;
+        case 4:
+            CPed::SetModelIndex(0x11e);
+            SetPendingWeapon(0x1d, 1000);
+            SetCurrentWeapon(0x1d);
+            sight = 100.0f;
+            (*(short*)&this->field_719) = 0x4c3c;
+            break;
+        case 5:
+            CPed::SetModelIndex(0x11f);
+            SetPendingWeapon(0x1f, 1000);
+            SetCurrentWeapon(0x1f);
+            sight = 100.0f;
+            (*(short*)&this->field_719) = 0x5450;
+            break;
+        case 0:
+            CPed::SetModelIndex(GetLoadedCopPed());
+            goto plain;
+        default:
+            CPed::SetModelIndex(copType);
+        plain:
+            GiveWeapon(3, 1000, 1);
+            SetPendingWeapon(0x16, 1000);
+            sight = 0.0f;
+            p[0x71a] = 0x3c;
+            (*(short*)&this->m_currentWeaponSlot) = 0x1e00;
+            break;
     }
     field_548 = sight;
     field_74c = 0;
@@ -75,7 +75,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     (*(int*)&this->pad_7a4[0]) = 0;
     CEntity** ref = (CEntity**)(p + 0x71c);
     if (*ref)
-        (*ref)->CleanUpOldReference((void **)(ref));
+        (*ref)->CleanUpOldReference((void**)(ref));
     *ref = 0;
     m_speechAudio.Initialise(this);
     char* intel = (char*)m_intelligence;
@@ -102,12 +102,12 @@ void CCopPed::Func_5fa030() {
         ((CPed*)*r)->field_470 &= ~0x40u;
         ((CPed*)*r)->field_790 = 1.0f;
         if (*r)
-            (*r)->CleanUpOldReference((void **)(r));
+            (*r)->CleanUpOldReference((void**)(r));
         *r = 0;
     }
 }
 
-char* FindPlayerPed(int player);          // 0x560ee0
+char* FindPlayerPed(int player);           // 0x560ee0
 CUnk_56061a* FindPlayerWanted(int player); // 0x560f00
 // 0x5fa080
 CCopPed::~CCopPed() {
@@ -115,14 +115,14 @@ CCopPed::~CCopPed() {
         FindPlayerWanted(-1)->Func_57be20((intptr_t)this);
     CEntity** r = (CEntity**)((char*)this + 0x7a8);
     if (*r)
-        (*r)->CleanUpOldReference((void **)(r));
+        (*r)->CleanUpOldReference((void**)(r));
     Func_5fa030();
 }
 
-extern CCamera gCamera;    // 0xbfc448
+extern CCamera gCamera;        // 0xbfc448
 extern unsigned gFrameCounter; // 0xc0fd40
 bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d,
-                 bool a11, bool a12, bool a13); // 0x584a90 line of sight
+                        bool a11, bool a12, bool a13); // 0x584a90 line of sight
 // slot 10: with a wanted level and intelligence +0xb4 == 7, 0x61ce70(1); CPed's; the current weapon's
 // update; speech 0xdc when +0x71c is set; with +0x79d set, slot 21 when off screen or (every 32nd
 // frame) when the line from the camera to 0.7 above the cop is blocked
@@ -159,7 +159,6 @@ void CCopPed::ProcessControl() {
     MarkForRemoval();
 }
 
-
 // the cop's partner (+0x7a8) and up to 5 criminals (+0x7ac): CPed's declared size (0x7c4, the pool slot)
 // already covers these subclass fields, so they are reached by offset as in the ctor above
 static CCopPed*& Partner_5f9(CCopPed* c) { return (CCopPed*&)c->field_7a8; } // a CPed* slot of the base, read as CCopPed*
@@ -181,8 +180,7 @@ extern unsigned g_c0fd74;  // 0xc0fd74 game time (ms)
 // 0x5f9e80
 int CCopPed::Func_5f9e80(CPed* ped) {
     int freeSlot = -1;
-    if (!ped || ped->IsPlayer() || ped->m_pedType == 6 || ped->m_pedType == 0x12 || ped->m_pedType == 0x13
-        || ped->m_pedType >= 0x18 || ped->m_createdBy == 2)
+    if (!ped || ped->IsPlayer() || ped->m_pedType == 6 || ped->m_pedType == 0x12 || ped->m_pedType == 0x13 || ped->m_pedType >= 0x18 || ped->m_createdBy == 2)
         return -1;
     CPed** c = Criminals_5f9(this);
     for (int i = 5; i != 0; i--, c++) {

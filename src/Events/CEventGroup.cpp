@@ -6,22 +6,22 @@ class CEventGroup {
 public:
     CEventGroup(void* ped);
     void Flush(bool keepScriptCommand);
-    CEvent* Add(CEvent* e, bool unused);  // 0x4b2b30 a clone of the event, if the ped accepts it
-    void Remove(CEvent* e);               // 0x4b2cb0
-    bool Func_4b2d00(CEvent* e);          // 0x4b2d00
-    CEvent* GetEventOfType(int type);     // 0x4b2d70
-    void TickEvents();                    // 0x4b2de0 every event's +4 counter + 1
-    void Compact();                       // 0x4b2e00 nulls removed, order kept
-    void RemoveInvalidEvents(bool onlyScript); // 0x4b2e60
-    CEvent* GetHighestPriorityEvent();    // 0x4b2ee0
+    CEvent* Add(CEvent* e, bool unused);           // 0x4b2b30 a clone of the event, if the ped accepts it
+    void Remove(CEvent* e);                        // 0x4b2cb0
+    bool Func_4b2d00(CEvent* e);                   // 0x4b2d00
+    CEvent* GetEventOfType(int type);              // 0x4b2d70
+    void TickEvents();                             // 0x4b2de0 every event's +4 counter + 1
+    void Compact();                                // 0x4b2e00 nulls removed, order kept
+    void RemoveInvalidEvents(bool onlyScript);     // 0x4b2e60
+    CEvent* GetHighestPriorityEvent();             // 0x4b2ee0
     bool HasScriptCommandOfTaskType(int taskType); // 0x4b2f70
-    void AddToEventHandler(char* group);  // 0x4b2fd0 copies to group +0x30 (0x612ef0)
+    void AddToEventHandler(char* group);           // 0x4b2fd0 copies to group +0x30 (0x612ef0)
     float Func_4b3030(void* entity, CVector* pos); // 0x4b3030
-    void CopyToPed(char* ped);            // 0x4b3130 copies into the ped's intelligence +0x68 group
-    virtual ~CEventGroup(); // 0x4b3190 (scalar deleting dtor in the vtable)
-    void* field_4;          // +0x4: the owning ped (CPedIntelligence 0x6236b0 passes it)
-    int field_8;            // +0x8: event count
-    void* field_c[16];      // +0xc
+    void CopyToPed(char* ped);                     // 0x4b3130 copies into the ped's intelligence +0x68 group
+    virtual ~CEventGroup();                        // 0x4b3190 (scalar deleting dtor in the vtable)
+    void* field_4;                                 // +0x4: the owning ped (CPedIntelligence 0x6236b0 passes it)
+    int field_8;                                   // +0x8: event count
+    void* field_c[16];                             // +0xc
 };
 
 // 0x4b2a30
@@ -32,11 +32,14 @@ CEventGroup::CEventGroup(void* ped) : field_4(ped), field_8(0) {
 
 struct CEventV_4b2 {
     virtual void DeletingDtor(int flags);
-    virtual int GetEventType();          // +0x4
+    virtual int GetEventType(); // +0x4
 };
 struct CTaskV_4b2 {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual int GetTaskType();           // +0x10
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual int GetTaskType(); // +0x10
 };
 // deletes every event; optionally keeps the first type 0x20 event whose task is of type 0xf3
 // 0x4b2a80
@@ -67,7 +70,9 @@ void CEventGroup::Flush(bool keep) {
     }
 }
 
-struct CPedIntelligence_4b2 { void Func_61e440(int type, int priority); }; // 0x61e440
+struct CPedIntelligence_4b2 {
+    void Func_61e440(int type, int priority);
+}; // 0x61e440
 // a clone of e joins the group (16 at most); with a ped, editable responses are worked out first
 // (decision makers, group / vehicle copies) and the ped must accept the event (Vfunc5)
 // 0x4b2b30
@@ -251,7 +256,9 @@ float CEventGroup::Func_4b3030(void* entity, CVector* pos) {
 // 0x4b30c0 target: ??1CEventGroup@@UAE@XZ
 CEventGroup::~CEventGroup() { Flush(false); }
 
-struct CEventGroupAlias_4b3 { CEvent* Add(CEvent* e, bool unused); }; // 0x4b2b30 (alias: called, not inlined)
+struct CEventGroupAlias_4b3 {
+    CEvent* Add(CEvent* e, bool unused);
+}; // 0x4b2b30 (alias: called, not inlined)
 // 0x4b3130
 void CEventGroup::CopyToPed(char* ped) {
     ped = *(char**)(ped + 0x47c) + 0x68;
@@ -270,7 +277,7 @@ class CUnk_4b2a30 { // placeholder: class unknown (row 0x4b2a30)
 public:
     bool Func_4b2db0(int a0);
     char pad_0[0x8];
-    int field_8; // +0x8
+    int field_8;    // +0x8
     int field_c[1]; // +0xc
 };
 

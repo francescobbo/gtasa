@@ -4,10 +4,10 @@ class CEntryExit;
 class CUnk_5f1580 {
 public:
     char pad_0[0x20];
-    CEntryExit* m_entryExit;    // +0x20 saved as its pool index + 1
-    unsigned char field_24;     // +0x24
-    unsigned char m_flags;      // +0x25 bit 1 cleared while saving unless the type is 4 or 5
-    unsigned char m_type;       // +0x26 bits 2..5 the type
+    CEntryExit* m_entryExit; // +0x20 saved as its pool index + 1
+    unsigned char field_24;  // +0x24
+    unsigned char m_flags;   // +0x25 bit 1 cleared while saving unless the type is 4 or 5
+    unsigned char m_type;    // +0x26 bits 2..5 the type
     char pad_27;
 };
 typedef char CUnk_5f1580_size_check[sizeof(CUnk_5f1580) == 0x28 || sizeof(void*) != 4 ? 1 : -1];

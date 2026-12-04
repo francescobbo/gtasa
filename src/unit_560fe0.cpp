@@ -22,11 +22,11 @@
 // Unit 0x560fe0-0x566000 (split from unit_56061a.cpp; start: low objmap boundary): player info (clear, skin, data).
 class CUnk_56061a;
 
-extern int gTimeInMs_562;                 // 0xc0fd74
-extern char gPlayerIndex;             // 0xc100bc
-extern char gPlayers[][400];      // 0xc100d0
-extern char g_9e0c01; // 0x9e0c01
-extern CPlaceable gCamera; // 0xbfc448
+extern int gTimeInMs_562;    // 0xc0fd74
+extern char gPlayerIndex;    // 0xc100bc
+extern char gPlayers[][400]; // 0xc100d0
+extern char g_9e0c01;        // 0x9e0c01
+extern CPlaceable gCamera;   // 0xbfc448
 
 static const CVector* MapEntityPosition(char* entity) {
     char* matrix = *(char**)(entity + 0x14);
@@ -53,21 +53,21 @@ const CVector* FindMapPlayerPosition(int player) {
     return ped ? MapEntityPosition(ped) : &gMapFallbackPosition;
 }
 
-int  Func_444000();                    // 0x444000
-void SetModelIsDeletable(int id);             // 0x40a060
+int Func_444000();                // 0x444000
+void SetModelIsDeletable(int id); // 0x40a060
 struct CPlayerInfo_562 {
     void Clear();
     void LoadPlayerSkin();
     CPlayerInfo_562* Ctor_5648d0(); // 0x5648d0
     void Func_561310();             // 0x561310
     void DestroyTexture();
-    void Func_5618d0(int a);        // 0x5618d0
+    void Func_5618d0(int a); // 0x5618d0
     void Func_561d40(int player);
-    void Func_5626e0(int player);   // 0x5626e0
+    void Func_5626e0(int player);            // 0x5626e0
     void Func_561590(char on, float radius); // 0x561590
     __declspec(noinline) void Func_5619e0(); // 0x5619e0
     __declspec(noinline) void Func_5622f0(struct CPtrNode_562** list, CPed* ped, float x0, float y0, float x1, float y1,
-                     float* bestScore, CVehicle** best); // 0x5622f0
+                                          float* bestScore, CVehicle** best); // 0x5622f0
     void EnterExitButton_562(CPed* ped, int player);
     int d[97];
     void* field_184; // +0x184 skin texture (DestroyPlayerSkinTexture / RwTextureDestroy)
@@ -87,20 +87,19 @@ char CUnk_56061a::Func_561250() { return field_dc == 1; }
 // 0x561260
 char CUnk_56061a::Func_561260() { return field_dc == 2; }
 
-
-extern char g_9e0c9c;          // 0x9e0c9c
-extern char g_c3647b;      // 0xc3647b
-extern char g_bfc485;      // 0xbfc485
-extern char g_bd6f3d;      // 0xbd6f3d
-extern unsigned char gClockHours; // 0xbfd4c7 (the clock hour, judging by the once-per-change counter)
-extern char g_c017fc;          // 0xc017fc
-extern unsigned char g_c017fd; // 0xc017fd
-CPad* GetPad(int i);               // 0x550530
-extern CText gText;          // 0x949960
+extern char g_9e0c9c;                                 // 0x9e0c9c
+extern char g_c3647b;                                 // 0xc3647b
+extern char g_bfc485;                                 // 0xbfc485
+extern char g_bd6f3d;                                 // 0xbd6f3d
+extern unsigned char gClockHours;                     // 0xbfd4c7 (the clock hour, judging by the once-per-change counter)
+extern char g_c017fc;                                 // 0xc017fc
+extern unsigned char g_c017fd;                        // 0xc017fd
+CPad* GetPad(int i);                                  // 0x550530
+extern CText gText;                                   // 0x949960
 void SetHelpMessage(const char* text, int, int, int); // 0x594cb0
-float GetStatValue(unsigned short a0);       // 0x56f540
-void DecrementStat(int stat, float v);        // 0x570810
-void DisplayStatUpdate(int how, int stat, float v); // 0x572370
+float GetStatValue(unsigned short a0);                // 0x56f540
+void DecrementStat(int stat, float v);                // 0x570810
+void DisplayStatUpdate(int how, int stat, float v);   // 0x572370
 // once per hour change while the player walks free: a counter (+0x144); past 48 it burns fat (stat 0x15)
 // or muscle (0x17), else health (ped +0x540), with a one-time "NOTEAT" message
 // 0x561310
@@ -110,8 +109,7 @@ void CPlayerInfo_562::Func_561310() {
     static unsigned char lastHour = gClockHours; // 0xc017fe
     char* b = (char*)this;
     b[0x146] = 0;
-    if ((GetPad(0))->field_10e || g_c3647b || g_bfc485 || g_bd6f3d || Func_444000()
-        || d[0x2c])
+    if ((GetPad(0))->field_10e || g_c3647b || g_bfc485 || g_bd6f3d || Func_444000() || d[0x2c])
         return;
     CPed* ped = (CPed*)d[0];
     if (!ped || ped->m_attachedTo)
@@ -156,17 +154,21 @@ void CPlayerInfo_562::Func_561310() {
 // 0x561580
 void CUnk_56061a::Func_561580(int a0) {}
 
-struct CPedIntelligence_561 { void Func_61d810(int a, int b); }; // 0x61d810
-struct CRadius_bff250 { void Func_549280(float x, float y, float z, float r); }; // 0x549280
-extern CRadius_bff250 gFireManager;            // 0xbff250
-void Func_57fea0();                            // 0x57fea0
-void Func_552b40();                            // 0x552b40
-void Func_57fb50(bool on);                     // 0x57fb50
+struct CPedIntelligence_561 {
+    void Func_61d810(int a, int b);
+}; // 0x61d810
+struct CRadius_bff250 {
+    void Func_549280(float x, float y, float z, float r);
+}; // 0x549280
+extern CRadius_bff250 gFireManager;                        // 0xbff250
+void Func_57fea0();                                        // 0x57fea0
+void Func_552b40();                                        // 0x552b40
+void Func_57fb50(bool on);                                 // 0x57fb50
 void Func_57fba0(float x, float y, float z, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
-void Func_76cc60();                            // 0x76cc60
-void Func_45f6b0();                            // 0x45f6b0
-void Func_45f6c0();                            // 0x45f6c0
+void Func_76cc60();                                        // 0x76cc60
+void Func_45f6b0();                                        // 0x45f6b0
+void Func_45f6c0();                                        // 0x45f6c0
 // the player's (vehicle's) position
 static inline CVector* PlayerPos_561(CPed* p) {
     CEntity* e = p;
@@ -222,23 +224,27 @@ void CPlayerInfo_562::Func_561590(char on, float radius) {
     Func_45f6c0();
 }
 
-extern float gTimeStep;   // 0xc0fd50
-extern char g_c007a2;     // 0xc007a2
-extern float g_ccef30;    // 0xccef30
-extern CCamera gCamera_bfc448; // 0xbfc448
-extern CMatrix* gCamMatrix; // 0xbfc45c
-extern CVector gCamPos; // 0xbfc44c
+extern float gTimeStep;                  // 0xc0fd50
+extern char g_c007a2;                    // 0xc007a2
+extern float g_ccef30;                   // 0xccef30
+extern CCamera gCamera_bfc448;           // 0xbfc448
+extern CMatrix* gCamMatrix;              // 0xbfc45c
+extern CVector gCamPos;                  // 0xbfc44c
 void Func_517000(CCamera* cam, float f); // 0x517000
-extern CVector gCamMatrix_bfcdbc; // 0xbfcdbc
-extern CVector gCamFront_bfcdcc; // 0xbfcdcc
-extern CVector gCamUp_bfcddc;    // 0xbfcddc
-extern CVector gCamPos_bfcdec;   // 0xbfcdec
-struct CCrosshair_561 { char on; float x, y; void Func_561a10(int player, CPad* pad); };
+extern CVector gCamMatrix_bfcdbc;        // 0xbfcdbc
+extern CVector gCamFront_bfcdcc;         // 0xbfcdcc
+extern CVector gCamUp_bfcddc;            // 0xbfcddc
+extern CVector gCamPos_bfcdec;           // 0xbfcdec
+struct CCrosshair_561 {
+    char on;
+    float x, y;
+    void Func_561a10(int player, CPad* pad);
+};
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
-unsigned DrivingStatFrameTime();                     // 0x41cbe0
-extern CCamera gCamera_5618;                 // 0xbfc448
-void RequestModel(int id, int flags);       // 0x408b00
+unsigned DrivingStatFrameTime();      // 0x41cbe0
+extern CCamera gCamera_5618;          // 0xbfc448
+void RequestModel(int id, int flags); // 0x408b00
 // model 0x173 (requested) while the player is in a vehicle of +0x594 type 3 / 4 high enough above 0x521af0,
 // with a 5 s hold in +0x18c; removed again otherwise
 int DestroyPlayerSkinTexture(void* texture); // 0x828060
@@ -258,8 +264,7 @@ void CPlayerInfo_562::Func_5618d0(int a) {
         if ((char)a) {
             char* p = (char*)d[0];
             char* v;
-            if (p && (*(unsigned*)(p + 0x46c) & 0x100) && (v = *(char**)(p + 0x58c)) != 0
-                && (*(int*)(v + 0x594) == 4 || *(int*)(v + 0x594) == 3)) {
+            if (p && (*(unsigned*)(p + 0x46c) & 0x100) && (v = *(char**)(p + 0x58c)) != 0 && (*(int*)(v + 0x594) == 4 || *(int*)(v + 0x594) == 3)) {
                 unsigned dt = DrivingStatFrameTime();
                 if (dt < (unsigned)d_188[1])
                     d_188[1] -= dt;
@@ -455,12 +460,12 @@ struct CPtrNode_562 {
     CEntity* item;      // +0x0
     CPtrNode_562* next; // +0x4
 };
-extern unsigned short gScanCode; // 0xc100c0
-extern CPtrNode_562* gRepeatSectors[16 * 16][3]; // 0xc2c5f0 vehicles, peds, objects per repeat sector
-void IncrementScanCode(); // 0x4074a0
+extern unsigned short gScanCode;                                           // 0xc100c0
+extern CPtrNode_562* gRepeatSectors[16 * 16][3];                           // 0xc2c5f0 vehicles, peds, objects per repeat sector
+void IncrementScanCode();                                                  // 0x4074a0
 bool Func_678d90(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90 (unwritten)
-bool Func_60f700(CEntity* ped, CVector* p, CEntity* e); // 0x60f700
-bool Func_6f52f0(); // 0x6f52f0 (always false; the original passes the vehicle)
+bool Func_60f700(CEntity* ped, CVector* p, CEntity* e);                    // 0x60f700
+bool Func_6f52f0();                                                        // 0x6f52f0 (always false; the original passes the vehicle)
 static inline CVector* PosOf_562(char* e) {
     return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
 }
@@ -474,8 +479,7 @@ void CPlayerInfo_562::Func_5622f0(CPtrNode_562** list, CPed* ped, float x0, floa
         char* v = (char*)n->item;
         CEntity* veh = (CEntity*)v;
         n = n->next;
-        if (*(unsigned short*)(v + 0x2c) == gScanCode || !(*(unsigned char*)(v + 0x1c) & 1)
-            || (v[0x36] & 7) != 2)
+        if (*(unsigned short*)(v + 0x2c) == gScanCode || !(*(unsigned char*)(v + 0x1c) & 1) || (v[0x36] & 7) != 2)
             continue;
         unsigned char status = (unsigned char)v[0x36] >> 3;
         *(unsigned short*)(v + 0x2c) = gScanCode;
@@ -515,7 +519,7 @@ void CPlayerInfo_562::Func_5622f0(CPtrNode_562** list, CPed* ped, float x0, floa
                 continue;
             double cz = centre.z;
             if (!(ped->GetPosition()->z > cz && ped->GetPosition()->z - 4.0 < cz)) {
-                if (type != 5 || (((char *)ped->field_584)) != v)
+                if (type != 5 || (((char*)ped->field_584)) != v)
                     continue;
             }
         }
@@ -543,7 +547,7 @@ void CPlayerInfo_562::Func_5622f0(CPtrNode_562** list, CPed* ped, float x0, floa
     }
 }
 
-void  RwTextureDestroy_562(void* t);         // 0x828060
+void RwTextureDestroy_562(void* t);           // 0x828060
 void* GetPlayerSkinTexture(const char* name); // 0x73e970
 // the player skin texture from the skin name (+0x164)
 // 0x5625d0
@@ -560,27 +564,31 @@ struct CWantedInit_564 {
     void Func_57b490(); // 0x57b490
 };
 struct CClothesDesc_564 {
-    void Construct();   // 0x5bbeb0
-    void Init();        // 0x5bb5f0
+    void Construct(); // 0x5bbeb0
+    void Init();      // 0x5bb5f0
 };
-extern char gPoliceScannerVtbl_8a9000[];         // 0x8a9000: CAEPoliceScannerAudioEntity (RTTI)
-struct CPlayerData_564 { char* wanted; char* clothes; void Construct(); };
+extern char gPoliceScannerVtbl_8a9000[]; // 0x8a9000: CAEPoliceScannerAudioEntity (RTTI)
+struct CPlayerData_564 {
+    char* wanted;
+    char* clothes;
+    void Construct();
+};
 // player data: creates the wanted object (0x29c, police scanner audio entity at +0x21c) and the
 // clothes description (0x78) if missing, then resets both. Behavioural (no EH frame).
-extern char g_abaa48;     // 0xabaa48 (1: skip)
-extern unsigned gFrameCounter;     // 0xc0fd40 frame counter
-extern unsigned gPrevTimeInMs; // 0xc0fd6c
-extern int gCurrArea;        // 0xbffbe4
-extern char g_9400d8;            // 0x9400d8
-extern char g_9400d9;            // 0x9400d9
-extern CVector gLastPos_c0188c;  // 0xc0188c
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
-bool Func_469de0();          // 0x469de0
-unsigned char Func_760870();              // 0x760870
-bool Func_760880();              // 0x760880
+extern char g_abaa48;                                  // 0xabaa48 (1: skip)
+extern unsigned gFrameCounter;                         // 0xc0fd40 frame counter
+extern unsigned gPrevTimeInMs;                         // 0xc0fd6c
+extern int gCurrArea;                                  // 0xbffbe4
+extern char g_9400d8;                                  // 0x9400d8
+extern char g_9400d9;                                  // 0x9400d9
+extern CVector gLastPos_c0188c;                        // 0xc0188c
+void IncrementStat(unsigned short stat, float v);      // 0x572cd0
+bool Func_469de0();                                    // 0x469de0
+unsigned char Func_760870();                           // 0x760870
+bool Func_760880();                                    // 0x760880
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 struct CPedIntelligence_562 {
-    void* GetTaskSwim(); // 0x61d410
+    void* GetTaskSwim();    // 0x61d410
     void* GetTaskJetPack(); // 0x61d4b0
 };
 struct CNodeRef_562 {
@@ -588,18 +596,20 @@ struct CNodeRef_562 {
     unsigned short area, node;
 };
 struct CPathFind_562 {
-    float Func_452b10(float x, float y); // 0x452b10
+    float Func_452b10(float x, float y);                                                                                   // 0x452b10
     CNodeRef_562 Func_453020(CVector pos, unsigned char type, float maxDist, bool a3, bool a4, bool a5, bool a6, bool a7); // 0x453020
 };
-extern CPathFind_562 gPaths; // 0x9e6a90
+extern CPathFind_562 gPaths;                        // 0x9e6a90
 void Func_572f40(unsigned short stat, float value); // 0x572f40
-char* Func_560e30(int player); // 0x560e30
-void UpdateDrivingStat_562(CVehicle* vehicle); // 0x5737b0
-void UpdateFlyingStat_562(CVehicle* vehicle); // 0x573960
-void UpdateBikeStat_562(CVehicle* vehicle); // 0x573b00
-bool Func_41cb00(int model); // 0x41cb00 (always false)
-struct CJetPack_562 { void Func_6a6f00(CPed* ped); }; // 0x6a6f00 CTaskSimpleJetPack: drops the jet pack
-extern int g_c10260; // 0xc10260 the second player's ped
+char* Func_560e30(int player);                      // 0x560e30
+void UpdateDrivingStat_562(CVehicle* vehicle);      // 0x5737b0
+void UpdateFlyingStat_562(CVehicle* vehicle);       // 0x573960
+void UpdateBikeStat_562(CVehicle* vehicle);         // 0x573b00
+bool Func_41cb00(int model);                        // 0x41cb00 (always false)
+struct CJetPack_562 {
+    void Func_6a6f00(CPed* ped);
+}; // 0x6a6f00 CTaskSimpleJetPack: drops the jet pack
+extern int g_c10260;      // 0xc10260 the second player's ped
 extern char g_9e2366_562; // 0x9e2366
 static inline CUnk_6ac4b8_2* TaskMgr_562(CPed* ped) { return (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4); }
 static inline CUnk_61bb76* Intel_562(CPed* ped) { return (CUnk_61bb76*)ped->m_intelligence; }
@@ -777,9 +787,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
     CPad* pad = GetPad(player);
     CPed* ped = (CPed*)d[0];
     CVehicle* veh;
-    if (b[0xd4] && (ped->field_46c & 0x100) && (veh = ped->field_58c,
-            veh->m_modelIndex == 0x1a4 || veh->m_modelIndex == 0x1b6)
-        && veh->m_driver == ped && veh->m_nNumPassengers > 0) {
+    if (b[0xd4] && (ped->field_46c & 0x100) && (veh = ped->field_58c, veh->m_modelIndex == 0x1a4 || veh->m_modelIndex == 0x1b6) && veh->m_driver == ped && veh->m_nNumPassengers > 0) {
         unsigned dt = gTimeInMs_562 - d[0x33];
         if (dt >= 1000) {
             d[0x2e] += dt / 1000;
@@ -800,8 +808,8 @@ void CPlayerInfo_562::Func_5626e0(int player) {
         bool secondPairRaised = wheels[2] == 1.0f && wheels[3] == 1.0f;
         bool onePairRaised = firstPairRaised || secondPairRaised;
         bool balancing = veh->m_collisionImpulse == 0.0f &&
-            ((secondPairRaised && wheels[0] < 1.0f && wheels[1] < 1.0f) ||
-             (firstPairRaised && wheels[2] < 1.0f && wheels[3] < 1.0f));
+                         ((secondPairRaised && wheels[0] < 1.0f && wheels[1] < 1.0f) ||
+                          (firstPairRaised && wheels[2] < 1.0f && wheels[3] < 1.0f));
         if (balancing) {
             d[0x3e] += DrivingStatFrameTime();
             *(float*)&d[0x3f] += veh->m_movedDistance;
@@ -934,8 +942,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
 
     CPad* padB = (CPad*)pad;
     ped = (CPed*)d[0];
-    if (!padB->Func_5510a0() && (ped->field_474 & 0x4000000) && !(*(unsigned char*)&ped->field_478 & 2)
-        && (padB->Func_550b30() || (b[0xd5] && padB->Func_550ae0() && (((CPed*)d[0])->field_46c & 0x100))))
+    if (!padB->Func_5510a0() && (ped->field_474 & 0x4000000) && !(*(unsigned char*)&ped->field_478 & 2) && (padB->Func_550b30() || (b[0xd5] && padB->Func_550ae0() && (((CPed*)d[0])->field_46c & 0x100))))
         EnterExitButton_562((CPed*)d[0], player);
     else
         b[0xd5] = 0;
@@ -945,7 +952,8 @@ void CPlayerInfo_562::Func_5626e0(int player) {
 
     char* cur = *(char**)gPlayers[(unsigned char)gPlayerIndex];
     CVehicle* currentVehicle = cur && (*(unsigned*)(cur + 0x46c) & 0x100)
-        ? *(CVehicle**)(cur + 0x58c) : 0;
+                                   ? *(CVehicle**)(cur + 0x58c)
+                                   : 0;
     char* currentCarData = (char*)currentVehicle;
     if (!(gFrameCounter & 0x1f)) {
         if (currentVehicle && (((CPed*)d[0])->field_46c & 0x100) &&
@@ -980,18 +988,18 @@ void CPlayerInfo_562::Func_5626e0(int player) {
             ((CVector*)currentVehicle->m_moveSpeed)->MagnitudeSqrInline() > 0.0f) {
             kind = currentVehicle->Func_70b040();
             switch (kind) {
-            case 2:
-                if (subtype != 10)
-                    UpdateBikeStat_562(currentVehicle);
-                break;
-            case 3:
-            case 5:
-                UpdateFlyingStat_562(currentVehicle);
-                break;
-            case 4:
-                break;
-            default:
-                UpdateDrivingStat_562(currentVehicle);
+                case 2:
+                    if (subtype != 10)
+                        UpdateBikeStat_562(currentVehicle);
+                    break;
+                case 3:
+                case 5:
+                    UpdateFlyingStat_562(currentVehicle);
+                    break;
+                case 4:
+                    break;
+                default:
+                    UpdateDrivingStat_562(currentVehicle);
             }
         }
     } else if (0.0f < *(float*)(cur + 0xd4)) {
@@ -1025,16 +1033,15 @@ void CPlayerInfo_562::Func_5626e0(int player) {
         }
         pd = ((CPed*)d[0])->m_playerData ? *(char**)((CPed*)d[0])->m_playerData : 0;
         switch (*(int*)(pd + 0x2c)) {
-        case 1: target = 31.0f; break;
-        case 2: target = 62.0f; break;
-        case 3: target = 125.0f; break;
-        case 4: target = 250.0f; break;
-        case 5: target = 500.0f; break;
-        case 6: target = 1000.0f; break;
+            case 1: target = 31.0f; break;
+            case 2: target = 62.0f; break;
+            case 3: target = 125.0f; break;
+            case 4: target = 250.0f; break;
+            case 5: target = 500.0f; break;
+            case 6: target = 1000.0f; break;
         }
         float delta = (target - *(float*)&d[0x52]) * (float)(gTimeStep / 10000.0);
-        if (delta < 0.0f
-            || (g_9400d9 && g_9400d8 && !Func_760870() && !Func_760880() && gCurrArea == 0))
+        if (delta < 0.0f || (g_9400d9 && g_9400d8 && !Func_760870() && !Func_760880() && gCurrArea == 0))
             *(float*)&d[0x52] += delta;
     }
     ((CCrosshair_561*)(b + 0x158))->Func_561a10(player, pad);
@@ -1290,8 +1297,6 @@ template void ObjectPool<PoolSlot_5656e0>::Flush();
 struct PoolSlot_565840;
 template void ObjectPool<PoolSlot_565840>::Flush();
 
-
-
 // Field offsets follow the original object layout.
 class CBulkView_560fe0 {
 public:
@@ -1300,28 +1305,28 @@ public:
 
 // 0x561860
 void CBulkView_560fe0::Func_561860(int param_2) {
-    int *param_1 = (int *)this;
+    int* param_1 = (int*)this;
     int iVar1;
     float fVar2;
     float fVar3;
     float fVar4;
 
     iVar1 = *param_1;
-    fVar2 = (float)param_2 + *(float *)(iVar1 + 0x540);
-    fVar4 = (float)*(unsigned char *)((intptr_t)param_1 + 0x14f);
+    fVar2 = (float)param_2 + *(float*)(iVar1 + 0x540);
+    fVar4 = (float)*(unsigned char*)((intptr_t)param_1 + 0x14f);
     fVar3 = fVar4;
     if (fVar2 < fVar4) {
-      fVar3 = fVar2;
+        fVar3 = fVar2;
     }
-    if (*(float *)(iVar1 + 0x540) <= fVar3) {
-      if (fVar4 <= fVar2) {
-        *(float *)(iVar1 + 0x540) = fVar4;
+    if (*(float*)(iVar1 + 0x540) <= fVar3) {
+        if (fVar4 <= fVar2) {
+            *(float*)(iVar1 + 0x540) = fVar4;
+            return;
+        }
+        *(float*)(iVar1 + 0x540) = fVar2;
         return;
-      }
-      *(float *)(iVar1 + 0x540) = fVar2;
-      return;
     }
-    *(unsigned int *)(iVar1 + 0x540) = *(unsigned int *)(iVar1 + 0x540);
+    *(unsigned int*)(iVar1 + 0x540) = *(unsigned int*)(iVar1 + 0x540);
     return;
 }
 
@@ -1333,12 +1338,12 @@ public:
 // Field offsets follow the original object layout.
 class CTypedBulkView_560fe0 {
 public:
-    unsigned int * Func_562610();
+    unsigned int* Func_562610();
 };
 
 // 0x562610
-unsigned int * CTypedBulkView_560fe0::Func_562610() {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CTypedBulkView_560fe0::Func_562610() {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = 0;
     param_1[1] = 0;
     param_1[0x12] = 0;
@@ -1352,35 +1357,35 @@ unsigned int * CTypedBulkView_560fe0::Func_562610() {
 }
 
 #include <string.h>
-int MathBulkCall_73e970(unsigned char *); // 0x73e970
-unsigned int MathBulkCall_828060(int *); // 0x828060
+int MathBulkCall_73e970(unsigned char*); // 0x73e970
+unsigned int MathBulkCall_828060(int*);  // 0x828060
 
 // Field offsets follow the original object layout.
 class CMathBulkView_560fe0 {
 public:
-    void Func_5647a0(char *param_2);
+    void Func_5647a0(char* param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x184];
-    int field_184;        // +0x184
+    int field_184; // +0x184
 };
 
 // 0x5647a0
-void CMathBulkView_560fe0::Func_5647a0(char *param_2) {
+void CMathBulkView_560fe0::Func_5647a0(char* param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
 
-    strncpy((char*)((char *)(param_1 + 0x164)), (const char*)(param_2), (size_t)(0x20));
+    strncpy((char*)((char*)(param_1 + 0x164)), (const char*)(param_2), (size_t)(0x20));
     if (this->field_184 != 0) {
-      MathBulkCall_828060((int *)(this->field_184));
-      (*(unsigned int*)&this->field_184) = 0;
+        MathBulkCall_828060((int*)(this->field_184));
+        (*(unsigned int*)&this->field_184) = 0;
     }
-    iVar1 = MathBulkCall_73e970((unsigned char *)((unsigned char *)(param_1 + 0x164)));
+    iVar1 = MathBulkCall_73e970((unsigned char*)((unsigned char*)(param_1 + 0x164)));
     this->field_184 = iVar1;
     return;
 }
 
-void NextBulkCall_4404e0(); // 0x4404e0
-void NextBulkCall_4493d0(char); // 0x4493d0
+void NextBulkCall_4404e0();                      // 0x4404e0
+void NextBulkCall_4493d0(char);                  // 0x4493d0
 void NextBulkCall_572cd0(unsigned short, float); // 0x572cd0
 
 // Field offsets follow the original object layout.
@@ -1389,7 +1394,7 @@ public:
     void Func_5612d0();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xdc];
-    char field_dc;        // +0xdc
+    char field_dc; // +0xdc
     char pad_dd[0x77];
     unsigned char field_154; // +0x154
 };
@@ -1398,11 +1403,11 @@ public:
 void CNextBulkView_560fe0::Func_5612d0() {
     int param_1 = (intptr_t)this;
     if (this->field_dc == '\0') {
-      (*(unsigned char*)&this->field_dc) = 2;
-      this->field_154 = 0;
-      NextBulkCall_4404e0();
-      NextBulkCall_572cd0((unsigned short)(0x85), (float)(1.0));
-      NextBulkCall_4493d0((char)('\0'));
+        (*(unsigned char*)&this->field_dc) = 2;
+        this->field_154 = 0;
+        NextBulkCall_4404e0();
+        NextBulkCall_572cd0((unsigned short)(0x85), (float)(1.0));
+        NextBulkCall_4493d0((char)('\0'));
     }
     return;
 }
@@ -1448,9 +1453,9 @@ public:
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned int CBranchBulkView_560fe0::Func_562650(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CBranchBulkCall_4f2090*)((unsigned int *)(param_1 + 0x21c)))->Call();
+    ((CBranchBulkCall_4f2090*)((unsigned int*)(param_1 + 0x21c)))->Call();
     if ((param_2 & 1) != 0) {
-      (gta_missing_at(0x562668, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x562668, "unwritten call in bulk reconstruction"));
     }
     return param_1;
 }
@@ -1458,17 +1463,17 @@ unsigned int CBranchBulkView_560fe0::Func_562650(unsigned char param_2) {
 // 0x5626a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_5626a0() {
-    int *param_1 = (int *)this;
+    int* param_1 = (int*)this;
     int iVar1;
 
     iVar1 = *param_1;
     if (iVar1 != 0) {
-      ((CBranchBulkCall_4f2090*)((unsigned int *)(iVar1 + 0x21c)))->Call();
-      (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
+        ((CBranchBulkCall_4f2090*)((unsigned int*)(iVar1 + 0x21c)))->Call();
+        (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
     }
     *param_1 = 0;
     if (param_1[1] != 0) {
-      (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
     }
     param_1[1] = 0;
     return;
@@ -1477,18 +1482,18 @@ void CBranchBulkView_560fe0::Func_5626a0() {
 // 0x5647f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_5647f0() {
-    int *param_1 = (int *)this;
+    int* param_1 = (int*)this;
     int iVar1;
 
     iVar1 = *param_1;
     if (iVar1 != 0) {
-      ((CBranchBulkCall_4f2090*)((unsigned int *)(iVar1 + 0x21c)))->Call();
-      (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
-      *param_1 = 0;
+        ((CBranchBulkCall_4f2090*)((unsigned int*)(iVar1 + 0x21c)))->Call();
+        (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
+        *param_1 = 0;
     }
     if (param_1[1] != 0) {
-      (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
-      param_1[1] = 0;
+        (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
+        param_1[1] = 0;
     }
     return;
 }
@@ -1496,16 +1501,16 @@ void CBranchBulkView_560fe0::Func_5647f0() {
 // 0x5653e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_5653e0() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x5653fb, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x5653fb, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x5653fb, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x5653fb, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1529,16 +1534,16 @@ CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565440(unsigned int count, 
 // 0x5654a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_5654a0() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x5654bb, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x5654bb, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x5654bb, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x5654bb, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1596,16 +1601,16 @@ CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565680(unsigned int count, 
 // 0x565560
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_565560() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x56557b, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x56557b, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x56557b, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x56557b, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1613,16 +1618,16 @@ void CBranchBulkView_560fe0::Func_565560() {
 // 0x565620
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_565620() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x56563b, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x56563b, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x56563b, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x56563b, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1630,16 +1635,16 @@ void CBranchBulkView_560fe0::Func_565620() {
 // 0x565780
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_565780() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x56579b, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x56579b, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x56579b, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x56579b, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1647,16 +1652,16 @@ void CBranchBulkView_560fe0::Func_565780() {
 // 0x5658e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_5658e0() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x5658fb, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x5658fb, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x5658fb, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x5658fb, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1664,16 +1669,16 @@ void CBranchBulkView_560fe0::Func_5658e0() {
 // 0x5659a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_5659a0() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x5659bb, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x5659bb, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x5659bb, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x5659bb, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1681,16 +1686,16 @@ void CBranchBulkView_560fe0::Func_5659a0() {
 // 0x565a60
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_565a60() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x565a7b, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x565a7b, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x565a7b, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x565a7b, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1698,16 +1703,16 @@ void CBranchBulkView_560fe0::Func_565a60() {
 // 0x565b20
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_565b20() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x565b3b, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x565b3b, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x565b3b, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x565b3b, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1715,16 +1720,16 @@ void CBranchBulkView_560fe0::Func_565b20() {
 // 0x565be0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_565be0() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x565bfb, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x565bfb, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x565bfb, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x565bfb, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1732,16 +1737,16 @@ void CBranchBulkView_560fe0::Func_565be0() {
 // 0x565ca0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_565ca0() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x565cbb, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x565cbb, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x565cbb, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x565cbb, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1749,16 +1754,16 @@ void CBranchBulkView_560fe0::Func_565ca0() {
 // 0x565d60
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_565d60() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x565d7b, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x565d7b, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x565d7b, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x565d7b, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1766,16 +1771,16 @@ void CBranchBulkView_560fe0::Func_565d60() {
 // 0x565e20
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_565e20() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x565e3b, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x565e3b, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x565e3b, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x565e3b, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1783,16 +1788,16 @@ void CBranchBulkView_560fe0::Func_565e20() {
 // 0x565ee0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_565ee0() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x565efb, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x565efb, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x565efb, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x565efb, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
@@ -1800,27 +1805,29 @@ void CBranchBulkView_560fe0::Func_565ee0() {
 // 0x565fa0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_565fa0() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     if (0 < (int)param_1[2]) {
-      if ((char)param_1[4] != '\0') {
-        (gta_missing_at(0x565fbb, "unwritten call in bulk reconstruction"));
-        (gta_missing_at(0x565fbb, "unwritten call in bulk reconstruction"));
-      }
-      *param_1 = 0;
-      param_1[1] = 0;
-      param_1[2] = 0;
-      param_1[3] = 0;
+        if ((char)param_1[4] != '\0') {
+            (gta_missing_at(0x565fbb, "unwritten call in bulk reconstruction"));
+            (gta_missing_at(0x565fbb, "unwritten call in bulk reconstruction"));
+        }
+        *param_1 = 0;
+        param_1[1] = 0;
+        param_1[2] = 0;
+        param_1[3] = 0;
     }
     return;
 }
 
-struct CPlayerInfo { void Func_561280(); }; // layout in PlayerInfo.h; only this member is used here
+struct CPlayerInfo {
+    void Func_561280();
+}; // layout in PlayerInfo.h; only this member is used here
 // Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
-extern int* gPedPoolRaw;                 // 0xc018a8: pool header, [0] objects base, [1] flags
-extern char gStr_8ae8bc[];               // 0x8ae8bc: text key for the message
-void PrintBig(const char* text, int time, int style); // 0x6ccc90
+extern int* gPedPoolRaw;                                 // 0xc018a8: pool header, [0] objects base, [1] flags
+extern char gStr_8ae8bc[];                               // 0x8ae8bc: text key for the message
+void PrintBig(const char* text, int time, int style);    // 0x6ccc90
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
-void Func_45f3e0(unsigned char a);    // 0x45f3e0
+void Func_45f3e0(unsigned char a);                       // 0x45f3e0
 
 // 0x565160
 int Func_565160(CPed* ped) {
@@ -1847,7 +1854,7 @@ struct CUnk_560fe0_5617 {
     void Func_5617d0(int a);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xb0];
-    char *field_b0;       // +0xb0
+    char* field_b0; // +0xb0
 };
 // 0x5617d0
 void CUnk_560fe0_5617::Func_5617d0(int a) {
@@ -1859,13 +1866,13 @@ void CUnk_560fe0_5617::Func_5617d0(int a) {
     if ((char)a) {
         void* player = *(void**)(gPlayers[(unsigned char)gPlayerIndex]);
         ent = this->field_b0;
-        void (__thiscall* fn)(void*, int, void*) = (void (__thiscall*)(void*, int, void*))(*(void***)ent)[0xa4 / 4];
+        void(__thiscall * fn)(void*, int, void*) = (void(__thiscall*)(void*, int, void*))(*(void***)ent)[0xa4 / 4];
         fn(ent, 0, player);
     }
 }
 
 // Draft (behavioural-faithful) pool helpers, first pass. Ped pool: 0x7c4 per slot; vehicle pool: 0xa18 per slot.
-extern int* gVehPoolRaw;                  // 0xc018ac: vehicle pool header, [0] objects base, [1] flags
+extern int* gVehPoolRaw; // 0xc018ac: vehicle pool header, [0] objects base, [1] flags
 class CVehicle;
 
 // 0x565190
@@ -1895,7 +1902,7 @@ int Func_5651f0(int handle) {
 
 // Draft pool helpers (object pool, slot size 0x19c), first pass.
 class CObject;
-extern int* gObjectPoolRaw;               // 0xc018b4: object pool header, [0] objects base, [1] flags
+extern int* gObjectPoolRaw; // 0xc018b4: object pool header, [0] objects base, [1] flags
 
 // 0x565220
 int Func_565220(CObject* o) {
@@ -1913,12 +1920,16 @@ CObject* Func_565250(int handle) {
     return 0;
 }
 
-struct CObjDel_565280 { virtual void* DeletingDtor(unsigned flags); };   // vtable slot 0 (deleting dtor)
-struct CObjCtor_565280 { void* Construct(int model, bool b); };          // 0x5b8f40 (ctor on this, returns it)
-bool Func_76cd00(char* obj);                                             // 0x76cd00
-void* Func_5b90b0(unsigned size);                                        // 0x5b90b0 CObject::operator new (pool slot)
-void WorldRemove(char* e);                                               // 0x57c480
-void WorldAdd(char* e);                                                  // 0x57c410
+struct CObjDel_565280 {
+    virtual void* DeletingDtor(unsigned flags);
+}; // vtable slot 0 (deleting dtor)
+struct CObjCtor_565280 {
+    void* Construct(int model, bool b);
+}; // 0x5b8f40 (ctor on this, returns it)
+bool Func_76cd00(char* obj);      // 0x76cd00
+void* Func_5b90b0(unsigned size); // 0x5b90b0 CObject::operator new (pool slot)
+void WorldRemove(char* e);        // 0x57c480
+void WorldAdd(char* e);           // 0x57c410
 
 // 0x565280
 // Draft-faithful: a non-free slot in state 3 is deleted; otherwise it is moved into a fresh
@@ -1945,7 +1956,9 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     *(int*)((char*)dst + 0x24) = 0;
 }
 
-struct CBitView8_565380 { CBitView8_565380* Func_565380(unsigned int count, unsigned int unused); };
+struct CBitView8_565380 {
+    CBitView8_565380* Func_565380(unsigned int count, unsigned int unused);
+};
 
 // 0x565380
 // Same shape as the 0x565440 view ctor with an 8-byte stride (count * 8, saturated on overflow).
@@ -1967,12 +1980,12 @@ CBitView8_565380* CBitView8_565380::Func_565380(unsigned int count, unsigned int
 // Object pool init for 0x38-byte slots (layout of ObjectPool<T>: +0x0 objects, +0x4 flags, +0x8 size,
 // +0xc firstFree, +0x10 ownsArrays, +0x11 creating). First pass, name from the pool layout only.
 struct PoolInit38_565720 {
-    void*      objects;
+    void* objects;
     PoolFlags* flags;
-    int        size;
-    int        firstFree;
-    bool       ownsArrays;
-    bool       creating;
+    int size;
+    int firstFree;
+    bool ownsArrays;
+    bool creating;
     PoolInit38_565720* Func_565720(int n, int unused);
 };
 
@@ -1993,12 +2006,12 @@ PoolInit38_565720* PoolInit38_565720::Func_565720(int n, int unused) {
 
 // Object pool init for 0x19c-byte slots (same layout as PoolInit38_565720). First pass.
 struct PoolInit19c_5657e0 {
-    void*      objects;
+    void* objects;
     PoolFlags* flags;
-    int        size;
-    int        firstFree;
-    bool       ownsArrays;
-    bool       creating;
+    int size;
+    int firstFree;
+    bool ownsArrays;
+    bool creating;
     PoolInit19c_5657e0* Func_5657e0(int n, int unused);
 };
 
@@ -2019,12 +2032,12 @@ PoolInit19c_5657e0* PoolInit19c_5657e0::Func_5657e0(int n, int unused) {
 
 // Object pool init for 0x38-byte slots at 0x565880 (same shape as PoolInit38_565720). First pass.
 struct PoolInit38_565880 {
-    void*      objects;
+    void* objects;
     PoolFlags* flags;
-    int        size;
-    int        firstFree;
-    bool       ownsArrays;
-    bool       creating;
+    int size;
+    int firstFree;
+    bool ownsArrays;
+    bool creating;
     PoolInit38_565880* Func_565880(int n, int unused);
 };
 
@@ -2045,12 +2058,12 @@ PoolInit38_565880* PoolInit38_565880::Func_565880(int n, int unused) {
 
 // Object pool init for 0x30-byte slots at 0x565940 (same shape as PoolInit38_565720). First pass.
 struct PoolInit30_565940 {
-    void*      objects;
+    void* objects;
     PoolFlags* flags;
-    int        size;
-    int        firstFree;
-    bool       ownsArrays;
-    bool       creating;
+    int size;
+    int firstFree;
+    bool ownsArrays;
+    bool creating;
     PoolInit30_565940* Func_565940(int n, int unused);
 };
 
@@ -2106,15 +2119,15 @@ CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565ac0(unsigned int count, 
 // Two-buffer table: count elements of 100 (resp. 420) bytes, then count flag bytes set to 0x80.
 // The original takes a second stack argument it never reads (ret 0x8).
 struct CUnkBits_565 {
-    unsigned int field_0;       // +0x0 element buffer
-    unsigned char* field_4;     // +0x4 flag buffer
-    int field_8;                // +0x8 count
-    int field_c;                // +0xc -1
-    unsigned char field_10;     // +0x10 1
+    unsigned int field_0;                                  // +0x0 element buffer
+    unsigned char* field_4;                                // +0x4 flag buffer
+    int field_8;                                           // +0x8 count
+    int field_c;                                           // +0xc -1
+    unsigned char field_10;                                // +0x10 1
     CUnkBits_565* Init100(unsigned int count, int unused); // 0x565b80
     CUnkBits_565* Init420(unsigned int count, int unused); // 0x565c40
-    CUnkBits_565* Init36(unsigned int count, int unused); // 0x565d00
-    CUnkBits_565* Init32(unsigned int count, int unused); // 0x565dc0
+    CUnkBits_565* Init36(unsigned int count, int unused);  // 0x565d00
+    CUnkBits_565* Init32(unsigned int count, int unused);  // 0x565dc0
     CUnkBits_565* Init660(unsigned int count, int unused); // 0x565e80
     CUnkBits_565* Init196(unsigned int count, int unused); // 0x565f40
 };

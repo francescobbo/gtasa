@@ -19,7 +19,6 @@
 #include "Weapon.h"
 class CAESound;
 
-
 // ---- CAEPedAudioEntity (fields by offset: +0x94 the ped, +0x9c/+0xa0/+0xa4 sounds, +0xa8 the wind loop,
 // +0x158 the wind loop's current volume)
 void* GetAnimAssociation_4e0780(void* clump, const char* name); // 0x4e0780 the clump's anim association of that name
@@ -119,7 +118,7 @@ void CAEPedAudioEntity::Func_4ec150(int ev, float vol, float speed, unsigned cha
 play:
     CVector* pos = PedPos_4ec(PED);
     m_Sound.Initialise(slot, (unsigned short)sfx, this, *pos, vol, 1.0f, speed, 1.0f, false,
-                          0xa0, 0.0588f, a12);
+                       0xa0, 0.0588f, a12);
     m_Sound.RegisterWithPhysicalEntity(PED);
     AESoundManager.RequestNewSound(&m_Sound);
 }
@@ -136,7 +135,7 @@ void CAEPedAudioEntity::Func_4ec590(int ev, float vol, float speed) {
     }
     CVector* pos = PedPos_4ec(PED);
     m_Sound.Initialise(0x29, (short)((ev != 0x38) + 7), this, *pos, vol, 1.0f, speed, 1.0f,
-                          false, 0x80, 0.0588f, 0);
+                       false, 0x80, 0.0588f, 0);
     m_Sound.RegisterWithPhysicalEntity(PED);
     AESoundManager.RequestNewSound(&m_Sound);
 }
@@ -167,7 +166,7 @@ void CAEPedAudioEntity::Func_4ec6a0(int ev) {
     }
     CVector* pos = PedPos_4ec(PED);
     m_Sound.Initialise(slot, (unsigned short)sfx, this, *pos, vol, 1.0f, 1.0f, 1.0f, false,
-                          0xa0, 0.0588f, a12);
+                       0xa0, 0.0588f, a12);
     m_Sound.RegisterWithPhysicalEntity(PED);
     AESoundManager.RequestNewSound(&m_Sound);
 }
@@ -190,48 +189,84 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     }
     float vol = (float)gFrontendVolumes[ev];
     switch (*w) {
-    case 2: case 15:
-        sfx = 0x2f;
-        break;
-    case 5: case 6:
-        pitch = 0.67f;
-        sfx = 0x56;
-        break;
-    case 3: case 7:
-        sfx = 0x56;
-        pitch = 0.84f;
-        break;
-    case 4: case 8:
-        volOfs = -3.0f;
-        sfx = 0x58;
-        break;
-    case 10: case 11: case 12: case 13:
-        sfx = 0x56;
-        pitch = 0.84f;
-        volOfs = -6.0f;
-        break;
-    case 0: case 1: case 9: case 14: case 16: case 17: case 18:
-    case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33:
-    case 34: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 44: case 45:
-        sfx = 0x57;
-        pitch = 0.84f;
-        volOfs = -6.0f;
-        break;
+        case 2:
+        case 15:
+            sfx = 0x2f;
+            break;
+        case 5:
+        case 6:
+            pitch = 0.67f;
+            sfx = 0x56;
+            break;
+        case 3:
+        case 7:
+            sfx = 0x56;
+            pitch = 0.84f;
+            break;
+        case 4:
+        case 8:
+            volOfs = -3.0f;
+            sfx = 0x58;
+            break;
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+            sfx = 0x56;
+            pitch = 0.84f;
+            volOfs = -6.0f;
+            break;
+        case 0:
+        case 1:
+        case 9:
+        case 14:
+        case 16:
+        case 17:
+        case 18:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+        case 30:
+        case 31:
+        case 32:
+        case 33:
+        case 34:
+        case 37:
+        case 38:
+        case 39:
+        case 40:
+        case 41:
+        case 42:
+        case 43:
+        case 44:
+        case 45:
+            sfx = 0x57;
+            pitch = 0.84f;
+            volOfs = -6.0f;
+            break;
     }
     switch (a) {
-    case 0x40: case 0x41: case 0x42:
-        sfx = 0x57;
-        pitch = 0.84f;
-        volOfs = -6.0f;
-        break;
-    case 0x43: case 0x44:
-        sfx = 0x57;
-        pitch = 0.84f;
-        volOfs = -2.0f;
-        break;
-    default:
-        if (sfx < 0)
-            return;
+        case 0x40:
+        case 0x41:
+        case 0x42:
+            sfx = 0x57;
+            pitch = 0.84f;
+            volOfs = -6.0f;
+            break;
+        case 0x43:
+        case 0x44:
+            sfx = 0x57;
+            pitch = 0.84f;
+            volOfs = -2.0f;
+            break;
+        default:
+            if (sfx < 0)
+                return;
     }
     CVector* pos = PedPos_4ec(PED);
     vol = vol + volOfs;
@@ -262,36 +297,36 @@ void CAEPedAudioEntity::Func_4ed120(int ev) {
     int s1 = -1, s2 = -1;
     bool any = true;
     switch (ev) {
-    case 69:
-        s1 = 0x3a;
-        s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
-        t += 500;
-        t3 += 0x855;
-        break;
-    case 70:
-        s1 = 0x32;
-        s2 = (unsigned short)RandomTrackIndex(0x24, 0x27);
-        t += 0x3a5;
-        t3 += 0xa49;
-        break;
-    case 71:
-        s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
-        t += 0x384;
-        t3 += 0xaf0;
-        break;
-    case 72:
-        s1 = 0x3a;
-        s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
-        t += 0x21;
-        t3 += 0x16e;
-        break;
-    case 73:
-        s2 = (unsigned short)RandomTrackIndex(0x24, 0x27);
-        t += 0x10a;
-        t3 += 0x341;
-        break;
-    default:
-        any = false;
+        case 69:
+            s1 = 0x3a;
+            s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
+            t += 500;
+            t3 += 0x855;
+            break;
+        case 70:
+            s1 = 0x32;
+            s2 = (unsigned short)RandomTrackIndex(0x24, 0x27);
+            t += 0x3a5;
+            t3 += 0xa49;
+            break;
+        case 71:
+            s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
+            t += 0x384;
+            t3 += 0xaf0;
+            break;
+        case 72:
+            s1 = 0x3a;
+            s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
+            t += 0x21;
+            t3 += 0x16e;
+            break;
+        case 73:
+            s2 = (unsigned short)RandomTrackIndex(0x24, 0x27);
+            t += 0x10a;
+            t3 += 0x341;
+            break;
+        default:
+            any = false;
     }
     if (any) {
         for (int i = 0; i < 2; i++) {
@@ -300,7 +335,7 @@ void CAEPedAudioEntity::Func_4ed120(int ev) {
                 continue;
             CVector* pos = PedPos_4ec(PED);
             m_Sound.Initialise(5, (short)sfx, this, *pos, vol, 2.0f, 0.0f, 1.0f, false, 0x84,
-                                  0.0f, 0);
+                               0.0f, 0);
             m_Sound.RegisterWithPhysicalEntity(PED);
             this->m_Sound.m_Event = ev;
             this->m_Sound.m_ClientVariable = (float)t;
@@ -383,128 +418,160 @@ void CAEPedAudioEntity::Func_4ecaa0(int ev, int e, int surf, float vol, int time
     float v = gFrontendVolumes[ev] + vol;
     short sfx1, sfx2;
     switch (wt) {
-    case 0: case 0x2c: case 0x2d:
-        sfx1 = 58;
-        break;
-    case 1: case 0x10: case 0x11: case 0x12: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1a: case 0x1b:
-    case 0x1c: case 0x1d: case 0x1e: case 0x1f: case 0x20: case 0x21: case 0x22: case 0x25: case 0x26: case 0x27:
-    case 0x28: case 0x29: case 0x2a: case 0x2b:
-        sfx1 = 44;
-        break;
-    case 2:
-        sfx1 = 48;
-        break;
-    case 3:
-        sfx1 = 35;
-        break;
-    case 4:
-        sfx1 = 57;
-        var1 = 0.03f;
-        break;
-    case 5:
-        sfx1 = 34;
-        break;
-    case 6:
-        sfx1 = 75;
-        break;
-    case 7:
-        sfx1 = 67;
-        break;
-    case 8:
-        sfx1 = 56;
-        break;
-    case 10: case 0xb: case 0xc: case 0xd:
-        sfx1 = 50;
-        break;
-    case 0xe:
-        sfx1 = 54;
-        var1 = 0.07f;
-        break;
-    case 0xf:
-        sfx1 = 46;
-        break;
-    default:
-        sfx1 = -1;
-        break;
+        case 0:
+        case 0x2c:
+        case 0x2d:
+            sfx1 = 58;
+            break;
+        case 1:
+        case 0x10:
+        case 0x11:
+        case 0x12:
+        case 0x16:
+        case 0x17:
+        case 0x18:
+        case 0x19:
+        case 0x1a:
+        case 0x1b:
+        case 0x1c:
+        case 0x1d:
+        case 0x1e:
+        case 0x1f:
+        case 0x20:
+        case 0x21:
+        case 0x22:
+        case 0x25:
+        case 0x26:
+        case 0x27:
+        case 0x28:
+        case 0x29:
+        case 0x2a:
+        case 0x2b:
+            sfx1 = 44;
+            break;
+        case 2:
+            sfx1 = 48;
+            break;
+        case 3:
+            sfx1 = 35;
+            break;
+        case 4:
+            sfx1 = 57;
+            var1 = 0.03f;
+            break;
+        case 5:
+            sfx1 = 34;
+            break;
+        case 6:
+            sfx1 = 75;
+            break;
+        case 7:
+            sfx1 = 67;
+            break;
+        case 8:
+            sfx1 = 56;
+            break;
+        case 10:
+        case 0xb:
+        case 0xc:
+        case 0xd:
+            sfx1 = 50;
+            break;
+        case 0xe:
+            sfx1 = 54;
+            var1 = 0.07f;
+            break;
+        case 0xf:
+            sfx1 = 46;
+            break;
+        default:
+            sfx1 = -1;
+            break;
     }
     if (!other || (other->m_typeStatus & 7) != 3) {
         sfx2 = -1;
         switch (ev) {
-        case 0x3d: case 0x3e: case 0x3f:
-            add1 = GetCollisionSurfaceVolume((unsigned char)surf);
-            AudioEngine.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
-            break;
-        case 0x40: case 0x44:
-            AudioEngine.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
-            return;
-        case 0x41: case 0x42: case 0x43:
-            sfx1 = 58;
-            add1 = GetCollisionSurfaceVolume((unsigned char)surf);
-            AudioEngine.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
-            goto play1;
+            case 0x3d:
+            case 0x3e:
+            case 0x3f:
+                add1 = GetCollisionSurfaceVolume((unsigned char)surf);
+                AudioEngine.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
+                break;
+            case 0x40:
+            case 0x44:
+                AudioEngine.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
+                return;
+            case 0x41:
+            case 0x42:
+            case 0x43:
+                sfx1 = 58;
+                add1 = GetCollisionSurfaceVolume((unsigned char)surf);
+                AudioEngine.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
+                goto play1;
         }
         goto check1;
     }
     switch (ev) {
-    case 0x3d:
-    case 0x3e:
-    case 0x3f:
-        switch (wt) {
-        case 1:
-            add1 = ev == 0x3f ? -15.0f : 1.0f;
+        case 0x3d:
+        case 0x3e:
+        case 0x3f:
+            switch (wt) {
+                case 1:
+                    add1 = ev == 0x3f ? -15.0f : 1.0f;
+                    break;
+                case 4:
+                case 8:
+                    sfx2 = 0x51;
+                    add2 = -9.0f;
+                    goto play2;
+                case 5:
+                    add1 = -10.0f;
+                    break;
+                case 9:
+                    if (!AEAudioHardware.IsSoundBankLoaded(0x1b, 3))
+                        return;
+                    bank2 = 3;
+                    sfx2 = (short)RandomTrackIndex(7, 9);
+                    goto check2;
+                case 0xe:
+                    sfx2 = -1;
+                    goto check1;
+                default:
+                    add1 = -15.0f;
+                    break;
+            }
+            if (ev == 0x3d)
+                sfx2 = (short)RandomTrackIndex(0x28, 0x2b);
+            else if (ev == 0x3e)
+                sfx2 = (short)RandomTrackIndex(0x24, 0x27);
+            else {
+                sfx2 = 0x52;
+                add2 = -6.0f;
+            }
             break;
-        case 4: case 8:
-            sfx2 = 0x51;
-            add2 = -9.0f;
-            goto play2;
-        case 5:
-            add1 = -10.0f;
-            break;
-        case 9:
-            if (!AEAudioHardware.IsSoundBankLoaded(0x1b, 3))
-                return;
-            bank2 = 3;
-            sfx2 = (short)RandomTrackIndex(7, 9);
-            goto check2;
-        case 0xe:
-            sfx2 = -1;
-            goto check1;
-        default:
-            add1 = -15.0f;
-            break;
-        }
-        if (ev == 0x3d)
-            sfx2 = (short)RandomTrackIndex(0x28, 0x2b);
-        else if (ev == 0x3e)
-            sfx2 = (short)RandomTrackIndex(0x24, 0x27);
-        else {
+        case 0x40:
             sfx2 = 0x52;
             add2 = -6.0f;
-        }
-        break;
-    case 0x40:
-        sfx2 = 0x52;
-        add2 = -6.0f;
-        goto play2;
-    case 0x41:
-    case 0x43:
-        sfx1 = 58;
-        sfx2 = (short)RandomTrackIndex(0x28, 0x2b);
-        goto play1;
-    case 0x42:
-        sfx1 = 58;
-        sfx2 = (short)RandomTrackIndex(0x24, 0x27);
-        goto play1;
-    case 0x44:
-        sfx2 = (short)RandomTrackIndex(0x3b, 0x3e);
-        goto check2;
-    default:
-        sfx2 = -1;
-        break;
+            goto play2;
+        case 0x41:
+        case 0x43:
+            sfx1 = 58;
+            sfx2 = (short)RandomTrackIndex(0x28, 0x2b);
+            goto play1;
+        case 0x42:
+            sfx1 = 58;
+            sfx2 = (short)RandomTrackIndex(0x24, 0x27);
+            goto play1;
+        case 0x44:
+            sfx2 = (short)RandomTrackIndex(0x3b, 0x3e);
+            goto check2;
+        default:
+            sfx2 = -1;
+            break;
     }
 check1:
     if (sfx1 >= 0) {
-play1:
+    play1:
         CVector* p = PedPos_4ec(PED);
         m_Sound.Initialise(5, sfx1, this, *p, v + add1, 1.0f, 1.0f, 1.0f, false, 0x80, var1, 0);
         m_Sound.RegisterWithPhysicalEntity(PED);
@@ -519,7 +586,7 @@ play1:
     }
 check2:
     if (sfx2 >= 0) {
-play2:
+    play2:
         CVector* p = PedPos_4ec(PED);
         m_Sound.Initialise(bank2, sfx2, this, *p, v + add2, 1.0f, 1.0f, 1.0f, false, 0x80, 0.0588f, 0);
         m_Sound.RegisterWithPhysicalEntity(PED);
@@ -596,56 +663,71 @@ void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, int c, int d, int 
     if (!field_7c || !field_94)
         return;
     switch (ev) {
-    case 54: case 55:
-        Func_4ec150(ev, a, b, (unsigned char)d);
-        break;
-    case 56: case 57:
-        Func_4ec590(ev, a, b);
-        break;
-    case 58: case 59:
-        Func_4ec6a0(ev);
-        break;
-    case 60:
-        Func_4ec820(ev, f, g);
-        break;
-    case 61: case 62: case 63: case 64: case 65: case 66: case 67: case 68:
-        Func_4ecaa0(ev, c, d, a, g);
-        break;
-    case 69: case 70: case 71: case 72: case 73:
-        Func_4ed120(ev);
-        break;
-    case 74: case 75:
-        Func_4ed480(ev);
-        break;
-    case 76:
-        Func_4ed570(ev);
-        break;
-    case 119: {
-        a = (float)gFrontendVolumes[0x77] + a;
-        if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2))
+        case 54:
+        case 55:
+            Func_4ec150(ev, a, b, (unsigned char)d);
             break;
-        if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x77, this))
+        case 56:
+        case 57:
+            Func_4ec590(ev, a, b);
             break;
-        CPlaceable* e = (CPlaceable*)c;
-        CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        sound.Initialise(2, 0x1d, this, *pos, a, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
-        (&sound)->m_Speed = b;
-        (&sound)->m_SpeedVariance = 0.06000000238418579f; // original float bits: 0x3d75c290
-        (&sound)->m_RollOffFactor = 1.5f;
-        sound.m_Event = 0x77;
-        AESoundManager.RequestNewSound(&sound);
-        if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x79, this))
+        case 58:
+        case 59:
+            Func_4ec6a0(ev);
             break;
-        unsigned short sfx = (unsigned short)RandomTrackIndex(0x2f, 0x31);
-        pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        sound.Initialise(2, sfx, this, *pos, a, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
-        (&sound)->m_Speed = b;
-        (&sound)->m_SpeedVariance = 0.06000000238418579f; // original float bits: 0x3d75c290
-        (&sound)->m_RollOffFactor = 1.5f;
-        sound.m_Event = 0x79;
-        AESoundManager.RequestNewSound(&sound);
-        break;
-    }
+        case 60:
+            Func_4ec820(ev, f, g);
+            break;
+        case 61:
+        case 62:
+        case 63:
+        case 64:
+        case 65:
+        case 66:
+        case 67:
+        case 68:
+            Func_4ecaa0(ev, c, d, a, g);
+            break;
+        case 69:
+        case 70:
+        case 71:
+        case 72:
+        case 73:
+            Func_4ed120(ev);
+            break;
+        case 74:
+        case 75:
+            Func_4ed480(ev);
+            break;
+        case 76:
+            Func_4ed570(ev);
+            break;
+        case 119: {
+            a = (float)gFrontendVolumes[0x77] + a;
+            if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2))
+                break;
+            if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x77, this))
+                break;
+            CPlaceable* e = (CPlaceable*)c;
+            CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+            sound.Initialise(2, 0x1d, this, *pos, a, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
+            (&sound)->m_Speed = b;
+            (&sound)->m_SpeedVariance = 0.06000000238418579f; // original float bits: 0x3d75c290
+            (&sound)->m_RollOffFactor = 1.5f;
+            sound.m_Event = 0x77;
+            AESoundManager.RequestNewSound(&sound);
+            if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x79, this))
+                break;
+            unsigned short sfx = (unsigned short)RandomTrackIndex(0x2f, 0x31);
+            pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+            sound.Initialise(2, sfx, this, *pos, a, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
+            (&sound)->m_Speed = b;
+            (&sound)->m_SpeedVariance = 0.06000000238418579f; // original float bits: 0x3d75c290
+            (&sound)->m_RollOffFactor = 1.5f;
+            sound.m_Event = 0x79;
+            AESoundManager.RequestNewSound(&sound);
+            break;
+        }
     }
 }
 
@@ -659,7 +741,7 @@ void CAEPedAudioEntity::Func_4edce0() {
     if (!PED->IsPlayer())
         return;
     CPed* ped = PED;
-    char* fc = (((char *)ped->m_attachedTo));
+    char* fc = (((char*)ped->m_attachedTo));
     if (fc && (fc[0x36] & 7) == 2 || ped->field_46c & 0x100)
         onFoot = false;
     if (ped->m_pedState == 0x32 && ped->field_58c) {
@@ -682,8 +764,7 @@ void CAEPedAudioEntity::Func_4edce0() {
         chute = ((CUnk_61bb76*)PED->m_intelligence)->GetUsingParachute();
     if (onFoot) {
         CPed* p = PED;
-        float s = sqrtf(p->m_moveSpeed[1] * p->m_moveSpeed[1] + p->m_moveSpeed[0] * p->m_moveSpeed[0]
-                        + p->m_moveSpeed[2] * p->m_moveSpeed[2]);
+        float s = sqrtf(p->m_moveSpeed[1] * p->m_moveSpeed[1] + p->m_moveSpeed[0] * p->m_moveSpeed[0] + p->m_moveSpeed[2] * p->m_moveSpeed[2]);
         speed = s / 0.7f;
         if (!chute) {
             vol = -16.0f;
@@ -721,7 +802,6 @@ void CAEPedAudioEntity::Func_4edce0() {
         m_twinLoop.StopSoundAndForget();
 }
 
-
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
@@ -730,12 +810,10 @@ float g_bf09d4 = g_91e7b8 * 10.0; // 0xbf09d4
 
 // a speech slot reset (+0xc, +0xe, +0x14, +0x16 to -1, the rest cleared)
 
-
 // 0x4ee160
 CStatic_4ee150::~CStatic_4ee150() {}
 
 // the base audio entity's destructor body (vtable, then its sound at +0x8); unreferenced copy
-
 
 // units.txt row 0x4ebea0-0x4ec0a8: CAEPedAudioEntity's sound callback.
 #include "AEAudioEntity.h"
@@ -773,37 +851,49 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
         CAESound* sound = s;
         unsigned start;
         switch (sound->m_Event) {
-        case 0x3c: case 0x3d: case 0x3e: case 0x3f: case 0x40: case 0x41: case 0x42: case 0x43: case 0x44:
-            start = (unsigned)(__int64)sound->m_ClientVariable;
-            break;
-        case 0x45: case 0x46: case 0x47: case 0x48: case 0x49:
-            start = (unsigned)(__int64)sound->m_ClientVariable;
-            break;
-        case 0x4c: {
-            float level = (float)gFrontendVolumes[0x4c];
-            float v;
-            if (field_80 + 100 < gAudioTimeMs) {
-                level = (float)(level - 20.0);
-                if (sound->m_Volume <= level) {
-                    sound->StopSoundAndForget();
-                    field_80 = 0;
-                    return;
+            case 0x3c:
+            case 0x3d:
+            case 0x3e:
+            case 0x3f:
+            case 0x40:
+            case 0x41:
+            case 0x42:
+            case 0x43:
+            case 0x44:
+                start = (unsigned)(__int64)sound->m_ClientVariable;
+                break;
+            case 0x45:
+            case 0x46:
+            case 0x47:
+            case 0x48:
+            case 0x49:
+                start = (unsigned)(__int64)sound->m_ClientVariable;
+                break;
+            case 0x4c: {
+                float level = (float)gFrontendVolumes[0x4c];
+                float v;
+                if (field_80 + 100 < gAudioTimeMs) {
+                    level = (float)(level - 20.0);
+                    if (sound->m_Volume <= level) {
+                        sound->StopSoundAndForget();
+                        field_80 = 0;
+                        return;
+                    }
+                    v = (float)(sound->m_Volume - (double)0.6f);
+                    if (v <= level)
+                        v = level;
+                } else {
+                    if (level <= sound->m_Volume)
+                        return;
+                    v = (float)(sound->m_Volume + (double)0.6f);
+                    if (level <= v)
+                        v = level;
                 }
-                v = (float)(sound->m_Volume - (double)0.6f);
-                if (v <= level)
-                    v = level;
-            } else {
-                if (level <= sound->m_Volume)
-                    return;
-                v = (float)(sound->m_Volume + (double)0.6f);
-                if (level <= v)
-                    v = level;
+                sound->m_Volume = v;
+                return;
             }
-            sound->m_Volume = v;
-            return;
-        }
-        default:
-            return;
+            default:
+                return;
         }
         if (gAudioTimeMs >= start)
             sound->m_Speed = 1.0f;
@@ -815,7 +905,6 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     (s)->SetPosition(*p);
 }
-
 
 // 0x4ebb80
 int CAEPedAudioEntity::Initialise(CPed* ped) {

@@ -14,147 +14,163 @@
 #include "PedIntelligence.h"
 #include "EventHandler.h"
 
-extern void* g_8a2ab4[]; // 0x8a2ab4
-extern float g_8a1b0c; // 0x8a1b0c
-extern float g_8a1b10; // 0x8a1b10
-extern float g_8a1dc0; // 0x8a1dc0
-extern double g_8a1dd0; // 0x8a1dd0
-extern double g_8a1dd8; // 0x8a1dd8
-extern double g_8a1de8; // 0x8a1de8
-extern float g_8a1e20; // 0x8a1e20
-extern double g_8a1f48; // 0x8a1f48
-extern double g_8a1fa8_d; // 0x8a1fa8 (double view of g_8a1fa8)
-extern double g_8a1ed8; // 0x8a1ed8
-extern float g_8a1f80; // 0x8a1f80
-extern double g_8a1fa8; // 0x8a1fa8
-extern double g_8a2b68; // 0x8a2b68
-extern float g_8a2b70; // 0x8a2b70
-extern float g_914680; // 0x914680
-extern float g_914684; // 0x914684
-extern float g_914688; // 0x914688
-extern char* g_9e21f8[]; // 0x9e21f8
-extern char* g_9e21fc[]; // 0x9e21fc
-extern char g_9e2210; // 0x9e2210
-extern char g_9e2211; // 0x9e2211
-extern int g_9e2298; // 0x9e2298
-extern char* g_9e229c; // 0x9e229c
-extern int g_9e22a0; // 0x9e22a0
-extern int g_9e22a4; // 0x9e22a4
-extern char* g_9e22ac; // 0x9e22ac
-extern unsigned int* g_9e22b0; // 0x9e22b0
-extern int g_9e22b4; // 0x9e22b4
-extern char g_9e22c0[]; // 0x9e22c0
-extern float g_9e22c8; // 0x9e22c8
-extern float g_9e22cc; // 0x9e22cc
-extern float g_9e22d0; // 0x9e22d0
-extern float g_9e22d4; // 0x9e22d4
-extern float g_9e22e0; // 0x9e22e0
-extern float g_9e22e4; // 0x9e22e4
-extern float g_9e22e8; // 0x9e22e8
-extern unsigned short g_9e22f0; // 0x9e22f0
-extern unsigned char g_9e22f2; // 0x9e22f2
-extern unsigned char g_9e22f3; // 0x9e22f3
-extern char* g_9e22f8; // 0x9e22f8
-extern unsigned int g_9e22fc; // 0x9e22fc
-extern int g_bfcd9c; // 0xbfcd9c
-extern unsigned int g_bffbe4; // 0xbffbe4
-extern char g_c07783; // 0xc07783
-extern char g_c96768[]; // 0xc96768
-extern char g_c96788[]; // 0xc96788
-extern float g_ca6da0[]; // 0xca6da0
-extern float g_ca6da4[]; // 0xca6da4
+extern void* g_8a2ab4[];                             // 0x8a2ab4
+extern float g_8a1b0c;                               // 0x8a1b0c
+extern float g_8a1b10;                               // 0x8a1b10
+extern float g_8a1dc0;                               // 0x8a1dc0
+extern double g_8a1dd0;                              // 0x8a1dd0
+extern double g_8a1dd8;                              // 0x8a1dd8
+extern double g_8a1de8;                              // 0x8a1de8
+extern float g_8a1e20;                               // 0x8a1e20
+extern double g_8a1f48;                              // 0x8a1f48
+extern double g_8a1fa8_d;                            // 0x8a1fa8 (double view of g_8a1fa8)
+extern double g_8a1ed8;                              // 0x8a1ed8
+extern float g_8a1f80;                               // 0x8a1f80
+extern double g_8a1fa8;                              // 0x8a1fa8
+extern double g_8a2b68;                              // 0x8a2b68
+extern float g_8a2b70;                               // 0x8a2b70
+extern float g_914680;                               // 0x914680
+extern float g_914684;                               // 0x914684
+extern float g_914688;                               // 0x914688
+extern char* g_9e21f8[];                             // 0x9e21f8
+extern char* g_9e21fc[];                             // 0x9e21fc
+extern char g_9e2210;                                // 0x9e2210
+extern char g_9e2211;                                // 0x9e2211
+extern int g_9e2298;                                 // 0x9e2298
+extern char* g_9e229c;                               // 0x9e229c
+extern int g_9e22a0;                                 // 0x9e22a0
+extern int g_9e22a4;                                 // 0x9e22a4
+extern char* g_9e22ac;                               // 0x9e22ac
+extern unsigned int* g_9e22b0;                       // 0x9e22b0
+extern int g_9e22b4;                                 // 0x9e22b4
+extern char g_9e22c0[];                              // 0x9e22c0
+extern float g_9e22c8;                               // 0x9e22c8
+extern float g_9e22cc;                               // 0x9e22cc
+extern float g_9e22d0;                               // 0x9e22d0
+extern float g_9e22d4;                               // 0x9e22d4
+extern float g_9e22e0;                               // 0x9e22e0
+extern float g_9e22e4;                               // 0x9e22e4
+extern float g_9e22e8;                               // 0x9e22e8
+extern unsigned short g_9e22f0;                      // 0x9e22f0
+extern unsigned char g_9e22f2;                       // 0x9e22f2
+extern unsigned char g_9e22f3;                       // 0x9e22f3
+extern char* g_9e22f8;                               // 0x9e22f8
+extern unsigned int g_9e22fc;                        // 0x9e22fc
+extern int g_bfcd9c;                                 // 0xbfcd9c
+extern unsigned int g_bffbe4;                        // 0xbffbe4
+extern char g_c07783;                                // 0xc07783
+extern char g_c96768[];                              // 0xc96768
+extern char g_c96788[];                              // 0xc96788
+extern float g_ca6da0[];                             // 0xca6da0
+extern float g_ca6da4[];                             // 0xca6da4
 extern void* g_CTaskSimpleUninterruptable_vftable[]; // 0x8b7e6c
-extern void* g_8a2af8[]; // 0x8a2af8
-struct CVector_441 { float Func_408600(); void Func_5b3380(); }; // thiscall on a diff vector: 0x408600 its length, 0x5b3380
-struct CTaskGotoDoor_441 { void* Func_6953b0(int ent); void* Func_695430(float* a, float* b); }; // thiscall ctors on a new 0x38 block
-struct CTaskSimpleCtor_441 { void Construct(); }; // 0x639a10 CTaskSimple ctor
-struct CCamera_441 { // thiscall on the camera
-    void Func_518230();                      // 0x518230
-    void Func_518640(void* pos, void* look); // 0x518640
-    void Func_519060(void* pos, int a, int b); // 0x519060
-    void SetPosnV(void* pos);                // 0x4259e0 (CPlaceable::SetPosnV)
-    void Fade(float time, short dir);        // 0x5172f0
+extern void* g_8a2af8[];                             // 0x8a2af8
+struct CVector_441 {
+    float Func_408600();
+    void Func_5b3380();
+}; // thiscall on a diff vector: 0x408600 its length, 0x5b3380
+struct CTaskGotoDoor_441 {
+    void* Func_6953b0(int ent);
+    void* Func_695430(float* a, float* b);
+}; // thiscall ctors on a new 0x38 block
+struct CTaskSimpleCtor_441 {
+    void Construct();
+}; // 0x639a10 CTaskSimple ctor
+struct CCamera_441 {                              // thiscall on the camera
+    void Func_518230();                           // 0x518230
+    void Func_518640(void* pos, void* look);      // 0x518640
+    void Func_519060(void* pos, int a, int b);    // 0x519060
+    void SetPosnV(void* pos);                     // 0x4259e0 (CPlaceable::SetPosnV)
+    void Fade(float time, short dir);             // 0x5172f0
     void RestoreWithJumpCut(int a, int b, int c); // 0x518690
-    char Func_5174f0();                      // 0x5174f0
+    char Func_5174f0();                           // 0x5174f0
 };
-struct CEntryExit_441 { // thiscall on an entry/exit
-    char* Func_441080(); // 0x441080
-    void Func_4410c0(); // 0x4410c0
+struct CEntryExit_441 {           // thiscall on an entry/exit
+    char* Func_441080();          // 0x441080
+    void Func_4410c0();           // 0x4410c0
     void Func_4412c0(float* pos); // 0x4412c0
-    void Func_441110(); // 0x441110
+    void Func_441110();           // 0x441110
 };
-struct CUnk_9e6a90_441 { void Func_451650(float* pos); }; // 0x451650
+struct CUnk_9e6a90_441 {
+    void Func_451650(float* pos);
+}; // 0x451650
 extern CUnk_9e6a90_441 gUnk_9e6a90_441; // 0x9e6a90
-struct CText_441 { char* Get(const char* key); }; // 0x6cda20
-extern CText_441 gText_441; // 0x949960
+struct CText_441 {
+    char* Get(const char* key);
+}; // 0x6cda20
+extern CText_441 gText_441;     // 0x949960
 extern CCamera_441 gCamera_441; // 0xbfc448
 
-extern void Func_4045f0(void* pos); // 0x4045f0
-extern void Func_407cd0(int v); // 0x407cd0
-extern void Func_407ce0(int v); // 0x407ce0
-extern float Func_408600(); // 0x408600
-extern void Func_40e5a0(void* pos, int v); // 0x40e5a0
-extern void Func_40fc00(int v); // 0x40fc00
-extern void Func_40fd60(void* pos); // 0x40fd60
-extern void Func_41b0f0(void* pos); // 0x41b0f0
-extern void Func_440e00(char* ee); // 0x440e00
-extern void Func_441770(); // 0x441770
-extern void Func_441810(); // 0x441810
-extern int Func_441a80(void* p, int a, int b); // 0x441a80
-extern void Func_4428b0(int idx); // 0x4428b0
-extern void Func_44d3c0(); // 0x44d3c0
-extern void Func_46ef30(); // 0x46ef30
-extern void Func_48bfe0(void* pos, void* ped); // 0x48bfe0
-extern void Func_4a0db0(); // 0x4a0db0
-extern void Func_4a1b80(char* ee); // 0x4a1b80
-extern void Func_4b2b30(void* ev, int v); // 0x4b2b30
-extern void Func_4b58a0(); // 0x4b58a0
-extern void Func_4b82d0(int slot, void* task, int v); // 0x4b82d0
-extern void Func_4b8320(); // 0x4b8320
-extern void __fastcall Func_4b9b80(void* self, int edx, void* ped); // 0x4b9b80
-extern void* Func_4bd3d0(unsigned int size); // 0x4bd3d0
-extern void Func_5146d0(int v, float x, float y, float z); // 0x5146d0
-extern void Func_518640(void* pos, void* look); // 0x518640
-extern void Func_519060(void* pos, int a, int b); // 0x519060
-extern char Func_53aff0(unsigned char a, unsigned char b); // 0x53aff0
-extern void Func_54c2f0(int a, int b); // 0x54c2f0
-extern float Func_54ca40(float angle); // 0x54ca40
-extern float Func_54cae0(float dx, float dy, float a, float b); // 0x54cae0
-extern int Func_550530(int idx); // 0x550530
-extern void Func_560ce0(void* outPos, int idx); // 0x560ce0
-extern void Func_5788f0(int a, int b); // 0x5788f0
-extern void Func_578940(char a); // 0x578940
-extern float Func_57a4c0(float x, float y, float z); // 0x57a4c0
-extern void Func_57a7e0(); // 0x57a7e0
-extern void Func_57a810(); // 0x57a810
-extern void Func_57dc80(float* pos, float radius, int a, short* outCount, int maxCount, int* outList, int b, int c, int d, int e, int f); // 0x57dc80
+extern void Func_4045f0(void* pos);                                                                                                                        // 0x4045f0
+extern void Func_407cd0(int v);                                                                                                                            // 0x407cd0
+extern void Func_407ce0(int v);                                                                                                                            // 0x407ce0
+extern float Func_408600();                                                                                                                                // 0x408600
+extern void Func_40e5a0(void* pos, int v);                                                                                                                 // 0x40e5a0
+extern void Func_40fc00(int v);                                                                                                                            // 0x40fc00
+extern void Func_40fd60(void* pos);                                                                                                                        // 0x40fd60
+extern void Func_41b0f0(void* pos);                                                                                                                        // 0x41b0f0
+extern void Func_440e00(char* ee);                                                                                                                         // 0x440e00
+extern void Func_441770();                                                                                                                                 // 0x441770
+extern void Func_441810();                                                                                                                                 // 0x441810
+extern int Func_441a80(void* p, int a, int b);                                                                                                             // 0x441a80
+extern void Func_4428b0(int idx);                                                                                                                          // 0x4428b0
+extern void Func_44d3c0();                                                                                                                                 // 0x44d3c0
+extern void Func_46ef30();                                                                                                                                 // 0x46ef30
+extern void Func_48bfe0(void* pos, void* ped);                                                                                                             // 0x48bfe0
+extern void Func_4a0db0();                                                                                                                                 // 0x4a0db0
+extern void Func_4a1b80(char* ee);                                                                                                                         // 0x4a1b80
+extern void Func_4b2b30(void* ev, int v);                                                                                                                  // 0x4b2b30
+extern void Func_4b58a0();                                                                                                                                 // 0x4b58a0
+extern void Func_4b82d0(int slot, void* task, int v);                                                                                                      // 0x4b82d0
+extern void Func_4b8320();                                                                                                                                 // 0x4b8320
+extern void __fastcall Func_4b9b80(void* self, int edx, void* ped);                                                                                        // 0x4b9b80
+extern void* Func_4bd3d0(unsigned int size);                                                                                                               // 0x4bd3d0
+extern void Func_5146d0(int v, float x, float y, float z);                                                                                                 // 0x5146d0
+extern void Func_518640(void* pos, void* look);                                                                                                            // 0x518640
+extern void Func_519060(void* pos, int a, int b);                                                                                                          // 0x519060
+extern char Func_53aff0(unsigned char a, unsigned char b);                                                                                                 // 0x53aff0
+extern void Func_54c2f0(int a, int b);                                                                                                                     // 0x54c2f0
+extern float Func_54ca40(float angle);                                                                                                                     // 0x54ca40
+extern float Func_54cae0(float dx, float dy, float a, float b);                                                                                            // 0x54cae0
+extern int Func_550530(int idx);                                                                                                                           // 0x550530
+extern void Func_560ce0(void* outPos, int idx);                                                                                                            // 0x560ce0
+extern void Func_5788f0(int a, int b);                                                                                                                     // 0x5788f0
+extern void Func_578940(char a);                                                                                                                           // 0x578940
+extern float Func_57a4c0(float x, float y, float z);                                                                                                       // 0x57a4c0
+extern void Func_57a7e0();                                                                                                                                 // 0x57a7e0
+extern void Func_57a810();                                                                                                                                 // 0x57a810
+extern void Func_57dc80(float* pos, float radius, int a, short* outCount, int maxCount, int* outList, int b, int c, int d, int e, int f);                  // 0x57dc80
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
-extern char Func_583820(void* p1, void* p2, int a, int b, int c, int d, int e, int f, int g); // 0x583820
-extern void Func_594c80(void* text, int v); // 0x594c80
+extern char Func_583820(void* p1, void* p2, int a, int b, int c, int d, int e, int f, int g);                                                              // 0x583820
+extern void Func_594c80(void* text, int v);                                                                                                                // 0x594c80
 struct CInteriorMgr_441 {
-    void Func_5ae0e0(int ent);                   // 0x5ae0e0
-    int Func_5ae2f0(int ent);                    // 0x5ae2f0
-    bool Func_5aef60();                          // 0x5aef60
-    void Func_5ae330(int ent, unsigned char v);  // 0x5ae330
+    void Func_5ae0e0(int ent);                  // 0x5ae0e0
+    int Func_5ae2f0(int ent);                   // 0x5ae2f0
+    bool Func_5aef60();                         // 0x5aef60
+    void Func_5ae330(int ent, unsigned char v); // 0x5ae330
 };
 extern CInteriorMgr_441 gInteriorMgr; // 0xc3c788
-extern void Func_5bc2b0(void* ped); // 0x5bc2b0
-struct CPedHeld_441 { int GetHeldEntity(); }; // 0x5fc010 thiscall on the ped
-struct CPedGroupMem_441 { // one 0x2d4 group record; the membership is at +0, this = the record
+extern void Func_5bc2b0(void* ped);   // 0x5bc2b0
+struct CPedHeld_441 {
+    int GetHeldEntity();
+}; // 0x5fc010 thiscall on the ped
+struct CPedGroupMem_441 {       // one 0x2d4 group record; the membership is at +0, this = the record
     int* GetMember(int i);      // 0x6120c0 member i (7: the leader)
-    char Func_6120d0(int* ped);   // 0x6120d0 ped is the leader
+    char Func_6120d0(int* ped); // 0x6120d0 ped is the leader
 };
-extern int Func_6139f0(void* ped); // 0x6139f0
-extern void Func_62fd70(); // 0x62fd70
-extern void Func_633fc0(); // 0x633fc0
-extern void Func_639a10(); // 0x639a10
-extern void* Func_639c00(unsigned int size); // 0x639c00
-extern void* Func_6953b0(int ent); // 0x6953b0
+extern int Func_6139f0(void* ped);              // 0x6139f0
+extern void Func_62fd70();                      // 0x62fd70
+extern void Func_633fc0();                      // 0x633fc0
+extern void Func_639a10();                      // 0x639a10
+extern void* Func_639c00(unsigned int size);    // 0x639c00
+extern void* Func_6953b0(int ent);              // 0x6953b0
 extern void* Func_695430(float* p1, float* p2); // 0x695430
-struct CUnk_6bf440_441 { void StopAll(); }; // 0x6bf440 thiscall on the secondary task slot
-extern void Func_724300(); // 0x724300
-extern void Func_746350(int v); // 0x746350
-extern void Func_822ab0(int a, float b); // 0x822ab0
+struct CUnk_6bf440_441 {
+    void StopAll();
+}; // 0x6bf440 thiscall on the secondary task slot
+extern void Func_724300();                          // 0x724300
+extern void Func_746350(int v);                     // 0x746350
+extern void Func_822ab0(int a, float b);            // 0x822ab0
 extern unsigned int Func_852ef2(unsigned int size); // 0x852ef2
 
 // 0x440c00
@@ -314,11 +330,11 @@ void __stdcall Func_441d30(int* ped) {
             float* leaderPos = (float*)((CPlaceable*)ped)->GetPosition();
             float dx = leaderPos[0] - memberPos[0];
             float dy = leaderPos[1] - memberPos[1];
-            CVector diffv = { dx, dy, 0.0f };
+            CVector diffv = {dx, dy, 0.0f};
             diffv.Normalise();
             float heading = Func_54cae0(diffv.x, diffv.y, 0.0f, 0.0f);
             heading = Func_54ca40(heading);
-            typedef void (__thiscall *SetPosFn)(void*, float, float, float, int);
+            typedef void(__thiscall * SetPosFn)(void*, float, float, float, int);
             ((SetPosFn)(*(void**)(*member + 0x38)))(member, target.x, target.y, target.z, 0);
             ((CPedIntelligence*)(intptr_t)member[0x11f])->Func_61da30(false);
             *(float*)(member + 0x156) = heading;
@@ -454,7 +470,7 @@ bool CEntryExit::TransitionStarted(char* ped) {
             return false;
         }
     }
-    g_9e229c = (*(char **)&this->m_link);
+    g_9e229c = (*(char**)&this->m_link);
     char* target = self;
     if (g_9e229c != 0) {
         *(char**)(g_9e229c + 0x38) = self;
@@ -515,7 +531,7 @@ bool CEntryExit::TransitionStarted(char* ped) {
         lookAt[0] = g_914680 * diff[0] + center[0];
         lookAt[1] = g_914680 * diff[1] + center[1];
         lookAt[2] = center[2] + g_914680 * diff[2];
-        float zero[3] = { 0.0f, 0.0f, 0.0f };
+        float zero[3] = {0.0f, 0.0f, 0.0f};
         gCamera_441.Func_518640(camPos, zero);
         gCamera_441.Func_519060(lookAt, 2, 1);
     } else {
@@ -586,7 +602,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
             goto finish_transition;
         }
         int* task = *(int**)(ped[0x11f] + 0x10);
-        typedef int (__thiscall *GetIdFn)(void*);
+        typedef int(__thiscall * GetIdFn)(void*);
         if (task == 0 || ((GetIdFn)(*(void**)(*task + 0x10)))(task) != 0x3a4) {
             gCamera_441.RestoreWithJumpCut(0, 0, 0);
             gCamera_441.Fade(1.0f, 0);
@@ -679,7 +695,7 @@ finish_transition:
         Func_5788f0(*(unsigned char*)(g_9e229c + 0x33) - 1, 0);
     }
     Func_746350(*(unsigned char*)(g_9e229c + 0x30) & 1);
-    typedef void (__thiscall *SetPosFn)(void*, float, float, float, int);
+    typedef void(__thiscall * SetPosFn)(void*, float, float, float, int);
     if (((unsigned int)ped[0x11b] & 0x100u) == 0) {
         Func_441550(destPos);
         ((SetPosFn)(*(void**)(*ped + 0x38)))(ped, destPos[0], destPos[1], destPos[2], 0);
@@ -693,7 +709,7 @@ finish_transition:
         }
     } else {
         int* veh = (int*)ped[0x163];
-        typedef float (__thiscall *GetHeightFn)(void*);
+        typedef float(__thiscall * GetHeightFn)(void*);
         float z = ((GetHeightFn)(*(void**)(*veh + 0xd4)))(veh) + (destPos[2] - 0.0f);
         ((SetPosFn)(*(void**)(*veh + 0x38)))(veh, destPos[0], destPos[1], z, 0);
         float heading = (*(float*)(g_9e229c + 0x2c) * 3.689349e+19f) / 0.0f;

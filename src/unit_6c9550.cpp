@@ -14,22 +14,22 @@
 #include <float.h>
 
 extern ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
-extern unsigned gTimeMs; // 0xc0fd74
+extern unsigned gTimeMs;                                       // 0xc0fd74
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern char g_ca70b4;    // 0xca70b4 forces the place-around-cover path of 0x6c96c0
-extern float g_8a3120;   // 0x8a3120 30.0
-extern double g_8a1cf8;  // 0x8a1cf8 1/32768
-extern double g_8a8d20;  // 0x8a8d20 -1000.0
-extern float g_8a251c;   // 0x8a251c 8.0
-extern float g_8a3e6c;   // 0x8a3e6c FLT_MAX
-extern CSpeech g_c97e88; // 0xc97e88
-CPed* FindPlayerPed(int i); // 0x560ee0
-void Func_6c8eb0(CUnk_6c7ba2_4* peds, float x, float y, float z); // 0x6c8eb0
-void Func_6c9090(CUnk_6c7ba2_4* peds); // 0x6c9090
-void Func_6c9260(float x, float y, float z, float maxDist); // 0x6c9260
-void Func_6c7ea0(CPed* ped, CPed** out); // 0x6c7ea0
+extern char g_ca70b4;                                                          // 0xca70b4 forces the place-around-cover path of 0x6c96c0
+extern float g_8a3120;                                                         // 0x8a3120 30.0
+extern double g_8a1cf8;                                                        // 0x8a1cf8 1/32768
+extern double g_8a8d20;                                                        // 0x8a8d20 -1000.0
+extern float g_8a251c;                                                         // 0x8a251c 8.0
+extern float g_8a3e6c;                                                         // 0x8a3e6c FLT_MAX
+extern CSpeech g_c97e88;                                                       // 0xc97e88
+CPed* FindPlayerPed(int i);                                                    // 0x560ee0
+void Func_6c8eb0(CUnk_6c7ba2_4* peds, float x, float y, float z);              // 0x6c8eb0
+void Func_6c9090(CUnk_6c7ba2_4* peds);                                         // 0x6c9090
+void Func_6c9260(float x, float y, float z, float maxDist);                    // 0x6c9260
+void Func_6c7ea0(CPed* ped, CPed** out);                                       // 0x6c7ea0
 __declspec(noinline) void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 (the original never inlines it)
-int RandomRange(int lo, int hi); // 0x407320
+int RandomRange(int lo, int hi);                                               // 0x407320
 
 class CUnk_6c9550 {
 public:
@@ -66,9 +66,16 @@ CTaskAllocatorKillOnFoot::~CTaskAllocatorKillOnFoot() {
 // 0x6c9660
 bool Func_6c9660(int type) {
     switch (type) {
-    case 1020: case 1022: case 1023: case 1024: case 1026: case 1028: case 1029:
-    case 1101: case 1502:
-        return true;
+        case 1020:
+        case 1022:
+        case 1023:
+        case 1024:
+        case 1026:
+        case 1028:
+        case 1029:
+        case 1101:
+        case 1502:
+            return true;
     }
     return false;
 }
@@ -465,8 +472,7 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(int a0) {
         for (int i = 0; i < 8; i++) {
             CPed* ped = m->GetMember(i);
             if (ped && !ped->IsPlayer()) {
-                if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()
-                    && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0()) {
+                if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0() && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0()) {
                     CTaskComplexSeekCoverUntilTargetDead cover((CReferenced*)target);
                     CTaskSimpleNone none;
                     intel->SetTask_614150(ped, true, &cover, false, &none, -1);
@@ -491,8 +497,7 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(int a0) {
         for (int i = 0; i < 8; i++) {
             CPed* ped = m->GetMember(i);
             if (ped && !ped->IsPlayer()) {
-                if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()
-                    && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0()) {
+                if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0() && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0()) {
                     CTaskComplexSeekCoverUntilTargetDead cover(g);
                     CTaskSimpleNone none;
                     intel->SetTask_614150(ped, true, &cover, false, &none, -1);

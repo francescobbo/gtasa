@@ -15,15 +15,15 @@ extern int gSkinTxdSlot; // 0xcd9f78
 void RemoveTxdSlot(int); // 0x766310
 
 // Unit 0x73e810-0x73eab0 (split from platform/unit_70a21d.cpp; start: high objmap boundary): player skin txd.
-void  PushCurrentTxd();                           // 0x765cd0
-void  SetCurrentTxd(int slot);                    // 0x766020
-void  PopCurrentTxd();                            // 0x765ce0
+void PushCurrentTxd();                                   // 0x765cd0
+void SetCurrentTxd(int slot);                            // 0x766020
+void PopCurrentTxd();                                    // 0x765ce0
 char* RwTextureRead(const char* name, const char* mask); // 0x828300
 
-int  AddTxdSlot(const char* name); // 0x7662c0 (below)
-void CreateEmptyTxd(int slot);     // 0x765fe0 (below)
-void AddTxdRef(int slot);          // 0x766060 (below)
-extern int gSkinTxdSlot;           // 0xcd9f78
+int AddTxdSlot(const char* name); // 0x7662c0 (below)
+void CreateEmptyTxd(int slot);    // 0x765fe0 (below)
+void AddTxdRef(int slot);         // 0x766060 (below)
+extern int gSkinTxdSlot;          // 0xcd9f78
 
 // An empty "skin" texture dictionary slot, referenced.
 // 0x73e810
@@ -33,37 +33,37 @@ void CreateSkinTxd() {
     AddTxdRef(gSkinTxdSlot);
 }
 
-extern int gSkinTxdSlot;    // 0xcd9f78
+extern int gSkinTxdSlot; // 0xcd9f78
 struct CTxdPool_73e {
     char* objects;
     unsigned char* flags;
 };
-extern CTxdPool_73e* gTxdPool;   // 0xd14018 (0xc-byte slots, dictionary +0)
-extern char g_bfe9b0[];          // 0xbfe9b0
-void* RtBMPImageRead_73e(const char* name);                              // 0x802770
-void  RwImageFindRasterFormat_73e(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
-void* RwRasterCreate(int w, int h, int d, int f);                    // 0x82fa80
-void *  RwRasterSetFromImage_73e(void* raster, void* img);                 // 0x838ae0
-char* RwTextureCreate(void* raster);                                 // 0x828000
-void  RwTextureSetName(void* tex, const char* name);                 // 0x8280e0
-void  RwTexDictionaryAddTexture(void* dict, void* tex);              // 0x8281c0
-void  RwImageDestroy(void* img);                                     // 0x836f90
+extern CTxdPool_73e* gTxdPool;                                                         // 0xd14018 (0xc-byte slots, dictionary +0)
+extern char g_bfe9b0[];                                                                // 0xbfe9b0
+void* RtBMPImageRead_73e(const char* name);                                            // 0x802770
+void RwImageFindRasterFormat_73e(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
+void* RwRasterCreate(int w, int h, int d, int f);                                      // 0x82fa80
+void* RwRasterSetFromImage_73e(void* raster, void* img);                               // 0x838ae0
+char* RwTextureCreate(void* raster);                                                   // 0x828000
+void RwTextureSetName(void* tex, const char* name);                                    // 0x8280e0
+void RwTexDictionaryAddTexture(void* dict, void* tex);                                 // 0x8281c0
+void RwImageDestroy(void* img);                                                        // 0x836f90
 // the skin texture from the player dictionary, else skins\<name>.bmp (or the default player.bmp for
 // "$$\"\"" / an empty name) read and added to the player dictionary
 // 0x73e840
 void Func_73e840() { RemoveTxdSlot(gSkinTxdSlot); }
 
-extern char* gSkinClump_cd9f7c;   // 0xcd9f7c the player skin preview clump
-extern float gSkinAngle_cd9f80;   // 0xcd9f80 degrees
-extern unsigned gSkinTime_cd9f84; // 0xcd9f84
-extern unsigned gTime2_c0fd78;    // 0xc0fd78
-extern RwCamera* gRwCamera_73e;       // 0xca3da8 main camera
-void* RwFrameTransform(void* frame, void* m, int combine); // 0x825780
-void* RwFrameTranslate(void* frame, const float* v, int combine); // 0x825640
+extern char* gSkinClump_cd9f7c;                                                      // 0xcd9f7c the player skin preview clump
+extern float gSkinAngle_cd9f80;                                                      // 0xcd9f80 degrees
+extern unsigned gSkinTime_cd9f84;                                                    // 0xcd9f84
+extern unsigned gTime2_c0fd78;                                                       // 0xc0fd78
+extern RwCamera* gRwCamera_73e;                                                      // 0xca3da8 main camera
+void* RwFrameTransform(void* frame, void* m, int combine);                           // 0x825780
+void* RwFrameTranslate(void* frame, const float* v, int combine);                    // 0x825640
 void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
-void* RwFrameUpdateObjects(void* f);                // 0x825120
-void SetAmbientColour(const float* rgba);     // 0x762c00
-void* RpClumpRender(void* clump);                   // 0x77e310
+void* RwFrameUpdateObjects(void* f);                                                 // 0x825120
+void SetAmbientColour(const float* rgba);                                            // 0x762c00
+void* RpClumpRender(void* clump);                                                    // 0x77e310
 // the skin preview: the clump in front of the camera, turned 2 degrees every 8 ms (wrapping past 360),
 // lit grey
 // 0x73e870
@@ -83,7 +83,7 @@ void Func_73e870() {
             gSkinAngle_cd9f80 = gSkinAngle_cd9f80 - 360.0;
         gSkinTime_cd9f84 = gTime2_c0fd78;
     }
-    RwFrameTransform(frame, (*(char **)&gRwCamera_73e->object.object.parent) + 0x10, 0);
+    RwFrameTransform(frame, (*(char**)&gRwCamera_73e->object.object.parent) + 0x10, 0);
     RwFrameTranslate(frame, offset, 1);
     RwFrameRotate_825820(frame, axis, gSkinAngle_cd9f80, 1);
     RwFrameUpdateObjects(frame);
@@ -114,7 +114,7 @@ char* GetPlayerSkinTexture(const char* name) {
         RwTextureSetName(t, name);
         t[0x50] = 2;
         char* slot = (gTxdPool->flags[gSkinTxdSlot] & 0x80) ? 0
-                                                                        : gTxdPool->objects + gSkinTxdSlot * 0xc;
+                                                            : gTxdPool->objects + gSkinTxdSlot * 0xc;
         RwTexDictionaryAddTexture(*(void**)slot, t);
         RwImageDestroy(img);
     }

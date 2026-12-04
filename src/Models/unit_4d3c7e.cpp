@@ -6,11 +6,11 @@
 #include <d3d9.h>
 #include "RwGlobals.h"
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
-extern int g_bc6110; // 0xbc6110
+extern int g_bc6110;                 // 0xbc6110
 int Func_8361d0(int, int, int, int); // 0x8361d0
-extern int g_b26098; // 0xb26098
-int GetModelInfoByName(int, int); // 0x4cf9a0
-extern int g_bc60f4; // 0xbc60f4
+extern int g_b26098;                 // 0xb26098
+int GetModelInfoByName(int, int);    // 0x4cf9a0
+extern int g_bc60f4;                 // 0xbc60f4
 
 class CUnk_4d3c7e { // placeholder: class unknown (row 0x4d3c7e)
 public:
@@ -25,10 +25,10 @@ public:
 class CUnk_4d3c7e_2 { // placeholder: class unknown (row 0x4d3c7e)
 public:
     CUnk_4d3c7e_2* Func_4d7f70();
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
+    int field_0;  // +0x0
+    int field_4;  // +0x4
+    int field_8;  // +0x8
+    int field_c;  // +0xc
     int field_10; // +0x10
     int field_14; // +0x14
     int field_18; // +0x18
@@ -37,7 +37,6 @@ public:
     char pad_21[0x2];
     char field_23; // +0x23
 };
-
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 extern IDirect3DSurface9* gBackBuffer; // 0xd23770
@@ -56,72 +55,78 @@ extern unsigned gRasterFormatFlags[0x80]; // 0xbc5ef0: table filled by 0x4d3e60 
 // The original passes the raster / extension in edi/esi/ebx to its static helpers; here they are
 // ordinary arguments.
 
-struct CRaster {                // RenderWare raster (0x34 bytes as used here)
-    CRaster*      parent;       // +0x0
-    void*         pixels;       // +0x4
-    void*         palette;      // +0x8
-    int           width;        // +0xc
-    int           height;       // +0x10
-    int           depth;        // +0x14
-    int           stride;       // +0x18
-    short         offX, offY;   // +0x1c
-    unsigned char type;         // +0x20: 0 normal, 1 z buffer, 2 camera, 3, 4 texture, 5 camera texture
-    unsigned char flags;        // +0x21: 0x80 = don't allocate
-    unsigned char privFlags;    // +0x22
-    unsigned char format;       // +0x23: format bits >> 8
-    void*         origPixels;   // +0x24
-    int           origWidth;    // +0x28
-    int           origHeight;   // +0x2c
+struct CRaster {             // RenderWare raster (0x34 bytes as used here)
+    CRaster* parent;         // +0x0
+    void* pixels;            // +0x4
+    void* palette;           // +0x8
+    int width;               // +0xc
+    int height;              // +0x10
+    int depth;               // +0x14
+    int stride;              // +0x18
+    short offX, offY;        // +0x1c
+    unsigned char type;      // +0x20: 0 normal, 1 z buffer, 2 camera, 3, 4 texture, 5 camera texture
+    unsigned char flags;     // +0x21: 0x80 = don't allocate
+    unsigned char privFlags; // +0x22
+    unsigned char format;    // +0x23: format bits >> 8
+    void* origPixels;        // +0x24
+    int origWidth;           // +0x28
+    int origHeight;          // +0x2c
 };
-struct CRasterExt {             // plugin data at gRasterExtOffset (0x4d3e60)
-    void*         texture;      // +0x0: IDirect3DTexture9 / cube / surface
-    void*         palette;      // +0x4: 0x404-byte palette block, id at +0x400
-    unsigned char alpha;        // +0x8
-    unsigned char cube;         // +0x9: low nibble
-    unsigned char autoMip;      // +0xa: low nibble
-    unsigned char lockedLevel;  // +0xb: mip level while locked (0xff = none)
+struct CRasterExt {                   // plugin data at gRasterExtOffset (0x4d3e60)
+    void* texture;                    // +0x0: IDirect3DTexture9 / cube / surface
+    void* palette;                    // +0x4: 0x404-byte palette block, id at +0x400
+    unsigned char alpha;              // +0x8
+    unsigned char cube;               // +0x9: low nibble
+    unsigned char autoMip;            // +0xa: low nibble
+    unsigned char lockedLevel;        // +0xb: mip level while locked (0xff = none)
     IDirect3DSurface9* lockedSurface; // +0xc
-    D3DLOCKED_RECT lockedRect;  // +0x10
-    D3DFORMAT     d3dFormat;    // +0x18
-    void*         field_1c;     // +0x1c: COM object (released by the plugin destructor)
-    HWND          field_20;     // +0x20: camera raster window (hDeviceWindow of its additional swap chain)
+    D3DLOCKED_RECT lockedRect;        // +0x10
+    D3DFORMAT d3dFormat;              // +0x18
+    void* field_1c;                   // +0x1c: COM object (released by the plugin destructor)
+    HWND field_20;                    // +0x20: camera raster window (hDeviceWindow of its additional swap chain)
 };
-struct CFormatInfo { D3DFORMAT fmt; unsigned char depth, alpha, pad[2]; };
-struct CListNode { CRaster* raster; CListNode* next; };
+struct CFormatInfo {
+    D3DFORMAT fmt;
+    unsigned char depth, alpha, pad[2];
+};
+struct CListNode {
+    CRaster* raster;
+    CListNode* next;
+};
 
-extern int              gRasterExtOffset;   // 0xbc60f0
-extern CFormatInfo      gFormatTable[16];   // 0x8a6218: by raster format index
-extern unsigned char    gDisplayFormatInfo[][4]; // 0xbc5ef0: by D3DFORMAT; [2..3] raster format word
-extern IDirect3D9*      gD3D;               // 0xd23760
-extern UINT             gAdapter;           // 0xd23764
-extern D3DDEVTYPE       gDeviceType;        // 0x959d68
-extern D3DFORMAT        gAdapterFormat;     // 0xd283b0
-extern int              gDisplayDepth;      // 0xd283b4
-extern int              gZBufferDepth;      // 0xd283bc
-extern DWORD            gCaps2;             // 0xd283cc
-extern unsigned char    gTextureCapsByte;   // 0xd283fc
-extern D3DFORMAT        gDisplayFormat;     // 0xd28508
-extern D3DMULTISAMPLE_TYPE gMultiSample;    // 0xd28510
-extern DWORD            gMultiSampleQuality; // 0xd28514
-extern D3DFORMAT        gDepthFormat;       // 0xd28528
-extern IDirect3DDevice9* gDevice;           // 0xd23768
-extern HWND             gDeviceWindow;      // 0xd2375c
-extern void*            gDefaultDepthSurface; // 0xd2376c
-extern RwGlobals* gRwEngineInstance;  // 0xd23664: +0x134 malloc, +0x13c realloc, +0x144 freelist alloc, +0x148 freelist free
-extern void*            gRasterNodeList;    // 0xbc6110: free list of CListNode
-extern CListNode*       gRasterList;        // 0xbc610c
-extern void*            gPaletteFreeList;   // 0xbc6108
-extern unsigned         gFreeIdCount;       // 0xbc60f8
-extern unsigned         gFreeIdCapacity;    // 0xbc60fc
-extern unsigned         gNextPaletteId;     // 0xbc6100
-extern unsigned short*  gFreeIds;           // 0xbc6104
+extern int gRasterExtOffset;                  // 0xbc60f0
+extern CFormatInfo gFormatTable[16];          // 0x8a6218: by raster format index
+extern unsigned char gDisplayFormatInfo[][4]; // 0xbc5ef0: by D3DFORMAT; [2..3] raster format word
+extern IDirect3D9* gD3D;                      // 0xd23760
+extern UINT gAdapter;                         // 0xd23764
+extern D3DDEVTYPE gDeviceType;                // 0x959d68
+extern D3DFORMAT gAdapterFormat;              // 0xd283b0
+extern int gDisplayDepth;                     // 0xd283b4
+extern int gZBufferDepth;                     // 0xd283bc
+extern DWORD gCaps2;                          // 0xd283cc
+extern unsigned char gTextureCapsByte;        // 0xd283fc
+extern D3DFORMAT gDisplayFormat;              // 0xd28508
+extern D3DMULTISAMPLE_TYPE gMultiSample;      // 0xd28510
+extern DWORD gMultiSampleQuality;             // 0xd28514
+extern D3DFORMAT gDepthFormat;                // 0xd28528
+extern IDirect3DDevice9* gDevice;             // 0xd23768
+extern HWND gDeviceWindow;                    // 0xd2375c
+extern void* gDefaultDepthSurface;            // 0xd2376c
+extern RwGlobals* gRwEngineInstance;          // 0xd23664: +0x134 malloc, +0x13c realloc, +0x144 freelist alloc, +0x148 freelist free
+extern void* gRasterNodeList;                 // 0xbc6110: free list of CListNode
+extern CListNode* gRasterList;                // 0xbc610c
+extern void* gPaletteFreeList;                // 0xbc6108
+extern unsigned gFreeIdCount;                 // 0xbc60f8
+extern unsigned gFreeIdCapacity;              // 0xbc60fc
+extern unsigned gNextPaletteId;               // 0xbc6100
+extern unsigned short* gFreeIds;              // 0xbc6104
 
-void* Func_8361d0(int size, int perBlock, int align, unsigned hint);     // 0x8361d0 (RenderWare): free list create
-void  Func_8335c0(int* width, int* height, unsigned typeAndFormat);     // 0x8335c0 (RenderWare): adjust size
+void* Func_8361d0(int size, int perBlock, int align, unsigned hint);              // 0x8361d0 (RenderWare): free list create
+void Func_8335c0(int* width, int* height, unsigned typeAndFormat);                // 0x8335c0 (RenderWare): adjust size
 HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out); // 0x764610 (platform/unit_70a21d.cpp)
 
 #define EXT(r) ((CRasterExt*)((char*)(r) + gRasterExtOffset))
-#define RWALLOC(list) ((*(void* (**)(void*, unsigned))&gRwEngineInstance->memoryAlloc)(list, 0x30411))
+#define RWALLOC(list) ((*(void* (**)(void*, unsigned)) & gRwEngineInstance->memoryAlloc)(list, 0x30411))
 
 struct CWeaponModelInfo_4d3 {
     void Init();
@@ -130,7 +135,7 @@ struct CWeaponModelInfo_4d3 {
     void ClumpSetClump(void* clump); // 0x4cefb0
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x24];
-    int field_24;         // +0x24
+    int field_24; // +0x24
 };
 // CWeaponModelInfo init: clump init, then no weapon info (+0x24)
 // 0x4d3c80
@@ -139,13 +144,13 @@ void CWeaponModelInfo_4d3::Init() {
     this->field_24 = 0;
 }
 
-void  RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
-int   Fn_lit(int atomic, int cb);  // 0x4cf2e0
-void  RenderWeaponCB();                     // 0x767e90
-void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
-char* GetFirstObject(void* frame);            // 0x761730
-void  SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
-extern float gGunflashRadius_8a1f5c;               // 0x8a1f5c
+void RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
+int Fn_lit(int atomic, int cb);                                           // 0x4cf2e0
+void RenderWeaponCB();                                                    // 0x767e90
+void* GetFrameFromName(void* clump, const char* name);                    // 0x4cf460
+char* GetFirstObject(void* frame);                                        // 0x761730
+void SetAtomicAlpha(void* atomic, int alpha);                             // 0x70caf0
+extern float gGunflashRadius_8a1f5c;                                      // 0x8a1f5c
 // weapon SetClump: weapon render callback; the gun flash starts invisible
 // 0x4d3ca0
 void CWeaponModelInfo_4d3::SetClump(void* clump) {
@@ -167,10 +172,10 @@ long CreateIndexBuffer_764880(int n, int unused, void** out); // 0x764880
 // 0x4d3d10
 bool Func_4d3d10(int n, void** out) { return CreateIndexBuffer_764880(n, 0x65, out) >= 0; }
 
-void Func_7831d0_4d3(void* geometry);           // 0x7831d0
-void ReleaseIndexBuffer(void* ib);          // 0x764fd0
-void Func_82f460_4d3(void* p);                  // 0x82f460
-void Func_82a320_4d3(void* vb);                 // 0x82a320
+void Func_7831d0_4d3(void* geometry);                             // 0x7831d0
+void ReleaseIndexBuffer(void* ib);                                // 0x764fd0
+void Func_82f460_4d3(void* p);                                    // 0x82f460
+void Func_82a320_4d3(void* vb);                                   // 0x82a320
 void Func_829ee0_4d3(int stride, int size, void* vb, int offset); // 0x829ee0
 // resource entry destroy callback (instanced mesh): the owner (geometry, or an atomic's geometry)
 // told unless locked, then the index buffer, +0x4c and the two vertex streams (+0x28, 0x10 each:
@@ -309,49 +314,14 @@ int RasterLock(void** out, CRaster* r, unsigned flags) {
     RECT rc;
     HRESULT hr;
     switch (r->type & 7) {
-    case 0:
-    case 4:
-        if (topExt->cube & 0xf)
-            hr = ((IDirect3DCubeTexture9*)topExt->texture)->GetCubeMapSurface((D3DCUBEMAP_FACES)(topExt->cube >> 4), level,
-                                                                              &ext->lockedSurface);
-        else
-            hr = ((IDirect3DTexture9*)topExt->texture)->GetSurfaceLevel(level, &ext->lockedSurface);
-        if (FAILED(hr))
-            return 0;
-        if (top == r)
-            hr = ext->lockedSurface->LockRect(&ext->lockedRect, NULL, lockFlags);
-        else {
-            rc.left = r->offX;
-            rc.top = r->offY;
-            rc.right = r->offX + r->width;
-            rc.bottom = r->offY + r->height;
-            hr = ext->lockedSurface->LockRect(&ext->lockedRect, &rc, lockFlags);
-        }
-        if (FAILED(hr))
-            return 0;
-        if (flags & 2)
-            r->privFlags |= 2;
-        if (write)
-            r->privFlags |= 4;
-        break;
-    case 2:
-    case 5: {
-        IDirect3DSurface9* surf;
-        if ((r->type & 7) == 5) {
+        case 0:
+        case 4:
             if (topExt->cube & 0xf)
-                hr = ((IDirect3DCubeTexture9*)topExt->texture)->GetCubeMapSurface((D3DCUBEMAP_FACES)(topExt->cube >> 4), level, &surf);
+                hr = ((IDirect3DCubeTexture9*)topExt->texture)->GetCubeMapSurface((D3DCUBEMAP_FACES)(topExt->cube >> 4), level, &ext->lockedSurface);
             else
-                hr = ((IDirect3DTexture9*)topExt->texture)->GetSurfaceLevel(level, &surf);
+                hr = ((IDirect3DTexture9*)topExt->texture)->GetSurfaceLevel(level, &ext->lockedSurface);
             if (FAILED(hr))
                 return 0;
-        } else
-            surf = topExt->field_1c ? (IDirect3DSurface9*)topExt->texture : gBackBuffer;
-        D3DSURFACE_DESC d;
-        surf->GetDesc(&d);
-        hr = gDevice->CreateOffscreenPlainSurface(d.Width, d.Height, d.Format, D3DPOOL_SYSTEMMEM, &ext->lockedSurface, NULL);
-        if (SUCCEEDED(hr)) {
-            if (flags & 2)
-                gDevice->GetRenderTargetData(surf, ext->lockedSurface);
             if (top == r)
                 hr = ext->lockedSurface->LockRect(&ext->lockedRect, NULL, lockFlags);
             else {
@@ -361,22 +331,56 @@ int RasterLock(void** out, CRaster* r, unsigned flags) {
                 rc.bottom = r->offY + r->height;
                 hr = ext->lockedSurface->LockRect(&ext->lockedRect, &rc, lockFlags);
             }
+            if (FAILED(hr))
+                return 0;
+            if (flags & 2)
+                r->privFlags |= 2;
+            if (write)
+                r->privFlags |= 4;
+            break;
+        case 2:
+        case 5: {
+            IDirect3DSurface9* surf;
+            if ((r->type & 7) == 5) {
+                if (topExt->cube & 0xf)
+                    hr = ((IDirect3DCubeTexture9*)topExt->texture)->GetCubeMapSurface((D3DCUBEMAP_FACES)(topExt->cube >> 4), level, &surf);
+                else
+                    hr = ((IDirect3DTexture9*)topExt->texture)->GetSurfaceLevel(level, &surf);
+                if (FAILED(hr))
+                    return 0;
+            } else
+                surf = topExt->field_1c ? (IDirect3DSurface9*)topExt->texture : gBackBuffer;
+            D3DSURFACE_DESC d;
+            surf->GetDesc(&d);
+            hr = gDevice->CreateOffscreenPlainSurface(d.Width, d.Height, d.Format, D3DPOOL_SYSTEMMEM, &ext->lockedSurface, NULL);
             if (SUCCEEDED(hr)) {
                 if (flags & 2)
-                    r->privFlags |= 2;
-                if (write)
-                    r->privFlags |= 4;
-            } else
-                ext->lockedSurface->Release();
+                    gDevice->GetRenderTargetData(surf, ext->lockedSurface);
+                if (top == r)
+                    hr = ext->lockedSurface->LockRect(&ext->lockedRect, NULL, lockFlags);
+                else {
+                    rc.left = r->offX;
+                    rc.top = r->offY;
+                    rc.right = r->offX + r->width;
+                    rc.bottom = r->offY + r->height;
+                    hr = ext->lockedSurface->LockRect(&ext->lockedRect, &rc, lockFlags);
+                }
+                if (SUCCEEDED(hr)) {
+                    if (flags & 2)
+                        r->privFlags |= 2;
+                    if (write)
+                        r->privFlags |= 4;
+                } else
+                    ext->lockedSurface->Release();
+            }
+            if ((r->type & 7) == 5)
+                surf->Release();
+            if (FAILED(hr))
+                return 0;
+            break;
         }
-        if ((r->type & 7) == 5)
-            surf->Release();
-        if (FAILED(hr))
+        default:
             return 0;
-        break;
-    }
-    default:
-        return 0;
     }
     r->pixels = ext->lockedRect.pBits;
     r->origWidth = r->width;
@@ -411,65 +415,64 @@ int RasterUnlock(void* unused, CRaster* r, int flags) {
         return 0;
     CRasterExt* ext = EXT(r);
     switch (r->type & 7) {
-    case 0:
-    case 4:
-        ext->lockedSurface->UnlockRect();
-        ext->lockedSurface->Release();
-        r->width = r->origWidth;
-        r->height = r->origHeight;
-        r->stride = 0;
-        r->pixels = 0;
-        if ((r->privFlags & 4) && (r->format & 0x10) && ext->lockedLevel == 0 && !(ext->autoMip & 0xf)) {
+        case 0:
+        case 4:
+            ext->lockedSurface->UnlockRect();
+            ext->lockedSurface->Release();
+            r->width = r->origWidth;
+            r->height = r->origHeight;
+            r->stride = 0;
+            r->pixels = 0;
+            if ((r->privFlags & 4) && (r->format & 0x10) && ext->lockedLevel == 0 && !(ext->autoMip & 0xf)) {
+                r->privFlags &= 0xf9;
+                ext->lockedLevel = 0xff;
+                Func_828510(TopRaster(r), 0);
+                return 1;
+            }
             r->privFlags &= 0xf9;
-            ext->lockedLevel = 0xff;
-            Func_828510(TopRaster(r), 0);
             return 1;
-        }
-        r->privFlags &= 0xf9;
-        return 1;
-    case 2:
-    case 5: {
-        r->width = r->origWidth;
-        r->height = r->origHeight;
-        r->stride = 0;
-        r->pixels = 0;
-        ext->lockedSurface->UnlockRect();
-        if (!(r->privFlags & 4)) {
+        case 2:
+        case 5: {
+            r->width = r->origWidth;
+            r->height = r->origHeight;
+            r->stride = 0;
+            r->pixels = 0;
+            ext->lockedSurface->UnlockRect();
+            if (!(r->privFlags & 4)) {
+                ext->lockedSurface->Release();
+                r->privFlags &= 0xf9;
+                return 1;
+            }
+            CRaster* top = TopRaster(r);
+            CRasterExt* topExt = EXT(top);
+            IDirect3DSurface9* surf;
+            HRESULT hr = S_OK;
+            if ((r->type & 7) == 5) {
+                if (topExt->cube & 0xf)
+                    hr = ((IDirect3DCubeTexture9*)topExt->texture)->GetCubeMapSurface((D3DCUBEMAP_FACES)(topExt->cube >> 4), ext->lockedLevel, &surf);
+                else
+                    hr = ((IDirect3DTexture9*)topExt->texture)->GetSurfaceLevel(ext->lockedLevel, &surf);
+            } else
+                surf = topExt->field_1c ? (IDirect3DSurface9*)topExt->texture : gBackBuffer;
+            if (SUCCEEDED(hr)) {
+                if (top == r)
+                    gDevice->UpdateSurface(ext->lockedSurface, NULL, surf, NULL);
+                else {
+                    RECT rc = {r->offX, r->offY, r->offX + r->width, r->offY + r->height};
+                    POINT pt = {r->offX, r->offY};
+                    gDevice->UpdateSurface(ext->lockedSurface, &rc, surf, &pt);
+                }
+                if ((r->type & 7) == 5)
+                    surf->Release();
+            }
             ext->lockedSurface->Release();
             r->privFlags &= 0xf9;
+            if ((r->type & 7) == 5 && (r->format & 0x10) && ext->lockedLevel == 0) {
+                ext->lockedLevel = 0xff;
+                Func_828510(top, 0);
+            }
             return 1;
         }
-        CRaster* top = TopRaster(r);
-        CRasterExt* topExt = EXT(top);
-        IDirect3DSurface9* surf;
-        HRESULT hr = S_OK;
-        if ((r->type & 7) == 5) {
-            if (topExt->cube & 0xf)
-                hr = ((IDirect3DCubeTexture9*)topExt->texture)->GetCubeMapSurface((D3DCUBEMAP_FACES)(topExt->cube >> 4),
-                                                                                  ext->lockedLevel, &surf);
-            else
-                hr = ((IDirect3DTexture9*)topExt->texture)->GetSurfaceLevel(ext->lockedLevel, &surf);
-        } else
-            surf = topExt->field_1c ? (IDirect3DSurface9*)topExt->texture : gBackBuffer;
-        if (SUCCEEDED(hr)) {
-            if (top == r)
-                gDevice->UpdateSurface(ext->lockedSurface, NULL, surf, NULL);
-            else {
-                RECT rc = {r->offX, r->offY, r->offX + r->width, r->offY + r->height};
-                POINT pt = {r->offX, r->offY};
-                gDevice->UpdateSurface(ext->lockedSurface, &rc, surf, &pt);
-            }
-            if ((r->type & 7) == 5)
-                surf->Release();
-        }
-        ext->lockedSurface->Release();
-        r->privFlags &= 0xf9;
-        if ((r->type & 7) == 5 && (r->format & 0x10) && ext->lockedLevel == 0) {
-            ext->lockedLevel = 0xff;
-            Func_828510(top, 0);
-        }
-        return 1;
-    }
     }
     return 0;
 }
@@ -488,23 +491,25 @@ static IDirect3DSurface9* RasterSurface_4d4(CRaster* top) {
 // ---- raster-to-raster copies (the game's replacements called from RenderWare through 0x82bcbd).
 // The original passes the source raster / rect in esi / ebx (0x4d4780) and in ecx/edx/eax
 // (0x4d4ee0); here they are static functions with ordinary arguments.
-struct CRwRect_4d4 { int x, y, w, h; };
-extern CRaster* gDestRaster_bc60f4;   // 0xbc60f4 the destination raster (camera or texture)
-extern DWORD gCaps_d284b4;            // 0xd284b4 StretchRect filter caps
-extern char gQuadVerts_bc5e80[4 * 0x1c]; // 0xbc5e80 x, y, z, rhw, colour, u, v
-int   SetRenderTargetRaster_82e6e0(int i, CRaster* r);  // 0x82e6e0
-void  SetRenderTarget_82a760(int i, void* surface);     // 0x82a760
-void  SetDepthStencil_82a730(void* surface);            // 0x82a730
-int   BeginScene_82cb50();                              // 0x82cb50
-void  GetSamplerState_832060(int state, int* v);        // 0x832060
-void  SetSamplerState_832c70(int state, int v);         // 0x832c70
-void  GetRenderState_830b70(int state, int* v);         // 0x830b70
-void  SetRenderState(int state, unsigned v);     // 0x830b20
-void  SetAlpha(int on);                          // 0x8328f0
-void  SetSrcBlend_832480(int v);                        // 0x832480
-void  SetDestBlend_8324d0(int v);                       // 0x8324d0
-void  DrawPrimitiveUP_830350(int type, void* verts, int count); // 0x830350
-int   RwD3D9SetTexture_832520(void* raster, unsigned stage); // 0x832520 (RenderWare)
+struct CRwRect_4d4 {
+    int x, y, w, h;
+};
+extern CRaster* gDestRaster_bc60f4;                            // 0xbc60f4 the destination raster (camera or texture)
+extern DWORD gCaps_d284b4;                                     // 0xd284b4 StretchRect filter caps
+extern char gQuadVerts_bc5e80[4 * 0x1c];                       // 0xbc5e80 x, y, z, rhw, colour, u, v
+int SetRenderTargetRaster_82e6e0(int i, CRaster* r);           // 0x82e6e0
+void SetRenderTarget_82a760(int i, void* surface);             // 0x82a760
+void SetDepthStencil_82a730(void* surface);                    // 0x82a730
+int BeginScene_82cb50();                                       // 0x82cb50
+void GetSamplerState_832060(int state, int* v);                // 0x832060
+void SetSamplerState_832c70(int state, int v);                 // 0x832c70
+void GetRenderState_830b70(int state, int* v);                 // 0x830b70
+void SetRenderState(int state, unsigned v);                    // 0x830b20
+void SetAlpha(int on);                                         // 0x8328f0
+void SetSrcBlend_832480(int v);                                // 0x832480
+void SetDestBlend_8324d0(int v);                               // 0x8324d0
+void DrawPrimitiveUP_830350(int type, void* verts, int count); // 0x830350
+int RwD3D9SetTexture_832520(void* raster, unsigned stage);     // 0x832520 (RenderWare)
 static CRaster* TopRaster_4d4(CRaster* r) {
     while (r->parent != r)
         r = r->parent;
@@ -599,9 +604,9 @@ static void RasterRenderQuad_4d4780(CRaster* src, CRwRect_4d4* rect, int scaled,
             ((IDirect3DTexture9*)tex)->GetSurfaceLevel(0, &surf);
         else
             ((IDirect3DCubeTexture9*)tex)->GetCubeMapSurface((D3DCUBEMAP_FACES)(ext->cube >> 4), 0, &surf);
-        RECT d = { gDestRaster_bc60f4->offX, gDestRaster_bc60f4->offY,
-                   gDestRaster_bc60f4->width + gDestRaster_bc60f4->offX, gDestRaster_bc60f4->height + gDestRaster_bc60f4->offY };
-        RECT s = { src->offX, src->offY, src->width + src->offX, src->height + src->offY };
+        RECT d = {gDestRaster_bc60f4->offX, gDestRaster_bc60f4->offY,
+                  gDestRaster_bc60f4->width + gDestRaster_bc60f4->offX, gDestRaster_bc60f4->height + gDestRaster_bc60f4->offY};
+        RECT s = {src->offX, src->offY, src->width + src->offX, src->height + src->offY};
         D3DTEXTUREFILTERTYPE f = D3DTEXF_NONE;
         if (!scaled) {
             if (gCaps_d284b4 & 0x1000100)
@@ -624,7 +629,7 @@ static bool RasterCopy_4d4c50(CRaster* src, CRwRect_4d4* rect, int scaled) {
     IDirect3DSurface9* ss = RasterSurface_4d4(st);
     CRaster* dt = TopRaster_4d4(gDestRaster_bc60f4);
     IDirect3DSurface9* ds = RasterSurface_4d4(dt);
-    RECT sr = { src->offX, src->offY, src->width + src->offX, src->height + src->offY };
+    RECT sr = {src->offX, src->offY, src->width + src->offX, src->height + src->offY};
     RECT dr;
     dr.left = gDestRaster_bc60f4->offX + rect->x;
     dr.top = gDestRaster_bc60f4->offY + rect->y;
@@ -636,7 +641,7 @@ static bool RasterCopy_4d4c50(CRaster* src, CRwRect_4d4* rect, int scaled) {
         dr.bottom = rect->h + dr.top;
     }
     HRESULT hr;
-    POINT pt = { sr.left, sr.top };
+    POINT pt = {sr.left, sr.top};
     if (dt->type == 2 || dt->type == 5) {
         if (st->type == 2 || st->type == 5) {
             D3DTEXTUREFILTERTYPE f = D3DTEXF_NONE;
@@ -672,25 +677,32 @@ static int RasterRender_4d4ee0(int scaled, CRaster* src, CRwRect_4d4* rect, int 
     if (!src)
         return 0;
     switch (gDestRaster_bc60f4->type) {
-    case 0: case 4:
-        switch (src->type) {
-        case 0: case 2: case 4: case 5:
-            return RasterCopy_4d4c50(src, rect, scaled) ? 1 : 0;
-        case 1:
-            return 0;
-        }
-        return 1;
-    case 2: case 5:
-        switch (src->type) {
-        case 0: case 4: case 5:
-            RasterRenderQuad_4d4780(src, rect, scaled, alpha);
+        case 0:
+        case 4:
+            switch (src->type) {
+                case 0:
+                case 2:
+                case 4:
+                case 5:
+                    return RasterCopy_4d4c50(src, rect, scaled) ? 1 : 0;
+                case 1:
+                    return 0;
+            }
             return 1;
-        case 1:
-            return 0;
         case 2:
-            return RasterCopy_4d4c50(src, rect, scaled) ? 1 : 0;
-        }
-        return 1;
+        case 5:
+            switch (src->type) {
+                case 0:
+                case 4:
+                case 5:
+                    RasterRenderQuad_4d4780(src, rect, scaled, alpha);
+                    return 1;
+                case 1:
+                    return 0;
+                case 2:
+                    return RasterCopy_4d4c50(src, rect, scaled) ? 1 : 0;
+            }
+            return 1;
     }
     return 0;
 }
@@ -705,7 +717,10 @@ int RasterRenderFast_4d4fc0(CRaster* src, CRwRect_4d4* rect) { return RasterRend
 int RasterRenderScaled_4d4fe0(CRaster* src, CRwRect_4d4* rect) { return RasterRender_4d4ee0(1, src, rect, 1); }
 
 // 0x4d5540
-int Func_4d5540(int a0, int a1) { g_bc60f4 = a1; return 1; }
+int Func_4d5540(int a0, int a1) {
+    g_bc60f4 = a1;
+    return 1;
+}
 
 // Keeps the raster in the list of rasters (re-created on device reset).
 // 0x4d5560
@@ -763,29 +778,29 @@ void ReleaseDefaultPoolRasters() {
         CListNode* next = n->next;
         if (r->parent == r) {
             switch (r->type) {
-            case 0:
-            case 4:
-                if (ext->texture && ext->d3dFormat >= 0x46 && ext->d3dFormat <= 0x50) {
-                    ((IUnknown*)ext->texture)->Release();
-                    ext->texture = 0;
-                }
-                break;
-            case 5:
-                if (ext->texture) {
-                    ((IUnknown*)ext->texture)->Release();
-                    ext->texture = 0;
-                }
-                break;
-            case 1:
-                if (ext->texture && ext->texture != gDefaultDepthSurface) {
-                    ((IUnknown*)ext->texture)->Release();
-                    ext->texture = 0;
-                }
-                break;
-            case 2:
-                if (ext->field_1c)
-                    ((IUnknown*)ext->field_1c)->Release();
-                break;
+                case 0:
+                case 4:
+                    if (ext->texture && ext->d3dFormat >= 0x46 && ext->d3dFormat <= 0x50) {
+                        ((IUnknown*)ext->texture)->Release();
+                        ext->texture = 0;
+                    }
+                    break;
+                case 5:
+                    if (ext->texture) {
+                        ((IUnknown*)ext->texture)->Release();
+                        ext->texture = 0;
+                    }
+                    break;
+                case 1:
+                    if (ext->texture && ext->texture != gDefaultDepthSurface) {
+                        ((IUnknown*)ext->texture)->Release();
+                        ext->texture = 0;
+                    }
+                    break;
+                case 2:
+                    if (ext->field_1c)
+                        ((IUnknown*)ext->field_1c)->Release();
+                    break;
             }
         }
         n = next;
@@ -802,9 +817,9 @@ void FreePaletteId(unsigned short id) {
     if (gFreeIdCount >= gFreeIdCapacity) {
         gFreeIdCapacity += 0x200;
         if (!gFreeIds)
-            gFreeIds = (unsigned short*)(*(void* (**)(int, unsigned))&gRwEngineInstance->memoryFuncs.rwmalloc)(gFreeIdCapacity * 2, 0x1030411);
+            gFreeIds = (unsigned short*)(*(void* (**)(int, unsigned)) & gRwEngineInstance->memoryFuncs.rwmalloc)(gFreeIdCapacity * 2, 0x1030411);
         else
-            gFreeIds = (unsigned short*)(*(void* (**)(void*, int, unsigned))&gRwEngineInstance->memoryFuncs.rwrealloc)(gFreeIds, gFreeIdCapacity * 2, 0x1030411);
+            gFreeIds = (unsigned short*)(*(void* (**)(void*, int, unsigned)) & gRwEngineInstance->memoryFuncs.rwrealloc)(gFreeIds, gFreeIdCapacity * 2, 0x1030411);
     }
     gFreeIds[gFreeIdCount++] = id;
 }
@@ -897,9 +912,9 @@ int CreateCameraTextureRaster(CRaster* r, CRasterExt* ext) {
     return 1;
 }
 
-void* RwD3D9GetStoredTexture_8326a0(unsigned stage);        // 0x8326a0 (RenderWare)
-int   RwD3D9SetTexture_832520(void* raster, unsigned stage); // 0x832520 (RenderWare)
-void  ReleasePooledTexture_764df0(void* tex);                // 0x764df0 (platform/unit_70a21d.cpp)
+void* RwD3D9GetStoredTexture_8326a0(unsigned stage);       // 0x8326a0 (RenderWare)
+int RwD3D9SetTexture_832520(void* raster, unsigned stage); // 0x832520 (RenderWare)
+void ReleasePooledTexture_764df0(void* tex);               // 0x764df0 (platform/unit_70a21d.cpp)
 // Raster destroy: unbinds it, then frees its D3D resources by type (sub-rasters own nothing).
 // 0x4d5b90
 int DestroyRaster_4d5b90(void* unused, CRaster* r) {
@@ -913,40 +928,40 @@ int DestroyRaster_4d5b90(void* unused, CRaster* r) {
         return 1;
     }
     switch (r->type) {
-    case 0:
-    case 4:
-        if (r->flags & 0x80)
-            return 1;
-        if (ext->palette) {
+        case 0:
+        case 4:
+            if (r->flags & 0x80)
+                return 1;
+            if (ext->palette) {
+                RemoveRasterFromList(r);
+                FreePaletteId((unsigned short)*(unsigned*)((char*)ext->palette + 0x400));
+                (*(void (**)(void*, void*))&gRwEngineInstance->memoryFree)(gPaletteFreeList, ext->palette);
+                ext->palette = 0;
+            } else if (ext->d3dFormat >= 0x46 && ext->d3dFormat <= 0x50)
+                RemoveRasterFromList(r);
+            if (r->type == 4) {
+                if (ext->texture)
+                    ReleasePooledTexture_764df0(ext->texture);
+                return 1;
+            }
+            break;
+        case 1:
+            if (r->flags & 0x80)
+                return 1;
             RemoveRasterFromList(r);
-            FreePaletteId((unsigned short)*(unsigned*)((char*)ext->palette + 0x400));
-            (*(void (**)(void*, void*))&gRwEngineInstance->memoryFree)(gPaletteFreeList, ext->palette);
-            ext->palette = 0;
-        } else if (ext->d3dFormat >= 0x46 && ext->d3dFormat <= 0x50)
+            if (ext->texture == gDefaultDepthSurface)
+                return 1;
+            break;
+        case 2:
             RemoveRasterFromList(r);
-        if (r->type == 4) {
-            if (ext->texture)
-                ReleasePooledTexture_764df0(ext->texture);
             return 1;
-        }
-        break;
-    case 1:
-        if (r->flags & 0x80)
-            return 1;
-        RemoveRasterFromList(r);
-        if (ext->texture == gDefaultDepthSurface)
-            return 1;
-        break;
-    case 2:
-        RemoveRasterFromList(r);
-        return 1;
-    case 5:
-        if (r->flags & 0x80)
-            return 1;
-        RemoveRasterFromList(r);
-        break;
-    default:
-        return 0;
+        case 5:
+            if (r->flags & 0x80)
+                return 1;
+            RemoveRasterFromList(r);
+            break;
+        default:
+            return 0;
     }
     if (ext->texture)
         ((IUnknown*)ext->texture)->Release();
@@ -954,7 +969,10 @@ int DestroyRaster_4d5b90(void* unused, CRaster* r) {
 }
 
 // 0x4d5de0
-int Func_4d5de0(CUnk_4d3c7e* p0, int a1) { p0->field_0 = a1; return 1; }
+int Func_4d5de0(CUnk_4d3c7e* p0, int a1) {
+    p0->field_0 = a1;
+    return 1;
+}
 
 // 0x4d5e00
 int Func_4d5e00(CUnk_4d3c7e_2* p0, CUnk_4d3c7e_2* p1) {
@@ -1018,12 +1036,17 @@ int CheckAutoMipCubeFormat(D3DFORMAT f) {
     return gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, D3DUSAGE_AUTOGENMIPMAP, D3DRTYPE_CUBETEXTURE, f) == D3D_OK;
 }
 
-struct CNativeTexHeader1 { int platform; unsigned filterAddressing; char name[32]; char mask[32]; }; // 0x48
-struct CNativeTexHeader2 {                                                                     // 0x10
-    unsigned       rasterFormat;
-    D3DFORMAT      d3dFormat;
+struct CNativeTexHeader1 {
+    int platform;
+    unsigned filterAddressing;
+    char name[32];
+    char mask[32];
+}; // 0x48
+struct CNativeTexHeader2 { // 0x10
+    unsigned rasterFormat;
+    D3DFORMAT d3dFormat;
     unsigned short width, height;
-    unsigned char  depth, numLevels, rasterType, flags; // flags: 1 alpha, 2 cube, 4 auto mipmap, 8 compressed
+    unsigned char depth, numLevels, rasterType, flags; // flags: 1 alpha, 2 cube, 4 auto mipmap, 8 compressed
 };
 
 // 0x4d6220
@@ -1053,98 +1076,98 @@ int SelectRasterFormat(CRaster* r, unsigned flags) {
     r->type = flags & 7;
     r->flags = flags & 0xf8;
     switch (r->type) {
-    case 0:
-    case 4: {
-        unsigned sel = fmt & 0xf00;
-        if (!sel) {
-            if (fmt & 0x2000) {
-                if (!CheckTextureFormat(D3DFMT_P8))
-                    return 0;
-                fmt |= (gTextureCapsByte & 0x80) ? 0x500 : 0x600;
-                r->depth = 8;
-            } else if (gDisplayDepth > 16 && CheckTextureFormat(D3DFMT_A8R8G8B8)) {
-                fmt |= 0x500;
-                r->depth = 32;
-            } else if (CheckTextureFormat(D3DFMT_A4R4G4B4)) {
-                fmt |= 0x300;
-                r->depth = 16;
+        case 0:
+        case 4: {
+            unsigned sel = fmt & 0xf00;
+            if (!sel) {
+                if (fmt & 0x2000) {
+                    if (!CheckTextureFormat(D3DFMT_P8))
+                        return 0;
+                    fmt |= (gTextureCapsByte & 0x80) ? 0x500 : 0x600;
+                    r->depth = 8;
+                } else if (gDisplayDepth > 16 && CheckTextureFormat(D3DFMT_A8R8G8B8)) {
+                    fmt |= 0x500;
+                    r->depth = 32;
+                } else if (CheckTextureFormat(D3DFMT_A4R4G4B4)) {
+                    fmt |= 0x300;
+                    r->depth = 16;
+                } else {
+                    fmt |= 0x100;
+                    r->depth = 16;
+                }
             } else {
-                fmt |= 0x100;
-                r->depth = 16;
+                if (fmt & 0x4000)
+                    return 0;
+                if (fmt & 0x2000) {
+                    if (!CheckTextureFormat(D3DFMT_P8))
+                        return 0;
+                    if (sel != 0x600 && !(sel == 0x500 && (gTextureCapsByte & 0x80)))
+                        return 0;
+                    r->depth = 8;
+                } else {
+                    CFormatInfo* fi = &gFormatTable[(fmt >> 8) & 0xf];
+                    if ((unsigned)(fi->fmt - 0x46) <= 0xa) {
+                        if (!CheckDepthTextureFormat(fi->fmt))
+                            return 0;
+                    } else if (!CheckTextureFormat(fi->fmt))
+                        return 0;
+                    r->depth = fi->depth;
+                }
             }
-        } else {
-            if (fmt & 0x4000)
-                return 0;
-            if (fmt & 0x2000) {
-                if (!CheckTextureFormat(D3DFMT_P8))
-                    return 0;
-                if (sel != 0x600 && !(sel == 0x500 && (gTextureCapsByte & 0x80)))
-                    return 0;
-                r->depth = 8;
+            if (!(fmt & 0x2000) && (flags & 0x9000) == 0x9000 && CheckAutoMipFormat(gFormatTable[(fmt >> 8) & 0xf].fmt))
+                SetAutoMip(EXT(r));
+            r->format = (unsigned char)(fmt >> 8);
+            return 1;
+        }
+        case 5:
+            if (!(fmt & 0xf00)) {
+                if (gDisplayDepth != 16 && CheckRenderTargetFormat(D3DFMT_X8R8G8B8)) {
+                    fmt |= 0x600;
+                    r->depth = 32;
+                } else {
+                    fmt |= 0x200;
+                    r->depth = 16;
+                }
             } else {
                 CFormatInfo* fi = &gFormatTable[(fmt >> 8) & 0xf];
-                if ((unsigned)(fi->fmt - 0x46) <= 0xa) {
-                    if (!CheckDepthTextureFormat(fi->fmt))
-                        return 0;
-                } else if (!CheckTextureFormat(fi->fmt))
+                int depth = fi->depth;
+                if (!CheckRenderTargetFormat(fi->fmt))
                     return 0;
-                r->depth = fi->depth;
+                r->depth = depth;
             }
-        }
-        if (!(fmt & 0x2000) && (flags & 0x9000) == 0x9000 && CheckAutoMipFormat(gFormatTable[(fmt >> 8) & 0xf].fmt))
-            SetAutoMip(EXT(r));
-        r->format = (unsigned char)(fmt >> 8);
-        return 1;
-    }
-    case 5:
-        if (!(fmt & 0xf00)) {
-            if (gDisplayDepth != 16 && CheckRenderTargetFormat(D3DFMT_X8R8G8B8)) {
-                fmt |= 0x600;
-                r->depth = 32;
-            } else {
-                fmt |= 0x200;
-                r->depth = 16;
-            }
-        } else {
-            CFormatInfo* fi = &gFormatTable[(fmt >> 8) & 0xf];
-            int depth = fi->depth;
-            if (!CheckRenderTargetFormat(fi->fmt))
+            if ((flags & 0x9000) == 0x9000 && CheckAutoMipRenderTargetFormat(gFormatTable[(fmt >> 8) & 0xf].fmt))
+                SetAutoMip(EXT(r));
+            r->format = (unsigned char)(fmt >> 8);
+            return 1;
+        case 2: {
+            unsigned disp = *(unsigned short*)&gDisplayFormatInfo[gDisplayFormat][2];
+            if (!(fmt & 0xf00))
+                fmt = disp;
+            else if (disp != fmt)
                 return 0;
-            r->depth = depth;
+            r->depth = gDisplayDepth;
+            r->format = (unsigned char)(fmt >> 8);
+            return 1;
         }
-        if ((flags & 0x9000) == 0x9000 && CheckAutoMipRenderTargetFormat(gFormatTable[(fmt >> 8) & 0xf].fmt))
-            SetAutoMip(EXT(r));
-        r->format = (unsigned char)(fmt >> 8);
-        return 1;
-    case 2: {
-        unsigned disp = *(unsigned short*)&gDisplayFormatInfo[gDisplayFormat][2];
-        if (!(fmt & 0xf00))
-            fmt = disp;
-        else if (disp != fmt)
-            return 0;
-        r->depth = gDisplayDepth;
-        r->format = (unsigned char)(fmt >> 8);
-        return 1;
-    }
-    case 1: {
-        unsigned sel = fmt & 0xf00;
-        if (!sel) {
-            if (gZBufferDepth == 16) {
-                fmt = 0x700;
+        case 1: {
+            unsigned sel = fmt & 0xf00;
+            if (!sel) {
+                if (gZBufferDepth == 16) {
+                    fmt = 0x700;
+                    r->depth = 16;
+                } else if (gZBufferDepth == 32) {
+                    fmt = 0x900;
+                    r->depth = 32;
+                }
+            } else if (sel == 0x700 && gZBufferDepth == 16)
                 r->depth = 16;
-            } else if (gZBufferDepth == 32) {
-                fmt = 0x900;
+            else if (sel == 0x900 && gZBufferDepth == 32)
                 r->depth = 32;
-            }
-        } else if (sel == 0x700 && gZBufferDepth == 16)
-            r->depth = 16;
-        else if (sel == 0x900 && gZBufferDepth == 32)
-            r->depth = 32;
-        else
-            return 0;
-        r->format = (unsigned char)(fmt >> 8);
-        return 1;
-    }
+            else
+                return 0;
+            r->format = (unsigned char)(fmt >> 8);
+            return 1;
+        }
     }
     return 0;
 }
@@ -1167,98 +1190,97 @@ int RestoreDefaultPoolRasters() {
         unsigned fmt = r->format << 8;
         unsigned char* info = gDisplayFormatInfo[gDisplayFormat];
         switch (r->type) {
-        case 0:
-        case 4:
-            if (!(fmt & 0x6000)) {
-                if (ext->d3dFormat >= 0x46 && ext->d3dFormat <= 0x50)
-                    hr = gDevice->CreateTexture(r->width, r->height, 1, D3DUSAGE_DEPTHSTENCIL, ext->d3dFormat, D3DPOOL_DEFAULT,
+            case 0:
+            case 4:
+                if (!(fmt & 0x6000)) {
+                    if (ext->d3dFormat >= 0x46 && ext->d3dFormat <= 0x50)
+                        hr = gDevice->CreateTexture(r->width, r->height, 1, D3DUSAGE_DEPTHSTENCIL, ext->d3dFormat, D3DPOOL_DEFAULT,
+                                                    (IDirect3DTexture9**)&ext->texture, NULL);
+                } else if (ext->palette)
+                    hr = gDevice->SetPaletteEntries(*(UINT*)((char*)ext->palette + 0x400), (PALETTEENTRY*)ext->palette);
+                break;
+            case 5: {
+                if (ext->texture)
+                    break;
+                int levels = !(fmt >> 15) & 1;
+                DWORD mip = (ext->autoMip & 0xf) ? D3DUSAGE_AUTOGENMIPMAP : 0;
+                if (ext->cube & 0xf)
+                    hr = gDevice->CreateCubeTexture(r->width, levels, mip | D3DUSAGE_RENDERTARGET, ext->d3dFormat, D3DPOOL_DEFAULT,
+                                                    (IDirect3DCubeTexture9**)&ext->texture, NULL);
+                else
+                    hr = gDevice->CreateTexture(r->width, r->height, levels, mip | D3DUSAGE_RENDERTARGET, ext->d3dFormat,
+                                                D3DPOOL_DEFAULT, (IDirect3DTexture9**)&ext->texture, NULL);
+                if (SUCCEEDED(hr)) {
+                    n = next;
+                    continue;
+                }
+                if (hr == D3DERR_OUTOFVIDEOMEMORY)
+                    break;
+                if (ext->cube & 0xf)
+                    hr = gDevice->CreateCubeTexture(r->width, levels, mip, gDisplayFormat, D3DPOOL_DEFAULT,
+                                                    (IDirect3DCubeTexture9**)&ext->texture, NULL);
+                else
+                    hr = gDevice->CreateTexture(r->width, r->height, levels, mip, gDisplayFormat, D3DPOOL_DEFAULT,
                                                 (IDirect3DTexture9**)&ext->texture, NULL);
-            } else if (ext->palette)
-                hr = gDevice->SetPaletteEntries(*(UINT*)((char*)ext->palette + 0x400), (PALETTEENTRY*)ext->palette);
-            break;
-        case 5: {
-            if (ext->texture)
-                break;
-            int levels = !(fmt >> 15) & 1;
-            DWORD mip = (ext->autoMip & 0xf) ? D3DUSAGE_AUTOGENMIPMAP : 0;
-            if (ext->cube & 0xf)
-                hr = gDevice->CreateCubeTexture(r->width, levels, mip | D3DUSAGE_RENDERTARGET, ext->d3dFormat, D3DPOOL_DEFAULT,
-                                                (IDirect3DCubeTexture9**)&ext->texture, NULL);
-            else
-                hr = gDevice->CreateTexture(r->width, r->height, levels, mip | D3DUSAGE_RENDERTARGET, ext->d3dFormat,
-                                            D3DPOOL_DEFAULT, (IDirect3DTexture9**)&ext->texture, NULL);
-            if (SUCCEEDED(hr)) {
-                n = next;
-                continue;
-            }
-            if (hr == D3DERR_OUTOFVIDEOMEMORY)
-                break;
-            if (ext->cube & 0xf)
-                hr = gDevice->CreateCubeTexture(r->width, levels, mip, gDisplayFormat, D3DPOOL_DEFAULT,
-                                                (IDirect3DCubeTexture9**)&ext->texture, NULL);
-            else
-                hr = gDevice->CreateTexture(r->width, r->height, levels, mip, gDisplayFormat, D3DPOOL_DEFAULT,
-                                            (IDirect3DTexture9**)&ext->texture, NULL);
-            r->format = info[3];
-            r->depth = info[1];
-            ext->d3dFormat = gDisplayFormat;
-            ext->alpha = info[0];
-            break;
-        }
-        case 1:
-            if (!ext->texture) {
-                if (gZBufferDepth == 16)
-                    ext->d3dFormat = CheckDepthSurfaceFormat(D3DFMT_D15S1) ? D3DFMT_D15S1 : D3DFMT_D16;
-                else if (gZBufferDepth == 32) {
-                    if (CheckDepthSurfaceFormat(D3DFMT_D24S8))
-                        ext->d3dFormat = D3DFMT_D24S8;
-                    else if (CheckDepthSurfaceFormat(D3DFMT_D24X4S4))
-                        ext->d3dFormat = D3DFMT_D24X4S4;
-                    else
-                        ext->d3dFormat = CheckDepthSurfaceFormat(D3DFMT_D32) ? D3DFMT_D32 : D3DFMT_D24X8;
-                }
-                int h = r->height >= 1 ? r->height : 1;
-                int w = r->width >= 1 ? r->width : 1;
-                hr = gDevice->CreateDepthStencilSurface(w, h, ext->d3dFormat, gMultiSample, gMultiSampleQuality, FALSE,
-                                                        (IDirect3DSurface9**)&ext->texture, NULL);
-            } else {
-                RECT rc;
-                GetClientRect(gDeviceWindow, &rc);
-                r->width = rc.right;
-                r->height = rc.bottom;
-                ext->texture = gDefaultDepthSurface;
-                ext->d3dFormat = gDepthFormat;
-            }
-            break;
-        case 2:
-            if (ext->field_1c) {
-                D3DPRESENT_PARAMETERS pp = gPresentParams;
-                HWND wnd = ext->field_20;
-                pp.hDeviceWindow = wnd;
-                RECT rc;
-                GetClientRect(wnd, &rc);
-                pp.BackBufferWidth = rc.right == 0;   // 0 = the window's size
-                pp.BackBufferHeight = rc.bottom == 0;
-                ext->field_1c = 0;
-                pp.EnableAutoDepthStencil = FALSE;
-                hr = gDevice->CreateAdditionalSwapChain(&pp, (IDirect3DSwapChain9**)&ext->field_1c);
-                if (hr == D3D_OK) {
-                    hr = ((IDirect3DSwapChain9*)ext->field_1c)->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO,
-                                                                            (IDirect3DSurface9**)&ext->texture);
-                    ((IUnknown*)ext->texture)->Release();
-                    ext->d3dFormat = pp.BackBufferFormat;
-                }
-            } else {
-                if (gField_d283a4 && (UINT)r->width != gPresentParams.BackBufferWidth)
-                    r->width = (UINT)r->width * gPresentParams.BackBufferWidth / gField_d283a4;
-                if (gField_d283a8 && (UINT)r->height != gPresentParams.BackBufferHeight)
-                    r->height = (UINT)r->height * gPresentParams.BackBufferHeight / gField_d283a8;
-                r->depth = info[1];
                 r->format = info[3];
+                r->depth = info[1];
                 ext->d3dFormat = gDisplayFormat;
                 ext->alpha = info[0];
+                break;
             }
-            break;
+            case 1:
+                if (!ext->texture) {
+                    if (gZBufferDepth == 16)
+                        ext->d3dFormat = CheckDepthSurfaceFormat(D3DFMT_D15S1) ? D3DFMT_D15S1 : D3DFMT_D16;
+                    else if (gZBufferDepth == 32) {
+                        if (CheckDepthSurfaceFormat(D3DFMT_D24S8))
+                            ext->d3dFormat = D3DFMT_D24S8;
+                        else if (CheckDepthSurfaceFormat(D3DFMT_D24X4S4))
+                            ext->d3dFormat = D3DFMT_D24X4S4;
+                        else
+                            ext->d3dFormat = CheckDepthSurfaceFormat(D3DFMT_D32) ? D3DFMT_D32 : D3DFMT_D24X8;
+                    }
+                    int h = r->height >= 1 ? r->height : 1;
+                    int w = r->width >= 1 ? r->width : 1;
+                    hr = gDevice->CreateDepthStencilSurface(w, h, ext->d3dFormat, gMultiSample, gMultiSampleQuality, FALSE,
+                                                            (IDirect3DSurface9**)&ext->texture, NULL);
+                } else {
+                    RECT rc;
+                    GetClientRect(gDeviceWindow, &rc);
+                    r->width = rc.right;
+                    r->height = rc.bottom;
+                    ext->texture = gDefaultDepthSurface;
+                    ext->d3dFormat = gDepthFormat;
+                }
+                break;
+            case 2:
+                if (ext->field_1c) {
+                    D3DPRESENT_PARAMETERS pp = gPresentParams;
+                    HWND wnd = ext->field_20;
+                    pp.hDeviceWindow = wnd;
+                    RECT rc;
+                    GetClientRect(wnd, &rc);
+                    pp.BackBufferWidth = rc.right == 0; // 0 = the window's size
+                    pp.BackBufferHeight = rc.bottom == 0;
+                    ext->field_1c = 0;
+                    pp.EnableAutoDepthStencil = FALSE;
+                    hr = gDevice->CreateAdditionalSwapChain(&pp, (IDirect3DSwapChain9**)&ext->field_1c);
+                    if (hr == D3D_OK) {
+                        hr = ((IDirect3DSwapChain9*)ext->field_1c)->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, (IDirect3DSurface9**)&ext->texture);
+                        ((IUnknown*)ext->texture)->Release();
+                        ext->d3dFormat = pp.BackBufferFormat;
+                    }
+                } else {
+                    if (gField_d283a4 && (UINT)r->width != gPresentParams.BackBufferWidth)
+                        r->width = (UINT)r->width * gPresentParams.BackBufferWidth / gField_d283a4;
+                    if (gField_d283a8 && (UINT)r->height != gPresentParams.BackBufferHeight)
+                        r->height = (UINT)r->height * gPresentParams.BackBufferHeight / gField_d283a8;
+                    r->depth = info[1];
+                    r->format = info[3];
+                    ext->d3dFormat = gDisplayFormat;
+                    ext->alpha = info[0];
+                }
+                break;
         }
         if (hr < 0)
             ok = 0;
@@ -1272,8 +1294,7 @@ int RestoreDefaultPoolRasters() {
 // 0x4d6e80
 int CreateZBufferRaster(CRaster* r, CRasterExt* ext) {
     if (gZBufferDepth == 16) {
-        if (SUCCEEDED(gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D15S1))
-            && SUCCEEDED(gD3D->CheckDepthStencilMatch(gAdapter, gDeviceType, gAdapterFormat, gAdapterFormat, D3DFMT_D15S1)))
+        if (SUCCEEDED(gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D15S1)) && SUCCEEDED(gD3D->CheckDepthStencilMatch(gAdapter, gDeviceType, gAdapterFormat, gAdapterFormat, D3DFMT_D15S1)))
             ext->d3dFormat = D3DFMT_D15S1;
         else
             ext->d3dFormat = D3DFMT_D16;
@@ -1328,63 +1349,70 @@ int RasterCreate(void* unused, CRaster* r, unsigned flags) {
         return 1;
     }
     switch (r->type) {
-    case 0:
-    case 4:
-        if (!(r->flags & 0x80) && !CreateTextureRaster(r, ext))
-            return 0;
-        return 1;
-    case 5:
-        if (r->flags & 0x80)
+        case 0:
+        case 4:
+            if (!(r->flags & 0x80) && !CreateTextureRaster(r, ext))
+                return 0;
             return 1;
-        if (!CreateCameraTextureRaster(r, ext))
-            return 0;
-        break;
-    case 1:
-        if (r->flags & 0x80)
-            return 1;
-        if (!CreateZBufferRaster(r, ext))
-            return 0;
-        break;
-    case 2: {
-        RECT rc;
-        GetClientRect(gDeviceWindow, &rc);
-        if (!(r->flags & 0x80) && (rc.right < r->width || rc.bottom < r->height))
-            return 0;
-        switch (gDisplayFormat) {
-        case D3DFMT_A8R8G8B8: case D3DFMT_X8R8G8B8: case D3DFMT_A2R10G10B10: r->depth = 32; break;
-        case D3DFMT_R5G6B5: case D3DFMT_X1R5G5B5: case D3DFMT_A1R5G5B5: r->depth = 16; break;
-        default: r->depth = 0; break;
+        case 5:
+            if (r->flags & 0x80)
+                return 1;
+            if (!CreateCameraTextureRaster(r, ext))
+                return 0;
+            break;
+        case 1:
+            if (r->flags & 0x80)
+                return 1;
+            if (!CreateZBufferRaster(r, ext))
+                return 0;
+            break;
+        case 2: {
+            RECT rc;
+            GetClientRect(gDeviceWindow, &rc);
+            if (!(r->flags & 0x80) && (rc.right < r->width || rc.bottom < r->height))
+                return 0;
+            switch (gDisplayFormat) {
+                case D3DFMT_A8R8G8B8:
+                case D3DFMT_X8R8G8B8:
+                case D3DFMT_A2R10G10B10: r->depth = 32; break;
+                case D3DFMT_R5G6B5:
+                case D3DFMT_X1R5G5B5:
+                case D3DFMT_A1R5G5B5: r->depth = 16; break;
+                default: r->depth = 0; break;
+            }
+            r->flags = 0x80;
+            r->stride = 0;
+            r->pixels = 0;
+            r->origWidth = r->width;
+            r->origHeight = r->height;
+            ext->d3dFormat = gDisplayFormat;
+            break;
         }
-        r->flags = 0x80;
-        r->stride = 0;
-        r->pixels = 0;
-        r->origWidth = r->width;
-        r->origHeight = r->height;
-        ext->d3dFormat = gDisplayFormat;
-        break;
-    }
-    default:
-        return 1;
+        default:
+            return 1;
     }
     AddRasterToList(r);
     return 1;
 }
 
 // ---- Native texture read (D3D9 platform id 9), like RenderWare's D3D9 driver.
-struct CTexture_828000 { unsigned char pad[0x50]; unsigned filterAddressing; }; // +0x50
-CRaster* RwRasterCreate(int w, int h, int depth, unsigned flags);  // 0x82fa80 (RenderWare): raster create
-void     RasterDestroy(CRaster* r);                             // 0x82f870 (RenderWare): raster destroy
-void*    RwRasterLock(CRaster* r, int level, int mode);        // 0x82fb20 (RenderWare): lock
-void*    RwRasterUnlock(CRaster* r);                             // 0x82f710 (RenderWare): unlock
-void*    Func_82f930(CRaster* r, int mode);                   // 0x82f930 (RenderWare): lock palette
-void     Func_82f840(CRaster* r);                             // 0x82f840 (RenderWare): unlock palette
-CTexture_828000* RwTextureCreate(CRaster* r);                     // 0x828000 (RenderWare): texture create
-void     RwTextureSetName(CTexture_828000* t, const char* name);   // 0x8280e0 (RenderWare): set name
-void     Func_828150(CTexture_828000* t, const char* mask);   // 0x828150 (RenderWare): set mask name
-int      RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0 (RenderWare)
-unsigned RwStreamRead(void* stream, void* buf, unsigned len);  // 0x8211e0 (RenderWare): stream read
-CRaster* Func_4d71b0(int w, int h, D3DFORMAT fmt, unsigned flags); // 0x4d71b0: raster for a D3D format
-extern DWORD gCubeTextureCaps; // 0xd28404: & 0x30000 = mipmapped cube textures
+struct CTexture_828000 {
+    unsigned char pad[0x50];
+    unsigned filterAddressing;
+}; // +0x50
+CRaster* RwRasterCreate(int w, int h, int depth, unsigned flags);                        // 0x82fa80 (RenderWare): raster create
+void RasterDestroy(CRaster* r);                                                          // 0x82f870 (RenderWare): raster destroy
+void* RwRasterLock(CRaster* r, int level, int mode);                                     // 0x82fb20 (RenderWare): lock
+void* RwRasterUnlock(CRaster* r);                                                        // 0x82f710 (RenderWare): unlock
+void* Func_82f930(CRaster* r, int mode);                                                 // 0x82f930 (RenderWare): lock palette
+void Func_82f840(CRaster* r);                                                            // 0x82f840 (RenderWare): unlock palette
+CTexture_828000* RwTextureCreate(CRaster* r);                                            // 0x828000 (RenderWare): texture create
+void RwTextureSetName(CTexture_828000* t, const char* name);                             // 0x8280e0 (RenderWare): set name
+void Func_828150(CTexture_828000* t, const char* mask);                                  // 0x828150 (RenderWare): set mask name
+int RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0 (RenderWare)
+unsigned RwStreamRead(void* stream, void* buf, unsigned len);                            // 0x8211e0 (RenderWare): stream read
+CRaster* Func_4d71b0(int w, int h, D3DFORMAT fmt, unsigned flags);                       // 0x4d71b0: raster for a D3D format
+extern DWORD gCubeTextureCaps;                                                           // 0xd28404: & 0x30000 = mipmapped cube textures
 
 // Reads one native texture: headers, raster (compressed / cube / plain / by D3D format), palette,
 // every face and level, then the texture with its filter mode and names. 0 on any mismatch.
@@ -1463,8 +1491,7 @@ int NativeTextureRead(void* stream, CTexture_828000** out, int length) {
     }
     if ((h2.flags & 4) && !(ext->autoMip & 0xf))
         goto fail;
-    if (h2.rasterFormat != (unsigned)(r->format << 8) || h2.d3dFormat != ext->d3dFormat || h2.width != r->width
-        || h2.height != r->height)
+    if (h2.rasterFormat != (unsigned)(r->format << 8) || h2.d3dFormat != ext->d3dFormat || h2.width != r->width || h2.height != r->height)
         goto fail;
     if (h2.rasterFormat & 0x4000 || h2.rasterFormat & 0x2000) {
         unsigned n = (h2.rasterFormat & 0x4000) ? 0x80 : 0x400;
@@ -1514,7 +1541,6 @@ fail:
     return 0;
 }
 
-
 // 0x4d7f20
 void CUnk_4d3c7e::Func_4d7f20(short a0) { field_6 = a0; }
 
@@ -1522,10 +1548,20 @@ void CUnk_4d3c7e::Func_4d7f20(short a0) { field_6 = a0; }
 void CUnk_4d3c7e::Func_4d7f30(short a0) { field_8 = a0; }
 
 // 0x4d7f70
-CUnk_4d3c7e_2* CUnk_4d3c7e_2::Func_4d7f70() { field_0 = 0; field_4 = 0; field_8 = 0; field_c = 0; field_10 = 0xffffffff; return this; }
+CUnk_4d3c7e_2* CUnk_4d3c7e_2::Func_4d7f70() {
+    field_0 = 0;
+    field_4 = 0;
+    field_8 = 0;
+    field_c = 0;
+    field_10 = 0xffffffff;
+    return this;
+}
 
 // 0x4d8030
-int Func_4d8030(int a0) { g_b26098 = 0; return GetModelInfoByName(a0, 0); }
+int Func_4d8030(int a0) {
+    g_b26098 = 0;
+    return GetModelInfoByName(a0, 0);
+}
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -1577,12 +1613,12 @@ int IsCubeRaster_4d4190(CRaster* r) { return EXT(r)->cube & 0xf; }
 // 0x4d46d0
 int PaletteLock_4d46d0(void** out, CRaster* r, int flags) {
     switch (r->type & 7) {
-    case 0:
-    case 4:
-    case 5:
-        break;
-    default:
-        return 0;
+        case 0:
+        case 4:
+        case 5:
+            break;
+        default:
+            return 0;
     }
     void* pal = EXT(r)->palette;
     r->palette = pal;
@@ -1598,12 +1634,12 @@ int PaletteLock_4d46d0(void** out, CRaster* r, int flags) {
 // 0x4d4720
 int PaletteUnlock_4d4720(void* unused, CRaster* r, int flags) {
     switch (r->type & 7) {
-    case 0:
-    case 4:
-    case 5:
-        break;
-    default:
-        return 0;
+        case 0:
+        case 4:
+        case 5:
+            break;
+        default:
+            return 0;
     }
     if (r->privFlags & 0x10) {
         char* pal = (char*)EXT(r)->palette;
@@ -1615,7 +1651,7 @@ int PaletteUnlock_4d4720(void* unused, CRaster* r, int flags) {
 }
 
 void ConvertColourFromRGBA_8338c0(void* out, void* rgba, unsigned format); // 0x8338c0 (RenderWare)
-void ConvertColourToRGBA_833670(void* out, void* in, unsigned format);   // 0x833670 (RenderWare)
+void ConvertColourToRGBA_833670(void* out, void* in, unsigned format);     // 0x833670 (RenderWare)
 // Clears the rect of the destination raster (0xbc60f4) to colour: z buffers and cameras through the
 // device's Clear, default-pool textures with ColorFill, others by writing the locked pixels (8-bit
 // ones with the nearest palette entry). The original takes the rect in esi.
@@ -1624,71 +1660,71 @@ static int RasterClearRect_4d5000(CRwRect_4d4* rect, unsigned colour) {
     CRaster* r = gDestRaster_bc60f4;
     D3DRECT dr;
     switch (r->type) {
-    case 1: {
-        CRaster* top = r;
-        do
-            top = top->parent;
-        while (top != top->parent);
-        SetDepthStencil_82a730(EXT(top)->texture);
-        dr.x1 = gDestRaster_bc60f4->offX + rect->x;
-        dr.y1 = gDestRaster_bc60f4->offY + rect->y;
-        dr.x2 = rect->w + dr.x1;
-        dr.y2 = rect->h + dr.y1;
-        gDevice->Clear(1, &dr, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
-        SetDepthStencil_82a730(gDefaultDepthSurface);
-        return 1;
-    }
-    case 2: {
-        D3DCOLOR c;
-        if (r->depth == 32)
-            c = colour;
-        else {
-            unsigned char rgba[4];
-            ConvertColourFromRGBA_8338c0(rgba, &colour, r->format << 8);
-            ConvertColourToRGBA_833670(&c, rgba, 0x500);
+        case 1: {
+            CRaster* top = r;
+            do
+                top = top->parent;
+            while (top != top->parent);
+            SetDepthStencil_82a730(EXT(top)->texture);
+            dr.x1 = gDestRaster_bc60f4->offX + rect->x;
+            dr.y1 = gDestRaster_bc60f4->offY + rect->y;
+            dr.x2 = rect->w + dr.x1;
+            dr.y2 = rect->h + dr.y1;
+            gDevice->Clear(1, &dr, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
+            SetDepthStencil_82a730(gDefaultDepthSurface);
+            return 1;
         }
-        SetRenderTarget_82a760(0, gBackBuffer);
-        SetDepthStencil_82a730(gDefaultDepthSurface);
-        dr.x1 = gDestRaster_bc60f4->offX + rect->x;
-        dr.y1 = gDestRaster_bc60f4->offY + rect->y;
-        dr.x2 = rect->w + dr.x1;
-        dr.y2 = rect->h + dr.y1;
-        gDevice->Clear(1, &dr, D3DCLEAR_TARGET, c, 1.0f, 0);
-        return 1;
-    }
-    case 5: {
-        D3DCOLOR c;
-        if (r->depth == 32)
-            c = colour;
-        else {
-            unsigned char rgba[4];
-            ConvertColourFromRGBA_8338c0(rgba, &colour, r->format << 8);
-            ConvertColourToRGBA_833670(&c, rgba, 0x500);
+        case 2: {
+            D3DCOLOR c;
+            if (r->depth == 32)
+                c = colour;
+            else {
+                unsigned char rgba[4];
+                ConvertColourFromRGBA_8338c0(rgba, &colour, r->format << 8);
+                ConvertColourToRGBA_833670(&c, rgba, 0x500);
+            }
+            SetRenderTarget_82a760(0, gBackBuffer);
+            SetDepthStencil_82a730(gDefaultDepthSurface);
+            dr.x1 = gDestRaster_bc60f4->offX + rect->x;
+            dr.y1 = gDestRaster_bc60f4->offY + rect->y;
+            dr.x2 = rect->w + dr.x1;
+            dr.y2 = rect->h + dr.y1;
+            gDevice->Clear(1, &dr, D3DCLEAR_TARGET, c, 1.0f, 0);
+            return 1;
         }
-        CRaster* top = r;
-        do
-            top = top->parent;
-        while (top != top->parent);
-        CRasterExt* ext = EXT(top);
-        IDirect3DSurface9* s;
-        if (ext->cube & 0xf)
-            ((IDirect3DCubeTexture9*)ext->texture)->GetCubeMapSurface((D3DCUBEMAP_FACES)(ext->cube >> 4), 0, &s);
-        else
-            ((IDirect3DTexture9*)ext->texture)->GetSurfaceLevel(0, &s);
-        RECT rc;
-        rc.left = gDestRaster_bc60f4->offX + rect->x;
-        rc.right = rect->w + rc.left;
-        rc.top = gDestRaster_bc60f4->offY + rect->y;
-        rc.bottom = rect->h + rc.top;
-        gDevice->ColorFill(s, &rc, c);
-        s->Release();
-        return 1;
-    }
-    case 0:
-    case 4:
-        break;
-    default:
-        return 0;
+        case 5: {
+            D3DCOLOR c;
+            if (r->depth == 32)
+                c = colour;
+            else {
+                unsigned char rgba[4];
+                ConvertColourFromRGBA_8338c0(rgba, &colour, r->format << 8);
+                ConvertColourToRGBA_833670(&c, rgba, 0x500);
+            }
+            CRaster* top = r;
+            do
+                top = top->parent;
+            while (top != top->parent);
+            CRasterExt* ext = EXT(top);
+            IDirect3DSurface9* s;
+            if (ext->cube & 0xf)
+                ((IDirect3DCubeTexture9*)ext->texture)->GetCubeMapSurface((D3DCUBEMAP_FACES)(ext->cube >> 4), 0, &s);
+            else
+                ((IDirect3DTexture9*)ext->texture)->GetSurfaceLevel(0, &s);
+            RECT rc;
+            rc.left = gDestRaster_bc60f4->offX + rect->x;
+            rc.right = rect->w + rc.left;
+            rc.top = gDestRaster_bc60f4->offY + rect->y;
+            rc.bottom = rect->h + rc.top;
+            gDevice->ColorFill(s, &rc, c);
+            s->Release();
+            return 1;
+        }
+        case 0:
+        case 4:
+            break;
+        default:
+            return 0;
     }
     CRasterExt* ext = EXT(r->parent);
     D3DSURFACE_DESC desc;
@@ -1785,13 +1821,13 @@ int RasterGetNumLevels_4d5d50(int* out, CRaster* r) {
     while (r != r->parent)
         r = r->parent;
     switch (r->type) {
-    case 0:
-    case 4:
-    case 5:
-        break;
-    default:
-        *out = 1;
-        return 1;
+        case 0:
+        case 4:
+        case 5:
+            break;
+        default:
+            *out = 1;
+            return 1;
     }
     IDirect3DBaseTexture9* t = (IDirect3DBaseTexture9*)EXT(r)->texture;
     if (!t) {
@@ -1835,15 +1871,15 @@ int CheckAutoMipCubeRenderTargetFormat_4d6140(D3DFORMAT f) {
 // 0x4d6190
 static int CheckFormatForType_4d6190(unsigned type, int cube, D3DFORMAT f) {
     switch (type & 7) {
-    case 0:
-    case 4:
-        if (cube)
-            return SUCCEEDED(gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, 0, D3DRTYPE_CUBETEXTURE, f));
-        return SUCCEEDED(gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, 0, D3DRTYPE_TEXTURE, f));
-    case 5:
-        if (cube)
-            return CheckCubeRenderTargetFormat_4d5fe0(f);
-        return CheckRenderTargetFormat(f);
+        case 0:
+        case 4:
+            if (cube)
+                return SUCCEEDED(gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, 0, D3DRTYPE_CUBETEXTURE, f));
+            return SUCCEEDED(gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, 0, D3DRTYPE_TEXTURE, f));
+        case 5:
+            if (cube)
+                return CheckCubeRenderTargetFormat_4d5fe0(f);
+            return CheckRenderTargetFormat(f);
     }
     return 0;
 }
@@ -1854,129 +1890,129 @@ static int CheckFormatForType_4d6190(unsigned type, int cube, D3DFORMAT f) {
 unsigned SelectFormat_4d62a0(int type, unsigned flags) {
     unsigned f = flags & 0xff00;
     switch (type) {
-    case 0:
-    case 4:
-        if (!(f & 0xf00)) {
-            if (f & 0x2000) {
-                if (!CheckTextureFormat(D3DFMT_P8))
-                    f = flags & 0xdf00;
-                else if (gTextureCapsByte & 0x80)
-                    f |= 0x500;
-                else
-                    f |= 0x600;
-                if (f & 0x2000)
-                    return f;
-            }
-            if (CheckTextureFormat(D3DFMT_A8R8G8B8))
-                return f | 0x500;
-            goto try4444;
-        }
-        if (f & 0x4000)
-            f = (flags & 0xbf00) | 0x2000;
-        if (!(f & 0x2000)) {
-            switch (f & 0xf00) {
-            case 0x500:
+        case 0:
+        case 4:
+            if (!(f & 0xf00)) {
+                if (f & 0x2000) {
+                    if (!CheckTextureFormat(D3DFMT_P8))
+                        f = flags & 0xdf00;
+                    else if (gTextureCapsByte & 0x80)
+                        f |= 0x500;
+                    else
+                        f |= 0x600;
+                    if (f & 0x2000)
+                        return f;
+                }
                 if (CheckTextureFormat(D3DFMT_A8R8G8B8))
-                    return f;
-                goto not8888;
-            case 0x600:
-                if (CheckTextureFormat(D3DFMT_X8R8G8B8))
-                    return f;
-                break;
-            case 0x300:
-                if (CheckTextureFormat(D3DFMT_A4R4G4B4))
-                    return f;
-                f &= ~0x200u;
-                return f | 0x100;
-            case 0x400:
-                if (CheckTextureFormat((D3DFORMAT)0x32))
-                    return f;
-                f &= ~0x400u;
-                if (CheckTextureFormat(D3DFMT_X8R8G8B8))
-                    return f | 0x16; // sic: 0x16 is the D3D format, not a raster format
-                return f | 0x200;
-            default:
-                return f;
+                    return f | 0x500;
+                goto try4444;
             }
-        } else {
-            if (CheckTextureFormat(D3DFMT_P8)) {
-                if ((f & 0xf00) != 0x500)
-                    return f;
-                if (gTextureCapsByte & 0x80)
-                    return f;
-            }
-            unsigned g = f & ~0x2000u;
-            if ((f & 0xf00) != 0x600) {
+            if (f & 0x4000)
+                f = (flags & 0xbf00) | 0x2000;
+            if (!(f & 0x2000)) {
+                switch (f & 0xf00) {
+                    case 0x500:
+                        if (CheckTextureFormat(D3DFMT_A8R8G8B8))
+                            return f;
+                        goto not8888;
+                    case 0x600:
+                        if (CheckTextureFormat(D3DFMT_X8R8G8B8))
+                            return f;
+                        break;
+                    case 0x300:
+                        if (CheckTextureFormat(D3DFMT_A4R4G4B4))
+                            return f;
+                        f &= ~0x200u;
+                        return f | 0x100;
+                    case 0x400:
+                        if (CheckTextureFormat((D3DFORMAT)0x32))
+                            return f;
+                        f &= ~0x400u;
+                        if (CheckTextureFormat(D3DFMT_X8R8G8B8))
+                            return f | 0x16; // sic: 0x16 is the D3D format, not a raster format
+                        return f | 0x200;
+                    default:
+                        return f;
+                }
+            } else {
+                if (CheckTextureFormat(D3DFMT_P8)) {
+                    if ((f & 0xf00) != 0x500)
+                        return f;
+                    if (gTextureCapsByte & 0x80)
+                        return f;
+                }
+                unsigned g = f & ~0x2000u;
+                if ((f & 0xf00) != 0x600) {
+                    f = g;
+                    if (gDisplayDepth > 16 && CheckTextureFormat(D3DFMT_A8R8G8B8))
+                        return g | 0x500;
+                    goto not8888;
+                }
                 f = g;
-                if (gDisplayDepth > 16 && CheckTextureFormat(D3DFMT_A8R8G8B8))
-                    return g | 0x500;
-                goto not8888;
+                if (gDisplayDepth > 16 && CheckTextureFormat(D3DFMT_X8R8G8B8))
+                    return g | 0x600;
             }
-            f = g;
-            if (gDisplayDepth > 16 && CheckTextureFormat(D3DFMT_X8R8G8B8))
-                return g | 0x600;
-        }
-        f &= ~0x400u;
-        return f | 0x200;
-    not8888:
-        f &= ~0x500u;
-    try4444:
-        if (CheckTextureFormat(D3DFMT_A4R4G4B4))
-            return f | 0x300;
-        return f | 0x100;
-    case 1:
-        if (!(flags & 0xf00)) {
-            if (gZBufferDepth == 16)
-                return 0x700;
-            if (gZBufferDepth == 32)
-                f = 0x900;
-        }
-        break;
-    case 2:
-        if (!(flags & 0xf00))
-            return *(unsigned short*)&gDisplayFormatInfo[gDisplayFormat][2];
-        break;
-    case 5: {
-        unsigned sel = flags & 0xf00;
-        if (!sel) {
-            if (gZBufferDepth != 16 && CheckRenderTargetFormat(D3DFMT_X8R8G8B8))
-                return f | 0x600;
             f &= ~0x400u;
             return f | 0x200;
-        }
-        if (gZBufferDepth == 16) {
-            if (gFormatTable[(f >> 8) & 0xf].depth == 32) {
-                if (sel == 0x500)
-                    f = (flags & 0xfb00) | 0x300;
-                else if (sel == 0x600)
-                    f = (flags & 0xfb00) | 0x200;
-                else
-                    f = 0x200;
+        not8888:
+            f &= ~0x500u;
+        try4444:
+            if (CheckTextureFormat(D3DFMT_A4R4G4B4))
+                return f | 0x300;
+            return f | 0x100;
+        case 1:
+            if (!(flags & 0xf00)) {
+                if (gZBufferDepth == 16)
+                    return 0x700;
+                if (gZBufferDepth == 32)
+                    f = 0x900;
             }
-            if ((f & 0xf00) == 0x300 && !CheckRenderTargetFormat(D3DFMT_A4R4G4B4))
-                f = (f & ~0x200u) | 0x100;
-            if ((f & 0xf00) != 0x100)
+            break;
+        case 2:
+            if (!(flags & 0xf00))
+                return *(unsigned short*)&gDisplayFormatInfo[gDisplayFormat][2];
+            break;
+        case 5: {
+            unsigned sel = flags & 0xf00;
+            if (!sel) {
+                if (gZBufferDepth != 16 && CheckRenderTargetFormat(D3DFMT_X8R8G8B8))
+                    return f | 0x600;
+                f &= ~0x400u;
+                return f | 0x200;
+            }
+            if (gZBufferDepth == 16) {
+                if (gFormatTable[(f >> 8) & 0xf].depth == 32) {
+                    if (sel == 0x500)
+                        f = (flags & 0xfb00) | 0x300;
+                    else if (sel == 0x600)
+                        f = (flags & 0xfb00) | 0x200;
+                    else
+                        f = 0x200;
+                }
+                if ((f & 0xf00) == 0x300 && !CheckRenderTargetFormat(D3DFMT_A4R4G4B4))
+                    f = (f & ~0x200u) | 0x100;
+                if ((f & 0xf00) != 0x100)
+                    return f;
+                if (CheckRenderTargetFormat(D3DFMT_A1R5G5B5))
+                    return f;
+                return (f & ~0x100u) | 0x200;
+            }
+            if (gFormatTable[(f >> 8) & 0xf].depth == 16) {
+                if (sel == 0x300)
+                    f = (flags & 0xfd00) | 0x500;
+                else if (sel == 0x100)
+                    f |= 0x500;
+                else if (sel == 0x200)
+                    f |= 0x600;
+                else
+                    f = 0x600;
+            }
+            if ((f & 0xf00) != 0x500)
                 return f;
-            if (CheckRenderTargetFormat(D3DFMT_A1R5G5B5))
+            if (CheckRenderTargetFormat(D3DFMT_A8R8G8B8))
                 return f;
-            return (f & ~0x100u) | 0x200;
+            return (f & ~0x100u) | 0x600;
         }
-        if (gFormatTable[(f >> 8) & 0xf].depth == 16) {
-            if (sel == 0x300)
-                f = (flags & 0xfd00) | 0x500;
-            else if (sel == 0x100)
-                f |= 0x500;
-            else if (sel == 0x200)
-                f |= 0x600;
-            else
-                f = 0x600;
-        }
-        if ((f & 0xf00) != 0x500)
-            return f;
-        if (CheckRenderTargetFormat(D3DFMT_A8R8G8B8))
-            return f;
-        return (f & ~0x100u) | 0x600;
-    }
     }
     return f;
 }
@@ -2054,11 +2090,11 @@ fail:
     return 0;
 }
 
-void* RwImageCreate_4d7(int w, int h, int depth);                // 0x836f30 (RenderWare)
-void  RwImageAllocatePixels_4d7(void* image);                    // 0x836ff0 (RenderWare)
-void  RwImageSetFromRaster_4d7(void* image, CRaster* r, int a); // 0x833ac0 (RenderWare)
-void  RwRasterSetFromImage_4d7(CRaster* r, void* image, int a); // 0x834a30 (RenderWare)
-void  RwImageDestroy_4d7(void* image);                           // 0x836f90 (RenderWare)
+void* RwImageCreate_4d7(int w, int h, int depth);              // 0x836f30 (RenderWare)
+void RwImageAllocatePixels_4d7(void* image);                   // 0x836ff0 (RenderWare)
+void RwImageSetFromRaster_4d7(void* image, CRaster* r, int a); // 0x833ac0 (RenderWare)
+void RwRasterSetFromImage_4d7(CRaster* r, void* image, int a); // 0x834a30 (RenderWare)
+void RwImageDestroy_4d7(void* image);                          // 0x836f90 (RenderWare)
 // Re-creates the raster as a mipmapped texture in a format the device supports, keeping its pixels
 // (through a 32-bit image).
 // 0x4d73b0
@@ -2144,8 +2180,8 @@ doneCube:
     return 1;
 }
 
-int  RwStreamWriteChunkHeader_4d7(void* stream, int type, int size, int version, int build); // 0x821a80 (RenderWare)
-int  RwStreamWrite_4d7(void* stream, const void* buf, unsigned len);                       // 0x821340 (RenderWare)
+int RwStreamWriteChunkHeader_4d7(void* stream, int type, int size, int version, int build); // 0x821a80 (RenderWare)
+int RwStreamWrite_4d7(void* stream, const void* buf, unsigned len);                         // 0x821340 (RenderWare)
 unsigned char RwRasterGetNumLevels_4d7(CRaster* r);                                         // 0x82f9b0 (RenderWare)
 // Writes one native texture (the reverse of NativeTextureRead 0x4d7960): headers with the texture's
 // filter mode and names (+0x10, +0x30), palette, then every level of every face.

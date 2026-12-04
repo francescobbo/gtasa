@@ -4,6 +4,6 @@
 class CUnk_636e90 {
 public:
     void Func_636e90(int slot, char* path); // 0x636e90 path = "<save prefix><slot + 1>.b" (this unused)
-    void Func_636f30(); // 0x636f30 scans the eight save files (this unused)
-    int field_0; // +0x0 error code
+    void Func_636f30();                     // 0x636f30 scans the eight save files (this unused)
+    int field_0;                            // +0x0 error code
 };

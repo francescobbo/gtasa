@@ -13,7 +13,7 @@
 #include "events/EventClasses.h"
 
 int GetAnimBlockIndex(const char* name); // 0x4ddac0
-extern unsigned gTimeMs_6b2;                 // 0xc0fd40 (previous frame time)
+extern unsigned gTimeMs_6b2;             // 0xc0fd40 (previous frame time)
 // 0x6b23a0
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
     field_14 = 0.0f;
@@ -30,9 +30,9 @@ int CTaskSimplePlayerOnFoot::GetTaskType() { return 0; }
 #include "tasks/TaskPlaceholders.h"
 #include "Event.h"
 #include <math.h>
-extern float g_8a2444; // 0x8a2444
+extern float g_8a2444;         // 0x8a2444
 void Func_775fa0(int pedType); // 0x775fa0
-extern CCamera gCamera_6b2; // 0xbfc448
+extern CCamera gCamera_6b2;    // 0xbfc448
 // the ped's task manager (intelligence + 4): the secondary task in a slot
 struct CTaskManagerView_6b2 {
     int GetTaskSecondary(int slot); // 0x6ad9d0
@@ -50,47 +50,47 @@ struct CAnimGroupView_6b5 {
     char pad[0x14];
 };
 extern CAnimGroupView_6b5* g_bc612c; // 0xbc612c the anim groups
-extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos;  // 0xc0c750
 struct CTaskManagerView_6b5 {
-    CTask* Func_6ad8d0(); // 0x6ad8d0 the first primary task
+    CTask* Func_6ad8d0();                             // 0x6ad8d0 the first primary task
     void Func_6add10(CTask* t, int slot, int unused); // 0x6add10 SetTask
 };
-CWeaponInfo* Func_7771e0(int type, int skill); // 0x7771e0 the weapon info
+CWeaponInfo* Func_7771e0(int type, int skill);                                    // 0x7771e0 the weapon info
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-float LimitAngle(float a);                                // 0x54ca40 limit the angle
-bool Func_444bb0(CPed* ped, CVector dir, float f);         // 0x444bb0
-bool Func_6c0940(CPed* ped);                               // 0x6c0940
-extern float g_bfc598;  // 0xbfc598 camera orientation
-extern float gTimeStep;  // 0xc0fd50 time step
-extern float g_8a1dcc;  // 0x8a1dcc
-extern unsigned char gActiveCam; // 0xbfc4a1 the active camera
-extern char g_bfc5c8[]; // 0xbfc5c8 camera mode (short), 0x238 per camera
+float LimitAngle(float a);                                                        // 0x54ca40 limit the angle
+bool Func_444bb0(CPed* ped, CVector dir, float f);                                // 0x444bb0
+bool Func_6c0940(CPed* ped);                                                      // 0x6c0940
+extern float g_bfc598;                                                            // 0xbfc598 camera orientation
+extern float gTimeStep;                                                           // 0xc0fd50 time step
+extern float g_8a1dcc;                                                            // 0x8a1dcc
+extern unsigned char gActiveCam;                                                  // 0xbfc4a1 the active camera
+extern char g_bfc5c8[];                                                           // 0xbfc5c8 camera mode (short), 0x238 per camera
 // anim blocks (0x20 each from 0xbd4b90): +0x10 loaded, +0x14 first anim, +0x18 count
 struct CAnimBlock_6b3 {
     char pad_0[0x10];
-    char loaded;  // +0x10
+    char loaded; // +0x10
     char pad_11[3];
-    int first;    // +0x14
-    int count;    // +0x18
+    int first; // +0x14
+    int count; // +0x18
     int pad_1c;
 };
-extern CAnimBlock_6b3 gAnimBlocks[]; // 0xbd4b90
+extern CAnimBlock_6b3 gAnimBlocks[];      // 0xbd4b90
 extern char gAnimations[][0x18];          // 0xbc6130 the anim hierarchies
-extern int gPlayers;    // 0xc100d0
-extern int g_c10260;    // 0xc10260
-extern char g_bfc485;   // 0xbfc485
-extern int g_949288;    // 0x949288 the last idle anim
-extern int g_ca6d64;    // 0xca6d64 time of the last idle anim
-extern float g_8a3ed4;  // 0x8a3ed4
-extern float g_8a251c;  // 0x8a251c
-extern float g_8a23c4;  // 0x8a23c4
-extern unsigned g_c0fd74; // 0xc0fd74
-CUnk_4d8050* Func_4dbc50(void* clump);      // 0x4dbc50 the clump's first anim
-CUnk_4d8050* GetNextAnim(CUnk_4d8050* a);   // 0x4e09e0 the next one
-void SetModelIsDeletable(int id);                  // 0x40a060
-void RequestModel(int id, int flags);       // 0x408b00
-int RandomRange(int lo, int hi);           // 0x407320 random int in [lo, hi)
-float GetStatValue(unsigned short stat);    // 0x56f540
+extern int gPlayers;                      // 0xc100d0
+extern int g_c10260;                      // 0xc10260
+extern char g_bfc485;                     // 0xbfc485
+extern int g_949288;                      // 0x949288 the last idle anim
+extern int g_ca6d64;                      // 0xca6d64 time of the last idle anim
+extern float g_8a3ed4;                    // 0x8a3ed4
+extern float g_8a251c;                    // 0x8a251c
+extern float g_8a23c4;                    // 0x8a23c4
+extern unsigned g_c0fd74;                 // 0xc0fd74
+CUnk_4d8050* Func_4dbc50(void* clump);    // 0x4dbc50 the clump's first anim
+CUnk_4d8050* GetNextAnim(CUnk_4d8050* a); // 0x4e09e0 the next one
+void SetModelIsDeletable(int id);         // 0x40a060
+void RequestModel(int id, int flags);     // 0x408b00
+int RandomRange(int lo, int hi);          // 0x407320 random int in [lo, hi)
+float GetStatValue(unsigned short stat);  // 0x56f540
 
 static inline CTask* Secondary_6b2(CPed* ped) {
     return (CTask*)((CTaskManagerView_6b2*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
@@ -153,60 +153,67 @@ tail:
 }
 
 // ---- for 0x6b2610 (the player's weapon handling on foot)
-extern CCamera gCamera_6b26; // 0xbfc448
+extern CCamera gCamera_6b26;                        // 0xbfc448
 CWeaponInfo* Func_7771e0_6b26(int type, int skill); // 0x7771e0 the weapon info
 struct CTaskMgrView_6b26 {
-    CTask* GetTaskSecondary(int slot);                   // 0x6ad9d0 secondary task
-    void Func_6add10(CTask* t, int slot, int a);    // 0x6add10 primary
-    void Func_6adda0(CTask* t, int slot);           // 0x6adda0 secondary
+    CTask* GetTaskSecondary(int slot);           // 0x6ad9d0 secondary task
+    void Func_6add10(CTask* t, int slot, int a); // 0x6add10 primary
+    void Func_6adda0(CTask* t, int slot);        // 0x6adda0 secondary
 };
 struct CIntelView_6b26 {
-    CTask* Func_61d2d0();   // 0x61d2d0
-    CTask* Func_61d310();   // 0x61d310
-    CTask* Func_61d350();   // 0x61d350
-    CTask* Func_61d440(char a); // 0x61d440
+    CTask* Func_61d2d0();                 // 0x61d2d0
+    CTask* Func_61d310();                 // 0x61d310
+    CTask* Func_61d350();                 // 0x61d350
+    CTask* Func_61d440(char a);           // 0x61d440
     bool Func_61e200(CEntity* e, bool b); // 0x61e200
-    bool Func_61cfb0(CVector* p);    // 0x61cfb0
-    CTask* Func_4c1580();            // 0x4c1580
+    bool Func_61cfb0(CVector* p);         // 0x61cfb0
+    CTask* Func_4c1580();                 // 0x4c1580
 };
 struct CDamageCalc_6b26 {
     void* Func_4b4bf0(CPed* ped, float dmg, int weapon, int piece, char b); // 0x4b4bf0 ctor
     void Func_4bdb30(CEntity* target, void* resp, bool b);                  // 0x4bdb30
 };
-void Func_4b4c20();         // 0x4b4c20 the calculator's (empty) dtor
+void Func_4b4c20(); // 0x4b4c20 the calculator's (empty) dtor
 struct CEventDamageRaw_6b26 {
     void* Func_4b5070(CPed* ped, unsigned time, int weapon, int piece, char a, char b, char c); // 0x4b5070 CEventDamage ctor
-    void Func_4b5190();            // 0x4b5190 dtor
-    bool Func_4bb140(CEntity* e);  // 0x4bb140
+    void Func_4b5190();                                                                         // 0x4b5190 dtor
+    bool Func_4bb140(CEntity* e);                                                               // 0x4bb140
 };
 struct CEventGunAimedAtRaw_6b26 {
-    void* Func_4b7f60(CPed* ped);  // 0x4b7f60 CEventGunAimedAt ctor
-    void Func_4b8010();            // 0x4b8010 dtor
+    void* Func_4b7f60(CPed* ped); // 0x4b7f60 CEventGunAimedAt ctor
+    void Func_4b8010();           // 0x4b8010 dtor
 };
-struct CAEPedWeaponAudioEntity_6b26 { void Func_4f1c70(int a); }; // 0x4f1c70
-struct CEventGroupView_6b26 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
-void* EventNew(unsigned size);   // 0x4bd3d0 the event pool
-extern CIkMgr gIkMgr; // 0xca21e0
-void Func_775fa0_6b26(int pedType);          // 0x775fa0
-void* Func_4e07c0_6b26(void* clump, int id); // 0x4e07c0 the clump's association
+struct CAEPedWeaponAudioEntity_6b26 {
+    void Func_4f1c70(int a);
+}; // 0x4f1c70
+struct CEventGroupView_6b26 {
+    CEvent* Add(CEvent* e, int b);
+}; // 0x4b2b30
+void* EventNew(unsigned size);                                       // 0x4bd3d0 the event pool
+extern CIkMgr gIkMgr;                                                // 0xca21e0
+void Func_775fa0_6b26(int pedType);                                  // 0x775fa0
+void* Func_4e07c0_6b26(void* clump, int id);                         // 0x4e07c0 the clump's association
 void* Func_4de870_6b26(void* clump, int group, int id, float delta); // 0x4de870 blend
-void* Func_4dbc50_6b26(void* clump);         // 0x4dbc50
-bool Func_63dd30(CPed* ped, CEntity* target); // 0x63dd30
-int  Func_444000();                       // 0x444000
-bool Func_6269c0(CEntity* e);                 // 0x6269c0
-bool Func_54d790();                           // 0x54d790
-void ReportCrime(int a, CEntity* b, CEntity* c); // 0x541920
-CVector* Func_5b3320_6b26(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
+void* Func_4dbc50_6b26(void* clump);                                 // 0x4dbc50
+bool Func_63dd30(CPed* ped, CEntity* target);                        // 0x63dd30
+int Func_444000();                                                   // 0x444000
+bool Func_6269c0(CEntity* e);                                        // 0x6269c0
+bool Func_54d790();                                                  // 0x54d790
+void ReportCrime(int a, CEntity* b, CEntity* c);                     // 0x541920
+CVector* Func_5b3320_6b26(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
 #include "PedGroup.h"
-extern char g_bfc063; // 0xbfc063
-extern char g_bfc468; // 0xbfc468
-extern unsigned g_c0fd40_6b26; // 0xc0fd40
-extern unsigned g_c0fd74_6b26; // 0xc0fd74
-extern char g_949286; // 0x949286
+extern char g_bfc063;            // 0xbfc063
+extern char g_bfc468;            // 0xbfc468
+extern unsigned g_c0fd40_6b26;   // 0xc0fd40
+extern unsigned g_c0fd74_6b26;   // 0xc0fd74
+extern char g_949286;            // 0x949286
 extern unsigned char gActiveCam; // 0xbfc4a1 the active camera
-extern char g_bfc5c8_6b26[]; // 0xbfc5c8 the cameras (0x238 each): mode (short), +0x184 / +0x188 a direction
-extern float g_94d9b8; // 0x94d9b8
-struct CAnimGroup_6b26 { char* entry; char pad[0x10]; }; // 0x14; entry +0x10: loaded
+extern char g_bfc5c8_6b26[];     // 0xbfc5c8 the cameras (0x238 each): mode (short), +0x184 / +0x188 a direction
+extern float g_94d9b8;           // 0x94d9b8
+struct CAnimGroup_6b26 {
+    char* entry;
+    char pad[0x10];
+}; // 0x14; entry +0x10: loaded
 extern CAnimGroup_6b26* g_bc612c_6b26; // 0xbc612c
 
 static inline CVector* PosOf_6b26(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -288,9 +295,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                 tgt = (CEntity*)ped->field_79c;
             }
         }
-        if (tgt && pad->Func_5510a0() && pd->m_fMoveBlendRatio < (double)1.9f && ped->field_534 != 7 && !tm->GetTaskSecondary(0)
-            && info->animGroup && g_bc612c_6b26[info->animGroup].entry && g_bc612c_6b26[info->animGroup].entry[0x10]
-            && intel->Func_61e200(tgt, 0)) {
+        if (tgt && pad->Func_5510a0() && pd->m_fMoveBlendRatio < (double)1.9f && ped->field_534 != 7 && !tm->GetTaskSecondary(0) && info->animGroup && g_bc612c_6b26[info->animGroup].entry && g_bc612c_6b26[info->animGroup].entry[0x10] && intel->Func_61e200(tgt, 0)) {
             if ((ped->field_46c & 0x4000000) && intel->Func_61d440(1) && ((CTaskSimpleDuck*)intel->Func_61d440(1))->Func_63bc20())
                 assoc = Func_4dbc50_6b26(ped->m_rwObject);
             else
@@ -315,8 +320,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                     char resp[0x20];
                     char ev[0x60];
                     ((CDamageCalc_6b26*)calc)->Func_4b4bf0(ped, 0.0f, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, 0);
-                    ((CEventDamageRaw_6b26*)ev)->Func_4b5070(ped, g_c0fd74_6b26, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, 0, 0,
-                                                             (char)((((CPed*)tgt)->field_46c >> 8) & 1));
+                    ((CEventDamageRaw_6b26*)ev)->Func_4b5070(ped, g_c0fd74_6b26, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, 0, 0, (char)((((CPed*)tgt)->field_46c >> 8) & 1));
                     if (((CEventDamageRaw_6b26*)ev)->Func_4bb140(tgt)) {
                         ((CDamageCalc_6b26*)calc)->Func_4bdb30(tgt, resp, 0);
                         ((CEventGroupView_6b26*)((char*)((CPed*)tgt)->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
@@ -388,83 +392,82 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
     if (ped->field_534 == 7 || ((char*)ped->m_playerData)[0x20] != ped->m_currentWeaponSlot)
         goto tail;
     switch (info->fireType) {
-    case 1:
-    case 3: {
-        char how = 2;
-        if (Func_63dd30(ped, (CEntity*)ped->field_71c)) {
-            how = 5;
-        } else if (ped->m_weapons[ped->m_currentWeaponSlot].state == 2) {
-            if (!pad->Func_5510a0() && !ped->field_71c && !(((char*)ped->m_playerData)[0x34] & 8))
-                goto tail;
-            how = 1;
-        }
-        if (!tm->GetTaskSecondary(0)) {
-            void* m = CTask::operator new(0x3c);
-            CVector z;
-            z.x = z.y = z.z = 0.0f;
-            CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_63d9a0((CEntity*)ped->field_71c, z, how, 1, 0) : 0;
-            tm->Func_6adda0(task, 0);
-            ped->m_playerData->m_fAttackButtonCounter = 0.0f;
-        } else if (tm->GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
-            tm->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
-        } else if (intel->Func_61d310()) {
-            ((CTaskSimpleUseGun*)((CTask*)tm->GetTaskSecondary(0)))->Func_63db60(ped, (CEntity*)ped->field_71c, how);
-        }
-        if (!pad->Func_5510a0()) {
-            if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0x2a)
-                ped->m_playerData->m_fLookPitch = -g_94d9b8;
-            else
-                ped->m_playerData->m_fLookPitch = 0.0f;
-        }
-        break;
-    }
-    case 2: {
-        CWeapon* cw = &ped->m_weapons[ped->m_currentWeaponSlot];
-        if (cw->type == 0x23 || cw->type == 0x24) {
-            char how = cw->state == 2 ? 1 : 2;
+        case 1:
+        case 3: {
+            char how = 2;
+            if (Func_63dd30(ped, (CEntity*)ped->field_71c)) {
+                how = 5;
+            } else if (ped->m_weapons[ped->m_currentWeaponSlot].state == 2) {
+                if (!pad->Func_5510a0() && !ped->field_71c && !(((char*)ped->m_playerData)[0x34] & 8))
+                    goto tail;
+                how = 1;
+            }
             if (!tm->GetTaskSecondary(0)) {
                 void* m = CTask::operator new(0x3c);
                 CVector z;
                 z.x = z.y = z.z = 0.0f;
                 CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_63d9a0((CEntity*)ped->field_71c, z, how, 1, 0) : 0;
                 tm->Func_6adda0(task, 0);
+                ped->m_playerData->m_fAttackButtonCounter = 0.0f;
             } else if (tm->GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
                 tm->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
             } else if (intel->Func_61d310()) {
                 ((CTaskSimpleUseGun*)((CTask*)tm->GetTaskSecondary(0)))->Func_63db60(ped, (CEntity*)ped->field_71c, how);
             }
+            if (!pad->Func_5510a0()) {
+                if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0x2a)
+                    ped->m_playerData->m_fLookPitch = -g_94d9b8;
+                else
+                    ped->m_playerData->m_fLookPitch = 0.0f;
+            }
             break;
         }
-        if (!tm->GetTaskSecondary(0) && pad->Func_550c60(ped)) {
-            void* m = CTask::operator new(0x24);
-            CVector z;
-            z.x = z.y = z.z = 0.0f;
-            CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_63f260(0, z) : 0;
-            tm->Func_6adda0(task, 0);
+        case 2: {
+            CWeapon* cw = &ped->m_weapons[ped->m_currentWeaponSlot];
+            if (cw->type == 0x23 || cw->type == 0x24) {
+                char how = cw->state == 2 ? 1 : 2;
+                if (!tm->GetTaskSecondary(0)) {
+                    void* m = CTask::operator new(0x3c);
+                    CVector z;
+                    z.x = z.y = z.z = 0.0f;
+                    CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_63d9a0((CEntity*)ped->field_71c, z, how, 1, 0) : 0;
+                    tm->Func_6adda0(task, 0);
+                } else if (tm->GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
+                    tm->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
+                } else if (intel->Func_61d310()) {
+                    ((CTaskSimpleUseGun*)((CTask*)tm->GetTaskSecondary(0)))->Func_63db60(ped, (CEntity*)ped->field_71c, how);
+                }
+                break;
+            }
+            if (!tm->GetTaskSecondary(0) && pad->Func_550c60(ped)) {
+                void* m = CTask::operator new(0x24);
+                CVector z;
+                z.x = z.y = z.z = 0.0f;
+                CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_63f260(0, z) : 0;
+                tm->Func_6adda0(task, 0);
+                break;
+            }
+            if (tm->GetTaskSecondary(0) && tm->GetTaskSecondary(0)->GetTaskType() != 0x3fa) {
+                tm->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
+                break;
+            }
+            if (intel->Func_61d350()) {
+                CTask* t = (CTask*)tm->GetTaskSecondary(0);
+                ((CTaskSimpleThrowProjectile*)t)->Func_63f430(pad->Func_550c60(ped), 0, 0);
+            }
             break;
         }
-        if (tm->GetTaskSecondary(0) && tm->GetTaskSecondary(0)->GetTaskType() != 0x3fa) {
-            tm->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
+        case 4:
+            if (*(short*)(g_bfc5c8_6b26 + gActiveCam * 0x238) == 0x2e && g_c0fd74_6b26 > (unsigned)ped->m_weapons[ped->m_currentWeaponSlot].field_10) {
+                CVector v;
+                v.x = 0.0f;
+                v.y = 0.0f;
+                v.z = 0.6f;
+                CVector out;
+                v = *Func_5b3320_6b26(&out, ped->m_matrix, &v);
+                ((CWeapon*)&ped->m_weapons[ped->m_currentWeaponSlot])->Func_775590(ped, &v, 0, 0, 0, 0);
+            }
             break;
-        }
-        if (intel->Func_61d350()) {
-            CTask* t = (CTask*)tm->GetTaskSecondary(0);
-            ((CTaskSimpleThrowProjectile*)t)->Func_63f430(pad->Func_550c60(ped), 0, 0);
-        }
-        break;
-    }
-    case 4:
-        if (*(short*)(g_bfc5c8_6b26 + gActiveCam * 0x238) == 0x2e
-            && g_c0fd74_6b26 > (unsigned)ped->m_weapons[ped->m_currentWeaponSlot].field_10) {
-            CVector v;
-            v.x = 0.0f;
-            v.y = 0.0f;
-            v.z = 0.6f;
-            CVector out;
-            v = *Func_5b3320_6b26(&out, ped->m_matrix, &v);
-            ((CWeapon*)&ped->m_weapons[ped->m_currentWeaponSlot])->Func_775590(ped, &v, 0, 0, 0, 0);
-        }
-        break;
     }
 tail:
     // the reload / crouch anim
@@ -472,8 +475,7 @@ tail:
         if (intel->Func_61d310()) {
             ((CTaskSimpleUseGun*)((CTask*)tm->GetTaskSecondary(0)))->Func_63db60(ped, (CEntity*)ped->field_71c, 4);
         } else if (ped->field_46c & 0x4000000) {
-            if (info->Func_6b2350() && g_949286 && intel->Func_61d440(1) && !((CTaskSimpleDuck*)intel->Func_61d440(1))->Func_63bc20()
-                && !Func_4e07c0_6b26(ped->m_rwObject, info->Func_6b2350()))
+            if (info->Func_6b2350() && g_949286 && intel->Func_61d440(1) && !((CTaskSimpleDuck*)intel->Func_61d440(1))->Func_63bc20() && !Func_4e07c0_6b26(ped->m_rwObject, info->Func_6b2350()))
                 Func_4de870_6b26(ped->m_rwObject, info->animGroup, info->Func_6b2350(), 4.0f);
         } else {
             int id = ((info->flags >> 12) & 1) ? 0xe2 : 0;
@@ -482,8 +484,7 @@ tail:
         }
     }
     CPlayerPedData* pdat = ped->m_playerData;
-    if (pad->Func_5510a0() && ((char*)pdat)[0x20] == ped->m_currentWeaponSlot && (ped->field_534 != 7 || info->fireType == 0)
-        && !gCamera_6b26.Func_518770()) {
+    if (pad->Func_5510a0() && ((char*)pdat)[0x20] == ped->m_currentWeaponSlot && (ped->field_534 != 7 || info->fireType == 0) && !gCamera_6b26.Func_518770()) {
         bool aimFlag = info->flags & 1;
         if (aimFlag && !(((char*)pdat)[0x34] & 8)) {
             if (!ped->field_71c) {
@@ -508,8 +509,7 @@ tail:
                         drop = true;
                     } else if (((CPed*)ped)->ShouldDropTarget((CEntity*)ped->field_71c, &ped->m_weapons[ped->m_currentWeaponSlot])) {
                         drop = true;
-                    } else if (!(ped->field_46c & 0x40)
-                               && !(Func_7771e0_6b26(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill())->flags & 1)) {
+                    } else if (!(ped->field_46c & 0x40) && !(Func_7771e0_6b26(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill())->flags & 1)) {
                         drop = true;
                     }
                 }
@@ -524,8 +524,7 @@ tail:
                         ((CPed*)ped)->SwitchTarget((CEntity*)ped->field_71c, 0);
                 }
                 CPed* tp = (CPed*)ped->field_71c;
-                if (Func_7771e0_6b26(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType == 1 && tp && tp->m_type == 3
-                    && ((CIntelView_6b26*)tp->m_intelligence)->Func_61cfb0(PosOf_6b26(ped))) {
+                if (Func_7771e0_6b26(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType == 1 && tp && tp->m_type == 3 && ((CIntelView_6b26*)tp->m_intelligence)->Func_61cfb0(PosOf_6b26(ped))) {
                     CTask* tt = ((CIntelView_6b26*)tp->m_intelligence)->Func_4c1580();
                     if (!tt || tt->GetTaskType() != 0x259) {
                         if (ped->m_weapons[ped->m_currentWeaponSlot].type != 0x17)
@@ -592,8 +591,7 @@ tail:
             goto new_aim;
         goto aim_update;
     }
-    if ((pad->Func_5510a0() || ped->m_attachedTo) && ((char*)ped->m_playerData)[0x20] == ped->m_currentWeaponSlot && ped->field_534 != 7
-        && gCamera_6b26.Func_518770()) {
+    if ((pad->Func_5510a0() || ped->m_attachedTo) && ((char*)ped->m_playerData)[0x20] == ped->m_currentWeaponSlot && ped->field_534 != 7 && gCamera_6b26.Func_518770()) {
         if (!tm->GetTaskSecondary(0)) {
         new_aim:
             void* m = CTask::operator new(0x3c);
@@ -613,8 +611,7 @@ tail:
     if (intel->Func_61d310()) {
         bool moved = false;
         if (!pad->Func_550b90(0)) {
-            if ((double)pad->Func_550700() > 50.0 || (double)pad->Func_550700() < -50.0 || (double)pad->Func_550650() > 50.0
-                || (double)pad->Func_550650() < -50.0)
+            if ((double)pad->Func_550700() > 50.0 || (double)pad->Func_550700() < -50.0 || (double)pad->Func_550650() > 50.0 || (double)pad->Func_550650() < -50.0)
                 moved = true;
         }
         if (moved)
@@ -678,9 +675,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     CPad* pad = ((CPed*)ped)->GetPad();
     if (gPlayers && g_c10260)
         return;
-    if (g_bfc485 || (ped->field_46c & 0x4000000) || (ped->field_478 & 2)
-        || ((CPedIntelligenceView_6b3*)ped->m_intelligence)->Func_61d390(0) || pad->field_10e
-        || ped->field_534 > 1 || (ped->m_animGroup != 0x36 && ped->m_animGroup != 0x37 && ped->m_animGroup != 0x38))
+    if (g_bfc485 || (ped->field_46c & 0x4000000) || (ped->field_478 & 2) || ((CPedIntelligenceView_6b3*)ped->m_intelligence)->Func_61d390(0) || pad->field_10e || ped->field_534 > 1 || (ped->m_animGroup != 0x36 && ped->m_animGroup != 0x37 && ped->m_animGroup != 0x38))
         pad->Func_54fce0();
     CAnimBlock_6b3* block = &gAnimBlocks[field_8];
     int anims[8];
@@ -707,7 +702,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     if (!block->loaded)
         return;
     for (CUnk_4d8050* a = Func_4dbc50(ped->m_rwObject); a; a = GetNextAnim(a)) {
-        int i = ((*(char **)&a->field_14) - gAnimations[0]) / 0x18;
+        int i = ((*(char**)&a->field_14) - gAnimations[0]) / 0x18;
         if (i >= block->first && i < block->count + block->first)
             return;
     }
@@ -729,11 +724,14 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
 
 // the walk control from the stick (move blend, heading from the camera), sprint/jump states
 // draft decls for 0x6b4150 / 0x6b4900 / 0x6b4c50 (placed above the functions)
-extern double g_8a1db0; // 0x8a1db0 stick scale
-extern float g_8ae548; // 0x8ae548 frame scale
-bool Func_444dd0(CPed* ped);  // 0x444dd0
-struct CPadView_6b4 { unsigned short Func_551810(CPed* ped); unsigned short Func_551860(CPed* ped); }; // 0x551810 / 0x551860 (this = pad)
-unsigned Func_41cbe0();       // 0x41cbe0
+extern double g_8a1db0;      // 0x8a1db0 stick scale
+extern float g_8ae548;       // 0x8ae548 frame scale
+bool Func_444dd0(CPed* ped); // 0x444dd0
+struct CPadView_6b4 {
+    unsigned short Func_551810(CPed* ped);
+    unsigned short Func_551860(CPed* ped);
+}; // 0x551810 / 0x551860 (this = pad)
+unsigned Func_41cbe0(); // 0x41cbe0
 // draft (not matched): ground move from the stick while a primary task (0x61d2d0) is active
 // shape follows ./decomp of 0x6b4150; the exact float ops are not verified
 // 0x6b4150
@@ -748,7 +746,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4150(void* p) {
     float sy = g_8a1db0 * (float)pad->Func_550700();
     float maxStep = gTimeStep * g_8ae548;
     float mag = sqrtf(sx * sx + sy * sy);
-    float* mtx = (*(float **)&ped->m_matrix); // placeholder: the ped's matrix (rows at 0, 4)
+    float* mtx = (*(float**)&ped->m_matrix); // placeholder: the ped's matrix (rows at 0, 4)
     CPlayerPedData* pd = ped->m_playerData;
     bool active = ped->field_71c != 0 || (g_bfc063 && pad->Func_5510a0());
     float dirX = sx, dirY = sy;
@@ -822,7 +820,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4900(void* p) {
                 dx = 0.0f;
                 dy = -mag;
             } else {
-                float* mtx = (*(float **)&ped->m_matrix);
+                float* mtx = (*(float**)&ped->m_matrix);
                 dx = mag * (c * mtx[1] - s * mtx[0] + mtx[2] * 0.0f);
                 dy = -mag * (mtx[6] * 0.0f + mtx[5] * c - mtx[4] * s);
             }
@@ -924,8 +922,7 @@ weapon:
             CPedIntelligenceView_6b3* in = (CPedIntelligenceView_6b3*)ped->m_intelligence;
             if (!in->Func_61d390(0) || !*(int*)((char*)in->Func_61d390(0) + 0x38)) {
                 CAnimGroupView_6b5* g = &g_bc612c[ped->m_animGroup];
-                if (!((char*)ped->m_playerData)[0x84] && !gSurfaceInfos.Func_577010(((unsigned char*)ped)[0xba])
-                    && *(int*)(g->Func_4d8190(1) + 0x10) != *(int*)(g->Func_4d8190(2) + 0x10)) {
+                if (!((char*)ped->m_playerData)[0x84] && !gSurfaceInfos.Func_577010(((unsigned char*)ped)[0xba]) && *(int*)(g->Func_4d8190(1) + 0x10) != *(int*)(g->Func_4d8190(2) + 0x10)) {
                     if (((CPlayerPed*)ped)->Func_6272f0(0) >= g_8a1dcc)
                         ped->field_534 = 7;
                 } else if (pad->Func_5511d0()) {
@@ -944,8 +941,7 @@ weapon:
     } else if (noJump) {
         goto idle;
     }
-    if (!(ped->field_46c & 0x200) && !((Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)
-        && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->m_attachedTo) {
+    if (!(ped->field_46c & 0x200) && !((Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1) && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->m_attachedTo) {
         unsigned short mode = *(unsigned short*)(g_bfc5c8 + gActiveCam * 0x238);
         if (mode != 7 && mode != 8 && mode != 0x33 && mode != 0x22 && mode != 0x2d && mode != 0x2e) {
             ((CPlayerPed*)ped)->ClearWeaponTarget();
@@ -978,8 +974,7 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(void* p) {
         Func_6b4c50(ped);
     else if (in->Func_61d2d0() && !b)
         Func_6b4150(ped);
-    else if (in->Func_61d310() && *(int*)(in->Func_61d310() + 0x30)
-             && !((*(unsigned*)(*(char**)(in->Func_61d310() + 0x30) + 0x18) >> 1) & 1))
+    else if (in->Func_61d310() && *(int*)(in->Func_61d310() + 0x30) && !((*(unsigned*)(*(char**)(in->Func_61d310() + 0x30) + 0x18) >> 1) & 1))
         Func_6b4900(ped);
     else
         Func_6b50f0(ped, 0);

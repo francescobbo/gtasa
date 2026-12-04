@@ -24,38 +24,38 @@
 #include "RwGlobals.h"
 
 // Unit 0x738350-0x73b280 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): lights.
-extern char  gPointLights_cd21e0[][0x70];   // 0xcd21e0 (to 0xcd3590)
-extern float gLightCentres_cd20c8[10];      // 0xcd20c8
-extern float gLc_94d078; // 0x94d078
-extern float gLc_94d07c; // 0x94d07c
-extern float gLc_94d080; // 0x94d080
-extern float gLc_94d084; // 0x94d084
-extern float gLc_94d088; // 0x94d088
-extern float gLc_94d08c; // 0x94d08c
-extern float gLc_94d090; // 0x94d090
-extern float gLc_94d094; // 0x94d094
-extern float gLc_94d098; // 0x94d098
-extern float gLc_94d09c; // 0x94d09c
-extern float gLc_94d0a0; // 0x94d0a0
-extern float gLc_94d0a4; // 0x94d0a4
-extern float gLc_94d0a8; // 0x94d0a8
-extern float gLc_94d0ac; // 0x94d0ac
-extern float gLc_94d0b0; // 0x94d0b0
-extern float gLc_94d0b4; // 0x94d0b4
-extern float gLc_94d0b8; // 0x94d0b8
-extern float gLc_94d0bc; // 0x94d0bc
-extern float gLc_94d0c0; // 0x94d0c0
-extern float gLc_94d0c4; // 0x94d0c4
-extern float gLc_94d0c8; // 0x94d0c8
-extern float gLc_94d0cc; // 0x94d0cc
-extern float gLc_94d0d0; // 0x94d0d0
-extern float gLc_94d0d4; // 0x94d0d4
-extern float gLc_94d0d8; // 0x94d0d8
-extern float gLc_94d0dc; // 0x94d0dc
-extern float gLc_94d0e0; // 0x94d0e0
-extern float gLc_94d0e4; // 0x94d0e4
-extern float gLc_94d0e8; // 0x94d0e8
-extern float gLc_94d0ec; // 0x94d0ec
+extern char gPointLights_cd21e0[][0x70]; // 0xcd21e0 (to 0xcd3590)
+extern float gLightCentres_cd20c8[10];   // 0xcd20c8
+extern float gLc_94d078;                 // 0x94d078
+extern float gLc_94d07c;                 // 0x94d07c
+extern float gLc_94d080;                 // 0x94d080
+extern float gLc_94d084;                 // 0x94d084
+extern float gLc_94d088;                 // 0x94d088
+extern float gLc_94d08c;                 // 0x94d08c
+extern float gLc_94d090;                 // 0x94d090
+extern float gLc_94d094;                 // 0x94d094
+extern float gLc_94d098;                 // 0x94d098
+extern float gLc_94d09c;                 // 0x94d09c
+extern float gLc_94d0a0;                 // 0x94d0a0
+extern float gLc_94d0a4;                 // 0x94d0a4
+extern float gLc_94d0a8;                 // 0x94d0a8
+extern float gLc_94d0ac;                 // 0x94d0ac
+extern float gLc_94d0b0;                 // 0x94d0b0
+extern float gLc_94d0b4;                 // 0x94d0b4
+extern float gLc_94d0b8;                 // 0x94d0b8
+extern float gLc_94d0bc;                 // 0x94d0bc
+extern float gLc_94d0c0;                 // 0x94d0c0
+extern float gLc_94d0c4;                 // 0x94d0c4
+extern float gLc_94d0c8;                 // 0x94d0c8
+extern float gLc_94d0cc;                 // 0x94d0cc
+extern float gLc_94d0d0;                 // 0x94d0d0
+extern float gLc_94d0d4;                 // 0x94d0d4
+extern float gLc_94d0d8;                 // 0x94d0d8
+extern float gLc_94d0dc;                 // 0x94d0dc
+extern float gLc_94d0e0;                 // 0x94d0e0
+extern float gLc_94d0e4;                 // 0x94d0e4
+extern float gLc_94d0e8;                 // 0x94d0e8
+extern float gLc_94d0ec;                 // 0x94d0ec
 // light records cleared; the averages of the three corner points of five light shapes
 // 0x738350
 void InitLights() {
@@ -73,14 +73,16 @@ void InitLights() {
     gLightCentres_cd20c8[8] = (gLc_94d0d8 + gLc_94d0e0 + gLc_94d0e8) / k;
     gLightCentres_cd20c8[9] = (gLc_94d0dc + gLc_94d0e4 + gLc_94d0ec) / k;
 }
-extern char gPieces_cd2178[45][0x70];   // 0xcd2178 (byte view of g_cd2178 below: matrix +0, velocity
-                                         // +0x48, spin +0x54, start time +0x60, ground z +0x64, active +0x6d, flag +0x6f)
-extern unsigned gTimeMs;             // 0xc0fd74
-extern float gTimeStep;              // 0xc0fd50
+extern char gPieces_cd2178[45][0x70];                                        // 0xcd2178 (byte view of g_cd2178 below: matrix +0, velocity
+                                                                             // +0x48, spin +0x54, start time +0x60, ground z +0x64, active +0x6d, flag +0x6f)
+extern unsigned gTimeMs;                                                     // 0xc0fd74
+extern float gTimeStep;                                                      // 0xc0fd50
 CVector* CrossProduct_738(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
-extern CAudioEngine gAudio;          // 0x93c998
-struct CFx_738 { void Func_4a6020(CVector* pos, unsigned* color, float size, int a); }; // 0x4a6020
-extern CFx_738 gFx;                // 0xb125e0
+extern CAudioEngine gAudio;                                                  // 0x93c998
+struct CFx_738 {
+    void Func_4a6020(CVector* pos, unsigned* color, float size, int a);
+}; // 0x4a6020
+extern CFx_738 gFx; // 0xb125e0
 #define PF_738(p, o) (*(float*)((p) + (o)))
 // one piece: moved (gravity; slowed when +0x6f), the rows spun; on reaching the ground a sound and,
 // unless slowed, four small particles
@@ -176,7 +178,7 @@ void Func_738a10(CObject* o, float impulse) {
 }
 
 extern CBaseModelInfo* gModelInfos_738[]; // 0xb12818
-extern unsigned short gScanCode;      // 0xc100c0
+extern unsigned short gScanCode;          // 0xc100c0
 // the nearest object (of the two model kinds 4 and 5) of the list closer than *dist; each entity once per scan
 // 0x738a60
 void Func_738a60(CPtrList* list, float* dist, CEntity** out, CVector pos) {
@@ -252,25 +254,24 @@ void UpdatePieces_738ba0() {
     }
 }
 
-
-void  SetWorkDir(const char* dir);              // 0x548760
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-char* LoadLine(FILE* f);                          // 0x547000
-int   FileClose(FILE* f);                         // 0x548970
-extern char gGridRefNames_cd3530[][0x20];             // 0xcd3530
-extern CMatrix* gCamMatrix_738;   // 0xbfc45c
-extern CVector gCamPos_738;      // 0xbfc44c
-extern CIm3DVertex gTempVerts_738[];     // 0xcef2a8
-extern short gTempIndices_738[];         // 0xced2a8
-extern float gLightShapes_94d078[5][6];  // 0x94d078 three 2d corners per shape
-extern float gLightCentres_cd20c8[10];      // 0xcd20c8
-extern int gNumVerts_cd20c0;         // 0xcd20c0
-extern int gNumIndices_cd20c4;       // 0xcd20c4
-extern int gNumVerts_cd20b8;         // 0xcd20b8
-extern int gNumIndices_cd20bc;       // 0xcd20bc
-void Func_738840(); // 0x738840
-void Func_7388d0(); // 0x7388d0
-unsigned char Func_738760(const CVector* n); // 0x738760
+void SetWorkDir(const char* dir);                                        // 0x548760
+FILE* FileOpen(const char* name, const char* mode);                      // 0x5488a0
+char* LoadLine(FILE* f);                                                 // 0x547000
+int FileClose(FILE* f);                                                  // 0x548970
+extern char gGridRefNames_cd3530[][0x20];                                // 0xcd3530
+extern CMatrix* gCamMatrix_738;                                          // 0xbfc45c
+extern CVector gCamPos_738;                                              // 0xbfc44c
+extern CIm3DVertex gTempVerts_738[];                                     // 0xcef2a8
+extern short gTempIndices_738[];                                         // 0xced2a8
+extern float gLightShapes_94d078[5][6];                                  // 0x94d078 three 2d corners per shape
+extern float gLightCentres_cd20c8[10];                                   // 0xcd20c8
+extern int gNumVerts_cd20c0;                                             // 0xcd20c0
+extern int gNumIndices_cd20c4;                                           // 0xcd20c4
+extern int gNumVerts_cd20b8;                                             // 0xcd20b8
+extern int gNumIndices_cd20bc;                                           // 0xcd20bc
+void Func_738840();                                                      // 0x738840
+void Func_7388d0();                                                      // 0x7388d0
+unsigned char Func_738760(const CVector* n);                             // 0x738760
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
 // the piece's triangle into the first batch (alpha from the view angle, fading in over 500 ms); with
 // +0x6e also into the second batch (alpha falling off from 30 to 40 away), uvs from the shape and size
@@ -361,7 +362,7 @@ void CStatic_738330::Render() {
 }
 
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
-CStatic_738330* Func_738710(); // 0x738710
+CStatic_738330* Func_738710();                                        // 0x738710
 // breaks a pane (corner pos, sides s1 and s2) into pieces: a grid of up to 3x3 (1x1 when limit) cells of
 // five shapes each, thrown with speed plus a random part (and push away from centre); mode 1 delays each
 // piece by its distance from centre
@@ -469,7 +470,7 @@ void Func_739910(CObject* o, float force, CVector speed, CVector centre, int lim
     if (o->m_objectFlags & 0x20)
         return;
     o->m_objectFlags |= 0x10;
-    char* colModel = (*(char **)&gModelInfos_738[o->m_modelIndex]->m_pColModel);
+    char* colModel = (*(char**)&gModelInfos_738[o->m_modelIndex]->m_pColModel);
     char* colData = *(char**)(colModel + 0x2c);
     if (colData && *(short*)(colData + 4) == 2) {
         const short* cv = *(short**)(colData + 0x14);
@@ -593,8 +594,8 @@ void Func_739e30(CObject* o, CVector pos) {
         o->m_objectFlags |= 0x10;
 }
 
-extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
-void ColModelGetTrianglePlanes(char* col);                  // 0x417100
+extern CSurfaceInfos gSurfaceInfos;        // 0xc0c750
+void ColModelGetTrianglePlanes(char* col); // 0x417100
 // a vehicle's windscreen breaks: the first two glass triangles of its col model, measured along two
 // directions in the plane of the first one; pieces from the corner nearest both, with its speed
 // 0x739f50
@@ -686,8 +687,8 @@ void Func_739f50(CPhysical* veh) {
 }
 
 extern CPtrList gRepeatSectors_738[16 * 16][3]; // 0xc2c5f8
-extern CPtrList gSectors_738[120][120][2];     // 0xc103f0 (buildings, dummies)
-void ClearScanCodes();           // 0x57c660
+extern CPtrList gSectors_738[120][120][2];      // 0xc103f0 (buildings, dummies)
+void ClearScanCodes();                          // 0x57c660
 static inline int SectorIndex_73a(float f) { return (int)floor(f / 50.0 + 60.0); }
 // whether the nearest glass object within 20 of (x, y, z) (repeat sectors and sector dummies around it)
 // is already broken
@@ -733,8 +734,8 @@ bool Func_73a6d0(float x, float y, float z) {
     return false;
 }
 
-extern ObjectPool<CObjectPoolSlot>* gObjectPool_738; // 0xc018b4
-extern unsigned gLastGlassHit_cd3528; // 0xcd3528
+extern ObjectPool<CObjectPoolSlot>* gObjectPool_738;                                            // 0xc018b4
+extern unsigned gLastGlassHit_cd3528;                                                           // 0xcd3528
 bool TestSphereTriangle(const float* s, const char* verts, const char* tri, const char* plane); // 0x414c50
 // a sphere (radius r) at (x, y, z): every glass object (model kinds 4/5, collision on) whose triangles it
 // touches is hit: the first time marked with a sound, else broken into falling pieces; at most every 1000 ms
@@ -759,7 +760,7 @@ void Func_73aa80(float x, float y, float z, float r) {
         unsigned short kind = *(unsigned short*)(mi + 0x12) & 0x7800;
         if ((kind != 0x2000 && kind != 0x2800) || !(o->m_flags & 1))
             continue;
-        char* col = (*(char **)&gModelInfos_738[o->m_modelIndex]->m_pColModel);
+        char* col = (*(char**)&gModelInfos_738[o->m_modelIndex]->m_pColModel);
         char* data = *(char**)(col + 0x2c);
         if (!data || *(short*)(data + 4) < 2)
             continue;
@@ -770,7 +771,7 @@ void Func_73aa80(float x, float y, float z, float r) {
         sphere.center.x = dy * m->right.y + dx * m->right.x + dz * m->right.z;
         sphere.center.y = o->m_matrix->up.z * dz + o->m_matrix->up.x * dx + o->m_matrix->up.y * dy;
         sphere.center.z = dz * o->m_matrix->at.z + o->m_matrix->at.y * dy + o->m_matrix->at.x * dx;
-        ColModelGetTrianglePlanes((*(char **)&gModelInfos_738[o->m_modelIndex]->m_pColModel));
+        ColModelGetTrianglePlanes((*(char**)&gModelInfos_738[o->m_modelIndex]->m_pColModel));
         for (int t = 0; t < *(short*)(data + 4); t++)
             if (TestSphereTriangle(&sphere.center.x, *(char**)(data + 0x14), *(char**)(data + 0x18) + t * 8,
                                    *(char**)(data + 0x1c) + t * 10))
@@ -859,7 +860,7 @@ void Func_73b180(char* col, char* row) {
     *row = 9 - (char)(int)((3000.0 + y) / 600.0);
 }
 
-extern char g_8a1d6c[];                 // 0x8a1d6c ""
+extern char g_8a1d6c[]; // 0x8a1d6c ""
 // the grid square's name: "" inside the 10x10 grid (sic: not the loaded name), else 0
 // 0x73b220
 char* Func_73b220(unsigned char col, unsigned char row) {
@@ -868,7 +869,7 @@ char* Func_73b220(unsigned char col, unsigned char row) {
     return 0;
 }
 
-extern char gGridRefNames_cd3530[][0x20];             // 0xcd3530
+extern char gGridRefNames_cd3530[][0x20]; // 0xcd3530
 // the grid square's name as a number
 // 0x73b240
 int Func_73b240(unsigned char col, unsigned char row) {
@@ -894,17 +895,17 @@ void LoadGridRefs() {
     FileClose(f);
 }
 
-extern RwGlobals* gRwEngineInstance;  // 0xd23664
+extern RwGlobals* gRwEngineInstance;                             // 0xd23664
 void* RwIm3DTransform(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd();                                                 // 0x823d30
 typedef void (*RS_738)(int, int);
 #define RENDERSTATE_738(a, b) (*(RS_738*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(a, b)
-extern char gTempVerts[];     // 0xcef2a8
-extern short gTempIndices[];  // 0xced2a8
-extern int gNumVerts_cd20c0;         // 0xcd20c0
-extern int gNumIndices_cd20c4;       // 0xcd20c4
-extern int* gTex;             // 0xcdb304
+extern char gTempVerts[];      // 0xcef2a8
+extern short gTempIndices[];   // 0xced2a8
+extern int gNumVerts_cd20c0;   // 0xcd20c0
+extern int gNumIndices_cd20c4; // 0xcd20c4
+extern int* gTex;              // 0xcdb304
 // flushes the buffered additive triangles (from vertex 0) with the texture at 0xcdb304
 // 0x738840
 void Func_738840() {
@@ -921,11 +922,11 @@ void Func_738840() {
     gNumVerts_cd20c0 = 0;
 }
 
-extern char gTempVerts_cf82a8[];     // 0xcf82a8 (vertex 0x400 of the buffer)
-extern short gTempIndices_cee2a8[];  // 0xcee2a8 (index 0x800)
-extern int gNumVerts_cd20b8;         // 0xcd20b8
-extern int gNumIndices_cd20bc;       // 0xcd20bc
-extern int* gTex_cdb318;             // 0xcdb318
+extern char gTempVerts_cf82a8[];    // 0xcf82a8 (vertex 0x400 of the buffer)
+extern short gTempIndices_cee2a8[]; // 0xcee2a8 (index 0x800)
+extern int gNumVerts_cd20b8;        // 0xcd20b8
+extern int gNumIndices_cd20bc;      // 0xcd20bc
+extern int* gTex_cdb318;            // 0xcdb318
 // the same for the alpha-blended batch starting at vertex 0x400 / index 0x800
 // 0x7388d0
 void Func_7388d0() {
@@ -942,11 +943,11 @@ void Func_7388d0() {
     gNumIndices_cd20bc = 0x800;
 }
 
-extern char gTempVerts_cfcaa8[];     // 0xcfcaa8 (vertex 0x600)
-extern short gTempIndices_ceeaa8[];  // 0xceeaa8 (index 0xc00)
-extern int gNumVerts_cd20b0;         // 0xcd20b0
-extern int gNumIndices_cd20b4;       // 0xcd20b4
-extern int* gTex_cdb308;             // 0xcdb308
+extern char gTempVerts_cfcaa8[];    // 0xcfcaa8 (vertex 0x600)
+extern short gTempIndices_ceeaa8[]; // 0xceeaa8 (index 0xc00)
+extern int gNumVerts_cd20b0;        // 0xcd20b0
+extern int gNumIndices_cd20b4;      // 0xcd20b4
+extern int* gTex_cdb308;            // 0xcdb308
 // and for the batch starting at vertex 0x600 / index 0xc00
 // 0x738970
 void Func_738970() {
@@ -972,14 +973,17 @@ float g_cd2174 = g_94d0fc * 10.0; // 0xcd2174
 
 #include "StaticObjects.h"
 // 0x738330
-CStatic_738330::CStatic_738330() { field_40 = 0; field_44 = 0; }
+CStatic_738330::CStatic_738330() {
+    field_40 = 0;
+    field_44 = 0;
+}
 // 0x89cb80 target: ??__Eg_cd2178@@YAXXZ
 // 0x89e020 target: ??__Fg_cd2178@@YAXXZ
 CStatic_738330 g_cd2178[45]; // 0xcd2178
 
 extern unsigned short gSkyBot; // 0xc0f6ca
-extern unsigned short gSkyG; // 0xc0f6cc
-extern unsigned short gSkyB; // 0xc0f6ce
+extern unsigned short gSkyG;   // 0xc0f6cc
+extern unsigned short gSkyB;   // 0xc0f6ce
 // renders the 45 records at 0xcd2178 that are on (+0x6d), with fog in the sky colour, then the
 // three batches
 // 0x73a930

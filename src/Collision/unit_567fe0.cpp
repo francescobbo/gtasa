@@ -17,7 +17,7 @@ class CUnk_56061a;
 // level +0x24 (0: leaf)
 struct CQuadTreeSearch_568 {
     float r[4];
-    void** items;                  // list nodes {item, next}
+    void** items; // list nodes {item, next}
     CQuadTreeSearch_568* child[4];
     int level;
     __declspec(noinline) int FindSector(float* pos);
@@ -29,10 +29,10 @@ public:
     bool Func_568a40(float a0, float a1);
     bool Func_568b40(float a0, float a1, float a2);
     float* Func_568be0(float* out);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
+    float field_0;  // +0x0
+    float field_4;  // +0x4
+    float field_8;  // +0x8
+    float field_c;  // +0xc
     float field_10; // +0x10
     float field_14; // +0x14
 };
@@ -94,24 +94,39 @@ struct CQuadTreeNode_568 {
     static void operator delete(void* p);
     __declspec(noinline) bool InSector(const CRect& r, int sector);
     void AddItem(void* item, const CRect& r);
-    void GetAllMatching(const CRect& r, CPtrNode_568_fwd** out);  // 0x5683c0
-    void GetAllMatchingPos(float* pos, CPtrNode_568_fwd** out);   // 0x568440
-    void DeleteItem(void* item);                                  // 0x568630
+    void GetAllMatching(const CRect& r, CPtrNode_568_fwd** out); // 0x5683c0
+    void GetAllMatchingPos(float* pos, CPtrNode_568_fwd** out);  // 0x568440
+    void DeleteItem(void* item);                                 // 0x568630
     CRect rect;
     void* items;
     void* children[4];
-    int   depth;
+    int depth;
 };
 
-struct CPtrNode_568 { void* item; CPtrNode_568* next; };
+struct CPtrNode_568 {
+    void* item;
+    CPtrNode_568* next;
+};
 void* PtrNodeSingleAlloc(size_t); // 0x567e30
 // sector rect: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
 static void SectorRect_568(CRect& q, int sector) {
     switch (sector) {
-    case 0: q.right = (q.left + q.right) * 0.5f; q.top = (q.top + q.bottom) * 0.5f; break;
-    case 1: q.left = (q.left + q.right) * 0.5f; q.top = (q.top + q.bottom) * 0.5f; break;
-    case 2: q.right = (q.left + q.right) * 0.5f; q.bottom = (q.top + q.bottom) * 0.5f; break;
-    case 3: q.left = (q.left + q.right) * 0.5f; q.bottom = (q.top + q.bottom) * 0.5f; break;
+        case 0:
+            q.right = (q.left + q.right) * 0.5f;
+            q.top = (q.top + q.bottom) * 0.5f;
+            break;
+        case 1:
+            q.left = (q.left + q.right) * 0.5f;
+            q.top = (q.top + q.bottom) * 0.5f;
+            break;
+        case 2:
+            q.right = (q.left + q.right) * 0.5f;
+            q.bottom = (q.top + q.bottom) * 0.5f;
+            break;
+        case 3:
+            q.left = (q.left + q.right) * 0.5f;
+            q.bottom = (q.top + q.bottom) * 0.5f;
+            break;
     }
 }
 // (leaves have no sectors)
@@ -173,10 +188,22 @@ void CQuadTreeSearch_568::Func_5684b0(float* pos, void (*cb)(float*, void*)) {
         // a, b, c, d = r[0..3] halved towards child i (quadrant-specific)
         float a = r[0], b = r[1], c = r[2], d = r[3];
         switch (i) {
-        case 0: c = (a + c) * 0.5; d = (d + b) * 0.5; break;
-        case 1: a = (a + c) * 0.5; d = (d + b) * 0.5; break;
-        case 2: c = (a + c) * 0.5; b = (d + b) * 0.5; break;
-        case 3: a = (a + c) * 0.5; b = (d + b) * 0.5; break;
+            case 0:
+                c = (a + c) * 0.5;
+                d = (d + b) * 0.5;
+                break;
+            case 1:
+                a = (a + c) * 0.5;
+                d = (d + b) * 0.5;
+                break;
+            case 2:
+                c = (a + c) * 0.5;
+                b = (d + b) * 0.5;
+                break;
+            case 3:
+                a = (a + c) * 0.5;
+                b = (d + b) * 0.5;
+                break;
         }
         if (pos[2] >= a && c >= pos[0] && pos[1] >= d && b >= pos[3])
             ch->Func_5684b0(pos, cb);
@@ -225,7 +252,9 @@ extern CQuadTreePool_5686f0* gQuadTreePool; // 0xc019b0
 // pool New (see include/Pool.h)
 // 0x568750
 void* CQuadTreePool_5686f0::New() {
-    struct Slot { char data[0x28]; };
+    struct Slot {
+        char data[0x28];
+    };
     ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
     bool wrapped = false;
     do {
@@ -332,7 +361,13 @@ bool CUnk_567fe0_2::Func_568a40(float a0, float a1) {
 }
 
 // 0x568a90
-CUnk_56061a_2* CUnk_56061a_2::Func_568a90(float a0, float a1, float a2, float a3) { field_0 = a0; field_4 = a1; field_8 = a2; field_c = a3; return this; }
+CUnk_56061a_2* CUnk_56061a_2::Func_568a90(float a0, float a1, float a2, float a3) {
+    field_0 = a0;
+    field_4 = a1;
+    field_8 = a2;
+    field_c = a3;
+    return this;
+}
 
 // 0x568b40
 bool CUnk_567fe0_2::Func_568b40(float a0, float a1, float a2) {
@@ -374,12 +409,12 @@ class CBulkView_567fe0 {
 public:
     void Func_5687b0(int param_2);
     void Func_568bb0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7);
-    unsigned int Func_568060(float *param_2);
+    unsigned int Func_568060(float* param_2);
 };
 
 // 0x568060
-unsigned int CBulkView_567fe0::Func_568060(float *param_2) {
-    float *param_1 = (float *)this;
+unsigned int CBulkView_567fe0::Func_568060(float* param_2) {
+    float* param_1 = (float*)this;
     float fVar1;
     float fVar2;
     bool bVar3;
@@ -387,41 +422,40 @@ unsigned int CBulkView_567fe0::Func_568060(float *param_2) {
     fVar1 = (param_1[2] + *param_1) * (float)0.5;
     fVar2 = (param_1[3] + param_1[1]) * (float)0.5;
     if (param_1[9] != 0.0) {
-      if (fVar2 <= param_2[1]) {
-        if (param_2[3] <= fVar2) {
-          return 0xffffffff;
+        if (fVar2 <= param_2[1]) {
+            if (param_2[3] <= fVar2) {
+                return 0xffffffff;
+            }
+            bVar3 = true;
+        } else {
+            bVar3 = false;
         }
-        bVar3 = true;
-      }
-      else {
-        bVar3 = false;
-      }
-      if (param_2[2] < fVar1) {
-        return bVar3 - 1 & 2;
-      }
-      if (fVar1 < *param_2) {
-        return (unsigned int)!bVar3 * 2 + 1;
-      }
+        if (param_2[2] < fVar1) {
+            return bVar3 - 1 & 2;
+        }
+        if (fVar1 < *param_2) {
+            return (unsigned int)!bVar3 * 2 + 1;
+        }
     }
     return 0xffffffff;
 }
 
 // 0x5687b0
 void CBulkView_567fe0::Func_5687b0(int param_2) {
-    int *param_1 = (int *)this;
+    int* param_1 = (int*)this;
     int iVar1;
 
     iVar1 = (param_2 - *param_1) / 0x28;
-    *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) | 0x80;
+    *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
     if (iVar1 < param_1[3]) {
-      param_1[3] = iVar1;
+        param_1[3] = iVar1;
     }
     return;
 }
 
 // 0x568bb0
 void CBulkView_567fe0::Func_568bb0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7) {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = param_2;
     param_1[1] = param_3;
     param_1[3] = param_5;
@@ -469,20 +503,20 @@ void CEhBulkView_567fe0::Func_567fe0() {
     try {
         int iVar1;
         int iVar2;
-        int *piVar3;
+        int* piVar3;
 
-        piVar3 = (int *)(param_1 + 0x14);
+        piVar3 = (int*)(param_1 + 0x14);
         iVar2 = 4;
         do {
-          iVar1 = *piVar3;
-          if (iVar1 != 0) {
-            ((CEhBulkCall_567fe0*)(iVar1))->Call();
-            ((CEhBulkCall_5687b0*)(gEhDraft_c019b0))->Call((int)(iVar1));
-          }
-          piVar3 = piVar3 + 1;
-          iVar2 = iVar2 + -1;
+            iVar1 = *piVar3;
+            if (iVar1 != 0) {
+                ((CEhBulkCall_567fe0*)(iVar1))->Call();
+                ((CEhBulkCall_5687b0*)(gEhDraft_c019b0))->Call((int)(iVar1));
+            }
+            piVar3 = piVar3 + 1;
+            iVar2 = iVar2 + -1;
         } while (iVar2 != 0);
-        ((CEhBulkCall_567ec0*)((int *)(param_1 + 0x10)))->Call();
+        ((CEhBulkCall_567ec0*)((int*)(param_1 + 0x10)))->Call();
         return;
     } catch (...) {
         gta_missing_at(0x8898db, "unwritten exception cleanup for 0x567fe0");
@@ -491,11 +525,11 @@ void CEhBulkView_567fe0::Func_567fe0() {
 
 class CNextBulkCall_542f00 {
 public:
-    void Call(void *); // 0x542f00
+    void Call(void*); // 0x542f00
 };
 class CNextBulkCall_568180 {
 public:
-    bool Call(float *, int); // 0x568180
+    bool Call(float*, int); // 0x568180
 };
 class CNextBulkCall_568680 {
 public:
@@ -508,90 +542,88 @@ public:
     void Func_568680(int param_2, unsigned int param_3);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x10];
-    int *field_10;        // +0x10
+    int* field_10; // +0x10
 };
 
 // 0x568680
 void CNextBulkView_567fe0::Func_568680(int param_2, unsigned int param_3) {
     int param_1 = (intptr_t)this;
     bool bVar1;
-    int *piVar2;
+    int* piVar2;
     int iVar3;
 
     piVar2 = this->field_10;
-    if (piVar2 == (int *)0x0) {
-LAB_005686b5:
-      iVar3 = 0;
-      piVar2 = (int *)(param_1 + 0x14);
-    }
-    else {
-      do {
-        if (*piVar2 == param_2) {
-          ((CNextBulkCall_542f00*)((void *)(param_1 + 0x10)))->Call((void *)((void *)param_2));
-          goto LAB_005686b5;
-        }
-        piVar2 = (int *)piVar2[1];
-      } while (piVar2 != (int *)0x0);
-      iVar3 = 0;
-      piVar2 = (int *)(param_1 + 0x14);
+    if (piVar2 == (int*)0x0) {
+    LAB_005686b5:
+        iVar3 = 0;
+        piVar2 = (int*)(param_1 + 0x14);
+    } else {
+        do {
+            if (*piVar2 == param_2) {
+                ((CNextBulkCall_542f00*)((void*)(param_1 + 0x10)))->Call((void*)((void*)param_2));
+                goto LAB_005686b5;
+            }
+            piVar2 = (int*)piVar2[1];
+        } while (piVar2 != (int*)0x0);
+        iVar3 = 0;
+        piVar2 = (int*)(param_1 + 0x14);
     }
     do {
-      bVar1 = ((CNextBulkCall_568180*)((void *)param_1))->Call((float *)((void *)param_3), (int)(iVar3));
-      if (bVar1) {
-        ((CNextBulkCall_568680*)(*piVar2))->Call((int)(param_2), (unsigned int)(param_3));
-      }
-      iVar3 = iVar3 + 1;
-      piVar2 = piVar2 + 1;
+        bVar1 = ((CNextBulkCall_568180*)((void*)param_1))->Call((float*)((void*)param_3), (int)(iVar3));
+        if (bVar1) {
+            ((CNextBulkCall_568680*)(*piVar2))->Call((int)(param_2), (unsigned int)(param_3));
+        }
+        iVar3 = iVar3 + 1;
+        piVar2 = piVar2 + 1;
     } while (iVar3 < 4);
     return;
 }
 
 class CBranchBulkCall_568360 {
 public:
-    void Call(unsigned int *); // 0x568360
+    void Call(unsigned int*); // 0x568360
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // Field offsets follow the original object layout.
 class CBranchBulkView_567fe0 {
 public:
-    void Func_568360(unsigned int *param_2);
+    void Func_568360(unsigned int* param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x10];
-    unsigned int *field_10; // +0x10
+    unsigned int* field_10; // +0x10
 };
 
 // 0x568360
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_567fe0::Func_568360(unsigned int *param_2) {
+void CBranchBulkView_567fe0::Func_568360(unsigned int* param_2) {
     int param_1 = (intptr_t)this;
-    unsigned int *puVar1;
+    unsigned int* puVar1;
     unsigned int uVar2;
-    unsigned int *puVar3;
-    int *piVar4;
+    unsigned int* puVar3;
+    int* piVar4;
     int iVar5;
 
-    for (puVar1 = this->field_10; puVar1 != (unsigned int *)0x0;
-        puVar1 = (unsigned int *)puVar1[1]) {
-      uVar2 = *puVar1;
-      puVar3 = (unsigned int *)(gta_missing_at(0x568378, "unwritten call in bulk reconstruction"), (unsigned int *)0);
-      if (puVar3 == (unsigned int *)0x0) {
-        puVar3 = (unsigned int *)0x0;
-      }
-      else {
-        *puVar3 = uVar2;
-      }
-      puVar3[1] = *param_2;
-      *param_2 = (uintptr_t)puVar3;
+    for (puVar1 = this->field_10; puVar1 != (unsigned int*)0x0;
+         puVar1 = (unsigned int*)puVar1[1]) {
+        uVar2 = *puVar1;
+        puVar3 = (unsigned int*)(gta_missing_at(0x568378, "unwritten call in bulk reconstruction"), (unsigned int*)0);
+        if (puVar3 == (unsigned int*)0x0) {
+            puVar3 = (unsigned int*)0x0;
+        } else {
+            *puVar3 = uVar2;
+        }
+        puVar3[1] = *param_2;
+        *param_2 = (uintptr_t)puVar3;
     }
-    piVar4 = (int *)(param_1 + 0x14);
+    piVar4 = (int*)(param_1 + 0x14);
     iVar5 = 4;
     do {
-      if (*piVar4 != 0) {
-        ((CBranchBulkCall_568360*)(*piVar4))->Call((unsigned int *)(param_2));
-      }
-      piVar4 = piVar4 + 1;
-      iVar5 = iVar5 + -1;
+        if (*piVar4 != 0) {
+            ((CBranchBulkCall_568360*)(*piVar4))->Call((unsigned int*)(param_2));
+        }
+        piVar4 = piVar4 + 1;
+        iVar5 = iVar5 + -1;
     } while (iVar5 != 0);
     return;
 }

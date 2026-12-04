@@ -16,10 +16,14 @@ public:
 int CTaskSimpleBeHitWhileMoving::GetTaskType() { return 1009; }
 
 // 0x63fb70
-CUnk_63fa60* Func_63fb70(int a0, CUnk_63fa60* p1) { p1->field_14 = 0; p1->field_8 = 1; return p1; }
+CUnk_63fa60* Func_63fb70(int a0, CUnk_63fa60* p1) {
+    p1->field_14 = 0;
+    p1->field_8 = 1;
+    return p1;
+}
 
 bool __fastcall Func_5fb9a0(CPed* p, int); // 0x5fb9a0
-unsigned int Func_853e0c(); // 0x853e0c
+unsigned int Func_853e0c();                // 0x853e0c
 class CUnk_4d8c70 {
 public:
     void Func_4d8c70(float t); // 0x4d8c70
@@ -28,12 +32,12 @@ class CUnk_4d8e10 {
 public:
     void Call(int, int); // 0x4d8e10
 };
-extern float g_8a251c; // 0x8a251c
+extern float g_8a251c;  // 0x8a251c
 extern double g_8a1ee0; // 0x8a1ee0
 extern double g_8a1d70; // 0x8a1d70
 extern double g_8a2228; // 0x8a2228
-extern int g_c0fd74; // 0xc0fd74
-extern int g_c0fd40; // 0xc0fd40
+extern int g_c0fd74;    // 0xc0fd74
+extern int g_c0fd40;    // 0xc0fd40
 
 // 0x63fb90
 // Draft: goto-based, mirrors the asm blocks. x87 tails are approximated in C.
@@ -51,9 +55,9 @@ void CTaskSimpleBeHitWhileMoving::Func_63fb90(void* p0) {
     if (Func_853e0c() & 7) goto L_63fe94;
 L_63fbd0:
     switch (field_10) {
-    case 1: goto L_63fc75;
-    case 2: goto L_63fc5c;
-    case 3: goto L_63fc53;
+        case 1: goto L_63fc75;
+        case 2: goto L_63fc5c;
+        case 3: goto L_63fc53;
     }
     if (field_c == 2) {
         arg = 0x14;
@@ -112,8 +116,7 @@ L_63fd26:
     if (*(unsigned short*)(esi + 0x2c) == 0x6e || *(unsigned short*)(esi + 0x2c) == 0x6f) {
         // 63fd9c branch
         v = *(float*)(*(int*)(esi + 0x14) + 0x10);
-        *(int*)((char*)this + 0x744) = (int)((double)v * g_8a1ee0 + (double)(unsigned)g_c0fd74
-                                              - g_8a1ee0 * *(float*)(esi + 0x20) + g_8a2228);
+        *(int*)((char*)this + 0x744) = (int)((double)v * g_8a1ee0 + (double)(unsigned)g_c0fd74 - g_8a1ee0 * *(float*)(esi + 0x20) + g_8a2228);
         goto L_63ff32;
     }
     // 63fd4d branch
@@ -124,8 +127,7 @@ L_63fdf2:
     if (esi == 0) goto L_63fe6a;
     v = *(float*)(*(int*)(esi + 0x14) + 0x10);
     r = ((unsigned)*(unsigned short*)(pp + 0x20) + (unsigned)g_c0fd40) % 1000u;
-    *(int*)((char*)this + 0x744) = (int)((double)v * g_8a1ee0 + (double)(unsigned)g_c0fd74
-                                          + g_8a1d70 + (double)r);
+    *(int*)((char*)this + 0x744) = (int)((double)v * g_8a1ee0 + (double)(unsigned)g_c0fd74 + g_8a1d70 + (double)r);
     goto L_63ff32;
 L_63fe6a:
     r = ((unsigned)*(unsigned short*)(pp + 0x20) + (unsigned)g_c0fd40) % 1000u;
@@ -139,10 +141,10 @@ L_63fe94:
     }
 L_63feb2:
     switch (field_10) {
-    case 1: esi = 0x1d; break;
-    case 2: esi = 0x1e; break;
-    case 3: esi = 0x1f; break;
-    default: esi = 0x1c; break;
+        case 1: esi = 0x1d; break;
+        case 2: esi = 0x1e; break;
+        case 3: esi = 0x1f; break;
+        default: esi = 0x1c; break;
     }
     field_14 = (void*)(intptr_t)((intptr_t)Func_4e07c0(*(void**)(pp + 0x18), esi));
     if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
@@ -168,7 +170,7 @@ bool CTaskSimpleBeHitWhileMoving::ProcessPed(void* p0) {
 
 class CVtBulkCall_639a10 {
 public:
-    void Call(); // 0x639a10
+    void Call();        // 0x639a10
     void Func_639a20(); // 0x639a20
 };
 extern void* gDraftVtable_8b8624[]; // 0x8b8624
@@ -176,7 +178,7 @@ extern void* gDraftVtable_8b8624[]; // 0x8b8624
 // Field offsets follow the original object layout.
 class CVtBulkView_63fa60 {
 public:
-    unsigned int * Func_63fa60(unsigned int param_2, unsigned int param_3);
+    unsigned int* Func_63fa60(unsigned int param_2, unsigned int param_3);
     void Func_63faa0(); // 0x63faa0
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x8];
@@ -184,8 +186,8 @@ public:
 };
 
 // 0x63fa60
-unsigned int * CVtBulkView_63fa60::Func_63fa60(unsigned int param_2, unsigned int param_3) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_63fa60::Func_63fa60(unsigned int param_2, unsigned int param_3) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
     this->field_8 = 0;
     param_1[5] = 0;
@@ -205,29 +207,29 @@ extern float gLayoutDraft_8a2590; // 0x8a2590
 // 0x63fb10
 bool CTaskSimpleBeHitWhileMoving::MakeAbortable(void* param_2, int param_3, void* unused0) {
     int param_1 = (intptr_t)this;
-    unsigned short *puVar1;
+    unsigned short* puVar1;
 
     if ((param_3 != 1) && (param_3 != 2)) {
-      if (((intptr_t)this->field_14) != 0) {
-        puVar1 = (unsigned short *)(((intptr_t)this->field_14) + 0x2e);
-        *puVar1 = *puVar1 | 4;
-        *(unsigned int *)(((intptr_t)this->field_14) + 0x1c) = -4.0f;
-      }
-      return 0;
+        if (((intptr_t)this->field_14) != 0) {
+            puVar1 = (unsigned short*)(((intptr_t)this->field_14) + 0x2e);
+            *puVar1 = *puVar1 | 4;
+            *(unsigned int*)(((intptr_t)this->field_14) + 0x1c) = -4.0f;
+        }
+        return 0;
     }
-    if ((this->field_14) != (void *)0x0) {
-      ((CLayoutBulkCall_4d8e10*)((this->field_14)))->Call((int)(0x4db9e0), (int)(0));
-      this->field_14 = 0;
+    if ((this->field_14) != (void*)0x0) {
+        ((CLayoutBulkCall_4d8e10*)((this->field_14)))->Call((int)(0x4db9e0), (int)(0));
+        this->field_14 = 0;
     }
     return 1;
 }
 
 // 0x63faa0
 void CVtBulkView_63fa60::Func_63faa0() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b8624;
     if (param_1[5] != 0) {
-        *(float *)(param_1[5] + 0x1c) = gLayoutDraft_8a2590;
+        *(float*)(param_1[5] + 0x1c) = gLayoutDraft_8a2590;
         ((CLayoutBulkCall_4d8e10*)(param_1[5]))->Call(0x4db9e0, 0);
     }
     ((CVtBulkCall_639a10*)(param_1))->Func_639a20();

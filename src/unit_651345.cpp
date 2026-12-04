@@ -17,10 +17,18 @@ public:
 };
 
 // 0x651370
-void CUnk_651345::Func_651370(char a0, char a1, char a2) { field_c = a0; field_d = a1; field_e = a2; }
+void CUnk_651345::Func_651370(char a0, char a1, char a2) {
+    field_c = a0;
+    field_d = a1;
+    field_e = a2;
+}
 
 // 0x6513a0
-void CUnk_651345::Func_6513a0(char a0, char a1, char a2) { field_244 = a0; field_245 = a1; field_246 = a2; }
+void CUnk_651345::Func_6513a0(char a0, char a1, char a2) {
+    field_244 = a0;
+    field_245 = a1;
+    field_246 = a2;
+}
 
 class CLayoutBulkCall_6ad9d0 {
 public:
@@ -36,6 +44,6 @@ public:
 // 0x651390
 void CLayoutBulkView_651345::Func_651390(int param_2) {
     int param_1 = (intptr_t)this;
-    ((CLayoutBulkCall_6ad9d0*)((void *)(param_1 + 4)))->Call((int)(param_2));
+    ((CLayoutBulkCall_6ad9d0*)((void*)(param_1 + 4)))->Call((int)(param_2));
     return;
 }

@@ -23,14 +23,16 @@ public:
     float field_98; // +0x98
     char pad_9c[0x4];
     float field_a0; // +0xa0
-    int field_a4; // +0xa4
-    int field_a8; // +0xa8
-    int field_ac; // +0xac
+    int field_a4;   // +0xa4
+    int field_a8;   // +0xa8
+    int field_ac;   // +0xac
     char pad_b0[0x94];
     char field_144; // +0x144
 };
 
-struct CObjectPoolSlot_5b9 { char data[0x19c]; };
+struct CObjectPoolSlot_5b9 {
+    char data[0x19c];
+};
 extern ObjectPool<CObjectPoolSlot_5b9>* gObjectPool; // 0xc018b4
 
 // 0x5b9e10
@@ -51,7 +53,11 @@ void CUnk_5b9e0b::Func_5b9e80(float a0) { field_98 = a0; }
 void CUnk_5b9e0b::Func_5b9e90(float a0) { field_a0 = a0; }
 
 // 0x5b9ea0
-void CUnk_5b9e0b::Func_5b9ea0(float a0, float a1, float a2) { field_a4 = a0; field_a8 = a1; field_ac = a2; }
+void CUnk_5b9e0b::Func_5b9ea0(float a0, float a1, float a2) {
+    field_a4 = a0;
+    field_a8 = a1;
+    field_ac = a2;
+}
 
 // 0x5b9ee0
 void CUnk_5b9e0b::Func_5b9ee0(char a0) { field_144 = a0; }
@@ -60,19 +66,19 @@ void CUnk_5b9e0b::Func_5b9ee0(char a0) { field_144 = a0; }
 // the default): mass, turn mass, three more physics floats, then bytes +0x1c (into CObject +0x144) and
 // +0x1d (the kind: 6 swinging, 7 swinging with flag 0x4000, 8 flag 0x40, 9 flag 0x80).
 struct CObjectInfo_5b9 {
-    float mass;            // +0x0
-    float turnMass;        // +0x4
-    float field_8;         // +0x8 -> CPhysical +0x98
-    float field_c;         // +0xc -> +0x9c
-    float field_10;        // +0x10 -> +0xa0
+    float mass;     // +0x0
+    float turnMass; // +0x4
+    float field_8;  // +0x8 -> CPhysical +0x98
+    float field_c;  // +0xc -> +0x9c
+    float field_10; // +0x10 -> +0xa0
     char pad_14[0x8];
     unsigned char field_1c; // +0x1c
-    unsigned char kind;    // +0x1d
+    unsigned char kind;     // +0x1d
     char pad_1e[0x32];
 };
 typedef char CObjectInfo_5b9_size_check[sizeof(CObjectInfo_5b9) == 0x50 || sizeof(void*) != 4 ? 1 : -1];
 extern CObjectInfo_5b9 gObjectData[]; // 0xc41b18
-extern CBaseModelInfo* gModelInfos[];              // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 // the object's physics data from its model's record (the default one: immovable)
 // 0x5b9ef0
 void Func_5b9ef0(int model, CObject* o) {
@@ -98,23 +104,23 @@ void Func_5b9ef0(int model, CObject* o) {
             o->m_physicalFlags |= 0x800000;
     }
     switch (r->kind) {
-    case 6:
-        o->m_physicalFlags |= 0x20;
-        o->m_objectFlags &= ~0xc000;
-        return;
-    case 7:
-        o->m_physicalFlags |= 0x2c;
-        o->m_objectFlags = (o->m_objectFlags & ~0x8000) | 0x4000;
-        return;
-    case 8:
-        o->m_physicalFlags |= 0x40;
-        o->m_centreOfMass = 0.0f;
-        o->m_centreOfMassY = 0.0f;
-        o->m_centreOfMassZ = (float)(*(float*)((*(char **)&gModelInfos[model]->m_pColModel) + 8) * 0.800000011920929);
-        return;
-    case 9:
-        o->m_physicalFlags = (o->m_physicalFlags & ~2) | 0x80;
-        return;
+        case 6:
+            o->m_physicalFlags |= 0x20;
+            o->m_objectFlags &= ~0xc000;
+            return;
+        case 7:
+            o->m_physicalFlags |= 0x2c;
+            o->m_objectFlags = (o->m_objectFlags & ~0x8000) | 0x4000;
+            return;
+        case 8:
+            o->m_physicalFlags |= 0x40;
+            o->m_centreOfMass = 0.0f;
+            o->m_centreOfMassY = 0.0f;
+            o->m_centreOfMassZ = (float)(*(float*)((*(char**)&gModelInfos[model]->m_pColModel) + 8) * 0.800000011920929);
+            return;
+        case 9:
+            o->m_physicalFlags = (o->m_physicalFlags & ~2) | 0x80;
+            return;
     }
 }
 
@@ -123,27 +129,27 @@ struct CProcObjInfo_5ba {
     CProcObjInfo_5ba(); // 0x5ba0a0
     bool Init(const char* surface, const char* model, float spacing, float maxDist, int minRot, int maxRot,
               float f1c, float f20, float f24, float f28, float f2c, float f30, unsigned char b34,
-              unsigned char b38); // 0x5ba0c0
+              unsigned char b38);                                                                      // 0x5ba0c0
     CObject* Func_5ba580(float x, float y, float z, float nx, float ny, float nz, unsigned char kind); // 0x5ba580 draft
-    int Func_5bab40(const float* tri); // 0x5bab40 draft (tri: 3 vertices, 9 floats)
-    unsigned char surface; // +0x0
-    int model;             // +0x4
-    float spacing;         // +0x8
-    float invSpacingSq;    // +0xc
-    float maxDistSq;       // +0x10 (at most 80 squared)
-    float minRot;          // +0x14 radians
-    float maxRot;          // +0x18
-    float field_1c[6];     // +0x1c
-    unsigned char field_34; // +0x34
+    int Func_5bab40(const float* tri);                                                                 // 0x5bab40 draft (tri: 3 vertices, 9 floats)
+    unsigned char surface;                                                                             // +0x0
+    int model;                                                                                         // +0x4
+    float spacing;                                                                                     // +0x8
+    float invSpacingSq;                                                                                // +0xc
+    float maxDistSq;                                                                                   // +0x10 (at most 80 squared)
+    float minRot;                                                                                      // +0x14 radians
+    float maxRot;                                                                                      // +0x18
+    float field_1c[6];                                                                                 // +0x1c
+    unsigned char field_34;                                                                            // +0x34
     char pad_35[3];
-    float field_38;        // +0x38
-    CList_4b0300 m_list;   // +0x3c
+    float field_38;      // +0x38
+    CList_4b0300 m_list; // +0x3c
 };
 typedef char CProcObjInfo_5ba_size_check[sizeof(CProcObjInfo_5ba) == 0x48 || sizeof(void*) != 4 ? 1 : -1];
 // 0x5ba0a0
 CProcObjInfo_5ba::CProcObjInfo_5ba() {}
 
-extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos;                  // 0xc0c750
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 // false when the model is unknown
 // 0x5ba0c0
@@ -173,7 +179,7 @@ bool CProcObjInfo_5ba::Init(const char* surfaceName, const char* modelName, floa
 
 // 0x14-byte nodes of the placed objects (a list node first)
 struct CProcObjNode_5ba {
-    CProcObjNode_5ba(); // 0x5ba280
+    CProcObjNode_5ba();  // 0x5ba280
     CPair_4b02c0 m_node; // +0x0
     char pad_c[0x8];
 };
@@ -195,16 +201,16 @@ bool CUnk_5b9e0b::Func_5ba180(float a0, float a1, float a2, float a3, float a4, 
 CProcObjNode_5ba::CProcObjNode_5ba() {}
 
 struct CProcObjMan_5bb {
-    CProcObjMan_5bb(); // 0x5bb170
-    ~CProcObjMan_5bb(); // 0x5ba2a0
-    bool Init(); // 0x5bb1f0
-    void Func_5bb340(); // 0x5bb340 (frees every placed object and clears the free list)
-    void Func_5ba350(); // 0x5ba350 (appends the types from data\procobj.dat, no reset)
-    int field_0;                     // +0x0
-    int numInfos;                    // +0x4
-    CProcObjInfo_5ba infos[0x80];    // +0x8
-    CProcObjNode_5ba nodes[0x200];   // +0x2408
-    CList_4b0300 freeNodes;          // +0x4c08
+    CProcObjMan_5bb();             // 0x5bb170
+    ~CProcObjMan_5bb();            // 0x5ba2a0
+    bool Init();                   // 0x5bb1f0
+    void Func_5bb340();            // 0x5bb340 (frees every placed object and clears the free list)
+    void Func_5ba350();            // 0x5ba350 (appends the types from data\procobj.dat, no reset)
+    int field_0;                   // +0x0
+    int numInfos;                  // +0x4
+    CProcObjInfo_5ba infos[0x80];  // +0x8
+    CProcObjNode_5ba nodes[0x200]; // +0x2408
+    CList_4b0300 freeNodes;        // +0x4c08
 };
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 char* LoadLine(FILE* f);                            // 0x547000
@@ -241,7 +247,10 @@ bool CProcObjMan_5bb::Init() {
 
 void WorldRemove(CEntity* e); // 0x57c480
 extern CList_4b0300 g_c49928; // 0xc49928 the free list of nodes
-class CUnk_4b02b2 { public: void Func_4b03c0(); }; // 0x4b03c0 clears {head, tail, count} (unit_4b02b2.cpp)
+class CUnk_4b02b2 {
+public:
+    void Func_4b03c0();
+}; // 0x4b03c0 clears {head, tail, count} (unit_4b02b2.cpp)
 // 0x5bb340
 void CProcObjMan_5bb::Func_5bb340() {
     for (int i = 0; i < numInfos; i++) {
@@ -273,11 +282,9 @@ void CUnk_5b9e0b::Func_5ba510(char a0) { field_11 = a0; }
 extern float g_9435b4; // 0x9435b4
 // 0x89b5c0 target: ??__Eg_c41b0c@@YAXXZ
 float g_c41b0c = g_9435b4 * 10.0; // 0xc41b0c
-extern float g_9435d0; // 0x9435d0
+extern float g_9435d0;            // 0x9435d0
 // 0x89b5e0 target: ??__Eg_c41b14@@YAXXZ
 float g_c41b14 = g_9435d0 * 10.0; // 0xc41b14
-
-
 
 // Field offsets follow the original object layout.
 class CBulkView_5b9e0b {
@@ -288,24 +295,24 @@ public:
 // 0x5ba060
 void CBulkView_5b9e0b::Func_5ba060(float param_2, float param_3, float param_4) {
     int param_1 = (intptr_t)this;
-    float *pfVar1;
+    float* pfVar1;
     int iVar2;
 
     iVar2 = 3;
-    pfVar1 = (float *)(param_1 + 8);
+    pfVar1 = (float*)(param_1 + 8);
     do {
-      iVar2 = iVar2 + -1;
-      pfVar1[-2] = pfVar1[-2] * param_2;
-      pfVar1[-1] = pfVar1[-1] * param_3;
-      *pfVar1 = *pfVar1 * param_4;
-      pfVar1 = pfVar1 + 4;
+        iVar2 = iVar2 + -1;
+        pfVar1[-2] = pfVar1[-2] * param_2;
+        pfVar1[-1] = pfVar1[-1] * param_3;
+        *pfVar1 = *pfVar1 * param_4;
+        pfVar1 = pfVar1 + 4;
     } while (iVar2 != 0);
     return;
 }
 
 class CTypedBulkCall_5bab40 {
 public:
-    int Call(float *); // 0x5bab40
+    int Call(float*); // 0x5bab40
 };
 
 // Field offsets follow the original object layout.
@@ -314,7 +321,7 @@ public:
     char Func_5bb3e0(int param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x4];
-    int field_4;          // +0x4
+    int field_4; // +0x4
 };
 
 // 0x5bb3e0
@@ -322,7 +329,7 @@ char CTypedBulkView_5b9e0b::Func_5bb3e0(int param_2) {
     int param_1 = (intptr_t)this;
     char cVar1;
     int iVar2;
-    char *pcVar3;
+    char* pcVar3;
     int iVar4;
     int local_8;
 
@@ -330,23 +337,23 @@ char CTypedBulkView_5b9e0b::Func_5bb3e0(int param_2) {
     iVar4 = 0;
     local_8 = 0;
     if (0 < this->field_4) {
-      pcVar3 = (char *)(param_1 + 8);
-      do {
-        if (*pcVar3 == *(char *)(param_2 + 0x46)) {
-          iVar2 = ((CTypedBulkCall_5bab40*)((intptr_t)pcVar3))->Call((float *)((float *)param_2));
-          local_8 = local_8 + iVar2;
-        }
-        iVar4 = iVar4 + 1;
-        pcVar3 = pcVar3 + 0x48;
-      } while (iVar4 < this->field_4);
-      cVar1 = (char)local_8;
+        pcVar3 = (char*)(param_1 + 8);
+        do {
+            if (*pcVar3 == *(char*)(param_2 + 0x46)) {
+                iVar2 = ((CTypedBulkCall_5bab40*)((intptr_t)pcVar3))->Call((float*)((float*)param_2));
+                local_8 = local_8 + iVar2;
+            }
+            iVar4 = iVar4 + 1;
+            pcVar3 = pcVar3 + 0x48;
+        } while (iVar4 < this->field_4);
+        cVar1 = (char)local_8;
     }
     return cVar1;
 }
 
 struct CPlantRec54_5f9;
 extern unsigned short g_c41b10; // 0xc41b10
-class CUnk_c44d20_5f7 { // g_c44d20 (layout in unit_5f1820.cpp); only this method is needed here
+class CUnk_c44d20_5f7 {         // g_c44d20 (layout in unit_5f1820.cpp); only this method is needed here
 public:
     void Func_5bb430(CPlantRec54_5f9* r); // 0x5bb430
 };
@@ -368,8 +375,8 @@ void CUnk_c44d20_5f7::Func_5bb430(CPlantRec54_5f9* r) {
                         }
                         ((CList_4b0300*)piVar3)->Remove((CListNode_4b0300*)node);
                         g_c49928.AddToFront((CListNode_4b0300*)node);
-                        typedef void (__thiscall *VoidThisFn)(void*);
-                        typedef void (__thiscall *DeleteFn)(void*, int);
+                        typedef void(__thiscall * VoidThisFn)(void*);
+                        typedef void(__thiscall * DeleteFn)(void*, int);
                         void* obj = (void*)node[2];
                         ((VoidThisFn)(*(void***)obj)[8])(obj); // vtable +0x20
                         WorldRemove((CEntity*)node[2]);
@@ -393,19 +400,19 @@ void CUnk_c44d20_5f7::Func_5bb430(CPlantRec54_5f9* r) {
 
 class CLayoutBulkCall_4b0300 {
 public:
-    void Call(unsigned int *); // 0x4b0300
+    void Call(unsigned int*); // 0x4b0300
 };
 
 // Field offsets follow the original object layout.
 class CLayoutBulkView_5b9e0b {
 public:
-    void Func_5ba340(void *param_2);
+    void Func_5ba340(void* param_2);
 };
 
 // 0x5ba340
-void CLayoutBulkView_5b9e0b::Func_5ba340(void *param_2) {
+void CLayoutBulkView_5b9e0b::Func_5ba340(void* param_2) {
     int param_1 = (intptr_t)this;
-    ((CLayoutBulkCall_4b0300*)((void *)(param_1 + 0x4c08)))->Call((unsigned int *)(param_2));
+    ((CLayoutBulkCall_4b0300*)((void*)(param_1 + 0x4c08)))->Call((unsigned int*)(param_2));
     return;
 }
 
@@ -450,7 +457,12 @@ CObject* CProcObjInfo_5ba::Func_5ba580(float x, float y, float z, float nx, floa
         g_c49928.AddToFront((CListNode_4b0300*)node);
         return 0;
     }
-    (void)x; (void)y; (void)z; (void)nx; (void)ny; (void)nz;
+    (void)x;
+    (void)y;
+    (void)z;
+    (void)nx;
+    (void)ny;
+    (void)nz;
     m_list.AddToFront((CListNode_4b0300*)node);
     return obj;
 }

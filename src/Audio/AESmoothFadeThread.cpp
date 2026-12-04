@@ -144,7 +144,7 @@ void CAESmoothFadeThread::Service() {
             if (elapsed >= duration) {
                 f->buffer->GetVolume(&vol);
                 float v = (float)(vol / 100.0);
-                if (!f->stopAtEnd && v != f->current &&!AreAudioFloatsEqual(v, f->current, 0.01f))
+                if (!f->stopAtEnd && v != f->current && !AreAudioFloatsEqual(v, f->current, 0.01f))
                     goto release; // changed by someone else: leave it
                 f->buffer->SetVolume((LONG)(f->target * 100.0));
                 if (f->stopAtEnd)

@@ -5,6 +5,6 @@ struct CVector;
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CFxQuality {
 public:
-    int GetFxQuality(); // 0x4a4ff0  (from unit_586ad0.cpp)
+    int GetFxQuality();                                            // 0x4a4ff0  (from unit_586ad0.cpp)
     void AddBlood(CVector* pos, CVector* dir, int n, float light); // 0x4a50a0  (from Ped.cpp)
 };

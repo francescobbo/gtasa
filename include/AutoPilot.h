@@ -3,62 +3,64 @@
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 #include "Vector.h"
-struct CAutoPilotNodeAddress { unsigned short m_wAreaId, m_wNodeId; }; // gta-reversed CNodeAddress
+struct CAutoPilotNodeAddress {
+    unsigned short m_wAreaId, m_wNodeId;
+}; // gta-reversed CNodeAddress
 class CAutoPilot {
 public:
-    void AdvanceRoute(); // 0x41c7a0  (from unit_41b0e0.cpp)
+    void AdvanceRoute();       // 0x41c7a0  (from unit_41b0e0.cpp)
     void ModifySpeed(float s); // 0x41c7d0  (from unit_41b0e0.cpp)
     // Layout: gta-reversed CAutoPilot (size 0x98 = vehicle +0x390..+0x428), names paired by OFFSET; each offset below is
     // confirmed by the matched code that reads/writes it (CVehicle::pad_390/pad_3cc users, 0x41c7a0, 0x41c7d0, 0x710090 ctor).
-    CAutoPilotNodeAddress m_currentAddress;      // +0x0 (area u16, node u16; area 0xffff = none)
-    CAutoPilotNodeAddress m_startingRouteNode;   // +0x4
-    CAutoPilotNodeAddress m_endingRouteNode;     // +0x8
-    int field_c;                    // +0xc  link start time
-    int field_10;                   // +0x10 link duration
-    unsigned short m_nCurrentPathNodeInfo; // +0x14 current path link
-    unsigned short m_nNextPathNodeInfo;    // +0x16 next path link
-    unsigned short m_nPreviousPathNodeInfo; // +0x18
-    char field_1a[2];               // +0x1a
-    unsigned m_nTimeToStartMission; // +0x1c
-    unsigned m_nTimeSwitchedToRealPhysics; // +0x20
-    signed char field_24;           // +0x24
-    signed char field_25;           // +0x25
-    signed char field_26;           // +0x26
-    signed char m_nCurrentLane;     // +0x27 current lane
-    signed char m_nNextLane;        // +0x28 next lane
-    unsigned char m_nCarDrivingStyle; // +0x29
-    unsigned char m_nCarMission;    // +0x2a (0x3a: the swat rope task lets go, 0x681b50)
-    unsigned char m_nTempAction;    // +0x2b a temp action (0x66a250)
-    int m_nTempActionTime;          // +0x2c its end time (0x66a250)
-    unsigned m_LastUpdateTimeMs;    // +0x30
-    unsigned char m_ucTempActionMode;        // +0x34
-    unsigned char m_ucCarMissionModeCounter; // +0x35
-    char field_36[2];               // +0x36
-    float m_speed;                  // +0x38 cruise speed (the vehicle's "autopilot current speed")
-    float m_fMaxTrafficSpeed;       // +0x3c
-    unsigned char m_nCruiseSpeed;   // +0x40
-    char field_41;                  // +0x41
-    char field_42[2];               // +0x42
-    float m_SpeedMult;              // +0x44
-    unsigned char m_ucHeliTargetDist; // +0x48
-    unsigned char m_ucHeliSpeedMult;  // +0x49
-    char field_4a;                  // +0x4a
-    unsigned char m_nCarCtrlFlags;  // +0x4b
-    unsigned char m_nMovementFlags; // +0x4c
-    unsigned char m_nStraightLineDistance; // +0x4d
-    unsigned char m_ucCarFollowDist; // +0x4e
-    unsigned char m_ucHeliTargetDist2; // +0x4f
-    char field_50;                  // +0x50
-    char field_51;                  // +0x51
-    char field_52[10];              // +0x52
-    CVector m_vecDestinationCoors;  // +0x5c
+    CAutoPilotNodeAddress m_currentAddress;        // +0x0 (area u16, node u16; area 0xffff = none)
+    CAutoPilotNodeAddress m_startingRouteNode;     // +0x4
+    CAutoPilotNodeAddress m_endingRouteNode;       // +0x8
+    int field_c;                                   // +0xc  link start time
+    int field_10;                                  // +0x10 link duration
+    unsigned short m_nCurrentPathNodeInfo;         // +0x14 current path link
+    unsigned short m_nNextPathNodeInfo;            // +0x16 next path link
+    unsigned short m_nPreviousPathNodeInfo;        // +0x18
+    char field_1a[2];                              // +0x1a
+    unsigned m_nTimeToStartMission;                // +0x1c
+    unsigned m_nTimeSwitchedToRealPhysics;         // +0x20
+    signed char field_24;                          // +0x24
+    signed char field_25;                          // +0x25
+    signed char field_26;                          // +0x26
+    signed char m_nCurrentLane;                    // +0x27 current lane
+    signed char m_nNextLane;                       // +0x28 next lane
+    unsigned char m_nCarDrivingStyle;              // +0x29
+    unsigned char m_nCarMission;                   // +0x2a (0x3a: the swat rope task lets go, 0x681b50)
+    unsigned char m_nTempAction;                   // +0x2b a temp action (0x66a250)
+    int m_nTempActionTime;                         // +0x2c its end time (0x66a250)
+    unsigned m_LastUpdateTimeMs;                   // +0x30
+    unsigned char m_ucTempActionMode;              // +0x34
+    unsigned char m_ucCarMissionModeCounter;       // +0x35
+    char field_36[2];                              // +0x36
+    float m_speed;                                 // +0x38 cruise speed (the vehicle's "autopilot current speed")
+    float m_fMaxTrafficSpeed;                      // +0x3c
+    unsigned char m_nCruiseSpeed;                  // +0x40
+    char field_41;                                 // +0x41
+    char field_42[2];                              // +0x42
+    float m_SpeedMult;                             // +0x44
+    unsigned char m_ucHeliTargetDist;              // +0x48
+    unsigned char m_ucHeliSpeedMult;               // +0x49
+    char field_4a;                                 // +0x4a
+    unsigned char m_nCarCtrlFlags;                 // +0x4b
+    unsigned char m_nMovementFlags;                // +0x4c
+    unsigned char m_nStraightLineDistance;         // +0x4d
+    unsigned char m_ucCarFollowDist;               // +0x4e
+    unsigned char m_ucHeliTargetDist2;             // +0x4f
+    char field_50;                                 // +0x50
+    char field_51;                                 // +0x51
+    char field_52[10];                             // +0x52
+    CVector m_vecDestinationCoors;                 // +0x5c
     CAutoPilotNodeAddress m_aPathFindNodesInfo[8]; // +0x68 route nodes
-    short m_nPathFindNodesCount;    // +0x88 route node count (signed: 0x41c7a0 compares it with a short)
-    char field_8a[2];               // +0x8a
-    void* m_TargetEntity;           // +0x8c (CVehicle* in gta-reversed)
-    void* m_ObstructingEntity;      // +0x90
-    signed char m_vehicleRecordingId; // +0x94
-    char m_bPlaneDogfightSomething; // +0x95
-    short field_96;                 // +0x96
+    short m_nPathFindNodesCount;                   // +0x88 route node count (signed: 0x41c7a0 compares it with a short)
+    char field_8a[2];                              // +0x8a
+    void* m_TargetEntity;                          // +0x8c (CVehicle* in gta-reversed)
+    void* m_ObstructingEntity;                     // +0x90
+    signed char m_vehicleRecordingId;              // +0x94
+    char m_bPlaneDogfightSomething;                // +0x95
+    short field_96;                                // +0x96
 };
 typedef char CAutoPilot_size_check[sizeof(CAutoPilot) == 0x98 || sizeof(void*) != 4 ? 1 : -1];

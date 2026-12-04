@@ -30,7 +30,7 @@ public:
     char pad_0[0x2fa];
     short field_2fa[1]; // +0x2fa
     char pad_2fc[0x6f0];
-    float field_9ec; // +0x9ec
+    float field_9ec;   // +0x9ec
     int Func_70a8b0(); // 0x70a8b0
 };
 
@@ -83,21 +83,21 @@ void CTransmission::CalcGear(float speed, unsigned char& gear) {
     }
 }
 
-extern float gDriveAcceleration_cb9214; // 0xcb9214
+extern float gDriveAcceleration_cb9214;    // 0xcb9214
 extern float gDriveSpeedMultiplier_cb9218; // 0xcb9218
-extern float gDriveSpeed_cb921c; // 0xcb921c
-extern float gDriveInAirProgress_94b9a8; // 0x94b9a8
-extern float gDriveDampingBlend_94b9ac; // 0x94b9ac
-extern float gDriveBoostSpeed_94b9b0; // 0x94b9b0
-extern float gDriveBoostPower_94b9b4; // 0x94b9b4
-extern float gDriveBoostShift_94b9b8; // 0x94b9b8
-extern float gDriveBoostDamping_94b9bc; // 0x94b9bc
-extern float gDriveSpeedLimitBand_94b9d4; // 0x94b9d4
-extern float gTimeStep; // 0xc0fd50
+extern float gDriveSpeed_cb921c;           // 0xcb921c
+extern float gDriveInAirProgress_94b9a8;   // 0x94b9a8
+extern float gDriveDampingBlend_94b9ac;    // 0x94b9ac
+extern float gDriveBoostSpeed_94b9b0;      // 0x94b9b0
+extern float gDriveBoostPower_94b9b4;      // 0x94b9b4
+extern float gDriveBoostShift_94b9b8;      // 0x94b9b8
+extern float gDriveBoostDamping_94b9bc;    // 0x94b9bc
+extern float gDriveSpeedLimitBand_94b9d4;  // 0x94b9d4
+extern float gTimeStep;                    // 0xc0fd50
 
 // 0x70a3d0
 float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, float*, float* speed,
-        float* shiftProgress, float* shiftDamping, unsigned char driveWheels, unsigned char driveMode) {
+                                           float* shiftProgress, float* shiftDamping, unsigned char driveWheels, unsigned char driveMode) {
     char* self = (char*)this;
     gDriveSpeed_cb921c = *speed;
     while (this->m_MaxReverseVelocity <= gDriveSpeed_cb921c && gDriveSpeed_cb921c <= this->m_MaxVelocity) {
@@ -137,12 +137,12 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
     gDriveSpeedMultiplier_cb9218 = driveMode == 1 ? gDriveBoostSpeed_94b9b0 : 1.0f;
     float speedMultiplier = gDriveSpeedMultiplier_cb9218;
     gDriveAcceleration_cb9214 = (float)(gTimeStep *
-        ((speedMultiplier * this->m_EngineAcceleration * power * multiplier) / 2.5) * *gas);
+                                        ((speedMultiplier * this->m_EngineAcceleration * power * multiplier) / 2.5) * *gas);
 
     if (shiftProgress && shiftDamping) {
         if (!driveWheels) {
             float progress = *shiftProgress + fabsf(*gas) * gDriveInAirProgress_94b9a8 *
-                gTimeStep / this->m_EngineInertia;
+                                                  gTimeStep / this->m_EngineInertia;
             *shiftProgress = progress > 1.0f ? 1.0f : progress;
             *shiftDamping = 0.1f;
         } else {
@@ -189,7 +189,9 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
     return gDriveAcceleration_cb9214;
 }
 
-struct CBikeAnimation_70a { void Destroy(); };
+struct CBikeAnimation_70a {
+    void Destroy();
+};
 // 0x70a910
 int CUnk_70a21d::Func_70a910(short a0) { return field_2fa[a0]; }
 
@@ -217,7 +219,9 @@ void CVehicle::Func_70ab20() {
 }
 
 extern float g_943ff0; // 0x943ff0
-struct CVehicleLighting_70a { void UpdateFromWheels(); };
+struct CVehicleLighting_70a {
+    void UpdateFromWheels();
+};
 
 // 0x70ab50
 void CVehicleLighting_70a::UpdateFromWheels() {
@@ -234,9 +238,9 @@ void CVehicleLighting_70a::UpdateFromWheels() {
 }
 #undef TF
 
-extern RwGlobals* gRwEngineInstance; // 0xd23664
+extern RwGlobals* gRwEngineInstance;  // 0xd23664
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
-void RestoreVehicleMaterials(void*); // 0x4d2780
+void RestoreVehicleMaterials(void*);  // 0x4d2780
 struct CAutomobileRendering_70ac {
     void RestoreRemap(void* model); // 0x6d0b80
 };
@@ -247,7 +251,7 @@ struct CVehicleRendering_70ac {
 
 // 0x70acd0
 void CVehicleRendering_70ac::RestoreAfterRender() {
-    typedef int (__cdecl *RenderStateSet)(int, int);
+    typedef int(__cdecl * RenderStateSet)(int, int);
     ((*(RenderStateSet*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x14, 2);
     CVehicle* vehicle = (CVehicle*)this;
     RestoreVehicleMaterials(vehicle->m_rwObject);
@@ -269,7 +273,7 @@ extern unsigned char gDraft_bc5b34; // 0xbc5b34
 extern unsigned char gDraft_bc5b35; // 0xbc5b35
 
 // 0x70a930
-void Func_70a930(unsigned char *param_1, unsigned char *param_2) {
+void Func_70a930(unsigned char* param_1, unsigned char* param_2) {
     *param_1 = gDraft_bc5b34;
     *param_2 = gDraft_bc5b35;
     return;
@@ -283,8 +287,8 @@ public:
     void Func_70aa10(int param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x598];
-    short field_598;      // +0x598
-    short field_59a;      // +0x59a
+    short field_598;        // +0x598
+    short field_59a;        // +0x59a
     unsigned int field_59c; // +0x59c
 };
 
@@ -292,12 +296,12 @@ public:
 void CBulkCallView_70a21d::Func_70aa10(int param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != this->field_598) {
-      if (param_2 == -1) {
-        this->field_59c = 0;
-        BulkCall_766090((int)((int)this->field_598));
-        (*(unsigned short*)&this->field_598) = 0xffff;
-      }
-      this->field_59a = (short)param_2;
+        if (param_2 == -1) {
+            this->field_59c = 0;
+            BulkCall_766090((int)((int)this->field_598));
+            (*(unsigned short*)&this->field_598) = 0xffff;
+        }
+        this->field_59a = (short)param_2;
     }
     return;
 }
@@ -332,7 +336,7 @@ extern unsigned int gIndexedDraft_cb9470; // 0xcb9470
 
 // 0x70a810
 unsigned int Func_70a810(int param_1) {
-    return *(unsigned int *)(&gIndexedDraft_cb9470 + param_1 * 0x94) >> 2 & 0xffffff01;
+    return *(unsigned int*)(&gIndexedDraft_cb9470 + param_1 * 0x94) >> 2 & 0xffffff01;
 }
 
 class CEhBulkCall_4fb500 {
@@ -359,11 +363,11 @@ public:
 
 // 0x70a840
 void CEhBulkView_70a21d::Func_70a840() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     try {
         *param_1 = (uintptr_t)gDraftVtable_8ad618;
         if ((char)param_1[0x29] != '\0') {
-          ((CEhBulkCall_507550*)((intptr_t)param_1))->Call();
+            ((CEhBulkCall_507550*)((intptr_t)param_1))->Call();
         }
         ((CEhBulkCall_4fefa0*)(param_1 + 0x61))->Call();
         *param_1 = (uintptr_t)gDraftVtable_8a3170;

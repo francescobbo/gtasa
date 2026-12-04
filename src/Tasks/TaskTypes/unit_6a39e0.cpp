@@ -5,17 +5,17 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(void*, void*);              // 0x4db9e0, an empty function used as a callback
 CUnk_4d8050* Func_4e09a0(void* clump, int id); // 0x4e09a0 an anim by id (the 0x10 lookup)
-extern float Data_8a2478; // 0x8a2478
-extern float Data_8a33e8; // 0x8a33e8
-extern float Data_8a3ed4; // 0x8a3ed4
-extern float Data_8a251c; // 0x8a251c
-extern float Data_8a1e10; // 0x8a1e10
-extern float Data_8a1d44; // 0x8a1d44
-extern float Data_8bb5a8; // 0x8bb5a8
-extern double Data_8a1f60; // 0x8a1f60
-extern double Data_8bb668; // 0x8bb668
+extern float Data_8a2478;                      // 0x8a2478
+extern float Data_8a33e8;                      // 0x8a33e8
+extern float Data_8a3ed4;                      // 0x8a3ed4
+extern float Data_8a251c;                      // 0x8a251c
+extern float Data_8a1e10;                      // 0x8a1e10
+extern float Data_8a1d44;                      // 0x8a1d44
+extern float Data_8bb5a8;                      // 0x8bb5a8
+extern double Data_8a1f60;                     // 0x8a1f60
+extern double Data_8bb668;                     // 0x8bb668
 // Raw field access at a byte offset (draft: the layouts of the anim and the event are not named yet).
 #define DRAFT_AT(T, p, off) (*(T*)((char*)(p) + (off)))
 // Placeholder for the event passed to Vfunc6: slot 1 is GetEventType, slot 2 is unnamed.
@@ -95,7 +95,7 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
             return;
         }
         if (!a) return;
-        if (!((double)(*(float*)((char*)(*(void **)&a->field_14) + 0x10)) * Data_8a1f60 < (double)a->field_20)) return;
+        if (!((double)(*(float*)((char*)(*(void**)&a->field_14) + 0x10)) * Data_8a1f60 < (double)a->field_20)) return;
         unsigned short fl = a->field_2e;
         if ((fl >> 0xb) & 1) Func_4de870(rw, 0, 0x7d, Data_8a251c);
         else Func_4de870(rw, 0, 0x7c, Data_8a251c);
@@ -115,10 +115,18 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
 }
 
 // 0x6a3de0
-CUnk_6a39e0* Func_6a3de0(int a0, CUnk_6a39e0* p1) { p1->field_14 = 0; p1->field_8 = 1; return p1; }
+CUnk_6a39e0* Func_6a3de0(int a0, CUnk_6a39e0* p1) {
+    p1->field_14 = 0;
+    p1->field_8 = 1;
+    return p1;
+}
 
 // 0x6a3e00
-CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) { field_c = a0; field_10 = a1; field_14 = a2; }
+CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) {
+    field_c = a0;
+    field_10 = a1;
+    field_14 = a2;
+}
 
 // 0x6a3e30
 int CTaskComplexFallAndGetUp::GetTaskType() { return 208; }
@@ -162,12 +170,12 @@ void* CTaskComplexFallAndGetUp::CreateFirstSubTask(void* p) { return new CTaskSi
 // 0x6a4050
 CTask* CTaskComplexFallAndGetUp::Func_6a4050(int type) {
     switch (type) {
-    case 0xcd:
-        return new CTaskSimpleGetUp();
-    case 0xcf:
-        return new CTaskSimpleFall(field_c, field_14, field_10);
-    default: // 0x516 returns 0 too
-        return 0;
+        case 0xcd:
+            return new CTaskSimpleGetUp();
+        case 0xcf:
+            return new CTaskSimpleFall(field_c, field_14, field_10);
+        default: // 0x516 returns 0 too
+            return 0;
     }
 }
 
@@ -175,7 +183,10 @@ CTask* CTaskComplexFallAndGetUp::Func_6a4050(int type) {
 void* CTaskComplexFallAndGetUp::ControlSubTask(void* p) { return m_pSubTask; }
 
 // 0x6a4140 target: ??0CTaskComplexFallAndStayDown@@QAE@HH@Z
-CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(int a0, int a1) { field_c = a0; field_10 = a1; }
+CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(int a0, int a1) {
+    field_c = a0;
+    field_10 = a1;
+}
 
 // 0x6a4170
 int CTaskComplexFallAndStayDown::GetTaskType() { return 209; }
@@ -183,10 +194,10 @@ int CTaskComplexFallAndStayDown::GetTaskType() { return 209; }
 // 0x6a4180 target: ??0CTaskComplexFallAndStayDown@@QAE@H@Z
 CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(int a0) {
     switch (a0) {
-    case 0: field_c = 0x18; break;
-    case 2: field_c = 0x1a; break;
-    case 1: field_c = 0x19; break;
-    case 3: field_c = 0x1b; break;
+        case 0: field_c = 0x18; break;
+        case 2: field_c = 0x1a; break;
+        case 1: field_c = 0x19; break;
+        case 3: field_c = 0x1b; break;
     }
     field_10 = 0;
 }
@@ -229,15 +240,15 @@ extern void* gDraftVtable_8bb644[]; // 0x8bb644
 // Field offsets follow the original object layout.
 class CVtBulkView_6a39e0 {
 public:
-    unsigned int * Func_6a39e0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
+    unsigned int* Func_6a39e0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x8];
     unsigned char field_8; // +0x8
 };
 
 // 0x6a39e0
-unsigned int * CVtBulkView_6a39e0::Func_6a39e0(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a39e0::Func_6a39e0(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
     this->field_8 = 0;
     param_1[5] = 0;

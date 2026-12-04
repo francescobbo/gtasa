@@ -4,10 +4,10 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-#include <new> // placement new for the sub task ctors
+#include <new>                    // placement new for the sub task ctors
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
-int Func_4ddac0(int); // 0x4ddac0
-void RemoveAnimBlockRef(int); // 0x4de160
+int Func_4ddac0(int);             // 0x4ddac0
+void RemoveAnimBlockRef(int);     // 0x4de160
 
 class CUnk_6533a0 { // placeholder: class unknown (row 0x6533a0)
 public:
@@ -18,7 +18,11 @@ public:
 };
 
 // 0x6533a0
-CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) { field_8 = a0; field_9 = 0; field_c = 0; }
+CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) {
+    field_8 = a0;
+    field_9 = 0;
+    field_c = 0;
+}
 
 // 0x6533d0
 int CTaskSimpleStandUp::GetTaskType() { return 222; }
@@ -57,7 +61,11 @@ bool CTaskSimpleStandUp::MakeAbortable(void* ped, int prio, void* e) {
 }
 
 // 0x6534c0
-CUnk_6533a0* Func_6534c0(int a0, CUnk_6533a0* p1) { p1->field_c = 0; p1->field_9 = 1; return p1; }
+CUnk_6533a0* Func_6534c0(int a0, CUnk_6533a0* p1) {
+    p1->field_c = 0;
+    p1->field_9 = 1;
+    return p1;
+}
 
 // the stand-up anim (0x35/0x135 with the flag, else 0/0x95) blended in at 4, 0x6534c0 when done
 // 0x6534e0
@@ -69,7 +77,12 @@ void CTaskSimpleStandUp::Func_6534e0(void* ped) {
 }
 
 // 0x653540
-CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(int a0, char a1, char a2) { field_c = a0; field_10 = a1; field_11 = a2; field_12 = 0; }
+CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(int a0, char a1, char a2) {
+    field_c = a0;
+    field_10 = a1;
+    field_11 = a2;
+    field_12 = 0;
+}
 
 // 0x653570
 int CTaskComplexSitDownThenIdleThenStandUp::GetTaskType() { return 223; }
@@ -122,9 +135,9 @@ void* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(void* ped) {
 
 // with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
 // requested (model 0x63e7 + block)
-extern char gAnimBlocks_bd4ba0[][0x20]; // 0xbd4ba0 (+0 loaded)
-void RequestModel(int id, int flags);   // 0x408b00
-void AddAnimBlockRef(int block);        // 0x4de140
+extern char gAnimBlocks_bd4ba0[][0x20];      // 0xbd4ba0 (+0 loaded)
+void RequestModel(int id, int flags);        // 0x408b00
+void AddAnimBlockRef(int block);             // 0x4de140
 int GetAnimBlockIndex_653(const char* name); // 0x4ddac0
 // 0x653800
 void* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(void* ped) {

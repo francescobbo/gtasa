@@ -5,7 +5,9 @@
 class CUnk_403e00;
 extern CUnk_403e00* g_c018b0; // 0xc018b0
 
-struct CPoolSlot_403 { char b[0x38]; }; // slot size from the 0x38 divide/multiply below
+struct CPoolSlot_403 {
+    char b[0x38];
+}; // slot size from the 0x38 divide/multiply below
 
 class CUnk_403e00 { // placeholder: pool of 0x38-byte slots (layout as include/Pool.h); g_c018b0 is used by CBuilding new/delete
 public:
@@ -13,7 +15,7 @@ public:
     int Func_403f60(int a0);
     void Func_403f80(int a0, char a1);
     void Func_403fb0(int a0, char a1);
-    void* Func_403fd0(); // New
+    void* Func_403fd0();                // New
     void Func_404030(CPoolSlot_403* p); // Delete
     bool Func_404060(CPoolSlot_403* p);
     CPoolSlot_403* field_0; // +0x0 objects
@@ -69,7 +71,7 @@ struct CModelInfo_403 { // placeholder: entry of the table at 0xb12818
     short field_8; // +0x8
 };
 extern CModelInfo_403* gModelInfos[]; // 0xb12818
-void RemoveModel(int a0);          // 0x408cd0
+void RemoveModel(int a0);             // 0x408cd0
 // calls Vfunc8, calls RemoveModel on the old index if its entry's field_8 is 0, stores the new index
 // 0x403ed0
 void CEntity::ReplaceModelIndex(short a0) {

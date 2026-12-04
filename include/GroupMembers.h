@@ -5,6 +5,6 @@
 class CGroupMembers {
 public:
     bool Func_6120f0(char* ped); // 0x6120f0  (from World.cpp)
-    int Func_6121a0(); // 0x6121a0  (from unit_586ad0.cpp)
-    void* GetMember(int i); // 0x6120c0  (from TheScripts.cpp)
+    int Func_6121a0();           // 0x6121a0  (from unit_586ad0.cpp)
+    void* GetMember(int i);      // 0x6120c0  (from TheScripts.cpp)
 };

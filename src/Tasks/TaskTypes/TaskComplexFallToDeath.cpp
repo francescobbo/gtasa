@@ -16,15 +16,15 @@ extern void* gDraftVtable_8bb754[]; // 0x8bb754
 // Field offsets follow the original object layout.
 class CVtBulkView_6a47e0 {
 public:
-    unsigned int * Func_6a47e0(unsigned char param_2, unsigned int *param_3, unsigned char param_4, unsigned char param_5);
+    unsigned int* Func_6a47e0(unsigned char param_2, unsigned int* param_3, unsigned char param_4, unsigned char param_5);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x20];
     unsigned char field_20; // +0x20
 };
 
 // 0x6a47e0
-unsigned int * CVtBulkView_6a47e0::Func_6a47e0(unsigned char param_2, unsigned int *param_3, unsigned char param_4, unsigned char param_5) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a47e0::Func_6a47e0(unsigned char param_2, unsigned int* param_3, unsigned char param_4, unsigned char param_5) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_639a30*)(param_1))->Call();
     *param_1 = (uintptr_t)gDraftVtable_8bb754;
     param_1[3] = *param_3;
@@ -33,13 +33,13 @@ unsigned int * CVtBulkView_6a47e0::Func_6a47e0(unsigned char param_2, unsigned i
     param_1[6] = 0xffffffff;
     param_1[7] = 0xffffffff;
     this->field_20 = param_2;
-    *(unsigned char *)((intptr_t)param_1 + 0x21) =
-         ((param_5 & 1) * '\x02' | param_4 & 1) * '\b' | *(unsigned char *)((intptr_t)param_1 + 0x21) & 0xe0;
+    *(unsigned char*)((intptr_t)param_1 + 0x21) =
+        ((param_5 & 1) * '\x02' | param_4 & 1) * '\b' | *(unsigned char*)((intptr_t)param_1 + 0x21) & 0xe0;
     return param_1;
 }
 
-extern float gLayoutDraft_8a2478; // 0x8a2478
-unsigned int * LayoutBulkCall_4e07c0(void *, int); // 0x4e07c0
+extern float gLayoutDraft_8a2478;                // 0x8a2478
+unsigned int* LayoutBulkCall_4e07c0(void*, int); // 0x4e07c0
 
 // Field offsets follow the original object layout.
 class CLayoutBulkView_6a47e0 {
@@ -47,52 +47,52 @@ public:
     unsigned int Func_6a4860(int param_2, int param_3, int unused0);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x18];
-    int field_18;         // +0x18
-    int field_1c;         // +0x1c
+    int field_18; // +0x18
+    int field_1c; // +0x1c
 };
 
 // 0x6a4860
 unsigned int CLayoutBulkView_6a47e0::Func_6a4860(int param_2, int param_3, int unused0) {
     int param_1 = (intptr_t)this;
-    void *pvVar1;
+    void* pvVar1;
 
     if (param_3 == 2) {
-      if (this->field_18 != -1) {
-        pvVar1 = LayoutBulkCall_4e07c0((void *)(*(void **)(param_2 + 0x18)), (int)(this->field_18));
-        if (pvVar1 != (void *)0x0) {
-          *(unsigned int *)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
+        if (this->field_18 != -1) {
+            pvVar1 = LayoutBulkCall_4e07c0((void*)(*(void**)(param_2 + 0x18)), (int)(this->field_18));
+            if (pvVar1 != (void*)0x0) {
+                *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
+            }
         }
-      }
-      if (this->field_1c != -1) {
-        pvVar1 = LayoutBulkCall_4e07c0((void *)(*(void **)(param_2 + 0x18)), (int)(this->field_1c));
-        if (pvVar1 != (void *)0x0) {
-          *(unsigned int *)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
+        if (this->field_1c != -1) {
+            pvVar1 = LayoutBulkCall_4e07c0((void*)(*(void**)(param_2 + 0x18)), (int)(this->field_1c));
+            if (pvVar1 != (void*)0x0) {
+                *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
+            }
         }
-      }
-      return 1;
+        return 1;
     }
     return 0;
 }
 
 // Draft bodies (haiku drafting pass). Raw offsets; callee signatures are placeholders.
-extern float gFallScale_948e00; // 0x948e00
-extern float gFallZPos_948dfc;  // 0x948dfc
-extern float gFallZNeg_948df8;  // 0x948df8
-extern float gFallDelta_8a2444; // 0x8a2444
-extern float gFallOne_8a24b8;   // 0x8a24b8
-extern float gFallLimit_8a1efc; // 0x8a1efc
-extern double gFallCmp_8a1d10;  // 0x8a1d10
-extern float gFallSpeed_8a2478; // 0x8a2478
-extern float gFallAnim_8a251c;  // 0x8a251c
-extern unsigned int gFallSlot_c0fd74; // 0xc0fd74
-void* TaskNew(unsigned size);                                   // 0x639c00
-void Func_639a10(void* self);                                   // 0x639a10 CTaskSimple ctor
-unsigned int * LayoutBulkCall_4e07c0(void *, int);              // 0x4e07c0
-int * BranchBulkCall_4de870(void *, int, int, float);           // 0x4de870
-void __fastcall Func_5539e0(void* self, int, float x, float y, float z);        // 0x5539e0 (move impulse, thiscall)
-void Func_61d810(void* self, int a, int b);                     // 0x61d810
-void Func_6528a0(void* self, unsigned int p, int a);            // 0x6528a0
-void __fastcall Func_6a4440(void* self, int, int a, int b, int c);              // 0x6a4440
+extern float gFallScale_948e00;                                          // 0x948e00
+extern float gFallZPos_948dfc;                                           // 0x948dfc
+extern float gFallZNeg_948df8;                                           // 0x948df8
+extern float gFallDelta_8a2444;                                          // 0x8a2444
+extern float gFallOne_8a24b8;                                            // 0x8a24b8
+extern float gFallLimit_8a1efc;                                          // 0x8a1efc
+extern double gFallCmp_8a1d10;                                           // 0x8a1d10
+extern float gFallSpeed_8a2478;                                          // 0x8a2478
+extern float gFallAnim_8a251c;                                           // 0x8a251c
+extern unsigned int gFallSlot_c0fd74;                                    // 0xc0fd74
+void* TaskNew(unsigned size);                                            // 0x639c00
+void Func_639a10(void* self);                                            // 0x639a10 CTaskSimple ctor
+unsigned int* LayoutBulkCall_4e07c0(void*, int);                         // 0x4e07c0
+int* BranchBulkCall_4de870(void*, int, int, float);                      // 0x4de870
+void __fastcall Func_5539e0(void* self, int, float x, float y, float z); // 0x5539e0 (move impulse, thiscall)
+void Func_61d810(void* self, int a, int b);                              // 0x61d810
+void Func_6528a0(void* self, unsigned int p, int a);                     // 0x6528a0
+void __fastcall Func_6a4440(void* self, int, int a, int b, int c);       // 0x6a4440
 
 // Placeholder for a CTask* whose vtable slot 4 (+0x10) is called.
 class CTaskSlotDraft_6a4a10 {
@@ -101,20 +101,27 @@ public:
 };
 
 // Placeholders for the member functions, which the class header does not declare.
-class CFallDraft_6a48d0 { public: void* Func_6a48d0(void* ped);
+class CFallDraft_6a48d0 {
+public:
+    void* Func_6a48d0(void* ped);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xc];
-    float field_c;        // +0xc
-    float field_10;       // +0x10
+    float field_c;  // +0xc
+    float field_10; // +0x10
     char pad_14[0x4];
-    int field_18;         // +0x18
+    int field_18; // +0x18
 };
-class CFallDraft_6a4a10 { public: void* Func_6a4a10(void* ped);
+class CFallDraft_6a4a10 {
+public:
+    void* Func_6a4a10(void* ped);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x8];
-    void *field_8;        // +0x8
+    void* field_8; // +0x8
 };
-class CFallDraft_6a4c90 { public: int Func_6a4c90(void* ped); };
+class CFallDraft_6a4c90 {
+public:
+    int Func_6a4c90(void* ped);
+};
 
 // 0x6a48d0
 void* CFallDraft_6a48d0::Func_6a48d0(void* ped) {
@@ -126,11 +133,11 @@ void* CFallDraft_6a48d0::Func_6a48d0(void* ped) {
     *(unsigned int*)(edi + 0x46c) &= ~1u;
     Func_5539e0(edi, 0, x, y, z);
     switch (self[0x20]) {
-    case 0: this->field_18 = 0x18; break;
-    case 1: this->field_18 = 0x19; break;
-    case 2: this->field_18 = 0x1a; break;
-    case 3: this->field_18 = 0x1b; break;
-    default: break;
+        case 0: this->field_18 = 0x18; break;
+        case 1: this->field_18 = 0x19; break;
+        case 2: this->field_18 = 0x1a; break;
+        case 3: this->field_18 = 0x1b; break;
+        default: break;
     }
     int idx = this->field_18;
     if (idx >= 0 && idx < 4) {

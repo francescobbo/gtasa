@@ -23,10 +23,10 @@ void CEmergencyPed::ProcessControl() {
         return;
     m_weapons[m_currentWeaponSlot].Update(0);
     switch (m_pedType) {
-    case 0x12:
-        return;
-    case 0x13:
-        Func_5ff670();
-        return;
+        case 0x12:
+            return;
+        case 0x13:
+            Func_5ff670();
+            return;
     }
 }

@@ -11,11 +11,11 @@ extern CMissionEntities gMissionEntities_497; // 0xb081a8
 #include "Unk_unit_45f3e0.h"
 
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
-extern char g_abaa48; // 0xabaa48
-extern int g_9f7210[]; // 0x9f7210
-extern int g_9f7058[]; // 0x9f7058
+extern char g_abaa48;        // 0xabaa48
+extern int g_9f7210[];       // 0x9f7210
+extern int g_9f7058[];       // 0x9f7058
 extern int gAnimAssocGroups; // 0xbc612c
-extern char g_914ac4; // 0x914ac4
+extern char g_914ac4;        // 0x914ac4
 
 class CUnk_45f3e0 { // placeholder: class unknown (row 0x45f3e0)
 public:
@@ -57,7 +57,6 @@ unsigned char GetAnimAssociationFlag(int index) {
     return associations[0x10];
 }
 
-
 // 0x45f6b0
 void Func_45f6b0() { g_914ac4 = 0; }
 
@@ -68,53 +67,55 @@ void Func_45f6c0() { g_914ac4 = 1; }
 // StoreVehicle below; names from gta-reversed's tReplayVehicleBlock, paired by offset. The heli / plane / train
 // records extend it (tReplayHeliBlock / tReplayPlaneBlock / tReplayTrainBlock).
 struct CReplayRec_462 {
-    void StoreVehicle(char* v, int index);    // 0x45fdc0
-    void StoreAutomobile(char* v, int index); // 0x4605c0
-    unsigned char type;               // +0x0
-    unsigned char poolRef;            // +0x1
-    unsigned char health;             // +0x2
-    unsigned char gasPedal;           // +0x3
-    char matrix[0x14];                // +0x4 compressed matrix
-    unsigned char angleDoorLF;        // +0x18
-    unsigned char angleDoorRF;        // +0x19
-    unsigned short modelId;           // +0x1a
-    unsigned panels;                  // +0x1c
-    signed char vecMoveSpeed[3];      // +0x20
-    signed char steerAngle;           // +0x23
+    void StoreVehicle(char* v, int index);      // 0x45fdc0
+    void StoreAutomobile(char* v, int index);   // 0x4605c0
+    unsigned char type;                         // +0x0
+    unsigned char poolRef;                      // +0x1
+    unsigned char health;                       // +0x2
+    unsigned char gasPedal;                     // +0x3
+    char matrix[0x14];                          // +0x4 compressed matrix
+    unsigned char angleDoorLF;                  // +0x18
+    unsigned char angleDoorRF;                  // +0x19
+    unsigned short modelId;                     // +0x1a
+    unsigned panels;                            // +0x1c
+    signed char vecMoveSpeed[3];                // +0x20
+    signed char steerAngle;                     // +0x23
     signed char wheelsSuspensionCompression[4]; // +0x24
-    signed char wheelRotation[4];     // +0x28
-    unsigned char doorStatus;         // +0x2c
-    unsigned char primaryColor;       // +0x2d
-    unsigned char secondaryColor;     // +0x2e
-    unsigned char physicalFlags;      // +0x2f
-    unsigned char vehicleSubType;     // +0x30
-    unsigned char vehicleType;        // +0x31
+    signed char wheelRotation[4];               // +0x28
+    unsigned char doorStatus;                   // +0x2c
+    unsigned char primaryColor;                 // +0x2d
+    unsigned char secondaryColor;               // +0x2e
+    unsigned char physicalFlags;                // +0x2f
+    unsigned char vehicleSubType;               // +0x30
+    unsigned char vehicleType;                  // +0x31
     char pad_32[2];
 };
 typedef char CReplayRec_462_size_check[sizeof(CReplayRec_462) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 struct CReplayHeliRec_462 : CReplayRec_462 {
     void Func_460810(char* v, int index); // 0x460810 (heli)
-    float rotorSpeed;                 // +0x34
+    float rotorSpeed;                     // +0x34
 };
 struct CReplayPlaneRec_462 : CReplayRec_462 {
     void Func_4607b0(char* v, int index); // 0x4607b0 (plane)
-    float propSpeed;                  // +0x34
-    float field_38;                   // +0x38
+    float propSpeed;                      // +0x34
+    float field_38;                       // +0x38
 };
 struct CReplayTrainRec_462 : CReplayRec_462 {
-    void StoreTrain(char* v, int index);      // 0x461360
+    void StoreTrain(char* v, int index);          // 0x461360
     void Func_461410(int param_2, float param_3); // 0x461410 (replays the record onto the vehicle)
-    float trainSpeed;                 // +0x34
-    float currentRailDistance;        // +0x38
-    float length;                     // +0x3c
-    unsigned prevCarriageRef;         // +0x40
-    unsigned nextCarriageRef;         // +0x44
-    unsigned char trackId;            // +0x48
+    float trainSpeed;                             // +0x34
+    float currentRailDistance;                    // +0x38
+    float length;                                 // +0x3c
+    unsigned prevCarriageRef;                     // +0x40
+    unsigned nextCarriageRef;                     // +0x44
+    unsigned char trackId;                        // +0x48
     char pad_49[3];
 };
 typedef char CReplayTrainRec_462_size_check[sizeof(CReplayTrainRec_462) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
-struct CCompressedMatrix_45f { void CompressFromFullMatrix(const void* m); }; // 0x5b1d30
-extern char g_bfc060; // 0xbfc060
+struct CCompressedMatrix_45f {
+    void CompressFromFullMatrix(const void* m);
+}; // 0x5b1d30
+extern char g_bfc060;                                    // 0xbfc060
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 static float Clamp4_45f(float v) {
     if (4.0 < v)
@@ -123,9 +124,9 @@ static float Clamp4_45f(float v) {
         return -4.0f;
     return v;
 }
-struct CAnimBlendAssoc_45f; // fields used by offset: +0xe group, +0x18 blend delta, +0x20 time, +0x24 speed, +0x2c anim id
+struct CAnimBlendAssoc_45f;                                                         // fields used by offset: +0xe group, +0x18 blend delta, +0x20 time, +0x24 speed, +0x2c anim id
 char* RpAnimBlendClumpGetMainAssociation(void* clump, char** second, float* blend); // 0x4e0820
-char* RpAnimBlendClumpGetMainPartialAssociation(void* clump);                     // 0x4e08b0
+char* RpAnimBlendClumpGetMainPartialAssociation(void* clump);                       // 0x4e08b0
 static unsigned char PackClamped_45f(float v, float max, double scale) {
     float r = v <= max ? v : max;
     if (!(0.0 <= r))
@@ -224,26 +225,34 @@ void CReplayRec_462::StoreAutomobile(char* v, int index) {
     StoreVehicle(v, index);
 }
 
-
 // 0x4605d0
 void CUnk_4437ab::Func_4605d0(int a0, float a1) { Func_460120(a0, a1); }
 
-extern unsigned int g_ababf0_460; // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
-extern int gScreenW, gScreenH; // 0xca3db0, 0xca3db4
+extern unsigned int g_ababf0_460;    // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
+extern int gScreenW, gScreenH;       // 0xca3db0, 0xca3db4
 void FontSetScale(float w, float h); // 0x736c00
 void Font_736ef0(int a);             // 0x736ef0
 void Font_736e90(int a, int b);      // 0x736e90
 void Font_736d80(float a);           // 0x736d80
 void Font_736e80(int a);             // 0x736e80
-struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
-void FontSetColor(CRGBA_72f340 c);   // 0x736ca0
-void Font_736d30(int a);             // 0x736d30
+struct CRGBA_72f340 {
+    unsigned char r, g, b, a;
+    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
+}; // 0x72f340
+void FontSetColor(CRGBA_72f340 c);                           // 0x736ca0
+void Font_736d30(int a);                                     // 0x736d30
 void PrintString(float x, float y, const unsigned short* s); // 0x738180
-struct CText_460 { const unsigned short* Get(const char* key); }; // 0x6cda20
+struct CText_460 {
+    const unsigned short* Get(const char* key);
+}; // 0x6cda20
 extern CText_460 gText; // 0x949960
 // the blinking "REPLAY" text while a replay plays
 // 0x4607e0
-void CUnk_45f3e0::Func_4607e0(CUnk_45f3e0* p0, float a1) { Func_460120(p0, a1); p0->field_9c8 = field_38; p0->field_9c4 = field_34; }
+void CUnk_45f3e0::Func_4607e0(CUnk_45f3e0* p0, float a1) {
+    Func_460120(p0, a1);
+    p0->field_9c8 = field_38;
+    p0->field_9c4 = field_34;
+}
 
 // 0x4607b0
 void CReplayPlaneRec_462::Func_4607b0(char* v, int index) {
@@ -253,7 +262,6 @@ void CReplayPlaneRec_462::Func_4607b0(char* v, int index) {
     this->propSpeed = *(float*)(v + 0x9c4);
 }
 
-
 // 0x460810
 void CReplayHeliRec_462::Func_460810(char* v, int index) {
     ((char*)this)[0] = 0x10;
@@ -261,9 +269,11 @@ void CReplayHeliRec_462::Func_460810(char* v, int index) {
     this->rotorSpeed = *(float*)(v + 0x84c);
 }
 
-
 // 0x460840
-void CUnk_45f3e0::Func_460840(CUnk_45f3e0* p0, float a1) { Func_460120(p0, a1); p0->field_84c = field_34; }
+void CUnk_45f3e0::Func_460840(CUnk_45f3e0* p0, float a1) {
+    Func_460120(p0, a1);
+    p0->field_84c = field_34;
+}
 
 // 0x460870
 void DisplayReplayText() {
@@ -304,21 +314,21 @@ struct CPool_462 {
 };
 extern CPool_462* gPedPool;     // 0xc018a8
 extern CPool_462* gVehiclePool; // 0xc018ac
-extern int  g_9f7534_462;   // 0x9f7534
-extern int  g_9f7528_462;   // 0x9f7528
-extern int  g_9f752c_462;   // 0x9f752c
-extern char g_9f7530_462;   // 0x9f7530
-extern char g_abaa48;   // 0xabaa48
-extern int  g_9f74c0_462[7]; // 0x9f74c0 (+0, +4, +0xc .. +0x18)
-extern int  g_9f7544_462;   // 0x9f7544
-extern char g_9f753c_462;   // 0x9f753c
-extern char* g_9f7538_462;  // 0x9f7538
-extern char g_9f7540_462[8];   // 0x9f7540
-extern char g_9f7548_462[]; // 0x9f7548
-extern char g_9f74ad_462;   // 0x9f74ad
-extern char g_9f7047_462;   // 0x9f7047
-extern int  g_9f749c_462;   // 0x9f749c
-extern char g_914ac4;   // 0x914ac4
+extern int g_9f7534_462;        // 0x9f7534
+extern int g_9f7528_462;        // 0x9f7528
+extern int g_9f752c_462;        // 0x9f752c
+extern char g_9f7530_462;       // 0x9f7530
+extern char g_abaa48;           // 0xabaa48
+extern int g_9f74c0_462[7];     // 0x9f74c0 (+0, +4, +0xc .. +0x18)
+extern int g_9f7544_462;        // 0x9f7544
+extern char g_9f753c_462;       // 0x9f753c
+extern char* g_9f7538_462;      // 0x9f7538
+extern char g_9f7540_462[8];    // 0x9f7540
+extern char g_9f7548_462[];     // 0x9f7548
+extern char g_9f74ad_462;       // 0x9f74ad
+extern char g_9f7047_462;       // 0x9f7047
+extern int g_9f749c_462;        // 0x9f749c
+extern char g_914ac4;           // 0x914ac4
 // a record of type 0x13: 0x70 bytes of the source copied to +4, then two floats (+0x70, +0x74) as shorts
 // 0x460db0
 void MakeRecord13_460db0(const int* src, char* out) {
@@ -331,7 +341,7 @@ void MakeRecord13_460db0(const int* src, char* out) {
     *(short*)(out + 0x76) = (short)*(const float*)(src + 0x1d);
 }
 
-char* FindPlayerPed(int player); // 0x560ee0
+char* FindPlayerPed(int player);                     // 0x560ee0
 void StorePedAnimation_45f6d0(char* ped, char* out); // 0x45f6d0
 // a ped record (4): index, heading, its vehicle's pool index + 1 (when in one), animation (0x45f6d0 at
 // +4), compressed matrix +0x18, two shorts, health and flags
@@ -341,8 +351,9 @@ int CVehPool::GetIndex(const char* vehicle) { return (vehicle - objects) / 0xa18
 // 0x460f90
 int CPedPool::GetIndex(const char* ped) { return (ped - objects) / 0x7c4; }
 
-
-struct PedRecFlags_460 { unsigned char a : 1, b : 1, c : 1; }; // bit-field stores give the original's xor/and/xor
+struct PedRecFlags_460 {
+    unsigned char a : 1, b : 1, c : 1;
+}; // bit-field stores give the original's xor/and/xor
 // 0x460fb0
 void RecordPed_460fb0(char* p, int index) {
     char* b = g_9f7538_462 + g_9f7534_462;
@@ -357,7 +368,7 @@ void RecordPed_460fb0(char* p, int index) {
     fl->a = *(unsigned*)(p + 0x1c) >> 7;
     fl->b = *(unsigned*)(p + 0x1c) >> 30;
     fl->c = *(unsigned*)(p + 0x1c) >> 31;
-if (p == FindPlayerPed(-1) && g_bfc060)
+    if (p == FindPlayerPed(-1) && g_bfc060)
         b[0x31] &= 0xfe;
     if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c)) {
         char* v = *(char**)(p + 0x58c);
@@ -458,41 +469,45 @@ void Func_462c70() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_914abc; // 0x914abc
+extern float g_914abc;                                  // 0x914abc
 extern char g_bd6f3e, g_c33994, gCodePause, gUserPause; // 0xbd6f3e, 0xc33994, 0xc0fd39, 0xc0fd3a
-extern int  g_9e22a4;            // 0x9e22a4
-extern char g_abaa48;       // 0xabaa48: 0 recording, 1 playback
-extern unsigned gTimeInMs_464d;       // 0xc0fd74
-extern unsigned gLastRecord_9f7504;   // 0x9f7504
-extern char g_ccef37, g_914ac4; // 0xccef37, 0x914ac4 (debug replay keys)
-char* GetPad(int i);             // 0x550530
-struct CControllerConfig_464d { char GetIsKeyboardKeyJustDown(int key); }; // 0x53c6a0 (name ours)
-extern CControllerConfig_464d gControls; // 0xbfd4e0
-void Func_464d40();     // 0x464d40 playback step
-void RecordThisFrame_462de0(); // 0x462de0
+extern int g_9e22a4;                                    // 0x9e22a4
+extern char g_abaa48;                                   // 0xabaa48: 0 recording, 1 playback
+extern unsigned gTimeInMs_464d;                         // 0xc0fd74
+extern unsigned gLastRecord_9f7504;                     // 0x9f7504
+extern char g_ccef37, g_914ac4;                         // 0xccef37, 0x914ac4 (debug replay keys)
+char* GetPad(int i);                                    // 0x550530
+struct CControllerConfig_464d {
+    char GetIsKeyboardKeyJustDown(int key);
+}; // 0x53c6a0 (name ours)
+extern CControllerConfig_464d gControls;                   // 0xbfd4e0
+void Func_464d40();                                        // 0x464d40 playback step
+void RecordThisFrame_462de0();                             // 0x462de0
 void Func_464970(int a, float b, float c, float d, int e); // 0x464970
-void Func_4609b0();     // 0x4609b0
-void Func_464c20();     // 0x464c20 (loads replay.rep)
-void Func_463900();     // 0x463900 finish playback
-void Func_462c70();     // 0x462c70
+void Func_4609b0();                                        // 0x4609b0
+void Func_464c20();                                        // 0x464c20 (loads replay.rep)
+void Func_463900();                                        // 0x463900 finish playback
+void Func_462c70();                                        // 0x462c70
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-extern char gReplayBufferState_9f7540[8]; // 0x9f7540: 1 full, 2 current
-struct CMatrixCopy_462 { void CopyFrom(const void* m); };  // 0x5b1230 (rows of a CMatrix)
-extern char gCamMatrix_bfcdbc[];       // 0xbfcdbc
+extern char gReplayBufferState_9f7540[8];                  // 0x9f7540: 1 full, 2 current
+struct CMatrixCopy_462 {
+    void CopyFrom(const void* m);
+}; // 0x5b1230 (rows of a CMatrix)
+extern char gCamMatrix_bfcdbc[];        // 0xbfcdbc
 extern float gUnderWaterness, gInterp;  // 0xd0d07c, 0xd0d05c
-extern char gPlayers[][0x190]; // 0xc100d0 (+0xb0 checked)
-extern unsigned char gPlayerIndex; // 0xc100bc
-extern char gClockHours, gClockMinutes;   // 0xbfd4c7, 0xbfd4c6
+extern char gPlayers[][0x190];          // 0xc100d0 (+0xb0 checked)
+extern unsigned char gPlayerIndex;      // 0xc100bc
+extern char gClockHours, gClockMinutes; // 0xbfd4c7, 0xbfd4c6
 extern short gOldWeather, gNewWeather;  // 0xd0d070, 0xd0d06c (the record keeps the low bytes)
-extern unsigned gTimeInMs_462;            // 0xc0fd74
-extern char gRecords16[16][0x2c];  // 0xce9510 (+0x18: active)
-extern int  g_bfc4a4_462;                 // 0xbfc4a4
-extern float g_bfc574;                // 0xbfc574
-extern char g_ce94e9, g_ce94ea;   // 0xce94e9, 0xce94ea
-extern int gCurrArea;                 // 0xbffbe4 (the record keeps the low byte)
-void Func_4619f0();                       // 0x4619f0 (below)
+extern unsigned gTimeInMs_462;          // 0xc0fd74
+extern char gRecords16[16][0x2c];       // 0xce9510 (+0x18: active)
+extern int g_bfc4a4_462;                // 0xbfc4a4
+extern float g_bfc574;                  // 0xbfc574
+extern char g_ce94e9, g_ce94ea;         // 0xce94e9, 0xce94ea
+extern int gCurrArea;                   // 0xbffbe4 (the record keeps the low byte)
+void Func_4619f0();                     // 0x4619f0 (below)
 // the vehicle's virtual at vtable +0xbc (returns a vector; class layout of the slot not declared yet)
-static CVector* CallVfunc_bc_462(char* v) { return ((CVector* (__thiscall*)(char*))(*(void***)v)[0xbc / 4])(v); }
+static CVector* CallVfunc_bc_462(char* v) { return ((CVector * (__thiscall*)(char*))(*(void***)v)[0xbc / 4])(v); }
 void RecordPed_460fb0(char* ped, int index); // 0x460fb0
 // one replay frame: switches to the next 100000-byte buffer when this frame would not fit, then writes
 // the camera / player (5), two state records (6, 7), the time (9), every vehicle by type, every ped (3
@@ -511,10 +526,16 @@ void RecordThisFrame_462de0() {
                 char* v = vehs->objects + off;
                 if (v && *(int*)(v + 0x18)) {
                     switch (*(int*)(v + 0x594)) {
-                    case 0: case 1: case 2: case 5: case 0xb: size += 0x34; break;
-                    case 3: case 9: case 10: size += 0x38; break;
-                    case 4: size += 0x3c; break;
-                    case 6: size += 0x4c; break;
+                        case 0:
+                        case 1:
+                        case 2:
+                        case 5:
+                        case 0xb: size += 0x34; break;
+                        case 3:
+                        case 9:
+                        case 10: size += 0x38; break;
+                        case 4: size += 0x3c; break;
+                        case 6: size += 0x4c; break;
                     }
                 }
             }
@@ -577,36 +598,40 @@ void RecordThisFrame_462de0() {
         CReplayRec_462* rec = (CReplayRec_462*)(g_9f7538_462 + g_9f7534_462);
         char* b = (char*)rec;
         switch (*(int*)(v + 0x594)) {
-        case 0: case 1: case 2: case 5: case 0xb:
-            b[0] = 1;
-            rec->StoreVehicle(v, i);
-            g_9f7534_462 += 0x34;
-            break;
-        case 3:
-            b[0] = 0x10;
-            rec->StoreVehicle(v, i);
-            ((CReplayHeliRec_462*)rec)->rotorSpeed = *(float*)(v + 0x84c);
-            g_9f7534_462 += 0x38;
-            break;
-        case 4:
-            b[0] = 0x11;
-            rec->StoreVehicle(v, i);
-            ((CReplayPlaneRec_462*)rec)->field_38 = *(float*)(v + 0x9c8);
-            ((CReplayPlaneRec_462*)rec)->propSpeed = *(float*)(v + 0x9c4);
-            g_9f7534_462 += 0x3c;
-            break;
-        case 6:
-            ((CReplayTrainRec_462*)rec)->StoreTrain(v, i);
-            g_9f7534_462 += 0x4c;
-            break;
-        case 9:
-        case 10:
-            b[0] = *(int*)(v + 0x594) == 9 ? 2 : 0xf;
-            rec->StoreVehicle(v, i);
-            b[0x34] = (char)(int)(CallVfunc_bc_462(v)->z * 50.0);
-            b[0x35] = (char)(int)(CallVfunc_bc_462(v)->y * 50.0);
-            g_9f7534_462 += 0x38;
-            break;
+            case 0:
+            case 1:
+            case 2:
+            case 5:
+            case 0xb:
+                b[0] = 1;
+                rec->StoreVehicle(v, i);
+                g_9f7534_462 += 0x34;
+                break;
+            case 3:
+                b[0] = 0x10;
+                rec->StoreVehicle(v, i);
+                ((CReplayHeliRec_462*)rec)->rotorSpeed = *(float*)(v + 0x84c);
+                g_9f7534_462 += 0x38;
+                break;
+            case 4:
+                b[0] = 0x11;
+                rec->StoreVehicle(v, i);
+                ((CReplayPlaneRec_462*)rec)->field_38 = *(float*)(v + 0x9c8);
+                ((CReplayPlaneRec_462*)rec)->propSpeed = *(float*)(v + 0x9c4);
+                g_9f7534_462 += 0x3c;
+                break;
+            case 6:
+                ((CReplayTrainRec_462*)rec)->StoreTrain(v, i);
+                g_9f7534_462 += 0x4c;
+                break;
+            case 9:
+            case 10:
+                b[0] = *(int*)(v + 0x594) == 9 ? 2 : 0xf;
+                rec->StoreVehicle(v, i);
+                b[0x34] = (char)(int)(CallVfunc_bc_462(v)->z * 50.0);
+                b[0x35] = (char)(int)(CallVfunc_bc_462(v)->y * 50.0);
+                g_9f7534_462 += 0x38;
+                break;
         }
     }
     for (int i = 0; i < peds->size; i++) {
@@ -623,7 +648,7 @@ void RecordThisFrame_462de0() {
             b[4] = ((char*)p)[0x598];
             g_9f7534_462 += 8;
             if (p->IsPlayer()) {
-                MakeRecord13_460db0((*(const int **)&p->m_playerData->m_pPedClothesDesc), g_9f7538_462 + g_9f7534_462);
+                MakeRecord13_460db0((*(const int**)&p->m_playerData->m_pPedClothesDesc), g_9f7538_462 + g_9f7534_462);
                 g_9f7534_462 += 0x78;
             }
             p->field_470 |= 0x2000;
@@ -654,7 +679,7 @@ void RecordThisFrame_462de0() {
     g_9f7538_462[g_9f7534_462] = 0;
 }
 
-void Func_462d80();     // 0x462d80 (the buffer is full)
+void Func_462d80(); // 0x462d80 (the buffer is full)
 // while recording, a record 0xd with the vehicle's pool index
 // 0x4633e0
 void RecordVehicleDeleted(char* v) {
@@ -711,22 +736,19 @@ void UpdateReplay_464da0() {
             Func_4609b0();
         else if (gControls.GetIsKeyboardKeyJustDown(0x3eb))
             Func_464c20();
-    } else if (g_abaa48 == 1
-               && (gControls.GetIsKeyboardKeyJustDown(0x3e9) || gControls.GetIsKeyboardKeyJustDown(0x3eb)))
+    } else if (g_abaa48 == 1 && (gControls.GetIsKeyboardKeyJustDown(0x3e9) || gControls.GetIsKeyboardKeyJustDown(0x3eb)))
         Func_463900();
 }
 
 // 0x899540 target: ??__Eg_9f7038@@YAXXZ
 float g_9f7038 = g_914abc * 10.0; // 0x9f7038
 
-
-
 // Field offsets follow the original object layout.
 class CBulkView_45f3e0 {
 public:
     void Func_45f4a0(float param_2);
     void Func_45f520(float param_2, float param_3, float param_4);
-    void Func_460b10(unsigned int *param_2);
+    void Func_460b10(unsigned int* param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x20];
     unsigned char field_20; // +0x20
@@ -742,27 +764,29 @@ public:
 
 // 0x45f4a0
 void CBulkView_45f3e0::Func_45f4a0(float param_2) {
-    float *pfVar1 = (float *)((intptr_t)this + 8);
+    float* pfVar1 = (float*)((intptr_t)this + 8);
     int iVar2 = 4;
     do {
-      pfVar1[-2] = pfVar1[-2] * param_2;
-      pfVar1[-1] = param_2 * pfVar1[-1];
-      *pfVar1 = param_2 * *pfVar1;
-      pfVar1 = pfVar1 + 4;
-      iVar2 = iVar2 - 1;
+        pfVar1[-2] = pfVar1[-2] * param_2;
+        pfVar1[-1] = param_2 * pfVar1[-1];
+        *pfVar1 = param_2 * *pfVar1;
+        pfVar1 = pfVar1 + 4;
+        iVar2 = iVar2 - 1;
     } while (iVar2 != 0);
     return;
 }
 
 // 0x45f520
 void CBulkView_45f3e0::Func_45f520(float param_2, float param_3, float param_4) {
-    struct V { float x, y, z; } v = { param_2, param_3, param_4 };
+    struct V {
+        float x, y, z;
+    } v = {param_2, param_3, param_4};
     (*(V*)&this->pad_41[15]) = v;
 }
 
 // 0x460b10
-void CBulkView_45f3e0::Func_460b10(unsigned int *param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+void CBulkView_45f3e0::Func_460b10(unsigned int* param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     unsigned int uVar1;
 
     *param_1 = *param_2;
@@ -773,8 +797,8 @@ void CBulkView_45f3e0::Func_460b10(unsigned int *param_2) {
     param_1[5] = param_2[5];
     param_1[6] = param_2[6];
     param_1[7] = param_2[7];
-    this->field_20 = *(unsigned char *)(param_2 + 8);
-    *(unsigned char *)((intptr_t)param_1 + 0x21) = *(unsigned char *)((intptr_t)param_2 + 0x21);
+    this->field_20 = *(unsigned char*)(param_2 + 8);
+    *(unsigned char*)((intptr_t)param_1 + 0x21) = *(unsigned char*)((intptr_t)param_2 + 0x21);
     param_1[9] = param_2[9];
     param_1[10] = param_2[10];
     param_1[0xb] = param_2[0xb];
@@ -805,10 +829,10 @@ void CBulkView_45f3e0::Func_460b10(unsigned int *param_2) {
     param_1[0xd] = (param_2[0xd] ^ uVar1) & 0x1000 ^ uVar1;
     param_1[0xe] = param_2[0xe];
     param_1[0xf] = param_2[0xf];
-    this->field_40 = *(unsigned char *)(param_2 + 0x10);
-    *(unsigned char *)((intptr_t)param_1 + 0x41) = *(unsigned char *)((intptr_t)param_2 + 0x41);
-    *(unsigned char *)((intptr_t)param_1 + 0x42) = *(unsigned char *)((intptr_t)param_2 + 0x42);
-    *(unsigned char *)((intptr_t)param_1 + 0x43) = *(unsigned char *)((intptr_t)param_2 + 0x43);
+    this->field_40 = *(unsigned char*)(param_2 + 0x10);
+    *(unsigned char*)((intptr_t)param_1 + 0x41) = *(unsigned char*)((intptr_t)param_2 + 0x41);
+    *(unsigned char*)((intptr_t)param_1 + 0x42) = *(unsigned char*)((intptr_t)param_2 + 0x42);
+    *(unsigned char*)((intptr_t)param_1 + 0x43) = *(unsigned char*)((intptr_t)param_2 + 0x43);
     param_1[0x11] = param_2[0x11];
     param_1[0x12] = param_2[0x12];
     param_1[0x13] = param_2[0x13];
@@ -825,14 +849,14 @@ void CBulkView_45f3e0::Func_460b10(unsigned int *param_2) {
     param_1[0x1e] = param_2[0x1e];
     param_1[0x1f] = param_2[0x1f];
     param_1[0x20] = param_2[0x20];
-    this->field_84 = *(unsigned char *)(param_2 + 0x21);
-    *(unsigned char *)((intptr_t)param_1 + 0x85) = *(unsigned char *)((intptr_t)param_2 + 0x85);
-    *(unsigned char *)((intptr_t)param_1 + 0x86) = *(unsigned char *)((intptr_t)param_2 + 0x86);
-    this->field_88 = *(unsigned short *)(param_2 + 0x22);
-    *(unsigned short *)((intptr_t)param_1 + 0x8a) = *(unsigned short *)((intptr_t)param_2 + 0x8a);
-    this->field_8c = *(unsigned char *)(param_2 + 0x23);
-    *(unsigned char *)((intptr_t)param_1 + 0x8d) = *(unsigned char *)((intptr_t)param_2 + 0x8d);
-    *(unsigned char *)((intptr_t)param_1 + 0x8e) = *(unsigned char *)((intptr_t)param_2 + 0x8e);
+    this->field_84 = *(unsigned char*)(param_2 + 0x21);
+    *(unsigned char*)((intptr_t)param_1 + 0x85) = *(unsigned char*)((intptr_t)param_2 + 0x85);
+    *(unsigned char*)((intptr_t)param_1 + 0x86) = *(unsigned char*)((intptr_t)param_2 + 0x86);
+    this->field_88 = *(unsigned short*)(param_2 + 0x22);
+    *(unsigned short*)((intptr_t)param_1 + 0x8a) = *(unsigned short*)((intptr_t)param_2 + 0x8a);
+    this->field_8c = *(unsigned char*)(param_2 + 0x23);
+    *(unsigned char*)((intptr_t)param_1 + 0x8d) = *(unsigned char*)((intptr_t)param_2 + 0x8d);
+    *(unsigned char*)((intptr_t)param_1 + 0x8e) = *(unsigned char*)((intptr_t)param_2 + 0x8e);
     param_1[0x24] = param_2[0x24];
     param_1[0x25] = param_2[0x25];
     param_1[0x26] = param_2[0x26];
@@ -845,9 +869,9 @@ void CBulkView_45f3e0::Func_460b10(unsigned int *param_2) {
 }
 
 // 0x460e30
-void Func_460e30(unsigned int *param_1, int param_2) {
-    unsigned int *src = (unsigned int *)param_2;
-    unsigned int *dst = param_1;
+void Func_460e30(unsigned int* param_1, int param_2) {
+    unsigned int* src = (unsigned int*)param_2;
+    unsigned int* dst = param_1;
     int iVar3;
 
     *dst = src[1];
@@ -862,19 +886,19 @@ void Func_460e30(unsigned int *param_1, int param_2) {
     dst[9] = src[10];
     iVar3 = 0x12;
     do {
-      *(unsigned int *)((char *)dst + 0x28 + (0x12 - iVar3) * 4) = *(unsigned int *)((char *)src + 0x2c + (0x12 - iVar3) * 4);
-      iVar3 = iVar3 + -1;
+        *(unsigned int*)((char*)dst + 0x28 + (0x12 - iVar3) * 4) = *(unsigned int*)((char*)src + 0x2c + (0x12 - iVar3) * 4);
+        iVar3 = iVar3 + -1;
     } while (iVar3 != 0);
-    param_2 = *(short *)((char *)src + 0x74);
-    ((float *)dst)[0x1c] = (float)param_2;
-    param_2 = *(short *)((char *)src + 0x76);
-    ((float *)dst)[0x1d] = (float)param_2;
+    param_2 = *(short*)((char*)src + 0x74);
+    ((float*)dst)[0x1c] = (float)param_2;
+    param_2 = *(short*)((char*)src + 0x76);
+    ((float*)dst)[0x1d] = (float)param_2;
     return;
 }
 
 class CTypedBulkCall_460b10 {
 public:
-    void Call(unsigned int *); // 0x460b10
+    void Call(unsigned int*); // 0x460b10
 };
 class CTypedBulkCall_4d8c70 {
 public:
@@ -884,61 +908,61 @@ class CTypedBulkCall_4d8dd0 {
 public:
     void Call(float, float); // 0x4d8dd0
 };
-extern double gTypedDraft_8a34f0; // 0x8a34f0
-extern double gTypedDraft_8a34f8; // 0x8a34f8
-extern double gTypedDraft_8a3500; // 0x8a3500
-extern float gTypedDraft_8a2444; // 0x8a2444
-extern float gTypedDraft_8a24c8; // 0x8a24c8
-extern unsigned int gTypedDraft_bc612c; // 0xbc612c
-int * TypedBulkCall_4de870(int, int, int, float); // 0x4de870
-void TypedBulkCall_4e0730(int, unsigned int); // 0x4e0730
+extern double gTypedDraft_8a34f0;                // 0x8a34f0
+extern double gTypedDraft_8a34f8;                // 0x8a34f8
+extern double gTypedDraft_8a3500;                // 0x8a3500
+extern float gTypedDraft_8a2444;                 // 0x8a2444
+extern float gTypedDraft_8a24c8;                 // 0x8a24c8
+extern unsigned int gTypedDraft_bc612c;          // 0xbc612c
+int* TypedBulkCall_4de870(int, int, int, float); // 0x4de870
+void TypedBulkCall_4e0730(int, unsigned int);    // 0x4e0730
 
 // Field offsets follow the original object layout.
 class CTypedBulkView_45f3e0 {
 public:
-    unsigned int * Func_462910(unsigned int *param_2);
+    unsigned int* Func_462910(unsigned int* param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xd4];
-    char field_d4;        // +0xd4
+    char field_d4; // +0xd4
     char pad_d5[0x7];
-    char field_dc;        // +0xdc
+    char field_dc; // +0xdc
     char pad_dd[0x53];
-    short field_130;      // +0x130
+    short field_130; // +0x130
     char pad_132[0x12];
-    short field_144;      // +0x144
+    short field_144; // +0x144
     char pad_146[0x6];
-    char field_14c;       // +0x14c
+    char field_14c; // +0x14c
     char pad_14d[0x3];
-    char field_150;       // +0x150
+    char field_150; // +0x150
     char pad_151[0x3];
-    char field_154;       // +0x154
+    char field_154; // +0x154
     char pad_155[0x33];
-    char field_188;       // +0x188
+    char field_188; // +0x188
 };
 
 // 0x45fb50
-void Func_45fb50(int param_1, unsigned short *param_2) {
-    unsigned char *b = (unsigned char *)param_2;
+void Func_45fb50(int param_1, unsigned short* param_2) {
+    unsigned char* b = (unsigned char*)param_2;
     unsigned int uVar10 = param_2[0];
     unsigned int uVar8;
     int iVar11;
-    int *piVar9;
+    int* piVar9;
 
     if (uVar10 <= 3) {
-        iVar11 = *(int *)(param_1 + 0x18);
-        uVar8 = *(unsigned int *)(param_1 + 0x4d4);
+        iVar11 = *(int*)(param_1 + 0x18);
+        uVar8 = *(unsigned int*)(param_1 + 0x4d4);
     } else {
         uVar8 = b[4];
-        iVar11 = *(int *)(param_1 + 0x18);
-        if ((*(int *)(gTypedDraft_bc612c + uVar8 * 0x14) == 0) || (*(char *)(*(int *)(gTypedDraft_bc612c + uVar8 * 0x14) + 0x10) == 0)) {
+        iVar11 = *(int*)(param_1 + 0x18);
+        if ((*(int*)(gTypedDraft_bc612c + uVar8 * 0x14) == 0) || (*(char*)(*(int*)(gTypedDraft_bc612c + uVar8 * 0x14) + 0x10) == 0)) {
             uVar10 = 0;
             uVar8 = 0;
         }
     }
     piVar9 = TypedBulkCall_4de870(iVar11, (int)uVar8, (int)uVar10, 100.0f);
-    ((CTypedBulkCall_4d8c70 *)piVar9)->Call((float)(b[2] * gTypedDraft_8a3500));
-    *(float *)(piVar9 + 9) = (float)(b[3] * gTypedDraft_8a34f8);
-    ((CTypedBulkCall_4d8dd0 *)piVar9)->Call(1.0f, 1.0f);
+    ((CTypedBulkCall_4d8c70*)piVar9)->Call((float)(b[2] * gTypedDraft_8a3500));
+    *(float*)(piVar9 + 9) = (float)(b[3] * gTypedDraft_8a34f8);
+    ((CTypedBulkCall_4d8dd0*)piVar9)->Call(1.0f, 1.0f);
     piVar9[0xc] = 0;
     if (b[10] != 0 && param_2[3] != 0) {
         unsigned short w2 = param_2[3];
@@ -947,22 +971,22 @@ void Func_45fb50(int param_1, unsigned short *param_2) {
         float C = (float)(b[10] * gTypedDraft_8a34f0);
         bool go = true;
         if (w2 <= 3) {
-            uVar10 = *(unsigned int *)(param_1 + 0x4d4);
+            uVar10 = *(unsigned int*)(param_1 + 0x4d4);
         } else {
             uVar10 = b[11];
-            if (*(int *)(gTypedDraft_bc612c + 8 + uVar10 * 0x14) < 1) go = false;
+            if (*(int*)(gTypedDraft_bc612c + 8 + uVar10 * 0x14) < 1) go = false;
         }
         if (go) {
-            piVar9 = TypedBulkCall_4de870(*(int *)(param_1 + 0x18), (int)uVar10, (int)w2, 100.0f);
+            piVar9 = TypedBulkCall_4de870(*(int*)(param_1 + 0x18), (int)uVar10, (int)w2, 100.0f);
             if (piVar9 != 0) {
-                ((CTypedBulkCall_4d8c70 *)piVar9)->Call(A);
-                *(float *)(piVar9 + 9) = B;
-                ((CTypedBulkCall_4d8dd0 *)piVar9)->Call(C, 1.0f);
+                ((CTypedBulkCall_4d8c70*)piVar9)->Call(A);
+                *(float*)(piVar9 + 9) = B;
+                ((CTypedBulkCall_4d8dd0*)piVar9)->Call(C, 1.0f);
                 piVar9[0xc] = 0;
             }
         }
     }
-    TypedBulkCall_4e0730(*(int *)(param_1 + 0x18), 0x10);
+    TypedBulkCall_4e0730(*(int*)(param_1 + 0x18), 0x10);
     unsigned short uVar6b = param_2[6];
     if (uVar6b != 0) {
         float A2 = (float)(b[14] * gTypedDraft_8a3500);
@@ -970,26 +994,26 @@ void Func_45fb50(int param_1, unsigned short *param_2) {
         float C2 = (float)(b[16] * gTypedDraft_8a34f0);
         if (0.0f < C2 && uVar6b != 3) {
             unsigned int idx = b[17];
-            int *entry = *(int **)(gTypedDraft_bc612c + idx * 0x14);
-            if (entry != 0 && *(char *)((char *)entry + 0x10) != 0) {
-                piVar9 = TypedBulkCall_4de870(*(int *)(param_1 + 0x18), (int)idx, (int)uVar6b, 1000.0f);
-                ((CTypedBulkCall_4d8c70 *)piVar9)->Call(A2);
-                *(float *)(piVar9 + 9) = B2;
-                *(float *)(piVar9 + 6) = C2;
-                *(float *)(piVar9 + 7) = 0.0f;
+            int* entry = *(int**)(gTypedDraft_bc612c + idx * 0x14);
+            if (entry != 0 && *(char*)((char*)entry + 0x10) != 0) {
+                piVar9 = TypedBulkCall_4de870(*(int*)(param_1 + 0x18), (int)idx, (int)uVar6b, 1000.0f);
+                ((CTypedBulkCall_4d8c70*)piVar9)->Call(A2);
+                *(float*)(piVar9 + 9) = B2;
+                *(float*)(piVar9 + 6) = C2;
+                *(float*)(piVar9 + 7) = 0.0f;
             }
         }
     }
 }
 
 // 0x462910
-unsigned int * CTypedBulkView_45f3e0::Func_462910(unsigned int *param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
-    unsigned int *puVar1;
+unsigned int* CTypedBulkView_45f3e0::Func_462910(unsigned int* param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
+    unsigned int* puVar1;
     int iVar2;
 
     *param_1 = *param_2;
-    ((CTypedBulkCall_460b10*)(param_1 + 1))->Call((unsigned int *)(param_2 + 1));
+    ((CTypedBulkCall_460b10*)(param_1 + 1))->Call((unsigned int*)(param_2 + 1));
     param_1[0x2c] = param_2[0x2c];
     param_1[0x2d] = param_2[0x2d];
     param_1[0x2e] = param_2[0x2e];
@@ -1000,12 +1024,12 @@ unsigned int * CTypedBulkView_45f3e0::Func_462910(unsigned int *param_2) {
     param_1[0x33] = param_2[0x33];
     param_1[0x34] = param_2[0x34];
     this->field_d4 = (char)param_2[0x35];
-    *(unsigned char *)((intptr_t)param_1 + 0xd5) = *(unsigned char *)((intptr_t)param_2 + 0xd5);
+    *(unsigned char*)((intptr_t)param_1 + 0xd5) = *(unsigned char*)((intptr_t)param_2 + 0xd5);
     param_1[0x36] = param_2[0x36];
     this->field_dc = (char)param_2[0x37];
-    *(unsigned char *)((intptr_t)param_1 + 0xdd) = *(unsigned char *)((intptr_t)param_2 + 0xdd);
-    *(unsigned char *)((intptr_t)param_1 + 0xde) = *(unsigned char *)((intptr_t)param_2 + 0xde);
-    *(unsigned char *)((intptr_t)param_1 + 0xdf) = *(unsigned char *)((intptr_t)param_2 + 0xdf);
+    *(unsigned char*)((intptr_t)param_1 + 0xdd) = *(unsigned char*)((intptr_t)param_2 + 0xdd);
+    *(unsigned char*)((intptr_t)param_1 + 0xde) = *(unsigned char*)((intptr_t)param_2 + 0xde);
+    *(unsigned char*)((intptr_t)param_1 + 0xdf) = *(unsigned char*)((intptr_t)param_2 + 0xdf);
     param_1[0x38] = param_2[0x38];
     param_1[0x39] = param_2[0x39];
     param_1[0x3a] = param_2[0x3a];
@@ -1032,27 +1056,27 @@ unsigned int * CTypedBulkView_45f3e0::Func_462910(unsigned int *param_2) {
     param_1[0x4f] = param_2[0x4f];
     param_1[0x50] = param_2[0x50];
     this->field_144 = (short)param_2[0x51];
-    *(unsigned char *)((intptr_t)param_1 + 0x146) = *(unsigned char *)((intptr_t)param_2 + 0x146);
+    *(unsigned char*)((intptr_t)param_1 + 0x146) = *(unsigned char*)((intptr_t)param_2 + 0x146);
     param_1[0x52] = param_2[0x52];
     this->field_14c = (char)param_2[0x53];
-    *(unsigned char *)((intptr_t)param_1 + 0x14d) = *(unsigned char *)((intptr_t)param_2 + 0x14d);
-    *(unsigned char *)((intptr_t)param_1 + 0x14e) = *(unsigned char *)((intptr_t)param_2 + 0x14e);
-    *(unsigned char *)((intptr_t)param_1 + 0x14f) = *(unsigned char *)((intptr_t)param_2 + 0x14f);
+    *(unsigned char*)((intptr_t)param_1 + 0x14d) = *(unsigned char*)((intptr_t)param_2 + 0x14d);
+    *(unsigned char*)((intptr_t)param_1 + 0x14e) = *(unsigned char*)((intptr_t)param_2 + 0x14e);
+    *(unsigned char*)((intptr_t)param_1 + 0x14f) = *(unsigned char*)((intptr_t)param_2 + 0x14f);
     this->field_150 = (char)param_2[0x54];
-    *(unsigned char *)((intptr_t)param_1 + 0x151) = *(unsigned char *)((intptr_t)param_2 + 0x151);
-    *(unsigned char *)((intptr_t)param_1 + 0x152) = *(unsigned char *)((intptr_t)param_2 + 0x152);
-    *(unsigned char *)((intptr_t)param_1 + 0x153) = *(unsigned char *)((intptr_t)param_2 + 0x153);
+    *(unsigned char*)((intptr_t)param_1 + 0x151) = *(unsigned char*)((intptr_t)param_2 + 0x151);
+    *(unsigned char*)((intptr_t)param_1 + 0x152) = *(unsigned char*)((intptr_t)param_2 + 0x152);
+    *(unsigned char*)((intptr_t)param_1 + 0x153) = *(unsigned char*)((intptr_t)param_2 + 0x153);
     this->field_154 = (char)param_2[0x55];
-    *(unsigned short *)((intptr_t)param_1 + 0x156) = *(unsigned short *)((intptr_t)param_2 + 0x156);
+    *(unsigned short*)((intptr_t)param_1 + 0x156) = *(unsigned short*)((intptr_t)param_2 + 0x156);
     param_1[0x56] = param_2[0x56];
     param_1[0x57] = param_2[0x57];
     param_1[0x58] = param_2[0x58];
     puVar1 = param_1 + 0x59;
     iVar2 = 0x20;
     do {
-      *(unsigned char *)puVar1 = *(unsigned char *)(((intptr_t)param_2 - (intptr_t)param_1) + (intptr_t)puVar1);
-      puVar1 = (unsigned int *)((intptr_t)puVar1 + 1);
-      iVar2 = iVar2 + -1;
+        *(unsigned char*)puVar1 = *(unsigned char*)(((intptr_t)param_2 - (intptr_t)param_1) + (intptr_t)puVar1);
+        puVar1 = (unsigned int*)((intptr_t)puVar1 + 1);
+        iVar2 = iVar2 + -1;
     } while (iVar2 != 0);
     param_1[0x61] = param_2[0x61];
     this->field_188 = (char)param_2[0x62];
@@ -1060,31 +1084,29 @@ unsigned int * CTypedBulkView_45f3e0::Func_462910(unsigned int *param_2) {
     return param_1;
 }
 
-
-
 // Record size by type; inlined into Func_461a70 in the original.
 static __forceinline unsigned int ReplaySize_460eb0(unsigned char t) {
     switch (t) {
-    case 0: return 0x4;
-    case 6: return 0x4;
-    case 8: return 0x4;
-    case 0xd: return 0x4;
-    case 0xe: return 0x4;
-    case 1: return 0x34;
-    case 4: return 0x34;
-    case 2: return 0x38;
-    case 0xf: return 0x38;
-    case 0x10: return 0x38;
-    case 0x11: return 0x3c;
-    case 0x12: return 0x4c;
-    case 3: return 0x8;
-    case 7: return 0x8;
-    case 9: return 0x8;
-    case 5: return 0x5c;
-    case 0xa: return 0x1c;
-    case 0xc: return 0x10;
-    case 0xb: return 0x14;
-    case 0x13: return 0x78;
+        case 0: return 0x4;
+        case 6: return 0x4;
+        case 8: return 0x4;
+        case 0xd: return 0x4;
+        case 0xe: return 0x4;
+        case 1: return 0x34;
+        case 4: return 0x34;
+        case 2: return 0x38;
+        case 0xf: return 0x38;
+        case 0x10: return 0x38;
+        case 0x11: return 0x3c;
+        case 0x12: return 0x4c;
+        case 3: return 0x8;
+        case 7: return 0x8;
+        case 9: return 0x8;
+        case 5: return 0x5c;
+        case 0xa: return 0x1c;
+        case 0xc: return 0x10;
+        case 0xb: return 0x14;
+        case 0x13: return 0x78;
     }
     return 0;
 }
@@ -1094,16 +1116,18 @@ unsigned int Func_460eb0(unsigned char param_1) {
     return ReplaySize_460eb0(param_1);
 }
 
-extern char gLayoutDraft_9f7548; // 0x9f7548
+extern char gLayoutDraft_9f7548;            // 0x9f7548
 extern unsigned char gLayoutAddress_abaa48; // 0xabaa48
 extern unsigned char gLayoutFlags_9f7540[]; // 0x9f7540
 
 // 0x461eb0
-void Func_461eb0(unsigned int *param_1) {
-    struct V3 { float x, y, z; } *out = (V3 *)param_1;
-    V3 v = { 0.0f, 0.0f, 0.0f };
+void Func_461eb0(unsigned int* param_1) {
+    struct V3 {
+        float x, y, z;
+    }* out = (V3*)param_1;
+    V3 v = {0.0f, 0.0f, 0.0f};
     *out = v;
-    char *p = &gLayoutDraft_9f7548;
+    char* p = &gLayoutDraft_9f7548;
     int i = 0;
     do {
         if (gLayoutFlags_9f7540[i]) {
@@ -1111,9 +1135,9 @@ void Func_461eb0(unsigned int *param_1) {
             unsigned char t = *p;
             while (t != 0) {
                 if (t == 5) {
-                    out->x = *(float *)(p + off + 0x4c);
-                    out->y = *(float *)(p + off + 0x50);
-                    out->z = *(float *)(p + off + 0x54);
+                    out->x = *(float*)(p + off + 0x4c);
+                    out->y = *(float*)(p + off + 0x50);
+                    out->z = *(float*)(p + off + 0x54);
                     return;
                 }
                 off += ReplaySize_460eb0(t);
@@ -1125,120 +1149,126 @@ void Func_461eb0(unsigned int *param_1) {
     } while (p < (char*)&gLayoutAddress_abaa48);
 }
 
-
 // ---- Drafted functions (29) ----
 
 // Externs for drafted functions
-extern float g_c007c4_45f; // 0xc007c4
-extern float g_c007c8_45f; // 0xc007c8
-extern float g_c007c4_f_45f; // 0xc007c4
-extern float g_c007c8_f_45f; // 0xc007c8
-extern char g_c007b8_45f; // 0xc007b8
-extern char g_c007b9_45f; // 0xc007b9
-extern int g_9f7054_45f[]; // 0x9f7054
-extern char g_95c8b0_45f[]; // 0x95c8b0
-extern char g_9f74b7_45f; // 0x9f74b7
-extern float g_9f7050_45f; // 0x9f7050
-extern float g_9f704c_45f; // 0x9f704c
-extern float g_9f7048_45f; // 0x9f7048
-extern float g_9f74f4_45f; // 0x9f74f4
-extern float g_9f74f0_45f; // 0x9f74f0
-extern float g_9f74ec_45f; // 0x9f74ec
-extern int g_bfcd9c_45f; // 0xbfcd9c
-extern int g_bfc45c_45f; // 0xbfc45c
-extern float g_bfc44c_45f[3]; // 0xbfc44c
-extern float g_bfcd50_45f[3]; // 0xbfcd50
-extern float g_bfcdbc_45f[16]; // 0xbfcdbc
-extern char g_9f74ac_45f; // 0x9f74ac
-extern char g_9f7045_45f; // 0x9f7045
-extern char g_9f7046_45f; // 0x9f7046
-extern float g_9f74a0_45f; // 0x9f74a0
-extern float g_9f74a4_45f; // 0x9f74a4
-extern float g_9f74a8_45f; // 0x9f74a8
-extern int g_ca3da8_45f; // 0xca3da8
-extern unsigned int* g_9f74c4_45f; // 0x9f74c4
+extern float g_c007c4_45f;          // 0xc007c4
+extern float g_c007c8_45f;          // 0xc007c8
+extern float g_c007c4_f_45f;        // 0xc007c4
+extern float g_c007c8_f_45f;        // 0xc007c8
+extern char g_c007b8_45f;           // 0xc007b8
+extern char g_c007b9_45f;           // 0xc007b9
+extern int g_9f7054_45f[];          // 0x9f7054
+extern char g_95c8b0_45f[];         // 0x95c8b0
+extern char g_9f74b7_45f;           // 0x9f74b7
+extern float g_9f7050_45f;          // 0x9f7050
+extern float g_9f704c_45f;          // 0x9f704c
+extern float g_9f7048_45f;          // 0x9f7048
+extern float g_9f74f4_45f;          // 0x9f74f4
+extern float g_9f74f0_45f;          // 0x9f74f0
+extern float g_9f74ec_45f;          // 0x9f74ec
+extern int g_bfcd9c_45f;            // 0xbfcd9c
+extern int g_bfc45c_45f;            // 0xbfc45c
+extern float g_bfc44c_45f[3];       // 0xbfc44c
+extern float g_bfcd50_45f[3];       // 0xbfcd50
+extern float g_bfcdbc_45f[16];      // 0xbfcdbc
+extern char g_9f74ac_45f;           // 0x9f74ac
+extern char g_9f7045_45f;           // 0x9f7045
+extern char g_9f7046_45f;           // 0x9f7046
+extern float g_9f74a0_45f;          // 0x9f74a0
+extern float g_9f74a4_45f;          // 0x9f74a4
+extern float g_9f74a8_45f;          // 0x9f74a8
+extern int g_ca3da8_45f;            // 0xca3da8
+extern unsigned int* g_9f74c4_45f;  // 0x9f74c4
 extern unsigned int g_bfc448_45f[]; // 0xbfc448
 extern unsigned int g_abaa60_45f[]; // 0xabaa60
-extern float g_c0fd58_45f; // 0xc0fd58
-extern unsigned int g_c0fd6c_45f; // 0xc0fd6c
-extern float g_c0fd50_45f; // 0xc0fd50
-extern unsigned int g_c0fd60_45f; // 0xc0fd60
-extern float g_c0fd4c_45f; // 0xc0fd4c
-extern unsigned int g_c0fd68_45f; // 0xc0fd68
-extern unsigned int g_c0fd70_45f; // 0xc0fd70
-extern unsigned int g_c0fd78_45f; // 0xc0fd78
-extern unsigned int g_c0fd64_45f; // 0xc0fd64
-extern unsigned int g_c0fd40_45f; // 0xc0fd40
-extern float g_9f7500_45f; // 0x9f7500
-extern unsigned int g_9f751c_45f; // 0x9f751c
-extern float g_9f74fc_45f; // 0x9f74fc
-extern unsigned int g_9f7510_45f; // 0x9f7510
-extern float g_9f74f8_45f; // 0x9f74f8
-extern unsigned int g_9f7524_45f; // 0x9f7524
-extern unsigned int g_9f7518_45f; // 0x9f7518
-extern unsigned int g_9f7520_45f; // 0x9f7520
-extern unsigned int g_9f750c_45f; // 0x9f750c
-extern unsigned int g_9f7514_45f; // 0x9f7514
-extern unsigned int g_9f7508_45f; // 0x9f7508
-extern char g_9f74ae_45f; // 0x9f74ae
-extern char g_9f74af_45f; // 0x9f74af
-extern float g_9f74b0_45f; // 0x9f74b0
-extern short g_9f74b8_45f; // 0x9f74b8
-extern short g_9f74b4_45f; // 0x9f74b4
+extern float g_c0fd58_45f;          // 0xc0fd58
+extern unsigned int g_c0fd6c_45f;   // 0xc0fd6c
+extern float g_c0fd50_45f;          // 0xc0fd50
+extern unsigned int g_c0fd60_45f;   // 0xc0fd60
+extern float g_c0fd4c_45f;          // 0xc0fd4c
+extern unsigned int g_c0fd68_45f;   // 0xc0fd68
+extern unsigned int g_c0fd70_45f;   // 0xc0fd70
+extern unsigned int g_c0fd78_45f;   // 0xc0fd78
+extern unsigned int g_c0fd64_45f;   // 0xc0fd64
+extern unsigned int g_c0fd40_45f;   // 0xc0fd40
+extern float g_9f7500_45f;          // 0x9f7500
+extern unsigned int g_9f751c_45f;   // 0x9f751c
+extern float g_9f74fc_45f;          // 0x9f74fc
+extern unsigned int g_9f7510_45f;   // 0x9f7510
+extern float g_9f74f8_45f;          // 0x9f74f8
+extern unsigned int g_9f7524_45f;   // 0x9f7524
+extern unsigned int g_9f7518_45f;   // 0x9f7518
+extern unsigned int g_9f7520_45f;   // 0x9f7520
+extern unsigned int g_9f750c_45f;   // 0x9f750c
+extern unsigned int g_9f7514_45f;   // 0x9f7514
+extern unsigned int g_9f7508_45f;   // 0x9f7508
+extern char g_9f74ae_45f;           // 0x9f74ae
+extern char g_9f74af_45f;           // 0x9f74af
+extern float g_9f74b0_45f;          // 0x9f74b0
+extern short g_9f74b8_45f;          // 0x9f74b8
+extern short g_9f74b4_45f;          // 0x9f74b4
 extern unsigned int g_c9bf7c_45f[]; // 0xc9bf7c
 extern unsigned int g_9f7440_45f[]; // 0x9f7440
-extern unsigned int g_9f7498_45f; // 0x9f7498
-extern unsigned int g_9f7494_45f; // 0x9f7494
-extern unsigned int g_9f7490_45f; // 0x9f7490
-extern int g_bffbdc_45f; // 0xbffbdc
-extern unsigned char g_c33987_45f; // 0xc33987
-extern unsigned char g_c33988_45f; // 0xc33988
-extern int g_9f748c_45f; // 0x9f748c
+extern unsigned int g_9f7498_45f;   // 0x9f7498
+extern unsigned int g_9f7494_45f;   // 0x9f7494
+extern unsigned int g_9f7490_45f;   // 0x9f7490
+extern int g_bffbdc_45f;            // 0xbffbdc
+extern unsigned char g_c33987_45f;  // 0xc33987
+extern unsigned char g_c33988_45f;  // 0xc33988
+extern int g_9f748c_45f;            // 0x9f748c
 extern CAudioHelper_45f gAudio_45f; // 0x93c998
-extern CAudioHelper_45f gAERadio; // 0x93b9e0 (the radio; GetRadioStation 0x4f38d0 is called on it)
-extern CCamHelper_45f gCam_45f; // 0xbfc448
-extern char g_8a1d6c_45f[]; // 0x8a1d6c
+extern CAudioHelper_45f gAERadio;   // 0x93b9e0 (the radio; GetRadioStation 0x4f38d0 is called on it)
+extern CCamHelper_45f gCam_45f;     // 0xbfc448
+extern char g_8a1d6c_45f[];         // 0x8a1d6c
 
-struct CVehicle_70ffe0 { void Func_70ffe0(int a0); }; // 0x70ffe0 (thiscall on the vehicle)
-void Func_5b34c0(int a0, int a1, int a2); // 0x5b34c0
-void Func_57c480(void* ent); // 0x57c480
-void Func_57c410(void* ent); // 0x57c410
-void Func_548800(); // 0x548800
-int Func_5488b0(const char* name); // 0x5488b0
-void Func_548910(int fd, const void* buf, int size); // 0x548910
-void Func_548970(int fd); // 0x548970
-void Func_548760(const char* dir); // 0x548760
-void Func_408b00(int model, int flags); // 0x408b00
-void Func_40fc00(int a0); // 0x40fc00
-void* Func_6009a0(int size, int poolIdx); // 0x6009a0
-void Func_5bc1d0(void* ped, int a1); // 0x5bc1d0
-float* Func_5b3220(void* out, const void* a, const void* b); // 0x5b3220
-void Func_8260c0(void* m); // 0x8260c0
-void Func_825120(int frame); // 0x825120
-void * Func_825980(int frame); // 0x825980
+struct CVehicle_70ffe0 {
+    void Func_70ffe0(int a0);
+}; // 0x70ffe0 (thiscall on the vehicle)
+void Func_5b34c0(int a0, int a1, int a2);                                                                                   // 0x5b34c0
+void Func_57c480(void* ent);                                                                                                // 0x57c480
+void Func_57c410(void* ent);                                                                                                // 0x57c410
+void Func_548800();                                                                                                         // 0x548800
+int Func_5488b0(const char* name);                                                                                          // 0x5488b0
+void Func_548910(int fd, const void* buf, int size);                                                                        // 0x548910
+void Func_548970(int fd);                                                                                                   // 0x548970
+void Func_548760(const char* dir);                                                                                          // 0x548760
+void Func_408b00(int model, int flags);                                                                                     // 0x408b00
+void Func_40fc00(int a0);                                                                                                   // 0x40fc00
+void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
+void Func_5bc1d0(void* ped, int a1);                                                                                        // 0x5bc1d0
+float* Func_5b3220(void* out, const void* a, const void* b);                                                                // 0x5b3220
+void Func_8260c0(void* m);                                                                                                  // 0x8260c0
+void Func_825120(int frame);                                                                                                // 0x825120
+void* Func_825980(int frame);                                                                                               // 0x825980
 char Func_584a90(void* p0, void* p1, void* p2, void* p3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11); // 0x584a90
-void Func_8229e0(int a0, float a1); // 0x8229e0
-void Func_8534bd(void* p); // 0x8534bd
-void* Func_852ef2(unsigned int sz); // 0x852ef2
-void Func_53b260(int h, int m, int s); // 0x53b260
-int Func_585c80(void* pos); // 0x585c80
-void Func_410790(); // 0x410790
-void Func_40fd60(void* pos); // 0x40fd60
-void Func_74e1a0(); // 0x74e1a0
-void* Func_71d280(int size, int poolIdx); // 0x71d280
-void Func_74e180(); // 0x74e180
-void Func_75a5f0(); // 0x75a5f0
-void Func_5b8ae0(float a0, float a1, float a2, float a3); // 0x5b8ae0
-struct CVec3Arg_464970 { float x, y, z; };
+void Func_8229e0(int a0, float a1);                                                                                         // 0x8229e0
+void Func_8534bd(void* p);                                                                                                  // 0x8534bd
+void* Func_852ef2(unsigned int sz);                                                                                         // 0x852ef2
+void Func_53b260(int h, int m, int s);                                                                                      // 0x53b260
+int Func_585c80(void* pos);                                                                                                 // 0x585c80
+void Func_410790();                                                                                                         // 0x410790
+void Func_40fd60(void* pos);                                                                                                // 0x40fd60
+void Func_74e1a0();                                                                                                         // 0x74e1a0
+void* Func_71d280(int size, int poolIdx);                                                                                   // 0x71d280
+void Func_74e180();                                                                                                         // 0x74e180
+void Func_75a5f0();                                                                                                         // 0x75a5f0
+void Func_5b8ae0(float a0, float a1, float a2, float a3);                                                                   // 0x5b8ae0
+struct CVec3Arg_464970 {
+    float x, y, z;
+};
 typedef char CVec3Arg_464970_size_check[sizeof(CVec3Arg_464970) == 12 || sizeof(void*) != 4 ? 1 : -1];
 void Func_5b8ae0_v(CVec3Arg_464970 centre, float radius); // 0x5b8ae0
-void Func_74c940(); // 0x74c940
-void Func_775fc0(); // 0x775fc0
-void Func_769590(); // 0x769590
-void Func_734ac0(); // 0x734ac0
-struct CFireMgr_45f { void Func_5499a0(); void Func_5499e0(); }; // 0x5499a0, 0x5499e0
+void Func_74c940();                                       // 0x74c940
+void Func_775fc0();                                       // 0x775fc0
+void Func_769590();                                       // 0x769590
+void Func_734ac0();                                       // 0x734ac0
+struct CFireMgr_45f {
+    void Func_5499a0();
+    void Func_5499e0();
+}; // 0x5499a0, 0x5499e0
 extern CFireMgr_45f gFireManager_45f; // 0xbff250
-void Func_734230(float a0); // 0x734230
+void Func_734230(float a0);           // 0x734230
 
 // Forward declarations for internal drafted functions
 void Func_4610f0(int param_1, float param_2, int* param_3);
@@ -1357,7 +1387,6 @@ void CUnk_45f3e0::Func_460120(CUnk_45f3e0* p0, float a1) {
     Func_57c480(v);
     Func_57c410(v);
     (*(unsigned int*)&p0->pad_3c[4]) ^= ((b2f << 0x1d) ^ (*(unsigned int*)&p0->pad_3c[4])) & 0x20000000u;
-
 }
 
 // 0x4605f0
@@ -1588,13 +1617,17 @@ void Func_4616c0() {
         fwd.y = g_9f704c_45f - g_9f74f0_45f;
         fwd.z = g_9f7048_45f - g_9f74ec_45f;
         fwd.Normalise();
-        CVector_45f up = { 0.0f, 0.0f, 1.0f };
+        CVector_45f up = {0.0f, 0.0f, 1.0f};
         CVector_45f right, tmp;
         float* r = Func_5b3220(&tmp, &up, &fwd);
-        right.x = r[0]; right.y = r[1]; right.z = r[2];
+        right.x = r[0];
+        right.y = r[1];
+        right.z = r[2];
         right.Normalise();
         float* u = Func_5b3220(&tmp, &fwd, &right);
-        up.x = u[0]; up.y = u[1]; up.z = u[2];
+        up.x = u[0];
+        up.y = u[1];
+        up.z = u[2];
         up.Normalise();
         g_bfcdbc_45f[4] = fwd.x;
         g_bfcdbc_45f[5] = fwd.y;
@@ -1665,15 +1698,15 @@ void Func_461a70() {
                 char* rec = buf + off;
                 unsigned char type = *(unsigned char*)rec;
                 switch (type) {
-                case 1:
-                    Func_408b00(*(short*)(buf + off + 0x1a), 0);
-                    break;
-                case 2:
-                    Func_408b00(*(short*)(buf + off + 0x1a), 0);
-                    break;
-                case 3:
-                    Func_408b00(*(short*)(buf + off + 2), 0);
-                    break;
+                    case 1:
+                        Func_408b00(*(short*)(buf + off + 0x1a), 0);
+                        break;
+                    case 2:
+                        Func_408b00(*(short*)(buf + off + 0x1a), 0);
+                        break;
+                    case 3:
+                        Func_408b00(*(short*)(buf + off + 2), 0);
+                        break;
                 }
                 off += (int)ReplaySize_460eb0(*(unsigned char*)rec);
             }
@@ -1700,7 +1733,7 @@ int Func_461bd0() {
                     if (slot >= 0) {
                         int ped = (!(gPedPool->flags[slot] & 0x80)) ? (intptr_t)(gPedPool->objects + slot * 0x7c4) : 0;
                         if (ped == playerPed) {
-                            int cursor[2] = { off, (intptr_t)buf };
+                            int cursor[2] = {off, (intptr_t)buf};
                             Func_4610f0(ped, 1.0f, cursor);
                             return playerPed;
                         }
@@ -1765,33 +1798,45 @@ void Func_461ff0() {
                 offs.y = (float)cos(g_9f74a8_45f) * g_9f74a0_45f * cElev;
                 offs.z = (float)sin(g_9f74a4_45f) * g_9f74a0_45f;
                 CVector_45f cam = offs;
-                float target[3] = { g_9f7050_45f, g_9f704c_45f, g_9f7048_45f };
+                float target[3] = {g_9f7050_45f, g_9f704c_45f, g_9f7048_45f};
                 cam.x = target[0] + offs.x;
                 cam.y = target[1] + offs.y;
                 cam.z = target[2] + offs.z;
                 float hit[12];
                 int hitEnt = 0;
                 if (Func_584a90(&offs, &cam, hit, &hitEnt, 1, 0, 0, 0, 0, 1, 1, 0)) {
-                    CVector_45f d = { g_9f7050_45f - hit[0], g_9f704c_45f - hit[1], g_9f7048_45f - hit[2] };
+                    CVector_45f d = {g_9f7050_45f - hit[0], g_9f704c_45f - hit[1], g_9f7048_45f - hit[2]};
                     d.Normalise();
                     cam.x = hit[0] + d.x * 0.3f;
                     cam.y = hit[1] + d.y * 0.3f;
                     cam.z = hit[2] + d.z * 0.3f;
                 }
-                CVector_45f fwd = { g_9f7050_45f - cam.x, g_9f704c_45f - cam.y, g_9f7048_45f - cam.z };
+                CVector_45f fwd = {g_9f7050_45f - cam.x, g_9f704c_45f - cam.y, g_9f7048_45f - cam.z};
                 fwd.Normalise();
-                CVector_45f up = { 0.0f, 0.0f, 1.0f };
+                CVector_45f up = {0.0f, 0.0f, 1.0f};
                 CVector_45f right, tmp;
                 float* r = Func_5b3220(&tmp, &up, &fwd);
-                right.x = r[0]; right.y = r[1]; right.z = r[2];
+                right.x = r[0];
+                right.y = r[1];
+                right.z = r[2];
                 right.Normalise();
                 float* u = Func_5b3220(&tmp, &fwd, &right);
-                up.x = u[0]; up.y = u[1]; up.z = u[2];
+                up.x = u[0];
+                up.y = u[1];
+                up.z = u[2];
                 up.Normalise();
-                g_bfcdbc_45f[12] = cam.x; g_bfcdbc_45f[13] = cam.y; g_bfcdbc_45f[14] = cam.z;
-                g_bfcdbc_45f[4] = fwd.x; g_bfcdbc_45f[5] = fwd.y; g_bfcdbc_45f[6] = fwd.z;
-                g_bfcdbc_45f[8] = up.x; g_bfcdbc_45f[9] = up.y; g_bfcdbc_45f[10] = up.z;
-                g_bfcdbc_45f[0] = right.x; g_bfcdbc_45f[1] = right.y; g_bfcdbc_45f[2] = right.z;
+                g_bfcdbc_45f[12] = cam.x;
+                g_bfcdbc_45f[13] = cam.y;
+                g_bfcdbc_45f[14] = cam.z;
+                g_bfcdbc_45f[4] = fwd.x;
+                g_bfcdbc_45f[5] = fwd.y;
+                g_bfcdbc_45f[6] = fwd.z;
+                g_bfcdbc_45f[8] = up.x;
+                g_bfcdbc_45f[9] = up.y;
+                g_bfcdbc_45f[10] = up.z;
+                g_bfcdbc_45f[0] = right.x;
+                g_bfcdbc_45f[1] = right.y;
+                g_bfcdbc_45f[2] = right.z;
                 *(float*)(frame + 0x40) = g_bfcdbc_45f[12];
                 *(float*)(frame + 0x44) = g_bfcdbc_45f[13];
                 *(float*)(frame + 0x48) = g_bfcdbc_45f[14];
@@ -1849,14 +1894,19 @@ bool Func_462780(unsigned int param_1) {
             while (buf[off] != 0) {
                 unsigned char type = buf[off];
                 switch (type) {
-                case 1: case 2: case 0xf: case 0x10: case 0x11: case 0x12:
-                    if (buf[off + 1] == param_1)
-                        return 1;
-                    break;
-                case 4:
-                    if (buf[off + 3] != 0 && (unsigned int)(buf[off + 3] - 1) == param_1)
-                        return 1;
-                    break;
+                    case 1:
+                    case 2:
+                    case 0xf:
+                    case 0x10:
+                    case 0x11:
+                    case 0x12:
+                        if (buf[off + 1] == param_1)
+                            return 1;
+                        break;
+                    case 4:
+                        if (buf[off + 3] != 0 && (unsigned int)(buf[off + 3] - 1) == param_1)
+                            return 1;
+                        break;
                 }
                 off += (int)ReplaySize_460eb0(type);
             }
@@ -2022,7 +2072,7 @@ void Func_463900() {
     Func_463580();
     g_abaa48 = 0;
     if (g_9f7047_462 != 0) {
-        float pos[3] = { *(float*)&g_9f7498_45f, *(float*)&g_9f7494_45f, *(float*)&g_9f7490_45f };
+        float pos[3] = {*(float*)&g_9f7498_45f, *(float*)&g_9f7494_45f, *(float*)&g_9f7490_45f};
         g_bffbdc_45f = Func_585c80(pos);
         Func_410790();
         Func_40fd60(pos);
@@ -2108,333 +2158,333 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             return 0;
         }
         switch (type) {
-        case 0: {
-            unsigned char bufIdx = *(unsigned char*)(param_1 + 2);
-            if (gReplayBufferState_9f7540[bufIdx] == 2) {
-                Func_463900();
-                return 1;
+            case 0: {
+                unsigned char bufIdx = *(unsigned char*)(param_1 + 2);
+                if (gReplayBufferState_9f7540[bufIdx] == 2) {
+                    Func_463900();
+                    return 1;
+                }
+                bufIdx = (unsigned char)((bufIdx + 1) % 8);
+                *(unsigned char*)(param_1 + 2) = bufIdx;
+                param_1[0] = 0;
+                param_1[1] = (intptr_t)(g_9f7548_462 + bufIdx * 100000);
+                break;
             }
-            bufIdx = (unsigned char)((bufIdx + 1) % 8);
-            *(unsigned char*)(param_1 + 2) = bufIdx;
-            param_1[0] = 0;
-            param_1[1] = (intptr_t)(g_9f7548_462 + bufIdx * 100000);
-            break;
-        }
-        case 1: {
-            int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
-                short model = (*(short*)&rec->modelId);
-                if (g_95c8b0_45f[model * 0x14] != 1) {
-                    Func_408b00(model, 0);
-                } else {
-                    char* v = 0;
-                    switch (((char*)rec)[0x30]) {
-                    case 0: {
-                        void* m = Func_71d280(0x988, slot << 8);
-                        if (m) v = (char*)((CVehHelper_45f*)m)->CtorAutomobile(model, 2, 1);
-                        break;
-                    }
-                    case 1: {
-                        void* m = Func_71d280(0x99c, slot << 8);
-                        if (m) v = (char*)((CVehHelper_45f*)m)->CtorMonsterTruck(model, 2);
-                        break;
-                    }
-                    case 2: {
-                        void* m = Func_71d280(0x9bc, slot << 8);
-                        if (m) v = (char*)((CVehHelper_45f*)m)->CtorQuadBike(model, 2);
-                        break;
-                    }
-                    case 5: {
-                        void* m = Func_71d280(0x7e8, slot << 8);
-                        if (m) v = (char*)((CVehHelper_45f*)m)->CtorBoat(model, 2);
-                        break;
-                    }
-                    case 6: {
-                        void* m = Func_71d280(0x6ac, slot << 8);
-                        if (m) v = (char*)((CVehHelper_45f*)m)->CtorTrain(model, 2);
-                        break;
-                    }
-                    case 0xb: {
-                        void* m = Func_71d280(0x9f4, slot << 8);
-                        if (m) v = (char*)((CVehHelper_45f*)m)->CtorTrailer(model, 2);
-                        break;
-                    }
-                    }
-                    if (v) {
-                        *(unsigned char*)(v + 0x42f) |= 8;
-                        *(unsigned int*)(v + 0x1c) &= ~1u;
-                        *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                        ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
-                        v[0x434] = ((char*)rec)[0x2d];
-                        v[0x435] = ((char*)rec)[0x2e];
-                        if (*(int*)(v + 0x594) == 5)
-                            *(unsigned char*)(v + 0x5ac) &= 0xfb;
-                        Func_57c410(v);
+            case 1: {
+                int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                    short model = (*(short*)&rec->modelId);
+                    if (g_95c8b0_45f[model * 0x14] != 1) {
+                        Func_408b00(model, 0);
+                    } else {
+                        char* v = 0;
+                        switch (((char*)rec)[0x30]) {
+                            case 0: {
+                                void* m = Func_71d280(0x988, slot << 8);
+                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorAutomobile(model, 2, 1);
+                                break;
+                            }
+                            case 1: {
+                                void* m = Func_71d280(0x99c, slot << 8);
+                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorMonsterTruck(model, 2);
+                                break;
+                            }
+                            case 2: {
+                                void* m = Func_71d280(0x9bc, slot << 8);
+                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorQuadBike(model, 2);
+                                break;
+                            }
+                            case 5: {
+                                void* m = Func_71d280(0x7e8, slot << 8);
+                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorBoat(model, 2);
+                                break;
+                            }
+                            case 6: {
+                                void* m = Func_71d280(0x6ac, slot << 8);
+                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorTrain(model, 2);
+                                break;
+                            }
+                            case 0xb: {
+                                void* m = Func_71d280(0x9f4, slot << 8);
+                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorTrailer(model, 2);
+                                break;
+                            }
+                        }
+                        if (v) {
+                            *(unsigned char*)(v + 0x42f) |= 8;
+                            *(unsigned int*)(v + 0x1c) &= ~1u;
+                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
+                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            v[0x434] = ((char*)rec)[0x2d];
+                            v[0x435] = ((char*)rec)[0x2e];
+                            if (*(int*)(v + 0x594) == 5)
+                                *(unsigned char*)(v + 0x5ac) &= 0xfb;
+                            Func_57c410(v);
+                        }
                     }
                 }
-            }
-            slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                char* v = gVehiclePool->objects + slot * 0xa18;
-                ((CUnk_45f3e0*)((char*)rec))->Func_460120((CUnk_45f3e0*)v, param_2);
-            }
-            param_1[0] += 0x34;
-            break;
-        }
-        case 2: {
-            int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
-                short model = (*(short*)&rec->modelId);
-                if (g_95c8b0_45f[model * 0x14] == 1) {
-                    void* m = Func_71d280(0x814, slot << 8);
-                    char* v = m ? (char*)((CVehHelper_45f*)m)->CtorBike(model, 2) : 0;
-                    if (v) {
-                        *(unsigned char*)(v + 0x42f) |= 8;
-                        *(unsigned int*)(v + 0x1c) &= ~1u;
-                        *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                        ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
-                        v[0x434] = ((char*)rec)[0x2d];
-                        v[0x435] = ((char*)rec)[0x2e];
-                        Func_57c410(v);
-                    }
-                } else {
-                    Func_408b00(model, 0);
+                slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
+                    char* v = gVehiclePool->objects + slot * 0xa18;
+                    ((CUnk_45f3e0*)((char*)rec))->Func_460120((CUnk_45f3e0*)v, param_2);
                 }
-            }
-            slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                char* v = gVehiclePool->objects + slot * 0xa18;
-                ((CReplayRec_462_Ext*)((char*)rec))->Func_460730((int*)v, param_2);
-            }
-            param_1[0] += 0x38;
-            break;
-        }
-        case 3:
-            Func_461500((intptr_t)((char*)rec), 0, 0);
-            param_1[0] += 8;
-            break;
-        case 4: {
-            int slot = g_9f7210[(unsigned char)((char*)rec)[1]];
-            if (slot < 0) {
                 param_1[0] += 0x34;
-            } else {
-                int ped = (!(gPedPool->flags[slot] & 0x80)) ? (intptr_t)(gPedPool->objects + slot * 0x7c4) : 0;
-                Func_4610f0(ped, param_2, param_1);
+                break;
             }
-            break;
-        }
-        case 5: {
-            float inv = 1.0f - param_2;
-            for (int k = 0; k < 4; k++) {
-                g_bfcdbc_45f[k * 4 + 0] *= inv;
-                g_bfcdbc_45f[k * 4 + 1] *= inv;
-                g_bfcdbc_45f[k * 4 + 2] *= inv;
-            }
-            CMatrix_45f m;
-            m.CopyFrom(((char*)rec) + 4);
-            for (int k = 0; k < 4; k++) {
-                m.data[k * 4 + 0] *= param_2;
-                m.data[k * 4 + 1] *= param_2;
-                m.data[k * 4 + 2] *= param_2;
-            }
-            ((CMatrix_45f*)g_bfcdbc_45f)->Add(&m);
-            int frame = *(int*)(g_bfcd9c_45f + 4);
-            *(float*)(frame + 0x40) = g_bfcdbc_45f[12];
-            *(float*)(frame + 0x44) = g_bfcdbc_45f[13];
-            *(float*)(frame + 0x48) = g_bfcdbc_45f[14];
-            *(float*)(frame + 0x30) = g_bfcdbc_45f[4];
-            *(float*)(frame + 0x34) = g_bfcdbc_45f[5];
-            *(float*)(frame + 0x38) = g_bfcdbc_45f[6];
-            *(float*)(frame + 0x20) = g_bfcdbc_45f[8];
-            *(float*)(frame + 0x24) = g_bfcdbc_45f[9];
-            *(float*)(frame + 0x28) = g_bfcdbc_45f[10];
-            *(float*)(frame + 0x10) = g_bfcdbc_45f[0];
-            *(float*)(frame + 0x14) = g_bfcdbc_45f[1];
-            *(float*)(frame + 0x18) = g_bfcdbc_45f[2];
-            g_9f7050_45f = g_9f7050_45f * inv + *(float*)(((char*)rec) + 0x4c) * param_2;
-            g_9f704c_45f = g_9f704c_45f * inv + *(float*)(((char*)rec) + 0x50) * param_2;
-            g_9f7048_45f = g_9f7048_45f * inv + *(float*)(((char*)rec) + 0x54) * param_2;
-            g_9f7045_45f = ((char*)rec)[1] != 0;
-            gUnderWaterness = *(float*)(((char*)rec) + 0x58);
-            param_1[0] += 0x5c;
-            break;
-        }
-        case 6:
-            Func_53b260(((char*)rec)[1], ((char*)rec)[2], 0);
-            param_1[0] += 4;
-            break;
-        case 7:
-            gOldWeather = (unsigned char)((char*)rec)[1];
-            gNewWeather = (unsigned char)((char*)rec)[2];
-            gInterp = (*(float*)&rec->matrix[0]);
-            param_1[0] += 8;
-            break;
-        case 9:
-            if (param_3)
-                *param_3 = (*(unsigned int*)&rec->matrix[0]);
-            gTimeInMs_462 = (*(unsigned int*)&rec->matrix[0]);
-            param_1[0] += 8;
-            break;
-        case 10: {
-            unsigned int idx = (unsigned char)((char*)rec)[3];
-            gRecords16[idx][0x18] = 1;
-            for (int k = 0; k < 6; k++)
-                ((unsigned int*)gRecords16[idx])[k] = ((unsigned int*)(((char*)rec) + 4))[k];
-            param_1[0] += 0x1c;
-            break;
-        }
-        case 0xc:
-            g_bfc4a4_462 = (*(int*)&rec->matrix[0]);
-            g_bfc574 = (*(float*)&rec->matrix[4]);
-            g_ce94e9 = ((char*)rec)[0xd] & 1;
-            g_ce94ea = ((unsigned char)((char*)rec)[0xd] >> 1) & 1;
-            gCurrArea = (unsigned char)((char*)rec)[0xc];
-            param_1[0] += 0x10;
-            break;
-        case 0xd: {
-            int slot = g_9f7058[(*(short*)&rec->health)];
-            if (slot >= 0 && !(gVehiclePool->flags[slot] & 0x80)) {
-                char* v = gVehiclePool->objects + slot * 0xa18;
-                if (v) {
-                    Func_57c480(v);
-                    ((void(__thiscall*)(void*, int))(*(void***)v)[0])(v, 1);
-                }
-            }
-            param_1[0] += 4;
-            break;
-        }
-        case 0xe: {
-            int slot = g_9f7210[(*(short*)&rec->health)];
-            if (slot >= 0 && !(gPedPool->flags[slot] & 0x80)) {
-                char* p = gPedPool->objects + slot * 0x7c4;
-                if (p) {
-                    Func_57c480(p);
-                    ((void(__thiscall*)(void*, int))(*(void***)p)[0])(p, 1);
-                }
-            }
-            param_1[0] += 4;
-            break;
-        }
-        case 0xf: {
-            int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
-                short model = (*(short*)&rec->modelId);
-                if (g_95c8b0_45f[model * 0x14] == 1) {
-                    void* m = Func_71d280(0x838, slot << 8);
-                    char* v = m ? (char*)((CVehHelper_45f*)m)->CtorBmx(model, 2) : 0;
-                    if (v) {
-                        *(unsigned char*)(v + 0x42f) |= 8;
-                        *(unsigned int*)(v + 0x1c) &= ~1u;
-                        *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                        ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
-                        v[0x434] = ((char*)rec)[0x2d];
-                        v[0x435] = ((char*)rec)[0x2e];
-                        Func_57c410(v);
+            case 2: {
+                int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                    short model = (*(short*)&rec->modelId);
+                    if (g_95c8b0_45f[model * 0x14] == 1) {
+                        void* m = Func_71d280(0x814, slot << 8);
+                        char* v = m ? (char*)((CVehHelper_45f*)m)->CtorBike(model, 2) : 0;
+                        if (v) {
+                            *(unsigned char*)(v + 0x42f) |= 8;
+                            *(unsigned int*)(v + 0x1c) &= ~1u;
+                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
+                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            v[0x434] = ((char*)rec)[0x2d];
+                            v[0x435] = ((char*)rec)[0x2e];
+                            Func_57c410(v);
+                        }
+                    } else {
+                        Func_408b00(model, 0);
                     }
-                } else {
-                    Func_408b00(model, 0);
                 }
+                slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
+                    char* v = gVehiclePool->objects + slot * 0xa18;
+                    ((CReplayRec_462_Ext*)((char*)rec))->Func_460730((int*)v, param_2);
+                }
+                param_1[0] += 0x38;
+                break;
             }
-            slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                char* v = gVehiclePool->objects + slot * 0xa18;
-                ((CReplayRec_462_Ext*)((char*)rec))->Func_460650((int*)v, param_2);
+            case 3:
+                Func_461500((intptr_t)((char*)rec), 0, 0);
+                param_1[0] += 8;
+                break;
+            case 4: {
+                int slot = g_9f7210[(unsigned char)((char*)rec)[1]];
+                if (slot < 0) {
+                    param_1[0] += 0x34;
+                } else {
+                    int ped = (!(gPedPool->flags[slot] & 0x80)) ? (intptr_t)(gPedPool->objects + slot * 0x7c4) : 0;
+                    Func_4610f0(ped, param_2, param_1);
+                }
+                break;
             }
-            param_1[0] += 0x38;
-            break;
-        }
-        case 0x10: {
-            int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
-                short model = (*(short*)&rec->modelId);
-                if (g_95c8b0_45f[model * 0x14] == 1) {
-                    void* m = Func_71d280(0xa18, slot << 8);
-                    char* v = m ? (char*)((CVehHelper_45f*)m)->CtorHeli(model, 2) : 0;
+            case 5: {
+                float inv = 1.0f - param_2;
+                for (int k = 0; k < 4; k++) {
+                    g_bfcdbc_45f[k * 4 + 0] *= inv;
+                    g_bfcdbc_45f[k * 4 + 1] *= inv;
+                    g_bfcdbc_45f[k * 4 + 2] *= inv;
+                }
+                CMatrix_45f m;
+                m.CopyFrom(((char*)rec) + 4);
+                for (int k = 0; k < 4; k++) {
+                    m.data[k * 4 + 0] *= param_2;
+                    m.data[k * 4 + 1] *= param_2;
+                    m.data[k * 4 + 2] *= param_2;
+                }
+                ((CMatrix_45f*)g_bfcdbc_45f)->Add(&m);
+                int frame = *(int*)(g_bfcd9c_45f + 4);
+                *(float*)(frame + 0x40) = g_bfcdbc_45f[12];
+                *(float*)(frame + 0x44) = g_bfcdbc_45f[13];
+                *(float*)(frame + 0x48) = g_bfcdbc_45f[14];
+                *(float*)(frame + 0x30) = g_bfcdbc_45f[4];
+                *(float*)(frame + 0x34) = g_bfcdbc_45f[5];
+                *(float*)(frame + 0x38) = g_bfcdbc_45f[6];
+                *(float*)(frame + 0x20) = g_bfcdbc_45f[8];
+                *(float*)(frame + 0x24) = g_bfcdbc_45f[9];
+                *(float*)(frame + 0x28) = g_bfcdbc_45f[10];
+                *(float*)(frame + 0x10) = g_bfcdbc_45f[0];
+                *(float*)(frame + 0x14) = g_bfcdbc_45f[1];
+                *(float*)(frame + 0x18) = g_bfcdbc_45f[2];
+                g_9f7050_45f = g_9f7050_45f * inv + *(float*)(((char*)rec) + 0x4c) * param_2;
+                g_9f704c_45f = g_9f704c_45f * inv + *(float*)(((char*)rec) + 0x50) * param_2;
+                g_9f7048_45f = g_9f7048_45f * inv + *(float*)(((char*)rec) + 0x54) * param_2;
+                g_9f7045_45f = ((char*)rec)[1] != 0;
+                gUnderWaterness = *(float*)(((char*)rec) + 0x58);
+                param_1[0] += 0x5c;
+                break;
+            }
+            case 6:
+                Func_53b260(((char*)rec)[1], ((char*)rec)[2], 0);
+                param_1[0] += 4;
+                break;
+            case 7:
+                gOldWeather = (unsigned char)((char*)rec)[1];
+                gNewWeather = (unsigned char)((char*)rec)[2];
+                gInterp = (*(float*)&rec->matrix[0]);
+                param_1[0] += 8;
+                break;
+            case 9:
+                if (param_3)
+                    *param_3 = (*(unsigned int*)&rec->matrix[0]);
+                gTimeInMs_462 = (*(unsigned int*)&rec->matrix[0]);
+                param_1[0] += 8;
+                break;
+            case 10: {
+                unsigned int idx = (unsigned char)((char*)rec)[3];
+                gRecords16[idx][0x18] = 1;
+                for (int k = 0; k < 6; k++)
+                    ((unsigned int*)gRecords16[idx])[k] = ((unsigned int*)(((char*)rec) + 4))[k];
+                param_1[0] += 0x1c;
+                break;
+            }
+            case 0xc:
+                g_bfc4a4_462 = (*(int*)&rec->matrix[0]);
+                g_bfc574 = (*(float*)&rec->matrix[4]);
+                g_ce94e9 = ((char*)rec)[0xd] & 1;
+                g_ce94ea = ((unsigned char)((char*)rec)[0xd] >> 1) & 1;
+                gCurrArea = (unsigned char)((char*)rec)[0xc];
+                param_1[0] += 0x10;
+                break;
+            case 0xd: {
+                int slot = g_9f7058[(*(short*)&rec->health)];
+                if (slot >= 0 && !(gVehiclePool->flags[slot] & 0x80)) {
+                    char* v = gVehiclePool->objects + slot * 0xa18;
                     if (v) {
-                        *(unsigned char*)(v + 0x42f) |= 8;
-                        *(unsigned int*)(v + 0x1c) &= ~1u;
-                        *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                        ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
-                        v[0x434] = ((char*)rec)[0x2d];
-                        v[0x435] = ((char*)rec)[0x2e];
-                        Func_57c410(v);
+                        Func_57c480(v);
+                        ((void(__thiscall*)(void*, int))(*(void***)v)[0])(v, 1);
                     }
-                } else {
-                    Func_408b00(model, 0);
                 }
+                param_1[0] += 4;
+                break;
             }
-            slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                CUnk_45f3e0* v = (CUnk_45f3e0*)(gVehiclePool->objects + slot * 0xa18);
-                ((CUnk_45f3e0*)((char*)rec))->Func_460120((CUnk_45f3e0*)((char*)v), param_2);
-                (*(unsigned int*)&v->field_84c) = (*(unsigned int*)&rec->trainSpeed);
-            }
-            param_1[0] += 0x38;
-            break;
-        }
-        case 0x11: {
-            int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
-                short model = (*(short*)&rec->modelId);
-                if (g_95c8b0_45f[model * 0x14] == 1) {
-                    void* m = Func_71d280(0xa04, slot << 8);
-                    char* v = m ? (char*)((CVehHelper_45f*)m)->CtorPlane(model, 2) : 0;
-                    if (v) {
-                        *(unsigned char*)(v + 0x42f) |= 8;
-                        *(unsigned int*)(v + 0x1c) &= ~1u;
-                        *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                        ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
-                        v[0x434] = ((char*)rec)[0x2d];
-                        v[0x435] = ((char*)rec)[0x2e];
-                        Func_57c410(v);
+            case 0xe: {
+                int slot = g_9f7210[(*(short*)&rec->health)];
+                if (slot >= 0 && !(gPedPool->flags[slot] & 0x80)) {
+                    char* p = gPedPool->objects + slot * 0x7c4;
+                    if (p) {
+                        Func_57c480(p);
+                        ((void(__thiscall*)(void*, int))(*(void***)p)[0])(p, 1);
                     }
-                } else {
-                    Func_408b00(model, 0);
                 }
+                param_1[0] += 4;
+                break;
             }
-            slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                CUnk_45f3e0* v = (CUnk_45f3e0*)(gVehiclePool->objects + slot * 0xa18);
-                ((CUnk_45f3e0*)((char*)rec))->Func_460120((CUnk_45f3e0*)((char*)v), param_2);
-                (*(unsigned int*)&v->field_9c8) = (*(unsigned int*)&rec->currentRailDistance);
-                (*(unsigned int*)&v->field_9c4) = (*(unsigned int*)&rec->trainSpeed);
-            }
-            param_1[0] += 0x3c;
-            break;
-        }
-        case 0x12: {
-            int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
-                short model = (*(short*)&rec->modelId);
-                if (g_95c8b0_45f[model * 0x14] == 1) {
-                    void* m = Func_71d280(0x6ac, slot << 8);
-                    char* v = m ? (char*)((CVehHelper_45f*)m)->CtorTrain(model, 2) : 0;
-                    if (v) {
-                        *(unsigned char*)(v + 0x42f) |= 8;
-                        *(unsigned int*)(v + 0x1c) &= ~1u;
-                        *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                        ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
-                        v[0x434] = ((char*)rec)[0x2d];
-                        v[0x435] = ((char*)rec)[0x2e];
-                        Func_57c410(v);
+            case 0xf: {
+                int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                    short model = (*(short*)&rec->modelId);
+                    if (g_95c8b0_45f[model * 0x14] == 1) {
+                        void* m = Func_71d280(0x838, slot << 8);
+                        char* v = m ? (char*)((CVehHelper_45f*)m)->CtorBmx(model, 2) : 0;
+                        if (v) {
+                            *(unsigned char*)(v + 0x42f) |= 8;
+                            *(unsigned int*)(v + 0x1c) &= ~1u;
+                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
+                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            v[0x434] = ((char*)rec)[0x2d];
+                            v[0x435] = ((char*)rec)[0x2e];
+                            Func_57c410(v);
+                        }
+                    } else {
+                        Func_408b00(model, 0);
                     }
-                } else {
-                    Func_408b00(model, 0);
                 }
+                slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
+                    char* v = gVehiclePool->objects + slot * 0xa18;
+                    ((CReplayRec_462_Ext*)((char*)rec))->Func_460650((int*)v, param_2);
+                }
+                param_1[0] += 0x38;
+                break;
             }
-            slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-            if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                char* v = gVehiclePool->objects + slot * 0xa18;
-                ((CReplayTrainRec_462*)((char*)rec))->Func_461410((intptr_t)v, param_2);
+            case 0x10: {
+                int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                    short model = (*(short*)&rec->modelId);
+                    if (g_95c8b0_45f[model * 0x14] == 1) {
+                        void* m = Func_71d280(0xa18, slot << 8);
+                        char* v = m ? (char*)((CVehHelper_45f*)m)->CtorHeli(model, 2) : 0;
+                        if (v) {
+                            *(unsigned char*)(v + 0x42f) |= 8;
+                            *(unsigned int*)(v + 0x1c) &= ~1u;
+                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
+                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            v[0x434] = ((char*)rec)[0x2d];
+                            v[0x435] = ((char*)rec)[0x2e];
+                            Func_57c410(v);
+                        }
+                    } else {
+                        Func_408b00(model, 0);
+                    }
+                }
+                slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
+                    CUnk_45f3e0* v = (CUnk_45f3e0*)(gVehiclePool->objects + slot * 0xa18);
+                    ((CUnk_45f3e0*)((char*)rec))->Func_460120((CUnk_45f3e0*)((char*)v), param_2);
+                    (*(unsigned int*)&v->field_84c) = (*(unsigned int*)&rec->trainSpeed);
+                }
+                param_1[0] += 0x38;
+                break;
             }
-            param_1[0] += 0x4c;
-            break;
-        }
-        case 0x13:
-            param_1[0] += 0x78;
-            break;
-        default:
-            break;
+            case 0x11: {
+                int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                    short model = (*(short*)&rec->modelId);
+                    if (g_95c8b0_45f[model * 0x14] == 1) {
+                        void* m = Func_71d280(0xa04, slot << 8);
+                        char* v = m ? (char*)((CVehHelper_45f*)m)->CtorPlane(model, 2) : 0;
+                        if (v) {
+                            *(unsigned char*)(v + 0x42f) |= 8;
+                            *(unsigned int*)(v + 0x1c) &= ~1u;
+                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
+                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            v[0x434] = ((char*)rec)[0x2d];
+                            v[0x435] = ((char*)rec)[0x2e];
+                            Func_57c410(v);
+                        }
+                    } else {
+                        Func_408b00(model, 0);
+                    }
+                }
+                slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
+                    CUnk_45f3e0* v = (CUnk_45f3e0*)(gVehiclePool->objects + slot * 0xa18);
+                    ((CUnk_45f3e0*)((char*)rec))->Func_460120((CUnk_45f3e0*)((char*)v), param_2);
+                    (*(unsigned int*)&v->field_9c8) = (*(unsigned int*)&rec->currentRailDistance);
+                    (*(unsigned int*)&v->field_9c4) = (*(unsigned int*)&rec->trainSpeed);
+                }
+                param_1[0] += 0x3c;
+                break;
+            }
+            case 0x12: {
+                int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                    short model = (*(short*)&rec->modelId);
+                    if (g_95c8b0_45f[model * 0x14] == 1) {
+                        void* m = Func_71d280(0x6ac, slot << 8);
+                        char* v = m ? (char*)((CVehHelper_45f*)m)->CtorTrain(model, 2) : 0;
+                        if (v) {
+                            *(unsigned char*)(v + 0x42f) |= 8;
+                            *(unsigned int*)(v + 0x1c) &= ~1u;
+                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
+                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            v[0x434] = ((char*)rec)[0x2d];
+                            v[0x435] = ((char*)rec)[0x2e];
+                            Func_57c410(v);
+                        }
+                    } else {
+                        Func_408b00(model, 0);
+                    }
+                }
+                slot = g_9f7058[(unsigned char)((char*)rec)[1]];
+                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
+                    char* v = gVehiclePool->objects + slot * 0xa18;
+                    ((CReplayTrainRec_462*)((char*)rec))->Func_461410((intptr_t)v, param_2);
+                }
+                param_1[0] += 0x4c;
+                break;
+            }
+            case 0x13:
+                param_1[0] += 0x78;
+                break;
+            default:
+                break;
         }
     }
 }
@@ -2466,7 +2516,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     int idx = (i + 1) % 8;
     while (gReplayBufferState_9f7540[idx] != 2 && gReplayBufferState_9f7540[idx] != 1)
         idx = (idx + 1) % 8;
-    CVec3Arg_464970 pos = { 0.0f, 0.0f, 0.0f };
+    CVec3Arg_464970 pos = {0.0f, 0.0f, 0.0f};
     unsigned char cur = (unsigned char)idx;
     g_9f7530_462 = cur;
     g_9f752c_462 = (intptr_t)(g_9f7548_462 + cur * 100000);

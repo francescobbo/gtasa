@@ -15,9 +15,9 @@ public:
     float field_0; // +0x0
     float field_4; // +0x4
     short field_8; // +0x8
-    char field_a; // +0xa
+    char field_a;  // +0xa
     char pad_b[0x1];
-    float field_c; // +0xc
+    float field_c;  // +0xc
     float field_10; // +0x10
 };
 
@@ -30,52 +30,51 @@ public:
     int field_10; // +0x10
 };
 
-
 // ---- Text (GXT) tables at 0x949960 and the clear functions below (from the exe bring-up).
 // 0x30-byte records, 7 groups of 4 at 0xca74c0 and 8 more at 0xca7340; +0x0 and +0x28 are cleared.
 struct CStruct_ca74c0 {
-    char* field_0;          // +0x0: GXT text
-    short field_4;          // +0x4
-    char  pad_6[2];
-    unsigned field_8;       // +0x8 duration (ms)
-    unsigned field_c;       // +0xc start time
-    int   num[6];           // +0x10: numbers for ~1~
-    char* field_28;         // +0x28: string for ~a~
-    char  field_2c;         // +0x2c also added to the brief list
-    char  pad_2d[3];
+    char* field_0; // +0x0: GXT text
+    short field_4; // +0x4
+    char pad_6[2];
+    unsigned field_8; // +0x8 duration (ms)
+    unsigned field_c; // +0xc start time
+    int num[6];       // +0x10: numbers for ~1~
+    char* field_28;   // +0x28: string for ~a~
+    char field_2c;    // +0x2c also added to the brief list
+    char pad_2d[3];
 };
 extern CStruct_ca74c0 gArr_ca74c0[7][4]; // 0xca74c0
 extern CStruct_ca74c0 gArr_ca7340[8];    // 0xca7340
 // 0x20-byte records, 0x14 of them at 0xca70c0; +0x0 and +0x1c are cleared.
 struct CStruct_ca70c0 {
-    int  field_0;   // +0x0 text
-    int  num[6];    // +0x4
-    int  field_1c;  // +0x1c string
+    int field_0;  // +0x0 text
+    int num[6];   // +0x4
+    int field_1c; // +0x1c string
 };
 extern CStruct_ca70c0 gArr_ca70c0[0x14]; // 0xca70c0
 
-void  ClearPrints(bool keep);                        // 0x6cb810
-__declspec(noinline) void  Func_6cc7a0(bool keep); // 0x6cc7a0
-void  Func_594b00(bool keep);                        // 0x594b00
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int   FileRead(FILE* f, void* buf, int size);        // 0x5488f0
-int   FileClose(FILE* f);                            // 0x548970
-void  SetWorkDir(const char* dir);                   // 0x548760
-void  SuspendCounter();                              // 0x57a7e0
-void  ResumeCounter();                               // 0x57a810
-bool  FileSeek(FILE* f, long offset, int origin); // 0x548930
-char* GxtToAnsi(const char* text, unsigned char skip); // 0x6cd190
-unsigned HashKeyUpper(const char* s);                // 0x54d090 (unit_5483f0.cpp)
-extern char gGxtAnsiBuf[256];       // 0xca7e78
-extern char gMissingText[0x19];     // 0xca7a00: returned for unknown keys
-extern unsigned char g_bffbe0; // 0xbffbe0
-extern unsigned gTimeMs;        // 0xc0fd74
-void  Func_6cc5e0(char* text);      // 0x6cc5e0
-void  AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
-void  ExpandKeyTokens(char* s);     // 0x6cbc50
-extern float g_c3550c[7];           // 0xc3550c per message group
-extern char g_c35de8[7][0x80];      // 0xc35de8 per message group
-extern char gLanguage;              // 0xc339bc: 0 English, 1 French, 2 German, 3 Italian, 4 Spanish
+void ClearPrints(bool keep);                                                                      // 0x6cb810
+__declspec(noinline) void Func_6cc7a0(bool keep);                                                 // 0x6cc7a0
+void Func_594b00(bool keep);                                                                      // 0x594b00
+FILE* FileOpen(const char* name, const char* mode);                                               // 0x5488a0
+int FileRead(FILE* f, void* buf, int size);                                                       // 0x5488f0
+int FileClose(FILE* f);                                                                           // 0x548970
+void SetWorkDir(const char* dir);                                                                 // 0x548760
+void SuspendCounter();                                                                            // 0x57a7e0
+void ResumeCounter();                                                                             // 0x57a810
+bool FileSeek(FILE* f, long offset, int origin);                                                  // 0x548930
+char* GxtToAnsi(const char* text, unsigned char skip);                                            // 0x6cd190
+unsigned HashKeyUpper(const char* s);                                                             // 0x54d090 (unit_5483f0.cpp)
+extern char gGxtAnsiBuf[256];                                                                     // 0xca7e78
+extern char gMissingText[0x19];                                                                   // 0xca7a00: returned for unknown keys
+extern unsigned char g_bffbe0;                                                                    // 0xbffbe0
+extern unsigned gTimeMs;                                                                          // 0xc0fd74
+void Func_6cc5e0(char* text);                                                                     // 0x6cc5e0
+void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
+void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
+extern float g_c3550c[7];                                                                         // 0xc3550c per message group
+extern char g_c35de8[7][0x80];                                                                    // 0xc35de8 per message group
+extern char gLanguage;                                                                            // 0xc339bc: 0 English, 1 French, 2 German, 3 Italian, 4 Spanish
 
 class CClass_c33938 {
 public:
@@ -106,7 +105,6 @@ CKeyArray::~CKeyArray() { Unload(); }
 
 // 0x6cd9a0
 CData::~CData() { Unload(); }
-
 
 // 0x6cb670
 int GxtStrlen(const char* s) {
@@ -141,9 +139,15 @@ void GxtStrncpy(char* dst, const char* src, unsigned short n) {
 bool GxtStrncmp(const char* a, const char* b, unsigned short n) {
     unsigned short la = 0, lb = 0;
     const char* p = a;
-    while (*p) { p++; la++; }
+    while (*p) {
+        p++;
+        la++;
+    }
     p = b;
-    while (*p) { p++; lb++; }
+    while (*p) {
+        p++;
+        lb++;
+    }
     if (la != lb && (la < n || lb < n))
         return false;
     unsigned short i = 0;
@@ -186,9 +190,9 @@ void ClearPrints(bool keep) {
 struct CControls_6cbc50 {
     void Func_53ea30(unsigned short action, char* out, int size); // 0x53ea30
 };
-extern CControls_6cbc50 gControls;  // 0xbfd4e0
+extern CControls_6cbc50 gControls;           // 0xbfd4e0
 extern char gActionNames_bfd70d[0x3b][0x28]; // 0xbfd70d
-void GxtStrcpy(const char* src, char* dst); // 0x735c40
+void GxtStrcpy(const char* src, char* dst);  // 0x735c40
 extern char gOnscreenTimers_ca7340[8][0x30]; // 0xca7340 (+0 and +0x28 cleared)
 // 0x6cb870
 void ClearScriptTimers() {
@@ -210,9 +214,7 @@ void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6
         do {
             if (i >= 0x14)
                 break;
-            if (gArr_ca70c0[i].num[0] == n1 && gArr_ca70c0[i].num[1] == n2 && gArr_ca70c0[i].num[2] == n3
-                && gArr_ca70c0[i].num[3] == n4 && gArr_ca70c0[i].num[4] == n5 && gArr_ca70c0[i].num[5] == n6
-                && gArr_ca70c0[i].field_0 == (intptr_t)text && gArr_ca70c0[i].field_1c == (intptr_t)str)
+            if (gArr_ca70c0[i].num[0] == n1 && gArr_ca70c0[i].num[1] == n2 && gArr_ca70c0[i].num[2] == n3 && gArr_ca70c0[i].num[3] == n4 && gArr_ca70c0[i].num[4] == n5 && gArr_ca70c0[i].num[5] == n6 && gArr_ca70c0[i].field_0 == (intptr_t)text && gArr_ca70c0[i].field_1c == (intptr_t)str)
                 return;
             i++;
         } while (gArr_ca70c0[i].field_0);
@@ -258,11 +260,11 @@ void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5
                 o += n;
             }
             switch (++k) {
-            case 1: sprintf(num, "%d", n1); break;
-            case 2: sprintf(num, "%d", n2); break;
-            case 3: sprintf(num, "%d", n3); break;
-            case 4: sprintf(num, "%d", n4); break;
-            case 5: sprintf(num, "%d", n5); break;
+                case 1: sprintf(num, "%d", n1); break;
+                case 2: sprintf(num, "%d", n2); break;
+                case 3: sprintf(num, "%d", n3); break;
+                case 4: sprintf(num, "%d", n4); break;
+                case 5: sprintf(num, "%d", n5); break;
             }
             n = strlen(num);
             GxtStrcpy(num, gxt);
@@ -490,8 +492,8 @@ void Func_6cc7a0(bool keep) {
 }
 
 void SetBigMessage(const char* s, int style); // 0x5950f0
-void SetHelpMessage_595090(const char* s);           // 0x595090
-extern char g_abb8eb; // 0xabb8eb
+void SetHelpMessage_595090(const char* s);    // 0x595090
+extern char g_abb8eb;                         // 0xabb8eb
 // clears every message slot
 // 0x6cc7e0
 void Func_6cc7e0() {
@@ -553,7 +555,7 @@ void Func_6cc840() {
         gArr_ca7340[0].field_c = now;
         if (gArr_ca7340[0].field_0 && gArr_ca7340[0].field_2c)
             AddToBrief(gArr_ca7340[0].field_0, gArr_ca7340[0].num[0], gArr_ca7340[0].num[1], gArr_ca7340[0].num[2],
-                        gArr_ca7340[0].num[3], gArr_ca7340[0].num[4], gArr_ca7340[0].num[5], gArr_ca7340[0].field_28);
+                       gArr_ca7340[0].num[3], gArr_ca7340[0].num[4], gArr_ca7340[0].num[5], gArr_ca7340[0].field_28);
     }
 }
 
@@ -620,8 +622,7 @@ void PrintMessage(char* text, unsigned duration, short flag, char addToBrief) {
     char buf[0x320];
     GxtStrncpy(buf, text, 400);
     ExpandKeyTokens(buf);
-    for (char* c = buf; *c; c++)
-        ;
+    for (char* c = buf; *c; c++);
     gArr_ca7340[0].field_c = gTimeMs;
     gArr_ca7340[0].field_8 = duration;
     gArr_ca7340[0].field_0 = text;
@@ -644,8 +645,7 @@ void PrintBig(char* text, unsigned time, unsigned short style) {
     char buf[0x320];
     GxtStrncpy(buf, text, 0x190);
     ExpandKeyTokens(buf);
-    for (char* c = buf; *c; c++)
-        ;
+    for (char* c = buf; *c; c++);
     gArr_ca74c0[style][0].field_4 = 0;
     gArr_ca74c0[style][0].field_8 = time;
     gArr_ca74c0[style][0].field_0 = text;
@@ -766,9 +766,13 @@ char* GxtToAnsi(const char* text, unsigned char skip) {
                 else if (c >= 0x9b && c <= 0xa4) c += 0x4b;
                 else if (c >= 0xa5 && c <= 0xa8) c += 0x4d;
                 else if (c >= 0xa9 && c <= 0xcc) c += 0x50;
-                else if (c == 0xcd) { p[off] = 0xd1; goto next; }
-                else if (c == 0xce) { p[off] = 0xf1; goto next; }
-                else c = c == 0xcf ? 0xbf : '#';
+                else if (c == 0xcd) {
+                    p[off] = 0xd1;
+                    goto next;
+                } else if (c == 0xce) {
+                    p[off] = 0xf1;
+                    goto next;
+                } else c = c == 0xcf ? 0xbf : '#';
             }
             p[off] = c;
         next:
@@ -828,11 +832,11 @@ void CText::LoadMissionText(const char* name) {
     SetWorkDir("TEXT");
     char file[20];
     switch (gLanguage) {
-    case 0: strcpy(file, "AMERICAN.GXT"); break;
-    case 1: strcpy(file, "FRENCH.GXT"); break;
-    case 2: strcpy(file, "GERMAN.GXT"); break;
-    case 3: strcpy(file, "ITALIAN.GXT"); break;
-    case 4: strcpy(file, "SPANISH.GXT"); break;
+        case 0: strcpy(file, "AMERICAN.GXT"); break;
+        case 1: strcpy(file, "FRENCH.GXT"); break;
+        case 2: strcpy(file, "GERMAN.GXT"); break;
+        case 3: strcpy(file, "ITALIAN.GXT"); break;
+        case 4: strcpy(file, "SPANISH.GXT"); break;
     }
     SuspendCounter();
     int off = m_MissionTextOffsets.m_offsets[(short)i].offset;
@@ -960,11 +964,11 @@ void CText::Load(bool keepMissionPack) {
     Unload(keepMissionPack);
     SetWorkDir("TEXT");
     switch (gLanguage) {
-    case 0: sprintf(name, "AMERICAN.GXT"); break;
-    case 1: sprintf(name, "FRENCH.GXT"); break;
-    case 2: sprintf(name, "GERMAN.GXT"); break;
-    case 3: sprintf(name, "ITALIAN.GXT"); break;
-    case 4: sprintf(name, "SPANISH.GXT"); break;
+        case 0: sprintf(name, "AMERICAN.GXT"); break;
+        case 1: sprintf(name, "FRENCH.GXT"); break;
+        case 2: sprintf(name, "GERMAN.GXT"); break;
+        case 3: sprintf(name, "ITALIAN.GXT"); break;
+        case 4: sprintf(name, "SPANISH.GXT"); break;
     }
     FILE* f = FileOpen(name, "rb");
     FileRead(f, &version, 2);
@@ -1021,7 +1025,10 @@ struct CUnk_6cde50 {
     bool Func_6cde50(unsigned char i);
     bool Func_6cde70(unsigned char i);
     char pad_0[0x88];
-    struct Rec { char kind; char pad[0xdf]; } recs[1]; // +0x88
+    struct Rec {
+        char kind;
+        char pad[0xdf];
+    } recs[1]; // +0x88
 };
 
 // 0x6cde50
@@ -1037,10 +1044,20 @@ CUnk_6f53d0::CUnk_6f53d0() {
 }
 
 // 0x6cdef0
-void CUnk_6cb669::Func_6cdef0(float a0, float a1, unsigned char a2, char a3, short a4) { field_0 = a0; field_4 = a1; field_a = a3; field_8 = a2 + a4; }
+void CUnk_6cb669::Func_6cdef0(float a0, float a1, unsigned char a2, char a3, short a4) {
+    field_0 = a0;
+    field_4 = a1;
+    field_a = a3;
+    field_8 = a2 + a4;
+}
 
 // 0x6cdf50
-void CUnk_6cb669::Func_6cdf50(float a0, float a1, float a2, float a3) { field_0 = a0; field_4 = a1; field_c = a2; field_10 = a3; }
+void CUnk_6cb669::Func_6cdf50(float a0, float a1, float a2, float a3) {
+    field_0 = a0;
+    field_4 = a1;
+    field_c = a2;
+    field_10 = a3;
+}
 
 // 0x6cdf70
 CUnk_6cb669* CUnk_6cb669::Func_6cdf70(CUnk_6cb669* p0, CUnk_6cb669* p1, CUnk_6cb669* p2, CUnk_6cb669* p3) {
@@ -1057,17 +1074,17 @@ CUnk_6cb669* CUnk_6cb669::Func_6cdf70(CUnk_6cb669* p0, CUnk_6cb669* p1, CUnk_6cb
 extern float g_9497fc; // 0x9497fc
 // 0x89c500 target: ??__Eg_ca70b8@@YAXXZ
 float g_ca70b8 = g_9497fc * 10.0; // 0xca70b8
-extern float g_949954; // 0x949954
+extern float g_949954;            // 0x949954
 // 0x89c520 target: ??__Eg_ca7e70@@YAXXZ
 float g_ca7e70 = g_949954 * 10.0; // 0xca7e70
 
 // ---- bulk: the remaining functions of the row ----
-extern char g_ca7f78[256];             // 0xca7f78
-extern unsigned char g_949848[256];     // 0x949848 upper case of 0x80-0xff (French)
-extern unsigned char g_9497c8[256];     // 0x9497c8 the same for German, Italian, Spanish
-void Func_548800();                     // 0x548800
-void GxtStrncpy(char* dst, const char* src, unsigned short n); // 0x6cb690
-void InsertString_6cbb40(char* s, const char* str); // 0x6cbb40
+extern char g_ca7f78[256];                                                                    // 0xca7f78
+extern unsigned char g_949848[256];                                                           // 0x949848 upper case of 0x80-0xff (French)
+extern unsigned char g_9497c8[256];                                                           // 0x9497c8 the same for German, Italian, Spanish
+void Func_548800();                                                                           // 0x548800
+void GxtStrncpy(char* dst, const char* src, unsigned short n);                                // 0x6cb690
+void InsertString_6cbb40(char* s, const char* str);                                           // 0x6cbb40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 
 // text split into up to 8 lines of about width characters (at spaces, which become ends)
@@ -1277,24 +1294,24 @@ void Func_6ccd40(char* text, int time, unsigned short style) {
 // 0x6cd0f0
 unsigned char CText::GetUpperCase(unsigned char c) {
     switch ((unsigned char)m_nLangCode) {
-    case 'e':
-        if ((unsigned char)(c - 'a') <= 25)
-            return c - 0x20;
-        break;
-    case 'f':
-        if ((unsigned char)(c - 'a') <= 25)
-            return c - 0x20;
-        if ((unsigned char)(c + 0x80) <= 0x7f)
-            return g_949848[c];
-        break;
-    case 'g':
-    case 'i':
-    case 's':
-        if ((unsigned char)(c - 'a') <= 25)
-            return c - 0x20;
-        if ((unsigned char)(c + 0x80) <= 0x7f)
-            c = g_9497c8[c];
-        break;
+        case 'e':
+            if ((unsigned char)(c - 'a') <= 25)
+                return c - 0x20;
+            break;
+        case 'f':
+            if ((unsigned char)(c - 'a') <= 25)
+                return c - 0x20;
+            if ((unsigned char)(c + 0x80) <= 0x7f)
+                return g_949848[c];
+            break;
+        case 'g':
+        case 'i':
+        case 's':
+            if ((unsigned char)(c - 'a') <= 25)
+                return c - 0x20;
+            if ((unsigned char)(c + 0x80) <= 0x7f)
+                c = g_9497c8[c];
+            break;
     }
     return c;
 }

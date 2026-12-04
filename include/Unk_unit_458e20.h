@@ -7,13 +7,13 @@ struct CUnk458_PedIntel {
 };
 
 struct CUnk458_Camera {
-    float GetFov(); // 0x5173f0
+    float GetFov();                                                        // 0x5173f0
     void SetCamOnEntity(void* entity, int mode, int switchStyle, int unk); // 0x518f70
-    void SetFadeColour(int a); // 0x518960
+    void SetFadeColour(int a);                                             // 0x518960
 };
 
 struct CUnk458_Wanted {
-    int GetWantedLevel(); // 0x41cd20
+    int GetWantedLevel();           // 0x41cd20
     void SetWantedLevel(int level); // 0x626b30
 };
 
@@ -23,7 +23,7 @@ struct CUnk458_TaskComplex {
 
 struct CUnk458_Event {
     void Ctor_4b82d0(int a, void* b, int c); // 0x4b82d0
-    void Dtor_4b8320(); // 0x4b8320
+    void Dtor_4b8320();                      // 0x4b8320
 };
 
 struct CUnk458_EventGroup {
@@ -36,12 +36,12 @@ struct CUnk458_Weapon {
 
 struct CUnk458_Vehicle {
     void* Ctor_Automobile(int model, int createdBy, bool setupSuspension); // 0x6def80
-    void* Ctor_Bike(int model, int createdBy); // 0x6fdb00
-    void* Ctor_Heli(int model, unsigned int createdBy); // 0x6f8a10
-    float GetHeightAboveRoad(); // 0x546c30
-    void SetHeading(float angle); // 0x5b1f00
-    void RegisterReference(void** ref); // 0x568e60
-    void CleanUpOldReference(void** ref); // 0x568cf0
+    void* Ctor_Bike(int model, int createdBy);                             // 0x6fdb00
+    void* Ctor_Heli(int model, unsigned int createdBy);                    // 0x6f8a10
+    float GetHeightAboveRoad();                                            // 0x546c30
+    void SetHeading(float angle);                                          // 0x5b1f00
+    void RegisterReference(void** ref);                                    // 0x568e60
+    void CleanUpOldReference(void** ref);                                  // 0x568cf0
 };
 
 struct CUnk458_VehVtable {

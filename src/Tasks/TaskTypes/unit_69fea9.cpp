@@ -7,10 +7,10 @@
 
 // CTaskComplexWander slots 11/12 as this slot uses them (the fields are in the class).
 struct CWanderView_69f : CTaskComplexWander {
-    virtual int GetWanderType() = 0;         // CTaskComplexWanderStandard: 0x493ec0 returns 0
-    virtual void ScanForStuff(void* ped) = 0; // e.g. 0x69d0f0
+    virtual int GetWanderType() = 0;                                 // CTaskComplexWanderStandard: 0x493ec0 returns 0
+    virtual void ScanForStuff(void* ped) = 0;                        // e.g. 0x69d0f0
     void Func_693780(void* ped, CVector* out, unsigned short* node); // 0x693780
-    void Func_69f7d0(void* ped);                            // 0x69f7d0
+    void Func_69f7d0(void* ped);                                     // 0x69f7d0
 };
 // the go-to-point subtask (type 900)
 extern float g_8a1e20; // 0x8a1e20
@@ -55,12 +55,12 @@ void* CTaskComplexWander::ControlSubTask(void* ped) {
 struct CWanderCopView_6a0 : CTaskComplexWander {
     int Func_694990(CPed* ped);   // 0x694990 the player is wanted and this cop may chase
     void* Func_6a0090(CPed* ped); // 0x6a0090
-    CTask* field_28;        // +0x28
+    CTask* field_28;              // +0x28
     char pad_2c[0x18];
-    unsigned timerStart;    // +0x44
-    unsigned timerLength;   // +0x48
-    bool timerSet;          // +0x4c
-    bool timerRestart;      // +0x4d
+    unsigned timerStart;  // +0x44
+    unsigned timerLength; // +0x48
+    bool timerSet;        // +0x4c
+    bool timerRestart;    // +0x4d
 };
 extern unsigned gTimeMs; // 0xc0fd74
 // a cop: a wanted player starts a pursuit (once the +0x44 timer ran out and the subtask aborts);

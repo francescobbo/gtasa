@@ -17,30 +17,30 @@
 #include "Pool.h"
 #include <new>
 #include <stdlib.h>
-int Func_821700(int, int, int); // 0x821700
+int Func_821700(int, int, int);      // 0x821700
 int Func_821ae0(int, int, int, int); // 0x821ae0
-int Func_77fc10(int); // 0x77fc10
-void Func_77e360(int, int, int); // 0x77e360
-void Func_77eb00(int); // 0x77eb00
-bool Func_821630(int, int); // 0x821630
+int Func_77fc10(int);                // 0x77fc10
+void Func_77e360(int, int, int);     // 0x77e360
+void Func_77eb00(int);               // 0x77eb00
+bool Func_821630(int, int);          // 0x821630
 
 // Unit 0x5cddb0-0x5d4090 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): data file
 // loading (loading screen file, IDE/IPL sections, car mods / colours, cd directory, LoadLevel).
-extern int g_c510cc; // 0xc510cc
+extern int g_c510cc;                      // 0xc510cc
 void RwTexDictionaryAddTexture(int, int); // 0x8281c0
-int Func_827f70(int, int, int); // 0x827f70
+int Func_827f70(int, int, int);           // 0x827f70
 
-FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0
-int   FileRead(FILE* f, void* buf, int size);         // 0x5488f0
-int   FileClose(FILE* f);                             // 0x548970
-char* LoadLine(FILE* f);                              // 0x547000
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
+int FileClose(FILE* f);                             // 0x548970
+char* LoadLine(FILE* f);                            // 0x547000
 
-int  AddTxdSlot(const char* name);             // 0x7662c0
-bool LoadTxd(int slot, const char* path);      // 0x7666f0
-void AddTxdRef(int slot);                      // 0x766060
-bool ColAccelIsCached();  // (ColAccel.cpp)
+int AddTxdSlot(const char* name);         // 0x7662c0
+bool LoadTxd(int slot, const char* path); // 0x7666f0
+void AddTxdRef(int slot);                 // 0x766060
+bool ColAccelIsCached();                  // (ColAccel.cpp)
 
-extern char g_bfe9b0[]; // 0xbfe9b0
+extern char g_bfe9b0[];                                              // 0xbfe9b0
 void LoadingScreen_5cd(const char* a, const char* b, const char* c); // 0x54e240
 // "Loading <file name>" on the loading screen
 // 0x5cddb0
@@ -51,7 +51,10 @@ void LoadingScreenFile_5cddb0(const char* path) {
 }
 
 // 0x5cdf50
-int Func_5cdf50(int a0, int a1) { RwTexDictionaryAddTexture(a1, a0); return a0; }
+int Func_5cdf50(int a0, int a1) {
+    RwTexDictionaryAddTexture(a1, a0);
+    return a0;
+}
 
 void Fn_lit_5cdf50(); // 0x5cdf50
 // 0x5cdf70
@@ -66,7 +69,9 @@ void* RwFrameCreate_824c20();                                              // 0x
 void RpAtomicSetFrame_780710(void* atomic, void* frame);                   // 0x780710
 void SetAtomicModelId_7668b0(void* atomic, int id);                        // 0x7668b0
 
-struct CDamageAtomic_5cd { void SetDamagedAtomic(void* atomic); }; // 0x4ce870
+struct CDamageAtomic_5cd {
+    void SetDamagedAtomic(void* atomic);
+}; // 0x4ce870
 
 // clump atomic callback (RpClumpForAllAtomics): sets the atomic's model info, frame and id
 // 0x5cdf90
@@ -77,13 +82,13 @@ void* Func_5cdf90(void* atomic, void* clump) {
     GetNameAndDamage_547130(GetFrameNodeName_763c00(*(void**)((char*)atomic + 4)), name, &damaged);
     void* mi = GetModelInfoByName_4cf9a0(name, &id);
     if (mi) {
-        void* obj = ((void* (__thiscall*)(void*))(*(void***)mi)[1])(mi);
+        void* obj = ((void*(__thiscall*)(void*))(*(void***)mi)[1])(mi);
         SetAtomicRenderCB_766fb0(atomic, 0);
         if (damaged) {
-            void* dmg = ((void* (__thiscall*)(void*))(*(void***)obj)[2])(obj);
+            void* dmg = ((void*(__thiscall*)(void*))(*(void***)obj)[2])(obj);
             ((CDamageAtomic_5cd*)dmg)->SetDamagedAtomic(atomic);
         } else {
-            ((void (__thiscall*)(void*, void*))(*(void***)obj)[15])(obj, atomic);
+            ((void(__thiscall*)(void*, void*))(*(void***)obj)[15])(obj, atomic);
         }
         RpClumpRemoveAtomic_77ecb0(clump, atomic);
         RpAtomicSetFrame_780710(atomic, RwFrameCreate_824c20());
@@ -91,51 +96,63 @@ void* Func_5cdf90(void* atomic, void* clump) {
     }
     return atomic;
 }
-void* RwTexDictionaryGetCurrent();           // 0x8282d0 (RenderWare)
-void* RwTexDictionaryCreate();               // 0x827e40 (RenderWare)
-void  RwTexDictionarySetCurrent(void* txd);  // 0x8282b0 (RenderWare)
-void* RwStreamOpen(int type, int access, const void* data); // 0x821700 (RenderWare)
-int   RwStreamFindChunk_821ae0(void* s, int type, void* size, void* version); // 0x821ae0 (RenderWare)
-int   RwStreamClose(void* s, void* data);    // 0x821630 (RenderWare)
-void  RwTexDictionaryForAllTextures_827f70(void* txd, void* cb, void* data); // 0x827f70 (RenderWare)
-void  RwTexDictionaryDestroy(void* txd);     // 0x827ee0 (RenderWare)
-void* ReadTxdFromStream(void* stream);              // 0x765230
-void  LoadingScreen_54e240(const char* a, const char* b, const char* c); // 0x54e240
-void  AddImageToList(const char* name, bool notPlayer); // 0x4077f0
-void  LoadingScreenFile_5cddb0(const char* name);    // 0x5cddb0
-void  LoadCollisionFile_5cf4d0(const char* name, int slot); // 0x5cf4d0
-void  LoadAtomicFile_5ce030(const char* name);       // 0x5ce030
-void  LoadClumpFile_5ce090(const char* name);        // 0x5ce090
-void  LoadObjectTypes_5d3070(const char* name);      // 0x5d3070
-void  Func_5cfec0();                                 // 0x5cfec0
-void  LoadObjectData_5cfa50(const char* name, int a); // 0x5cfa50
-void  Func_5d3b60();                                 // 0x5d3b60: vehicle info
-void  Func_5d3740();                                 // 0x5d3740: streaming init
-void  LoadingScreenStep();                                 // 0x59d660
-void  Func_41c160();                                 // 0x41c160: collision
-void  LoadScene_5d3370(const char* name);            // 0x5d3370: IPL
-void  LoadMissingIplBounds();                                 // 0x405870
-void  SetupColBounds();                                 // 0x41bc70
-void  InitTrains();                                 // 0x7077a0
-void  RemoveUnusedCollision();                                 // 0x41bbb0
-extern char g_bfe9b0[];                          // 0xbfe9b0
-struct CModelVirt_5d3 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12();
-    virtual void ConvertAnimFileIndex(); }; // slot 13 (+0x34) of the model info vtable
-extern CModelVirt_5d3* gModelInfos_5d3[20000];      // 0xb12818
-int  LoadObject_5ce340(const char* l);       // 0x5ce340: objs
-int  LoadTimeObject_5ce4a0(const char* l);   // 0x5ce4a0: tobj
-int  LoadWeaponObject_5ce640(const char* l); // 0x5ce640: weap
-int  LoadClumpObject_5ce6c0(const char* l);  // 0x5ce6c0: hier
-int  LoadAnimatedClump_5ce740(const char* l); // 0x5ce740: anim
-int  LoadVehicleObject_5d1570(const char* l); // 0x5d1570: cars
-int  LoadPedObject_5d1e20(const char* l);    // 0x5d1e20: peds
-int  LoadPathHeader_5ce850(const char* l, int* type); // 0x5ce850: path
-void LoadPedPathNode_5ce880(const char* l, int id, int i); // 0x5ce880
+void* RwTexDictionaryGetCurrent();                                          // 0x8282d0 (RenderWare)
+void* RwTexDictionaryCreate();                                              // 0x827e40 (RenderWare)
+void RwTexDictionarySetCurrent(void* txd);                                  // 0x8282b0 (RenderWare)
+void* RwStreamOpen(int type, int access, const void* data);                 // 0x821700 (RenderWare)
+int RwStreamFindChunk_821ae0(void* s, int type, void* size, void* version); // 0x821ae0 (RenderWare)
+int RwStreamClose(void* s, void* data);                                     // 0x821630 (RenderWare)
+void RwTexDictionaryForAllTextures_827f70(void* txd, void* cb, void* data); // 0x827f70 (RenderWare)
+void RwTexDictionaryDestroy(void* txd);                                     // 0x827ee0 (RenderWare)
+void* ReadTxdFromStream(void* stream);                                      // 0x765230
+void LoadingScreen_54e240(const char* a, const char* b, const char* c);     // 0x54e240
+void AddImageToList(const char* name, bool notPlayer);                      // 0x4077f0
+void LoadingScreenFile_5cddb0(const char* name);                            // 0x5cddb0
+void LoadCollisionFile_5cf4d0(const char* name, int slot);                  // 0x5cf4d0
+void LoadAtomicFile_5ce030(const char* name);                               // 0x5ce030
+void LoadClumpFile_5ce090(const char* name);                                // 0x5ce090
+void LoadObjectTypes_5d3070(const char* name);                              // 0x5d3070
+void Func_5cfec0();                                                         // 0x5cfec0
+void LoadObjectData_5cfa50(const char* name, int a);                        // 0x5cfa50
+void Func_5d3b60();                                                         // 0x5d3b60: vehicle info
+void Func_5d3740();                                                         // 0x5d3740: streaming init
+void LoadingScreenStep();                                                   // 0x59d660
+void Func_41c160();                                                         // 0x41c160: collision
+void LoadScene_5d3370(const char* name);                                    // 0x5d3370: IPL
+void LoadMissingIplBounds();                                                // 0x405870
+void SetupColBounds();                                                      // 0x41bc70
+void InitTrains();                                                          // 0x7077a0
+void RemoveUnusedCollision();                                               // 0x41bbb0
+extern char g_bfe9b0[];                                                     // 0xbfe9b0
+struct CModelVirt_5d3 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void ConvertAnimFileIndex();
+}; // slot 13 (+0x34) of the model info vtable
+extern CModelVirt_5d3* gModelInfos_5d3[20000];                         // 0xb12818
+int LoadObject_5ce340(const char* l);                                  // 0x5ce340: objs
+int LoadTimeObject_5ce4a0(const char* l);                              // 0x5ce4a0: tobj
+int LoadWeaponObject_5ce640(const char* l);                            // 0x5ce640: weap
+int LoadClumpObject_5ce6c0(const char* l);                             // 0x5ce6c0: hier
+int LoadAnimatedClump_5ce740(const char* l);                           // 0x5ce740: anim
+int LoadVehicleObject_5d1570(const char* l);                           // 0x5d1570: cars
+int LoadPedObject_5d1e20(const char* l);                               // 0x5d1e20: peds
+int LoadPathHeader_5ce850(const char* l, int* type);                   // 0x5ce850: path
+void LoadPedPathNode_5ce880(const char* l, int id, int i);             // 0x5ce880
 void LoadCarPathNode_5cea20(const char* l, int id, int i, bool water); // 0x5cea20
-void Load2dEffect_5d2050(const char* l);     // 0x5d2050: 2dfx
-void LoadTxdParent_5d1fc0(const char* l);    // 0x5d1fc0: txdp
+void Load2dEffect_5d2050(const char* l);                               // 0x5d2050: 2dfx
+void LoadTxdParent_5d1fc0(const char* l);                              // 0x5d1fc0: txdp
 // base model info flags (+0x12) from the IDE flags
 // 0x5ce030
 int Func_5ce030(int a0) {
@@ -149,8 +166,8 @@ int Func_5ce030(int a0) {
     return Func_821630(r0, 0);
 }
 
-void* RpClumpStreamRead_77fc10(void* stream);                              // 0x77fc10
-void RpClumpDestroy_77eb00(void* clump);                                   // 0x77eb00
+void* RpClumpStreamRead_77fc10(void* stream); // 0x77fc10
+void RpClumpDestroy_77eb00(void* clump);      // 0x77eb00
 
 // 0x5ce090
 void LoadClumpFile_5ce090(const char* name) {
@@ -161,7 +178,7 @@ void LoadClumpFile_5ce090(const char* name) {
             if (clump) {
                 void* mi = GetModelInfoByName_4cf9a0(GetFrameNodeName_763c00(*(void**)((char*)clump + 4)), 0);
                 if (mi) {
-                    ((void (__thiscall*)(void*, void*))(*(void***)mi)[16])(mi, clump);
+                    ((void(__thiscall*)(void*, void*))(*(void***)mi)[16])(mi, clump);
                 } else {
                     RpClumpDestroy_77eb00(clump);
                 }
@@ -174,10 +191,14 @@ void LoadClumpFile_5ce090(const char* name) {
 // 0x5ce130
 void SetBaseModelInfoFlags_5ce130(char* m, unsigned f) {
     unsigned short* p = (unsigned short*)(m + 0x12);
-    if (f & 0xc) *p |= 2; else *p &= 0xfffd;
-    if (f & 8) *p |= 4; else *p &= 0xfffb;
-    if (f & 0x40) *p |= 8; else *p &= 0xfff7;
-    if ((char)f < 0) *p |= 0x10; else *p &= 0xffef;
+    if (f & 0xc) *p |= 2;
+    else *p &= 0xfffd;
+    if (f & 8) *p |= 4;
+    else *p &= 0xfffb;
+    if (f & 0x40) *p |= 8;
+    else *p &= 0xfff7;
+    if ((char)f < 0) *p |= 0x10;
+    else *p &= 0xffef;
     if (~(f >> 0x15) & 1) {
         *p |= 0x40;
         return;
@@ -190,13 +211,15 @@ void SetBaseModelInfoFlags_5ce130(char* m, unsigned f) {
 void SetAtomicModelInfoFlags_5ce1b0(char* m, unsigned f) {
     SetBaseModelInfoFlags_5ce130(m, f);
     unsigned short* p = (unsigned short*)(m + 0x12);
-    if (f & 1) *p |= 0x100; else *p &= 0xfeff;
+    if (f & 1) *p |= 0x100;
+    else *p &= 0xfeff;
     if (f & 0x200) *p = (*p & 0xa7ff) | 0x2000;
     if (f & 0x400) *p = (*p & 0xafff) | 0x2800;
     if (f & 0x800) *p = (*p & 0xbfff) | 0x3800;
     if (f & 0x2000) *p = (*p & 0x8fff) | 0x800;
     if (f & 0x4000) *p = (*p & 0x97ff) | 0x1000;
-    if (f & 0x8000) *p |= 0x400; else *p &= 0xfbff;
+    if (f & 0x8000) *p |= 0x400;
+    else *p &= 0xfbff;
     if (f & 0x100000) *p = (*p & 0xb7ff) | 0x3000;
     if (f & 0x400000) *p = (*p & 0xdfff) | 0x5800;
     if (f & 0x80000) *p = (*p & 0xd7ff) | 0x5000;
@@ -231,11 +254,22 @@ int LoadObject_5ce340(const char* l) {
 }
 
 char* AddWeaponModel_4d0950(int id); // 0x4d0950
-extern char gColModel_9e0b50[0x30]; // 0x9e0b50
-struct CClumpVirt_5ce { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void v4(); virtual void* v5_GetTimeInfo(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11();
-    virtual void SetAnimFile(const char* name); }; // slot 12 (+0x30)
+extern char gColModel_9e0b50[0x30];  // 0x9e0b50
+struct CClumpVirt_5ce {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void* v5_GetTimeInfo();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void SetAnimFile(const char* name);
+}; // slot 12 (+0x30)
 char* AddTimeModel_4d08d0(int id); // 0x4d08d0
 struct CTimeInfo_5ce {
     unsigned char on, off;
@@ -290,8 +324,8 @@ int LoadWeaponObject_5ce640(const char* l) {
     return id;
 }
 
-char* AddClumpModel_4d0990(int id);       // 0x4d0990
-extern char gColModel_9e057c[0x30];  // 0x9e057c
+char* AddClumpModel_4d0990(int id); // 0x4d0990
+extern char gColModel_9e057c[0x30]; // 0x9e057c
 // hier line: "id model txd"
 // 0x5ce6c0
 int LoadClumpObject_5ce6c0(const char* l) {
@@ -333,24 +367,32 @@ int LoadAnimatedClump_5ce740(const char* l) {
     return id;
 }
 
-char* AddVehicleModel_4d09d0(int id);   // 0x4d09d0
-int  FindTxdSlot(const char* name); // 0x765ea0
-extern CHandlingMgr gHandlingMgr;  // 0xcaca10
-struct CTxdDef_5d1 { void* txd; short refs; short parent; unsigned hash; };
-struct CTxdPool_5d1 { CTxdDef_5d1* objects; unsigned char* flags; };
-extern CTxdPool_5d1* gTxdPool;      // 0xd14018
+char* AddVehicleModel_4d09d0(int id); // 0x4d09d0
+int FindTxdSlot(const char* name);    // 0x765ea0
+extern CHandlingMgr gHandlingMgr;     // 0xcaca10
+struct CTxdDef_5d1 {
+    void* txd;
+    short refs;
+    short parent;
+    unsigned hash;
+};
+struct CTxdPool_5d1 {
+    CTxdDef_5d1* objects;
+    unsigned char* flags;
+};
+extern CTxdPool_5d1* gTxdPool; // 0xd14018
 static bool StrEq_5d1(const char* a, const char* b) { return !strcmp(a, b); }
 struct CColModel_5cf {
     CColModel_5cf(); // 0x41a8c0
     char b[0x30];
 };
-void* ColModelNew(size_t);  // 0x41a9b0
-char* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-void LoadCollisionModel_547620(char* buf, CColModel_5cf* col, const char* name); // 0x547620: COLL
+void* ColModelNew(size_t);                                                                     // 0x41a9b0
+char* GetModelInfoByName(const char* name, int* id);                                           // 0x4cf9a0
+void LoadCollisionModel_547620(char* buf, CColModel_5cf* col, const char* name);               // 0x547620: COLL
 void LoadCollisionModelVer2_547e90(char* buf, int size, CColModel_5cf* col, const char* name); // 0x547e90
 void LoadCollisionModelVer3_547ca0(char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ca0
 void LoadCollisionModelVer4_547ab0(char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ab0
-extern char gColBuffer_c510f0[];        // 0xc510f0
+extern char gColBuffer_c510f0[];                                                               // 0xc510f0
 void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
                        char level, char* text); // 0x5864d0
 unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2, float x3, float y3, float ztop,
@@ -366,8 +408,8 @@ void __fastcall Func_450bc0_5ce(void* paths, int, int i, int a0, int a1, float x
                                 int b0, int b2, int q, int b11, int flag, int zero); // 0x450bc0 ret 0x38
 void __fastcall Func_450bd0_5ce(void* paths, int, int i, int a0, int a1, float x, float y, float z, float r, int a3,
                                 int a4, int b0, int b2, int a5, int b1, int water, int q, int zero, int flag); // 0x450bd0 ret 0x44
-extern CPathFind gPaths_5ce; // 0x9e6a90
-extern double g_8a1d60;     // 0x8a1d60
+extern CPathFind gPaths_5ce;                                                                                   // 0x9e6a90
+extern double g_8a1d60;                                                                                        // 0x8a1d60
 
 // ped path node line: "a b c x y z r f f f f rad flag" (the 4 ints after r are flags/ids)
 // 0x5ce880
@@ -416,10 +458,18 @@ void LoadGarage_5cebe0(const char* l) {
 
 // stunt jump line: 15 floats then a flag (16 fields); they fill three blocks of the 0x4a2f50 pool
 // (block copies of the unit_4756df.cpp layouts, so the mangled names match)
-struct CBlock18_477 { int v[6]; };
-struct CBlockC_477 { int v[3]; };
+struct CBlock18_477 {
+    int v[6];
+};
+struct CBlockC_477 {
+    int v[3];
+};
 int Func_4a2f50(CBlock18_477* a, CBlock18_477* b, CBlockC_477* c, int d); // 0x4a2f50
-static int Bits_5cec(float f) { int i; memcpy(&i, &f, 4); return i; }
+static int Bits_5cec(float f) {
+    int i;
+    memcpy(&i, &f, 4);
+    return i;
+}
 // 0x5cec80
 void LoadStuntJump_5cec80(const char* l) {
     float v[15];
@@ -438,7 +488,7 @@ void LoadStuntJump_5cec80(const char* l) {
 }
 
 int GenerateNewPickup(CVector pos, short model, unsigned char type, int ammo, short money,
-                          bool forced, const char* name); // 0x45b650
+                      bool forced, const char* name); // 0x45b650
 // pickup line: "weapon x y z" (weapon ids to their pickup models; type 2: on a timer)
 // 0x5cee20
 void LoadPickup_5cee20(const char* l) {
@@ -448,53 +498,55 @@ void LoadPickup_5cee20(const char* l) {
         return;
     int m;
     switch (w) {
-    case 4: m = 0x14b; break;
-    case 5: m = 0x14e; break;
-    case 6: m = 0x14f; break;
-    case 9: m = 0x14d; break;
-    case 10: m = 0x150; break;
-    case 0xb: m = 0x151; break;
-    case 0xc: m = 0x152; break;
-    case 0xd: m = 0x153; break;
-    case 0xe: m = 0x155; break;
-    case 0xf: m = 0x158; break;
-    case 0x10: m = 0x156; break;
-    case 0x11: m = 0x16b; break;
-    case 0x12: m = 0x15a; break;
-    case 0x13: m = 0x15b; break;
-    case 0x14: m = 0x15c; break;
-    case 0x15: m = 0x15d; break;
-    case 0x16: case 0x2d: m = 0x15f; break;
-    case 0x17: m = 0x174; break;
-    case 0x18: m = 0x160; break;
-    case 0x19: m = 0x161; break;
-    case 0x1a: m = 0x163; break;
-    case 0x1b: m = 0x164; break;
-    case 0x1c: m = 0x165; break;
-    case 0x1d: m = 0x166; break;
-    case 0x1f: m = 0x169; break;
-    case 0x20: case 0x2c: m = 0x16a; break;
-    case 0x21: m = 0x141; break;
-    case 0x22: m = 0x142; break;
-    case 0x23: m = 0x143; break;
-    case 0x24: m = 0x144; break;
-    case 0x25: m = 0x145; break;
-    case 0x26: m = 0x146; break;
-    case 0x27: m = 0x147; break;
-    case 0x28: m = 0x148; break;
-    case 0x29: m = 0x14a; break;
-    case 0x2b: m = 0x157; break;
-    case 0x2e: m = 0x167; break;
-    case 0x2f: m = 0x168; break;
-    case 0x30: m = 0x16c; break;
-    case 0x31: m = 0x16d; break;
-    case 0x32: m = 0x16e; break;
-    case 0x33: m = 0x16f; break;
-    case 0x34: m = 0x170; break;
-    case 0x35: m = 0x171; break;
-    case 0x36: m = 0x172; break;
-    case 0x37: m = 0x173; break;
-    default: return;
+        case 4: m = 0x14b; break;
+        case 5: m = 0x14e; break;
+        case 6: m = 0x14f; break;
+        case 9: m = 0x14d; break;
+        case 10: m = 0x150; break;
+        case 0xb: m = 0x151; break;
+        case 0xc: m = 0x152; break;
+        case 0xd: m = 0x153; break;
+        case 0xe: m = 0x155; break;
+        case 0xf: m = 0x158; break;
+        case 0x10: m = 0x156; break;
+        case 0x11: m = 0x16b; break;
+        case 0x12: m = 0x15a; break;
+        case 0x13: m = 0x15b; break;
+        case 0x14: m = 0x15c; break;
+        case 0x15: m = 0x15d; break;
+        case 0x16:
+        case 0x2d: m = 0x15f; break;
+        case 0x17: m = 0x174; break;
+        case 0x18: m = 0x160; break;
+        case 0x19: m = 0x161; break;
+        case 0x1a: m = 0x163; break;
+        case 0x1b: m = 0x164; break;
+        case 0x1c: m = 0x165; break;
+        case 0x1d: m = 0x166; break;
+        case 0x1f: m = 0x169; break;
+        case 0x20:
+        case 0x2c: m = 0x16a; break;
+        case 0x21: m = 0x141; break;
+        case 0x22: m = 0x142; break;
+        case 0x23: m = 0x143; break;
+        case 0x24: m = 0x144; break;
+        case 0x25: m = 0x145; break;
+        case 0x26: m = 0x146; break;
+        case 0x27: m = 0x147; break;
+        case 0x28: m = 0x148; break;
+        case 0x29: m = 0x14a; break;
+        case 0x2b: m = 0x157; break;
+        case 0x2e: m = 0x167; break;
+        case 0x2f: m = 0x168; break;
+        case 0x30: m = 0x16c; break;
+        case 0x31: m = 0x16d; break;
+        case 0x32: m = 0x16e; break;
+        case 0x33: m = 0x16f; break;
+        case 0x34: m = 0x170; break;
+        case 0x35: m = 0x171; break;
+        case 0x36: m = 0x172; break;
+        case 0x37: m = 0x173; break;
+        default: return;
     }
     CVector pos = {x, y, z};
     GenerateNewPickup(pos, (short)m, 2, 0, 0, false, 0);
@@ -514,9 +566,9 @@ void LoadZone_5cf110(const char* l) {
 }
 
 void AddMirrorZone(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
-                        unsigned char flags, float mirrorV, float nx, float ny, float nz); // 0x760730
+                   unsigned char flags, float mirrorV, float nx, float ny, float nz); // 0x760730
 void AddCullZone(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
-                      unsigned flags); // 0x760aa0
+                 unsigned flags); // 0x760aa0
 // cull line: "cx cy cz ax ay zb bx by zt flags [nx ny nz mirrorV]" (14 values: a mirror zone)
 // 0x5cf1a0
 void LoadCullZone_5cf1a0(const char* l) {
@@ -533,7 +585,7 @@ void LoadCullZone_5cf1a0(const char* l) {
 }
 
 void AddOccluder(float x, float y, float z, float w, float l, float h, float rz, float ry, float rx,
-                      int flags, bool interior); // 0x73be40
+                 int flags, bool interior); // 0x73be40
 // occl line: "x y z w l h rotZ [rotY rotX flags]" (z given at the bottom); interior IPLs ("...int?.ipl")
 // get interior occluders
 // 0x5cf2e0
@@ -568,7 +620,10 @@ void LoadAudioZone_5cf3d0(const char* l) {
 // model (created when missing; the new one is not used for this entry, sic: the previous one is)
 // 0x5cf4d0
 void LoadCollisionFile_5cf4d0(const char* file, int slot) {
-    struct { unsigned fourcc; int size; } h;
+    struct {
+        unsigned fourcc;
+        int size;
+    } h;
     char name[0x18];
     int ver = 0;
     CColModel_5cf* col = 0;
@@ -591,10 +646,10 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
                 ((CModelInfoSlot*)m)->SetColModel(n, true);
             }
             switch (ver) {
-            case 0: LoadCollisionModel_547620(gColBuffer_c510f0, col, name); break;
-            case 1: LoadCollisionModelVer2_547e90(gColBuffer_c510f0, h.size - 0x18, col, name); break;
-            case 2: LoadCollisionModelVer3_547ca0(gColBuffer_c510f0, h.size - 0x18, col, name); break;
-            case 3: LoadCollisionModelVer4_547ab0(gColBuffer_c510f0, h.size - 0x18, col, name); break;
+                case 0: LoadCollisionModel_547620(gColBuffer_c510f0, col, name); break;
+                case 1: LoadCollisionModelVer2_547e90(gColBuffer_c510f0, h.size - 0x18, col, name); break;
+                case 2: LoadCollisionModelVer3_547ca0(gColBuffer_c510f0, h.size - 0x18, col, name); break;
+                case 3: LoadCollisionModelVer4_547ab0(gColBuffer_c510f0, h.size - 0x18, col, name); break;
             }
             col->b[0x28] = (char)slot;
         }
@@ -603,183 +658,183 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
 }
 
 void GetModelId_4cfa50(const char* name, short* id); // 0x4cfa50
-extern short g_93fd7c; // 0x93fd7c
-extern short g_93fd80; // 0x93fd80
-extern short g_93fd84; // 0x93fd84
-extern short g_93fd88; // 0x93fd88
-extern short g_93fd8c; // 0x93fd8c
-extern short g_93fd90; // 0x93fd90
-extern short g_93fd94; // 0x93fd94
-extern short g_93fd98; // 0x93fd98
-extern short g_93fd9c; // 0x93fd9c
-extern short g_93fda0; // 0x93fda0
-extern short g_93fda4; // 0x93fda4
-extern short g_93fda8; // 0x93fda8
-extern short g_93fdac; // 0x93fdac
-extern short g_93fdb0; // 0x93fdb0
-extern short g_93fdb4; // 0x93fdb4
-extern short g_93fdb8; // 0x93fdb8
-extern short gModelId_93fdbc; // 0x93fdbc
-extern short gModelId_93fdc0; // 0x93fdc0
-extern short gModelId_93fdc4; // 0x93fdc4
-extern short gModelId_93fdc8; // 0x93fdc8
-extern short g_93fdcc; // 0x93fdcc
-extern short gModel_93fdd0; // 0x93fdd0
-extern short gModel_93fdd4; // 0x93fdd4
-extern short gModelId_93fdd8; // 0x93fdd8
-extern short gModelId_93fddc; // 0x93fddc
-extern short g_93fde0; // 0x93fde0
-extern short g_93fde4; // 0x93fde4
-extern short g_93fde8; // 0x93fde8
-extern short g_93fdec; // 0x93fdec
-extern short gModelId_93fdf0; // 0x93fdf0
-extern short g_93fdf4; // 0x93fdf4
-extern short g_93fdf8; // 0x93fdf8
-extern short g_93fdfc; // 0x93fdfc
-extern short g_93fe00; // 0x93fe00
-extern short g_93fe04; // 0x93fe04
-extern short g_93fe08; // 0x93fe08
-extern short g_93fe0c; // 0x93fe0c
-extern short gModelId_93fe10; // 0x93fe10
-extern short g_93fe14; // 0x93fe14
-extern short g_93fe18; // 0x93fe18
-extern short g_93fe1c; // 0x93fe1c
-extern short g_93fe20; // 0x93fe20
-extern short g_93fe24; // 0x93fe24
-extern short g_93fe28; // 0x93fe28
-extern short g_93fe2c; // 0x93fe2c
-extern short g_93fe30; // 0x93fe30
-extern short g_93fe34; // 0x93fe34
-extern short gModelId_93fe38; // 0x93fe38
-extern short gModelId_93fe3c; // 0x93fe3c
-extern short gModel_93fe44; // 0x93fe44
-extern short gModel_93fe48; // 0x93fe48
-extern short g_93fe4c; // 0x93fe4c
-extern short gModel_93fe50; // 0x93fe50
-extern short gModel_93fe54; // 0x93fe54
-extern short gModelId_93fe58; // 0x93fe58
-extern short gModel_93fe5c; // 0x93fe5c
-extern short gModelId_93fe60; // 0x93fe60
-extern short gModelId_93fe64; // 0x93fe64
-extern short gPickupModel_93fe68; // 0x93fe68
-extern short g_93fe6c; // 0x93fe6c
-extern short gModelId_93fe70; // 0x93fe70
-extern short gPickupModel; // 0x93fe74
-extern short gModel_93fe78; // 0x93fe78
-extern short gModel_93fe7c; // 0x93fe7c
-extern short g_93fe80; // 0x93fe80
-extern short g_93fe84; // 0x93fe84
-extern short gModelId_93fe88; // 0x93fe88
-extern short gModelId_93fe8c; // 0x93fe8c
-extern short g_93fe90; // 0x93fe90
-extern short gModelId_93fe94; // 0x93fe94
-extern short g_93fe98; // 0x93fe98
-extern short g_93fe9c; // 0x93fe9c
-extern short gModelId_93fea0; // 0x93fea0
-extern short gModelId_93fea4; // 0x93fea4
-extern short g_93fea8; // 0x93fea8
-extern short g_93feac; // 0x93feac
-extern short gModelId_93feb0; // 0x93feb0
-extern short gModelId_93feb4; // 0x93feb4
-extern short g_93feb8; // 0x93feb8
-extern short g_93febc; // 0x93febc
-extern short g_93fec0; // 0x93fec0
-extern short gModelId_93fec4; // 0x93fec4
-extern short gModelId_93fec8; // 0x93fec8
-extern short gModelId_93fecc; // 0x93fecc
-extern short gModelId_93fed0; // 0x93fed0
-extern short gModelId_93fed4; // 0x93fed4
-extern short g_93fed8; // 0x93fed8
-extern short g_93fedc; // 0x93fedc
-extern short g_93fee0; // 0x93fee0
-extern short g_93fee4; // 0x93fee4
-extern short gModelId_93fee8; // 0x93fee8
-extern short gModelId_93feec; // 0x93feec
-extern short gModelId_93fef0; // 0x93fef0
-extern short g_93fef4; // 0x93fef4
-extern short g_93fef8; // 0x93fef8
-extern short gModelId_93fefc; // 0x93fefc
-extern short gModelId_93ff00; // 0x93ff00
-extern short gModelId_93ff04; // 0x93ff04
-extern short gModelId_93ff08; // 0x93ff08
-extern short gModelId_93ff0c; // 0x93ff0c
-extern short gModelId_93ff10; // 0x93ff10
-extern short g_93ff14; // 0x93ff14
-extern short gModelId_93ff18; // 0x93ff18
-extern short g_93ff1c; // 0x93ff1c
-extern short g_93ff20; // 0x93ff20
-extern short g_93ff24; // 0x93ff24
-extern short gModelId_93ff28; // 0x93ff28
-extern short g_93ff2c; // 0x93ff2c
-extern short gModelId_93ff30; // 0x93ff30
-extern short g_93ff34; // 0x93ff34
-extern short g_93ff38; // 0x93ff38
-extern short gModelId_93ff3c; // 0x93ff3c
-extern short g_93ff40; // 0x93ff40
-extern short g_93ff44; // 0x93ff44
-extern short g_93ff48; // 0x93ff48
-extern short g_93ff4c; // 0x93ff4c
-extern short gModel_93ff50; // 0x93ff50
-extern short gModel_93ff54; // 0x93ff54
-extern short gModel_93ff58; // 0x93ff58
-extern short gModel_93ff5c; // 0x93ff5c
-extern short gModel_93ff60; // 0x93ff60
-extern short gModel_93ff64; // 0x93ff64
-extern short g_93ff68; // 0x93ff68
-extern short g_93ff6c; // 0x93ff6c
-extern short gModelId_93ff70; // 0x93ff70
-extern short gModelId_93ff74; // 0x93ff74
-extern short gModelId_93ff78; // 0x93ff78
-extern short gModelC; // 0x93ff7c
-extern short gModelId_93ff80; // 0x93ff80
-extern short g_93ff84; // 0x93ff84
-extern short g_93ff88; // 0x93ff88
-extern short gModel_93ff8c; // 0x93ff8c
-extern short gModel_93ff90; // 0x93ff90
-extern short gModel_93ff94; // 0x93ff94
-extern short gModelId_93ff98; // 0x93ff98
-extern short gModel_93ff9c; // 0x93ff9c
-extern short g_93ffa0; // 0x93ffa0
-extern short g_93ffa4; // 0x93ffa4
-extern short gModelId_93ffa8; // 0x93ffa8
-extern short gModel_93ffac; // 0x93ffac
-extern short gModelId_93ffb0; // 0x93ffb0
-extern short gModelId; // 0x93ffb4
-extern short g_93ffc8; // 0x93ffc8
-extern short gModelId_93ffcc; // 0x93ffcc
-extern short g_93ffd0; // 0x93ffd0
-extern short gModelId_93ffd4; // 0x93ffd4
-extern short gModelId_93ffd8; // 0x93ffd8
-extern short gModel_93ffdc; // 0x93ffdc
-extern short g_93ffe0; // 0x93ffe0
-extern short gModelId_93ffe4; // 0x93ffe4
-extern short g_93ffe8; // 0x93ffe8
-extern short gModel_93ffec; // 0x93ffec
-extern short gModel_93fff0; // 0x93fff0
-extern short gModel_93fff4; // 0x93fff4
-extern short gModel; // 0x93fff8
-extern short gModel_93fffc; // 0x93fffc
-extern short gModelA; // 0x940000
-extern short g_940004; // 0x940004
-extern short gModelB; // 0x940008
-extern short gModelD; // 0x94000c
+extern short g_93fd7c;                               // 0x93fd7c
+extern short g_93fd80;                               // 0x93fd80
+extern short g_93fd84;                               // 0x93fd84
+extern short g_93fd88;                               // 0x93fd88
+extern short g_93fd8c;                               // 0x93fd8c
+extern short g_93fd90;                               // 0x93fd90
+extern short g_93fd94;                               // 0x93fd94
+extern short g_93fd98;                               // 0x93fd98
+extern short g_93fd9c;                               // 0x93fd9c
+extern short g_93fda0;                               // 0x93fda0
+extern short g_93fda4;                               // 0x93fda4
+extern short g_93fda8;                               // 0x93fda8
+extern short g_93fdac;                               // 0x93fdac
+extern short g_93fdb0;                               // 0x93fdb0
+extern short g_93fdb4;                               // 0x93fdb4
+extern short g_93fdb8;                               // 0x93fdb8
+extern short gModelId_93fdbc;                        // 0x93fdbc
+extern short gModelId_93fdc0;                        // 0x93fdc0
+extern short gModelId_93fdc4;                        // 0x93fdc4
+extern short gModelId_93fdc8;                        // 0x93fdc8
+extern short g_93fdcc;                               // 0x93fdcc
+extern short gModel_93fdd0;                          // 0x93fdd0
+extern short gModel_93fdd4;                          // 0x93fdd4
+extern short gModelId_93fdd8;                        // 0x93fdd8
+extern short gModelId_93fddc;                        // 0x93fddc
+extern short g_93fde0;                               // 0x93fde0
+extern short g_93fde4;                               // 0x93fde4
+extern short g_93fde8;                               // 0x93fde8
+extern short g_93fdec;                               // 0x93fdec
+extern short gModelId_93fdf0;                        // 0x93fdf0
+extern short g_93fdf4;                               // 0x93fdf4
+extern short g_93fdf8;                               // 0x93fdf8
+extern short g_93fdfc;                               // 0x93fdfc
+extern short g_93fe00;                               // 0x93fe00
+extern short g_93fe04;                               // 0x93fe04
+extern short g_93fe08;                               // 0x93fe08
+extern short g_93fe0c;                               // 0x93fe0c
+extern short gModelId_93fe10;                        // 0x93fe10
+extern short g_93fe14;                               // 0x93fe14
+extern short g_93fe18;                               // 0x93fe18
+extern short g_93fe1c;                               // 0x93fe1c
+extern short g_93fe20;                               // 0x93fe20
+extern short g_93fe24;                               // 0x93fe24
+extern short g_93fe28;                               // 0x93fe28
+extern short g_93fe2c;                               // 0x93fe2c
+extern short g_93fe30;                               // 0x93fe30
+extern short g_93fe34;                               // 0x93fe34
+extern short gModelId_93fe38;                        // 0x93fe38
+extern short gModelId_93fe3c;                        // 0x93fe3c
+extern short gModel_93fe44;                          // 0x93fe44
+extern short gModel_93fe48;                          // 0x93fe48
+extern short g_93fe4c;                               // 0x93fe4c
+extern short gModel_93fe50;                          // 0x93fe50
+extern short gModel_93fe54;                          // 0x93fe54
+extern short gModelId_93fe58;                        // 0x93fe58
+extern short gModel_93fe5c;                          // 0x93fe5c
+extern short gModelId_93fe60;                        // 0x93fe60
+extern short gModelId_93fe64;                        // 0x93fe64
+extern short gPickupModel_93fe68;                    // 0x93fe68
+extern short g_93fe6c;                               // 0x93fe6c
+extern short gModelId_93fe70;                        // 0x93fe70
+extern short gPickupModel;                           // 0x93fe74
+extern short gModel_93fe78;                          // 0x93fe78
+extern short gModel_93fe7c;                          // 0x93fe7c
+extern short g_93fe80;                               // 0x93fe80
+extern short g_93fe84;                               // 0x93fe84
+extern short gModelId_93fe88;                        // 0x93fe88
+extern short gModelId_93fe8c;                        // 0x93fe8c
+extern short g_93fe90;                               // 0x93fe90
+extern short gModelId_93fe94;                        // 0x93fe94
+extern short g_93fe98;                               // 0x93fe98
+extern short g_93fe9c;                               // 0x93fe9c
+extern short gModelId_93fea0;                        // 0x93fea0
+extern short gModelId_93fea4;                        // 0x93fea4
+extern short g_93fea8;                               // 0x93fea8
+extern short g_93feac;                               // 0x93feac
+extern short gModelId_93feb0;                        // 0x93feb0
+extern short gModelId_93feb4;                        // 0x93feb4
+extern short g_93feb8;                               // 0x93feb8
+extern short g_93febc;                               // 0x93febc
+extern short g_93fec0;                               // 0x93fec0
+extern short gModelId_93fec4;                        // 0x93fec4
+extern short gModelId_93fec8;                        // 0x93fec8
+extern short gModelId_93fecc;                        // 0x93fecc
+extern short gModelId_93fed0;                        // 0x93fed0
+extern short gModelId_93fed4;                        // 0x93fed4
+extern short g_93fed8;                               // 0x93fed8
+extern short g_93fedc;                               // 0x93fedc
+extern short g_93fee0;                               // 0x93fee0
+extern short g_93fee4;                               // 0x93fee4
+extern short gModelId_93fee8;                        // 0x93fee8
+extern short gModelId_93feec;                        // 0x93feec
+extern short gModelId_93fef0;                        // 0x93fef0
+extern short g_93fef4;                               // 0x93fef4
+extern short g_93fef8;                               // 0x93fef8
+extern short gModelId_93fefc;                        // 0x93fefc
+extern short gModelId_93ff00;                        // 0x93ff00
+extern short gModelId_93ff04;                        // 0x93ff04
+extern short gModelId_93ff08;                        // 0x93ff08
+extern short gModelId_93ff0c;                        // 0x93ff0c
+extern short gModelId_93ff10;                        // 0x93ff10
+extern short g_93ff14;                               // 0x93ff14
+extern short gModelId_93ff18;                        // 0x93ff18
+extern short g_93ff1c;                               // 0x93ff1c
+extern short g_93ff20;                               // 0x93ff20
+extern short g_93ff24;                               // 0x93ff24
+extern short gModelId_93ff28;                        // 0x93ff28
+extern short g_93ff2c;                               // 0x93ff2c
+extern short gModelId_93ff30;                        // 0x93ff30
+extern short g_93ff34;                               // 0x93ff34
+extern short g_93ff38;                               // 0x93ff38
+extern short gModelId_93ff3c;                        // 0x93ff3c
+extern short g_93ff40;                               // 0x93ff40
+extern short g_93ff44;                               // 0x93ff44
+extern short g_93ff48;                               // 0x93ff48
+extern short g_93ff4c;                               // 0x93ff4c
+extern short gModel_93ff50;                          // 0x93ff50
+extern short gModel_93ff54;                          // 0x93ff54
+extern short gModel_93ff58;                          // 0x93ff58
+extern short gModel_93ff5c;                          // 0x93ff5c
+extern short gModel_93ff60;                          // 0x93ff60
+extern short gModel_93ff64;                          // 0x93ff64
+extern short g_93ff68;                               // 0x93ff68
+extern short g_93ff6c;                               // 0x93ff6c
+extern short gModelId_93ff70;                        // 0x93ff70
+extern short gModelId_93ff74;                        // 0x93ff74
+extern short gModelId_93ff78;                        // 0x93ff78
+extern short gModelC;                                // 0x93ff7c
+extern short gModelId_93ff80;                        // 0x93ff80
+extern short g_93ff84;                               // 0x93ff84
+extern short g_93ff88;                               // 0x93ff88
+extern short gModel_93ff8c;                          // 0x93ff8c
+extern short gModel_93ff90;                          // 0x93ff90
+extern short gModel_93ff94;                          // 0x93ff94
+extern short gModelId_93ff98;                        // 0x93ff98
+extern short gModel_93ff9c;                          // 0x93ff9c
+extern short g_93ffa0;                               // 0x93ffa0
+extern short g_93ffa4;                               // 0x93ffa4
+extern short gModelId_93ffa8;                        // 0x93ffa8
+extern short gModel_93ffac;                          // 0x93ffac
+extern short gModelId_93ffb0;                        // 0x93ffb0
+extern short gModelId;                               // 0x93ffb4
+extern short g_93ffc8;                               // 0x93ffc8
+extern short gModelId_93ffcc;                        // 0x93ffcc
+extern short g_93ffd0;                               // 0x93ffd0
+extern short gModelId_93ffd4;                        // 0x93ffd4
+extern short gModelId_93ffd8;                        // 0x93ffd8
+extern short gModel_93ffdc;                          // 0x93ffdc
+extern short g_93ffe0;                               // 0x93ffe0
+extern short gModelId_93ffe4;                        // 0x93ffe4
+extern short g_93ffe8;                               // 0x93ffe8
+extern short gModel_93ffec;                          // 0x93ffec
+extern short gModel_93fff0;                          // 0x93fff0
+extern short gModel_93fff4;                          // 0x93fff4
+extern short gModel;                                 // 0x93fff8
+extern short gModel_93fffc;                          // 0x93fffc
+extern short gModelA;                                // 0x940000
+extern short g_940004;                               // 0x940004
+extern short gModelB;                                // 0x940008
+extern short gModelD;                                // 0x94000c
 // Object data (OBJECT.DAT), 0x50 bytes each at 0xc41b18; entries 0..4 are the defaults.
 struct CObjectData_5cf {
     float mass, turnMass, airResistance, elasticity, buoyancy, uprootLimit, colDamageMultiplier; // +0x0
-    unsigned char colDamageEffect, specialColResponse, cameraAvoid, causesExplosion;         // +0x1c
-    unsigned char fxType;          // +0x20
+    unsigned char colDamageEffect, specialColResponse, cameraAvoid, causesExplosion;             // +0x1c
+    unsigned char fxType;                                                                        // +0x20
     char pad_21[3];
-    float fxOffset[3];             // +0x24
-    void* fxSystem;                // +0x30
-    float smashMultiplier;         // +0x34
-    float breakVelocity[3];        // +0x38
-    float breakVelocityRand;       // +0x44
-    int   gunBreakMode;            // +0x48
-    int   sparksOnImpact;          // +0x4c (compared as a byte, sic)
+    float fxOffset[3];       // +0x24
+    void* fxSystem;          // +0x30
+    float smashMultiplier;   // +0x34
+    float breakVelocity[3];  // +0x38
+    float breakVelocityRand; // +0x44
+    int gunBreakMode;        // +0x48
+    int sparksOnImpact;      // +0x4c (compared as a byte, sic)
 };
 extern CObjectData_5cf gObjectData[]; // 0xc41b18
-void SetWorkDir(const char* dir); // 0x548760
-extern CFxManager gFxManager;      // 0xb12650
+void SetWorkDir(const char* dir);     // 0x548760
+extern CFxManager gFxManager;         // 0xb12650
 static bool SameObjectData_5cf(const CObjectData_5cf& a, const CObjectData_5cf& b) {
     return a.mass == b.mass && a.turnMass == b.turnMass && a.airResistance == b.airResistance &&
            a.elasticity == b.elasticity && a.buoyancy == b.buoyancy && a.uprootLimit == b.uprootLimit &&
@@ -793,9 +848,9 @@ static bool SameObjectData_5cf(const CObjectData_5cf& a, const CObjectData_5cf& 
            *(const float*)&a.gunBreakMode == *(const float*)&b.gunBreakMode &&
            (char)a.sparksOnImpact == (char)b.sparksOnImpact;
 }
-void IncludeModelIndex_41b5b0(int slot, int id); // 0x41b5b0
-void ColAccelAdd_5cd260(int colSlot, int* col);  // 0x5cd260
-void LoadCollisionModel_5cf(const char* buf, CColModel_5cf* col, const char* name); // 0x547620
+void IncludeModelIndex_41b5b0(int slot, int id);                                                  // 0x41b5b0
+void ColAccelAdd_5cd260(int colSlot, int* col);                                                   // 0x5cd260
+void LoadCollisionModel_5cf(const char* buf, CColModel_5cf* col, const char* name);               // 0x547620
 void LoadCollisionModelVer2_5cf(const char* buf, int size, CColModel_5cf* col, const char* name); // 0x547e90
 void LoadCollisionModelVer3_5cf(const char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ca0
 void LoadCollisionModelVer4_5cf(const char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ab0
@@ -828,10 +883,10 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
                 if (col)
                     col->CColModel_5cf::CColModel_5cf();
                 switch (ver) {
-                case 0: LoadCollisionModel_5cf(body, col, name); break;
-                case 1: LoadCollisionModelVer2_5cf(body, len - 0x18, col, name); break;
-                case 2: LoadCollisionModelVer3_5cf(body, len - 0x18, col, name); break;
-                case 3: LoadCollisionModelVer4_5cf(body, len - 0x18, col, name); break;
+                    case 0: LoadCollisionModel_5cf(body, col, name); break;
+                    case 1: LoadCollisionModelVer2_5cf(body, len - 0x18, col, name); break;
+                    case 2: LoadCollisionModelVer3_5cf(body, len - 0x18, col, name); break;
+                    case 3: LoadCollisionModelVer4_5cf(body, len - 0x18, col, name); break;
                 }
                 col->b[0x28] = (char)slot;
                 ((CModelInfoSlot*)mi)->SetColModel(col, true);
@@ -845,11 +900,11 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
 }
 
 void ColAccelAddIplEntities_5cd680(void** ents, int n, int i); // 0x5cd680
-void ColAccelFinish_5cd550(void** ents, int n);               // 0x5cd550
-void WorldAdd(void* entity);                            // 0x57c410
-extern float g_bfc538;                             // 0xbfc538
-extern int   gNumInstances;                                // 0xc590f0
-extern void* gInstances[];                                 // 0xc590f8
+void ColAccelFinish_5cd550(void** ents, int n);                // 0x5cd550
+void WorldAdd(void* entity);                                   // 0x57c410
+extern float g_bfc538;                                         // 0xbfc538
+extern int gNumInstances;                                      // 0xc590f0
+extern void* gInstances[];                                     // 0xc590f8
 extern char* gModelInfos_5cf[20000];                           // 0xb12818
 // links the text IPL's entities to their lods (+0x30 index -> pointer, lod child count +0x34), makes
 // far / lod entities big buildings, shares col models with single-child lods, adds them to the world
@@ -880,14 +935,14 @@ void Func_5cf8a0(void* extra) {
         if (((char*)e)[0x34] || *(float*)((char*)gModelInfos_5cf[e->m_modelIndex] + 0x18) * g_bfc538 > 300.0f)
             ((CEntity*)e)->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances;
-        char* l = (*(char **)&e->m_lod);
+        char* l = (*(char**)&e->m_lod);
         if (l) {
             char* mi = (char*)gModelInfos_5cf[e->m_modelIndex];
             CModelInfo* lmi = (CModelInfo*)((char*)gModelInfos_5cf[*(short*)(l + 0x22)]);
             if (l[0x34] == 1) {
                 if (e->m_flags & 0x100000)
                     *(unsigned*)(l + 0x1c) |= 0x100000;
-                if ((*(void **)&lmi->field_14) != *(void**)(mi + 0x14) && *(void**)(mi + 0x14)) {
+                if ((*(void**)&lmi->field_14) != *(void**)(mi + 0x14) && *(void**)(mi + 0x14)) {
                     ((CModelInfo*)((char*)lmi))->DeleteCollision();
                     ((CModelInfo*)((char*)lmi))->SetColModel(*(void**)(mi + 0x14), false);
                     n = gNumInstances;
@@ -1153,25 +1208,25 @@ void Func_5cfec0() {
 }
 
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950
-extern unsigned char gCarColours[][4];       // 0xbc5bc0: palette (r g b 255)
+extern unsigned char gCarColours[][4];           // 0xbc5bc0: palette (r g b 255)
 struct CUpgradeLinks_5d0 {
     void Add(short a, short b); // 0x4d16d0
 };
-extern CUpgradeLinks_5d0 gUpgradeLinks; // 0xbc5e00
+extern CUpgradeLinks_5d0 gUpgradeLinks;            // 0xbc5e00
 void AddWheelUpgrade_4d29e0(int cls, short model); // 0x4d29e0
-extern int gWheelUpgradeCount[2];          // 0xbc5bb0: 4 shorts, cleared as 2 ints (declcheck-ok)
+extern int gWheelUpgradeCount[2];                  // 0xbc5bb0: 4 shorts, cleared as 2 ints (declcheck-ok)
 static CModelInfoSlot* ModelByName_5d0(const char* name, int* id) {
     return (CModelInfoSlot*)GetModelInfoByName(name, id);
 }
 
-void* RwMalloc(size_t size, int hint);                                      // 0x778660
-void* RwImageCreate_836f30(int w, int h, int depth);                        // 0x836f30
-void  RwImageFindRasterFormat_838b10(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
-void* RwRasterCreate_82fa80(int w, int h, int depth, int flags);           // 0x82fa80
-void  RwRasterSetFromImage_838ae0(void* raster, void* img);                // 0x838ae0
-void  RwImageDestroy_836f90(void* img);                                    // 0x836f90
-void  RwFree_778680(void* p);                                              // 0x778680
-void* RwTextureCreate_828000(void* raster);                                // 0x828000
+void* RwMalloc(size_t size, int hint);                                                    // 0x778660
+void* RwImageCreate_836f30(int w, int h, int depth);                                      // 0x836f30
+void RwImageFindRasterFormat_838b10(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
+void* RwRasterCreate_82fa80(int w, int h, int depth, int flags);                          // 0x82fa80
+void RwRasterSetFromImage_838ae0(void* raster, void* img);                                // 0x838ae0
+void RwImageDestroy_836f90(void* img);                                                    // 0x836f90
+void RwFree_778680(void* p);                                                              // 0x778680
+void* RwTextureCreate_828000(void* raster);                                               // 0x828000
 
 // 2x2 RGBA texture of one colour (alpha 255), 4 bytes per pixel
 // 0x5d0bb0
@@ -1179,10 +1234,22 @@ void Func_5d0bb0(unsigned char r, unsigned char g, unsigned char b) {
     void* img = RwImageCreate_836f30(2, 2, 0x20);
     unsigned char* px = (unsigned char*)RwMalloc(0x10, 0);
     unsigned char gv = g, bv = b, av = 0xff;
-    px[0] = r; px[4] = r; px[8] = r; px[12] = r;
-    px[1] = gv; px[5] = gv; px[9] = gv; px[13] = gv;
-    px[2] = bv; px[6] = bv; px[10] = bv; px[14] = bv;
-    px[3] = av; px[7] = av; px[11] = av; px[15] = av;
+    px[0] = r;
+    px[4] = r;
+    px[8] = r;
+    px[12] = r;
+    px[1] = gv;
+    px[5] = gv;
+    px[9] = gv;
+    px[13] = gv;
+    px[2] = bv;
+    px[6] = bv;
+    px[10] = bv;
+    px[14] = bv;
+    px[3] = av;
+    px[7] = av;
+    px[11] = av;
+    px[15] = av;
     *(unsigned char**)((char*)img + 0x14) = px;
     *(int*)((char*)img + 0x10) = 8;
     int w, h, d, f;
@@ -1295,14 +1362,14 @@ void LoadCarColours_5d0f40() {
         } else {
             int v[32];
             int got = section == 2
-                ? sscanf(line, "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", name, &v[0], &v[1], &v[2],
-                         &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11], &v[12], &v[13], &v[14],
-                         &v[15])
-                : sscanf(line, "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d "
-                               "%d %d %d %d %d %d",
-                         name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
-                         &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22],
-                         &v[23], &v[24], &v[25], &v[26], &v[27], &v[28], &v[29], &v[30], &v[31]);
+                          ? sscanf(line, "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", name, &v[0], &v[1], &v[2],
+                                   &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11], &v[12], &v[13], &v[14],
+                                   &v[15])
+                          : sscanf(line, "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d "
+                                         "%d %d %d %d %d %d",
+                                   name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
+                                   &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22],
+                                   &v[23], &v[24], &v[25], &v[26], &v[27], &v[28], &v[29], &v[30], &v[31]);
             char* mi = GetModelInfoByName(name, 0);
             int per = section == 2 ? 2 : 4;
             unsigned char cnt = (unsigned char)((got - 1) / per);
@@ -1326,24 +1393,25 @@ char PedClassFromName_5d1360(const char* name) {
         if ((unsigned char)(c - 'a') < 0x1a)
             c -= 0x20;
         switch (c) {
-        case 'B': return 1;
-        case 'H': return 4;
-        case 'I': case 'O': return 3;
-        case 'W': return 2;
+            case 'B': return 1;
+            case 'H': return 4;
+            case 'I':
+            case 'O': return 3;
+            case 'W': return 2;
         }
     }
     return 0;
 }
 
 extern const char g_lit_8a3e08[]; // 0x8a3e08: mode string of FileOpen
-void Func_450b90(); // 0x450b90
+void Func_450b90();               // 0x450b90
 
 // path file: "path" opens a block of nodes ended by "end"; a header line "type id name" is followed
 // by up to 12 node lines (type 0 ped, 1 car, 2 car in water) and then the next header
 // 0x5d1440
 void Func_5d1440(const char* path) {
     bool inPath = false;
-    int idx = -1;          // node index in the current path, -1 = expecting a header
+    int idx = -1; // node index in the current path, -1 = expecting a header
     int type = 0;
     int id = 0;
     char buf[84];
@@ -1407,18 +1475,55 @@ int LoadVehicleObject_5d1570(const char* l) {
     float* wf = (float*)(m + 0x40);
     float* wr = (float*)(m + 0x44);
     short* wid = (short*)(m + 0x48);
-    if (StrEq_5d1(type, "car")) { *vtype = 0; *wf = front; *wid = (short)wheel; *wr = rear; }
-    else if (StrEq_5d1(type, "mtruck")) { *wid = (short)wheel; *vtype = 1; *wf = front; *wr = rear; }
-    else if (StrEq_5d1(type, "quad")) { *wid = (short)wheel; *vtype = 2; *wf = front; *wr = rear; }
-    else if (StrEq_5d1(type, "heli")) { *vtype = 3; *wf = front; *wid = (short)wheel; *wr = rear; }
-    else if (StrEq_5d1(type, "plane")) { *wid = (short)wheel; *vtype = 4; *wf = front; *wr = rear; }
-    else if (StrEq_5d1(type, "boat")) *vtype = 5;
+    if (StrEq_5d1(type, "car")) {
+        *vtype = 0;
+        *wf = front;
+        *wid = (short)wheel;
+        *wr = rear;
+    } else if (StrEq_5d1(type, "mtruck")) {
+        *wid = (short)wheel;
+        *vtype = 1;
+        *wf = front;
+        *wr = rear;
+    } else if (StrEq_5d1(type, "quad")) {
+        *wid = (short)wheel;
+        *vtype = 2;
+        *wf = front;
+        *wr = rear;
+    } else if (StrEq_5d1(type, "heli")) {
+        *vtype = 3;
+        *wf = front;
+        *wid = (short)wheel;
+        *wr = rear;
+    } else if (StrEq_5d1(type, "plane")) {
+        *wid = (short)wheel;
+        *vtype = 4;
+        *wf = front;
+        *wr = rear;
+    } else if (StrEq_5d1(type, "boat")) *vtype = 5;
     else if (StrEq_5d1(type, "train")) *vtype = 6;
     else if (StrEq_5d1(type, "f_heli")) *vtype = 3;
-    else if (StrEq_5d1(type, "f_plane")) { *wf = 1.0f; *wid = (short)wheel; *vtype = 8; *wr = 1.0f; }
-    else if (StrEq_5d1(type, "bike")) { *vtype = 9; *(float*)(m + 0x58) = (float)wheel; *wf = front; *wr = rear; }
-    else if (StrEq_5d1(type, "bmx")) { *vtype = 10; *(float*)(m + 0x58) = (float)wheel; *wf = front; *wr = rear; }
-    else if (StrEq_5d1(type, "trailer")) { *vtype = 0xb; *wf = front; *wid = (short)wheel; *wr = rear; }
+    else if (StrEq_5d1(type, "f_plane")) {
+        *wf = 1.0f;
+        *wid = (short)wheel;
+        *vtype = 8;
+        *wr = 1.0f;
+    } else if (StrEq_5d1(type, "bike")) {
+        *vtype = 9;
+        *(float*)(m + 0x58) = (float)wheel;
+        *wf = front;
+        *wr = rear;
+    } else if (StrEq_5d1(type, "bmx")) {
+        *vtype = 10;
+        *(float*)(m + 0x58) = (float)wheel;
+        *wf = front;
+        *wr = rear;
+    } else if (StrEq_5d1(type, "trailer")) {
+        *vtype = 0xb;
+        *wf = front;
+        *wid = (short)wheel;
+        *wr = rear;
+    }
     *(short*)(m + 0x4a) = gHandlingMgr.GetHandlingId(handling);
     m[0x4f] = (char)upgrade;
     static const char* const classes[] = {"normal", "poorfamily", "richfamily", "executive", "worker", "big",
@@ -1437,15 +1542,15 @@ int LoadVehicleObject_5d1570(const char* l) {
     return id;
 }
 
-char* AddPedModel_4d0a10(int id);              // 0x4d0a10
-extern int g_bc6120; // 0xbc6120: anim groups in use
-const char* AnimGroupName(int i); // 0x4ddb70
-extern char gColModel_9e0970[0x30];         // 0x9e0970
-int  FindPedType_6250f0(const char* name);     // 0x6250f0
+char* AddPedModel_4d0a10(int id);                    // 0x4d0a10
+extern int g_bc6120;                                 // 0xbc6120: anim groups in use
+const char* AnimGroupName(int i);                    // 0x4ddb70
+extern char gColModel_9e0970[0x30];                  // 0x9e0970
+int FindPedType_6250f0(const char* name);            // 0x6250f0
 unsigned short FindPedStat_625270(const char* name); // 0x625270
-char PedClassFromName_5d1360(const char* name); // 0x5d1360
-int  FindVoiceType_4eeb20(const char* name);   // 0x4eeb20
-int  FindVoice_4eeb80(const char* name, short type); // 0x4eeb80
+char PedClassFromName_5d1360(const char* name);      // 0x5d1360
+int FindVoiceType_4eeb20(const char* name);          // 0x4eeb20
+int FindVoice_4eeb80(const char* name, short type);  // 0x4eeb80
 // peds line: "id model txd pedtype stat animgroup cars1 cars2 anims radio1 radio2 voicetype voice1 voice2"
 // 0x5d1e20
 int LoadPedObject_5d1e20(const char* l) {
@@ -1481,17 +1586,19 @@ int LoadPedObject_5d1e20(const char* l) {
     return id;
 }
 
-struct C2dEffectStore_5d2 { int count; char effects[1][0x40]; };
-C2dEffectStore_5d2* Get2dEffectStore(); // 0x4cfac0
+struct C2dEffectStore_5d2 {
+    int count;
+    char effects[1][0x40];
+};
+C2dEffectStore_5d2* Get2dEffectStore();                  // 0x4cfac0
 void* RwTextureRead(const char* name, const char* mask); // 0x828300 (RenderWare)
-void* RwMalloc(size_t size, int hint);                         // 0x778660
-extern char* gModelInfoPtrs_5d2[20000];                         // 0xb12818
-void PushCurrentTxd();                                       // 0x765cd0
-void PopCurrentTxd();                                        // 0x765ce0
-void SetCurrentTxd(int slot);                                // 0x766020
+void* RwMalloc(size_t size, int hint);                   // 0x778660
+extern char* gModelInfoPtrs_5d2[20000];                  // 0xb12818
+void PushCurrentTxd();                                   // 0x765cd0
+void PopCurrentTxd();                                    // 0x765ce0
+void SetCurrentTxd(int slot);                            // 0x766020
 static const char* CopyQuoted_5d2(const char* p, char* out) {
-    while (*p++ != '"')
-        ;
+    while (*p++ != '"');
     while (*p != '"')
         *out++ = *p++;
     *out = 0;
@@ -1531,129 +1638,129 @@ void Load2dEffect_5d2050(const char* l) {
     fx[0xc] = (char)type;
     int a, b, c, d, e, g, h, k, m, n, o, q;
     switch (type) {
-    case 0: { // light
-        int t;
-        char corona[0x80], shadow[0x80];
-        sscanf(l, "%d %f %f %f %d %d %d %d %d", &id, &x, &y, &z, &t, &a, &b, &c, &d);
-        const char* p = CopyQuoted_5d2(l, corona);
-        p = CopyQuoted_5d2(p, shadow);
-        int flags;
-        sscanf(p, "%f %f %f %f %d %d %d %d %d %d %d %d %d", (float*)(fx + 0x14), (float*)(fx + 0x18),
-               (float*)(fx + 0x1c), (float*)(fx + 0x20), &e, &g, &h, &k, &flags, &m, &n, &o, &q);
-        fx[0x10] = (char)a;
-        fx[0x11] = (char)b;
-        fx[0x13] = (char)d;
-        fx[0x29] = (char)e;
-        fx[0x12] = (char)c;
-        fx[0x27] = (char)h;
-        fx[0x28] = (char)k;
-        fx[0x26] = (char)g;
-        *(short*)(fx + 0x24) = (short)flags;
-        fx[0x2a] = (char)m;
-        fx[0x2b] = (char)n;
-        fx[0x2c] = (char)o;
-        fx[0x2d] = (char)q;
-        *(void**)(fx + 0x30) = RwTextureRead(corona, 0);
-        *(void**)(fx + 0x34) = RwTextureRead(shadow, 0);
-        if (flags & 4)
-            *(unsigned short*)(fx + 0x24) &= 0xfffd;
-        break;
-    }
-    case 1: // particle
-        sscanf(l, "%d %f %f %f %d %s", &id, &x, &y, &z, &type, fx + 0x10);
-        break;
-    case 3: { // ped attractor
-        char script[0x80];
-        sscanf(l, "%d %f %f %f %d %d %f %f %f %f %f %f %f %f %f %d %d %s", &id, &x, &y, &z, &type, &a,
-               (float*)(fx + 0x10), (float*)(fx + 0x14), (float*)(fx + 0x18), (float*)(fx + 0x1c),
-               (float*)(fx + 0x20), (float*)(fx + 0x24), (float*)(fx + 0x28), (float*)(fx + 0x2c),
-               (float*)(fx + 0x30), &b, &c, script);
-        fx[0x34] = (char)a;
-        strcpy(fx + 0x38, script);
-        fx[0x35] = (char)b;
-        fx[0x36] = (char)c;
-        break;
-    }
-    case 5: { // sun glare / road sign? (0x40 of small ints)
-        float f8, f3c, f2c;
-        int v[28];
-        int s5c, s60, a4 = -1, i94 = 0x32;
-        for (int i = 0; i < 28; i++)
-            v[i] = -1;
-        sscanf(l, "%d %f %f %f %d %d %f %f %f %f %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d  %d "
-                  "%d %d %d  %d %d %d %d",
-               &id, &x, &y, &z, &type, (int*)(fx + 0x10), &f8, &f3c, &f2c, (int*)(fx + 0x30), &s5c, &s60, &a4,
-               &i94, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
-               &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22], &v[23]);
-        fx[0x12] = (char)(int)f8;
-        fx[0x13] = (char)(int)f3c;
-        fx[0x2e] = (char)s60;
-        fx[0x16] = (char)v[0];
-        fx[0x15] = (char)s5c;
-        fx[0x14] = (char)(int)f2c;
-        fx[0x11] = (char)a4;
-        fx[0x2f] = (char)i94;
-        static const unsigned char off[23] = {0x17, 0x1a, 0x1b, 0x18, 0x19, 0x1c, 0x1d, 0x20, 0x21, 0x1e, 0x1f,
-                                              0x22, 0x25, 0x28, 0x2b, 0x23, 0x26, 0x29, 0x2c, 0x24, 0x27, 0x2a, 0x2d};
-        for (int i = 0; i < 23; i++)
-            fx[off[i]] = (char)v[i + 1];
-        break;
-    }
-    case 6: { // enter / exit
-        int s60, c5c, i2c;
-        char name[20]; // the original has 0x14 bytes (ebp-0x70..-0x5c) for this %s
-        sscanf(l, "%d %f %f %f %d %f %f %f %f %f %f %f %d %d %s %d", &id, &x, &y, &z, &type, (float*)(fx + 0x10),
-               (float*)(fx + 0x14), (float*)(fx + 0x18), (float*)(fx + 0x1c), (float*)(fx + 0x20),
-               (float*)(fx + 0x24), (float*)(fx + 0x28), &s60, &c5c, name, &i2c);
-        *(short*)(fx + 0x2c) = (short)s60;
-        fx[0x2e] = (char)c5c;
-        fx[0x2f] = (char)i2c;
-        strncpy(fx + 0x30, name, 8);
-        break;
-    }
-    case 7: { // road sign: four 16-character lines
-        float f[5];
-        int fl;
-        char t[4][0x24];
-        for (int i = 0; i < 4; i++) {
-            memset(t[i], 0, sizeof t[i]);
-            t[i][0] = ' ';
+        case 0: { // light
+            int t;
+            char corona[0x80], shadow[0x80];
+            sscanf(l, "%d %f %f %f %d %d %d %d %d", &id, &x, &y, &z, &t, &a, &b, &c, &d);
+            const char* p = CopyQuoted_5d2(l, corona);
+            p = CopyQuoted_5d2(p, shadow);
+            int flags;
+            sscanf(p, "%f %f %f %f %d %d %d %d %d %d %d %d %d", (float*)(fx + 0x14), (float*)(fx + 0x18),
+                   (float*)(fx + 0x1c), (float*)(fx + 0x20), &e, &g, &h, &k, &flags, &m, &n, &o, &q);
+            fx[0x10] = (char)a;
+            fx[0x11] = (char)b;
+            fx[0x13] = (char)d;
+            fx[0x29] = (char)e;
+            fx[0x12] = (char)c;
+            fx[0x27] = (char)h;
+            fx[0x28] = (char)k;
+            fx[0x26] = (char)g;
+            *(short*)(fx + 0x24) = (short)flags;
+            fx[0x2a] = (char)m;
+            fx[0x2b] = (char)n;
+            fx[0x2c] = (char)o;
+            fx[0x2d] = (char)q;
+            *(void**)(fx + 0x30) = RwTextureRead(corona, 0);
+            *(void**)(fx + 0x34) = RwTextureRead(shadow, 0);
+            if (flags & 4)
+                *(unsigned short*)(fx + 0x24) &= 0xfffd;
+            break;
         }
-        sscanf(l, "%d %f %f %f %d %f %f %f %f %f %d %s %s %s %s", &id, &x, &y, &z, &type, &f[0], &f[1], &f[2],
-               &f[3], &f[4], &fl, t[0], t[1], t[2], t[3]);
-        for (int i = 0; i < 5; i++)
-            ((float*)(fx + 0x10))[i] = f[i];
-        *(short*)(fx + 0x24) = (short)fl;
-        char* txt = (char*)RwMalloc(0x40, 0);
-        *(char**)(fx + 0x28) = txt;
-        for (int i = 0; i < 4; i++)
-            memcpy(txt + i * 0x10, t[i], 0x10);
-        *(int*)(fx + 0x2c) = 0;
-        break;
-    }
-    case 8: // trigger
-        sscanf(l, "%d %f %f %f %d %d", &id, &x, &y, &z, &type, &a);
-        *(int*)(fx + 0x10) = a;
-        break;
-    case 9: { // cover point
-        float f1, f2;
-        int ch;
-        sscanf(l, "%d %f %f %f %d %f %f %d", &id, &x, &y, &z, &type, &f1, &f2, &ch);
-        *(float*)(fx + 0x10) = f1;
-        *(float*)(fx + 0x14) = f2;
-        fx[0x18] = (char)ch;
-        break;
-    }
-    case 10: { // escalator
-        float f[9];
-        int dir;
-        sscanf(l, "%d %f %f %f %d %f %f %f %f %f %f %f %f %f %d", &id, &x, &y, &z, &type, &f[0], &f[1], &f[2],
-               &f[3], &f[4], &f[5], &f[6], &f[7], &f[8], &dir);
-        for (int i = 0; i < 9; i++)
-            ((float*)(fx + 0x10))[i] = f[i];
-        fx[0x34] = dir != 0;
-        break;
-    }
+        case 1: // particle
+            sscanf(l, "%d %f %f %f %d %s", &id, &x, &y, &z, &type, fx + 0x10);
+            break;
+        case 3: { // ped attractor
+            char script[0x80];
+            sscanf(l, "%d %f %f %f %d %d %f %f %f %f %f %f %f %f %f %d %d %s", &id, &x, &y, &z, &type, &a,
+                   (float*)(fx + 0x10), (float*)(fx + 0x14), (float*)(fx + 0x18), (float*)(fx + 0x1c),
+                   (float*)(fx + 0x20), (float*)(fx + 0x24), (float*)(fx + 0x28), (float*)(fx + 0x2c),
+                   (float*)(fx + 0x30), &b, &c, script);
+            fx[0x34] = (char)a;
+            strcpy(fx + 0x38, script);
+            fx[0x35] = (char)b;
+            fx[0x36] = (char)c;
+            break;
+        }
+        case 5: { // sun glare / road sign? (0x40 of small ints)
+            float f8, f3c, f2c;
+            int v[28];
+            int s5c, s60, a4 = -1, i94 = 0x32;
+            for (int i = 0; i < 28; i++)
+                v[i] = -1;
+            sscanf(l, "%d %f %f %f %d %d %f %f %f %f %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d  %d "
+                      "%d %d %d  %d %d %d %d",
+                   &id, &x, &y, &z, &type, (int*)(fx + 0x10), &f8, &f3c, &f2c, (int*)(fx + 0x30), &s5c, &s60, &a4,
+                   &i94, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
+                   &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22], &v[23]);
+            fx[0x12] = (char)(int)f8;
+            fx[0x13] = (char)(int)f3c;
+            fx[0x2e] = (char)s60;
+            fx[0x16] = (char)v[0];
+            fx[0x15] = (char)s5c;
+            fx[0x14] = (char)(int)f2c;
+            fx[0x11] = (char)a4;
+            fx[0x2f] = (char)i94;
+            static const unsigned char off[23] = {0x17, 0x1a, 0x1b, 0x18, 0x19, 0x1c, 0x1d, 0x20, 0x21, 0x1e, 0x1f,
+                                                  0x22, 0x25, 0x28, 0x2b, 0x23, 0x26, 0x29, 0x2c, 0x24, 0x27, 0x2a, 0x2d};
+            for (int i = 0; i < 23; i++)
+                fx[off[i]] = (char)v[i + 1];
+            break;
+        }
+        case 6: { // enter / exit
+            int s60, c5c, i2c;
+            char name[20]; // the original has 0x14 bytes (ebp-0x70..-0x5c) for this %s
+            sscanf(l, "%d %f %f %f %d %f %f %f %f %f %f %f %d %d %s %d", &id, &x, &y, &z, &type, (float*)(fx + 0x10),
+                   (float*)(fx + 0x14), (float*)(fx + 0x18), (float*)(fx + 0x1c), (float*)(fx + 0x20),
+                   (float*)(fx + 0x24), (float*)(fx + 0x28), &s60, &c5c, name, &i2c);
+            *(short*)(fx + 0x2c) = (short)s60;
+            fx[0x2e] = (char)c5c;
+            fx[0x2f] = (char)i2c;
+            strncpy(fx + 0x30, name, 8);
+            break;
+        }
+        case 7: { // road sign: four 16-character lines
+            float f[5];
+            int fl;
+            char t[4][0x24];
+            for (int i = 0; i < 4; i++) {
+                memset(t[i], 0, sizeof t[i]);
+                t[i][0] = ' ';
+            }
+            sscanf(l, "%d %f %f %f %d %f %f %f %f %f %d %s %s %s %s", &id, &x, &y, &z, &type, &f[0], &f[1], &f[2],
+                   &f[3], &f[4], &fl, t[0], t[1], t[2], t[3]);
+            for (int i = 0; i < 5; i++)
+                ((float*)(fx + 0x10))[i] = f[i];
+            *(short*)(fx + 0x24) = (short)fl;
+            char* txt = (char*)RwMalloc(0x40, 0);
+            *(char**)(fx + 0x28) = txt;
+            for (int i = 0; i < 4; i++)
+                memcpy(txt + i * 0x10, t[i], 0x10);
+            *(int*)(fx + 0x2c) = 0;
+            break;
+        }
+        case 8: // trigger
+            sscanf(l, "%d %f %f %f %d %d", &id, &x, &y, &z, &type, &a);
+            *(int*)(fx + 0x10) = a;
+            break;
+        case 9: { // cover point
+            float f1, f2;
+            int ch;
+            sscanf(l, "%d %f %f %f %d %f %f %d", &id, &x, &y, &z, &type, &f1, &f2, &ch);
+            *(float*)(fx + 0x10) = f1;
+            *(float*)(fx + 0x14) = f2;
+            fx[0x18] = (char)ch;
+            break;
+        }
+        case 10: { // escalator
+            float f[9];
+            int dir;
+            sscanf(l, "%d %f %f %f %d %f %f %f %f %f %f %f %f %f %d", &id, &x, &y, &z, &type, &f[0], &f[1], &f[2],
+                   &f[3], &f[4], &f[5], &f[6], &f[7], &f[8], &dir);
+            for (int i = 0; i < 9; i++)
+                ((float*)(fx + 0x10))[i] = f[i];
+            fx[0x34] = dir != 0;
+            break;
+        }
     }
     PopCurrentTxd();
 }
@@ -1668,30 +1775,39 @@ struct CStreamingInfo_5d2 {
     char pad[3];
 };
 extern CStreamingInfo_5d2 gStreamingInfo[26316]; // 0x95c8a0
-struct CImgSlot_5d2 { char name[0x28]; char notPlayer; char pad[3]; int handle; };
-extern CImgSlot_5d2 gImgs[8];      // 0x95c4d0
-struct CDirEntry_5d2 { unsigned offset; unsigned short streamingSize, sizeInArchive; char name[24]; };
+struct CImgSlot_5d2 {
+    char name[0x28];
+    char notPlayer;
+    char pad[3];
+    int handle;
+};
+extern CImgSlot_5d2 gImgs[8]; // 0x95c4d0
+struct CDirEntry_5d2 {
+    unsigned offset;
+    unsigned short streamingSize, sizeInArchive;
+    char name[24];
+};
 struct CArray32b_5d2 {
     void Add(const CDirEntry_5d2* e); // 0x541c30
 };
-extern CArray32b_5d2* gUnknownDffs_95c4c8; // 0x95c4c8: directory entries without a model
-extern CStreamedScripts gStreamedScripts_abf4d0; // 0xabf4d0
-extern int  g_95c874_5d2;            // 0x95c874
-extern int  g_95c878_5d2[5];         // 0x95c878
-extern unsigned g_95c850_5d2;        // 0x95c850: size of GTA3.IMG (bytes, then sectors)
-extern int  g_95c84c_5d2;            // 0x95c84c
-extern int  gMaxEntrySize;    // 0x95c88c: largest entry (sectors)
-DWORD GetFileSizeSlot0();         // 0x4063e0
+extern CArray32b_5d2* gUnknownDffs_95c4c8;                 // 0x95c4c8: directory entries without a model
+extern CStreamedScripts gStreamedScripts_abf4d0;           // 0xabf4d0
+extern int g_95c874_5d2;                                   // 0x95c874
+extern int g_95c878_5d2[5];                                // 0x95c878
+extern unsigned g_95c850_5d2;                              // 0x95c850: size of GTA3.IMG (bytes, then sectors)
+extern int g_95c84c_5d2;                                   // 0x95c84c
+extern int gMaxEntrySize;                                  // 0x95c88c: largest entry (sectors)
+DWORD GetFileSizeSlot0();                                  // 0x4063e0
 void AddVehicleRemapTxd_4d36b0(const char* txd, int slot); // 0x4d36b0
-int FindColSlot_41b0e0(const char*);  // 0x41b0e0
-int  AddColSlot_41bed0(const char* name);   // 0x41bed0
-int  FindIplSlot(const char* name);  // 0x404ba0
-int  AddIplSlot_405b90(const char* name);   // 0x405b90
-int  RegisterAnimBlock(const char* name); // 0x4ddfe0
-int  RegisterCarRecording_45e5b0(const char* name); // 0x45e5b0
+int FindColSlot_41b0e0(const char*);                       // 0x41b0e0
+int AddColSlot_41bed0(const char* name);                   // 0x41bed0
+int FindIplSlot(const char* name);                         // 0x404ba0
+int AddIplSlot_405b90(const char* name);                   // 0x405b90
+int RegisterAnimBlock(const char* name);                   // 0x4ddfe0
+int RegisterCarRecording_45e5b0(const char* name);         // 0x45e5b0
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
-                        float ez, float eangle, char area, unsigned flags, char c1, char c2, int c3, char c4,
-                        const char* name); // 0x442610
+                 float ez, float eangle, char area, unsigned flags, char c1, char c2, int c3, char c4,
+                 const char* name); // 0x442610
 struct CEntryExitPool_5d2 {
     char* objects;
     unsigned char* flags;
@@ -1713,7 +1829,7 @@ void LoadEntryExit_5d2980(const char* l) {
         n = name + 1;
     }
     int i = AddEntryExit(x, y, z, angle, w, h, unused, ex, ey, ez, eangle, (char)area, flags, (char)c1,
-                                (char)c2, c3, (char)c4, n);
+                         (char)c2, c3, (char)c4, n);
     char* e = (gEntryExits->flags[i] & 0x80) ? 0 : gEntryExits->objects + i * 0x3c;
     for (unsigned bit = 1; bit <= 0x80; bit <<= 1)
         if (flags & bit)
@@ -1725,7 +1841,7 @@ struct CBox_5d2b {
     CVector min, max;
 };
 void AddTimeCycleBox(const CBox_5d2b* box, short farClip, int extraColour, float strength, float falloff,
-                          float lodDistMult); // 0x578960
+                     float lodDistMult); // 0x578960
 // tcyc line: "x1 y1 z1 x2 y2 z2 farclip extracolour strength falloff [unused lodmult]"
 // 0x5d2b10
 void LoadTimeCycleModifier_5d2b10(const char* l) {
@@ -1861,29 +1977,29 @@ void LoadObjectTypes_5d3070(const char* file) {
         }
         int id;
         switch (section) {
-        case 1: id = LoadObject_5ce340(l); break;
-        case 3: id = LoadTimeObject_5ce4a0(l); break;
-        case 4: id = LoadWeaponObject_5ce640(l); break;
-        case 5: id = LoadClumpObject_5ce6c0(l); break;
-        case 6: id = LoadAnimatedClump_5ce740(l); break;
-        case 7: id = LoadVehicleObject_5d1570(l); break;
-        case 8: id = LoadPedObject_5d1e20(l); break;
-        case 9:
-            if (node == -1) {
-                pathId = LoadPathHeader_5ce850(l, &pathType);
-                node = 0;
-            } else {
-                if (pathType == 0)
-                    LoadPedPathNode_5ce880(l, pathId, node);
-                else if (pathType == 1 || pathType == 2)
-                    LoadCarPathNode_5cea20(l, pathId, node, pathType == 2);
-                if (++node == 0xc)
-                    node = -1;
-            }
-            continue;
-        case 10: Load2dEffect_5d2050(l); continue;
-        case 11: LoadTxdParent_5d1fc0(l); continue;
-        default: continue;
+            case 1: id = LoadObject_5ce340(l); break;
+            case 3: id = LoadTimeObject_5ce4a0(l); break;
+            case 4: id = LoadWeaponObject_5ce640(l); break;
+            case 5: id = LoadClumpObject_5ce6c0(l); break;
+            case 6: id = LoadAnimatedClump_5ce740(l); break;
+            case 7: id = LoadVehicleObject_5d1570(l); break;
+            case 8: id = LoadPedObject_5d1e20(l); break;
+            case 9:
+                if (node == -1) {
+                    pathId = LoadPathHeader_5ce850(l, &pathType);
+                    node = 0;
+                } else {
+                    if (pathType == 0)
+                        LoadPedPathNode_5ce880(l, pathId, node);
+                    else if (pathType == 1 || pathType == 2)
+                        LoadCarPathNode_5cea20(l, pathId, node, pathType == 2);
+                    if (++node == 0xc)
+                        node = -1;
+                }
+                continue;
+            case 10: Load2dEffect_5d2050(l); continue;
+            case 11: LoadTxdParent_5d1fc0(l); continue;
+            default: continue;
         }
         if (id != -1) {
             if (maxId < id)
@@ -1895,17 +2011,23 @@ void LoadObjectTypes_5d3070(const char* file) {
     FileClose(f);
 }
 
-void LoadCarColours_5d0f40();      // 0x5d0f40: carcols.dat
-void LoadCarMods_5d0c70();         // 0x5d0c70: carmods.dat
-void LoadVehicleExtras();   // 0x4d2a60
-void LoadingScreenStep();      // 0x59d660
+void LoadCarColours_5d0f40();                                       // 0x5d0f40: carcols.dat
+void LoadCarMods_5d0c70();                                          // 0x5d0c70: carmods.dat
+void LoadVehicleExtras();                                           // 0x4d2a60
+void LoadingScreenStep();                                           // 0x59d660
 void* RwTexDictionaryFindNamedTexture(void* txd, const char* name); // 0x828230 (RenderWare)
-void Func_5f1950();                // 0x5f1950
-extern void* gVehicleTxd_bc5dc4;   // 0xbc5dc4
-extern void* g_bc5dc8;   // 0xbc5dc8
-extern void* g_bc5dcc; // 0xbc5dcc
-struct CPoolRaw_5d3 { void* objects; unsigned char* flags; int size; int firstFree; bool ownsArrays; };
-extern CPoolRaw_5d3* gVehicleStructPool;    // 0xbc5bbc: 50 x 0x314
+void Func_5f1950();                                                 // 0x5f1950
+extern void* gVehicleTxd_bc5dc4;                                    // 0xbc5dc4
+extern void* g_bc5dc8;                                              // 0xbc5dc8
+extern void* g_bc5dcc;                                              // 0xbc5dcc
+struct CPoolRaw_5d3 {
+    void* objects;
+    unsigned char* flags;
+    int size;
+    int firstFree;
+    bool ownsArrays;
+};
+extern CPoolRaw_5d3* gVehicleStructPool; // 0xbc5bbc: 50 x 0x314
 struct CStreamingInfo2_5d3 {
     void Init(); // 0x407630
     char b[0x14];
@@ -1915,61 +2037,74 @@ struct CArray32_5d3 {
     char b[0x10];
 };
 extern CStreamedScripts gStreamedScripts2_abf4d0; // 0xabf4d0
-extern CIdList gLoadedVehicles;     // 0x95c80c
-struct CStreamListNode_5d3 { short ids[2]; char pad[0x10]; }; // 0x14, list sentinels
+extern CIdList gLoadedVehicles;                   // 0x95c80c
+struct CStreamListNode_5d3 {
+    short ids[2];
+    char pad[0x10];
+}; // 0x14, list sentinels
 // the four list sentinels at 0x9dd040 are gStreamingInfo[26312..26315]: one name (no alias assumption)
-extern void* gStreamingInfoBase;              // 0x9dd090
-extern void* gLoadedList;              // 0x95c848
-extern void* g_95c844;              // 0x95c844
-extern void* gRequestedListHead;              // 0x95c840
-extern void* gRequestedListTail;              // 0x95c83c
-extern int   g_95c788_5d3;              // 0x95c788
-extern int   g_95c784_5d3;              // 0x95c784
-extern char  gIplLoadingDisabled;              // 0x95c796
-extern int   gMemoryUsed;              // 0x95c898
-extern int   gChannelError;              // 0x95c780
-extern char  gLoadingBigModel[4];           // 0x95c4cc
-extern int   g_95c6d0_5d3;              // 0x95c6d0
-extern int   g_95c768_5d3;              // 0x95c768
-extern int   gChannels[16];          // 0x95c650
-extern int   g_95c6e8[16];          // 0x95c6e8
-extern int   gNumPedModels;              // 0x95c79c
-extern int   gPedModelSlots[8];           // 0x95c7e8
-extern int   gGroupCursor[18];          // 0x95c7a0
-extern CArray32_5d3* g_95c4c8_5d3;      // 0x95c4c8
-extern int   g_95c808;              // 0x95c808
-extern short gGangPedsLoaded;              // 0x95c798
-extern int   g_95c790_5d3;              // 0x95c790
-extern int   gNumPriorityRequests;              // 0x95c78c
-extern char* gStreamingBuffers;              // 0x95c890: two streaming buffers
-extern char* g_95c894_5d3;              // 0x95c894
-extern int   g_914074;              // 0x914074
-extern int   g_914078;              // 0x914078
-extern int   g_9dd094_5d3;              // 0x9dd094
-struct CLinkNode_5d3 { void* item; CLinkNode_5d3* prev; CLinkNode_5d3* next; };
-struct CLinkList_5d3 { CLinkNode_5d3 usedHead, usedTail, freeHead, freeTail; CLinkNode_5d3* nodes; };
-extern CLinkList_5d3 gRwObjectList; // 0x9dd0b8
+extern void* gStreamingInfoBase;   // 0x9dd090
+extern void* gLoadedList;          // 0x95c848
+extern void* g_95c844;             // 0x95c844
+extern void* gRequestedListHead;   // 0x95c840
+extern void* gRequestedListTail;   // 0x95c83c
+extern int g_95c788_5d3;           // 0x95c788
+extern int g_95c784_5d3;           // 0x95c784
+extern char gIplLoadingDisabled;   // 0x95c796
+extern int gMemoryUsed;            // 0x95c898
+extern int gChannelError;          // 0x95c780
+extern char gLoadingBigModel[4];   // 0x95c4cc
+extern int g_95c6d0_5d3;           // 0x95c6d0
+extern int g_95c768_5d3;           // 0x95c768
+extern int gChannels[16];          // 0x95c650
+extern int g_95c6e8[16];           // 0x95c6e8
+extern int gNumPedModels;          // 0x95c79c
+extern int gPedModelSlots[8];      // 0x95c7e8
+extern int gGroupCursor[18];       // 0x95c7a0
+extern CArray32_5d3* g_95c4c8_5d3; // 0x95c4c8
+extern int g_95c808;               // 0x95c808
+extern short gGangPedsLoaded;      // 0x95c798
+extern int g_95c790_5d3;           // 0x95c790
+extern int gNumPriorityRequests;   // 0x95c78c
+extern char* gStreamingBuffers;    // 0x95c890: two streaming buffers
+extern char* g_95c894_5d3;         // 0x95c894
+extern int g_914074;               // 0x914074
+extern int g_914078;               // 0x914078
+extern int g_9dd094_5d3;           // 0x9dd094
+struct CLinkNode_5d3 {
+    void* item;
+    CLinkNode_5d3* prev;
+    CLinkNode_5d3* next;
+};
+struct CLinkList_5d3 {
+    CLinkNode_5d3 usedHead, usedTail, freeHead, freeTail;
+    CLinkNode_5d3* nodes;
+};
+extern CLinkList_5d3 gRwObjectList;                   // 0x9dd0b8
 void* RwMallocAlign(int size, int align, int unused); // 0x778710
-void LoadCdDirectory_5d2be0();                      // 0x5d2be0
-struct CModelVirt2_5d3 { virtual void v0(); virtual char* AsAtomic(); };
-void* LoadObjectInstance(const char* line);     // 0x548620: inst line -> entity
-void  LoadZone_5cf110(const char* l);                   // 0x5cf110
-void  LoadCullZone_5cf1a0(const char* l);               // 0x5cf1a0
-void  LoadOcclusionVolume_5cf2e0(const char* l, const char* file); // 0x5cf2e0
-void  LoadGarage_5cebe0(const char* l);                 // 0x5cebe0
-void  LoadEntryExit_5d2980(const char* l);              // 0x5d2980
-void  LoadPickup_5cee20(const char* l);                 // 0x5cee20
-void  LoadCarGenerator_5cedc0(const char* l, int ipl);  // 0x5cedc0
-void  LoadStuntJump_5cec80(const char* l);              // 0x5cec80
-void  LoadTimeCycleModifier_5d2b10(const char* l);      // 0x5d2b10
-void  LoadAudioZone_5cf3d0(const char* l);              // 0x5cf3d0
-int   NewLodArray_404810(int count);                    // 0x404810
-void** GetLodArray_404850(int slot);                    // 0x404850
-void* SetupIplEntities(const char* file, int lod, void** end); // 0x404f00
-void  Func_5cf8a0(void* p);                             // 0x5cf8a0
-void  RemoveRelatedIpls(int lod);                             // 0x405210
-extern int   gNumInstances;                      // 0xc590f0
-extern void* gInstances[];                       // 0xc590f8
+void LoadCdDirectory_5d2be0();                        // 0x5d2be0
+struct CModelVirt2_5d3 {
+    virtual void v0();
+    virtual char* AsAtomic();
+};
+void* LoadObjectInstance(const char* line);                       // 0x548620: inst line -> entity
+void LoadZone_5cf110(const char* l);                              // 0x5cf110
+void LoadCullZone_5cf1a0(const char* l);                          // 0x5cf1a0
+void LoadOcclusionVolume_5cf2e0(const char* l, const char* file); // 0x5cf2e0
+void LoadGarage_5cebe0(const char* l);                            // 0x5cebe0
+void LoadEntryExit_5d2980(const char* l);                         // 0x5d2980
+void LoadPickup_5cee20(const char* l);                            // 0x5cee20
+void LoadCarGenerator_5cedc0(const char* l, int ipl);             // 0x5cedc0
+void LoadStuntJump_5cec80(const char* l);                         // 0x5cec80
+void LoadTimeCycleModifier_5d2b10(const char* l);                 // 0x5d2b10
+void LoadAudioZone_5cf3d0(const char* l);                         // 0x5cf3d0
+int NewLodArray_404810(int count);                                // 0x404810
+void** GetLodArray_404850(int slot);                              // 0x404850
+void* SetupIplEntities(const char* file, int lod, void** end);    // 0x404f00
+void Func_5cf8a0(void* p);                                        // 0x5cf8a0
+void RemoveRelatedIpls(int lod);                                  // 0x405210
+extern int gNumInstances;                                         // 0xc590f0
+extern void* gInstances[];                                        // 0xc590f8
 // a text IPL: inst (entities), zone, cull, occl, path, grge, enex, pick, cars, jump, tcyc, auzo
 // sections; the entities are linked to their lods afterwards
 // 0x5d3370
@@ -2003,30 +2138,30 @@ void LoadScene_5d3370(const char* file) {
             continue;
         }
         switch (section) {
-        case 2: gInstances[gNumInstances++] = LoadObjectInstance(l); break;
-        case 4: LoadZone_5cf110(l); break;
-        case 5: LoadCullZone_5cf1a0(l); break;
-        case 6: LoadOcclusionVolume_5cf2e0(l, file); break;
-        case 7:
-            if (node == -1) {
-                LoadPathHeader_5ce850(l, &pathType);
-                node = 0;
-            } else {
-                if (pathType == 0)
-                    LoadPedPathNode_5ce880(l, -1, node);
-                else if (pathType == 1 || pathType == 2)
-                    LoadCarPathNode_5cea20(l, -1, node, pathType == 2);
-                if (++node == 0xc)
-                    node = -1;
-            }
-            break;
-        case 8: LoadGarage_5cebe0(l); break;
-        case 9: LoadEntryExit_5d2980(l); break;
-        case 10: LoadPickup_5cee20(l); break;
-        case 0xb: LoadCarGenerator_5cedc0(l, 0); break;
-        case 0xc: LoadStuntJump_5cec80(l); break;
-        case 0xd: LoadTimeCycleModifier_5d2b10(l); break;
-        case 0xe: LoadAudioZone_5cf3d0(l); break;
+            case 2: gInstances[gNumInstances++] = LoadObjectInstance(l); break;
+            case 4: LoadZone_5cf110(l); break;
+            case 5: LoadCullZone_5cf1a0(l); break;
+            case 6: LoadOcclusionVolume_5cf2e0(l, file); break;
+            case 7:
+                if (node == -1) {
+                    LoadPathHeader_5ce850(l, &pathType);
+                    node = 0;
+                } else {
+                    if (pathType == 0)
+                        LoadPedPathNode_5ce880(l, -1, node);
+                    else if (pathType == 1 || pathType == 2)
+                        LoadCarPathNode_5cea20(l, -1, node, pathType == 2);
+                    if (++node == 0xc)
+                        node = -1;
+                }
+                break;
+            case 8: LoadGarage_5cebe0(l); break;
+            case 9: LoadEntryExit_5d2980(l); break;
+            case 10: LoadPickup_5cee20(l); break;
+            case 0xb: LoadCarGenerator_5cedc0(l, 0); break;
+            case 0xc: LoadStuntJump_5cec80(l); break;
+            case 0xd: LoadTimeCycleModifier_5d2b10(l); break;
+            case 0xe: LoadAudioZone_5cf3d0(l); break;
         }
         if (section == 1) // sic: a "path" section ends the file
             break;
@@ -2258,7 +2393,7 @@ void LoadLevel_5d3d30(const char* file) {
 extern float g_943c1c; // 0x943c1c
 // 0x89b7e0 target: ??__Eg_c510e8@@YAXXZ
 float g_c510e8 = g_943c1c * 10.0; // 0xc510e8
-extern float g_943c30; // 0x943c30
+extern float g_943c30;            // 0x943c30
 // 0x89b800 target: ??__Eg_c5d0f8@@YAXXZ
 float g_c5d0f8 = g_943c30 * 10.0; // 0xc5d0f8
 
@@ -2268,25 +2403,25 @@ void BulkCall_5ce130(int, unsigned int); // 0x5ce130
 void Func_5ce300(int param_1, unsigned int param_2) {
     BulkCall_5ce130((int)(param_1), (unsigned int)(param_2));
     if ((param_2 & 0x20) != 0) {
-      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) | 0x400;
-      return;
+        *(unsigned short*)(param_1 + 0x12) = *(unsigned short*)(param_1 + 0x12) | 0x400;
+        return;
     }
-    *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xfbff;
+    *(unsigned short*)(param_1 + 0x12) = *(unsigned short*)(param_1 + 0x12) & 0xfbff;
     return;
 }
 
-int CastBulkCall_821630(unsigned int *, unsigned int *); // 0x821630
-unsigned int * CastBulkCall_821700(unsigned int, int, unsigned int *); // 0x821700
-unsigned int CastBulkCall_839240(unsigned int, unsigned int); // 0x839240
+int CastBulkCall_821630(unsigned int*, unsigned int*);               // 0x821630
+unsigned int* CastBulkCall_821700(unsigned int, int, unsigned int*); // 0x821700
+unsigned int CastBulkCall_839240(unsigned int, unsigned int);        // 0x839240
 
 // 0x5cdf10
 void Func_5cdf10(unsigned int param_1, unsigned int param_2) {
     int iVar1;
 
-    iVar1 = reinterpret_cast<intptr_t>(CastBulkCall_821700((unsigned int)(2), (int)(2), (unsigned int *)(param_2)));
+    iVar1 = reinterpret_cast<intptr_t>(CastBulkCall_821700((unsigned int)(2), (int)(2), (unsigned int*)(param_2)));
     if (iVar1 != 0) {
-      CastBulkCall_839240((unsigned int)(param_1), (unsigned int)(iVar1));
-      CastBulkCall_821630((unsigned int *)(iVar1), (unsigned int *)(0));
+        CastBulkCall_839240((unsigned int)(param_1), (unsigned int)(iVar1));
+        CastBulkCall_821630((unsigned int*)(iVar1), (unsigned int*)(0));
     }
     return;
 }
@@ -2344,8 +2479,15 @@ void LoadCarGenerator_5cedc0(const char* l, int ipl) {
 }
 
 // Draft (unit 5cddb0 bring-up): pool header at 0xd14018 holds the 0xc-byte slot array (+0) and its flag bytes (+4).
-struct TxdPoolHdr_5cd { unsigned char* slots; unsigned char* flags; };
-struct TxdSlot_5cd { char pad_0[6]; unsigned short w6; char pad_8[4]; };
+struct TxdPoolHdr_5cd {
+    unsigned char* slots;
+    unsigned char* flags;
+};
+struct TxdSlot_5cd {
+    char pad_0[6];
+    unsigned short w6;
+    char pad_8[4];
+};
 extern TxdPoolHdr_5cd* gTxdPool_5cd; // 0xd14018
 
 // 0x5d1400
@@ -2362,14 +2504,14 @@ void SetTxdSlotWord6_5d1400(int idx, unsigned short v) {
     e->w6 = v;
 }
 
-void* operator_new(unsigned size);             // 0x852ef2
+void* operator_new(unsigned size); // 0x852ef2
 
 // 0x5d2f90 target: ?Init@CPool314_5cd@@QAEPAU1@HH@Z
 struct CPool314_5cd {
-    void* slots;          // +0, 0x314 bytes each
-    unsigned char* flags; // +4
-    int count;            // +8
-    int field_c;          // +0xc, -1
+    void* slots;            // +0, 0x314 bytes each
+    unsigned char* flags;   // +4
+    int count;              // +8
+    int field_c;            // +0xc, -1
     unsigned char field_10; // +0x10, 1
     CPool314_5cd* Init(int n, int unused);
 };
@@ -2392,16 +2534,16 @@ CPool314_5cd* CPool314_5cd::Init(int n, int unused) {
 // IMG directory loader (placed at the end: uses the streaming types defined above).
 // Each 0x20-byte entry is named "<name>.<ext>"; the extension picks the id space
 // (dff, txd, col, ipl, ...). Known entries are linked into gStreamingInfo's nextOnCd chain.
-extern const char g_lit_8a3568[];  // 0x8a3568: mode string of FileOpen ("rb")
-extern const char g_lit_8b4520[];  // 0x8b4520: extension, 3 chars
-extern const char g_lit_8b451c[];  // 0x8b451c: extension, 3 chars
-extern const char g_lit_8b4518[];  // 0x8b4518: extension, 3 chars
-extern const char g_lit_8b4514[];  // 0x8b4514: extension, 3 chars
-extern const char g_lit_8b4510[];  // 0x8b4510: extension, 3 chars
-extern const char g_lit_8b450c[];  // 0x8b450c: extension, 3 chars
-extern const char g_lit_8b4508[];  // 0x8b4508: extension, 3 chars
-extern const char g_lit_8b4504[];  // 0x8b4504: extension, 3 chars
-extern const char g_str_8a2a60[];  // 0x8a2a60: scanf format for the numeric id
+extern const char g_lit_8a3568[]; // 0x8a3568: mode string of FileOpen ("rb")
+extern const char g_lit_8b4520[]; // 0x8b4520: extension, 3 chars
+extern const char g_lit_8b451c[]; // 0x8b451c: extension, 3 chars
+extern const char g_lit_8b4518[]; // 0x8b4518: extension, 3 chars
+extern const char g_lit_8b4514[]; // 0x8b4514: extension, 3 chars
+extern const char g_lit_8b4510[]; // 0x8b4510: extension, 3 chars
+extern const char g_lit_8b450c[]; // 0x8b450c: extension, 3 chars
+extern const char g_lit_8b4508[]; // 0x8b4508: extension, 3 chars
+extern const char g_lit_8b4504[]; // 0x8b4504: extension, 3 chars
+extern const char g_str_8a2a60[]; // 0x8a2a60: scanf format for the numeric id
 
 // 0x5d0880
 void Func_5d0880(const char* path, int img) {

@@ -5,75 +5,76 @@
 #include "Unk_unit_6cfae0.h" // CDamageMgr_6cfae0: the damage object at CAutomobile +0x5a0
 #include "BaseModelInfo.h"
 class CQuadBike;
-void Func_6e5ab0(int, CQuadBike*, int*, int, int); // 0x6e5ab0
-int Func_4d1a10(int a0, int a1); // 0x4d1a10 RpClump atomic callback
+void Func_6e5ab0(int, CQuadBike*, int*, int, int);                        // 0x6e5ab0
+int Func_4d1a10(int a0, int a1);                                          // 0x4d1a10 RpClump atomic callback
 void RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
-extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
-extern char g_cb5964[]; // 0xcb5964
+extern CBaseModelInfo* gModelInfos[20000];                                // 0xb12818
+extern char g_cb5964[];                                                   // 0xcb5964
 
 // Draft helpers for raw field access (offsets are the asm's, byte offsets from the object base).
-template <class T> T& At(void* base, int off) { return *(T*)((char*)base + off); }
+template <class T>
+T& At(void* base, int off) { return *(T*)((char*)base + off); }
 static inline float AbsF(float x) { return x < 0.0f ? -x : x; }
 typedef void(__thiscall* VSlot60Fn)(void*, unsigned char); // vtable slot 0x60 (this, arg)
 typedef unsigned(__thiscall* VSlot114Fn)(void*);           // vtable slot 0x114 (this)
 
 // Globals read by 0x702bf0 / 0x702f70 / 0x703420. Names are addresses; types guessed from the asm
 // (double where the asm does an 8-byte x87 load, float otherwise).
-extern char g_94b4a8;    // 0x94b4a8
-extern float g_8bd280;   // 0x8bd280
-extern float g_8bd27c;   // 0x8bd27c
-extern float g_94b4c4;   // 0x94b4c4
-extern float g_94b4c8;   // 0x94b4c8
-extern float g_94b4cc;   // 0x94b4cc
-extern double g_8ae548;   // 0x8ae548
-extern double g_8a23f8;   // 0x8a23f8
-extern double g_8a2248;  // 0x8a2248
-extern double g_8a1d10;  // 0x8a1d10
-extern double g_8a1e08;  // 0x8a1e08
-extern double g_8a1df8;   // 0x8a1df8
-extern char g_bfc063;    // 0xbfc063
-extern char g_cb92d2;    // 0xcb92d2
-extern float g_c0fd50;   // 0xc0fd50
-extern double g_8a1db0;   // 0x8a1db0
-extern double g_8a1fc0;   // 0x8a1fc0
-extern float g_c007c4;   // 0xc007c4
-extern float g_c007c8;   // 0xc007c8
-extern int g_cb92d4;     // 0xcb92d4
-extern float g_8bd29c;   // 0x8bd29c
-extern float g_8a1dc8;   // 0x8a1dc8
-extern double g_8bc5f0;   // 0x8bc5f0
-extern char g_9f50c0[];  // 0x9f50c0
-extern double g_8aea70;   // 0x8aea70
+extern char g_94b4a8;   // 0x94b4a8
+extern float g_8bd280;  // 0x8bd280
+extern float g_8bd27c;  // 0x8bd27c
+extern float g_94b4c4;  // 0x94b4c4
+extern float g_94b4c8;  // 0x94b4c8
+extern float g_94b4cc;  // 0x94b4cc
+extern double g_8ae548; // 0x8ae548
+extern double g_8a23f8; // 0x8a23f8
+extern double g_8a2248; // 0x8a2248
+extern double g_8a1d10; // 0x8a1d10
+extern double g_8a1e08; // 0x8a1e08
+extern double g_8a1df8; // 0x8a1df8
+extern char g_bfc063;   // 0xbfc063
+extern char g_cb92d2;   // 0xcb92d2
+extern float g_c0fd50;  // 0xc0fd50
+extern double g_8a1db0; // 0x8a1db0
+extern double g_8a1fc0; // 0x8a1fc0
+extern float g_c007c4;  // 0xc007c4
+extern float g_c007c8;  // 0xc007c8
+extern int g_cb92d4;    // 0xcb92d4
+extern float g_8bd29c;  // 0x8bd29c
+extern float g_8a1dc8;  // 0x8a1dc8
+extern double g_8bc5f0; // 0x8bc5f0
+extern char g_9f50c0[]; // 0x9f50c0
+extern double g_8aea70; // 0x8aea70
 extern float g_8a2564;  // 0x8a2564
-extern double g_8a1cf0;   // 0x8a1cf0
-extern double g_8ae870;   // 0x8ae870
-extern double g_8a1fa8;   // 0x8a1fa8
-extern double g_8a2b68;   // 0x8a2b68
-extern char g_9e0c7a;    // 0x9e0c7a
-extern double g_8a1e28;   // 0x8a1e28
-extern double g_8a1ef0;   // 0x8a1ef0
-extern double g_8a4068;   // 0x8a4068
-extern float g_8a35e8;   // 0x8a35e8
-extern double g_8a22b0;   // 0x8a22b0
-extern float g_8a2000;   // 0x8a2000
+extern double g_8a1cf0; // 0x8a1cf0
+extern double g_8ae870; // 0x8ae870
+extern double g_8a1fa8; // 0x8a1fa8
+extern double g_8a2b68; // 0x8a2b68
+extern char g_9e0c7a;   // 0x9e0c7a
+extern double g_8a1e28; // 0x8a1e28
+extern double g_8a1ef0; // 0x8a1ef0
+extern double g_8a4068; // 0x8a4068
+extern float g_8a35e8;  // 0x8a35e8
+extern double g_8a22b0; // 0x8a22b0
+extern float g_8a2000;  // 0x8a2000
 
 // Callees (free functions; receivers noted where the original is a thiscall on something else).
-bool __fastcall Func_6e2e00(void* self, int, int flags); // 0x6e2e00 (vfunc 66 called directly; ret 4)
-unsigned __fastcall Func_545010(void* self, int); // 0x545010 GetColModel
-void Multiply3x3_VM(float* out, void* v, int m); // 0x5b32c0 (out = transposed rotate)
-void* Multiply3x3_MV(void* out, void* m, void* v); // 0x5b3260 (rotate)
-double Func_854b20();                   // 0x854b20 (x87 result)
-char* Func_550530(unsigned i);          // 0x550530 (pad/entry lookup, returns entry pointer)
-short __fastcall Func_550590(char* pad, int); // 0x550590 CPad member (ecx = Func_550530 result)
-short __fastcall Func_550550(char* pad, int); // 0x550550 CPad member
-short __fastcall GetAccelerate(char* pad, int);                  // 0x550e10
-float Func_410150(void* a, void* b);    // 0x410150 (dot product)
-float __fastcall Func_408600(void* vec, int); // 0x408600 CVector::Magnitude (x87 result)
-int __fastcall Func_6260e0(void* ped, int); // 0x6260e0 the ped's pad
-char __fastcall Func_5fb9a0(void* ped, int /* unused edx */);            // 0x5fb9a0 (ped test, ped in ecx)
-void __fastcall Func_568d80(void* ent, int); // 0x568d80 CEntity::PruneReferences
-unsigned __fastcall Func_6ad8f0(void* mgr, int, int type); // 0x6ad8f0 FindTaskByType (ecx = ped intelligence + 4)
-void __fastcall Func_775260(void* veh, int); // 0x775260
+bool __fastcall Func_6e2e00(void* self, int, int flags);      // 0x6e2e00 (vfunc 66 called directly; ret 4)
+unsigned __fastcall Func_545010(void* self, int);             // 0x545010 GetColModel
+void Multiply3x3_VM(float* out, void* v, int m);              // 0x5b32c0 (out = transposed rotate)
+void* Multiply3x3_MV(void* out, void* m, void* v);            // 0x5b3260 (rotate)
+double Func_854b20();                                         // 0x854b20 (x87 result)
+char* Func_550530(unsigned i);                                // 0x550530 (pad/entry lookup, returns entry pointer)
+short __fastcall Func_550590(char* pad, int);                 // 0x550590 CPad member (ecx = Func_550530 result)
+short __fastcall Func_550550(char* pad, int);                 // 0x550550 CPad member
+short __fastcall GetAccelerate(char* pad, int);               // 0x550e10
+float Func_410150(void* a, void* b);                          // 0x410150 (dot product)
+float __fastcall Func_408600(void* vec, int);                 // 0x408600 CVector::Magnitude (x87 result)
+int __fastcall Func_6260e0(void* ped, int);                   // 0x6260e0 the ped's pad
+char __fastcall Func_5fb9a0(void* ped, int /* unused edx */); // 0x5fb9a0 (ped test, ped in ecx)
+void __fastcall Func_568d80(void* ent, int);                  // 0x568d80 CEntity::PruneReferences
+unsigned __fastcall Func_6ad8f0(void* mgr, int, int type);    // 0x6ad8f0 FindTaskByType (ecx = ped intelligence + 4)
+void __fastcall Func_775260(void* veh, int);                  // 0x775260
 
 // placeholder: object at CQuadBike +0x98c, ctor 0x70a970 and dtor 0x70a990 (names from unit_6e3ee0.cpp / Vehicle.cpp)
 class CUnk_70a970 {
@@ -86,8 +87,8 @@ public:
 class CQuadBike : public CAutomobile { // vtable 0x8bd2ac
 public:
     static void operator delete(void* p) { VehicleDelete_71d2e0(p); } // vehicle pool, including deleting dtor
-    CQuadBike(int model, int createdBy); // 0x7032e0
-    ~CQuadBike();                        // 0x702b60
+    CQuadBike(int model, int createdBy);                              // 0x7032e0
+    ~CQuadBike();                                                     // 0x702b60
     void* GetRideAnimData();
     void Vfunc67();
     void Vfunc70();
@@ -98,20 +99,20 @@ public:
     void Fix();
     void SetupDamageAfterLoad();
     void ProcessDrivingAnims(int, int);
-    void Func_702bf0();                  // 0x702bf0
-    void Func_702f70(unsigned param_2);  // 0x702f70
-    unsigned Func_703420(float param_2); // 0x703420
-    void Func_703b50();                  // 0x703b50
-    void Func_6dfe40();                  // 0x6dfe40 (no args; thiscall on the bike)
+    void Func_702bf0();                                                           // 0x702bf0
+    void Func_702f70(unsigned param_2);                                           // 0x702f70
+    unsigned Func_703420(float param_2);                                          // 0x703420
+    void Func_703b50();                                                           // 0x703b50
+    void Func_6dfe40();                                                           // 0x6dfe40 (no args; thiscall on the bike)
     void Func_553a40(float fx, float fy, float fz, float px, float py, float pz); // 0x553a40 (thiscall on the bike)
     // m_aCarNodes: CAutomobile (Automobile.h); the fields below follow the base (0x988)
-    int field_988; // +0x988
+    int field_988;         // +0x988
     CUnk_70a970 field_98c; // +0x98c
     char pad_990[0x18];
-    float field_9a8; // +0x9a8
-    float field_9ac; // +0x9ac
-    float field_9b0; // +0x9b0
-    float field_9b4; // +0x9b4
+    float field_9a8;         // +0x9a8
+    float field_9ac;         // +0x9ac
+    float field_9b0;         // +0x9b0
+    float field_9b4;         // +0x9b4
     unsigned char field_9b8; // +0x9b8 flags, bit 0 cleared by the ctor
 };
 
@@ -122,7 +123,10 @@ CQuadBike::~CQuadBike() {}
 void* CQuadBike::GetRideAnimData() { return &field_98c; }
 
 // 0x702bd0
-void CQuadBike::SetupSuspensionLines() { field_9a8 = 1.0f; Func_6d44d0(); }
+void CQuadBike::SetupSuspensionLines() {
+    field_9a8 = 1.0f;
+    Func_6d44d0();
+}
 
 // 0x702be0
 void CQuadBike::Vfunc67() { CAutomobile::Vfunc67(); }
@@ -331,9 +335,8 @@ extern float g_94b4bc; // 0x94b4bc
 float g_cb9198 = g_94b4bc * 10.0; // 0xcb9198
 
 // Draft helpers for 0x703420 / 0x703b50 (thiscall callees are declared as free functions for now).
-void __fastcall Func_6d8e40(void* self, int);                                                    // 0x6d8e40 (thiscall on the bike)
-void __fastcall Func_4d2040(void* self, int, int i, float* out, bool local);                    // 0x4d2040 (thiscall, self in ecx)
-
+void __fastcall Func_6d8e40(void* self, int);                                // 0x6d8e40 (thiscall on the bike)
+void __fastcall Func_4d2040(void* self, int, int i, float* out, bool local); // 0x4d2040 (thiscall, self in ecx)
 
 // 0x703420
 // draft: x87 operand order is not reconstructed; the matrix/ped thiscalls are free-function stand-ins.
@@ -456,6 +459,6 @@ public:
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8bd2ac[]; // 0x8bd2ac
-void EhBulkCall_71d2e0(int); // 0x71d2e0
+void EhBulkCall_71d2e0(int);        // 0x71d2e0
 
 // Field offsets follow the original object layout.

@@ -6,11 +6,13 @@
 #include "Vehicle.h"
 #include "PedIntelligence.h"
 
-int Func_674d30(void* veh, int door, bool b);       // 0x674d30 the anim flags of a door
-bool Func_6754f0(CVehicle* veh, int door);          // 0x6754f0
-char Func_675570(void* veh, int door, CPed* ped);   // 0x675570
-CVector Func_674f20(CVehicle* veh, int door);       // 0x674f20 door position
-struct CDriveTarget_65e { CDriveTarget_65e* Func_676300(CVector* pos, int time, int a, int b); }; // 0x676300
+int Func_674d30(void* veh, int door, bool b);     // 0x674d30 the anim flags of a door
+bool Func_6754f0(CVehicle* veh, int door);        // 0x6754f0
+char Func_675570(void* veh, int door, CPed* ped); // 0x675570
+CVector Func_674f20(CVehicle* veh, int door);     // 0x674f20 door position
+struct CDriveTarget_65e {
+    CDriveTarget_65e* Func_676300(CVector* pos, int time, int a, int b);
+}; // 0x676300
 
 // 0x65e410
 int CTaskComplexEnterCar::Func_65e410() { return flag_10_0 && field_14 == 8 ? 10 : 0; }
@@ -37,8 +39,7 @@ void CTaskComplexEnterCar::Func_65e4a0(CPed* ped) {
     unsigned char v = ((unsigned char*)field_c)[0x3d0];
     if (v)
         field_48 = (float)v;
-    if (!ped->IsPlayer() || !Func_6754f0((CVehicle*)field_c, field_14)
-        || Func_675570(field_c, field_14, ped))
+    if (!ped->IsPlayer() || !Func_6754f0((CVehicle*)field_c, field_14) || Func_675570(field_c, field_14, ped))
         ((unsigned char*)field_c)[0x3d0] = 0;
 }
 

@@ -28,13 +28,13 @@ int CTaskComplexWanderCop::GetWanderType() { return 1; }
 // 0x465770 target: ??_GCTaskComplexWanderCop@@UAEPAXI@Z
 
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int   FileRead(FILE* f, void* buf, int size);       // 0x5488f0
-int   FileClose(FILE* f);                           // 0x548970
-extern char gRoadBlocksActive;      // 0xabaf24 (byte: road blocks active)
-extern char gRoadBlockDone[0x145]; // 0xabadd8
-extern int  gNumRoadBlockNodes_abaf20;  // 0xabaf20
-extern char gRoadBlockNodes_abaf30[0x514]; // 0xabaf30
-extern char gRoadBlockCars_abb460[16][0x1c]; // 0xabb460
+int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
+int FileClose(FILE* f);                             // 0x548970
+extern char gRoadBlocksActive;                      // 0xabaf24 (byte: road blocks active)
+extern char gRoadBlockDone[0x145];                  // 0xabadd8
+extern int gNumRoadBlockNodes_abaf20;               // 0xabaf20
+extern char gRoadBlockNodes_abaf30[0x514];          // 0xabaf30
+extern char gRoadBlockCars_abb460[16][0x1c];        // 0xabb460
 // every road block car record's first byte cleared
 // 0x4658a0
 void Func_4658a0() {
@@ -79,7 +79,7 @@ bool Func_4658c0(unsigned int nodeAddr, float* outWidth, CVector* outDir) {
 }
 
 void Func_582110(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582110
-void WorldRemove(CEntity* entity); // 0x57c480
+void WorldRemove(CEntity* entity);                                                                                                                        // 0x57c480
 
 // 0x465a30
 bool Func_465a30(CVector mn, CVector mx) {
@@ -89,21 +89,22 @@ bool Func_465a30(CVector mn, CVector mx) {
     if (count > 2)
         return false;
     // explicit count guard: the original tests count > 0 before its loop (a plain for-loop lacks it)
-    if (count > 0) for (short i = 0; i < count; i++) {
-        CEntity* ent = out[i];
-        // the type byte is re-read at each test (the original does not keep it in a register)
-        if ((*((unsigned char*)ent + 0x36) & 7) == 2 && ((CVehicle*)ent)->CanBeDeleted()) {
-            if ((*((unsigned char*)ent + 0x42a) & 0x10) != 0)
-                continue;
-        } else if ((*((unsigned char*)ent + 0x36) & 7) == 3 && ((CPed*)ent)->CanBeRemoved()) {
-        } else if ((*((unsigned char*)ent + 0x36) & 7) == 4 && *((char*)ent + 0x13c) != 1 && ((CObject*)ent)->CanBeDeleted()) {
-        } else {
-            return false;
+    if (count > 0)
+        for (short i = 0; i < count; i++) {
+            CEntity* ent = out[i];
+            // the type byte is re-read at each test (the original does not keep it in a register)
+            if ((*((unsigned char*)ent + 0x36) & 7) == 2 && ((CVehicle*)ent)->CanBeDeleted()) {
+                if ((*((unsigned char*)ent + 0x42a) & 0x10) != 0)
+                    continue;
+            } else if ((*((unsigned char*)ent + 0x36) & 7) == 3 && ((CPed*)ent)->CanBeRemoved()) {
+            } else if ((*((unsigned char*)ent + 0x36) & 7) == 4 && *((char*)ent + 0x13c) != 1 && ((CObject*)ent)->CanBeDeleted()) {
+            } else {
+                return false;
+            }
+            // the three cases share one removal (the original jumps to a common block)
+            WorldRemove(ent);
+            delete ent;
         }
-        // the three cases share one removal (the original jumps to a common block)
-        WorldRemove(ent);
-        delete ent;
-    }
     return true;
 }
 // road blocks: node list from data\paths\roadblox.dat, no active blocks
@@ -130,135 +131,138 @@ float g_abaf28 = g_914b34 * 10.0; // 0xabaf28
 struct SUnk_abaf30 { // placeholder: 4-byte element whose ctor sets the first short to -1
     SUnk_abaf30() { field_0 = 0xffff; }
     unsigned short field_0; // +0x0
-    short field_2; // +0x2
+    short field_2;          // +0x2
 };
 // 0x8995c0 target: ??__EgS_abaf30@@YAXXZ
 SUnk_abaf30 gS_abaf30[325]; // 0xabaf30
 
-extern char gLayoutDraft_abb47c; // 0xabb47c
+extern char gLayoutDraft_abb47c;          // 0xabb47c
 extern unsigned char gLayoutDraft_abb460; // 0xabb460
 extern unsigned char gLayoutDraft_abb461; // 0xabb461
 extern unsigned char gLayoutDraft_abb462; // 0xabb462
-extern unsigned int gLayoutDraft_abb448; // 0xabb448
-extern unsigned int gLayoutDraft_abb44c; // 0xabb44c
-extern unsigned int gLayoutDraft_abb450; // 0xabb450
-extern unsigned int gLayoutDraft_abb454; // 0xabb454
-extern unsigned int gLayoutDraft_abb458; // 0xabb458
-extern unsigned int gLayoutDraft_abb45c; // 0xabb45c
+extern unsigned int gLayoutDraft_abb448;  // 0xabb448
+extern unsigned int gLayoutDraft_abb44c;  // 0xabb44c
+extern unsigned int gLayoutDraft_abb450;  // 0xabb450
+extern unsigned int gLayoutDraft_abb454;  // 0xabb454
+extern unsigned int gLayoutDraft_abb458;  // 0xabb458
+extern unsigned int gLayoutDraft_abb45c;  // 0xabb45c
 
 // 0x4657f0
 void Func_4657f0(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned char param_7) {
-    char *pcVar1;
+    char* pcVar1;
     int iVar2;
 
     iVar2 = 0;
     pcVar1 = &gLayoutDraft_abb47c;
     do {
-      if (pcVar1[-0x1c] == '\0') {
-LAB_00465831:
-        if (iVar2 < 0x10) {
-          iVar2 = iVar2 * 0x1c;
-          *(unsigned int *)((char*)&gLayoutDraft_abb448 + iVar2) = param_1;
-          *(unsigned int *)((char*)&gLayoutDraft_abb44c + iVar2) = param_2;
-          *(unsigned int *)((char*)&gLayoutDraft_abb450 + iVar2) = param_3;
-          *(unsigned int *)((char*)&gLayoutDraft_abb454 + iVar2) = param_4;
-          *(unsigned int *)((char*)&gLayoutDraft_abb458 + iVar2) = param_5;
-          (&gLayoutDraft_abb460)[iVar2] = 1;
-          (&gLayoutDraft_abb461)[iVar2] = 1;
-          *(unsigned int *)((char*)&gLayoutDraft_abb45c + iVar2) = param_6;
-          (&gLayoutDraft_abb462)[iVar2] = param_7;
+        if (pcVar1[-0x1c] == '\0') {
+        LAB_00465831:
+            if (iVar2 < 0x10) {
+                iVar2 = iVar2 * 0x1c;
+                *(unsigned int*)((char*)&gLayoutDraft_abb448 + iVar2) = param_1;
+                *(unsigned int*)((char*)&gLayoutDraft_abb44c + iVar2) = param_2;
+                *(unsigned int*)((char*)&gLayoutDraft_abb450 + iVar2) = param_3;
+                *(unsigned int*)((char*)&gLayoutDraft_abb454 + iVar2) = param_4;
+                *(unsigned int*)((char*)&gLayoutDraft_abb458 + iVar2) = param_5;
+                (&gLayoutDraft_abb460)[iVar2] = 1;
+                (&gLayoutDraft_abb461)[iVar2] = 1;
+                *(unsigned int*)((char*)&gLayoutDraft_abb45c + iVar2) = param_6;
+                (&gLayoutDraft_abb462)[iVar2] = param_7;
+            }
+            return;
         }
-        return;
-      }
-      if (*pcVar1 == '\0') {
-        iVar2 = iVar2 + 1;
-        goto LAB_00465831;
-      }
-      if (pcVar1[0x1c] == '\0') {
-        iVar2 = iVar2 + 2;
-        goto LAB_00465831;
-      }
-      if (pcVar1[0x38] == '\0') {
-        iVar2 = iVar2 + 3;
-        goto LAB_00465831;
-      }
-      pcVar1 = pcVar1 + 0x70;
-      iVar2 = iVar2 + 4;
+        if (*pcVar1 == '\0') {
+            iVar2 = iVar2 + 1;
+            goto LAB_00465831;
+        }
+        if (pcVar1[0x1c] == '\0') {
+            iVar2 = iVar2 + 2;
+            goto LAB_00465831;
+        }
+        if (pcVar1[0x38] == '\0') {
+            iVar2 = iVar2 + 3;
+            goto LAB_00465831;
+        }
+        pcVar1 = pcVar1 + 0x70;
+        iVar2 = iVar2 + 4;
     } while ((intptr_t)pcVar1 < 0xabb63c);
 }
 
-extern float gDraft_8a35e8; // 0x8a35e8
-extern float gDraft_8a35e4; // 0x8a35e4
-extern float gDraft_8a35e0; // 0x8a35e0
-extern float gDraft_8a2000; // 0x8a2000
-extern float gDraft_8a35dc; // 0x8a35dc
-extern float gDraft_8a35d8; // 0x8a35d8
-extern int gDraft_c98fd8; // 0xc98fd8
-extern int gDraft_b12818[]; // 0xb12818
+extern float gDraft_8a35e8;  // 0x8a35e8
+extern float gDraft_8a35e4;  // 0x8a35e4
+extern float gDraft_8a35e0;  // 0x8a35e0
+extern float gDraft_8a2000;  // 0x8a2000
+extern float gDraft_8a35dc;  // 0x8a35dc
+extern float gDraft_8a35d8;  // 0x8a35d8
+extern int gDraft_c98fd8;    // 0xc98fd8
+extern int gDraft_b12818[];  // 0xb12818
 extern char gDraft_95c8b0[]; // 0x95c8b0
-extern float gDraft_8a3410; // 0x8a3410
+extern float gDraft_8a3410;  // 0x8a3410
 extern double gDraft_8a1cf8; // 0x8a1cf8
 extern double gDraft_8a24b0; // 0x8a24b0
 extern double gDraft_8a2228; // 0x8a2228
-extern float gDraft_8a251c; // 0x8a251c
-extern int gDraft_c0fd74; // 0xc0fd74
+extern float gDraft_8a251c;  // 0x8a251c
+extern int gDraft_c0fd74;    // 0xc0fd74
 extern char gDraft_c960ec[]; // 0xc960ec
 extern char gDraft_c960f0[]; // 0xc960f0
 extern char gDraft_c960f4[]; // 0xc960f4
 
-int Func_560da0(unsigned int, int); // 0x560da0
-int Func_5fa5a0(int); // 0x5fa5a0
-void Func_5b1130(); // 0x5b1130
-int Func_545010(); // 0x545010
-int Func_407ef0(int); // 0x407ef0
-unsigned int* MultiplyMatrixWithVector(unsigned char*, unsigned int, float*); // 0x5b3320
-void* Func_600990(int); // 0x600990
-int Func_5f9c50(int); // 0x5f9c50
-int Func_5f9b50(int, int); // 0x5f9b50
-void Func_602660(int); // 0x602660
-void Func_624a40(unsigned int*); // 0x624a40
-void* Func_639c00(int); // 0x639c00
-unsigned short Func_853e0c(); // 0x853e0c
-void Func_6add10(void*, int, int); // 0x6add10
-void* Func_651550(int, int, int, float); // 0x651550
-void Func_767200(unsigned int, int); // 0x767200
-int Func_853e30(); // 0x853e30
-void Func_604eb0(int, int); // 0x604eb0
-int Func_7771e0(int, int); // 0x7771e0
-void Func_6025c0(unsigned int); // 0x6025c0
-void Func_57c410(int); // 0x57c410
-unsigned int Func_560ee0(unsigned int); // 0x560ee0
+int Func_560da0(unsigned int, int);                                                                           // 0x560da0
+int Func_5fa5a0(int);                                                                                         // 0x5fa5a0
+void Func_5b1130();                                                                                           // 0x5b1130
+int Func_545010();                                                                                            // 0x545010
+int Func_407ef0(int);                                                                                         // 0x407ef0
+unsigned int* MultiplyMatrixWithVector(unsigned char*, unsigned int, float*);                                 // 0x5b3320
+void* Func_600990(int);                                                                                       // 0x600990
+int Func_5f9c50(int);                                                                                         // 0x5f9c50
+int Func_5f9b50(int, int);                                                                                    // 0x5f9b50
+void Func_602660(int);                                                                                        // 0x602660
+void Func_624a40(unsigned int*);                                                                              // 0x624a40
+void* Func_639c00(int);                                                                                       // 0x639c00
+unsigned short Func_853e0c();                                                                                 // 0x853e0c
+void Func_6add10(void*, int, int);                                                                            // 0x6add10
+void* Func_651550(int, int, int, float);                                                                      // 0x651550
+void Func_767200(unsigned int, int);                                                                          // 0x767200
+int Func_853e30();                                                                                            // 0x853e30
+void Func_604eb0(int, int);                                                                                   // 0x604eb0
+int Func_7771e0(int, int);                                                                                    // 0x7771e0
+void Func_6025c0(unsigned int);                                                                               // 0x6025c0
+void Func_57c410(int);                                                                                        // 0x57c410
+unsigned int Func_560ee0(unsigned int);                                                                       // 0x560ee0
 unsigned int Func_640c70(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int); // 0x640c70
-void Func_4b82d0(int, unsigned int, int); // 0x4b82d0
-void Func_4b2b30(unsigned char*, int); // 0x4b2b30
-void Func_4b8320(); // 0x4b8320
+void Func_4b82d0(int, unsigned int, int);                                                                     // 0x4b82d0
+void Func_4b2b30(unsigned char*, int);                                                                        // 0x4b2b30
+void Func_4b8320();                                                                                           // 0x4b8320
 
 // member callees: `this` goes in ecx (the classes are not reconstructed here)
 struct S325This {
-    char* Call545010(); // 0x545010
-    int Init5f9c50(int a); // 0x5f9c50
-    int Init5f9b50(int a, int b); // 0x5f9b50
-    void Call602660(int a); // 0x602660
-    void Call6add10(void* p, int a, int b); // 0x6add10
-    void* Call651550(int a, int b, int c, float d); // 0x651550
-    void Call568e60(int* p); // 0x568e60
-    void Call604eb0(int a, int b); // 0x604eb0
-    void Call6025c0(unsigned int a); // 0x6025c0
+    char* Call545010();                                                               // 0x545010
+    int Init5f9c50(int a);                                                            // 0x5f9c50
+    int Init5f9b50(int a, int b);                                                     // 0x5f9b50
+    void Call602660(int a);                                                           // 0x602660
+    void Call6add10(void* p, int a, int b);                                           // 0x6add10
+    void* Call651550(int a, int b, int c, float d);                                   // 0x651550
+    void Call568e60(int* p);                                                          // 0x568e60
+    void Call604eb0(int a, int b);                                                    // 0x604eb0
+    void Call6025c0(unsigned int a);                                                  // 0x6025c0
     unsigned int Call640c70(unsigned int target, int a, int b, int c, int d, char e); // 0x640c70 (the ctor of CTaskComplexKillPedOnFoot, ret 0x18)
-    void Call4b2b30(void* ev, int a); // 0x4b2b30
+    void Call4b2b30(void* ev, int a);                                                 // 0x4b2b30
 };
 // the local CEvent-like object (ctor 0x4b82d0, dtor 0x4b8320); layout unknown
 struct S325Ev {
     char pad[0x18];
     S325Ev(int a, unsigned int b, int c); // 0x4b82d0
-    ~S325Ev(); // 0x4b8320
+    ~S325Ev();                            // 0x4b8320
 };
 // a CCamMatrix-like local: its ctor clears two fields at +0x40/+0x44, its dtor is 0x5b1130
 struct S325Cam {
     char pad[0x40];
     int attached;
     int ownsAttached;
-    S325Cam() { attached = 0; ownsAttached = 0; }
+    S325Cam() {
+        attached = 0;
+        ownsAttached = 0;
+    }
     ~S325Cam(); // 0x5b1130
 };
 
@@ -318,29 +322,29 @@ bool Func_465b80(int param_1, int param_2, int param_3) {
     }
     if (param_3 == 6) {
         switch (*(short*)(param_1 + 0x22)) {
-        case 0x1ab:
-            local_28 = 2;
-            local_24 = 0x11d;
-            local_11 = '\x01';
-            break;
-        default:
-            local_28 = 0;
-            local_11 = '\0';
-            break;
-        case 0x1b1:
-            local_28 = 5;
-            local_24 = 0x11f;
-            local_11 = '\x01';
-            break;
-        case 0x1ea:
-            local_28 = 4;
-            local_24 = 0x11e;
-            local_11 = '\x01';
-            break;
-        case 599:
-            local_28 = 0;
-            local_11 = '\x01';
-            break;
+            case 0x1ab:
+                local_28 = 2;
+                local_24 = 0x11d;
+                local_11 = '\x01';
+                break;
+            default:
+                local_28 = 0;
+                local_11 = '\0';
+                break;
+            case 0x1b1:
+                local_28 = 5;
+                local_24 = 0x11f;
+                local_11 = '\x01';
+                break;
+            case 0x1ea:
+                local_28 = 4;
+                local_24 = 0x11e;
+                local_11 = '\x01';
+                break;
+            case 599:
+                local_28 = 0;
+                local_11 = '\x01';
+                break;
         }
     } else if ((unsigned int)(param_3 - 7) < 10) {
         int k = 0;

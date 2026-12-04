@@ -10,4 +10,8 @@ public:
 };
 
 // 0x66b2f0
-CUnk_66b2ed* PickUpAnimFinished(int a0, CUnk_66b2ed* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }
+CUnk_66b2ed* PickUpAnimFinished(int a0, CUnk_66b2ed* p1) {
+    p1->field_c = 0;
+    p1->field_8 = 1;
+    return p1;
+}

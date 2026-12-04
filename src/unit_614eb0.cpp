@@ -17,11 +17,11 @@ static const CVector& GroupPedPosition_6159(CPed* ped) {
     return ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
 }
 
-int RandomRange(int lo, int hi);            // 0x407320
-extern int g_8ba7a4;                        // 0x8ba7a4
-extern int g_8ba7a8;                        // 0x8ba7a8
-extern float g_9484d4;                      // 0x9484d4
-extern float g_8a250c;                      // 0x8a250c
+int RandomRange(int lo, int hi); // 0x407320
+extern int g_8ba7a4;             // 0x8ba7a4
+extern int g_8ba7a8;             // 0x8ba7a8
+extern float g_9484d4;           // 0x9484d4
+extern float g_8a250c;           // 0x8a250c
 // the members leave their vehicles (the leader's, or the one of their enter task): bikes and the
 // like (handling class 0xf / 0x10) by waiting as passenger, others by leaving with a delay of
 // 500 ms per member; with the vehicle's fx still playing they then flee from it
@@ -200,7 +200,6 @@ CTaskAllocator* Func_615940(CPedGroup* group, CPed* target, CPed*, int time, int
     return 0;
 }
 
-
 extern float g_8a3258; // 0x8a3258
 extern float g_8b7340; // 0x8b7340
 // every member (leader too) flees from target when the leader is near it
@@ -297,7 +296,7 @@ void Func_6c8750(CUnk_6c7ba2_4* list, int vehicle); // 0x6c8750
 void Func_6c85e0(CUnk_6c7ba2_4* list, CPed* p);     // 0x6c85e0
 void Func_6c8ad0(CUnk_6c7ba2_4* list);              // 0x6c8ad0
 bool Func_6c7ef0(CPed* p, CVector* out);            // 0x6c7ef0
-extern float g_8a37f8; // 0x8a37f8
+extern float g_8a37f8;                              // 0x8a37f8
 // the members (those 0x61e0c0 gives no vehicle) are spread over points around p or p's vehicle
 // (0x6c8750 / 0x6c85e0) and walk there
 // 0x616820
@@ -352,7 +351,6 @@ CPedGroupMembership* CPedGroupMembership::CopyFrom_616bb0(const CPedGroupMembers
     return this;
 }
 
-
 // the followers removed (with keepMission, not the mission peds)
 // 0x616c90
 void CPedGroupMembership::RemoveFollowers_616c90(bool keepMission) {
@@ -375,7 +373,6 @@ void CPedGroupMembership::RemoveFollowers_616ce0(int n) {
     }
 }
 
-
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // a player command to the group: 0 attack the target (+0x18), 2 seek the player (0x615730)
 // 0x617090
@@ -383,19 +380,19 @@ CTaskAllocator* Func_617090(CEvent* e, CPedGroup* group, CPed* p) {
     CEventPlayerCommandToGroup* c = (CEventPlayerCommandToGroup*)e;
     CPed* target = (CPed*)c->field_18;
     switch (c->field_14) {
-    case 2:
-        return Func_615730(e, group, p);
-    case 0:
-        if (target) {
-            int idx = -1;
-            CPedGroup* tg = FindPedGroupOf(target);
-            if (tg)
-                idx = GetPedGroupIndex(tg);
-            // new CTaskAllocatorPlayerCommandAttack(target, idx, target->m_pedType) (0x6c9e50; the class
-            // is only declared in unit_6c9550.cpp)
-            gta_missing_at(0x6170fe, "CTaskAllocatorPlayerCommandAttack");
-        }
-        break;
+        case 2:
+            return Func_615730(e, group, p);
+        case 0:
+            if (target) {
+                int idx = -1;
+                CPedGroup* tg = FindPedGroupOf(target);
+                if (tg)
+                    idx = GetPedGroupIndex(tg);
+                // new CTaskAllocatorPlayerCommandAttack(target, idx, target->m_pedType) (0x6c9e50; the class
+                // is only declared in unit_6c9550.cpp)
+                gta_missing_at(0x6170fe, "CTaskAllocatorPlayerCommandAttack");
+            }
+            break;
     }
     return 0;
 }

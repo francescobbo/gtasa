@@ -5,24 +5,24 @@
 #include <d3d9.h>
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
-#include <objbase.h>  // CoInitialize, CoCreateInstance
-#include <Xinput.h>   // XINPUT_STATE
+#include <objbase.h> // CoInitialize, CoCreateInstance
+#include <Xinput.h>  // XINPUT_STATE
 
 // The platform state 0xca3dc0 points at (see unit_77c230.cpp for more fields).
 struct CStruct_ca3dc0 {
-    HWND      hWnd;      // +0x0
-    HINSTANCE hInstance; // +0x4
-    int       field_8;   // +0x8
-    float     field_c;   // +0xc
-    float     field_10;  // +0x10
-    int       field_14;  // +0x14
-    IDirectInput8A*       field_18; // +0x18
+    HWND hWnd;                      // +0x0
+    HINSTANCE hInstance;            // +0x4
+    int field_8;                    // +0x8
+    float field_c;                  // +0xc
+    float field_10;                 // +0x10
+    int field_14;                   // +0x14
+    IDirectInput8A* field_18;       // +0x18
     IDirectInputDevice8A* field_1c; // +0x1c mouse
     IDirectInputDevice8A* field_20; // +0x20 pad 0
     IDirectInputDevice8A* field_24; // +0x24 pad 1
 };
-extern CStruct_ca3dc0  gPlatform;  // 0xd18ae8
-extern CStruct_ca3dc0* gp_ca3dc0;  // 0xca3dc0
+extern CStruct_ca3dc0 gPlatform;  // 0xd18ae8
+extern CStruct_ca3dc0* gp_ca3dc0; // 0xca3dc0
 
 // GUID_SysMouse (original's copy at 0x8a19dc) and c_dfDIMouse2 (0x8d161c, dinput8.lib data whose
 // object table sits at 0x84bd40 in .text, which our data blob doesn't carry): the SDK's are used.
@@ -100,8 +100,7 @@ HRESULT GetMouseState(DIMOUSESTATE2* st) {
     memset(st, 0, sizeof(*st));
     if (SUCCEEDED(gp_ca3dc0->field_1c->GetDeviceState(sizeof(*st), st)))
         return 0;
-    while (gp_ca3dc0->field_1c->Acquire() == (HRESULT)0x8007001e)
-        ;
+    while (gp_ca3dc0->field_1c->Acquire() == (HRESULT)0x8007001e);
     memset(st, 0, sizeof(*st));
     return gp_ca3dc0->field_1c->GetDeviceState(sizeof(*st), st);
 }
@@ -163,26 +162,29 @@ BOOL CALLBACK EnumPadCallback(LPCDIDEVICEINSTANCEA inst, LPVOID) {
 bool Func_77af50(long* key, int vk, unsigned char down) {
     *key = 0x420;
     switch (vk) {
-    case VK_LSHIFT:
-        if ((unsigned char)(GetKeyState(VK_LSHIFT) >> 15) == down) {
-            *key = 0x416;
-            return true;
-        }
-        break;
-    case VK_RSHIFT:
-        if ((unsigned char)(GetKeyState(VK_RSHIFT) >> 15) == down) {
-            *key = 0x417;
-            return true;
-        }
-        break;
-    default:
-        return false;
+        case VK_LSHIFT:
+            if ((unsigned char)(GetKeyState(VK_LSHIFT) >> 15) == down) {
+                *key = 0x416;
+                return true;
+            }
+            break;
+        case VK_RSHIFT:
+            if ((unsigned char)(GetKeyState(VK_RSHIFT) >> 15) == down) {
+                *key = 0x417;
+                return true;
+            }
+            break;
+        default:
+            return false;
     }
     return *key != 0x420;
 }
 
 // 0x77afc0
-unsigned char Func_77afc0(unsigned flags) { unsigned char b = flags >> 24; return b & 1; }
+unsigned char Func_77afc0(unsigned flags) {
+    unsigned char b = flags >> 24;
+    return b & 1;
+}
 
 // 0x77afd0
 int Func_77afd0(CUnk_77ab10_2* p0) { return p0->field_2 & 255; }
@@ -199,46 +201,46 @@ public:
 };
 extern CClass_c33938 gMenu; // 0xc33938
 
-void     Func_421900(const char* fmt, ...); // 0x421900: empty (debug printf, format strings only)
-void     Func_548680();                     // 0x548680 (unit_5483f0.cpp): current directory
-char*    GetUserFilesDir();                 // 0x778fa0 (unit_70a21d.cpp)
-void     Func_636e30(const char* dir);      // 0x636e30
-void     DetectLanguage();                  // 0x77a670 (unit_70a21d.cpp)
-void     DetectCpu();                       // 0x779800 (unit_70a21d.cpp)
-unsigned GetDirectXVersion();              // 0x779640 (unit_70a21d.cpp): 0x900 = 9.0
-HRESULT  GetVideoMemory(DWORD* total, DWORD* avail); // 0x7795e0 (unit_70a21d.cpp)
-int      HaveSoundCard();                   // 0x7798b0 (unit_70a21d.cpp): no sound card = WIN_NSC
+void Func_421900(const char* fmt, ...);             // 0x421900: empty (debug printf, format strings only)
+void Func_548680();                                 // 0x548680 (unit_5483f0.cpp): current directory
+char* GetUserFilesDir();                            // 0x778fa0 (unit_70a21d.cpp)
+void Func_636e30(const char* dir);                  // 0x636e30
+void DetectLanguage();                              // 0x77a670 (unit_70a21d.cpp)
+void DetectCpu();                                   // 0x779800 (unit_70a21d.cpp)
+unsigned GetDirectXVersion();                       // 0x779640 (unit_70a21d.cpp): 0x900 = 9.0
+HRESULT GetVideoMemory(DWORD* total, DWORD* avail); // 0x7795e0 (unit_70a21d.cpp)
+int HaveSoundCard();                                // 0x7798b0 (unit_70a21d.cpp): no sound card = WIN_NSC
 
-extern int      gField_d19020; // 0xd19020: WinMain state
-extern int      gOsType;       // 0xd18ac8: 0 Win95, 1 Win98, 2 NT4, 3 Win2000, 4 XP or later
-extern unsigned gDxVersion;    // 0xd18acc
-extern SIZE_T   gTotalPhys;    // 0xd18ad0
-extern SIZE_T   gAvailPhys;    // 0xd18ad4
-extern SIZE_T   gTotalVirtual; // 0xd18ad8
-extern SIZE_T   gAvailVirtual; // 0xd18adc
-extern DWORD    gVideoMem;     // 0xd18ae0
-extern DWORD    gAvailVideoMem; // 0xd18ae4
+extern int gField_d19020;    // 0xd19020: WinMain state
+extern int gOsType;          // 0xd18ac8: 0 Win95, 1 Win98, 2 NT4, 3 Win2000, 4 XP or later
+extern unsigned gDxVersion;  // 0xd18acc
+extern SIZE_T gTotalPhys;    // 0xd18ad0
+extern SIZE_T gAvailPhys;    // 0xd18ad4
+extern SIZE_T gTotalVirtual; // 0xd18ad8
+extern SIZE_T gAvailVirtual; // 0xd18adc
+extern DWORD gVideoMem;      // 0xd18ae0
+extern DWORD gAvailVideoMem; // 0xd18ae4
 
-IDirect3DDevice9* Func_82e5a0();  // 0x82e5a0: the D3D device
-extern bool         gGammaSaved;    // 0xd1dc29
-extern D3DGAMMARAMP gSavedGamma;    // 0xd19028: the ramp before the first change
-extern D3DGAMMARAMP gGammaRamp;     // 0xd19628
+IDirect3DDevice9* Func_82e5a0(); // 0x82e5a0: the D3D device
+extern bool gGammaSaved;         // 0xd1dc29
+extern D3DGAMMARAMP gSavedGamma; // 0xd19028: the ramp before the first change
+extern D3DGAMMARAMP gGammaRamp;  // 0xd19628
 
 // 0xd1dc80: brightness via the device gamma ramp (names from the D3D calls).
 class CClass_d1dc80 {
 public:
     void Func_77b0b0(float brightness, bool force);
     void Func_77b020(); // 0x77b020
-    int   field_0;   // +0x0: enabled
-    float field_4;   // +0x4: set to a constant by Func_77b020 (0x8a1e20)
-    float field_8;   // +0x8: applied value
-    float field_c;   // +0xc: requested value
+    int field_0;        // +0x0: enabled
+    float field_4;      // +0x4: set to a constant by Func_77b020 (0x8a1e20)
+    float field_8;      // +0x8: applied value
+    float field_c;      // +0xc: requested value
 };
 
 extern float g_8a1e20; // 0x8a1e20
 extern float g_8a2444; // 0x8a2444
 extern float g_8a2478; // 0x8a2478
-char* Func_82f570(); // 0x82f570: object whose dword at +0xec holds a flag in bit 7 (unnamed)
+char* Func_82f570();   // 0x82f570: object whose dword at +0xec holds a flag in bit 7 (unnamed)
 
 // Sets the defaults, then enabled only if the D3D caps report full-screen gamma (0x20000) or
 // gamma calibration (0x100000). The device's caps are read via GetDeviceCaps.
@@ -415,18 +417,18 @@ int Func_77b340() {
 }
 
 // DirectShow objects: IUnknown* with the interface slots called below (no DirectShow headers here).
-extern IUnknown* gMovie_d1dc34; // 0xd1dc34: IGraphBuilder (FilterGraph)
-extern IUnknown* gMovie_d1dc38; // 0xd1dc38: IMediaControl
-extern IUnknown* gMovie_d1dc3c; // 0xd1dc3c: IMediaEventEx
-extern IUnknown* gMovie_d1dc40; // 0xd1dc40: IVideoWindow
-extern IUnknown* gMovie_d1dc44; // 0xd1dc44: another IMedia* (IID unnamed)
+extern IUnknown* gMovie_d1dc34;  // 0xd1dc34: IGraphBuilder (FilterGraph)
+extern IUnknown* gMovie_d1dc38;  // 0xd1dc38: IMediaControl
+extern IUnknown* gMovie_d1dc3c;  // 0xd1dc3c: IMediaEventEx
+extern IUnknown* gMovie_d1dc40;  // 0xd1dc40: IVideoWindow
+extern IUnknown* gMovie_d1dc44;  // 0xd1dc44: another IMedia* (IID unnamed)
 extern const GUID gClsid_8bee9c; // 0x8bee9c: CLSID_FilterGraph (from the error text)
 extern const GUID gIid_8d2f2c;   // 0x8d2f2c: IID_IGraphBuilder
 extern const GUID gIid_8be78c;   // 0x8be78c: IID_IMediaControl
 extern const GUID gIid_8be7ac;   // 0x8be7ac: IID_IMediaEventEx
 extern const GUID gIid_8d2ffc;   // 0x8d2ffc: IID_IMedi... (unnamed)
 extern const GUID gIid_8be7dc;   // 0x8be7dc: IID_IVideoWindow
-int Func_77a820(); // 0x77a820
+int Func_77a820();               // 0x77a820
 // Vtable slot i of a COM object (the DirectShow slot numbers are in the calls below).
 static void* VSlot(void* obj, int i) { return (*(void***)obj)[i]; }
 
@@ -517,8 +519,8 @@ HRESULT InitPads() {
 }
 
 int SendKeyboardEvent(int msg, void* arg); // 0x6373c0
-extern int gOsType;                       // 0xd18ac8
-extern int gOsType; // 0xd18ac8: 1 = shift reported as one key
+extern int gOsType;                        // 0xd18ac8
+extern int gOsType;                        // 0xd18ac8: 1 = shift reported as one key
 // Windows virtual key (+ lParam extended bit) to the engine's key code (0x420 = none)
 // 0x77b850
 bool Func_77b850(long* key, long lParam, unsigned vk) {
@@ -529,50 +531,50 @@ bool Func_77b850(long* key, long lParam, unsigned vk) {
         return true;
     }
     switch (vk) {
-    case VK_BACK: *key = 0x412; return true;
-    case VK_TAB: *key = 0x413; return true;
-    case VK_RETURN: *key = ext ? 0x40f : 0x415; return true;
-    case VK_SHIFT:
-        if (gOsType == 1) {
-            *key = 0x418;
-            return true;
-        }
-        return false;
-    case VK_CONTROL: *key = 0x419 + ext; return true;
-    case VK_MENU: *key = 0x41b + ext; return true;
-    case VK_PAUSE: *key = 0x411; return true;
-    case VK_CAPITAL: *key = 0x414; return true;
-    case VK_ESCAPE: *key = 1000; return true;
-    case VK_PRIOR: *key = ext ? 0x3f9 : 0x40d; return true;
-    case VK_NEXT: *key = ext ? 0x3fa : 0x406; return true;
-    case VK_END: *key = ext ? 0x3f8 : 0x404; return true;
-    case VK_HOME: *key = ext ? 0x3f7 : 0x40b; return true;
-    case VK_LEFT: *key = ext ? 0x3fd : 0x407; return true;
-    case VK_UP: *key = ext ? 0x3fb : 0x40c; return true;
-    case VK_RIGHT: *key = ext ? 0x3fe : 0x40a; return true;
-    case VK_DOWN: *key = ext ? 0x3fc : 0x405; return true;
-    case VK_INSERT: *key = ext ? 0x3f5 : 0x40e; return true;
-    case VK_DELETE: *key = ext ? 0x3f6 : 0x403; return true;
-    case VK_LWIN: *key = 0x41d; return true;
-    case VK_RWIN: *key = 0x41e; return true;
-    case VK_APPS: *key = 0x41f; return true;
-    case VK_NUMPAD0: *key = 0x40e; return true;
-    case VK_NUMPAD1: *key = 0x404; return true;
-    case VK_NUMPAD2: *key = 0x405; return true;
-    case VK_NUMPAD3: *key = 0x406; return true;
-    case VK_NUMPAD4: *key = 0x407; return true;
-    case VK_NUMPAD5: *key = 0x408; return true;
-    case VK_NUMPAD6: *key = 0x40a; return true;
-    case VK_NUMPAD7: *key = 0x40b; return true;
-    case VK_NUMPAD8: *key = 0x40c; return true;
-    case VK_NUMPAD9: *key = 0x40d; return true;
-    case VK_MULTIPLY: *key = 0x400; return true;
-    case VK_ADD: *key = 0x401; return true;
-    case VK_SUBTRACT: *key = 0x402; return true;
-    case VK_DECIMAL: *key = 0x403; return true;
-    case VK_DIVIDE: *key = 0x3ff; return true;
-    case VK_NUMLOCK: *key = 0x409; return true;
-    case VK_SCROLL: *key = 0x410; return true;
+        case VK_BACK: *key = 0x412; return true;
+        case VK_TAB: *key = 0x413; return true;
+        case VK_RETURN: *key = ext ? 0x40f : 0x415; return true;
+        case VK_SHIFT:
+            if (gOsType == 1) {
+                *key = 0x418;
+                return true;
+            }
+            return false;
+        case VK_CONTROL: *key = 0x419 + ext; return true;
+        case VK_MENU: *key = 0x41b + ext; return true;
+        case VK_PAUSE: *key = 0x411; return true;
+        case VK_CAPITAL: *key = 0x414; return true;
+        case VK_ESCAPE: *key = 1000; return true;
+        case VK_PRIOR: *key = ext ? 0x3f9 : 0x40d; return true;
+        case VK_NEXT: *key = ext ? 0x3fa : 0x406; return true;
+        case VK_END: *key = ext ? 0x3f8 : 0x404; return true;
+        case VK_HOME: *key = ext ? 0x3f7 : 0x40b; return true;
+        case VK_LEFT: *key = ext ? 0x3fd : 0x407; return true;
+        case VK_UP: *key = ext ? 0x3fb : 0x40c; return true;
+        case VK_RIGHT: *key = ext ? 0x3fe : 0x40a; return true;
+        case VK_DOWN: *key = ext ? 0x3fc : 0x405; return true;
+        case VK_INSERT: *key = ext ? 0x3f5 : 0x40e; return true;
+        case VK_DELETE: *key = ext ? 0x3f6 : 0x403; return true;
+        case VK_LWIN: *key = 0x41d; return true;
+        case VK_RWIN: *key = 0x41e; return true;
+        case VK_APPS: *key = 0x41f; return true;
+        case VK_NUMPAD0: *key = 0x40e; return true;
+        case VK_NUMPAD1: *key = 0x404; return true;
+        case VK_NUMPAD2: *key = 0x405; return true;
+        case VK_NUMPAD3: *key = 0x406; return true;
+        case VK_NUMPAD4: *key = 0x407; return true;
+        case VK_NUMPAD5: *key = 0x408; return true;
+        case VK_NUMPAD6: *key = 0x40a; return true;
+        case VK_NUMPAD7: *key = 0x40b; return true;
+        case VK_NUMPAD8: *key = 0x40c; return true;
+        case VK_NUMPAD9: *key = 0x40d; return true;
+        case VK_MULTIPLY: *key = 0x400; return true;
+        case VK_ADD: *key = 0x401; return true;
+        case VK_SUBTRACT: *key = 0x402; return true;
+        case VK_DECIMAL: *key = 0x403; return true;
+        case VK_DIVIDE: *key = 0x3ff; return true;
+        case VK_NUMLOCK: *key = 0x409; return true;
+        case VK_SCROLL: *key = 0x410; return true;
     }
     unsigned c = MapVirtualKeyA(vk, 2) & 0xffff;
     if (c < 0xff)
@@ -616,19 +618,19 @@ void Func_77be10(float v) {
     gObj_d1dc80.Func_77b0b0(v, false);
 }
 
-extern double g_8a1cf8;          // 0x8a1cf8: 1/32768 (thumb scale, per unit_6c9550)
-extern double g_8c05d0;          // 0x8c05d0: LY scale
-extern double g_8a3248;          // 0x8a3248: trigger divisor
-extern double g_8a30c0;          // 0x8a30c0: trigger threshold
-extern unsigned gPadMask_94db2c[14]; // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
+extern double g_8a1cf8;                // 0x8a1cf8: 1/32768 (thumb scale, per unit_6c9550)
+extern double g_8c05d0;                // 0x8c05d0: LY scale
+extern double g_8a3248;                // 0x8a3248: trigger divisor
+extern double g_8a30c0;                // 0x8a30c0: trigger threshold
+extern unsigned gPadMask_94db2c[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
 extern unsigned char gPadFirst_bfd4e0; // 0xbfd4e0: 1 until the first poll
 extern unsigned gPadPrev_bfd704;       // 0xbfd704: flags of the previous poll
 extern unsigned gPadCur_bfd708;        // 0xbfd708: flags of this poll
 extern unsigned char gPadValid_bfd70c; // 0xbfd70c: set once polled
-extern float gPadRX_d18b10; // 0xd18b10
-extern float gPadRY_d18b14; // 0xd18b14
-extern float gPadLX_d18b18; // 0xd18b18
-extern float gPadLY_d18b1c; // 0xd18b1c
+extern float gPadRX_d18b10;            // 0xd18b10
+extern float gPadRY_d18b14;            // 0xd18b14
+extern float gPadLX_d18b18;            // 0xd18b18
+extern float gPadLY_d18b1c;            // 0xd18b1c
 
 // Flag bit set by each mask in gPadMask_94db2c, in table order.
 static const unsigned kPadFlag[14] = {0x2, 0x1, 0x4, 0x8, 0x800, 0x100, 0x10, 0x20, 0x1000, 0x4000, 0x8000, 0x2000, 0x200, 0x400};

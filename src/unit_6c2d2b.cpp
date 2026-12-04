@@ -3,10 +3,10 @@
 #include "Ped.h"
 #include "EntitySeekPosCalculator.h"
 #include <math.h>
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-float LimitAngle(float a); // 0x54ca40
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);         // 0x54cae0 angle between points
+float LimitAngle(float a);                                                                // 0x54ca40
 bool NearestObjectOutlinePointToPed(CEntity* subject, CEntity* entity, CVector* closest); // 0x60f9f0
-void Func_611320(CPed* ped, CVector* target, CVector* out); // 0x611320 target moved clear of nearby entities
+void Func_611320(CPed* ped, CVector* target, CVector* out);                               // 0x611320 target moved clear of nearby entities
 
 class CUnk_6c2d2b { // placeholder: class unknown (row 0x6c2d2b)
 public:
@@ -68,8 +68,8 @@ void CEntitySeekPosCalculatorFixedPos::Compute(CPed* ped, CEntity* e, CVector* o
 struct CGangFollowerOffsets_6c2 {
     CGangFollowerOffsets_6c2();
     ~CGangFollowerOffsets_6c2() {} // the atexit dtor 0x89de10 is a plain ret
-    float xy[32];  // +0x0
-    float spacing; // +0x80
+    float xy[32];                  // +0x0
+    float spacing;                 // +0x80
 };
 
 // 0x6c2f30

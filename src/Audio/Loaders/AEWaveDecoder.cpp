@@ -22,8 +22,7 @@ unsigned CAEWaveDecoder::FillBuffer(void* buffer, unsigned size) { return m_pDat
 // 0x50e810
 bool CAEWaveDecoder::Initialise() {
     m_bInitialised = false;
-    if (m_pDataStreamCopy->FillBuffer(&m_header, sizeof(m_header)) == sizeof(m_header)
-        && m_header.bitsPerSample == 16 && m_header.numChannels == 2) {
+    if (m_pDataStreamCopy->FillBuffer(&m_header, sizeof(m_header)) == sizeof(m_header) && m_header.bitsPerSample == 16 && m_header.numChannels == 2) {
         m_bInitialised = true;
         if (GetStreamLengthMs() < 7000)
             m_bInitialised = false;

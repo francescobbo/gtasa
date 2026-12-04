@@ -10,7 +10,7 @@ public:
     void Func_655620(CReferenced* ref, char b, int c);
     char pad_0[0x10];
     CReferenced* field_10; // +0x10
-    char field_14; // +0x14
+    char field_14;         // +0x14
     char pad_15[0x3];
     int field_18; // +0x18
 };

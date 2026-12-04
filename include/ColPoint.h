@@ -5,18 +5,18 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CColPoint {
 public:
-    CColPoint() {}                // empty (0x55de60's static array has a guard)  (from Physical.cpp)
-    CVector point;                // +0x0
-    float field_c;                // +0xc
-    CVector normal;               // +0x10
-    float field_1c;               // +0x1c
-    unsigned char surfaceA;       // +0x20 surface type of this side (name from behaviour)
-    unsigned char field_21;       // +0x21
-    unsigned char field_22;       // +0x22
-    unsigned char surfaceB;       // +0x23 surface type of the other side (name from behaviour)
-    unsigned char field_24[4];    // +0x24
-    float field_28;               // +0x28 depth (0x5547c0, name from behaviour pending)
-    void Assign(void* o); // 0x41aa00  (from Ped.cpp)
+    CColPoint() {}                                    // empty (0x55de60's static array has a guard)  (from Physical.cpp)
+    CVector point;                                    // +0x0
+    float field_c;                                    // +0xc
+    CVector normal;                                   // +0x10
+    float field_1c;                                   // +0x1c
+    unsigned char surfaceA;                           // +0x20 surface type of this side (name from behaviour)
+    unsigned char field_21;                           // +0x21
+    unsigned char field_22;                           // +0x22
+    unsigned char surfaceB;                           // +0x23 surface type of the other side (name from behaviour)
+    unsigned char field_24[4];                        // +0x24
+    float field_28;                                   // +0x28 depth (0x5547c0, name from behaviour pending)
+    void Assign(void* o);                             // 0x41aa00  (from Ped.cpp)
     void GetSurfaceA_410460(unsigned char* out);      // 0x410460 the 3 bytes at +0x20
     void SetSurfaceB_4104a0(const unsigned char* in); // 0x4104a0 the 3 bytes at +0x23
     void GetSurfaceB_4104c0(unsigned char* out);      // 0x4104c0

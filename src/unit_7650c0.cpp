@@ -14,33 +14,36 @@
 #include "RwGlobals.h"
 
 // Unit 0x7650c0-0x765c20 (split from platform/unit_70a21d.cpp; start: high objmap boundary): txd reading from streams.
-extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
-extern RwGlobals* gRwEngineInstance; // 0xd23664
-void* RwStreamRead(void* stream, void* buf, int len);       // 0x8211e0 (RenderWare): stream read
-extern RwGlobals* gRwEngineInstance; // 0xd23664: +0x120 strlen
+extern RwGlobals* gRwEngineInstance;                  // 0xd23664: RenderWare engine instance (function table)
+extern RwGlobals* gRwEngineInstance;                  // 0xd23664
+void* RwStreamRead(void* stream, void* buf, int len); // 0x8211e0 (RenderWare): stream read
+extern RwGlobals* gRwEngineInstance;                  // 0xd23664: +0x120 strlen
 
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
 // 0x8211e0 read, 0x827e40 / 0x827ee0 dictionary create / destroy, 0x827f70 for all textures,
 // 0x8281c0 add texture, engine table +0xb0 native texture read (shapes from memory, unverified).
-int   RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0
-void* RwTexDictionaryCreate();                                   // 0x827e40
-void  RwTexDictionaryDestroy(void* txd);                          // 0x827ee0
-void  RwTexDictionaryForAllTextures(void* txd, void* cb, void* data);    // 0x827f70
-void  RwTexDictionaryAddTexture(void* txd, void* tex);               // 0x8281c0
-void* Func_7650c0(void* tex, void* data);              // 0x7650c0: destroy callback
-unsigned TimerRead();                                // 0x57a890: time counter
-unsigned TimerFreq();                                // 0x57a840: its frequency
-int   Func_77d740(void* tex);                          // 0x77d740 (RenderWare anisotropy)
-int   Func_77d710();                                   // 0x77d710 (RenderWare anisotropy)
-void  Func_77d720(void* tex, int a);                   // 0x77d720 (RenderWare anisotropy)
-class CClass_b125e0 { public: int Func_4a4ff0(); };     // 0x4a4ff0
+int RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0
+void* RwTexDictionaryCreate();                                                           // 0x827e40
+void RwTexDictionaryDestroy(void* txd);                                                  // 0x827ee0
+void RwTexDictionaryForAllTextures(void* txd, void* cb, void* data);                     // 0x827f70
+void RwTexDictionaryAddTexture(void* txd, void* tex);                                    // 0x8281c0
+void* Func_7650c0(void* tex, void* data);                                                // 0x7650c0: destroy callback
+unsigned TimerRead();                                                                    // 0x57a890: time counter
+unsigned TimerFreq();                                                                    // 0x57a840: its frequency
+int Func_77d740(void* tex);                                                              // 0x77d740 (RenderWare anisotropy)
+int Func_77d710();                                                                       // 0x77d710 (RenderWare anisotropy)
+void Func_77d720(void* tex, int a);                                                      // 0x77d720 (RenderWare anisotropy)
+class CClass_b125e0 {
+public:
+    int Func_4a4ff0();
+}; // 0x4a4ff0
 extern CClass_b125e0 gFx;  // 0xb125e0
-extern int   gField_d19020;        // 0xd19020: WinMain state
-extern int   gTexReadCount;        // 0xd14000
-extern float gTexReadAvg;          // 0xd13ffc: average seconds per texture (state 8 only)
-extern bool  gField_d1400c;        // 0xd1400c: anisotropic filtering wanted
+extern int gField_d19020;  // 0xd19020: WinMain state
+extern int gTexReadCount;  // 0xd14000
+extern float gTexReadAvg;  // 0xd13ffc: average seconds per texture (state 8 only)
+extern bool gField_d1400c; // 0xd1400c: anisotropic filtering wanted
 
-void  RwTextureDestroy(void* tex);                     // 0x828060
+void RwTextureDestroy(void* tex); // 0x828060
 
 // 0x7650c0
 void* Func_7650c0(void* tex, void* data) {
@@ -84,7 +87,9 @@ void* Func_7650e0(void* stream) {
 // 0x765230
 void* ReadTxdFromStream(void* stream) {
     unsigned size, version, size2, version2;
-    struct { unsigned short count, device; } hdr;
+    struct {
+        unsigned short count, device;
+    } hdr;
     if (!RwStreamFindChunk_821ae0(stream, 1, &size, &version))
         return 0;
     if ((uintptr_t)RwStreamRead(stream, &hdr, size) != size) // returns the bytes read
@@ -158,14 +163,16 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
     return true;
 }
 
-extern int  gTxdTexturesLeft_94d870; // 0x94d870
-extern int  gTxdStreamPos_d13ff8;    // 0xd13ff8
+extern int gTxdTexturesLeft_94d870; // 0x94d870
+extern int gTxdStreamPos_d13ff8;    // 0xd13ff8
 // first half of a big dictionary: textures down to half the count; the rest and the stream position
 // are kept for 0x765620
 // 0x765410
 void* ReadTxdFirstHalf_765410(char* stream) {
     unsigned size, version;
-    struct { unsigned short count, device; } hdr;
+    struct {
+        unsigned short count, device;
+    } hdr;
     gTxdTexturesLeft_94d870 = 0;
     if (!RwStreamFindChunk_821ae0(stream, 1, &size, &version) || (uintptr_t)RwStreamRead(stream, &hdr, size) != size)
         return 0;
@@ -204,52 +211,55 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd) {
 }
 
 // ---- First-draft pair (Haiku bring-up): CAPS.DAT header read, and a wait loop on the stream flag.
-void Func_552d70();                                   // 0x552d70
-void Func_765890(int a, int b, int c);                // 0x765890
-void Func_54e240(int a, int b, int c);                // 0x54e240
-void Func_550530(int i);                              // 0x550530
-extern int   g_ca3dbc;                                // 0xca3dbc: wait-loop done flag
-extern short g_c00748;                                // 0xc00748
-extern short g_c004d8;                                // 0xc004d8
-FILE* FileOpen(const char* name, const char* mode);   // 0x5488a0
-int   FileRead(FILE* f, void* buf, int size);         // 0x5488f0
-int   FileClose(FILE* f);                             // 0x548970
+void Func_552d70();                                 // 0x552d70
+void Func_765890(int a, int b, int c);              // 0x765890
+void Func_54e240(int a, int b, int c);              // 0x54e240
+void Func_550530(int i);                            // 0x550530
+extern int g_ca3dbc;                                // 0xca3dbc: wait-loop done flag
+extern short g_c00748;                              // 0xc00748
+extern short g_c004d8;                              // 0xc004d8
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
+int FileClose(FILE* f);                             // 0x548970
 
 // Callees and data of Func_765890 (draft; placeholders, addresses in comments).
-bool     Func_54da10(int a, int b, int c, int d, int e, int f, int g); // 0x54da10
-void     Func_77aa40();                                 // 0x77aa40
-void     Func_737110();                                 // 0x737110
-void     Func_7615a0();                                 // 0x7615a0
-void     Func_59c870();                                 // 0x59c870
+bool Func_54da10(int a, int b, int c, int d, int e, int f, int g);             // 0x54da10
+void Func_77aa40();                                                            // 0x77aa40
+void Func_737110();                                                            // 0x737110
+void Func_7615a0();                                                            // 0x7615a0
+void Func_59c870();                                                            // 0x59c870
 unsigned* __fastcall Func_72f340(void* self, int, int r, int g, int b, int a); // 0x72f340 CRGBA::CRGBA (self = the colour temporary, returned; ret 0x10)
-void     Func_757690(float* f, void* obj);              // 0x757690
-void     Func_736e90(int a, int b);                     // 0x736e90
-void     Func_736e80(int a);                            // 0x736e80
-void     Func_736c00(float x, float y);                 // 0x736c00
-void     Func_736d70(float x);                          // 0x736d70
-void     Func_736ef0(int a);                            // 0x736ef0
-void     Func_736ca0(unsigned c);                       // 0x736ca0
-void     Func_736d30(int a);                            // 0x736d30
-void     Func_738180(float x, float y, unsigned c);     // 0x738180
-void     Func_737b80();                                 // 0x737b80
-void     Func_54dbc0();                                 // 0x54dbc0
-class CClass_6cda20 { public: unsigned Func_6cda20(unsigned c); }; // 0x6cda20
-extern CClass_6cda20 gObj_949960;                       // 0x949960
-extern const double d_8a1c20; // 0x8a1c20
-extern const double d_8a2a88; // 0x8a2a88
-extern const double d_8a2a90; // 0x8a2a90
-extern const double d_8a3e80; // 0x8a3e80
-extern const double d_8be320; // 0x8be320
-extern const double d_8be318; // 0x8be318
-extern const double d_8be310; // 0x8be310
-extern const double d_8b5560; // 0x8b5560
-extern const double d_8a2370; // 0x8a2370
-extern const double d_8a1b18; // 0x8a1b18
-extern const double d_8a24e8; // 0x8a24e8
-extern const double d_8ae550; // 0x8ae550
-extern const double d_8a1e70; // 0x8a1e70
-extern int g_ca3db0;                                    // 0xca3db0: timer tick (int)
-extern int g_ca3db4;                                    // 0xca3db4: timer tick (int)
+void Func_757690(float* f, void* obj);                                         // 0x757690
+void Func_736e90(int a, int b);                                                // 0x736e90
+void Func_736e80(int a);                                                       // 0x736e80
+void Func_736c00(float x, float y);                                            // 0x736c00
+void Func_736d70(float x);                                                     // 0x736d70
+void Func_736ef0(int a);                                                       // 0x736ef0
+void Func_736ca0(unsigned c);                                                  // 0x736ca0
+void Func_736d30(int a);                                                       // 0x736d30
+void Func_738180(float x, float y, unsigned c);                                // 0x738180
+void Func_737b80();                                                            // 0x737b80
+void Func_54dbc0();                                                            // 0x54dbc0
+class CClass_6cda20 {
+public:
+    unsigned Func_6cda20(unsigned c);
+}; // 0x6cda20
+extern CClass_6cda20 gObj_949960; // 0x949960
+extern const double d_8a1c20;     // 0x8a1c20
+extern const double d_8a2a88;     // 0x8a2a88
+extern const double d_8a2a90;     // 0x8a2a90
+extern const double d_8a3e80;     // 0x8a3e80
+extern const double d_8be320;     // 0x8be320
+extern const double d_8be318;     // 0x8be318
+extern const double d_8be310;     // 0x8be310
+extern const double d_8b5560;     // 0x8b5560
+extern const double d_8a2370;     // 0x8a2370
+extern const double d_8a1b18;     // 0x8a1b18
+extern const double d_8a24e8;     // 0x8a24e8
+extern const double d_8ae550;     // 0x8ae550
+extern const double d_8a1e70;     // 0x8a1e70
+extern int g_ca3db0;              // 0xca3db0: timer tick (int)
+extern int g_ca3db4;              // 0xca3db4: timer tick (int)
 
 // 0x765890
 void Func_765890(int a, int b, int c) {

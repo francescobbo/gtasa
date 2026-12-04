@@ -26,17 +26,16 @@ public:
 // Field offsets follow the original object layout.
 class CNextBulkView_64cec0 {
 public:
-    void Func_64cf30(void *param_2);
+    void Func_64cf30(void* param_2);
 };
 
 // 0x64cf30
-void CNextBulkView_64cec0::Func_64cf30(void *param_2) {
+void CNextBulkView_64cec0::Func_64cf30(void* param_2) {
     int param_1 = (intptr_t)this;
     ((CNextBulkCall_60bd00*)(param_2))->Call((short)(0xcd), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
     ((CNextBulkCall_64ca10*)(param_1))->Call((int)((intptr_t)param_2));
     return;
 }
-
 
 // Draft. Probably a thiscall member of CTaskComplexKillPedOnFootStealth (this = ecx, ret 4).
 // header_needs: declare `int Func_64cf70(void* p);` in that class (include/tasks/TaskComplexClasses.h).
@@ -48,22 +47,22 @@ static float* Func_64cf70_pos(char* o) {
     return m ? (float*)((char*)m + 0x30) : (float*)(o + 4);
 }
 
-extern int g_c0fd74;                            // 0xc0fd74 (game time)
-extern const float g_8a1d68;                    // 0x8a1d68
-extern const float g_8a2540;                    // 0x8a2540
-extern const float g_8a251c;                    // 0x8a251c
-extern float g_c97e7c;                          // 0xc97e7c (threshold)
-void  __fastcall Func_5b3380(float* v, int);                    // 0x5b3380 (thiscall, ecx = v)
-char  Func_60da60(void* ent, void* ped, int a); // 0x60da60
-int __fastcall Func_646b90(void* self, int, void* p); // 0x646b90 (ecx = this task; ret 4)
-float __fastcall Func_621a80(void* intel, int, void* ped, int a); // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
-void* Func_639c00(unsigned size);               // 0x639c00 operator new
-void* __fastcall Func_654f40(void* self, int); // 0x654f40 task ctor (returns this)
-void* __fastcall Func_651550(void* self, int, int time, char a, char b, float r); // 0x651550
-void __fastcall Func_6550a0(void* self, int, void* task); // 0x6550a0 (ecx = the task made by 0x654f40; ret 4)
-void* __fastcall Func_639f80(void* self, int, int group, int id, float blend, int flag); // 0x639f80
-void  __fastcall Func_6960b0(void* self, int, void* pos, void* entity); // 0x6960b0
-void  __fastcall Func_60bd00(void* p, int, short id, int a, float vol, char b, char c, char d); // 0x60bd00
+extern int g_c0fd74;                                                                           // 0xc0fd74 (game time)
+extern const float g_8a1d68;                                                                   // 0x8a1d68
+extern const float g_8a2540;                                                                   // 0x8a2540
+extern const float g_8a251c;                                                                   // 0x8a251c
+extern float g_c97e7c;                                                                         // 0xc97e7c (threshold)
+void __fastcall Func_5b3380(float* v, int);                                                    // 0x5b3380 (thiscall, ecx = v)
+char Func_60da60(void* ent, void* ped, int a);                                                 // 0x60da60
+int __fastcall Func_646b90(void* self, int, void* p);                                          // 0x646b90 (ecx = this task; ret 4)
+float __fastcall Func_621a80(void* intel, int, void* ped, int a);                              // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
+void* Func_639c00(unsigned size);                                                              // 0x639c00 operator new
+void* __fastcall Func_654f40(void* self, int);                                                 // 0x654f40 task ctor (returns this)
+void* __fastcall Func_651550(void* self, int, int time, char a, char b, float r);              // 0x651550
+void __fastcall Func_6550a0(void* self, int, void* task);                                      // 0x6550a0 (ecx = the task made by 0x654f40; ret 4)
+void* __fastcall Func_639f80(void* self, int, int group, int id, float blend, int flag);       // 0x639f80
+void __fastcall Func_6960b0(void* self, int, void* pos, void* entity);                         // 0x6960b0
+void __fastcall Func_60bd00(void* p, int, short id, int a, float vol, char b, char c, char d); // 0x60bd00
 
 // 0x64cf70
 int Func_64cf70(void* self, void* p) {
@@ -83,7 +82,7 @@ int Func_64cf70(void* self, void* p) {
     } else if (inRange) {
         float* pa = Func_64cf70_pos(ped);
         float* pp = Func_64cf70_pos(P);
-        float v[3] = { pa[0] - pp[0], pa[1] - pp[1], pa[2] - pp[2] };
+        float v[3] = {pa[0] - pp[0], pa[1] - pp[1], pa[2] - pp[2]};
         char* m = *(char**)(P + 0x14);
         float dot = *(float*)(m + 0x18) * v[2] + *(float*)(m + 0x10) * v[0] + *(float*)(m + 0x14) * v[1];
         Func_5b3380(v, 0);
@@ -106,16 +105,16 @@ int Func_64cf70(void* self, void* p) {
 
     void** sub = *(void***)(A + 8);
     if (g_8a2540 < *(float*)(A + 0x40) && sub) {
-        if (((int(*)(void*))(*(void***)sub)[4])(sub) != 0x3a7 &&
-            ((char(*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
+        if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0x3a7 &&
+            ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
             void* n = Func_639c00(0x1c);
             if (n) Func_6960b0((char*)A + 0x38, 0, ped, n);
             return 0;
         }
     }
     if (*(float*)(A + 0x40) <= g_8a2540 && sub) {
-        if (((int(*)(void*))(*(void***)sub)[4])(sub) != 0xf4 &&
-            ((char(*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
+        if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0xf4 &&
+            ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
             void* a = Func_639c00(0x40);
             void* ta = a ? Func_654f40(a, 0) : 0;
             void* b = Func_639c00(0x20);

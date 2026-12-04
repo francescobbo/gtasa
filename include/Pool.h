@@ -11,28 +11,36 @@ struct PoolFlags {
 
 // Flag accessors as free inline templates, not members: an explicit instantiation would emit
 // members out of line, and the task pool's object has no such copies (0x639ae0-0x639be0).
-template <class P> inline bool PoolIsFree(P* p, int i) { return p->flags[i].free; }
-template <class P> inline int PoolGetId(P* p, int i) { return p->flags[i].id; }
-template <class P> inline void PoolSetFree(P* p, int i, char v) {
+template <class P>
+inline bool PoolIsFree(P* p, int i) { return p->flags[i].free; }
+template <class P>
+inline int PoolGetId(P* p, int i) { return p->flags[i].id; }
+template <class P>
+inline void PoolSetFree(P* p, int i, char v) {
     if (v) {
         p->flags[i].free = 1;
         return;
     }
     p->flags[i].free = 0;
 }
-template <class P> inline void PoolSetId(P* p, int i, char id) { p->flags[i].id = id; }
+template <class P>
+inline void PoolSetId(P* p, int i, char id) { p->flags[i].id = id; }
 
 // A few pools free their arrays with the scalar operator delete (0x8534bd) where Flush calls the
 // array one (0x8533b5): specialise this to 1 for them (src/render/unit_5f1820.cpp).
-template <class T> struct PoolFreesScalar { enum { value = 0 }; };
+template <class T>
+struct PoolFreesScalar {
+    enum { value = 0 };
+};
 
-template <class T> struct ObjectPool {
-    T*         objects;   // +0x0
-    PoolFlags* flags;     // +0x4, one per slot
-    int        size;      // +0x8
-    int        firstFree; // +0xc, search start for New, lowered by Delete
-    bool       ownsArrays; // +0x10, objects/flags were allocated by the pool (Flush frees them)
-    bool       creating;   // +0x11, set while the object pool's Create functions allocate (0x5b9160) (name from behaviour)
+template <class T>
+struct ObjectPool {
+    T* objects;       // +0x0
+    PoolFlags* flags; // +0x4, one per slot
+    int size;         // +0x8
+    int firstFree;    // +0xc, search start for New, lowered by Delete
+    bool ownsArrays;  // +0x10, objects/flags were allocated by the pool (Flush frees them)
+    bool creating;    // +0x11, set while the object pool's Create functions allocate (0x5b9160) (name from behaviour)
 
     // 0x441960 (as a placeholder) and ~45 byte-identical instances, one per pool type: unreferenced,
     // kept by the linker (no /OPT:REF). Bytes equal a ~ObjectPool() { Flush(); } instance too.
@@ -119,8 +127,7 @@ template <class T> struct ObjectPool {
         int i = handle >> 8;
         PoolSetFree(this, i, false);
         PoolSetId(this, i, handle);
-        for (firstFree = 0; !PoolIsFree(this, firstFree); firstFree++)
-            ;
+        for (firstFree = 0; !PoolIsFree(this, firstFree); firstFree++);
     }
     // 0x5b8db0 (object pool): that slot (name from behaviour)
     T* NewAt(int handle) {

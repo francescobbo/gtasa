@@ -12,12 +12,15 @@ public:
 };
 
 // 0x63f830
-CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() { field_8 = 0; field_c = (void*)(intptr_t)(0); }
+CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
+    field_8 = 0;
+    field_c = (void*)(intptr_t)(0);
+}
 
 // 0x63f850
 int CTaskSimpleBeKickedOnGround::GetTaskType() { return 1007; }
 
-extern float g_8a2590; // 0x8a2590
+extern float g_8a2590;            // 0x8a2590
 void AssocDeleteCB(void*, void*); // 0x4db9e0
 
 // 0x63f860
@@ -29,7 +32,11 @@ CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround() {
 }
 
 // 0x63f930
-CUnk_63f830* Func_63f930(int a0, CUnk_63f830* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }
+CUnk_63f830* Func_63f930(int a0, CUnk_63f830* p1) {
+    p1->field_c = 0;
+    p1->field_8 = 1;
+    return p1;
+}
 
 // 0x63fa30
 bool CTaskSimpleBeKickedOnGround::ProcessPed(void* p0) {
@@ -50,23 +57,23 @@ class CMoreBulkCall_4d8e10 {
 public:
     void Call(unsigned int, unsigned int); // 0x4d8e10
 };
-extern float gMoreDraft_8a251c; // 0x8a251c
-int * MoreBulkCall_4de870(int, int, int, float); // 0x4de870
-int MoreBulkCall_7f99a0(int, int); // 0x7f99a0
-bool MoreBulkCall_54d790(); // 0x54d790
-unsigned int * MoreBulkCall_4e09a0(int, int); // 0x4e09a0
-unsigned int MoreBulkCall_761890(unsigned int); // 0x761890
-unsigned int MoreBulkCall_7f9920(int); // 0x7f9920
+extern float gMoreDraft_8a251c;                                                           // 0x8a251c
+int* MoreBulkCall_4de870(int, int, int, float);                                           // 0x4de870
+int MoreBulkCall_7f99a0(int, int);                                                        // 0x7f99a0
+bool MoreBulkCall_54d790();                                                               // 0x54d790
+unsigned int* MoreBulkCall_4e09a0(int, int);                                              // 0x4e09a0
+unsigned int MoreBulkCall_761890(unsigned int);                                           // 0x761890
+unsigned int MoreBulkCall_7f9920(int);                                                    // 0x7f9920
 unsigned int MoreBulkCall_8225a0(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
 
 // 0x63f950
 void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
     int param_2 = (int)param_2_;
     int param_1 = (intptr_t)this;
-    unsigned short *puVar1;
+    unsigned short* puVar1;
     unsigned char bVar2;
-    unsigned int *puVar3;
-    int *piVar4;
+    unsigned int* puVar3;
+    int* piVar4;
     unsigned int uVar5;
     int iVar6;
     int iVar7;
@@ -76,26 +83,26 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
 
     bVar2 = MoreBulkCall_54d790();
     if (bVar2 == 0) {
-      (*(unsigned char*)&this->field_8) = 1;
-      return;
+        (*(unsigned char*)&this->field_8) = 1;
+        return;
     }
-    puVar3 = MoreBulkCall_4e09a0((int)(*(int *)(param_2 + 0x18)), (unsigned short)(0x800));
-    piVar4 = MoreBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int *)0x0) & 3) + 0x24), (float)(gMoreDraft_8a251c));
+    puVar3 = MoreBulkCall_4e09a0((int)(*(int*)(param_2 + 0x18)), (unsigned short)(0x800));
+    piVar4 = MoreBulkCall_4de870((int)(*(int*)(param_2 + 0x18)), (int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int*)0x0) & 3) + 0x24), (float)(gMoreDraft_8a251c));
     this->field_c = (void*)piVar4;
     ((CMoreBulkCall_4d8c70*)((intptr_t)piVar4))->Call((float)(0.0));
-    puVar1 = (unsigned short *)(((intptr_t)this->field_c) + 0x2e);
+    puVar1 = (unsigned short*)(((intptr_t)this->field_c) + 0x2e);
     *puVar1 = *puVar1 | 1;
-    puVar1 = (unsigned short *)(((intptr_t)this->field_c) + 0x2e);
+    puVar1 = (unsigned short*)(((intptr_t)this->field_c) + 0x2e);
     *puVar1 = *puVar1 & 0xfff7;
     bVar2 = MoreBulkCall_54d790();
     if (bVar2 != 0) {
-      local_10 = 0;
-      local_c = 0;
-      local_8 = 0;
-      uVar5 = MoreBulkCall_761890((unsigned int)(*(unsigned int *)(param_2 + 0x18)));
-      iVar6 = MoreBulkCall_7f99a0((int)(uVar5), (int)(*(unsigned int *)(*(int *)(param_2 + 0x490) + 0x14)));
-      iVar7 = MoreBulkCall_7f9920((int)(uVar5));
-      MoreBulkCall_8225a0((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
+        local_10 = 0;
+        local_c = 0;
+        local_8 = 0;
+        uVar5 = MoreBulkCall_761890((unsigned int)(*(unsigned int*)(param_2 + 0x18)));
+        iVar6 = MoreBulkCall_7f99a0((int)(uVar5), (int)(*(unsigned int*)(*(int*)(param_2 + 0x490) + 0x14)));
+        iVar7 = MoreBulkCall_7f9920((int)(uVar5));
+        MoreBulkCall_8225a0((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
     }
     ((CMoreBulkCall_4d8e10*)(this->field_c))->Call((unsigned int)(0x63f930), (unsigned int)(param_1));
     return;
@@ -110,19 +117,19 @@ extern float gLayoutDraft_8a2590; // 0x8a2590
 // 0x63f8d0
 bool CTaskSimpleBeKickedOnGround::MakeAbortable(void* param_2, int param_3, void* unused0) {
     int param_1 = (intptr_t)this;
-    unsigned short *puVar1;
+    unsigned short* puVar1;
 
     if ((param_3 != 1) && (param_3 != 2)) {
-      if (((intptr_t)this->field_c) != 0) {
-        puVar1 = (unsigned short *)(((intptr_t)this->field_c) + 0x2e);
-        *puVar1 = *puVar1 | 4;
-        *(unsigned int *)(((intptr_t)this->field_c) + 0x1c) = -4.0f;
-      }
-      return 0;
+        if (((intptr_t)this->field_c) != 0) {
+            puVar1 = (unsigned short*)(((intptr_t)this->field_c) + 0x2e);
+            *puVar1 = *puVar1 | 4;
+            *(unsigned int*)(((intptr_t)this->field_c) + 0x1c) = -4.0f;
+        }
+        return 0;
     }
-    if ((this->field_c) != (void *)0x0) {
-      ((CLayoutBulkCall_4d8e10*)((this->field_c)))->Call((int)(0x4db9e0), (int)(0));
-      this->field_c = 0;
+    if ((this->field_c) != (void*)0x0) {
+        ((CLayoutBulkCall_4d8e10*)((this->field_c)))->Call((int)(0x4db9e0), (int)(0));
+        this->field_c = 0;
     }
     return 1;
 }

@@ -40,26 +40,26 @@ public:
     void Func_5cdb90(int a0);
     bool Func_5f6840(int a0, int a1);
     void Func_5f6f20(int a0);
-    void SetPlantTextureSet(int set); // 0x5f6670
-    int GetPlantTextureSet(); // 0x5f6680
-    void FlushForNewTextureSet(int set); // 0x5f6e20
+    void SetPlantTextureSet(int set);           // 0x5f6670
+    int GetPlantTextureSet();                   // 0x5f6680
+    void FlushForNewTextureSet(int set);        // 0x5f6e20
     void AdvancePlantCount(int set, int count); // 0x5f6e50
-    void Func_5f6d70(); // 0x5f6d70
+    void Func_5f6d70();                         // 0x5f6d70
     int Func_5f6df0(int a0);
-    int field_0; // +0x0
+    int field_0;  // +0x0
     char field_4; // +0x4
     char pad_5[0x1];
     short field_6; // +0x6
-    int field_8; // +0x8
+    int field_8;   // +0x8
     char pad_c[0x4];
-    short field_10; // +0x10
+    short field_10;          // +0x10
     unsigned short field_12; // +0x12
     char pad_14[0x4];
     int field_18; // +0x18
     char pad_1c[0x8];
-    int field_24; // +0x24
-    int field_28; // +0x28
-    int field_2c; // +0x2c
+    int field_24;   // +0x24
+    int field_28;   // +0x28
+    int field_2c;   // +0x2c
     short field_30; // +0x30
     short field_32; // +0x32
     char pad_34[0x4];
@@ -67,7 +67,7 @@ public:
     char field_39; // +0x39
     char field_3a; // +0x3a
     char pad_3b[0x1];
-    int field_3c; // +0x3c
+    int field_3c;   // +0x3c
     short field_40; // +0x40
     short field_42; // +0x42
     char pad_44[0x6];
@@ -78,7 +78,7 @@ public:
     char field_4f; // +0x4f
     char pad_50[0x2];
     short field_52; // +0x52
-    int field_54; // +0x54
+    int field_54;   // +0x54
     char pad_58[0x4];
     int field_5c; // +0x5c
     char pad_60[0xc];
@@ -109,9 +109,9 @@ public:
     void Func_5f1c20(float a0);
     void Func_5f1c40(float a0);
     float Func_5f1ce0();
-    char field_0; // +0x0
-    char field_1; // +0x1
-    short field_2; // +0x2
+    char field_0;          // +0x0
+    char field_1;          // +0x1
+    short field_2;         // +0x2
     unsigned char field_4; // +0x4
     char pad_5[0xb];
     int field_10; // +0x10
@@ -129,12 +129,12 @@ public:
 
 class CUnk_5cd0de_4 { // placeholder: class unknown (row 0x5cd0de)
 public:
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
+    int field_0;             // +0x0
+    int field_4;             // +0x4
+    int field_8;             // +0x8
+    int field_c;             // +0xc
+    int field_10;            // +0x10
+    int field_14;            // +0x14
     CUnk_5cd0de_4* field_18; // +0x18
     char pad_1c[0x4c];
     int field_68; // +0x68

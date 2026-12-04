@@ -10,4 +10,8 @@ public:
 };
 
 // 0x6531f0
-CUnk_6531f0* Func_6531f0(int a0, CUnk_6531f0* p1) { p1->field_c = 0; p1->field_9 = 1; return p1; }
+CUnk_6531f0* Func_6531f0(int a0, CUnk_6531f0* p1) {
+    p1->field_c = 0;
+    p1->field_9 = 1;
+    return p1;
+}

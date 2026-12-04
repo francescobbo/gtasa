@@ -4,26 +4,26 @@
 #include "DraftArg.h"
 #include "Automobile.h"
 #include "BaseModelInfo.h"
-extern float g_94b3a8; // 0x94b3a8
-extern float g_c0fd50; // 0xc0fd50
-extern float g_94b3a4; // 0x94b3a4
-extern double g_8a1dd0; // 0x8a1dd0
-extern float g_8a1dc8; // 0x8a1dc8
-extern double g_8a23c8; // 0x8a23c8
-extern double g_8a1de8; // 0x8a1de8
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
-extern double g_8a1df8; // 0x8a1df8
-extern float g_94b3e0; // 0x94b3e0
-extern float g_94b3e4; // 0x94b3e4
-extern float g_8a1e20; // 0x8a1e20
-extern double g_8a23f8; // 0x8a23f8
-extern float g_8a2b70; // 0x8a2b70
-void* RwMalloc(unsigned size, int hint); // 0x778660
-void RwFree(void* p); // 0x778680
+extern float g_94b3a8;                                                     // 0x94b3a8
+extern float g_c0fd50;                                                     // 0xc0fd50
+extern float g_94b3a4;                                                     // 0x94b3a4
+extern double g_8a1dd0;                                                    // 0x8a1dd0
+extern float g_8a1dc8;                                                     // 0x8a1dc8
+extern double g_8a23c8;                                                    // 0x8a23c8
+extern double g_8a1de8;                                                    // 0x8a1de8
+extern CBaseModelInfo* gModelInfos[];                                      // 0xb12818
+extern double g_8a1df8;                                                    // 0x8a1df8
+extern float g_94b3e0;                                                     // 0x94b3e0
+extern float g_94b3e4;                                                     // 0x94b3e4
+extern float g_8a1e20;                                                     // 0x8a1e20
+extern double g_8a23f8;                                                    // 0x8a23f8
+extern float g_8a2b70;                                                     // 0x8a2b70
+void* RwMalloc(unsigned size, int hint);                                   // 0x778660
+void RwFree(void* p);                                                      // 0x778680
 void __fastcall Func_4d2040(void* mi, int, int i, float* out, bool local); // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
 #include "ColDisk.h"
 void __fastcall Func_715b80(void* veh, int, void* frame, int axis, float angle, bool keepPos); // 0x715b80 (ret 0x10)
-float __fastcall Func_6ce0b0(void* mi, int, int front); // 0x6ce0b0 the front / rear wheel size (ret 4)
+float __fastcall Func_6ce0b0(void* mi, int, int front);                                        // 0x6ce0b0 the front / rear wheel size (ret 4)
 
 class CMonsterTruck : public CAutomobile { // vtable 0x8bcf44
 public:
@@ -31,14 +31,14 @@ public:
     bool BurstTyre(int a0, int a1);
     void Func_6d06e0(); // 0x6d06e0
     void Vfunc67();
-    void Func_6d05d0(int a0); // 0x6d05d0
-    void Func_6fc8a0(); // 0x6fc8a0
-    virtual void ProcessControl(); // 0x6fcd50 (slot 11; was CTypedBulkView_6fc670::Func_6fcd50)
-    void Func_6fca90(); // 0x6fca90
-    void Func_6fcf60(int a1); // 0x6fcf60
-    void Vfunc70(); // 0x6fd070 (vtable slot 70)
+    void Func_6d05d0(int a0);                   // 0x6d05d0
+    void Func_6fc8a0();                         // 0x6fc8a0
+    virtual void ProcessControl();              // 0x6fcd50 (slot 11; was CTypedBulkView_6fc670::Func_6fcd50)
+    void Func_6fca90();                         // 0x6fca90
+    void Func_6fcf60(int a1);                   // 0x6fcf60
+    void Vfunc70();                             // 0x6fd070 (vtable slot 70)
     int Func_6fd550(CEntity* other, int flags); // 0x6fd550 (vtable slot 22)
-    CMonsterTruck(int model, int createdBy); // 0x6fd7a0
+    CMonsterTruck(int model, int createdBy);    // 0x6fd7a0
     char pad_138[0x700];
     float field_838; // +0x838
     float field_83c; // +0x83c
@@ -553,60 +553,57 @@ void CMonsterTruck::Func_6fc8a0() {
 // 0x6fca90
 void CMonsterTruck::Func_6fca90() {
     CMonsterTruck* param_1 = (CMonsterTruck*)(intptr_t)((intptr_t)this);
-    char *mi = ((char*)gModelInfos[this->m_modelIndex]);
-    float *ext = *(float **)(mi + 0x14);
-    char *d = *(char **)((char *)ext + 0x2c);
+    char* mi = ((char*)gModelInfos[this->m_modelIndex]);
+    float* ext = *(float**)(mi + 0x14);
+    char* d = *(char**)((char*)ext + 0x2c);
     float v[3];
     float colv[3] = {0.0f, 0.0f, 0.0f}; // the disk end: (col, 0, 0)
     float col;
     float fVar1, l0, l1;
     int c, off, k;
-    float *w;
-    char *x;
+    float* w;
+    char* x;
 
-    (*(float*)&this->pad_138[16]) = *(float *)(mi + 0x40) * (float)g_8a1dd0;
-    if (*(int *)(d + 0x10) == 0) {
+    (*(float*)&this->pad_138[16]) = *(float*)(mi + 0x40) * (float)g_8a1dd0;
+    if (*(int*)(d + 0x10) == 0) {
         d[7] |= 1;
         d[6] = 4;
-        *(void **)(d + 0x10) = RwMalloc(0x90, 0);
+        *(void**)(d + 0x10) = RwMalloc(0x90, 0);
     } else if (!(d[7] & 1)) {
-        RwFree(*(void **)(d + 0x10));
+        RwFree(*(void**)(d + 0x10));
         d[7] |= 1;
         d[6] = 4;
-        *(void **)(d + 0x10) = RwMalloc(0x90, 0);
+        *(void**)(d + 0x10) = RwMalloc(0x90, 0);
     }
 
-    x = *(char **)(((int)(intptr_t)param_1) + 0x384);
-    w = (float *)(((int)(intptr_t)param_1) + 0x888);
+    x = *(char**)(((int)(intptr_t)param_1) + 0x384);
+    w = (float*)(((int)(intptr_t)param_1) + 0x888);
     off = 0;
     for (c = 0; c < 4; c++) {
         Func_4d2040(mi, 0, c, v, false);
         col = g_8a1dc8;
         if (c > 1) col = 1.0f;
         colv[0] = col;
-        ((CColDisk*)(*(char**)(d + 0x10) + off))->Set((*(float*)&this->pad_138[16]), *(CVector*)v, *(CVector*)colv,
-                    (*(float*)&this->pad_138[16]) * (float)g_8a23c8, 0x3c, 0xd, 0xff);
+        ((CColDisk*)(*(char**)(d + 0x10) + off))->Set((*(float*)&this->pad_138[16]), *(CVector*)v, *(CVector*)colv, (*(float*)&this->pad_138[16]) * (float)g_8a23c8, 0x3c, 0xd, 0xff);
         if (c == 1)
-            *(unsigned char *)(*(char **)(d + 0x10) + 0x11 + off) = 0xf;
+            *(unsigned char*)(*(char**)(d + 0x10) + 0x11 + off) = 0xf;
         else if (c == 2)
-            *(unsigned char *)(*(char **)(d + 0x10) + 0x11 + off) = 0xe;
+            *(unsigned char*)(*(char**)(d + 0x10) + 0x11 + off) = 0xe;
         else if (c == 3)
-            *(unsigned char *)(*(char **)(d + 0x10) + 0x11 + off) = 0x10;
+            *(unsigned char*)(*(char**)(d + 0x10) + 0x11 + off) = 0x10;
         off += 0x24;
-        w[-4] = v[2] + *(float *)(x + 0xb8);
-        *w = v[2] + *(float *)(x + 0xbc);
+        w[-4] = v[2] + *(float*)(x + 0xb8);
+        *w = v[2] + *(float*)(x + 0xbc);
         w++;
     }
 
-    fVar1 = (1.0f - 1.0f / (*(float *)(x + 0xac) * (float)g_8a1de8))
-                * (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0])
-            - this->m_aSuspensionSpringLength[0] + (*(float*)&this->pad_138[16]);
+    fVar1 = (1.0f - 1.0f / (*(float*)(x + 0xac) * (float)g_8a1de8)) * (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]) - this->m_aSuspensionSpringLength[0] + (*(float*)&this->pad_138[16]);
     this->m_fFrontHeightAboveRoad = fVar1;
     this->m_fRearHeightAboveRoad = fVar1;
     for (k = 0; k < 4; k++) {
         float f7 = Func_6ce0b0(mi, 0, 1);
-        *(float *)(((int)(intptr_t)param_1) + 0x838 + 4 * k) = f7 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad;
-        *(float *)(((int)(intptr_t)param_1) + 0x7d4 + 4 * k) = 1.0f;
+        *(float*)(((int)(intptr_t)param_1) + 0x838 + 4 * k) = f7 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad;
+        *(float*)(((int)(intptr_t)param_1) + 0x7d4 + 4 * k) = 1.0f;
     }
 
     fVar1 = this->m_fFrontHeightAboveRoad - (*(float*)&this->pad_138[16]);
@@ -640,62 +637,57 @@ void CMonsterTruck::ProcessControl() {
 
     cVar2 = gTypedDraft_94b3dc;
     if (1.0 <= this->m_fWheelsSuspensionCompression[0]) {
-      (*(unsigned int*)&this->m_fWheelsSuspensionCompression[0]) = 0x3f800000;
-    }
-    else {
-      fVar1 = (this->m_aSuspensionSpringLength[0] - this->m_wheelPosition[0]) /
-              (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]);
-      this->m_fWheelsSuspensionCompression[0] = fVar1;
-      if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[0]) = 0;
-      }
+        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[0]) = 0x3f800000;
+    } else {
+        fVar1 = (this->m_aSuspensionSpringLength[0] - this->m_wheelPosition[0]) /
+                (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]);
+        this->m_fWheelsSuspensionCompression[0] = fVar1;
+        if ((fVar1 < 0.0) && (cVar2 != '\0')) {
+            (*(unsigned int*)&this->m_fWheelsSuspensionCompression[0]) = 0;
+        }
     }
     if (1.0 <= this->m_fWheelsSuspensionCompression[1]) {
-      (*(unsigned int*)&this->m_fWheelsSuspensionCompression[1]) = 0x3f800000;
-    }
-    else {
-      fVar1 = (this->m_aSuspensionSpringLength[1] - this->m_wheelPosition[1]) /
-              (this->m_aSuspensionSpringLength[1] - this->m_aSuspensionLineLength[1]);
-      this->m_fWheelsSuspensionCompression[1] = fVar1;
-      if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[1]) = 0;
-      }
+        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[1]) = 0x3f800000;
+    } else {
+        fVar1 = (this->m_aSuspensionSpringLength[1] - this->m_wheelPosition[1]) /
+                (this->m_aSuspensionSpringLength[1] - this->m_aSuspensionLineLength[1]);
+        this->m_fWheelsSuspensionCompression[1] = fVar1;
+        if ((fVar1 < 0.0) && (cVar2 != '\0')) {
+            (*(unsigned int*)&this->m_fWheelsSuspensionCompression[1]) = 0;
+        }
     }
     if (1.0 <= this->m_fWheelsSuspensionCompression[2]) {
-      (*(unsigned int*)&this->m_fWheelsSuspensionCompression[2]) = 0x3f800000;
-    }
-    else {
-      fVar1 = (this->m_aSuspensionSpringLength[2] - this->m_wheelPosition[2]) /
-              (this->m_aSuspensionSpringLength[2] - this->m_aSuspensionLineLength[2]);
-      this->m_fWheelsSuspensionCompression[2] = fVar1;
-      if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[2]) = 0;
-      }
+        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[2]) = 0x3f800000;
+    } else {
+        fVar1 = (this->m_aSuspensionSpringLength[2] - this->m_wheelPosition[2]) /
+                (this->m_aSuspensionSpringLength[2] - this->m_aSuspensionLineLength[2]);
+        this->m_fWheelsSuspensionCompression[2] = fVar1;
+        if ((fVar1 < 0.0) && (cVar2 != '\0')) {
+            (*(unsigned int*)&this->m_fWheelsSuspensionCompression[2]) = 0;
+        }
     }
     if (1.0 <= this->m_fWheelsSuspensionCompression[3]) {
-      (*(unsigned int*)&this->m_fWheelsSuspensionCompression[3]) = 0x3f800000;
-    }
-    else {
-      fVar1 = (this->m_aSuspensionSpringLength[3] - this->m_wheelPosition[3]) /
-              (this->m_aSuspensionSpringLength[3] - this->m_aSuspensionLineLength[3]);
-      this->m_fWheelsSuspensionCompression[3] = fVar1;
-      if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[3]) = 0;
-      }
+        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[3]) = 0x3f800000;
+    } else {
+        fVar1 = (this->m_aSuspensionSpringLength[3] - this->m_wheelPosition[3]) /
+                (this->m_aSuspensionSpringLength[3] - this->m_aSuspensionLineLength[3]);
+        this->m_fWheelsSuspensionCompression[3] = fVar1;
+        if ((fVar1 < 0.0) && (cVar2 != '\0')) {
+            (*(unsigned int*)&this->m_fWheelsSuspensionCompression[3]) = 0;
+        }
     }
     CAutomobile::ProcessControl();
-    if ((*(unsigned int *)(((int)(intptr_t)param_1) + 0x1c) >> 6 & 1) == 0) {
-      if ((((this->m_moveSpeed[0] == 0.0) && (this->m_moveSpeed[1] == 0.0)) &&
-          (this->m_moveSpeed[2] == 0.0)) &&
-         ((this->m_turnSpeed[0] == 0.0 && (this->m_turnSpeed[1] == 0.0)))) {
-        if (this->m_turnSpeed[2] != 0.0) {
-          ((CTypedBulkCall_6fc6f0*)(((int)(intptr_t)param_1)))->Call();
-          return;
+    if ((*(unsigned int*)(((int)(intptr_t)param_1) + 0x1c) >> 6 & 1) == 0) {
+        if ((((this->m_moveSpeed[0] == 0.0) && (this->m_moveSpeed[1] == 0.0)) &&
+             (this->m_moveSpeed[2] == 0.0)) &&
+            ((this->m_turnSpeed[0] == 0.0 && (this->m_turnSpeed[1] == 0.0)))) {
+            if (this->m_turnSpeed[2] != 0.0) {
+                ((CTypedBulkCall_6fc6f0*)(((int)(intptr_t)param_1)))->Call();
+                return;
+            }
+        } else {
+            ((CTypedBulkCall_6fc6f0*)(((int)(intptr_t)param_1)))->Call();
         }
-      }
-      else {
-        ((CTypedBulkCall_6fc6f0*)(((int)(intptr_t)param_1)))->Call();
-      }
     }
     return;
 }
@@ -705,24 +697,24 @@ void CMonsterTruck::Func_6fcf60(int a1) {
     int param_1 = (intptr_t)this;
     float fVar1;
 
-    ((CUnk_6fc670 *)this)->Func_6fc6f0();
+    ((CUnk_6fc670*)this)->Func_6fc6f0();
     Func_6d05d0(a1);
     fVar1 = 1.0f;
     if (1.0f <= this->m_fWheelsSuspensionCompression[0])
         this->m_fWheelsSuspensionCompression[0] = 1.0f;
     else
         this->m_fWheelsSuspensionCompression[0] = (this->m_aSuspensionSpringLength[0] - this->m_wheelPosition[0]) /
-                                      (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]);
+                                                  (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]);
     if (1.0f <= this->m_fWheelsSuspensionCompression[1])
         this->m_fWheelsSuspensionCompression[1] = 1.0f;
     else
         this->m_fWheelsSuspensionCompression[1] = (this->m_aSuspensionSpringLength[1] - this->m_wheelPosition[1]) /
-                                      (this->m_aSuspensionSpringLength[1] - this->m_aSuspensionLineLength[1]);
+                                                  (this->m_aSuspensionSpringLength[1] - this->m_aSuspensionLineLength[1]);
     if (1.0f <= this->m_fWheelsSuspensionCompression[2])
         this->m_fWheelsSuspensionCompression[2] = 1.0f;
     else
         this->m_fWheelsSuspensionCompression[2] = (this->m_aSuspensionSpringLength[2] - this->m_wheelPosition[2]) /
-                                      (this->m_aSuspensionSpringLength[2] - this->m_aSuspensionLineLength[2]);
+                                                  (this->m_aSuspensionSpringLength[2] - this->m_aSuspensionLineLength[2]);
     if (this->m_fWheelsSuspensionCompression[3] < 1.0f)
         fVar1 = (this->m_aSuspensionSpringLength[3] - this->m_wheelPosition[3]) /
                 (this->m_aSuspensionSpringLength[3] - this->m_aSuspensionLineLength[3]);
@@ -734,34 +726,35 @@ public:
     void Call(); // 0x6d40e0
 };
 extern void* gDraftVtable_8bcf44[]; // 0x8bcf44
-void VtBulkCall_71d2e0(int); // 0x71d2e0
+void VtBulkCall_71d2e0(int);        // 0x71d2e0
 
 // Field offsets follow the original object layout.
 class CVtBulkView_6fc670 {
 public:
-    unsigned int * Func_6fca60(unsigned char param_2);
+    unsigned int* Func_6fca60(unsigned char param_2);
 };
 
 // 0x6fca60
-unsigned int * CVtBulkView_6fc670::Func_6fca60(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6fc670::Func_6fca60(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bcf44;
     ((CVtBulkCall_6d40e0*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_71d2e0((int)((intptr_t)param_1));
+        VtBulkCall_71d2e0((int)((intptr_t)param_1));
     }
     return param_1;
 }
 
 // Raw field access for offsets no class in this file names yet.
-template <class T> static inline T& FieldAt(void* self, int off) { return *(T*)((char*)self + off); }
+template <class T>
+static inline T& FieldAt(void* self, int off) { return *(T*)((char*)self + off); }
 
 // 0x6fd070
 // draft: suspension and wheel contact pass (vtable slot 70). Structure follows the asm, not matched.
 void CMonsterTruck::Vfunc70() {
-    float rest[4][3];   // ebp-0xdc: frame offsets per wheel, scaled
-    float rel[4][3];    // ebp-0x7c: wheel points relative to the centre
-    float* frame = (float*)((*(char **)&this->m_matrix) + 0x20);
+    float rest[4][3]; // ebp-0xdc: frame offsets per wheel, scaled
+    float rel[4][3];  // ebp-0x7c: wheel points relative to the centre
+    float* frame = (float*)((*(char**)&this->m_matrix) + 0x20);
     CVector* centre = GetPosition();
     for (int i = 0; i < 4; i++) {
         rest[i][0] = frame[0] * (float)g_8a1df8;

@@ -19,9 +19,11 @@ struct CIk_63d997 {
     void Func_636940(const char* name, int a2, void* ped, int a4, int bone, void* pos, float a7, int time, float a9);
 };
 // the camera (0xbfc448) as this unit calls it
-struct CCamera_63e { void Func_521880(float r, float x, float y, float z, float* a, float* b); };
+struct CCamera_63e {
+    void Func_521880(float r, float x, float y, float z, float* a, float* b);
+};
 extern CCamera_63e gCamera_63e; // 0xbfc448
-extern CIk_63d997 gIk_63d997; // 0xca21e0
+extern CIk_63d997 gIk_63d997;   // 0xca21e0
 
 class CUnk_63d997 { // placeholder: class unknown (row 0x63d997)
 public:
@@ -35,7 +37,7 @@ public:
     char field_a; // +0xa
     char field_b; // +0xb
     char pad_c[0x3];
-    char field_f; // +0xf
+    char field_f;  // +0xf
     char field_10; // +0x10
     char pad_11[0x3];
     float field_14; // +0x14
@@ -135,7 +137,8 @@ bool CUnk_63d997::Func_63dbc0() {
 bool CUnk_63d997::Func_63dbe0(CUnk_63d997* p0) {
     if (!((float)(p0->field_4 - field_18) > (float)(g_c0fd50 * 0.07000000029802322))) {
     }
-    field_18 = (float)(p0->field_4 - field_18) > (float)(g_c0fd50 * 0.07000000029802322) ? field_18 + (float)(g_c0fd50 * 0.07000000029802322) : (float)(p0->field_4 - field_18) < -(float)(g_c0fd50 * 0.07000000029802322) ? field_18 - (float)(g_c0fd50 * 0.07000000029802322) : p0->field_4;
+    field_18 = (float)(p0->field_4 - field_18) > (float)(g_c0fd50 * 0.07000000029802322) ? field_18 + (float)(g_c0fd50 * 0.07000000029802322) : (float)(p0->field_4 - field_18) < -(float)(g_c0fd50 * 0.07000000029802322) ? field_18 - (float)(g_c0fd50 * 0.07000000029802322)
+                                                                                                                                                                                                                           : p0->field_4;
     if ((float)(g_c0fd50 * 0.07000000029802322) < (float)(p0->field_0 - field_14)) {
         field_a = 1;
         field_14 = (float)(g_c0fd50 * 0.07000000029802322) + field_14;
@@ -167,17 +170,16 @@ void CUnk_63d997::Func_63dc90(char a0, char a1) {
     field_38 = a0;
 }
 
-
-
 // 0x63efa0
 void Func_63efa0(int param_1, int param_2) {
-    if (((0 < *(short *)(param_2 + 0x36)) &&
-        (((*(short *)(param_1 + 0x2c) == 0xe2 || (*(short *)(param_1 + 0x2c) == 0xe3)) &&
-         (*(char *)(param_2 + 0x10) == '\x04')))) && (*(char *)(param_2 + 0xf) < '\x06')) {
-      *(unsigned char *)(param_2 + 0xf) = 4;
+    if (((0 < *(short*)(param_2 + 0x36)) &&
+         (((*(short*)(param_1 + 0x2c) == 0xe2 || (*(short*)(param_1 + 0x2c) == 0xe3)) &&
+           (*(char*)(param_2 + 0x10) == '\x04')))) &&
+        (*(char*)(param_2 + 0xf) < '\x06')) {
+        *(unsigned char*)(param_2 + 0xf) = 4;
     }
-    if (*(int *)(param_2 + 0x2c) == param_1) {
-      *(unsigned int *)(param_2 + 0x2c) = 0;
+    if (*(int*)(param_2 + 0x2c) == param_1) {
+        *(unsigned int*)(param_2 + 0x2c) = 0;
     }
     return;
 }
@@ -198,9 +200,9 @@ public:
     void Func_63dcc0(unsigned int param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x10];
-    char field_10;        // +0x10
+    char field_10; // +0x10
     char pad_11[0x1b];
-    void *field_2c;       // +0x2c
+    void* field_2c; // +0x2c
 };
 
 // 0x63dcc0
@@ -210,16 +212,16 @@ void CNextBulkView_63d997::Func_63dcc0(unsigned int param_2) {
     int iVar2;
 
     iVar2 = (*(int*)&this->field_2c);
-    if (((iVar2 != 0) && (0.0 < *(float *)(iVar2 + 0x18))) &&
-       (fVar1 = *(float *)(iVar2 + 0x1c), !((fVar1) != (fVar1)) && 0.0 < fVar1 != (fVar1 == 0.0))) {
-      *(unsigned int *)(iVar2 + 0x1c) = gNextDraft_8a3ed4;
+    if (((iVar2 != 0) && (0.0 < *(float*)(iVar2 + 0x18))) &&
+        (fVar1 = *(float*)(iVar2 + 0x1c), !((fVar1) != (fVar1)) && 0.0 < fVar1 != (fVar1 == 0.0))) {
+        *(unsigned int*)(iVar2 + 0x1c) = gNextDraft_8a3ed4;
     }
-    if (this->field_2c != (void *)0x0) {
-      ((CNextBulkCall_4d8df0*)(this->field_2c))->Call((int)(0x4db9e0), (int)(0));
+    if (this->field_2c != (void*)0x0) {
+        ((CNextBulkCall_4d8df0*)(this->field_2c))->Call((int)(0x4db9e0), (int)(0));
     }
     (*(unsigned int*)&this->field_2c) = 0;
     if (this->field_10 < '\x06') {
-      (*(unsigned char*)&this->field_10) = 0;
+        (*(unsigned char*)&this->field_10) = 0;
     }
     ((CNextBulkCall_63dad0*)(param_1))->Call((int)(param_2));
     return;
@@ -249,61 +251,61 @@ class CLayoutBulkCall_6260e0 {
 public:
     int Call(); // 0x6260e0
 };
-extern double gLayoutDraft_8a1d38; // 0x8a1d38
-extern double gLayoutDraft_8a33d8; // 0x8a33d8
-extern float gLayoutDraft_8a251c; // 0x8a251c
-int * LayoutBulkCall_4de870(void *, int, int, float); // 0x4de870
-unsigned int * LayoutBulkCall_4e07c0(void *, int); // 0x4e07c0
+extern double gLayoutDraft_8a1d38;                  // 0x8a1d38
+extern double gLayoutDraft_8a33d8;                  // 0x8a33d8
+extern float gLayoutDraft_8a251c;                   // 0x8a251c
+int* LayoutBulkCall_4de870(void*, int, int, float); // 0x4de870
+unsigned int* LayoutBulkCall_4e07c0(void*, int);    // 0x4e07c0
 
 // Field offsets follow the original object layout.
 class CLayoutBulkView_63d997 {
 public:
-    void Func_63e4a0(void *param_2, float unused0);
+    void Func_63e4a0(void* param_2, float unused0);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xf];
-    char field_f;         // +0xf
+    char field_f; // +0xf
     char pad_10[0x1c];
-    void *field_2c;       // +0x2c
-    int field_30;         // +0x30
+    void* field_2c; // +0x2c
+    int field_30;   // +0x30
 };
 
 // Drafts (0x63dd30, 0x63df70, 0x63e8d0): structure from ./decomp and the asm, not matched yet.
 // Callee conventions are guessed from the call sites; the names are placeholders.
-extern double g_8a22b0; // 0x8a22b0 (double added to a height before the compare)
-extern float g_94673c; // 0x94673c
-extern float g_946740; // 0x946740
-extern double g_8a1d10; // 0x8a1d10
-extern double g_8a24b0; // 0x8a24b0
-extern double g_8a2258; // 0x8a2258
-extern float g_8a24b8; // 0x8a24b8
-extern float g_8a2590; // 0x8a2590 (stored as raw bits)
-extern float g_8a1f3c; // 0x8a1f3c
-extern float g_8a24c8; // 0x8a24c8
-extern float g_8a1f7c; // 0x8a1f7c
-extern double g_8ae878; // 0x8ae878
+extern double g_8a22b0;       // 0x8a22b0 (double added to a height before the compare)
+extern float g_94673c;        // 0x94673c
+extern float g_946740;        // 0x946740
+extern double g_8a1d10;       // 0x8a1d10
+extern double g_8a24b0;       // 0x8a24b0
+extern double g_8a2258;       // 0x8a2258
+extern float g_8a24b8;        // 0x8a24b8
+extern float g_8a2590;        // 0x8a2590 (stored as raw bits)
+extern float g_8a1f3c;        // 0x8a1f3c
+extern float g_8a24c8;        // 0x8a24c8
+extern float g_8a1f7c;        // 0x8a1f7c
+extern double g_8ae878;       // 0x8ae878
 extern unsigned int g_946744; // 0x946744 (raw bits, default 1.0f)
 extern unsigned int g_946748; // 0x946748 (raw bits)
-extern int g_bfc5c8; // 0xbfc5c8
-extern float g_8a22e0; // 0x8a22e0
-extern float g_8a22d0; // 0x8a22d0
-extern float g_8a1f38; // 0x8a1f38
-extern double g_8a1d10; // 0x8a1d10
+extern int g_bfc5c8;          // 0xbfc5c8
+extern float g_8a22e0;        // 0x8a22e0
+extern float g_8a22d0;        // 0x8a22d0
+extern float g_8a1f38;        // 0x8a1f38
+extern double g_8a1d10;       // 0x8a1d10
 
-void* __fastcall Func_61d310(void* self, int); // 0x61d310
-void* __fastcall Func_61d440(void* self, int, int a); // 0x61d440
-void __fastcall Func_6c07e0(void* self, int); // 0x6c07e0
-void __fastcall Func_600510(void* self, int, void* pos, int a, int b); // 0x600510
-bool __fastcall Func_5fbea0(void* self, int /* unused edx */); // 0x5fbea0
-float* __fastcall Func_404b30(void* self, int); // 0x404b30
-void* __fastcall Func_6adb90(void* self, int); // 0x6adb90
-char __fastcall Func_5fb9a0(void* self, int); // 0x5fb9a0
+void* __fastcall Func_61d310(void* self, int);                             // 0x61d310
+void* __fastcall Func_61d440(void* self, int, int a);                      // 0x61d440
+void __fastcall Func_6c07e0(void* self, int);                              // 0x6c07e0
+void __fastcall Func_600510(void* self, int, void* pos, int a, int b);     // 0x600510
+bool __fastcall Func_5fbea0(void* self, int /* unused edx */);             // 0x5fbea0
+float* __fastcall Func_404b30(void* self, int);                            // 0x404b30
+void* __fastcall Func_6adb90(void* self, int);                             // 0x6adb90
+char __fastcall Func_5fb9a0(void* self, int);                              // 0x5fb9a0
 void __fastcall Func_5fbef0(void* self, int, void* pos, int bone, bool b); // 0x5fbef0
-void __fastcall Func_5faca0(void* self, int, int a); // 0x5faca0
-void __fastcall Func_4d8c70(void* self, int, float v); // 0x4d8c70
-void __fastcall Func_619f90(void* self, int, void* pos); // 0x619f90
-float Func_853d40(float x); // 0x853d40 (CRT sqrt-like, x87 in and out)
-void* Func_4ddc10(void* clump, int group, int id); // 0x4ddc10
-bool Func_63dd30(CPed* ped, CEntity* target); // 0x63dd30
+void __fastcall Func_5faca0(void* self, int, int a);                       // 0x5faca0
+void __fastcall Func_4d8c70(void* self, int, float v);                     // 0x4d8c70
+void __fastcall Func_619f90(void* self, int, void* pos);                   // 0x619f90
+float Func_853d40(float x);                                                // 0x853d40 (CRT sqrt-like, x87 in and out)
+void* Func_4ddc10(void* clump, int group, int id);                         // 0x4ddc10
+bool Func_63dd30(CPed* ped, CEntity* target);                              // 0x63dd30
 
 // the entity's reference point: its +0x14 sub-object (+0x30) or the entity itself (+4)
 static float* DraftEntityPoint(char* e) {
@@ -338,10 +340,10 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
         if (*(unsigned int*)(c + 0x474) & 0x100000) {
             void* a = Func_6adb90((char*)intel + 4, 0);
             void** vt = *(void***)a;
-            int r = ((int (__thiscall*)(void*))vt[4])(a);
+            int r = ((int(__thiscall*)(void*))vt[4])(a);
             if (r != 0xcd) continue;
         }
-        float* esi = (*(float **)&ped->m_matrix);
+        float* esi = (*(float**)&ped->m_matrix);
         float* ep = DraftEntityPoint(c);
         float* r0 = Func_404b30(p, 0);
         float dx = ep[0] - r0[0], dy = ep[1] - r0[1], dz = ep[2] - r0[2];
@@ -383,7 +385,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     }
     float local_18, local_14 = 1.0f, local_c;
     if (this->field_a == 0 ||
-        (this->field_10 == 2 && (*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 5 & 1) == 0)) {
+        (this->field_10 == 2 && (*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 5 & 1) == 0)) {
         local_18 = 0.0f;
         local_c = 0.0f;
     } else {
@@ -392,7 +394,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     }
     float fVar3 = local_18;
     if ((float)g_8a1d10 <= local_18) {
-        if ((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 1 & 1) == 0) {
+        if ((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 1 & 1) == 0) {
             // ground-contact branch: weighted steering of the h31..h35 nodes
             if (h31) {
                 float f1c = *(float*)(h31 + 0x1c);
@@ -420,7 +422,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                     *(float*)(h33 + 0x18) = -fx;
                     *(int*)(h33 + 0x1c) = 0;
                     *(unsigned short*)(h33 + 0x2e) |= 1;
-                    *(float*)(h33 + 0x24) = *(float*)((*(char **)&this->field_30) + 0x3c) * local_c;
+                    *(float*)(h33 + 0x24) = *(float*)((*(char**)&this->field_30) + 0x3c) * local_c;
                 }
             } else {
                 if (h33) {
@@ -431,7 +433,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                 *(float*)(h35 + 0x18) = fx;
                 *(int*)(h35 + 0x1c) = 0;
                 *(unsigned short*)(h35 + 0x2e) |= 1;
-                *(float*)(h35 + 0x24) = *(float*)((*(char **)&this->field_30) + 0x3c) * local_c;
+                *(float*)(h35 + 0x24) = *(float*)((*(char**)&this->field_30) + 0x3c) * local_c;
             }
             if (fy >= 0.0f) {
                 if (fy > 0.0f) {
@@ -442,7 +444,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                     if (!h34) h34 = (char*)Func_4ddc10(ped->m_rwObject, 0, 0x34);
                     *(float*)(h34 + 0x18) = fy;
                     *(int*)(h34 + 0x1c) = 0;
-                    *(float*)(h34 + 0x24) = *(float*)((*(char **)&this->field_30) + 0x3c) * local_c;
+                    *(float*)(h34 + 0x24) = *(float*)((*(char**)&this->field_30) + 0x3c) * local_c;
                     *(unsigned short*)(h34 + 0x2e) |= 1;
                 }
             } else {
@@ -453,13 +455,13 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                 if (!h32) h32 = (char*)Func_4ddc10(ped->m_rwObject, 0, 0x32);
                 *(float*)(h32 + 0x18) = -fy;
                 *(int*)(h32 + 0x1c) = 0;
-                *(float*)(h32 + 0x24) = *(float*)((*(char **)&this->field_30) + 0x3c) * local_c;
+                *(float*)(h32 + 0x24) = *(float*)((*(char**)&this->field_30) + 0x3c) * local_c;
                 *(unsigned short*)(h32 + 0x2e) |= 1;
             }
-            if (this->field_10 == 1 && (*(char **)&this->field_2c)) {
-                char* n = (*(char **)&this->field_2c);
+            if (this->field_10 == 1 && (*(char**)&this->field_2c)) {
+                char* n = (*(char**)&this->field_2c);
                 if (*(float*)(n + 0x18) > 0.0f && *(float*)(n + 0x1c) > 0.0f &&
-                    (*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 4 & 1) == 0) {
+                    (*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 4 & 1) == 0) {
                     *(unsigned int*)(n + 0x1c) = g_8a2590;
                     this->field_a = 0;
                     return;
@@ -472,7 +474,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
         gta_missing_at(0x63df70, "unwritten blended branch in CTaskSimpleUseGun::Func_63df70");
     } else {
         int* r;
-        if ((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 1 & 1) == 0) {
+        if ((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 1 & 1) == 0) {
             r = LayoutBulkCall_4de870(clump, 0, 0x31, (float)gLayoutDraft_8a251c);
         } else {
             Func_5faca0(p, 0, 1);
@@ -498,77 +500,78 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     this->field_a = 0;
 }
 // 0x63e4a0
-void CLayoutBulkView_63d997::Func_63e4a0(void *param_2, float unused0_f) { int unused0 = *(int*)&unused0_f;
+void CLayoutBulkView_63d997::Func_63e4a0(void* param_2, float unused0_f) {
+    int unused0 = *(int*)&unused0_f;
     int param_1 = (intptr_t)this;
-    unsigned short *puVar1;
+    unsigned short* puVar1;
     int iVar2;
     bool bVar3;
     short sVar4;
-    void *pvVar5;
-    void *pvVar6;
-    void *pvVar7;
-    void *pvVar8;
-    void *pvVar9;
+    void* pvVar5;
+    void* pvVar6;
+    void* pvVar7;
+    void* pvVar8;
+    void* pvVar9;
 
     pvVar5 = this->field_2c;
-    if (((pvVar5 != (void *)0x0) && ((*(unsigned char *)((intptr_t)pvVar5 + 0x2e) & 1) == 0)) &&
-       (*(float *)((intptr_t)pvVar5 + 0x20) < *(float *)(*(int *)((intptr_t)pvVar5 + 0x14) + 0x10))) {
-      iVar2 = this->field_30;
-      if ((iVar2 != 0) && (*(float *)((intptr_t)pvVar5 + 0x20) == *(float *)(iVar2 + 0x40))) {
-        ((CLayoutBulkCall_4d8c70*)(pvVar5))->Call((float)(*(float *)(iVar2 + 0x44)));
-      }
-      puVar1 = (unsigned short *)((*(int*)&this->field_2c) + 0x2e);
-      *puVar1 = *puVar1 | 1;
+    if (((pvVar5 != (void*)0x0) && ((*(unsigned char*)((intptr_t)pvVar5 + 0x2e) & 1) == 0)) &&
+        (*(float*)((intptr_t)pvVar5 + 0x20) < *(float*)(*(int*)((intptr_t)pvVar5 + 0x14) + 0x10))) {
+        iVar2 = this->field_30;
+        if ((iVar2 != 0) && (*(float*)((intptr_t)pvVar5 + 0x20) == *(float*)(iVar2 + 0x40))) {
+            ((CLayoutBulkCall_4d8c70*)(pvVar5))->Call((float)(*(float*)(iVar2 + 0x44)));
+        }
+        puVar1 = (unsigned short*)((*(int*)&this->field_2c) + 0x2e);
+        *puVar1 = *puVar1 | 1;
     }
-    pvVar5 = LayoutBulkCall_4e07c0((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0x31));
-    if (pvVar5 != (void *)0x0) {
-      *(unsigned short *)((intptr_t)pvVar5 + 0x2e) = *(unsigned short *)((intptr_t)pvVar5 + 0x2e) | 4;
+    pvVar5 = LayoutBulkCall_4e07c0((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x31));
+    if (pvVar5 != (void*)0x0) {
+        *(unsigned short*)((intptr_t)pvVar5 + 0x2e) = *(unsigned short*)((intptr_t)pvVar5 + 0x2e) | 4;
     }
-    pvVar6 = LayoutBulkCall_4e07c0((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0x32));
-    if (pvVar6 != (void *)0x0) {
-      *(unsigned short *)((intptr_t)pvVar6 + 0x2e) = *(unsigned short *)((intptr_t)pvVar6 + 0x2e) | 4;
+    pvVar6 = LayoutBulkCall_4e07c0((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x32));
+    if (pvVar6 != (void*)0x0) {
+        *(unsigned short*)((intptr_t)pvVar6 + 0x2e) = *(unsigned short*)((intptr_t)pvVar6 + 0x2e) | 4;
     }
-    pvVar7 = LayoutBulkCall_4e07c0((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0x33));
-    if (pvVar7 != (void *)0x0) {
-      *(unsigned short *)((intptr_t)pvVar7 + 0x2e) = *(unsigned short *)((intptr_t)pvVar7 + 0x2e) | 4;
+    pvVar7 = LayoutBulkCall_4e07c0((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x33));
+    if (pvVar7 != (void*)0x0) {
+        *(unsigned short*)((intptr_t)pvVar7 + 0x2e) = *(unsigned short*)((intptr_t)pvVar7 + 0x2e) | 4;
     }
-    pvVar8 = LayoutBulkCall_4e07c0((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0x34));
-    if (pvVar8 != (void *)0x0) {
-      *(unsigned short *)((intptr_t)pvVar8 + 0x2e) = *(unsigned short *)((intptr_t)pvVar8 + 0x2e) | 4;
+    pvVar8 = LayoutBulkCall_4e07c0((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x34));
+    if (pvVar8 != (void*)0x0) {
+        *(unsigned short*)((intptr_t)pvVar8 + 0x2e) = *(unsigned short*)((intptr_t)pvVar8 + 0x2e) | 4;
     }
-    pvVar9 = LayoutBulkCall_4e07c0((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0x35));
-    if (pvVar9 != (void *)0x0) {
-      *(unsigned short *)((intptr_t)pvVar9 + 0x2e) = *(unsigned short *)((intptr_t)pvVar9 + 0x2e) | 4;
+    pvVar9 = LayoutBulkCall_4e07c0((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x35));
+    if (pvVar9 != (void*)0x0) {
+        *(unsigned short*)((intptr_t)pvVar9 + 0x2e) = *(unsigned short*)((intptr_t)pvVar9 + 0x2e) | 4;
     }
     ((CLayoutBulkCall_5faca0*)(param_2))->Call((int)(1));
-    *(unsigned int *)((intptr_t)param_2 + 0x538) = 1;
-    if (pvVar9 != (void *)0x0 ||
-        (pvVar8 != (void *)0x0 ||
-        (pvVar7 != (void *)0x0 || (pvVar6 != (void *)0x0 || pvVar5 != (void *)0x0)))) {
-      bVar3 = ((CLayoutBulkCall_5fb9a0*)(param_2))->Call();
-      if (((bVar3) && (pvVar5 = (void *)((CLayoutBulkCall_6260e0*)(param_2))->Call(), pvVar5 != (void *)0x0)) &&
-         ((sVar4 = ((CLayoutBulkCall_550700*)(pvVar5))->Call(), 50.0 < (double)(int)sVar4 ||
-          (((sVar4 = ((CLayoutBulkCall_550700*)(pvVar5))->Call(), (double)(int)sVar4 < -50.0 ||
-            (sVar4 = ((CLayoutBulkCall_550650*)(pvVar5))->Call(), 50.0 < (double)(int)sVar4)) ||
-           (sVar4 = ((CLayoutBulkCall_550650*)(pvVar5))->Call(), (double)(int)sVar4 < -50.0)))))) {
-        pvVar5 = LayoutBulkCall_4de870((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(*(int *)((intptr_t)param_2 + 0x4d4)), (int)(0), (float)(8.0f));
-        *(unsigned short *)((intptr_t)pvVar5 + 0x2e) = *(unsigned short *)((intptr_t)pvVar5 + 0x2e) | 1;
-        ((CLayoutBulkCall_5faca0*)(param_2))->Call((int)(4));
-        *(unsigned int *)((intptr_t)param_2 + 0x538) = 4;
-        if (*(int *)((intptr_t)param_2 + 0x480) == 0) {
-          return;
+    *(unsigned int*)((intptr_t)param_2 + 0x538) = 1;
+    if (pvVar9 != (void*)0x0 ||
+        (pvVar8 != (void*)0x0 ||
+         (pvVar7 != (void*)0x0 || (pvVar6 != (void*)0x0 || pvVar5 != (void*)0x0)))) {
+        bVar3 = ((CLayoutBulkCall_5fb9a0*)(param_2))->Call();
+        if (((bVar3) && (pvVar5 = (void*)((CLayoutBulkCall_6260e0*)(param_2))->Call(), pvVar5 != (void*)0x0)) &&
+            ((sVar4 = ((CLayoutBulkCall_550700*)(pvVar5))->Call(), 50.0 < (double)(int)sVar4 ||
+                                                                       (((sVar4 = ((CLayoutBulkCall_550700*)(pvVar5))->Call(), (double)(int)sVar4 < -50.0 ||
+                                                                                                                                   (sVar4 = ((CLayoutBulkCall_550650*)(pvVar5))->Call(), 50.0 < (double)(int)sVar4)) ||
+                                                                         (sVar4 = ((CLayoutBulkCall_550650*)(pvVar5))->Call(), (double)(int)sVar4 < -50.0)))))) {
+            pvVar5 = LayoutBulkCall_4de870((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(*(int*)((intptr_t)param_2 + 0x4d4)), (int)(0), (float)(8.0f));
+            *(unsigned short*)((intptr_t)pvVar5 + 0x2e) = *(unsigned short*)((intptr_t)pvVar5 + 0x2e) | 1;
+            ((CLayoutBulkCall_5faca0*)(param_2))->Call((int)(4));
+            *(unsigned int*)((intptr_t)param_2 + 0x538) = 4;
+            if (*(int*)((intptr_t)param_2 + 0x480) == 0) {
+                return;
+            }
+            *(unsigned int*)(*(int*)((intptr_t)param_2 + 0x480) + 0x14) = 0x3f800000;
+            return;
         }
-        *(unsigned int *)(*(int *)((intptr_t)param_2 + 0x480) + 0x14) = 0x3f800000;
+        pvVar5 = LayoutBulkCall_4de870((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(*(int*)((intptr_t)param_2 + 0x4d4)), (int)(3), (float)(8.0f));
+        *(unsigned short*)((intptr_t)pvVar5 + 0x2e) = *(unsigned short*)((intptr_t)pvVar5 + 0x2e) | 1;
+        if (((this->field_f == '\x06') &&
+             (iVar2 = *(int*)((intptr_t)param_2 + 0x4d4), iVar2 != 0x39)) &&
+            ((iVar2 != 0x3a && (iVar2 != 0x3b)))) {
+            LayoutBulkCall_4de870((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0), (int)(0x36), (float)(8.0f));
+        }
         return;
-      }
-      pvVar5 = LayoutBulkCall_4de870((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(*(int *)((intptr_t)param_2 + 0x4d4)), (int)(3), (float)(8.0f));
-      *(unsigned short *)((intptr_t)pvVar5 + 0x2e) = *(unsigned short *)((intptr_t)pvVar5 + 0x2e) | 1;
-      if (((this->field_f == '\x06') &&
-          (iVar2 = *(int *)((intptr_t)param_2 + 0x4d4), iVar2 != 0x39)) &&
-         ((iVar2 != 0x3a && (iVar2 != 0x3b)))) {
-        LayoutBulkCall_4de870((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0), (int)(0x36), (float)(8.0f));
-      }
-      return;
     }
     return;
 }
@@ -579,19 +582,19 @@ public:
 };
 class CBranchBulkCall_5fbef0 {
 public:
-    void Call(unsigned int *, int, char); // 0x5fbef0
+    void Call(unsigned int*, int, char); // 0x5fbef0
 };
 class CBranchBulkCall_600510 {
 public:
-    void Call(unsigned int *, int, bool); // 0x600510
+    void Call(unsigned int*, int, bool); // 0x600510
 };
 class CBranchBulkCall_775590 {
 public:
-    char Call(int, float *, float *, int, float *, unsigned int); // 0x775590
+    char Call(int, float*, float*, int, float*, unsigned int); // 0x775590
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a2270; // 0x8a2270
-extern double gBranchDraft_8a4058; // 0x8a4058
+extern double gBranchDraft_8a2270;         // 0x8a2270
+extern double gBranchDraft_8a4058;         // 0x8a4058
 extern unsigned short gBranchDraft_946804; // 0x946804
 
 // Field offsets follow the original object layout.
@@ -600,11 +603,11 @@ public:
     void Func_63e6f0(int param_2, unsigned int param_3);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x1c];
-    int field_1c;         // +0x1c
-    float field_20;       // +0x20
-    float field_24;       // +0x24
+    int field_1c;   // +0x1c
+    float field_20; // +0x20
+    float field_24; // +0x24
     char pad_28[0x8];
-    int field_30;         // +0x30
+    int field_30; // +0x30
 };
 
 // 0x63e6f0
@@ -612,8 +615,8 @@ public:
 void CBranchBulkView_63d997::Func_63e6f0(int param_2, unsigned int param_3) {
     int param_1 = (intptr_t)this;
     char cVar1;
-    float *pfVar2;
-    int *piVar3;
+    float* pfVar2;
+    int* piVar3;
     int iVar4;
     unsigned int uVar5;
     float local_1c;
@@ -627,63 +630,58 @@ void CBranchBulkView_63d997::Func_63e6f0(int param_2, unsigned int param_3) {
     local_c = 0.0;
     local_8 = 0.0;
     iVar4 = this->field_30;
-    local_1c = *(float *)(iVar4 + 0x24);
-    local_18 = *(float *)(iVar4 + 0x28);
-    local_14 = *(float *)(iVar4 + 0x2c);
-    if ((*(unsigned int *)(param_2 + 0x474) & 0x400) == 0) {
-      if (*(int *)(param_2 + 0x14) == 0) {
-        pfVar2 = (float *)(param_2 + 4);
-      }
-      else {
-        pfVar2 = (float *)(*(int *)(param_2 + 0x14) + 0x30);
-      }
-      local_1c = *pfVar2;
-      local_18 = pfVar2[1];
-      local_14 = pfVar2[2] + (float)gBranchDraft_8a2270;
-      local_10 = local_1c;
-      local_c = local_18;
-      local_8 = local_14;
-      if ((*(unsigned int *)(param_2 + 0x528) >> 2 & 1) != 0) {
-        *(unsigned int *)(param_2 + 0x528) = *(unsigned int *)(param_2 + 0x528) | 1;
-      }
-    }
-    else {
-      if ((char)param_3 == '\0') {
-        ((CBranchBulkCall_600510*)((void *)param_2))->Call((unsigned int *)(&local_10), (int)(0x18), (bool)(false));
-        local_8 = local_14 + (float)gBranchDraft_8a4058 + local_8;
-        ((CBranchBulkCall_5fbef0*)(param_2))->Call((unsigned int *)((unsigned int *)&local_1c), (int)(0x18), (char)('\0'));
-        if ((*(unsigned int *)(param_2 + 0x528) >> 2 & 1) == 0) goto LAB_0063e819;
-        uVar5 = 1;
-      }
-      else {
-        ((CBranchBulkCall_600510*)((void *)param_2))->Call((unsigned int *)(&local_10), (int)(0x22), (bool)(false));
-        local_8 = local_14 + (float)gBranchDraft_8a4058 + local_8;
-        ((CBranchBulkCall_5fbef0*)(param_2))->Call((unsigned int *)((unsigned int *)&local_1c), (int)(0x22), (char)('\0'));
-        if ((*(unsigned int *)(param_2 + 0x528) >> 2 & 1) == 0) goto LAB_0063e819;
-        uVar5 = 2;
-      }
-      cVar1 = (gta_missing_at(0x63e800, "unwritten call in bulk reconstruction"), (char)0);
-      if (cVar1 == '\0') {
-        *(unsigned int *)(param_2 + 0x528) = *(unsigned int *)(param_2 + 0x528) & 0xfffffffe;
-      }
-      else {
-        *(unsigned int *)(param_2 + 0x528) = *(unsigned int *)(param_2 + 0x528) | 1;
-      }
+    local_1c = *(float*)(iVar4 + 0x24);
+    local_18 = *(float*)(iVar4 + 0x28);
+    local_14 = *(float*)(iVar4 + 0x2c);
+    if ((*(unsigned int*)(param_2 + 0x474) & 0x400) == 0) {
+        if (*(int*)(param_2 + 0x14) == 0) {
+            pfVar2 = (float*)(param_2 + 4);
+        } else {
+            pfVar2 = (float*)(*(int*)(param_2 + 0x14) + 0x30);
+        }
+        local_1c = *pfVar2;
+        local_18 = pfVar2[1];
+        local_14 = pfVar2[2] + (float)gBranchDraft_8a2270;
+        local_10 = local_1c;
+        local_c = local_18;
+        local_8 = local_14;
+        if ((*(unsigned int*)(param_2 + 0x528) >> 2 & 1) != 0) {
+            *(unsigned int*)(param_2 + 0x528) = *(unsigned int*)(param_2 + 0x528) | 1;
+        }
+    } else {
+        if ((char)param_3 == '\0') {
+            ((CBranchBulkCall_600510*)((void*)param_2))->Call((unsigned int*)(&local_10), (int)(0x18), (bool)(false));
+            local_8 = local_14 + (float)gBranchDraft_8a4058 + local_8;
+            ((CBranchBulkCall_5fbef0*)(param_2))->Call((unsigned int*)((unsigned int*)&local_1c), (int)(0x18), (char)('\0'));
+            if ((*(unsigned int*)(param_2 + 0x528) >> 2 & 1) == 0) goto LAB_0063e819;
+            uVar5 = 1;
+        } else {
+            ((CBranchBulkCall_600510*)((void*)param_2))->Call((unsigned int*)(&local_10), (int)(0x22), (bool)(false));
+            local_8 = local_14 + (float)gBranchDraft_8a4058 + local_8;
+            ((CBranchBulkCall_5fbef0*)(param_2))->Call((unsigned int*)((unsigned int*)&local_1c), (int)(0x22), (char)('\0'));
+            if ((*(unsigned int*)(param_2 + 0x528) >> 2 & 1) == 0) goto LAB_0063e819;
+            uVar5 = 2;
+        }
+        cVar1 = (gta_missing_at(0x63e800, "unwritten call in bulk reconstruction"), (char)0);
+        if (cVar1 == '\0') {
+            *(unsigned int*)(param_2 + 0x528) = *(unsigned int*)(param_2 + 0x528) & 0xfffffffe;
+        } else {
+            *(unsigned int*)(param_2 + 0x528) = *(unsigned int*)(param_2 + 0x528) | 1;
+        }
     }
 LAB_0063e819:
-    pfVar2 = (float *)(param_1 + 0x20);
+    pfVar2 = (float*)(param_1 + 0x20);
     if ((this->field_20 == 0.0) || (this->field_24 == 0.0)) {
-      iVar4 = this->field_1c;
-      pfVar2 = (float *)0x0;
-      piVar3 = (int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c);
+        iVar4 = this->field_1c;
+        pfVar2 = (float*)0x0;
+        piVar3 = (int*)(param_2 + 0x5a0 + *(char*)(param_2 + 0x718) * 0x1c);
+    } else {
+        iVar4 = this->field_1c;
+        piVar3 = (int*)(param_2 + 0x5a0 + *(char*)(param_2 + 0x718) * 0x1c);
     }
-    else {
-      iVar4 = this->field_1c;
-      piVar3 = (int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c);
-    }
-    ((CBranchBulkCall_775590*)(piVar3))->Call((int)(param_2), (float *)(&local_10), (float *)(&local_1c), (int)(iVar4), (float *)(pfVar2), (unsigned int)(0));
-    if (*(int *)(param_2 + 0x5a4 + *(char *)(param_2 + 0x718) * 0x1c) == 1) {
-      ((CBranchBulkCall_5fb420*)(param_2))->Call((int)((unsigned int)gBranchDraft_946804), (char)((char)param_3));
+    ((CBranchBulkCall_775590*)(piVar3))->Call((int)(param_2), (float*)(&local_10), (float*)(&local_1c), (int)(iVar4), (float*)(pfVar2), (unsigned int)(0));
+    if (*(int*)(param_2 + 0x5a4 + *(char*)(param_2 + 0x718) * 0x1c) == 1) {
+        ((CBranchBulkCall_5fb420*)(param_2))->Call((int)((unsigned int)gBranchDraft_946804), (char)((char)param_3));
     }
     return;
 }
@@ -699,7 +697,7 @@ static void DraftUseGunTail(char* self, char* p) {
 void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     char* self = (char*)this;
     char* p = (char*)ped;
-    unsigned int dflt = g_946744;   // float 1.0f when the reset flag is set
+    unsigned int dflt = g_946744; // float 1.0f when the reset flag is set
     unsigned int dflt2 = g_946748;
     if (this->field_3b != 0) {
         dflt2 = 0;
@@ -708,7 +706,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     }
     float dflt_f = *(float*)&dflt;
     if (!(ped->field_46c & 0x4000000) &&
-        ((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 1) & 1)) {
+        ((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 1) & 1)) {
         ped->m_member50c.m_flags |= 4;
         ped->m_member50c.m_flags &= 0xffffffef;
     } else {
@@ -737,20 +735,20 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         }
         if (!Func_5fb9a0(p, 0)) ped->Say(0xdc, 0, 1.0f, 0, 0, 0);
         if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
-            ped->m_member50c.Func_619de0((CVector*)v, *(float*)((*(char **)&this->field_2c) + 0x18));
+            ped->m_member50c.Func_619de0((CVector*)v, *(float*)((*(char**)&this->field_2c) + 0x18));
         } else {
             if (this->field_39 == 0 || this->field_3a == 0) {
                 unsigned int who = 0xffffffff;
                 if (((*(unsigned char*)&tgt->pad_11[37]) & 7) == 3) {
                     who = Func_5fb9a0(p, 0) ? ped->m_playerData->m_nTargetBone : 3;
                 }
-                if (this->field_3a == 0 && g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18)) {
+                if (this->field_3a == 0 && g_8ae878 < *(float*)((*(char**)&this->field_2c) + 0x18)) {
                     gIk_63d997.Func_636750("TaskUseGun", p, ((char*)tgt), 0x98967f, (int)who, 0, 1, g_8a1f3c, 0xfa, 3, 0);
                     this->field_3a = 1;
                 }
                 if (this->field_39 == 0) {
                     gIk_63d997.Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)((char*)tgt), (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
-                    if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
+                    if (((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 0xb) & 1) &&
                         !(ped->field_474 & 0x20000))
                         gIk_63d997.Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)((char*)tgt), (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
                     this->field_39 = 1;
@@ -764,12 +762,12 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
         if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
             if (!Func_5fb9a0(p, 0))
-                ped->m_member50c.Func_619b30(*(float*)(p + 0x73c), 0.0f, false, *(float*)((*(char **)&this->field_2c) + 0x18));
+                ped->m_member50c.Func_619b30(*(float*)(p + 0x73c), 0.0f, false, *(float*)((*(char**)&this->field_2c) + 0x18));
             else
                 ped->m_member50c.Func_619b30(ped->field_558, ped->m_playerData->m_fLookPitch, false,
-                            *(float*)((*(char **)&this->field_2c) + 0x18));
+                                             *(float*)((*(char**)&this->field_2c) + 0x18));
         } else {
-            ped->m_member50c.Func_619de0((CVector*)(self + 0x20), *(float*)((*(char **)&this->field_2c) + 0x18));
+            ped->m_member50c.Func_619de0((CVector*)(self + 0x20), *(float*)((*(char**)&this->field_2c) + 0x18));
         }
         DraftUseGunTail(self, p);
         return;
@@ -777,19 +775,19 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     if (ped->m_playerData != 0 && ((*(unsigned char*)&ped->m_playerData->m_nPlayerFlags) & 8) &&
         this->field_20.x == 0.0f && this->field_20.y == 0.0f &&
         (g_bfc5c8 == 0x35 || g_bfc5c8 == 0x41)) {
-        float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)(p + 4) : (float*)((*(char **)&ped->m_matrix) + 0x30);
+        float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)(p + 4) : (float*)((*(char**)&ped->m_matrix) + 0x30);
         float lv[3];
         lv[0] = pf[0] + 0.0f;
         lv[1] = pf[1] + 0.0f;
         lv[2] = pf[2] + (float)gBranchDraft_8a2270;
         char local24[12];
         gCamera_63e.Func_521880(g_8a1f7c, lv[0], lv[1], lv[2], (float*)local24, lv);
-        if (g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18)) {
+        if (g_8ae878 < *(float*)((*(char**)&this->field_2c) + 0x18)) {
             gIk_63d997.Func_636750("TaskUseGun", p, 0, 0x98967f, -1, lv, 1, g_8a1f3c, 0xfa, 3, 0);
             this->field_3a = 1;
         }
         gIk_63d997.Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
-        if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
+        if (((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(ped->field_474 & 0x20000))
             gIk_63d997.Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
         this->field_39 = 1;
@@ -804,19 +802,19 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     float* vec = (float*)(self + 0x20);
     if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
         float lv[3] = {0.0f, g_8a1f38, 0.0f};
-        if (g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18) && this->field_3a == 0) {
+        if (g_8ae878 < *(float*)((*(char**)&this->field_2c) + 0x18) && this->field_3a == 0) {
             gIk_63d997.Func_636750("TaskUseGun", p, p, 0x98967f, 0x16, lv, 1, g_8a1f3c, 0xfa, 3, 0);
             this->field_3a = 1;
         }
         gIk_63d997.Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
-        if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
+        if (((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(ped->field_474 & 0x20000))
             gIk_63d997.Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
     } else {
-        if (g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18))
+        if (g_8ae878 < *(float*)((*(char**)&this->field_2c) + 0x18))
             gIk_63d997.Func_636750("TaskUseGun", p, 0, 0x98967f, -1, vec, 1, g_8a1f3c, 0xfa, 3, 0);
         gIk_63d997.Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
-        if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
+        if (((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(ped->field_474 & 0x20000))
             gIk_63d997.Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
     }

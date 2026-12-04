@@ -22,7 +22,6 @@ void CAEExplosionAudioEntity::UpdateParameters(CAESound* s, short playPos) {
     }
 }
 
-
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Fx.h"

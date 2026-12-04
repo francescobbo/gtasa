@@ -8,31 +8,31 @@ class CEntity;
 // field offsets match every read in unit_6355d0.cpp).
 class IKChain_c {
 public:
-    __declspec(noinline) void Func_636250(float t); // 0x636250 Update (not inlined into 0x636460)
-    void Func_6355f0();                    // 0x6355f0 Exit: frees the bones (back to the bone pool)
-    void Func_635990(float f);             // 0x635990 SetBlend
-    void Func_635bc0(char c);              // 0x635bc0
-    bool Func_635c90(float range, float* out); // 0x635c90 IsAtTarget
-    void Func_635630();                    // 0x635630 MoveBonesToTarget
-    void Func_635a20(int boneId, CVector v, int endId, char* skin); // 0x635a20 SetupBones: boneId up to endId
+    __declspec(noinline) void Func_636250(float t);                  // 0x636250 Update (not inlined into 0x636460)
+    void Func_6355f0();                                              // 0x6355f0 Exit: frees the bones (back to the bone pool)
+    void Func_635990(float f);                                       // 0x635990 SetBlend
+    void Func_635bc0(char c);                                        // 0x635bc0
+    bool Func_635c90(float range, float* out);                       // 0x635c90 IsAtTarget
+    void Func_635630();                                              // 0x635630 MoveBonesToTarget
+    void Func_635a20(int boneId, CVector v, int endId, char* skin);  // 0x635a20 SetupBones: boneId up to endId
     void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0 ClampLimits
     bool Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2, float f,
                      int a10); // 0x636130 Init
 
     char pad_0[8];
-    CPed* m_Ped;        // +0x8
-    int m_BonesCount;   // +0xc
-    void** m_Bones;     // +0x10 (0x98 bone entries)
-    void* field_14;     // +0x14 the end bone's matrix
-    float m_Blend;      // +0x18
+    CPed* m_Ped;      // +0x8
+    int m_BonesCount; // +0xc
+    void** m_Bones;   // +0x10 (0x98 bone entries)
+    void* field_14;   // +0x14 the end bone's matrix
+    float m_Blend;    // +0x18
     char pad_1c[0x2c - 0x1c];
-    short m_PivotBone;  // +0x2c
+    short m_PivotBone; // +0x2c
     char pad_2e[2];
-    CEntity* m_Target;  // +0x30
+    CEntity* m_Target; // +0x30
     char pad_34[0x44 - 0x34];
-    float m_Speed;      // +0x44
+    float m_Speed; // +0x44
     char pad_48[0x54 - 0x48];
-    char m_UpdateFlag;  // +0x54
+    char m_UpdateFlag; // +0x54
     char pad_55[3];
 };
 typedef char IKChain_c_size_check[sizeof(IKChain_c) == 0x58 || sizeof(void*) != 4 ? 1 : -1];

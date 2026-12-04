@@ -4,7 +4,7 @@
 #include "Ped.h"
 #include <stdlib.h>
 
-extern unsigned gTimeMs; // 0xc0fd74
+extern unsigned gTimeMs;          // 0xc0fd74
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 class CUnk_63ff80;
 CUnk_63ff80* Func_640180(int a0, CUnk_63ff80* p1); // 0x640180 the anim's finish callback

@@ -2,22 +2,22 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include <stddef.h> // intptr_t
 #include "Pool.h"
-extern int g_c4ed38; // 0xc4ed38
-extern int g_c4ed3c; // 0xc4ed3c
-extern int g_c4ed40; // 0xc4ed40
-extern int g_c4ed44; // 0xc4ed44
+extern int g_c4ed38;  // 0xc4ed38
+extern int g_c4ed3c;  // 0xc4ed3c
+extern int g_c4ed40;  // 0xc4ed40
+extern int g_c4ed44;  // 0xc4ed44
 extern char g_c4ed48; // 0xc4ed48
-extern int g_c4ed34; // 0xc4ed34
+extern int g_c4ed34;  // 0xc4ed34
 extern char g_c4ed30; // 0xc4ed30
 
 class CUnk_5bfb00 { // placeholder: class unknown (row 0x5bfb00)
 public:
     void Func_5bfb90(char a0);
-    int Func_5bfd30(); // 0x5bfd30
+    int Func_5bfd30();                                                     // 0x5bfd30
     int Func_5bff90(unsigned char a0, unsigned char a1, unsigned char a2); // 0x5bff90
     int Func_5c0000(int a0);
     int Func_5bfc20(int a0);
-    int field_0; // +0x0
+    int field_0;   // +0x0
     char* field_4; // +0x4
     char pad_8[0x9];
     char field_11; // +0x11
@@ -34,9 +34,9 @@ public:
     char pad_0[0x4];
     unsigned char* field_4; // +0x4
     char pad_8[0x2];
-    short field_a; // +0xa
-    short field_c; // +0xc
-    short field_e; // +0xe
+    short field_a;  // +0xa
+    short field_c;  // +0xc
+    short field_e;  // +0xe
     short field_10; // +0x10
     short field_12; // +0x12
     short field_14; // +0x14
@@ -48,10 +48,10 @@ class CUnk_5bfb00_3 { // placeholder: class unknown (row 0x5bfb00)
 public:
     void Func_5bfbc0();
     void Func_5c0050();
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
+    int field_0;   // +0x0
+    int field_4;   // +0x4
+    int field_8;   // +0x8
+    int field_c;   // +0xc
     char field_10; // +0x10
 };
 
@@ -66,9 +66,230 @@ public:
 // 0x5bfb40
 int CUnk_5bfb00_2::Func_5bfb40() {
     if (field_18 >= 0) {
-        return (field_16 >= 0 ? (field_14 >= 0 ? (field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_14 >= 0 ? (field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1;
+        return (field_16 >= 0   ? (field_14 >= 0   ? (field_12 >= 0   ? (field_10 >= 0  ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                                                      : 0) +
+                                                                                                                1
+                                                                                           : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                                                           : field_a >= 0 ? 1
+                                                                                                          : 0) +
+                                                                                              1
+                                                                         : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                                    : 0) +
+                                                                                              1
+                                                                         : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                                         : field_a >= 0 ? 1
+                                                                                        : 0) +
+                                                                            1
+                                                      : field_10 >= 0 ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                                    : 0) +
+                                                                                              1
+                                                                         : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                                         : field_a >= 0 ? 1
+                                                                                        : 0) +
+                                                                            1
+                                                      : field_e >= 0  ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                  : 0) +
+                                                                            1
+                                                      : field_c >= 0  ? (field_a >= 0 ? 1 : 0) + 1
+                                                      : field_a >= 0  ? 1
+                                                                      : 0) +
+                                                         1
+                                   : field_12 >= 0 ? (field_10 >= 0  ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                                   : 0) +
+                                                                                             1
+                                                                        : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                                        : field_a >= 0 ? 1
+                                                                                       : 0) +
+                                                                           1
+                                                      : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                 : 0) +
+                                                                           1
+                                                      : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                      : field_a >= 0 ? 1
+                                                                     : 0) +
+                                                         1
+                                   : field_10 >= 0 ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                 : 0) +
+                                                                           1
+                                                      : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                      : field_a >= 0 ? 1
+                                                                     : 0) +
+                                                         1
+                                   : field_e >= 0  ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                               : 0) +
+                                                         1
+                                   : field_c >= 0  ? (field_a >= 0 ? 1 : 0) + 1
+                                   : field_a >= 0  ? 1
+                                                   : 0) +
+                                      1
+                : field_14 >= 0 ? (field_12 >= 0   ? (field_10 >= 0  ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                                   : 0) +
+                                                                                             1
+                                                                        : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                                        : field_a >= 0 ? 1
+                                                                                       : 0) +
+                                                                           1
+                                                      : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                 : 0) +
+                                                                           1
+                                                      : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                      : field_a >= 0 ? 1
+                                                                     : 0) +
+                                                         1
+                                   : field_10 >= 0 ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                 : 0) +
+                                                                           1
+                                                      : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                      : field_a >= 0 ? 1
+                                                                     : 0) +
+                                                         1
+                                   : field_e >= 0  ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                               : 0) +
+                                                         1
+                                   : field_c >= 0  ? (field_a >= 0 ? 1 : 0) + 1
+                                   : field_a >= 0  ? 1
+                                                   : 0) +
+                                      1
+                : field_12 >= 0 ? (field_10 >= 0  ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                : 0) +
+                                                                          1
+                                                     : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                     : field_a >= 0 ? 1
+                                                                    : 0) +
+                                                        1
+                                   : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                              : 0) +
+                                                        1
+                                   : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                   : field_a >= 0 ? 1
+                                                  : 0) +
+                                      1
+                : field_10 >= 0 ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                              : 0) +
+                                                        1
+                                   : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                   : field_a >= 0 ? 1
+                                                  : 0) +
+                                      1
+                : field_e >= 0  ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                            : 0) +
+                                      1
+                : field_c >= 0  ? (field_a >= 0 ? 1 : 0) + 1
+                : field_a >= 0  ? 1
+                                : 0) +
+               1;
     }
-    return field_16 >= 0 ? (field_14 >= 0 ? (field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_14 >= 0 ? (field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0;
+    return field_16 >= 0   ? (field_14 >= 0   ? (field_12 >= 0   ? (field_10 >= 0  ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                                                 : 0) +
+                                                                                                           1
+                                                                                      : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                                                      : field_a >= 0 ? 1
+                                                                                                     : 0) +
+                                                                                         1
+                                                                    : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                               : 0) +
+                                                                                         1
+                                                                    : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                                    : field_a >= 0 ? 1
+                                                                                   : 0) +
+                                                                       1
+                                                 : field_10 >= 0 ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                               : 0) +
+                                                                                         1
+                                                                    : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                                    : field_a >= 0 ? 1
+                                                                                   : 0) +
+                                                                       1
+                                                 : field_e >= 0  ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                             : 0) +
+                                                                       1
+                                                 : field_c >= 0  ? (field_a >= 0 ? 1 : 0) + 1
+                                                 : field_a >= 0  ? 1
+                                                                 : 0) +
+                                                    1
+                              : field_12 >= 0 ? (field_10 >= 0  ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                              : 0) +
+                                                                                        1
+                                                                   : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                                   : field_a >= 0 ? 1
+                                                                                  : 0) +
+                                                                      1
+                                                 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                            : 0) +
+                                                                      1
+                                                 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                 : field_a >= 0 ? 1
+                                                                : 0) +
+                                                    1
+                              : field_10 >= 0 ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                            : 0) +
+                                                                      1
+                                                 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                 : field_a >= 0 ? 1
+                                                                : 0) +
+                                                    1
+                              : field_e >= 0  ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                          : 0) +
+                                                    1
+                              : field_c >= 0  ? (field_a >= 0 ? 1 : 0) + 1
+                              : field_a >= 0  ? 1
+                                              : 0) +
+                                 1
+           : field_14 >= 0 ? (field_12 >= 0   ? (field_10 >= 0  ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                                              : 0) +
+                                                                                        1
+                                                                   : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                                   : field_a >= 0 ? 1
+                                                                                  : 0) +
+                                                                      1
+                                                 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                            : 0) +
+                                                                      1
+                                                 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                 : field_a >= 0 ? 1
+                                                                : 0) +
+                                                    1
+                              : field_10 >= 0 ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                            : 0) +
+                                                                      1
+                                                 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                 : field_a >= 0 ? 1
+                                                                : 0) +
+                                                    1
+                              : field_e >= 0  ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                          : 0) +
+                                                    1
+                              : field_c >= 0  ? (field_a >= 0 ? 1 : 0) + 1
+                              : field_a >= 0  ? 1
+                                              : 0) +
+                                 1
+           : field_12 >= 0 ? (field_10 >= 0  ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                                           : 0) +
+                                                                     1
+                                                : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                                                : field_a >= 0 ? 1
+                                                               : 0) +
+                                                   1
+                              : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                         : 0) +
+                                                   1
+                              : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                              : field_a >= 0 ? 1
+                                             : 0) +
+                                 1
+           : field_10 >= 0 ? (field_e >= 0   ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                                         : 0) +
+                                                   1
+                              : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1
+                              : field_a >= 0 ? 1
+                                             : 0) +
+                                 1
+           : field_e >= 0  ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1
+                                                                                       : 0) +
+                                 1
+           : field_c >= 0  ? (field_a >= 0 ? 1 : 0) + 1
+           : field_a >= 0  ? 1
+                           : 0;
 }
 
 // 0x5bfb90
@@ -131,7 +352,12 @@ void Func_5bfce0() {
 }
 
 // 0x5c0000
-int CUnk_5bfb00::Func_5c0000(int a0) { g_c4ed34 = 0; field_28 = a0; field_2c = 0; return Func_5bfd30(); }
+int CUnk_5bfb00::Func_5c0000(int a0) {
+    g_c4ed34 = 0;
+    field_28 = a0;
+    field_2c = 0;
+    return Func_5bfd30();
+}
 
 // 0x5c0050
 void CUnk_5bfb00_3::Func_5c0050() {
@@ -151,38 +377,41 @@ void CUnk_5bfb00_3::Func_5c0050() {
 // RTTI COctTreeBase (vtable 0x8b20b8; slots from build/classes.tsv); fields from its ctor
 class COctTreeBase {
 public:
-    COctTreeBase();                         // 0x5c0300
-    void Func_5c0280();                     // 0x5c0280
+    COctTreeBase();                                                         // 0x5c0300
+    void Func_5c0280();                                                     // 0x5c0280
     bool Func_5c0350(unsigned char a0, unsigned char a1, unsigned char a2); // 0x5c0350
-    void Func_5bfe60(unsigned char* a0);    // 0x5bfe60
-    virtual bool InsertTree(int a0, int a1, int a2); // 0x5c04a0
-    virtual int FillPalette(int a0);             // 0x5c0020
-    int field_4;            // +0x4
-    unsigned char field_8;  // +0x8
+    void Func_5bfe60(unsigned char* a0);                                    // 0x5bfe60
+    virtual bool InsertTree(int a0, int a1, int a2);                        // 0x5c04a0
+    virtual int FillPalette(int a0);                                        // 0x5c0020
+    int field_4;                                                            // +0x4
+    unsigned char field_8;                                                  // +0x8
     char pad_9;
-    short field_a[8];       // +0xa (-1)
-    int field_1c;           // +0x1c
-    int field_20;           // +0x20
-    int field_24;           // +0x24
-    int field_28;           // +0x28
+    short field_a[8]; // +0xa (-1)
+    int field_1c;     // +0x1c
+    int field_20;     // +0x20
+    int field_24;     // +0x24
+    int field_28;     // +0x28
 };
 // Alias for 0x5bfd30 so the same-TU definition is not inlined here (the original calls it).
-class CCtorCall_5c0280 { public: int Func_5bfd30(); }; // 0x5bfd30
+class CCtorCall_5c0280 {
+public:
+    int Func_5bfd30();
+}; // 0x5bfd30
 
 // 0x5c0280
 void COctTreeBase::Func_5c0280() {
-    short *psVar5 = field_a;
+    short* psVar5 = field_a;
     int iVar4 = 8;
     do {
         short sVar2 = *psVar5;
         if (sVar2 >= 0) {
-            if (!(((unsigned char *)g_c4ed3c)[sVar2] & 0x80)) {
-                int *puVar1 = (int *)(g_c4ed38 + sVar2 * 0x28);
+            if (!(((unsigned char*)g_c4ed3c)[sVar2] & 0x80)) {
+                int* puVar1 = (int*)(g_c4ed38 + sVar2 * 0x28);
                 if (puVar1 != 0) {
                     *puVar1 = 0x8b20ac; // COctTree vtable
-                    ((CCtorCall_5c0280 *)puVar1)->Func_5bfd30();
+                    ((CCtorCall_5c0280*)puVar1)->Func_5bfd30();
                     int iVar3 = ((intptr_t)puVar1 - g_c4ed38) / 0x28;
-                    ((unsigned char *)g_c4ed3c)[iVar3] |= 0x80;
+                    ((unsigned char*)g_c4ed3c)[iVar3] |= 0x80;
                     if (iVar3 < g_c4ed44)
                         g_c4ed44 = iVar3;
                 }
@@ -233,13 +462,13 @@ public:
 
 // 0x5bfc00
 int CBulkView_5bfb00::Func_5bfc00(int param_2) {
-    int *param_1 = (int *)this;
+    int* param_1 = (int*)this;
     return (param_2 - *param_1) / 0x28;
 }
 
 // 0x5c0090
 void CBulkView_5bfb00::Func_5c0090(int param_2, unsigned int param_3, unsigned int param_4) {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     int iVar1;
 
     *param_1 = param_3;
@@ -249,48 +478,48 @@ void CBulkView_5bfb00::Func_5c0090(int param_2, unsigned int param_3, unsigned i
     param_1[2] = param_2;
     param_1[3] = 0xffffffff;
     if (0 < param_2) {
-      do {
-        *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) | 0x80;
-        *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) & 0x80;
-        iVar1 = iVar1 + 1;
-      } while (iVar1 < param_2);
+        do {
+            *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
+            *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) & 0x80;
+            iVar1 = iVar1 + 1;
+        } while (iVar1 < param_2);
     }
     return;
 }
 
 // 0x5c00d0
 int CBulkView_5bfb00::Func_5c00d0() {
-    int *param_1 = (int *)this;
+    int* param_1 = (int*)this;
     bool bVar1;
-    unsigned char *pbVar2;
+    unsigned char* pbVar2;
 
     bVar1 = false;
     do {
-      param_1[3] = param_1[3] + 1;
-      if (param_1[3] == param_1[2]) {
-        param_1[3] = 0;
-        if (bVar1) {
-          return 0;
+        param_1[3] = param_1[3] + 1;
+        if (param_1[3] == param_1[2]) {
+            param_1[3] = 0;
+            if (bVar1) {
+                return 0;
+            }
+            bVar1 = true;
         }
-        bVar1 = true;
-      }
-    } while ((*(unsigned char *)(param_1[1] + param_1[3]) & 0x80) == 0);
-    pbVar2 = (unsigned char *)(param_1[3] + param_1[1]);
+    } while ((*(unsigned char*)(param_1[1] + param_1[3]) & 0x80) == 0);
+    pbVar2 = (unsigned char*)(param_1[3] + param_1[1]);
     *pbVar2 = *pbVar2 & 0x7f;
-    pbVar2 = (unsigned char *)(param_1[1] + param_1[3]);
+    pbVar2 = (unsigned char*)(param_1[1] + param_1[3]);
     *pbVar2 = *pbVar2 ^ (*pbVar2 + 1 ^ *pbVar2) & 0x7f;
     return *param_1 + param_1[3] * 0x28;
 }
 
 // 0x5c0130
 void CBulkView_5bfb00::Func_5c0130(int param_2) {
-    int *param_1 = (int *)this;
+    int* param_1 = (int*)this;
     int iVar1;
 
     iVar1 = (param_2 - *param_1) / 0x28;
-    *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) | 0x80;
+    *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
     if (iVar1 < param_1[3]) {
-      param_1[3] = iVar1;
+        param_1[3] = iVar1;
     }
     return;
 }
@@ -300,9 +529,9 @@ void Func_5c0180(int param_1) {
     int iVar1;
 
     iVar1 = (param_1 - gDraft_c4ed38) / 0x28;
-    *(unsigned char *)(gDraft_c4ed3c + iVar1) = *(unsigned char *)(gDraft_c4ed3c + iVar1) | 0x80;
+    *(unsigned char*)(gDraft_c4ed3c + iVar1) = *(unsigned char*)(gDraft_c4ed3c + iVar1) | 0x80;
     if (iVar1 < gDraft_c4ed44) {
-      gDraft_c4ed44 = iVar1;
+        gDraft_c4ed44 = iVar1;
     }
     return;
 }
@@ -326,13 +555,13 @@ public:
 extern unsigned int gVtDraft_c4ed38; // 0xc4ed38
 extern unsigned int gVtDraft_c4ed3c; // 0xc4ed3c
 extern unsigned int gVtDraft_c4ed44; // 0xc4ed44
-extern void* gDraftVtable_8b20ac[]; // 0x8b20ac
+extern void* gDraftVtable_8b20ac[];  // 0x8b20ac
 
 // Field offsets follow the original object layout.
 class CVtBulkView_5bfb00 {
 public:
     void Func_5bfb00();
-    unsigned int * Func_5c0230(unsigned char param_2);
+    unsigned int* Func_5c0230(unsigned char param_2);
     void Func_5bfd30();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x8];
@@ -341,33 +570,33 @@ public:
 
 // 0x5bfb00
 void CVtBulkView_5bfb00::Func_5bfb00() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b20ac;
     param_1[1] = 0;
     param_1[7] = 0;
     param_1[8] = 0;
     param_1[9] = 0;
-    *(unsigned int *)((intptr_t)param_1 + 10) = 0xffffffff;
-    *(unsigned int *)((intptr_t)param_1 + 0xe) = 0xffffffff;
-    *(unsigned int *)((intptr_t)param_1 + 0x12) = 0xffffffff;
-    *(unsigned int *)((intptr_t)param_1 + 0x16) = 0xffffffff;
+    *(unsigned int*)((intptr_t)param_1 + 10) = 0xffffffff;
+    *(unsigned int*)((intptr_t)param_1 + 0xe) = 0xffffffff;
+    *(unsigned int*)((intptr_t)param_1 + 0x12) = 0xffffffff;
+    *(unsigned int*)((intptr_t)param_1 + 0x16) = 0xffffffff;
     this->field_8 = 0;
     return;
 }
 
 // 0x5c0230
-unsigned int * CVtBulkView_5bfb00::Func_5c0230(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_5bfb00::Func_5c0230(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     int iVar1;
 
     *param_1 = (uintptr_t)gDraftVtable_8b20ac;
     ((CVtBulkCall_5bfd30*)((intptr_t)param_1))->Call();
     if ((param_2 & 1) != 0) {
-      iVar1 = ((intptr_t)param_1 - gVtDraft_c4ed38) / 0x28;
-      *(unsigned char *)(gVtDraft_c4ed3c + iVar1) = *(unsigned char *)(gVtDraft_c4ed3c + iVar1) | 0x80;
-      if (iVar1 < gVtDraft_c4ed44) {
-        gVtDraft_c4ed44 = iVar1;
-      }
+        iVar1 = ((intptr_t)param_1 - gVtDraft_c4ed38) / 0x28;
+        *(unsigned char*)(gVtDraft_c4ed3c + iVar1) = *(unsigned char*)(gVtDraft_c4ed3c + iVar1) | 0x80;
+        if (iVar1 < gVtDraft_c4ed44) {
+            gVtDraft_c4ed44 = iVar1;
+        }
     }
     return param_1;
 }
@@ -388,7 +617,7 @@ public:
     void Func_5bfdb0();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x8];
-    char field_8;         // +0x8
+    char field_8; // +0x8
 };
 
 // 0x5bfdb0
@@ -397,37 +626,36 @@ void CGlobalBulkView_5bfb00::Func_5bfdb0() {
     short sVar1;
     int iVar2;
     int iVar3;
-    short *psVar4;
+    short* psVar4;
     int local_c;
     int local_8;
 
     iVar2 = 0;
     local_8 = 0;
     if (this->field_8 != '\x01') {
-      gGlobalDraft_c4ed34 = gGlobalDraft_c4ed34 + 1;
-      psVar4 = (short *)(param_1 + 10);
-      local_c = 8;
-      do {
-        sVar1 = *psVar4;
-        if (-1 < sVar1) {
-          iVar2 = iVar2 + 1;
-          if ((*(unsigned char *)(gGlobalDraft_c4ed3c + sVar1) & 0x80) == 0) {
-            iVar3 = gGlobalDraft_c4ed38 + sVar1 * 0x28;
-          }
-          else {
-            iVar3 = 0;
-          }
-          ((CGlobalBulkCall_5bfdb0*)(iVar3))->Call();
-          local_8 = local_8 + *(int *)(iVar3 + 4);
+        gGlobalDraft_c4ed34 = gGlobalDraft_c4ed34 + 1;
+        psVar4 = (short*)(param_1 + 10);
+        local_c = 8;
+        do {
+            sVar1 = *psVar4;
+            if (-1 < sVar1) {
+                iVar2 = iVar2 + 1;
+                if ((*(unsigned char*)(gGlobalDraft_c4ed3c + sVar1) & 0x80) == 0) {
+                    iVar3 = gGlobalDraft_c4ed38 + sVar1 * 0x28;
+                } else {
+                    iVar3 = 0;
+                }
+                ((CGlobalBulkCall_5bfdb0*)(iVar3))->Call();
+                local_8 = local_8 + *(int*)(iVar3 + 4);
+            }
+            psVar4 = psVar4 + 1;
+            local_c = local_c + -1;
+        } while (local_c != 0);
+        if ((1 < iVar2) && ((local_8 < gGlobalDraft_c4ed28 || (gGlobalDraft_c4ed2c == 0)))) {
+            gGlobalDraft_c4ed28 = local_8;
+            gGlobalDraft_c4ed2c = param_1;
         }
-        psVar4 = psVar4 + 1;
-        local_c = local_c + -1;
-      } while (local_c != 0);
-      if ((1 < iVar2) && ((local_8 < gGlobalDraft_c4ed28 || (gGlobalDraft_c4ed2c == 0)))) {
-        gGlobalDraft_c4ed28 = local_8;
-        gGlobalDraft_c4ed2c = param_1;
-      }
-      gGlobalDraft_c4ed34 = gGlobalDraft_c4ed34 + -1;
+        gGlobalDraft_c4ed34 = gGlobalDraft_c4ed34 + -1;
     }
     return;
 }
@@ -441,20 +669,20 @@ extern unsigned int gNextDraft_c4ed34; // 0xc4ed34
 // Field offsets follow the original object layout.
 class CNextBulkView_5bfb00 {
 public:
-    void Func_5c0020(unsigned int *param_2);
+    void Func_5c0020(unsigned int* param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x2c];
-    int field_2c;         // +0x2c
+    int field_2c; // +0x2c
 };
 
 // 0x5c0020
-void CNextBulkView_5bfb00::Func_5c0020(unsigned int *param_2) {
+void CNextBulkView_5bfb00::Func_5c0020(unsigned int* param_2) {
     int param_1 = (intptr_t)this;
     bool bVar1;
 
     bVar1 = this->field_2c != 0;
     if (bVar1) {
-      *param_2 = 0;
+        *param_2 = 0;
     }
     gNextDraft_c4ed34 = (unsigned int)bVar1;
     ((CNextBulkCall_5bfe60*)(param_1))->Call((int)((intptr_t)param_2));
@@ -514,7 +742,8 @@ void COctTreeBase::Func_5bfe60(unsigned char* a0) {
         short sVar1 = *psVar4;
         if (sVar1 >= 0) {
             COctTreeBase* obj = ((unsigned char*)g_c4ed3c)[sVar1] & 0x80
-                ? 0 : (COctTreeBase*)(g_c4ed38 + sVar1 * 0x28);
+                                    ? 0
+                                    : (COctTreeBase*)(g_c4ed38 + sVar1 * 0x28);
             obj->FillPalette((intptr_t)a0);
         }
     }
@@ -523,9 +752,7 @@ void COctTreeBase::Func_5bfe60(unsigned char* a0) {
 // 0x5c0350
 bool COctTreeBase::Func_5c0350(unsigned char a0, unsigned char a1, unsigned char a2) {
     int cnt = g_c4ed34;
-    int idx = (((int)((unsigned int)a2 << (cnt & 0x1f)) >> 7) & 1)
-            + (((int)((unsigned int)a1 << (cnt & 0x1f)) >> 6) & 2)
-            + (((int)((unsigned int)a0 << (cnt & 0x1f)) >> 5) & 4);
+    int idx = (((int)((unsigned int)a2 << (cnt & 0x1f)) >> 7) & 1) + (((int)((unsigned int)a1 << (cnt & 0x1f)) >> 6) & 2) + (((int)((unsigned int)a0 << (cnt & 0x1f)) >> 5) & 4);
     g_c4ed34 = cnt + 1;
     field_1c += a0;
     field_20 += a1;

@@ -58,9 +58,9 @@ public:
 };
 class CNextBulkCall_626c50 {
 public:
-    unsigned int * Call(); // 0x626c50
+    unsigned int* Call(); // 0x626c50
 };
-void * NextBulkCall_560ee0(int); // 0x560ee0
+void* NextBulkCall_560ee0(int); // 0x560ee0
 
 // Field offsets follow the original object layout.
 class CNextBulkView_652310 {
@@ -75,37 +75,37 @@ public:
 void CNextBulkView_652310::Func_6523d0(unsigned int param_2) {
     int param_1 = (intptr_t)this;
     bool bVar1;
-    void *pvVar2;
+    void* pvVar2;
 
-    switch(this->field_c) {
-    case 0x35:
-      ((CNextBulkCall_60bd00*)((void *)param_2))->Call((short)(0x155), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
-      return;
-    case 0x31:
-    case 0x32:
-      ((CNextBulkCall_60bd00*)((void *)param_2))->Call((short)(0x156), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
-      return;
-    case 0x33:
-      goto switchD_006523e2_caseD_33;
-    default:
-      ((CNextBulkCall_60bd00*)((void *)param_2))->Call((short)(0x157), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
-      return;
-    case 0x36:
-      bVar1 = ((CNextBulkCall_5fb9a0*)((void *)param_2))->Call();
-      if (bVar1) {
-        pvVar2 = NextBulkCall_560ee0((int)(-1));
-        pvVar2 = ((CNextBulkCall_626c50*)(pvVar2))->Call();
-        if (*(char *)((intptr_t)pvVar2 + 0x146) != '\0') {
-          return;
-        }
-      }
-      ((CNextBulkCall_60bd00*)((void *)param_2))->Call((short)(0x156), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
-      bVar1 = NextBulkCall_54d750();
-      if (bVar1) {
-        ((CNextBulkCall_4ed9e0*)((void *)(param_2 + 0x138)))->Call((int)(0x77), (float)(0.0), (float)(1.0), (int)(param_2), (int)(0), (int)(0), (int)(0));
-      }
-switchD_006523e2_caseD_33:
-      return;
+    switch (this->field_c) {
+        case 0x35:
+            ((CNextBulkCall_60bd00*)((void*)param_2))->Call((short)(0x155), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            return;
+        case 0x31:
+        case 0x32:
+            ((CNextBulkCall_60bd00*)((void*)param_2))->Call((short)(0x156), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            return;
+        case 0x33:
+            goto switchD_006523e2_caseD_33;
+        default:
+            ((CNextBulkCall_60bd00*)((void*)param_2))->Call((short)(0x157), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            return;
+        case 0x36:
+            bVar1 = ((CNextBulkCall_5fb9a0*)((void*)param_2))->Call();
+            if (bVar1) {
+                pvVar2 = NextBulkCall_560ee0((int)(-1));
+                pvVar2 = ((CNextBulkCall_626c50*)(pvVar2))->Call();
+                if (*(char*)((intptr_t)pvVar2 + 0x146) != '\0') {
+                    return;
+                }
+            }
+            ((CNextBulkCall_60bd00*)((void*)param_2))->Call((short)(0x156), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            bVar1 = NextBulkCall_54d750();
+            if (bVar1) {
+                ((CNextBulkCall_4ed9e0*)((void*)(param_2 + 0x138)))->Call((int)(0x77), (float)(0.0), (float)(1.0), (int)(param_2), (int)(0), (int)(0), (int)(0));
+            }
+        switchD_006523e2_caseD_33:
+            return;
     }
 }
 
@@ -115,7 +115,7 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
     // draft: the original runs an SEH frame around this (not modelled here)
     ((CNextBulkView_652310*)this)->Func_6523d0((uintptr_t)p);
     if (field_c == 0x35 && (ped->field_46c & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
-        void* veh = (*(void **)&ped->field_58c);
+        void* veh = (*(void**)&ped->field_58c);
         if (!veh || (*(int*)((char*)veh + 0x594) != 4 && *(int*)((char*)veh + 0x594) != 3)) {
             return new CTaskComplexLeaveCar((intptr_t)veh, 0, 0, 0, 1);
         }
@@ -133,21 +133,21 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
         return new CTaskSimpleDie(field_10, field_14, field_18, field_1c);
     }
     float v[3] = {0.0f, 0.0f, 0.0f};
-    float* src = (*(float **)&ped->m_matrix);
+    float* src = (*(float**)&ped->m_matrix);
     char* sb = (char*)src;
     switch (field_24) {
-    case 0:
-        for (int i = 0; i < 3; i++) v[i] = *(float*)(sb + 0x10 + 4 * i);
-        break;
-    case 1:
-        for (int i = 0; i < 3; i++) v[i] = -*(float*)(sb + 4 * i);
-        break;
-    case 2:
-        for (int i = 0; i < 3; i++) v[i] = -*(float*)(sb + 0x10 + 4 * i);
-        break;
-    case 3:
-        for (int i = 0; i < 3; i++) v[i] = *(float*)(sb + 4 * i);
-        break;
+        case 0:
+            for (int i = 0; i < 3; i++) v[i] = *(float*)(sb + 0x10 + 4 * i);
+            break;
+        case 1:
+            for (int i = 0; i < 3; i++) v[i] = -*(float*)(sb + 4 * i);
+            break;
+        case 2:
+            for (int i = 0; i < 3; i++) v[i] = -*(float*)(sb + 0x10 + 4 * i);
+            break;
+        case 3:
+            for (int i = 0; i < 3; i++) v[i] = *(float*)(sb + 4 * i);
+            break;
     }
     return new CTaskComplexFallToDeath((unsigned char)field_24, (int*)v, (unsigned char)((field_20 >> 2) & 1), 0);
 }

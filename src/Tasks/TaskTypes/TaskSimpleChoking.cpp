@@ -6,8 +6,8 @@
 #include <stdlib.h>
 #include <math.h>
 
-extern unsigned gTimeMs; // 0xc0fd74
-extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
+extern unsigned gTimeMs;          // 0xc0fd74
+extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);  // 0x407320
 
@@ -71,7 +71,11 @@ bool CTaskSimpleChoking::MakeAbortable(void* ped, int prio, void* e) {
 }
 
 // 0x640180
-CUnk_63ff80* Func_640180(int a0, CUnk_63ff80* p1) { p1->field_c = 0; p1->field_19 = 1; return p1; }
+CUnk_63ff80* Func_640180(int a0, CUnk_63ff80* p1) {
+    p1->field_c = 0;
+    p1->field_19 = 1;
+    return p1;
+}
 
 // 0x6401a0
 bool CTaskSimpleChoking::ProcessPed(void* p) {

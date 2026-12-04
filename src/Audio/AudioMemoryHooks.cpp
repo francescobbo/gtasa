@@ -1,9 +1,9 @@
 // RenderWare-backed allocation callbacks; the owning library is not established.
 #include <string.h>
-void RwFree(int); // 0x778680
+void RwFree(int);                 // 0x778680
 int RwRealloc_fx1(int, int, int); // 0x778690
 
-void* RwMalloc(int size, int hint);                 // 0x778660
+void* RwMalloc(int size, int hint);                   // 0x778660
 void* MemCalloc(unsigned n, unsigned size, int hint); // 0x7786b0
 
 // a cleared block (a library's malloc hook)

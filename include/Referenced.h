@@ -13,5 +13,5 @@ public:
     char pad_11[0x39b];
     unsigned int field_3ac; // +0x3ac
     char pad_3b0[0x6c];
-    char *field_41c;      // +0x41c
+    char* field_41c; // +0x41c
 };

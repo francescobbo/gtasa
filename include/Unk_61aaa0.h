@@ -7,8 +7,7 @@ class CUnk_61aaa0 {
 public:
     bool Func_61aaa0(int a); // 0x61aaa0 a is one of the 4 values (or the flag is clear)
     bool Func_61aad0(int a); // 0x61aad0 an entry with value -2 and second value a (or the flag is clear)
-    int field_0[4];  // +0x0
-    int field_10[4]; // +0x10
-    char field_20;   // +0x20
+    int field_0[4];          // +0x0
+    int field_10[4];         // +0x10
+    char field_20;           // +0x20
 };
-

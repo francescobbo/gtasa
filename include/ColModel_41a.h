@@ -12,14 +12,18 @@ struct CColLine_410 {
 
 // Collision data helpers (layout in unit_546ce4.cpp, CColData_547). The triangle planes (+0x1c) live
 // in a link list (0x9dd4ac free head, node: +4 prev, +8 next).
-struct CLinkNode_414 { void* item; CLinkNode_414* prev; CLinkNode_414* next; };
+struct CLinkNode_414 {
+    void* item;
+    CLinkNode_414* prev;
+    CLinkNode_414* next;
+};
 struct CColData_414 {
-    CLinkNode_414* GetPlanesLink(); // 0x41a460
-    void RemoveTrianglePlanes();    // 0x41a420
-    void RemoveVolumes();           // 0x419dc0
-    int Func_410340();              // 0x410340
-    void CalculateTrianglePlanes(); // 0x41a320
-    void SetLinkPtr(CLinkNode_414* n); // 0x41a440
+    CLinkNode_414* GetPlanesLink();            // 0x41a460
+    void RemoveTrianglePlanes();               // 0x41a420
+    void RemoveVolumes();                      // 0x419dc0
+    int Func_410340();                         // 0x410340
+    void CalculateTrianglePlanes();            // 0x41a320
+    void SetLinkPtr(CLinkNode_414* n);         // 0x41a440
     void GetVertex(CVector* out, int i);       // 0x41a380
     void GetShadowVertex(CVector* out, int i); // 0x41a3d0
     union {
@@ -47,8 +51,8 @@ struct CColModel_41a {
     void RemoveCollisionVolumes(); // 0x41a750
     float boxMin[3], boxMax[3];
     float sphere[4];
-    char  slot;            // +0x28
-    unsigned char flags;   // +0x29
+    char slot;           // +0x28
+    unsigned char flags; // +0x29
     short pad_2a;
-    CColData_41a* data;    // +0x2c
+    CColData_41a* data; // +0x2c
 };

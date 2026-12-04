@@ -9,10 +9,10 @@
 
 // 0x778660 / 0x778680 (other unit): thin wrappers around malloc / free (second arg unused).
 void* Malloc_778660(size_t size, int hint);
-void  Free_778680(void* p);
+void Free_778680(void* p);
 
 typedef HRESULT(STDMETHODCALLTYPE* tWMCreateSyncReader)(IUnknown*, DWORD, IWMSyncReader**);
-static HMODULE             g_hWMVCore;            // 0xbfb098
+static HMODULE g_hWMVCore;                        // 0xbfb098
 static tWMCreateSyncReader g_pWMCreateSyncReader; // 0xbfb09c
 
 // 0x512320

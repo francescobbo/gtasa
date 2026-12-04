@@ -5,7 +5,6 @@
 class CFxManager;
 extern CFxManager g_b126fc; // 0xb126fc
 
-
 // 0x4ab100
 int Func_4ab100(int a0) { return g_b126fc.Func_4b12e0(a0, 4); }
 

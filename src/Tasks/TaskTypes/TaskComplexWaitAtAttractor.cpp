@@ -5,7 +5,10 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x654920
-CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(int a0, int a1) { field_c = a0; field_10 = a1; }
+CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(int a0, int a1) {
+    field_c = a0;
+    field_10 = a1;
+}
 
 // 0x654950
 int CTaskComplexWaitAtAttractor::GetTaskType() { return 234; }

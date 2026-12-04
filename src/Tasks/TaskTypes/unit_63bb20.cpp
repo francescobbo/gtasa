@@ -40,9 +40,9 @@ CTaskSimpleFight::CTaskSimpleFight(CReferenced* target, int a, unsigned time) {
 // 0x63bd60
 int CTaskSimpleFight::GetTaskType() { return 1016; }
 
-void RemoveAnimBlockRef(int b); // 0x4de160
-extern char* gAnimAssocGroups; // 0xbc612c
-extern char gAnimBlocks[][0x20]; // 0xbd4b90
+void RemoveAnimBlockRef(int b);   // 0x4de160
+extern char* gAnimAssocGroups;    // 0xbc612c
+extern char gAnimBlocks[][0x20];  // 0xbd4b90
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x63bd70 target: ??1CTaskSimpleFight@@UAE@XZ
@@ -58,8 +58,6 @@ CTaskSimpleFight::~CTaskSimpleFight() {
     }
 }
 
-
-
 // Field offsets follow the original object layout.
 class CBulkView_63bb20 {
 public:
@@ -67,23 +65,22 @@ public:
     unsigned int Func_63bc20();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xe];
-    short field_e;        // +0xe
-    int field_10;         // +0x10
+    short field_e; // +0xe
+    int field_10;  // +0x10
     char pad_14[0x5];
-    char field_19;        // +0x19
+    char field_19; // +0x19
     char pad_1a[0x2];
-    float field_1c;       // +0x1c
-    float field_20;       // +0x20
+    float field_1c; // +0x1c
+    float field_20; // +0x20
 };
 
 // 0x63bc20
 unsigned int CBulkView_63bb20::Func_63bc20() {
     int param_1 = (intptr_t)this;
     if ((((this->field_1c == 0.0) && (this->field_20 == 0.0)) &&
-        (this->field_10 != 0)) &&
-       (((1.0 <= *(float *)(this->field_10 + 0x18) && (this->field_19 == '\0'))
-        && (this->field_e < 1)))) {
-      return 0;
+         (this->field_10 != 0)) &&
+        (((1.0 <= *(float*)(this->field_10 + 0x18) && (this->field_19 == '\0')) && (this->field_e < 1)))) {
+        return 0;
     }
     return 1;
 }
@@ -92,66 +89,66 @@ unsigned int CBulkView_63bb20::Func_63bc20() {
 unsigned int CBulkView_63bb20::Func_63bc70() {
     int param_1 = (intptr_t)this;
     if ((((this->field_1c == 0.0) && (this->field_10 != 0)) &&
-        (1.0 <= *(float *)(this->field_10 + 0x18))) &&
-       ((this->field_19 == '\0' && (this->field_e < 1)))) {
-      return 0;
+         (1.0 <= *(float*)(this->field_10 + 0x18))) &&
+        ((this->field_19 == '\0' && (this->field_e < 1)))) {
+        return 0;
     }
     return 1;
 }
 
-extern double gMoreDraft_8a22b0; // 0x8a22b0
-extern float gMoreDraft_8a1f30; // 0x8a1f30
+extern double gMoreDraft_8a22b0;        // 0x8a22b0
+extern float gMoreDraft_8a1f30;         // 0x8a1f30
 extern unsigned char gMoreDraft_ca495d; // 0xca495d
 
 // Field offsets follow the original object layout.
 
 class CVtBulkCall_4b91f0 {
 public:
-    unsigned int * Call(int, int, unsigned int); // 0x4b91f0
+    unsigned int* Call(int, int, unsigned int); // 0x4b91f0
 };
 class CVtBulkCall_4b92b0 {
 public:
     void Call(); // 0x4b92b0
 };
 extern void* gDraftVtable_8b8444[]; // 0x8b8444
-void VtBulkCall_4bd3e0(int); // 0x4bd3e0
+void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
 
 // Field offsets follow the original object layout.
 class CVtBulkView_63bb20 {
 public:
-    unsigned int * Func_63bb20(unsigned int param_2, unsigned int param_3, unsigned int param_4);
-    unsigned int * Func_63bbd0(unsigned char param_2);
+    unsigned int* Func_63bb20(unsigned int param_2, unsigned int param_3, unsigned int param_4);
+    unsigned int* Func_63bbd0(unsigned char param_2);
 };
 
 // 0x63bb20
-unsigned int * CVtBulkView_63bb20::Func_63bb20(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_63bb20::Func_63bb20(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_4b91f0*)(param_1))->Call((int)(param_2), (int)(param_3), (unsigned int)(param_4));
     *param_1 = (uintptr_t)gDraftVtable_8b8444;
     return param_1;
 }
 
 // 0x63bbd0
-unsigned int * CVtBulkView_63bb20::Func_63bbd0(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_63bb20::Func_63bbd0(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b8444;
     ((CVtBulkCall_4b92b0*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_4bd3e0((int)((intptr_t)param_1));
+        VtBulkCall_4bd3e0((int)((intptr_t)param_1));
     }
     return param_1;
 }
 
-extern unsigned char gBulkAddress_bd4b90; // 0xbd4b90
-extern unsigned int gGlobalDraft_bc612c; // 0xbc612c
-extern unsigned int gGlobalDraft_ca4908; // 0xca4908
-extern unsigned short gGlobalDraft_ca498c; // 0xca498c
-unsigned char * GlobalBulkCall_4dda70(char *); // 0x4dda70
-unsigned char * GlobalBulkCall_4ddb90(int); // 0x4ddb90
-unsigned int * GlobalBulkCall_7771e0(int, char); // 0x7771e0
-void GlobalBulkCall_408b00(int, unsigned int); // 0x408b00
-void GlobalBulkCall_4de140(int); // 0x4de140
-void GlobalBulkCall_4de160(int); // 0x4de160
+extern unsigned char gBulkAddress_bd4b90;       // 0xbd4b90
+extern unsigned int gGlobalDraft_bc612c;        // 0xbc612c
+extern unsigned int gGlobalDraft_ca4908;        // 0xca4908
+extern unsigned short gGlobalDraft_ca498c;      // 0xca498c
+unsigned char* GlobalBulkCall_4dda70(char*);    // 0x4dda70
+unsigned char* GlobalBulkCall_4ddb90(int);      // 0x4ddb90
+unsigned int* GlobalBulkCall_7771e0(int, char); // 0x7771e0
+void GlobalBulkCall_408b00(int, unsigned int);  // 0x408b00
+void GlobalBulkCall_4de140(int);                // 0x4de140
+void GlobalBulkCall_4de160(int);                // 0x4de160
 
 // Field offsets follow the original object layout.
 class CGlobalBulkView_63bb20 {
@@ -159,86 +156,84 @@ public:
     char Func_63c060(int param_2, char param_3);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xa];
-    char field_a;         // +0xa
+    char field_a; // +0xa
     char pad_b[0x1];
-    int field_c;          // +0xc
+    int field_c; // +0xc
     char pad_10[0x16];
-    char field_26;        // +0x26
+    char field_26; // +0x26
 };
 
 // 0x63c060
 char CGlobalBulkView_63bb20::Func_63c060(int param_2, char param_3) {
     int param_1 = (intptr_t)this;
-    unsigned char *pbVar1;
-    unsigned int *puVar2;
+    unsigned char* pbVar1;
+    unsigned int* puVar2;
     int iVar3;
     char cStack0000000b;
 
     if (param_3 < '\0') {
-      iVar3 = this->field_c;
-      if ((iVar3 != 0x21) && (this->field_a == '\0')) {
-        pbVar1 = *(unsigned char **)(gGlobalDraft_bc612c + iVar3 * 0x14);
-        if (pbVar1 == (unsigned char *)0x0) {
-          pbVar1 = GlobalBulkCall_4ddb90((int)(iVar3));
-          pbVar1 = GlobalBulkCall_4dda70((char *)((char *)pbVar1));
+        iVar3 = this->field_c;
+        if ((iVar3 != 0x21) && (this->field_a == '\0')) {
+            pbVar1 = *(unsigned char**)(gGlobalDraft_bc612c + iVar3 * 0x14);
+            if (pbVar1 == (unsigned char*)0x0) {
+                pbVar1 = GlobalBulkCall_4ddb90((int)(iVar3));
+                pbVar1 = GlobalBulkCall_4dda70((char*)((char*)pbVar1));
+            }
+            if (pbVar1[0x10] != 0) {
+                GlobalBulkCall_4de140((int)((intptr_t)(pbVar1 + -((uintptr_t)&gBulkAddress_bd4b90)) >> 5));
+                (*(unsigned char*)&this->field_a) = 1;
+            }
         }
-        if (pbVar1[0x10] != 0) {
-          GlobalBulkCall_4de140((int)((intptr_t)(pbVar1 + -((uintptr_t)&gBulkAddress_bd4b90)) >> 5));
-          (*(unsigned char*)&this->field_a) = 1;
-        }
-      }
-      return '\0';
+        return '\0';
     }
     if ((param_3 != '\x02') && (param_3 != '\0')) {
-      if (param_3 < '\v') {
-        return '\0';
-      }
-      if ('\x0e' < param_3) {
-        return '\0';
-      }
+        if (param_3 < '\v') {
+            return '\0';
+        }
+        if ('\x0e' < param_3) {
+            return '\0';
+        }
     }
-    puVar2 = GlobalBulkCall_7771e0((short)((short)*(unsigned int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c)), (char)('\x01'));
-    cStack0000000b = *(char *)((intptr_t)puVar2 + 0x6e);
+    puVar2 = GlobalBulkCall_7771e0((short)((short)*(unsigned int*)(param_2 + 0x5a0 + *(char*)(param_2 + 0x718) * 0x1c)), (char)('\x01'));
+    cStack0000000b = *(char*)((intptr_t)puVar2 + 0x6e);
     if (param_3 == '\f') {
-      cStack0000000b = *(char *)(param_2 + 0x72d);
-    }
-    else {
-      if (cStack0000000b == '\x04') {
-        if ((param_3 != '\x02') && (param_3 != '\0')) goto LAB_0063c148;
-        cStack0000000b = *(char *)(param_2 + 0x72d);
-      }
-      if ((param_3 == '\0') && (((&gGlobalDraft_ca498c)[(cStack0000000b + -4) * 0x44] & 0x400) == 0)) {
-        return '\x04';
-      }
+        cStack0000000b = *(char*)(param_2 + 0x72d);
+    } else {
+        if (cStack0000000b == '\x04') {
+            if ((param_3 != '\x02') && (param_3 != '\0')) goto LAB_0063c148;
+            cStack0000000b = *(char*)(param_2 + 0x72d);
+        }
+        if ((param_3 == '\0') && (((&gGlobalDraft_ca498c)[(cStack0000000b + -4) * 0x44] & 0x400) == 0)) {
+            return '\x04';
+        }
     }
 LAB_0063c148:
     iVar3 = (int)cStack0000000b;
     if ((&gGlobalDraft_ca4908)[(iVar3 + -4) * 0x22] == 0x21) {
-      return cStack0000000b;
+        return cStack0000000b;
     }
     if ((&gGlobalDraft_ca4908)[(iVar3 + -4) * 0x22] == this->field_c) {
-      if (this->field_a != '\0') {
-        return cStack0000000b;
-      }
+        if (this->field_a != '\0') {
+            return cStack0000000b;
+        }
+    } else {
+        if (this->field_a != '\0') {
+            GlobalBulkCall_4de160((int)(*(int*)(gGlobalDraft_bc612c + this->field_c * 0x14) + -((uintptr_t)&gBulkAddress_bd4b90) >> 5));
+            (*(unsigned char*)&this->field_a) = 0;
+        }
+        (*(unsigned int*)&this->field_c) = (&gGlobalDraft_ca4908)[(iVar3 + -4) * 0x22];
     }
-    else {
-      if (this->field_a != '\0') {
-        GlobalBulkCall_4de160((int)(*(int *)(gGlobalDraft_bc612c + this->field_c * 0x14) + -((uintptr_t)&gBulkAddress_bd4b90) >> 5));
-        (*(unsigned char*)&this->field_a) = 0;
-      }
-      (*(unsigned int*)&this->field_c) = (&gGlobalDraft_ca4908)[(iVar3 + -4) * 0x22];
-    }
-    pbVar1 = *(unsigned char **)(gGlobalDraft_bc612c + this->field_c * 0x14);
-    if (pbVar1 == (unsigned char *)0x0) {
-      pbVar1 = GlobalBulkCall_4ddb90((int)(this->field_c));
-      pbVar1 = GlobalBulkCall_4dda70((char *)((char *)pbVar1));
+    pbVar1 = *(unsigned char**)(gGlobalDraft_bc612c + this->field_c * 0x14);
+    if (pbVar1 == (unsigned char*)0x0) {
+        pbVar1 = GlobalBulkCall_4ddb90((int)(this->field_c));
+        pbVar1 = GlobalBulkCall_4dda70((char*)((char*)pbVar1));
     }
     if (pbVar1[0x10] == 0) {
-      GlobalBulkCall_408b00((int)(((intptr_t)(pbVar1 + -((uintptr_t)&gBulkAddress_bd4b90)) >> 5) + 0x63e7), (unsigned int)(8));
-      if (('\n' < this->field_26) && (this->field_26 < '\x0f')) {
-        (*(unsigned char*)&this->field_26) = 0xb;
-      }
-      return '\x04';
+        GlobalBulkCall_408b00((int)(((intptr_t)(pbVar1 + -((uintptr_t)&gBulkAddress_bd4b90)) >> 5) + 0x63e7), (unsigned int)(8));
+        if (('\n' < this->field_26) && (this->field_26 < '\x0f')) {
+            (*(unsigned char*)&this->field_26) = 0xb;
+        }
+        return '\x04';
     }
     GlobalBulkCall_4de140((int)((intptr_t)(pbVar1 + -((uintptr_t)&gBulkAddress_bd4b90)) >> 5));
     (*(unsigned char*)&this->field_a) = 1;
@@ -249,23 +244,23 @@ class CNextBulkCall_5fb9a0 {
 public:
     bool Call(); // 0x5fb9a0
 };
-extern double gNextDraft_8a22b0; // 0x8a22b0
-extern float gNextDraft_8a1f30; // 0x8a1f30
+extern double gNextDraft_8a22b0;        // 0x8a22b0
+extern float gNextDraft_8a1f30;         // 0x8a1f30
 extern unsigned char gNextDraft_ca495d; // 0xca495d
-float NextBulkCall_570260(int); // 0x570260
+float NextBulkCall_570260(int);         // 0x570260
 
 // Field offsets follow the original object layout.
 class CNextBulkView_63bb20 {
 public:
-    long double Func_63bfa0(void *param_2);
+    long double Func_63bfa0(void* param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x24];
-    char field_24;        // +0x24
-    char field_25;        // +0x25
+    char field_24; // +0x24
+    char field_25; // +0x25
 };
 
 // 0x63bfa0
-long double CNextBulkView_63bb20::Func_63bfa0(void *param_2) {
+long double CNextBulkView_63bb20::Func_63bfa0(void* param_2) {
     int param_1 = (intptr_t)this;
     unsigned char bVar1;
     int iVar2;
@@ -277,17 +272,17 @@ long double CNextBulkView_63bb20::Func_63bfa0(void *param_2) {
     local_8 = (float)bVar1;
     bVar3 = ((CNextBulkCall_5fb9a0*)(param_2))->Call();
     if (!bVar3) {
-      iVar2 = *(int *)((intptr_t)param_2 + *(char *)((intptr_t)param_2 + 0x718) * 0x1c + 0x5a0);
-      if (iVar2 == 1) {
-        return (long double)(local_8 * (float)1.5);
-      }
-      if (iVar2 == 0) {
-        local_8 = *(float *)(*(int *)((intptr_t)param_2 + 0x59c) + 0x28) * local_8;
-      }
-      return (long double)local_8;
+        iVar2 = *(int*)((intptr_t)param_2 + *(char*)((intptr_t)param_2 + 0x718) * 0x1c + 0x5a0);
+        if (iVar2 == 1) {
+            return (long double)(local_8 * (float)1.5);
+        }
+        if (iVar2 == 0) {
+            local_8 = *(float*)(*(int*)((intptr_t)param_2 + 0x59c) + 0x28) * local_8;
+        }
+        return (long double)local_8;
     }
-    if ((*(unsigned char *)(*(int *)((intptr_t)param_2 + 0x480) + 0x34) & 2) != 0) {
-      return (long double)5e+01f;
+    if ((*(unsigned char*)(*(int*)((intptr_t)param_2 + 0x480) + 0x34) & 2) != 0) {
+        return (long double)5e+01f;
     }
     fVar4 = (long double)NextBulkCall_570260((int)(4));
     return (long double)(float)(fVar4 * (long double)bVar1);
@@ -295,7 +290,7 @@ long double CNextBulkView_63bb20::Func_63bfa0(void *param_2) {
 
 class CBranchBulkCall_568cf0 {
 public:
-    void Call(void *); // 0x568cf0
+    void Call(void*); // 0x568cf0
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
@@ -307,108 +302,114 @@ public:
     char pad_0[0x9];
     unsigned char field_9; // +0x9
     char pad_a[0xe];
-    void *field_18;       // +0x18
+    void* field_18; // +0x18
     char pad_1c[0xa];
-    char field_26;        // +0x26
+    char field_26; // +0x26
 };
 
 // 0x63be20
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned char CBranchBulkView_63bb20::Func_63be20(int param_2, char param_3) {
     int param_1 = (intptr_t)this;
-    int *piVar1;
-    void *pvVar2;
+    int* piVar1;
+    void* pvVar2;
 
     pvVar2 = this->field_18;
-    piVar1 = (int *)(param_1 + 0x18);
+    piVar1 = (int*)(param_1 + 0x18);
     this->field_9 = 1;
-    if ((void *)param_2 != pvVar2) {
-      if (pvVar2 != (void *)0x0) {
-        ((CBranchBulkCall_568cf0*)(pvVar2))->Call((void *)(piVar1));
-      }
-      *piVar1 = param_2;
-      if (param_2 != 0) {
-        (gta_missing_at(0x63be4c, "unwritten call in bulk reconstruction"));
-      }
+    if ((void*)param_2 != pvVar2) {
+        if (pvVar2 != (void*)0x0) {
+            ((CBranchBulkCall_568cf0*)(pvVar2))->Call((void*)(piVar1));
+        }
+        *piVar1 = param_2;
+        if (param_2 != 0) {
+            (gta_missing_at(0x63be4c, "unwritten call in bulk reconstruction"));
+        }
     }
     if (this->field_26 < param_3) {
-      this->field_26 = param_3;
+        this->field_26 = param_3;
     }
     return 1;
 }
 
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).
-int Func_4e07c0(int obj, int id); // 0x4e07c0
-int Func_4ddc10(int obj, int a, int id); // 0x4ddc10
-float Func_CIsqrt(); // CRT __CIsqrt (argument not recovered)
-struct CPedAudio_63bb20 {                 // this = ped + 0x138 (the ped's audio entity)
+int Func_4e07c0(int obj, int id);                                             // 0x4e07c0
+int Func_4ddc10(int obj, int a, int id);                                      // 0x4ddc10
+float Func_CIsqrt();                                                          // CRT __CIsqrt (argument not recovered)
+struct CPedAudio_63bb20 {                                                     // this = ped + 0x138 (the ped's audio entity)
     void Func_4ed9e0(int ev, float a, float b, void* c, int d, int e, int f); // 0x4ed9e0 (event dispatch, ret 0x1c)
 };
-struct CPedGoggles_63bb20 { void Func_4f1c70(int ev); }; // 0x4f1c70 (this = ped + 0x394)
-struct CPedCall_63bb20 {                 // this = a ped
-    char Func_5fb9a0();                  // 0x5fb9a0 (CPed::IsPlayer)
+struct CPedGoggles_63bb20 {
+    void Func_4f1c70(int ev);
+}; // 0x4f1c70 (this = ped + 0x394)
+struct CPedCall_63bb20 {                                          // this = a ped
+    char Func_5fb9a0();                                           // 0x5fb9a0 (CPed::IsPlayer)
     void Func_60bd00(int a, int b, float c, int d, int e, int f); // 0x60bd00 (ret 0x18)
 };
-struct CPedIntel_63bb20 { void* Func_61d2d0(); };     // 0x61d2d0 (this = the ped's intelligence, +0x47c)
-struct CTaskMgr_63bb20 { int* Func_6ad8d0(); };       // 0x6ad8d0 (this = intelligence + 4: the first non-null task slot)
-struct CFx_63bb20 {                      // the particle front end at 0xb125e0
+struct CPedIntel_63bb20 {
+    void* Func_61d2d0();
+}; // 0x61d2d0 (this = the ped's intelligence, +0x47c)
+struct CTaskMgr_63bb20 {
+    int* Func_6ad8d0();
+}; // 0x6ad8d0 (this = intelligence + 4: the first non-null task slot)
+struct CFx_63bb20 {                                                   // the particle front end at 0xb125e0
     void Func_4a50a0(CVector* pos, CVector* dir, int n, float light); // 0x4a50a0
     void Func_4a5cc0(CVector* pos, CVector* normal, int k);           // 0x4a5cc0
 };
-extern CFx_63bb20 gFx_b125e0; // 0xb125e0
-extern int gSounds_ca4744[]; // 0xca4744 sounds by (+0x24, +0x25)
-extern unsigned int gDraft_ca4964[]; // 0xca4964
-extern unsigned int gDraft_ca4968[]; // 0xca4968
-extern unsigned int gDraft_ca4978[]; // 0xca4978
-extern float gDraft_8a8e58; // 0x8a8e58
-extern unsigned int gDraft_946710[]; // 0x946710
-extern unsigned int gDraft_946714; // 0x946714
-extern float gDraft_8a1ef8; // 0x8a1ef8
-extern double gDraft_8b84b0; // 0x8b84b0
-extern float gDraft_8a1f38; // 0x8a1f38
-extern float gDraft_8a3ed4; // 0x8a3ed4
-extern double gDraft_8a1d10; // 0x8a1d10
-extern float gDraft_8a1e10; // 0x8a1e10
-extern float gDraft_8a4850; // 0x8a4850
-void Func_7771e0(unsigned int v, int a); // 0x7771e0
-int Func_853e30(); // 0x853e30
-void Func_853e0c(); // 0x853e0c
-unsigned int Func_60d170(int a, int b); // 0x60d170
+extern CFx_63bb20 gFx_b125e0;                                                 // 0xb125e0
+extern int gSounds_ca4744[];                                                  // 0xca4744 sounds by (+0x24, +0x25)
+extern unsigned int gDraft_ca4964[];                                          // 0xca4964
+extern unsigned int gDraft_ca4968[];                                          // 0xca4968
+extern unsigned int gDraft_ca4978[];                                          // 0xca4978
+extern float gDraft_8a8e58;                                                   // 0x8a8e58
+extern unsigned int gDraft_946710[];                                          // 0x946710
+extern unsigned int gDraft_946714;                                            // 0x946714
+extern float gDraft_8a1ef8;                                                   // 0x8a1ef8
+extern double gDraft_8b84b0;                                                  // 0x8b84b0
+extern float gDraft_8a1f38;                                                   // 0x8a1f38
+extern float gDraft_8a3ed4;                                                   // 0x8a3ed4
+extern double gDraft_8a1d10;                                                  // 0x8a1d10
+extern float gDraft_8a1e10;                                                   // 0x8a1e10
+extern float gDraft_8a4850;                                                   // 0x8a4850
+void Func_7771e0(unsigned int v, int a);                                      // 0x7771e0
+int Func_853e30();                                                            // 0x853e30
+void Func_853e0c();                                                           // 0x853e0c
+unsigned int Func_60d170(int a, int b);                                       // 0x60d170
 char Func_76d6f0(int a, int b, unsigned int c, int d, int e, unsigned int f); // 0x76d6f0
-CEventGroup* Func_4b31c0(); // 0x4b31c0 (the global event group; thiscall callee of Add takes the event + flag)
+CEventGroup* Func_4b31c0();                                                   // 0x4b31c0 (the global event group; thiscall callee of Add takes the event + flag)
 
 // 0x63be90
 // Object is ecx in the original; passed as param_1 here. Args 4-5 are the call site's
 // three stack values, not reconciled (see Func_63c450).
 unsigned char Func_63be90(int param_1, int param_2, int param_3, char param_4, char param_5) {
-    if (*(char *)(param_1 + 0x27) != 2) return 0;
-    int obj = *(int *)(param_1 + 0x1c);
-    if (obj == 0 || (*(unsigned char *)(obj + 0x2e) & 1)) return 0;
-    float fVar2 = *(float *)(obj + 0x20);
-    float fVar3 = *(float *)(*(int *)(obj + 0x14) + 0x10);
+    if (*(char*)(param_1 + 0x27) != 2) return 0;
+    int obj = *(int*)(param_1 + 0x1c);
+    if (obj == 0 || (*(unsigned char*)(obj + 0x2e) & 1)) return 0;
+    float fVar2 = *(float*)(obj + 0x20);
+    float fVar3 = *(float*)(*(int*)(obj + 0x14) + 0x10);
     if (!(fVar3 >= fVar2 && fVar3 != fVar2)) return 0;
 
-    int iVar5 = *(int *)(param_2 + 0x14);
-    float *pfVar7 = (float *)(iVar5 + 0x30);
-    if (iVar5 == 0) pfVar7 = (float *)(param_2 + 4);
-    float *pfVar6 = (float *)(*(int *)(param_3 + 0x14) + 0x30);
-    if (*(int *)(param_3 + 0x14) == 0) pfVar6 = (float *)(param_3 + 4);
-    float *m = (float *)iVar5;
+    int iVar5 = *(int*)(param_2 + 0x14);
+    float* pfVar7 = (float*)(iVar5 + 0x30);
+    if (iVar5 == 0) pfVar7 = (float*)(param_2 + 4);
+    float* pfVar6 = (float*)(*(int*)(param_3 + 0x14) + 0x30);
+    if (*(int*)(param_3 + 0x14) == 0) pfVar6 = (float*)(param_3 + 4);
+    float* m = (float*)iVar5;
     fVar2 = m[6] * (pfVar6[2] - pfVar7[2]) + m[4] * (pfVar6[0] - pfVar7[0]) +
             m[5] * (pfVar6[1] - pfVar7[1]);
     if (param_4 == 8 || param_4 == 10 || param_4 == 11 || param_4 == 12) {
-        char cVar4 = *(char *)(param_1 + 0x24);
+        char cVar4 = *(char*)(param_1 + 0x24);
         if (cVar4 < 8 || cVar4 > 12 || cVar4 == 9) return 0;
     }
     if (param_4 == 9) {
-        char cVar4 = *(char *)(param_1 + 0x24);
+        char cVar4 = *(char*)(param_1 + 0x24);
         if (cVar4 < 8 || cVar4 > 12) return 0;
     } else if (param_4 == 7 && param_5 == 1) {
         return 0;
     }
     if (fVar2 >= gDraft_8a1e10) {
-        int o = *(int *)(param_1 + 0x1c);
-        *(unsigned short *)(o + 0x2e) |= 1;
+        int o = *(int*)(param_1 + 0x1c);
+        *(unsigned short*)(o + 0x2e) |= 1;
         return 1;
     }
     return 0;
@@ -425,31 +426,31 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
     if ((this->field_26 != 0 || this->field_24 != 0) &&
         gDraft_8a1d10 <= Func_CIsqrt()) {
         int iVar1 = (*(int*)&arg2->m_playerData);
-        float a10 = *(float *)(iVar1 + 0x10), a0c = *(float *)(iVar1 + 0xc);
+        float a10 = *(float*)(iVar1 + 0x10), a0c = *(float*)(iVar1 + 0xc);
         float fVar2 = (a10 < 0 ? -a10 : a10) + (a0c < 0 ? -a0c : a0c);
-        float fVar3 = *(float *)(iVar1 + 0xc) / fVar2;
-        fVar2 = *(float *)(iVar1 + 0x10) / fVar2;
+        float fVar3 = *(float*)(iVar1 + 0xc) / fVar2;
+        fVar2 = *(float*)(iVar1 + 0x10) / fVar2;
         if (fVar3 <= 0.0f) {
             if (fVar3 < 0.0f) {
-                if (iVar7 != 0) *(int *)(iVar7 + 0x18) = 0;
+                if (iVar7 != 0) *(int*)(iVar7 + 0x18) = 0;
                 if (iVar6 == 0) iVar6 = Func_4ddc10((*(int*)&arg2->m_rwObject), 0, 0x2a);
-                *(float *)(iVar6 + 0x18) = -fVar3;
+                *(float*)(iVar6 + 0x18) = -fVar3;
             }
         } else {
-            if (iVar6 != 0) *(int *)(iVar6 + 0x18) = 0;
+            if (iVar6 != 0) *(int*)(iVar6 + 0x18) = 0;
             if (iVar7 == 0) iVar7 = Func_4ddc10((*(int*)&arg2->m_rwObject), 0, 0x2c);
-            *(float *)(iVar7 + 0x18) = fVar3;
+            *(float*)(iVar7 + 0x18) = fVar3;
         }
         if (fVar2 >= 0.0f) {
             if (fVar2 > 0.0f) {
-                if (iVar5 != 0) *(int *)(iVar5 + 0x18) = 0;
+                if (iVar5 != 0) *(int*)(iVar5 + 0x18) = 0;
                 if (local_8 == 0) local_8 = Func_4ddc10((*(int*)&arg2->m_rwObject), 0, 0x2b);
-                *(float *)(local_8 + 0x18) = fVar2;
+                *(float*)(local_8 + 0x18) = fVar2;
             }
         } else {
-            if (local_8 != 0) *(int *)(local_8 + 0x18) = 0;
+            if (local_8 != 0) *(int*)(local_8 + 0x18) = 0;
             if (iVar5 == 0) iVar5 = Func_4ddc10((*(int*)&arg2->m_rwObject), 0, 0x29);
-            *(float *)(iVar5 + 0x18) = -fVar2;
+            *(float*)(iVar5 + 0x18) = -fVar2;
         }
         (*(unsigned char*)&this->field_24) = 1;
         (*(unsigned char*)&this->field_27) = (*(unsigned char*)&this->field_26);
@@ -457,10 +458,10 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
         return;
     }
     unsigned int uVar4 = gDraft_8a3ed4;
-    if (iVar5 != 0) *(unsigned int *)(iVar5 + 0x1c) = uVar4;
-    if (iVar6 != 0) *(unsigned int *)(iVar6 + 0x1c) = uVar4;
-    if (local_8 != 0) *(unsigned int *)(local_8 + 0x1c) = uVar4;
-    if (iVar7 != 0) *(unsigned int *)(iVar7 + 0x1c) = uVar4;
+    if (iVar5 != 0) *(unsigned int*)(iVar5 + 0x1c) = uVar4;
+    if (iVar6 != 0) *(unsigned int*)(iVar6 + 0x1c) = uVar4;
+    if (local_8 != 0) *(unsigned int*)(local_8 + 0x1c) = uVar4;
+    if (iVar7 != 0) *(unsigned int*)(iVar7 + 0x1c) = uVar4;
     (*(unsigned char*)&this->field_24) = 0;
     (*(unsigned short*)&this->field_26) = 0;
 }
@@ -471,13 +472,13 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     int param_1 = (intptr_t)this;
     int param_2 = (intptr_t)arg2;
     int param_3 = (intptr_t)arg3;
-    unsigned int * param_4 = (unsigned int *)arg4;
+    unsigned int* param_4 = (unsigned int*)arg4;
     unsigned int param_5 = (uintptr_t)arg5;
     short param_6 = (short)arg6;
     int saved = param_2;
     if (((CPedCall_63bb20*)arg3)->Func_5fb9a0()) {
-        int *piVar3 = ((CTaskMgr_63bb20*)(intptr_t)(*(int*)(param_3 + 0x47c) + 4))->Func_6ad8d0();
-        int r = ((int (__thiscall *)(int *))((*(void ***)piVar3)[4]))(piVar3);
+        int* piVar3 = ((CTaskMgr_63bb20*)(intptr_t)(*(int*)(param_3 + 0x47c) + 4))->Func_6ad8d0();
+        int r = ((int(__thiscall*)(int*))((*(void***)piVar3)[4]))(piVar3);
         if (r == 0xcd) return 0;
     }
     if (((CPedIntel_63bb20*)(intptr_t)*(int*)(param_3 + 0x47c))->Func_61d2d0() != 0) {
@@ -494,18 +495,18 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             return (CPed*)(0);
         }
     }
-    Func_7771e0(*(unsigned int *)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
+    Func_7771e0(*(unsigned int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
     int iVar4 = this->field_24 - 4;
-    ((CNextBulkView_63bb20*)this)->Func_63bfa0((void *)param_2);
+    ((CNextBulkView_63bb20*)this)->Func_63bfa0((void*)param_2);
     unsigned int uVar6 = Func_853e30();
     (*(unsigned char*)&this->field_14) = 0xff;
     int iVar7 = ((*(int*)&arg2->m_matrix) == 0) ? param_2 + 4 : (*(int*)&arg2->m_matrix) + 0x30;
     unsigned int uVar8 = Func_60d170(param_3, iVar7);
     long long local_18 = (long long)uVar8 << 32;
-    unsigned int slot = *(unsigned int *)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c);
+    unsigned int slot = *(unsigned int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c);
     char cVar2 = Func_76d6f0(param_3, param_2, slot, uVar6, param_6, uVar8);
     char cStack17 = cVar2 != 0;
-    if (*(int *)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c) == 9) ((CPedGoggles_63bb20*)((char*)arg2 + 0x394))->Func_4f1c70(0x9b);
+    if (*(int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c) == 9) ((CPedGoggles_63bb20*)((char*)arg2 + 0x394))->Func_4f1c70(0x9b);
 
     if ((unsigned int)((unsigned long long)local_18 >> 32) == 0) {
         cVar2 = this->field_25;
@@ -556,9 +557,9 @@ skip_final:
         unsigned int local_34[3] = {param_4[0], param_4[1], param_4[2]};
         CVector local_28;
         int ent = (*(int*)&arg3->m_matrix);
-        float *pfVar9 = (ent == 0) ? (float *)(param_3 + 4) : (float *)(ent + 0x30);
-        int ent2 = *(int *)(saved + 0x14);
-        float *pfVar11 = (ent2 == 0) ? (float *)(saved + 4) : (float *)(ent2 + 0x30);
+        float* pfVar9 = (ent == 0) ? (float*)(param_3 + 4) : (float*)(ent + 0x30);
+        int ent2 = *(int*)(saved + 0x14);
+        float* pfVar11 = (ent2 == 0) ? (float*)(saved + 4) : (float*)(ent2 + 0x30);
         local_28.x = pfVar11[0] - pfVar9[0];
         local_28.y = pfVar11[1] - pfVar9[1];
         local_28.z = pfVar11[2] - pfVar9[2];
@@ -584,13 +585,12 @@ skip_final:
     return (CPed*)(cStack17 ? param_3 : 0);
 }
 
-int Func_761890(int a);      // 0x761890
-int Func_7f99a0(int a, int b); // 0x7f99a0
-int Func_7f9920(int a);      // 0x7f9920
+int Func_761890(int a);                                                  // 0x761890
+int Func_7f99a0(int a, int b);                                           // 0x7f99a0
+int Func_7f9920(int a);                                                  // 0x7f9920
 void __fastcall EventGroupAdd_4b2b30(void* group, int, void* ev, int a); // 0x4b2b30 (this = the ped's event group: intelligence + 0x68)
-void Func_541920(int a, void* b, void* c);   // 0x541920
-void __fastcall Func_568e60(void* obj, int, void** ref);   // 0x568e60 (this = the referenced entity)
-
+void Func_541920(int a, void* b, void* c);                               // 0x541920
+void __fastcall Func_568e60(void* obj, int, void** ref);                 // 0x568e60 (this = the referenced entity)
 
 // Draft, not matched. Not reconstructed: the SEH frame, the float returned by Func_63bfa0 (used
 // as 1.0f here), the stack CEventVehicleDamageWeapon objects (their calls are kept), and the
@@ -604,10 +604,10 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         int ev = Func_761890((*(int*)&ped->m_rwObject));
         int idx = Func_7f99a0(ev, 0x18) * 0x40;
         int base = Func_7f9920(ev);
-        (void)base; (void)idx;
-    }
-    else {
-        typedef void (__thiscall *HitFn)(void* self, float scale, unsigned char a, CPed* ped, CVector* pos, CVector* normal, int slot);
+        (void)base;
+        (void)idx;
+    } else {
+        typedef void(__thiscall * HitFn)(void* self, float scale, unsigned char a, CPed* ped, CVector* pos, CVector* normal, int slot);
         HitFn fn = (HitFn)((void**)(*(void***)veh))[0xe0 / 4];
         fn(veh, 1.0f, a, ped, pos, normal, slot);
     }

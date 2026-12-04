@@ -8,28 +8,40 @@ extern "C" {
 // Screen grab -> JPEG (into a memory buffer or a file) and JPEG (memory) -> raster, through jpeg
 // source/destination managers over one 0x32000-byte staging buffer. Placeholder names.
 
-struct CImage_5eb { int field_0; int width; int height; int field_c; int field_10; unsigned char* pixels; };
-struct CRaster_5eb { char field_0[0x23]; unsigned char format; };
-struct CRGBA_5eb { unsigned char r, g, b, a; };
+struct CImage_5eb {
+    int field_0;
+    int width;
+    int height;
+    int field_c;
+    int field_10;
+    unsigned char* pixels;
+};
+struct CRaster_5eb {
+    char field_0[0x23];
+    unsigned char format;
+};
+struct CRGBA_5eb {
+    unsigned char r, g, b, a;
+};
 
-extern JOCTET g_c5db20[0x32000];   // 0xc5db20 staging buffer
-extern char** g_c8fb20;            // 0xc8fb20 memory destination: the caller's buffer
-extern unsigned int g_c8fb24;      // 0xc8fb24 memory destination: its size
-extern unsigned int g_c8fb28;      // 0xc8fb28 memory destination: bytes written
-extern char* g_c339d0;             // 0xc339d0 memory source
-static int g_c5d114;               // 0xc5d114 memory source: read offset
-extern int g_c5d118;               // 0xc5d118 file handle
-extern int* g_c5d110;              // 0xc5d110 raster pixel write pointer
-extern JSAMPLE g_c5d120[];         // 0xc5d120 decoded scanline (RGB_PIXELSIZE 4)
+extern JOCTET g_c5db20[0x32000]; // 0xc5db20 staging buffer
+extern char** g_c8fb20;          // 0xc8fb20 memory destination: the caller's buffer
+extern unsigned int g_c8fb24;    // 0xc8fb24 memory destination: its size
+extern unsigned int g_c8fb28;    // 0xc8fb28 memory destination: bytes written
+extern char* g_c339d0;           // 0xc339d0 memory source
+static int g_c5d114;             // 0xc5d114 memory source: read offset
+extern int g_c5d118;             // 0xc5d118 file handle
+extern int* g_c5d110;            // 0xc5d110 raster pixel write pointer
+extern JSAMPLE g_c5d120[];       // 0xc5d120 decoded scanline (RGB_PIXELSIZE 4)
 
-int FileOpen(const char* name, const char* mode);  // 0x5488a0
-int FileRead(int f, void* buf, int size);          // 0x5488f0
-int FileWrite(int f, const void* buf, int size);    // 0x548910
-bool FileSeek(int f, long offset, int origin);      // 0x548930
-int FileClose(int f);                               // 0x548970
-CImage_5eb* Func_637980(void* camera);                // 0x637980
-int RwImageDestroy(CImage_5eb* image);                   // 0x836f90
-int Func_837f90(CRGBA_5eb* rgba, int format);         // 0x837f90
+int FileOpen(const char* name, const char* mode); // 0x5488a0
+int FileRead(int f, void* buf, int size);         // 0x5488f0
+int FileWrite(int f, const void* buf, int size);  // 0x548910
+bool FileSeek(int f, long offset, int origin);    // 0x548930
+int FileClose(int f);                             // 0x548970
+CImage_5eb* Func_637980(void* camera);            // 0x637980
+int RwImageDestroy(CImage_5eb* image);            // 0x836f90
+int Func_837f90(CRGBA_5eb* rgba, int format);     // 0x837f90
 
 // 0x5ebb90
 void Func_5ebb90(j_decompress_ptr cinfo) {}
@@ -59,7 +71,7 @@ void Func_5ebc30(j_compress_ptr cinfo) {
     int n = cinfo->dest->next_output_byte - g_c5db20;
     if (g_c8fb28 + n < g_c8fb24) {
         memcpy(*g_c8fb20 + g_c8fb28, g_c5db20, n);
-        g_c8fb28 += 0x32000;  // sic: the full buffer size, not n
+        g_c8fb28 += 0x32000; // sic: the full buffer size, not n
     }
 }
 

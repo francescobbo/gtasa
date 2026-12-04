@@ -18,29 +18,29 @@ enum eVehicleAudioEngineState {
 };
 struct tVehicleAudioParams {
     int SpecificVehicleType; // +0x0
-    int BaseVehicleType; // +0x4
-    char IsDistCalculated; // +0x8
+    int BaseVehicleType;     // +0x4
+    char IsDistCalculated;   // +0x8
     char pad_9[3];
-    float DistSq; // +0xc
-    CVehicle* Vehicle; // +0x10
+    float DistSq;                // +0xc
+    CVehicle* Vehicle;           // +0x10
     CTransmission* Transmission; // +0x14
-    int ModelIndexMinusOffset; // +0x18
-    float Speed; // +0x1c
-    short ThisAccel; // +0x20, 0..255
-    short ThisBrake; // +0x22, 0..255
-    float AbsSpeed; // +0x24
-    float ZOverSpeed; // +0x28
-    float SpeedRatio; // +0x2c
-    float* GasPedalAudioRevs; // +0x30
-    float PrevSpeed; // +0x34
-    unsigned char RealGear; // +0x38
-    char IsHandbrakeOn; // +0x39
+    int ModelIndexMinusOffset;   // +0x18
+    float Speed;                 // +0x1c
+    short ThisAccel;             // +0x20, 0..255
+    short ThisBrake;             // +0x22, 0..255
+    float AbsSpeed;              // +0x24
+    float ZOverSpeed;            // +0x28
+    float SpeedRatio;            // +0x2c
+    float* GasPedalAudioRevs;    // +0x30
+    float PrevSpeed;             // +0x34
+    unsigned char RealGear;      // +0x38
+    char IsHandbrakeOn;          // +0x39
     char pad_3a[2];
-    float RealRevsRatio; // +0x3c
-    float WheelSpin; // +0x40
-    short NumGears; // +0x44
-    char NumDriveWheelsOnGround; // +0x46
+    float RealRevsRatio;                  // +0x3c
+    float WheelSpin;                      // +0x40
+    short NumGears;                       // +0x44
+    char NumDriveWheelsOnGround;          // +0x46
     char NumDriveWheelsOnGroundLastFrame; // +0x47
-    int* WheelState; // +0x48
+    int* WheelState;                      // +0x48
 };
 typedef char tVehicleAudioParams_size_check[sizeof(tVehicleAudioParams) == 0x4c || sizeof(void*) != 4 ? 1 : -1];

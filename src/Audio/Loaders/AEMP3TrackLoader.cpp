@@ -10,7 +10,10 @@
 // 0x4eb6a0
 void CAEDataStream::SetTrackHeader(void* header) { m_pTrackHeader = header; }
 // 0x4eb6b0
-void CAEDataStream::SetStartPosition(unsigned position) { m_nStartPosition = position; m_nCurrentPosition = position; }
+void CAEDataStream::SetStartPosition(unsigned position) {
+    m_nStartPosition = position;
+    m_nCurrentPosition = position;
+}
 // 0x4eb6c0
 void CAEDataStream::SetLength(unsigned length) {
     m_nLength = length;
@@ -18,7 +21,11 @@ void CAEDataStream::SetLength(unsigned length) {
 }
 
 // 0x4eb6e0
-CAEMP3TrackLoader::CAEMP3TrackLoader() { m_bInitialised = 0; m_pszDvdDrivePath = 0; field_1c = 0xffffffff; }
+CAEMP3TrackLoader::CAEMP3TrackLoader() {
+    m_bInitialised = 0;
+    m_pszDvdDrivePath = 0;
+    field_1c = 0xffffffff;
+}
 
 // AUDIO\CONFIG\STRMPAKS.DAT: 16-byte stream pack names
 // 0x4eb700

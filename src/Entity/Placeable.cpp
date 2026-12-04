@@ -83,7 +83,7 @@ void CPlaceable::FreeMatrix() {
     LinkAfter_560(l, &gMatrixLinks.freeHead);
 }
 
-extern int g_c015b0_560;              // 0xc015b0
+extern int g_c015b0_560;         // 0xc015b0
 extern CMatrixLink g_c015b8_560; // 0xc015b8
 // ~CPlaceable: the matrix is given back (sic: the pointer is then left at 0xc015b8)
 // 0x5604a0

@@ -23,10 +23,10 @@
 struct CStruct_ca3dc0 {
     HWND hWnd; // +0x0
 };
-extern const char*     gWindowTitle; // 0xca3dac
-extern CStruct_ca3dc0* gApp;    // 0xca3dc0
-void Func_7437b0();  // (unit_73eab0.cpp)
-extern RwCamera* gRwCamera;             // 0xca3da8: main camera
+extern const char* gWindowTitle; // 0xca3dac
+extern CStruct_ca3dc0* gApp;     // 0xca3dc0
+void Func_7437b0();              // (unit_73eab0.cpp)
+extern RwCamera* gRwCamera;      // 0xca3da8: main camera
 // Opens the path for reading with FILE_FLAG_BACKUP_SEMANTICS (works for directories); if that
 // fails, CreateDirectoryA creates it.
 // 0x778f60
@@ -83,12 +83,12 @@ int ShowErrorMessageBox(const char* text) { return MessageBoxA(NULL, text, gWind
 // 0x7791d0
 int ShowWarningMessageBox(const char* text) { return MessageBoxA(NULL, text, gWindowTitle, MB_ICONWARNING | MB_TASKMODAL | MB_TOPMOST); }
 
-int  Func_822b80(void* cam, HWND wnd, int vsync); // 0x822b80 (RenderWare): camera show raster
-extern bool gField_c33984; // 0xc33984: frame limiter / vsync setting?
-extern bool gLoadingInited; // 0xc36428
+int Func_822b80(void* cam, HWND wnd, int vsync); // 0x822b80 (RenderWare): camera show raster
+extern bool gField_c33984;                       // 0xc33984: frame limiter / vsync setting?
+extern bool gLoadingInited;                      // 0xc36428
 
 void* RwCameraBeginUpdate(void* cam); // 0x8229a0 (RenderWare)
-int Func_637a10(int msg, int arg);           // 0x637a10: event dispatcher
+int Func_637a10(int msg, int arg);    // 0x637a10: event dispatcher
 // begins the main camera's update (the argument is unused); on failure sends event 0x26
 // 0x7791f0
 int CameraBeginUpdate_7791f0(void* unused) {
@@ -119,9 +119,9 @@ DWORD GetTimeMsPrecise() {
     return t;
 }
 
-void* Func_82e5a0();                       // 0x82e5a0: RenderWare object (draft, unnamed)
-void* Func_836f30(int w, int h, int bpp);  // 0x836f30: image alloc (draft, unnamed)
-void  Func_836ff0(void* img);              // 0x836ff0 (draft, unnamed)
+void* Func_82e5a0();                      // 0x82e5a0: RenderWare object (draft, unnamed)
+void* Func_836f30(int w, int h, int bpp); // 0x836f30: image alloc (draft, unnamed)
+void Func_836ff0(void* img);              // 0x836ff0 (draft, unnamed)
 
 // Copies the screen-sized surface (32-bit, from 0x82e5a0's raster) into a new image, rotating each
 // pixel's bytes and setting alpha to 0xff. Size is the window client size (0 if no window).
@@ -129,20 +129,20 @@ void  Func_836ff0(void* img);              // 0x836ff0 (draft, unnamed)
 // 0x7792a0
 int LayoutBulkCall_7792a0() {
     void* obj = Func_82e5a0();
-    int size[2];                           // [0] width, [1] height
-    ((int (__stdcall*)(void*, int, int*))(*(void***)obj)[8])(obj, 0, size);
+    int size[2]; // [0] width, [1] height
+    ((int(__stdcall*)(void*, int, int*))(*(void***)obj)[8])(obj, 0, size);
     void* surf = 0;
-    ((int (__stdcall*)(void*, int, int, int, int, void**, int))(*(void***)obj)[36])(obj, size[0], size[1], 0x15, 2, &surf, 0);
-    ((int (__stdcall*)(void*, int, void*))(*(void***)obj)[33])(obj, 0, surf);
+    ((int(__stdcall*)(void*, int, int, int, int, void**, int))(*(void***)obj)[36])(obj, size[0], size[1], 0x15, 2, &surf, 0);
+    ((int(__stdcall*)(void*, int, void*))(*(void***)obj)[33])(obj, 0, surf);
     D3DLOCKED_RECT locked;
     RECT rc;
     if (((int*)gApp)[2] == 0) {
         GetWindowRect(*(HWND*)gApp, &rc);
         size[1] = rc.bottom - rc.top;
         size[0] = rc.right - rc.left;
-        ((int (__stdcall*)(void*, D3DLOCKED_RECT*, RECT*, int))(*(void***)surf)[13])(surf, &locked, &rc, 0x10);
+        ((int(__stdcall*)(void*, D3DLOCKED_RECT*, RECT*, int))(*(void***)surf)[13])(surf, &locked, &rc, 0x10);
     } else {
-        ((int (__stdcall*)(void*, D3DLOCKED_RECT*, RECT*, int))(*(void***)surf)[13])(surf, &locked, 0, 0x10);
+        ((int(__stdcall*)(void*, D3DLOCKED_RECT*, RECT*, int))(*(void***)surf)[13])(surf, &locked, 0, 0x10);
     }
     unsigned char* row = (unsigned char*)locked.pBits;
     void* img = Func_836f30(size[0], size[1], 0x20);
@@ -167,7 +167,9 @@ int LayoutBulkCall_7792a0() {
 // 0x7793d0
 void ShowMouseCursor(BOOL show) { ShowCursor(show); }
 
-struct CVector2_7793e0 { float x, y; };
+struct CVector2_7793e0 {
+    float x, y;
+};
 
 // Puts the mouse cursor at the client position (truncated) and keeps it in the platform state
 // (+0xc, +0x10).
@@ -196,7 +198,7 @@ int Func_779520() { return 1; }
 void Func_779530() { Func_82e480(); }
 
 extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
-void* RwMalloc(int size, int hint); // 0x778660
+void* RwMalloc(int size, int hint);  // 0x778660
 
 // Copy of a path (RenderWare engine strlen/strcpy/strchr table) with every '/' turned into '\\'.
 // Returns the copy, or 0 when RwMalloc fails.
@@ -205,10 +207,10 @@ char* CopyPathWithBackslashes_779460(const char* path) {
     char* p = (char*)RwMalloc((*(int (**)(const char*))&gRwEngineInstance->stringFuncs.vecStrlen)(path) + 1, 0);
     if (p) {
         (*(void (**)(char*, const char*))&gRwEngineInstance->stringFuncs.vecStrcpy)(p, path);
-        char* s = (*(char* (**)(char*, int))&gRwEngineInstance->stringFuncs.vecStrchr)(p, '/');
+        char* s = (*(char* (**)(char*, int)) & gRwEngineInstance->stringFuncs.vecStrchr)(p, '/');
         while (s) {
             *s = '\\';
-            s = (*(char* (**)(char*, int))&gRwEngineInstance->stringFuncs.vecStrchr)(p, '/');
+            s = (*(char* (**)(char*, int)) & gRwEngineInstance->stringFuncs.vecStrchr)(p, '/');
         }
     }
     return p;
@@ -228,8 +230,8 @@ void DebugOutputLine_779540(void* unused, const char* msg) {
     OutputDebugStringA("\n");
 }
 
-extern int         gField_ca3db0;    // 0xca3db0: window width
-extern int         gScreenH;    // 0xca3db4: window height
+extern int gField_ca3db0;            // 0xca3db0: window width
+extern int gScreenH;                 // 0xca3db4: window height
 extern const char* gWindowClassName; // 0x94db28
 
 // The main window: WS_OVERLAPPEDWINDOW sized so the client area is width x height.
@@ -261,7 +263,7 @@ HRESULT GetVideoMemory(DWORD* total, DWORD* avail) {
     return hr;
 }
 
-typedef HRESULT (WINAPI* DirectDrawCreateExFn)(GUID* guid, void** dd, REFIID iid, IUnknown* outer);
+typedef HRESULT(WINAPI* DirectDrawCreateExFn)(GUID* guid, void** dd, REFIID iid, IUnknown* outer);
 
 // DirectX version from what loads: DDRAW.DLL + DirectDrawCreateEx (else 0), D3D8.DLL (else 0x700),
 // dpnhpast.dll (else 0x800), D3D9.DLL (else 0x801), else 0x900. Messages from the strings.
@@ -315,7 +317,7 @@ unsigned GetDirectXVersion() {
 }
 
 void Func_421900(const char* fmt, ...); // 0x421900: empty debug printf
-extern char gCpuVendor[13]; // 0x94db88: CPUID leaf 0 vendor string (ebx, edx, ecx)
+extern char gCpuVendor[13];             // 0x94db88: CPUID leaf 0 vendor string (ebx, edx, ecx)
 
 // CPUID: vendor string and MMX / SSE / 3DNow! flags, only reported through the debug printf.
 // 0x779800
@@ -368,26 +370,28 @@ int HaveSoundCard() {
     return ok;
 }
 
-struct CVideoMode { int width, height, depth, flags, refRate, format; }; // flags & 1: fullscreen (exclusive)
-int  Func_8274a0();                        // 0x8274a0: current subsystem
-int  NumVideoModes();                        // 0x827500: number of video modes
-void Func_827530(CVideoMode* vm, int i);   // 0x827530: video mode info
-void Func_827530(CVideoMode_763d50* vm, int i);    // 0x827530 (RenderWare): video mode info (overload used by 0x779d00)
-extern DWORD gVideoMem;                    // 0xd18ae0: total video memory (0x7795e0)
-extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table: +0xf0 sprintf, +0x138 free)
-extern char** gModeNames;        // 0xd1dc30: per video mode, its "W X H X D" name or NULL if unusable
-extern int    gModeNamesSub;     // 0x94db98: subsystem the list was made for
+struct CVideoMode {
+    int width, height, depth, flags, refRate, format;
+}; // flags & 1: fullscreen (exclusive)
+int Func_8274a0();                                // 0x8274a0: current subsystem
+int NumVideoModes();                              // 0x827500: number of video modes
+void Func_827530(CVideoMode* vm, int i);          // 0x827530: video mode info
+void Func_827530(CVideoMode_763d50* vm, int i);   // 0x827530 (RenderWare): video mode info (overload used by 0x779d00)
+extern DWORD gVideoMem;                           // 0xd18ae0: total video memory (0x7795e0)
+extern RwGlobals* gRwEngineInstance;              // 0xd23664: RenderWare engine instance (function table: +0xf0 sprintf, +0x138 free)
+extern char** gModeNames;                         // 0xd1dc30: per video mode, its "W X H X D" name or NULL if unusable
+extern int gModeNamesSub;                         // 0x94db98: subsystem the list was made for
 void* MemCalloc(size_t n, size_t size, int hint); // 0x7786b0 (below)
 
 // Frees the mode name list.
 // 0x779910
 void Func_779910() {}
 
-void Func_853aab(const char*, ...);        // 0x853aab (printf-style)
-extern float gFloat_8a22e0;                // 0x8a22e0: aspect constant (float; its match also picks "(FULLSCREEN)")
-extern float gFloat_8a1fc8;                // 0x8a1fc8: aspect ratio (float)
-extern float gFloat_8c0088;                // 0x8c0088: aspect ratio (float)
-extern float gFloat_8ad610;                // 0x8ad610: aspect ratio (float)
+void Func_853aab(const char*, ...); // 0x853aab (printf-style)
+extern float gFloat_8a22e0;         // 0x8a22e0: aspect constant (float; its match also picks "(FULLSCREEN)")
+extern float gFloat_8a1fc8;         // 0x8a1fc8: aspect ratio (float)
+extern float gFloat_8c0088;         // 0x8c0088: aspect ratio (float)
+extern float gFloat_8ad610;         // 0x8ad610: aspect ratio (float)
 
 // Adds each video mode that is at least 640x480 with a known aspect to the combo box, with its
 // "W x H x D (FULLSCREEN|WIDESCREEN)" text and the mode index as item data.
@@ -404,7 +408,7 @@ void Func_779990(HWND combo) {
                 char buf[100];
                 const char* suffix = aspect == gFloat_8a22e0 ? "(FULLSCREEN)" : "(WIDESCREEN)";
                 (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(buf, "%lu x %lu x %lu %s",
-                                                                                 vm.width, vm.height, vm.depth, suffix);
+                                                                                                 vm.width, vm.height, vm.depth, suffix);
                 WPARAM idx = SendMessageA(combo, CB_ADDSTRING, 0, (LPARAM)buf);
                 SendMessageA(combo, CB_SETITEMDATA, idx, i);
             }
@@ -454,20 +458,18 @@ char** GetVideoModeNames() {
             continue;
         }
         float aspect = (float)vm.height / vm.width;
-        if (vm.width < 640 || vm.height < 480
-            || (aspect != 0.75f && aspect != 0.6f && aspect != 0.625f && aspect != 0.5625f)) {
+        if (vm.width < 640 || vm.height < 480 || (aspect != 0.75f && aspect != 0.6f && aspect != 0.625f && aspect != 0.5625f)) {
             gModeNames[i] = 0;
             continue;
         }
-        if (!(vm.width == 640 && vm.height == 480)
-            && (gVideoMem >> 6) - vm.depth * vm.width * vm.height / 8 / 64 <= 0xb4000) {
+        if (!(vm.width == 640 && vm.height == 480) && (gVideoMem >> 6) - vm.depth * vm.width * vm.height / 8 / 64 <= 0xb4000) {
             gModeNames[i] = 0;
             continue;
         }
         gModeNames[i] = (char*)MemCalloc(100, 1, 0);
         if (gModeNames[i])
             (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(gModeNames[i], "%lu X %lu X %lu",
-                                                                             vm.width, vm.height, vm.depth);
+                                                                                             vm.width, vm.height, vm.depth);
     }
     return gModeNames;
 }
@@ -476,34 +478,34 @@ char** GetVideoModeNames() {
 // library calls; their shapes match RwEngineGetNumSubSystems / GetSubSystemInfo /
 // GetCurrentSubSystem / SetSubSystem / GetNumVideoModes / GetVideoModeInfo / SetVideoMode
 // (from memory, unverified), so they stay unnamed.
-int  Func_827440();                        // 0x827440: number of subsystems
-void Func_827470(void* info, int i);       // 0x827470: subsystem info (0x50 bytes)
-int  Func_8274d0(int sub);                 // 0x8274d0: select subsystem
-int  Func_827590(int i);                   // 0x827590: set video mode
-void Func_82cd40(int a);                   // 0x82cd40
-void Func_82cdd0(int refRate);             // 0x82cdd0
-int  FindRefreshRate(int w, int h, int depth); // 0x77a130 (below)
+int Func_827440();                                        // 0x827440: number of subsystems
+void Func_827470(void* info, int i);                      // 0x827470: subsystem info (0x50 bytes)
+int Func_8274d0(int sub);                                 // 0x8274d0: select subsystem
+int Func_827590(int i);                                   // 0x827590: set video mode
+void Func_82cd40(int a);                                  // 0x82cd40
+void Func_82cdd0(int refRate);                            // 0x82cdd0
+int FindRefreshRate(int w, int h, int depth);             // 0x77a130 (below)
 INT_PTR CALLBACK Func_779ee0(HWND, UINT, WPARAM, LPARAM); // 0x779ee0: device selection dialog
-extern int  gField_d1dc5c;          // 0xd1dc5c: selection done before
-extern int  gNumSubSystems;         // 0xd1dc50
-extern char gSubSystems[16][0x50];  // 0xd18b20
-extern int  gCurSubSystem;          // 0xd1dc54
-extern unsigned gTsc_d1dc64;        // 0xd1dc64: rdtsc high
-extern unsigned gTsc_d1dc68;        // 0xd1dc68: rdtsc low
-extern int  gField_d1dc78;          // 0xd1dc78: more than one subsystem
-extern int  gVideoMode;             // 0x94db24
-extern int  gField_94db14;          // 0x94db14: insist on 800x600x32 fullscreen
-extern int  gField_c33a0c;          // 0xc33a0c: saved video mode
-extern int  gField_c33a08;          // 0xc33a08
-extern int  gField_c3398c;          // 0xc3398c
-extern int  gField_c339fc;          // 0xc339fc
-extern bool gField_d1dc28;          // 0xd1dc28: 32-bit mode
+extern int gField_d1dc5c;                                 // 0xd1dc5c: selection done before
+extern int gNumSubSystems;                                // 0xd1dc50
+extern char gSubSystems[16][0x50];                        // 0xd18b20
+extern int gCurSubSystem;                                 // 0xd1dc54
+extern unsigned gTsc_d1dc64;                              // 0xd1dc64: rdtsc high
+extern unsigned gTsc_d1dc68;                              // 0xd1dc68: rdtsc low
+extern int gField_d1dc78;                                 // 0xd1dc78: more than one subsystem
+extern int gVideoMode;                                    // 0x94db24
+extern int gField_94db14;                                 // 0x94db14: insist on 800x600x32 fullscreen
+extern int gField_c33a0c;                                 // 0xc33a0c: saved video mode
+extern int gField_c33a08;                                 // 0xc33a08
+extern int gField_c3398c;                                 // 0xc3398c
+extern int gField_c339fc;                                 // 0xc339fc
+extern bool gField_d1dc28;                                // 0xd1dc28: 32-bit mode
 
-extern int gField_94db20; // 0x94db20: window active (set by the window procedure)
-extern int gVideoMode; // 0x94db24: current video mode
-void Func_82ce90(void* p);   // 0x82ce90 (RenderWare)
+extern int gField_94db20;     // 0x94db20: window active (set by the window procedure)
+extern int gVideoMode;        // 0x94db24: current video mode
+void Func_82ce90(void* p);    // 0x82ce90 (RenderWare)
 extern int gField_ca3db0_779; // 0xca3db0
-extern int gScreenH; // 0xca3db4
+extern int gScreenH;          // 0xca3db4
 // 0x779cc0
 void Func_779cc0(void* p) {
     Func_82ce90(p);
@@ -523,12 +525,14 @@ bool Func_779d00() {
 
 // Device selection dialog init (WM_INITDIALOG). Dialog handle in eax. Fills the subsystem combo (1000)
 // and the video mode combo (0x3e9), selects the saved subsystem and mode, focuses the subsystem combo.
-int  Func_827560();                // 0x827560 (RenderWare): current video mode
+int Func_827560(); // 0x827560 (RenderWare): current video mode
 // 0x779d30
 void Func_779d30() {
     HWND hDlg;
+    // clang-format off (no ';': the formatter would join the next line to the instruction)
     __asm mov hDlg, eax
-    HWND cbSub = GetDlgItem(hDlg, 1000);
+                        // clang-format on
+                        HWND cbSub = GetDlgItem(hDlg, 1000);
     HWND cbMode = GetDlgItem(hDlg, 0x3e9);
     for (int i = 0; i < gNumSubSystems; i++) {
         SendMessageA(cbSub, CB_ADDSTRING, 0, (LPARAM)gSubSystems[i]);
@@ -564,7 +568,8 @@ bool IsAppActive() { return gAppActive_d1dc4c != 0; }
 int FindRefreshRate(int w, int h, int depth) {
     IDirect3D9* d3d = Direct3DCreate9(D3D_SDK_VERSION);
     UINT best = 0x7fffffff;
-    D3DFORMAT fmt = depth == 32 ? D3DFMT_X8R8G8B8 : depth == 24 ? D3DFMT_R8G8B8 : D3DFMT_R5G6B5;
+    D3DFORMAT fmt = depth == 32 ? D3DFMT_X8R8G8B8 : depth == 24 ? D3DFMT_R8G8B8
+                                                                : D3DFMT_R5G6B5;
     int n = d3d->GetAdapterModeCount(gCurSubSystem, fmt);
     for (int i = 0; i < n; i++) {
         D3DDISPLAYMODE m;
@@ -710,14 +715,14 @@ char** ParseCommandLine(char* cmd, int* argc) {
     return argv;
 }
 
-void Func_54d6a0(); // 0x54d6a0 (unit_5483f0.cpp)
-void Func_54d6c0(); // 0x54d6c0
-void Func_54d6e0(); // 0x54d6e0
-void Func_54d700(); // 0x54d700
-extern CText gText; // 0x949960
-extern int  gSystemLanguage;   // 0xc339b4: PRIMARYLANGID of the system LCID
-extern int  gKeyboardLanguage; // 0xc339b8: 0 other, 1 French, 2 German, 3 Italian, 4 Spanish
-extern char gLanguage;         // 0xc339bc: same coding, from the user LCID
+void Func_54d6a0();           // 0x54d6a0 (unit_5483f0.cpp)
+void Func_54d6c0();           // 0x54d6c0
+void Func_54d6e0();           // 0x54d6e0
+void Func_54d700();           // 0x54d700
+extern CText gText;           // 0x949960
+extern int gSystemLanguage;   // 0xc339b4: PRIMARYLANGID of the system LCID
+extern int gKeyboardLanguage; // 0xc339b8: 0 other, 1 French, 2 German, 3 Italian, 4 Spanish
+extern char gLanguage;        // 0xc339bc: same coding, from the user LCID
 
 // Language detection from GetSystemDefaultLCID / GetUserDefaultLCID / GetKeyboardLayout (primary
 // language ids 7 German, 0xa Spanish, 0xc French, 0x10 Italian; 9 English as the fallback).
@@ -742,18 +747,18 @@ void DetectLanguage() {
         lang = sub == 3 ? -99 : 9; // sic? sublanguage 3 gives no language
     gSystemLanguage = sys;
     switch (kb) {
-    case 0xc:  gKeyboardLanguage = 1; break;
-    case 7:    gKeyboardLanguage = 2; break;
-    case 0xa:  gKeyboardLanguage = 4; break;
-    case 0x10: gKeyboardLanguage = 3; break;
-    default:   gKeyboardLanguage = 0; break;
+        case 0xc: gKeyboardLanguage = 1; break;
+        case 7: gKeyboardLanguage = 2; break;
+        case 0xa: gKeyboardLanguage = 4; break;
+        case 0x10: gKeyboardLanguage = 3; break;
+        default: gKeyboardLanguage = 0; break;
     }
     switch (lang) {
-    case 0xc:  gLanguage = 1; break;
-    case 7:    gLanguage = 2; break;
-    case 0xa:  gLanguage = 4; break;
-    case 0x10: gLanguage = 3; break;
-    default:   gLanguage = 0; break;
+        case 0xc: gLanguage = 1; break;
+        case 7: gLanguage = 2; break;
+        case 0xa: gLanguage = 4; break;
+        case 0x10: gLanguage = 3; break;
+        default: gLanguage = 0; break;
     }
     gText.Unload(0);
     gText.Load(0);
@@ -787,7 +792,7 @@ void ReleaseMovieObjects() {
 extern float g_94db04; // 0x94db04
 // 0x89d0c0 target: ??__Eg_d187fc@@YAXXZ
 float g_d187fc = g_94db04 * 10.0; // 0xd187fc
-extern float g_94db70; // 0x94db70
+extern float g_94db70;            // 0x94db70
 // 0x89d110 target: ??__Eg_d1dc7c@@YAXXZ
 float g_d1dc7c = g_94db70 * 10.0; // 0xd1dc7c
 
@@ -849,7 +854,7 @@ void Func_779920(int topmost) {
 
 // Object pointer whose vtable slot 10 (+0x28) is called with (obj, 10, &arg); no name yet.
 extern char* gPtr_d1dc38; // 0xd1dc38
-typedef void (__stdcall *Slot10Fn)(void* obj, int msg, int* arg);
+typedef void(__stdcall* Slot10Fn)(void* obj, int msg, int* arg);
 
 // Calls the object's slot 10 with a pointer to the argument until the argument stops changing
 // (the callee can rewrite it).
@@ -930,23 +935,25 @@ int Func_77a9d0() {
 }
 
 // Declarations for 0x779e40 / 0x77a040 (this unit only).
-void Func_779990(HWND combo);      // 0x779990: fills the video mode combo (unit not written yet)
-int  Func_827560();                // 0x827560 (RenderWare): current video mode
-extern int gField_d19020;          // 0xd19020: WinMain state
+void Func_779990(HWND combo); // 0x779990: fills the video mode combo (unit not written yet)
+int Func_827560();            // 0x827560 (RenderWare): current video mode
+extern int gField_d19020;     // 0xd19020: WinMain state
 
 // Interface slots of gMovie_d1dc3c (DirectShow IMediaEventEx layout: GetEvent 0x20, FreeEventParams 0x30,
 // SetNotifyWindow 0x34; the names are by signature, unverified).
-typedef long (__stdcall *MediaGetEventFn)(IUnknown* obj, long* evCode, long* p1, long* p2, long timeout);
-typedef long (__stdcall *MediaFreeParamsFn)(IUnknown* obj, long evCode, long p1, long p2);
-typedef long (__stdcall *MediaSetNotifyFn)(IUnknown* obj, long hwnd, long msg, long instance);
+typedef long(__stdcall* MediaGetEventFn)(IUnknown* obj, long* evCode, long* p1, long* p2, long timeout);
+typedef long(__stdcall* MediaFreeParamsFn)(IUnknown* obj, long evCode, long p1, long p2);
+typedef long(__stdcall* MediaSetNotifyFn)(IUnknown* obj, long hwnd, long msg, long instance);
 
 // Subsystem combo (id 1000) and video mode combo (id 0x3e9) of the device selection dialog.
 // The dialog handle comes in eax (its caller is in another file).
 // 0x779e40
 void Func_779e40() {
     HWND hDlg;
+    // clang-format off (no ';': the formatter would join the next line to the instruction)
     __asm mov hDlg, eax
-    HWND cbSub = GetDlgItem(hDlg, 1000);
+                        // clang-format on
+                        HWND cbSub = GetDlgItem(hDlg, 1000);
     GetDlgItem(hDlg, 0x3e9);
     int sel = (int)SendMessageA(cbSub, CB_GETCURSEL, 0, 0);
     if (sel != gCurSubSystem) {
@@ -1019,8 +1026,8 @@ int Func_77a040() {
         result = ((MediaFreeParamsFn)(*(void***)gMovie_d1dc3c)[12])(gMovie_d1dc3c, evCode, p1, p2);
         if (evCode == 1) {
             switch (gField_d19020) {
-            case 2: gField_d19020 = 3; break;
-            case 4: gField_d19020 = 5; break;
+                case 2: gField_d19020 = 3; break;
+                case 4: gField_d19020 = 5; break;
             }
             ((MediaSetNotifyFn)(*(void***)gMovie_d1dc3c)[13])(gMovie_d1dc3c, 0, 0, 0);
         }
@@ -1030,8 +1037,8 @@ int Func_77a040() {
 }
 
 // Movie video window (gMovie_d1dc40) calls: slot 39 = SetWindowPosition, slot 31 = put_MessageDrain.
-typedef long (__stdcall *MovieSetWindowPositionFn)(IUnknown* obj, long left, long top, long right, long bottom);
-typedef long (__stdcall *MoviePutMessageDrainFn)(IUnknown* obj, long hwnd);
+typedef long(__stdcall* MovieSetWindowPositionFn)(IUnknown* obj, long left, long top, long right, long bottom);
+typedef long(__stdcall* MoviePutMessageDrainFn)(IUnknown* obj, long hwnd);
 extern int gField_d1dc48; // 0xd1dc48: set to 1 once the subsystem event is sent
 
 // 0x77a490

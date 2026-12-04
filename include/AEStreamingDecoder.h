@@ -5,17 +5,20 @@
 
 class CAEStreamingDecoder {
 public:
-    CAEStreamingDecoder(CAEDataStream* stream);            // 0x4fe340 (other unit)
-    virtual bool     Initialise() = 0;                      // slot 0
+    CAEStreamingDecoder(CAEDataStream* stream);                // 0x4fe340 (other unit)
+    virtual bool Initialise() = 0;                             // slot 0
     virtual unsigned FillBuffer(void* buf, unsigned size) = 0; // slot 1
-    virtual int      GetStreamLengthMs() = 0;               // slot 2
-    virtual int      GetStreamPlayTimeMs() = 0;             // slot 3
-    virtual void     SetCursor(unsigned ms) = 0;            // slot 4
-    virtual int      GetSampleRate() = 0;                   // slot 5
-    virtual ~CAEStreamingDecoder();                         // slot 6, 0x4fe370 (other unit)
-    virtual int      GetStreamID() = 0;                     // slot 7
+    virtual int GetStreamLengthMs() = 0;                       // slot 2
+    virtual int GetStreamPlayTimeMs() = 0;                     // slot 3
+    virtual void SetCursor(unsigned ms) = 0;                   // slot 4
+    virtual int GetSampleRate() = 0;                           // slot 5
+    virtual ~CAEStreamingDecoder();                            // slot 6, 0x4fe370 (other unit)
+    virtual int GetStreamID() = 0;                             // slot 7
     // slot 8, 0x4f2a70: inline, emitted in AEQTDecoder.cpp (first user in link order)
-    virtual void*    GetTrackHeader() { if (m_dataStream) return m_dataStream->GetTrackHeader(); return 0; }
+    virtual void* GetTrackHeader() {
+        if (m_dataStream) return m_dataStream->GetTrackHeader();
+        return 0;
+    }
 
     CAEDataStream* m_dataStream; // +0x4
 };

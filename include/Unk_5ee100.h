@@ -2,9 +2,9 @@
 // The gang war state as saved (0x58 bytes; save block "GANGWARS", 0x5f1250 / 0x5efb30). Name unknown.
 class CUnk_5ee100 {
 public:
-    void Func_5ee100(); // 0x5ee100 from the globals at 0x9e25e4..0x9e265c
-    void Func_5ee220(); // 0x5ee220 into them
-    unsigned char field_0;  // +0x0 0x9e2630
+    void Func_5ee100();    // 0x5ee100 from the globals at 0x9e25e4..0x9e265c
+    void Func_5ee220();    // 0x5ee220 into them
+    unsigned char field_0; // +0x0 0x9e2630
     char pad_1[3];
     int field_4;            // +0x4 0x9e2604
     int field_8;            // +0x8 0x9e2600
@@ -14,7 +14,7 @@ public:
     int field_48;           // +0x48 0x9e2638
     unsigned char field_4c; // +0x4c 0x9e2632
     char pad_4d[3];
-    int field_50;           // +0x50 0x9e263c
-    int field_54;           // +0x54 0x9e2620
+    int field_50; // +0x50 0x9e263c
+    int field_54; // +0x54 0x9e2620
 };
 typedef char CUnk_5ee100_size_check[sizeof(CUnk_5ee100) == 0x58 || sizeof(void*) != 4 ? 1 : -1];

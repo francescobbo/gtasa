@@ -5,9 +5,9 @@ class CEvent;
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CEventHandler {
 public:
-    CEvent* Func_4c1cf0(); // 0x4c1cf0  (from unit_623985.cpp)
+    CEvent* Func_4c1cf0();       // 0x4c1cf0  (from unit_623985.cpp)
     void Func_612ef0(CEvent* e); // 0x612ef0  (from CEventGroup.cpp)
-    void Flush_4cd400(); // 0x4cd400  (from unit_61bb76.cpp)
-    void HandleEvents(); // 0x4cdf00  (from unit_61bb76.cpp)
-    void Construct(void* ped); // 0x4cde70  (from unit_622500.cpp)
+    void Flush_4cd400();         // 0x4cd400  (from unit_61bb76.cpp)
+    void HandleEvents();         // 0x4cdf00  (from unit_61bb76.cpp)
+    void Construct(void* ped);   // 0x4cde70  (from unit_622500.cpp)
 };

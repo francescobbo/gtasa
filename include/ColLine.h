@@ -5,9 +5,9 @@
 class CColLine {
 public:
     CColLine(const CVector& start, const CVector& end); // 0x4100f0
-    CVector start; // +0x0
+    CVector start;                                      // +0x0
     float pad_c;
-    CVector end;   // +0x10
+    CVector end; // +0x10
     float pad_1c;
 };
 typedef char CColLine_size_check[sizeof(CColLine) == 0x20 || sizeof(void*) != 4 ? 1 : -1];

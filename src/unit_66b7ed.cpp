@@ -7,8 +7,8 @@ public:
     char pad_0[0x8];
     char field_8; // +0x8
     char pad_9[0x3];
-    CUnk_66b7ed* field_c; // +0xc
-    float field_10; // +0x10
+    CUnk_66b7ed* field_c;  // +0xc
+    float field_10;        // +0x10
     CUnk_66b7ed* field_14; // +0x14
     char pad_18[0x8];
     float field_20; // +0x20

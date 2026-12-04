@@ -4,14 +4,14 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CGarage {
 public:
-    float field_0[15];          // +0x0 base, z, edge directions, top z, edge lengths, bounds (see CGarage_44b)
-    int field_3c;               // +0x3c
-    int field_40;               // +0x40 (cleared on load, 0x5eee30)
-    char m_name[8];             // +0x44
-    unsigned char m_type;       // +0x4c
-    unsigned char field_4d;     // +0x4d
-    unsigned char field_4e;     // +0x4e
-    unsigned char field_4f;     // +0x4f
-    char pad_50[0x88];          // +0x50 door audio (0x4e7150)
+    float field_0[15];      // +0x0 base, z, edge directions, top z, edge lengths, bounds (see CGarage_44b)
+    int field_3c;           // +0x3c
+    int field_40;           // +0x40 (cleared on load, 0x5eee30)
+    char m_name[8];         // +0x44
+    unsigned char m_type;   // +0x4c
+    unsigned char field_4d; // +0x4d
+    unsigned char field_4e; // +0x4e
+    unsigned char field_4f; // +0x4f
+    char pad_50[0x88];      // +0x50 door audio (0x4e7150)
 };
 typedef char CGarage_size_check[sizeof(CGarage) == 0xd8 || sizeof(void*) != 4 ? 1 : -1];

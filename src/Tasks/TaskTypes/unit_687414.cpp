@@ -4,8 +4,8 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 extern float gGangFollowerOffsets[][2]; // 0xca6da0 follower offsets on foot
-extern float gGangOffsets_ca6de0[][2]; // 0xca6de0 follower offsets, leader in a vehicle
-extern float g_8ba984; // 0x8ba984
+extern float gGangOffsets_ca6de0[][2];  // 0xca6de0 follower offsets, leader in a vehicle
+extern float g_8ba984;                  // 0x8ba984
 
 class CUnk_687414 { // placeholder: class unknown (row 0x687414)
 public:
@@ -75,19 +75,19 @@ void CUnk_687414::Func_6875e0(CPed* ped) {
 // 0x687620
 float Func_687620(int a0) {
     switch (a0) {
-    case 4:
-        return 1.0f;
-    case 6:
-        return 2.0f;
-    case 7:
-        return 3.0f;
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 5:
-    default:
-        return 0.0f;
+        case 4:
+            return 1.0f;
+        case 6:
+            return 2.0f;
+        case 7:
+            return 3.0f;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 5:
+        default:
+            return 0.0f;
     }
 }
 
@@ -96,26 +96,30 @@ struct CWalkAssoc_687670 {
     virtual ~CWalkAssoc_687670();
     void SetCurrentTime(float t); // 0x4d8c70
     char pad_4[0x14];
-    float field_18;               // +0x18 blend amount
-    float field_1c;               // +0x1c blend delta
+    float field_18; // +0x18 blend amount
+    float field_1c; // +0x1c blend delta
     char pad_20[4];
-    float field_24;               // +0x24 speed
+    float field_24; // +0x24 speed
     char pad_28[6];
-    unsigned short field_2e;      // +0x2e flags
+    unsigned short field_2e; // +0x2e flags
 };
-struct CFacialView_687670 { void Func_6c06f0(float a, float b); }; // 0x6c06f0
-struct CIntelView_687670 { CFacialView_687670* Func_61d440(char a); }; // 0x61d440
-CWalkAssoc_687670* GetAnimById_687670(void* clump, int id);               // 0x4e07c0
+struct CFacialView_687670 {
+    void Func_6c06f0(float a, float b);
+}; // 0x6c06f0
+struct CIntelView_687670 {
+    CFacialView_687670* Func_61d440(char a);
+}; // 0x61d440
+CWalkAssoc_687670* GetAnimById_687670(void* clump, int id);                         // 0x4e07c0
 CWalkAssoc_687670* BlendInAnim_687670(void* clump, int group, int id, float delta); // 0x4de870
-CWalkAssoc_687670* AddAnim_687670(void* clump, int group, int id);        // 0x4ddc10
-extern float g_8a24b8; // 0x8a24b8 4.0f
-extern float g_8a2590; // 0x8a2590
-extern float g_8a1f38; // 0x8a1f38 2.0
-extern float g_8a1d44; // 0x8a1d44 3.0f
-extern double g_8a1dd0; // 0x8a1dd0 0.5
-extern double g_8a1f70; // 0x8a1f70 2.0
-extern double g_8a1dc0; // 0x8a1dc0 1.0
-extern double g_8a2220; // 0x8a2220 3.0
+CWalkAssoc_687670* AddAnim_687670(void* clump, int group, int id);                  // 0x4ddc10
+extern float g_8a24b8;                                                              // 0x8a24b8 4.0f
+extern float g_8a2590;                                                              // 0x8a2590
+extern float g_8a1f38;                                                              // 0x8a1f38 2.0
+extern float g_8a1d44;                                                              // 0x8a1d44 3.0f
+extern double g_8a1dd0;                                                             // 0x8a1dd0 0.5
+extern double g_8a1f70;                                                             // 0x8a1f70 2.0
+extern double g_8a1dc0;                                                             // 0x8a1dc0 1.0
+extern double g_8a2220;                                                             // 0x8a2220 3.0
 
 // not original source: forces the argument through a float temp as the original does (see AngleArg_679)
 inline float Arg_687670(float a) { return a; }
@@ -234,10 +238,10 @@ public:
     void Func_687a90(float param_2, float param_3, float param_4);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xc];
-    float field_c;        // +0xc
-    float field_10;       // +0x10
-    float field_14;       // +0x14
-    float field_18;       // +0x18
+    float field_c;          // +0xc
+    float field_10;         // +0x10
+    float field_14;         // +0x14
+    float field_18;         // +0x18
     unsigned char field_1c; // +0x1c
 };
 
@@ -245,12 +249,13 @@ public:
 void CBulkView_687414::Func_687a90(float param_2, float param_3, float param_4) {
     int param_1 = (intptr_t)this;
     if ((((param_2 != this->field_c) || (param_3 != this->field_10)) ||
-        (param_4 != this->field_14)) || (this->field_18 != gDraft_8badf0)) {
-      this->field_18 = gDraft_8badf0;
-      this->field_c = param_2;
-      this->field_10 = param_3;
-      this->field_14 = param_4;
-      this->field_1c = this->field_1c & 0xf0 | 0x20;
+         (param_4 != this->field_14)) ||
+        (this->field_18 != gDraft_8badf0)) {
+        this->field_18 = gDraft_8badf0;
+        this->field_c = param_2;
+        this->field_10 = param_3;
+        this->field_14 = param_4;
+        this->field_1c = this->field_1c & 0xf0 | 0x20;
     }
     return;
 }

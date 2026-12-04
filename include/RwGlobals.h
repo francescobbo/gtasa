@@ -14,9 +14,14 @@ typedef unsigned int RwUInt32;
 typedef unsigned short RwUInt16;
 typedef float RwReal;
 
-struct RwLLLink { RwLLLink* next; RwLLLink* prev; };   // RW SDK
-struct RwLinkList { RwLLLink link; };                  // RW SDK
-struct RwMetrics;                                      // RW SDK, only used by pointer
+struct RwLLLink {
+    RwLLLink* next;
+    RwLLLink* prev;
+}; // RW SDK
+struct RwLinkList {
+    RwLLLink link;
+}; // RW SDK
+struct RwMetrics; // RW SDK, only used by pointer
 
 typedef RwBool (*RwStandardFunc)(void* pOut, void* pInOut, RwInt32 nI);
 typedef RwBool (*RwSystemFunc)(RwInt32 request, void* pOut, void* pInOut, RwInt32 numIn);
@@ -25,40 +30,40 @@ typedef RwBool (*RwRenderStateGetFunction)(int nState, void* pParam);
 
 // the display device: gamma, system handler, Z range, the render-state functions and the Im2D / Im3D renderers
 struct RwDevice {
-    RwReal gammaCorrection;                   // +0x0
-    RwSystemFunc fpSystem;                    // +0x4
-    RwReal zBufferNear;                       // +0x8
-    RwReal zBufferFar;                        // +0xc
+    RwReal gammaCorrection;                    // +0x0
+    RwSystemFunc fpSystem;                     // +0x4
+    RwReal zBufferNear;                        // +0x8
+    RwReal zBufferFar;                         // +0xc
     RwRenderStateSetFunction fpRenderStateSet; // +0x10
     RwRenderStateGetFunction fpRenderStateGet; // +0x14
-    void* fpIm2DRenderLine;                   // +0x18
-    void* fpIm2DRenderTriangle;               // +0x1c
-    void* fpIm2DRenderPrimitive;              // +0x20
-    void* fpIm2DRenderIndexedPrimitive;       // +0x24
-    void* fpIm3DRenderLine;                   // +0x28
-    void* fpIm3DRenderTriangle;               // +0x2c
-    void* fpIm3DRenderPrimitive;              // +0x30
-    void* fpIm3DRenderIndexedPrimitive;       // +0x34
+    void* fpIm2DRenderLine;                    // +0x18
+    void* fpIm2DRenderTriangle;                // +0x1c
+    void* fpIm2DRenderPrimitive;               // +0x20
+    void* fpIm2DRenderIndexedPrimitive;        // +0x24
+    void* fpIm3DRenderLine;                    // +0x28
+    void* fpIm3DRenderTriangle;                // +0x2c
+    void* fpIm3DRenderPrimitive;               // +0x30
+    void* fpIm3DRenderIndexedPrimitive;        // +0x34
 };
 
 struct RwStringFunctions {
-    void* vecSprintf;                         // +0x0
-    void* vecVsprintf;                        // +0x4
-    void* vecStrcpy;                          // +0x8
-    void* vecStrncpy;                         // +0xc
-    void* vecStrcat;                          // +0x10
-    void* vecStrncat;                         // +0x14
-    void* vecStrrchr;                         // +0x18
-    void* vecStrchr;                          // +0x1c
-    void* vecStrstr;                          // +0x20
-    void* vecStrcmp;                          // +0x24
-    void* vecStrncmp;                         // +0x28
-    void* vecStricmp;                         // +0x2c
-    void* vecStrlen;                          // +0x30
-    void* vecStrupr;                          // +0x34
-    void* vecStrlwr;                          // +0x38
-    void* vecStrtok;                          // +0x3c
-    void* vecSscanf;                          // +0x40
+    void* vecSprintf;  // +0x0
+    void* vecVsprintf; // +0x4
+    void* vecStrcpy;   // +0x8
+    void* vecStrncpy;  // +0xc
+    void* vecStrcat;   // +0x10
+    void* vecStrncat;  // +0x14
+    void* vecStrrchr;  // +0x18
+    void* vecStrchr;   // +0x1c
+    void* vecStrstr;   // +0x20
+    void* vecStrcmp;   // +0x24
+    void* vecStrncmp;  // +0x28
+    void* vecStricmp;  // +0x2c
+    void* vecStrlen;   // +0x30
+    void* vecStrupr;   // +0x34
+    void* vecStrlwr;   // +0x38
+    void* vecStrtok;   // +0x3c
+    void* vecSscanf;   // +0x40
 };
 
 struct RwMemoryFunctions {
@@ -69,21 +74,21 @@ struct RwMemoryFunctions {
 };
 
 struct RwGlobals {
-    void* curCamera;                          // +0x0 current camera (an RwCamera*)
-    void* curWorld;                           // +0x4 current world
-    RwUInt16 renderFrame;                     // +0x8 camera display count
-    RwUInt16 lightFrame;                      // +0xa
-    RwUInt16 pad[2];                          // +0xc
-    RwDevice dOpenDevice;                     // +0x10
-    RwStandardFunc stdFunc[40];               // +0x48 (the SDK header says 29: this exe needs 40)
-    RwLinkList dirtyFrameList;                // +0xe8
-    RwStringFunctions stringFuncs;            // +0xf0
-    RwMemoryFunctions memoryFuncs;            // +0x134
+    void* curCamera;                                  // +0x0 current camera (an RwCamera*)
+    void* curWorld;                                   // +0x4 current world
+    RwUInt16 renderFrame;                             // +0x8 camera display count
+    RwUInt16 lightFrame;                              // +0xa
+    RwUInt16 pad[2];                                  // +0xc
+    RwDevice dOpenDevice;                             // +0x10
+    RwStandardFunc stdFunc[40];                       // +0x48 (the SDK header says 29: this exe needs 40)
+    RwLinkList dirtyFrameList;                        // +0xe8
+    RwStringFunctions stringFuncs;                    // +0xf0
+    RwMemoryFunctions memoryFuncs;                    // +0x134
     void* (*memoryAlloc)(size_t size, RwUInt32 hint); // +0x144
-    void (*memoryFree)(void* mem);            // +0x148 (a RwMemoryFreeFn)
-    RwMetrics* metrics;                       // +0x14c
-    int engineStatus;                         // +0x150 RwEngineStatus
-    RwUInt32 resArenaInitSize;                // +0x154
+    void (*memoryFree)(void* mem);                    // +0x148 (a RwMemoryFreeFn)
+    RwMetrics* metrics;                               // +0x14c
+    int engineStatus;                                 // +0x150 RwEngineStatus
+    RwUInt32 resArenaInitSize;                        // +0x154
 };
 typedef char RwGlobals_size_check[sizeof(RwGlobals) == 0x158 || sizeof(void*) != 4 ? 1 : -1];
 typedef char RwGlobals_off_device[offsetof(RwGlobals, dOpenDevice.fpRenderStateSet) == 0x20 || sizeof(void*) != 4 ? 1 : -1];

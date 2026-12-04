@@ -34,9 +34,9 @@ static inline float GetSoundChannelFrequency(CAESound* s) {
     float f = s->m_ListenerSpeed;
     if (!((unsigned char&)s->m_Flags & 1))
         f = GetDopplerRelativeFrequency(s->m_PrevCamDist, s->m_CurrCamDist, (unsigned&)s->m_PrevTimeUpdateMs, (unsigned&)s->m_CurrTimeUpdateMs,
-                             s->m_Doppler) * f;
-    float slow = (!((unsigned char&)s->m_Flags & 0x10) && IsSlowMotionActive()
-                  && *(short*)(gCams + gActiveCam * 0x238) != 0x2e)
+                                        s->m_Doppler) *
+            f;
+    float slow = (!((unsigned char&)s->m_Flags & 0x10) && IsSlowMotionActive() && *(short*)(gCams + gActiveCam * 0x238) != 0x2e)
                      ? gSlowMotionFrequencyScale
                      : 1.0f;
     return slow * f;
@@ -52,7 +52,6 @@ static inline void GetSoundChannelPosition(CAESound* s, CVector* v) {
 CAESoundChannelSlot::~CAESoundChannelSlot() {}
 
 // 0x4fb2e0 target: ??_ECAESoundChannelSlot@@QAEPAXI@Z
-
 
 // 0x4fb340
 void CAESoundManager::Reset() {
@@ -244,7 +243,9 @@ void CAESoundManager::CancelSoundsOwnedByAudioEntity(void* owner, bool stopNow) 
 // 0x4fbf30
 void CAESoundManager::Service() {
     CVector v;
-    v.x = 1.0f; v.y = 0.0f; v.z = 0.0f;
+    v.x = 1.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
     unsigned short& numCh = m_nNumAllocatedPhysicalChannels;
     short bank = m_nAudioHardwareHandle;
     short* chanSound = m_pPhysicallyPlayingSoundList;
@@ -415,7 +416,7 @@ void CAESoundManager::Service() {
             hw |= ((f >> 12) & 1) << 8;
             hw |= ((f & 1) && (f & 0x10) ? 1u : 0u) << 9;
             AEAudioHardware.PlaySound((unsigned short&)m_nAudioHardwareHandle, ch, (unsigned short&)s->m_SoundId, (unsigned short&)s->m_BankSlotId,
-                                        s->m_PlayTime, hw, s->m_Speed);
+                                      s->m_PlayTime, hw, s->m_Speed);
             AEAudioHardware.SetChannelVolume((unsigned short&)m_nAudioHardwareHandle, ch, s->m_ListenerVolume, 0);
             GetSoundChannelPosition(s, &v);
             AEAudioHardware.SetChannelPosition((unsigned short&)m_nAudioHardwareHandle, ch, &v, 0);

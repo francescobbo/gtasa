@@ -67,34 +67,34 @@ CTask* CTaskComplexExtinguishFires::Clone() { return new CTaskComplexExtinguishF
 #include "Unk_548b80.h"
 #include "Weapon.h"
 #include <stdlib.h>
-extern int gTimeMs;      // 0xc0fd74
-extern CIkMgr gIkMgr;    // 0xca21e0
-extern CUnk_bff250 g_bff250; // 0xbff250 the fires
-extern double g_8a1f70;  // 0x8a1f70 2.0
-extern float g_8a1e20;   // 0x8a1e20 0.5
-extern float g_8a23c4;   // 0x8a23c4 0.2
-extern float g_8a251c;   // 0x8a251c 8.0
-extern float g_8a1f3c;   // 0x8a1f3c 0.25
-extern float g_8a24b8;   // 0x8a24b8 4.0
-extern float g_8badf0;   // 0x8badf0
-extern float g_8badf4;   // 0x8badf4 0.5
-extern float g_8badf8;   // 0x8badf8 0.2
-extern float g_8badfc;   // 0x8badfc 0.5
-extern float g_8bae00;   // 0x8bae00 2.0
-extern float g_8b762c;   // 0x8b762c 20.0
-extern float g_8a1dcc;   // 0x8a1dcc 1.0
-extern float g_8a2000;   // 0x8a2000 1.5
-extern float g_9484d0;   // 0x9484d0 60.0
-extern float g_9484d4;   // 0x9484d4 1.0
-extern int g_8ba7a4;     // 0x8ba7a4 1000000
-extern int g_8ba7a8;     // 0x8ba7a8 1000
-extern double g_8a1cf8;  // 0x8a1cf8 1/32768
-extern double g_8b8ee0;  // 0x8b8ee0 -2000.0
-int RandomRange(int lo, int hi); // 0x407320
+extern int gTimeMs;                                                               // 0xc0fd74
+extern CIkMgr gIkMgr;                                                             // 0xca21e0
+extern CUnk_bff250 g_bff250;                                                      // 0xbff250 the fires
+extern double g_8a1f70;                                                           // 0x8a1f70 2.0
+extern float g_8a1e20;                                                            // 0x8a1e20 0.5
+extern float g_8a23c4;                                                            // 0x8a23c4 0.2
+extern float g_8a251c;                                                            // 0x8a251c 8.0
+extern float g_8a1f3c;                                                            // 0x8a1f3c 0.25
+extern float g_8a24b8;                                                            // 0x8a24b8 4.0
+extern float g_8badf0;                                                            // 0x8badf0
+extern float g_8badf4;                                                            // 0x8badf4 0.5
+extern float g_8badf8;                                                            // 0x8badf8 0.2
+extern float g_8badfc;                                                            // 0x8badfc 0.5
+extern float g_8bae00;                                                            // 0x8bae00 2.0
+extern float g_8b762c;                                                            // 0x8b762c 20.0
+extern float g_8a1dcc;                                                            // 0x8a1dcc 1.0
+extern float g_8a2000;                                                            // 0x8a2000 1.5
+extern float g_9484d0;                                                            // 0x9484d0 60.0
+extern float g_9484d4;                                                            // 0x9484d4 1.0
+extern int g_8ba7a4;                                                              // 0x8ba7a4 1000000
+extern int g_8ba7a8;                                                              // 0x8ba7a8 1000
+extern double g_8a1cf8;                                                           // 0x8a1cf8 1/32768
+extern double g_8b8ee0;                                                           // 0x8b8ee0 -2000.0
+int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a); // 0x54ca40
-unsigned char Func_54cd90(float dx, float dy); // 0x54cd90 a direction (0..7) for a vector
-CUnk_549a70* __stdcall Func_6c6530(CPed* ped); // 0x6c6530
+float LimitAngle(float a);                                                        // 0x54ca40
+unsigned char Func_54cd90(float dx, float dy);                                    // 0x54cd90 a direction (0..7) for a vector
+CUnk_549a70* __stdcall Func_6c6530(CPed* ped);                                    // 0x6c6530
 
 static inline CVector* Pos_6c5ce0(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 

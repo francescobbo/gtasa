@@ -20,7 +20,7 @@
 // the menu volume settings (0..64) to the hardware's scaling factors
 #define VOLUME_SCALE (1.0 / 64)
 
-extern "C" int __cdecl atexit(void (__cdecl*)(void));
+extern "C" int __cdecl atexit(void(__cdecl*)(void));
 
 // 0x512b00 target: ??1CAEFrontendAudioEntity@@QAE@XZ
 
@@ -206,10 +206,16 @@ void CAudioEngine::PlayPreloadedBeatTrack(char a) {
 void CAudioEngine::StopBeatTrack() { StopCutsceneTrack(1); }
 
 // 0x513350
-int* CAudioEngine::GetBeatInfo() { AEAudioHardware.GetBeatInfo(&field_8); return &field_8; }
+int* CAudioEngine::GetBeatInfo() {
+    AEAudioHardware.GetBeatInfo(&field_8);
+    return &field_8;
+}
 
 // 0x513370
-char CAudioEngine::IsBeatInfoPresent() { AEAudioHardware.GetBeatInfo(&field_8); return field_a8 != 0; }
+char CAudioEngine::IsBeatInfoPresent() {
+    AEAudioHardware.GetBeatInfo(&field_8);
+    return field_a8 != 0;
+}
 
 // 0x513390
 void CAudioEngine::PauseBeatTrack(unsigned char a) { AECutsceneTrackManager.PauseTrack(a); }

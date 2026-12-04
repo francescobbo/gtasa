@@ -473,7 +473,7 @@ void CAEAudioHardware::RescaleChannelVolumes() {
         float k = (flags[i] & 2) ? maxAmplitude : duckingScale;
         gains[i] = gains[i] * k;
         float masterScale = (flags[i] & 0x10) ? m_fMusicFaderScalingFactor * m_fMusicMasterScalingFactor
-                                    : m_fEffectsFaderScalingFactor * m_fEffectsMasterScalingFactor;
+                                              : m_fEffectsFaderScalingFactor * m_fEffectsMasterScalingFactor;
         gains[i] = masterScale * gains[i];
         float groupScale = (flags[i] & 0x20) ? m_fNonStreamFaderScalingFactor : m_fStreamFaderScalingFactor;
         gains[i] = groupScale * gains[i];
@@ -725,7 +725,9 @@ void CAEAudioHardware::ResumeAllSounds() {
 extern "C" HRESULT WINAPI EAXDirectSoundCreate8(LPCGUID guid, LPDIRECTSOUND8* ds, LPUNKNOWN outer); // 0x852be0: EAX.DLL #6
 
 // Only the first field of the platform state is needed here.
-struct tAudioWindowState { HWND window; };
+struct tAudioWindowState {
+    HWND window;
+};
 extern tAudioWindowState* gAudioWindowState; // 0xca3dc0
 
 // 0x4e3bb0
@@ -1123,31 +1125,31 @@ void CAECollisionAudioEntity::ReportGlassCollisionEvent(int ev, CVector* pos, in
     float speed = 1.0f;
     short sfx;
     switch (ev) {
-    case 0x7b:
-        sfx = 0x33;
-        break;
-    case 0x7c:
-        sfx = 0x44;
-        break;
-    case 0x7d:
-        sfx = 0x38;
-        speed = 0.75f;
-        break;
-    case 0x7e:
-        sfx = 0x38;
-        break;
-    case 0x7f:
-        sfx = RandomTrackIndex(15, 18);
-        break;
-    case 0x80:
-        sfx = RandomTrackIndex(15, 18);
-        speed = 0.56f;
-        break;
-    default:
-        return;
+        case 0x7b:
+            sfx = 0x33;
+            break;
+        case 0x7c:
+            sfx = 0x44;
+            break;
+        case 0x7d:
+            sfx = 0x38;
+            speed = 0.75f;
+            break;
+        case 0x7e:
+            sfx = 0x38;
+            break;
+        case 0x7f:
+            sfx = RandomTrackIndex(15, 18);
+            break;
+        case 0x80:
+            sfx = RandomTrackIndex(15, 18);
+            speed = 0.56f;
+            break;
+        default:
+            return;
     }
     m_Sound.Initialise(2, sfx, this, *pos, (float)gFrontendVolumes[ev], 1.5f, speed, 1.0f,
-                               false, 0, 0.0f, 0);
+                       false, 0, 0.0f, 0);
     if (time) {
         m_Sound.m_Speed = 0.0f;
         m_Sound.m_ClientVariable = (float)(gAudioTimeMs + time);

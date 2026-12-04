@@ -10,43 +10,50 @@
 #include "Unk_4437ab.h"
 
 struct CPtrList_443 {
-    struct Node { char* item; Node* next; };
+    struct Node {
+        char* item;
+        Node* next;
+    };
     Node* head;
     CPtrList_443() : head(0) {}
     ~CPtrList_443() { Flush(); }
     void Flush(); // 0x567ec0
 };
-struct CRect_443 { float left, top, right, bottom; };
-struct CVector2D_443 { float x, y; };
+struct CRect_443 {
+    float left, top, right, bottom;
+};
+struct CVector2D_443 {
+    float x, y;
+};
 struct CQuadTree_443 {
-    void GetAllMatching(CRect_443* r, CPtrList_443* out);     // 0x5683c0
+    void GetAllMatching(CRect_443* r, CPtrList_443* out);          // 0x5683c0
     void GetAllMatchingPoint(CVector2D_443* p, CPtrList_443* out); // 0x568440
 };
-extern CQuadTree_443* gEntryExitTree; // 0x9e22a8
-extern int   g_9e22a4;  // 0x9e22a4
-extern char* gEntryExitActive_9e22ac; // 0x9e22ac (the entry exit being used)
-extern char  g_bd6f3e;   // 0xbd6f3e
-extern char  g_abaa48;   // 0xabaa48
-extern char  g_9e2212;   // 0x9e2212
-extern char  g_bfcdb8;   // 0xbfcdb8
-extern int   gCurrArea;  // 0xbffbe4
-extern char* gCamMatrix; // 0xbfc45c
-extern CVector gCamPos;  // 0xbfc44c
-extern float gCamFront_bfcdcc, gCamFrontY; // 0xbfcdcc, 0xbfcdd0
-extern char  gCamMat[], gCamMatrix2[]; // 0xbfce94, 0xbfcedc
-extern CCamera gCamera; // 0xbfc448
-char* GetPad(int i);         // 0x550530
-int  Func_444000();         // 0x444000
-bool  GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
-void  PlaceMarkerCone(char* id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
-                          unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
-char* FindPlayerPed(int player); // 0x560ee0
-extern int* g_9e22b0; // 0x9e22b0
-extern int g_9e22a0; // 0x9e22a0
-void operator_delete_arr_443(void* p); // 0x8533b5
-void operator_delete_443(void* p); // 0x8534bd
-void Func_441cc0(char flag); // 0x441cc0
-void Func_441810(); // 0x441810
+extern CQuadTree_443* gEntryExitTree;                        // 0x9e22a8
+extern int g_9e22a4;                                         // 0x9e22a4
+extern char* gEntryExitActive_9e22ac;                        // 0x9e22ac (the entry exit being used)
+extern char g_bd6f3e;                                        // 0xbd6f3e
+extern char g_abaa48;                                        // 0xabaa48
+extern char g_9e2212;                                        // 0x9e2212
+extern char g_bfcdb8;                                        // 0xbfcdb8
+extern int gCurrArea;                                        // 0xbffbe4
+extern char* gCamMatrix;                                     // 0xbfc45c
+extern CVector gCamPos;                                      // 0xbfc44c
+extern float gCamFront_bfcdcc, gCamFrontY;                   // 0xbfcdcc, 0xbfcdd0
+extern char gCamMat[], gCamMatrix2[];                        // 0xbfce94, 0xbfcedc
+extern CCamera gCamera;                                      // 0xbfc448
+char* GetPad(int i);                                         // 0x550530
+int Func_444000();                                           // 0x444000
+bool GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
+void PlaceMarkerCone(char* id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
+                     unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
+char* FindPlayerPed(int player);                                                                 // 0x560ee0
+extern int* g_9e22b0;                                                                            // 0x9e22b0
+extern int g_9e22a0;                                                                             // 0x9e22a0
+void operator_delete_arr_443(void* p);                                                           // 0x8533b5
+void operator_delete_443(void* p);                                                               // 0x8534bd
+void Func_441cc0(char flag);                                                                     // 0x441cc0
+void Func_441810();                                                                              // 0x441810
 
 #include "Pool.h"
 extern ObjectPool<CEntryExit>* gEntryExitPool_4437b0; // 0x9e22b0
@@ -147,8 +154,7 @@ void UpdateEntryExits_443960() {
             p.x = (*(float*)(e + 0x10) + *(float*)(e + 8)) * 0.5;
             p.y = (*(float*)(e + 0x14) + *(float*)(e + 0xc)) * 0.5;
             p.z = *(float*)(e + 0x18);
-            if (!gCamera.IsSphereVisibleM(&p, 1.0f, gCamMat)
-                && (!g_bfcdb8 || !gCamera.IsSphereVisibleM(&p, 1.0f, gCamMatrix2)))
+            if (!gCamera.IsSphereVisibleM(&p, 1.0f, gCamMat) && (!g_bfcdb8 || !gCamera.IsSphereVisibleM(&p, 1.0f, gCamMatrix2)))
                 continue;
             if (busy || !GetIsTimeInRange(e[0x34], e[0x35]))
                 continue;
@@ -174,7 +180,7 @@ void UpdateEntryExits_443960() {
         pos = *(*(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4));
     } else
         pos = *(*(char**)(((char*)player) + 0x14) ? (CVector*)(*(char**)(((char*)player) + 0x14) + 0x30) : (CVector*)(((char*)player) + 4));
-    CVector2D_443 p2 = { pos.x, pos.y };
+    CVector2D_443 p2 = {pos.x, pos.y};
     gEntryExitTree->GetAllMatchingPoint(&p2, &list);
     bool inside = false;
     for (CPtrList_443::Node* n = list.head; n; n = n->next) {
@@ -202,7 +208,7 @@ int CUnk_4437ab::Func_443d40() {
 
 // 0x443d90
 void CPhysical::SetMoveSpeed(float x, float y, float z) {
-    float v[3] = { x, y, z };
+    float v[3] = {x, y, z};
     memcpy(m_moveSpeed, v, sizeof v);
 }
 

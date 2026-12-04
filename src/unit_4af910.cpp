@@ -3,30 +3,30 @@
 
 // the curve values at time t (key times x 1/256; looped curves wrap t into the last key time),
 // one value per curve into out; CONV turns one stored value into a float
-#define FX_INTERP_GET(T, CONV)                                                                     \
-    if (m_numKeys == 1) {                                                                          \
-        for (int c = 0; c < m_numCurves; c++)                                                      \
-            out[c] = CONV(((T*)m_values[c])[0]);                                                   \
-        return;                                                                                    \
-    }                                                                                              \
-    if (field_4) {                                                                                 \
-        float end = (unsigned short)m_times[m_numKeys - 1] * (1.0 / 256);                          \
-        t = t - (int)(t / end) * end;                                                              \
-    }                                                                                              \
-    int k;                                                                                         \
-    for (k = 1; k < m_numKeys; k++) {                                                              \
-        float tk = (unsigned short)m_times[k] * (1.0 / 256);                                       \
-        if (tk > t) {                                                                              \
-            float t0 = (unsigned short)m_times[k - 1] * (1.0 / 256);                               \
-            float r = (t - t0) / (tk - t0);                                                        \
-            for (int c = 0; c < m_numCurves; c++) {                                                \
-                float v0 = CONV(((T*)m_values[c])[k - 1]);                                         \
-                out[c] = (CONV(((T*)m_values[c])[k]) - v0) * r + v0;                               \
-            }                                                                                      \
-            return;                                                                                \
-        }                                                                                          \
-    }                                                                                              \
-    for (int c = 0; c < m_numCurves; c++)                                                          \
+#define FX_INTERP_GET(T, CONV)                                            \
+    if (m_numKeys == 1) {                                                 \
+        for (int c = 0; c < m_numCurves; c++)                             \
+            out[c] = CONV(((T*)m_values[c])[0]);                          \
+        return;                                                           \
+    }                                                                     \
+    if (field_4) {                                                        \
+        float end = (unsigned short)m_times[m_numKeys - 1] * (1.0 / 256); \
+        t = t - (int)(t / end) * end;                                     \
+    }                                                                     \
+    int k;                                                                \
+    for (k = 1; k < m_numKeys; k++) {                                     \
+        float tk = (unsigned short)m_times[k] * (1.0 / 256);              \
+        if (tk > t) {                                                     \
+            float t0 = (unsigned short)m_times[k - 1] * (1.0 / 256);      \
+            float r = (t - t0) / (tk - t0);                               \
+            for (int c = 0; c < m_numCurves; c++) {                       \
+                float v0 = CONV(((T*)m_values[c])[k - 1]);                \
+                out[c] = (CONV(((T*)m_values[c])[k]) - v0) * r + v0;      \
+            }                                                             \
+            return;                                                       \
+        }                                                                 \
+    }                                                                     \
+    for (int c = 0; c < m_numCurves; c++)                                 \
         out[c] = CONV(((T*)m_values[c])[m_numKeys - 1]);
 
 #define FX_CONV_FLOAT(v) (v)
@@ -96,7 +96,7 @@ FxInterpInfoU255_c::FxInterpInfoU255_c() { m_values = 0; }
 FxInterpInfoU255_c::~FxInterpInfoU255_c() {}
 
 // 0x4afd00
-void FxInterpInfoU255_c::GetVal(float* out, float t) { FX_INTERP_GET(unsigned short, FX_CONV_U255) }
+void FxInterpInfoU255_c::GetVal(float* out, float t){FX_INTERP_GET(unsigned short, FX_CONV_U255)}
 
 // 0x4afe70
 FxInterpInfo32_c::FxInterpInfo32_c() { m_values = 0; }
@@ -105,7 +105,7 @@ FxInterpInfo32_c::FxInterpInfo32_c() { m_values = 0; }
 FxInterpInfo32_c::~FxInterpInfo32_c() {}
 
 // 0x4afea0
-void FxInterpInfo32_c::GetVal(float* out, float t) { FX_INTERP_GET(short, FX_CONV_32) }
+void FxInterpInfo32_c::GetVal(float* out, float t){FX_INTERP_GET(short, FX_CONV_32)}
 
 // 0x4b0020
 FxInterpInfo255_c::FxInterpInfo255_c() { m_values = 0; }

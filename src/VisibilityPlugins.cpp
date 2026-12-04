@@ -14,7 +14,7 @@
 #include "VehicleModelInfo.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
-void Func_767140(int); // 0x767140
+void Func_767140(int);                      // 0x767140
 void RpMaterialSetTexture_7823b0(int, int); // 0x7823b0
 
 // Unit 0x7667c0-0x768cb0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): atomic /
@@ -22,9 +22,9 @@ void RpMaterialSetTexture_7823b0(int, int); // 0x7823b0
 int Func_825a70(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x825a70
 int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x780590
 int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0
-extern int gPlugin_94d87c; // 0x94d87c
-extern int gPlugin_94d880; // 0x94d880
-extern int gPlugin_94d884; // 0x94d884
+extern int gPlugin_94d87c;                                                           // 0x94d87c
+extern int gPlugin_94d880;                                                           // 0x94d880
+extern int gPlugin_94d884;                                                           // 0x94d884
 
 // ---- Callbacks of plugins 0x253f200 (two shorts: -1, 0), 0x253f202 (an int), 0x253f201 (a
 // function pointer and 0xff).
@@ -100,20 +100,20 @@ int GetAtomicModel(void* atomic) { return *(short*)((char*)atomic + gPlugin_94d8
 
 void Func_767130(); // 0x767130
 
-extern float g_bfc538; // 0xbfc538: draw distance factor
-extern float g_bfc53c; // 0xbfc53c
-extern void* g_d14054;            // 0xd14054: current camera
-extern char* g_d14058;            // 0xd14058: its frame's position
-extern float g_d14030; // 0xd14030
-extern float g_d14034; // 0xd14034
-extern float g_d14038; // 0xd14038
-extern float g_d1403c; // 0xd1403c
-extern float g_d14040; // 0xd14040
-extern float g_d14044; // 0xd14044
-extern float g_d14048; // 0xd14048
-extern float g_d1404c; // 0xd1404c
+extern float g_bfc538;        // 0xbfc538: draw distance factor
+extern float g_bfc53c;        // 0xbfc53c
+extern void* g_d14054;        // 0xd14054: current camera
+extern char* g_d14058;        // 0xd14058: its frame's position
+extern float g_d14030;        // 0xd14030
+extern float g_d14034;        // 0xd14034
+extern float g_d14038;        // 0xd14038
+extern float g_d1403c;        // 0xd1403c
+extern float g_d14040;        // 0xd14040
+extern float g_d14044;        // 0xd14044
+extern float g_d14048;        // 0xd14048
+extern float g_d1404c;        // 0xd1404c
 void AtomicDefaultRenderCB(); // 0x77d9b0 (RenderWare)
-extern int gPlugin_94d87c; // 0x94d87c: plugin offset of the model id in an atomic
+extern int gPlugin_94d87c;    // 0x94d87c: plugin offset of the model id in an atomic
 // 0x7668b0
 void SetAtomicModelId(char* atomic, short id) {
     *(short*)(atomic + gPlugin_94d87c) = id;
@@ -129,7 +129,6 @@ void* GetAtomicModelInfo(char* atomic) {
     return ((char*)gModelInfos[(short)id]);
 }
 
-
 // sets atomic flags
 // 0x766920
 void SetUpgradeAtomicFlags(char* atomic, short flags) {
@@ -138,9 +137,9 @@ void SetUpgradeAtomicFlags(char* atomic, short flags) {
 
 // 0x766940
 void AddUpgradeAtomicFlags(char* atomic, unsigned short flag) { *(unsigned short*)(gPlugin_94d87c + atomic + 2) |= flag; }
-extern float g_bfc538;  // 0xbfc538
-extern float gStreamRange;    // 0xc077a4
-extern float gEvictBigScale;       // 0x940134 (distance scale for entities with flag 0x100 at +0x1c)
+extern float g_bfc538;       // 0xbfc538
+extern float gStreamRange;   // 0xc077a4
+extern float gEvictBigScale; // 0x940134 (distance scale for entities with flag 0x100 at +0x1c)
 // the alpha an entity of model mi fades to at camera distance dist: full up to its draw distance
 // (lod distance or bounding radius + stream range), then down over 20 units (more for far models)
 // 0x766bb0
@@ -162,7 +161,6 @@ int GetObjectFadeAlpha_766bb0(char* mi, char* e, float dist) {
         f = 1.0f;
     return (int)((unsigned char)mi[0xc] * f);
 }
-
 
 // clears atomic flags (atomic plugin 0x94d87c, short at +2)
 // 0x7669a0
@@ -196,10 +194,10 @@ unsigned short Func_766a40(void* atomic) {
 extern RwGlobals* gRwEngineInstance_766; // 0xd23664
 
 void* AtomicDefaultRenderCB(char* atomic); // 0x77d9b0
-extern double g_8a22f8; // 0x8a22f8 (-0.3)
-extern float g_8a251c;  // 0x8a251c (8.0)
-void* RwFrameGetLTM(void* frame); // 0x8251a0
-float RwV3dLength(const CVector* v); // 0x8222d0 (RenderWare)
+extern double g_8a22f8;                    // 0x8a22f8 (-0.3)
+extern float g_8a251c;                     // 0x8a251c (8.0)
+void* RwFrameGetLTM(void* frame);          // 0x8251a0
+float RwV3dLength(const CVector* v);       // 0x8222d0 (RenderWare)
 
 // 0x766a90
 void* Func_766a90(char* atomic) {
@@ -306,10 +304,13 @@ float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump,
 
 // atomic render callback (+0x48), RW's default for 0
 // 0x766f60
-int Func_766f60(int a0, int a1) { RpMaterialSetTexture_7823b0(a0, a1); return a0; }
+int Func_766f60(int a0, int a1) {
+    RpMaterialSetTexture_7823b0(a0, a1);
+    return a0;
+}
 
 void RpGeometryForAllMaterials_780f80(void* geo, void* cb, void* data); // 0x780f80
-extern void* gPlugin_c10254; // 0xc10254: callback data for the geometry material walk
+extern void* gPlugin_c10254;                                            // 0xc10254: callback data for the geometry material walk
 // runs Func_766f60 over the atomic's geometry materials if the global is set, then the default render callback
 // 0x766f80
 char* Func_766f80(char* atomic) {
@@ -351,7 +352,6 @@ void Func_7671b0(int a0) { Func_767140(a0); }
 // 0x7671c0
 int GetAtomicHierarchyId(char* atomic) { return *(int*)(gPlugin_94d880 + *(char**)(atomic + 4)); }
 
-
 // frame hierarchy id (frame plugin at 0x94d880)
 // 0x7670f0
 void SetFrameHierarchyId(char* frame, int id) { *(int*)(gPlugin_94d880 + frame) = id; }
@@ -361,7 +361,7 @@ int GetFrameHierarchyId(char* frame) { return *(int*)(gPlugin_94d880 + frame); }
 // 0x767200
 void SetClumpPluginInt(char* obj, int v) { *(int*)(obj + gPlugin_94d884 + 4) = v; }
 
-extern int gCurrArea; // 0xbffbe4
+extern int gCurrArea;                    // 0xbffbe4
 void RenderOneEntity_569290(CEntity* e); // 0x569290
 
 // Entity render callback for the sorted lists. A distance-fading entity
@@ -422,13 +422,15 @@ int Func_7675a0() {
 // Doubly linked list with sentinel nodes and a preallocated free list (names ours). Two instances:
 // 12-byte data (0x768140, sorted by a float key: the sentinels' keys are set to 0 and 1e8) and
 // 4-byte data (0x768240).
-template <class T> struct CLinkNode_768140 {
-    T                    data;
+template <class T>
+struct CLinkNode_768140 {
+    T data;
     CLinkNode_768140<T>* prev;
     CLinkNode_768140<T>* next;
 };
-template <class T> struct CLinkList_768140 {
-    CLinkNode_768140<T>  usedHead, usedTail, freeHead, freeTail;
+template <class T>
+struct CLinkList_768140 {
+    CLinkNode_768140<T> usedHead, usedTail, freeHead, freeTail;
     CLinkNode_768140<T>* nodes;
     void Init(int n) {
         nodes = new CLinkNode_768140<T>[n];
@@ -475,15 +477,26 @@ template <class T> struct CLinkList_768140 {
         }
     }
 };
-struct CData12_768140 { int a, b; float key; };
-struct CSortedList_d14068 { CLinkList_768140<CData12_768140> list; int pad; }; // 0x58 bytes
+struct CData12_768140 {
+    int a, b;
+    float key;
+};
+struct CSortedList_d14068 {
+    CLinkList_768140<CData12_768140> list;
+    int pad;
+}; // 0x58 bytes
 extern CSortedList_d14068 gSortedLists_d14068[5]; // 0xd14068
-extern CLinkList_768140<int> gList;         // 0xd1421c
+extern CLinkList_768140<int> gList;               // 0xd1421c
 
-struct CModelVirt_767 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual char GetModelType(); }; // +0x10
-void* RwFrameGetLTM(void* frame); // 0x8251a0
-extern float gVehicleElevationAngle_d14028; // 0xd14028
+struct CModelVirt_767 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual char GetModelType();
+}; // +0x10
+void* RwFrameGetLTM(void* frame);                  // 0x8251a0
+extern float gVehicleElevationAngle_d14028;        // 0xd14028
 extern float gVehicleCameraDistanceSquared_d1402c; // 0xd1402c
 
 // 0x766a70
@@ -559,11 +572,9 @@ static char* RenderVehicleHiDetailOpaque_767(char* atomic, float lodDistance) {
     unsigned short flags = VehicleHiDetailFlags_767(atomic, distance);
     char* clump = *(char**)(atomic + 0x3c);
     void* clumpFrame = *(void**)(clump + 4);
-    if (g_d14034 < distance && !(flags & 0x400)
-        && gVehicleElevationAngle_d14028 < 0.20000000298023224) {
+    if (g_d14034 < distance && !(flags & 0x400) && gVehicleElevationAngle_d14028 < 0.20000000298023224) {
         float depth = VehicleAtomicSortDepth_767(atomic, clumpFrame, flags);
-        if (0.0f < depth && ((flags & 0x80)
-            || gVehicleCameraDistanceSquared_d1402c * 0.10000000149011612 < depth * depth))
+        if (0.0f < depth && ((flags & 0x80) || gVehicleCameraDistanceSquared_d1402c * 0.10000000149011612 < depth * depth))
             return atomic;
     }
     AtomicDefaultRenderCB(atomic);
@@ -592,8 +603,7 @@ static char* RenderVehicleHiDetailAlpha_768(char* atomic, float lodDistance, dou
     char* clump = *(char**)(atomic + 0x3c);
     float depth = VehicleAtomicSortDepth_767(atomic, *(void**)(clump + 4), flags);
     float distance = gVehicleCameraDistanceSquared_d1402c;
-    if (distance <= g_d14034 || (flags & 0x400) || 0.20000000298023224 <= gVehicleElevationAngle_d14028
-        || depth <= 0.0f || (!(flags & 0x80) && depth * depth <= distance * 0.10000000149011612)) {
+    if (distance <= g_d14034 || (flags & 0x400) || 0.20000000298023224 <= gVehicleElevationAngle_d14028 || depth <= 0.0f || (!(flags & 0x80) && depth * depth <= distance * 0.10000000149011612)) {
         CData12_768140 data;
         data.a = (intptr_t)atomic;
         data.b = (intptr_t)RenderQueuedVehicleAtomic_767240;
@@ -681,14 +691,17 @@ char* RenderWeaponCB(char* atomic) {
 }
 
 void RwV3dTransformPoints(CVector* out, const CVector* in, int count, const void* matrix); // 0x8225a0
-int TestVehicleSphere_767(void* camera, const void* sphere); // 0x822ae0
+int TestVehicleSphere_767(void* camera, const void* sphere);                               // 0x822ae0
 
 // 0x767140
 bool TestClumpVisibility_767140(char* clump) {
     char* frame = *(char**)(clump + 4);
     char* model = *(char**)(frame + gPlugin_94d880);
     char* col = *(char**)(model + 0x14);
-    struct { CVector center; float radius; } sphere;
+    struct {
+        CVector center;
+        float radius;
+    } sphere;
     sphere.radius = *(float*)(col + 0x24);
     sphere.center = *(CVector*)(col + 0x18);
     RwV3dTransformPoints(&sphere.center, &sphere.center, 1, RwFrameGetLTM(frame));
@@ -708,7 +721,7 @@ bool VehicleRenderCB_767f30(char* clump) {
     return TestClumpVisibility_767140(clump);
 }
 
-void VehicleRenderCB_7671b0();   // 0x7671b0
+void VehicleRenderCB_7671b0(); // 0x7671b0
 // the clump's model info (frame plugin); vehicles get their render callback (boats / planes etc.
 // with vehicle type 6 / 8 the other one)
 // 0x767fb0
@@ -795,29 +808,44 @@ void Func_768070() {
 }
 
 struct CPedW_767 {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5();
-    virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
-    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17();
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
     virtual void v18();
-    virtual void v19(); // +0x4c
+    virtual void v19();             // +0x4c
     unsigned char GetWeaponSkill(); // 0x602970
 };
-void* GetAnimHierarchyFromSkinClump(void* clump);   // 0x761890
-int RpHAnimIDGetIndex(void* h, int id);             // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* h);      // 0x7f9920
-void* RwMatrixTranslate(void* m, const CVector* v, int op);           // 0x826c70
+void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
+int RpHAnimIDGetIndex(void* h, int id);                                  // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* h);                           // 0x7f9920
+void* RwMatrixTranslate(void* m, const CVector* v, int op);              // 0x826c70
 void* RwMatrixRotate(void* m, const CVector* axis, float angle, int op); // 0x8267f0
-struct CPedWR_767 { // methods of the ped (thiscall, ecx = the ped in the original)
-    void Func_5fb4e0(char left); // 0x5fb4e0
-    void Func_5fb5d0();          // 0x5fb5d0
+struct CPedWR_767 {                                                      // methods of the ped (thiscall, ecx = the ped in the original)
+    void Func_5fb4e0(char left);                                         // 0x5fb4e0
+    void Func_5fb5d0();                                                  // 0x5fb5d0
 };
-void* RwFrameUpdateObjects(void* f);                // 0x825120
-void* RpClumpRender(void* clump);                   // 0x77e310
+void* RwFrameUpdateObjects(void* f);                    // 0x825120
+void* RpClumpRender(void* clump);                       // 0x77e310
 char* GetWeaponInfo_767(int type, unsigned char skill); // 0x7771e0
-extern CVector gParachuteOffset_94d8b4;  // 0x94d8b4
-extern CVector g_9456e8;    // 0x9456e8
-extern CVector gLeftGunAxis_94d8a8;      // 0x94d8a8
-extern CVector gLeftGunOffset_94d89c;    // 0x94d89c
+extern CVector gParachuteOffset_94d8b4;                 // 0x94d8b4
+extern CVector g_9456e8;                                // 0x9456e8
+extern CVector gLeftGunAxis_94d8a8;                     // 0x94d8a8
+extern CVector gLeftGunOffset_94d89c;                   // 0x94d89c
 // renders the weapons the peds on list 0xd1421c hold: at the right hand bone (the parachute at the
 // spine, turned 90 degrees), and twin weapons (info flag 0x800) again at the left hand
 extern char* gRenderBuffer_d140b8; // 0xd140b8
@@ -942,9 +970,9 @@ void Func_766a60(char* obj, unsigned char v) { *(obj + 7) = v; }
 
 // Draft: flag 0x2 at +0x4c resyncs the object's sphere, then the sphere is transformed by the frame
 // matrix at (*(obj+4) + 0x10) and tested against the global at 0xd14054.
-void RpAtomicResyncSphere(void* atomic);                                             // 0x77d9e0
-void RwV3dTransformPoints(float* out, const float* in, int n, const void* m);        // 0x8225a0
-extern void* gPtr_d14054; // 0xd14054
+void RpAtomicResyncSphere(void* atomic);                                      // 0x77d9e0
+void RwV3dTransformPoints(float* out, const float* in, int n, const void* m); // 0x8225a0
+extern void* gPtr_d14054;                                                     // 0xd14054
 // 0x767080
 int Func_767080(char* obj) {
     if (*(unsigned char*)(obj + 0x4c) & 2)
@@ -961,7 +989,7 @@ int Func_767080(char* obj) {
 
 // Draft: calls the function pointer stored at (gPlugin_94d884 + a) with a.
 // 0x7671e0
-void Func_7671e0(int a) { ((void (*)(int))*(int*)(gPlugin_94d884 + a))(a); }
+void Func_7671e0(int a) { ((void (*)(int)) * (int*)(gPlugin_94d884 + a))(a); }
 
 // Draft: squared distance from the point at 0xd14058 (a pointer to a CVector).
 extern CVector* gVec_d14058; // 0xd14058
@@ -1037,7 +1065,7 @@ void Func_768010(char* obj) {
 // pointer that the moved node takes as its next.
 struct CNodeOwner_7682c0 {
     char pad_0[0x38];
-    char* field_38; // +0x38 a node pointer
+    char* field_38;                         // +0x38 a node pointer
     void MoveAfterSentinel_7682c0(char* n); // ret 4
 };
 
@@ -1100,7 +1128,10 @@ bool Func_7684a0(int a, float key) {
 }
 
 // The sort entry followed by the offset vector (from the camera) in the same stack frame.
-struct CDataOffset_768720 { CData12_768140 d; float x, y, z; };
+struct CDataOffset_768720 {
+    CData12_768140 d;
+    float x, y, z;
+};
 
 // Sorts the atomic into list 0 by its frame's distance along the clump's at vector (key = 20 * dot + dist).
 // 0x768720
@@ -1138,8 +1169,7 @@ char* Func_7687e0(char* atomic) {
         t.x = *(float*)(pos + 0x30) - cam->x;
         t.y = *(float*)(pos + 0x34) - cam->y;
         t.z = *(float*)(pos + 0x38) - cam->z;
-        float r = -(*(float*)(m + 0x0) * t.x + *(float*)(m + 0x4) * t.y + *(float*)(m + 0x8) * t.z)
-                  - (*(float*)(m + 0x10) * t.x + *(float*)(m + 0x14) * t.y + *(float*)(m + 0x18) * t.z);
+        float r = -(*(float*)(m + 0x0) * t.x + *(float*)(m + 0x4) * t.y + *(float*)(m + 0x8) * t.z) - (*(float*)(m + 0x10) * t.x + *(float*)(m + 0x14) * t.y + *(float*)(m + 0x18) * t.z);
         t.d.a = (intptr_t)atomic;
         t.d.b = (intptr_t)RenderQueuedVehicleAtomic_767240;
         t.d.key = (float)(r + gVehicleCameraDistanceSquared_d1402c);
@@ -1158,8 +1188,7 @@ char* RenderVehicleTrainHiAlpha_7689f0(char* atomic) {
     char* clump = *(char**)(atomic + 0x3c);
     float depth = VehicleAtomicSortDepth_767(atomic, *(void**)(clump + 4), flags);
     float distance = gVehicleCameraDistanceSquared_d1402c;
-    bool queue = distance <= g_d14030 || (flags & 0x400) || !(gVehicleElevationAngle_d14028 < 0.20000000298023224)
-                 || depth <= 0.0f;
+    bool queue = distance <= g_d14030 || (flags & 0x400) || !(gVehicleElevationAngle_d14028 < 0.20000000298023224) || depth <= 0.0f;
     if (!queue && ((flags & 0x80) || distance * 0.10000000149011612 < depth * depth))
         return atomic;
     float key = (flags & 0x40) ? (float)(distance - 0.00009999999747378752) : depth + distance;

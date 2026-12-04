@@ -46,11 +46,11 @@ public:
 
 // 0x66bc90
 void CEhBulkView_66bc00::Func_66bc90() {
-    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int* param_1 = (unsigned int*)this;
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b9e34;
         if (param_1[2] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[2]))->Call((int)((intptr_t)(param_1 + 2)));
+            ((CEhBulkCall_568cf0*)(param_1[2]))->Call((int)((intptr_t)(param_1 + 2)));
         }
         ((CEhBulkCall_639a20*)(param_1))->Call();
         return;
@@ -59,17 +59,17 @@ void CEhBulkView_66bc00::Func_66bc90() {
     }
 }
 
-bool LayoutBulkCall_6753b0(void *, int, int); // 0x6753b0
+bool LayoutBulkCall_6753b0(void*, int, int); // 0x6753b0
 
 // 0x66bd20
 bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(void* unused0) {
     int param_1 = (intptr_t)this;
     bool bVar1;
 
-    if ((*(void **)&this->field_8) == (void *)0x0) {
-      return true;
+    if ((*(void**)&this->field_8) == (void*)0x0) {
+        return true;
     }
-    bVar1 = LayoutBulkCall_6753b0((void *)((*(void **)&this->field_8)), (int)(this->field_c), (int)(this->field_10));
+    bVar1 = LayoutBulkCall_6753b0((void*)((*(void**)&this->field_8)), (int)(this->field_c), (int)(this->field_10));
     return !bVar1;
 }
 

@@ -21,7 +21,9 @@ CTaskSimpleCarAlign::CTaskSimpleCarAlign(CReferenced* veh, CVector* doorPos, int
         veh->AddReference((CReferenced**)(t + 0x10));
 }
 
-struct CAnimAssoc_66a { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
+struct CAnimAssoc_66a {
+    void SetFinishCallback(void (*cb)(void*, void*), void* data);
+}; // 0x4d8e10
 void AssocDeleteCB(void*, void*); // 0x4db9e0
 // 0x66ab40
 int CTaskSimpleCarAlign::GetTaskType() { return 801; }
@@ -33,8 +35,8 @@ CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
     CReferenced*& veh = field_10;
     if (veh)
         veh->RemoveReference(&veh);
-    if ((*(void **)&this->field_c))
-        ((*(CAnimAssoc_66a **)&this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
+    if ((*(void**)&this->field_c))
+        ((*(CAnimAssoc_66a**)&this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
 }
 
 // 0x66abc0
@@ -54,12 +56,12 @@ CVector Func_674f20(CVehicle* veh, int door); // 0x674f20 the door's world posit
 bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
     char* t = (char*)this;
     Func_674f20(((CVehicle*)field_10), this->field_20);
-    ((*(CLineUp **)&this->field_24))->Func_677940((CPed*)p, field_10, (*(void **)&this->field_c));
+    ((*(CLineUp**)&this->field_24))->Func_677940((CPed*)p, field_10, (*(void**)&this->field_c));
     return true;
 }
 
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle(float a); // 0x54ca40
+float LimitAngle(float a);                                                        // 0x54ca40
 // automobiles only: a ped facing slightly (0 < dot < 0.1) along the door's outward side (right, negated
 // for doors 10 / 11) turns to its forward minus twice that component (z not reflected, sic); the angle
 // becomes the current and the target heading (+0x55c, +0x558)

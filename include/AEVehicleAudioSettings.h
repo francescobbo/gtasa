@@ -18,18 +18,18 @@ struct tVehicleAudioSettings {
     char VehicleAudioType; // +0x0
     char pad_1;
     short PlayerBank; // +0x2
-    short DummyBank; // +0x4
+    short DummyBank;  // +0x4
     char BassSetting; // +0x6
     char pad_7;
-    float BassFactor; // +0x8
+    float BassFactor;  // +0x8
     float EnginePitch; // +0xc
-    char HornType; // +0x10, byte sound ID in v3.0
+    char HornType;     // +0x10, byte sound ID in v3.0
     char pad_11[3];
-    float HornPitch; // +0x14
-    char DoorType; // +0x18
-    char EngineUpgrade; // +0x19
-    char RadioStation; // +0x1a
-    char RadioType; // +0x1b
+    float HornPitch;              // +0x14
+    char DoorType;                // +0x18
+    char EngineUpgrade;           // +0x19
+    char RadioStation;            // +0x1a
+    char RadioType;               // +0x1b
     char VehicleAudioTypeForName; // +0x1c
     char pad_1d[3];
     float EngineVolumeOffset; // +0x20

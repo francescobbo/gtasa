@@ -36,7 +36,10 @@ public:
 };
 
 // 0x4b02c0 target: ??0CFxListItem@@QAE@XZ
-__declspec(noinline) CFxListItem::CFxListItem() { prev = 0; next = 0; }
+__declspec(noinline) CFxListItem::CFxListItem() {
+    prev = 0;
+    next = 0;
+}
 
 // emits the vector deleting dtor of CFxParticle (nothing calls it; the original's `delete[] m_particles` was dropped).
 // Not matching: the original's scalar path calls ~CFxListItem (0x4b02d0), ours drops the empty base dtor call.
@@ -48,7 +51,11 @@ void Emit_CFxParticle_vdtor(CFxParticle* p) { delete[] p; }
 CFxListItem::~CFxListItem() {}
 
 // 0x4b02e0
-CList_4b0300::CList_4b0300() { head = 0; tail = 0; count = 0; }
+CList_4b0300::CList_4b0300() {
+    head = 0;
+    tail = 0;
+    count = 0;
+}
 
 // 0x4b02f0
 CList_4b0300::~CList_4b0300() {}
@@ -101,7 +108,11 @@ __declspec(noinline) CListNode_4b0300* CList_4b0300::RemoveHead() {
 }
 
 // 0x4b03c0
-void CUnk_4b02b2::Func_4b03c0() { field_0 = 0; field_4 = 0; field_8 = 0; }
+void CUnk_4b02b2::Func_4b03c0() {
+    field_0 = 0;
+    field_4 = 0;
+    field_8 = 0;
+}
 
 // 0x4b03d0
 int CUnk_4b02b2::Func_4b03d0() { return field_8; }
@@ -130,7 +141,10 @@ __declspec(noinline) CListNode_4b0300* CList_4b0300::GetAt(bool fromHead, int i)
 }
 
 // 0x4b05a0
-CUnk_4b02b2_t4706a0* CUnk_4b02b2_t4706a0::Func_4b05a0() { Func_4b1580(); return this; }
+CUnk_4b02b2_t4706a0* CUnk_4b02b2_t4706a0::Func_4b05a0() {
+    Func_4b1580();
+    return this;
+}
 
 // 0x4b0640
 CFxFrustum* CFxManager::GetFrustumInfo() { return &m_frustum; }
@@ -140,7 +154,7 @@ CFxFrustum* CFxManager::GetFrustumInfo() { return &m_frustum; }
 void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
     char* cam = (char*)camera;
     float vx = camera->viewWindow[1];
-    char* frame = (*(char **)&camera->parent);
+    char* frame = (*(char**)&camera->parent);
     float vy = camera->viewWindow[0];
     float a = sqrt(vy * vy + vx * vx);
     float t = atan2(a, 1.0f) * 57.295826f;
@@ -204,7 +218,10 @@ CFxParticle* CFxManager::GetParticle(bool none) {
 }
 
 // 0x4b0980
-void CFxManager::SetWindData(void* dir, void* strength) { m_windDir = dir; m_windStrength = strength; }
+void CFxManager::SetWindData(void* dir, void* strength) {
+    m_windDir = dir;
+    m_windStrength = strength;
+}
 
 // 0x4b09a0
 void CFxManager::FreeUpParticle() {
@@ -221,10 +238,10 @@ RwMatrix_fx* CFxManager::FxRwMatrixCreate() { return m_matrices[m_numMatrices++]
 // 0x4b0a00
 void CFxManager::FxRwMatrixDestroy(RwMatrix_fx* m) { m_numMatrices--; }
 
-void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b);   // 0x8260d0
+void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b);     // 0x8260d0
 void RwV3dTransformPoints(CVector* out, CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
-void RwMatrixUpdate_8260c0(RwMatrix_fx* m);                                       // 0x8260c0
-RwMatrix_fx* RwMatrixCreate();                                             // 0x827290
+void RwMatrixUpdate_8260c0(RwMatrix_fx* m);                                  // 0x8260c0
+RwMatrix_fx* RwMatrixCreate();                                               // 0x827290
 
 // 0x4b0a80 target: ??0CFxParticle@@QAE@XZ
 // (the implicit ctor; the implicit dtor 0x4b0a90 jumps to 0x4b02d0)
@@ -360,7 +377,7 @@ CFxMemoryPool::CFxMemoryPool() {}
 // 0x4b1270
 void Func_4b1270() {}
 
-void* RwMalloc(int size, int hint);           // 0x778660
+void* RwMalloc(int size, int hint);               // 0x778660
 void* RwRealloc_fx1(void* p, int size, int hint); // 0x778690
 // 0x4b1280 target: ?Init@CFxMemoryPool@@QAE_NXZ
 __declspec(noinline) bool CFxMemoryPool::Init() {
@@ -392,41 +409,39 @@ void CFxMemoryPool::Optimise() {
     m_size = m_used;
 }
 
-
-
 // Field offsets follow the original object layout.
 class CBulkView_4b02b2 {
 public:
-    void Func_4b0480(int *param_2, int *param_3);
+    void Func_4b0480(int* param_2, int* param_3);
 };
 
 // 0x4b0480
-void CBulkView_4b02b2::Func_4b0480(int *param_2, int *param_3) {
-    int *param_1 = (int *)this;
+void CBulkView_4b02b2::Func_4b0480(int* param_2, int* param_3) {
+    int* param_1 = (int*)this;
     int iVar1;
-    int *piVar2;
+    int* piVar2;
 
-    piVar2 = (int *)*param_1;
-    if (piVar2 != (int *)0x0) {
-      while (param_3 != piVar2) {
-        piVar2 = (int *)piVar2[1];
-        if (piVar2 == (int *)0x0) {
-          param_1[2] = param_1[2] + 1;
-          return;
+    piVar2 = (int*)*param_1;
+    if (piVar2 != (int*)0x0) {
+        while (param_3 != piVar2) {
+            piVar2 = (int*)piVar2[1];
+            if (piVar2 == (int*)0x0) {
+                param_1[2] = param_1[2] + 1;
+                return;
+            }
         }
-      }
-      if (piVar2 != (int *)0x0) {
-        iVar1 = *piVar2;
-        *piVar2 = (intptr_t)param_2;
-        *param_2 = iVar1;
-        param_2[1] = (intptr_t)piVar2;
-        if (iVar1 != 0) {
-          *(int **)(iVar1 + 4) = param_2;
-          param_1[2] = param_1[2] + 1;
-          return;
+        if (piVar2 != (int*)0x0) {
+            iVar1 = *piVar2;
+            *piVar2 = (intptr_t)param_2;
+            *param_2 = iVar1;
+            param_2[1] = (intptr_t)piVar2;
+            if (iVar1 != 0) {
+                *(int**)(iVar1 + 4) = param_2;
+                param_1[2] = param_1[2] + 1;
+                return;
+            }
+            *param_1 = (intptr_t)param_2;
         }
-        *param_1 = (intptr_t)param_2;
-      }
     }
     param_1[2] = param_1[2] + 1;
     return;
@@ -446,21 +461,19 @@ public:
 // 0x4b0620
 unsigned int CTypedBulkView_4b02b2::Func_4b0620() {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_4b02c0*)((unsigned int *)param_1))->Call();
+    ((CTypedBulkCall_4b02c0*)((unsigned int*)param_1))->Call();
     return param_1;
 }
-
-
 
 // Field offsets follow the original object layout.
 class CMoreBulkView_4b02b2 {
 public:
-    void Func_4b03e0(int *param_2);
+    void Func_4b03e0(int* param_2);
 };
 
 // 0x4b03e0
-void CMoreBulkView_4b02b2::Func_4b03e0(int *param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+void CMoreBulkView_4b02b2::Func_4b03e0(int* param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     unsigned int uVar1;
 
     uVar1 = param_1[1];
@@ -468,9 +481,9 @@ void CMoreBulkView_4b02b2::Func_4b03e0(int *param_2) {
     *param_2 = uVar1;
     param_2[1] = 0;
     if (uVar1 != 0) {
-      *(int **)(uVar1 + 4) = param_2;
-      param_1[2] = param_1[2] + 1;
-      return;
+        *(int**)(uVar1 + 4) = param_2;
+        param_1[2] = param_1[2] + 1;
+        return;
     }
     *param_1 = (uintptr_t)param_2;
     param_1[2] = param_1[2] + 1;
@@ -490,7 +503,7 @@ public:
     void Call(); // 0x4b12c0
 };
 unsigned int LayoutBulkCall_827260(unsigned int); // 0x827260
-void LayoutBulkCall_766310(int); // 0x766310
+void LayoutBulkCall_766310(int);                  // 0x766310
 
 // Field offsets follow the original object layout.
 class CLayoutBulkView_4b02b2 {
@@ -500,23 +513,23 @@ public:
 
 // 0x4b1020
 void CLayoutBulkView_4b02b2::Func_4b1020() {
-    void *param_1 = (void *)this;
+    void* param_1 = (void*)this;
     int iVar1;
-    unsigned int *puVar2;
+    unsigned int* puVar2;
 
     ((CLayoutBulkCall_4b0e40*)((intptr_t)param_1))->Call();
     ((CLayoutBulkCall_4b03c0*)(param_1))->Call();
-    *(unsigned int *)((intptr_t)param_1 + 0x18) = 0;
-    ((CLayoutBulkCall_4b03c0*)((void *)((intptr_t)param_1 + 0x1c)))->Call();
-    LayoutBulkCall_766310((int)(*(int *)((intptr_t)param_1 + 0x28)));
-    puVar2 = (unsigned int *)((intptr_t)param_1 + 0x8c);
+    *(unsigned int*)((intptr_t)param_1 + 0x18) = 0;
+    ((CLayoutBulkCall_4b03c0*)((void*)((intptr_t)param_1 + 0x1c)))->Call();
+    LayoutBulkCall_766310((int)(*(int*)((intptr_t)param_1 + 0x28)));
+    puVar2 = (unsigned int*)((intptr_t)param_1 + 0x8c);
     iVar1 = 8;
     do {
-      LayoutBulkCall_827260((unsigned int)(*puVar2));
-      puVar2 = puVar2 + 1;
-      iVar1 = iVar1 + -1;
+        LayoutBulkCall_827260((unsigned int)(*puVar2));
+        puVar2 = puVar2 + 1;
+        iVar1 = iVar1 + -1;
     } while (iVar1 != 0);
-    ((CLayoutBulkCall_4b12c0*)((int *)((intptr_t)param_1 + 0xac)))->Call();
+    ((CLayoutBulkCall_4b12c0*)((int*)((intptr_t)param_1 + 0xac)))->Call();
     return;
 }
 
@@ -537,9 +550,9 @@ public:
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned int CBranchBulkView_4b02b2::Func_4b08d0(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CBranchBulkCall_4b1880*)((void *)param_1))->Call();
+    ((CBranchBulkCall_4b1880*)((void*)param_1))->Call();
     if ((param_2 & 1) != 0) {
-      (gta_missing_at(0x4b08e2, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x4b08e2, "unwritten call in bulk reconstruction"));
     }
     return param_1;
 }
@@ -547,48 +560,46 @@ unsigned int CBranchBulkView_4b02b2::Func_4b08d0(unsigned char param_2) {
 // 0x4b12c0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_4b02b2::Func_4b12c0() {
-    int *param_1 = (int *)this;
-    if ((void *)*param_1 != (void *)0x0) {
-      (gta_missing_at(0x4b12c7, "unwritten call in bulk reconstruction"));
+    int* param_1 = (int*)this;
+    if ((void*)*param_1 != (void*)0x0) {
+        (gta_missing_at(0x4b12c7, "unwritten call in bulk reconstruction"));
     }
     return;
 }
 
-
-
 // Field offsets follow the original object layout.
 class CCastBulkView_4b02b2 {
 public:
-    void Func_4b0420(int *param_2, int param_3);
+    void Func_4b0420(int* param_2, int param_3);
 };
 
 // 0x4b0420
-void CCastBulkView_4b02b2::Func_4b0420(int *param_2, int param_3) {
-    int *param_1 = (int *)this;
-    unsigned int *puVar1;
+void CCastBulkView_4b02b2::Func_4b0420(int* param_2, int param_3) {
+    int* param_1 = (int*)this;
+    unsigned int* puVar1;
     int iVar2;
 
     iVar2 = *param_1;
     if (iVar2 != 0) {
-      while (param_3 != iVar2) {
-        iVar2 = *(int *)(iVar2 + 4);
-        if (iVar2 == 0) {
-          param_1[2] = param_1[2] + 1;
-          return;
+        while (param_3 != iVar2) {
+            iVar2 = *(int*)(iVar2 + 4);
+            if (iVar2 == 0) {
+                param_1[2] = param_1[2] + 1;
+                return;
+            }
         }
-      }
-      if (iVar2 != 0) {
-        puVar1 = *(unsigned int **)(iVar2 + 4);
-        *(int **)(iVar2 + 4) = param_2;
-        *param_2 = iVar2;
-        param_2[1] = (intptr_t)puVar1;
-        if (puVar1 != (unsigned int *)0x0) {
-          *puVar1 = reinterpret_cast<uintptr_t>(param_2);
-          param_1[2] = param_1[2] + 1;
-          return;
+        if (iVar2 != 0) {
+            puVar1 = *(unsigned int**)(iVar2 + 4);
+            *(int**)(iVar2 + 4) = param_2;
+            *param_2 = iVar2;
+            param_2[1] = (intptr_t)puVar1;
+            if (puVar1 != (unsigned int*)0x0) {
+                *puVar1 = reinterpret_cast<uintptr_t>(param_2);
+                param_1[2] = param_1[2] + 1;
+                return;
+            }
+            param_1[1] = (intptr_t)param_2;
         }
-        param_1[1] = (intptr_t)param_2;
-      }
     }
     param_1[2] = param_1[2] + 1;
     return;

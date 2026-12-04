@@ -18,23 +18,23 @@ class CUnk_4437ab;
 extern CUnk_4437ab g_c0fd80; // 0xc0fd80
 extern CUnk_56061a g_c0fed8; // 0xc0fed8
 extern CUnk_56061a g_c0fee0; // 0xc0fee0
-extern int g_940880; // 0x940880
-extern int gMaxChaos; // 0x940884
-extern char g_c0fee4; // 0xc0fee4
+extern int g_940880;         // 0x940880
+extern int gMaxChaos;        // 0x940884
+extern char g_c0fee4;        // 0xc0fee4
 
 class CUnk_4437ab { // placeholder: class unknown
 public:
     void Func_4504d0(); // 0x4504d0
 };
 
-extern int   g_c0fed8_57a; // 0xc0fed8
+extern int g_c0fed8_57a;   // 0xc0fed8
 extern short g_c0fedc_57a; // 0xc0fedc
-extern int   g_c0fee0_57a; // 0xc0fee0
+extern int g_c0fee0_57a;   // 0xc0fee0
 struct CObj_c0fd80 {
     void Func_450350(); // 0x450350
 };
 extern CObj_c0fd80 gObj_c0fd80; // 0xc0fd80
-class CUnk_57abf0 { // placeholder: class unknown (row 0x57abf0)
+class CUnk_57abf0 {             // placeholder: class unknown (row 0x57abf0)
 public:
     bool Func_57b430(int a0);
     bool Func_57b930(int a0, int a1);
@@ -56,16 +56,18 @@ void Func_57abf0() {
     g_c0fee0_57a = 0;
 }
 
-extern unsigned char gPlayerIndex; // 0xc100bc
-extern char* gPlayers[];       // 0xc100d0 (0x190 per player: ped +0)
-extern int gCurrArea;             // 0xbffbe4
-extern CBaseModelInfo* gModelInfos[];       // 0xb12818
-void TransformEntryExitPosition(float* pos);                           // 0x441c00
+extern unsigned char gPlayerIndex;                    // 0xc100bc
+extern char* gPlayers[];                              // 0xc100d0 (0x190 per player: ped +0)
+extern int gCurrArea;                                 // 0xbffbe4
+extern CBaseModelInfo* gModelInfos[];                 // 0xb12818
+void TransformEntryExitPosition(float* pos);          // 0x441c00
 char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
-void Func_594c80(int a, int b);                          // 0x594c80
-void Func_595080(int a0);                                // 0x595080
-struct CText_57a { int Func_6cda20(int*); };             // placeholder, as World.cpp
-extern CText_57a gText;                           // 0x949960
+void Func_594c80(int a, int b);                       // 0x594c80
+void Func_595080(int a0);                             // 0x595080
+struct CText_57a {
+    int Func_6cda20(int*);
+}; // placeholder, as World.cpp
+extern CText_57a gText; // 0x949960
 // the zone the player is in (+0) and a countdown (+4) while it shows; pushes its name to the HUD
 // 0x57ac30
 void CUnk_56061a::Func_57ac30() {
@@ -92,8 +94,7 @@ void CUnk_56061a::Func_57ac30() {
         (*(short*)&this->field_4) = 0;
     }
     char* cur = *(char**)b;
-    if ((zone == cur || gCurrArea) && cur
-        || zone && cur && *(int*)(zone + 8) == *(int*)(cur + 8) && *(int*)(zone + 0xc) == *(int*)(cur + 0xc)) {
+    if ((zone == cur || gCurrArea) && cur || zone && cur && *(int*)(zone + 8) == *(int*)(cur + 8) && *(int*)(zone + 0xc) == *(int*)(cur + 0xc)) {
         if ((*(short*)&this->field_4))
             (*(short*)&this->field_4) -= 1;
     } else {
@@ -123,15 +124,23 @@ void CUnk_56061a::Func_57ad50() {
 }
 
 // 0x57adb0
-void Func_57adb0() { g_c0fed8.Func_57ac30(); g_c0fd80.Func_4504d0(); g_c0fee0.Func_57ad50(); }
+void Func_57adb0() {
+    g_c0fed8.Func_57ac30();
+    g_c0fd80.Func_4504d0();
+    g_c0fee0.Func_57ad50();
+}
 
 // 0x57add0
-void Func_57add0() { g_940880 = 6; gMaxChaos = 9200; g_c0fee4 = 0; }
+void Func_57add0() {
+    g_940880 = 6;
+    gMaxChaos = 9200;
+    g_c0fee4 = 0;
+}
 
-extern int gMaxChaos; // 0x940884
-extern unsigned gTimeMs; // 0xc0fd74
+extern int gMaxChaos;                             // 0x940884
+extern unsigned gTimeMs;                          // 0xc0fd74
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
-// wanted level (+0x2c) from the chaos value (+0), clamped to the maximum (0x940884); 
+// wanted level (+0x2c) from the chaos value (+0), clamped to the maximum (0x940884);
 // +0x19/+0x1a/+0x1c cop counts per level (placeholder meaning)
 // 0x57adf0
 void CUnk_56061a::Func_57adf0() {
@@ -185,8 +194,8 @@ void CUnk_56061a::Func_57adf0() {
     }
 }
 
-extern int g_940880;   // 0x940880
-extern int gMaxChaos;         // 0x940884
+extern int g_940880;  // 0x940880
+extern int gMaxChaos; // 0x940884
 // 0x57afc0
 void SetMaxWantedLevel(int level) {
     static const int chaos[7] = {0, 0x73, 0x16d, 0x36b, 0x708, 0xdac, 0x1af4};
@@ -243,7 +252,7 @@ void CUnk_56061a::Func_57b140() {
 }
 
 char* FindPlayerWanted(int i); // 0x560f00
-extern char g_c0fee4; // 0xc0fee4
+extern char g_c0fee4;          // 0xc0fee4
 // 0x57b430
 bool CUnk_57abf0::Func_57b430(int a0) {
     for (int i = 0; i < 10; i++) {
@@ -288,7 +297,11 @@ void CUnk_56061a::Func_57b510() { Func_57b490(); }
 // 0x57b520
 int CUnk_56061a::Func_57b520(int a0, int a1, int a2, bool a3) { return Func_57b160(a0, a2, a1, 0, a3); }
 
-struct CPoolRaw_57b { char* objects; unsigned char* flags; int size; };
+struct CPoolRaw_57b {
+    char* objects;
+    unsigned char* flags;
+    int size;
+};
 extern CPoolRaw_57b* gPedPool;     // 0xc018a8
 extern CPoolRaw_57b* gVehiclePool; // 0xc018ac
 struct CUnk_5faa00;
@@ -327,7 +340,7 @@ int Func_57b710(float x, float y, float z, float radius) {
             continue;
         if (!((CPed*)((char*)e))->IsAlive())
             continue;
-        float* v = (*(char **)&e->m_matrix) ? (float*)((*(char **)&e->m_matrix) + 0x30) : (float*)(((char*)e) + 4);
+        float* v = (*(char**)&e->m_matrix) ? (float*)((*(char**)&e->m_matrix) + 0x30) : (float*)(((char*)e) + 4);
         float dx = x - v[0], dy = y - v[1], dz = z - v[2];
         if (sqrtf(dx * dx + dy * dy + dz * dz) < radius)
             n++;
@@ -373,7 +386,7 @@ void CUnk_56061a::Func_57b8c0() {
 }
 
 char* FindPlayerPed(int player); // 0x560ee0 the player's ped (-1: the current player)
-extern float g_8a3e6c; // 0x8a3e6c FLT_MAX
+extern float g_8a3e6c;           // 0x8a3e6c FLT_MAX
 // the a1 slots (+0x1f4..) nearest to the player whose entity is at a0 (up to 10 slots):
 // bool: a0 is among those a1 nearest (the squared distance is from the player's position)
 // 0x57b930
@@ -388,7 +401,7 @@ bool CUnk_57abf0::Func_57b930(int a0, int a1) {
     }
     // the position: the matrix's +0x30 when there is one, else the entity's +4
     CPed* ref = (CPed*)(FindPlayerPed(-1));
-    float* rp = (*(char **)&ref->m_matrix) ? (float*)((*(char **)&ref->m_matrix) + 0x30) : (float*)(((char*)ref) + 4);
+    float* rp = (*(char**)&ref->m_matrix) ? (float*)((*(char**)&ref->m_matrix) + 0x30) : (float*)(((char*)ref) + 4);
     for (int i = 0; i < n; i++) {
         char* e = (char*)list[i];
         float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
@@ -431,11 +444,11 @@ void CUnk_56061a::Func_57be20(int cop) {
         }
 }
 
-extern short gWeatherRegion; // 0xd0d064 (placeholder meaning)
+extern short gWeatherRegion;                           // 0xd0d064 (placeholder meaning)
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-void CheckRestrictedAreas(char a); // 0x444410
-void SetStatValue(unsigned short stat, float v); // 0x570900
-void Func_572f40(unsigned short stat, float v); // 0x572f40
+void CheckRestrictedAreas(char a);                     // 0x444410
+void SetStatValue(unsigned short stat, float v);       // 0x570900
+void Func_572f40(unsigned short stat, float v);        // 0x572f40
 // per-frame update of the wanted state (behavioural)
 // 0x57beb0
 void CUnk_56061a::Func_57beb0() {
@@ -462,9 +475,7 @@ void CUnk_56061a::Func_57beb0() {
     if (gTimeMs - (*(unsigned int*)&this->field_8) > 1000) {
         bool calm = gWeatherRegion == 0 || gWeatherRegion == 4;
         if (this->field_2c <= 1 || calm && !gCurrArea) {
-            if (FindPlayerVehicle_560da0(-1, 0) && (((CVehicle*)FindPlayerVehicle_560da0(-1, 0))->Func_70c4c0()
-                    || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 4
-                    || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 3)) {
+            if (FindPlayerVehicle_560da0(-1, 0) && (((CVehicle*)FindPlayerVehicle_560da0(-1, 0))->Func_70c4c0() || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 4 || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 3)) {
                 (*(unsigned int*)&this->field_8) = gTimeMs;
             } else {
                 float tmp[3];
@@ -533,29 +544,27 @@ extern float g_940878; // 0x940878
 // 0x89ae00 target: ??__Eg_c0fed4@@YAXXZ
 float g_c0fed4 = g_940878 * 10.0; // 0xc0fed4
 
-
-
 // 0x57b400
-void Func_57b400(int param_1, int param_2, char *param_3) {
+void Func_57b400(int param_1, int param_2, char* param_3) {
     int iVar1;
 
     iVar1 = 0;
     do {
-      if (*(int *)(param_2 + iVar1 * 4) == param_1) {
-        *(unsigned int *)(param_2 + iVar1 * 4) = 0;
-        *param_3 = *param_3 + -1;
-        return;
-      }
-      iVar1 = iVar1 + 1;
+        if (*(int*)(param_2 + iVar1 * 4) == param_1) {
+            *(unsigned int*)(param_2 + iVar1 * 4) = 0;
+            *param_3 = *param_3 + -1;
+            return;
+        }
+        iVar1 = iVar1 + 1;
     } while (iVar1 < 10);
     return;
 }
 
-extern unsigned int gDraft_c0fd74; // 0xc0fd74
-int BulkCall_57bce0(int, int); // 0x57bce0
+extern unsigned int gDraft_c0fd74;          // 0xc0fd74
+int BulkCall_57bce0(int, int);              // 0x57bce0
 unsigned int BulkCall_560f00(unsigned int); // 0x560f00
-void BulkCall_572cd0(unsigned int, float); // 0x572cd0
-void BulkCall_57b400(int, int, char *); // 0x57b400
+void BulkCall_572cd0(unsigned int, float);  // 0x572cd0
+void BulkCall_57b400(int, int, char*);      // 0x57b400
 
 // Field offsets follow the original object layout.
 class CBulkCallView_57abf0 {
@@ -565,15 +574,15 @@ public:
 
 // 0x57b6c0
 void CBulkCallView_57abf0::Func_57b6c0() {
-    unsigned int *param_1 = (unsigned int *)this;
-    unsigned int *puVar1;
+    unsigned int* param_1 = (unsigned int*)this;
+    unsigned int* puVar1;
     int iVar2;
 
     BulkCall_572cd0((unsigned int)(0x84), (float)((float)(int)param_1[0xb]));
-    puVar1 = (unsigned int *)BulkCall_560f00((unsigned int)(0xffffffff));
+    puVar1 = (unsigned int*)BulkCall_560f00((unsigned int)(0xffffffff));
     param_1[1] = *puVar1;
     iVar2 = BulkCall_560f00((unsigned int)(0xffffffff));
-    param_1[0xc] = *(unsigned int *)(iVar2 + 0x2c);
+    param_1[0xc] = *(unsigned int*)(iVar2 + 0x2c);
     param_1[4] = gDraft_c0fd74;
     *param_1 = 0;
     param_1[0xb] = 0;
@@ -588,37 +597,37 @@ void CWanted::Func_57be60() {
     int iVar3;
 
     if ((*(unsigned char*)&this->pad_19[0]) < this->field_18) {
-      iVar1 = param_1 + 500;
-      do {
-        iVar2 = BulkCall_57bce0((int)(0), (int)(iVar1));
-        iVar3 = 0;
+        iVar1 = param_1 + 500;
         do {
-          if (*(int *)(iVar1 + iVar3 * 4) == iVar2) {
-            *(unsigned int *)(iVar1 + iVar3 * 4) = 0;
-            (*(char*)&this->field_18) = (*(char*)&this->field_18) + -1;
-            break;
-          }
-          iVar3 = iVar3 + 1;
-        } while (iVar3 < 10);
-      } while ((*(unsigned char*)&this->pad_19[0]) < this->field_18);
+            iVar2 = BulkCall_57bce0((int)(0), (int)(iVar1));
+            iVar3 = 0;
+            do {
+                if (*(int*)(iVar1 + iVar3 * 4) == iVar2) {
+                    *(unsigned int*)(iVar1 + iVar3 * 4) = 0;
+                    (*(char*)&this->field_18) = (*(char*)&this->field_18) + -1;
+                    break;
+                }
+                iVar3 = iVar3 + 1;
+            } while (iVar3 < 10);
+        } while ((*(unsigned char*)&this->pad_19[0]) < this->field_18);
     }
     return;
 }
 
 // 0x57c160
-unsigned int Func_57c160(unsigned int param_1, unsigned char param_2, unsigned int param_3, unsigned char *param_4) {
+unsigned int Func_57c160(unsigned int param_1, unsigned char param_2, unsigned int param_3, unsigned char* param_4) {
     int iVar1;
 
     if (param_2 == 0) {
-      return 0;
+        return 0;
     }
-    while( true ) {
-      if (*param_4 < param_2) {
-        return 1;
-      }
-      iVar1 = BulkCall_57bce0((int)(param_1), (int)(param_3));
-      if (iVar1 == 0) break;
-      BulkCall_57b400((int)(iVar1), (int)(param_3), (char *)(param_4));
+    while (true) {
+        if (*param_4 < param_2) {
+            return 1;
+        }
+        iVar1 = BulkCall_57bce0((int)(param_1), (int)(param_3));
+        if (iVar1 == 0) break;
+        BulkCall_57b400((int)(iVar1), (int)(param_3), (char*)(param_4));
     }
     return 0;
 }
@@ -626,27 +635,27 @@ unsigned int Func_57c160(unsigned int param_1, unsigned char param_2, unsigned i
 // Fields of CWanted used here: +0x18 count, +0x19 limit, +0x1e flags, +0x1f4 int[10] (see Wanted.h).
 class CWanted_57abf0 {
 public:
-    bool Func_57c1b0(void *ped);
-    bool Func_57c250(void *ped);
+    bool Func_57c1b0(void* ped);
+    bool Func_57c250(void* ped);
 };
 
 // 0x57c1b0
-bool CWanted_57abf0::Func_57c1b0(void *ped) {
-    unsigned char *w = (unsigned char *)this;
+bool CWanted_57abf0::Func_57c1b0(void* ped) {
+    unsigned char* w = (unsigned char*)this;
     unsigned int copy[10];
     unsigned char flag;
     int i;
 
     if (w[0x1e] & 7) return false;
-    for (i = 0; i < 10; i++) copy[i] = ((unsigned int *)(w + 0x1f4))[i];
+    for (i = 0; i < 10; i++) copy[i] = ((unsigned int*)(w + 0x1f4))[i];
     flag = w[0x18];
     return Func_57c160((uintptr_t)ped, w[0x19], (uintptr_t)copy, &flag) != 0;
 }
 
 // 0x57c250
-bool CWanted_57abf0::Func_57c250(void *ped) {
-    unsigned char *w = (unsigned char *)this;
-    int *arr = (int *)(w + 0x1f4);
+bool CWanted_57abf0::Func_57c250(void* ped) {
+    unsigned char* w = (unsigned char*)this;
+    int* arr = (int*)(w + 0x1f4);
     int i;
 
     if (!Func_57c1b0(ped)) return false;
@@ -681,8 +690,8 @@ int Func_57bce0(int param_1, int param_2) {
     int iVar1;
     float fVar2;
     unsigned int uVar3;
-    float *pfVar4;
-    float *pfVar5;
+    float* pfVar4;
+    float* pfVar5;
     int iVar6;
     int local_c;
     float local_8;
@@ -690,53 +699,51 @@ int Func_57bce0(int param_1, int param_2) {
     local_8 = 1.0;
     local_c = 0;
     if (param_1 != 0) {
-      pfVar5 = (float *)(*(int *)(param_1 + 0x14) + 0x30);
-      if (*(int *)(param_1 + 0x14) == 0) {
-        pfVar5 = (float *)(param_1 + 4);
-      }
-      uVar3 = TypedBulkCall_560ee0((unsigned int)(0xffffffff));
-      if (*(int *)(uVar3 + 0x14) == 0) {
-        pfVar4 = (float *)(uVar3 + 4);
-      }
-      else {
-        pfVar4 = (float *)(*(int *)(uVar3 + 0x14) + 0x30);
-      }
-      local_8 = (pfVar4[2] - pfVar5[2]) * (pfVar4[2] - pfVar5[2]) +
-                (*pfVar4 - *pfVar5) * (*pfVar4 - *pfVar5) +
-                (pfVar4[1] - pfVar5[1]) * (pfVar4[1] - pfVar5[1]);
-      if (local_8 < 1.0) {
-        local_8 = 1.0;
-      }
+        pfVar5 = (float*)(*(int*)(param_1 + 0x14) + 0x30);
+        if (*(int*)(param_1 + 0x14) == 0) {
+            pfVar5 = (float*)(param_1 + 4);
+        }
+        uVar3 = TypedBulkCall_560ee0((unsigned int)(0xffffffff));
+        if (*(int*)(uVar3 + 0x14) == 0) {
+            pfVar4 = (float*)(uVar3 + 4);
+        } else {
+            pfVar4 = (float*)(*(int*)(uVar3 + 0x14) + 0x30);
+        }
+        local_8 = (pfVar4[2] - pfVar5[2]) * (pfVar4[2] - pfVar5[2]) +
+                  (*pfVar4 - *pfVar5) * (*pfVar4 - *pfVar5) +
+                  (pfVar4[1] - pfVar5[1]) * (pfVar4[1] - pfVar5[1]);
+        if (local_8 < 1.0) {
+            local_8 = 1.0;
+        }
     }
     iVar6 = 0;
     do {
-      iVar1 = *(int *)(param_2 + iVar6 * 4);
-      if (iVar1 != 0) {
-        uVar3 = ((CTypedBulkCall_5fbea0*)(iVar1))->Call();
-        iVar1 = *(int *)(param_2 + iVar6 * 4);
-        if ((char)uVar3 == '\0') {
-          return iVar1;
+        iVar1 = *(int*)(param_2 + iVar6 * 4);
+        if (iVar1 != 0) {
+            uVar3 = ((CTypedBulkCall_5fbea0*)(iVar1))->Call();
+            iVar1 = *(int*)(param_2 + iVar6 * 4);
+            if ((char)uVar3 == '\0') {
+                return iVar1;
+            }
+            pfVar5 = (float*)(*(int*)(iVar1 + 0x14) + 0x30);
+            if (*(int*)(iVar1 + 0x14) == 0) {
+                pfVar5 = (float*)(iVar1 + 4);
+            }
+            uVar3 = TypedBulkCall_560ee0((unsigned int)(0xffffffff));
+            if (*(int*)(uVar3 + 0x14) == 0) {
+                pfVar4 = (float*)(uVar3 + 4);
+            } else {
+                pfVar4 = (float*)(*(int*)(uVar3 + 0x14) + 0x30);
+            }
+            fVar2 = (pfVar4[2] - pfVar5[2]) * (pfVar4[2] - pfVar5[2]) +
+                    (pfVar4[1] - pfVar5[1]) * (pfVar4[1] - pfVar5[1]) +
+                    (*pfVar4 - *pfVar5) * (*pfVar4 - *pfVar5);
+            if (local_8 < fVar2) {
+                local_c = *(int*)(param_2 + iVar6 * 4);
+                local_8 = fVar2;
+            }
         }
-        pfVar5 = (float *)(*(int *)(iVar1 + 0x14) + 0x30);
-        if (*(int *)(iVar1 + 0x14) == 0) {
-          pfVar5 = (float *)(iVar1 + 4);
-        }
-        uVar3 = TypedBulkCall_560ee0((unsigned int)(0xffffffff));
-        if (*(int *)(uVar3 + 0x14) == 0) {
-          pfVar4 = (float *)(uVar3 + 4);
-        }
-        else {
-          pfVar4 = (float *)(*(int *)(uVar3 + 0x14) + 0x30);
-        }
-        fVar2 = (pfVar4[2] - pfVar5[2]) * (pfVar4[2] - pfVar5[2]) +
-                (pfVar4[1] - pfVar5[1]) * (pfVar4[1] - pfVar5[1]) +
-                (*pfVar4 - *pfVar5) * (*pfVar4 - *pfVar5);
-        if (local_8 < fVar2) {
-          local_c = *(int *)(param_2 + iVar6 * 4);
-          local_8 = fVar2;
-        }
-      }
-      iVar6 = iVar6 + 1;
+        iVar6 = iVar6 + 1;
     } while (iVar6 < 10);
     return local_c;
 }
@@ -746,7 +753,7 @@ public:
     void Call(); // 0x57adf0
 };
 extern unsigned char gNextDraft_9e0c99; // 0x9e0c99
-extern unsigned int gNextDraft_940880; // 0x940880
+extern unsigned int gNextDraft_940880;  // 0x940880
 
 // Field offsets follow the original object layout.
 class CNextBulkView_57abf0 {
@@ -756,51 +763,51 @@ public:
 
 // 0x57b580
 void CNextBulkView_57abf0::Func_57b580(int param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
-    unsigned int *puVar1;
+    unsigned int* param_1 = (unsigned int*)this;
+    unsigned int* puVar1;
     int iVar2;
 
     if (gNextDraft_9e0c99 == '\0') {
-      if (gNextDraft_940880 < param_2) {
-        param_2 = gNextDraft_940880;
-      }
-      puVar1 = param_1 + 0xd;
-      iVar2 = 0x10;
-      do {
-        *puVar1 = 0;
-        puVar1 = puVar1 + 7;
-        iVar2 = iVar2 + -1;
-      } while (iVar2 != 0);
-      switch(param_2) {
-      case 0:
-        *param_1 = 0;
-        break;
-      case 1:
-        *param_1 = 0x46;
+        if (gNextDraft_940880 < param_2) {
+            param_2 = gNextDraft_940880;
+        }
+        puVar1 = param_1 + 0xd;
+        iVar2 = 0x10;
+        do {
+            *puVar1 = 0;
+            puVar1 = puVar1 + 7;
+            iVar2 = iVar2 + -1;
+        } while (iVar2 != 0);
+        switch (param_2) {
+            case 0:
+                *param_1 = 0;
+                break;
+            case 1:
+                *param_1 = 0x46;
+                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                return;
+            case 2:
+                *param_1 = 200;
+                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                return;
+            case 3:
+                *param_1 = 0x23a;
+                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                return;
+            case 4:
+                *param_1 = 0x4c4;
+                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                return;
+            case 5:
+                *param_1 = 0x974;
+                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                return;
+            case 6:
+                *param_1 = 0x120c;
+                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                return;
+        }
         ((CNextBulkCall_57adf0*)(param_1))->Call();
-        return;
-      case 2:
-        *param_1 = 200;
-        ((CNextBulkCall_57adf0*)(param_1))->Call();
-        return;
-      case 3:
-        *param_1 = 0x23a;
-        ((CNextBulkCall_57adf0*)(param_1))->Call();
-        return;
-      case 4:
-        *param_1 = 0x4c4;
-        ((CNextBulkCall_57adf0*)(param_1))->Call();
-        return;
-      case 5:
-        *param_1 = 0x974;
-        ((CNextBulkCall_57adf0*)(param_1))->Call();
-        return;
-      case 6:
-        *param_1 = 0x120c;
-        ((CNextBulkCall_57adf0*)(param_1))->Call();
-        return;
-      }
-      ((CNextBulkCall_57adf0*)(param_1))->Call();
     }
     return;
 }
@@ -811,25 +818,32 @@ public:
 };
 class CBranchBulkCall_57b160 {
 public:
-    unsigned int Call(int, int, int *, char, unsigned char); // 0x57b160
+    unsigned int Call(int, int, int*, char, unsigned char); // 0x57b160
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gBranchDraft_9e0c99; // 0x9e0c99
-int BranchBulkCall_446950(); // 0x446950
+int BranchBulkCall_446950();              // 0x446950
 
 // Field offsets follow the original object layout.
 class CBranchBulkView_57abf0 {
 public:
     void Func_57b240(unsigned int param_2, unsigned int param_3, int unused0);
-    void Func_57b540(int param_2, int *param_3, int param_4, unsigned int param_5);
+    void Func_57b540(int param_2, int* param_3, int param_4, unsigned int param_5);
 };
 
 // One 0x1c-byte record of the branch table at this+0x34 (16 records).
-struct BranchRec_57b160 { int key0; int key1; int stamp; int v[3]; unsigned char flag; unsigned char flag2; };
+struct BranchRec_57b160 {
+    int key0;
+    int key1;
+    int stamp;
+    int v[3];
+    unsigned char flag;
+    unsigned char flag2;
+};
 
 // 0x57b160
-unsigned int CBranchBulkCall_57b160::Call(int a2, int a3, int *a4, char a5, unsigned char a6) {
-    BranchRec_57b160 *recs = (BranchRec_57b160 *)((char *)this + 0x34);
+unsigned int CBranchBulkCall_57b160::Call(int a2, int a3, int* a4, char a5, unsigned char a6) {
+    BranchRec_57b160* recs = (BranchRec_57b160*)((char*)this + 0x34);
     int i;
 
     for (i = 0; i < 16; i++) {
@@ -853,7 +867,7 @@ unsigned int CBranchBulkCall_57b160::Call(int a2, int a3, int *a4, char a5, unsi
     return 0;
 }
 
-extern short gBranchDraft_9e21f4;       // 0x9e21f4 (1: crimes count 0.3 of the base)
+extern short gBranchDraft_9e21f4; // 0x9e21f4 (1: crimes count 0.3 of the base)
 class CBranchBulkCall_4f2460 {
 public:
     void Call(int ev, int crime, void* pos); // 0x4f2460 the police scanner's crime report
@@ -880,21 +894,28 @@ void CBranchBulkView_57abf0::Func_57b240(unsigned int crime, unsigned int pos, i
         base = 0.0f;
     double k;
     switch (crime) {
-    case 2: case 8: case 9: k = 5.0; break;
-    case 3: k = 45.0; break;
-    case 0x12: k = 35.0; break;
-    case 0x13: k = 100.0; break;
-    case 4: k = 30.0; break;
-    case 5: case 0xb: case 0xe: k = 80.0; break;
-    case 6: k = 15.0; break;
-    case 7: k = 10.0; break;
-    case 0xa: k = 18.0; break;
-    case 0xc: case 0x10: k = 400.0; break;
-    case 0x14: k = 70.0; break;
-    case 0xd: case 0xf: k = 20.0; break;
-    case 0x11: k = 25.0; break;
-    case 0x15: case 0x16: k = 2.0; break;
-    default: goto clamp;
+        case 2:
+        case 8:
+        case 9: k = 5.0; break;
+        case 3: k = 45.0; break;
+        case 0x12: k = 35.0; break;
+        case 0x13: k = 100.0; break;
+        case 4: k = 30.0; break;
+        case 5:
+        case 0xb:
+        case 0xe: k = 80.0; break;
+        case 6: k = 15.0; break;
+        case 7: k = 10.0; break;
+        case 0xa: k = 18.0; break;
+        case 0xc:
+        case 0x10: k = 400.0; break;
+        case 0x14: k = 70.0; break;
+        case 0xd:
+        case 0xf: k = 20.0; break;
+        case 0x11: k = 25.0; break;
+        case 0x15:
+        case 0x16: k = 2.0; break;
+        default: goto clamp;
     }
     w[0] = (int)(base * k + w[0]);
 clamp:
@@ -907,13 +928,13 @@ clamp:
 
 // 0x57b540
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_57abf0::Func_57b540(int param_2, int *param_3, int param_4, unsigned int param_5) {
+void CBranchBulkView_57abf0::Func_57b540(int param_2, int* param_3, int param_4, unsigned int param_5) {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
-    uVar1 = ((CBranchBulkCall_57b160*)(param_1))->Call((int)(param_2), (int)(param_4), (int *)(param_3), (char)('\x01'), (unsigned char)((unsigned char)param_5));
+    uVar1 = ((CBranchBulkCall_57b160*)(param_1))->Call((int)(param_2), (int)(param_4), (int*)(param_3), (char)('\x01'), (unsigned char)((unsigned char)param_5));
     if ((char)uVar1 == '\0') {
-      Func_57b240((unsigned int)param_2, (uintptr_t)param_3, (int)param_5);
+        Func_57b240((unsigned int)param_2, (uintptr_t)param_3, (int)param_5);
     }
     return;
 }

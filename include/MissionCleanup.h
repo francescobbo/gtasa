@@ -4,7 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CMissionCleanup {
 public:
-    void Process(); // 0x46d390  (from unit_46ad39.cpp)
+    void Process();                     // 0x46d390  (from unit_46ad39.cpp)
     void Remove(int handle, char type); // 0x46a570  (from TheScripts.cpp)
     void Add(int handle, char type);    // 0x468700  (from TheScripts.cpp)
 };

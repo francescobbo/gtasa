@@ -5,8 +5,8 @@ extern float g_ca6474; // 0xca6474
 extern float g_ca6478; // 0xca6478
 extern float g_ca647c; // 0xca647c
 extern float g_ca6480; // 0xca6480
-extern int g_ca6484; // 0xca6484
-#include <stddef.h> // intptr_t
+extern int g_ca6484;   // 0xca6484
+#include <stddef.h>    // intptr_t
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
 
@@ -15,9 +15,9 @@ public:
     void Func_687f30(int a0, int a1, int a2);
     void Func_688140(int a0);
     char pad_0[0x10];
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
+    int field_10;  // +0x10
+    int field_14;  // +0x14
+    int field_18;  // +0x18
     char field_1c; // +0x1c
     char pad_1d[0x1f];
     float field_3c; // +0x3c
@@ -27,7 +27,11 @@ public:
 };
 
 // 0x687f30
-void CUnk_687f22::Func_687f30(int a0, int a1, int a2) { field_10 = a0; field_14 = a1; field_18 = a2; }
+void CUnk_687f22::Func_687f30(int a0, int a1, int a2) {
+    field_10 = a0;
+    field_14 = a1;
+    field_18 = a2;
+}
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -43,23 +47,104 @@ void CUnk_687f22::Func_688140(int a0) {
         g_ca647c = 1.0f;
         g_ca6484 = (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2;
     }
-    if (!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 4)) {
+    if (!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                  : g_ca6484) &
+          4)) {
         g_ca6478 = 25.0f;
-        g_ca6484 = (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 4;
+        g_ca6484 = (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                           : g_ca6484) |
+                   4;
     }
-    if (!((!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 4) ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 4 : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 8)) {
+    if (!((!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                     : g_ca6484) &
+             4)
+               ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                         : g_ca6484) |
+                     4
+           : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2
+           : !(g_ca6484 & 1)                                    ? g_ca6484 | 1
+                                                                : g_ca6484) &
+          8)) {
         g_ca6474 = 0.25f;
-        g_ca6484 = (!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 4) ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 4 : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 8;
+        g_ca6484 = (!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                              : g_ca6484) &
+                      4)
+                        ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                                  : g_ca6484) |
+                              4
+                    : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2
+                    : !(g_ca6484 & 1)                                    ? g_ca6484 | 1
+                                                                         : g_ca6484) |
+                   8;
     }
-    if (!((!((!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 4) ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 4 : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 8) ? (!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 4) ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 4 : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 8 : !((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 4) ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 4 : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 16)) {
+    if (!((!((!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                        : g_ca6484) &
+                4)
+                  ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                            : g_ca6484) |
+                        4
+              : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2
+              : !(g_ca6484 & 1)                                    ? g_ca6484 | 1
+                                                                   : g_ca6484) &
+             8)
+               ? (!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                            : g_ca6484) &
+                    4)
+                      ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                                : g_ca6484) |
+                            4
+                  : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2
+                  : !(g_ca6484 & 1)                                    ? g_ca6484 | 1
+                                                                       : g_ca6484) |
+                     8
+           : !((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                       : g_ca6484) &
+               4)
+               ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                         : g_ca6484) |
+                     4
+           : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2
+           : !(g_ca6484 & 1)                                    ? g_ca6484 | 1
+                                                                : g_ca6484) &
+          16)) {
         g_ca6470 = 1.25f;
-        g_ca6484 = (!((!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 4) ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 4 : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 8) ? (!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 4) ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 4 : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 8 : !((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 4) ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 4 : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 16;
+        g_ca6484 = (!((!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                                 : g_ca6484) &
+                         4)
+                           ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                                     : g_ca6484) |
+                                 4
+                       : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2
+                       : !(g_ca6484 & 1)                                    ? g_ca6484 | 1
+                                                                            : g_ca6484) &
+                      8)
+                        ? (!((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                                     : g_ca6484) &
+                             4)
+                               ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                                         : g_ca6484) |
+                                     4
+                           : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2
+                           : !(g_ca6484 & 1)                                    ? g_ca6484 | 1
+                                                                                : g_ca6484) |
+                              8
+                    : !((!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                                : g_ca6484) &
+                        4)
+                        ? (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2 : !(g_ca6484 & 1) ? g_ca6484 | 1
+                                                                                                                                                  : g_ca6484) |
+                              4
+                    : !((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2) ? (!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) | 2
+                    : !(g_ca6484 & 1)                                    ? g_ca6484 | 1
+                                                                         : g_ca6484) |
+                   16;
     }
     if (!(field_50 < g_ca6480)) {
         if (!(field_50 > g_ca6478)) {
         }
     }
-    field_40 = field_50 < g_ca6480 ? 0.0f : !(field_50 > g_ca6478) ? field_50 < g_ca647c ? (sqrt(field_50) - 0.20000000298023224) * g_ca6470 * 0.5 : (sqrt(field_50) - 1.0) * g_ca6474 * 0.5 + 0.5 : 1.0f;
+    field_40 = field_50 < g_ca6480 ? 0.0f : !(field_50 > g_ca6478) ? field_50 < g_ca647c ? (sqrt(field_50) - 0.20000000298023224) * g_ca6470 * 0.5 : (sqrt(field_50) - 1.0) * g_ca6474 * 0.5 + 0.5
+                                                                   : 1.0f;
     field_40 = (float)(sqrt(field_40) * 3.0);
     if (!field_1c) {
         if ((float)(sqrt(field_40) * 3.0) > 2.0f) {
@@ -88,13 +173,13 @@ void CUnk_687f22::Func_688140(int a0) {
 
 // 0x89c0c0 target: ??__Eg_ca646c@@YAXXZ
 float g_ca646c = g_9484c0 * 10.0; // 0xca646c
-extern float g_9484e8; // 0x9484e8
+extern float g_9484e8;            // 0x9484e8
 // 0x89c0e0 target: ??__Eg_ca6488@@YAXXZ
 float g_ca6488 = g_9484e8 * 10.0; // 0xca6488
 
 class CNextBulkCall_5600f0 {
 public:
-    void Call(void *); // 0x5600f0
+    void Call(void*); // 0x5600f0
 };
 class CNextBulkCall_560570 {
 public:
@@ -107,7 +192,7 @@ extern float gNextDraft_c0fd50; // 0xc0fd50
 void CTaskComplexTrackEntity::Func_687f50(int param_2) {
     int param_1 = (intptr_t)this;
     float fVar1;
-    void *pvVar2;
+    void* pvVar2;
     float fVar3;
     float fVar4;
     float fVar5;
@@ -115,77 +200,73 @@ void CTaskComplexTrackEntity::Func_687f50(int param_2) {
     float fVar7;
     float fVar8;
     float fVar9;
-    unsigned int *puVar10;
-    float *pfVar11;
+    unsigned int* puVar10;
+    float* pfVar11;
     unsigned char bVar12;
 
-    pvVar2 = (*(void **)&this->field_c);
-    if (*(int *)((intptr_t)pvVar2 + 0x14) == 0) {
-      puVar10 = (unsigned int *)((intptr_t)pvVar2 + 4);
-    }
-    else {
-      puVar10 = (unsigned int *)(*(int *)((intptr_t)pvVar2 + 0x14) + 0x30);
+    pvVar2 = (*(void**)&this->field_c);
+    if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
+        puVar10 = (unsigned int*)((intptr_t)pvVar2 + 4);
+    } else {
+        puVar10 = (unsigned int*)(*(int*)((intptr_t)pvVar2 + 0x14) + 0x30);
     }
     (*(unsigned int*)&this->field_40[4]) = *puVar10;
     (*(unsigned int*)&this->field_40[8]) = puVar10[1];
     (*(unsigned int*)&this->field_40[12]) = puVar10[2];
     if ((*(char*)&this->field_2c) == '\0') {
-      (*(float*)&this->field_40[4]) = (*(float*)&this->field_10) + (*(float*)&this->field_40[4]);
-      (*(float*)&this->field_40[8]) = (*(float*)&this->field_14) + (*(float*)&this->field_40[8]);
-    }
-    else {
-      if (*(int *)((intptr_t)pvVar2 + 0x14) == 0) {
-        ((CNextBulkCall_560570*)(pvVar2))->Call();
-        ((CNextBulkCall_5600f0*)((void *)((intptr_t)pvVar2 + 4)))->Call((void *)(*(void **)((intptr_t)pvVar2 + 0x14)));
-      }
-      pfVar11 = *(float **)((intptr_t)pvVar2 + 0x14);
-      fVar3 = *pfVar11;
-      pvVar2 = (*(void **)&this->field_c);
-      fVar4 = pfVar11[1];
-      fVar5 = pfVar11[2];
-      if (*(int *)((intptr_t)pvVar2 + 0x14) == 0) {
-        ((CNextBulkCall_560570*)(pvVar2))->Call();
-        ((CNextBulkCall_5600f0*)((void *)((intptr_t)pvVar2 + 4)))->Call((void *)(*(void **)((intptr_t)pvVar2 + 0x14)));
-      }
-      fVar1 = (*(float*)&this->field_10);
-      iVar6 = *(int *)((intptr_t)pvVar2 + 0x14);
-      fVar7 = *(float *)(iVar6 + 0x10);
-      fVar8 = *(float *)(iVar6 + 0x14);
-      fVar9 = *(float *)(iVar6 + 0x18);
-      (*(float*)&this->field_40[4]) = (*(float*)&this->field_40[4]) + fVar1 * fVar3;
-      (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4 * fVar1;
-      (*(float*)&this->field_40[12]) = (*(float*)&this->field_40[12]) + fVar1 * fVar5;
-      fVar3 = (*(float*)&this->field_14);
-      (*(float*)&this->field_40[4]) = (*(float*)&this->field_40[4]) + fVar3 * fVar7;
-      (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar8 * fVar3;
-      (*(float*)&this->field_40[12]) = (*(float*)&this->field_40[12]) + fVar3 * fVar9;
+        (*(float*)&this->field_40[4]) = (*(float*)&this->field_10) + (*(float*)&this->field_40[4]);
+        (*(float*)&this->field_40[8]) = (*(float*)&this->field_14) + (*(float*)&this->field_40[8]);
+    } else {
+        if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
+            ((CNextBulkCall_560570*)(pvVar2))->Call();
+            ((CNextBulkCall_5600f0*)((void*)((intptr_t)pvVar2 + 4)))->Call((void*)(*(void**)((intptr_t)pvVar2 + 0x14)));
+        }
+        pfVar11 = *(float**)((intptr_t)pvVar2 + 0x14);
+        fVar3 = *pfVar11;
+        pvVar2 = (*(void**)&this->field_c);
+        fVar4 = pfVar11[1];
+        fVar5 = pfVar11[2];
+        if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
+            ((CNextBulkCall_560570*)(pvVar2))->Call();
+            ((CNextBulkCall_5600f0*)((void*)((intptr_t)pvVar2 + 4)))->Call((void*)(*(void**)((intptr_t)pvVar2 + 0x14)));
+        }
+        fVar1 = (*(float*)&this->field_10);
+        iVar6 = *(int*)((intptr_t)pvVar2 + 0x14);
+        fVar7 = *(float*)(iVar6 + 0x10);
+        fVar8 = *(float*)(iVar6 + 0x14);
+        fVar9 = *(float*)(iVar6 + 0x18);
+        (*(float*)&this->field_40[4]) = (*(float*)&this->field_40[4]) + fVar1 * fVar3;
+        (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4 * fVar1;
+        (*(float*)&this->field_40[12]) = (*(float*)&this->field_40[12]) + fVar1 * fVar5;
+        fVar3 = (*(float*)&this->field_14);
+        (*(float*)&this->field_40[4]) = (*(float*)&this->field_40[4]) + fVar3 * fVar7;
+        (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar8 * fVar3;
+        (*(float*)&this->field_40[12]) = (*(float*)&this->field_40[12]) + fVar3 * fVar9;
     }
     iVar6 = (*(int*)&this->field_c);
-    bVar12 = *(unsigned char *)(iVar6 + 0x36) & 7;
+    bVar12 = *(unsigned char*)(iVar6 + 0x36) & 7;
     if (bVar12 == 2) {
-      fVar4 = *(float *)(iVar6 + 0x48) * gNextDraft_c0fd50;
-      fVar3 = gNextDraft_c0fd50 * *(float *)(iVar6 + 0x4c);
-      (*(float*)&this->field_40[4]) =
-           (*(float*)&this->field_40[4]) + gNextDraft_c0fd50 * *(float *)(iVar6 + 0x44);
-      (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4;
-      fVar3 = (*(float*)&this->field_40[12]) + fVar3;
-    }
-    else {
-      if (bVar12 != 3) goto LAB_006880fd;
-      fVar4 = *(float *)(iVar6 + 0x48) * gNextDraft_c0fd50;
-      fVar3 = gNextDraft_c0fd50 * *(float *)(iVar6 + 0x4c);
-      (*(float*)&this->field_40[4]) =
-           (*(float*)&this->field_40[4]) + gNextDraft_c0fd50 * *(float *)(iVar6 + 0x44);
-      (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4;
-      fVar3 = fVar3 + (*(float*)&this->field_40[12]);
+        fVar4 = *(float*)(iVar6 + 0x48) * gNextDraft_c0fd50;
+        fVar3 = gNextDraft_c0fd50 * *(float*)(iVar6 + 0x4c);
+        (*(float*)&this->field_40[4]) =
+            (*(float*)&this->field_40[4]) + gNextDraft_c0fd50 * *(float*)(iVar6 + 0x44);
+        (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4;
+        fVar3 = (*(float*)&this->field_40[12]) + fVar3;
+    } else {
+        if (bVar12 != 3) goto LAB_006880fd;
+        fVar4 = *(float*)(iVar6 + 0x48) * gNextDraft_c0fd50;
+        fVar3 = gNextDraft_c0fd50 * *(float*)(iVar6 + 0x4c);
+        (*(float*)&this->field_40[4]) =
+            (*(float*)&this->field_40[4]) + gNextDraft_c0fd50 * *(float*)(iVar6 + 0x44);
+        (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4;
+        fVar3 = fVar3 + (*(float*)&this->field_40[12]);
     }
     (*(float*)&this->field_40[12]) = fVar3;
 LAB_006880fd:
-    if (*(int *)(param_2 + 0x14) == 0) {
-      pfVar11 = (float *)(param_2 + 4);
-    }
-    else {
-      pfVar11 = (float *)(*(int *)(param_2 + 0x14) + 0x30);
+    if (*(int*)(param_2 + 0x14) == 0) {
+        pfVar11 = (float*)(param_2 + 4);
+    } else {
+        pfVar11 = (float*)(*(int*)(param_2 + 0x14) + 0x30);
     }
     fVar3 = (*(float*)&this->field_40[4]) - *pfVar11;
     fVar4 = (*(float*)&this->field_40[8]) - pfVar11[1];

@@ -14,17 +14,17 @@
 #include "RwGlobals.h"
 
 // Unit 0x778130-0x778630 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
-void GxtStrcpy(const char* src, char* dst);  // (unit_734240.cpp)
-void FontSetScale(float x, float y);  // (unit_734240.cpp)
-void FontSetColor(CRGBA_72f340 c);  // (unit_734240.cpp)
-void Font_736d30(unsigned char a);  // (unit_734240.cpp)
-void Font_736d70(float a);  // (unit_734240.cpp)
-void Font_736d90(float a);  // (unit_734240.cpp)
-void Font_736db0(CRGBA_72f340 c);  // (unit_734240.cpp)
-void Font_736e60(unsigned char edge);  // (unit_734240.cpp)
-void Font_736e80(unsigned char a);  // (unit_734240.cpp)
-void Font_736ef0(unsigned char a);  // (unit_734240.cpp)
-void PrintString(float x, float y, const char* s);  // (unit_734240.cpp)
+void GxtStrcpy(const char* src, char* dst);        // (unit_734240.cpp)
+void FontSetScale(float x, float y);               // (unit_734240.cpp)
+void FontSetColor(CRGBA_72f340 c);                 // (unit_734240.cpp)
+void Font_736d30(unsigned char a);                 // (unit_734240.cpp)
+void Font_736d70(float a);                         // (unit_734240.cpp)
+void Font_736d90(float a);                         // (unit_734240.cpp)
+void Font_736db0(CRGBA_72f340 c);                  // (unit_734240.cpp)
+void Font_736e60(unsigned char edge);              // (unit_734240.cpp)
+void Font_736e80(unsigned char a);                 // (unit_734240.cpp)
+void Font_736ef0(unsigned char a);                 // (unit_734240.cpp)
+void PrintString(float x, float y, const char* s); // (unit_734240.cpp)
 struct CRGBA_72f340;
 
 extern int gTriggerA_d18880[16]; // 0xd18880: debug trigger display counters
@@ -88,7 +88,10 @@ void Func_7785f0() {}
 // 0x778600
 void Func_778600() {}
 
-struct CRange_778610 { void* lo; void* hi; };
+struct CRange_778610 {
+    void* lo;
+    void* hi;
+};
 
 // lo <= p < hi.
 // 0x778610

@@ -17,19 +17,19 @@
 // Unit 0x763c20-0x7650c0 (split from platform/unit_70a21d.cpp; start: high objmap boundary): pipeline ids, camera
 // size, texture pool.
 int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x780590
-int Func_7805f0(unsigned id, void* read, void* write, void* getSize);               // 0x7805f0
-void* Func_763c20(void*, int, int); // 0x763c20
-void* Func_763c40(void*, int, int); // 0x763c40
-void  Func_763c60();                // 0x763c60
-void  Func_763c90();                // 0x763c90
-extern int gPlugin_94d868; // 0x94d868
+int Func_7805f0(unsigned id, void* read, void* write, void* getSize);                // 0x7805f0
+void* Func_763c20(void*, int, int);                                                  // 0x763c20
+void* Func_763c40(void*, int, int);                                                  // 0x763c40
+void Func_763c60();                                                                  // 0x763c60
+void Func_763c90();                                                                  // 0x763c90
+extern int gPlugin_94d868;                                                           // 0x94d868
 
 class CUnk_763c20 { // placeholder: class unknown (row 0x763c20)
 public:
     void Func_7645b0(int); // 0x7645b0
     void Func_764db0(int a0);
-    int field_0; // +0x0
-    int field_4; // +0x4
+    int field_0;  // +0x0
+    int field_4;  // +0x4
     int* field_8; // +0x8
 };
 
@@ -62,12 +62,14 @@ int Func_763ca0() {
     return gPlugin_94d868 != -1;
 }
 
-struct CRect_763d50 { int x, y, w, h; };
-int  Func_827560();                                // 0x827560 (RenderWare): current video mode
-void Func_827530(CVideoMode_763d50* vm, int i);    // 0x827530 (RenderWare): video mode info
-void* RwCameraSetViewWindow(void* cam, float* viewWindow);    // 0x822c20 (RenderWare): set view window
-extern int gScreenW; // 0xca3db0: width
-extern int gScreenH; // 0xca3db4: height
+struct CRect_763d50 {
+    int x, y, w, h;
+};
+int Func_827560();                                         // 0x827560 (RenderWare): current video mode
+void Func_827530(CVideoMode_763d50* vm, int i);            // 0x827530 (RenderWare): video mode info
+void* RwCameraSetViewWindow(void* cam, float* viewWindow); // 0x822c20 (RenderWare): set view window
+extern int gScreenW;                                       // 0xca3db0: width
+extern int gScreenH;                                       // 0xca3db4: height
 
 // atomic pipeline id (plugin at 0x94d868)
 // 0x763d10
@@ -119,9 +121,9 @@ void CameraSize(CCamera_763d50* cam, CRect_763d50* rect, float viewWindow, float
 }
 
 void RwObjectSetFrame(void* object, void* frame); // 0x839740
-int RwFrameDestroy(void* frame); // 0x824db0
-int RasterDestroy(void* raster); // 0x82f870
-int DestroyCamera_763(void* camera); // 0x822cc0
+int RwFrameDestroy(void* frame);                  // 0x824db0
+int RasterDestroy(void* raster);                  // 0x82f870
+int DestroyCamera_763(void* camera);              // 0x822cc0
 
 // 0x763e50
 void Func_763e50(void* camera) {
@@ -148,24 +150,24 @@ void Func_763e50(void* camera) {
 // Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released
 // square textures by (format, size, levels) for reuse. Layout from 0x764610 and 0x764a50.
 struct CList_764a50 {
-    int  capacity; // +0x0
-    int  field_4;  // +0x4
-    int  count;    // +0x8
-    int* data;     // +0xc
+    int capacity; // +0x0
+    int field_4;  // +0x4
+    int count;    // +0x8
+    int* data;    // +0xc
 };
 struct CTexPool_d13c78 {
     __declspec(noinline) void* Func_764030(D3DFORMAT fmt, int w, int h, int levels); // 0x764030
-    void Init(D3DFORMAT fmt, int size, int levels, int capacity); // 0x763f40
-    void Resize(int capacity);                                  // 0x7640f0
-    bool Push(IDirect3DTexture9* t);                            // 0x764d50
-    D3DFORMAT    fmt;    // +0x0
-    int          size;   // +0x4
-    int          levels; // +0x8
-    CList_764a50 list;   // +0xc
+    void Init(D3DFORMAT fmt, int size, int levels, int capacity);                    // 0x763f40
+    void Resize(int capacity);                                                       // 0x7640f0
+    bool Push(IDirect3DTexture9* t);                                                 // 0x764d50
+    D3DFORMAT fmt;                                                                   // +0x0
+    int size;                                                                        // +0x4
+    int levels;                                                                      // +0x8
+    CList_764a50 list;                                                               // +0xc
 };
-extern int             gNumTexPools; // 0xd13c70
-extern CTexPool_d13c78 gTexPools[];  // 0xd13c78
-extern IDirect3DDevice9* gDevice;    // 0xd23768
+extern int gNumTexPools;            // 0xd13c70
+extern CTexPool_d13c78 gTexPools[]; // 0xd13c78
+extern IDirect3DDevice9* gDevice;   // 0xd23768
 
 // 0x763f40
 void CTexPool_d13c78::Init(D3DFORMAT f, int sz, int lv, int cap) {
@@ -251,17 +253,17 @@ create:
 // Growable lists (CList_764a50 above), starting with room for 16 ints.
 struct CEntry_d13e58 {
     IDirect3DIndexBuffer9* TakeBest(int n);
-    void Grow(int n); // 0x764420
-    int          field_0; // +0x0: 0x65
-    int          field_4; // +0x4: 100 * (index + 1); 0 for the last
-    CList_764a50 list;    // +0x8
+    void Grow(int n);  // 0x764420
+    int field_0;       // +0x0: 0x65
+    int field_4;       // +0x4: 100 * (index + 1); 0 for the last
+    CList_764a50 list; // +0x8
 };
-extern int           gNumTexPools;      // 0xd13c70
-extern char          g_94d86c;      // 0x94d86c
-extern int           gField_d13c78;      // 0xd13c78
-extern int           gField_d13c7c;      // 0xd13c7c
-extern int           gField_d13c80;      // 0xd13c80
-extern CList_764a50  gList_d13c84;       // 0xd13c84
+extern int gNumTexPools;                  // 0xd13c70
+extern char g_94d86c;                     // 0x94d86c
+extern int gField_d13c78;                 // 0xd13c78
+extern int gField_d13c7c;                 // 0xd13c7c
+extern int gField_d13c80;                 // 0xd13c80
+extern CList_764a50 gList_d13c84;         // 0xd13c84
 extern CEntry_d13e58 gEntries_d13e58[17]; // 0xd13e58
 
 // 0x764420
@@ -420,7 +422,6 @@ HRESULT CreateIndexBuffer_764880(int n, int unused, IDirect3DIndexBuffer9** out)
     }
     return gDevice->CreateIndexBuffer(size * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_MANAGED, out, 0);
 }
-
 
 extern int gPoolCursor_d13ff4; // 0xd13ff4
 // releases up to n pooled resources: the last list first, then the 16 others round robin
@@ -595,21 +596,21 @@ void ReleaseIndexBuffer(IDirect3DIndexBuffer9* b) {
 
 // Pointer list with a per-element virtual (slot 2, stdcall, takes the element) run on Clear.
 // Owner unknown: layout from 0x763f90, 0x763fc0 and 0x7640c0.
-void operator_delete_443(void* p); // 0x8534bd
+void operator_delete_443(void* p);        // 0x8534bd
 void* operator_new_8535ae(unsigned size); // 0x8535ae
 typedef void(__stdcall* ElemSlot2Fn)(void*);
 struct CPtrList_763f90 {
-    int    field_0; // +0x0
-    int    field_4; // +0x4
-    int    field_8; // +0x8
-    int    capacity; // +0xc
-    int    field_10; // +0x10: bumped by Add
-    int    count;    // +0x14
-    void** data;     // +0x18
-    void  Func_763f90(); // 0x763f90
-    void  Func_763fc0(); // 0x763fc0
-    bool  Func_7640c0(void* p); // 0x7640c0
-    int   Func_764180();        // 0x764180
+    int field_0;               // +0x0
+    int field_4;               // +0x4
+    int field_8;               // +0x8
+    int capacity;              // +0xc
+    int field_10;              // +0x10: bumped by Add
+    int count;                 // +0x14
+    void** data;               // +0x18
+    void Func_763f90();        // 0x763f90
+    void Func_763fc0();        // 0x763fc0
+    bool Func_7640c0(void* p); // 0x7640c0
+    int Func_764180();         // 0x764180
 };
 
 // Calls slot 2 of every element, then empties the list (keeps the array).
@@ -653,7 +654,7 @@ bool CPtrList_763f90::Func_7640c0(void* p) {
 
 extern double gConst_8a1de8_d; // 0x8a1de8 (4.0)
 extern double gConst_8a2220_d; // 0x8a2220 (3.0)
-extern float  gConst_8ae750;   // 0x8ae750 (2/3)
+extern float gConst_8ae750;    // 0x8ae750 (2/3)
 
 // Estimated bytes of the list's textures: a sum of width*height per element, each one scaled by 4/3 (unsigned,
 // via the RenderWare fix-up) when slot 13 returns 0. With field_0 set: count * the first element's
@@ -687,25 +688,25 @@ int CPtrList_763f90::Func_764180() {
 // Second pointer list (same family as CPtrList_763f90, different offsets): capacity +0x8, field_c +0xc
 // (bumped by Add, decremented by Pop), count +0x10, data +0x14. Layouts disagree, so not merged yet.
 struct CPtrListRaw_764270 {
-    int    field_0;   // +0x0
-    int    field_4;   // +0x4
-    int    capacity;  // +0x8
-    int    field_c;   // +0xc
-    int    count;     // +0x10
-    void** data;      // +0x14
-    void   Func_764270(int a, int b, unsigned n); // 0x764270
-    void   Func_7642c0();                         // 0x7642c0
-    void   Func_7642f0();                         // 0x7642f0
-    bool   Func_7643f0(void* p);                  // 0x7643f0
-    int    Func_7644b0();                         // 0x7644b0
+    int field_0;                                // +0x0
+    int field_4;                                // +0x4
+    int capacity;                               // +0x8
+    int field_c;                                // +0xc
+    int count;                                  // +0x10
+    void** data;                                // +0x14
+    void Func_764270(int a, int b, unsigned n); // 0x764270
+    void Func_7642c0();                         // 0x7642c0
+    void Func_7642f0();                         // 0x7642f0
+    bool Func_7643f0(void* p);                  // 0x7643f0
+    int Func_7644b0();                          // 0x7644b0
 };
 
 // Layout of 0x764510 (not yet tied to a class): field_0 = n, field_4 = 0, data at +0x8.
 struct CUnk_764510 {
-    int    field_0; // +0x0
-    int    field_4; // +0x4
-    void** data;    // +0x8
-    void   Func_764510(unsigned n); // 0x764510
+    int field_0;                  // +0x0
+    int field_4;                  // +0x4
+    void** data;                  // +0x8
+    void Func_764510(unsigned n); // 0x764510
 };
 
 void* operator_new_8535ae(unsigned size); // 0x8535ae
@@ -824,13 +825,13 @@ StackU32x64_764550::~StackU32x64_764550() {
 // 0x764760 draft: the original converts st(0) to int in Func_853e30 without an argument. This
 // draft passes the value as a double argument, so it is not expected to match yet.
 // Stdcall vtable slots: +0x44 fills buf (w = buf[7], h = buf[6]), +0x34 returns nonzero to skip.
-extern double gDbl_8a1de8;  // 0x8a1de8
-extern double gDbl_8a2220;  // 0x8a2220
-extern float  gFlt_8a1ef8;  // 0x8a1ef8 (2^32 as float, unsigned fix-up)
-extern float  gFlt_8ae750;  // 0x8ae750
+extern double gDbl_8a1de8; // 0x8a1de8
+extern double gDbl_8a2220; // 0x8a2220
+extern float gFlt_8a1ef8;  // 0x8a1ef8 (2^32 as float, unsigned fix-up)
+extern float gFlt_8ae750;  // 0x8ae750
 
-typedef void (__stdcall *VFn44_764760)(void* obj, int, int* buf);
-typedef int  (__stdcall *VFn34_764760)(void* obj);
+typedef void(__stdcall* VFn44_764760)(void* obj, int, int* buf);
+typedef int(__stdcall* VFn34_764760)(void* obj);
 
 // Sums the pool entries' texture sizes (pool.list.count * w * h, or per-item area in the
 // fmt == 0 pools), converting each subtotal through Func_853e30.
@@ -891,11 +892,11 @@ int Func_7649d0() {
 class CUnk_764d80 {
 public:
     bool Func_764d80(int v); // 0x764d80
-    int  field_0;            // +0x0
-    int  field_4;            // +0x4
-    int  capacity;           // +0x8
+    int field_0;             // +0x0
+    int field_4;             // +0x4
+    int capacity;            // +0x8
     volatile int field_c;    // +0xc
-    int  count;              // +0x10
+    int count;               // +0x10
     int* data;               // +0x14
 };
 

@@ -68,7 +68,9 @@ float Min(float a, float b) {
 }
 
 // empty default ctor of a local in vehicle code (0x6d2ee6, three in a row); class unknown
-struct CUnk_404370 { CUnk_404370(); };
+struct CUnk_404370 {
+    CUnk_404370();
+};
 // 0x404370
 CUnk_404370::CUnk_404370() {}
 // 0x4043f0
@@ -99,8 +101,8 @@ CVector2D::CVector2D(const CVector2D& v) {
 }
 
 extern CStreamingInfo_407 gStreamingInfo_404[26316]; // 0x95c8a0
-void RequestModel(int id, int flags);                 // 0x408b00
-void RemoveModel(int id);                             // 0x408cd0
+void RequestModel(int id, int flags);                // 0x408b00
+void RemoveModel(int id);                            // 0x408cd0
 
 // 0x4044d0
 bool IsModelLoaded_4044d0(int id) { return gStreamingInfo_404[id].loadState == 1; }

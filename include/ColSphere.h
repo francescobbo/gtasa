@@ -6,10 +6,10 @@
 // is the stem the copies' authors chose (from behaviour); 0x41aa60 and 0x41aa80 establish the 0x14-byte layout.
 class CColSphere {
 public:
-    CVector m_center; // +0x0
-    float m_radius; // +0xc
-    CColSurface m_Surface; // +0x10
-    void Set(float r, const CVector& c); // 0x41aa60  (from unit_4ce300.cpp)
+    CVector m_center;                                                                                            // +0x0
+    float m_radius;                                                                                              // +0xc
+    CColSurface m_Surface;                                                                                       // +0x10
+    void Set(float r, const CVector& c);                                                                         // 0x41aa60  (from unit_4ce300.cpp)
     void Set_41aa80(float r, const CVector& c, unsigned char surface, unsigned char piece, unsigned char light); // 0x41aa80
 };
 

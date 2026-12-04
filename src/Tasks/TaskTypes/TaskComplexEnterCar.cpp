@@ -48,8 +48,12 @@ CVector CTaskComplexEnterCar::Func_65db50() {
 }
 
 CPad* GetPad(int i); // 0x550530
-struct CColModel_65d { CVector min; }; // bounding box min at +0
-struct CEntity_65d { CColModel_65d* GetColModel(); }; // 0x545010
+struct CColModel_65d {
+    CVector min;
+}; // bounding box min at +0
+struct CEntity_65d {
+    CColModel_65d* GetColModel();
+}; // 0x545010
 extern float gEnterCarCamStep_8b9644[3]; // 0x8b9644 per +0x29 mode
 extern float gEnterCarCamMax_8b9650[3];  // 0x8b9650 per +0x29 mode
 extern float gEnterCarCamAngle_8b9660;   // 0x8b9660 (0.1396 = 8 degrees)
@@ -69,9 +73,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
         pad = GetPad(1);
     if (!GetSubTask())
         return;
-    if (GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x322
-        && GetSubTask()->GetTaskType() != 0x324 && GetSubTask()->GetTaskType() != 0x334
-        && GetSubTask()->GetTaskType() != 0x327 && GetSubTask()->GetTaskType() != 0x328)
+    if (GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x324 && GetSubTask()->GetTaskType() != 0x334 && GetSubTask()->GetTaskType() != 0x327 && GetSubTask()->GetTaskType() != 0x328)
         return;
     if (fabs((float)pad->Func_551a80(ped)) > 20.0f || fabs((float)pad->Func_551b10(ped)) > 20.0f)
         this_[0x29] = 3;
@@ -147,9 +149,7 @@ CReferenced* CTaskComplexEnterCar::Func_65df20() {
     if (!GetSubTask())
         return 0;
     int type = GetSubTask()->GetTaskType();
-    if (type == 0x2c0 || type == 0x322 || type == 0x323 || type == 0x324 || type == 0xcb || type == 0x331
-        || type == 0x334 || type == 0x330 || type == 0x2cb || type == 0x2cf || type == 0x327 || type == 0x325
-        || type == 0x328 || type == 0x321 || type == 0x32c || type == 0x32b)
+    if (type == 0x2c0 || type == 0x322 || type == 0x323 || type == 0x324 || type == 0xcb || type == 0x331 || type == 0x334 || type == 0x330 || type == 0x2cb || type == 0x2cf || type == 0x327 || type == 0x325 || type == 0x328 || type == 0x321 || type == 0x32c || type == 0x32b)
         return field_c;
     return 0;
 }
@@ -182,10 +182,10 @@ bool CTaskComplexEnterCar::MakeAbortable(void* ped, int priority, void* event) {
 }
 
 bool Func_675960(CPed* ped, CReferenced* veh, int startTime, CTask* sub); // 0x675960 (player gave up entering)
-CPed* Func_675780(CReferenced* veh, int door); // 0x675780 the ped at the door's seat
-bool IsGroupLeader(CPed* p); // 0x6139b0
-bool Func_6755e0(void* veh); // 0x6755e0
-int Func_675600(void* ped);  // 0x675600
+CPed* Func_675780(CReferenced* veh, int door);                            // 0x675780 the ped at the door's seat
+bool IsGroupLeader(CPed* p);                                              // 0x6139b0
+bool Func_6755e0(void* veh);                                              // 0x6755e0
+int Func_675600(void* ped);                                               // 0x675600
 // the group of a leader entering as driver hears that the leader quit (CEventLeaderQuitEnteringCarAsDriver)
 static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
     CPedGroup* g = FindPedGroupOf(ped);
@@ -216,8 +216,7 @@ void* CTaskComplexEnterCar::ControlSubTask(void* p) {
         m_pSubTask->MakeAbortable(ped, 0, 0);
     } else if (flag_10_0 || ped->IsPlayer()) {
         int type = m_pSubTask->GetTaskType();
-        if ((type == 0x320 || type == 0xc8 || type == 0x2cb || type == 0x32a) && ped->IsPlayer()
-            && Func_675960(ped, field_c, this->field_4c, m_pSubTask)) {
+        if ((type == 0x320 || type == 0xc8 || type == 0x2cb || type == 0x32a) && ped->IsPlayer() && Func_675960(ped, field_c, this->field_4c, m_pSubTask)) {
             if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped))
                 TellGroupLeaderQuit_65e(ped);
             result = 0;

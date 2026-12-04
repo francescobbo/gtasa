@@ -16,32 +16,38 @@
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
-extern CBaseModelInfo* gModelInfos[];                    // 0xb12818
-extern ObjectPool<char[0x7c4]>* gPedPool;      // 0xc018a8
-extern ObjectPool<char[0xa18]>* gVehiclePool;  // 0xc018ac
-extern ObjectPool<CObjectPoolSlot>* gObjectPool; // 0xc018b4
-extern double g_8a2308; // 0x8a2308 7.0
-extern double g_8a30c0; // 0x8a30c0 0.75
-extern double g_8a2448; // 0x8a2448 pi / 2
-extern double g_8a1fb0; // 0x8a1fb0 2 pi
-extern double g_8a1fa8; // 0x8a1fa8 pi
-extern double g_8a1dd8; // 0x8a1dd8 0.0
-extern float g_8a301c;  // 0x8a301c 2.5
-extern float g_8ad71c;  // 0x8ad71c 1.25
-extern float g_8a2000;  // 0x8a2000 1.5
-extern float g_8bb814;  // 0x8bb814 1.75
-extern float g_8bc16c;  // 0x8bc16c 2.125
-extern double g_8a22b0; // 0x8a22b0 1.5
-extern double g_8a1dd0; // 0x8a1dd0
-extern float g_8a2530;  // 0x8a2530 1e7
-extern float g_8a23c0;  // 0x8a23c0 1e6
-extern float g_8a2290;  // 0x8a2290 0.4
-extern double g_8a1dc0; // 0x8a1dc0 1.0
-extern float g_8ae860;  // 0x8ae860 0.005
-extern double g_8a2258; // 0x8a2258 0.95
+extern CBaseModelInfo* gModelInfos[];                           // 0xb12818
+extern ObjectPool<char[0x7c4]>* gPedPool;                       // 0xc018a8
+extern ObjectPool<char[0xa18]>* gVehiclePool;                   // 0xc018ac
+extern ObjectPool<CObjectPoolSlot>* gObjectPool;                // 0xc018b4
+extern double g_8a2308;                                         // 0x8a2308 7.0
+extern double g_8a30c0;                                         // 0x8a30c0 0.75
+extern double g_8a2448;                                         // 0x8a2448 pi / 2
+extern double g_8a1fb0;                                         // 0x8a1fb0 2 pi
+extern double g_8a1fa8;                                         // 0x8a1fa8 pi
+extern double g_8a1dd8;                                         // 0x8a1dd8 0.0
+extern float g_8a301c;                                          // 0x8a301c 2.5
+extern float g_8ad71c;                                          // 0x8ad71c 1.25
+extern float g_8a2000;                                          // 0x8a2000 1.5
+extern float g_8bb814;                                          // 0x8bb814 1.75
+extern float g_8bc16c;                                          // 0x8bc16c 2.125
+extern double g_8a22b0;                                         // 0x8a22b0 1.5
+extern double g_8a1dd0;                                         // 0x8a1dd0
+extern float g_8a2530;                                          // 0x8a2530 1e7
+extern float g_8a23c0;                                          // 0x8a23c0 1e6
+extern float g_8a2290;                                          // 0x8a2290 0.4
+extern double g_8a1dc0;                                         // 0x8a1dc0 1.0
+extern float g_8ae860;                                          // 0x8ae860 0.005
+extern double g_8a2258;                                         // 0x8a2258 0.95
 CVector* Func_5b3320_6c7(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
 
-static inline CVector V3(float x, float y, float z) { CVector v; v.x = x; v.y = y; v.z = z; return v; }
+static inline CVector V3(float x, float y, float z) {
+    CVector v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return v;
+}
 static inline CVector* Pos_6c7(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // flags a task of type 1019..1021 in *a; *b is only cleared
@@ -54,7 +60,11 @@ void Func_6c7bc0(CTask* t, bool* a, bool* b) {
 }
 
 // 0x6c7bf0
-CUnk_6c7ba2* Func_6c7bf0(int a0, CUnk_6c7ba2* p1, CUnk_6c7ba2* p2) { p1->field_0 = 0; p2->field_0 = 0; return p1; }
+CUnk_6c7ba2* Func_6c7bf0(int a0, CUnk_6c7ba2* p1, CUnk_6c7ba2* p2) {
+    p1->field_0 = 0;
+    p2->field_0 = 0;
+    return p1;
+}
 
 // a move state from t's type: 4 for types 1019..1021, else 1 (0 for no task; sic: the three
 // tests are the same, and t is used even when null)
@@ -64,13 +74,19 @@ char Func_6c7c70(CTask* t) {
     if (t)
         r = 1;
     switch (t->GetTaskType()) {
-    case 1019: case 1020: case 1021: r = 4;
+        case 1019:
+        case 1020:
+        case 1021: r = 4;
     }
     switch (t->GetTaskType()) {
-    case 1019: case 1020: case 1021: r = 2;
+        case 1019:
+        case 1020:
+        case 1021: r = 2;
     }
     switch (t->GetTaskType()) {
-    case 1019: case 1020: case 1021: r = 4;
+        case 1019:
+        case 1020:
+        case 1021: r = 4;
     }
     return r;
 }
@@ -168,7 +184,7 @@ void CUnk_6c7ba2_3::Func_6c7e70(CVector p) {
 extern float g_949728; // 0x949728
 // 0x89c330 target: ??__Eg_ca6e28@@YAXXZ
 float g_ca6e28 = g_949728 * 10.0; // 0xca6e28
-extern float g_94973c; // 0x94973c
+extern float g_94973c;            // 0x94973c
 // 0x89c350 target: ??__Eg_ca6e70@@YAXXZ
 float g_ca6e70 = g_94973c * 10.0; // 0xca6e70
 // 0x6c7ea0
@@ -360,11 +376,11 @@ void Func_6c85e0(CUnk_6c7ba2_4* list, CPed* ped) {
     int n = list->count;
     float r;
     switch (n) {
-    case 1: r = g_8ad71c; break;
-    case 2: r = g_8a2000; break;
-    case 3: r = g_8bb814; break;
-    case 4: r = g_8bc16c; break;
-    default: r = g_8a301c; break;
+        case 1: r = g_8ad71c; break;
+        case 2: r = g_8a2000; break;
+        case 3: r = g_8bb814; break;
+        case 4: r = g_8bc16c; break;
+        default: r = g_8a301c; break;
     }
     for (int i = 0; i < n; i = i + 1, n = list->count) {
         float a;
@@ -382,7 +398,7 @@ void Func_6c85e0(CUnk_6c7ba2_4* list, CPed* ped) {
 // points along both sides of a vehicle
 // 0x6c8750
 void Func_6c8750(CUnk_6c7ba2_4* list, CEntity* veh) {
-    CColModel_41a* col = (*(CColModel_41a **)&gModelInfos[veh->m_modelIndex]->m_pColModel);
+    CColModel_41a* col = (*(CColModel_41a**)&gModelInfos[veh->m_modelIndex]->m_pColModel);
     float side = col->boxMax[0] + g_8a22b0;
     float len = col->boxMax[1] - col->boxMin[1];
     CVector right = veh->m_matrix->right;
@@ -605,11 +621,11 @@ void Func_6c9260(float x, float y, float z, float maxDist) {
         CPhysical* v = (CPhysical*)gVehiclePool->GetAt(i);
         if (v && ((CVehicle*)v)->m_nVehicleType == 0) { // the vehicle's type (0: automobile)
             float speed = sqrtf(v->m_moveSpeed[2] * v->m_moveSpeed[2] + v->m_moveSpeed[0] * v->m_moveSpeed[0] + v->m_moveSpeed[1] * v->m_moveSpeed[1]);
-            CColModel_41a* col = (*(CColModel_41a **)&gModelInfos[v->m_modelIndex]->m_pColModel);
+            CColModel_41a* col = (*(CColModel_41a**)&gModelInfos[v->m_modelIndex]->m_pColModel);
             if (speed < 0.005f && col->boxMax[2] < 1.5f) {
                 CUnk_6c7ba2_3 pts;
                 pts.count = 0;
-                col = (*(CColModel_41a **)&gModelInfos[v->m_modelIndex]->m_pColModel);
+                col = (*(CColModel_41a**)&gModelInfos[v->m_modelIndex]->m_pColModel);
                 Func_6c7f50(&pts, x, y, z, v->m_matrix, (CVector*)col->sphere, (CVector*)col->boxMin, (CVector*)col->boxMax, maxDist);
                 for (int k = 0; k < pts.count; k++)
                     Add_6c7(pts.points[k]);

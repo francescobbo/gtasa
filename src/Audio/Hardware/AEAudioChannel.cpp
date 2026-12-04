@@ -121,8 +121,7 @@ bool CAEAudioChannel::SetReverbAndDepth(char environment, int depth) {
         IKsPropertySet* propertySet = 0;
         if (m_pDirectSound3DBuffer->QueryInterface(gIID_IKsPropertySet, (void**)&propertySet) >= 0) {
             applied = false;
-            if (propertySet->Set(gEaxFxSlot0PropertySet, 2, 0, 0, &gEaxEnvironments[environment], 4) >= 0
-                && propertySet->Set(gEaxFxSlot0PropertySet, 5, 0, 0, &roomLevel, 4) >= 0)
+            if (propertySet->Set(gEaxFxSlot0PropertySet, 2, 0, 0, &gEaxEnvironments[environment], 4) >= 0 && propertySet->Set(gEaxFxSlot0PropertySet, 5, 0, 0, &roomLevel, 4) >= 0)
                 applied = true;
             if (propertySet)
                 propertySet->Release();

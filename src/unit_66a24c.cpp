@@ -8,9 +8,9 @@ class CUnk_66a24c_2 {
 public:
     void Func_66a600(CVector* p, float r, bool force);
     char pad_0[0xc];
-    CVector field_c;            // +0xc
-    float field_18;             // +0x18
-    unsigned char field_1c;     // +0x1c flags (low nibble cleared, 0x20 set on change)
+    CVector field_c;        // +0xc
+    float field_18;         // +0x18
+    unsigned char field_1c; // +0x1c flags (low nibble cleared, 0x20 set on change)
 };
 
 class CUnk_66a24c { // placeholder: class unknown (row 0x66a24c)
@@ -42,7 +42,7 @@ extern SUnk_cb9470 g_cb9470[]; // 0xcb9470
 #include "Ped.h"
 #include "Vehicle.h"
 #include "VehicleAnimGroup.h"
-extern int gTimeMs; // 0xc0fd74
+extern int gTimeMs;                                               // 0xc0fd74
 float Func_41dd60(void* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)
 float Func_41df00(void* veh, CVector* target, int style, int a3); // 0x41df00
 float Func_41e040(void* veh, CVector* target, int style, int a3); // 0x41e040
@@ -78,7 +78,7 @@ void* CTaskComplexDriveToPoint::Drive(void* ped) {
     char* q = (char*)this;
     void* ret = m_pSubTask;
     CReferenced* veh = (CReferenced*)(((char*)field_c));
-    CVector* vp = (*(char **)&veh->pad_11[3]) ? (CVector*)((*(char **)&veh->pad_11[3]) + 0x30) : (CVector*)(((char*)veh) + 4);
+    CVector* vp = (*(char**)&veh->pad_11[3]) ? (CVector*)((*(char**)&veh->pad_11[3]) + 0x30) : (CVector*)(((char*)veh) + 4);
     CVector* target = (CVector*)(q + 0x24);
     float x = target->x - vp->x;
     float y = target->y - vp->y;
@@ -100,16 +100,20 @@ void* CTaskComplexDriveToPoint::Drive(void* ped) {
         return 0;
     }
     switch ((*(int*)&this->pad_30[0])) {
-    case 0: Func_41dd60(((char*)veh), target, field_18, 0); break;
-    case 1: Func_41df00(((char*)veh), target, field_18, 0); break;
-    case 2: Func_41e040(((char*)veh), target, field_18, 0); break;
-    case 3: Func_41e180(((char*)veh), target, field_18, 0); break;
+        case 0: Func_41dd60(((char*)veh), target, field_18, 0); break;
+        case 1: Func_41df00(((char*)veh), target, field_18, 0); break;
+        case 2: Func_41e040(((char*)veh), target, field_18, 0); break;
+        case 3: Func_41e180(((char*)veh), target, field_18, 0); break;
     }
     return ret;
 }
 
 // 0x66a4b0
-CUnk_66a24c* CUnk_66a24c::Func_66a4b0(int a0, CUnk_66a24c* p1, CUnk_66a24c* p2) { p1->field_0 = field_20[a0]; p2->field_0 = field_30[a0]; return p2; }
+CUnk_66a24c* CUnk_66a24c::Func_66a4b0(int a0, CUnk_66a24c* p1, CUnk_66a24c* p2) {
+    p1->field_0 = field_20[a0];
+    p2->field_0 = field_30[a0];
+    return p2;
+}
 
 // the entry point of a vehicle anim group
 // 0x66a500
@@ -145,4 +149,3 @@ void CUnk_66a24c_2::Func_66a600(CVector* p, float r, bool force) {
         field_1c = (field_1c & 0xf0) | 0x20;
     }
 }
-

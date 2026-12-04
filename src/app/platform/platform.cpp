@@ -9,40 +9,40 @@
 
 // Unit 0x637310-0x638000 (split from unit_627771.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
-int  Func_54f000(int msg, int arg);   // 0x54f000: game-side handler, 2 = not handled
-int  SelectVideoDevice();                  // 0x77a220
-void Func_779910();                  // 0x779910
-int  Func_77b340();                  // 0x77b340
-void Func_827660();                  // 0x827660
-void Func_827740();                  // 0x827740
-void Func_827970();                  // 0x827970
-void* Func_779510();                 // 0x779510
-int  Func_779520();                  // 0x779520: returns 1
-void Func_779530();                  // 0x779530
-int  Func_8279b0(void* a, int b, int c); // 0x8279b0
-int  Func_8277b0(void* params);      // 0x8277b0
-int  Func_8276b0();                  // 0x8276b0
-void SetMipmapping(int a);             // 0x827d70
-void Func_827da0(int a);             // 0x827da0
-int  Func_637b20(int hWnd);          // 0x637b20 (below)
+int Func_54f000(int msg, int arg);      // 0x54f000: game-side handler, 2 = not handled
+int SelectVideoDevice();                // 0x77a220
+void Func_779910();                     // 0x779910
+int Func_77b340();                      // 0x77b340
+void Func_827660();                     // 0x827660
+void Func_827740();                     // 0x827740
+void Func_827970();                     // 0x827970
+void* Func_779510();                    // 0x779510
+int Func_779520();                      // 0x779520: returns 1
+void Func_779530();                     // 0x779530
+int Func_8279b0(void* a, int b, int c); // 0x8279b0
+int Func_8277b0(void* params);          // 0x8277b0
+int Func_8276b0();                      // 0x8276b0
+void SetMipmapping(int a);              // 0x827d70
+void Func_827da0(int a);                // 0x827da0
+int Func_637b20(int hWnd);              // 0x637b20 (below)
 
 // Block of globals at 0xca3dac (see unit_77aab0.cpp); names from usage only.
-extern const char* gWindowTitle;  // 0xca3dac
-extern int gScreenW;         // 0xca3db0 (width?)
-extern int gScreenH;         // 0xca3db4 (height?)
-extern int gField_ca3db8;         // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
-extern int g_ca3dbc;         // 0xca3dbc quit flag
-extern int gField_ca3dc4;         // 0xca3dc4
-extern int gField_ca3dd0;         // 0xca3dd0
-extern int gField_ca3ddc;         // 0xca3ddc
-extern int gField_946604;         // 0x946604, cleared by the "-vms" command-line option
+extern const char* gWindowTitle; // 0xca3dac
+extern int gScreenW;             // 0xca3db0 (width?)
+extern int gScreenH;             // 0xca3db4 (height?)
+extern int gField_ca3db8;        // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
+extern int g_ca3dbc;             // 0xca3dbc quit flag
+extern int gField_ca3dc4;        // 0xca3dc4
+extern int gField_ca3dd0;        // 0xca3dd0
+extern int gField_ca3ddc;        // 0xca3ddc
+extern int gField_946604;        // 0x946604, cleared by the "-vms" command-line option
 
 typedef int (*InputHandler)(int event, void* param);
-extern int          gField_ca3dc8; // 0xca3dc8: keyboard handler set
+extern int gField_ca3dc8;          // 0xca3dc8: keyboard handler set
 extern InputHandler gField_ca3dcc; // 0xca3dcc: keyboard handler
-extern int          gField_ca3dd4; // 0xca3dd4: mouse handler set
+extern int gField_ca3dd4;          // 0xca3dd4: mouse handler set
 extern InputHandler gField_ca3dd8; // 0xca3dd8: mouse handler
-extern int          gField_ca3de0; // 0xca3de0: pad handler set
+extern int gField_ca3de0;          // 0xca3de0: pad handler set
 extern InputHandler gField_ca3de4; // 0xca3de4: pad handler
 
 class CUnk_637310_t4706a0 { // placeholder: layout of CUnk_46f3a0 (copy of 0x4706a0)
@@ -66,9 +66,18 @@ public:
 // 0x637310
 int SetInputHandler(int device, InputHandler h) {
     switch (device) {
-    case 0: gField_ca3dcc = h; gField_ca3dc8 = 1; return 1;
-    case 1: gField_ca3dd8 = h; gField_ca3dd4 = 1; return 1;
-    case 2: gField_ca3de4 = h; gField_ca3de0 = 1; return 1;
+        case 0:
+            gField_ca3dcc = h;
+            gField_ca3dc8 = 1;
+            return 1;
+        case 1:
+            gField_ca3dd8 = h;
+            gField_ca3dd4 = 1;
+            return 1;
+        case 2:
+            gField_ca3de4 = h;
+            gField_ca3de0 = 1;
+            return 1;
     }
     return 0;
 }
@@ -139,22 +148,22 @@ int Func_637460() {
     return Func_77b340();
 }
 
-extern float gVec_9465d0[3];        // 0x9465d0 (see below)
-extern float gVec_9465dc[3];        // 0x9465dc (see below)
-char Func_779500();                 // 0x779500
-void Func_8376f0(char* path);       // 0x8376f0
-float* RwFrameGetLTM_8251a0(void* frame); // 0x8251a0
-extern float gVec_9465e8[3];       // 0x9465e8
+extern float gVec_9465d0[3];                   // 0x9465d0 (see below)
+extern float gVec_9465dc[3];                   // 0x9465dc (see below)
+char Func_779500();                            // 0x779500
+void Func_8376f0(char* path);                  // 0x8376f0
+float* RwFrameGetLTM_8251a0(void* frame);      // 0x8251a0
+extern float gVec_9465e8[3];                   // 0x9465e8
 void Func_8221c0(float* out, const float* in); // 0x8221c0
-extern float g_8a1dc8;              // 0x8a1dc8
-extern double g_8a30e8;              // 0x8a30e8
-extern double g_8a2b68;              // 0x8a2b68
-extern double g_8a1fa8;              // 0x8a1fa8
-extern double g_8a1dd8;              // 0x8a1dd8
-extern const char s____views_txt_009465f3[]; // 0x9465f3 ("?./views.txt", +1 used)
-extern const char s_r_8a3e08[];     // 0x8a3e08 ("r")
-void* RwMalloc(int size, int hint); // 0x778660
-struct FileIface_838980 {           // slots: +4 open(path, mode), +8 close(file), +0x14 read line(buf, size, file)
+extern float g_8a1dc8;                         // 0x8a1dc8
+extern double g_8a30e8;                        // 0x8a30e8
+extern double g_8a2b68;                        // 0x8a2b68
+extern double g_8a1fa8;                        // 0x8a1fa8
+extern double g_8a1dd8;                        // 0x8a1dd8
+extern const char s____views_txt_009465f3[];   // 0x9465f3 ("?./views.txt", +1 used)
+extern const char s_r_8a3e08[];                // 0x8a3e08 ("r")
+void* RwMalloc(int size, int hint);            // 0x778660
+struct FileIface_838980 {                      // slots: +4 open(path, mode), +8 close(file), +0x14 read line(buf, size, file)
     int field_0;
     void* (*Open)(const char* path, const char* mode);
     void (*Close)(void* file);
@@ -163,7 +172,7 @@ struct FileIface_838980 {           // slots: +4 open(path, mode), +8 close(file
     int (*ReadLine)(char* buf, int size, void* file);
     int (*Write)(const char* buf, void* file); // +0x18 (called by Func_637e30)
 };
-FileIface_838980* Func_838980();    // 0x838980
+FileIface_838980* Func_838980(); // 0x838980
 
 // 0x6374d0
 // Draft: string calls go through DAT_00d23664 slots, assumed to be strcpy/strlen/strcat/sprintf (unverified).
@@ -177,7 +186,7 @@ int Func_6374d0(const char* param_1) {
     int i = len;
     while (i > 0 && name[i - 1] != '.')
         --i;
-    if (i > 0) {  // last '.' found: cut the name there as "<sep>;"
+    if (i > 0) { // last '.' found: cut the name there as "<sep>;"
         name[i - 1] = sep;
         name[i] = ';';
         name[i + 1] = '\0';
@@ -243,15 +252,15 @@ int Func_637a10(int msg, int arg) {
     if (r != 2)
         return r;
     switch (msg) {
-    case 0x17: return SelectVideoDevice() != 0;
-    case 0x01: Func_637a10(2, arg); return 1;
-    case 0x03:
-    case 0x0a: return 1;
-    case 0x25: return Func_637380((const char*)arg) != 0;
-    case 0x16: Func_637440(); return 1;
-    case 0x15: return Func_637b20(arg) != 0;
-    case 0x19: Func_779910(); return 1;
-    case 0x18: return Func_637460() != 0;
+        case 0x17: return SelectVideoDevice() != 0;
+        case 0x01: Func_637a10(2, arg); return 1;
+        case 0x03:
+        case 0x0a: return 1;
+        case 0x25: return Func_637380((const char*)arg) != 0;
+        case 0x16: Func_637440(); return 1;
+        case 0x15: return Func_637b20(arg) != 0;
+        case 0x19: Func_779910(); return 1;
+        case 0x18: return Func_637460() != 0;
     }
     return 2;
 }
@@ -259,7 +268,10 @@ int Func_637a10(int msg, int arg) {
 // Engine start-up for the window (event 0x15): 0x8279b0 with 0x779510() and 0x400000, then events 3,
 // 9 and 4 (2 = not handled is fine), 0x8277b0 with the window handle, event 0x17 (default
 // 0x637fd0
-CUnk_637310_t4706a0* CUnk_637310_t4706a0::Func_637fd0() { Func_6c7e40(); return this; }
+CUnk_637310_t4706a0* CUnk_637310_t4706a0::Func_637fd0() {
+    Func_6c7e40();
+    return this;
+}
 
 // 0x77a220), 0x8276b0; on failure undoes with 0x827740 / 0x827970. Same shape as RenderWare's
 // skeleton RwEngineInit/Open/Start (from memory, unverified), so no names.
@@ -299,20 +311,20 @@ int Func_637b20(int hWnd) {
 extern float g_9463c4; // 0x9463c4
 // 0x89be70 target: ??__Eg_ca3d9c@@YAXXZ
 float g_ca3d9c = g_9463c4 * 10.0; // 0xca3d9c
-extern float g_946614; // 0x946614
+extern float g_946614;            // 0x946614
 // 0x89be90 target: ??__Eg_ca3e00@@YAXXZ
 float g_ca3e00 = g_946614 * 10.0; // 0xca3e00
-extern float g_946628; // 0x946628
+extern float g_946628;            // 0x946628
 // 0x89bec0 target: ??__Eg_ca48fc@@YAXXZ
 float g_ca48fc = g_946628 * 10.0; // 0xca48fc
-extern float g_94663c; // 0x94663c
+extern float g_94663c;            // 0x94663c
 // 0x89bee0 target: ??__Eg_ca4900@@YAXXZ
 float g_ca4900 = g_94663c * 10.0; // 0xca4900
 
 #include "StaticObjects.h"
-extern int          gField_ca3dd4; // 0xca3dd4
+extern int gField_ca3dd4;          // 0xca3dd4
 extern InputHandler gField_ca3dd8; // 0xca3dd8
-extern int          gField_ca3de0; // 0xca3de0
+extern int gField_ca3de0;          // 0xca3de0
 extern InputHandler gField_ca3de4; // 0xca3de4
 // 0x89beb0 target: ??__EgListHead@@YAXXZ
 // 0x89dd30 target: ??__FgListHead@@YAXXZ
@@ -320,16 +332,20 @@ CStatic_d567f20 gListHead; // 0xca3e04
 
 extern unsigned int gGlobalDraft_946600; // 0x946600
 extern unsigned int gGlobalDraft_ca3dec; // 0xca3dec
-struct Unk_637750 { char pad_0[0x1c]; void* field_1c; Unk_637750* field_20; }; // +0x20 = next
-extern Unk_637750* gField_ca3de8; // 0xca3de8
-extern float gVec_9465d0[3];       // 0x9465d0 (rotation axis)
-extern float gVec_9465dc[3];       // 0x9465dc (rotation axis)
-void* RwFrameSetIdentity_8258c0(void* frame);                          // 0x8258c0
-void  RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
-void* RwFrameTranslate_825640(void* frame, const float* v, int combine); // 0x825640
-void  RwFrameUpdateObjects_825120(void* frame);                        // 0x825120
-void* RwCameraSetNearClipPlane_8229e0(void* cam, float n);             // 0x8229e0
-void* RwCameraSetFarClipPlane_822ab0(void* cam, float f);              // 0x822ab0
+struct Unk_637750 {
+    char pad_0[0x1c];
+    void* field_1c;
+    Unk_637750* field_20;
+}; // +0x20 = next
+extern Unk_637750* gField_ca3de8;                                                    // 0xca3de8
+extern float gVec_9465d0[3];                                                         // 0x9465d0 (rotation axis)
+extern float gVec_9465dc[3];                                                         // 0x9465dc (rotation axis)
+void* RwFrameSetIdentity_8258c0(void* frame);                                        // 0x8258c0
+void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
+void* RwFrameTranslate_825640(void* frame, const float* v, int combine);             // 0x825640
+void RwFrameUpdateObjects_825120(void* frame);                                       // 0x825120
+void* RwCameraSetNearClipPlane_8229e0(void* cam, float n);                           // 0x8229e0
+void* RwCameraSetFarClipPlane_822ab0(void* cam, float f);                            // 0x822ab0
 
 // Node of a list walked by index; +0x0 is a vector, +0x20 the next node.
 struct BulkNode {
@@ -338,7 +354,7 @@ struct BulkNode {
     float f_10;
     float f_14;
     float f_18;
-    char  field_1c[4];
+    char field_1c[4];
     BulkNode* next_20;
 };
 
@@ -369,12 +385,12 @@ bool Func_6376d0(int param_1) {
     unsigned int uVar1;
 
     if ((param_1 != 0) && (gGlobalDraft_ca3dec != 0)) {
-      gGlobalDraft_946600 = gGlobalDraft_946600 + 1;
-      if (gGlobalDraft_ca3dec <= gGlobalDraft_946600) {
-        gGlobalDraft_946600 = 0;
-      }
-      uVar1 = GlobalBulkCall_637600((int)(param_1), (int)(gGlobalDraft_946600));
-      return uVar1 != 0;
+        gGlobalDraft_946600 = gGlobalDraft_946600 + 1;
+        if (gGlobalDraft_ca3dec <= gGlobalDraft_946600) {
+            gGlobalDraft_946600 = 0;
+        }
+        uVar1 = GlobalBulkCall_637600((int)(param_1), (int)(gGlobalDraft_946600));
+        return uVar1 != 0;
     }
     return false;
 }
@@ -384,17 +400,17 @@ bool Func_637710(int param_1) {
     unsigned int uVar1;
 
     if ((param_1 != 0) && (gGlobalDraft_ca3dec != 0)) {
-      gGlobalDraft_946600 = gGlobalDraft_946600 + -1;
-      if (gGlobalDraft_946600 < 0) {
-        gGlobalDraft_946600 = gGlobalDraft_ca3dec + -1;
-      }
-      uVar1 = GlobalBulkCall_637600((int)(param_1), (int)(gGlobalDraft_946600));
-      return uVar1 != 0;
+        gGlobalDraft_946600 = gGlobalDraft_946600 + -1;
+        if (gGlobalDraft_946600 < 0) {
+            gGlobalDraft_946600 = gGlobalDraft_ca3dec + -1;
+        }
+        uVar1 = GlobalBulkCall_637600((int)(param_1), (int)(gGlobalDraft_946600));
+        return uVar1 != 0;
     }
     return false;
 }
 
-int LayoutBulkCall_7792a0(); // 0x7792a0
+int LayoutBulkCall_7792a0();     // 0x7792a0
 void LayoutBulkCall_7794e0(int); // 0x7794e0
 
 // 0x637420
@@ -409,8 +425,8 @@ void* Func_637980(void* unused) { // callers pass one argument (cdecl) that 0x77
 }
 
 // Linked list of records at 0xca3de8 (count at 0xca3dec): frees each record and its +0x1c buffer.
-extern int gField_ca3dec;         // 0xca3dec
-void RwFree(void* p);             // 0x778680
+extern int gField_ca3dec; // 0xca3dec
+void RwFree(void* p);     // 0x778680
 
 // 0x637750
 int Func_637750() {
@@ -504,9 +520,9 @@ bool Func_637c00() {
     return gField_ca3dec != 0;
 }
 
-extern const char s_8ae5f4[];        // 0x8ae5f4 (open mode of views.txt)
-extern const char s_fmt_8b8204[];    // 0x8b8204 (view line format)
-extern const char s_8b81a0[];        // 0x8b81a0 (empty-ish %s argument)
+extern const char s_8ae5f4[];     // 0x8ae5f4 (open mode of views.txt)
+extern const char s_fmt_8b8204[]; // 0x8b8204 (view line format)
+extern const char s_8b81a0[];     // 0x8b81a0 (empty-ish %s argument)
 
 // 0x637e30
 // Draft: writes one preset view line for obj (floats at +0x80/+0x84 plus the vector from 0x6377a0)

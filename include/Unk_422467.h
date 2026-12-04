@@ -16,12 +16,12 @@ public:
     float field_c; // +0xc
     char pad_10[0x2];
     short field_12; // +0x12
-    int field_14; // +0x14
+    int field_14;   // +0x14
     char pad_18[0x8];
     short field_20; // +0x20
     short field_22; // +0x22
     char pad_24[0xb];
-    char field_2f; // +0x2f
+    char field_2f;           // +0x2f
     unsigned short field_30; // +0x30
     char pad_32[0x4];
     char field_36; // +0x36

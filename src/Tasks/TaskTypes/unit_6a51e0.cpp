@@ -23,31 +23,31 @@
 #include "ColPoint.h"
 #include "ColData.h"
 #include "Vehicle.h"
-extern float g_948e1c; // 0x948e1c
-extern float g_8a24c8; // 0x8a24c8
-extern float g_8a1f38; // 0x8a1f38
+extern float g_948e1c;                           // 0x948e1c
+extern float g_8a24c8;                           // 0x8a24c8
+extern float g_8a1f38;                           // 0x8a1f38
 void Func_6a4720(CUnk_4d8050* anim, char* data); // 0x6a4720
-float GetStatModifier(int which); // 0x570260
+float GetStatModifier(int which);                // 0x570260
 struct CPlayerDataView_6a8 {
     char pad_0[4];
     CWanted* field_4; // +0x4
     char pad_8[0xc];
-    float field_14;           // +0x14
+    float field_14; // +0x14
 };
 // the CEventSoundQuiet (RTTI) built on the stack: ctor and dtor only
 struct CSoundQuiet_6a8 {
     CSoundQuiet_6a8(void* entity, float volume, int time, CVector* pos); // 0x5fc2f0
-    ~CSoundQuiet_6a8(); // 0x5faa00
+    ~CSoundQuiet_6a8();                                                  // 0x5faa00
     char data[0x2c];
 };
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0 the global event group
-extern float g_8a3ed4; // 0x8a3ed4
-extern float g_8a2000; // 0x8a2000
-extern float g_8a24f0; // 0x8a24f0
-extern float g_8ae620; // 0x8ae620
-extern float g_8a4850; // 0x8a4850
-extern float g_8a1ff0; // 0x8a1ff0
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+extern float g_8a3ed4;              // 0x8a3ed4
+extern float g_8a2000;              // 0x8a2000
+extern float g_8a24f0;              // 0x8a24f0
+extern float g_8ae620;              // 0x8ae620
+extern float g_8a4850;              // 0x8a4850
+extern float g_8a1ff0;              // 0x8a1ff0
+void AssocDeleteCB(void*, void*);   // 0x4db9e0, an empty function used as a callback
 class CUnk_40418d;
 extern CUnk_40418d g_ca6c40; // 0xca6c40
 extern CUnk_40418d g_ca6c70; // 0xca6c70
@@ -56,9 +56,9 @@ extern CUnk_40418d g_ca6cd0; // 0xca6cd0
 
 class CUnk_40418d { // placeholder: class unknown
 public:
-    void Func_41a750(); // 0x41a750
+    void Func_41a750();                                                                    // 0x41a750
     void AllocateData(int spheres, int lines, int boxes, int verts, int tris, bool disks); // 0x41a600
-    void Func_40ffa0(const void* mn, const void* mx); // 0x40ffa0 bounding box (min, max) at +0
+    void Func_40ffa0(const void* mn, const void* mx);                                      // 0x40ffa0 bounding box (min, max) at +0
 };
 struct CColSphere_6a5 { // 0x41aa60 / 0x41aa80: the radius arrives as raw float bits (the draft's globals are unsigned)
     void Set_41aa60(DArg r, const void* c);
@@ -79,17 +79,21 @@ extern char gVtbl_8bb6d4[]; // 0x8bb6d4 vtable (CTaskComplexInAirAndLand)
 // 0x6a5210
 int CTaskSimpleJump::GetTaskType() { return 210; }
 
-struct CUnk_5fb9a0_6a5 { char Func_5fb9a0(); };  // 0x5fb9a0 (thiscall on the ped)
-struct CUnk_54d750_6a5 { char Func_54d750(); };  // 0x54d750 (thiscall on the ped)
-extern double g_8bb7b0; // 0x8bb7b0
-extern double g_8bb7a8; // 0x8bb7a8
-extern double g_8ae548; // 0x8ae548
-extern double g_8a1d10; // 0x8a1d10
-extern double g_8a17c8; // 0x8a17c8
-extern float g_8bb5b8;  // 0x8bb5b8
-extern float g_8bb5c4;  // 0x8bb5c4
-extern float g_8bb5c8;  // 0x8bb5c8
-extern float g_8a251c;  // 0x8a251c
+struct CUnk_5fb9a0_6a5 {
+    char Func_5fb9a0();
+}; // 0x5fb9a0 (thiscall on the ped)
+struct CUnk_54d750_6a5 {
+    char Func_54d750();
+}; // 0x54d750 (thiscall on the ped)
+extern double g_8bb7b0;        // 0x8bb7b0
+extern double g_8bb7a8;        // 0x8bb7a8
+extern double g_8ae548;        // 0x8ae548
+extern double g_8a1d10;        // 0x8a1d10
+extern double g_8a17c8;        // 0x8a17c8
+extern float g_8bb5b8;         // 0x8bb5b8
+extern float g_8bb5c4;         // 0x8bb5c4
+extern float g_8bb5c8;         // 0x8bb5c8
+extern float g_8a251c;         // 0x8a251c
 extern unsigned char g_9e0c94; // 0x9e0c94 (flag)
 void Func_6a52c0_IK_guard_placeholder();
 // 0x6a52c0
@@ -155,7 +159,10 @@ void CTaskSimpleJump_6ac::Func_6a52c0(void* ped) {
 }
 
 // 0x6a5760
-CTaskComplexJump::CTaskComplexJump(int a0) { field_c = a0; field_10 = 0; }
+CTaskComplexJump::CTaskComplexJump(int a0) {
+    field_c = a0;
+    field_10 = 0;
+}
 
 // 0x6a57a0 target: ??1CTaskComplexJump@@UAE@XZ
 
@@ -221,19 +228,26 @@ bool CTaskSimpleClimb::MakeAbortable(void* ped, int b, void* ev) {
 }
 
 // 0x6a5a90
-CUnk_6a51e0* Func_6a5a90(int a0, CUnk_6a51e0* p1) { p1->field_2c = 0; return p1; }
+CUnk_6a51e0* Func_6a5a90(int a0, CUnk_6a51e0* p1) {
+    p1->field_2c = 0;
+    return p1;
+}
 
-struct CUnk_560570_6a5 { void Func_560570(); };      // 0x560570 (thiscall, no args)
-struct CUnk_5600f0_6a5 { void Func_5600f0(int a); }; // 0x5600f0 (thiscall, one arg)
-extern float g_948e04; // 0x948e04
-extern float g_948e08; // 0x948e08
-extern float g_948e0c; // 0x948e0c
-extern float g_948e10; // 0x948e10
-extern float g_948e14; // 0x948e14
-extern float g_948e18; // 0x948e18
-extern float g_ca66b0; // 0xca66b0
-extern float g_ca66b4; // 0xca66b4
-float Func_8547ea(float a, float b);                        // 0x8547ea (x87 pair in, float out)
+struct CUnk_560570_6a5 {
+    void Func_560570();
+}; // 0x560570 (thiscall, no args)
+struct CUnk_5600f0_6a5 {
+    void Func_5600f0(int a);
+}; // 0x5600f0 (thiscall, one arg)
+extern float g_948e04;                                                  // 0x948e04
+extern float g_948e08;                                                  // 0x948e08
+extern float g_948e0c;                                                  // 0x948e0c
+extern float g_948e10;                                                  // 0x948e10
+extern float g_948e14;                                                  // 0x948e14
+extern float g_948e18;                                                  // 0x948e18
+extern float g_ca66b0;                                                  // 0xca66b0
+extern float g_ca66b4;                                                  // 0xca66b4
+float Func_8547ea(float a, float b);                                    // 0x8547ea (x87 pair in, float out)
 CVector* MultiplyMatrixWithVector(CVector* out, void* obj, CVector* v); // 0x5b3320
 // 0x6a5aa0
 void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
@@ -248,43 +262,43 @@ void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
     // k through the table at 0x6a5ce0: 0 -> E, 10 -> A, 11 -> B, 12 -> D, 13 -> C, 1..9 and 14+ -> return
     float Ar, Rv;
     switch (k) {
-    case 10: // A
-        Ar = g_948e04 * (1.0f - x) + g_948e0c * x;
-        Rv = g_948e08 * (1.0f - x) + g_ca66b0 * x;
-        break;
-    case 11: // B
-        Ar = g_948e0c * (1.0f - x) + g_948e10 * x;
-        Rv = g_ca66b0 * (1.0f - x) + g_948e14 * x;
-        break;
-    case 13: // C
-        Ar = g_948e0c * (1.0f - x) + g_948e18 * x;
-        Rv = g_ca66b0 * (1.0f - x) + g_ca66b4 * x;
-        break;
-    case 12: // D
-        Ar = g_948e10;
-        Rv = g_948e14;
-        break;
-    case 0: // E
-        Ar = g_948e18;
-        Rv = g_ca66b4;
-        break;
-    default:
-        return;
+        case 10: // A
+            Ar = g_948e04 * (1.0f - x) + g_948e0c * x;
+            Rv = g_948e08 * (1.0f - x) + g_ca66b0 * x;
+            break;
+        case 11: // B
+            Ar = g_948e0c * (1.0f - x) + g_948e10 * x;
+            Rv = g_ca66b0 * (1.0f - x) + g_948e14 * x;
+            break;
+        case 13: // C
+            Ar = g_948e0c * (1.0f - x) + g_948e18 * x;
+            Rv = g_ca66b0 * (1.0f - x) + g_ca66b4 * x;
+            break;
+        case 12: // D
+            Ar = g_948e10;
+            Rv = g_948e14;
+            break;
+        case 0: // E
+            Ar = g_948e18;
+            Rv = g_ca66b4;
+            break;
+        default:
+            return;
     }
     CVector V = (*(CVector*)&this->field_18);
     float P = this->field_14;
-    CEntity* b = (CEntity*)((((char *)this->field_24)));
+    CEntity* b = (CEntity*)((((char*)this->field_24)));
     if ((((char*)b)[0x36] & 7) > 1 && (((char*)b)[0x36] & 7) < 5) {
-        if ((*(void **)&b->m_matrix) == 0) {
+        if ((*(void**)&b->m_matrix) == 0) {
             ((CUnk_560570_6a5*)((char*)b))->Func_560570();
-            ((CUnk_5600f0_6a5*)(((char*)b) + 4))->Func_5600f0((intptr_t)(*(void **)&b->m_matrix));
+            ((CUnk_5600f0_6a5*)(((char*)b) + 4))->Func_5600f0((intptr_t)(*(void**)&b->m_matrix));
         }
         CVector out;
-        V = *MultiplyMatrixWithVector(&out, (*(void **)&b->m_matrix), &V);
-        CEntity* c = (CEntity*)((((char *)this->field_24)));
+        V = *MultiplyMatrixWithVector(&out, (*(void**)&b->m_matrix), &V);
+        CEntity* c = (CEntity*)((((char*)this->field_24)));
         float q;
-        if ((*(void **)&c->m_matrix) != 0) {
-            char* d = (*(char **)&c->m_matrix);
+        if ((*(void**)&c->m_matrix) != 0) {
+            char* d = (*(char**)&c->m_matrix);
             q = Func_8547ea(-*(float*)(d + 0x10), *(float*)(d + 0x14));
         } else {
             q = c->m_placement.heading;
@@ -301,7 +315,10 @@ void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
 
 // draft: the class is declared as in unit_516ff4.cpp (CTask_530); move it to a header.
 struct CTask_530 { // slot 4 (+0x10): the task type
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
     virtual int GetTaskType();
     void Func_6a5cf0(char* ped, float* pitch, float* heading, float* ud, float* lr);             // 0x6a5cf0
     void Func_65dbc0(char* ped, float dist, float* pitch, float* heading, float* ud, float* lr); // 0x65dbc0
@@ -321,24 +338,24 @@ void CTask_530::Func_6a5cf0(char* ped, float* pitch, float* heading, float* ud, 
     }
 }
 
-extern float g_8a1e10; // 0x8a1e10
-extern float g_8a1e20; // 0x8a1e20
+extern float g_8a1e10;        // 0x8a1e10
+extern float g_8a1e20;        // 0x8a1e20
 extern unsigned int g_8a1f90; // 0x8a1f90
 extern unsigned int g_8a1fc8; // 0x8a1fc8
-extern float g_8a2230; // 0x8a2230
-extern float g_8a227c; // 0x8a227c
-extern float g_8a2280; // 0x8a2280
-extern float g_8a2290; // 0x8a2290
+extern float g_8a2230;        // 0x8a2230
+extern float g_8a227c;        // 0x8a227c
+extern float g_8a2280;        // 0x8a2280
+extern float g_8a2290;        // 0x8a2290
 extern unsigned int g_8a22c0; // 0x8a22c0
-extern float g_8a22e0; // 0x8a22e0
+extern float g_8a22e0;        // 0x8a22e0
 extern unsigned int g_8a2318; // 0x8a2318
 extern unsigned int g_8a23c4; // 0x8a23c4
 extern unsigned int g_8a2400; // 0x8a2400
 extern unsigned int g_8a2440; // 0x8a2440
 extern unsigned int g_8a2524; // 0x8a2524
 extern unsigned int g_8a2550; // 0x8a2550
-extern float g_8a2b70; // 0x8a2b70
-extern float g_8a301c; // 0x8a301c
+extern float g_8a2b70;        // 0x8a2b70
+extern float g_8a301c;        // 0x8a301c
 extern unsigned int g_8a30e0; // 0x8a30e0
 extern unsigned int g_8a3154; // 0x8a3154
 extern unsigned int g_8a3424; // 0x8a3424
@@ -346,7 +363,7 @@ extern unsigned int g_8a35e4; // 0x8a35e4
 extern unsigned int g_8a38d4; // 0x8a38d4
 extern unsigned int g_8a906c; // 0x8a906c
 extern unsigned int g_8adaf4; // 0x8adaf4
-extern float g_8adafc; // 0x8adafc
+extern float g_8adafc;        // 0x8adafc
 extern unsigned int g_8adcac; // 0x8adcac
 extern unsigned int g_8addf0; // 0x8addf0
 extern unsigned int g_8b11dc; // 0x8b11dc
@@ -368,7 +385,7 @@ extern unsigned int g_ca6cf8; // 0xca6cf8
 // 0x6a5ff0
 int Func_6a5ff0() {
     unsigned int local_1c, local_18, local_14, local_10, local_c, local_8;
-    g_ca6c40.AllocateData(0x16,0,0,0,0,0);
+    g_ca6c40.AllocateData(0x16, 0, 0, 0, 0, 0);
     local_10 = 0;
     local_c = g_8bb828;
     local_8 = g_8a2550;
@@ -469,7 +486,7 @@ int Func_6a5ff0() {
     local_14 = 0;
     g_ca6c40.Func_40ffa0(&local_1c, &local_10);
     *((char*)&g_ca6c40 + 0x28) = 0; // the slot byte (+0x28): a byte store
-    g_ca6c70.AllocateData(7,0,0,0,0,0);
+    g_ca6c70.AllocateData(7, 0, 0, 0, 0, 0);
     local_1c = 0;
     local_18 = g_8a1fc8;
     local_14 = g_8bb814;
@@ -510,7 +527,7 @@ int Func_6a5ff0() {
     local_8 = g_8addf0;
     g_ca6c70.Func_40ffa0(&local_10, &local_1c);
     *((char*)&g_ca6c70 + 0x28) = 0; // the slot byte (+0x28): a byte store
-    g_ca6ca0.AllocateData(6,0,0,0,0,0);
+    g_ca6ca0.AllocateData(6, 0, 0, 0, 0, 0);
     local_1c = 0;
     local_18 = g_8b3390;
     local_14 = g_8a2400;
@@ -547,7 +564,7 @@ int Func_6a5ff0() {
     local_8 = g_8bb5d0;
     g_ca6ca0.Func_40ffa0(&local_10, &local_1c);
     *((char*)&g_ca6ca0 + 0x28) = 0; // the slot byte (+0x28): a byte store
-    g_ca6cd0.AllocateData(0x10,0,0,0,0,0);
+    g_ca6cd0.AllocateData(0x10, 0, 0, 0, 0, 0);
     local_1c = 0;
     local_18 = g_8a22c0;
     local_14 = *(unsigned int*)&g_8a1e20;
@@ -669,7 +686,7 @@ int CTaskSimpleJetPack::GetTaskType() { return 1303; }
 
 void Func_45d1e0_6a6(float x, float y, float z, float* ox, float* oy, float* oz); // 0x45d1e0 (unwritten) pickup coords near a point
 int GenerateNewPickup(CVector pos, short model, unsigned char type, int ammo, short money,
-                          bool forced, const char* name); // 0x45b650
+                      bool forced, const char* name); // 0x45b650
 // unless +0x8 is set, a jet pack pickup (model 0x172, type 5) near the ped; then MakeAbortable
 // (priority 1) and +0x10 / +0xd / +0xe cleared
 // 0x6a6f00
@@ -695,8 +712,10 @@ extern double g_8a2b68;        // 0x8a2b68
 extern double g_8a1fa8;        // 0x8a1fa8
 extern CVector g_9456f4;       // 0x9456f4 (0, 0, 1)
 extern CVector g_9456e8;       // 0x9456e8 an axis
-struct CUnk_b12de0 { void Func_4ceb90(); }; // the factory object at 0xb12de0 (class unknown)
-void RequestModel(int id, int flags);                                      // 0x408b00
+struct CUnk_b12de0 {
+    void Func_4ceb90();
+}; // the factory object at 0xb12de0 (class unknown)
+void RequestModel(int id, int flags);                                                   // 0x408b00
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0
 
 // 0x6a6e50
@@ -706,7 +725,7 @@ bool CTaskSimpleJetPack::Func_6a6e50(CPed* ped) {
         RequestModel(0x172, 8);
     } else if (!this->field_40) {
         void* obj = g_b12de0;
-        this->field_40 = ((void* (__thiscall*)(void*))(*(void***)obj)[11])(obj);
+        this->field_40 = ((void*(__thiscall*)(void*))(*(void***)obj)[11])(obj);
         ((CUnk_b12de0*)obj)->Func_4ceb90(); // 0x4ceb90
     }
     if (!this->field_40)
@@ -743,15 +762,18 @@ extern unsigned int g_ca6d04; // 0xca6d04
 extern unsigned int g_ca6d08; // 0xca6d08
 extern unsigned int g_ca6d0c; // 0xca6d0c init flag (bit 0)
 extern unsigned int g_8b58a4; // 0x8b58a4
-struct CFxSystemView_6a7 { void Func_4b1c70(float* m); void Func_4b1ca0(unsigned int* pos); }; // 0x4b1c70 / 0x4b1ca0 (this = the effect)
+struct CFxSystemView_6a7 {
+    void Func_4b1c70(float* m);
+    void Func_4b1ca0(unsigned int* pos);
+}; // 0x4b1c70 / 0x4b1ca0 (this = the effect)
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
-float* RwFrameGetLTM(void* f);      // 0x8251a0
+float* RwFrameGetLTM(void* f);                         // 0x8251a0
 // 0x6a70c0
 void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
     char* t = (char*)this;
     char* p = (char*)ped;
-    if ((*(char **)&ped->m_rwObject) != 0) {
-        int iVar5 = *(int*)((*(char **)&ped->m_rwObject) + 4) + 0x10;
+    if ((*(char**)&ped->m_rwObject) != 0) {
+        int iVar5 = *(int*)((*(char**)&ped->m_rwObject) + 4) + 0x10;
         if (iVar5 != 0) {
             if (this->field_64 == 0) {
                 unsigned int init[3] = {0, 0, 0};
@@ -835,19 +857,21 @@ int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 #include <math.h>
 #include <stdlib.h>
 #include "BaseModelInfo.h"
-struct CStandStillInit_6a7 { CStandStillInit_6a7(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
+struct CStandStillInit_6a7 {
+    CStandStillInit_6a7(int time, char a, char b, float r);
+}; // 0x651550 CTaskSimpleStandStill (0x20)
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-float LimitAngle(float a);                                 // 0x54ca40
-extern float g_bfc598;                                     // 0xbfc598 the camera heading
-extern float g_8a2240; // 0x8a2240
-extern double g_8a1dd0; // 0x8a1dd0
-unsigned int MoreBulkCall_853e0c(); // 0x853e0c
+float LimitAngle(float a);                                                        // 0x54ca40
+extern float g_bfc598;                                                            // 0xbfc598 the camera heading
+extern float g_8a2240;                                                            // 0x8a2240
+extern double g_8a1dd0;                                                           // 0x8a1dd0
+unsigned int MoreBulkCall_853e0c();                                               // 0x853e0c
 // 0x6a7350
 CTask* Func_6a7350(int taskId, CPed* ped) {
     if (taskId < 0xd4) {
         if (taskId == 0xd3) {
             ped->field_46c |= 1;
-            *(int*)((*(char **)&ped->m_intelligence) + 0x270) = 0;
+            *(int*)((*(char**)&ped->m_intelligence) + 0x270) = 0;
             // shortcut: ctor arg -1 read from the original's +0xc store, 0x6a5760 not checked
             return new CTaskComplexJump(-1);
         }
@@ -859,14 +883,14 @@ CTask* Func_6a7350(int taskId, CPed* ped) {
             return 0;
         }
         if (taskId == 0xd0) {
-            *(int*)((*(char **)&ped->m_intelligence) + 0x270) = 0;
+            *(int*)((*(char**)&ped->m_intelligence) + 0x270) = 0;
             return new CTaskComplexFallAndGetUp(26, 0, 1000);
         }
         return 0;
     }
     if (taskId != 0x38c)
         return 0;
-    char* in = (*(char **)&ped->m_matrix);
+    char* in = (*(char**)&ped->m_matrix);
     ped->field_46c |= 1;
     float k = (float)g_8a1dd0;
     float* from = in == 0 ? (float*)((char*)ped + 4) : (float*)(in + 0x30);
@@ -911,57 +935,56 @@ void* CTaskComplexStuckInAir::ControlSubTask(void* p) {
     CTask* ret = m_pSubTask;
     void* m;
     switch (m_pSubTask->GetTaskType()) {
-    case 0xd0:
-        if (m_pSubTask->GetSubTask() && m_pSubTask->GetSubTask()->GetTaskType() == 0xcf
-            && *((char*)m_pSubTask->GetSubTask() + 8) && *(short*)((char*)ped->m_intelligence + 0x272))
-            ped->field_46c |= 1;
-        break;
-    case 0xcb:
-        if (!*(short*)((char*)ped->m_intelligence + 0x272)) {
-            ret = 0;
-            break;
-        }
-        if (ped->m_playerData) {
-            CPad* pad = ((CPed*)ped)->GetPad();
-            float x = (float)((CPad*)pad)->Func_550650();
-            float y = (float)((CPad*)pad)->Func_550700();
-            if (fabsf(x) > 0.0f || fabsf(y) > 0.0f) {
-                float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - g_bfc598;
-                ped->field_55c = LimitAngle(a);
-            }
-            if (pad->Func_5511a0()) {
+        case 0xd0:
+            if (m_pSubTask->GetSubTask() && m_pSubTask->GetSubTask()->GetTaskType() == 0xcf && *((char*)m_pSubTask->GetSubTask() + 8) && *(short*)((char*)ped->m_intelligence + 0x272))
                 ped->field_46c |= 1;
-                *(int*)((char*)ped->m_intelligence + 0x270) = 0;
-                ret = new CTaskComplexJump(-1);
+            break;
+        case 0xcb:
+            if (!*(short*)((char*)ped->m_intelligence + 0x272)) {
+                ret = 0;
+                break;
             }
-        }
-        ped->field_46c = (ped->field_46c & ~0x200) | 1;
-        for (int id = 0x74; id <= 0x79; id++) {
-            CUnk_4d8050* a = Func_4e07c0(ped->m_rwObject, id);
-            if (a && a->field_18 > 0.0f && a->field_1c >= 0.0f)
-                a->field_1c = -8.0f;
-        }
-        break;
-    case 0xd3:
-        if (*(short*)((char*)ped->m_intelligence + 0x272) && m_pSubTask->GetSubTask()) {
-            if (m_pSubTask->GetSubTask()->GetTaskType() != 0xf1) {
-                if (!m_pSubTask->GetSubTask()->GetSubTask())
-                    break;
-                if (m_pSubTask->GetSubTask()->GetSubTask()->GetTaskType() != 0xf1)
-                    break;
+            if (ped->m_playerData) {
+                CPad* pad = ((CPed*)ped)->GetPad();
+                float x = (float)((CPad*)pad)->Func_550650();
+                float y = (float)((CPad*)pad)->Func_550700();
+                if (fabsf(x) > 0.0f || fabsf(y) > 0.0f) {
+                    float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - g_bfc598;
+                    ped->field_55c = LimitAngle(a);
+                }
+                if (pad->Func_5511a0()) {
+                    ped->field_46c |= 1;
+                    *(int*)((char*)ped->m_intelligence + 0x270) = 0;
+                    ret = new CTaskComplexJump(-1);
+                }
             }
-            ped->field_46c |= 1;
-            m = CTask::operator new(0x20);
-            ret = m ? (CTask*)new (m) CStandStillInit_6a7(5000, 0, 0, 8.0f) : 0;
-        }
-        break;
-    case 0x38c:
-        if (*(short*)((char*)ped->m_intelligence + 0x272)) {
-            ped->field_46c |= 1;
-            m = CTask::operator new(0x20);
-            ret = m ? (CTask*)new (m) CStandStillInit_6a7(5000, 0, 0, 8.0f) : 0;
-        }
-        break;
+            ped->field_46c = (ped->field_46c & ~0x200) | 1;
+            for (int id = 0x74; id <= 0x79; id++) {
+                CUnk_4d8050* a = Func_4e07c0(ped->m_rwObject, id);
+                if (a && a->field_18 > 0.0f && a->field_1c >= 0.0f)
+                    a->field_1c = -8.0f;
+            }
+            break;
+        case 0xd3:
+            if (*(short*)((char*)ped->m_intelligence + 0x272) && m_pSubTask->GetSubTask()) {
+                if (m_pSubTask->GetSubTask()->GetTaskType() != 0xf1) {
+                    if (!m_pSubTask->GetSubTask()->GetSubTask())
+                        break;
+                    if (m_pSubTask->GetSubTask()->GetSubTask()->GetTaskType() != 0xf1)
+                        break;
+                }
+                ped->field_46c |= 1;
+                m = CTask::operator new(0x20);
+                ret = m ? (CTask*)new (m) CStandStillInit_6a7(5000, 0, 0, 8.0f) : 0;
+            }
+            break;
+        case 0x38c:
+            if (*(short*)((char*)ped->m_intelligence + 0x272)) {
+                ped->field_46c |= 1;
+                m = CTask::operator new(0x20);
+                ret = m ? (CTask*)new (m) CStandStillInit_6a7(5000, 0, 0, 8.0f) : 0;
+            }
+            break;
     }
     if (ret != m_pSubTask)
         m_pSubTask->MakeAbortable(ped, 1, 0);
@@ -971,8 +994,8 @@ void* CTaskComplexStuckInAir::ControlSubTask(void* p) {
 // 0x6a7d60
 CTask* CTaskSimpleFall::Clone() { return new CTaskSimpleFall(field_c, field_18, field_10); }
 
-extern float gTimeStep; // 0xc0fd50 time step
-extern int g_948ddc;      // 0x948ddc 500
+extern float gTimeStep;          // 0xc0fd50 time step
+extern int g_948ddc;             // 0x948ddc 500
 unsigned DrivingStatFrameTime(); // 0x41cbe0
 
 // 0x6abaa0
@@ -1001,10 +1024,10 @@ bool CTaskSimpleFall::ProcessPed(void* p) {
 // the jet pack task's fields as Vfunc7 reads them
 struct CJetPackView_6ac2f0 {
     char pad_0[8];
-    char field_8;  // +0x8 aborted
+    char field_8; // +0x8 aborted
     char field_9[3];
-    char field_c;  // +0xc weapon put away
-    char field_d;  // +0xd
+    char field_c;        // +0xc weapon put away
+    char field_d;        // +0xd
     signed char field_e; // +0xe
     char pad_f;
     float field_10; // +0x10 sideways lean
@@ -1089,32 +1112,32 @@ CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack(&field_48, fi
 // 0x6a82b0
 CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
-CEntity* Func_624b60(CPed* ped);                // 0x624b60 a vehicle touching the ped, or 0
-bool IsVehiclePointerValid(void* veh);                // 0x71df70
+CEntity* Func_624b60(CPed* ped);                                                                                    // 0x624b60 a vehicle touching the ped, or 0
+bool IsVehiclePointerValid(void* veh);                                                                              // 0x71df70
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
-extern CBaseModelInfo* gModelInfos[];                 // 0xb12818
-extern char g_ca66c0_6a8[];                     // 0xca66c0 col points
-extern unsigned gFrameCounter;                   // 0xc0fd40 frame counter
-extern unsigned g_c0fd74_6a8;                   // 0xc0fd74 game time (ms)
-extern float gTimeStep;                      // 0xc0fd50 time step
-extern float g_8a2444;                      // 0x8a2444 1000
-char* GetPad(int i);                        // 0x550530
-void* FirstAssocWithFlag(void* clump, int flags);  // 0x4e09a0 first anim association with the flags
-void Func_6a3770(CUnk_4d8050* assoc, CTaskSimpleGetUp* t); // 0x6a3770 (unit_6a35d0.cpp)
+extern CBaseModelInfo* gModelInfos[];                                                                               // 0xb12818
+extern char g_ca66c0_6a8[];                                                                                         // 0xca66c0 col points
+extern unsigned gFrameCounter;                                                                                      // 0xc0fd40 frame counter
+extern unsigned g_c0fd74_6a8;                                                                                       // 0xc0fd74 game time (ms)
+extern float gTimeStep;                                                                                             // 0xc0fd50 time step
+extern float g_8a2444;                                                                                              // 0x8a2444 1000
+char* GetPad(int i);                                                                                                // 0x550530
+void* FirstAssocWithFlag(void* clump, int flags);                                                                   // 0x4e09a0 first anim association with the flags
+void Func_6a3770(CUnk_4d8050* assoc, CTaskSimpleGetUp* t);                                                          // 0x6a3770 (unit_6a35d0.cpp)
 class CUnk_6a39e0;
-CUnk_6a39e0* Func_6a3de0(int a0, CUnk_6a39e0* p1); // 0x6a3de0 CTaskSimpleFall's anim finish callback
-struct CPedDamageCalc_6a8 {                     // the ctor 0x4b4bf0 writes up to +0x10
+CUnk_6a39e0* Func_6a3de0(int a0, CUnk_6a39e0* p1);                            // 0x6a3de0 CTaskSimpleFall's anim finish callback
+struct CPedDamageCalc_6a8 {                                                   // the ctor 0x4b4bf0 writes up to +0x10
     void* Ctor_4b4bf0(CEntity* by, float dmg, int weapon, int piece, char b); // 0x4b4bf0
-    void Func_4bdb30(CEntity* target, void* resp, bool b); // 0x4bdb30
-    void Dtor_4b4c20();                         // 0x4b4c20
+    void Func_4bdb30(CEntity* target, void* resp, bool b);                    // 0x4bdb30
+    void Dtor_4b4c20();                                                       // 0x4b4c20
     char data[0x14];
 };
-struct CEventDamage_6a8 {                       // CEventDamage (0x44), response at +0x38
+struct CEventDamage_6a8 {                                                                         // CEventDamage (0x44), response at +0x38
     void* Ctor_4b5070(CEntity* by, unsigned time, int weapon, int piece, char a, char b, char c); // 0x4b5070
-    void Dtor_4b5190();                         // 0x4b5190
-    bool Func_4bb140(CEntity* e);               // 0x4bb140
+    void Dtor_4b5190();                                                                           // 0x4b5190
+    bool Func_4bb140(CEntity* e);                                                                 // 0x4bb140
     char pad_0[0x38];
-    char resp[0xc];                             // +0x38
+    char resp[0xc]; // +0x38
 };
 // draft: EH frame and state numbers not reproduced
 struct CVtTaskType_6a75e0 { // slot 4 (+0x10) of the sub-task returns its task type
@@ -1124,7 +1147,9 @@ struct CVtTaskType_6a75e0 { // slot 4 (+0x10) of the sub-task returns its task t
     virtual void S3();
     virtual int S4();
 };
-struct CVtBulkCall_639a30 { void Call(); };                         // 0x639a30 (ctor of the 0x14 object)
+struct CVtBulkCall_639a30 {
+    void Call();
+}; // 0x639a30 (ctor of the 0x14 object)
 static CTask* StandStillFor_6a75e0(char* p) {
     *(unsigned*)(p + 0x46c) |= 1;
     void* m = CTask::operator new(0x20);
@@ -1133,8 +1158,8 @@ static CTask* StandStillFor_6a75e0(char* p) {
 // 0x6a75e0
 void* CTaskComplexStuckInAir::CreateNextSubTask(void* ped) {
     CPed* p = (CPed*)(char*)ped;
-    int t = ((CVtTaskType_6a75e0*)(*(void **)&this->m_pSubTask))->S4();
-    char* intel = (*(char **)&p->m_intelligence);
+    int t = ((CVtTaskType_6a75e0*)(*(void**)&this->m_pSubTask))->S4();
+    char* intel = (*(char**)&p->m_intelligence);
     unsigned short w = *(unsigned short*)(intel + 0x272);
     CTask* r = 0;
     if (t == 0xd0) {
@@ -1142,7 +1167,7 @@ void* CTaskComplexStuckInAir::CreateNextSubTask(void* ped) {
     } else if (t == 0xcb) {
         if (w) {
             p->field_46c |= 1;
-            if ((*(void **)&p->m_playerData)) {
+            if ((*(void**)&p->m_playerData)) {
                 r = StandStillFor_6a75e0((char*)p);
             } else {
                 *(int*)(intel + 0x270) = 0;
@@ -1158,7 +1183,7 @@ void* CTaskComplexStuckInAir::CreateNextSubTask(void* ped) {
         }
     } else if (t == 0xd3) {
         if (w) r = StandStillFor_6a75e0((char*)p);
-        else if (!(*(void **)&p->m_playerData)) r = Func_6a7350(0x38c, (CPed*)p);
+        else if (!(*(void**)&p->m_playerData)) r = Func_6a7350(0x38c, (CPed*)p);
     } else if (t == 0x38c) {
         if (w) r = StandStillFor_6a75e0((char*)p);
     }
@@ -1181,17 +1206,15 @@ CTask* CTaskSimpleJump::Clone() {
 bool CTaskSimpleGetUp::Func_6a8370(void* p) {
     CPed* ped = (CPed*)p;
     char* veh = (char*)Func_624b60(ped);
-    if (!veh || *(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2 || veh == (((char *)ped->m_attachedTo))
-        || veh == (char*)ped->field_568) {
+    if (!veh || *(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2 || veh == (((char*)ped->m_attachedTo)) || veh == (char*)ped->field_568) {
         char* v = (char*)ped->m_ignoredCollisionEntity;
-        if (!v || (*(unsigned char*)(v + 0x36) & 7) != 2 || *(int*)(v + 0x590) == 9 || *(int*)(v + 0x594) == 2
-            || !IsVehiclePointerValid(v))
+        if (!v || (*(unsigned char*)(v + 0x36) & 7) != 2 || *(int*)(v + 0x590) == 9 || *(int*)(v + 0x594) == 2 || !IsVehiclePointerValid(v))
             goto getup;
         if (!(((*(unsigned short*)&ped->m_randomSeed) + gFrameCounter - 3) & 7)) {
             CEntity* e = (CEntity*)ped->m_ignoredCollisionEntity;
-            if (ProcessColModels_417140(ped->m_matrix, (*(void **)&gModelInfos[ped->m_modelIndex]->m_pColModel),
-                                     e->GetMatrix(), (*(void **)&gModelInfos[e->m_modelIndex]->m_pColModel),
-                                     g_ca66c0_6a8, 0, 0, false) <= 0)
+            if (ProcessColModels_417140(ped->m_matrix, (*(void**)&gModelInfos[ped->m_modelIndex]->m_pColModel),
+                                        e->GetMatrix(), (*(void**)&gModelInfos[e->m_modelIndex]->m_pColModel),
+                                        g_ca66c0_6a8, 0, 0, false) <= 0)
                 goto getup;
         }
     }
@@ -1215,7 +1238,7 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
             calc.Func_4bdb30(ped, ev.resp, true);
         else
             ev.resp[0xa] = 1;
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent *)(&ev), 0);
+        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)(&ev), 0);
         ev.Dtor_4b5190();
         calc.Dtor_4b4c20();
         return false;
@@ -1271,88 +1294,90 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
 void* CTaskComplexFallAndGetUp::CreateNextSubTask(void* p) {
     CTaskSimpleGetUp* r = 0;
     switch (m_pSubTask->GetTaskType()) {
-    case 0xcd: return 0;
-    case 0xcf: {
-        void* m = CTask::operator new(0x10);
-        if (m) r = ::new (m) CTaskSimpleGetUp();
-        break;
-    }
+        case 0xcd: return 0;
+        case 0xcf: {
+            void* m = CTask::operator new(0x10);
+            if (m) r = ::new (m) CTaskSimpleGetUp();
+            break;
+        }
     }
     return r;
 }
 
 // 0x6a88b0
-void* CTaskComplexFallAndStayDown::CreateNextSubTask(void* p0) { m_pSubTask->GetTaskType(); return 0; }
+void* CTaskComplexFallAndStayDown::CreateNextSubTask(void* p0) {
+    m_pSubTask->GetTaskType();
+    return 0;
+}
 
 // 0x6a8970
 void* CTaskComplexInAirAndLand::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CTask* t = 0;
     switch (m_pSubTask->GetTaskType()) {
-    case 207:
-        t = new CTaskSimpleGetUp();
-        break;
-    case 241: {
-        CTaskSimpleInAir* air = (CTaskSimpleInAir*)m_pSubTask;
-        if (field_d) {
-            if (air->field_1c) {
-                air->field_1c->field_2e |= 4;
-                air->field_1c->field_1c = g_8a3ed4;
-                air->field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-                ((CTaskSimpleInAir*)m_pSubTask)->field_1c = 0;
+        case 207:
+            t = new CTaskSimpleGetUp();
+            break;
+        case 241: {
+            CTaskSimpleInAir* air = (CTaskSimpleInAir*)m_pSubTask;
+            if (field_d) {
+                if (air->field_1c) {
+                    air->field_1c->field_2e |= 4;
+                    air->field_1c->field_1c = g_8a3ed4;
+                    air->field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                    ((CTaskSimpleInAir*)m_pSubTask)->field_1c = 0;
+                }
+                if (ped->m_moveSpeed[2] < -0.1f)
+                    return new CTaskSimpleLand(0x1a);
+                return new CTaskSimpleLand(-1);
             }
-            if (ped->m_moveSpeed[2] < -0.1f)
-                return new CTaskSimpleLand(0x1a);
-            return new CTaskSimpleLand(-1);
-        }
-        if (air->field_1c && air->field_1c->field_2c == 0x78) {
-            if (air->field_20 < -0.4f)
-                t = new CTaskSimpleFall(0x1a, 0, 700);
-            else
-                t = new CTaskSimpleLand(0x7b);
-            ped->m_audio.Func_4ed9e0(0x3b, 0.0f, 1.0f, 0, 0, 0, 0);
+            if (air->field_1c && air->field_1c->field_2c == 0x78) {
+                if (air->field_20 < -0.4f)
+                    t = new CTaskSimpleFall(0x1a, 0, 700);
+                else
+                    t = new CTaskSimpleLand(0x7b);
+                ped->m_audio.Func_4ed9e0(0x3b, 0.0f, 1.0f, 0, 0, 0, 0);
+                CPlayerDataView_6a8* pd = (CPlayerDataView_6a8*)ped->m_playerData;
+                if (pd) {
+                    float v = g_8a24f0;
+                    if (pd->field_4->Func_5bb690())
+                        v = g_8ae620;
+                    CVector zero;
+                    zero.x = 0.0f;
+                    zero.y = 0.0f;
+                    zero.z = 0.0f;
+                    CSoundQuiet_6a8 ev(ped, v, -1, &zero);
+                    GetEventGlobalGroup()->Add((CEvent*)(&ev), 0);
+                }
+                break;
+            }
+            if (!ped->IsPlayer()) {
+                t = new CTaskSimpleLand(0x7a);
+            } else {
+                CPad* pad = (CPad*)((CPed*)ped)->GetPad();
+                CUnk_4d8050* anim = ((CTaskSimpleInAir*)m_pSubTask)->field_1c;
+                if (anim && anim->field_2c == 9)
+                    t = new CTaskSimpleLand(10);
+                else if (g_8a2000 < ((CPlayerDataView_6a8*)ped->m_playerData)->field_14 && pad && (0.0f != (float)pad->Func_550650() || 0.0f != (float)pad->Func_550700()))
+                    t = new CTaskSimpleLand(0x77);
+                else
+                    t = new CTaskSimpleLand(0x7a);
+            }
+            ped->m_audio.Func_4ed9e0(0x3a, 0.0f, 1.0f, 0, 0, 0, 0);
             CPlayerDataView_6a8* pd = (CPlayerDataView_6a8*)ped->m_playerData;
             if (pd) {
-                float v = g_8a24f0;
+                float v = g_8a4850;
                 if (pd->field_4->Func_5bb690())
-                    v = g_8ae620;
+                    v = g_8a1ff0;
                 CVector zero;
                 zero.x = 0.0f;
                 zero.y = 0.0f;
                 zero.z = 0.0f;
                 CSoundQuiet_6a8 ev(ped, v, -1, &zero);
-                GetEventGlobalGroup()->Add((CEvent *)(&ev), 0);
+                GetEventGlobalGroup()->Add((CEvent*)(&ev), 0);
             }
             break;
         }
-        if (!ped->IsPlayer()) {
-            t = new CTaskSimpleLand(0x7a);
-        } else {
-            CPad* pad = (CPad*)((CPed*)ped)->GetPad();
-            CUnk_4d8050* anim = ((CTaskSimpleInAir*)m_pSubTask)->field_1c;
-            if (anim && anim->field_2c == 9)
-                t = new CTaskSimpleLand(10);
-            else if (g_8a2000 < ((CPlayerDataView_6a8*)ped->m_playerData)->field_14 && pad
-                     && (0.0f != (float)pad->Func_550650() || 0.0f != (float)pad->Func_550700()))
-                t = new CTaskSimpleLand(0x77);
-            else
-                t = new CTaskSimpleLand(0x7a);
-        }
-        ped->m_audio.Func_4ed9e0(0x3a, 0.0f, 1.0f, 0, 0, 0, 0);
-        CPlayerDataView_6a8* pd = (CPlayerDataView_6a8*)ped->m_playerData;
-        if (pd) {
-            float v = g_8a4850;
-            if (pd->field_4->Func_5bb690())
-                v = g_8a1ff0;
-            CVector zero;
-            zero.x = 0.0f;
-            zero.y = 0.0f;
-            zero.z = 0.0f;
-            CSoundQuiet_6a8 ev(ped, v, -1, &zero);
-            GetEventGlobalGroup()->Add((CEvent *)(&ev), 0);
-        }
-        break;
-    }
     }
     return t;
 }
@@ -1428,14 +1453,14 @@ bool CTaskSimpleLand::ProcessPed(void* p) {
     return false;
 }
 
-extern double g_8bb8a8; // 0x8bb8a8
-extern double g_8a1dc0; // 0x8a1dc0
-extern float g_8a1d68;  // 0x8a1d68
-extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
+extern double g_8bb8a8;                                               // 0x8bb8a8
+extern double g_8a1dc0;                                               // 0x8a1dc0
+extern float g_8a1d68;                                                // 0x8a1d68
+extern CSurfaceInfos gSurfaceInfos;                                   // 0xc0c750
 char Func_444bb0(void* ped, float x, float y, float z, float radius); // 0x444bb0
-void Func_6a5740();                  // 0x6a5740 the anim callback (address only)
-void* Func_639c00(int size);         // 0x639c00 operator new
-char Func_613a80(void* ped);         // 0x613a80
+void Func_6a5740();                                                   // 0x6a5740 the anim callback (address only)
+void* Func_639c00(int size);                                          // 0x639c00 operator new
+char Func_613a80(void* ped);                                          // 0x613a80
 
 // 0x6a94c0
 bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
@@ -1467,7 +1492,7 @@ bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
         a = Func_4e07c0(*(void**)(p + 0x18), 0);
     int id = 0x74;
     if (a && a->field_18 > *(unsigned int*)&g_8a1e10) {
-        float f = a->field_20 / *(float*)((*(char **)&a->field_14) + 0x10) + (float)g_8bb8a8;
+        float f = a->field_20 / *(float*)((*(char**)&a->field_14) + 0x10) + (float)g_8bb8a8;
         if (1.0f < f) f = f - (float)g_8a1dc0;
         if (*(unsigned int*)&g_8a1e20 <= f) id = 0x75;
     }
@@ -1479,7 +1504,7 @@ bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
     return true;
 }
 
-void* __fastcall Func_679530_ctor(void* self, int);                       // 0x679530 CTaskSimpleHitHead ctor (thiscall, returns this)
+void* __fastcall Func_679530_ctor(void* self, int); // 0x679530 CTaskSimpleHitHead ctor (thiscall, returns this)
 // 0x6a96e0
 void* CTaskComplexJump::CreateSubTask(int ev, void* ped) {
     char* p = (char*)ped;
@@ -1520,7 +1545,7 @@ void* CTaskComplexJump::CreateSubTask(int ev, void* ped) {
     void* m = Func_639c00(0x30);
     if (!m) return nullptr;
     return ::new (m) CTaskSimpleClimb(*(int*)(sub + 0x1c), (int*)(sub + 8), *(float*)(sub + 0x14),
-                                    *(unsigned char*)(sub + 0x18), (unsigned char)how, iVar1 == 1);
+                                      *(unsigned char*)(sub + 0x18), (unsigned char)how, iVar1 == 1);
 }
 
 // 0x6a9960 target: ??_GCTaskSimpleClimb@@UAEPAXI@Z
@@ -1528,7 +1553,9 @@ void* CTaskComplexJump::CreateSubTask(int ev, void* ped) {
 
 // 0x6a96b0 target: ??_GCTaskComplexJump@@UAEPAXI@Z
 
-struct CUnk_5faca0_6a99 { void Func_5faca0(int a); }; // 0x5faca0 (thiscall on the ped)
+struct CUnk_5faca0_6a99 {
+    void Func_5faca0(int a);
+}; // 0x5faca0 (thiscall on the ped)
 extern float g_8a1f5c; // 0x8a1f5c
 
 // 0x6a99f0
@@ -1538,64 +1565,65 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
     void* clump = *(void**)(p + 0x18);
     void* anim;
     switch (self[0xd]) {
-    case 1:
-        if (this->field_2c == 0) {
-            anim = Func_4de870(clump, 0, 0x80, g_8a251c);
-            self[0xe] = 1;
-            (*(short*)&this->pad_8[1]) = 0;
-        } else {
-            ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-            anim = Func_4de870(clump, 0, 0x81, g_8a24b8);
-            self[0xe] = 1;
-            (*(short*)&this->pad_8[1]) = 0;
-        }
-        this->field_2c = anim;
-        break;
-    case 2:
-        if (self[0xe] == 0) {
-            (*(unsigned short*)&this->field_d) = 0x303;
-            this->field_2c = Func_4de870(clump, 0, 0x83, g_8a24b8);
-            *(unsigned short*)((char*)this->field_2c + 0x2e) &= 0xfffe;
-            (*(short*)&this->pad_8[1]) = 0;
-        } else {
+        case 1:
+            if (this->field_2c == 0) {
+                anim = Func_4de870(clump, 0, 0x80, g_8a251c);
+                self[0xe] = 1;
+                (*(short*)&this->pad_8[1]) = 0;
+            } else {
+                ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                anim = Func_4de870(clump, 0, 0x81, g_8a24b8);
+                self[0xe] = 1;
+                (*(short*)&this->pad_8[1]) = 0;
+            }
+            this->field_2c = anim;
+            break;
+        case 2:
+            if (self[0xe] == 0) {
+                (*(unsigned short*)&this->field_d) = 0x303;
+                this->field_2c = Func_4de870(clump, 0, 0x83, g_8a24b8);
+                *(unsigned short*)((char*)this->field_2c + 0x2e) &= 0xfffe;
+                (*(short*)&this->pad_8[1]) = 0;
+            } else {
+                if (this->field_2c != 0)
+                    ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                this->field_2c = Func_4de870(clump, 0, 0x82, g_8a2444);
+                self[0xe] = 2;
+                (*(short*)&this->pad_8[1]) = 0;
+            }
+            break;
+        case 3:
             if (this->field_2c != 0)
                 ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-            this->field_2c = Func_4de870(clump, 0, 0x82, g_8a2444);
-            self[0xe] = 2;
-            (*(short*)&this->pad_8[1]) = 0;
-        }
-        break;
-    case 3:
-        if (this->field_2c != 0)
-            ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-        anim = Func_4de870(clump, 0, 0x83, g_8a2444);
-        (*(short*)&this->pad_8[1]) = 0x100;
-        this->field_2c = anim;
-        break;
-    case 4:
-    case 6:
-        Func_4de870(clump, *(int*)(p + 0x4d4), 3, g_8a2444); // ped+0x4d4 = anim group
-        ((CUnk_5faca0_6a99*)p)->Func_5faca0(1);
-        ((void(__thiscall*)(void*))(*(void***)ped)[0x17])(ped);
-        if (*(int*)(p + 0x480) != 0)
-            *(int*)(*(char**)(p + 0x480) + 0x14) = 0;
-        if (this->field_2c != 0)
-            ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-        anim = Func_4de870(clump, 0, self[0xd] == 6 ? 0x86 : 0x84, g_8a2444);
-        (*(short*)&this->pad_8[1]) = 0x100;
-        this->field_2c = anim;
-        break;
-    case 5:
-        if (this->field_2c != 0)
-            ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-        anim = Func_4de870(clump, 0, 0x85,
-                           (this->field_2c == 0 || *(short*)(((char*)this->field_2c) + 0x2c) != 0x83)
-                               ? g_8a2444 : g_8a1f5c);
-        (*(short*)&this->pad_8[1]) = 0x100;
-        this->field_2c = anim;
-        break;
-    default:
-        break;
+            anim = Func_4de870(clump, 0, 0x83, g_8a2444);
+            (*(short*)&this->pad_8[1]) = 0x100;
+            this->field_2c = anim;
+            break;
+        case 4:
+        case 6:
+            Func_4de870(clump, *(int*)(p + 0x4d4), 3, g_8a2444); // ped+0x4d4 = anim group
+            ((CUnk_5faca0_6a99*)p)->Func_5faca0(1);
+            ((void(__thiscall*)(void*))(*(void***)ped)[0x17])(ped);
+            if (*(int*)(p + 0x480) != 0)
+                *(int*)(*(char**)(p + 0x480) + 0x14) = 0;
+            if (this->field_2c != 0)
+                ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+            anim = Func_4de870(clump, 0, self[0xd] == 6 ? 0x86 : 0x84, g_8a2444);
+            (*(short*)&this->pad_8[1]) = 0x100;
+            this->field_2c = anim;
+            break;
+        case 5:
+            if (this->field_2c != 0)
+                ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+            anim = Func_4de870(clump, 0, 0x85,
+                               (this->field_2c == 0 || *(short*)(((char*)this->field_2c) + 0x2c) != 0x83)
+                                   ? g_8a2444
+                                   : g_8a1f5c);
+            (*(short*)&this->pad_8[1]) = 0x100;
+            this->field_2c = anim;
+            break;
+        default:
+            break;
     }
     // trailer: the anim the task is now playing
     if (this->field_2c != 0) {
@@ -1609,24 +1637,26 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
     }
 }
 
-void* GetAnimHierarchyFromSkinClump(void* clump);   // 0x761890
-char* RpHAnimHierarchyGetMatrixArray(void* h);      // 0x7f9920
-void* RwMatrixTranslate(void* m, const CVector* v, int op);           // 0x826c70
+void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
+char* RpHAnimHierarchyGetMatrixArray(void* h);                           // 0x7f9920
+void* RwMatrixTranslate(void* m, const CVector* v, int op);              // 0x826c70
 void* RwMatrixRotate(void* m, const CVector* axis, float angle, int op); // 0x8267f0
-void* RwFrameUpdateObjects(void* f);                // 0x825120
-void* RpClumpRender(void* clump);                   // 0x77e310
-void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
-struct CFx_6ab { void Kill(); };                 // 0x4b1a10 (the fx system's kill)
-extern CVector g_948e50_6ab;                            // 0x948e50 jet pack offset from the bone
-extern CVector g_948e5c_6ab;                            // 0x948e5c its rotation axis
-extern CVector gAxisX;                            // 0x9456dc an axis
-extern CVector g_9456e8;                            // 0x9456e8 an axis
-extern char g_str_jetball1_8bb860[];                    // 0x8bb860 "jetball1"
-extern char g_str_jetball2_8bb854[];                    // 0x8bb854 "jetball2"
-extern float g_949064_6ab;                              // 0x949064 0.2
-extern float g_949060_6ab;                              // 0x949060 10
-extern float g_94905c_6ab;                              // 0x94905c 79.58
-extern unsigned g_c0fd74_6ab;                           // 0xc0fd74 game time (ms)
+void* RwFrameUpdateObjects(void* f);                                     // 0x825120
+void* RpClumpRender(void* clump);                                        // 0x77e310
+void* GetFrameFromName(void* clump, const char* name);                   // 0x4cf460
+struct CFx_6ab {
+    void Kill();
+}; // 0x4b1a10 (the fx system's kill)
+extern CVector g_948e50_6ab;         // 0x948e50 jet pack offset from the bone
+extern CVector g_948e5c_6ab;         // 0x948e5c its rotation axis
+extern CVector gAxisX;               // 0x9456dc an axis
+extern CVector g_9456e8;             // 0x9456e8 an axis
+extern char g_str_jetball1_8bb860[]; // 0x8bb860 "jetball1"
+extern char g_str_jetball2_8bb854[]; // 0x8bb854 "jetball2"
+extern float g_949064_6ab;           // 0x949064 0.2
+extern float g_949060_6ab;           // 0x949060 10
+extern float g_94905c_6ab;           // 0x94905c 79.58
+extern unsigned g_c0fd74_6ab;        // 0xc0fd74 game time (ms)
 // one jet ball frame turned: idle (+0xd) by the time's sine / cosine, else by +0x14 (degrees, plus or
 // minus the lean) clamped to +-90 and +0x10 * 45 clamped to one side of 0; its position kept
 static void JetBall_6ab(char* t, void* clump, const char* name, float lean, bool second) {
@@ -1739,7 +1769,7 @@ flag:
 extern float g_948dd4; // 0x948dd4
 // 0x89c170 target: ??__Eg_ca66ac@@YAXXZ
 float g_ca66ac = g_948dd4 * 10.0; // 0xca66ac
-extern float g_948e74; // 0x948e74
+extern float g_948e74;            // 0x948e74
 // 0x89c190 target: ??__Eg_ca66b8@@YAXXZ
 float g_ca66b8 = g_948e74 * 10.0; // 0xca66b8
 
@@ -1764,26 +1794,28 @@ extern float gIndexedDraft_8a2590; // 0x8a2590
 bool CTaskSimpleJump::MakeAbortable(void* p_param_2, int param_3, void* unused0) {
     unsigned int param_2 = (unsigned int)(intptr_t)p_param_2;
     int param_1 = (intptr_t)this;
-    unsigned short *puVar1;
+    unsigned short* puVar1;
     unsigned int uVar2;
 
     uVar2 = *(const unsigned int*)&gIndexedDraft_8a2590;
     if ((*(int*)&this->field_28) != 0) {
-      puVar1 = (unsigned short *)((*(int*)&this->field_28) + 0x2e);
-      *puVar1 = *puVar1 | 4;
-      *(unsigned int *)((*(int*)&this->field_28) + 0x1c) = uVar2;
+        puVar1 = (unsigned short*)((*(int*)&this->field_28) + 0x2e);
+        *puVar1 = *puVar1 | 4;
+        *(unsigned int*)((*(int*)&this->field_28) + 0x1c) = uVar2;
     }
     return param_3 == 2;
 }
 
 // local placeholders for the callees of 0x6aa3f0 (names from the asm only)
-struct CModelRef_6aa3f0 { void RemoveRef(); }; // 0x4ceba0
-void* Func_7671c0_6aa3f0(void* clump);          // 0x7671c0
-void* Func_761690_6aa3f0(void* clump);          // 0x761690 first atomic of a clump
-void RpClumpDestroy(void* c);                   // 0x77eb00
+struct CModelRef_6aa3f0 {
+    void RemoveRef();
+}; // 0x4ceba0
+void* Func_7671c0_6aa3f0(void* clump);                                         // 0x7671c0
+void* Func_761690_6aa3f0(void* clump);                                         // 0x761690 first atomic of a clump
+void RpClumpDestroy(void* c);                                                  // 0x77eb00
 void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
-void* AtomicRemoveAnimFromSkin(void* a, void* d); // 0x762330
-void* RpSkinGeometryGetSkin(void* geo);         // 0x7fbd60
+void* AtomicRemoveAnimFromSkin(void* a, void* d);                              // 0x762330
+void* RpSkinGeometryGetSkin(void* geo);                                        // 0x7fbd60
 
 // the dtor (ecx = this) releases the clump at +0x40 and the fx objects at +0x64 / +0x68, unregisters
 // the entity at +0x60, then runs the base dtor
@@ -1812,7 +1844,6 @@ CTaskSimpleJetPack::~CTaskSimpleJetPack() {
     if (field_60)
         ((CEntity*)field_60)->CleanUpOldReference((void**)&field_60);
 }
-
 
 // Vfunc6 (slot 6): ev is an event; the checks decide whether the jet pack task yields to it
 // 0x6aa4d0
@@ -1863,9 +1894,9 @@ public:
 // 0x6ac2c0
 unsigned int CTypedBulkView_6a51e0::Func_6ac2c0(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_6aa3f0*)((unsigned int *)param_1))->Call();
+    ((CTypedBulkCall_6aa3f0*)((unsigned int*)param_1))->Call();
     if ((param_2 & 1) != 0) {
-      TypedBulkCall_639c10((int)(param_1));
+        TypedBulkCall_639c10((int)(param_1));
     }
     return param_1;
 }
@@ -1882,27 +1913,27 @@ extern void* gDraftVtable_8bb674[]; // 0x8bb674
 extern void* gDraftVtable_8bb6a4[]; // 0x8bb6a4
 extern void* gDraftVtable_8bb754[]; // 0x8bb754
 extern void* gDraftVtable_8bb784[]; // 0x8bb784
-void VtBulkCall_639c10(int); // 0x639c10
+void VtBulkCall_639c10(int);        // 0x639c10
 
 // Field offsets follow the original object layout.
 class CVtBulkView_6a51e0 {
 public:
-    unsigned int * Func_6a87c0(unsigned char param_2);
-    unsigned int * Func_6a8880(unsigned char param_2);
-    unsigned int * Func_6a9230(unsigned char param_2);
-    unsigned int * Func_6a51e0(unsigned char param_2);
+    unsigned int* Func_6a87c0(unsigned char param_2);
+    unsigned int* Func_6a8880(unsigned char param_2);
+    unsigned int* Func_6a9230(unsigned char param_2);
+    unsigned int* Func_6a51e0(unsigned char param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x24];
     unsigned char field_24; // +0x24
 };
 
 // 0x6a51e0
-unsigned int * CVtBulkView_6a51e0::Func_6a51e0(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a51e0::Func_6a51e0(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
     param_1[7] = 0;
     param_1[8] = 0;
-    *(unsigned char *)((intptr_t)param_1 + 0x25) = 0;
+    *(unsigned char*)((intptr_t)param_1 + 0x25) = 0;
     param_1[10] = 0;
     *param_1 = (uintptr_t)gDraftVtable_8bb784;
     this->field_24 = param_2;
@@ -1910,48 +1941,54 @@ unsigned int * CVtBulkView_6a51e0::Func_6a51e0(unsigned char param_2) {
 }
 
 // 0x6a87c0
-unsigned int * CVtBulkView_6a51e0::Func_6a87c0(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a51e0::Func_6a87c0(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bb674;
     ((CVtBulkCall_639a50*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((intptr_t)param_1));
+        VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
 
 // 0x6a8880
-unsigned int * CVtBulkView_6a51e0::Func_6a8880(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a51e0::Func_6a8880(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bb6a4;
     ((CVtBulkCall_639a50*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((intptr_t)param_1));
+        VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
 
 // 0x6a9230
-unsigned int * CVtBulkView_6a51e0::Func_6a9230(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CVtBulkView_6a51e0::Func_6a9230(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bb754;
     ((CVtBulkCall_639a50*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((intptr_t)param_1));
+        VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
 
 // sic: the original returns bool in al; the header says void and the
 // caller ignores it). Draft: the 0x5831a0 / 0x5b3320 / 0x4259e0 argument lists are guessed.
-struct CUnk_4c1d10_6a9 { int Func_4c1d10(); };             // 0x4c1d10 (thiscall on intelligence + 0x34)
-struct CUnk_4259e0_6a9 { void Func_4259e0(void* vec); };   // 0x4259e0 (thiscall on ped)
-struct CVec3_6a9 { float x, y, z; };
-typedef bool (__thiscall *VFnBool_6a9)(void*, int);        // virtual slot 13 (+0x34) of ped
-extern double g_8a23f8; // 0x8a23f8
-extern float g_8a1f3c;  // 0x8a1f3c
+struct CUnk_4c1d10_6a9 {
+    int Func_4c1d10();
+}; // 0x4c1d10 (thiscall on intelligence + 0x34)
+struct CUnk_4259e0_6a9 {
+    void Func_4259e0(void* vec);
+}; // 0x4259e0 (thiscall on ped)
+struct CVec3_6a9 {
+    float x, y, z;
+};
+typedef bool(__thiscall* VFnBool_6a9)(void*, int);                                                                                                         // virtual slot 13 (+0x34) of ped
+extern double g_8a23f8;                                                                                                                                    // 0x8a23f8
+extern float g_8a1f3c;                                                                                                                                     // 0x8a1f3c
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
-CVec3_6a9* MultiplyMatrixWithVector(CVec3_6a9* out, void* s, CVec3_6a9* in); // 0x5b3320
+CVec3_6a9* MultiplyMatrixWithVector(CVec3_6a9* out, void* s, CVec3_6a9* in);                                                                               // 0x5b3320
 // 0x6a92e0
 void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
     char* p = (char*)ped;
@@ -1965,10 +2002,10 @@ void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
     float sx = (float)(*(float*)(s + 0x10) * g_8a23f8);
     float sy = (float)(*(float*)(s + 0x14) * g_8a23f8);
     float sz = (float)(*(float*)(s + 0x18) * g_8a23f8);
-    CVector sphere = { v[0] + sx, v[1] + sy, v[2] + sz };
+    CVector sphere = {v[0] + sx, v[1] + sy, v[2] + sz};
     self[0x22] = Func_5831a0(sphere, g_8a1f3c, 0, true, true, false, true, false, false) != 0;
-    CVec3_6a9 vec = { sx, sy, sz };
-    CVec3_6a9 tb = { 0.0f, 0.0f, *(unsigned int*)&g_8a22e0 };
+    CVec3_6a9 vec = {sx, sy, sz};
+    CVec3_6a9 tb = {0.0f, 0.0f, *(unsigned int*)&g_8a22e0};
     tb = *MultiplyMatrixWithVector(&vec, s, &tb);
     ((CUnk_4259e0_6a9*)p)->Func_4259e0(&tb);
     short n = *(short*)tbl;
@@ -1989,34 +2026,39 @@ void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
 }
 
 // ---- 0x6a9c80..0x6aadd0 (draft): callees, globals. Types are guesses from the draft. ----
-float Func_410150(void* a, void* b);                      // 0x410150
-float Func_8547ea_x87();                                  // 0x8547ea (x87 result, no args)
-void* Func_410120(void* m);                               // 0x410120
-int* Func_7771e0_d(unsigned h, unsigned char k);          // 0x7771e0
-float Func_854b20();                                      // 0x854b20 (x87 result)
-float Func_54cae0(float a, float b, float c, float d);    // 0x54cae0
-float Func_54ca40(float a);                               // 0x54ca40
-void Func_5175b0_d();                                     // 0x5175b0
-char Func_550850();                                       // 0x550850
-char Func_551180();                                       // 0x551180
-char Func_5511d0();                                       // 0x5511d0
-char Func_5507b0();                                       // 0x5507b0
-char Func_5507f0();                                       // 0x5507f0
+float Func_410150(void* a, void* b);                   // 0x410150
+float Func_8547ea_x87();                               // 0x8547ea (x87 result, no args)
+void* Func_410120(void* m);                            // 0x410120
+int* Func_7771e0_d(unsigned h, unsigned char k);       // 0x7771e0
+float Func_854b20();                                   // 0x854b20 (x87 result)
+float Func_54cae0(float a, float b, float c, float d); // 0x54cae0
+float Func_54ca40(float a);                            // 0x54ca40
+void Func_5175b0_d();                                  // 0x5175b0
+char Func_550850();                                    // 0x550850
+char Func_551180();                                    // 0x551180
+char Func_5511d0();                                    // 0x5511d0
+char Func_5507b0();                                    // 0x5507b0
+char Func_5507f0();                                    // 0x5507f0
 short GetBrake();                                      // 0x550a90
-short GetAccelerate();                                      // 0x550e10
-float Func_854350_x87();                                  // 0x854350 (x87 result, no args)
-float Func_854480_x87();                                  // 0x854480 (x87 result, no args)
-float Func_521af0(int);                                   // 0x521af0 (x87 result)
-void Func_4ed690();                                       // 0x4ed690
-void Func_4ebbe0(float v, void* snd);                     // 0x4ebbe0
-extern float g_c0fd50;// 0xc0fd50 (frame time)
-extern unsigned short gScanCode; // 0xc100c0
-void ClearScanCodes(); // 0x57c660
-struct CPtrNode_6a9 { CEntity* item; CPtrNode_6a9* next; };
-struct CPtrList_6a9 { CPtrNode_6a9* first; };
-extern CPtrList_6a9 gSectors_c103f0[120 * 120][2]; // 0xc103f0 (buildings, dummies): list heads
+short GetAccelerate();                                 // 0x550e10
+float Func_854350_x87();                               // 0x854350 (x87 result, no args)
+float Func_854480_x87();                               // 0x854480 (x87 result, no args)
+float Func_521af0(int);                                // 0x521af0 (x87 result)
+void Func_4ed690();                                    // 0x4ed690
+void Func_4ebbe0(float v, void* snd);                  // 0x4ebbe0
+extern float g_c0fd50;                                 // 0xc0fd50 (frame time)
+extern unsigned short gScanCode;                       // 0xc100c0
+void ClearScanCodes();                                 // 0x57c660
+struct CPtrNode_6a9 {
+    CEntity* item;
+    CPtrNode_6a9* next;
+};
+struct CPtrList_6a9 {
+    CPtrNode_6a9* first;
+};
+extern CPtrList_6a9 gSectors_c103f0[120 * 120][2];     // 0xc103f0 (buildings, dummies): list heads
 extern CPtrList_6a9 gRepeatSectors_c2c5f0[16 * 16][3]; // 0xc2c5f0 (vehicles +0, peds +4, objects +8): list heads
-CMatrix Func_5b2530_byval(CMatrix* m); // 0x5b2530 the inverse, by value
+CMatrix Func_5b2530_byval(CMatrix* m);                 // 0x5b2530 the inverse, by value
 // the sector index of a world coordinate
 static inline int ClampSector_6abe(int v) {
     int r = v > 0 ? v : 0;
@@ -2024,27 +2066,27 @@ static inline int ClampSector_6abe(int v) {
     return r;
 }
 static inline int SectorOf_6abe(double v) { return (int)floorf((float)(v / 50.0 + 60.0)); }
-extern unsigned char g_bfc063;// 0xbfc063
-extern unsigned int g_948e20, g_948e24, g_948e28, g_948e2c, g_948e30;// 0x948e20 .. 0x948e38
-extern unsigned int g_948e40, g_948e44, g_948e48;// 0x948e40 0x948e44 0x948e48
-extern double g_8a1d30; // 0x8a1d30
-extern double g_8a1d50, g_8a1db0; // 0x8a1d50 0x8a1db0 (x87 QWORD reads)
-extern float g_8a1dc8; // 0x8a1dc8
-extern double g_8a1dd8, g_8a1df8, g_8a1e28; // 0x8a1dd8 0x8a1df8 0x8a1e28
-extern double g_8a1fb0; // 0x8a1fb0
-extern double g_8a2220; // 0x8a2220
-extern double g_8a22d8; // 0x8a22d8
-extern double g_8a1fb8, g_8a1fc0, g_8a2228; // 0x8a1fb8 0x8a1fc0 0x8a2228
-extern double g_8ae520; // 0x8ae520
-extern double g_8a30c0, g_8a62b0, g_8bb8b0; // 0x8a30c0 0x8a62b0 0x8bb8b0
+extern unsigned char g_bfc063;                                        // 0xbfc063
+extern unsigned int g_948e20, g_948e24, g_948e28, g_948e2c, g_948e30; // 0x948e20 .. 0x948e38
+extern unsigned int g_948e40, g_948e44, g_948e48;                     // 0x948e40 0x948e44 0x948e48
+extern double g_8a1d30;                                               // 0x8a1d30
+extern double g_8a1d50, g_8a1db0;                                     // 0x8a1d50 0x8a1db0 (x87 QWORD reads)
+extern float g_8a1dc8;                                                // 0x8a1dc8
+extern double g_8a1dd8, g_8a1df8, g_8a1e28;                           // 0x8a1dd8 0x8a1df8 0x8a1e28
+extern double g_8a1fb0;                                               // 0x8a1fb0
+extern double g_8a2220;                                               // 0x8a2220
+extern double g_8a22d8;                                               // 0x8a22d8
+extern double g_8a1fb8, g_8a1fc0, g_8a2228;                           // 0x8a1fb8 0x8a1fc0 0x8a2228
+extern double g_8ae520;                                               // 0x8ae520
+extern double g_8a30c0, g_8a62b0, g_8bb8b0;                           // 0x8a30c0 0x8a62b0 0x8bb8b0
 
 // Scans one sector list (list->first = {entity, next} nodes) for an entity the ped's probe model touches
 // (the probe is gColModel_ca6c40, or ca6c70 for wantC, ca6ca0 for wantA). wantC / wantA: return the first
 // entity touched. Otherwise the contact is turned into outPos / *outHeading / *outKind (found = the entity)
 // and 1 is returned when the contact is a blocking one (the ped's own piece 0..3, 4, 0xa, see below).
 // The function-local static CMatrix (g_ca6d10) and its init guard are not reproduced.
-extern CMatrix g_ca6d10; // 0xca6d10 (a function-local static of Func_6a9c80)
-extern CColPoint g_c2e008[]; // 0xc2e008 col points (0x417140's output)
+extern CMatrix g_ca6d10;            // 0xca6d10 (a function-local static of Func_6a9c80)
+extern CColPoint g_c2e008[];        // 0xc2e008 col points (0x417140's output)
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 // 0x6a9c80
 int Func_6a9c80(CPtrList_6a9* list, CPed* ped, CVector* outPos, float* outHeading, unsigned char* outKind,
@@ -2114,7 +2156,7 @@ int Func_6a9c80(CPtrList_6a9* list, CPed* ped, CVector* outPos, float* outHeadin
                 d.y = cp->point.y - outPos->y;
                 d.z = cp->point.z - outPos->z;
                 unsigned char piece = cp->field_21; // the ped's probe sphere that touched
-                bool chain = false; // the blocking-piece test (6aa336)
+                bool chain = false;                 // the blocking-piece test (6aa336)
                 bool accept = false;
                 if (piece == 0 || piece == 1 || piece == 2 || piece == 3) {
                     ret = 1;
@@ -2213,7 +2255,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
     unsigned char wk = ped->GetCurrentWeaponSkill();
     int* w = Func_7771e0_d(handle, wk);
     if (*w == 1 && ((unsigned int)w[6] >> 1 & 1) != 0) {
-        char* ptr = *(char**)((*(char **)&ped->m_intelligence) + 0x14);
+        char* ptr = *(char**)((*(char**)&ped->m_intelligence) + 0x14);
         if (ptr != 0 && ((int(__thiscall*)(void*))((*(void***)ptr)[4]))(ptr) == 0)
             ((CTaskSimplePlayerOnFoot*)ptr)->Func_6b2610(ped);
     }
@@ -2252,7 +2294,10 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
     (void)fVar8;
 }
 
-static void ApplyForce_6aa(CPed* ped, float x, float y, float z) { CVector f = { x, y, z }; ped->ApplyMoveForce(f); } // 0x5539e0
+static void ApplyForce_6aa(CPed* ped, float x, float y, float z) {
+    CVector f = {x, y, z};
+    ped->ApplyMoveForce(f);
+} // 0x5539e0
 // 0x6aadd0
 // draft of CTaskSimpleJetPack's thrust and drag integration on the ped's velocity
 // (the asm's branch layout is simplified; the velocity damping is kept).
@@ -2264,15 +2309,17 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
     if (this->pad_8[5] == 0) {
         float thrust = *(float*)&g_948e20;
         if (this->pad_8[6] < 0) thrust = *(float*)&g_948e20 * *(float*)&g_8a1dd0;
-        char* pm = (*(char **)&ped->m_matrix);
+        char* pm = (*(char**)&ped->m_matrix);
         float fVar1 = g_8ae520;
         float fVar16x = ped->m_mass;
         ApplyForce_6aa(ped, g_c0fd50 * fVar16x * thrust * *(float*)(pm + 0x20) * fVar1,
-                    fVar16x * *(float*)(pm + 0x24) * fVar1 * thrust * g_c0fd50,
-                    g_c0fd50 * fVar16x * thrust * fVar1 * *(float*)(pm + 0x28));
-        fVar14 = 0.0f; fVar15 = 0.0f; fVar16 = 0.0f;
+                       fVar16x * *(float*)(pm + 0x24) * fVar1 * thrust * g_c0fd50,
+                       g_c0fd50 * fVar16x * thrust * fVar1 * *(float*)(pm + 0x28));
+        fVar14 = 0.0f;
+        fVar15 = 0.0f;
+        fVar16 = 0.0f;
         if ((*(float*)&this->pad_8[8]) != 0.0f) {
-            float* pv = (*(float **)&ped->m_matrix);
+            float* pv = (*(float**)&ped->m_matrix);
             float f16 = (*(float*)&this->pad_8[8]);
             fVar14 = g_c0fd50 * fVar16x * *(float*)&g_948e28 * f16 * pv[0] * fVar1;
             fVar15 = fVar16x * pv[1] * f16 * fVar1 * *(float*)&g_948e28 * g_c0fd50;
@@ -2280,23 +2327,24 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
         }
     } else {
         float fVar16x = ped->m_mass;
-        char* pm = (*(char **)&ped->m_matrix);
+        char* pm = (*(char**)&ped->m_matrix);
         ApplyForce_6aa(ped, g_c0fd50 * fVar16x * *(float*)(pm + 0x20) * g_8ae520,
-                    fVar16x * *(float*)(pm + 0x24) * g_8ae520 * g_c0fd50,
-                    g_c0fd50 * fVar16x * g_8ae520 * *(float*)(pm + 0x28));
+                       fVar16x * *(float*)(pm + 0x24) * g_8ae520 * g_c0fd50,
+                       g_c0fd50 * fVar16x * g_8ae520 * *(float*)(pm + 0x28));
         fVar14 = fVar15 = fVar16 = 0.0f;
     }
     ApplyForce_6aa(ped, fVar14, fVar15, fVar16);
     // velocity damping and the write-back of the task's own velocity (draft)
     fVar16 = (ped->m_moveSpeed[0] - (*(float*)&this->pad_8[40])) + (ped->m_moveSpeed[0] - px);
-    (void)py; (void)pz;
+    (void)py;
+    (void)pz;
 }
 
 // ---- 0x6abbb0..0x6abe20 (draft): CTaskComplexJump::CreateNextSubTask and the probe it reads. ----
-extern unsigned int g_ca6c6c; // 0xca6c6c init flag for Func_6a5ff0
-void* Func_6abbb0_TaskNew(unsigned size);                 // 0x639c00 operator new (TaskNew)
-void __fastcall Func_639a30_ctor(void* self, int);                        // 0x639a30 CTask base ctor
-void* __fastcall Func_679530_ctor(void* self, int);                       // 0x679530 CTaskSimpleHitHead ctor (thiscall, returns this)
+extern unsigned int g_ca6c6c;                       // 0xca6c6c init flag for Func_6a5ff0
+void* Func_6abbb0_TaskNew(unsigned size);           // 0x639c00 operator new (TaskNew)
+void __fastcall Func_639a30_ctor(void* self, int);  // 0x639a30 CTask base ctor
+void* __fastcall Func_679530_ctor(void* self, int); // 0x679530 CTaskSimpleHitHead ctor (thiscall, returns this)
 
 // 0x6abbb0
 // draft: the asm uses the ped in [ebp+8]; the reused stack slot is a separate local here.

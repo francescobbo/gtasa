@@ -9,9 +9,9 @@
 #include "VehMI.h"
 #include "VehicleModelInfo.h"
 #include <math.h>
-extern int gHelis; // 0xcb903c
-extern int g_cb9040; // 0xcb9040
-extern int g_cb9044; // 0xcb9044
+extern int gHelis;     // 0xcb903c
+extern int g_cb9040;   // 0xcb9040
+extern int g_cb9044;   // 0xcb9044
 extern float g_cb9050; // 0xcb9050
 extern float g_cb9054; // 0xcb9054
 extern float g_cb9058; // 0xcb9058
@@ -28,8 +28,7 @@ extern float g_cb90ac; // 0xcb90ac
 extern float g_cb90b0; // 0xcb90b0
 extern float g_cb90b4; // 0xcb90b4
 extern float g_cb90b8; // 0xcb90b8
-extern char g_94b360; // 0x94b360
-
+extern char g_94b360;  // 0x94b360
 
 void* Func_6ce120_heli(void* a, void* b); // 0x6ce120 (callback for 0x825a10)
 // 0x6f8bd0
@@ -41,9 +40,18 @@ bool CHeli::BurstTyre(int a0, int a1) { return false; }
 // 0x6f8bf0 target: ??1CHeli@@UAE@XZ
 // Fx systems in the array at +0xa0c (killed, destroyed through the effects manager), then the array
 // is freed, then the audio object at +0x138 is stopped, then ~CAutomobile runs.
-class CHeliAudio_138 { public: void Func_507550(); }; // 0x507550 (the vehicle audio entity's stop)
-class CHeliFx_6f8 { public: void Kill(); }; // 0x4b1a10 (the fx system's kill)
-class CFxMan_6f8 { public: void DestroyFxSystem(void* sys); }; // 0x4b0db0
+class CHeliAudio_138 {
+public:
+    void Func_507550();
+}; // 0x507550 (the vehicle audio entity's stop)
+class CHeliFx_6f8 {
+public:
+    void Kill();
+}; // 0x4b1a10 (the fx system's kill)
+class CFxMan_6f8 {
+public:
+    void DestroyFxSystem(void* sys);
+}; // 0x4b0db0
 extern CFxMan_6f8 gFxManager_6f8; // 0xb12650
 CHeli::~CHeli() {
     if (this->m_ppGunflashFx != 0) {
@@ -69,11 +77,11 @@ CHeli::~CHeli() {
 // Draft helpers and callees for 0x6f8cb0 / 0x6f9160 / 0x6f9710 (conventions not verified).
 extern int g_c0fd74; // 0xc0fd74
 class CBaseModelInfo;
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[];                                                                                                                                                 // 0xb12818
 unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float param_1, float param_2, float param_3, unsigned int param_4, int param_5, float param_6, float param_7); // 0x71d3a0
-void Func_825a10(void* obj, void* fn, void* out); // 0x825a10
-void Func_70caf0(void* obj, int flag); // 0x70caf0
-void __fastcall Func_543e20(char* self, int); // 0x543e20 (thiscall in the original)
+void Func_825a10(void* obj, void* fn, void* out);                                                                                                                                     // 0x825a10
+void Func_70caf0(void* obj, int flag);                                                                                                                                                // 0x70caf0
+void __fastcall Func_543e20(char* self, int);                                                                                                                                         // 0x543e20 (thiscall in the original)
 static float Abs_6f8(float f) { return f < 0.0f ? -f : f; }
 
 // 0x6f8cb0
@@ -136,31 +144,31 @@ extern float gFlt_8a1dc8; // 0x8a1dc8
 extern float gFlt_8a22c0; // 0x8a22c0
 void __stdcall Func_6f9080(float* v, int mode) {
     switch (mode) {
-    case 3:
-        v[0] = gFlt_8a2550;
-        v[1] = 1.0f;
-        v[2] = gFlt_8a22c0;
-        return;
-    case 2:
-        v[0] = gFlt_8a5a28;
-        v[1] = 1.0f;
-        v[2] = gFlt_8a22c0;
-        return;
-    case 1:
-        v[0] = gFlt_8a2550;
-        v[1] = gFlt_8a1dc8;
-        v[2] = gFlt_8a22c0;
-        return;
-    case 0:
-        v[0] = gFlt_8a5a28;
-        v[1] = gFlt_8a1dc8;
-        v[2] = gFlt_8a22c0;
-        return;
-    default:
-        v[0] = 0.0f;
-        v[1] = 0.0f;
-        v[2] = 0.0f;
-        return;
+        case 3:
+            v[0] = gFlt_8a2550;
+            v[1] = 1.0f;
+            v[2] = gFlt_8a22c0;
+            return;
+        case 2:
+            v[0] = gFlt_8a5a28;
+            v[1] = 1.0f;
+            v[2] = gFlt_8a22c0;
+            return;
+        case 1:
+            v[0] = gFlt_8a2550;
+            v[1] = gFlt_8a1dc8;
+            v[2] = gFlt_8a22c0;
+            return;
+        case 0:
+            v[0] = gFlt_8a5a28;
+            v[1] = gFlt_8a1dc8;
+            v[2] = gFlt_8a22c0;
+            return;
+        default:
+            v[0] = 0.0f;
+            v[1] = 0.0f;
+            v[2] = 0.0f;
+            return;
     }
 }
 
@@ -173,25 +181,25 @@ void Func_6f9120(char a0) { g_94b360 = a0; }
 extern float g_94b354; // 0x94b354
 // 0x89c710 target: ??__Eg_caca0c@@YAXXZ
 float g_caca0c = g_94b354 * 10.0; // 0xcaca0c
-extern float g_94b374; // 0x94b374
+extern float g_94b374;            // 0x94b374
 // 0x89c770 target: ??__Eg_cb904c@@YAXXZ
 float g_cb904c = g_94b374 * 10.0; // 0xcb904c
 
-extern float gIndexedDraft_cb9050; // 0xcb9050
-extern float gIndexedDraft_cb9054; // 0xcb9054
-extern float gIndexedDraft_cb9058; // 0xcb9058
-extern float gIndexedDraft_cb905c; // 0xcb905c
-extern float gIndexedDraft_cb9060; // 0xcb9060
-extern float gIndexedDraft_cb9064; // 0xcb9064
-extern float gIndexedDraft_cb9068; // 0xcb9068
-extern float gIndexedDraft_cb906c; // 0xcb906c
+extern float gIndexedDraft_cb9050;         // 0xcb9050
+extern float gIndexedDraft_cb9054;         // 0xcb9054
+extern float gIndexedDraft_cb9058;         // 0xcb9058
+extern float gIndexedDraft_cb905c;         // 0xcb905c
+extern float gIndexedDraft_cb9060;         // 0xcb9060
+extern float gIndexedDraft_cb9064;         // 0xcb9064
+extern float gIndexedDraft_cb9068;         // 0xcb9068
+extern float gIndexedDraft_cb906c;         // 0xcb906c
 extern unsigned char gIndexedDraft_cb9074; // 0xcb9074
 extern unsigned char gIndexedDraft_cb9075; // 0xcb9075
-extern unsigned int gIndexedDraft_cb9044; // 0xcb9044
-extern unsigned int gIndexedDraft_cb9070; // 0xcb9070
+extern unsigned int gIndexedDraft_cb9044;  // 0xcb9044
+extern unsigned int gIndexedDraft_cb9070;  // 0xcb9070
 
 // 0x6f8e90
-void Func_6f8e90(unsigned int *param_1, unsigned int *param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned char param_6, unsigned char param_7) {
+void Func_6f8e90(unsigned int* param_1, unsigned int* param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned char param_6, unsigned char param_7) {
     unsigned int uVar1;
     unsigned int uVar2;
     int iVar3;
@@ -251,35 +259,35 @@ void CTypedBulkView_6f8a10::Func_6f8de0() {
 // 0x6f9130
 unsigned int CTypedBulkView_6f8a10::Func_6f9130(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_6f8bf0*)((unsigned int *)param_1))->Call();
+    ((CTypedBulkCall_6f8bf0*)((unsigned int*)param_1))->Call();
     if ((param_2 & 1) != 0) {
-      TypedBulkCall_71d2e0((int)(param_1));
+        TypedBulkCall_71d2e0((int)(param_1));
     }
     return param_1;
 }
 
 class CEhBulkCall_6def80 {
 public:
-    unsigned int * Call(int, int, char); // 0x6def80
+    unsigned int* Call(int, int, char); // 0x6def80
 };
 class CEhBulkCall_6f54c0 {
 public:
     void Call(unsigned int, unsigned char); // 0x6f54c0
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gEhDraft_8a1d58; // 0x8a1d58
-extern double gEhDraft_8a1f20; // 0x8a1f20
-extern double gEhDraft_8a1f70; // 0x8a1f70
-extern float gEhDraft_8a1f80; // 0x8a1f80
-extern float gEhDraft_8bc638; // 0x8bc638
+extern double gEhDraft_8a1d58;       // 0x8a1d58
+extern double gEhDraft_8a1f20;       // 0x8a1f20
+extern double gEhDraft_8a1f70;       // 0x8a1f70
+extern float gEhDraft_8a1f80;        // 0x8a1f80
+extern float gEhDraft_8bc638;        // 0x8bc638
 extern unsigned int gEhDraft_c0fd74; // 0xc0fd74
-extern void* gDraftVtable_8bcdc4[]; // 0x8bcdc4
-unsigned int EhBulkCall_853e0c(); // 0x853e0c
+extern void* gDraftVtable_8bcdc4[];  // 0x8bcdc4
+unsigned int EhBulkCall_853e0c();    // 0x853e0c
 
 // Field offsets follow the original object layout.
 class CEhBulkView_6f8a10 {
 public:
-    unsigned int * Func_6f8a10(int param_2, unsigned int param_3);
+    unsigned int* Func_6f8a10(int param_2, unsigned int param_3);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x42c];
     unsigned char field_42c; // +0x42c
@@ -294,8 +302,8 @@ public:
 };
 
 // 0x6f8a10
-unsigned int * CEhBulkView_6f8a10::Func_6f8a10(int param_2, unsigned int param_3) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CEhBulkView_6f8a10::Func_6f8a10(int param_2, unsigned int param_3) {
+    unsigned int* param_1 = (unsigned int*)this;
     try {
         unsigned int uVar1;
         int iVar2;
@@ -319,14 +327,14 @@ unsigned int * CEhBulkView_6f8a10::Func_6f8a10(int param_2, unsigned int param_3
         param_1[0x26d] = 0;
         param_1[0x280] = 0;
         if (param_2 == 0x1a9) {
-          ((CEhBulkCall_6f54c0*)((intptr_t)(param_1 + 0x168)))->Call((unsigned int)(2), (unsigned char)(0));
-          param_1[0x17a] = gEhDraft_8bc638;
-          *(unsigned char *)((intptr_t)param_1 + 0x5f2) = 1;
-          param_1[0x17b] = 0;
-          this->field_5f0 = 0x13;
+            ((CEhBulkCall_6f54c0*)((intptr_t)(param_1 + 0x168)))->Call((unsigned int)(2), (unsigned char)(0));
+            param_1[0x17a] = gEhDraft_8bc638;
+            *(unsigned char*)((intptr_t)param_1 + 0x5f2) = 1;
+            param_1[0x17b] = 0;
+            this->field_5f0 = 0x13;
         }
-        *(unsigned char *)((intptr_t)param_1 + 0x9b9) = 4;
-        *(unsigned int *)((intptr_t)param_1 + 0x9ba) = 0;
+        *(unsigned char*)((intptr_t)param_1 + 0x9b9) = 4;
+        *(unsigned int*)((intptr_t)param_1 + 0x9ba) = 0;
         param_1[0x27c] = gEhDraft_c0fd74;
         param_1[0x270] = 0;
         param_1[0x276] = 0;
@@ -344,13 +352,13 @@ unsigned int * CEhBulkView_6f8a10::Func_6f8a10(int param_2, unsigned int param_3
         uVar1 = gEhDraft_c0fd74;
         this->field_42c = (unsigned char)param_1[0x10b] | 0x40;
         param_1[0x282] = uVar1;
-        *(unsigned char *)((intptr_t)param_1 + 0x3df) = 10;
+        *(unsigned char*)((intptr_t)param_1 + 0x3df) = 10;
         param_1[0x283] = 0;
         this->field_9b8 = 0;
         this->field_a10 = 0x10;
         iVar2 = EhBulkCall_853e0c();
         param_1[0x285] =
-             (unsigned int)(((float)iVar2 / (float)gEhDraft_8a1f20) * (float)gEhDraft_8a1d58 + (float)gEhDraft_8a1f70);
+            (unsigned int)(((float)iVar2 / (float)gEhDraft_8a1f20) * (float)gEhDraft_8a1d58 + (float)gEhDraft_8a1f70);
         return param_1;
     } catch (...) {
         gta_missing_at(0x898568, "unwritten exception cleanup for 0x6f8a10");
@@ -359,7 +367,7 @@ unsigned int * CEhBulkView_6f8a10::Func_6f8a10(int param_2, unsigned int param_3
 
 // The RW engine's render-state setter (+0x20 of the engine instance), reloaded on every call as in the original.
 extern RwGlobals* gRwEngineInstance; // 0xd23664
-#define RS_6f8(st, v) (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(st, v)
+#define RS_6f8(st, v) (*(int (**)(int, int)) & gRwEngineInstance->dOpenDevice.fpRenderStateSet)(st, v)
 
 // 0x6f8f40
 void Func_6f8f40() {
@@ -388,59 +396,61 @@ void Func_6f8ff0() {
 }
 
 // Draft callees and globals for 0x6f9160 / 0x6f9710 (conventions and types not verified).
-extern float gFlt_c007c4; // 0xc007c4
-extern float gFlt_c007c8; // 0xc007c8
-extern float gFlt_c0fd50; // 0xc0fd50
-extern double gFlt_8a3248; // 0x8a3248
-extern double gFlt_8a1db0; // 0x8a1db0
-extern float gFlt_8a1dc8; // 0x8a1dc8
-extern double gFlt_8a1df8; // 0x8a1df8
-extern double gFlt_8a1d08; // 0x8a1d08
-extern double gFlt_8a1f70; // 0x8a1f70
-extern double gFlt_8a1dd0; // 0x8a1dd0
-extern double gFlt_8a3940; // 0x8a3940
-extern float gFlt_8a240c; // 0x8a240c
-extern double gFlt_8ad650; // 0x8ad650
-extern double gFlt_8a3600; // 0x8a3600
-extern double gFlt_8a1fe8; // 0x8a1fe8
-extern float gFlt_8a5624; // 0x8a5624
-extern double gFlt_8a1d10; // 0x8a1d10
-extern float gFlt_8a227c; // 0x8a227c
-extern float gFlt_8a38d4; // 0x8a38d4
-extern double gFlt_8a4058; // 0x8a4058
-extern double gFlt_8a1dc0; // 0x8a1dc0
-extern double gFlt_8a4060; // 0x8a4060
-extern float gFlt_8a22b8; // 0x8a22b8
-extern double gFlt_8a1ef0; // 0x8a1ef0
-extern float gFlt_8a1efc; // 0x8a1efc
-extern double gFlt_8a2258; // 0x8a2258
-extern double gFlt_8b6f90; // 0x8b6f90
-extern float gFlt_8bcdb8; // 0x8bcdb8
-extern double gFlt_8bcef8; // 0x8bcef8
-extern double gFlt_8bcef0; // 0x8bcef0
-extern double gFlt_8bcee8; // 0x8bcee8
-extern float gFlt_8bcee4; // 0x8bcee4
-extern float gFlt_8bcee0; // 0x8bcee0
-extern float gFlt_8bc5e0; // 0x8bc5e0
-extern double gFlt_8bc5d8; // 0x8bc5d8
-extern float g_8a2408; // 0x8a2408
+extern float gFlt_c007c4;          // 0xc007c4
+extern float gFlt_c007c8;          // 0xc007c8
+extern float gFlt_c0fd50;          // 0xc0fd50
+extern double gFlt_8a3248;         // 0x8a3248
+extern double gFlt_8a1db0;         // 0x8a1db0
+extern float gFlt_8a1dc8;          // 0x8a1dc8
+extern double gFlt_8a1df8;         // 0x8a1df8
+extern double gFlt_8a1d08;         // 0x8a1d08
+extern double gFlt_8a1f70;         // 0x8a1f70
+extern double gFlt_8a1dd0;         // 0x8a1dd0
+extern double gFlt_8a3940;         // 0x8a3940
+extern float gFlt_8a240c;          // 0x8a240c
+extern double gFlt_8ad650;         // 0x8ad650
+extern double gFlt_8a3600;         // 0x8a3600
+extern double gFlt_8a1fe8;         // 0x8a1fe8
+extern float gFlt_8a5624;          // 0x8a5624
+extern double gFlt_8a1d10;         // 0x8a1d10
+extern float gFlt_8a227c;          // 0x8a227c
+extern float gFlt_8a38d4;          // 0x8a38d4
+extern double gFlt_8a4058;         // 0x8a4058
+extern double gFlt_8a1dc0;         // 0x8a1dc0
+extern double gFlt_8a4060;         // 0x8a4060
+extern float gFlt_8a22b8;          // 0x8a22b8
+extern double gFlt_8a1ef0;         // 0x8a1ef0
+extern float gFlt_8a1efc;          // 0x8a1efc
+extern double gFlt_8a2258;         // 0x8a2258
+extern double gFlt_8b6f90;         // 0x8b6f90
+extern float gFlt_8bcdb8;          // 0x8bcdb8
+extern double gFlt_8bcef8;         // 0x8bcef8
+extern double gFlt_8bcef0;         // 0x8bcef0
+extern double gFlt_8bcee8;         // 0x8bcee8
+extern float gFlt_8bcee4;          // 0x8bcee4
+extern float gFlt_8bcee0;          // 0x8bcee0
+extern float gFlt_8bc5e0;          // 0x8bc5e0
+extern double gFlt_8bc5d8;         // 0x8bc5d8
+extern float g_8a2408;             // 0x8a2408
 extern unsigned char gByte_bfc063; // 0xbfc063
 extern unsigned char gByte_cb92d3; // 0xcb92d3
-extern int gByte_cb92d4; // 0xcb92d4 (a dword)
-extern float gVec_bfc44c[3]; // 0xbfc44c
-extern char* gPtr_bfc45c; // 0xbfc45c
-char* Func_550530(int); // 0x550530
-struct CPadHelper_6f8 { bool Func_5508c0(); }; // 0x5508c0 (a CPad member, not in Pad.h)
-float Func_854b20(); // 0x854b20 (x87 return)
-float* Func_5b3220(void* out, void* a, void* b); // 0x5b3220 (argument order as the callers use it)
-float* Multiply3x3_MV(void* out, void* a, void* b); // 0x5b3260
-void __fastcall Func_5b3380(void* vec, int); // 0x5b3380 CVector::Normalise
-void Func_5b1130(); // 0x5b1130
-char* Func_560ee0(int idx); // 0x560ee0
-float Func_CIsqrt(float x); // __CIsqrt (CRT, x87 in/out)
-void* Func_77d9e0(void* obj); // 0x77d9e0 RpAtomicResyncSphere
+extern int gByte_cb92d4;           // 0xcb92d4 (a dword)
+extern float gVec_bfc44c[3];       // 0xbfc44c
+extern char* gPtr_bfc45c;          // 0xbfc45c
+char* Func_550530(int);            // 0x550530
+struct CPadHelper_6f8 {
+    bool Func_5508c0();
+}; // 0x5508c0 (a CPad member, not in Pad.h)
+float Func_854b20();                                              // 0x854b20 (x87 return)
+float* Func_5b3220(void* out, void* a, void* b);                  // 0x5b3220 (argument order as the callers use it)
+float* Multiply3x3_MV(void* out, void* a, void* b);               // 0x5b3260
+void __fastcall Func_5b3380(void* vec, int);                      // 0x5b3380 CVector::Normalise
+void Func_5b1130();                                               // 0x5b1130
+char* Func_560ee0(int idx);                                       // 0x560ee0
+float Func_CIsqrt(float x);                                       // __CIsqrt (CRT, x87 in/out)
+void* Func_77d9e0(void* obj);                                     // 0x77d9e0 RpAtomicResyncSphere
 void __fastcall AddAudioEvent(void* audio, int, int ev, float a); // 0x501ec0 CAEVehicleAudioEntity::AddAudioEvent
-void Func_75ef10(float a, float b, float c, int d, float f); // 0x75ef10
+void Func_75ef10(float a, float b, float c, int d, float f);      // 0x75ef10
 
 // Clamp used twice in 0x6f9160: result is lo, or alt when fv is below alt (or fv itself, see the order).
 static float Clamp_6f9160(float fv, float lo, float alt) {
@@ -492,8 +502,7 @@ void Func_6f9160(char* self, unsigned char param_2) {
                 *(float*)(self + 0x990) = Func_854b20() * *(float*)(self + 0x990);
             goto LAB_6f93e2;
         }
-        if (((0.0f < Abs_6f8(*(float*)(self + 0x994))) || (0.0f < Abs_6f8(*(float*)(self + 0x990))))
-            && gByte_cb92d4 == 2) {
+        if (((0.0f < Abs_6f8(*(float*)(self + 0x994))) || (0.0f < Abs_6f8(*(float*)(self + 0x990)))) && gByte_cb92d4 == 2) {
             s = ((CPad*)Func_550530(param_2))->Func_550550();
             if (s == 0) {
                 s = ((CPad*)Func_550530(param_2))->Func_550590();
@@ -621,8 +630,7 @@ void Func_6f9710(char* self) {
         } else {
             mode = 2;
         }
-        ((CVehicle*)self)->Func_712740(mode, *(float*)(self + 0x98c), *(float*)(self + 0x990), *(float*)(self + 0x994),
-                    *(float*)(self + 0x998));
+        ((CVehicle*)self)->Func_712740(mode, *(float*)(self + 0x98c), *(float*)(self + 0x990), *(float*)(self + 0x994), *(float*)(self + 0x998));
     }
 
 LAB_6f9915:
@@ -707,12 +715,12 @@ LAB_6f9b1d:
 
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // Callees of 0x6f9d40 and 0x6fa220 / 0x6fad60 (draft signatures from the Ghidra call sites).
-void __fastcall Func_7104f0(int* self, int);                                                                       // 0x7104f0
-char Func_53aff0(int a, int b);                                                                    // 0x53aff0
-void Func_74b5d0(int* self, int a);                                                                // 0x74b5d0
-void Func_5b3220(float* out, float* a, float* b);                                                  // 0x5b3220
+void __fastcall Func_7104f0(int* self, int);                                                                                   // 0x7104f0
+char Func_53aff0(int a, int b);                                                                                                // 0x53aff0
+void Func_74b5d0(int* self, int a);                                                                                            // 0x74b5d0
+void Func_5b3220(float* out, float* a, float* b);                                                                              // 0x5b3220
 char Func_584a90(float* p0, float* p1, float* p2, char* p3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11); // 0x584a90
-void Func_5b1130();                                                                                // 0x5b1130 (already declared above, same signature)
+void Func_5b1130();                                                                                                            // 0x5b1130 (already declared above, same signature)
 
 // 0x6f9d40
 // shortcut: draft, not matched (13% by bytes). The original's stack frame (local_98 buffer, SEH frame, the
@@ -723,8 +731,8 @@ void __fastcall Func_6f9d40(int* param_1) {
     CMatrix mat; // the local at ebp-0x68: its two attached fields are cleared at entry, 0x5b1130 runs at exit
     mat.m_attached = 0;
     mat.m_ownsAttached = 0;
-    float tmp[3];                      // local_1c..local_14
-    float pos[3];                      // local_24..local_1c's head: scratch positions
+    float tmp[3]; // local_1c..local_14
+    float pos[3]; // local_24..local_1c's head: scratch positions
     float fVar1, fVar2, fVar3;
     int iVar;
     char buf98[12];
@@ -735,8 +743,8 @@ void __fastcall Func_6f9d40(int* param_1) {
     CVehMI* mi = (CVehMI*)gModelInfos[sh];
 
     if (self[0xa11] != 0 && 0.0f < *(float*)&param_1[0x280] && Func_53aff0(0x13, 6) != 0) {
-        float v8c[3] = { 0.0f, *(float*)0x8ad6b0, *(float*)0x8a2230 };
-        float v7c[3] = { *(float*)&param_1[0x27d], *(float*)&param_1[0x27e], *(float*)&param_1[0x27f] };
+        float v8c[3] = {0.0f, *(float*)0x8ad6b0, *(float*)0x8a2230};
+        float v7c[3] = {*(float*)&param_1[0x27d], *(float*)&param_1[0x27e], *(float*)&param_1[0x27f]};
         pos[0] = v7c[0];
         pos[1] = v7c[1];
         CVector* vp = MultiplyMatrixWithVector((CVector*)buf98, (CMatrix*)(intptr_t)param_1[5], (CVector*)v8c);
@@ -831,23 +839,26 @@ void __fastcall Func_6f9d40(int* param_1) {
     Func_74b5d0(param_1, 2);
 }
 
-void* VehicleOpNew_71d270(unsigned int size);                                                      // 0x71d270
-unsigned int EhBulkCall_853e0c_free();                                                             // 0x853e0c (rand, result unused here)
-float Func_5829f0(float a, float b);                                                               // 0x5829f0
-void Func_57c410(char* entity);                                                                    // 0x57c410 (world add)
-char* Func_560ee0(int player);                                                                     // 0x560ee0 (FindPlayerPed)
-extern float gFlt_8a1f7c; extern float gFlt_8a1f58; extern float gFlt_8a3120; extern float gFlt_8a2510; // 0x8a1f7c, 0x8a1f58, 0x8a3120, 0x8a2510
+void* VehicleOpNew_71d270(unsigned int size); // 0x71d270
+unsigned int EhBulkCall_853e0c_free();        // 0x853e0c (rand, result unused here)
+float Func_5829f0(float a, float b);          // 0x5829f0
+void Func_57c410(char* entity);               // 0x57c410 (world add)
+char* Func_560ee0(int player);                // 0x560ee0 (FindPlayerPed)
+extern float gFlt_8a1f7c;
+extern float gFlt_8a1f58;
+extern float gFlt_8a3120;
+extern float gFlt_8a2510;      // 0x8a1f7c, 0x8a1f58, 0x8a3120, 0x8a2510
 extern unsigned int gU_8bcf08; // 0x8bcf08
-extern double gFlt_8a3940; // 0x8a3940
-extern double gD_8a3530; // 0x8a3530
-extern double gD_8a1fa8; // 0x8a1fa8
-extern float gFlt_8a1c1c; // 0x8a1c1c
-extern float gFlt_8a1c18; // 0x8a1c18
-extern double gFlt_8a1d38; // 0x8a1d38
-extern float gFlt_8a32d8; // 0x8a32d8
-extern float gFlt_8b00a0; // 0x8b00a0
-extern double gFlt_8a1c20; // 0x8a1c20
-extern double gFlt_8a1d50; // 0x8a1d50
+extern double gFlt_8a3940;     // 0x8a3940
+extern double gD_8a3530;       // 0x8a3530
+extern double gD_8a1fa8;       // 0x8a1fa8
+extern float gFlt_8a1c1c;      // 0x8a1c1c
+extern float gFlt_8a1c18;      // 0x8a1c18
+extern double gFlt_8a1d38;     // 0x8a1d38
+extern float gFlt_8a32d8;      // 0x8a32d8
+extern float gFlt_8b00a0;      // 0x8b00a0
+extern double gFlt_8a1c20;     // 0x8a1c20
+extern double gFlt_8a1d50;     // 0x8a1d50
 
 // 0x6fad60
 // shortcut: draft, not matched. The x87 input to the sqrt (0x5b... __CIsqrt) and the
@@ -933,47 +944,47 @@ char* Func_6fad60(char* ped, bool police) {
     return heli;
 }
 
-int Func_823c60(void* a, int b, int c, int d);                                                     // 0x823c60
-void Func_823d60(int a, void* b, int c);                                                           // 0x823d60
-void Func_823d30();                                                                                // 0x823d30
+int Func_823c60(void* a, int b, int c, int d);                                                                                                                                                                                    // 0x823c60
+void Func_823d60(int a, void* b, int c);                                                                                                                                                                                          // 0x823d60
+void Func_823d30();                                                                                                                                                                                                               // 0x823d30
 void Func_7310c0(unsigned int a0, int a1, int a2, int a3, int a4, unsigned int a5, float* a6, float a7, float a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, float a16, int a17, float a18, int a19, int a20); // 0x7310c0
-void Func_746960(int a, unsigned int b, float* c, float d, float e, float f, float g, unsigned int h); // 0x746960
-unsigned short Func_853e30(float* a, float* b, unsigned int c, float d, int e, float f, int g);   // 0x853e30
-extern double gFlt_8a2220; // 0x8a2220
-extern double gFlt_8a2228; // 0x8a2228
-extern float gFlt_8a24c8; // 0x8a24c8
-extern float gFlt_8a2000; // 0x8a2000
-extern float gFlt_8a250c; // 0x8a250c
-extern double gFlt_8bcf00; // 0x8bcf00
-extern double gFlt_8a3248; // 0x8a3248
-extern double gFlt_8a1d10; // 0x8a1d10
-extern double gFlt_8a4058; // 0x8a4058
-extern double gFlt_8a1f28; // 0x8a1f28
-extern double gFlt_8a1f50; // 0x8a1f50
-extern double gFlt_8a1dd0; // 0x8a1dd0
-extern double gFlt_8a4008; // 0x8a4008
-extern double gFlt_8a2458; // 0x8a2458
-extern float gFlt_943ff0; // 0x943ff0
-extern unsigned int gDraftU_cdb304; // 0xcdb304
-extern unsigned char* gDraftPtr_bfc45c; // 0xbfc45c (CVector-ish target pointer, +0x30 for the position)
-extern float gDraftPos_bfc44c[3]; // 0xbfc44c (fallback position)
-extern int gDraftCount_ced22c; // 0xced22c (record count)
-extern int gDraftCount_ced2a0; // 0xced2a0 (index count)
-extern float gDraftRecs_cef2a8[]; // 0xcef2a8 (9-float records, stride 36 bytes)
-extern unsigned int gDraftU_cef2c0[]; // 0xcef2c0 (9-word records)
-extern unsigned short gDraftIdx_ced2a8[]; // 0xced2a8 (short index triples)
+void Func_746960(int a, unsigned int b, float* c, float d, float e, float f, float g, unsigned int h);                                                                                                                            // 0x746960
+unsigned short Func_853e30(float* a, float* b, unsigned int c, float d, int e, float f, int g);                                                                                                                                   // 0x853e30
+extern double gFlt_8a2220;                                                                                                                                                                                                        // 0x8a2220
+extern double gFlt_8a2228;                                                                                                                                                                                                        // 0x8a2228
+extern float gFlt_8a24c8;                                                                                                                                                                                                         // 0x8a24c8
+extern float gFlt_8a2000;                                                                                                                                                                                                         // 0x8a2000
+extern float gFlt_8a250c;                                                                                                                                                                                                         // 0x8a250c
+extern double gFlt_8bcf00;                                                                                                                                                                                                        // 0x8bcf00
+extern double gFlt_8a3248;                                                                                                                                                                                                        // 0x8a3248
+extern double gFlt_8a1d10;                                                                                                                                                                                                        // 0x8a1d10
+extern double gFlt_8a4058;                                                                                                                                                                                                        // 0x8a4058
+extern double gFlt_8a1f28;                                                                                                                                                                                                        // 0x8a1f28
+extern double gFlt_8a1f50;                                                                                                                                                                                                        // 0x8a1f50
+extern double gFlt_8a1dd0;                                                                                                                                                                                                        // 0x8a1dd0
+extern double gFlt_8a4008;                                                                                                                                                                                                        // 0x8a4008
+extern double gFlt_8a2458;                                                                                                                                                                                                        // 0x8a2458
+extern float gFlt_943ff0;                                                                                                                                                                                                         // 0x943ff0
+extern unsigned int gDraftU_cdb304;                                                                                                                                                                                               // 0xcdb304
+extern unsigned char* gDraftPtr_bfc45c;                                                                                                                                                                                           // 0xbfc45c (CVector-ish target pointer, +0x30 for the position)
+extern float gDraftPos_bfc44c[3];                                                                                                                                                                                                 // 0xbfc44c (fallback position)
+extern int gDraftCount_ced22c;                                                                                                                                                                                                    // 0xced22c (record count)
+extern int gDraftCount_ced2a0;                                                                                                                                                                                                    // 0xced2a0 (index count)
+extern float gDraftRecs_cef2a8[];                                                                                                                                                                                                 // 0xcef2a8 (9-float records, stride 36 bytes)
+extern unsigned int gDraftU_cef2c0[];                                                                                                                                                                                             // 0xcef2c0 (9-word records)
+extern unsigned short gDraftIdx_ced2a8[];                                                                                                                                                                                         // 0xced2a8 (short index triples)
 
 // Draft callees and constants for 0x6fb110 and 0x6fb260 (x87 constants are doubles in the original).
 float Func_415cd0(void* from, void* to, void* cv); // 0x415cd0 (returns st0)
 float* Func_5b3320_v(void* out, void* m, void* v); // 0x5b3320 (3-arg rotation plus translation form)
 unsigned int Func_560ee0_ecx(void* self);          // 0x560ee0 (called with ecx = the heli, returns eax)
-extern double gDraftD_8a1dd0; // 0x8a1dd0
-extern double gDraftD_8a1f60; // 0x8a1f60
-extern double gDraftD_8a1d10; // 0x8a1d10
-extern double gDraftD_8a1e28; // 0x8a1e28
-extern float gDraftF_8bcf24;  // 0x8bcf24
-extern float gDraftF_8bcf20;  // 0x8bcf20
-extern unsigned char gDraftB_95def4; // 0x95def4
+extern double gDraftD_8a1dd0;                      // 0x8a1dd0
+extern double gDraftD_8a1f60;                      // 0x8a1f60
+extern double gDraftD_8a1d10;                      // 0x8a1d10
+extern double gDraftD_8a1e28;                      // 0x8a1e28
+extern float gDraftF_8bcf24;                       // 0x8bcf24
+extern float gDraftF_8bcf20;                       // 0x8bcf20
+extern unsigned char gDraftB_95def4;               // 0x95def4
 
 // 0x6fb110
 // Draft: the segment from..to is tested against the two helicopter slots. Named Func_6fb110 here;
@@ -1022,12 +1033,12 @@ unsigned char Func_6fb110(float* from, float* to) {
 // builds a matrix-rotated probe point, checks ground and water, then spawns the crew.
 // shortcut: no SEH frame (the 0x6fb5a1 cleanup is approximated by explicit dtor calls), and the spawn
 // tail from 0x6fb44e on is gta_missing_at, so this draft does not match.
-extern double gDraftD_8a1d38; // 0x8a1d38
-extern double gDraftD_8a2378; // 0x8a2378
-float __fastcall Func_408600_c(void* self, int /* unused edx */);                                         // 0x408600 (CVector::Magnitude, ecx = this)
-void __fastcall Func_5b2440_c(void* self, void* unused, void* src);     // 0x5b2440 (copy ctor, ecx = this, src on stack)
-void __fastcall Func_5b1130_c(void* self, void* unused);                 // 0x5b1130 (dtor, ecx = this)
-float Func_582a50(float x, float y, float z, void* p3, void* p4);        // 0x582a50 (GroundZ)
+extern double gDraftD_8a1d38;                                                    // 0x8a1d38
+extern double gDraftD_8a2378;                                                    // 0x8a2378
+float __fastcall Func_408600_c(void* self, int /* unused edx */);                // 0x408600 (CVector::Magnitude, ecx = this)
+void __fastcall Func_5b2440_c(void* self, void* unused, void* src);              // 0x5b2440 (copy ctor, ecx = this, src on stack)
+void __fastcall Func_5b1130_c(void* self, void* unused);                         // 0x5b1130 (dtor, ecx = this)
+float Func_582a50(float x, float y, float z, void* p3, void* p4);                // 0x582a50 (GroundZ)
 bool Func_722bc0_w(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0 (GetWaterLevelNoWaves, returns bool)
 
 // 0x6fb260
@@ -1080,47 +1091,49 @@ unsigned char __fastcall Func_6fb260(char* self) {
 
 // 0x6fb5d0 and 0x6fb920: callees and data. Thiscall callees live in one dummy class (MSVC rejects
 // __thiscall on free functions); the object pointer is passed as `this`.
-struct Vec3_6f8 { float x, y, z; }; // 12-byte by-value argument (3 dwords on the stack)
+struct Vec3_6f8 {
+    float x, y, z;
+}; // 12-byte by-value argument (3 dwords on the stack)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gDbl_8a17c8_6f8; // 0x8a17c8 (1.0 as a double)
-extern float gFlt_8a2290_6f8; // 0x8a2290
-extern float gFlt_8a38d4_6f8; // 0x8a38d4
-extern float gFlt_8a1dc8; // 0x8a1dc8
-extern unsigned char g_c100bc; // 0xc100bc (player index)
-extern char g_c0fee4; // 0xc0fee4
-extern int g_c0fd74; // 0xc0fd74 (game time, ms)
-extern int g_9e0be8; // 0x9e0be8
-extern int g_9e0bec; // 0x9e0bec
-extern char gCamera_6f8[]; // 0xbfc448
-extern char gFireMgr_6f8[]; // 0xbff250
-extern char gObj_c97e88_6f8[]; // 0xc97e88
-extern char g_c10210_6f8[]; // 0xc10210 (400-byte records)
-bool Func_7608e0_d();                                      // 0x7608e0
-char* Func_550530_d(int a);                                         // 0x550530
-char* Func_560da0_d(int a, int b);                                  // 0x560da0
-char* Func_560df0_d(int a);                                         // 0x560df0
-char* Func_560ee0_d(int a);                                         // 0x560ee0
-int Func_853e0c_d();                                                // 0x853e0c
-void Func_572cd0_d(int a, float b);                                 // 0x572cd0
-void Func_766980_d(int a, int b);                                   // 0x766980
-void Func_4408d0_d(void* v, int a);                                 // 0x4408d0
+extern double gDbl_8a17c8_6f8;                                                                      // 0x8a17c8 (1.0 as a double)
+extern float gFlt_8a2290_6f8;                                                                       // 0x8a2290
+extern float gFlt_8a38d4_6f8;                                                                       // 0x8a38d4
+extern float gFlt_8a1dc8;                                                                           // 0x8a1dc8
+extern unsigned char g_c100bc;                                                                      // 0xc100bc (player index)
+extern char g_c0fee4;                                                                               // 0xc0fee4
+extern int g_c0fd74;                                                                                // 0xc0fd74 (game time, ms)
+extern int g_9e0be8;                                                                                // 0x9e0be8
+extern int g_9e0bec;                                                                                // 0x9e0bec
+extern char gCamera_6f8[];                                                                          // 0xbfc448
+extern char gFireMgr_6f8[];                                                                         // 0xbff250
+extern char gObj_c97e88_6f8[];                                                                      // 0xc97e88
+extern char g_c10210_6f8[];                                                                         // 0xc10210 (400-byte records)
+bool Func_7608e0_d();                                                                               // 0x7608e0
+char* Func_550530_d(int a);                                                                         // 0x550530
+char* Func_560da0_d(int a, int b);                                                                  // 0x560da0
+char* Func_560df0_d(int a);                                                                         // 0x560df0
+char* Func_560ee0_d(int a);                                                                         // 0x560ee0
+int Func_853e0c_d();                                                                                // 0x853e0c
+void Func_572cd0_d(int a, float b);                                                                 // 0x572cd0
+void Func_766980_d(int a, int b);                                                                   // 0x766980
+void Func_4408d0_d(void* v, int a);                                                                 // 0x4408d0
 void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
-void Func_6ce120_d();                                               // 0x6ce120 (callback for 0x825a10)
-void Func_825a10(void* obj, void* fn, void* out);                   // 0x825a10
+void Func_6ce120_d();                                                                               // 0x6ce120 (callback for 0x825a10)
+void Func_825a10(void* obj, void* fn, void* out);                                                   // 0x825a10
 
 struct TC_6f8 {
-    void Func_6dfe40();                                             // 0x6dfe40
-    void Kill();                                             // 0x4b1a10 (fx kill)
-    unsigned char Func_550910();                                    // 0x550910
-    void Func_6f5910(int skip);                                     // 0x6f5910 (this = self+0x5a0)
-    void Func_6df8c0(int a, int b);                                 // 0x6df8c0
-    void Func_6dfb70(int a, int b);                                 // 0x6dfb70
-    void Func_6d6670(int a, int b);                                 // 0x6d6670
-    void Func_70bd20();                                             // 0x70bd20
-    void Func_70c480(int a);                                        // 0x70c480
-    void Func_517080(float a, float b, float c, float d);           // 0x517080 (this = camera)
+    void Func_6dfe40();                                                     // 0x6dfe40
+    void Kill();                                                            // 0x4b1a10 (fx kill)
+    unsigned char Func_550910();                                            // 0x550910
+    void Func_6f5910(int skip);                                             // 0x6f5910 (this = self+0x5a0)
+    void Func_6df8c0(int a, int b);                                         // 0x6df8c0
+    void Func_6dfb70(int a, int b);                                         // 0x6dfb70
+    void Func_6d6670(int a, int b);                                         // 0x6d6670
+    void Func_70bd20();                                                     // 0x70bd20
+    void Func_70c480(int a);                                                // 0x70c480
+    void Func_517080(float a, float b, float c, float d);                   // 0x517080 (this = camera)
     void Func_549da0(char* a0, char* a1, float a2, int a3, int a4, int a5); // 0x549da0 (this = fire mgr)
-    void Func_61e970(char* a0, int a1);                             // 0x61e970 (this = 0xc97e88)
+    void Func_61e970(char* a0, int a1);                                     // 0x61e970 (this = 0xc97e88)
 };
 #define TC(p) reinterpret_cast<TC_6f8*>(p)
 
@@ -1218,7 +1231,7 @@ void CHeli::ProcessControl() {
             this->field_580 = 0;
         }
     }
-    char* a460 = (*(char **)&this->m_driver);
+    char* a460 = (*(char**)&this->m_driver);
     unsigned char arg = (a460 && *(int*)(a460 + 0x598) == 1) ? 1 : 0;
     char* r = Func_550530_d(arg);
     if (TC(r)->Func_550910()) ((char*)self)[0xa11] = (char)(((char*)self)[0xa11] == 0);
@@ -1254,7 +1267,10 @@ void CHeli::ProcessControl() {
                 edi = 0; // the original reads an unwritten stack slot here
             }
         }
-        if (self->m_physicalFlags & 0x100) { bl = 0; fl = 0; }
+        if (self->m_physicalFlags & 0x100) {
+            bl = 0;
+            fl = 0;
+        }
         ((char*)self)[0xa11] = (char)bl;
 
         if (bl) {
@@ -1262,7 +1278,9 @@ void CHeli::ProcessControl() {
             if (!edi) gta_missing_at(0x6fbab1, "no vehicle: camera-relative position not written");
             int base = *(int*)(edi + 0x14);
             char* q = base ? (char*)base + 0x30 : edi + 4;
-            pos[0] = *(float*)q; pos[1] = *(float*)(q + 4); pos[2] = *(float*)(q + 8);
+            pos[0] = *(float*)q;
+            pos[1] = *(float*)(q + 4);
+            pos[2] = *(float*)(q + 8);
 
             // Advance the 1000 ms ring at +0x9c0 (three 3-float slots) by whole steps.
             int dt = g_c0fd74 - this->m_nSearchLightTimer;

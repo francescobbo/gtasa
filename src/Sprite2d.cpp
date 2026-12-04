@@ -18,42 +18,42 @@
 #include "Unk_70a21d.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
-extern float g_d0bad4; // 0xd0bad4
-extern float g_d0bad8; // 0xd0bad8
-extern float g_d0baf0; // 0xd0baf0
-extern float g_d0baf4; // 0xd0baf4
-extern float g_d0bb0c; // 0xd0bb0c
-extern float g_d0bb10; // 0xd0bb10
-extern float g_d0bb28; // 0xd0bb28
-extern float g_d0bb2c; // 0xd0bb2c
+extern float g_d0bad4;      // 0xd0bad4
+extern float g_d0bad8;      // 0xd0bad8
+extern float g_d0baf0;      // 0xd0baf0
+extern float g_d0baf4;      // 0xd0baf4
+extern float g_d0bb0c;      // 0xd0bb0c
+extern float g_d0bb10;      // 0xd0bb10
+extern float g_d0bb28;      // 0xd0bb28
+extern float g_d0bb2c;      // 0xd0bb2c
 void RwTextureDestroy(int); // 0x828060
 
 // Unit 0x756aa0-0x7587d0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): 2d sprites
 // (rects, quads, bar chart).
-extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
-void GxtStrcpy(const char* src, char* dst);  // (unit_734240.cpp)
+extern RwGlobals* gRwEngineInstance;                                     // 0xd23664: RenderWare engine instance (function table)
+void GxtStrcpy(const char* src, char* dst);                              // (unit_734240.cpp)
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
-extern int gScreenW; // 0xca3db0
-extern int gScreenH; // 0xca3db4
-void FontSetScale(float x, float y);  // (unit_734240.cpp)
-void FontSetColor(CRGBA_72f340 c);  // (unit_734240.cpp)
-void Font_736d30(unsigned char a);  // (unit_734240.cpp)
-void Font_736d70(float a);  // (unit_734240.cpp)
-void Font_736d90(float a);  // (unit_734240.cpp)
-void Font_736e60(unsigned char edge);  // (unit_734240.cpp)
-void Font_736ef0(unsigned char a);  // (unit_734240.cpp)
-void PrintString(float x, float y, const char* s);  // (unit_734240.cpp)
-extern CIm2DVertex gQuadVerts[]; // 0xd012a8
-extern unsigned short gTempIndices[];   // 0xced2a8
+extern int gScreenW;                                                     // 0xca3db0
+extern int gScreenH;                                                     // 0xca3db4
+void FontSetScale(float x, float y);                                     // (unit_734240.cpp)
+void FontSetColor(CRGBA_72f340 c);                                       // (unit_734240.cpp)
+void Font_736d30(unsigned char a);                                       // (unit_734240.cpp)
+void Font_736d70(float a);                                               // (unit_734240.cpp)
+void Font_736d90(float a);                                               // (unit_734240.cpp)
+void Font_736e60(unsigned char edge);                                    // (unit_734240.cpp)
+void Font_736ef0(unsigned char a);                                       // (unit_734240.cpp)
+void PrintString(float x, float y, const char* s);                       // (unit_734240.cpp)
+extern CIm2DVertex gQuadVerts[];                                         // 0xd012a8
+extern unsigned short gTempIndices[];                                    // 0xced2a8
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
 // ---- 2D sprites: one RwIm2DVertex quad at 0xd0bac0 (x, y, z, rhw, colour, u, v; 0x1c bytes).
 extern CIm2DVertex gSpriteVerts[8]; // 0xd0bac0
 extern float gSpriteNearZ;          // 0xd0bab8
 extern float gSpriteRecipZ;         // 0xd0babc
-extern int   gField_d0bab0;         // 0xd0bab0
-extern int   gField_d0bab4;         // 0xd0bab4
-extern RwCamera* gp_ca3da8;             // 0xca3da8: main camera
+extern int gField_d0bab0;           // 0xd0bab0
+extern int gField_d0bab4;           // 0xd0bab4
+extern RwCamera* gp_ca3da8;         // 0xca3da8: main camera
 
 class CUnk_756aa0 { // placeholder: class unknown (row 0x756aa0)
 public:
@@ -77,7 +77,6 @@ void Sprite2dInitPerFrame() {
     gSpriteRecipZ = 1.0f / *(float*)((char*)((char*)gp_ca3da8) + 0x80);
     gSpriteNearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
 }
-
 
 struct CRGBA_72f340;
 static unsigned PackColor(const unsigned char* c) { return (c[3] << 24) | (c[0] << 16) | (c[1] << 8) | c[2]; }
@@ -144,13 +143,33 @@ void SetSpriteVertices(const CRect& rc, const CRGBA_72f340& bl, const CRGBA_72f3
                        const CRGBA_72f340& tl, const CRGBA_72f340& tr) {
     float z = gSpriteNearZ, rhw = gSpriteRecipZ;
     CIm2DVertex* v = gSpriteVerts;
-    v[0].x = rc.left;  v[0].y = rc.top;    v[0].z = z; v[0].rhw = rhw; v[0].u = kTexelBias;        v[0].v = kTexelBias;
+    v[0].x = rc.left;
+    v[0].y = rc.top;
+    v[0].z = z;
+    v[0].rhw = rhw;
+    v[0].u = kTexelBias;
+    v[0].v = kTexelBias;
     v[0].color = PackColor((const unsigned char*)&tl);
-    v[1].x = rc.right; v[1].y = rc.top;    v[1].z = z; v[1].rhw = rhw; v[1].u = 1.0f + kTexelBias; v[1].v = kTexelBias;
+    v[1].x = rc.right;
+    v[1].y = rc.top;
+    v[1].z = z;
+    v[1].rhw = rhw;
+    v[1].u = 1.0f + kTexelBias;
+    v[1].v = kTexelBias;
     v[1].color = PackColor((const unsigned char*)&tr);
-    v[2].x = rc.right; v[2].y = rc.bottom; v[2].z = z; v[2].rhw = rhw; v[2].u = 1.0f + kTexelBias; v[2].v = 1.0f + kTexelBias;
+    v[2].x = rc.right;
+    v[2].y = rc.bottom;
+    v[2].z = z;
+    v[2].rhw = rhw;
+    v[2].u = 1.0f + kTexelBias;
+    v[2].v = 1.0f + kTexelBias;
     v[2].color = PackColor((const unsigned char*)&br);
-    v[3].x = rc.left;  v[3].y = rc.bottom; v[3].z = z; v[3].rhw = rhw; v[3].u = kTexelBias;        v[3].v = 1.0f + kTexelBias;
+    v[3].x = rc.left;
+    v[3].y = rc.bottom;
+    v[3].z = z;
+    v[3].rhw = rhw;
+    v[3].u = kTexelBias;
+    v[3].v = 1.0f + kTexelBias;
     v[3].color = PackColor((const unsigned char*)&bl);
 }
 
@@ -161,13 +180,37 @@ static void SetRenderState(int s, unsigned v) { (*(int (**)(int, unsigned))&gRwE
 // 0x757520 target: ?SetQuadVertices_757520@@YAXPAUCIm2DVertex@@ABUCRect@@PBE222MMMMMMMM@Z
 // kept out of line: 0x757d90 calls it
 __declspec(noinline) void SetQuadVertices_757520(CIm2DVertex* v, const CRect& rc, const unsigned char* bl, const unsigned char* br,
-                            const unsigned char* tl, const unsigned char* tr, float u0, float v0, float u1, float v1,
-                            float u3, float v3, float u2, float v2) {
+                                                 const unsigned char* tl, const unsigned char* tr, float u0, float v0, float u1, float v1,
+                                                 float u3, float v3, float u2, float v2) {
     float z = gSpriteNearZ;
-    v[0].x = rc.left; v[0].y = rc.top; v[0].z = z; v[0].rhw = gSpriteRecipZ; v[0].u = u0; v[0].v = v0; v[0].color = PackColor(tl);
-    v[1].x = rc.right; v[1].y = rc.top; v[1].z = z; v[1].rhw = gSpriteRecipZ; v[1].u = u1; v[1].v = v1; v[1].color = PackColor(tr);
-    v[2].x = rc.right; v[2].y = rc.bottom; v[2].z = z; v[2].rhw = gSpriteRecipZ; v[2].u = u2; v[2].v = v2; v[2].color = PackColor(br);
-    v[3].x = rc.left; v[3].y = rc.bottom; v[3].z = z; v[3].rhw = gSpriteRecipZ; v[3].u = u3; v[3].v = v3; v[3].color = PackColor(bl);
+    v[0].x = rc.left;
+    v[0].y = rc.top;
+    v[0].z = z;
+    v[0].rhw = gSpriteRecipZ;
+    v[0].u = u0;
+    v[0].v = v0;
+    v[0].color = PackColor(tl);
+    v[1].x = rc.right;
+    v[1].y = rc.top;
+    v[1].z = z;
+    v[1].rhw = gSpriteRecipZ;
+    v[1].u = u1;
+    v[1].v = v1;
+    v[1].color = PackColor(tr);
+    v[2].x = rc.right;
+    v[2].y = rc.bottom;
+    v[2].z = z;
+    v[2].rhw = gSpriteRecipZ;
+    v[2].u = u2;
+    v[2].v = v2;
+    v[2].color = PackColor(br);
+    v[3].x = rc.left;
+    v[3].y = rc.bottom;
+    v[3].z = z;
+    v[3].rhw = gSpriteRecipZ;
+    v[3].u = u3;
+    v[3].v = v3;
+    v[3].color = PackColor(bl);
 }
 
 // the sprite's raster as the current texture (none without a texture)
@@ -199,7 +242,7 @@ struct CSprite_757ee0 {
                      const CRGBA_72f340& tl, const CRGBA_72f340& tr); // 0x758050
     void Func_757fb0(int p0, CRGBA_72f340 c, float x1, float y1, float x2, float y2,
                      float x3, float y3, float x4, float y4); // 0x757fb0
-    void* texture; // +0x0 (RwTexture: raster at +0)
+    void* texture;                                            // +0x0 (RwTexture: raster at +0)
 };
 
 // untextured rectangle with four corner colours (no alpha state change)
@@ -238,13 +281,33 @@ void SetSpriteVertices_757b50(const float* rc, const CRGBA_72f340& bl, const CRG
                               const CRGBA_72f340& tl, const CRGBA_72f340& tr) {
     float z = (float)(gSpriteNearZ + g_8be138), rhw = gSpriteRecipZ;
     CIm2DVertex* v = gSpriteVerts;
-    v[0].x = rc[0]; v[0].y = rc[3]; v[0].z = z; v[0].rhw = rhw; v[0].u = 0.0f; v[0].v = 0.0f;
+    v[0].x = rc[0];
+    v[0].y = rc[3];
+    v[0].z = z;
+    v[0].rhw = rhw;
+    v[0].u = 0.0f;
+    v[0].v = 0.0f;
     v[0].color = PackColor((const unsigned char*)&tl);
-    v[1].x = rc[2]; v[1].y = rc[3]; v[1].z = z; v[1].rhw = rhw; v[1].u = 1.0f; v[1].v = 0.0f;
+    v[1].x = rc[2];
+    v[1].y = rc[3];
+    v[1].z = z;
+    v[1].rhw = rhw;
+    v[1].u = 1.0f;
+    v[1].v = 0.0f;
     v[1].color = PackColor((const unsigned char*)&tr);
-    v[2].x = rc[2]; v[2].y = rc[1]; v[2].z = z; v[2].rhw = rhw; v[2].u = 1.0f; v[2].v = 1.0f;
+    v[2].x = rc[2];
+    v[2].y = rc[1];
+    v[2].z = z;
+    v[2].rhw = rhw;
+    v[2].u = 1.0f;
+    v[2].v = 1.0f;
     v[2].color = PackColor((const unsigned char*)&br);
-    v[3].x = rc[0]; v[3].y = rc[1]; v[3].z = z; v[3].rhw = rhw; v[3].u = 0.0f; v[3].v = 1.0f;
+    v[3].x = rc[0];
+    v[3].y = rc[1];
+    v[3].z = z;
+    v[3].rhw = rhw;
+    v[3].u = 0.0f;
+    v[3].v = 1.0f;
     v[3].color = PackColor((const unsigned char*)&bl);
 }
 
@@ -348,14 +411,34 @@ void Func_756e80(int p0, CRGBA_72f340 c1, CRGBA_72f340 c2, CRGBA_72f340 c3, CRGB
                  float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4) {
     const CRect* rc = (const CRect*)p0;
     CIm2DVertex* v = gSpriteVerts;
-    v[0].x = rc->left;  v[0].y = rc->top;    v[0].z = gSpriteNearZ; v[0].rhw = gSpriteRecipZ;
-    v[0].color = PackColor((const unsigned char*)&c3); v[0].u = x1; v[0].v = y1;
-    v[1].x = rc->right; v[1].y = rc->top;    v[1].z = gSpriteNearZ; v[1].rhw = gSpriteRecipZ;
-    v[1].color = PackColor((const unsigned char*)&c4); v[1].u = x2; v[1].v = y2;
-    v[2].x = rc->right; v[2].y = rc->bottom; v[2].z = gSpriteNearZ; v[2].rhw = gSpriteRecipZ;
-    v[2].color = PackColor((const unsigned char*)&c2); v[2].u = x4; v[2].v = y4;
-    v[3].x = rc->left;  v[3].y = rc->bottom; v[3].z = gSpriteNearZ; v[3].rhw = gSpriteRecipZ;
-    v[3].color = PackColor((const unsigned char*)&c1); v[3].u = x3; v[3].v = y3;
+    v[0].x = rc->left;
+    v[0].y = rc->top;
+    v[0].z = gSpriteNearZ;
+    v[0].rhw = gSpriteRecipZ;
+    v[0].color = PackColor((const unsigned char*)&c3);
+    v[0].u = x1;
+    v[0].v = y1;
+    v[1].x = rc->right;
+    v[1].y = rc->top;
+    v[1].z = gSpriteNearZ;
+    v[1].rhw = gSpriteRecipZ;
+    v[1].color = PackColor((const unsigned char*)&c4);
+    v[1].u = x2;
+    v[1].v = y2;
+    v[2].x = rc->right;
+    v[2].y = rc->bottom;
+    v[2].z = gSpriteNearZ;
+    v[2].rhw = gSpriteRecipZ;
+    v[2].color = PackColor((const unsigned char*)&c2);
+    v[2].u = x4;
+    v[2].v = y4;
+    v[3].x = rc->left;
+    v[3].y = rc->bottom;
+    v[3].z = gSpriteNearZ;
+    v[3].rhw = gSpriteRecipZ;
+    v[3].color = PackColor((const unsigned char*)&c1);
+    v[3].u = x3;
+    v[3].v = y3;
 }
 
 // 0x7577e0
@@ -378,8 +461,13 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA_72f340& col
     float step = (float)(int)(360 / segments);
     unsigned packed = PackColor((const unsigned char*)&colour);
     CIm2DVertex* v = gSpriteVerts;
-    v[0].x = centre[0]; v[0].y = centre[1]; v[0].z = gSpriteNearZ; v[0].rhw = gSpriteRecipZ;
-    v[0].color = packed; v[0].u = kHalf; v[0].v = kHalf;
+    v[0].x = centre[0];
+    v[0].y = centre[1];
+    v[0].z = gSpriteNearZ;
+    v[0].rhw = gSpriteRecipZ;
+    v[0].color = packed;
+    v[0].u = kHalf;
+    v[0].v = kHalf;
     for (int i = 0; i < segments; ++i) {
         float rad = ((float)i * step * kPi) / kDeg;
         float unit = (rad * kTable) / kTwoPi;
@@ -387,7 +475,9 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA_72f340& col
         int s = (int)floor(unit + 0.5) & 0xff;
         v[1].x = gSinTable_c40ef0[c] * radius + centre[0];
         v[1].y = gSinTable_c40ef0[s] * radius + centre[1];
-        v[1].z = gSpriteNearZ; v[1].rhw = gSpriteRecipZ; v[1].color = packed;
+        v[1].z = gSpriteNearZ;
+        v[1].rhw = gSpriteRecipZ;
+        v[1].color = packed;
         v[1].u = (gSinTable_c40ef0[c] + 1.0f) * kHalf;
         v[1].v = (gSinTable_c40ef0[s] + 1.0f) * kHalf;
 
@@ -397,7 +487,9 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA_72f340& col
         s = (int)floor(unit + 0.5) & 0xff;
         v[2].x = gSinTable_c40ef0[c] * radius + centre[0];
         v[2].y = centre[1] + gSinTable_c40ef0[s] * radius;
-        v[2].z = gSpriteNearZ; v[2].rhw = gSpriteRecipZ; v[2].color = packed;
+        v[2].z = gSpriteNearZ;
+        v[2].rhw = gSpriteRecipZ;
+        v[2].color = packed;
         v[2].u = (gSinTable_c40ef0[c] + 1.0f) * kHalf;
         v[2].v = (gSinTable_c40ef0[s] + 1.0f) * kHalf;
         (*(int (**)(void*, int, int, int, int))&gRwEngineInstance->dOpenDevice.fpIm2DRenderTriangle)(gSpriteVerts, 3, 2, 1, 0);
@@ -429,8 +521,8 @@ void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3,
 // (2 pixels at 640x448) and percentage text
 // 0x758200
 void DrawBarChart(float x, float y, unsigned short width, unsigned char height, float progress,
-                         signed char shadow, char showPercent, char border, CRGBA_72f340 color,
-                         CRGBA_72f340 bg) {
+                  signed char shadow, char showPercent, char border, CRGBA_72f340 color,
+                  CRGBA_72f340 bg) {
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(7, 1);
     if (progress < 0.0f)
@@ -462,13 +554,25 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
     if (border) {
         float ky = (float)gScreenH / (float)448.0, kx = (float)gScreenW / (float)640.0;
         CRGBA_72f340 black(0, 0, 0, color.a);
-        r.left = x; r.top = y; r.bottom = ky + ky + y; r.right = end;
+        r.left = x;
+        r.top = y;
+        r.bottom = ky + ky + y;
+        r.right = end;
         DrawRect(r, black);
-        r.left = x; r.top = bottom; r.bottom = bottom - (ky + ky); r.right = end;
+        r.left = x;
+        r.top = bottom;
+        r.bottom = bottom - (ky + ky);
+        r.right = end;
         DrawRect(r, black);
-        r.left = x; r.top = y; r.right = kx + kx + x; r.bottom = bottom;
+        r.left = x;
+        r.top = y;
+        r.right = kx + kx + x;
+        r.bottom = bottom;
         DrawRect(r, black);
-        r.left = end; r.top = y; r.right = end - (kx + kx); r.bottom = bottom;
+        r.left = end;
+        r.top = y;
+        r.right = end - (kx + kx);
+        r.bottom = bottom;
         DrawRect(r, black);
     }
     if (showPercent) {
@@ -492,8 +596,8 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
     }
 }
 
-extern CFxQuality gFx;    // 0xb125e0
-extern RwCamera* gRwCamera_ca3da8_758;           // 0xca3da8
+extern CFxQuality gFx;                 // 0xb125e0
+extern RwCamera* gRwCamera_ca3da8_758; // 0xca3da8
 // effects quality above 0 and a raster of at least 32 bits depth
 // 0x758680
 void CUnk_756aa0_2::Func_758680(CUnk_756aa0_2* p0, CUnk_756aa0_2* p1) {
@@ -504,7 +608,7 @@ void CUnk_756aa0_2::Func_758680(CUnk_756aa0_2* p0, CUnk_756aa0_2* p1) {
 
 // 0x7587a0
 bool Func_7587a0() {
-    if (gFx.GetFxQuality() < 1 || *(int*)((*(char **)&gRwCamera_ca3da8_758->frameBuffer) + 0x14) < 0x20)
+    if (gFx.GetFxQuality() < 1 || *(int*)((*(char**)&gRwCamera_ca3da8_758->frameBuffer) + 0x14) < 0x20)
         return false;
     return true;
 }
@@ -532,8 +636,8 @@ unsigned short* Func_7586f0(int* outStart, int count) {
 }
 
 #include "Im3DVertex.h"
-extern int gNumTempVerts;                  // 0xced22c
-extern CIm3DVertex gTempVerts_756[];       // 0xcef2a8
+extern int gNumTempVerts;            // 0xced22c
+extern CIm3DVertex gTempVerts_756[]; // 0xcef2a8
 // 0x758710
 CIm3DVertex* Func_758710(int count) {
     CIm3DVertex* p = &gTempVerts_756[gNumTempVerts];

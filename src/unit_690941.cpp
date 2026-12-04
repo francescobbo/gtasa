@@ -17,7 +17,7 @@ public:
     void Func_690b50(char a0);
     float field_0; // +0x0
     float field_4; // +0x4
-    int field_8; // +0x8
+    int field_8;   // +0x8
     char pad_c[0x10];
     unsigned char field_1c_b0 : 4; // +0x1c
     unsigned char : 4;
@@ -29,13 +29,17 @@ public:
     void Func_690b80(float a0, float a1, float a2, char a3);
     int field_0; // +0x0
     char pad_4[0x4];
-    float field_8; // +0x8
-    float field_c; // +0xc
+    float field_8;  // +0x8
+    float field_c;  // +0xc
     float field_10; // +0x10
 };
 
 // 0x690950
-CUnk_690941* CUnk_690941::Func_690950(CUnk_690941* p0) { field_0 = p0->field_0; field_4 = p0->field_4; return this; }
+CUnk_690941* CUnk_690941::Func_690950(CUnk_690941* p0) {
+    field_0 = p0->field_0;
+    field_4 = p0->field_4;
+    return this;
+}
 
 #include <stddef.h> // intptr_t
 #include "Vector.h"
@@ -127,9 +131,8 @@ void CTaskComplexGoToPointAiming::SetTarget(CVector* p, float r, float r2, bool 
 
 // 0x690c70
 void CTaskComplexGoToPointAndStandStillAndAchieveHeading::SetTarget(CVector* p, float radius, float heading,
-                                                                     float a, float b, bool force) {
-    if (force || p->x != field_10.x || p->y != field_10.y || p->z != field_10.z || radius != field_1c
-        || heading != field_20 || a != field_24 || b != field_28) {
+                                                                    float a, float b, bool force) {
+    if (force || p->x != field_10.x || p->y != field_10.y || p->z != field_10.z || radius != field_1c || heading != field_20 || a != field_24 || b != field_28) {
         field_10 = *p;
         field_1c = radius;
         field_2c |= 1;

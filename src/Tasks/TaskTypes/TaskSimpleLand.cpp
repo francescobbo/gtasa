@@ -41,4 +41,3 @@ bool CTaskSimpleLand::MakeAbortable(void* ped, int priority, void* event) {
 }
 
 // 0x6a9010 target: ??_GCTaskSimpleLand@@UAEPAXI@Z
-

@@ -16,100 +16,117 @@
 
 // a ped attractor 2d effect (fields read here only; the effect's position is at +0)
 struct C2dEffectAttractor_606 {
-    CVector pos;            // +0x0
+    CVector pos; // +0x0
     char pad_c[0x28 - 0xc];
-    CVector dir;            // +0x28
-    unsigned char type;     // +0x34 attractor type 0..9 (manager list index)
+    CVector dir;        // +0x28
+    unsigned char type; // +0x34 attractor type 0..9 (manager list index)
 };
 // std::vector<T> as the original keeps them (MSVC 2010): first, last, end, then the allocator
 // (+0xc). Hand-written views of the instantiations; the length/bad_alloc throws are not ported.
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-struct CAttrAlloc_606 { __declspec(noinline) CPedAttractor** Allocate(unsigned n); }; // 0x607850
+struct CAttrAlloc_606 {
+    __declspec(noinline) CPedAttractor** Allocate(unsigned n);
+}; // 0x607850
 // a list of attractors as the manager and the attractors keep them: first, last, end, allocator
 struct CAttractorList_606 {
-    void Reserve(unsigned n);           // 0x608a90
-    void Grow(unsigned n);              // 0x608ec0 room for n more (capacity * 1.5 at least)
-    __declspec(noinline) void PushBack(CPedAttractor** v);   // 0x6091c0
-    unsigned CapacityFor(unsigned n);   // 0x6076a0 the capacity a growth to n asks for
+    void Reserve(unsigned n);                                            // 0x608a90
+    void Grow(unsigned n);                                               // 0x608ec0 room for n more (capacity * 1.5 at least)
+    __declspec(noinline) void PushBack(CPedAttractor** v);               // 0x6091c0
+    unsigned CapacityFor(unsigned n);                                    // 0x6076a0 the capacity a growth to n asks for
     CPedAttractor*** Erase(CPedAttractor*** ret, CPedAttractor** where); // 0x6088f0
-    void Clear();                       // 0x608dd0 erase(begin, end)
-    CPedAttractor** first; // +0x0
-    CPedAttractor** last;  // +0x4
-    CPedAttractor** end;   // +0x8
-    int alval;             // +0xc
+    void Clear();                                                        // 0x608dd0 erase(begin, end)
+    CPedAttractor** first;                                               // +0x0
+    CPedAttractor** last;                                                // +0x4
+    CPedAttractor** end;                                                 // +0x8
+    int alval;                                                           // +0xc
 };
-struct CPedAlloc_606 { __declspec(noinline) CPed** Allocate(unsigned n); }; // 0x6076d0
+struct CPedAlloc_606 {
+    __declspec(noinline) CPed** Allocate(unsigned n);
+}; // 0x6076d0
 // the attractor's ped lists (+0xc, +0x1c)
 struct CPedList_606 {
-    void Reserve(unsigned n);  // 0x608990
-    void Grow(unsigned n);     // 0x608e00
-    __declspec(noinline) void PushBack(CPed** v);   // 0x6090e0
-    unsigned CapacityFor(unsigned n);   // 0x607580
-    CPed*** Erase(CPed*** ret, CPed** where); // 0x608810
+    void Reserve(unsigned n);                           // 0x608990
+    void Grow(unsigned n);                              // 0x608e00
+    __declspec(noinline) void PushBack(CPed** v);       // 0x6090e0
+    unsigned CapacityFor(unsigned n);                   // 0x607580
+    CPed*** Erase(CPed*** ret, CPed** where);           // 0x608810
     CPed*** Erase(CPed*** ret, CPed** from, CPed** to); // 0x608930
-    CPed** first; CPed** last; CPed** end; int alval;
+    CPed** first;
+    CPed** last;
+    CPed** end;
+    int alval;
 };
 class CTask;
-struct CTaskAlloc_606 { __declspec(noinline) CTask** Allocate(unsigned n); }; // 0x607790
+struct CTaskAlloc_606 {
+    __declspec(noinline) CTask** Allocate(unsigned n);
+}; // 0x607790
 // the tasks the attractors handed out and nobody took yet (0xc9671c)
 struct CTaskList_606 {
-    void Reserve(unsigned n);  // 0x608a10
-    unsigned CapacityFor(unsigned n);   // 0x607610
+    void Reserve(unsigned n);                    // 0x608a10
+    unsigned CapacityFor(unsigned n);            // 0x607610
     CTask*** Erase(CTask*** ret, CTask** where); // 0x608880
-    void Grow(unsigned n);     // 0x608e60
-    void PushBack(CTask** v);  // 0x609150
-    CTask** first; CTask** last; CTask** end; int alval;
+    void Grow(unsigned n);                       // 0x608e60
+    void PushBack(CTask** v);                    // 0x609150
+    CTask** first;
+    CTask** last;
+    CTask** end;
+    int alval;
 };
 extern CTaskList_606 g_c9671c; // 0xc9671c
 // an attractor's +0x2c entry: the ped and the task it was given
 struct CPedTaskPair_606 {
-    CPed* ped;     // +0x0
-    CTask* task;   // +0x4
-    int field_8;   // +0x8 -1
-    int field_c;   // +0xc 0
-    bool taken;    // +0x10 the task was fetched (no longer in 0xc9671c)
+    CPed* ped;   // +0x0
+    CTask* task; // +0x4
+    int field_8; // +0x8 -1
+    int field_c; // +0xc 0
+    bool taken;  // +0x10 the task was fetched (no longer in 0xc9671c)
 };
-struct CPairAlloc_606 { __declspec(noinline) CPedTaskPair_606* Allocate(unsigned n); }; // 0x607730
+struct CPairAlloc_606 {
+    __declspec(noinline) CPedTaskPair_606* Allocate(unsigned n);
+}; // 0x607730
 __declspec(noinline) CPedTaskPair_606* Func_608b30(CPedTaskPair_606* first, CPedTaskPair_606* last, CPedTaskPair_606* dest, void* al, int a4, unsigned a5); // 0x608b30 uninitialised copy
 struct CPairList_606 {
-    __declspec(noinline) CPedTaskPair_606** Erase(CPedTaskPair_606** ret, CPedTaskPair_606* where); // 0x6095d0
-    void Reserve(unsigned n);              // 0x609650
-    void Grow(unsigned n);                 // 0x609c40
-    void PushBack(CPedTaskPair_606* v);    // 0x60a770
-    unsigned CapacityFor(unsigned n);      // 0x6075c0
+    __declspec(noinline) CPedTaskPair_606** Erase(CPedTaskPair_606** ret, CPedTaskPair_606* where);   // 0x6095d0
+    void Reserve(unsigned n);                                                                         // 0x609650
+    void Grow(unsigned n);                                                                            // 0x609c40
+    void PushBack(CPedTaskPair_606* v);                                                               // 0x60a770
+    unsigned CapacityFor(unsigned n);                                                                 // 0x6075c0
     CPedTaskPair_606* UMove(CPedTaskPair_606* first, CPedTaskPair_606* last, CPedTaskPair_606* dest); // 0x609280
-    CPedTaskPair_606* first; CPedTaskPair_606* last; CPedTaskPair_606* end; int alval;
+    CPedTaskPair_606* first;
+    CPedTaskPair_606* last;
+    CPedTaskPair_606* end;
+    int alval;
 };
 // the attractor manager (0xa0: 10 lists by attractor type; ctor 0x608bb0, instance 0xc96714)
 class CPedAttractorManager_606 {
 public:
-    bool Func_606d60(CPed* ped, CAttractorList_606* list); // 0x606d60
-    bool Func_606e00(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list); // 0x606e00
-    CPedAttractor* FindAttractor(C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list); // 0x606eb0
-    CPedAttractor* Func_606f50(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list); // 0x606f50
-    bool Func_606cc0(C2dEffectAttractor_606* fx, CAttractorList_606* list); // 0x606cc0 clears the +0x2c entries of fx's attractors
-    CPed* Func_606ef0(C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list); // 0x606ef0 the queue head of (fx, e)
-    bool Func_607cf0(C2dEffectAttractor_606* fx); // 0x607cf0 0x606cc0 on fx's list
-    bool HasSpace(C2dEffectAttractor_606* fx, CEntity* e); // 0x607dd0
-    bool Func_607e90(C2dEffectAttractor_606* fx, CEntity* e); // 0x607e90
-    bool Func_607fa0(CPed* ped); // 0x607fa0
-    bool Func_608060(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e); // 0x608060
-    CPed* Func_608160(C2dEffectAttractor_606* fx, CEntity* e); // 0x608160 0x606ef0 on fx's list
-    CPedAttractor* Func_608260(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e); // 0x608260
-    void Func_6092e0(); // 0x6092e0 rebuilds the lists from the attractor pool
-    bool Func_608d00(CPed* ped, CPedAttractor* a, CAttractorList_606* list); // 0x608d00
-    bool Func_608fa0(CPed* ped, CPedAttractor* a); // 0x608fa0
-    bool Func_609b40(CPed* ped, CPedAttractor* a, CAttractorList_606* list); // 0x609b40
-    bool Func_60a630(CPed* ped, CPedAttractor* a); // 0x60a630
-    bool Func_60b4f0(CPed* ped, CPedAttractor* a, CAttractorList_606* list); // 0x60b4f0
+    bool Func_606d60(CPed* ped, CAttractorList_606* list);                                                           // 0x606d60
+    bool Func_606e00(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list);                   // 0x606e00
+    CPedAttractor* FindAttractor(C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list);                  // 0x606eb0
+    CPedAttractor* Func_606f50(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list);         // 0x606f50
+    bool Func_606cc0(C2dEffectAttractor_606* fx, CAttractorList_606* list);                                          // 0x606cc0 clears the +0x2c entries of fx's attractors
+    CPed* Func_606ef0(C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list);                             // 0x606ef0 the queue head of (fx, e)
+    bool Func_607cf0(C2dEffectAttractor_606* fx);                                                                    // 0x607cf0 0x606cc0 on fx's list
+    bool HasSpace(C2dEffectAttractor_606* fx, CEntity* e);                                                           // 0x607dd0
+    bool Func_607e90(C2dEffectAttractor_606* fx, CEntity* e);                                                        // 0x607e90
+    bool Func_607fa0(CPed* ped);                                                                                     // 0x607fa0
+    bool Func_608060(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e);                                             // 0x608060
+    CPed* Func_608160(C2dEffectAttractor_606* fx, CEntity* e);                                                       // 0x608160 0x606ef0 on fx's list
+    CPedAttractor* Func_608260(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e);                                   // 0x608260
+    void Func_6092e0();                                                                                              // 0x6092e0 rebuilds the lists from the attractor pool
+    bool Func_608d00(CPed* ped, CPedAttractor* a, CAttractorList_606* list);                                         // 0x608d00
+    bool Func_608fa0(CPed* ped, CPedAttractor* a);                                                                   // 0x608fa0
+    bool Func_609b40(CPed* ped, CPedAttractor* a, CAttractorList_606* list);                                         // 0x609b40
+    bool Func_60a630(CPed* ped, CPedAttractor* a);                                                                   // 0x60a630
+    bool Func_60b4f0(CPed* ped, CPedAttractor* a, CAttractorList_606* list);                                         // 0x60b4f0
     CPedAttractor* Func_60b760(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, int a4, CAttractorList_606* list); // 0x60b760
     CAttractorList_606 lists[10];
 };
-extern CPedAttractorManager_606* gPedAttractorManager; // 0xc96714
+extern CPedAttractorManager_606* gPedAttractorManager;                                                   // 0xc96714
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
-int Func_60edf0(CVector* a, CVector* b, float r, int d); // 0x60edf0
-extern float g_8b7194; // 0x8b7194
-extern float g_8a1f38; // 0x8a1f38
+int Func_60edf0(CVector* a, CVector* b, float r, int d);                                                 // 0x60edf0
+extern float g_8b7194;                                                                                   // 0x8b7194
+extern float g_8a1f38;                                                                                   // 0x8a1f38
 
 class CUnk_606350 { // placeholder: class unknown (row 0x606350)
 public:
@@ -163,10 +180,10 @@ public:
     CUnk_606350* Func_608430(CUnk_606350* p0, int a1);
     CUnk_606350* Func_608490(CUnk_606350* p0, int a1);
     CUnk_606350* Func_6084d0(CUnk_606350* p0, int a1);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
+    int field_0;  // +0x0
+    int field_4;  // +0x4
+    int field_8;  // +0x8
+    int field_c;  // +0xc
     int field_10; // +0x10
     int field_14; // +0x14
     int field_18; // +0x18
@@ -207,28 +224,28 @@ public:
 class CPedAtmAttractor : public CPedAttractor { // vtable 0x8b71b8
 public:
     __declspec(noinline) CPedAtmAttractor(void* fx, CEntity* e, int a3); // 0x609d40
-    ~CPedAtmAttractor() {} // declared: the ??_G stores the vtable before the base dtor
+    ~CPedAtmAttractor() {}                                               // declared: the ??_G stores the vtable before the base dtor
     int GetType();
 };
 
 class CPedLookAtAttractor : public CPedAttractor { // vtable 0x8b7264
 public:
     CPedLookAtAttractor(void* fx, CEntity* e, int a3); // 0x60a2b0
-    ~CPedLookAtAttractor() {} // declared: the ??_G stores the vtable before the base dtor
+    ~CPedLookAtAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
     int GetType();
 };
 
 class CPedParkAttractor : public CPedAttractor { // vtable 0x8b729c
 public:
     CPedParkAttractor(void* fx, CEntity* e, int a3); // 0x60a470
-    ~CPedParkAttractor() {} // declared: the ??_G stores the vtable before the base dtor
+    ~CPedParkAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
     int GetType();
 };
 
 class CPedPizzaAttractor : public CPedAttractor { // vtable 0x8b720c
 public:
     CPedPizzaAttractor(void* fx, CEntity* e, int a3); // 0x609ff0
-    ~CPedPizzaAttractor() {} // declared: the ??_G stores the vtable before the base dtor
+    ~CPedPizzaAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
     int GetType();
     float Vfunc6();
 };
@@ -236,46 +253,46 @@ public:
 class CPedScriptedAttractor : public CPedAttractor { // vtable 0x8b7280
 public:
     CPedScriptedAttractor(void* fx, CEntity* e, int a3); // 0x60a390
-    ~CPedScriptedAttractor() {} // declared: the ??_G stores the vtable before the base dtor
+    ~CPedScriptedAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
     int GetType();
 };
 
 class CPedSeatAttractor : public CPedAttractor { // vtable 0x8b71d4
 public:
     CPedSeatAttractor(void* fx, CEntity* e, int a3); // 0x609e30
-    ~CPedSeatAttractor() {} // declared: the ??_G stores the vtable before the base dtor
+    ~CPedSeatAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
     int GetType();
 };
 
 class CPedShelterAttractor : public CPedAttractor { // vtable 0x8b722c
 public:
     CPedShelterAttractor(void* fx, CEntity* e, int a3); // 0x60a0e0
-    ~CPedShelterAttractor() {} // declared: the ??_G stores the vtable before the base dtor
+    ~CPedShelterAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
     int GetType();
-    bool IsAtHeadOfQueue(int a0); // 0x605bc0
-    void ComputeAttractPos(int a0, int a1); // 0x60ba00
+    bool IsAtHeadOfQueue(int a0);               // 0x605bc0
+    void ComputeAttractPos(int a0, int a1);     // 0x60ba00
     void ComputeAttractHeading(int a0, int a1); // 0x605bd0
-    bool BroadcastDeparture(int a0); // 0x60b350
+    bool BroadcastDeparture(int a0);            // 0x60b350
 };
 
 class CPedStepAttractor : public CPedAttractor { // vtable 0x8b72b8
 public:
     CPedStepAttractor(void* fx, CEntity* e, int a3); // 0x60a550
-    ~CPedStepAttractor() {} // declared: the ??_G stores the vtable before the base dtor
+    ~CPedStepAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
     int GetType();
 };
 
 class CPedStopAttractor : public CPedAttractor { // vtable 0x8b71f0
 public:
     CPedStopAttractor(void* fx, CEntity* e, int a3); // 0x609f10
-    ~CPedStopAttractor() {} // declared: the ??_G stores the vtable before the base dtor
+    ~CPedStopAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
     int GetType();
 };
 
 class CPedTriggerScriptAttractor : public CPedAttractor { // vtable 0x8b7248
 public:
     CPedTriggerScriptAttractor(void* fx, CEntity* e, int a3); // 0x60a1d0
-    ~CPedTriggerScriptAttractor() {} // declared: the ??_G stores the vtable before the base dtor
+    ~CPedTriggerScriptAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
     int GetType();
 };
 
@@ -356,10 +373,17 @@ int Func_606580(int a0) { return a0; }
 
 // std::_Iter_cat instances: return an (uninitialised) empty iterator tag
 // 0x606590
-std::random_access_iterator_tag Func_606590(const void* it) { std::random_access_iterator_tag t; return t; }
+std::random_access_iterator_tag Func_606590(const void* it) {
+    std::random_access_iterator_tag t;
+    return t;
+}
 
 // 0x6065a0
-int Func_6065a0(int* p0, int* p1, int a2) { int n = p1 - p0; memmove((void*)a2, p0, n * sizeof(int)); return n * sizeof(int) + a2; }
+int Func_6065a0(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    memmove((void*)a2, p0, n * sizeof(int));
+    return n * sizeof(int) + a2;
+}
 
 // 0x6065d0
 int Func_6065d0(int a0) { return a0; }
@@ -380,7 +404,10 @@ CUnk_606350* CUnk_606350::Func_6065e0(CUnk_606350* p0, CUnk_606350* p1) {
 int Func_606610(int a0) { return a0; }
 
 // 0x606620
-std::random_access_iterator_tag Func_606620(const void* it) { std::random_access_iterator_tag t; return t; }
+std::random_access_iterator_tag Func_606620(const void* it) {
+    std::random_access_iterator_tag t;
+    return t;
+}
 
 // 0x606630
 int Func_606630(int a0) { return a0; }
@@ -427,13 +454,23 @@ CUnk_606350* CUnk_606350::Func_6066d0(CUnk_606350* p0, CUnk_606350* p1) {
 int Func_6066f0(int a0) { return a0; }
 
 // 0x606700
-std::random_access_iterator_tag Func_606700(const void* it) { std::random_access_iterator_tag t; return t; }
+std::random_access_iterator_tag Func_606700(const void* it) {
+    std::random_access_iterator_tag t;
+    return t;
+}
 
 // 0x606710
-int Func_606710(int* p0, int* p1, int a2) { int n = p1 - p0; memmove((void*)a2, p0, n * sizeof(int)); return n * sizeof(int) + a2; }
+int Func_606710(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    memmove((void*)a2, p0, n * sizeof(int));
+    return n * sizeof(int) + a2;
+}
 
 // 0x606760
-std::random_access_iterator_tag Func_606760(const void* it) { std::random_access_iterator_tag t; return t; }
+std::random_access_iterator_tag Func_606760(const void* it) {
+    std::random_access_iterator_tag t;
+    return t;
+}
 
 // 0x606770
 CUnk_606350* Func_606770(CUnk_606350* p0, CUnk_606350* p1) {
@@ -485,13 +522,22 @@ CUnk_606350* Func_606800(CUnk_606350* p0, CUnk_606350* p1) {
 int Func_606820(int a0) { return a0; }
 
 // 0x606840
-int Func_606840(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_606840(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int);
+}
 
 // 0x606890
-int Func_606890(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_606890(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int);
+}
 
 // 0x6068e0
-int Func_6068e0(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_6068e0(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int);
+}
 
 // 0x606930
 int Func_606930(int a0) { return a0; }
@@ -539,7 +585,7 @@ void CPedAttractor::ComputeAttractPos(int a0, int a1) {
     }
 }
 
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);  // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 // the heading a1 (a float*) for queue slot a0: along the use direction (+0x74) at the head, else
 // along the queue direction (+0x68) jittered by +0x58
 // 0x606b00
@@ -565,7 +611,7 @@ int CPedAttractor::Func_606bd0(CPed* ped) {
     int n = field_20 - field_1c;
     int r = -1;
     if (n > 0) {
-        for (r = 0; field_1c[r] != ped; ) {
+        for (r = 0; field_1c[r] != ped;) {
             if (++r >= n)
                 return -1;
         }
@@ -718,12 +764,12 @@ bool Func_606ff0(C2dEffectAttractor_606* fx, CMatrix* m, int unused, CEntity* pe
 
 // puts the ped on the attractor: at the effect's world position moved f along its use direction
 // (+0x28; then onto the ground), facing its queue direction (+0x1c)
-CVector* Func_5b3260_607(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
-bool Func_624a40(CVector* pos);                             // 0x624a40
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);  // 0x54cae0 angle between points
-float LimitAngle(float a);                                  // 0x54ca40
+CVector* Func_5b3260_607(CVector* out, CMatrix* m, CVector* v);                   // 0x5b3260 rotation only
+bool Func_624a40(CVector* pos);                                                   // 0x624a40
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float LimitAngle(float a);                                                        // 0x54ca40
 #include "Matrix.h"
-CPedTaskPair_606* Func_608b30(CPedTaskPair_606*, CPedTaskPair_606*, CPedTaskPair_606*, void*, int, unsigned); // 0x608b30
+CPedTaskPair_606* Func_608b30(CPedTaskPair_606*, CPedTaskPair_606*, CPedTaskPair_606*, void*, int, unsigned);           // 0x608b30
 __declspec(noinline) CVector* Func_608b70(CVector* first, CVector* last, CVector* dest, void* al, int a4, unsigned a5); // 0x608b70 uninitialised copy
 // 0x607180
 void Func_607180(C2dEffectAttractor_606* fx, CEntity* e, CPed* ped, float f) {
@@ -773,22 +819,34 @@ void Func_607180(C2dEffectAttractor_606* fx, CEntity* e, CPed* ped, float f) {
 }
 
 // 0x607490
-CUnk_606350* CUnk_606350::Func_607490(int a0, int a1) { field_0 = a0; return this; }
+CUnk_606350* CUnk_606350::Func_607490(int a0, int a1) {
+    field_0 = a0;
+    return this;
+}
 
 // 0x6074b0
-CUnk_606350* CUnk_606350::Func_6074b0(int a0) { field_0 += a0 * 4; return this; }
+CUnk_606350* CUnk_606350::Func_6074b0(int a0) {
+    field_0 += a0 * 4;
+    return this;
+}
 
 // 0x6074d0
 bool CUnk_606350::Func_6074d0(CUnk_606350* p0) { return field_0 == p0->field_0; }
 
 // 0x6074f0
-CUnk_606350* CUnk_606350::Func_6074f0(int a0, int a1) { field_0 = a0; return this; }
+CUnk_606350* CUnk_606350::Func_6074f0(int a0, int a1) {
+    field_0 = a0;
+    return this;
+}
 
 // 0x607510
 bool CUnk_606350::Func_607510(CUnk_606350* p0) { return field_0 == p0->field_0; }
 
 // 0x607530
-CUnk_606350* CUnk_606350::Func_607530(int a0, int a1) { field_0 = a0; return this; }
+CUnk_606350* CUnk_606350::Func_607530(int a0, int a1) {
+    field_0 = a0;
+    return this;
+}
 
 // 0x607550
 bool CUnk_606350::Func_607550(CUnk_606350* p0) { return field_0 == p0->field_0; }
@@ -903,7 +961,11 @@ CUnk_606350* Func_607940(int a0, CUnk_606350* p1, CUnk_606350* p2) {
 }
 
 // 0x607960
-int Func_607960(int* p0, int* p1, int a2) { int n = p1 - p0; memmove((void*)a2, p0, n * sizeof(int)); return n * sizeof(int) + a2; }
+int Func_607960(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    memmove((void*)a2, p0, n * sizeof(int));
+    return n * sizeof(int) + a2;
+}
 
 // 0x607990
 CUnk_606350* Func_607990(int a0, CUnk_606350* p1, CUnk_606350* p2) {
@@ -944,7 +1006,11 @@ CUnk_606350* Func_607a00(int a0, CUnk_606350* p1, CUnk_606350* p2) {
 }
 
 // 0x607a20
-int Func_607a20(int* p0, int* p1, int a2) { int n = p1 - p0; memmove((void*)a2, p0, n * sizeof(int)); return n * sizeof(int) + a2; }
+int Func_607a20(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    memmove((void*)a2, p0, n * sizeof(int));
+    return n * sizeof(int) + a2;
+}
 
 // 0x607a70
 CUnk_606350* CUnk_606350::Func_607a70(CUnk_606350* p0, CUnk_606350* p1) {
@@ -1001,13 +1067,22 @@ CPedTaskPair_606* Func_607b30(CPedTaskPair_606* first, CPedTaskPair_606* last, C
 }
 
 // 0x607b70
-int Func_607b70(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_607b70(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int);
+}
 
 // 0x607ba0
-int Func_607ba0(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_607ba0(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int);
+}
 
 // 0x607bd0
-int Func_607bd0(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_607bd0(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int);
+}
 
 // 0x607c20
 CUnk_606350* CUnk_606350::Func_607c20(CUnk_606350* p0, CUnk_606350* p1) {
@@ -1038,16 +1113,16 @@ void Func_607cb0(void* p) { gPedAttractorPool->Delete((CPedAttractorSlot*)p); }
 // 0x607cf0
 bool CPedAttractorManager_606::Func_607cf0(C2dEffectAttractor_606* fx) {
     switch (fx->type) {
-    case 0: return Func_606cc0(fx, &lists[1]);
-    case 1: return Func_606cc0(fx, &lists[0]);
-    case 2: return Func_606cc0(fx, &lists[2]);
-    case 3: return Func_606cc0(fx, &lists[3]);
-    case 4: return Func_606cc0(fx, &lists[4]);
-    case 5: return Func_606cc0(fx, &lists[5]);
-    case 6: return Func_606cc0(fx, &lists[6]);
-    case 7: return Func_606cc0(fx, &lists[7]);
-    case 8: return Func_606cc0(fx, &lists[8]);
-    case 9: return Func_606cc0(fx, &lists[9]);
+        case 0: return Func_606cc0(fx, &lists[1]);
+        case 1: return Func_606cc0(fx, &lists[0]);
+        case 2: return Func_606cc0(fx, &lists[2]);
+        case 3: return Func_606cc0(fx, &lists[3]);
+        case 4: return Func_606cc0(fx, &lists[4]);
+        case 5: return Func_606cc0(fx, &lists[5]);
+        case 6: return Func_606cc0(fx, &lists[6]);
+        case 7: return Func_606cc0(fx, &lists[7]);
+        case 8: return Func_606cc0(fx, &lists[8]);
+        case 9: return Func_606cc0(fx, &lists[9]);
     }
     return false;
 }
@@ -1058,17 +1133,17 @@ bool CPedAttractorManager_606::HasSpace(C2dEffectAttractor_606* fx, CEntity* e) 
         return false;
     CAttractorList_606* list;
     switch (fx->type) {
-    case 0: list = &lists[1]; break;
-    case 1: list = &lists[0]; break;
-    case 2: list = &lists[2]; break;
-    case 3: list = &lists[3]; break;
-    case 4: list = &lists[4]; break;
-    case 5: list = &lists[5]; break;
-    case 6: list = &lists[6]; break;
-    case 7: list = &lists[7]; break;
-    case 8: list = &lists[8]; break;
-    case 9: list = &lists[9]; break;
-    default: return true;
+        case 0: list = &lists[1]; break;
+        case 1: list = &lists[0]; break;
+        case 2: list = &lists[2]; break;
+        case 3: list = &lists[3]; break;
+        case 4: list = &lists[4]; break;
+        case 5: list = &lists[5]; break;
+        case 6: list = &lists[6]; break;
+        case 7: list = &lists[7]; break;
+        case 8: list = &lists[8]; break;
+        case 9: list = &lists[9]; break;
+        default: return true;
     }
     CPedAttractor* a = FindAttractor(fx, e, list);
     if (!a)
@@ -1084,17 +1159,17 @@ bool CPedAttractorManager_606::Func_607e90(C2dEffectAttractor_606* fx, CEntity* 
         return false;
     CAttractorList_606* list;
     switch (fx->type) {
-    case 0: list = &lists[1]; break;
-    case 1: list = &lists[0]; break;
-    case 2: list = &lists[2]; break;
-    case 3: list = &lists[3]; break;
-    case 4: list = &lists[4]; break;
-    case 5: list = &lists[5]; break;
-    case 6: list = &lists[6]; break;
-    case 7: list = &lists[7]; break;
-    case 8: list = &lists[8]; break;
-    case 9: list = &lists[9]; break;
-    default: return true;
+        case 0: list = &lists[1]; break;
+        case 1: list = &lists[0]; break;
+        case 2: list = &lists[2]; break;
+        case 3: list = &lists[3]; break;
+        case 4: list = &lists[4]; break;
+        case 5: list = &lists[5]; break;
+        case 6: list = &lists[6]; break;
+        case 7: list = &lists[7]; break;
+        case 8: list = &lists[8]; break;
+        case 9: list = &lists[9]; break;
+        default: return true;
     }
     CPedAttractor* a = FindAttractor(fx, e, list);
     if (!a)
@@ -1161,16 +1236,16 @@ bool CPedAttractorManager_606::Func_608060(CPed* ped, C2dEffectAttractor_606* fx
 // 0x608160
 CPed* CPedAttractorManager_606::Func_608160(C2dEffectAttractor_606* fx, CEntity* e) {
     switch (fx->type) {
-    case 0: return Func_606ef0(fx, e, &lists[1]);
-    case 1: return Func_606ef0(fx, e, &lists[0]);
-    case 2: return Func_606ef0(fx, e, &lists[2]);
-    case 3: return Func_606ef0(fx, e, &lists[3]);
-    case 4: return Func_606ef0(fx, e, &lists[4]);
-    case 5: return Func_606ef0(fx, e, &lists[5]);
-    case 6: return Func_606ef0(fx, e, &lists[6]);
-    case 7: return Func_606ef0(fx, e, &lists[7]);
-    case 8: return Func_606ef0(fx, e, &lists[8]);
-    case 9: return Func_606ef0(fx, e, &lists[9]);
+        case 0: return Func_606ef0(fx, e, &lists[1]);
+        case 1: return Func_606ef0(fx, e, &lists[0]);
+        case 2: return Func_606ef0(fx, e, &lists[2]);
+        case 3: return Func_606ef0(fx, e, &lists[3]);
+        case 4: return Func_606ef0(fx, e, &lists[4]);
+        case 5: return Func_606ef0(fx, e, &lists[5]);
+        case 6: return Func_606ef0(fx, e, &lists[6]);
+        case 7: return Func_606ef0(fx, e, &lists[7]);
+        case 8: return Func_606ef0(fx, e, &lists[8]);
+        case 9: return Func_606ef0(fx, e, &lists[9]);
     }
     return 0;
 }
@@ -1192,49 +1267,89 @@ CPedAttractor* CPedAttractorManager_606::Func_608260(CPed* ped, C2dEffectAttract
 }
 
 // 0x608370
-CUnk_606350* CUnk_606350::Func_608370(CUnk_606350* p0) { p0->field_0 = field_0; return p0; }
+CUnk_606350* CUnk_606350::Func_608370(CUnk_606350* p0) {
+    p0->field_0 = field_0;
+    return p0;
+}
 
 // 0x608380
-CUnk_606350* CUnk_606350::Func_608380(CUnk_606350* p0) { p0->field_0 = field_4; return p0; }
+CUnk_606350* CUnk_606350::Func_608380(CUnk_606350* p0) {
+    p0->field_0 = field_4;
+    return p0;
+}
 
 // 0x6083a0
-CUnk_606350* CUnk_606350::Func_6083a0(CUnk_606350* p0) { p0->field_0 = field_0; return p0; }
+CUnk_606350* CUnk_606350::Func_6083a0(CUnk_606350* p0) {
+    p0->field_0 = field_0;
+    return p0;
+}
 
 // 0x6083b0
-CUnk_606350* CUnk_606350::Func_6083b0(CUnk_606350* p0) { p0->field_0 = field_4; return p0; }
+CUnk_606350* CUnk_606350::Func_6083b0(CUnk_606350* p0) {
+    p0->field_0 = field_4;
+    return p0;
+}
 
 // 0x6083f0
-CUnk_606350* CUnk_606350::Func_6083f0(CUnk_606350* p0) { p0->field_0 = field_0; return p0; }
+CUnk_606350* CUnk_606350::Func_6083f0(CUnk_606350* p0) {
+    p0->field_0 = field_0;
+    return p0;
+}
 
 // 0x608400
-CUnk_606350* CUnk_606350::Func_608400(CUnk_606350* p0) { p0->field_0 = field_4; return p0; }
+CUnk_606350* CUnk_606350::Func_608400(CUnk_606350* p0) {
+    p0->field_0 = field_4;
+    return p0;
+}
 
 // 0x608410
-CUnk_606350* CUnk_606350::Func_608410(CUnk_606350* p0, int a1) { p0->field_0 = field_0; field_0 += 4; return p0; } // post-increment
+CUnk_606350* CUnk_606350::Func_608410(CUnk_606350* p0, int a1) {
+    p0->field_0 = field_0;
+    field_0 += 4;
+    return p0;
+} // post-increment
 
 // 0x608430
-CUnk_606350* CUnk_606350::Func_608430(CUnk_606350* p0, int a1) { p0->field_0 = field_0; field_0 += 4; return p0; } // post-increment
+CUnk_606350* CUnk_606350::Func_608430(CUnk_606350* p0, int a1) {
+    p0->field_0 = field_0;
+    field_0 += 4;
+    return p0;
+} // post-increment
 
 // 0x608450
-CUnk_606350* CUnk_606350::Func_608450(CUnk_606350* p0, int a1) { p0->field_0 = field_0 + a1 * 4; return p0; }
+CUnk_606350* CUnk_606350::Func_608450(CUnk_606350* p0, int a1) {
+    p0->field_0 = field_0 + a1 * 4;
+    return p0;
+}
 
 // 0x608470
 bool CUnk_606350::Func_608470(CUnk_606350* p0) { return field_0 != p0->field_0; }
 
 // 0x608490
-CUnk_606350* CUnk_606350::Func_608490(CUnk_606350* p0, int a1) { p0->field_0 = field_0; field_0 += 20; return p0; } // post-increment
+CUnk_606350* CUnk_606350::Func_608490(CUnk_606350* p0, int a1) {
+    p0->field_0 = field_0;
+    field_0 += 20;
+    return p0;
+} // post-increment
 
 // 0x6084b0
 bool CUnk_606350::Func_6084b0(CUnk_606350* p0) { return field_0 != p0->field_0; }
 
 // 0x6084d0
-CUnk_606350* CUnk_606350::Func_6084d0(CUnk_606350* p0, int a1) { p0->field_0 = field_0; field_0 += 4; return p0; } // post-increment
+CUnk_606350* CUnk_606350::Func_6084d0(CUnk_606350* p0, int a1) {
+    p0->field_0 = field_0;
+    field_0 += 4;
+    return p0;
+} // post-increment
 
 // 0x6084f0
 bool CUnk_606350::Func_6084f0(CUnk_606350* p0) { return field_0 != p0->field_0; }
 
 // 0x608510
-CUnk_606350* CUnk_606350::Func_608510(CUnk_606350* p0, int a1) { p0->field_0 = a1; return p0; }
+CUnk_606350* CUnk_606350::Func_608510(CUnk_606350* p0, int a1) {
+    p0->field_0 = a1;
+    return p0;
+}
 
 // 0x608530
 void CUnk_606350::Func_608530() {
@@ -1247,7 +1362,10 @@ void CUnk_606350::Func_608530() {
 }
 
 // 0x608560
-CUnk_606350* CUnk_606350::Func_608560(CUnk_606350* p0, int a1) { p0->field_0 = a1; return p0; }
+CUnk_606350* CUnk_606350::Func_608560(CUnk_606350* p0, int a1) {
+    p0->field_0 = a1;
+    return p0;
+}
 
 // 0x608570
 void CUnk_606350::Func_608570() {
@@ -1260,7 +1378,10 @@ void CUnk_606350::Func_608570() {
 }
 
 // 0x6085a0
-CUnk_606350* CUnk_606350::Func_6085a0(CUnk_606350* p0, int a1) { p0->field_0 = a1; return p0; }
+CUnk_606350* CUnk_606350::Func_6085a0(CUnk_606350* p0, int a1) {
+    p0->field_0 = a1;
+    return p0;
+}
 
 // 0x6085c0
 void CUnk_606350::Func_6085c0() {
@@ -1326,13 +1447,22 @@ CUnk_606350* Func_6086c0(int a0, CUnk_606350* p1, CUnk_606350* p2) {
 }
 
 // 0x6086e0
-int CUnk_606350::Func_6086e0(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int CUnk_606350::Func_6086e0(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int);
+}
 
 // 0x608710
-int CUnk_606350::Func_608710(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int CUnk_606350::Func_608710(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int);
+}
 
 // 0x608740
-int CUnk_606350::Func_608740(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int CUnk_606350::Func_608740(int* p0, int* p1, int a2) {
+    int n = p1 - p0;
+    return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int);
+}
 
 // 0x608790
 CUnk_606350* Func_608790(int a0, CUnk_606350* p1, CUnk_606350* p2) {
@@ -1662,16 +1792,16 @@ bool CPedAttractorManager_606::Func_608fa0(CPed* ped, CPedAttractor* a) {
     if (!Func_607fa0(ped))
         return false;
     switch (a->GetType()) {
-    case 1: return Func_608d00(ped, a, &lists[0]);
-    case 0: return Func_608d00(ped, a, &lists[1]);
-    case 2: return Func_608d00(ped, a, &lists[2]);
-    case 3: return Func_608d00(ped, a, &lists[3]);
-    case 4: return Func_608d00(ped, a, &lists[4]);
-    case 5: return Func_608d00(ped, a, &lists[5]);
-    case 6: return Func_608d00(ped, a, &lists[6]);
-    case 7: return Func_608d00(ped, a, &lists[7]);
-    case 8: return Func_608d00(ped, a, &lists[8]);
-    case 9: return Func_608d00(ped, a, &lists[9]);
+        case 1: return Func_608d00(ped, a, &lists[0]);
+        case 0: return Func_608d00(ped, a, &lists[1]);
+        case 2: return Func_608d00(ped, a, &lists[2]);
+        case 3: return Func_608d00(ped, a, &lists[3]);
+        case 4: return Func_608d00(ped, a, &lists[4]);
+        case 5: return Func_608d00(ped, a, &lists[5]);
+        case 6: return Func_608d00(ped, a, &lists[6]);
+        case 7: return Func_608d00(ped, a, &lists[7]);
+        case 8: return Func_608d00(ped, a, &lists[8]);
+        case 9: return Func_608d00(ped, a, &lists[9]);
     }
     return false;
 }
@@ -1752,22 +1882,22 @@ void CPedAttractorManager_606::Func_6092e0() {
     for (int k = 0; k < 10; k++)
         lists[k].Clear();
     ObjectPool<CPedAttractorSlot>* pool = gPedAttractorPool;
-    for (int i = pool->size; i; ) {
+    for (int i = pool->size; i;) {
         i--;
         CPedAttractor* a = pool->flags[i].free ? 0 : (CPedAttractor*)&pool->objects[i];
         if (!a)
             continue;
         switch (a->GetType()) {
-        case 0: lists[1].PushBack(&a); break;
-        case 1: lists[0].PushBack(&a); break;
-        case 2: lists[2].PushBack(&a); break;
-        case 3: lists[3].PushBack(&a); break;
-        case 4: lists[4].PushBack(&a); break;
-        case 5: lists[5].PushBack(&a); break;
-        case 6: lists[6].PushBack(&a); break;
-        case 7: lists[7].PushBack(&a); break;
-        case 8: lists[8].PushBack(&a); break;
-        case 9: lists[9].PushBack(&a); break;
+            case 0: lists[1].PushBack(&a); break;
+            case 1: lists[0].PushBack(&a); break;
+            case 2: lists[2].PushBack(&a); break;
+            case 3: lists[3].PushBack(&a); break;
+            case 4: lists[4].PushBack(&a); break;
+            case 5: lists[5].PushBack(&a); break;
+            case 6: lists[6].PushBack(&a); break;
+            case 7: lists[7].PushBack(&a); break;
+            case 8: lists[8].PushBack(&a); break;
+            case 9: lists[9].PushBack(&a); break;
         }
     }
 }
@@ -1861,7 +1991,10 @@ CPedAttractor::~CPedAttractor() {
 
 // a CMatrix whose ctor clears the attached rw matrix and that destroys it
 struct CMatrixTmp_609 : CMatrix {
-    CMatrixTmp_609() { m_attached = 0; m_ownsAttached = 0; }
+    CMatrixTmp_609() {
+        m_attached = 0;
+        m_ownsAttached = 0;
+    }
     ~CMatrixTmp_609(); // 0x5b1130
 };
 CVector* Func_5b3260_607(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
@@ -2106,16 +2239,16 @@ bool CPedAttractorManager_606::Func_60a630(CPed* ped, CPedAttractor* a) {
     if (!Func_607fa0(ped))
         return false;
     switch (a->GetType()) {
-    case 1: return Func_609b40(ped, a, &lists[0]);
-    case 0: return Func_609b40(ped, a, &lists[1]);
-    case 2: return Func_609b40(ped, a, &lists[2]);
-    case 3: return Func_609b40(ped, a, &lists[3]);
-    case 4: return Func_609b40(ped, a, &lists[4]);
-    case 5: return Func_609b40(ped, a, &lists[5]);
-    case 6: return Func_609b40(ped, a, &lists[6]);
-    case 7: return Func_609b40(ped, a, &lists[7]);
-    case 8: return Func_609b40(ped, a, &lists[8]);
-    case 9: return Func_609b40(ped, a, &lists[9]);
+        case 1: return Func_609b40(ped, a, &lists[0]);
+        case 0: return Func_609b40(ped, a, &lists[1]);
+        case 2: return Func_609b40(ped, a, &lists[2]);
+        case 3: return Func_609b40(ped, a, &lists[3]);
+        case 4: return Func_609b40(ped, a, &lists[4]);
+        case 5: return Func_609b40(ped, a, &lists[5]);
+        case 6: return Func_609b40(ped, a, &lists[6]);
+        case 7: return Func_609b40(ped, a, &lists[7]);
+        case 8: return Func_609b40(ped, a, &lists[8]);
+        case 9: return Func_609b40(ped, a, &lists[9]);
     }
     return false;
 }
@@ -2228,7 +2361,9 @@ void CPedAttractor::Func_60a8b0(CPed* ped, CTask* task) {
 }
 
 // the task that sends a ped to queue place `slot` (0x694ef0 CTaskComplexGoToAttractor, 0x2c)
-struct CTaskGoToAttractorV_60a { CTask* Ctor(CPedAttractor* a, CVector* pos, float heading, float f, int slot, int a6); }; // 0x694ef0
+struct CTaskGoToAttractorV_60a {
+    CTask* Ctor(CPedAttractor* a, CVector* pos, float heading, float f, int slot, int a6);
+}; // 0x694ef0
 // 0x60abb0
 bool CPedAttractor::Func_60abb0(CPed* ped) {
     for (CPed** it = field_c; it != field_10; it++) {
@@ -2270,7 +2405,7 @@ bool CPedAttractor::Func_60ace0(CPed* ped) {
             break;
         }
     }
-    for (it = field_c; it != field_10; ) {
+    for (it = field_c; it != field_10;) {
         CPed* p = *it++;
         int slot = field_20 - field_1c;
         CVector pos;
@@ -2315,7 +2450,7 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
         float f = field_48;
         CTaskComplexSequence* seq = new CTaskComplexSequence();
         void* m = CTask::operator new(0x20);
-        seq->AddTask((CTask *)(m ? ((CTaskSimpleStandStill*)m)->Func_651550(k * 2000, false, false, g_8a251c) : 0));
+        seq->AddTask((CTask*)(m ? ((CTaskSimpleStandStill*)m)->Func_651550(k * 2000, false, false, g_8a251c) : 0));
         m = CTask::operator new(0x2c);
         seq->AddTask(m ? ((CTaskGoToAttractorV_60a*)m)->Ctor(this, &pos, heading, f, k - 1, 4) : 0);
         Func_60a8b0(p, seq);
@@ -2499,17 +2634,17 @@ CPedAttractor* CPedAttractorManager_606::Func_60b760(CPed* ped, C2dEffectAttract
     }
     if (!a) {
         switch (fx->type) {
-        case 0: a = new CPedAtmAttractor(fx, e, a4); break;
-        case 1: a = new CPedSeatAttractor(fx, e, a4); break;
-        case 2: a = new CPedStopAttractor(fx, e, a4); break;
-        case 3: a = new CPedPizzaAttractor(fx, e, a4); break;
-        case 4: a = new CPedShelterAttractor(fx, e, a4); break;
-        case 5: a = new CPedTriggerScriptAttractor(fx, e, a4); break;
-        case 6: a = new CPedLookAtAttractor(fx, e, a4); break;
-        case 7: a = new CPedScriptedAttractor(fx, e, a4); break;
-        case 8: a = new CPedParkAttractor(fx, e, a4); break;
-        case 9: a = new CPedStepAttractor(fx, e, a4); break;
-        default: return a;
+            case 0: a = new CPedAtmAttractor(fx, e, a4); break;
+            case 1: a = new CPedSeatAttractor(fx, e, a4); break;
+            case 2: a = new CPedStopAttractor(fx, e, a4); break;
+            case 3: a = new CPedPizzaAttractor(fx, e, a4); break;
+            case 4: a = new CPedShelterAttractor(fx, e, a4); break;
+            case 5: a = new CPedTriggerScriptAttractor(fx, e, a4); break;
+            case 6: a = new CPedLookAtAttractor(fx, e, a4); break;
+            case 7: a = new CPedScriptedAttractor(fx, e, a4); break;
+            case 8: a = new CPedParkAttractor(fx, e, a4); break;
+            case 9: a = new CPedStepAttractor(fx, e, a4); break;
+            default: return a;
         }
         list->PushBack(&a);
         if (!a)
@@ -2538,4 +2673,3 @@ void CPedShelterAttractor::ComputeAttractPos(int a0, int a1) {
 
 // 0x89ba90 target: ??__Eg_c96718@@YAXXZ
 float g_c96718 = g_94522c * 10.0; // 0xc96718
-

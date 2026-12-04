@@ -4,7 +4,6 @@
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 
-
 // 0x6a01d0
 CEventInteriorUseInfo::CEventInteriorUseInfo(void* a, void* b, void* c, bool d)
     : field_c(a), field_10(b), field_14(c), field_18(d) {}

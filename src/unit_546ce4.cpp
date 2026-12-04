@@ -22,8 +22,8 @@ public:
     short field_0; // +0x0
     short field_2; // +0x2
     short field_4; // +0x4
-    char field_6; // +0x6
-    char field_7; // +0x7
+    char field_6;  // +0x6
+    char field_7;  // +0x7
     char pad_8[0x14];
     unsigned int : 29;
     unsigned int field_1c_b29 : 1; // +0x1c
@@ -51,7 +51,6 @@ public:
     char pad_0[0x4];
     PoolFlags* field_4; // +0x4
 };
-
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950 (unit_5483f0.cpp)
@@ -95,7 +94,9 @@ void CUnk_546ce4_3::Func_546d80(int a0, char a1) {
 void CUnk_546ce4_2::Func_546db0(int a0, char a1) { field_4[a0].id = a1; }
 
 // the entry info node pool (0x14-byte slots, pool pointer 0xc018a4)
-struct CEntryInfoSlot_546 { char data[0x14]; };
+struct CEntryInfoSlot_546 {
+    char data[0x14];
+};
 template struct ObjectPool<CEntryInfoSlot_546>;
 // 0x546dd0 target: ?New@?$ObjectPool@UCEntryInfoSlot_546@@@@QAEPAUCEntryInfoSlot_546@@XZ
 extern ObjectPool<CEntryInfoSlot_546>* gEntryInfoPool_546; // 0xc018a4
@@ -108,7 +109,11 @@ void* EntryInfoNodeNew(unsigned size) { return gEntryInfoPool_546->New(); } // o
 void EntryInfoNodeDelete(void* p) { gEntryInfoPool_546->Delete((CEntryInfoSlot_546*)p); }
 
 // the entry info list (+0x0 first node; node +0xc prev, +0x10 next): every node freed
-struct CEntryInfoNode_546 { char pad[0xc]; CEntryInfoNode_546* prev; CEntryInfoNode_546* next; };
+struct CEntryInfoNode_546 {
+    char pad[0xc];
+    CEntryInfoNode_546* prev;
+    CEntryInfoNode_546* next;
+};
 struct CEntryInfoList_546 {
     void Flush();
     CEntryInfoNode_546* first;
@@ -142,7 +147,13 @@ void CUnk_546ce4::Func_546fb0(int a0) { field_30 = a0; }
 void CUnk_546ce4::Func_546fc0(char a0) { field_4c = a0; }
 
 // 0x546fd0
-void CUnk_546ce4::Func_546fd0(short a0, short a1, short a2, char a3, char a4) { field_0 = a0; field_2 = a1; field_4 = a2; field_6 = a3; field_7 = a4; }
+void CUnk_546ce4::Func_546fd0(short a0, short a1, short a2, char a3, char a4) {
+    field_0 = a0;
+    field_2 = a1;
+    field_4 = a2;
+    field_6 = a3;
+    field_7 = a4;
+}
 
 // Next line of a data file in a static buffer: control characters and commas become spaces,
 // leading blanks are skipped. NULL at the end of the file.
@@ -174,8 +185,8 @@ struct CColData_547 {
     char* vertices;
     char* faces;
     void* planes;
-    int   numShadowFaces;
-    int   numShadowVertices;
+    int numShadowFaces;
+    int numShadowVertices;
     char* shadowVertices;
     unsigned short* shadowFaces;
 };
@@ -208,24 +219,39 @@ char* ReadLineFromBuffer_547070(char** buf, int* size) {
 }
 
 void* RpAtomicClone(void* a);                   // 0x77e650
-void  RpAtomicSetFrame_780710(void* a, void* f);       // 0x780710
-void  RpClumpAddAtomic(void* clump, void* a);   // 0x77ec80
-struct CModelVirt_5473 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
-    virtual void v14(); virtual void v15(); virtual void SetClump(void* clump); }; // +0x10, +0x40
-extern CModelVirt_5473* gModelInfos[20000]; // 0xb12818
-int   RwStreamFindChunk_821ae0(void* s, int type, int* len, int* ver); // 0x821ae0
-char* RpClumpStreamRead(void* s);                  // 0x77fc10
-char* RpClumpCreate();                             // 0x77ea80
-void* RwFrameCreate_824c20();                             // 0x824c20
-void* RwFrameCloneHierarchy_547(void* f);              // 0x8247c0
-void  RwFrameAddChild(void* parent, void* child);  // 0x825310
-void  RpClumpForAllAtomics_77e360(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
-void  RpClumpDestroy(void* c);                     // 0x77eb00
-void  SetColModelInfo(void* mi);                   // 0x419d40
-void  UseVehicleTextures();                        // 0x4d17d0
-void  StopVehicleTextures();                       // 0x4d17f0
+void RpAtomicSetFrame_780710(void* a, void* f); // 0x780710
+void RpClumpAddAtomic(void* clump, void* a);    // 0x77ec80
+struct CModelVirt_5473 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual char GetModelType();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void SetClump(void* clump);
+}; // +0x10, +0x40
+extern CModelVirt_5473* gModelInfos[20000];                                       // 0xb12818
+int RwStreamFindChunk_821ae0(void* s, int type, int* len, int* ver);              // 0x821ae0
+char* RpClumpStreamRead(void* s);                                                 // 0x77fc10
+char* RpClumpCreate();                                                            // 0x77ea80
+void* RwFrameCreate_824c20();                                                     // 0x824c20
+void* RwFrameCloneHierarchy_547(void* f);                                         // 0x8247c0
+void RwFrameAddChild(void* parent, void* child);                                  // 0x825310
+void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
+void RpClumpDestroy(void* c);                                                     // 0x77eb00
+void SetColModelInfo(void* mi);                                                   // 0x419d40
+void UseVehicleTextures();                                                        // 0x4d17d0
+void StopVehicleTextures();                                                       // 0x4d17f0
 // model name of a node: "<name>_dam" (damaged: true) and "<name>_L0" stripped
 // 0x547130
 void GetNameAndDamage_547130(const char* node, char* name, bool* damaged) {
@@ -251,16 +277,25 @@ struct CAtomicMI_547 {
     virtual void v0();
     virtual CAtomicMI_547* AsAtomic();             // +4
     virtual CDamageAtomicMI_547* AsDamageAtomic(); // +8
-    virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12();
-    virtual void v13(); virtual void v14();
-    virtual void SetAtomic(char* atomic);          // +0x3c
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void SetAtomic(char* atomic); // +0x3c
 };
-extern int gLoadingModelId_bfeb30; // 0xbfeb30
-const char* GetFrameNodeName(void* frame);    // 0x763c00
-void  SetAtomicRenderCB(char* atomic, int cb); // 0x766fb0
-void  RpClumpRemoveAtomic(void* clump, char* atomic); // 0x77ecb0
-void  SetAtomicModelId(char* atomic, short id); // 0x7668b0
+extern int gLoadingModelId_bfeb30;                   // 0xbfeb30
+const char* GetFrameNodeName(void* frame);           // 0x763c00
+void SetAtomicRenderCB(char* atomic, int cb);        // 0x766fb0
+void RpClumpRemoveAtomic(void* clump, char* atomic); // 0x77ecb0
+void SetAtomicModelId(char* atomic, short id);       // 0x7668b0
 // atomic model clump callback: each atomic moves out of the clump onto its own frame and becomes the
 // model's (damaged) atomic
 // 0x5471e0
@@ -373,32 +408,43 @@ unsigned CColData_547::CountShadowVertices() {
     return m + 1;
 }
 
-
 // IPL "cars" entry (0x30): position, angle (radians), model, colours, flags, alarm, lock, delays
-struct CFileCarGenerator_547 { float x, y, z, angle; int model, c1, c2, flags, alarm, lock, minDelay, maxDelay; };
+struct CFileCarGenerator_547 {
+    float x, y, z, angle;
+    int model, c1, c2, flags, alarm, lock, minDelay, maxDelay;
+};
 struct CCarGenerator_547 {
     void SwitchOn(); // 0x6f4630
     char b[0x20];
 };
 extern CCarGenerator_547 gCarGenerators[500]; // 0xca8a70
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2,
-                           unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
-                           unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
+                    unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
+                    unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
 // 0x5475f0
-CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_5475f0() { Func_41a870(); return this; }
+CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_5475f0() {
+    Func_41a870();
+    return this;
+}
 
 // 0x547600
-CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_547600() { Func_41a870(); return this; }
+CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_547600() {
+    Func_41a870();
+    return this;
+}
 
 // 0x547610
-CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_547610() { Func_41a870(); return this; }
+CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_547610() {
+    Func_41a870();
+    return this;
+}
 
 // 0x547920
 void AddCarGenerator_547920(CFileCarGenerator_547* c, int ipl) {
     int i = AddCarGenerator(c->x, c->y, c->z, c->angle * 180.0f / 3.1415927f, c->model, (short)c->c1,
-                                   (short)c->c2, c->flags & 1, (unsigned char)c->alarm, (unsigned char)c->lock,
-                                   (unsigned short)c->minDelay, (unsigned short)c->maxDelay, (unsigned char)ipl,
-                                   c->flags & 2);
+                            (short)c->c2, c->flags & 1, (unsigned char)c->alarm, (unsigned char)c->lock,
+                            (unsigned short)c->minDelay, (unsigned short)c->maxDelay, (unsigned char)ipl,
+                            c->flags & 2);
     if (i >= 0)
         gCarGenerators[(unsigned short)i].SwitchOn();
 }
@@ -522,8 +568,7 @@ void LoadCollisionModel_547620(const char* src, CColModel_41a* m) {
     if (d->numBoxes > 0) {
         d->boxes = (char*)RwMalloc(d->numBoxes * 0x1c, 0);
         for (int i = 0; i < d->numBoxes; i++) {
-            ((CColLine_410*)(d->boxes + i * 0x1c))->Set(*(CVector*)r, *(CVector*)(r + 3), (char)r[6],
-                                                        ((char*)r)[0x19], ((char*)r)[0x1b]);
+            ((CColLine_410*)(d->boxes + i * 0x1c))->Set(*(CVector*)r, *(CVector*)(r + 3), (char)r[6], ((char*)r)[0x19], ((char*)r)[0x1b]);
             r += 7;
         }
     } else

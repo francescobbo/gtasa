@@ -9,21 +9,23 @@
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include <math.h>
-extern unsigned gTimeMs;                         // 0xc0fd74
-extern unsigned g_c0fd6c;                        // 0xc0fd6c
-extern void* gTex_cdb310;                        // 0xcdb310
-char* FindPlayerPed(int player);                 // 0x560ee0 the player's ped (-1: the current player)
-int Func_675820(void* veh, CPed* ped);           // 0x675820 the ped's door
-CEventGroup* GetEventGlobalGroup();              // 0x4b31c0
-bool BloodOn();                                  // 0x54d750
+extern unsigned gTimeMs;                                                                       // 0xc0fd74
+extern unsigned g_c0fd6c;                                                                      // 0xc0fd6c
+extern void* gTex_cdb310;                                                                      // 0xcdb310
+char* FindPlayerPed(int player);                                                               // 0x560ee0 the player's ped (-1: the current player)
+int Func_675820(void* veh, CPed* ped);                                                         // 0x675820 the ped's door
+CEventGroup* GetEventGlobalGroup();                                                            // 0x4b31c0
+bool BloodOn();                                                                                // 0x54d750
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
                        float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
 void AddParticle_652(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e,
                      int f, int g, float h, int life, float i); // 0x746680
-struct CListView_652 { void Func_515a10(CPed* ped); }; // 0x515a10
-CListView_652* Func_515ab0_652();                // 0x515ab0 the list at 0xbfc040, created on first use
+struct CListView_652 {
+    void Func_515a10(CPed* ped);
+}; // 0x515a10
+CListView_652* Func_515ab0_652(); // 0x515ab0 the list at 0xbfc040, created on first use
 struct CPedView_652 {
     void Func_60bf60(int slot, float f); // 0x60bf60
     void Func_45d9e0();                  // 0x45d9e0 drops the weapons
@@ -32,7 +34,10 @@ struct CPedView_652 {
 };
 
 // 0x6528a0
-CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) { field_8 = a0; field_c = (a1 & 1) + (a1 & 1) | field_c & 249 | 1; }
+CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) {
+    field_8 = a0;
+    field_c = (a1 & 1) + (a1 & 1) | field_c & 249 | 1;
+}
 
 // 0x6528e0
 int CTaskSimpleDead::GetTaskType() { return 218; }

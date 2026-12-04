@@ -9,22 +9,22 @@ public:
     bool SetUpWheelColModel(int a0);
     bool BurstTyre(int a0, int a1);
     void SetupDamageAfterLoad();
-    ~CHeli(); // 0x6f8bf0
-    virtual void ProcessControl(); // 0x6fb920 (slot 11; was TC_6f8::Func_6fb920)
+    ~CHeli();                               // 0x6f8bf0
+    virtual void ProcessControl();          // 0x6fb920 (slot 11; was TC_6f8::Func_6fb920)
     virtual void BlowUpCar(int a0, int a1); // 0x6fb5d0 (slot 42; was TC_6f8::Func_6fb5d0)
     char pad_988[0x998 - 0x988];
     float m_fAccelerationBreakStatus; // +0x998 gta-reversed (paired by offset: its CHeli has a flags byte at +0x988)
     char pad_99c[0x9a8 - 0x99c];
     float m_fMaxAltitude; // +0x9a8 gta-reversed; set by 0x6cff90 (TellHeliToGoToCoors: car mission 0x14)
-    float field_9ac; // +0x9ac
+    float field_9ac;      // +0x9ac
     float m_fMinAltitude; // +0x9b0 gta-reversed; set by 0x6cff90
     char pad_9b4[0x9c0 - 0x9b4];
     float m_aSearchLightHistoryX[6]; // +0x9c0 (ring shifted once per second in 0x6fb920)
     float m_aSearchLightHistoryY[6]; // +0x9d8
-    int m_nSearchLightTimer; // +0x9f0
+    int m_nSearchLightTimer;         // +0x9f0
     float m_vecSearchLightTarget[3]; // +0x9f4 (interpolated from the history, 0x6fb920)
-    float m_fSearchLightIntensity; // +0xa00
+    float m_fSearchLightIntensity;   // +0xa00
     char pad_a04[0xa0c - 0xa04];
-    void** m_ppGunflashFx; // +0xa0c an fx system per slot (Func_70e170 slots), freed by ~CHeli and 0x70ecb0
+    void** m_ppGunflashFx;             // +0xa0c an fx system per slot (Func_70e170 slots), freed by ~CHeli and 0x70ecb0
     unsigned char m_nFiringMultiplier; // +0xa10 (0x70e250 writes it for vehicle subtype 3)
 };

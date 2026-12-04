@@ -6,52 +6,58 @@
 // Text tables: names from gta-reversed (paired by layout and behaviour, not by address).
 // TKEY: 8-byte entries (offset into TDAT, made absolute after loading; hash).
 struct CKeyArray {
-    struct Key { unsigned offset; unsigned hash; };
+    struct Key {
+        unsigned offset;
+        unsigned hash;
+    };
     ~CKeyArray(); // 0x6cd970
     bool Load(unsigned size, FILE* f, int* offset, int skipRead);
     void Update(unsigned base);
     Key* BinarySearch(unsigned hash, Key* entries, short lo, short hi);
     char* Search(const char* key, bool* found); // 0x6cd9d0
-    void Unload(); // 0x6ccee0
-    Key*     m_data; // +0x0
-    unsigned m_size; // +0x4
+    void Unload();                              // 0x6ccee0
+    Key* m_data;                                // +0x0
+    unsigned m_size;                            // +0x4
 };
 // TDAT: the raw text block.
 struct CData {
     ~CData(); // 0x6cd9a0
     bool Load(unsigned size, FILE* f, int* offset, int skipRead);
-    void Unload(); // 0x6cd000
-    char*    m_data; // +0x0
+    void Unload();   // 0x6cd000
+    char* m_data;    // +0x0
     unsigned m_size; // +0x4
 };
 // TABL: 12-byte entries (8-char name, file offset), count at +0x960 (room for 200).
 struct CMissionTextOffsets {
     void Load(unsigned size, FILE* f, int* offset, int unused);
-    struct Entry { char name[8]; int offset; };
-    Entry          m_offsets[200]; // +0x0
-    unsigned short m_size;         // +0x960
+    struct Entry {
+        char name[8];
+        int offset;
+    };
+    Entry m_offsets[200];  // +0x0
+    unsigned short m_size; // +0x960
 };
 // the text tables (global at 0x949960; was CClass_949960 in src/unit_6cb669.cpp)
 class CText {
 public:
-    char* Get(const char* key); // 0x6cda20  (from unit_439140.cpp)
-    void  LoadMissionText(const char* name); // 0x6cd5a0  (from TheScripts.cpp)
-    void GetNameOfLoadedMissionText(char* out); // 0x6cd580  (from unit_586ad0.cpp)
-    void Load(bool keepMissionPack); // 0x6cdba0  (from unit_586ad0.cpp)
-    void Unload(bool keepMissionPack); // 0x6cd8f0  (from unit_778f60.cpp)
+    char* Get(const char* key);                  // 0x6cda20  (from unit_439140.cpp)
+    void LoadMissionText(const char* name);      // 0x6cd5a0  (from TheScripts.cpp)
+    void GetNameOfLoadedMissionText(char* out);  // 0x6cd580  (from unit_586ad0.cpp)
+    void Load(bool keepMissionPack);             // 0x6cdba0  (from unit_586ad0.cpp)
+    void Unload(bool keepMissionPack);           // 0x6cd8f0  (from unit_778f60.cpp)
     unsigned char GetUpperCase(unsigned char c); // 0x6cd0f0 c in upper case for the language (+0x20)
-    void LoadMissionPackText();   // 0x6cd370 the mission pack's TEXT.GXT into the second pair
-    ~CText(); // 0x6cdb40: the members' destructors (reverse order)
-    CKeyArray m_MainKeyArray;     // +0x0
-    CData     m_MainText;         // +0x8
-    CKeyArray m_MissionKeyArray;  // +0x10
-    CData     m_MissionText;      // +0x18
-    unsigned char m_nLangCode;    // +0x20 'e', 'f', 'g', 'i' or 's'
+    void LoadMissionPackText();                  // 0x6cd370 the mission pack's TEXT.GXT into the second pair
+    ~CText();                                    // 0x6cdb40: the members' destructors (reverse order)
+    CKeyArray m_MainKeyArray;                    // +0x0
+    CData m_MainText;                            // +0x8
+    CKeyArray m_MissionKeyArray;                 // +0x10
+    CData m_MissionText;                         // +0x18
+    unsigned char m_nLangCode;                   // +0x20 'e', 'f', 'g', 'i' or 's'
     // +0x21..+0x24 named after gta-reversed (same offsets), behaviour agrees:
-    bool  m_bIsMissionTextOffsetsLoaded; // +0x21: TABL chunk read
-    bool  m_bCdErrorLoaded;              // +0x22: set after cdError is filled
-    bool  m_bIsMissionPackLoaded;        // +0x23: second pair holds mission text
-    char  m_szMissionName[8];            // +0x24
-    char  m_szCdErrorText[0x100];        // +0x2c: "CDERROR" text, converted
+    bool m_bIsMissionTextOffsetsLoaded;       // +0x21: TABL chunk read
+    bool m_bCdErrorLoaded;                    // +0x22: set after cdError is filled
+    bool m_bIsMissionPackLoaded;              // +0x23: second pair holds mission text
+    char m_szMissionName[8];                  // +0x24
+    char m_szCdErrorText[0x100];              // +0x2c: "CDERROR" text, converted
     CMissionTextOffsets m_MissionTextOffsets; // +0x12c
 };

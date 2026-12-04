@@ -19,8 +19,8 @@ public:
     char pad_51[0x123];
     char field_174; // +0x174
     char pad_175[0x3];
-    int field_178; // +0x178
-    int field_17c; // +0x17c
+    int field_178;  // +0x178
+    int field_17c;  // +0x17c
     char field_180; // +0x180
     char field_181; // +0x181
 };
@@ -30,8 +30,8 @@ public:
     void Func_4221e0(char a0);
     char field_0; // +0x0
     char pad_1[0x3];
-    int field_4; // +0x4
-    int field_8; // +0x8
+    int field_4;  // +0x4
+    int field_8;  // +0x8
     char field_c; // +0xc
     char field_d; // +0xd
 };

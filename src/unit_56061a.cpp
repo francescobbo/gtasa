@@ -12,10 +12,10 @@
 
 // Unit 0x56061a-0x560fe0 (no RTTI; end: low objmap boundary): matrix link list, FindPlayer* helpers.
 class CUnk_56061a;
-extern CUnk_56061a* gQuadTreePool; // 0xc019b0
-extern char          gArr_c100d0[];  // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
-extern unsigned char gField_c100bc;  // 0xc100bc: current player index
-extern char gArr_c100d0[];      // 0xc100d0: player records (0x190 bytes)
+extern CUnk_56061a* gQuadTreePool;  // 0xc019b0
+extern char gArr_c100d0[];          // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
+extern unsigned char gField_c100bc; // 0xc100bc: current player index
+extern char gArr_c100d0[];          // 0xc100d0: player records (0x190 bytes)
 extern unsigned char gField_c100bc; // 0xc100bc
 static inline CVector* PosOf_560a(char* e) {
     return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
@@ -67,7 +67,12 @@ void CPlaceable::SetMatrix_560620(CMatrix* m) {
 
 // QueryPerformanceCounter, returned as a 64-bit value.
 // 0x560710
-void CUnk_56061a_3::Func_560710(CUnk_56061a_3* p0, int a1) { field_14 = p0->field_0; field_18 = p0->field_4; field_1c = p0->field_8; field_58 = a1; }
+void CUnk_56061a_3::Func_560710(CUnk_56061a_3* p0, int a1) {
+    field_14 = p0->field_0;
+    field_18 = p0->field_4;
+    field_1c = p0->field_8;
+    field_58 = a1;
+}
 
 // 0x560750
 void CUnk_56061a::Func_560750(CEntity* e) {
@@ -113,8 +118,8 @@ struct CPtrNode_560 {
     CPtrNode_560* next; // +0x4
 };
 extern CPtrNode_560* gRepeatSectors[16 * 16][3]; // 0xc2c5f0 vehicles, peds, objects per repeat sector
-extern unsigned short gScanCode; // 0xc100c0
-void ClearScanCodes(); // 0x57c660
+extern unsigned short gScanCode;                 // 0xc100c0
+void ClearScanCodes();                           // 0x57c660
 // an object (flag 0x2000 at +0x140, scan code not current) within 4.5 m (squared) of a point 1.5 m in
 // front of the ped, scored by its sideways and forward offsets: the last one scoring under 1000
 // (the scan code is bumped but not stored on the objects)
@@ -179,7 +184,7 @@ CEntity* CUnk_56061a::Func_5608f0(CPed* ped) {
     return found;
 }
 
-extern char* gPlayerPeds_560c[];  // 0xc100d0 (0x190 per player: ped +0)
+extern char* gPlayerPeds_560c[];        // 0xc100d0 (0x190 per player: ped +0)
 extern unsigned char gPlayerIndex_560c; // 0xc100bc
 // the player's position (its vehicle's when in one)
 // 0x560ce0
@@ -269,8 +274,8 @@ char* FindPlayerPed(int player) {
     return *(char**)(gArr_c100d0 + player * 0x190);
 }
 
-extern char gPlayerIndex_560f[];        // 0xc100bc
-extern char gPlayerInfos_560f[][400];   // 0xc100d0
+extern char gPlayerIndex_560f[];      // 0xc100bc
+extern char gPlayerInfos_560f[][400]; // 0xc100d0
 // ped (+4) of player i (current if < 0)
 // 0x560f00
 char* FindPlayerWanted(int i) {
@@ -279,7 +284,7 @@ char* FindPlayerWanted(int i) {
     return *(char**)(gPlayerInfos_560f[i] + 4);
 }
 
-extern char g_9e0c01;       // 0x9e0c01
+extern char g_9e0c01;      // 0x9e0c01
 extern CPlaceable gCamera; // 0xbfc448 (its position: used while 0x9e0c01 is set)
 // the vehicle of the current player (inline FindPlayerVehicle(-1) pattern)
 static inline char* CurrentPlayerVehicle_560f() {
@@ -330,31 +335,29 @@ float Func_561100(int player) {
     return subject->m_placement.heading;
 }
 
-
-
 // Field offsets follow the original object layout.
 class CBulkView_56061a {
 public:
     void Func_5606d0(unsigned char param_2);
-    void Func_560c30(unsigned int *param_2);
+    void Func_560c30(unsigned int* param_2);
     CVector* Func_560c80(CVector* out);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x480];
-    int field_480;        // +0x480
+    int field_480; // +0x480
 };
 
 // 0x5606d0
 void CBulkView_56061a::Func_5606d0(unsigned char param_2) {
     int param_1 = (intptr_t)this;
-    unsigned int *puVar1;
+    unsigned int* puVar1;
 
-    puVar1 = (unsigned int *)(this->field_480 + 0x34);
-    *puVar1 = *puVar1 ^ ((unsigned int)param_2 << 4 ^ *(unsigned int *)(this->field_480 + 0x34)) & 0x10;
+    puVar1 = (unsigned int*)(this->field_480 + 0x34);
+    *puVar1 = *puVar1 ^ ((unsigned int)param_2 << 4 ^ *(unsigned int*)(this->field_480 + 0x34)) & 0x10;
     return;
 }
 
 // 0x560c30
-void CBulkView_56061a::Func_560c30(unsigned int *param_2) {
+void CBulkView_56061a::Func_560c30(unsigned int* param_2) {
     char* ped = *(char**)this;
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0) {
         char* veh = *(char**)(ped + 0x58c);

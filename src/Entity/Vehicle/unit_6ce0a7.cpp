@@ -44,13 +44,33 @@ void* FindRenderableComponentAtomic(void* atomic, void* out) {
 // 0x6ce140
 void CVehView_6ce140::Func_6ce140() {
     int* p = field_648;
-    p[0] = 0; p[1] = 0; p[2] = 0; p[3] = 0; p[4] = 0; p[5] = 0; p[6] = 0; p[7] = 0;
-    p[8] = 0; p[9] = 0; p[10] = 0; p[11] = 0; p[12] = 0; p[13] = 0; p[14] = 0; p[15] = 0;
-    p[16] = 0; p[17] = 0; p[18] = 0; p[19] = 0; p[20] = 0; p[21] = 0; p[22] = 0; p[23] = 0;
+    p[0] = 0;
+    p[1] = 0;
+    p[2] = 0;
+    p[3] = 0;
+    p[4] = 0;
+    p[5] = 0;
+    p[6] = 0;
+    p[7] = 0;
+    p[8] = 0;
+    p[9] = 0;
+    p[10] = 0;
+    p[11] = 0;
+    p[12] = 0;
+    p[13] = 0;
+    p[14] = 0;
+    p[15] = 0;
+    p[16] = 0;
+    p[17] = 0;
+    p[18] = 0;
+    p[19] = 0;
+    p[20] = 0;
+    p[21] = 0;
+    p[22] = 0;
+    p[23] = 0;
     p[24] = 0;
     BikeClumpNodes(m_rwObject, p);
 }
-
 
 // --- 0x6ce1a0: hydraulics ---
 #include "Automobile.h"
@@ -64,19 +84,24 @@ extern char g_9e2307;                 // 0x9e2307
 extern float gHydraulics_6ce[][10];   // 0xcb9230 per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
                                       // lowered) then four pump values
 extern char* gHydraulicsCol_6ce[];    // 0xcb9364 (+0x30 per slot: the slot's col data)
-extern CBaseModelInfo* gModelInfos[];       // 0xb12818
-struct CMIWheel_6ce { void GetWheelPosn(int i, CVector* out, bool local);
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
+struct CMIWheel_6ce {
+    void GetWheelPosn(int i, CVector* out, bool local);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x40];
-    float field_40;       // +0x40
+    float field_40; // +0x40
 }; // 0x4d2040
-struct CVehAudio_6ce { void AddAudioEvent(int ev, float a); }; // 0x501ec0
-struct CVehHyd_6ce { bool Func_719630(); }; // 0x719630
-extern float gTimeStep;           // 0xc0fd50
-extern float g_94a4a8;                // 0x94a4a8
-extern float g_94a4ac;                // 0x94a4ac
-extern float g_94a4b0;                // 0x94a4b0
-extern float g_94a4b4;                // 0x94a4b4
+struct CVehAudio_6ce {
+    void AddAudioEvent(int ev, float a);
+}; // 0x501ec0
+struct CVehHyd_6ce {
+    bool Func_719630();
+}; // 0x719630
+extern float gTimeStep; // 0xc0fd50
+extern float g_94a4a8;  // 0x94a4a8
+extern float g_94a4ac;  // 0x94a4ac
+extern float g_94a4b0;  // 0x94a4b0
+extern float g_94a4b4;  // 0x94a4b4
 
 // hydraulics: the suspension lines of the slot's col data moved between the normal, raised and per-wheel pumped
 // heights (pad: hop button / stick), with the pump sounds
@@ -116,7 +141,7 @@ void CAutomobile::Func_6ce1a0() {
         CVector wp;
         mi->GetWheelPosn(0, &wp, 0);
         maxD = maxD - wp.z;
-        char* hd = (*(char **)&this->m_pHandlingData);
+        char* hd = (*(char**)&this->m_pHandlingData);
         up = *(float*)(hd + 0xb8);
         lo = *(float*)(hd + 0xbc);
         float l = up - lo;
@@ -310,26 +335,30 @@ void CAutomobile::Func_6ce1a0() {
 
 // --- 0x6cef60: wheel / suspension-point update of the vehicle's col data and hydraulic slot (draft) ---
 // Ghidra does not recover ECX for the thiscall callees here; they are declared by address and not yet matched.
-extern short g_94a404;                // 0x94a404 (per-frame steer cap, as short)
-extern float g_94b3a4;                // 0x94b3a4
-extern float g_8a2444;                // 0x8a2444 (initial low bound)
-extern float g_8a2478;                // 0x8a2478 (initial high bound)
-extern double g_8a24c0;               // 0x8a24c0
-extern double g_8a1dd8;               // 0x8a1dd8 (dead zone)
-extern float g_8a4168;                // 0x8a4168
-extern float g_8bc368;                // 0x8bc368
-extern float g_8bc478;                // 0x8bc478
-extern float g_8bc480;                // 0x8bc480
-extern float g_94b3ec;                // 0x94b3ec
-extern char gColModelSlots_cb9338[];  // 0xcb9338 (+0x30 per slot)
-struct CVehDraft_6cef { char Func_5fb9a0(); }; // 0x5fb9a0 (ECX = the vehicle, not recovered)
-void* __fastcall Func_6260e0(void* ped, int); // 0x6260e0 the ped's pad
-short __fastcall Func_5505d0(void* pad, int); // 0x5505d0 CPad member
-short Func_853e30();                  // 0x853e30 (pad value; ECX not recovered)
-float Func_404350(float a, float b);  // 0x404350 (smaller of two)
+extern short g_94a404;               // 0x94a404 (per-frame steer cap, as short)
+extern float g_94b3a4;               // 0x94b3a4
+extern float g_8a2444;               // 0x8a2444 (initial low bound)
+extern float g_8a2478;               // 0x8a2478 (initial high bound)
+extern double g_8a24c0;              // 0x8a24c0
+extern double g_8a1dd8;              // 0x8a1dd8 (dead zone)
+extern float g_8a4168;               // 0x8a4168
+extern float g_8bc368;               // 0x8bc368
+extern float g_8bc478;               // 0x8bc478
+extern float g_8bc480;               // 0x8bc480
+extern float g_94b3ec;               // 0x94b3ec
+extern char gColModelSlots_cb9338[]; // 0xcb9338 (+0x30 per slot)
+struct CVehDraft_6cef {
+    char Func_5fb9a0();
+}; // 0x5fb9a0 (ECX = the vehicle, not recovered)
+void* __fastcall Func_6260e0(void* ped, int);                // 0x6260e0 the ped's pad
+short __fastcall Func_5505d0(void* pad, int);                // 0x5505d0 CPad member
+short Func_853e30();                                         // 0x853e30 (pad value; ECX not recovered)
+float Func_404350(float a, float b);                         // 0x404350 (smaller of two)
 void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
 void CompressVector_546f20(short* out, const CVector* v);    // 0x546f20
-struct CColTrianglePlane_6ce { void Set(const char* verts, const char* tri); }; // 0x41c350 (10 bytes each)
+struct CColTrianglePlane_6ce {
+    void Set(const char* verts, const char* tri);
+}; // 0x41c350 (10 bytes each)
 
 // rounding as the asm does it (round half away from zero; the asm uses the FPU rounding, not matched yet)
 static inline int RoundDraft_6cef(float f) { return (int)(f < 0.0f ? f - 0.5f : f + 0.5f); }
@@ -341,7 +370,7 @@ bool CAutomobile::Func_6cef60(float a0) {
     if (model == 0x1bb || model == 0x1e6 || model == 0x196 || model == 0x20c || model == 0x250 || model == 0x212)
         (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
     if ((this->m_typeStatus & 0xf8) == 0) {
-        if ((*(void **)&this->m_driver) == 0)
+        if ((*(void**)&this->m_driver) == 0)
             return false;
         if (!((CVehDraft_6cef*)this)->Func_5fb9a0())
             return false;
@@ -377,8 +406,8 @@ bool CAutomobile::Func_6cef60(float a0) {
         }
         return false;
     }
-    char* colModel = (*(char **)&gModelInfos[model]->m_pColModel); // decomp local_18
-    char* cd = *(char**)(colModel + 0x2c);                 // decomp iVar1: vertex and triangle tables
+    char* colModel = (*(char**)&gModelInfos[model]->m_pColModel); // decomp local_18
+    char* cd = *(char**)(colModel + 0x2c);                        // decomp iVar1: vertex and triangle tables
     if (!((CVehHyd_6ce*)this)->Func_719630())
         return false;
     int slot = this->m_vehicleSpecialColIndex;
@@ -417,22 +446,30 @@ bool CAutomobile::Func_6cef60(float a0) {
     if (model == 0x1e6 && this->m_aCarNodes[20] != 0) {
         mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_8a4168);
         char* m = (char*)this->m_aCarNodes[20];
-        base[0] = *(float*)(m + 0x40); base[1] = *(float*)(m + 0x44); base[2] = *(float*)(m + 0x48);
+        base[0] = *(float*)(m + 0x40);
+        base[1] = *(float*)(m + 0x44);
+        base[2] = *(float*)(m + 0x48);
     } else if (model == 0x196 && this->m_nVehicleSubType == 1 && this->m_aCarNodes[22] != 0) {
         mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_94b3a4);
         char* m = (char*)this->m_aCarNodes[22];
-        base[0] = *(float*)(m + 0x40); base[1] = *(float*)(m + 0x44); base[2] = *(float*)(m + 0x48);
+        base[0] = *(float*)(m + 0x40);
+        base[1] = *(float*)(m + 0x44);
+        base[2] = *(float*)(m + 0x48);
     } else if (model == 0x250 && this->m_aCarNodes[24] != 0) {
         mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_94b3ec);
         char* m = (char*)this->m_aCarNodes[24];
-        base[0] = *(float*)(m + 0x40); base[1] = *(float*)(m + 0x44); base[2] = *(float*)(m + 0x48);
+        base[0] = *(float*)(m + 0x40);
+        base[1] = *(float*)(m + 0x44);
+        base[2] = *(float*)(m + 0x48);
     } else if (model != 0x1bb || this->m_aCarNodes[20] == 0) {
         if (model == 0x212 && this->m_aCarNodes[20] != 0)
             mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_8bc478);
     } else {
         mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_8bc480);
         char* m = (char*)this->m_aCarNodes[20];
-        base[0] = *(float*)(m + 0x40); base[1] = *(float*)(m + 0x44); base[2] = *(float*)(m + 0x48);
+        base[0] = *(float*)(m + 0x40);
+        base[1] = *(float*)(m + 0x44);
+        base[2] = *(float*)(m + 0x48);
     }
     // LAB_6cf41a: the bounds of the col data's z, from the two triangle tables
     float pHi = g_8a2478;

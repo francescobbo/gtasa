@@ -4,9 +4,9 @@
 #include "PathFind.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
-extern char* gPathNodes[]; // 0x9e7294 path nodes per area (0x1c each)
+extern char* gPathNodes[];     // 0x9e7294 path nodes per area (0x1c each)
 extern unsigned gFrameCounter; // 0xc0fd40
-extern CPathFind gPaths; // 0x9e6a90
+extern CPathFind gPaths;       // 0x9e6a90
 
 // 0x6994e0 target: ??_GCTaskComplexWander@@UAEPAXI@Z
 
@@ -54,8 +54,9 @@ void CTaskComplexWander::UpdatePathNodes(void* p, unsigned char dir, int* prevNo
     gPaths.Func_4557c0(1, *pos, prevNode, curNode, dir, outDir);
 }
 
-
-struct CWanderDirection_693 { void SetDirection(unsigned dir); };
+struct CWanderDirection_693 {
+    void SetDirection(unsigned dir);
+};
 
 // 0x693540
 void CWanderDirection_693::SetDirection(unsigned dir) {
@@ -73,8 +74,7 @@ void CWanderDirection_693::SetDirection(unsigned dir) {
 void CTaskComplexWander::Func_693560(CTaskComplexWander* other) {
     unsigned char* b = (unsigned char*)this;
     unsigned char* o = (unsigned char*)other;
-    if ((*(short*)&this->lastNode) != (*(short*)&other->lastNode) || *(short*)(b + 0x1a) != *(short*)(o + 0x1a)
-        || (*(short*)&this->node) != (*(short*)&other->node) || *(short*)(b + 0x1e) != *(short*)(o + 0x1e)) {
+    if ((*(short*)&this->lastNode) != (*(short*)&other->lastNode) || *(short*)(b + 0x1a) != *(short*)(o + 0x1a) || (*(short*)&this->node) != (*(short*)&other->node) || *(short*)(b + 0x1e) != *(short*)(o + 0x1e)) {
         this->lastNode = other->lastNode;
         this->node = other->node;
         b[0x24] |= 4;

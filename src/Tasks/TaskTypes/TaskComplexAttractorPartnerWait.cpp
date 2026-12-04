@@ -4,7 +4,10 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x655680
-CTaskComplexAttractorPartnerWait::CTaskComplexAttractorPartnerWait(char a0, int a1) { field_c = a0; field_10 = a1; }
+CTaskComplexAttractorPartnerWait::CTaskComplexAttractorPartnerWait(char a0, int a1) {
+    field_c = a0;
+    field_10 = a1;
+}
 
 // 0x6556b0
 int CTaskComplexAttractorPartnerWait::GetTaskType() { return 248; }

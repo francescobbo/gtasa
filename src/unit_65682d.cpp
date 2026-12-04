@@ -6,7 +6,7 @@
 
 class CBranchBulkCall_568cf0 {
 public:
-    void Call(void *); // 0x568cf0
+    void Call(void*); // 0x568cf0
 };
 class CBranchBulkCall_635b80 {
 public:
@@ -14,7 +14,7 @@ public:
 };
 class CBranchBulkCall_568e60 {
 public:
-    void Call(void *); // 0x568e60 RegisterReference (ecx = the entity)
+    void Call(void*); // 0x568e60 RegisterReference (ecx = the entity)
 };
 class CBranchBulkCall_635ba0 {
 public:
@@ -30,20 +30,19 @@ extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CTaskSimpleIKPointArm::Func_656830(unsigned int param_2, int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, float param_8, int param_9) {
     int param_1 = (intptr_t)this;
-    int *piVar1;
+    int* piVar1;
     int iVar2;
 
-    piVar1 = (int *)(param_1 + 0x28);
-    if ((*(void **)&this->field_28) != (void *)0x0) {
-      ((CBranchBulkCall_568cf0*)((*(void **)&this->field_28)))->Call((void *)(piVar1));
+    piVar1 = (int*)(param_1 + 0x28);
+    if ((*(void**)&this->field_28) != (void*)0x0) {
+        ((CBranchBulkCall_568cf0*)((*(void**)&this->field_28)))->Call((void*)(piVar1));
     }
     *piVar1 = param_3;
     if (param_3 == 0) {
-      (*(unsigned char*)&this->field_40) = 0;
-    }
-    else {
-      ((CBranchBulkCall_568e60*)param_3)->Call((void *)(piVar1));
-      (*(unsigned char*)&this->field_40) = 1;
+        (*(unsigned char*)&this->field_40) = 0;
+    } else {
+        ((CBranchBulkCall_568e60*)param_3)->Call((void*)(piVar1));
+        (*(unsigned char*)&this->field_40) = 1;
     }
     (*(unsigned int*)&this->field_3c) = *(unsigned int*)&param_8;
     (*(unsigned int*)&this->field_30.x) = param_5;
@@ -57,9 +56,9 @@ void CTaskSimpleIKPointArm::Func_656830(unsigned int param_2, int param_3, unsig
     this->field_50 = iVar2 + param_9;
     (*(unsigned int*)&this->field_54) = 0;
     if (((intptr_t)this->field_10) != 0) {
-      ((CBranchBulkCall_635b80*)(this->field_10))->Call((int)(*piVar1));
-      ((CBranchBulkCall_635ba0*)((this->field_10)))->Call((*(unsigned int*)&this->field_2c), (*(unsigned int*)&this->field_30.x), (*(unsigned int*)&this->field_30.y), (*(unsigned int*)&this->field_30.z));
-      ((CBranchBulkCall_635bc0*)((this->field_10)))->Call((char)('\x01'));
+        ((CBranchBulkCall_635b80*)(this->field_10))->Call((int)(*piVar1));
+        ((CBranchBulkCall_635ba0*)((this->field_10)))->Call((*(unsigned int*)&this->field_2c), (*(unsigned int*)&this->field_30.x), (*(unsigned int*)&this->field_30.y), (*(unsigned int*)&this->field_30.z));
+        ((CBranchBulkCall_635bc0*)((this->field_10)))->Call((char)('\x01'));
     }
     return;
 }

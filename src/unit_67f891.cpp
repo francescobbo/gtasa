@@ -14,4 +14,8 @@ public:
 };
 
 // 0x67f8a0
-void CUnk_67f891::Func_67f8a0(CUnk_67f891* p0) { field_24 = p0->field_0; field_28 = p0->field_4; field_2c = p0->field_8; }
+void CUnk_67f891::Func_67f8a0(CUnk_67f891* p0) {
+    field_24 = p0->field_0;
+    field_28 = p0->field_4;
+    field_2c = p0->field_8;
+}

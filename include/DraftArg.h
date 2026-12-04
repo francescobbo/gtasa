@@ -9,9 +9,24 @@ struct DArg {
     DArg(unsigned int x) : v((int)x) {}
     DArg(long x) : v((int)x) {}
     DArg(unsigned long x) : v((int)x) {}
-    DArg(float f) { union { float f; int i; } u; u.f = f; v = u.i; }
-    DArg(double d) { union { float f; int i; } u; u.f = (float)d; v = u.i; }
-    template <class T> DArg(T* p) : v((intptr_t)p) {}
+    DArg(float f) {
+        union {
+            float f;
+            int i;
+        } u;
+        u.f = f;
+        v = u.i;
+    }
+    DArg(double d) {
+        union {
+            float f;
+            int i;
+        } u;
+        u.f = (float)d;
+        v = u.i;
+    }
+    template <class T>
+    DArg(T* p) : v((intptr_t)p) {}
 };
 typedef char DArg_size_check[sizeof(DArg) == 4 || sizeof(void*) != 4 ? 1 : -1];
 

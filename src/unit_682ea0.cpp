@@ -6,15 +6,19 @@ class CUnk_682ea0 { // placeholder: class unknown (row 0x682ea0)
 public:
     void Func_682ec0(int a0);
     void Func_682ea0(int a0);
-    int field_0; // +0x0
-    int field_4; // +0x4
+    int field_0;  // +0x0
+    int field_4;  // +0x4
     char field_8; // +0x8
     char pad_9[0x27];
     int field_30; // +0x30
 };
 
 // 0x682ea0
-void CUnk_682ea0::Func_682ea0(int a0) { field_0 = gTimeMs; field_4 = a0; field_8 = 1; }
+void CUnk_682ea0::Func_682ea0(int a0) {
+    field_0 = gTimeMs;
+    field_4 = a0;
+    field_8 = 1;
+}
 
 // 0x682ec0
 void CUnk_682ea0::Func_682ec0(int a0) { field_30 = a0; }

@@ -16,27 +16,27 @@
 #include <math.h>
 #include "RwGlobals.h"
 #include "RwCamera.h"
-extern int g_c0fd74; // 0xc0fd74
-extern int g_cbef34; // 0xcbef34
-void Func_7218c0(int, int, float, float, float*); // 0x7218c0
-extern int g_cbef3c; // 0xcbef3c
-extern int g_cbef44; // 0xcbef44
-extern int g_cbef4c; // 0xcbef4c
-void RwTextureDestroy(int); // 0x828060
-extern RwCamera* gRwCamera_71f;                 // 0xca3da8 main camera
-extern double gDbl_8a1d30;                  // 0x8a1d30 (6.0: block grid offset)
-extern double gDbl_8a1d38;                  // 0x8a1d38 (500.0: block size)
-extern double gDbl_8a1d48;                  // 0x8a1d48 (added to z before the vertical line test)
-extern float g_8bda18;                      // 0x8bda18 (z stop of the vertical line test)
-extern float g_8a36b8;                      // 0x8a36b8 (-100: no ground found)
+extern int g_c0fd74;                                            // 0xc0fd74
+extern int g_cbef34;                                            // 0xcbef34
+void Func_7218c0(int, int, float, float, float*);               // 0x7218c0
+extern int g_cbef3c;                                            // 0xcbef3c
+extern int g_cbef44;                                            // 0xcbef44
+extern int g_cbef4c;                                            // 0xcbef4c
+void RwTextureDestroy(int);                                     // 0x828060
+extern RwCamera* gRwCamera_71f;                                 // 0xca3da8 main camera
+extern double gDbl_8a1d30;                                      // 0x8a1d30 (6.0: block grid offset)
+extern double gDbl_8a1d38;                                      // 0x8a1d38 (500.0: block size)
+extern double gDbl_8a1d48;                                      // 0x8a1d48 (added to z before the vertical line test)
+extern float g_8bda18;                                          // 0x8bda18 (z stop of the vertical line test)
+extern float g_8a36b8;                                          // 0x8a36b8 (-100: no ground found)
 CVector* Func_5b3320_6c7(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
-struct CMatrixTmp_71f : CMatrix {  // a CMatrix that is destroyed at the end of its scope
+struct CMatrixTmp_71f : CMatrix {                               // a CMatrix that is destroyed at the end of its scope
     CMatrixTmp_71f(float* rw, bool owns) : CMatrix(rw, owns) {}
     ~CMatrixTmp_71f(); // 0x5b1130
 };
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
-double d6c_853c10(double x); // 0x853c10 (floor)
+double d6c_853c10(double x);                                                        // 0x853c10 (floor)
 
 // Unit 0x71fe90-0x7296c0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): water level (blocks,
 // vertices, triangles, quads).
@@ -53,17 +53,23 @@ struct CWaterVertex_71f {
     short x, y;
     CRenPar_71f p;
 };
-struct CWaterQuad_71f { short v[4]; unsigned short flags; };
-struct CWaterTriangle_71f { short v[3]; unsigned short flags; };
-extern CWaterVertex_71f gWaterVertices_cbef90[];  // 0xcbef90
-extern int gNumWaterVertices_cbef1c;              // 0xcbef1c
-extern CWaterQuad_71f gWaterQuads_cbe320[];       // 0xcbe320
-extern int gNumWaterQuads_cbef18;                 // 0xcbef18
+struct CWaterQuad_71f {
+    short v[4];
+    unsigned short flags;
+};
+struct CWaterTriangle_71f {
+    short v[3];
+    unsigned short flags;
+};
+extern CWaterVertex_71f gWaterVertices_cbef90[];    // 0xcbef90
+extern int gNumWaterVertices_cbef1c;                // 0xcbef1c
+extern CWaterQuad_71f gWaterQuads_cbe320[];         // 0xcbe320
+extern int gNumWaterQuads_cbef18;                   // 0xcbef18
 extern CWaterTriangle_71f gWaterTriangles_cbeee4[]; // 0xcbeee4
-extern int gNumWaterTriangles_cbef14;             // 0xcbef14
+extern int gNumWaterTriangles_cbef14;               // 0xcbef14
 extern unsigned short gWaterBlocks_cbe200[12 * 12]; // 0xcbe200
-extern unsigned short gWaterBlockLists_cbdc88[];  // 0xcbdc88
-extern int gNumWaterBlockList_cbdbf4;             // 0xcbdbf4
+extern unsigned short gWaterBlockLists_cbdc88[];    // 0xcbdc88
+extern int gNumWaterBlockList_cbdbf4;               // 0xcbdbf4
 
 __declspec(noinline) void AddWaterToBlock_71fe90(int bx, int by, unsigned short index, int type); // 0x71fe90
 // 0x71fe90
@@ -94,22 +100,22 @@ void MarkWaterBlockVisible_71ff40(int bx, int by, bool interior) {
     unsigned e = gWaterBlocks_cbe200[by + bx * 12];
     int i;
     switch (e >> 14) {
-    case 0:
-        return;
-    case 1:
-        e &= 0x3fff;
-        if (!(gWaterQuads_cbe320[e].flags & 2) && interior == (950.0 < gWaterVertices_cbef90[gWaterQuads_cbe320[e].v[0]].p.z))
-            gWaterQuads_cbe320[e].flags |= 1;
-        return;
-    case 2:
-        e &= 0x3fff;
-        if (!(gWaterTriangles_cbeee4[e].flags & 2) &&
-            interior == (950.0 < gWaterVertices_cbef90[gWaterTriangles_cbeee4[e].v[0]].p.z))
-            gWaterTriangles_cbeee4[e].flags |= 1;
-        return;
-    case 3:
-        i = e & 0x3fff;
-        break;
+        case 0:
+            return;
+        case 1:
+            e &= 0x3fff;
+            if (!(gWaterQuads_cbe320[e].flags & 2) && interior == (950.0 < gWaterVertices_cbef90[gWaterQuads_cbe320[e].v[0]].p.z))
+                gWaterQuads_cbe320[e].flags |= 1;
+            return;
+        case 2:
+            e &= 0x3fff;
+            if (!(gWaterTriangles_cbeee4[e].flags & 2) &&
+                interior == (950.0 < gWaterVertices_cbef90[gWaterTriangles_cbeee4[e].v[0]].p.z))
+                gWaterTriangles_cbeee4[e].flags |= 1;
+            return;
+        case 3:
+            i = e & 0x3fff;
+            break;
     }
     for (e = gWaterBlockLists_cbdc88[i]; e & 0xc000; e = gWaterBlockLists_cbdc88[++i]) {
         if (e >> 14 == 1) {
@@ -124,7 +130,6 @@ void MarkWaterBlockVisible_71ff40(int bx, int by, bool interior) {
         }
     }
 }
-
 
 // Draft, not matched (the Ghidra output is x87-heavy; argument roles and the block walk are approximate).
 // Takes the point where the segment (a0, a1, a2)-(a3, a4, a5) crosses z = 0, and returns 1 with that
@@ -217,7 +222,6 @@ int AddWaterVertex_720170(int x, int y, CRenPar_71f p) {
     return n;
 }
 
-
 #define WV_71f(i) gWaterVertices_cbef90[i]
 // interpolated water level (and wave params a, b) of the quad at x, y (v0 min corner, v1 +x, v2 +y,
 // v3 opposite); false outside it, or when z is far below (flag 4: also far above) the level
@@ -305,11 +309,16 @@ bool GetWaterLevelInTriangle_7205b0(CWaterTriangle_71f* t, float x, float y, flo
         return false;
     return true;
 }
-struct CWaterIm3DVertex_720 { float x, y, z; float nx, ny, nz; unsigned color; float u, v; }; // 0x24
-extern CWaterIm3DVertex_720 gWaterVerts_720[];  // 0xcef2a8
-extern short gWaterIndices_720[];               // 0xced2a8
-extern int gNumTempVerts;                  // 0xced22c
-extern int gNumTempIndices;                // 0xced2a0
+struct CWaterIm3DVertex_720 {
+    float x, y, z;
+    float nx, ny, nz;
+    unsigned color;
+    float u, v;
+}; // 0x24
+extern CWaterIm3DVertex_720 gWaterVerts_720[]; // 0xcef2a8
+extern short gWaterIndices_720[];              // 0xced2a8
+extern int gNumTempVerts;                      // 0xced22c
+extern int gNumTempIndices;                    // 0xced2a0
 // 0x720e30
 bool Func_720e30(CVector* p, float d, bool flag) {
     float hi = gRwCamera_71f->nearPlane;
@@ -375,12 +384,16 @@ void RenderEdgeBlockFar_720ef0(int bx, int by, float x0, float x1, float y0, flo
     gNumTempIndices += 6;
 }
 
-extern int gCurrArea;                // 0xbffbe4
-extern int gNumEdgeBlocks_cbd81c;        // 0xcbd81c
-struct CWaterVert_721 { float x, y, z, nx, ny, nz; unsigned colour; float u, v; }; // RxObjSpace3DVertex, 0x24
-extern int gNumTempVerts;          // 0xced22c
-extern int gNumTempIndices;        // 0xced2a0
-extern CWaterVert_721 gWaterTempVerts_721[]; // 0xcef2a8
+extern int gCurrArea;             // 0xbffbe4
+extern int gNumEdgeBlocks_cbd81c; // 0xcbd81c
+struct CWaterVert_721 {
+    float x, y, z, nx, ny, nz;
+    unsigned colour;
+    float u, v;
+}; // RxObjSpace3DVertex, 0x24
+extern int gNumTempVerts;                      // 0xced22c
+extern int gNumTempIndices;                    // 0xced2a0
+extern CWaterVert_721 gWaterTempVerts_721[];   // 0xcef2a8
 extern unsigned short gWaterTempIndices_721[]; // 0xced2a8
 // a flat water block (bx, by) of the 500 m grid near the camera, the part x0..x1, y0..y1 (0..1) in
 // 4-per-unit quads at z -70, colour 0xff505050, uv 8 per unit
@@ -408,10 +421,30 @@ void RenderEdgeBlockNear_7210a0(int bx, int by, float x0, float x1, float y0, fl
             float Ya = (float)((ya + (float)by) * 500.0 - 3000.0);
             float Yb = (float)((yb + (float)by) * 500.0 - 3000.0);
             CWaterVert_721* v = &gWaterTempVerts_721[nv];
-            v[0].x = Xa; v[0].y = Ya; v[0].z = -70.0f; v[0].colour = 0xff505050; v[0].u = ua; v[0].v = va;
-            v[1].x = Xa; v[1].y = Yb; v[1].z = -70.0f; v[1].colour = 0xff505050; v[1].u = ua; v[1].v = vb;
-            v[2].x = Xb; v[2].y = Ya; v[2].z = -70.0f; v[2].colour = 0xff505050; v[2].u = ub; v[2].v = va;
-            v[3].x = Xb; v[3].y = Yb; v[3].z = -70.0f; v[3].colour = 0xff505050; v[3].u = ub; v[3].v = vb;
+            v[0].x = Xa;
+            v[0].y = Ya;
+            v[0].z = -70.0f;
+            v[0].colour = 0xff505050;
+            v[0].u = ua;
+            v[0].v = va;
+            v[1].x = Xa;
+            v[1].y = Yb;
+            v[1].z = -70.0f;
+            v[1].colour = 0xff505050;
+            v[1].u = ua;
+            v[1].v = vb;
+            v[2].x = Xb;
+            v[2].y = Ya;
+            v[2].z = -70.0f;
+            v[2].colour = 0xff505050;
+            v[2].u = ub;
+            v[2].v = va;
+            v[3].x = Xb;
+            v[3].y = Yb;
+            v[3].z = -70.0f;
+            v[3].colour = 0xff505050;
+            v[3].u = ub;
+            v[3].v = vb;
             unsigned short b = (unsigned short)nv;
             gWaterTempIndices_721[ni + 0] = b;
             gWaterTempIndices_721[ni + 1] = b + 1;
@@ -427,8 +460,8 @@ void RenderEdgeBlockNear_7210a0(int bx, int by, float x0, float x1, float y0, fl
     gNumTempIndices = ni;
 }
 
-extern short gEdgeBlocksX_cbdbf8[70];    // 0xcbdbf8
-extern short gEdgeBlocksY_cbdb68[70];    // 0xcbdb68
+extern short gEdgeBlocksX_cbdbf8[70]; // 0xcbdbf8
+extern short gEdgeBlocksY_cbdb68[70]; // 0xcbdb68
 // scan callback: marks the block's water and remembers blocks on or outside the grid edge
 // 0x721310
 void WaterBlockCB_721310(int bx, int by) {
@@ -441,9 +474,9 @@ void WaterBlockCB_721310(int bx, int by) {
     }
 }
 
-extern RwCamera* g_bfcd9c;           // 0xbfcd9c (RwCamera: +0x68 view window, +0x84 far plane)
+extern RwCamera* g_bfcd9c;                                            // 0xbfcd9c (RwCamera: +0x68 view window, +0x84 far plane)
 void RwV3dTransformPoints(CVector* out, CVector* in, int n, void* m); // 0x8225a0
-void ScanPolygon(float* pts, int n, void (*cb)(int, int)); // 0x75f180
+void ScanPolygon(float* pts, int n, void (*cb)(int, int));            // 0x75f180
 // the view frustum (far corners and the eye) in block coordinates, every covered block to 0x721310
 // 0x721380
 void MarkVisibleWater_721380() {
@@ -466,7 +499,7 @@ void MarkVisibleWater_721380() {
     p[4].x = 0.0f;
     p[4].y = 0.0f;
     p[4].z = 0.0f;
-    RwV3dTransformPoints(p, p, 5, (*(char **)&g_bfcd9c->object.object.parent) + 0x10);
+    RwV3dTransformPoints(p, p, 5, (*(char**)&g_bfcd9c->object.object.parent) + 0x10);
     float b[10];
     for (int i = 0; i < 5; i++) {
         b[i * 2] = p[i].x / 500.0 + 6.0;
@@ -474,7 +507,6 @@ void MarkVisibleWater_721380() {
     }
     ScanPolygon(b, 5, WaterBlockCB_721310);
 }
-
 
 // puts every quad and triangle into the blocks its x / y range touches
 // 0x721d50
@@ -533,13 +565,31 @@ void AddWaterTriangle_7223f0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRe
     int t0, t1, t2;
     if (v[a].y == v[b].y) {
         t2 = c;
-        if (v[b].x <= v[a].x) { t0 = b; t1 = a; } else { t0 = a; t1 = b; }
+        if (v[b].x <= v[a].x) {
+            t0 = b;
+            t1 = a;
+        } else {
+            t0 = a;
+            t1 = b;
+        }
     } else if (v[a].y == v[c].y) {
         t2 = b;
-        if (v[a].x < v[c].x) { t0 = a; t1 = c; } else { t0 = c; t1 = a; }
+        if (v[a].x < v[c].x) {
+            t0 = a;
+            t1 = c;
+        } else {
+            t0 = c;
+            t1 = a;
+        }
     } else {
         t2 = a;
-        if (v[b].x < v[c].x) { t0 = b; t1 = c; } else { t0 = c; t1 = b; }
+        if (v[b].x < v[c].x) {
+            t0 = b;
+            t1 = c;
+        } else {
+            t0 = c;
+            t1 = b;
+        }
     }
     CWaterTriangle_71f& t = gWaterTriangles_cbeee4[gNumWaterTriangles_cbef14];
     t.v[0] = (short)t0;
@@ -570,8 +620,16 @@ void AddWaterQuad_7225a0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRenPar
         } else if (nh < 2)
             hi[nh++] = id[i];
     }
-    if (v[lo[1]].x < v[lo[0]].x) { int t = lo[0]; lo[0] = lo[1]; lo[1] = t; }
-    if (v[hi[1]].x < v[hi[0]].x) { int t = hi[0]; hi[0] = hi[1]; hi[1] = t; }
+    if (v[lo[1]].x < v[lo[0]].x) {
+        int t = lo[0];
+        lo[0] = lo[1];
+        lo[1] = t;
+    }
+    if (v[hi[1]].x < v[hi[0]].x) {
+        int t = hi[0];
+        hi[0] = hi[1];
+        hi[1] = t;
+    }
     CWaterQuad_71f& q = gWaterQuads_cbe320[gNumWaterQuads_cbef18];
     q.v[0] = (short)lo[0];
     q.v[1] = (short)lo[1];
@@ -581,12 +639,12 @@ void AddWaterQuad_7225a0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRenPar
     gNumWaterQuads_cbef18++;
 }
 
-extern unsigned gWaterWaveClock_721; // 0xc0fd74
-extern unsigned gWaterWaveStart_721; // 0xcbef34
+extern unsigned gWaterWaveClock_721;  // 0xc0fd74
+extern unsigned gWaterWaveStart_721;  // 0xcbef34
 extern float gWaterWaveScaleX_721[8]; // 0x94be28
 extern float gWaterWaveScaleY_721[8]; // 0x94be48
-extern float gWaterWobble; // 0xd0d038
-extern float gSinTable_c40ef0[256]; // 0xc40ef0
+extern float gWaterWobble;            // 0xd0d038
+extern float gSinTable_c40ef0[256];   // 0xc40ef0
 // wave height of one grid vertex (x, y in half-cell units): two sine terms of the time-scrolling
 // wave pattern plus a third one scaled by 0.5, all times the wobble scale of the block
 // 0x7218c0
@@ -624,15 +682,15 @@ bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float*
     unsigned e = gWaterBlocks_cbe200[bx * 12 + by];
     int i;
     switch (e >> 14) {
-    case 0:
-        return false;
-    case 1:
-        return GetWaterLevelInQuad_7202c0(&gWaterQuads_cbe320[e & 0x3fff], x, y, z, level, a, b) != 0;
-    case 2:
-        return GetWaterLevelInTriangle_7205b0(&gWaterTriangles_cbeee4[e & 0x3fff], x, y, z, level, a, b) != 0;
-    case 3:
-        i = e & 0x3fff;
-        break;
+        case 0:
+            return false;
+        case 1:
+            return GetWaterLevelInQuad_7202c0(&gWaterQuads_cbe320[e & 0x3fff], x, y, z, level, a, b) != 0;
+        case 2:
+            return GetWaterLevelInTriangle_7205b0(&gWaterTriangles_cbeee4[e & 0x3fff], x, y, z, level, a, b) != 0;
+        case 3:
+            i = e & 0x3fff;
+            break;
     }
     for (e = gWaterBlockLists_cbdc88[i]; e & 0xc000; e = gWaterBlockLists_cbdc88[++i]) {
         if (e >> 14 == 1) {
@@ -645,51 +703,51 @@ bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float*
     }
     return false;
 }
-extern float gWaterU1;          // 0xcbd818
-extern float gWaterV1;          // 0xcbd814
-extern float gWaterU2;          // 0xcbd810
-extern float gWaterV2;          // 0xcbd80c
-extern unsigned gWaterColour_723;   // 0xcbd800
-extern int gWaterAlpha2;        // 0x94bd74
+extern float gWaterU1;            // 0xcbd818
+extern float gWaterV1;            // 0xcbd814
+extern float gWaterU2;            // 0xcbd810
+extern float gWaterV2;            // 0xcbd80c
+extern unsigned gWaterColour_723; // 0xcbd800
+extern int gWaterAlpha2;          // 0x94bd74
 extern int gWaterAlpha;           // 0x94bd78 (int; read here as its low byte)
-void FlushWater_721cf0();           // 0x721cf0
+void FlushWater_721cf0();         // 0x721cf0
 // draft: the constants and water-table globals the next two functions read
-extern double gDbl_8a2538;  // 0x8a2538 (block scale, mode 0)
-extern double gDbl_8a4008;  // 0x8a4008 (block scale, mode 1)
-extern double gDbl_8bd9c0;  // 0x8bd9c0 (colour scale, 1/255)
-extern double gDbl_8a2308;  // 0x8a2308 (half block, mode 0 offset)
-extern float g_8a4050;      // 0x8a4050 (mode 0 height scale)
-extern float g_8a2004;      // 0x8a2004 (mode 1 height scale)
-extern float g_8a22e0;      // 0x8a22e0 (near radius threshold)
-extern double g_8a1de8;      // 0x8a1de8 (falloff scale)
-extern double g_8a1d10;      // 0x8a1d10
-extern float g_8bda00;      // 0x8bda00
-extern int g_94bd40;      // 0x94bd40 (radius)
-extern float g_94bd9c;      // 0x94bd9c (block step)
-extern float g_94bd7c;      // 0x94bd7c (colour scale for the far layer)
-extern float g_cbd808;      // 0xcbd808
-extern float g_cbd804;      // 0xcbd804
-extern unsigned g_cbbffc;   // 0xcbbffc (vertex colour: RGB bytes)
-extern unsigned char g_cbc800[]; // 0xcbc800 (per-vertex lighting: colour R bytes)
-extern unsigned char g_cbd000[]; // 0xcbd000 (per-vertex lighting: colour G bytes)
-extern unsigned char g_cbc000[]; // 0xcbc000 (per-vertex lighting: colour B bytes)
-extern CVector g_cbef84;    // 0xcbef84 (normal scratch of the lighting call)
-extern char* g_bfc45c;      // 0xbfc45c (camera matrix pointer, or 0)
-extern float g_bfc44c[];    // 0xbfc44c (default camera matrix offset pair)
-extern short gNumTempObjects_c41b10; // 0xc41b10
+extern double gDbl_8a2538;                                                                             // 0x8a2538 (block scale, mode 0)
+extern double gDbl_8a4008;                                                                             // 0x8a4008 (block scale, mode 1)
+extern double gDbl_8bd9c0;                                                                             // 0x8bd9c0 (colour scale, 1/255)
+extern double gDbl_8a2308;                                                                             // 0x8a2308 (half block, mode 0 offset)
+extern float g_8a4050;                                                                                 // 0x8a4050 (mode 0 height scale)
+extern float g_8a2004;                                                                                 // 0x8a2004 (mode 1 height scale)
+extern float g_8a22e0;                                                                                 // 0x8a22e0 (near radius threshold)
+extern double g_8a1de8;                                                                                // 0x8a1de8 (falloff scale)
+extern double g_8a1d10;                                                                                // 0x8a1d10
+extern float g_8bda00;                                                                                 // 0x8bda00
+extern int g_94bd40;                                                                                   // 0x94bd40 (radius)
+extern float g_94bd9c;                                                                                 // 0x94bd9c (block step)
+extern float g_94bd7c;                                                                                 // 0x94bd7c (colour scale for the far layer)
+extern float g_cbd808;                                                                                 // 0xcbd808
+extern float g_cbd804;                                                                                 // 0xcbd804
+extern unsigned g_cbbffc;                                                                              // 0xcbbffc (vertex colour: RGB bytes)
+extern unsigned char g_cbc800[];                                                                       // 0xcbc800 (per-vertex lighting: colour R bytes)
+extern unsigned char g_cbd000[];                                                                       // 0xcbd000 (per-vertex lighting: colour G bytes)
+extern unsigned char g_cbc000[];                                                                       // 0xcbc000 (per-vertex lighting: colour B bytes)
+extern CVector g_cbef84;                                                                               // 0xcbef84 (normal scratch of the lighting call)
+extern char* g_bfc45c;                                                                                 // 0xbfc45c (camera matrix pointer, or 0)
+extern float g_bfc44c[];                                                                               // 0xbfc44c (default camera matrix offset pair)
+extern short gNumTempObjects_c41b10;                                                                   // 0xc41b10
 extern short g_93fec0, g_93ff04, g_93ff08, g_93ff0c, g_93ff10, g_93ff14, g_93ff18, g_93ff1c, g_93ff20; // 0x93fec0 .. 0x93ff20 (model ids)
-extern int g_c0fd74;        // 0xc0fd74
+extern int g_c0fd74;                                                                                   // 0xc0fd74
 void CalcWaterWaveLighting_721500(int x, int y, float bigWave, float smallWave, float* height,
                                   float* diffuse, float* glare, CVector* normal); // 0x721500
-void FlushWater_721cf0();   // 0x721cf0
-unsigned Func_853e0c();     // 0x853e0c
-void* Func_5b90b0(unsigned size); // 0x5b90b0 CObject::operator new
-void* __fastcall Func_5b8f40(void* mem, int, int model, int b); // 0x5b8f40 CObject::CObject (ret 8)
-void __fastcall Func_4259e0(void* self, int, CVector* p); // 0x4259e0 CPlaceable::SetPosn (ret 4)
-void __fastcall Func_560070(void* placement, int, int m); // 0x560070 (ecx = the placement at +4; ret 4)
-void __fastcall Func_5b11d0(void* matrix, int, int m); // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
-void Func_57c410(void* e); // 0x57c410 WorldAdd
-extern int gWaterLightingIndex_cbbff8; // 0xcbbff8
+void FlushWater_721cf0();                                                         // 0x721cf0
+unsigned Func_853e0c();                                                           // 0x853e0c
+void* Func_5b90b0(unsigned size);                                                 // 0x5b90b0 CObject::operator new
+void* __fastcall Func_5b8f40(void* mem, int, int model, int b);                   // 0x5b8f40 CObject::CObject (ret 8)
+void __fastcall Func_4259e0(void* self, int, CVector* p);                         // 0x4259e0 CPlaceable::SetPosn (ret 4)
+void __fastcall Func_560070(void* placement, int, int m);                         // 0x560070 (ecx = the placement at +4; ret 4)
+void __fastcall Func_5b11d0(void* matrix, int, int m);                            // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
+void Func_57c410(void* e);                                                        // 0x57c410 WorldAdd
+extern int gWaterLightingIndex_cbbff8;                                            // 0xcbbff8
 
 // 0x722df0
 // draft: a grid of water cells between two edges (x0..x1 at y0 ... ), one row per step of the
@@ -812,7 +870,9 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
                 g_cbd000[gWaterLightingIndex_cbbff8] = (unsigned char)(int)(((double)((gWaterColour_723 >> 8) & 0xff)) * gDbl_8bd9c0 + 0.5);
                 g_cbc000[gWaterLightingIndex_cbbff8] = (unsigned char)(int)(((double)((gWaterColour_723 >> 16) & 0xff)) * gDbl_8bd9c0 + 0.5);
                 v->colour = ((((unsigned)gWaterAlpha2 & 0xff) << 8 | ((unsigned)g_cbc800[gWaterLightingIndex_cbbff8])) << 8 |
-                             g_cbd000[gWaterLightingIndex_cbbff8]) << 8 | g_cbc000[gWaterLightingIndex_cbbff8];
+                             g_cbd000[gWaterLightingIndex_cbbff8])
+                                << 8 |
+                            g_cbc000[gWaterLightingIndex_cbbff8];
                 gWaterLightingIndex_cbbff8++;
             } else if (p19 == 1) {
                 CWaterVert_721* v = &((CWaterVert_721*)gWaterTempVerts_721)[vi];
@@ -1002,23 +1062,23 @@ void RenderFlatWaterRect_723e90(int x0, int x1, int y0, int y1, CRenPar_71f a, C
     gNumTempVerts = nv + 4;
 }
 
-extern CPlaceable gCamera_724;          // 0xbfc448
-extern int gWaterRadius_94bd40;      // 0x94bd40
-extern int gWaterLightingIndex_cbbff8; // 0xcbbff8
-extern unsigned char gWaterDiffuseRed_cbd000[2048]; // 0xcbd000
+extern CPlaceable gCamera_724;                        // 0xbfc448
+extern int gWaterRadius_94bd40;                       // 0x94bd40
+extern int gWaterLightingIndex_cbbff8;                // 0xcbbff8
+extern unsigned char gWaterDiffuseRed_cbd000[2048];   // 0xcbd000
 extern unsigned char gWaterDiffuseGreen_cbc800[2048]; // 0xcbc800
-extern unsigned char gWaterDiffuseBlue_cbc000[2048]; // 0xcbc000
-extern char gWaterSkipGeometry_cc3f54; // 0xcc3f54
-extern CVector gWaterVertexNormal_cbef84; // 0xcbef84
-extern unsigned gWaterWaveClock_721; // 0xc0fd74
-extern unsigned gWaterWaveStart_721; // 0xcbef34
-extern float gWaterWaveScaleX_721[8]; // 0x94be28
-extern float gWaterWaveScaleY_721[8]; // 0x94be48
-extern float gWaterWobble; // 0xd0d038
-extern float gSunGlare; // 0xd0d030
-extern float gWaterDiffuseBase_721; // 0x94be90
-extern float gWaterDiffuseScale_721; // 0x94be94
-extern float gSinTable_c40ef0[256]; // 0xc40ef0
+extern unsigned char gWaterDiffuseBlue_cbc000[2048];  // 0xcbc000
+extern char gWaterSkipGeometry_cc3f54;                // 0xcc3f54
+extern CVector gWaterVertexNormal_cbef84;             // 0xcbef84
+extern unsigned gWaterWaveClock_721;                  // 0xc0fd74
+extern unsigned gWaterWaveStart_721;                  // 0xcbef34
+extern float gWaterWaveScaleX_721[8];                 // 0x94be28
+extern float gWaterWaveScaleY_721[8];                 // 0x94be48
+extern float gWaterWobble;                            // 0xd0d038
+extern float gSunGlare;                               // 0xd0d030
+extern float gWaterDiffuseBase_721;                   // 0x94be90
+extern float gWaterDiffuseScale_721;                  // 0x94be94
+extern float gSinTable_c40ef0[256];                   // 0xc40ef0
 
 // 0x721500
 void CalcWaterWaveLighting_721500(int x, int y, float bigWave, float smallWave, float* height,
@@ -1171,10 +1231,10 @@ void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenP
     }
 }
 
-extern int gWaterMinX_cbbff4;        // 0xcbbff4
-extern int gWaterMaxX_cbbff0;        // 0xcbbff0
-extern int gWaterMinY_cbbfec;        // 0xcbbfec
-extern int gWaterMaxY_cbbfe8;        // 0xcbbfe8
+extern int gWaterMinX_cbbff4; // 0xcbbff4
+extern int gWaterMaxX_cbbff0; // 0xcbbff0
+extern int gWaterMinY_cbbfec; // 0xcbbfec
+extern int gWaterMaxY_cbbfe8; // 0xcbbfe8
 // the even-aligned bounds of the water area around the camera
 // 0x7241e0
 void SetWaterBounds_7241e0() {
@@ -1190,9 +1250,8 @@ void SetWaterBounds_7241e0() {
     gWaterMaxY_cbbfe8 = (int)(float)ceil((float)((c->y + r) * 0.5)) * 2;
 }
 
-
-extern float g_bfc52c;  // 0xbfc52c
-extern float gWavyWaterLevel;   // 0xbfc530
+extern float g_bfc52c;                    // 0xbfc52c
+extern float gWavyWaterLevel;             // 0xbfc530
 extern float gWaterBlendTarget_cbef28[2]; // 0xcbef28
 // over all quads, from the camera's x / y: the 2D distance to the nearest one with waves (and its
 // level) and the flow at the nearest corner of the nearest one (zeros outside +-3000)
@@ -1261,15 +1320,15 @@ void Func_724300() {
     g_bfc52c = bestWavy;
     gWavyWaterLevel = level;
 }
-extern char gWaterRectsOn_94bd44;    // 0x94bd44
-extern int gNumWaterRects_cbef74;    // 0xcbef74
-extern float gWaterRectMargin_94bd54; // 0x94bd54
-extern char gPlayerInWaterRect_cbef6e; // 0xcbef6e
-extern short gWaterRectX0_cbd820[70]; // 0xcbd820
-extern short gWaterRectY0_cbd8ac[70]; // 0xcbd8ac
-extern short gWaterRectX1_cbd938[70]; // 0xcbd938
-extern short gWaterRectY1_cbd9c4[70]; // 0xcbd9c4
-extern float gWaterRectZ_cbda50[70];  // 0xcbda50
+extern char gWaterRectsOn_94bd44;                          // 0x94bd44
+extern int gNumWaterRects_cbef74;                          // 0xcbef74
+extern float gWaterRectMargin_94bd54;                      // 0x94bd54
+extern char gPlayerInWaterRect_cbef6e;                     // 0xcbef6e
+extern short gWaterRectX0_cbd820[70];                      // 0xcbd820
+extern short gWaterRectY0_cbd8ac[70];                      // 0xcbd8ac
+extern short gWaterRectX1_cbd938[70];                      // 0xcbd938
+extern short gWaterRectY1_cbd9c4[70];                      // 0xcbd9c4
+extern float gWaterRectZ_cbda50[70];                       // 0xcbda50
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 // 0x724f70
 // the water level at p (no waves) and the ground under it (vertical line test, -100 without a hit):
@@ -1327,28 +1386,28 @@ void AddWaterRect_725050(int x0, int y0, int x1, int y1) {
     gNumWaterRects_cbef74 = i + 1;
 }
 
-extern char g_94bd45;       // 0x94bd45
-extern int gWaterFogLayers_94bd50;    // 0x94bd50
-extern float gWaterFogDensity_d0d088; // 0xd0d088
-extern float gUnderWaterness;         // 0xd0d07c
-extern float gUnderWaterLevel;    // 0x94d274
-extern float gWaterFogFade_cbef78;    // 0xcbef78 (0..1, rises while the player is in a rect)
-extern float gWaterFogHold_cbef7c;    // 0xcbef7c
-extern float gWaterFogFadeRate_94bd60; // 0x94bd60
+extern char g_94bd45;                      // 0x94bd45
+extern int gWaterFogLayers_94bd50;         // 0x94bd50
+extern float gWaterFogDensity_d0d088;      // 0xd0d088
+extern float gUnderWaterness;              // 0xd0d07c
+extern float gUnderWaterLevel;             // 0x94d274
+extern float gWaterFogFade_cbef78;         // 0xcbef78 (0..1, rises while the player is in a rect)
+extern float gWaterFogHold_cbef7c;         // 0xcbef7c
+extern float gWaterFogFadeRate_94bd60;     // 0x94bd60
 extern unsigned gWaterFogScreenCol_94bd5c; // 0x94bd5c (rgba)
-extern unsigned gWaterFogCol_94bd58;  // 0x94bd58 (rgba)
-extern float gTimeStep;           // 0xc0fd50
-extern int gScreenW;              // 0xca3db0
-extern int gScreenH;              // 0xca3db4
-void SaveRenderStates();    // 0x73fe40
-void SetRenderStates();     // 0x73ff00
-void RestoreRenderStates(); // 0x73ffa0
+extern unsigned gWaterFogCol_94bd58;       // 0x94bd58 (rgba)
+extern float gTimeStep;                    // 0xc0fd50
+extern int gScreenW;                       // 0xca3db0
+extern int gScreenH;                       // 0xca3db4
+void SaveRenderStates();                   // 0x73fe40
+void SetRenderStates();                    // 0x73ff00
+void RestoreRenderStates();                // 0x73ffa0
 void DrawQuad(float x, float y, float w, float h, unsigned char r, unsigned char g, unsigned char b,
-                         unsigned char a, void* raster); // 0x740070
-void RwIm3DRenderPrimitive(int type);                 // 0x823ec0
+              unsigned char a, void* raster);                        // 0x740070
+void RwIm3DRenderPrimitive(int type);                                // 0x823ec0
 void* RwIm3DTransform_721(void* verts, int n, void* ltm, int flags); // 0x823c60
-int RwIm3DEnd_721();                                      // 0x823d30
-extern RwGlobals* gRwEngineInstance_721;   // 0xd23664
+int RwIm3DEnd_721();                                                 // 0x823d30
+extern RwGlobals* gRwEngineInstance_721;                             // 0xd23664
 // water fog over this frame's remembered water rects: stacked translucent layers above each one
 // (fewer while the player is in one), and a screen tint fading in while the player is in a rect; the
 // rect list is emptied
@@ -1388,8 +1447,8 @@ void RenderWaterFog() {
         SaveRenderStates();
         SetRenderStates();
         DrawQuad(0.0f, 0.0f, (float)gScreenW, (float)gScreenH,
-                            (unsigned char)gWaterFogScreenCol_94bd5c, (unsigned char)(gWaterFogScreenCol_94bd5c >> 8),
-                            (unsigned char)(gWaterFogScreenCol_94bd5c >> 16), (unsigned char)a, 0);
+                 (unsigned char)gWaterFogScreenCol_94bd5c, (unsigned char)(gWaterFogScreenCol_94bd5c >> 8),
+                 (unsigned char)(gWaterFogScreenCol_94bd5c >> 16), (unsigned char)a, 0);
         RestoreRenderStates();
         if (gWaterFogFade_cbef78 == 1.0f)
             return;
@@ -1411,7 +1470,8 @@ void RenderWaterFog() {
             for (int l = count; l > 0; l--) {
                 for (int k = 0; k < 6; k++) {
                     unsigned col = (((unsigned)(unsigned char)gWaterFogCol_94bd58 | alpha << 8) << 8 |
-                                    (unsigned char)(gWaterFogCol_94bd58 >> 8)) << 8 |
+                                    (unsigned char)(gWaterFogCol_94bd58 >> 8))
+                                       << 8 |
                                    (unsigned char)(gWaterFogCol_94bd58 >> 16);
                     gWaterVerts_720[vn].x = xs[k];
                     gWaterVerts_720[vn].y = ys[k];
@@ -1436,10 +1496,9 @@ void RenderWaterFog() {
     RestoreRenderStates();
 }
 
-
-extern unsigned gStaticGuard_cc3f64;     // 0xcc3f64
-extern CVector gFirstPlayerPos_cc3f58;   // 0xcc3f58
-char* FindPlayerPed(int player);     // 0x560ee0
+extern unsigned gStaticGuard_cc3f64;   // 0xcc3f64
+extern CVector gFirstPlayerPos_cc3f58; // 0xcc3f58
+char* FindPlayerPed(int player);       // 0x560ee0
 // a function-local static: the player position the first time this runs
 __declspec(noinline) void Func_7251b0(); // 0x7251b0
 // 0x7251b0
@@ -1452,23 +1511,24 @@ void Func_7251b0() {
     }
 }
 
-
-int   FindTxdSlot(const char* name);                    // 0x765ea0
-void  PushCurrentTxd();                                 // 0x765cd0
-void  SetCurrentTxd(int slot);                          // 0x766020
-void  PopCurrentTxd();                                  // 0x765ce0
+int FindTxdSlot(const char* name);                       // 0x765ea0
+void PushCurrentTxd();                                   // 0x765cd0
+void SetCurrentTxd(int slot);                            // 0x766020
+void PopCurrentTxd();                                    // 0x765ce0
 char* RwTextureRead(const char* name, const char* mask); // 0x828300
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-char* LoadLine(FILE* f);                            // 0x547000
-int   FileClose(FILE* f);                           // 0x548970
-extern int gWaterFile_cbef30;                           // 0xcbef30: 0 water.dat, 1 water1.dat
-extern char* gWaterClearTex_cbef3c;  // 0xcbef3c
-extern void* gWaterClearRaster_cbef38; // 0xcbef38
-extern char* gSeabedTex_cbef44;      // 0xcbef44
-extern void* gSeabedRaster_cbef40;   // 0xcbef40
-extern char* gWaterWakeTex_cbef4c;   // 0xcbef4c
-extern void* gWaterWakeRaster_cbef48; // 0xcbef48
-struct CWaterFileVertex_725 { float x, y, z, flowX, flowY, bigWaves, smallWaves; };
+FILE* FileOpen(const char* name, const char* mode);      // 0x5488a0
+char* LoadLine(FILE* f);                                 // 0x547000
+int FileClose(FILE* f);                                  // 0x548970
+extern int gWaterFile_cbef30;                            // 0xcbef30: 0 water.dat, 1 water1.dat
+extern char* gWaterClearTex_cbef3c;                      // 0xcbef3c
+extern void* gWaterClearRaster_cbef38;                   // 0xcbef38
+extern char* gSeabedTex_cbef44;                          // 0xcbef44
+extern void* gSeabedRaster_cbef40;                       // 0xcbef40
+extern char* gWaterWakeTex_cbef4c;                       // 0xcbef4c
+extern void* gWaterWakeRaster_cbef48;                    // 0xcbef48
+struct CWaterFileVertex_725 {
+    float x, y, z, flowX, flowY, bigWaves, smallWaves;
+};
 static void ToRenPar_725(CRenPar_71f& p, const CWaterFileVertex_725& v) {
     p.z = v.z;
     p.bigWaves = v.bigWaves;
@@ -1488,79 +1548,79 @@ CEntity* Func_725200(CVector* pos, int kind) {
     int variant = 0;
     if (kind == 5) {
         switch (Func_853e0c() & 7) {
-        case 1:
-        case 7:
-            kind = 2;
-            break;
-        case 3:
-        case 5:
-            kind = 4;
-            break;
-        default:
-            kind = 3;
-            break;
+            case 1:
+            case 7:
+                kind = 2;
+                break;
+            case 3:
+            case 5:
+                kind = 4;
+                break;
+            default:
+                kind = 3;
+                break;
         }
     } else if (kind == 0xb) {
         if (gNumTempObjects_c41b10 > 0x90)
             return 0;
         switch (Func_853e0c() & 7) {
-        case 1:
-        case 7:
-            kind = 8;
-            break;
-        case 2:
-        case 6:
-            kind = 9;
-            break;
-        case 3:
-        case 5:
-            kind = 10;
-            break;
-        default:
-            kind = 7;
+            case 1:
+            case 7:
+                kind = 8;
+                break;
+            case 2:
+            case 6:
+                kind = 9;
+                break;
+            case 3:
+            case 5:
+                kind = 10;
+                break;
+            default:
+                kind = 7;
         }
     }
     switch (kind) {
-    case 1:
-        variant = 0;
-        model = g_93fec0;
-        break;
-    case 2:
-        variant = 0;
-        model = g_93ff04;
-        break;
-    case 3:
-        variant = 0;
-        model = g_93ff08;
-        break;
-    case 4:
-        variant = 0;
-        model = g_93ff0c;
-        break;
-    case 6:
-        variant = 1;
-        model = g_93ff10;
-        break;
-    case 7:
-        variant = 1;
-        model = g_93ff14;
-        break;
-    case 8:
-        variant = 1;
-        model = g_93ff18;
-        break;
-    case 9:
-        variant = 1;
-        model = g_93ff1c;
-        break;
-    case 10:
-        variant = 1;
-        model = g_93ff20;
-        break;
-    default:
-        variant = 0;
-        model = 0;
-        break;
+        case 1:
+            variant = 0;
+            model = g_93fec0;
+            break;
+        case 2:
+            variant = 0;
+            model = g_93ff04;
+            break;
+        case 3:
+            variant = 0;
+            model = g_93ff08;
+            break;
+        case 4:
+            variant = 0;
+            model = g_93ff0c;
+            break;
+        case 6:
+            variant = 1;
+            model = g_93ff10;
+            break;
+        case 7:
+            variant = 1;
+            model = g_93ff14;
+            break;
+        case 8:
+            variant = 1;
+            model = g_93ff18;
+            break;
+        case 9:
+            variant = 1;
+            model = g_93ff1c;
+            break;
+        case 10:
+            variant = 1;
+            model = g_93ff20;
+            break;
+        default:
+            variant = 0;
+            model = 0;
+            break;
     }
     void* mem = Func_5b90b0(0x17c);
     int* obj = 0;
@@ -1709,11 +1769,11 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector*
     return true;
 }
 
-bool Func_54c260();                 // 0x54c260
-void Func_724300();                 // 0x724300
-extern unsigned gFrameCounter;  // 0xc0fd40
-extern float gTimeStep;         // 0xc0fd50
-extern float gWaterBlend_cbef20[2]; // 0xcbef20 (current), 0xcbef28 target pairs
+bool Func_54c260();                       // 0x54c260
+void Func_724300();                       // 0x724300
+extern unsigned gFrameCounter;            // 0xc0fd40
+extern float gTimeStep;                   // 0xc0fd50
+extern float gWaterBlend_cbef20[2];       // 0xcbef20 (current), 0xcbef28 target pairs
 extern float gWaterBlendTarget_cbef28[2]; // 0xcbef28
 // water per frame: visible blocks, every 32 frames 0x724300, two values eased towards their targets
 // (0.001 per time step), then 0x7251b0
@@ -1739,7 +1799,6 @@ void UpdateWater() {
     }
     Func_7251b0();
 }
-
 
 extern char gWaterSubdivide_94bd46; // 0x94bd46
 static inline CRenPar_71f MidRenPar_726(CRenPar_71f& p, CRenPar_71f& q) {
@@ -1819,8 +1878,7 @@ static CRenPar_71f InterpolateWaterEdge_726(const CRenPar_71f& a, const CRenPar_
         (float)(a.z * rest + b.z * fraction),
         (float)(a.bigWaves * rest + b.bigWaves * fraction),
         (float)(a.smallWaves * rest + b.smallWaves * fraction),
-        0, 0, 0
-    };
+        0, 0, 0};
     return result;
 }
 
@@ -1883,9 +1941,9 @@ void SplitWaterRectY_726f90(int at, int x0, int x1, int y0, int y1, CRenPar_71f 
 }
 
 extern CCamera gWaterCameraVis_725; // 0xbfc448
-extern char gCamMat[];           // 0xbfce94
-extern char gCamMatrix2[];           // 0xbfcedc
-extern char g_bfcdb8;             // 0xbfcdb8
+extern char gCamMat[];              // 0xbfce94
+extern char gCamMatrix2[];          // 0xbfcedc
+extern char g_bfcdb8;               // 0xbfcdb8
 void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b, CRenPar_71f c,
                             CRenPar_71f d, int pass, int numTriangles, int numVertices, int nx, int ny); // 0x7237b0
 
@@ -1917,20 +1975,20 @@ void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar_71f 
     }
 }
 
-extern RwGlobals* gRwEngineInstance_728;  // 0xd23664
+extern RwGlobals* gRwEngineInstance_728; // 0xd23664
 typedef void (*RS_728)(int, int);
 #define RENDERSTATE_728(a, b) (*(RS_728*)&gRwEngineInstance_728->dOpenDevice.fpRenderStateSet)(a, b)
-extern int gNumTempVerts;        // 0xced22c
-extern int gNumTempIndices;      // 0xced2a0
-extern char gTempVerts_728[];        // 0xcef2a8
-extern short gTempIndices_728[];     // 0xced2a8
+extern int gNumTempVerts;                                            // 0xced22c
+extern int gNumTempIndices;                                          // 0xced2a0
+extern char gTempVerts_728[];                                        // 0xcef2a8
+extern short gTempIndices_728[];                                     // 0xced2a8
 void* RwIm3DTransform_728(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive_728(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd_728();                                                 // 0x823d30
-bool Func_54c260();              // 0x54c260
-void Func_7612a0();              // 0x7612a0
+bool Func_54c260();                                                  // 0x54c260
+void Func_7612a0();                                                  // 0x7612a0
 void RenderBoatWakes_7271a0();
-void Func_551d80();              // 0x551d80
+void Func_551d80(); // 0x551d80
 // 0x721cf0
 void FlushWater_721cf0() {
     if (gNumTempVerts) {
@@ -1947,30 +2005,30 @@ void FlushWater_721cf0() {
 void RenderEdgeBlockNear_7210a0(int bx, int by, float x0, float x1, float y0, float y1); // 0x7210a0
 void RenderWaterTriangle_727c30(int x0, int y0, CRenPar_71f a, int x1, int y1, CRenPar_71f b, int x2, int y2,
                                 CRenPar_71f c); // 0x727c30
-extern int gWaterTexA_cbef40;        // 0xcbef40
-extern int* gWaterTexB_cbef38;       // 0xcbef38
-extern int gTexAddress_94bea0;       // 0x94bea0
-extern float gWaterSpeed_94be9c;     // 0x94be9c
-extern float gWaterFlowX_cbef20;     // 0xcbef20
-extern float gWaterFlowY_cbef24;     // 0xcbef24
-extern float gWaterUV_94bd8c[4];     // 0x94bd8c: two layers' u, v scroll (wrapped to 0..1)
-extern float gWaterWobble;    // 0xd0d038
-extern float gWaterU1;        // 0xcbd818
-extern float gWaterV1;        // 0xcbd814
-extern float gWaterU2;        // 0xcbd810
-extern float gWaterV2;        // 0xcbd80c
-extern float gWaterRandU_cbd808;     // 0xcbd808
-extern float gWaterRandV_cbd804;     // 0xcbd804
-extern float gWaterRandMax_94be98;   // 0x94be98
-extern float gWaterRandWobble_94bd9c; // 0x94bd9c
-extern unsigned char gWaterColour_cbd800[4]; // 0xcbd800
-extern unsigned gWaterColour_cbbffc; // 0xcbbffc
-extern float gWaterCol[4];    // 0xc0f708 (time-cycle water r, g, b, a)
-extern int gWaterAlpha;       // 0x94bd78
-extern int gWaterAlpha2;      // 0x94bd74
-extern char gWaterDebugColours_cbef6c; // 0xcbef6c
-extern float gTimeStep;          // 0xc0fd50
-extern unsigned gTimeMs_728;         // 0xc0fd74
+extern int gWaterTexA_cbef40;                   // 0xcbef40
+extern int* gWaterTexB_cbef38;                  // 0xcbef38
+extern int gTexAddress_94bea0;                  // 0x94bea0
+extern float gWaterSpeed_94be9c;                // 0x94be9c
+extern float gWaterFlowX_cbef20;                // 0xcbef20
+extern float gWaterFlowY_cbef24;                // 0xcbef24
+extern float gWaterUV_94bd8c[4];                // 0x94bd8c: two layers' u, v scroll (wrapped to 0..1)
+extern float gWaterWobble;                      // 0xd0d038
+extern float gWaterU1;                          // 0xcbd818
+extern float gWaterV1;                          // 0xcbd814
+extern float gWaterU2;                          // 0xcbd810
+extern float gWaterV2;                          // 0xcbd80c
+extern float gWaterRandU_cbd808;                // 0xcbd808
+extern float gWaterRandV_cbd804;                // 0xcbd804
+extern float gWaterRandMax_94be98;              // 0x94be98
+extern float gWaterRandWobble_94bd9c;           // 0x94bd9c
+extern unsigned char gWaterColour_cbd800[4];    // 0xcbd800
+extern unsigned gWaterColour_cbbffc;            // 0xcbbffc
+extern float gWaterCol[4];                      // 0xc0f708 (time-cycle water r, g, b, a)
+extern int gWaterAlpha;                         // 0x94bd78
+extern int gWaterAlpha2;                        // 0x94bd74
+extern char gWaterDebugColours_cbef6c;          // 0xcbef6c
+extern float gTimeStep;                         // 0xc0fd50
+extern unsigned gTimeMs_728;                    // 0xc0fd74
 static void FlushWater_728() {
     if (gNumTempVerts) {
         Func_551d80();
@@ -2140,23 +2198,22 @@ void* GetSurfaceEntry(unsigned short surface) {
     return 0;
 }
 
-
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_94bd38; // 0x94bd38
 // 0x89c900 target: ??__Eg_cba5c0@@YAXXZ
 float g_cba5c0 = g_94bd38 * 10.0; // 0xcba5c0
-extern float g_94be88; // 0x94be88
+extern float g_94be88;            // 0x94be88
 // 0x89c990 target: ??__Eg_cbef80@@YAXXZ
 float g_cbef80 = g_94be88 * 10.0; // 0xcbef80
 
-extern float gWakeUvX_cbef64;          // 0xcbef64
-extern float gWakeUvY_cbef68;          // 0xcbef68
-extern float gWakeAlphaCurve_94be68[5]; // 0x94be68
-extern float gWind_d0d03c;               // 0xd0d03c
-extern unsigned gTimeMs_7247;          // 0xc0fd74
-void Func_551d80();               // 0x551d80
+extern float gWakeUvX_cbef64;                                         // 0xcbef64
+extern float gWakeUvY_cbef68;                                         // 0xcbef68
+extern float gWakeAlphaCurve_94be68[5];                               // 0x94be68
+extern float gWind_d0d03c;                                            // 0xd0d03c
+extern unsigned gTimeMs_7247;                                         // 0xc0fd74
+void Func_551d80();                                                   // 0x551d80
 void* RwIm3DTransform_7247(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive_7247(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd_7247();                                                 // 0x823d30
@@ -2208,15 +2265,27 @@ void AddWakeSegment_7247d0(float* a, float* b, float* c, float* d, float* w1, fl
         if (v1 < mv) mv = v1;
         if (v0 < mv) mv = v0;
         mv = (float)floor(mv);
-        v[0].u = u0 - mu; v[0].v = v0 - mv;
-        v[1].u = u1 - mu; v[1].v = v1 - mv;
-        v[2].u = u2 - mu; v[2].v = v2 - mv;
-        v[3].u = u3 - mu; v[3].v = v3 - mv;
+        v[0].u = u0 - mu;
+        v[0].v = v0 - mv;
+        v[1].u = u1 - mu;
+        v[1].v = v1 - mv;
+        v[2].u = u2 - mu;
+        v[2].v = v2 - mv;
+        v[3].u = u3 - mu;
+        v[3].v = v3 - mv;
         float amp = (float)(gWind_d0d03c * 0.4 + 0.2);
-        v[0].x = x0; v[0].y = y0; v[0].z = WakeZ_7247(x0, y0, phase, amp, *z);
-        v[1].x = x1; v[1].y = y1; v[1].z = WakeZ_7247(x1, y1, phase, amp, *z);
-        v[2].x = x2; v[2].y = y2; v[2].z = WakeZ_7247(x2, y2, phase, amp, *z);
-        v[3].x = x3; v[3].y = y3; v[3].z = WakeZ_7247(x3, y3, phase, amp, *z);
+        v[0].x = x0;
+        v[0].y = y0;
+        v[0].z = WakeZ_7247(x0, y0, phase, amp, *z);
+        v[1].x = x1;
+        v[1].y = y1;
+        v[1].z = WakeZ_7247(x1, y1, phase, amp, *z);
+        v[2].x = x2;
+        v[2].y = y2;
+        v[2].z = WakeZ_7247(x2, y2, phase, amp, *z);
+        v[3].x = x3;
+        v[3].y = y3;
+        v[3].z = WakeZ_7247(x3, y3, phase, amp, *z);
         short n = (short)vi;
         short* id = &gWaterIndices_720[ii];
         id[0] = n;
@@ -2232,7 +2301,7 @@ void AddWakeSegment_7247d0(float* a, float* b, float* c, float* d, float* w1, fl
 
 extern CVehicle* gNearBoats[4]; // 0xca8944
 extern float gWakeLifetime;     // 0x94a624
-void Func_6f3810();                // 0x6f3810 (collects the boats)
+void Func_6f3810();             // 0x6f3810 (collects the boats)
 // the wakes of the (up to 4) boats near the camera: a strip along each boat's wake points, widening
 // and fading with age, faded out between 50 and 80 from the camera
 // 0x7271a0
@@ -2312,33 +2381,33 @@ void RenderBoatWakes_7271a0() {
 CStatic_729e20::~CStatic_729e20() {}
 
 extern double gDraft_8a1de8; // 0x8a1de8
-extern float gDraft_8a22e0; // 0x8a22e0
-extern int gDraft_94bd40; // 0x94bd40
+extern float gDraft_8a22e0;  // 0x8a22e0
+extern int gDraft_94bd40;    // 0x94bd40
 
 // 0x7214a0
 long double Func_7214a0(float param_1) {
     param_1 = param_1 / (float)gDraft_94bd40;
     if (1.0 < param_1) {
-      return (long double)0.0;
+        return (long double)0.0;
     }
     if (gDraft_8a22e0 < param_1) {
-      return (long double)((1.0 - param_1) * (float)gDraft_8a1de8);
+        return (long double)((1.0 - param_1) * (float)gDraft_8a1de8);
     }
     return (long double)1.0;
 }
 
-bool BulkCall_721d60(float *, int); // 0x721d60
-bool BulkCall_724eb0(float *, unsigned int *, unsigned char *, float); // 0x724eb0
+bool BulkCall_721d60(float*, int);                                  // 0x721d60
+bool BulkCall_724eb0(float*, unsigned int*, unsigned char*, float); // 0x724eb0
 
 // 0x724f30
 unsigned int Func_724f30(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4) {
     unsigned int uVar1;
 
-    uVar1 = BulkCall_721d60((float *)(param_1), (int)(0));
+    uVar1 = BulkCall_721d60((float*)(param_1), (int)(0));
     if ((char)uVar1 != '\0') {
-      return uVar1 & 0xffffff00;
+        return uVar1 & 0xffffff00;
     }
-    uVar1 = BulkCall_724eb0((float *)(param_1), (unsigned int *)(param_2), (unsigned char *)(param_3), (float)(param_4));
+    uVar1 = BulkCall_724eb0((float*)(param_1), (unsigned int*)(param_2), (unsigned char*)(param_3), (float)(param_4));
     return uVar1;
 }
 
@@ -2355,14 +2424,14 @@ void WaterLevelSetFile(int param_1) {
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 
 // 0x724eb0
-bool BulkCall_724eb0(float *param_1, unsigned int *param_2, unsigned char *param_3, float param_4) {
+bool BulkCall_724eb0(float* param_1, unsigned int* param_2, unsigned char* param_3, float param_4) {
     CColPoint colPoint;
     CVector pos;
     pos.x = param_1[0] + 0.0f;
     pos.y = param_1[1] + 0.0f;
     pos.z = param_4 + param_1[2];
-    if (ProcessVerticalLine(&pos, -param_4, &colPoint, (CEntity **)&param_1, true, false, false, false, true, false, 0)) {
-        *(float *)param_2 = colPoint.point.z;
+    if (ProcessVerticalLine(&pos, -param_4, &colPoint, (CEntity**)&param_1, true, false, false, false, true, false, 0)) {
+        *(float*)param_2 = colPoint.point.z;
         if (param_3 != 0) {
             param_3[0] = colPoint.surfaceB;
             param_3[1] = colPoint.field_24[0];

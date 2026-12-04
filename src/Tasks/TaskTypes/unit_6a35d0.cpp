@@ -7,7 +7,7 @@
 #include "Referenced.h"
 #include "Unk_unit_439140.h"
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
-bool IsInPedGroup(CPed* p); // 0x613a80
+bool IsInPedGroup(CPed* p);       // 0x613a80
 
 class CUnk_6a51e0 { // placeholder: class unknown (row 0x6a51e0)
 public:
@@ -18,7 +18,10 @@ public:
 };
 
 // 0x6a35d0
-CTaskSimpleGetUp::CTaskSimpleGetUp() { field_8 = 0; field_c = 0; }
+CTaskSimpleGetUp::CTaskSimpleGetUp() {
+    field_8 = 0;
+    field_c = 0;
+}
 
 // 0x6a35f0
 int CTaskSimpleGetUp::GetTaskType() { return 205; }
@@ -31,7 +34,7 @@ CTaskSimpleGetUp::~CTaskSimpleGetUp() {
 }
 
 extern unsigned gTimeMs; // 0xc0fd74
-unsigned Func_41cbe0(); // 0x41cbe0
+unsigned Func_41cbe0();  // 0x41cbe0
 // 0x6a3660
 bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
     if (b == 2) {
@@ -43,7 +46,7 @@ bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
     bool bVar3 = false; // the get-up anim is due to be cut
     bool bVar4 = false; // the event says the ped is already down
     if (c) {
-        typedef int (__thiscall* SlotFn)(void*);
+        typedef int(__thiscall * SlotFn)(void*);
         if (((SlotFn)(*(void***)c)[1])(c) == 9) {
             if (((char*)c)[0x40] && ((char*)c)[0xc]) {
                 bVar4 = true;
@@ -107,19 +110,21 @@ void* __stdcall Func_6a37e0(int type) {
     return 0;
 }
 
-struct CStandStillInit_6a3 { CStandStillInit_6a3(int time, char a, char b, float r); }; // 0x651550 (0x20)
+struct CStandStillInit_6a3 {
+    CStandStillInit_6a3(int time, char a, char b, float r);
+}; // 0x651550 (0x20)
 // after a finished get-up (its +0x8): a stand-still
 // 0x6a38b0
 void* CTaskComplexGetUpAndStandStill::CreateNextSubTask(void* p) {
     switch (m_pSubTask->GetTaskType()) {
-    case 0xcb:
-        return 0;
-    case 0xcd:
-        if (((char*)m_pSubTask)[8]) {
-            void* m = CTask::operator new(0x20);
-            return m ? (void*)new (m) CStandStillInit_6a3(0, 0, 0, 8.0f) : 0;
-        }
-        return 0;
+        case 0xcb:
+            return 0;
+        case 0xcd:
+            if (((char*)m_pSubTask)[8]) {
+                void* m = CTask::operator new(0x20);
+                return m ? (void*)new (m) CStandStillInit_6a3(0, 0, 0, 8.0f) : 0;
+            }
+            return 0;
     }
     return 0;
 }
@@ -131,7 +136,11 @@ void* CTaskComplexGetUpAndStandStill::CreateFirstSubTask(void* p) { return new C
 void* CTaskComplexGetUpAndStandStill::ControlSubTask(void* p) { return m_pSubTask; }
 
 // 0x6a5740
-CUnk_6a51e0* Func_6a5740(int a0, CUnk_6a51e0* p1) { p1->field_28 = 0; p1->field_20 = 1; return p1; }
+CUnk_6a51e0* Func_6a5740(int a0, CUnk_6a51e0* p1) {
+    p1->field_28 = 0;
+    p1->field_20 = 1;
+    return p1;
+}
 
 // 0x6a8300 target: ??_GCTaskSimpleGetUp@@UAEPAXI@Z
 
@@ -139,7 +148,7 @@ CUnk_6a51e0* Func_6a5740(int a0, CUnk_6a51e0* p1) { p1->field_28 = 0; p1->field_
 
 // 0x6a5220
 CTaskSimpleJump::~CTaskSimpleJump() {
-    void* assoc = (*(void **)&this->field_28);
+    void* assoc = (*(void**)&this->field_28);
     if (assoc) {
         ((CUnk_4d8050*)assoc)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }

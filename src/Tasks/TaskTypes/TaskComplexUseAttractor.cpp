@@ -8,7 +8,9 @@
 #include <stdlib.h>
 
 // the attractor (+0xc) as seen from here: slot 0 its type
-struct CPedAttractorV_654a { virtual int GetType(); };
+struct CPedAttractorV_654a {
+    virtual int GetType();
+};
 CAttrMgr* GetPedAttractorManager(); // 0x608cd0
 
 // 0x654a20

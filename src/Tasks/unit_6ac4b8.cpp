@@ -19,45 +19,48 @@
 // --- for CTaskSimpleInAir::ProcessPed (0x6ac750)
 class CUnk_6a45cf;
 void Func_6a45d0(int a0, CUnk_6a45cf* p1); // 0x6a45d0 finish callback: clears the task's +0x1c
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
-extern unsigned gTimeMs; // 0xc0fd74 game time (ms)
-extern float gTimeStep;   // 0xc0fd50
-extern int gCurrArea;      // 0xbffbe4 current area
-extern float g_948de4;        // 0x948de4 (-0.05)
-extern int g_948de0;          // 0x948de0 (10)
-struct CColPoint_6ac { CVector pos; char rest[0x20]; };
+void AssocDeleteCB(void*, void*);          // 0x4db9e0, an empty function used as a callback
+extern unsigned gTimeMs;                   // 0xc0fd74 game time (ms)
+extern float gTimeStep;                    // 0xc0fd50
+extern int gCurrArea;                      // 0xbffbe4 current area
+extern float g_948de4;                     // 0x948de4 (-0.05)
+extern int g_948de0;                       // 0x948de0 (10)
+struct CColPoint_6ac {
+    CVector pos;
+    char rest[0x20];
+};
 struct CEntity_6ac;
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity_6ac** hit, bool buildings, bool vehicles,
-                 bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
-unsigned DrivingStatFrameTime(); // 0x41cbe0 the time step in ms
+                         bool peds, bool objects, bool dummies, bool a9, int* a10);    // 0x5807f0
+unsigned DrivingStatFrameTime();                                                       // 0x41cbe0 the time step in ms
 CReferenced* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 struct CPed_6ac {
-    bool IsPlayer();                                     // 0x5fb9a0
+    bool IsPlayer();                                                // 0x5fb9a0
     int Say(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00
-    void Func_4b32e0(float x, float y, float z);         // 0x4b32e0 0x5539e0 with a built vector
-    void ApplyMoveForce(CVector f);                         // 0x5539e0 (a move impulse)
+    void Func_4b32e0(float x, float y, float z);                    // 0x4b32e0 0x5539e0 with a built vector
+    void ApplyMoveForce(CVector f);                                 // 0x5539e0 (a move impulse)
     char pad_0[0x14];
     CMatrix* matrix; // +0x14
-    void* clump;         // +0x18
+    void* clump;     // +0x18
     char pad_1c[0x28];
-    CVector moveSpeed;   // +0x44
+    CVector moveSpeed; // +0x44
     char pad_50[0x3c];
-    float mass;          // +0x8c
+    float mass; // +0x8c
     char pad_90[0x6c];
-    void* field_fc;      // +0xfc
+    void* field_fc; // +0xfc
     char pad_100[0x36c];
-    unsigned field_46c;  // +0x46c flags
+    unsigned field_46c; // +0x46c flags
     char pad_470[0xc0];
-    int state;           // +0x530
+    int state; // +0x530
 };
 
 class CUnk_6ac4b8 { // placeholder: class unknown (row 0x6ac4b8)
 public:
     CUnk_6ac4b8* Func_6ad840(int a0);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
+    int field_0;  // +0x0
+    int field_4;  // +0x4
+    int field_8;  // +0x8
+    int field_c;  // +0xc
     int field_10; // +0x10
     int field_14; // +0x14
     int field_18; // +0x18
@@ -87,7 +90,7 @@ struct CTaskV_6ad {
     virtual int GetTaskType();
     virtual void v5(void* p);
     virtual bool MakeAbortable(void* ped, int priority, void* ev); // slot 6 (name from use)
-    virtual void SetSubTask(CTaskV_6ad* t); // simple tasks: slot 7 is ProcessPed (below)
+    virtual void SetSubTask(CTaskV_6ad* t);                        // simple tasks: slot 7 is ProcessPed (below)
     virtual CTaskV_6ad* CreateNextSubTask(void* ped);
     virtual CTaskV_6ad* CreateFirstSubTask(void* ped);
     virtual CTaskV_6ad* ControlSubTask(void* ped);
@@ -102,24 +105,24 @@ struct CTaskManager_6ad {
     void SetTask(CTaskV_6ad* t, int slot, int unused);
     void SetTaskSecondary(CTaskV_6ad* t, int slot);
     void Flush();
-    void Func_6ad880();                       // 0x6ad880 deletes every task (the dtor body)
-    void Func_6ada60();                       // 0x6ada60 aborts and deletes every task that agrees
-    bool Func_6ad9e0(CTaskV_6ad* t);          // 0x6ad9e0 t is one of the secondary tasks
-    CTaskV_6ad* FindTaskByType(int type);     // 0x6ad8f0 in the first primary chain, else the secondaries
+    void Func_6ad880();                                   // 0x6ad880 deletes every task (the dtor body)
+    void Func_6ada60();                                   // 0x6ada60 aborts and deletes every task that agrees
+    bool Func_6ad9e0(CTaskV_6ad* t);                      // 0x6ad9e0 t is one of the secondary tasks
+    CTaskV_6ad* FindTaskByType(int type);                 // 0x6ad8f0 in the first primary chain, else the secondaries
     CTaskV_6ad* FindTaskByTypeInSlot(int slot, int type); // 0x6ad990 in one primary chain
-    void Func_6adb60(void* p);                // 0x6adb60 slot 5 on every primary task
-    CTaskV_6ad* GetSimplestActiveTask();      // 0x6adb90 deepest task of the first primary
-    CTaskV_6ad* GetSimplestTask(int slot);    // 0x6adbc0
-    void ManageTask(CTaskV_6ad* t);           // 0x6adc80 lets each complex task replace its sub task
-    void ManageTasks();                       // 0x6ade70
+    void Func_6adb60(void* p);                            // 0x6adb60 slot 5 on every primary task
+    CTaskV_6ad* GetSimplestActiveTask();                  // 0x6adb90 deepest task of the first primary
+    CTaskV_6ad* GetSimplestTask(int slot);                // 0x6adbc0
+    void ManageTask(CTaskV_6ad* t);                       // 0x6adc80 lets each complex task replace its sub task
+    void ManageTasks();                                   // 0x6ade70
     CTaskV_6ad* primary[5];
     CTaskV_6ad* secondary[6];
     void* ped;
 };
 CReferenced* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
-extern float g_ca66b0_6ac; // 0xca66b0
-extern float g_948e0c_6ac; // 0x948e0c (-0.4)
+extern float g_ca66b0_6ac;             // 0xca66b0
+extern float g_948e0c_6ac;             // 0x948e0c (-0.4)
 // an entity found by 0x6abe20 for pos; for a vehicle, ped or object (types 2..4) the point is moved
 // into the entity's frame and f is turned by its heading. A second search from 0.4 behind that point
 // (raised by 0xca66b0) that finds something sets *f to -9999.9 and returns 0
@@ -225,12 +228,10 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
             field_1c->Func_4d8df0((intptr_t)Func_6a45d0, (intptr_t)this);
     }
     CUnk_4d8050* a = field_1c;
-    if (a && a->field_2c == 0x80 && !(ped->field_46c & 1) && a->field_20 < a->field_14->field_10
-        && (a->field_18 >= 1.0f || a->field_1c > 0.0f)) {
+    if (a && a->field_2c == 0x80 && !(ped->field_46c & 1) && a->field_20 < a->field_14->field_10 && (a->field_18 >= 1.0f || a->field_1c > 0.0f)) {
         float f = ped->mass * 0.0028 * gTimeStep;
         ped->Func_4b32e0(0.0f, 0.0f, f);
-    } else if ((ped->moveSpeed.z > 0.0f && (ped->moveSpeed.x != 0.0f || ped->moveSpeed.y != 0.0f || ped->moveSpeed.z != 0.0f))
-               || (!field_24_b1 && (ped->state == 0x36 || ped->state == 0x37))) {
+    } else if ((ped->moveSpeed.z > 0.0f && (ped->moveSpeed.x != 0.0f || ped->moveSpeed.y != 0.0f || ped->moveSpeed.z != 0.0f)) || (!field_24_b1 && (ped->state == 0x36 || ped->state == 0x37))) {
         if (!field_24_b1 && m_Parent && m_Parent->m_Parent && m_Parent->m_Parent->GetTaskType() == 0xd3) {
             CMatrix* m = ped->matrix;
             float d = m->up.y * ped->moveSpeed.y + m->up.x * ped->moveSpeed.x + m->up.z * ped->moveSpeed.z;
@@ -279,8 +280,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
             field_1c->Func_4d8df0((intptr_t)Func_6a45d0, (intptr_t)this);
         }
     }
-    if (field_24_b0 && !field_38 && ped->state != 0x36 && ped->state != 0x37 && ped->IsPlayer() && !gCurrArea
-        && ped->moveSpeed.z > -0.2 && ped->moveSpeed.Magnitude2D() > 0.05) {
+    if (field_24_b0 && !field_38 && ped->state != 0x36 && ped->state != 0x37 && ped->IsPlayer() && !gCurrArea && ped->moveSpeed.z > -0.2 && ped->moveSpeed.Magnitude2D() > 0.05) {
         CTaskComplexInAirAndLand* t = 0;
         if (m_Parent && m_Parent->GetTaskType() == 0xf0) {
             t = (CTaskComplexInAirAndLand*)m_Parent;
@@ -298,24 +298,24 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
     return false;
 }
 
-extern float g_8a1fa0_6ac; // 0x8a1fa0
-extern double g_8a1d10_6ac; // 0x8a1d10
-extern double g_8a1e28_6ac; // 0x8a1e28
-extern double g_8a1ef0_6ac; // 0x8a1ef0
-extern float g_8a1f30_6ac; // 0x8a1f30
-extern double g_8a1fc0_6ac; // 0x8a1fc0
-extern double g_8a23f8_6ac; // 0x8a23f8
-extern float g_8a3ed4_6ac; // 0x8a3ed4
-extern double g_8a8cc8_6ac; // 0x8a8cc8
-extern float g_948e04_6ac; // 0x948e04
-extern float g_948e08_6ac; // 0x948e08
-extern float g_948e10_6ac; // 0x948e10
-extern float g_948e14_6ac; // 0x948e14
-extern float g_948e18_6ac; // 0x948e18
-extern float g_949068_6ac; // 0x949068
-extern float g_94906c_6ac; // 0x94906c
-extern float g_ca66b4_6ac; // 0xca66b4
-CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
+extern float g_8a1fa0_6ac;                                // 0x8a1fa0
+extern double g_8a1d10_6ac;                               // 0x8a1d10
+extern double g_8a1e28_6ac;                               // 0x8a1e28
+extern double g_8a1ef0_6ac;                               // 0x8a1ef0
+extern float g_8a1f30_6ac;                                // 0x8a1f30
+extern double g_8a1fc0_6ac;                               // 0x8a1fc0
+extern double g_8a23f8_6ac;                               // 0x8a23f8
+extern float g_8a3ed4_6ac;                                // 0x8a3ed4
+extern double g_8a8cc8_6ac;                               // 0x8a8cc8
+extern float g_948e04_6ac;                                // 0x948e04
+extern float g_948e08_6ac;                                // 0x948e08
+extern float g_948e10_6ac;                                // 0x948e10
+extern float g_948e14_6ac;                                // 0x948e14
+extern float g_948e18_6ac;                                // 0x948e18
+extern float g_949068_6ac;                                // 0x949068
+extern float g_94906c_6ac;                                // 0x94906c
+extern float g_ca66b4_6ac;                                // 0xca66b4
+CEventGroup* GetEventGlobalGroup();                       // 0x4b31c0
 CVector* Func_4102e0(CVector* out, CVector* in, float d); // 0x4102e0
 
 // 0x6acd70
@@ -342,7 +342,7 @@ bool CTaskSimpleJump_6ac::Func_6acd70(void* p) {
         return true;
     }
     if (ped->IsPlayer()) {
-        CVector zero = { 0.0f, 0.0f, 0.0f };
+        CVector zero = {0.0f, 0.0f, 0.0f};
         CEventSoundQuiet_6ac ev;
         ev.Func_5fc2f0(p, g_8a1fa0_6ac, -1, &zero);
         GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
@@ -363,7 +363,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
     CTaskSimpleClimb_6ac* climb = (CTaskSimpleClimb_6ac*)this;
 
     if (self[8] != 0) {
-        if (*(void**)(pedBytes + 0x128) == (((void *)this->field_24))) {
+        if (*(void**)(pedBytes + 0x128) == (((void*)this->field_24))) {
             *(void**)(pedBytes + 0x128) = 0;
         }
         return true;
@@ -428,24 +428,24 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         float offHoriz = 0.0f;
         float offZ = 0.0f;
         switch (state) {
-        case 1:
-        case 2:
-            offHoriz = g_948e04_6ac;
-            offZ = g_948e08_6ac;
-            break;
-        case 3:
-        case 5:
-            offHoriz = g_948e0c_6ac;
-            offZ = g_ca66b0_6ac;
-            break;
-        case 4:
-            offHoriz = g_948e10_6ac;
-            offZ = g_948e14_6ac;
-            break;
-        case 6:
-            offHoriz = g_948e18_6ac;
-            offZ = g_ca66b4_6ac;
-            break;
+            case 1:
+            case 2:
+                offHoriz = g_948e04_6ac;
+                offZ = g_948e08_6ac;
+                break;
+            case 3:
+            case 5:
+                offHoriz = g_948e0c_6ac;
+                offZ = g_ca66b0_6ac;
+                break;
+            case 4:
+                offHoriz = g_948e10_6ac;
+                offZ = g_948e14_6ac;
+                break;
+            case 6:
+                offHoriz = g_948e18_6ac;
+                offZ = g_ca66b4_6ac;
+                break;
         }
 
         CVector targetPos = climbPos;
@@ -460,7 +460,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         diff.z = targetPos.z - pedPos->z;
         float distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
 
-        CVector targetVel = { 0.0f, 0.0f, 0.0f };
+        CVector targetVel = {0.0f, 0.0f, 0.0f};
         if ((target->m_flags & 4) == 0 &&
             (target->m_flags & 0x40000) == 0) {
             unsigned char tt = target->m_type & 7;
@@ -549,14 +549,14 @@ check_finish:
             ped->moveSpeed.z = m->up.z * g_8a1e28_6ac - g_8a1ef0_6ac;
         }
         if (ped->IsPlayer()) {
-            CVector zero = { 0.0f, 0.0f, 0.0f };
+            CVector zero = {0.0f, 0.0f, 0.0f};
             CEventSoundQuiet ev(p, g_8a1f30_6ac, -1, &zero);
             GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
         }
         if (anim) {
             anim->field_1c = g_8a3ed4_6ac;
         }
-        if (*(void**)(pedBytes + 0x128) == (((void *)this->field_24))) {
+        if (*(void**)(pedBytes + 0x128) == (((void*)this->field_24))) {
             *(void**)(pedBytes + 0x128) = 0;
         }
         return true;
@@ -570,42 +570,42 @@ check_finish:
     if (anim && anim->field_18 == 1.0f) {
         bool advance = false;
         switch (anim->field_2c) {
-        case 0x80: {
-            float tNext = anim->field_28 + anim->field_20;
-            float dur = anim->field_14->field_10;
-            if (dur <= tNext) {
-                if (!self[0xb] && (!pad || !pad->Func_551180())) {
-                    climb->Func_6a99f0(p);
-                } else {
-                    self[0xd]++;
-                    self[9] = 1;
-                    climb->Func_6a99f0(p);
+            case 0x80: {
+                float tNext = anim->field_28 + anim->field_20;
+                float dur = anim->field_14->field_10;
+                if (dur <= tNext) {
+                    if (!self[0xb] && (!pad || !pad->Func_551180())) {
+                        climb->Func_6a99f0(p);
+                    } else {
+                        self[0xd]++;
+                        self[9] = 1;
+                        climb->Func_6a99f0(p);
+                    }
                 }
+                break;
             }
-            break;
-        }
-        case 0x81:
-            if (self[0xb] || !pad || pad->Func_551180())
-                advance = true;
-            break;
-        case 0x82:
-        case 0x83:
-            if (anim->field_14->field_10 == anim->field_20)
-                advance = true;
-            break;
-        case 0x85: {
-            float tNext = anim->field_28 + anim->field_20;
-            float dur = anim->field_14->field_10;
-            if (dur <= tNext)
-                advance = true;
-            break;
-        }
-        default:
-            if (anim->field_14->field_10 == anim->field_20) {
-                if ((pad && pad->Func_5511a0()) || self[0xb])
+            case 0x81:
+                if (self[0xb] || !pad || pad->Func_551180())
                     advance = true;
+                break;
+            case 0x82:
+            case 0x83:
+                if (anim->field_14->field_10 == anim->field_20)
+                    advance = true;
+                break;
+            case 0x85: {
+                float tNext = anim->field_28 + anim->field_20;
+                float dur = anim->field_14->field_10;
+                if (dur <= tNext)
+                    advance = true;
+                break;
             }
-            break;
+            default:
+                if (anim->field_14->field_10 == anim->field_20) {
+                    if ((pad && pad->Func_5511a0()) || self[0xb])
+                        advance = true;
+                }
+                break;
         }
         if (advance) {
             self[0xd]++;

@@ -48,23 +48,23 @@ CColModel_41a gColModel_ca505c; // 0xca505c
 #include "BaseModelInfo.h"
 extern float g_8a251c; // 0x8a251c
 
-extern unsigned gTimeMs; // 0xc0fd74
-extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
+extern unsigned gTimeMs;          // 0xc0fd74
+extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
-int RandomRange(int lo, int hi); // 0x407320
+int RandomRange(int lo, int hi);  // 0x407320
 // melee combos: 0x88 each, the anim group at +0x0 (unit_5d7270.cpp)
-extern int gMeleeCombos_ca4908[13][0x22]; // 0xca4908
-void UseGunAnimFinishCB_63efa0(void* assoc, void* task); // 0x63efa0
-bool Func_63dd30(CPed* ped, CReferenced* target); // 0x63dd30
-char* FindPlayerPed(int player); // 0x560ee0 the player's ped (-1: the current player)
-CWanted* FindPlayerWanted(int player); // 0x560f00
-int Func_675820(CVehicle* veh, CPed* ped); // 0x675820 the ped's door
-bool Func_676ba0(void* veh, int door, int a); // 0x676ba0
-bool Func_6755e0(void* veh); // 0x6755e0
-void Func_687090(CPed* ped, CPed* target); // 0x687090
+extern int gMeleeCombos_ca4908[13][0x22];                                                                // 0xca4908
+void UseGunAnimFinishCB_63efa0(void* assoc, void* task);                                                 // 0x63efa0
+bool Func_63dd30(CPed* ped, CReferenced* target);                                                        // 0x63dd30
+char* FindPlayerPed(int player);                                                                         // 0x560ee0 the player's ped (-1: the current player)
+CWanted* FindPlayerWanted(int player);                                                                   // 0x560f00
+int Func_675820(CVehicle* veh, CPed* ped);                                                               // 0x675820 the ped's door
+bool Func_676ba0(void* veh, int door, int a);                                                            // 0x676ba0
+bool Func_6755e0(void* veh);                                                                             // 0x6755e0
+void Func_687090(CPed* ped, CPed* target);                                                               // 0x687090
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
-extern int g_8b89c4; // 0x8b89c4 (20000) the armed kill's stand-still time
-extern int g_94674c; // 0x94674c (2000) the gun control's burst interval (ms)
+extern int g_8b89c4;                                                                                     // 0x8b89c4 (20000) the armed kill's stand-still time
+extern int g_94674c;                                                                                     // 0x94674c (2000) the gun control's burst interval (ms)
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -83,69 +83,71 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
         field_2c = 0;
     }
     switch (field_f) {
-    case 1: case 2: case 3: {
-        if (field_f == 1) {
-            bool ready;
-            if (field_14 == 0.0f && field_18 == 0.0f)
-                ready = !duck || !((CTaskSimpleDuck*)duck)->Func_63bc20();
-            else if (!(info->flags & 0x20))
-                ready = false;
-            else
-                ready = !duck || !((CTaskSimpleDuck*)duck)->Func_63bc20();
-            if (!ready) {
-                if (field_10 == 2 || field_10 == 3)
-                    field_10 = 1;
+        case 1:
+        case 2:
+        case 3: {
+            if (field_f == 1) {
+                bool ready;
+                if (field_14 == 0.0f && field_18 == 0.0f)
+                    ready = !duck || !((CTaskSimpleDuck*)duck)->Func_63bc20();
+                else if (!(info->flags & 0x20))
+                    ready = false;
+                else
+                    ready = !duck || !((CTaskSimpleDuck*)duck)->Func_63bc20();
+                if (!ready) {
+                    if (field_10 == 2 || field_10 == 3)
+                        field_10 = 1;
+                    return;
+                }
+            } else if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc70()) {
                 return;
             }
-        } else if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc70()) {
-            return;
-        }
-        if (field_f == 3)
-            field_36 = field_34;
-        int id = ((ped->field_46c & 0x4000000) && (info->flags & 0x2000)) ? 0xe1 : 0xe0;
-        field_2c = Func_4de870(ped->m_rwObject, info->animGroup, id, 8.0f);
-        if (field_10 == 4 && (info->flags & 0x4000)) {
-            field_2c->Func_4d8c70(info->Func_625970((ped->field_46c >> 26) & 1));
-            field_2c->field_2e &= 0xfffe;
-        }
-        field_2c->Func_4d8e10((intptr_t)UseGunAnimFinishCB_63efa0, (intptr_t)this);
-        break;
-    }
-    case 4: {
-        if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc70())
-            return;
-        if (field_10 != 4)
-            field_36 = (info->flags & 0x800) ? 2 : 1;
-        if (field_36 > 0) {
-            int id = ((ped->field_46c & 0x4000000) && (info->flags & 0x2000)) ? 0xe3 : 0xe2;
+            if (field_f == 3)
+                field_36 = field_34;
+            int id = ((ped->field_46c & 0x4000000) && (info->flags & 0x2000)) ? 0xe1 : 0xe0;
             field_2c = Func_4de870(ped->m_rwObject, info->animGroup, id, 8.0f);
-            field_2c->Func_4d8d90(0.0f);
+            if (field_10 == 4 && (info->flags & 0x4000)) {
+                field_2c->Func_4d8c70(info->Func_625970((ped->field_46c >> 26) & 1));
+                field_2c->field_2e &= 0xfffe;
+            }
             field_2c->Func_4d8e10((intptr_t)UseGunAnimFinishCB_63efa0, (intptr_t)this);
-            field_36--;
-        } else {
-            field_f = 0;
+            break;
         }
-        break;
-    }
-    case 5:
-        if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc20())
-            return;
-        field_2c = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[12][0], ((ped->field_46c >> 26) & 1) | 0xd6, 8.0f);
-        field_2c->Func_4d8e10((intptr_t)UseGunAnimFinishCB_63efa0, (intptr_t)this);
-        break;
-    case 0: case 6:
-        Func_63e4a0(ped, 4.0f);
-        field_8 = 1;
-        break;
-    case 7:
-        Func_63e4a0(ped, 8.0f);
-        field_8 = 1;
-        break;
+        case 4: {
+            if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc70())
+                return;
+            if (field_10 != 4)
+                field_36 = (info->flags & 0x800) ? 2 : 1;
+            if (field_36 > 0) {
+                int id = ((ped->field_46c & 0x4000000) && (info->flags & 0x2000)) ? 0xe3 : 0xe2;
+                field_2c = Func_4de870(ped->m_rwObject, info->animGroup, id, 8.0f);
+                field_2c->Func_4d8d90(0.0f);
+                field_2c->Func_4d8e10((intptr_t)UseGunAnimFinishCB_63efa0, (intptr_t)this);
+                field_36--;
+            } else {
+                field_f = 0;
+            }
+            break;
+        }
+        case 5:
+            if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc20())
+                return;
+            field_2c = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[12][0], ((ped->field_46c >> 26) & 1) | 0xd6, 8.0f);
+            field_2c->Func_4d8e10((intptr_t)UseGunAnimFinishCB_63efa0, (intptr_t)this);
+            break;
+        case 0:
+        case 6:
+            Func_63e4a0(ped, 4.0f);
+            field_8 = 1;
+            break;
+        case 7:
+            Func_63e4a0(ped, 8.0f);
+            field_8 = 1;
+            break;
     }
     field_10 = field_f;
     field_f = 0;
 }
-
 
 // 0x6456d0
 bool CTaskSimpleGunControl::ProcessPed(void* p) {
@@ -216,57 +218,58 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
         res = 4;
     } else {
         switch (field_2e) {
-        case 0:
-            res = 1;
-            break;
-        case 1: case 2:
-            if (field_34 == 0) {
-                res = 3;
-            } else {
+            case 0:
                 res = 1;
-                if (field_2e == 1)
-                    flag = true;
-            }
-            break;
-        case 3:
-            if (gTimeMs >= field_34) {
-                field_34 = (unsigned)-1;
-                short clip = info->clipSize;
-                res = 3;
-                field_2c = clip;
-                if (clip > 1 && (unsigned char)ped->field_719 < 100) {
-                    int n = (unsigned char)ped->field_719 * 4 / 30;
-                    if (clip < n)
-                        n = clip;
-                    field_2c = n;
-                    if (field_2c - RandomRange(0, 2) < 1)
-                        field_2c = 1;
-                    else
-                        field_2c = field_2c - RandomRange(0, 2);
+                break;
+            case 1:
+            case 2:
+                if (field_34 == 0) {
+                    res = 3;
+                } else {
+                    res = 1;
+                    if (field_2e == 1)
+                        flag = true;
                 }
-                if (ug)
-                    ug->field_34 = field_2c;
-            } else {
-                if (field_34 == (unsigned)-1 && ug && ug->field_10 != 3)
-                    field_34 = 0;
-                res = 1;
-            }
-            break;
-        case 4:
-            if (ug && ug->field_10 == 4) {
-                res = 6;
-                field_2e = 6;
-            } else {
+                break;
+            case 3:
+                if (gTimeMs >= field_34) {
+                    field_34 = (unsigned)-1;
+                    short clip = info->clipSize;
+                    res = 3;
+                    field_2c = clip;
+                    if (clip > 1 && (unsigned char)ped->field_719 < 100) {
+                        int n = (unsigned char)ped->field_719 * 4 / 30;
+                        if (clip < n)
+                            n = clip;
+                        field_2c = n;
+                        if (field_2c - RandomRange(0, 2) < 1)
+                            field_2c = 1;
+                        else
+                            field_2c = field_2c - RandomRange(0, 2);
+                    }
+                    if (ug)
+                        ug->field_34 = field_2c;
+                } else {
+                    if (field_34 == (unsigned)-1 && ug && ug->field_10 != 3)
+                        field_34 = 0;
+                    res = 1;
+                }
+                break;
+            case 4:
+                if (ug && ug->field_10 == 4) {
+                    res = 6;
+                    field_2e = 6;
+                } else {
+                    res = 3;
+                }
+                break;
+            case 5:
                 res = 3;
-            }
-            break;
-        case 5:
-            res = 3;
-            break;
-        case 6:
-            res = 6;
-            flag = true;
-            break;
+                break;
+            case 6:
+                res = 6;
+                flag = true;
+                break;
         }
     }
     if (field_28 > -1) {
@@ -346,7 +349,6 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
     return false;
 }
 
-
 void ThrowAnimFinishCB_63f4b0(void* assoc, void* task); // 0x63f4b0
 
 // 0x645ee0
@@ -388,17 +390,12 @@ void CTaskSimpleThrowProjectile::Func_645ee0(CPed* ped) {
     field_c->Func_4d8e10((intptr_t)ThrowAnimFinishCB_63f4b0, (intptr_t)this);
 }
 
-
-
 // emits the out-of-line copy of CTaskSimpleBeHitWhileMoving's inline ctor, which pulls in its vtable and deleting dtor for 0x6461a0
 #pragma inline_depth(0)
 CTask* gta_emit_BeHitWhileMoving(int a, int b) { return new CTaskSimpleBeHitWhileMoving(a, b); }
 #pragma inline_depth()
 
 // 0x6461a0 target: ??_GCTaskSimpleBeHitWhileMoving@@UAEPAXI@Z
-
-
-
 
 CPad* GetPad(int i); // 0x550530
 
@@ -408,13 +405,11 @@ void* CTaskComplexReactToAttack::CreateFirstSubTask(void* p) {
     field_c = 0;
     if (ped->IsPlayer() && field_10 > 9) {
         CPad* pad = GetPad(0);
-        if (pad->field_10e == 0
-            && (pad->Func_5510a0() || pad->field_0 || pad->field_2 || pad->field_10 || pad->field_12 || pad->field_14 || pad->field_16))
+        if (pad->field_10e == 0 && (pad->Func_5510a0() || pad->field_0 || pad->field_2 || pad->field_10 || pad->field_12 || pad->field_14 || pad->field_16))
             return new CTaskSimpleNone;
     }
     if (field_20 == 3) {
-        if ((ped->field_470 & 0x4000000)
-            && (field_10 == 0x1b || field_10 == 0x19 || (field_10 == 0x18 && !ped->IsPlayer()))) {
+        if ((ped->field_470 & 0x4000000) && (field_10 == 0x1b || field_10 == 0x19 || (field_10 == 0x18 && !ped->IsPlayer()))) {
             CVector* his = EntityPos(field_14);
             CVector* mine = EntityPos(ped);
             CVector2D d;
@@ -435,7 +430,6 @@ void* CTaskComplexReactToAttack::CreateFirstSubTask(void* p) {
     return Func_640a40(0x3f0);
 }
 
-
 // 0x646700
 bool CTaskComplexKillPedOnFoot::MakeAbortable(void* p, int prio, void* e) {
     ((CPed*)p)->field_474 &= 0xffbfffff;
@@ -448,60 +442,59 @@ bool CTaskComplexKillPedOnFoot::MakeAbortable(void* p, int prio, void* e) {
 CTask* CTaskComplexKillPedOnFoot::Func_646740(int type, CPed* ped) {
     CTask* t;
     switch (type) {
-    case 0xca: {
-        CTaskSimpleStandStill still(0, 0, 0, 8.0f);
-        still.ProcessPed(ped);
-        if ((field_c & 0x20) && (field_c & 0x40))
-            t = new CTaskSimplePause(10000);
-        else
-            t = new CTaskSimplePause(2000);
-        return t;
-    }
-    case 0xc8:
-        return new CTaskSimpleNone;
-    case 0xcb:
-        return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
-    case 0x2bf:
-        t = new CTaskComplexDragPedFromCar(field_10, 0);
-        field_2c = gTimeMs;
-        field_30 = 2000;
-        field_34 = 1;
-        return t;
-    case 0x2c0:
-        return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 1);
-    case 0x2cf:
-        return new CTaskSimpleCarDriveTimed((CReferenced*)ped->field_58c, 2000);
-    case 0x3e9:
-        t = new CTaskComplexKillPedOnFootMelee(field_10);
-        field_2c = gTimeMs;
-        field_30 = 2000;
-        field_34 = 1;
-        return t;
-    case 0x3ea: {
-        CTaskComplexKillPedOnFootArmed* a = new CTaskComplexKillPedOnFootArmed(field_10, field_14, field_18, field_1c, field_20);
-        a->field_35 = (field_c >> 4) & 1; // sic: also when the allocation failed
-        field_c &= 0xef;
-        field_2c = gTimeMs;
-        field_30 = 2000;
-        field_34 = 1;
-        return a;
-    }
-    case 0x3eb:
-        return new CTaskComplexDestroyCar((CReferenced*)((CPed*)field_10)->field_58c, 0, 0, 0);
-    case 0x4ba: {
-        CPed* target = (CPed*)field_10;
-        if ((char*)target == FindPlayerPed(0)) {
-            ped->Say(0x103, 0, 1.0f, 0, 0, 0);
-        } else if (!FindPedGroupOf(target)
-                   || (char*)FindPedGroupOf((CPed*)field_10)->membership.GetLeader() != FindPlayerPed(0)) {
-            ped->Say(0x102, 0, 1.0f, 0, 0, 0);
+        case 0xca: {
+            CTaskSimpleStandStill still(0, 0, 0, 8.0f);
+            still.ProcessPed(ped);
+            if ((field_c & 0x20) && (field_c & 0x40))
+                t = new CTaskSimplePause(10000);
+            else
+                t = new CTaskSimplePause(2000);
+            return t;
         }
-        int time = RandomRange(0, 1500);
-        return new CTaskComplexSignalAtPed(field_10, time, 1);
-    }
-    case 0x516:
-        ped->field_474 &= 0xffbfffff;
-        return 0;
+        case 0xc8:
+            return new CTaskSimpleNone;
+        case 0xcb:
+            return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
+        case 0x2bf:
+            t = new CTaskComplexDragPedFromCar(field_10, 0);
+            field_2c = gTimeMs;
+            field_30 = 2000;
+            field_34 = 1;
+            return t;
+        case 0x2c0:
+            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 1);
+        case 0x2cf:
+            return new CTaskSimpleCarDriveTimed((CReferenced*)ped->field_58c, 2000);
+        case 0x3e9:
+            t = new CTaskComplexKillPedOnFootMelee(field_10);
+            field_2c = gTimeMs;
+            field_30 = 2000;
+            field_34 = 1;
+            return t;
+        case 0x3ea: {
+            CTaskComplexKillPedOnFootArmed* a = new CTaskComplexKillPedOnFootArmed(field_10, field_14, field_18, field_1c, field_20);
+            a->field_35 = (field_c >> 4) & 1; // sic: also when the allocation failed
+            field_c &= 0xef;
+            field_2c = gTimeMs;
+            field_30 = 2000;
+            field_34 = 1;
+            return a;
+        }
+        case 0x3eb:
+            return new CTaskComplexDestroyCar((CReferenced*)((CPed*)field_10)->field_58c, 0, 0, 0);
+        case 0x4ba: {
+            CPed* target = (CPed*)field_10;
+            if ((char*)target == FindPlayerPed(0)) {
+                ped->Say(0x103, 0, 1.0f, 0, 0, 0);
+            } else if (!FindPedGroupOf(target) || (char*)FindPedGroupOf((CPed*)field_10)->membership.GetLeader() != FindPlayerPed(0)) {
+                ped->Say(0x102, 0, 1.0f, 0, 0, 0);
+            }
+            int time = RandomRange(0, 1500);
+            return new CTaskComplexSignalAtPed(field_10, time, 1);
+        }
+        case 0x516:
+            ped->field_474 &= 0xffbfffff;
+            return 0;
     }
     return 0;
 }
@@ -549,9 +542,7 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(void* p) {
                 }
             } else if (target->IsPlayer()) {
                 CWanted* w = ((CPed*)field_10)->m_playerData ? *(CWanted**)((CPed*)field_10)->m_playerData : 0;
-                if (((w->field_1e & 4)
-                     || (ped->m_pedType == 6 && *(char*)&ped->field_79c && FindPlayerWanted(-1)->field_1c == 0))
-                    && m_pSubTask->GetTaskType() != 0xca) {
+                if (((w->field_1e & 4) || (ped->m_pedType == 6 && *(char*)&ped->field_79c && FindPlayerWanted(-1)->field_1c == 0)) && m_pSubTask->GetTaskType() != 0xca) {
                     next = 0xca;
                     if (field_c & 0x20) {
                         CPed* t2 = (CPed*)field_10;
@@ -564,142 +555,141 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(void* p) {
             }
         }
         switch (m_pSubTask->GetTaskType()) {
-        case 0x3e9: {
-            ((CTaskComplexKillPedOnFootMelee*)m_pSubTask)->field_30 = field_c & 1;
-            if (!ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
-                next = 0x3ea;
-                break;
-            }
-            CPed* t = (CPed*)field_10;
-            bool inVeh = (t->field_46c >> 8) & 1;
-            CVehicle* veh = (CVehicle*)t->field_58c;
-            if (inVeh && (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3)) {
-                next = 0x3eb;
-                break;
-            }
-            if (inVeh && veh && veh->m_nVehicleType != 5 && !(ped->field_46c & 0x200000) && veh->Func_70bec0(ped)) {
-                bool open = Func_676ba0((void*)t->field_58c, Func_675820((CVehicle*)t->field_58c, t), 0);
-                field_c ^= ((open << 2) ^ field_c) & 4;
-                next = (field_c & 4) ? 0x2bf : 0x3eb;
-            }
-            break;
-        }
-        case 0x2bf: {
-            CPed* t = (CPed*)field_10;
-            if (!HoldsVehicle(t))
-                break;
-            CVehicle* veh = (CVehicle*)t->field_58c;
-            CVector2D v;
-            v.x = veh->m_moveSpeed[0];
-            v.y = veh->m_moveSpeed[1];
-            if (v.Magnitude() > 0.10000000149011612) {
-                next = 0x3eb;
-                break;
-            }
-            if (((CTimer*)&field_2c)->IsOutOfTime() && ((CPed*)field_10)->field_58c) {
-                t = (CPed*)field_10;
-                veh = (CVehicle*)t->field_58c;
-                if (veh->Func_70bc60(t) || veh->Func_70bcd0(t)) {
+            case 0x3e9: {
+                ((CTaskComplexKillPedOnFootMelee*)m_pSubTask)->field_30 = field_c & 1;
+                if (!ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
+                    next = 0x3ea;
+                    break;
+                }
+                CPed* t = (CPed*)field_10;
+                bool inVeh = (t->field_46c >> 8) & 1;
+                CVehicle* veh = (CVehicle*)t->field_58c;
+                if (inVeh && (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3)) {
+                    next = 0x3eb;
+                    break;
+                }
+                if (inVeh && veh && veh->m_nVehicleType != 5 && !(ped->field_46c & 0x200000) && veh->Func_70bec0(ped)) {
                     bool open = Func_676ba0((void*)t->field_58c, Func_675820((CVehicle*)t->field_58c, t), 0);
                     field_c ^= ((open << 2) ^ field_c) & 4;
-                    if (!(field_c & 4))
-                        next = 0x3eb;
-                    field_2c = gTimeMs;
-                    field_30 = 2000;
-                    field_34 = 1;
+                    next = (field_c & 4) ? 0x2bf : 0x3eb;
                 }
+                break;
             }
-            break;
-        }
-        case 0x3ea: {
-            ((CTaskComplexKillPedOnFootArmed*)m_pSubTask)->field_33 = field_c & 1;
-            if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0() && !ped->IsPlayer()) {
-                next = 0x3e9;
-            } else if (ped->m_weapons[ped->m_currentWeaponSlot].total == 0 && !ped->IsPlayer()) {
-                int i;
-                for (i = 0; i < 13; i++) {
-                    if (ped->m_weapons[i].total > 0) {
-                        ped->SetCurrentWeaponSlot(i);
-                        break;
+            case 0x2bf: {
+                CPed* t = (CPed*)field_10;
+                if (!HoldsVehicle(t))
+                    break;
+                CVehicle* veh = (CVehicle*)t->field_58c;
+                CVector2D v;
+                v.x = veh->m_moveSpeed[0];
+                v.y = veh->m_moveSpeed[1];
+                if (v.Magnitude() > 0.10000000149011612) {
+                    next = 0x3eb;
+                    break;
+                }
+                if (((CTimer*)&field_2c)->IsOutOfTime() && ((CPed*)field_10)->field_58c) {
+                    t = (CPed*)field_10;
+                    veh = (CVehicle*)t->field_58c;
+                    if (veh->Func_70bc60(t) || veh->Func_70bcd0(t)) {
+                        bool open = Func_676ba0((void*)t->field_58c, Func_675820((CVehicle*)t->field_58c, t), 0);
+                        field_c ^= ((open << 2) ^ field_c) & 4;
+                        if (!(field_c & 4))
+                            next = 0x3eb;
+                        field_2c = gTimeMs;
+                        field_30 = 2000;
+                        field_34 = 1;
                     }
                 }
-                if (i == 13) {
-                    ped->SetCurrentWeapon(0);
+                break;
+            }
+            case 0x3ea: {
+                ((CTaskComplexKillPedOnFootArmed*)m_pSubTask)->field_33 = field_c & 1;
+                if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0() && !ped->IsPlayer()) {
                     next = 0x3e9;
+                } else if (ped->m_weapons[ped->m_currentWeaponSlot].total == 0 && !ped->IsPlayer()) {
+                    int i;
+                    for (i = 0; i < 13; i++) {
+                        if (ped->m_weapons[i].total > 0) {
+                            ped->SetCurrentWeaponSlot(i);
+                            break;
+                        }
+                    }
+                    if (i == 13) {
+                        ped->SetCurrentWeapon(0);
+                        next = 0x3e9;
+                    }
                 }
-            }
-            CPed* t = (CPed*)field_10;
-            if (!HoldsVehicle(t))
-                break;
-            CVehicle* veh = (CVehicle*)((CPed*)field_10)->field_58c;
-            CVector2D v;
-            v.x = veh->m_moveSpeed[0];
-            v.y = veh->m_moveSpeed[1];
-            if (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3) {
-                next = 0x3eb;
-                break;
-            }
-            if (veh->m_nVehicleType == 9 || veh->m_nVehicleType == 5 || (ped->field_46c & 0x200000))
-                break;
-            if (!(v.Magnitude() <= 0.10000000149011612) || !veh->Func_70bec0(ped))
-                break;
-            t = (CPed*)field_10;
-            {
-                bool open = Func_676ba0((void*)t->field_58c, Func_675820((CVehicle*)t->field_58c, t), 0);
-                field_c ^= ((open << 2) ^ field_c) & 4;
-            }
-            next = (field_c & 4) ? 0x2bf : 0x3eb;
-            break;
-        }
-        case 0x3eb: {
-            CPed* t = (CPed*)field_10;
-            if (!(t->field_46c & 0x100)) {
-                next = ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0() ? 0x3e9 : 0x3ea;
+                CPed* t = (CPed*)field_10;
+                if (!HoldsVehicle(t))
+                    break;
+                CVehicle* veh = (CVehicle*)((CPed*)field_10)->field_58c;
+                CVector2D v;
+                v.x = veh->m_moveSpeed[0];
+                v.y = veh->m_moveSpeed[1];
+                if (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3) {
+                    next = 0x3eb;
+                    break;
+                }
+                if (veh->m_nVehicleType == 9 || veh->m_nVehicleType == 5 || (ped->field_46c & 0x200000))
+                    break;
+                if (!(v.Magnitude() <= 0.10000000149011612) || !veh->Func_70bec0(ped))
+                    break;
+                t = (CPed*)field_10;
+                {
+                    bool open = Func_676ba0((void*)t->field_58c, Func_675820((CVehicle*)t->field_58c, t), 0);
+                    field_c ^= ((open << 2) ^ field_c) & 4;
+                }
+                next = (field_c & 4) ? 0x2bf : 0x3eb;
                 break;
             }
-            CVehicle* veh = (CVehicle*)t->field_58c;
-            if (veh && !Func_6755e0(veh)) {
-                next = 0x4ba;
+            case 0x3eb: {
+                CPed* t = (CPed*)field_10;
+                if (!(t->field_46c & 0x100)) {
+                    next = ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0() ? 0x3e9 : 0x3ea;
+                    break;
+                }
+                CVehicle* veh = (CVehicle*)t->field_58c;
+                if (veh && !Func_6755e0(veh)) {
+                    next = 0x4ba;
+                    break;
+                }
+                if (((CPed*)field_10)->field_46c & 0x20000000)
+                    break;
+                veh = (CVehicle*)((CPed*)field_10)->field_58c;
+                CVector2D v;
+                v.x = veh->m_moveSpeed[0];
+                v.y = veh->m_moveSpeed[1];
+                if (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3 || veh->m_nVehicleType == 9 || veh->m_nVehicleType == 5)
+                    break;
+                if (ped->field_46c & 0x200000)
+                    break;
+                if (!(v.Magnitude() <= 0.10000000149011612) || !veh->Func_70bec0(ped))
+                    break;
+                if (field_c & 4) {
+                    next = 0x2bf;
+                    break;
+                }
+                if (!((CTimer*)&field_2c)->IsOutOfTime())
+                    break;
+                t = (CPed*)field_10;
+                {
+                    bool open = Func_676ba0((void*)t->field_58c, Func_675820((CVehicle*)t->field_58c, t), 0);
+                    field_c ^= ((open << 2) ^ field_c) & 4;
+                }
+                if (field_c & 4)
+                    next = 0x2bf;
+                field_2c = gTimeMs;
+                field_30 = 2000;
+                field_34 = 1;
                 break;
             }
-            if (((CPed*)field_10)->field_46c & 0x20000000)
-                break;
-            veh = (CVehicle*)((CPed*)field_10)->field_58c;
-            CVector2D v;
-            v.x = veh->m_moveSpeed[0];
-            v.y = veh->m_moveSpeed[1];
-            if (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3 || veh->m_nVehicleType == 9 || veh->m_nVehicleType == 5)
-                break;
-            if (ped->field_46c & 0x200000)
-                break;
-            if (!(v.Magnitude() <= 0.10000000149011612) || !veh->Func_70bec0(ped))
-                break;
-            if (field_c & 4) {
-                next = 0x2bf;
-                break;
-            }
-            if (!((CTimer*)&field_2c)->IsOutOfTime())
-                break;
-            t = (CPed*)field_10;
-            {
-                bool open = Func_676ba0((void*)t->field_58c, Func_675820((CVehicle*)t->field_58c, t), 0);
-                field_c ^= ((open << 2) ^ field_c) & 4;
-            }
-            if (field_c & 4)
-                next = 0x2bf;
-            field_2c = gTimeMs;
-            field_30 = 2000;
-            field_34 = 1;
-            break;
-        }
         }
     done:
         field_c &= 0xfe;
     }
 check:
     target = (CPed*)field_10;
-    if (target && target->field_584 && ped->field_584
-        && ((char*)target->field_584)[0x2f] != ((char*)ped->field_584)[0x2f]) {
+    if (target && target->field_584 && ped->field_584 && ((char*)target->field_584)[0x2f] != ((char*)ped->field_584)[0x2f]) {
         CEventAreaCodes ev(target);
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
     }
@@ -710,39 +700,37 @@ check:
     return m_pSubTask;
 }
 
-
-
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CTaskComplexSeekEntityStandard;
 
 // 0x647560
 CTask* CTaskComplexKillPedOnFootMelee::Func_647560(int type, CPed* ped) {
     switch (type) {
-    case 0xf4: {
-        field_34 = -1;
-        CTaskComplexSequence* seq = new CTaskComplexSequence;
-        seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_c, 0.5f, 0.2f));
-        seq->AddTask(new CTaskSimpleShakeFist);
-        return seq;
-    }
-    case 0xcb:
-        field_34 = -1;
-        return new CTaskSimpleStandStill(2000, 0, 0, 8.0f);
-    case 0xca: {
-        CTaskSimpleStandStill still(0, 0, 0, 8.0f);
-        still.ProcessPed(ped);
-        if (field_34 == -1)
-            field_34 = gTimeMs;
-        return new CTaskSimplePause(100);
-    }
-    case 0x38b:
-        field_34 = -1;
-        return new CTaskComplexSeekEntityStandard((CEntity*)field_c, 50000, 1000, 1.0f, 2.0f, 2.0f, 1, 1);
-    case 0x3fb:
-        field_34 = -1;
-        return new CTaskSimpleFightingControl(field_c, field_24, field_20);
-    case 0x516:
-        field_34 = -1;
-        return 0;
+        case 0xf4: {
+            field_34 = -1;
+            CTaskComplexSequence* seq = new CTaskComplexSequence;
+            seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_c, 0.5f, 0.2f));
+            seq->AddTask(new CTaskSimpleShakeFist);
+            return seq;
+        }
+        case 0xcb:
+            field_34 = -1;
+            return new CTaskSimpleStandStill(2000, 0, 0, 8.0f);
+        case 0xca: {
+            CTaskSimpleStandStill still(0, 0, 0, 8.0f);
+            still.ProcessPed(ped);
+            if (field_34 == -1)
+                field_34 = gTimeMs;
+            return new CTaskSimplePause(100);
+        }
+        case 0x38b:
+            field_34 = -1;
+            return new CTaskComplexSeekEntityStandard((CEntity*)field_c, 50000, 1000, 1.0f, 2.0f, 2.0f, 1, 1);
+        case 0x3fb:
+            field_34 = -1;
+            return new CTaskSimpleFightingControl(field_c, field_24, field_20);
+        case 0x516:
+            field_34 = -1;
+            return 0;
     }
     return 0;
 }
@@ -758,42 +746,44 @@ void* CTaskComplexKillPedOnFootMelee::ControlSubTask(void* p) {
     if (!target || !(0.0f < target->field_540))
         return 0;
     switch (m_pSubTask->GetTaskType()) {
-    case 0xcb: case 0xf4:
-        if (((CPed*)field_c)->m_physicalFlags & 0x100)
+        case 0xcb:
+        case 0xf4:
+            if (((CPed*)field_c)->m_physicalFlags & 0x100)
+                return sub;
+            if (m_pSubTask->MakeAbortable(ped, 1, 0))
+                return Func_647560(0x3fb, ped);
             return sub;
-        if (m_pSubTask->MakeAbortable(ped, 1, 0))
-            return Func_647560(0x3fb, ped);
-        return sub;
-    case 0xca: case 0x38b: {
-        if (((CPed*)field_c)->m_physicalFlags & 0x100)
-            break;
-        Func_640ff0(ped);
-        CVector* mine = EntityPos(ped);
-        CVector d;
-        d.x = field_10.x - mine->x;
-        d.y = field_10.y - mine->y;
-        d.z = field_10.z - mine->z;
-        double r = field_1c;
-        if (r * r > d.MagnitudeSqr() && m_pSubTask->MakeAbortable(ped, 1, 0))
-            return Func_647560(0x3fb, ped);
-        return sub;
-    }
-    case 0x3fb: {
-        if (((CPed*)field_c)->m_physicalFlags & 0x100)
-            break;
-        Func_640ff0(ped);
-        CVector* mine = EntityPos(ped);
-        CVector d;
-        d.x = field_10.x - mine->x;
-        d.y = field_10.y - mine->y;
-        d.z = field_10.z - mine->z;
-        double r = field_20;
-        if (!(r * r >= d.MagnitudeSqr()) && m_pSubTask->MakeAbortable(ped, 1, 0))
-            return Func_647560((ped->field_46c & 0x200000) ? 0xca : 0x38b, ped);
-        return sub;
-    }
-    default:
-        return sub;
+        case 0xca:
+        case 0x38b: {
+            if (((CPed*)field_c)->m_physicalFlags & 0x100)
+                break;
+            Func_640ff0(ped);
+            CVector* mine = EntityPos(ped);
+            CVector d;
+            d.x = field_10.x - mine->x;
+            d.y = field_10.y - mine->y;
+            d.z = field_10.z - mine->z;
+            double r = field_1c;
+            if (r * r > d.MagnitudeSqr() && m_pSubTask->MakeAbortable(ped, 1, 0))
+                return Func_647560(0x3fb, ped);
+            return sub;
+        }
+        case 0x3fb: {
+            if (((CPed*)field_c)->m_physicalFlags & 0x100)
+                break;
+            Func_640ff0(ped);
+            CVector* mine = EntityPos(ped);
+            CVector d;
+            d.x = field_10.x - mine->x;
+            d.y = field_10.y - mine->y;
+            d.z = field_10.z - mine->z;
+            double r = field_20;
+            if (!(r * r >= d.MagnitudeSqr()) && m_pSubTask->MakeAbortable(ped, 1, 0))
+                return Func_647560((ped->field_46c & 0x200000) ? 0xca : 0x38b, ped);
+            return sub;
+        }
+        default:
+            return sub;
     }
     // the target is on the move (physical flag 0x100)
     if (m_pSubTask->MakeAbortable(ped, 1, 0))
@@ -801,96 +791,94 @@ void* CTaskComplexKillPedOnFootMelee::ControlSubTask(void* p) {
     return sub;
 }
 
-
 // 0x647ae0
 CTask* CTaskComplexKillPedOnFootArmed::Func_647ae0(int type, CPed* ped) {
     CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
     switch (type) {
-    case 0x19f:
-        return new CTaskSimpleDuck(0, (unsigned short)field_20, -1);
-    case 0xcb:
-        return new CTaskSimpleStandStill(g_8b89c4, 0, 0, 8.0f);
-    case 0xca: {
-        CTaskSimpleStandStill still(0, 0, 0, 8.0f);
-        still.ProcessPed(ped);
-        return new CTaskSimplePause(100);
-    }
-    case 0x38b: {
-        float t = field_58 ? (float)(unsigned)(gTimeMs - field_58) : 0.0f;
-        CTask* task;
-        if (t < 3000.0f) {
-            task = new CTaskComplexSeekEntityStandard((CEntity*)field_c, 50000, 1000, 6.0f, 2.0f, 2.0f, 1, 1);
-        } else if (t > 8000.0) {
-            CVector* mine = EntityPos(ped);
-            CVector* his = EntityPos(field_c);
-            CVector d;
-            d.x = his->x - mine->x;
-            d.y = his->y - mine->y;
-            d.z = 0.0f;
-            d.Normalise();
-            CVector side;
-            side.x = (float)(-d.y * 1.5);
-            side.y = (float)(d.x * 1.5);
-            side.z = (float)(0.0f * 1.5);
-            his = EntityPos(field_c);
-            CVector left;
-            left.x = side.x + his->x;
-            left.y = his->y + side.y;
-            left.z = his->z + side.z;
-            his = EntityPos(field_c);
-            CVector right;
-            right.x = his->x - side.x;
-            right.y = his->y - side.y;
-            right.z = his->z - side.z;
-            if (IsLineOfSightClear(EntityPos(field_c), &left, 1, 1, 0, 0, 1, 0, 0))
-                task = new CTaskComplexGoToPointAndStandStill(6, (int*)&left, 0.5f, 2.0f, 0, 0);
-            else if (IsLineOfSightClear(EntityPos(field_c), &right, 1, 1, 0, 0, 1, 0, 0))
-                task = new CTaskComplexGoToPointAndStandStill(6, (int*)&right, 0.5f, 2.0f, 0, 0);
-            else
-                task = new CTaskComplexSeekEntityStandard((CEntity*)field_c, 50000, 1000, 1.0f, 2.0f, 2.0f, 1, 1);
-        } else {
-            float r = (float)(6.0 - (t - 3000.0) * 5.0 / 5000.0);
-            task = new CTaskComplexSeekEntityStandard((CEntity*)field_c, 50000, 1000, r, 2.0f, 2.0f, 1, 1);
+        case 0x19f:
+            return new CTaskSimpleDuck(0, (unsigned short)field_20, -1);
+        case 0xcb:
+            return new CTaskSimpleStandStill(g_8b89c4, 0, 0, 8.0f);
+        case 0xca: {
+            CTaskSimpleStandStill still(0, 0, 0, 8.0f);
+            still.ProcessPed(ped);
+            return new CTaskSimplePause(100);
         }
-        if (field_c && ((CPed*)field_c)->IsPlayer()) {
-            if (ped->m_pedType == 6) {
-                if (FindPlayerWanted(-1)->field_18 > 1) {
-                    if (ped->Say(0x2b, 0, 1.0f, 0, 0, 0) >= 0)
-                        ((CPed*)field_c)->Say(0x2c, 0xdac, 1.0f, 0, 0, 0);
-                } else if (ped->Say(0xc7, 0, 1.0f, 0, 0, 0) >= 0) {
-                    ((CPed*)field_c)->Say(0x2c, 0xdac, 1.0f, 0, 0, 0);
-                }
-            } else if (FindPedGroupOf(ped)) {
-                ped->Say(0x2b, 0, 1.0f, 0, 0, 0);
+        case 0x38b: {
+            float t = field_58 ? (float)(unsigned)(gTimeMs - field_58) : 0.0f;
+            CTask* task;
+            if (t < 3000.0f) {
+                task = new CTaskComplexSeekEntityStandard((CEntity*)field_c, 50000, 1000, 6.0f, 2.0f, 2.0f, 1, 1);
+            } else if (t > 8000.0) {
+                CVector* mine = EntityPos(ped);
+                CVector* his = EntityPos(field_c);
+                CVector d;
+                d.x = his->x - mine->x;
+                d.y = his->y - mine->y;
+                d.z = 0.0f;
+                d.Normalise();
+                CVector side;
+                side.x = (float)(-d.y * 1.5);
+                side.y = (float)(d.x * 1.5);
+                side.z = (float)(0.0f * 1.5);
+                his = EntityPos(field_c);
+                CVector left;
+                left.x = side.x + his->x;
+                left.y = his->y + side.y;
+                left.z = his->z + side.z;
+                his = EntityPos(field_c);
+                CVector right;
+                right.x = his->x - side.x;
+                right.y = his->y - side.y;
+                right.z = his->z - side.z;
+                if (IsLineOfSightClear(EntityPos(field_c), &left, 1, 1, 0, 0, 1, 0, 0))
+                    task = new CTaskComplexGoToPointAndStandStill(6, (int*)&left, 0.5f, 2.0f, 0, 0);
+                else if (IsLineOfSightClear(EntityPos(field_c), &right, 1, 1, 0, 0, 1, 0, 0))
+                    task = new CTaskComplexGoToPointAndStandStill(6, (int*)&right, 0.5f, 2.0f, 0, 0);
+                else
+                    task = new CTaskComplexSeekEntityStandard((CEntity*)field_c, 50000, 1000, 1.0f, 2.0f, 2.0f, 1, 1);
+            } else {
+                float r = (float)(6.0 - (t - 3000.0) * 5.0 / 5000.0);
+                task = new CTaskComplexSeekEntityStandard((CEntity*)field_c, 50000, 1000, r, 2.0f, 2.0f, 1, 1);
             }
+            if (field_c && ((CPed*)field_c)->IsPlayer()) {
+                if (ped->m_pedType == 6) {
+                    if (FindPlayerWanted(-1)->field_18 > 1) {
+                        if (ped->Say(0x2b, 0, 1.0f, 0, 0, 0) >= 0)
+                            ((CPed*)field_c)->Say(0x2c, 0xdac, 1.0f, 0, 0, 0);
+                    } else if (ped->Say(0xc7, 0, 1.0f, 0, 0, 0) >= 0) {
+                        ((CPed*)field_c)->Say(0x2c, 0xdac, 1.0f, 0, 0, 0);
+                    }
+                } else if (FindPedGroupOf(ped)) {
+                    ped->Say(0x2b, 0, 1.0f, 0, 0, 0);
+                }
+            }
+            return task;
         }
-        return task;
-    }
-    case 0x3fc: {
-        CTask* task;
-        if (info->flags & 0x100) {
-            task = new CTaskSimpleThrowControl(field_c, 0);
-        } else {
-            char cmd = 3;
-            if (!Func_641460(ped))
-                cmd = 0;
-            CTaskSimpleGunControl* gc = new CTaskSimpleGunControl((CEntity*)field_c, 0, 0, cmd, 5, -1);
-            gc->field_3a = field_35 != 0; // sic: also when the allocation failed
-            field_35 = 0;
-            unsigned now = gTimeMs;
-            field_10 = (int)((float)(rand() & 0xffff) * 3.0517578125e-05 * 4000.0) + now + 4000;
-            if (FindPedGroupOf(ped))
-                ped->Say(0xcf, 0, 1.0f, 0, 0, 0);
-            task = gc;
+        case 0x3fc: {
+            CTask* task;
+            if (info->flags & 0x100) {
+                task = new CTaskSimpleThrowControl(field_c, 0);
+            } else {
+                char cmd = 3;
+                if (!Func_641460(ped))
+                    cmd = 0;
+                CTaskSimpleGunControl* gc = new CTaskSimpleGunControl((CEntity*)field_c, 0, 0, cmd, 5, -1);
+                gc->field_3a = field_35 != 0; // sic: also when the allocation failed
+                field_35 = 0;
+                unsigned now = gTimeMs;
+                field_10 = (int)((float)(rand() & 0xffff) * 3.0517578125e-05 * 4000.0) + now + 4000;
+                if (FindPedGroupOf(ped))
+                    ped->Say(0xcf, 0, 1.0f, 0, 0, 0);
+                task = gc;
+            }
+            field_14 = gTimeMs;
+            field_50 = 0;
+            return task;
         }
-        field_14 = gTimeMs;
-        field_50 = 0;
-        return task;
-    }
     }
     return 0;
 }
-
 
 static inline float VehicleHeading(CEntity* veh) {
     if (veh->m_matrix)
@@ -899,15 +887,15 @@ static inline float VehicleHeading(CEntity* veh) {
 }
 
 // drive-by helpers (0x648750-0x648fd0), addresses per the original
-extern char* g_bc612c;   // 0xbc612c pointer to the anim association groups, 0x14 bytes per group, block pointer at +0
-extern double g_8a1e08;   // 0x8a1e08 (a double in the original compare)
-extern float g_8a24b8;    // 0x8a24b8 blend-in delta
-extern float g_946750;    // 0x946750 anim time for SetCurrentTime
-void* FindAnimBlock(const char* name);      // 0x4dda70
-char* GetAnimBlockName(int group);          // 0x4ddb90
-void AddAnimBlockRef_4ce3(int i);           // 0x4de140
-void RequestModel(int id, int flags);       // 0x408b00
-void Func_641ba0(void* assoc, void* task);  // 0x641ba0 anim-finished callback
+extern char* g_bc612c;                     // 0xbc612c pointer to the anim association groups, 0x14 bytes per group, block pointer at +0
+extern double g_8a1e08;                    // 0x8a1e08 (a double in the original compare)
+extern float g_8a24b8;                     // 0x8a24b8 blend-in delta
+extern float g_946750;                     // 0x946750 anim time for SetCurrentTime
+void* FindAnimBlock(const char* name);     // 0x4dda70
+char* GetAnimBlockName(int group);         // 0x4ddb90
+void AddAnimBlockRef_4ce3(int i);          // 0x4de140
+void RequestModel(int id, int flags);      // 0x408b00
+void Func_641ba0(void* assoc, void* task); // 0x641ba0 anim-finished callback
 
 // 0x648750
 // draft: loads the anim block, blends in the drive-by anim and returns whether the shot is ready
@@ -1042,73 +1030,77 @@ void CTaskSimpleGangDriveBy::Func_6481d0(CPed* ped) {
     }
     char cmd = -1;
     switch (side) {
-    case 0: cmd = 1; break;
-    case 1: cmd = 3; break;
-    case 2: case 3: case 4:
-        if (field_24 == 0xbf) {
-            if (side == 2)
-                cmd = 1;
-            else if (side == 3)
-                cmd = 3;
-            else if (lr == -1)
-                cmd = 1;
-            else if (lr == 1)
-                cmd = 3;
-        } else if (quad == 1) {
-            cmd = quad;
-        } else if (quad == 3) {
-            cmd = quad;
-        }
-        break;
-    case 5: cmd = 0; break;
-    case 6: cmd = 2; break;
-    case 7:
-        if (field_24 == 0xbf) {
-            if (fb == -1)
+        case 0: cmd = 1; break;
+        case 1: cmd = 3; break;
+        case 2:
+        case 3:
+        case 4:
+            if (field_24 == 0xbf) {
+                if (side == 2)
+                    cmd = 1;
+                else if (side == 3)
+                    cmd = 3;
+                else if (lr == -1)
+                    cmd = 1;
+                else if (lr == 1)
+                    cmd = 3;
+            } else if (quad == 1) {
+                cmd = quad;
+            } else if (quad == 3) {
+                cmd = quad;
+            }
+            break;
+        case 5: cmd = 0; break;
+        case 6: cmd = 2; break;
+        case 7:
+            if (field_24 == 0xbf) {
+                if (fb == -1)
+                    cmd = 0;
+                else if (fb == 1)
+                    cmd = 2;
+            } else if (quad == 0) {
                 cmd = 0;
-            else if (fb == 1)
-                cmd = 2;
-        } else if (quad == 0) {
-            cmd = 0;
-        } else if (quad == 2) {
-            cmd = quad;
-        }
-        break;
-    case 8: cmd = quad; break;
+            } else if (quad == 2) {
+                cmd = quad;
+            }
+            break;
+        case 8: cmd = quad; break;
     }
     switch (cmd) {
-    case 0:
-        field_24 = field_a ? 0xed : 0xe9;
-        if (range > dist && !(ang < -0.7853981852531433) && !(ang > 0.7853981852531433))
-            field_b = 1;
-        break;
-    case 1:
-        field_24 = field_a ? 0xec : 0xe7;
-        if (range > dist && !(ang < 0.7853981852531433) && !(ang > 2.3561945f))
-            field_b = 1;
-        break;
-    case 2:
-        field_24 = field_a ? 0xee : 0xea;
-        if (range > dist && (-2.3561945f <= ang || !(ang > 2.3561945f)))
-            field_b = 1;
-        break;
-    case 3:
-        field_24 = field_a ? 0xeb : 0xe8;
-        if (range > dist && !(-2.3561945f > ang) && !(ang > -0.7853981852531433))
-            field_b = 1;
-        break;
+        case 0:
+            field_24 = field_a ? 0xed : 0xe9;
+            if (range > dist && !(ang < -0.7853981852531433) && !(ang > 0.7853981852531433))
+                field_b = 1;
+            break;
+        case 1:
+            field_24 = field_a ? 0xec : 0xe7;
+            if (range > dist && !(ang < 0.7853981852531433) && !(ang > 2.3561945f))
+                field_b = 1;
+            break;
+        case 2:
+            field_24 = field_a ? 0xee : 0xea;
+            if (range > dist && (-2.3561945f <= ang || !(ang > 2.3561945f)))
+                field_b = 1;
+            break;
+        case 3:
+            field_24 = field_a ? 0xeb : 0xe8;
+            if (range > dist && !(-2.3561945f > ang) && !(ang > -0.7853981852531433))
+                field_b = 1;
+            break;
     }
 }
 
-void* GetAnimHierarchyFromSkinClump(void* clump);      // 0x761890
-int RpHAnimIDGetIndex(void* h, int id);               // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* h);        // 0x7f9920
+void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
+int RpHAnimIDGetIndex(void* h, int id);                                            // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* h);                                     // 0x7f9920
 void RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m); // 0x8225a0
-float DotProduct(const CVector& a, const CVector& b); // 0x410150
-float Func_54cae0(float a, float b, float c, float d); // 0x54cae0
-struct CPedBoneRot_5fb420 : CPed { bool Func_5fb420(int a0, char a1); }; // 0x5fb420 (thiscall on the ped, ret 8)
+float DotProduct(const CVector& a, const CVector& b);                              // 0x410150
+float Func_54cae0(float a, float b, float c, float d);                             // 0x54cae0
+struct CPedBoneRot_5fb420 : CPed {
+    bool Func_5fb420(int a0, char a1);
+}; // 0x5fb420 (thiscall on the ped, ret 8)
 extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
-extern unsigned short g_946bb0; // 0x946bb0 the word passed to 0x5fb420
+extern unsigned short g_946bb0;            // 0x946bb0 the word passed to 0x5fb420
 
 // 0x648900
 // draft: the shot's aim point. Muzzle, target and the vehicle-plane offset are translated from the
@@ -1119,9 +1111,9 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     int bone = RpHAnimIDGetIndex(hier, *(int*)((((char*)ped->field_488[24])) + 0x14));
     RwV3dTransformPoints(&muzzle, &muzzle, 1, (const float*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
 
-    CVehicle* veh = (CVehicle*)((((char *)ped->field_58c)));
-    CVector* vehPos = (*(void **)&veh->m_matrix) == nullptr ? (CVector*)(((char*)veh) + 4)
-                                                       : (CVector*)((*(char **)&veh->m_matrix) + 0x30);
+    CVehicle* veh = (CVehicle*)((((char*)ped->field_58c)));
+    CVector* vehPos = (*(void**)&veh->m_matrix) == nullptr ? (CVector*)(((char*)veh) + 4)
+                                                           : (CVector*)((*(char**)&veh->m_matrix) + 0x30);
     CVector dir;
     dir.x = muzzle.x - vehPos->x;
     dir.y = muzzle.y - vehPos->y;
@@ -1148,7 +1140,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
         aim.z = tp->z - muzzle.z;
     }
     // the vehicle-plane offset: the component of dir along the vehicle's up vector (ghidra FUN_00410150)
-    float along = DotProduct(dir, *(const CVector*)((*(char **)&veh->m_matrix) + 0x10));
+    float along = DotProduct(dir, *(const CVector*)((*(char**)&veh->m_matrix) + 0x10));
     (void)along; // draft: the solver that consumes it is not translated yet
 
     // the arguments as the asm passes them at 0x648f9c: the muzzle twice, the target, the target offset (field_38, through the
@@ -1167,11 +1159,13 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
 
 extern unsigned char g_bfc4a1; // 0xbfc4a1 the active cam
 extern char g_bfc5c8[];        // 0xbfc5c8 the cams, 0x238 bytes each: +0x0 the mode (word), +0x190 the source (0xbfc758)
-struct CCamFx_6452 { void Func_521880(float range, CVector pos, CVector* start, CVector* end); }; // 0x521880 (ecx = 0xbfc448) the aim line
-extern CCamFx_6452 gCamFx_6452; // 0xbfc448
-extern float g_8a1f7c, g_8a1dc8; // 0x8a1f7c 0x8a1dc8
+struct CCamFx_6452 {
+    void Func_521880(float range, CVector pos, CVector* start, CVector* end);
+}; // 0x521880 (ecx = 0xbfc448) the aim line
+extern CCamFx_6452 gCamFx_6452;                                 // 0xbfc448
+extern float g_8a1f7c, g_8a1dc8;                                // 0x8a1f7c 0x8a1dc8
 extern double g_8a1d50, g_8a2270, g_8a1df8, g_8a2448, g_8a1fa8; // 0x8a1d50 0x8a2270 0x8a1df8 0x8a2448 0x8a1fa8
-extern double g_8a1dc0; // 0x8a1dc0
+extern double g_8a1dc0;                                         // 0x8a1dc0
 
 // the vehicle's heading: atan2(-up.x, up.y) of its matrix, else the placement's
 static inline float VehHeading_6452(CVehicle* v) {
@@ -1182,7 +1176,7 @@ static inline float VehHeading_6452(CVehicle* v) {
 // Points the ped's arm (the member at +0x50c, 0x619b30) at the shot's target `off`: the target is the aim line's end
 // for a player (cam modes 0x31 / 0x37), else the target entity's bone / position / the offset field_38 through its matrix.
 void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
-    CVector off = { 0.0f, 0.0f, 0.0f };
+    CVector off = {0.0f, 0.0f, 0.0f};
     *(unsigned*)((char*)ped + 0x528) &= 0xfffffffb;
     float pitch = 0.0f;
     if (ped->IsPlayer()) {
@@ -1192,14 +1186,14 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
         if (mode == 0x31) {
             CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             CVector* src = (CVector*)(cam + 0x190);
-            CVector d = { pp->x - src->x, pp->y - src->y, pp->z - src->z };
+            CVector d = {pp->x - src->x, pp->y - src->y, pp->z - src->z};
             range = (float)sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
             range = (float)(range + g_8a1d50);
         } else if (mode != 0x37) {
             return;
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        CVector w = { pp->x, pp->y, (float)(pp->z + g_8a2270) };
+        CVector w = {pp->x, pp->y, (float)(pp->z + g_8a2270)};
         gCamFx_6452.Func_521880(range, w, &w, &off);
     } else {
         CEntity* t = (CEntity*)field_34;
@@ -1225,7 +1219,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
             off = field_38;
         }
     }
-    CVector bone = { 0.0f, 0.0f, 0.0f };
+    CVector bone = {0.0f, 0.0f, 0.0f};
     ped->GetBonePosition_600510(&bone, 0x16, false);
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     bone.x = pp->x;
@@ -1273,14 +1267,14 @@ struct CTaskComplexDestroyCarArmed_649840 : CTaskComplexDestroyCarArmed {
 // 0x649510
 CTask* CTaskComplexDestroyCar_649510::Func_649510(int type, CPed* ped) {
     switch (type) {
-    case 0x2c0:
-        return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
-    case 0x3ec:
-        return new CTaskComplexDestroyCarMelee(field_10);
-    case 0x3ed:
-        return new CTaskComplexDestroyCarArmed((intptr_t)field_10, field_14, field_18, field_1c);
-    default:
-        return 0;
+        case 0x2c0:
+            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
+        case 0x3ec:
+            return new CTaskComplexDestroyCarMelee(field_10);
+        case 0x3ed:
+            return new CTaskComplexDestroyCarArmed((intptr_t)field_10, field_14, field_18, field_1c);
+        default:
+            return 0;
     }
 }
 
@@ -1354,33 +1348,33 @@ CTask* CTaskComplexDestroyCarArmed_649840::Func_649840(int type, void* a) {
     // +0x30: an int, -1 until the first sub-task takes the game time
     int* timeField = (int*)((char*)this + 0x30);
     switch (type) {
-    case 0x387:
-        *timeField = -1;
-        return new CTaskComplexGoToPointAndStandStill(6, (int*)((char*)this + 0x14), g_8a1f3c, g_8a1e20, 0, 0);
-    case 0xca: {
-        {
-            CTaskSimpleStandStill stand(0, false, false, g_8a251c);
-            stand.ProcessPed(a);
+        case 0x387:
+            *timeField = -1;
+            return new CTaskComplexGoToPointAndStandStill(6, (int*)((char*)this + 0x14), g_8a1f3c, g_8a1e20, 0, 0);
+        case 0xca: {
+            {
+                CTaskSimpleStandStill stand(0, false, false, g_8a251c);
+                stand.ProcessPed(a);
+            }
+            if (*timeField == -1)
+                *timeField = (int)gTimeMs;
+            return new CTaskSimplePause(100);
         }
-        if (*timeField == -1)
-            *timeField = (int)gTimeMs;
-        return new CTaskSimplePause(100);
-    }
-    case 0x38b:
-        *timeField = -1;
-        // shortcut: the sub-task is returned through a cast, the stand-in struct is not a CTask
-        return (CTask*)new CSeek_649840((((void *)this->field_10)), 0xc350, 0x3e8, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
-    case 0x3fb: {
-        *timeField = -1;
-        float fa = this->field_14[4];
-        float fb = this->field_14[3];
-        return new CTaskSimpleFightingControl((this->field_10), fa, fb);
-    }
-    case 0x516:
-        *timeField = -1;
-        return 0;
-    default:
-        return 0;
+        case 0x38b:
+            *timeField = -1;
+            // shortcut: the sub-task is returned through a cast, the stand-in struct is not a CTask
+            return (CTask*)new CSeek_649840((((void*)this->field_10)), 0xc350, 0x3e8, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
+        case 0x3fb: {
+            *timeField = -1;
+            float fa = this->field_14[4];
+            float fb = this->field_14[3];
+            return new CTaskSimpleFightingControl((this->field_10), fa, fb);
+        }
+        case 0x516:
+            *timeField = -1;
+            return 0;
+        default:
+            return 0;
     }
 }
 
@@ -1555,13 +1549,13 @@ void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped) { // thiscall
 }
 
 // placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)
-void Func_642750(void);                                       // 0x642750 callback of the anim finish
-void Func_4b2b30(void* ev, int b);                            // 0x4b2b30
-void Func_4b4c20();                                       // 0x4b4c20
-int* TypedBulkCall_4de870(void* a, int b, int c, float d);    // 0x4de870
-extern float g_9158a8; // 0x9158a8 (a float in the 0x4b4bf0 call)
-extern double g_8a1d38; // 0x8a1d38
-extern double g_8a1ee0; // 0x8a1ee0
+void Func_642750(void);                                    // 0x642750 callback of the anim finish
+void Func_4b2b30(void* ev, int b);                         // 0x4b2b30
+void Func_4b4c20();                                        // 0x4b4c20
+int* TypedBulkCall_4de870(void* a, int b, int c, float d); // 0x4de870
+extern float g_9158a8;                                     // 0x9158a8 (a float in the 0x4b4bf0 call)
+extern double g_8a1d38;                                    // 0x8a1d38
+extern double g_8a1ee0;                                    // 0x8a1ee0
 
 // 0x64a550
 void* CTaskComplexKillPedGroupOnFoot::CreateNextSubTask(void* p) {
@@ -1706,20 +1700,20 @@ CTask* Emit_CTaskComplexKillPedGroupOnFoot(int g, CReferenced* p) { return new C
 // 0x64a4e0 target: ??_GCTaskComplexKillPedGroupOnFoot@@UAEPAXI@Z
 
 // draft (not matched yet): the free-function callees are placeholders
-void* Func_639c00(unsigned size);                                 // 0x639c00 operator new (TaskNew)
+void* Func_639c00(unsigned size); // 0x639c00 operator new (TaskNew)
 // (redeclaration of Func_5fb9a0 dropped: stubbed above)
-unsigned char Func_760870();                                           // 0x760870
-void Func_602450(int a, int b, int c);                            // 0x602450
-void Func_602660(int a);                                          // 0x602660
-void Func_5faca0(int a);                                          // 0x5faca0
-void* Func_640ef0(CPed* target);                                  // 0x640ef0 CTaskComplexKillPedOnFootMelee (0x38)
-void* Func_664260(CPed* target, int a);                           // 0x664260
-void* Func_675820(void* veh, CPed* ped, int a);                   // 0x675820
-void* Func_494050(int duration);                                  // 0x494050 CTaskSimpleStandStill-like (0x18)
-void Func_6515a0(void);                                           // 0x6515a0
-void Func_6515b0(void* ped);                                      // 0x6515b0
-void Func_651550(int a, int b, int c, float d);                   // 0x651550
-bool Func_70bec0_free(void* ped);                                 // 0x70bec0 placeholder, see Vehicle.h
+unsigned char Func_760870();                    // 0x760870
+void Func_602450(int a, int b, int c);          // 0x602450
+void Func_602660(int a);                        // 0x602660
+void Func_5faca0(int a);                        // 0x5faca0
+void* Func_640ef0(CPed* target);                // 0x640ef0 CTaskComplexKillPedOnFootMelee (0x38)
+void* Func_664260(CPed* target, int a);         // 0x664260
+void* Func_675820(void* veh, CPed* ped, int a); // 0x675820
+void* Func_494050(int duration);                // 0x494050 CTaskSimpleStandStill-like (0x18)
+void Func_6515a0(void);                         // 0x6515a0
+void Func_6515b0(void* ped);                    // 0x6515b0
+void Func_651550(int a, int b, int c, float d); // 0x651550
+bool Func_70bec0_free(void* ped);               // 0x70bec0 placeholder, see Vehicle.h
 
 // 0x64c4b0
 void* CTaskComplexKillPedOnFoot::CreateNextSubTask(void* p) {
@@ -1742,7 +1736,7 @@ void* CTaskComplexKillPedOnFoot::CreateNextSubTask(void* p) {
         CPed* local14 = 0;
         if (((CPed*)field_10)->IsPlayer()) local14 = (CPed*)field_10; // ecx = the target (field_10), not the ped
         if (ped->field_46c & 0x100) {
-            return new CTaskSimpleCarDriveTimed((CReferenced*)(((void *)ped->field_58c)), 2000);
+            return new CTaskSimpleCarDriveTimed((CReferenced*)(((void*)ped->field_58c)), 2000);
         }
         (void)local14;
         // the original adds an optional speech/ped-event call here (FUN_00602450/660/5faca0)

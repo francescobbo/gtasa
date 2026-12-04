@@ -12,12 +12,14 @@
 #include "events/EventClasses.h"
 #include "Matrix.h"
 #include <math.h>
-extern unsigned gTimeMs;   // 0xc0fd74
-extern float g_949224;     // 0x949224 (15.0)
-extern float gTimeStep;    // 0xc0fd50 frame time step (50 = 1 s)
-unsigned DrivingStatFrameTime(); // 0x41cbe0 the frame time in ms (name from unit_560fe0.cpp)
+extern unsigned gTimeMs;          // 0xc0fd74
+extern float g_949224;            // 0x949224 (15.0)
+extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
+unsigned DrivingStatFrameTime();  // 0x41cbe0 the frame time in ms (name from unit_560fe0.cpp)
 float GetStatModifier(int which); // 0x570260
-struct CPlayerView_6b8 { void Func_627620(char flag, float f); }; // 0x627620 (the player ped)
+struct CPlayerView_6b8 {
+    void Func_627620(char flag, float f);
+}; // 0x627620 (the player ped)
 
 class CUnk_6b5690 { // placeholder: class unknown (row 0x6b5690)
 public:
@@ -27,9 +29,9 @@ public:
     CUnk_4b155f* field_5c; // +0x5c
 };
 
-extern float g_8a1dc8;      // 0x8a1dc8
-extern char* g_bc612c;      // 0xbc612c (a pointer; its +0x58c word is read)
-extern char g_bd4b90[];     // 0xbd4b90 (the base of that word's pool index)
+extern float g_8a1dc8;          // 0x8a1dc8
+extern char* g_bc612c;          // 0xbc612c (a pointer; its +0x58c word is read)
+extern char g_bd4b90[];         // 0xbd4b90 (the base of that word's pool index)
 void RemoveAnimBlockRef(int i); // 0x4de160
 
 // 0x6b5690
@@ -83,7 +85,10 @@ struct CUnk_b12650_6b7 {
 }; // fx manager at 0xb12650
 extern CUnk_b12650_6b7 gFxMgr_6b7a70; // 0xb12650
 
-struct CPad_swim { bool Func_5511a0(); bool Func_550c60(void* ped); }; // 0x5511a0, 0x550c60 (this = the ped's CPad, 0x6260e0)
+struct CPad_swim {
+    bool Func_5511a0();
+    bool Func_550c60(void* ped);
+}; // 0x5511a0, 0x550c60 (this = the ped's CPad, 0x6260e0)
 void* __fastcall Func_6260e0(void* ped, int); // 0x6260e0 (the ped's CPad)
 
 // 0x6b57f0
@@ -111,9 +116,9 @@ void CTaskSimpleSwim::Func_6b57f0(void* ped) {
     // Draft: states 0-2, 4 and 5 are not transcribed yet.
 }
 
-unsigned int Func_853e0c();    // callee at 0x853e0c
-extern double g_8a1dd0;        // 0x8a1dd0
-extern double g_8a22b0;        // 0x8a22b0
+unsigned int Func_853e0c(); // callee at 0x853e0c
+extern double g_8a1dd0;     // 0x8a1dd0
+extern double g_8a22b0;     // 0x8a22b0
 
 // 0x6b64c0
 // Draft, not matched. Places the swim target (+0x14..+0x1c) between the ped and its entity
@@ -150,64 +155,75 @@ void CTaskSimpleSwim::Func_6b6900(void* ped) {
 
 // Callees of 0x6b7190 / 0x6b7940 / 0x6b7ae0 (placeholders; __thiscall callees get no object here).
 static char* Anim6b7(void* clump, int id) { return (char*)Func_4e07c0(clump, id); } // 0x4e07c0 (anim by id)
-static inline float Func_854350(float x) { return (float)cos((double)x); } // 0x854350 _CIcos (x87: the argument is in st0)
-static inline float Func_854480(float x) { return (float)sin((double)x); } // 0x854480 _CIsin (x87: the argument is in st0)
-float Func_854b20(); // 0x854b20 (x87 result, blend factor)
-char Func_725b30(float x, float y, float z, float* level, bool waves, int normal); // 0x725b30 water level
-float Func_404350(float a, float b); // 0x404350 Min
-struct CPedAudio_swim { void Func_4ed9e0(int ev, float a, float b, void* c, int d, int e, int f); }; // 0x4ed9e0 (this = ped + 0x138, the ped's audio entity; ret 0x1c)
+static inline float Func_854350(float x) { return (float)cos((double)x); }          // 0x854350 _CIcos (x87: the argument is in st0)
+static inline float Func_854480(float x) { return (float)sin((double)x); }          // 0x854480 _CIsin (x87: the argument is in st0)
+float Func_854b20();                                                                // 0x854b20 (x87 result, blend factor)
+char Func_725b30(float x, float y, float z, float* level, bool waves, int normal);  // 0x725b30 water level
+float Func_404350(float a, float b);                                                // 0x404350 Min
+struct CPedAudio_swim {
+    void Func_4ed9e0(int ev, float a, float b, void* c, int d, int e, int f);
+}; // 0x4ed9e0 (this = ped + 0x138, the ped's audio entity; ret 0x1c)
 void __fastcall Ctor_4b2990(void* self, int, float r, float g, float b, float a, float size, float rotation, float life); // 0x4b2990 CFxPrtMult::CFxPrtMult (ret 0x1c)
-struct CFxSys_swim { void AddParticle(float* pos, float* vel, float time, void* mult, float rotation, float brightness, float maxBrightness, int local); }; // 0x4b1a90 (CFxSystem::AddParticle, ret 0x20)
-extern CFxSys_swim* gFxSys_b125e8; // 0xb125e8
-extern CFxSys_swim* gFxSys_b12614; // 0xb12614
+struct CFxSys_swim {
+    void AddParticle(float* pos, float* vel, float time, void* mult, float rotation, float brightness, float maxBrightness, int local);
+}; // 0x4b1a90 (CFxSystem::AddParticle, ret 0x20)
+extern CFxSys_swim* gFxSys_b125e8;                   // 0xb125e8
+extern CFxSys_swim* gFxSys_b12614;                   // 0xb12614
 float Func_54ced0(float a, float b, DArg c, DArg d); // 0x54ced0 (x87 result)
-float Func_54c9d0(float a); // 0x54c9d0 (x87 result)
-void* Func_761890(void* a); // 0x761890 (ped's clump root)
-int Func_7f99a0(void* root, int id); // 0x7f99a0 bone index by id
-char* Func_7f9920(void* root); // 0x7f9920 bone array base
-void __fastcall Func_4b19f0(void* fx, int); // 0x4b19f0 (ECX = fx)
-struct CFxSysCall_swim { void Func_4b1c70(void* m); void Func_4b1fc0(int a); }; // 0x4b1c70, 0x4b1fc0 (this = the ripple fx at +0x5c)
-void* Func_827290(); // 0x827290 RwMatrixCreate
-int Func_8260c0(void* m); // 0x8260c0 RwMatrixUpdate
+float Func_54c9d0(float a);                          // 0x54c9d0 (x87 result)
+void* Func_761890(void* a);                          // 0x761890 (ped's clump root)
+int Func_7f99a0(void* root, int id);                 // 0x7f99a0 bone index by id
+char* Func_7f9920(void* root);                       // 0x7f9920 bone array base
+void __fastcall Func_4b19f0(void* fx, int);          // 0x4b19f0 (ECX = fx)
+struct CFxSysCall_swim {
+    void Func_4b1c70(void* m);
+    void Func_4b1fc0(int a);
+}; // 0x4b1c70, 0x4b1fc0 (this = the ripple fx at +0x5c)
+void* Func_827290();       // 0x827290 RwMatrixCreate
+int Func_8260c0(void* m);  // 0x8260c0 RwMatrixUpdate
 void Func_827260(void* m); // 0x827260 RwMatrixDestroy
-struct CFx_swim { void Func_4a7890(float* pos); }; // 0x4a7890 (this = the particle front end at 0xb125e0)
+struct CFx_swim {
+    void Func_4a7890(float* pos);
+}; // 0x4a7890 (this = the particle front end at 0xb125e0)
 extern CFx_swim gFx_b125e0; // 0xb125e0
-struct CPedCall_swim { char Func_5fb9a0(); }; // 0x5fb9a0 (CPed::IsPlayer)
-int Func_853e30(); // 0x853e30
+struct CPedCall_swim {
+    char Func_5fb9a0();
+}; // 0x5fb9a0 (CPed::IsPlayer)
+int Func_853e30();               // 0x853e30
 int Func_407320(int lo, int hi); // 0x407320 random in range
-extern double g_8a2238;  // 0x8a2238
-extern double g_8a1fc0;  // 0x8a1fc0
-extern double g_8b1508;  // 0x8b1508
-extern double g_8a8cc8;  // 0x8a8cc8
-extern double g_8a1ef0;  // 0x8a1ef0
-extern double g_8bbc38;  // 0x8bbc38
-extern double g_8add88;  // 0x8add88
-extern double g_8a32e8;  // 0x8a32e8
-extern float g_8a3954;  // 0x8a3954
-extern double g_8a2300;  // 0x8a2300
-extern double g_8b7f88;  // 0x8b7f88
-extern double g_8a2258;  // 0x8a2258
-extern float g_8bbb70;  // 0x8bbb70
-extern float g_8bbba0;  // 0x8bbba0
-extern double g_8a1e28;  // 0x8a1e28
-extern double g_8bbc30;  // 0x8bbc30
-extern double g_8a30c0;  // 0x8a30c0
-extern double g_8a1d10;  // 0x8a1d10
-extern double g_8a2490;  // 0x8a2490
-extern double g_8ade08;  // 0x8ade08
-extern double g_8a1dd8;  // 0x8a1dd8
-extern float g_8bbc28;  // 0x8bbc28
-extern double g_8a2b68;  // 0x8a2b68
-extern float g_8a23c4;  // 0x8a23c4
-extern float g_8bbb80;  // 0x8bbb80
-extern float g_8a2550;  // 0x8a2550
-extern float g_8a1fc8;  // 0x8a1fc8
-extern float g_8a1e20;  // 0x8a1e20
-extern float g_8a1f3c;  // 0x8a1f3c
-extern float g_8bbb98;  // 0x8bbb98
-extern float g_8a1f38;  // 0x8a1f38
-extern float g_ca6d68[]; // 0xca6d68 (a 3-float vector)
-extern unsigned char g_ca6d84; // 0xca6d84 (bit 0: the one-time init of 0x6b7ae0 is done)
+extern double g_8a2238;          // 0x8a2238
+extern double g_8a1fc0;          // 0x8a1fc0
+extern double g_8b1508;          // 0x8b1508
+extern double g_8a8cc8;          // 0x8a8cc8
+extern double g_8a1ef0;          // 0x8a1ef0
+extern double g_8bbc38;          // 0x8bbc38
+extern double g_8add88;          // 0x8add88
+extern double g_8a32e8;          // 0x8a32e8
+extern float g_8a3954;           // 0x8a3954
+extern double g_8a2300;          // 0x8a2300
+extern double g_8b7f88;          // 0x8b7f88
+extern double g_8a2258;          // 0x8a2258
+extern float g_8bbb70;           // 0x8bbb70
+extern float g_8bbba0;           // 0x8bbba0
+extern double g_8a1e28;          // 0x8a1e28
+extern double g_8bbc30;          // 0x8bbc30
+extern double g_8a30c0;          // 0x8a30c0
+extern double g_8a1d10;          // 0x8a1d10
+extern double g_8a2490;          // 0x8a2490
+extern double g_8ade08;          // 0x8ade08
+extern double g_8a1dd8;          // 0x8a1dd8
+extern float g_8bbc28;           // 0x8bbc28
+extern double g_8a2b68;          // 0x8a2b68
+extern float g_8a23c4;           // 0x8a23c4
+extern float g_8bbb80;           // 0x8bbb80
+extern float g_8a2550;           // 0x8a2550
+extern float g_8a1fc8;           // 0x8a1fc8
+extern float g_8a1e20;           // 0x8a1e20
+extern float g_8a1f3c;           // 0x8a1f3c
+extern float g_8bbb98;           // 0x8bbb98
+extern float g_8a1f38;           // 0x8a1f38
+extern float g_ca6d68[];         // 0xca6d68 (a 3-float vector)
+extern unsigned char g_ca6d84;   // 0xca6d84 (bit 0: the one-time init of 0x6b7ae0 is done)
 static float Abs6b(float f) { return f < 0.0f ? -f : f; }
 
 // 0x6b7190
@@ -220,70 +236,70 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
     float vx = 0.0f, vy = 0.0f, vz = 0.0f;
     float k = (float)g_8a1dc8;
     switch (this->field_a) {
-    case 0:
-    case 1:
-    case 2: {
-        char* a = Anim6b7(*(void**)(p + 0x18), 0x137);
-        char* b = Anim6b7(*(void**)(p + 0x18), 0x138);
-        float w = 1.0f;
-        k = 0.0f;
-        if (a) {
-            k = *(float*)(a + 0x18) * (float)g_8a2238;
-            w = 1.0f - *(float*)(a + 0x18);
+        case 0:
+        case 1:
+        case 2: {
+            char* a = Anim6b7(*(void**)(p + 0x18), 0x137);
+            char* b = Anim6b7(*(void**)(p + 0x18), 0x138);
+            float w = 1.0f;
+            k = 0.0f;
+            if (a) {
+                k = *(float*)(a + 0x18) * (float)g_8a2238;
+                w = 1.0f - *(float*)(a + 0x18);
+            }
+            if (b) {
+                k = *(float*)(b + 0x18) * (float)g_8a1fc0 + k;
+                w = w - *(float*)(b + 0x18);
+            }
+            if (w < 0.0f) w = 0.0f;
+            float* m = *(float**)(p + 0x14);
+            k = w * (float)g_8b1508 + k;
+            float sx = *(float*)(p + 0x4d8);
+            float sy = *(float*)(p + 0x4dc);
+            vx = sy * m[4] + sx * m[0];
+            vy = m[5] * sy + m[1] * sx;
+            vz = sy * m[6] + sx * m[2];
+            break;
         }
-        if (b) {
-            k = *(float*)(b + 0x18) * (float)g_8a1fc0 + k;
-            w = w - *(float*)(b + 0x18);
+        case 3: {
+            float* m = *(float**)(p + 0x14);
+            float sx = *(float*)(p + 0x4d8);
+            float sy = *(float*)(p + 0x4dc);
+            vx = sy * m[4] + sx * m[0];
+            vy = m[5] * sy + m[1] * sx;
+            vz = sy * m[6] + sx * m[2];
+            char* a = Anim6b7(*(void**)(p + 0x18), 0x139);
+            if (a)
+                vz = (*(float*)(a + 0x20) * (float)g_8a8cc8) / *(float*)(*(char**)(a + 0x14) + 0x10);
+            break;
         }
-        if (w < 0.0f) w = 0.0f;
-        float* m = *(float**)(p + 0x14);
-        k = w * (float)g_8b1508 + k;
-        float sx = *(float*)(p + 0x4d8);
-        float sy = *(float*)(p + 0x4dc);
-        vx = sy * m[4] + sx * m[0];
-        vy = m[5] * sy + m[1] * sx;
-        vz = sy * m[6] + sx * m[2];
-        break;
-    }
-    case 3: {
-        float* m = *(float**)(p + 0x14);
-        float sx = *(float*)(p + 0x4d8);
-        float sy = *(float*)(p + 0x4dc);
-        vx = sy * m[4] + sx * m[0];
-        vy = m[5] * sy + m[1] * sx;
-        vz = sy * m[6] + sx * m[2];
-        char* a = Anim6b7(*(void**)(p + 0x18), 0x139);
-        if (a)
-            vz = (*(float*)(a + 0x20) * (float)g_8a8cc8) / *(float*)(*(char**)(a + 0x14) + 0x10);
-        break;
-    }
-    case 4: {
-        float* m = *(float**)(p + 0x14);
-        float sx = *(float*)(p + 0x4d8);
-        float sy = *(float*)(p + 0x4dc);
-        float c0 = Func_854350((*(float*)&this->pad_24[0]));
-        float s0 = Func_854480((*(float*)&this->pad_24[0]));
-        vx = sy * c0 * m[4] + sx * m[0];
-        vy = m[5] * c0 * sy + m[1] * sx;
-        vz = s0 * sy + sy * c0 * m[6] + sx * m[2] + (float)g_8a1ef0;
-        break;
-    }
-    case 5: {
-        char* a = Anim6b7(*(void**)(p + 0x18), 0x80);
-        if (!a)
-            a = Anim6b7(*(void**)(p + 0x18), 0x13c);
-        if (!a)
+        case 4: {
+            float* m = *(float**)(p + 0x14);
+            float sx = *(float*)(p + 0x4d8);
+            float sy = *(float*)(p + 0x4dc);
+            float c0 = Func_854350((*(float*)&this->pad_24[0]));
+            float s0 = Func_854480((*(float*)&this->pad_24[0]));
+            vx = sy * c0 * m[4] + sx * m[0];
+            vy = m[5] * c0 * sy + m[1] * sx;
+            vz = s0 * sy + sy * c0 * m[6] + sx * m[2] + (float)g_8a1ef0;
+            break;
+        }
+        case 5: {
+            char* a = Anim6b7(*(void**)(p + 0x18), 0x80);
+            if (!a)
+                a = Anim6b7(*(void**)(p + 0x18), 0x13c);
+            if (!a)
+                return;
+            if (*(float*)(*(char**)(a + 0x14) + 0x10) <= *(float*)(a + 0x20))
+                return;
+            float f = *(float*)(a + 0x18);
+            if ((f != f || ((1.0f < f) == (f == 1.0f))) && *(float*)(a + 0x1c) <= 0.0f)
+                return;
+            ((CPhysical*)p)->ApplyMoveForceXYZ(0.0f, 0.0f, *(float*)(p + 0x8c) * (float)g_8bbc38 * gTimeStep);
             return;
-        if (*(float*)(*(char**)(a + 0x14) + 0x10) <= *(float*)(a + 0x20))
-            return;
-        float f = *(float*)(a + 0x18);
-        if ((f != f || ((1.0f < f) == (f == 1.0f))) && *(float*)(a + 0x1c) <= 0.0f)
-            return;
-        ((CPhysical*)p)->ApplyMoveForceXYZ(0.0f, 0.0f, *(float*)(p + 0x8c) * (float)g_8bbc38 * gTimeStep);
-        return;
-    }
-    default:
-        break;
+        }
+        default:
+            break;
     }
     // Blend the stroke vector into the ped's motion (+0x44..+0x4c).
     float s = Func_854b20();
@@ -312,7 +328,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
                             (*(float*)&this->pad_24[16]) = (*(float*)&this->pad_24[16]) * (float)g_8a2258;
                         if ((*(float*)&this->pad_24[16]) < fVar7)
                             (*(float*)&this->pad_24[16]) = Func_404350((float)g_8a3954,
-                                                              gTimeStep * (float)g_8a2300 + (*(float*)&this->pad_24[16]));
+                                                                       gTimeStep * (float)g_8a2300 + (*(float*)&this->pad_24[16]));
                         fVar7 = (*(float*)&this->pad_24[16]) * gTimeStep + (*(float*)&this->pad_24[0]);
                         (*(float*)&this->pad_24[0]) = fVar7;
                         k = (fVar7 / (float)g_8a32e8) * (float)g_8a30c0 * (float)g_8bbc30 + (float)g_8a1fc0;
@@ -367,10 +383,10 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     char* p = (char*)ped;
     float ang[2] = {(*(float*)&this->pad_24[12]), (*(float*)&this->pad_24[8])};
     ped->m_member50c.Func_619d50((char*)ped->field_488[4], ang, false);
-    char* root = (*(char **)&ped->m_rwObject);
+    char* root = (*(char**)&ped->m_rwObject);
     int frame = root ? *(int*)(root + 4) + 0x10 : 0;
-    CMatrix A((float*)(intptr_t)frame, false);          // 0x5b2770
-    CMatrix B;                                          // a stack matrix, attached 0
+    CMatrix A((float*)(intptr_t)frame, false); // 0x5b2770
+    CMatrix B;                                 // a stack matrix, attached 0
     B.m_attached = 0;
     B.m_ownsAttached = 0;
     B.SetTranslate(0.0f, 0.0f, 0.0f);
@@ -380,8 +396,8 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
         CMatrix C;
         C.m_attached = 0;
         C.m_ownsAttached = 0;
-        Func_5b2590(&C, &A, &B);                        // C = A * B
-        A.Func_5b1e10(&C);                              // A = C
+        Func_5b2590(&C, &A, &B); // C = A * B
+        A.Func_5b1e10(&C);       // A = C
     }
     A.UpdateRW();
     ped->UpdateRwFrame();
@@ -422,7 +438,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         *(float*)((char*)fx + 0x34) = local_30;
         *(float*)((char*)fx + 0x38) = local_2c;
         Func_8260c0(fx);
-        if ((*(void **)&this->field_5c) == 0) {
+        if ((*(void**)&this->field_5c) == 0) {
             float zero[3] = {0.0f, 0.0f, 0.0f};
             CUnk_4b155f* ripple = gFxMgr_6b7a70.Func_4b1200("water_ripples", zero, (float*)fx, false);
             this->field_5c = ripple;
@@ -431,14 +447,14 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
                 ripple->Func_4b1910();
             }
         }
-        if ((*(void **)&this->field_5c) != 0) {
-            ((CFxSysCall_swim*)(*(void **)&this->field_5c))->Func_4b1c70(fx);
-            ((CFxSysCall_swim*)(*(void **)&this->field_5c))->Func_4b1fc0(1);
+        if ((*(void**)&this->field_5c) != 0) {
+            ((CFxSysCall_swim*)(*(void**)&this->field_5c))->Func_4b1c70(fx);
+            ((CFxSysCall_swim*)(*(void**)&this->field_5c))->Func_4b1fc0(1);
         }
         Func_827260(fx);
-    } else if ((*(void **)&this->field_5c) != 0) {
+    } else if ((*(void**)&this->field_5c) != 0) {
         (this->field_5c)->Kill();
-        (*(void **)&this->field_5c) = 0;
+        (*(void**)&this->field_5c) = 0;
     }
     short state = this->field_a;
     if (state != 3)
@@ -548,10 +564,10 @@ CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim(&field_14, ((intptr
 extern float g_9491f0; // 0x9491f0
 // 0x89c250 target: ??__Eg_ca6d60@@YAXXZ
 float g_ca6d60 = g_9491f0 * 10.0; // 0xca6d60
-extern float g_949258; // 0x949258
+extern float g_949258;            // 0x949258
 // 0x89c270 target: ??__Eg_ca6d88@@YAXXZ
 float g_ca6d88 = g_949258 * 10.0; // 0xca6d88
-extern float g_94937c; // 0x94937c
+extern float g_94937c;            // 0x94937c
 // 0x89c290 target: ??__Eg_ca6d8c@@YAXXZ
 float g_ca6d8c = g_94937c * 10.0; // 0xca6d8c
 
@@ -570,9 +586,9 @@ public:
 // 0x6b82a0
 unsigned int CTypedBulkView_6b5690::Func_6b82a0(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_6b5760*)((unsigned int *)param_1))->Call();
+    ((CTypedBulkCall_6b5760*)((unsigned int*)param_1))->Call();
     if ((param_2 & 1) != 0) {
-      TypedBulkCall_639c10((int)(param_1));
+        TypedBulkCall_639c10((int)(param_1));
     }
     return param_1;
 }

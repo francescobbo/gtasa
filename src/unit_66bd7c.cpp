@@ -14,43 +14,43 @@ public:
 // 0x66bd80
 void Func_66bd80(CUnk_66bd7c* p0, int a1, CUnk_66bd7c* p2, CUnk_66bd7c* p3) {
     switch (a1) {
-    case 10:
-        if ((p0->field_486 & 1)) {
-            p2->field_0 = 1;
-        }
-        if ((p0->field_487 & 1)) {
-            p3->field_0 = 1;
-        }
-        return;
-    case 11:
-        if ((p0->field_486 & 2)) {
-            p2->field_0 = 1;
-        }
-        if ((p0->field_487 & 2)) {
-            p3->field_0 = 1;
+        case 10:
+            if ((p0->field_486 & 1)) {
+                p2->field_0 = 1;
+            }
+            if ((p0->field_487 & 1)) {
+                p3->field_0 = 1;
+            }
             return;
-        }
-        return;
-    case 8:
-        if ((p0->field_486 & 4)) {
-            p2->field_0 = 1;
-        }
-        if ((p0->field_487 & 4)) {
-            p3->field_0 = 1;
+        case 11:
+            if ((p0->field_486 & 2)) {
+                p2->field_0 = 1;
+            }
+            if ((p0->field_487 & 2)) {
+                p3->field_0 = 1;
+                return;
+            }
             return;
-        }
-        return;
-    case 9:
-        if ((p0->field_486 & 8)) {
-            p2->field_0 = 1;
-        }
-        if ((p0->field_487 & 8)) {
-            p3->field_0 = 1;
+        case 8:
+            if ((p0->field_486 & 4)) {
+                p2->field_0 = 1;
+            }
+            if ((p0->field_487 & 4)) {
+                p3->field_0 = 1;
+                return;
+            }
             return;
-        }
-        return;
-    default:
-        return;
+        case 9:
+            if ((p0->field_486 & 8)) {
+                p2->field_0 = 1;
+            }
+            if ((p0->field_487 & 8)) {
+                p3->field_0 = 1;
+                return;
+            }
+            return;
+        default:
+            return;
     }
 }
 

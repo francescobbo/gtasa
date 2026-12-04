@@ -11,9 +11,9 @@ struct CStruct_ca3dc0 {
 //   +0x0 title "GTA: San Andreas", +0x4 width 640, +0x8 height 480, +0xc 30 (?), +0x10 quit flag,
 //   +0x14 pointer to the platform state. Same shape as RenderWare skeleton's global settings
 //   (from memory, unverified) – names below are from usage only.
-extern const char*     gWindowTitle;     // 0xca3dac: lpWindowName of CreateWindowExA (0x7795cc) and FindWindowA
-extern CStruct_ca3dc0* gApp;        // 0xca3dc0
-extern const char*     gWindowClassName; // 0x94db28 -> "Grand theft auto San Andreas": lpszClassName of RegisterClassA (0x77ce10)
+extern const char* gWindowTitle;     // 0xca3dac: lpWindowName of CreateWindowExA (0x7795cc) and FindWindowA
+extern CStruct_ca3dc0* gApp;         // 0xca3dc0
+extern const char* gWindowClassName; // 0x94db28 -> "Grand theft auto San Andreas": lpszClassName of RegisterClassA (0x77ce10)
 
 // Single-instance guard, called first in WinMain: if another copy is running, bring its window to
 // the front and return TRUE (WinMain then exits).

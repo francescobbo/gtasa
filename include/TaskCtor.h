@@ -4,5 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CTaskCtor {
 public:
-    void Construct();                              // 0x6b23a0 (player on-foot task)  (from unit_46ad39.cpp)
+    void Construct(); // 0x6b23a0 (player on-foot task)  (from unit_46ad39.cpp)
 };

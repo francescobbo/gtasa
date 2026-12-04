@@ -8,13 +8,17 @@ public:
     void Func_6becd0(int a0, int a1, int a2);
     char pad_0[0x3c];
     float field_3c; // +0x3c
-    int field_40; // +0x40
-    int field_44; // +0x44
-    int field_48; // +0x48
+    int field_40;   // +0x40
+    int field_44;   // +0x44
+    int field_48;   // +0x48
 };
 
 // 0x6becd0
-void CUnk_6bd391::Func_6becd0(int a0, int a1, int a2) { field_40 = a0; field_44 = a1; field_48 = a2; }
+void CUnk_6bd391::Func_6becd0(int a0, int a1, int a2) {
+    field_40 = a0;
+    field_44 = a1;
+    field_48 = a2;
+}
 
 // 0x6bed00
 void CUnk_6bd391::Func_6bed00(float a0) { field_3c = a0; }
@@ -32,31 +36,31 @@ void CUnk_6bd391::Func_6bed00(float a0) { field_3c = a0; }
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 
-struct CArrestPedInit_6be { // CTaskComplexArrestPed (0x24)
+struct CArrestPedInit_6be {                 // CTaskComplexArrestPed (0x24)
     static void* operator new(size_t size); // 0x639c00
-    static void operator delete(void* p);     // 0x639c10
-    CArrestPedInit_6be(void* ped);            // 0x6b8bb0
+    static void operator delete(void* p);   // 0x639c10
+    CArrestPedInit_6be(void* ped);          // 0x6b8bb0
     char pad[0x24];
 };
 // The original's CreateSubTask (0x6baa60, state order: arrest, run-anim 0x1a5, 0x38b, stand-still 0xcb)
 // inlined twice (a constant each) in Vfunc9: its table has 8 states, only the first `new` live.
 // Only the arrest case is real code here; the other cases exist for the EH states (shapes from 0x6baa60).
-struct CSeek_6be { // 0x4c bytes: ctor 0x46fc70
+struct CSeek_6be {                                                                 // 0x4c bytes: ctor 0x46fc70
     CSeek_6be(char* ped, int a, int b, float r, float c, float d, char e, char f); // 0x46fc70
     char pad[0x4c];
 };
 static CTask* CreateSubTask_6be9c0(CTaskComplexPolicePursuit* t, int type, CPed* ped) {
     switch (type) {
-    case 0x44d:
-        if (!t->field_14)
-            return 0;
-        return (CTask*)new CArrestPedInit_6be((void*)t->field_14);
-    case 0x1a5:
-        return new CTaskSimpleRunAnim(0, 0x87, 4.0f, 0x1a5, (const char*)0x8a39c4, 0);
-    case 0x38b:
-        return (CTask*)new CSeek_6be((char*)ped, 0xc350, 1000, 2.0f, 2.0f, 2.0f, 1, 1);
-    case 0xcb:
-        return new CTaskSimpleStandStill(0, false, false, 8.0f);
+        case 0x44d:
+            if (!t->field_14)
+                return 0;
+            return (CTask*)new CArrestPedInit_6be((void*)t->field_14);
+        case 0x1a5:
+            return new CTaskSimpleRunAnim(0, 0x87, 4.0f, 0x1a5, (const char*)0x8a39c4, 0);
+        case 0x38b:
+            return (CTask*)new CSeek_6be((char*)ped, 0xc350, 1000, 2.0f, 2.0f, 2.0f, 1, 1);
+        case 0xcb:
+            return new CTaskSimpleStandStill(0, false, false, 8.0f);
     }
     return 0;
 }
@@ -87,8 +91,7 @@ void* CTaskComplexPolicePursuit::ControlSubTask(void* p) {
     CWanted_6be* wanted = FindPlayerWanted(-1);
     if (!Func_6b8f70(ped)) {
         CWeapon* w;
-        if ((field_c & 1)
-            && (!(ped->field_46c & 0x200000) || !(w = &ped->m_weapons[ped->m_currentWeaponSlot]) || w->type != 0x16)) {
+        if ((field_c & 1) && (!(ped->field_46c & 0x200000) || !(w = &ped->m_weapons[ped->m_currentWeaponSlot]) || w->type != 0x16)) {
             ped->SetCurrentWeapon(0x16);
             ped->field_46c |= 0x200000;
             type = 0x44d;
@@ -143,31 +146,31 @@ public:
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8bbd2c[]; // 0x8bbd2c
-void EhBulkCall_639c10(int); // 0x639c10
+void EhBulkCall_639c10(int);        // 0x639c10
 
 // Field offsets follow the original object layout.
 class CEhBulkView_6bd391 {
 public:
-    unsigned int * Func_6bd3c0(unsigned char param_2);
+    unsigned int* Func_6bd3c0(unsigned char param_2);
 };
 
 // 0x6bd3c0
-unsigned int * CEhBulkView_6bd391::Func_6bd3c0(unsigned char param_2) {
-    unsigned int *param_1 = (unsigned int *)this;
+unsigned int* CEhBulkView_6bd391::Func_6bd3c0(unsigned char param_2) {
+    unsigned int* param_1 = (unsigned int*)this;
     try {
         *param_1 = (uintptr_t)gDraftVtable_8bbd2c;
         if (param_1[3] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((intptr_t)(param_1 + 3)));
+            ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((intptr_t)(param_1 + 3)));
         }
         if (param_1[4] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[4]))->Call((int)((intptr_t)(param_1 + 4)));
+            ((CEhBulkCall_568cf0*)(param_1[4]))->Call((int)((intptr_t)(param_1 + 4)));
         }
         if (param_1[5] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[5]))->Call((int)((intptr_t)(param_1 + 5)));
+            ((CEhBulkCall_568cf0*)(param_1[5]))->Call((int)((intptr_t)(param_1 + 5)));
         }
         ((CEhBulkCall_639a50*)(param_1))->Call();
         if ((param_2 & 1) != 0) {
-          EhBulkCall_639c10((int)((intptr_t)param_1));
+            EhBulkCall_639c10((int)((intptr_t)param_1));
         }
         return param_1;
     } catch (...) {
@@ -195,50 +198,50 @@ void* CTaskComplexCopInCar::CreateFirstSubTask(void* ped) {
 // Draft: thiscall callees of the three drafts below (`this` is the ecx of the original call).
 // Placeholder names; signatures come from the call sites in the asm.
 struct CUnk_6bd391_tc {
-    int Func_6b99d0(int ev, int ped);                         // 0x6b99d0
-    int Func_6b8c90();                                        // 0x6b8c90
-    int Func_65f0d0(int veh, int a, int b, int c, int d);     // 0x65f0d0
-    int Func_65fb50(int veh, int a, int b);                   // 0x65fb50
-    int Func_664120(int veh);                                 // 0x664120
-    void Func_70c480(int a);                                  // 0x70c480
-    void Func_61ce70(int a);                                  // 0x61ce70
-    int Func_465600(int a, int b);                            // 0x465600
-    int Func_6ba090(int type, int ped);                       // 0x6ba090
-    int* Func_6ad8f0(int type);                               // 0x6ad8f0
-    void Func_6a3ee0(int a);                                  // 0x6a3ee0
-    bool Func_6a3f10();                                       // 0x6a3f10
-    bool Func_5fbea0();                                       // 0x5fbea0
-    bool Func_422000();                                       // 0x422000
-    bool Func_70be30();                                       // 0x70be30
-    bool Func_70be70();                                       // 0x70be70
-    bool Func_70bec0(int ped);                                // 0x70bec0
-    float Func_406f30();                                      // 0x406f30
-    bool Func_57c1b0(int ped);                                // 0x57c1b0
+    int Func_6b99d0(int ev, int ped);                          // 0x6b99d0
+    int Func_6b8c90();                                         // 0x6b8c90
+    int Func_65f0d0(int veh, int a, int b, int c, int d);      // 0x65f0d0
+    int Func_65fb50(int veh, int a, int b);                    // 0x65fb50
+    int Func_664120(int veh);                                  // 0x664120
+    void Func_70c480(int a);                                   // 0x70c480
+    void Func_61ce70(int a);                                   // 0x61ce70
+    int Func_465600(int a, int b);                             // 0x465600
+    int Func_6ba090(int type, int ped);                        // 0x6ba090
+    int* Func_6ad8f0(int type);                                // 0x6ad8f0
+    void Func_6a3ee0(int a);                                   // 0x6a3ee0
+    bool Func_6a3f10();                                        // 0x6a3f10
+    bool Func_5fbea0();                                        // 0x5fbea0
+    bool Func_422000();                                        // 0x422000
+    bool Func_70be30();                                        // 0x70be30
+    bool Func_70be70();                                        // 0x70be70
+    bool Func_70bec0(int ped);                                 // 0x70bec0
+    float Func_406f30();                                       // 0x406f30
+    bool Func_57c1b0(int ped);                                 // 0x57c1b0
     int Func_640c70(int a, int b, int c, int d, int e, int f); // 0x640c70
-    bool Func_76dcb0();                                       // 0x76dcb0
-    bool Func_5fb3e0(int a);                                  // 0x5fb3e0
-    void Func_602450(int a, int b, int c);                    // 0x602450
-    void Func_602660(int a);                                  // 0x602660
-    int Func_641bc0(int a, int b, int c, int d);              // 0x641bc0
+    bool Func_76dcb0();                                        // 0x76dcb0
+    bool Func_5fb3e0(int a);                                   // 0x5fb3e0
+    void Func_602450(int a, int b, int c);                     // 0x602450
+    void Func_602660(int a);                                   // 0x602660
+    int Func_641bc0(int a, int b, int c, int d);               // 0x641bc0
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x20];
-    char field_20;        // +0x20
+    char field_20; // +0x20
 };
 void* Func_640c70_62d(void* a, int b, int c, int d, int e, int f); // 0x640c70
-void* Func_639c00(unsigned int size);                             // 0x639c00 operator new
-int RandomRange(int lo, int hi);                                  // 0x407320
-extern float g_8a1f5c;  // 0x8a1f5c
-extern float g_8a1dcc;  // 0x8a1dcc
-extern double g_8a1d38;  // 0x8a1d38
-extern double g_8a2228;  // 0x8a2228
-extern float g_c0fd50;  // 0xc0fd50
-extern float g_8a37f8;  // 0x8a37f8
-extern float g_8a34c8;  // 0x8a34c8
-extern int g_c0fd74;    // 0xc0fd74 (a timer base time)
+void* Func_639c00(unsigned int size);                              // 0x639c00 operator new
+int RandomRange(int lo, int hi);                                   // 0x407320
+extern float g_8a1f5c;                                             // 0x8a1f5c
+extern float g_8a1dcc;                                             // 0x8a1dcc
+extern double g_8a1d38;                                            // 0x8a1d38
+extern double g_8a2228;                                            // 0x8a2228
+extern float g_c0fd50;                                             // 0xc0fd50
+extern float g_8a37f8;                                             // 0x8a37f8
+extern float g_8a34c8;                                             // 0x8a34c8
+extern int g_c0fd74;                                               // 0xc0fd74 (a timer base time)
 
-typedef int (__thiscall* VCall0Fn)(void*);
-typedef int (__thiscall* VCall1Fn)(void*, int);
-typedef int (__thiscall* VCall3Fn)(void*, int, int, int);
+typedef int(__thiscall* VCall0Fn)(void*);
+typedef int(__thiscall* VCall1Fn)(void*, int);
+typedef int(__thiscall* VCall3Fn)(void*, int, int, int);
 // virtual call through the vtable slot (idx = offset / 4)
 static int VCall0(void* o, int idx) { return ((VCall0Fn)((*(void***)o)[idx]))(o); }
 static int VCall1(void* o, int idx, int a) { return ((VCall1Fn)((*(void***)o)[idx]))(o, a); }
@@ -284,7 +287,7 @@ int Func_6bd510(CUnk_6bd391_tc* t, int P) {
         } else {
             if (ev != 0x2c0)
                 return 0;
-            n = Func_639c00(0x18);   // the 0x1a / 0x12 EH state depends on bit 0
+            n = Func_639c00(0x18); // the 0x1a / 0x12 EH state depends on bit 0
         }
         if (n)
             return ((CUnk_6bd391_tc*)n)->Func_6b8c90();
@@ -506,36 +509,36 @@ int Func_6be070(CUnk_6bd391_tc* t, int P) {
             return Tail_6be(t, T, Func_639c00(0x38));
         }
         switch (ev) {
-        case 0x2bf: {
-            int* a = t->Func_6ad8f0(0xd0);
-            if (a == 0 || !t->Func_6a3f10() || (*(unsigned char*)(T[2] + 0x10) & 4) != 0)
-                return Tail_6be(t, T, Func_639c00(0x38));
-            if (Near_6be(t, T, P)) {
-                t->Func_6a3ee0(100000);
-                return t->Func_6ba090(0x44c, P);
-            }
-            return Tail_6be(t, T, Func_639c00(0x38));
-        }
-        case 0x2d2:
-        case 0x2d8: {
-            if ((*(unsigned char*)(T[2] + 0x10) & 2) != 0 && T[4] != 0 && *(int*)(T[4] + 0x58c) != 0) {
-                int veh = *(int*)(T[4] + 0x58c);
-                if (!((CUnk_6bd391_tc*)veh)->Func_70bec0(P))
-                    T[8] = veh;
-            }
-            if (!t->Func_5fbea0())
-                return t->Func_6ba090(0x44c, P);
-            if ((*(unsigned*)(T[4] + 0x46c) & 0x100) != 0 && (*(unsigned char*)(T[2] + 0x10) & 2) == 0) {
-                if (t->Func_6ad8f0(0x2c0) == 0)
+            case 0x2bf: {
+                int* a = t->Func_6ad8f0(0xd0);
+                if (a == 0 || !t->Func_6a3f10() || (*(unsigned char*)(T[2] + 0x10) & 4) != 0)
+                    return Tail_6be(t, T, Func_639c00(0x38));
+                if (Near_6be(t, T, P)) {
+                    t->Func_6a3ee0(100000);
                     return t->Func_6ba090(0x44c, P);
+                }
                 return Tail_6be(t, T, Func_639c00(0x38));
             }
-            return Tail_6be(t, T, Func_639c00(0x38));
-        }
-        case 0x33d:
-            return Tail_6be(t, T, Func_639c00(0x38));
-        default:
-            return 0;
+            case 0x2d2:
+            case 0x2d8: {
+                if ((*(unsigned char*)(T[2] + 0x10) & 2) != 0 && T[4] != 0 && *(int*)(T[4] + 0x58c) != 0) {
+                    int veh = *(int*)(T[4] + 0x58c);
+                    if (!((CUnk_6bd391_tc*)veh)->Func_70bec0(P))
+                        T[8] = veh;
+                }
+                if (!t->Func_5fbea0())
+                    return t->Func_6ba090(0x44c, P);
+                if ((*(unsigned*)(T[4] + 0x46c) & 0x100) != 0 && (*(unsigned char*)(T[2] + 0x10) & 2) == 0) {
+                    if (t->Func_6ad8f0(0x2c0) == 0)
+                        return t->Func_6ba090(0x44c, P);
+                    return Tail_6be(t, T, Func_639c00(0x38));
+                }
+                return Tail_6be(t, T, Func_639c00(0x38));
+            }
+            case 0x33d:
+                return Tail_6be(t, T, Func_639c00(0x38));
+            default:
+                return 0;
         }
     }
     if (ev != 1000)
