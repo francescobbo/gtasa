@@ -2851,6 +2851,13 @@ int Func_771be0(int* weapon, char* owner, float* from, char* target, float* aim)
 struct CPedFire_772 {
     void Func_772770();     // 0x772770
     void Func_7712e0();     // 0x7712e0 (fires the ped's weapon)
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    char *field_14;       // +0x14
+    char pad_18[0x448];
+    char *field_460;      // +0x460
+    char pad_464[0x70];
+    unsigned int field_4d4; // +0x4d4
 };
 CPad* GetPad_772(int i); // 0x550530
 extern unsigned char g_9e0ca0_772; // 0x9e0ca0
@@ -2993,14 +3000,14 @@ bool CWeaponFire_772::Func_772010(char* ped, bool left, bool right) {
 void CPedFire_772::Func_7712e0() {
     char* ped = (char*)this;
     unsigned now = gTimeMs_770;
-    if (*(unsigned*)(ped + 0x4d4) + 0x96 < now) {
-        char* ent = *(char**)(ped + 0x14);
+    if (this->field_4d4 + 0x96 < now) {
+        char* ent = this->field_14;
         float dx = *(float*)(ent + 0x10);
         float dy = *(float*)(ent + 0x14);
         float len = (float)sqrt(dx * dx + dy * dy);
         if (len < gF_8a1d10_770)
             len = gF_8a2564_770;
-        *(unsigned*)(ped + 0x4d4) = now;
+        this->field_4d4 = now;
         dx = dx / len;
         dy = dy / len;
         float ox = dx * gF_8a1d30_770;
@@ -3023,7 +3030,7 @@ void CPedFire_772::Func_7712e0() {
             to.x = to.x + (float)((u6 & 0xff) - 0x80) * gF_8a38a0_770;
             to.y = to.y + gF_8a38a0_770 * (float)((u5 & 0xff) - 0x80);
             to.z = to.z + (float)((u4 & 0xff) - 0x80) * gF_8a2490_770;
-            Func_7701d0(ped, *(char**)(ped + 0x460), (float*)&from, (float*)&to);
+            Func_7701d0(ped, this->field_460, (float*)&from, (float*)&to);
             Func_770fe0(&from, &to, 0xf);
         }
         Func_5130c0_770(0x95, 0x1f, ped);
@@ -3031,7 +3038,7 @@ void CPedFire_772::Func_7712e0() {
         *cnt = *cnt - 1;
         if (*cnt == 0) {
             *cnt = 0x14;
-            *(unsigned*)(ped + 0x4d4) = gTimeMs_770 + 0x578;
+            this->field_4d4 = gTimeMs_770 + 0x578;
         }
     }
 }
@@ -3044,14 +3051,14 @@ void CPedFire_772::Func_772770() {
     if (*(int*)(gCams + gActiveCam * 0x238 + 0x1c) != 3)
         return;
     CPad* pad = GetPad_772(0);
-    char* owner = *(char**)(ped + 0x460);
+    char* owner = this->field_460;
     if (owner && *(int*)(owner + 0x598) == 1)
         pad = GetPad_772(1);
     if (pad->Func_5509a0() && !(ped[0x42a] & 0x80)) {
         Func_7712e0();
         return;
     }
-    if (gTimeMs_770 > *(unsigned*)(ped + 0x4d4) + 0x578)
+    if (gTimeMs_770 > this->field_4d4 + 0x578)
         ped[0x4ab] = 0x14;
 }
 

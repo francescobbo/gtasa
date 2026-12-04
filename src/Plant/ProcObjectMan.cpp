@@ -311,6 +311,9 @@ public:
 class CTypedBulkView_5b9e0b {
 public:
     char Func_5bb3e0(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    int field_4;          // +0x4
 };
 
 // 0x5bb3e0
@@ -325,7 +328,7 @@ char CTypedBulkView_5b9e0b::Func_5bb3e0(int param_2) {
     cVar1 = '\0';
     iVar4 = 0;
     local_8 = 0;
-    if (0 < *(int *)(param_1 + 4)) {
+    if (0 < this->field_4) {
       pcVar3 = (char *)(param_1 + 8);
       do {
         if (*pcVar3 == *(char *)(param_2 + 0x46)) {
@@ -334,7 +337,7 @@ char CTypedBulkView_5b9e0b::Func_5bb3e0(int param_2) {
         }
         iVar4 = iVar4 + 1;
         pcVar3 = pcVar3 + 0x48;
-      } while (iVar4 < *(int *)(param_1 + 4));
+      } while (iVar4 < this->field_4);
       cVar1 = (char)local_8;
     }
     return cVar1;

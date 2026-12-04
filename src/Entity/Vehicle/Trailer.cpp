@@ -358,6 +358,13 @@ void * CastBulkCall_5b3320(float *, float *, float *); // 0x5b3320
 class CCastBulkView_703db0 {
 public:
     unsigned int Func_704f10(unsigned int *param_2, char param_3, int unused0);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    void *field_14;       // +0x14
+    char pad_18[0xa];
+    short field_22;       // +0x22
+    char pad_24[0x874];
+    float field_898;      // +0x898
 };
 
 // 0x704f10
@@ -366,15 +373,15 @@ unsigned int CCastBulkView_703db0::Func_704f10(unsigned int *param_2, char param
     unsigned int *puVar1;
     unsigned char local_10 [12];
 
-    if (((param_3 == '\0') && (*(short *)(param_1 + 0x22) != 0x25e)) &&
-       (*(short *)(param_1 + 0x22) != 0x25f)) {
+    if (((param_3 == '\0') && (this->field_22 != 0x25e)) &&
+       (this->field_22 != 0x25f)) {
       return 0;
     }
     *param_2 = 0;
-    param_2[1] = *(float *)(*(int *)((&gCastDraft_b12818)[*(short *)(param_1 + 0x22)] + 0x14) + 4) -
+    param_2[1] = *(float *)(*(int *)((&gCastDraft_b12818)[this->field_22] + 0x14) + 4) -
                  (float)-0.05000000074505806;
-    param_2[2] = (float)0.5 - *(float *)(param_1 + 0x898);
-    puVar1 = reinterpret_cast<unsigned int *>(CastBulkCall_5b3320((float *)(local_10), (float *)(*(void **)(param_1 + 0x14)), (float *)(param_2)));
+    param_2[2] = (float)0.5 - this->field_898;
+    puVar1 = reinterpret_cast<unsigned int *>(CastBulkCall_5b3320((float *)(local_10), (float *)(this->field_14), (float *)(param_2)));
     *param_2 = *puVar1;
     param_2[1] = puVar1[1];
     param_2[2] = puVar1[2];

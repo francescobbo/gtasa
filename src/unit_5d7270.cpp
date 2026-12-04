@@ -3020,7 +3020,7 @@ extern CFurnitureMgrAlias_5de gFurnitureMgrAlias_c384f8; // 0xc384f8
 // 0x5de7d0
 bool CInteriorMgr::Func_5de7d0() {
     char* self = (char*)this;
-    *(short*)(self + 0x4750) = 0x100;
+    this->field_4750 = 0x100;
     self[0x4752] = 1;
     char* p = self;
     for (int i = 8; i != 0; i--) {
@@ -3040,14 +3040,14 @@ bool CInteriorMgr::Func_5de7d0() {
     for (CFurnGroup_5de* g = gFurnitureMgr_c384f8.m_groups; g < (CFurnGroup_5de*)gFurnNodes_c38564; g++)
         Func_5a6520();
     gFurnitureMgrAlias_c384f8.Func_5de2f0();
-    *(int*)(self + 0x473c) = 0;
-    *(int*)(self + 0x42a4) = 0;
-    *(int*)(self + 0x43a8) = 0;
-    *(int*)(self + 0x472c) = 0x1010101;
-    *(int*)(self + 0x4730) = 0x1010101;
-    *(int*)(self + 0x4734) = 0x1010101;
-    *(int*)(self + 0x4738) = 0x1010101;
-    *(int*)(self + 0x4754) = 0xfffd40e0;
+    this->field_473c = 0;
+    this->field_42a4 = 0;
+    this->field_43a8 = 0;
+    this->field_472c = 0x1010101;
+    this->field_4730 = 0x1010101;
+    this->field_4734 = 0x1010101;
+    this->field_4738 = 0x1010101;
+    this->field_4754 = 0xfffd40e0;
     return true;
 }
 

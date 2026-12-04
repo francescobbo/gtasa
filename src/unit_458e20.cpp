@@ -1968,6 +1968,9 @@ unsigned short * NextBulkCall_550530(int); // 0x550530
 class CNextBulkView_458e20 {
 public:
     void Func_45d000(unsigned int param_2, unsigned int param_3);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    int field_4;          // +0x4
 };
 
 // 0x458f90
@@ -2022,7 +2025,7 @@ void CNextBulkView_458e20::Func_45d000(unsigned int param_2, unsigned int param_
     float vec[5];   // only 4 are used; the 5th reproduces the original's 0x34 frame (layout, not behaviour)
 
     ((CNextBulkCall_4100f0*)(local_38))->Call((unsigned int *)((void *)param_2), (unsigned int *)((void *)param_3));
-    iVar1 = *(int *)(param_1 + 4);
+    iVar1 = this->field_4;
     if (iVar1 != 0) {
       if (*(int *)(iVar1 + 0x14) != 0) {
         puVar3 = (unsigned int *)(*(int *)(iVar1 + 0x14) + 0x30);
@@ -2036,12 +2039,12 @@ void CNextBulkView_458e20::Func_45d000(unsigned int param_2, unsigned int param_
       vec[3] = gNextDraft_8a24b8;
       bVar2 = NextBulkCall_415ae0((float *)(local_38), vec);
       if (bVar2) {
-        iVar1 = *(int *)(*(int *)(param_1 + 4) + 0x14);
+        iVar1 = *(int *)(this->field_4 + 0x14);
         if (iVar1 != 0) {
           pfVar4 = (float *)(iVar1 + 0x30);
         }
         else {
-          pfVar4 = (float *)(*(int *)(param_1 + 4) + 4);
+          pfVar4 = (float *)(this->field_4 + 4);
         }
         NextBulkCall_769940((int)(0), (int)(0), (int)(8), *(CVector *)pfVar4, (int)(0), (unsigned char)(1), gNextDraft_8a1dc8, (char)('\0'));
         ((CNextBulkCall_459b20*)((void *)param_1))->Call();

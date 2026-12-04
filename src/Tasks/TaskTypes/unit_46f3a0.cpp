@@ -565,11 +565,15 @@ void CUnk_46f3a0::Func_470190(float a0) { field_20 = a0; }
 
 // 0x4701a0 target: ?GetSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE?AUCVector@@PAVCPed@@@Z
 
-struct CPlaceable_470 { CVector* GetPosition(); }; // 0x4701d0 (an out-of-line copy of 0x404b30)
+struct CPlaceable_470 { CVector* GetPosition();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    char *field_14;       // +0x14
+}; // 0x4701d0 (an out-of-line copy of 0x404b30)
 // 0x4701d0
 CVector* CPlaceable_470::GetPosition() {
     char* c = (char*)this;
-    return *(char**)(c + 0x14) ? (CVector*)(*(char**)(c + 0x14) + 0x30) : (CVector*)(c + 4);
+    return this->field_14 ? (CVector*)(this->field_14 + 0x30) : (CVector*)(c + 4);
 }
 
 // 0x4701e0

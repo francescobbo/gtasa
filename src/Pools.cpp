@@ -616,6 +616,9 @@ public:
     void Func_567d80(int param_2);
     void Func_567e00(int param_2);
     void Func_567c30(int *param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    int field_4;          // +0x4
 };
 
 // 0x567c30
@@ -626,7 +629,7 @@ void CBulkView_566000::Func_567c30(int *param_2) {
 
     iVar2 = *param_2;
     if (iVar2 == param_1) {
-      *param_2 = *(int *)(param_1 + 4);
+      *param_2 = this->field_4;
       return;
     }
     if (iVar2 != 0) {
@@ -636,7 +639,7 @@ void CBulkView_566000::Func_567c30(int *param_2) {
           return;
         }
       }
-      *(unsigned int *)(iVar2 + 4) = *(unsigned int *)(param_1 + 4);
+      *(unsigned int *)(iVar2 + 4) = (*(unsigned int*)&this->field_4);
     }
     return;
 }

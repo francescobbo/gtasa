@@ -2929,12 +2929,15 @@ int CBulkIndexedView_62d160::Func_62f910(int param_2) {
 class CMoreBulkView_62d160 {
 public:
     unsigned short Func_62e6e0(unsigned char param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x30];
+    unsigned short field_30; // +0x30
 };
 
 // 0x62e6e0
 unsigned short CMoreBulkView_62d160::Func_62e6e0(unsigned char param_2) {
     int param_1 = (intptr_t)this;
-    return ((unsigned short)(((unsigned short)(unsigned char)((char)(*(unsigned short *)(param_1 + 0x30) >> 8)) << 8) | (unsigned char)((1 << (param_2 & 0x1f) & (unsigned int)*(unsigned short *)(param_1 + 0x30)) != 0)));
+    return ((unsigned short)(((unsigned short)(unsigned char)((char)(this->field_30 >> 8)) << 8) | (unsigned char)((1 << (param_2 & 0x1f) & (unsigned int)this->field_30) != 0)));
 }
 
 extern unsigned char gGlobalDraft_c98fe8; // 0xc98fe8

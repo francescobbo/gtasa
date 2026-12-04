@@ -647,7 +647,11 @@ void Func_41cad0() {}
 bool Func_41cb00(int model) { return false; }
 
 // out-of-line copies of inline accessors used by unoptimised code; classes unknown
-struct CUnk_41cba0 { char* Func_41cba0(); int Func_41cc30(); };
+struct CUnk_41cba0 { char* Func_41cba0(); int Func_41cc30();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    int field_14;         // +0x14
+};
 // 0x41cb50
 float Sin_41cb50(float a) { return sin(a); }
 
@@ -666,7 +670,7 @@ unsigned Func_41cbe0() { return (unsigned)(__int64)(gTimeStep / 50.0 * 1000.0); 
 float GetTimeStep_41cc20() { return gTimeStep; }
 
 // 0x41cc30
-int CUnk_41cba0::Func_41cc30() { return *(int*)((char*)this + 0x14); }
+int CUnk_41cba0::Func_41cc30() { return this->field_14; }
 
 // a random float in [lo, hi) from rand() / 32767 (the ecx argument is unused); class unknown
 // 0x41cc40
@@ -677,10 +681,14 @@ float RandomFloat(float lo, float hi) {
 
 // the int at +0x2c of the object behind the ped's +0x480 pointer (the player's wanted level; reads address
 // 0x2c when there is none, sic)
-struct CPed_41cd { __declspec(noinline) int Func_41cd20(); };
+struct CPed_41cd { __declspec(noinline) int Func_41cd20();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x480];
+    char **field_480;     // +0x480
+};
 // 0x41cd20
 int CPed_41cd::Func_41cd20() {
-    char** p = *(char***)((char*)this + 0x480);
+    char** p = this->field_480;
     return *(int*)((p ? *p : 0) + 0x2c);
 }
 
@@ -2111,6 +2119,25 @@ public:
     int Func_421c30(unsigned int param_2);
     void Func_41be30(int param_2);
     int Func_41c770(unsigned short param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    int field_4;          // +0x4
+    unsigned char field_8; // +0x8
+    char pad_9[0x5];
+    unsigned short field_e; // +0xe
+    char pad_10[0x26];
+    unsigned char field_36; // +0x36
+    char pad_37[0xd];
+    unsigned int field_44; // +0x44
+    unsigned int field_48; // +0x48
+    unsigned int field_4c; // +0x4c
+    char pad_50[0x3d8];
+    unsigned char field_428; // +0x428
+    char pad_429[0x6b];
+    unsigned int field_494; // +0x494
+    char pad_498[0x4];
+    unsigned int field_49c; // +0x49c
+    unsigned int field_4a0; // +0x4a0
 };
 
 // 0x41b180
@@ -2140,7 +2167,7 @@ int CBulkView_41b0e0::Func_41b2f0(int param_2) {
 // 0x41b330
 unsigned char CBulkView_41b0e0::Func_41b330(int param_2) {
     int param_1 = (intptr_t)this;
-    return *(unsigned char *)(*(int *)(param_1 + 4) + param_2) & 0x7f;
+    return *(unsigned char *)(this->field_4 + param_2) & 0x7f;
 }
 
 // 0x41b350
@@ -2149,11 +2176,11 @@ void CBulkView_41b0e0::Func_41b350(int param_2, char param_3) {
     unsigned char *pbVar1;
 
     if (param_3 != '\0') {
-      pbVar1 = (unsigned char *)(*(int *)(param_1 + 4) + param_2);
+      pbVar1 = (unsigned char *)(this->field_4 + param_2);
       *pbVar1 = *pbVar1 | 0x80;
       return;
     }
-    pbVar1 = (unsigned char *)(param_2 + *(int *)(param_1 + 4));
+    pbVar1 = (unsigned char *)(param_2 + this->field_4);
     *pbVar1 = *pbVar1 & 0x7f;
     return;
 }
@@ -2163,8 +2190,8 @@ void CBulkView_41b0e0::Func_41b380(int param_2, unsigned char param_3) {
     int param_1 = (intptr_t)this;
     unsigned char *pbVar1;
 
-    pbVar1 = (unsigned char *)(*(int *)(param_1 + 4) + param_2);
-    *pbVar1 = *pbVar1 ^ (*(unsigned char *)(*(int *)(param_1 + 4) + param_2) ^ param_3) & 0x7f;
+    pbVar1 = (unsigned char *)(this->field_4 + param_2);
+    *pbVar1 = *pbVar1 ^ (*(unsigned char *)(this->field_4 + param_2) ^ param_3) & 0x7f;
     return;
 }
 
@@ -2207,14 +2234,14 @@ unsigned int CBulkView_41b0e0::Func_41cb90() {
 // 0x41cbb0
 void CBulkView_41b0e0::Func_41cbb0(char param_2) {
     int param_1 = (intptr_t)this;
-    *(unsigned char *)(param_1 + 0x36) = param_2 * '\b' | *(unsigned char *)(param_1 + 0x36) & 7;
+    this->field_36 = param_2 * '\b' | this->field_36 & 7;
     return;
 }
 
 // 0x41cc80
 void CBulkView_41b0e0::Func_41cc80(unsigned int param_2) {
     int param_1 = (intptr_t)this;
-    *(unsigned int *)(param_1 + 0x494) = param_2;
+    this->field_494 = param_2;
     return;
 }
 
@@ -2307,31 +2334,31 @@ long double Func_421d50() {
 // 0x421f70
 void CBulkView_41b0e0::Func_421f70(unsigned int *param_2) {
     int param_1 = (intptr_t)this;
-    *(unsigned int *)(param_1 + 0x44) = *param_2;
-    *(unsigned int *)(param_1 + 0x48) = param_2[1];
-    *(unsigned int *)(param_1 + 0x4c) = param_2[2];
+    this->field_44 = *param_2;
+    this->field_48 = param_2[1];
+    this->field_4c = param_2[2];
     return;
 }
 
 // 0x421f90
 void CBulkView_41b0e0::Func_421f90(char param_2) {
     int param_1 = (intptr_t)this;
-    *(unsigned char *)(param_1 + 0x428) =
-         *(unsigned char *)(param_1 + 0x428) ^ (param_2 << 5 ^ *(unsigned char *)(param_1 + 0x428)) & 0x20;
+    this->field_428 =
+         this->field_428 ^ (param_2 << 5 ^ this->field_428) & 0x20;
     return;
 }
 
 // 0x421fc0
 void CBulkView_41b0e0::Func_421fc0(unsigned int param_2) {
     int param_1 = (intptr_t)this;
-    *(unsigned int *)(param_1 + 0x49c) = param_2;
+    this->field_49c = param_2;
     return;
 }
 
 // 0x421fd0
 void CBulkView_41b0e0::Func_421fd0(unsigned int param_2) {
     int param_1 = (intptr_t)this;
-    *(unsigned int *)(param_1 + 0x4a0) = param_2;
+    this->field_4a0 = param_2;
     return;
 }
 
@@ -2340,14 +2367,14 @@ void CBulkView_41b0e0::Func_421fe0(unsigned int param_2, unsigned int param_3) {
     unsigned int *param_1 = (unsigned int *)this;
     *param_1 = param_2;
     param_1[1] = param_3;
-    *(unsigned char *)(param_1 + 2) = 1;
+    this->field_8 = 1;
     return;
 }
 
 // 0x422030
 void CBulkView_41b0e0::Func_422030(unsigned short param_2) {
     int param_1 = (intptr_t)this;
-    *(unsigned short *)(param_1 + 0xe) = param_2;
+    this->field_e = param_2;
     return;
 }
 
@@ -2731,10 +2758,14 @@ float Func_4218c0(float x) { return atanf(x); }
 float Func_421910(float a) { return sin(a); }
 
 // the float at +0x14 of the object (a 2-vector pair at its first floats, a threshold at +0x28); class unknown
-struct CUnk_421ca0 { float Func_421ca0(); };
+struct CUnk_421ca0 { float Func_421ca0();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    float *field_14;      // +0x14
+};
 // 0x421ca0
 float CUnk_421ca0::Func_421ca0() {
-    float* p = *(float**)((char*)this + 0x14);
+    float* p = this->field_14;
     if (p) {
         float t = sqrt(p[0] * p[0] + p[1] * p[1]);
         if (p[10] < 0.0f) t *= -1.0; // sic: double constant (0x8a1df8), kept as a multiply

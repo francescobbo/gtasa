@@ -640,7 +640,7 @@ void CUnk_4d9422::SetName_4dd9e0(const char* name) {
 
 // 0x4e0a00
 CAnimBlendAssociation* NextAssocWithFlag(CAnimBlendAssociation* assoc, int flags) {
-    for (char* link = *reinterpret_cast<char**>(reinterpret_cast<char*>(assoc) + 4); link; link = *reinterpret_cast<char**>(link)) {
+    for (char* link = (*(char **)&assoc->link[0]); link; link = *reinterpret_cast<char**>(link)) {
         CAnimBlendAssociation* next = reinterpret_cast<CAnimBlendAssociation*>(link - 4);
         if (*reinterpret_cast<unsigned short*>(link + 0x2a) & flags)
             return next;
@@ -3586,13 +3586,13 @@ bool CAnimSeq_4de::MoveMemory_4db7a0() {
 
 // 0x4db9f0
 void CAnimAssoc_4db::UpdateTimeStep_4db9f0(float timeStep, float timeScale) {
-    if (*(unsigned char*)((char*)this + 0x2e) & 1) {
-        if (!(*(unsigned char*)((char*)this + 0x2e) & 0x20)) {
-            *(float*)((char*)this + 0x28) = *(float*)((char*)this + 0x24) * timeStep;
+    if (this->field_2e & 1) {
+        if (!(this->field_2e & 0x20)) {
+            this->field_28 = this->field_24 * timeStep;
             return;
         }
-        char* hier = *(char**)((char*)this + 0x14);
-        *(float*)((char*)this + 0x28) = *(float*)(hier + 0x10) * timeScale * timeStep;
+        char* hier = this->field_14;
+        this->field_28 = *(float*)(hier + 0x10) * timeScale * timeStep;
     }
 }
 

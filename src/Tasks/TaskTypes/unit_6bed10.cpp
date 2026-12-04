@@ -1015,7 +1015,11 @@ bool CTaskSimpleDuck::ProcessPed(void* p) {
 }
 
 // ---- 0x6c2290 CTaskSimpleHoldEntity::ProcessPed (process)
-struct CPutDownInit_6c2 { void* Func_6bfb90(); };    // 0x6bfb90 CTaskSimplePutDownEntity (0x40)
+struct CPutDownInit_6c2 { void* Func_6bfb90();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x3c];
+    float field_3c;       // +0x3c
+};    // 0x6bfb90 CTaskSimplePutDownEntity (0x40)
 CVector* MulMatVec_6c2(CVector* out, void* m, CVector* v); // 0x5b3320
 extern float gTimeStep;                          // 0xc0fd50 the time step
 // ---- 0x6c15d0
@@ -1444,6 +1448,18 @@ class CBulkView_6bed10 {
 public:
     void Func_6c07f0(unsigned char param_2, char param_3);
     unsigned char Func_6c0820(char param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    unsigned int field_8; // +0x8
+    unsigned short field_c; // +0xc
+    char pad_e[0xa];
+    char field_18;        // +0x18
+    char field_19;        // +0x19
+    char pad_1a[0x1];
+    unsigned char field_1b; // +0x1b
+    char pad_1c[0x8];
+    char field_24;        // +0x24
+    unsigned char field_25; // +0x25
 };
 
 // 0x6c07f0
@@ -1452,12 +1468,12 @@ void CBulkView_6bed10::Func_6c07f0(unsigned char param_2, char param_3) {
     unsigned char bVar1;
 
     bVar1 = param_2;
-    if ((param_3 != '\0') && (bVar1 = *(unsigned char *)(param_1 + 0x25), param_2 <= *(unsigned char *)(param_1 + 0x25))
+    if ((param_3 != '\0') && (bVar1 = this->field_25, param_2 <= this->field_25)
        ) {
-      *(unsigned char *)(param_1 + 0x25) = param_2;
+      this->field_25 = param_2;
       return;
     }
-    *(unsigned char *)(param_1 + 0x25) = bVar1;
+    this->field_25 = bVar1;
     return;
 }
 
@@ -1466,14 +1482,14 @@ unsigned char CBulkView_6bed10::Func_6c0820(char param_2) {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
-    if ((*(char *)(param_1 + 0x18) == '\0') && (*(char *)(param_1 + 0x19) == '\0')) {
+    if ((this->field_18 == '\0') && (this->field_19 == '\0')) {
       if (param_2 == '\x04') {
-        *(unsigned short *)(param_1 + 0xc) = 0;
+        this->field_c = 0;
       }
       uVar1 = gDraft_c0fd74;
-      *(char *)(param_1 + 0x24) = param_2;
-      *(unsigned int *)(param_1 + 8) = uVar1;
-      *(unsigned char *)(param_1 + 0x1b) = 1;
+      this->field_24 = param_2;
+      this->field_8 = uVar1;
+      this->field_1b = 1;
       return 1;
     }
     return 0;
@@ -1507,6 +1523,10 @@ public:
     unsigned int Func_6c1fb0(unsigned char param_2);
     void Func_6c2ce0(int param_2);
     void Func_6c1240(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xc];
+    int field_c;          // +0xc
+    int field_10;         // +0x10
 };
 
 // 0x6c1240
@@ -1516,11 +1536,11 @@ void CTypedBulkView_6bed10::Func_6c1240(int param_2) {
     int *piVar2;
 
     piVar2 = TypedBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)(0x90), (float)(gTypedDraft_8a24b8));
-    *(int **)(param_1 + 0xc) = piVar2;
+    (*(int **)&this->field_c) = piVar2;
     *(unsigned short *)((intptr_t)piVar2 + 0x2e) = *(unsigned short *)((intptr_t)piVar2 + 0x2e) | 8;
-    puVar1 = (unsigned short *)(*(int *)(param_1 + 0xc) + 0x2e);
+    puVar1 = (unsigned short *)(this->field_c + 0x2e);
     *puVar1 = *puVar1 | 4;
-    ((CTypedBulkCall_4d8df0*)(*(int *)(param_1 + 0xc)))->Call((unsigned int)(0x6bee00), (unsigned int)(param_1));
+    ((CTypedBulkCall_4d8df0*)(this->field_c))->Call((unsigned int)(0x6bee00), (unsigned int)(param_1));
     return;
 }
 
@@ -1708,9 +1728,9 @@ void CTypedBulkView_6bed10::Func_6c2ce0(int param_2) {
     int param_1 = (intptr_t)this;
     int *piVar1;
 
-    if (*(int *)(param_1 + 0x10) == 0) {
+    if (this->field_10 == 0) {
       piVar1 = TypedBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)(0x8d), (float)(gTypedDraft_8a24b8));
-      *(int **)(param_1 + 0x10) = piVar1;
+      (*(int **)&this->field_10) = piVar1;
       ((CTypedBulkCall_4d8df0*)((intptr_t)piVar1))->Call((unsigned int)(0x6c0880), (unsigned int)(param_1));
     }
     ((CTypedBulkCall_6c2a30*)((int *)param_1))->Call((int *)((int *)param_2));
@@ -1756,6 +1776,11 @@ public:
     unsigned int * Func_6bfa60(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9);
     unsigned int * Func_6c0290(unsigned char param_2, unsigned short param_3, unsigned short param_4);
     unsigned int * Func_6c09d0(unsigned short param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xc];
+    unsigned short field_c; // +0xc
+    char pad_e[0x16];
+    unsigned short field_24; // +0x24
 };
 
 // 0x6bf9a0
@@ -1839,7 +1864,7 @@ void* CPutDownInit_6c2::Func_6bfb90() {
     *(unsigned short*)&h->field_34 = 0x100;
     h->field_36 = 0;
     h->field_38 = 0;
-    *(float*)((char*)this + 0x3c) = gDraftFloat_8bbd68;
+    this->field_3c = gDraftFloat_8bbd68;
     *(void**)this = gDraftVtable_8bbe90;
     return this;
 }
@@ -1852,12 +1877,12 @@ unsigned int * CVtBulkView_6bed10::Func_6c0290(unsigned char param_2, unsigned s
     param_1[6] = 0x1010000;
     param_1[7] = 0;
     param_1[8] = 0;
-    *(unsigned char *)(param_1 + 9) = param_2;
+    (*(unsigned char*)&this->field_24) = param_2;
     *(unsigned char *)((intptr_t)param_1 + 0x25) = 0xff;
     param_1[2] = gVtDraft_c0fd74;
     param_1[4] = 0;
     param_1[5] = 0;
-    *(unsigned short *)(param_1 + 3) = param_3;
+    this->field_c = param_3;
     *(unsigned short *)((intptr_t)param_1 + 0xe) = param_4;
     return param_1;
 }
@@ -1870,11 +1895,11 @@ unsigned int * CVtBulkView_6bed10::Func_6c09d0(unsigned short param_2) {
     param_1[6] = 0x1010000;
     param_1[7] = 0;
     param_1[8] = 0;
-    *(unsigned short *)(param_1 + 9) = 0xff00;
+    this->field_24 = 0xff00;
     param_1[2] = gVtDraft_c0fd74;
     param_1[4] = 0;
     param_1[5] = 0;
-    *(unsigned short *)(param_1 + 3) = param_2;
+    this->field_c = param_2;
     *(unsigned short *)((intptr_t)param_1 + 0xe) = 0xffff;
     *param_1 = (uintptr_t)gDraftVtable_8bbf1c;
     return param_1;
@@ -1944,21 +1969,29 @@ class CLayoutBulkView_6bed10 {
 public:
     unsigned int Func_6beda0(unsigned int param_2, int param_3, int unused0);
     void Func_6c0630(int unused0);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xc];
+    int field_c;          // +0xc
+    void *field_10;       // +0x10
+    int field_14;         // +0x14
+    unsigned char field_18; // +0x18
+    char pad_19[0x1];
+    unsigned char field_1a; // +0x1a
 };
 
 // 0x6beda0
 unsigned int CLayoutBulkView_6bed10::Func_6beda0(unsigned int param_2, int param_3, int unused0) {
     int param_1 = (intptr_t)this;
     if ((param_3 != 1) && (param_3 != 2)) {
-      if (*(int *)(param_1 + 0xc) != 0) {
-        *(unsigned int *)(*(int *)(param_1 + 0xc) + 0x1c) = -4.0f;
+      if (this->field_c != 0) {
+        *(unsigned int *)(this->field_c + 0x1c) = -4.0f;
       }
       return 0;
     }
-    if (*(int *)(param_1 + 0xc) != 0) {
-      *(unsigned int *)(*(int *)(param_1 + 0xc) + 0x1c) = -4.0f;
-      ((CLayoutBulkCall_4d8e10*)(*(void **)(param_1 + 0xc)))->Call((int)(0x4db9e0), (int)(0));
-      *(unsigned int *)(param_1 + 0xc) = 0;
+    if (this->field_c != 0) {
+      *(unsigned int *)(this->field_c + 0x1c) = -4.0f;
+      ((CLayoutBulkCall_4d8e10*)((*(void **)&this->field_c)))->Call((int)(0x4db9e0), (int)(0));
+      (*(unsigned int*)&this->field_c) = 0;
     }
     return 1;
 }
@@ -1966,17 +1999,17 @@ unsigned int CLayoutBulkView_6bed10::Func_6beda0(unsigned int param_2, int param
 // 0x6c0630
 void CLayoutBulkView_6bed10::Func_6c0630(int unused0) {
     int param_1 = (intptr_t)this;
-    if (*(void **)(param_1 + 0x10) != (void *)0x0) {
-      ((CLayoutBulkCall_4d8e10*)(*(void **)(param_1 + 0x10)))->Call((int)(0x4db9e0), (int)(0));
-      *(unsigned int *)(param_1 + 0x10) = 0;
+    if (this->field_10 != (void *)0x0) {
+      ((CLayoutBulkCall_4d8e10*)(this->field_10))->Call((int)(0x4db9e0), (int)(0));
+      (*(unsigned int*)&this->field_10) = 0;
     }
-    if (*(int *)(param_1 + 0x14) != 0) {
-      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x1c) = -8.0f;
-      ((CLayoutBulkCall_4d8e10*)(*(void **)(param_1 + 0x14)))->Call((int)(0x4db9e0), (int)(0));
-      *(unsigned int *)(param_1 + 0x14) = 0;
+    if (this->field_14 != 0) {
+      *(unsigned int *)(this->field_14 + 0x1c) = -8.0f;
+      ((CLayoutBulkCall_4d8e10*)((*(void **)&this->field_14)))->Call((int)(0x4db9e0), (int)(0));
+      (*(unsigned int*)&this->field_14) = 0;
     }
-    *(unsigned char *)(param_1 + 0x1a) = 1;
-    *(unsigned char *)(param_1 + 0x18) = 1;
+    this->field_1a = 1;
+    this->field_18 = 1;
     return;
 }
 
@@ -1988,6 +2021,13 @@ unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 class CBranchBulkView_6bed10 {
 public:
     int Func_6c0680(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    unsigned int field_8; // +0x8
+    char pad_c[0x2];
+    short field_e;        // +0xe
+    char pad_10[0xa];
+    char field_1a;        // +0x1a
 };
 
 // 0x6c0680
@@ -1996,15 +2036,15 @@ int CBranchBulkView_6bed10::Func_6c0680(int param_2) {
     int param_1 = (intptr_t)this;
     short sVar1;
 
-    if (*(char *)(param_1 + 0x1a) != '\0') {
+    if (this->field_1a != '\0') {
       *(unsigned int *)(param_2 + 0x46c) = *(unsigned int *)(param_2 + 0x46c) | 0x4000000;
-      *(unsigned char *)(param_1 + 0x1a) = 0;
+      (*(unsigned char*)&this->field_1a) = 0;
     }
-    *(unsigned int *)(param_1 + 8) = gBranchDraft_c0fd74;
-    if (-1 < *(short *)(param_1 + 0xe)) {
+    this->field_8 = gBranchDraft_c0fd74;
+    if (-1 < this->field_e) {
       BranchBulkCall_853e0c();
       sVar1 = (gta_missing_at(0x6c06ce, "unwritten call in bulk reconstruction"), (short)0);
-      *(short *)(param_1 + 0xe) = 1000 - sVar1;
+      this->field_e = 1000 - sVar1;
     }
     return param_1;
 }

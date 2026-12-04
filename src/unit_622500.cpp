@@ -47,6 +47,13 @@ struct CIntelSub_622 {
     void ScanList_61fa00(void* list, CPed* ped); // 0x61fa00 one sector list
     void Func_61c250(char* info, int a, CPed* ped); // 0x61c250 a script attractor record
     void FindBest_61c410(char** fx, CEntity** e); // 0x61c410
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    unsigned int field_4; // +0x4
+    int field_8;          // +0x8
+    char pad_c[0x4];
+    char *field_10;       // +0x10
+    CEntity *field_14;    // +0x14
 };
 char* GetAttractorPed_61fac0(char* fx);              // 0x61fac0 (returns the ped using a scripted attractor)
 extern char gSectors[];                   // 0xc103f0 repeat sectors (8 bytes, 120 x 120)

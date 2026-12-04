@@ -16,4 +16,7 @@ public:
     CTask* Func_61d280(int type); // 0x61d280  (from unit_688710.cpp)
     float Func_4b35f0();        // 0x4b35f0  (from EventHandler.cpp)
     void* Func_61d440(char a);  // 0x61d440  (from EventHandler.cpp)
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xd0];
+    signed char field_d0; // +0xd0
 };

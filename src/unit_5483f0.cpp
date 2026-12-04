@@ -3160,7 +3160,19 @@ bool CStruct_c007e8::Func_551410() {
     return false;
 }
 
-struct CPadA_551 { bool Func_551510(); };
+struct CPadA_551 { bool Func_551510();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    short field_8;        // +0x8
+    char pad_a[0x14];
+    short field_1e;       // +0x1e
+    char pad_20[0x2];
+    short field_22;       // +0x22
+    char pad_24[0xe6];
+    unsigned short field_10a; // +0x10a
+    char pad_10c[0x2];
+    short field_10e;      // +0x10e
+};
 // 0x5514a0
 bool CStruct_c007e8::Func_5514a0() {
     if (PDISABLED)
@@ -3181,20 +3193,20 @@ bool CStruct_c007e8::Func_5514a0() {
 // 0x551510
 bool CPadA_551::Func_551510() {
     char* p = (char*)this;
-    if (*(short*)(p + 0x10e))
+    if (this->field_10e)
         return false;
-    switch (*(unsigned short*)(p + 0x10a)) {
+    switch (this->field_10a) {
     case 0:
     case 1:
-        if (*(short*)(p + 0x8))
+        if (this->field_8)
             return true;
         return false;
     case 2:
-        if (*(short*)(p + 0x1e))
+        if (this->field_1e)
             return true;
         return false;
     case 3:
-        if (*(short*)(p + 0x22))
+        if (this->field_22)
             return true;
         return false;
     }
@@ -3602,6 +3614,17 @@ public:
     unsigned short Func_551810(int param_2);
     unsigned short Func_551860(int param_2);
     int Func_5496e0(float param_2, float param_3, float param_4, float param_5, float param_6, float param_7);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x2];
+    unsigned short field_2; // +0x2
+    char pad_4[0x2];
+    unsigned short field_6; // +0x6
+    char pad_8[0x1c];
+    short field_24;       // +0x24
+    char pad_26[0xe8];
+    short field_10e;      // +0x10e
+    char pad_110[0xa];
+    char field_11a;       // +0x11a
 };
 
 // 0x548ac0
@@ -3761,9 +3784,9 @@ unsigned char CPad::Func_550d60(char param_2) {
 // 0x551130
 bool CBulkView_5483f0::Func_551130() {
     int param_1 = (intptr_t)this;
-    if (*(short *)(param_1 + 0x10e) != 0) return false;
-    if (*(char *)(param_1 + 0x11a) != '\0') return false;
-    if (*(short *)(param_1 + 0x24)) return true;
+    if (this->field_10e != 0) return false;
+    if (this->field_11a != '\0') return false;
+    if (this->field_24) return true;
     return false;
 }
 
@@ -3800,14 +3823,14 @@ unsigned short CBulkView_5483f0::Func_551860(int param_2) {
     unsigned short uVar1;
 
     uVar1 = 0;
-    if ((*(short *)(param_1 + 0x10e) == 0) && ((gDraft_c007a3 != '\0' || (gDraft_bfc063 != '\0')))) {
+    if ((this->field_10e == 0) && ((gDraft_c007a3 != '\0' || (gDraft_bfc063 != '\0')))) {
       if ((param_2 != 0) && (*(int *)(param_2 + 0xfc) != 0)) {
         return 0;
       }
       if (gDraft_940014 != '\0') {
-        return *(unsigned short *)(param_1 + 2);
+        return this->field_2;
       }
-      uVar1 = *(unsigned short *)(param_1 + 6);
+      uVar1 = this->field_6;
     }
     return uVar1;
 }

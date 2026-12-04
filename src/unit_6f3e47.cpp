@@ -720,6 +720,11 @@ void gta_missing_at(unsigned address, const char* reason);
 struct CDoorSwing_6f5 {
     bool Func_6f5ab0(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn, CVector* position);
     bool Func_6f5ff0(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn, CVector* position);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    unsigned short field_8; // +0x8
+    char pad_a[0xa];
+    float field_14;       // +0x14
 };
 
 // 0x6f5ab0
@@ -730,9 +735,9 @@ bool CDoorSwing_6f5::Func_6f5ab0(CAutomobile* automobile, CVector* previousMove,
     char* vehicle = (char*)automobile;
     float openLimit = *(float*)data;
     float closedLimit = door->field_4;
-    unsigned short flags = *(unsigned short*)(data + 8);
+    unsigned short flags = this->field_8;
     float& angle = door->field_c;
-    float& speed = *(float*)(data + 0x14);
+    float& speed = this->field_14;
     char& axisState = data[0xb];
     unsigned char axis = door->field_a;
 
@@ -930,6 +935,14 @@ struct CFloat_6f8 {
     void Func_6f7eb0(char* e);                              // 0x6f7eb0
     bool Func_6f6b60(char* e, CVector* force, CVector* torque); // 0x6f6b60
     bool Process(char* e, float buoyancy, CVector* force, CVector* torque);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x6c];
+    float field_6c;       // +0x6c
+    char pad_70[0x4c];
+    float field_bc;       // +0xbc
+    float field_c0;       // +0xc0
+    float field_c4;       // +0xc4
+    float field_c8;       // +0xc8
 };
 extern double gDraft__DAT_008a1de8; // 0x8a1de8
 extern double gDraft__DAT_008a1dd8; // 0x8a1dd8
@@ -945,7 +958,7 @@ bool CFloat_6f8::Func_6f6b60(char* e, CVector* force, CVector* torque) {
         torque->x = 0;
         torque->y = 0;
         float fVar1 = (gTimeStep < gDraft__DAT_008a2270) ? gDraft__DAT_008a1f90 : gTimeStep;
-        fVar1 = *(float*)(b + 0xbc) * *(float*)(b + 0x6c) * fVar1;
+        fVar1 = this->field_bc * this->field_6c * fVar1;
         torque->z = fVar1;
         float fVar2 = *(float*)(e + 0x8c) * *(float*)(e + 0x4c);
         if (fVar1 * gDraft__DAT_008a1de8 < fVar2) {
@@ -985,9 +998,9 @@ bool CFloat_6f8::Process(char* e, float buoyancy, CVector* force, CVector* torqu
             *sub = 0.0f;
             b[0x98] = 0;
         }
-        *(float*)(b + 0xc0) = 0.0f;
-        *(float*)(b + 0xc4) = 0.0f;
-        *(float*)(b + 0xc8) = 0.0f;
+        this->field_c0 = 0.0f;
+        this->field_c4 = 0.0f;
+        this->field_c8 = 0.0f;
         if (0.0f < *sub && 1.0f > *sub) {
             CVector* p3 = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
             CVector at;
@@ -1450,6 +1463,19 @@ class CBranchBulkView_6f3e47 {
 public:
     unsigned int Func_6f57d0(int param_2, int param_3, float param_4, float unused0);
     void Func_6f7eb0(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x10];
+    unsigned int field_10; // +0x10
+    char pad_14[0x64];
+    float field_78;       // +0x78
+    float field_7c;       // +0x7c
+    float field_80;       // +0x80
+    float field_84;       // +0x84
+    char pad_88[0x14];
+    float field_9c;       // +0x9c
+    float field_a0;       // +0xa0
+    char pad_a4[0x18];
+    float field_bc;       // +0xbc
 };
 
 class CBranchBulkCall_6df8c0 {
@@ -1484,8 +1510,8 @@ unsigned int CBranchBulkView_6f3e47::Func_6f57d0(int param_2, int comp, float pa
             ((CBranchBulkCall_6dfb70*)param_2)->Call((unsigned char)sub, 0);
         return 1;
     case 5:
-        *(unsigned int*)((char*)this + 0x10) =
-            (*(unsigned int*)((char*)this + 0x10) & ~(3u << ((unsigned char)(sub * 2)))) | (1u << ((unsigned char)(sub * 2)));
+        this->field_10 =
+            (this->field_10 & ~(3u << ((unsigned char)(sub * 2)))) | (1u << ((unsigned char)(sub * 2)));
         /* fall through */
     case 0:
         if (((CBranchBulkCall_6f56d0*)this)->Call(sub) & 0xff) {
@@ -1625,12 +1651,12 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
     float local_8;
 
     iVar2 = param_2;
-    local_10 = *(float *)(param_1 + 0x7c);
+    local_10 = this->field_7c;
     pfVar5 = local_a4;
     local_c = 3;
     do {
       iVar4 = 3;
-      local_8 = *(float *)(param_1 + 0x80);
+      local_8 = this->field_80;
       do {
         pfVar5[2] = 0.0;
         pfVar5[1] = 0.0;
@@ -1641,7 +1667,7 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
         ((CBranchBulkCall_6f6c60*)((float *)param_1))->Call((int)(param_1 + 0x58), (int)((int)&local_34), (unsigned int *)(&local_38));
         gBranchDraft_94a6f0 = 0x3f800000;
         if (local_38 == 0) {
-          pfVar5[2] = *(float *)(param_1 + 0x84);
+          pfVar5[2] = this->field_84;
         }
         else {
           (gta_missing_at(0x6f7f25, "unwritten call in bulk reconstruction"));
@@ -1653,28 +1679,28 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
         }
         pfVar5 = pfVar5 + 3;
         iVar4 = iVar4 + -1;
-        local_8 = local_8 + *(float *)(param_1 + 0xa0);
+        local_8 = local_8 + this->field_a0;
       } while (iVar4 != 0);
       local_c = local_c + -1;
-      local_10 = *(float *)(param_1 + 0x9c) + local_10;
+      local_10 = this->field_9c + local_10;
     } while (local_c != 0);
-    fVar1 = *(float *)(param_1 + 0x78) - *(float *)(param_1 + 0x84);
+    fVar1 = this->field_78 - this->field_84;
     pfVar5 = local_78;
     local_c = 2;
-    *(float *)(param_1 + 0xbc) = *(float *)(param_1 + 0xbc) / (fVar1 * (float)gBranchDraft_8a2358);
-    fVar1 = fVar1 * (float)gBranchDraft_8a1dd0 + *(float *)(param_1 + 0x84);
+    this->field_bc = this->field_bc / (fVar1 * (float)gBranchDraft_8a2358);
+    fVar1 = fVar1 * (float)gBranchDraft_8a1dd0 + this->field_84;
     local_8 = fVar1;
     do {
-      if ((((fVar1 < pfVar5[-9]) && (pfVar5[-9] < *(float *)(param_1 + 0x78))) && (fVar1 < *pfVar5))
-         && (*pfVar5 < *(float *)(param_1 + 0x78))) {
+      if ((((fVar1 < pfVar5[-9]) && (pfVar5[-9] < this->field_78)) && (fVar1 < *pfVar5))
+         && (*pfVar5 < this->field_78)) {
         local_1c = 0;
         local_18 = gBranchDraft_8a1dc8;
         local_14 = 0;
         (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
         fVar1 = local_8;
       }
-      if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < *(float *)(param_1 + 0x78))) &&
-         ((fVar1 < pfVar5[6] && (pfVar5[6] < *(float *)(param_1 + 0x78))))) {
+      if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->field_78)) &&
+         ((fVar1 < pfVar5[6] && (pfVar5[6] < this->field_78)))) {
         local_28 = 0;
         local_24 = 0x3f800000;
         local_20 = 0;
@@ -1687,16 +1713,16 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
     pfVar5 = local_90;
     param_2 = 2;
     do {
-      if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < *(float *)(param_1 + 0x78))) &&
-         ((fVar1 < *pfVar5 && (*pfVar5 < *(float *)(param_1 + 0x78))))) {
+      if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->field_78)) &&
+         ((fVar1 < *pfVar5 && (*pfVar5 < this->field_78)))) {
         local_28 = gBranchDraft_8a1dc8;
         local_24 = 0;
         local_20 = 0;
         (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
         fVar1 = local_8;
       }
-      if ((((fVar1 < pfVar5[0xf]) && (pfVar5[0xf] < *(float *)(param_1 + 0x78))) &&
-          (fVar1 < pfVar5[0x12])) && (pfVar5[0x12] < *(float *)(param_1 + 0x78))) {
+      if ((((fVar1 < pfVar5[0xf]) && (pfVar5[0xf] < this->field_78)) &&
+          (fVar1 < pfVar5[0x12])) && (pfVar5[0x12] < this->field_78)) {
         local_1c = 0x3f800000;
         local_18 = 0;
         local_14 = 0;
@@ -1736,6 +1762,9 @@ extern double gCastDraft_8bcd88; // 0x8bcd88
 class CCastBulkView_6f3e47 {
 public:
     void Func_6f6fe0(int param_2, float param_3);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x98];
+    unsigned char field_98; // +0x98
 };
 
 // 0x6f6fe0
@@ -1855,7 +1884,7 @@ LAB_006f723f:
       param_1[0x2c] = 0x3f800000;
     }
     param_1[0x22] = 0x3f800000;
-    *(unsigned char *)(param_1 + 0x26) = 0;
+    this->field_98 = 0;
     param_1[0x2f] = 0;
     param_1[0x30] = 0;
     param_1[0x31] = 0;
@@ -2073,13 +2102,13 @@ void CDamageMgr_6cfae0::FuckCarCompletely_6f5910(bool skip) {
     *(short*)(o + 0xd) = (short)v;
     int i = 3;
     do {
-        unsigned char bl = (unsigned char)((*(unsigned int*)(o + 0x14) >> 0x14) & 0xf);
+        unsigned char bl = (unsigned char)((this->field_10 >> 0x14) & 0xf);
         if (bl == 2) {
             if (rand() & 7) goto skip1;
         } else if (bl == 3) {
             goto skip1;
         }
-        *(unsigned int*)(o + 0x14) = ((unsigned int)(unsigned char)(bl + 1) << 0x14) | (*(unsigned int*)(o + 0x14) & 0xff0fffff);
+        this->field_10 = ((unsigned int)(unsigned char)(bl + 1) << 0x14) | (this->field_10 & 0xff0fffff);
     skip1:
         unsigned char bl2 = (unsigned char)(o[0x17] & 0xf);
         if (bl2 == 2) {
@@ -2087,11 +2116,11 @@ void CDamageMgr_6cfae0::FuckCarCompletely_6f5910(bool skip) {
         } else if (bl2 == 3) {
             goto skip2;
         }
-        *(unsigned int*)(o + 0x14) = ((unsigned int)(unsigned char)(bl2 + 1) << 0x18) | (*(unsigned int*)(o + 0x14) & 0xf0ffffff);
+        this->field_10 = ((unsigned int)(unsigned char)(bl2 + 1) << 0x18) | (this->field_10 & 0xf0ffffff);
     skip2:;
     } while (--i != 0);
-    *(unsigned int*)(o + 0x10) = 0;
-    *(unsigned int*)(o + 0x14) = 0;
+    (*(unsigned int*)&this->field_d) = 0;
+    this->field_10 = 0;
     o[0x4] = (char)0xfa;
 }
 
@@ -2127,11 +2156,41 @@ static float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : 
 class CUnk_6f6de0 { // placeholder: class unknown (row 0x6f3e47), state block
 public:
     float Func_6f6de0(float* v); // 0x6f6de0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x84];
+    float field_84;       // +0x84
+    float field_88;       // +0x88
+    char pad_8c[0x1c];
+    float field_a8;       // +0xa8
+    float field_ac;       // +0xac
+    float field_b0;       // +0xb0
+    char pad_b4[0x8];
+    float field_bc;       // +0xbc
+    float field_c0;       // +0xc0
+    float field_c4;       // +0xc4
+    float field_c8;       // +0xc8
 };
 
 class CUnk_6f7440 { // placeholder: class unknown (row 0x6f3e47), state block
 public:
     bool Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6); // 0x6f7440
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x6c];
+    float field_6c;       // +0x6c
+    char pad_70[0x8];
+    float field_78;       // +0x78
+    float field_7c;       // +0x7c
+    float field_80;       // +0x80
+    float field_84;       // +0x84
+    char pad_88[0x10];
+    unsigned char field_98; // +0x98
+    char pad_99[0x3];
+    float field_9c;       // +0x9c
+    float field_a0;       // +0xa0
+    char pad_a4[0x16];
+    char field_ba;        // +0xba
+    char pad_bb[0x1];
+    float field_bc;       // +0xbc
 };
 
 // 0x6f64d0
@@ -2278,10 +2337,10 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
 
     k = 0;
     outer = 3;
-    sc = 1.0f / ((*(float*)(self + 0x78) - *(float*)(self + 0x84)) * (float)gBranchDraft_8a2358);
-    y = *(float*)(self + 0x7c);
+    sc = 1.0f / ((this->field_78 - this->field_84) * (float)gBranchDraft_8a2358);
+    y = this->field_7c;
     do {
-        z = *(float*)(self + 0x80);
+        z = this->field_80;
         int inner = 3;
         int iVar8 = k;
         do {
@@ -2325,7 +2384,7 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
             n[2] = w[2];
             if (hit != 0) {
                 float fl = ((CUnk_6f6de0*)hit)->Func_6f6de0(s48);
-                float fVar3 = *(float*)(self + 0x6c) * (fl * sc) * gTimeStep;
+                float fVar3 = this->field_6c * (fl * sc) * gTimeStep;
                 float q[3] = {y, z, 0.0f};
                 float* pq = Multiply3x3_MV(q, *(void**)(p2 + 0x14), q);
                 float rr[3];
@@ -2347,18 +2406,18 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
             }
             iVar8 += 0xc;
             inner--;
-            z = *(float*)(self + 0xa0) + z;
+            z = this->field_a0 + z;
         } while (inner != 0);
         k += 4;
         outer--;
-        y = *(float*)(self + 0x9c) + y;
+        y = this->field_9c + y;
     } while (outer != 0);
 
-    *(float*)(self + 0xbc) = *(float*)(self + 0xbc) * sc;
+    this->field_bc = this->field_bc * sc;
     float* pa = Multiply3x3_MV(pos, self + 0xc, (float*)(self + 0xc0));
     ((float*)a4)[0] = pa[0];
     ((float*)a4)[1] = pa[1];
     ((float*)a4)[2] = pa[2];
-    if (*(char*)(self + 0xba) != 0) return 1;
-    return *(unsigned char*)(self + 0x98);
+    if (this->field_ba != 0) return 1;
+    return this->field_98;
 }

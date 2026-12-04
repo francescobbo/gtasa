@@ -252,6 +252,10 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(void* ped) {
 class CSubtaskView_6b8810 {
 public:
     unsigned int Func_6b9200(int taskType, void* ent, char force);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    void *field_8;        // +0x8
+    void *field_c;        // +0xc
 };
 
 // 0x6b9200
@@ -259,11 +263,11 @@ public:
 // is not reproduced. Each object is built by calling its constructor-like member on the new allocation.
 unsigned int CSubtaskView_6b8810::Func_6b9200(int taskType, void* ent, char force) {
     char* self = (char*)this;
-    if (!force && *(void**)(self + 8)) {
-        void* sub = *(void**)(self + 8);
-        if (((CTask*)sub)->GetTaskType() == taskType) return *(unsigned int*)(self + 8);
+    if (!force && this->field_8) {
+        void* sub = this->field_8;
+        if (((CTask*)sub)->GetTaskType() == taskType) return (*(unsigned int*)&this->field_8);
     }
-    void* owner = *(void**)(self + 0xc);
+    void* owner = this->field_c;
     void* tgt = *(void**)((char*)ent + 0x58c);
 
     if (taskType < 0x2d5) {

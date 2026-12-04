@@ -3694,7 +3694,15 @@ void CUnk_5c04d8::Func_5ca030(FILE* f) {
 
 // the cutscene camera (cam mode 0x11): position (+0x19c), target and front (+0x190), up from the
 // roll spline (+0x1b4), FOV (+0xb4) from the camera's 4 splines (0x5ca030) at the cutscene time (+0x90 ms)
-struct CCam_5ca { void Func_5ca180(struct CVector* a0, float a1, float a2, float a3); }; // 0x5ca180 (the 4 args unused; types from the caller 0x534e40)
+struct CCam_5ca { void Func_5ca180(struct CVector* a0, float a1, float a2, float a3);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x10];
+    int field_10;         // +0x10
+    char pad_14[0x7c];
+    float field_90;       // +0x90
+    char pad_94[0x20];
+    float field_b4;       // +0xb4
+}; // 0x5ca180 (the 4 args unused; types from the caller 0x534e40)
 extern char g_bfc465; // 0xbfc465 (camera flag)
 extern char g_bfc47b; // 0xbfc47b (fly-by started)
 extern float gTimeStep_c0fd4c;             // 0xc0fd4c
@@ -3719,8 +3727,8 @@ void CCam_5ca::Func_5ca180(struct CVector*, float, float, float) {
     float* tgt = gCutSplines_bfcda8[3];
     unsigned* ix = gCutSplineIdx_c4ed54;
     if (!g_bfc47b) {
-        *(float*)(c + 0x90) = 0.0f;
-        *(int*)(c + 0x10) = (int)(__int64)(pos[(int)pos[0] * 10 - 9] * 1000.0);
+        this->field_90 = 0.0f;
+        this->field_10 = (int)(__int64)(pos[(int)pos[0] * 10 - 9] * 1000.0);
         g_bfc47b = 1;
         ix[3] = 0xb;
         ix[2] = 0xb;
@@ -3729,9 +3737,9 @@ void CCam_5ca::Func_5ca180(struct CVector*, float, float, float) {
         g_c4ed50 = gCutSplines_bfcda8[0][2];
         gCutFov_c4ed4c = g_c4ed50;
     } else
-        *(float*)(c + 0x90) = (float)(gTimeStep_c0fd4c / 50.0) * 1000.0f + *(float*)(c + 0x90);
-    float t = (float)(unsigned)(__int64)*(float*)(c + 0x90);
-    float total = (float)(unsigned)*(int*)(c + 0x10);
+        this->field_90 = (float)(gTimeStep_c0fd4c / 50.0) * 1000.0f + this->field_90;
+    float t = (float)(unsigned)(__int64)this->field_90;
+    float total = (float)(unsigned)this->field_10;
     CVector* front = (CVector*)(c + 0x190);
     CVector* src = (CVector*)(c + 0x19c);
     if (t < total) {
@@ -3771,7 +3779,7 @@ void CCam_5ca::Func_5ca180(struct CVector*, float, float, float) {
         ix[1] = 0;
         ix[0] = 0;
     } else {
-        *(float*)(c + 0xb4) = gCutFov_c4ed4c;
+        this->field_b4 = gCutFov_c4ed4c;
         return;
     }
     *(CVector*)(c + 0x148) = *front;
@@ -3782,7 +3790,7 @@ void CCam_5ca::Func_5ca180(struct CVector*, float, float, float) {
     right = *CrossProduct_5b3220(&t2, up, front);
     *up = *CrossProduct_5b3220(&t2, front, &right);
     up->Normalise();
-    *(float*)(c + 0xb4) = gCutFov_c4ed4c;
+    this->field_b4 = gCutFov_c4ed4c;
 }
 
 // 0x5ca7c0

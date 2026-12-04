@@ -226,6 +226,9 @@ public:
     void Func_5c0130(int param_2);
     void Func_5c0090(int param_2, unsigned int param_3, unsigned int param_4);
     int Func_5c00d0();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x10];
+    unsigned char field_10; // +0x10
 };
 
 // 0x5bfc00
@@ -242,7 +245,7 @@ void CBulkView_5bfb00::Func_5c0090(int param_2, unsigned int param_3, unsigned i
     *param_1 = param_3;
     iVar1 = 0;
     param_1[1] = param_4;
-    *(unsigned char *)(param_1 + 4) = 0;
+    this->field_10 = 0;
     param_1[2] = param_2;
     param_1[3] = 0xffffffff;
     if (0 < param_2) {
@@ -331,6 +334,9 @@ public:
     void Func_5bfb00();
     unsigned int * Func_5c0230(unsigned char param_2);
     void Func_5bfd30();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    unsigned char field_8; // +0x8
 };
 
 // 0x5bfb00
@@ -345,7 +351,7 @@ void CVtBulkView_5bfb00::Func_5bfb00() {
     *(unsigned int *)((intptr_t)param_1 + 0xe) = 0xffffffff;
     *(unsigned int *)((intptr_t)param_1 + 0x12) = 0xffffffff;
     *(unsigned int *)((intptr_t)param_1 + 0x16) = 0xffffffff;
-    *(unsigned char *)(param_1 + 2) = 0;
+    this->field_8 = 0;
     return;
 }
 
@@ -433,6 +439,9 @@ extern unsigned int gNextDraft_c4ed34; // 0xc4ed34
 class CNextBulkView_5bfb00 {
 public:
     void Func_5c0020(unsigned int *param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x2c];
+    int field_2c;         // +0x2c
 };
 
 // 0x5c0020
@@ -440,7 +449,7 @@ void CNextBulkView_5bfb00::Func_5c0020(unsigned int *param_2) {
     int param_1 = (intptr_t)this;
     bool bVar1;
 
-    bVar1 = *(int *)(param_1 + 0x2c) != 0;
+    bVar1 = this->field_2c != 0;
     if (bVar1) {
       *param_2 = 0;
     }

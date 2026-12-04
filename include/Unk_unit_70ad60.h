@@ -65,6 +65,20 @@ extern double __CIsqrt(...);
 struct CDraft_70ad60 {
     unsigned int Func_715180(unsigned int *param_2, int param_3, float *param_4, float param_5, float param_6); // 0x715180
     unsigned int Func_71cfb0(int param_2); // 0x71cfb0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x36];
+    unsigned char field_36; // +0x36
+    char pad_37[0xd];
+    float field_44;       // +0x44
+    float field_48;       // +0x48
+    float field_4c;       // +0x4c
+    char pad_50[0x3c];
+    float field_8c;       // +0x8c
+    float field_90;       // +0x90
+    char pad_94[0x8];
+    unsigned int field_9c; // +0x9c
+    char pad_a0[0x4f0];
+    int field_590;        // +0x590
 };
 
 // real callees of the draft calls (definitions elsewhere; one declaration per line)

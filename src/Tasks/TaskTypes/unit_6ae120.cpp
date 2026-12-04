@@ -1230,6 +1230,13 @@ class CBulkView_6ae120 {
 public:
     void Func_6ae660(unsigned char param_2);
     void Func_6ae160(unsigned int *param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    unsigned int field_14; // +0x14
+    unsigned int field_18; // +0x18
+    unsigned int field_1c; // +0x1c
+    char pad_20[0x3a];
+    char field_5a;        // +0x5a
 };
 
 // 0x6ae160
@@ -1237,9 +1244,9 @@ void CBulkView_6ae120::Func_6ae160(unsigned int *param_2) {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
-    *param_2 = *(unsigned int *)(param_1 + 0x14);
-    uVar1 = *(unsigned int *)(param_1 + 0x1c);
-    param_2[1] = *(unsigned int *)(param_1 + 0x18);
+    *param_2 = this->field_14;
+    uVar1 = this->field_1c;
+    param_2[1] = this->field_18;
     param_2[2] = uVar1;
     return;
 }
@@ -1247,8 +1254,8 @@ void CBulkView_6ae120::Func_6ae160(unsigned int *param_2) {
 // 0x6ae660
 void CBulkView_6ae120::Func_6ae660(unsigned char param_2) {
     int param_1 = (intptr_t)this;
-    if (*(char *)(param_1 + 0x5a) == -1) {
-      *(unsigned char *)(param_1 + 0x5a) = param_2;
+    if (this->field_5a == -1) {
+      (*(unsigned char*)&this->field_5a) = param_2;
     }
     return;
 }

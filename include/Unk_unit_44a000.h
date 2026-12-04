@@ -19,4 +19,7 @@ public:
     int Func_458340(float param_2, float param_3);
     int Func_458620(const float* pos); // 0x458620 nearest free record to pos (2d)
     void Func_4586d0();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    int field_4;          // +0x4
 };

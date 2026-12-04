@@ -279,18 +279,23 @@ void BulkCall_766090(int); // 0x766090
 class CBulkCallView_70a21d {
 public:
     void Func_70aa10(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x598];
+    short field_598;      // +0x598
+    short field_59a;      // +0x59a
+    unsigned int field_59c; // +0x59c
 };
 
 // 0x70aa10
 void CBulkCallView_70a21d::Func_70aa10(int param_2) {
     int param_1 = (intptr_t)this;
-    if (param_2 != *(short *)(param_1 + 0x598)) {
+    if (param_2 != this->field_598) {
       if (param_2 == -1) {
-        *(unsigned int *)(param_1 + 0x59c) = 0;
-        BulkCall_766090((int)((int)*(short *)(param_1 + 0x598)));
-        *(unsigned short *)(param_1 + 0x598) = 0xffff;
+        this->field_59c = 0;
+        BulkCall_766090((int)((int)this->field_598));
+        (*(unsigned short*)&this->field_598) = 0xffff;
       }
-      *(short *)(param_1 + 0x59a) = (short)param_2;
+      this->field_59a = (short)param_2;
     }
     return;
 }

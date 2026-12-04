@@ -12,6 +12,13 @@ struct CDamageMgr_6cfae0 {
     void FuckCarCompletely_6f5910(bool skip); // 0x6f5910
     static int GetPanelNode_6f59e0(int panel); // 0x6f59e0 (cdecl, no this)
     static int GetDoorNode_6f5a40(int door); // 0x6f5a40 (cdecl, no this)
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x9];
+    unsigned int field_9; // +0x9
+    short field_d;        // +0xd
+    char pad_f[0x1];
+    unsigned int field_10; // +0x10
+    unsigned int field_14; // +0x14
 };
 
 struct CDoor_6cfae0 {

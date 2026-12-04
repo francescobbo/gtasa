@@ -699,6 +699,9 @@ void GlobalBulkCall_56be00(unsigned int, float, int); // 0x56be00 (the original 
 class CGlobalBulkView_440b90 {
 public:
     void Func_4410c0();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x2c];
+    float field_2c;       // +0x2c
 };
 
 // 0x4410c0
@@ -710,7 +713,7 @@ void CGlobalBulkView_440b90::Func_4410c0() {
     v[0] = *(float*)(g + 0x20);
     v[1] = t1;
     v[2] = t2;
-    GlobalBulkCall_56be00((uintptr_t)v, *(float*)((char*)this + 0x2c), 0x20);
+    GlobalBulkCall_56be00((uintptr_t)v, this->field_2c, 0x20);
 }
 
 // 0x441810
@@ -822,6 +825,9 @@ void BranchBulkCall_6343d0(int c, CVector v); // 0x6343d0
 class CBranchBulkView_440b90 {
 public:
     void Func_4412c0(unsigned int *param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x38];
+    int field_38;         // +0x38
 };
 
 // 0x4412c0
@@ -850,8 +856,8 @@ void CBranchBulkView_440b90::Func_4412c0(unsigned int *param_2) {
     }
     gBranchDraft_c9d00e = 1;
 LAB_00441375:
-    if (*(int *)(param_1 + 0x38) != 0) {
-      cVar1 = *(char *)(*(int *)(param_1 + 0x38) + 0x36);
+    if (this->field_38 != 0) {
+      cVar1 = *(char *)(this->field_38 + 0x36);
     }
     else {
       cVar1 = param_1[0x36];

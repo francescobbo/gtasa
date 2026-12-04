@@ -2089,7 +2089,7 @@ void CPed::DoPreRender() {
         gFx_b12618->AddParticle(&pp, &vel, 0.0f, (CFxPrtMult *)(&mult), -1.0f, 1.2f, 0.6f, 0);
     }
     if ((this->field_46c & 0x100) && (((char *)this->field_58c)))
-        m_fContactSurfaceBrightness = *(float*)((((char *)this->field_58c)) + 0x12c);
+        m_fContactSurfaceBrightness = this->field_58c->m_fContactSurfaceBrightness;
 }
 
 struct CRwEngine_603 {
@@ -2256,7 +2256,7 @@ void CPed::MarkForRemoval() {
     if (veh->m_driver == this) {
         if ((*(CEntity **)&veh->m_driver))
             ((*(CEntity **)&veh->m_driver))->CleanUpOldReference((void**)((char*)veh + 0x460));
-        *(int*)((char*)field_58c + 0x460) = 0;
+        (*(int*)&field_58c->m_driver) = 0;
         if (m_pedType == 0 || m_pedType == 1) {
             if ((((unsigned char*)field_58c)[0x36] & 0xf8) != 0x28)
                 ((char*)field_58c)[0x36] = ((char*)field_58c)[0x36] & 7 | 0x20;
@@ -2645,7 +2645,7 @@ void CPed::ProcessControl() {
     field_478 &= 0xffefbeff;
     if (t > 0) {
         unsigned ms = DrivingStatFrameTime();
-        short rate = *(short*)(self + 0x506);
+        short rate = (*(short*)&this->pad_506);
         if ((unsigned)(int)t <= (unsigned)(rate * ms))
             (this->field_504) = 0;
         else
@@ -2654,7 +2654,7 @@ void CPed::ProcessControl() {
     t = (this->field_508);
     if (t > 0) {
         unsigned ms = DrivingStatFrameTime();
-        short rate = *(short*)(self + 0x50a);
+        short rate = (*(short*)&this->pad_50a);
         if ((unsigned)(int)t <= (unsigned)(rate * ms))
             (this->field_508) = 0;
         else

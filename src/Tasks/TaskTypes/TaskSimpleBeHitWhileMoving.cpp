@@ -178,13 +178,16 @@ class CVtBulkView_63fa60 {
 public:
     unsigned int * Func_63fa60(unsigned int param_2, unsigned int param_3);
     void Func_63faa0(); // 0x63faa0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    unsigned char field_8; // +0x8
 };
 
 // 0x63fa60
 unsigned int * CVtBulkView_63fa60::Func_63fa60(unsigned int param_2, unsigned int param_3) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
-    *(unsigned char *)(param_1 + 2) = 0;
+    this->field_8 = 0;
     param_1[5] = 0;
     *param_1 = (uintptr_t)gDraftVtable_8b8624;
     param_1[3] = param_2;

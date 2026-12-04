@@ -210,7 +210,7 @@ void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simple
                 w[3] = -1;
                 w[4] = 0;
                 w[5] = 0;
-                *(short*)(w + 6) = 0;
+                t->field_18 = 0;
             }
             field_2c = (CTask*)t;
             goto done;
@@ -549,7 +549,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
         field_24 = 0;
         return;
     case 0xf4: {
-        int i = *(signed char*)((char*)intel + 0xd0);
+        int i = intel->field_d0;
         if (i < 0 || !g_ca5118_4ca[i * 16])
             return;
         TASK_NEW(0x1c);
@@ -854,7 +854,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
     const char* lookName = "CompVehiclePotCollResp";
     if (pedestrian->IsPlayer()) {
         if (longitudinal >= 3.0f || longitudinal <= fabs(forwardSpeed * 50.0f)
-            || *(float*)((char*)pedestrian->m_playerData + 0x14) >= 1.0f
+            || pedestrian->m_playerData->m_fMoveBlendRatio >= 1.0f
             || gCollisionLook_4ca0.Func_635f30(pedestrian))
             return;
         ((CPedCollisionResponse_4ca0*)ped)->Func_626ca0(false);
@@ -1759,7 +1759,7 @@ void CEventHandler_4cd::Response_4c6a70(CEvent* ev, CTask* active, CTask* simple
     if (!(((me->IsPlayer() && *(int*)(*(char**)(ped + 0x47c) + 0x10)) || !me->IsPlayer()) && simplest
           && Func_6399d0_4c6(simplest))) {
         if (me->IsPlayer() && !(me->field_46c & 0x200)) {
-            if (*(float*)((char*)me->m_playerData + 0x14) == 0.0f && *(char**)((char*)veh + 0x460)) {
+            if (me->m_playerData->m_fMoveBlendRatio == 0.0f && *(char**)((char*)veh + 0x460)) {
                 me->Func_626ca0(false);
                 gObj_ca21e0_4c6.Func_636750("CompVehicleCollResp", ped, veh, 1300, -1, 0, 1, 0.25f, 500, 3, 0);
                 if (!me->m_weapons[me->m_currentWeaponSlot].type
@@ -2033,7 +2033,7 @@ void CEventHandler_4cd::Response_4c7bd0(CEvent* ev, CTask* active, CTask* simple
                 w[3] = -1;
                 w[4] = 0;
                 w[5] = 0;
-                *(short*)(w + 6) = 0;
+                t->field_18 = 0;
             }
             field_2c = (CTask*)t;
         }

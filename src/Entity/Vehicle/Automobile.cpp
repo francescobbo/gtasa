@@ -4879,6 +4879,18 @@ class CTypedBulkView_6cfae0 {
 public:
     void Func_6e2570();
     void Func_6dc5f0(int param_2, unsigned int param_3, char param_4);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x668];
+    int field_668;        // +0x668
+    int field_66c;        // +0x66c
+    int field_670;        // +0x670
+    int field_674;        // +0x674
+    int field_678;        // +0x678
+    int field_67c;        // +0x67c
+    int field_680;        // +0x680
+    int field_684;        // +0x684
+    int field_688;        // +0x688
+    int field_68c;        // +0x68c
 };
 
 // 0x6dc5f0
@@ -4907,34 +4919,34 @@ void CTypedBulkView_6cfae0::Func_6dc5f0(int param_2, unsigned int param_3, char 
 // 0x6e2570
 void CTypedBulkView_6cfae0::Func_6e2570() {
     int param_1 = (intptr_t)this;
-    if (*(int *)(param_1 + 0x678) != 0) {
+    if (this->field_678 != 0) {
       ((CTypedBulkCall_6df8c0*)(param_1))->Call((unsigned int)(5), (char)('\0'));
     }
-    if (*(int *)(param_1 + 0x688) != 0) {
+    if (this->field_688 != 0) {
       ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(0), (char)('\0'));
     }
-    if (*(int *)(param_1 + 0x67c) != 0) {
+    if (this->field_67c != 0) {
       ((CTypedBulkCall_6df8c0*)(param_1))->Call((unsigned int)(6), (char)('\0'));
     }
-    if (*(int *)(param_1 + 0x68c) != 0) {
+    if (this->field_68c != 0) {
       ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(1), (char)('\0'));
     }
-    if (*(int *)(param_1 + 0x670) != 0) {
+    if (this->field_670 != 0) {
       ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(2), (char)('\0'));
     }
-    if (*(int *)(param_1 + 0x668) != 0) {
+    if (this->field_668 != 0) {
       ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(3), (char)('\0'));
     }
-    if (*(int *)(param_1 + 0x674) != 0) {
+    if (this->field_674 != 0) {
       ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(4), (char)('\0'));
     }
-    if (*(int *)(param_1 + 0x66c) != 0) {
+    if (this->field_66c != 0) {
       ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(5), (char)('\0'));
     }
-    if (*(int *)(param_1 + 0x684) != 0) {
+    if (this->field_684 != 0) {
       ((CTypedBulkCall_6df9f0*)(param_1))->Call((int)(0), (char)('\0'));
     }
-    if (*(int *)(param_1 + 0x680) != 0) {
+    if (this->field_680 != 0) {
       ((CTypedBulkCall_6df9f0*)(param_1))->Call((int)(1), (char)('\0'));
     }
     return;
@@ -4967,6 +4979,11 @@ unsigned int MoreBulkCall_853e0c(); // 0x853e0c
 class CMoreBulkView_6cfae0 {
 public:
     void Func_6df8c0(unsigned int param_2, char param_3);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x22];
+    short field_22;       // +0x22
+    char pad_24[0x360];
+    int field_384;        // +0x384
 };
 
 // 0x6df8c0
@@ -4983,10 +5000,10 @@ void CMoreBulkView_6cfae0::Func_6df8c0(unsigned int param_2, char param_3) {
     uVar2 = MoreBulkCall_6f59e0((unsigned int)(param_2));
     iVar5 = *(int *)(param_1 + 0x648 + uVar2 * 4);
     if ((iVar5 != 0) &&
-       ((*(unsigned int *)(*(int *)((&gMoreDraft_b12818)[*(short *)(param_1 + 0x22)] + 0x5c) + 0x310) &
+       ((*(unsigned int *)(*(int *)((&gMoreDraft_b12818)[this->field_22] + 0x5c) + 0x310) &
         1 << ((unsigned char)uVar2 & 0x1f)) != 0)) {
       if (cVar1 == '\x02') {
-        if ((*(unsigned int *)(*(int *)(param_1 + 900) + 0xcc) & 0x10000000) == 0) {
+        if ((*(unsigned int *)(this->field_384 + 0xcc) & 0x10000000) == 0) {
           iVar5 = 0;
           psVar3 = (short *)(param_1 + 0x6ac);
           while( true ) {
@@ -5082,6 +5099,13 @@ void * CastBulkCall_5b3320(float *, float *, float *); // 0x5b3320
 class CCastBulkView_6cfae0 {
 public:
     bool Func_6dd8f0(unsigned int *param_2, char param_3, int unused0);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    float *field_14;      // +0x14
+    char pad_18[0xa];
+    short field_22;       // +0x22
+    char pad_24[0x874];
+    float field_898;      // +0x898
 };
 
 // 0x6dd8f0
@@ -5090,10 +5114,10 @@ bool CCastBulkView_6cfae0::Func_6dd8f0(unsigned int *param_2, char param_3, int 
     float *out = (float *)param_2;
     if (param_3 != '\0') {
       out[0] = 0.0f;
-      char *p = *(char **)(gModelInfos[*(short *)((char *)this + 0x22)] + 0x14);
+      char *p = *(char **)(gModelInfos[this->field_22] + 0x14);
       out[1] = *(float *)(p + 0x10) - 0.5;
-      out[2] = 0.5 - *(float *)((char *)this + 0x898);
-      float *r = (float *)CastBulkCall_5b3320(local, *(float **)((char *)this + 0x14), out);
+      out[2] = 0.5 - this->field_898;
+      float *r = (float *)CastBulkCall_5b3320(local, this->field_14, out);
       out[0] = r[0];
       out[1] = r[1];
       out[2] = r[2];

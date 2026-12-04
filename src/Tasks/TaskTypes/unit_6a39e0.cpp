@@ -230,13 +230,16 @@ extern void* gDraftVtable_8bb644[]; // 0x8bb644
 class CVtBulkView_6a39e0 {
 public:
     unsigned int * Func_6a39e0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    unsigned char field_8; // +0x8
 };
 
 // 0x6a39e0
 unsigned int * CVtBulkView_6a39e0::Func_6a39e0(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
-    *(unsigned char *)(param_1 + 2) = 0;
+    this->field_8 = 0;
     param_1[5] = 0;
     param_1[6] = param_4;
     param_1[7] = param_4;

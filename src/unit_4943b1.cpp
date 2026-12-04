@@ -1544,7 +1544,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         char r = 0;
         if ((ped->field_46c & 0x100) && (((char *)ped->field_58c))) {
-            short m = *(short*)((((char *)ped->field_58c)) + 0x22);
+            short m = ped->field_58c->m_modelIndex;
             if (m == 0x1a4 || m == 0x1b6)
                 r = 1;
         }
@@ -1666,6 +1666,9 @@ void CUnk_4943b1::Func_498690(int a0) { field_30 = a0; }
 class CBulkView_4943b1 {
 public:
     void Func_498640(unsigned int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x20];
+    unsigned char field_20; // +0x20
 };
 
 // 0x498640
@@ -1675,7 +1678,7 @@ void CBulkView_4943b1::Func_498640(unsigned int param_2) {
     int iVar2;
 
     iVar2 = 0;
-    *(unsigned char *)((char*)param_1 + 0x20) = 1;
+    param_1->field_20 = 1;
     bVar1 = false;
     do {
       if (bVar1) {

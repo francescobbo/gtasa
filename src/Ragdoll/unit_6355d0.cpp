@@ -83,6 +83,11 @@ struct CIKBone_636 {
     void Func_6351c0(bool x, bool y, bool z); // 0x6351c0
     float Func_634970();                   // 0x634970 its weight (+0x94)
     void Func_635420(float unused);        // 0x635420 the angles clamped to the limits
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    int field_8;          // +0x8
+    char pad_c[0x20];
+    char *field_2c;       // +0x2c
 };
 struct CBonePool_636 { void Func_635080(void* bone); CIKBone_636* Func_635070(); }; // 0x635080 back on the free list, 0x635070 off it
 extern char g_945e60[];   // 0x945e60 bone records (0x28: +0 id, +2 parent id)
@@ -165,7 +170,7 @@ void IKChain_c::Func_635630() {
         axis.x = toEnd.y * toTarget.z - toEnd.z * toTarget.y;
         axis.y = toEnd.z * toTarget.x - toEnd.x * toTarget.z;
         axis.z = toEnd.x * toTarget.y - toEnd.y * toTarget.x;
-        char* parent = *(char**)(bb + 0x2c);
+        char* parent = b->field_2c;
         RtQuat_636 pq, inv;
         RtQuatConvertFromMatrix(&pq, parent ? parent + 0x3c : this->field_14);
         float n = pq.x * pq.x + pq.y * pq.y + pq.z * pq.z + pq.w * pq.w;
@@ -182,7 +187,7 @@ void IKChain_c::Func_635630() {
         RwFrameRotate_81ffd0(bb + 0x10, &la, ang, 2);
         if (g_946362_636)
             b->Func_635420(this->m_Blend);
-        parent = *(char**)(bb + 0x2c);
+        parent = b->field_2c;
         b->Func_634990(parent ? parent + 0x3c : this->field_14);
     }
 }
@@ -251,10 +256,10 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
         ((*(CIKBone_636 ***)&this->m_Bones))[i] = tmp[i];
     for (i = 0; i < this->m_BonesCount; i++) {
         CIKBone_636** bs = (*(CIKBone_636 ***)&this->m_Bones);
-        int parent = *(short*)(g_945e60 + Func_634d50(*(int*)((char*)bs[i] + 8)) * 0x28 + 2);
+        int parent = *(short*)(g_945e60 + Func_634d50(bs[i]->field_8) * 0x28 + 2);
         if (parent > -1) {
             for (int j = 0; j < this->m_BonesCount; j++) {
-                if (*(int*)((char*)bs[j] + 8) == parent) {
+                if (bs[j]->field_8 == parent) {
                     if (bs[j])
                         bs[j]->Func_634890(bs[i]);
                     break;
@@ -407,7 +412,7 @@ void IKChain_c::Func_6362c0(int boneId, bool x, bool y, bool z, int which) {
     char* q = (char*)this;
     CIKBone_636* b = 0;
     for (int i = 0; i < this->m_BonesCount; i++) {
-        if (*(int*)((char*)((*(CIKBone_636 ***)&this->m_Bones))[i] + 8) == boneId) {
+        if ((((*(CIKBone_636 ***)&this->m_Bones))[i])->field_8 == boneId) {
             b = ((*(CIKBone_636 ***)&this->m_Bones))[i];
             break;
         }
@@ -592,6 +597,15 @@ class CBulkView_6355d0 {
 public:
     void Func_635ba0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
     int Func_6359e0(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xc];
+    int field_c;          // +0xc
+    int *field_10;        // +0x10
+    char pad_14[0x20];
+    unsigned int field_34; // +0x34
+    unsigned int field_38; // +0x38
+    unsigned int field_3c; // +0x3c
+    unsigned int field_40; // +0x40
 };
 
 // 0x6359e0
@@ -601,15 +615,15 @@ int CBulkView_6355d0::Func_6359e0(int param_2) {
     int *piVar2;
 
     iVar1 = 0;
-    if (0 < *(int *)(param_1 + 0xc)) {
-      piVar2 = *(int **)(param_1 + 0x10);
+    if (0 < this->field_c) {
+      piVar2 = this->field_10;
       do {
         if (*(int *)(*piVar2 + 8) == param_2) {
-          return (*(int **)(param_1 + 0x10))[iVar1];
+          return (this->field_10)[iVar1];
         }
         iVar1 = iVar1 + 1;
         piVar2 = piVar2 + 1;
-      } while (iVar1 < *(int *)(param_1 + 0xc));
+      } while (iVar1 < this->field_c);
     }
     return 0;
 }
@@ -617,10 +631,10 @@ int CBulkView_6355d0::Func_6359e0(int param_2) {
 // 0x635ba0
 void CBulkView_6355d0::Func_635ba0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
     int param_1 = (intptr_t)this;
-    *(unsigned int *)(param_1 + 0x38) = param_3;
-    *(unsigned int *)(param_1 + 0x34) = param_2;
-    *(unsigned int *)(param_1 + 0x3c) = param_4;
-    *(unsigned int *)(param_1 + 0x40) = param_5;
+    this->field_38 = param_3;
+    this->field_34 = param_2;
+    this->field_3c = param_4;
+    this->field_40 = param_5;
     return;
 }
 
@@ -643,6 +657,10 @@ public:
     void Func_636320(int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
     void Func_636410(int param_2, unsigned int param_3);
     void Func_636370(int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xc];
+    int field_c;          // +0xc
+    int *field_10;        // +0x10
 };
 
 // 0x636320
@@ -652,16 +670,16 @@ void CTypedBulkView_6355d0::Func_636320(int param_2, unsigned int param_3, unsig
     int *piVar2;
 
     iVar1 = 0;
-    if (0 < *(int *)(param_1 + 0xc)) {
-      piVar2 = *(int **)(param_1 + 0x10);
+    if (0 < this->field_c) {
+      piVar2 = this->field_10;
       do {
         if (*(int *)(*piVar2 + 8) == param_2) {
-          iVar1 = (*(int **)(param_1 + 0x10))[iVar1];
+          iVar1 = (this->field_10)[iVar1];
           goto LAB_00636348;
         }
         iVar1 = iVar1 + 1;
         piVar2 = piVar2 + 1;
-      } while (iVar1 < *(int *)(param_1 + 0xc));
+      } while (iVar1 < this->field_c);
     }
     iVar1 = 0;
 LAB_00636348:
@@ -676,16 +694,16 @@ void CTypedBulkView_6355d0::Func_636370(int param_2, unsigned int param_3, unsig
     int *piVar2;
 
     iVar1 = 0;
-    if (0 < *(int *)(param_1 + 0xc)) {
-      piVar2 = *(int **)(param_1 + 0x10);
+    if (0 < this->field_c) {
+      piVar2 = this->field_10;
       do {
         if (*(int *)(*piVar2 + 8) == param_2) {
-          iVar1 = (*(int **)(param_1 + 0x10))[iVar1];
+          iVar1 = (this->field_10)[iVar1];
           goto LAB_00636398;
         }
         iVar1 = iVar1 + 1;
         piVar2 = piVar2 + 1;
-      } while (iVar1 < *(int *)(param_1 + 0xc));
+      } while (iVar1 < this->field_c);
     }
     iVar1 = 0;
 LAB_00636398:
@@ -700,16 +718,16 @@ void CTypedBulkView_6355d0::Func_636410(int param_2, unsigned int param_3) {
     int *piVar2;
 
     iVar1 = 0;
-    if (0 < *(int *)(param_1 + 0xc)) {
-      piVar2 = *(int **)(param_1 + 0x10);
+    if (0 < this->field_c) {
+      piVar2 = this->field_10;
       do {
         if (*(int *)(*piVar2 + 8) == param_2) {
-          iVar1 = (*(int **)(param_1 + 0x10))[iVar1];
+          iVar1 = (this->field_10)[iVar1];
           goto LAB_00636438;
         }
         iVar1 = iVar1 + 1;
         piVar2 = piVar2 + 1;
-      } while (iVar1 < *(int *)(param_1 + 0xc));
+      } while (iVar1 < this->field_c);
     }
     iVar1 = 0;
 LAB_00636438:
@@ -792,7 +810,7 @@ float CIKBoneList_636::Func_6363c0(int id) {
     int i = 0;
     if (count > 0) {
         do {
-            if (*(int*)((char*)items[i] + 8) == id)
+            if (items[i]->field_8 == id)
                 return items[i]->Func_634970();
             i++;
         } while (i < count);

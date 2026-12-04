@@ -533,7 +533,18 @@ int FindClosestTrackNode_706e90(CVector p, int* track) {
 
 extern float gTrackLengths[4];       // 0xcb91a0
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
-struct CTrainF_706 { void Func_706f90(); };
+struct CTrainF_706 { void Func_706f90();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x22];
+    short field_22;       // +0x22
+    char pad_24[0x108];
+    float field_12c;      // +0x12c
+    char pad_130[0x474];
+    float field_5a4;      // +0x5a4
+    float field_5a8;      // +0x5a8
+    char pad_5ac[0x14];
+    unsigned char field_5c0; // +0x5c0
+};
 // (behavioural) the train placed on its track (+0x5c0) from its position: on the first segment whose
 // projection falls inside it, within 3 of the line: the distance along the track (+0x5a8, less half the
 // col model length) and the signed speed (+0x5a4, negative against the travel direction bit 6 of
@@ -541,10 +552,10 @@ struct CTrainF_706 { void Func_706f90(); };
 // 0x706f90
 void CTrainF_706::Func_706f90() {
     char* t = (char*)this;
-    int track = *(unsigned char*)(t + 0x5c0);
+    int track = this->field_5c0;
     for (int i = 0; i < gNumTrackNodes_cb91c8[t[0x5c0] & 0xff];) {
         int next = i + 1;
-        track = *(unsigned char*)(t + 0x5c0);
+        track = this->field_5c0;
         int j = next % gNumTrackNodes_cb91c8[track];
         CTrainNode_705* n1 = &gTrackNodes_cb91d8[track][i];
         CTrainNode_705* n2 = &gTrackNodes_cb91d8[track][j];
@@ -560,23 +571,23 @@ void CTrainF_706::Func_706f90() {
             if (dist < 3.0f) {
                 float d1 = (float)(n1->dist / 3.0), d2 = (float)(n2->dist / 3.0);
                 float d = (d2 - d1) * f + d1;
-                *(float*)(t + 0x5a8) = d;
-                char* cm = *(char**)(gModelInfos_706[*(short*)(t + 0x22)] + 0x14);
+                this->field_5a8 = d;
+                char* cm = *(char**)(gModelInfos_706[this->field_22] + 0x14);
                 d = (float)(d - (*(float*)(cm + 0x10) - *(float*)(cm + 4)) * 0.5);
-                *(float*)(t + 0x5a8) = d;
+                this->field_5a8 = d;
                 if (0.0f > d)
-                    *(float*)(t + 0x5a8) = d + gTrackLengths[track];
+                    this->field_5a8 = d + gTrackLengths[track];
                 float* ms = (float*)(t + 0x44);
                 float sp = (float)sqrt(ms[1] * ms[1] + ms[0] * ms[0] + ms[2] * ms[2]);
-                *(float*)(t + 0x5a4) = sp;
+                this->field_5a4 = sp;
                 bool fwd = dx * ms[0] + ms[1] * dy + ms[2] * 0.0f > 0.0f;
                 if ((t[0x5b8] >> 6 & 1) == fwd)
-                    *(float*)(t + 0x5a4) = -sp;
+                    this->field_5a4 = -sp;
                 return;
             }
             float l1 = Func_5b5f80(n1->Func_706260(), 0.5f);
             float l2 = Func_5b5f80(n2->Func_706260(), 0.5f);
-            *(float*)(t + 0x12c) = (l2 - l1) * f + l1;
+            this->field_12c = (l2 - l1) * f + l1;
         }
         i = next;
     }
@@ -665,7 +676,11 @@ void RequestModel(int id, int flags);         // 0x408b00
 void SetModelIsDeletable(int id);             // 0x40a060
 void SetModelTxdIsDeletable(int id);          // 0x40a0c0
 int CullZoneAttribs(CVector p);               // 0x760270
-struct CTrainS_707 { __declspec(noinline) bool Func_705e30(float* maxSpeed); };
+struct CTrainS_707 { __declspec(noinline) bool Func_705e30(float* maxSpeed);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x5a8];
+    float field_5a8;      // +0x5a8
+};
 
 // The usable speed decreases as the train approaches a station on track 0.
 // 0x705e30
@@ -677,7 +692,7 @@ bool CTrainS_707::Func_705e30(float* maxSpeed) {
     bool forward = (train[0x5b8] & 0x40) != 0;
     float length = gTrackLengths[0];
     float nearest = 10000.0f;
-    float position = *(float*)(train + 0x5a8);
+    float position = this->field_5a8;
     for (int i = 0; i < 6; ++i) {
         float distance = gStationDist_cb91e8[i] - position;
         distance = (float)(forward ? distance + 40.0 : distance - 40.0);
@@ -1566,6 +1581,20 @@ void TypedBulkCall_57c480(int *); // 0x57c480
 class CTypedBulkView_7056e0 {
 public:
     void Func_7074e0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    unsigned int field_4; // +0x4
+    unsigned int field_8; // +0x8
+    unsigned int field_c; // +0xc
+    char pad_10[0x4];
+    int field_14;         // +0x14
+    char pad_18[0x2c];
+    unsigned int field_44; // +0x44
+    unsigned int field_48; // +0x48
+    unsigned int field_4c; // +0x4c
+    unsigned int field_50; // +0x50
+    unsigned int field_54; // +0x54
+    unsigned int field_58; // +0x58
 };
 
 // 0x705780
@@ -1613,25 +1642,25 @@ void Func_707480(int param_1, unsigned int param_2, unsigned int param_3, unsign
 void CTypedBulkView_7056e0::Func_7074e0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5) {
     int param_1 = (intptr_t)this;
     TypedBulkCall_57c480((int *)((int *)param_1));
-    if (*(int *)(param_1 + 0x14) == 0) {
-      *(unsigned int *)(param_1 + 4) = param_2;
-      *(unsigned int *)(param_1 + 8) = param_3;
-      *(unsigned int *)(param_1 + 0xc) = param_4;
+    if (this->field_14 == 0) {
+      this->field_4 = param_2;
+      this->field_8 = param_3;
+      this->field_c = param_4;
     }
     else {
-      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x30) = param_2;
-      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x34) = param_3;
-      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x38) = param_4;
+      *(unsigned int *)(this->field_14 + 0x30) = param_2;
+      *(unsigned int *)(this->field_14 + 0x34) = param_3;
+      *(unsigned int *)(this->field_14 + 0x38) = param_4;
     }
     if (param_5 != '\0') {
       ((CTypedBulkCall_43bee0*)(param_1))->Call(0.0f, 0.0f, 0.0f);
     }
-    *(unsigned int *)(param_1 + 0x44) = 0;
-    *(unsigned int *)(param_1 + 0x48) = 0;
-    *(unsigned int *)(param_1 + 0x4c) = 0;
-    *(unsigned int *)(param_1 + 0x50) = 0;
-    *(unsigned int *)(param_1 + 0x54) = 0;
-    *(unsigned int *)(param_1 + 0x58) = 0;
+    this->field_44 = 0;
+    this->field_48 = 0;
+    this->field_4c = 0;
+    this->field_50 = 0;
+    this->field_54 = 0;
+    this->field_58 = 0;
     TypedBulkCall_57c410((int *)((int *)param_1));
     return;
 }
@@ -1643,6 +1672,9 @@ extern double gNextDraft_8a2228; // 0x8a2228
 class CNextBulkView_7056e0 {
 public:
     __declspec(noinline) bool Func_706660();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    int field_14;         // +0x14
 };
 
 // 0x706660
@@ -1655,7 +1687,7 @@ bool CNextBulkView_7056e0::Func_706660() {
     unsigned char local_34 [44];
     float local_8;
 
-    iVar1 = *(int *)(param_1 + 0x14);
+    iVar1 = this->field_14;
     iVar4 = iVar1 + 0x30;
     if (iVar1 == 0) {
       iVar4 = param_1 + 4;

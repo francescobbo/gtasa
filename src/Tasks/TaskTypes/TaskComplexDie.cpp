@@ -66,6 +66,9 @@ void * NextBulkCall_560ee0(int); // 0x560ee0
 class CNextBulkView_652310 {
 public:
     void Func_6523d0(unsigned int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xc];
+    unsigned int field_c; // +0xc
 };
 
 // 0x6523d0
@@ -74,7 +77,7 @@ void CNextBulkView_652310::Func_6523d0(unsigned int param_2) {
     bool bVar1;
     void *pvVar2;
 
-    switch(*(unsigned int *)(param_1 + 0xc)) {
+    switch(this->field_c) {
     case 0x35:
       ((CNextBulkCall_60bd00*)((void *)param_2))->Call((short)(0x155), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
       return;

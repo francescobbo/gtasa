@@ -191,6 +191,11 @@ extern float gNextDraft_8a3ed4; // 0x8a3ed4
 class CNextBulkView_63d997 {
 public:
     void Func_63dcc0(unsigned int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x10];
+    char field_10;        // +0x10
+    char pad_11[0x1b];
+    void *field_2c;       // +0x2c
 };
 
 // 0x63dcc0
@@ -199,17 +204,17 @@ void CNextBulkView_63d997::Func_63dcc0(unsigned int param_2) {
     float fVar1;
     int iVar2;
 
-    iVar2 = *(int *)(param_1 + 0x2c);
+    iVar2 = (*(int*)&this->field_2c);
     if (((iVar2 != 0) && (0.0 < *(float *)(iVar2 + 0x18))) &&
        (fVar1 = *(float *)(iVar2 + 0x1c), !((fVar1) != (fVar1)) && 0.0 < fVar1 != (fVar1 == 0.0))) {
       *(unsigned int *)(iVar2 + 0x1c) = gNextDraft_8a3ed4;
     }
-    if (*(void **)(param_1 + 0x2c) != (void *)0x0) {
-      ((CNextBulkCall_4d8df0*)(*(void **)(param_1 + 0x2c)))->Call((int)(0x4db9e0), (int)(0));
+    if (this->field_2c != (void *)0x0) {
+      ((CNextBulkCall_4d8df0*)(this->field_2c))->Call((int)(0x4db9e0), (int)(0));
     }
-    *(unsigned int *)(param_1 + 0x2c) = 0;
-    if (*(char *)(param_1 + 0x10) < '\x06') {
-      *(unsigned char *)(param_1 + 0x10) = 0;
+    (*(unsigned int*)&this->field_2c) = 0;
+    if (this->field_10 < '\x06') {
+      (*(unsigned char*)&this->field_10) = 0;
     }
     ((CNextBulkCall_63dad0*)(param_1))->Call((int)(param_2));
     return;
@@ -249,6 +254,12 @@ unsigned int * LayoutBulkCall_4e07c0(void *, int); // 0x4e07c0
 class CLayoutBulkView_63d997 {
 public:
     void Func_63e4a0(void *param_2, float unused0);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xf];
+    char field_f;         // +0xf
+    char pad_10[0x1c];
+    void *field_2c;       // +0x2c
+    int field_30;         // +0x30
 };
 
 // Drafts (0x63dd30, 0x63df70, 0x63e8d0): structure from ./decomp and the asm, not matched yet.
@@ -502,14 +513,14 @@ void CLayoutBulkView_63d997::Func_63e4a0(void *param_2, float unused0_f) { int u
     void *pvVar8;
     void *pvVar9;
 
-    pvVar5 = *(void **)(param_1 + 0x2c);
+    pvVar5 = this->field_2c;
     if (((pvVar5 != (void *)0x0) && ((*(unsigned char *)((intptr_t)pvVar5 + 0x2e) & 1) == 0)) &&
        (*(float *)((intptr_t)pvVar5 + 0x20) < *(float *)(*(int *)((intptr_t)pvVar5 + 0x14) + 0x10))) {
-      iVar2 = *(int *)(param_1 + 0x30);
+      iVar2 = this->field_30;
       if ((iVar2 != 0) && (*(float *)((intptr_t)pvVar5 + 0x20) == *(float *)(iVar2 + 0x40))) {
         ((CLayoutBulkCall_4d8c70*)(pvVar5))->Call((float)(*(float *)(iVar2 + 0x44)));
       }
-      puVar1 = (unsigned short *)(*(int *)(param_1 + 0x2c) + 0x2e);
+      puVar1 = (unsigned short *)((*(int*)&this->field_2c) + 0x2e);
       *puVar1 = *puVar1 | 1;
     }
     pvVar5 = LayoutBulkCall_4e07c0((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0x31));
@@ -555,7 +566,7 @@ void CLayoutBulkView_63d997::Func_63e4a0(void *param_2, float unused0_f) { int u
       }
       pvVar5 = LayoutBulkCall_4de870((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(*(int *)((intptr_t)param_2 + 0x4d4)), (int)(3), (float)(8.0f));
       *(unsigned short *)((intptr_t)pvVar5 + 0x2e) = *(unsigned short *)((intptr_t)pvVar5 + 0x2e) | 1;
-      if (((*(char *)(param_1 + 0xf) == '\x06') &&
+      if (((this->field_f == '\x06') &&
           (iVar2 = *(int *)((intptr_t)param_2 + 0x4d4), iVar2 != 0x39)) &&
          ((iVar2 != 0x3a && (iVar2 != 0x3b)))) {
         LayoutBulkCall_4de870((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0), (int)(0x36), (float)(8.0f));
@@ -590,6 +601,13 @@ extern unsigned short gBranchDraft_946804; // 0x946804
 class CBranchBulkView_63d997 {
 public:
     void Func_63e6f0(int param_2, unsigned int param_3);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x1c];
+    int field_1c;         // +0x1c
+    float field_20;       // +0x20
+    float field_24;       // +0x24
+    char pad_28[0x8];
+    int field_30;         // +0x30
 };
 
 // 0x63e6f0
@@ -611,7 +629,7 @@ void CBranchBulkView_63d997::Func_63e6f0(int param_2, unsigned int param_3) {
     local_10 = 0.0;
     local_c = 0.0;
     local_8 = 0.0;
-    iVar4 = *(int *)(param_1 + 0x30);
+    iVar4 = this->field_30;
     local_1c = *(float *)(iVar4 + 0x24);
     local_18 = *(float *)(iVar4 + 0x28);
     local_14 = *(float *)(iVar4 + 0x2c);
@@ -657,13 +675,13 @@ void CBranchBulkView_63d997::Func_63e6f0(int param_2, unsigned int param_3) {
     }
 LAB_0063e819:
     pfVar2 = (float *)(param_1 + 0x20);
-    if ((*(float *)(param_1 + 0x20) == 0.0) || (*(float *)(param_1 + 0x24) == 0.0)) {
-      iVar4 = *(int *)(param_1 + 0x1c);
+    if ((this->field_20 == 0.0) || (this->field_24 == 0.0)) {
+      iVar4 = this->field_1c;
       pfVar2 = (float *)0x0;
       piVar3 = (int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c);
     }
     else {
-      iVar4 = *(int *)(param_1 + 0x1c);
+      iVar4 = this->field_1c;
       piVar3 = (int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c);
     }
     ((CBranchBulkCall_775590*)(piVar3))->Call((int)(param_2), (float *)(&local_10), (float *)(&local_1c), (int)(iVar4), (float *)(pfVar2), (unsigned int)(0));

@@ -13,4 +13,7 @@ public:
     void Ctor_6a3e40(void* a, int b);               // 0x6a3e40 (0x18 bytes)  (from EventHandler.cpp)
     void InAirAndLand_6a43f0(char a, char b); // 0x6a43f0 CTaskComplexInAirAndLand ctor  (from EventHandler.cpp)
     void StuckInAir_6a7310();                 // 0x6a7310 CTaskComplexStuckInAir ctor  (from EventHandler.cpp)
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x18];
+    short field_18;       // +0x18
 };

@@ -124,7 +124,11 @@ struct CBikeBuoyancy_6e4 {
     bool Process(CEntity* e, float buoyancy, CVector* point, CVector* force); // 0x6f8240
 };
 extern CBikeBuoyancy_6e4 gBuoyancy; // 0xcac938
-struct CBikeFloat_6e4 { void ApplyBuoyancy(); };
+struct CBikeFloat_6e4 { void ApplyBuoyancy();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x460];
+    CPed *field_460;      // +0x460
+};
 
 // 0x6e4740
 void CBikeFloat_6e4::ApplyBuoyancy() {
@@ -166,7 +170,7 @@ void CBikeFloat_6e4::ApplyBuoyancy() {
     bike[0x42b] |= 0x40;
     if (vehicle->m_moveSpeed[2] < (double)-0.1f)
         vehicle->m_moveSpeed[2] = -0.1f;
-    if (*(CPed**)(bike + 0x460))
+    if (this->field_460)
         gta_missing_at(0x6e497f, "a submerged bike with a driver");
     bike[0x428] &= ~0x10;
     for (int seat = 0; seat < (unsigned char)bike[0x488]; ++seat) {
@@ -2147,7 +2151,15 @@ extern CVector gMtbGripRight_94a59c; // 0x94a59c (model 509)
 extern CVector gBikeGripRight_94a584; // 0x94a584
 extern CVector gBikeGripBone_94a5b4; // 0x94a5b4 (in bone 0x18's space)
 
-struct CBikeHands_6e6 { void Func_6e6780(CPed* ped); }; // this: the bike
+struct CBikeHands_6e6 { void Func_6e6780(CPed* ped);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x22];
+    short field_22;       // +0x22
+    char pad_24[0x580];
+    char *field_5a4;      // +0x5a4
+    char pad_5a8[0x20c];
+    short field_7b4;      // +0x7b4
+}; // this: the bike
 
 // the rider's arm bones moved so the hands meet the handlebar grips (+0x7b5 right: bones 0x18..0x1a, 0x17
 // two thirds, 0x16 and, for the player, 0x12d one third; +0x7b4 left, mirrored grip: 0x22..0x24, 0x21 3/4,
@@ -2185,7 +2197,7 @@ void CBikeHands_6e6::Func_6e6780(CPed* ped) {
     CMatrix frame;
     frame.m_attached = 0;
     frame.m_ownsAttached = 0;
-    char* rwFrame = *(char**)(bike + 0x5a4);
+    char* rwFrame = this->field_5a4;
     if (rwFrame) {
         frame.Attach((float*)(rwFrame + 0x10), false);
         handlebar.Func_5b1e10(((CEntity*)this)->m_matrix);
@@ -2193,7 +2205,7 @@ void CBikeHands_6e6::Func_6e6780(CPed* ped) {
         handlebar.Func_5b1e10(Func_5b2590(&product, &handlebar, &frame));
         product.Func_5b1130();
         void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-        short model = *(short*)(bike + 0x22);
+        short model = this->field_22;
         CVector grip = *(CVector*)(*(char**)(gBikeModelInfos_6e6[model] + 0x5c) + 0x78);
         if (grip.x == 0.0f && grip.y == 0.0f && grip.z == 0.0f) {
             if (model == 510)
@@ -2225,7 +2237,7 @@ void CBikeHands_6e6::Func_6e6780(CPed* ped) {
             static const int left[5] = {0x22, 0x23, 0x24, 0x21, 0x20};
             MoveArm_6e6(hier, &handlebar, grip, left, 0.75, 0.4000000059604645, 0x12e, player);
         }
-        *(short*)(bike + 0x7b4) = 0;
+        this->field_7b4 = 0;
     }
     handlebar.Func_5b1130();
     frame.Func_5b1130();

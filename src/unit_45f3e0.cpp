@@ -727,6 +727,17 @@ public:
     void Func_45f4a0(float param_2);
     void Func_45f520(float param_2, float param_3, float param_4);
     void Func_460b10(unsigned int *param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x20];
+    unsigned char field_20; // +0x20
+    char pad_21[0x1f];
+    unsigned char field_40; // +0x40
+    char pad_41[0x43];
+    unsigned char field_84; // +0x84
+    char pad_85[0x3];
+    unsigned short field_88; // +0x88
+    char pad_8a[0x2];
+    unsigned char field_8c; // +0x8c
 };
 
 // 0x45f4a0
@@ -746,7 +757,7 @@ void CBulkView_45f3e0::Func_45f4a0(float param_2) {
 // 0x45f520
 void CBulkView_45f3e0::Func_45f520(float param_2, float param_3, float param_4) {
     struct V { float x, y, z; } v = { param_2, param_3, param_4 };
-    *(V *)((intptr_t)this + 0x50) = v;
+    (*(V*)&this->pad_41[15]) = v;
 }
 
 // 0x460b10
@@ -762,7 +773,7 @@ void CBulkView_45f3e0::Func_460b10(unsigned int *param_2) {
     param_1[5] = param_2[5];
     param_1[6] = param_2[6];
     param_1[7] = param_2[7];
-    *(unsigned char *)(param_1 + 8) = *(unsigned char *)(param_2 + 8);
+    this->field_20 = *(unsigned char *)(param_2 + 8);
     *(unsigned char *)((intptr_t)param_1 + 0x21) = *(unsigned char *)((intptr_t)param_2 + 0x21);
     param_1[9] = param_2[9];
     param_1[10] = param_2[10];
@@ -794,7 +805,7 @@ void CBulkView_45f3e0::Func_460b10(unsigned int *param_2) {
     param_1[0xd] = (param_2[0xd] ^ uVar1) & 0x1000 ^ uVar1;
     param_1[0xe] = param_2[0xe];
     param_1[0xf] = param_2[0xf];
-    *(unsigned char *)(param_1 + 0x10) = *(unsigned char *)(param_2 + 0x10);
+    this->field_40 = *(unsigned char *)(param_2 + 0x10);
     *(unsigned char *)((intptr_t)param_1 + 0x41) = *(unsigned char *)((intptr_t)param_2 + 0x41);
     *(unsigned char *)((intptr_t)param_1 + 0x42) = *(unsigned char *)((intptr_t)param_2 + 0x42);
     *(unsigned char *)((intptr_t)param_1 + 0x43) = *(unsigned char *)((intptr_t)param_2 + 0x43);
@@ -814,12 +825,12 @@ void CBulkView_45f3e0::Func_460b10(unsigned int *param_2) {
     param_1[0x1e] = param_2[0x1e];
     param_1[0x1f] = param_2[0x1f];
     param_1[0x20] = param_2[0x20];
-    *(unsigned char *)(param_1 + 0x21) = *(unsigned char *)(param_2 + 0x21);
+    this->field_84 = *(unsigned char *)(param_2 + 0x21);
     *(unsigned char *)((intptr_t)param_1 + 0x85) = *(unsigned char *)((intptr_t)param_2 + 0x85);
     *(unsigned char *)((intptr_t)param_1 + 0x86) = *(unsigned char *)((intptr_t)param_2 + 0x86);
-    *(unsigned short *)(param_1 + 0x22) = *(unsigned short *)(param_2 + 0x22);
+    this->field_88 = *(unsigned short *)(param_2 + 0x22);
     *(unsigned short *)((intptr_t)param_1 + 0x8a) = *(unsigned short *)((intptr_t)param_2 + 0x8a);
-    *(unsigned char *)(param_1 + 0x23) = *(unsigned char *)(param_2 + 0x23);
+    this->field_8c = *(unsigned char *)(param_2 + 0x23);
     *(unsigned char *)((intptr_t)param_1 + 0x8d) = *(unsigned char *)((intptr_t)param_2 + 0x8d);
     *(unsigned char *)((intptr_t)param_1 + 0x8e) = *(unsigned char *)((intptr_t)param_2 + 0x8e);
     param_1[0x24] = param_2[0x24];
@@ -886,6 +897,23 @@ void TypedBulkCall_4e0730(int, unsigned int); // 0x4e0730
 class CTypedBulkView_45f3e0 {
 public:
     unsigned int * Func_462910(unsigned int *param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xd4];
+    char field_d4;        // +0xd4
+    char pad_d5[0x7];
+    char field_dc;        // +0xdc
+    char pad_dd[0x53];
+    short field_130;      // +0x130
+    char pad_132[0x12];
+    short field_144;      // +0x144
+    char pad_146[0x6];
+    char field_14c;       // +0x14c
+    char pad_14d[0x3];
+    char field_150;       // +0x150
+    char pad_151[0x3];
+    char field_154;       // +0x154
+    char pad_155[0x33];
+    char field_188;       // +0x188
 };
 
 // 0x45fb50
@@ -971,10 +999,10 @@ unsigned int * CTypedBulkView_45f3e0::Func_462910(unsigned int *param_2) {
     param_1[0x32] = param_2[0x32];
     param_1[0x33] = param_2[0x33];
     param_1[0x34] = param_2[0x34];
-    *(char *)(param_1 + 0x35) = (char)param_2[0x35];
+    this->field_d4 = (char)param_2[0x35];
     *(unsigned char *)((intptr_t)param_1 + 0xd5) = *(unsigned char *)((intptr_t)param_2 + 0xd5);
     param_1[0x36] = param_2[0x36];
-    *(char *)(param_1 + 0x37) = (char)param_2[0x37];
+    this->field_dc = (char)param_2[0x37];
     *(unsigned char *)((intptr_t)param_1 + 0xdd) = *(unsigned char *)((intptr_t)param_2 + 0xdd);
     *(unsigned char *)((intptr_t)param_1 + 0xde) = *(unsigned char *)((intptr_t)param_2 + 0xde);
     *(unsigned char *)((intptr_t)param_1 + 0xdf) = *(unsigned char *)((intptr_t)param_2 + 0xdf);
@@ -998,23 +1026,23 @@ unsigned int * CTypedBulkView_45f3e0::Func_462910(unsigned int *param_2) {
     param_1[0x49] = param_2[0x49];
     param_1[0x4a] = param_2[0x4a];
     param_1[0x4b] = param_2[0x4b];
-    *(short *)(param_1 + 0x4c) = (short)param_2[0x4c];
+    this->field_130 = (short)param_2[0x4c];
     param_1[0x4d] = param_2[0x4d];
     param_1[0x4e] = param_2[0x4e];
     param_1[0x4f] = param_2[0x4f];
     param_1[0x50] = param_2[0x50];
-    *(short *)(param_1 + 0x51) = (short)param_2[0x51];
+    this->field_144 = (short)param_2[0x51];
     *(unsigned char *)((intptr_t)param_1 + 0x146) = *(unsigned char *)((intptr_t)param_2 + 0x146);
     param_1[0x52] = param_2[0x52];
-    *(char *)(param_1 + 0x53) = (char)param_2[0x53];
+    this->field_14c = (char)param_2[0x53];
     *(unsigned char *)((intptr_t)param_1 + 0x14d) = *(unsigned char *)((intptr_t)param_2 + 0x14d);
     *(unsigned char *)((intptr_t)param_1 + 0x14e) = *(unsigned char *)((intptr_t)param_2 + 0x14e);
     *(unsigned char *)((intptr_t)param_1 + 0x14f) = *(unsigned char *)((intptr_t)param_2 + 0x14f);
-    *(char *)(param_1 + 0x54) = (char)param_2[0x54];
+    this->field_150 = (char)param_2[0x54];
     *(unsigned char *)((intptr_t)param_1 + 0x151) = *(unsigned char *)((intptr_t)param_2 + 0x151);
     *(unsigned char *)((intptr_t)param_1 + 0x152) = *(unsigned char *)((intptr_t)param_2 + 0x152);
     *(unsigned char *)((intptr_t)param_1 + 0x153) = *(unsigned char *)((intptr_t)param_2 + 0x153);
-    *(char *)(param_1 + 0x55) = (char)param_2[0x55];
+    this->field_154 = (char)param_2[0x55];
     *(unsigned short *)((intptr_t)param_1 + 0x156) = *(unsigned short *)((intptr_t)param_2 + 0x156);
     param_1[0x56] = param_2[0x56];
     param_1[0x57] = param_2[0x57];
@@ -1027,7 +1055,7 @@ unsigned int * CTypedBulkView_45f3e0::Func_462910(unsigned int *param_2) {
       iVar2 = iVar2 + -1;
     } while (iVar2 != 0);
     param_1[0x61] = param_2[0x61];
-    *(char *)(param_1 + 0x62) = (char)param_2[0x62];
+    this->field_188 = (char)param_2[0x62];
     param_1[99] = param_2[99];
     return param_1;
 }

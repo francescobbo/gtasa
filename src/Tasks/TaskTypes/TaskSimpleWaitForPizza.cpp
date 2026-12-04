@@ -19,6 +19,9 @@ extern void* gDraftVtable_8b913c[]; // 0x8b913c
 class CVtBulkView_654ea0 {
 public:
     unsigned int * Func_654ea0();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x10];
+    unsigned short field_10; // +0x10
 };
 
 // 0x654ea0
@@ -28,7 +31,7 @@ unsigned int * CVtBulkView_654ea0::Func_654ea0() {
     *param_1 = (uintptr_t)gDraftVtable_8b913c;
     param_1[2] = 0;
     param_1[3] = 0;
-    *(unsigned short *)(param_1 + 4) = 0;
+    this->field_10 = 0;
     return param_1;
 }
 

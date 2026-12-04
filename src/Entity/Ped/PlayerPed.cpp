@@ -756,26 +756,31 @@ unsigned int Func_6269c0(int param_1) {
 class CTypedBulkCall_625f30 {
 public:
     void Call(); // 0x625f30
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x478];
+    int field_478;        // +0x478
+    char pad_47c[0x4];
+    char *field_480;      // +0x480
 };
 // CPlayerPed destructor body: vptr store, anim block refs, group, CPed base dtor (no SEH frame here).
 // 0x625f30
 void CTypedBulkCall_625f30::Call() {
     char* self = (char*)this;
     *(void**)self = (void*)gVtbl_8b7eb4;
-    char* p = *(char**)(self + 0x480);
+    char* p = this->field_480;
     if (*(int*)(p + 0x48)) {
         int idx = *(int*)(p + 0x48);
         RemoveAnimBlockRef((*(int*)(gAnimAssocGroups + idx * 20) - (intptr_t)gAnimBlocks) >> 5);
-        *(int*)(*(char**)(self + 0x480) + 0x48) = 0;
+        *(int*)(this->field_480 + 0x48) = 0;
     }
-    p = *(char**)(self + 0x480);
+    p = this->field_480;
     if (*(int*)(p + 0x4c)) {
         int idx = *(int*)(p + 0x4c);
         RemoveAnimBlockRef((*(int*)(gAnimAssocGroups + idx * 20) - (intptr_t)gAnimBlocks) >> 5);
-        *(int*)(*(char**)(self + 0x480) + 0x4c) = 0;
+        *(int*)(this->field_480 + 0x4c) = 0;
     }
-    if (!(*(int*)(self + 0x478) & 0x200000))
-        RemoveGroup(*(int*)(*(char**)(self + 0x480) + 0x38));
+    if (!(this->field_478 & 0x200000))
+        RemoveGroup(*(int*)(this->field_480 + 0x38));
     ((CUnk_625f30*)this)->Func_604a80();
 }
 class CTypedBulkCall_771290 {

@@ -47,4 +47,7 @@ CUnk_4d8050* Func_4e07c0(void* clump, int id);                         // 0x4e07
 class CUnk_6749a5 { // placeholder: class unknown
 public:
     void Func_677940(void*, int, int); // 0x677940
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    int field_14;         // +0x14
 };

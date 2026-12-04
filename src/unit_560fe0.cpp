@@ -1359,6 +1359,9 @@ unsigned int MathBulkCall_828060(int *); // 0x828060
 class CMathBulkView_560fe0 {
 public:
     void Func_5647a0(char *param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x184];
+    int field_184;        // +0x184
 };
 
 // 0x5647a0
@@ -1367,12 +1370,12 @@ void CMathBulkView_560fe0::Func_5647a0(char *param_2) {
     int iVar1;
 
     strncpy((char*)((char *)(param_1 + 0x164)), (const char*)(param_2), (size_t)(0x20));
-    if (*(int *)(param_1 + 0x184) != 0) {
-      MathBulkCall_828060((int *)(*(int *)(param_1 + 0x184)));
-      *(unsigned int *)(param_1 + 0x184) = 0;
+    if (this->field_184 != 0) {
+      MathBulkCall_828060((int *)(this->field_184));
+      (*(unsigned int*)&this->field_184) = 0;
     }
     iVar1 = MathBulkCall_73e970((unsigned char *)((unsigned char *)(param_1 + 0x164)));
-    *(int *)(param_1 + 0x184) = iVar1;
+    this->field_184 = iVar1;
     return;
 }
 
@@ -1384,14 +1387,19 @@ void NextBulkCall_572cd0(unsigned short, float); // 0x572cd0
 class CNextBulkView_560fe0 {
 public:
     void Func_5612d0();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xdc];
+    char field_dc;        // +0xdc
+    char pad_dd[0x77];
+    unsigned char field_154; // +0x154
 };
 
 // 0x5612d0
 void CNextBulkView_560fe0::Func_5612d0() {
     int param_1 = (intptr_t)this;
-    if (*(char *)(param_1 + 0xdc) == '\0') {
-      *(unsigned char *)(param_1 + 0xdc) = 2;
-      *(unsigned char *)(param_1 + 0x154) = 0;
+    if (this->field_dc == '\0') {
+      (*(unsigned char*)&this->field_dc) = 2;
+      this->field_154 = 0;
       NextBulkCall_4404e0();
       NextBulkCall_572cd0((unsigned short)(0x85), (float)(1.0));
       NextBulkCall_4493d0((char)('\0'));
@@ -1837,17 +1845,20 @@ void CPlayerInfo::Func_561280() {
 // class unknown: this+0xb0 is an entity pointer
 struct CUnk_560fe0_5617 {
     void Func_5617d0(int a);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xb0];
+    char *field_b0;       // +0xb0
 };
 // 0x5617d0
 void CUnk_560fe0_5617::Func_5617d0(int a) {
     char* self = (char*)this;
-    char* ent = *(char**)(self + 0xb0);
+    char* ent = this->field_b0;
     if (!ent || (*(unsigned*)(ent + 0x1c) & 0x800))
         return;
     Func_45f3e0((unsigned char)a);
     if ((char)a) {
         void* player = *(void**)(gPlayers[(unsigned char)gPlayerIndex]);
-        ent = *(char**)(self + 0xb0);
+        ent = this->field_b0;
         void (__thiscall* fn)(void*, int, void*) = (void (__thiscall*)(void*, int, void*))(*(void***)ent)[0xa4 / 4];
         fn(ent, 0, player);
     }

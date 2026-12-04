@@ -423,13 +423,21 @@ public:
     void Func_5cda70(int param_2);
     void Func_5cdad0(int param_2);
     void Func_5cdb00(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x12];
+    unsigned short field_12; // +0x12
+    char pad_14[0x2c];
+    unsigned int field_40; // +0x40
+    unsigned int field_44; // +0x44
+    char pad_48[0x10];
+    float field_58;       // +0x58
 };
 
 // 0x5cd980
 void CBulkView_5cd100::Func_5cd980(int param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != 0) {
-      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xa7ff | 0x2000;
+      this->field_12 = this->field_12 & 0xa7ff | 0x2000;
     }
     return;
 }
@@ -438,7 +446,7 @@ void CBulkView_5cd100::Func_5cd980(int param_2) {
 void CBulkView_5cd100::Func_5cd9b0(int param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != 0) {
-      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xafff | 0x2800;
+      this->field_12 = this->field_12 & 0xafff | 0x2800;
     }
     return;
 }
@@ -447,7 +455,7 @@ void CBulkView_5cd100::Func_5cd9b0(int param_2) {
 void CBulkView_5cd100::Func_5cd9e0(int param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != 0) {
-      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xb7ff | 0x3000;
+      this->field_12 = this->field_12 & 0xb7ff | 0x3000;
     }
     return;
 }
@@ -456,7 +464,7 @@ void CBulkView_5cd100::Func_5cd9e0(int param_2) {
 void CBulkView_5cd100::Func_5cda10(int param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != 0) {
-      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xbfff | 0x3800;
+      this->field_12 = this->field_12 & 0xbfff | 0x3800;
     }
     return;
 }
@@ -465,7 +473,7 @@ void CBulkView_5cd100::Func_5cda10(int param_2) {
 void CBulkView_5cd100::Func_5cda40(int param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != 0) {
-      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0x8fff | 0x800;
+      this->field_12 = this->field_12 & 0x8fff | 0x800;
     }
     return;
 }
@@ -474,7 +482,7 @@ void CBulkView_5cd100::Func_5cda40(int param_2) {
 void CBulkView_5cd100::Func_5cda70(int param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != 0) {
-      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0x97ff | 0x1000;
+      this->field_12 = this->field_12 & 0x97ff | 0x1000;
     }
     return;
 }
@@ -483,7 +491,7 @@ void CBulkView_5cd100::Func_5cda70(int param_2) {
 void CBulkView_5cd100::Func_5cdad0(int param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != 0) {
-      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xd7ff | 0x5000;
+      this->field_12 = this->field_12 & 0xd7ff | 0x5000;
     }
     return;
 }
@@ -492,7 +500,7 @@ void CBulkView_5cd100::Func_5cdad0(int param_2) {
 void CBulkView_5cd100::Func_5cdb00(int param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != 0) {
-      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xdfff | 0x5800;
+      this->field_12 = this->field_12 & 0xdfff | 0x5800;
     }
     return;
 }
@@ -500,9 +508,9 @@ void CBulkView_5cd100::Func_5cdb00(int param_2) {
 // 0x5cdc10
 void CBulkView_5cd100::Func_5cdc10(int param_2, unsigned int param_3, unsigned int param_4) {
     int param_1 = (intptr_t)this;
-    *(float *)(param_1 + 0x58) = (float)param_2;
-    *(unsigned int *)(param_1 + 0x40) = param_3;
-    *(unsigned int *)(param_1 + 0x44) = param_4;
+    this->field_58 = (float)param_2;
+    this->field_40 = param_3;
+    this->field_44 = param_4;
     return;
 }
 

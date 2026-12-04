@@ -345,8 +345,8 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
             veh->Func_70b9a0(!field_10);
             veh = (CVehicle*)ped->field_58c;
             *(unsigned char*)((char*)veh + 0x36) = (*(unsigned char*)((char*)veh + 0x36) & 7) | 0x20;
-            if (*(int*)((char*)ped->field_58c + 0x4f8) == 5)
-                *(int*)((char*)ped->field_58c + 0x4f8) = 1;
+            if ((*(int*)&ped->field_58c->pad_4e4[20]) == 5)
+                (*(int*)&ped->field_58c->pad_4e4[20]) = 1;
             if (ped->m_pedType == 6 && ((CVehicle*)ped->field_58c)->Func_70c4c0())
                 ((CVehicle*)ped->field_58c)->Func_70c480(0);
         } else
@@ -1905,7 +1905,7 @@ bool CTaskSimpleCarSlowBeDraggedOut::ProcessPed(void* p) {
     }
     if (((CPed*)p)->field_46c & 0x100) {
         if (field_c->field_20 > g_8a33c8_674)
-            *(int*)((char*)field_1c + 0x14) = 2;
+            field_1c->field_14 = 2;
         if (field_18) {
             int group;
             GetAnimIds_66d400(&group, (int*)&p);

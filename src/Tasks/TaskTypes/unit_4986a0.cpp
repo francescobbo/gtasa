@@ -913,6 +913,10 @@ CUnk_4986a0* CUnk_4986a0::Func_49be00(CUnk_4986a0* p0) { field_44 = p0->field_4;
 class CBulkView_4986a0 {
 public:
     void Func_49b9b0(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    unsigned int field_4; // +0x4
+    unsigned int field_8; // +0x8
 };
 
 // 0x499200
@@ -923,8 +927,8 @@ unsigned int Func_499200() {
 // 0x49b9b0
 void CBulkView_4986a0::Func_49b9b0(int param_2) {
     int param_1 = (intptr_t)this;
-    *(unsigned int *)(param_1 + 4) = *(unsigned int *)(param_2 + 4);
-    *(unsigned int *)(param_1 + 8) = *(unsigned int *)(param_2 + 8);
+    this->field_4 = *(unsigned int *)(param_2 + 4);
+    this->field_8 = *(unsigned int *)(param_2 + 8);
     return;
 }
 

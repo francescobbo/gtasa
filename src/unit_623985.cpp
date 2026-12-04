@@ -33,7 +33,11 @@ struct CIntelSub_623 {
     void Func_61e4c0();                        // 0x61e4c0 (on the intelligence)
 };
 struct CIntel18c_623 { void Func_624510(CPed* ped); }; // CPedIntelligence +0x18c
-struct CIntelTimer_623 { void Func_624470(CPed* ped, void* list, int n); }; // 0x624470 (+0x18c +0xac)
+struct CIntelTimer_623 { void Func_624470(CPed* ped, void* list, int n);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    int field_4;          // +0x4
+}; // 0x624470 (+0x18c +0xac)
 class CTask;
 #include "Task.h"
 #include "Event.h"
@@ -63,6 +67,9 @@ struct CIntelScan_623 {
     void Func_6240a0(CPed* ped, int type, void* list, int n, int* found, int* idx); // 0x6240a0
     int Func_623b80(CPed* ped, int type, int prev, CPed* other, int* found, int* idx); // 0x623b80
     bool Func_623150(CPed* ped, int type, CPed* other); // 0x623150
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    int field_4;          // +0x4
 };
 extern int g_945720_623;                              // 0x945720
 extern int g_945724_623;                              // 0x945724
@@ -240,7 +247,7 @@ int CIntelScan_623::Func_623b80(CPed* ped, int type, int prev, CPed* other, int*
                 bool r = ((CIntelScan_623*)this)->Func_623150(ped, i, (CPed*)*found);
                 int interval = *idx == 4 && 0.0f > f ? g_945724_623 : g_945720_623;
                 t[8] = 1;
-                *(int*)(t + 4) = interval;
+                this->field_4 = interval;
                 *(unsigned*)t = gTimeMs;
                 if (r)
                     return *idx;
@@ -377,7 +384,7 @@ void CIntelTimer_623::Func_624470(CPed* ped, void* list, int n) {
     bool on = true;
     if (!t[8]) {
         *(unsigned*)t = gTimeMs;
-        *(int*)(t + 4) = g_94571c_623;
+        this->field_4 = g_94571c_623;
         t[8] = on;
         if (!on)
             return;
@@ -386,9 +393,9 @@ void CIntelTimer_623::Func_624470(CPed* ped, void* list, int n) {
         *(unsigned*)t = gTimeMs;
         t[9] = 0;
     }
-    if (*(unsigned*)(t + 4) + *(unsigned*)t <= gTimeMs) {
+    if ((*(unsigned int*)&this->field_4) + *(unsigned*)t <= gTimeMs) {
         *(unsigned*)t = gTimeMs;
-        *(int*)(t + 4) = g_94571c_623;
+        this->field_4 = g_94571c_623;
         t[8] = on;
         if (((CIntelScan_623*)this)->Func_61ff50(ped)) {
             int found = 0;
@@ -467,7 +474,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             ((CEvent*)ev)->CEventDtor_4b3770();
         }
     }
-    if ((*f46c & 0x100) && (((char *)pped->field_58c)) && *(int*)((((char *)pped->field_58c)) + 0x590) == 5
+    if ((*f46c & 0x100) && (((char *)pped->field_58c)) && pped->field_58c->m_nVehicleType == 5
         && !((CPed*)ped)->IsPlayer()) {
         char* veh = (((char *)pped->field_58c));
         if (*(char**)(FindPlayerPed(-1) + 0x584) == veh) {

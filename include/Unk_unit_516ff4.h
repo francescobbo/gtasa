@@ -111,6 +111,20 @@ public:
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool Draft_52bac0(unsigned int param_2); // 0x52bac0
     void Draft_540520(int param_2, unsigned int param_3); // 0x540520
     bool Draft_541d20(unsigned int param_2); // 0x541d20
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x24];
+    float field_24;       // +0x24
+    char pad_28[0x4];
+    float field_2c;       // +0x2c
+    char pad_30[0x20];
+    int field_50;         // +0x50
+    int field_54;         // +0x54
+    char pad_58[0x20];
+    unsigned char field_78; // +0x78
+    char pad_79[0x13];
+    float field_8c;       // +0x8c
+    char pad_90[0x8];
+    int field_98;         // +0x98
 };
 
 // External globals referenced by drafted functions

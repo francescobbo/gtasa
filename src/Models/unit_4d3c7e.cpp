@@ -126,12 +126,15 @@ struct CWeaponModelInfo_4d3 {
     void ClumpInit(); // 0x4cee70
     void SetClump(void* clump);
     void ClumpSetClump(void* clump); // 0x4cefb0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x24];
+    int field_24;         // +0x24
 };
 // CWeaponModelInfo init: clump init, then no weapon info (+0x24)
 // 0x4d3c80
 void CWeaponModelInfo_4d3::Init() {
     ClumpInit();
-    *(int*)((char*)this + 0x24) = 0;
+    this->field_24 = 0;
 }
 
 void  RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360

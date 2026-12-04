@@ -3851,15 +3851,22 @@ public:
     void Func_55f8a0(int param_2);
     void Func_55f8d0(int param_2);
     void Func_55f910(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x50];
+    int field_50;         // +0x50
+    char pad_54[0xa4];
+    int field_f8;         // +0xf8
+    char pad_fc[0xa4];
+    int field_1a0;        // +0x1a0
 };
 
 // 0x55f730
 void CBulkView_5531f0::Func_55f730(int param_2) {
     int param_1 = (intptr_t)this;
-    *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0x50);
-    *(int *)(*(int *)(param_1 + 0x50) + 0x4c) = param_2;
+    *(unsigned int *)(param_2 + 0x50) = (*(unsigned int*)&this->field_50);
+    *(int *)(this->field_50 + 0x4c) = param_2;
     *(int *)(param_2 + 0x4c) = param_1;
-    *(int *)(param_1 + 0x50) = param_2;
+    this->field_50 = param_2;
     return;
 }
 
@@ -3868,10 +3875,10 @@ void CBulkView_5531f0::Func_55f8a0(int param_2) {
     int param_1 = (intptr_t)this;
     *(unsigned int *)(*(int *)(param_2 + 0x50) + 0x4c) = *(unsigned int *)(param_2 + 0x4c);
     *(unsigned int *)(*(int *)(param_2 + 0x4c) + 0x50) = *(unsigned int *)(param_2 + 0x50);
-    *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0x50);
-    *(int *)(*(int *)(param_1 + 0x50) + 0x4c) = param_2;
+    *(unsigned int *)(param_2 + 0x50) = (*(unsigned int*)&this->field_50);
+    *(int *)(this->field_50 + 0x4c) = param_2;
     *(int *)(param_2 + 0x4c) = param_1;
-    *(int *)(param_1 + 0x50) = param_2;
+    this->field_50 = param_2;
     return;
 }
 
@@ -3880,10 +3887,10 @@ void CBulkView_5531f0::Func_55f8d0(int param_2) {
     int param_1 = (intptr_t)this;
     *(unsigned int *)(*(int *)(param_2 + 0x50) + 0x4c) = *(unsigned int *)(param_2 + 0x4c);
     *(unsigned int *)(*(int *)(param_2 + 0x4c) + 0x50) = *(unsigned int *)(param_2 + 0x50);
-    *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0xf8);
-    *(int *)(*(int *)(param_1 + 0xf8) + 0x4c) = param_2;
+    *(unsigned int *)(param_2 + 0x50) = (*(unsigned int*)&this->field_f8);
+    *(int *)(this->field_f8 + 0x4c) = param_2;
     *(int *)(param_2 + 0x4c) = param_1 + 0xa8;
-    *(int *)(param_1 + 0xf8) = param_2;
+    this->field_f8 = param_2;
     return;
 }
 
@@ -3892,10 +3899,10 @@ void CBulkView_5531f0::Func_55f910(int param_2) {
     int param_1 = (intptr_t)this;
     *(unsigned int *)(*(int *)(param_2 + 0x50) + 0x4c) = *(unsigned int *)(param_2 + 0x4c);
     *(unsigned int *)(*(int *)(param_2 + 0x4c) + 0x50) = *(unsigned int *)(param_2 + 0x50);
-    *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0x1a0);
-    *(int *)(*(int *)(param_1 + 0x1a0) + 0x4c) = param_2;
+    *(unsigned int *)(param_2 + 0x50) = (*(unsigned int*)&this->field_1a0);
+    *(int *)(this->field_1a0 + 0x4c) = param_2;
     *(int *)(param_2 + 0x4c) = param_1 + 0x150;
-    *(int *)(param_1 + 0x1a0) = param_2;
+    this->field_1a0 = param_2;
     return;
 }
 
@@ -3913,13 +3920,17 @@ class CTypedBulkView_5531f0 {
 public:
     int Func_55fc00(unsigned int param_2);
     void Func_55fc30(unsigned int *param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x40];
+    unsigned int field_40; // +0x40
+    unsigned int field_44; // +0x44
 };
 
 // 0x55fc00
 int CTypedBulkView_5531f0::Func_55fc00(unsigned int param_2) {
     int param_1 = (intptr_t)this;
-    *(unsigned int *)(param_1 + 0x40) = 0;
-    *(unsigned int *)(param_1 + 0x44) = 0;
+    this->field_40 = 0;
+    this->field_44 = 0;
     ((CTypedBulkCall_5b1320*)((unsigned int *)param_1))->Call(*(float*)&param_2);
     return param_1;
 }

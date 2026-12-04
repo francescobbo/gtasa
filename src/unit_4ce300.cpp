@@ -1102,6 +1102,9 @@ void* FillFrameArrayCB_4cf3f0(void* frame, void* table) {
 struct CFrameIdEntry_4cf { const char* name; int id; unsigned flags; };
 struct CClumpFrameIds_4cf {
     void SetFrameIds(CFrameIdEntry_4cf* t);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x1c];
+    char *field_1c;       // +0x1c
 };
 // gives the named frames of the clump their ids (entries with flag 1 skipped)
 // 0x4cf4c0
@@ -1110,7 +1113,7 @@ void CClumpFrameIds_4cf::SetFrameIds(CFrameIdEntry_4cf* t) {
         if (t[i].flags & 1)
             continue;
         void* d[2] = {(void*)t[i].name, 0};
-        RwFrameForAllChildren_4cf(*(void**)(*(char**)((char*)this + 0x1c) + 4), FindFrameByNameCB, d);
+        RwFrameForAllChildren_4cf(*(void**)(this->field_1c + 4), FindFrameByNameCB, d);
         if (d[1])
             SetFrameHierarchyId(d[1], t[i].id);
     }

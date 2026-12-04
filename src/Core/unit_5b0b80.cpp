@@ -1221,6 +1221,11 @@ void * CastBulkCall_5b3220(float *, float *, float *); // 0x5b3220
 class CCastBulkView_5b0b80 {
 public:
     void Func_5b1c60(float *param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xc];
+    char field_c;         // +0xc
+    char pad_d[0x3];
+    char field_10;        // +0x10
 };
 
 // 0x5b1c60
@@ -1233,12 +1238,12 @@ void CCastBulkView_5b0b80::Func_5b1c60(float *param_2) {
     float local_c;
     int local_8;
 
-    local_8 = (int)*(char *)(param_1 + 3);
+    local_8 = (int)this->field_c;
     *param_2 = (float)local_8 / 127.0;
     param_2[1] = (float)(int)*(char *)((intptr_t)param_1 + 0xd) / 127.0;
     param_2[2] = (float)(int)*(char *)((intptr_t)param_1 + 0xe) / 127.0;
     param_2[4] = (float)(int)*(char *)((intptr_t)param_1 + 0xf) / 127.0;
-    param_2[5] = (float)(int)*(char *)(param_1 + 4) / 127.0;
+    param_2[5] = (float)(int)this->field_10 / 127.0;
     param_2[6] = (float)(int)*(char *)((intptr_t)param_1 + 0x11) / 127.0;
     pfVar2 = reinterpret_cast<float *>(CastBulkCall_5b3220((float *)(local_20), (float *)(param_2), (float *)(param_2 + 4)));
     local_14 = *pfVar2;

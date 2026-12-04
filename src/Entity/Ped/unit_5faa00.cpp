@@ -285,17 +285,24 @@ extern int g_94507c_5fb4;            // 0x94507c flash alpha scale
 struct CPedFlash_5fb {               // the ped (thiscall in the original), raw offsets
     void Func_5fb4e0(char left);
     void Func_5fb5d0();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4f8];
+    void *field_4f8;      // +0x4f8
+    char pad_4fc[0x8];
+    short field_504;      // +0x504
+    char pad_506[0x2];
+    short field_508;      // +0x508
 };
 // the muzzle flash atomic (+0x4f8) for the left (+0x508) or right (+0x504) hand: alpha from the time
 // left (scaled, at most 255; 0 when none), render flag 4; a used-up time (0) becomes -1
 // 0x5fb4e0
 void CPedFlash_5fb::Func_5fb4e0(char left) {
     char* p = (char*)this;
-    short t = left ? *(short*)(p + 0x508) : *(short*)(p + 0x504);
-    void* fr = *(void**)(p + 0x4f8);
+    short t = left ? this->field_508 : this->field_504;
+    void* fr = this->field_4f8;
     if (!fr)
         return;
-    if (*(short*)(p + 0x504) < 0 && *(short*)(p + 0x508) < 0)
+    if (this->field_504 < 0 && this->field_508 < 0)
         return;
     char* a = GetFirstObject(fr);
     if (a) {
@@ -309,17 +316,17 @@ void CPedFlash_5fb::Func_5fb4e0(char left) {
         a[2] = 4;
     }
     if (!left) {
-        if (*(short*)(p + 0x504) == 0)
-            *(short*)(p + 0x504) = -1;
-    } else if (*(short*)(p + 0x508) == 0) {
-        *(short*)(p + 0x508) = -1;
+        if (this->field_504 == 0)
+            this->field_504 = -1;
+    } else if (this->field_508 == 0) {
+        this->field_508 = -1;
     }
 }
 
 // the muzzle flash atomic hidden again (render flags 0, alpha 0)
 // 0x5fb5d0
 void CPedFlash_5fb::Func_5fb5d0() {
-    void* fr = *(void**)((char*)this + 0x4f8);
+    void* fr = this->field_4f8;
     if (!fr)
         return;
     char* a = GetFirstObject(fr);
@@ -330,14 +337,18 @@ void CPedFlash_5fb::Func_5fb5d0() {
 }
 
 float GetStatValue(unsigned short stat); // 0x56f540
-struct CPedBikeSkill_5fb { float Func_5fb600(); }; // this: the ped
+struct CPedBikeSkill_5fb { float Func_5fb600();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x480];
+    void *field_480;      // +0x480
+}; // this: the ped
 
 // the ped's bike skill 0..1: a player's stat 0xe5 / 1000 (at most 1), else 1 for ped type +0x484 2
 // 0x5fb600
 float CPedBikeSkill_5fb::Func_5fb600() {
     char* ped = (char*)this;
     float skill = 0.0f;
-    if (*(void**)(ped + 0x480)) {
+    if (this->field_480) {
         skill = (float)(GetStatValue(0xe5) / 1000.0);
         if (skill > 1.0)
             skill = 1.0f;
@@ -576,6 +587,11 @@ bool CPedTasks_5fc::HasHeldEntityTask() {
 class CBulkView_5faa00 {
 public:
     void Func_5fc280(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    int field_4;          // +0x4
+    char pad_8[0x4];
+    unsigned int field_c; // +0xc
 };
 
 // 0x5fc280
@@ -585,17 +601,17 @@ void CBulkView_5faa00::Func_5fc280(int param_2) {
     int iVar2;
     unsigned char *pbVar3;
 
-    pbVar3 = (unsigned char *)(*(int *)(param_1 + 4) + (param_2 >> 8));
+    pbVar3 = (unsigned char *)(this->field_4 + (param_2 >> 8));
     *pbVar3 = *pbVar3 & 0x7f;
-    pbVar3 = (unsigned char *)(*(int *)(param_1 + 4) + (param_2 >> 8));
+    pbVar3 = (unsigned char *)(this->field_4 + (param_2 >> 8));
     *pbVar3 = *pbVar3 ^ (*pbVar3 ^ (unsigned char)param_2) & 0x7f;
     iVar2 = 0;
-    *(unsigned int *)(param_1 + 0xc) = 0;
-    bVar1 = **(unsigned char **)(param_1 + 4);
+    this->field_c = 0;
+    bVar1 = *(*(unsigned char **)&this->field_4);
     while ((bVar1 & 0x80) == 0) {
       iVar2 = iVar2 + 1;
-      *(int *)(param_1 + 0xc) = iVar2;
-      bVar1 = *(unsigned char *)(*(int *)(param_1 + 4) + iVar2);
+      (*(int*)&this->field_c) = iVar2;
+      bVar1 = *(unsigned char *)(this->field_4 + iVar2);
     }
     return;
 }
@@ -709,6 +725,13 @@ unsigned int MoreBulkCall_853e0c(); // 0x853e0c
 class CMoreBulkView_5faa00 {
 public:
     void Func_5fba70();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x22];
+    short field_22;       // +0x22
+    char pad_24[0x568];
+    int field_58c;        // +0x58c
+    char pad_590[0x8];
+    int field_598;        // +0x598
 };
 
 // 0x5fba70
@@ -717,16 +740,16 @@ void CMoreBulkView_5faa00::Func_5fba70() {
     int iVar1;
     int iVar2;
 
-    iVar1 = (&gMoreDraft_b12818)[*(short *)(param_1 + 0x22)];
-    if ((((*(int *)(param_1 + 0x598) != 0) && (*(int *)(param_1 + 0x598) != 1)) &&
-        (*(int *)(param_1 + 0x58c) != 0)) && (*(int *)(*(int *)(param_1 + 0x58c) + 0x460) == param_1))
+    iVar1 = (&gMoreDraft_b12818)[this->field_22];
+    if ((((this->field_598 != 0) && (this->field_598 != 1)) &&
+        (this->field_58c != 0)) && (*(int *)(this->field_58c + 0x460) == param_1))
     {
       iVar2 = MoreBulkCall_853e0c();
       if (iVar2 < 0x3fff) {
-        *(unsigned char *)(*(int *)(param_1 + 0x58c) + 0x1d2) = *(unsigned char *)(iVar1 + 0x38);
+        *(unsigned char *)(this->field_58c + 0x1d2) = *(unsigned char *)(iVar1 + 0x38);
         return;
       }
-      *(unsigned char *)(*(int *)(param_1 + 0x58c) + 0x1d2) = *(unsigned char *)(iVar1 + 0x39);
+      *(unsigned char *)(this->field_58c + 0x1d2) = *(unsigned char *)(iVar1 + 0x39);
     }
     return;
 }
@@ -787,6 +810,17 @@ public:
     void Func_5faf80(int param_2);
     bool Func_5fb3e0(int param_2);
     void Func_5fbe10(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x46c];
+    unsigned int field_46c; // +0x46c
+    char pad_470[0xb8];
+    unsigned int field_528; // +0x528
+    char pad_52c[0x4];
+    int field_530;        // +0x530
+    char pad_534[0x208];
+    unsigned int field_73c; // +0x73c
+    char pad_740[0x8];
+    unsigned int field_748; // +0x748
 };
 
 // 0x5faef0
@@ -795,19 +829,19 @@ void CBranchBulkView_5faa00::Func_5faef0(int param_2, unsigned int param_3, char
     int param_1 = (intptr_t)this;
     int *piVar1;
 
-    if ((*(unsigned int *)(param_1 + 0x748) < gBranchDraft_c0fd74) || (param_4 != '\0')) {
+    if ((this->field_748 < gBranchDraft_c0fd74) || (param_4 != '\0')) {
       piVar1 = (int *)(param_1 + 0x738);
-      *(unsigned int *)(param_1 + 0x46c) = *(unsigned int *)(param_1 + 0x46c) & 0xfffffff7 | 4;
+      this->field_46c = this->field_46c & 0xfffffff7 | 4;
       if ((void *)*piVar1 != (void *)0x0) {
         ((CBranchBulkCall_568cf0*)((void *)*piVar1))->Call((void *)(piVar1));
       }
       *piVar1 = param_2;
       (gta_missing_at(0x5faf35, "unwritten call in bulk reconstruction"));
-      *(unsigned int *)(param_1 + 0x73c) = gBranchDraft_8a4448;
-      *(unsigned int *)(param_1 + 0x748) = 0;
-      if (((*(int *)(param_1 + 0x530) != 0x32) && (*(int *)(param_1 + 0x530) != 0x3a)) &&
-         ((*(unsigned int *)(param_1 + 0x46c) & 0x4000000) == 0)) {
-        *(unsigned int *)(param_1 + 0x528) = *(unsigned int *)(param_1 + 0x528) & 0xfffffffd;
+      this->field_73c = gBranchDraft_8a4448;
+      this->field_748 = 0;
+      if (((this->field_530 != 0x32) && (this->field_530 != 0x3a)) &&
+         ((this->field_46c & 0x4000000) == 0)) {
+        this->field_528 = this->field_528 & 0xfffffffd;
       }
     }
     return;
@@ -819,14 +853,14 @@ void CBranchBulkView_5faa00::Func_5faf80(int param_2) {
     int param_1 = (intptr_t)this;
     int *piVar1;
 
-    *(unsigned int *)(param_1 + 0x46c) = *(unsigned int *)(param_1 + 0x46c) & 0xffffffdf | 0x10;
+    this->field_46c = this->field_46c & 0xffffffdf | 0x10;
     piVar1 = (int *)(param_1 + 0x738);
     if (*piVar1 != 0) {
       ((CBranchBulkCall_568cf0*)((void *)*piVar1))->Call((void *)(piVar1));
     }
     *piVar1 = param_2;
     (gta_missing_at(0x5fafb5, "unwritten call in bulk reconstruction"));
-    *(unsigned int *)(param_1 + 0x748) = 0;
+    this->field_748 = 0;
 }
 
 // 0x5fb3e0
@@ -853,10 +887,10 @@ bool CPedBoneRot_5fb420::Func_5fb420(int a0, char a1) {
         return false;
     if (a1) {
         (ped->field_508) = g_944198;
-        *(unsigned short *)((char *)ped + 0x50a) = (unsigned short)((int)g_944198 / a0);
+        (*(unsigned short*)&ped->pad_50a) = (unsigned short)((int)g_944198 / a0);
     } else {
         (ped->field_504) = g_944198;
-        *(unsigned short *)((char *)ped + 0x506) = (unsigned short)((int)g_944198 / a0);
+        (*(unsigned short*)&ped->pad_506) = (unsigned short)((int)g_944198 / a0);
     }
     float t = (float)((int)BranchBulkCall_853e0c() / 32767.0);
     float angle = (float)(t * 720.0 - 360.0);

@@ -905,7 +905,7 @@ void CUnk_61bb76::Func_61dd90() {
         (*(CWeaponFx_61d**)(slot + 0x18))->Func_4b1c70(m);
     }
     CPed* p = (CPed*)field_0;
-    if ((p->field_46c & 0x100) && p->field_58c && *(int*)((char*)p->field_58c + 0x590) == 9)
+    if ((p->field_46c & 0x100) && p->field_58c && p->field_58c->m_nVehicleType == 9)
         ((CBikeHands_61d*)p->field_58c)->Func_6e6780(p);
     g_bffc28.Func_54d1e0(0);
 }
@@ -2103,17 +2103,17 @@ out:
 // 0x6217d0
 void CUnk_6217d0::Construct() {
     CUnk_6217d0* b = this;
-    *(int*)((char*)b + 4) = 0; *(int*)((char*)b + 8) = 0; *(short*)((char*)b + 0xc) = 0;
-    *(int*)((char*)b + 0x10) = 0; *(int*)((char*)b + 0x14) = 0; *(short*)((char*)b + 0x18) = 0;
+    b->field_4 = 0; b->field_8 = 0; b->field_c = 0;
+    b->field_10 = 0; b->field_14 = 0; b->field_18 = 0;
     ((char*)b)[0x1c] = 1;
-    *(int*)((char*)b + 0x20) = 0; *(int*)((char*)b + 0x24) = 0; *(short*)((char*)b + 0x28) = 0;
-    *(int*)((char*)b + 0x2c) = 0; *(int*)((char*)b + 0x30) = 0;
+    b->field_20 = 0; b->field_24 = 0; b->field_28 = 0;
+    b->field_2c = 0; b->field_30 = 0;
     ((CUnk_61c1d0*)((char*)b + 0x1c))->Init();
-    *(int*)((char*)b + 0xac) = 0; *(int*)((char*)b + 0xb0) = 0; *(short*)((char*)b + 0xb4) = 0;
-    *(short*)((char*)b + 0xb8) = 1;
+    b->field_ac = 0; b->field_b0 = 0; b->field_b4 = 0;
+    b->field_b8 = 1;
     ((char*)b)[0xba] = 0;
-    *(int*)((char*)b + 0xbc) = 0; *(int*)((char*)b + 0xc0) = 0; *(short*)((char*)b + 0xc4) = 0;
-    *(int*)((char*)b + 0xc8) = 0; *(int*)((char*)b + 0xcc) = 0; *(short*)((char*)b + 0xd0) = 0;
+    b->field_bc = 0; b->field_c0 = 0; b->field_c4 = 0;
+    b->field_c8 = 0; b->field_cc = 0; b->field_d0 = 0;
     int now = g_c0fd74_621;
     float r = (float)(rand() & 0xffff) * (float)(1.0 / 32768.0);
     *(int*)b = now + (int)(__int64)(r * 3000.0);
@@ -2505,6 +2505,9 @@ public:
     unsigned int Func_61f000(unsigned char param_2);
     bool Func_61e080(int param_2);
     void Func_61ed60(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x154];
+    char field_154;       // +0x154
 };
 
 // 0x61e080
@@ -2536,8 +2539,8 @@ void CTypedBulkView_61bb76::Func_61ed60(int param_2) {
           ((CTypedBulkCall_568cf0*)(*(int *)(iVar1 + 8)))->Call((int)(iVar1 + 8));
           *(unsigned int *)(iVar1 + 8) = 0;
         }
-        if (*(char *)((char*)param_1 + 0x154) == iVar2) {
-          *(unsigned char *)((char*)param_1 + 0x154) = 0xff;
+        if (param_1->field_154 == iVar2) {
+          (*(unsigned char*)&param_1->field_154) = 0xff;
         }
         return;
       }

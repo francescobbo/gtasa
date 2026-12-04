@@ -1840,6 +1840,9 @@ class CEhBulkView_688710 {
 public:
     unsigned int * Func_68c190(unsigned char param_2);
     void Func_68a3e0();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x2c];
+    unsigned short field_2c; // +0x2c
 };
 
 // 0x68a3e0
@@ -1860,7 +1863,7 @@ void CEhBulkView_688710::Func_68a3e0() {
             *puVar3 = 0;
           }
           if (((unsigned short)param_1[0xb] & 0x100) != 0) {
-            *(unsigned short *)(param_1 + 0xb) = (unsigned short)param_1[0xb] & 0xfeff;
+            this->field_2c = (unsigned short)param_1[0xb] & 0xfeff;
           }
         }
         ((CEhBulkCall_639a50*)(param_1))->Call();
@@ -1989,6 +1992,11 @@ public:
 class CBranchBulkCall_68f7d0 {
 public:
     int Call(int, int); // 0x68f7d0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xc];
+    int field_c;          // +0xc
+    char pad_10[0x1c];
+    unsigned short field_2c; // +0x2c
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 bool BranchBulkCall_68a4a0(int, int); // 0x68a4a0
@@ -2002,7 +2010,7 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
     int iVar1 = 0;
     if (param_2 > 0x2d5) {
         if (param_2 == 0x38b) {
-            CEntity* obj = (CEntity*)(intptr_t)*(int*)(*(int*)(self + 0xc) + 0x58c);
+            CEntity* obj = (CEntity*)(intptr_t)*(int*)(this->field_c + 0x58c);
             CMatrix m;
             CVector a, b, t, out;
             Func_5b1b70_68f((*(int*)&obj->m_matrix), &m);
@@ -2026,14 +2034,14 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
         } else if (param_2 == 0x398) {
             void* mem = CTask::operator new(0x28);
             if (!mem) return 0;
-            return reinterpret_cast<intptr_t>(new (mem) CLookAtInit_68d((CEntity*)*(int*)(self + 0xc), g_8badf4, g_8badf8));
+            return reinterpret_cast<intptr_t>(new (mem) CLookAtInit_68d((CEntity*)this->field_c, g_8badf4, g_8badf8));
         }
         return iVar1;
     }
     if (param_2 == 0x2d5) {
-        *(unsigned short*)(self + 0x2c) = (*(unsigned short*)(self + 0x2c) & 0xfffd) | 1;
+        this->field_2c = (this->field_2c & 0xfffd) | 1;
         void* mem = CTask::operator new(0x24);
-        if (mem) return Func_6601d0_68f(*(int*)(*(int*)(self + 0xc) + 0x58c));
+        if (mem) return Func_6601d0_68f(*(int*)(this->field_c + 0x58c));
         return 0;
     }
     if (param_2 == 0xcb) {
@@ -2043,12 +2051,12 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
     }
     if (param_2 == 700) {
         void* mem = CTask::operator new(0x50);
-        if (mem) return Func_664170_688(*(int*)(*(int*)(self + 0xc) + 0x58c), 8, 0);
+        if (mem) return Func_664170_688(*(int*)(this->field_c + 0x58c), 8, 0);
         return 0;
     }
     if (param_2 != 0x2c0) return 0;
     void* mem = CTask::operator new(0x34);
-    if (mem) return reinterpret_cast<intptr_t>(new (mem) CLeaveCarInit_68d((CEntity*)*(int*)(self + 0xc), 0, 0, 1, 0));
+    if (mem) return reinterpret_cast<intptr_t>(new (mem) CLeaveCarInit_68d((CEntity*)this->field_c, 0, 0, 1, 0));
     return 0;
 }
 

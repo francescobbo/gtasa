@@ -338,6 +338,9 @@ public:
     void Func_5606d0(unsigned char param_2);
     void Func_560c30(unsigned int *param_2);
     CVector* Func_560c80(CVector* out);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x480];
+    int field_480;        // +0x480
 };
 
 // 0x5606d0
@@ -345,8 +348,8 @@ void CBulkView_56061a::Func_5606d0(unsigned char param_2) {
     int param_1 = (intptr_t)this;
     unsigned int *puVar1;
 
-    puVar1 = (unsigned int *)(*(int *)(param_1 + 0x480) + 0x34);
-    *puVar1 = *puVar1 ^ ((unsigned int)param_2 << 4 ^ *(unsigned int *)(*(int *)(param_1 + 0x480) + 0x34)) & 0x10;
+    puVar1 = (unsigned int *)(this->field_480 + 0x34);
+    *puVar1 = *puVar1 ^ ((unsigned int)param_2 << 4 ^ *(unsigned int *)(this->field_480 + 0x34)) & 0x10;
     return;
 }
 

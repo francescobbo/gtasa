@@ -50,6 +50,11 @@ extern char gVtbl_CTaskComplexUseMobilePhone_656[];          // 0x8b93f0
 struct CUseMobilePhoneRaw_656 {
     CUseMobilePhoneRaw_656* Ctor_656d50(int time); // 0x656d50
     void Func_656ee0(void* ped);                   // 0x656ee0 hangs up once (+0x1d): its own slot 6
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x18];
+    short field_18;       // +0x18
+    char pad_1a[0x2];
+    short field_1c;       // +0x1c
 };
 // 0x656d50
 CUseMobilePhoneRaw_656* CUseMobilePhoneRaw_656::Ctor_656d50(int time) {
@@ -60,8 +65,8 @@ CUseMobilePhoneRaw_656* CUseMobilePhoneRaw_656::Ctor_656d50(int time) {
     *(char**)q = gVtbl_CTaskComplexUseMobilePhone_656;
     t->field_10 = 0;
     t->field_14 = 0;
-    *(short*)(q + 0x18) = 0;
-    *(short*)(q + 0x1c) = 0;
+    this->field_18 = 0;
+    this->field_1c = 0;
     return this;
 }
 

@@ -17,6 +17,9 @@ extern void* gDraftVtable_8bb754[]; // 0x8bb754
 class CVtBulkView_6a47e0 {
 public:
     unsigned int * Func_6a47e0(unsigned char param_2, unsigned int *param_3, unsigned char param_4, unsigned char param_5);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x20];
+    unsigned char field_20; // +0x20
 };
 
 // 0x6a47e0
@@ -29,7 +32,7 @@ unsigned int * CVtBulkView_6a47e0::Func_6a47e0(unsigned char param_2, unsigned i
     param_1[5] = param_3[2];
     param_1[6] = 0xffffffff;
     param_1[7] = 0xffffffff;
-    *(unsigned char *)(param_1 + 8) = param_2;
+    this->field_20 = param_2;
     *(unsigned char *)((intptr_t)param_1 + 0x21) =
          ((param_5 & 1) * '\x02' | param_4 & 1) * '\b' | *(unsigned char *)((intptr_t)param_1 + 0x21) & 0xe0;
     return param_1;
@@ -42,6 +45,10 @@ unsigned int * LayoutBulkCall_4e07c0(void *, int); // 0x4e07c0
 class CLayoutBulkView_6a47e0 {
 public:
     unsigned int Func_6a4860(int param_2, int param_3, int unused0);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x18];
+    int field_18;         // +0x18
+    int field_1c;         // +0x1c
 };
 
 // 0x6a4860
@@ -50,14 +57,14 @@ unsigned int CLayoutBulkView_6a47e0::Func_6a4860(int param_2, int param_3, int u
     void *pvVar1;
 
     if (param_3 == 2) {
-      if (*(int *)(param_1 + 0x18) != -1) {
-        pvVar1 = LayoutBulkCall_4e07c0((void *)(*(void **)(param_2 + 0x18)), (int)(*(int *)(param_1 + 0x18)));
+      if (this->field_18 != -1) {
+        pvVar1 = LayoutBulkCall_4e07c0((void *)(*(void **)(param_2 + 0x18)), (int)(this->field_18));
         if (pvVar1 != (void *)0x0) {
           *(unsigned int *)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
         }
       }
-      if (*(int *)(param_1 + 0x1c) != -1) {
-        pvVar1 = LayoutBulkCall_4e07c0((void *)(*(void **)(param_2 + 0x18)), (int)(*(int *)(param_1 + 0x1c)));
+      if (this->field_1c != -1) {
+        pvVar1 = LayoutBulkCall_4e07c0((void *)(*(void **)(param_2 + 0x18)), (int)(this->field_1c));
         if (pvVar1 != (void *)0x0) {
           *(unsigned int *)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
         }
@@ -95,27 +102,38 @@ public:
 };
 
 // Placeholders for the member functions, which the class header does not declare.
-class CFallDraft_6a48d0 { public: void* Func_6a48d0(void* ped); };
-class CFallDraft_6a4a10 { public: void* Func_6a4a10(void* ped); };
+class CFallDraft_6a48d0 { public: void* Func_6a48d0(void* ped);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xc];
+    float field_c;        // +0xc
+    float field_10;       // +0x10
+    char pad_14[0x4];
+    int field_18;         // +0x18
+};
+class CFallDraft_6a4a10 { public: void* Func_6a4a10(void* ped);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    void *field_8;        // +0x8
+};
 class CFallDraft_6a4c90 { public: int Func_6a4c90(void* ped); };
 
 // 0x6a48d0
 void* CFallDraft_6a48d0::Func_6a48d0(void* ped) {
     unsigned char* self = (unsigned char*)this;
     unsigned char* edi = (unsigned char*)ped;
-    float x = *(float*)(self + 0xc) * gFallScale_948e00;
-    float y = *(float*)(self + 0x10) * gFallScale_948e00;
+    float x = this->field_c * gFallScale_948e00;
+    float y = this->field_10 * gFallScale_948e00;
     float z = (self[0x21] & 0x8) ? gFallZPos_948dfc : gFallZNeg_948df8;
     *(unsigned int*)(edi + 0x46c) &= ~1u;
     Func_5539e0(edi, 0, x, y, z);
     switch (self[0x20]) {
-    case 0: *(int*)(self + 0x18) = 0x18; break;
-    case 1: *(int*)(self + 0x18) = 0x19; break;
-    case 2: *(int*)(self + 0x18) = 0x1a; break;
-    case 3: *(int*)(self + 0x18) = 0x1b; break;
+    case 0: this->field_18 = 0x18; break;
+    case 1: this->field_18 = 0x19; break;
+    case 2: this->field_18 = 0x1a; break;
+    case 3: this->field_18 = 0x1b; break;
     default: break;
     }
-    int idx = *(int*)(self + 0x18);
+    int idx = this->field_18;
     if (idx >= 0 && idx < 4) {
         BranchBulkCall_4de870(*(void**)(edi + 0x18), 0, idx, gFallDelta_8a2444);
     }
@@ -132,7 +150,7 @@ void* CFallDraft_6a4a10::Func_6a4a10(void* ped) {
     unsigned char* edi = (unsigned char*)this;
     unsigned char* esi = (unsigned char*)ped;
     void* result = 0;
-    CTaskSlotDraft_6a4a10* sub = (CTaskSlotDraft_6a4a10*)*(void**)(edi + 8);
+    CTaskSlotDraft_6a4a10* sub = (CTaskSlotDraft_6a4a10*)this->field_8;
     int r = sub->Func_slot4();
     if (r == 0xf1) {
         // falls through to the 0x6a4b72 branch in the original; draft keeps the result 0

@@ -3541,24 +3541,27 @@ public:
     bool Func_5f49d0(int arg0);
     bool Func_5f4a60(int arg0);
     bool Func_5f4af0(int arg0);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    int field_4;          // +0x4
 };
 
 // 0x5f49d0
 bool CSharedBulkView_5f1820::Func_5f49d0(int arg0) {
     // bit 7 of the byte at arg0 + this->+4
-    return (*(unsigned char*)(arg0 + *(int*)((char*)this + 4))) >> 7;
+    return (*(unsigned char*)(arg0 + this->field_4)) >> 7;
 }
 
 // 0x5f4a60
 bool CSharedBulkView_5f1820::Func_5f4a60(int arg0) {
     // bit 7 of the byte at arg0 + this->+4
-    return (*(unsigned char*)(arg0 + *(int*)((char*)this + 4))) >> 7;
+    return (*(unsigned char*)(arg0 + this->field_4)) >> 7;
 }
 
 // 0x5f4af0
 bool CSharedBulkView_5f1820::Func_5f4af0(int arg0) {
     // bit 7 of the byte at arg0 + this->+4
-    return (*(unsigned char*)(arg0 + *(int*)((char*)this + 4))) >> 7;
+    return (*(unsigned char*)(arg0 + this->field_4)) >> 7;
 }
 
 

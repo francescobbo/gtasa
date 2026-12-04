@@ -482,7 +482,7 @@ int CVehicleModelInfo::Func_4d2360() {
     float f = (float)((rand() & 0xffff) * 3.0517578125e-05);
     if ((int)(f * 3.0) < 2) {
         int list[6];
-        int n = Func_4d2170(rules, *(char*)(((char*)this->field_5c) + 0x30c), list);
+        int n = Func_4d2170(rules, this->field_5c->numExtras, list);
         if (n)
             r = list[RandomRange(0, n)];
     }
@@ -503,7 +503,7 @@ int CVehicleModelInfo::Func_4d2440() {
         return Func_4d22d0(rules >> 28, rules >> 16 & 0xfff);
     if (RuleApplies_4d2(rules >> 12 & 0xf) && RandomRange(0, 3) < 2) {
         int list[6];
-        int n = Func_4d2170(rules, *(char*)(((char*)this->field_5c) + 0x30c), list);
+        int n = Func_4d2170(rules, this->field_5c->numExtras, list);
         if (n)
             r = list[RandomRange(0, n)];
     }

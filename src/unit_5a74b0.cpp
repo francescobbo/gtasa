@@ -479,6 +479,9 @@ void BulkCall_62e8f0(unsigned int *); // 0x62e8f0
 class CBulkCallView_5a74b0 {
 public:
     void Func_5aaa50(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x36];
+    char field_36;        // +0x36
 };
 
 // 0x5aaa50
@@ -498,7 +501,7 @@ void CBulkCallView_5a74b0::Func_5aaa50(int param_2) {
     }
     BulkCall_62e8f0((unsigned int *)(param_2));
     *(unsigned int *)((char*)param_1 + 0x38 + iVar2 * 4) = 0;
-    *(char *)((char*)param_1 + 0x36) = *(char *)((char*)param_1 + 0x36) + -1;
+    param_1->field_36 = param_1->field_36 + -1;
     return;
 }
 
@@ -529,6 +532,12 @@ public:
 class CTypedBulkCall_5a8200 {
 public:
     unsigned int Call(); // 0x5a8200
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    int field_14;         // +0x14
+    char pad_18[0x3e8];
+    float field_400;      // +0x400
+    float field_404;      // +0x404
 };
 class CTypedBulkCall_5a6670 {
 public:
@@ -537,10 +546,20 @@ public:
 class CTypedBulkCall_5a8c20 {
 public:
     unsigned int Call(char, int, float, float, float, float); // 0x5a8c20
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    int field_8;          // +0x8
+    char pad_c[0x4];
+    unsigned char field_10; // +0x10
+    char pad_11[0x3];
+    int field_14;         // +0x14
 };
 class CTypedBulkCall_5af3d0 {
 public:
     unsigned int Call(int, float, float, unsigned int, unsigned int, int); // 0x5af3d0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    int field_14;         // +0x14
 };
 extern double gTypedDraft_8a1d38; // 0x8a1d38
 extern double gTypedDraft_8a1dc0; // 0x8a1dc0
@@ -886,7 +905,7 @@ unsigned int CTypedBulkCall_5af3d0::Call(int p1, float p2, float p3, unsigned in
     } else if (mode == 1) {
         // x bumped above
     }
-    int obj = Func_5a6670(1, 0, p6, *(unsigned char *)(*(int *)(self + 0x14) + 0x1f));
+    int obj = Func_5a6670(1, 0, p6, *(unsigned char *)(this->field_14 + 0x1f));
     float fa = 0.0f, fb = 0.0f;
     if (Func_5a82c0(obj, lx, ly, 0.0f, 0, 0.0f, &fa, &fb, 0) == 0) return 1;
     int nx = (int)FloatBits(p2), ny = (int)FloatBits(p3);
@@ -1450,6 +1469,11 @@ LAB_005a7fe3:
 class CLayoutBulkCall_5aacd0 {
 public:
     void Call(); // 0x5aacd0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xe];
+    char field_e;         // +0xe
+    char pad_f[0xab];
+    char field_ba;        // +0xba
 };
 class CLayoutBulkCall_5aae20 {
 public:
@@ -1460,6 +1484,9 @@ public:
 class CLayoutBulkView_5a74b0 {
 public:
     void Func_5aaf50();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xe];
+    unsigned char field_e; // +0xe
 };
 
 // 0x5aaf50
@@ -1475,7 +1502,7 @@ void CLayoutBulkView_5a74b0::Func_5aaf50() {
     piVar4 = piVar3;
     do {
       if ((*piVar4 != 0) && (**(char **)(*piVar4 + 0x14) == '\x02')) {
-        *(unsigned char *)((char*)param_1 + 0xe) = 0;
+        param_1->field_e = 0;
         ((CLayoutBulkCall_5aacd0*)(param_1))->Call();
         return;
       }
@@ -1491,12 +1518,12 @@ void CLayoutBulkView_5a74b0::Func_5aaf50() {
     uVar2 = ((CLayoutBulkCall_5aae20*)(param_1))->Call((unsigned int)(6));
     if ((char)uVar2 == '\0') {
       uVar2 = ((CLayoutBulkCall_5aae20*)(param_1))->Call((unsigned int)(1));
-      *(unsigned char *)((char*)param_1 + 0xe) = (-((char)uVar2 != '\0') & 3U) - 1;
+      param_1->field_e = (-((char)uVar2 != '\0') & 3U) - 1;
       ((CLayoutBulkCall_5aacd0*)(param_1))->Call();
       return;
     }
 LAB_005aafce:
-    *(unsigned char *)((char*)param_1 + 0xe) = 1;
+    param_1->field_e = 1;
     ((CLayoutBulkCall_5aacd0*)(param_1))->Call();
     return;
 }
@@ -1677,14 +1704,23 @@ public:
 class CBranchBulkCall_5aa840 {
 public:
     void Call(); // 0x5aa840
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xf];
+    char field_f;         // +0xf
 };
 class CBranchBulkCall_5b02f0 {
 public:
     void Call(); // 0x5b02f0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    int field_14;         // +0x14
 };
 class CBranchBulkCall_5b04a0 {
 public:
     void Call(); // 0x5b04a0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    int field_14;         // +0x14
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gBranchDraft_c40eda; // 0xc40eda
@@ -1699,6 +1735,19 @@ public:
     void Func_5b0ad0(unsigned char param_2);
     void Func_5ac500(); // 0x5ac500
     void Func_5aaab0(); // 0x5aaab0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    int *field_8;         // +0x8
+    char pad_c[0x2];
+    char field_e;         // +0xe
+    char pad_f[0x5];
+    int field_14;         // +0x14
+    char pad_18[0x18];
+    int field_30;         // +0x30
+    char pad_34[0x85];
+    unsigned char field_b9; // +0xb9
+    char pad_ba[0x6d6];
+    unsigned char field_790; // +0x790
 };
 
 // 0x5ac560
@@ -1707,22 +1756,22 @@ void CBranchBulkView_5a74b0::Func_5ac560() {
     CBranchBulkView_5a74b0* param_1 = this;
     char cVar1;
 
-    if ((*(int *)((char*)param_1 + 0x30) != 0) && (gBranchDraft_c40eda != '\0')) {
-      cVar1 = *(char *)((char*)param_1 + 0xe);
+    if ((param_1->field_30 != 0) && (gBranchDraft_c40eda != '\0')) {
+      cVar1 = param_1->field_e;
       if (cVar1 == '\0') {
         (gta_missing_at(0x5ac579, "unwritten call in bulk reconstruction"));
-        *(unsigned char *)((char*)param_1 + 0xb9) = 1;
+        param_1->field_b9 = 1;
         return;
       }
       if (cVar1 == '\x01') {
         ((CBranchBulkCall_5aa840*)(param_1))->Call();
-        *(unsigned char *)((char*)param_1 + 0xb9) = 1;
+        param_1->field_b9 = 1;
         return;
       }
       if (cVar1 == '\x02') {
         ((CBranchBulkCall_5aa820*)(param_1))->Call();
       }
-      *(unsigned char *)((char*)param_1 + 0xb9) = 1;
+      param_1->field_b9 = 1;
     }
     return;
 }
@@ -2046,6 +2095,9 @@ LAB_5ad1d2:
 class CBranchBulkCall_5b0190 {
 public:
     int Call(int); // 0x5b0190
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    int field_14;         // +0x14
 };
 
 // 0x5b0190
@@ -2057,23 +2109,23 @@ int CBranchBulkCall_5b0190::Call(int param_2) {
     int local_8;
     char local_c[4];
 
-    uVar1 = Func_5a6670(0, 0xc, -1, *(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 0x1f));
-    uVar2 = Func_5a6670(0, 0xd, -1, *(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 0x1f));
+    uVar1 = Func_5a6670(0, 0xc, -1, *(unsigned char *)(param_1->field_14 + 0x1f));
+    uVar2 = Func_5a6670(0, 0xd, -1, *(unsigned char *)(param_1->field_14 + 0x1f));
     Func_853e0c();
     uVar3 = Func_853e30();
     if (param_2 != 0) {
-        iVar4 = *(char *)(*(int *)((char*)param_1 + 0x14) + 5);
+        iVar4 = *(char *)(param_1->field_14 + 5);
         Func_5a82c0(uVar1, iVar4 - 5, 1, 0.0f, 1, 0.0f, (float *)&local_8, (float *)local_c, 0);
         ((CTypedBulkCall_5a6ba0 *)(param_1))->Call(iVar4 - 6, 0, local_8 + 1, 1, 2, 0);
-        Func_5a82c0(uVar2, *(char *)(*(int *)((char*)param_1 + 0x14) + 5) + 1, 0, 0.0f, 1,
+        Func_5a82c0(uVar2, *(char *)(param_1->field_14 + 5) + 1, 0, 0.0f, 1,
                     Bits2F_5a74b0(uVar3), (float *)&local_8, (float *)local_c, 1);
         return iVar4 - 3;
     }
-    iVar4 = *(char *)(*(int *)((char*)param_1 + 0x14) + 5);
+    iVar4 = *(char *)(param_1->field_14 + 5);
     iVar5 = iVar4 + 2;
     Func_5a82c0(uVar1, iVar5, 1, 0.0f, 1, 0.0f, (float *)&local_8, (float *)local_c, 0);
     ((CTypedBulkCall_5a6ba0 *)(param_1))->Call(iVar5, 0, local_8 + 1, 1, 2, 0);
-    Func_5a82c0(uVar2, *(char *)(*(int *)((char*)param_1 + 0x14) + 5) - 2, 0, 0.0f, 1,
+    Func_5a82c0(uVar2, *(char *)(param_1->field_14 + 5) - 2, 0, 0.0f, 1,
                 Bits2F_5a74b0(uVar3), (float *)&local_8, (float *)local_c, 1);
     return iVar4 + 4;
 }
@@ -2083,13 +2135,13 @@ void CBranchBulkCall_5b02f0::Call() {
     int iVar1; // shares its slot with the float draft below (sic: skip path leaves it unset)
     int a, b;
 
-    if (*(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 5) == 0xff) {
+    if (*(unsigned char *)(param_1->field_14 + 5) == 0xff) {
         return;
     }
-    a = *(char *)(*(int *)((char*)param_1 + 0x14) + 5);
+    a = *(char *)(param_1->field_14 + 5);
     ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(a - 1), (int)(0), (int)(2), (int)(1), (int)(7), (char)('\0'));
-    a = *(char *)(*(int *)((char*)param_1 + 0x14) + 5);
-    b = *(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 2);
+    a = *(char *)(param_1->field_14 + 5);
+    b = *(unsigned char *)(param_1->field_14 + 2);
     if (b - a - 2 >= 6) {
         if (a - 2 < 6) {
             iVar1 = ((CBranchBulkCall_5b0190*)(param_1))->Call(0);
@@ -2129,13 +2181,13 @@ void CBranchBulkView_5a74b0::Func_5b0ad0(unsigned char param_2) {
     CBranchBulkView_5a74b0* param_1 = this;
     int iVar1;
 
-    *(unsigned char *)((char*)param_1 + 0x790) = param_2;
-    iVar1 = (int)*(char *)(*(int *)((char*)param_1 + 0x14) + 5);
-    if ((5 < iVar1 + -1) || (5 < (int)((unsigned int)*(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 2) - iVar1))) {
+    param_1->field_790 = param_2;
+    iVar1 = (int)*(char *)(param_1->field_14 + 5);
+    if ((5 < iVar1 + -1) || (5 < (int)((unsigned int)*(unsigned char *)(param_1->field_14 + 2) - iVar1))) {
       ((CBranchBulkCall_5a6ba0*)(param_1))->Call((int)(0), (int)(0), (int)(1), (int)(1), (int)(2), (char)('\0'));
-      ((CBranchBulkCall_5a6ba0*)(param_1))->Call((int)(0), (int)(*(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 3) - 1), (int)(1), (int)(1), (int)(2), (char)('\0'));
-      ((CBranchBulkCall_5a6ba0*)(param_1))->Call((int)(*(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 2) - 1), (int)(0), (int)(1), (int)(1), (int)(2), (char)('\0'));
-      ((CBranchBulkCall_5a6ba0*)(param_1))->Call((int)(*(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 2) - 1), (int)(*(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 3) - 1), (int)(1), (int)(1), (int)(2), (char)('\0'));
+      ((CBranchBulkCall_5a6ba0*)(param_1))->Call((int)(0), (int)(*(unsigned char *)(param_1->field_14 + 3) - 1), (int)(1), (int)(1), (int)(2), (char)('\0'));
+      ((CBranchBulkCall_5a6ba0*)(param_1))->Call((int)(*(unsigned char *)(param_1->field_14 + 2) - 1), (int)(0), (int)(1), (int)(1), (int)(2), (char)('\0'));
+      ((CBranchBulkCall_5a6ba0*)(param_1))->Call((int)(*(unsigned char *)(param_1->field_14 + 2) - 1), (int)(*(unsigned char *)(param_1->field_14 + 3) - 1), (int)(1), (int)(1), (int)(2), (char)('\0'));
       ((CBranchBulkCall_5b02f0*)(param_1))->Call();
       ((CBranchBulkCall_5b04a0*)(param_1))->Call();
       (gta_missing_at(0x5b0b6e, "unwritten call in bulk reconstruction"));
@@ -2163,8 +2215,8 @@ void CBranchBulkCall_5b04a0::Call() {
     CTypedBulkCall_5a6ba0 *ba = (CTypedBulkCall_5a6ba0 *)param_1;
     CTypedBulkCall_5a7330 *bs = (CTypedBulkCall_5a7330 *)param_1;
 
-    uVar3 = *(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 2);
-    uVar5 = *(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 3);
+    uVar3 = *(unsigned char *)(param_1->field_14 + 2);
+    uVar5 = *(unsigned char *)(param_1->field_14 + 3);
     iVar4 = (int)uVar3 - 1;
     iVar6 = 1;
     local_c = BranchKind_5b04a0();
@@ -2195,8 +2247,8 @@ void CBranchBulkCall_5b04a0::Call() {
     local_c = 1;
     if (0 < iVar2) {
         do {
-            cVar1 = *(char *)(*(int *)((char*)param_1 + 0x14) + 10);
-            if (cVar1 == -1 || local_c < cVar1 || *(char *)(*(int *)((char*)param_1 + 0x14) + 0xb) < local_c) {
+            cVar1 = *(char *)(param_1->field_14 + 10);
+            if (cVar1 == -1 || local_c < cVar1 || *(char *)(param_1->field_14 + 0xb) < local_c) {
                 if (1 < gBranchDraft_9433f8) {
                     Func_853e0c();
                     if (0x3c < Func_853e30()) {
@@ -2216,8 +2268,8 @@ void CBranchBulkCall_5b04a0::Call() {
     local_c = 2;
     if (1 < iVar6) {
         do {
-            cVar1 = *(char *)(*(int *)((char*)param_1 + 0x14) + 6);
-            if (cVar1 == -1 || local_c < cVar1 || *(char *)(*(int *)((char*)param_1 + 0x14) + 7) < local_c) {
+            cVar1 = *(char *)(param_1->field_14 + 6);
+            if (cVar1 == -1 || local_c < cVar1 || *(char *)(param_1->field_14 + 7) < local_c) {
                 if (1 < gBranchDraft_9433f8) {
                     Func_853e0c();
                     if (0x3c < Func_853e30()) {
@@ -2227,8 +2279,8 @@ void CBranchBulkCall_5b04a0::Call() {
                 }
                 gBranchDraft_9433f8 += 1;
             }
-            cVar1 = *(char *)(*(int *)((char*)param_1 + 0x14) + 8);
-            if (cVar1 == -1 || local_c < cVar1 || *(char *)(*(int *)((char*)param_1 + 0x14) + 9) < local_c) {
+            cVar1 = *(char *)(param_1->field_14 + 8);
+            if (cVar1 == -1 || local_c < cVar1 || *(char *)(param_1->field_14 + 9) < local_c) {
                 if (1 < gBranchDraft_9433f8) {
                     Func_853e0c();
                     if (0x3c < Func_853e30()) {
@@ -2267,13 +2319,16 @@ void CBranchBulkCall_5b04a0::Call() {
 class CBranchBulkCall_5b08a0 {
 public:
     void Call(); // 0x5b08a0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    int field_14;         // +0x14
 };
 
 // 0x5b08a0
 void CBranchBulkCall_5b08a0::Call() {
     CBranchBulkCall_5b08a0* param_1 = this;
-    unsigned int uVar4 = *(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 2);
-    unsigned int uVar7 = *(unsigned char *)(*(int *)((char*)param_1 + 0x14) + 3);
+    unsigned int uVar4 = *(unsigned char *)(param_1->field_14 + 2);
+    unsigned int uVar7 = *(unsigned char *)(param_1->field_14 + 3);
     int iVar5 = (int)uVar4 - 6;
     int iVar1 = (int)uVar7 - 7;
     if (0 < iVar5 && 0 < iVar1) {
@@ -2445,7 +2500,7 @@ void CBranchBulkCall_5aa840::Call() {
     LoadAllRequestedModels(false);
     *((char *)this + 0x36) = 0;
     (void)BranchBulkCall_853e0c();
-    count = (2 - Func_853e30()) * (int)*(char *)((char *)this + 0xf) + 1;
+    count = (2 - Func_853e30()) * (int)this->field_f + 1;
     for (i = 0; i < count; i++) {
         if (i == 0) {
             model = 0;
@@ -2494,7 +2549,7 @@ void CBranchBulkView_5a74b0::Func_5aaab0() {
     if (*(self + 0x35) != 0) return;
 
     {
-        int *inner = *(int **)(self + 8);
+        int *inner = this->field_8;
         unsigned int posBuf[3] = {0, 0, 0};
         unsigned int *p;
         int n;
@@ -2601,7 +2656,7 @@ void CBranchBulkView_5a74b0::Func_5ac500() {
     int i;
     char cVar1;
 
-    if (*(int *)((char*)param_1 + 0x30) != 0 && gBranchDraft_c40eda != '\0') {
+    if (param_1->field_30 != 0 && gBranchDraft_c40eda != '\0') {
         piVar = (int *)((char*)param_1 + 0x78);
         for (i = 0x10; i != 0; i--) {
             if (*piVar) {
@@ -2612,7 +2667,7 @@ void CBranchBulkView_5a74b0::Func_5ac500() {
             }
             piVar++;
         }
-        cVar1 = *(char *)((char*)param_1 + 0xe);
+        cVar1 = param_1->field_e;
         if (cVar1 != '\0' && cVar1 == '\x02') {
             Func_5aaab0();
         }
@@ -2637,6 +2692,9 @@ class CRecView_5adff0 {
 public:
     int Func_5a6830(int e); // 0x5a6830
     unsigned char Func_5a95f0(int r, int corners); // 0x5a95f0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    unsigned char *field_14; // +0x14
 };
 extern char gFurnitureMgr_c384f8[]; // 0xc384f8
 
@@ -2723,9 +2781,9 @@ unsigned int CTypedBulkCall_5a8200::Call() {
     if (((CTypedBulkCall_5a6860*)this)->Call(&local_14, g_8a2240, g_8a2240, 0.0f) != 0) {
         return 1;
     }
-    if ('\0' < *(char *)(*(int *)((char*)param_1 + 0x14) + 5)) {
-        float d0 = local_14 - *(float *)((char*)param_1 + 0x400);
-        float d1 = local_10 - *(float *)((char*)param_1 + 0x404);
+    if ('\0' < *(char *)(param_1->field_14 + 5)) {
+        float d0 = local_14 - param_1->field_400;
+        float d1 = local_10 - param_1->field_404;
         if (d0 * d0 + d1 * d1 + 0.0f < gNextDraft_8a2228) {
             return 1;
         }
@@ -2986,7 +3044,7 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
     float local_2c = (float)(int)puVar2[0];
     float local_28 = (float)(int)puVar2[1];
     float local_24 = (float)(int)puVar2[2];
-    int iVar5 = *(int *)((char*)param_1 + 0x14);
+    int iVar5 = param_1->field_14;
     float fVar3 = (float)gDraft_8a1dd0;
     float local_20 = param_4 + (float)(-(int)*(unsigned char *)(iVar5 + 2)) * fVar3;
     int local_14 = -(int)*(unsigned char *)(iVar5 + 4);
@@ -3023,7 +3081,7 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
             }
             *(unsigned int *)(iVar5b + 8) = obj;
             Func_560620(local_bc);
-            *(unsigned char *)(*(int *)(iVar5b + 8) + 0x2f) = *(unsigned char *)((char*)param_1 + 0x10);
+            *(unsigned char *)(*(int *)(iVar5b + 8) + 0x2f) = param_1->field_10;
             unsigned int *puVar1 = (unsigned int *)(*(int *)(iVar5b + 8) + 0x1c);
             *puVar1 = *puVar1 | 0x10000;
             *(unsigned char *)(*(int *)(iVar5b + 8) + 0x13c) = 5;
@@ -3043,7 +3101,7 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
             if (Func_5ae220((void *)param_1) == 0) {
                 *(int *)(0x00c40b34 + *(int *)0x00c40b30 * 0x1c) = *(int *)(iVar5b + 8);
                 *(unsigned int *)(0x00c40b38 + *(int *)0x00c40b30 * 0x1c) = (unsigned int)*(unsigned short *)(param_3 + 8);
-                *(int *)(0x00c40b3c + *(int *)0x00c40b30 * 0x1c) = *(int *)((char*)param_1 + 8);
+                *(int *)(0x00c40b3c + *(int *)0x00c40b30 * 0x1c) = param_1->field_8;
                 int iVar7 = *(int *)0x00c40b30 * 0x1c;
                 *(float *)(0x00c40b40 + iVar7) = local_20;
                 *(float *)(0x00c40b44 + iVar7) = local_1c;
@@ -3054,9 +3112,9 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
                 Func_5b1130(local_bc); // draft: the original runs two more cleanups on the stack matrices here
                 return uVar;
             }
-            int iVar8 = Func_5ae260(*(int *)((char*)param_1 + 8), *(unsigned short *)(param_3 + 8), local_20, local_1c, local_18);
+            int iVar8 = Func_5ae260(param_1->field_8, *(unsigned short *)(param_3 + 8), local_20, local_1c, local_18);
             if (iVar8 < 0 || ((unsigned char *)0x00c40b4c)[iVar8 * 0x1c] == 0) {
-                iVar8 = Func_5ae260(*(int *)((char*)param_1 + 8), *(unsigned short *)(param_3 + 8), local_20, local_1c, local_18);
+                iVar8 = Func_5ae260(param_1->field_8, *(unsigned short *)(param_3 + 8), local_20, local_1c, local_18);
                 if (iVar8 >= 0) {
                     *(int *)(0x00c40b34 + iVar8 * 0x1c) = *(int *)(iVar5b + 8);
                 }
@@ -3253,8 +3311,8 @@ struct CPathsCall_5aae60 { void Func_451c30(int v); }; // 0x451c30
 // 0x5aacd0
 void CLayoutBulkCall_5aacd0::Call() {
     CLayoutBulkCall_5aacd0* param_1 = this;
-    if (*(char *)((char*)param_1 + 0xba) == 0) {
-        char cVar1 = *(char *)((char*)param_1 + 0xe);
+    if (param_1->field_ba == 0) {
+        char cVar1 = param_1->field_e;
         int iVar2;
         if (cVar1 == 0) {
             iVar2 = GetAnimBlockIndex("int_house");
@@ -3269,7 +3327,7 @@ void CLayoutBulkCall_5aacd0::Call() {
             return;
         }
         AddAnimBlockRef(iVar2);
-        *(char *)((char*)param_1 + 0xba) = 1;
+        param_1->field_ba = 1;
     }
 }
 
@@ -3712,7 +3770,7 @@ void CRec_5a7770::Func_5a93b0(CPoint_5ae9d0* p) {
 // 0x5a95f0
 unsigned char CRecView_5adff0::Func_5a95f0(int r, int corners) {
     unsigned char *base = (unsigned char *)this;
-    unsigned char cVar1 = **(unsigned char **)(base + 0x14);
+    unsigned char cVar1 = *this->field_14;
     if (cVar1 != 0 && cVar1 != 1 && cVar1 != 6) return 0;
     unsigned short *rec = (unsigned short *)r;
     int local_18 = rec[6], local_10 = rec[7];
@@ -3723,7 +3781,7 @@ unsigned char CRecView_5adff0::Func_5a95f0(int r, int corners) {
     Func_5a7870(rec[6], rec[7], &local_18, &local_8, &local_10, &local_c, (intptr_t)grid);
     float fVar6 = g_945314;
     float fVar5 = (float)gDraft_8a1dd0;
-    unsigned char *cfg = *(unsigned char **)(base + 0x14);
+    unsigned char *cfg = this->field_14;
     float *out = (float *)corners;
     int local_14 = -(int)cfg[2];
     out[0] = (float)local_14 * fVar5 + (((float)local_18 - fVar5) - fVar6) + fVar5;

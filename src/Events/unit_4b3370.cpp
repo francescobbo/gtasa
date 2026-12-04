@@ -2413,7 +2413,7 @@ bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
         moveState == 1 || *(void**)((char*)ped + 0xfc) || *(void**)(object + 0xfc) == ped ||
         (object[0x40] & 0x20))
         return false;
-    float* bounds = *(float**)((char*)gModelInfos_4b3[*(short*)(object + 0x22)] + 0x14);
+    float* bounds = gModelInfos_4b3[*(short*)(object + 0x22)]->field_14;
     if (!(0.01 <= bounds[3] - bounds[0] && 0.01 <= bounds[4] - bounds[1] &&
           0.01 <= bounds[5] - bounds[2]))
         return false;
@@ -3243,7 +3243,7 @@ bool CDamageCalc::Func_4b4e20(CPed* ped, CDamageResponse* resp) {
         if (!((ped->field_46c & 0x100) && ped->field_58c && !ped->IsPlayer() && !(ped->field_470 & 0x1000))) {
             if (!ped->IsPlayer() && field_0 && field_0->m_type == 3 && ((CPed*)field_0)->IsPlayer()) {
                 CPlayerPedData* data = ((CPed*)field_0)->m_playerData;
-                if (*(int*)(((char*)data + 0x70)) == 5 || (((char*)data)[0x34] & 8))
+                if ((*(int*)&data->m_nTargetBone) == 5 || (((char*)data)[0x34] & 8))
                     goto headshot;
             }
             if (chance)
@@ -3355,7 +3355,7 @@ void CDamageCalc::Func_4bdb30(CEntity* target, int* response, bool speech) {
             ped->field_768 = g_c0fd74;
             CEntity* src = field_0;
             if (src->m_type == 3 && ((CPed*)src)->IsPlayer()) {
-                int idx = *(int*)((char*)((CPed*)FindPlayerPed(-1))->m_playerData + 0x38); // the player's group
+                int idx = (((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup; // the player's group
                 gPedGroups_4b3[idx].membership.IsMember(ped);
             }
         }

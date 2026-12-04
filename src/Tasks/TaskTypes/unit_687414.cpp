@@ -232,18 +232,25 @@ extern float gDraft_8badf0; // 0x8badf0
 class CBulkView_687414 {
 public:
     void Func_687a90(float param_2, float param_3, float param_4);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xc];
+    float field_c;        // +0xc
+    float field_10;       // +0x10
+    float field_14;       // +0x14
+    float field_18;       // +0x18
+    unsigned char field_1c; // +0x1c
 };
 
 // 0x687a90
 void CBulkView_687414::Func_687a90(float param_2, float param_3, float param_4) {
     int param_1 = (intptr_t)this;
-    if ((((param_2 != *(float *)(param_1 + 0xc)) || (param_3 != *(float *)(param_1 + 0x10))) ||
-        (param_4 != *(float *)(param_1 + 0x14))) || (*(float *)(param_1 + 0x18) != gDraft_8badf0)) {
-      *(float *)(param_1 + 0x18) = gDraft_8badf0;
-      *(float *)(param_1 + 0xc) = param_2;
-      *(float *)(param_1 + 0x10) = param_3;
-      *(float *)(param_1 + 0x14) = param_4;
-      *(unsigned char *)(param_1 + 0x1c) = *(unsigned char *)(param_1 + 0x1c) & 0xf0 | 0x20;
+    if ((((param_2 != this->field_c) || (param_3 != this->field_10)) ||
+        (param_4 != this->field_14)) || (this->field_18 != gDraft_8badf0)) {
+      this->field_18 = gDraft_8badf0;
+      this->field_c = param_2;
+      this->field_10 = param_3;
+      this->field_14 = param_4;
+      this->field_1c = this->field_1c & 0xf0 | 0x20;
     }
     return;
 }

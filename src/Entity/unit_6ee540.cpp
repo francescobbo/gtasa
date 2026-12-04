@@ -48,6 +48,19 @@ CVector GetBikeFramePosition(char* frame, char* root);
 
 struct BmxCtor_6ee {
     BmxCtor_6ee* Construct(int model, unsigned char createdBy);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x594];
+    int field_594;        // +0x594
+    char pad_598[0x18];
+    char *field_5b0;      // +0x5b0
+    char *field_5b4;      // +0x5b4
+    char pad_5b8[0x88];
+    int field_640;        // +0x640
+    char pad_644[0x170];
+    short field_7b4;      // +0x7b4
+    char pad_7b6[0x76];
+    float field_82c;      // +0x82c
+    float field_830;      // +0x830
 };
 
 // 0x6ee540
@@ -55,24 +68,24 @@ BmxCtor_6ee* BmxCtor_6ee::Construct(int model, unsigned char createdBy) {
     ((CBike*)this)->Construct(model, createdBy);
     char* bike = (char*)this;
     *(void***)bike = gCBmxVtbl_8bc974;
-    *(int*)(bike + 0x594) = 10;
+    this->field_594 = 10;
     char* info = gModelInfos[model];
     typedef int (__thiscall *GetGroup)(void*);
     int group = (*(GetGroup**)info)[14](info);
     int animation = *(int*)gVehicleAnimGroups_bd4bac[group];
-    *(int*)(bike + 0x640) = animation >= 7 && animation <= 9 ? animation : 7;
-    *(short*)(bike + 0x7b4) = 0;
+    this->field_640 = animation >= 7 && animation <= 9 ? animation : 7;
+    this->field_7b4 = 0;
     for (int offset = 0x814; offset <= 0x828; offset += 4)
         *(float*)(bike + offset) = 0.0f;
     bike[0x834] = 0;
 
-    char* front = *(char**)(bike + 0x5b0);
-    char* rear = *(char**)(bike + 0x5b4);
+    char* front = this->field_5b0;
+    char* rear = this->field_5b4;
     float frontY = GetBikeFramePosition(front, front).y;
     float rearY = GetBikeFramePosition(rear, rear).y;
     float wheelbase = frontY - rearY;
-    *(float*)(bike + 0x82c) = wheelbase;
-    *(float*)(bike + 0x830) = frontY / wheelbase;
+    this->field_82c = wheelbase;
+    this->field_830 = frontY / wheelbase;
     return this;
 }
 

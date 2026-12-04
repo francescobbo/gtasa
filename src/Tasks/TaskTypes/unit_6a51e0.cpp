@@ -1891,6 +1891,9 @@ public:
     unsigned int * Func_6a8880(unsigned char param_2);
     unsigned int * Func_6a9230(unsigned char param_2);
     unsigned int * Func_6a51e0(unsigned char param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x24];
+    unsigned char field_24; // +0x24
 };
 
 // 0x6a51e0
@@ -1902,7 +1905,7 @@ unsigned int * CVtBulkView_6a51e0::Func_6a51e0(unsigned char param_2) {
     *(unsigned char *)((intptr_t)param_1 + 0x25) = 0;
     param_1[10] = 0;
     *param_1 = (uintptr_t)gDraftVtable_8bb784;
-    *(unsigned char *)(param_1 + 9) = param_2;
+    this->field_24 = param_2;
     return param_1;
 }
 

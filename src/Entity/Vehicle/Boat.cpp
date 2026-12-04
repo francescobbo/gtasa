@@ -738,6 +738,9 @@ extern float gDraft_c0fd50; // 0xc0fd50
 class CBulkView_6f0fc0 {
 public:
     void Func_6f1e00();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x644];
+    unsigned short field_644; // +0x644
 };
 
 // 0x6f1e00
@@ -750,7 +753,7 @@ void CBulkView_6f0fc0::Func_6f1e00() {
     while( true ) {
       pfVar1 = (float *)(param_1 + 0x748 + (unsigned int)uVar2 * 4);
       if (*(float *)(param_1 + 0x748 + (unsigned int)uVar2 * 4) <= 0.0) {
-        *(unsigned short *)(param_1 + 0x644) = uVar2;
+        this->field_644 = uVar2;
         return;
       }
       if (*pfVar1 <= gDraft_c0fd50) break;
@@ -761,7 +764,7 @@ void CBulkView_6f0fc0::Func_6f1e00() {
       }
     }
     *(unsigned int *)(param_1 + 0x748 + (unsigned int)uVar2 * 4) = 0;
-    *(unsigned short *)(param_1 + 0x644) = uVar2;
+    this->field_644 = uVar2;
     return;
 }
 
@@ -772,6 +775,9 @@ extern unsigned int gIndexedDraft_b12818; // 0xb12818
 class CBulkIndexedView_6f0fc0 {
 public:
     long double Func_6f21c0();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x22];
+    short field_22;       // +0x22
 };
 
 // Draft (haiku workflow): not matched yet. Per-slot shorts at 0xca8954 / 0xca895c, indexed by param_5 * 2.
@@ -833,7 +839,7 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char
 // 0x6f21c0
 long double CBulkIndexedView_6f0fc0::Func_6f21c0() {
     int param_1 = (intptr_t)this;
-    return (long double)(*(float *)(*(int *)((&gIndexedDraft_b12818)[*(short *)(param_1 + 0x22)] + 0x14) + 8) *
+    return (long double)(*(float *)(*(int *)((&gIndexedDraft_b12818)[this->field_22] + 0x14) + 8) *
                     (float)gIndexedDraft_8a1df8);
 }
 
@@ -915,27 +921,40 @@ float Func_853d40(float x); // 0x853d40
 class CUnk_6f2270 {
 public:
     void Func_6f2270();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x12c];
+    float field_12c;      // +0x12c
+    char pad_130[0x364];
+    float field_494;      // +0x494
+    char pad_498[0x10c];
+    float field_5a4;      // +0x5a4
+    float field_5a8;      // +0x5a8
+    char pad_5ac[0x10];
+    void *field_5bc;      // +0x5bc
+    char pad_5c0[0x8];
+    void *field_5c8;      // +0x5c8
+    void *field_5cc;      // +0x5cc
 };
 
 // 0x6f2270
 void CUnk_6f2270::Func_6f2270() {
     char* p = (char*)this;
     ((CCallee_7104f0*)this)->Call();
-    *(float*)(p + 0x12c) = g_8bcaa4;
-    float negf494 = -*(float*)(p + 0x494);
-    ((CCallee_715b80*)this)->Call(*(void**)(p + 0x5bc), 2, negf494, true);
-    ((CCallee_715b80*)this)->Call(*(void**)(p + 0x5c8), 2, negf494, true);
-    ((CCallee_715b80*)this)->Call(*(void**)(p + 0x5cc), 2, negf494, true);
+    this->field_12c = g_8bcaa4;
+    float negf494 = -this->field_494;
+    ((CCallee_715b80*)this)->Call(this->field_5bc, 2, negf494, true);
+    ((CCallee_715b80*)this)->Call(this->field_5c8, 2, negf494, true);
+    ((CCallee_715b80*)this)->Call(this->field_5cc, 2, negf494, true);
 
     // speed-like ramp of +0x5a4, wrapped into [0, 1) (branch shape approximate)
-    float ramp = (*(float*)(p + 0x5a4) * 2.0f) / (float)g_8a3908;
+    float ramp = (this->field_5a4 * 2.0f) / (float)g_8a3908;
     if (1.0f < ramp) ramp = ramp - 1.0f;
     (void)Func_853d40(ramp * (float)g_8a3248);
 
     // slot list at +0x5b0: each non-null entry gets a 0x715b80 update (argument mapping approximate)
     for (int slot = 8; slot < 10; slot++) {
         void* obj = *(void**)(p + 0x5b0 + slot * 4);
-        if (obj) ((CCallee_715b80*)this)->Call(obj, 1, *(float*)(p + 0x5a8), true);
+        if (obj) ((CCallee_715b80*)this)->Call(obj, 1, this->field_5a8, true);
     }
 
     // the 0x1e4 vehicle-kind branch (+0x22) with the local matrix temp (0x5b2470 / 0x5b3260 /
@@ -943,7 +962,7 @@ void CUnk_6f2270::Func_6f2270() {
 
     float local44[3] = {0.0f, 0.0f, 0.0f}; // matrix-temp output, not computed in this draft
     ((CCallee_6f5ab0*)(p + 0x5e0))->Call(this, p + 0x610, p + 0x61c, local44);
-    ((CCallee_717310*)this)->Call(*(float*)(p + 0x12c));
+    ((CCallee_717310*)this)->Call(this->field_12c);
 }
 
 // 0x6f31d0
@@ -1054,6 +1073,9 @@ void CEhBulkView_6f0fc0::Func_6f0fc0() {
 class CMathBulkView_6f0fc0 {
 public:
     void Func_6f1d60();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x384];
+    int field_384;        // +0x384
 };
 
 // 0x6f1d60
@@ -1061,9 +1083,9 @@ void CMathBulkView_6f0fc0::Func_6f1d60() {
     int param_1 = (intptr_t)this;
     char local_44 [64];
 
-    sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(*(float *)(*(int *)(param_1 + 900) + 0x7c) *
-                     *(float *)(*(int *)(param_1 + 900) + 4)));
-    sprintf((char*)(local_44), (const char*)("Rudder Angle  %3.2f"), (double)*(float *)(*(int *)(param_1 + 900) + 0xa0));
+    sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(*(float *)(this->field_384 + 0x7c) *
+                     *(float *)(this->field_384 + 4)));
+    sprintf((char*)(local_44), (const char*)("Rudder Angle  %3.2f"), (double)*(float *)(this->field_384 + 0xa0));
     return;
 }
 
@@ -1077,6 +1099,24 @@ char* Func_560da0(int player, bool b); // 0x560da0
 class CUnk_6f2860 {
 public:
     void Func_6f2860();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x36];
+    unsigned char field_36; // +0x36
+    char pad_37[0x9];
+    unsigned int field_40; // +0x40
+    char pad_44[0x48];
+    float field_8c;       // +0x8c
+    char pad_90[0x10];
+    float field_a0;       // +0xa0
+    char pad_a4[0x384];
+    unsigned char field_428; // +0x428
+    char pad_429[0x6b];
+    float field_494;      // +0x494
+    char pad_498[0x4];
+    float field_49c;      // +0x49c
+    float field_4a0;      // +0x4a0
+    char pad_4a4[0x108];
+    unsigned char field_5ac; // +0x5ac
 };
 
 // 0x6f2860
@@ -1086,11 +1126,11 @@ void CUnk_6f2860::Func_6f2860() {
     ((CBulkView_6f0fc0*)this)->Func_6f1e00();
     ((CCallee_70b320*)this)->Call();
 
-    if (*(unsigned int*)(p + 0x40) & 0x20000000) {
+    if (this->field_40 & 0x20000000) {
         // approximate: the two constants and the 0x8c / 0xa0 pair in the original
-        float a8c = *(float*)(p + 0x8c);
-        if (a8c * 2.0f / (float)0x8bc5c8 < *(float*)(p + 0xa0)) {
-            *(float*)(p + 0xa0) -= a8c;
+        float a8c = this->field_8c;
+        if (a8c * 2.0f / (float)0x8bc5c8 < this->field_a0) {
+            this->field_a0 -= a8c;
         }
     }
 
@@ -1100,7 +1140,7 @@ void CUnk_6f2860::Func_6f2860() {
     ((CCallee_70cb20*)this)->Call();
     ((CCallee_70c310*)this)->Call();
 
-    unsigned char kind = (unsigned char)(*(unsigned char*)(p + 0x36) >> 3);
+    unsigned char kind = (unsigned char)(this->field_36 >> 3);
     switch (kind) {
     default:
         // the jump-table cases are not written yet
@@ -1108,12 +1148,12 @@ void CUnk_6f2860::Func_6f2860() {
     }
 
     // the common tail of the original: flags, the pad-driven copy of the matrix
-    *(unsigned char*)(p + 0x5ac) |= 0x3;
-    *(unsigned int*)(p + 0x40) |= 0x100;
-    *(unsigned char*)(p + 0x428) &= 0xdf;
-    *(float*)(p + 0x4a0) = 0.0f;
-    *(float*)(p + 0x49c) = 0.0f;
-    *(float*)(p + 0x494) = 0.0f;
+    this->field_5ac |= 0x3;
+    this->field_40 |= 0x100;
+    this->field_428 &= 0xdf;
+    this->field_4a0 = 0.0f;
+    this->field_49c = 0.0f;
+    this->field_494 = 0.0f;
 }
 
 // Draft (haiku workflow, 0x6f3290 / 0x6f3640 / 0x6f3a90): not matched yet. Calls and field
@@ -1184,18 +1224,42 @@ static char* Pos_6f3290(char* p) {
 class CUnk_6f3290 { // placeholder: vehicle-like object, class unknown (row 0x6f3290)
 public:
     void Func_6f3290(int a0, int a1);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    float field_4;        // +0x4
+    float field_8;        // +0x8
+    float field_c;        // +0xc
+    char pad_10[0x4];
+    char *field_14;       // +0x14
+    int field_18;         // +0x18
+    char pad_1c[0x6];
+    short field_22;       // +0x22
+    char pad_24[0x1c];
+    unsigned int field_40; // +0x40
+    int field_44;         // +0x44
+    int field_48;         // +0x48
+    float field_4c;       // +0x4c
+    char pad_50[0x4];
+    float field_54;       // +0x54
+    float field_58;       // +0x58
+    char pad_5c[0x464];
+    float field_4c0;      // +0x4c0
+    char pad_4c4[0x1a];
+    unsigned short field_4de; // +0x4de
+    char pad_4e0[0xd4];
+    int field_5b4;        // +0x5b4
 };
 
 // 0x6f3290
 void CUnk_6f3290::Func_6f3290(int a0, int a1) {
     char* p = (char*)this;
     if (!(p[0x42a] & 0x20)) return;
-    *(float*)(p + 0x4c) = *(float*)(p + 0x4c) + (float)g_8a2558;
+    this->field_4c = this->field_4c + (float)g_8a2558;
     p[0x36] = (char)((p[0x36] & 0x7) | 0x28);
-    *(unsigned int*)(p + 0x40) |= 0x20000000;
-    Func_766980(*(int*)(p + 0x18), 0x4000);
-    *(float*)(p + 0x4c0) = 0.0f;
-    *(unsigned short*)(p + 0x4de) = 0;
+    this->field_40 |= 0x20000000;
+    Func_766980(this->field_18, 0x4000);
+    this->field_4c0 = 0.0f;
+    this->field_4de = 0;
 
     char* P = Pos_6f3290(p);
     ((CCallee_517080*)0xbfc448)->Call(g_8a2290, *(float*)P, *(float*)(P + 4), *(float*)(P + 8));
@@ -1208,7 +1272,7 @@ void CUnk_6f3290::Func_6f3290(int a0, int a1) {
     Func_769940((intptr_t)this, a0, 6);
     Func_4408d0((intptr_t)this, 0);
 
-    int h = *(int*)(p + 0x5b4);
+    int h = this->field_5b4;
     if (h == 0) return;
     int out = 0;
     Func_825a10((void*)h, (void*)&Func_6f0fa0, &out);
@@ -1220,9 +1284,9 @@ void CUnk_6f3290::Func_6f3290(int a0, int a1) {
     if (!obj) return;
 
     ((CVTable6_6f3290*)obj)->V6(0x17b);
-    ((CCallee_5b6210*)obj)->Call(*(short*)(p + 0x22));
+    ((CCallee_5b6210*)obj)->Call(this->field_22);
 
-    int fr = MoreBulkCall_8251a0(*(int*)(p + 0x5b4));
+    int fr = MoreBulkCall_8251a0(this->field_5b4);
     int dst = Func_824c20();
     int r = Func_77e650(a1);
     int* d = (int*)(dst + 0x10);
@@ -1243,26 +1307,26 @@ void CUnk_6f3290::Func_6f3290(int a0, int a1) {
     ((CVTable6_6f3290*)obj)->V4(0);
     *(unsigned int*)((char*)obj + 0x140) &= 0xfffffffeu;
     *(int*)((char*)obj + 0x150) = g_c0fd74 + 0x4e20;
-    *(int*)((char*)obj + 0x44) = *(int*)(p + 0x44);
-    *(int*)((char*)obj + 0x48) = *(int*)(p + 0x48);
-    *(int*)((char*)obj + 0x4c) = *(int*)(p + 0x4c);
+    *(int*)((char*)obj + 0x44) = this->field_44;
+    *(int*)((char*)obj + 0x48) = this->field_48;
+    *(int*)((char*)obj + 0x4c) = (*(int*)&this->field_4c);
 
     // approximate branch: the x87 test against frame +0x28 picks one of two constants
-    char* frm = *(char**)(p + 0x14);
+    char* frm = this->field_14;
     float f28 = frm ? *(float*)(frm + 0x28) : 0.0f;
     *(float*)((char*)obj + 0x4c) = (0.0f > f28) ? *(float*)&g_8a1e10 : 0.0f;
 
     float k1 = (float)g_8a1f70;
     *(float*)((char*)obj + 0x50) = g_8bcaa4;
-    *(float*)((char*)obj + 0x54) = *(float*)(p + 0x54) * k1;
-    *(float*)((char*)obj + 0x58) = *(float*)((char*)obj + 0x54) * *(float*)(p + 0x58);
+    *(float*)((char*)obj + 0x54) = this->field_54 * k1;
+    *(float*)((char*)obj + 0x58) = *(float*)((char*)obj + 0x54) * this->field_58;
 
     // the unit direction from this object's position to the one at +0x14 (Normalise on a stack vector)
     char* Pb = Pos_6f3290((char*)obj);
     float vec[3];
-    vec[0] = *(float*)Pb - *(float*)(p + 4);
-    vec[1] = *(float*)(Pb + 4) - *(float*)(p + 8);
-    vec[2] = *(float*)(Pb + 8) - *(float*)(p + 0xc);
+    vec[0] = *(float*)Pb - this->field_4;
+    vec[1] = *(float*)(Pb + 4) - this->field_8;
+    vec[2] = *(float*)(Pb + 8) - this->field_c;
     ((CCallee_5b3380*)vec)->Call();
     char* F = *(char**)((char*)obj + 0x14);
     *(float*)(F + 0x30) += vec[0];
@@ -1271,42 +1335,59 @@ void CUnk_6f3290::Func_6f3290(int a0, int a1) {
 
     TypedBulkCall_57c410((int*)obj);
     int out2 = 0;
-    Func_825a10((void*)*(int*)(p + 0x5b4), (void*)&Func_6f0fa0, &out2);
+    Func_825a10((void*)this->field_5b4, (void*)&Func_6f0fa0, &out2);
     if (out2) *((char*)out2 + 2) = 0;
 }
 
 class CUnk_6f3640 { // placeholder: class unknown (row 0x6f3640)
 public:
     void Func_6f3640(float a0, float a1, float a2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x4];
+    float field_4;        // +0x4
+    float field_8;        // +0x8
+    char pad_c[0x38];
+    float field_44;       // +0x44
+    float field_48;       // +0x48
+    float field_4c;       // +0x4c
+    char pad_50[0x5f4];
+    unsigned short field_644; // +0x644
+    char pad_646[0x2];
+    float field_648;      // +0x648
+    float field_64c;      // +0x64c
+    char pad_650[0xf8];
+    float field_748;      // +0x748
+    char pad_74c[0x7c];
+    unsigned char field_7c8; // +0x7c8
 };
 
 // 0x6f3640
 void CUnk_6f3640::Func_6f3640(float a0, float a1, float a2) {
     char* p = (char*)this;
     (void)a2; // third argument of the ret 0xc, not read
-    float A = *(float*)(p + 0x48);
-    float B = *(float*)(p + 0x44);
-    float C = *(float*)(p + 0x4c);
+    float A = this->field_48;
+    float B = this->field_44;
+    float C = this->field_4c;
     float len = Func_853d40(A * A + B * B + C * C);
     unsigned char bl = (unsigned char)(int)(len * g_8a2228);
 
-    if (*(float*)(p + 0x748) <= 0.0f) {
-        *(unsigned char*)(p + 0x7c8) = bl;
-        *(float*)(p + 0x648) = a0;
-        *(float*)(p + 0x64c) = a1;
-        *(unsigned short*)(p + 0x644) = 1;
-        *(float*)(p + 0x748) = g_94a624;
+    if (this->field_748 <= 0.0f) {
+        this->field_7c8 = bl;
+        this->field_648 = a0;
+        this->field_64c = a1;
+        this->field_644 = 1;
+        this->field_748 = g_94a624;
         return;
     }
 
     // the history ring: a new sample is kept only when it moved far enough (threshold approximate)
     char* P = Pos_6f3290(p);
-    float sy = *(float*)(p + 8) - *(float*)(p + 0x64c);
-    float sx = *(float*)(p + 4) - *(float*)(p + 0x648);
-    float px = *(float*)P - *(float*)(p + 0x648);
+    float sy = this->field_8 - this->field_64c;
+    float sx = this->field_4 - this->field_648;
+    float px = *(float*)P - this->field_648;
     if (sy * sy + sx * px <= g_94a620) return;
 
-    unsigned short n = *(unsigned short*)(p + 0x644);
+    unsigned short n = this->field_644;
     unsigned short dx;
     if ((p[0x36] & 0xf8) == 0) dx = n < 0x1f ? n : 0x1f;
     else if (p[0x4a4] == 2)    dx = n < 0x14 ? n : 0x14;
@@ -1326,11 +1407,11 @@ void CUnk_6f3640::Func_6f3640(float a0, float a1, float a2) {
         dx--;
     }
 
-    *(float*)(p + 0x648) = a0;
-    *(float*)(p + 0x64c) = a1;
-    *(unsigned char*)(p + 0x7c8) = bl;
-    *(float*)(p + 0x748) = g_94a624;
-    if (n < 0x20) *(unsigned short*)(p + 0x644) = (unsigned short)(n + 1);
+    this->field_648 = a0;
+    this->field_64c = a1;
+    this->field_7c8 = bl;
+    this->field_748 = g_94a624;
+    if (n < 0x20) this->field_644 = (unsigned short)(n + 1);
 }
 
 // 0x6f3a90

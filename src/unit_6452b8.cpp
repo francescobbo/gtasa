@@ -1708,7 +1708,7 @@ void* CTaskComplexKillPedOnFoot::CreateNextSubTask(void* p) {
         return 0;
     }
     if (type != 0x2bf) return 0;
-    if (*(unsigned char*)((char*)field_10 + 0x10) & 4) {
+    if (field_10->field_10 & 4) {
         if (!Func_639c00(0x20)) return 0;
         return Func_641bc0((((void *)ped->field_58c)), 0, 0, 0);
     }

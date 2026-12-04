@@ -49,7 +49,11 @@ struct CTaskSimple_651 {
     void Construct(); // 0x639a10 (CTaskSimple ctor)
 };
 extern char gTaskSimpleStandStillVtbl[];      // 0x8b8bf4
-struct CTaskSimpleStandStill_651 { char* Construct(int time, char looped, char a2, float blend); };
+struct CTaskSimpleStandStill_651 { char* Construct(int time, char looped, char a2, float blend);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    short field_14;       // +0x14
+};
 // 0x651550
 char* CTaskSimpleStandStill_651::Construct(int time, char looped, char a2, float blend) {
     char* b = (char*)this;
@@ -59,7 +63,7 @@ char* CTaskSimpleStandStill_651::Construct(int time, char looped, char a2, float
     *(char**)b = gTaskSimpleStandStillVtbl;
     t->field_c = 0;
     t->field_10 = 0;
-    *(short*)(b + 0x14) = 0; // one short store over field_14 / field_15
+    this->field_14 = 0; // one short store over field_14 / field_15
     t->field_1c = blend;
     b[0x18] = looped;
     b[0x19] = a2;
@@ -226,6 +230,13 @@ public:
     unsigned int * Func_652150();
     unsigned int * Func_651d00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
     unsigned int * Func_651e40(unsigned int param_2, unsigned int param_3);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x18];
+    unsigned short field_18; // +0x18
+    char pad_1a[0x6];
+    unsigned char field_20; // +0x20
+    char pad_21[0x7];
+    unsigned char field_28; // +0x28
 };
 
 // 0x6513d0
@@ -255,7 +266,7 @@ unsigned int * CVtBulkView_6513d0::Func_651c20(unsigned int param_2, unsigned in
     param_1[6] = param_4;
     param_1[2] = param_2;
     param_1[7] = param_5;
-    *(unsigned char *)(param_1 + 8) = (unsigned char)param_1[8] & 0xfc;
+    this->field_20 = (unsigned char)param_1[8] & 0xfc;
     param_1[4] = 0;
     param_1[5] = 0;
     param_1[9] = 0;
@@ -270,7 +281,7 @@ unsigned int * CVtBulkView_6513d0::Func_651d00(unsigned int param_2, unsigned in
     ((CVtBulkCall_639a10*)(param_1))->Call();
     param_1[6] = param_4;
     param_1[7] = param_5;
-    *(unsigned char *)(param_1 + 8) = (unsigned char)param_1[8] & 0xfc;
+    this->field_20 = (unsigned char)param_1[8] & 0xfc;
     param_1[2] = 0;
     param_1[9] = 0;
     *param_1 = (uintptr_t)gDraftVtable_8b8c94;
@@ -287,7 +298,7 @@ unsigned int * CVtBulkView_6513d0::Func_651e40(unsigned int param_2, unsigned in
     param_1[6] = 4.0f;
     param_1[2] = param_2;
     param_1[7] = 0;
-    *(unsigned char *)(param_1 + 8) = (unsigned char)param_1[8] & 0xfc;
+    this->field_20 = (unsigned char)param_1[8] & 0xfc;
     param_1[4] = 0;
     param_1[5] = 0;
     param_1[9] = 0;
@@ -304,7 +315,7 @@ unsigned int * CVtBulkView_6513d0::Func_651f00(unsigned int param_2) {
     *param_1 = (uintptr_t)gDraftVtable_8b8ce4;
     param_1[4] = 0;
     param_1[5] = 0;
-    *(unsigned short *)(param_1 + 6) = 0;
+    this->field_18 = 0;
     return param_1;
 }
 
@@ -315,7 +326,7 @@ unsigned int * CVtBulkView_6513d0::Func_652150() {
 
     ((CVtBulkCall_639a10*)(param_1))->Call();
     uVar1 = 4.0f;
-    *(unsigned char *)(param_1 + 8) = (unsigned char)param_1[8] & 0xfc;
+    this->field_20 = (unsigned char)param_1[8] & 0xfc;
     param_1[6] = uVar1;
     param_1[2] = 0;
     param_1[7] = 0;
@@ -324,7 +335,7 @@ unsigned int * CVtBulkView_6513d0::Func_652150() {
     param_1[9] = 0;
     param_1[3] = 0x8c;
     *param_1 = (uintptr_t)gDraftVtable_8b8d14;
-    *(unsigned char *)(param_1 + 10) = 1;
+    this->field_28 = 1;
     return param_1;
 }
 

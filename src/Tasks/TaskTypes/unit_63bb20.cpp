@@ -63,15 +63,24 @@ class CBulkView_63bb20 {
 public:
     unsigned int Func_63bc70();
     unsigned int Func_63bc20();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xe];
+    short field_e;        // +0xe
+    int field_10;         // +0x10
+    char pad_14[0x5];
+    char field_19;        // +0x19
+    char pad_1a[0x2];
+    float field_1c;       // +0x1c
+    float field_20;       // +0x20
 };
 
 // 0x63bc20
 unsigned int CBulkView_63bb20::Func_63bc20() {
     int param_1 = (intptr_t)this;
-    if ((((*(float *)(param_1 + 0x1c) == 0.0) && (*(float *)(param_1 + 0x20) == 0.0)) &&
-        (*(int *)(param_1 + 0x10) != 0)) &&
-       (((1.0 <= *(float *)(*(int *)(param_1 + 0x10) + 0x18) && (*(char *)(param_1 + 0x19) == '\0'))
-        && (*(short *)(param_1 + 0xe) < 1)))) {
+    if ((((this->field_1c == 0.0) && (this->field_20 == 0.0)) &&
+        (this->field_10 != 0)) &&
+       (((1.0 <= *(float *)(this->field_10 + 0x18) && (this->field_19 == '\0'))
+        && (this->field_e < 1)))) {
       return 0;
     }
     return 1;
@@ -80,9 +89,9 @@ unsigned int CBulkView_63bb20::Func_63bc20() {
 // 0x63bc70
 unsigned int CBulkView_63bb20::Func_63bc70() {
     int param_1 = (intptr_t)this;
-    if ((((*(float *)(param_1 + 0x1c) == 0.0) && (*(int *)(param_1 + 0x10) != 0)) &&
-        (1.0 <= *(float *)(*(int *)(param_1 + 0x10) + 0x18))) &&
-       ((*(char *)(param_1 + 0x19) == '\0' && (*(short *)(param_1 + 0xe) < 1)))) {
+    if ((((this->field_1c == 0.0) && (this->field_10 != 0)) &&
+        (1.0 <= *(float *)(this->field_10 + 0x18))) &&
+       ((this->field_19 == '\0' && (this->field_e < 1)))) {
       return 0;
     }
     return 1;
@@ -146,6 +155,13 @@ void GlobalBulkCall_4de160(int); // 0x4de160
 class CGlobalBulkView_63bb20 {
 public:
     char Func_63c060(int param_2, char param_3);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0xa];
+    char field_a;         // +0xa
+    char pad_b[0x1];
+    int field_c;          // +0xc
+    char pad_10[0x16];
+    char field_26;        // +0x26
 };
 
 // 0x63c060
@@ -157,8 +173,8 @@ char CGlobalBulkView_63bb20::Func_63c060(int param_2, char param_3) {
     char cStack0000000b;
 
     if (param_3 < '\0') {
-      iVar3 = *(int *)(param_1 + 0xc);
-      if ((iVar3 != 0x21) && (*(char *)(param_1 + 10) == '\0')) {
+      iVar3 = this->field_c;
+      if ((iVar3 != 0x21) && (this->field_a == '\0')) {
         pbVar1 = *(unsigned char **)(gGlobalDraft_bc612c + iVar3 * 0x14);
         if (pbVar1 == (unsigned char *)0x0) {
           pbVar1 = GlobalBulkCall_4ddb90((int)(iVar3));
@@ -166,7 +182,7 @@ char CGlobalBulkView_63bb20::Func_63c060(int param_2, char param_3) {
         }
         if (pbVar1[0x10] != 0) {
           GlobalBulkCall_4de140((int)((intptr_t)(pbVar1 + -((uintptr_t)&gBulkAddress_bd4b90)) >> 5));
-          *(unsigned char *)(param_1 + 10) = 1;
+          (*(unsigned char*)&this->field_a) = 1;
         }
       }
       return '\0';
@@ -198,32 +214,32 @@ LAB_0063c148:
     if ((&gGlobalDraft_ca4908)[(iVar3 + -4) * 0x22] == 0x21) {
       return cStack0000000b;
     }
-    if ((&gGlobalDraft_ca4908)[(iVar3 + -4) * 0x22] == *(int *)(param_1 + 0xc)) {
-      if (*(char *)(param_1 + 10) != '\0') {
+    if ((&gGlobalDraft_ca4908)[(iVar3 + -4) * 0x22] == this->field_c) {
+      if (this->field_a != '\0') {
         return cStack0000000b;
       }
     }
     else {
-      if (*(char *)(param_1 + 10) != '\0') {
-        GlobalBulkCall_4de160((int)(*(int *)(gGlobalDraft_bc612c + *(int *)(param_1 + 0xc) * 0x14) + -((uintptr_t)&gBulkAddress_bd4b90) >> 5));
-        *(unsigned char *)(param_1 + 10) = 0;
+      if (this->field_a != '\0') {
+        GlobalBulkCall_4de160((int)(*(int *)(gGlobalDraft_bc612c + this->field_c * 0x14) + -((uintptr_t)&gBulkAddress_bd4b90) >> 5));
+        (*(unsigned char*)&this->field_a) = 0;
       }
-      *(unsigned int *)(param_1 + 0xc) = (&gGlobalDraft_ca4908)[(iVar3 + -4) * 0x22];
+      (*(unsigned int*)&this->field_c) = (&gGlobalDraft_ca4908)[(iVar3 + -4) * 0x22];
     }
-    pbVar1 = *(unsigned char **)(gGlobalDraft_bc612c + *(int *)(param_1 + 0xc) * 0x14);
+    pbVar1 = *(unsigned char **)(gGlobalDraft_bc612c + this->field_c * 0x14);
     if (pbVar1 == (unsigned char *)0x0) {
-      pbVar1 = GlobalBulkCall_4ddb90((int)(*(int *)(param_1 + 0xc)));
+      pbVar1 = GlobalBulkCall_4ddb90((int)(this->field_c));
       pbVar1 = GlobalBulkCall_4dda70((char *)((char *)pbVar1));
     }
     if (pbVar1[0x10] == 0) {
       GlobalBulkCall_408b00((int)(((intptr_t)(pbVar1 + -((uintptr_t)&gBulkAddress_bd4b90)) >> 5) + 0x63e7), (unsigned int)(8));
-      if (('\n' < *(char *)(param_1 + 0x26)) && (*(char *)(param_1 + 0x26) < '\x0f')) {
-        *(unsigned char *)(param_1 + 0x26) = 0xb;
+      if (('\n' < this->field_26) && (this->field_26 < '\x0f')) {
+        (*(unsigned char*)&this->field_26) = 0xb;
       }
       return '\x04';
     }
     GlobalBulkCall_4de140((int)((intptr_t)(pbVar1 + -((uintptr_t)&gBulkAddress_bd4b90)) >> 5));
-    *(unsigned char *)(param_1 + 10) = 1;
+    (*(unsigned char*)&this->field_a) = 1;
     return cStack0000000b;
 }
 
@@ -240,6 +256,10 @@ float NextBulkCall_570260(int); // 0x570260
 class CNextBulkView_63bb20 {
 public:
     long double Func_63bfa0(void *param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x24];
+    char field_24;        // +0x24
+    char field_25;        // +0x25
 };
 
 // 0x63bfa0
@@ -251,7 +271,7 @@ long double CNextBulkView_63bb20::Func_63bfa0(void *param_2) {
     long double fVar4;
     float local_8;
 
-    bVar1 = (&gNextDraft_ca495d)[(int)*(char *)(param_1 + 0x25) + (*(char *)(param_1 + 0x24) + -4) * 0x88];
+    bVar1 = (&gNextDraft_ca495d)[(int)this->field_25 + (this->field_24 + -4) * 0x88];
     local_8 = (float)bVar1;
     bVar3 = ((CNextBulkCall_5fb9a0*)(param_2))->Call();
     if (!bVar3) {
@@ -281,6 +301,13 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 class CBranchBulkView_63bb20 {
 public:
     unsigned char Func_63be20(int param_2, char param_3);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x9];
+    unsigned char field_9; // +0x9
+    char pad_a[0xe];
+    void *field_18;       // +0x18
+    char pad_1c[0xa];
+    char field_26;        // +0x26
 };
 
 // 0x63be20
@@ -290,9 +317,9 @@ unsigned char CBranchBulkView_63bb20::Func_63be20(int param_2, char param_3) {
     int *piVar1;
     void *pvVar2;
 
-    pvVar2 = *(void **)(param_1 + 0x18);
+    pvVar2 = this->field_18;
     piVar1 = (int *)(param_1 + 0x18);
-    *(unsigned char *)(param_1 + 9) = 1;
+    this->field_9 = 1;
     if ((void *)param_2 != pvVar2) {
       if (pvVar2 != (void *)0x0) {
         ((CBranchBulkCall_568cf0*)(pvVar2))->Call((void *)(piVar1));
@@ -302,8 +329,8 @@ unsigned char CBranchBulkView_63bb20::Func_63be20(int param_2, char param_3) {
         (gta_missing_at(0x63be4c, "unwritten call in bulk reconstruction"));
       }
     }
-    if (*(char *)(param_1 + 0x26) < param_3) {
-      *(char *)(param_1 + 0x26) = param_3;
+    if (this->field_26 < param_3) {
+      this->field_26 = param_3;
     }
     return 1;
 }

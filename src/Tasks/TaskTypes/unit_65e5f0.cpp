@@ -357,7 +357,7 @@ void CTaskSimpleCarDrive::Func_65fcf0(CPed* ped) {
             return;
         if (RandomRange(0, 100) >= 5)
             return;
-        char* t = *(char**)((char*)field_8 + 0x41c);
+        char* t = field_8->field_41c;
         if (!t || (t[0x36] & 7) != 2)
             return;
         void* d = *(void**)(t + 0x460);
@@ -376,7 +376,7 @@ bool CTaskSimpleCarDrive::MakeAbortable(void* p, int prio, void* ev) {
         CPed* ped = (CPed*)p;
         if ((ped->field_46c & 0x100) && ped->field_58c) {
             CTaskSimpleCarSetPedOut t(field_8, Func_675820(((intptr_t)ped->field_58c), (intptr_t)ped), 0);
-            if (*(int*)((char*)ped->field_58c + 0x590) == 9 && ev)
+            if (ped->field_58c->m_nVehicleType == 9 && ev)
                 t.field_12 = 1;
             t.ProcessPed(ped);
         }
@@ -536,7 +536,7 @@ void CTaskComplexCarDriveWander::SetUpCar() {
         v[0x428] |= 0x10;
     else
         v[0x428] &= ~0x10;
-    *(unsigned*)((char*)field_c + 0x3ac) = g_c0fd74_660;
+    field_c->field_3ac = g_c0fd74_660;
 }
 
 // 0x660540
@@ -596,7 +596,7 @@ void CTaskComplexDriveToPoint::SetUpCar() {
     if (0.0f < field_10)
         v[0x3d0] = (char)(int)field_10;
     (((char*)field_c))[0x3b9] = q[0x18];
-    *(unsigned*)(((char*)field_c) + 0x3ac) = g_c0fd74_660;
+    field_c->field_3ac = g_c0fd74_660;
 }
 
 // 0x660870

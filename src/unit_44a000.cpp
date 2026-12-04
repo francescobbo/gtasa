@@ -1729,8 +1729,8 @@ bool CGarage_44b::Func_44dd90() {
 // 0x44dfa0
 void CGarage_44b::Update(int index) {
     char* g = (char*)this;
-    unsigned char& state = *(unsigned char*)(g + 0x4d);
-    unsigned char& flags = *(unsigned char*)(g + 0x4e);
+    unsigned char& state = (*(unsigned char*)&this->pad_44[9]);
+    unsigned char& flags = (*(unsigned char*)&this->pad_44[10]);
     char*& target = this->field_40;
     unsigned& timer = (*(unsigned int*)&this->f[15]);
     CVector tmp;
@@ -1739,7 +1739,7 @@ void CGarage_44b::Update(int index) {
         CVehicle* veh = (CVehicle*)FindPlayerVehicle_560da0(-1, false);
         char* e = (char*)FindPlayerPed_44b(-1);
         if ((((CPed*)FindPlayerPed_44b(-1))->field_46c & 0x100) && ((char *)((CPed*)FindPlayerPed_44b(-1))->field_58c)
-            && *(short*)(((char *)((CPed*)FindPlayerPed_44b(-1))->field_58c) + 0x22) == 0x23b)
+            && (((CPed*)FindPlayerPed_44b(-1))->field_58c)->m_modelIndex == 0x23b)
             e = ((char *)((CPed*)FindPlayerPed_44b(-1))->field_58c);
         if (IsEntityEntirelyInside3D((CEntity*)e, 0.25f) == true) {
             g_9e3a74 = 1;
@@ -6756,7 +6756,7 @@ void CUnk_unit_44a000::Func_4586d0() {
         fVar1 = pos[1];
     }
     int local_1c = 0;
-    if (0 < *(int*)((intptr_t)this + 4)) {
+    if (0 < this->field_4) {
         int* piVar12 = (int*)((intptr_t)this + 0x30);
         do {
             if ((char)piVar12[2] == '\0') {
@@ -6882,6 +6882,6 @@ void CUnk_unit_44a000::Func_4586d0() {
             }
             local_1c = local_1c + 1;
             piVar12 = piVar12 + 0xd;
-        } while (local_1c < *(int*)((intptr_t)this + 4));
+        } while (local_1c < this->field_4);
     }
 }

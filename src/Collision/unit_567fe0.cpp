@@ -506,6 +506,9 @@ public:
 class CNextBulkView_567fe0 {
 public:
     void Func_568680(int param_2, unsigned int param_3);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x10];
+    int *field_10;        // +0x10
 };
 
 // 0x568680
@@ -515,7 +518,7 @@ void CNextBulkView_567fe0::Func_568680(int param_2, unsigned int param_3) {
     int *piVar2;
     int iVar3;
 
-    piVar2 = *(int **)(param_1 + 0x10);
+    piVar2 = this->field_10;
     if (piVar2 == (int *)0x0) {
 LAB_005686b5:
       iVar3 = 0;
@@ -553,6 +556,9 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 class CBranchBulkView_567fe0 {
 public:
     void Func_568360(unsigned int *param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x10];
+    unsigned int *field_10; // +0x10
 };
 
 // 0x568360
@@ -565,7 +571,7 @@ void CBranchBulkView_567fe0::Func_568360(unsigned int *param_2) {
     int *piVar4;
     int iVar5;
 
-    for (puVar1 = *(unsigned int **)(param_1 + 0x10); puVar1 != (unsigned int *)0x0;
+    for (puVar1 = this->field_10; puVar1 != (unsigned int *)0x0;
         puVar1 = (unsigned int *)puVar1[1]) {
       uVar2 = *puVar1;
       puVar3 = (unsigned int *)(gta_missing_at(0x568378, "unwritten call in bulk reconstruction"), (unsigned int *)0);

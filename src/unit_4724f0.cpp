@@ -175,7 +175,11 @@ void Func_4a1b80_lb8(const char* name);       // 0x4a1b80
 extern int g_b12038_lb8;                      // 0xb12038
 extern int g_b11b60[];                    // 0xb11b60
 int  Func_4a0cd0_lb8(int a);                  // 0x4a0cd0
-struct CTask6c16e0_lb8 { void Func_6c16e0(char* ped, char flag); }; // 0x6c16e0
+struct CTask6c16e0_lb8 { void Func_6c16e0(char* ped, char flag);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    int field_8;          // +0x8
+}; // 0x6c16e0
 struct CPedIntel_lb8 { CTask6c16e0_lb8* Func_61d390(char a); }; // 0x61d390
 struct CVeh_41cc90_472 { void Func_41cc90(int a); }; // 0x41cc90
 void Func_45f2b0(void* vehicle);                         // 0x45f2b0
@@ -277,7 +281,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             if (((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0)) {
                 CTask6c16e0_lb8* t = ((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0);
                 if (((bool(__thiscall*)(void*, char*))(*(void***)t)[0x20 / 4])(t, ped))
-                    target = *(int*)((char*)((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0) + 8);
+                    target = (((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0))->field_8;
             }
             if (obj) {
                 if ((intptr_t)obj == target)
@@ -294,7 +298,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 if (((CPedIntel_lb8*)*(char**)(p + 0x47c))->Func_61d390(0)) {
                     CTask6c16e0_lb8* t = ((CPedIntel_lb8*)*(char**)(p + 0x47c))->Func_61d390(0);
                     if (((bool(__thiscall*)(void*, char*))(*(void***)t)[0x20 / 4])(t, p))
-                        target = *(int*)((char*)((CPedIntel_lb8*)*(char**)(p + 0x47c))->Func_61d390(0) + 8);
+                        target = (((CPedIntel_lb8*)*(char**)(p + 0x47c))->Func_61d390(0))->field_8;
                 }
                 if (obj) {
                     if ((intptr_t)obj == target)

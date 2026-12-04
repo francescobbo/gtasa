@@ -64,7 +64,11 @@ extern float gHydraulics_6ce[][10];   // 0xcb9230 per hydraulics slot (vehicle +
                                       // lowered) then four pump values
 extern char* gHydraulicsCol_6ce[];    // 0xcb9364 (+0x30 per slot: the slot's col data)
 extern char* gModelInfos[];       // 0xb12818
-struct CMIWheel_6ce { void GetWheelPosn(int i, CVector* out, bool local); }; // 0x4d2040
+struct CMIWheel_6ce { void GetWheelPosn(int i, CVector* out, bool local);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x40];
+    float field_40;       // +0x40
+}; // 0x4d2040
 struct CVehAudio_6ce { void AddAudioEvent(int ev, float a); }; // 0x501ec0
 struct CVehHyd_6ce { bool Func_719630(); }; // 0x719630
 extern float gTimeStep;           // 0xc0fd50
@@ -78,7 +82,7 @@ extern float g_94a4b4;                // 0x94a4b4
 // 0x6ce1a0
 void CAutomobile::Func_6ce1a0() {
     CMIWheel_6ce* mi = (CMIWheel_6ce*)gModelInfos[m_modelIndex];
-    float wr = *(float*)((char*)mi + 0x40) * 0.5;
+    float wr = mi->field_40 * 0.5;
     unsigned char st = m_typeStatus >> 3;
     if (st != 0 && (st != 3 || (*(char*)&this->m_nCreatedBy) != 2 || this->m_vehicleSpecialColIndex < 0))
         return;

@@ -220,6 +220,9 @@ struct CUnk_6bd391_tc {
     void Func_602450(int a, int b, int c);                    // 0x602450
     void Func_602660(int a);                                  // 0x602660
     int Func_641bc0(int a, int b, int c, int d);              // 0x641bc0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x20];
+    char field_20;        // +0x20
 };
 void* Func_640c70_62d(void* a, int b, int c, int d, int e, int f); // 0x640c70
 void* Func_639c00(unsigned int size);                             // 0x639c00 operator new
@@ -383,11 +386,11 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
                 TB[0x30] &= 0xfd;
                 return (void*)((int*)VCall1((void*)t, 8, P));
             }
-            if (*(char*)(T + 8) == 0) {
+            if (t->field_20 == 0) {
                 int wait = (bVar1 & 4) == 0 ? RandomRange(0, 0x4e2) + 0xfa : RandomRange(0, 2000) + 3000;
                 T[7] = wait;
                 T[6] = g_c0fd74;
-                *(char*)(T + 8) = 1;
+                t->field_20 = 1;
                 return (void*)(piVar6);
             }
             int veh = (*(int*)(T[5] + 0x46c) & 0x100) != 0 ? *(int*)(T[5] + 0x58c) : 0;
@@ -400,7 +403,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
                 }
                 if (far && VCall3(piVar6, 6, P, 1, 0)) {
                     TB[0x30] &= 0xf9;
-                    *(char*)(T + 8) = 0;
+                    t->field_20 = 0;
                     TB[0x30] = (unsigned char)(((((*(unsigned*)(T[5] + 0x46c) >> 8) & 0xff) << 3) ^ TB[0x30]) & 8 ^ TB[0x30]);
                     return (void*)((int*)t->Func_6b99d0(0x2d4, P));
                 }
@@ -410,7 +413,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
             if (!VCall3(piVar6, 6, P, 1, 0))
                 return (void*)(piVar6);
             TB[0x30] &= 0xfd;
-            *(char*)(T + 8) = 0;
+            t->field_20 = 0;
             return (void*)((int*)VCall1((void*)t, 8, P));
         }
         if (iVar5 != 0x2d4)
