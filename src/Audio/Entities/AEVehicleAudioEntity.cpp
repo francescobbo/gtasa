@@ -982,7 +982,7 @@ void CAEVehicleAudioEntity::ProcessEngineDamage(tVehicleAudioParams* params) {
 
 // the nitro loops (slots 7 and 8) while the vehicle's nitro is on (+0x38c bit 19, +0x8a4 < 0)
 // 0x506cb0
-void CAEVehicleAudioEntity::ProcessPlayerCombine(tVehicleAudioParams* params) {
+void CAEVehicleAudioEntity::ProcessNitro(tVehicleAudioParams* params) {
     CVehicle* v = params->Vehicle;
     if (!(v->m_nHandlingFlags & 0x80000) || 0.0f <= ((CAutomobile*)v)->m_fTireTemperature || !(v->m_vehicleFlagBytes[0] & 0x10)
         || (v->m_vehicleFlagBytes[3] & 0x40)) {
@@ -2044,9 +2044,9 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(tVehicleAudioParams* params)
 extern float g_93c2f0; // 0x93c2f0
 extern float g_93c2f4; // 0x93c2f4
 
-// model 0x214's extra loop (slot 11, bank 0x45 in bank slot 0x28, sfx 3) by the speed while +0x428 bit 4
+// the combine harvester's (model 0x214 = 532, COMBINE in vehicles.ide) extra loop (slot 11, bank 0x45 in bank slot 0x28, sfx 3) by the speed while +0x428 bit 4
 // 0x50c8b0
-void CAEVehicleAudioEntity::ProcessNitro(tVehicleAudioParams* params) {
+void CAEVehicleAudioEntity::ProcessPlayerCombine(tVehicleAudioParams* params) {
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x45, 0x28))
         return;
     if (!(params->Vehicle->m_vehicleFlagBytes[0] & 0x10)) {
@@ -3524,10 +3524,10 @@ void CAEVehicleAudioEntity::ProcessVehicle(CVehicle* veh) {
                 ProcessEngineDamage(&params);
             ProcessRainOnVehicle(&params);
             if (params.Vehicle->m_nVehicleType == 0)
-                ProcessPlayerCombine(&params);
+                ProcessNitro(&params);
             ProcessMovingParts(&params);
             if (params.Vehicle->m_modelIndex == 0x214)
-                ProcessNitro(&params);
+                ProcessPlayerCombine(&params);
             ((CAutomobile*)v)->m_PrevSpeed = params.Speed;
         }
         break;

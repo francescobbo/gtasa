@@ -42,7 +42,8 @@ extern void** gLodArrays_95bb18[]; // 0x95bb18
 extern int gNumLodArrays;   // 0x95bb10
 
 extern CVector gIplExtraPosV_95bbc8;    // 0x95bbc8
-extern bool gIplExtraPosPendingB_95bb14; // 0x95bb14
+// file-static: the flag store does not alias the read through pos, so it is scheduled after the z load
+static bool gIplExtraPosPending_95bb14; // 0x95bb14
 class CUnk_4045f0_t442540 { // placeholder: layout of CUnk_440b90_3 (copy of 0x442540)
 public:
     CUnk_4045f0_t442540* Func_405b30(char a0);
@@ -56,11 +57,11 @@ public:
 // an extra position whose IPLs are kept required (0x405270)
 // 0x4045f0
 void SetIplExtraPos(const CVector* pos) {
-    gIplExtraPosPendingB_95bb14 = true;
+    gIplExtraPosPending_95bb14 = true;
     gIplExtraPosV_95bbc8 = *pos;
 }
 // 0x404620
-void ClearIplExtraPos() { gIplExtraPosPendingB_95bb14 = false; }
+void ClearIplExtraPos() { gIplExtraPosPending_95bb14 = false; }
 
 // IPL def (0x34): rect +0, interior +0x2c, loaded +0x2d, required +0x2e, ignore +0x2f, ignore when
 // deleted +0x30
@@ -381,7 +382,6 @@ char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 void  RemoveModel_405(int id);                        // 0x408cd0
 void  RequestModel_405(int id, int flags);            // 0x408b00
 extern char gIplLoadingDisabled;               // 0x95c796
-extern char gIplExtraPosPending_95bb14;               // 0x95bb14
 extern float gIplExtraPos_95bbc8[3];                  // 0x95bbc8
 extern char gMissionEntities[0x4b][8];         // 0xb081a8: type (1 vehicle, 2 ped), handle
 struct CPool_405 {
@@ -663,7 +663,6 @@ struct CQuadTreeNode_405 {
     CQuadTreeNode_405(const CRect& r, int depth); // 0x568320
 };
 void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
-extern char g_95bb14_405;                      // 0x95bb14
 extern CQuadTreeNode_405* gIplQuadTree_95bbb8; // 0x95bbb8
 extern int gNumLodArrays; // 0x95bb10
 extern int g_95bb0c_405; // 0x95bb0c
@@ -758,7 +757,7 @@ void Func_405f90() {
     CRect r;
     r.left = -3000.0f;
     r.top = -3000.0f;
-    g_95bb14_405 = 0;
+    gIplExtraPosPending_95bb14 = 0;
     r.right = 3000.0f;
     r.bottom = 3000.0f;
     if (!gIplPool)

@@ -286,7 +286,7 @@ bool Func_5d7570() { return true; }
 // State 5 start: reloads the text, then three init steps; false if one fails (WinMain then quits).
 // 0x5d7580
 bool Func_5d7580() {
-    gText.Func_6cdba0(false);
+    gText.Load(false);
     if (!Func_5f1840() || !Func_5f9690() || !Func_5f3990())
         return false;
     Func_57a5b0();

@@ -24,10 +24,6 @@ public:
 class CUnk_6cb669_2 { // placeholder: class unknown (row 0x6cb669)
 public:
     int Func_6cde20(int a0);
-    void Func_6ccee0();
-    void Func_6cd000();
-    void Func_6cd970();
-    void Func_6cd9a0();
     int field_0; // +0x0
     int field_4; // +0x4
     char pad_8[0x8];
@@ -88,40 +84,28 @@ public:
 extern CClass_c33938 gMenu; // 0xc33938
 
 // 0x6ccee0
-void CUnk_6cb669_2::Func_6ccee0() {
-    if (field_0) {
-        operator delete[]((void*)field_0);
-        field_0 = 0;
+void CKeyArray::Unload() {
+    if (m_data) {
+        delete[] (char*)m_data;
+        m_data = 0;
     }
-    field_4 = 0;
+    m_size = 0;
 }
 
 // 0x6cd000
-void CUnk_6cb669_2::Func_6cd000() {
-    if (field_0) {
-        operator delete[]((void*)field_0);
-        field_0 = 0;
+void CData::Unload() {
+    if (m_data) {
+        delete[] m_data;
+        m_data = 0;
     }
-    field_4 = 0;
+    m_size = 0;
 }
 
 // 0x6cd970
-void CUnk_6cb669_2::Func_6cd970() {
-    if (field_0) {
-        operator delete[]((void*)field_0);
-        field_0 = 0;
-    }
-    field_4 = 0;
-}
+CKeyArray::~CKeyArray() { Unload(); }
 
 // 0x6cd9a0
-void CUnk_6cb669_2::Func_6cd9a0() {
-    if (field_0) {
-        operator delete[]((void*)field_0);
-        field_0 = 0;
-    }
-    field_4 = 0;
-}
+CData::~CData() { Unload(); }
 
 
 // 0x6cb670
@@ -676,9 +660,9 @@ void PrintBig(char* text, unsigned time, unsigned short style) {
 }
 
 // 0x6cce50
-bool CTable_6cce50::Func_6cce50(unsigned size, FILE* f, int* offset, int skipRead) {
-    nKeys = size / 8;
-    keys = new Key[size / 8];
+bool CKeyArray::Load(unsigned size, FILE* f, int* offset, int skipRead) {
+    m_size = size / 8;
+    m_data = new Key[size / 8];
     for (unsigned i = 0; i < size; i++) {
         unsigned char b;
         int r = skipRead;
@@ -686,27 +670,27 @@ bool CTable_6cce50::Func_6cce50(unsigned size, FILE* f, int* offset, int skipRea
             r = FileRead(f, &b, 1);
         if (r != 1)
             return false;
-        ((unsigned char*)keys)[i] = b;
+        ((unsigned char*)m_data)[i] = b;
         (*offset)++;
     }
     return true;
 }
 
 // 0x6ccf10
-void CTable_6cce50::AddTextBase(unsigned base) {
-    Key* key = keys;
-    for (unsigned i = 0; i < nKeys; ++i, ++key)
+void CKeyArray::Update(unsigned base) {
+    Key* key = m_data;
+    for (unsigned i = 0; i < m_size; ++i, ++key)
         key->offset += base;
 }
 
 // Binary search for hash in keys[lo..hi] (sorted by hash); NULL if absent.
 // 0x6ccf30
-CTable_6cce50::Key* CTable_6cce50::Func_6ccf30(unsigned hash, Key* keys, short lo, short hi) {
+CKeyArray::Key* CKeyArray::BinarySearch(unsigned hash, Key* entries, short lo, short hi) {
     while (lo <= hi) {
         unsigned short mid = (lo + hi) / 2;
-        if (hash == keys[mid].hash)
-            return &keys[mid];
-        if (hash <= keys[mid].hash)
+        if (hash == entries[mid].hash)
+            return &entries[mid];
+        if (hash <= entries[mid].hash)
             hi = mid - 1;
         else
             lo = mid + 1;
@@ -715,28 +699,28 @@ CTable_6cce50::Key* CTable_6cce50::Func_6ccf30(unsigned hash, Key* keys, short l
 }
 
 // 0x6ccf90
-bool CTable_6ccf90::Func_6ccf90(unsigned size_, FILE* f, int* offset, int skipRead) {
-    size = size_;
-    data = new char[size_];
-    for (unsigned i = 0; i < size_; i++) {
+bool CData::Load(unsigned size, FILE* f, int* offset, int skipRead) {
+    m_size = size;
+    m_data = new char[size];
+    for (unsigned i = 0; i < size; i++) {
         unsigned char b;
         int r = skipRead;
         if (!skipRead)
             r = FileRead(f, &b, 1);
         if (r != 1)
             return false;
-        data[i] = b;
+        m_data[i] = b;
         (*offset)++;
     }
     return true;
 }
 
 // 0x6cd030
-void CTable_6cd030::Func_6cd030(unsigned size, FILE* f, int* offset, int unused) {
+void CMissionTextOffsets::Load(unsigned size, FILE* f, int* offset, int unused) {
     unsigned n = size / 12;
     int* cnt = offset;
     for (unsigned short i = 0; i < n; i++) {
-        Entry* e = &entries[i];
+        Entry* e = &m_offsets[i];
         char* name = e->name;
         int k = 8;
         do {
@@ -754,7 +738,7 @@ void CTable_6cd030::Func_6cd030(unsigned size, FILE* f, int* offset, int unused)
         } while (--m);
         e->offset = (intptr_t)offset;
     }
-    count = (unsigned short)n;
+    m_size = (unsigned short)n;
 }
 
 // Game text (from byte skip on) to ANSI in a static buffer, at most 255 chars: the game's
@@ -804,37 +788,36 @@ void Func_6cd2e0(char* out, const char* in) {
 }
 
 // 0x6cd580
-void CText::CopyMissionTextName(char* out) {
-    strcpy(out, (const char*)&field_24);
+void CText::GetNameOfLoadedMissionText(char* out) {
+    strcpy(out, m_szMissionName);
 }
 
 // the mission's TKEY / TDAT pair from the language's GXT file (TABL entry `name`) into the
-// second table pair; nothing when the name is not in the TABL
+// mission tables; nothing when the name is not in the TABL
 // 0x6cd5a0
 void CText::LoadMissionText(const char* name) {
     if (g_bffbe0)
         return;
     Func_6cc7a0(true);
-    if (second.keys.keys) {
-        delete[] (char*)second.keys.keys;
-        second.keys.keys = 0;
+    if (m_MissionKeyArray.m_data) {
+        delete[] (char*)m_MissionKeyArray.m_data;
+        m_MissionKeyArray.m_data = 0;
     }
-    second.keys.nKeys = 0;
-    if (second.data.data) {
-        delete[] second.data.data;
-        second.data.data = 0;
+    m_MissionKeyArray.m_size = 0;
+    if (m_MissionText.m_data) {
+        delete[] m_MissionText.m_data;
+        m_MissionText.m_data = 0;
     }
-    second.data.size = 0;
-    field_23 = 0;
-    field_24 = 0;
-    field_28 = 0;
+    m_MissionText.m_size = 0;
+    m_bIsMissionPackLoaded = 0;
+    memset(m_szMissionName, 0, sizeof(m_szMissionName));
     bool found = false, gotKeys = false, gotData = false;
     unsigned short len = (unsigned short)strlen(name);
     unsigned short i = 0;
-    while (i < tabl.count) {
+    while (i < m_MissionTextOffsets.m_size) {
         if (found)
             break;
-        const char* e = tabl.entries[i].name;
+        const char* e = m_MissionTextOffsets.m_offsets[i].name;
         if ((unsigned short)strlen(e) == len && !strncmp(e, name, len))
             found = true;
         else
@@ -852,7 +835,7 @@ void CText::LoadMissionText(const char* name) {
     case 4: strcpy(file, "SPANISH.GXT"); break;
     }
     SuspendCounter();
-    int off = tabl.entries[(short)i].offset;
+    int off = m_MissionTextOffsets.m_offsets[(short)i].offset;
     FILE* f = FileOpen(file, "rb");
     FileSeek(f, off, 0);
     char hdr[8];
@@ -872,24 +855,24 @@ void CText::LoadMissionText(const char* name) {
         if (!size)
             continue;
         if (!strncmp(chunk, "TKEY", 4)) {
-            second.keys.nKeys = size >> 3;
+            m_MissionKeyArray.m_size = size >> 3;
             char* p = new char[(size >> 3) * 8];
-            second.keys.keys = (CTable_6cce50::Key*)p;
+            m_MissionKeyArray.m_data = (CKeyArray::Key*)p;
             for (unsigned j = 0; j < size; j++) {
                 char b;
                 if (FileRead(f, &b, 1) != 1)
                     break;
-                ((char*)second.keys.keys)[j] = b;
+                ((char*)m_MissionKeyArray.m_data)[j] = b;
             }
             gotKeys = true;
         } else if (!strncmp(chunk, "TDAT", 4)) {
-            second.data.size = size;
-            second.data.data = new char[size];
+            m_MissionText.m_size = size;
+            m_MissionText.m_data = new char[size];
             for (unsigned j = 0; j < size; j++) {
                 char b;
                 if (FileRead(f, &b, 1) != 1)
                     break;
-                second.data.data[j] = b;
+                m_MissionText.m_data[j] = b;
             }
             gotData = true;
         } else {
@@ -899,41 +882,35 @@ void CText::LoadMissionText(const char* name) {
             }
         }
     }
-    for (unsigned j = 0; j < second.keys.nKeys; j++)
-        second.keys.keys[j].offset += (uintptr_t)second.data.data;
+    for (unsigned j = 0; j < m_MissionKeyArray.m_size; j++)
+        m_MissionKeyArray.m_data[j].offset += (uintptr_t)m_MissionText.m_data;
     FileClose(f);
     ResumeCounter();
     SetWorkDir("");
-    strcpy((char*)&field_24, name);
-    field_23 = 1;
+    strcpy(m_szMissionName, name);
+    m_bIsMissionPackLoaded = 1;
 }
 
-// Frees the first table pair; also the second unless keepSecond.
+// Frees the first table pair; also the mission tables unless keepMissionPack.
 // 0x6cd8f0
-void CText::Unload(bool keepSecond) {
+void CText::Unload(bool keepMissionPack) {
     Func_6cc7a0(false);
-    if (keys.keys) { delete[] (char*)keys.keys; keys.keys = 0; }
-    keys.nKeys = 0;
-    if (tdat.data) { delete[] (char*)tdat.data; tdat.data = 0; }
-    tdat.size = 0;
-    field_22 = false;
-    if (!keepSecond) {
-        if (second.keys.keys) { delete[] (char*)second.keys.keys; second.keys.keys = 0; }
-        second.keys.nKeys = 0;
-        if (second.data.data) { delete[] (char*)second.data.data; second.data.data = 0; }
-        second.data.size = 0;
-        field_23 = false;
-        field_24 = 0;
-        field_28 = 0;
+    m_MainKeyArray.Unload();
+    m_MainText.Unload();
+    m_bCdErrorLoaded = false;
+    if (!keepMissionPack) {
+        m_MissionKeyArray.Unload();
+        m_MissionText.Unload();
+        m_bIsMissionPackLoaded = false;
+        memset(m_szMissionName, 0, sizeof(m_szMissionName));
     }
 }
 
-// Text for a key: main table, then (if loaded) the second table; else an empty string.
-// the mission text: key lookup in the second table
+// Text for a key: main table, then (if loaded) the mission table; else an empty string.
 // 0x6cd9d0
-char* CTable_6cd9d0::Func_6cd9d0(const char* key, bool* found) {
+char* CKeyArray::Search(const char* key, bool* found) {
     unsigned hash = HashKeyUpper(key);
-    CTable_6cce50::Key* k = keys.Func_6ccf30(hash, keys.keys, 0, (unsigned short)(keys.nKeys - 1));
+    CKeyArray::Key* k = BinarySearch(hash, m_data, 0, (unsigned short)(m_size - 1));
     if (!k) {
         *found = false;
         return 0;
@@ -952,11 +929,11 @@ char* CText::Get(const char* key) {
         return gMissingText;
     }
     unsigned hash = HashKeyUpper(key);
-    CTable_6cce50::Key* k = keys.Func_6ccf30(hash, keys.keys, 0, (unsigned short)(keys.nKeys - 1));
+    CKeyArray::Key* k = m_MainKeyArray.BinarySearch(hash, m_MainKeyArray.m_data, 0, (unsigned short)(m_MainKeyArray.m_size - 1));
     if (!k) {
         bool found = false;
-        if ((g_bffbe0 && field_23) || (field_21 && field_23)) {
-            char* t = second.Func_6cd9d0(key, &found);
+        if ((g_bffbe0 && m_bIsMissionPackLoaded) || (m_bIsMissionTextOffsetsLoaded && m_bIsMissionPackLoaded)) {
+            char* t = m_MissionKeyArray.Search(key, &found);
             if (found)
                 return t;
         }
@@ -972,15 +949,15 @@ char* CText::Get(const char* key) {
 // both TKEY and TDAT have been read; TABL goes to +0x12c, other chunks are skipped byte by byte.
 // Names from the strings. Then the "CDERROR" text and an optional wait loop on 0xc33938.
 // 0x6cdba0
-void CText::Func_6cdba0(bool keepSecond) {
+void CText::Load(bool keepMissionPack) {
     char name[20];
     char hdr[8];
     int offset;
     unsigned char b;
     short version;
     bool gotKeys = false, gotData = false;
-    field_21 = false;
-    Unload(keepSecond);
+    m_bIsMissionTextOffsetsLoaded = false;
+    Unload(keepMissionPack);
     SetWorkDir("TEXT");
     switch (gLanguage) {
     case 0: sprintf(name, "AMERICAN.GXT"); break;
@@ -1003,13 +980,13 @@ void CText::Func_6cdba0(bool keepSecond) {
         if (!*(unsigned*)(hdr + 4))
             continue;
         if (strncmp(hdr, "TABL", 4) == 0) {
-            tabl.Func_6cd030(*(unsigned*)(hdr + 4), f, &offset, 0x58000);
-            field_21 = true;
+            m_MissionTextOffsets.Load(*(unsigned*)(hdr + 4), f, &offset, 0x58000);
+            m_bIsMissionTextOffsetsLoaded = true;
         } else if (strncmp(hdr, "TKEY", 4) == 0) {
-            keys.Func_6cce50(*(unsigned*)(hdr + 4), f, &offset, false);
+            m_MainKeyArray.Load(*(unsigned*)(hdr + 4), f, &offset, false);
             gotKeys = true;
         } else if (strncmp(hdr, "TDAT", 4) == 0) {
-            tdat.Func_6ccf90(*(unsigned*)(hdr + 4), f, &offset, false);
+            m_MainText.Load(*(unsigned*)(hdr + 4), f, &offset, false);
             gotData = true;
         } else {
             for (unsigned short i = 0; i < *(unsigned*)(hdr + 4); i++) {
@@ -1018,17 +995,17 @@ void CText::Func_6cdba0(bool keepSecond) {
             }
         }
     }
-    for (unsigned i = 0; i < keys.nKeys; i++)
-        keys.keys[i].offset += (uintptr_t)tdat.data;
+    for (unsigned i = 0; i < m_MainKeyArray.m_size; i++)
+        m_MainKeyArray.m_data[i].offset += (uintptr_t)m_MainText.m_data;
     FileClose(f);
-    strcpy(cdError, GxtToAnsi(Get("CDERROR"), 0));
-    field_22 = true;
+    strcpy(m_szCdErrorText, GxtToAnsi(Get("CDERROR"), 0));
+    m_bCdErrorLoaded = true;
     SetWorkDir("");
-    if (!keepSecond && g_bffbe0 && !field_23) {
-        while (!field_23 && g_bffbe0 > 0) {
+    if (!keepMissionPack && g_bffbe0 && !m_bIsMissionPackLoaded) {
+        while (!m_bIsMissionPackLoaded && g_bffbe0 > 0) {
             if (gMenu.Func_591590()) {
                 SuspendCounter();
-                Func_6cd370();
+                LoadMissionPackText();
                 SetWorkDir("");
                 ResumeCounter();
             }
@@ -1298,8 +1275,8 @@ void Func_6ccd40(char* text, int time, unsigned short style) {
 }
 
 // 0x6cd0f0
-unsigned char CText::Func_6cd0f0(unsigned char c) {
-    switch ((unsigned char)language) {
+unsigned char CText::GetUpperCase(unsigned char c) {
+    switch ((unsigned char)m_nLangCode) {
     case 'e':
         if ((unsigned char)(c - 'a') <= 25)
             return c - 0x20;
@@ -1359,24 +1336,23 @@ bool __stdcall Func_6cd310(char* out, FILE* f, int* offset, int skipRead) {
 }
 
 // 0x6cd370
-void CText::Func_6cd370() {
+void CText::LoadMissionPackText() {
     Func_6cc7a0(true);
     SetWorkDir("");
-    if (second.keys.keys) {
-        delete[] (char*)second.keys.keys;
-        second.keys.keys = 0;
+    if (m_MissionKeyArray.m_data) {
+        delete[] (char*)m_MissionKeyArray.m_data;
+        m_MissionKeyArray.m_data = 0;
     }
-    second.keys.nKeys = 0;
-    if (second.data.data) {
-        delete[] second.data.data;
-        second.data.data = 0;
+    m_MissionKeyArray.m_size = 0;
+    if (m_MissionText.m_data) {
+        delete[] m_MissionText.m_data;
+        m_MissionText.m_data = 0;
     }
-    second.data.size = 0;
-    field_23 = 0;
-    field_24 = 0;
+    m_MissionText.m_size = 0;
+    m_bIsMissionPackLoaded = 0;
+    memset(m_szMissionName, 0, sizeof(m_szMissionName));
     bool gotKeys = false;
     bool gotData = false;
-    field_28 = 0;
     Func_548800();
     char file[52];
     sprintf(file, "MPACK//MPACK%d//TEXT.GXT", g_bffbe0);
@@ -1390,7 +1366,7 @@ void CText::Func_6cd370() {
             do {
                 char c;
                 if (FileRead(f, &c, 1) != 1) {
-                    field_23 = 0;
+                    m_bIsMissionPackLoaded = 0;
                     return;
                 }
                 offset++;
@@ -1400,54 +1376,33 @@ void CText::Func_6cd370() {
             if (!size)
                 continue;
             if (!strncmp(chunk, "TKEY", 4)) {
-                second.keys.Func_6cce50(size, f, &offset, false);
+                m_MissionKeyArray.Load(size, f, &offset, false);
                 gotKeys = true;
             } else if (!strncmp(chunk, "TDAT", 4)) {
-                second.data.Func_6ccf90(size, f, &offset, false);
+                m_MissionText.Load(size, f, &offset, false);
                 gotData = true;
             } else {
                 for (unsigned j = 0; (j & 0xffff) < size; j++) {
                     char b;
                     if (FileRead(f, &b, 1) != 1) {
-                        field_23 = 0;
+                        m_bIsMissionPackLoaded = 0;
                         return;
                     }
                     offset++;
                 }
             }
         }
-        for (unsigned j = 0; j < second.keys.nKeys; j++)
-            second.keys.keys[j].offset += (uintptr_t)second.data.data;
-        strcpy((char*)&field_24, "MPNAME"); // the tail of "HBMPNAME"
-        field_23 = 1;
+        for (unsigned j = 0; j < m_MissionKeyArray.m_size; j++)
+            m_MissionKeyArray.m_data[j].offset += (uintptr_t)m_MissionText.m_data;
+        strcpy(m_szMissionName, "MPNAME"); // the tail of "HBMPNAME"
+        m_bIsMissionPackLoaded = 1;
         return;
     }
-    field_23 = 0;
+    m_bIsMissionPackLoaded = 0;
 }
 
 // 0x6cdb40
-void CText::Func_6cdb40() {
-    if (second.data.data) {
-        delete[] second.data.data;
-        second.data.data = 0;
-    }
-    second.data.size = 0;
-    if (second.keys.keys) {
-        delete[] (char*)second.keys.keys;
-        second.keys.keys = 0;
-    }
-    second.keys.nKeys = 0;
-    if (tdat.data) {
-        delete[] tdat.data;
-        tdat.data = 0;
-    }
-    tdat.size = 0;
-    if (keys.keys) {
-        delete[] (char*)keys.keys;
-        keys.keys = 0;
-    }
-    keys.nKeys = 0;
-}
+CText::~CText() {}
 
 // 0x6cdeb0
 void CUnk_6cdeb0::Func_6cdeb0(int a0) { field_498 = a0; }

@@ -772,7 +772,6 @@ bool GetBankAndSoundFromScriptSlotAudioEvent(int* id, int* bank, int* sfx, int s
 float GetStatValue_4ps(unsigned short stat);  // 0x56f540
 int IsVeryBusy();                           // 0x4078a0
 void* FindVehicleOfPlayer();                       // 0x4e4470
-static inline bool GetPedTalking_60bc70() { DRAFT_NO_THIS(0x60bc70); } // stub (0x60bc70): a thiscall member whose object the draft lost
 int GetCollectableArea_4448b0(float x, float y, float z); // 0x4448b0 (1: gang territory)
 int GetTextureKey_54d090(const char* name);   // 0x54d090 (a texture name's hash)
 struct CPedModelInfo_4ps { void Func_4d1510(); };          // 0x4d1510
@@ -849,7 +848,7 @@ bool RequestPlayerConversation(CPed* ped) {
     if (((char*)ped)[0x32e] || ((char*)ped)[0x32d])
         return false;
     if (!FindPlayerPed_4ps(-1) || ((char*)FindPlayerPed_4ps(-1))[0x32d] || ((char*)FindPlayerPed_4ps(-1))[0x32e]
-        || g_bf0a1a || g_bf0a17 || GetPedTalking_60bc70() || !ReservePlayerConversationSpeechSlot())
+        || g_bf0a1a || g_bf0a17 || ped->IsSpeaking() || !ReservePlayerConversationSpeechSlot())
         return false;
     g_bf0a38 = ped;
     g_bf0a17 = 1;

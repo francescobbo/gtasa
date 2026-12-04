@@ -44,8 +44,8 @@ public:
     void Func_5b1130();                        // 0x5b1130 the dtor's body (frees an owned attached rw matrix), called by hand on locals built with Func_5b2440
     void ScaleRotation_45db80(float s);        // 0x45db80 right, up, at scaled by s (unit_458e20.cpp)
     void Func_5b1920();                        // 0x5b1920 (two sqrt: re-orthonormalises the rows)
-    CMatrix* Func_5b1e10(CMatrix* m);          // 0x5b1e10 copies m (assignment), then 0x5b11d0; returns this
-    CMatrix& operator=(const CMatrix& m);      // 0x5b1e10 the same function as the original declared it (gta-reversed: CMatrix::operator=)
+    CMatrix* Func_5b1e10(CMatrix* m);          // 0x5b1e10 declaration only: the placeholder spelling of operator= that callers still use
+    CMatrix& operator=(const CMatrix& m);      // 0x5b1e10 the definition; the original declared it operator= (gta-reversed)
     CMatrix& operator*=(const CMatrix& m);     // 0x4105d0 this = this * m (0x5b2590, 0x5b1e10)
     void Func_552eb0(CVector* v);              // 0x552eb0 0x5b16b0 with v's x, y, z (unit_5483f0.cpp)
     void Func_5b1230(CMatrix* m);              // 0x5b1230 copies the first 0x40 bytes
@@ -67,8 +67,8 @@ typedef char CMatrix_size_check[sizeof(CMatrix) == 0x48 || sizeof(void*) != 4 ? 
 
 // out = m * v without / with m's translation (and the transposed rotation), out returned
 // Names of the next three: gta-reversed (its Multiply3x3 overloads, which it tells apart as _MV / _VM, and
-// MultiplyMatrixWithVector), paired by behaviour and by their order in the binary. Its CMatrix::operator= and
-// ~CMatrix are our Func_5b1e10 and Func_5b1130 above.
+// MultiplyMatrixWithVector), paired by behaviour and by their order in the binary. Its CMatrix::operator= is
+// our operator= above (Func_5b1e10 is its declaration-only placeholder); its ~CMatrix is our Func_5b1130.
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0 transposed rotation
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation

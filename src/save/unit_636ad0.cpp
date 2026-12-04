@@ -232,7 +232,7 @@ void Func_444150(int a); // 0x444150
 
 // 0x636c70
 void Func_636c70() {
-    gText.Func_6cdba0(false);
+    gText.Load(false);
     Func_410790();
     Func_40ff50(gCamMatrix ? gCamMatrix + 0x30 : (char*)&gCamPos);
     Func_40fd60(gCamMatrix ? gCamMatrix + 0x30 : (char*)&gCamPos);

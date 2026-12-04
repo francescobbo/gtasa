@@ -756,7 +756,7 @@ void DetectLanguage() {
     default:   gLanguage = 0; break;
     }
     gText.Unload(0);
-    gText.Func_6cdba0(0);
+    gText.Load(0);
 }
 
 // DirectShow movie objects (0xd1dc38 is the IMediaControl, see unit_77c230.cpp).

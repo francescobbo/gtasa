@@ -587,11 +587,11 @@ void CClass_c33938::Func_586e80(int resetBindings) {
         field_e7 = 0;
         StreamingDisableTimer();
         char missionText[8];
-        gObj_949960.CopyMissionTextName(missionText);
+        gObj_949960.GetNameOfLoadedMissionText(missionText);
         if (g_bffbe0 > 0)
-            gObj_949960.Func_6cdba0(true);
+            gObj_949960.Load(true);
         else
-            gObj_949960.Func_6cdba0(false);
+            gObj_949960.Load(false);
         if (missionText[0])
             gObj_949960.LoadMissionText(missionText);
         StreamingEnableTimer();
@@ -2698,7 +2698,7 @@ void CClass_c33938::Func_590720() {
                     gObj_93c998.RetuneRadio(field_52);
                     if (field_84 != prevLang) {
                         field_8c = 1;
-                        gObj_949960.Func_6cdba0(false);
+                        gObj_949960.Load(false);
                         field_e7 = 1;
                         Func_586e80(0);
                         OutputDebugStringA("The previously saved language is now in use");

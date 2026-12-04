@@ -296,7 +296,7 @@ public:
     void PlayHornOrSiren(char a, char b, char c, tVehicleAudioParams* params); // 0x505640
     void PlayTrainBrakeSound(int a, float b, float c);  // 0x5062c0
     void ProcessEngineDamage(tVehicleAudioParams* params);             // 0x506a50
-    void ProcessPlayerCombine(tVehicleAudioParams* params);             // 0x506cb0
+    void ProcessNitro(tVehicleAudioParams* params);             // 0x506cb0
     void ProcessMovingParts(tVehicleAudioParams* params);             // 0x506eb0
     void Terminate();                         // 0x507550
     void ProcessDummyStateTransition(short state, float a, tVehicleAudioParams* params); // 0x508400
@@ -319,7 +319,7 @@ public:
     void GetAccelAndBrake(tVehicleAudioParams* params); // 0x500a70
     void ProcessDummyTrainEngine(tVehicleAudioParams* params); // 0x50c2b0
     void ProcessPlayerTrainBrakes(tVehicleAudioParams* params); // 0x50c650
-    void ProcessNitro(tVehicleAudioParams* params); // 0x50c8b0
+    void ProcessPlayerCombine(tVehicleAudioParams* params); // 0x50c8b0
     void ProcessSpecialVehicle(tVehicleAudioParams* params); // 0x50d6d0
     void ProcessDummyRCHeli(tVehicleAudioParams* params); // 0x5066d0
     void ProcessDummyRCPlane(tVehicleAudioParams* params); // 0x506430

@@ -246,6 +246,14 @@ pattern was proven.
   register assignment (two frame-name callbacks).
 - **Float fields copied with integer moves** come from a fixed-size `memcpy` (or struct copy), not
   float assignments: it keeps the raw bits (`StoreColBounds`).
+- **A global store lands between a load and its store in the original:** make the stored variable
+  file-static (`static bool gIplExtraPosPending_95bb14; // 0x95bb14`). An internal-linkage store
+  is proven not to alias the reads through a pointer parameter, so the scheduler is free to move
+  it; an extern one is ordered conservatively around them (`SetIplExtraPos` `0x4045f0`: static
+  flag + `g = *pos` matches; the extern flag lands the store at the top or after the copy).
+  build.py's `pin_data` still places the static at the comment's address in the exe. If the
+  variable is shared across units, split the copy and load the last value into an `int` temp
+  first (a float temp compiles to `fld/fstp`).
 - **`strcpy` into a member:** read the destination back from the object field (`strcpy(this->name, s)` after
   storing it) to get the original's pointer-register setup (model-info SetAnimFile overrides `0x4cf260`, `0x4d18f0`).
 - **Record walks:** a base pointer starting 4 bytes into each record, with the stores spelled out in the

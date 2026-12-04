@@ -499,12 +499,12 @@ void CMatrix::UpdateRW() {
 }
 
 // assignment: rows plus the two words after them, then the attached rw matrix updated
-// 0x5b1e10
-CMatrix* CMatrix::Func_5b1e10(CMatrix* m) {
-    memcpy(this, m, 0x40);
+// 0x5b1e10 target: ??4CMatrix@@QAEAAV0@ABV0@@Z
+CMatrix& CMatrix::operator=(const CMatrix& m) {
+    memcpy(this, &m, 0x40);
     if (m_attached)
         UpdateRwMatrix(m_attached);
-    return this;
+    return *this;
 }
 
 // rotation about z only (the translation is kept)
