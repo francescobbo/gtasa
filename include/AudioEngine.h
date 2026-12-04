@@ -5,6 +5,7 @@ class CPed;
 class CEntity;
 class CObject;
 class CAEGlobalWeaponAudioEntity;
+struct tVehicleAudioSettings;
 // The audio engine, the object at 0x93c998 (gta-reversed's name; no RTTI). Methods: src/Audio/AudioEngine.cpp.
 class CAudioEngine {
 public:
@@ -32,7 +33,7 @@ public:
     void ReportWaterSplashAtPosition(CVector pos, float vol);       // 0x513090
     void ReportWeaponEvent(int ev, int a, int entity);              // 0x5130c0
     void ReportDoorMovement(CObject* o);                            // 0x5130d0 (a swinging object, 0x5b9320)
-    void StopRadio(int a, int b);                                   // 0x5130f0
+    void StopRadio(tVehicleAudioSettings* settings, int b);                                   // 0x5130f0
     void SetRadioAutoRetuneOnOff(char v);                           // 0x513100
     void SetBassEnhanceOnOff(char v);                               // 0x513110
     void SetRadioBassSetting(int a0, float a1);                     // 0x513120
@@ -41,7 +42,7 @@ public:
     bool IsRadioRetuneInProgress();                                 // 0x513170
     char HasRadioRetuneJustStarted();                              // 0x513160
     const char* RadioStationName(unsigned char station);            // 0x513180
-    void GetRadioStationNameKey(int a, int b);                      // 0x513190 (radio 0x4f3860)
+    void GetRadioStationNameKey(int a, char* key);                      // 0x513190 (radio 0x4f3860)
     int* GetRadioStationListenTimes();                             // 0x5131a0
     void DisplayRadioStationName();                             // 0x5131b0
     char GetCurrentRadioStationID();                                // 0x5131c0 (current station)
@@ -90,7 +91,7 @@ public:
     void ResetSoundEffects();                                       // 0x513ea0 stops everything (sounds, front-end events 0x24 / 0x23, mission slots, weather)
     void Shutdown();                                                // 0x513f40
     void StartRadio_5140c0(unsigned char station, int a);           // 0x5140c0
-    void StartRadio(int a);                                         // 0x5140f0
+    void StartRadio(tVehicleAudioSettings* settings);                                         // 0x5140f0
     void RetuneRadio(char v);                                       // 0x514110
     void PreloadCutsceneTrack(int track, int a);                    // 0x514130
     void PreloadBeatTrack(int track);                               // 0x514250

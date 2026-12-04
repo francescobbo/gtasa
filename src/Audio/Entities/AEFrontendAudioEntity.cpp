@@ -18,8 +18,8 @@
 // over 350 ms, events 0x10 / 0x21 stop after 1900 / 100 ms of their start time (+0x90 / +0x94);
 // the tracked sound (+0x98) is forgotten when it ends
 // 0x4e98a0
-void CAEFrontendAudioEntity::UpdateParameters(int soundAddress, short playPosition) {
-    CAESound* sound = (CAESound*)soundAddress;
+void CAEFrontendAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosition) {
+    CAESound* sound = soundAddress;
     char* self = (char*)this;
     if (!sound)
         return;

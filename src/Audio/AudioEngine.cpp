@@ -113,7 +113,7 @@ void CAudioEngine::ReportWeaponEvent(int ev, int a, int b) { m_globalWeaponAudio
 void CAudioEngine::ReportDoorMovement(CObject* o) { m_doorAudio.AddAudioEvent(0xa3, (CEntity*)o); }
 
 // 0x5130f0
-void CAudioEngine::StopRadio(int a, int b) { AERadioTrackManager.StopRadio((tVehicleAudioSettings*)a, b); }
+void CAudioEngine::StopRadio(tVehicleAudioSettings* settings, int b) { AERadioTrackManager.StopRadio(settings, b); }
 
 // 0x513100
 void CAudioEngine::SetRadioAutoRetuneOnOff(char v) { AERadioTrackManager.SetRadioAutoRetuneOnOff(v); }
@@ -142,7 +142,7 @@ const char* CAudioEngine::RadioStationName(unsigned char station) {
 }
 
 // 0x513190
-void CAudioEngine::GetRadioStationNameKey(int a, int b) { AERadioTrackManager.GetRadioStationNameKey(a, (char*)b); }
+void CAudioEngine::GetRadioStationNameKey(int a, char* key) { AERadioTrackManager.GetRadioStationNameKey(a, key); }
 
 // 0x5131a0
 int* CAudioEngine::GetRadioStationListenTimes() { return AERadioTrackManager.GetRadioStationListenTimes(); }
@@ -181,8 +181,10 @@ void CAudioEngine::StopCutsceneTrack(int a) {
         m_bPlayingMissionCompleteTrack = 0;
         return;
     }
-    if (m_bPlayingMissionCompleteTrack)
-        *(unsigned short*)&m_bPlayingMissionCompleteTrack = 0x100;
+    if (m_bPlayingMissionCompleteTrack) {
+        m_bPlayingMissionCompleteTrack = 0;
+        m_bStoppingMissionCompleteTrack = 1; // the two byte stores merge into one word store
+    }
 }
 
 // 0x5132f0
@@ -484,9 +486,9 @@ void CAudioEngine::StartRadio_5140c0(unsigned char station, int mode) {
 }
 
 // 0x5140f0
-void CAudioEngine::StartRadio(int a) {
+void CAudioEngine::StartRadio(tVehicleAudioSettings* settings) {
     if (!AECutsceneTrackManager.GetCutsceneTrackStatus())
-        AERadioTrackManager.StartRadioWithSettings((tVehicleAudioSettings*)a);
+        AERadioTrackManager.StartRadioWithSettings(settings);
 }
 
 // 0x514110

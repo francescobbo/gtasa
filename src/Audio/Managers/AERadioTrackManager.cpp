@@ -1,3 +1,4 @@
+#include "RadioStats.h"
 #include "AEAudioUtility.h"
 #include "AEAudioPlatform.h"
 #include "AEPedSpeechState.h"
@@ -31,7 +32,6 @@ int CPad::IsRadioTrackSkipPressed() {
     return 0;
 }
 
-int* GetFullFavoriteRadioStationList();         // 0x56f620
 // tracks that never play (cut content ranges)
 // Steam-only (the 1.0 exe has nothing between CPad::IsRadioTrackSkipPressed 0x4e7f20 and
 // CAERadioTrackManager::Reset 0x4e7f80, its neighbours here): true for the music tracks removed from later
@@ -744,9 +744,8 @@ char CAERadioTrackManager::ChooseMusicTrackIndex(char station) {
         bool recentlyPlayed = false;
         if (tries++ < gRadioMusicTrackCounts[st]) {
             for (char k = 0;; k++) {
-                int lim = gRadioMusicTrackCounts[st] - 2;
-                if (lim > 0x14)
-                    lim = 0x14;
+                // ternary recomputing the count (not an if-clamp) gives the original's registers
+                int lim = gRadioMusicTrackCounts[st] - 2 > 0x14 ? 0x14 : gRadioMusicTrackCounts[st] - 2;
                 if (k >= lim)
                     break;
                 if (trackIndex == gRadioMusicTrackHistory[st][k]) {

@@ -32,7 +32,7 @@ typedef char tCollisionSound_size_check[sizeof(tCollisionSound) == 0x14 || sizeo
 // ctor inlined in 0x513890). The one-shot sounds are built in the base's sound at +0x8.
 class CAECollisionAudioEntity : public CAEAudioEntity {
 public:
-    virtual void UpdateParameters(int sound, short playPos); // 0x4e4ae0
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4e4ae0
     __declspec(noinline) unsigned short GetRandomCollisionSound(unsigned char kind); // 0x4e51d0
     void SetLastCollisionSound(unsigned char kind, short sound); // 0x4e5230
     void Func_4e5940(CEntity*, CEntity*, unsigned char, unsigned char, float, void*); // 0x4e5940

@@ -17,8 +17,8 @@ void CAEFireAudioEntity::Initialise(CFxSystem* system) { m_FxSystem = system; m_
 void CAEFireAudioEntity::Terminate() { AESoundManager.CancelSoundsOwnedByAudioEntity(this, 1); m_FxSystem = 0; }
 
 // 0x4e7a90
-void CAEFireAudioEntity::UpdateParameters(int soundAddress, short playPosition) {
-    CAESound* sound = (CAESound*)soundAddress;
+void CAEFireAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosition) {
+    CAESound* sound = soundAddress;
     if ((short)playPosition > 0) {
         if (m_FxSystem) {
             RwMatrix_fx m;

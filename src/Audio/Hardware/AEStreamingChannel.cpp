@@ -395,9 +395,9 @@ bool CAEStreamingChannel::Initialise() {
 // Prepare a new decoder (optionally stopping the current stream) and fill the playback buffer;
 // every sample or-ed with 1 (sic, as the original), position 0, the decoder's sample rate
 // 0x4fde60
-void CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* decoder, unsigned char trackFlags, int stopCurrent) {
+int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* decoder, unsigned char trackFlags, int stopCurrent) {
     if (!decoder || !m_pBuffer)
-        return;
+        return -1;
     if ((char)stopCurrent) {
         int state = m_nState;
         if ((state == STREAM_STATE_PLAYING || state == STREAM_STATE_ENDED || state == STREAM_STATE_PLAY_REQUESTED)
@@ -434,6 +434,7 @@ void CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* decoder, unsigned c
     m_pBuffer->SetCurrentPosition(0);
     m_nPlayTime = 0;
     SetOriginalFrequency((unsigned short)m_pDecoder->GetSampleRate());
+    return 0;
 }
 
 // streaming service: state changes, then refills the half of the STREAM_BUFFER_SIZE-byte buffer not playing

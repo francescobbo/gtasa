@@ -248,28 +248,29 @@ CAESound::~CAESound() {
 // Matching: integer reference casts retain the original bit copies of float fields.
 // 0x4fb520 target: ??4CAESound@@QAEAAU0@ABU0@@Z
 CAESound& CAESound::operator=(const CAESound& o) {
-    if (&o == this)
+    if (this == &o)
         return *this;
+    CEntity* old = m_PhysicalEntity;
     void** e = (void**)&m_PhysicalEntity;
-    if (*e) {
+    if (old) {
         ((CEntity*)*e)->CleanUpOldReference(e);
         *e = 0;
     }
     m_BankSlotId = o.m_BankSlotId;
     m_SoundId = o.m_SoundId;
-    (int&)m_AudioEntity = (const int&)o.m_AudioEntity;
+    m_AudioEntity = o.m_AudioEntity;
     m_Event = o.m_Event;
     m_ClientVariable = o.m_ClientVariable;
     m_Volume = o.m_Volume;
     m_RollOffFactor = o.m_RollOffFactor;
     m_Speed = o.m_Speed;
     m_SpeedVariance = o.m_SpeedVariance;
-    (int&)m_CurrPos.x = (const int&)o.m_CurrPos.x;
-    (int&)m_CurrPos.y = (const int&)o.m_CurrPos.y;
-    (int&)m_CurrPos.z = (const int&)o.m_CurrPos.z;
-    (int&)m_PrevPos.x = (const int&)o.m_PrevPos.x;
-    (int&)m_PrevPos.y = (const int&)o.m_PrevPos.y;
-    (int&)m_PrevPos.z = (const int&)o.m_PrevPos.z;
+    *(int*)&m_CurrPos.x = *(const int*)&o.m_CurrPos.x; // dword copies of the vectors (the original copies bits, not floats)
+    *(int*)&m_CurrPos.y = *(const int*)&o.m_CurrPos.y;
+    *(int*)&m_CurrPos.z = *(const int*)&o.m_CurrPos.z;
+    *(int*)&m_PrevPos.x = *(const int*)&o.m_PrevPos.x;
+    *(int*)&m_PrevPos.y = *(const int*)&o.m_PrevPos.y;
+    *(int*)&m_PrevPos.z = *(const int*)&o.m_PrevPos.z;
     m_LastFrameUpdatedAt = o.m_LastFrameUpdatedAt;
     m_CurrTimeUpdateMs = o.m_CurrTimeUpdateMs;
     m_PrevTimeUpdateMs = o.m_PrevTimeUpdateMs;
@@ -281,10 +282,10 @@ CAESound& CAESound::operator=(const CAESound& o) {
     m_IsInUse = o.m_IsInUse;
     m_PlayTime = o.m_PlayTime;
     m_IsPhysicallyPlaying = o.m_IsPhysicallyPlaying;
-    (int&)m_ListenerVolume = (const int&)o.m_ListenerVolume;
-    (int&)m_ListenerSpeed = (const int&)o.m_ListenerSpeed;
+    m_ListenerVolume = o.m_ListenerVolume;
+    m_ListenerSpeed = o.m_ListenerSpeed;
     m_HasRequestedStopped = o.m_HasRequestedStopped;
-    (int&)m_Headroom = (const int&)o.m_Headroom;
+    m_Headroom = o.m_Headroom;
     m_Length = o.m_Length;
     *e = 0;
     if ((void* const&)o.m_PhysicalEntity) {
@@ -469,7 +470,7 @@ void CAESound::UpdateParameters(int playPos) {
             m_HasRequestedStopped = 1;
     }
     if ((m_Flags & 4) && m_AudioEntity) {
-        ((CAEAudioEntity*)m_AudioEntity)->UpdateParameters((intptr_t)this, playPos);
+        ((CAEAudioEntity*)m_AudioEntity)->UpdateParameters(this, playPos);
         if (m_SpeedVariance == 0.0f)
             m_ListenerSpeed = m_Speed;
     }

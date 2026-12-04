@@ -47,15 +47,16 @@ void CAudioZones::RegisterAudioSphere(const char* name, short id, bool on, float
 // 0x514570
 void CAudioZones::RegisterAudioBox(const char* name, short id, bool on, float x1, float y1, float z1, float x2,
                              float y2, float z2) {
-    strcpy(gAudioBoxes_bfb110[gNumAudioBoxes].m_szName, name);
+    tAudioZoneBox* box = &gAudioBoxes_bfb110[gNumAudioBoxes];
+    strcpy(box->m_szName, name);
     gAudioBoxes_bfb110[gNumAudioBoxes].m_nAudioZone = id;
     gAudioBoxes_bfb110[gNumAudioBoxes].m_Flags = (on & 1) | (gAudioBoxes_bfb110[gNumAudioBoxes].m_Flags & 0xfffe);
-    gAudioBoxes_bfb110[gNumAudioBoxes].m_Min[0] = (short)(x1 * 8.0);
-    gAudioBoxes_bfb110[gNumAudioBoxes].m_Min[1] = (short)(y1 * 8.0);
-    gAudioBoxes_bfb110[gNumAudioBoxes].m_Min[2] = (short)(z1 * 8.0);
-    gAudioBoxes_bfb110[gNumAudioBoxes].m_Max[0] = (short)(x2 * 8.0);
-    gAudioBoxes_bfb110[gNumAudioBoxes].m_Max[1] = (short)(y2 * 8.0);
-    gAudioBoxes_bfb110[gNumAudioBoxes].m_Max[2] = (short)(z2 * 8.0);
+    box->m_Min[0] = (short)(x1 * 8.0);
+    box->m_Min[1] = (short)(y1 * 8.0);
+    box->m_Min[2] = (short)(z1 * 8.0);
+    box->m_Max[0] = (short)(x2 * 8.0);
+    box->m_Max[1] = (short)(y2 * 8.0);
+    box->m_Max[2] = (short)(z2 * 8.0);
     gNumAudioBoxes++;
 }
 

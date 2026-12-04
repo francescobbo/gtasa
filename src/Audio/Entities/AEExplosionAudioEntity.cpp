@@ -12,8 +12,8 @@
 
 // fades a playing explosion sound out by 1 dB a frame (not below 0)
 // 0x4e7670
-void CAEExplosionAudioEntity::UpdateParameters(int s, short playPos) {
-    CAESound* sound = (CAESound*)s;
+void CAEExplosionAudioEntity::UpdateParameters(CAESound* s, short playPos) {
+    CAESound* sound = s;
     if ((short)playPos <= 0)
         return;
     float v = sound->m_Volume;

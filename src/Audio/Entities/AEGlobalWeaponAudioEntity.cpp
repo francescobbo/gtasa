@@ -12,7 +12,7 @@
 // units.txt row 0x4e9a90 (class CAEGlobalWeaponAudioEntity, RTTI; vtable 0x8ad824): its sound callback.
 // a finished sound (pos -1) is dropped from the four tracked sounds
 // 0x4e9a90
-void CAEGlobalWeaponAudioEntity::UpdateParameters(int soundAddress, short playPosition) {
+void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosition) {
     void* sound = (void*)soundAddress;
     short pos = (short)playPosition;
     if (pos != -1)

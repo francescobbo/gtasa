@@ -13,7 +13,7 @@ class CAEAudioEntity { // vtable 0x8a3170
 public:
     CAEAudioEntity() {} // inlined into every derived ctor (m_Sound's ctor clears its +8, i.e. +0x10)
     ~CAEAudioEntity() {} // inlined into the derived dtors: destroys m_Sound (0x4fb500)
-    virtual void UpdateParameters(int a0, short a1); // 0x4e2100
+    virtual void UpdateParameters(CAESound* a0, short a1); // 0x4e2100
     void* m_Entity;              // +0x4 (0 in 0x4efed0)
     CAESound m_Sound;            // +0x8 (0x74 bytes)
 };
@@ -55,7 +55,7 @@ public:
     short Func_4ef6b0(short s);               // 0x4ef6b0 the sound's repeat delay (0x936c38 table)
     int Func_4ef8c0(short s);                 // 0x4ef8c0 busy speech slots saying s
     bool Func_4f08f0(int model);              // 0x4f08f0 voice type (+0x92) / voice (+0x94) from the ped model
-    virtual void UpdateParameters(int a0, short a1); // 0x4ee340
+    virtual void UpdateParameters(CAESound* a0, short a1); // 0x4ee340
     virtual void AddScriptSayEvent(int a0, int a1, int a2, int a3, int a4); // 0x4eff40
     virtual void Terminate(); // 0x4f0680
     virtual void PlayLoadedSound(); // 0x4f0d20
@@ -63,11 +63,28 @@ public:
     virtual bool WillPedChatAboutTopic(int a0); // 0x4f0820
     virtual int GetPedType(); // 0x4eeff0
     virtual bool IsPedFemaleForAudio(); // 0x4ef010
-    char field_7c[0xa0 - 0x7c]; // +0x7c (stores by offset in AEPedSpeechAudioEntity.cpp)
-    CAESound* field_a0; // +0xa0 the speech sound (object pointer: calls)
-    char pad_a4[4];
+    // fields +0x7c..+0xb3: names from gta-reversed (CAEPedSpeechAudioEntity), paired by offset and by use
+    // (ctor 0x4efed0: -1 at +0xa4/+0xa6/+0xa8/+0xb0, -100.0f at +0xac); types are what the matched code stores
+    CAESound* m_Sounds[5]; // +0x7c not used by the code (gta-reversed)
+    char m_IsInitialized; // +0x90 (bool in gta-reversed)
+    char pad_91;
+    short m_PedAudioType; // +0x92 voice type, 0..5 (the engine's ped audio type)
+    short m_VoiceID; // +0x94 voice within the type
+    short m_IsFemale; // +0x96 (read as a byte by IsPedFemaleForAudio)
+    char m_IsPlayingSpeech; // +0x98 (bool in gta-reversed; the ctor clears +0x98/+0x99 with one word store)
+    char m_IsSpeechDisabled; // +0x99
+    char m_IsSpeechForScriptsDisabled; // +0x9a
+    char m_IsFrontend; // +0x9b played directly as a 2D sound
+    char m_IsForcedAudible; // +0x9c copied to the slot's ForceAudible
+    char pad_9d[3];
+    CAESound* field_a0; // +0xa0 the speech sound (object pointer: calls; m_Sound in gta-reversed)
+    short m_SoundID; // +0xa4 sound of the playing speech, -1 none
+    short m_BankID; // +0xa6 its sound bank
     short m_speechSlot; // +0xa8 index into the speech slots at 0xbf1258 (0x1c bytes each; name from behaviour)
-    char pad_aa[0xb4 - 0xaa];
+    char pad_aa[2];
+    float m_EventVolume; // +0xac -100.0f when idle
+    short m_LastGCtx; // +0xb0 last global speech context, -1 none
+    char pad_b2[2];
     int m_ContextNextPlayTimes[19]; // +0xb4, contexts 0x154..0x166
 };
 
@@ -78,7 +95,7 @@ public:
 
     CAEPedlessSpeechAudioEntity(); // 0x4f1230
     short AddSayEvent(int a, int b, int c, int d, float e, int f, char g, char h); // 0x4f12f0 (ret 0x20)
-    virtual void UpdateParameters(int a0, short a1); // 0x4efc30
+    virtual void UpdateParameters(CAESound* a0, short a1); // 0x4efc30
     virtual void Terminate(); // 0x4f14f0
     virtual void PlayLoadedSound(); // 0x4f1570
     void AddScriptSayEvent(int a0, int a1, int a2, int a3, int a4);
@@ -102,7 +119,7 @@ public:
         for (int i = 0; i < 6; i++) field_84[i] = 0;
         m_FlameThrowerIdleGasLoopSound = 0;
     }
-    virtual void UpdateParameters(int a0, short a1); // 0x5101a0
+    virtual void UpdateParameters(CAESound* a0, short a1); // 0x5101a0
     // the gunshot sounds (audioV): e the shooter, sfx -1 for none, ev also the frontend volume index
     void PlayGoggleSound(int a, int ev);                                                   // 0x50ea70
     void PlayGunSounds(CEntity* e, short sfx1, short sfx2, short sfx3, short sfx4, short sfx5, int ev,
@@ -127,7 +144,7 @@ public:
     char m_ChainsawState;    // +0x80 (a byte: 0x50ee90, 0x5100c0)
     char pad_81[3];
     int field_84[6];  // +0x84..+0x98
-    int m_FlameThrowerIdleGasLoopSound;     // +0x9c
+    CAESound* m_FlameThrowerIdleGasLoopSound;     // +0x9c
 };
 
 class CAEPedWeaponAudioEntity : public CAEWeaponAudioEntity { // vtable 0x8b6e98
@@ -161,7 +178,7 @@ public:
     void SwapSounds();                                             // 0x4ff040 (swaps which loop sounds, next switch time)
     char DoSoundsSwitchThisFrame();                                 // 0x4ff0d0 (char: the original returns a seta byte)
     void PlayTwinLoopSound(CVector pos, float volume, float a2, float a3, float a4, short flags); // 0x4ff0e0
-    virtual void UpdateParameters(int sound, short playPos); // 0x4ff290 sound update callback
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4ff290 sound update callback
     // fields: gta-reversed's names and types (its VALIDATE_SIZE 0xa8 holds)
     short m_BankSlot;                  // +0x7c
     short m_SoundIDs[2];               // +0x7e
@@ -186,7 +203,7 @@ public:
     void UpdateGenericWaterCannonSound(char on, short index, short bank, short sfx, float speed, float volume, CVector position, float distance); // 0x50e480
     void Service(); // 0x50e5f0
 
-    virtual void UpdateParameters(int sound, short playPos); // 0x50e3e0 (forgets a finished sound)
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x50e3e0 (forgets a finished sound)
     void Func_50e5c0(); // 0x50e5c0 (stops the four sounds)
     ~CAEWaterCannonAudioEntity(); // 0x75aea0
     unsigned char m_bInitialised; // +0x7c
@@ -200,7 +217,7 @@ public:
 class CAEWeatherAudioEntity : public CAEAudioEntity { // vtable 0x8be278
 public:
     void Func_510a00(); // 0x510a00 the weather sounds (ambience banks, rain loops)
-    virtual void UpdateParameters(int sound, short playPos); // 0x511160 the weather sounds' update (by event id at sound +0xc)
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x511160 the weather sounds' update (by event id at sound +0xc)
     void Func_511fc0(int ev); // 0x511fc0 thunder (event 0x8d), louder with the lightning flash length
     char m_nThunderFrequencyVariationCounter; // +0x7c which of the three thunder speeds (0x93c68c) is next
     static void StaticReset(); // 0x5109c0
@@ -221,7 +238,7 @@ public:
     void Func_4ebbe0(float a, float angle); // 0x4ebbe0 the three loops (+0x9c..+0xa4) eased up (a > 0.5) or down
     void Func_4ebe40();         // 0x4ebe40 stops and forgets the three loops
     void Func_4ed690();         // 0x4ed690 starts the three loops
-    virtual void UpdateParameters(int sound, short playPos); // 0x4ebea0 sound update callback
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4ebea0 sound update callback
     // AEPedAudioEntity.cpp; the one-shot sounds are built in the base's sound at +0x8
     void Terminate();                                                             // 0x4ec0d0
     void Func_4ec150(int ev, float vol, float speed, unsigned char surface);      // 0x4ec150 (footstep, by surface)
@@ -245,11 +262,11 @@ public:
     int field_94;     // +0x94 the ped (0x4ebb80)
     char field_98;    // +0x98 (0x4ebbe0 runs only when set)
     char pad_99[3];
-    int field_9c;     // +0x9c
-    int field_a0;     // +0xa0
-    int field_a4;     // +0xa4
+    CAESound* field_9c; // +0x9c
+    CAESound* field_a0; // +0xa0
+    CAESound* field_a4; // +0xa4
     CAETwinLoopSoundEntity m_twinLoop; // +0xa8
-    int field_150;    // +0x150 a sound (the manager's copy)
+    CAESound* field_150; // +0x150 a sound (the manager's copy)
     char pad_154[4];
     float m_windVolume; // +0x158 the wind loop's current volume (name from behaviour: 0x5fa..)
 };
@@ -265,7 +282,7 @@ public:
     void EnableHelicoptor(); // 0x5015d0
 
     CAEVehicleAudioEntity();                    // 0x501e80
-    virtual void UpdateParameters(int sound, short playPos); // 0x507360 sound update callback
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x507360 sound update callback
     void Initialise(CVehicle* vehicle);         // 0x503200
     int GetVehicleSoundCategory();             // 0x5008f0
     bool IsAccInhibitedForLowSpeed(const tVehicleAudioParams* params);        // 0x5009e0
@@ -367,7 +384,7 @@ public:
     char m_IsPlayerDriverAboutToExit; // +0xa7
     char m_IsWreckedVehicle; // +0xa8
     char m_State; // +0xa9
-    char m_AuGear; // +0xaa
+    unsigned char m_AuGear; // +0xaa
     char pad_ab;
     float m_CrzCount; // +0xac
     char m_IsSingleGear; // +0xb0
@@ -445,7 +462,7 @@ public:
     void Initialise(); // 0x5d4900
 
     ~CAEFrontendAudioEntity() {} // inline; out-of-line copy 0x512b00 (AudioEngine.cpp)
-    virtual void UpdateParameters(int sound, short playPos); // 0x4e98a0
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4e98a0
     void Reset();                          // 0x4e7fd0
     void AddAudioEvent(int ev, float a, float b);  // 0x4e8030 a front-end sound event
     char IsLoadingTuneActive(); // 0x4e8000  (from AudioEngine.cpp)
@@ -470,7 +487,7 @@ typedef char CAEFrontendAudioEntity_size_check[sizeof(CAEFrontendAudioEntity) ==
 class CAEDoorAudioEntity : public CAEAudioEntity { // vtable 0x8a3178
 public:
     CAEDoorAudioEntity() { m_nTime = 0; m_nMovingDoorTime = 0; field_84 = 0; } // inlined in 0x513710 / 0x513890
-    virtual void UpdateParameters(int sound, short playPos); // 0x4e7520 (the opening sounds 0x9f / 0xa1)
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4e7520 (the opening sounds 0x9f / 0xa1)
     void Reset(); // 0x4e7150
     void Func_4e7170(short sfx, int ev, CVector* pos, float vol, float speed); // 0x4e7170 (bank 0x33 slot 0x1f)
     void AddAudioEvent_4e7310(int ev, CVector* pos, float vol, float speed); // 0x4e7310 (events 0x9f..0xa2)
@@ -486,7 +503,7 @@ typedef char CAEDoorAudioEntity_size_check[sizeof(CAEDoorAudioEntity) == 0x88 ||
 class CAEPoliceScannerAudioEntity : public CAEAudioEntity { // vtable 0x8a9000
 public:
     void Dtor_4f2090();                          // 0x4f2090 the destructor's body (stops a report it started)
-    virtual void UpdateParameters(int sound, short playPos); // 0x4f2820 the report's sounds, one after the other
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4f2820 the report's sounds, one after the other
     void PlayPoliceScannerDialogue(short* a, short* b);        // 0x4f2160 starts a report of the two 5-sound lists
     void PlayNextDialogueSound();                  // 0x4f21f0
     void AddAudioEvent_4f2460(int ev, int crime, CVector* pos); // 0x4f2460 a crime report (event 0xa4) at pos
@@ -501,7 +518,7 @@ public:
 class CAEExplosionAudioEntity : public CAEAudioEntity { // vtable 0x8ad82c
 public:
     CAEExplosionAudioEntity() { field_7c = 0; } // inlined in 0x513710
-    virtual void UpdateParameters(int sound, short playPos); // 0x4e7670 fades playing sounds by 1 dB
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4e7670 fades playing sounds by 1 dB
     void AddAudioEvent_4e76c0(int ev, CVector* pos, float vol); // 0x4e76c0 the explosion (event 0x81, bank 0x34 slot 4)
     char field_7c; // +0x7c which of the three speeds (0x91e734) is next
     char pad_7d[3];
@@ -526,7 +543,7 @@ public:
 
     CAEScriptAudioEntity();     // 0x513710
     ~CAEScriptAudioEntity() {}  // inline; out-of-line copy 0x512b80 (AudioEngine.cpp)
-    virtual void UpdateParameters(int sound, short playPos); // 0x4f8340
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4f8340
     int GetMissionAudioEvent(unsigned char slot);           // 0x4f7980 (a mission audio slot's state)
     int SetMissionAudioPosition(unsigned char slot, void* pos); // 0x4f7a20 (the slot's position)
     void* GetMissionAudioPosition(unsigned char slot);         // 0x4f7e70

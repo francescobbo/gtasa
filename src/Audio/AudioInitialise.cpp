@@ -1,3 +1,4 @@
+#include "RadioStats.h"
 #include "AEAudioUtility.h"
 #include "AEAudioPlatform.h"
 #include "AEPedSpeechState.h"
@@ -31,7 +32,6 @@
 // Audio initialisation helpers and engine startup (0x5d4090-0x5d4d60).
 
 // Hardware channel allocation and audio subsystem startup.
-int GetFullFavoriteRadioStationList();                             // 0x56f620
 
 
 // 0x5d4090
@@ -59,7 +59,7 @@ bool CAERadioTrackManager::Initialise(int channel) {
     m_Mode = 7;
     m_IsInitialised = 0;
     m_DisplayStationName = 0;
-    memcpy(m_ListenTimes, (void*)GetFullFavoriteRadioStationList(), 0x38);
+    memcpy(m_ListenTimes, GetFullFavoriteRadioStationList(), 0x38);
     for (int k = 0; k < 14; k++) {
         memset(gRadioMusicTrackHistory[k], -1, sizeof(gRadioMusicTrackHistory[k]));
         for (int j = 0; j < 8; j++) gRadioIdentTrackHistory[k][j] = -1;
@@ -129,7 +129,7 @@ bool CAERadioTrackManager::Initialise(int channel) {
 }
 
 // 0x5d4430
-unsigned int CAECutsceneTrackManager::Initialise(unsigned int channel) {
+bool CAECutsceneTrackManager::Initialise(unsigned int channel) {
     m_nAudioChannel = channel;
     m_bPlayRequest = 0;
     m_bPaused = 0;
@@ -139,7 +139,7 @@ unsigned int CAECutsceneTrackManager::Initialise(unsigned int channel) {
     m_nStatus = 8;
     m_nTrackId = -1;
     field_10 = -1;
-    return 1;
+    return true;
 }
 
 // 0x5d4460
@@ -238,7 +238,8 @@ void InitialisePedSpeechState() {
     int* timer = g_bf0ca8;
     int nTimer = 0x168;
     do {
-        *timer++ = (int&)gAudioTimeMs + RandomTrackIndex(3000, 7000);
+        int now = (int&)gAudioTimeMs; // read before the call, as the original does
+        *timer++ = now + RandomTrackIndex(3000, 7000);
     } while (--nTimer);
     gConversationSlotFirst_bf0a40 = -1;
     g_bf0a48 = 0;

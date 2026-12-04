@@ -173,13 +173,13 @@ int __stdcall GetUserTrackDecoder(const char* path) {
 bool FileSeek(FILE* file, long offset, int origin); // 0x548930
 
 // 0x4ff470
-char* CUserTracks::LoadTrackFilename(volatile int track) {
-    int idx = track;
+char* CUserTracks::LoadTrackFilename(volatile intptr_t track) {
+    int idx = (int)track;
     if (idx >= (unsigned short)m_nTracks) // sic: a negative track is not rejected
         return 0;
     SetUserFilesWorkDir();
     FILE* file = FileOpen("sa-ufiles.dat", "rb");
-    track = (int)(intptr_t)file; // the FILE* lives in the argument slot
+    track = (intptr_t)file; // the FILE* lives in the argument slot
     SetWorkDir("");
     if ((intptr_t)file < 0) // sic: sign test, a FILE* is never negative in user space
         return 0;
@@ -573,9 +573,11 @@ done:
 // 0x5002f0
 DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
     CUserTracks* scan = (CUserTracks*)param;
-    CoInitialize(0);
     long offset = 0;
-    CUserTrackEntryVector entries = {0, 0, 0};
+    CoInitialize(0);
+    // the original's frame has a dead dword after the vector (matching: slot at ebp-0x14, never referenced)
+    struct L { CUserTrackEntryVector e; int pad; L() { e.first = 0; e.last = 0; e.end = 0; } } ent;
+    CUserTrackEntryVector& entries = ent.e;
     SetUserFilesWorkDir();
     FILE* paths = FileOpen("sa-ufiles.dat", "wb");
     if (!paths) {
@@ -592,9 +594,8 @@ DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
     if (count == 1)
         FileWrite(index, (const void*)(intptr_t)*entries.first, sizeof(UserTrackEntry)); // sic: the loop writes it again
     for (unsigned i = 0; i < (unsigned)(entries.last - entries.first); ++i) {
-        UserTrackEntry* entry = (UserTrackEntry*)(intptr_t)entries.first[i];
-        FileWrite(index, entry, sizeof(UserTrackEntry));
-        operator delete(entry);
+        FileWrite(index, (UserTrackEntry*)(intptr_t)entries.first[i], sizeof(UserTrackEntry));
+        operator delete((void*)(intptr_t)entries.first[i]); // re-read after the write, as the original does
     }
     FileClose(index);
     SetWorkDir("");

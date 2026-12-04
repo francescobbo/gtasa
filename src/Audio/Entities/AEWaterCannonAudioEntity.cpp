@@ -88,11 +88,11 @@ void CAEWaterCannonAudioEntity::Func_50e5c0() {
 
 
 // 0x50e3e0
-void CAEWaterCannonAudioEntity::UpdateParameters(int sound, short playPos) {
+void CAEWaterCannonAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     if ((short)playPos == -1) {
         CAESound** p = field_90;
         for (int i = 4; i != 0; i--, p++) {
-            if ((intptr_t)*p == sound)
+            if (*p == sound)
                 *p = 0;
         }
     }

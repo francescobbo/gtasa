@@ -22,9 +22,9 @@ void CAEWeaponAudioEntity::Terminate() { AESoundManager.CancelSoundsOwnedByAudio
 
 // 0x50ea50
 void CAEWeaponAudioEntity::StopFlameThrowerIdleGasLoop() {
-    if ((CAESound*&)m_FlameThrowerIdleGasLoopSound) {
-        ((CAESound*&)m_FlameThrowerIdleGasLoopSound)->StopSoundAndForget();
-        (CAESound*&)m_FlameThrowerIdleGasLoopSound = 0;
+    if (m_FlameThrowerIdleGasLoopSound) {
+        (m_FlameThrowerIdleGasLoopSound)->StopSoundAndForget();
+        m_FlameThrowerIdleGasLoopSound = 0;
         return;
     }
 }
@@ -143,7 +143,7 @@ void CAEWeaponAudioEntity::PlayFlameThrowerIdleGasLoop(CEntity* e) {
         s.Initialise(5, 10, this, *p, (float)gFrontendVolumes[0x9e], 0.66f, 1.0f, 1.0f, false, 0x84,
                      0.0f, 0);
         s.RegisterWithPhysicalEntity(e);
-        m_FlameThrowerIdleGasLoopSound = (intptr_t)AESoundManager.RequestNewSound(&s);
+        m_FlameThrowerIdleGasLoopSound = AESoundManager.RequestNewSound(&s);
     }
 }
 
@@ -490,8 +490,8 @@ CAETwinLoopSoundEntity g_93c760; // 0x93c760
 
 // sound: the manager's copy (CAESound*); playPos -1: it finished
 // 0x5101a0
-void CAEWeaponAudioEntity::UpdateParameters(int sound, short playPos) {
-    CAESound* s = (CAESound*)sound;
+void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
+    CAESound* s = sound;
     unsigned now = gAudioTimeMs;
     short pos = (short)playPos;
     if (pos < 0) {

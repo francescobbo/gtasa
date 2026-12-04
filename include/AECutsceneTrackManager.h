@@ -3,7 +3,7 @@
 // Methods as the units use them; fields not known yet (size 0x30 as gta-reversed's).
 class CAECutsceneTrackManager {
 public:
-    unsigned Initialise(unsigned channel); // 0x5d4430
+    bool Initialise(unsigned channel); // 0x5d4430
     void StartTrackPlayback(); // 0x4e6780
     void CheckForPause(); // 0x4e67d0
     void PlayPreloadedCutsceneTrack(); // 0x4e66e0 (sets its word +0 to 1)  (from AudioEngine.cpp)

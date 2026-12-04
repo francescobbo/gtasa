@@ -93,7 +93,7 @@ public:
     void SetReady(); // 0x4fda20
     void* GetTrackHeader() { return m_pDecoder ? m_pDecoder->GetTrackHeader() : 0; } // 0x4e2740
     void SetBassEQ(char mode, float gain); // 0x4fd960
-    void PrepareStream(CAEStreamingDecoder* decoder, unsigned char trackFlags, int stopCurrent); // 0x4fde60 (gta-reversed's PrepareStream(decoder, flags, stopCurrent): the same arguments; unpaired in the 1.0 map)
+    int PrepareStream(CAEStreamingDecoder* decoder, unsigned char trackFlags, int stopCurrent); // 0x4fde60 (gta-reversed's PrepareStream(decoder, flags, stopCurrent): the same arguments; unpaired in the 1.0 map)
     unsigned FillBuffer(void* buf, unsigned size); // 0x4fd830: from the decoder
     void Pause(); // 0x4fdbe0
     bool AddFX(); // 0x4fd500 (adds the EQ effects)

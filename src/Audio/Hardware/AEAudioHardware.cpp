@@ -36,7 +36,7 @@ class CAEMP3TrackLoader;
 #include "AEMP3BankLoader.h"
 
 // 0x4e2100
-void CAEAudioEntity::UpdateParameters(int sound, short playPosition) {}
+void CAEAudioEntity::UpdateParameters(CAESound* sound, short playPosition) {}
 
 // a doppler factor for a source moving from distance d0 to d1 between two times (ms), 1 when off
 // 0x4e2110
@@ -163,12 +163,12 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
 
 // 0x4e26d0
 void GetEntityPositionRelativeToCamera(CVector* out, CEntity* e) {
-    CMatrix* m = e->m_matrix;
-    if (m) {
-        GetPositionRelativeToCamera(out, &m->pos);
-        return;
-    }
-    GetPositionRelativeToCamera(out, (CVector*)((char*)e + 4));
+    CVector* p;
+    if (e->m_matrix)
+        p = &e->m_matrix->pos;
+    else
+        p = (CVector*)((char*)e + 4);
+    GetPositionRelativeToCamera(out, p);
 }
 
 // 0x4e2710
@@ -841,9 +841,8 @@ bool CAEAudioHardware::Initialise() {
     IDirectSound8** ds = &m_pDirectSound;
     if (FAILED(EAXDirectSoundCreate8(0, ds, 0)))
         return false;
-    DSCAPS* caps = &m_dsCaps;
-    caps->dwSize = sizeof(DSCAPS);
-    (*ds)->GetCaps(caps);
+    m_dsCaps.dwSize = sizeof(DSCAPS);
+    (*ds)->GetCaps(&m_dsCaps);
     if (FAILED((*ds)->SetCooperativeLevel(gAudioWindowState->window, DSSCL_PRIORITY)))
         return false;
     if (!InitDirectSoundListener(2, 48000, 16))
@@ -852,7 +851,7 @@ bool CAEAudioHardware::Initialise() {
     CAEStreamingChannel* stream = new CAEStreamingChannel(*ds, 0);
     m_pStreamingChannel = stream;
     stream->Initialise();
-    unsigned n = caps->dwFreeHw3DAllBuffers;
+    unsigned n = m_dsCaps.dwFreeHw3DAllBuffers;
     if (n >= 24) {
         if (n >= 64)
             n = 64;
@@ -1081,21 +1080,18 @@ void CAECollisionAudioEntity::Service() {
 // every slot in state 2 is freed
 // 0x4e4a90
 void CAECollisionAudioEntity::Reset() {
-    tCollisionSound* entry = m_CollisionSoundList;
-    int n = 300;
-    do {
-        if (entry->Status == COLLISION_SOUND_LOOPING) {
-            if (entry->Sound)
-                entry->Sound->StopSoundAndForget();
-            entry->EntityA = 0;
-            entry->EntityB = 0;
-            entry->SurfaceA = entry->SurfaceB = tCollisionSound::UNUSED_SURFACE;
-            entry->Sound = 0;
-            entry->Status = COLLISION_SOUND_INACTIVE;
+    for (int i = 0; i < 300; i++) {
+        if (m_CollisionSoundList[i].Status == COLLISION_SOUND_LOOPING) {
+            if (m_CollisionSoundList[i].Sound)
+                m_CollisionSoundList[i].Sound->StopSoundAndForget();
+            m_CollisionSoundList[i].EntityA = 0;
+            m_CollisionSoundList[i].EntityB = 0;
+            m_CollisionSoundList[i].SurfaceA = m_CollisionSoundList[i].SurfaceB = tCollisionSound::UNUSED_SURFACE;
+            m_CollisionSoundList[i].Sound = 0;
+            m_CollisionSoundList[i].Status = COLLISION_SOUND_INACTIVE;
             m_NumActiveCollisionSounds--;
         }
-        entry++;
-    } while (--n);
+    }
 }
 
 // Provisional names: these unused per-unit products are 0.0004f * 10.0.

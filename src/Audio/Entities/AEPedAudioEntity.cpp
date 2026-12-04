@@ -39,15 +39,15 @@ void CAEPedAudioEntity::Terminate() {
     field_7c = 0;
     field_94 = 0;
     if (field_9c) {
-        ((CAESound*)field_9c)->StopSoundAndForget();
+        (field_9c)->StopSoundAndForget();
         field_9c = 0;
     }
     if (field_a0) {
-        ((CAESound*)field_a0)->StopSoundAndForget();
+        (field_a0)->StopSoundAndForget();
         field_a0 = 0;
     }
     if (field_a4) {
-        ((CAESound*)field_a4)->StopSoundAndForget();
+        (field_a4)->StopSoundAndForget();
         field_a4 = 0;
     }
     AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
@@ -548,32 +548,32 @@ void CAEPedAudioEntity::Func_4ed690() {
     m_Sound.Initialise(0x13, 0x1a, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     m_Sound.m_Speed = 1.0f;
     m_Sound.m_Flags = 4;
-    field_9c = (intptr_t)AESoundManager.RequestNewSound(&m_Sound);
+    field_9c = AESoundManager.RequestNewSound(&m_Sound);
     p = PedPos_4ec(PED);
     m_Sound.Initialise(5, 10, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     m_Sound.m_Speed = 1.0f;
     m_Sound.m_Flags = 4;
-    field_a0 = (intptr_t)AESoundManager.RequestNewSound(&m_Sound);
+    field_a0 = AESoundManager.RequestNewSound(&m_Sound);
     p = PedPos_4ec(PED);
     m_Sound.Initialise(0, 0, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     m_Sound.m_Speed = 1.0f;
     m_Sound.m_Flags = 4;
-    field_a4 = (intptr_t)AESoundManager.RequestNewSound(&m_Sound);
+    field_a4 = AESoundManager.RequestNewSound(&m_Sound);
 }
 
 // 0x4ed880
 void CAEPedAudioEntity::TurnOffJetPack() {
-    if ((CAESound*&)field_9c) {
-        ((CAESound*&)field_9c)->StopSoundAndForget();
-        (CAESound*&)field_9c = 0;
+    if (field_9c) {
+        (field_9c)->StopSoundAndForget();
+        field_9c = 0;
     }
-    if ((CAESound*&)field_a0) {
-        ((CAESound*&)field_a0)->StopSoundAndForget();
-        (CAESound*&)field_a0 = 0;
+    if (field_a0) {
+        (field_a0)->StopSoundAndForget();
+        field_a0 = 0;
     }
-    if ((CAESound*&)field_a4) {
-        ((CAESound*&)field_a4)->StopSoundAndForget();
-        (CAESound*&)field_a4 = 0;
+    if (field_a4) {
+        (field_a4)->StopSoundAndForget();
+        field_a4 = 0;
     }
     field_98 = 0;
 }
@@ -746,7 +746,7 @@ CStatic_4ee150::~CStatic_4ee150() {}
 // +0x150); events 0x3c..0x49 get speed 1 once their start time passed, event 0x4c fades toward its level
 // (down 20 dB and stopped once +0x80 is 100 ms old)
 // 0x4ebea0
-void CAEPedAudioEntity::UpdateParameters(int s, short playPos) {
+void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
     if (s == field_a0) {
         if ((short)playPos == -1) {
             field_a0 = 0;
@@ -770,7 +770,7 @@ void CAEPedAudioEntity::UpdateParameters(int s, short playPos) {
         }
         if ((short)playPos < 0)
             return;
-        CAESound* sound = (CAESound*)s;
+        CAESound* sound = s;
         unsigned start;
         switch (sound->m_Event) {
         case 0x3c: case 0x3d: case 0x3e: case 0x3f: case 0x40: case 0x41: case 0x42: case 0x43: case 0x44:
@@ -813,7 +813,7 @@ void CAEPedAudioEntity::UpdateParameters(int s, short playPos) {
     if (!ped)
         return;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    ((CAESound*)s)->SetPosition(*p);
+    (s)->SetPosition(*p);
 }
 
 

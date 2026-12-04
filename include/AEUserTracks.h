@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 #include <windows.h>
 #include <stdio.h>
 #include "UserTrackVector.h"
@@ -10,7 +11,7 @@ class CAEStreamingDecoder;
 class CUserTracks {
 public:
     void SetScanState(int state); // 0x4ff380
-    char* LoadTrackFilename(int track); // 0x4ff470
+    char* LoadTrackFilename(intptr_t track); // 0x4ff470
     int ScanUserTrackDirectory(const char* directory, CUserTrackEntryVector* entries, FILE* index, long* offset, int depth); // 0x4fffb0
     void ResetScanState(); // 0x4e2770 clear completed/failed scan status
     bool LoadUserTracks();                    // 0x4ff3f0

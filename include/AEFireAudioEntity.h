@@ -6,7 +6,7 @@ class CAEFireAudioEntity : public CAEAudioEntity {
 public:
     void Initialise(CFxSystem* system); // 0x4e7a50
     void Terminate(); // 0x4e7a70
-    virtual void UpdateParameters(int sound, short playPos); // 0x4e7a90
+    virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4e7a90
     void PlayFireSounds(int event, int position); // 0x4e7c20
     void PlayWaterSounds(int event, int position); // 0x4e7dd0
     void AddAudioEvent(int event, int position); // 0x4e7f50

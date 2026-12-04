@@ -134,16 +134,17 @@ void CAESmoothFadeThread::Service() {
     LONG vol = 0;
     m_nTime = (unsigned)CAEAudioUtility::GetCurrentTimeInMS();
     tVolumeFade* f = m_aFades;
-    for (int i = 0x40; i; i--, f++) {
+    for (int i = 0; i < 0x40; i++, f++) {
         if (f->state == 1 && f->buffer) {
-            if (m_nTime < f->startTime)
+            unsigned elapsed = m_nTime; // time first, then turned into the elapsed in place (matches the register use)
+            if (elapsed < f->startTime)
                 continue;
-            unsigned elapsed = m_nTime - f->startTime;
+            elapsed -= f->startTime;
             unsigned duration = f->duration;
             if (elapsed >= duration) {
                 f->buffer->GetVolume(&vol);
                 float v = (float)(vol / 100.0);
-                if (!f->stopAtEnd && f->current != v && !AreAudioFloatsEqual(v, f->current, 0.01f))
+                if (!f->stopAtEnd && v != f->current &&!AreAudioFloatsEqual(v, f->current, 0.01f))
                     goto release; // changed by someone else: leave it
                 f->buffer->SetVolume((LONG)(f->target * 100.0));
                 if (f->stopAtEnd)
@@ -152,9 +153,9 @@ void CAESmoothFadeThread::Service() {
             } else {
                 float e = (float)(f->delta / 20.0);
                 float p = (float)pow(10.0, (double)e);
-                p = (float)(p - 1.0);
-                float r = (float)(p * ((double)elapsed / (int)duration));
-                r = (float)(1.0 + r);
+                p = p - 1.0f;
+                float r = p * ((float)elapsed / (int)duration);
+                r = 1.0f + r;
                 r = (float)log10(r);
                 r = (float)(r * 20.0 + f->start);
                 f->current = r;
@@ -190,7 +191,7 @@ DWORD RunSmoothFadeThread(void* param) { // sic: cdecl (plain ret) passed to Cre
                     if (!f->stopAtEnd && v != f->current) {
                         float d = v - f->current;
                         d = fabsf(d);
-                        if (d >= 0.01f)
+                        if (!(d < 0.01f))
                             set = false; // changed by someone else: leave it
                     }
                     if (set) {
@@ -206,9 +207,9 @@ DWORD RunSmoothFadeThread(void* param) { // sic: cdecl (plain ret) passed to Cre
                 } else {
                     float e = (float)(f->delta / 20.0);
                     float p = (float)pow(10.0, (double)e);
-                    p = (float)(p - 1.0);
-                    float r = (float)(p * ((double)elapsed / f->duration));
-                    r = (float)(1.0 + r);
+                    p = p - 1.0f;
+                    float r = p * ((float)elapsed / f->duration);
+                    r = 1.0f + r;
                     r = (float)log10(r);
                     r = (float)(r * 20.0 + f->start);
                     f->current = r;
@@ -218,8 +219,8 @@ DWORD RunSmoothFadeThread(void* param) { // sic: cdecl (plain ret) passed to Cre
                 gNumSoundChannelsUsed--;
                 if (f->buffer)
                     f->buffer->Release();
-                f->state = 0;
                 f->buffer = 0;
+                f->state = 0;
             }
         }
         Sleep(1);

@@ -389,8 +389,7 @@ void CAEPoliceScannerAudioEntity::Service() {
 
 // a report sound: ended (or near its end, unless sfx bank 0x25) the next one starts; a cut report fades
 // 0x4f2820
-void CAEPoliceScannerAudioEntity::UpdateParameters(int s, short playPos) {
-    CAESound* sound = (CAESound*)s;
+void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     short pos = (short)playPos;
     if (pos == -1) {
         g_bf130c = 0;

@@ -5,7 +5,7 @@
 struct tAudioZoneData {
     char m_szName[8];       // +0x0
     short m_nAudioZone;     // +0x8
-    unsigned short m_Flags; // +0xa bit 0: active (gta-reversed: m_IsActive : 1)
+    short m_Flags; // +0xa bit 0: active (gta-reversed: m_IsActive : 1)
 };
 struct tAudioZoneSphere : tAudioZoneData {
     CVector m_Centre; // +0xc

@@ -33,7 +33,7 @@ extern int gDelay_bf0988; // 0xbf0988
 extern int gState_bf098c; // 0xbf098c
 extern int gUserTrackState; // 0xbfaf44
 extern unsigned short gUserTrackCount; // 0xbfaf4e
-extern float g_bfb074; // 0xbfb074
+extern float gPlayerBicyclePreviousCrankAngle; // 0xbfb074
 extern float gWindAddB_bfb088; // 0xbfb088
 extern CEntity* gWindHitB_bfb08c; // 0xbfb08c
 extern float gWindAddA_bfb090; // 0xbfb090
@@ -56,7 +56,7 @@ extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 extern char gCodePause; // 0xc0fd39
 extern char gUserPause; // 0xc0fd3a
 extern unsigned gFrameCounter; // 0xc0fd40
-extern float g_c0fd58; // 0xc0fd58
+extern float gTimeScale; // 0xc0fd58
 extern unsigned gAudioTimeMs; // 0xc0fd74
 extern unsigned gPauseModeTimeMs; // 0xc0fd78
 extern unsigned char gPlayerIndex; // 0xc100bc

@@ -92,7 +92,7 @@ extern float gAmbFlip_93c658; // 0x93c658
 extern float gAmbTableLow_93c65c[6]; // 0x93c65c
 extern float gAmbTableHigh_93c674[6]; // 0x93c674
 extern float g_93c68c[3]; // 0x93c68c
-extern float g_93c698; // 0x93c698
+extern float gRainAudioVolume; // 0x93c698
 extern short g_93c69c; // 0x93c69c
 extern float g_93c6ac; // 0x93c6ac
 extern CAETwinLoopSoundEntity g_93c6b8; // 0x93c6b8

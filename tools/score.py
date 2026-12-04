@@ -54,6 +54,8 @@ def run(src, target, prefix, tag):
         return None, err
     obj = os.path.join(SM.OUT, tag, "unit.obj")
     got = M.extract(SM.ADDR, M.coff(open(obj, "rb").read()), target, prefix, SM.EXE)
+    if isinstance(got, str):  # match.py's extract() reports "function not found / ..." as a string
+        return None, got
     mine = bytes(got[0])  # relocation slots already carry the original's bytes, as in ./match
     r["mine"] = mine
     ov = reloc_vals(r["orig"], [a - SM.ADDR for a in M.base_relocs(SM.EXE)], SM.ORIG)

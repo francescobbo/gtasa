@@ -61,7 +61,7 @@ void CAEWeatherAudioEntity::Func_511fc0(int ev) {
 
 // 0x5109c0
 void CAEWeatherAudioEntity::StaticReset() {
-    g_93c698 = -100.0f;
+    gRainAudioVolume = -100.0f;
     if (g_93c740) {
         g_93c6b8.StopSoundAndForget();
     }
@@ -110,8 +110,8 @@ void CAEWeatherAudioEntity::Func_510a00() {
     }
     float level;
     if (0.0f < g_d0d074 && !PlayerNoRain() && !WheelEffectsInterior() && gCurrArea == 0) {
-        if (g_93c698 <= -50.0)
-            g_93c698 = -50.0f;
+        if (gRainAudioVolume <= -50.0)
+            gRainAudioVolume = -50.0f;
         double r = g_d0d074 - 0.2;
         if (!(0.0 < r))
             r = 0.0;
@@ -119,16 +119,16 @@ void CAEWeatherAudioEntity::Func_510a00() {
         level = (float)(log10f(v) * 20.0 + (int)gFrontendVolumes[0x8f]);
     } else
         level = -100.0f;
-    if (level < g_93c698) {
-        float t = (float)(g_93c698 - 0.5);
-        g_93c698 = t <= level ? level : t;
-    } else if (!(level <= g_93c698)) {
-        float t = (float)(g_93c698 + 0.5);
-        g_93c698 = t < level ? t : level;
+    if (level < gRainAudioVolume) {
+        float t = (float)(gRainAudioVolume - 0.5);
+        gRainAudioVolume = t <= level ? level : t;
+    } else if (!(level <= gRainAudioVolume)) {
+        float t = (float)(gRainAudioVolume + 0.5);
+        gRainAudioVolume = t < level ? t : level;
     }
-    float cur = g_93c698;
+    float cur = gRainAudioVolume;
     if (level == -100.0 && cur <= -50.0) {
-        g_93c698 = -100.0f;
+        gRainAudioVolume = -100.0f;
         if (g_93c740)
             g_93c6b8.StopSoundAndForget();
         if (g_93c7e8)
@@ -141,14 +141,14 @@ void CAEWeatherAudioEntity::Func_510a00() {
             return;
         }
         g_93c6b8.Initialise(6, 1, 0, this, 0x41, 0x15e, 0, 0);
-        g_93c6b8.PlayTwinLoopSound(a, g_93c698, 1.0f, 1.0f, 1.0f, 0x23);
+        g_93c6b8.PlayTwinLoopSound(a, gRainAudioVolume, 1.0f, 1.0f, 1.0f, 0x23);
     } else {
         g_93c6b8.UpdateTwinLoopSound(a, cur, 1.0f);
         if (g_93c6b8.DoSoundsSwitchThisFrame()) {
             short idx = (short)(g_93c69c + 1);
             if (idx > 11)
                 idx = 2;
-            float vol = (float)(g_93c698 - 15.0 + RandomFloatInRange(-6.0f, 6.0f));
+            float vol = (float)(gRainAudioVolume - 15.0 + RandomFloatInRange(-6.0f, 6.0f));
             CVector p = RandomBool(0.5f) ? a : c;
             sound.Initialise(6, idx, this, p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             sound.m_Flags = 3;
@@ -162,15 +162,15 @@ void CAEWeatherAudioEntity::Func_510a00() {
             return;
         }
         g_93c760.Initialise(6, 0, 1, this, 0x41, 0x15e, 0x32, 0x32);
-        g_93c760.PlayTwinLoopSound(b, g_93c698, 1.0f, 1.0f, 1.0f, 0x23);
+        g_93c760.PlayTwinLoopSound(b, gRainAudioVolume, 1.0f, 1.0f, 1.0f, 0x23);
         return;
     }
-    g_93c760.UpdateTwinLoopSound(b, g_93c698, 1.0f);
+    g_93c760.UpdateTwinLoopSound(b, gRainAudioVolume, 1.0f);
     if (g_93c760.DoSoundsSwitchThisFrame()) {
         short idx = (short)(g_93c69c + 1);
         if (idx > 11)
             idx = 2;
-        float vol = (float)(g_93c698 - 15.0 + RandomFloatInRange(-6.0f, 6.0f));
+        float vol = (float)(gRainAudioVolume - 15.0 + RandomFloatInRange(-6.0f, 6.0f));
         CVector p = RandomBool(0.5f) ? b : d;
         sound.Initialise(6, idx, this, p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
         sound.m_Flags = 3;
@@ -248,8 +248,8 @@ static void WindSide_511(char* snd, float base, CVector P, CVector F, float side
 // thunder age 0xd0d018), 3 the wind on both sides of the camera, 4 / 5 the high-up ambience (height and
 // wind tables), each fading out (and stopping) outside area 0
 // 0x511160
-void CAEWeatherAudioEntity::UpdateParameters(int sound, short playPos) {
-    CAESound* snd = (CAESound*)((char*)sound);
+void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
+    CAESound* snd = sound;
     short pos = (short)playPos;
     if (pos <= 0)
         return;
