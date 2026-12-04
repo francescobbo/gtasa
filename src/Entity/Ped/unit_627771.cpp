@@ -1,3 +1,4 @@
+#include "Vehicle.h"
 #include <windows.h>
 #include "DraftArg.h"
 #include "PlayerData.h"
@@ -968,7 +969,7 @@ void CPlayerPed::ProcessControl() {
         if (s == 6) {
             self->Func_6271e0(0, 0.3f);
         } else if (s == 0) {
-            if ((field_46c & 0x100) && field_58c && *(int*)((char*)field_58c + 0x594) != 0xa)
+            if ((field_46c & 0x100) && field_58c && field_58c->m_nVehicleSubType != 0xa)
                 self->Func_6271e0(0, 1.0f);
         } else if (s != 7) {
             self->Func_6271e0(0, 1.0f);

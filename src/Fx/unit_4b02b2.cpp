@@ -52,7 +52,6 @@ CList_4b0300::CList_4b0300() { head = 0; tail = 0; count = 0; }
 // 0x4b02f0
 CList_4b0300::~CList_4b0300() {}
 
-struct CListNode_4b0300 { CListNode_4b0300* prev; CListNode_4b0300* next; };
 // 0x4b0300 target: ?AddToFront@CList_4b0300@@QAEXPAUCListNode_4b0300@@@Z
 __declspec(noinline) void CList_4b0300::AddToFront(CListNode_4b0300* node) {
     CListNode_4b0300* old = head;
@@ -139,12 +138,12 @@ CFxFrustum* CFxManager::GetFrustumInfo() { return &m_frustum; }
 // 0x4b0650
 void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
     char* cam = (char*)camera;
-    float vx = *(float*)(cam + 0x6c);
-    char* frame = *(char**)(cam + 0x4);
-    float vy = *(float*)(cam + 0x68);
+    float vx = camera->viewWindow[1];
+    char* frame = (*(char **)&camera->parent);
+    float vy = camera->viewWindow[0];
     float a = sqrt(vy * vy + vx * vx);
     float t = atan2(a, 1.0f) * 57.295826f;
-    float h = sqrt(a * a + 1.0f) * *(float*)(cam + 0x84);
+    float h = sqrt(a * a + 1.0f) * camera->farPlane;
     float r = sin(t * 0.017453279f) * (h / sin((180.0f - (t + t)) * 0.017453279f));
     CVector* at = (CVector*)(frame + 0x30);
     CVector* pos = (CVector*)(frame + 0x40);

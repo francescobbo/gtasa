@@ -55,7 +55,7 @@ bool CFxSystem::Update(RwCamera_fx* cam, float dt) {
     else
         memcpy(m, &m_local, sizeof(RwMatrix_fx));
     float prevDist = m_camDist;
-    char* frame = *(char**)((char*)cam + 0x4);
+    char* frame = (*(char **)&cam->parent);
     gFxManager.FxRwMatrixDestroy(m); // sic: m is still read below
     CVector* pos = (CVector*)&(*m)[12];
     CVector d;

@@ -3365,12 +3365,12 @@ void CEntryPool_71e::Update(float t) {
         }
     }
     for (CListNode_4b0300* e = usedList.head; e;) {
-        CListNode_4b0300* next = *(CListNode_4b0300**)((char*)e + 4);
+        CListNode_4b0300* next = e->next;
         ((CPoolEntry_71e*)e)->Func_71ee20(t);
         e = next;
     }
     for (CListNode_4b0300* e = usedList.head; e;) {
-        CListNode_4b0300* next = *(CListNode_4b0300**)((char*)e + 4);
+        CListNode_4b0300* next = e->next;
         char* r = (char*)e;
         if (r[0xd]) {
             gEntryUsed_cbbfd4.Remove(e);
@@ -9782,7 +9782,7 @@ CEntryPool_71e::~CEntryPool_71e() {}
 void __fastcall DraftFunc_70ad60_71e710(int param_1) {
   CListNode_4b0300* node = *(CListNode_4b0300**)(param_1 + 0x1a0c);
   while (node != 0) {
-    CListNode_4b0300* next = *(CListNode_4b0300**)((char*)node + 4);
+    CListNode_4b0300* next = node->next;
     gEntryUsed_cbbfd4.Remove(node);
     gEntryFree_cbbfc8.AddToFront(node);
     WorldRemove((CEntity*)(*(unsigned int *)((char*)node + 8)));
@@ -9828,7 +9828,7 @@ int CEntryPool_71e::Func_71e840(int count) {
     CListNode_4b0300* cur = this->usedList.head;
     CListNode_4b0300* next;
     while (cur != 0) {
-        next = *(CListNode_4b0300**)((char*)cur + 4);
+        next = cur->next;
         if ((*(unsigned int*)(*(char**)((char*)cur + 8) + 0x1c) & 0x20000) != 0 &&
             *(int*)((char*)cur + 0x1c) != 0) {
             gEntryUsed_cbbfd4.Remove(cur);

@@ -1,3 +1,4 @@
+#include "Vehicle.h"
 #include <windows.h>
 #include "DraftArg.h"
 #include "PedInit.h"
@@ -332,7 +333,7 @@ int Func_62dcf0() {
     if (Func_469de0()) {
         CPed* p = (CPed*)(FindPlayerPed(-1));
         if (p && (p->field_46c & 0x100) && (((char *)p->field_58c))) {
-            int m = *(short*)((((char *)p->field_58c)) + 0x22);
+            int m = p->field_58c->m_modelIndex;
             if (m == 0x1a4 || m == 0x1b6)
                 f = 1.0f;
         }

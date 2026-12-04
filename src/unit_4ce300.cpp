@@ -1,3 +1,4 @@
+#include "ColModel.h"
 #include "Vector.h"
 #include "ColSphere.h"
 #include "ModelInfo.h"
@@ -1178,7 +1179,7 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
         return (char*)m_pHitColModel;
     }
     CColModel* col = m_pHitColModel;
-    char* spheres = *reinterpret_cast<char**>(*reinterpret_cast<char**>((char*)col + 0x2c) + 8);
+    char* spheres = *reinterpret_cast<char**>((*(char **)&col->m_pColData) + 8);
     void* hierarchy = GetAnimHierarchyFromSkinClump(clump);
     float* inverse = gTmpMatrixA;
     float* combined = gTmpMatrixB;
@@ -1212,7 +1213,7 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
 int CPedModelInfo::Func_4d13b0(int clump) {
     if (!m_pHitColModel)
         Func_4d1040(clump);
-    char* data = *(char**)((char*)m_pHitColModel + 0x2c);
+    char* data = (*(char **)&m_pHitColModel->m_pColData);
     void* h = GetAnimHierarchyFromSkinClump((void*)clump);
     for (int i = 0; i < 12; i++) {
         CPedHitSphere_4d1& e = gPedHitSpheres_9162f4[i];

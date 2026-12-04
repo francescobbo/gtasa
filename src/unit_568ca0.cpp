@@ -1,3 +1,4 @@
+#include "ColModel.h"
 #include "Vector.h"
 #include "DraftArg.h"
 #include "VecMag.h"
@@ -748,7 +749,7 @@ bool IsEntityInRange(char* e, float* pos, float range) {
     p.y -= pos[1];
     p.z -= pos[2];
     float d = (float)sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
-    float r = *(float*)((char*)gModelInfos_56b[*(short*)(e + 0x22)]->m_pColModel + 0x24);
+    float r = (*(float*)&gModelInfos_56b[*(short*)(e + 0x22)]->m_pColModel->pad_18[12]);
     if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
         return true;
     return false;
@@ -1273,7 +1274,7 @@ void RequestModelsInList_56b730(CPtrNode_56b** list) {
         p.y -= gStreamPos.y;
         p.z -= gStreamPos.z;
         float d = (float)sqrt((double)(p.x * p.x + p.y * p.y + p.z * p.z));
-        float r = *(float*)((char*)gModelInfos_56b[e->m_modelIndex]->m_pColModel + 0x24);
+        float r = (*(float*)&gModelInfos_56b[e->m_modelIndex]->m_pColModel->pad_18[12]);
         if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
             RequestModel_56b(e->m_modelIndex, gStreamFlags_c07784);
     }
@@ -1728,7 +1729,7 @@ static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matri
 static inline CVector* Speed_56d(CEntity* e) { return (CVector*)((CPhysical*)e)->m_moveSpeed; }
 // 0x56c910
 float ColTop_56d(CEntity* e) {
-    return *(float*)((char*)gModelInfos_56b[e->m_modelIndex]->m_pColModel + 0x14);
+    return gModelInfos_56b[e->m_modelIndex]->m_pColModel->m_vecMax.z;
 }
 static inline bool IsHookModel_56d(int m) {
     return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
@@ -4569,7 +4570,7 @@ void CChain_c09ae0::Func_56cc70(CEntity* entity) {
     }
     held = entity;
     entity->RegisterReference((void**)&held);
-    CVector local = {0.0f, 0.0f, *(float*)((char*)gModelInfos_56b[entity->m_modelIndex]->m_pColModel + 0x14)};
+    CVector local = {0.0f, 0.0f, gModelInfos_56b[entity->m_modelIndex]->m_pColModel->m_vecMax.z};
     CVector worldPos;
     MulMatrixVec_568d(&worldPos, held->m_matrix, &local);
     if (object->m_matrix)

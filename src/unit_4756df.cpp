@@ -1,3 +1,4 @@
+#include "Object.h"
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Plane.h"
@@ -1816,7 +1817,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         CVector p = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
         if (p.z <= -100.0)
             p.z = FindGroundZFor2DCoord(p.x, p.y);
-        float* cur = *(char**)((char*)o + 0x14) ? (float*)(*(char**)((char*)o + 0x14) + 0x30) : (float*)((char*)o + 4);
+        float* cur = (*(char **)&o->m_matrix) ? (float*)((*(char **)&o->m_matrix) + 0x30) : (float*)((char*)o + 4);
         CVector d = {p.x - cur[0], p.y - cur[1], p.z - cur[2]};
         CVector s = d / gTimeStep;
         float* sp = (float*)((char*)o + 0x44);

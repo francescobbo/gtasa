@@ -2,7 +2,12 @@
 // CList_4b0300 (list with AddToFront, defined in unit_4b02b2.cpp): the declaration the units split from
 // unit_627771.cpp share. {head, tail, count}; nodes start with {prev, next}.
 
-struct CListNode_4b0300;
+// the link header an entry starts with (AddToFront 0x4b0300: [node+0] = 0 (prev), [node+4] = the old head (next)); the entries
+// that embed it (CNode_71e570 ...) have their own fields from +8
+struct CListNode_4b0300 {
+    CListNode_4b0300* prev; // +0x0
+    CListNode_4b0300* next; // +0x4
+};
 struct CList_4b0300 {
     CList_4b0300();  // 0x4b02e0 clears the three fields
     ~CList_4b0300(); // 0x4b02f0 (empty)

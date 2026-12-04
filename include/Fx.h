@@ -15,7 +15,28 @@ struct CFxEmitterValues;
 struct CFxMovementValues;
 struct CFxPrtMult;
 struct CFxRenderValues;
-struct RwCamera_fx; // RenderWare camera, by offset only
+// The start of RenderWare 3.6's RwCamera (rwcore.h of the RW SDK: RwObjectHasFrame, projection, the update callbacks, the RwMatrix
+// viewMatrix, the buffers, viewWindow ...): only the prefix the game code reads. Only ever used through a pointer: no size claimed.
+struct RwCamera_fx {
+    unsigned char type, subType, flags, privateFlags; // RwObject +0x0
+    void* parent;              // +0x4 the camera's RwFrame
+    char lFrame[8];            // +0x8 RwLLLink
+    void* sync;                // +0x10
+    int projectionType;        // +0x14
+    void* beginUpdate;         // +0x18
+    void* endUpdate;           // +0x1c
+    char viewMatrix[0x40];     // +0x20 RwMatrix
+    void* frameBuffer;         // +0x60
+    void* zBuffer;             // +0x64
+    float viewWindow[2];       // +0x68
+    float recipViewWindow[2];  // +0x70
+    float viewOffset[2];       // +0x78
+    float nearPlane;           // +0x80
+    float farPlane;            // +0x84
+    float fogPlane;            // +0x88
+    float zScale;              // +0x8c
+    float zShift;              // +0x90
+};
 typedef float RwMatrix_fx[16];
 
 class FxInfo_c;

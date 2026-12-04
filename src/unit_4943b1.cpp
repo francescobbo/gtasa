@@ -1,3 +1,4 @@
+#include "Object.h"
 #include "tasks/TaskSimpleClasses.h"
 #include <new>
 #include "Matrix.h"
@@ -393,18 +394,18 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         CollectParameters(4);
         CObject* o = (CObject*)gObjectPool->AtHandle(gScriptParams[0]);
         float* f = (float*)gScriptParams;
-        CVector cur = *(CVector*)((char*)o + 0x50);
+        CVector cur = (*(CVector*)&o->m_turnSpeed[0]);
         CVector v = {(float)(f[1] / 50.0), (float)(f[2] / 50.0), (float)(f[3] / 50.0)};
         CVector r;
-        CVector* res = Func_5b3260_494(&r, *(CMatrix**)((char*)o + 0x14), &v);
+        CVector* res = Func_5b3260_494(&r, (*(CMatrix **)&o->m_matrix), &v);
         cur.x = cur.x + res->x;
         cur.y = cur.y + res->y;
         cur.z = cur.z + res->z;
-        if (*(unsigned char*)((char*)o + 0x1c) & 4) {
+        if ((*(unsigned char*)&o->m_flags) & 4) {
             ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
             ((CPhysical_lb*)o)->AddToMovingList();
         }
-        *(CVector*)((char*)o + 0x50) = cur;
+        (*(CVector*)&o->m_turnSpeed[0]) = cur;
         return 0;
     }
     case 0x5a2: { // object (handle): (x, y, z) * time step rotated by its matrix, applied by 0x45f520 / 50
@@ -414,8 +415,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         float ts = gTimeStep_494;
         CVector v = {ts * f[1], ts * f[2], ts * f[3]};
         CVector r;
-        v = *Func_5b3260_494(&r, *(CMatrix**)((char*)o + 0x14), &v);
-        if (*(unsigned char*)((char*)o + 0x1c) & 4) {
+        v = *Func_5b3260_494(&r, (*(CMatrix **)&o->m_matrix), &v);
+        if ((*(unsigned char*)&o->m_flags) & 4) {
             ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
             ((CPhysical_lb*)o)->AddToMovingList();
         }
@@ -442,7 +443,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         v.x = (float)(v.x * 0.02);
         v.y = (float)(v.y * 0.02);
         v.z = (float)(v.z * 0.02);
-        if (!(*(unsigned char*)((char*)o + 0x1c) & 4)) {
+        if (!((*(unsigned char*)&o->m_flags) & 4)) {
             CVector dir = *(CVector*)((char*)o + 0x44);
             dir.Normalise();
             CVector dirCopy = dir;
@@ -466,7 +467,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 sp.x = cx + sp.x;
                 sp.y = sp.y + cy;
                 sp.z = sp.z + cz;
-                if (*(unsigned char*)((char*)o + 0x1c) & 4) {
+                if ((*(unsigned char*)&o->m_flags) & 4) {
                     ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
                     ((CPhysical_lb*)o)->AddToMovingList();
                 }
@@ -594,8 +595,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     case 0x5a6: { // object (handle) turn speed in its own frame * 50 -> x, y, z
         CollectParameters(1);
         CObject* o = (CObject*)gObjectPool->AtHandle(gScriptParams[0]);
-        CVector t = *(CVector*)((char*)o + 0x50), r;
-        t = *Multiply3x3_VM(&r, &t, *(void**)((char*)o + 0x14));
+        CVector t = (*(CVector*)&o->m_turnSpeed[0]), r;
+        t = *Multiply3x3_VM(&r, &t, (*(void **)&o->m_matrix));
         *(float*)&gScriptParams[0] = (float)(t.x * 50.0);
         *(float*)&gScriptParams[1] = (float)(t.y * 50.0);
         *(float*)&gScriptParams[2] = (float)(t.z * 50.0);

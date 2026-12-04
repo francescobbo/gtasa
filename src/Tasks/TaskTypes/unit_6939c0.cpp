@@ -1,3 +1,4 @@
+#include "Pad.h"
 #include "PointRoute.h"
 #include "DraftArg.h"
 #include "AnimGroup.h"
@@ -455,7 +456,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::Func_693f50(void* e, void* sphere)
 // 0x693fe0
 void CTaskComplexAvoidOtherPedWhileWandering::Func_693fe0(CPed* ped) {
     CPad* pad = (CPad*)(GetPad(0));
-    if ((char*)ped == FindPlayerPed(-1) && !*(short*)((char*)pad + 0x10e))
+    if ((char*)ped == FindPlayerPed(-1) && !pad->field_10e)
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_5c & 1) || gIkMgr.Func_635f70(ped))
         return;
@@ -3453,7 +3454,7 @@ CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(int moveState, int entity, int*
 // 0x6942d0
 void CTaskComplexAvoidEntity::Func_6942d0(CPed* ped) {
     CPad* pad = (CPad*)(GetPad(0));
-    if ((char*)ped == FindPlayerPed(-1) && !*(short*)((char*)pad + 0x10e))
+    if ((char*)ped == FindPlayerPed(-1) && !pad->field_10e)
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_50 & 1) || gIkMgr.Func_635f70(ped))
         return;

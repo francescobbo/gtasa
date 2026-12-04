@@ -756,7 +756,7 @@ void CTypedBulkCall_5a6a60::Call() {
     CList_4b0300* list = (CList_4b0300*)((char*)this + 0x5c);
     CListNode_4b0300* node = list->head;
     while (node) {
-        CListNode_4b0300* next = *(CListNode_4b0300**)((char*)node + 4);
+        CListNode_4b0300* next = node->next;
         char* ped = FindPlayerPed(-1);
         char* held = 0;
         if (ped) held = ((CPedBulkCall_5fc010*)ped)->Call();

@@ -1,3 +1,4 @@
+#include "Vehicle.h"
 #include "Ped.h"
 #include "DraftArg.h"
 #include "Camera.h"
@@ -166,7 +167,7 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
     if (d2 > g_8b74dc_615)
         return 0;
     CPed** m = g->membership.members;
-    if ((o->field_46c & 0x100) && o->field_58c && !*(int*)((char*)o->field_58c + 0x594)) {
+    if ((o->field_46c & 0x100) && o->field_58c && !o->field_58c->m_nVehicleSubType) {
         if (b)
             return 0;
         for (int n = 8; n; n--, m++) {
