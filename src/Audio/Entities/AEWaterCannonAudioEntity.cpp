@@ -32,9 +32,9 @@ void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx
         CAESound* tmp = (CAESound*)((char*)this + 8);
         tmp->Initialise(bank, sfx, this, pos, volume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
         this->m_Sound.m_RollOffFactor = a8;
-        (*(short*)&this->m_Sound) = 4;
-        (*(float*)&this->m_Sound) = volume;
-        (*(float*)&this->m_Sound) = speed;
+        this->m_Sound.m_Flags = 4;
+        this->m_Sound.m_Volume = volume;
+        this->m_Sound.m_Speed = speed;
         *slot = AESoundManager.RequestNewSound(tmp);
         return;
     }

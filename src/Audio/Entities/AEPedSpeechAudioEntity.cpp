@@ -641,7 +641,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
         snd->m_Flags = 0x86;
     }
     if (d[0x9c])
-        (*(float*)&this->m_Sound) = gSpeechVolFrontend_9382bc;
+        this->m_Sound.m_Volume = gSpeechVolFrontend_9382bc;
     if (((void*)this->field_114)) {
         snd->RegisterWithPhysicalEntity(((void*)this->field_114));
         (((CEntity*)this->field_114))->CleanUpOldReference((void**)(d + 0x114));

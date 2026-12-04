@@ -245,7 +245,7 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     TEMPSOUND->RegisterWithPhysicalEntity(PED);
     if (b) {
         this->m_Sound.m_SpeedVariance = 0.0f;
-        (*(float*)&this->m_Sound) = 0.0f;
+        this->m_Sound.m_Speed = 0.0f;
         this->m_Sound.m_ClientVariable = (float)(unsigned)(gTimeMs + b);
         this->m_Sound.m_Event = ev;
         TEMPSOUND->SetFlags(4, 1);
@@ -358,8 +358,8 @@ void CAEPedAudioEntity::Func_4ed570(int ev) {
         float vol = (float)((float)gFrontendVolumes[ev] - 20.0);
         CVector* pos = PedPos_4ec(PED);
         TEMPSOUND->Initialise(2, 3, this, *pos, vol, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
-        (*(float*)&this->m_Sound) = 0.75f;
-        (*(short*)&this->m_Sound) = 0x84;
+        this->m_Sound.m_Speed = 0.75f;
+        this->m_Sound.m_Flags = 0x84;
         this->m_Sound.m_Event = ev;
         TEMPSOUND->RegisterWithPhysicalEntity(PED);
         AESoundManager.RequestNewSound(TEMPSOUND);
