@@ -8029,8 +8029,8 @@ LAB_00716032:
     this->m_physicalFlags = this->m_physicalFlags | 0x100;
     local_29 = 1;
     if (((fVar2 <= *(float *)((*(int*)&this->m_matrix) + 0x28)) ||
-        (local_30 = ABS(*(float *)(param_1 + 0x44)), dVar8 <= (double)local_30)) ||
-       (local_30 = ABS(*(float *)(param_1 + 0x48)), dVar8 <= (double)local_30)) goto LAB_00716032;
+        (local_30 = ABS(this->m_vecMoveSpeed.x), dVar8 <= (double)local_30)) ||
+       (local_30 = ABS(this->m_vecMoveSpeed.y), dVar8 <= (double)local_30)) goto LAB_00716032;
     this->m_vehicleFlagBytes[3] = this->m_vehicleFlagBytes[3] | 0x40;
     if ((*(int*)&this->m_driver) != 0) {
       puVar1 = (unsigned int *)((*(int*)&this->m_driver) + 0x40);
@@ -8068,8 +8068,8 @@ LAB_00716032:
   fVar18 = local_5c;
   if (((this->m_modelIndex == 0x1cc) &&
       (*(float *)((*(int*)&this->m_matrix) + 0x28) < gDraft_70ad60__DAT_008bd758)) &&
-     ((local_30 = ABS(*(float *)(param_1 + 0x44)), (double)local_30 < gDraft_70ad60__DAT_008a1fc0 &&
-      (local_30 = ABS(*(float *)(param_1 + 0x48)), (double)local_30 < gDraft_70ad60__DAT_008a1fc0)))) {
+     ((local_30 = ABS(this->m_vecMoveSpeed.x), (double)local_30 < gDraft_70ad60__DAT_008a1fc0 &&
+      (local_30 = ABS(this->m_vecMoveSpeed.y), (double)local_30 < gDraft_70ad60__DAT_008a1fc0)))) {
     local_14 = (float)gDraft_70ad60__DAT_008a1cf0;
     local_1c = local_64 * local_14;
     local_18 = local_60 * local_14;
@@ -8172,7 +8172,7 @@ LAB_00716032:
   iVar12 = (*(int*)&this->m_matrix);
   local_34 = 1.0;
   if (gDraft_70ad60__DAT_008b58b4 < *(float *)(iVar12 + 0x28)) {
-    local_30 = ABS(*(float *)(param_1 + 0x49c));
+    local_30 = ABS(this->m_gasPedal);
     if (local_30 <= (float)gDraft_70ad60__DAT_008a1e28) {
       local_30 = this->m_moveSpeed[0] * this->m_moveSpeed[0] +
                  this->m_moveSpeed[1] * this->m_moveSpeed[1];
@@ -8247,7 +8247,7 @@ LAB_00716032:
       if (local_58 != 0) {
         *(unsigned char *)(local_58 + 0x5ac) = *(unsigned char *)(local_58 + 0x5ac) | 2;
       }
-      local_54 = ABS(*(float *)(param_1 + 0x49c));
+      local_54 = ABS(this->m_gasPedal);
       if ((local_54 <= gDraft_70ad60__DAT_008a1efc) || (this->m_modelIndex == 0x1cc)) {
         bVar7 = true;
       }
@@ -8331,8 +8331,8 @@ LAB_00716032:
         if (fVar2 < local_24) {
           local_24 = fVar2;
         }
-        if (gDraft_70ad60__DAT_008a1efc < ABS(*(float *)(param_1 + 0x49c))) {
-          fVar2 = (float)gDraft_70ad60__DAT_008b1508 - ABS(*(float *)(param_1 + 0x49c));
+        if (gDraft_70ad60__DAT_008a1efc < ABS(this->m_gasPedal)) {
+          fVar2 = (float)gDraft_70ad60__DAT_008b1508 - ABS(this->m_gasPedal);
           if ((this->m_typeStatus & 0xf8) == 0) {
             local_24 = fVar2 * (float)gDraft_70ad60__DAT_008ae628 * local_24;
           }
@@ -9496,7 +9496,7 @@ void CVehicle::Func_71cd90(char param_2) {
         uVar3 = (uintptr_t)AddPed(5, iVar5, ((CPlaceable*)param_1)->GetPosition(), false);
         if (iVar6 == -1) {
           if (*(unsigned int **)(param_1 + 0x460) != (unsigned int *)0x0) {
-            DRAFT_VCALL(DraftVfn1_70ad60, *(int *)(param_1 + 0x460), 0)((void *)*(int *)(param_1 + 0x460), 1);
+            DRAFT_VCALL(DraftVfn1_70ad60, (int)(intptr_t)this->m_driver, 0)((void *)(int)(intptr_t)this->m_driver, 1);
           }
           Func_676970((CPed*)(uVar3), (CVehicle*)(param_1), 0, 1);
         }
@@ -9972,7 +9972,7 @@ bool CNode_71e570::Func_71e8c0(int param_2, CVector* p, void* leader, float para
     return 0;
   }
   *(unsigned char *)(this->field_8 + 0x2f) = (unsigned char)gDraft_70ad60_DAT_00bffbe4;
-  DRAFT_VCALL(DraftVfn1_70ad60, *(int *)(param_1 + 8), 0x10)((void *)this->field_8, 1);
+  DRAFT_VCALL(DraftVfn1_70ad60, this->field_8, 0x10)((void *)this->field_8, 1);
   puVar1 = (unsigned int *)(this->field_8 + 0x1c);
   *puVar1 = *puVar1 | 0x100000;
   puVar1 = (unsigned int *)(this->field_8 + 0x40);

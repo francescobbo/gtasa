@@ -30,7 +30,7 @@ extern float g_bf0a0c; // 0xbf0a0c
 
 #define PED ((CPed*)field_94)
 #define TEMPSOUND ((CAESound*)((char*)this + 8))
-#define WINDVOL (*(float*)((char*)this + 0x158))
+#define WINDVOL (this->m_windVolume)
 
 static CVector* PedPos_4ec(CPed* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 static float Clamp01_4ed(float x) {

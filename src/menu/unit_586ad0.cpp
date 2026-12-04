@@ -1474,7 +1474,7 @@ do_toggle:
         Func_57a910();
         StreamingEnableTimer();
         GetPad_58a690((*(unsigned char*)&this->pad_e5[1]))->data[0x117] = 1;
-        PADD(GetPad_58a690(MB(0xe6)), 0x120) = 0;
+        PADD(GetPad_58a690((*(unsigned char*)&this->pad_e5[1])), 0x120) = 0;
         PADD(GetPad_58a690(1), 0x120) = 0;
         gObj_d1dc80.Func_77b0b0((float)(this->field_3c * 0.001953125), 1);
         if ((*(unsigned char*)&this->pad_e8[8])) {
@@ -2743,7 +2743,7 @@ extern unsigned g_c354a8;  // 0xc354a8
 extern unsigned g_c354a4;  // 0xc354a4
 extern unsigned gTime2_c0fd78; // 0xc0fd78
 extern int gScreenW_ca3db0;    // 0xca3db0
-#define PG(i) gMenuPages_940a32[(signed char)MB(0x159) * 0xe2 + (i) * 0x12]
+#define PG(i) gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + (i) * 0x12]
 #define PW(p, o) (*(short*)((p)->data + (o)))
 extern char gMapDrawing; // 0xc33991
 extern unsigned gMapLastInput; // 0xc35474
@@ -3678,7 +3678,7 @@ void CClass_c33938::Func_593ec0() {
         }
     }
     if ((*(unsigned char*)&this->pad_b3[1]) && g_9409d1 != (*(int*)&this->pad_53[1])) {
-        if (PG(MD(0x54)) == 1) {
+        if (PG(*(int*)&this->pad_53[1]) == 1) {
             this->field_1b00++;
             (*(int*)&this->pad_53[1])++;
         }
@@ -3753,7 +3753,7 @@ void CClass_c33938::Func_593ec0() {
                 sound = true;
         }
         if (sound) {
-            switch (PG(MD(0x54))) {
+            switch (PG(*(int*)&this->pad_53[1])) {
             case 0x1b: case 0x1c: case 0x3d: case 0x3e:
                 gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
                 break;
@@ -3787,7 +3787,7 @@ void CClass_c33938::Func_593ec0() {
             if (gKeyCur_c00530w[0x22c / 2] || (GetPad_593ec0(0), GetPad_593ec0(0)->Func_550650() > 0) ||
                 PW(GetPad_593ec0(0), 0x16)) {
                 if (200 < gTime2_c0fd78 - g_c354a8) {
-                    if (IsSliderAction_593ec0(PG(MD(0x54))))
+                    if (IsSliderAction_593ec0(PG(*(int*)&this->pad_53[1])))
                         lr = 1;
                     g_c354a8 = gTime2_c0fd78;
                 }
@@ -3796,7 +3796,7 @@ void CClass_c33938::Func_593ec0() {
     } else
         left = true;
     if (left && 200 < gTime2_c0fd78 - g_c354a4) {
-        if (IsSliderAction_593ec0(PG(MD(0x54))))
+        if (IsSliderAction_593ec0(PG(*(int*)&this->pad_53[1])))
             lr = -1;
         g_c354a4 = gTime2_c0fd78;
     }

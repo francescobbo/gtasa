@@ -790,7 +790,7 @@ void CAEPedSpeechAudioEntity::UpdateParameters(int s, int playPos) {
     unused.m_ownsAttached = 0;
     CAESound* sound = (CAESound*)s;
     if ((short)playPos != -1) {
-        *(short*)SLOT_4ps(PS_W(0xa8)) = 5;
+        *(short*)SLOT_4ps(this->m_speechSlot) = 5;
         CPed* ped = (CPed*)((char*)m_Entity);
         if ((ped->field_46c & 0x8000) && ((char*)ped)[0x754] == 2)
             sound->StopSound();
@@ -804,16 +804,16 @@ void CAEPedSpeechAudioEntity::UpdateParameters(int s, int playPos) {
     this->field_7c[28] = 0;
     if ((*(short*)&this->field_7c[22]) == 2)
         g_bf0a13 = 0;
-    ClearSlot_4ef(SLOT_4ps(PS_W(0xa8)));
+    ClearSlot_4ef(SLOT_4ps(this->m_speechSlot));
     this->field_a0 = 0;
     (*(short*)&this->field_7c[40]) = -1;
     (*(short*)&this->field_7c[42]) = -1;
     if (g_bf0a1a) {
         if ((char*)this == (char*)g_bf0a48 + 0x294 && (*(short*)&this->field_7c[44]) == gConversationSlotFirst_bf0a40
             || (char*)this == (char*)g_bf0a44 + 0x294 && (*(short*)&this->field_7c[44]) == gConversationSlotSecond_bf0a3c)
-            *(short*)SLOT_4ps(PS_W(0xa8)) = 4;
+            *(short*)SLOT_4ps(this->m_speechSlot) = 4;
     } else if (g_bf0a17 && (char*)this == (char*)g_bf0a38 + 0x294 && gConversationSlotFirst_bf0a40 == (*(short*)&this->field_7c[44]))
-        *(short*)SLOT_4ps(PS_W(0xa8)) = 4;
+        *(short*)SLOT_4ps(this->m_speechSlot) = 4;
     (*(short*)&this->field_7c[44]) = -1;
     this->field_7c[32] = 0;
     CPed* ped = (CPed*)m_Entity;
@@ -1009,18 +1009,18 @@ short CAEPedSpeechAudioEntity::Func_4ef6b0(short s) {
 // `delay` ms from now
 // 0x4ef710
 void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(int delay) {
-    char* s = SLOT_4ps(PS_W(0xa8));
+    char* s = SLOT_4ps(this->m_speechSlot);
     if (*(short*)s != 0 && *(short*)s != 4)
         return;
     gHardware2_4ps.LoadSound((*(short*)&this->field_7c[42]), (*(short*)&this->field_7c[40]), (unsigned short)(*(short*)&this->field_7c[44]) + 0x14);
-    *(short*)SLOT_4ps(PS_W(0xa8)) = 1;
-    *(short*)(SLOT_4ps(PS_W(0xa8)) + 0xe) = (*(short*)&this->field_7c[42]);
-    *(short*)(SLOT_4ps(PS_W(0xa8)) + 0xc) = (*(short*)&this->field_7c[40]);
-    *(void**)(SLOT_4ps(PS_W(0xa8)) + 4) = this;
-    *(unsigned*)(SLOT_4ps(PS_W(0xa8)) + 0x10) = gTimeMs + delay;
-    *(short*)(SLOT_4ps(PS_W(0xa8)) + 0x16) = (*(short*)&this->field_7c[22]);
-    *(short*)(SLOT_4ps(PS_W(0xa8)) + 0x14) = (*(short*)&this->field_7c[52]);
-    SLOT_4ps(PS_W(0xa8))[0x18] = this->field_7c[32];
+    *(short*)SLOT_4ps(this->m_speechSlot) = 1;
+    *(short*)(SLOT_4ps(this->m_speechSlot) + 0xe) = (*(short*)&this->field_7c[42]);
+    *(short*)(SLOT_4ps(this->m_speechSlot) + 0xc) = (*(short*)&this->field_7c[40]);
+    *(void**)(SLOT_4ps(this->m_speechSlot) + 4) = this;
+    *(unsigned*)(SLOT_4ps(this->m_speechSlot) + 0x10) = gTimeMs + delay;
+    *(short*)(SLOT_4ps(this->m_speechSlot) + 0x16) = (*(short*)&this->field_7c[22]);
+    *(short*)(SLOT_4ps(this->m_speechSlot) + 0x14) = (*(short*)&this->field_7c[52]);
+    SLOT_4ps(this->m_speechSlot)[0x18] = this->field_7c[32];
 }
 
 // the next free speech slot after the last one taken (-1 none)
@@ -1387,14 +1387,14 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
     CAESound* s = AESoundManager.RequestNewSound(&sound);
     this->field_a0 = s;
     if (!s) {
-        ClearSlot_4ef(SLOT_4ps(PS_W(0xa8)));
+        ClearSlot_4ef(SLOT_4ps(this->m_speechSlot));
         this->field_7c[28] = 0;
         if ((*(short*)&this->field_7c[22]) == 2)
             g_bf0a13 = 0;
         (*(short*)&this->field_7c[44]) = -1;
     } else {
-        *(CAESound**)(SLOT_4ps(PS_W(0xa8)) + 8) = s;
-        *(short*)SLOT_4ps(PS_W(0xa8)) = 5;
+        *(CAESound**)(SLOT_4ps(this->m_speechSlot) + 8) = s;
+        *(short*)SLOT_4ps(this->m_speechSlot) = 5;
         if ((*(short*)&this->field_7c[52]) != 0x152 && (*(short*)&this->field_7c[52]) != 0x151) {
             CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)((CPed*)ped)->m_intelligence + 4);
             ((CTaskComplexFacial*)((CTask*)tm->GetTaskSecondary(3)))->SetRequest(7, 0xaf0, -1, 0);

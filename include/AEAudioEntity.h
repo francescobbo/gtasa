@@ -65,7 +65,9 @@ public:
     virtual bool IsPedFemaleForAudio(); // 0x4ef010
     char field_7c[0xa0 - 0x7c]; // +0x7c (stores by offset in AEPedSpeechAudioEntity.cpp)
     CAESound* field_a0; // +0xa0 the speech sound (object pointer: calls)
-    char pad_a4[0x100 - 0xa4];
+    char pad_a4[4];
+    short m_speechSlot; // +0xa8 index into the speech slots at 0xbf1258 (0x1c bytes each; name from behaviour)
+    char pad_aa[0x100 - 0xaa];
 };
 
 // the engine's speech entity without a ped (the audio engine +0x1e38)
@@ -245,7 +247,8 @@ public:
     int field_a4;     // +0xa4
     CAETwinLoopSoundEntity m_twinLoop; // +0xa8
     int field_150;    // +0x150 a sound (the manager's copy)
-    char pad_154[0x15c - 0x154];
+    char pad_154[4];
+    float m_windVolume; // +0x158 the wind loop's current volume (name from behaviour: 0x5fa..)
 };
 
 class CVehicle;

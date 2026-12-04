@@ -148,7 +148,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
     }
     // sic: the first call (0x513970 inside 0x513b50) comes before the entity exists, with this == 0, so
     // this is only read where the original reads it
-#define PLANE (*(CPlaceable**)((char*)this + 0xa0))
+#define PLANE (this->m_Physical)
     switch (gState_bf098c) {
     case 0:
         if (gWeatherRegion == 1) {

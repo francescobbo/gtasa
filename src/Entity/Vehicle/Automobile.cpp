@@ -416,14 +416,14 @@ void CAutomobile::Render() {
     (*(RSGet_6d0*)(gRwEngineInstance + 0x24))(0x1e, &saved);
     (*(RSSet_6d0*)(gRwEngineInstance + 0x20))(0x1e, 1);
     if (gCheat_9e0c73) {
-        RENDER_FIRST_6d0(AF(void*, 0x658));
-        RENDER_FIRST_6d0(AF(void*, 0x664));
-        RENDER_FIRST_6d0(AF(void*, 0x650));
-        RENDER_FIRST_6d0(AF(void*, 0x65c));
+        RENDER_FIRST_6d0(this->m_aCarNodes[4]);
+        RENDER_FIRST_6d0(this->m_aCarNodes[7]);
+        RENDER_FIRST_6d0(this->m_aCarNodes[2]);
+        RENDER_FIRST_6d0(this->m_aCarNodes[5]);
         if (this->m_aCarNodes[3])
-            RENDER_FIRST_6d0(AF(void*, 0x654));
+            RENDER_FIRST_6d0(this->m_aCarNodes[3]);
         if (this->m_aCarNodes[6])
-            RENDER_FIRST_6d0(AF(void*, 0x660));
+            RENDER_FIRST_6d0(this->m_aCarNodes[6]);
     } else {
         CVehicle::Render();
     }
@@ -463,7 +463,7 @@ void CAutomobile::Render() {
                 p.z = p.z - fp.z;
                 RwMatrixTranslate((*(char **)&this->m_aCarNodes[7]) + 0x10, &p, 2);
                 RwFrameUpdateObjects(this->m_aCarNodes[7]);
-                RENDER_FIRST_6d0(AF(void*, 0x664));
+                RENDER_FIRST_6d0(this->m_aCarNodes[7]);
                 frame = (*(char **)&this->m_aCarNodes[7]);
             } else {
                 CVector fp = *(CVector*)((*(char **)&this->m_aCarNodes[4]) + 0x40);
@@ -472,7 +472,7 @@ void CAutomobile::Render() {
                 p.z = p.z - fp.z;
                 RwMatrixTranslate((*(char **)&this->m_aCarNodes[4]) + 0x10, &p, 2);
                 RwFrameUpdateObjects(this->m_aCarNodes[4]);
-                RENDER_FIRST_6d0(AF(void*, 0x658));
+                RENDER_FIRST_6d0(this->m_aCarNodes[4]);
                 frame = (*(char **)&this->m_aCarNodes[4]);
             }
             p.x = p.x * -1.0;
