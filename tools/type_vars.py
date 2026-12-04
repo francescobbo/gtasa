@@ -166,6 +166,10 @@ def analyse(path, decs):
 
 
 def apply_records(text, records):
+    return with_includes(_apply(text, records), {r["decl"][4].split("*")[0] for r in records})
+
+
+def _apply(text, records):
     """Uses first (descending), then the declarations through the shifted offsets: a use inside another variable's
     initialiser ends up wrapped inside that declaration's new text."""
     uses = sorted({u for r in records for u in r["uses"]}, reverse=True)
@@ -178,6 +182,26 @@ def apply_records(text, records):
         a2, b2, ia2, ib2 = a + delta(a), b + delta(b), ia + delta(ia), ib + delta(ib)
         out = out[:a2] + prefix + "(" + out[ia2:ib2] + ")" + out[b2:]
     return out
+
+
+def header_of(cls):
+    r = subprocess.run(["grep", "-rlE", rf"^\s*(struct|class)\s+{cls}\b[^;]*\{{", "include"], cwd=ROOT, capture_output=True, text=True)
+    hs = sorted(r.stdout.split(), key=len)
+    return os.path.basename(hs[0]) if hs else None
+
+
+def with_includes(text, classes):
+    """Add `#include "X.h"` after the last include for a class the file does not declare yet (a header is the only fix: no forward decls)."""
+    for c in sorted(classes):
+        if re.search(rf"^\s*(struct|class)\s+{c}\b[^;]*\{{", text, re.M):
+            continue
+        h = header_of(c)
+        if not h or f'"{h}"' in text:
+            continue
+        ms = list(re.finditer(r'^#include .*$', text, re.M))
+        pos = ms[-1].end() if ms else 0
+        text = text[:pos] + f'\n#include "{h}"' + text[pos:]
+    return text
 
 
 def snapshot(path):

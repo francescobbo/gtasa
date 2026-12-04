@@ -1643,9 +1643,9 @@ float CEntity_521::Func_521af0(int which) {
         if (Func_5807f0_521(&pos, -1000.0f, colPoint, &hit, true, false, false, false, true, false, false)) {
             float z = *(float*)(colPoint + 8);
             g_bfd3a8_521 = z;
-            char* h = (char*)hit;
-            CVector* hp = *(int*)(h + 0x14) ? (CVector*)(*(int*)(h + 0x14) + 0x30) : (CVector*)(h + 4);
-            float* bb = *(float**)(gModelInfos_521[*(short*)(h + 0x22)] + 0x14); // col model: min, max
+            CEntity_521* h = (CEntity_521*)((char*)hit);
+            CVector* hp = (*(int*)&h->b[20]) ? (CVector*)((*(int*)&h->b[20]) + 0x30) : (CVector*)(((char*)h) + 4);
+            float* bb = *(float**)(gModelInfos_521[(*(short*)&h->b[34])] + 0x14); // col model: min, max
             g_bfd3a4_521 = bb[5] + hp->z;
             if (bb[3] - bb[0] <= 120.0 && bb[4] - bb[1] <= 120.0)
                 z = bb[2] + hp->z;

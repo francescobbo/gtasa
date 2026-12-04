@@ -3752,7 +3752,7 @@ void CBike::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     if (g_cb92e8)
         return;
     CVehicle* vehicle = (CVehicle*)this;
-    char* v = (char*)this;
+    CAutomobile* v = (CAutomobile*)((char*)this);
     bool desired = ((CVehicle_70f7*)this)->Func_70f900();
     unsigned char& flags = (*(unsigned char*)&this->m_nVehicleUpperFlags);
     unsigned status = vehicle->m_typeStatus >> 3;
@@ -3769,7 +3769,7 @@ void CBike::DoVehicleLights(CMatrix* matrix, unsigned mode) {
             flags = (flags & 0xbf) | ((unsigned)desired << 6);
         }
     }
-    unsigned override = (unsigned char)v[0x4a8] >> 3 & 3;
+    unsigned override = (unsigned char)((char*)v)[0x4a8] >> 3 & 3;
     bool force = override == 2;
     bool flashOff = false;
     if (override == 1)
@@ -3780,7 +3780,7 @@ void CBike::DoVehicleLights(CMatrix* matrix, unsigned mode) {
         force = !flashOff;
     }
     if (vehicle->m_modelIndex == 0x1dd && status != 5 && (flags & 0x10)) {
-        float& opening = ((CAutomobile*)v)->m_fPropRotate; // model 0x1dd is a car (gta-reversed does the same in CVehicle::DoVehicleLights)
+        float& opening = ((CAutomobile*)((char*)v))->m_fPropRotate; // model 0x1dd is a car (gta-reversed does the same in CVehicle::DoVehicleLights)
         if ((flags & 0x40) || force || ((CVehicleLightPopup_71b*)this)->Func_5005e0()) {
             opening = (float)(opening + gTimeStep * (double)0.01f);
             if (opening > (double)0.69813174f)
@@ -3795,7 +3795,7 @@ void CBike::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     }
     unsigned char& visible = (*(unsigned char*)&this->pad_580[4]);
     visible &= 0xf0;
-    CVehicleLightDamage_71b* damage = this->m_nVehicleType == 0 ? (CVehicleLightDamage_71b*)(v + 0x5a0) : 0;
+    CVehicleLightDamage_71b* damage = this->m_nVehicleType == 0 ? (CVehicleLightDamage_71b*)(((char*)v) + 0x5a0) : 0;
     bool bothSides = (mode & 1) != 0;
     bool ignoreDamage = (mode & 4) != 0;
     bool headRight = ignoreDamage || (damage && damage->Func_6f5420(1) == 0);
@@ -3841,7 +3841,7 @@ void CBike::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                 continue;
             float angle = sqrtf(facing);
             bool train = type == 6 && vehicle->m_modelIndex != 0x1c1;
-            bool cool = (*(unsigned*)(*(char**)(v + 0x384) + 0xd0) & 0x400000) != 0;
+            bool cool = (*(unsigned*)(*(char**)(((char*)v) + 0x384) + 0xd0) & 0x400000) != 0;
             unsigned id = (uintptr_t)vehicle + (right ? 3 : 2);
             float farClip = (float)(g_bfc538 * 150.0);
             if (angle > (train ? 0.85f : 0.9f) && distance < 40.0f) {

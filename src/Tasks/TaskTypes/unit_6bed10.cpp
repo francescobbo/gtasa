@@ -19,6 +19,7 @@ extern int gTimeMs; // 0xc0fd74
 #include "TaskCtors.h"
 #include <math.h>
 #include <new>
+#include "ColModel.h"
 
 class CUnk_6bed10 { // placeholder: class unknown (row 0x6bed10)
 public:
@@ -1139,8 +1140,8 @@ void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
             ((CEntity*)e)->SetIsStatic(1);
             ((CPhysical*)e)->RemoveFromMovingList();
             CVector pos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
-            char* col = ((CEntity*)e)->GetColModel();
-            pos.z = (float)(pos.z - 1.0) - *(float*)(col + 8);
+            CColModel* col = (CColModel*)(((CEntity*)e)->GetColModel());
+            pos.z = (float)(pos.z - 1.0) - col->m_vecMin.z;
             ((CEntity*)e)->SetPosnV(&pos);
             CEntity* h = (CEntity*)e;
             if (h->m_rwObject) {

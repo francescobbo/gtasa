@@ -90,6 +90,7 @@ BmxCtor_6ee* BmxCtor_6ee::Construct(int model, unsigned char createdBy) {
 }
 
 #include <math.h>
+#include "ColModel.h"
 char* FindBmxAnimation_6ee(void* clump, int id); // 0x4e07c0
 extern float gBmxHopPhase_94a5e0; // 0x94a5e0
 extern float gBmxHop_94a5e4; // 0x94a5e4
@@ -449,8 +450,8 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0
 void CBmx::PreRender() {
     CVehicle::PreRender();
     char* bike = (char*)this;
-    char* colModel = GetColModel();
-    char* colData = *(char**)(colModel + 0x2c);
+    CColModel* colModel = (CColModel*)(GetColModel());
+    char* colData = (*(char **)&colModel->m_pColData);
     float* suspension = &this->m_suspensionCompression[0];
     float* contact = &this->m_previousCompression[0];
     float* wheelAngle = &this->m_wheelRotation[0];
@@ -613,7 +614,7 @@ void CBmx::PreRender() {
         }
         frame.Attach((float*)(nodes[0] + 0x10), false);
         CVector position = frame.pos;
-        position.z = (float)(*(float*)(colModel + 8) * (double)0.9f * (1.0 - cosf(lean)) + height);
+        position.z = (float)(colModel->m_vecMin.z * (double)0.9f * (1.0 - cosf(lean)) + height);
         frame.SetRotateX((float)(slope - fabsf(lean) * (double)0.05f));
         frame.Func_5b14e0(this->m_fSprintLeanAngle + lean);
         frame.pos = position + frame.pos;

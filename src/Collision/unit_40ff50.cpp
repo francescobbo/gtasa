@@ -18,6 +18,7 @@
 #include "Bike.h"
 #include "PedIntelligence.h"
 #include "Matrix.h"
+#include "ColModel.h"
 bool TestLineBox_411720(const float*, const float*); // 0x411720
 void ColDataFreePlanes(CColData_414*); // 0x414ab0
 
@@ -2315,12 +2316,12 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     CColSphere_4192 sa, sb;
     sa.Set(sphere[3], local.a, 0, 0, 0xff);
     sb.Set(sphere[3], local.b, 0, 0, 0xff);
-    char* cm = ((CEntity*)e)->GetColModel();
-    CColData_414* data = ((CColData_414*)(*(char**)(cm + 0x2c)));
+    CColModel* cm = (CColModel*)(((CEntity*)e)->GetColModel());
+    CColData_414* data = ((CColData_414*)((*(char **)&cm->m_pColData)));
     if (!(char*)data)
         return false;
     CColLine_410 box;
-    box.Set(*(CVector*)cm, *(CVector*)(cm + 0xc), 0, 0, 0xff);
+    box.Set(*(CVector*)((char*)cm), cm->m_vecMax, 0, 0, 0xff);
     if (!TestSphereSweepBox_413bf0(&sa.center.x, sb.center, (const float*)&box))
         return false;
     char* list = gColBufB_9dd144;
@@ -2329,8 +2330,8 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
             && !AddSweepHit_4189(list, first, e, 2, 0xa, (short)i))
             return true;
     char backFaces = g_9dd15c_4196;
-    if (*(char**)(cm + 0x2c))
-        ColDataGetTrianglePlanes_4149b0(*(CColData_414**)(cm + 0x2c));
+    if ((*(char **)&cm->m_pColData))
+        ColDataGetTrianglePlanes_4149b0((*(CColData_414 **)&cm->m_pColData));
     char* verts = data->field_14;
     char* planes = data->field_1c;
     char* tris = data->field_18;
