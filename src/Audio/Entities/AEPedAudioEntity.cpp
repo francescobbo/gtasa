@@ -539,8 +539,8 @@ play2:
 void CAEPedAudioEntity::Func_4ed690() {
     if (!PED || field_98 || field_a0 || field_9c || field_a4)
         return;
+    field_88 = g_91e7c0; // sits before the field_98 store: the original loads it first
     field_98 = 1;
-    field_88 = g_91e7c0;
     field_84 = g_91e7d0;
     field_8c = g_91e7e0;
     field_90 = g_91e7e8;

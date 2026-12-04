@@ -1279,8 +1279,8 @@ void CAERadioTrackManager::StartRadioWithSettings(tVehicleAudioSettings* vehicle
     }
     if (vehicleSettings->RadioType != 0)
         return;
-    int last = m_SavedRadioStationId;
-    if (m_RadioAutoSelect && last >= 0 && last != vehicleSettings->RadioStation && last != 0xd && last != 0 &&
+    // the saved station is read from the member each time: a local here moves the load above the m_RadioAutoSelect test
+    if (m_RadioAutoSelect && m_SavedRadioStationId >= 0 && m_SavedRadioStationId != vehicleSettings->RadioStation && m_SavedRadioStationId != 0xd && m_SavedRadioStationId != 0 &&
         gAudioTimeMs <= m_SavedTimeMs + 60000 && (char)m_SavedGameClockHours >= 0 && (char)m_SavedGameClockDays >= 0) {
         int days = gClockDay - (char)m_SavedGameClockDays;
         if (days < 0) {

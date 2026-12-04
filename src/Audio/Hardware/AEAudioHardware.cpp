@@ -497,7 +497,9 @@ void CAEAudioHardware::UpdateReverbEnvironment() {
         return;
     int channelIndex = 0;
     CAEAudioChannel** channel;
-    for (channel = m_aChannels; channelIndex < (unsigned short)m_nNumChannels; channelIndex++, channel++) {
+    // the channel pointer is set inside the loop: hoisting it above the count test changes the registers
+    for (; channelIndex < (unsigned short)m_nNumChannels; channelIndex++) {
+        channel = m_aChannels + channelIndex;
         if (*channel && (*channel)->SetReverbAndDepth(environment, depth)) {
             m_nReverbEnvironment = environment;
             m_nReverbDepth = depth;

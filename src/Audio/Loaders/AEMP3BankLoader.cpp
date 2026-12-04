@@ -201,7 +201,7 @@ float CAEMP3BankLoader::GetSoundHeadroom(unsigned short sound, short slot) {
 bool CAEMP3BankLoader::IsSoundBankLoaded(unsigned short bank, short slot) {
     if (!m_IsInitialised)
         return false;
-    return m_BankSlots[slot].BankID == bank;
+    return m_BankSlots[slot].BankID == bank ? true : false;
 }
 
 // 0x4eaf00

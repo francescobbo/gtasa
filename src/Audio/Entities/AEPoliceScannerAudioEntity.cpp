@@ -214,19 +214,21 @@ void CAEPoliceScannerAudioEntity::Dtor_4f2090() {
     ((CAESound*)((char*)this + 8))->~CAESound();
 }
 
+// 0x4f1e40, called with this in ecx (the original's call site); the callee ignores it
+void __fastcall PrepSlotsThiscall(void* self); // 0x4f1e40 (fastcall: this in ecx, no stack args, like the original's call)
 // 0x4f2160
 void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) {
-    if (g_bf1358 || gAudioTimeMs < g_bf135c || gCameraWideScreenOn || g_bf1309)
-        return;
     unsigned now = gAudioTimeMs;
+    if (g_bf1358 || now < g_bf135c || gCameraWideScreenOn || g_bf1309)
+        return;
     PopulateScannerDialogueLists((int*)a, (int*)b);
     g_bf1310 = 0;
     gScannerCurrentReport = (short*)&gScannerReports.Pairs[5];
     g_bf1354 = this;
-    PrepSlots();
+    PrepSlotsThiscall(this);  // the original's call: this in ecx
+    g_bf1358 = 2;
     g_bf1318 = now + g_93838c;
     g_bf1314 = now + g_938390;
-    g_bf1358 = 2;
 }
 
 char* FindSmallestZone_585d70(CVector* pos, int a);        // 0x585d70 (a zone: +0x8 its 8-char label, +0x10 x1 y1 z1 x2 y2 shorts)
@@ -399,6 +401,7 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(int s, short playPos) {
             Func_4f1eb0();
             return;
         }
+        PlayNextDialogueSound(); // the call written in each branch (the original has it twice; the merged one reloads ecx)
     } else {
         if (g_bf1308) {
             sound->m_Volume -= g_938398;
@@ -408,8 +411,8 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(int s, short playPos) {
             return;
         sound->SetFlags(4, 0);
         g_bf130c = 0;
+        PlayNextDialogueSound();
     }
-    PlayNextDialogueSound();
 }
 
 #include "AEPoliceScannerAudioEntityData.inc"

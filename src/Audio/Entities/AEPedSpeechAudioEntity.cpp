@@ -392,19 +392,17 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity() {
 bool Func_4ee630() {
     short first = -1;
     for (short i = 0; i < 5; ++i) {
-        char* slot = (char*)&gSpeechSlots[i];
-        if (*(short*)slot)
+        if (gSpeechSlots[i].Status)
             continue;
         if (first != -1) {
             if (i == -1)
                 return false;
-            char* firstSlot = (char*)&gSpeechSlots[first];
-            firstSlot[0x19] = 1;
-            slot[0x19] = 1;
-            *(short*)firstSlot = 4;
+            gSpeechSlots[first].ReservedForPedConversation = 1;
+            gSpeechSlots[i].ReservedForPedConversation = 1;
+            gSpeechSlots[first].Status = 4;
             gConversationSlotSecond_bf0a3c = i;
             gConversationSlotFirst_bf0a40 = first;
-            *(short*)slot = 4;
+            gSpeechSlots[i].Status = 4;
             return true;
         }
         first = i;
@@ -1119,7 +1117,7 @@ float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(short s) {
 // 0x4eff40
 void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int flag, int frontend) {
     if (!this->field_7c[20] || g_bf0a16 || gCameraWideScreenOn || ev != 0x35 || (this->field_7c[29] && !(char)force) || this->field_7c[28]
-        || (bool)IsVeryBusy())
+        || (char)IsVeryBusy()) // the original tests al only
         return;
     unsigned short slot;
     if ((*(short*)&this->field_7c[22]) == 2) {
@@ -1133,12 +1131,13 @@ void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int f
     }
     if (!GetSoundAndBankIDsForScriptedSpeech(id))
         return;
-    signed char vol = gFrontendVolumes[0x35];
+    // the original keeps the volume in the `force` parameter's slot (force is dead here)
+    force = (signed char)gFrontendVolumes[0x35];
     this->field_7c[31] = (char)frontend;
     this->field_7c[32] = (char)flag;
-    (*(float*)&this->field_7c[48]) = (float)vol;
-    CPed* ped = (CPed*)((char*)m_Entity);
-    if ((((CEntity *)ped->field_58c)) && (ped->field_46c & 0x100) && (((CEntity *)ped->field_58c)) == FindVehicleOfPlayer())
+    (*(float*)&this->field_7c[48]) = (float)force;
+    // m_Entity is re-read at each use (no ped local: it would take edi from the slot)
+    if ((((CEntity *)((CPed*)m_Entity)->field_58c)) && (((CPed*)m_Entity)->field_46c & 0x100) && (((CEntity *)((CPed*)m_Entity)->field_58c)) == FindVehicleOfPlayer())
         this->field_7c[31] = 1;
     if ((*(short*)&this->field_7c[22]) == 2)
         (*(float*)&this->field_7c[48]) += gSpeech_9382b8;

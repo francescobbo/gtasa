@@ -166,8 +166,8 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(short event, v
         void** reference = (void**)&sound.m_PhysicalEntity;
         if (sound.m_IsInUse && sound.m_Event == event && sound.m_AudioEntity == owner) {
             void* phys = *reference;
-            (unsigned short&)sound.m_Flags &= 0xfffb;
             sound.m_HasRequestedStopped = 1;
+            (unsigned short&)sound.m_Flags &= 0xfffb;
             sound.m_AudioEntity = 0;
             if (phys) {
                 ((CEntity*)phys)->CleanUpOldReference(reference);
