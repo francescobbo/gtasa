@@ -17,6 +17,7 @@
 #include "EventGroup.h"
 #include "events/EventHandler_4cd.h"
 #include "BaseModelInfo.h"
+#include <new>
 char __stdcall Func_619130(int pedType, int n, CVector* pos, int type);                                       // 0x619130
 extern CCamera gCamera;                                                                                       // 0xbfc448
 char* FindPlayerPed(int player);                                                                              // 0x560ee0 the player's ped
@@ -37,7 +38,6 @@ extern float g_8bae28;                                                          
 struct CBeInGroupInit_619 {
     CBeInGroupInit_619(int group, char a); // 0x655250
 };
-#include <new>
 struct CPedPool_617 {
     char* objects;
     unsigned char* flags;

@@ -20,6 +20,15 @@
 #include "events/EventClasses.h"
 #include "DamageCalc.h"
 #include "tasks/TaskComplexClasses.h"
+#include "PedIntelligence.h"
+#include "Membership.h"
+#include "PlayerData.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "FireMgr.h"
+#include "ColLine.h"
+#include "BaseModelInfo.h"
+#include "StaticObjects.h"
+#include "ColPoint.h"
 
 // Unit 0x57c2e0-0x585a10 (split from unit_56061a.cpp; start: low objmap boundary): world add / remove and more.
 class CUnk_56061a;
@@ -2017,7 +2026,6 @@ extern float g_9408b0;            // 0x9408b0
 // 0x89ae40 target: ??__Eg_c100c8@@YAXXZ
 float g_c100c8 = g_9408b0 * 10.0; // 0xc100c8
 
-#include "StaticObjects.h"
 // 0x57d240
 CStatic_57d240::CStatic_57d240() {
     field_0.head = 0;
@@ -2042,12 +2050,6 @@ CStatic_d567f20 g_c2e000; // 0xc2e000
 CStatic_57d240::~CStatic_57d240() {} // the members' destructors flush the lists
 
 // bulk pass (agent 5): the rest of the unit, address order
-#include "ColPoint.h"
-#include "PedIntelligence.h"
-#include "Membership.h"
-#include "PlayerData.h"
-#include "tasks/TaskSimpleClasses.h"
-#include "events/EventClasses.h"
 
 extern int gNumColPoints_c100c4;           // 0xc100c4 hits stored in gColPoints_c2e588 (max 32)
 extern unsigned gTimeInMs_57c;             // 0xc0fd74
@@ -2481,7 +2483,6 @@ void Func_57e6f0(int model, CPtrNode_57c** list, CVector* pos, float unused, boo
     }
 }
 
-#include "FireMgr.h"
 // peds near (x, y, z) (within 5 in z, radius in x / y, half that for the creator) set on fire by
 // the creator (not ped-flag 0x400000 ones unless the creator is a player)
 // 0x57e8f0
@@ -2725,7 +2726,6 @@ void Func_57fcb0(float x1, float y1, float x2, float y2) {
     }
 }
 
-#include "ColLine.h"
 extern float gFar_8a3804; // 0x8a3804 9999.9
 // nearest random (+0x4a4 1) driven (status 2 / 3) vehicle without +0x594 to (x, y), 2d, that faces t
 // (its up vector towards t)
@@ -3024,7 +3024,6 @@ extern unsigned short gMI_93fdb0; // 0x93fdb0 model index
 extern unsigned short gMI_93fdb4; // 0x93fdb4 model index
 extern unsigned short gMI_93fe90; // 0x93fe90 model index
 
-#include "BaseModelInfo.h"
 static inline CMatrixLink* EnsureMatrix_582(CEntity* e) {
     if (!e->m_matrix) {
         e->AllocateMatrix();

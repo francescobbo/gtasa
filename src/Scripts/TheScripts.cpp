@@ -74,6 +74,8 @@
 #include "BaseModelInfo.h"
 #include "Ped.h"
 #include "Entity.h"
+#include "StaticObjects.h"
+#include "RwGlobals.h"
 class CUnk_6f3e47;
 extern CUnk_6f3e47 gRecs_ca8978; // 0xca8978
 extern int g_c51090;             // 0xc51090
@@ -11340,8 +11342,6 @@ float Func_493610(float a0) { return acos(a0); }
 // 0x493630
 float Func_493630(float a0) { return acos(a0); }
 
-#include "tasks/TaskSimpleClasses.h"
-
 // 0x4936a0
 int CTaskSimpleRunAnim::GetTaskType() {
     return (*(const unsigned short*)&this->pad_10[12]);
@@ -11390,8 +11390,6 @@ extern float g_915074;            // 0x915074
 // 0x899820 target: ??__Eg_b0d050@@YAXXZ
 float g_b0d050 = g_915074 * 10.0; // 0xb0d050
 
-#include "StaticObjects.h"
-#include "RwGlobals.h"
 // 0x468670
 CStatic_468670::CStatic_468670() {}
 // 0x899650 target: ??__Eg_b08d40@@YAXXZ

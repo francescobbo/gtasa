@@ -1,9 +1,9 @@
 #pragma once
 #include <stddef.h>
+#include "Pool.h"
 struct CVector;
 class CEntity;
 class CPed;
-#include "Pool.h"
 // Base of the AI event classes (RTTI: CEvent).
 // Layout seen in CEventInWater ctor @0x4b8c80. Field/method names are
 // placeholders until verified against another source.

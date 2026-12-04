@@ -29,6 +29,7 @@
 #include "Pool.h"
 #include "GangFollowerOffsets.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Task.h"
 extern int gPedModelSlots[8];            // 0x95c7e8 eight ped model slots
 extern unsigned char gPedGroupChances[]; // 0xc98fe8 (0x12 per row)
 extern int g_c98fdc, g_c98fe0, g_c98fe4; // 0xc98fdc 0xc98fe0 0xc98fe4 (population table indices)
@@ -1053,7 +1054,6 @@ remove:
     RemovePed_62e8f0(ped);
 }
 
-#include "Task.h"
 class CEvent;
 // ---- 0x6301e0: a new ped of the type at pos (in the world; with its default tasks when asked)
 char* PedPoolNew(unsigned size);                             // 0x600990 CPed::operator new (a ped pool slot)
@@ -2098,7 +2098,6 @@ extern char g_c9d00e;                                                           
 int GetLoadedCopPed();                                                                                                                              // 0x407ea0
 bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode);                                                                           // 0x631fc0
 int Func_407320_633(int lo, int hi);                                                                                                                // 0x407320 random int in [lo, hi)
-#include "Task.h"
 // ---- 0x632500: the population's add-ped tick
 struct CPaths_632 {
     bool Func_452280(float px, float py, float x1, float y1, float x2, float y2, CVector* out, int* nodeA, int* nodeB,

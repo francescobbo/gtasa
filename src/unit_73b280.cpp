@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwGlobals.h"
+#include "Matrix.h"
 
 class CUnk_73b280 { // placeholder: class unknown (row 0x73b280)
 public:
@@ -170,7 +171,6 @@ void Func_73b830() {
     g_cd4240 = 0.0f;
 }
 
-#include "Matrix.h"
 extern CMatrix gViewMatrix; // 0xbfce4c the camera's view matrix
 extern int gScreenW;        // 0xca3db0
 extern int gScreenH;        // 0xca3db4

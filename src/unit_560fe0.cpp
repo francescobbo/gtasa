@@ -1356,7 +1356,6 @@ unsigned int* CTypedBulkView_560fe0::Func_562610() {
     return param_1;
 }
 
-#include <string.h>
 int MathBulkCall_73e970(unsigned char*); // 0x73e970
 unsigned int MathBulkCall_828060(int*);  // 0x828060
 

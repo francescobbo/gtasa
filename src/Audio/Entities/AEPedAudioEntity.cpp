@@ -17,6 +17,8 @@
 #include "AECollision.h"
 #include "AnimBlendAssoc.h"
 #include "Weapon.h"
+#include "AEAudioEntity.h"
+#include "Placeable.h"
 class CAESound;
 
 // ---- CAEPedAudioEntity (fields by offset: +0x94 the ped, +0x9c/+0xa0/+0xa4 sounds, +0xa8 the wind loop,
@@ -816,9 +818,6 @@ CStatic_4ee150::~CStatic_4ee150() {}
 // the base audio entity's destructor body (vtable, then its sound at +0x8); unreferenced copy
 
 // units.txt row 0x4ebea0-0x4ec0a8: CAEPedAudioEntity's sound callback.
-#include "AEAudioEntity.h"
-#include "AESound.h"
-#include "Placeable.h"
 
 // the ped's sounds: the three loops (+0x9c..+0xa4) follow the ped and are forgotten when they end (as is
 // +0x150); events 0x3c..0x49 get speed 1 once their start time passed, event 0x4c fades toward its level
@@ -922,10 +921,6 @@ int CAEPedAudioEntity::Initialise(CPed* ped) {
     field_7c = 1;
     return 0;
 }
-
-#include "AEAudioEntity.h"
-#include "AESound.h"
-#include <math.h>
 
 // the three loops (+0x9c, +0xa0, +0xa4) eased toward their upper (a > 0.5) or lower limits; their speeds
 // from |sin(angle)|

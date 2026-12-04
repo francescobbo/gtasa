@@ -5,6 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "events/EventClasses.h"
 
 // 0x66ba60
 int CTaskSimpleCarWaitToSlowDown::GetTaskType() { return 809; }
@@ -17,7 +18,6 @@ CTaskSimpleCarWaitToSlowDown::~CTaskSimpleCarWaitToSlowDown() {
     }
 }
 
-#include "events/EventClasses.h"
 // priority 2 (and 1 for an event of type 9 with +0x40 and +0xc set) aborts; else stops (+0x10 = 2)
 // 0x66bad0
 bool CTaskSimpleCarWaitToSlowDown::MakeAbortable(void* ped, int prio, void* ev) {

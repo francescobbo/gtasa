@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include "Unk_4437ab.h"
 #include "Unk_unit_443e60.h"
+#include "StaticObjects.h"
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
@@ -1315,7 +1316,6 @@ extern float g_9146b8;            // 0x9146b8
 // 0x899310 target: ??__Eg_9e2370@@YAXXZ
 float g_9e2370 = g_9146b8 * 10.0; // 0x9e2370
 
-#include "StaticObjects.h"
 // 0x899330 target: ??__Eg_9e2458@@YAXXZ
 // 0x89d260 target: ??__Fg_9e2458@@YAXXZ
 CStatic_444ba0 g_9e2458[13]; // 0x9e2458

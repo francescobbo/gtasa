@@ -10,6 +10,9 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Vector.h"
 #include <stdlib.h>
+#include "DriveTarget.h"
+#include "PointRoute.h"
+#include "Matrix.h"
 // the IK chain manager at 0xca21e0 (unit_6355d0.cpp)
 struct CIKChains_65f {
     bool Func_635f30(CPed* ped);        // 0x635f30 the ped has an IK task
@@ -332,8 +335,6 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
             ((CVehicle*)field_8)->Func_70d1f0(1);
     }
 }
-
-#include "PedIntelligence.h"
 
 extern int gCarDriveAnims_947560[12];       // 0x947560..0x947590 anim ids looked for on the driver
 void* Func_4e07c0_65f(void* clump, int id); // 0x4e07c0 the clump's association with the id
@@ -667,9 +668,6 @@ CTask* CTaskComplexEnterAnyCarAsDriver::Clone() { return new CTaskComplexEnterAn
 // 0x667a60 target: ??_GCTaskComplexDriveToPoint@@UAEPAXI@Z
 
 // ---- the slots and ctors written in the bulk pass (address order)
-#include "DriveTarget.h"
-#include "PointRoute.h"
-#include "Matrix.h"
 class CEvent;
 char Func_4c5610(CEvent* e);                  // 0x4c5610 event types that are stored separately (temporary)
 int Func_675900(CVehicle* veh, int door);     // 0x675900 seat index for the door

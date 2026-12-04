@@ -9,6 +9,12 @@
 #include "AudioEngine.h"
 #include "AEGlobalWeaponAudioEntity.h"
 #include "AESound.h"
+#include "VecMag.h"
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+#include "Placeable.h"
+#include <math.h>
 // units.txt row 0x4e9a90 (class CAEGlobalWeaponAudioEntity, RTTI; vtable 0x8ad824): its sound callback.
 // a finished sound (pos -1) is dropped from the four tracked sounds
 // 0x4e9a90
@@ -29,10 +35,6 @@ void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound* soundAddress, short 
 }
 
 // Grouped by class ownership/behaviour; original object boundaries remain provisional.
-#include "VecMag.h"
-#include <windows.h>
-#include <stdio.h>
-#include <string.h>
 // the global weapon audio entity (class CAEGlobalWeaponAudioEntity, RTTI); members by address
 
 // a random ambient gunfire burst: 4..14 shots of type 0x1e 90..350 ms apart, or 2..4 of type 0x16
@@ -54,9 +56,6 @@ void CAEGlobalWeaponAudioEntity::PickAmbientGunFire(int* count, int* type, int* 
 }
 
 // ---- the global weapon entity's ambience (audio bring-up): distant gunfire, the gate and the plane
-#include "Placeable.h"
-#include "AESound.h"
-#include <math.h>
 struct CAESoundStop_4e9 {
     void Func_4fafa0(); // 0x4fafa0
 };

@@ -17,6 +17,8 @@
 #include <math.h>
 #include "RwGlobals.h"
 #include "RwCamera.h"
+#include "BaseModelInfo.h"
+#include "StaticObjects.h"
 
 // Unit 0x74c880-0x753ae0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): skidmarks, marker
 // records, 3d markers, checkpoints.
@@ -1513,8 +1515,7 @@ bool C3dMarker_751::IsZCoordinateUpToDate() {
     return groundX == (short)(int)mat.pos.x && groundY == (short)(int)mat.pos.y;
 }
 
-extern void* gMarkerClumps_ce94c0[]; // 0xce94c0 (the clump per type; 0xce94c4 = type 2's)
-#include "BaseModelInfo.h"
+extern void* gMarkerClumps_ce94c0[];    // 0xce94c0 (the clump per type; 0xce94c4 = type 2's)
 void* GetAtomicModelInfo(char* atomic); // 0x7668f0 the atomic's model info
 // RpClumpForAllAtomics callback: drops the model info reference of the atomic
 // 0x74ead0
@@ -2835,8 +2836,6 @@ extern float g_94d49c;            // 0x94d49c
 // 0x89cdd0 target: ??__Eg_ce9508@@YAXXZ
 float g_ce9508 = g_94d49c * 10.0; // 0xce9508
 
-#include "StaticObjects.h"
-#include "Matrix.h"
 // 0x74d320
 CStatic_74d320::CStatic_74d320() {
     field_40 = 0;

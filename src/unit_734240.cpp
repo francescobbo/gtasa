@@ -20,6 +20,7 @@
 #include "ObjectPoolSlot.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
+#include "StaticObjects.h"
 
 // Unit 0x734240-0x738350 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): road signs, object
 // groups, GXT strings and the font; likely several objects.
@@ -1767,8 +1768,6 @@ extern float g_94cf64; // 0x94cf64
 // 0x89ca90 target: ??__Eg_ccef48@@YAXXZ
 float g_ccef48 = g_94cf64 * 10.0; // 0xccef48
 
-#include "StaticObjects.h"
-#include "Matrix.h"
 void RemoveAllObjGroups_734c30(); // 0x734c30
 // the object is not identifiable: its dtor is empty
 // 0x89cae0 target: ??__EgStatic_89cae0@@YAXXZ

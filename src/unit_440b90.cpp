@@ -734,7 +734,6 @@ void Func_441810() {
     return;
 }
 
-#include <string.h>
 extern unsigned int gMathDraft_bffbe4; // 0xbffbe4
 void MathBulkCall_40ce10(int);         // 0x40ce10
 void MathBulkCall_40cfd0();            // 0x40cfd0
@@ -818,7 +817,6 @@ void CMathBulkView_440b90::Func_441110() {
     return;
 }
 
-#include <string.h>
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern double gBranchDraft_8a1fa8;              // 0x8a1fa8
 extern double gBranchDraft_8a2b68;              // 0x8a2b68

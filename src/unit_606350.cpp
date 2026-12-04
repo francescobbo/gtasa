@@ -764,11 +764,10 @@ bool Func_606ff0(C2dEffectAttractor_606* fx, CMatrix* m, int unused, CEntity* pe
 
 // puts the ped on the attractor: at the effect's world position moved f along its use direction
 // (+0x28; then onto the ground), facing its queue direction (+0x1c)
-CVector* Func_5b3260_607(CVector* out, CMatrix* m, CVector* v);                   // 0x5b3260 rotation only
-bool Func_624a40(CVector* pos);                                                   // 0x624a40
-float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-float LimitAngle(float a);                                                        // 0x54ca40
-#include "Matrix.h"
+CVector* Func_5b3260_607(CVector* out, CMatrix* m, CVector* v);                                                         // 0x5b3260 rotation only
+bool Func_624a40(CVector* pos);                                                                                         // 0x624a40
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                                       // 0x54cae0 angle between points
+float LimitAngle(float a);                                                                                              // 0x54ca40
 CPedTaskPair_606* Func_608b30(CPedTaskPair_606*, CPedTaskPair_606*, CPedTaskPair_606*, void*, int, unsigned);           // 0x608b30
 __declspec(noinline) CVector* Func_608b70(CVector* first, CVector* last, CVector* dest, void* al, int a4, unsigned a5); // 0x608b70 uninitialised copy
 // 0x607180

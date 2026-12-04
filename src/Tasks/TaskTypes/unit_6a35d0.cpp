@@ -6,6 +6,8 @@
 #include "tasks/TaskPlaceholders.h"
 #include "Referenced.h"
 #include "Unk_unit_439140.h"
+#include "Event.h"
+#include <new>
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 bool IsInPedGroup(CPed* p);       // 0x613a80
 
@@ -89,7 +91,6 @@ CTaskComplexGetUpAndStandStill::CTaskComplexGetUpAndStandStill() {}
 // 0x6a37c0
 int CTaskComplexGetUpAndStandStill::GetTaskType() { return 206; }
 
-#include <new>
 // task factory by type id (stdcall, one arg). 0xcb: a stand-still; 0xcd: a get-up.
 // The original wraps the body in an SEH frame (local cleanup on throw); not reproduced yet.
 // 0x6a37e0
@@ -158,7 +159,6 @@ CTaskSimpleJump::~CTaskSimpleJump() {
     }
 }
 
-#include "Event.h"
 // 0x6a57b0
 bool CTaskComplexJump::MakeAbortable(void* a, int b, void* c) {
     if (b == 1 && c) {

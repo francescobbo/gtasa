@@ -2,8 +2,9 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
-char Func_4a38c0(); // 0x4a38c0
 #include "tasks/TaskSimpleClasses.h"
+#include <stdlib.h>
+char Func_4a38c0();    // 0x4a38c0
 extern float g_8badf4; // 0x8badf4 0.5
 extern float g_8badf8; // 0x8badf8 0.2
 
@@ -22,7 +23,6 @@ bool CTaskComplexObserveTrafficLights::MakeAbortable(void* a, int b, void* c) { 
 
 // a look-around anim (the ped's anim group, 4) first and after a stand-still; after it a stand-still
 // of 3..5 s
-#include <stdlib.h>
 struct CTaskInit_653 {
     void* Func_639f80(int group, int id, float blend, char flag); // 0x639f80 CTaskSimpleRunAnim (0x20)
     void* Func_651550(int time, bool a, bool b, float r);         // 0x651550 CTaskSimpleStandStill (0x20)

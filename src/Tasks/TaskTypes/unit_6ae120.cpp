@@ -12,6 +12,10 @@
 #include "tasks/TaskComplexClasses.h"
 #include "events/EventClasses.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Ped.h"
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
 
 class CUnk_6ae120 { // placeholder: class unknown (row 0x6ae120)
 public:
@@ -79,10 +83,6 @@ void CUnk_6ae120::Func_6ae180(int a0, int a1, int a2) {
 // 0x6ae240
 int CTaskComplexPartner::GetTaskType() { return 256; }
 
-#include "Ped.h"
-#include <string.h>
-#include <stdlib.h>
-#include <new>
 bool Func_4f00a0(CPed* a, CPed* b); // 0x4f00a0 the two start a conversation
 struct CStandStillInit_6ae {
     CStandStillInit_6ae(int time, char a, char b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
@@ -108,7 +108,6 @@ void* CTaskComplexPartner::CreateFirstSubTask(void* p) {
 struct CTaskMgr_6b0 {
     CTask* FindTaskByType(int type); // 0x6ad8f0
 };
-#include <math.h>
 // the two meeting points (out1 for this ped, out2 for the partner): field_3c of the way from the ped to
 // the partner, pushed apart (at most 11 tries, else field_5c set) until both are at least 0.7 away
 // 0x6ae300

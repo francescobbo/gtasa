@@ -25,6 +25,18 @@
 #include "Unk_548b80.h"
 #include "Fx.h"
 #include "Unk_56061a.h"
+#include "RwGlobals.h"
+#include "ColModel_41a.h"
+#include "Vehicle.h"
+#include "Weapon.h"
+#include "DamageCalc.h"
+#include "TaskManager.h"
+#include "Pad.h"
+#include "AudioEngine.h"
+#include "PedModelInfo.h"
+#include <new>
+#include "Unk_unit_70ad60.h"
+#include "events/EventClasses.h"
 extern float gTimeStep; // 0xc0fd50
 // collision sub-steps for this frame from the distance moved (bike type 9 finer); *a0 when even the
 // widest axis moves less than its size, *a1 when between 1 and 2 sizes
@@ -1852,8 +1864,6 @@ CVehicleSub_710090::CVehicleSub_710090() {
 #undef AI
 #undef AF
 
-#include <new>
-#include "RwGlobals.h"
 struct CAEVehicleAudio_710 {
     CAEVehicleAudio_710(); // 0x501e80 (the vehicle's audio entity at +0x138)
     char d[0x258];
@@ -2654,7 +2664,6 @@ void CVehicle::UpdateComponentTilt(void* frame, float heightA, float heightB, CV
     matrix.UpdateRW();
 }
 
-#include "ColModel_41a.h"
 struct CVehicleSC_7196 {
     bool Func_719630();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
@@ -4229,7 +4238,6 @@ extern float g_94bb2c;            // 0x94bb2c
 float g_cb9320 = g_94bb2c * 10.0; // 0xcb9320
 
 // global collision models (static initializers)
-#include "ColModel_41a.h"
 // 0x89c870 target: ??__EgColModel@@YAXXZ
 // 0x89de80 target: ??__FgColModel@@YAXXZ
 CColModel_41a gColModel[4]; // 0xcb9338
@@ -5534,15 +5542,6 @@ void CBranchBulkView_70ad60::Func_7181a0() {
 }
 
 // === Drafted unstarted functions (47) ===
-#include "Unk_unit_70ad60.h"
-#include "Vehicle.h"
-#include "Weapon.h"
-#include "events/EventClasses.h"
-#include "DamageCalc.h"
-#include "TaskManager.h"
-#include "Pad.h"
-#include "AudioEngine.h"
-#include "PedModelInfo.h"
 
 // 0x70b260
 bool CVehicle::Func_70b260(CEntity* by, int weapon, char* out) {

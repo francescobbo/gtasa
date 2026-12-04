@@ -16,10 +16,17 @@
 #include "Ped.h"
 #include "Vehicle.h"
 #include <math.h>
-extern float g_bfc538; // 0xbfc538
-
 #include "events/EventHandler_4cd.h"
 #include "BaseModelInfo.h"
+#include "Speech.h"
+#include <stdlib.h>
+#include "EventGroup.h"
+#include "unk/CUnk_4a5630.h"
+#include "PedIntelligence.h"
+#include "AnimAssoc.h"
+#include "PedGroup.h"
+extern float g_bfc538; // 0xbfc538
+
 void Func_8551a0(int); // 0x8551a0
 
 class CUnk_4c5f0e { // placeholder: class unknown (row 0x4c5f0e)
@@ -1546,7 +1553,6 @@ CTask* ComputeResponseTask_4ce1c0(char* ped, CEvent* e) {
     return t;
 }
 
-#include "Speech.h"
 extern CSpeech g_c97e88; // 0xc97e88 (0x61e970 on it; the object of unit_61bb76.cpp)
 bool Func_469de0();      // 0x469de0
 // a ped (+0x14) and its vehicle (+0x18, door +0x1c) while this ped drives: flee a vehicle of
@@ -1631,7 +1637,6 @@ leave:
     field_24 = t;
 }
 
-#include "tasks/TaskComplexClasses.h"
 char* FindPlayerPed(int player); // 0x560ee0
 static CTask* FleeScene_4cca(char* veh) {
     TASK_NEW(0x2c);
@@ -1843,8 +1848,6 @@ done:
         (*(CIntel_4c6**)(ped + 0x47c))->Func_422240(2);
 }
 
-#include <stdlib.h>
-#include "tasks/TaskSimpleClasses.h"
 // half the time a pause of 0.5..1.5 s, else face the other entity and shake a fist (0x4c5fe0)
 static void AddReaction_4c5f(CTask* seq, char* me, char* other) {
     if ((rand() & 0x3ff) <= 0x200) {
@@ -1982,7 +1985,6 @@ void CEventHandler_4cd::Response_4c5fe0(CEvent* ev, CTask* active, CTask* simple
     }
 }
 
-#include "PedGroup.h"
 static void Look_4c7(char* me, char* other) {
     gObj_ca21e0_4c6.Func_636750("CompPedCollPlayerResp", me, other, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
 }
@@ -2246,10 +2248,6 @@ void CEventHandler_4cd::Response_4c8db0(CEvent* ev, char* other) {
     }
 }
 
-#include "EventGroup.h"
-#include "unk/CUnk_4a5630.h"
-#include "PedIntelligence.h"
-#include "AnimAssoc.h"
 void* FirstAssocWithFlag(void* clump, int flags);                    // 0x4e09a0 first anim association with the flags
 char* GetAnimAssociation(int group, int id);                         // 0x4ddbd0
 char* GetAnimById_4e07c0(void* clump, int id);                       // 0x4e07c0 the clump's anim by id

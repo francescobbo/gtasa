@@ -2,12 +2,9 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "DraftArg.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "IkMgr.h"
-extern CIkMgr gIkMgr;       // 0xca21e0
-extern float gDraft_8a2478; // 0x8a2478
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "Matrix.h"
@@ -17,7 +14,9 @@ extern float gDraft_8a2478; // 0x8a2478
 #include <math.h>
 #include <stdlib.h>
 #include "Timer.h"
-#include "IkMgr.h"
+void AssocDeleteCB(void*, void*);    // 0x4db9e0, an empty function used as a callback
+extern CIkMgr gIkMgr;                // 0xca21e0
+extern float gDraft_8a2478;          // 0x8a2478
 void* TaskNew_6a14f0(unsigned size); // 0x639c00
 
 // 0x6a0300

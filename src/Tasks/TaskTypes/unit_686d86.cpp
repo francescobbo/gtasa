@@ -1,11 +1,11 @@
 // units.txt row 0x686d86-0x6871a0 (class unknown).
 #include "Ped.h"
+#include <stdlib.h>
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern char gPlayers[][0x190];     // 0xc100d0 player infos (the ped at +0)
 extern float g_8add80;             // 0x8add80
 int IsStreamingBusy();             // 0x4078a0
 
-#include <stdlib.h>
 extern unsigned short gModelId_93ffb0; // 0x93ffb0 CJ_BEAR_BOTTLE (see Tasks/TaskTypes/unit_688710.cpp)
 extern unsigned short gModelId;        // 0x93ffb4 CJ_CIGGY
 int RandomRange(int lo, int hi);       // 0x407320

@@ -7,12 +7,14 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include "List_4b0300.h"
+#include "Unk_5a74b0.h"
+#include "Interior.h"
 
 // Unit 0x5a6240-0x5a74b0 (split from unit_56061a.cpp; start: high objmap boundary).
 // 0x5a6520
 int Func_5a6520() { return 1; }
 
-#include "List_4b0300.h"
 struct CUnk_5a6240 {
     CUnk_5a6240();
     CList_4b0300 m_list;
@@ -77,7 +79,6 @@ bool CUnk_5a6560::Func_5a6560(int a0, int a1, int a2, int a3, int a4, unsigned c
     return false;
 }
 
-#include "Unk_5a74b0.h"
 // 0x5a67e0
 CRec_5a7770::~CRec_5a7770() {}
 
@@ -426,7 +427,6 @@ unsigned int MoreBulkCall_8267f0(unsigned int, float*, float, unsigned int);    
 void* MoreBulkCall_826c70(float*, float*, int);                                           // 0x826c70
 
 // Field offsets follow the original object layout.
-#include "Interior.h"
 
 class CTypedBulkCall_5a6860 {
 public:

@@ -9,6 +9,7 @@
 #include "Referenced.h"
 #include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Task.h"
 
 // Unit 0x6355d0-0x636ad0 (split from unit_627771.cpp; start: high objmap boundary).
 // an entry of the 32 x 0x58 array at 0xca21e0 (built by the vector ctor iterator)
@@ -108,7 +109,6 @@ extern short g_bfcc78;                            // 0xbfcc78
 extern CPlaceable gCamera;                        // 0xbfc448 (the camera's placeable part)
 extern char g_ca21d4_636;                         // 0xca21d4
 void* GetAssociation_636(void* clump, int id);    // 0x4e07c0
-#include "Task.h"
 struct CIKTask1c_636 {
     void* Ctor_655c20(); // 0x655c20 (0x1c task)
 };

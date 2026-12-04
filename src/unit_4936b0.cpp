@@ -7,6 +7,7 @@
 #include "PointRoute.h"
 #include "TaskCtors.h"
 #include "Vehicle.h"
+#include "Ped.h"
 extern int g_c0fd74; // 0xc0fd74
 
 class CUnk_4936b0 { // placeholder: class unknown (row 0x4936b0)
@@ -195,7 +196,6 @@ CTask* CTaskSimpleHandsUp::Clone() { return new CTaskSimpleHandsUp(field_20); }
 
 // 0x494390 target: ??_GCTaskSimpleLookAbout@@UAEPAXI@Z
 
-#include "Ped.h"
 extern void* gSayTaskVtbl[]; // 0x8a3a8c
 
 struct CSayTask_493c {

@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "Vector.h"
+#include "StaticObjects.h"
 
 // Radio manager and inline emissions; original object boundaries remain provisional.
 // The pad query at 0x4f3260 is emitted here but belongs to CPad.
@@ -1570,7 +1571,6 @@ float g_bf1364 = g_938dd8 * 10.0; // 0xbf1364
 // 0x89a150 target: ??__Eg_bf226c@@YAXXZ
 float g_bf226c = g_93b9d0 * 10.0; // 0xbf226c
 
-#include "StaticObjects.h"
 // The radio manager owns the empty atexit destructor.
 // 0x89a170 target: ??__EAERadioTrackManager@@YAXXZ
 // 0x89d5a0 target: ??__FAERadioTrackManager@@YAXXZ

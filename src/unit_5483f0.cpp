@@ -32,6 +32,7 @@
 #include <dinput.h>
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
+#include "StaticObjects.h"
 extern const float g_flt_8a32dc; // 0x8a32dc
 
 class CUnk_5483f0_t6061d0 { // placeholder: layout of CUnk_605a20 (copy of 0x6061d0)
@@ -3936,7 +3937,6 @@ extern float g_940024;            // 0x940024
 // 0x89ac00 target: ??__Eg_c007e0@@YAXXZ
 float g_c007e0 = g_940024 * 10.0; // 0xc007e0
 
-#include "StaticObjects.h"
 // the object is not identifiable: its dtor is empty
 // 0x89abe0 target: ??__EgStatic_89abe0@@YAXXZ
 // 0x89d6b0 target: ??__FgStatic_89abe0@@YAXXZ
@@ -4264,8 +4264,6 @@ int Func_54c190(int param_1) {
     }
     return 0;
 }
-
-#include <string.h>
 
 // Field offsets follow the original object layout.
 class CMathBulkView_5483f0 {

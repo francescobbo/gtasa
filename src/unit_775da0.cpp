@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwGlobals.h"
+#include "StaticObjects.h"
 
 // Unit 0x775da0-0x7773a0 (split from platform/unit_70a21d.cpp; start: low objmap boundary): weapon effects, weapon info.
 int FindTxdSlot(const char* name);                       // 0x765ea0
@@ -472,7 +473,6 @@ extern float g_94daf0;            // 0x94daf0
 // 0x89d070 target: ??__Eg_d164e0@@YAXXZ
 float g_d164e0 = g_94daf0 * 10.0; // 0xd164e0
 
-#include "StaticObjects.h"
 // 0x775d80
 CStatic_775d80::CStatic_775d80() {}
 // 0x89d040 target: ??__Eg_d16278@@YAXXZ

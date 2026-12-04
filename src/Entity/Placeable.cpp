@@ -3,6 +3,7 @@
 // 0xc01600 (see unit_5596f8.cpp). Layout: include/Placeable.h.
 #include <math.h>
 #include "Placeable.h"
+#include "StaticObjects.h"
 
 // 0x5601a0
 CPlaceable::CPlaceable() {
@@ -146,7 +147,6 @@ extern float g_940078; // 0x940078
 // 0x89ac50 target: ??__Eg_c015ac@@YAXXZ
 float g_c015ac = g_940078 * 10.0; // 0xc015ac
 
-#include "StaticObjects.h"
 // 0x89ac90 target: ??__Eg_c01600@@YAXXZ
 // 0x89d700 target: ??__Fg_c01600@@YAXXZ
 CStatic_d55f9b0 g_c01600; // 0xc01600

@@ -3,10 +3,10 @@
 #include "Task.h"
 #include "IkMgr.h"
 #include "tasks/TaskSimpleClasses.h"
-extern int gTimeMs; // 0xc0fd74
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
 #include <stdlib.h>
+extern int gTimeMs; // 0xc0fd74
 
 // CTaskSimpleSitIdle (0x20) as raw views: the header's class has no fields or slots yet, so the
 // original vtable is stored and no vtable of ours is emitted. +0x8 a flag (seat anims), +0xc the

@@ -6,6 +6,7 @@
 #include "tasks/TaskPlaceholders.h"
 #include <math.h>
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 
 struct BmxDestructorAudio_6ee {
     void Func_507550(); // 0x507550
@@ -91,8 +92,6 @@ BmxCtor_6ee* BmxCtor_6ee::Construct(int model, unsigned char createdBy) {
     return this;
 }
 
-#include <math.h>
-#include "ColModel.h"
 char* FindBmxAnimation_6ee(void* clump, int id); // 0x4e07c0
 extern float gBmxHopPhase_94a5e0;                // 0x94a5e0
 extern float gBmxHop_94a5e4;                     // 0x94a5e4

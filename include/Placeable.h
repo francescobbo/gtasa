@@ -1,4 +1,8 @@
 #pragma once
+#include "Matrix.h"
+#include "Rect.h"
+#include "Weapon.h"
+#include "AEAudioEntity.h"
 class CReferenced;
 class CPad;
 // CPlaceable; the entity classes are in Entity.h, Physical.h, Ped.h, PlayerPed.h, Object.h,
@@ -7,11 +11,6 @@ class CPad;
 // placeholders Vfunc<i>; arg counts from `ret imm`, return types from trivial overrides
 // (void where no trivial override shows one). Args are `int` placeholders.
 // Fields: only what matched/behavioural code proves (offsets commented); sizes asserted below.
-
-#include "Matrix.h"
-#include "Rect.h"
-#include "Weapon.h"
-#include "AEAudioEntity.h"
 
 // position + heading, used until the placeable gets a matrix (0x5600f0, 0x55fe30, 0x5603c0)
 struct CSimpleTransform {                        // 0x10

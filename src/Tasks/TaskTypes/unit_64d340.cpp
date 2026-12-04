@@ -3,6 +3,10 @@
 #include "Task.h"
 #include "DraftArg.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
+#include "Ped.h"
+#include "Weapon.h"
+#include <math.h>
 extern int gTimeMs;                                                // 0xc0fd74
 extern float g_8a2478;                                             // 0x8a2478
 extern float g_8a3ed4;                                             // 0x8a3ed4
@@ -21,10 +25,6 @@ public:
 
 // Drafts for the Melee/Armed KillPedOnFoot virtuals (Ghidra-based, not matched yet).
 // Callees: prototypes guessed from the call sites; placeholders where the asm builds objects.
-#include "tasks/TaskComplexClasses.h"
-#include "Ped.h"
-#include "Weapon.h"
-#include <math.h>
 
 void* Func_639c00(unsigned size); // 0x639c00 operator new
 struct CSpeech_64d {

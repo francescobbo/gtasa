@@ -1,0 +1,427 @@
+#!/usr/bin/env python3
+"""Source lints for src/ and include/, with fixes that are proven not to change the object code.
+
+Usage: lint.py [--rule NAME]... [FILE...]          report violations (exit 1 if any)
+       lint.py --fix [--rule NAME]... [FILE...]    fix them, then verify (see below)
+       lint.py --list                              the rules
+
+Rules:
+  includes-top   every `#include` stands in the file's preamble: the comments, include guard, includes,
+                 macros and pragmas before the first line of code. `.inc` files are exempt (data tables
+                 included in the middle of an array or function). The fix moves the line to the end of the
+                 preamble and drops it if that header is already included there. Includes inside an
+                 `#if` block or inside braces are reported, not moved.
+
+--fix takes the tree as it is as the baseline (a copy in build/lint/base). After the fix every unit is
+compiled from the baseline and from the working tree (flags of ./match) and the objects are compared (debug
+sections and the path-derived hash in lambda / anonymous-namespace names aside). While a unit differs or
+fails, files are restored: changed headers one at a time (kept restored only if that helps), then the unit's
+own source; such a source then gets its fixes one at a time, each kept only if the unit's object code stays
+the same. Then clang-format runs on the files that stay changed, and the comparison runs once more.
+`--reorder-ok` accepts an object with the same code in another order: the same set of sections (bytes and
+relocation targets by name), the annotated functions in the same order, the dynamic initialisers in the same
+order; where header inlines, data and symbols sit is free. Run it after the strict pass, for what is left.
+`--no-verify` skips all of that (never commit such a result).
+"""
+import hashlib, os, re, shutil, struct, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import match  # noqa: E402
+
+ROOT = match.ROOT
+BUILD = os.path.join(ROOT, "build", "lint")
+INCLUDE = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"]')
+
+
+def tracked(paths=None):
+    """Our C++ sources and headers (git-tracked), relative to ROOT."""
+    out = subprocess.run(["git", "ls-files", "src/*.cpp", "src/*.h", "include/*.h"], cwd=ROOT,
+                         capture_output=True, text=True, check=True).stdout.split()
+    if paths:
+        want = {os.path.relpath(os.path.abspath(p), ROOT) for p in paths}
+        out = [f for f in out if f in want]
+    return out
+
+
+def code_lines(lines):
+    """Per line: the text without comments and string/char literal contents (line structure kept)."""
+    out, in_block = [], False
+    for l in lines:
+        res, i, n = [], 0, len(l)
+        while i < n:
+            if in_block:
+                j = l.find("*/", i)
+                if j < 0:
+                    i = n
+                else:
+                    in_block, i = False, j + 2
+            elif l.startswith("//", i):
+                break
+            elif l.startswith("/*", i):
+                in_block, i = True, i + 2
+            elif l[i] in "\"'":
+                q, j = l[i], i + 1
+                while j < n and l[j] != q:
+                    j += 2 if l[j] == "\\" else 1
+                res.append(q + q)
+                i = j + 1
+            else:
+                res.append(l[i])
+                i += 1
+        out.append("".join(res))
+    return out
+
+
+# ---------------------------------------------------------------- rule: includes-top
+
+def scan_includes(lines):
+    """-> (top_end, late): top_end = index after the file's preamble (comments, include guard, includes, macros
+    and pragmas before the first line of code); late = [(index, movable, reason)] of includes below that."""
+    code = code_lines(lines)
+    depth_if = braces = 0
+    first_code = None
+    top_end = 0
+    late = []
+    guard = None  # `#ifndef X` + `#define X` at the top: the include guard, not a conditional block
+    cont = False  # inside a directive continued with a backslash
+    for i, c in enumerate(code):
+        s = c.strip()
+        was_cont, cont = cont, False
+        if not s:
+            continue
+        if was_cont or s.startswith("#"):
+            cont = s.endswith("\\")
+            d = None if was_cont else re.match(r"#\s*(\w+)\s*(\w*)", s)
+            kind = d.group(1) if d else ""
+            if kind in ("if", "ifdef", "ifndef"):
+                if kind == "ifndef" and first_code is None and guard is None and depth_if == 0:
+                    nxt = next((x.strip() for x in code[i + 1:] if x.strip()), "")
+                    if re.match(r"#\s*define\s+%s\b" % re.escape(d.group(2)), nxt):
+                        guard = d.group(2)
+                        top_end = i + 1
+                        continue
+                depth_if += 1
+            elif kind == "endif":
+                if depth_if:
+                    depth_if -= 1
+            elif kind == "include":
+                m = INCLUDE.match(lines[i])
+                if m and m.group(2).endswith(".inc"):
+                    continue
+                if first_code is not None:
+                    if depth_if or braces:
+                        late.append((i, False, "inside an #if block" if depth_if else "inside braces"))
+                    else:
+                        late.append((i, True, ""))
+            if first_code is None and depth_if == 0:
+                top_end = i + 1
+            continue
+        if first_code is None:
+            first_code = i
+        braces += s.count("{") - s.count("}")
+    return top_end, late
+
+
+def check_includes_top(path, lines):
+    top_end, late = scan_includes(lines)
+    return [(i + 1, "`%s` is below the first line of code%s" % (lines[i].strip(), " (%s: not auto-fixed)" % why if why else ""))
+            for i, _, why in late]
+
+
+def fix_includes_top(path, lines, only=None):
+    """Move the late includes up (only=N: just the N-th movable one; None if there is no N-th)."""
+    top_end, late = scan_includes(lines)
+    move = [i for i, ok, _ in late if ok]
+    if only is not None:
+        move = move[only:only + 1]
+    if not move:
+        return None
+    key = lambda l: INCLUDE.match(l).group(1, 2)
+    have = {key(l) for l in lines[:top_end] if INCLUDE.match(l)}
+    add = []
+    for i in move:
+        if key(lines[i]) not in have:
+            have.add(key(lines[i]))
+            add.append(lines[i].strip())
+    gone = set(move)
+    rest = [l for i, l in enumerate(lines) if i not in gone]
+    return rest[:top_end] + add + rest[top_end:]
+
+
+RULES = {"includes-top": (check_includes_top, fix_includes_top)}
+
+
+# ---------------------------------------------------------------- verification
+
+def win(p):
+    return "Z:" + p.replace("/", "\\")
+
+
+LOOSE = False  # --reorder-ok: accept the same code in another section / symbol order
+_ANNOT = None
+
+
+def annotated(unit):
+    """[(addr, target, prefix)] of the unit's `// 0x` function annotations."""
+    global _ANNOT
+    if _ANNOT is None:
+        _ANNOT = {}
+        for addr, src, target, prefix in match.annotations():
+            _ANNOT.setdefault(os.path.relpath(src, ROOT), []).append((addr, target, prefix))
+    return _ANNOT.get(unit, [])
+
+
+def unit_digest(root, unit, tag):
+    """Digest of the unit's object code compiled from tree `root`, or 'FAIL: ...'.
+    Strict: sections (debug aside), relocations and symbols as they are. With --reorder-ok: the set of
+    sections with their bytes and relocation targets by name (compiler-numbered names like `$SG123` and the
+    path hash of anonymous-namespace names made equal), the order of the annotated functions and the order of
+    the dynamic initialisers; the order of everything else (header inlines, data, symbol table) is free."""
+    obj = os.path.join(BUILD, "obj", tag + "_" + unit.replace("/", "_")[:-4] + ".obj")
+    if os.path.exists(obj):
+        os.remove(obj)
+    r = subprocess.run([os.path.join(ROOT, "cl"), *match.DEFAULT_FLAGS.split(), "/I" + win(os.path.join(root, "include")),
+                        "/Fo" + win(obj), win(os.path.join(root, unit))], capture_output=True, text=True, errors="replace")
+    if not (os.path.exists(obj) and os.path.getsize(obj)):
+        msg = [l for l in (r.stdout + r.stderr).splitlines() if "error" in l]
+        return "FAIL: " + (msg[0].strip() if msg else "no object")
+    raw = open(obj, "rb").read()
+    secs, syms = match.coff(raw)
+    h = hashlib.sha256()
+    anon = lambda n: re.sub(r"\?A0x[0-9a-f]{8}", "?A0x", n)  # hash of the source path
+    if not LOOSE:
+        for s in secs:
+            if s["name"].startswith(".debug"):
+                continue
+            data = b"" if s["name"] == ".bss" else bytes(s["data"])  # .bss has no raw data
+            h.update(repr((s["name"], len(s["data"]), data, s["rels"])).encode())
+        h.update(repr([(anon(s["name"]), s["value"], s["sec"], s["func"], s["cls"]) for s in syms]).encode())
+        return h.hexdigest()
+    symptr, nsym = struct.unpack_from("<II", raw, 8)
+    strtab = symptr + nsym * 18
+
+    def symname(i):  # by symbol-table index (match.coff drops the aux records)
+        q = raw[symptr + i * 18:symptr + i * 18 + 8]
+        if q[:4] == b"\0\0\0\0":
+            o = strtab + struct.unpack_from("<I", q, 4)[0]
+            n = raw[o:raw.index(b"\0", o)].decode(errors="replace")
+        else:
+            n = q.rstrip(b"\0").decode(errors="replace")
+        return re.sub(r"(\$[A-Za-z_]*\$?)\d+", r"\1N", anon(n))
+
+    owner = {}
+    for s in syms:
+        if s["sec"] > 0 and s["cls"] in (2, 3) and s["value"] == 0 and not s["name"].startswith("."):
+            owner.setdefault(s["sec"], re.sub(r"(\$[A-Za-z_]*\$?)\d+", r"\1N", anon(s["name"])))
+    bag, inits = [], []
+    for k, s in enumerate(secs):
+        if s["name"].startswith(".debug") or s["name"] in (".drectve", ".sxdata"):  # .sxdata: symbol indices
+            continue
+        rels = tuple((r[0], symname(r[1]), r[2]) for r in s["rels"])
+        data = b"" if s["name"] == ".bss" else bytes(s["data"])
+        bag.append(repr((s["name"], owner.get(k + 1, ""), len(s["data"]), data, rels)))
+        if s["name"].startswith(".CRT$"):
+            inits.append(rels)
+    funcs = [f for f in syms if f["func"] and f["sec"] > 0 and f["cls"] in (2, 3)]
+    order = []
+    for addr, target, prefix in annotated(unit):
+        hit = [f for f in funcs if (f["name"] == target if target else prefix and f["name"].startswith(prefix))]
+        if len(hit) == 1:
+            order.append((hit[0]["sec"], hit[0]["value"], addr))
+    norm = lambda n: re.sub(r"(\$[A-Za-z_]*\$?)\d+", r"\1N", anon(n))
+    data = sorted((secs[d["sec"] - 1]["name"], d["value"], norm(d["name"])) for d in syms  # where each variable sits
+                  if 0 < d["sec"] <= len(secs) and secs[d["sec"] - 1]["name"] in (".bss", ".data") and not d["name"].startswith("."))
+    h.update(repr((sorted(bag), inits, data, [a for _, _, a in sorted(order)])).encode())
+    return h.hexdigest()
+
+
+def digests(root, units, tag):
+    os.makedirs(os.path.join(BUILD, "obj"), exist_ok=True)
+    with ThreadPoolExecutor(os.cpu_count() or 4) as pool:
+        return dict(zip(units, pool.map(lambda u: unit_digest(root, u, tag), units)))
+
+
+def snapshot():
+    """Copy of src/ and include/ as they are now (git-tracked files): the baseline of this run."""
+    d = os.path.join(BUILD, "base")
+    shutil.rmtree(d, ignore_errors=True)
+    files = subprocess.run(["git", "ls-files", "src", "include"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
+    for f in filter(None, files):
+        os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True)
+        shutil.copy2(os.path.join(ROOT, f), os.path.join(d, f))
+    return d
+
+
+def closure(unit):
+    """Project files the unit includes, transitively (by name: next to the includer, else include/)."""
+    seen, todo = set(), [unit]
+    while todo:
+        f = todo.pop()
+        for l in open(os.path.join(ROOT, f), errors="replace"):
+            m = INCLUDE.match(l)
+            if not m:
+                continue
+            for cand in (os.path.join(os.path.dirname(f), m.group(2)), os.path.join("include", m.group(2))):
+                cand = os.path.normpath(cand)
+                if cand not in seen and os.path.exists(os.path.join(ROOT, cand)):
+                    seen.add(cand)
+                    todo.append(cand)
+                    break
+    return seen
+
+
+def restore(files):
+    for f in files:
+        shutil.copy2(os.path.join(BUILD, "base", f), os.path.join(ROOT, f))
+
+
+def verify(fixed, units, base):
+    """fixed: {file: fixed text}, already written. Restore files from the baseline until every unit compiles to its
+    object code: headers are tested one at a time against the units that differ, then a unit's own source.
+    -> files still changed."""
+    changed = set(fixed)
+    todo = units
+    while True:
+        new = digests(ROOT, todo, "b")
+        bad = sorted(u for u in todo if new[u] != base[u])
+        if not bad:
+            return changed
+        print("  %d unit(s) differ, e.g. %s%s" % (len(bad), bad[0], "  (" + new[bad[0]] + ")" if new[bad[0]].startswith("FAIL") else ""),
+              flush=True)
+        sample = bad[:16]
+        named = " ".join(new[u] for u in sample).replace("\\", "/").lower()
+        hdrs = sorted(set().union(*(closure(u) for u in sample)) & changed,
+                      key=lambda h: (h.lower() not in named, h))  # headers named in an error message first
+        n_bad = len(sample)
+        for h in hdrs:
+            restore([h])
+            d = digests(ROOT, sample, "b")
+            left = sum(d[u] != base[u] for u in sample)
+            if left < n_bad:
+                print("  restored %s" % h, flush=True)
+                changed.discard(h)
+                n_bad = left
+                if not left:
+                    break
+            else:  # not the cause: put the fix back
+                open(os.path.join(ROOT, h), "w").write(fixed[h])
+        if hdrs and n_bad < len(sample):
+            todo = units  # a header reaches other units too
+            continue
+        own = [u for u in bad if u in changed]
+        if not own:
+            sys.exit("verify: %s differ from the baseline but no changed file is left to restore" % ", ".join(bad[:5]))
+        print("  restoring %d source file(s)" % len(own), flush=True)
+        restore(own)
+        changed -= set(own)
+        todo = bad
+
+
+def refine(unit, rules, base):
+    """A source file whose whole fix changed its object code: apply the fixes one at a time and keep each one
+    only if the unit still compiles to the baseline's object code. -> number of single fixes kept."""
+    p = os.path.join(ROOT, unit)
+    lines = open(p, errors="replace").read().split("\n")
+    kept = 0
+    for r in rules:
+        n = 0
+        while True:
+            new = RULES[r][1](unit, lines, only=n)
+            if new is None:
+                break
+            open(p, "w").write("\n".join(new))
+            if unit_digest(ROOT, unit, "b") == base:
+                lines, kept = new, kept + 1  # the list of open fixes shrank: same n again
+            else:
+                n += 1
+    open(p, "w").write("\n".join(lines))
+    return kept
+
+
+def clang_format(files):
+    for _ in range(3):
+        subprocess.run(["clang-format", "-i", *files], cwd=ROOT, check=True)
+        r = subprocess.run(["clang-format", "--dry-run", *files], cwd=ROOT, capture_output=True, text=True)
+        if "warning" not in r.stderr:
+            return
+
+
+# ---------------------------------------------------------------- main
+
+def main():
+    args = sys.argv[1:]
+    if "--list" in args:
+        for n in RULES:
+            print(n)
+        return
+    fix, no_verify = "--fix" in args, "--no-verify" in args
+    rules, paths, i = [], [], 0
+    while i < len(args):
+        if args[i] == "--rule":
+            rules.append(args[i + 1])
+            i += 1
+        elif not args[i].startswith("--"):
+            paths.append(args[i])
+        i += 1
+    for r in rules:
+        if r not in RULES:
+            sys.exit("unknown rule %s (--list)" % r)
+    rules = rules or list(RULES)
+    files = tracked(paths)
+    if not fix:
+        n = 0
+        for f in files:
+            lines = open(os.path.join(ROOT, f), errors="replace").read().split("\n")
+            for r in rules:
+                for ln, msg in RULES[r][0](f, lines):
+                    print("%s:%d: %s: %s" % (f, ln, r, msg))
+                    n += 1
+        print("%d violation(s) in %d file(s) checked" % (n, len(files)))
+        sys.exit(1 if n else 0)
+    global LOOSE
+    LOOSE = "--reorder-ok" in args
+    base_dir = None if no_verify else snapshot()
+    annotated("")  # fill the cache before the threads start
+    fixed = {}
+    for f in files:
+        p = os.path.join(ROOT, f)
+        text = open(p, errors="replace").read()
+        lines = text.split("\n")
+        for r in rules:
+            new = RULES[r][1](f, lines)
+            if new is not None:
+                lines = new
+        if "\n".join(lines) != text:
+            fixed[f] = "\n".join(lines)
+            open(p, "w").write(fixed[f])
+    print("fixed %d file(s)" % len(fixed), flush=True)
+    if not fixed or no_verify:
+        return
+    units = [f for f in tracked() if f.startswith("src/") and f.endswith(".cpp")]
+    print("verify: compiling %d units before and after the fix%s" % (len(units), " (--reorder-ok)" if LOOSE else ""), flush=True)
+    base = digests(base_dir, units, "a")
+    broken = sorted(u for u in units if base[u].startswith("FAIL"))
+    if broken:
+        sys.exit("the tree did not compile before the fix: " + ", ".join(broken[:5]))
+    kept = verify(fixed, units, base)
+    partial = sorted(f for f in set(fixed) - kept if f in base)  # restored sources: one fix at a time
+    if partial:
+        print("refine: %d source file(s), one fix at a time" % len(partial), flush=True)
+        with ThreadPoolExecutor(os.cpu_count() or 4) as pool:
+            for f, n in zip(partial, pool.map(lambda u: refine(u, rules, base[u]), partial)):
+                if n:
+                    print("  %s: %d fix(es) kept" % (f, n), flush=True)
+                    kept.add(f)
+    if kept:
+        clang_format(sorted(kept))
+        formatted = {f: open(os.path.join(ROOT, f), errors="replace").read() for f in kept}
+        kept = verify(formatted, units, base)
+    print("kept %d file(s), restored %d" % (len(kept), len(fixed) - len(kept)))
+    for f in sorted(set(fixed) - kept):
+        print("  not fixed: %s" % f)
+
+
+if __name__ == "__main__":
+    main()

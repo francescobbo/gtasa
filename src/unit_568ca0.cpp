@@ -22,6 +22,11 @@
 #include "Unk_56061a.h"
 #include "Unk_unit_568ca0.h"
 #include "RwGlobals.h"
+#include "BaseModelInfo.h"
+#include "RwCamera.h"
+#include "ColourSet_577.h"
+#include "StaticObjects.h"
+#include "Rgba_72f340.h"
 
 // Unit 0x568ca0-0x578960 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): entity
 // references, stats (messages, reactions, values), surface infos; likely several objects.
@@ -364,8 +369,6 @@ void CCutsceneObjectView_569::Func_569430(int a0) {
     Func_762b10();
 }
 
-#include "BaseModelInfo.h"
-#include "RwCamera.h"
 extern CBaseModelInfo* gModelInfos_56b[];                   // 0xb12818
 extern unsigned gCurrArea;                                  // 0xbffbe4
 extern float g_bfc538;                                      // 0xbfc538
@@ -3757,7 +3760,6 @@ extern unsigned char gTimeCyc_c0d410[8][23]; // 0xc0d410
 extern unsigned char gTimeCyc_c0d358[8][23]; // 0xc0d358
 extern unsigned char gTimeCyc_c0d2a0[8][23]; // 0xc0d2a0
 extern unsigned char gTimeCyc_c0d1e8[8][23]; // 0xc0d1e8
-#include "ColourSet_577.h"
 // 0x577c50
 CColourSet_577::CColourSet_577(int hour, int weather) {
     field_0 = gTimeCyc_c0f5d8[hour][weather];
@@ -3936,13 +3938,11 @@ extern short gNewWeather;               // 0xd0d06c
 // 0x89adf0 target: ??__EgNewWeather_c0fd1c@@YAXXZ
 short gNewWeather_c0fd1c = gNewWeather; // 0xc0fd1c
 
-#include "StaticObjects.h"
 // the object is not identifiable: its dtor is empty
 // 0x89ad80 target: ??__EgStatic_89ad80@@YAXXZ
 // 0x89d710 target: ??__FgStatic_89ad80@@YAXXZ
 CStaticE_89ad80 gStatic_89ad80;
 
-#include "Rgba_72f340.h"
 // the colour object's class has an empty dtor (atexit of a `ret`, 0x89d720), which the shared CRGBA_72f340
 // does not declare: a derived placeholder gives the same code (unidiomatic, only to match)
 struct CRGBA_c0f69c : CRGBA_72f340 {

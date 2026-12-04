@@ -23,6 +23,10 @@
 #include "ColPoint.h"
 #include "ColData.h"
 #include "Vehicle.h"
+#include <stdlib.h>
+#include "BaseModelInfo.h"
+#include "ColModel_41a.h"
+#include <new>
 extern float g_948e1c;                           // 0x948e1c
 extern float g_8a24c8;                           // 0x8a24c8
 extern float g_8a1f38;                           // 0x8a1f38
@@ -853,10 +857,6 @@ CTaskComplexStuckInAir::CTaskComplexStuckInAir() {}
 // 0x6a7330
 int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 
-#include <new>
-#include <math.h>
-#include <stdlib.h>
-#include "BaseModelInfo.h"
 struct CStandStillInit_6a7 {
     CStandStillInit_6a7(int time, char a, char b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
 };
@@ -1774,7 +1774,6 @@ extern float g_948e74;            // 0x948e74
 float g_ca66b8 = g_948e74 * 10.0; // 0xca66b8
 
 // global collision models (static initializers)
-#include "ColModel_41a.h"
 // 0x89c1b0 target: ??__EgColModel_ca6c40@@YAXXZ
 // 0x89ddc0 target: ??__FgColModel_ca6c40@@YAXXZ
 CColModel_41a gColModel_ca6c40; // 0xca6c40

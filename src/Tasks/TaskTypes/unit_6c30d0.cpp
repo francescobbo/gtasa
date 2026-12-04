@@ -8,6 +8,16 @@
 #include "PedGroup.h"
 #include <new>
 #include "BaseModelInfo.h"
+#include "GangFollowerOffsets.h"
+#include "PointRoute.h"
+#include "PedIntelligence.h"
+#include "TaskMgr.h"
+#include "GoToPointView.h"
+#include "ColModel_41a.h"
+#include "Unk_6c4140.h"
+#include "tasks/TaskComplexSeekEntityAnyMeans.h"
+#include "tasks/TaskComplexSeekEntity.h"
+#include <math.h>
 extern int gTimeMs;    // 0xc0fd74
 void Func_4680f0(int); // 0x4680f0
 
@@ -312,16 +322,6 @@ void* CTaskComplexFollowLeaderInFormation::ControlSubTask(void* p) {
 }
 
 // ---- bulk: the remaining functions of the row ----
-#include "tasks/TaskComplexSeekEntityAnyMeans.h"
-#include "tasks/TaskComplexSeekEntity.h"
-#include "GangFollowerOffsets.h"
-#include "PointRoute.h"
-#include "PedIntelligence.h"
-#include "TaskMgr.h"
-#include "GoToPointView.h"
-#include "ColModel_41a.h"
-#include "Unk_6c4140.h"
-#include <math.h>
 extern float g_8bbf50;                                                                                   // 0x8bbf50 squared distance for a go-to (instead of following the steps)
 extern int g_8b764c;                                                                                     // 0x8b764c
 extern double g_8bc030;                                                                                  // 0x8bc030

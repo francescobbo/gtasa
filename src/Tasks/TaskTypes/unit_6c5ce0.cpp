@@ -3,6 +3,12 @@
 #include "Task.h"
 #include "Referenced.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Ped.h"
+#include "IkMgr.h"
+#include "Unk_548b80.h"
+#include "Weapon.h"
+#include <stdlib.h>
+#include "tasks/TaskSimpleClasses.h"
 
 // 0x6c5d60
 int CTaskComplexInvestigateDeadPed::GetTaskType() { return 600; }
@@ -61,12 +67,6 @@ CTask* CTaskComplexExtinguishFires::Clone() { return new CTaskComplexExtinguishF
 // 0x6c7570 target: ??_GCTaskComplexExtinguishFires@@UAEPAXI@Z
 
 // ---- bulk: the remaining functions of the row ----
-#include "tasks/TaskSimpleClasses.h"
-#include "Ped.h"
-#include "IkMgr.h"
-#include "Unk_548b80.h"
-#include "Weapon.h"
-#include <stdlib.h>
 extern int gTimeMs;                                                               // 0xc0fd74
 extern CIkMgr gIkMgr;                                                             // 0xca21e0
 extern CUnk_bff250 g_bff250;                                                      // 0xbff250 the fires

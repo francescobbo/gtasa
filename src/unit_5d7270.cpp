@@ -17,6 +17,9 @@
 #include <new>
 #include <stdlib.h>
 #include "Unk_5cd0de.h"
+#include "Camera.h"
+#include "BaseModelInfo.h"
+#include "List_4b0300.h"
 
 // Unit 0x5d7270-0x5df790 (split from unit_5cd0de.cpp; start: low, by behaviour): anim group data, game
 // start-up and data loading (version check, scene lights, fonts, HUD textures, weapon data, ped / car groups);
@@ -130,8 +133,6 @@ extern CSpriteName gHudSpriteNames[6]; // 0x943f4c
 
 // 0xbfc448 (the main camera object, set up with the RenderWare camera by 0x5dac70). Its layout
 // isn't reconstructed yet: fields are written by offset (B/W/D/F = byte/short/int/float at this+off).
-#include "Camera.h"
-#include "BaseModelInfo.h"
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 extern CCamera gCamera;                        // 0xbfc448
 extern char gArr_c100d0[];                     // 0xc100d0: 0x190-byte records, +0 an entity pointer
@@ -2809,7 +2810,6 @@ bool Func_5dd290() {
 
 // ---- Procedural interior furniture (data\furnitur.dat): GROUP / SUBGROUP / ITEM lines. The
 // furniture manager at 0xc384f8 holds 9 groups of 0xc bytes; items are 0x14-byte records at 0xc3b370.
-#include "List_4b0300.h"
 struct CFurnGroup_5de {
     bool Func_5a6560(int sub, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7); // 0x5a6560
     bool Func_5de170(int sub, short model, short a2, char a3, char a4, char a5);                                     // 0x5de170

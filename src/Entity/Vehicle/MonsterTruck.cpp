@@ -4,24 +4,24 @@
 #include "DraftArg.h"
 #include "Automobile.h"
 #include "BaseModelInfo.h"
-extern float g_94b3a8;                                                     // 0x94b3a8
-extern float g_c0fd50;                                                     // 0xc0fd50
-extern float g_94b3a4;                                                     // 0x94b3a4
-extern double g_8a1dd0;                                                    // 0x8a1dd0
-extern float g_8a1dc8;                                                     // 0x8a1dc8
-extern double g_8a23c8;                                                    // 0x8a23c8
-extern double g_8a1de8;                                                    // 0x8a1de8
-extern CBaseModelInfo* gModelInfos[];                                      // 0xb12818
-extern double g_8a1df8;                                                    // 0x8a1df8
-extern float g_94b3e0;                                                     // 0x94b3e0
-extern float g_94b3e4;                                                     // 0x94b3e4
-extern float g_8a1e20;                                                     // 0x8a1e20
-extern double g_8a23f8;                                                    // 0x8a23f8
-extern float g_8a2b70;                                                     // 0x8a2b70
-void* RwMalloc(unsigned size, int hint);                                   // 0x778660
-void RwFree(void* p);                                                      // 0x778680
-void __fastcall Func_4d2040(void* mi, int, int i, float* out, bool local); // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
 #include "ColDisk.h"
+extern float g_94b3a8;                                                                         // 0x94b3a8
+extern float g_c0fd50;                                                                         // 0xc0fd50
+extern float g_94b3a4;                                                                         // 0x94b3a4
+extern double g_8a1dd0;                                                                        // 0x8a1dd0
+extern float g_8a1dc8;                                                                         // 0x8a1dc8
+extern double g_8a23c8;                                                                        // 0x8a23c8
+extern double g_8a1de8;                                                                        // 0x8a1de8
+extern CBaseModelInfo* gModelInfos[];                                                          // 0xb12818
+extern double g_8a1df8;                                                                        // 0x8a1df8
+extern float g_94b3e0;                                                                         // 0x94b3e0
+extern float g_94b3e4;                                                                         // 0x94b3e4
+extern float g_8a1e20;                                                                         // 0x8a1e20
+extern double g_8a23f8;                                                                        // 0x8a23f8
+extern float g_8a2b70;                                                                         // 0x8a2b70
+void* RwMalloc(unsigned size, int hint);                                                       // 0x778660
+void RwFree(void* p);                                                                          // 0x778680
+void __fastcall Func_4d2040(void* mi, int, int i, float* out, bool local);                     // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
 void __fastcall Func_715b80(void* veh, int, void* frame, int axis, float angle, bool keepPos); // 0x715b80 (ret 0x10)
 float __fastcall Func_6ce0b0(void* mi, int, int front);                                        // 0x6ce0b0 the front / rear wheel size (ret 4)
 

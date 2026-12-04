@@ -30,10 +30,10 @@
 #include "AEStreamingDecoder.h"
 #include "AESound.h"
 #include "AEMP3TrackLoader.h"
+#include "AEMP3BankLoader.h"
+#include "StaticObjects.h"
 class CAEMP3BankLoader;
 class CAEMP3TrackLoader;
-
-#include "AEMP3BankLoader.h"
 
 // 0x4e2100
 void CAEAudioEntity::UpdateParameters(CAESound* sound, short playPosition) {}
@@ -1101,7 +1101,6 @@ float gAudioHardwareInitScale = gAudioHardwareInitScaleBase * 10.0; // 0xbd6f54
 // 0x899e00 target: ??__EgCollisionAudioInitScale@@YAXXZ
 float gCollisionAudioInitScale = gCollisionAudioInitScaleBase * 10.0; // 0xbd6f5c
 
-#include "StaticObjects.h"
 // Provisional lifetime-anchor name: original object identity is unknown; its dtor is empty.
 // 0x899df0 target: ??__EgAudioHardwareLifetimeAnchor@@YAXXZ
 // 0x89d530 target: ??__FgAudioHardwareLifetimeAnchor@@YAXXZ
@@ -1116,9 +1115,6 @@ CAEAudioHardware AEAudioHardware; // 0xbd6f60
 // 0x899e40 target: ??__EgVolumeFader@@YAXXZ
 // 0x89d550 target: ??__FgVolumeFader@@YAXXZ
 CAESmoothFadeThread gVolumeFader; // 0xbd7f78
-
-#include "AECollision.h"
-#include "AESound.h"
 
 // 0x4e47b0
 void CAECollisionAudioEntity::ReportGlassCollisionEvent(int ev, CVector* pos, int time) {

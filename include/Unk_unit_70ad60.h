@@ -1,5 +1,14 @@
 #pragma once
 #include "DraftArg.h"
+#include <math.h>
+#include "Vector.h"
+#include "World.h"
+#include "Object.h"
+#include "Camera.h"
+#include "Vector2D.h"
+#include "EventGroup.h"
+#include "ColSphere.h"
+#include "AEAudioEntity.h"
 extern char gDraftObj_b125e4; // 0xb125e4 the object a draft call runs on
 extern char gDraftObj_ca21e0; // 0xca21e0 the object a draft call runs on
 extern char gDraftObj_cac938; // 0xcac938 the object a draft call runs on
@@ -30,8 +39,6 @@ struct CDraftObj_70ad60 {
     int DraftCall_70ad60_4d11f0(void*);                                                           // 0x4d11f0 ret 0x4
     int DraftCall_70ad60_4b2990(float, float, float, float, float, float, float);                 // 0x4b2990 ret 0x1c
 };
-#include <math.h>
-#include "Vector.h"
 inline CVector DraftVec_70ad60(float x, float y, float z) {
     CVector v = {x, y, z};
     return v;
@@ -106,13 +113,6 @@ struct CDraft_70ad60 {
 };
 
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
-#include "World.h"
-#include "Object.h"
-#include "Camera.h"
-#include "Vector2D.h"
-#include "EventGroup.h"
-#include "ColSphere.h"
-#include "AEAudioEntity.h"
 class CPad;
 class CMatrix;
 class CEntity;

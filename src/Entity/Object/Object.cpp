@@ -22,15 +22,14 @@
 #include "PedIntelligence.h"
 #include <math.h>
 #include <stdlib.h>
-extern CAudioEngine gAudio; // 0x93c998
 #include "ObjectPoolSlot.h"
+extern CAudioEngine gAudio;                          // 0x93c998
 typedef ObjectPool<CObjectPoolSlot> CObjectPool_5b6; // the object pool
 extern CObjectPool_5b6* gObjectPool_5b6;             // 0xc018b4
 
 // 0x5b5ff0
 void CObject::CreateRwObject() { CPhysical::CreateRwObject(); }
 
-#include <math.h>
 // 0x5b6000
 bool CObject::CanBeDeleted() {
     switch (m_objectType) {

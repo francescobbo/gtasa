@@ -22,6 +22,16 @@
 #include "tasks/TaskComplexClasses.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
+#include "PedIntelligence.h"
+#include "PedGroup.h"
+#include "BaseModelInfo.h"
+#include "PatrolRoute.h"
+#include "TaskMgr.h"
+#include "Physical.h"
+#include "events/EventClasses.h"
+#include <new>
+#include "StaticObjects.h"
+#include "tasks/TaskComplexSeekEntity.h"
 extern CPathFind gPaths; // 0x9e6a90
 // ---- FollowNodeRoute internals
 extern char* gPathNodes[]; // 0x9e7294 the nodes of each area (0x1c each)
@@ -42,9 +52,6 @@ struct CGoToRatio_699 {
 static inline CPathNode* NodeOf_699(int addr) {
     return (CPathNode*)(gPathNodes[addr & 0xffff] + ((unsigned)addr >> 16) * 0x1c);
 }
-#include "PedIntelligence.h"
-#include "events/EventClasses.h"
-#include "PedGroup.h"
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820 line of sight
 extern float g_8a1d68;                                                                                   // 0x8a1d68 0
 float Func_54cae0_695(float x1, float y1, float x2, float y2);                                           // 0x54cae0
@@ -105,8 +112,6 @@ extern float g_8a22e0_697;                                     // 0x8a22e0
 extern float g_8a1f38;                                         // 0x8a1f38 2.0
 extern float g_8a1dcc;                                         // 0x8a1dcc 1.0
 extern CIkMgr gIkMgr;                                          // 0xca21e0
-#include <new>
-#include "BaseModelInfo.h"
 // shortcut: stand-ins for wander task ctors whose classes are still abstract in
 // tasks/TaskComplexClasses.h; use `new X(...)` once they declare their slots
 struct CWanderCopInit_69e {
@@ -1187,7 +1192,6 @@ CTask* CTaskComplexGoToAttractor::Clone() {
 // 0x696cb0
 CTask* CTaskComplexGoToPointAnyMeans::Clone() { return new CTaskComplexGoToPointAnyMeans(field_18, &field_c, field_20, field_1c, field_24); }
 
-#include "PatrolRoute.h"
 // 0x696d30
 CTask* CTaskComplexTurnToFaceEntityOrCoord::Clone() {
     if (field_10)
@@ -2829,7 +2833,6 @@ float g_ca6498 = g_948824 * 10.0; // 0xca6498
 // 0x89c120 target: ??__Eg_ca649c@@YAXXZ
 float g_ca649c = cosf(0.39269909f); // 0xca649c
 
-#include "StaticObjects.h"
 // the object is not identifiable: its dtor is empty
 // 0x89c140 target: ??__EgStatic_89c140@@YAXXZ
 // 0x89dd90 target: ??__FgStatic_89c140@@YAXXZ
@@ -3149,7 +3152,6 @@ CTask* CTaskComplexFollowPointRoute::Clone() {
 }
 
 // ---- bulk pass (agent 10): the remaining functions of the row, in address order
-#include "TaskMgr.h"
 bool Func_624a40(CVector* pos); // 0x624a40
 
 // 0x696830
@@ -3831,8 +3833,6 @@ void* CTaskComplexGoToPointAnyMeans::ControlSubTask(void* p) {
 }
 
 // ---- CTaskComplexGotoDoorAndOpen
-#include "Physical.h"
-#include "EventGroup.h"
 CEventGroup* GetEventGlobalGroup_4b31c0();                             // 0x4b31c0 the global event group (name from use)
 CUnk_4d8050* Func_4e07c0(void* clump, int id);                         // 0x4e07c0 the clump's anim by id
 CUnk_4d8050* Func_4de870(void* clump, int group, int id, float delta); // 0x4de870 blend in an anim
@@ -4011,7 +4011,6 @@ CTask* CSetupTask_695ca0::Func_69b5c0(CPed* ped) {
 // The same template as the Standard instance (include/tasks/TaskComplexSeekEntity.h); the members the
 // Standard instance defines in src/Tasks/TaskTypes/unit_46f3a0.cpp / unit_4747b0.cpp are repeated here for this
 // instance (their text is the template's, plus `t->calc = calc` in Clone, a no-op for Standard).
-#include "tasks/TaskComplexSeekEntity.h"
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos> CTaskComplexSeekEntityFixedPos;
 
 extern unsigned gFrameCounter; // 0xc0fd40

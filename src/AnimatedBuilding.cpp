@@ -4,6 +4,8 @@
 #include "Dummy.h"
 #include <string.h>
 #include <math.h>
+#include "Unk_9e055c.h"
+#include "BaseModelInfo.h"
 
 // 0x5479b0
 CAnimatedBuilding::CAnimatedBuilding() {}
@@ -83,8 +85,6 @@ static void LoadColVer234_548(const char* buf, int size, char* col, int hdr, int
 // operator delete out of line)
 // 0x547a20 target: ??_GCAnimatedBuilding@@UAEPAXI@Z
 
-#include "Unk_9e055c.h"
-#include "BaseModelInfo.h"
 extern ObjectPool<CUnk_9e055c>* gColPool_9e055c; // 0x9e055c
 // the first model of collision slot i (a free slot reads through a null pointer, sic)
 // 0x547a50

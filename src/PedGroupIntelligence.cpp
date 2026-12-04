@@ -3,6 +3,7 @@
 #include "Ped.h"
 #include "Task.h"
 #include "events/EventClasses.h"
+#include "PedGroupDefaultTaskAllocator.h"
 
 char* FindPlayerPed(int player); // 0x560ee0 the player's ped (-1: the current player)
 char* FindPlayerWanted(int i);   // 0x560f00 (+0x1e flags)
@@ -152,7 +153,6 @@ void CPedGroupIntelligence::Func_6144b0() {
     }
 }
 
-#include "PedGroupDefaultTaskAllocator.h"
 // 0x6145e0
 void CPedGroupIntelligence::Func_6145e0(CPed* p) {
     for (int i = 0; i < 8; i++)

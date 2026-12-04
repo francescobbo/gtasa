@@ -23,6 +23,12 @@
 #include "Ped.h"
 #include "Referenced.h"
 #include "Vehicle.h"
+#include "RwGlobals.h"
+#include "BaseModelInfo.h"
+#include "RwCamera.h"
+#include "StaticObjects.h"
+#include "Camera.h"
+#include "Unk_unit_516ff4.h"
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 #define DOBJ(p) ((CDraftObj_516ff4*)(intptr_t)(p))                                            // the object (ecx) of a thiscall to another class's member, by address
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
@@ -262,9 +268,6 @@ extern int g_93ea14;            // 0x93ea14
 extern int g_93ea18;            // 0x93ea18
 extern int gD_bfc064;           // 0xbfc064
 extern int gD_bfc068;           // 0xbfc068
-
-#include "Camera.h"
-#include "RwGlobals.h"
 
 void Func_73b7c0(void* cam); // 0x73b7c0
 
@@ -1710,8 +1713,6 @@ void CUnk_516ff4::Func_521860() {
     field_1d = 1;
 }
 
-#include <math.h>
-#include "BaseModelInfo.h"
 struct CEntity_521;
 bool Func_5807f0_521(CVector* pos, float zStop, void* colPoint, CEntity_521** hit, bool buildings, bool vehicles,
                      bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer) vertical line test
@@ -2154,7 +2155,6 @@ void CUnk_516ff4::Func_5239e0() {
     ((CCamera*)this)->Func_5234b0();
 }
 
-#include <math.h>
 void Func_8229e0_523(void* cam, float d);                                            // 0x8229e0: near clip
 extern void* gp_ca3da8_523;                                                          // 0xca3da8: main camera
 float Min(float a, float b);                                                         // 0x404350 (returns the smaller)
@@ -2490,8 +2490,6 @@ void CCam::Func_52aac0(CVector* t, float, float, float) {
     }
 }
 
-#include <math.h>
-#include "RwCamera.h"
 extern unsigned char g_93eb11;            // 0x93eb11 (compared with 10 / 4)
 extern float* g_bfc444_52d;               // 0xbfc444: the current 0x18-byte record at 0x93ef60 (0x519420)
 extern char* gp_c100b0_52d;               // 0xc100b0: a vehicle
@@ -7878,7 +7876,6 @@ extern float g_93f6c0;            // 0x93f6c0
 // 0x89aa70 target: ??__Eg_bfeb14@@YAXXZ
 float g_bfeb14 = g_93f6c0 * 10.0; // 0xbfeb14
 
-#include "StaticObjects.h"
 // 0x89a960 target: ??__Eg_bfd1c0@@YAXXZ
 // 0x89d640 target: ??__Fg_bfd1c0@@YAXXZ
 CStatic_d5b1130 g_bfd1c0; // 0xbfd1c0
@@ -9144,7 +9141,6 @@ void CBranchBulkView_516ff4::Func_5190d0(int param_2, int param_3, float* param_
 }
 
 // ---- Drafted 69 unstarted functions ----
-#include "Unk_unit_516ff4.h"
 
 // 0x517080
 void CCamera::CamShake(float strength, float x, float y, float z) {

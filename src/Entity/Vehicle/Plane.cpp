@@ -11,6 +11,8 @@
 #include "Panel.h"
 #include "Ped.h"
 #include "HandlingMgr.h"
+#include <math.h>
+#include "Pool.h"
 extern int gTimeMs;        // 0xc0fd74
 extern char g_94b3e8;      // 0x94b3e8
 extern int gPlaneState;    // 0xcb9188
@@ -419,8 +421,6 @@ void Func_6ffb30() {
     g_94b3e8 = 1;
 }
 
-#include "Pool.h"
-#include <math.h>
 extern ObjectPool<char[0xa18]>* gVehiclePool; // 0xc018ac
 // --- drafts for 0x6ffb80, 0x700590, 0x701310 (Ghidra-based; placeholder names, not matching yet) ---
 extern double g_8a1d10;

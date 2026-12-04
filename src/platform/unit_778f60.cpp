@@ -15,6 +15,7 @@
 #include "Camera_763d50.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
+#include "StaticObjects.h"
 
 // Unit 0x778f60-0x77aab0 (split from platform/unit_70a21d.cpp; start: at or before 0x778f60, which is inlined into
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the
@@ -798,7 +799,6 @@ extern float g_94db70;            // 0x94db70
 // 0x89d110 target: ??__Eg_d1dc7c@@YAXXZ
 float g_d1dc7c = g_94db70 * 10.0; // 0xd1dc7c
 
-#include "StaticObjects.h"
 // 0x89d0e0 target: ??__EgPool_d189a8@@YAXXZ
 CStatic_762fc0 gPool_d189a8; // 0xd189a8
 // 0x89d0f0 target: ??__EgPool_d189f0@@YAXXZ

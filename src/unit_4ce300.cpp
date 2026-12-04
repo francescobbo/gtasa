@@ -6,6 +6,8 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include <string.h>
 #include "BaseModelInfo.h"
+#include "Unk_4cf830.h"
+#include "Unk_4d0d40.h"
 void Func_8559f4(int); // 0x8559f4
 extern float g_bfc538; // 0xbfc538
 class CUnk_4ce300_2;
@@ -1387,8 +1389,6 @@ void CAtomicModelInfo::DeleteRwObject() {
 }
 
 // ---- bulk pass (slice 3)
-#include "Unk_4cf830.h"
-#include "Unk_4d0d40.h"
 extern char gCreatingDamaged; // 0xb12810 instances get the damaged atomic
 
 // 0x4ce8c0

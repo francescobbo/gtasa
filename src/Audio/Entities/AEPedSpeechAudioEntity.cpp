@@ -18,6 +18,15 @@
 #include "Task.h"
 #include "Ped.h"
 #include "AEAudioEntity.h"
+#include "AESound.h"
+#include "StaticObjects.h"
+#include "PedIntelligence.h"
+#include "Weapon.h"
+#include "BaseModelInfo.h"
+#include "PedGroup.h"
+#include "Speech.h"
+#include "PedModelInfo.h"
+#include "Intel.h"
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 
@@ -322,7 +331,6 @@ bool CAEPedSpeechAudioEntity::IsGlobalContextPain(short s) {
     }
 }
 
-#include "AESound.h"
 // the slot's reset (0x4ee170's body, which these inline)
 static inline void ClearSlot_4ef(char* s) {
     *(short*)s = 0;
@@ -753,7 +761,6 @@ float g_bf0a0c = 1.0f - g_91e86c; // 0xbf0a0c
 // 0x89a0c0 target: ??__Eg_bf1254@@YAXXZ
 float g_bf1254 = g_938318 * 10.0; // 0xbf1254
 
-#include "StaticObjects.h"
 // 0x4ee150
 CStatic_4ee150::CStatic_4ee150() {}
 // 0x89a0e0 target: ??__Eg_bf1258@@YAXXZ
@@ -764,9 +771,6 @@ CStatic_4ee150 g_bf1258[6]; // 0xbf1258
 // initialised, +0x92 voice type, +0x94 voice, +0x96 gender, +0x98 speaking, +0x99 / +0x9a disabled,
 // +0x9b frontend, +0x9c a flag for the slot, +0xa0 the playing sound, +0xa4 / +0xa6 sfx / bank,
 // +0xa8 the speech slot, +0xac volume, +0xb0 the phrase, +0xb4 the 0x13 per-entity repeat times)
-#include "PedIntelligence.h"
-#include "Weapon.h"
-#include "BaseModelInfo.h"
 CPed* FindPlayerPed_4ps(int player);         // 0x560ee0
 float GetStatValue_4ps(unsigned short stat); // 0x56f540
 int GetCollectableArea_4448b0(CVector v);    // 0x4448b0 (1: gang territory)
@@ -774,7 +778,6 @@ int GetTextureKey_54d090(const char* name);  // 0x54d090 (a texture name's hash)
 struct CPedModelInfo_4ps {
     void Func_4d1510(); // 0x4d1510
 };
-#include "PedGroup.h"
 
 // a speech sound's update: playing (state 5) it follows the ped (stopped while the ped is in water,
 // +0x46c bit 0x8000 / +0x754 2); ended, the slot is freed (or handed back to a conversation, state 4)
@@ -1538,12 +1541,6 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, int e, int delay, 
     return n;
 }
 
-#include "Ped.h"
-#include "Speech.h"
-#include "PedModelInfo.h"
-#include "Matrix.h"
-#include "Intel.h"
-#include "AEAudioEntity.h"
 // audio4S: what the ped says (event 0x34 only)
 static bool HighPrio_4f17(CAEPedSpeechAudioEntity* e, short s) {
     return (unsigned short)(s - 0x154) <= 0x12 || e->Func_4ef4c0(s);

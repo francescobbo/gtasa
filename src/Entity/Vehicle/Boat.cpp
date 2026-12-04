@@ -5,6 +5,8 @@
 #include "DraftArg.h"
 #include "Pool.h"
 #include <math.h>
+#include "Pad.h"
+#include <stdio.h>
 
 class CUnk_6f0fc0 { // placeholder: class unknown (row 0x6f0fc0)
 public:
@@ -92,7 +94,6 @@ extern CVehicle* gNearBoats[4];               // 0xca8944
 static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 
 // Draft (haiku workflow): not matched yet.
-#include "Pad.h"
 CPad* GetPad(int);                                            // 0x550530
 long double Func_854b20();                                    // 0x854b20
 void DraftVirtCall(unsigned int obj, int off, ...);           // draft: indirect call of vtable slot at obj+off
@@ -1091,8 +1092,6 @@ void CEhBulkView_6f0fc0::Func_6f0fc0() {
         gta_missing_at(0x8983d8, "unwritten exception cleanup for 0x6f0fc0");
     }
 }
-
-#include <stdio.h>
 
 // Field offsets follow the original object layout.
 class CMathBulkView_6f0fc0 {

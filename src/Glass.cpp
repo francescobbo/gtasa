@@ -971,7 +971,6 @@ extern float g_94d0fc; // 0x94d0fc
 // 0x89cb60 target: ??__Eg_cd2174@@YAXXZ
 float g_cd2174 = g_94d0fc * 10.0; // 0xcd2174
 
-#include "StaticObjects.h"
 // 0x738330
 CStatic_738330::CStatic_738330() {
     field_40 = 0;

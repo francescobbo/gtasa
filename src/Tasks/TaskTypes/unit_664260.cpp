@@ -7,6 +7,11 @@
 #include "tasks/TaskComplexClasses.h"
 #include "DriveTarget.h"
 #include "Ped.h"
+#include "Vehicle.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "PedGroup.h"
+#include "AEAudioEntity.h"
+#include "events/EventClasses.h"
 
 // 0x664260
 CTaskComplexDragPedFromCar::CTaskComplexDragPedFromCar(CReferenced* ped, int a) : CTaskComplexEnterCar(0, false, false, true, false) {
@@ -34,11 +39,6 @@ void* CTaskComplexDragPedFromCar::ControlSubTask(void* p) {
     return CTaskComplexEnterCar::ControlSubTask(p);
 }
 
-#include "Vehicle.h"
-#include "tasks/TaskSimpleClasses.h"
-#include "PedGroup.h"
-#include "AEAudioEntity.h"
-#include "events/EventClasses.h"
 extern "C" int __cdecl printf(const char*, ...);
 // subtask constructors called on raw task memory (placeholder views; their classes are in tasks/TaskSimpleClasses.h)
 struct CLeaveCarV_665 {

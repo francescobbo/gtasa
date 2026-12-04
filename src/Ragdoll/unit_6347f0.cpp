@@ -5,6 +5,7 @@
 #include "Placeable.h"
 #include <new>
 #include "List_4b0300.h"
+#include "Vector.h"
 
 // Unit 0x6347f0-0x6355d0 (split from unit_627771.cpp; start: medium objmap boundary).
 // an entry of the 128 x 0x98 array at 0xc9d5c8 (built by the vector ctor iterator, dtor 0x634840)
@@ -49,7 +50,6 @@ public:
 // 0x6347f0
 CEntry_6347f0::CEntry_6347f0() {}
 
-#include "Vector.h"
 struct CClass_c9d5c8 {
     bool Func_635000();                       // 0x2e bytes of ids, all -1
     CListNode_4b0300* Func_635070();          // 0x635070 an entry from the free list

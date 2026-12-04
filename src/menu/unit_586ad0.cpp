@@ -21,6 +21,11 @@
 #include "StaticObjects.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
+#include "Unk_636e90.h"
+#include "BaseModelInfo.h"
+#include "Vector2D.h"
+#include <time.h>
+#include "PedIntelligence.h"
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
@@ -1098,10 +1103,8 @@ void Func_5a2e50();                    // 0x5a2e50
 void Func_552b40();                    // 0x552b40
 extern CAudioEngine gAudio_93c998_588; // 0x93c998
 void SetWorkDir_588(const char* dir);  // 0x548760
-#include "Unk_636e90.h"
-#include "BaseModelInfo.h"
-extern CUnk_636e90 gSaveScan_ca3da0; // 0xca3da0
-void Func_57a900();                  // 0x57a900: pause the timer
+extern CUnk_636e90 gSaveScan_ca3da0;   // 0xca3da0
+void Func_57a900();                    // 0x57a900: pause the timer
 // state on opening the menu: selection reset, map view kept on screen, start page 0x2a
 // 0x588190
 void CClass_c33938::Func_588190() {
@@ -6467,7 +6470,6 @@ extern float g_940a1c;            // 0x940a1c
 // 0x89b260 target: ??__Eg_c36450@@YAXXZ
 float g_c36450 = g_940a1c * 10.0; // 0xc36450
 
-#include "StaticObjects.h"
 class CUnk_586ad0_2_e0x4;
 // 0x89b170 target: ??__Eg_c3630c@@YAXXZ
 // 0x89d830 target: ??__Fg_c3630c@@YAXXZ
@@ -7104,7 +7106,6 @@ void Func_59ee00(unsigned char menu, unsigned char col, unsigned char row, const
     CountRows_59e(*pm);
 }
 
-#include "Vector2D.h"
 extern unsigned gCarColours_59f[]; // 0xbc5bc0 (RGB)
 // a colour grid menu: 64 car colours (+0..+0x3f of the menu), each the first not within 15 per channel
 // of one taken before (the next index otherwise, giving up at 0x80)
@@ -7247,7 +7248,6 @@ CVector2D* Func_59f850(CVector2D* out, const CVector2D* a, const CVector2D* b) {
     return out;
 }
 
-#include "Vector2D.h"
 // 0x59f870 target: ??_0CVector2D@@QAEAAV0@M@Z
 CVector2D& CVector2D::operator/=(float f) {
     f = 1.0 / f;
@@ -7554,7 +7554,6 @@ void CClass_c33938::Func_58cbc0(float x, float y, float w, const char* title, co
     }
 }
 
-#include <time.h>
 extern char g_c0bc28[];                     // 0xc0bc28 the last mission's text key ("" at the start)
 extern short g_c0c6f4;                      // 0xc0c6f4 (the value is a percentage when set)
 int Func_570ae0();                          // 0x570ae0 the criminal rating
@@ -7826,11 +7825,10 @@ void CClass_c33938::Func_5885a0() {
     PrintString(x, y2, rank);
 }
 
-int Func_777250(int weaponType);  // 0x777250 the weapon type's skill stat
-extern float gStatLevel_c0c0dc[]; // 0xc0c0dc per stat
-extern float gStatStep_c0c054[];  // 0xc0c054 per stat
-extern unsigned char gDay_bfd4c3; // 0xbfd4c3 day of the week
-#include "PedIntelligence.h"
+int Func_777250(int weaponType);                                                                                                 // 0x777250 the weapon type's skill stat
+extern float gStatLevel_c0c0dc[];                                                                                                // 0xc0c0dc per stat
+extern float gStatStep_c0c054[];                                                                                                 // 0xc0c054 per stat
+extern unsigned char gDay_bfd4c3;                                                                                                // 0xbfd4c3 day of the week
 static inline CUnk_61bb76* PlayerIntel_595() { return *(CUnk_61bb76**)(*(char**)(gArr_c100d0 + gPlayerIndex * 0x190) + 0x47c); } // the current player ped's intelligence
 // a stat line: its label and a grey bar of the stat (0-1000 shown as percent)
 static inline void StatBar_595(float x, short y, short barX, short barOff, float value) {

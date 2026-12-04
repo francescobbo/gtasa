@@ -8,6 +8,8 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
+#include "PedGroup.h"
+#include <new>
 CReferenced* FindPlayerPed(int player);  // 0x560ee0
 int GetAnimBlockIndex(const char* name); // 0x4ddac0
 void RemoveAnimBlockRef(int i);          // 0x4de160
@@ -73,8 +75,6 @@ CTask* CTaskComplexGangFollower::Clone() {
 }
 
 // ---- for 0x68b4e0
-#include "PedGroup.h"
-#include <new>
 void* GetAssociation(void* clump, int id); // 0x4e07c0 the clump's association
 struct CTaskMgrView_687 {
     CTask* FindTaskByType(int type);      // 0x6ad8f0

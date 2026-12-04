@@ -10,6 +10,8 @@
 #include "Vector.h"
 
 #define SEMITONES_3 1.18921f
+#include "Fx.h"
+#include <math.h>
 
 // units.txt row 0x4e98a0 (class CAEFrontendAudioEntity, RTTI; vtable 0x8ad814): its sound callback.
 // The class layout is not declared yet; fields by offset.
@@ -82,10 +84,6 @@ done:
     }
 }
 
-#include "AEAudioEntity.h"
-#include "AESound.h"
-#include "Fx.h"
-#include <math.h>
 // 0x4e7fd0
 void CAEFrontendAudioEntity::Reset() {
     (int&)m_LastFrameGeneral = 0;

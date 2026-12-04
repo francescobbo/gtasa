@@ -21,6 +21,7 @@
 #include <new>
 #include "RwGlobals.h"
 #include "RwCamera.h"
+#include "StaticObjects.h"
 
 // Unit 0x7296c0-0x734240 (split from platform/unit_70a21d.cpp; start: low objmap boundary, after the water code):
 // script effects, clouds, coronas, number plates; likely several objects.
@@ -3654,7 +3655,6 @@ extern float g_94cbec;            // 0x94cbec
 // 0x89ca70 target: ??__Eg_ccdfd4@@YAXXZ
 float g_ccdfd4 = g_94cbec * 10.0; // 0xccdfd4
 
-#include "StaticObjects.h"
 // 0x729d80
 unsigned int Func_729d80(unsigned short id) {
     switch (id & 3) {

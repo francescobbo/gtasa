@@ -560,8 +560,6 @@ void CBulkView_5cd100::Func_5cdc10(int param_2, unsigned int param_3, unsigned i
     return;
 }
 
-#include <string.h>
-
 // Field offsets follow the original object layout.
 class CMathBulkView_5cd100 {
 public:

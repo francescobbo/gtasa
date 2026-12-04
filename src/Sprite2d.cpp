@@ -18,6 +18,7 @@
 #include "Unk_70a21d.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
+#include "Im3DVertex.h"
 extern float g_d0bad4;      // 0xd0bad4
 extern float g_d0bad8;      // 0xd0bad8
 extern float g_d0baf0;      // 0xd0baf0
@@ -635,7 +636,6 @@ unsigned short* Func_7586f0(int* outStart, int count) {
     return p;
 }
 
-#include "Im3DVertex.h"
 extern int gNumTempVerts;            // 0xced22c
 extern CIm3DVertex gTempVerts_756[]; // 0xcef2a8
 // 0x758710

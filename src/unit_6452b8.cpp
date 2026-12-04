@@ -2,6 +2,27 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "tasks/TaskComplexClasses.h"
 #include "DraftArg.h"
+#include "ColModel_41a.h"
+#include "Task.h"
+#include "PedIntelligence.h"
+#include "PedGroup.h"
+#include "Event.h"
+#include "Weapon.h"
+#include "Pad.h"
+#include "Vehicle.h"
+#include "Wanted.h"
+#include "Timer.h"
+#include "EventGroup.h"
+#include "DamageCalc.h"
+#include "events/EventClasses.h"
+#include <stdlib.h>
+#include "IntelScan.h"
+#include "BaseModelInfo.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "Ped.h"
+#include "Vector2D.h"
+#include "tasks/TaskComplexSeekEntity.h"
+#include <math.h>
 
 // 0x6463b0
 void* CTaskComplexReactToAttack::CreateNextSubTask(void* p0) {
@@ -19,33 +40,11 @@ extern float g_946768; // 0x946768
 float g_ca4ff0 = g_946768 * 10.0; // 0xca4ff0
 
 // global collision models (static initializers)
-#include "ColModel_41a.h"
 // 0x89bf40 target: ??__EgColModel_ca505c@@YAXXZ
 // 0x89dd40 target: ??__FgColModel_ca505c@@YAXXZ
 CColModel_41a gColModel_ca505c; // 0xca505c
 
 // ---- bulk pass: the rest of the unit, in address order ----
-#include "Task.h"
-#include "tasks/TaskSimpleClasses.h"
-#include "Ped.h"
-#include "PedIntelligence.h"
-#include "PedGroup.h"
-#include "Event.h"
-#include "Weapon.h"
-#include "Vector2D.h"
-#include "Pad.h"
-#include "Vehicle.h"
-#include "Wanted.h"
-#include "Timer.h"
-#include "tasks/TaskComplexSeekEntity.h"
-#include "EventGroup.h"
-#include "DamageCalc.h"
-#include "events/EventClasses.h"
-#include "tasks/TaskComplexClasses.h"
-#include <stdlib.h>
-#include <math.h>
-#include "IntelScan.h"
-#include "BaseModelInfo.h"
 extern float g_8a251c; // 0x8a251c
 
 extern unsigned gTimeMs;          // 0xc0fd74

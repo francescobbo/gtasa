@@ -1,5 +1,6 @@
 #pragma once
 #include <stddef.h>
+#include "Pool.h"
 struct CVector;
 class CEntity;
 class CPed;
@@ -15,7 +16,6 @@ class CPed;
 //   so +0x4 is the parent task (field `parent`).
 // Signatures of the other slots come from the trivial overrides (ret imm = args, al = bool,
 // eax = int/pointer, fld = float).
-#include "Pool.h"
 
 struct CTaskPoolSlot {
     char data[0x80];

@@ -3,16 +3,14 @@
 #include "AESoundManager.h"
 #include "AudioEngine.h"
 #include "AEAudioEntity.h"
+#include "AESound.h"
+#include "Placeable.h"
 // 0x4e7150
 void CAEDoorAudioEntity::Reset() {
     m_nTime = 0;
     m_nMovingDoorTime = 0;
     AESoundManager.CancelSoundsOwnedByAudioEntity(this, 1);
 }
-
-#include "AEAudioEntity.h"
-#include "AESound.h"
-#include "Placeable.h"
 
 // a door sound (bank 0x33, slot 0x1f); the position (-1000, -1000, -1000) or 0 makes it a frontend sound
 // 0x4e7170
@@ -93,8 +91,6 @@ void CAEDoorAudioEntity::AddAudioEvent(int ev, CEntity* e) {
 }
 
 // units.txt row 0x4e7520-0x4e7668: CAEDoorAudioEntity's sound callback.
-#include "AEAudioEntity.h"
-#include "AESound.h"
 
 // a door sound playing: the opening sounds 0x9f / 0xa1 are followed (once 10 s passed) by their closing
 // sounds 0xa0 / 0xa2 when only the opening one plays; a playing closing sound stops the opening one

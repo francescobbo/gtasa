@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include "Unk_4437ab.h"
 #include "Unk_unit_458e20.h"
+#include "StaticObjects.h"
 
 // Unit 0x458e20-0x45f3e0 (split from unit_44ac20.cpp; start: low objmap boundary, after the path-node
 // accessors): pickups (0x459b80..0x45b650), car recordings (0x45e5b0).
@@ -1682,7 +1683,6 @@ extern float g_914aa8;            // 0x914aa8
 // 0x899520 target: ??__Eg_9f7034@@YAXXZ
 float g_9f7034 = g_914aa8 * 10.0; // 0x9f7034
 
-#include "StaticObjects.h"
 class SUnk_9f02ee;
 // 0x4582c0
 CStatic_4582c0::CStatic_4582c0() {}

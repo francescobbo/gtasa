@@ -6,6 +6,7 @@
 #include <math.h>
 #include "Placeable.h"
 #include <new>
+#include "StaticObjects.h"
 
 // Unit 0x637310-0x638000 (split from unit_627771.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
@@ -321,7 +322,6 @@ extern float g_94663c;            // 0x94663c
 // 0x89bee0 target: ??__Eg_ca4900@@YAXXZ
 float g_ca4900 = g_94663c * 10.0; // 0xca4900
 
-#include "StaticObjects.h"
 extern int gField_ca3dd4;          // 0xca3dd4
 extern InputHandler gField_ca3dd8; // 0xca3dd8
 extern int gField_ca3de0;          // 0xca3de0

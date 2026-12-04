@@ -8,6 +8,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "Unk_4437ab.h"
+#include "Pool.h"
 
 struct CPtrList_443 {
     struct Node {
@@ -55,7 +56,6 @@ void operator_delete_443(void* p);                                              
 void Func_441cc0(char flag);                                                                     // 0x441cc0
 void Func_441810();                                                                              // 0x441810
 
-#include "Pool.h"
 extern ObjectPool<CEntryExit>* gEntryExitPool_4437b0; // 0x9e22b0
 // 0x4437b0
 void ShutdownEntryExits_4437b0() {

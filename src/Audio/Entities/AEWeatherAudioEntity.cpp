@@ -13,6 +13,9 @@
 #include "AESound.h"
 #include "Physical.h"
 #include <math.h>
+#include "Cam.h"
+#include "VecMag.h"
+#include "Entity.h"
 
 // two thunder pairs at (-0.906, 0.423, 0) / (0.906, 0.423, 0): the first silent (events 1), the second
 // at the volume of the frontend's 0x8d plus 20 log10 of the flash length (at most 0 dB; events 2)
@@ -49,12 +52,6 @@ void CAEWeatherAudioEntity::Func_511fc0(int ev) {
         }
     }
 }
-
-#include "AEAudioEntity.h"
-#include "Cam.h"
-#include "VecMag.h"
-#include "AESound.h"
-#include <math.h>
 
 // 0x5109c0
 void CAEWeatherAudioEntity::StaticReset() {
@@ -178,7 +175,6 @@ void CAEWeatherAudioEntity::Func_510a00() {
 
 // ---- 0x511160 and its helpers
 class CEntity;
-#include "Entity.h"
 int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
 bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o,
                         bool d, bool a9, bool a10, bool a11); // 0x584a90

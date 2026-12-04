@@ -5,6 +5,23 @@
 #include "AttrMgr.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "StaticObjects.h"
+#include "Event.h"
+#include "PedIntelligence.h"
+#include "tasks/TaskPlaceholders.h"
+#include "PedGroup.h"
+#include <string.h>
+#include "events/EventClasses.h"
+#include "EventHandler.h"
+#include "EventGroup.h"
+#include <stdlib.h>
+#include "AnimBlock.h"
+#include "PedAttractor.h"
+#include "Fire.h"
+#include "Ped.h"
+#include "Camera.h"
+#include "Matrix.h"
+#include "Vehicle.h"
 // CTaskSimpleStandStill's ctor and dtor: the original defines them in the object that spans
 // 0x6513d0-0x65d753 (out-of-line copies 0x651550/0x6515a0, inlined into Clone 0x658270, the
 // local at 0x657b35 and ??_G 0x659e00). Our split units can't share a TU, so they're inline here.
@@ -428,7 +445,6 @@ extern float g_94759c;            // 0x94759c
 // 0x89c000 target: ??__Eg_ca6408@@YAXXZ
 float g_ca6408 = g_94759c * 10.0; // 0xca6408
 
-#include "StaticObjects.h"
 // 0x650e00
 CStatic_650e00::CStatic_650e00() {
     field_0 = 0;
@@ -442,13 +458,6 @@ CStatic_650e00 g_ca6108[48]; // 0xca6108
 CStatic_650e00::~CStatic_650e00() {}
 
 // ---- bulk pass (agent 9): the rest of the row, written onto the real classes
-#include "Ped.h"
-#include "Camera.h"
-#include "Matrix.h"
-#include "Event.h"
-#include "IkMgr.h"
-#include "PedIntelligence.h"
-#include "tasks/TaskPlaceholders.h"
 extern CCamera gCamera;                  // 0xbfc448
 extern char g_cc6090[];                  // 0xcc6090 script attractor in use
 extern int gScrRecA[64][9];              // 0xcc60d8 4 models, 4 ped types, flag
@@ -638,7 +647,6 @@ void* CTaskComplexUseMobilePhone::ControlSubTask(void* p) {
     return t;
 }
 
-#include "PedGroup.h"
 bool Func_62f140(int model);                       // 0x62f140 the model swims (unit_62d160.cpp)
 extern int g_9e22a4;                               // 0x9e22a4
 extern CTaskComplexSequence gSequences_ca5108[64]; // 0xca5108 the script sequences
@@ -818,8 +826,6 @@ bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(void* p) {
     return done;
 }
 
-#include <string.h>
-#include "events/EventClasses.h"
 // the scripted brain table (0xca6108, 48 entries): by ped / by task
 // 0x657d00
 CTask* GetScriptedBrainTask_657d00(void* ped) {
@@ -921,9 +927,6 @@ void* CTaskComplexUseScriptedBrain::ControlSubTask(void* ped) {
     return m_pSubTask;
 }
 
-#include "Vehicle.h"
-#include "EventHandler.h"
-#include "EventGroup.h"
 char* FindPlayerPed(int player);                                                     // 0x560ee0 the player's ped (-1: the current player)
 void IncrementStat(unsigned short stat, float v);                                    // 0x572cd0
 CUnk_4d8050* BlendAnimation_4de620(void* clump, void* hier, int flags, float blend); // 0x4de620
@@ -1238,8 +1241,6 @@ void CTaskSimpleTurn180::Func_65af00(void* p) {
     a->Func_4d8e10((intptr_t)Func_653fe0, (intptr_t)this);
 }
 
-#include <stdlib.h>
-#include "AnimBlock.h"
 void RequestModel(int id, int flags); // 0x408b00
 void AddAnimBlockRef(int block);      // 0x4de140
 int Func_654450();                    // 0x654450 sunbathing weather (10:00-17:59, sunny)
@@ -1457,7 +1458,6 @@ make:
     return Func_65b270(type, p);
 }
 
-#include "PedAttractor.h"
 int* Func_72a030(char* fx);         // 0x72a030 the slot records of a script 2d effect (count, then 4 x 9 ints)
 int Func_7297f0(char* fx);          // 0x7297f0 a script effect's index (< 0: none)
 extern char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
@@ -1664,7 +1664,6 @@ void* CTaskComplexUsePairedAttractor::CreateFirstSubTask(void* ped) {
     return new CTaskComplexUseScriptedAttractor(field_c);
 }
 
-#include "Fire.h"
 bool Func_54d7f0();                                          // 0x54d7f0 (a global flag at 0xbffed8)
 void Func_655800(CPed* ped, float* out);                     // 0x655800 out: two floats and a flag (+0x8)
 void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b); // 0x4c23f0 (unit_4c12b0.cpp)

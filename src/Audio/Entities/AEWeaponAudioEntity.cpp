@@ -8,6 +8,10 @@
 #include "Vehicle.h"
 #undef near
 #undef far
+#include "AESound.h"
+#include "Entity.h"
+#include "StaticObjects.h"
+#include <math.h>
 // 0x50e9c0
 // called from CAEPedWeaponAudioEntity::Initialise 0x4f1d20; requests sound bank 0x8f into slot 5
 void CAEWeaponAudioEntity::Initialise() {
@@ -28,11 +32,6 @@ void CAEWeaponAudioEntity::StopFlameThrowerIdleGasLoop() {
         return;
     }
 }
-
-#include <math.h>
-#include "AEAudioEntity.h"
-#include "AESound.h"
-#include "Entity.h"
 
 #define SEMITONES_3 1.18921f
 
@@ -474,7 +473,6 @@ float g_bfb084 = g_93c6ac * 10.0; // 0xbfb084
 // 0x89a7e0 target: ??__Eg_bfb0a0@@YAXXZ
 float g_bfb0a0 = g_93c98c * 10.0; // 0xbfb0a0
 
-#include "StaticObjects.h"
 // 0x89a7c0 target: ??__Eg_93c6b8@@YAXXZ
 // 0x89d5e0 target: ??__Fg_93c6b8@@YAXXZ
 CAETwinLoopSoundEntity g_93c6b8; // 0x93c6b8
@@ -483,8 +481,6 @@ CAETwinLoopSoundEntity g_93c6b8; // 0x93c6b8
 CAETwinLoopSoundEntity g_93c760; // 0x93c760
 
 // Unit 0x5101a0-0x5105d8: CAEWeaponAudioEntity's sound update callback.
-#include "AEAudioEntity.h"
-#include "AESound.h"
 
 // sound: the manager's copy (CAESound*); playPos -1: it finished
 // 0x5101a0

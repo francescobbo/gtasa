@@ -9,6 +9,9 @@
 #include "Pool.h"
 #include "StaticObjects.h"
 #include "PedGroup.h"
+#include "Task.h"
+#include "Event.h"
+#include "BaseModelInfo.h"
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 struct CIntelSlot_623 {
     char data[0x294];
@@ -47,8 +50,6 @@ struct CIntelTimer_623 {
     int field_4; // +0x4
 }; // 0x624470 (+0x18c +0xac)
 class CTask;
-#include "Task.h"
-#include "Event.h"
 struct CIntelSub2_623;
 struct CEventGroup_623b {
     void Add(void* ev, int b);  // 0x4b2b30
@@ -196,9 +197,6 @@ int Func_623aa0(int unused, int handle) {
 }
 
 // ---- decision files (data\\decision\\allowed\\*.ped / *.grp)
-#include <string.h>
-#include <stdio.h>
-#include "BaseModelInfo.h"
 struct CDecision_5dcab0 { // 0x3c bytes: 6 responses
     CDecision_5dcab0();
     void Reset();
@@ -1022,7 +1020,6 @@ extern float g_945a58;            // 0x945a58
 // 0x89bc80 target: ??__Eg_c98578@@YAXXZ
 float g_c98578 = g_945a58 * 10.0; // 0xc98578
 
-#include "StaticObjects.h"
 // 0x624cb0
 CStatic_624cb0::CStatic_624cb0() {
     field_0 = -1;

@@ -21,6 +21,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "Unk_4437ab.h"
+#include "Unk_unit_44a000.h"
 extern char g_9ef5ed; // 0x9ef5ed
 class CUnk_44a000_3_e14x34;
 
@@ -4729,8 +4730,6 @@ void Func_458160(int param_1, int param_2) {
     return;
 }
 
-#include <string.h>
-
 class CMathBulkView_44a000 {
 public:
     void Func_450670(unsigned int param_2, unsigned int param_3, char* param_4, unsigned short param_5);
@@ -5118,8 +5117,6 @@ void CCastBulkView_44a000::Func_458560() {
     }
     return;
 }
-
-#include "Unk_unit_44a000.h"
 
 extern int* gD44a_c018a8;             // 0xc018a8
 extern double gD44a_8a1dd0;           // 0x8a1dd0

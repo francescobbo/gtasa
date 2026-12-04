@@ -13,6 +13,10 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Unk_70a21d.h"
+#include "Rgba_72f340.h"
+#include "BaseModelInfo.h"
+#include "StaticObjects.h"
+#include "RwGlobals.h"
 
 // Unit 0x59f8b0-0x5a6240 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): radar.
 extern char gPlayers[];            // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
@@ -199,8 +203,6 @@ void Func_5a10a0(int handle, char on) {
         gBlips_c36858[i][0x25] ^= (gBlips_c36858[i][0x25] ^ on << 3) & 8;
 }
 
-#include "Rgba_72f340.h"
-#include "BaseModelInfo.h"
 extern float g_8a1ef8;                                        // 0x8a1ef8: added to a negative z
 extern int gScreenW;                                          // 0xca3db0
 extern int gScreenH;                                          // 0xca3db4
@@ -560,8 +562,6 @@ void InitRadar() {
     }
 }
 
-#include "StaticObjects.h"
-#include "RwGlobals.h"
 extern CStatic_756970 g_c383b8[64];                                                               // 0xc383b8: radar sprites
 extern int gScreenW;                                                                              // 0xca3db0
 extern int gScreenH;                                                                              // 0xca3db4
@@ -1990,7 +1990,6 @@ extern float g_9433c8;            // 0x9433c8
 // 0x89b490 target: ??__Eg_c3c77c@@YAXXZ
 float g_c3c77c = g_9433c8 * 10.0; // 0xc3c77c
 
-#include "StaticObjects.h"
 // 0x468200
 CStatic_468200::CStatic_468200() {}
 // 0x89b2f0 target: ??__Eg_c36840@@YAXXZ

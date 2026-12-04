@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <new>
 #include "Fx.h"
+#include "AEAudioEntity.h"
+#include "AESound.h"
 void Func_778680(int);                                                   // 0x778680
 void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
@@ -580,9 +582,6 @@ void CBranchBulkView_4b155f::Func_4b22f0() {
     }
     return;
 }
-
-#include "AEAudioEntity.h"
-#include "AESound.h"
 
 // 0x4b1570 target: ?Call@CThis_4b1570@@QAEXXZ
 extern char g_vtbl_8a3170[]; // 0x8a3170 (CAEAudioEntity vtable)

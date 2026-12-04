@@ -12,6 +12,14 @@
 #include <math.h>
 #include <new>
 #include <string.h>
+#include "Vector.h"
+#include "Ped.h"
+#include "Vehicle.h"
+#include "Automobile.h"
+#include "Wanted.h"
+#include "Fx.h"
+#include "RwGlobals.h"
+#include "StaticObjects.h"
 extern int g_b12638;                      // 0xb12638
 extern int g_b1263c;                      // 0xb1263c
 extern int g_b12640;                      // 0xb12640
@@ -74,11 +82,6 @@ public:
     unsigned char* field_4; // +0x4
 };
 
-#include "Vector.h"
-#include "Ped.h"
-#include "Vehicle.h"
-#include "Automobile.h"
-#include "Wanted.h"
 extern float gWind;    // 0xd0d040 wind strength
 extern CVector gWindX; // 0xd0d098 wind direction
 class CUnk_4b02b2 {    // placeholder: class unknown
@@ -105,8 +108,6 @@ public:
     PoolFlags* field_4; // +0x4
 };
 
-#include "Fx.h"
-#include "RwGlobals.h"
 // an entity's particle system (0x10 bytes), kept in CFx_b125e0's list; the inline ctor/dtor
 // call the base's out of line, which gives the original's register use
 struct CFxEntityNode_49f : CFxListItem {
@@ -2692,7 +2693,6 @@ extern float g_915838;            // 0x915838
 // 0x8999f0 target: ??__Eg_b1270c@@YAXXZ
 float g_b1270c = g_915838 * 10.0; // 0xb1270c
 
-#include "StaticObjects.h"
 // 0x899950 target: ??__Eg_b12624@@YAXXZ
 // 0x89d330 target: ??__Fg_b12624@@YAXXZ
 CStatic_4b02e0 g_b12624; // 0xb12624
@@ -3189,7 +3189,6 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
     return;
 }
 
-#include <string.h>
 bool BranchBulkCall_54d750(); // 0x54d750
 class CBranchBulkCall_4b1a90 {
 public:

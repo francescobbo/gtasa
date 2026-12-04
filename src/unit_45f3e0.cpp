@@ -7,8 +7,8 @@
 #include "Unk_4437ab.h"
 #include "unk/CUnk_745190.h"
 #include "MissionEntities.h"
-extern CMissionEntities gMissionEntities_497; // 0xb081a8
 #include "Unk_unit_45f3e0.h"
+extern CMissionEntities gMissionEntities_497; // 0xb081a8
 
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
 extern char g_abaa48;        // 0xabaa48

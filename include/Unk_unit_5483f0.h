@@ -1,5 +1,11 @@
 #pragma once
 #include "Vector.h"
+#include "World.h"
+#include "Fx.h"
+#include "ColModel_41a.h"
+#include "unk/CUnk_6f53d0.h"
+#include "Intel.h"
+#include "TaskMgr.h"
 
 class CDraft_5483f0 {
 public:
@@ -18,12 +24,6 @@ public:
 };
 
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
-#include "World.h"
-#include "Fx.h"
-#include "ColModel_41a.h"
-#include "unk/CUnk_6f53d0.h"
-#include "Intel.h"
-#include "TaskMgr.h"
 class CEntity;
 class CPed;
 int RandomRange(int lo, int hi);                                                                                                                                             // 0x407320

@@ -19,14 +19,6 @@
 #include "Pool.h"
 #include "ObjectPoolSlot.h"
 #include "World.h"
-class CUnk_4b155f;
-extern int g_ca8080;                         // 0xca8080
-void RpMaterialSetTexture_7823b0(int, int);  // 0x7823b0
-void RwTextureDestroy(int);                  // 0x828060
-void Func_8464b0(int, int);                  // 0x8464b0
-extern char g_ca8078;                        // 0xca8078
-unsigned int Func_6f5a40(unsigned int door); // 0x6f5a40 (cdecl, a free function)
-
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -36,6 +28,15 @@ unsigned int Func_6f5a40(unsigned int door); // 0x6f5a40 (cdecl, a free function
 #include "ColModel.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
+#include "Unk_unit_6cfae0.h"
+class CUnk_4b155f;
+extern int g_ca8080;                         // 0xca8080
+void RpMaterialSetTexture_7823b0(int, int);  // 0x7823b0
+void RwTextureDestroy(int);                  // 0x828060
+void Func_8464b0(int, int);                  // 0x8464b0
+extern char g_ca8078;                        // 0xca8078
+unsigned int Func_6f5a40(unsigned int door); // 0x6f5a40 (cdecl, a free function)
+
 extern int g_c0fd74;                                                                          // 0xc0fd74
 extern float g_94b3a4;                                                                        // 0x94b3a4
 extern float g_94b3ec;                                                                        // 0x94b3ec
@@ -5203,7 +5204,6 @@ bool CCastBulkView_6cfae0::Func_6dd8f0(unsigned int* param_2, char param_3, int 
 // ============================================================================
 // Rough first drafts of 31 unstarted CAutomobile functions
 // ============================================================================
-#include "Unk_unit_6cfae0.h"
 
 extern double d6c_8a17c8;         // 0x8a17c8
 extern double d6c_8a1cf8;         // 0x8a1cf8

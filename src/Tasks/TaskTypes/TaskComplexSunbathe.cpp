@@ -6,10 +6,10 @@
 #include "PlayerInfo.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
+#include "Referenced.h"
 extern float g_8add80; // 0x8add80
 
 // CTaskComplexSunbathe's ctor on a view (the class is abstract here; vtable 0x8b8fe8 stored as the original)
-#include "Referenced.h"
 extern char gVtbl_CTaskComplexSunbathe_8b8fe8[]; // 0x8b8fe8
 void* FindAnimBlock(const char* name);           // 0x4dda70
 int GetAnimBlockIndex(const char* name);         // 0x4ddac0

@@ -6,7 +6,6 @@
 #include "Intel.h"
 #include "TaskMgr.h"
 #include "EventGroup.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -16,22 +15,25 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "Text.h"
 #include <new>
 #include <math.h>
+#include "PedGroup.h"
+#include <stdlib.h>
+#include "PedIntelligence.h"
+#include "events/EventClasses.h"
+#include "EntitySeekPosCalculator.h"
+#include "BaseModelInfo.h"
+void AssocDeleteCB(void*, void*);                                                             // 0x4db9e0, an empty function used as a callback
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 extern unsigned gTimeMs_68a;                                                                  // 0xc0fd74
 extern float g_8badf4;                                                                        // 0x8badf4 0.5
 extern float g_8badf8;                                                                        // 0x8badf8 0.2
 extern float g_8a251c;                                                                        // 0x8a251c 8.0
-#include "PedGroup.h"
-#include <stdlib.h>
-#include "PedIntelligence.h"
-#include "events/EventClasses.h"
-bool PedsInSameGroup_68e(CPed* a, CPed* b); // 0x613ac0
-char* Func_560ee0_68e(int player);          // 0x560ee0 the player's ped
-extern int gFrameCounter;                   // 0xc0fd40
-extern int g_8b764c;                        // 0x8b764c 30
-extern float g_8a1e20;                      // 0x8a1e20 0.5
-extern float g_8a2240_68f;                  // 0x8a2240 5.0
-extern float g_8a1f38;                      // 0x8a1f38 2.0
+bool PedsInSameGroup_68e(CPed* a, CPed* b);                                                   // 0x613ac0
+char* Func_560ee0_68e(int player);                                                            // 0x560ee0 the player's ped
+extern int gFrameCounter;                                                                     // 0xc0fd40
+extern int g_8b764c;                                                                          // 0x8b764c 30
+extern float g_8a1e20;                                                                        // 0x8a1e20 0.5
+extern float g_8a2240_68f;                                                                    // 0x8a2240 5.0
+extern float g_8a1f38;                                                                        // 0x8a1f38 2.0
 struct CCarDriveInit_68f {
     CCarDriveInit_68f(CEntity* veh, int a, int b); // 0x65fb50 (0x60, shortcut stand-in)
 };
@@ -65,7 +67,6 @@ struct CGoToAnyMeansInit_68d {                                                  
     void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool a);                           // 0x69bf60
 };
 
-#include "EntitySeekPosCalculator.h"
 // CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> (RTTI, vtable 0x8bad2c), 0x58 bytes
 class CTaskComplexSeekEntityXY_68a : public CTaskComplex {
 public:
@@ -338,8 +339,6 @@ CTaskComplexSignalAtPed::~CTaskComplexSignalAtPed() {
     }
 }
 
-#include <stdlib.h>
-#include "BaseModelInfo.h"
 int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
 bool Func_686ed0();                               // 0x686ed0 the gangs anim block is wanted
 struct CStandStillInit_689 {

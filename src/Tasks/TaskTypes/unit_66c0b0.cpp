@@ -6,7 +6,6 @@
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include <math.h>
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -15,6 +14,17 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "Vehicle.h"
 #include "PedGroup.h"
 #include "VehicleAnimGroup.h"
+#include "UpsideDownCarCheck.h"
+#include "DriveTarget.h"
+#include "Pad.h"
+#include "PathFind.h"
+#include "Camera.h"
+#include "MissionEntities.h"
+#include "Pool.h"
+#include "AEAudioEntity.h"
+#include "Matrix.h"
+#include "BaseModelInfo.h"
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
 CPed* FindPlayerPed(int player);                // 0x560ee0
@@ -894,7 +904,6 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     return true;
 }
 
-#include <math.h>
 // 0x671a70
 CTaskSimpleCarJumpOut::CTaskSimpleCarJumpOut(int veh, int door, int a3) {
     field_14 = 0.0f;
@@ -1245,17 +1254,6 @@ bool CTaskSimpleCarGetIn::ProcessPed(void* p) {
 }
 
 // ---- bulk pass (helper A): the rest of the row ----
-#include "VehicleAnimGroup.h"
-#include "UpsideDownCarCheck.h"
-#include "DriveTarget.h"
-#include "Pad.h"
-#include "PathFind.h"
-#include "Camera.h"
-#include "MissionEntities.h"
-#include "Pool.h"
-#include "AEAudioEntity.h"
-#include "Matrix.h"
-#include "BaseModelInfo.h"
 extern int gTimeMs;                                                                                           // 0xc0fd74
 extern CBaseModelInfo* gModelInfos_66c[];                                                                     // 0xb12818 (vehicle infos: +0x3c type, +0x5c seat data; ped infos: +0x14 col model)
 extern unsigned char gStreamingLoaded[][0x14];                                                                // 0x95c8b0 (1: loaded)

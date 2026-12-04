@@ -1,9 +1,9 @@
 #pragma once
 #include <stddef.h>
-class CObject;
-// CPedAcquaintance, CPedMember_50c, CPed (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Physical.h"
 #include "PlayerPedData.h"
+class CObject;
+// CPedAcquaintance, CPedMember_50c, CPed (split out of Placeable.h). Conventions: see Placeable.h.
 
 class CPed;
 // the ped type's acquaintance bits (5 relations), copied from 0x625370 in the CPed ctor

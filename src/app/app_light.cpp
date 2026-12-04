@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "Pool_763530.h"
+#include "StaticObjects.h"
 
 extern char* gAmbientLight;                               // 0xd13c40
 extern char* gDirLight;                                   // 0xd13c44
@@ -710,7 +711,6 @@ void Func_762db0() {
     RpLightSetColor_786280(gDirLight, gSavedDirCol_d13bb4);
 }
 
-#include "StaticObjects.h"
 // 0x762fc0
 CStatic_762fc0::CStatic_762fc0() { field_0 = 0; }
 

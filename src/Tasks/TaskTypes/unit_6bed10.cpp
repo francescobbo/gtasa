@@ -6,12 +6,10 @@
 #include "TaskMgr.h"
 #include "EventGroup.h"
 #include "Pad.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-extern int gTimeMs; // 0xc0fd74
 #include <stdlib.h>
 #include "PlayerPed.h"
 #include "events/EventClasses.h"
@@ -20,6 +18,8 @@ extern int gTimeMs; // 0xc0fd74
 #include <math.h>
 #include <new>
 #include "ColModel.h"
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+extern int gTimeMs;               // 0xc0fd74
 
 class CUnk_6bed10 { // placeholder: class unknown (row 0x6bed10)
 public:

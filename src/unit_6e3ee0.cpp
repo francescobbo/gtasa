@@ -11,6 +11,8 @@
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "ColModel_41a.h"
+#include <string.h>
 
 // 0x6e3ff0
 float CBike::GetHeightAboveRoad() { return (*(float*)&this->pad_790); }
@@ -321,9 +323,6 @@ bool CBike::IsRoomForPedToLeaveCar(int a0, int a1) { return true; }
 
 // 0x6e7100
 float CBike::FindWheelWidth(int a0) { return 0.15000000596046448f; }
-
-#include "ColModel_41a.h"
-#include <string.h>
 
 extern char* gBikeModelInfos_b12818[];                                    // 0xb12818
 void RwMatrixTransform(void* matrix, const void* transform, int combine); // 0x826dc0

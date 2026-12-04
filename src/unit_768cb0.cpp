@@ -30,6 +30,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include "ColModel_41a.h"
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 struct CPedAlive_76 {
@@ -2243,7 +2244,6 @@ extern float g_94d9f8;            // 0x94d9f8
 float g_d1622c = g_94d9f8 * 10.0; // 0xd1622c
 
 // global collision models (static initializers)
-#include "ColModel_41a.h"
 // 0x89d000 target: ??__EgColModel_d16230@@YAXXZ
 // 0x89e110 target: ??__FgColModel_d16230@@YAXXZ
 CColModel_41a gColModel_d16230; // 0xd16230

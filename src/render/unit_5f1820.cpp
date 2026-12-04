@@ -15,6 +15,8 @@
 #include "Unk_5cd0de.h"
 #include "Unk_unit_5f1820.h"
 #include "BaseModelInfo.h"
+#include "Rgba_72f340.h"
+#include "StaticObjects.h"
 
 // Unit 0x5f1820-0x5f9b50 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): custom
 // render pipelines (vehicle, building, env map / specular materials and their pools); likely several objects.
@@ -3277,7 +3279,6 @@ extern float g_9440e8;            // 0x9440e8
 // 0x89b9c0 target: ??__Eg_c960cc@@YAXXZ
 float g_c960cc = g_9440e8 * 10.0; // 0xc960cc
 
-#include "StaticObjects.h"
 // the object is not identifiable: its dtor is empty
 // 0x89b900 target: ??__EgStatic_89b900@@YAXXZ
 // 0x89daa0 target: ??__FgStatic_89b900@@YAXXZ
@@ -3293,7 +3294,6 @@ CStatic_5f6f50::CStatic_5f6f50() {}
 // 0x89dae0 target: ??__Fg_c95d98@@YAXXZ
 CStatic_5f6f50 g_c95d98[40]; // 0xc95d98
 
-#include "Rgba_72f340.h"
 // the colour object's class has an empty dtor (atexit of a `ret`, 0x89dab0), which the shared CRGBA_72f340
 // does not declare: a derived placeholder gives the same code (unidiomatic, only to match)
 struct CRGBA_c90990 : CRGBA_72f340 {
@@ -3443,7 +3443,6 @@ unsigned int Func_5f48a0(unsigned int param_1, unsigned int param_2, int param_3
     return param_1;
 }
 
-#include <string.h>
 extern char* gMathDraft_944000;                                                // 0x944000
 unsigned int* MathBulkCall_821340(unsigned int*, unsigned int*, unsigned int); // 0x821340
 

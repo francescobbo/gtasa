@@ -3,11 +3,11 @@
 // One declaration per class, unified from the per-unit declarations of the bulk lifters
 // (tools/lowhang). Members are only what matched code proves; slot names: see the base headers.
 #include "Task.h"
-class CPed;
 #include "tasks/TaskPlaceholders.h"
 #include "Referenced.h"
 #include "Vector.h"
 #include "Timer.h"
+class CPed;
 
 class CTaskInteriorLieInBed : public CTaskSimple { // vtable 0x8bb53c
 public:

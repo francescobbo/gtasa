@@ -2,7 +2,6 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Ped.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -18,6 +17,9 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "PedIntelligence.h"
 #include "Event.h"
 #include <stdlib.h>
+#include <new>
+#include "BaseModelInfo.h"
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
 void Func_4680f0(int); // 0x4680f0
 
@@ -51,10 +53,6 @@ public:
     char field_429; // +0x429
 };
 
-#include "PointRoute.h"
-#include "PedIntelligence.h"
-#include <new>
-#include "BaseModelInfo.h"
 extern float g_8a2590;                                                         // 0x8a2590
 extern float g_8a1f38;                                                         // 0x8a1f38
 extern float g_8badf8;                                                         // 0x8badf8

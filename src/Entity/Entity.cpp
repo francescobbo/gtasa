@@ -10,11 +10,11 @@
 #include "AnimAssoc.h"
 #include "Directory.h"
 #include "PtrListDouble.h"
+#include <stdlib.h>
+#include "RwGlobals.h"
 void* Func_825120(int); // 0x825120
 
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
-#include <stdlib.h>
-#include "RwGlobals.h"
 extern CBaseModelInfo* gModelInfos_542[20000]; // 0xb12818
 bool IsGlassModel(void* entity);               // 0x46f6c0
 bool IsTrafficLight(int model);                // 0x4a3ae0

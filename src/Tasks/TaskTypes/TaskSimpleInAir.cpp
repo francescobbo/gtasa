@@ -3,9 +3,9 @@
 #include "Task.h"
 #include "Event.h"
 #include "Ped.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 
 extern int gTimeMs; // 0xc0fd74
 

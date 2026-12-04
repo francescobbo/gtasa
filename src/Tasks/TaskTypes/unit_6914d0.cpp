@@ -5,13 +5,18 @@
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
-extern float g_8a1e20; // 0x8a1e20 0.5
 #include "Ped.h"
-extern float g_8b1bd8_691; // 0x8b1bd8 1e8
-extern float g_8a1f80_691; // 0x8a1f80 10.0
 #include <new>
 #include <math.h>
 #include <stdlib.h>
+#include "Event.h"
+#include "Weapon.h"
+#include "TaskMgr.h"
+#include "PedIntelligence.h"
+#include "Vector2D.h"
+extern float g_8a1e20;                                // 0x8a1e20 0.5
+extern float g_8b1bd8_691;                            // 0x8b1bd8 1e8
+extern float g_8a1f80_691;                            // 0x8a1f80 10.0
 extern float gTimeStep;                               // 0xc0fd50 time step
 extern CIkMgr gIkMgr;                                 // 0xca21e0
 char* GetPad(int i);                                  // 0x550530 the pad (+0x10e: touched)
@@ -19,11 +24,6 @@ char* FindPlayerPed(int player);                      // 0x560ee0 the player's p
 float LimitAngle(float a);                            // 0x54ca40
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers; use `new X` once they declare their slots
-#include "Event.h"
-#include "Weapon.h"
-#include "TaskMgr.h"
-#include "PedIntelligence.h"
-#include "Vector2D.h"
 extern unsigned gTimeMs;     // 0xc0fd74
 char Func_4c5610(CEvent* e); // 0x4c5610 event types that are stored separately (temporary)
 struct CStandStillInit_691 {

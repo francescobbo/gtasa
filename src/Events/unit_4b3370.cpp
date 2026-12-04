@@ -18,6 +18,19 @@
 #include "events/EventHandler_4cd.h"
 #include "Task.h"
 #include "Matrix.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "PedIntelligence.h"
+#include "Vector2D.h"
+#include "StaticObjects.h"
+#include "MeleeCombo.h"
+#include "DamageCalc.h"
+#include "PedGroup.h"
+#include "PlayerInfo.h"
+#include "PlayerPed.h"
+#include "Pad.h"
+#include "Bike.h"
+#include "Automobile.h"
+#include "Wanted.h"
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
 extern CModelInfo* gModelInfos_4b3[20000]; // 0xb12818
 int Func_4b36b0();                         // 0x4b36b0
@@ -1954,9 +1967,6 @@ struct CVirt_4bb { // vtable slots only (never constructed here)
     virtual void s5();
     virtual bool s6(void* a, int b, void* c);
 };
-#include "PedIntelligence.h"
-#include "tasks/TaskSimpleClasses.h"
-#include "Vector2D.h"
 // Thiscall wrappers: the drafts pass the receiver first; these forward it as `this` (ecx).
 static inline char Func_5fbea0_4bb(void* ped) { return ((CPed*)ped)->IsAlive(); }                                        // 0x5fbea0
 static inline void* Func_6ad8f0_4bb(void* mgr, int type) { return ((CUnk_6ac4b8_2*)mgr)->FindTaskByType(type); }         // 0x6ad8f0
@@ -3059,7 +3069,6 @@ extern float g_915f00;            // 0x915f00
 // 0x899ad0 target: ??__Eg_b12808@@YAXXZ
 float g_b12808 = g_915f00 * 10.0; // 0xb12808
 
-#include "StaticObjects.h"
 // 0x4b3850
 CStatic_4b3850::CStatic_4b3850() {
     field_0 = 0;
@@ -3113,9 +3122,6 @@ CStatic_4b3b40::~CStatic_4b3b40() {
 }
 
 // ---- bulk pass 2 (functions in address order) ----
-#include "PedIntelligence.h"
-#include "MeleeCombo.h"
-#include "tasks/TaskSimpleClasses.h"
 
 // 0x4b34f0
 int CTaskSimpleFight::GetComboAnimGroup() {
@@ -3269,9 +3275,6 @@ CEventVehicleCollision::CEventVehicleCollision(short piece, float impulse, CRefe
         field_14->AddReference(&field_14);
 }
 
-#include "DamageCalc.h"
-#include "PedGroup.h"
-#include "PlayerInfo.h"
 extern float g_9158a8;             // 0x9158a8
 int Func_61e110(CPed* a, CPed* b); // 0x61e110 either respects / likes the other
 bool Func_54d7e0();                // 0x54d7e0 (the flag at 0xbffed8)
@@ -3467,7 +3470,6 @@ killed:
     ped->field_540 = 0.0f;
 }
 
-#include "PlayerPed.h"
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 
 // 0x4bdb30
@@ -3737,7 +3739,6 @@ CEventDeadPed::CEventDeadPed(CReferenced* ped, bool b, unsigned time) {
         field_14->AddReference(&field_14);
 }
 
-#include "tasks/TaskComplexClasses.h"
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                 // 0x60f970
 
@@ -3815,7 +3816,6 @@ bool CEventRevived::AffectsPed(void* p) {
     return !ped->IsAlive();
 }
 
-#include "Pad.h"
 bool Func_469de0();  // 0x469de0
 CPad* GetPad(int i); // 0x550530
 
@@ -3960,8 +3960,6 @@ CEventKnockOffBike* CEventKnockOffBike::Set_4bc6b0(const CEventKnockOffBike* e) 
     return this;
 }
 
-#include "Bike.h"
-#include "Automobile.h"
 float RandomFloat(float lo, float hi); // 0x41cc40
 
 // the knocked-off ped pushed by the vehicle's right (a) and at (b) axes
@@ -4383,8 +4381,6 @@ bool CEventVehicleHitAndRun::IsCriminalEvent() {
         return true;
     return false;
 }
-
-#include "Wanted.h"
 
 // 0x4ba200
 void CEventVehicleHitAndRun::ReportCriminalEvent(void* p) {

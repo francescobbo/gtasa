@@ -10,6 +10,10 @@
 #include <math.h>
 #include "Unk_56061a.h"
 #include "Interior.h"
+#include "Unk_5a74b0.h"
+#include "Task.h"
+#include "BaseModelInfo.h"
+#include "InteriorMgr.h"
 
 // Unit 0x5a74b0-0x5b0b80 (split from unit_56061a.cpp; start: medium objmap boundary).
 class CUnk_56061a;
@@ -78,8 +82,6 @@ float g_c3c780 = g_9433dc * 10.0; // 0xc3c780
 extern float g_9433f0;            // 0x9433f0
 // 0x89b4f0 target: ??__Eg_c40ee4@@YAXXZ
 float g_c40ee4 = g_9433f0 * 10.0; // 0xc40ee4
-
-#include "Unk_5a74b0.h"
 
 // 0x5a74b0 (draft: the random cell pick and spawn calls are Ghidra's reading; not matched yet)
 extern unsigned int gLastSpawnTime_c40edc;                                                      // 0xc40edc
@@ -236,8 +238,6 @@ void CUnk_5ae470::Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius) {
     }
 }
 
-#include "Task.h"
-#include "BaseModelInfo.h"
 struct CTaskMgr_5aef {
     CTask* Func_6ad8d0(); // 0x6ad8d0 first non-null primary task
 };
@@ -2748,8 +2748,6 @@ void CBranchBulkView_5a74b0::Func_5ac500() {
         }
     }
 }
-
-#include "InteriorMgr.h"
 
 class CNodeCall_5ac5b0 {
 public:

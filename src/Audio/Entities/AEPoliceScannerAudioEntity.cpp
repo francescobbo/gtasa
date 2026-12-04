@@ -17,6 +17,10 @@
 #include "Intel.h"
 #include "AEAudioEntity.h"
 #include "BaseModelInfo.h"
+#include "AESound.h"
+#include "Vehicle.h"
+#include "IntelView.h"
+#include "Weapon.h"
 // audio4S: what the ped says (event 0x34 only)
 // resets the scripted speech (the pain voice state): front-end event 0x30, timers, the 5 records
 // 0x4f1eb0
@@ -86,7 +90,6 @@ void CAEPoliceScannerAudioEntity::Reset() {
     Func_4f1eb0();
 }
 
-#include "AESound.h"
 // plays the next loaded report sound (state 3 -> 5, scanner state 7); none left: the intro / outro
 // events, and on the first call the records at 0xbf132c are taken (scanner state 2), else reset
 // 0x4f21f0
@@ -150,9 +153,6 @@ void CAEPoliceScannerAudioEntity::DisableScanner(char a0, int a1) {
 float g_bf1300 = g_938380 * 10.0; // 0xbf1300
 
 // ---- written in the bulk pass
-#include "Vehicle.h"
-#include "IntelView.h"
-#include "Weapon.h"
 
 // the ped weapon audio's events by the ped's current weapon (+0xa0 initialised, +0xa4 the ped)
 
@@ -391,8 +391,6 @@ void CAEPoliceScannerAudioEntity::Service() {
 }
 
 // units.txt row 0x4f2820-0x4f28bf: CAEPoliceScannerAudioEntity's sound callback.
-#include "AEAudioEntity.h"
-#include "AESound.h"
 
 // a report sound: ended (or near its end, unless sfx bank 0x25) the next one starts; a cut report fades
 // 0x4f2820

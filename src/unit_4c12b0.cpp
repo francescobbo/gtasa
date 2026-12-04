@@ -13,6 +13,18 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "events/EventHandler_4cd.h"
+#include "IkMgr.h"
+#include "PedIntelligence.h"
+#include "PedGroup.h"
+#include "TaskCtors.h"
+#include "Placeable.h"
+#include "Matrix.h"
+#include "Cam.h"
+#include "Speech.h"
+#include "DamageCalc.h"
+#include "Wanted.h"
+#include "PlayerData.h"
+#include "Weapon.h"
 extern int gTimeMs; // 0xc0fd74
 
 class CUnk_4c12b0 { // placeholder: class unknown (row 0x4c12b0)
@@ -548,12 +560,6 @@ void CEventHistory_4cd::ClearCurrent_4c1ca0() {
     current = 0;
 }
 
-#include "IkMgr.h"
-#include "PedIntelligence.h"
-#include "PedGroup.h"
-#include "TaskCtors.h"
-#include "Placeable.h"
-#include "Matrix.h"
 extern CIkMgr gIkMgr_4c1;            // 0xca21e0
 void* Func_60fa40(void* a, void* b); // 0x60fa40
 static CVector* Pos_4c1(CPlaceable* p) {
@@ -720,7 +726,6 @@ extern float g_9484d0_4c2;       // 0x9484d0
 extern float g_9484d4;           // 0x9484d4
 extern int g_8ba7a4;             // 0x8ba7a4 (999999)
 extern int g_8ba7a8;             // 0x8ba7a8
-#include "Cam.h"
 
 // a dead ped seen (CEventDeadPed: ped +0x14): players look at it, others react
 // 0x4c2520
@@ -834,7 +839,6 @@ void CEventHandler_4cd::Response_4c2aa0(CEvent* ev, CTask* active, CTask* simple
     }
 }
 
-#include "Speech.h"
 extern CSpeech g_c97e88; // 0xc97e88
 
 // a sexy vehicle (+0xc): noted, the ped stands still and looks at it
@@ -930,9 +934,6 @@ void CEventHandler_4cd::Response_4c30a0(CEvent* ev, CTask* active, CTask* simple
     field_24 = t;
 }
 
-#include "DamageCalc.h"
-#include <stdlib.h>
-#include <math.h>
 extern int gTimeMs; // 0xc0fd74
 
 // knocked off a bike / out of a vehicle (the event itself for type 8, else a knock-off event built
@@ -1269,7 +1270,6 @@ void CEventHandler_4cd::Response_4c43d0(CEvent* ev, CTask* active, CTask* simple
     field_24 = 0;
 }
 
-#include "Vehicle.h"
 extern float g_8a250c; // 0x8a250c (15)
 extern int g_8ba790;   // 0x8ba790
 extern int g_8ba794;   // 0x8ba794
@@ -1339,9 +1339,6 @@ void CEventHandler_4cd::Response_4c4440(CEvent* ev, CTask* active, CTask* simple
     }
     field_24 = t;
 }
-
-#include "Wanted.h"
-#include "PlayerData.h"
 
 // dragged out of the car (+0x10) the ped (+0x... in) sits in: leave it; a player gets wanted level 1
 // 0x4c4920
@@ -1622,8 +1619,6 @@ void CEventHandler_4cd::Response_4c5470(CEvent* ev, CTask* active, CTask* simple
         return;
     field_24 = t;
 }
-
-#include "Weapon.h"
 
 // true unless the other ped holds a weapon with info +0 zero and the ped's current one has not
 // (mission peds: always true); the event is unused

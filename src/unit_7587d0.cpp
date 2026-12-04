@@ -20,6 +20,9 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwGlobals.h"
+#include "Rgba_72f340.h"
+#include "Rect.h"
+#include "StaticObjects.h"
 
 // Unit 0x7587d0-0x760c90 (split from platform/unit_70a21d.cpp; start: low objmap boundary): script sounds, cull /
 // attribute / mirror zones and more; likely several objects.
@@ -504,8 +507,6 @@ __declspec(noinline) static float SphereDistObj_759db0(char* e, CVector* p) { re
 // 0x759ea0 target: ?SphereDistVeh_759ea0@@YAMPADPAUCVector@@@Z
 __declspec(noinline) static float SphereDistVeh_759ea0(char* e, CVector* p) { return SphereDist_75(e, p); }
 
-#include "Rgba_72f340.h"
-#include "Rect.h"
 extern CFxQuality gFx;                    // 0xb125e0
 extern char* gRwCamera;                   // 0xca3da8
 extern int gScreenW;                      // 0xca3db0
@@ -2582,7 +2583,6 @@ extern float g_94d6bc;            // 0x94d6bc
 // 0x89cec0 target: ??__Eg_d0d094@@YAXXZ
 float g_d0d094 = g_94d6bc * 10.0; // 0xd0d094
 
-#include "StaticObjects.h"
 // 0x7586c0
 CStatic_7586c0::CStatic_7586c0() {}
 // 0x89ce40 target: ??__Eg_d0bbb8@@YAXXZ

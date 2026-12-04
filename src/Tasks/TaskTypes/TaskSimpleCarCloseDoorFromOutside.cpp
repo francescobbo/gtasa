@@ -5,10 +5,9 @@
 #include "Vehicle.h"
 #include "VehicleAnimGroup.h"
 #include "tasks/TaskPlaceholders.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "tasks/TaskPlaceholders.h"
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarCloseDoorFromOutside::CTaskSimpleCarCloseDoorFromOutside for 0x66b500

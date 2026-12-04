@@ -11,6 +11,11 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "events/EventClasses.h"
+#include "PlayerPed.h"
+#include "tasks/TaskPlaceholders.h"
+#include "Event.h"
+#include "PedGroup.h"
+#include <math.h>
 
 int GetAnimBlockIndex(const char* name); // 0x4ddac0
 extern unsigned gTimeMs_6b2;             // 0xc0fd40 (previous frame time)
@@ -26,10 +31,6 @@ CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
 // 0x6b2410
 int CTaskSimplePlayerOnFoot::GetTaskType() { return 0; }
 
-#include "PlayerPed.h"
-#include "tasks/TaskPlaceholders.h"
-#include "Event.h"
-#include <math.h>
 extern float g_8a2444;         // 0x8a2444
 void Func_775fa0(int pedType); // 0x775fa0
 extern CCamera gCamera_6b2;    // 0xbfc448
@@ -201,15 +202,14 @@ bool Func_6269c0(CEntity* e);                                        // 0x6269c0
 bool Func_54d790();                                                  // 0x54d790
 void ReportCrime(int a, CEntity* b, CEntity* c);                     // 0x541920
 CVector* Func_5b3320_6b26(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
-#include "PedGroup.h"
-extern char g_bfc063;            // 0xbfc063
-extern char g_bfc468;            // 0xbfc468
-extern unsigned g_c0fd40_6b26;   // 0xc0fd40
-extern unsigned g_c0fd74_6b26;   // 0xc0fd74
-extern char g_949286;            // 0x949286
-extern unsigned char gActiveCam; // 0xbfc4a1 the active camera
-extern char g_bfc5c8_6b26[];     // 0xbfc5c8 the cameras (0x238 each): mode (short), +0x184 / +0x188 a direction
-extern float g_94d9b8;           // 0x94d9b8
+extern char g_bfc063;                                                // 0xbfc063
+extern char g_bfc468;                                                // 0xbfc468
+extern unsigned g_c0fd40_6b26;                                       // 0xc0fd40
+extern unsigned g_c0fd74_6b26;                                       // 0xc0fd74
+extern char g_949286;                                                // 0x949286
+extern unsigned char gActiveCam;                                     // 0xbfc4a1 the active camera
+extern char g_bfc5c8_6b26[];                                         // 0xbfc5c8 the cameras (0x238 each): mode (short), +0x184 / +0x188 a direction
+extern float g_94d9b8;                                               // 0x94d9b8
 struct CAnimGroup_6b26 {
     char* entry;
     char pad[0x10];

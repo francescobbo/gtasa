@@ -1,5 +1,9 @@
 #pragma once
 #include "DraftArg.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 static inline float DBitsF(unsigned int b) {
     union {
         unsigned int u;
@@ -97,10 +101,6 @@ unsigned Func_41cbe0();                                                         
 FILE* FileOpenWrite(const char*);                                                                              // 0x5488b0
 int FileClose(FILE*);                                                                                          // 0x548970
 // Auto-generated draft declarations for src/unit_516ff4.cpp
-#include <math.h>
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
 
 typedef int(__cdecl* GhidraCodeFn)(...);
 template <typename T>

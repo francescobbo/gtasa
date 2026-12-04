@@ -1,12 +1,12 @@
 #pragma once
 #include <stddef.h>
+#include "EventEditableResponse.h"
+#include "Referenced.h"
+#include "Vector.h"
 class CVehicle;
 // Event classes derived from CEvent / CEventEditableResponse (RTTI names; vtable addresses in comments).
 // One declaration per class, unified from the per-unit declarations of the bulk lifters
 // (tools/lowhang). Members are only what matched code proves; slot names: see the base headers.
-#include "EventEditableResponse.h"
-#include "Referenced.h"
-#include "Vector.h"
 class COwned;
 // Three floats copied as a unit (ctor arguments by reference); placeholder name.
 struct Vec3 {

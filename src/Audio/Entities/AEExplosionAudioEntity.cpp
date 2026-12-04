@@ -9,6 +9,8 @@
 #include "AESound.h"
 
 #define SEMITONES_3 1.18921f
+#include "Fx.h"
+#include <math.h>
 
 // fades a playing explosion sound out by 1 dB a frame (not below 0)
 // 0x4e7670
@@ -22,10 +24,6 @@ void CAEExplosionAudioEntity::UpdateParameters(CAESound* s, short playPos) {
     }
 }
 
-#include "AEAudioEntity.h"
-#include "AESound.h"
-#include "Fx.h"
-#include <math.h>
 // 0x4e76c0
 void CAEExplosionAudioEntity::AddAudioEvent_4e76c0(int ev, CVector* pos, float vol) {
     CVector left = {-1.0f, 0.0f, 0.0f};

@@ -4,15 +4,10 @@
 #include "TaskManager.h"
 #include "EventGroup.h"
 #include "Pad.h"
-class CUnk_70a21d;
 #include "Bike.h"
 #include "Automobile.h"
 #include "PlayerPed.h"
-void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0 first anim association with the flags
-void* NextAssocWithFlag(void* assoc, int flags);  // 0x4e0a00 next one
 #include "tasks/TaskSimpleClasses.h"
-extern float g_8a2478;               // 0x8a2478
-unsigned GetPedTypeBit(int pedType); // 0x6251d0
 #include "PedGroup.h"
 #include "Matrix.h"
 #include <math.h>
@@ -20,6 +15,12 @@ unsigned GetPedTypeBit(int pedType); // 0x6251d0
 #include "PedIntelligence.h"
 #include "events/EventClasses.h"
 #include "BaseModelInfo.h"
+#include "tasks/TaskPlaceholders.h"
+class CUnk_70a21d;
+void* FirstAssocWithFlag(void* clump, int flags);   // 0x4e09a0 first anim association with the flags
+void* NextAssocWithFlag(void* assoc, int flags);    // 0x4e0a00 next one
+extern float g_8a2478;                              // 0x8a2478
+unsigned GetPedTypeBit(int pedType);                // 0x6251d0
 struct CUnk_468750 {                                // a 0x30-byte local of 0x6776b0
     static bool __stdcall Func_468750(CVehicle* v); // 0x468750
     char b[0x30];
@@ -613,7 +614,6 @@ void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering) {
     }
 }
 
-#include "tasks/TaskPlaceholders.h"
 class SUnk_cb9470;
 // every anim with flag 0x1000 blended out at once, the ped's idle (group +0x4d4, anim 3) blended in
 // 0x675dc0
