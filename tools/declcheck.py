@@ -278,11 +278,13 @@ def where(name, addr, locs, srcs, skip=None, definition=False):
 
 def matched_ranges(objs, info, orig):
     """{(obj, section, start, end)}, {address} of annotated functions that match byte-for-byte."""
-    out, addrs, obj_of = set(), set(), dict(objs)
+    out, addrs, obj_of, parsed = set(), set(), dict(objs), {}
     for addr, src, target, prefix in build.annotations():
         obj = obj_of.get(src)
         if obj:
-            got = match.extract(addr, match.coff(info[obj][0]), target, prefix, orig.data)
+            if obj not in parsed:  # once per object, not once per function
+                parsed[obj] = match.coff(info[obj][0])
+            got = match.extract(addr, parsed[obj], target, prefix, orig.data)
             if not isinstance(got, str) and got[0] == got[1]:
                 out.add((obj, got[3]["sec"], got[3]["value"], got[3]["value"] + len(got[0])))
                 addrs.add(addr)

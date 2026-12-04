@@ -629,12 +629,15 @@ def our_functions(objs, info):
 def reloc_targets(objs, info, orig):
     """name -> {original addresses} from relocations inside our functions that match byte-for-byte."""
     seen = collections.defaultdict(set)
+    obj_of, coffs = dict(objs), {}
     for addr, src, target, prefix in annotations():
-        obj = dict(objs).get(src)
+        obj = obj_of.get(src)
         if not obj:
             continue
         data, secs, syms = info[obj]
-        parsed = match.coff(data)
+        if obj not in coffs:  # once per object, not once per function
+            coffs[obj] = match.coff(data)
+        parsed = coffs[obj]
         got = match.extract(addr, parsed, target, prefix, orig.data)
         if isinstance(got, str):
             continue

@@ -194,10 +194,11 @@ def main():
         file_lo[src] = min(addr, file_lo.get(src, addr))
         if src not in objmap:
             continue
-        if src not in infos:
-            infos[src] = build.obj_info(objmap[src])
-        data, secs, syms = infos[src]
-        got = match.extract(addr, match.coff(data), tgt, prefix, exe)
+        if src not in infos:  # (+ the parsed object: once per object, not once per function)
+            oi = tuple(build.obj_info(objmap[src]))
+            infos[src] = oi + (match.coff(oi[0]),)
+        data, secs, syms, parsed = infos[src]
+        got = match.extract(addr, parsed, tgt, prefix, exe)
         if isinstance(got, str):
             continue
         mine, theirs, _, fn = got

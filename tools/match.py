@@ -16,6 +16,12 @@ import difflib, os, re, struct, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE = os.path.expanduser(os.environ.get("GTA_EXE", "~/Projects/gta-sa/gta-sa.exe"))
+# The tools parse GNU objdump output. On macOS `objdump` is LLVM's (other format, no `-b binary`): put
+# Homebrew's keg-only binutils first on PATH for this process and every tool that imports this module.
+for _d in ("/opt/homebrew/opt/binutils/bin", "/usr/local/opt/binutils/bin"):
+    if sys.platform == "darwin" and os.path.exists(os.path.join(_d, "objdump")):
+        os.environ["PATH"] = _d + os.pathsep + os.environ.get("PATH", "")
+        break
 DEFAULT_FLAGS = "/nologo /c /O2 /Oy- /Gy /EHsc /GS-"
 SRC_DIRS = [os.path.join(ROOT, "src"), os.path.join(ROOT, "third_party")]
 # extra flags per third_party library (see its GTA.md)
@@ -293,6 +299,12 @@ def main():
         ok, line = compare(*hit[0], flags, exe, verbose=True)
         print(line)
         sys.exit(0 if ok else 1)
+    # Compile every unit first, in parallel (a compile is mostly Wine process start; MATCH_JOBS=1 = serial).
+    jobs = int(os.environ.get("MATCH_JOBS", os.cpu_count() or 1))
+    if jobs > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(jobs) as pool:
+            list(pool.map(lambda s: compile_unit(s, flags), sorted({x[1] for x in found})))
     n_ok = 0
     for x in found:
         ok, line = compare(*x, flags, exe, verbose=False)
