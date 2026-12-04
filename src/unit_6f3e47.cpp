@@ -2286,7 +2286,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, float
 float CUnk_6f6de0::Func_6f6de0(float* v) {
     CUnk_6f6de0* o = (CUnk_6f6de0*)((char*)this);
     if (!(g_cac928 & 1)) g_cac928 |= 1;
-    g_cac924 = (float)(fabs(v[2] - *(float*)(((char*)o) + 0x84)) - (1.0 - gBranchDraft_94a6f0));
+    g_cac924 = (float)(fabs(v[2] - o->field_84) - (1.0 - gBranchDraft_94a6f0));
     float f8 = g_cac924;
     if (f8 < 0.0f) return 0.0f;
     if (((char*)o)[0xba] != 0) {
@@ -2294,26 +2294,26 @@ float CUnk_6f6de0::Func_6f6de0(float* v) {
         g_cac924 = g_cac924 * g_cac924;
         f8 = g_cac924;
     }
-    *(float*)(((char*)o) + 0xbc) = *(float*)(((char*)o) + 0xbc) + f8;
-    g_cac920 = (*(float*)(((char*)o) + 0x84) + v[2]) * (float)gBranchDraft_8a1dd0 * *(float*)(((char*)o) + 0xb0);
-    g_cac918 = *(float*)(((char*)o) + 0xa8) * v[0];
-    g_cac91c = *(float*)(((char*)o) + 0xac) * v[1];
+    o->field_bc = o->field_bc + f8;
+    g_cac920 = (o->field_84 + v[2]) * (float)gBranchDraft_8a1dd0 * o->field_b0;
+    g_cac918 = o->field_a8 * v[0];
+    g_cac91c = o->field_ac * v[1];
     if (((char*)o)[0xb8] != 0) {
         float s = (float)g_8a1df8;
         g_cac918 *= s;
         g_cac91c *= s;
         g_cac920 *= s;
     }
-    g_cac914 = 1.0f / *(float*)(((char*)o) + 0x88);
+    g_cac914 = 1.0f / o->field_88;
     g_cac910 = 1.0f - g_cac914;
-    float a = g_cac910 * *(float*)(((char*)o) + 0xc0);
-    float b = *(float*)(((char*)o) + 0xc4) * g_cac910;
-    float c = g_cac910 * *(float*)(((char*)o) + 0xc8);
+    float a = g_cac910 * o->field_c0;
+    float b = o->field_c4 * g_cac910;
+    float c = g_cac910 * o->field_c8;
     ((char*)o)[0x98] = 1;
-    *(float*)(((char*)o) + 0xc0) = a + f8 * (g_cac914 * g_cac918);
-    *(float*)(((char*)o) + 0xc4) = b + f8 * (g_cac914 * g_cac91c);
-    *(float*)(((char*)o) + 0xc8) = c + f8 * (g_cac914 * g_cac920);
-    *(float*)(((char*)o) + 0x88) = *(float*)(((char*)o) + 0x88) + 1.0f;
+    o->field_c0 = a + f8 * (g_cac914 * g_cac918);
+    o->field_c4 = b + f8 * (g_cac914 * g_cac91c);
+    o->field_c8 = c + f8 * (g_cac914 * g_cac920);
+    o->field_88 = o->field_88 + 1.0f;
     return f8;
 }
 

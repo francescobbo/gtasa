@@ -1,8 +1,1 @@
-# functions the named-field rewrite lowers (./match percent dropped when rewritten; found by the gate, restored by hand)
-Func_51be80   # 18.5 -> 17.6
-Func_520960   # 21.1 -> 20.6
-Func_520e50   # 14.4 -> 14.3
-Func_712740   # 13.5 -> 13.4
-Func_71cd90   # 38.2 -> 35.2
-Func_622610   # 26.0 -> 25.9 (the synthesised placeholder layout of task C)
-Func_6f6de0   # 43.8 -> 42.1
+# functions the named-field rewrite lowers (./match percent dropped; restored by hand). Empty: all seven were applied in the Task D2 prelude commit, accepting their draft score drops.

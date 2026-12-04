@@ -9348,27 +9348,27 @@ LAB_0051be3e:
   int local_8;
   
   uVar7 = gDraft__DAT_008adc28;
-  if (*(char *)(param_1 + 10) != '\0') {
+  if (this->pad_5[5] != '\0') {
     local_14 = (float)gDraft__DAT_008adc2c;
-    *(unsigned int *)(param_1 + 0x19c) = gDraft__DAT_008adc2c;
+    (*(unsigned int*)&this->field_19c) = gDraft__DAT_008adc2c;
     local_c = (float)gDraft__DAT_008a1bc4;
     local_10 = (float)uVar7;
-    *(unsigned int *)(param_1 + 0x1a0) = uVar7;
+    (*(unsigned int*)&this->field_1a0) = uVar7;
     *_to_fptr(param_1 + 0x1a4) = local_c;
-    if (*(int *)(param_1 + 0x21c) != 0) {
-      ((CEntity*)(*(int*)((param_1 + 0x21c))))->CleanUpOldReference((void**)((void*)(DRAFT_LOST_ARG(0x51bed7))));
+    if ((*(int*)&this->m_target) != 0) {
+      ((CEntity*)((*(int*)&this->m_target)))->CleanUpOldReference((void**)((void*)(DRAFT_LOST_ARG(0x51bed7))));
     }
-    *(int *)(param_1 + 0x21c) = 0;
+    (*(int*)&this->m_target) = 0;
   }
   uVar7 = gDraft__DAT_008a1e10;
-  *(unsigned char *)(param_1 + 10) = 0;
+  (*(unsigned char*)&this->pad_5[5]) = 0;
   DraftCall_008229e0(gDraft_DAT_00ca3da8,*(float*)&uVar7); // the draft's raw float bits
   *_to_fptr(param_1 + 0xb4) = gDraft__DAT_008a1ff0;
   psVar8 = (short *)DraftCall_00550530(1);
   sVar4 = *psVar8;
   iVar9 = (intptr_t)(GetPad(1));
   local_8 = (int)sVar4;
-  iVar11 = *(int *)(param_1 + 0x21c);
+  iVar11 = (*(int*)&this->m_target);
   *_to_fptr(param_1 + 0xac) =
        ((float)(int)*(short *)(iVar9 + 2) * (float)gDraft__DAT_008adc20) / (float)gDraft__DAT_008a1d38 +
        *_to_fptr(param_1 + 0xac);
@@ -9391,7 +9391,7 @@ LAB_0051be3e:
     local_c = pfVar10[2];
   }
   if ((float)gDraft__DAT_008adb28 < *_to_fptr(param_1 + 0xac)) {
-    *(unsigned int *)(param_1 + 0xac) = gDraft__DAT_008adc08;
+    (*(unsigned int*)&this->pad_a0[12]) = gDraft__DAT_008adc08;
   }
   if ((float)gDraft__DAT_008adc00 <= *_to_fptr(param_1 + 0xac)) {
     iVar11 = DraftCall_00550530(1);
@@ -9408,7 +9408,7 @@ LAB_0051be3e:
     }
   }
   else {
-    *(unsigned int *)(param_1 + 0xac) = gDraft__DAT_008adbfc;
+    (*(unsigned int*)&this->pad_a0[12]) = gDraft__DAT_008adbfc;
   }
   if (gDraft__DAT_00bfd35c <= gDraft__DAT_008a1ff0) {
     if (gDraft__DAT_00bfd35c < gDraft__DAT_008adbf8) {
@@ -9434,15 +9434,15 @@ LAB_0051c075:
   *_to_fptr(param_1 + 0x1a0) = *_to_fptr(param_1 + 0x1a0) + local_1c;
   *_to_fptr(param_1 + 0x1a4) = *_to_fptr(param_1 + 0x1a4) + local_18;
   if (*_to_fptr(param_1 + 0x1a4) < (float)gDraft__DAT_008adbf0) {
-    *(unsigned int *)(param_1 + 0x1a4) = gDraft__DAT_008adbe8;
+    (*(unsigned int*)&this->pad_1a4[0]) = gDraft__DAT_008adbe8;
   }
   iVar11 = DraftCall_00550530(1);
   if ((*(short *)(iVar11 + 0xe) != 0) && (*(short *)(iVar11 + 0x3e) == 0)) {
     iVar11 = (intptr_t)(FindPlayerVehicle_560da0(0xffffffff, 0));
     if (iVar11 == 0) {
       local_28 = *pfVar10;
-      local_24 = *(unsigned int *)(param_1 + 0x1a0);
-      local_8 = *(int *)(param_1 + 0x1a4);
+      local_24 = (*(unsigned int*)&this->field_1a0);
+      local_8 = (*(int*)&this->pad_1a4[0]);
       iVar11 = (&gDraft_DAT_00c100d0)[(unsigned int)gDraft_DAT_00c100bc * 100];
       if (*(int *)(iVar11 + 0x14) == 0) {
         *_to_fptr(iVar11 + 4) = local_28;
@@ -9458,7 +9458,7 @@ LAB_0051c075:
     else {
       piVar12 = (int *)(intptr_t)(FindPlayerVehicle_560da0(0xffffffff, 0));
       (*(GhidraCodeFn *)(*piVar12 + 0x38))
-                (*pfVar10,*(unsigned int *)(param_1 + 0x1a0),*(unsigned int *)(param_1 + 0x1a4),0);
+                (*pfVar10,(*(unsigned int*)&this->field_1a0),(*(unsigned int*)&this->pad_1a4[0]),0);
     }
   }
   fVar6 = (float)gDraft__DAT_008a1d38;
@@ -11792,7 +11792,7 @@ LAB_00520945:
   float local_c;
   int local_8;
 
-  *(float *)(param_1 + 0xb4) = gDraft__DAT_008a1d40;
+  (*(float*)&this->pad_a0[20]) = gDraft__DAT_008a1d40;
   iVar8 = *(int *)(gDraft_DAT_00c100d0 + 0x58c);
   local_8 = iVar8;
   if (iVar8 == 0) {
@@ -11859,7 +11859,7 @@ LAB_00520a85:
   fVar7 = (float)fVar17;
   fVar17 = cos(gDraft__DAT_0093f400);
   fVar11 = -(float)fVar17;
-  *(unsigned int *)(param_1 + 400) = 0;
+  (*(unsigned int*)&this->pad_c4[204]) = 0;
   *_to_fptr(param_1 + 0x194) = fVar7;
   fVar13 = (float)gDraft__DAT_008a1dd8;
   *_to_fptr(param_1 + 0x198) = fVar11;
@@ -11872,7 +11872,7 @@ LAB_00520a85:
   *_to_fptr(param_1 + 0x14c) = fVar2;
   *_to_fptr(param_1 + 0x1a4) = fVar1;
   *_to_fptr(param_1 + 0x150) = fVar1;
-  *(unsigned int *)(param_1 + 0x1b4) = 0;
+  (*(unsigned int*)&this->pad_1a4[16]) = 0;
   *_to_fptr(param_1 + 0x1b8) = -fVar11;
   *_to_fptr(param_1 + 0x1bc) = fVar7;
   return;
@@ -11997,9 +11997,9 @@ LAB_00520a85:
   local_30 = 0.0;
   local_2c = 0.0;
   local_28 = 0.0;
-  *(unsigned int *)(param_1 + 0x8fc) = 0;
-  *(unsigned int *)(param_1 + 0x900) = 0;
-  *(unsigned int *)(param_1 + 0x904) = 0;
+  (*(unsigned int*)&this->pad_81c[224]) = 0;
+  (*(unsigned int*)&this->pad_81c[228]) = 0;
+  (*(unsigned int*)&this->pad_81c[232]) = 0;
   local_14 = (double)(local_3c * local_3c + local_38 * local_38);
   fVar5 = (double)__CIsqrt();
   local_20 = (double)CONCAT44((float)fVar5,_to_flt(local_20));
@@ -12034,7 +12034,7 @@ LAB_00520a85:
   local_20 = (double)CONCAT44(fVar7 - local_34,fVar1 - local_38);
   param_4[2] = fVar7 - local_34;
   ((CVector*)(&local_30))->Normalise();
-  gDraft_DAT_00c100b0 = *(unsigned int *)(param_1 + 0x958);
+  gDraft_DAT_00c100b0 = (*(unsigned int*)&this->field_958);
   local_c = 0;
   cVar2 = (int)(ProcessLineOfSight((CVector*)(param_3), (CVector*)(param_4), (void*)(&local_74), (CEntity**)(&local_c), 1, 0, 0, 1, 0, 0, 1, 0));
   if (cVar2 != '\0') {
@@ -12122,7 +12122,7 @@ LAB_00520a85:
     (*(unsigned int*)((char*)&(local_14) + 0)) = -_to_flt(local_14);
     (*(unsigned int*)((char*)&(local_14) + 4)) = -(*(unsigned int*)((char*)&(local_14) + 4));
   }
-  iVar3 = *(int *)(param_1 + 0x958);
+  iVar3 = (*(int*)&this->field_958);
   local_24 = -(fVar1 * local_3c);
   (*(unsigned int*)((char*)&(local_20) + 0)) = -(local_38 * fVar1);
   (*(unsigned int*)((char*)&(local_20) + 4)) = -(local_34 * fVar1);
@@ -12144,12 +12144,12 @@ LAB_00520a85:
   iVar3 = *(int *)(iVar3 + 0x14);
   if (0.0 <= (*(unsigned int*)((char*)&(local_14) + 4)) * *_to_fptr(iVar3 + 0x18) +
              *_to_fptr(iVar3 + 0x14) * _to_flt(local_14) + *_to_fptr(iVar3 + 0x10) * local_18) {
-    iVar3 = (intptr_t)(((CPlaceable*)(*(int*)(param_1 + 0x958)))->GetMatrix());
+    iVar3 = (intptr_t)(((CPlaceable*)((*(int*)&this->field_958)))->GetMatrix());
     if (gDraft__DAT_008a1e20 <
         *_to_fptr(iVar3 + 0x18) * (*(unsigned int*)((char*)&(local_14) + 4)) +
         *_to_fptr(iVar3 + 0x10) * local_18 + *_to_fptr(iVar3 + 0x14) * _to_flt(local_14)) {
       if (0.0 < *_to_fptr(param_1 + 0x164)) {
-        *(unsigned int *)(param_1 + 0x164) = 0;
+        (*(unsigned int*)&this->pad_5a[266]) = 0;
       }
       fVar1 = *_to_fptr(param_1 + 0x164) - gDraft__DAT_00c0fd50;
       goto LAB_0052163d;
@@ -12160,16 +12160,16 @@ LAB_00520a85:
       fVar1 = *_to_fptr(param_1 + 0x164) + gDraft__DAT_00c0fd50;
     }
     else {
-      *(unsigned int *)(param_1 + 0x164) = 0;
+      (*(unsigned int*)&this->pad_5a[266]) = 0;
       fVar1 = *_to_fptr(param_1 + 0x164) + gDraft__DAT_00c0fd50;
     }
 LAB_0052163d:
     *_to_fptr(param_1 + 0x164) = fVar1;
   }
-  if (*(short *)(param_1 + 0x168) == 0) {
-    iVar3 = *(int *)(*(int *)(param_1 + 0x958) + 0x14);
+  if ((*(short*)&this->pad_5a[270]) == 0) {
+    iVar3 = *(int *)((*(int*)&this->field_958) + 0x14);
     if (iVar3 == 0) {
-      pfVar4 = _to_fptr(*(int *)(param_1 + 0x958) + 4);
+      pfVar4 = _to_fptr((*(int*)&this->field_958) + 4);
     }
     else {
       pfVar4 = _to_fptr(iVar3 + 0x30);
@@ -12179,10 +12179,10 @@ LAB_0052163d:
     local_48 = *pfVar4 - *param_4;
     iVar3 = (intptr_t)(CrossProduct_5b3220((CVector*)(&local_24), (const CVector*)(&local_48), (const CVector*)(&local_18)));
     if (*_to_fptr(iVar3 + 8) <= 0.0) {
-      *(unsigned short *)(param_1 + 0x168) = 1;
+      (*(unsigned short*)&this->pad_5a[270]) = 1;
     }
     else {
-      *(unsigned short *)(param_1 + 0x168) = 0xffff;
+      (*(unsigned short*)&this->pad_5a[270]) = 0xffff;
     }
   }
 LAB_005216c9:
@@ -12193,7 +12193,7 @@ LAB_005216c9:
   fVar7 = gDraft__DAT_00bfc074 * *_to_fptr(param_1 + 0x904);
   *_to_fptr(param_1 + 0x8fc) = gDraft__DAT_00bfc074 * *_to_fptr(param_1 + 0x8fc);
   *_to_fptr(param_1 + 0x900) = fVar1;
-  *(unsigned char *)(param_1 + 0x2d) = 1;
+  (*(unsigned char*)&this->pad_2b[2]) = 1;
   *_to_fptr(param_1 + 0x904) = fVar7;
   return;
 

@@ -9489,13 +9489,13 @@ void CVehicle::Func_71cd90(char param_2) {
     param_2 = 0x5f;
   }
   iVar5 = param_2;
-  for (iVar6 = -1; iVar6 < (int)(unsigned int)*(unsigned char *)(param_1 + 0x488); iVar6++) {
-    if (((iVar6 != -1) || (*(int *)(param_1 + 0x460) == 0)) || (*(int *)(param_1 + 0x460) != iVar2))
+  for (iVar6 = -1; iVar6 < (int)(unsigned int)this->m_nMaxPassengers; iVar6++) {
+    if (((iVar6 != -1) || ((*(int*)&this->m_driver) == 0)) || ((*(int*)&this->m_driver) != iVar2))
     {
       if ((&gDraft_70ad60_DAT_0095c8b0)[iVar5 * 0x14] == '\x01') {
         uVar3 = (uintptr_t)AddPed(5, iVar5, ((CPlaceable*)param_1)->GetPosition(), false);
         if (iVar6 == -1) {
-          if (*(unsigned int **)(param_1 + 0x460) != (unsigned int *)0x0) {
+          if ((*(unsigned int **)&this->m_driver) != (unsigned int *)0x0) {
             DRAFT_VCALL(DraftVfn1_70ad60, (int)(intptr_t)this->m_driver, 0)((void *)(int)(intptr_t)this->m_driver, 1);
           }
           Func_676970((CPed*)(uVar3), (CVehicle*)(param_1), 0, 1);

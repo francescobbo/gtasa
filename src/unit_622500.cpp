@@ -104,26 +104,26 @@ void CIntelSub_622::Func_622610(CPed* ped) {
         return;
     CTask* t = (CTask*)((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad8d0();
     if (t && t->GetTaskType() == 0xe9) {
-        *(unsigned*)(((char*)b) + 4) = g_c0fd74_622;
-        *(int*)(((char*)b) + 8) = 3000;
+        b->field_4 = g_c0fd74_622;
+        b->field_8 = 3000;
         ((char*)b)[0xc] = 1;
         return;
     }
     if (!((char*)b)[0xc]) {
-        *(unsigned*)(((char*)b) + 4) = g_c0fd74_622;
-        *(int*)(((char*)b) + 8) = 1500;
+        b->field_4 = g_c0fd74_622;
+        b->field_8 = 1500;
         ((char*)b)[0xc] = 1;
         if (!((char*)b)[0xc])
             return;
     }
     if (((char*)b)[0xd]) {
-        *(unsigned*)(((char*)b) + 4) = g_c0fd74_622;
+        b->field_4 = g_c0fd74_622;
         ((char*)b)[0xd] = 0;
     }
-    if ((unsigned)(*(int*)(((char*)b) + 8) + *(int*)(((char*)b) + 4)) > g_c0fd74_622)
+    if ((unsigned)(b->field_8 + (*(int*)&b->field_4)) > g_c0fd74_622)
         return;
-    *(unsigned*)(((char*)b) + 4) = g_c0fd74_622;
-    *(int*)(((char*)b) + 8) = 1500;
+    b->field_4 = g_c0fd74_622;
+    b->field_8 = 1500;
     ((char*)b)[0xc] = 1;
     Init_61c1d0();
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -164,7 +164,7 @@ void CIntelSub_622::Func_622610(CPed* ped) {
     char* fx = 0;
     CEntity* e = 0;
     FindBest_61c410(&fx, &e);
-    if (!fx || (fx == *(char**)(((char*)b) + 0x10) && e == *(CEntity**)(((char*)b) + 0x14)))
+    if (!fx || (fx == b->field_10 && e == b->field_14))
         return;
     if (fx[0x34] == 7) {
         if (GetAttractorPed_61fac0(fx) != (char*)ped)
@@ -172,15 +172,15 @@ void CIntelSub_622::Func_622610(CPed* ped) {
         CEventAttractor ev(fx, (CReferenced*)e, 0);
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4; // a CEventScriptedAttractor (vtable stored over the base's)
         if (((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
-            *(CEntity**)(((char*)b) + 0x14) = e;
-            *(char**)(((char*)b) + 0x10) = fx;
+            b->field_14 = e;
+            b->field_10 = fx;
         }
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4;
     } else {
         CEventAttractor ev(fx, (CReferenced*)e, 0);
         if (((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
-            *(CEntity**)(((char*)b) + 0x14) = e;
-            *(char**)(((char*)b) + 0x10) = fx;
+            b->field_14 = e;
+            b->field_10 = fx;
         }
     }
 }

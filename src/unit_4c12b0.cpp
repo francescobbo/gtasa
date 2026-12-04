@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Intel.h"
+#include "Vehicle.h"
 #include "TaskMgr.h"
 #include "EventGroup.h"
 #include "Task.h"
@@ -1088,7 +1089,7 @@ void CEventHandler_4cd::Response_4c3990(CEvent* ev, CTask* active, CTask* simple
     me->m_physicalFlags |= 0x20000000;
     me->field_540 = 0.0f;
     CVehicle* veh = (CVehicle*)((char*)me->field_58c);
-    if ((me->field_46c & 0x100) && ((char*)veh) && (*(int*)(((char*)veh) + 0x590) == 9 || *(int*)(((char*)veh) + 0x594) == 2)) {
+    if ((me->field_46c & 0x100) && ((char*)veh) && (veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)) {
         Response_4c3110(ev, active, simplest);
         return;
     }
