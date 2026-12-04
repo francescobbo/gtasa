@@ -158,7 +158,7 @@ void CPed::Func_603eb0(unsigned int param_2) {
 // 0x604310
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CPed::DetachFromEntity() {
-    int param_1 = (intptr_t)this;
+    CPed* param_1 = (CPed*)(intptr_t)((intptr_t)this);
     int iVar1;
     float fVar2;
     float fVar3;
@@ -181,18 +181,18 @@ void CPed::DetachFromEntity() {
     }
     if (this->m_pedState != 0x37) {
       BranchBulkCall_4de870((void *)(this->m_rwObject), (int)(this->m_animGroup), (int)(3), (float)(gBranchDraft_8b6e88));
-      *(unsigned int *)(param_1 + 0x1c) = *(unsigned int *)(param_1 + 0x1c) | 1;
+      *(unsigned int *)(((int)(intptr_t)param_1) + 0x1c) = *(unsigned int *)(((int)(intptr_t)param_1) + 0x1c) | 1;
       if (this->field_70c != 0x37) {
-        *(unsigned int *)(param_1 + 0x5a8 + this->m_currentWeaponSlot * 0x1c) = 0;
-        *(unsigned int *)(param_1 + 0x5ac + this->m_currentWeaponSlot * 0x1c) = 0;
+        *(unsigned int *)(((int)(intptr_t)param_1) + 0x5a8 + this->m_currentWeaponSlot * 0x1c) = 0;
+        *(unsigned int *)(((int)(intptr_t)param_1) + 0x5ac + this->m_currentWeaponSlot * 0x1c) = 0;
         pvVar4 = BranchBulkCall_7771e0((int)(this->field_70c), (char)('\x01'));
-        ((CBranchBulkCall_6025c0*)((void *)param_1))->Call((int)(*(int *)((intptr_t)pvVar4 + 0x14)));
-        *(unsigned int *)(param_1 + 0x5ac + this->m_currentWeaponSlot * 0x1c) =
+        ((CBranchBulkCall_6025c0*)((void *)((int)(intptr_t)param_1)))->Call((int)(*(int *)((intptr_t)pvVar4 + 0x14)));
+        *(unsigned int *)(((int)(intptr_t)param_1) + 0x5ac + this->m_currentWeaponSlot * 0x1c) =
              (*(unsigned int*)&this->field_784);
         (*(unsigned int*)&this->field_70c) = 0x37;
       }
       if ((this->m_pedType == 0) || (this->m_pedType == 1)) {
-        ((CBranchBulkCall_626880*)((void *)param_1))->Call();
+        ((CBranchBulkCall_626880*)((void *)((int)(intptr_t)param_1)))->Call();
       }
     }
     return;

@@ -3023,8 +3023,8 @@ void Func_582bd0(CEntity* e) {
     if (m == gMI_93fdd0 || m == gMI_93fde8 || m == gMI_93fdec || m == gMI_93fdf0 || m == gMI_93fdf4 || m == gMI_93fdf8 || m == gMI_93fdfc || m == gMI_93fe00 || m == gMI_93fe04 || m == gMI_93fe08 || m == gMI_93fe0c || m == gMI_93fe10 || m == gMI_93fe14 || m == gMI_93fe18 || m == gMI_93fe1c || m == gMI_93fe84 || m == gMI_93fe94 || m == gMI_93fdd4 || m == gMI_93fea8 || m == gMI_93feb0 || m == gMI_93fea0)
         goto ground;
     {
-        char* mi = gModelInfos_57e[m];
-        if (((CAtomicModelInfo*)mi)->Func_4224b0())
+        CAtomicModelInfo* mi = (CAtomicModelInfo*)(gModelInfos_57e[m]);
+        if (((CAtomicModelInfo*)((char*)mi))->Func_4224b0())
             goto ground;
         if (m != gMI_93fda0 && m != gMI_93fda4 && m != gMI_93fda8 && m != gMI_93fd84 && m != gMI_93fd88 && m != gMI_93fd8c && m != gMI_93fd90 && m != gMI_93fd94 && m != gMI_93fd98 && m != gMI_93fe9c && m != gMI_93fdb0 && m != gMI_93fdb4)
             goto done;
@@ -3032,7 +3032,7 @@ void Func_582bd0(CEntity* e) {
         if (2.0 > hh)
             hh = 2.0f;
         CVector c = *Pos_57e(e);
-        short* cd = *(short**)(*(char**)(mi + 0x14) + 0x2c); // the col data
+        short* cd = *(short**)((*(char **)&mi->m_pColModel) + 0x2c); // the col data
         if (!cd)
             goto done;
         if (cd[1] == 1) {

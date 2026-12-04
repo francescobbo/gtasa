@@ -1502,22 +1502,22 @@ bool Func_469de0();      // 0x469de0
 // 0x4cab70
 void CEventHandler_4cd::Response_4cab70(CEvent* ev, CTask* active, CTask* simplest) {
     CEventPedEnteredMyVehicle* e = (CEventPedEnteredMyVehicle*)ev;
-    char* veh = (char*)e->field_18;
-    if (!veh)
+    CReferenced* veh = (CReferenced*)((char*)e->field_18);
+    if (!((char*)veh))
         return;
     char* other = (char*)e->field_14;
     if (!other || !(*(unsigned*)(ped + 0x46c) & 0x100))
         return;
     (*(CVehicle**)(ped + 0x58c))->Func_70bcd0((CPed*)ped);
     CTask* t;
-    if (*(unsigned char*)(*(char**)(veh + 0x384) + 0xde) == 0xf) {
+    if (*(unsigned char*)((*(char **)&veh->pad_11[883]) + 0xde) == 0xf) {
         t = (CTask*)CTask::operator new(0x40);
         if (t)
             ((CTaskComplexSmartFleeEntity*)t)->Ctor_6842c0(other, false, g_9484d0_4ca, g_8ba7a4, g_8ba7a8, g_9484d4);
         field_24 = t;
         return;
     }
-    g_c97e88.Func_61e970(0x14, veh);
+    g_c97e88.Func_61e970(0x14, ((char*)veh));
     int door = e->field_1c;
     int delay = RandomInt_4ca0(300, 600);
     switch (e->field_e) {
@@ -1527,7 +1527,7 @@ void CEventHandler_4cd::Response_4cab70(CEvent* ev, CTask* active, CTask* simple
     case 0x2c0:
         t = (CTask*)CTask::operator new(0x34);
         if (t)
-            ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0(veh, door, delay, 0, 1);
+            ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0(((char*)veh), door, delay, 0, 1);
         field_24 = t;
         return;
     case 1000:
@@ -1541,7 +1541,7 @@ void CEventHandler_4cd::Response_4cab70(CEvent* ev, CTask* active, CTask* simple
     case 0x2c3:
         t = (CTask*)CTask::operator new(0x1c);
         if (t)
-            ((CTaskComplexLeaveCarAndWander*)t)->Ctor_65f5e0(veh, door, delay, 0);
+            ((CTaskComplexLeaveCarAndWander*)t)->Ctor_65f5e0(((char*)veh), door, delay, 0);
         field_24 = t;
         return;
     case 0x2c4:
@@ -1549,13 +1549,13 @@ void CEventHandler_4cd::Response_4cab70(CEvent* ev, CTask* active, CTask* simple
             goto leave;
         t = (CTask*)CTask::operator new(0x20);
         if (t)
-            ((CTaskComplexScreamInCarThenLeave*)t)->Ctor_65fa40(veh, door);
+            ((CTaskComplexScreamInCarThenLeave*)t)->Ctor_65fa40(((char*)veh), door);
         field_24 = t;
         return;
     case 0x3eb:
         t = (CTask*)CTask::operator new(0x20);
         if (t)
-            ((CTaskComplexDestroyCar*)t)->Ctor_641bc0(veh, 0, 0, 0);
+            ((CTaskComplexDestroyCar*)t)->Ctor_641bc0(((char*)veh), 0, 0, 0);
         field_24 = t;
         return;
     case 0x451:
@@ -1573,8 +1573,8 @@ void CEventHandler_4cd::Response_4cab70(CEvent* ev, CTask* active, CTask* simple
 leave:
     t = (CTask*)CTask::operator new(0x28);
     if (t) {
-        CMatrix* m = *(CMatrix**)(veh + 0x14);
-        ((CTaskComplexLeaveCarAndFlee*)t)->Ctor_65f7a0(veh, m ? &m->pos : (CVector*)(veh + 4), door, delay, 0);
+        CMatrix* m = (*(CMatrix **)&veh->pad_11[3]);
+        ((CTaskComplexLeaveCarAndFlee*)t)->Ctor_65f7a0(((char*)veh), m ? &m->pos : (CVector*)(((char*)veh) + 4), door, delay, 0);
     }
     field_24 = t;
 }

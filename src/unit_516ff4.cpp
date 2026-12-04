@@ -790,12 +790,12 @@ void CCamera::Func_518230() {
     if ((*(unsigned char*)&this->pad_2b[24]) && gPlayers_c100d0_518[0].ped && gPlayers_c100d0_518[1].ped) {
         if (*target)
             (*target)->CleanUpOldReference(target);
-        char* p0 = (char*)gPlayers_c100d0_518[0].ped;
+        CEntity_518* p0 = (CEntity_518*)((char*)gPlayers_c100d0_518[0].ped);
         char* p1 = (char*)gPlayers_c100d0_518[1].ped;
         // both players in vehicles (flag 0x100, vehicle +0x58c): same vehicle or not
-        if ((*(unsigned*)(p0 + 0x46c) & 0x100) && (*(unsigned*)(p1 + 0x46c) & 0x100)
-            && *(int*)(p0 + 0x58c) && *(int*)(p1 + 0x58c)) {
-            if (*(int*)(p0 + 0x58c) == *(int*)(p1 + 0x58c))
+        if (((*(unsigned int*)&p0->pad_0[1132]) & 0x100) && (*(unsigned*)(p1 + 0x46c) & 0x100)
+            && (*(int*)&p0->field_58c) && *(int*)(p1 + 0x58c)) {
+            if ((*(int*)&p0->field_58c) == *(int*)(p1 + 0x58c))
                 (*(short*)&this->pad_b24[276]) = (*(unsigned char*)&this->pad_2b[25]) ? (*(short*)&this->pad_2b[29]) : (*(short*)&this->pad_2b[31]);
             else
                 (*(short*)&this->pad_b24[276]) = (*(short*)&this->pad_2b[27]);

@@ -1490,21 +1490,21 @@ void RequestSpecialModel(int id, const char* name, int flags) {
             i--;
             if (mi->m_nRefCount < 1)
                 break;
-            char* p = gPedPool->objects + i * 0x7c4;
-            if (!(gPedPool->flags[i] & 0x80) && p && *(short*)(p + 0x22) == id && !((CPed*)p)->IsPlayer()
-                && ((CPed*)p)->CanBeDeleted())
-                RemovePed(p);
+            CPed* p = (CPed*)(gPedPool->objects + i * 0x7c4);
+            if (!(gPedPool->flags[i] & 0x80) && ((char*)p) && p->m_modelIndex == id && !((CPed*)((char*)p))->IsPlayer()
+                && ((CPed*)((char*)p))->CanBeDeleted())
+                RemovePed(((char*)p));
         }
         for (int i = gObjectPool_40a->size; i;) {
             i--;
             if (mi->m_nRefCount < 1)
                 break;
-            char* o = gObjectPool_40a->objects + i * 0x19c;
-            if (!(gObjectPool_40a->flags[i] & 0x80) && o && *(short*)(o + 0x22) == id
-                && ((CObject*)o)->CanBeDeleted()) {
-                WorldRemove(o);
-                RemoveReferencesToDeletedObject(o);
-                ((CObjectV_40a*)o)->DeletingDtor(1);
+            CObject* o = (CObject*)(gObjectPool_40a->objects + i * 0x19c);
+            if (!(gObjectPool_40a->flags[i] & 0x80) && ((char*)o) && o->m_modelIndex == id
+                && ((CObject*)((char*)o))->CanBeDeleted()) {
+                WorldRemove(((char*)o));
+                RemoveReferencesToDeletedObject(((char*)o));
+                ((CObjectV_40a*)((char*)o))->DeletingDtor(1);
             }
         }
     }
@@ -2874,8 +2874,8 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         if (entity->m_flags & 0x2400)
             continue;
         int id = entity->m_modelIndex;
-        char* model = (char*)gModelInfos_408[id]; // char*: the typed field read changes the schedule (0x409ba0)
-        float lodRange = *(float*)(model + 0x18) * g_bfc538;
+        CBaseModelInfo* model = (CBaseModelInfo*)((char*)gModelInfos_408[id]); // char*: the typed field read changes the schedule (0x409ba0)
+        float lodRange = model->m_fDrawDistance * g_bfc538;
         if (entity->m_flags & 0x100)
             lodRange *= gEvictBigScale;
         CEntity* lod = entity->m_lod;
@@ -2889,7 +2889,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         unsigned char area = *((unsigned char*)entity + 0x2f);
         if (!gLoadingScene_9dd099 && (!requireOnScreen || entity->IsOnScreen()) &&
             (area == gCurrArea_408 || area == 0xd) && distance <= lodRange + 50.0 &&
-            distance <= *(float*)(*(char**)(model + 0x14) + 0x24) + farClip)
+            distance <= *(float*)((*(char **)&model->m_pColModel) + 0x24) + farClip)
             continue;
         CStreamingInfo_407& info = gStreamingInfo_408[id];
         if (info.next == -1 || (info.flags & flags))

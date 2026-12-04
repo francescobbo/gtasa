@@ -321,12 +321,12 @@ int Func_57b710(float x, float y, float z, float radius) {
         i--;
         if (pool->flags[i] & 0x80)
             continue;
-        char* e = pool->objects + i * 0x7c4;
-        if (!e || *(int*)(e + 0x598) != 6)
+        CPed* e = (CPed*)(pool->objects + i * 0x7c4);
+        if (!((char*)e) || e->m_pedType != 6)
             continue;
-        if (!((CPed*)e)->IsAlive())
+        if (!((CPed*)((char*)e))->IsAlive())
             continue;
-        float* v = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+        float* v = (*(char **)&e->m_matrix) ? (float*)((*(char **)&e->m_matrix) + 0x30) : (float*)(((char*)e) + 4);
         float dx = x - v[0], dy = y - v[1], dz = z - v[2];
         if (sqrtf(dx * dx + dy * dy + dz * dz) < radius)
             n++;

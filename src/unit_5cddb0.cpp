@@ -887,13 +887,13 @@ void Func_5cf8a0(void* extra) {
         char* l = (*(char **)&e->m_lod);
         if (l) {
             char* mi = (char*)gModelInfos_5cf[e->m_modelIndex];
-            char* lmi = (char*)gModelInfos_5cf[*(short*)(l + 0x22)];
+            CModelInfo* lmi = (CModelInfo*)((char*)gModelInfos_5cf[*(short*)(l + 0x22)]);
             if (l[0x34] == 1) {
                 if (*(unsigned*)((char*)e + 0x1c) & 0x100000)
                     *(unsigned*)(l + 0x1c) |= 0x100000;
-                if (*(void**)(lmi + 0x14) != *(void**)(mi + 0x14) && *(void**)(mi + 0x14)) {
-                    ((CModelInfo*)lmi)->DeleteCollision();
-                    ((CModelInfo*)lmi)->SetColModel(*(void**)(mi + 0x14), false);
+                if ((*(void **)&lmi->field_14) != *(void**)(mi + 0x14) && *(void**)(mi + 0x14)) {
+                    ((CModelInfo*)((char*)lmi))->DeleteCollision();
+                    ((CModelInfo*)((char*)lmi))->SetColModel(*(void**)(mi + 0x14), false);
                     n = gNumInstances;
                 }
             } else if (!(mi[0x12] & 0x20)) {

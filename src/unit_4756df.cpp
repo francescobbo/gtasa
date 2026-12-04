@@ -805,9 +805,9 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         Func_57def0(model, &v, r, true, &count, 0x10, list, true, false, false, true, true);
         char* nearest = 0;
         for (short i = 0; i < count; i++) {
-            char* e = (char*)list[i];
-            char* m = *(char**)(e + 0x14);
-            float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
+            CEntity* e = (CEntity*)((char*)list[i]);
+            char* m = (*(char **)&e->m_matrix);
+            float* p = m ? (float*)(m + 0x30) : (float*)(((char*)e) + 4);
             CVector d;
             d.x = p[0] - v.x;
             d.y = p[1] - v.y;
@@ -815,7 +815,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             float dist = d.Magnitude();
             if (best > dist) {
                 best = dist;
-                nearest = e;
+                nearest = ((char*)e);
             }
         }
         if (!nearest)
@@ -1030,9 +1030,9 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         CollectParameters(1);
         CPed* p = (CPed*)(gPedPoolM_477->AtHandle(gScriptParams[0]));
         CVector pos;
-        char* v = (((char *)p->field_58c));
-        if ((p->field_46c & 0x100) && v)
-            pos = *(*(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4));
+        CVehicle* v = (CVehicle*)((((char *)p->field_58c)));
+        if ((p->field_46c & 0x100) && ((char*)v))
+            pos = *((*(char **)&v->m_matrix) ? (CVector*)((*(char **)&v->m_matrix) + 0x30) : (CVector*)(((char*)v) + 4));
         else
             p->GetBonePosition_600510(&pos, 1, false);
         *(float*)&gScriptParams[0] = pos.x;
@@ -1076,10 +1076,10 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         char* o = ObjAtHandle_836(gScriptParams[0]);
         char name[0x18];
         ReadTextLabel(name, 0x18);
-        char* a = (char*)GetAnimAssociation_4e0780(*(void**)(o + 0x18), name);
+        CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)GetAnimAssociation_4e0780(*(void**)(o + 0x18), name));
         CollectParameters(1);
-        if (a)
-            ((CAnimAssoc*)a)->SetCurrentTime(*(float*)(*(char**)(a + 0x14) + 0x10) * *(float*)&gScriptParams[0]);
+        if (((char*)a))
+            ((CAnimAssoc*)((char*)a))->SetCurrentTime(*(float*)((*(char **)&a->hier) + 0x10) * *(float*)&gScriptParams[0]);
         return 0;
     }
     case 0x837: { // condition: object (handle) clump (rw type 2, 0x4e0670) plays anim (name)

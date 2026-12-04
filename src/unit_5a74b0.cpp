@@ -3669,10 +3669,10 @@ int CUnk_5ae470::Func_5aedc0(CEntry_5ae9d0* e, int param_2) {
     float *cam = gCamMatrix ? (float *)(gCamMatrix + 0x30) : (float *)&gCamPos;
     FindObjectsInRange_57dc80((CVector *)cam, camRadius, 0, &count, 0x800, found, 1, 0, 0, 0, 0);
     for (int i = 0; i < (short)count; i++) {
-        char *ent = (char *)found[i];
-        char *model = (char *)g_modelInfo_b12818[*(short *)(ent + 0x22)];
-        if (*(int *)(ent + 0x18) == 0) continue;
-        if (!(*(unsigned char *)(ent + 0x2f) == gDraft_bffbe4 || *(unsigned char *)(ent + 0x2f) == 0xd)) continue;
+        CEntity* ent = (CEntity*)((char *)found[i]);
+        char *model = (char *)g_modelInfo_b12818[ent->m_modelIndex];
+        if ((*(int*)&ent->m_rwObject) == 0) continue;
+        if (!(ent->m_areaCode == gDraft_bffbe4 || ent->m_areaCode == 0xd)) continue;
         if (model[0xd] == 0) continue;
         int local_10 = 0;
         int *piVar7 = param_1 + iVar6 * 0x14 + 10;

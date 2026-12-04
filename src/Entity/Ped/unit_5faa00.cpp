@@ -995,11 +995,11 @@ void CPed::PositionOnAttachedEntity() {
     ((CMatTmp_5fbad0*)mat)->Func_5b1e10(r);
     ((CMatTmp_5fbad0*)seg2)->Func_5b1130();
     ((CMatOps_5fbad0*)this)->Func_560620(mat);
-    char* a2 = (((char *)this->m_attachedTo));
-    unsigned char bVar6 = *(unsigned char*)(a2 + 0x36) & 7;
+    CEntity* a2 = (CEntity*)((((char *)this->m_attachedTo)));
+    unsigned char bVar6 = *(unsigned char*)(((char*)a2) + 0x36) & 7;
     if (bVar6 == 2 || bVar6 == 4) {
         // copies the attached entity's +0x44..0x58 into the ped (six dwords)
-        int* src = (int*)(a2 + 0x44);
+        int* src = (int*)(((char*)a2) + 0x44);
         int* dst = (int*)((char*)this + 0x44);
         for (int i = 0; i < 6; i++)
             dst[i] = src[i];

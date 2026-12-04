@@ -120,6 +120,13 @@ def field_origin(expr):
         owner = x.referenced.semantic_parent
         return f"{owner.spelling if owner is not None else '?'}::{x.spelling}"
     if x.kind == F.K.CALL_EXPR and x.referenced is not None:   # a function declared to return char*/int
+        kids = list(x.get_children())
+        callee = F.strip(kids[0]) if kids else None
+        if callee is not None and callee.kind == F.K.MEMBER_REF_EXPR:   # a method: name the object (which pool?)
+            ck = list(callee.get_children())
+            obj = F.strip(ck[0]) if ck else None
+            recv = obj.spelling if obj is not None and obj.spelling else "?"
+            return f"call {x.referenced.spelling}@{recv}"
         return "call " + x.referenced.spelling
     if x.kind == F.K.ARRAY_SUBSCRIPT_EXPR:
         kids = list(x.get_children())

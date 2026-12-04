@@ -806,32 +806,32 @@ void CUnk_549a70::Func_54a290() {
     field_1c = nw;
     if ((int)old != (int)nw)
         field_1c = old;
-    char* e = (char*)field_10;
-    if (e) {
-        pos = *EntityPos_54a2(e);
-        unsigned char type = e[0x36] & 7;
+    CPed* e = (CPed*)((char*)field_10);
+    if (((char*)e)) {
+        pos = *EntityPos_54a2(((char*)e));
+        unsigned char type = ((char*)e)[0x36] & 7;
         if (type == 3) {
-            if (*(CUnk_549a70**)(e + 0x730) != this) {
+            if ((*(CUnk_549a70 **)&e->field_730) != this) {
                 Func_549220();
                 return;
             }
-            int st = *(int*)(e + 0x530);
+            int st = e->m_pedState;
             if (st == 0x36 || st == 0x37)
                 pos.z = (float)(pos.z - 1.0);
             char* v;
-            if ((*(unsigned*)(e + 0x46c) & 0x100) && (v = *(char**)(e + 0x58c)) != 0) {
+            if ((e->field_46c & 0x100) && (v = (*(char **)&e->field_58c)) != 0) {
                 if (*(short*)(v + 0x22) != 0x197 && !*(int*)(v + 0x590))
                     *(float*)(v + 0x4c0) = 75.0f;
-            } else if (!((CPed*)e)->IsPlayer() && !((CPed*)e)->IsAlive())
-                *(unsigned*)(e + 0x40) |= 0x20000000;
+            } else if (!((CPed*)((char*)e))->IsPlayer() && !((CPed*)((char*)e))->IsAlive())
+                *(unsigned*)(((char*)e) + 0x40) |= 0x20000000;
         } else if (type == 2) {
-            if (*(CUnk_549a70**)(e + 0x490) != this) {
+            if ((*(CUnk_549a70 **)&e->field_488[2]) != this) {
                 Func_549220();
                 return;
             }
             if (!(flags & 2)) {
                 CVector z = { 0.0f, 0.0f, 0.0f };
-                ((CVehF_54a*)e)->InflictDamage((void*)field_14, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
+                ((CVehF_54a*)((char*)e))->InflictDamage((void*)field_14, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
             }
             char* v = (char*)field_10;
             if (!*(int*)(v + 0x590)) {
@@ -4829,20 +4829,20 @@ bool Draft_54c010(int param_1, char param_2) {
         if (Func_54bfe0((int*)(p + 0x18)) && param_2)
             return 1;
     } else {
-        int n = BulkCall_778760(p);
-        if (n != p) {
-            *(int*)(param_1 + 0x2c) = n;
-            int diff = n - p;
-            if (*(int*)(n + 8) != 0) *(int*)(n + 8) += diff;
-            if (*(int*)(n + 0xc) != 0) *(int*)(n + 0xc) += diff;
-            if (*(int*)(n + 0x10) != 0) *(int*)(n + 0x10) += diff;
-            if (*(int*)(n + 0x14) != 0) *(int*)(n + 0x14) += diff;
-            if (*(int*)(n + 0x18) != 0) *(int*)(n + 0x18) += diff;
-            if (*(int*)(n + 0x1c) != 0) {
-                int* link = (int*)((CColData_414*)n)->GetPlanesLink();
-                *link = n;
+        CColData_414* n = (CColData_414*)(intptr_t)(BulkCall_778760(p));
+        if (((int)(intptr_t)n) != p) {
+            *(int*)(param_1 + 0x2c) = ((int)(intptr_t)n);
+            int diff = ((int)(intptr_t)n) - p;
+            if (*(int*)(((int)(intptr_t)n) + 8) != 0) *(int*)(((int)(intptr_t)n) + 8) += diff;
+            if (*(int*)(((int)(intptr_t)n) + 0xc) != 0) *(int*)(((int)(intptr_t)n) + 0xc) += diff;
+            if (*(int*)(((int)(intptr_t)n) + 0x10) != 0) *(int*)(((int)(intptr_t)n) + 0x10) += diff;
+            if (*(int*)(((int)(intptr_t)n) + 0x14) != 0) *(int*)(((int)(intptr_t)n) + 0x14) += diff;
+            if (*(int*)(((int)(intptr_t)n) + 0x18) != 0) *(int*)(((int)(intptr_t)n) + 0x18) += diff;
+            if (*(int*)(((int)(intptr_t)n) + 0x1c) != 0) {
+                int* link = (int*)((CColData_414*)((int)(intptr_t)n))->GetPlanesLink();
+                *link = ((int)(intptr_t)n);
             }
-            p = n;
+            p = ((int)(intptr_t)n);
             if (param_2)
                 return 1;
         }

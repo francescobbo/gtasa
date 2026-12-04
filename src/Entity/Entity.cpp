@@ -313,10 +313,10 @@ CPedAttractorManager_542* GetPedAttractorManager(); // 0x608cd0
 // entity gets a matrix if it has none
 // 0x542c80
 CVector* CEntity::Get2dEffectPosById(CVector* out, int id) {
-    char* mi = gModelInfos_542[m_modelIndex];
-    int n = *(unsigned char*)(mi + 0xd);
+    CModelInfo* mi = (CModelInfo*)(gModelInfos_542[m_modelIndex]);
+    int n = (*(unsigned char*)&mi->pad_0[13]);
     for (int i = 0; i < n; i++) {
-        char* fx = ((CModelInfo*)mi)->Get2dEffect(i);
+        char* fx = ((CModelInfo*)((char*)mi))->Get2dEffect(i);
         if (*(unsigned char*)(fx + 0xc) == 8 && *(int*)(fx + 0x10) == id) {
             if (!m_matrix) {
                 AllocateMatrix();
@@ -336,11 +336,11 @@ CVector* CEntity::Get2dEffectPosById(CVector* out, int id) {
 // effects the attractor manager has space for
 // 0x542d10
 char* CEntity::Get2dEffect(unsigned type, bool check) {
-    char* mi = gModelInfos_542[m_modelIndex];
+    CModelInfo* mi = (CModelInfo*)(gModelInfos_542[m_modelIndex]);
     char* found[32];
     int n = 0;
-    for (int i = 0; i < *(unsigned char*)(mi + 0xd); i++) {
-        char* fx = ((CModelInfo*)mi)->Get2dEffect(i);
+    for (int i = 0; i < (*(unsigned char*)&mi->pad_0[13]); i++) {
+        char* fx = ((CModelInfo*)((char*)mi))->Get2dEffect(i);
         if (*(unsigned char*)(fx + 0xc) != type)
             continue;
         if (check && !GetPedAttractorManager()->HasSpace(fx, this))
@@ -588,10 +588,10 @@ void  RemoveEntryExit(int i);                        // 0x4428b0
 // atomics (7) and entry/exits near the effect (6; marked 0x8000 instead when flagged 0x2000)
 // 0x5434c0
 void CEntity::Remove2dEffects() {
-    char* mi = gModelInfos_542[m_modelIndex];
-    int n = *(unsigned char*)(mi + 0xd);
+    CModelInfo* mi = (CModelInfo*)(gModelInfos_542[m_modelIndex]);
+    int n = (*(unsigned char*)&mi->pad_0[13]);
     for (int i = 0; i < n; i++) {
-        char* fx = ((CModelInfo*)mi)->Get2dEffect(i);
+        char* fx = ((CModelInfo*)((char*)mi))->Get2dEffect(i);
         char type = fx[0xc];
         if (type == 3) {
             if (fx[0x34] == 5)

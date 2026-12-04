@@ -463,9 +463,9 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             }
         }
     }
-    char* standing = (((char *)pped->field_584));
-    if (standing) {
-        int mi = *(short*)(standing + 0x22);
+    CEntity* standing = (CEntity*)((((char *)pped->field_584)));
+    if (((char*)standing)) {
+        int mi = standing->m_modelIndex;
         if (gModelId_93fefc == mi || gModelId_93ff00 == mi) {
             char ev[0x10];
             ((CEvent*)ev)->CEventCtor_4b3720();
@@ -711,11 +711,11 @@ void Func_624f50() {
         CStatic_624cb0* r = &g_c98580[i];
         if (!r->field_4 && !r->field_8 && !r->field_c)
             continue;
-        char* ped = (char*)r->field_c;
-        if (ped) {
+        CPed* ped = (CPed*)((char*)r->field_c);
+        if (((char*)ped)) {
             if (r->field_4) {
                 r->field_10 = 0;
-                if (((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Func_4b2db0((void*)r->field_4))
+                if (((CEventGroup_623b*)((*(char **)&ped->m_intelligence) + 0x68))->Func_4b2db0((void*)r->field_4))
                     continue;
                 if (r->field_c)
                     ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
@@ -723,14 +723,14 @@ void Func_624f50() {
                 if (!r->field_8)
                     continue;
                 if (r->field_10 == 5) {
-                    if (Func_657d00((CPed*)ped) == r->field_8)
+                    if (Func_657d00((CPed*)((char*)ped)) == r->field_8)
                         continue;
                 } else if (r->field_10 == 4) {
-                    CPedGroup* g = FindPedGroupOf((CPed*)ped);
+                    CPedGroup* g = FindPedGroupOf((CPed*)((char*)ped));
                     if (g && ((CGroupIntelRaw_623*)&g->intel)->Func_6142f0((CPed*)r->field_c) == r->field_8)
                         continue;
                 } else {
-                    char* intel = *(char**)(ped + 0x47c);
+                    char* intel = (*(char **)&ped->m_intelligence);
                     if (((CTaskMgrRaw_623*)(intel + 4))->Func_6ad8d0() == r->field_8) {
                         r->field_10 = 1;
                         continue;

@@ -2283,36 +2283,36 @@ void CPanel::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, float
 
 // 0x6f6de0
 float CUnk_6f6de0::Func_6f6de0(float* v) {
-    char* o = (char*)this;
+    CUnk_6f6de0* o = (CUnk_6f6de0*)((char*)this);
     if (!(g_cac928 & 1)) g_cac928 |= 1;
-    g_cac924 = (float)(fabs(v[2] - *(float*)(o + 0x84)) - (1.0 - gBranchDraft_94a6f0));
+    g_cac924 = (float)(fabs(v[2] - *(float*)(((char*)o) + 0x84)) - (1.0 - gBranchDraft_94a6f0));
     float f8 = g_cac924;
     if (f8 < 0.0f) return 0.0f;
-    if (o[0xba] != 0) {
+    if (((char*)o)[0xba] != 0) {
         g_cac924 = f8 * gBranchDraft_94a6f0;
         g_cac924 = g_cac924 * g_cac924;
         f8 = g_cac924;
     }
-    *(float*)(o + 0xbc) = *(float*)(o + 0xbc) + f8;
-    g_cac920 = (*(float*)(o + 0x84) + v[2]) * (float)gBranchDraft_8a1dd0 * *(float*)(o + 0xb0);
-    g_cac918 = *(float*)(o + 0xa8) * v[0];
-    g_cac91c = *(float*)(o + 0xac) * v[1];
-    if (o[0xb8] != 0) {
+    *(float*)(((char*)o) + 0xbc) = *(float*)(((char*)o) + 0xbc) + f8;
+    g_cac920 = (*(float*)(((char*)o) + 0x84) + v[2]) * (float)gBranchDraft_8a1dd0 * *(float*)(((char*)o) + 0xb0);
+    g_cac918 = *(float*)(((char*)o) + 0xa8) * v[0];
+    g_cac91c = *(float*)(((char*)o) + 0xac) * v[1];
+    if (((char*)o)[0xb8] != 0) {
         float s = (float)g_8a1df8;
         g_cac918 *= s;
         g_cac91c *= s;
         g_cac920 *= s;
     }
-    g_cac914 = 1.0f / *(float*)(o + 0x88);
+    g_cac914 = 1.0f / *(float*)(((char*)o) + 0x88);
     g_cac910 = 1.0f - g_cac914;
-    float a = g_cac910 * *(float*)(o + 0xc0);
-    float b = *(float*)(o + 0xc4) * g_cac910;
-    float c = g_cac910 * *(float*)(o + 0xc8);
-    o[0x98] = 1;
-    *(float*)(o + 0xc0) = a + f8 * (g_cac914 * g_cac918);
-    *(float*)(o + 0xc4) = b + f8 * (g_cac914 * g_cac91c);
-    *(float*)(o + 0xc8) = c + f8 * (g_cac914 * g_cac920);
-    *(float*)(o + 0x88) = *(float*)(o + 0x88) + 1.0f;
+    float a = g_cac910 * *(float*)(((char*)o) + 0xc0);
+    float b = *(float*)(((char*)o) + 0xc4) * g_cac910;
+    float c = g_cac910 * *(float*)(((char*)o) + 0xc8);
+    ((char*)o)[0x98] = 1;
+    *(float*)(((char*)o) + 0xc0) = a + f8 * (g_cac914 * g_cac918);
+    *(float*)(((char*)o) + 0xc4) = b + f8 * (g_cac914 * g_cac91c);
+    *(float*)(((char*)o) + 0xc8) = c + f8 * (g_cac914 * g_cac920);
+    *(float*)(((char*)o) + 0x88) = *(float*)(((char*)o) + 0x88) + 1.0f;
     return f8;
 }
 

@@ -1172,10 +1172,10 @@ void UpdateProjectiles_76bc90() {
         }
         if (gTimeMs_76d > r->endTime && r->endTime) {
             if (r->type == 0x27) {
-                char* o = r->owner;
-                if ((*(unsigned char*)(o + 0x36) & 7) == 3 && ((CPed*)o)->IsPlayer()) {
-                    if (*(int*)(o + 0x5a0 + ((CPed*)o)->GetWeaponSlot(0x28) * 0x1c) != 0x28 ||
-                        !*(int*)(o + 0x5ac + ((CPed*)o)->GetWeaponSlot(0x28) * 0x1c))
+                CPed* o = (CPed*)(r->owner);
+                if ((*(unsigned char*)(((char*)o) + 0x36) & 7) == 3 && ((CPed*)((char*)o))->IsPlayer()) {
+                    if (*(int*)(((char*)o) + 0x5a0 + ((CPed*)((char*)o))->GetWeaponSlot(0x28) * 0x1c) != 0x28 ||
+                        !*(int*)(((char*)o) + 0x5ac + ((CPed*)((char*)o))->GetWeaponSlot(0x28) * 0x1c))
                         r->endTime = 0;
                 }
                 goto store;
@@ -3001,9 +3001,9 @@ void CPedFire_772::Func_7712e0() {
     char* ped = (char*)this;
     unsigned now = gTimeMs_770;
     if (this->field_4d4 + 0x96 < now) {
-        char* ent = this->field_14;
-        float dx = *(float*)(ent + 0x10);
-        float dy = *(float*)(ent + 0x14);
+        CMatrix* ent = (CMatrix*)(this->field_14);
+        float dx = ent->up.x;
+        float dy = ent->up.y;
         float len = (float)sqrt(dx * dx + dy * dy);
         if (len < gF_8a1d10_770)
             len = gF_8a2564_770;
@@ -3017,7 +3017,7 @@ void CPedFire_772::Func_7712e0() {
             v.x = shot == 0 ? gF_8a1f38_770 : gF_8a33e8_770;
             v.y = gF_8a301c_770;
             v.z = 1.0f;
-            CVector* res = MultiplyMatrixWithVector(&r, (CMatrix*)ent, &v);
+            CVector* res = MultiplyMatrixWithVector(&r, (CMatrix*)((char*)ent), &v);
             from.x = res->x;
             from.y = res->y;
             from.z = res->z;
@@ -3334,7 +3334,7 @@ char Func_774e80_768(int* weapon, int owner) {
 // Most branches call the helpers above; the ped-camera and bullet tails are transcribed as in the Ghidra draft.
 char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVector* arg6, CVector* arg7) {
     int* weapon = (int*)this;
-    int owner = (intptr_t)arg2;
+    CPed* owner = (CPed*)(intptr_t)((intptr_t)arg2);
     float* pos = (float*)arg3;
     float* dir = (float*)arg4;
     int target = (intptr_t)arg5;
@@ -3342,8 +3342,8 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
     unsigned flags = (uintptr_t)arg7;
     float zero[3];
     int ownerCar = 0;
-    if (owner != 0 && (*(unsigned char*)(owner + 0x36) & 7) == 3) {
-        ownerCar = owner;
+    if (((int)(intptr_t)owner) != 0 && (*(unsigned char*)(((int)(intptr_t)owner) + 0x36) & 7) == 3) {
+        ownerCar = ((int)(intptr_t)owner);
         Func_5ff890_768(*weapon); // local_10 = FUN_007771e0(*weapon, skill): result not transcribed yet
     }
     if (pos == 0) {

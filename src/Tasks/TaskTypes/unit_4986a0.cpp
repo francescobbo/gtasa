@@ -607,8 +607,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         if (h != -1) {
             char* ped = gPedPool->AtHandle(h);
             int type = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
-            char* wi = (char*)GetWeaponInfo_7771e0(type, 1);
-            if (*(unsigned*)(wi + 0x18) >> 8 & 1) { // the weapon throws
+            CWeaponInfo* wi = (CWeaponInfo*)((char*)GetWeaponInfo_7771e0(type, 1));
+            if (wi->flags >> 8 & 1) { // the weapon throws
                 t = TaskNew(0x1c);
                 if (t)
                     ((CTaskCtor_1600*)t)->Ctor_63f4d0(0, (int*)&pos);

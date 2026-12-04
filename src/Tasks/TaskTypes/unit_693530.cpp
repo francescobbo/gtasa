@@ -18,30 +18,30 @@ CTaskComplexWander::~CTaskComplexWander() {}
 // 0x6935b0
 void CTaskComplexWander::UpdateDir(void* p) {
     CPed* ped = (CPed*)p;
-    char* b = (char*)this;
-    unsigned char newDir = b[0x10];
+    CTaskComplexWander* b = (CTaskComplexWander*)((char*)this);
+    unsigned char newDir = ((char*)b)[0x10];
     unsigned short area = (*(unsigned short*)&this->node);
     if (area != 0xffff && gPathNodes[area]) {
-        char* node = gPathNodes[(*(unsigned short*)&this->node)] + (*(unsigned*)(b + 0x1c) >> 16) * 0x1c;
-        if (node && (node[0x18] & 0xf) >= 3 && gFrameCounter != (*(unsigned int*)&this->field_20) && (b[0x24] & 1)) {
+        char* node = gPathNodes[(*(unsigned short*)&this->node)] + (*(unsigned*)(((char*)b) + 0x1c) >> 16) * 0x1c;
+        if (node && (node[0x18] & 0xf) >= 3 && gFrameCounter != (*(unsigned int*)&this->field_20) && (((char*)b)[0x24] & 1)) {
             (*(unsigned int*)&this->field_20) = gFrameCounter;
             unsigned char r = (unsigned char)(((unsigned short)ped->m_randomSeed + gFrameCounter * 3) % 100);
             if (r > 90)
-                newDir = (unsigned char)(b[0x10] + 6) % 8;
+                newDir = (unsigned char)(((char*)b)[0x10] + 6) % 8;
             else if (r > 80)
                 newDir = (unsigned char)(newDir + 10) % 8;
         }
     }
-    if (newDir != (unsigned char)b[0x10]) {
-        int prev = *(int*)(b + 0x18);
-        int cur = *(int*)(b + 0x1c);
+    if (newDir != (unsigned char)((char*)b)[0x10]) {
+        int prev = *(int*)(((char*)b) + 0x18);
+        int cur = *(int*)(((char*)b) + 0x1c);
         unsigned char out;
         UpdatePathNodes(ped, newDir, &prev, &cur, &out);
-        unsigned char old = b[0x10];
+        unsigned char old = ((char*)b)[0x10];
         unsigned char hi = out > old ? out : old;
         unsigned char lo = hi == old ? out : old;
         if ((unsigned char)((hi - lo + 8) % 8) <= 3)
-            b[0x10] = newDir;
+            ((char*)b)[0x10] = newDir;
     }
 }
 

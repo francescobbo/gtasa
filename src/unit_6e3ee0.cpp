@@ -1916,7 +1916,7 @@ static bool AnimNeedsBlendIn_6e5(CBikeAnim_6e5* anim) {
 // reversing fast throws the riders off; fast riding twists two of the rider's frames at random
 // 0x6e5ab0
 void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float* bikeHandling, int a4) {
-    char* v = (char*)vehicle;
+    CVehicle* v = (CVehicle*)((char*)vehicle);
     bool player = ped->IsPlayer();
     CVehicle* bmx = 0;
     CVehicle* car = 0;
@@ -1950,7 +1950,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
     CMatrixLink* m = vehicle->m_matrix;
     float forward = speed.y * m->up.y + speed.x * m->up.x + speed.z * m->up.z;
     if (vehicle->m_nVehicleSubType == 10 && (reverse || getOff))
-        v[0x7b5] = 0;
+        ((char*)v)[0x7b5] = 0;
 
     float spinLimit = (float)((((CBikeRider_6e4*)ped)->Func_5fb600() + 1.0) * (double)0.3f);
     float* turn = vehicle->m_turnSpeed;
@@ -1971,7 +1971,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
             float limit = (float)((((CBikeRider_6e4*)ped)->Func_5fb600() + 1.0) * 3.5);
             if (vehicle->m_nVehicleSubType == 2)
                 limit = limit + limit;
-            char* handling = *(char**)(v + 0x384);
+            char* handling = *(char**)(((char*)v) + 0x384);
             float mass = *(float*)(handling + 0x8c);
             if (forward < limit * mass &&
                 ((short)wheelsOnGround > 0 ||
@@ -2030,25 +2030,25 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
     if (!player || vehicle->m_passengers[0]) {
         pitchTarget = 0.0f;
         if (bmx)
-            v[0x614] &= 0x7f;
+            ((char*)v)[0x614] &= 0x7f;
     } else if (-1.0f < pitchTarget) {
         pitchTarget = anims->pitchWanted;
         float pitchError = 0.0f;
         bool wheelie = false;
         if (bmx) {
-            v[0x614] &= 0x7f;
-            float* touch = (float*)(v + 0x730);
+            ((char*)v)[0x614] &= 0x7f;
+            float* touch = (float*)(((char*)v) + 0x730);
             float upZ = bmx->m_matrix->up.z;
             if (!(0.0f < touch[0]) && !(0.0f < touch[1]) && 0.0f < upZ && (0.0f < touch[2] || 0.0f < touch[3])) {
                 pitchError = bikeHandling[11] - upZ;
                 if (bikeHandling[11] * 0.5 > pitchError)
-                    v[0x614] |= 0x80;
+                    ((char*)v)[0x614] |= 0x80;
                 wheelie = true;
             } else if (!(0.0f < touch[2]) && !(0.0f < touch[3]) && upZ < 0.0f &&
                        (0.0f < touch[0] || 0.0f < touch[1])) {
                 float error = bikeHandling[12] - upZ;
                 if (bikeHandling[12] * (double)0.6f < error)
-                    v[0x614] |= 0x80;
+                    ((char*)v)[0x614] |= 0x80;
             }
         } else if (car) {
             char* c = (char*)car;
@@ -2066,7 +2066,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
             if (!(pitchTarget > (double)0.1f))
                 pitchTarget = 0.1f;
         } else if (0.5f < vehicle->m_gasPedal && pitchTarget <= 0.0f &&
-                   forward < *(float*)(*(char**)(v + 0x384) + 0x88) * (double)0.3f &&
+                   forward < *(float*)(*(char**)(((char*)v) + 0x384) + 0x88) * (double)0.3f &&
                    !(-0.3f > pitchTarget))
             pitchTarget = -0.3f;
         float absSteer = fabsf(steer);

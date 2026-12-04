@@ -275,26 +275,26 @@ static void WindSide_511(char* snd, float base, CVector P, CVector F, float side
 // wind tables), each fading out (and stopping) outside area 0
 // 0x511160
 void CAEWeatherAudioEntity::UpdateParameters(int sound, int playPos) {
-    char* snd = (char*)sound;
+    CAESound* snd = (CAESound*)((char*)sound);
     short pos = (short)playPos;
     if (pos <= 0)
         return;
-    int ev = *(int*)(snd + 0xc);
+    int ev = snd->m_Event;
     if (ev == 1) {
         unsigned t = gLightningFlashLength;
         float base = (float)(log10f((float)((double)t * 0.75 / 20.0 + 0.25)) * 20.0 + (int)gFrontendVolumes[0x8d]);
         unsigned end = 600 - (t / 20) * 500;
         if ((unsigned)(int)pos <= end) {
-            *(float*)(snd + 0x14) = (float)(log10f((float)(int)pos / (float)end) * 20.0 + base);
+            *(float*)(((char*)snd) + 0x14) = (float)(log10f((float)(int)pos / (float)end) * 20.0 + base);
             return;
         }
         if ((unsigned)(int)pos <= end + 200 && 0.0f < base) {
             float f = powf(10.0f, base / 20.0f);
             float v = (float)((1.0f - f) * (float)((int)pos - end) / 200.0 + f);
-            *(float*)(snd + 0x14) = (float)(log10f(v) * 20.0);
+            *(float*)(((char*)snd) + 0x14) = (float)(log10f(v) * 20.0);
             return;
         }
-        *(float*)(snd + 0x14) = base < 0.0f ? base : 0.0f;
+        *(float*)(((char*)snd) + 0x14) = base < 0.0f ? base : 0.0f;
         return;
     }
     if (ev == 4 || ev == 5) {
@@ -317,11 +317,11 @@ void CAEWeatherAudioEntity::UpdateParameters(int sound, int playPos) {
         if (gCurrArea != 0)
             goto fade;
         float target = gAmb_93c630 + gAmbVol_bfb080;
-        float v = *(float*)(snd + 0x14);
+        float v = *(float*)(((char*)snd) + 0x14);
         if (v < target)
-            *(float*)(snd + 0x14) = target <= v + gAmb_93c634 ? target : v + gAmb_93c634;
+            *(float*)(((char*)snd) + 0x14) = target <= v + gAmb_93c634 ? target : v + gAmb_93c634;
         else if (target < v)
-            *(float*)(snd + 0x14) = v - gAmb_93c638 <= target ? target : v - gAmb_93c638;
+            *(float*)(((char*)snd) + 0x14) = v - gAmb_93c638 <= target ? target : v - gAmb_93c638;
         float s = gAmbSpeed_93c650;
         if (s < gAmbSpeed_bfb07c) {
             float x = s + gAmb_93c644;
@@ -330,7 +330,7 @@ void CAEWeatherAudioEntity::UpdateParameters(int sound, int playPos) {
             float x = s - gAmb_93c648;
             gAmbSpeed_93c650 = 1.0f < x ? x : 1.0f; // sic: decreases towards 1, not the target
         }
-        *(float*)(snd + 0x1c) = gAmbSpeed_93c650;
+        *(float*)(((char*)snd) + 0x1c) = gAmbSpeed_93c650;
         return;
     }
     if (ev != 3)
@@ -347,20 +347,20 @@ void CAEWeatherAudioEntity::UpdateParameters(int sound, int playPos) {
         gCamera_511.GetRight(&F);
         F.Normalise();
         CVector a = {-0.906f, 0.423f, 0.0f};
-        if (Func_46fd30((CVector*)(snd + 0x24), &a))
-            WindSide_511(snd, base, P, F, 1.0f, &gWindHitA_bfb094, &gWindAddA_bfb090);
+        if (Func_46fd30((CVector*)(((char*)snd) + 0x24), &a))
+            WindSide_511(((char*)snd), base, P, F, 1.0f, &gWindHitA_bfb094, &gWindAddA_bfb090);
         else
-            WindSide_511(snd, base, P, F, -1.0f, &gWindHitB_bfb08c, &gWindAddB_bfb088);
+            WindSide_511(((char*)snd), base, P, F, -1.0f, &gWindHitB_bfb08c, &gWindAddB_bfb088);
         return;
     }
 fade:
     {
-        float v = *(float*)(snd + 0x14);
+        float v = *(float*)(((char*)snd) + 0x14);
         if (!(-50.0 < v)) {
-            ((CAESound*)snd)->StopSoundAndForget();
+            ((CAESound*)((char*)snd))->StopSoundAndForget();
             return;
         }
-        *(float*)(snd + 0x14) = -50.0 < v - gAmb_93c638 ? v - gAmb_93c638 : -50.0f;
+        *(float*)(((char*)snd) + 0x14) = -50.0 < v - gAmb_93c638 ? v - gAmb_93c638 : -50.0f;
     }
 }
 

@@ -647,12 +647,12 @@ void Func_4a1060() {
     int model;
     __asm mov model, edi
     CVehicle* veh = (CVehicle*)FindPlayerVehicle_49f(-1, false);
-    char* mi_model = (char*)gModelInfos_49f[model];
+    CModelInfo_49f* mi_model = (CModelInfo_49f*)((char*)gModelInfos_49f[model]);
     char* mi_veh = (char*)gModelInfos_49f[veh->m_modelIndex];
     veh->Func_71d740(model);
     if (veh->m_nVehicleType != 0)
         return;
-    unsigned short flags = *(unsigned short*)(mi_model + 0x12);
+    unsigned short flags = (*(unsigned short*)&mi_model->pad[18]);
     unsigned int t;
     if (flags & 0x100)
         t = (flags >> 10) & 0x1f;
@@ -1074,16 +1074,16 @@ void Func_4a2820() {
         return;
     char* ped = FindPlayerPed_4a2(-1);
     char* info = gPlayerInfos_c100d0_4a2 + gPlayerIndex * 0x190;
-    char* veh = *(char**)(ped + 0x58c);
+    CVehicle* veh = (CVehicle*)(*(char**)(ped + 0x58c));
     switch (gUSJState_b120c8) {
     case 0: {
-        if (!g_b120c0 || info[0xdc] || !(*(unsigned*)(ped + 0x46c) & 0x100) || !veh)
+        if (!g_b120c0 || info[0xdc] || !(*(unsigned*)(ped + 0x46c) & 0x100) || !((char*)veh))
             return;
-        CVehicle* v = (CVehicle*)veh;
-        if (v->Func_70b040() == 4 || *(char**)(veh + 0x460) != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
-            veh[0xb9])
+        CVehicle* v = (CVehicle*)((char*)veh);
+        if (v->Func_70b040() == 4 || (*(char **)&veh->m_driver) != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
+            ((char*)veh)[0xb9])
             return;
-        float speed = ((CVecMag*)(veh + 0x44))->Magnitude() * 50.0;
+        float speed = ((CVecMag*)(((char*)veh) + 0x44))->Magnitude() * 50.0;
         if (speed < 20.0f)
             return;
         ObjectPool<CPoolSlot_4a2>* pool = gPool_b120b8_2;
@@ -1091,7 +1091,7 @@ void Func_4a2820() {
             if (pool->flags[i].free)
                 continue;
             CPoolSlot_4a2* j = (CPoolSlot_4a2*)((CUnk_49f47b_2*)pool)->Func_4a2740(i);
-            if (((CBox_4a2*)j->a)->IsPointInside(((CEntPos_4a2*)veh)->GetPosition())) {
+            if (((CBox_4a2*)j->a)->IsPointInside(((CEntPos_4a2*)((char*)veh))->GetPosition())) {
                 gUSJState_b120c8 = 1;
                 gUSJCurrent_b120bc = j;
                 gUSJTimer_b120c4 = 0;
@@ -1104,7 +1104,7 @@ void Func_4a2820() {
                 CVector zero;
                 zero.x = zero.y = zero.z = 0.0f;
                 gCamera.Func_518640(gUSJCurrent_b120bc->c, &zero);
-                gCamera.Func_518f70(veh, 0xf, 2, 1);
+                gCamera.Func_518f70(((char*)veh), 0xf, 2, 1);
                 pool = gPool_b120b8_2;
             }
         }
@@ -1117,7 +1117,7 @@ void Func_4a2820() {
         }
         bool end = false;
         int before;
-        if (veh[0xb9] && gUSJTimer_b120c4 >= 100) {
+        if (((char*)veh)[0xb9] && gUSJTimer_b120c4 >= 100) {
             gUSJState_b120c8 = 2;
             before = 0;
         } else {
@@ -1125,9 +1125,9 @@ void Func_4a2820() {
                 end = true;
             if (!(*(unsigned*)(ped + 0x46c) & 0x100))
                 end = true;
-            if ((veh[0x36] & 0xf8) == 0x28 || (veh[0x42b] & 0x40) || (*(unsigned*)(veh + 0x40) & 0x100))
+            if ((((char*)veh)[0x36] & 0xf8) == 0x28 || (((char*)veh)[0x42b] & 0x40) || (*(unsigned*)(((char*)veh) + 0x40) & 0x100))
                 end = true;
-            if (((CBox_4a2*)gUSJCurrent_b120bc->b)->IsPointInside(((CEntPos_4a2*)veh)->GetPosition()))
+            if (((CBox_4a2*)gUSJCurrent_b120bc->b)->IsPointInside(((CEntPos_4a2*)((char*)veh))->GetPosition()))
                 gUSJLanded_b120c1 = 1;
             if (end) {
                 gUSJState_b120c8 = 2;

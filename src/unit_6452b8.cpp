@@ -1121,9 +1121,9 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     int bone = RpHAnimIDGetIndex(hier, *(int*)((((char*)ped->field_488[24])) + 0x14));
     RwV3dTransformPoints(&muzzle, &muzzle, 1, (const float*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
 
-    char* veh = (((char *)ped->field_58c));
-    CVector* vehPos = *(void**)(veh + 0x14) == nullptr ? (CVector*)(veh + 4)
-                                                       : (CVector*)(*(char**)(veh + 0x14) + 0x30);
+    CVehicle* veh = (CVehicle*)((((char *)ped->field_58c)));
+    CVector* vehPos = (*(void **)&veh->m_matrix) == nullptr ? (CVector*)(((char*)veh) + 4)
+                                                       : (CVector*)((*(char **)&veh->m_matrix) + 0x30);
     CVector dir;
     dir.x = muzzle.x - vehPos->x;
     dir.y = muzzle.y - vehPos->y;
@@ -1150,7 +1150,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
         aim.z = tp->z - muzzle.z;
     }
     // the vehicle-plane offset: the component of dir along the vehicle's up vector (ghidra FUN_00410150)
-    float along = DotProduct(dir, *(const CVector*)(*(char**)(veh + 0x14) + 0x10));
+    float along = DotProduct(dir, *(const CVector*)((*(char **)&veh->m_matrix) + 0x10));
     (void)along; // draft: the solver that consumes it is not translated yet
 
     Func_775590(ped, &muzzle, &aim, field_34, &field_44, &aim);

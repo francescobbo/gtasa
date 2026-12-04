@@ -185,25 +185,25 @@ static void CreateAircraft_702() {
             qv.x = q[0];
             qv.y = q[1];
             qv.z = q[2];
-            char* t = Func_580060_702(EntPos_702(h), qv);
-            if (t) {
+            CEntity* t = (CEntity*)(Func_580060_702(EntPos_702(h), qv));
+            if (((char*)t)) {
                 h[0x3ba] = 0x27;
-                *(char**)(h + 0x41c) = t;
-                ((CEntity*)t)->RegisterReference((void **)((char**)(h + 0x41c)));
+                *(char**)(h + 0x41c) = ((char*)t);
+                ((CEntity*)((char*)t))->RegisterReference((void **)((char**)(h + 0x41c)));
                 h[0x988] |= 2;
                 h[0x3db] |= 0xa0;
-                char* g = FindPedGroupOf(t);
+                char* g = FindPedGroupOf(((char*)t));
                 if (g && g[0x2d0] != 1) {
                     CEvent_702 ev;
                     ev.Ctor(h, 200.0f);
                     *(short*)(ev.d + 0xe) = 0x5e1;
                     ((CGroupEvents_702*)(g + 0x30))->Func_612ef0(&ev);
                     ev.Dtor();
-                } else if (!((CPed*)t)->IsPlayer() && t[0x484] != 2 && *(int*)(t + 0x598) != 6) {
+                } else if (!((CPed*)((char*)t))->IsPlayer() && ((char*)t)[0x484] != 2 && *(int*)(((char*)t) + 0x598) != 6) {
                     CEvent_702 ev;
                     ev.Ctor(h, 200.0f);
                     *(short*)(ev.d + 0xe) = 0x38f;
-                    ((CEventGroup*)(*(char**)(t + 0x47c) + 0x68))->Add((CEvent *)(&ev), 0);
+                    ((CEventGroup*)(*(char**)(((char*)t) + 0x47c) + 0x68))->Add((CEvent *)(&ev), 0);
                     ev.Dtor();
                 }
             }

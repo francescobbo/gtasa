@@ -2480,10 +2480,10 @@ void CWanderProstituteView_69d::Func_69d240(CPed* ped) {
         if (p->m_playerData->m_pLastProstituteShagged == ped)
             continue;
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        char* veh = (char*)p->field_58c;
-        if (!(*(unsigned*)(*(char**)(veh + 0x384) + 0xd8) > (unsigned)(int)(r * 50000.0)))
+        CVehicle* veh = (CVehicle*)((char*)p->field_58c);
+        if (!(*(unsigned*)(*(char**)(((char*)veh) + 0x384) + 0xd8) > (unsigned)(int)(r * 50000.0)))
             continue;
-        CVector* ms = (CVector*)(veh + 0x44);
+        CVector* ms = (CVector*)(((char*)veh) + 0x44);
         float x = ms->x * 50.0;
         float y = ms->y * 50.0;
         float z = ms->z * 50.0;

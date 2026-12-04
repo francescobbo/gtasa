@@ -111,18 +111,18 @@ switchD_006523e2_caseD_33:
 
 // 0x6525d0
 void* CTaskComplexDie::CreateFirstSubTask(void* p) {
-    char* ped = (char*)p;
+    CPed* ped = (CPed*)((char*)p);
     // draft: the original runs an SEH frame around this (not modelled here)
     ((CNextBulkView_652310*)this)->Func_6523d0((uintptr_t)p);
-    if (field_c == 0x35 && (*(unsigned int*)(ped + 0x46c) & 0x100) && !(ped[0x478] & 0x80)) {
-        void* veh = *(void**)(ped + 0x58c);
+    if (field_c == 0x35 && (ped->field_46c & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
+        void* veh = (*(void **)&ped->field_58c);
         if (!veh || (*(int*)((char*)veh + 0x594) != 4 && *(int*)((char*)veh + 0x594) != 3)) {
             return new CTaskComplexLeaveCar((intptr_t)veh, 0, 0, 0, 1);
         }
     }
-    ((CPed*)ped)->SetPedState(0x36);
-    ((CUnk_61bb76*)*(void**)(ped + 0x47c))->Func_61d810(false, true);
-    if (*(unsigned int*)(ped + 0x46c) & 0x100) {
+    ((CPed*)((char*)ped))->SetPedState(0x36);
+    ((CUnk_61bb76*)ped->m_intelligence)->Func_61d810(false, true);
+    if (ped->field_46c & 0x100) {
         // draft: the original inlines the ctor body (vtable 0x8b8ce4); 0x651f00 is the real ctor
         return new CTaskComplexDieInCar(field_c);
     }
@@ -133,7 +133,7 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
         return new CTaskSimpleDie(field_10, field_14, field_18, field_1c);
     }
     float v[3] = {0.0f, 0.0f, 0.0f};
-    float* src = *(float**)(ped + 0x14);
+    float* src = (*(float **)&ped->m_matrix);
     char* sb = (char*)src;
     switch (field_24) {
     case 0:

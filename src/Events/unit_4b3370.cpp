@@ -1112,9 +1112,9 @@ CEventAttractor::~CEventAttractor() { if (field_18) field_18->RemoveReference(&f
 // is the 2d effect one of the model's (model id at entity +0x22) effects of type 3?
 // 0x4b6cd0
 bool Func_4b6cd0(CReferenced* entity, char* effect) {
-    char* mi = (char*)gModelInfos_4b3[((CEntity*)entity)->m_modelIndex];
-    for (int i = 0; i < *(unsigned char*)(mi + 0xd); i++) {
-        char* e = ((CModelInfo*)mi)->Get2dEffect(i);
+    CModelInfo* mi = (CModelInfo*)((char*)gModelInfos_4b3[((CEntity*)entity)->m_modelIndex]);
+    for (int i = 0; i < (*(unsigned char*)&mi->pad_0[13]); i++) {
+        char* e = ((CModelInfo*)((char*)mi))->Get2dEffect(i);
         if (effect[0xc] == 3 && effect == e)
             return true;
     }
@@ -1749,9 +1749,9 @@ int GetPedTypeBit(int type); // 0x6251d0
 bool CEventEditableResponse::Func_4ba6b0(void* ped) {
     if (!field_c)
         return false;
-    char* intelligence = (char*)INTEL(ped);
-    float radius = *(float*)(intelligence + 0xc8);
-    int limit = *(int*)(intelligence + 0xc4);
+    CIntel_4b3* intelligence = (CIntel_4b3*)((char*)INTEL(ped));
+    float radius = (*(float*)&intelligence->pad_74[84]);
+    int limit = (*(int*)&intelligence->pad_74[80]);
     if (limit == 0)
         return false;
     int acquaintances = ((CPedAcquaintances_4ba*)((char*)ped + 0x4e0))->GetAcquaintances(0);
@@ -2413,12 +2413,12 @@ bool CEventDeadPed::AffectsPed(void* ped) {
 
 // 0x4bc4e0
 bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
-    char* object = (char*)field_14;
-    if (((CPed*)ped)->IsPlayer() || !((CPed*)ped)->IsAlive() || !object ||
-        moveState == 1 || *(void**)((char*)ped + 0xfc) || *(void**)(object + 0xfc) == ped ||
-        (object[0x40] & 0x20))
+    CReferenced* object = (CReferenced*)((char*)field_14);
+    if (((CPed*)ped)->IsPlayer() || !((CPed*)ped)->IsAlive() || !((char*)object) ||
+        moveState == 1 || *(void**)((char*)ped + 0xfc) || (*(void **)&object->pad_11[235]) == ped ||
+        (((char*)object)[0x40] & 0x20))
         return false;
-    float* bounds = gModelInfos_4b3[*(short*)(object + 0x22)]->field_14;
+    float* bounds = gModelInfos_4b3[(*(short*)&object->pad_11[17])]->field_14;
     if (!(0.01 <= bounds[3] - bounds[0] && 0.01 <= bounds[4] - bounds[1] &&
           0.01 <= bounds[5] - bounds[2]))
         return false;

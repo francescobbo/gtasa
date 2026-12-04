@@ -122,8 +122,8 @@ void* SpawnVehicleCheat_43c620(int model) {
     if (veh) {
         short vehModel = *(short*)((char*)veh + 0x22);
         float dist = *(float*)(*(char**)(gModelInfos[vehModel] + 0x14) + 0x24) + g_8a1f70;
-        char* p = (char*)FindPlayerPed(-1);
-        CVector* pPos = *(char**)(p + 0x14) ? (CVector*)(*(char**)(p + 0x14) + 0x30) : (CVector*)(p + 4);
+        CPed* p = (CPed*)((char*)FindPlayerPed(-1));
+        CVector* pPos = (*(char **)&p->m_matrix) ? (CVector*)((*(char **)&p->m_matrix) + 0x30) : (CVector*)(((char*)p) + 4);
         CVector pos = *pPos;
         char* pMat = (*(char **)&(FindPlayerPed(-1))->m_matrix);
         pos.x += *(float*)(pMat + 0x10) * dist;
@@ -426,18 +426,18 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
     int seed = (*(unsigned short*)&ped->m_randomSeed);
     switch (g_9e0ccc_43d) {
     case 0: {
-        char* veh = g_9e1534_43d;
-        if (!veh)
+        CPed* veh = (CPed*)(g_9e1534_43d);
+        if (!((char*)veh))
             return false;
         CVec_43d d;
-        CVector* vp = ((CPed*)veh)->GetPosition();
+        CVector* vp = ((CPed*)((char*)veh))->GetPosition();
         CVector* pp = PosOf_43d(ped);
         d.x = vp->x - pp->x;
         d.y = vp->y - pp->y;
         d.z = vp->z - pp->z;
         if (!(d.Magnitude2D() < 20.0f))
             return false;
-        switch (gModelInfos[*(short*)(veh + 0x22)][0x4d]) {
+        switch (gModelInfos[veh->m_modelIndex][0x4d]) {
         case 1: case 4: case 5: case 6:
             if (!Func_4ee730_43d(ped))
                 return false;
@@ -445,7 +445,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             *line = 0x30;
             return true;
         case 2: case 3: case 9:
-            if (!(*(float*)(veh + 0x4c0) > 800.0) || !Func_4ee730_43d(ped))
+            if (!((*(float*)&veh->field_488[14]) > 800.0) || !Func_4ee730_43d(ped))
                 return false;
             g_9e0cc1_43d = 1;
             *line = 0x39;

@@ -2126,13 +2126,13 @@ void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned 
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay) {
     CVector* at = pos;
     CVector tmp;
-    char* e = (char*)entity;
-    if (e) {
-        if (*(void**)(e + 0x14) == 0) {
-            ((CEntity*)e)->AllocateMatrix();
-            ((CSimpleTransform_730*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+    CEntity* e = (CEntity*)((char*)entity);
+    if (((char*)e)) {
+        if ((*(void **)&e->m_matrix) == 0) {
+            ((CEntity*)((char*)e))->AllocateMatrix();
+            ((CSimpleTransform_730*)(((char*)e) + 4))->UpdateMatrix((*(void **)&e->m_matrix));
         }
-        at = MulMatVec_730(&tmp, *(void**)(e + 0x14), pos);
+        at = MulMatVec_730(&tmp, (*(void **)&e->m_matrix), pos);
     }
     CVector p = *at;
     CVector* c = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
@@ -2194,10 +2194,10 @@ void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned 
     k->flags34 ^= (k->flags34 ^ checkObstacles) & 1;
     unsigned char f = (unsigned char)(((reflectionDelay & 1) * 4 | (onlyFromBelow & 1)) * 2) | (k->flags36 & 0xf4) | (longDistance & 1);
     k->flags36 = f;
-    if (e) {
+    if (((char*)e)) {
         k->flags36 = f | 0x10;
-        k->entity = e;
-        ((CEntity*)e)->RegisterReference((void **)(&k->entity));
+        k->entity = ((char*)e);
+        ((CEntity*)((char*)e))->RegisterReference((void **)(&k->entity));
         return;
     }
     k->flags36 = f & ~0x10;
@@ -2342,14 +2342,14 @@ void RenderCoronaReflections() {
         if (!c->id || (!c->fadeAlpha && !c->a) || !c->reflection)
             continue;
         CVector pos;
-        char* e = c->entity;
-        if (e) {
-            if (!*(void**)(e + 0x14)) {
-                ((CEntity*)e)->AllocateMatrix();
-                ((CSimpleTransform_730*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+        CEntity* e = (CEntity*)(c->entity);
+        if (((char*)e)) {
+            if (!(*(void **)&e->m_matrix)) {
+                ((CEntity*)((char*)e))->AllocateMatrix();
+                ((CSimpleTransform_730*)(((char*)e) + 4))->UpdateMatrix((*(void **)&e->m_matrix));
             }
             CVector tmp;
-            pos = *MulMatVec_730(&tmp, *(void**)(e + 0x14), &c->pos);
+            pos = *MulMatVec_730(&tmp, (*(void **)&e->m_matrix), &c->pos);
         } else
             pos = c->pos;
         char col[0x2c];
@@ -2523,14 +2523,14 @@ void RenderSunReflection() {
 // 0x731390
 void CEntity::Func_731390() {
     CEntity* e = (CEntity*)this;
-    char* eb = (char*)this;
+    CEntity* eb = (CEntity*)((char*)this);
     float night = Func_72f4d0();
-    unsigned f1c = *(unsigned*)(eb + 0x1c);
+    unsigned f1c = *(unsigned*)(((char*)eb) + 0x1c);
     if (f1c & 0x200)
         return;
     if (!(f1c & 0x80))
         return;
-    unsigned char et = eb[0x36] & 7;
+    unsigned char et = ((char*)eb)[0x36] & 7;
     if (et != 2 && e->m_matrix && ((float*)e->m_matrix)[10] < 0.96)
         return;
     if (et == 2 && (((CPhysical*)this)->m_physicalFlags & 0x20000000))
@@ -2571,7 +2571,7 @@ void CEntity::Func_731390() {
                     pos.x = tc.x + pos.x;
                     pos.y = tc.y + pos.y;
                     pos.z = tc.z + pos.z;
-                    RegisterCorona((uintptr_t)(eb + u + 0x21), 0,
+                    RegisterCorona((uintptr_t)(((char*)eb) + u + 0x21), 0,
                                           (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[0] + 0x1fe) / 3.0),
                                           (unsigned char)(int)(((unsigned short)gSunCore_c0f6d0[1] + 0x1fe) * f / 3.0),
                                           (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[2] + 0x1fe) / 3.0),
@@ -2638,7 +2638,7 @@ void CEntity::Func_731390() {
                 k = key * 8;
                 goto pattern;
             case 8:
-                if ((eb[0x36] & 7) == 4 && (((CObject*)this)->m_objectFlags & 0x800)) {
+                if ((((char*)eb)[0x36] & 7) == 4 && (((CObject*)this)->m_objectFlags & 0x800)) {
                     if (gTimeMs_731 & 0x400)
                         on = true;
                     if (u & 1)
@@ -2682,7 +2682,7 @@ void CEntity::Func_731390() {
         if (IsPlayerInSpecialArea()) {
             if (!on)
                 goto off;
-            if ((eb[0x36] & 7) != 2) {
+            if ((((char*)eb)[0x36] & 7) != 2) {
                 unsigned k = key & 3;
                 if (k == 0 || (k == 1 && ((key * 8 ^ gTimeMs_731) & 0x60))) {
                     on = false;
@@ -2737,7 +2737,7 @@ void CEntity::Func_731390() {
             }
             float lm = (float)(g_c0f6e4 / 10.0);
             intensity = lm * intensity;
-            RegisterCorona_730ca0((uintptr_t)(eb + u), 0, (unsigned char)(int)(fx->r * intensity),
+            RegisterCorona_730ca0((uintptr_t)(((char*)eb) + u), 0, (unsigned char)(int)(fx->r * intensity),
                                   (unsigned char)(int)(fx->g * intensity), (unsigned char)(int)(intensity * fx->b),
                                   (unsigned char)(int)(bright * 255.0), &pos, fx->size * sizeMul, fx->farClip,
                                   fx->coronaTex, fx->flare, fx->reflection, fl & 1, 0, 0.0f, (fl >> 4) & 1, 0.8f, 0,
@@ -2747,10 +2747,10 @@ void CEntity::Func_731390() {
     off:
         if (dimFlash) {
         dim:
-            RegisterCorona_730ca0((uintptr_t)(eb + u), 0, 0, 0, 0, 0xff, &pos, fx->size, fx->farClip, fx->coronaTex,
+            RegisterCorona_730ca0((uintptr_t)(((char*)eb) + u), 0, 0, 0, 0, 0xff, &pos, fx->size, fx->farClip, fx->coronaTex,
                                   fx->flare, fx->reflection, fl & 1, 0, 0.0f, (fl >> 4) & 1, 1.5f, 0, 15.0f, 0, 0);
         } else if (update)
-            UpdateCoronaCoors_731010((uintptr_t)(eb + u), &pos, fx->farClip, 0.0f);
+            UpdateCoronaCoors_731010((uintptr_t)(((char*)eb) + u), &pos, fx->farClip, 0.0f);
     lights:
         if (fx->range != 0.0f && on) {
             if (fx->r == 0 && fx->g == 0 && fx->b == 0)
@@ -2775,13 +2775,13 @@ void CEntity::Func_731390() {
                 zd = (float)fx->shadowZ;
             if (on) {
                 float m = (float)fx->shadowMul;
-                StoreStaticShadow(eb + u, 2, fx->shadowTex, &pos, fx->shadowSize, 0.0f, 0.0f, -fx->shadowSize,
+                StoreStaticShadow(((char*)eb) + u, 2, fx->shadowTex, &pos, fx->shadowSize, 0.0f, 0.0f, -fx->shadowSize,
                                              0x80, (unsigned char)(int)(0.00390625 * fx->r * intensity * m),
                                              (unsigned char)(int)(fx->g * intensity * m * 0.00390625),
                                              (unsigned char)(int)(intensity * fx->b * m * 0.00390625), zd, 1.0f, 40.0f,
                                              0, 0.0f);
             } else if (dimFlash)
-                StoreStaticShadow(eb + u, 2, fx->shadowTex, &pos, fx->shadowSize, 0.0f, 0.0f, -fx->shadowSize,
+                StoreStaticShadow(((char*)eb) + u, 2, fx->shadowTex, &pos, fx->shadowSize, 0.0f, 0.0f, -fx->shadowSize,
                                              0, 0, 0, 0, zd, 1.0f, 40.0f, 0, 0.0f);
         }
     }

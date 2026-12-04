@@ -733,11 +733,11 @@ void CEventHandler_4cd::Response_4c2520(CEvent* ev, CTask* active, CTask* simple
             return;
         if (gIkMgr_4c1.Func_635f30((CPed*)ped))
             return;
-        char* cam = gCams_bfc5bc + gActiveCam * 0x238;
-        unsigned short mode = *(unsigned short*)(cam + 0xc);
+        CCam* cam = (CCam*)(gCams_bfc5bc + gActiveCam * 0x238);
+        unsigned short mode = (*(unsigned short*)&cam->pad_5[7]);
         if (mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x22 || mode == 0x10 || mode == 0x2d)
             return;
-        if (((CCam*)cam)->Func_516350())
+        if (((CCam*)((char*)cam))->Func_516350())
             return;
         gIkMgr_4c1.Func_636750((intptr_t)"CompDeadPedResp", (CPed*)ped, (intptr_t)dead, 500, 5, 0, true, 0.25f, 500, 3, 0);
         return;
@@ -1087,8 +1087,8 @@ void CEventHandler_4cd::Response_4c3990(CEvent* ev, CTask* active, CTask* simple
     CPed* me = (CPed*)ped;
     me->m_physicalFlags |= 0x20000000;
     me->field_540 = 0.0f;
-    char* veh = (char*)me->field_58c;
-    if ((me->field_46c & 0x100) && veh && (*(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2)) {
+    CVehicle* veh = (CVehicle*)((char*)me->field_58c);
+    if ((me->field_46c & 0x100) && ((char*)veh) && (*(int*)(((char*)veh) + 0x590) == 9 || *(int*)(((char*)veh) + 0x594) == 2)) {
         Response_4c3110(ev, active, simplest);
         return;
     }

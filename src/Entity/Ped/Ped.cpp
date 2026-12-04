@@ -1909,9 +1909,9 @@ void CPed::DoPreRender() {
                 char bl = 1;
                 if (this->field_46c & 0x100) {
                     bl = 0;
-                    char* v = (((char *)this->field_58c));
-                    if (v) {
-                        int k = *(int*)(v + 0x594);
+                    CVehicle* v = (CVehicle*)((((char *)this->field_58c)));
+                    if (((char*)v)) {
+                        int k = v->m_nVehicleSubType;
                         if (k == 10 || k == 9 || k == 2)
                             bl = 1;
                     }
@@ -1959,10 +1959,10 @@ void CPed::DoPreRender() {
             nearBlast = 1;
     }
     if (m_pedState == 0x32) {
-        char* v = (((char *)this->field_58c));
-        if (v) {
+        CVehicle* v = (CVehicle*)((((char *)this->field_58c)));
+        if (((char*)v)) {
             typedef char(__thiscall * Slot39)(char*);
-            if (*(int*)(v + 0x590) == 9 || (*(int*)(v + 0x590) == 0 && (*(Slot39*)(*(char**)v + 0x9c))(v)))
+            if (v->m_nVehicleType == 9 || (v->m_nVehicleType == 0 && (*(Slot39*)(*(char**)((char*)v) + 0x9c))(((char*)v))))
                 onBoat = 1;
         }
     }
@@ -1977,9 +1977,9 @@ void CPed::DoPreRender() {
     if (!vest && (nearBlast || onBoat)) {
         float c = 0.0f;
         if (onBoat) {
-            char* v = (((char *)this->field_58c));
-            float* m = *(float**)(v + 0x14);
-            c = *(float*)(v + 0x48) * m[5] + *(float*)(v + 0x44) * m[4] + *(float*)(v + 0x4c) * m[6];
+            CVehicle* v = (CVehicle*)((((char *)this->field_58c)));
+            float* m = (*(float **)&v->m_matrix);
+            c = v->m_moveSpeed[1] * m[5] + v->m_moveSpeed[0] * m[4] + v->m_moveSpeed[2] * m[6];
         }
         if (nearBlast) {
             float d = (float)fabs(wobble - 1.0f);
@@ -2137,9 +2137,9 @@ void CPed::Render() {
     if ((field_46c & 0x100) && (((char *)this->field_58c)) && !tm->FindTaskByType(0x2c0) && !tm->FindTaskByType(0x338)) {
         if (!(field_46c & 0x2000))
             return;
-        char* veh = (((char *)this->field_58c));
-        int vt = *(int*)(veh + 0x590);
-        if (vt != 9 && *(int*)(veh + 0x594) != 2 && !IsPlayer()) {
+        CVehicle* veh = (CVehicle*)((((char *)this->field_58c)));
+        int vt = veh->m_nVehicleType;
+        if (vt != 9 && veh->m_nVehicleSubType != 2 && !IsPlayer()) {
             CVector* me = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
             CVector* cam = gCamera_603.m_matrix ? &gCamera_603.m_matrix->pos : (CVector*)&gCamera_603.m_placement;
             CVector d;
@@ -2619,11 +2619,11 @@ void CPed::ProcessControl() {
     unsigned f470 = field_470;
     if ((f470 & 0x80000000) && ((field_46c & 1) || (f470 & 0x80000)) && !field_568 && !(f470 & 0x200000)
         && field_588 == 99999.992f && ((CVector*)m_moveSpeed)->MagnitudeSqr() < 0.01f) {
-        char* veh = (char*)field_58c;
-        if (veh) {
-            void* vcol = *(void**)(gModelInfos_b12818_600[*(short*)(veh + 0x22)] + 0x14);
+        CVehicle* veh = (CVehicle*)((char*)field_58c);
+        if (((char*)veh)) {
+            void* vcol = *(void**)(gModelInfos_b12818_600[veh->m_modelIndex] + 0x14);
             void* mcol = *(void**)(gModelInfos_b12818_600[m_modelIndex] + 0x14);
-            int n = ProcessColModels_605(m_matrix, mcol, *(CMatrix**)(veh + 0x14), vcol, gColPoints_c96190_605, 0, 0, false);
+            int n = ProcessColModels_605(m_matrix, mcol, (*(CMatrix **)&veh->m_matrix), vcol, gColPoints_c96190_605, 0, 0, false);
             if (!n) {
                 field_470 &= 0x7fffffff;
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);

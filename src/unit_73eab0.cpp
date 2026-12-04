@@ -4191,18 +4191,18 @@ void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, fl
 // light from the sun direction, intensity fading with distance
 // 0x747400
 void StoreRealTimeShadow_747400(void* ent, float a2, float a3, float a4, float a5, float a6, float a7) {
-    char* e = (char*)ent;
-    CRealTimeShadow_745* sh = *(CRealTimeShadow_745**)(e + 0x134);
+    CPed* e = (CPed*)((char*)ent);
+    CRealTimeShadow_745* sh = (*(CRealTimeShadow_745 **)&e->m_shadow);
     if (!sh)
         return;
-    CVector pos = *(*(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4));
-    if ((e[0x36] & 7) == 3)
-        ((CPed*)e)->GetBonePosition_600510(&pos, 0, 0);
+    CVector pos = *((*(char **)&e->m_matrix) ? (CVector*)((*(char **)&e->m_matrix) + 0x30) : (CVector*)(((char*)e) + 4));
+    if ((((char*)e)[0x36] & 7) == 3)
+        ((CPed*)((char*)e))->GetBonePosition_600510(&pos, 0, 0);
     CVector* c = gCameraP_747.m_matrix ? &gCameraP_747.m_matrix->pos : (CVector*)&gCameraP_747.m_placement;
     float d2 = (pos.x - c->x) * (pos.x - c->x) + (pos.y - c->y) * (pos.y - c->y);
     if (!(gRtShadowRange2 > d2))
         return;
-    if (e != FindPlayerPed_747(-1) && !((CCamVis_747*)&gCameraP_747)->IsSphereVisible(&pos, 2.0f))
+    if (((char*)e) != FindPlayerPed_747(-1) && !((CCamVis_747*)&gCameraP_747)->IsSphereVisible(&pos, 2.0f))
         return;
     float d = sqrtf(d2);
     float half = (float)(gRtShadowFade_94d39c * 0.5);

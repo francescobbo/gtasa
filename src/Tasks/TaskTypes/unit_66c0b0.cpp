@@ -1107,14 +1107,14 @@ void CTaskSimpleCarAlign::StartAnim_670300(CPed* ped) {
 // (right.z >= 0) else 0x160 (blend 8.0); its end calls 0x66b2f0
 // 0x6706d0
 void CTaskSimplePickUpBike::StartAnim_6706d0(CPed* ped) {
-    char* veh = (char*)field_10;
-    float rz = (*(CMatrix**)(veh + 0x14))->right.z;
+    CReferenced* veh = (CReferenced*)((char*)field_10);
+    float rz = ((*(CMatrix **)&veh->pad_11[3]))->right.z;
     int anim;
     if (field_14 == 10 || field_14 == 0xb)
         anim = 0.0f < rz ? 0x15f : 0x161;
     else
         anim = 0.0f <= rz ? 0x162 : 0x160;
-    int group = AnimGroup_66e(veh, anim);
+    int group = AnimGroup_66e(((char*)veh), anim);
     CAnimAssoc_66e* a = BlendAnimation_66e(ped->m_rwObject, group, anim, 8.0f);
     field_c = (intptr_t)a;
     a->SetFinishCallback(PickUpAnimFinished, this);

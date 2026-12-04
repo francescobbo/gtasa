@@ -210,36 +210,36 @@ static char* PedAt_46ad(int h) {
 // 0x46ad60
 void CRunningScript::Func_46ad60(int pedHandle, void* task, int command) {
     if (pedHandle != -1) {
-    char* ped = PedAt_46ad(pedHandle);
-    char* group = FindPedGroupOf(ped);
+    CPed* ped = (CPed*)(PedAt_46ad(pedHandle));
+    char* group = FindPedGroupOf(((char*)ped));
     char* brainPed = 0;
     unsigned char bt = brainType;
     if (bt == 5 || bt == 2 || bt == 0 || bt == 3)
         brainPed = PedAt_46ad(*(isMission ? gMissionLocals : locals));
-    if ((*(unsigned*)(ped + 0x474) & 0x800000) && brainPed != ped) {
+    if ((ped->field_474 & 0x800000) && brainPed != ((char*)ped)) {
         if (task)
             ((CTaskDel_46ad*)task)->DeletingDtor(1);
         return;
     }
     if (brainPed && bt == 5) {
-        if (SetScriptedBrainTask(ped, task))
-            { int slot = GetScriptedTaskSlot(); g_c98580[slot].AddBrainTask(ped, command, task); }
+        if (SetScriptedBrainTask(((char*)ped), task))
+            { int slot = GetScriptedTaskSlot(); g_c98580[slot].AddBrainTask(((char*)ped), command, task); }
         return;
     }
-    if (group && !((CPed*)ped)->IsPlayer()) {
+    if (group && !((CPed*)((char*)ped))->IsPlayer()) {
         CGroupIntel_46ad* gi = (CGroupIntel_46ad*)(group + 0x30);
-        gi->SetScriptCommandTask(ped, task);
-        void* t = gi->GetTaskScriptCommand(ped);
-        { int slot = GetScriptedTaskSlot(); g_c98580[slot].AddGroupTask(ped, command, t); }
+        gi->SetScriptCommandTask(((char*)ped), task);
+        void* t = gi->GetTaskScriptCommand(((char*)ped));
+        { int slot = GetScriptedTaskSlot(); g_c98580[slot].AddGroupTask(((char*)ped), command, t); }
         if (task)
             ((CTaskDel_46ad*)task)->DeletingDtor(1);
         return;
     }
     CEventScriptCommand_46ad ev(3, task, false);
-    char* evGroup = *(char**)(ped + 0x47c);
+    char* evGroup = (*(char **)&ped->m_intelligence);
     void* e = ((CEventGroup*)(evGroup + 0x68))->Add((CEvent *)(&ev), 0);
     if (e)
-        { int slot = GetScriptedTaskSlot(); g_c98580[slot].AddEventTask(ped, command, e); }
+        { int slot = GetScriptedTaskSlot(); g_c98580[slot].AddEventTask(((char*)ped), command, e); }
     } else {
         gSequences_46ad[gOpenSequence].AddTask((CTask*)task);
     }

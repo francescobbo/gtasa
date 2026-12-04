@@ -757,15 +757,15 @@ void CGarage_44b::Func_44b210(char* sc) {
 // 0x44b420
 bool CGarage_44b::Func_44b420(char* sc) {
     for (int i = 0; i < 4; i++) {
-        char* r = sc + i * 0x40;
-        if (!*(short*)(r + 0x12))
+        CStoredCar_44b* r = (CStoredCar_44b*)(sc + i * 0x40);
+        if (!(*(short*)&r->m_wModelIndex))
             continue;
-        CVehicle* v = ((CStoredCar_44b*)r)->RestoreCar();
+        CVehicle* v = ((CStoredCar_44b*)((char*)r))->RestoreCar();
         if (!v)
             continue;
         ((char*)v)[0x42d] &= 0xdf;
         WorldAdd(v);
-        *(short*)(r + 0x12) = 0;
+        (*(short*)&r->m_wModelIndex) = 0;
     }
     for (int i = 0; i < 4; i++)
         if (*(short*)(sc + i * 0x40 + 0x12))
@@ -778,10 +778,10 @@ bool CGarage_44b::Func_44b420(char* sc) {
 // 0x44b490
 bool CGarage_44b::Func_44b490(char* sc) {
     for (int i = 0; i < 3; i++) {
-        char* r = sc + i * 0x40;
-        if (!*(short*)(r + 0x12))
+        CStoredCar_44b* r = (CStoredCar_44b*)(sc + i * 0x40);
+        if (!(*(short*)&r->m_wModelIndex))
             continue;
-        CVehicle* v = ((CStoredCar_44b*)r)->RestoreCar();
+        CVehicle* v = ((CStoredCar_44b*)((char*)r))->RestoreCar();
         if (!v)
             continue;
         ((char*)v)[0x42d] |= 0x20;
@@ -790,7 +790,7 @@ bool CGarage_44b::Func_44b490(char* sc) {
             v->AutomobileSetup();
         else if (v->m_nVehicleSubType == 9)
             v->BikeSetup();
-        *(short*)(r + 0x12) = 0;
+        (*(short*)&r->m_wModelIndex) = 0;
     }
     for (int i = 0; i < 3; i++)
         if (*(short*)(sc + i * 0x40 + 0x12))
@@ -1492,45 +1492,45 @@ int FindGarageForObject_44d8(char* obj); // 0x44d5a0 (alias against same-unit in
 // (type 0x2d), or tilted (flag 8; 0x10 the other way); +0x147 caches the garage, +0x170 the closed door
 // 0x44d860
 void CObject::Func_44d860() {
-    char* obj = (char*)this;
-    if (obj[0x147] < 0)
-        obj[0x147] = (char)FindGarageForObject_44d8(obj);
-    signed char idx = obj[0x147];
+    CEntity* obj = (CEntity*)((char*)this);
+    if (((char*)obj)[0x147] < 0)
+        ((char*)obj)[0x147] = (char)FindGarageForObject_44d8(((char*)obj));
+    signed char idx = ((char*)obj)[0x147];
     if (idx < 0)
         return;
     char* base = (*(char **)&this->field_170);
     CVector bpv = *(*(char**)(base + 0x14) ? (CVector*)(*(char**)(base + 0x14) + 0x30) : (CVector*)(base + 4));
-    char* g = (char*)&gGarages_44d[idx];
+    CGarage_44b* g = (CGarage_44b*)((char*)&gGarages_44d[idx]);
     char* bbox = *(char**)(gModelInfos_44d8[this->m_modelIndex] + 0x14);
     float h = (float)((*(float*)(bbox + 0x14) - *(float*)(bbox + 8)) - 0.10000000149011612);
-    if (!(g[0x4e] & 8)) {
+    if (!(((char*)g)[0x4e] & 8)) {
         float* m = (*(float **)&this->m_matrix);
-        float door = *(float*)(g + 0x38);
-        if ((unsigned char)g[0x4c] == 0x2c)
+        float door = g->f[14];
+        if ((unsigned char)((char*)g)[0x4c] == 0x2c)
             m[14] = bpv.z - door * h;
-        else if ((unsigned char)g[0x4c] == 0x2d)
+        else if ((unsigned char)((char*)g)[0x4c] == 0x2d)
             m[12] = (float)(bpv.x - door * m[0] * 14.0);
         else
             m[14] = (float)(door * h / 1.100000023841858 + bpv.z);
     } else {
         float* m = (*(float **)&this->m_matrix);
-        float door = *(float*)(g + 0x38);
+        float door = g->f[14];
         m[14] = (float)(door * h * 0.47999998927116394 + bpv.z);
-        float a = (&gGarages_44d[obj[0x147]])->f[14];
-        if (((char*)&gGarages_44d[obj[0x147]])[0x4e] & 0x10)
+        float a = (&gGarages_44d[((char*)obj)[0x147]])->f[14];
+        if (((char*)&gGarages_44d[((char*)obj)[0x147]])[0x4e] & 0x10)
             a = -a;
-        TiltDoor_44a8e0((CPlaceable*)obj, a);
+        TiltDoor_44a8e0((CPlaceable*)((char*)obj), a);
     }
-    *(unsigned*)(obj + 0x1c) ^= ((unsigned)((unsigned char)((char*)&gGarages_44d[obj[0x147]])[0x4e] >> 6) ^ *(unsigned*)(obj + 0x1c)) & 1;
+    *(unsigned*)(((char*)obj) + 0x1c) ^= ((unsigned)((unsigned char)((char*)&gGarages_44d[((char*)obj)[0x147]])[0x4e] >> 6) ^ *(unsigned*)(((char*)obj) + 0x1c)) & 1;
     char* rw = (*(char **)&this->m_rwObject);
     if (rw) {
         float* frame = (float*)(*(char**)(rw + 4) + 0x10);
         if ((*(char **)&this->m_matrix))
             ((CMatrix*)(*(char **)&this->m_matrix))->UpdateRwMatrix(frame);
         else
-            ((CPlaceable*)obj)->m_placement.UpdateRwMatrix(frame);
+            ((CPlaceable*)((char*)obj))->m_placement.UpdateRwMatrix(frame);
     }
-    ((CEntity*)obj)->UpdateRwFrame();
+    ((CEntity*)((char*)obj))->UpdateRwFrame();
 }
 
 extern float gTimeStep; // 0xc0fd50
@@ -1701,16 +1701,16 @@ bool CGarage_44b::Func_44dd90() {
     mn.z = g[2];
     FindObjectsIntersectingCube_44dd(&mn, &mx, &count, 16, list, false, true, true, false, false);
     for (int i = 0; (short)i < count; i++) {
-        char* v = list[(short)i];
-        float r = *(float*)(*(char**)(gModelInfos_44bf[*(short*)(v + 0x22)] + 0x14) + 0x24);
-        if (PosOf_44b((CEntity*)v)->x < g[10] - r || PosOf_44b((CEntity*)v)->x > r + g[11]
-            || PosOf_44b((CEntity*)v)->y < g[12] - r || PosOf_44b((CEntity*)v)->y > g[13] + r
-            || PosOf_44b((CEntity*)v)->z < g[2] - r || PosOf_44b((CEntity*)v)->z > g[7] + r)
+        CEntity* v = (CEntity*)(list[(short)i]);
+        float r = *(float*)(*(char**)(gModelInfos_44bf[v->m_modelIndex] + 0x14) + 0x24);
+        if (PosOf_44b((CEntity*)((char*)v))->x < g[10] - r || PosOf_44b((CEntity*)((char*)v))->x > r + g[11]
+            || PosOf_44b((CEntity*)((char*)v))->y < g[12] - r || PosOf_44b((CEntity*)((char*)v))->y > g[13] + r
+            || PosOf_44b((CEntity*)((char*)v))->z < g[2] - r || PosOf_44b((CEntity*)((char*)v))->z > g[7] + r)
             continue;
-        char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
+        char* data = *(char**)(((CEntity*)((char*)v))->GetColModel() + 0x2c);
         for (int k = 0; k < *(short*)data; k++) {
             char* s = *(char**)(data + 8) + k * 0x14;
-            CPlaceable* e = (CPlaceable*)v;
+            CPlaceable* e = (CPlaceable*)((char*)v);
             if (!e->m_matrix) {
                 e->AllocateMatrix();
                 e->m_placement.UpdateMatrix((CMatrix*)e->m_matrix);
@@ -3164,25 +3164,25 @@ bool CPathFind::GeneratePedCreationCoors(float px, float py, float minR, float m
             unsigned la = links[area][li];
             if ((unsigned short)la >= 0x40 || !nodes[la & 0xffff])
                 continue;
-            char* other = nodes[la & 0xffff] + (la >> 16) * 0x1c;
-            if (((node[0x18] & 0x20) || (other[0x18] & 0x20)) && !anyNodes)
+            CPathNode* other = (CPathNode*)(nodes[la & 0xffff] + (la >> 16) * 0x1c);
+            if (((node[0x18] & 0x20) || (((char*)other)[0x18] & 0x20)) && !anyNodes)
                 continue;
-            if ((int)(other[0x1a] & 0xf) <= density)
+            if ((int)(((char*)other)[0x1a] & 0xf) <= density)
                 continue;
             float d1 = (float)sqrt(dSq);
-            double oy = ((CPathNode*)other)->GetPos().y - py;
-            double sy = (((CPathNode*)other)->GetPos().y - py) * oy;
-            double ox = ((CPathNode*)other)->GetPos().x - px;
-            float d2Sq = (float)((((CPathNode*)other)->GetPos().x - px) * ox + sy);
+            double oy = ((CPathNode*)((char*)other))->GetPos().y - py;
+            double sy = (((CPathNode*)((char*)other))->GetPos().y - py) * oy;
+            double ox = ((CPathNode*)((char*)other))->GetPos().x - px;
+            float d2Sq = (float)((((CPathNode*)((char*)other))->GetPos().x - px) * ox + sy);
             if (!(maxR > d1) && !((float)sqrt(d2Sq) < maxR))
                 continue;
             for (int n = 0; n < 5; n++) {
                 float f = (float)((rand() & 0xff) * 0.00390625);
                 *t = f;
                 CVector a, b;
-                a.x = (float)(*(short*)(other + 8) * 0.125);
-                a.y = (float)(*(short*)(other + 10) * 0.125);
-                a.z = (float)(*(short*)(other + 12) * 0.125);
+                a.x = (float)(other->field_8 * 0.125);
+                a.y = (float)(other->field_a * 0.125);
+                a.z = (float)(other->field_c * 0.125);
                 b.x = (float)(*(short*)(node + 8) * 0.125);
                 b.y = (float)(*(short*)(node + 10) * 0.125);
                 b.z = (float)(*(short*)(node + 12) * 0.125);
@@ -3200,7 +3200,7 @@ bool CPathFind::GeneratePedCreationCoors(float px, float py, float minR, float m
                 } else if (!(minOff < d) || !(maxOff > d) || !(rand() & 1))
                     continue;
                 *nodeA = *(int*)(node + 0x12);
-                *nodeB = *(int*)(other + 0x12);
+                *nodeB = (*(int*)&other->pad_e[4]);
                 *out = p;
                 bool found;
                 float gz = GroundZ(p.x, p.y, (float)(p.z + 2.0), &found, 0);
@@ -3960,20 +3960,20 @@ void CPathFind::SwitchNodesInBox(float x0, float x1, float y0, float y1, float z
         int n = end - start;
         int ofs = start * 0x1c;
         do {
-            char* nd = NodesOf(area) + ofs;
-            float x = (float)(*(short*)(nd + 8) * 0.125);
+            CPathNode* nd = (CPathNode*)(NodesOf(area) + ofs);
+            float x = (float)(nd->field_8 * 0.125);
             if (x0 <= x && x <= x1) {
-                float y = (float)(*(short*)(nd + 0xa) * 0.125);
+                float y = (float)(nd->field_a * 0.125);
                 if (y0 <= y && y <= y1) {
-                    float z = (float)(*(short*)(nd + 0xc) * 0.125);
-                    if (z0 <= z && ((CPathNode*)nd)->GetPos().z <= z1 && Func_450ce0(nd)) {
+                    float z = (float)(nd->field_c * 0.125);
+                    if (z0 <= z && ((CPathNode*)((char*)nd))->GetPos().z <= z1 && Func_450ce0(((char*)nd))) {
                         bool same;
                         if ((char)c)
-                            same = !(((nd[0x18] >> 5) ^ nd[0x19]) & 1);
+                            same = !(((((char*)nd)[0x18] >> 5) ^ ((char*)nd)[0x19]) & 1);
                         else
-                            same = ((nd[0x18] >> 5) & 1) == offv;
+                            same = ((((char*)nd)[0x18] >> 5) & 1) == offv;
                         if (!same) {
-                            Func_455ef0(nd, (char**)&vehicleNodes, (char**)&off, offv, c);
+                            Func_455ef0(((char*)nd), (char**)&vehicleNodes, (char**)&off, offv, c);
                             while (vehicleNodes)
                                 Func_455ef0((char*)vehicleNodes, (char**)&vehicleNodes, 0, offv, c);
                             while (off)
@@ -6311,28 +6311,28 @@ void Func_457140(unsigned int* param_1, char* param_2, float* param_3) {
     unsigned char local_4c[12];
     int* local_10 = (int*)*param_1;
     while (local_10 != 0) {
-        int iVar6 = *local_10;
+        CEntity* iVar6 = (CEntity*)(intptr_t)(*local_10);
         local_10 = (int*)local_10[1];
-        if ((*(unsigned short*)(iVar6 + 0x2c) != gD44a_c100c0) && ((*(unsigned char*)(iVar6 + 0x1c) & 1) != 0)) {
-            *(unsigned short*)(iVar6 + 0x2c) = gD44a_c100c0;
-            int iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
+        if ((*(unsigned short*)(((int)(intptr_t)iVar6) + 0x2c) != gD44a_c100c0) && ((*(unsigned char*)(((int)(intptr_t)iVar6) + 0x1c) & 1) != 0)) {
+            *(unsigned short*)(((int)(intptr_t)iVar6) + 0x2c) = gD44a_c100c0;
+            int iVar4 = (intptr_t)((CEntity*)((int)(intptr_t)iVar6))->GetColModel();
             float local_24 = *(float*)(iVar4 + 0x10) + gD44a_8a2248;
-            iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
+            iVar4 = (intptr_t)((CEntity*)((int)(intptr_t)iVar6))->GetColModel();
             float local_28 = *(float*)(iVar4 + 4) - gD44a_8a2248;
-            iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
+            iVar4 = (intptr_t)((CEntity*)((int)(intptr_t)iVar6))->GetColModel();
             float local_20 = *(float*)(iVar4 + 0xc) + gD44a_8a2248;
-            if (*(int*)(iVar6 + 0x14) == 0) {
+            if (*(int*)(((int)(intptr_t)iVar6) + 0x14) == 0) {
                 FuncD44a_560570();
-                FuncD44a_5600f0(*(unsigned int*)(iVar6 + 0x14));
+                FuncD44a_5600f0(*(unsigned int*)(((int)(intptr_t)iVar6) + 0x14));
             }
-            float* mat = *(float**)(iVar6 + 0x14);
+            float* mat = *(float**)(((int)(intptr_t)iVar6) + 0x14);
             float local_40 = mat[4];
             float local_3c = mat[5];
             float local_34 = mat[0];
             float local_30 = mat[1];
             float local_14 = *param_3 - mat[12];
             float local_18 = param_3[1] - mat[13];
-            float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(iVar6 + 0x22)] + 0x14) + 0x24);
+            float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(((int)(intptr_t)iVar6) + 0x22)] + 0x14) + 0x24);
             float* pfVar5 = FuncD44a_543cd0(local_4c);
             if ((*param_3 <= *pfVar5 + fVar1) &&
                 (param_3[1] <= pfVar5[1] + fVar1) &&
@@ -6446,29 +6446,29 @@ void Func_457720(unsigned int* param_1, char* param_2, float* param_3) {
     unsigned char local_4c[12];
     int* local_10 = (int*)*param_1;
     while (local_10 != 0) {
-        int iVar6 = *local_10;
+        CEntity* iVar6 = (CEntity*)(intptr_t)(*local_10);
         local_10 = (int*)local_10[1];
-        if ((*(unsigned short*)(iVar6 + 0x2c) != gD44a_c100c0) && ((*(unsigned char*)(iVar6 + 0x1c) & 1) != 0)) {
-            *(unsigned short*)(iVar6 + 0x2c) = gD44a_c100c0;
-            if ((*(unsigned char*)(iVar6 + 0x36) & 7) == 1) {
-                int iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
+        if ((*(unsigned short*)(((int)(intptr_t)iVar6) + 0x2c) != gD44a_c100c0) && ((*(unsigned char*)(((int)(intptr_t)iVar6) + 0x1c) & 1) != 0)) {
+            *(unsigned short*)(((int)(intptr_t)iVar6) + 0x2c) = gD44a_c100c0;
+            if ((*(unsigned char*)(((int)(intptr_t)iVar6) + 0x36) & 7) == 1) {
+                int iVar4 = (intptr_t)((CEntity*)((int)(intptr_t)iVar6))->GetColModel();
                 float local_24 = *(float*)(iVar4 + 0x10) + 0.30000001192092896;
-                iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
+                iVar4 = (intptr_t)((CEntity*)((int)(intptr_t)iVar6))->GetColModel();
                 float local_28 = *(float*)(iVar4 + 4) - 0.30000001192092896;
-                iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
+                iVar4 = (intptr_t)((CEntity*)((int)(intptr_t)iVar6))->GetColModel();
                 float local_20 = *(float*)(iVar4 + 0xc) + 0.30000001192092896;
-                if (*(int*)(iVar6 + 0x14) == 0) {
+                if (*(int*)(((int)(intptr_t)iVar6) + 0x14) == 0) {
                     FuncD44a_560570();
-                    FuncD44a_5600f0(*(unsigned int*)(iVar6 + 0x14));
+                    FuncD44a_5600f0(*(unsigned int*)(((int)(intptr_t)iVar6) + 0x14));
                 }
-                float* mat = *(float**)(iVar6 + 0x14);
+                float* mat = *(float**)(((int)(intptr_t)iVar6) + 0x14);
                 float local_40 = mat[4];
                 float local_3c = mat[5];
                 float local_34 = mat[0];
                 float local_30 = mat[1];
                 float local_14 = *param_3 - mat[12];
                 float local_18 = param_3[1] - mat[13];
-                float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(iVar6 + 0x22)] + 0x14) + 0x24);
+                float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(((int)(intptr_t)iVar6) + 0x22)] + 0x14) + 0x24);
                 float* pfVar5 = FuncD44a_543cd0(local_4c);
                 if ((*param_3 <= *pfVar5 + fVar1) &&
                     (param_3[1] <= pfVar5[1] + fVar1) &&

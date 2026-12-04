@@ -263,21 +263,21 @@ void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
     }
     CVector V = (*(CVector*)&this->field_18);
     float P = this->field_14;
-    char* b = (((char *)this->field_24));
-    if ((b[0x36] & 7) > 1 && (b[0x36] & 7) < 5) {
-        if (*(void**)(b + 0x14) == 0) {
-            ((CUnk_560570_6a5*)b)->Func_560570();
-            ((CUnk_5600f0_6a5*)(b + 4))->Func_5600f0((intptr_t)*(void**)(b + 0x14));
+    CEntity* b = (CEntity*)((((char *)this->field_24)));
+    if ((((char*)b)[0x36] & 7) > 1 && (((char*)b)[0x36] & 7) < 5) {
+        if ((*(void **)&b->m_matrix) == 0) {
+            ((CUnk_560570_6a5*)((char*)b))->Func_560570();
+            ((CUnk_5600f0_6a5*)(((char*)b) + 4))->Func_5600f0((intptr_t)(*(void **)&b->m_matrix));
         }
         CVector out;
-        V = *MultiplyMatrixWithVector(&out, *(void**)(b + 0x14), &V);
-        char* c = (((char *)this->field_24));
+        V = *MultiplyMatrixWithVector(&out, (*(void **)&b->m_matrix), &V);
+        CEntity* c = (CEntity*)((((char *)this->field_24)));
         float q;
-        if (*(void**)(c + 0x14) != 0) {
-            char* d = *(char**)(c + 0x14);
+        if ((*(void **)&c->m_matrix) != 0) {
+            char* d = (*(char **)&c->m_matrix);
             q = Func_8547ea(-*(float*)(d + 0x10), *(float*)(d + 0x14));
         } else {
-            q = *(float*)(c + 0x10);
+            q = c->m_placement.heading;
         }
         P = P + q;
     }

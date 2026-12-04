@@ -994,8 +994,8 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         }
         if (*(unsigned*)((char*)object + 0x140) & 0x2000000)
             touch = false;
-        char* pad = (char *)(pedp->GetPad());
-        if (pad && *(short*)(pad + 0x10e) && ((CEntity*)object)->m_modelIndex == 0x172)
+        CPad* pad = (CPad*)((char *)(pedp->GetPad()));
+        if (((char*)pad) && pad->field_10e && ((CEntity*)object)->m_modelIndex == 0x172)
             goto done;
         if (!touch)
             goto done;
@@ -1009,11 +1009,11 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
             }
             if (wt) {
                 int slot = *(int*)(GetWeaponInfo_45b(wt, 1) + 0x14);
-                char* w = (char*)pedp + slot * 0x1c + 0x5a0; // the ped's weapon in that slot: type +0, ammo +0xc
-                if (*(int*)w != wt) {
+                CWeapon* w = (CWeapon*)((char*)pedp + slot * 0x1c + 0x5a0); // the ped's weapon in that slot: type +0, ammo +0xc
+                if (*(int*)((char*)w) != wt) {
                     if (gStreamingLoaded[((CEntity*)object)->m_modelIndex][0] != 1)
                         goto done;
-                    if (!*(int*)w || (!*(int*)(w + 0xc) && !Func_458cd0(slot))) {
+                    if (!*(int*)((char*)w) || (!w->total && !Func_458cd0(slot))) {
                         if (gTimeInMsU_45b - pedp->m_playerData->m_nLastTimeFiring < 0x5dc || !Func_4598e0_45b(wt)) {
                             g_9f5058_45b = 6;
                             goto done;
@@ -1022,7 +1022,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                         g_9f5058_45b = 6;
                         if (Func_458cd0(slot) && (type == 4 || type == 3 || type == 2 || type == 0x16)) {
                             Func_459000((CEntity*)ped);
-                            ((CWeapon*)w)->Reload(0);
+                            ((CWeapon*)((char*)w))->Reload(0);
                         }
                         if (!Func_4598e0_45b(wt))
                             touch = false;

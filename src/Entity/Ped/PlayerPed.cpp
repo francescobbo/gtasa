@@ -165,13 +165,13 @@ bool CUnk_625f30::Func_626110() {
         return false;
     if (!Func_5ff670() && field_530 != 0x32)
         return false;
-    char* intel = ((char*)this->field_47c);
-    if (*(int*)(intel + 4) || *(int*)(intel + 0xc))
+    CIntel* intel = (CIntel*)(((char*)this->field_47c));
+    if ((*(int*)&intel->pad_0[4]) || (*(int*)&intel->pad_0[12]))
         return false;
-    CTask* t = *(CTask**)(intel + 0x10);
+    CTask* t = (*(CTask **)&intel->pad_0[16]);
     if (t && t->GetTaskType() != 0x2c5)
         return false;
-    if (((CTaskMgr*)(intel + 4))->GetTaskPrimary(0))
+    if (((CTaskMgr*)(((char*)intel) + 4))->GetTaskPrimary(0))
         return false;
     if (!IsAlive())
         return false;

@@ -243,17 +243,17 @@ struct CAEVehicleAudio_706 {
 // the train state (+0x5b8..)
 // 0x706300
 CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
-    char* t = (char*)this;
-    memset(t + 0x5d8, 0, 0x90);
+    CTrain* t = (CTrain*)((char*)this);
+    memset(((char*)t) + 0x5d8, 0, 0x90);
     char* mi = gModelInfos_706[model];
     this->m_nVehicleSubType = 6;
     this->m_nVehicleType = 6;
     char* h = gHandling_caca24[*(unsigned char*)(mi + 0x4a)];
-    *(char**)(t + 0x384) = h;
+    *(char**)(((char*)t) + 0x384) = h;
     (*(int*)&this->m_nHandlingFlags) = *(int*)(h + 0xd0);
     CVehicle::SetModelIndex(model);
-    memset(t + 0x668, 0, 0x44);
-    BikeClumpNodes(this->m_rwObject, t + 0x668);
+    memset(((char*)t) + 0x668, 0, 0x44);
+    BikeClumpNodes(this->m_rwObject, ((char*)t) + 0x668);
     this->m_aDoors[2].field_a = 2;
     *(short*)&this->m_aDoors[2].field_8 = 0x14;
     if (this->m_modelIndex == 0x23a) {
@@ -268,23 +268,23 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_aDoors[3].field_0 = 1.2566370964050293f;
     *(short*)&this->m_aDoors[3].field_8 = 0x14;
     this->m_aDoors[3].field_a = 2;
-    t[0x5b8] = t[0x5b8] & 0xd9 | 0x81;
-    t[0x5b9] = t[0x5b9] & 0xfa | 2;
-    t[0x5ca] = 0;
-    t[0x5cb] = (char)(rand() & 3 | t[0x5cb] & 0xf0);
-    t[0x5cb] = (char)(((rand() & 3) + 1) << 4 & 0xf0 | t[0x5cb] & 0xf);
+    ((char*)t)[0x5b8] = ((char*)t)[0x5b8] & 0xd9 | 0x81;
+    ((char*)t)[0x5b9] = ((char*)t)[0x5b9] & 0xfa | 2;
+    ((char*)t)[0x5ca] = 0;
+    ((char*)t)[0x5cb] = (char)(rand() & 3 | ((char*)t)[0x5cb] & 0xf0);
+    ((char*)t)[0x5cb] = (char)(((rand() & 3) + 1) << 4 & 0xf0 | ((char*)t)[0x5cb] & 0xf);
     this->m_pTemporaryPassenger = 0;
-    t[0x488] = 5;
-    *(unsigned*)(t + 0x1c) |= 1;
-    *(unsigned*)(t + 0x40) |= 0x20000;
+    ((char*)t)[0x488] = 5;
+    *(unsigned*)(((char*)t) + 0x1c) |= 1;
+    *(unsigned*)(((char*)t) + 0x40) |= 0x20000;
     this->m_fCurrentRailDistance = 0.0f;
     this->m_fTrainSpeed = 0.0f;
     this->m_nTimeWhenCreated = gTimeMs_706;
     this->field_5c8 = 0;
-    t[0x5c0] = 0;
+    ((char*)t)[0x5c0] = 0;
     (*(int*)&this->m_nTimeWhenStoppedAtStation) = 0;
-    ((CModelInfo*)mi)->ChooseVehicleColour(t + 0x434, t + 0x435, t + 0x436, t + 0x437, 1);
-    h = *(char**)(t + 0x384);
+    ((CModelInfo*)mi)->ChooseVehicleColour(((char*)t) + 0x434, ((char*)t) + 0x435, ((char*)t) + 0x436, ((char*)t) + 0x437, 1);
+    h = *(char**)(((char*)t) + 0x384);
     this->m_mass = *(float*)(h + 4);
     this->m_turnMass = *(float*)(h + 0xc);
     (*(int*)&this->m_centreOfMass) = *(int*)(h + 0x14);
@@ -296,14 +296,14 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     if (0.0099999998f < drag)
         drag = (float)(drag * 0.5 / 1000.0);
     this->m_airResistance = drag;
-    *(unsigned*)(t + 0x1c) |= 0x80000000;
+    *(unsigned*)(((char*)t) + 0x1c) |= 0x80000000;
     this->m_fAutoPilotCurrentSpeed = 0.0f;
-    *(unsigned*)(t + 0x40) = *(unsigned*)(t + 0x40) & ~8u | 4;
+    *(unsigned*)(((char*)t) + 0x40) = *(unsigned*)(((char*)t) + 0x40) & ~8u | 4;
     (*(int*)&this->m_pPrevCarriage) = 0;
     (*(int*)&this->m_pNextCarriage) = 0;
-    t[0x36] = t[0x36] & 7 | 0x30;
-    t[0x3d0] = 0;
-    ((CAEVehicleAudio_706*)(t + 0x138))->Initialise(t);
+    ((char*)t)[0x36] = ((char*)t)[0x36] & 7 | 0x30;
+    ((char*)t)[0x3d0] = 0;
+    ((CAEVehicleAudio_706*)(((char*)t) + 0x138))->Initialise(((char*)t));
 }
 
 // 0x7056e0
@@ -1324,32 +1324,32 @@ void CTrain::Func_708510() {
 
 // 0x708a20
 void CTrain::ProcessControl() {
-    char* train = (char*)this;
-    train[0x429] &= ~0x20;
-    CAEVehicleAudioEntity* audio = (CAEVehicleAudioEntity*)(train + 0x138);
+    CTrain* train = (CTrain*)((char*)this);
+    ((char*)train)[0x429] &= ~0x20;
+    CAEVehicleAudioEntity* audio = (CAEVehicleAudioEntity*)(((char*)train) + 0x138);
     audio->Service();
     if (g_c33928)
         return;
     CVector previousPosition = *GetPosition();
     float previousHeading = GetHeading();
-    unsigned char track = (unsigned char)train[0x5c0];
+    unsigned char track = (unsigned char)((char*)train)[0x5c0];
     int count = (unsigned short)gNumTrackNodes_cb91c8[track];
     float length = gTrackLengths[track];
     CTrainNode_705* nodes = gTrackNodes_cb91d8[track];
-    if (train[0x5b9] & 1) {
+    if (((char*)train)[0x5b9] & 1) {
         gta_missing_at(0x709ead, "derailed train control");
         return;
     }
 
-    unsigned char flags = (unsigned char)train[0x5b8];
+    unsigned char flags = (unsigned char)((char*)train)[0x5b8];
     float& distance = this->m_fCurrentRailDistance;
     float& speed = this->m_fTrainSpeed;
     if (flags & 8) {
-        if ((train[0x36] & 0xf8) == 0) {
+        if ((((char*)train)[0x36] & 0xf8) == 0) {
             gta_missing_at(0x708b41, "player train controls and derailment");
             return;
         }
-        AdvanceTrainEngine_708(train);
+        AdvanceTrainEngine_708(((char*)train));
     } else {
         char* previous = (*(char **)&this->m_pPrevCarriage);
         if (previous) {
@@ -1399,7 +1399,7 @@ void CTrain::ProcessControl() {
     matrix->pos.x = (float)((rear.x + front.x) * 0.5);
     matrix->pos.y = (float)((rear.y + front.y) * 0.5);
     matrix->pos.z = (float)((rear.z + front.z) * 0.5);
-    float height = -*(float*)(collision + 8) + *(float*)(*(char**)(train + 0x384) + 0xbc);
+    float height = -*(float*)(collision + 8) + *(float*)(*(char**)(((char*)train) + 0x384) + 0xbc);
     matrix->pos.z += height;
     CVector forward = {front.x - rear.x, front.y - rear.y, front.z - rear.z};
     forward.Normalise();
@@ -1420,7 +1420,7 @@ void CTrain::ProcessControl() {
     float light2 = Func_5b5f80(nodes[(frontNode + 1) % count].Func_706260(), 0.5f);
     this->m_fContactSurfaceBrightness = light1 + (light2 - light1) * t;
 
-    CVector& velocity = *(CVector*)(train + 0x44);
+    CVector& velocity = *(CVector*)(((char*)train) + 0x44);
     CVector& turn = (*(CVector*)&this->m_turnSpeed[0]);
     float inverseStep = (float)(1.0 / gTimeStep);
     velocity.x = (matrix->pos.x - previousPosition.x) * inverseStep;
@@ -1448,17 +1448,17 @@ void CTrain::ProcessControl() {
                         previousPosition.y - currentPosition.y,
                         previousPosition.z - currentPosition.z};
     m_movedDistance = sqrtf(movement.MagnitudeSqrInline());
-    if (train[0x5b8] & 0x18) {
+    if (((char*)train)[0x5b8] & 0x18) {
         float front = *(float*)(collision + 0x10);
         CVector probe = {
             currentPosition.x + matrix->up.x * front + velocity.x * gTimeStep,
             currentPosition.y + matrix->up.y * front + velocity.y * gTimeStep,
             currentPosition.z + matrix->up.z * front + velocity.z * gTimeStep
         };
-        MarkPlaybackArea(probe, 3.0f, train, false);
+        MarkPlaybackArea(probe, 3.0f, ((char*)train), false);
     }
-    if (!(train[0x429] & 0x20))
-        ScanForPedDanger(train);
+    if (!(((char*)train)[0x429] & 0x20))
+        ScanForPedDanger(((char*)train));
 }
 
 

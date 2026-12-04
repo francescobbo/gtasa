@@ -4205,12 +4205,12 @@ void Func_5cb4b0() {
         g_c4fd30[i * 0x20] = 0;
     gCamera_bfc448_5cb.Func_518720(0.1f);
     Func_746350(0);
-    char* ped = FindPlayerPed(-1);
+    CPlayerPed* ped = (CPlayerPed*)(FindPlayerPed(-1));
     char* info = gPlayers[gPlayerIndex];
-    char* pd = *(char**)(ped + 0x480);
+    char* pd = (*(char **)&ped->m_playerData);
     ((CWanted*)(pd ? *(char**)pd : 0))->Func_57b140();
-    *(unsigned*)(ped + 0x1c) &= ~0x80u;
-    ((CPlayerPed*)ped)->Func_6271c0();
+    *(unsigned*)(((char*)ped) + 0x1c) &= ~0x80u;
+    ((CPlayerPed*)((char*)ped))->Func_6271c0();
     *(unsigned short*)(GetPad(0) + 0x10e) |= 0x80;
     ((CPlayerInfo*)info)->Func_561590(1, 10000.0f);
     sprintf(g_bfe9b0, "%s.CUT", gCutsceneName_c50f7c);

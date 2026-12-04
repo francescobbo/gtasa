@@ -583,20 +583,20 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             }
             AddScriptCommand_669(ped, t);
         }
-        char* pv = (char*)ped->field_58c;
-        if (*(short*)(pv + 0x22) != 0x23a && *(int*)(pv + 0x590) == 6 && !((CVehSub608_669*)(pv + 0x608))->Func_6f6300()) {
+        CVehicle* pv = (CVehicle*)((char*)ped->field_58c);
+        if (pv->m_modelIndex != 0x23a && pv->m_nVehicleType == 6 && !((CVehSub608_669*)(((char*)pv) + 0x608))->Func_6f6300()) {
             if (PadIdle_669(pad)) {
                 int a = Func_65d7f0_669(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), 0x182);
                 float one = 1.0f;
                 ((CVehicle*)ped->field_58c)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&one);
             }
-        } else if (*(int*)(pv + 0x590) != 0 || ((CVehDamage_669*)(pv + 0x5a0))->Func_6f5530(2) != 1) {
+        } else if (pv->m_nVehicleType != 0 || ((CVehDamage_669*)(((char*)pv) + 0x5a0))->Func_6f5530(2) != 1) {
             ((CVehicle*)*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
             Func_6675d0(ped, true);
         } else if (!((CVehicle*)ped->field_58c)->IsDoorMissing(2)) {
             char* anim = (char*)Func_4e07c0_669(ped->m_rwObject, 0x182);
-            char* cv = (char*)ped->field_58c;
-            bool doorAnim = (*(unsigned char*)(cv + 0x487) & 1) || (*(unsigned char*)(cv + 0x486) & 1);
+            CVehicle* cv = (CVehicle*)((char*)ped->field_58c);
+            bool doorAnim = ((*(unsigned char*)&cv->pad_486[1]) & 1) || ((*(unsigned char*)&cv->pad_486[0]) & 1);
             if (!doorAnim && !anim) {
                 if (PadIdle_669(pad)) {
                     ((CVehicle*)ped->field_58c)->Func_70d1c0(1);
@@ -635,8 +635,8 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             AddScriptCommand_669(ped, t);
         }
     }
-    char* held = (char *)(((CPed*)ped)->GetHeldEntity());
-    if (held && *(short*)(held + 0x22) == gModelId && !gIkMgr.Func_635f30(ped)
+    CReferenced* held = (CReferenced*)((char *)(((CPed*)ped)->GetHeldEntity()));
+    if (((char*)held) && (*(short*)&held->pad_11[17]) == gModelId && !gIkMgr.Func_635f30(ped)
         && RandomRange(0, 0x3c) == 0xf) {
         CTask* f = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x133);
         if (f)

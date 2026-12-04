@@ -5050,10 +5050,10 @@ float NextBulkCall_54cbd0(float, float); // 0x54cbd0
 
 // 0x6cff90
 void CAutomobile::Func_6cff90(float param_2, float param_3, float param_4, float param_5, float param_6) {
-    int param_1 = (intptr_t)this;
+    CAutomobile* param_1 = (CAutomobile*)(intptr_t)((intptr_t)this);
 
     this->m_autoPilot.m_vecDestinationCoors.x = param_2;
-    *(unsigned char *)(param_1 + 0x36) = *(unsigned char *)(param_1 + 0x36) & 7 | 0x18;
+    *(unsigned char *)(((int)(intptr_t)param_1) + 0x36) = *(unsigned char *)(((int)(intptr_t)param_1) + 0x36) & 7 | 0x18;
     this->m_autoPilot.m_vecDestinationCoors.y = param_3;
     this->m_autoPilot.m_vecDestinationCoors.z = param_4;
     this->m_autoPilot.m_nCarMission = 0x14;
@@ -5064,7 +5064,7 @@ void CAutomobile::Func_6cff90(float param_2, float param_3, float param_4, float
       float fVar1 = (float)(NextBulkCall_54cbd0(*(float *)((*(int*)&this->m_matrix) + 0x10), *(float *)((*(int*)&this->m_matrix) + 0x14)) + gNextDraft_8a1fa8);
       (*(float*)&this->pad_8a8[0]) = fVar1;
       if (gNextDraft_8a1fb0 < fVar1) {
-        float *p = (float *)(param_1 + 0x8a8);
+        float *p = (float *)(((int)(intptr_t)param_1) + 0x8a8);
         double v;
         do {
           v = *p - gNextDraft_8a1fb0;
@@ -5076,7 +5076,7 @@ void CAutomobile::Func_6cff90(float param_2, float param_3, float param_4, float
 
 // 0x6d0070
 void CAutomobile::Func_6d0070(float param_2, float param_3, float param_4, float param_5, float param_6) {
-    int param_1 = (intptr_t)this;
+    CAutomobile* param_1 = (CAutomobile*)(intptr_t)((intptr_t)this);
 
     this->m_autoPilot.m_vecDestinationCoors.x = param_2;
     this->m_autoPilot.m_nCarMission = 0x16;
@@ -5085,7 +5085,7 @@ void CAutomobile::Func_6d0070(float param_2, float param_3, float param_4, float
     this->m_autoPilot.m_vecDestinationCoors.z = param_4;
     ((CPlane*)this)->m_minAltitude = param_5;
     ((CPlane*)this)->m_maxAltitude = (param_4 < param_6) ? param_6 : param_4;
-    *(unsigned char *)(param_1 + 0x36) = *(unsigned char *)(param_1 + 0x36) & 7 | 0x18;
+    *(unsigned char *)(((int)(intptr_t)param_1) + 0x36) = *(unsigned char *)(((int)(intptr_t)param_1) + 0x36) & 7 | 0x18;
     if ((*(float*)&this->pad_8a8[0]) == 0.0) {
       (*(float*)&this->pad_8a8[0]) = NextBulkCall_54cbd0(*(float *)((*(int*)&this->m_matrix) + 0x10), *(float *)((*(int*)&this->m_matrix) + 0x14));
     }

@@ -707,21 +707,21 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
     char* t = (*(char **)&other->m_playerData->m_pCurrentProstitutePed);
     if (t != 0 && t != p) return false;
     if (Func_70b040_688() != 1) return false;
-    char* c = (((char *)other->field_58c));
-    if (reinterpret_cast<CUnk_70be_688*>(c)->Func_70be30()) return false;
-    if (reinterpret_cast<CUnk_70be_688*>(c)->Func_70be70()) return false;
+    CVehicle* c = (CVehicle*)((((char *)other->field_58c)));
+    if (reinterpret_cast<CUnk_70be_688*>(((char*)c))->Func_70be30()) return false;
+    if (reinterpret_cast<CUnk_70be_688*>(((char*)c))->Func_70be70()) return false;
     int* ev = reinterpret_cast<CUnk_6adb_688*>((*(char **)&other->m_intelligence) + 4)->Func_6adb90();
     if (reinterpret_cast<CTask*>(ev)->GetTaskType() != 0x2c5) return false; // slot 4 of the event
-    if (*(char**)(c + 0x460) != b) return false;
+    if ((*(char **)&c->m_driver) != b) return false;
     char* pt = (((char *)ped->field_58c));
     if (pt == 0) {
-        if (c[0x484] != 0) return false;
+        if (((char*)c)[0x484] != 0) return false;
     } else {
-        if (pt != c) return false;
+        if (pt != ((char*)c)) return false;
         if (pt[0x484] != 1) return false;
     }
-    if (*(unsigned char*)(c + 0x488) == 0) return false;
-    if ((*(unsigned*)(*(char**)(c + 0x384) + 0xcc) >> 9) & 1) return false;
+    if (c->m_nMaxPassengers == 0) return false;
+    if ((*(unsigned*)(*(char**)(((char*)c) + 0x384) + 0xcc) >> 9) & 1) return false;
     char* pa = (*(char **)&ped->m_matrix);
     char* pp = pa ? pa + 0x30 : p + 4;
     char* ba = (*(char **)&other->m_matrix);

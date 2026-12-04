@@ -1418,7 +1418,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
 // friendly front passenger (and the reverse); *outDoor in: the preferred door (0: none)
 // 0x678d90
 bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
-    char* veh = (char*)vehicle;
+    CVehicle* veh = (CVehicle*)((char*)vehicle);
     char* p = (char*)ped;
     CVector* passengerSeat = (*(int*)&vehicle->m_passengers[0]) ? (CVector*)gSitOffset_ca6424 : 0;
     CVector* driverSeat = (*(int*)&vehicle->m_driver) ? (CVector*)gSitOffset_ca6424 : 0;
@@ -1429,7 +1429,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
         passengerSeat = 0;
         CTask* active = (CTask*)((CUnk_6ac4b8_2*)((*(char **)&ped->m_intelligence) + 4))->Func_6ad8d0();
         if (active->GetTaskType() != 0x2bc && fabsf(((*(CMatrix **)&vehicle->m_matrix))->right.z) < 0.1) {
-            CVector* vp = PosOf_6749(veh);
+            CVector* vp = PosOf_6749(((char*)veh));
             CVector* pp = PosOf_6749(p);
             float dx = pp->x - vp->x;
             float dy = pp->y - vp->y;
@@ -1475,7 +1475,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
         } else if (Func_6777f0(ped, blocker, &p8))
             d8x = d8y = 999.9f;
     }
-    char* handling = *(char**)(veh + 0x384);
+    char* handling = *(char**)(((char*)veh) + 0x384);
     if ((*(unsigned*)(handling + 0xcc) & 0x8000) && vehicle->m_nVehicleType == 0
         && !(((CAutomobile*)vehicle)->m_aCarNodes[10] && ((CAutomobile*)vehicle)->m_aCarNodes[8])) {
         // one side only
@@ -1511,7 +1511,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
             if (Func_676ba0(vehicle, 8, passengerSeat)) {
                 char* passenger = (*(char **)&vehicle->m_passengers[0]);
                 if (passenger && vehicle->m_nVehicleType != 9
-                    && !((*(unsigned*)(*(char**)(veh + 0x384) + 0xcc) >> 9) & 1)
+                    && !((*(unsigned*)(*(char**)(((char*)veh) + 0x384) + 0xcc) >> 9) & 1)
                     && (PedsInSameGroup_6749(passenger, ped)
                         || (*(unsigned*)((*(char **)&vehicle->m_passengers[0]) + 0x46c) & 0x20000000)
                         || vehicle->m_nCreatedBy == 2)

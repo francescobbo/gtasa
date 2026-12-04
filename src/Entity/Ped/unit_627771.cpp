@@ -212,9 +212,9 @@ void CPlayerPed::Func_628270(int type) {
     }
     if (!((*(unsigned*)(info + 0x18) >> 3) & 1))
         m_playerData->m_nPlayerFlags &= ~8;
-    char* a = (char*)GetAssociation(m_rwObject, 0xe0);
-    if (a)
-        *(unsigned short*)(a + 0x2e) |= 9;
+    CAssoc_627* a = (CAssoc_627*)((char*)GetAssociation(m_rwObject, 0xe0));
+    if (((char*)a))
+        a->flags |= 9;
     gCamera_6282.Func_5171e0();
 }
 
@@ -291,14 +291,14 @@ void CPed::UpdateAimedAtPed(bool b) {
         return;
     if (!(*(unsigned char*)(Func_7771e0_627(rec[0], ((CPedAimCall_627*)this)->Func_602970()) + 0x18) & 1))
         return;
-    char* tIntel = (*(char **)&target->m_intelligence);
-    if (!((CIntel_61cfb0*)tIntel)->Func_61cfb0((CVector*)posBase))
+    CUnk_61bb76* tIntel = (CUnk_61bb76*)((*(char **)&target->m_intelligence));
+    if (!((CIntel_61cfb0*)((char*)tIntel))->Func_61cfb0((CVector*)posBase))
         return;
-    CTask* task = *(CTask**)(tIntel + 4);  // the first primary task
+    CTask* task = (*(CTask **)&tIntel->field_4);  // the first primary task
     if (!task)
-        task = *(CTask**)(tIntel + 8);
+        task = (*(CTask **)&tIntel->field_8);
     if (!task)
-        task = *(CTask**)(tIntel + 0xc);
+        task = (*(CTask **)&tIntel->pad_9[3]);
     if (task && task->GetTaskType() == 0x259)
         return;
     if (rec[0] != 0x17)
@@ -311,7 +311,7 @@ void CPed::UpdateAimedAtPed(bool b) {
         group->intel.AddEvent(&ge);
     } else {
         CEventGunAimedAt ev((CReferenced*)this);
-        ((CUnk_61bb76*)tIntel)->GetEventGroup()->Add(&ev, false);
+        ((CUnk_61bb76*)((char*)tIntel))->GetEventGroup()->Add(&ev, false);
     }
 }
 

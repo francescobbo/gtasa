@@ -8466,9 +8466,9 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
         return 0;
     case 0x465: { // char (handle) 0x604310 when it exists and +0xfc is set
         CollectParameters(1);
-        char* p = AtHandle_la(gPedPool_la, gScriptParams[0], 0x7c4);
-        if (p && *(int*)(p + 0xfc))
-            ((CPed*)p)->DetachFromEntity();
+        CPed* p = (CPed*)(AtHandle_la(gPedPool_la, gScriptParams[0], 0x7c4));
+        if (((char*)p) && (*(int*)&p->m_attachedTo))
+            ((CPed*)((char*)p))->DetachFromEntity();
         return 0;
     }
     case 0x454: // camera position (0xbfcbc8)

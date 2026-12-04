@@ -2862,7 +2862,7 @@ int CVehicleWheelEffects_718::Update(int surface, int damage, float contact, flo
                                      CVector* position, float, int wheel, int state, char* flags, int effects) {
     CVehicle* playerVehicle = FindWheelEffectsPlayerVehicle_718(-1, false);
     CVehicle* vehicle = (CVehicle*)this;
-    char* bytes = (char*)vehicle;
+    CVehicle* bytes = (CVehicle*)((char*)vehicle);
     if (vehicle->m_flags & 0x20000)
         return 0;
     const CVector& origin = vehicle->m_matrix ? vehicle->m_matrix->pos : *(CVector*)&vehicle->m_placement;
@@ -2873,7 +2873,7 @@ int CVehicleWheelEffects_718::Update(int surface, int damage, float contact, flo
     delta.y = cam.y - origin.y;
     delta.z = cam.z - origin.z;
     float distanceSquared = delta.MagnitudeSqrInline();
-    bool forceMarks = (bytes[0x42d] & 1) != 0;
+    bool forceMarks = (((char*)bytes)[0x42d] & 1) != 0;
     if (distanceSquared > 625.0f && !forceMarks)
         return 0;
     unsigned phase = vehicle->m_modelIndex + gFrameCounter;
@@ -2891,7 +2891,7 @@ int CVehicleWheelEffects_718::Update(int surface, int damage, float contact, flo
             wet = true;
     }
     bool slow = speed < 1.0f;
-    CVector& velocity = *(CVector*)(bytes + 0x44);
+    CVector& velocity = *(CVector*)(((char*)bytes) + 0x44);
     float traction = vehicle->m_gasPedal;
     if (damage == 1 && (speed > (double)0.1f || surface == 1) &&
         gSurfaceInfos.Func_576df0(collision[0x23]) == 1) {
@@ -2974,7 +2974,7 @@ int CVehicleWheelEffects_718::Update(int surface, int damage, float contact, flo
     if (vehicle->m_modelIndex == 0x1d7)
         skid = skid + (wheel < 2 ? 0.15f : -0.15f) * vehicle->m_matrix->right;
     float size = vehicle->FindWheelWidth(wheel & 1);
-    RegisterWheelSkidmark_718(bytes + wheel, &skid, vehicle->m_matrix->up.x, vehicle->m_matrix->up.y, state, flags, size);
+    RegisterWheelSkidmark_718(((char*)bytes) + wheel, &skid, vehicle->m_matrix->up.x, vehicle->m_matrix->up.y, state, flags, size);
     return 0;
 }
 

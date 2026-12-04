@@ -551,7 +551,7 @@ void CMonsterTruck::Func_6fc8a0() {
 
 // 0x6fca90
 void CMonsterTruck::Func_6fca90() {
-    int param_1 = (intptr_t)this;
+    CMonsterTruck* param_1 = (CMonsterTruck*)(intptr_t)((intptr_t)this);
     char *mi = gModelInfos[this->m_modelIndex];
     float *ext = *(float **)(mi + 0x14);
     char *d = *(char **)((char *)ext + 0x2c);
@@ -574,8 +574,8 @@ void CMonsterTruck::Func_6fca90() {
         *(void **)(d + 0x10) = RwMalloc(0x90, 0);
     }
 
-    x = *(char **)(param_1 + 0x384);
-    w = (float *)(param_1 + 0x888);
+    x = *(char **)(((int)(intptr_t)param_1) + 0x384);
+    w = (float *)(((int)(intptr_t)param_1) + 0x888);
     off = 0;
     for (c = 0; c < 4; c++) {
         Func_4d2040(c, v, false);
@@ -602,8 +602,8 @@ void CMonsterTruck::Func_6fca90() {
     this->m_fRearHeightAboveRoad = fVar1;
     for (k = 0; k < 4; k++) {
         float f7 = Func_6ce0b0(1);
-        *(float *)(param_1 + 0x838 + 4 * k) = f7 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad;
-        *(float *)(param_1 + 0x7d4 + 4 * k) = 1.0f;
+        *(float *)(((int)(intptr_t)param_1) + 0x838 + 4 * k) = f7 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad;
+        *(float *)(((int)(intptr_t)param_1) + 0x7d4 + 4 * k) = 1.0f;
     }
 
     fVar1 = this->m_fFrontHeightAboveRoad - (*(float*)&this->pad_138[16]);
@@ -631,7 +631,7 @@ extern unsigned char gTypedDraft_94b3dc; // 0x94b3dc
 
 // 0x6fcd50
 void CMonsterTruck::ProcessControl() {
-    int param_1 = (intptr_t)this;
+    CMonsterTruck* param_1 = (CMonsterTruck*)(intptr_t)((intptr_t)this);
     float fVar1;
     char cVar2;
 
@@ -681,17 +681,17 @@ void CMonsterTruck::ProcessControl() {
       }
     }
     CAutomobile::ProcessControl();
-    if ((*(unsigned int *)(param_1 + 0x1c) >> 6 & 1) == 0) {
+    if ((*(unsigned int *)(((int)(intptr_t)param_1) + 0x1c) >> 6 & 1) == 0) {
       if ((((this->m_moveSpeed[0] == 0.0) && (this->m_moveSpeed[1] == 0.0)) &&
           (this->m_moveSpeed[2] == 0.0)) &&
          ((this->m_turnSpeed[0] == 0.0 && (this->m_turnSpeed[1] == 0.0)))) {
         if (this->m_turnSpeed[2] != 0.0) {
-          ((CTypedBulkCall_6fc6f0*)(param_1))->Call();
+          ((CTypedBulkCall_6fc6f0*)(((int)(intptr_t)param_1)))->Call();
           return;
         }
       }
       else {
-        ((CTypedBulkCall_6fc6f0*)(param_1))->Call();
+        ((CTypedBulkCall_6fc6f0*)(((int)(intptr_t)param_1)))->Call();
       }
     }
     return;

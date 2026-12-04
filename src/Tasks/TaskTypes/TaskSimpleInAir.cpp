@@ -55,9 +55,9 @@ bool CTaskSimpleInAir::MakeAbortable(void* p, int priority, void* cause) {
     }
 
     if (field_1c) {
-        char* association = reinterpret_cast<char*>(field_1c);
-        *reinterpret_cast<float*>(association + 0x1c) = -8.0f;
-        *reinterpret_cast<unsigned short*>(association + 0x2e) |= 4;
+        CUnk_4d8050* association = (CUnk_4d8050*)(reinterpret_cast<char*>(field_1c));
+        association->field_1c = -8.0f;
+        association->field_2e |= 4;
         field_1c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         field_1c = 0;
     }

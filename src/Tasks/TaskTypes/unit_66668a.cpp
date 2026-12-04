@@ -48,8 +48,8 @@ CAnimAssoc_666* AddAnim(void* clump, int group, int id); // 0x4ddc10 adds an ani
 void Func_660030(void* assoc, void* data);                     // 0x660030
 // 0x666e40
 void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
-    char* veh = (char*)ped->field_58c;
-    int group = gVehicleAnimGroups[*(unsigned char*)(*(char**)(veh + 0x384) + 0xde)].Func_71e250(0x182);
+    CVehicle* veh = (CVehicle*)((char*)ped->field_58c);
+    int group = gVehicleAnimGroups[*(unsigned char*)(*(char**)(((char*)veh) + 0x384) + 0xde)].Func_71e250(0x182);
     CAnimAssoc_666* a = AddAnim(ped->m_rwObject, group, 0x182);
     field_c = (intptr_t)a;
     a->SetFinishCallback(Func_660030, this);
@@ -260,8 +260,8 @@ void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
         return;
     if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x338))
         return;
-    char* v = (char*)ped->field_58c;
-    if (*(int*)(v + 0x590) != 0 || *(int*)(v + 0x594) == 2 || ped->m_createdBy == 2)
+    CVehicle* v = (CVehicle*)((char*)ped->field_58c);
+    if (v->m_nVehicleType != 0 || v->m_nVehicleSubType == 2 || ped->m_createdBy == 2)
         return;
     if (field_20 != -1)
         Func_660110();

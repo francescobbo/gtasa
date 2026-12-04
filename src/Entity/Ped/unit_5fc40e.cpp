@@ -343,7 +343,7 @@ static bool ClearAt_5fc40e(CVector* vehPos, CVector p) {
 // Not reproduced: the fallback search (b set, nothing clear) and the flag/x87 details; the ped's
 // position is written only where the original writes it (the side candidates).
 bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
-    char* self = (char*)this;
+    CPed* self = (CPed*)((char*)this);
     CEntity* veh = (CEntity*)v;
     CVector vehPos, pedPos, cur, tmp;
     CVector* pp = PosOf_5fd(this);
@@ -369,7 +369,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     pedPos = *pp;
     unsigned char keepBit = (*(unsigned char*)&this->m_flags) & 1;
     (*(unsigned char*)&this->m_flags) &= 0xfe;
-    *(unsigned int*)(self + 0x40) |= 0x10000;
+    *(unsigned int*)(((char*)self) + 0x40) |= 0x10000;
     (*(int*)&this->m_moveSpeed[0]) = 0;
     (*(int*)&this->m_moveSpeed[1]) = 0;
     (*(int*)&this->m_moveSpeed[2]) = 0;
@@ -462,7 +462,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
 
     // flags back (bit 0 of +0x1c restored, +0x40 bit 16 cleared)
     (*(unsigned char*)&this->m_flags) = ((*(unsigned char*)&this->m_flags) & 0xfe) | keepBit;
-    *(unsigned int*)(self + 0x40) &= 0xfffeffff;
+    *(unsigned int*)(((char*)self) + 0x40) &= 0xfffeffff;
     if (!ok) {
         if (!b)
             return false;

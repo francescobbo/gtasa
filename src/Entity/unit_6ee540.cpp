@@ -107,9 +107,9 @@ static float BmxAnimationSine_6ee(const char* animation, float phase) {
 // 0x6ee730
 void CBmx::ProcessControl() {
     CBike::ProcessControl();
-    char* bmx = (char*)this;
+    CBmx* bmx = (CBmx*)((char*)this);
     char* driver = (*(char **)&this->m_driver);
-    if ((*(unsigned*)(bmx + 0x1c) & 0x40) || (bmx[0x36] & 0xf8) || !driver)
+    if ((*(unsigned*)(((char*)bmx) + 0x1c) & 0x40) || (((char*)bmx)[0x36] & 0xf8) || !driver)
         return;
     bool model510 = this->m_modelIndex == 510;
     char* hop = FindBmxAnimation_6ee(*(void**)(driver + 0x18), 0xd0);
