@@ -73,9 +73,8 @@ MARKS = {0x56b890: "FIRST_FRAME",  # first in-game world render (0x54ecc0, fade 
 # Temporary shims (not decompilation; never in src/): address -> (callee-popped arg bytes, return
 # kind 'v' void / 'i' eax = value / 'f' fldz, value, reason). Each logs "SHIM <addr>" on its first call.
 # SHIMS entries that apply even though src defines the function (force_shims patches our code).
-FORCED_SHIMS = {0x6337f0}
+FORCED_SHIMS = set()
 SHIMS = {
-    0x6337f0: (0, "i", 0, "TEMPORARY, FORCED over our definition: peds at attractors around the player (from 0x633af0 at game start); ours creates one there, the original none before ~118 s (cause not found, see integrator.md) -- the created ped pulls in post-118 s code"),
 }
 
 
