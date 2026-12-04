@@ -42,9 +42,9 @@ void FlushSpriteBatch() {
     if (gBatchCount_d0baa8 <= 0)
         return;
     if (gBatchFlag_d0baac) {
-        (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(6, 0);
+        (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 0);
         Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, gTempIndices, gBatchCount_d0baa8 * 6);
-        (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(6, 1);
+        (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 1);
         gBatchCount_d0baa8 = 0;
         return;
     }

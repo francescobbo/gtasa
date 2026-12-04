@@ -99,5 +99,5 @@ extern RwGlobals* gRwEngineInstance_778130; // 0xd23664: RenderWare engine insta
 void Func_778280() {
     char s[15];
     memcpy(s, "This is a test", sizeof(s));
-    (*(void (**)(char*, const char*))(((char*)gRwEngineInstance_778130) + 0x114))(s, "This is a test");
+    (*(void (**)(char*, const char*))&gRwEngineInstance_778130->stringFuncs.vecStrcmp)(s, "This is a test");
 }

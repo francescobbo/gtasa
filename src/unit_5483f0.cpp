@@ -1863,7 +1863,7 @@ void LoadingScreen_54e240(const char* title, const char* text, const char*) {
 
 typedef int (*RwRenderStateSet_54e)(int state, int value);
 extern RwGlobals* gRwEngine_54e;            // 0xd23664
-#define RS_54E(st, v) (*(RwRenderStateSet_54e*)(((char*)gRwEngine_54e) + 0x20))(st, v)
+#define RS_54E(st, v) (*(RwRenderStateSet_54e*)&gRwEngine_54e->dOpenDevice.fpRenderStateSet)(st, v)
 void Func_73f080();  // 0x73f080
 void Func_734b80();  // 0x734b80
 void RenderSky();  // 0x72bc60

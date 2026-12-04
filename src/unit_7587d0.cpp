@@ -317,7 +317,7 @@ void* RwIm3DTransform(void* v, int n, void* m, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive(int prim, unsigned short* idx, int n); // 0x823d60
 int RwIm3DEnd();                                // 0x823d30
 static void DrawShadowBatch_759() {
-    (*(void (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, 0);
+    (*(void (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
     Func_551d80();
     if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 0x18)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
@@ -331,7 +331,7 @@ void FlushShadowBatchIf_7598d0(char force, int nIdx, int nVerts) {
     if (gNumTempIndices + nIdx >= 0x1000 || nVerts + gNumTempVerts >= 0x800 || force) {
         if (gNumTempIndices && gNumTempVerts) {
             // DrawShadowBatch_759 written out: the original inlines it here
-            (*(void (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, 0);
+            (*(void (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
             Func_551d80();
             if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 0x18)) {
                 RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
@@ -488,7 +488,7 @@ extern int gScreenH;          // 0xca3db4
 extern int gRtShadowIntensity; // 0xc0f6e8
 void Sprite2dInitPerFrame();           // 0x756aa0
 void DrawRect(CRect* r, CRGBA_72f340* c); // 0x757690
-static inline void RS_75a(int s, int v) { (*(void (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(s, v); }
+static inline void RS_75a(int s, int v) { (*(void (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(s, v); }
 // stencil shadows on screen: the volumes into the stencil (back faces incrementing, front faces
 // decrementing), then a screen-wide black rect (alpha 50 scaled by 0xc0f6e8) where the stencil is set
 void* RwMalloc(unsigned size, int hint);      // 0x778660

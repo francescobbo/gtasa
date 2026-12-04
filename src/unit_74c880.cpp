@@ -413,7 +413,7 @@ void PrintString(float x, float y, const unsigned short* s); // 0x738180
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                          const CRGBA_74d& c); // 0x758150
 void DrawRect(const CRect* r, const CRGBA_74d* c); // 0x757690
-#define RS_74d(a, b) (*(void (**)(int, int))(((char*)gRwEngineInstance_74d) + 0x20))(a, b)
+#define RS_74d(a, b) (*(void (**)(int, int))&gRwEngineInstance_74d->dOpenDevice.fpRenderStateSet)(a, b)
 // scan lines over the screen (with col1 / col2) and a bar sliding down every 2 s
 static void ScanLines_74d(unsigned char c, unsigned char g, unsigned char lineA, unsigned char barA) {
     for (int i = 3; i - 3 < gScreenH; i += 4) {
@@ -2085,20 +2085,20 @@ void CMovingMarkerR_753::Func_7522c0() {
         top.z = m->pos.z + 3.0;
         bool arrow = false;
         if (m->type == 1) {
-            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(1, *(int*)gFinishFlagTex_ce94f4);
-            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(8, 0);
-            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(6, 1);
-            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(0xc, 1);
-            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(2, 1);
+            (*(void (**)(int, int))&gRwEngine_753->dOpenDevice.fpRenderStateSet)(1, *(int*)gFinishFlagTex_ce94f4);
+            (*(void (**)(int, int))&gRwEngine_753->dOpenDevice.fpRenderStateSet)(8, 0);
+            (*(void (**)(int, int))&gRwEngine_753->dOpenDevice.fpRenderStateSet)(6, 1);
+            (*(void (**)(int, int))&gRwEngine_753->dOpenDevice.fpRenderStateSet)(0xc, 1);
+            (*(void (**)(int, int))&gRwEngine_753->dOpenDevice.fpRenderStateSet)(2, 1);
             CVector s;
             float w, h;
             if (CalcScreenCoors(&top, &s, &w, &h, false, true))
                 DrawSprite_752(s.x, s.y, s.z, w * m->radius * 0.5, h * m->radius * 0.5, m->r, m->g, m->b, 0xff,
                                1.0f / s.z, m->a, 0, 0);
-            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(1, 0);
-            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(8, 1);
-            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(6, 1);
-            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(0xc, 0);
+            (*(void (**)(int, int))&gRwEngine_753->dOpenDevice.fpRenderStateSet)(1, 0);
+            (*(void (**)(int, int))&gRwEngine_753->dOpenDevice.fpRenderStateSet)(8, 1);
+            (*(void (**)(int, int))&gRwEngine_753->dOpenDevice.fpRenderStateSet)(6, 1);
+            (*(void (**)(int, int))&gRwEngine_753->dOpenDevice.fpRenderStateSet)(0xc, 0);
         } else {
             arrow = true;
         }
@@ -2151,7 +2151,7 @@ void Func_7531a0() {
     for (int i = 0; i < 32; i++)
         if (((char*)&gMovingMarkers_cebf20[i])[2])
             ((CMovingMarkerR_753*)&gMovingMarkers_cebf20[i])->Func_7522c0();
-    (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(0x14, 2);
+    (*(void (**)(int, int))&gRwEngine_753->dOpenDevice.fpRenderStateSet)(0x14, 2);
 }
 
 extern int gMirrorsOn;          // 0xce9500
@@ -2393,7 +2393,7 @@ static void DrawQuad_752(const CVector* q) {
 // 0x7527d0
 void DrawMirror() {
     typedef void (*RS)(int, int);
-#define RS_752(a, b) (*(RS*)(((char*)gRwEngine_753) + 0x20))(a, b)
+#define RS_752(a, b) (*(RS*)&gRwEngine_753->dOpenDevice.fpRenderStateSet)(a, b)
     if (!gMirrorsOn)
         return;
     float w = (float)*(int*)(*(char**)(gRwCamera + 0x60) + 0xc);

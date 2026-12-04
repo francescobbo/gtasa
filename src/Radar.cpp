@@ -593,7 +593,7 @@ void SetTexturedSpriteVertices_757010(int count, const float* positions, const f
 void* GetFirstTexture(void* dictionary); // 0x7617b0
 
 static void RadarRenderState(int state, unsigned value) {
-    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(state, value);
+    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(state, value);
 }
 
 // 0x5a0420
@@ -1633,12 +1633,12 @@ void Func_5a59f0() {
     double kx = fw / 640.0 * 60.0;
     int x0 = (int)kx, x1 = (int)(fw - kx);
     Func_5a55a0();
-    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(8, 0);
-    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(6, 0);
-    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xc, 1);
-    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(10, 5);
-    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xb, 6);
-    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xe, 0);
+    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(8, 0);
+    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 0);
+    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
+    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(10, 5);
+    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xb, 6);
+    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xe, 0);
     float zero[2] = {0.0f, 0.0f};
     float scr[2];
     Func_5a0620(scr, zero);

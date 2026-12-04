@@ -224,7 +224,7 @@ void Func_569200() {}
 
 extern RwGlobals* gRwEngineInstance;  // 0xd23664 (+0x20 render state set)
 typedef void (*RwRenderStateSet_569)(int state, int value);
-#define RW_STATE_569(st, v) (*(RwRenderStateSet_569*)(((char*)gRwEngineInstance) + 0x20))(st, v)
+#define RW_STATE_569(st, v) (*(RwRenderStateSet_569*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(st, v)
 void Func_768560();  // 0x768560
 // render states (14, 12 on; 20 = 2), then 0x762b10 / 0x762be0 / 0x768560
 // 0x569210

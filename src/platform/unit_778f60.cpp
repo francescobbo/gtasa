@@ -201,13 +201,13 @@ void* RwMalloc(int size, int hint); // 0x778660
 // Returns the copy, or 0 when RwMalloc fails.
 // 0x779460
 char* CopyPathWithBackslashes_779460(const char* path) {
-    char* p = (char*)RwMalloc((*(int (**)(const char*))(((char*)gRwEngineInstance) + 0x120))(path) + 1, 0);
+    char* p = (char*)RwMalloc((*(int (**)(const char*))&gRwEngineInstance->stringFuncs.vecStrlen)(path) + 1, 0);
     if (p) {
-        (*(void (**)(char*, const char*))(((char*)gRwEngineInstance) + 0xf8))(p, path);
-        char* s = (*(char* (**)(char*, int))(((char*)gRwEngineInstance) + 0x10c))(p, '/');
+        (*(void (**)(char*, const char*))&gRwEngineInstance->stringFuncs.vecStrcpy)(p, path);
+        char* s = (*(char* (**)(char*, int))&gRwEngineInstance->stringFuncs.vecStrchr)(p, '/');
         while (s) {
             *s = '\\';
-            s = (*(char* (**)(char*, int))(((char*)gRwEngineInstance) + 0x10c))(p, '/');
+            s = (*(char* (**)(char*, int))&gRwEngineInstance->stringFuncs.vecStrchr)(p, '/');
         }
     }
     return p;
@@ -217,7 +217,7 @@ char* CopyPathWithBackslashes_779460(const char* path) {
 // 0x7794e0
 void LayoutBulkCall_7794e0(int p) {
     if (p)
-        (*(void (**)(int))(((char*)gRwEngineInstance) + 0x138))(p);
+        (*(void (**)(int))&gRwEngineInstance->memoryFuncs.rwfree)(p);
 }
 
 // OutputDebugStringA on the message, then a newline (the first argument is unused).
@@ -402,7 +402,7 @@ void Func_779990(HWND combo) {
             if (aspect == gFloat_8a22e0 || aspect == gFloat_8a1fc8 || aspect == gFloat_8c0088 || aspect == gFloat_8ad610) {
                 char buf[100];
                 const char* suffix = aspect == gFloat_8a22e0 ? "(FULLSCREEN)" : "(WIDESCREEN)";
-                (*(int (**)(char*, const char*, ...))(((char*)gRwEngineInstance) + 0xf0))(buf, "%lu x %lu x %lu %s",
+                (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(buf, "%lu x %lu x %lu %s",
                                                                                  vm.width, vm.height, vm.depth, suffix);
                 WPARAM idx = SendMessageA(combo, CB_ADDSTRING, 0, (LPARAM)buf);
                 SendMessageA(combo, CB_SETITEMDATA, idx, i);
@@ -465,7 +465,7 @@ char** GetVideoModeNames() {
         }
         gModeNames[i] = (char*)MemCalloc(100, 1, 0);
         if (gModeNames[i])
-            (*(int (**)(char*, const char*, ...))(((char*)gRwEngineInstance) + 0xf0))(gModeNames[i], "%lu X %lu X %lu",
+            (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(gModeNames[i], "%lu X %lu X %lu",
                                                                              vm.width, vm.height, vm.depth);
     }
     return gModeNames;

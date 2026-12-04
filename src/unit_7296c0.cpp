@@ -809,7 +809,7 @@ void RenderBirds() {
 
 extern RwGlobals* gRwEngineInstance_72c;          // 0xd23664
 typedef void (*RS_72c)(int, int);
-#define RENDERSTATE_72C(a, b) (*(RS_72c*)(((char*)gRwEngineInstance_72c) + 0x20))(a, b)
+#define RENDERSTATE_72C(a, b) (*(RS_72c*)&gRwEngineInstance_72c->dOpenDevice.fpRenderStateSet)(a, b)
 extern CPlaceable gCamera_72c;               // 0xbfc448
 extern float gWeatherA;                // 0xd0d050
 extern unsigned char gFogCol[4];      // 0xc0f69c (r, g, b, a)
@@ -925,7 +925,7 @@ void* RwIm3DTransform_72b(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd_72b();                                                 // 0x823d30
 extern RwGlobals* gRwEngineInstance_72b;        // 0xd23664
-#define RENDERSTATE_72B(a, b) (*(RS_72c*)(((char*)gRwEngineInstance_72b) + 0x20))(a, b)
+#define RENDERSTATE_72B(a, b) (*(RS_72c*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet)(a, b)
 extern CPlaceable gCamera_72b;             // 0xbfc448
 extern unsigned char g_ccdfc8;             // 0xccdfc8
 extern unsigned short gClockSec_bfd4c4;    // 0xbfd4c4

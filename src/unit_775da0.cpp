@@ -147,7 +147,7 @@ void Func_775fd0_534(int index) {
     *(char*)&gWeaponTargets_d16278[index][0] = 0;
 }
 
-#define RS_776(a, b) (*(void (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(a, b)
+#define RS_776(a, b) (*(void (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(a, b)
 static CVector* EntityPos_776(char* e) {
     char* m = *(char**)(e + 0x14);
     return m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);

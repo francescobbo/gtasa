@@ -899,7 +899,7 @@ void* RwIm3DTransform(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd();                                                 // 0x823d30
 typedef void (*RS_738)(int, int);
-#define RENDERSTATE_738(a, b) (*(RS_738*)(((char*)gRwEngineInstance) + 0x20))(a, b)
+#define RENDERSTATE_738(a, b) (*(RS_738*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(a, b)
 extern char gTempVerts[];     // 0xcef2a8
 extern short gTempIndices[];  // 0xced2a8
 extern int gNumVerts_cd20c0;         // 0xcd20c0

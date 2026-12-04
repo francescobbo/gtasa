@@ -130,7 +130,7 @@ void SetSpriteMaskVertices_757430(int count, const float* positions, float z) {
 __declspec(noinline) void FlushSpriteBuffer_756b20() { // 0x757d90 jumps here
     if (gField_d0bab4 <= 0)
         return;
-    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(9, 2);
+    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 2);
     Im2DRenderIndexed(3, gQuadVerts, gField_d0bab4, gTempIndices, gField_d0bab0);
     gField_d0bab4 = 0;
     gField_d0bab0 = 0;
@@ -154,7 +154,7 @@ void SetSpriteVertices(const CRect& rc, const CRGBA_72f340& bl, const CRGBA_72f3
 }
 
 int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00 (below)
-static void SetRenderState(int s, unsigned v) { (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(s, v); }
+static void SetRenderState(int s, unsigned v) { (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(s, v); }
 
 // quad vertices with explicit texture coordinates (corners tl, tr, br, bl)
 // 0x757520 target: ?SetQuadVertices_757520@@YAXPAUCIm2DVertex@@ABUCRect@@PBE222MMMMMMMM@Z
@@ -173,9 +173,9 @@ __declspec(noinline) void SetQuadVertices_757520(CIm2DVertex* v, const CRect& rc
 // 0x757660
 void CFontSprite_737150::SetRenderState() {
     if (!texture)
-        (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, 0);
+        (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
     else
-        (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, *(int*)texture);
+        (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, *(int*)texture);
 }
 
 // Untextured rectangle (vertex alpha on unless opaque).
@@ -399,7 +399,7 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA_72f340& col
         v[2].z = gSpriteNearZ; v[2].rhw = gSpriteRecipZ; v[2].color = packed;
         v[2].u = (gSinTable_c40ef0[c] + 1.0f) * kHalf;
         v[2].v = (gSinTable_c40ef0[s] + 1.0f) * kHalf;
-        (*(int (**)(void*, int, int, int, int))(((char*)gRwEngineInstance) + 0x2c))(gSpriteVerts, 3, 2, 1, 0);
+        (*(int (**)(void*, int, int, int, int))&gRwEngineInstance->dOpenDevice.fpIm2DRenderTriangle)(gSpriteVerts, 3, 2, 1, 0);
     }
 }
 
@@ -430,8 +430,8 @@ void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3,
 void DrawBarChart(float x, float y, unsigned short width, unsigned char height, float progress,
                          signed char shadow, char showPercent, char border, CRGBA_72f340 color,
                          CRGBA_72f340 bg) {
-    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, 0);
-    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(7, 1);
+    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
+    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(7, 1);
     if (progress < 0.0f)
         progress = 0.0f;
     float fill = x + progress / (float)100.0 * (float)width;
@@ -515,9 +515,9 @@ CStatic_7586c0::~CStatic_7586c0() {}
 void CSprite_757ee0::Func_758050(const CRect& rc, const CRGBA_72f340& bl, const CRGBA_72f340& br,
                                  const CRGBA_72f340& tl, const CRGBA_72f340& tr) {
     SetSpriteVertices(rc, bl, br, tl, tr);
-    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(1, texture ? *(unsigned*)texture : 0);
+    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, texture ? *(unsigned*)texture : 0);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
-    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(1, 0);
+    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
 }
 
 extern int g_ced2a0; // 0xced2a0: used count of gTempIndices (no name evidence yet)

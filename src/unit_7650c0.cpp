@@ -58,7 +58,7 @@ void* Func_7650e0(void* stream) {
     double t0 = (double)TimerRead();
     float start = (float)(t0 / (double)TimerFreq());
     unsigned char* tex;
-    if (!(*(int (**)(void*, void*, unsigned))(((char*)gRwEngineInstance) + 0xb0))(stream, &tex, size2))
+    if (!(*(int (**)(void*, void*, unsigned))&gRwEngineInstance->stdFunc[26])(stream, &tex, size2))
         return 0;
     if (gField_d19020 == 8) {
         double t1 = (double)TimerRead();
@@ -100,7 +100,7 @@ void* ReadTxdFromStream(void* stream) {
             double t0 = (double)TimerRead();
             float start = (float)(t0 / (double)TimerFreq());
             unsigned char* tex;
-            if (!(*(int (**)(void*, void*, unsigned))(((char*)gRwEngineInstance) + 0xb0))(stream, &tex, size2))
+            if (!(*(int (**)(void*, void*, unsigned))&gRwEngineInstance->stdFunc[26])(stream, &tex, size2))
                 goto fail;
             if (gField_d19020 == 8) {
                 double t1 = (double)TimerRead();
@@ -136,7 +136,7 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
     double t0 = (double)TimerRead();
     float start = (float)(t0 / (double)TimerFreq());
     unsigned char* tex;
-    if (!(*(int (**)(void*, void*, unsigned))(((char*)gRwEngineInstance) + 0xb0))(stream, &tex, size2))
+    if (!(*(int (**)(void*, void*, unsigned))&gRwEngineInstance->stdFunc[26])(stream, &tex, size2))
         return false;
     if (gField_d19020 == 8) {
         double t1 = (double)TimerRead();

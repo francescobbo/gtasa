@@ -1592,7 +1592,7 @@ void CCamera::DrawBorders_521770() {
     GetScreenRect_517220(&r);
     if ((*(int*)&this->pad_5a[54]) == 0 || (*(int*)&this->pad_5a[54]) == 2)
         (*(int*)&this->pad_5a[74]) = 0x50;
-    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, 0);
+    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
     CRect b;
     b.left = -5.0f;
     b.top = r.bottom;

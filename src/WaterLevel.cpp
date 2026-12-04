@@ -1918,7 +1918,7 @@ void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar_71f 
 
 extern RwGlobals* gRwEngineInstance_728;  // 0xd23664
 typedef void (*RS_728)(int, int);
-#define RENDERSTATE_728(a, b) (*(RS_728*)(((char*)gRwEngineInstance_728) + 0x20))(a, b)
+#define RENDERSTATE_728(a, b) (*(RS_728*)&gRwEngineInstance_728->dOpenDevice.fpRenderStateSet)(a, b)
 extern int gNumTempVerts;        // 0xced22c
 extern int gNumTempIndices;      // 0xced2a0
 extern char gTempVerts_728[];        // 0xcef2a8
