@@ -1237,8 +1237,9 @@ bool CTaskSimpleCarGetIn::ProcessPed(void* p) {
 #include "Pool.h"
 #include "AEAudioEntity.h"
 #include "Matrix.h"
+#include "BaseModelInfo.h"
 extern int gTimeMs;                         // 0xc0fd74
-extern char* gModelInfos_66c[];             // 0xb12818 (vehicle infos: +0x3c type, +0x5c seat data; ped infos: +0x14 col model)
+extern CBaseModelInfo* gModelInfos_66c[];             // 0xb12818 (vehicle infos: +0x3c type, +0x5c seat data; ped infos: +0x14 col model)
 extern unsigned char gStreamingLoaded[][0x14]; // 0x95c8b0 (1: loaded)
 extern CPathFind gPaths;                    // 0x9e6a90
 extern CCamera gCamera;                     // 0xbfc448
@@ -1726,7 +1727,7 @@ CTaskComplexGoToBoatSteeringWheel::CTaskComplexGoToBoatSteeringWheel(CReferenced
 // 0x66e320
 void CTaskComplexGoToBoatSteeringWheel::Func_66e320() {
     CEntity* veh = (CEntity*)field_18;
-    char* mi = gModelInfos_66c[veh->m_modelIndex];
+    char* mi = ((char*)gModelInfos_66c[veh->m_modelIndex]);
     CVector* seat = *(CVector**)(mi + 0x5c);
     if (*(int*)(mi + 0x3c) != 5)
         seat = (CVector*)((char*)seat + 0x30);
@@ -2000,7 +2001,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(void* p) {
         if (gCamera.IsSphereVisible(&field_1c, g_8a1d44_673))
             return true;
         if (gCamera.IsSphereVisible(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement,
-                                    *(float*)(*(char**)(gModelInfos_66c[ped->m_modelIndex] + 0x14) + 0x24)))
+                                    *(float*)((*(char **)&gModelInfos_66c[ped->m_modelIndex]->m_pColModel) + 0x24)))
             return true;
         if (!Func_624980(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, g_8a1d44_673, -1, 0, true, true, true))
             return true;

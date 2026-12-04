@@ -15,7 +15,8 @@
 #include "ColModel_41a.h"
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
-extern char* gModelInfos[];                    // 0xb12818
+#include "BaseModelInfo.h"
+extern CBaseModelInfo* gModelInfos[];                    // 0xb12818
 extern ObjectPool<char[0x7c4]>* gPedPool;      // 0xc018a8
 extern ObjectPool<char[0xa18]>* gVehiclePool;  // 0xc018ac
 extern ObjectPool<CObjectPoolSlot>* gObjectPool; // 0xc018b4
@@ -381,7 +382,7 @@ void Func_6c85e0(CUnk_6c7ba2_4* list, CPed* ped) {
 // points along both sides of a vehicle
 // 0x6c8750
 void Func_6c8750(CUnk_6c7ba2_4* list, CEntity* veh) {
-    CColModel_41a* col = *(CColModel_41a**)(gModelInfos[veh->m_modelIndex] + 0x14);
+    CColModel_41a* col = (*(CColModel_41a **)&gModelInfos[veh->m_modelIndex]->m_pColModel);
     float side = col->boxMax[0] + g_8a22b0;
     float len = col->boxMax[1] - col->boxMin[1];
     CVector right = veh->m_matrix->right;
@@ -604,11 +605,11 @@ void Func_6c9260(float x, float y, float z, float maxDist) {
         CPhysical* v = (CPhysical*)gVehiclePool->GetAt(i);
         if (v && ((CVehicle*)v)->m_nVehicleType == 0) { // the vehicle's type (0: automobile)
             float speed = sqrtf(v->m_moveSpeed[2] * v->m_moveSpeed[2] + v->m_moveSpeed[0] * v->m_moveSpeed[0] + v->m_moveSpeed[1] * v->m_moveSpeed[1]);
-            CColModel_41a* col = *(CColModel_41a**)(gModelInfos[v->m_modelIndex] + 0x14);
+            CColModel_41a* col = (*(CColModel_41a **)&gModelInfos[v->m_modelIndex]->m_pColModel);
             if (speed < 0.005f && col->boxMax[2] < 1.5f) {
                 CUnk_6c7ba2_3 pts;
                 pts.count = 0;
-                col = *(CColModel_41a**)(gModelInfos[v->m_modelIndex] + 0x14);
+                col = (*(CColModel_41a **)&gModelInfos[v->m_modelIndex]->m_pColModel);
                 Func_6c7f50(&pts, x, y, z, v->m_matrix, (CVector*)col->sphere, (CVector*)col->boxMin, (CVector*)col->boxMax, maxDist);
                 for (int k = 0; k < pts.count; k++)
                     Add_6c7(pts.points[k]);

@@ -236,6 +236,7 @@ void CUnk_5ae470::Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius) {
 }
 
 #include "Task.h"
+#include "BaseModelInfo.h"
 struct CTaskMgr_5aef { CTask* Func_6ad8d0(); }; // 0x6ad8d0 first non-null primary task
 char* FindPlayerPed(int player); // 0x560ee0
 extern int gTimeMs; // 0xc0fd74
@@ -2491,7 +2492,7 @@ void CBranchBulkCall_5aa820::Call() {
     *((char*)this + 0x36) = 0; // +0x36 byte, raw offset (no layout for this class yet)
 }
 
-extern char *gModelInfos[];             // 0xb12818
+extern CBaseModelInfo* gModelInfos[];             // 0xb12818
 extern double gLift_8a1dc0;             // 0x8a1dc0
 unsigned int BranchBulkCall_853e0c();   // 0x853e0c
 int Func_853e30();                      // 0x853e30
@@ -2537,7 +2538,7 @@ void CBranchBulkCall_5aa840::Call() {
             model = 1 - Func_853e30();
         }
         model = GetLoadedPedModel_4082b0(model);
-        radius = *(float *)(gModelInfos[model] + 0x28);
+        radius = *(float *)(((char*)gModelInfos[model]) + 0x28);
         pos[0] = 0.0f;
         pos[1] = 0.0f;
         pos[2] = 0.0f;
@@ -2611,7 +2612,7 @@ void CBranchBulkView_5a74b0::Func_5aaab0() {
             mdl = GetLoadedPedModel_4082b0(mdl);
             {
                 char slot = *(self + 0x36);
-                int obj = Func_6301e0(*(float *)(gModelInfos[mdl] + 0x28), mdl, (float *)posBuf, 0);
+                int obj = Func_6301e0(*(float *)(((char*)gModelInfos[mdl]) + 0x28), mdl, (float *)posBuf, 0);
                 *(int *)(self + 0x38 + slot * 4) = obj;
                 if (obj != 0) {
                     *(self + 0x36) = *(self + 0x36) + 1;

@@ -197,6 +197,7 @@ void Func_5a10a0(int handle, char on) {
 }
 
 #include "Rgba_72f340.h"
+#include "BaseModelInfo.h"
 extern float g_8a1ef8; // 0x8a1ef8: added to a negative z
 extern int   gScreenW; // 0xca3db0
 extern int   gScreenH; // 0xca3db4
@@ -327,7 +328,7 @@ struct CPoolRaw_5a2 { char* objects; signed char* flags; };
 extern CPoolRaw_5a2* gPedPool;     // 0xc018a8
 extern CPoolRaw_5a2* gVehiclePool; // 0xc018ac
 extern CPoolRaw_5a2* gObjectPool;  // 0xc018b4
-extern char* gModelInfos[];        // 0xb12818
+extern CBaseModelInfo* gModelInfos[];        // 0xb12818
 extern int gCurrArea;              // 0xbffbe4
 int  GetActualPickupIndex(int handle);       // 0x4596a0
 extern char gPickups[620][0x20];      // 0x9f02d8
@@ -391,7 +392,7 @@ void DrawBlipMarkers() {
             float h;
             if ((d & 0x3c) == 0xc) {
                 char* o = AtHandle_5a2(gObjectPool, *(int*)(b + 4), 0x19c);
-                h = *(float*)(*(char**)(gModelInfos[*(short*)(o + 0x22)] + 0x14) + 0x14);
+                h = *(float*)((*(char **)&gModelInfos[*(short*)(o + 0x22)]->m_pColModel) + 0x14);
                 pos = *EntPos_5a2(o);
             } else {
                 h = 2.0f;

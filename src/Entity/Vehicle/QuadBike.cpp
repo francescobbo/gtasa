@@ -3,11 +3,12 @@
 #include "Automobile.h"
 #include "DraftArg.h"
 #include "Unk_unit_6cfae0.h" // CDamageMgr_6cfae0: the damage object at CAutomobile +0x5a0
+#include "BaseModelInfo.h"
 class CQuadBike;
 void Func_6e5ab0(int, CQuadBike*, int*, int, int); // 0x6e5ab0
 int Func_4d1a10(int a0, int a1); // 0x4d1a10 RpClump atomic callback
 void RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
-extern char* gModelInfos[20000]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
 extern char g_cb5964[]; // 0xcb5964
 
 // Draft helpers for raw field access (offsets are the asm's, byte offsets from the object base).
@@ -314,7 +315,7 @@ void CQuadBike::SetupDamageAfterLoad() {
 
 // 0x7032e0
 CQuadBike::CQuadBike(int model, int createdBy) : CAutomobile(model, createdBy, false) {
-    char* mi = gModelInfos[model];
+    char* mi = ((char*)gModelInfos[model]);
     field_98c.field_0 = 10;
     field_9b4 = field_9b0 = field_9ac = 0.0f;
     int idx = (unsigned char)mi[0x4a];
@@ -447,7 +448,7 @@ unsigned CQuadBike::Func_703420(float param_2) {
 // branch chain are not written yet.
 void CQuadBike::Func_703b50() {
     Func_6d8e40(this, 0);
-    char* mi = gModelInfos[At<short>(this, 0x22)];
+    char* mi = ((char*)gModelInfos[At<short>(this, 0x22)]);
     float vec[3] = {0.0f, 0.0f, 0.0f};
     Func_4d2040(mi, 0, 1, vec, false);
     Func_715cf0(At<void*>(this, 0x688), At<float>(this, 0x83c), At<float>(this, 0x844), vec[0], vec[1], vec[2], false);

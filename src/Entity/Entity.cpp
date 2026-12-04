@@ -17,7 +17,7 @@ void* Func_825120(int); // 0x825120
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
 #include <stdlib.h>
 #include "RwGlobals.h"
-extern char* gModelInfos_542[20000];       // 0xb12818
+extern CBaseModelInfo* gModelInfos_542[20000];       // 0xb12818
 bool IsGlassModel(void* entity);   // 0x46f6c0
 bool IsTrafficLight(int model);    // 0x4a3ae0
 void AddPreRenderEntity_4a30d0(void* e);  // 0x4a30d0
@@ -115,7 +115,7 @@ extern unsigned short g_93fdac_542; // 0x93fdac
 // model with 2d effects that are not plain lights
 // 0x5424d0
 bool CEntity::HasPreRenderEffects() {
-    char* mi = gModelInfos_542[m_modelIndex];
+    char* mi = ((char*)gModelInfos_542[m_modelIndex]);
     if (IsKind12_5426(mi) || (*(short*)(mi + 0x12) & 0x7800) == 0x4800 || m_modelIndex == g_93fe20_542 ||
         m_modelIndex == g_93fe24_542 || m_modelIndex == g_93fe28_542 || m_modelIndex == g_93fe2c_542 ||
         m_modelIndex == g_93fe34_542 || m_modelIndex == 0x159 || m_modelIndex == 0x156 || m_modelIndex == 0x158 ||
@@ -126,7 +126,7 @@ bool CEntity::HasPreRenderEffects() {
         m_modelIndex == g_93fda0_542 || m_modelIndex == g_93fda4_542 || m_modelIndex == g_93fda8_542 ||
         m_modelIndex == g_93fdac_542)
         return true;
-    mi = gModelInfos_542[m_modelIndex];
+    mi = ((char*)gModelInfos_542[m_modelIndex]);
     for (int i = 0; i < (unsigned char)mi[0xd]; i++)
         if (!((CModelInfo*)mi)->Get2dEffect(i)[0xc])
             return true;
@@ -138,7 +138,7 @@ bool CEntity::HasPreRenderEffects() {
 // model info flag word +0x12: kind (0x7800) 0x800 or 0x1000, else bit 10
 // 0x5426b0
 bool CEntity::Func_5426b0() {
-    char* mi = gModelInfos_542[m_modelIndex];
+    char* mi = ((char*)gModelInfos_542[m_modelIndex]);
     if (IsKind12_5426(mi))
         return true;
     return ((CBaseModelInfo::Flags12*)(mi + 0x12))->bit10;
@@ -224,7 +224,7 @@ bool CEntity::Func_5429a0(int x, int y) {
 }
 
 // 0x542a40
-void CEntity::MarkAsLodEntity() { m_flags = m_flags & -2 | 0x10100; *(unsigned short*)(gModelInfos_542[m_modelIndex] + 0x12) |= 32; }
+void CEntity::MarkAsLodEntity() { m_flags = m_flags & -2 | 0x10100; gModelInfos_542[m_modelIndex]->m_nFlags |= 32; }
 
 // turns the rw frame about z with the time (a full turn every 1024 ms)
 // 0x542a60
@@ -239,7 +239,7 @@ void CEntity::Func_542a60() {
 
 // 0x542b30
 void CEntity::Func_542b30() {
-    if ((*(short*)(gModelInfos_542[m_modelIndex] + 0x12) & 0x7800) != 0x2800) {
+    if (((*(short*)&gModelInfos_542[m_modelIndex]->m_nFlags) & 0x7800) != 0x2800) {
         Func_738740(this);
         m_flagBits.bit7 = 0;
     }
@@ -314,7 +314,7 @@ CPedAttractorManager_542* GetPedAttractorManager(); // 0x608cd0
 // entity gets a matrix if it has none
 // 0x542c80
 CVector* CEntity::Get2dEffectPosById(CVector* out, int id) {
-    CModelInfo* mi = (CModelInfo*)(gModelInfos_542[m_modelIndex]);
+    CModelInfo* mi = (CModelInfo*)(((char*)gModelInfos_542[m_modelIndex]));
     int n = (*(unsigned char*)&mi->pad_0[13]);
     for (int i = 0; i < n; i++) {
         char* fx = ((CModelInfo*)((char*)mi))->Get2dEffect(i);
@@ -337,7 +337,7 @@ CVector* CEntity::Get2dEffectPosById(CVector* out, int id) {
 // effects the attractor manager has space for
 // 0x542d10
 char* CEntity::Get2dEffect(unsigned type, bool check) {
-    CModelInfo* mi = (CModelInfo*)(gModelInfos_542[m_modelIndex]);
+    CModelInfo* mi = (CModelInfo*)(((char*)gModelInfos_542[m_modelIndex]));
     char* found[32];
     int n = 0;
     for (int i = 0; i < (*(unsigned char*)&mi->pad_0[13]); i++) {
@@ -439,7 +439,7 @@ void CPtrListDouble::DeleteItem(void* item) {
 // model index without creating the rw object; flags from the model info
 // 0x543000
 void CEntity::SetModelIndexNoCreate(int id) {
-    char* mi = gModelInfos_542[id];
+    char* mi = ((char*)gModelInfos_542[id]);
     m_modelIndex = (short)id;
     m_flagBits.bit21 = HasPreRenderEffects();
     if (mi[0x12] & 2)
@@ -481,7 +481,7 @@ void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool e, CEntity
 // 0x5430a0
 void CEntity::Process2dEffects() {
     m_flagBits.bit24 = 0;
-    CModelInfo* mi = (CModelInfo*)gModelInfos_542[m_modelIndex];
+    CModelInfo* mi = (CModelInfo*)((char*)gModelInfos_542[m_modelIndex]);
     int n = ((unsigned char*)mi)[0xd];
     for (int i = 0; i < n; i++) {
         char* fx = mi->Get2dEffect(i);
@@ -589,7 +589,7 @@ void  RemoveEntryExit(int i);                        // 0x4428b0
 // atomics (7) and entry/exits near the effect (6; marked 0x8000 instead when flagged 0x2000)
 // 0x5434c0
 void CEntity::Remove2dEffects() {
-    CModelInfo* mi = (CModelInfo*)(gModelInfos_542[m_modelIndex]);
+    CModelInfo* mi = (CModelInfo*)(((char*)gModelInfos_542[m_modelIndex]));
     int n = (*(unsigned char*)&mi->pad_0[13]);
     for (int i = 0; i < n; i++) {
         char* fx = ((CModelInfo*)((char*)mi))->Get2dEffect(i);
@@ -632,7 +632,7 @@ void CEntity::Remove2dEffects() {
 void CEntity::CreateRwObject() {
     if (!m_flagBits.bit7)
         return;
-    CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos_542[m_modelIndex];
+    CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos_542[m_modelIndex]);
     if (m_flagBits.bit9) {
         gCreatingDamaged = 1;
         m_rwObject = mi->CreateInstance();
@@ -704,7 +704,7 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
         m_matrix->Func_5b1180((CMatrix*)(*(char**)((char*)m_rwObject + 4) + 0x10));
     }
     char r = *(char*)m_rwObject;
-    if (r != 1 && r == 2 && (*(unsigned short*)(gModelInfos_542[m_modelIndex] + 0x12) & 0x100)) {
+    if (r != 1 && r == 2 && (gModelInfos_542[m_modelIndex]->m_nFlags & 0x100)) {
         if ((m_typeStatus & 7) == 4) {
             if (!((CPhysical*)this)->m_pMovingList)
                 ((CPhysical*)this)->AddToMovingList();
@@ -720,7 +720,7 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
             n->AddToList(&gAnimatedBuildings_c100cc);
         }
     }
-    ((CBaseModelInfo*)gModelInfos_542[m_modelIndex])->AddRef();
+    ((CBaseModelInfo*)((char*)gModelInfos_542[m_modelIndex]))->AddRef();
     m_rwObjectListNode = GetLodIndex(this);
     Process2dEffects();
 }
@@ -729,10 +729,10 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
 // 0x543890
 void CEntity::DetachFromRwObject() {
     if (m_rwObject) {
-        ((CBaseModelInfo*)gModelInfos_542[m_modelIndex])->RemoveRef();
+        ((CBaseModelInfo*)((char*)gModelInfos_542[m_modelIndex]))->RemoveRef();
         RemoveTxdRef_409b50(m_rwObjectListNode);
         m_rwObjectListNode = 0;
-        CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos_542[m_modelIndex];
+        CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos_542[m_modelIndex]);
         if (((CBaseModelInfo*)mi)->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
             (m_typeStatus & 7) != 4)
             gAnimatedBuildings_c100cc.DeleteItem(this);
@@ -761,12 +761,12 @@ void CEntity::DeleteRwObject() {
         RpClumpDestroy(rw);
     }
     m_rwObject = 0;
-    ((CBaseModelInfo*)gModelInfos_542[m_modelIndex])->RemoveRef();
+    ((CBaseModelInfo*)((char*)gModelInfos_542[m_modelIndex]))->RemoveRef();
     RemoveTxdRef_409b50(m_rwObjectListNode);
     m_rwObjectListNode = 0;
     if ((m_typeStatus & 7) == 1)
         gNumBuildingsWithRw--;
-    CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos_542[m_modelIndex];
+    CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos_542[m_modelIndex]);
     if (((CBaseModelInfo*)mi)->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
         (m_typeStatus & 7) != 4)
         gAnimatedBuildings_c100cc.DeleteItem(this);
@@ -779,7 +779,7 @@ void CEntity::DeleteRwObject() {
 CRect* CEntity::GetBoundRect(CRect* r) {
     r->left = 1000000.0f;
     r->top = 1000000.0f;
-    char* mi = gModelInfos_542[m_modelIndex];
+    char* mi = ((char*)gModelInfos_542[m_modelIndex]);
     r->right = -1000000.0f;
     r->bottom = -1000000.0f;
     CVector mn = *(CVector*)*(char**)(mi + 0x14);
@@ -836,7 +836,7 @@ static int ClampSector_544(int i) {
 // the centre of the model's collision box (col model +0x18) in the world
 // 0x543cd0
 CVector* CEntity::GetBoundCentre(CVector* out) {
-    CVector* v = (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18);
+    CVector* v = (CVector*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18);
     if (m_matrix) {
         CVector tmp, c = *v;
         *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
@@ -848,7 +848,7 @@ CVector* CEntity::GetBoundCentre(CVector* out) {
 // the bound centre into out (the original leaves eax undefined; out returned here)
 // 0x543d50
 void CEntity::GetBoundCentreNoReturn(CVector* out) {
-    GetOffset_542de0(out, (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18));
+    GetOffset_542de0(out, (CVector*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18));
 }
 
 extern float* gCamMatrix;            // 0xbfc45c
@@ -859,7 +859,7 @@ void* RenderRoadSign_734130(void* fx, CVector* cam); // 0x734130 (2d effect type
 void CEntity::RenderRoadSigns() {
     if (!m_flagBits.bit24)
         return;
-    CModelInfo* mi = (CModelInfo*)gModelInfos_542[m_modelIndex];
+    CModelInfo* mi = (CModelInfo*)((char*)gModelInfos_542[m_modelIndex]);
     int n = ((unsigned char*)mi)[0xd];
     if (n <= 0)
         return;
@@ -890,7 +890,7 @@ void CEntity::Render() {
     int id = m_modelIndex;
     int old = 0;
     bool set = false;
-    if ((*(unsigned char*)(gModelInfos_542[id] + 0x12) & 8) || id == gModelId_93fecc || id == gModelId_93fed0) {
+    if (((*(unsigned char*)&gModelInfos_542[id]->m_nFlags) & 8) || id == gModelId_93fecc || id == gModelId_93fed0) {
         set = true;
         (gRwEngineInstance->dOpenDevice.fpRenderStateGet)(0x1e, &old);
         (gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1e, 0);
@@ -913,10 +913,10 @@ void CEntity::Render() {
 // 0x543f10
 bool CEntity::Func_543f10(CEntity* e) {
     CVector c1, c2;
-    GetOffset_542de0(&c1, (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18));
-    e->GetOffset_542de0(&c2, (CVector*)(*(char**)(gModelInfos_542[e->m_modelIndex] + 0x14) + 0x18));
-    float r = *(float*)(*(char**)(gModelInfos_542[e->m_modelIndex] + 0x14) + 0x24) +
-              *(float*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x24);
+    GetOffset_542de0(&c1, (CVector*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18));
+    e->GetOffset_542de0(&c2, (CVector*)((*(char **)&gModelInfos_542[e->m_modelIndex]->m_pColModel) + 0x18));
+    float r = *(float*)((*(char **)&gModelInfos_542[e->m_modelIndex]->m_pColModel) + 0x24) +
+              *(float*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x24);
     CVector d = {c1.x - c2.x, c1.y - c2.y, c1.z - c2.z};
     return d.MagnitudeSqrInline() < r * r;
 }
@@ -924,8 +924,8 @@ bool CEntity::Func_543f10(CEntity* e) {
 // 0x544060
 bool CEntity::IsPointInBoundSphere(CVector* p, float r) {
     CVector c;
-    GetOffset_542de0(&c, (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18));
-    r = *(float*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x24) + r;
+    GetOffset_542de0(&c, (CVector*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18));
+    r = *(float*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x24) + r;
     c.x -= p->x;
     c.y -= p->y;
     c.z -= p->z;
@@ -942,13 +942,13 @@ extern char g_bfcdb8;      // 0xbfcdb8
 // 0x544140
 bool CEntity::IsOnScreen() {
     CVector c;
-    CVector* v = (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18);
+    CVector* v = (CVector*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x18);
     if (m_matrix) {
         CVector tmp, cc = *v;
         c = *MultiplyMatrixWithVector(&tmp, m_matrix, &cc);
     } else
         TransformSimple_55fe30((float*)&c, (const float*)&m_placement, (const float*)v);
-    float r = *(float*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x24);
+    float r = *(float*)((*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel) + 0x24);
     if (gCamera.IsSphereVisibleM(&c, r, gCamMat))
         return true;
     if (g_bfcdb8)
@@ -963,7 +963,7 @@ extern int gNumCulled_bfeb20;              // 0xbfeb20
 // false (and 0xbfeb20 counted) when the col box lies wholly beyond one of the two planes
 // 0x544210
 bool CEntity::Func_544210() {
-    char* mi = gModelInfos_542[m_modelIndex];
+    char* mi = ((char*)gModelInfos_542[m_modelIndex]);
     CVector box[2];
     box[0] = *(CVector*)*(char**)(mi + 0x14);
     char* col = *(char**)(mi + 0x14);
@@ -1099,7 +1099,7 @@ void CEntity::ApplyWindSway() {
         float s = (1.0f - f) * gWindTable_93f6f8[hi] + 1.0f + f * gWindTable_93f6f8[(hi + 1) & 0xf];
         m[8] = s * 0.015f * gWind;
     }
-    if ((*(short*)(gModelInfos_542[m_modelIndex] + 0x12) & 0x7800) == 0x1000)
+    if (((*(short*)&gModelInfos_542[m_modelIndex]->m_nFlags) & 0x7800) == 0x1000)
         m[8] = gWind * 0.03f + m[8];
     m[9] = m[8];
     m[8] = gWindX * m[8];
@@ -1163,7 +1163,7 @@ char* CEntity::GetColModel() {
         if (i > -1)
             return gColModel[i];
     }
-    return *(char**)(gModelInfos_542[m_modelIndex] + 0x14);
+    return (*(char **)&gModelInfos_542[m_modelIndex]->m_pColModel);
 }
 
 // inline vector arithmetic as the original has it here (the out-of-line operators are 0x410200-0x410280)
@@ -1180,12 +1180,12 @@ void CEntity::Func_545050(CVector* o1, CVector* o2, CVector* o3, CVector* o4) {
                      GetMatrixInl_542(this)->up.y * GetMatrixInl_542(this)->up.y);
     float mz = sqrtf(GetMatrixInl_542(this)->at.x * GetMatrixInl_542(this)->at.x +
                      GetMatrixInl_542(this)->at.y * GetMatrixInl_542(this)->at.y);
-    float* box = *(float**)(gModelInfos_542[m_modelIndex] + 0x14);
-    float sx = (*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[3] > -(*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[0]
+    float* box = (*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel);
+    float sx = ((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[3] > -((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[0]
                    ? box[3] : -box[0];
-    float sy = (*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[4] > -(*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[1]
+    float sy = ((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[4] > -((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[1]
                    ? box[4] : -box[1];
-    float sz = (*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[5] > -(*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[2]
+    float sz = ((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[5] > -((*(float **)&gModelInfos_542[m_modelIndex]->m_pColModel))[2]
                    ? box[5] : -box[2];
     float dx = sx * mx * 2.0f;
     float dy = sy * my * 2.0f;
@@ -1340,7 +1340,7 @@ static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsi
 // 0x545dc0
 void CEntity::PreRender() {
     CVector d1, p1, d2, p2, d, a, b;
-    CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos_542[m_modelIndex];
+    CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos_542[m_modelIndex]);
     char* ami = (char*)mi->AsAtomicModelInfoPtr();
     char* mb = (char*)mi;
     if (mb[0xd])
@@ -1492,7 +1492,7 @@ bool CEntity::IsVisibleOnScreen() {
     return false;
 }
 
-extern char* gModelInfos_546[];            // 0xb12818
+extern CBaseModelInfo* gModelInfos_546[];            // 0xb12818
 extern char gPedBaseOffsets_cb9340[][0x30]; // 0xcb9340
 // height of the col model's base below the entity's origin (min z of the box, negated)
 // 0x546c30

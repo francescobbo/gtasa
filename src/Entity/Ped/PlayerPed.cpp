@@ -14,6 +14,7 @@
 #include "Wanted.h"
 #include "Weapon.h"
 #include <math.h>
+#include "BaseModelInfo.h"
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
 void Func_775fa0(int); // 0x775fa0
 class SUnk_945b3c;
@@ -106,7 +107,7 @@ struct CAnimAssoc_626 { virtual void V0(); virtual void V1(); virtual void V2();
 CAnimAssoc_626* GetAtomicHierarchyId(int a);          // 0x7671c0
 struct CObj5bb_626 { bool Func_5bb690(); };  // 0x5bb690
 int Func_5bc0b0();                           // 0x5bc0b0
-extern char* gModelInfos[20000];         // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000];         // 0xb12818
 void* GetWeaponInfo_626(int type, char skill); // 0x7771e0
 extern char g_ca4908[];                  // 0xca4908 (0x88 per weapon anim slot; anim group id at +0)
 extern char* gAnimAssocGroups;    // 0xbc612c
@@ -276,7 +277,7 @@ void CUnk_625f30::Func_6264a0() {
     group = 0x36;
 player1:
     if (field_598 == 1) {
-        int g = *(int*)(gModelInfos[(*(short*)&this->pad_20[2])] + 0x24);
+        int g = *(int*)(((char*)gModelInfos[(*(short*)&this->pad_20[2])]) + 0x24);
         if (g != 0x36) {
             group = g;
             goto set;

@@ -177,6 +177,7 @@ int Func_623aa0(int unused, int handle) {
 // ---- decision files (data\\decision\\allowed\\*.ped / *.grp)
 #include <string.h>
 #include <stdio.h>
+#include "BaseModelInfo.h"
 struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
     CDecision_5dcab0();
     void Reset();
@@ -560,7 +561,7 @@ bool Func_624a40(CVector* pos) {
 
 CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
-extern char* gModelInfos[];   // 0xb12818
+extern CBaseModelInfo* gModelInfos[];   // 0xb12818
 extern char g_c97ff0_624[];        // 0xc97ff0 col points
 extern float g_8a1f3c;         // 0x8a1f3c 0.25
 // the vehicle within 0.25 of the ped whose collision touches it (a vehicle of kind 0 only with flag
@@ -574,8 +575,8 @@ CEntity* Func_624b60(CPed* ped) {
     CVehicle* veh = (CVehicle*)e; // Func_5831a0 finds vehicles here (comment above)
     if (veh->m_nVehicleSubType == 0 && !(*((unsigned char*)e + 0x429) & 4))
         return e;
-    return ProcessColModels_417140(ped->m_matrix, *(void**)(gModelInfos[ped->m_modelIndex] + 0x14), e->m_matrix,
-                                *(void**)(gModelInfos[e->m_modelIndex] + 0x14), g_c97ff0_624, 0, 0, false)
+    return ProcessColModels_417140(ped->m_matrix, (*(void **)&gModelInfos[ped->m_modelIndex]->m_pColModel), e->m_matrix,
+                                (*(void **)&gModelInfos[e->m_modelIndex]->m_pColModel), g_c97ff0_624, 0, 0, false)
                ? e : 0;
 }
 

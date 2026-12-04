@@ -58,12 +58,13 @@ void CVehView_6ce140::Func_6ce140() {
 #include "PlayerPed.h"
 #include "Pad.h"
 #include <math.h>
+#include "BaseModelInfo.h"
 #define AF6(T, off) (*(T*)((char*)this + (off)))
 extern char g_9e2307;                 // 0x9e2307
 extern float gHydraulics_6ce[][10];   // 0xcb9230 per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
                                       // lowered) then four pump values
 extern char* gHydraulicsCol_6ce[];    // 0xcb9364 (+0x30 per slot: the slot's col data)
-extern char* gModelInfos[];       // 0xb12818
+extern CBaseModelInfo* gModelInfos[];       // 0xb12818
 struct CMIWheel_6ce { void GetWheelPosn(int i, CVector* out, bool local);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x40];
@@ -81,7 +82,7 @@ extern float g_94a4b4;                // 0x94a4b4
 // heights (pad: hop button / stick), with the pump sounds
 // 0x6ce1a0
 void CAutomobile::Func_6ce1a0() {
-    CMIWheel_6ce* mi = (CMIWheel_6ce*)gModelInfos[m_modelIndex];
+    CMIWheel_6ce* mi = (CMIWheel_6ce*)((char*)gModelInfos[m_modelIndex]);
     float wr = mi->field_40 * 0.5;
     unsigned char st = m_typeStatus >> 3;
     if (st != 0 && (st != 3 || (*(char*)&this->m_nCreatedBy) != 2 || this->m_vehicleSpecialColIndex < 0))
@@ -376,7 +377,7 @@ bool CAutomobile::Func_6cef60(float a0) {
         }
         return false;
     }
-    char* colModel = *(char**)(gModelInfos[model] + 0x14); // decomp local_18
+    char* colModel = (*(char **)&gModelInfos[model]->m_pColModel); // decomp local_18
     char* cd = *(char**)(colModel + 0x2c);                 // decomp iVar1: vertex and triangle tables
     if (!((CVehHyd_6ce*)this)->Func_719630())
         return false;

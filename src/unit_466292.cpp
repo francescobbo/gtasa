@@ -15,6 +15,7 @@
 #include "Object.h"
 #include "Automobile.h"
 #include "Unk_unit_466292.h"
+#include "BaseModelInfo.h"
 class CUnk_466292_4_e4;
 class CUnk_466292;
 extern CUnk_466292* g_c018c8; // 0xc018c8
@@ -111,7 +112,7 @@ static CVector Add_467(const CVector& p, const CVector& d, float s) {
 }
 
 extern unsigned char gStreamingInfo_95c8b0[]; // 0x95c8b0
-extern char* gModelInfos_b12818[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos_b12818[]; // 0xb12818
 extern unsigned int gTimeMs_c0fd74; // 0xc0fd74
 extern unsigned short gRoadBlockBarrelModel_93fe08; // 0x93fe08
 extern unsigned short gRoadBlockBarrierModel_93fe04; // 0x93fe04
@@ -207,7 +208,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
         }
     }
 
-    float* colBox = *(float**)(gModelInfos_b12818[modelId] + 0x14);
+    float* colBox = (*(float **)&gModelInfos_b12818[modelId]->m_pColModel);
     CVector bbMin, bbMax;
     bbMin.x = colBox[0];
     bbMin.y = colBox[1];
@@ -442,7 +443,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
     if (!flag) {
         unsigned int barrierModel = gRoadBlockBarrierModel_93fe04;
-        float* bCol = *(float**)(gModelInfos_b12818[barrierModel] + 0x14);
+        float* bCol = (*(float **)&gModelInfos_b12818[barrierModel]->m_pColModel);
         bbMin.x = bCol[0];
         bbMin.y = bCol[1];
         bbMin.z = bCol[2];

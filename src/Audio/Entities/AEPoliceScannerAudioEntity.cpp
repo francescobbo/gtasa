@@ -11,7 +11,8 @@ extern short g_bf1358; // 0xbf1358
 #include "Matrix.h"
 #include "Intel.h"
 #include "AEAudioEntity.h"
-extern char* gModelInfos[];                         // 0xb12818
+#include "BaseModelInfo.h"
+extern CBaseModelInfo* gModelInfos[];                         // 0xb12818
 // audio4S: what the ped says (event 0x34 only)
 extern int g_bf1248;                   // 0xbf1248 added to every delay
 extern unsigned gTimeMs;         // 0xc0fd74

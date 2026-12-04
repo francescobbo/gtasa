@@ -13,6 +13,7 @@
 #include "Unk_70a21d.h"
 #include "VehicleModelInfo.h"
 #include "RwGlobals.h"
+#include "BaseModelInfo.h"
 void Func_767140(int); // 0x767140
 void RpMaterialSetTexture_7823b0(int, int); // 0x7823b0
 
@@ -118,14 +119,14 @@ void SetAtomicModelId(char* atomic, short id) {
     *(short*)(atomic + gPlugin_94d87c) = id;
 }
 
-extern void* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 // the atomic's model info (plugin 0x253f200 model index), 0 without one
 // 0x7668f0
 void* GetAtomicModelInfo(char* atomic) {
     unsigned short id = *(unsigned short*)(atomic + gPlugin_94d87c);
     if (id == 0xffff)
         return 0;
-    return gModelInfos[(short)id];
+    return ((char*)gModelInfos[(short)id]);
 }
 
 
@@ -370,7 +371,7 @@ void Func_767260(CEntity* e, float dist) {
     typedef void (*RS)(int, int);
     if (!e->m_rwObject)
         return;
-    char* model = static_cast<char*>(gModelInfos[static_cast<short>(e->m_modelIndex)]);
+    char* model = static_cast<char*>(((char*)gModelInfos[static_cast<short>(e->m_modelIndex)]));
     if (model[0x12] & 8)
         ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(8, 0);
     if (e->m_flags & 0x8000) {

@@ -1089,6 +1089,7 @@ void Func_552b40();                    // 0x552b40
 extern CAudioEngine gAudio_93c998_588; // 0x93c998
 void SetWorkDir_588(const char* dir);  // 0x548760
 #include "Unk_636e90.h"
+#include "BaseModelInfo.h"
 extern CUnk_636e90 gSaveScan_ca3da0; // 0xca3da0
 void Func_57a900();                    // 0x57a900: pause the timer
 // state on opening the menu: selection reset, map view kept on screen, start page 0x2a
@@ -5185,7 +5186,7 @@ void Func_599b80() {
 
 struct CWeaponInfo;
 CWeaponInfo* GetWeaponInfo_599(int type, char skill); // 0x7771e0
-extern char* gModelInfos_599[];              // 0xb12818
+extern CBaseModelInfo* gModelInfos_599[];              // 0xb12818
 extern char** gTxdPool_d14018_599;           // 0xd14018 (0xc-byte slots, dictionary +0; +4 flags)
 unsigned AppendKey(unsigned key, const char* s);  // 0x54d0d0
 char** FindTextureByKey_599(void* dict, unsigned key); // 0x761cc0
@@ -5199,7 +5200,7 @@ void Func_599ee0(char* ped, int x, int y, float alpha) {
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 2);
     int model = ((int*)GetWeaponInfo_599(*(int*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c), 1))[3];
     if (model > 0) {
-        char* mi = gModelInfos_599[model];
+        char* mi = ((char*)gModelInfos_599[model]);
         int txd = *(short*)(mi + 0xa);
         void** slot = (gTxdPool_d14018_599[1][txd] & 0x80) ? 0 : (void**)(gTxdPool_d14018_599[0] + txd * 0xc);
         void* dict = *slot;
@@ -5349,7 +5350,7 @@ extern int g_abbe14;                     // 0xabbe14 (crosshair forced: 2 the te
 extern float gNearClip;                   // 0xccef2c (sprite near z)
 extern CSprite_757ee0 gScopeSprite_c36310_59a; // 0xc36310
 extern char** g_c36314_59a;                  // 0xc36314 (the default crosshair texture)
-extern char* gModelInfos_59a[];              // 0xb12818
+extern CBaseModelInfo* gModelInfos_59a[];              // 0xb12818
 extern char** gTxdPool_d14018_59a;           // 0xd14018 (0xc-byte slots, dictionary +0; +4 flags)
 void* FindPlayerVehicle_59a(int i, bool b);  // 0x560da0
 CWeaponInfo* GetWeaponInfo_59a(int type, char skill); // 0x7771e0
@@ -5441,7 +5442,7 @@ void Func_59a7f0() {
             int model = ((int*)GetWeaponInfo_59a(WEAPON_59A(ped), 1))[3];
             if (model <= 0)
                 goto done;
-            char* mi = gModelInfos_59a[model];
+            char* mi = ((char*)gModelInfos_59a[model]);
             int txd = *(short*)(mi + 0xa);
             void** slot = (gTxdPool_d14018_59a[1][txd] & 0x80) ? 0 : (void**)(gTxdPool_d14018_59a[0] + txd * 0xc);
             void* dict = *slot;

@@ -42,7 +42,8 @@ struct CSphere_60d {
 bool GetWaterLevel(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level at a point
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
-extern char* gModelInfos[]; // 0xb12818 (model info +0x14: col model, its +0x24: bounding radius)
+#include "BaseModelInfo.h"
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818 (model info +0x14: col model, its +0x24: bounding radius)
 extern float g_8a240c;
 extern float g_8a1dcc; // 0x8a1dcc 1.0
 extern float g_945314; // 0x945314 0.35
@@ -901,7 +902,7 @@ bool Func_60ddc0(float z, CEntity* e, CVector* corners) {
         e->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);
     }
-    char* col = *(char**)(gModelInfos[e->m_modelIndex] + 0x14);
+    char* col = (*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel);
     CColData_60d* data = *(CColData_60d**)(col + 0x2c);
     CMatrix* m = e->m_matrix;
     bool tall = *(float*)(col + 0x14) - *(float*)(col + 0x8) > 6.0;
@@ -1047,7 +1048,7 @@ void Func_60e940(float z, CEntity* e, CVector* normals, float* dists) {
 // 0x60ed80
 bool Func_60ed80(CVector* a, CVector* b, CEntity* e) {
     CObstacleTestLine_60e line(*a, *b);
-    const char* col = *(char**)(gModelInfos[e->m_modelIndex] + 0x14);
+    const char* col = (*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel);
     if (!e->m_matrix) {
         e->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);
@@ -1147,7 +1148,7 @@ bool Func_60f140(CEntity* ped, CEntity* building, CVector* n, CVector* b) {
     if (0.17f < n->z) {
         if (n->z > 0.9)
             return false;
-        CColData_60d* data = *(CColData_60d**)(*(char**)(gModelInfos[ped->m_modelIndex] + 0x14) + 0x2c);
+        CColData_60d* data = *(CColData_60d**)((*(char **)&gModelInfos[ped->m_modelIndex]->m_pColModel) + 0x2c);
         float* sphere = (float*)data->spheres;
         pos.z += sphere[2] - sphere[3] * n->z;
         float len = sqrtf(n->x * n->x + n->y * n->y);
@@ -1268,7 +1269,7 @@ bool Func_60f700(CEntity* ped, CVector* p, CEntity* e) {
     d.x = p->x - q->x;
     d.y = p->y - q->y;
     d.z = p->z - q->z;
-    float r = *(float*)(*(char**)(gModelInfos[e->m_modelIndex] + 0x14) + 0x24);
+    float r = *(float*)((*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
     float dist2 = d.z * d.z + d.x * d.x + d.y * d.y;
     if (!(dist2 < r * r))
         return false;
@@ -1297,7 +1298,7 @@ bool Func_60f820(CEntity* e, CVector* p, float r) {
     float dz = (float)fabs(pos->z - p->z);
     if (dz > 3.0f)
         return false;
-    double rad = *(float*)(*(char**)(gModelInfos[e->m_modelIndex] + 0x14) + 0x24);
+    double rad = *(float*)((*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
     double rr = r;
     float len = (float)sqrt(dx * dx + dy * dy);
     if (len > rr * rr + rad * rad) // sic: a distance against squared radii
@@ -1651,8 +1652,8 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
         else if (first && second && secondBlock == 1 && firstBlock > 1)
             selected = 0;
         else if (first != second) {
-            float radius0 = *reinterpret_cast<float*>(*reinterpret_cast<char**>(gModelInfos[first->m_modelIndex] + 0x14) + 0x24);
-            float radius1 = *reinterpret_cast<float*>(*reinterpret_cast<char**>(gModelInfos[second->m_modelIndex] + 0x14) + 0x24);
+            float radius0 = *reinterpret_cast<float*>((*(char **)&gModelInfos[first->m_modelIndex]->m_pColModel) + 0x24);
+            float radius1 = *reinterpret_cast<float*>((*(char **)&gModelInfos[second->m_modelIndex]->m_pColModel) + 0x24);
             selected = radius1 <= radius0 ? 1 : 0;
         } else
             selected = DetourLength_60fd(paths[1], counts[1]) <= DetourLength_60fd(paths[0], counts[0]) ? 1 : 0;

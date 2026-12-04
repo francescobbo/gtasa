@@ -3,6 +3,7 @@
 #include <math.h>
 #include "DraftArg.h"
 #include "Automobile.h"
+#include "BaseModelInfo.h"
 extern float g_94b3a8; // 0x94b3a8
 extern float g_c0fd50; // 0xc0fd50
 extern float g_94b3a4; // 0x94b3a4
@@ -10,7 +11,7 @@ extern double g_8a1dd0; // 0x8a1dd0
 extern float g_8a1dc8; // 0x8a1dc8
 extern double g_8a23c8; // 0x8a23c8
 extern double g_8a1de8; // 0x8a1de8
-extern char* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 extern double g_8a1df8; // 0x8a1df8
 extern float g_94b3e0; // 0x94b3e0
 extern float g_94b3e4; // 0x94b3e4
@@ -552,7 +553,7 @@ void CMonsterTruck::Func_6fc8a0() {
 // 0x6fca90
 void CMonsterTruck::Func_6fca90() {
     CMonsterTruck* param_1 = (CMonsterTruck*)(intptr_t)((intptr_t)this);
-    char *mi = gModelInfos[this->m_modelIndex];
+    char *mi = ((char*)gModelInfos[this->m_modelIndex]);
     float *ext = *(float **)(mi + 0x14);
     char *d = *(char **)((char *)ext + 0x2c);
     float v[3];

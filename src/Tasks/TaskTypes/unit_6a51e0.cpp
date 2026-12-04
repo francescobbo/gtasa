@@ -834,6 +834,7 @@ int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 #include <new>
 #include <math.h>
 #include <stdlib.h>
+#include "BaseModelInfo.h"
 struct CStandStillInit_6a7 { CStandStillInit_6a7(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                 // 0x54ca40
@@ -1091,7 +1092,7 @@ CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 CEntity* Func_624b60(CPed* ped);                // 0x624b60 a vehicle touching the ped, or 0
 bool IsVehiclePointerValid(void* veh);                // 0x71df70
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
-extern char* gModelInfos[];                 // 0xb12818
+extern CBaseModelInfo* gModelInfos[];                 // 0xb12818
 extern char g_ca66c0_6a8[];                     // 0xca66c0 col points
 extern unsigned gFrameCounter;                   // 0xc0fd40 frame counter
 extern unsigned g_c0fd74_6a8;                   // 0xc0fd74 game time (ms)
@@ -1188,8 +1189,8 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
             goto getup;
         if (!(((*(unsigned short*)&ped->m_randomSeed) + gFrameCounter - 3) & 7)) {
             CEntity* e = (CEntity*)ped->m_ignoredCollisionEntity;
-            if (ProcessColModels_417140(ped->m_matrix, *(void**)(gModelInfos[ped->m_modelIndex] + 0x14),
-                                     e->GetMatrix(), *(void**)(gModelInfos[e->m_modelIndex] + 0x14),
+            if (ProcessColModels_417140(ped->m_matrix, (*(void **)&gModelInfos[ped->m_modelIndex]->m_pColModel),
+                                     e->GetMatrix(), (*(void **)&gModelInfos[e->m_modelIndex]->m_pColModel),
                                      g_ca66c0_6a8, 0, 0, false) <= 0)
                 goto getup;
         }
@@ -1958,7 +1959,7 @@ void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
     char* self = (char*)this;
     if ((*(unsigned*)(p + 0x1c) >> 4) & 1) return;
     if (((CUnk_4c1d10_6a9*)((char*)*(void**)(p + 0x47c) + 0x34))->Func_4c1d10() == 0x5d) return;
-    char* rec = (char*)gModelInfos[*(short*)(p + 0x22)];
+    char* rec = (char*)((char*)gModelInfos[*(short*)(p + 0x22)]);
     char* tbl = *(char**)(*(char**)(rec + 0x14) + 0x2c);
     char* s = *(char**)(p + 0x14);
     float* v = (float*)(s ? s + 0x30 : p + 4);
@@ -2085,7 +2086,7 @@ int Func_6a9c80(unsigned int* list, CPed* ped, float* outPos, float* outHeading,
         float* ep = (float*)Func_543cd0(&tmp);
         float ex = tx - ep[0], ey = ty - ep[1], ez = tz - ep[2];
         float dist = sqrtf(ex * ex + ey * ey + ez * ez);
-        if (*(float*)(*(char**)((char*)gModelInfos[*(short*)(e + 0x22)] + 0x14) + 0x24) + radius <= dist) continue;
+        if (*(float*)(*(char**)((char*)((char*)gModelInfos[*(short*)(e + 0x22)]) + 0x14) + 0x24) + radius <= dist) continue;
         short saved = -1;
         if ((*(unsigned char*)(e + 0x36) & 7) == 2 && *(int*)(e + 0x594) == 5) {
             char* a = (char*)Func_545010();

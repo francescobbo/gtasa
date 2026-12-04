@@ -74,6 +74,7 @@ public:
 #include "Object.h"
 #include "PlayerPed.h"
 #include <new>
+#include "BaseModelInfo.h"
 // CTaskSimpleCarSetPedOut (include/tasks/TaskSimpleClasses.h; that header clashes with this unit's placeholders)
 struct CTaskCarSetPedOut_5cb {
     CTaskCarSetPedOut_5cb(void* veh, int a1, bool a2); // 0x66c9a0
@@ -137,7 +138,7 @@ extern int gNumExtraCutModels_bd6f44;           // 0xbd6f44
 extern char gExtraCutModelNames_bd68f8[][32];   // 0xbd68f8
 extern char gExtraCutAnimNames_bd62b8[][32];    // 0xbd62b8
 extern char gStreamLoaded_95e020[];             // 0x95e020 streaming info of model 300 (+0 per 0x14: 1 = loaded)
-extern char* gModelInfos[];                 // 0xb12818
+extern CBaseModelInfo* gModelInfos[];                 // 0xb12818
 extern char g_bfe9b0[];                     // 0xbfe9b0
 struct CCutAudioEntry_5c { const char* name; short track; };
 extern CCutAudioEntry_5c gCutAudio_9436e8[];    // 0x9436e8 (cutscene name -> audio track)
@@ -4068,9 +4069,9 @@ void* Func_5cb180(int model) {
     Func_407e80();
     if ((unsigned)(model - 300) < 0x14) {
         char* cm = gCutColModels + (model * 3 - 900) * 0x10;
-        ((CModelInfo*)gModelInfos[model])->SetColModel(cm, false);
+        ((CModelInfo*)((char*)gModelInfos[model]))->SetColModel(cm, false);
         *(float*)(cm + 0x24) = 0.0f;
-        Func_5cb0b0(*(void**)(gModelInfos[model] + 0x1c), model);
+        Func_5cb0b0((*(void **)&gModelInfos[model]->m_pRwObject), model);
     }
     CCutsceneObject* o = new CCutsceneObject; // CObject::operator new (0x5b90b0), 0x19c
     o->SetModelIndex(model);
@@ -4181,10 +4182,10 @@ void Func_5cb4b0() {
     }
     char* sl = gStreamLoaded_95e020;
     for (int i = 300; sl <= gStreamLoaded_95e020 + 0x17c; i++, sl += 0x14) {
-        if (*(short*)(gModelInfos[i] + 8) <= 0) {
+        if (gModelInfos[i]->m_nRefCount <= 0) {
             if (*sl == 1)
                 RemoveModel(i);
-            *(unsigned*)(gModelInfos[i] + 4) = HashKeyUpper("&*%");
+            gModelInfos[i]->m_nKey = HashKeyUpper("&*%");
         }
     }
     g_c4eddc = g_945cb0;

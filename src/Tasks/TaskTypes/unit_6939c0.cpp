@@ -84,6 +84,7 @@ extern float g_8a1f38;                                      // 0x8a1f38 2.0
 extern float g_8a1dcc;                                      // 0x8a1dcc 1.0
 extern CIkMgr gIkMgr;                                   // 0xca21e0
 #include <new>
+#include "BaseModelInfo.h"
 // shortcut: stand-ins for wander task ctors whose classes are still abstract in
 // tasks/TaskComplexClasses.h; use `new X(...)` once they declare their slots
 struct CWanderCopInit_69e { CWanderCopInit_69e(int moveState, unsigned char dir); };                       // 0x465600 CTaskComplexWanderCop (0x50)
@@ -120,7 +121,7 @@ struct CWanderProstituteInit_69e : CTaskComplexBase_69d { // 0x69d180 (0x3c)
 };
 struct CLeaveCarInit_697 { CLeaveCarInit_697(CEntity* veh, int a, int b, char c, char d); }; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
 struct CWanderStandardInit_69e { CWanderStandardInit_69e(int moveState, unsigned char dir, bool b); };     // 0x493dd0 CTaskComplexWanderStandard (0x38)
-extern char* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 extern float g_8a34c8; // 0x8a34c8 9.0
 // CTaskComplexWander's own fields as these functions use them (now in the class)
 struct CWanderView_694 : CTaskComplexWander {
@@ -1644,7 +1645,7 @@ CTaskComplexWander::CTaskComplexWander(int moveState, char dir, char b, float r)
 int CWanderView_694::Func_699510(CVector* p, CEntity* e) {
     if (!e)
         return false;
-    float r = (float)(*(float*)(*(char**)(gModelInfos[e->m_modelIndex] + 0x14) + 0x24) + 1.0);
+    float r = (float)(*(float*)((*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24) + 1.0);
     CVector* q = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     float dx = p->x - q->x;
     float dy = p->y - q->y;
@@ -3549,7 +3550,7 @@ void CTaskComplexAvoidEntity::Func_6997f0(void* sphere, CEntity** e) {
         if (e[i]) {
             CVector* p = e[i]->m_matrix ? &e[i]->m_matrix->pos : (CVector*)&e[i]->m_placement;
             float dx = p->x - c.x, dy = p->y - c.y, dz = c.z - c.z;
-            float r = *(float*)(*(char**)(gModelInfos[e[i]->m_modelIndex] + 0x14) + 0x24); // its col model's radius
+            float r = *(float*)((*(char **)&(gModelInfos[e[i]->m_modelIndex])->m_pColModel) + 0x24); // its col model's radius
             float d = r * r + (dx * dx + dy * dy + dz * dz);
             if (best < d)
                 best = d;

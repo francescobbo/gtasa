@@ -323,6 +323,7 @@ CTaskComplexSignalAtPed::~CTaskComplexSignalAtPed() {
 }
 
 #include <stdlib.h>
+#include "BaseModelInfo.h"
 int ChooseStareGesture(CPed* ped, CEntity* held);  // 0x686dd0
 bool Func_686ed0();                         // 0x686ed0 the gangs anim block is wanted
 struct CStandStillInit_689 { CStandStillInit_689(int time, char a, char b, float r); }; // 0x651550 (0x20)
@@ -1242,13 +1243,13 @@ void* CTaskGoToVehicleAndLean::CreateNextSubTask(void* p) {
     return 0;
 }
 
-extern char* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 CVector* Func_5b3320_68d(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // 0x68d5b0
 CVector CTaskGoToVehicleAndLean::Func_68d5b0(void* p) {
     CPed* ped = (CPed*)p;
     CEntity* veh = (CEntity*)field_c;
-    float* box = *(float**)(gModelInfos[veh->m_modelIndex] + 0x14);
+    float* box = (*(float **)&gModelInfos[veh->m_modelIndex]->m_pColModel);
     float bmin[3], bmax[3];
     bmin[0] = box[0]; bmin[1] = box[1]; bmin[2] = box[2];
     bmax[0] = box[3]; bmax[1] = box[4]; bmax[2] = box[5];

@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwCamera.h"
+#include "BaseModelInfo.h"
 extern float g_943ff0; // 0x943ff0
 extern char g_cdb1e8; // 0xcdb1e8
 extern char g_cdb1eb; // 0xcdb1eb
@@ -2712,7 +2713,7 @@ struct CShadowEntity_749 {
 };
 struct CSimpleTransform_749 { void UpdateMatrix(void* m); }; // 0x5600f0
 struct CPtrNode_749 { char* item; CPtrNode_749* next; };
-extern char* gModelInfos[];  // 0xb12818
+extern CBaseModelInfo* gModelInfos[];  // 0xb12818
 extern int gCurrArea_bffbe4_749;           // 0xbffbe4
 void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
@@ -2745,7 +2746,7 @@ static char* NextShadowEntity_749(CPtrNode_749*& n, float minX, float minY, floa
             continue;
         char* m = *(char**)(e + 0x14);
         CVector* ep = m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
-        char* col = *(char**)(gModelInfos[*(short*)(e + 0x22)] + 0x14);
+        char* col = (*(char **)&gModelInfos[*(short*)(e + 0x22)]->m_pColModel);
         if (pos->z - zDist < *(float*)(col + 0x14) + ep->z && *(float*)(col + 8) + ep->z < pos->z)
             return e;
     }
@@ -2909,7 +2910,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
         return;
     CRealTimeShadow_745* rts = (CRealTimeShadow_745*)shadow;
     CShadowCamera_745* cam = rts->GetCam();
-    char* colModel = *(char**)(gModelInfos[*(short*)(e + 0x22)] + 0x14);
+    char* colModel = (*(char **)&gModelInfos[*(short*)(e + 0x22)]->m_pColModel);
     char* col = *(char**)(colModel + 0x2c);
     if (!col)
         return;
@@ -3540,7 +3541,7 @@ void ColModelGetTrianglePlanes(char* col);        // 0x417100
 void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
                                void** polys, char* light, int type) {
-    char* colModel = *(char**)(gModelInfos[*(short*)(e + 0x22)] + 0x14);
+    char* colModel = (*(char **)&gModelInfos[*(short*)(e + 0x22)]->m_pColModel);
     char* col = *(char**)(colModel + 0x2c);
     if (!col || !*(short*)(col + 4))
         return;

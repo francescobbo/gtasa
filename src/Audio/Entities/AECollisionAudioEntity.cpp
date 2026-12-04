@@ -425,8 +425,9 @@ CStaticE_899ec0 gStatic_899ec0;
 #include "Intel.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "BaseModelInfo.h"
 extern CAudioEngine gAudio;               // 0x93c998
-extern void* gModelInfos_b12818[];        // 0xb12818 (CBaseModelInfo*; +0x14 the col model)
+extern CBaseModelInfo* gModelInfos_b12818[];        // 0xb12818 (CBaseModelInfo*; +0x14 the col model)
 bool RandomBool(float p);                 // 0x4e42c0 (random: true with probability p)
 #define COLL_TEMPSOUND ((CAESound*)((char*)this + 8))
 static inline CVector* EntityPos_4e5(CEntity* e) {
@@ -468,7 +469,7 @@ void CAECollisionAudioEntity::ReportObjectDestruction(CObject* o) {
         AESoundManager.RequestNewSound(COLL_TEMPSOUND);
         return;
     } else {
-        char* col = *(char**)((char*)gModelInfos_b12818[e->m_modelIndex] + 0x14);
+        char* col = *(char**)((char*)((char*)gModelInfos_b12818[e->m_modelIndex]) + 0x14);
         short* data = *(short**)(col + 0x2c);
         if (!data)
             return;

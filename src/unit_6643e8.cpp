@@ -9,9 +9,10 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include <stdlib.h>
+#include "BaseModelInfo.h"
 
 extern unsigned gTimeMs_664;  // 0xc0fd74
-extern char* gModelInfos[];   // 0xb12818 (+0x14 the col model, its +0x24 the bounding radius)
+extern CBaseModelInfo* gModelInfos[];   // 0xb12818 (+0x14 the col model, its +0x24 the bounding radius)
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
 int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 
@@ -81,7 +82,7 @@ void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
                 go->SetTarget(&pt, 1.5f, 2.0f, 0);
         } else if (d > 0.025) {
             CEntity* veh = (CEntity*)field_c;
-            float r = *(float*)(*(char**)(gModelInfos[veh->m_modelIndex] + 0x14) + 0x24) + 1.5;
+            float r = *(float*)((*(char **)&gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24) + 1.5;
             CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
             go->SetTarget(pos, r, 2.0f, 0);
         }
@@ -116,7 +117,7 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
         if (NearestObjectOutlinePointToPed((CEntity*)ped, (CEntity*)field_c, &pt))
             return new CTaskComplexGoToPointAndStandStill(field_1c, (int*)&pt, 1.5f, 2.0f, 0, 0);
         CEntity* veh = (CEntity*)field_c;
-        float r = *(float*)(*(char**)(gModelInfos[veh->m_modelIndex] + 0x14) + 0x24) + 1.5;
+        float r = *(float*)((*(char **)&gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24) + 1.5;
         CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
         return new CTaskComplexGoToPointAndStandStill(field_1c, (int*)pos, r, 2.0f, 0, 0);
     }

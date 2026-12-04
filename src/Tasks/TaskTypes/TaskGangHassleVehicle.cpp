@@ -6,6 +6,7 @@
 #include "Vehicle.h"
 #include "tasks/TaskComplexClasses.h"
 #include <new>
+#include "BaseModelInfo.h"
 
 // 0x6882d0
 CTaskGangHassleVehicle::CTaskGangHassleVehicle(CReferenced* veh, int unused, char a, float r1, float r2) {
@@ -71,7 +72,7 @@ void* CTaskGangHassleVehicle::CreateNextSubTask(void* p) {
 }
 
 struct CVehicleSeatFree_688 { int Func_70dd10(); };        // 0x70dd10 a free seat (-1: none)
-extern char* gModelInfos[];                             // 0xb12818
+extern CBaseModelInfo* gModelInfos[];                             // 0xb12818
 int RandomRange(int lo, int hi);                        // 0x407320
 extern unsigned gTimeMs;                               // 0xc0fd74 game time (ms)
 struct CLeaveCarInit_688 { CLeaveCarInit_688(void* veh, int a, int b, char c, char d); }; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
@@ -85,7 +86,7 @@ void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
     field_34 = (CReferenced*)((CVehicle*)field_10)->m_driver;
     if (field_34)
         field_34->AddReference(&field_34);
-    char* col = *(char**)(gModelInfos[((CEntity*)field_10)->m_modelIndex] + 0x14);
+    char* col = (*(char **)&gModelInfos[((CEntity*)field_10)->m_modelIndex]->m_pColModel);
     CVector bmin = *(CVector*)col;
     CVector bmax = *(CVector*)(col + 0xc);
     if (bmax.x - bmin.x > 4.0)

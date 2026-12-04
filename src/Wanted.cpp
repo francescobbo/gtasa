@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Unk_56061a.h"
+#include "BaseModelInfo.h"
 
 // Unit 0x57abf0-0x57c2e0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): wanted level.
 class CUnk_56061a;
@@ -58,7 +59,7 @@ void Func_57abf0() {
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern char* gPlayers[];       // 0xc100d0 (0x190 per player: ped +0)
 extern int gCurrArea;             // 0xbffbe4
-extern char* gModelInfos[];       // 0xb12818
+extern CBaseModelInfo* gModelInfos[];       // 0xb12818
 void TransformEntryExitPosition(float* pos);                           // 0x441c00
 char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 void Func_594c80(int a, int b);                          // 0x594c80
@@ -112,7 +113,7 @@ void CUnk_56061a::Func_57ad50() {
         char* veh = *(char**)(ped + 0x58c);
         *(char**)this = veh;
         if (veh) {
-            Func_595080(gText.Func_6cda20((int*)(gModelInfos[*(short*)(veh + 0x22)] + 0x32)));
+            Func_595080(gText.Func_6cda20((int*)(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x32)));
             return;
         }
     } else {

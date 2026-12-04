@@ -5,6 +5,7 @@
 #include "Pad.h"
 #include "tasks/TaskPlaceholders.h"
 #include <math.h>
+#include "BaseModelInfo.h"
 
 
 struct BmxDestructorAudio_6ee { void Func_507550(); }; // 0x507550
@@ -42,7 +43,7 @@ void CBmx::Func_6ef240(float* a0, float* a1) {
 }
 
 extern void* gCBmxVtbl_8bc974[]; // 0x8bc974
-extern char* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac
 CVector GetBikeFramePosition(char* frame, char* root);
 
@@ -69,7 +70,7 @@ BmxCtor_6ee* BmxCtor_6ee::Construct(int model, unsigned char createdBy) {
     char* bike = (char*)this;
     *(void***)bike = gCBmxVtbl_8bc974;
     this->field_594 = 10;
-    char* info = gModelInfos[model];
+    char* info = ((char*)gModelInfos[model]);
     typedef int (__thiscall *GetGroup)(void*);
     int group = (*(GetGroup**)info)[14](info);
     int animation = *(int*)gVehicleAnimGroups_bd4bac[group];
@@ -507,7 +508,7 @@ void CBmx::PreRender() {
     UpdateBmxVehicleShadow(this, 1);
 
     const float* lines = *(const float**)(colData + 0x10);
-    float* model = (float*)gModelInfos[m_modelIndex];
+    float* model = (float*)((char*)gModelInfos[m_modelIndex]);
     float steering = this->m_steerAngle;
     CVector steer = {-sinf(steering), cosf(steering), 0.0f};
     CVector frontDirection;
@@ -751,7 +752,7 @@ bool CBmx::ProcessAI(int* flags) {
         (*(short*)&this->m_nNoOfContactWheels) = 0x202;
         BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)((*(char **)&this->m_pHandlingData) + 0x2c);
         transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
-        char* model = gModelInfos[m_modelIndex];
+        char* model = ((char*)gModelInfos[m_modelIndex]);
         for (int wheel = 0; wheel < 2; ++wheel) {
             float radius = (float)(*(float*)(model + 0x40 + wheel * 4) * 0.5);
             BMX_FIELD(float, 0x750 + wheel * 4) +=

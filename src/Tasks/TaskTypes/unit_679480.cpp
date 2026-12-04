@@ -54,6 +54,7 @@ public:
 #include "PointRoute.h"
 #include "PedIntelligence.h"
 #include <new>
+#include "BaseModelInfo.h"
 extern float g_8a2590; // 0x8a2590
 extern float g_8a1f38; // 0x8a1f38
 extern float g_8badf8; // 0x8badf8
@@ -1290,7 +1291,7 @@ CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 CVehicle* FindPlayerVehicle_67d(int player, bool remote); // 0x560da0
 CPad* GetPad(int player); // 0x550530
 bool Func_54d7b0(); // 0x54d7b0
-extern char* gModelInfos_67d[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos_67d[]; // 0xb12818
 
 static CVector VehicleSpeed_67d(CVehicle* vehicle) {
     CVector speed = {vehicle->m_moveSpeed[0], vehicle->m_moveSpeed[1], vehicle->m_moveSpeed[2]};
@@ -1339,7 +1340,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
     float along = Dot_67d(delta, vehicle->m_matrix->up);
     float above = Dot_67d(delta, vehicle->m_matrix->at);
     float forwardSpeed = DotProductInline(*(const CVector*)vehicle->m_moveSpeed, vehicle->m_matrix->up);
-    const float* bounds = *(const float**)(gModelInfos_67d[vehicle->m_modelIndex] + 0x14);
+    const float* bounds = (*(const float **)&gModelInfos_67d[vehicle->m_modelIndex]->m_pColModel);
     float right = bounds[3];
     float front = bounds[4];
     float rear = bounds[1];

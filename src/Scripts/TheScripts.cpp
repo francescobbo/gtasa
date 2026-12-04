@@ -53,6 +53,7 @@
 #include "Unk_unit_47a1b1.h"
 #include <math.h>
 #include "ColModel.h"
+#include "BaseModelInfo.h"
 class CUnk_6f3e47;
 extern CUnk_6f3e47 gRecs_ca8978; // 0xca8978
 extern int g_c51090; // 0xc51090
@@ -1522,7 +1523,7 @@ extern char gZones[][0x20];                    // 0xc309bc (+0: zone info index,
 extern char gZoneInfos[][0x11];                // 0xc2eff8
 struct CIdList_f { int Func_62f680(char lowWanted, char filtered); }; // 0x62f680
 extern CIdList_f gAppropriateCars;               // 0xc9bd50
-extern char* gModelInfos_f[];                    // 0xb12818
+extern CBaseModelInfo* gModelInfos_f[];                    // 0xb12818
 extern CVehPool* gVehiclePool_f;               // 0xc018ac
 extern CCamera gCamera_f;                      // 0xbfc448
 extern char gFlag;                      // 0xabbe28
@@ -1916,7 +1917,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
     case 0x96f: { // condition: vehicle (handle) model info +0x4a record bit 26 of 0xcacaf4
         CollectParameters(1);
         CVehicle* v = (CVehicle*)gVehiclePool_f->AtHandle(gScriptParams[0]);
-        unsigned char k = *(unsigned char*)(gModelInfos_f[v->m_modelIndex] + 0x4a);
+        unsigned char k = *(unsigned char*)(((char*)gModelInfos_f[v->m_modelIndex]) + 0x4a);
         UpdateCompareFlag(gArr_cacaf4_f[k * 0x38] >> 26 & 1);
         return 0;
     }
@@ -2083,7 +2084,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         return 0;
     case 0x97d: // vehicle (handle) model info byte +0x2d0
         CollectParameters(1);
-        gScriptParams[0] = *(unsigned char*)(gModelInfos_f[*(short*)(gVehiclePool_f->AtHandle(gScriptParams[0]) + 0x22)] + 0x2d0);
+        gScriptParams[0] = *(unsigned char*)(((char*)gModelInfos_f[*(short*)(gVehiclePool_f->AtHandle(gScriptParams[0]) + 0x22)]) + 0x2d0);
         StoreParameters(1);
         return 0;
     case 0x984: // object (handle) model index
@@ -2138,7 +2139,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         if (gScriptParams[0] == -1)
             gScriptParams[1] = -1;
         else
-            gScriptParams[1] = *(signed char*)(gModelInfos_f[gScriptParams[0]] + 0x4d);
+            gScriptParams[1] = *(signed char*)(((char*)gModelInfos_f[gScriptParams[0]]) + 0x4d);
         StoreParameters(2);
         return 0;
     }
@@ -2230,7 +2231,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
     case 0x96e: { // condition: vehicle (handle) model info +0x4a record bit 25 of 0xcacaf4
         CollectParameters(1);
         CVehicle* v = (CVehicle*)gVehiclePool_f->AtHandle(gScriptParams[0]);
-        unsigned char k = *(unsigned char*)(gModelInfos_f[v->m_modelIndex] + 0x4a);
+        unsigned char k = *(unsigned char*)(((char*)gModelInfos_f[v->m_modelIndex]) + 0x4a);
         UpdateCompareFlag(gArr_cacaf4_f[k * 0x38] >> 25 & 1);
         return 0;
     }
@@ -3140,7 +3141,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         return 0;
     case 0x9e1: // model (param) info +0x4a record of 0xcacafc (0xe0 each)
         CollectParameters(1);
-        gScriptParams[0] = *(int*)(gRecs_cacafc_9e1 + *(unsigned char*)(gModelInfos_f[gScriptParams[0]] + 0x4a) * 0xe0);
+        gScriptParams[0] = *(int*)(gRecs_cacafc_9e1 + *(unsigned char*)(((char*)gModelInfos_f[gScriptParams[0]]) + 0x4a) * 0xe0);
         StoreParameters(1);
         return 0;
     case 0x9fb: // get current language
@@ -3266,7 +3267,7 @@ extern CVehPool_b3* gVehPool_b3; // 0xc018ac (0xa18 each)
 extern CObjPool_b3* gObjPool_b3; // 0xc018b4 (0x19c each)
 extern CMissionCleanup gMissionCleanup_b3; // 0xb081a8
 extern char gUsedObjects_b3[][0x1c];          // 0xabc4e0: name (0x18), model id
-extern char* gModelInfos_b3[];                // 0xb12818
+extern CBaseModelInfo* gModelInfos_b3[];                // 0xb12818
 extern char gPlayers_b3[2][0x190];            // 0xc100d0
 extern unsigned gTimeInMs_b3;                 // 0xc0fd74
 extern int gOnMissionFlagVar_b3;              // 0xabf01c (global variable offset)
@@ -3362,7 +3363,7 @@ struct CBoundEntity_la {
     CVector* GetBoundCentre(CVector* out); // 0x543cd0
 };
 extern CCamera gCamera_la;    // 0xbfc448
-extern char* gModelInfos_la[];   // 0xb12818
+extern CBaseModelInfo* gModelInfos_la[];   // 0xb12818
 extern char g_93ea10;         // 0x93ea10
 char* FindPlayerPed_la(int player); // 0x560ee0
 extern unsigned short gScriptRectIndex; // 0xabc4cc
@@ -4574,7 +4575,7 @@ char CRunningScript::ProcessCommands600To699(int command) {
     case 0x29b: { // create object no offset (model, x, y, z) -> object handle
         CollectParameters(4);
         int model = ModelParam_b3(gScriptParams[0]);
-        char* mi = gModelInfos_b3[model];
+        char* mi = ((char*)gModelInfos_b3[model]);
         mi[0xc] = (char)0xff;
         char* obj = (char*)CreateObject(model, false);
         obj[0x13c] = !external && brainType == 0xff ? 2 : 6;
@@ -5213,7 +5214,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
     case 0x2ca: { // condition: vehicle (handle) bounding sphere visible to the camera
         CollectParameters(1);
         CVehicle* v = (CVehicle*)AtHandle_la(gVehiclePool_la, gScriptParams[0], 0xa18);
-        float r = *(float*)(*(char**)(gModelInfos_la[v->m_modelIndex] + 0x14) + 0x24);
+        float r = *(float*)((*(char **)&gModelInfos_la[v->m_modelIndex]->m_pColModel) + 0x24);
         CVector c;
         UpdateCompareFlag(gCamera_la.IsSphereVisible(((CBoundEntity_la*)v)->GetBoundCentre(&c), r));
         return 0;
@@ -5232,7 +5233,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
     case 0x2cb: { // condition: char (handle) bounding sphere visible to the camera
         CollectParameters(1);
         CPed* p = (CPed*)AtHandle_la(gPedPool_la, gScriptParams[0], 0x7c4);
-        float r = *(float*)(*(char**)(gModelInfos_la[p->m_modelIndex] + 0x14) + 0x24);
+        float r = *(float*)((*(char **)&gModelInfos_la[p->m_modelIndex]->m_pColModel) + 0x24);
         CVector c;
         UpdateCompareFlag(gCamera_la.IsSphereVisible(((CBoundEntity_la*)p)->GetBoundCentre(&c), r));
         return 0;
@@ -5240,7 +5241,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
     case 0x2cc: { // condition: object (handle) bounding sphere visible to the camera
         CollectParameters(1);
         CObject* o = (CObject*)AtHandle_la(gObjectPool_la, gScriptParams[0], 0x19c);
-        float r = *(float*)(*(char**)(gModelInfos_la[o->m_modelIndex] + 0x14) + 0x24);
+        float r = *(float*)((*(char **)&gModelInfos_la[o->m_modelIndex]->m_pColModel) + 0x24);
         CVector c;
         UpdateCompareFlag(gCamera_la.IsSphereVisible(((CBoundEntity_la*)o)->GetBoundCentre(&c), r));
         return 0;
@@ -5636,14 +5637,14 @@ char CRunningScript::ProcessCommands800To899(int command) {
         int type = 6;
         for (unsigned short n = 0; type != 5 && n < 5;) {
             model = ChooseCivilianModel(0, 0, -1, -1, -1, 0, 0, 0, 0);
-            if (*(int*)(gModelInfos_b3[model] + 0x1c))
-                type = *(int*)(gModelInfos_b3[model] + 0x28);
+            if ((*(int*)&gModelInfos_b3[model]->m_pRwObject))
+                type = *(int*)(((char*)gModelInfos_b3[model]) + 0x28);
             n++;
             if (type == 4)
                 break;
         }
-        if (!*(int*)(gModelInfos_b3[model] + 0x1c)) {
-            type = *(int*)(gModelInfos_b3[7] + 0x28);
+        if (!(*(int*)&gModelInfos_b3[model]->m_pRwObject)) {
+            type = *(int*)(((char*)gModelInfos_b3[7]) + 0x28);
             model = 7;
         }
         void* m = PedNew_376(0x79c);
@@ -6261,7 +6262,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
             return 0;
         CEntity* v;
         void* m;
-        switch (*(unsigned*)(gModelInfos_f[model] + 0x3c) - 1) {
+        switch (*(unsigned*)(((char*)gModelInfos_f[model]) + 0x3c) - 1) {
         case 0:
             m = VehicleNew_71d270(0x99c);
             v = (CEntity*)(m ? ((CVehCtor*)m)->Ctor1(model, 1) : 0);
@@ -7059,7 +7060,7 @@ void DrawDebugSquare_48bd40(float x1, float y1, float x2, float y2) {
 // 0x48bfc0
 void Func_48bfc0() {}
 
-extern char* gModelInfos_48b[20000]; // 0xb12818
+extern CBaseModelInfo* gModelInfos_48b[20000]; // 0xb12818
 extern int gColPointsGuard_b0d040;  // 0xb0d040: init guard of the function static below
 extern char gColPoints_b0cac0[];    // 0xb0cac0: static col points (32 x 0x2c)
 void FindObjectsInRange(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
@@ -7077,7 +7078,7 @@ static inline CVector* PosOf_48b(CEntity* e) { return e->m_matrix ? &e->m_matrix
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
     if (!(gColPointsGuard_b0d040 & 1))
         gColPointsGuard_b0d040 |= 1;
-    float r = *(float*)(*(char**)(gModelInfos_48b[e->m_modelIndex] + 0x14) + 0x24);
+    float r = *(float*)((*(char **)&gModelInfos_48b[e->m_modelIndex]->m_pColModel) + 0x24);
     short n = 0;
     CEntity* found[16];
     FindObjectsInRange(pos, r, false, &n, 16, found, false, true, true, false, false);

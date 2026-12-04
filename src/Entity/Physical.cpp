@@ -376,7 +376,7 @@ void CPhysical::ApplyMoveSpeed() {
     m_moveSpeed[1] = 0.0f;
     m_moveSpeed[0] = 0.0f;
 }
-extern char* gModelInfos[20000]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
 float Func_578e10(); // 0x578e10
 float Func_578e30(); // 0x578e30
 float Func_578e50(); // 0x578e50
@@ -1090,7 +1090,7 @@ bool CPhysical::Func_5557b0(int type, bool* flag) {
 CRect* CPhysical::GetBoundRect(CRect* rect) {
     CVector c;
     GetBoundCentre(&c);
-    float r = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
+    float r = *(float*)((*(char **)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
     rect->left = c.x - r;
     rect->top = c.y - r;
     rect->right = c.x + r;
@@ -1545,7 +1545,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
     CVector shift = { 0.0f, 0.0f, 0.0f };
     float maxDepth = 0.0f;
     char skip = 0, skipCol = 0, b25 = 0, b1d = 0;
-    float radius = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
+    float radius = *(float*)((*(char **)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
     int pass = 4;
     unsigned hits = 0;
     CVector centre;
@@ -1680,7 +1680,7 @@ int CPhysical::ProcessEntityCollision(int a0, int a1) {
         other->m_placement.UpdateMatrix(other->m_matrix);
     }
     CMatrix* m2 = other->m_matrix;
-    void* col = *(char**)(gModelInfos[m_modelIndex] + 0x14);
+    void* col = (*(char **)&gModelInfos[m_modelIndex]->m_pColModel);
     CMatrix* m1 = m_matrix;
     int n = ProcessColModels_417140(m1, col, m2, other->GetColModel(), (void*)a1, 0, 0, false);
     if (n > 0) {
@@ -2023,7 +2023,7 @@ void CPhysical::ApplySpeed() {
             }
             Func_552fc0(rem);
             if (impact > 0.0f) {
-                float r = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
+                float r = *(float*)((*(char **)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
                 CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                 CColPoint cp;
                 cp.point.x = p->x - r * n.x;
@@ -2104,7 +2104,7 @@ extern float g_9400c8_559; // 0x9400c8
 // 0x559450
 void CPhysical::ApplyFrictionSpeeds() {
     if (m_physicalFlags & 0x80) {
-        float r = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
+        float r = *(float*)((*(char **)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
         CVector d = { 0.0 * r, 0.0 * r, r };
         CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         CColPoint cp;
@@ -2184,7 +2184,7 @@ void CPhysical::ProcessControl() {
 // ---- 0x5596f8-0x5601a0: CPhysical collision (was src/entities/unit_5596f8.cpp; one object with the
 // above: CPhysical's vtable slots 0x55e970/0x55ee80/0x55eda0 are here, objmap.py finds no boundary). (the globals of both halves have one name and type each)
 void ClearScanCodes();           // 0x57c660
-extern char* gModelInfos[20000];  // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000];  // 0xb12818
 extern float* gTmpMatrixA;       // 0xbffbf0
 void RwMatrixUpdate_8260c0(float* m);      // 0x8260c0
 void RwV3dTransformVector(CVector* out, CVector* in, float* rw); // 0x8225d0
@@ -2734,7 +2734,7 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
                     int count = rand() % 100;
                     Func_45d0c0(*other->GetPosition(), count);
                     objFlags |= 0x40;
-                } else if (!reinterpret_cast<CBaseModelInfo*>(gModelInfos[model])->AsAtomicModelInfoPtr()) {
+                } else if (!reinterpret_cast<CBaseModelInfo*>(((char*)gModelInfos[model]))->AsAtomicModelInfoPtr()) {
                     objFlags |= 0x40;
                 }
             } else if (!(other->m_physicalFlags & 4)) {
@@ -2887,7 +2887,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
     char* cps = (char*)colPoints;
     float a = -1.0f, b = -1.0f;
     char D = 0, f19 = 0, f2a = 0, E = 0;
-    float radius = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
+    float radius = *(float*)((*(char **)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
     int list = 4;
     bool result = false;
     CVector centre;
@@ -3010,7 +3010,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                             else if (c >= 0x14) {
                                 // crushed (0x5b7ee0, 50) unless this vehicle is above the object's box
                                 CCamMatrix inv;
-                                float* box = *(float**)(gModelInfos[e->m_modelIndex] + 0x14);
+                                float* box = (*(float **)&gModelInfos[e->m_modelIndex]->m_pColModel);
                                 float dx = box[3] - box[0], dy = box[4] - box[1], dz = box[5] - box[2];
                                 CVector d = { dx, dy, dz };
                                 CVector t;
@@ -3028,7 +3028,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 ((CObject*)this)->TakeDamage(maxB, cps, cps + 0x10, e, 0x32);
                             else if (((unsigned char*)e)[0x144] >= 0x14) { // sic: the vehicle's byte +0x144
                                 CCamMatrix inv;
-                                float* box = *(float**)(gModelInfos[m_modelIndex] + 0x14);
+                                float* box = (*(float **)&gModelInfos[m_modelIndex]->m_pColModel);
                                 float dx = box[3] - box[0], dy = box[4] - box[1], dz = box[5] - box[2];
                                 CVector d = { dx, dy, dz };
                                 CVector t;
@@ -3180,7 +3180,7 @@ bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
     int i = 2;
     if (!(m_flags & 1))
         return false;
-    float radius = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
+    float radius = *(float*)((*(char **)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
     CVector centre;
     GetBoundCentreNoReturn(&centre);
     CPtrListDouble* list;

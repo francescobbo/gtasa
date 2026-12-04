@@ -19,6 +19,7 @@ unsigned GetPedTypeBit(int pedType);            // 0x6251d0
 #include "Task.h"
 #include "PedIntelligence.h"
 #include "events/EventClasses.h"
+#include "BaseModelInfo.h"
 struct CUnk_468750 {                                // a 0x30-byte local of 0x6776b0
     static bool __stdcall Func_468750(CVehicle* v);                  // 0x468750
     char b[0x30];
@@ -32,7 +33,7 @@ struct CTaskCarDriveCtor_676 {                      // CTaskComplexCarDrive / ..
     CTask* Construct_6601d0(CVehicle* v);           // 0x6601d0 CTaskComplexCarDrive
 };
 extern float g_8a2444; // 0x8a2444
-extern char* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, CEntity** hit, bool b1, bool b2, bool b3,
                  bool b4, bool b5, bool b6, bool b7, bool b8); // 0x584a90 line of sight
 
@@ -170,7 +171,7 @@ __declspec(noinline) CVector Func_674f20(CVehicle* vehicle, int door);
 // 0x674f20
 CVector Func_674f20(CVehicle* vehicle, int door) {
     CBike* veh = (CBike*)(char*)vehicle;
-    char* mi = gModelInfos[vehicle->m_modelIndex];
+    char* mi = ((char*)gModelInfos[vehicle->m_modelIndex]);
     char* handling = (*(char **)&veh->m_pHandlingData);
     CVector seat, off, out;
     if (vehicle->m_nVehicleType != 9 && !((*(unsigned*)(handling + 0xcc) >> 9) & 1)) {
@@ -712,7 +713,7 @@ CVector* TransposedRotate_6749(CVector* out, CVector* v, CMatrix* m); // 0x5b32c
 // 0x676350
 CVector CLineUp_6749::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
     CBike* veh = (CBike*)(char*)vehicle;
-    char* mi = gModelInfos[vehicle->m_modelIndex];
+    char* mi = ((char*)gModelInfos[vehicle->m_modelIndex]);
     CVector out;
     float add = (((char*)veh)[0x429] & 1) && (door == 0xb || door == 9) ? 0.0f
                                                                : *(float*)((*(char **)&veh->m_pHandlingData) + 0xd4) * scale;
@@ -913,7 +914,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     char colPoint[0x2c];
     ((float*)colPoint)[0] = ((float*)colPoint)[1] = ((float*)colPoint)[2] = 0.0f;
     CEntity* hit = 0;
-    char* mi = gModelInfos[veh->m_modelIndex];
+    char* mi = ((char*)gModelInfos[veh->m_modelIndex]);
     char* seats = *(char**)(mi + 0x5c);
     char* seatsFront = *(int*)(mi + 0x3c) == 5 ? seats : seats + 0x30;
     CVector seat;
@@ -986,7 +987,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
 
 // 0x677030
 bool Func_677030(CVehicle* veh) {
-    char* col = *(char**)(gModelInfos[veh->m_modelIndex] + 0x14);
+    char* col = (*(char **)&gModelInfos[veh->m_modelIndex]->m_pColModel);
     float len = *(float*)(col + 0x10) - *(float*)(col + 0x4);
     CMatrixLink* m = veh->m_matrix;
     CVector* pos = m ? &m->pos : (CVector*)&veh->m_placement;

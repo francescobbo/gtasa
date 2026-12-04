@@ -19,6 +19,7 @@
 #include "Camera.h"
 #include "ObjectPoolSlot.h"
 #include "RwGlobals.h"
+#include "BaseModelInfo.h"
 
 // Unit 0x734240-0x738350 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): road signs, object
 // groups, GXT strings and the font; likely several objects.
@@ -323,7 +324,7 @@ void RemoveAllObjGroups_734c30() {
     }
 }
 void ClearSomething_73eab0(); // 0x73eab0
-extern char* gModelInfos_734[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos_734[]; // 0xb12818
 extern unsigned short gModelId_93fefc;        // 0x93fefc
 extern unsigned short gModelId_93ff00;        // 0x93ff00
 static inline float Dist_734(const CVector& a, const CVector& b) {
@@ -339,7 +340,7 @@ void CUnk_ccef50::Init(const CVector& a, const CVector& b, const CVector& c, con
     p[1] = b;
     p[2] = c;
     p[3] = d;
-    char* colModel = *(char**)(gModelInfos_734[gModelId_93fefc] + 0x14);
+    char* colModel = (*(char **)&gModelInfos_734[gModelId_93fefc]->m_pColModel);
     float h = *(float*)(colModel + 0x14);
     p[0].z -= h;
     p[1].z -= h;

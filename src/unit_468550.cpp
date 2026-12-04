@@ -23,6 +23,7 @@ extern CRunningScript* gIdleScripts;   // 0xac02cc
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "tasks/TaskSimpleClasses.h"
 #include "Vector.h"
+#include "BaseModelInfo.h"
 void Func_469cb0(int); // 0x469cb0
 class CUnk_468550;
 extern CUnk_468550* g_abf01c; // 0xabf01c
@@ -928,7 +929,7 @@ struct CPathFind_46a7 {
 };
 extern CPathFind_46a7 gPaths;   // 0x9e6a90
 extern unsigned gTimeMs;        // 0xc0fd74
-extern char* gModelInfos[];     // 0xb12818
+extern CBaseModelInfo* gModelInfos[];     // 0xb12818
 // stuck car check, 16 slots (0x24): vehicle handle, last position / time, radius, interval, stuck,
 // warp flags (when stuck / upside down / in water) and path-node attempts; stuck cars off screen are
 // warped to a road node
@@ -963,7 +964,7 @@ void CStuckCarCheck_46a::Process() {
                 warp = true;
             if (!(e[0x20] && (v->m_physicalFlags & 0x100)) && !warp)
                 continue;
-            float r = *(float*)(*(char**)(gModelInfos[v->m_modelIndex] + 0x14) + 0x24);
+            float r = *(float*)((*(char **)&gModelInfos[v->m_modelIndex]->m_pColModel) + 0x24);
             CVec_46a c;
             if (gCamera_46a7.IsSphereVisible((CVector *)(((CEntity_46a7*)v)->GetBoundCentre(&c)), r))
                 continue;

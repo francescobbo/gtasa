@@ -1610,10 +1610,11 @@ void CCamera::DrawBorders_521770() {
 void CUnk_516ff4::Func_521860() { Func_5187e0(100.0f); field_140 = 1.0f; field_1d = 1; }
 
 #include <math.h>
+#include "BaseModelInfo.h"
 struct CEntity_521;
 bool Func_5807f0_521(CVector* pos, float zStop, void* colPoint, CEntity_521** hit, bool buildings, bool vehicles,
                      bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer) vertical line test
-extern char* gModelInfos_521[];   // 0xb12818
+extern CBaseModelInfo* gModelInfos_521[];   // 0xb12818
 extern unsigned g_bfd3b8_521;     // 0xbfd3b8: init guard of the static position below
 extern CVector g_bfd3ac_521;      // 0xbfd3ac: the position of the last probe
 extern float g_bfd3a0_521;        // 0xbfd3a0: ground z (hit z, or the bbox bottom of a small hit model), >= 0
@@ -1646,7 +1647,7 @@ float CEntity_521::Func_521af0(int which) {
             g_bfd3a8_521 = z;
             CEntity_521* h = (CEntity_521*)((char*)hit);
             CVector* hp = (*(int*)&h->b[20]) ? (CVector*)((*(int*)&h->b[20]) + 0x30) : (CVector*)(((char*)h) + 4);
-            float* bb = *(float**)(gModelInfos_521[(*(short*)&h->b[34])] + 0x14); // col model: min, max
+            float* bb = (*(float **)&(gModelInfos_521[(*(short*)&h->b[34])])->m_pColModel); // col model: min, max
             g_bfd3a4_521 = bb[5] + hp->z;
             if (bb[3] - bb[0] <= 120.0 && bb[4] - bb[1] <= 120.0)
                 z = bb[2] + hp->z;
@@ -2042,7 +2043,7 @@ extern void* gp_ca3da8_523;                                      // 0xca3da8: ma
 float Min(float a, float b);                         // 0x404350 (returns the smaller)
 bool RemovePedsFromSweep(const float* pos, const CVector* dir); // 0x413980 (the original pushes a 3rd arg, unused)
 bool Func_725b30_523(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level at a point
-extern char* gModelInfos_523[];                                  // 0xb12818
+extern CBaseModelInfo* gModelInfos_523[];                                  // 0xb12818
 struct CTask_523 { char pad[0xa]; short field_a; };
 struct CPedIntel_523 {
     bool GetUsingParachute();       // 0x61d550
@@ -2127,7 +2128,7 @@ void CCamera_523::Func_523a30(char* veh, char* ped, CVector* a, CVector* b) {
                                    * 3.1415927410125732 / 180.0);
             float lim = (float)sin(fovRad) * g_bfc0a0;
             float m = 999999.0f;
-            CModelInfo* mi = (CModelInfo*)gModelInfos_523[*(short*)(ped + 0x22)];
+            CModelInfo* mi = (CModelInfo*)((char*)gModelInfos_523[*(short*)(ped + 0x22)]);
             mi->Func_4d13b0(*(void**)(ped + 0x18));
             char* ac = g_bfc5bc_523 + (*(unsigned char*)&this->b[89]) * 0x238;
             CVector& front = *(CVector*)(ac + 0x190);
@@ -2353,7 +2354,7 @@ void CCam::Func_52aac0(CVector* t, float, float, float) {
 extern unsigned char g_93eb11;  // 0x93eb11 (compared with 10 / 4)
 extern float* g_bfc444_52d;         // 0xbfc444: the current 0x18-byte record at 0x93ef60 (0x519420)
 extern char* gp_c100b0_52d;         // 0xc100b0: a vehicle
-extern char* gModelInfos_52d[];     // 0xb12818
+extern CBaseModelInfo* gModelInfos_52d[];     // 0xb12818
 extern int g_bfd468_52d;            // 0xbfd468: model the bottom below was computed for
 extern float g_bfd464_52d;          // 0xbfd464: lowest (centre z - radius) of its col spheres
 extern unsigned g_bfd460_52d;       // 0xbfd460: init guard of the position below
@@ -2418,7 +2419,7 @@ bool CCamera_52d::Func_52d7c0(CVector* a, CVector* b) {
                 if (s < 0.2)
                     s = 0.2f;
             } else {
-                float* bb = *(float**)(gModelInfos_52d[*(short*)(v + 0x22)] + 0x14); // col model: min, max
+                float* bb = (*(float **)&gModelInfos_52d[*(short*)(v + 0x22)]->m_pColModel); // col model: min, max
                 float hx = (float)((bb[3] - bb[0]) * 0.5);
                 float hy = (float)((bb[4] - bb[1]) * 0.5);
                 float hz = (float)((bb[5] - bb[2]) * 0.5);

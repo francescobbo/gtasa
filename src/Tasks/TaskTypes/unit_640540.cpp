@@ -24,6 +24,7 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "events/EventClasses.h"
 #include <stdlib.h>
 #include <math.h>
+#include "BaseModelInfo.h"
 
 extern unsigned gTimeMs; // 0xc0fd74
 extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
@@ -49,7 +50,7 @@ void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
 extern CColModel_41a gColModel_ca505c; // 0xca505c the strike's col model (unit_6452b8.cpp)
 extern char g_c2e008[]; // 0xc2e008 col points (0x417140's output)
-extern char* gModelInfos[20000]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 extern int g_946710[3]; // 0x946710 (300, 400, 500)
 extern float gMeleeLevels_ca5008[5][3]; // 0xca5008 hit offsets per hit level
@@ -2186,7 +2187,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
             e = obj = objects[i - 0x20];
         if (!e)
             continue;
-        char* col = *(char**)(gModelInfos[e->m_modelIndex] + 0x14);
+        char* col = (*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel);
         float r = *(float*)(col + 0x24) + radius[field_25];
         bool check = false;
         if (p) {
@@ -2222,7 +2223,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
             continue;
         if (p) {
             int tries = 0;
-            char* data = *(char**)((char*)((CPedModelInfo*)gModelInfos[p->m_modelIndex])->Func_4d13b0((intptr_t)p->m_rwObject) + 0x2c);
+            char* data = *(char**)((char*)((CPedModelInfo*)((char*)gModelInfos[p->m_modelIndex]))->Func_4d13b0((intptr_t)p->m_rwObject) + 0x2c);
             for (;;) {
                 short n = *(short*)data;
                 char* sph = *(char**)(data + 8);

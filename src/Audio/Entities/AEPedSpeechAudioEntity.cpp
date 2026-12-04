@@ -726,10 +726,11 @@ CStatic_4ee150 g_bf1258[6]; // 0xbf1258
 // +0xa8 the speech slot, +0xac volume, +0xb0 the phrase, +0xb4 the 0x13 per-entity repeat times)
 #include "PedIntelligence.h"
 #include "Weapon.h"
+#include "BaseModelInfo.h"
 #define SLOT_4ps(i) (gSpeechSlots_bf1258 + (i) * 0x1c)
 #define PS_W(o) (*(short*)((char*)this + (o)))
 #define PS_B(o) (*(char*)((char*)this + (o)))
-extern void* gModelInfos_b12818[];            // 0xb12818 (CBaseModelInfo*)
+extern CBaseModelInfo* gModelInfos_b12818[];            // 0xb12818 (CBaseModelInfo*)
 extern char g_bfc485;                         // 0xbfc485
 extern char g_9e2307;                         // 0x9e2307
 extern int g_95c89c;                          // 0x95c89c
@@ -906,7 +907,7 @@ bool CAEPedSpeechAudioEntity::IsPedFemaleForAudio() {
 
 // 0x4ef0c0
 bool CAEPedSpeechAudioEntity::Func_4ef0c0(int model) {
-    char* mi = (char*)gModelInfos_b12818[model];
+    char* mi = (char*)((char*)gModelInfos_b12818[model]);
     unsigned short type = *(unsigned short*)(mi + 0x3c);
     if (type > 5)
         return false;
@@ -1231,7 +1232,7 @@ bool CAEPedSpeechAudioEntity::WillPedChatAboutTopic(int n) {
 
 // 0x4f08f0
 bool CAEPedSpeechAudioEntity::Func_4f08f0(int model) {
-    char* mi = (char*)gModelInfos_b12818[model];
+    char* mi = (char*)((char*)gModelInfos_b12818[model]);
     short type = *(short*)(mi + 0x3c);
     (*(short*)&this->field_7c[22]) = type;
     if (type < 0 || type >= 6)
@@ -1521,7 +1522,7 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, int e, int delay, 
 #include "Matrix.h"
 #include "Intel.h"
 #include "AEAudioEntity.h"
-extern char* gModelInfos[];                         // 0xb12818
+extern CBaseModelInfo* gModelInfos[];                         // 0xb12818
 // audio4S: what the ped says (event 0x34 only)
 extern int g_bf1248;                   // 0xbf1248 added to every delay
 extern unsigned gTimeMs;         // 0xc0fd74
@@ -1657,7 +1658,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     int m = ((CEntity*)ped)->m_modelIndex;
     if (m < 0)
         return;
-    char* mi = gModelInfos[m];
+    char* mi = ((char*)gModelInfos[m]);
     short type = *(short*)(mi + 0x3c);
     (*(short*)&this->field_7c[22]) = type;
     if (type < 0 || type >= 6)
@@ -1672,7 +1673,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
             return;
         ((CPedModelInfo*)mi)->Func_4d1510();
     }
-    mi = gModelInfos[m];
+    mi = ((char*)gModelInfos[m]);
     unsigned short t = *(unsigned short*)(mi + 0x3c);
     if (t > 5)
         return;

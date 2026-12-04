@@ -7,6 +7,7 @@
 #include "Ped.h"
 #include "PedGroup.h"
 #include <new>
+#include "BaseModelInfo.h"
 extern int gTimeMs; // 0xc0fd74
 void Func_4680f0(int); // 0x4680f0
 
@@ -147,7 +148,7 @@ struct CStandStillLocal_6c5 {
     bool ProcessPed(CPed* ped);        // 0x6515b0
     char b[0x20];
 };
-extern char* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 extern float g_8a1f38;      // 0x8a1f38 2.0
 extern float g_8bbf68_6c5;      // 0x8bbf68 8.0
 
@@ -172,7 +173,7 @@ static inline CVector Sub_6c5(CVector* a, CVector* b) {
 // the leader's vehicle's bounding radius (model info +0x14 col model, +0x24)
 static inline float VehicleRadius_6c5(CPed* leader) {
     char* veh = (char*)leader->field_58c;
-    return *(float*)(*(char**)(gModelInfos[*(short*)(veh + 0x22)] + 0x14) + 0x24);
+    return *(float*)((*(char **)&gModelInfos[*(short*)(veh + 0x22)]->m_pColModel) + 0x24);
 }
 
 int RandomRange(int lo, int hi);                           // 0x407320
@@ -574,7 +575,7 @@ void CUnk_6c4140::Func_6c4140(CPed* ped, CEntity* veh, CVector* out) {
         fwd = m->up;
         right = m->right;
     }
-    CColModel_41a box = **(CColModel_41a**)(gModelInfos[veh->m_modelIndex] + 0x14); // only the box is copied
+    CColModel_41a box = *(*(CColModel_41a **)&gModelInfos[veh->m_modelIndex]->m_pColModel); // only the box is copied
     float f;
     CVector p;
     if (field_4 < 3) {

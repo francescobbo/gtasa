@@ -44,6 +44,7 @@ CColModel_41a gColModel_ca505c; // 0xca505c
 #include <stdlib.h>
 #include <math.h>
 #include "IntelScan.h"
+#include "BaseModelInfo.h"
 extern float g_8a251c; // 0x8a251c
 
 extern unsigned gTimeMs; // 0xc0fd74
@@ -1109,7 +1110,7 @@ float Func_54cae0(float a, float b, float c, float d); // 0x54cae0
 static inline void Func_619b30(float a, float b, float c, float d) { DRAFT_NO_THIS(0x619b30); } // stub (0x619b30): the draft passes fewer arguments than the callee takes
 void Func_5fb420(void* a, int b);                     // 0x5fb420
 static inline void Func_775590(CPed* ped, CVector* a, CVector* b, void* target, void* d, CVector* e) { DRAFT_LOST_ARG(0x775590); } // stub (0x775590): the draft passes fewer arguments than the callee takes
-extern char* gModelInfos[20000]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
 extern char g_946bb0[]; // 0x946bb0 the flag object for 0x5fb420
 
 // 0x648900
@@ -1316,7 +1317,7 @@ void CTaskComplexDestroyCarMelee::Func_6497b0(void* e) {
     CVector d;
     d.x = p->x - field_14.x;
     d.y = p->y - field_14.y;
-    char* model = gModelInfos[((CEntity*)field_10)->m_modelIndex];
+    char* model = ((char*)gModelInfos[((CEntity*)field_10)->m_modelIndex]);
     float z = (float)(*(float*)(*(char**)(model + 0x14) + 0x24) + g_8a1e18);
     field_20 = z;
     field_28 = z;
@@ -1466,7 +1467,7 @@ void* Func_649fe0(void* self, int type, CPed* ped) {
             return 0;
         if (((intptr_t)target->field_58c) != 0) {
             CEntity* veh = (CEntity*)target->field_58c;
-            char* model = gModelInfos[veh->m_modelIndex];
+            char* model = ((char*)gModelInfos[veh->m_modelIndex]);
             float r = *(float*)(*(char**)(model + 0x14) + 0x24);
             return new CSeek_649840((void*)target->field_58c, 20000, 1000, r + (float)g_8a1dc0, g_8a1f38, g_8a1f38, 1, 1);
         }

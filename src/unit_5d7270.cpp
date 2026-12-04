@@ -117,6 +117,7 @@ extern CSpriteName    gHudSpriteNames[6];      // 0x943f4c
 // 0xbfc448 (the main camera object, set up with the RenderWare camera by 0x5dac70). Its layout
 // isn't reconstructed yet: fields are written by offset (B/W/D/F = byte/short/int/float at this+off).
 #include "Camera.h"
+#include "BaseModelInfo.h"
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 extern CCamera gCamera; // 0xbfc448
 extern char gArr_c100d0[];        // 0xc100d0: 0x190-byte records, +0 an entity pointer
@@ -2200,7 +2201,7 @@ int   GetWeaponFireType_5db(const char* s);             // 0x5da470
 int   GetMeleeSkill(const char* s);                 // 0x63d510
 const char* AnimGroupName(int i);                   // 0x4ddb70
 extern int   g_bc6120;                        // 0xbc6120
-extern char* gModelInfos[20000];                    // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000];                    // 0xb12818
 static int FindAnimGroup_5db(const char* n) {
     for (int i = 0; i < g_bc6120; i++)
         if (!strcmp(n, AnimGroupName(i)))
@@ -2347,7 +2348,7 @@ void LoadWeaponData_5dbd50() {
             continue;
         }
         if (model > 0)
-            *(int*)(gModelInfos[model] + 0x24) = type;
+            *(int*)(((char*)gModelInfos[model]) + 0x24) = type;
     }
     FileClose_5db(f);
 }
@@ -2869,7 +2870,7 @@ bool CFurnRecord_5de::Func_5de020(short model, short a2, char a3, char a4, char 
     char* it = gFurnItems_c3b370[gNumFurnItems_c384f0++];
     *(short*)(it + 8) = model;
     *(short*)(it + 0xa) = a2;
-    float* box = *(float**)(gModelInfos[(unsigned short)model] + 0x14);
+    float* box = (*(float **)&gModelInfos[(unsigned short)model]->m_pColModel);
     float w, d;
     if (r[0x1a]) {
         w = box[3] - box[0];
@@ -2902,14 +2903,14 @@ bool CFurnRecord_5de::Func_5de020(short model, short a2, char a3, char a4, char 
 // units (rounded up past 0.02) from the model's bounding box, plus 0.5 when the record's +0x1a is 0
 // 0x5de170
 bool CFurnGroup_5de::Func_5de170(int sub, short model, short a2, char a3, char a4, char a5) {
-    extern char* gModelInfos[20000]; // 0xb12818
+    extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
     for (char* r = m_first; r; r = *(char**)(r + 4)) {
         if (*(int*)(r + 8) != sub || gNumFurnItems_c384f0 >= 0x100)
             continue;
         char* it = gFurnItems_c3b370[gNumFurnItems_c384f0++];
         *(short*)(it + 8) = model;
         *(short*)(it + 0xa) = a2;
-        float* box = *(float**)(gModelInfos[(unsigned short)model] + 0x14);
+        float* box = (*(float **)&gModelInfos[(unsigned short)model]->m_pColModel);
         float w, d;
         if (r[0x1a]) {
             w = box[3] - box[0];

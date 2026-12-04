@@ -19,6 +19,7 @@
 extern float g_bfc538; // 0xbfc538
 
 #include "events/EventHandler_4cd.h"
+#include "BaseModelInfo.h"
 void Func_8551a0(int); // 0x8551a0
 
 class CUnk_4c5f0e { // placeholder: class unknown (row 0x4c5f0e)
@@ -769,7 +770,7 @@ void CEventHandler_4cd::Response_4cbd30(CEvent* ev, CTask* active, CTask* simple
     }
 }
 
-extern char* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 extern float g_8a1f3c; // 0x8a1f3c
 extern float gCollisionSpeedMultiplier_4ca0; // 0x8b75dc
 extern float gCollisionFastSpeed_4ca0; // 0x8b75e4
@@ -825,7 +826,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
         return;
 
     char* vehicleBytes = (char*)vehicle;
-    float halfWidth = (*(float**)(gModelInfos[vehicle->m_modelIndex] + 0x14))[3];
+    float halfWidth = ((*(float **)&gModelInfos[vehicle->m_modelIndex]->m_pColModel))[3];
     const CVector& vehiclePos = *EntityPos_4cb(vehicleBytes);
     const CVector& pedPos = *EntityPos_4cb(ped);
     const CVector& pedForward = pedestrian->m_matrix->up;

@@ -75,6 +75,7 @@ public:
 char* GetPad(int i);             // 0x550530 (unit_5483f0.cpp; returns the 0x134-byte pad record)
 extern int gTimeMs;        // 0xc0fd74: a time (copied to pad 0 +0x120)
 #include "IdleCam.h"
+#include "BaseModelInfo.h"
 
 // 8-byte entry of the 16-entry list at 0xbfc040 (ctor 0x515960, empty dtor 0x515970)
 struct CListEntry_515 {
@@ -494,13 +495,13 @@ float Func_515cd0(float x) { return (float)tan(x); }
 // 0x515cf0
 float Func_515cf0(float x) { return (float)asin(x); }
 
-extern char* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 extern CHandlingMgr gHandlingMgr; // 0xcaca10
 // 0x516250
 bool CCam::Func_516250(float* out) {
     if (m_target) {
         // +0x4a of the vehicle model info: its handling index
-        char* mi = gModelInfos[m_target->m_modelIndex];
+        char* mi = ((char*)gModelInfos[m_target->m_modelIndex]);
         int hi = *(short*)(mi + 0x4a);
         void* h = gHandlingMgr.Func_6f8920(hi);
         if (h) {

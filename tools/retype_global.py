@@ -19,7 +19,7 @@ import type_vars as T  # noqa: E402  (snapshot / compile_errors / worse)
 
 
 def rewrite(text, name_re, typ, header):
-    decl = re.compile(rf"^(?P<a>\s*extern\s+)(?:char|int|unsigned|void|[A-Za-z_]\w*)\s*\*?\s*\*?\s*(?P<n>{name_re})\b(?P<t>\s*;.*)$", re.M)
+    decl = re.compile(rf"^(?P<a>\s*extern\s+)(?:char|int|unsigned|void|[A-Za-z_]\w*)\s*\*?\s*(?P<n>{name_re})\b(?P<t>(?:\s*\[[^\]]*\])?\s*;.*)$", re.M)
     use = re.compile(rf"\b(?P<n>{name_re})\b")
     decls = list(decl.finditer(text))
     if not decls:
@@ -42,9 +42,25 @@ def rewrite(text, name_re, typ, header):
         tail = text2[m.end():m.end() + 6]
         if re.match(r"\s*=[^=]", tail):
             return None, "assigned"
+        end = m.end()
+        if text2[end:end + 1] == "[":                       # an array element: wrap NAME[...] as a whole
+            depth, k = 0, end
+            while k < len(text2):
+                depth += text2[k] == "["
+                depth -= text2[k] == "]"
+                k += 1
+                if depth == 0:
+                    break
+            if text2[k:k + 1] == "[":                       # a second index: not an element pointer
+                return None, "multi-dimensional"
+            pieces.append(text2[last:m.start()])
+            pieces.append(f"((char*){text2[m.start():k]})")
+            last = k
+            n += 1
+            continue
         pieces.append(text2[last:m.start()])
         pieces.append(f"((char*){m.group('n')})")
-        last = m.end()
+        last = end
         n += 1
     pieces.append(text2[last:])
     text3 = "".join(pieces)

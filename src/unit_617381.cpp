@@ -16,6 +16,7 @@
 #include "Unk_61aaa0.h"
 #include "EventGroup.h"
 #include "events/EventHandler_4cd.h"
+#include "BaseModelInfo.h"
 char __stdcall Func_619130(int pedType, int n, CVector* pos, int type); // 0x619130
 extern CCamera gCamera;     // 0xbfc448
 char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
@@ -29,7 +30,7 @@ void SetClumpPluginInt(void* obj, int v); // 0x767200
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 extern char gPedGroupAllocator_94565c[4]; // 0x94565c (a CPedGroupDefaultTaskAllocator object)
-extern char* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 extern float g_8bae28; // 0x8bae28 0.5
 // shortcut: stand-in for the CTaskComplexBeInGroup ctor (the class is still abstract in
 // tasks/TaskComplexClasses.h); use `new CTaskComplexBeInGroup` once it declares its slots
@@ -971,10 +972,10 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
         if (i == 0)
             first = at;
         int model = Func_62ef20((short)(pedType - 7));
-        if (!*(int*)(gModelInfos[model] + 0x1c))
+        if (!(*(int*)&gModelInfos[model]->m_pRwObject))
             continue;
         CEntity* near_[9] = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-        Func_624980(&at, *(float*)(*(char**)(gModelInfos[model] + 0x14) + 0x24), 9, near_, 1, 1, 1);
+        Func_624980(&at, *(float*)((*(char **)&gModelInfos[model]->m_pColModel) + 0x24), 9, near_, 1, 1, 1);
         bool blocked = false;
         for (int k = 0; k < 9; k++) {
             if (!near_[k])
@@ -1620,7 +1621,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
         z = p[2];
     short kind = (short)(a0 - 7);
     int model = Func_62ef20(kind);
-    if (*(int*)(gModelInfos[model] + 0x1c) == 0)
+    if ((*(int*)&gModelInfos[model]->m_pRwObject) == 0)
         return 0;
     float at[3] = {p[0], p[1], z};
     CPed* first = AddPed(a0, model, (CVector*)at, 0);
@@ -1631,7 +1632,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
     peds[0] = first;
     for (int k = 1; k < a1 && n < 8; k++) { // shortcut: group capped at 8 peds (the original's local array size)
         model = Func_62ef20(kind);
-        if (*(int*)(gModelInfos[model] + 0x1c) == 0)
+        if ((*(int*)&gModelInfos[model]->m_pRwObject) == 0)
             continue;
         float q[3] = {p[0], p[1], z};
         CPed* np = AddPed(a0, model, (CVector*)q, 0);
@@ -1726,7 +1727,7 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
             h = p[2];
         float cand[3] = {px, py, h};
         int model = Func_62ef20((short)(a0 - 7));
-        if (*(int*)(gModelInfos[model] + 0x1c) == 0)
+        if ((*(int*)&gModelInfos[model]->m_pRwObject) == 0)
             continue;
         // shortcut: the sweep-group object filter (FUN_00624980 9-slot result) is not written out yet
         CPed* np = AddPed(a0, model, (CVector*)cand, 0);

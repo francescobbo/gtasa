@@ -30,7 +30,7 @@ extern CSurfaceInfos gSurfaceInfos_5f7c; // 0xc0c750
 #include <math.h>
 extern float gTimeStep; // 0xc0fd50
 void* GetAnimAssoc_600(void* clump, int id); // 0x4e07c0
-extern char* gModelInfos_b12818_600[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos_b12818_600[]; // 0xb12818
 class CPed;
 extern CPed* g_c018a8; // 0xc018a8
 
@@ -70,7 +70,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
     float dist[2] = {1.0f, 1.0f};
     CVector slide = {0.0f, 0.0f, 1.0f};
     char boat = 0, ground = 0;
-    char* colModel = *(char**)(gModelInfos_b12818_600[m_modelIndex] + 0x14);
+    char* colModel = (*(char **)&gModelInfos_b12818_600[m_modelIndex]->m_pColModel);
     char* colData = *(char**)(colModel + 0x2c);
     float drop = gTimeStep * -0.15f;
     float top = 0.94f;
@@ -397,7 +397,7 @@ bool CPed::Func_5ff670() {
     return false;
 }
 
-extern char* gModelInfos_b12818_5ff[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos_b12818_5ff[]; // 0xb12818
 extern CFxManager gFxManager_5ff;                      // 0xb12650
 char* GetAtomicHierarchyId(void* clump);                        // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                     // 0x761690
@@ -418,7 +418,7 @@ void CPed::RemoveWeaponModel(int model) {
     }
     if (field_4f4) {
         if (model != -1) {
-            void* want = gModelInfos_b12818_5ff[model];
+            void* want = ((char*)gModelInfos_b12818_5ff[model]);
             if (GetAtomicHierarchyId((void*)field_4f4) != want)
                 goto done;
         }
@@ -446,7 +446,7 @@ float GetStatValue(unsigned short stat); // 0x56f540 stat value
 // 0x5ff7b0
 void CPed::AttachHeadClump_5ff7b0(int model, char* visible) {
     if (model != -1) {
-        CBaseModelInfo* info = (CBaseModelInfo*)gModelInfos_b12818_5ff[model];
+        CBaseModelInfo* info = (CBaseModelInfo*)((char*)gModelInfos_b12818_5ff[model]);
         if (field_4fc)
             RemoveHeadClump();
         field_4fc = (void*)info->CreateInstance();
@@ -816,7 +816,7 @@ void CPed::Func_5fd600() {
 }
 
 extern char g_abaa48;         // 0xabaa48 (1: nothing is placed)
-extern char* gModelInfos_600[];             // 0xb12818
+extern CBaseModelInfo* gModelInfos_600[];             // 0xb12818
 struct CVehicleBike_600 { void Func_6e5920(); }; // 0x6e5920 (fills the lean matrix at +0x5cc)
 static inline float Heading_600(CPlaceable* p) {
     return p->m_matrix ? atan2f(-p->m_matrix->up.x, p->m_matrix->up.y) : p->m_placement.heading;
@@ -829,7 +829,7 @@ void CPed::SetPositionInVehicle() {
     if (g_abaa48 == 1)
         return;
     char* v = (char*)field_58c;
-    char* mi = gModelInfos_600[((CEntity*)v)->m_modelIndex];
+    char* mi = ((char*)gModelInfos_600[((CEntity*)v)->m_modelIndex]);
     CMatrix m;
     m.Func_5b2440(((CEntity*)v)->m_matrix);
     CMatrix tmp;
@@ -1010,7 +1010,7 @@ void  InitClumpAnimData(void* clump);                     // 0x4e0da0
 void  GetPedNodeFrames(void* clump, void* frames);       // 0x4e0c50
 void* AddAnim(void* clump, int group, int anim); // 0x4ddc10
 char  IsModelInGroupOfType(int model, int group);            // 0x62dbf0
-extern char* gModelInfos_b12818_600[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos_b12818_600[]; // 0xb12818
 extern char* gPedStats_c98f84;         // 0xc98f84: 0x34 per stat type
 extern int gPluginAnim;    // 0xbd6f4c
 // the ped's model: entity part, anim clump data and bone frames, stats from the model info, decision
@@ -1022,7 +1022,7 @@ void CPed::SetModelIndex(int id) {
     CPhysical::SetModelIndex(id);
     InitClumpAnimData(m_rwObject);
     GetPedNodeFrames(m_rwObject, (void*)field_488);
-    char* mi = gModelInfos_b12818_600[m_modelIndex];
+    char* mi = ((char*)gModelInfos_b12818_600[m_modelIndex]);
     char* stats = gPedStats_c98f84 + *(int*)(mi + 0x2c) * 0x34;
     m_pedStats = stats;
     field_560 = *(float*)(stats + 0x20);
@@ -1585,7 +1585,7 @@ land:
 void CPed::AddWeaponModel(int model) {
     if (model == -1 || *((char*)&m_weapons[m_currentWeaponSlot] + 0x15))
         return;
-    CModelInfoVirt_602* mi = (CModelInfoVirt_602*)gModelInfos_b12818_600[model];
+    CModelInfoVirt_602* mi = (CModelInfoVirt_602*)((char*)gModelInfos_b12818_600[model]);
     if (field_4f4)
         RemoveWeaponModel(-1);
     field_4f4 = (void*)mi->CreateInstance();
@@ -1832,7 +1832,7 @@ extern float g_d0d074;         // 0xd0d074
 extern float gF_bfc5a0_6029;         // 0xbfc5a0
 extern int gI_bffbe4_6029;           // 0xbffbe4
 extern CVector gAxisX;   // 0x9456dc (1, 0, 0)
-extern char* gModelInfos_6029[];     // 0xb12818
+extern CBaseModelInfo* gModelInfos_6029[];     // 0xb12818
 extern CPlaceable gCamera_6029;      // 0xbfc448 (the camera's placeable part)
 
 static CVector* Pos_6029(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -2048,7 +2048,7 @@ void CPed::DoPreRender() {
         CVector* me = Pos_6029(this);
         CVector d = {c->x - me->x, c->y - me->y, c->z - me->z};
         if (d.Magnitude() < 25.0) {
-            char* mi = gModelInfos_6029[this->m_modelIndex];
+            char* mi = ((char*)gModelInfos_6029[this->m_modelIndex]);
             ((CPedModelInfo*)mi)->Func_4d13b0((intptr_t)m_rwObject);
             char* col = *(char**)(mi + 0x34);
             bool still = true;
@@ -2621,8 +2621,8 @@ void CPed::ProcessControl() {
         && field_588 == 99999.992f && ((CVector*)m_moveSpeed)->MagnitudeSqr() < 0.01f) {
         CVehicle* veh = (CVehicle*)((char*)field_58c);
         if (((char*)veh)) {
-            void* vcol = *(void**)(gModelInfos_b12818_600[veh->m_modelIndex] + 0x14);
-            void* mcol = *(void**)(gModelInfos_b12818_600[m_modelIndex] + 0x14);
+            void* vcol = (*(void **)&gModelInfos_b12818_600[veh->m_modelIndex]->m_pColModel);
+            void* mcol = (*(void **)&gModelInfos_b12818_600[m_modelIndex]->m_pColModel);
             int n = ProcessColModels_605(m_matrix, mcol, (*(CMatrix **)&veh->m_matrix), vcol, gColPoints_c96190_605, 0, 0, false);
             if (!n) {
                 field_470 &= 0x7fffffff;

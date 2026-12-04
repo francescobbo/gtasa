@@ -19,6 +19,7 @@
 #include <math.h>
 #include <string.h>
 #include "RwGlobals.h"
+#include "BaseModelInfo.h"
 
 class CEntity;
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
@@ -153,7 +154,7 @@ float gBikeGripScale = g_94a570 * 10.0; // 0xca8898
 
 // 0x6ee0a0 constructs a bike in a vehicle-pool slot.
 extern void* gCBikeVtbl_8bc76c[]; // 0x8bc76c
-extern char* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 
 extern RwGlobals* gRwEngineInstance; // 0xd23664
 extern unsigned gBikeRenderTime_6ec; // 0xc0fd74
@@ -211,7 +212,7 @@ int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
         if (!(*(char**)(riderCol + 0x2c))[6]) {
             CMatrix riderMatrix;
             riderMatrix.Func_5b2440(m_matrix);
-            char* model = gModelInfos[m_modelIndex];
+            char* model = ((char*)gModelInfos[m_modelIndex]);
             CVector* dummy = *(CVector**)(model + 0x5c);
             if (*(int*)(model + 0x3c) != 5)
                 dummy += 4;
@@ -303,7 +304,7 @@ CBike* CBike::Construct(int model, unsigned char createdBy) {
     BIKE_AT(void**, 0) = gCBikeVtbl_8bc76c;
     (*(int*)&this->m_mLeanMatrixStorage[64]) = (*(int*)&this->m_mLeanMatrixStorage[68]) = 0;
     ((BikeAnimationInit_6ee*)(bike + 0x640))->Reset();
-    char* modelInfo = gModelInfos[model];
+    char* modelInfo = ((char*)gModelInfos[model]);
     unsigned char handlingId = modelInfo[0x4a];
     if (*(int*)(modelInfo + 0x3c) == 9) {
         typedef int (__thiscall *GetGroup)(void*);
@@ -402,7 +403,7 @@ struct BikeVehicle_6eb {
 bool CBike::ProcessAI(int* flags) {
     CBike* bike = (CBike*)((char*)this);
     CVehicle* vehicle = (CVehicle*)this;
-    char* model = gModelInfos[vehicle->m_modelIndex];
+    char* model = ((char*)gModelInfos[vehicle->m_modelIndex]);
     unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);
     unsigned char& bikeFlags = this->m_bikeFlags;
     float& gas = this->m_gasPedal;
@@ -974,7 +975,7 @@ void CBike::PreRender() {
     CMatrix mat;
     mat.m_attached = 0; // the original's local starts detached (our CMatrix() leaves these unset)
     mat.m_ownsAttached = 0;
-    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)((char*)gModelInfos[m_modelIndex]);
     // the wheels' spin: the front wheel rolls along the steered direction, the rear along the bike's
     CVector steerDir, steerLocal;
     steerLocal.x = -(float)sin(m_steerAngle);

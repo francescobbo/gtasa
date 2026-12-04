@@ -226,6 +226,7 @@ float g_c8fb30 = g_943fcc * 10.0; // 0xc8fb30
 #include "Acquaintance.h"
 #include "CarGenerator.h"
 #include "Weapon.h"
+#include "BaseModelInfo.h"
 
 int GetUppercaseKey(const char* s);            // 0x54d060
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
@@ -1207,7 +1208,7 @@ bool Func_5ee520() {
 
 void RequestModel(int id, int flags);        // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-extern char* gModelInfos_4226[20000];         // 0xb12818
+extern CBaseModelInfo* gModelInfos_4226[20000];         // 0xb12818
 extern int gCarCounts[9];                     // 0x9e0bd4
 void UpdateCarCount(CVehicle* v, int a);      // 0x4257d0
 void WorldAdd(CEntity* e);                    // 0x57c410
@@ -1226,7 +1227,7 @@ bool Func_5ee570() {
         LoadAllRequestedModels(false);
         void* m;
         CVehicle* v;
-        switch (*(int*)(gModelInfos_4226[model] + 0x3c)) {
+        switch (*(int*)(((char*)gModelInfos_4226[model]) + 0x3c)) {
         case 1:
             m = CVehicle::operator new(0x99c, handle);
             v = m ? (CVehicle*)((CVehCtor*)m)->Ctor1(model, 1) : 0;

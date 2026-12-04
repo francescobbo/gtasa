@@ -13,6 +13,7 @@
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
+#include "BaseModelInfo.h"
 extern char gTrain; // 0xcb91b9
 
 
@@ -231,7 +232,7 @@ unsigned char CTrainNode_705::Func_706260() {
 }
 
 extern void* gCTrainVtbl_8bd524[];                // 0x8bd524
-extern char* gModelInfos_706[];                   // 0xb12818
+extern CBaseModelInfo* gModelInfos_706[];                   // 0xb12818
 extern char gHandling_caca24[][0xe0];             // 0xcaca24 vehicle handling records
 extern unsigned gTimeMs_706;                      // 0xc0fd74
 int BikeClumpNodes(void* clump, void* out);      // 0x4cf4a0
@@ -245,7 +246,7 @@ struct CAEVehicleAudio_706 {
 CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CTrain* t = (CTrain*)((char*)this);
     memset(((char*)t) + 0x5d8, 0, 0x90);
-    char* mi = gModelInfos_706[model];
+    char* mi = ((char*)gModelInfos_706[model]);
     this->m_nVehicleSubType = 6;
     this->m_nVehicleType = 6;
     char* h = gHandling_caca24[*(unsigned char*)(mi + 0x4a)];
@@ -572,7 +573,7 @@ void CTrainF_706::Func_706f90() {
                 float d1 = (float)(n1->dist / 3.0), d2 = (float)(n2->dist / 3.0);
                 float d = (d2 - d1) * f + d1;
                 this->field_5a8 = d;
-                char* cm = *(char**)(gModelInfos_706[this->field_22] + 0x14);
+                char* cm = (*(char **)&gModelInfos_706[this->field_22]->m_pColModel);
                 d = (float)(d - (*(float*)(cm + 0x10) - *(float*)(cm + 4)) * 0.5);
                 this->field_5a8 = d;
                 if (0.0f > d)
@@ -715,7 +716,7 @@ struct CTrainCtor_707 { char* Ctor_706300(int model, int createdBy); }; // 0x706
 struct CTrainF_707 { void Func_706f90(); };                     // 0x706f90
 void WorldAdd(char* e);                                      // 0x57c410
 char* Func_631570(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
-extern char* gModelInfos_707[];                                  // 0xb12818
+extern CBaseModelInfo* gModelInfos_707[];                                  // 0xb12818
 // a train of config's carriages (models 0x94b528) at track node (nearest to p when node < 0); the first
 // carriage in *out, the last in *last; mission trains (b) keep the given position for the first one
 // 0x7078c0
@@ -747,7 +748,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
             }
             *(float*)(t + 0x5ac) = 0.0f;
         } else {
-            char* col = *(char**)(gModelInfos_707[*(short*)((dir ? t : prev) + 0x22)] + 0x14);
+            char* col = (*(char **)&gModelInfos_707[*(short*)((dir ? t : prev) + 0x22)]->m_pColModel);
             float len = *(float*)(col + 0x10) - *(float*)(col + 4);
             if (dir) {
                 *(float*)(t + 0x5ac) = -len;
@@ -1382,7 +1383,7 @@ void CTrain::ProcessControl() {
 
     float t;
     CVector rear = TrainInterpolateNode_708(nodes, count, nodeIndex, distance, length, &t);
-    char* collision = *(char**)(gModelInfos_706[m_modelIndex] + 0x14);
+    char* collision = (*(char **)&gModelInfos_706[m_modelIndex]->m_pColModel);
     float frontDistance = (*(float*)(collision + 0x10) - *(float*)(collision + 4)) + distance;
     if (length < frontDistance)
         frontDistance -= length;

@@ -9,6 +9,7 @@
 #include <new>
 #include <math.h>
 #include "Pool.h"
+#include "BaseModelInfo.h"
 
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
@@ -50,7 +51,7 @@ struct CPtrNodeDouble_638 {
 struct CPtrListDoubleHead_638 { bool IsMemberOfList(CEntity* e); }; // 0x567cb0
 extern CPtrNodeDouble_638* gListHead_ca3e04_638;       // 0xca3e04 (gList_ca3e04_638's head) declcheck-ok: the list object is its head pointer
 extern char g_abaa48;                    // 0xabaa48 (1: scripts not processed)
-extern char* gModelInfos[20000];                   // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000];                   // 0xb12818
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 void* FindPlayerVehicle_560da0(int player, int a);                  // 0x560da0: player's vehicle?
 void Func_6c7bc0(CTask* t, char* a, char* b);          // 0x6c7bc0
@@ -152,7 +153,7 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
 // a record (type 3) for every 2d effect of type 9 of the entity's model, at its world position
 // 0x638aa0
 void Func_638aa0(CEntity* e) {
-    char* mi = gModelInfos[e->m_modelIndex];
+    char* mi = ((char*)gModelInfos[e->m_modelIndex]);
     int n = (unsigned char)mi[0xd];
     for (int i = 0; i < n; i++) {
         char* fx = ((CModelInfo2d_638*)mi)->Get2dEffect(i);
@@ -191,7 +192,7 @@ bool Func_638bc0(CEntity* e) {
     float dy = bc->y - pp->y;
     float dz = bc->z - pp->z;
     float d = sqrt(dx * dx + dy * dy + dz * dz);
-    char* col = *(char**)(gModelInfos[e->m_modelIndex] + 0x14);
+    char* col = (*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel);
     if (*(float*)(col + 0x24) + 30.0 > d)
         return true;
     return false;
@@ -304,7 +305,7 @@ bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
     case 1: {
         CEntity* e = r->entity;
         if (!e) return false;
-        char* col = *(char**)(gModelInfos[e->m_modelIndex] + 0x14);
+        char* col = (*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel);
         float c = *(float*)(col + 0xc);
         float d = *(float*)(col + 0x10);
         float h = (c <= d ? d : c) + (float)g_8a2238;
@@ -321,7 +322,7 @@ bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
         CEntity* e = r->entity;
         if (!e) return false;
         Func_6c7e40();
-        char* col = *(char**)(gModelInfos[e->m_modelIndex] + 0x14);
+        char* col = (*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel);
         struct {
             int status;
             float p1[3];

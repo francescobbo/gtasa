@@ -19,6 +19,7 @@
 #include "PedIntelligence.h"
 #include "Matrix.h"
 #include "ColModel.h"
+#include "BaseModelInfo.h"
 bool TestLineBox_411720(const float*, const float*); // 0x411720
 void ColDataFreePlanes(CColData_414*); // 0x414ab0
 
@@ -1210,7 +1211,7 @@ struct CPtrNode_4192 { char* item; CPtrNode_4192* next; };
 extern CPtrNode_4192* gSectors[120 * 120][2]; // 0xc103f0: buildings, dummies
 extern unsigned short gCurrentScanCode_4192;       // 0xc100c0
 extern char* gIgnoredEntity_c100b0;                // 0xc100b0
-extern char* gModelInfos[20000];               // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000];               // 0xb12818
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 bool TestSphereEntity_418950(void* a, void* b, char* e); // 0x418950
 // sphere a against sphere b, if nearer than *minDistSq: col point on a towards b, normal from b, depth
@@ -2409,7 +2410,7 @@ bool TestSphereSectorBuildings_419230(int x, int y, int unused, const float* sph
             continue;
         if (gIgnoredEntity_c100b0 == (char*)e)
             continue;
-        float r = *(float*)(*(char**)(gModelInfos[e->m_modelIndex] + 0x14) + 0x24);
+        float r = *(float*)((*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
         CVector c;
         CColSphere_4192 s;
         s.Set(r, *((CEntity*)(char*)e)->GetBoundCentre(&c), 0, 0, 0xff);
@@ -2468,7 +2469,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphe
             if (d.MagnitudeSqrInline() >= g_914120)
                 continue;
         }
-        float r = *(float*)(*(char**)(gModelInfos[*(short*)(e + 0x22)] + 0x14) + 0x24);
+        float r = *(float*)((*(char **)&gModelInfos[*(short*)(e + 0x22)]->m_pColModel) + 0x24);
         CVector c;
         CColSphere_4192 s;
         s.Set(r, *((CEntity*)e)->GetBoundCentre(&c), 0, 0, 0xff);
@@ -2489,7 +2490,7 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
         e->m_ScanCode = gCurrentScanCode_4192;
         if (IsObjectIgnored((char*)e) || gIgnoredEntity_c100b0 == (char*)e)
             continue;
-        float r = *(float*)(*(char**)(gModelInfos[e->m_modelIndex] + 0x14) + 0x24);
+        float r = *(float*)((*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
         CVector c;
         CColSphere_4192 s;
         s.Set(r, *((CEntity*)(char*)e)->GetBoundCentre(&c), 0, 0, 0xff);

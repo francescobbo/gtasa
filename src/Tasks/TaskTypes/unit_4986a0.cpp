@@ -25,6 +25,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskComplexSeekEntity.h"
+#include "BaseModelInfo.h"
 
 class CUnk_4986a0 { // placeholder: class unknown (row 0x4986a0)
 public:
@@ -282,7 +283,7 @@ void RemoveDecisionMaker(int i);                  // 0x624030
 extern CMissionEntities gMissionEntities;     // 0xb081a8
 extern char gSequences[0x40][0x40]; // 0xca5108
 extern int  gOpenSequence;          // 0x946bb8
-extern char* gModelInfos[];         // 0xb12818
+extern CBaseModelInfo* gModelInfos[];         // 0xb12818
 extern CFxSystem* gScriptFx_lb6[][2];  // 0xabbaa0 (8-byte records, the fx system at +4)
 void FreeScriptFx_lb6(int handle);   // 0x498980
 int  Func_6f5a40_lb6(int door);      // 0x6f5a40 (door -> damage index)
@@ -840,7 +841,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         for (int i = 0; i < 8; i++)
             if (plate[i] == '_' || plate[i] == 0)
                 plate[i] = ' ';
-        char* mi = gModelInfos[gScriptParams[0]];
+        char* mi = ((char*)gModelInfos[gScriptParams[0]]);
         plate[8] = 0;
         if (!mi)
             return 0;

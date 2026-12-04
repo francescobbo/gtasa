@@ -31,6 +31,7 @@
 #include <d3d9.h>
 #include <dinput.h>
 #include "RwGlobals.h"
+#include "BaseModelInfo.h"
 extern const float g_flt_8a32dc; // 0x8a32dc
 
 class CUnk_5483f0_t6061d0 { // placeholder: layout of CUnk_605a20 (copy of 0x6061d0)
@@ -410,7 +411,7 @@ struct CColModel_548 {
 };
 struct CColPool_548 { char* objects; unsigned char* flags; };
 extern CColPool_548* gColPool;            // 0x9e055c
-extern char* gModelInfos[20000];           // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000];           // 0xb12818
 struct CModelVirt_548 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual char GetModelType(); };
 unsigned HashKeyUpper_548(const char* s);          // 0x54d090
@@ -443,7 +444,7 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
         memcpy(name, buf + 8, 0x16);
         unsigned id = *(const unsigned short*)(buf + 0x1e);
         const char* body = buf + 0x20;
-        mi = id < 20000 ? gModelInfos[id] : 0;
+        mi = id < 20000 ? ((char*)gModelInfos[id]) : 0;
         if (!mi || *(unsigned*)(mi + 4) != HashKeyUpper_548(name)) {
             int minId = (gColPool->flags[slot] & 0x80) ? 0 : *(short*)(gColPool->objects + slot * 0x2c + 0x22);
             int maxId = (gColPool->flags[slot] & 0x80) ? 0 : *(short*)(gColPool->objects + slot * 0x2c + 0x24);
@@ -836,7 +837,7 @@ void CUnk_549a70::Func_54a290() {
             }
             char* v = (char*)field_10;
             if (!*(int*)(v + 0x590)) {
-                CVector* eng = *(CVector**)(gModelInfos[*(short*)(v + 0x22)] + 0x5c);
+                CVector* eng = *(CVector**)(((char*)gModelInfos[*(short*)(v + 0x22)]) + 0x5c);
                 CVector o = *eng;
                 o.z = (float)(o.z + 0.15000000596046448);
                 CVector out;

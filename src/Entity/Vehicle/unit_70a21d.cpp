@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwGlobals.h"
+#include "BaseModelInfo.h"
 
 // Unit 0x70a21d-0x70ad60 (no RTTI; end: low objmap boundary): car transmission.
 
@@ -234,7 +235,7 @@ void CVehicleLighting_70a::UpdateFromWheels() {
 #undef TF
 
 extern RwGlobals* gRwEngineInstance; // 0xd23664
-extern char* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 void RestoreVehicleMaterials(void*); // 0x4d2780
 struct CAutomobileRendering_70ac {
     void RestoreRemap(void* model); // 0x6d0b80
@@ -251,7 +252,7 @@ void CVehicleRendering_70ac::RestoreAfterRender() {
     CVehicle* vehicle = (CVehicle*)this;
     RestoreVehicleMaterials(vehicle->m_rwObject);
     if (vehicle->m_nVehicleType == 0)
-        ((CAutomobileRendering_70ac*)vehicle)->RestoreRemap(gModelInfos[vehicle->m_modelIndex]);
+        ((CAutomobileRendering_70ac*)vehicle)->RestoreRemap(((char*)gModelInfos[vehicle->m_modelIndex]));
 }
 
 void SetVehicleDirtLevel_5f1b40(void* model, int level); // 0x5f1b40
@@ -260,7 +261,7 @@ void SetVehicleDirtLevel_5f1b40(void* model, int level); // 0x5f1b40
 void CVehicleRendering_70ac::RenderWithDirt() {
     CVehicle* vehicle = (CVehicle*)this;
     int level = (int)(*(float*)&vehicle->pad_4a9[7]) & 0xf;
-    SetVehicleDirtLevel_5f1b40(gModelInfos[vehicle->m_modelIndex], level);
+    SetVehicleDirtLevel_5f1b40(((char*)gModelInfos[vehicle->m_modelIndex]), level);
     vehicle->CEntity::Render();
 }
 
@@ -314,7 +315,7 @@ void CVehicle::Func_70aa60(int a) {
         (*(short*)&this->pad_598[2]) = -1;
         return;
     }
-    char* info = gModelInfos[this->m_modelIndex];
+    char* info = ((char*)gModelInfos[this->m_modelIndex]);
     int want = ((short*)info)[0x17d + (short)a];
     int cur = (*(short*)&this->pad_598[0]);
     if (want == cur)
@@ -408,7 +409,7 @@ void Func_70a9a0() {
 // 0x70a9c0
 int CVehicle::GetRemapIndex() {
     short* self = (short*)this;
-    CVehMI* m = (CVehMI*)gModelInfos[self[0x11]];
+    CVehMI* m = (CVehMI*)((char*)gModelInfos[self[0x11]]);
     int n = m->Func_4d2990();
     int i = 0;
     if (n > 0) {

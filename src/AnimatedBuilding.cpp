@@ -84,6 +84,7 @@ static void LoadColVer234_548(const char* buf, int size, char* col, int hdr, int
 // 0x547a20 target: ??_GCAnimatedBuilding@@UAEPAXI@Z
 
 #include "Unk_9e055c.h"
+#include "BaseModelInfo.h"
 extern ObjectPool<CUnk_9e055c>* gColPool_9e055c; // 0x9e055c
 // the first model of collision slot i (a free slot reads through a null pointer, sic)
 // 0x547a50
@@ -123,7 +124,7 @@ struct CModelVirt_548 { virtual void v0(); virtual void v1(); virtual void v2();
 bool  IsGlassModel(void* e);    // 0x46f6c0
 void  SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)
 CRect* GetColDef_41b590(int slot);    // 0x41b590
-extern char* gModelInfos[20000];     // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000];     // 0xb12818
 extern unsigned short gModelId_93ff3c;      // 0x93ff3c
 static inline float* GetPosition_548(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
@@ -132,7 +133,7 @@ static inline float* GetPosition_548(CEntity* e) {
 // flagged; its col slot's bounds grow by the entity's rect
 // 0x548020
 char* CreateEntityForInstance(CFileObjectInstance_548* inst, const char*) {
-    char* mi = gModelInfos[inst->model];
+    char* mi = ((char*)gModelInfos[inst->model]);
     if (!mi)
         return 0;
     CEntity* e;
@@ -150,7 +151,7 @@ char* CreateEntityForInstance(CFileObjectInstance_548* inst, const char*) {
         e = new CDummyObject;
         e->SetModelIndexNoCreate(inst->model);
         if (!IsGlassModel(e) ||
-            (*(unsigned short*)(gModelInfos[e->m_modelIndex] + 0x12) & 0x7800) == 0x2800)
+            (gModelInfos[e->m_modelIndex]->m_nFlags & 0x7800) == 0x2800)
             goto placed;
     }
     e->m_flags &= 0xffffff7f;
@@ -197,7 +198,7 @@ placed:
         }
         SetTilt_5b60d0(e->m_matrix, 1.3508849143981934f);
     }
-    char* emi = gModelInfos[e->m_modelIndex];
+    char* emi = ((char*)gModelInfos[e->m_modelIndex]);
     char* col = *(char**)(emi + 0x14);
     if (col) {
         if (!(col[0x29] & 1))
