@@ -21,6 +21,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include "RwGlobals.h"
 
 // Unit 0x738350-0x73b280 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): lights.
 extern char  gPointLights_cd21e0[][0x70];   // 0xcd21e0 (to 0xcd3590)
@@ -893,12 +894,12 @@ void LoadGridRefs() {
     FileClose(f);
 }
 
-extern char* gRwEngineInstance;  // 0xd23664
+extern RwGlobals* gRwEngineInstance;  // 0xd23664
 void* RwIm3DTransform(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd();                                                 // 0x823d30
 typedef void (*RS_738)(int, int);
-#define RENDERSTATE_738(a, b) (*(RS_738*)(gRwEngineInstance + 0x20))(a, b)
+#define RENDERSTATE_738(a, b) (*(RS_738*)(((char*)gRwEngineInstance) + 0x20))(a, b)
 extern char gTempVerts[];     // 0xcef2a8
 extern short gTempIndices[];  // 0xced2a8
 extern int gNumVerts_cd20c0;         // 0xcd20c0

@@ -13,6 +13,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include "RwGlobals.h"
 
 // Unit 0x70a21d-0x70ad60 (no RTTI; end: low objmap boundary): car transmission.
 
@@ -232,7 +233,7 @@ void CVehicleLighting_70a::UpdateFromWheels() {
 }
 #undef TF
 
-extern char* gRwEngineInstance; // 0xd23664
+extern RwGlobals* gRwEngineInstance; // 0xd23664
 extern char* gModelInfos[]; // 0xb12818
 void RestoreVehicleMaterials(void*); // 0x4d2780
 struct CAutomobileRendering_70ac {
@@ -246,7 +247,7 @@ struct CVehicleRendering_70ac {
 // 0x70acd0
 void CVehicleRendering_70ac::RestoreAfterRender() {
     typedef int (__cdecl *RenderStateSet)(int, int);
-    (*(RenderStateSet*)(gRwEngineInstance + 0x20))(0x14, 2);
+    ((*(RenderStateSet*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x14, 2);
     CVehicle* vehicle = (CVehicle*)this;
     RestoreVehicleMaterials(vehicle->m_rwObject);
     if (vehicle->m_nVehicleType == 0)

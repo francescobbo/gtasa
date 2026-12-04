@@ -11,6 +11,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include "RwGlobals.h"
 
 // Unit 0x775da0-0x7773a0 (split from platform/unit_70a21d.cpp; start: low objmap boundary): weapon effects, weapon info.
 int   FindTxdSlot(const char* name);                    // 0x765ea0
@@ -82,7 +83,7 @@ void Func_775fa0(int i) { gRecs_d16260_775[i].time = gTimeMs + 400; }
 
 
 extern char g_bfc485;           // 0xbfc485
-extern char* gRwEngineInstance;      // 0xd23664
+extern RwGlobals* gRwEngineInstance;      // 0xd23664
 extern int gScreenW;                 // 0xca3db0
 extern int gScreenH;                 // 0xca3db4
 extern float gCrosshairExtra_d162e0[2];  // 0xd162e0: per record ring growth
@@ -146,7 +147,7 @@ void Func_775fd0_534(int index) {
     *(char*)&gWeaponTargets_d16278[index][0] = 0;
 }
 
-#define RS_776(a, b) (*(void (**)(int, int))(gRwEngineInstance + 0x20))(a, b)
+#define RS_776(a, b) (*(void (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(a, b)
 static CVector* EntityPos_776(char* e) {
     char* m = *(char**)(e + 0x14);
     return m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);

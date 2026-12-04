@@ -1781,6 +1781,7 @@ CVehicleSub_710090::CVehicleSub_710090() {
 #undef AF
 
 #include <new>
+#include "RwGlobals.h"
 struct CAEVehicleAudio_710 { CAEVehicleAudio_710(); char d[0x258]; }; // 0x501e80 (the vehicle's audio entity at +0x138)
 // member objects at +0x138 (audio) and +0x390 (0x710090), then the fields (layout by offset)
 // 0x710170
@@ -1916,7 +1917,7 @@ struct CVehicleTexturePool_710 {
 };
 extern CVehicleTexturePool_710* gTxdPool; // 0xd14018
 extern char gVehicleTxdStreamingStatus_710[][0x14]; // 0x9be330
-extern char* gRwEngineInstance; // 0xd23664
+extern RwGlobals* gRwEngineInstance; // 0xd23664
 extern void* g_bc5bb8; // 0xbc5bb8
 void AddTxdRef(int slot); // 0x766060
 void RemoveTxdRef_766090(int slot); // 0x766090
@@ -1930,7 +1931,7 @@ void CVehicleRenderSetup_710::Func_710560() {
     char* vehicle = (char*)this;
     char* model = gModelInfos_70f[this->field_22];
     typedef int (__cdecl* RenderStateSet)(int, int);
-    (*(RenderStateSet*)(gRwEngineInstance + 0x20))(0x14, 1);
+    ((*(RenderStateSet*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x14, 1);
     if (this->field_590 == 0)
         Func_6d0b50(model);
     short& currentTxd = this->field_598;
@@ -3611,7 +3612,7 @@ void CBike::RenderLights(int index, CMatrix* matrix, char side) {
     float facing = DotProduct(view, matrix->up);
 
     typedef int (__cdecl* SetState)(int, int);
-    SetState renderState = *(SetState*)(gRwEngineInstance + 0x20);
+    SetState renderState = (*(SetState*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet);
     renderState(8, 0);
     renderState(6, 1);
     renderState(0xc, 1);

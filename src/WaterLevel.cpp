@@ -14,6 +14,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include "RwGlobals.h"
 extern int g_c0fd74; // 0xc0fd74
 extern int g_cbef34; // 0xcbef34
 void Func_7218c0(int, int, float, float, float*); // 0x7218c0
@@ -1346,7 +1347,7 @@ void DrawQuad(float x, float y, float w, float h, unsigned char r, unsigned char
 void RwIm3DRenderPrimitive(int type);                 // 0x823ec0
 void* RwIm3DTransform_721(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DEnd_721();                                      // 0x823d30
-extern char* gRwEngineInstance_721;   // 0xd23664
+extern RwGlobals* gRwEngineInstance_721;   // 0xd23664
 // water fog over this frame's remembered water rects: stacked translucent layers above each one
 // (fewer while the player is in one), and a screen tint fading in while the player is in a rect; the
 // rect list is emptied
@@ -1394,8 +1395,8 @@ void RenderWaterFog() {
     }
     SaveRenderStates();
     SetRenderStates();
-    (*(RS*)(gRwEngineInstance_721 + 0x20))(6, 1);
-    (*(RS*)(gRwEngineInstance_721 + 0x20))(1, 0);
+    ((*(RS*)&gRwEngineInstance_721->dOpenDevice.fpRenderStateSet))(6, 1);
+    ((*(RS*)&gRwEngineInstance_721->dOpenDevice.fpRenderStateSet))(1, 0);
     unsigned alpha = (unsigned char)(gWaterFogCol_94bd58 >> 24);
     int count = (int)((1.0f - gWaterFogFade_cbef78) * fl);
     int vn = 0;
@@ -1915,9 +1916,9 @@ void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar_71f 
     }
 }
 
-extern char* gRwEngineInstance_728;  // 0xd23664
+extern RwGlobals* gRwEngineInstance_728;  // 0xd23664
 typedef void (*RS_728)(int, int);
-#define RENDERSTATE_728(a, b) (*(RS_728*)(gRwEngineInstance_728 + 0x20))(a, b)
+#define RENDERSTATE_728(a, b) (*(RS_728*)(((char*)gRwEngineInstance_728) + 0x20))(a, b)
 extern int gNumTempVerts;        // 0xced22c
 extern int gNumTempIndices;      // 0xced2a0
 extern char gTempVerts_728[];        // 0xcef2a8
@@ -2236,7 +2237,7 @@ void Func_6f3810();                // 0x6f3810 (collects the boats)
 // 0x7271a0
 void RenderBoatWakes_7271a0() {
     typedef void (*RS)(int, int);
-    (*(RS*)(gRwEngineInstance_728 + 0x20))(1, (intptr_t)gWaterWakeRaster_cbef48);
+    ((*(RS*)&gRwEngineInstance_728->dOpenDevice.fpRenderStateSet))(1, (intptr_t)gWaterWakeRaster_cbef48);
     Func_6f3810();
     float z = -0.03f;
     for (short bi = 0; bi < 4; bi++) {

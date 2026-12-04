@@ -11,12 +11,13 @@
 #include <stdio.h>
 #include <math.h>
 #include "DraftArg.h"
+#include "RwGlobals.h"
 
 // Unit 0x7650c0-0x765c20 (split from platform/unit_70a21d.cpp; start: high objmap boundary): txd reading from streams.
-extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
-extern char* gRwEngineInstance; // 0xd23664
+extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
+extern RwGlobals* gRwEngineInstance; // 0xd23664
 void* RwStreamRead(void* stream, void* buf, int len);       // 0x8211e0 (RenderWare): stream read
-extern char* gRwEngineInstance; // 0xd23664: +0x120 strlen
+extern RwGlobals* gRwEngineInstance; // 0xd23664: +0x120 strlen
 
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
 // 0x8211e0 read, 0x827e40 / 0x827ee0 dictionary create / destroy, 0x827f70 for all textures,
@@ -57,7 +58,7 @@ void* Func_7650e0(void* stream) {
     double t0 = (double)TimerRead();
     float start = (float)(t0 / (double)TimerFreq());
     unsigned char* tex;
-    if (!(*(int (**)(void*, void*, unsigned))(gRwEngineInstance + 0xb0))(stream, &tex, size2))
+    if (!(*(int (**)(void*, void*, unsigned))(((char*)gRwEngineInstance) + 0xb0))(stream, &tex, size2))
         return 0;
     if (gField_d19020 == 8) {
         double t1 = (double)TimerRead();
@@ -99,7 +100,7 @@ void* ReadTxdFromStream(void* stream) {
             double t0 = (double)TimerRead();
             float start = (float)(t0 / (double)TimerFreq());
             unsigned char* tex;
-            if (!(*(int (**)(void*, void*, unsigned))(gRwEngineInstance + 0xb0))(stream, &tex, size2))
+            if (!(*(int (**)(void*, void*, unsigned))(((char*)gRwEngineInstance) + 0xb0))(stream, &tex, size2))
                 goto fail;
             if (gField_d19020 == 8) {
                 double t1 = (double)TimerRead();
@@ -135,7 +136,7 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
     double t0 = (double)TimerRead();
     float start = (float)(t0 / (double)TimerFreq());
     unsigned char* tex;
-    if (!(*(int (**)(void*, void*, unsigned))(gRwEngineInstance + 0xb0))(stream, &tex, size2))
+    if (!(*(int (**)(void*, void*, unsigned))(((char*)gRwEngineInstance) + 0xb0))(stream, &tex, size2))
         return false;
     if (gField_d19020 == 8) {
         double t1 = (double)TimerRead();

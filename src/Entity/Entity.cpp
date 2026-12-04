@@ -16,6 +16,7 @@ void* Func_825120(int); // 0x825120
 
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
 #include <stdlib.h>
+#include "RwGlobals.h"
 extern char* gModelInfos_542[20000];       // 0xb12818
 bool IsGlassModel(void* entity);   // 0x46f6c0
 bool IsTrafficLight(int model);    // 0x4a3ae0
@@ -874,7 +875,7 @@ void* RpClumpRender(void* clump);          // 0x77e310
 void  SetTxdCurrent(int slot);             // 0x409b00 (placeholder: the +0x28 slot)
 extern unsigned short gModelId_93fecc;     // 0x93fecc
 extern unsigned short gModelId_93fed0;     // 0x93fed0
-extern char* gRwEngineInstance;                    // 0xd23664
+extern RwGlobals* gRwEngineInstance;                    // 0xd23664
 typedef int (*RwRenderStateFn_543)(int state, void* value);
 // draws the rw object (breakable glass its own way); models with flag 8 (and two ids) with
 // render state 0x1e off; flag 0x2000 while drawing
@@ -891,8 +892,8 @@ void CEntity::Render() {
     bool set = false;
     if ((*(unsigned char*)(gModelInfos_542[id] + 0x12) & 8) || id == gModelId_93fecc || id == gModelId_93fed0) {
         set = true;
-        (*(RwRenderStateFn_543*)(gRwEngineInstance + 0x24))(0x1e, &old);
-        (*(RwRenderStateFn_543*)(gRwEngineInstance + 0x20))(0x1e, 0);
+        (gRwEngineInstance->dOpenDevice.fpRenderStateGet)(0x1e, &old);
+        (gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1e, 0);
     }
     char* rw = (char*)m_rwObject;
     m_flags |= 0x2000;
@@ -903,7 +904,7 @@ void CEntity::Render() {
     SetTxdCurrent(m_rwObjectListNode);
     RenderRoadSigns();
     if (set)
-        (*(RwRenderStateFn_543*)(gRwEngineInstance + 0x20))(0x1e, (void*)old);
+        (gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1e, (void*)old);
     m_flags &= 0xffffdfff;
 }
 

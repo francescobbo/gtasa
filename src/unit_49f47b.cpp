@@ -105,6 +105,7 @@ public:
 };
 
 #include "Fx.h"
+#include "RwGlobals.h"
 // an entity's particle system (0x10 bytes), kept in CFx_b125e0's list; the inline ctor/dtor
 // call the base's out of line, which gives the original's register use
 struct CFxEntityNode_49f : CFxListItem {
@@ -2399,7 +2400,7 @@ float Func_4a7be0(float a0) { return sqrt(a0); }
 
 extern char gTempVerts[]; // 0xcef2a8 im3d vertex buffer
 extern int g_b12644; // 0xb12644 the raster of the current batch (0: no uvs)
-extern char* gRwEngineInstance; // 0xd23664 (+0x20 render state set, +0x24 get)
+extern RwGlobals* gRwEngineInstance; // 0xd23664 (+0x20 render state set, +0x24 get)
 typedef int (*RwRenderState_4a7)(int state, void* value);
 // starts a batch of im3d triangles in the buffer at 0xcef2a8 with that texture raster
 // 0x4a7cb0
@@ -2411,9 +2412,9 @@ void FxRenderBegin(int old, int a1, int a2) {
     g_b12644 = raster;
     g_b12640 = a2;
     g_b1264c = (intptr_t)gTempVerts;
-    ((RwRenderState_4a7) * (void**)(gRwEngineInstance + 0x24))(1, &old);
+    ((RwRenderState_4a7) (*(void **)&gRwEngineInstance->dOpenDevice.fpRenderStateGet))(1, &old);
     if (old != raster)
-        ((RwRenderState_4a7) * (void**)(gRwEngineInstance + 0x20))(1, (void*)raster);
+        ((RwRenderState_4a7) (*(void **)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(1, (void*)raster);
 }
 
 // one vertex: position, colour 0xaarrggbb at +0x18 (uv at +0x1c, written by the caller below)

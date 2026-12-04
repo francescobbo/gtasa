@@ -34,6 +34,7 @@ unsigned int Func_6f5a40(unsigned int door); // 0x6f5a40 (cdecl, a free function
 #include "FireMgr.h"
 #include "events/EventClasses.h"
 #include "ColModel.h"
+#include "RwGlobals.h"
 extern int g_c0fd74; // 0xc0fd74
 extern float g_94b3a4; // 0x94b3a4
 extern float g_94b3ec; // 0x94b3ec
@@ -399,7 +400,7 @@ void CAutomobile::ProcessControlCollisionCheck(int a0) {
 }
 
 // --- 0x6d0760: render ---
-extern char* gRwEngineInstance;   // 0xd23664 (+0x20 set, +0x24 get render state)
+extern RwGlobals* gRwEngineInstance;   // 0xd23664 (+0x20 set, +0x24 get render state)
 typedef int (*RSSet_6d0)(int, int);
 typedef int (*RSGet_6d0)(int, void*);
 extern char gCheat_9e0c73;            // 0x9e0c73 (only the wheels drawn)
@@ -413,8 +414,8 @@ struct CVehShadow_6d0 { void Func_71b1b0(int a0, CMatrix* m, char a2); }; // 0x7
 void CAutomobile::Render() {
     (*(unsigned int*)&this->m_nTimeTillWeNeedThisCar) = gTimeInMs_6df + 3000;
     int saved = 1;
-    (*(RSGet_6d0*)(gRwEngineInstance + 0x24))(0x1e, &saved);
-    (*(RSSet_6d0*)(gRwEngineInstance + 0x20))(0x1e, 1);
+    (gRwEngineInstance->dOpenDevice.fpRenderStateGet)(0x1e, &saved);
+    ((*(RSSet_6d0*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x1e, 1);
     if (gCheat_9e0c73) {
         RENDER_FIRST_6d0(this->m_aCarNodes[4]);
         RENDER_FIRST_6d0(this->m_aCarNodes[7]);
@@ -481,7 +482,7 @@ void CAutomobile::Render() {
             RwMatrixTranslate(frame + 0x10, &p, 2);
         }
     }
-    (*(RSSet_6d0*)(gRwEngineInstance + 0x20))(0x1e, saved);
+    ((*(RSSet_6d0*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x1e, saved);
     unsigned short id = m_modelIndex;
     if (id != 0x1b9 && id != 0xfffe && id != 0x1b0 && !((*(unsigned char*)&this->m_nVehicleLowerFlags) & 0x80) && Func_70b040() != 3) {
         if ((*(unsigned char*)&this->pad_580[4]) & 1)

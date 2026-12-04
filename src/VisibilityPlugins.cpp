@@ -12,6 +12,7 @@
 #include <math.h>
 #include "Unk_70a21d.h"
 #include "VehicleModelInfo.h"
+#include "RwGlobals.h"
 void Func_767140(int); // 0x767140
 void RpMaterialSetTexture_7823b0(int, int); // 0x7823b0
 
@@ -191,7 +192,7 @@ void SetAtomicFlags(char* atomic, short flags) {
 unsigned short Func_766a40(void* atomic) {
     return *(unsigned short*)((char*)atomic + gPlugin_94d87c + 2);
 }
-extern char* gRwEngineInstance_766; // 0xd23664
+extern RwGlobals* gRwEngineInstance_766; // 0xd23664
 
 void* AtomicDefaultRenderCB(char* atomic); // 0x77d9b0
 extern double g_8a22f8; // 0x8a22f8 (-0.3)
@@ -236,14 +237,14 @@ void RenderAtomicWithAlpha_766b30(char* atomic, int alpha) {
 void Func_766ca0(char* e) {
     typedef void (*RS)(int, int);
     if (e[0x12] & 4)
-        (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 2);
+        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 2);
 }
 
 // 0x766cc0
 void Func_766cc0(char* e) {
     typedef void (*RS)(int, int);
     if (e[0x12] & 4)
-        (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 6);
+        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 6);
 }
 
 // the same, additive (dest blend 2) for entities with flag 4 at +0x12
@@ -251,10 +252,10 @@ void Func_766cc0(char* e) {
 void Func_766ce0(char* e, char* atomic, int alpha) {
     typedef void (*RS)(int, int);
     if (e[0x12] & 4)
-        (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 2);
+        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 2);
     RenderAtomicWithAlpha_766b30(atomic, alpha);
     if (e[0x12] & 4)
-        (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 6);
+        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 6);
 }
 
 // 0x766d30
@@ -268,10 +269,10 @@ void* RenderClumpAtomicWithAlpha_766d30(char* atomic, void* data) {
 void RenderClumpWithAlpha_766d60(char* model, char* clump, int alpha) {
     typedef void (*RS)(int, int);
     if (model[0x12] & 4)
-        (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 2);
+        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 2);
     RpClumpForAllAtomics_77e360(clump, RenderClumpAtomicWithAlpha_766d30, &alpha);
     if (model[0x12] & 4)
-        (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 6);
+        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 6);
 }
 
 __declspec(noinline) float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump, unsigned flags); // 0x766db0
@@ -371,13 +372,13 @@ void Func_767260(CEntity* e, float dist) {
         return;
     char* model = static_cast<char*>(gModelInfos[static_cast<short>(e->m_modelIndex)]);
     if (model[0x12] & 8)
-        (*(RS*)(gRwEngineInstance_766 + 0x20))(8, 0);
+        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(8, 0);
     if (e->m_flags & 0x8000) {
-        (*(RS*)(gRwEngineInstance_766 + 0x20))(0x1e, 0);
+        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x1e, 0);
         int alpha = GetObjectFadeAlpha_766bb0(model, reinterpret_cast<char*>(e), dist);
         e->m_flags |= 0x2000;
         if (!(e->m_flags & 0x8000000))
-            (*(RS*)(gRwEngineInstance_766 + 0x20))(0x14, 1);
+            ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x14, 1);
         bool lighting = e->SetupLighting();
         char* object = static_cast<char*>(e->m_rwObject);
         if (object[0] == 1)
@@ -387,16 +388,16 @@ void Func_767260(CEntity* e, float dist) {
         e->RemoveLighting(lighting);
         e->m_flags &= ~0x2000;
         if (!(e->m_flags & 0x8000000))
-            (*(RS*)(gRwEngineInstance_766 + 0x20))(0x14, 2);
+            ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x14, 2);
     } else {
         if (!gCurrArea && !(model[0x12] & 8))
-            (*(RS*)(gRwEngineInstance_766 + 0x20))(0x1e, 100);
+            ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x1e, 100);
         else
-            (*(RS*)(gRwEngineInstance_766 + 0x20))(0x1e, 0);
+            ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x1e, 0);
         RenderOneEntity_569290(e);
     }
     if (model[0x12] & 8)
-        (*(RS*)(gRwEngineInstance_766 + 0x20))(8, 1);
+        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(8, 1);
 }
 // 0x767220
 int GetClumpPluginInt(char* obj) { return *(int*)(obj + gPlugin_94d884 + 4); }
@@ -756,14 +757,14 @@ void RenderQueuedVehicleAtomics() {
     CallAllBackwards_768(gSortedLists_d14068[0].list);
 }
 
-extern char* gRwEngineInstance_768; // 0xd23664 (+0x20: RwRenderStateSet)
+extern RwGlobals* gRwEngineInstance_768; // 0xd23664 (+0x20: RwRenderStateSet)
 typedef int (*RenderStateSet_768)(int state, int value);
 // sorted list 1, the largest key first, with back-face culling off (render state 0x14 cull mode 1, then 2)
 // 0x768500
 void Func_768500() {
-    (*(RenderStateSet_768*)(gRwEngineInstance_768 + 0x20))(0x14, 1);
+    ((*(RenderStateSet_768*)&gRwEngineInstance_768->dOpenDevice.fpRenderStateSet))(0x14, 1);
     CallAllBackwards_768(gSortedLists_d14068[1].list);
-    (*(RenderStateSet_768*)(gRwEngineInstance_768 + 0x20))(0x14, 2);
+    ((*(RenderStateSet_768*)&gRwEngineInstance_768->dOpenDevice.fpRenderStateSet))(0x14, 2);
 }
 // 0x768560
 void Func_768560() {
@@ -778,18 +779,18 @@ void Func_762b10(); // 0x762b10
 // 0x768070
 void Func_768070() {
     typedef void (*RS)(int, int);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(1, 0);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(6, 1);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(8, 1);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xc, 1);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(10, 5);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 6);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xe, 1);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(0x14, 1);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(1, 0);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(6, 1);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(8, 1);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xc, 1);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 6);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xe, 1);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x14, 1);
     Func_762be0();
     Func_762b10();
     CallAllBackwards_768(gSortedLists_d14068[4].list);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xe, 0);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xe, 0);
 }
 
 struct CPedW_767 {
@@ -844,12 +845,12 @@ void FreeRenderBuffers_54b() {
 // 0x7676a0
 void RenderPedWeapons() {
     typedef void (*RS)(int, int);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(6, 1);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(8, 1);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xe, 1);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(10, 5);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 6);
-    (*(RS*)(gRwEngineInstance_766 + 0x20))(0x1e, 0x14);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(6, 1);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(8, 1);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xe, 1);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 6);
+    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x1e, 0x14);
     for (CLinkNode_768140<int>* n = gList.usedTail.prev; n != &gList.usedHead; n = n->prev) {
         char* ped = (char*)n->data;
         if (!ped || !*(void**)(ped + 0x4f4))

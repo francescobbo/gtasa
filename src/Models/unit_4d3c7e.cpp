@@ -4,6 +4,7 @@
 #include <unknwn.h>
 #include <windows.h>
 #include <d3d9.h>
+#include "RwGlobals.h"
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 extern int g_bc6110; // 0xbc6110
 int Func_8361d0(int, int, int, int); // 0x8361d0
@@ -106,7 +107,7 @@ extern D3DFORMAT        gDepthFormat;       // 0xd28528
 extern IDirect3DDevice9* gDevice;           // 0xd23768
 extern HWND             gDeviceWindow;      // 0xd2375c
 extern void*            gDefaultDepthSurface; // 0xd2376c
-extern char*            gRwEngineInstance;  // 0xd23664: +0x134 malloc, +0x13c realloc, +0x144 freelist alloc, +0x148 freelist free
+extern RwGlobals* gRwEngineInstance;  // 0xd23664: +0x134 malloc, +0x13c realloc, +0x144 freelist alloc, +0x148 freelist free
 extern void*            gRasterNodeList;    // 0xbc6110: free list of CListNode
 extern CListNode*       gRasterList;        // 0xbc610c
 extern void*            gPaletteFreeList;   // 0xbc6108
@@ -120,7 +121,7 @@ void  Func_8335c0(int* width, int* height, unsigned typeAndFormat);     // 0x833
 HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out); // 0x764610 (platform/unit_70a21d.cpp)
 
 #define EXT(r) ((CRasterExt*)((char*)(r) + gRasterExtOffset))
-#define RWALLOC(list) ((*(void* (**)(void*, unsigned))(gRwEngineInstance + 0x144))(list, 0x30411))
+#define RWALLOC(list) ((*(void* (**)(void*, unsigned))(((char*)gRwEngineInstance) + 0x144))(list, 0x30411))
 
 struct CWeaponModelInfo_4d3 {
     void Init();
@@ -733,7 +734,7 @@ void RemoveRasterFromList(CRaster* r) {
             gRasterList = n->next;
     } else
         prev->next = n->next;
-    (*(void (**)(void*, void*))(gRwEngineInstance + 0x148))(gRasterNodeList, n);
+    (*(void (**)(void*, void*))(((char*)gRwEngineInstance) + 0x148))(gRasterNodeList, n);
 }
 
 // Device lost: releases the D3D resources of the listed top-level rasters that live in
@@ -745,7 +746,7 @@ int DestroyFreeList_4d5(void* list); // 0x8363d0
 void FreeRasterList_4d5620() {
     while (gRasterList) {
         CListNode* next = gRasterList->next;
-        (*(void (**)(void*, void*))(gRwEngineInstance + 0x148))(gRasterNodeList, gRasterList);
+        (*(void (**)(void*, void*))(((char*)gRwEngineInstance) + 0x148))(gRasterNodeList, gRasterList);
         gRasterList = next;
     }
     if (gRasterNodeList) {
@@ -801,9 +802,9 @@ void FreePaletteId(unsigned short id) {
     if (gFreeIdCount >= gFreeIdCapacity) {
         gFreeIdCapacity += 0x200;
         if (!gFreeIds)
-            gFreeIds = (unsigned short*)(*(void* (**)(int, unsigned))(gRwEngineInstance + 0x134))(gFreeIdCapacity * 2, 0x1030411);
+            gFreeIds = (unsigned short*)(*(void* (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x134))(gFreeIdCapacity * 2, 0x1030411);
         else
-            gFreeIds = (unsigned short*)(*(void* (**)(void*, int, unsigned))(gRwEngineInstance + 0x13c))(gFreeIds, gFreeIdCapacity * 2, 0x1030411);
+            gFreeIds = (unsigned short*)(*(void* (**)(void*, int, unsigned))(((char*)gRwEngineInstance) + 0x13c))(gFreeIds, gFreeIdCapacity * 2, 0x1030411);
     }
     gFreeIds[gFreeIdCount++] = id;
 }
@@ -850,7 +851,7 @@ int CreateTextureRaster(CRaster* r, CRasterExt* ext) {
     if (FAILED(hr)) {
         if (ext->d3dFormat == D3DFMT_P8 && ext->palette) {
             FreePaletteId((unsigned short)*(unsigned*)((char*)ext->palette + 0x400));
-            (*(void (**)(void*, void*))(gRwEngineInstance + 0x148))(gPaletteFreeList, ext->palette);
+            (*(void (**)(void*, void*))(((char*)gRwEngineInstance) + 0x148))(gPaletteFreeList, ext->palette);
             ext->palette = 0;
         }
         return 0;
@@ -919,7 +920,7 @@ int DestroyRaster_4d5b90(void* unused, CRaster* r) {
         if (ext->palette) {
             RemoveRasterFromList(r);
             FreePaletteId((unsigned short)*(unsigned*)((char*)ext->palette + 0x400));
-            (*(void (**)(void*, void*))(gRwEngineInstance + 0x148))(gPaletteFreeList, ext->palette);
+            (*(void (**)(void*, void*))(((char*)gRwEngineInstance) + 0x148))(gPaletteFreeList, ext->palette);
             ext->palette = 0;
         } else if (ext->d3dFormat >= 0x46 && ext->d3dFormat <= 0x50)
             RemoveRasterFromList(r);
@@ -1037,7 +1038,7 @@ void FreeRasterTracking_4d6240() {
     gFreeIdCapacity = 0;
     gNextPaletteId = 0;
     if (gFreeIds) {
-        (*(void (**)(void*))(gRwEngineInstance + 0x138))(gFreeIds);
+        (gRwEngineInstance->memoryFuncs.rwfree)(gFreeIds);
         gFreeIds = 0;
     }
     if (gPaletteFreeList) {

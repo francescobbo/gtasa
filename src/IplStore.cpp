@@ -56,8 +56,8 @@ public:
 // an extra position whose IPLs are kept required (0x405270)
 // 0x4045f0
 void SetIplExtraPos(const CVector* pos) {
-    gIplExtraPosV_95bbc8 = *pos;
     gIplExtraPosPendingB_95bb14 = true;
+    gIplExtraPosV_95bbc8 = *pos;
 }
 // 0x404620
 void ClearIplExtraPos() { gIplExtraPosPendingB_95bb14 = false; }

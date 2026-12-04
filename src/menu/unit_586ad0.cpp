@@ -19,6 +19,7 @@
 #include <math.h>
 #include "Unk_56061a.h"
 #include "StaticObjects.h"
+#include "RwGlobals.h"
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
@@ -401,7 +402,7 @@ struct CSprite_757ee0 {
 void Sprite2dInitPerFrame();                                                 // 0x756aa0
 void DrawRect(const CRect& rc, const CRGBA_72f340& c);    // 0x757690: draw a filled rect
 extern CSprite_757ee0 gLoadingSprites[7];  // 0xc36454
-extern char*  gRwEngineInstance;           // 0xd23664
+extern RwGlobals* gRwEngineInstance;           // 0xd23664
 extern int    gField_ca3db0;               // 0xca3db0
 extern int    gScreenH;               // 0xca3db4
 extern int    gLoadingScreenIndex;         // 0x940a04
@@ -430,7 +431,7 @@ __declspec(noinline) void Func_59c870(); // 0x59c870: draws the loading screen
 void Func_59cc50();                      // 0x59cc50: loading bar
 void Func_637290(void* cam);             // 0x637290: show the frame
 extern void* gRwCamera;                  // 0xca3da8: main camera
-extern char* gRwEngineInstance;          // 0xd23664
+extern RwGlobals* gRwEngineInstance;          // 0xd23664
 extern int   gLoadingScreenIndex;        // 0x940a04
 extern bool  gLoadingFading;             // 0xc3642c
 extern bool  gField_c3642e;              // 0xc3642e
@@ -440,7 +441,7 @@ static void RenderLoadingFrame() {
     if (!RwCameraBeginUpdate(gRwCamera))
         return;
     Func_7615a0();
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xc, 1);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xc, 1);
     Func_59c870();
     if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
         Func_59cc50();
@@ -821,15 +822,15 @@ void CClass_c33938::Func_587690(char lr) {
 
 // 0x5876e0
 void CClass_c33938::Func_5876e0() {
-    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(6, 0);
-    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(8, 0);
-    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(0xe, 0);
-    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(10, 5);
-    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(0xb, 6);
-    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(0xc, 1);
-    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(9, 2);
-    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(2, 3);
-    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(1, 0);
+    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(6, 0);
+    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(8, 0);
+    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(0xe, 0);
+    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(10, 5);
+    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(0xb, 6);
+    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(0xc, 1);
+    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(9, 2);
+    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(2, 3);
+    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(1, 0);
 }
 
 // Defaults for one group of settings (menu page ids 3, 4/0x1b, 0x24, from the callers).
@@ -2047,7 +2048,7 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
                 value = gText_949960.Get("FEM_OFF");
                 RwFree(tmp);
             } else {
-                (*(int (**)(char*, const char*, ...))(gRwEngineInstance + 0xf0))(tmp, g_str_8a2a60, this->field_c8 - 1);
+                (*(int (**)(char*, const char*, ...))(((char*)gRwEngineInstance) + 0xf0))(tmp, g_str_8a2a60, this->field_c8 - 1);
                 GxtStrcpy_735c40(tmp, buf);
                 value = buf;
                 RwFree(tmp);
@@ -4218,8 +4219,8 @@ static CVector* EntPos_5966(char* e) {
 void Func_5966f0() {
     if (g_9e22a4 == 1 || g_9e22a4 == 2 || g_c3395c == 2 || (gFlashItem == 8 && !(gFrameCounter_c0fd40 & 8)))
         return;
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(9, 2);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(7, 1);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(9, 2);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(7, 1);
     Func_5a3fb0();
     if (g_c3395c != 1) {
         if (VEH_5966 && *(int*)(VEH_5966 + 0x594) == 4 && *(short*)(VEH_5966 + 0x22) != 0x21b) {
@@ -4264,7 +4265,7 @@ void Func_5966f0() {
                 bar = (float)(z / 200.0 * (gScreenH / 448.0 * 76.0));
             else
                 bar = (float)(z / 950.0 * (gScreenH / 448.0 * 76.0));
-            (*(int (**)(int, int))(gRwEngineInstance + 0x20))(1, 0);
+            (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, 0);
             float fh = (float)gScreenH;
             float full = (float)(fh / 448.0 * 76.0);
             float b1 = bar <= full ? bar : full; // the original clamps twice
@@ -5164,9 +5165,9 @@ void Func_5998d0() {
 // HUD-layer draw (skipped while 0xc0fd3a is set)
 // 0x599b80
 void Func_599b80() {
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(9, 1);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(2, 3);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xc, 0);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(9, 1);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(2, 3);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xc, 0);
     if (gUserPause || g_abaa48 == 1 || g_d16229)
         return;
     if ((!Func_560da0(-1, false) || (*(int*)((char*)Func_560da0(-1, false) + 0x594) != 4 &&
@@ -5194,7 +5195,7 @@ extern CSprite_757ee0 gFistSprite_c3630c_599; // 0xc3630c
 // the weapon icon (top right): the weapon model's "ICON" texture, or the fist sprite (with the given alpha)
 // 0x599ee0
 void Func_599ee0(char* ped, int x, int y, float alpha) {
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(9, 2);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(9, 2);
     int model = ((int*)GetWeaponInfo_599(*(int*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c), 1))[3];
     if (model > 0) {
         char* mi = gModelInfos_599[model];
@@ -5204,13 +5205,13 @@ void Func_599ee0(char* ped, int x, int y, float alpha) {
         if (dict) {
             char** tex = FindTextureByKey_599(dict, AppendKey(*(unsigned*)(mi + 4), "ICON"));
             if (tex) {
-                (*(int (**)(int, int))(gRwEngineInstance + 0x20))(6, 0);
-                (*(int (**)(int, int))(gRwEngineInstance + 0x20))(1, (intptr_t)*tex);
+                (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(6, 0);
+                (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, (intptr_t)*tex);
                 float z = gNearClip;
                 float h = SH / 448.0 * 58.0 * 0.5;
                 float w = SW / 640.0 * 47.0 * 0.5;
                 DrawSprite_599(w + x, h + y, z + 1.0f, w, h, 0xff, 0xff, 0xff, 0xff, 1.0f / (z + 1.0f), 0xff, 0, 0);
-                (*(int (**)(int, int))(gRwEngineInstance + 0x20))(8, 0);
+                (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(8, 0);
             }
         }
     } else {
@@ -5357,7 +5358,7 @@ void DrawSprite_59a(float x, float y, float z, float w, float h, unsigned char r
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define CAMMODE_59A (*(short*)(gCams + gActiveCam * 0x238))
-#define RWSTATE_59A(s, v) (*(int (**)(int, int))(gRwEngineInstance + 0x20))(s, v)
+#define RWSTATE_59A(s, v) (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(s, v)
 struct CPedW_59a {
     int Weapon() { return *(int*)((char*)this + 0x5a0 + *((char*)this + 0x718) * 0x1c); }
 };
@@ -5749,18 +5750,18 @@ CPad* GetPad_59c(int i); // 0x550530
 void Func_59c440() {
     if (g_abaa48 == 1 || g_d16229 || g_c3396b || g_bfc07c == gFrameCounter_59c)
         return;
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(9, 1);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xc, 0);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xe, 0);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(10, 5);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xb, 6);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xc, 1);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(9, 2);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(2, 3);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(1, 0);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(7, 1);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0x1d, 5);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0x1e, 0);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(9, 1);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xc, 0);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xe, 0);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(10, 5);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xb, 6);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xc, 1);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(9, 2);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(2, 3);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, 0);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(7, 1);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0x1d, 5);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0x1e, 0);
     if (!g_bfc485) {
         Func_59a7f0();
         if (g_c33959_59c && g_abbe20) {
@@ -5839,7 +5840,7 @@ void Func_59c870() {
     rc.right = (float)(gField_ca3db0 + 5);
     rc.bottom = (float)(gScreenH + 5);
     CRGBA_72f340 c(0xff, 0xff, 0xff, 0xff);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(2, 3);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(2, 3);
     if (!gLoadingFading) {
         if (!gField_c36432)
             gLoadingSprites[gLoadingScreenIndex].Func_757ee0(rc, c);
@@ -5990,7 +5991,7 @@ void RenderLoadingScreen_59ce60(int unused) {
     if (!RwCameraBeginUpdate(gRwCamera))
         return;
     Func_7615a0();
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xc, 1);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xc, 1);
     Func_59c870();
     if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
         Func_59cc50();

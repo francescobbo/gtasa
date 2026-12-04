@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "Camera_763d50.h"
+#include "RwGlobals.h"
 
 // Unit 0x778f60-0x77aab0 (split from platform/unit_70a21d.cpp; start: at or before 0x778f60, which is inlined into
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the
@@ -193,20 +194,20 @@ int Func_779520() { return 1; }
 // 0x779530
 void Func_779530() { Func_82e480(); }
 
-extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
+extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
 void* RwMalloc(int size, int hint); // 0x778660
 
 // Copy of a path (RenderWare engine strlen/strcpy/strchr table) with every '/' turned into '\\'.
 // Returns the copy, or 0 when RwMalloc fails.
 // 0x779460
 char* CopyPathWithBackslashes_779460(const char* path) {
-    char* p = (char*)RwMalloc((*(int (**)(const char*))(gRwEngineInstance + 0x120))(path) + 1, 0);
+    char* p = (char*)RwMalloc((*(int (**)(const char*))(((char*)gRwEngineInstance) + 0x120))(path) + 1, 0);
     if (p) {
-        (*(void (**)(char*, const char*))(gRwEngineInstance + 0xf8))(p, path);
-        char* s = (*(char* (**)(char*, int))(gRwEngineInstance + 0x10c))(p, '/');
+        (*(void (**)(char*, const char*))(((char*)gRwEngineInstance) + 0xf8))(p, path);
+        char* s = (*(char* (**)(char*, int))(((char*)gRwEngineInstance) + 0x10c))(p, '/');
         while (s) {
             *s = '\\';
-            s = (*(char* (**)(char*, int))(gRwEngineInstance + 0x10c))(p, '/');
+            s = (*(char* (**)(char*, int))(((char*)gRwEngineInstance) + 0x10c))(p, '/');
         }
     }
     return p;
@@ -216,7 +217,7 @@ char* CopyPathWithBackslashes_779460(const char* path) {
 // 0x7794e0
 void LayoutBulkCall_7794e0(int p) {
     if (p)
-        (*(void (**)(int))(gRwEngineInstance + 0x138))(p);
+        (*(void (**)(int))(((char*)gRwEngineInstance) + 0x138))(p);
 }
 
 // OutputDebugStringA on the message, then a newline (the first argument is unused).
@@ -372,7 +373,7 @@ int  NumVideoModes();                        // 0x827500: number of video modes
 void Func_827530(CVideoMode* vm, int i);   // 0x827530: video mode info
 void Func_827530(CVideoMode_763d50* vm, int i);    // 0x827530 (RenderWare): video mode info (overload used by 0x779d00)
 extern DWORD gVideoMem;                    // 0xd18ae0: total video memory (0x7795e0)
-extern char*  gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table: +0xf0 sprintf, +0x138 free)
+extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table: +0xf0 sprintf, +0x138 free)
 extern char** gModeNames;        // 0xd1dc30: per video mode, its "W X H X D" name or NULL if unusable
 extern int    gModeNamesSub;     // 0x94db98: subsystem the list was made for
 void* MemCalloc(size_t n, size_t size, int hint); // 0x7786b0 (below)
@@ -401,7 +402,7 @@ void Func_779990(HWND combo) {
             if (aspect == gFloat_8a22e0 || aspect == gFloat_8a1fc8 || aspect == gFloat_8c0088 || aspect == gFloat_8ad610) {
                 char buf[100];
                 const char* suffix = aspect == gFloat_8a22e0 ? "(FULLSCREEN)" : "(WIDESCREEN)";
-                (*(int (**)(char*, const char*, ...))(gRwEngineInstance + 0xf0))(buf, "%lu x %lu x %lu %s",
+                (*(int (**)(char*, const char*, ...))(((char*)gRwEngineInstance) + 0xf0))(buf, "%lu x %lu x %lu %s",
                                                                                  vm.width, vm.height, vm.depth, suffix);
                 WPARAM idx = SendMessageA(combo, CB_ADDSTRING, 0, (LPARAM)buf);
                 SendMessageA(combo, CB_SETITEMDATA, idx, i);
@@ -421,8 +422,8 @@ int FreeVideoModeNames() {
     int n = NumVideoModes();
     if (gModeNames) {
         for (int i = 0; i < n; i++)
-            (*(void (**)(void*))(gRwEngineInstance + 0x138))(gModeNames[i]);
-        (*(void (**)(void*))(gRwEngineInstance + 0x138))(gModeNames);
+            (gRwEngineInstance->memoryFuncs.rwfree)(gModeNames[i]);
+        (gRwEngineInstance->memoryFuncs.rwfree)(gModeNames);
         gModeNames = 0;
     }
     return 1;
@@ -464,7 +465,7 @@ char** GetVideoModeNames() {
         }
         gModeNames[i] = (char*)MemCalloc(100, 1, 0);
         if (gModeNames[i])
-            (*(int (**)(char*, const char*, ...))(gRwEngineInstance + 0xf0))(gModeNames[i], "%lu X %lu X %lu",
+            (*(int (**)(char*, const char*, ...))(((char*)gRwEngineInstance) + 0xf0))(gModeNames[i], "%lu X %lu X %lu",
                                                                              vm.width, vm.height, vm.depth);
     }
     return gModeNames;

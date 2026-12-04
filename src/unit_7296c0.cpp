@@ -19,6 +19,7 @@
 #include "ColLine.h"
 #include "Sphere.h"
 #include <new>
+#include "RwGlobals.h"
 
 // Unit 0x7296c0-0x734240 (split from platform/unit_70a21d.cpp; start: low objmap boundary, after the water code):
 // script effects, clouds, coronas, number plates; likely several objects.
@@ -699,7 +700,7 @@ extern float gBirdU_94bf30[8];       // 0x94bf30
 extern float gBirdV_94bf10[8];       // 0x94bf10
 extern int gBirdIndices_94bf70[30];  // 0x94bf70 (low shorts used)
 extern void* gCloudMaskedTex;        // 0xcca0ac
-extern char* gRwEngineInstance_72ab; // 0xd23664
+extern RwGlobals* gRwEngineInstance_72ab; // 0xd23664
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void Func_74e580();             // 0x74e580 (renders the buffered triangles)
 // the flapping birds (types 1 and 2) on screen: 8 vertices a side, wings beating with their period,
@@ -796,19 +797,19 @@ void RenderBirds() {
         gNumTempVerts += 0x10;
     }
     if (gNumTempIndices) {
-        (*(RS*)(gRwEngineInstance_72ab + 0x20))(10, 5);
-        (*(RS*)(gRwEngineInstance_72ab + 0x20))(0xb, 6);
-        (*(RS*)(gRwEngineInstance_72ab + 0x20))(2, 3);
-        (*(RS*)(gRwEngineInstance_72ab + 0x20))(0xe, 0);
-        (*(RS*)(gRwEngineInstance_72ab + 0x20))(0xc, 1);
-        (*(RS*)(gRwEngineInstance_72ab + 0x20))(1, *(int*)gCloudMaskedTex);
+        ((*(RS*)&gRwEngineInstance_72ab->dOpenDevice.fpRenderStateSet))(10, 5);
+        ((*(RS*)&gRwEngineInstance_72ab->dOpenDevice.fpRenderStateSet))(0xb, 6);
+        ((*(RS*)&gRwEngineInstance_72ab->dOpenDevice.fpRenderStateSet))(2, 3);
+        ((*(RS*)&gRwEngineInstance_72ab->dOpenDevice.fpRenderStateSet))(0xe, 0);
+        ((*(RS*)&gRwEngineInstance_72ab->dOpenDevice.fpRenderStateSet))(0xc, 1);
+        ((*(RS*)&gRwEngineInstance_72ab->dOpenDevice.fpRenderStateSet))(1, *(int*)gCloudMaskedTex);
         Func_74e580();
     }
 }
 
-extern char* gRwEngineInstance_72c;          // 0xd23664
+extern RwGlobals* gRwEngineInstance_72c;          // 0xd23664
 typedef void (*RS_72c)(int, int);
-#define RENDERSTATE_72C(a, b) (*(RS_72c*)(gRwEngineInstance_72c + 0x20))(a, b)
+#define RENDERSTATE_72C(a, b) (*(RS_72c*)(((char*)gRwEngineInstance_72c) + 0x20))(a, b)
 extern CPlaceable gCamera_72c;               // 0xbfc448
 extern float gWeatherA;                // 0xd0d050
 extern unsigned char gFogCol[4];      // 0xc0f69c (r, g, b, a)
@@ -923,8 +924,8 @@ bool Func_54c250();                    // 0x54c250
 void* RwIm3DTransform_72b(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd_72b();                                                 // 0x823d30
-extern char* gRwEngineInstance_72b;        // 0xd23664
-#define RENDERSTATE_72B(a, b) (*(RS_72c*)(gRwEngineInstance_72b + 0x20))(a, b)
+extern RwGlobals* gRwEngineInstance_72b;        // 0xd23664
+#define RENDERSTATE_72B(a, b) (*(RS_72c*)(((char*)gRwEngineInstance_72b) + 0x20))(a, b)
 extern CPlaceable gCamera_72b;             // 0xbfc448
 extern unsigned char g_ccdfc8;             // 0xccdfc8
 extern unsigned short gClockSec_bfd4c4;    // 0xbfd4c4
@@ -1251,13 +1252,13 @@ void RenderCloudBottoms() {
         hi = (float)(k + 190.0);
     }
     gCloudScroll_ccdf74 = (float)(gTimeStep * gWind * 0.25 + gCloudScroll_ccdf74);
-    (*(RS*)(gRwEngineInstance_72b + 0x20))(8, 0);
-    (*(RS*)(gRwEngineInstance_72b + 0x20))(6, 1);
-    (*(RS*)(gRwEngineInstance_72b + 0x20))(0xc, 1);
-    (*(RS*)(gRwEngineInstance_72b + 0x20))(0xe, 0);
-    (*(RS*)(gRwEngineInstance_72b + 0x20))(10, 5);
-    (*(RS*)(gRwEngineInstance_72b + 0x20))(0xb, 6);
-    (*(RS*)(gRwEngineInstance_72b + 0x20))(1, *(int*)gCloudMaskedTex);
+    ((*(RS*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet))(8, 0);
+    ((*(RS*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet))(6, 1);
+    ((*(RS*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet))(0xc, 1);
+    ((*(RS*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet))(0xe, 0);
+    ((*(RS*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((*(RS*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet))(0xb, 6);
+    ((*(RS*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet))(1, *(int*)gCloudMaskedTex);
     int alpha = (int)gCloudAlpha_c0f738;
     double range = (double)(hi - lo);
     if (alpha) {
@@ -1361,10 +1362,10 @@ void RenderCloudBottoms() {
         }
     }
     FlushSpriteBatch();
-    (*(RS*)(gRwEngineInstance_72b + 0x20))(1, 0);
-    (*(RS*)(gRwEngineInstance_72b + 0x20))(0xc, 0);
-    (*(RS*)(gRwEngineInstance_72b + 0x20))(8, 1);
-    (*(RS*)(gRwEngineInstance_72b + 0x20))(6, 1);
+    ((*(RS*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet))(1, 0);
+    ((*(RS*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet))(0xc, 0);
+    ((*(RS*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet))(8, 1);
+    ((*(RS*)&gRwEngineInstance_72b->dOpenDevice.fpRenderStateSet))(6, 1);
 }
 
 extern CVector gCloudSize_ccaaa8[0xb4];  // 0xccaaa8
@@ -1499,7 +1500,7 @@ void SaveRenderStates();    // 0x73fe40
 void SetRenderStates();     // 0x73ff00
 void RestoreRenderStates(); // 0x73ffa0
 void RwIm3DRenderPrimitive(int type); // 0x823ec0
-extern char* gRwEngineInstance_72e; // 0xd23664
+extern RwGlobals* gRwEngineInstance_72e; // 0xd23664
 // renders the low fog balls as camera-facing quads in the sky colour (+132), fading the whole effect
 // in outdoors (out in the conditions 0x7608d0 and 0x7608e0 both report) and off under water; then
 // 0x72eda0 updates them
@@ -1529,9 +1530,9 @@ void RenderLowFog() {
     ((CCam*)&gCamera_72b)->GetRight(&right);
     SaveRenderStates();
     SetRenderStates();
-    (*(RS*)(gRwEngineInstance_72e + 0x20))(6, 1);
-    (*(RS*)(gRwEngineInstance_72e + 0x20))(1, *(int*)gCloudMaskedTex);
-    (*(RS*)(gRwEngineInstance_72e + 0x20))(9, 2);
+    ((*(RS*)&gRwEngineInstance_72e->dOpenDevice.fpRenderStateSet))(6, 1);
+    ((*(RS*)&gRwEngineInstance_72e->dOpenDevice.fpRenderStateSet))(1, *(int*)gCloudMaskedTex);
+    ((*(RS*)&gRwEngineInstance_72e->dOpenDevice.fpRenderStateSet))(9, 2);
     unsigned r = gSkyBot[0] + 0x84;
     if (r > 0xff) r = 0xff;
     unsigned g = gSkyBot[1] + 0x84;
@@ -1633,9 +1634,9 @@ void RenderVolumetricClouds() {
     SaveRenderStates();
     SetRenderStates();
     typedef void (*RS)(int, int);
-    (*(RS*)(gRwEngineInstance_72e + 0x20))(6, 1);
-    (*(RS*)(gRwEngineInstance_72e + 0x20))(1, *(int*)gCloudHighTex);
-    (*(RS*)(gRwEngineInstance_72e + 0x20))(9, 2);
+    ((*(RS*)&gRwEngineInstance_72e->dOpenDevice.fpRenderStateSet))(6, 1);
+    ((*(RS*)&gRwEngineInstance_72e->dOpenDevice.fpRenderStateSet))(1, *(int*)gCloudHighTex);
+    ((*(RS*)&gRwEngineInstance_72e->dOpenDevice.fpRenderStateSet))(9, 2);
     CVehicle* veh = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
     CVector pl;
     FindPlayerCoors_560ce0(&pl.x, -1);
@@ -1859,7 +1860,7 @@ extern float gWeatherA;                 // 0xd0d050
 extern float gWetRoads_72f;                  // 0xd0d020
 extern int gCurrArea_72f;                    // 0xbffbe4
 extern void* gCoronaTex0_72f;                // 0xccdf98
-extern char* gRwEngineInstance_72f;          // 0xd23664
+extern RwGlobals* gRwEngineInstance_72f;          // 0xd23664
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                            unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
@@ -1878,11 +1879,11 @@ void RenderCoronas() {
     char* raster = *(char**)(gRwCamera_ca3da8_72b + 0x60);
     int W = *(int*)(raster + 0xc), H = *(int*)(raster + 0x10);
     int cx = W / 2, cy = H / 2;
-    (*(RS*)(gRwEngineInstance_72f + 0x20))(8, 0);
-    (*(RS*)(gRwEngineInstance_72f + 0x20))(0xc, 1);
-    (*(RS*)(gRwEngineInstance_72f + 0x20))(10, 2);
-    (*(RS*)(gRwEngineInstance_72f + 0x20))(0xb, 2);
-    (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 1);
+    ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(8, 0);
+    ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(0xc, 1);
+    ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(10, 2);
+    ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(0xb, 2);
+    ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(6, 1);
     char ztest = 1;
     CFlare_72f* fl = 0;
     for (int i = 0; i < 64; i++) {
@@ -1919,11 +1920,11 @@ void RenderCoronas() {
         unsigned short in = (unsigned short)(int)(c->fadeAlpha * fade);
         if (!(c->flags34 & 1)) {
             if (!ztest) {
-                (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 1);
+                ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(6, 1);
                 ztest = 1;
             }
         } else if (ztest) {
-            (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 0);
+            ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(6, 0);
             ztest = 0;
         }
         if (c->texture) {
@@ -1931,8 +1932,8 @@ void RenderCoronas() {
             float fog = (float)(z * gWeatherA / 40.0 + 1.0);
             if (c->id == 1)
                 sc.z = (float)(*(float*)(gRwCamera_ca3da8_72b + 0x84) * 0.95);
-            (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 1);
-            (*(RS*)(gRwEngineInstance_72f + 0x20))(1, *(int*)c->texture);
+            ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(6, 1);
+            ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(1, *(int*)c->texture);
             CVector p = pos;
             CVector* cam = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
             CVector d;
@@ -1955,9 +1956,9 @@ void RenderCoronas() {
             fl = gHeadlightFlares_94c720;
         else if (c->flare == 2)
             fl = gSunFlares_94c940;
-        (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 0);
+        ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(6, 0);
         float k = (float)(c->fadeAlpha * ((float)(rand() / 32767.0) * 0.3 + 0.7) * 1.52587890625e-05);
-        (*(RS*)(gRwEngineInstance_72f + 0x20))(1, *(int*)gCoronaTex0_72f);
+        ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(1, *(int*)gCoronaTex0_72f);
         for (; fl->tex; fl++) {
             unsigned char col[4];
             col[0] = (unsigned char)(int)((float)(fl->r * c->r) * k);
@@ -1973,7 +1974,7 @@ void RenderCoronas() {
                                            s, s, col, 0xff, 0xff);
             }
         }
-        (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 1);
+        ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(6, 1);
         if (c->flare == 2 && gWetRoads_72f != 0.0f && !gCurrArea_72f && gSunFlares_94c940[0].tex) {
             for (CFlare_72f* f = gSunFlares_94c940;; f++) {
                 unsigned char col[4];
@@ -2396,7 +2397,7 @@ void RenderCoronaReflections() {
         f = g_d0d058 * f;
         int in16 = (short)(int)(f * 230.0 * (20.0 - h) / 20.0);
         float rhw = 1.0f / *(float*)(gRwCamera_ca3da8_730 + 0x80);
-        Sprite_755310(sc.x, sc.y, *(float*)(gRwEngineInstance_72b + 0x18), (float)(c->size * w * 0.75), (c->size + c->size) * hh,
+        Sprite_755310(sc.x, sc.y, gRwEngineInstance_72b->dOpenDevice.zBufferNear, (float)(c->size * w * 0.75), (c->size + c->size) * hh,
                           (unsigned char)((c->r * in16) >> 8), (unsigned char)((c->g * in16) >> 8),
                           (unsigned char)((c->b * in16) >> 8), 0x80, rhw, 0xff);
     }
@@ -3209,7 +3210,7 @@ void* RenderRoadSign_734130(void* atomic, CVector* camera) {
             (gRoadSignFarSq_8bdce0 - distance) / gRoadSignFadeSq_8bdcd8 * 254.0));
     } else {
         typedef void (*RenderStateSet)(int, int);
-        (*reinterpret_cast<RenderStateSet*>(gRwEngineInstance_72ab + 0x20))(0x1e, 100);
+        ((*(RenderStateSet*)&gRwEngineInstance_72ab->dOpenDevice.fpRenderStateSet))(0x1e, 100);
         alpha = 255;
     }
     ForEachMaterial_734(*reinterpret_cast<void**>(rw + 0x18), SetRoadSignAlpha_732fa0, alpha);

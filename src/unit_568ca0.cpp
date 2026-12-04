@@ -20,6 +20,7 @@
 #include <math.h>
 #include "Unk_56061a.h"
 #include "Unk_unit_568ca0.h"
+#include "RwGlobals.h"
 
 // Unit 0x568ca0-0x578960 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): entity
 // references, stats (messages, reactions, values), surface infos; likely several objects.
@@ -221,9 +222,9 @@ void Func_5691f0() {}
 // 0x569200
 void Func_569200() {}
 
-extern char* gRwEngineInstance;  // 0xd23664 (+0x20 render state set)
+extern RwGlobals* gRwEngineInstance;  // 0xd23664 (+0x20 render state set)
 typedef void (*RwRenderStateSet_569)(int state, int value);
-#define RW_STATE_569(st, v) (*(RwRenderStateSet_569*)(gRwEngineInstance + 0x20))(st, v)
+#define RW_STATE_569(st, v) (*(RwRenderStateSet_569*)(((char*)gRwEngineInstance) + 0x20))(st, v)
 void Func_768560();  // 0x768560
 // render states (14, 12 on; 20 = 2), then 0x762b10 / 0x762be0 / 0x768560
 // 0x569210

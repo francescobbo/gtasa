@@ -18,6 +18,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include "RwGlobals.h"
 
 // Unit 0x7587d0-0x760c90 (split from platform/unit_70a21d.cpp; start: low objmap boundary): script sounds, cull /
 // attribute / mirror zones and more; likely several objects.
@@ -303,7 +304,7 @@ __declspec(noinline) void MoveRec_759870(CListRec_759** from, CListRec_759** to,
     if (rec->next)
         rec->next->prev = rec;
 }
-extern char* gRwEngineInstance; // 0xd23664
+extern RwGlobals* gRwEngineInstance; // 0xd23664
 
 // the stencil-shadow Im3D batch: vertices (0x24, colour +0x18) at 0xcef2a8, indices at 0xced2a8
 struct CIm3DVertex_759 { CVector pos; float n[3]; unsigned color; float u, v; };
@@ -316,7 +317,7 @@ void* RwIm3DTransform(void* v, int n, void* m, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive(int prim, unsigned short* idx, int n); // 0x823d60
 int RwIm3DEnd();                                // 0x823d30
 static void DrawShadowBatch_759() {
-    (*(void (**)(int, int))(gRwEngineInstance + 0x20))(1, 0);
+    (*(void (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, 0);
     Func_551d80();
     if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 0x18)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
@@ -330,7 +331,7 @@ void FlushShadowBatchIf_7598d0(char force, int nIdx, int nVerts) {
     if (gNumTempIndices + nIdx >= 0x1000 || nVerts + gNumTempVerts >= 0x800 || force) {
         if (gNumTempIndices && gNumTempVerts) {
             // DrawShadowBatch_759 written out: the original inlines it here
-            (*(void (**)(int, int))(gRwEngineInstance + 0x20))(1, 0);
+            (*(void (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, 0);
             Func_551d80();
             if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 0x18)) {
                 RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
@@ -487,7 +488,7 @@ extern int gScreenH;          // 0xca3db4
 extern int gRtShadowIntensity; // 0xc0f6e8
 void Sprite2dInitPerFrame();           // 0x756aa0
 void DrawRect(CRect* r, CRGBA_72f340* c); // 0x757690
-static inline void RS_75a(int s, int v) { (*(void (**)(int, int))(gRwEngineInstance + 0x20))(s, v); }
+static inline void RS_75a(int s, int v) { (*(void (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(s, v); }
 // stencil shadows on screen: the volumes into the stencil (back faces incrementing, front faces
 // decrementing), then a screen-wide black rect (alpha 50 scaled by 0xc0f6e8) where the stencil is set
 void* RwMalloc(unsigned size, int hint);      // 0x778660
@@ -1563,24 +1564,24 @@ void RenderRainStreaks() {
     }
     if (gNumTempIndices) {
         typedef void (*RS)(int, int);
-        (*(RS*)(gRwEngineInstance + 0x20))(8, 0);
-        (*(RS*)(gRwEngineInstance + 0x20))(6, 1);
-        (*(RS*)(gRwEngineInstance + 0x20))(0xe, 0);
-        (*(RS*)(gRwEngineInstance + 0x20))(0x10, 1);
-        (*(RS*)(gRwEngineInstance + 0x20))(10, 5);
-        (*(RS*)(gRwEngineInstance + 0x20))(0xb, 6);
-        (*(RS*)(gRwEngineInstance + 0x20))(0xc, 1);
-        (*(RS*)(gRwEngineInstance + 0x20))(1, 0);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(8, 0);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 1);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xe, 0);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x10, 1);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(10, 5);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 6);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xc, 1);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(1, 0);
         if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 8)) {
             RwIm3DRenderIndexedPrimitive(1, gTempIndices, gNumTempIndices);
             RwIm3DEnd();
         }
-        (*(RS*)(gRwEngineInstance + 0x20))(8, 1);
-        (*(RS*)(gRwEngineInstance + 0x20))(6, 1);
-        (*(RS*)(gRwEngineInstance + 0x20))(10, 5);
-        (*(RS*)(gRwEngineInstance + 0x20))(0xb, 6);
-        (*(RS*)(gRwEngineInstance + 0x20))(0xe, 0);
-        (*(RS*)(gRwEngineInstance + 0x20))(0xc, 0);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(8, 1);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 1);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(10, 5);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 6);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xe, 0);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xc, 0);
     }
     gNumTempIndices = 0;
     gNumTempVerts = 0;

@@ -11,6 +11,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include "RwGlobals.h"
 
 class CUnk_73b280 { // placeholder: class unknown (row 0x73b280)
 public:
@@ -107,9 +108,9 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
     }
 }
 
-extern char* gRwEngineInstance_73b; // 0xd23664
+extern RwGlobals* gRwEngineInstance_73b; // 0xd23664
 typedef int (*RwRenderStateSet_73b)(int state, int value);
-#define RENDERSTATE_73B(a, b) (*(RwRenderStateSet_73b*)(gRwEngineInstance_73b + 0x20))(a, b)
+#define RENDERSTATE_73B(a, b) (*(RwRenderStateSet_73b*)(((char*)gRwEngineInstance_73b) + 0x20))(a, b)
 // one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
 extern float gLine2D_cd41b8[14]; // 0xcd41b8 two 2d vertices
 int Func_761d30(void* verts, int n, int v1, int v2); // 0x761d30 Im2D line

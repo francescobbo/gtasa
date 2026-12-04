@@ -224,6 +224,7 @@ extern float g_94356c; // 0x94356c
 float g_c41b08 = g_94356c * 10.0; // 0xc41b08
 
 #include "StaticObjects.h"
+#include "RwGlobals.h"
 // 0x5b3c50
 CStatic_5b3c50::CStatic_5b3c50() { field_0 = 0; field_8 = 0; }
 // 0x89b570 target: ??__EgBreakMgr@@YAXXZ
@@ -279,7 +280,7 @@ struct CBreakManager_5b5 {
 void   RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 0x8267f0 (RenderWare)
 float  RwV3dNormalize(CVector* out, const CVector* in);                         // 0x8221c0 (RenderWare)
 void   RwV3dTransformPoints(CVector* out, const void* in, int n, const void* m); // 0x8225a0 (RenderWare)
-extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (+0x20 render state set)
+extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (+0x20 render state set)
 void FxRenderEnd(); // 0x4a7ec0
 void FxRenderBegin(void* tex, int a1, int a2); // 0x4a7cb0
 void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2,
@@ -345,10 +346,10 @@ typedef void (*RwRenderStateSet_5b5)(int state, int value);
 // draws the pieces of the active groups of this pass, one texture switch per change
 // 0x5b53b0
 void CBreakManager_5b5::Render(char pass) {
-    ((RwRenderStateSet_5b5) * (void**)(gRwEngineInstance + 0x20))(0xc, 1);
-    ((RwRenderStateSet_5b5) * (void**)(gRwEngineInstance + 0x20))(10, 5);
-    ((RwRenderStateSet_5b5) * (void**)(gRwEngineInstance + 0x20))(0xb, 6);
-    ((RwRenderStateSet_5b5) * (void**)(gRwEngineInstance + 0x20))(0xe, 1);
+    ((RwRenderStateSet_5b5) (*(void **)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xc, 1);
+    ((RwRenderStateSet_5b5) (*(void **)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((RwRenderStateSet_5b5) (*(void **)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 6);
+    ((RwRenderStateSet_5b5) (*(void **)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xe, 1);
     for (int g = 0; g < 64; g++) {
         CBreakGroup_5b5* grp = &groups[g];
         if (!grp->active || pass != grp->pass || grp->numPieces <= 0)

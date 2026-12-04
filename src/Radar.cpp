@@ -202,7 +202,7 @@ extern int   gScreenW; // 0xca3db0
 extern int   gScreenH; // 0xca3db4
 void Func_5a04b0(float* x, float* y);            // 0x5a04b0
 void Func_757690_5a5(const CRect& rc, const CRGBA_72f340& c); // 0x757690: filled rect
-static void RadarRenderState(int state, unsigned value);     // render state via gRwEngineInstance (+0x20)
+static void RadarRenderState(int state, unsigned value);     // render state via ((char*)gRwEngineInstance) (+0x20)
 
 // draft: a two-rect square marker (black outline, then the coloured fill) around (x, y) at radius z
 // 0x5a1130
@@ -551,10 +551,11 @@ void InitRadar() {
 }
 
 #include "StaticObjects.h"
+#include "RwGlobals.h"
 extern CStatic_756970 g_c383b8[64];              // 0xc383b8: radar sprites
 extern int   gScreenW;                // 0xca3db0
 extern int   gScreenH;                  // 0xca3db4
-extern char* gRwEngineInstance;              // 0xd23664
+extern RwGlobals* gRwEngineInstance;              // 0xd23664
 void Func_757690_5a5(const CRect& rc, const CRGBA_72f340& c); // 0x757690: filled rect
 void Func_5a55a0();                              // 0x5a55a0
 void Func_5a0620(float* screen, float* radar);   // 0x5a0620: radar -> screen
@@ -592,7 +593,7 @@ void SetTexturedSpriteVertices_757010(int count, const float* positions, const f
 void* GetFirstTexture(void* dictionary); // 0x7617b0
 
 static void RadarRenderState(int state, unsigned value) {
-    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(state, value);
+    (*(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20))(state, value);
 }
 
 // 0x5a0420
@@ -793,7 +794,7 @@ void DrawRadarMask_5a29a0() {
     RadarRenderState(29, 8);
     for (int i = 0; i < 4; ++i)
         Func_5a0620(&screen[i].x, &corners[i].x);
-    SetSpriteMaskVertices_757430(4, &screen[0].x, *(float*)(gRwEngineInstance + 0x1c));
+    SetSpriteMaskVertices_757430(4, &screen[0].x, gRwEngineInstance->dOpenDevice.zBufferFar);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     for (int i = 0; i < 4; ++i) {
         Func_5a0620(&screen[0].x, &corners[i].x);
@@ -1632,12 +1633,12 @@ void Func_5a59f0() {
     double kx = fw / 640.0 * 60.0;
     int x0 = (int)kx, x1 = (int)(fw - kx);
     Func_5a55a0();
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(8, 0);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(6, 0);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xc, 1);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(10, 5);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xb, 6);
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xe, 0);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(8, 0);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(6, 0);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xc, 1);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(10, 5);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xb, 6);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xe, 0);
     float zero[2] = {0.0f, 0.0f};
     float scr[2];
     Func_5a0620(scr, zero);

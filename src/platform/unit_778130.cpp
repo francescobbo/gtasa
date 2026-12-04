@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "Rgba_72f340.h"
+#include "RwGlobals.h"
 
 // Unit 0x778130-0x778630 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
 void GxtStrcpy(const char* src, char* dst);  // (unit_734240.cpp)
@@ -93,10 +94,10 @@ struct CRange_778610 { void* lo; void* hi; };
 // 0x778610
 int PtrInRange(void* p, CRange_778610* r) { return p >= r->lo && p < r->hi; }
 
-extern char* gRwEngineInstance_778130; // 0xd23664: RenderWare engine instance (function table, +0x114)
+extern RwGlobals* gRwEngineInstance_778130; // 0xd23664: RenderWare engine instance (function table, +0x114)
 // 0x778280
 void Func_778280() {
     char s[15];
     memcpy(s, "This is a test", sizeof(s));
-    (*(void (**)(char*, const char*))(gRwEngineInstance_778130 + 0x114))(s, "This is a test");
+    (*(void (**)(char*, const char*))(((char*)gRwEngineInstance_778130) + 0x114))(s, "This is a test");
 }

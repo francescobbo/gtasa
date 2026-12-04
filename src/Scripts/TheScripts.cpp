@@ -9613,6 +9613,7 @@ extern float g_915074; // 0x915074
 float g_b0d050 = g_915074 * 10.0; // 0xb0d050
 
 #include "StaticObjects.h"
+#include "RwGlobals.h"
 // 0x468670
 CStatic_468670::CStatic_468670() {}
 // 0x899650 target: ??__Eg_b08d40@@YAXXZ
@@ -9824,7 +9825,7 @@ void Func_486710() {
     return;
 }
 
-extern char* gRwEngineInstance_48b160; // 0xd23664
+extern RwGlobals* gRwEngineInstance_48b160; // 0xd23664
 void RwIm2DRenderLine_48b160(void* verts, int count, int a, int b); // 0x761d30
 
 // 0x47d5a0
@@ -9903,13 +9904,13 @@ int Func_488ea0(int id, float x, float y, float z, float radius) {
 void Func_48b160(float x, float y, float rx, float ry, unsigned int color) {
     typedef int(__cdecl* RenderStateSetFn)(int, int);
     // the engine pointer is re-read before every call (the callee may change it)
-    (*(RenderStateSetFn*)(gRwEngineInstance_48b160 + 0x20))(8, 1);
-    (*(RenderStateSetFn*)(gRwEngineInstance_48b160 + 0x20))(6, 0);
-    (*(RenderStateSetFn*)(gRwEngineInstance_48b160 + 0x20))(12, 1);
-    (*(RenderStateSetFn*)(gRwEngineInstance_48b160 + 0x20))(10, 5);
-    (*(RenderStateSetFn*)(gRwEngineInstance_48b160 + 0x20))(11, 6);
-    (*(RenderStateSetFn*)(gRwEngineInstance_48b160 + 0x20))(9, 2);
-    (*(RenderStateSetFn*)(gRwEngineInstance_48b160 + 0x20))(1, 0);
+    ((*(RenderStateSetFn*)&gRwEngineInstance_48b160->dOpenDevice.fpRenderStateSet))(8, 1);
+    ((*(RenderStateSetFn*)&gRwEngineInstance_48b160->dOpenDevice.fpRenderStateSet))(6, 0);
+    ((*(RenderStateSetFn*)&gRwEngineInstance_48b160->dOpenDevice.fpRenderStateSet))(12, 1);
+    ((*(RenderStateSetFn*)&gRwEngineInstance_48b160->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((*(RenderStateSetFn*)&gRwEngineInstance_48b160->dOpenDevice.fpRenderStateSet))(11, 6);
+    ((*(RenderStateSetFn*)&gRwEngineInstance_48b160->dOpenDevice.fpRenderStateSet))(9, 2);
+    ((*(RenderStateSetFn*)&gRwEngineInstance_48b160->dOpenDevice.fpRenderStateSet))(1, 0);
 
     int highlight = (int)((gTimeInMs_48b >> 6) & 0xf);
     int c = (int)color;
@@ -9937,9 +9938,9 @@ void Func_48b160(float x, float y, float rx, float ry, unsigned int color) {
         RwIm2DRenderLine_48b160(verts, 2, 0, 1);
     }
 
-    (*(RenderStateSetFn*)(gRwEngineInstance_48b160 + 0x20))(12, 0);
-    (*(RenderStateSetFn*)(gRwEngineInstance_48b160 + 0x20))(6, 1);
-    (*(RenderStateSetFn*)(gRwEngineInstance_48b160 + 0x20))(8, 1);
+    ((*(RenderStateSetFn*)&gRwEngineInstance_48b160->dOpenDevice.fpRenderStateSet))(12, 0);
+    ((*(RenderStateSetFn*)&gRwEngineInstance_48b160->dOpenDevice.fpRenderStateSet))(6, 1);
+    ((*(RenderStateSetFn*)&gRwEngineInstance_48b160->dOpenDevice.fpRenderStateSet))(8, 1);
 }
 
 // 0x48c680

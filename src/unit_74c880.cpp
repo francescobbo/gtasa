@@ -15,6 +15,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include "RwGlobals.h"
 
 // Unit 0x74c880-0x753ae0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): skidmarks, marker
 // records, 3d markers, checkpoints.
@@ -399,7 +400,7 @@ extern char gCamField_bfc66c[];       // 0xbfc66c (+ cam * 0x238)
 extern char gCamField_bfc67c[];       // 0xbfc67c (+ cam * 0x238)
 extern char g_bfe9b0[];        // 0xbfe9b0
 extern unsigned short gGxtBuf[]; // 0xca7c48
-extern char* gRwEngineInstance_74d;   // 0xd23664
+extern RwGlobals* gRwEngineInstance_74d;   // 0xd23664
 struct CRGBA_74d { unsigned char r, g, b, a; CRGBA_74d(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
 void FontSetScale(float a, float b);           // 0x736c00 (font scale)
 void Font_736e90(unsigned char a, unsigned char b); // 0x736e90
@@ -412,7 +413,7 @@ void PrintString(float x, float y, const unsigned short* s); // 0x738180
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                          const CRGBA_74d& c); // 0x758150
 void DrawRect(const CRect* r, const CRGBA_74d* c); // 0x757690
-#define RS_74d(a, b) (*(void (**)(int, int))(gRwEngineInstance_74d + 0x20))(a, b)
+#define RS_74d(a, b) (*(void (**)(int, int))(((char*)gRwEngineInstance_74d) + 0x20))(a, b)
 // scan lines over the screen (with col1 / col2) and a bar sliding down every 2 s
 static void ScanLines_74d(unsigned char c, unsigned char g, unsigned char lineA, unsigned char barA) {
     for (int i = 3; i - 3 < gScreenH; i += 4) {
@@ -757,7 +758,7 @@ void CFrameRec_750::Render() {
 extern unsigned short gSkyBot;     // 0xc0f6ca
 extern unsigned short gSkyG;     // 0xc0f6cc
 extern unsigned short gSkyB;     // 0xc0f6ce
-extern char* gRwEngine_750;                 // 0xd23664
+extern RwGlobals* gRwEngine_750;                 // 0xd23664
 void Func_551d80();                     // 0x551d80
 void* RwIm3DTransform_750(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive_750(int type, void* idx, int n);    // 0x823d60
@@ -774,14 +775,14 @@ void RenderFrameRecs_750490() {
         if (!f->used)
             continue;
         if (!states) {
-            (*(RS*)(gRwEngine_750 + 0x20))(8, 0);
-            (*(RS*)(gRwEngine_750 + 0x20))(0xc, 1);
-            (*(RS*)(gRwEngine_750 + 0x20))(0xe, 1);
-            (*(RS*)(gRwEngine_750 + 0x20))(
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, 0);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xc, 1);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xe, 1);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(
                 0xf, (((unsigned)gSkyBot | 0xffffff00) << 8 | gSkyG) << 8 | gSkyB);
-            (*(RS*)(gRwEngine_750 + 0x20))(10, 5);
-            (*(RS*)(gRwEngine_750 + 0x20))(0xb, 6);
-            (*(RS*)(gRwEngine_750 + 0x20))(1, 0);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(10, 5);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xb, 6);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(1, 0);
             states = true;
         }
         CVector* a = &f->a0;
@@ -810,8 +811,8 @@ void RenderFrameRecs_750490() {
         }
     }
     if (states) {
-        (*(RS*)(gRwEngine_750 + 0x20))(8, 1);
-        (*(RS*)(gRwEngine_750 + 0x20))(0xc, 0);
+        ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, 1);
+        ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xc, 0);
     }
 }
 
@@ -899,12 +900,12 @@ extern CPlaceable gCameraP_750;               // 0xbfc448
 void RenderTimedLines_74fff0() {
     typedef void (*RS)(int, int);
     short idx[12] = {4, 1, 3, 1, 0, 3, 0, 2, 3, 3, 2, 5};
-    (*(RS*)(gRwEngine_750 + 0x20))(8, 0);
-    (*(RS*)(gRwEngine_750 + 0x20))(10, 5);
-    (*(RS*)(gRwEngine_750 + 0x20))(0xb, 6);
-    (*(RS*)(gRwEngine_750 + 0x20))(0x14, 1);
-    (*(RS*)(gRwEngine_750 + 0x20))(0xc, 1);
-    (*(RS*)(gRwEngine_750 + 0x20))(1, 0);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, 0);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xb, 6);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0x14, 1);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xc, 1);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(1, 0);
     for (int i = 0; i < 16; i++) {
         CTimedLine_750* l = &gRecords16[i];
         if (!l->active)
@@ -944,10 +945,10 @@ void RenderTimedLines_74fff0() {
             RwIm3DEnd_750();
         }
     }
-    (*(RS*)(gRwEngine_750 + 0x20))(8, 1);
-    (*(RS*)(gRwEngine_750 + 0x20))(10, 5);
-    (*(RS*)(gRwEngine_750 + 0x20))(0xb, 6);
-    (*(RS*)(gRwEngine_750 + 0x20))(0x14, 2);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, 1);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xb, 6);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0x14, 2);
 }
 
 extern int g_ce94e0_752; // 0xce94e0
@@ -1009,12 +1010,12 @@ void RenderQueuedMarkers_750700() {
     typedef void (*RS)(int, int);
     if (!g_ce94e0_752)
         return;
-    (*(RS*)(gRwEngine_750 + 0x20))(0xc, 1);
-    (*(RS*)(gRwEngine_750 + 0x20))(8, 1);
-    (*(RS*)(gRwEngine_750 + 0x20))(10, 5);
-    (*(RS*)(gRwEngine_750 + 0x20))(0xb, 6);
-    (*(RS*)(gRwEngine_750 + 0x20))(1, 0);
-    (*(RS*)(gRwEngine_750 + 0x20))(0x14, 1);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xc, 1);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, 1);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xb, 6);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(1, 0);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0x14, 1);
     gNumTempIndices = 0;
     gNumTempVerts = 0;
     for (int i = 0; i < g_ce94e0_752; i++) {
@@ -1075,7 +1076,7 @@ void RenderQueuedMarkers_750700() {
     }
     if (gNumTempIndices)
         FlushMarkerBatch_750();
-    (*(RS*)(gRwEngine_750 + 0x20))(0xc, 0);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xc, 0);
     g_ce94e0_752 = 0;
 }
 
@@ -1097,10 +1098,10 @@ void RenderQueuedQuads_750ec0() {
     int* tex = 0;
     if (!g_ce94dc_752)
         return;
-    (*(RS*)(gRwEngine_750 + 0x20))(0x14, 1);
-    (*(RS*)(gRwEngine_750 + 0x20))(8, 0);
-    (*(RS*)(gRwEngine_750 + 0x20))(10, 2);
-    (*(RS*)(gRwEngine_750 + 0x20))(0xb, 2);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0x14, 1);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, 0);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(10, 2);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xb, 2);
     gNumTempIndices = 0;
     gNumTempVerts = 0;
     for (int i = 0; i < g_ce94dc_752; i++) {
@@ -1111,7 +1112,7 @@ void RenderQueuedQuads_750ec0() {
             continue;
         if (tex != gQuadTex_cdb314) {
             FlushMarkerBuffer_74e5f0();
-            (*(RS*)(gRwEngine_750 + 0x20))(1, *gQuadTex_cdb314);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(1, *gQuadTex_cdb314);
             tex = gQuadTex_cdb314;
         }
         unsigned col = (((unsigned)q->r | 0xffffff00) << 8 | q->g) << 8 | q->b;
@@ -1136,10 +1137,10 @@ void RenderQueuedQuads_750ec0() {
     if (gNumTempIndices)
         FlushMarkerBatch_750();
     g_ce94dc_752 = 0;
-    (*(RS*)(gRwEngine_750 + 0x20))(0xc, 0);
-    (*(RS*)(gRwEngine_750 + 0x20))(8, 1);
-    (*(RS*)(gRwEngine_750 + 0x20))(10, 5);
-    (*(RS*)(gRwEngine_750 + 0x20))(0xb, 6);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xc, 0);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, 1);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xb, 6);
 }
 
 // queues a quad (fewer than 32 queued) when p[0] is within maxDist of the camera; beyond half of it
@@ -1320,12 +1321,12 @@ void RenderDiamonds_74f600() {
         if (!d->active)
             continue;
         if (!states) {
-            (*(GS*)(gRwEngine_750 + 0x24))(0x14, &gSavedRs_cdb1bc);
-            (*(GS*)(gRwEngine_750 + 0x24))(6, &gSavedRs_cdb1c0);
-            (*(GS*)(gRwEngine_750 + 0x24))(8, &gSavedRs_cdb1c4);
-            (*(RS*)(gRwEngine_750 + 0x20))(0x14, 1);
-            (*(RS*)(gRwEngine_750 + 0x20))(6, 1);
-            (*(RS*)(gRwEngine_750 + 0x20))(8, 0);
+            ((*(GS*)&gRwEngine_750->dOpenDevice.fpRenderStateGet))(0x14, &gSavedRs_cdb1bc);
+            ((*(GS*)&gRwEngine_750->dOpenDevice.fpRenderStateGet))(6, &gSavedRs_cdb1c0);
+            ((*(GS*)&gRwEngine_750->dOpenDevice.fpRenderStateGet))(8, &gSavedRs_cdb1c4);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0x14, 1);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(6, 1);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, 0);
             states = true;
         }
         char* clump = (char*)gMarkerDiamond2_ce94d4;
@@ -1342,9 +1343,9 @@ void RenderDiamonds_74f600() {
         RpClumpRender(clump);
     }
     if (states) {
-        (*(RS*)(gRwEngine_750 + 0x20))(0x14, gSavedRs_cdb1bc);
-        (*(RS*)(gRwEngine_750 + 0x20))(6, gSavedRs_cdb1c0);
-        (*(RS*)(gRwEngine_750 + 0x20))(8, gSavedRs_cdb1c4);
+        ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0x14, gSavedRs_cdb1bc);
+        ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(6, gSavedRs_cdb1c0);
+        ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, gSavedRs_cdb1c4);
     }
 }
 
@@ -1749,7 +1750,7 @@ void C3dMarker_751::Render() {
     if (!atomic)
         return;
     short type = (*(short*)&this->type);
-    (*(RS*)(gRwEngine_750 + 0x20))(0x14, type == 1 ? 1 : 2);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0x14, type == 1 ? 1 : 2);
     CMatrix* own = (CMatrix*)mk;
     own->UpdateRW();
     CMatrix m;
@@ -1795,12 +1796,12 @@ void C3dMarker_751::Render() {
     *(int*)((*(char **)&this->material) + 4) = (*(int*)&this->r);
     gLastMarkerAlpha_94d4a4 = (unsigned char)mk[0x5b];
     Func_762a80(this->brightness);
-    (*(RS*)(gRwEngine_750 + 0x20))(8, 0);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, 0);
     if ((*(short*)&this->type) == 3)
-        (*(RS*)(gRwEngine_750 + 0x20))(0x14, 1);
+        ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0x14, 1);
     char* at = this->atomic;
     (*(void* (**)(void*))(at + 0x48))(at);
-    (*(RS*)(gRwEngine_750 + 0x20))(8, 1);
+    ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, 1);
     Func_762ae0();
     m.Func_5b1130();
 }
@@ -1845,14 +1846,14 @@ void DirectionArrowsDraw_74d5a0() {
         if (!d->active)
             continue;
         if (!states) {
-            (*(GS*)(gRwEngine_750 + 0x24))(0x14, &gSavedRs_cdb1bc);
-            (*(GS*)(gRwEngine_750 + 0x24))(6, &gSavedRs_cdb1c0);
-            (*(GS*)(gRwEngine_750 + 0x24))(8, &gSavedRs_cdb1c4);
-            (*(GS*)(gRwEngine_750 + 0x24))(0xc, &gSavedRs_cdb1cc);
-            (*(RS*)(gRwEngine_750 + 0x20))(0x14, 1);
-            (*(RS*)(gRwEngine_750 + 0x20))(6, 1);
-            (*(RS*)(gRwEngine_750 + 0x20))(8, 0);
-            (*(RS*)(gRwEngine_750 + 0x20))(0xc, 0);
+            ((*(GS*)&gRwEngine_750->dOpenDevice.fpRenderStateGet))(0x14, &gSavedRs_cdb1bc);
+            ((*(GS*)&gRwEngine_750->dOpenDevice.fpRenderStateGet))(6, &gSavedRs_cdb1c0);
+            ((*(GS*)&gRwEngine_750->dOpenDevice.fpRenderStateGet))(8, &gSavedRs_cdb1c4);
+            ((*(GS*)&gRwEngine_750->dOpenDevice.fpRenderStateGet))(0xc, &gSavedRs_cdb1cc);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0x14, 1);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(6, 1);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, 0);
+            ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xc, 0);
             states = true;
         }
         char* clump = (char*)gMarkerDiamond2_ce94d4;
@@ -1919,10 +1920,10 @@ void DirectionArrowsDraw_74d5a0() {
         fm.Func_5b1130();
     }
     if (states) {
-        (*(RS*)(gRwEngine_750 + 0x20))(0x14, gSavedRs_cdb1bc);
-        (*(RS*)(gRwEngine_750 + 0x20))(6, gSavedRs_cdb1c0);
-        (*(RS*)(gRwEngine_750 + 0x20))(8, gSavedRs_cdb1c4);
-        (*(RS*)(gRwEngine_750 + 0x20))(0xc, gSavedRs_cdb1cc);
+        ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0x14, gSavedRs_cdb1bc);
+        ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(6, gSavedRs_cdb1c0);
+        ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(8, gSavedRs_cdb1c4);
+        ((*(RS*)&gRwEngine_750->dOpenDevice.fpRenderStateSet))(0xc, gSavedRs_cdb1cc);
     }
 }
 
@@ -2051,7 +2052,7 @@ void Func_753180() {
     Func_74ebb0();
 }
 
-extern char* gRwEngine_753; // 0xd23664
+extern RwGlobals* gRwEngine_753; // 0xd23664
 
 void Func_750490_753(); void Func_74fff0_753(); void Func_750700_753(); void Func_750ec0_753(); void Func_751780_753(); // 0x750490 0x74fff0 0x750700 0x750ec0 0x751780
 struct CMovingMarkerR_753 { void Func_7522c0(); }; // 0x7522c0
@@ -2084,20 +2085,20 @@ void CMovingMarkerR_753::Func_7522c0() {
         top.z = m->pos.z + 3.0;
         bool arrow = false;
         if (m->type == 1) {
-            (*(void (**)(int, int))(gRwEngine_753 + 0x20))(1, *(int*)gFinishFlagTex_ce94f4);
-            (*(void (**)(int, int))(gRwEngine_753 + 0x20))(8, 0);
-            (*(void (**)(int, int))(gRwEngine_753 + 0x20))(6, 1);
-            (*(void (**)(int, int))(gRwEngine_753 + 0x20))(0xc, 1);
-            (*(void (**)(int, int))(gRwEngine_753 + 0x20))(2, 1);
+            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(1, *(int*)gFinishFlagTex_ce94f4);
+            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(8, 0);
+            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(6, 1);
+            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(0xc, 1);
+            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(2, 1);
             CVector s;
             float w, h;
             if (CalcScreenCoors(&top, &s, &w, &h, false, true))
                 DrawSprite_752(s.x, s.y, s.z, w * m->radius * 0.5, h * m->radius * 0.5, m->r, m->g, m->b, 0xff,
                                1.0f / s.z, m->a, 0, 0);
-            (*(void (**)(int, int))(gRwEngine_753 + 0x20))(1, 0);
-            (*(void (**)(int, int))(gRwEngine_753 + 0x20))(8, 1);
-            (*(void (**)(int, int))(gRwEngine_753 + 0x20))(6, 1);
-            (*(void (**)(int, int))(gRwEngine_753 + 0x20))(0xc, 0);
+            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(1, 0);
+            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(8, 1);
+            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(6, 1);
+            (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(0xc, 0);
         } else {
             arrow = true;
         }
@@ -2150,7 +2151,7 @@ void Func_7531a0() {
     for (int i = 0; i < 32; i++)
         if (((char*)&gMovingMarkers_cebf20[i])[2])
             ((CMovingMarkerR_753*)&gMovingMarkers_cebf20[i])->Func_7522c0();
-    (*(void (**)(int, int))(gRwEngine_753 + 0x20))(0x14, 2);
+    (*(void (**)(int, int))(((char*)gRwEngine_753) + 0x20))(0x14, 2);
 }
 
 extern int gMirrorsOn;          // 0xce9500
@@ -2392,7 +2393,7 @@ static void DrawQuad_752(const CVector* q) {
 // 0x7527d0
 void DrawMirror() {
     typedef void (*RS)(int, int);
-#define RS_752(a, b) (*(RS*)(gRwEngine_753 + 0x20))(a, b)
+#define RS_752(a, b) (*(RS*)(((char*)gRwEngine_753) + 0x20))(a, b)
     if (!gMirrorsOn)
         return;
     float w = (float)*(int*)(*(char**)(gRwCamera + 0x60) + 0xc);
@@ -2408,7 +2409,7 @@ void DrawMirror() {
     RS_752(0xb, 1);
     if (!(gMirrorFlags & 2) && !gMirrorMatrix_ce9506) {
         CIm2DVertex* v = gMirrorScreenQuad_ce9390;
-        float z = *(float*)(gRwEngine_753 + 0x18);
+        float z = gRwEngine_753->dOpenDevice.zBufferNear;
         float rhw = 1.0f / *(float*)(gRwCamera + 0x80);
         v[0].x = 0.0f; v[0].y = 0.0f; v[0].u = 1.0f; v[0].v = 0.0f;
         v[1].x = 0.0f; v[1].y = h;    v[1].u = 1.0f; v[1].v = 1.0f;
@@ -2470,19 +2471,19 @@ typedef char CSkidmarkR_74c_size_check[sizeof(CSkidmarkR_74c) == 0x158 || sizeof
 extern CSkidmarkR_74c gSkidmarksR_ce6890[32];  // 0xce6890
 extern unsigned gSkidColours_94d3b4[4];        // 0x94d3b4: types 0, 2, 1, 3 at +0, +4, +8, +0xc
 extern float g_943ff0;                     // 0x943ff0
-extern char* gRwEngine_74c;                    // 0xd23664
+extern RwGlobals* gRwEngine_74c;                    // 0xd23664
 void Func_551d80();                        // 0x551d80
 // each skidmark as a strip 0.1 above its points, darker by 0x943ff0, alpha 128 inside (0 at the ends
 // of a fading one), the whole fading out between fadeStart and fadeEnd
 // 0x74c9f0
 void RenderSkidmarks() {
     typedef void (*RS)(int, int);
-    (*(RS*)(gRwEngine_74c + 0x20))(8, 0);
-    (*(RS*)(gRwEngine_74c + 0x20))(0xc, 1);
-    (*(RS*)(gRwEngine_74c + 0x20))(10, 5);
-    (*(RS*)(gRwEngine_74c + 0x20))(0xb, 6);
-    (*(RS*)(gRwEngine_74c + 0x20))(0xe, 1);
-    (*(RS*)(gRwEngine_74c + 0x20))(1, *(int*)gSkidTexture_ce6888);
+    ((*(RS*)&gRwEngine_74c->dOpenDevice.fpRenderStateSet))(8, 0);
+    ((*(RS*)&gRwEngine_74c->dOpenDevice.fpRenderStateSet))(0xc, 1);
+    ((*(RS*)&gRwEngine_74c->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((*(RS*)&gRwEngine_74c->dOpenDevice.fpRenderStateSet))(0xb, 6);
+    ((*(RS*)&gRwEngine_74c->dOpenDevice.fpRenderStateSet))(0xe, 1);
+    ((*(RS*)&gRwEngine_74c->dOpenDevice.fpRenderStateSet))(1, *(int*)gSkidTexture_ce6888);
     for (int m = 0; m < 32; m++) {
         CSkidmarkR_74c* k = &gSkidmarksR_ce6890[m];
         unsigned char st = k->state;
@@ -2531,9 +2532,9 @@ void RenderSkidmarks() {
             RwIm3DEnd_74e();
         }
     }
-    (*(RS*)(gRwEngine_74c + 0x20))(0xc, 0);
-    (*(RS*)(gRwEngine_74c + 0x20))(8, 1);
-    (*(RS*)(gRwEngine_74c + 0x20))(6, 1);
+    ((*(RS*)&gRwEngine_74c->dOpenDevice.fpRenderStateSet))(0xc, 0);
+    ((*(RS*)&gRwEngine_74c->dOpenDevice.fpRenderStateSet))(8, 1);
+    ((*(RS*)&gRwEngine_74c->dOpenDevice.fpRenderStateSet))(6, 1);
 }
 
 extern char g_abaa48; // 0xabaa48

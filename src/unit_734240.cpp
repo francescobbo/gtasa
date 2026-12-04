@@ -18,10 +18,11 @@
 #include "Object.h"
 #include "Camera.h"
 #include "ObjectPoolSlot.h"
+#include "RwGlobals.h"
 
 // Unit 0x734240-0x738350 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): road signs, object
 // groups, GXT strings and the font; likely several objects.
-extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
+extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
 
 // ---- Font values (DATA\FONTS.DAT, from the strings). Per font 0xd2 bytes: 0xd0 proportional
 // widths, the replacement space character (+0xd0) and the unproportional width (+0xd1).
@@ -63,7 +64,7 @@ struct CPosHistory_734 {
 struct CIm3DVertex_734 { CVector pos; CVector normal; unsigned color; float u, v; }; // 0x24
 extern CIm3DVertex_734 gTempVerts[];  // 0xcef2a8
 extern short gLineIndices_94cf18[];         // 0x94cf18 (0 1 1 2 2 3 ...)
-extern char* gRwEngineInstance_734;         // 0xd23664
+extern RwGlobals* gRwEngineInstance_734;         // 0xd23664
 void* RwIm3DTransform(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd();                                                 // 0x823d30
@@ -93,10 +94,10 @@ void CPosHistory_734::Render(float brightness) {
     }
     if (n > 1) {
         typedef void (*RS)(int, int);
-        (*(RS*)(gRwEngineInstance_734 + 0x20))(0xc, 1);
-        (*(RS*)(gRwEngineInstance_734 + 0x20))(10, 5);
-        (*(RS*)(gRwEngineInstance_734 + 0x20))(0xb, 6);
-        (*(RS*)(gRwEngineInstance_734 + 0x20))(1, 0);
+        ((*(RS*)&gRwEngineInstance_734->dOpenDevice.fpRenderStateSet))(0xc, 1);
+        ((*(RS*)&gRwEngineInstance_734->dOpenDevice.fpRenderStateSet))(10, 5);
+        ((*(RS*)&gRwEngineInstance_734->dOpenDevice.fpRenderStateSet))(0xb, 6);
+        ((*(RS*)&gRwEngineInstance_734->dOpenDevice.fpRenderStateSet))(1, 0);
         if (RwIm3DTransform(gTempVerts, n, 0, 0x18)) {
             RwIm3DRenderIndexedPrimitive(1, gLineIndices_94cf18, n * 2 - 2);
             RwIm3DEnd();
@@ -1241,7 +1242,7 @@ void RenderFontBuffer_737150() {
     if (gFontBufferPtr == gFontBuffer_cd1c58)
         return;
     gFontSprites_cd20a8[g_cd20a4].SetRenderState();
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xc, 1);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(0xc, 1);
     CFontRun& r = gRunState_cd2078;
     gRunCopy_cd2078.Copy((const CFontRun*)gFontBuffer_cd1c58);
     unsigned char col[4] = {r.color[0], r.color[1], r.color[2], r.color[3]};

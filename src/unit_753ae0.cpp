@@ -11,9 +11,10 @@
 #include <stdio.h>
 #include <math.h>
 #include "Unk_70a21d.h"
+#include "RwGlobals.h"
 
 // Unit 0x753ae0-0x756aa0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): sprites.
-extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
+extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
 void* RwTextureRead(const char* name, const char* mask); // 0x828300 (RenderWare): texture read
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
@@ -41,9 +42,9 @@ void FlushSpriteBatch() {
     if (gBatchCount_d0baa8 <= 0)
         return;
     if (gBatchFlag_d0baac) {
-        (*(int (**)(int, int))(gRwEngineInstance + 0x20))(6, 0);
+        (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(6, 0);
         Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, gTempIndices, gBatchCount_d0baa8 * 6);
-        (*(int (**)(int, int))(gRwEngineInstance + 0x20))(6, 1);
+        (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(6, 1);
         gBatchCount_d0baa8 = 0;
         return;
     }
@@ -54,8 +55,8 @@ void FlushSpriteBatch() {
 // near / far screen z from the RenderWare engine (+0x18, +0x1c)
 // 0x753b70 target: ?Func_753b70@@YAXXZ
 __declspec(noinline) void Func_753b70() { // the original jumps here from 0x737110
-    g_ced228 = *(float*)(gRwEngineInstance + 0x18);
-    g_ced224 = *(float*)(gRwEngineInstance + 0x1c);
+    g_ced228 = gRwEngineInstance->dOpenDevice.zBufferNear;
+    g_ced224 = gRwEngineInstance->dOpenDevice.zBufferFar;
 }
 
 extern CIm2DVertex gSpriteVerts_ced230[4]; // 0xced230
@@ -97,8 +98,8 @@ void DrawSprite(float x, float y, float z, float w, float h, unsigned char r, un
     ClipSpriteCoord_753(y2, v2, h, sh);
     ClipSpriteCoord_753(x3, u3, w, sw);
     ClipSpriteCoord_753(y3, v3, h, sh);
-    float nearZ = *(float*)(gRwEngineInstance + 0x18);
-    float sz = gFarClip * (*(float*)(gRwEngineInstance + 0x1c) - nearZ) * (z - gNearClip) /
+    float nearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
+    float sz = gFarClip * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - gNearClip) /
                    ((gFarClip - gNearClip) * z) +
                nearZ;
     unsigned col = (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
@@ -116,8 +117,8 @@ void DrawSprite(float x, float y, float z, float w, float h, unsigned char r, un
 }
 
 static inline float SpriteZ_754(float z) {
-    float nearZ = *(float*)(gRwEngineInstance + 0x18);
-    return gFarClip * (*(float*)(gRwEngineInstance + 0x1c) - nearZ) * (z - gNearClip) / ((gFarClip - gNearClip) * z) + nearZ;
+    float nearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
+    return gFarClip * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - gNearClip) / ((gFarClip - gNearClip) * z) + nearZ;
 }
 // a screen triangle at camera depth z; closer than 2.3 it dims, below 1.3 not drawn
 // 0x7540f0
@@ -185,8 +186,8 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
     float sh = (float)gScreenH;
     if (sh < y0 && sh < y1 && sh < y2 && sh < y3)
         return;
-    float nearZ = *(float*)(gRwEngineInstance + 0x18);
-    float sz = gFarClip * (*(float*)(gRwEngineInstance + 0x1c) - nearZ) * (z - gNearClip) /
+    float nearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
+    float sz = gFarClip * (gRwEngineInstance->dOpenDevice.zBufferFar - nearZ) * (z - gNearClip) /
                    ((gFarClip - gNearClip) * z) +
                nearZ;
     unsigned col = (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
@@ -604,9 +605,9 @@ void Func_7565e0(float x, float y, float w, float h, unsigned char* rgba, short 
     c[2] = (unsigned char)(rgba[2] * intensity >> 8);
     c[3] = a;
     SetVertices_754ff0(gSpriteVerts_ced230, r, c, c, c, c);
-    ((void (*)(int, int))*(void**)(gRwEngineInstance + 0x20))(6, 0);
+    ((void (*)(int, int))(*(void **)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 0);
     Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
-    ((void (*)(int, int))*(void**)(gRwEngineInstance + 0x20))(6, 1);
+    ((void (*)(int, int))(*(void **)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 1);
 }
 
 // the corners and colour of a sprite rotated by angle about (x y): the batch form and the drawn-at-once form
@@ -649,7 +650,7 @@ void Func_7566a0(float x, float y, float w, float h, unsigned char* rgba, short 
 // 0x756820
 void Func_756820(float x, float y, float w, float h, unsigned char* rgba, short intensity, float angle, unsigned char a) {
     FillRotatedSprite_7566(gSpriteVerts_ced230, x, y, w, h, rgba, intensity, angle, a);
-    ((void (*)(int, int))*(void**)(gRwEngineInstance + 0x20))(6, 0);
+    ((void (*)(int, int))(*(void **)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 0);
     Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
-    ((void (*)(int, int))*(void**)(gRwEngineInstance + 0x20))(6, 1);
+    ((void (*)(int, int))(*(void **)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 1);
 }

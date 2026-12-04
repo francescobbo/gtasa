@@ -3,6 +3,7 @@
 #include "Automobile.h"
 #include "Heli.h"
 #include "DraftArg.h"
+#include "RwGlobals.h"
 extern int gHelis; // 0xcb903c
 extern int g_cb9040; // 0xcb9040
 extern int g_cb9044; // 0xcb9044
@@ -350,8 +351,8 @@ unsigned int * CEhBulkView_6f8a10::Func_6f8a10(int param_2, unsigned int param_3
 }
 
 // The RW engine's render-state setter (+0x20 of the engine instance), reloaded on every call as in the original.
-extern char* gRwEngineInstance; // 0xd23664
-#define RS_6f8(st, v) (*(int (**)(int, int))(gRwEngineInstance + 0x20))(st, v)
+extern RwGlobals* gRwEngineInstance; // 0xd23664
+#define RS_6f8(st, v) (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(st, v)
 
 // 0x6f8f40
 void Func_6f8f40() {

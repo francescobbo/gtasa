@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "Fx.h"
+#include "RwGlobals.h"
 // units.txt row 0x4b02b2-0x4b1330: the effects list helpers and the effects manager (include/Fx.h).
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>) wherever no evidence names them.
 
@@ -160,9 +161,9 @@ void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
     }
 }
 
-extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (+0x20 render state set)
+extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (+0x20 render state set)
 typedef int (*RwRenderStateSet_4b0)(int state, int value);
-#define RS_4b0(s, v) ((RwRenderStateSet_4b0) * (void**)(gRwEngineInstance + 0x20))(s, v)
+#define RS_4b0(s, v) ((RwRenderStateSet_4b0) * (void**)(((char*)gRwEngineInstance) + 0x20))(s, v)
 extern float g_943ff0; // 0x943ff0 (0..1, darkens the effects)
 // 0x4b0810
 void CFxManager::Render(RwCamera_fx* cam, bool b) {

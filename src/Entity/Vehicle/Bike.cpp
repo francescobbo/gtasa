@@ -18,6 +18,7 @@
 #include "rw_min.h"
 #include <math.h>
 #include <string.h>
+#include "RwGlobals.h"
 
 class CEntity;
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
@@ -154,7 +155,7 @@ float gBikeGripScale = g_94a570 * 10.0; // 0xca8898
 extern void* gCBikeVtbl_8bc76c[]; // 0x8bc76c
 extern char* gModelInfos[]; // 0xb12818
 
-extern char* gRwEngineInstance; // 0xd23664
+extern RwGlobals* gRwEngineInstance; // 0xd23664
 extern unsigned gBikeRenderTime_6ec; // 0xc0fd74
 
 // 0x6eca70
@@ -162,8 +163,8 @@ void CBike::Render() {
     typedef int (__cdecl *RenderStateGet)(int, int*);
     typedef int (__cdecl *RenderStateSet)(int, int);
     int previous = 0;
-    (*(RenderStateGet*)(gRwEngineInstance + 0x24))(0x1e, &previous);
-    (*(RenderStateSet*)(gRwEngineInstance + 0x20))(0x1e, 1);
+    ((*(RenderStateGet*)&gRwEngineInstance->dOpenDevice.fpRenderStateGet))(0x1e, &previous);
+    ((*(RenderStateSet*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x1e, 1);
     char* bike = (char*)this;
     (*(unsigned int*)&this->m_nTimeTillWeNeedThisCar) = gBikeRenderTime_6ec + 3000;
     CBike* rendering = (CBike*)this;
@@ -172,7 +173,7 @@ void CBike::Render() {
         rendering->CalculateLeanMatrix();
         rendering->RenderLights(0, (CMatrix*)(bike + 0x5cc), 1);
     }
-    (*(RenderStateSet*)(gRwEngineInstance + 0x20))(0x1e, previous);
+    ((*(RenderStateSet*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x1e, previous);
 }
 
 int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char* points,

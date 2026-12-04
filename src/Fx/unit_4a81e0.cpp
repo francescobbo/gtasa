@@ -4,6 +4,7 @@
 #include <string.h>
 #include <math.h>
 #include "Fx.h"
+#include "RwGlobals.h"
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // 0x4a81e0
@@ -14,9 +15,9 @@ void* FxEmitterBP_c::operator new(size_t size) { return gFxManager.m_pool.GetMem
 
 // 0x4a8230 target: ??0FxEmitter_c@@QAE@XZ
 
-extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (+0x20 render state set)
+extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (+0x20 render state set)
 typedef int (*RwRenderStateSet_4a9)(int state, int value);
-#define RS_4a9(st, v) ((RwRenderStateSet_4a9) * (void**)(gRwEngineInstance + 0x20))(st, v)
+#define RS_4a9(st, v) ((RwRenderStateSet_4a9) * (void**)(((char*)gRwEngineInstance) + 0x20))(st, v)
 extern int gFxBlendModes_9157dc[]; // 0x9157dc RwBlendFunction by the prim's src/dst blend index
 extern CFxSystem* gFxSmoke; // 0xb12600 (the front end's prt_smoke_huge)
 extern float gTimeStep;   // 0xc0fd50 frame time step (50 = 1 s)

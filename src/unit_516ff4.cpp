@@ -264,6 +264,7 @@ extern int gD_bfc064; // 0xbfc064
 extern int gD_bfc068; // 0xbfc068
 
 #include "Camera.h"
+#include "RwGlobals.h"
 
 void Func_73b7c0(void* cam); // 0x73b7c0
 
@@ -1579,7 +1580,7 @@ void CCam_51ae10::Func_51ae10() {
 
 struct CRGBA_521 { unsigned char r, g, b, a; CRGBA_521() {} CRGBA_521* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
 void DrawRect(const CRect* r, const CRGBA_521* c); // 0x757690
-extern char* gRwEngineInstance; // 0xd23664 (+0x20 RwRenderStateSet)
+extern RwGlobals* gRwEngineInstance; // 0xd23664 (+0x20 RwRenderStateSet)
 // black bars above and below the picture (alpha +0xa4 = 0x50 in modes +0x90 0 / 2)
 // 0x521770
 void CCamera::DrawBorders_521770() {
@@ -1591,7 +1592,7 @@ void CCamera::DrawBorders_521770() {
     GetScreenRect_517220(&r);
     if ((*(int*)&this->pad_5a[54]) == 0 || (*(int*)&this->pad_5a[54]) == 2)
         (*(int*)&this->pad_5a[74]) = 0x50;
-    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(1, 0);
+    (*(int (**)(int, int))(((char*)gRwEngineInstance) + 0x20))(1, 0);
     CRect b;
     b.left = -5.0f;
     b.top = r.bottom;

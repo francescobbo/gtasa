@@ -30,6 +30,7 @@
 #define DIRECTINPUT_VERSION 0x0800
 #include <d3d9.h>
 #include <dinput.h>
+#include "RwGlobals.h"
 extern const float g_flt_8a32dc; // 0x8a32dc
 
 class CUnk_5483f0_t6061d0 { // placeholder: layout of CUnk_605a20 (copy of 0x6061d0)
@@ -1861,8 +1862,8 @@ void LoadingScreen_54e240(const char* title, const char* text, const char*) {
 }
 
 typedef int (*RwRenderStateSet_54e)(int state, int value);
-extern char* gRwEngine_54e;            // 0xd23664
-#define RS_54E(st, v) (*(RwRenderStateSet_54e*)(gRwEngine_54e + 0x20))(st, v)
+extern RwGlobals* gRwEngine_54e;            // 0xd23664
+#define RS_54E(st, v) (*(RwRenderStateSet_54e*)(((char*)gRwEngine_54e) + 0x20))(st, v)
 void Func_73f080();  // 0x73f080
 void Func_734b80();  // 0x734b80
 void RenderSky();  // 0x72bc60
@@ -2280,7 +2281,7 @@ void Func_54e510();                         // 0x54e510
 void Func_54e5d0();                         // 0x54e5d0
 extern int g_bfc4d8_54ec;                   // 0xbfc4d8
 extern float g_bfc58c_54ec;                 // 0xbfc58c
-extern char* gRwEngineInstance_54ec;        // 0xd23664
+extern RwGlobals* gRwEngineInstance_54ec;        // 0xd23664
 // Game frame (dispatcher event 0x1a): frame limiter, timers and updates; with arg, the world update
 // and render (or the menu frame while the front end or a save load is up), then the 2d layers.
 // 0x54ecc0
@@ -2350,7 +2351,7 @@ void Func_54ecc0(int arg) {
     }
     if (g_c33994)
         gObj_c33938.Func_5900c0();
-    ((int (*)(int, int))*(void**)(gRwEngineInstance_54ec + 0x20))(1, 0); // render state 1 = 0
+    ((int (*)(int, int))(*(void **)&gRwEngineInstance_54ec->dOpenDevice.fpRenderStateSet))(1, 0); // render state 1 = 0
     Func_54e9a0();
     Func_599b80();
     Func_6cc9a0(0);
