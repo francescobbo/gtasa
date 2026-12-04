@@ -1,5 +1,33 @@
 # What we know about gta-sa.exe (and how we know it)
 
+## Collision audio layouts (2026-12-04)
+
+- `ReportObjectDestruction` at 0x4e545c follows model-info +0x14 to the
+  collision model, then +0x2c to its data. It tests signed 16-bit counts at
+  data +0/+2/+4 in order and reads the first sphere, box or triangle material
+  through data pointers +0x8/+0xc/+0x18 at offsets +0x10/+0x18/+0x6.
+- The collision sound table at 0x91da18 has 16-byte entries: sound range
+  endpoints at +0/+4, playback limit at +8, and hardness at +0xc. The old
+  0x91da20 table view was the same data biased by eight bytes.
+- `CColSphere::Set` at 0x41aa60 stores its centre at +0 and radius at +0xc;
+  its surface starts at +0x10. The corresponding records are 0x14-byte spheres,
+  0x1c-byte boxes and 8-byte triangles, with their materials at those offsets.
+
+## Audio operand and boundary corrections (2026-12-04)
+
+- Ped audio +0x90 starts at and eases down to the float at 0x91e7e8
+  (0.4000000059604645), not 0x91e7c0 (-100): loads at 0x4ed701 and
+  0x4ebd46 prove this. The other loop's +0x88 floor remains 0x91e7c0.
+- Script audio UpdateParameters uses float-rounded doubles: 0x8a1d10 is
+  `000000a09999b93f` (double(0.1f)), and 0x8a1fe8 is `000000e04d62503f`
+  (double(0.001f)), not double literals 0.1 and 0.001.
+- Train brake processing at 0x50c650 branches at 0x50c741 straight to
+  0x50c7be for nonzero vehicle status, bypassing initialization of the local
+  brake input. Preserve the uninitialized local as an original bug.
+- Ghidra falsely splits GetUserTrackDecoder: 0x4ff626 jumps to 0x4ff62c,
+  which shares the existing EBP frame and returns through 0x4ff674. The
+  function occupies 0x4ff610..0x4ff676; 0x4ff62c is not a separate function.
+
 ## Build
 
 - **Compiler:** MSVC 16.00.40219.01 (VS2010 SP1). Our `.obj` carries `@comp.id` `0x00ab9d1b`

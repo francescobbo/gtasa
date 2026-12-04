@@ -132,8 +132,13 @@ struct UserTrackExtension {
 extern const UserTrackExtension gUserTrackExtensions_93bea0[8] = {{{46, 111, 103, 103, 0, 0, 0, 0}, 1}, {{46, 109, 112, 51, 0, 0, 0, 0}, 4}, {{46, 119, 97, 118, 0, 0, 0, 0}, 2}, {{46, 119, 109, 97, 0, 0, 0, 0}, 3}, {{46, 119, 109, 118, 0, 0, 0, 0}, 3}, {{46, 97, 97, 99, 0, 0, 0, 0}, 4}, {{46, 109, 52, 97, 0, 0, 0, 0}, 4}, {{46, 109, 111, 118, 0, 0, 0, 0}, 4}}; // 0x93bea0
 
 void* Func_852ef2(unsigned int sz); // 0x852ef2
+// The original calls these two as CUserTracks members (thiscall, ecx = this, ignored by the callee: `ret 4`).
+struct UserTrackThisCalls {
+    char* ResolveShortcut(const char* path); // 0x4ff520
+    int GetDecoder(const char* path); // 0x4ff610
+};
 // 0x4ff520
-char* __stdcall ResolveUserTrackShortcut(const char* path) {
+char* UserTrackThisCalls::ResolveShortcut(const char* path) {
     IShellLinkA* link;
     if (FAILED(CoCreateInstance(gShellLinkClass_8d484c, 0, CLSCTX_INPROC_SERVER,
                                 __uuidof(IShellLinkA), (void**)&link)))
@@ -159,7 +164,7 @@ char* __stdcall ResolveUserTrackShortcut(const char* path) {
 }
 
 // 0x4ff610
-int __stdcall GetUserTrackDecoder(const char* path) {
+int UserTrackThisCalls::GetDecoder(const char* path) {
     path = strrchr(path, '.');
     if (!path)
         return 0;
@@ -484,11 +489,6 @@ void* operator_new_8535ae(unsigned size); // 0x8535ae (cdecl, 12-byte entries)
 // Write the packed path and index files in the same traversal order.
 // The original calls strlen/strcpy/strcat out of line (through their import slots).
 #pragma function(strlen, strcpy, strcat)
-// The original calls these two as CUserTracks members (thiscall, ecx = this, ignored by the callee).
-struct UserTrackThisCalls {
-    char* ResolveShortcut(const char* path); // 0x4ff520
-    int GetDecoder(const char* path); // 0x4ff610
-};
 // 0x4fffb0
 int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVector* entries, FILE* index, long* offset, int depth) {
     if (depth >= 15)

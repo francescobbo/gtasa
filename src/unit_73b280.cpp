@@ -145,7 +145,7 @@ void Func_73b7b0() {}
 // 0x73b7c0
 int Func_73b7c0(void* cam) { return 1; }
 
-extern float g_c0fd58; // 0xc0fd58
+extern float gTimeScale; // 0xc0fd58
 extern float g_cd4240; // 0xcd4240
 // 0x73b7d0
 int Func_73b7d0() { return 1; }
@@ -166,7 +166,7 @@ void Func_73b7e0(float s) {
 
 // 0x73b830
 void Func_73b830() {
-    g_c0fd58 = 1.0f;
+    gTimeScale = 1.0f;
     g_cd4240 = 0.0f;
 }
 

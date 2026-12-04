@@ -35,18 +35,18 @@ public:
     virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4e4ae0
     __declspec(noinline) unsigned short GetRandomCollisionSound(unsigned char kind); // 0x4e51d0
     void SetLastCollisionSound(unsigned char kind, short sound); // 0x4e5230
-    void Func_4e5940(CEntity*, CEntity*, unsigned char, unsigned char, float, void*); // 0x4e5940
-    char Func_4e50a0(CEntity*, CEntity*, unsigned char, unsigned char, int*); // 0x4e50a0
-    void Func_4e4d10(void*, void*, int, unsigned char, unsigned char, float, void*, bool); // 0x4e4d10
-    void Func_4e5c00(CEntity*, CEntity*, unsigned char, unsigned char, float, void*, bool); // 0x4e5c00
-    void Func_4e5250(CEntity*, CEntity*, unsigned char, unsigned char, void*, int); // 0x4e5250
+    void PlayOneShotCollisionSound(CEntity*, CEntity*, unsigned char, unsigned char, float, void*); // 0x4e5940
+    char GetCollisionSoundStatus(CEntity*, CEntity*, unsigned char, unsigned char, int*); // 0x4e50a0
+    void UpdateLoopingCollisionSound(CAESound*, CEntity*, CEntity*, unsigned char, unsigned char, float, void*, bool); // 0x4e4d10
+    void PlayLoopingCollisionSound(CEntity*, CEntity*, unsigned char, unsigned char, float, void*, bool); // 0x4e5c00
+    void AddCollisionSound(CEntity*, CEntity*, unsigned char, unsigned char, CAESound*, int); // 0x4e5250
 
     void ReportGlassCollisionEvent(int ev, CVector* pos, int time);   // 0x4e47b0 (events 0x7b..0x80)
     void ReportWaterSplashAtPosition(CVector pos, float vol);           // 0x4e48e0 (bank 0x27 slot 2: sfx 0x43, then 0x42)
     void Reset();                                 // 0x4e4a90 (0x513ea0: stop)
     void ReportObjectDestruction(CObject* o);                       // 0x4e52f0 (ret 4; 0x513030 passes an object on) a hit entity's surface sound
     void ReportWaterSplash(CEntity* e, float vol, char force); // 0x4e5600 (e: reads its +0x4c) bank 0x27 hit sounds (vol -100: from the move speed)
-    void Func_4e6030(unsigned char surface, CVector* pos, float angle); // 0x4e6030 a random sfx of the surface (bank slot 3)
+    void PlayBulletHitSound(unsigned char surface, CVector* pos, float angle); // 0x4e6030 a random sfx of the surface (bank slot 3)
     void ReportBulletHit(CEntity* e, unsigned char surface, CVector* pos, float angle); // 0x4e6660 (ret 0x10) vehicles by subtype
     void Service(); // 0x4e4a20  (from AEAudioHardware.cpp)
     void ReportCollision(CEntity* a, CEntity* b, unsigned char c, unsigned char d, void* e, void* f, float g, float h, bool i, bool j); // 0x4e6280
@@ -59,4 +59,4 @@ public:
     tCollisionSound m_CollisionSoundList[300]; // +0x208
 };
 typedef char CAECollisionAudioEntity_size_check[sizeof(CAECollisionAudioEntity) == 0x1978 || sizeof(void*) != 4 ? 1 : -1];
-float Func_4e4cd0(unsigned char surfaceClass); // 0x4e4cd0 sqrt(hardness / 100) * 20 (the 0x91da20 table)
+float GetCollisionSurfaceVolume(unsigned char surfaceClass); // 0x4e4cd0 log10(hardness / 100) * 20 (the 0x91da20 table)

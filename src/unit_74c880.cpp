@@ -138,12 +138,12 @@ bool CCamera::Func_74d2b0(CVector* c, float r) {
 }
 
 extern char g_ce94eb;   // 0xce94eb
-extern float g_c0fd58;  // 0xc0fd58
+extern float gTimeScale;  // 0xc0fd58
 // 0x74e180
 void Func_74e180() {
     if (g_ce94eb) {
         g_ce94eb = 0;
-        g_c0fd58 = 1.0f;
+        gTimeScale = 1.0f;
     }
 }
 
@@ -395,7 +395,7 @@ extern int gScreenW_74d;              // 0xca3db0
 extern int gScreenH;              // 0xca3db4
 extern unsigned gFrameCounter;    // 0xc0fd40
 extern unsigned gTimeMs_74d;          // 0xc0fd74
-extern float g_c0fd58;       // 0xc0fd58
+extern float gTimeScale;       // 0xc0fd58
 extern unsigned char gActiveCam;  // 0xbfc4a1
 extern char gCamField_bfc66c[];       // 0xbfc66c (+ cam * 0x238)
 extern char gCamField_bfc67c[];       // 0xbfc67c (+ cam * 0x238)
@@ -476,10 +476,10 @@ void RenderScreenEffects() {
         *(float*)(gCamField_bfc67c + gActiveCam * 0x238) = 0.0f;
         if (n > 0x14) {
             g_ce94eb = 0;
-            g_c0fd58 = 1.0f;
+            gTimeScale = 1.0f;
             return;
         }
-        g_c0fd58 = 0.0f;
+        gTimeScale = 0.0f;
         if (n < 10) {
             unsigned char a = (unsigned char)(__int64)((float)(unsigned)(0xff - n * 0xff / 10) * 0.65f);
             RS_74d(10, 2);

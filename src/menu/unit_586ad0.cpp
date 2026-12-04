@@ -264,7 +264,7 @@ extern unsigned char gMouseOld[0x14]; // 0xc007cc: previous mouse
 extern CAudioEngine gAudio_93c998_593;                          // 0x93c998
 extern char          gArr_c100d0[];  // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
 extern unsigned char gPlayerIndex;  // 0xc100bc: current player index
-extern float g_c0fd58; // 0xc0fd58
+extern float gTimeScale; // 0xc0fd58
 extern float gTimeStep; // 0xc0fd50
 extern float gTimeStepMin; // 0xc0fd48
 extern float gF_c0fd44; // 0xc0fd44

@@ -28,7 +28,7 @@ extern __int64 gCounterStart;     // 0xc0fd30, total counter ticks spent suspend
 extern bool    g_counterSuspendEnabled; // 0xc0fd38
 extern unsigned g_counterSuspendDepth;  // 0xc0fd3c
 
-extern float g_c0fd58; // 0xc0fd58
+extern float gTimeScale; // 0xc0fd58
 extern float gTimeStep; // 0xc0fd50
 extern float gTimeStepMin; // 0xc0fd48
 extern float gF_c0fd54; // 0xc0fd54
@@ -65,7 +65,7 @@ __int64 GetPerformanceCounter() {
 // or the fallback at one tick per ms.
 // 0x57a5b0
 void Func_57a5b0() {
-    g_c0fd58 = 1.0f;
+    gTimeScale = 1.0f;
     gB_c0fd3a = 0;
     gTimeStep = 1.0f;
     gCodePause = 0;
@@ -157,7 +157,7 @@ void StreamingDisableTimer() {
 
 // time scale below 1 (slow motion)
 // 0x57a8e0
-bool IsSlowMotionActive() { return g_c0fd58 < 1.0f; }
+bool IsSlowMotionActive() { return gTimeScale < 1.0f; }
 
 // 0x57a900
 void Func_57a900() { gUserPause = 1; }
@@ -180,7 +180,7 @@ void StreamingEnableTimer() {
     __int64 now = g_pfnReadCounter();
     float delta = (float)(unsigned __int64)(now - gCounterStart);
     if (!gB_c0fd3a && !gCodePause)
-        delta = g_c0fd58 * delta;
+        delta = gTimeScale * delta;
     gCounterStart = now;
     gTime2 = (int)(__int64)((double)delta / gCounterPerMs + (unsigned)gTime2);
     if (gB_c0fd3a || gCodePause)

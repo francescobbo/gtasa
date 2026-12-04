@@ -222,13 +222,12 @@ void CBike::RemoveRefsToVehicle(int contact) {
 }
 
 float* RwFrameGetLTM(void* frame); // 0x8251a0
-// the world position of bike node a0 (frames at +0x5a0) into the CVector at a1; a missing node is reported
+// The world position of bike node a0 (frames at +0x5a0) is written to out; a missing node is reported.
 // 0x6e40f0
-void CBike::GetComponentWorldPosition(int a0, int a1) {
+void CBike::GetComponentWorldPosition(int a0, CVector* out) {
     void* frame = *(void**)((char*)this + 0x5a0 + a0 * 4);
     if (frame) {
         float* ltm = RwFrameGetLTM(frame);
-        CVector* out = (CVector*)a1;
         out->x = ltm[12];
         out->y = ltm[13];
         out->z = ltm[14];

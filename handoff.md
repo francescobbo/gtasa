@@ -1,5 +1,76 @@
 # Handoff
 
+## 2026-12-04 Collision audio cleanup (uncommitted)
+
+- Named the surface-sound table and initializer copies; removed the overlapping
+  0x91da20 table alias. Collision slot, sound, physical-velocity and entity accesses
+  use shared fields. The continuing-sound callback now takes entity pointers, not
+  an integer carrying one. Collision-model data, sphere, box, triangle and surface
+  layouts replace the raw pointer chain in object destruction.
+- Collision unit: 10/19 matching before and after; no prior MATCH lost. Existing
+  nonmatches changed shape, notably 0x4e4ae0 84.8% -> 79.7% and 0x4e5250
+  9.8% -> 12.3%. The 32-bit data layouts have size/offset checks. 64-bit sanitizer
+  harnesses passed slot insertion/lookup/removal, scrape-speed calculations, and
+  sphere/box/triangle destruction selection with stubbed sound services.
+- Whole-tree match: 8941/14206, no prior MATCH lost. Focused relocations: 307
+  verified, 0 mismatches, 6 unknown; focused collision ABI/vtables: 0 fatal, alias
+  writes: 0. Global relocation scan retains 18 prior mismatches. Initial global
+  declaration/vtable scans encountered a transient compile failure in concurrent
+  src/unit_5a74b0.cpp work; retries and remaining global scans were started.
+  Logs, original source and harnesses: build/collision-cleanup/ and /tmp/collision-*.
+
+## 2026-12-04 Audio pointer storage (uncommitted)
+
+- User-track entry vectors and their allocator/copy helpers now carry typed pointers and
+  allocate by pointer width. The on-disk entry keeps its 12-byte layout on 64-bit hosts.
+  Ped audio's saved ped and the MP3 bank-slot buffer result are pointer-typed as well.
+- User-track unit retains all 41 prior matches; the already nonmatching directory scan
+  changes from 63.5% / 798 bytes to 61.2% / 810 bytes because typed entry locals replace
+  pointer-to-pointer aliasing. Focused 64-bit vector and scan-thread harnesses pass;
+  the latter stubs directory scanning. The original zero-length memmove with null source
+  in Reserve triggers UBSan; it is retained because guarding it loses a MATCH.
+- Whole-tree match: 8935/14206, no prior MATCH lost. Relocs: 18 existing mismatches;
+  no mismatch in the changed matching vector helpers or the ped/bank accessors. Existing
+  user-track loader allocator and scan-thread unwind-handler findings remain. Focused
+  ABI: 0 fatal / 1 existing ped callback frame warning; focused alias: 0 WRITE.
+  Global declcheck stopped on missing DraftCall declarations in concurrent camera work
+  (src/unit_516ff4.cpp). Further global audits were started in /tmp/audio-storage-final-*.
+- Harnesses, focused audit logs and before snapshots: build/track-pointer-cleanup/.
+
+## 2026-12-04 Reviewer Audio operand fixes
+
+- Corrected ped audio field_90 initialization/downward floor to g_91e7e8;
+  removed the duplicate local multi-declarator extern (shared declarations exist).
+- Script fades explicitly widen 0.1f / 0.001f to double; binary values at
+  0x8a1d10 and 0x8a1fe8 confirm the rounding. Train brake input is intentionally
+  uninitialized for nonzero vehicle status, preserving the original bug.
+- Removed unused Func_4ff62c body/annotation: 0x4ff626 jumps into that block,
+  sharing GetUserTrackDecoder's EBP frame. GetUserTrackDecoder remains MATCH.
+- Executable rebuild passed. Logs:
+  `build/audio-ownership-review/reviewer-{build,match,relocs,declcheck}.log`.
+- Final rerun logs use `reviewer-*-final.log` after concurrent workspace updates
+  overwrote the first source edits. Requested corrections were reapplied and
+  verified in source and compiled operands. Snapshot: 8905/14205 matches,
+  GetUserTrackDecoder still MATCH, five unrelated declaration findings, 15
+  unrelated relocation operand mismatches. Concurrent edits changed matches at
+  0x4f60e0, 0x4ff470 and 0x4ffa40; those bodies were not edited for this review.
+
+## 2026-12-04 Bike input handling-pointer crash
+
+- Replaced the remaining scaled `CBike*` offset accesses in ProcessControlInputs
+  (0x6ecef0) and ProcessAI (0x6eb3b0) with shared fields: move speed +0x44,
+  handling +0x384, type/status +0x36, wheel rotations +0x750. The input crash
+  was the steering read at handling +0xa0 through a wrongly addressed pointer.
+  Constructor offset accesses use a char pointer and were left unchanged.
+- Build passed. Standard autokeys runtime passed the crash, presenting 610
+  frames by 30971 ms before a name-only missing constructor:
+  `??0CTaskSimpleDie@@QAE@HHMM@Z`, called from CTaskComplexDie::CreateFirstSubTask.
+  CJ/object visibility remains unverified. Logs:
+  `build/audio-ownership-review/bike-input-{build,runtime,match,relocs,declcheck}.log`.
+- Full match: 8906/14206, no prior matches lost (concurrent Audio work changes
+  totals). Declaration audit retains five findings. Relocations report 13 Audio
+  operand mismatches in the concurrent tree; none concern the two bike functions.
+
 ## 2026-12-04 Bike suspension frame crash
 
 - Fixed `CBike::SetupSuspensionLines` (0x6e7210): `BIKE_AT` added byte offsets

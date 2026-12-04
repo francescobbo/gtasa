@@ -31,12 +31,18 @@ extern float gListenerRearOffset; // 0x91c34c
 extern float gAudioDistanceAttenuationTable[]; // 0x91c350
 extern char gAudioZoneReverbTable[]; // 0x91d750
 extern float gCollisionAudioInitScaleBase; // 0x91d97c
-extern float g_91da0c; // 0x91da0c
-extern char gTable_91da18[]; // 0x91da18
-extern int gCollisionTable_91da20[][4]; // 0x91da20
-extern float g_91e654; // 0x91e654
+extern float gCollisionUnitHeaderScaleBase; // 0x91da0c
+struct tCollisionSurfaceSound {
+    int FirstSound; // +0x0
+    int LastSound; // +0x4
+    int MaxPlayTime; // +0x8
+    int Hardness; // +0xc
+};
+typedef char tCollisionSurfaceSound_size_check[sizeof(tCollisionSurfaceSound) == 0x10 ? 1 : -1];
+extern tCollisionSurfaceSound gCollisionSurfaceSounds[]; // 0x91da18
+extern float gCollisionUnitSecondHeaderScaleBase; // 0x91e654
 extern unsigned short gCutsceneTracks_91e65c[]; // 0x91e65c
-extern float g_91e684; // 0x91e684
+extern float gCollisionUnitThirdHeaderScaleBase; // 0x91e684
 extern int g_91e6c0; // 0x91e6c0
 extern float gExplosionSpeeds_91e734[3]; // 0x91e734
 extern float gFireSpeeds_91e740[5]; // 0x91e740

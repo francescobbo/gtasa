@@ -22,7 +22,7 @@ extern char g_9e0c38; // 0x9e0c38
 extern char g_9e0cb4; // 0x9e0cb4
 void Func_75cb70(); // 0x75cb70
 class CUnk_422467;
-extern float g_c0fd58; // 0xc0fd58
+extern float gTimeScale; // 0xc0fd58
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle); // 0x423650
@@ -317,7 +317,7 @@ void CUnk_422467::Func_43a7a0(float a0) { field_c = a0; }
 void CUnk_422467_2::Func_43a7b0(float a0, float a1, float a2) { field_30 = a0 + field_30; field_34 = field_34 + a1; field_38 = field_38 + a2; }
 
 // 0x43a7f0
-void Func_43a7f0(float a0) { g_c0fd58 = a0; }
+void Func_43a7f0(float a0) { gTimeScale = a0; }
 
 extern char g_9e0c58[0x5c]; // 0x9e0c58
 // 0x43a800
@@ -332,7 +332,7 @@ int CUnk_43a810::Func_43a810() { return field_480; }
 void Func_43a850() {
     memset(g_9e0c58, 0, sizeof g_9e0c58);
     Func_75cb70();
-    g_c0fd58 = 1.0f;
+    gTimeScale = 1.0f;
     g_9e0c38 = 0;
     g_9e0cb4 = 0;
 }

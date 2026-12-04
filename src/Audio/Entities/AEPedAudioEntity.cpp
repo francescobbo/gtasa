@@ -431,7 +431,7 @@ void CAEPedAudioEntity::Func_4ecaa0(int ev, int e, int surf, float vol, int time
         sfx2 = -1;
         switch (ev) {
         case 0x3d: case 0x3e: case 0x3f:
-            add1 = Func_4e4cd0((unsigned char)surf);
+            add1 = GetCollisionSurfaceVolume((unsigned char)surf);
             AudioEngine.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
             break;
         case 0x40: case 0x44:
@@ -439,7 +439,7 @@ void CAEPedAudioEntity::Func_4ecaa0(int ev, int e, int surf, float vol, int time
             return;
         case 0x41: case 0x42: case 0x43:
             sfx1 = 58;
-            add1 = Func_4e4cd0((unsigned char)surf);
+            add1 = GetCollisionSurfaceVolume((unsigned char)surf);
             AudioEngine.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
             goto play1;
         }

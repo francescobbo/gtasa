@@ -764,7 +764,7 @@ extern unsigned char g_bfd4bc;         // 0xbfd4bc
 CPad* GetPad(int i);                   // 0x550530
 extern char g_9e0cb4;                  // 0x9e0cb4
 extern unsigned g_c0fd74;              // 0xc0fd74
-extern float g_c0fd58;                 // 0xc0fd58
+extern float gTimeScale;                 // 0xc0fd58
 extern float g_c0fd50;                 // 0xc0fd50
 extern float gTimeStep_c0fd4c;         // 0xc0fd4c
 extern unsigned gFrameCounter;         // 0xc0fd40
@@ -840,7 +840,7 @@ void CUnk_5ed5f0::Func_5ed5f0() {
     field_8e = GetPad(0)->field_10a;
     field_90 = g_9e0cb4 != 0;
     field_94 = g_c0fd74;
-    field_98 = g_c0fd58;
+    field_98 = gTimeScale;
     field_9c = g_c0fd50;
     field_a0 = gTimeStep_c0fd4c;
     field_a4 = gFrameCounter;
@@ -899,7 +899,7 @@ void CUnk_5ed5f0::Func_5ed920(int* version) {
         g_bfd4cc = 1;
         g_c0fd74 = 1;
     }
-    g_c0fd58 = field_98;
+    gTimeScale = field_98;
     g_c0fd50 = field_9c;
     gTimeStep_c0fd4c = field_a0;
     gFrameCounter = field_a4;
