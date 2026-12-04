@@ -4017,8 +4017,8 @@ extern unsigned char g_93ea10_536;  // 0x93ea10
 static float* EntPos_536(char* e) { // the entity's matrix position, else its placement
     return *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
 }
-#define AC_536(o) ((char*)this_ + B(0x59) * 0x238 + (o))              /* active sub-camera, camera-relative offset */
-#define OC_536(o) ((char*)this_ + ((B(0x59) + 1) % 2) * 0x238 + (o))  /* the other sub-camera */
+#define AC_536(o) ((char*)this_ + this_->field_59 * 0x238 + (o))              /* active sub-camera, camera-relative offset */
+#define OC_536(o) ((char*)this_ + ((this_->field_59 + 1) % 2) * 0x238 + (o))  /* the other sub-camera */
 #define ZABS_536(i) (((short*)zone)[i] < 0 ? -((short*)zone)[i] : ((short*)zone)[i]) /* the zone's extents, re-read at each use */
 #define TGT_536 (*(char**)((char*)this_ + 0x958))
 #define PLAYERPED_536 (gPlayers_c100d0_536[gCurrentPlayer_c100bc_536].ped)
