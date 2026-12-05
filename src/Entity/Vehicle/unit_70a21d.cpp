@@ -16,6 +16,8 @@
 #include <math.h>
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
+#include "AESound.h"
+#include "AEAudioEntity.h"
 
 // Unit 0x70a21d-0x70ad60 (no RTTI; end: low objmap boundary): car transmission.
 
@@ -233,6 +235,8 @@ void CVehicleLighting_70a::UpdateFromWheels() {
 extern RwGlobals* gRwEngineInstance;  // 0xd23664
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 void RestoreVehicleMaterials(void*);  // 0x4d2780
+// kept: 0x6d0b80 is CAutomobile::Func_6d0b80(CAutomobile*) (a different parameter type); the call passes a
+// model info pointer, and a typed cast would hide that conflict.
 struct CAutomobileRendering_70ac {
     void RestoreRemap(void* model); // 0x6d0b80
 };
@@ -331,18 +335,6 @@ unsigned int Func_70a810(int param_1) {
     return *(unsigned int*)(&gIndexedDraft_cb9470 + param_1 * 0x94) >> 2 & 0xffffff01;
 }
 
-class CEhBulkCall_4fb500 {
-public:
-    void Call(); // 0x4fb500
-};
-class CEhBulkCall_4fefa0 {
-public:
-    void Call(); // 0x4fefa0
-};
-class CEhBulkCall_507550 {
-public:
-    void Call(); // 0x507550
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8a3170[]; // 0x8a3170
 extern void* gDraftVtable_8ad618[]; // 0x8ad618
@@ -359,11 +351,11 @@ void CEhBulkView_70a21d::Func_70a840() {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8ad618;
         if ((char)param_1[0x29] != '\0') {
-            ((CEhBulkCall_507550*)((intptr_t)param_1))->Call();
+            ((CAEVehicleAudioEntity*)param_1)->Terminate();
         }
-        ((CEhBulkCall_4fefa0*)(param_1 + 0x61))->Call();
+        ((CAETwinLoopSoundEntity*)(param_1 + 0x61))->~CAETwinLoopSoundEntity();
         *param_1 = (uintptr_t)gDraftVtable_8a3170;
-        ((CEhBulkCall_4fb500*)((intptr_t)(param_1 + 2)))->Call();
+        ((CAESound*)(param_1 + 2))->~CAESound();
         return;
     } catch (...) {
         gta_missing_at(0x898966, "unwritten exception cleanup for 0x70a840");

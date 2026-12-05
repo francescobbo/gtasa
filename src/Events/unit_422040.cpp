@@ -48,13 +48,11 @@ CEvent* CEventAcquaintancePedHate::CloneEditable() { return new CEventAcquaintan
 // 0x4221c0
 int CEventAcquaintancePedHate::GetEventPriority() { return 26; }
 
+// Kept: 0x4b7090 is the abstract CEventAcquaintancePed ctor (no placement new possible); the
+// concrete derived ctor changes the bytes of CVtBulkView_422040::Func_422040.
 class CVtBulkCall_4b7090 {
 public:
     unsigned int* Call(int); // 0x4b7090
-};
-class CVtBulkCall_4b7100 {
-public:
-    void Call(); // 0x4b7100
 };
 extern void* gDraftVtable_8a2194[]; // 0x8a2194
 void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
@@ -78,7 +76,7 @@ unsigned int* CVtBulkView_422040::Func_422040(unsigned int param_2) {
 unsigned int* CVtBulkView_422040::Func_422190(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8a2194;
-    ((CVtBulkCall_4b7100*)(param_1))->Call();
+    ((CEventAcquaintancePed*)param_1)->CEventAcquaintancePed::~CEventAcquaintancePed(); // 0x4b7100
     if ((param_2 & 1) != 0) {
         VtBulkCall_4bd3e0((int)((intptr_t)param_1));
     }

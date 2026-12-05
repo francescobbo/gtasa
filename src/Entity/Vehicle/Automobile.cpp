@@ -14,6 +14,16 @@
 #include "EventGroup.h"
 #include "Camera.h"
 #include "Pad.h"
+#include "DamageMgr.h"
+#include "Panel.h"
+#include "Fx.h"
+#include "DamageCalc.h"
+#include "FxManager.h"
+#include "ModelInfo.h"
+#include "AEAudioEntity.h"
+#include "Transmission.h"
+#include "Buoyancy.h"
+#include "ColPoint.h"
 #include "Door.h"
 #include "Object.h"
 #include "Pool.h"
@@ -50,68 +60,37 @@ extern CBaseModelInfo* gModelInfos[];   // 0xb12818
 extern char gHandling_caca24[][0xe0];   // 0xcaca24 handling records (+0xcc model flags, +0xd0 handling flags)
 extern CHandlingMgr gHandlingMgr;       // 0xcaca10
 void* GetFirstObject(void* frame);      // 0x761730
-struct CDamageMgr_6df {
-    void Func_6f5490(int wheel, char status);                               // 0x6f5490
-    void Reset();                                                           // 0x6f53d0
-    void Func_6f54c0(int a0, char a1);                                      // 0x6f54c0
-    int Func_6f54b0(int wheel);                                             // 0x6f54b0
-    int Func_6f5420(int wheel);                                             // 0x6f5420 wheel state
-    unsigned Func_6f5470(int part);                                         // 0x6f5470 part state
-    void Func_6f57d0(CAutomobile* v, int component, float imp, float mult); // 0x6f57d0
-    void Func_6f55a0(int state);                                            // 0x6f55a0 engine state (capped at 250)
-    int Func_6f55c0();                                                      // 0x6f55c0 engine state
-};
-struct CPanel_6df {
-    void Func_6f6470(int a0, int a1, float a2); // 0x6f6470
-};
-struct CVehModel_6df {
-    void Func_4d2800(char* a, char* b, char* c, char* d, int e); // 0x4d2800 colours
-};
-struct CVehAudio_6df {
-    void Func_503200(void* veh);         // 0x503200
-    void Service();                      // 0x50de40
-    short Func_5008f0();                 // 0x5008f0
-    void AddAudioEvent(int ev, float a); // 0x501ec0
-    void Dtor_507550();                  // 0x507550
-};
-struct CFx_6df {
-    void Kill(); // 0x4b1a10
-};
 struct CVehView_6ce140 {
     void Func_6ce140(); // 0x6ce140 (unit_6ce0a7.cpp)
 };
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 vehicle pool delete
 
 // --- ProcessControl (0x6dfe40) and its callees ---
-extern float gTimeStep;                                                                                                                                // 0xc0fd50
-extern char gCheat_9e0cb3;                                                                                                                             // 0x9e0cb3
-extern char gCheat_9e0c8d;                                                                                                                             // 0x9e0c8d
-extern char gCheat;                                                                                                                                    // 0x9e0c74
-extern char gCheat_9e0c7a;                                                                                                                             // 0x9e0c7a
-extern char bForceProcessControl;                                                                                                                      // 0xc100b6
-extern unsigned gFrameCounter;                                                                                                                         // 0xc0fd40
-extern unsigned gTimeInMs_6df;                                                                                                                         // 0xc0fd74
-extern float g_ca8084;                                                                                                                                 // 0xca8084 (dynamically initialised at the end of this file)
-extern float g_94a538;                                                                                                                                 // 0x94a538
-extern float g_94a53c;                                                                                                                                 // 0x94a53c
-extern float g_94a540;                                                                                                                                 // 0x94a540
-extern float g_94b9d8;                                                                                                                                 // 0x94b9d8
-extern float g_94b9dc;                                                                                                                                 // 0x94b9dc
-extern float g_94b9e0;                                                                                                                                 // 0x94b9e0
-extern float g_94b9e4;                                                                                                                                 // 0x94b9e4
-extern float g_8add80;                                                                                                                                 // 0x8add80 0.04f + 1 ulp
-extern float g_8adaf8;                                                                                                                                 // 0x8adaf8 0.01f + 1 ulp
-extern float gBikeRestTurnEpsilon_8bc664;                                                                                                              // 0x8bc664 0.0009f + 1 ulp
-extern float g_d0d090;                                                                                                                                 // 0xd0d090
-extern float gVehVals[][10];                                                                                                                           // 0xcb9248 (+0x28 per entry, indexed by the byte at vehicle +0x48b)
-extern CPlaceable gCamera;                                                                                                                             // 0xbfc448 the camera (position only)
-extern unsigned char gActiveCam;                                                                                                                       // 0xbfc4a1
-extern char gCams[];                                                                                                                                   // 0xbfc5c8 (+0x238 per cam, word: mode)
-extern CSurfaceInfos gSurfaceInfos;                                                                                                                    // 0xc0c750
-struct CTransmission_6df {                                                                                                                             // handling +0x2c
-    void Func_70a320(float speed, unsigned char& gear);                                                                                                // 0x70a320 (CalcGear)
-    float Func_70a3d0(float* gas, unsigned char* gear, float* gearTimer, float* speed, float* c, float* d, unsigned char wheels, unsigned char state); // 0x70a3d0
-};
+extern float gTimeStep;                                          // 0xc0fd50
+extern char gCheat_9e0cb3;                                       // 0x9e0cb3
+extern char gCheat_9e0c8d;                                       // 0x9e0c8d
+extern char gCheat;                                              // 0x9e0c74
+extern char gCheat_9e0c7a;                                       // 0x9e0c7a
+extern char bForceProcessControl;                                // 0xc100b6
+extern unsigned gFrameCounter;                                   // 0xc0fd40
+extern unsigned gTimeInMs_6df;                                   // 0xc0fd74
+extern float g_ca8084;                                           // 0xca8084 (dynamically initialised at the end of this file)
+extern float g_94a538;                                           // 0x94a538
+extern float g_94a53c;                                           // 0x94a53c
+extern float g_94a540;                                           // 0x94a540
+extern float g_94b9d8;                                           // 0x94b9d8
+extern float g_94b9dc;                                           // 0x94b9dc
+extern float g_94b9e0;                                           // 0x94b9e0
+extern float g_94b9e4;                                           // 0x94b9e4
+extern float g_8add80;                                           // 0x8add80 0.04f + 1 ulp
+extern float g_8adaf8;                                           // 0x8adaf8 0.01f + 1 ulp
+extern float gBikeRestTurnEpsilon_8bc664;                        // 0x8bc664 0.0009f + 1 ulp
+extern float g_d0d090;                                           // 0xd0d090
+extern float gVehVals[][10];                                     // 0xcb9248 (+0x28 per entry, indexed by the byte at vehicle +0x48b)
+extern CPlaceable gCamera;                                       // 0xbfc448 the camera (position only)
+extern unsigned char gActiveCam;                                 // 0xbfc4a1
+extern char gCams[];                                             // 0xbfc5c8 (+0x238 per cam, word: mode)
+extern CSurfaceInfos gSurfaceInfos;                              // 0xc0c750
 CPad* GetPad(int i);                                             // 0x550530
 void* FindPlayerVehicle_560da0(int i, bool b);                   // 0x560da0
 CEntity* FindPlayerPed(int i);                                   // 0x560ee0
@@ -152,51 +131,22 @@ void UpdateSimpleBikeAI(CVehicle* v);                          // 0x41ea40
 void DriveBikeAI(CVehicle* v);                                 // 0x43a050
 void Func_431b80(CVehicle* v);                                 // 0x431b80
 void MoveSimpleBike(CVehicle* v);                              // 0x438c50
-struct CVehOther_6e2 {
-    float Func_70b200(int type, CVector* a, CVector* b, float c); // 0x70b200
-    void Func_775260();                                           // 0x775260
-    int Func_5005e0();                                            // 0x5005e0
+struct CVehOther_6e2 {                                         // left as a copy: 0x775260 is declared on no real class
+    void Func_775260();                                        // 0x775260
 };
 
 extern char gPlayers[]; // 0xc100d0 (+0x190 per player: the ped)
 // --- slot 22 (0x6db560): collision with another entity ---
-struct CColPoint_6db {
-    char data[0x2c];
-    CColPoint_6db* Assign(CColPoint_6db* o); // 0x41aa00 (operator=)
-};
-extern CColPoint_6db gWheelColPoints_6db[4]; // 0xca8088 the suspension lines' col points
-extern float g_ca82a4;                       // 0xca82a4
-struct CSimpleTransform_6db {
-    void UpdateMatrix(void* m); // 0x5600f0
-};
+extern CColPoint gWheelColPoints_6db[4];                                                                                        // 0xca8088 the suspension lines' col points
+extern float g_ca82a4;                                                                                                          // 0xca82a4
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* lineCps, float* ratios, bool c); // 0x417140
 extern unsigned short g_94a3f4;                                                                                                 // 0x94a3f4 tow arm: fully up
 extern unsigned short g_94a3f8;                                                                                                 // 0x94a3f8 tow arm: lowest while towing
 void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                                bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 // --- effects ---
-struct CFxPrtMult_6d4 {
-    CFxPrtMult_6d4* Init(float r, float g, float b, float a, float size, float x, float life); // 0x4b2990
-    char d[0x1c];
-};
-struct CFxSystem_6d4 {
-    void AddParticle(CVector* p, CVector* vel, float t, CFxPrtMult_6d4* mult, float a, float b, float c, int d); // 0x4b1a90
-};
-extern CFxSystem_6d4* gFxSmoke; // 0xb12600 (a particle system)
-struct CFx_6d4 {
-    void AddSparks(CVector* pos, CVector* dir, float size, int n, CVector across, int a, float b, float c); // 0x4a5630
-    void Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n);                                 // 0x4a5de0 debris in the car's colour
-};
-extern CFx_6d4 gFx;            // 0xb125e0
-extern unsigned gCarColours[]; // 0xbc5bc0 (rgba by colour index)
-struct CFxMgr_6d5 {
-    CFx_6df* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3); // 0x4b1200
-};
-extern CFxMgr_6d5 gFxManager; // 0xb12650
-struct CFxPlay_6d5 {
-    void Play();                  // 0x4b1910
-    void SetVelocity(CVector* v); // 0x4b1dc0
-};
+extern CFxSystem* gFxSmoke;        // 0xb12600 (a particle system)
+extern unsigned gCarColours[];     // 0xbc5bc0 (rgba by colour index)
 struct CEvOnFire_6d5 {             // CEventVehicleOnFire as raw storage
     void Ctor_4b89d0(CVehicle* v); // 0x4b89d0
     ~CEvOnFire_6d5();              // 0x4b8a80
@@ -212,40 +162,20 @@ struct CVehWheel_6d2 { // CVehicle member
                      float brake, float adhesion, int wheel, float* wheelSpeed, int* state, int damaged); // 0x710d00 one wheel
 };
 // --- 0x6d6d70: buoyancy ---
-float Func_578de0(); // 0x578de0
-float Func_578df0(); // 0x578df0
-float Func_578e00(); // 0x578e00
-struct CBuoyancy_6d6 {
-    bool Func_6f8240(CEntity* e, float f, CVector* point, CVector* force); // 0x6f8240
-};
-extern CBuoyancy_6d6 gBuoyancy;                                              // 0xcac938
-CVector* DivideVector(CVector* out, CVector* v, float f);                    // 0x4102e0 out = v / f
-struct CDmgCalc_6d6 {                                                        // CPedDamageResponseCalculator as raw storage
-    void Ctor_4b4bf0(CEntity* by, float dmg, int weapon, int piece, char b); // 0x4b4bf0
-    void Compute_4bdb30(CPed* p, void* response, bool b);                    // 0x4bdb30
-    void Dtor_4b4c20();                                                      // 0x4b4c20
-    char data[0x24];
-};
-struct CEvDamage_6d6 {                                                                             // CEventDamage as raw storage (+0x38 the response, +0x42 a flag)
-    void Ctor_4b5070(CEntity* by, unsigned time, int weapon, int piece, char dir, bool a, bool b); // 0x4b5070
-    bool AffectsPed_4bb140(CPed* p);                                                               // 0x4bb140
-    void Dtor_4b5190();                                                                            // 0x4b5190
-    char data[0x48];
-};
+float Func_578de0();                                                                                                              // 0x578de0
+float Func_578df0();                                                                                                              // 0x578df0
+float Func_578e00();                                                                                                              // 0x578e00
+extern CBuoyancy gBuoyancy;                                                                                                       // 0xcac938
+CVector* DivideVector(CVector* out, CVector* v, float f);                                                                         // 0x4102e0 out = v / f
 struct CEvInWater_6d6 {                                                                                                           // the event of 0x4b7600 as raw storage
     void Ctor_4b7600(CEntity* by, CVector* speed, CVector* dir, float a, float b, int weapon, int c, int d, int e, int f, int g); // 0x4b7600
     void Dtor_4b7760();                                                                                                           // 0x4b7760
     char data[0x60];
 };
 // --- slot 70 (0x6de250): suspension springs ---
-extern char g_abaa48;                                                                                                           // 0xabaa48
-extern float g_94a428;                                                                                                          // 0x94a428
-CVector* CrossProduct_6de(CVector* out, const CVector* a, const CVector* b);                                                    // 0x5b3220
-struct CPhysSpring_6de {                                                                                                        // CPhysical members (unit 0x5531f0)
-    void ApplySpringForce(float force, CVector* dir, CVector* point, float ratio, float bias, float* out);                      // 0x554ba0 spring collision
-    void ApplySpringCollision(float force, CVector* dir, CVector* point, float ratio, float bias, CVector* normal, float* out); // 0x554c70 (with the contact normal)
-    void ApplySpringDamping(float damping, float spring, CVector* dir, CVector* point, CVector* speed);                         // 0x554da0 spring dampening
-};
+extern char g_abaa48;                                                        // 0xabaa48
+extern float g_94a428;                                                       // 0x94a428
+CVector* CrossProduct_6de(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 // --- slot 56 (0x6d5600): collision damage ---
 extern char gCheat_9e0c8c;                                                                              // 0x9e0c8c
 extern int gCurrArea;                                                                                   // 0xbffbe4
@@ -259,15 +189,9 @@ bool ApplyBikeImpact(CAutomobile* v, float imp, int piece, CEntity* by, CVector*
 float Func_56f8c0();                                                                                    // 0x56f8c0
 extern CSpeech g_c97e88;                                                                                // 0xc97e88
 
-struct CDamageMgr2_6cf {
-    int Func_6f5530(int door); // 0x6f5530 (read as an int here)
-};
 int Func_4d1e90(int a0, int a1);                                       // 0x4d1e90
 int Func_4d1eb0(int a0, int a1);                                       // 0x4d1eb0
 void RwFrameForAllObjects(void* frame, int (*cb)(int, int), int data); // 0x825a10
-struct CDamageMgr_6cf {
-    unsigned char Func_6f5530(int door); // 0x6f5530 door status (4: missing)
-};
 
 CMatrix* RwFrameGetLTM(void* frame); // 0x8251a0
 // 0x6cfd20
@@ -330,7 +254,7 @@ bool CAutomobile::IsDoorFullyOpen(int door) {
 bool CAutomobile::IsDoorClosed(int a0) { return ((CDoor_6cf*)((char*)this + 0x5b8))[a0].Func_6f6300() ? true : false; }
 
 // 0x6cff20
-bool CAutomobile::IsDoorMissing(int a0) { return ((CDamageMgr_6cf*)((char*)this + 0x5a0))->Func_6f5530(a0) == 4 ? true : false; }
+bool CAutomobile::IsDoorMissing(int a0) { return (unsigned char)((CDamageManager*)((char*)this + 0x5a0))->Func_6f5530(a0) == 4 ? true : false; }
 
 // 0x6cff40
 bool CAutomobile::IsOpenTopCar() {
@@ -393,9 +317,6 @@ typedef int (*RSGet_6d0)(int, void*);
 extern char gCheat_9e0c73;                            // 0x9e0c73 (only the wheels drawn)
 void* RwMatrixTranslate(void* m, CVector* t, int op); // 0x826c70
 void* RwFrameUpdateObjects(void* frame);              // 0x825120
-struct CVehShadow_6d0 {
-    void Func_71b1b0(int a0, CMatrix* m, char a2); // 0x71b1b0
-};
 // RpAtomicRender of the frame's first atomic (the macro evaluates its argument twice)
 #define RENDER_FIRST_6d0(frame) (*(void* (**)(void*))((char*)GetFirstObject(frame) + 0x48))(GetFirstObject(frame))
 
@@ -475,9 +396,9 @@ void CAutomobile::Render() {
     unsigned short id = m_modelIndex;
     if (id != 0x1b9 && id != 0xfffe && id != 0x1b0 && !((*(unsigned char*)&this->m_nVehicleLowerFlags) & 0x80) && Func_70b040() != 3) {
         if ((*(unsigned char*)&this->pad_580[4]) & 1)
-            ((CVehShadow_6d0*)this)->Func_71b1b0(0, m_matrix, 1);
+            ((CBike*)this)->RenderLights(0, m_matrix, 1);
         if ((*(unsigned char*)&this->pad_580[4]) & 2)
-            ((CVehShadow_6d0*)this)->Func_71b1b0(0, m_matrix, 0);
+            ((CBike*)this)->RenderLights(0, m_matrix, 0);
     }
 }
 
@@ -518,7 +439,7 @@ void CAutomobile::RemoveRefsToVehicle(int a0) {
 
 // 0x6d12b0
 void CAutomobile::Func_6d12b0(int wheel) {
-    ((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f5490(wheel, 0);
+    ((CDamageManager*)((char*)this + 0x5a0))->SetWheelStatus(wheel, 0);
 }
 
 // 0x6d14b0
@@ -643,11 +564,11 @@ void CAutomobile::Func_6d17f0() {
 // 0x6d1be0
 void CAutomobile::Func_6d1be0() {
     if (m_exhaustNitroFxSystem[0]) {
-        m_exhaustNitroFxSystem[0]->Kill();
+        ((CFxSystem*)m_exhaustNitroFxSystem[0])->Kill();
         m_exhaustNitroFxSystem[0] = 0;
     }
     if (m_exhaustNitroFxSystem[1]) {
-        m_exhaustNitroFxSystem[1]->Kill();
+        ((CFxSystem*)m_exhaustNitroFxSystem[1])->Kill();
         m_exhaustNitroFxSystem[1] = 0;
         return;
     }
@@ -708,11 +629,11 @@ void CAutomobile::Func_6d1c20(int a0) {
     }
 killFx:
     if (this->m_exhaustNitroFxSystem[0]) {
-        this->m_exhaustNitroFxSystem[0]->Kill();
+        ((CFxSystem*)this->m_exhaustNitroFxSystem[0])->Kill();
         this->m_exhaustNitroFxSystem[0] = 0;
     }
     if (this->m_exhaustNitroFxSystem[1]) {
-        this->m_exhaustNitroFxSystem[1]->Kill();
+        ((CFxSystem*)this->m_exhaustNitroFxSystem[1])->Kill();
         this->m_exhaustNitroFxSystem[1] = 0;
     }
 }
@@ -781,8 +702,8 @@ int CAutomobile::Func_6d2200(int a0, int a1, int a2) { return a2; }
 extern float g_8a33e8; // 0x8a33e8
 // 0x6d2210
 void CAutomobile::Func_6d2210() {
-    CDamageMgr_6df* damage = (CDamageMgr_6df*)((char*)this + 0x5a0);
-    switch (((CDamageMgr2_6cf*)damage)->Func_6f5530(1)) {
+    CDamageManager* damage = (CDamageManager*)((char*)this + 0x5a0);
+    switch (((CDamageManager*)damage)->Func_6f5530(1)) {
         case 0:
             damage->Func_6f54c0(1, 1);
             // Fall through to advance the door state again.
@@ -807,10 +728,10 @@ void CAutomobile::DoBurstAndSoftGroundRatios() {
     for (int i = 0; i < 4; i++) {
         float* comp = &AF(float, 0x7d4 + 4 * i);
         float len1 = AF(float, 0x888 + 4 * i);
-        CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
-        if (dm->Func_6f54b0(i) == 2) {
+        CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
+        if (dm->GetWheelStatus(i) == 2) {
             *comp = 1.0f;
-        } else if (dm->Func_6f54b0(i) == 1) {
+        } else if (dm->GetWheelStatus(i) == 1) {
             float r = (rand() & 0xffff) * 3.0517578125e-05;
             if ((int)(r * ((unsigned short)(speed * 40.0) + 98)) < 100) {
                 *comp = (AF(float, 0x888 + 4 * i) - AF(float, 0x878 + 4 * i)) * 0.25 / AF(float, 0x888 + 4 * i) + *comp;
@@ -966,8 +887,8 @@ void CAutomobile::Func_6d2c90(int w1, int w2, float steer, CVector* speeds, CVec
             if (!(AF(float, 0x7f4 + 4 * w) > 0.0))
                 continue;
             float thrust = driven ? accel : 0.0f;
-            CColPoint_6db* cp = &AF(CColPoint_6db, 0x724 + 0x2c * w);
-            CVector* n = (CVector*)(cp->data + 0x10);
+            CColPoint* cp = &AF(CColPoint, 0x724 + 0x2c * w);
+            CVector* n = &cp->normal;
             CVector fwd = m_matrix->up;
             float d = DotProduct(fwd, *n);
             fwd -= d * *n;
@@ -980,10 +901,10 @@ void CAutomobile::Func_6d2c90(int w1, int w2, float steer, CVector* speeds, CVec
                 right = sn * fwd + cs * right;
                 fwd = nf;
             }
-            cp->data[0x20] = 0x3c;
+            cp->surfaceA = 0x3c;
             float adh = gSurfaceInfos.GetAdhesiveLimit(cp) * traction;
             if (!(m_typeStatus & 0xf8)) {
-                unsigned char sb = cp->data[0x23];
+                unsigned char sb = cp->surfaceB;
                 adh = gSurfaceInfos.GetWetMultiplier(sb) * adh;
                 float c = (1.0f - AF(float, 0x7d4 + 4 * w)) * 4.0 * *(float*)((*(char**)&this->m_pHandlingData) + 0xac) * bias;
                 adh = (c <= 2.0f ? c : 2.0f) * adh;
@@ -994,7 +915,7 @@ void CAutomobile::Func_6d2c90(int w1, int w2, float steer, CVector* speeds, CVec
             }
             int state = AF(int, 0x968 + 4 * w);
             CVehWheel_6d2* vw = (CVehWheel_6d2*)this;
-            if (((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f54b0(w) == 1)
+            if (((CDamageManager*)((char*)this + 0x5a0))->GetWheelStatus(w) == 1)
                 vw->Func_710d00(&fwd, &right, &speeds[w], &points[w], this->m_nNumContactWheels, thrust, brake * brakeBias,
                                 adh * (*(float*)&this->m_damageManager.pad_0) * tracBias, (unsigned char)w, &AF(float, 0x858 + 4 * w), &state, 1);
             else
@@ -1112,19 +1033,19 @@ bool CAutomobile::Func_6d4060() {
 // the effects at +0x57c, +0x978, +0x97c killed, the audio entity destroyed, then ~CVehicle
 // 0x6d40e0
 CAutomobile::~CAutomobile() {
-    if ((*(CFx_6df**)&this->m_pFireParticle)) {
-        (*(CFx_6df**)&this->m_pFireParticle)->Kill();
-        (*(CFx_6df**)&this->m_pFireParticle) = 0;
+    if (m_pFireParticle) {
+        m_pFireParticle->Kill();
+        m_pFireParticle = 0;
     }
     if (this->m_exhaustNitroFxSystem[0]) {
-        this->m_exhaustNitroFxSystem[0]->Kill();
+        ((CFxSystem*)this->m_exhaustNitroFxSystem[0])->Kill();
         this->m_exhaustNitroFxSystem[0] = 0;
     }
     if (this->m_exhaustNitroFxSystem[1]) {
-        this->m_exhaustNitroFxSystem[1]->Kill();
+        ((CFxSystem*)this->m_exhaustNitroFxSystem[1])->Kill();
         this->m_exhaustNitroFxSystem[1] = 0;
     }
-    ((CVehAudio_6df*)((char*)this + 0x138))->Dtor_507550();
+    ((CAEVehicleAudioEntity*)((char*)this + 0x138))->Terminate();
 }
 
 // 0x6d4180
@@ -1185,9 +1106,6 @@ void CAutomobile::SetModelIndex(int model) {
 }
 
 void* RwMalloc(int size, int hint); // 0x778660
-struct CVehModelInfo_6d4 {
-    void GetWheelPosn(int i, CVector* out, bool local); // 0x4d2040
-};
 // a col line (suspension): two points, padded to 0x10 each
 struct CColLine_6d4 {
     CVector p0;
@@ -1211,7 +1129,7 @@ void CAutomobile::SetupSuspensionLines() {
     char* hd = (*(char**)&this->m_pHandlingData);
     for (short i = 0; i < 4; i++) {
         CVector pos;
-        ((CVehModelInfo_6d4*)mi)->GetWheelPosn(i, &pos, 0);
+        ((CVehMI*)mi)->Func_4d2040(i, &pos, 0);
         if (this->m_nVehicleSubType == 2) {
             if (pos.x > 0.0f)
                 pos.x = (float)(pos.x + 0.15000000596046448);
@@ -1322,7 +1240,7 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
         if (shut != ang) {
             RwFrameForAllObjects(AF(void*, 0x648 + a1 * 4), Func_4d1e90, 0x400);
             if ((char)a4) {
-                ((CVehAudio_6df*)((char*)this + 0x138))->AddAudioEvent(a2 + 0x4e, 0.0f);
+                ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddAudioEvent(a2 + 0x4e, 0.0f);
                 if (a0) {
                     CVector z;
                     z.x = z.y = z.z = 0.0f;
@@ -1332,13 +1250,13 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
             }
         }
     } else if (a3 == 0.0f) {
-        CDamageMgr2_6cf* dm = (CDamageMgr2_6cf*)((char*)this + 0x5a0);
+        CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
         if (dm->Func_6f5530(a2) == 1)
-            ((CDamageMgr_6df*)dm)->Func_6f54c0(a2, 0);
+            ((CDamageManager*)dm)->Func_6f54c0(a2, 0);
         else if (dm->Func_6f5530(a2) == 3)
-            ((CDamageMgr_6df*)dm)->Func_6f54c0(a2, 2);
+            ((CDamageManager*)dm)->Func_6f54c0(a2, 2);
         if ((char)a4) {
-            ((CVehAudio_6df*)((char*)this + 0x138))->AddAudioEvent(a2 + 0x54, 0.0f);
+            ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddAudioEvent(a2 + 0x54, 0.0f);
             if (a0) {
                 CVector z;
                 z.x = z.y = z.z = 0.0f;
@@ -1370,8 +1288,7 @@ void CAutomobile::Func_6d4cc0(CVector* pos, float imp, int weapon) {
         CVector p = *pos;
         gFx.AddSparks(&p, &dir, size, (n / 10 + 4) & 0x3f, *(CVector*)m_moveSpeed, 1, 0.3f, 1.0f);
     }
-    CFxPrtMult_6d4 mult;
-    mult.Init(0.4f, 0.4f, 0.4f, 0.6f, 0.4f, 1.0f, 0.1f);
+    CFxPrtMult mult(0.4f, 0.4f, 0.4f, 0.6f, 0.4f, 1.0f, 0.1f);
     CVector vel = {0.0f, 0.0f, 0.0f};
     CVector* tp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
     CVector rel;
@@ -1412,12 +1329,12 @@ void CAutomobile::Func_6d4cc0(CVector* pos, float imp, int weapon) {
 // the engine fire below health 250, a damaged engine losing health, then 0x70b320
 // 0x6d5000
 void CAutomobile::Func_6d5000(char a0) {
-    CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
+    CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
     unsigned char engine = (unsigned char)dm->Func_6f55c0();
     int fire;
     if (this->m_fHealth < 250.0 && (m_typeStatus & 0xf8) != 0x28 && !(this->m_vehicleFlagBytes[3] & 0x40)) {
         fire = 0; // 1: "fire_car", 2: "fire_large"
-        if (!(*(CFx_6df**)&this->m_pFireParticle) && this->m_nVehicleSubType != 4 && this->m_nVehicleSubType != 3)
+        if (!m_pFireParticle && this->m_nVehicleSubType != 4 && this->m_nVehicleSubType != 3)
             fire = 1;
         if (this->m_nVehicleSubType != 4 && this->m_nVehicleSubType != 3) {
             float t = (float)DrivingStatFrameTime() + (*(float*)&this->pad_8b4[48]);
@@ -1439,11 +1356,10 @@ void CAutomobile::Func_6d5000(char a0) {
                 else
                     (*(float*)&this->pad_8b4[48]) = (float)DrivingStatFrameTime() + (*(float*)&this->pad_8b4[48]);
                 if (!((*(float*)&this->pad_8b4[48]) > 5000.0f)) {
-                    CFxPrtMult_6d4 mult;
-                    mult.Init(0.0f, 0.0f, 0.0f, 0.4f, 1.0f, 1.0f, 0.3f);
+                    CFxPrtMult mult(0.0f, 0.0f, 0.0f, 0.4f, 1.0f, 1.0f, 0.3f);
                     float hi = 0.5f;
                     if (small) {
-                        float* md = (float*)mult.d;
+                        float* md = (float*)&mult;
                         if ((m_typeStatus & 0xf8) == 0x40) {
                             md[3] = 0.5f;
                             md[4] = 0.1f;
@@ -1478,7 +1394,7 @@ void CAutomobile::Func_6d5000(char a0) {
                             CVector* tp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                             AddExplosion((intptr_t)this, (int)(intptr_t)this->field_928, 2, tp->x, tp->y, tp->z, 0, 1, -1.0f, 0);
                         }
-                    } else if (!(*(CFx_6df**)&this->m_pFireParticle) && 2500.0f < (*(float*)&this->pad_8b4[48])) {
+                    } else if (!m_pFireParticle && 2500.0f < (*(float*)&this->pad_8b4[48])) {
                         fire = 2;
                     }
                 } else {
@@ -1490,31 +1406,31 @@ void CAutomobile::Func_6d5000(char a0) {
             CVector off = *(CVector*)(*(char**)(((char*)gModelInfos[m_modelIndex]) + 0x5c) + 0x54);
             char* rw = (char*)m_rwObject;
             if (rw && *(char**)(rw + 4) + 0x10) {
-                void* mat = *(char**)(rw + 4) + 0x10;
+                RwMatrix_fx* mat = (RwMatrix_fx*)(*(char**)(rw + 4) + 0x10);
                 if (fire == 1)
-                    (*(CFx_6df**)&this->m_pFireParticle) = gFxManager.CreateFx("fire_car", &off, mat, 0);
+                    m_pFireParticle = gFxManager.CreateFxSystemByName("fire_car", &off, mat, 0);
                 else if (fire == 2)
-                    (*(CFx_6df**)&this->m_pFireParticle) = gFxManager.CreateFx("fire_large", &off, mat, 0);
+                    m_pFireParticle = gFxManager.CreateFxSystemByName("fire_large", &off, mat, 0);
             }
-            if ((*(CFx_6df**)&this->m_pFireParticle)) {
-                ((CFxPlay_6d5*)(*(CFx_6df**)&this->m_pFireParticle))->Play();
+            if (m_pFireParticle) {
+                m_pFireParticle->Play();
                 CEvOnFire_6d5 ev;
                 ev.Ctor_4b89d0(this);
                 ((CEventGroup*)GetEventGlobalGroup())->Add((CEvent*)(&ev), 0);
             }
         }
-        if ((*(CFx_6df**)&this->m_pFireParticle)) {
+        if (m_pFireParticle) {
             CVector v;
             v.x = m_moveSpeed[0] * 50.0;
             v.y = m_moveSpeed[1] * 50.0;
             v.z = m_moveSpeed[2] * 50.0;
-            ((CFxPlay_6d5*)(*(CFx_6df**)&this->m_pFireParticle))->SetVelocity(&v);
+            m_pFireParticle->Func_4b1dc0(&v);
         }
     } else {
         (*(float*)&this->pad_8b4[48]) = 0.0f;
-        if ((*(CFx_6df**)&this->m_pFireParticle)) {
-            (*(CFx_6df**)&this->m_pFireParticle)->Kill();
-            (*(CFx_6df**)&this->m_pFireParticle) = 0;
+        if (m_pFireParticle) {
+            m_pFireParticle->Kill();
+            m_pFireParticle = 0;
         }
     }
     if (engine > 0xe1 && this->m_fHealth > 250.0)
@@ -1639,7 +1555,7 @@ notBuilding:
             this->field_50c = by;
             by->RegisterReference((void**)((char*)this + 0x50c));
         }
-        CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
+        CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
         int wheels[4];
         for (int i = 0; i < 4; i++)
             wheels[i] = dm->Func_6f5420(i);
@@ -1770,7 +1686,7 @@ notBuilding:
                 CEntity* o = (this->m_collisionEntity);
                 if (this->m_driver && o && (o->m_typeStatus & 7) == 2 &&
                     (FindPlayerVehicle_560da0(-1, 0) != this || ((CVehicle*)o)->m_nCreatedBy != 2) && ((CVehicle*)o)->m_driver) {
-                    short s = ((CVehAudio_6df*)((char*)this + 0x138))->Func_5008f0();
+                    short s = ((CAEVehicleAudioEntity*)((char*)this + 0x138))->GetVehicleSoundCategory();
                     this->m_driver->Say(s == 0 ? 0x43 : s == 1 ? 0x42
                                                                : 0x44,
                                         0, 0.66f, 0, 0, 0);
@@ -1811,12 +1727,12 @@ notBuilding:
         }
         for (int i = 0; i < 4; i++) {
             if (wheels[i] != 1 && dm->Func_6f5420(i) == 1) {
-                ((CVehAudio_6df*)((char*)this + 0x138))->AddAudioEvent(0x5c, 0.0f); // a tyre burst
+                ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddAudioEvent(0x5c, 0.0f); // a tyre burst
                 break;
             }
         }
     }
-    CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
+    CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
     float h = this->m_fHealth;
     if (h < 250.0) {
         if (dm->Func_6f55c0() < 0xe1) {
@@ -2134,18 +2050,14 @@ void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
         } else if (p->IsPlayer()) {
             ((CPlayerPed*)p)->Func_627620(1, 1.0f);
         } else {
-            CDmgCalc_6d6 calc;
-            calc.Ctor_4b4bf0(this, gTimeStep, 0x35, 3, 0);
-            CEvDamage_6d6 ev;
-            ev.Ctor_4b5070(this, gTimeInMs_6df, 0x35, 3, 0, 0, 1);
-            if (ev.AffectsPed_4bb140(p))
-                calc.Compute_4bdb30(p, ev.data + 0x38, 1);
+            CDamageCalc calc(this, gTimeStep, 0x35, 3, 0);
+            CEventDamage ev((CReferenced*)this, gTimeInMs_6df, 0x35, 3, 0, 0, 1);
+            if (ev.AffectsPed(p))
+                calc.Func_4bdb30(p, ev.response, 1);
             else
-                ev.data[0x42] = 1;
+                ((CDamageResponse*)ev.response)->field_a = 1;
             char* intel = (*(char**)&p->m_intelligence);
             ((CEventGroup*)(intel + 0x68))->Add((CEvent*)(&ev), 0);
-            ev.Dtor_4b5190();
-            calc.Dtor_4b4c20();
         }
     }
 }
@@ -2187,19 +2099,14 @@ void CAutomobile::Func_6d6d70() {
 }
 
 // --- 0x6d7f30 / 0x6d84f0: doors and wheels of PreRender (0x6d8e40) ---
+// kept as a copy for this one method: CPanel::Func_6f64d0 takes the two vectors as eight floats, and calling it
+// so loses the stack frame of PreRender (0x284 -> 0x12c bytes); the original passes CVector by value
+struct CPanel_6d8 {
+    void Func_6f64d0(CAutomobile* v, void* frame, CVector speed, CVector turn, float a, float b); // 0x6f64d0
+};
 struct CDoorPhys_6d7 {                                                      // a door (vehicle +0x5b8 + 0x18 * door)
     bool Func_6f5ff0(CAutomobile* v, CVector* a, CVector* b, CVector* pos); // 0x6f5ff0 knocked open
     bool Func_6f5ab0(CAutomobile* v, CVector* a, CVector* b, CVector* pos); // 0x6f5ab0 swung shut
-};
-struct CVehAudio2_6d7 {
-    void AddFlyingComponentEvent(int ev, CPhysical* obj); // 0x503100
-};
-struct CVehOther_6d7 {
-    bool Func_70bf10();               // 0x70bf10
-    void Func_70c870(int a0, int a1); // 0x70c870
-};
-struct CPhysForce_6d7 {
-    void ApplyTurnForce(CVector f, CVector p); // 0x553a40
 };
 extern float g_94a4f8; // 0x94a4f8
 
@@ -2207,7 +2114,7 @@ extern float g_94a4f8; // 0x94a4f8
 // wind and may fly off: door 0 with +0x5c3 == 1 above 0.4 forward speed)
 // 0x6d7f30
 void CAutomobile::Func_6d7f30(int node, int door) {
-    CDamageMgr_6cf* dm = (CDamageMgr_6cf*)((char*)this + 0x5a0);
+    CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
     unsigned char st = dm->Func_6f5530(door);
     void* frame = AF(void*, 0x648 + node * 4);
     if (!frame)
@@ -2225,12 +2132,12 @@ void CAutomobile::Func_6d7f30(int node, int door) {
     CMatrix m1((float*)((char*)frame + 0x10), false);
     CVector pos = m1.pos;
     CDoorPhys_6d7* d = (CDoorPhys_6d7*)((char*)this + 0x5b8 + door * 0x18);
-    if ((st == 0 || st == 2) && ((CVehOther_6d7*)this)->Func_70bf10()) {
+    if ((st == 0 || st == 2) && this->Func_70bf10()) {
         CVector w;
         Func_5b3260_6df(&w, m_matrix, &pos);
         if (d->Func_6f5ff0(this, &(*(CVector*)&this->pad_8b4[0]), &(*(CVector*)&this->pad_8b4[12]), &w)) {
             st++;
-            ((CDamageMgr_6df*)dm)->Func_6f54c0(door, st);
+            ((CDamageManager*)dm)->Func_6f54c0(door, st);
         }
     }
     if (st == 1 || st == 3) {
@@ -2253,8 +2160,8 @@ void CAutomobile::Func_6d7f30(int node, int door) {
         Func_5b3260_6df(&w, m_matrix, &pos2);
         if (d->Func_6f5ab0(this, &(*(CVector*)&this->pad_8b4[0]), &(*(CVector*)&this->pad_8b4[12]), &w)) {
             st--;
-            ((CDamageMgr_6df*)dm)->Func_6f54c0(door, st);
-            ((CVehAudio_6df*)((char*)this + 0x138))->AddAudioEvent(door + 0x54, 0.0f);
+            ((CDamageManager*)dm)->Func_6f54c0(door, st);
+            ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddAudioEvent(door + 0x54, 0.0f);
         }
         CDoor_6cf* dd = &((CDoor_6cf*)((char*)this + 0x5b8))[door];
         float ang = dd->field_c;
@@ -2269,9 +2176,9 @@ void CAutomobile::Func_6d7f30(int node, int door) {
             float fwd = m->up.x * m_moveSpeed[0] + m->up.y * m_moveSpeed[1] + m->up.z * m_moveSpeed[2];
             if (fwd > 0.4000000059604645) {
                 CPhysical* obj = SpawnFlyingComponent(0x10, 2);
-                ((CVehAudio2_6d7*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, obj);
-                ((CVehOther_6d7*)this)->Func_70c870((*(int*)&this->m_aCarNodes[16]), 0);
-                ((CDamageMgr_6df*)dm)->Func_6f54c0(0, 4);
+                ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, obj);
+                this->Func_70c870((void*)(intptr_t)(*(int*)&this->m_aCarNodes[16]), 0);
+                ((CDamageManager*)dm)->Func_6f54c0(0, 4);
                 if (obj) {
                     CMatrixLink* mm = m_matrix;
                     CVector v;
@@ -2293,7 +2200,7 @@ void CAutomobile::Func_6d7f30(int node, int door) {
                     t.x = (float)(m3->at.x * 10.0);
                     t.y = (float)(m3->at.y * 10.0);
                     t.z = (float)(m3->at.z * 10.0);
-                    ((CPhysForce_6d7*)obj)->ApplyTurnForce(t, m3->up);
+                    ((CPhysical*)obj)->ApplyTurnForce(t, m3->up);
                 }
             }
         }
@@ -2304,25 +2211,22 @@ void CAutomobile::Func_6d7f30(int node, int door) {
 
 // 0x6d8450
 CPhysical* CAutomobile::DetachBonnet() {
-    CDamageMgr2_6cf* damage = (CDamageMgr2_6cf*)((char*)this + 0x5a0);
+    CDamageManager* damage = (CDamageManager*)((char*)this + 0x5a0);
     if (this->m_aCarNodes[16] && (damage->Func_6f5530(0) == 1 || damage->Func_6f5530(0) == 3) && this->m_doors[0].field_c > this->m_doors[0].field_0 * 0.4000000059604645) {
         CPhysical* bonnet = SpawnFlyingComponent(0x10, 2);
-        ((CVehAudio2_6d7*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, bonnet);
+        ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, bonnet);
         Func_70c870(this->m_aCarNodes[16], 0);
-        ((CDamageMgr_6df*)damage)->Func_6f54c0(0, 4);
+        ((CDamageManager*)damage)->Func_6f54c0(0, 4);
         return bonnet;
     }
     return 0;
 }
 
-extern CFxSystem_6d4* gFx_b12618;     // 0xb12618 (a particle system)
-extern CFxSystem_6d4* gFx_b125f8_6d8; // 0xb125f8 (a particle system)
-struct CSurfaceInfos2_6d8 {
-    bool Func_576e90(int surface); // 0x576e90
-};
-extern char gCheat_9e0c7a; // 0x9e0c7a
-extern float g_94a500;     // 0x94a500
-extern float g_94a4fc;     // 0x94a4fc
+extern CFxSystem* gFx_b12618;     // 0xb12618 (a particle system)
+extern CFxSystem* gFx_b125f8_6d8; // 0xb125f8 (a particle system)
+extern char gCheat_9e0c7a;        // 0x9e0c7a
+extern float g_94a500;            // 0x94a500
+extern float g_94a4fc;            // 0x94a4fc
 
 // a wheel frame (node a0: 2 / 5 the front, 3 / 4 / 6 / 7 the rear wheels, right / left): scaled to the wheel
 // size, spun (+0x828) and steered (+0x494, +0x498), placed at the suspension height (+0x838), cambered;
@@ -2457,7 +2361,7 @@ steered:
     m.Func_5b1350(size * scale, size, size);
     if (this->m_nVehicleSubType == 3) {
         m.Func_5b16b0(0.0f, 0.0f, steer);
-    } else if (((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f54b0(w) == 1) {
+    } else if (((CDamageManager*)((char*)this + 0x5a0))->GetWheelStatus(w) == 1) {
         float spin = AF(float, 0x828 + w * 4) * side;
         float wobble = (float)sin(spin) * 0.30000001192092896 + steer;
         m.Func_5b16b0(spin, 0.0f, wobble);
@@ -2478,8 +2382,7 @@ steered:
         if (!(a1 & 4))
             m.Func_5b14e0(side * -1.5707963705062866);
         if (!(a1 & 8)) {
-            CFxPrtMult_6d4 mult;
-            mult.Init(1.0f, 1.0f, 1.0f, 0.2f, 0.5f, 0.0f, 0.05f);
+            CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.2f, 0.5f, 0.0f, 0.05f);
             CVector cp = AF(CVector, 0x724 + w * 0x2c);
             CMatrixLink* mm = m_matrix;
             CVector a, b, v;
@@ -2500,9 +2403,8 @@ steered:
                 } else {
                     gFxSmoke->AddParticle(&cp, &v, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
                 }
-            } else if (((CSurfaceInfos2_6d8*)&gSurfaceInfos)->Func_576e90(surf)) {
-                CFxPrtMult_6d4 mult2;
-                mult2.Init(0.81f, 0.67f, 0.57f, 0.35f, 0.5f, 0.0f, 0.05f);
+            } else if (gSurfaceInfos.Func_576e90(surf)) {
+                CFxPrtMult mult2(0.81f, 0.67f, 0.57f, 0.35f, 0.5f, 0.0f, 0.05f);
                 gFx_b125f8_6d8->AddParticle(&cp, &v, 0.0f, &mult2, -1.0f, 1.2f, 0.6f, 0);
             }
         }
@@ -2528,19 +2430,6 @@ steered:
 }
 
 // --- slot 17 (0x6d8e40): PreRender ---
-struct CVehPre_6d8 { // CVehicle members called by PreRender
-    void Func_718b30(int a0, int dmgState, float a2, float speed, void* colPoint, CVector* pos, float side, int wheel,
-                     int a8, char* a9, int state);                 // 0x718b30 a wheel's skid marks / smoke
-    void Func_7181a0();                                            // 0x7181a0
-    void Func_718490();                                            // 0x718490
-    void Func_70cc20();                                            // 0x70cc20
-    void DoVehicleLights(CMatrix* m, unsigned a1);                 // 0x71be90
-    void Func_715b80(void* frame, int axis, float angle, bool a3); // 0x715b80 a component's rotation
-    CVector GetSpeedAtPoint(CVector offset);                       // 0x553ca0 the speed at a point (offset from the centre)
-};
-struct CPanel_6d8 {
-    void Func_6f64d0(CAutomobile* v, void* frame, CVector speed, CVector turn, float a, float b); // 0x6f64d0
-};
 bool WheelEffectsInterior();                         // 0x7608d0
 bool PlayerNoRain();                                 // 0x7608e0
 void UpdateBmxVehicleShadow(CAutomobile* v, int a1); // 0x74b5d0
@@ -2570,8 +2459,8 @@ void CAutomobile::PreRender() {
     if (gCheat_9e0c7a)
         Vfunc69();
     char* col = *(char**)(GetColModel() + 0x2c);
-    CVehPre_6d8* veh = (CVehPre_6d8*)this;
-    CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
+    CVehicle* veh = (CVehicle*)this;
+    CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
     if ((this->m_vehicleFlagBytes[3] & 1) && this->m_nVehicleSubType != 1) {
         // the suspension heights (+0x838) eased towards the compressed lines
         DoBurstAndSoftGroundRatios();
@@ -2626,7 +2515,7 @@ void CAutomobile::PreRender() {
                     s += 2;
                 float side = (i == 0 || i == 1) ? -1.0f : 1.0f;
                 void* cp = (char*)this + 0x724 + i * 0x2c;
-                veh->Func_718b30(AF(int, 0x968 + 4 * i), dm->Func_6f54b0(i), AF(float, 0x7e4 + 4 * i), speed, cp,
+                veh->Func_718b30(AF(int, 0x968 + 4 * i), dm->GetWheelStatus(i), AF(float, 0x7e4 + 4 * i), speed, cp,
                                  (CVector*)cp, side, i, AF(int, 0x810 + 4 * i), f, s);
             }
         }
@@ -2645,7 +2534,7 @@ void CAutomobile::PreRender() {
             p.x = cp->x + (float)(m->up.x * 2.0);
             p.y = cp->y + (float)(m->up.y * 2.0);
             p.z = cp->z + (float)(m->up.z * 2.0);
-            veh->Func_718b30(AF(int, 0x968 + 4 * w), dm->Func_6f54b0(w), AF(float, 0x7e4 + 4 * w), speed, cp, &p, 1.0f,
+            veh->Func_718b30(AF(int, 0x968 + 4 * w), dm->GetWheelStatus(w), AF(float, 0x7e4 + 4 * w), speed, cp, &p, 1.0f,
                              k == 0 ? 5 : 6, AF(int, 0x810 + 4 * w), f, s);
         }
     }
@@ -2871,7 +2760,7 @@ void CAutomobile::PreRender() {
             d.x = cp->x - c0->x;
             d.y = cp->y - c0->y;
             d.z = cp->z - c0->z;
-            wheelSpeed[i] = veh->GetSpeedAtPoint(d);
+            wheelSpeed[i] = veh->GetSpeedAtPointV(d);
             CVector* dir;
             float r;
             if (i == 0 || i == 2) {
@@ -2881,7 +2770,7 @@ void CAutomobile::PreRender() {
                 dir = &rearDir;
                 r = *(float*)(mi + 0x44) * 0.5;
             }
-            AF(float, 0x848 + 4 * i) = ((CVehOther_6e2*)this)->Func_70b200(AF(int, 0x968 + 4 * i), dir, &wheelSpeed[i], r);
+            AF(float, 0x848 + 4 * i) = this->Func_70b200(AF(int, 0x968 + 4 * i), dir, &wheelSpeed[i], r);
             AF(float, 0x828 + 4 * i) = AF(float, 0x848 + 4 * i) * gTimeStep + AF(float, 0x828 + 4 * i);
         }
     }
@@ -3099,7 +2988,7 @@ void CAutomobile::PreRender() {
 // 0x6db560
 int CAutomobile::ProcessEntityCollision(int a0, int a1) {
     CEntity* other = (CEntity*)a0;
-    CColPoint_6db* cps = (CColPoint_6db*)a1;
+    CColPoint* cps = (CColPoint*)a1;
     if ((m_typeStatus & 0xf8) != 0x10)
         this->m_vehicleFlagBytes[3] |= 1;
     CColModel* col = (CColModel*)(GetColModel());
@@ -3135,7 +3024,7 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
     if ((m_typeStatus & 0xf8) != 0x60) {
         if (!other->m_matrix) {
             other->AllocateMatrix();
-            ((CSimpleTransform_6db*)&other->m_placement)->UpdateMatrix(other->m_matrix);
+            other->m_placement.UpdateMatrix(other->m_matrix);
         }
         n = ProcessColModels_417140(m_matrix, ((char*)col), other->m_matrix, other->GetColModel(), cps, gWheelColPoints_6db, ratios, 0);
     } else {
@@ -3151,16 +3040,16 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
         for (int i = 0; i < 4; i++) {
             if (ratios[i] < 1.0f && ratios[i] < AF(float, 0x7d4 + 4 * i)) {
                 AF(float, 0x7d4 + 4 * i) = ratios[i];
-                CColPoint_6db* cp = &AF(CColPoint_6db, 0x724 + 0x2c * i);
+                CColPoint* cp = &AF(CColPoint, 0x724 + 0x2c * i);
                 cp->Assign(&gWheelColPoints_6db[i]);
-                AF(char, 0x574 + i) = cp->data[0x25];
+                AF(char, 0x574 + i) = cp->field_24[1];
                 wheelHits++;
                 unsigned char t = other->m_typeStatus & 7;
                 if (t == 2 || t == 4) {
                     AF(CEntity*, 0x8e8 + 4 * i) = other;
                     other->RegisterReference((void**)((char*)this + 0x8e8 + 4 * i));
                     CVector* op = other->GetPosition();
-                    CVector* p = (CVector*)cp->data;
+                    CVector* p = &cp->point;
                     CVector* d = &AF(CVector, 0x8f8 + 12 * i);
                     d->x = p->x - op->x;
                     d->y = p->y - op->y;
@@ -3168,7 +3057,7 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
                     if ((other->m_typeStatus & 7) == 2)
                         AF(char, 0x574 + i) = *((char*)other + 0x574 + i);
                 }
-                (*(char*)&this->m_nContactSurface) = cp->data[0x23];
+                (*(char*)&this->m_nContactSurface) = cp->surfaceB;
                 if ((other->m_typeStatus & 7) == 1) {
                     this->field_48c = other;
                     m_flags = (m_flags & ~0x40000000) | (other->m_flags & 0x40000000);
@@ -3184,7 +3073,7 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
     // the combine harvester (0x212) drops col points of surface 0x41 against objects while it does not move
     if (m_modelIndex == 0x212 && n > 0 && (other->m_typeStatus & 7) == 4 && !(*(short*)&this->m_wMiscComponentAngle) && !(*(short*)&this->m_wMiscComponentAnglePrev)) {
         for (int i = 0; i < n; i++) {
-            if ((unsigned char)cps[i].data[0x20] == 0x41) {
+            if ((unsigned char)cps[i].surfaceA == 0x41) {
                 if (i < n - 1) {
                     for (int j = i; j < n - 1; j++)
                         cps[j].Assign(&cps[j + 1]);
@@ -3206,7 +3095,7 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
     }
     if (wheelHits > 0 && (other->m_typeStatus & 7) == 1 && 0.0f < *(float*)((*(char**)&this->m_pHandlingData) + 0xb4)) {
         // wheels pushed in hard against a building: extra col points (suspension damage)
-        CColPoint_6db* out = &cps[n];
+        CColPoint* out = &cps[n];
         for (int i = 0; i < 4; i++) {
             float k = 1.0f - AF(float, 0x878 + 4 * i) / AF(float, 0x888 + 4 * i);
             float adj = (1.0f - k) * AF(float, 0x7e4 + 4 * i) + k;
@@ -3214,13 +3103,13 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
                 adj = oldRatios[i];
             if (!(0.1f < (adj - AF(float, 0x7d4 + 4 * i)) * AF(float, 0x888 + 4 * i)))
                 continue;
-            if (((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f54b0(i))
+            if (((CDamageManager*)((char*)this + 0x5a0))->GetWheelStatus(i))
                 continue;
             if (gSurfaceInfos.GetAdhesionGroup(AF(unsigned char, 0x747 + 0x2c * i)) == 4)
                 continue;
             if (AF(unsigned char, 0x747 + 0x2c * i) == 0xb2)
                 continue;
-            out->Assign(&AF(CColPoint_6db, 0x724 + 0x2c * i));
+            out->Assign(&AF(CColPoint, 0x724 + 0x2c * i));
             float d = (adj - AF(float, 0x7d4 + 4 * i)) * AF(float, 0x888 + 4 * i) - g_ca82a4;
             if (0.2f < d)
                 d = 0.2f;
@@ -3228,15 +3117,15 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
             float fs = fabsf(mt->up.y * m_moveSpeed[1] + m_moveSpeed[0] * mt->up.x + mt->up.z * m_moveSpeed[2]);
             if (0.3 < fs)
                 fs = 0.3f;
-            CVector* nrm = (CVector*)(out->data + 0x10);
+            CVector* nrm = &out->normal;
             float nd = fabsf(mt->at.y * nrm->y + nrm->x * mt->at.x + mt->at.z * nrm->z);
             float depth = nd * fs / 0.3 * d;
-            *(float*)(out->data + 0x28) = depth * *(float*)((*(char**)&this->m_pHandlingData) + 0xb4);
-            out->data[0x21] = i == 0 ? 0xd : i == 1 ? 0xf
-                                         : i == 2   ? 0xe
-                                                    : 0x10;
-            out->data[0x20] = 0x3c;
-            out->data[0x23] = 0x3c;
+            out->field_28 = depth * *(float*)((*(char**)&this->m_pHandlingData) + 0xb4);
+            out->field_21 = i == 0 ? 0xd : i == 1 ? 0xf
+                                       : i == 2   ? 0xe
+                                                  : 0x10;
+            out->surfaceA = 0x3c;
+            out->surfaceB = 0x3c;
             if (n < 0x1f) {
                 n++;
                 out++;
@@ -3249,13 +3138,13 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
 // the player's car (driven, with a siren/horn word at +0x45c, not wrecked) closer than 20: wanted level from 0x626b60
 // 0x6dc560
 void CAutomobile::Func_6dc560(int node, int door, bool detach) {
-    CDamageMgr_6df* damage = (CDamageMgr_6df*)((char*)this + 0x5a0);
-    if (((CDamageMgr_6cf*)damage)->Func_6f5530(door) != 4) {
+    CDamageManager* damage = (CDamageManager*)((char*)this + 0x5a0);
+    if ((unsigned char)((CDamageManager*)damage)->Func_6f5530(door) != 4) {
         if (detach) {
             switch (node) {
                 case 0: {
                     CPhysical* flying = SpawnFlyingComponent(0, 3);
-                    ((CVehAudio2_6d7*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, flying);
+                    ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, flying);
                     break;
                 }
                 case 1:
@@ -3411,7 +3300,7 @@ void CAutomobile::Vfunc70() {
     if (m_modelIndex == 0x1b0 && g_abaa48 != 1)
         passes = 3;
     CVector dirs[4], pts[4], speeds[4];
-    CPhysSpring_6de* ph = (CPhysSpring_6de*)this;
+    CPhysical* ph = this;
     do {
         for (int i = 0; i < 4; i++) {
             CVector* at = &m_matrix->at;
@@ -3559,7 +3448,7 @@ void CAutomobile::Vfunc70() {
 
 // 0x6def80
 CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehicle(createdBy) {
-    ((CDamageMgr_6df*)((char*)this + 0x5a0))->Reset();
+    ((CDamageManager*)((char*)this + 0x5a0))->Reset();
     (*(float*)&this->m_damageManager.pad_0) = 0.5f;
     memset((char*)this + 0x5b8, 0, 0x90);
     (*(short*)&this->pad_6ac[0]) = -1;
@@ -3591,7 +3480,7 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     this->m_fIntertiaValue1 = 0.0f;
     this->m_pFlyingHandlingData = fh;
     this->m_fIntertiaValue2 = 0.0f;
-    ((CVehModel_6df*)mi)->Func_4d2800((char*)this + 0x434, (char*)this + 0x435, (char*)this + 0x436, (char*)this + 0x437, 1);
+    ((CModelInfo*)mi)->ChooseVehicleColour((char*)this + 0x434, (char*)this + 0x435, (char*)this + 0x436, (char*)this + 0x437, 1);
     // door / panel setup (angles from the model flags at handling +0xcc)
     this->m_vehicleFlagBytes[1] &= 0xf0;
     unsigned mf = *(unsigned*)((*(char**)&this->m_pHandlingData) + 0xcc);
@@ -3663,7 +3552,7 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     (*(char*)&this->m_doors[1].field_a) = 0;
     this->m_doors[1].field_4 = 0.0f;
     if (*(unsigned*)((*(char**)&this->m_pHandlingData) + 0xcc) & 0x100) {
-        CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
+        CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
         dm->Func_6f54c0(2, 4);
         dm->Func_6f54c0(3, 4);
         dm->Func_6f54c0(4, 4);
@@ -3677,10 +3566,10 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     short m = this->m_modelIndex;
     if (m == 0x20d && (*(int*)&this->m_aCarNodes[21])) {
         if ((*(short*)&this->pad_6ac[0]) == -1)
-            ((CPanel_6df*)((char*)this + 0x6ac))->Func_6f6470(0x15, 2, 1.0f);
+            ((CPanel*)((char*)this + 0x6ac))->Func_6f6470(0x15, 2, 1.0f);
     } else if (m == 0x213 && (*(int*)&this->m_aCarNodes[17])) {
         if ((*(short*)&this->pad_6ac[0]) == -1)
-            ((CPanel_6df*)((char*)this + 0x6ac))->Func_6f6470(0x11, 1, 1.0f);
+            ((CPanel*)((char*)this + 0x6ac))->Func_6f6470(0x11, 1, 1.0f);
     }
     if (this->m_nHandlingFlags & 0x10000000) {
         float v = 0.02f;
@@ -3777,7 +3666,7 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
         this->m_physicalFlags |= 0x840000;
     (*(void**)&this->m_exhaustNitroFxSystem[0]) = 0;
     (*(void**)&this->m_exhaustNitroFxSystem[1]) = 0;
-    ((CVehAudio_6df*)((char*)this + 0x138))->Func_503200(this);
+    ((CAEVehicleAudioEntity*)((char*)this + 0x138))->Initialise(this);
     (*(float*)&this->pad_982[2]) = 0.0f;
     (*(char*)&this->m_fireParticleCounter) = 0;
 }
@@ -3795,7 +3684,7 @@ void CAutomobile::ProcessControl() {
     m_vehicleLowerFlagBytes[0] &= 0xfd;
     m_doingBurnout = 0;
     m_vehicleFlagBytes[1] &= 0xdf;
-    ((CVehAudio_6df*)((char*)this + 0x138))->Service();
+    ((CAEVehicleAudioEntity*)((char*)this + 0x138))->Service();
     int type = m_nVehicleSubType;
     if (type == 4 || type == 3) {
         char c = m_autoPilot.m_nCarMission;
@@ -3954,11 +3843,11 @@ void CAutomobile::ProcessControl() {
         Func_6d1c20(0);
     } else {
         if (m_exhaustNitroFxSystem[0]) {
-            m_exhaustNitroFxSystem[0]->Kill();
+            ((CFxSystem*)m_exhaustNitroFxSystem[0])->Kill();
             m_exhaustNitroFxSystem[0] = 0;
         }
         if (m_exhaustNitroFxSystem[1]) {
-            m_exhaustNitroFxSystem[1]->Kill();
+            ((CFxSystem*)m_exhaustNitroFxSystem[1])->Kill();
             m_exhaustNitroFxSystem[1] = 0;
         }
     }
@@ -4107,7 +3996,7 @@ void CAutomobile::ProcessControl() {
             gearState = 1;
         float accel = 0.0f;
         if ((m_vehicleFlagBytes[0] & 0x10) && !(m_pHandling->m_nModelFlags & 0x6000000)) {
-            accel = ((CTransmission_6df*)(m_pHandlingData + 0x2c))->Func_70a3d0(&m_gasPedal, &m_currentGear, &m_gearChangeTime, &fwdSpeed, &m_fIntertiaValue1, &m_fIntertiaValue2, m_NumDriveWheelsOnGround, gearState);
+            accel = ((CTransmission*)(m_pHandlingData + 0x2c))->CalcDriveAcceleration(&m_gasPedal, &m_currentGear, &m_gearChangeTime, &fwdSpeed, &m_fIntertiaValue1, &m_fIntertiaValue2, m_NumDriveWheelsOnGround, gearState);
             accel = accel / m_fVelocityFrequency;
         }
         float traction = ((m_typeStatus & 0xf8) == 0x18 ? m_fCarTraction * g_ca8084 * m_pHandling->m_fTractionMultiplier
@@ -4192,7 +4081,7 @@ void CAutomobile::ProcessControl() {
         float* ratio = &m_fWheelsSuspensionCompression[i];
         float d = ratio[4] - ratio[0];
         if (d > 0.3f && !(flags & 8) && speedSq > 0.2f * 0.2f) {
-            ((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f54b0(i); // sic: result unused
+            ((CDamageManager*)((char*)this + 0x5a0))->GetWheelStatus(i); // sic: result unused
             if (d > maxCompress)
                 maxCompress = d;
         }
@@ -4709,8 +4598,8 @@ flagsDone:
             float speed = this->m_autoPilot.m_speed / 50.0;
             (*(char*)&this->m_NumDriveWheelsOnGroundLastFrame) = (*(char*)&this->m_NumDriveWheelsOnGround);
             (*(short*)&this->m_nNumContactWheels) = 0x404;
-            ((CTransmission_6df*)((*(char**)&this->m_pHandlingData) + 0x2c))->Func_70a320(speed, this->m_currentGear);
-            float v = ((CVehOther_6e2*)this)->Func_70b200(0, &m_matrix->up, (CVector*)m_moveSpeed, 0.35f);
+            ((CTransmission*)((*(char**)&this->m_pHandlingData) + 0x2c))->CalcGear(speed, this->m_currentGear);
+            float v = this->Func_70b200(0, &m_matrix->up, (CVector*)m_moveSpeed, 0.35f);
             this->m_wheelRotation[0] = v + this->m_wheelRotation[0];
             this->m_wheelRotation[1] = v + this->m_wheelRotation[1];
             this->m_wheelRotation[2] = v + this->m_wheelRotation[2];
@@ -4810,7 +4699,7 @@ flagsDone:
         stopInputs:
             this->m_steerAngle = 0.0f;
             this->m_gasPedal = 0.0f;
-            if (!((CVehOther_6e2*)this)->Func_5005e0())
+            if (!this->HasActiveAlarm())
                 this->m_hornTimer = (0);
             return false;
         case 10:
@@ -4883,33 +4772,9 @@ class CBulkCallView_6cfae0 {
 public:
 };
 
-class CTypedBulkCall_6d6670 {
-public:
-    int* Call(int, int); // 0x6d6670
-};
 class CTypedBulkCall_6df8c0 {
 public:
     void Call(unsigned int, char); // 0x6df8c0
-};
-class CTypedBulkCall_6df9f0 {
-public:
-    void Call(int, char); // 0x6df9f0
-};
-class CTypedBulkCall_6dfb70 {
-public:
-    void Call(int, char); // 0x6dfb70
-};
-class CTypedBulkCall_6f5440 {
-public:
-    void Call(char, int); // 0x6f5440
-};
-class CTypedBulkCall_6f5470 {
-public:
-    unsigned int Call(int); // 0x6f5470
-};
-class CTypedBulkCall_70c870 {
-public:
-    void Call(int, int); // 0x70c870
 };
 
 // Field offsets follow the original object layout.
@@ -4937,7 +4802,7 @@ void CTypedBulkView_6cfae0::Func_6dc5f0(int param_2, unsigned int param_3, char 
     unsigned int uVar1;
     int iVar2;
 
-    uVar1 = ((CTypedBulkCall_6f5470*)(param_1 + 0x5a0))->Call((char)((char)param_3));
+    uVar1 = ((CDamageManager*)(param_1 + 0x5a0))->Func_6f5470((char)((char)param_3));
     if ((char)uVar1 != '\x03') {
         if (param_4 != '\0') {
             if ((param_2 < 5) || (6 < param_2)) {
@@ -4945,10 +4810,10 @@ void CTypedBulkView_6cfae0::Func_6dc5f0(int param_2, unsigned int param_3, char 
             } else {
                 iVar2 = 0;
             }
-            ((CTypedBulkCall_6d6670*)(param_1))->Call((int)(param_2), (int)(iVar2));
+            ((CAutomobile*)(param_1))->SpawnFlyingComponent((int)(param_2), (int)(iVar2));
         }
-        ((CTypedBulkCall_6f5440*)(param_1 + 0x5a0))->Call((char)((char)param_3), (int)(3));
-        ((CTypedBulkCall_70c870*)(param_1))->Call((int)(*(int*)(param_1 + 0x648 + param_2 * 4)), (int)(0));
+        ((CDamageManager*)(param_1 + 0x5a0))->Func_6f5440((char)((char)param_3), (int)(3));
+        ((CVehicle*)(param_1))->Func_70c870((void*)(intptr_t)(*(int*)(param_1 + 0x648 + param_2 * 4)), (int)(0));
     }
     return;
 }
@@ -4960,51 +4825,35 @@ void CTypedBulkView_6cfae0::Func_6e2570() {
         ((CTypedBulkCall_6df8c0*)(param_1))->Call((unsigned int)(5), (char)('\0'));
     }
     if (this->field_688 != 0) {
-        ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(0), (char)('\0'));
+        ((CAutomobile*)(param_1))->Func_6dfb70((int)(0), (char)('\0'));
     }
     if (this->field_67c != 0) {
         ((CTypedBulkCall_6df8c0*)(param_1))->Call((unsigned int)(6), (char)('\0'));
     }
     if (this->field_68c != 0) {
-        ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(1), (char)('\0'));
+        ((CAutomobile*)(param_1))->Func_6dfb70((int)(1), (char)('\0'));
     }
     if (this->field_670 != 0) {
-        ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(2), (char)('\0'));
+        ((CAutomobile*)(param_1))->Func_6dfb70((int)(2), (char)('\0'));
     }
     if (this->field_668 != 0) {
-        ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(3), (char)('\0'));
+        ((CAutomobile*)(param_1))->Func_6dfb70((int)(3), (char)('\0'));
     }
     if (this->field_674 != 0) {
-        ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(4), (char)('\0'));
+        ((CAutomobile*)(param_1))->Func_6dfb70((int)(4), (char)('\0'));
     }
     if (this->field_66c != 0) {
-        ((CTypedBulkCall_6dfb70*)(param_1))->Call((int)(5), (char)('\0'));
+        ((CAutomobile*)(param_1))->Func_6dfb70((int)(5), (char)('\0'));
     }
     if (this->field_684 != 0) {
-        ((CTypedBulkCall_6df9f0*)(param_1))->Call((int)(0), (char)('\0'));
+        ((CAutomobile*)(param_1))->Func_6df9f0((int)(0), (char)('\0'));
     }
     if (this->field_680 != 0) {
-        ((CTypedBulkCall_6df9f0*)(param_1))->Call((int)(1), (char)('\0'));
+        ((CAutomobile*)(param_1))->Func_6df9f0((int)(1), (char)('\0'));
     }
     return;
 }
 
-class CMoreBulkCall_6d6670 {
-public:
-    int* Call(int, int); // 0x6d6670
-};
-class CMoreBulkCall_6f5470 {
-public:
-    unsigned int Call(int); // 0x6f5470
-};
-class CMoreBulkCall_6f6470 {
-public:
-    void Call(unsigned short, unsigned short, float); // 0x6f6470
-};
-class CMoreBulkCall_70c870 {
-public:
-    void Call(int, int); // 0x70c870
-};
 extern double gMoreDraft_8a1f20;                // 0x8a1f20
 extern double gMoreDraft_8a1fc0;                // 0x8a1fc0
 extern double gMoreDraft_8bc648;                // 0x8bc648
@@ -5032,7 +4881,7 @@ void CMoreBulkView_6cfae0::Func_6df8c0(unsigned int param_2, char param_3) {
     int iVar4;
     int iVar5;
 
-    uVar2 = ((CMoreBulkCall_6f5470*)(param_1 + 0x5a0))->Call((char)((char)param_2));
+    uVar2 = ((CDamageManager*)(param_1 + 0x5a0))->Func_6f5470((char)((char)param_2));
     cVar1 = (char)uVar2;
     uVar2 = MoreBulkCall_6f59e0((unsigned int)(param_2));
     iVar5 = *(int*)(param_1 + 0x648 + uVar2 * 4);
@@ -5046,7 +4895,7 @@ void CMoreBulkView_6cfae0::Func_6df8c0(unsigned int param_2, char param_3) {
                 while (true) {
                     if (*psVar3 == -1) {
                         iVar4 = MoreBulkCall_853e0c();
-                        ((CMoreBulkCall_6f6470*)((unsigned short*)(iVar5 * 0x20 + 0x6ac + param_1)))->Call((unsigned short)((unsigned short)uVar2), (unsigned short)(0), (float)((float)(((float)iVar4 / (float)32767.0) * (float)-0.29999999701976776 - (float)0.20000000298023224)));
+                        ((CPanel*)((unsigned short*)(iVar5 * 0x20 + 0x6ac + param_1)))->Func_6f6470((unsigned short)((unsigned short)uVar2), (unsigned short)(0), (float)((float)(((float)iVar4 / (float)32767.0) * (float)-0.29999999701976776 - (float)0.20000000298023224)));
                         return;
                     }
                     if ((int)*psVar3 == uVar2) break;
@@ -5059,14 +4908,14 @@ void CMoreBulkView_6cfae0::Func_6df8c0(unsigned int param_2, char param_3) {
             }
         } else {
             if (cVar1 == '\x01') {
-                ((CMoreBulkCall_70c870*)(param_1))->Call((int)(iVar5), (int)(2));
+                ((CVehicle*)(param_1))->Func_70c870((void*)(intptr_t)(iVar5), (int)(2));
                 return;
             }
             if (cVar1 == '\x03') {
                 if (param_3 == '\0') {
-                    ((CMoreBulkCall_6d6670*)(param_1))->Call((int)(uVar2), (int)(0));
+                    ((CAutomobile*)(param_1))->SpawnFlyingComponent((int)(uVar2), (int)(0));
                 }
-                ((CMoreBulkCall_70c870*)(param_1))->Call((int)(*(int*)(param_1 + 0x648 + uVar2 * 4)), (int)(0));
+                ((CVehicle*)(param_1))->Func_70c870((void*)(intptr_t)(*(int*)(param_1 + 0x648 + uVar2 * 4)), (int)(0));
             }
         }
     }
@@ -5713,7 +5562,7 @@ void CAutomobile::Func_6d1950(float param_2) {
     CFxSystem_6cfae0* fx1 = (*(CFxSystem_6cfae0**)&this->m_exhaustNitroFxSystem[0]);
     if (fx1 == 0) {
         if (!sub1 && rwMat != 0) {
-            fx1 = (CFxSystem_6cfae0*)gFxManager.CreateFx("nitro", &exhaust1, rwMat, 1);
+            fx1 = (CFxSystem_6cfae0*)gFxManager.CreateFxSystemByName("nitro", &exhaust1, (RwMatrix_fx*)rwMat, 1);
             (*(CFxSystem_6cfae0**)&this->m_exhaustNitroFxSystem[0]) = fx1;
             if (fx1 != 0) {
                 fx1->SetLocalParticles_4b1fc0(1);
@@ -5732,7 +5581,7 @@ void CAutomobile::Func_6d1950(float param_2) {
         CFxSystem_6cfae0* fx2 = (*(CFxSystem_6cfae0**)&this->m_exhaustNitroFxSystem[1]);
         if (fx2 == 0) {
             if (!sub1 && rwMat != 0) {
-                fx2 = (CFxSystem_6cfae0*)gFxManager.CreateFx("nitro", &exhaust2, rwMat, 1);
+                fx2 = (CFxSystem_6cfae0*)gFxManager.CreateFxSystemByName("nitro", &exhaust2, (RwMatrix_fx*)rwMat, 1);
                 (*(CFxSystem_6cfae0**)&this->m_exhaustNitroFxSystem[1]) = fx2;
                 if (fx2 != 0) {
                     fx2->SetLocalParticles_4b1fc0(1);
@@ -6623,7 +6472,7 @@ void CAutomobile::Func_6deb10(float param_2, float param_3) {
         zero.x = 0.0f;
         zero.y = 0.0f;
         zero.z = 0.0f;
-        CFxSystem_6cfae0* fx = (CFxSystem_6cfae0*)gFxManager.CreateFx("heli_dust", &zero, 0, 1);
+        CFxSystem_6cfae0* fx = (CFxSystem_6cfae0*)gFxManager.CreateFxSystemByName("heli_dust", &zero, (RwMatrix_fx*)0, 1);
         this->field_580 = fx;
         if (fx != 0) {
             fx->SetLocalParticles_4b1fc0(1);

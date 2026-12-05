@@ -25,6 +25,10 @@
 #include <string.h>
 #include <stdio.h>
 #include "Unk_4437ab.h"
+#include "AEAudioEntity.h"
+#include "Rgba_72f340.h"
+#include "DamageMgr.h"
+#include "Referenced.h"
 extern char g_9ef5ed; // 0x9ef5ed
 // Unit 0x44a000-0x458e20 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): garages
 // (0x44a0c0..0x44bb60), then path nodes (0x451250..0x458de0); likely two or more objects, no boundary found between them.
@@ -173,16 +177,13 @@ static float Max4_44a(float a, float b, float c, float d) {
     m = m > c ? m : c;
     return m > d ? m : d;
 }
-struct CAEDoorAudio_44b {
-    void Initialise(); // 0x4e7150
-};
 
 // 0x44a090
 void InitialiseGarageAudio() {
     gNumGarages_9e3ab4 = 0;
     char* audio = gGarages_9e3ac0[0] + 0x50;
     for (; (intptr_t)audio < (intptr_t)(gGarages_9e3ac0[50] + 0x50); audio += 0xd8)
-        ((CAEDoorAudio_44b*)audio)->Initialise();
+        ((CAEDoorAudioEntity*)audio)->Reset();
 }
 
 // adds a garage (corner p1, neighbours p2 and p3, top z); returns its index
@@ -275,22 +276,15 @@ bool CGarage_44b::IsVehicleAccepted(char* v) {
     return false;
 }
 
-extern char gMsg_44a6[];         // 0x9e3aa4
-extern unsigned gMsgStart_44a6;  // 0x9e3ab0
-extern unsigned gMsgEnd_44a6;    // 0x9e3aac
-extern int gMsgNum1;             // 0x9e3aa0
-extern int gMsgNum2;             // 0x9e3a9c
-extern unsigned gTimeInMs_44a6;  // 0xc0fd74
-extern int gScreenW, gScreenH;   // 0xca3db0, 0xca3db4
-extern unsigned short gGxtBuf[]; // 0xca7c48
-struct CText_44a6 {
-    unsigned short* Get(const char* key); // 0x6cda20
-};
-extern CText_44a6 gText_44a6; // 0x949960
-struct CRGBA_72f340 {
-    unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
-};
+extern char gMsg_44a6[];                                                                                    // 0x9e3aa4
+extern unsigned gMsgStart_44a6;                                                                             // 0x9e3ab0
+extern unsigned gMsgEnd_44a6;                                                                               // 0x9e3aac
+extern int gMsgNum1;                                                                                        // 0x9e3aa0
+extern int gMsgNum2;                                                                                        // 0x9e3a9c
+extern unsigned gTimeInMs_44a6;                                                                             // 0xc0fd74
+extern int gScreenW, gScreenH;                                                                              // 0xca3db0, 0xca3db4
+extern unsigned short gGxtBuf[];                                                                            // 0xca7c48
+extern CText gText_949960;                                                                                  // 0x949960
 extern CHudColours gHudColours;                                                                             // 0xc3633c
 void FontSetScale(float w, float h);                                                                        // 0x736c00
 void Font_736e80(int a);                                                                                    // 0x736e80
@@ -322,13 +316,13 @@ void PrintGarageMessages() {
     Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
     const unsigned short* s;
     if (gMsgNum2 >= 0) {
-        InsertNumbers(gText_44a6.Get(gMsg_44a6), gMsgNum1, gMsgNum2, -1, -1, -1, -1, gGxtBuf);
+        InsertNumbers((const unsigned short*)gText_949960.Get(gMsg_44a6), gMsgNum1, gMsgNum2, -1, -1, -1, -1, gGxtBuf);
         s = gGxtBuf;
     } else if (gMsgNum1 >= 0) {
-        InsertNumbers(gText_44a6.Get(gMsg_44a6), gMsgNum1, -1, -1, -1, -1, -1, gGxtBuf);
+        InsertNumbers((const unsigned short*)gText_949960.Get(gMsg_44a6), gMsgNum1, -1, -1, -1, -1, -1, gGxtBuf);
         s = gGxtBuf;
     } else
-        s = gText_44a6.Get(gMsg_44a6);
+        s = (const unsigned short*)gText_949960.Get(gMsg_44a6);
     PrintString((float)(gScreenW / 2), (float)((float)gScreenH / 448.0 * 155.0), s);
 }
 
@@ -968,7 +962,7 @@ void InitGarages() {
             default:
                 break;
         }
-        ((CAEDoorAudio_44b*)(g + 0x50))->Initialise();
+        ((CAEDoorAudioEntity*)(g + 0x50))->Reset();
     }
     g_9e3a75 = 0;
     for (int k = 0; k < 4; k++)
@@ -1539,9 +1533,6 @@ void CObject::Func_44d860() {
 }
 
 extern float gTimeStep; // 0xc0fd50
-struct CAEDoorAudio_44d {
-    void AddAudioEvent(int id, CVector* pos, float vol, float speed); // 0x4e7310 (garage +0x50)
-};
 // the door opens a step (slower for the sliding / lift types 0x2c, 0x2d); true once fully open, with
 // the open / opening sound on the nearest door
 // 0x44da00
@@ -1561,7 +1552,7 @@ bool CGarage_44b::Func_44da00() {
     Func_44d210(&d1, &d2);
     if (d1) {
         CVector* p = *(char**)(d1 + 0x14) ? (CVector*)(*(char**)(d1 + 0x14) + 0x30) : (CVector*)(d1 + 4);
-        ((CAEDoorAudio_44d*)(g + 0x50))->AddAudioEvent(done ? 0xa0 : 0x9f, p, 0.0f, 1.0f);
+        ((CAEDoorAudioEntity*)(g + 0x50))->AddAudioEvent_4e7310(done ? 0xa0 : 0x9f, p, 0.0f, 1.0f);
     }
     return done;
 }
@@ -1585,7 +1576,7 @@ bool CGarage_44b::Func_44daf0() {
     Func_44d210(&d1, &d2);
     if (d1) {
         CVector* p = *(char**)(d1 + 0x14) ? (CVector*)(*(char**)(d1 + 0x14) + 0x30) : (CVector*)(d1 + 4);
-        ((CAEDoorAudio_44d*)(g + 0x50))->AddAudioEvent(done ? 0xa2 : 0xa1, p, 0.0f, 1.0f);
+        ((CAEDoorAudioEntity*)(g + 0x50))->AddAudioEvent_4e7310(done ? 0xa2 : 0xa1, p, 0.0f, 1.0f);
     }
     return done;
 }
@@ -1622,32 +1613,23 @@ bool CGarage_44b::IsStaticPlayerCarEntirelyInside() {
 
 // CGarage_44b::Update (0x44dfa0) and what it uses. Garage fields by offset: door position +0x38, timer +0x3c,
 // target vehicle +0x40, type +0x4c, state +0x4d, flags +0x4e
-extern char g_9e3a74;                    // 0x9e3a74
-extern char gNoBombCharge;               // 0x9e3a77 (bomb shops don't charge)
-extern char gNoResprayCharge_9e3a76;     // 0x9e3a76 (resprays don't charge)
-extern char g_9e3a75;                    // 0x9e3a75
-extern int gLastResprayGarage;           // 0x9e3a6c
-extern unsigned gLastFullMsgTime_9e3a70; // 0x9e3a70
-extern char* gGarageInside_bfcc64;       // 0xbfcc64
-extern char* gGarageNotOutside_bfcc68;   // 0xbfcc68
-extern unsigned gTimeInMs_44d;           // 0xc0fd74
-extern unsigned gFrameCounter;           // 0xc0fd40
-extern unsigned char gCurrentPlayer_44d; // 0xc100bc
-extern int gPlayerMoney[];               // 0xc10188 (player info stride 0x190)
-extern char gModel16cLoadState_95e520;   // 0x95e520 (streaming info of model 0x16c, load state)
-extern char gStoredCars[][0x100];        // 0x9e2668
-extern unsigned gCarColours[];           // 0xbc5bc0 (RGBA)
-extern char* gModelInfos_44d[];          // 0xb12818
-struct CFxPrtMult_44d {
-    float r, g, b, a, size, f5, life;
-    CFxPrtMult_44d* Init(float r, float g, float b, float a, float size, float f5, float life); // 0x4b2990
-};
-extern CFxSystem* gFxSmoke; // 0xb12600
-struct CAudioFront_44d {
-    void ReportFrontendAudioEvent(int ev, float a, float b); // 0x512f80
-};
-extern CAudioFront_44d gAudioFront_93c998;                                          // 0x93c998
-extern CText gText_949960;                                                          // 0x949960
+extern char g_9e3a74;                                                               // 0x9e3a74
+extern char gNoBombCharge;                                                          // 0x9e3a77 (bomb shops don't charge)
+extern char gNoResprayCharge_9e3a76;                                                // 0x9e3a76 (resprays don't charge)
+extern char g_9e3a75;                                                               // 0x9e3a75
+extern int gLastResprayGarage;                                                      // 0x9e3a6c
+extern unsigned gLastFullMsgTime_9e3a70;                                            // 0x9e3a70
+extern char* gGarageInside_bfcc64;                                                  // 0xbfcc64
+extern char* gGarageNotOutside_bfcc68;                                              // 0xbfcc68
+extern unsigned gTimeInMs_44d;                                                      // 0xc0fd74
+extern unsigned gFrameCounter;                                                      // 0xc0fd40
+extern unsigned char gCurrentPlayer_44d;                                            // 0xc100bc
+extern int gPlayerMoney[];                                                          // 0xc10188 (player info stride 0x190)
+extern char gModel16cLoadState_95e520;                                              // 0x95e520 (streaming info of model 0x16c, load state)
+extern char gStoredCars[][0x100];                                                   // 0x9e2668
+extern unsigned gCarColours[];                                                      // 0xbc5bc0 (RGBA)
+extern char* gModelInfos_44d[];                                                     // 0xb12818
+extern CFxSystem* gFxSmoke;                                                         // 0xb12600
 CVector* FindPlayerCoors_44d(CVector* out, int player);                             // 0x560ce0
 char* FindPlayerWanted(int player);                                                 // 0x560f00 (+0x1e flags, +0x2c level)
 char* GetPad(int i);                                                                // 0x550530
@@ -1833,11 +1815,11 @@ void CGarage_44b::Update(int index) {
                         return;
                     }
                     if (type == 2)
-                        gAudioFront_93c998.ReportFrontendAudioEvent(0x12, 0.0f, 1.0f);
+                        AudioEngine.ReportFrontendAudioEvent(0x12, 0.0f, 1.0f);
                     else if (type == 3)
-                        gAudioFront_93c998.ReportFrontendAudioEvent(0x13, 0.0f, 1.0f);
+                        AudioEngine.ReportFrontendAudioEvent(0x13, 0.0f, 1.0f);
                     else if (type == 4)
-                        gAudioFront_93c998.ReportFrontendAudioEvent(0x14, 0.0f, 1.0f);
+                        AudioEngine.ReportFrontendAudioEvent(0x14, 0.0f, 1.0f);
                     state = 3;
                     if (!gNoBombCharge)
                         TakeMoney_44d(500);
@@ -1885,13 +1867,13 @@ void CGarage_44b::Update(int index) {
                     if (FindPlayerVehicle_560da0(-1, false)[0x4a8] & 7) {
                         ShowGarageMessage_44d("GA_5", -1, 4000, -1);
                         state = 4;
-                        gAudioFront_93c998.ReportFrontendAudioEvent(0x11, 0.0f, 1.0f);
+                        AudioEngine.ReportFrontendAudioEvent(0x11, 0.0f, 1.0f);
                         return;
                     }
                     if (!gNoBombCharge && gPlayerMoney[gCurrentPlayer_44d * 100] < 500) {
                         ShowGarageMessage_44d("GA_4", -1, 4000, -1);
                         state = 4;
-                        gAudioFront_93c998.ReportFrontendAudioEvent(0xe, 0.0f, 1.0f);
+                        AudioEngine.ReportFrontendAudioEvent(0xe, 0.0f, 1.0f);
                         return;
                     }
                     state = 2;
@@ -1976,13 +1958,12 @@ void CGarage_44b::Update(int index) {
                             ((char*)v)[0x437] = c4;
                             v->Func_70aa60(-1);
                             if (changed) {
-                                CFxPrtMult_44d prt;
-                                prt.Init(1.0f, 0.0f, 0.0f, 0.6f, 0.7f, 1.0f, 0.4f);
+                                CFxPrtMult prt(1.0f, 0.0f, 0.0f, 0.6f, 0.7f, 1.0f, 0.4f);
                                 unsigned col = gCarColours[(unsigned char)((char*)v)[0x434]];
                                 float s = 255.0;
-                                prt.r = (int)(col & 0xff) / s;
-                                prt.g = (int)(col >> 8 & 0xff) / s;
-                                prt.b = (int)(col >> 16 & 0xff) / s;
+                                prt.m_mult[0] = (int)(col & 0xff) / s;
+                                prt.m_mult[1] = (int)(col >> 8 & 0xff) / s;
+                                prt.m_mult[2] = (int)(col >> 16 & 0xff) / s;
                                 CVector vel;
                                 vel.x = 0.0f;
                                 vel.y = 0.0f;
@@ -1992,7 +1973,7 @@ void CGarage_44b::Update(int index) {
                                     pos.x = RandomFloat(-3.0f, 3.0f) + pos.x;
                                     pos.y = RandomFloat(-3.0f, 3.0f) + pos.y;
                                     vel.z = RandomFloat(0.0f, 0.05f);
-                                    gFxSmoke->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)(&prt), -1.0f, 1.2f, 0.6f, 0);
+                                    gFxSmoke->AddParticle(&pos, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, 0);
                                 }
                             }
                         }
@@ -2035,7 +2016,7 @@ void CGarage_44b::Update(int index) {
                         ev = 0xf;
                     reject:
                         state = 4;
-                        gAudioFront_93c998.ReportFrontendAudioEvent(ev, 0.0f, 1.0f);
+                        AudioEngine.ReportFrontendAudioEvent(ev, 0.0f, 1.0f);
                     } else {
                         if (gPlayerMoney[gCurrentPlayer_44d * 100] < 100 && !gNoResprayCharge_9e3a76) {
                             ShowGarageMessage_44d("GA_3", -1, 4000, -1);
@@ -2060,7 +2041,7 @@ void CGarage_44b::Update(int index) {
                         Func_44c2d0(FindPlayerVehicle_560da0(-1, false));
                     if (Func_44daf0()) {
                         state = 0;
-                        gAudioFront_93c998.ReportFrontendAudioEvent(0x10, 0.0f, 1.0f);
+                        AudioEngine.ReportFrontendAudioEvent(0x10, 0.0f, 1.0f);
                         timer = gTimeInMs_44d + 2000;
                         IncrementStat(0xb1, GetStatValue(0xb0));
                         SetStatValue(0xb0, 0.0f);
@@ -4522,10 +4503,6 @@ class CTypedBulkCall_451aa0 {
 public:
     void Call(unsigned int, unsigned int); // 0x451aa0
 };
-class CTypedBulkCall_600740 {
-public:
-    void Call(int); // 0x600740
-};
 extern float gTypedDraft_8a1e20;           // 0x8a1e20
 extern float gTypedDraft_8a2478;           // 0x8a2478
 unsigned short* TypedBulkCall_550530(int); // 0x550530
@@ -4555,7 +4532,7 @@ void Func_458260(int param_1, int param_2) {
         *(unsigned int*)(param_2 + 0x46c) = *(unsigned int*)(param_2 + 0x46c) | 0x4000;
     }
     if (*(int*)(param_2 + 0x530) == 0x13) {
-        ((CTypedBulkCall_600740*)(param_2))->Call((int)(1));
+        ((CPed*)(param_2))->SetPedState((int)(1));
     }
     return;
 }
@@ -4683,14 +4660,6 @@ void CMathBulkView_44a000::Func_450670(unsigned int param_2, unsigned int param_
     return;
 }
 
-class CNextBulkCall_6f55a0 {
-public:
-    void Call(int); // 0x6f55a0
-};
-class CNextBulkCall_6f55c0 {
-public:
-    int Call(); // 0x6f55c0
-};
 extern float gNextDraft_8a2450; // 0x8a2450
 
 // 0x44b770
@@ -4707,13 +4676,13 @@ void Func_44b770(int param_1) {
     }
     pvVar1 = (void*)(param_1 + 0x5a0);
     *(float*)(param_1 + 0x4c0) = fVar2;
-    uVar3 = ((CNextBulkCall_6f55c0*)(pvVar1))->Call();
+    uVar3 = ((CDamageManager*)(pvVar1))->Func_6f55c0();
     if (uVar3 < 0x113) {
-        ((CNextBulkCall_6f55a0*)(pvVar1))->Call((int)(0x113));
+        ((CDamageManager*)(pvVar1))->Func_6f55a0((int)(0x113));
         return;
     }
-    iVar4 = ((CNextBulkCall_6f55c0*)(pvVar1))->Call();
-    ((CNextBulkCall_6f55a0*)(pvVar1))->Call((int)(iVar4));
+    iVar4 = ((CDamageManager*)(pvVar1))->Func_6f55c0();
+    ((CDamageManager*)(pvVar1))->Func_6f55a0((int)(iVar4));
     return;
 }
 
@@ -4788,10 +4757,6 @@ void Func_44d000() {
     gLayoutDraft_9e3ab0 = 0;
 }
 
-class CBranchBulkCall_5b3380 {
-public:
-    void Call(); // 0x5b3380
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern double gBranchDraft_8a1ed8;        // 0x8a1ed8
 extern double gBranchDraft_8a1fa8;        // 0x8a1fa8
@@ -4806,10 +4771,6 @@ public:
     unsigned int* Func_455060(unsigned int* param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8);
 };
 
-struct CRefHolder_44a000 {
-    void RegisterReference(char** ref); // 0x568e60
-};
-
 // 0x44ab30
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void Func_44ab30(short param_1, int param_2) {
@@ -4821,7 +4782,7 @@ void Func_44ab30(short param_1, int param_2) {
     }
     iVar1 = param_1 * 0xd8;
     (&gBranchDraft_9e3b00)[param_1 * 0x36] = param_2;
-    ((CRefHolder_44a000*)param_2)->RegisterReference((char**)&(&gBranchDraft_9e3b00)[param_1 * 0x36]);
+    ((CEntity*)param_2)->RegisterReference((void**)&(&gBranchDraft_9e3b00)[param_1 * 0x36]);
     if ((&gBranchDraft_9e3b0d)[iVar1] == '\x05') {
         (&gBranchDraft_9e3b0d)[iVar1] = 0;
     }
@@ -4889,7 +4850,7 @@ long double CBranchBulkView_44a000::Func_453e30(unsigned int param_2) {
             local_18 = (float)(int)*(short*)(iVar8 + 10) * fVar4 -
                        (float)(int)*(short*)(local_8 + 10) * fVar4;
             local_14 = 0;
-            ((CBranchBulkCall_5b3380*)(&local_1c))->Call();
+            ((CVector*)(&local_1c))->Normalise();
             fVar10 = (long double)(gta_missing_at(0x453fd4, "unwritten call in bulk reconstruction"), (double)0);
             return (long double)(((float)fVar10 * (float)gBranchDraft_8a2b68) / (float)gBranchDraft_8a1fa8);
         }
@@ -5151,8 +5112,9 @@ extern unsigned int FuncD44a_853e30();                                      // 0
 extern void FuncD44a_778680(unsigned int a0);                               // 0x778680
 extern int FuncD44a_853e0c();                                               // 0x853e0c
 extern float FuncD44a_582a50(float a0, float a1, float a2, int a3, int a4); // 0x582a50
+// kept: the real CPathFind::FindNodeClosestToCoors (CVector by value) makes 0x4533f0 worse (10.5% -> 8.7%)
 struct CPathFind_44a {
-    unsigned* Func_453020(unsigned* out, float x, float y, float z, int type, float maxDist, int a, int b, int c, int d, int e); // 0x453020 (thiscall on the path finder, this of the callers)
+    unsigned* Func_453020(unsigned* out, float x, float y, float z, int type, float maxDist, int a, int b, int c, int d, int e); // 0x453020
 };
 extern float FuncD44a_8547ea();                                        // 0x8547ea
 extern void FuncD44a_454630(int a0);                                   // 0x454630
@@ -5170,18 +5132,7 @@ extern int FuncD44a_4de870(unsigned int a0, int a1, int a2, float a3); // 0x4de8
 extern void FuncD44a_458260();                                         // 0x458260
 extern void FuncD44a_458160();                                         // 0x458160
 extern float FuncD44a_54cbd0(float a0, float a1);                      // 0x54cbd0
-struct CCameraFn_44a {
-    void Func_5188d0(); // 0x5188d0
-    void Func_5188c0(); // 0x5188c0
-}; // (thiscall on the camera)
-extern CCameraFn_44a gCam_44a; // 0xbfc448
-struct CAnimAssoc_44a {
-    void Func_4d8e10(void* cb, int data); // 0x4d8e10 (this = the anim association)
-};
-struct CVector2D_44a_mag {
-    float x, y;
-    float Magnitude(); // 0x4219e0
-};
+extern CCamera gCam_44a;                                               // 0xbfc448
 
 // 0x44c480
 unsigned int CGarage_44b::Func_44c480(int param_2) {
@@ -5391,11 +5342,6 @@ void COnscreenCounterEntry_450::Func_450200(unsigned int param_2) {
     }
 }
 
-struct CAudio_44a {
-    void ReportFrontendAudioEvent(int ev, float a, float b); // 0x512f80
-};
-extern CAudio_44a gAudio_44a; // 0x93c998
-
 // 0x450280
 void COnscreenTimerEntry_450::Process() {
     int* param_1 = (int*)this;
@@ -5415,7 +5361,7 @@ void COnscreenTimerEntry_450::Process() {
                 return;
             }
             if (((unsigned int)(iVar2 / 1000) < (unsigned int)param_1[0xf]) && (gD44a_bfc485 == '\0')) {
-                gAudio_44a.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
+                AudioEngine.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
                 return;
             }
         }
@@ -5967,11 +5913,6 @@ unsigned int CPathFind::Func_454080(unsigned int x, unsigned int y, unsigned int
     return node;
 }
 
-struct CVector2D_44a {
-    float x, y;
-    void Normalise(); // 0x451f20
-};
-
 // 0x454110
 // The point beside a path node on the carriageway edge: the node's position moved sideways (width byte +0x16,
 // 0.0625 m per unit plus 2.7) along the normal of the link to its first neighbour; *flag tells whether the node exists.
@@ -5996,7 +5937,7 @@ CVector* CPathFind::NodeCoors_454110(CVector* out, int address, bool* ok) {
         unsigned link = *(unsigned*)((char*)(intptr_t)*(int*)(pf + 0xa44 + area * 4) + sh * 4);
         if (*(int*)(pf + 0x804 + (link & 0xffff) * 4) != 0) {
             char* node2 = (char*)(intptr_t)*(int*)(pf + 0x804 + (link & 0xffff) * 4) + (link >> 16) * 0x1c;
-            CVector2D_44a d;
+            CVector2D d;
             d.x = ((CPathNode*)node2)->GetPos().x - ((CPathNode*)node)->GetPos().x;
             d.y = ((CPathNode*)node2)->GetPos().y - ((CPathNode*)node)->GetPos().y;
             d.Normalise();
@@ -6063,10 +6004,6 @@ float* CPathFind::Func_4542d0(float* param_2, unsigned int param_3, unsigned int
     return param_2;
 }
 
-struct CObj_44a000_454 {
-    void Func_454630(int a); // 0x454630
-};
-
 // 0x454930
 void CPathFind::Func_454930(float param_2, float param_3, float param_4, float param_5) {
     int param_1 = (intptr_t)this;
@@ -6075,7 +6012,7 @@ void CPathFind::Func_454930(float param_2, float param_3, float param_4, float p
     this->m_loadAreaRequestMaxX = param_3;
     this->m_loadAreaRequestMinY = param_4;
     this->m_loadAreaRequestMaxY = param_5;
-    ((CObj_44a000_454*)this)->Func_454630(1);
+    this->UpdateStreaming(1);
 }
 
 // 0x454a80
@@ -6800,7 +6737,7 @@ void CPhoneBoothList::Func_4586d0() {
         } else {
             iVar9 = FuncD44a_4de870(*(unsigned int*)(iVar8 + 0x18), 0, 0x92, 8.0f);
             *(unsigned short*)(iVar9 + 0x2e) = *(unsigned short*)(iVar9 + 0x2e) & 0xfffb;
-            ((CAnimAssoc_44a*)(intptr_t)iVar9)->Func_4d8e10((void*)FuncD44a_458260, iVar8);
+            ((CAnimBlendAssociation*)(intptr_t)iVar9)->Func_4d8e10((void*)FuncD44a_458260, iVar8);
         }
     }
     int iVar9 = (int)FuncD44a_560da0(0xffffffff, 0);
@@ -6875,7 +6812,9 @@ void CPhoneBoothList::Func_4586d0() {
                                     int c2 = (int)(intptr_t)((CPlaceable*)(intptr_t)*piVar12)->GetMatrix();
                                     float fVar2 = *(float*)(c2 + 0x14);
                                     float fVar3 = *(float*)(c1 + 0x10);
-                                    CVector2D_44a_mag mv = {fVar4, fVar5};
+                                    CVector2D mv;
+                                    mv.x = fVar4;
+                                    mv.y = fVar5;
                                     float fVar13 = mv.Magnitude();
                                     if ((fVar3 * fVar4 + fVar2 * fVar5) / fVar13 < (float)-0.8500000238418579) {
                                         int obj = *piVar12;
@@ -6894,7 +6833,7 @@ void CPhoneBoothList::Func_4586d0() {
                                         gCam_44a.Func_5188c0();
                                         curPlayer->Func_561590(1, 1e+04f);
                                         int assoc = FuncD44a_4de870(*(unsigned int*)(iVar8 + 0x18), 0, 0x91, 4.0f);
-                                        ((CAnimAssoc_44a*)(intptr_t)assoc)->Func_4d8e10((void*)FuncD44a_458160, (int)(intptr_t)(piVar12 - 10));
+                                        ((CAnimBlendAssociation*)(intptr_t)assoc)->Func_4d8e10((void*)FuncD44a_458160, (int)(intptr_t)(piVar12 - 10));
                                         gD44a_9ef5ec = '\x01';
                                         gD44a_9ef5e8 = iVar8;
                                     }

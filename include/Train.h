@@ -14,6 +14,7 @@ public:
     void Render();
     bool IsRoomForPedToLeaveCar(int a0, int a1);
     void Func_7104f0();                                              // 0x7104f0
+    void Func_706f90(); // 0x706f90 (the train placed on its track)
     void Func_708510();                                              // 0x708510
     void Func_7066c0(void* p2, unsigned unused, int slot, float dt); // 0x7066c0
     void DoVehicleLights(CMatrix*, unsigned);                        // 0x71be90

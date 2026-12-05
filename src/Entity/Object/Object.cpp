@@ -8,7 +8,7 @@
 #include "AudioEngine.h"
 #include "BreakManager.h"
 #include "FxManager.h"
-#include "unk/CUnk_71e6d0.h"
+#include "EntryPool_71e.h"
 #include "VehicleModelInfo.h"
 #include "Chain.h"
 #include "PtrNodeDouble.h"

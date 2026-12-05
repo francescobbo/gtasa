@@ -1,6 +1,7 @@
 #pragma once
 #include "Vector.h"
 #include "Fire.h"
+#include "DraftArg.h"
 
 // CFireMgr: the global fire manager at 0xbff250 (g_bff250 in unit_5483f0.cpp). The units' copies
 // (CFireMgr_*, CFireManager_*, CFireMgrF_*, CRadius_* ...) are views of this one object.
@@ -20,6 +21,9 @@ public:
     void StartFire(char* e, char* creator, float size, int a, int time, int b);            // 0x549da0 (from unit_768cb0.cpp)
     void* Func_549640(CVector* pos, float radius);                                         // 0x549640 a fire within radius of pos (0: none)
     void StartFireAt(CVector pos, float size, int a, int creator, int time, int b, int c); // 0x549c30 a fire at a position
+    int Func_549fb0(CVector* pos, char* entity, DArg a3, int a4, unsigned char gen, int size);  // 0x549fb0 (defined in unit_5483f0.cpp as CDraft_5483f0::Draft_549fb0)
+    bool Func_549520(short slot);                                                              // 0x549520
+    void Func_549560();                                                                        // 0x549560
     CFire records[60];                                                                     // +0x0
     int field_960;                                                                         // +0x960
 };

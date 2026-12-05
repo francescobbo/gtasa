@@ -62,6 +62,8 @@ public:
     bool Func_5ffde0();                                                                                       // 0x5ffde0
     bool Func_600030();                                                                                       // 0x600030
     void Func_6023d0();                                                                                       // 0x6023d0
+    bool Func_5fd2b0(CEntity* other, bool flag);                                                              // 0x5fd2b0 (defined in unit_5fc40e.cpp as CSightCheck_5fd's method)
+    void Func_5fb360(unsigned int a, int b);                                                                  // 0x5fb360 (defined in unit_5faa00.cpp as CTypedBulkView_5faa00's method)
     CEntity* Func_6040f0(CEntity* entity, CVector offset, int heading, float angle, int weapon);              // 0x6040f0
     CEntity* Func_6042b0(CEntity* entity, CVector offset, int heading, float angle, float extra, int weapon); // 0x6042b0
     void ApplyPedHeading_601650();                                                                            // 0x601650

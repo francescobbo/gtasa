@@ -23,6 +23,8 @@
 #include "Plane.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Camera.h"
+#include "Train.h"
+#include "Rgba_72f340.h"
 #include "StaticObjects.h"
 
 // Unit 0x458e20-0x45f3e0 (split from unit_44ac20.cpp; start: low objmap boundary, after the path-node
@@ -248,13 +250,9 @@ void Font_736e90(int a, int b);                                                 
 void FontSetScale(float w, float h);                                                                          // 0x736c00
 void Font_736ef0(int a);                                                                                      // 0x736ef0
 void Font_736d80(float a);                                                                                    // 0x736d80
-struct CRGBA_72f340 {
-    unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
-};
-void FontSetColor(CRGBA_72f340 c);                           // 0x736ca0
-void Font_736d30(int a);                                     // 0x736d30
-void PrintString(float x, float y, const unsigned short* s); // 0x738180
+void FontSetColor(CRGBA_72f340 c);                                                                            // 0x736ca0
+void Font_736d30(int a);                                                                                      // 0x736d30
+void PrintString(float x, float y, const unsigned short* s);                                                  // 0x738180
 // draws and clears the queued pickup texts ("$value" for money)
 // 0x4593a0
 void RenderPickupTexts() {
@@ -408,11 +406,8 @@ extern unsigned short gPickupModel_93fe70_459; // 0x93fe70
 extern unsigned short gPickupModel;            // 0x93fe74
 extern unsigned short gPickupModel_93fe78_459; // 0x93fe78
 extern char* gPickupRenderModels_459[];        // 0xb12818
-struct CPickupRenderText_459 {
-    const char* Get(const char* key); // 0x6cda20
-};
-extern CPickupRenderText_459 gPickupRenderText_459; // 0x949960
-bool PickupSpecialCoronaZone();                     // 0x742760
+extern CText gText_45b;                        // 0x949960
+bool PickupSpecialCoronaZone();                // 0x742760
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar,
                      bool checkNear); // 0x7539f0
 void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
@@ -489,7 +484,7 @@ void Func_459c10_545(void* object) {
                 entry.value = *(unsigned short*)(data + 0x13e) * 5;
                 if (model == gPickupModel_93fe70_459 || model == gPickupModel) {
                     unsigned property = FindPickupForObject_459540(object)->flags >> 4 & 7;
-                    entry.text = gPickupRenderText_459.Get(GetPropertyKey_459970(property));
+                    entry.text = gText_45b.Get(GetPropertyKey_459970(property));
                 } else
                     entry.text = 0;
                 if (model == gPickupModel)
@@ -548,6 +543,7 @@ void Func_7771e0_45a(int a, int b);                     // 0x7771e0 (with the we
 CEntity* CreateObject(int model, bool b);               // 0x5b9160
 void MakeSureSlotInObjectPoolIsEmpty_45a(int slot);     // 0x565280
 void* ObjectNewAtHandle_45a(unsigned size, int handle); // 0x5b90c0
+// kept: the real CObject ctor (Object.h) is inlined here and costs the match of 0x45af10
 struct CObjectCtor_45a {
     void* Construct(int model, bool b); // 0x5b8f40 (ctor on this, returns it)
 };
@@ -775,17 +771,14 @@ void RemovePickup(int handle) {
         gPickups[idx].Remove();
 }
 
-extern char g_abaa48;                       // 0xabaa48
-extern unsigned gFrameCounter;              // 0xc0fd40
-extern int g_9f505c_45d, g_9f5058_45d;      // 0x9f505c, 0x9f5058
-extern char* gPlayer0Ped_c100d0_45d;        // 0xc100d0 (player infos +0: ped)
-extern int g_c10260;                        // 0xc10260 (second player's ped)
-extern unsigned char gCurrentPlayer_45d;    // 0xc100bc
-extern unsigned short gNumCollected_9f003c; // 0x9f003c
-CPad* GetPad_45d(int i);                    // 0x550530
-struct CTaskManager_45d {
-    void* FindActiveTaskByType(int type); // 0x61d280 (on the intelligence)
-};
+extern char g_abaa48;                                 // 0xabaa48
+extern unsigned gFrameCounter;                        // 0xc0fd40
+extern int g_9f505c_45d, g_9f5058_45d;                // 0x9f505c, 0x9f5058
+extern char* gPlayer0Ped_c100d0_45d;                  // 0xc100d0 (player infos +0: ped)
+extern int g_c10260;                                  // 0xc10260 (second player's ped)
+extern unsigned char gCurrentPlayer_45d;              // 0xc100bc
+extern unsigned short gNumCollected_9f003c;           // 0x9f003c
+CPad* GetPad_45d(int i);                              // 0x550530
 char* FindPlayerPed_45d(int player);                  // 0x560ee0
 char* FindPlayerVehicle_45d(int player, bool remote); // 0x560da0
 void WorldAdd_45d(void* e);                           // 0x57c410
@@ -798,24 +791,20 @@ extern unsigned short gPickupModel_93fe24, gPickupModel_93fe48, gPickupModel_93f
     gPickupModel_93fe5c, gPickupModel_93fe60, gPickupModel_93fe6c, gPickupModel_93fe70, gPickupModel_93fe74,
     gPickupModel_93fe7c, gPickupModel_93fe80;
 // 0x93fe24, 0x93fe48, 0x93fe50, 0x93fe58, 0x93fe5c, 0x93fe60, 0x93fe6c, 0x93fe70, 0x93fe74, 0x93fe7c, 0x93fe80
-extern unsigned short gDefaultAmmo_914878[]; // 0x914878: per weapon type
-extern char gPlayerInfos_45b[][0x190];       // 0xc100d0 (+0xb8 money, +0x14f max health, +0x150 max armour)
-extern int gPlayerMoney;                     // 0xc10188
-extern unsigned char gCurrentPlayer_45b;     // 0xc100bc
-extern int g_9f505c_45b, g_9f5058_45b;       // 0x9f505c, 0x9f5058
-extern char g_9f0038_45b;                    // 0x9f0038
-extern char* g_9f0034_45b;                   // 0x9f0034
-extern CVector g_9f5064_45b;                 // 0x9f5064
-extern unsigned g_9f0030_45b;                // 0x9f0030
-extern char gHudOn;                          // 0xc3552a
-extern CVector g_9e244c;                     // 0x9e244c
-extern float g_9e2300;                       // 0x9e2300
-extern char gPropertyText_ca7c48[];          // 0xca7c48
-struct CPedIntelligence_45b {
-    int GetTaskJetPack(); // 0x61d4b0
-};
+extern unsigned short gDefaultAmmo_914878[];                                                                // 0x914878: per weapon type
+extern char gPlayerInfos_45b[][0x190];                                                                      // 0xc100d0 (+0xb8 money, +0x14f max health, +0x150 max armour)
+extern int gPlayerMoney;                                                                                    // 0xc10188
+extern unsigned char gCurrentPlayer_45b;                                                                    // 0xc100bc
+extern int g_9f505c_45b, g_9f5058_45b;                                                                      // 0x9f505c, 0x9f5058
+extern char g_9f0038_45b;                                                                                   // 0x9f0038
+extern char* g_9f0034_45b;                                                                                  // 0x9f0034
+extern CVector g_9f5064_45b;                                                                                // 0x9f5064
+extern unsigned g_9f0030_45b;                                                                               // 0x9f0030
+extern char gHudOn;                                                                                         // 0xc3552a
+extern CVector g_9e244c;                                                                                    // 0x9e244c
+extern float g_9e2300;                                                                                      // 0x9e2300
+extern char gPropertyText_ca7c48[];                                                                         // 0xca7c48
 CPad* GetPad_45b(int i);                                                                                    // 0x550530
-extern CText gText_45b;                                                                                     // 0x949960
 void SetHelpMessage(const char* text, int a, int b, int c);                                                 // 0x594cb0
 char Func_594c10();                                                                                         // 0x594c10
 void InsertNumberInString_45b(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, char* out); // 0x6cb9c0
@@ -1101,7 +1090,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         }
         if (((CEntity*)object)->m_modelIndex == gPickupModel_93fe5c && (Func_469de0_45b() || Func_43fa60_45b() || !Func_54d7c0()))
             goto done;
-        if (((CEntity*)object)->m_modelIndex == 0x172 && ((CPedIntelligence_45b*)(*(char**)&pedp->m_intelligence))->GetTaskJetPack())
+        if (((CEntity*)object)->m_modelIndex == 0x172 && ((CPedIntelligence*)(*(char**)&pedp->m_intelligence))->GetTaskJetPack())
             goto done;
         if (type == 0x10 && 10.0f > revenue)
             goto done;
@@ -1280,11 +1269,11 @@ void UpdatePickups() {
         g_9f5058_45d = g_9f5058_45d - 1 >= 0 ? g_9f5058_45d - 1 : 0;
     if (GetPad_45d(0)->Func_5510a0())
         g_9f505c_45d = 0;
-    CTaskManager_45d* tm = (CTaskManager_45d*)*(char**)(gPlayer0Ped_c100d0_45d + 0x47c);
+    CPedIntelligence* tm = (CPedIntelligence*)*(char**)(gPlayer0Ped_c100d0_45d + 0x47c);
     bool two = false;
-    bool one = !tm->FindActiveTaskByType(0x2bd) && !((CTaskManager_45d*)*(char**)(gPlayer0Ped_c100d0_45d + 0x47c))->FindActiveTaskByType(0x640);
+    bool one = !tm->Func_61d280(0x2bd) && !((CPedIntelligence*)*(char**)(gPlayer0Ped_c100d0_45d + 0x47c))->Func_61d280(0x640);
     if (g_c10260) // sic: the tasks are checked on player 1's ped again
-        two = !((CTaskManager_45d*)*(char**)(gPlayer0Ped_c100d0_45d + 0x47c))->FindActiveTaskByType(0x2bd) && !((CTaskManager_45d*)*(char**)(gPlayer0Ped_c100d0_45d + 0x47c))->FindActiveTaskByType(0x640);
+        two = !((CPedIntelligence*)*(char**)(gPlayer0Ped_c100d0_45d + 0x47c))->Func_61d280(0x2bd) && !((CPedIntelligence*)*(char**)(gPlayer0Ped_c100d0_45d + 0x47c))->Func_61d280(0x640);
     k = (int)(gFrameCounter % 6) * 0x26c;
     for (int i = k / 6; i < (k + 0x26c) / 6; i++) {
         CPickup_459* p = &gPickups[i];
@@ -1564,12 +1553,6 @@ void StopPlayback_45dd00(int slot);                          // 0x45dd00
 void StopPlaybackOfVehicle(char* v);                         // 0x45e9c0
 void RestoreFrame_45e0c0(char* v, char* frame, bool stop);   // 0x45e0c0
 void InterpolateFrame_45e1b0(char* v, char* frame, float t); // 0x45e1b0
-struct CVehicleRec_45e {
-    void Func_706f90();         // 0x706f90 (trains)
-    void UpdateSectorEntries(); // 0x553530
-    void UpdateRW();            // 0x449e50
-    void UpdateRwFrame();       // 0x542460
-};
 void MarkPlaybackArea(CVector pos, float r, char* v, int a); // 0x706960
 // 0x45ec20
 void UpdateCarRecordings() {
@@ -1623,11 +1606,11 @@ void UpdateCarRecordings() {
             float t = num / (float)(*(unsigned*)next - t0);
             InterpolateFrame_45e1b0(gRecVehicle_9f5240[i], next, t);
             if (*(int*)(gRecVehicle_9f5240[i] + 0x594) == 6)
-                ((CVehicleRec_45e*)gRecVehicle_9f5240[i])->Func_706f90();
+                ((CTrain*)gRecVehicle_9f5240[i])->Func_706f90();
             ((void(__thiscall*)(char*, int))(*(void***)gRecVehicle_9f5240[i])[0x5c / 4])(gRecVehicle_9f5240[i], 0);
-            ((CVehicleRec_45e*)gRecVehicle_9f5240[i])->UpdateSectorEntries();
-            ((CVehicleRec_45e*)gRecVehicle_9f5240[i])->UpdateRW();
-            ((CVehicleRec_45e*)gRecVehicle_9f5240[i])->UpdateRwFrame();
+            ((CVehicle*)gRecVehicle_9f5240[i])->UpdateSectorEntries();
+            ((CVehicle*)gRecVehicle_9f5240[i])->UpdateRW();
+            ((CVehicle*)gRecVehicle_9f5240[i])->UpdateRwFrame();
             char* v = gRecVehicle_9f5240[i];
             CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
             MarkPlaybackArea(*p, 5.0f, v, 1);
@@ -1942,14 +1925,6 @@ store:
 
 unsigned int* TypedBulkCall_7771e0(int, char); // 0x7771e0
 
-class CMoreBulkCall_4100f0 {
-public:
-    void Call(unsigned int*, unsigned int*); // 0x4100f0
-};
-class CMoreBulkCall_459b20 {
-public:
-    void Call(); // 0x459b20
-};
 extern float gMoreDraft_8a1dc8;                                                                        // 0x8a1dc8
 extern float gMoreDraft_8a24b8;                                                                        // 0x8a24b8
 unsigned int MoreBulkCall_769940(int, int, int, float, float, float, int, unsigned char, float, char); // 0x769940
@@ -1995,13 +1970,10 @@ void Func_45df80(int param_1) {
 }
 
 bool NextBulkCall_415ae0(float*, float*); // 0x415ae0
+// kept: the real CColLine ctor (ColLine.h) is inlined here and costs the match of 0x45d000 / 0x45d810
 class CNextBulkCall_4100f0 {
 public:
     void* Call(unsigned int*, unsigned int*); // 0x4100f0
-};
-class CNextBulkCall_459b20 {
-public:
-    void Call(); // 0x459b20
 };
 extern float gNextDraft_8a1dc8;                                                                                            // 0x8a1dc8
 extern float gNextDraft_8a24b8;                                                                                            // 0x8a24b8
@@ -2102,7 +2074,7 @@ void CNextBulkView_458e20::Func_45d000(unsigned int param_2, unsigned int param_
                 pfVar4 = (float*)(this->field_4 + 4);
             }
             NextBulkCall_769940((int)(0), (int)(0), (int)(8), *(CVector*)pfVar4, (int)(0), (unsigned char)(1), gNextDraft_8a1dc8, (char)('\0'));
-            ((CNextBulkCall_459b20*)((void*)param_1))->Call();
+            ((CPickup_459*)((void*)param_1))->Remove();
         }
     }
     return;
@@ -2134,13 +2106,15 @@ void Func_45def0(int param_1) {
 }
 
 bool LayoutBulkCall_415ae0(float*, float*); // 0x415ae0
-class CLayoutBulkCall_4100f0 {
-public:
-    void* Call(unsigned int*, unsigned int*); // 0x4100f0
-};
+// kept: the real CColLine ctor (ColLine.h) is inlined here and costs the match
+// kept: CPickup_459::Remove is defined in this unit and would be inlined here
 class CLayoutBulkCall_459b20 {
 public:
     void Call(); // 0x459b20
+};
+class CLayoutBulkCall_4100f0 {
+public:
+    void* Call(unsigned int*, unsigned int*); // 0x4100f0
 };
 extern double gLayoutDraft_8a1ed8;                                                               // 0x8a1ed8
 extern float gLayoutDraft_8a1dc8;                                                                // 0x8a1dc8
@@ -2193,7 +2167,7 @@ void Func_45b480(float param_1, float param_2, float param_3, float param_4, flo
                 if (v >= param_3 && v <= param_4) {
                     v = (float)((double)(int)p->v[2] * scale);
                     if (v >= param_5 && v <= param_6) {
-                        ((CLayoutBulkCall_459b20*)((char*)&p->v[0] - 0x10))->Call();
+                        ((CPickup_459*)((char*)&p->v[0] - 0x10))->Remove();
                         scale = gLayoutDraft_8a1ed8;
                     }
                 }

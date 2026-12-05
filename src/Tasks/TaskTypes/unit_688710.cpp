@@ -21,6 +21,9 @@
 #include "events/EventClasses.h"
 #include "EntitySeekPosCalculator.h"
 #include "BaseModelInfo.h"
+#include "Wanted.h"
+#include "AnimBlendAssoc.h"
+#include "Fx.h"
 void AssocDeleteCB(void*, void*);                                                             // 0x4db9e0, an empty function used as a callback
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 extern unsigned gTimeMs_68a;                                                                  // 0xc0fd74
@@ -60,11 +63,9 @@ struct CLeaveCarInit_68d {
 };
 struct CGoToStandStillInit_68d {                                                                             // CTaskComplexGoToPointAndStandStill (0x28)
     CGoToStandStillInit_68d(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); // 0x691820
-    void SetTarget(CVector* p, float r, float r2, char a);                                                   // 0x46fdd0
 };
 struct CGoToAnyMeansInit_68d {                                                                            // CTaskComplexFollowNodeRoute (0x60)
     CGoToAnyMeansInit_68d(int moveState, CVector* p, float r, float r2, float r3, char a, int b, char c); // 0x698990
-    void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool a);                           // 0x69bf60
 };
 
 // CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> (RTTI, vtable 0x8bad2c), 0x58 bytes
@@ -903,9 +904,6 @@ static CTask* MakeHassleSeek_68d(CReferenced* target, float radius) {
                : 0;
 }
 
-struct CTrackBulk_688710 {
-    void Func_688140(int a); // 0x688140 (thiscall on the track task)
-};
 struct CBulkView_688710 {
     void Func_687a90(float a, float b, float c); // 0x687a90 (thiscall on the sub task)
 };
@@ -933,7 +931,7 @@ void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
         if (f50 < field_24 * field_24 && m_pSubTask->MakeAbortable(p, 1, 0)) return CreateNextSubTask(p);
     } else if (type == 0x39e) {
         if (field_24 * field_24 <= f50 && m_pSubTask->MakeAbortable(p, 1, 0)) return CreateNextSubTask(p);
-        reinterpret_cast<CTrackBulk_688710*>(this)->Func_688140((intptr_t)p);
+        reinterpret_cast<CTaskComplexTrackEntity*>(this)->Func_688140((intptr_t)p);
         reinterpret_cast<CBulkView_688710*>(m_pSubTask)->Func_687a90((*(float*)&this->field_40[4]), (*(float*)&this->field_40[8]), (*(float*)&this->field_40[12]));
         ((CTaskSimpleGoToPointFine*)m_pSubTask)->field_20 = this->field_3c;
     }
@@ -1012,20 +1010,14 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
     return 0;
 }
 
-struct CWanderDist_68b {
-    float Func_693810(CPed* ped); // 0x693810 (the wander subtask)
-};
 struct CFx_68b {
     void Func_4b1a50(CPed* ped, int bone); // 0x4b1a50
-    void Func_4b19f0();                    // 0x4b19f0
 }; // attach, play and kill
 struct CFxMgr_68b {
     CFx_68b* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3); // 0x4b1200
 };
-extern CFxMgr_68b gFxManager; // 0xb12650
+extern CFxMgr_68b gFxManager_688; // 0xb12650 (the real CFxManager global is gFxManager in Fx.h)
 struct CIk_68b {
-    bool Func_635f30(CPed* ped);        // 0x635f30
-    void Func_636020(CPed* ped, int t); // 0x636020
     void Func_636750(const char* name, CPed* ped, CPed* target, int time, int bone, CVector* pos, bool a7, float a8,
                      int a9, int a10, char force); // 0x636750 look at
 };
@@ -1040,9 +1032,6 @@ struct CTaskInit_68b {
     void* Func_639f80(int group, int id, float blend, char b); // 0x639f80 CTaskSimpleRunAnim (0x20)
     void* Func_63a990(int a, float b);                         // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
     void* Func_689a60(CPed* partner, unsigned char b);         // 0x689a60 (0x30)
-};
-struct CFacial_68b {
-    void Func_6bf910(int a0, int a1); // 0x6bf910
 };
 // the gangs anims are kept loaded while wanted; a wandering leader that waited (+0x10 timer) and
 // is near its point stops (500 ms) and the group's default tasks become type 5; the smoke exhale
@@ -1073,7 +1062,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
             field_10 = gTimeMs_68a;
             field_19 = 0;
         }
-        if ((unsigned)(field_14 + field_10) <= gTimeMs_68a && ((CWanderDist_68b*)m_pSubTask)->Func_693810(ped) < 2.0f) {
+        if ((unsigned)(field_14 + field_10) <= gTimeMs_68a && ((CTaskComplexWander*)m_pSubTask)->Func_693810(ped) < 2.0f) {
             field_c->intel.SetDefaultTaskAllocatorType(5);
             void* m = CTask::operator new(0x20);
             return m ? (CTask*)new (m) CStandStillInit_68d(500, 0, 0, 8.0f) : 0;
@@ -1092,10 +1081,10 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
             if (ped->m_rwObject) {
                 void* frame = *(char**)((char*)ped->m_rwObject + 4) + 0x10;
                 if (frame) {
-                    CFx_68b* fx = gFxManager.CreateFx("exhale", &off, frame, 0);
+                    CFx_68b* fx = gFxManager_688.CreateFx("exhale", &off, frame, 0);
                     if (fx) {
                         fx->Func_4b1a50(ped, 5);
-                        fx->Func_4b19f0();
+                        ((CFxSystem*)fx)->PlayAndKill();
                     }
                     field_30 = 0;
                 }
@@ -1105,7 +1094,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
     ScanForStuff(ped);
     if (!ped->IsVisibleOnScreen())
         return m_pSubTask;
-    if (!gIk_ca21e0_68b.Func_635f30(ped)) {
+    if (!gStareIk_688.Func_635f30(ped)) {
         float f = (float)((unsigned short)rand() * (1.0 / 32768.0));
         if ((int)(f * 100.0) > 0x5f) {
             float time = (float)RandomRange_68b(3000, 5000);
@@ -1138,8 +1127,8 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
     void* a12d = Func_4e07c0_68b(ped->m_rwObject, 0x12d);
     char* a12e = (char*)Func_4e07c0_68b(ped->m_rwObject, 0x12e);
     if (a12b || a12c || a12d || a12e) {
-        if (gIk_ca21e0_68b.Func_635f30(ped))
-            gIk_ca21e0_68b.Func_636020(ped, 0xfa);
+        if (gStareIk_688.Func_635f30(ped))
+            gStareIk_688.Func_636020(ped, 0xfa);
         ped->field_474 |= 0x400000;
         if (((a12c && *(float*)(a12c + 0x20) < 0.5f) || (a12e && *(float*)(a12e + 0x20) < 0.5f)) && !field_30) {
             field_28 = gTimeMs_68a;
@@ -1158,7 +1147,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
         if (RandomRange_68b(0, 100) == 0x32) {
             CTask* f = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133);
             if (f)
-                ((CFacial_68b*)f)->Func_6bf910(ChooseStareGesture(ped, held), 0x34);
+                ((CTaskSimpleHoldEntity*)f)->Func_6bf910(ChooseStareGesture(ped, held), 0x34);
         }
         return m_pSubTask;
     }
@@ -1625,7 +1614,7 @@ void* CTaskComplexSeekEntityXY_68a::ControlSubTask(void* p) {
                     if (m_pSubTask->GetTaskType() == 0x38a) {
                         float r = radius3 - 1.0f;
                         if (radius3 == 0.0f || r * r <= d2) {
-                            ((CGoToAnyMeansInit_68d*)m_pSubTask)->SetTarget(ped, &pt, radius, radius2, field_24, 0);
+                            ((CTaskComplexFollowNodeRoute*)m_pSubTask)->SetTarget(ped, &pt, radius, radius2, field_24, 0);
                         } else if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
                             void* m = CTask::operator new(0x28);
                             if (!m)
@@ -1640,7 +1629,7 @@ void* CTaskComplexSeekEntityXY_68a::ControlSubTask(void* p) {
                     } else if (!(*((unsigned char*)m_pSubTask + 0x24) & 0x10)) {
                         float r = radius3 + 1.0f;
                         if (radius3 == 0.0f || d2 <= r * r) {
-                            ((CGoToStandStillInit_68d*)m_pSubTask)->SetTarget(&pt, radius, radius2, 0);
+                            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&pt, radius, radius2, 0);
                         } else if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
                             void* m = CTask::operator new(0x60);
                             if (!m)
@@ -1902,11 +1891,7 @@ unsigned int* CEhBulkView_688710::Func_68c190(unsigned char param_2) {
     }
 }
 
-bool NextBulkCall_686ed0(); // 0x686ed0
-class CNextBulkCall_5b3380 {
-public:
-    void Call(); // 0x5b3380
-};
+bool NextBulkCall_686ed0();                            // 0x686ed0
 extern unsigned char gNextDraft_bd4ba0;                // 0xbd4ba0
 float NextBulkCall_54ca40(float);                      // 0x54ca40
 float NextBulkCall_54cae0(float, float, float, float); // 0x54cae0
@@ -1943,7 +1928,7 @@ void* CTaskComplexGangJoinRespond::ControlSubTask(void* p_param_2) {
     local_10 = *pfVar3 - *pfVar5;
     local_c = pfVar3[1] - pfVar5[1];
     local_8 = 0;
-    ((CNextBulkCall_5b3380*)(&local_10))->Call();
+    ((CVector*)(&local_10))->Normalise();
     fVar6 = (long double)NextBulkCall_54cae0((float)(local_10), (float)(local_c), (float)(0), (float)(0));
     fVar6 = (long double)NextBulkCall_54ca40((float)((float)fVar6));
     *(float*)(param_2 + 0x55c) = (float)fVar6;
@@ -1970,10 +1955,6 @@ void* CTaskComplexGangJoinRespond::ControlSubTask(void* p_param_2) {
     return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
 }
 
-class CLayoutBulkCall_4d8df0 {
-public:
-    void Call(int, int); // 0x4d8df0
-};
 extern float gLayoutDraft_8a2478; // 0x8a2478
 
 // 0x6899b0
@@ -1983,7 +1964,7 @@ bool CTaskLeanOnVehicle::MakeAbortable(void* p_param_2, int param_3, void* unuse
     if (param_3 == 2) {
         if ((*(int*)&this->field_14) != 0) {
             *(unsigned int*)((*(int*)&this->field_14) + 0x1c) = -1e+03f;
-            ((CLayoutBulkCall_4d8df0*)((*(void**)&this->field_14)))->Call((int)(0x4db9e0), (int)(0));
+            ((CAnimBlendAssociation*)((*(void**)&this->field_14)))->Func_4d8df0((int)(0x4db9e0), (int)(0));
             (*(unsigned int*)&this->field_14) = 0;
         }
         (*(unsigned char*)&this->field_2a) = 1;
@@ -2175,27 +2156,20 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
 }
 
 // Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
-struct CVec_68ff {
-    float x, y, z;
-    float Func_406f30(); // 0x406f30 (thiscall, length)
-};
-extern double g_8a1d38_68ff;                                           // 0x8a1d38 (time scale)
-extern double g_8a1ee0_68ff;                                           // 0x8a1ee0
-extern float g_c0fd50_68ff;                                            // 0xc0fd50 (time step)
-extern int g_bfc4f8_68ff;                                              // 0xbfc4f8 (mode flag)
-extern double g_8b7ac8_68ff;                                           // 0x8b7ac8
-extern double g_8a4060_68ff;                                           // 0x8a4060
-extern float g_8ba998_68ff;                                            // 0x8ba998
-extern float g_8a1f5c_68ff;                                            // 0x8a1f5c
-int Func_853e0c_68ff();                                                // 0x853e0c (time value)
-void Func_4eed60_68ff(int a, int b, int c, int d, int e);              // 0x4eed60
-char __fastcall Func_551c30_68ff(unsigned pad, int /* unused edx */);  // 0x551c30 (pad test, 0xc007e8)
-char __fastcall Func_551c60_68ff(unsigned pad, int);                   // 0x551c60
-short __fastcall Func_550e10_68ff(unsigned pad, int /* unused edx */); // 0x550e10
-short __fastcall Func_550a90_68ff(unsigned pad, int /* unused edx */); // 0x550a90
-struct CWantedView_68ff {
-    void Func_57b580(int a); // 0x57b580 (this = the player's wanted record)
-};
+extern double g_8a1d38_68ff;                                                                           // 0x8a1d38 (time scale)
+extern double g_8a1ee0_68ff;                                                                           // 0x8a1ee0
+extern float g_c0fd50_68ff;                                                                            // 0xc0fd50 (time step)
+extern int g_bfc4f8_68ff;                                                                              // 0xbfc4f8 (mode flag)
+extern double g_8b7ac8_68ff;                                                                           // 0x8b7ac8
+extern double g_8a4060_68ff;                                                                           // 0x8a4060
+extern float g_8ba998_68ff;                                                                            // 0x8ba998
+extern float g_8a1f5c_68ff;                                                                            // 0x8a1f5c
+int Func_853e0c_68ff();                                                                                // 0x853e0c (time value)
+void Func_4eed60_68ff(int a, int b, int c, int d, int e);                                              // 0x4eed60
+char __fastcall Func_551c30_68ff(unsigned pad, int /* unused edx */);                                  // 0x551c30 (pad test, 0xc007e8)
+char __fastcall Func_551c60_68ff(unsigned pad, int);                                                   // 0x551c60
+short __fastcall Func_550e10_68ff(unsigned pad, int /* unused edx */);                                 // 0x550e10
+short __fastcall Func_550a90_68ff(unsigned pad, int /* unused edx */);                                 // 0x550a90
 char* Func_560f00_68ff(int player);                                                                    // 0x560f00 (FindPlayerWanted)
 void* __fastcall Func_404b30_68ff(int ent, int);                                                       // 0x404b30 (thiscall, a position)
 bool Func_583820_68ff(CVector* a, CVector* b, bool c, bool d, bool e, bool f, bool g, bool h, bool i); // 0x583820
@@ -2273,12 +2247,12 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
 
     // far from the target: clear the 0x80 latch (the original does this on both paths when far)
     int obj = *(int*)(ped + 0x58c);
-    CVec_68ff v;
+    CVector v;
     double scale = g_8a1d38_68ff;
     v.x = (float)(*(float*)(obj + 0x44) * scale);
     v.y = (float)(*(float*)(obj + 0x48) * scale);
     v.z = (float)(*(float*)(obj + 0x4c) * scale);
-    bool far = v.Func_406f30() > g_8ba998_68ff;
+    bool far = v.MagnitudeSqr() > g_8ba998_68ff;
     bool near_ = !far;
     if (far || (F & 0x80)) {
         F &= 0xff7f;
@@ -2296,11 +2270,11 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
             int off = *(int*)(other + 0x14);
             float* bp = off ? (float*)(off + 0x30) : (float*)(other + 4);
             float* ap = (float*)Func_404b30_68ff(param_2, 0);
-            CVec_68ff d;
+            CVector d;
             d.x = bp[0] - ap[0];
             d.y = bp[1] - ap[1];
             d.z = bp[2] - ap[2];
-            float len = (float)d.Func_406f30();
+            float len = (float)d.MagnitudeSqr();
             if (len <= g_8b7ac8_68ff) F |= 0x10;
             if (len <= g_8a4060_68ff) F |= 8;
             if (*(int*)(other + 0x598) == 6 && (F & 2) && player && *(int*)(player + 0x2c) < 1) {
@@ -2341,7 +2315,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     unsigned t = Func_853e0c_68ff();
     bool los_hit = false;
     if ((F & 0x20) && player && *(int*)(player + 0x2c) < 1) {
-        ((CWantedView_68ff*)Func_560f00_68ff(-1))->Func_57b580(1);
+        ((CWanted*)Func_560f00_68ff(-1))->Func_57b580(1);
         los_hit = true;
     }
     if (pad || (F & 0x10) || los_hit) {

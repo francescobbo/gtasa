@@ -11,6 +11,7 @@ struct CListNode_4b0300 {
 struct CList_4b0300 {
     CList_4b0300();                                // 0x4b02e0 clears the three fields
     ~CList_4b0300();                               // 0x4b02f0 (empty)
+    void Ctor_4b02e0();                            // 0x4b02e0, the constructor called as a member on raw memory
     void AddToFront(CListNode_4b0300* node);       // 0x4b0300
     void Remove(CListNode_4b0300* node);           // 0x4b0340
     CListNode_4b0300* RemoveHead();                // 0x4b0380 (0 when empty)

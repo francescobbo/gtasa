@@ -7,6 +7,10 @@
 #include "Vehicle.h"
 #include "Event.h"
 #include "Referenced.h"
+#include "Wanted.h"
+#include "TaskManager.h"
+#include "Intel.h"
+#include "AnimBlendAssoc.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 
@@ -142,33 +146,10 @@ CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal((
 CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, field_10, field_14, field_30_b0); }
 
 // the player's wanted record (0x560f00 returns it here, see the call to 0x57be20 on it)
-struct CWanted_6ba {
-    char pad_0[0x2c];
-    int field_2c;              // +0x2c
-    void RemoveCop(void* cop); // 0x57be20 a cop taken off the pursuit list
-};
-void* FindPlayerPed(int player);           // 0x560ee0
-CWanted_6ba* FindPlayerWanted(int player); // 0x560f00
+void* FindPlayerPed(int player);       // 0x560ee0
+CWanted* FindPlayerWanted(int player); // 0x560f00
 // Drafts for 0x6b8cf0, 0x6b8e00, 0x6b9200. Callees that take their object in ecx are wrapped
 // in one struct per object type, as the rest of this file does.
-struct CPedCall_6b8810 {                                          // this = a ped
-    char Func_5fb3e0(int a);                                      // 0x5fb3e0
-    void Func_602660(int a);                                      // 0x602660 (ecx = ped assumed, not verified in 0x6b9200)
-    void Func_5fc410();                                           // 0x5fc410 (ecx = owner assumed)
-    char Func_5fb9a0();                                           // 0x5fb9a0 (CPed::IsPlayer, ecx = ped)
-    void Func_60bd00(int a, int b, float c, int d, int e, int f); // 0x60bd00 (ecx = ped, ret 0x18)
-};
-struct CPedPos_6b8810 {
-    float* GetPosition(); // 0x404b30
-};
-struct CEntityRef_6b8810 {         // this = the entity a reference slot points at
-    void Func_568cf0(void** slot); // 0x568cf0 (old target: reference dropped)
-    void Func_568e60(void** slot); // 0x568e60 (new target: reference taken)
-};
-struct CWantedCall_6b8810 {
-    char Func_57c250(void* ped);        // 0x57c250
-    char Func_57b930(void* ped, int a); // 0x57b930
-}; // (this = the wanted record)
 struct CNewTask_6b8810 {                                                    // this = a freshly allocated task (0x639c00 result)
     unsigned int Func_6604a0(void* a, void* b, int c, int d, float e);      // 0x6604a0
     unsigned int Func_664120(void* a);                                      // 0x664120
@@ -177,6 +158,9 @@ struct CNewTask_6b8810 {                                                    // t
     unsigned int Func_65f0d0(void* a, int b, int c, int d, int e);          // 0x65f0d0
     unsigned int Func_640c70(void* a, int b, int c, int d, int e, int f);   // 0x640c70
     unsigned int Func_641740(void* a, int b, float c, int d, int e, int f); // 0x641740
+};
+struct CNewTask2_6b8810 {
+    void Func_465600(int a, int b); // 0x465600
 };
 void* Func_639c00(unsigned size); // 0x639c00 operator new (TaskNew)
 int* Func_7771e0(int a, char b);  // 0x7771e0
@@ -196,23 +180,23 @@ static inline int CurrentSlot_6b8810(void* ped) {
 // 0x6b8cf0
 // __stdcall in the original (ret 4): the ped is its one argument, which the header's member form cannot express.
 void CTaskComplexPolicePursuit::Func_6b8cf0(void* ped) {
-    CWanted_6ba* wanted = FindPlayerWanted(-1);
+    CWanted* wanted = FindPlayerWanted(-1);
     if (wanted->field_2c < 2 || CurrentSlot_6b8810(ped) != 0) {
         if (wanted->field_2c != 1) return;
         if (At_6b8810(FindPlayerPed(-1), 0x568) != 0) return;
         if (At_6b8810(ped, 0x530) == 0x31) return;
-        if (((CPedCall_6b8810*)ped)->Func_5fb3e0(3)) {
+        if (((CPed*)ped)->Func_5fb3e0(3)) {
             if (*Func_7771e0(CurrentSlot_6b8810(FindPlayerPed(-1)), 1) != 1 &&
                 *Func_7771e0(CurrentSlot_6b8810(FindPlayerPed(-1)), 1) != 2) {
-                ((CPedCall_6b8810*)ped)->Func_602660(3);
+                ((CPed*)ped)->SetCurrentWeapon(3);
                 return;
             }
         }
     }
-    if (((CPedCall_6b8810*)ped)->Func_5fb3e0(0x19))
-        ((CPedCall_6b8810*)ped)->Func_602660(0x19);
+    if (((CPed*)ped)->Func_5fb3e0(0x19))
+        ((CPed*)ped)->SetCurrentWeapon(0x19);
     else
-        ((CPedCall_6b8810*)ped)->Func_602660(0x16);
+        ((CPed*)ped)->SetCurrentWeapon(0x16);
 }
 
 // 0x6b8e00
@@ -225,7 +209,7 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(void* ped) {
         if (!cand) continue;
         char* owner = *(char**)((char*)cand + 0x14);
         float* at = owner ? (float*)(owner + 0x30) : (float*)((char*)cand + 4);
-        float* from = ((CPedPos_6b8810*)ped)->GetPosition();
+        float* from = (float*)((CPlaceable*)ped)->GetPosition();
         float dx = at[0] - from[0];
         float dy = at[1] - from[1];
         float dz = at[2] - from[2];
@@ -244,11 +228,11 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(void* ped) {
         }
     }
     void** slot = (void**)((char*)this + 0x14);
-    if (*slot) ((CEntityRef_6b8810*)*slot)->Func_568cf0(slot);
-    CWanted_6ba* wanted = FindPlayerWanted(-1);
-    if (best && ((CWantedCall_6b8810*)wanted)->Func_57c250(ped)) {
+    if (*slot) ((CReferenced*)*slot)->RemoveReference((CReferenced**)slot);
+    CWanted* wanted = FindPlayerWanted(-1);
+    if (best && ((CWanted*)wanted)->Func_57c250(ped)) {
         *slot = best;
-        ((CEntityRef_6b8810*)best)->Func_568e60(slot);
+        ((CReferenced*)best)->AddReference((CReferenced**)slot);
         return true;
     }
     *slot = 0;
@@ -330,13 +314,13 @@ unsigned int CSubtaskView_6b8810::Func_6b9200(int taskType, void* ent, char forc
         if (obj) result = ((CNewTask_6b8810*)obj)->Func_640c70(owner, -1, 0, 0, 0, 1);
     } else {
         if (taskType != 0x3fe) {
-            if (taskType == 0x516 && owner) ((CPedCall_6b8810*)owner)->Func_5fc410();
+            if (taskType == 0x516 && owner) ((CPed*)owner)->Func_5fc410();
             return 0;
         }
         void* obj = Func_639c00(0x44);
         if (obj) result = ((CNewTask_6b8810*)obj)->Func_641740(owner, 0, g_8a1ff0, 0x46, 8, 0);
     }
-    ((CPedCall_6b8810*)owner)->Func_602660(0x16);
+    ((CPed*)owner)->SetCurrentWeapon(0x16);
     return result;
 }
 
@@ -347,20 +331,9 @@ extern float g_8a251c; // 0x8a251c
 struct CPursuitView_6b8810 {
     int Func_6b9570(void* ped, char flag); // 0x6b9570
     bool Func_6b96c0(void* ped);           // 0x6b96c0
-    int Func_6b99d0(int ev, int ped);      // 0x6b99d0
 };
 struct CPursuitCtor_6b8810 {
     void Func_6b8c90(); // 0x6b8c90 ctor
-};
-struct CPursuitMgr_6b8810 {   // ecx = the ped's +0x47c manager
-    void Func_61ce70(int a);  // 0x61ce70
-    void* Func_61d280(int a); // 0x61d280
-};
-struct CNewTask2_6b8810 {
-    void Func_465600(int a, int b); // 0x465600
-};
-struct CNewTask3_6b8810 {
-    void Func_651550(int a, int b, int c, float d); // 0x651550
 };
 struct CVirt_6b8810 {                            // vtable slots 4 and 6 of the owner
     int Vfunc4();                                // vtable +0x10
@@ -383,7 +356,7 @@ int CPursuitView_6b8810::Func_6b9570(void* ped, char flag) {
     void* best = 0;
     void* cur = PtrAt_6b8810(this, 0xc);
     if (flag == 0 && cur && 0.0f < *(float*)((char*)cur + 0x540)) {
-        float* from = ((CPedPos_6b8810*)ped)->GetPosition();
+        float* from = (float*)((CPlaceable*)ped)->GetPosition();
         float* at = PosOf_6b8810(cur);
         float dx = at[0] - from[0];
         float dy = at[1] - from[1];
@@ -396,7 +369,7 @@ int CPursuitView_6b8810::Func_6b9570(void* ped, char flag) {
         void* cand = *pool;
         if (!cand || !(0.0f < *(float*)((char*)cand + 0x540)) || cand == cur) continue;
         float* at = PosOf_6b8810(cand);
-        float* from = ((CPedPos_6b8810*)ped)->GetPosition();
+        float* from = (float*)((CPlaceable*)ped)->GetPosition();
         float dx = at[0] - from[0];
         float dy = at[1] - from[1];
         float dz = at[2] - from[2];
@@ -426,12 +399,12 @@ bool CPursuitView_6b8810::Func_6b96c0(void* ped) {
     }
     if (i == 5) return false;
     void** slot = (void**)((char*)this + 0xc);
-    if (*slot) ((CEntityRef_6b8810*)*slot)->Func_568cf0(slot);
+    if (*slot) ((CReferenced*)*slot)->RemoveReference((CReferenced**)slot);
     *slot = ped;
-    ((CEntityRef_6b8810*)ped)->Func_568e60(slot);
+    ((CReferenced*)ped)->AddReference((CReferenced**)slot);
     void* sib = PtrAt_6b8810(PtrAt_6b8810(this, 0x10), 0x7a8);
     if (sib && (((int*)sib)[0x46c / 4] & 0x100)) {
-        CPursuitMgr_6b8810* mgr = (CPursuitMgr_6b8810*)PtrAt_6b8810(sib, 0x47c);
+        CIntel* mgr = (CIntel*)PtrAt_6b8810(sib, 0x47c);
         void* t = mgr->Func_61d280(0x451);
         if (t) ((CPursuitView_6b8810*)t)->Func_6b96c0(ped);
     }
@@ -443,18 +416,18 @@ bool CPursuitView_6b8810::Func_6b96c0(void* ped) {
 // Builds the task for `ev` (a switch on the task-type code) for the ped `ped`. Each case allocates its object
 // with Func_639c00 and runs the constructor-like call on it. The original's SEH frame is not reproduced.
 // Draft: the 0x2d4 case is only partly written (its subtask branch is not reconstructed).
-int CPursuitView_6b8810::Func_6b99d0(int ev, int ped) {
+int CTaskComplexCopInCar::Func_6b99d0(int ev, int ped) {
     void* myPed = PtrAt_6b8810(this, 0xc);
     void* pedPtr = (void*)ped;
     switch (ev) {
         case 0x2bc: {
-            ((CPursuitMgr_6b8810*)PtrAt_6b8810(pedPtr, 0x47c))->Func_61ce70(6);
+            ((CIntel*)PtrAt_6b8810(pedPtr, 0x47c))->Func_61ce70(6);
             void* t = Func_639c00(0x50);
             if (t) ((CNewTask_6b8810*)t)->Func_664170(myPed, 0, 0);
             return 0;
         }
         case 0x2bd: {
-            ((CPursuitMgr_6b8810*)PtrAt_6b8810(pedPtr, 0x47c))->Func_61ce70(6);
+            ((CIntel*)PtrAt_6b8810(pedPtr, 0x47c))->Func_61ce70(6);
             void* t = Func_639c00(0x50);
             if (t) ((CNewTask_6b8810*)t)->Func_664120(myPed);
             return 0;
@@ -471,7 +444,7 @@ int CPursuitView_6b8810::Func_6b99d0(int ev, int ped) {
         }
         case 0xcb: {
             void* t = Func_639c00(0x20);
-            if (t) ((CNewTask3_6b8810*)t)->Func_651550(0x3e8, 1, 0, g_8a251c);
+            if (t) ((CTaskSimpleStandStill*)t)->Func_651550(0x3e8, 1, 0, g_8a251c);
             return 0;
         }
         case 0x44f: {
@@ -508,14 +481,7 @@ extern float g_8a37f8;                        // 0x8a37f8
 extern double g_8a2458;                       // 0x8a2458
 extern float g_8a34c8;                        // 0x8a34c8
 float __fastcall Len2D_406f30(float* v, int); // 0x406f30 (2D length of v, ecx = v)
-struct CTaskMgr_6b8810 {
-    int Func_6ad8f0(int type); // 0x6ad8f0 (this = the ped's task manager: intelligence (+0x47c) + 4)
-};
-struct CTaskA_6b8810 {
-    char Func_6a3f10();      // 0x6a3f10
-    void Func_6a3ee0(int a); // 0x6a3ee0
-};
-static inline int FindTask_6b8810(int ped, int type) { return ((CTaskMgr_6b8810*)(*(int*)(ped + 0x47c) + 4))->Func_6ad8f0(type); }
+static inline int FindTask_6b8810(int ped, int type) { return (int)(intptr_t)((CTaskManager*)(*(int*)(ped + 0x47c) + 4))->FindTaskByType(type); }
 static float DistXY_6b8810(int a, int b) { // the asm builds pos(a) - pos(b) and takes its 2D length
     float* pa = *(int*)(a + 0x14) == 0 ? (float*)(a + 4) : (float*)(*(int*)(a + 0x14) + 0x30);
     float* pb = *(int*)(b + 0x14) == 0 ? (float*)(b + 4) : (float*)(*(int*)(b + 0x14) + 0x30);
@@ -545,8 +511,7 @@ struct CNewSub_6b8810 {                                                         
 // Sub-task factories of CTaskComplexArrestPed; this = the owner task, ped = the target.
 class CArrestSubtasks_6b8810 {
 public:
-    void* Func_6baa60(int type, int ped);          // 0x6baa60
-    unsigned int Func_6ba090(int type, int other); // 0x6ba090
+    void* Func_6baa60(int type, int ped); // 0x6baa60
 };
 
 // 0x6baa60
@@ -578,7 +543,7 @@ void* CArrestSubtasks_6b8810::Func_6baa60(int type, int ped) {
 }
 
 // 0x6ba090
-unsigned int CArrestSubtasks_6b8810::Func_6ba090(int type, int other) {
+unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
     CTaskComplexArrestPed* self = (CTaskComplexArrestPed*)this;
     int ped = (intptr_t)self->field_10;
     CNewSub_6b8810* t;
@@ -652,7 +617,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     int b;
     float* pa;
     float* pb;
-    CPedCall_6b8810* pedc;
+    CPed* pedc;
 
     if (ped == 0 || *(float*)(ped + 0x540) <= 0.0f) {
         state = 0x516;
@@ -707,8 +672,8 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
                 }
             L716:
                 if (CurWeapon_76dcb0(self[4]) != 0) {
-                    pedc = (CPedCall_6b8810*)self[4];
-                    pedc->Func_602660(pedc->Func_5fb3e0(0x19) ? 0x19 : 0x16);
+                    pedc = (CPed*)self[4];
+                    pedc->SetCurrentWeapon(pedc->Func_5fb3e0(0x19) ? 0x19 : 0x16);
                 }
                 goto L93d;
             }
@@ -732,11 +697,11 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     }
     // cur == 1000
     a = FindTask_6b8810(self[4], 0xd0);
-    if (a != 0 && ((CTaskA_6b8810*)(intptr_t)a)->Func_6a3f10() != 0) {
+    if (a != 0 && ((CTaskComplexFallAndGetUp*)(intptr_t)a)->Func_6a3f10() != 0) {
         pa = (*(int*)(self[4] + 0x14) == 0) ? (float*)(self[4] + 4) : (float*)(*(int*)(self[4] + 0x14) + 0x30);
         pb = (*(int*)((intptr_t)p + 0x14) == 0) ? (float*)((intptr_t)p + 4) : (float*)(*(int*)((intptr_t)p + 0x14) + 0x30);
         if ((pb[2] - pa[2] < 0 ? pa[2] - pb[2] : pb[2] - pa[2]) <= g_8a37f8 && DistXY_6b8810(self[4], (intptr_t)p) <= g_8a34c8) {
-            ((CTaskA_6b8810*)(intptr_t)a)->Func_6a3ee0(100000);
+            ((CTaskComplexFallAndGetUp*)(intptr_t)a)->Func_6a3ee0(100000);
             state = 0x44c;
             goto apply;
         }
@@ -749,7 +714,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     if (*(int*)(b + 0x590) == 5 || *(int*)(b + 0x594) == 4 || *(int*)(b + 0x594) == 3)
         goto L716;
     if (CurWeapon_76dcb0(self[4]) == 0) {
-        if (((CWantedCall_6b8810*)FindPlayerWanted(-1))->Func_57b930(p, 2) != 0)
+        if (((CWanted*)FindPlayerWanted(-1))->Func_57b930(p, 2) != 0)
             goto L8a9;
     } else {
     L8a9:
@@ -769,15 +734,15 @@ L93d:
     state = 0x3eb;
 
 apply:
-    if (self[4] != 0 && ((CPedCall_6b8810*)(intptr_t)self[4])->Func_5fb9a0() != 0) {
+    if (self[4] != 0 && ((CPed*)(intptr_t)self[4])->IsPlayer() != 0) {
         // sic: the original calls 0x560f00 twice here; the 2nd call's result is unused
         if (*((char*)FindPlayerWanted(-1) + 0x18) == 1)
-            ((CPedCall_6b8810*)p)->Func_60bd00(199, 0, 1.0f, 0, 0, 0);
+            ((CPed*)p)->Say(199, 0, 1.0f, 0, 0, 0);
         else
             Func_560f00_3(-1, 0, 0);
     }
     if (state != 200 && CallSlot3_6b8810((void*)next, 0x18, p, 1, 0) != 0)
-        return (void*)((CArrestSubtasks_6b8810*)this)->Func_6ba090(state, (intptr_t)p);
+        return (void*)Func_6ba090(state, (intptr_t)p);
     return (void*)ret;
 }
 
@@ -785,7 +750,7 @@ apply:
 CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
     void* cop = (void*)field_10;
     if (cop && FindPlayerPed(-1))
-        FindPlayerWanted(-1)->RemoveCop(cop);
+        FindPlayerWanted(-1)->Func_57be20((int)(intptr_t)cop);
     if (field_14)
         ((CReferenced*)field_14)->RemoveReference((CReferenced**)&field_14);
 }
@@ -793,10 +758,6 @@ CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
 // emitted with the vtable here; its address is in the 0x6bd391 row
 // 0x6be920 target: ??_GCTaskComplexPolicePursuit@@UAEPAXI@Z
 
-class CTypedBulkCall_6b8880 {
-public:
-    void Call(); // 0x6b8880
-};
 class CTypedBulkCall_6b90e0 {
 public:
     void Call(); // 0x6b90e0
@@ -813,7 +774,7 @@ public:
 // 0x6b9ff0
 unsigned int CTypedBulkView_6b8810::Func_6b9ff0(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_6b8880*)((unsigned int*)param_1))->Call();
+    ((CTaskSimpleArrestPed*)((unsigned int*)param_1))->CTaskSimpleArrestPed::~CTaskSimpleArrestPed();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_639c10((int)(param_1));
     }
@@ -830,14 +791,6 @@ unsigned int CTypedBulkView_6b8810::Func_6bac30(unsigned char param_2) {
     return param_1;
 }
 
-class CEhBulkCall_568cf0 {
-public:
-    void Call(int); // 0x568cf0
-};
-class CEhBulkCall_639a50 {
-public:
-    void Call(); // 0x639a50
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned int gEhDraft_c0fd74;   // 0xc0fd74
 extern void* gDraftVtable_8bbcfc[];    // 0x8bbcfc
@@ -859,7 +812,7 @@ void CEhBulkView_6b8810::Func_6b90e0() {
 
         *param_1 = (uintptr_t)gDraftVtable_8bbcfc;
         if (param_1[3] != 0) {
-            ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((intptr_t)(param_1 + 3)));
+            ((CReferenced*)(intptr_t)(param_1[3]))->RemoveReference((CReferenced**)(param_1 + 3));
         }
         puVar1 = param_1 + 4;
         if (param_1[4] != 0) {
@@ -883,48 +836,16 @@ void CEhBulkView_6b8810::Func_6b90e0() {
                 }
             }
             if (*puVar1 != 0) {
-                ((CEhBulkCall_568cf0*)(*puVar1))->Call((int)((intptr_t)puVar1));
+                ((CReferenced*)(intptr_t)(*puVar1))->RemoveReference((CReferenced**)puVar1);
             }
         }
-        ((CEhBulkCall_639a50*)(param_1))->Call();
+        ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
         return;
     } catch (...) {
         gta_missing_at(0x896558, "unwritten exception cleanup for 0x6b90e0");
     }
 }
 
-class CBranchBulkCall_4d8df0 {
-public:
-    void Call(int, int); // 0x4d8df0
-};
-class CBranchBulkCall_57b430 {
-public:
-    bool Call(int); // 0x57b430
-};
-class CBranchBulkCall_57be20 {
-public:
-    void Call(int); // 0x57be20
-};
-class CBranchBulkCall_57be60 {
-public:
-    void Call(); // 0x57be60
-};
-class CBranchBulkCall_5fb100 {
-public:
-    bool Call(); // 0x5fb100
-};
-class CBranchBulkCall_5fb9a0 {
-public:
-    bool Call(); // 0x5fb9a0
-};
-class CBranchBulkCall_600740 {
-public:
-    void Call(int); // 0x600740
-};
-class CBranchBulkCall_60bd00 {
-public:
-    int Call(short, int, float, char, char, char); // 0x60bd00
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a24b8;                   // 0x8a24b8
 int* BranchBulkCall_4de870(void*, int, int, float); // 0x4de870
@@ -945,14 +866,14 @@ void CTaskSimpleArrestPed::Func_6b89e0(int param_2) {
     pvVar4 = BranchBulkCall_4de870((void*)(*(void**)(param_2 + 0x18)), (int)(0), (int)(0x8b), (float)(gBranchDraft_8a24b8));
     (*(void**)&this->field_10) = pvVar4;
     *(unsigned short*)((intptr_t)pvVar4 + 0x2e) = *(unsigned short*)((intptr_t)pvVar4 + 0x2e) | 1;
-    ((CBranchBulkCall_4d8df0*)((*(void**)&this->field_10)))->Call((int)(0x6b89c0), (int)(param_1));
-    bVar3 = ((CBranchBulkCall_5fb9a0*)((*(void**)&this->field_8)))->Call();
+    ((CAnimBlendAssociation*)((*(void**)&this->field_10)))->Func_4d8df0((int)(0x6b89c0), (int)(param_1));
+    bVar3 = ((CPed*)((*(void**)&this->field_8)))->IsPlayer();
     if (bVar3) {
-        ((CBranchBulkCall_60bd00*)((void*)param_2))->Call((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
+        ((CPed*)((void*)param_2))->Say((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
     }
-    bVar3 = ((CBranchBulkCall_5fb100*)((*(void**)&this->field_8)))->Call();
+    bVar3 = ((CPed*)((*(void**)&this->field_8)))->Func_5fb100();
     if (bVar3) {
-        ((CBranchBulkCall_600740*)((*(void**)&this->field_8)))->Call((int)(0x3f));
+        ((CPed*)((*(void**)&this->field_8)))->SetPedState((int)(0x3f));
     }
     if (*(int*)(param_2 + 0x598) == 6) {
         iVar2 = *(int*)((*(int*)&this->field_8) + 0x598);
@@ -965,13 +886,10 @@ void CTaskSimpleArrestPed::Func_6b89e0(int param_2) {
     }
     puVar1 = (unsigned int*)((*(int*)&this->field_8) + 0x474);
     *puVar1 = *puVar1 | 0x40;
-    ((CBranchBulkCall_600740*)((void*)param_2))->Call((int)(0x31));
+    ((CPed*)((void*)param_2))->SetPedState((int)(0x31));
     return;
 }
 
-struct CPedWeaponCall_6b8ab0 {
-    int Func_602450(int type, int ammo, int a2); // 0x602450
-};
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // 0x6b8ab0
@@ -981,7 +899,7 @@ bool CTaskSimpleArrestPed::ProcessPed(void* p) {
         return false;
     if (!field_10) {
         if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
-            ((CPedWeaponCall_6b8ab0*)ped)->Func_602450(0x16, 10, 0);
+            ((CPed*)ped)->GiveWeapon(0x16, 10, 0);
             ped->SetCurrentWeapon(0x16);
         }
         Func_6b89e0((intptr_t)ped);
@@ -1003,8 +921,8 @@ bool CTaskSimpleArrestPed::ProcessPed(void* p) {
 // Callers not identified yet. __stdcall: the original pops its one argument (ret 4).
 void __stdcall Func_6b8f40(void* cop) {
     if (FindPlayerPed(-1)) {
-        CWanted_6ba* wanted = FindPlayerWanted(-1);
-        wanted->RemoveCop(cop);
+        CWanted* wanted = FindPlayerWanted(-1);
+        wanted->Func_57be20((int)(intptr_t)cop);
     }
 }
 
@@ -1023,7 +941,7 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(void* p_param_2) {
         pvVar3 = BranchBulkCall_560ee0((int)(-1));
         if (pvVar3 != (void*)0x0) {
             pvVar3 = BranchBulkCall_560f00((int)(-1));
-            ((CBranchBulkCall_57be20*)(pvVar3))->Call((int)(param_2));
+            ((CWanted*)(pvVar3))->Func_57be20((int)(param_2));
         }
     } else {
         bVar1 = BranchBulkCall_760870();
@@ -1048,8 +966,8 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(void* p_param_2) {
         (gta_missing_at(0x6b9004, "unwritten call in bulk reconstruction"));
     }
 LAB_006b9009:
-    ((CBranchBulkCall_57be60*)(pvVar2))->Call();
-    return ((CBranchBulkCall_57b430*)(pvVar2))->Call((int)(param_2)); // eax of the last call is the result
+    ((CWanted*)(pvVar2))->Func_57be60();
+    return ((CWanted*)(pvVar2))->Func_57b430((CPed*)(intptr_t)(param_2)); // eax of the last call is the result
 }
 
 // 0x6b9020
@@ -1138,7 +1056,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
         if (CallSlot0_6b8810(ev, 0x28) != 0) {
             int ev28 = CallSlot0_6b8810(ev, 0x28);
             if ((*(unsigned char*)(ev28 + 0x36) & 7) == 3) {
-                if (((CPedCall_6b8810*)(intptr_t)CallSlot0_6b8810(ev, 0x28))->Func_5fb9a0() == 0 && *(int*)&pad_10[0] != 0) {
+                if (((CPed*)(intptr_t)CallSlot0_6b8810(ev, 0x28))->IsPlayer() == 0 && *(int*)&pad_10[0] != 0) {
                     unsigned int r = Func_5f9e80(*(int*)&pad_10[0], 0, CallSlot0_6b8810(ev, 0x28));
                     if (r != 0 && (type == 9 || type == 0x29)) {
                         bool skip = false;
@@ -1163,12 +1081,6 @@ bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
 // ped-hate event is a placeholder (its size and vtable are not known yet).
 struct CPursuitStart_6bc1c0 {
     void Func_5f9e50(int a); // 0x5f9e50 (ecx = the pursuit view)
-};
-struct CWanted_6bc1c0 {
-    char Func_57c1b0(int ped); // 0x57c1b0 (ecx = wanted record)
-};
-struct CPedIsPlayer_6bc1c0 {
-    bool IsPlayer(); // 0x5fb9a0 (ecx = ped)
 };
 float __fastcall Func_408600_6bc1c0(float* v, int);                   // 0x408600 (3D length of v, ecx = v)
 float Func_406f30_6bc1c0(float* v);                                   // 0x406f30 (2D length of v, ecx = v)
@@ -1230,7 +1142,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
 
     if ((this->field_c) != 0) {
         tgt = (this->field_c);
-        if (((CPedIsPlayer_6bc1c0*)tgt)->IsPlayer()) return 0;
+        if (((CPed*)tgt)->IsPlayer()) return 0;
         iVar6 = *(int*)(tgt + 0x598);
         if (iVar6 == 6) return 0;
         if (iVar6 == 0x12) return 0;
@@ -1246,8 +1158,8 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     }
     if (*(int*)(iVar6 + 0x2c) != 0) {
         // sic: Ghidra passes ped as a second argument to FindPlayerWanted here, which is not modelled
-        CWanted_6bc1c0* w = (CWanted_6bc1c0*)FindPlayerWanted(-1);
-        cVar5 = w->Func_57c1b0((intptr_t)ped);
+        CWanted* w = FindPlayerWanted(-1);
+        cVar5 = w->Func_57c1b0((void*)(intptr_t)ped);
         if (cVar5 != 0 && (owner->MakeAbortable(ped, 1, 0)) != false) return 0;
     }
     if (g_bffc44 == 0) return 0;

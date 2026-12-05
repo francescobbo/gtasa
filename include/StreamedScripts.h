@@ -26,6 +26,7 @@ public:
     char* StartNewStreamedScript(int index);       // 0x476090  (from unit_46f3a0.cpp)
     int RegisterScript(const char* name);          // 0x475eb0  (from unit_4756df.cpp)
     int FindByName(const char* name);              // 0x475ef0  (from unit_4756df.cpp)
+    void Remove(int index);                        // 0x4760e0 (the entry's buffer freed)
     short Find(short id);                          // 0x476010  (from TheScripts.cpp)
     CStreamedScriptInfo entries[82];               // +0x0
     int field_a40;                                 // +0xa40 "largest" (unit_4756df.cpp comment)

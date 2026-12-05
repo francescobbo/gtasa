@@ -16,6 +16,7 @@ public:
     double Func_524aa0(float* o1, float* o2);                       // 0x524aa0
     void Func_524cf0(float t);                                      // 0x524cf0
     void Func_52aa20();                                             // 0x52aa20 (ecx = 0x93f2d0 at 0x530765)
+    bool Func_5306d0();                                             // 0x5306d0 resets (0x516700), stamps +0x2c, restarts with the player (0x516850); true if it ran
 
     CEntity* m_Target; // +0x0 (referenced)
     char pad_4[0x24 - 4];

@@ -23,7 +23,7 @@
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
 #include "List_4b0300.h"
-#include "unk/CUnk_71e6d0.h"
+#include "EntryPool_71e.h"
 #include "ProcObjMan.h"
 
 // Unit 0x5d7270-0x5df790 (split from unit_5cd0de.cpp; start: low, by behaviour): anim group data, game

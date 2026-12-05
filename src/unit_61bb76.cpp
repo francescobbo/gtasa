@@ -1,5 +1,9 @@
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) in CEventEscalator::Clone
 #include "Ped.h"
+#include "Clothes.h"
+#include <new>
+#include "DamageCalc.h"
+#include "ModelInfo.h"
 #include "AttractorScanner.h"
 #include "Vehicle.h"
 #include "Object.h"
@@ -1209,11 +1213,6 @@ void CDecisionMaker_46a130::AddDecisionResponse(int event, int task, const float
 
 class CEvent;
 // ---- the stuck check (0x61f030)
-struct CPhysView_61f {
-    void Teleport_4259e0(CVector* p);               // 0x4259e0 (placeholder name: moves the entity to p)
-    void ApplyMoveForce(CVector f);                 // 0x5539e0 (a push)
-    void SetOrientation(float x, float y, float z); // 0x43bee0
-};
 struct CStuckChecker_61f {
     bool Func_61f030(CPed* ped, CEventGroup* events); // 0x61f030
     CVector lastPos;                                  // +0x0
@@ -1300,7 +1299,7 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
                 goto done;
             }
             up.z = (float)(gz + 1.0);
-            ((CPhysView_61f*)ped)->Teleport_4259e0(&up);
+            ((CPlaceable*)ped)->SetPosnV(&up);
             if (ped->field_470 & 0x200000) {
                 ped->field_46c |= 1;
                 ped->field_470 &= ~0x200000;
@@ -1368,7 +1367,7 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
                 if (side_ > 0 && !(ped->field_470 & 0x200000)) {
                     CEntity* gnd = (ped->m_collisionEntity);
                     if (!(0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_collisionNormal[2])) {
-                        ((CPhysView_61f*)ped)->Teleport_4259e0((CVector*)(side_ == 2 ? cp2 : cp1));
+                        ((CPlaceable*)ped)->SetPosnV((CVector*)(side_ == 2 ? cp2 : cp1));
                         CVector* q = Pos_61f(ped);
                         q->z = (float)(q->z + 1.0);
                     }
@@ -1384,20 +1383,20 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
             push.x = side.x * 4.0;
             push.y = side.y * 4.0;
             push.z = 4.0f;
-            ((CPhysView_61f*)ped)->ApplyMoveForce(push);
+            ((CPhysical*)ped)->ApplyMoveForce(push);
             if (side_ > -1) {
                 p = Pos_61f(ped);
                 CVector np;
                 np.x = side.x * 0.25 + p->x;
                 np.y = side.y * 0.25 + p->y;
                 np.z = side.z * 0.25 + p->z;
-                ((CPhysView_61f*)ped)->Teleport_4259e0(&np);
+                ((CPlaceable*)ped)->SetPosnV(&np);
                 float h = GetRadianAngleBetweenPoints_54cae0(side.x, side.y, 0.0f, 0.0f);
                 ped->field_558 = h;
                 h = LimitAngle(h);
                 ped->field_558 = h;
                 ped->field_55c = h;
-                ((CPhysView_61f*)ped)->SetOrientation(0.0f, 0.0f, h);
+                ((CPed*)ped)->SetOrientation(0.0f, 0.0f, h);
             }
             state = 2;
         }
@@ -1421,10 +1420,6 @@ reset:
 
 // ---- 0x61fc70
 bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len); // 0x610fd0
-struct CEventWalkIntoVehRaw_61f {
-    void* Func_4b5b50(CEntity* veh, int mode); // 0x4b5b50 CEventPotentialWalkIntoVehicle ctor
-    void Func_4b5c00();                        // 0x4b5c00 dtor
-};
 struct CTimer_61fc {
     void Func_61fc70(CPed* ped, CEntity** list, int n); // 0x61fc70
     void Func_620120(CPed* ped, CPed** peds, int n);    // 0x620120
@@ -1437,9 +1432,6 @@ struct CTimer_61fc {
 // the attractor effects (type 3 entries of the model's 2d effects) of the list's entities: objects
 // only when visible or flag 0x40000 and not 0x40 at +0x140; +0x37 bit 0 effects only on objects
 // with +0x140 bit 24 (the flag carries over to later entities, sic)
-struct CModelInfo2d_61f {
-    char* Get2dEffect(int i); // 0x4cec80
-};
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 // 0x61fa00
 void CAttractorScanner::ScanList_61fa00(void** list, CPed* ped) {
@@ -1463,7 +1455,7 @@ void CAttractorScanner::ScanList_61fa00(void** list, CPed* ped) {
         }
         char* mi = ((char*)gModelInfos[e->m_modelIndex]);
         for (int i = 0; i < *(unsigned char*)(mi + 0xd); i++) {
-            char* fx = ((CModelInfo2d_61f*)mi)->Get2dEffect(i);
+            char* fx = ((CModelInfo*)mi)->Get2dEffect(i);
             if (*(unsigned char*)(fx + 0xc) == 3 && (!(*(unsigned char*)(fx + 0x37) & 1) || flag))
                 Func_61c250(fx, e, ped);
         }
@@ -1701,11 +1693,7 @@ struct CPedPool_6208d0 {
     unsigned char* flags;
     int size;
 };
-extern CPedPool_6208d0* gPedPool; // 0xc018a8
-struct CGroup_6208d0 {
-    void Func_612d90(int a); // 0x612d90
-    char data[0x2d4];
-};
+extern CPedPool_6208d0* gPedPool;            // 0xc018a8
 extern char gPedGroups_c96780_620[8][0x2d4]; // 0xc96780: the 8 ped groups; ours is the part at +0x30 (0xc967b0). Declared
                                              // from the array start so it ends at 0xc97e20, not past g_c97e28
 extern unsigned char gGroupUsed_c96768[8];   // 0xc96768
@@ -1803,8 +1791,8 @@ void CDecisionMakers_5dcab0::Remove(int i) {
             return;
         }
         for (int k = 0; k < 8; k++) {
-            CGroup_6208d0* g = (CGroup_6208d0*)(gPedGroups_c96780_620[0] + 0x30) + k;
-            if (gGroupUsed_c96768[k] && i == *(int*)(g->data + 0x298))
+            CPedGroupIntelligence* g = (CPedGroupIntelligence*)(gPedGroups_c96780_620[0] + 0x30 + k * 0x2d4);
+            if (gGroupUsed_c96768[k] && i == g->field_298)
                 g->Func_612d90(-1);
         }
         g_c97e64[i] = 0;
@@ -1813,9 +1801,6 @@ void CDecisionMakers_5dcab0::Remove(int i) {
     }
 }
 
-struct CEventHandler_61e {
-    void Flush(); // 0x4c5840
-};
 struct CScanner_61e {
     void Clear(); // 0x61bc00
 };
@@ -1830,7 +1815,7 @@ void CPedIntelligence::FlushImmediately() {
     (*(int*)&this->pad_50[12]) = zero;
     (*(int*)&this->pad_50[16]) = zero;
     (*(int*)&this->pad_50[20]) = zero;
-    ((CEventHandler_61e*)(b + 0x38))->Flush();
+    ((CEventHistory_4cd*)(b + 0x38))->Flush();
     ((CEventGroup*)(b + 0x68))->Flush(zero);
     ((CScanner_61e*)(b + 0xd4))->Clear();
     ((CScanner_61e*)(b + 0x124))->Clear();
@@ -1845,25 +1830,13 @@ float DotProduct(const CVector& a, const CVector& b);                           
 CVector* Func_5b3320_620(CVector* out, CMatrix* m, CVector* v);                               // 0x5b3320
 int Func_60f510(int a0, void* p1);                                                            // 0x60f510
 void GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
-struct CDamageCalc_620 {
-    void* Func_4b4bf0(CEntity* by, float dmg, int weapon, int piece, char b); // 0x4b4bf0
-    void Func_4bdb30(CEntity* target, void* resp, bool b);                    // 0x4bdb30
-};
-void Func_4b4c20(); // 0x4b4c20
-struct CEventDamageRaw_620 {
-    void* Func_4b5070(CEntity* by, unsigned time, int weapon, int piece, char a, char b, char c); // 0x4b5070
-    void Func_4b5190();                                                                           // 0x4b5190
-    bool Func_4bb140(CEntity* e);                                                                 // 0x4bb140
-};
-extern char gVtbl_CEventAcquaintancePedHate[]; // 0x8a2194
-struct CPlayerDataView_620 {
-    bool Func_5bb690(); // 0x5bb690 (on the player data's +0x4)
-};
-CEventGroup* GetEventGlobalGroup();                                      // 0x4b31c0
-extern float g_9459b0, g_9459b4, g_9459b8, g_9459bc, g_9459c0, g_9459c4; // 0x9459b0.. (each a float)
-extern unsigned g_c97fe0, g_c97fe4;                                      // 0xc97fe0, 0xc97fe4 last rumble times
-extern float g_8a1bc4_620;                                               // 0x8a1bc4 40.0
-extern unsigned g_c0fd74_620;                                            // 0xc0fd74
+void Func_4b4c20();                                                                           // 0x4b4c20
+extern char gVtbl_CEventAcquaintancePedHate[];                                                // 0x8a2194
+CEventGroup* GetEventGlobalGroup();                                                           // 0x4b31c0
+extern float g_9459b0, g_9459b4, g_9459b8, g_9459bc, g_9459c0, g_9459c4;                      // 0x9459b0.. (each a float)
+extern unsigned g_c97fe0, g_c97fe4;                                                           // 0xc97fe0, 0xc97fe4 last rumble times
+extern float g_8a1bc4_620;                                                                    // 0x8a1bc4 40.0
+extern unsigned g_c0fd74_620;                                                                 // 0xc0fd74
 struct CCollisionHandler_620 {
     void Func_620a50(CPed* ped, CEventGroup* events); // 0x620a50
     char busy;                                        // +0x0 (cleared at the end)
@@ -1967,11 +1940,11 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                     int r = Func_60f510((intptr_t)ped, e);
                     float dmg = d8;
                     char calc[0x20], resp[0x20], ev[0x60];
-                    ((CDamageCalc_620*)calc)->Func_4b4bf0(e, dmg, 0x31, 3, 0);
-                    ((CEventDamageRaw_620*)ev)->Func_4b5070(e, g_c0fd74_620, 0x31, 3, (char)r, 0, (char)((ped->field_46c >> 8) & 1));
-                    if (((CEventDamageRaw_620*)ev)->Func_4bb140(ped))
-                        ((CDamageCalc_620*)calc)->Func_4bdb30(ped, resp, 1);
-                    ((CEventDamageRaw_620*)ev)->Func_4b5190();
+                    ::new (calc) CDamageCalc(e, dmg, 0x31, 3, false);
+                    ::new (ev) CEventDamage((CReferenced*)e, g_c0fd74_620, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
+                    if (((CEventDamage*)ev)->AffectsPed(ped))
+                        ((CDamageCalc*)calc)->Func_4bdb30(ped, (int*)resp, true);
+                    ((CEvent*)ev)->Dtor_4b5190();
                     Func_4b4c20();
                     break;
                 }
@@ -1982,11 +1955,11 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                 int r = Func_60f510((intptr_t)ped, e);
                 float dmg = d8;
                 char calc[0x20], resp[0x20], ev[0x60];
-                ((CDamageCalc_620*)calc)->Func_4b4bf0(e, dmg, 0x31, 3, 0);
-                ((CEventDamageRaw_620*)ev)->Func_4b5070(e, g_c0fd74_620, 0x31, 3, (char)r, 0, (char)((ped->field_46c >> 8) & 1));
-                if (((CEventDamageRaw_620*)ev)->Func_4bb140(ped))
-                    ((CDamageCalc_620*)calc)->Func_4bdb30(ped, resp, 1);
-                ((CEventDamageRaw_620*)ev)->Func_4b5190();
+                ::new (calc) CDamageCalc(e, dmg, 0x31, 3, false);
+                ::new (ev) CEventDamage((CReferenced*)e, g_c0fd74_620, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
+                if (((CEventDamage*)ev)->AffectsPed(ped))
+                    ((CDamageCalc*)calc)->Func_4bdb30(ped, (int*)resp, true);
+                ((CEvent*)ev)->Dtor_4b5190();
                 Func_4b4c20();
                 break;
             }
@@ -2093,7 +2066,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
     CPlayerPedData* pd = ped->m_playerData;
     if (pd) {
         CEntity* dc = (ped->m_collisionEntity);
-        if ((dc->m_type == 1 || dc->m_type == 4) && ((*(CPlayerDataView_620**)&pd->m_pPedClothesDesc))->Func_5bb690()) {
+        if ((dc->m_type == 1 || dc->m_type == 4) && ((CClothes*)pd->m_pPedClothesDesc)->Func_5bb690()) {
             dc = (ped->m_collisionEntity);
             unsigned char t = dc->m_type;
             float level;
@@ -2524,18 +2497,6 @@ void CBulkView_61bb76::Func_622480(int param_2) {
     return;
 }
 
-class CTypedBulkCall_4b3770 {
-public:
-    void Call(); // 0x4b3770
-};
-class CTypedBulkCall_568cf0 {
-public:
-    void Call(int); // 0x568cf0
-};
-class CTypedBulkCall_625320 {
-public:
-    unsigned int Call(int); // 0x625320
-};
 int TypedBulkCall_6251d0(int);  // 0x6251d0
 void TypedBulkCall_4bd3e0(int); // 0x4bd3e0
 
@@ -2556,7 +2517,7 @@ bool CTypedBulkView_61bb76::Func_61e080(int param_2) {
     unsigned int uVar1;
     unsigned int uVar2;
 
-    uVar1 = ((CTypedBulkCall_625320*)(*param_1 + 0x4e0))->Call((int)(0));
+    uVar1 = ((CPedAcquaintance*)(*param_1 + 0x4e0))->GetAcquaintances(0);
     int ty = *(int*)(param_2 + 0x598);
     uVar2 = TypedBulkCall_6251d0(ty);
     if (uVar1 & uVar2)
@@ -2576,7 +2537,7 @@ void CTypedBulkView_61bb76::Func_61ed60(int param_2) {
         if (iVar1 == param_2) {
             *(unsigned int*)(iVar1 + 4) = 0;
             if (*(int*)(iVar1 + 8) != 0) {
-                ((CTypedBulkCall_568cf0*)(*(int*)(iVar1 + 8)))->Call((int)(iVar1 + 8));
+                ((CEntity*)(*(int*)(iVar1 + 8)))->CleanUpOldReference((void**)(iVar1 + 8));
                 *(unsigned int*)(iVar1 + 8) = 0;
             }
             if (param_1->field_154 == iVar2) {
@@ -2593,7 +2554,7 @@ void CTypedBulkView_61bb76::Func_61ed60(int param_2) {
 // 0x61f000
 unsigned int CTypedBulkView_61bb76::Func_61f000(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_4b3770*)((unsigned int*)param_1))->Call();
+    ((CEvent*)((unsigned int*)param_1))->CEventDtor_4b3770();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_4bd3e0((int)(param_1));
     }
@@ -2701,19 +2662,7 @@ unsigned int CMoreBulkView_61bb76::Func_621900(int param_2) {
     return 0;
 }
 
-bool NextBulkCall_613ac0(void*, void*); // 0x613ac0
-class CNextBulkCall_5fb9a0 {
-public:
-    bool Call(); // 0x5fb9a0
-};
-class CNextBulkCall_6120b0 {
-public:
-    int Call(); // 0x6120b0
-};
-class CNextBulkCall_61e080 {
-public:
-    bool Call(int); // 0x61e080
-};
+bool NextBulkCall_613ac0(void*, void*);    // 0x613ac0
 unsigned char* NextBulkCall_6139f0(void*); // 0x6139f0
 void* NextBulkCall_560ee0(int);            // 0x560ee0
 
@@ -2722,25 +2671,25 @@ bool Func_620010(int param_1, int param_2) {
     int type = *(int*)(param_1 + 0x598);
     if (type == 6 || type == 0x12 || type == 0x13)
         return false;
-    if (((CNextBulkCall_5fb9a0*)param_1)->Call())
+    if (((CPed*)param_1)->IsPlayer())
         return false;
     if (*(char*)(param_1 + 0x484) == 2)
         return false;
     if (NextBulkCall_613ac0((void*)param_1, NextBulkCall_560ee0(-1)))
         return false;
-    if (((CNextBulkCall_5fb9a0*)param_2)->Call()) {
-        bool bVar1 = ((CNextBulkCall_61e080*)(*(void**)(param_1 + 0x47c)))->Call(param_2);
+    if (((CPed*)param_2)->IsPlayer()) {
+        bool bVar1 = ((CPedIntelligence*)(*(void**)(param_1 + 0x47c)))->Func_61e080((CPed*)param_2);
         return !bVar1;
     }
     void* pvVar2 = NextBulkCall_6139f0((void*)param_2);
     if (pvVar2 != (void*)0x0) {
         pvVar2 = (void*)((intptr_t)pvVar2 + 8);
-        if (((CNextBulkCall_6120b0*)(pvVar2))->Call()) {
-            int iVar4 = ((CNextBulkCall_6120b0*)(pvVar2))->Call();
-            if (((CNextBulkCall_5fb9a0*)(iVar4))->Call()) {
+        if (((CPedGroup*)(pvVar2))->GetLeader()) {
+            int iVar4 = (intptr_t)((CPedGroup*)(pvVar2))->GetLeader();
+            if (((CPed*)(iVar4))->IsPlayer()) {
                 void* pvVar5 = *(void**)(param_1 + 0x47c);
-                int iVar5 = ((CNextBulkCall_6120b0*)(pvVar2))->Call();
-                bool bVar1 = ((CNextBulkCall_61e080*)(pvVar5))->Call(iVar5);
+                int iVar5 = (intptr_t)((CPedGroup*)(pvVar2))->GetLeader();
+                bool bVar1 = ((CPedIntelligence*)(pvVar5))->Func_61e080((CPed*)iVar5);
                 return !bVar1;
             }
         }
@@ -2780,7 +2729,7 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
         if (modelId == -1 || modelId == ent->m_modelIndex) {
             char* mi = ((char*)gModelInfos[ent->m_modelIndex]);
             for (int j = 0; j < *(unsigned char*)(mi + 0xd); j++) {
-                char* fx = ((CModelInfo2d_61f*)mi)->Get2dEffect(j);
+                char* fx = ((CModelInfo*)mi)->Get2dEffect(j);
                 if ((ignoreFx == 0 || ignoreFx != fx) && *(char*)(fx + 0xc) == 3 && *(unsigned char*)(fx + 0x34) == attrType && (scriptName == 0 || _stricmp(scriptName, fx + 0x38) == 0)) {
                     if (checkSpace != 0) {
                         if (!GetPedAttractorManager()->HasSpace(fx, ent))

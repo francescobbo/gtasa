@@ -63,6 +63,8 @@ public:
     void Func_527c30();                                                                             // 0x527c30
     void Func_527bf0();                                                                             // 0x527bf0
     void Func_5184c0();                                                                             // 0x5184c0
+    void Func_519ab0(float a, float b, float c, unsigned char d);                                   // 0x519ab0
+    void Func_5185a0(char* ped);                                                                    // 0x5185a0
     float GetSourceHeightAboveGround_523a00();                                                      // 0x523a00
     CCamera();                                                                                      // 0x527ae0
     void CamShake(float strength, float x, float y, float z);                                       // 0x517080 gta-reversed name

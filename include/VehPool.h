@@ -9,4 +9,5 @@ public:
     unsigned char* flags;              // +0x4 one per slot (handle = flags[idx] + (idx << 8); same pool layout as CPedPool in PedPool.h)
     int size;                          // +0x8 the slot count (same layout as CPedPool::size; scripts 0x53e walk the pool backwards from it)
     char* AtHandle(int h);             // 0x4049b0  (from unit_46ad39.cpp)
+    char* GetAt(int i);                // 0x41dae0 (0 when the slot is free)
 };

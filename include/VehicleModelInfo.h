@@ -15,6 +15,7 @@ public:
     void SetColours(unsigned char a, unsigned char b, unsigned char c, unsigned char d); // 0x4d27b0 (from Object.cpp)
     char Func_6ce0f0(int a0);                                                            // 0x6ce0f0 bit a0 of m_pVehicleStruct->field_310 (from unit_6ce0a7.cpp)
     float Func_6ce0b0(bool front);                                                       // 0x6ce0b0 front ? m_fWheelSizeFront : m_fWheelSizeRear (from unit_6ce0a7.cpp)
+    char* Func_4d2c60(); // 0x4d2c60 the 8-char plate text at +0x28, 0 when empty (from Vehicle.cpp)
     void Func_422310(); // 0x422310 field_50 = min(field_50 + 1, 120) (src/unit_4221c6.cpp)
     void Func_5cdbe0(int v);                                                             // 0x5cdbe0 sets m_nVehicleType (src/Collision/ColAccel.cpp; the setters here match this class's offsets and widths)
     void Func_5cdbf0(short wheelModel, float front, float rear);                         // 0x5cdbf0 sets m_fWheelSizeFront, field_48, m_fWheelSizeRear

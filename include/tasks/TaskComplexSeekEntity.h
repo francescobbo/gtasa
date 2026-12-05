@@ -34,6 +34,7 @@ class CTaskComplexSeekEntity : public CTaskComplex {
 public:
     CTaskComplexSeekEntity(CEntity* e, int time, int retargetTime, float radius, float radius2, float field_24,
                            bool b0, bool b1);
+    void Ctor_46fc70(CEntity* e, int time, int retargetTime, float radius, float radius2, float field_24, bool b0, bool b1); // 0x46fc70, the constructor called as a member on raw memory
     ~CTaskComplexSeekEntity();
     CTask* Clone();
     int GetTaskType();

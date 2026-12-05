@@ -371,6 +371,7 @@ public:
 class CTaskSimpleCarDrive : public CTaskSimple { // vtable 0x8b9908 (0x60 bytes, Clone 0x6618a0)
 public:
     CTaskSimpleCarDrive(CReferenced* veh, int a1, int a2); // 0x65fb50 a1: an object with +0x14 / +0x18 (or 0), a2: a flag
+    void* Ctor_65fb50(void* veh, int a1, int a2);          // 0x65fb50, the constructor called as a member on raw memory (returns this)
     ~CTaskSimpleCarDrive();                                // 0x65fc50
     CTask* Clone();                                        // 0x6618a0
     int GetTaskType();
@@ -1736,6 +1737,7 @@ class CTaskSimpleSay : public CTaskSimple { // vtable 0x8a3a8c
 public:
     // 0x493c40 out of line, inlined in 0x4c1d40
     CTaskSimpleSay(int a, int b) : field_8(a), field_c(b), field_10(0), field_14(0), field_18(0) {}
+    void* Ctor_493c40(int a, int b); // 0x493c40, the constructor called as a member on raw memory (returns this)
     int field_8;                // +0x8
     int field_c;                // +0xc
     int field_10;               // +0x10
@@ -2015,6 +2017,7 @@ public:
 class CTaskSimpleTired : public CTaskSimple { // vtable 0x8b8dd4 (0x1c)
 public:
     CTaskSimpleTired(int time);                     // 0x652fb0
+    void Ctor_652fb0(int time); // 0x652fb0, the constructor called as a member on raw CTask::operator new memory (the callers' shape)
     bool MakeAbortable(void* ped, int b, void* ev); // 0x653090
     int GetTaskType();
     CTask* Clone();              // 0x658770
@@ -2045,6 +2048,7 @@ public:
 class CTaskSimpleTriggerLookAt : public CTaskSimple { // vtable 0x8b935c
 public:
     CTaskSimpleTriggerLookAt(void* target, int time, int b, CVector pos, unsigned char flag, float r, int d, int e); // 0x656900
+    void Ctor_656900(void* target, int time, int b, CVector pos, unsigned char flag, float r, int d, int e); // 0x656900, the constructor called as a member on raw memory
     CTask* Clone();                                                                                                  // 0x656a10
     bool ProcessPed(void* ped);                                                                                      // 0x656ad0
     int GetTaskType();

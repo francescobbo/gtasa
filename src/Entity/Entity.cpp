@@ -12,6 +12,8 @@
 #include "PtrListDouble.h"
 #include <stdlib.h>
 #include "RwGlobals.h"
+#include "AttrMgr.h"
+#include "ScriptsForBrains.h"
 void* Func_825120(int); // 0x825120
 
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
@@ -318,10 +320,7 @@ extern CPtrList gLodLists[30 * 30];           // 0xc2d1f0
 void* PtrNodeSingleAlloc(size_t);             // 0x567e30
 void* PtrNodeDoubleAlloc(size_t);             // 0x567e70
 void PtrNodeSingleFree(void* n);              // 0x567e40
-struct CPedAttractorManager_542 {
-    bool HasSpace(char* fx, CEntity* e); // 0x607dd0
-};
-CPedAttractorManager_542* GetPedAttractorManager(); // 0x608cd0
+CAttrMgr* GetPedAttractorManager();           // 0x608cd0
 // the world position of the model's 2d effect of type 8 with this id (+0x10), (0, 0, 0) if none; the
 // entity gets a matrix if it has none
 // 0x542c80
@@ -465,10 +464,7 @@ void CEntity::SetModelIndexNoCreate(int id) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
-struct CEscalators_543 {
-    void Func_46fae0(void* data); // 0x46fae0
-};
-extern CEscalators_543 g_b08648_543; // 0xb08648
+extern CScriptsForBrains_472 g_b08648_543;                                                    // 0xb08648
 struct CFx_b125e0_543 {
     void Func_4a7a70(void* entity, void* fxData, void* fx, void* matrix); // 0x4a7a70
 };
@@ -505,7 +501,7 @@ void CEntity::Process2dEffects() {
         switch ((unsigned char)fx[0xc]) {
             case 3:
                 if (fx[0x34] == 5)
-                    g_b08648_543.Func_46fae0(fx + 0x38);
+                    g_b08648_543.RequestBrainByName(fx + 0x38);
                 break;
             case 1:
                 gFx_b125e0_543.Func_4a7a70(this, fx + 0x10, fx, Func_46f200());

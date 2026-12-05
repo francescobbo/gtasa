@@ -13,6 +13,14 @@
 #include "Task.h"
 #include "BaseModelInfo.h"
 #include "InteriorMgr.h"
+#include "ScriptsForBrains.h"
+#include "TaskManager.h"
+#include "PedIntelligence.h"
+#include "List_4b0300.h"
+#include "PathFind.h"
+#include "ModelInfo.h"
+#include "Placeable.h"
+#include "Ped.h"
 
 // Unit 0x5a74b0-0x5b0b80 (split from unit_56061a.cpp; start: medium objmap boundary).
 // 0x5aa7c0
@@ -206,9 +214,6 @@ void CInteriorMgr::Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius) {
     }
 }
 
-struct CTaskMgr_5aef {
-    CTask* Func_6ad8d0(); // 0x6ad8d0 first non-null primary task
-};
 char* FindPlayerPed(int player); // 0x560ee0
 extern int gTimeMs;              // 0xc0fd74
 // rebuilds the active nodes from up to 0x20 candidates (none while field_4750 is set); true when a
@@ -222,7 +227,7 @@ bool CInteriorMgr::Func_5aef60() {
     bool added = false;
     CPed* ped = (CPed*)(FindPlayerPed(-1));
     if (((char*)ped)[0x2f] && flag_4751) {
-        CTaskMgr_5aef* tm = (CTaskMgr_5aef*)(*(char**)(((char*)ped) + 0x47c) + 4);
+        CTaskManager* tm = (CTaskManager*)(*(char**)(((char*)ped) + 0x47c) + 4);
         if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0x2c5)
             n = Func_5aedc0(e, 0x20);
     }
@@ -487,10 +492,6 @@ void CBulkCallView_5a74b0::Func_5aaa50(int param_2) {
     return;
 }
 
-class CTypedBulkCall_404b30 {
-public:
-    int Call(); // 0x404b30
-};
 class CTypedBulkCall_5a6860 {
 public:
     int Call(float*, float, float, float); // 0x5a6860
@@ -517,6 +518,7 @@ class CTypedBulkCall_5a6a60 {
 public:
     void Call(); // 0x5a6a60
 };
+// kept: 0x5a6ba0 is owned by the per-unit copy CRecCalls_5a74b0, no real class
 class CTypedBulkCall_5a6ba0 {
 public:
     void Call(int, int, int, int, int, char); // 0x5a6ba0
@@ -524,6 +526,7 @@ public:
     char pad_0[0x14];
     unsigned char* field_14; // +0x14
 };
+// kept: 0x5a7330 is owned by the per-unit copy CRecCalls_5a74b0, no real class
 class CTypedBulkCall_5a7330 {
 public:
     unsigned int Call(unsigned char, float, float, int, unsigned int); // 0x5a7330
@@ -533,6 +536,7 @@ public:
     char pad_18[0x3f5];
     signed char field_40d; // +0x40d
 };
+// kept: 0x5a7870 is owned by the per-unit copy CRec_5a7770, no real class
 class CTypedBulkCall_5a7870 {
 public:
     void Call(int, int, int*, int*, int*, int*, int); // 0x5a7870
@@ -761,6 +765,7 @@ CRec_5a7770* CInteriorMgr::Func_5ae380(CVector* param_2) {
 
 // collects up to 8 2d effects matching the entity's first one; the second stack arg is unused
 // model info: +0xd count of 2d effects; Get2dEffect is the 0x4cec80 method (declared in unit_4ce300.cpp)
+// kept: reads num2d and the collision pointer at +0x14, which CModelInfo does not declare
 struct CModelInfoSlot_4cea20 {
     char pad_0[0xd];
     unsigned char num2d;
@@ -820,7 +825,7 @@ CRec_5a7770* CInteriorMgr::Func_5ae5d0(void* param_2) {
                             fVar8 = 0.0;
                             fVar7 = 0.0;
                             fVar6 = 0.0;
-                            pfVar2 = (float*)((CTypedBulkCall_404b30*)(param_2))->Call();
+                            pfVar2 = (float*)((CPlaceable*)(param_2))->GetPosition();
                             iVar3 = ((CTypedBulkCall_5a6860*)(iVar3))->Call((float*)(pfVar2), (float)(fVar6), (float)(fVar7), (float)(fVar8));
                             if ((char)iVar3 != '\0') {
                                 return *(CRec_5a7770**)(iVar4 + 0x10 + iVar1 * 4);
@@ -856,6 +861,7 @@ struct CRecCalls_5a74b0 {
     bool Func_5a6b10(int, int, int, int, unsigned char);                      // 0x5a6b10 ret 0x14
     int Func_5b0050(int, int, int, int);                                      // 0x5b0050 ret 0x10
 };
+// kept: the owners of 0x5a6670 / 0x5a66b0 are per-unit copies (CTypedBulkCall_5a6670), no real class
 struct CFurnitureCalls_5a74b0 {                                     // the manager at 0xc384f8 (ecx = it at every call site)
     unsigned int Func_5a6670(int, int, unsigned int, unsigned int); // 0x5a6670 ret 0x10
     unsigned int Func_5a66b0(int, int, unsigned int);               // 0x5a66b0 ret 0xc
@@ -1251,10 +1257,6 @@ int CRecCalls_5a74b0::Func_5b0050(int param_1, int param_2, int param_3, int par
     return iVar2;
 }
 
-class CMoreBulkCall_5a7080 {
-public:
-    void Call(float, float, float*); // 0x5a7080
-};
 extern double gMoreDraft_8a1dd0;                                                          // 0x8a1dd0
 extern double gMoreDraft_8a1dd8;                                                          // 0x8a1dd8
 extern double gMoreDraft_8a23f8;                                                          // 0x8a23f8
@@ -1287,7 +1289,7 @@ void CRec_5a7770::Func_5a7a40() {
         local_8 = (float)(int)*(char*)(iVar6 + 5) - fVar4;
         if (cVar1 < '\x03') {
             (*(unsigned short*)&this->pad_3f2[288]) = 0xffff;
-            ((CMoreBulkCall_5a7080*)(param_1))->Call((float)(local_8), (float)(0.0), (float*)(&local_1c));
+            ((Interior_c*)(param_1))->Func_5a7080((float)(local_8), (float)(0.0), (float*)(&local_1c));
         } else {
             iVar5 = 0;
             if (cVar1 < '\x01') {
@@ -1568,30 +1570,20 @@ extern unsigned int gDraft_c98fd8;                                              
 extern char gDraft_c40eb4[];                                                             // 0xc40eb4
 unsigned int* MultiplyMatrixWithVector(void* out, unsigned int id, unsigned int* inout); // 0x5b3320
 // callees on objects this unit reaches by address or by a pointer it holds (ecx at each call site, from the asm)
-struct CPedCalls_5a74b0 {
-    void Func_600a80(char); // 0x600a80 CPed::SetCharCreatedBy (ret 0x4)
-};
-struct CPedIntelCalls_5a74b0 {
-    void Func_61ce70(int); // 0x61ce70 on the ped's intelligence (+0x47c) (ret 0x4)
-};
+// kept: SetTask takes CTask*; the caller passes the unsigned int from CTaskCtor_5a74b0::Func_6a0300 (a copy)
 struct CTaskMgrCalls_5a74b0 {
     void Func_6add10(unsigned int task, int slot, int b); // 0x6add10 on the intelligence's task manager (+4) (ret 0xc)
 };
 struct CTaskCtor_5a74b0 {
     unsigned int Func_6a0300(int); // 0x6a0300 a task constructor on fresh memory (ret 0x4)
 };
-struct CBrains_5a74b0 {
-    void Func_472630(const char* name, int entity, int type); // 0x472630 on the manager at 0xb08648 (ret 0xc)
-};
+// kept for Func_451690 only: its definition is a copy (CPathFind_443e60 / CPathLoadCheck_451), no real class
 struct CPathCalls_5a74b0 {                        // on the path manager at 0x9e6a90
     void Func_451690(float, float, float, float); // 0x451690 ret 0x10
-    void Func_451930(unsigned int);               // 0x451930 ret 0x4
 };
+// kept: the call is a constructor on fresh memory (CObject(model, create)); no placement form matched
 struct CObjectCtor_5a74b0 {
     unsigned int Func_5b8f40(int model, int); // 0x5b8f40 CObject::CObject(model, create) on fresh memory (ret 0x8)
-};
-struct CModelInfoCalls_5a74b0 {
-    char* Func_4cec80(int i); // 0x4cec80 a model info's i-th 2d effect (ret 0x4)
 };
 extern char gPaths[];                    // 0x9e6a90
 extern CList_4b0300 gList_c3a564;        // 0xc3a564 the free list of the furniture nodes
@@ -1652,7 +1644,7 @@ void __fastcall Func_5aafe0(int param_1) {
 // gate on Func_5aafe0's result (it reads al after the call) is not modelled. The rest stops at gta_missing_at.
 void __fastcall Func_5ab1a0(int param_1) {
     Func_5aafe0(param_1);
-    ((CPathCalls_5a74b0*)gPaths)->Func_451930((int)*(char*)(param_1 + 0xc));
+    ((CPathFind*)gPaths)->Func_451930((int)*(char*)(param_1 + 0xc));
     gta_missing_at(0x5ab1a0, "Func_5ab1a0 remainder (slot pass 2 and path build)");
 }
 
@@ -1717,9 +1709,9 @@ void __fastcall Func_5ac290(int param_1) {
             *(int*)(param_1 + 0x38 + iVar7 * 4) = iVar3;
             if (iVar3 != 0) {
                 *(char*)(param_1 + 0x36) = *(char*)(param_1 + 0x36) + 1;
-                ((CBrains_5a74b0*)0xb08648)->Func_472630("house", *(int*)(param_1 + 0x38 + iVar7 * 4), 3); // 0xb08648: the brains manager (ecx at the call)
-                ((CPedCalls_5a74b0*)(intptr_t)iVar3)->Func_600a80(2);
-                ((CPedIntelCalls_5a74b0*)(intptr_t)*(int*)(iVar3 + 0x47c))->Func_61ce70(7);
+                ((CScriptsForBrains_472*)0xb08648)->StartBrainByName("house", (char*)(intptr_t)*(int*)(param_1 + 0x38 + iVar7 * 4), 3); // 0xb08648: the brains manager (ecx at the call)
+                ((CPed*)(intptr_t)iVar3)->SetCharCreatedBy(2);
+                ((CPedIntelligence*)(intptr_t)*(int*)(iVar3 + 0x47c))->Func_61ce70(7);
                 void* task = Func_639c00(0x18);
                 unsigned int taskPtr = (task == 0) ? 0 : ((CTaskCtor_5a74b0*)task)->Func_6a0300(param_1);
                 ((CTaskMgrCalls_5a74b0*)(intptr_t)(*(int*)(iVar3 + 0x47c) + 4))->Func_6add10(taskPtr, 4, 0);
@@ -1742,6 +1734,7 @@ void __fastcall Func_5ac290(int param_1) {
     }
 }
 
+// kept: 0x5a6ba0 / 0x5a7330 are owned by the per-unit copy CRecCalls_5a74b0, no real class
 class CBranchBulkCall_5a6ba0 {
 public:
     void Call(int, int, int, int, int, char); // 0x5a6ba0
@@ -2538,10 +2531,6 @@ char Func_53aff0(unsigned char a, unsigned char b);                             
 unsigned int* MultiplyMatrixWithVector(void* out, unsigned int id, unsigned int* inout); // 0x5b3320 (params guessed)
 void BulkCall_62e8f0(unsigned int* p);                                                   // 0x62e8f0
 
-struct CPedAlive_76 {
-    bool Func_600030(); // 0x600030
-    bool Func_5fbea0(); // 0x5fbea0
-}; // (a ped's alive test), (IsAlive)
 // (redeclaration of Func_560570 dropped: stubbed above)
 // (redeclaration of Func_5600f0 dropped: stubbed above)
 
@@ -2580,8 +2569,8 @@ void CBranchBulkCall_5aa840::Call() {
             *(int*)((char*)this + 0x38 + slot * 4) = obj;
             if (obj != 0) {
                 *((char*)this + 0x36) = *((char*)this + 0x36) + 1;
-                ((CPedCalls_5a74b0*)(intptr_t)obj)->Func_600a80(2);
-                ((CPedIntelCalls_5a74b0*)(intptr_t)*(int*)(obj + 0x47c))->Func_61ce70(7);
+                ((CPed*)(intptr_t)obj)->SetCharCreatedBy(2);
+                ((CPedIntelligence*)(intptr_t)*(int*)(obj + 0x47c))->Func_61ce70(7);
                 void* mem;
                 unsigned int task;
                 if (i == 0) {
@@ -2644,8 +2633,8 @@ void CBranchBulkView_5a74b0::Func_5aaab0() {
                 *(int*)(self + 0x38 + slot * 4) = obj;
                 if (obj != 0) {
                     *(self + 0x36) = *(self + 0x36) + 1;
-                    ((CPedCalls_5a74b0*)(intptr_t)obj)->Func_600a80(2);
-                    ((CPedIntelCalls_5a74b0*)(intptr_t)*(int*)(obj + 0x47c))->Func_61ce70(7);
+                    ((CPed*)(intptr_t)obj)->SetCharCreatedBy(2);
+                    ((CPedIntelligence*)(intptr_t)*(int*)(obj + 0x47c))->Func_61ce70(7);
                     void* mem = Func_639c00(0x18);
                     unsigned int task = mem ? Func_6a0560(mem, 0, (intptr_t)this) : 0;
                     ((CTaskMgrCalls_5a74b0*)(intptr_t)(*(int*)(obj + 0x47c) + 4))->Func_6add10(task, 4, 0);
@@ -2662,7 +2651,7 @@ clear:
         int k;
         for (k = 0; k < 16; k++, piVar++) {
             if (*piVar != 0) {
-                if (((CPedAlive_76*)*piVar)->Func_600030()) {
+                if (((CPed*)*piVar)->Func_600030()) {
                     BulkCall_62e8f0((unsigned int*)*piVar);
                 }
                 *piVar = 0;
@@ -2716,7 +2705,7 @@ void CBranchBulkView_5a74b0::Func_5ac500() {
         piVar = (int*)((char*)param_1 + 0x78);
         for (i = 0x10; i != 0; i--) {
             if (*piVar) {
-                if (((CPedAlive_76*)*piVar)->Func_600030()) {
+                if (((CPed*)*piVar)->Func_600030()) {
                     ((CBulkCallView_5a74b0*)this)->Func_5aaa50(*piVar);
                 }
                 *piVar = 0;
@@ -2733,10 +2722,6 @@ void CBranchBulkView_5a74b0::Func_5ac500() {
 class CNodeCall_5ac5b0 {
 public:
     void Func_5ab1a0(); // 0x5ab1a0
-};
-class CListClear_5adf70 {
-public:
-    void Func_4b03c0(); // 0x4b03c0
 };
 class CFurnitureDtor_5adf70 {
 public:
@@ -2774,9 +2759,9 @@ void CInteriorMgr::Func_5adf70() {
     for (CNode_5ae1b0* n = (CNode_5ae1b0*)m_list428c.head; n; n = n->next) {
         n->Func_5aae60();
     }
-    ((CListClear_5adf70*)&m_list428c)->Func_4b03c0();
-    ((CListClear_5adf70*)&m_list3ca0)->Func_4b03c0();
-    ((CListClear_5adf70*)&m_list4298)->Func_4b03c0();
+    ((CList_4b0300*)&m_list428c)->Func_4b03c0();
+    ((CList_4b0300*)&m_list3ca0)->Func_4b03c0();
+    ((CList_4b0300*)&m_list4298)->Func_4b03c0();
     ((CFurnitureDtor_5adf70*)gFurnitureMgr_c384f8)->Func_5a6630();
 }
 
@@ -3348,9 +3333,6 @@ void RequestModel(int id, int flags);    // 0x408b00
 extern char gAnimBlocks_bd4ba0[][0x20];  // 0xbd4ba0
 extern char gPaths_9e6a90[];             // 0x9e6a90
 extern char gPedFlags_c40eb4[];          // 0xc40eb4
-struct CPathsCall_5aae60 {
-    void Func_451c30(int v); // 0x451c30
-};
 
 // 0x5aacd0
 void CLayoutBulkCall_5aacd0::Call() {
@@ -3393,10 +3375,10 @@ void CNode_5ae1b0::Func_5aae60() {
     piVar2 = (int*)((char*)param_1 + 0x38);
     do {
         if (*piVar2 != 0) {
-            if (!((CPedAlive_76*)*piVar2)->Func_600030()) {
+            if (!((CPed*)*piVar2)->Func_600030()) {
                 gPedFlags_c40eb4[iVar3] = 0;
             } else {
-                if (!((CPedAlive_76*)*piVar2)->Func_5fbea0()) {
+                if (!((CPed*)*piVar2)->IsAlive()) {
                     gPedFlags_c40eb4[iVar3] = 0;
                 }
                 BulkCall_62e8f0((unsigned int*)*piVar2);
@@ -3407,7 +3389,7 @@ void CNode_5ae1b0::Func_5aae60() {
         piVar2 = piVar2 + 1;
     } while (iVar3 < 0x10);
     this->numIds = 0;
-    ((CPathsCall_5aae60*)gPaths_9e6a90)->Func_451c30(this->pad_c);
+    ((CPathFind*)gPaths_9e6a90)->Func_451c30(this->pad_c);
     if (this->field_ba != 0) {
         char cVar1 = this->pad_e;
         int iVar4;
@@ -3710,7 +3692,7 @@ int CInteriorMgr::Func_5aedc0(CEntry_5ae9d0* e, int param_2) {
         int* piVar7 = param_1 + iVar6 * 0x14 + 10;
         int iVar5 = iVar6;
         while (local_10 < (int)(unsigned int)(unsigned char)model[0xd]) {
-            char* eff = ((CModelInfoCalls_5a74b0*)model)->Func_4cec80(local_10);
+            char* eff = ((CModelInfo*)model)->Get2dEffect(local_10);
             iVar6 = iVar5;
             if (eff[0xc] == 5 && Func_5ae680((int)(size_t)eff, (int)(size_t)found[i])) {
                 bool dup = false;

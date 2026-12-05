@@ -6,7 +6,15 @@
 #include "Pool.h"
 #include <math.h>
 #include "Pad.h"
+#include "ModelInfo.h"
+#include "Camera.h"
+#include "AEAudioEntity.h"
+#include "AEAudioGameState.h"
+#include "Object.h"
+#include "HandlingMgr.h"
+#include "Fx.h"
 #include <stdio.h>
+#include <new>
 
 // 0x6f1060
 void CVehicle::ProcessControlCollisionCheck(int a0) {}
@@ -833,17 +841,9 @@ long double CBulkIndexedView_6f0fc0::Func_6f21c0() {
                          (float)gIndexedDraft_8a1df8);
 }
 
-class CTypedBulkCall_43bee0 {
-public:
-    void Call(float, float, float); // 0x43bee0
-};
 class CTypedBulkCall_6f0fc0 {
 public:
     void Call(); // 0x6f0fc0
-};
-class CTypedBulkCall_710b50 {
-public:
-    void Call(int); // 0x710b50
 };
 void TypedBulkCall_4cf4a0(int, unsigned int); // 0x4cf4a0
 void TypedBulkCall_57c410(int*);              // 0x57c410
@@ -898,34 +898,6 @@ extern double g_8a3248; // 0x8a3248
 extern float g_c0fd50;  // 0xc0fd50
 
 // Thiscall callees: each is a member of a placeholder class, so `->Call()` passes the object in ecx.
-class CCallee_7104f0 {
-public:
-    void Call(); // 0x7104f0
-};
-class CCallee_715b80 {
-public:
-    void Call(void* frame, int axis, float angle, bool a3); // 0x715b80
-};
-class CCallee_50de40 {
-public:
-    void Call(); // 0x50de40
-};
-class CCallee_70b320 {
-public:
-    void Call(); // 0x70b320
-};
-class CCallee_70c310 {
-public:
-    void Call(); // 0x70c310
-};
-class CCallee_70cb20 {
-public:
-    void Call(); // 0x70cb20
-};
-class CCallee_717310 {
-public:
-    void Call(float x); // 0x717310
-};
 class CCallee_6f5ab0 {
 public:
     void Call(void* v, void* a, void* b, void* pos); // 0x6f5ab0
@@ -935,12 +907,12 @@ float Func_853d40(float x); // 0x853d40
 // 0x6f2270
 void CBoat::Func_6f2270() {
     char* p = (char*)this;
-    ((CCallee_7104f0*)this)->Call();
+    ((CVehicle*)this)->CVehicle::PreRender();
     this->m_fContactSurfaceBrightness = g_8bcaa4;
     float negf494 = -this->m_steerAngle;
-    ((CCallee_715b80*)this)->Call(this->m_BoatNodes[3], 2, negf494, true);
-    ((CCallee_715b80*)this)->Call(this->m_BoatNodes[6], 2, negf494, true);
-    ((CCallee_715b80*)this)->Call(this->m_BoatNodes[7], 2, negf494, true);
+    ((CVehicle*)this)->Func_715b80(this->m_BoatNodes[3], 2, negf494, true);
+    ((CVehicle*)this)->Func_715b80(this->m_BoatNodes[6], 2, negf494, true);
+    ((CVehicle*)this)->Func_715b80(this->m_BoatNodes[7], 2, negf494, true);
 
     // speed-like ramp of +0x5a4, wrapped into [0, 1) (branch shape approximate)
     float ramp = (this->m_EngineSpeed * 2.0f) / (float)g_8a3908;
@@ -950,7 +922,7 @@ void CBoat::Func_6f2270() {
     // slot list at +0x5b0: each non-null entry gets a 0x715b80 update (argument mapping approximate)
     for (int slot = 8; slot < 10; slot++) {
         void* obj = this->m_BoatNodes[slot];
-        if (obj) ((CCallee_715b80*)this)->Call(obj, 1, this->m_PropellerAngle, true);
+        if (obj) ((CVehicle*)this)->Func_715b80(obj, 1, this->m_PropellerAngle, true);
     }
 
     // the 0x1e4 vehicle-kind branch (+0x22) with the local matrix temp (0x5b2470 / 0x5b3260 /
@@ -958,7 +930,7 @@ void CBoat::Func_6f2270() {
 
     float local44[3] = {0.0f, 0.0f, 0.0f}; // matrix-temp output, not computed in this draft
     ((CCallee_6f5ab0*)(p + 0x5e0))->Call(this, p + 0x610, p + 0x61c, local44);
-    ((CCallee_717310*)this)->Call(this->m_fContactSurfaceBrightness);
+    ((CVehicle*)this)->Func_717310(this->m_fContactSurfaceBrightness);
 }
 
 // 0x6f31d0
@@ -975,7 +947,7 @@ void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) 
         *(unsigned int*)((*(int*)&this->m_matrix) + 0x38) = *(unsigned int*)&param_4;
     }
     if (param_5 != '\0') {
-        ((CTypedBulkCall_43bee0*)(param_1))->Call(0.0f, 0.0f, 0.0f);
+        ((CEntity*)(param_1))->SetOrientation(0.0f, 0.0f, 0.0f);
     }
     (*(unsigned int*)&this->m_moveSpeed[0]) = 0;
     (*(unsigned int*)&this->m_moveSpeed[1]) = 0;
@@ -1011,14 +983,6 @@ void CMoreBulkView_6f0fc0::Func_6f11f0(int param_2, unsigned int* param_3) {
     return;
 }
 
-class CEhBulkCall_4b1a10 {
-public:
-    void Call(); // 0x4b1a10
-};
-class CEhBulkCall_507550 {
-public:
-    void Call(); // 0x507550
-};
 class CEhBulkCall_71cff0 {
 public:
     void Call(); // 0x71cff0
@@ -1041,20 +1005,20 @@ void CEhBulkView_6f0fc0::Func_6f0fc0() {
 
         *param_1 = (uintptr_t)gDraftVtable_8bcab4;
         if (param_1[0x15f] != 0) {
-            ((CEhBulkCall_4b1a10*)(param_1[0x15f]))->Call();
+            ((CFxSystem*)(param_1[0x15f]))->Kill();
             param_1[0x15f] = 0;
         }
         puVar2 = param_1 + 0x18a;
         iVar1 = 2;
         do {
             if (*puVar2 != 0) {
-                ((CEhBulkCall_4b1a10*)(*puVar2))->Call();
+                ((CFxSystem*)(*puVar2))->Kill();
                 *puVar2 = 0;
             }
             puVar2 = puVar2 + 1;
             iVar1 = iVar1 + -1;
         } while (iVar1 != 0);
-        ((CEhBulkCall_507550*)((intptr_t)(param_1 + 0x4e)))->Call();
+        ((CAEVehicleAudioEntity*)((intptr_t)(param_1 + 0x4e)))->Terminate();
         ((CEhBulkCall_71cff0*)(param_1))->Call();
         return;
     } catch (...) {
@@ -1091,9 +1055,9 @@ char* Func_560da0(int player, bool b); // 0x560da0
 // 0x6f2860
 void CBoat::Func_6f2860() {
     char* p = (char*)this;
-    ((CCallee_50de40*)(p + 0x138))->Call();
+    ((CAEVehicleAudioEntity*)(p + 0x138))->Service();
     ((CBulkView_6f0fc0*)this)->Func_6f1e00();
-    ((CCallee_70b320*)this)->Call();
+    ((CVehicle*)this)->ProcessDelayedExplosion();
 
     if (this->m_physicalFlags & 0x20000000) {
         // approximate: the two constants and the 0x8c / 0xa0 pair in the original
@@ -1106,8 +1070,8 @@ void CBoat::Func_6f2860() {
     CPed* player = (CPed*)(FindPlayerPed(-1));
     void* pv = ((char*)player) ? *(void**)(((char*)player) + 0x480) : nullptr;
 
-    ((CCallee_70cb20*)this)->Call();
-    ((CCallee_70c310*)this)->Call();
+    ((CVehicle*)this)->UpdateClumpAlpha();
+    ((CVehicle*)this)->ProcessCarAlarm();
 
     unsigned char kind = (unsigned char)(this->m_status);
     switch (kind) {
@@ -1151,50 +1115,6 @@ extern float g_8bcaa4;
 extern int g_c0fd74;
 extern float g_8a1e10; // 0x8a1e10
 
-class CCallee_517080 {
-public:
-    void Call(float c, float x, float y, float z); // 0x517080, object at 0xbfc448
-};
-class CCallee_70bd20 {
-public:
-    void Call(); // 0x70bd20
-};
-class CCallee_70c480 {
-public:
-    void Call(int a); // 0x70c480
-};
-class CCallee_5b8ee0 {
-public:
-    void* Call(); // 0x5b8ee0 (CObject ctor, returns this)
-};
-class CCallee_5b6210 {
-public:
-    void Call(int model); // 0x5b6210
-};
-class CCallee_5b3380 {
-public:
-    void Call(); // 0x5b3380 (Vector::Normalise)
-};
-class CCallee_5437b0 {
-public:
-    void Call(void* rw, bool updateMatrix); // 0x5437b0
-};
-class CCallee_503200 {
-public:
-    void Call(void* vehicle); // 0x503200 (AE audio init)
-};
-class CCallee_4d2800 {
-public:
-    void Call(char* c1, char* c2, char* c3, char* c4, int a); // 0x4d2800
-};
-class CCallee_6f88f0 {
-public:
-    void* Call(unsigned char id); // 0x6f88f0
-};
-class CCallee_6f8920 {
-public:
-    void* Call(int index); // 0x6f8920
-};
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
 class CVTable6_6f3290 {
 public:
@@ -1234,11 +1154,11 @@ void CBoat::Func_6f3290(int a0, int a1) {
     m_wBombTimer = 0;
 
     char* P = Pos_6f3290((char*)this);
-    ((CCallee_517080*)0xbfc448)->Call(g_8a2290, *(float*)P, *(float*)(P + 4), *(float*)(P + 8));
-    ((CCallee_70bd20*)this)->Call();
+    gAudioCamera.CamShake(g_8a2290, *(float*)P, *(float*)(P + 4), *(float*)(P + 8));
+    ((CVehicle*)this)->Func_70bd20();
     m_bombFlags &= 0xe7;
     m_vehicleFlagBytes[0] &= 0xaf;
-    ((CCallee_70c480*)this)->Call(0);
+    ((CVehicle*)this)->Func_70c480(0);
 
     P = Pos_6f3290((char*)this);
     AddExplosion((int)(intptr_t)this, a0, 6, *(float*)P, *(float*)(P + 4), *(float*)(P + 8), 0, 1, g_8a1dc8, a1);
@@ -1252,11 +1172,11 @@ void CBoat::Func_6f3290(int a0, int a1) {
 
     void* mem = Func_5b90b0(0x17c);
     void* obj = 0;
-    if (mem) obj = ((CCallee_5b8ee0*)mem)->Call();
+    if (mem) obj = ::new (mem) CObject();
     if (!obj) return;
 
     ((CVTable6_6f3290*)obj)->V6(0x17b);
-    ((CCallee_5b6210*)obj)->Call(m_modelIndex);
+    ((CObject*)obj)->Func_5b6210(m_modelIndex);
 
     int fr = MoreBulkCall_8251a0((int)(intptr_t)m_BoatNodes[1]);
     int dst = Func_824c20();
@@ -1266,7 +1186,7 @@ void CBoat::Func_6f3290(int a0, int a1) {
     for (int k = 0; k < 16; k++) d[k] = s[k]; // rep movsd of the 64-byte matrix
     Func_780710(r, dst);
     Func_766fb0(r, 0);
-    ((CCallee_5437b0*)obj)->Call((void*)r, true);
+    ((CEntity*)obj)->AttachToRwObject((void*)r, true);
 
     *(float*)((char*)obj + 0x8c) = g_8a1f80;
     *(unsigned int*)((char*)obj + 0x1c) |= 0x80000;
@@ -1299,7 +1219,7 @@ void CBoat::Func_6f3290(int a0, int a1) {
     vec[0] = *(float*)Pb - m_placement.x;
     vec[1] = *(float*)(Pb + 4) - m_placement.y;
     vec[2] = *(float*)(Pb + 8) - m_placement.z;
-    ((CCallee_5b3380*)vec)->Call();
+    ((CVector*)vec)->Normalise();
     char* F = *(char**)((char*)obj + 0x14);
     *(float*)(F + 0x30) += vec[0];
     *(float*)(F + 0x34) += vec[1];
@@ -1387,9 +1307,9 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     char* e = (char*)(0xcaca24u + (unsigned int)kind * 0xe0);
     (*(char**)&p->m_pHandlingData) = e;
     (*(int*)&this->m_nHandlingFlags) = *(int*)(e + 0xd0);
-    this->m_pFlyingHandlingData = ((CCallee_6f88f0*)0xcaca10)->Call(kind);
-    this->m_BoatHandling = ((CCallee_6f8920*)0xcaca10)->Call(kind);
-    ((CCallee_4d2800*)mi)->Call((char*)p + 0x434, (char*)p + 0x435, (char*)p + 0x436, (char*)p + 0x437, 1);
+    this->m_pFlyingHandlingData = ((CHandlingMgr*)0xcaca10)->Func_6f88f0(kind);
+    this->m_BoatHandling = ((CHandlingMgr*)0xcaca10)->Func_6f8920(kind);
+    ((CModelInfo*)mi)->ChooseVehicleColour((char*)p + 0x434, (char*)p + 0x435, (char*)p + 0x436, (char*)p + 0x437, 1);
 
     this->m_mass = *(float*)(e + 4);
     this->m_turnMass = (float)(*(float*)(e + 0xc) * g_8a1dd0);
@@ -1429,7 +1349,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     }
     this->m_BoatDoor.field_4 = pending;
 
-    ((CCallee_503200*)((char*)p + 0x138))->Call(this);
+    ((CAEVehicleAudioEntity*)((char*)p + 0x138))->Initialise(this);
     this->field_62c = 0;
     this->field_628 = 0;
 }

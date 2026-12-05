@@ -38,9 +38,18 @@ public:
     bool Func_70be30();                                                                             // 0x70be30
     void Func_70bf30();                                                                             // 0x70bf30
     void ProcessCarAlarm();                                                                         // 0x70c310
+    void Func_70bd20();                                                                             // 0x70bd20 (Boat's call on this; Bike, Heli, Plane declare it too)
+    void Func_715b80(void* frame, int axis, float angle, bool a3);                                  // 0x715b80 a component's rotation (Boat's call on this)
+    void ProcessDelayedExplosion();                                                                 // 0x70b320 (name from Bike.h; CVehicle member: bomb timer +0x4de)
     void UpdateClumpAlpha();                                                                        // 0x70cb20
     void Func_70cb80();                                                                             // 0x70cb80
     int HasActiveAlarm();                                                                           // 0x5005e0
+    float Func_70b200(int type, CVector* a, CVector* b, float c);                                   // 0x70b200 (from Automobile.cpp)
+    void Func_718b30(int a0, int dmgState, float a2, float speed, void* colPoint, CVector* pos, float side, int wheel, int a8, char* a9, int state); // 0x718b30 a wheel's skid marks / smoke (from Automobile.cpp)
+    void Func_7181a0();                                                                             // 0x7181a0 (from Automobile.cpp)
+    void Func_718490();                                                                             // 0x718490 (from Automobile.cpp)
+    void Func_70cc20();                                                                             // 0x70cc20 (from Automobile.cpp)
+    void DoVehicleLights(CMatrix* matrix, unsigned mode);                                           // 0x71be90 (from Automobile.cpp; CBike and CTrain redeclare it)
     bool IsHandbrakeOn();                                                                           // 0x5005a0
     bool UsesSiren();                                                                               // 0x7124a0
     bool Func_70be70();                                                                             // 0x70be70
@@ -160,7 +169,9 @@ public:
     void Func_70ecb0(void* a0, void* a1, unsigned int* a2, int a3);                             // 0x70ecb0
     void Func_70f430(int a0, char a1);                                                          // 0x70f430
     void Func_711d10(int a0, int a1, float a2, float a3, float a4, float a5);                   // 0x711d10
+    unsigned char Func_711c40(float x, float y);                                                // 0x711c40 the wheel nearest (x, y)
     void Func_719ba0(int a0);                                                                   // 0x719ba0
+    bool Func_719630();                                                                                 // 0x719630
     int Func_71a660(unsigned int a0);                                                           // 0x71a660
     void Func_71a820(unsigned int a0, int a1, char a2);                                         // 0x71a820
     void Func_71cd90(char a0);                                                                  // 0x71cd90

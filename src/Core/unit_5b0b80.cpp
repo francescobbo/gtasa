@@ -2,6 +2,8 @@
 #include "Quaternion.h"
 #include <windows.h>
 #include "Placeable.h"
+#include "CompressedMatrix.h"
+#include "Automobile.h"
 #include "Pool.h"
 #include <stdio.h>
 #include <new>
@@ -447,15 +449,8 @@ CMatrix* InvertMatrix(CMatrix* m, CMatrix* out) {
     return out;
 }
 
-// position plus the right and up rows scaled to signed bytes (* 127)
-struct CCompressedMatrix_5b1 {
-    void Compress(CMatrix* m); // 0x5b1d30
-    CVector pos;               // +0x0
-    signed char right[3];      // +0xc
-    signed char up[3];         // +0xf
-};
 // 0x5b1d30
-void CCompressedMatrix_5b1::Compress(CMatrix* m) {
+void CCompressedMatrix::Compress(CMatrix* m) {
     right[0] = (signed char)(m->right.x * 127.0);
     right[1] = (signed char)(m->right.y * 127.0);
     right[2] = (signed char)(m->right.z * 127.0);
@@ -751,22 +746,9 @@ CMatrix::CMatrix(float* rw, bool owns) {
     Attach(rw, owns);
 }
 
-// quaternion (x, y, z, w) from the rotation part of a matrix (m[0..10], rows of 4)
-struct CQuaternion_5b2 {
-    void Set(const float* m);
-    void Get(float* m);                                                                                      // 0x5b27a0
-    void Func_5b2930(const float* m);                                                                        // 0x5b2930
-    void Func_5b2d00(float rx, float ry, float rz);                                                          // 0x5b2d00
-    void SetAxisAngle(CVector* axis, float angle);                                                           // 0x5b2e20
-    void Func_5b2e80(float* rx, float* ry, float* rz);                                                       // 0x5b2e80
-    void GetAxisAngle(CVector* axis, float* angle);                                                          // 0x5b2f90
-    void SlerpWithComputedTheta(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float t);                // 0x5b3110
-    void Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float theta, float invSinTheta, float t); // 0x5b2ff0
-    float x, y, z, w;
-};
 // the rotation part of the rw matrix from the quaternion (columns first)
 // 0x5b27a0
-void CQuaternion_5b2::Get(float* m) {
+void CQuaternion::Get(float* m) {
     float x2 = x + x, y2 = y + y, z2 = z + z;
     float xx2 = x * x2;
     float xy2 = x * y2;
@@ -800,7 +782,7 @@ void CQuaternion::Multiply(const CQuaternion* p0, const CQuaternion* p1) {
 }
 
 // 0x5b2930
-void CQuaternion_5b2::Func_5b2930(const float* m) {
+void CQuaternion::Func_5b2930(const float* m) {
     float trace = m[0] + m[5] + m[10] + 1.0f;
     if (trace > 1e-5f) {
         float s = sqrtf(trace) * 2.0f;
@@ -834,7 +816,7 @@ void CQuaternion_5b2::Func_5b2930(const float* m) {
 }
 
 // 0x5b2b10
-void CQuaternion_5b2::Set(const float* m) {
+void CQuaternion::Func_5b2b10(const float* m) {
     float t = (m[0] + m[5]) + m[10];
     if (t >= 0.0f) {
         float s = (float)sqrt(t + 1.0);
@@ -875,7 +857,7 @@ void CQuaternion_5b2::Set(const float* m) {
 
 // 0x5b2d00
 // the original calls cos (0x854350) three times, then sin (0x854480)
-void CQuaternion_5b2::Func_5b2d00(float rx, float ry, float rz) {
+void CQuaternion::Func_5b2d00(float rx, float ry, float rz) {
     float cx = cosf(rx * 0.5f);
     float cy = cosf(ry * 0.5f);
     float cz = cosf(rz * 0.5f);
@@ -895,7 +877,7 @@ void CQuaternion_5b2::Func_5b2d00(float rx, float ry, float rz) {
 // spherical interpolation from a to b by t (theta = their angle, 1/sin(theta) given); b when theta is 0,
 // the shorter way round past pi/2
 // 0x5b2e20
-void CQuaternion_5b2::SetAxisAngle(CVector* axis, float angle) {
+void CQuaternion::Set(CVector* axis, float angle) {
     float half = (float)(angle * 0.5);
     float sinHalf = (float)sin(half);
     x = axis->x * sinHalf;
@@ -906,7 +888,7 @@ void CQuaternion_5b2::SetAxisAngle(CVector* axis, float angle) {
 
 extern double gBranchDraft_8a1fb0; // 0x8a1fb0 (2pi as a double)
 // 0x5b2e80
-void CQuaternion_5b2::Func_5b2e80(float* rx, float* ry, float* rz) {
+void CQuaternion::Func_5b2e80(float* rx, float* ry, float* rz) {
     float m[16];
     Get(m);
     float az = atan2(m[1], m[5]);
@@ -930,7 +912,7 @@ void CQuaternion_5b2::Func_5b2e80(float* rx, float* ry, float* rz) {
 }
 
 // 0x5b2f90
-void CQuaternion_5b2::GetAxisAngle(CVector* axis, float* angle) {
+void CQuaternion::GetAxisAngle(CVector* axis, float* angle) {
     float a = acosf(w + w);
     *angle = a;
     float invSin = 1.0f / sinf(*angle);
@@ -940,7 +922,7 @@ void CQuaternion_5b2::GetAxisAngle(CVector* axis, float* angle) {
 }
 
 // 0x5b2ff0
-void CQuaternion_5b2::Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float theta, float invSinTheta, float t) {
+void CQuaternion::Slerp(const CQuaternion* a, const CQuaternion* b, float theta, float invSinTheta, float t) {
     if (theta == 0.0f) {
         x = b->x;
         y = b->y;
@@ -966,7 +948,7 @@ void CQuaternion_5b2::Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, 
 void CalcSlerp_4da620(const float* a, const float* b, float* theta, float* invSin); // 0x4da620
 
 // 0x5b3110
-void CQuaternion_5b2::SlerpWithComputedTheta(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float t) {
+void CQuaternion::SlerpWithComputedTheta(const CQuaternion* a, const CQuaternion* b, float t) {
     float theta, invSin;
     CalcSlerp_4da620(&a->x, &b->x, &theta, &invSin);
     Slerp(a, b, theta, invSin, t);
@@ -1156,10 +1138,6 @@ class CTypedBulkCall_6df8c0 {
 public:
     void Call(unsigned int, char); // 0x6df8c0
 };
-class CTypedBulkCall_6df9f0 {
-public:
-    void Call(int, char); // 0x6df9f0
-};
 
 // 0x5b34c0
 void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
@@ -1169,12 +1147,12 @@ void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
     cVar2 = (char)param_3;
     if ((*(unsigned int*)(param_2 + 0x5b4) & 0xf) != (param_1 & 0xf)) {
         *(unsigned int*)(param_2 + 0x5b4) = *(unsigned int*)(param_2 + 0x5b4) & 0xfffffff0 | param_1 & 0xf;
-        ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(0), (char)(cVar2));
+        ((CAutomobile*)(param_2))->Func_6df9f0((int)(0), (char)(cVar2));
     }
     uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf0) {
         *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0);
-        ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(1), (char)(cVar2));
+        ((CAutomobile*)(param_2))->Func_6df9f0((int)(1), (char)(cVar2));
     }
     uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf00) {
@@ -1187,7 +1165,7 @@ void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
     uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf0000) {
         *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0000);
-        ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(4), (char)(cVar2));
+        ((CAutomobile*)(param_2))->Func_6df9f0((int)(4), (char)(cVar2));
     }
     uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf00000) {
@@ -1202,10 +1180,6 @@ void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
     return;
 }
 
-class CCastBulkCall_5b1920 {
-public:
-    void Call(); // 0x5b1920
-};
 extern double gCastDraft_8a3480;                   // 0x8a3480
 void* CastBulkCall_5b3220(float*, float*, float*); // 0x5b3220
 
@@ -1247,6 +1221,6 @@ void CCastBulkView_5b0b80::Func_5b1c60(float* param_2) {
     param_2[0xc] = *param_1;
     param_2[0xd] = param_1[1];
     param_2[0xe] = param_1[2];
-    ((CCastBulkCall_5b1920*)(param_2))->Call();
+    ((CMatrix*)(param_2))->Func_5b1920();
     return;
 }

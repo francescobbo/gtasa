@@ -21,6 +21,13 @@
 #include "FxManager.h"
 #include "RwGlobals.h"
 #include "StaticObjects.h"
+#include "List_4b0300.h"
+#include "DamageMgr.h"
+#include "PedInit.h"
+#include "tasks/TaskComplexClasses.h"
+#include "ModelInfo.h"
+#include "Clothes.h"
+#include "Placeable.h"
 extern int g_b12638;                      // 0xb12638
 extern int g_b1263c;                      // 0xb1263c
 extern int g_b12640;                      // 0xb12640
@@ -160,17 +167,10 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hi
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0 entities around a point
 void* PedPoolNew(unsigned size);                                                               // 0x600990 (CPed::operator new)
-struct CCopPed_49f {
-    CCopPed_49f* Ctor(int type); // 0x5f9c50 (cop ped ctor)
-};
-void WorldAdd(void* e);           // 0x57c410
-void WorldRemove(void* e);        // 0x57c480
-int GetLoadedCopCar(int noFifth); // 0x407ef0
-void* VehicleNew(unsigned size);  // 0x71d270
-struct CAutomobile_49f {
-    CAutomobile_49f* Ctor(int model, int createdBy, bool setupSuspension); // 0x6def80
-    void Func_70c480(int a);                                               // 0x70c480
-};
+void WorldAdd(void* e);                                                                        // 0x57c410
+void WorldRemove(void* e);                                                                     // 0x57c480
+int GetLoadedCopCar(int noFifth);                                                              // 0x407ef0
+void* VehicleNew(unsigned size);                                                               // 0x71d270
 struct CModelInfo_49f {
     char pad[0x14];
     char* m_colModel;
@@ -195,7 +195,7 @@ void* SUnk_b0d068::Func_49f600(float x, float y) {
     if (count != 0)
         return 0;
     void* mem = PedPoolNew(0x7c4);
-    char* ped = mem ? (char*)((CCopPed_49f*)mem)->Ctor(0) : 0;
+    char* ped = mem ? (char*)((CPedInit*)mem)->Func_5f9c50(0) : 0;
     float* m = *(float**)(ped + 0x14);
     m[12] = p.x;
     m[13] = p.y;
@@ -224,7 +224,7 @@ char* SUnk_b0d068::Func_49f810(float x1, float y1, float x2, float y2) {
     if (model < 0)
         return 0;
     void* mem = VehicleNew(0x988);
-    char* veh = mem ? (char*)((CAutomobile_49f*)mem)->Ctor(model, 1, true) : 0;
+    char* veh = mem ? (char*)::new (mem) CAutomobile(model, 1, true) : 0;
     CVector p;
     p.x = x1;
     p.y = y1;
@@ -258,7 +258,7 @@ char* SUnk_b0d068::Func_49f810(float x1, float y1, float x2, float y2) {
         ((DeleteFn_49f)(*(void***)veh)[0])(veh, 1);
         return 0;
     }
-    ((CAutomobile_49f*)veh)->Func_70c480(1);
+    ((CVehicle*)veh)->Func_70c480(1);
     WorldAdd(veh);
     return veh;
 }
@@ -275,15 +275,9 @@ CVector* FindPlayerSpeed(int player);                  // 0x560d60
 void Func_41cf20(char* veh, bool b);                   // 0x41cf20
 float FindGroundZFor2DCoord(float x, float y);         // 0x5829f0
 void* TaskNew(int size);                               // 0x639c00
-struct CTaskGoToStandStill_49f {
-    CTaskGoToStandStill_49f* Ctor(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); // 0x691820
-};
-struct CTaskBeCop_49f {
-    CTaskBeCop_49f* Ctor(int a, int b, void* sub); // 0x49f280 CTaskComplexBeCop
-};
-extern float g_8badfc;                // 0x8badfc (0.5)
-extern float g_8bae00;                // 0x8bae00 (2.0)
-extern unsigned gTimeInMs_c0fd74_49f; // 0xc0fd74
+extern float g_8badfc;                                 // 0x8badfc (0.5)
+extern float g_8bae00;                                 // 0x8bae00 (2.0)
+extern unsigned gTimeInMs_c0fd74_49f;                  // 0xc0fd74
 
 // a car set to drive to (tx, ty): mission / cruise state at +0x3b9.., driving style +0x3d0, timers
 static void SetupCar_49f(char* veh, char speed, unsigned short mission, float tx, float ty) {
@@ -325,10 +319,10 @@ static void SetupCop_49f(char* ped, float zx, float zy, float tx, float ty) {
         p.x = tx;
         p.y = ty;
         p.z = z;
-        go = ((CTaskGoToStandStill_49f*)mem)->Ctor(6, &p, g_8badfc, g_8bae00, 0, 0);
+        go = ((CTaskComplexGoToPointAndStandStill*)mem)->Ctor_691820(6, (int*)&p, g_8badfc, g_8bae00, 0, 0);
     }
     mem = TaskNew(0x50);
-    void* cop = mem ? ((CTaskBeCop_49f*)mem)->Ctor(4, 0, go) : 0;
+    void* cop = mem ? ((CTaskComplexBeCop*)mem)->Ctor_49f280(4, 0, go) : 0;
     ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTask(cop, 3, 0);
 }
 
@@ -727,10 +721,7 @@ void Func_4a1f60(int a, char b);                // 0x4a1f60
 void Func_4a1850_lb8(const char* name);         // 0x4a1850
 int Func_853e30();                              // 0x853e30
 int Func_5bbd20(int a);                         // 0x5bbd20
-struct CClothes_49f {
-    void Func_5bbec0(int tex, int model, int slot); // 0x5bbec0 (this = the player data's +0x4 object)
-};
-CWanted* FindPlayerWanted_49f(int player); // 0x560f00
+CWanted* FindPlayerWanted_49f(int player);      // 0x560f00
 
 // 0x4a1b80
 // Loads the shop list for `name` from data\shopping.dat ("shops" section, then the section
@@ -815,7 +806,7 @@ void Func_4a1fe0(int id) {
             AddSignedStatDelta(0xe, (float)price);
             if (block[slot[3] + 10] != 0)
                 Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
-            ((CClothes_49f*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
+            ((CClothes*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
             if (Func_5bbd20(slot[3]) == 0 || Func_5bbd20(slot[3]) == 3 || Func_5bbd20(slot[3]) == 1 ||
                 Func_5bbd20(slot[3]) == 7 || Func_5bbd20(slot[3]) == 8) {
                 FindPlayerWanted_49f(-1)->Func_57b6c0();
@@ -826,12 +817,12 @@ void Func_4a1fe0(int id) {
             AddSignedStatDelta(0x1f, (float)price);
             if (block[slot[3] + 10] != 0)
                 Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
-            ((CClothes_49f*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
+            ((CClothes*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
             FindPlayerWanted_49f(-1)->Func_57b6c0();
             return;
         case 6:
             AddSignedStatDelta(0x1e, (float)price);
-            ((CClothes_49f*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, 0, slot[2]);
+            ((CClothes*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, 0, slot[2]);
             return;
         case 7:
             ((CPed*)ped)->GiveWeapon(0xe, 0, 0);
@@ -975,9 +966,6 @@ void Func_6ccd40_4a2(const char* text, int time, unsigned short style);         
 void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6); // 0x6cc080
 extern CText gText;                                                                                                 // 0x949960
 extern CCamera gCamera;                                                                                             // 0xbfc448
-struct CEntPos_4a2 {
-    CVector* GetPosition(); // 0x404b30
-};
 
 // unique stunt jumps: start when the player's vehicle is fast in a start box, slow motion and a
 // jump camera; reward when it lands in the landing box
@@ -1004,7 +992,7 @@ void Func_4a2820() {
                 if (pool->flags[i].free)
                     continue;
                 CPoolSlot_4a2* j = pool->GetAt(i);
-                if (((CBox_4a2*)j->a)->IsPointInside(((CEntPos_4a2*)((char*)veh))->GetPosition())) {
+                if (((CBox_4a2*)j->a)->IsPointInside(((CPlaceable*)((char*)veh))->GetPosition())) {
                     gUSJState_b120c8 = 1;
                     gUSJCurrent_b120bc = j;
                     gUSJTimer_b120c4 = 0;
@@ -1040,7 +1028,7 @@ void Func_4a2820() {
                     end = true;
                 if ((((char*)veh)[0x36] & 0xf8) == 0x28 || (((char*)veh)[0x42b] & 0x40) || (veh->m_physicalFlags & 0x100))
                     end = true;
-                if (((CBox_4a2*)gUSJCurrent_b120bc->b)->IsPointInside(((CEntPos_4a2*)((char*)veh))->GetPosition()))
+                if (((CBox_4a2*)gUSJCurrent_b120bc->b)->IsPointInside(((CPlaceable*)((char*)veh))->GetPosition()))
                     gUSJLanded_b120c1 = 1;
                 if (end) {
                     gUSJState_b120c8 = 2;
@@ -1378,9 +1366,6 @@ char Func_4a3860() {
     return 2;
 }
 
-struct CVehT_4a3 {
-    int Func_70b040(); // 0x70b040
-};
 extern char* gPathNodes[]; // 0x9e7294
 struct CNodeAddr_4a3 {
     int IsEqual(const CNodeAddr_4a3* o);    // 0x421a90
@@ -1401,7 +1386,7 @@ extern CCarPathLink_4a3* gCarPathLinks[]; // 0x9e73b4
 // whether the vehicle's link at +0x3a6 has flag 4 and the one at +0x3a4 hasn't (not vehicle kinds 3/5)
 // 0x4a38e0
 char Func_4a38e0(char* v) {
-    if (((CVehT_4a3*)v)->Func_70b040() == 3 || ((CVehT_4a3*)v)->Func_70b040() == 5)
+    if (((CVehicle*)v)->Func_70b040() == 3 || ((CVehicle*)v)->Func_70b040() == 5)
         return false;
     unsigned short a = *(unsigned short*)(v + 0x3a6);
     if (a == 0xffff || !gPathNodes[a >> 10])
@@ -1445,7 +1430,7 @@ static inline int StopAtLink_4a3(char* v, unsigned short addr, int nodeOff, int 
 // (behavioural: the original repeats the block three times; vehicle kinds 3/5 never stop)
 // 0x4a3b60
 char Func_4a3b60(char* v, char force) {
-    if (((CVehT_4a3*)v)->Func_70b040() == 3 || ((CVehT_4a3*)v)->Func_70b040() == 5)
+    if (((CVehicle*)v)->Func_70b040() == 3 || ((CVehicle*)v)->Func_70b040() == 5)
         return false;
     int r = StopAtLink_4a3(v, *(unsigned short*)(v + 0x3a4), 0x390, 0x3b5, 12.0f, force, false);
     if (!r)
@@ -1490,12 +1475,7 @@ struct C2dEffect_4a4 {  // a model's 2d effect (light)
     char pad_d[3];
     unsigned char r, g; // +0x10, +0x11
 };
-struct CModelInfoFx_4a4 {
-    C2dEffect_4a4* Get2dEffect(int i); // 0x4cec80
-    char pad_0[0xd];
-    unsigned char num2dEffects; // +0xd
-};
-extern CModelInfoFx_4a4* gModelInfos_b12818_4a4[];              // 0xb12818
+extern CModelInfo* gModelInfos_b12818_4a4[];                    // 0xb12818
 extern CVector gCamFront_bfcdcc;                                // 0xbfcdcc
 extern float g_d0cffc;                                          // 0xd0cffc
 extern void* gTex;                                              // 0xcdb304
@@ -1540,7 +1520,7 @@ void Func_4a4050(CPlaceable* e) {
     if (model == g_93fd90 || model == g_93fd94 || model == g_93fd98 || model == g_93fd9c || model == g_93fd84)
         markerBase = 13;
     unsigned state = Func_4a3a70(e) == 1 ? (unsigned char)Func_4a3810() : (unsigned char)Func_4a3860();
-    CModelInfoFx_4a4* mi = gModelInfos_b12818_4a4[model];
+    CModelInfo* mi = gModelInfos_b12818_4a4[model];
     m = GetMatrix_4a3(e);
     float d = m->up.y * gCamFront_bfcdcc.y + gCamFront_bfcdcc.x * m->up.x + m->up.z * gCamFront_bfcdcc.z;
     bool facing = 0.0f < d;
@@ -1548,7 +1528,7 @@ void Func_4a4050(CPlaceable* e) {
     sum.x = sum.y = sum.z = 0.0f;
     int n = mi->num2dEffects;
     for (int i = 0; i < n; i++) {
-        C2dEffect_4a4* fx = mi->Get2dEffect(i);
+        C2dEffect_4a4* fx = (C2dEffect_4a4*)mi->Get2dEffect(i);
         if (fx->type)
             continue;
         CVector lp;
@@ -1931,29 +1911,26 @@ void CFx_b125e0::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
 }
 
 // Draft constants for 0x4a5de0..0x4a6200 (addresses as names, values not yet decoded).
-extern int g_b125d4;    // 0xb125d4 (particle ring index, 0..3)
-extern double g_8a3248; // 0x8a3248 (255.0, colour scale)
-extern double g_8a1f20; // 0x8a1f20 (rand divisor)
-extern double g_8a1dd0; // 0x8a1dd0
-extern double g_8a23f0; // 0x8a23f0
-extern double g_8a23f8; // 0x8a23f8
-extern double g_8a1d50; // 0x8a1d50
-extern double g_8a4048; // 0x8a4048
-extern double g_8a1d10; // 0x8a1d10
-extern double g_8a1d48; // 0x8a1d48
-extern double g_8a4060; // 0x8a4060
-extern double g_8a4058; // 0x8a4058
-extern double g_8a17c8; // 0x8a17c8
-extern double g_8a1fc0; // 0x8a1fc0
-extern float g_8a4050;  // 0x8a4050
-extern float g_8a3258;  // 0x8a3258
-extern float g_8a1efc;  // 0x8a1efc
-extern float g_8a3244;  // 0x8a3244
-extern float g_8a23c4;  // 0x8a23c4
-struct CFxSystem_4b1c50 {
-    void Func_4b1c50(int idx, int val); // 0x4b1c50 (this = a CFxSystem: forwards val to m_prims[idx] through 0x4b1560)
-};
-extern CFxSystem_4b1c50* gPrtDebris_b125ec;                               // 0xb125ec (CFx_b125e0::prt_cardebris)
+extern int g_b125d4;                                                      // 0xb125d4 (particle ring index, 0..3)
+extern double g_8a3248;                                                   // 0x8a3248 (255.0, colour scale)
+extern double g_8a1f20;                                                   // 0x8a1f20 (rand divisor)
+extern double g_8a1dd0;                                                   // 0x8a1dd0
+extern double g_8a23f0;                                                   // 0x8a23f0
+extern double g_8a23f8;                                                   // 0x8a23f8
+extern double g_8a1d50;                                                   // 0x8a1d50
+extern double g_8a4048;                                                   // 0x8a4048
+extern double g_8a1d10;                                                   // 0x8a1d10
+extern double g_8a1d48;                                                   // 0x8a1d48
+extern double g_8a4060;                                                   // 0x8a4060
+extern double g_8a4058;                                                   // 0x8a4058
+extern double g_8a17c8;                                                   // 0x8a17c8
+extern double g_8a1fc0;                                                   // 0x8a1fc0
+extern float g_8a4050;                                                    // 0x8a4050
+extern float g_8a3258;                                                    // 0x8a3258
+extern float g_8a1efc;                                                    // 0x8a1efc
+extern float g_8a3244;                                                    // 0x8a3244
+extern float g_8a23c4;                                                    // 0x8a23c4
+extern CFxSystem* gPrtDebris_b125ec;                                      // 0xb125ec (CFx_b125e0::prt_cardebris)
 extern CFxSystem* gPrtGlass_b12620;                                       // 0xb12620 (CFx_b125e0::prt_glass)
 extern double g_8a1f20, g_8a23f8, g_8a1d50, g_8a4048, g_8a1d10, g_8a3248; // 0x8a1f20 0x8a23f8 0x8a1d50 0x8a4048 0x8a1d10 0x8a3248
 extern float g_8a23c4;                                                    // 0x8a23c4
@@ -1991,7 +1968,7 @@ void CFx_b125e0::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int 
         gPrtDebris_b125ec->Func_4b1c50(2, 0);
         gPrtDebris_b125ec->Func_4b1c50(3, 0);
         gPrtDebris_b125ec->Func_4b1c50(g_b125d4, 1);
-        ((CFxSystem*)gPrtDebris_b125ec)->AddParticle(pos, &vel, 0.0f, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
+        gPrtDebris_b125ec->AddParticle(pos, &vel, 0.0f, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
         g_b125d4 = (g_b125d4 + 1) & 3;
     }
 }
@@ -2069,10 +2046,6 @@ extern double g_8a1f70; // 0x8a1f70
 extern double g_8a2238; // 0x8a2238
 extern void* g_b1261c;  // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
 // 0x4b1a90 as the spray calls it: ecx = g_b1261c, eight stack arguments (the 6-argument Func_4b1a90 above is another shape).
-class CFxSpray_4b1a90 {
-public:
-    void Call(void* pos, void* vel, float zero, void* emitter, float a, float b, float c, bool flag); // 0x4b1a90
-};
 
 // Shared body of 0x4a6600 / 0x4a68a0 / 0x4a6b30: a splash-like spray of three particles at `point`,
 // only for the player's vehicle (or the player's ped in it) and within 25 units of the camera.
@@ -2116,7 +2089,7 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
         pos.x += (float)(r5 * g_8a2238 - g_8a1fc0);
         float r6 = (float)(rand() / g_8a1f20);
         pos.y += (float)(r6 * g_8a2238 - g_8a1fc0);
-        ((CFxSpray_4b1a90*)g_b1261c)->Call(&pos, vel, 0.0f, buf, g_8a1dc8, brightness, g_8a1fc8, false);
+        ((CFxSystem*)g_b1261c)->AddParticle(&pos, (CVector*)vel, 0.0f, (CFxPrtMult*)buf, g_8a1dc8, brightness, g_8a1fc8, false);
     }
 }
 
@@ -2212,7 +2185,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
         pos.x = point.x - frac * step.x;
         pos.y = point.y - frac * step.y;
         pos.z = point.z - frac * step.z;
-        ((CFxSpray_4b1a90*)g_b125f8)->Call(&pos, &dir, 0.0f, buf, g_8a1dc8, brightness, g_8a1f90, false);
+        ((CFxSystem*)g_b125f8)->AddParticle(&pos, &dir, 0.0f, (CFxPrtMult*)buf, g_8a1dc8, brightness, g_8a1f90, false);
     }
 }
 
@@ -2800,11 +2773,6 @@ unsigned int Func_4a35e0(float* param_1) {
     return *(unsigned int*)(&gIndexedDraft_b120d8 + iVar4 * 8);
 }
 
-class CTypedBulkCall_4b02e0 {
-public:
-    void Call(); // 0x4b02e0
-};
-
 // Field offsets follow the original object layout.
 class CTypedBulkView_49f47b {
 public:
@@ -2814,7 +2782,7 @@ public:
 // 0x4a4bc0
 unsigned int CTypedBulkView_49f47b::Func_4a4bc0() {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_4b02e0*)((unsigned int*)(param_1 + 0x44)))->Call();
+    ((CList_4b0300*)((unsigned int*)(param_1 + 0x44)))->Ctor_4b02e0();
     return param_1;
 }
 
@@ -3046,22 +3014,6 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
 }
 
 bool BranchBulkCall_54d750(); // 0x54d750
-class CBranchBulkCall_4b1a90 {
-public:
-    void Call(void*, void*, float, void*, float, float, float, bool); // 0x4b1a90
-};
-class CBranchBulkCall_4b2990 {
-public:
-    void* Call(float, float, float, float, float, float, float); // 0x4b2990
-};
-class CBranchBulkCall_6f54b0 {
-public:
-    int Call(int); // 0x6f54b0
-};
-class CBranchBulkCall_6f5530 {
-public:
-    int Call(int); // 0x6f5530
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern double gBranchDraft_8a1d10;             // 0x8a1d10
 extern double gBranchDraft_8a1dc0;             // 0x8a1dc0
@@ -3130,22 +3082,22 @@ void Func_4a1210() {
         do {
             switch (iVar6) {
                 case 0:
-                    iVar4 = ((CBranchBulkCall_6f54b0*)((void*)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(2));
+                    iVar4 = ((CDamageManager*)((void*)((intptr_t)pvVar2 + 0x5a0)))->GetWheelStatus((int)(2));
                     *puVar7 = (char)iVar4;
                     break;
                 default:
                     *puVar7 = 0;
                     break;
                 case 2:
-                    iVar4 = ((CBranchBulkCall_6f54b0*)((void*)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(3));
+                    iVar4 = ((CDamageManager*)((void*)((intptr_t)pvVar2 + 0x5a0)))->GetWheelStatus((int)(3));
                     *puVar7 = (char)iVar4;
                     break;
                 case 3:
-                    iVar4 = ((CBranchBulkCall_6f54b0*)((void*)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(0));
+                    iVar4 = ((CDamageManager*)((void*)((intptr_t)pvVar2 + 0x5a0)))->GetWheelStatus((int)(0));
                     *puVar7 = (char)iVar4;
                     break;
                 case 5:
-                    iVar4 = ((CBranchBulkCall_6f54b0*)((void*)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(1));
+                    iVar4 = ((CDamageManager*)((void*)((intptr_t)pvVar2 + 0x5a0)))->GetWheelStatus((int)(1));
                     *puVar7 = (char)iVar4;
                     break;
                 case 10:
@@ -3157,11 +3109,11 @@ void Func_4a1210() {
                     *puVar7 = uVar1;
                     break;
                 case 0xe:
-                    iVar4 = ((CBranchBulkCall_6f5530*)((void*)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(0));
+                    iVar4 = ((CDamageManager*)((void*)((intptr_t)pvVar2 + 0x5a0)))->Func_6f5530((int)(0));
                     *puVar7 = (char)iVar4;
                     break;
                 case 0xf:
-                    iVar4 = ((CBranchBulkCall_6f5530*)((void*)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(1));
+                    iVar4 = ((CDamageManager*)((void*)((intptr_t)pvVar2 + 0x5a0)))->Func_6f5530((int)(1));
                     *puVar7 = (char)iVar4;
             }
             iVar6 = iVar6 + 1;
@@ -3286,7 +3238,7 @@ void CBranchBulkView_49f47b::Func_4a50a0(float* param_2, float* param_3, int par
         local_1c = pfVar3[1] - param_2[1];
         local_18 = pfVar3[2] - param_2[2];
         if (local_18 * local_18 + local_1c * local_1c + local_20 * local_20 <= 625.0f) {
-            ((CBranchBulkCall_4b2990*)(local_3c))->Call((float)(0.5f), (float)(0.0), (float)(0.0), (float)(1.0), (float)(0.8f), (float)(0.0), (float)(0.8f));
+            ((CFxPrtMult*)(local_3c))->Ctor_4b2990((float)(0.5f), (float)(0.0), (float)(0.0), (float)(1.0), (float)(0.8f), (float)(0.0), (float)(0.8f));
             if (0 < param_4) {
                 do {
                     iVar4 = BranchBulkCall_853e0c();
@@ -3305,7 +3257,7 @@ void CBranchBulkView_49f47b::Func_4a50a0(float* param_2, float* param_3, int par
                     iVar4 = BranchBulkCall_853e0c();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_18 = ((fVar1 + fVar1) - (float)1.0) + local_18;
-                    ((CBranchBulkCall_4b1a90*)(gBranchDraft_b125e0))->Call((void*)(param_2), (void*)(&local_20), (float)(0.0), (void*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
+                    ((CFxSystem*)(gBranchDraft_b125e0))->AddParticle((CVector*)(param_2), (CVector*)(&local_20), (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
                     param_4 = param_4 + -1;
                     param_1 = local_8;
                 } while (param_4 != 0);

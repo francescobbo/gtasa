@@ -7,6 +7,8 @@ struct CStuckCarCheck_46a {
     void Process();                                      // 0x46a790
     bool WarpCar(char* v, CVec_46a* pos, float heading); // 0x468960
     char IsStuck(int handle);                            // 0x468af0
+    void AddCarToCheck(int handle, float minDist, unsigned int time, char a5, char a6, char a7, char a8, signed char a9); // 0x46aad0
+    void ResetByHandle(int handle);                      // 0x468a80
     void ClearStuckFlag(int handle);                     // 0x468b30
     char HasCar(int handle);                             // 0x468b60
     char b[0x10 * 0x24];

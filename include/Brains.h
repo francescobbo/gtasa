@@ -1,4 +1,5 @@
 #pragma once
+struct CVector;
 // CBrains: shared class of the units' copies CBrains_4762, CBrains_47b, CBrains_65b (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
@@ -33,6 +34,7 @@ public:
     void SwitchAllObjectBrainsWithThisID(char objectGroupingId, char isBrainActive); // 0x46f970 (gta-reversed name, the behaviour matches)
     // gta-reversed names (ScriptsForBrains.cpp), behaviour matches; the bodies are in src/Tasks/TaskTypes/unit_46f3a0.cpp
     void AddNewScriptBrain(short id, short a, short b, char c, char d, float t);  // 0x46f9a0
+    bool IsWithinActivationRange(char* entity, CVector* playerPos);               // 0x470800 (defined in unit_46f3a0.cpp as CScriptsForBrains_472's method)
     void AddNewStreamedScriptBrainForCodeUse(short id, const char* name, char c); // 0x46fa20
     tScriptForBrains m_aScriptForBrains[70];                                      // +0x0: 70 records, 0x14 each
 };

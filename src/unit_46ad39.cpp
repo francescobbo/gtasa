@@ -17,6 +17,12 @@
 #include "FireMgr.h"
 #include "Pad.h"
 #include "Camera.h"
+#include "DecisionMakers.h"
+#include "PedGroup.h"
+#include "Fx.h"
+#include "PedInit.h"
+#include "PathFind.h"
+#include "events/EventClasses.h"
 #include "Vector.h"
 #include "Task.h"
 #include "Vehicle.h"
@@ -100,7 +106,7 @@ struct CRGBA_46d {
 struct CStoredScripts_46d {
     CStoredScripts_46d(); // 0x46a180
 };
-extern CBrains gBrains;                              // 0xb08648
+extern CBrains gBrains;                             // 0xb08648
 extern CScrObj_abff18 gScriptModels;                // 0xabff18
 extern CScrObj gStreamedScripts;                    // 0xabf4d0
 extern CMenuMgr gMenu;                              // 0xc33938
@@ -275,15 +281,6 @@ struct CScriptedTasks_46ad : CStatic_624cb0 {
 };
 typedef char CScriptedTasks_46ad_size_check[sizeof(CScriptedTasks_46ad) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 extern CScriptedTasks_46ad g_c98580[]; // 0xc98580 (0x14 each)
-struct CGroupIntel_46ad {
-    void SetScriptCommandTask(char* ped, void* task); // 0x6141a0
-    void* GetTaskScriptCommand(char* ped);            // 0x6142f0
-};
-struct CEventScriptCommand_46ad {
-    CEventScriptCommand_46ad(int a, void* task, bool b); // 0x4b82d0
-    ~CEventScriptCommand_46ad();                         // 0x4b8320
-    char pad[0x18];
-};
 typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 extern CTaskComplexSequence gSequences_46ad[]; // 0xca5108 (0x40 each)
 extern int gOpenSequence;                      // 0x946bb8
@@ -317,9 +314,9 @@ void CRunningScript::Func_46ad60(int pedHandle, void* task, int command) {
             return;
         }
         if (group && !((CPed*)((char*)ped))->IsPlayer()) {
-            CGroupIntel_46ad* gi = (CGroupIntel_46ad*)(group + 0x30);
-            gi->SetScriptCommandTask(((char*)ped), task);
-            void* t = gi->GetTaskScriptCommand(((char*)ped));
+            CPedGroupIntelligence* gi = (CPedGroupIntelligence*)(group + 0x30);
+            gi->SetScriptCommandTask((CPed*)ped, (CTask*)task);
+            void* t = gi->GetTaskScriptCommand((CPed*)ped);
             {
                 int slot = GetScriptedTaskSlot();
                 g_c98580[slot].AddGroupTask(((char*)ped), command, t);
@@ -328,7 +325,7 @@ void CRunningScript::Func_46ad60(int pedHandle, void* task, int command) {
                 ((CTaskDel_46ad*)task)->DeletingDtor(1);
             return;
         }
-        CEventScriptCommand_46ad ev(3, task, false);
+        CEventScriptCommand ev(3, (CTask*)task, false);
         char* evGroup = (*(char**)&ped->m_intelligence);
         void* e = ((CEventGroup*)(evGroup + 0x68))->Add((CEvent*)(&ev), 0);
         if (e) {
@@ -574,12 +571,9 @@ void SetCarCoordinates(char* veh, float x, float y, float z, int a, int b); // 0
 extern CText gText_46c;                                                     // 0x949960
 extern char gSubtitles;                                                     // 0xc3397c (menu: subtitles on)
 void PrintMessageNow(const char* t, int time, int a, int b);                // 0x6ccaa0
-struct CVehLa_46c {
-    void Func_41cc90(int a); // 0x41cc90
-};
-extern float gTimeStep;                        // 0xc0fd50
-float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
-extern CCamera gCamera_c2;                     // 0xbfc448
+extern float gTimeStep;                                                     // 0xc0fd50
+float FindGroundZFor2DCoord(float x, float y);                              // 0x5829f0
+extern CCamera gCamera_c2;                                                  // 0xbfc448
 struct CEntPool_46e2 {
     char* objects;
     unsigned char* flags;
@@ -590,10 +584,7 @@ extern CVehPool* gVehPool_46e2;                // 0xc018ac
 extern CEntPool_46e2* gObjPool_46e2;           // 0xc018b4
 extern CMissionEntities gMissionEntities_46e2; // 0xb081a8
 extern CMissionCleanup gMissionCleanup_46e2;   // 0xb081a8
-struct CScriptPad_46e2 {
-    short GetPadState(unsigned short pad, unsigned short button); // 0x48b040
-};
-char* GetPad_46e2(int i); // 0x550530
+char* GetPad_46e2(int i);                      // 0x550530
 struct CModelInfo_46e2 {
     virtual void v0();
     virtual void v1();
@@ -611,13 +602,10 @@ void ClearPrints(bool keep);                                                   /
 int GetMinutesToTimeOfDay(unsigned char h, unsigned char m);                   // 0x53afb0
 extern unsigned char gClockHours, gClockMinutes;                               // 0xbfd4c7 0xbfd4c6
 extern char gSubtitles;                                                        // 0xc3397c (menu: subtitles on)
-struct CScriptPos_46e2 {
-    void SetCharCoordinates(char* ped, CVec_46e2 pos, bool a, bool b); // 0x469e60 (on the script)
-};
-char* CreateCar(int model, CVec_46e2 pos, bool missionCleanup); // 0x434170
-void RemovePed(char* ped);                                      // 0x48b780
-void WorldRemove(char* e);                                      // 0x57c480
-void RemoveReferencesToDeletedObject(char* e);                  // 0x57e7e0
+char* CreateCar(int model, CVec_46e2 pos, bool missionCleanup);                // 0x434170
+void RemovePed(char* ped);                                                     // 0x48b780
+void WorldRemove(char* e);                                                     // 0x57c480
+void RemoveReferencesToDeletedObject(char* e);                                 // 0x57e7e0
 struct CDeletable_46e2 {
     virtual void DeletingDtor(int flags);
 };
@@ -630,15 +618,9 @@ float FindGroundZFor2DCoord(float x, float y);                  // 0x5829f0
 void ClearSpaceForMissionEntity_46e2(float* pos, void* entity); // 0x48bfe0
 char* Func_560f00_46e2(int player);                             // 0x560f00
 static bool PedInVehicle_46e2(char* ped) { return (*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c); }
-struct CScriptHelp_46e2 {
-    void Func_469fd0(int pedType, int* model); // 0x469fd0 (on the script)
-};
+// kept: SetPosnV takes a float[3] here; CPlaceable::SetPosnV takes CVector*
 struct CPedInit_46e2 {
-    void* Func_5f9b50(int type, int model); // 0x5f9b50 CCivilianPed ctor
-    void* Func_5f9c50(int model);           // 0x5f9c50 CCopPed ctor
-    void* Func_5fa300(int type, int model); // 0x5fa300 (emergency ped ctor)
-    void SetCharCreatedBy(int by);          // 0x600a80
-    void SetPosnV(float* p);                // 0x4259e0
+    void SetPosnV(float* p); // 0x4259e0
 };
 char* PedPoolNew(unsigned size);            // 0x600990 CPed::operator new
 void* TaskNew(unsigned size);               // 0x639c00
@@ -653,16 +635,16 @@ struct CTaskSetDriver_46e2 {                // CTaskSimpleCarSetPedInAsDriver (o
 extern int gPopulationCounts[]; // 0xc9bf7c
 // a new ped of the script's type and model (the model resolved by 0x469fd0), as created by 0x9a / 0x129
 static char* NewScriptPed_46e2(CRunningScript* s, int type, int* model) {
-    ((CScriptHelp_46e2*)s)->Func_469fd0(type, model);
+    s->Func_469fd0(type, model);
     char* m;
     if (type == 6) {
         m = PedPoolNew(0x7c4);
-        return m ? (char*)((CPedInit_46e2*)m)->Func_5f9c50(*model) : 0;
+        return m ? (char*)((CPedInit*)m)->Func_5f9c50(*model) : 0;
     }
     m = PedPoolNew(0x79c);
     if (type == 0x12 || type == 0x13)
-        return m ? (char*)((CPedInit_46e2*)m)->Func_5fa300(type, *model) : 0;
-    return m ? (char*)((CPedInit_46e2*)m)->Func_5f9b50(type, *model) : 0;
+        return m ? (char*)((CPedInit*)m)->Func_5fa300(type, *model) : 0;
+    return m ? (char*)((CPedInit*)m)->Func_5f9b50(type, *model) : 0;
 }
 static int PedHandle_46e2(char* ped) {
     int i = (ped - *(char**)gPedPool_46e2) / 0x7c4;
@@ -671,9 +653,6 @@ static int PedHandle_46e2(char* ped) {
 // commands 100-199; written lazily: a command not written yet stops at its original case label
 char Func_4317b0_46c(char* v, CVector* destination, int, int water); // 0x4317b0
 void JoinCarWithRoadSystem_46c(char* v);                             // 0x4314d0
-struct CVehH_46c {
-    float GetHeightAboveRoad(); // 0x546c30
-};
 // 0x46bcf0
 char CRunningScript::ProcessCommands100To199(int command) {
     static const unsigned kCases_46bcf0[100] = {
@@ -789,7 +768,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             float z = *(float*)&gScriptParams[3];
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(dest.x, dest.y);
-            dest.z = ((CVehH_46c*)v)->GetHeightAboveRoad() + z;
+            dest.z = ((CVehicle*)v)->Func_546c30() + z;
             char r = Func_4317b0_46c((char*)v, &dest, 0, 0);
             char s = ((char*)v)[0x3ba];
             if (r) {
@@ -798,7 +777,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             } else if (s != 0x39 && s != 0x3a)
                 ((char*)v)[0x3ba] = 8;
             ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x18;
-            ((CVehLa_46c*)v)->Func_41cc90(1);
+            ((CVehicle*)v)->Func_41cc90(1);
             unsigned char t = (unsigned char)((char*)v)[0x3d0];
             ((char*)v)[0x3d0] = t > 1 ? t : 1;
             (*(unsigned int*)&v->m_autoPilot.m_nTimeToStartMission) = gTimeMs_46af;
@@ -810,7 +789,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             JoinCarWithRoadSystem_46c((char*)v);
             if (((char*)v)[0x3ba] != 0x39 && ((char*)v)[0x3ba] != 0x3a)
                 ((char*)v)[0x3ba] = 1;
-            ((CVehLa_46c*)v)->Func_41cc90(1);
+            ((CVehicle*)v)->Func_41cc90(1);
             unsigned char t = (unsigned char)((char*)v)[0x3d0];
             ((char*)v)[0x3d0] = t > 1 ? t : 1;
             (*(unsigned int*)&v->m_autoPilot.m_nTimeToStartMission) = gTimeMs_46af;
@@ -979,7 +958,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             void* t = TaskNew(0x20);
             t = t ? ((CTaskInit*)t)->Func_651550(999999, true, false, 8.0f) : 0;
             ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTask(t, 4, 0);
-            ((CPedInit_46e2*)ped)->SetCharCreatedBy(2);
+            ((CPed*)ped)->SetCharCreatedBy(2);
             *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
             float x = *(float*)&gScriptParams[2], y = *(float*)&gScriptParams[3], z = *(float*)&gScriptParams[4];
             if (z <= -100.0)
@@ -1018,7 +997,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         case 0xa1: { // set char coordinates (char, x, y, z)
             CollectParameters(4);
             CVec_46e2 pos = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
-            ((CScriptPos_46e2*)this)->SetCharCoordinates(gPedPool_46e2->AtHandle(gScriptParams[0]), pos, true, true);
+            ((CRunningScript*)this)->SetCharCoordinates(gPedPool_46e2->AtHandle(gScriptParams[0]), pos, true, true);
             return 0;
         }
         case 0xa3: { // is char in area 2d (char, x1, y1, x2, y2, highlight)
@@ -1133,7 +1112,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
                 return 0;
             ((char*)v)[0x3ba] = (char)gScriptParams[1];
             (*(unsigned int*)&v->m_autoPilot.m_nTimeToStartMission) = gTimeMs_46af;
-            ((CVehLa_46c*)v)->Func_41cc90(1);
+            ((CVehicle*)v)->Func_41cc90(1);
             return 0;
         }
         case 0xae: // vehicle (handle) +0x3b9 = param 1
@@ -1164,17 +1143,12 @@ char CRunningScript::ProcessCommands100To199(int command) {
     return -1;
 }
 
-struct CDecisionMakers_46d {
-    CDecisionMakers_46d(); // 0x46a180
-    char d[0xf1c0];
-};
-extern CDecisionMakers_46d* gDecisionMakers_c97e78; // 0xc97e78
 // the decision makers, created on first use
 // 0x46d320
-CDecisionMakers_46d* GetDecisionMakers() {
-    if (!gDecisionMakers_c97e78)
-        gDecisionMakers_c97e78 = new CDecisionMakers_46d;
-    return gDecisionMakers_c97e78;
+CDecisionMakers* GetDecisionMakers() {
+    if (!gDecisionMakers)
+        gDecisionMakers = new CDecisionMakers;
+    return gDecisionMakers;
 }
 
 // mission cleanup (0x4b entries of type, handle): the game state a mission may have changed reset
@@ -1188,33 +1162,10 @@ struct CMissionCleanup_46d {
     void Process();
     void Remove(int handle, char type); // 0x46a570
 };
-struct CCamera_46d3 {
-    void Fade(float seconds, short direction); // 0x5172f0
-    void Func_5188d0();                        // 0x5188d0
-    void Func_519b00();                        // 0x519b00
-    void Func_519710(void* ped);               // 0x519710
-    void Func_5180a0();                        // 0x5180a0
-};
-extern CCamera_46d3 gCamera_46d3; // 0xbfc448
-struct CPaths_46d3 {
-    void Func_451680(); // 0x451680
-    void Func_450d00(); // 0x450d00
-    void Func_450cb0(); // 0x450cb0
-};
-extern CPaths_46d3 gPaths;  // 0x9e6a90
-extern CAudioEngine gAudio; // 0x93c998
-struct CGroup_46d3 {
-    void SetDefaultTaskAllocatorType(int t); // 0x617720
-    void Func_612d90(int a);                 // 0x612d90
-};
-extern CFireMgr gFireManager;     // 0xbff250
-extern CPlayerInfo gPlayers_46d3; // 0xc100d0
-struct CFx_46d3 {
-    void Kill(); // 0x4b1a10
-};
-struct CSequence_46d3 {
-    void Func_654f90(); // 0x654f90
-};
+extern CPathFind gPaths;                                    // 0x9e6a90
+extern CAudioEngine gAudio;                                 // 0x93c998
+extern CFireMgr gFireManager;                               // 0xbff250
+extern CPlayerInfo gPlayers_46d3;                           // 0xc100d0
 char* GetPad_46d3(int i);                                   // 0x550530
 void Func_706060(char a0);                                  // 0x706060
 void Func_706e20();                                         // 0x706e20
@@ -1350,7 +1301,7 @@ void CMissionCleanup_46d::Process() {
         char s = g_c101ac;
         gFadeInAfterMission = zero.v;
         if (s != 2 && s != 1)
-            gCamera_46d3.Fade(0.5f, 1);
+            gCamera_c2.Fade(0.5f, 1);
     }
     *(unsigned short*)(GetPad_46d3(zero.v) + 0x10e) &= 0xffdf;
     Func_706060(zero.v);
@@ -1382,13 +1333,13 @@ void CMissionCleanup_46d::Process() {
     gPaths.Func_450d00();
     gPaths.Func_450cb0();
     Func_45e7a0();
-    gCamera_46d3.Func_5188d0();
+    gCamera_c2.Func_5188d0();
     g_bfc48e_46d3 = 0x310032;
     g_bfc492_46d3 = 0x300003;
     g_bfc48d_46d3 = 0;
     g_bfd138 = 0;
-    gCamera_46d3.Func_519b00();
-    gCamera_46d3.Func_519710(0);
+    gCamera_c2.Func_519b00();
+    gCamera_c2.Func_519710(0);
     g_93f200 = 1.0f;
     g_bfc061 = 0;
     g_9e2306 = 0;
@@ -1431,8 +1382,8 @@ void CMissionCleanup_46d::Process() {
     g_abb8f6 = 1;
     g_abb8eb = 1;
     int grp = *(int*)(*(char**)(gPlayerPed_c100d0_46d3 + 0x480) + 0x38);
-    ((CGroup_46d3*)gGroups_c967b0_46d3[grp])->SetDefaultTaskAllocatorType(1);
-    ((CGroup_46d3*)gGroups_c967b0_46d3[grp])->Func_612d90(-1);
+    ((CPedGroupIntelligence*)(gGroups_c967b0_46d3[grp] + 0x30))->SetDefaultTaskAllocatorType(1);
+    ((CPedGroupIntelligence*)(gGroups_c967b0_46d3[grp] + 0x30))->Func_612d90(-1);
     *(float*)((char*)&g_c967ac_46d3 + grp * 0x2d4) = 120.0f;
     *(unsigned*)(*(char**)(gPlayerPed_c100d0_46d3 + 0x480) + 0x34) &= ~0x100u;
     ((CPed*)gPlayerPed_c100d0_46d3)->Func_629740(0);
@@ -1484,7 +1435,7 @@ void CMissionCleanup_46d::Process() {
     g_9409e8 = 200.0f;
     if (!gFlag) {
         if (!*(int*)(gPlayerInfos_46d3[gPlayerIndex] + 0xb0))
-            gCamera_46d3.Func_5180a0();
+            gCamera_c2.Func_5180a0();
         char* pd = *(char**)(gPlayerPed_c100d0_46d3 + 0x480);
         (pd ? *(char**)pd : 0)[0x1e] &= 0xfe;
         pd = *(char**)(gPlayerPed_c100d0_46d3 + 0x480);
@@ -1519,7 +1470,7 @@ void CMissionCleanup_46d::Process() {
             case 4: // script fx: killed and freed
                 i = GetScriptThingIndex(en->handle, 1);
                 if (i >= 0 && gScriptFx_abbaa4[i][0]) {
-                    ((CFx_46d3*)gScriptFx_abbaa4[i][0])->Kill();
+                    ((CFxSystem*)gScriptFx_abbaa4[i][0])->Kill();
                     FreeScriptFx(en->handle);
                 }
                 break;
@@ -1539,7 +1490,7 @@ void CMissionCleanup_46d::Process() {
                     char* sq = gSequences_ca5108_46d3[i];
                     if (!*(int*)(sq + 0x3c)) {
                         sq[0x38] = 0;
-                        ((CSequence_46d3*)sq)->Func_654f90();
+                        ((CTaskComplexSequence*)sq)->Func_654f90();
                     } else {
                         sq[0x38] = 1;
                     }
@@ -1804,9 +1755,6 @@ struct CRunningScript_46e {
     void DoDeathArrestCheck(); // 0x48af80
     char b[0xe0];
 };
-struct CPedScriptBrain_46e {
-    void Process(int a, int b); // 0x61e440
-};
 struct CPool_46e {
     char* objects;
     signed char* flags;
@@ -1837,13 +1785,7 @@ typedef char(__thiscall* CommandFn_46e)(CRunningScript_46e* self, int command);
 extern CommandFn_46e gCommandHandlers_914bb0[]; // 0x914bb0
 
 // commands 200-299; written lazily: a command not written yet stops at its original case label
-struct CVeh_46e2_d9 {
-    void Func_70ffe0(int a); // 0x70ffe0
-};
 void RemoveKeptCar(char* v); // 0x425690
-struct CHornPad_46e2 {
-    bool Func_5508c0(); // 0x5508c0
-};
 // 0x46e2f0
 char CRunningScript::ProcessCommands200To299(int command) {
     static const unsigned kCases_46e2f0[100] = {
@@ -1961,7 +1903,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 if ((char*)old) {
                     RemoveKeptCar((char*)old);
                     if (((char*)old)[0x4a4] == 2 && g_abbe36_46d3) {
-                        ((CVeh_46e2_d9*)old)->Func_70ffe0(1);
+                        ((CVehicle*)old)->Func_70ffe0(1);
                         ((char*)old)[0x428] &= 0xf7;
                         gMissionEntitiesR_46e2.Remove(g_abbe44_46d3, 1);
                     }
@@ -1970,7 +1912,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 switch (veh[0x4a4]) {
                     case 1:
                     case 3:
-                        ((CVeh_46e2_d9*)veh)->Func_70ffe0(2);
+                        ((CVehicle*)veh)->Func_70ffe0(2);
                         g_abbe36_46d3 = 1;
                         gMissionEntities_46e2.Add(g_abbe44_46d3, 1);
                         break;
@@ -1997,7 +1939,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             int p = gScriptParams[0];
             bool r = false;
             if (*(int*)(*(char**)gPlayers_46b[p] + 0x530) == 0x32)
-                r = ((CHornPad_46e2*)GetPad_46e2(p))->Func_5508c0();
+                r = ((CPad*)GetPad_46e2(p))->Func_5508c0();
             UpdateCompareFlag(r);
             return 0;
         }
@@ -2045,7 +1987,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         }
         case 0xe1: // is button pressed (pad, button), not while pad 0 is disabled (+0x117)
             CollectParameters(2);
-            UpdateCompareFlag(((CScriptPad_46e2*)this)->GetPadState((unsigned short)gScriptParams[0], (unsigned short)gScriptParams[1]) != 0 && !GetPad_46e2(0)[0x117]);
+            UpdateCompareFlag(((CRunningScript*)this)->GetPadState((unsigned short)gScriptParams[0], (unsigned short)gScriptParams[1]) != 0 && !GetPad_46e2(0)[0x117]);
             return 0;
         case 0x107: { // create object (model, x, y, z) -> handle; a negative model is a used object
             CollectParameters(4);
@@ -2090,7 +2032,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             CollectParameters(3);
             CVehicle* veh = (CVehicle*)(gVehPool_46e2->AtHandle(gScriptParams[0]));
             char* ped = NewScriptPed_46e2(this, gScriptParams[1], &gScriptParams[2]);
-            ((CPedInit_46e2*)ped)->SetCharCreatedBy(2);
+            ((CPed*)ped)->SetCharCreatedBy(2);
             *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
             {
                 CTaskSetDriver_46e2 task((char*)veh, 0);
@@ -2284,7 +2226,7 @@ void ProcessScripts() {
         i--;
         char* p = peds->objects + i * 0x7c4;
         if (!(peds->flags[i] & 0x80) && p && p[0x484] == 2)
-            (*(CPedScriptBrain_46e**)(p + 0x47c))->Process(0, 0);
+            (*(CPedIntelligence**)(p + 0x47c))->Func_61e440(0, 0);
     }
 }
 

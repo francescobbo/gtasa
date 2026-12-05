@@ -4,15 +4,13 @@
 #include "Trailer.h"
 #include "DraftArg.h"
 #include "Referenced.h"
+#include "AEAudioEntity.h"
 #include <math.h>
 
 extern int gModelInfoPtrs[];      // 0xb12818 (model infos, indexed by m_modelIndex)
 extern double gTypedDraft_8a1dc0; // 0x8a1dc0
 extern double gTypedDraft_8a1dd0; // 0x8a1dd0
 extern float gTypedDraft_8a2478;  // 0x8a2478
-struct CVehAudio_704090 {
-    void AddAudioEvent(int ev, float a); // 0x501ec0
-};
 
 // 0x703f50
 void CTrailer::Vfunc67() {
@@ -48,7 +46,7 @@ bool CTrailer::Func_703f90(CVector* out, char flag, CEntity* other) {
 bool CTrailer::Func_704090() {
     int* slot = (int*)((char*)this + 0x4c4);
     if (*slot != 0) {
-        ((CVehAudio_704090*)(*slot + 0x138))->AddAudioEvent(0x72, 0.0f);
+        ((CAEVehicleAudioEntity*)(*slot + 0x138))->AddAudioEvent(0x72, 0.0f);
     }
     if (*slot != 0) {
         if (*(int*)(*slot + 0x4c8) != 0) {
@@ -64,10 +62,6 @@ bool CTrailer::Func_704090() {
     return true;
 }
 
-class CTypedBulkCall_6dfe40 {
-public:
-    void Call(); // 0x6dfe40
-};
 extern double gTypedDraft_8a1d10; // 0x8a1d10
 extern double gTypedDraft_8a1dc0; // 0x8a1dc0
 extern double gTypedDraft_8a1dd8; // 0x8a1dd8
@@ -160,30 +154,6 @@ unsigned int* CVtBulkView_703db0::Func_704260(unsigned char param_2) {
     return param_1;
 }
 
-class CBranchBulkCall_5b1130 {
-public:
-    void Call(); // 0x5b1130
-};
-class CBranchBulkCall_5b1390 {
-public:
-    void Call(float, float, float); // 0x5b1390
-};
-class CBranchBulkCall_5b1e00 {
-public:
-    void Call(); // 0x5b1e00
-};
-class CBranchBulkCall_5b2470 {
-public:
-    void Call(unsigned int*, bool); // 0x5b2470
-};
-class CBranchBulkCall_6d8e40 {
-public:
-    void Call(); // 0x6d8e40
-};
-class CBranchBulkCall_6e2e00 {
-public:
-    bool Call(unsigned int*); // 0x6e2e00
-};
 class CBranchBulkCall_704110 {
 public:
     void Call(); // 0x704110
@@ -270,7 +240,7 @@ void CTrailer::PreRender() {
                   (this->m_turnSpeed[0] != 0.0)) ||
                  ((this->m_turnSpeed[1] != 0.0 || (this->m_turnSpeed[2] != 0.0)))))) ||
               ((*(char*)&this->m_restFrames) == '\0')))) {
-            ((CBranchBulkCall_5b2470*)(local_6c))->Call((unsigned int*)((void*)((*(int*)&this->m_aCarNodes[20]) + 0x10)), (bool)(false));
+            ((CMatrix*)(local_6c))->Attach((float*)((void*)((*(int*)&this->m_aCarNodes[20]) + 0x10)), (bool)(false));
             local_14 = (this->field_9e4 + this->field_9e0) * (float)0.5;
             local_24 = local_3c;
             local_20 = local_38;
@@ -285,8 +255,8 @@ void CTrailer::PreRender() {
             if ((*(float*)&this->pad_9e8) < local_1c) {
                 local_1c = (*(float*)&this->pad_9e8);
             }
-            ((CBranchBulkCall_5b1390*)(local_6c))->Call((float)(local_3c), (float)(local_38), (float)(local_1c));
-            ((CBranchBulkCall_5b1e00*)(local_6c))->Call();
+            ((CMatrix*)(local_6c))->SetTranslate((float)(local_3c), (float)(local_38), (float)(local_1c));
+            ((CMatrix*)(local_6c))->UpdateRW();
         }
         if (this->m_modelIndex == 0x262) {
             if ((float)6.2831854820251465 < (*(float*)&this->pad_950[8])) {
@@ -319,7 +289,7 @@ void CTrailer::PreRender() {
             (*(float*)&this->pad_950[8]) = local_18;
             (gta_missing_at(0x704ee7, "unwritten call in bulk reconstruction"));
         }
-        ((CBranchBulkCall_5b1130*)(local_6c))->Call();
+        ((CMatrix*)(local_6c))->~CMatrix();
         return;
     } catch (...) {
         gta_missing_at(0x8987f8, "unwritten exception cleanup for 0x704c30");
@@ -366,30 +336,6 @@ unsigned int CCastBulkView_703db0::Func_704f10(unsigned int* param_2, char param
 }
 
 // Thiscall shims for the 0x704fa0 callees (ecx = object).
-class CThisCall_553850 {
-public:
-    void Call(); // 0x553850
-};
-class CThisCall_5537f0 {
-public:
-    void Call(); // 0x5537f0
-};
-class CThisCall_71a2c0 {
-public:
-    void Call(char a, char b); // 0x71a2c0
-};
-class CThisCall_4259e0 {
-public:
-    void Call(void* v); // 0x4259e0
-};
-class CThisCall_6ddb50 {
-public:
-    void Call(); // 0x6ddb50
-};
-class CThisCall_5b1f00 {
-public:
-    void Call(float a); // 0x5b1f00
-};
 float Func_8547ea(); // 0x8547ea (x87 args: st0 = other->+0x14->+0x14, st1 = -(other->+0x14->+0x10))
 
 typedef bool(__thiscall* VSlotFn_704fa0)(void* self, void* v, int flag, void* who);
@@ -407,12 +353,12 @@ bool CTrailer::Func_704fa0(CEntity* other, char flag) {
     int* slot2 = (int*)((char*)other + 0x4c8);
     *slot2 = (intptr_t)this;
     ((CReferenced*)this)->AddReference((CReferenced**)slot2);
-    ((CThisCall_553850*)this)->Call();
-    ((CThisCall_553850*)other)->Call();
-    ((CThisCall_5537f0*)this)->Call();
-    ((CThisCall_5537f0*)other)->Call();
+    ((CPhysical*)this)->RemoveFromMovingList();
+    ((CPhysical*)other)->RemoveFromMovingList();
+    ((CPhysical*)this)->AddToMovingList();
+    ((CPhysical*)other)->AddToMovingList();
     if (flag == 0) {
-        ((CThisCall_71a2c0*)other)->Call(1, 0);
+        ((CVehicle*)other)->UpdateTractorLink(1, 0);
     } else {
         // the original stores 0.0 here when the sentinel compare says "above -1000.0"
         if ((double)this->field_9ec > gTypedDraft_8a8d20) this->field_9ec = 0.0f;
@@ -423,7 +369,7 @@ bool CTrailer::Func_704fa0(CEntity* other, char flag) {
             local_c = other->m_placement.heading;
         }
         if ((*(int*)&this->m_matrix) != 0) {
-            ((CThisCall_5b1f00*)(*(int*)&this->m_matrix))->Call(local_c);
+            ((CMatrix*)(*(int*)&this->m_matrix))->SetRotateZOnly(local_c);
         } else {
             this->m_placement.heading = local_c;
         }
@@ -438,13 +384,13 @@ bool CTrailer::Func_704fa0(CEntity* other, char flag) {
         vA[1] -= P[1];
         vA[2] -= P[2];
         float tmp[3] = {vB[0] - vA[0], vB[1] - vA[1], vB[2] - vA[2]};
-        ((CThisCall_4259e0*)this)->Call(tmp);
+        ((CPlaceable*)this)->SetPosnV((CVector*)(void*)tmp);
         (*(int*)&this->m_moveSpeed[0]) = *(int*)&((CPhysical*)other)->m_moveSpeed[0];
         (*(int*)&this->m_moveSpeed[1]) = *(int*)&((CPhysical*)other)->m_moveSpeed[1];
         (*(int*)&this->m_moveSpeed[2]) = *(int*)&((CPhysical*)other)->m_moveSpeed[2];
-        ((CThisCall_6ddb50*)this)->Call();
+        ((CVehicle*)this)->AutomobileSetup();
     }
-    ((CVehAudio_704090*)((char*)other + 0x138))->AddAudioEvent(0x71, 0.0f);
+    ((CAEVehicleAudioEntity*)((char*)other + 0x138))->AddAudioEvent(0x71, 0.0f);
     return true;
 }
 
@@ -461,25 +407,9 @@ CTrailer::CTrailer(int model, int createdBy) : CAutomobile(model, createdBy, fal
 }
 
 // Shims for the 0x705160 callees (thiscall unless noted; names unknown).
-class CThisCall_6db560 {
-public:
-    int Call(void* a, int b); // 0x6db560 (ProcessEntityCollision)
-};
-class CThisCall_560570 {
-public:
-    void Call(); // 0x560570
-};
 class CThisCall_5600f0 {
 public:
     void Call(void* a); // 0x5600f0
-};
-class CThisCall_545010 {
-public:
-    unsigned int Call(int a, void* b, void* c, int d); // 0x545010 (4-arg form)
-};
-class CThisCall_404b30 {
-public:
-    float* Call(); // 0x404b30
 };
 void __fastcall Func_41aa00(void* dst, int, void* src);                                                             // 0x41aa00 CColPoint::operator= (ret 4)
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140 cdecl
@@ -487,7 +417,7 @@ int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, vo
 // 0x705160
 int CTrailer::Func_705160(CEntity* other, int param3) {
     if (this->field_9ec == (float)gTypedDraft_8a8d20) {
-        return ((CThisCall_6db560*)this)->Call(other, param3);
+        return ((CAutomobile*)this)->CAutomobile::ProcessEntityCollision((intptr_t)other, param3);
     }
     if ((m_typeStatus & 0xf8) != 0x10) {
         this->m_vehicleFlagBytes[3] |= 1;
@@ -516,7 +446,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
         *(short*)(*(int*)((char*)o + 0x2c) + 4) = 0;
     }
     if ((*(int*)&other->m_matrix) == 0) {
-        ((CThisCall_560570*)other)->Call();
+        ((CEntity*)other)->AllocateMatrix();
         ((CThisCall_5600f0*)((char*)other + 0x4))->Call((*(void**)&other->m_matrix));
     }
     int local_18 = (*(int*)&this->m_matrix);
@@ -547,7 +477,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
                 if (bVar6 == 2 || bVar6 == 4) {
                     slot[0] = (intptr_t)other;
                     ((CReferenced*)other)->AddReference((CReferenced**)slot);
-                    float* pos = ((CThisCall_404b30*)other)->Call();
+                    float* pos = (float*)((CPlaceable*)other)->GetPosition();
                     local_2c[2] = *(float*)(src - 0x8) - pos[0];
                     float fVar1 = *(float*)(src - 0x4);
                     float fVar2 = pos[1];
@@ -618,10 +548,6 @@ float __fastcall Func_6ce0b0(void* mi, int, int front);                         
 void* Func_826dc0(unsigned int* list, int node, int mode);                                                                                          // 0x826dc0
 char Func_45dd80(void* ent);                                                                                                                        // 0x45dd80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-class CDraftCall_6de250 {
-public:
-    void Call(); // 0x6de250
-};
 
 // 0x704110
 void CBranchBulkCall_704110::Call() {
@@ -808,7 +734,7 @@ void CTrailer::Func_704290() {
 // 0x704800
 // Partial reconstruction: the entry call and the early-exit test are written; the body is unread and stops at gta_missing_at.
 void CTrailer::Func_704800() {
-    ((CDraftCall_6de250*)this)->Call();
+    ((CAutomobile*)this)->CAutomobile::Vfunc70();
     if (gTypedDraft_8a8d20 == this->field_9ec) return;
     gta_missing_at(0x704829, "unwritten 0x704800 body");
 }

@@ -252,6 +252,7 @@ struct CFxRenderValues {
 struct CFxPrtMult {
     CFxPrtMult();                                                                                  // 0x4b2970
     CFxPrtMult(float r, float g, float b, float a, float size, float rotation, float life);        // 0x4b2990
+    void* Ctor_4b2990(float r, float g, float b, float a, float size, float rotation, float life); // 0x4b2990, the constructor called as a member on raw memory (returns this)
     void SetUp_4b29d0(float r, float g, float b, float a, float size, float rotation, float life); // 0x4b29d0 the same values, set later
     float m_mult[6];                                                                               // +0x0 r, g, b, a, size, rotation speed
     float m_life;                                                                                  // +0x18
@@ -309,6 +310,7 @@ struct CFxSystem : CFxListItem {
     void PlayAndKill();                                                                                                                                 // 0x4b19f0 play, then kill status 1 unless the blueprint loops (+0x1a)
     void Kill();                                                                                                                                        // 0x4b1a10 restart with play status 1, kill status 2; name: gta-reversed FxSystem_c::Kill (Stop + kill status)
     void SetConstTime(unsigned char on, float time);                                                                                                    // 0x4b1d00
+    void Func_4b1c50(int idx, unsigned char val); // 0x4b1c50 forwards val to m_prims[idx] (defined on a local view in src/Fx/FxSystem.cpp)
     void SetRateMult(float m);                                                                                                                          // 0x4b1d40
     bool GetBoundingSphereWld(CFxSphere* out);                                                                                                          // 0x4b21b0
     bool Update(RwCamera_fx* cam, float dt);                                                                                                            // 0x4b2660 (true: finished, destroy)
@@ -318,7 +320,8 @@ struct CFxSystem : CFxListItem {
     void Func_4b1d80(float m);                                                                                                                          // 0x4b1d80 (stores m * 1000 truncated at +0x60)
     void Func_4b1fc0(int a0);                                                                                                                           // 0x4b1fc0  (from Ped.cpp)
     int Func_4b1ca0(CVector* pos);                                                                                                                      // 0x4b1ca0 sets the matrix position (+0x40..), then RwMatrixUpdate
-    int Func_4b1cd0(CVector* pos);                                                                                                                      // 0x4b1cd0 adds to the matrix position
+    void Func_4b1c70(unsigned int* m); // 0x4b1c70 (from Vehicle.cpp)
+    int Func_4b1cd0(CVector* pos);                                                                                                                     // 0x4b1cd0 adds to the matrix position
     void Func_4b1dc0(CVector* v);                                                                                                                       // 0x4b1dc0 sets m_velocity
     int Func_4b1fe0(void (*cb)(int, int, int*), int extra);                                                                                             // 0x4b1fe0 calls cb for every particle of this system (in prims whose type is 0), returns the count
     void Func_4b2360(char on);                                                                                                                          // 0x4b2360 sets flag bit 2 of +0x62

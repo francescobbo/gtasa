@@ -40,6 +40,7 @@ struct CProcObjMan_5bb {
     ~CProcObjMan_5bb();                   // 0x5ba2a0
     bool Init();                          // 0x5bb1f0
     void Func_5bb340();                   // 0x5bb340 (frees every placed object and clears the free list)
+    void Func_5ba320();                   // 0x5ba320 (called each frame on the manager at 0xc44d20)
     void Func_5ba350();                   // 0x5ba350 (appends the types from data\procobj.dat, no reset)
     char Func_5bb3e0(CPlantRec54_5f9* r); // 0x5bb3e0 (sum of Func_5bab40 over the types of the record's surface)
     void Func_5bb430(CPlantRec54_5f9* r); // 0x5bb430 (removes the record's placed objects)

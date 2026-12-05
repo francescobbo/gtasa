@@ -4,7 +4,8 @@
 // Name from behaviour. src/Collision/unit_40ff50.cpp has a local copy (CBox_4100c0) to fold in.
 class CColLine {
 public:
-    CColLine(const CVector& start, const CVector& end); // 0x4100f0
+    __declspec(noinline) CColLine(const CVector& start, const CVector& end); // 0x4100f0
+    void Set(const CVector& start, const CVector& end); // 0x4100c0
     void Func_4103b0(CColLine* p0);                     // 0x4103b0 (start = p0->start)
     void Func_4103e0(CColLine* p0);                     // 0x4103e0 (end = p0->start)
     CVector start;                                      // +0x0

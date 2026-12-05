@@ -22,7 +22,6 @@ extern float g_8a2b70;                                                          
 void* RwMalloc(unsigned size, int hint);                                                       // 0x778660
 void RwFree(void* p);                                                                          // 0x778680
 void __fastcall Func_4d2040(void* mi, int, int i, float* out, bool local);                     // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
-void __fastcall Func_715b80(void* veh, int, void* frame, int axis, float angle, bool keepPos); // 0x715b80 (ret 0x10)
 float __fastcall Func_6ce0b0(void* mi, int, int front);                                        // 0x6ce0b0 the front / rear wheel size (ret 4)
 
 class CMonsterTruck : public CAutomobile { // vtable 0x8bcf44
@@ -511,7 +510,7 @@ void CMonsterTruck::Func_6fc8a0() {
                         *(CVector*)v, false);
     if (this->m_modelIndex == 0x196 && (*(int*)&this->m_aCarNodes[22]) != 0) {
         float angle = (float)this->m_wMiscComponentAngle * g_94b3a4;
-        Func_715b80(this, 0, this->m_aCarNodes[22], 0, angle, true);
+        Func_715b80(this->m_aCarNodes[22], 0, angle, true);
     }
     // shortcut: trailing call to 0x5b1130 (dtor of an unidentified local with an EH frame) omitted
 }

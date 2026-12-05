@@ -59,7 +59,8 @@ public:
     void Func_443e00(char a0);                                                                                           // 0x443e00 field_14b = a0
     CWeapon(int type, int ammo);                                                                                         // 0x76df20
     bool Func_772e30(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
-    void Shutdown();                                                                                                     // 0x76d690 drops the weapon: model refs released, slot cleared
+    void FireAreaEffect_76e050(void* owner, void* origin, void* dir, float a);                                                  // 0x76e050
+    void Shutdown();                                                                                                   // 0x76d690 drops the weapon: model refs released, slot cleared
     void Reload(CPed* ped);                                                                                              // 0x76dc60 fills the clip from the total (clip size at the ped's skill)
     bool Func_76dcb0();                                                                                                  // 0x76dcb0 the weapon info (skill 1) +0 is 0
     void Initialise(int type, int ammo, CPed* ped);                                                                      // 0x76df90

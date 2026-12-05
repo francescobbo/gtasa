@@ -16,6 +16,14 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "IkMgr.h"
+#include "events/EventClasses.h"
+#include "EventGroup.h"
+#include "tasks/TaskComplexSeekEntity.h"
+#include "PointRoute.h"
+#include "PathFind.h"
+#include "PedInit.h"
+#include "TaskManager.h"
+#include "FxManager.h"
 #include <string.h>
 #include <math.h>
 #include "Vector.h"
@@ -37,26 +45,16 @@ public:
     CUnk_4943b1* field_480; // +0x480
 };
 
-extern CPedPool* gPedPool;                     // 0xc018a8
-extern CVehPool* gVehiclePool;                 // 0xc018ac
-void* TaskNew(unsigned size);                  // 0x639c00
-float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
-float Func_56f8c0();                           // 0x56f8c0
-extern int gStandStillTime_8b89c4;             // 0x8b89c4
-struct CTaskDriveTo_494 {
-    void* Func_6606b0(char* veh, float* pos, float speed, int a, int model, float b, int c); // 0x6606b0
-};
-struct CTaskGoToStand_494 {
-    void* Func_691820(int moveState, float* p, float r, float r2, unsigned char a, unsigned char b); // 0x691820
-};
-extern float g_8badfc, g_8bae00; // 0x8badfc 0x8bae00
-extern int gGoToTime_8bae04;     // 0x8bae04
-extern char g_abbe24;            // 0xabbe24
-extern char g_c35528;            // 0xc35528
-struct CPhysical_lb {
-    int IsStaticOrWaitingForCollision(); // 0x468240
-    void AddToMovingList();              // 0x5537f0
-};
+extern CPedPool* gPedPool;                                  // 0xc018a8
+extern CVehPool* gVehiclePool;                              // 0xc018ac
+void* TaskNew(unsigned size);                               // 0x639c00
+float FindGroundZFor2DCoord(float x, float y);              // 0x5829f0
+float Func_56f8c0();                                        // 0x56f8c0
+extern int gStandStillTime_8b89c4;                          // 0x8b89c4
+extern float g_8badfc, g_8bae00;                            // 0x8badfc 0x8bae00
+extern int gGoToTime_8bae04;                                // 0x8bae04
+extern char g_abbe24;                                       // 0xabbe24
+extern char g_c35528;                                       // 0xc35528
 void WorldRemove(char* e);                                  // 0x57c480
 void WorldAdd(char* e);                                     // 0x57c410
 void IncrementStat_lb(unsigned short stat, float v);        // 0x572cd0
@@ -68,43 +66,21 @@ extern short gShuffle_abbba0_lb[0x138];                     // 0xabbba0
 extern short gShuffleNext_abb9fc_lb;                        // 0xabb9fc
 extern CObjectPool* gObjectPool;                            // 0xc018b4
 CVector* Multiply3x3_VM(CVector* out, CVector* v, void* m); // 0x5b32c0 transposed rotation
-struct CTaskPause_lb {
-    void Ctor_494050(int duration); // 0x494050 CTaskSimplePause
-};
-struct CTaskDie_lb {
-    void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310
-};
-extern char gVtbl[];                     // 0x8a3968 (the run-anim task's vtable for 0x5c3)
-extern const char gAnimName_8a3990_lb[]; // 0x8a3990
+extern char gVtbl[];                                        // 0x8a3968 (the run-anim task's vtable for 0x5c3)
+extern const char gAnimName_8a3990_lb[];                    // 0x8a3990
 struct CTask4938d0_lb {
     CTask4938d0_lb* Ctor_4938d0(int time); // 0x4938d0
 };
-struct CTask65e5f0_lb {
-    void Ctor_65e5f0(char* veh, int time); // 0x65e5f0
-};
 extern int gTime_8b9664_lb; // 0x8b9664
 extern int g_945740_lb;     // 0x945740
-struct CTaskDriveWander_lb {
-    void* Construct_660310(char* v, int style, float speed); // 0x660310 CTaskComplexCarDriveWander
-};
 struct CTask6914d0_lb {
     void Ctor_6914d0(float heading, float a, float b); // 0x6914d0
 };
-extern float g_8badf4; // 0x8badf4
-extern float g_8badf8; // 0x8badf8
-struct CPointRoute_lb {
-    void Add(float* pos); // 0x4939e0
-    char d[0x64];
-};
-extern CPointRoute_lb gRoute_ca64a0_lb; // 0xca64a0 (+0: point count)
-struct CTaskFollowRoute_lb {
-    void Ctor_69bc90(int a, void* pts, int b, float c, float d, int e, int f, int g); // 0x69bc90
-};
-extern float g_8bae10; // 0x8bae10
-extern float g_8bae14; // 0x8bae14
-struct CTask46fc70_lb {
-    void Ctor_46fc70(char* ped, int time, int a, float r, float b, float c, char d, char e); // 0x46fc70
-};
+extern float g_8badf4;               // 0x8badf4
+extern float g_8badf8;               // 0x8badf8
+extern CPointRoute gRoute_ca64a0_lb; // 0xca64a0 (+0: point count)
+extern float g_8bae10;               // 0x8bae10
+extern float g_8bae14;               // 0x8bae14
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
 #pragma inline_depth(0)
@@ -117,12 +93,8 @@ struct COnscreenCmds_494 {
 };
 extern COnscreenCmds_494 gOnscreenCmds_494;                                                                              // 0xc0fd80
 void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
-struct CFx_494 {
-    void Func_4a7600(int a, float* pos, float* dir, int b); // 0x4a7600
-};
-extern CFx_494 gFx_494;     // 0xb125e0
-int Rand_494();             // 0x853e0c
-extern float gTimeStep_494; // 0xc0fd50
+int Rand_494();                                                                                                          // 0x853e0c
+extern float gTimeStep_494;                                                                                              // 0xc0fd50
 struct CPhys_494 {
     void Func_45f520(float x, float y, float z); // 0x45f520
 };
@@ -130,24 +102,14 @@ CVector* Func_5b3260_494(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rota
 struct CTask6a3e40_494 {
     void Ctor_6a3e40(void* a, int b); // 0x6a3e40
 };
-struct CTask652fb0_494 {
-    void Ctor_652fb0(int time); // 0x652fb0 CTaskSimpleTired
-};
-struct CTask493c40_494 {
-    void* Ctor_493c40(int a, int b); // 0x493c40
-};
 struct CTask6bed10_494 {
     void* Ctor_6bed10(); // 0x6bed10
 };
 struct CTask6bf460_494 {
     void Ctor_6bf460(char a, int slot, int task); // 0x6bf460 CTaskSimpleAffectSecondaryBehaviour
 };
-struct CTask656900_494 {
-    void Ctor_656900(void* target, int time, int b, CVector pos, unsigned char flag, float r, int d, int e); // 0x656900 CTaskSimpleTriggerLookAt
-};
-struct CTaskMgr_494 {
-    void SetTaskSecondary(CTask* t, int slot); // 0x6adda0
-};
+// the copy keeps stride 0x3f (sic: the original indexes with shl 6, 0x40): the real CTaskComplexSequence array here
+// makes ProcessCommands1400To1499 worse (29.9% -> 28.4%)
 struct CSeq_494 {
     bool AddTask(void* t); // 0x6550a0
     char d[0x3f];
@@ -294,7 +256,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0], time = gScriptParams[1];
             void* t = TaskNew(0x1c);
             if (t)
-                ((CTask652fb0_494*)t)->Ctor_652fb0(time);
+                ((CTaskSimpleTired*)t)->Ctor_652fb0(time);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -317,7 +279,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CVector zero = {0.0f, 0.0f, 0.0f};
             void* t = TaskNew(0x30);
             if (t)
-                ((CTask656900_494*)t)->Ctor_656900((void*)target, time, how, zero, 1, g_8a1f3c, 1000, 3);
+                ((CTaskSimpleTriggerLookAt*)t)->Ctor_656900((void*)target, time, how, zero, 1, g_8a1f3c, 1000, 3);
             gSeq_494[gOpenSequence].AddTask(t);
             return 0;
         }
@@ -330,7 +292,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             if (command == 0x5c1) {
                 void* t = TaskNew(0x1c);
                 if (t)
-                    task = ((CTask493c40_494*)t)->Ctor_493c40(gScriptParams[1], -1);
+                    task = ((CTaskSimpleSay*)t)->Ctor_493c40(gScriptParams[1], -1);
             } else {
                 void* t = TaskNew(0x10);
                 if (t)
@@ -338,7 +300,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             }
             if (ped != -1) {
                 CPed* p = (CPed*)gPedPool->AtHandle(ped);
-                ((CTaskMgr_494*)((*(char**)&p->m_intelligence) + 4))->SetTaskSecondary((CTask*)task, slot);
+                ((CTaskManager*)((*(char**)&p->m_intelligence) + 4))->SetTaskSecondary((CTask*)task, slot);
                 return 0;
             }
             void* t = TaskNew(0x14);
@@ -468,8 +430,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 unsigned f = ((CPed*)v)->m_flags;
                 if (f & 0x40000) {
                     ((CPed*)v)->m_flags = f & ~0x40000u;
-                    if (!((CPhysical_lb*)v)->IsStaticOrWaitingForCollision())
-                        ((CPhysical_lb*)v)->AddToMovingList();
+                    if (!((CPed*)v)->IsStaticOrWaitingForCollision())
+                        ((CPed*)v)->AddToMovingList();
                 }
             }
             return 0;
@@ -483,7 +445,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             dir.Normalise();
             q.x = q.y = q.z = 0.0f; // the original reuses q as the (zero) light direction
             AddLight(0, pos, q, 5.0f, 1.0f, 0.8f, 0.0f, 0, 0, 0);
-            gFx_494.Func_4a7600(0, &pos.x, &dir.x, 1);
+            gFx.Func_4a7600(0, &pos, &dir, 1);
             return 0;
         }
         case 0x594: { // vehicle (handle) clump plugin int = param 1
@@ -538,7 +500,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             cur.z = cur.z + res->z;
             if ((*(unsigned char*)&o->m_flags) & 4) {
                 ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
-                ((CPhysical_lb*)o)->AddToMovingList();
+                ((CObject*)o)->AddToMovingList();
             }
             (*(CVector*)&o->m_turnSpeed[0]) = cur;
             return 0;
@@ -553,7 +515,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             v = *Func_5b3260_494(&r, (*(CMatrix**)&o->m_matrix), &v);
             if ((*(unsigned char*)&o->m_flags) & 4) {
                 ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
-                ((CPhysical_lb*)o)->AddToMovingList();
+                ((CObject*)o)->AddToMovingList();
             }
             ((CPhys_494*)o)->Func_45f520((float)(v.x / 50.0), (float)(v.y / 50.0), (float)(v.z / 50.0));
             return 0;
@@ -561,7 +523,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5a3: { // object (handle) is static or waiting for collision
             CollectParameters(1);
             char r = 0;
-            if (((CPhysical_lb*)gObjectPool->AtHandle(gScriptParams[0]))->IsStaticOrWaitingForCollision())
+            if (((CObject*)gObjectPool->AtHandle(gScriptParams[0]))->IsStaticOrWaitingForCollision())
                 r = 1;
             UpdateCompareFlag(r);
             return 0;
@@ -604,7 +566,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                     sp.z = sp.z + cz;
                     if ((*(unsigned char*)&o->m_flags) & 4) {
                         ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
-                        ((CPhysical_lb*)o)->AddToMovingList();
+                        ((CObject*)o)->AddToMovingList();
                     }
                     (*(CVector*)&o->m_moveSpeed) = sp;
                 }
@@ -696,8 +658,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 unsigned f = ((CVehicle*)v)->m_flags;
                 if (f & 0x40000) {
                     ((CVehicle*)v)->m_flags = f & ~0x40000u;
-                    if (!((CPhysical_lb*)v)->IsStaticOrWaitingForCollision())
-                        ((CPhysical_lb*)v)->AddToMovingList();
+                    if (!((CVehicle*)v)->IsStaticOrWaitingForCollision())
+                        ((CVehicle*)v)->AddToMovingList();
                 }
             }
             return 0;
@@ -743,7 +705,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0];
             void* t = TaskNew(0x18);
             if (t)
-                ((CTaskPause_lb*)t)->Ctor_494050(gScriptParams[1]);
+                ::new (t) CTaskSimplePause(gScriptParams[1]);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -752,7 +714,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0];
             void* t = TaskNew(0x28);
             if (t)
-                t = ((CTaskDie_lb*)t)->Func_652310(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
+                t = ((CTaskComplexDie*)t)->Func_652310(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -795,7 +757,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             else if (time == -1)
                 time = gTime_8b9664_lb;
             if (t)
-                ((CTask65e5f0_lb*)t)->Ctor_65e5f0(veh, time);
+                ((CTaskComplexEnterCarAsDriverTimed*)t)->Ctor_65e5f0(veh, time);
             *(int*)((char*)t + 0x14) = g_945740_lb; // unchecked, as in the original
             g_945740_lb = 6;
             Func_46ad60(ped, t, command);
@@ -807,7 +769,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             char* veh = gScriptParams[1] >= 0 ? gVehiclePool->AtHandle(gScriptParams[1]) : 0;
             void* t = TaskNew(0x24);
             if (t)
-                t = ((CTaskDriveWander_lb*)t)->Construct_660310(veh, gScriptParams[3], *(float*)&gScriptParams[2]);
+                ((CTaskComplexCarDriveWander*)t)->Ctor_660310(veh, gScriptParams[3], *(float*)&gScriptParams[2]);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -822,12 +784,12 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             return 0;
         }
         case 0x5d6: // flush route
-            *(int*)gRoute_ca64a0_lb.d = 0;
+            gRoute_ca64a0_lb.count = 0;
             return 0;
         case 0x5d7: { // extend route (x, y, z)
             CollectParameters(3);
             float p[3] = {*(float*)&gScriptParams[0], *(float*)&gScriptParams[1], *(float*)&gScriptParams[2]};
-            gRoute_ca64a0_lb.Add(p);
+            gRoute_ca64a0_lb.Add_4939e0((CVector*)p);
             return 0;
         }
         case 0x5d8: { // task follow point route (ped, move state, mode)
@@ -835,7 +797,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0];
             void* t = TaskNew(0x3c);
             if (t)
-                ((CTaskFollowRoute_lb*)t)->Ctor_69bc90(gScriptParams[1], &gRoute_ca64a0_lb, gScriptParams[2], g_8bae10, g_8bae14, 0, 1, 1);
+                ((CTaskComplexFollowPointRoute*)t)->Ctor_69bc90(gScriptParams[1], &gRoute_ca64a0_lb, gScriptParams[2], g_8bae10, g_8bae14, 0, 1, 1);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -850,7 +812,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 time = 50000;
             void* t = TaskNew(0x4c);
             if (t)
-                ((CTask46fc70_lb*)t)->Ctor_46fc70(other, time, 1000, r, 2.0f, 2.0f, 1, 1);
+                ((CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>*)t)->Ctor_46fc70((CEntity*)other, time, 1000, r, 2.0f, 2.0f, 1, 1);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -933,7 +895,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 model = 0x19f;
             void* t = TaskNew(0x3c);
             if (t)
-                t = ((CTaskDriveTo_494*)t)->Func_6606b0(veh, pos, *(float*)&gScriptParams[5], gScriptParams[6], model, -1.0f, gScriptParams[8]);
+                t = ((CTaskComplexDriveToPoint*)t)->Ctor_6606b0(veh, pos, *(float*)&gScriptParams[5], gScriptParams[6], model, -1.0f, gScriptParams[8]);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -946,7 +908,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             if (time == -2) {
                 t = TaskNew(0x28);
                 if (t)
-                    t = ((CTaskGoToStand_494*)t)->Func_691820(ms, pos, r, r2, 0, 1);
+                    t = ((CTaskComplexGoToPointAndStandStill*)t)->Ctor_691820(ms, (int*)pos, r, r2, 0, 1);
             } else {
                 t = TaskNew(0x38);
                 if (t)
@@ -983,29 +945,16 @@ extern CMissionEntities gMissionEntities_497;                     // 0xb081a8
 void* GetAnimAssociation_4e0780(void* clump, const char* name);   // 0x4e0780 the clump's anim association of that name
 int GetScriptThingHandle(int index, unsigned char type);          // 0x488ad0
 int FindFreeSequence(char missionCleanup);                        // 0x655200
-struct CSequence_lb {
-    void Func_654f90(); // 0x654f90 (flush)
-    char d[0x40];
-};
-extern CSequence_lb gSequences[0x40];         // 0xca5108
-extern char gSequenceInUse[0x40];             // 0xca50c0
-extern int gOpenSequence;                     // 0x946bb8
-extern char gScrThings4[0x40][4];             // 0xabb8f8
-extern CMissionEntities gMissionEntitiesA_lb; // 0xb081a8
-int Func_625070(int ped, int a1);             // 0x625070
-struct CTaskWanderStd_lb {
-    void Ctor_493dd0(int a, char b, char c); // 0x493dd0 CTaskComplexWanderStandard
-};
-int RandomRange(int lo, int hi);                    // 0x407320
-extern char g_cc6090[];                             // 0xcc6090
-void DisplayStatUpdate(int how, int stat, float v); // 0x572370
-void DecrementStat(int stat, float v);              // 0x570810
-struct CTaskLeaveAnyCar_lb {
-    void Ctor(void* p, bool a, bool b); // 0x422340
-};
-struct CTaskTurnToFace_lb {
-    void Ctor_695120(char* e, float a, float b); // 0x695120
-};
+extern CTaskComplexSequence gSequences[0x40];                     // 0xca5108
+extern char gSequenceInUse[0x40];                                 // 0xca50c0
+extern int gOpenSequence;                                         // 0x946bb8
+extern char gScrThings4[0x40][4];                                 // 0xabb8f8
+extern CMissionEntities gMissionEntitiesA_lb;                     // 0xb081a8
+int Func_625070(int ped, int a1);                                 // 0x625070
+int RandomRange(int lo, int hi);                                  // 0x407320
+extern char g_cc6090[];                                           // 0xcc6090
+void DisplayStatUpdate(int how, int stat, float v);               // 0x572370
+void DecrementStat(int stat, float v);                            // 0x570810
 // commands 1500-1599; written lazily: a command not written yet stops at its original case label
 #pragma inline_depth()
 
@@ -1025,45 +974,21 @@ extern double g_8a2b68_15;              // 0x8a2b68 180
 void StopPlaybackOfVehicle_15(char* v); // 0x45e9c0
 void Func_45def0_15(char* v);           // 0x45def0
 void Func_45df80_15(char* v);           // 0x45df80
-struct CPathFind_15 {
-    void Func_454930(float x0, float x1, float y0, float y1); // 0x454930 (the rectangle sorted by the caller)
-    void Func_451680();                                       // 0x451680
-};
-extern CPathFind_15 gPaths_15; // 0x9e6a90
 struct CPtrNode_15 {
     void* item;
     CPtrNode_15* next;
 };
-extern CPtrNode_15* gPtrList_c100cc_15;       // 0xc100cc
-void Func_61cb80_15(int index, char* out);    // 0x61cb80 sprintf of a decision maker name
-int Func_6243d0_15(char* name, int a, int b); // 0x6243d0 -> index
-int Func_729fb0_15(float radius);             // 0x729fb0 a free script effect slot (-1 when none)
-extern char gScriptFx_cc69d8_15[0x40][0x40];  // 0xcc69d8
-extern int gScriptFxSeq_cc5f10_15[0x40];      // 0xcc5f10
-struct CPedInit_15 {
-    void* Func_5f9b50(int type, int model); // 0x5f9b50 CCivilianPed ctor
-    void* Func_5f9c50(int model);           // 0x5f9c50 CCopPed ctor
-    void* Func_5fa300(int type, int model); // 0x5fa300 (emergency ped ctor)
-    void SetCharCreatedBy(int by);          // 0x600a80
-};
+extern CPathFind gPaths;                                      // 0x9e6a90
+extern CPtrNode_15* gPtrList_c100cc_15;                       // 0xc100cc
+void Func_61cb80_15(int index, char* out);                    // 0x61cb80 sprintf of a decision maker name
+int Func_6243d0_15(char* name, int a, int b);                 // 0x6243d0 -> index
+int Func_729fb0_15(float radius);                             // 0x729fb0 a free script effect slot (-1 when none)
+extern char gScriptFx_cc69d8_15[0x40][0x40];                  // 0xcc69d8
+extern int gScriptFxSeq_cc5f10_15[0x40];                      // 0xcc5f10
 char* PedPoolNew_15(unsigned size);                           // 0x600990 CPed::operator new
 void Func_607180_15(void* fx, void* e, char* ped, float f);   // 0x607180
 void ClearSpaceForMissionEntity_15(float* pos, void* entity); // 0x48bfe0
-struct CTaskMgr_15 {
-    void SetTask(void* task, int slot, int b); // 0x6add10
-};
-struct CTaskWanderCrim_15 {
-    void Ctor_493f00(int a, char b, char c); // 0x493f00 CTaskComplexWanderCriminal
-};
-struct CEvScript_15 {
-    CEvScript_15(int a, void* task, bool b); // 0x4b82d0 CEventScriptCommand
-    ~CEvScript_15();                         // 0x4b8320
-    char pad[0x18];
-};
-struct CEventGroup_15 {
-    void* Add(void* ev, bool unused); // 0x4b2b30
-};
-int GetScriptedTaskSlot_15(); // 0x624ec0
+int GetScriptedTaskSlot_15();                                 // 0x624ec0
 struct CScriptedTasks_15 {
     void AddEventTask(char* ped, int command, void* ev); // 0x624d10
     char pad[0x14];
@@ -1078,23 +1003,12 @@ struct CEvLeaderCar_15 {                // CEventLeaderEnteredCarAsDriver (0x18)
     short response; // +0xe
     char pad_10[8];
 };
-void* EventNew_15(unsigned size);          // 0x4bd3d0 the event pool
-struct CEvGroupEvent_15 {                  // CEventGroupEvent (0x14)
-    CEvGroupEvent_15(void* ped, void* ev); // 0x4b5800
-    ~CEvGroupEvent_15();                   // 0x4b58a0
-    char pad[0x14];
-};
-struct CTaskSetStay_15 {         // CTaskSimpleSetStayInSamePlace (0xc)
-    CTaskSetStay_15(bool v);     // 0x6517c0
-    bool Func_651810(void* ped); // 0x651810
-    ~CTaskSetStay_15();          // 0x651800
+void* EventNew_15(unsigned size); // 0x4bd3d0 the event pool
+struct CTaskSetStay_15 {          // CTaskSimpleSetStayInSamePlace (0xc)
+    CTaskSetStay_15(bool v);      // 0x6517c0
+    bool Func_651810(void* ped);  // 0x651810
+    ~CTaskSetStay_15();           // 0x651800
     char pad[0xc];
-};
-struct CSeqAdd_15 {
-    bool AddTask(void* t); // 0x6550a0
-};
-struct CCarDrive_15 {
-    void* Func_65fb50(void* veh, int a1, int a2); // 0x65fb50 CTaskSimpleCarDrive (0x60)
 };
 
 // 0x496710
@@ -1298,11 +1212,11 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 y0 = y1;
                 y1 = t;
             }
-            gPaths_15.Func_454930(x0, x1, y0, y1);
+            gPaths.Func_454930(x0, x1, y0, y1);
             return 0;
         }
         case 0x607: // (0x451680)
-            gPaths_15.Func_451680();
+            gPaths.Func_451680();
             return 0;
         case 0x60a: { // create a decision maker from a name (index) -> handle
             CollectParameters(1);
@@ -1395,15 +1309,15 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             char* m;
             if (gScriptParams[0] == 6) {
                 m = PedPoolNew_15(0x7c4);
-                ped = m ? (char*)((CPedInit_15*)m)->Func_5f9c50(gScriptParams[1]) : 0;
+                ped = m ? (char*)((CPedInit*)m)->Func_5f9c50(gScriptParams[1]) : 0;
             } else if (gScriptParams[0] == 0x12 || gScriptParams[0] == 0x13) {
                 m = PedPoolNew_15(0x79c);
-                ped = m ? (char*)((CPedInit_15*)m)->Func_5fa300(gScriptParams[0], gScriptParams[1]) : 0;
+                ped = m ? (char*)((CPedInit*)m)->Func_5fa300(gScriptParams[0], gScriptParams[1]) : 0;
             } else {
                 m = PedPoolNew_15(0x79c);
-                ped = m ? (char*)((CPedInit_15*)m)->Func_5f9b50(gScriptParams[0], gScriptParams[1]) : 0;
+                ped = m ? (char*)((CPedInit*)m)->Func_5f9b50(gScriptParams[0], gScriptParams[1]) : 0;
             }
-            ((CPedInit_15*)ped)->SetCharCreatedBy(2);
+            ((CPed*)ped)->SetCharCreatedBy(2);
             *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
             char* fxRec = gScriptFx_cc69d8_15[fx];
             Func_607180_15(fxRec, 0, ped, g_8a1efc_15);
@@ -1422,20 +1336,20 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             } else if (kind == 0x5e0) { // wander criminal
                 t = TaskNew(0x38);
                 if (t)
-                    ((CTaskWanderCrim_15*)t)->Ctor_493f00(4, (char)RandomRange(0, 8), 1);
+                    ((CTaskComplexWanderCriminal*)t)->Ctor_493f00(4, (char)RandomRange(0, 8), 1);
             } else if (kind != 0x5df) { // wander standard (0x5df: no primary task)
                 t = TaskNew(0x38);
                 if (t)
-                    ((CTaskWanderStd_lb*)t)->Ctor_493dd0(4, (char)RandomRange(0, 8), 1);
+                    ((CTaskComplexWanderStandard*)t)->Ctor_493dd0(4, (char)RandomRange(0, 8), 1);
             }
             if (kind != 0x5df)
-                ((CTaskMgr_15*)(*(char**)(ped + 0x47c) + 4))->SetTask(t, 4, 0);
+                ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTask(t, 4, 0);
             {
                 void* u = TaskNew(0x24);
                 if (u)
                     ((CTaskComplexUseEffect*)u)->Ctor_654510(fxRec, 0);
-                CEvScript_15 ev(3, u, false);
-                void* e = ((CEventGroup_15*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, false);
+                CEventScriptCommand ev(3, (CTask*)u, false);
+                void* e = ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add((CEvent*)&ev, false);
                 int slot = GetScriptedTaskSlot_15();
                 g_c98580_15[slot].AddEventTask(ped, command, e);
                 gPopCount_c9bf7c_15++;
@@ -1470,8 +1384,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 void* t = TaskNew(0x28);
                 if (t)
                     t = ::new (t) CTaskComplexBeInGroup(g, 1);
-                CEvScript_15 ev(3, t, false);
-                ((CEventGroup_15*)((*(char**)&ped->m_intelligence) + 0x68))->Add(&ev, false);
+                CEventScriptCommand ev(3, (CTask*)t, false);
+                ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add((CEvent*)&ev, false);
             }
             gPedGroups[g].membership.SetLeader((CPed*)ped);
             gPedGroups[g].Process();
@@ -1486,8 +1400,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             void* t = TaskNew(0x28);
             if (t)
                 t = ::new (t) CTaskComplexBeInGroup(g, 0);
-            CEvScript_15 ev(3, t, false);
-            ((CEventGroup_15*)((*(char**)&ped->m_intelligence) + 0x68))->Add(&ev, false);
+            CEventScriptCommand ev(3, (CTask*)t, false);
+            ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add((CEvent*)&ev, false);
             CPedGroup* grp = &gPedGroups[g];
             if (grp->membership.CountFollowers() >= 7) {
                 CPed* l = grp->membership.GetLeader();
@@ -1525,7 +1439,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 void* e = EventNew_15(0x18);
                 if (e)
                     e = ((CEvLeaderCar_15*)e)->Construct(veh);
-                CEvGroupEvent_15 ge(leader, e);
+                CEventGroupEvent ge((CReferenced*)leader, (COwned*)e);
                 grp->intel.AddEvent((CEvent*)&ge);
             } else if (ev2.response == 0x5e8) {
                 CTaskComplexEnterCarAsPassenger enter((CReferenced*)veh, 0, true);
@@ -1535,7 +1449,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                     CTaskComplexSequence seq;
                     void* d = TaskNew(0x60);
                     if (d)
-                        d = ((CCarDrive_15*)d)->Func_65fb50(veh, 0, 1);
+                        d = ((CTaskSimpleCarDrive*)d)->Ctor_65fb50(veh, 0, 1);
                     seq.AddTask((CTask*)d);
                     CTask* def = grp->intel.GetDefaultTask((CPed*)ped);
                     if (def)
@@ -1581,7 +1495,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             void* t = TaskNew(0xc);
             if (t)
                 t = ::new (t) CTaskSetStay_15(gScriptParams[1] != 0);
-            ((CSeqAdd_15*)&gSequences[gOpenSequence])->AddTask(t);
+            gSequences[gOpenSequence].AddTask((CTask*)t);
             return 0;
         }
         case 0x5de: { // task wander standard (ped)
@@ -1589,7 +1503,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             int ped = gScriptParams[0];
             void* t = TaskNew(0x38);
             if (t)
-                ((CTaskWanderStd_lb*)t)->Ctor_493dd0(4, (char)RandomRange(0, 8), 1);
+                ((CTaskComplexWanderStandard*)t)->Ctor_493dd0(4, (char)RandomRange(0, 8), 1);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -1692,7 +1606,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             int ped = gScriptParams[0];
             void* t = TaskNew(0x14);
             if (t)
-                ((CTaskLeaveAnyCar_lb*)t)->Ctor(0, 1, 0);
+                ::new (t) CTaskComplexLeaveAnyCar(0, 1, 0);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -1702,7 +1616,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             char* target = gPedPool->AtHandle(gScriptParams[1]);
             void* t = TaskNew(0x28);
             if (t)
-                ((CTaskTurnToFace_lb*)t)->Ctor_695120(target, g_8badf4, g_8badf8);
+                ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CReferenced*)target, g_8badf4, g_8badf8);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -1770,13 +1684,13 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             int h = gScriptParams[0];
             unsigned i = GetScriptThingIndex(h, 4);
             if (i <= 0x3f) {
-                CSequence_lb* s = &gSequences[i];
+                CTaskComplexSequence* s = &gSequences[i];
                 gSequenceInUse[i] = 0;
-                if (!*(int*)(s->d + 0x3c)) {
-                    s->d[0x38] = 0;
+                if (!s->field_3c) {
+                    s->field_38 = 0;
                     s->Func_654f90();
                 } else {
-                    s->d[0x38] = 1;
+                    s->field_38 = 1;
                 }
                 gScrThings4[i][0] = 0;
             }

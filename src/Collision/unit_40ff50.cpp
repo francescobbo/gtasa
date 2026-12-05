@@ -14,6 +14,7 @@
 #include "ColModel_41a.h"
 #include "ColLine.h"
 #include "ColPoint.h"
+#include "ColSphere.h"
 #include "CompressedVector.h"
 #include "Automobile.h"
 #include "Bike.h"
@@ -100,14 +101,6 @@ void CBox_40ffa0::Set(const CVector& mn, const CVector& mx) {
     max = mx;
 }
 
-struct CBox_4100c0 {
-    CBox_4100c0() {}
-    __declspec(noinline) CBox_4100c0(const CVector& a, const CVector& b); // 0x4100f0
-    void Set(const CVector& a, const CVector& b);
-    CVector a; // +0x0
-    float pad_c;
-    CVector b; // +0x10
-};
 // min / max swapped per axis where inverted
 // 0x40ffd0
 void CBox_40ffa0::Recalc() {
@@ -147,9 +140,9 @@ CColLine_410* CColLine_410::Assign(const CColLine_410* o) {
 }
 
 // 0x4100c0
-void CBox_4100c0::Set(const CVector& a_, const CVector& b_) {
-    a = a_;
-    b = b_;
+void CColLine::Set(const CVector& a_, const CVector& b_) {
+    start = a_;
+    end = b_;
 }
 
 void Func_41c180();      // 0x41c180
@@ -273,9 +266,9 @@ CLinkNode_414800* CLinkList_414800::Insert(void* const& item) {
 }
 
 // 0x4100f0
-CBox_4100c0::CBox_4100c0(const CVector& a_, const CVector& b_) {
-    a = a_;
-    b = b_;
+CColLine::CColLine(const CVector& a_, const CVector& b_) {
+    start = a_;
+    end = b_;
 }
 
 // 0x410120
@@ -688,20 +681,15 @@ bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, 
     return false;
 }
 
-// col point copy without the depth (defined in unit_419b40.cpp)
-struct CColPoint_41a {
-    CColPoint_41a& operator=(const CColPoint_41a& o); // 0x41aa00
-    float d[11];
-};
 // A triangle hit (tmp, in the triangle model's space) of a disk (0x24 record: centre, radius +0xc, surface
 // +0x10..0x12, axis +0x14, half height +0x20): moved into the disk's space by m, a hit near the disk's side
 // (normal off the axis, within the height) raises the line distance to the disk's surface there (and
 // gives the line point); else, unless the disk's piece is >= 0x11, a deeper hit replaces cp (surface 0x3c)
 // 0x4123f0
 bool DiskTriangleHit_4123f0(const char* tmp, CMatrix* m, const char* disk, char* cp, char* lineHit, float* lineDist, char* linePoint) {
-    CColPoint_41a* cp_t = (CColPoint_41a*)cp;
-    CColPoint_41a* linePoint_t = (CColPoint_41a*)linePoint;
-    CColPoint_41a* tmp_t = (CColPoint_41a*)tmp;
+    CColPoint* cp_t = (CColPoint*)cp;
+    CColPoint* linePoint_t = (CColPoint*)linePoint;
+    CColPoint* tmp_t = (CColPoint*)tmp;
     const float* d = (const float*)disk;
     CVector t;
     CVector p = *MultiplyMatrixWithVector(&t, m, (CVector*)(char*)tmp_t);
@@ -716,15 +704,15 @@ bool DiskTriangleHit_4123f0(const char* tmp, CMatrix* m, const char* disk, char*
             if (*lineDist <= h) {
                 *lineHit = 1;
                 *lineDist = h;
-                *(CColPoint_41a*)(char*)linePoint_t = *(const CColPoint_41a*)(char*)tmp_t;
-                linePoint_t->d[10] = (*(const float*)&tmp_t->d[10]);
+                linePoint_t->Assign(tmp_t);
+                linePoint_t->field_28 = tmp_t->field_28;
             }
             return false;
         }
     }
-    if ((unsigned char)disk[0x11] < 0x11 && cp_t->d[10] < (*(const float*)&tmp_t->d[10])) {
-        *(CColPoint_41a*)(char*)cp_t = *(const CColPoint_41a*)(char*)tmp_t;
-        cp_t->d[10] = (*(const float*)&tmp_t->d[10]);
+    if ((unsigned char)disk[0x11] < 0x11 && cp_t->field_28 < tmp_t->field_28) {
+        cp_t->Assign(tmp_t);
+        cp_t->field_28 = tmp_t->field_28;
         ((char*)cp_t)[0x23] = 0x3c;
         return true;
     }
@@ -957,6 +945,8 @@ struct CPtrNode_4139 {
 extern CPtrNode_4139* gRepeatSectors_4139[16 * 16][3]; // 0xc2c5f0
 extern unsigned short gCurrentScanCode_4139;           // 0xc100c0
 extern CEntity* gIgnoredEntity_4139;                   // 0xc100b0
+// kept (this method only): the real CPedIntelligence::Func_61d390 returns CTask*, and the caller reads the
+// entity at the task's +8, which CTask does not declare; the copy returns the bytes (sic: see the report)
 struct CPedIntelligence_4139 {
     char* Func_61d390(int a); // 0x61d390
 };
@@ -1027,15 +1017,7 @@ void ClearTempEntities() {
     gNumTempEntities_9dd154 = 0;
 }
 
-// CBox_4100c0 seen without its ctor body: the original calls 0x4100f0 here
-struct CColLineAlias_413 {
-    __declspec(noinline) CColLineAlias_413(const CVector& a, const CVector& b); // 0x4100f0
-    CVector a;
-    float pad_c;
-    CVector b;
-    float pad_1c;
-};
-bool TestLineBox_413(const CColLineAlias_413* line, const float* box); // 0x411720 (alias: called, not inlined)
+bool TestLineBox_413(const CColLine* line, const float* box); // 0x411720 (alias: called, not inlined)
 // the sphere moving from its centre to p hits the box (the box grown by the radius against the line)
 // 0x413bf0
 bool TestSphereSweepBox_413bf0(const float* s, const CVector& p, const float* box) {
@@ -1048,7 +1030,7 @@ bool TestSphereSweepBox_413bf0(const float* s, const CVector& p, const float* bo
     b[3] += r;
     b[4] += r;
     b[5] += r;
-    CColLineAlias_413 line(*(const CVector*)s, p);
+    CColLine line(*(const CVector*)s, p);
     return TestLineBox_413(&line, b) != 0;
 }
 
@@ -1288,12 +1270,6 @@ void ColDataFreePlanes(CColData_414* d) {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_914130; // 0x914130
-struct CColSphere_4192 {
-    void Set(float r, const CVector& c, unsigned char material, unsigned char flag, unsigned char light); // 0x41aa80
-    CVector center;
-    float radius;
-    unsigned char material, flag, light, pad;
-};
 struct CPtrNode_4192 {
     char* item;
     CPtrNode_4192* next;
@@ -1584,14 +1560,14 @@ CVector* Func_5b3260_415(CVector* out, const CMatrix* m, const CVector* v); // 0
 CMatrix* Func_5b1b70_415(const CMatrix* m, CMatrix* out);                   // 0x5b1b70
 // the line in the col model's space (the inverse of m); shortcut: the original keeps the inverse in a
 // function static at 0x9dd4c8 (0x9dd518 for 0x416040), a local here; upgrade if anything reads it there
-static CColLineAlias_413 LineToModel_415(const float* line, const CMatrix* m) {
+static CColLine LineToModel_415(const float* line, const CMatrix* m) {
     CMatrix inv;
     inv.m_attached = 0;
     inv.m_ownsAttached = 0;
     Func_5b1b70_415(m, &inv);
     CVector t1, t2;
     CVector* e = Func_5b3320_415(&t1, &inv, (const CVector*)(line + 4));
-    return CColLineAlias_413(*Func_5b3320_415(&t2, &inv, (const CVector*)line), *e);
+    return CColLine(*Func_5b3320_415(&t2, &inv, (const CVector*)line), *e);
 }
 
 // distance of p from the segment a-b
@@ -1622,8 +1598,8 @@ bool TestLineOfSightColModel(const float* line, const CMatrix* m, const char* cm
     CColData_414* data = ((CColData_414*)(*(char**)(cm + 0x2c)));
     if (!(char*)data)
         return false;
-    CColLineAlias_413 lm = LineToModel_415(line, m);
-    CColLineAlias_413* l = &lm;
+    CColLine lm = LineToModel_415(line, m);
+    CColLine* l = &lm;
     if (!TestLineBox_415((const float*)l, cm))
         return false;
     for (int i = 0; i < *(short*)(char*)data; i++) {
@@ -1651,8 +1627,8 @@ bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const char
     CColData_414* data = ((CColData_414*)(*(char**)(cm + 0x2c)));
     if (!(char*)data)
         return false;
-    CColLineAlias_413 lm = LineToModel_415(line, m);
-    CColLineAlias_413* l = &lm;
+    CColLine lm = LineToModel_415(line, m);
+    CColLine* l = &lm;
     if (!TestLineBox_415((const float*)l, cm))
         return false;
     float t = *minT;
@@ -1827,15 +1803,15 @@ bool ProcessVerticalLineStoredTri(const float* pos, float z, CVector* out, float
 
 // 0x416ad0
 bool TestSphereSweepSphere_416ad0(const float* a, const float* b, const char* sphere) {
-    const CColSphere_4192& target = *(const CColSphere_4192*)sphere;
-    if ((unsigned char)TestSphereSphere_4107d0(a, &target.center.x))
+    const CColSphere& target = *(const CColSphere*)sphere;
+    if ((unsigned char)TestSphereSphere_4107d0(a, &target.m_center.x))
         return true;
-    if ((unsigned char)TestSphereSphere_4107d0(b, &target.center.x))
+    if ((unsigned char)TestSphereSphere_4107d0(b, &target.m_center.x))
         return true;
-    CColLineAlias_413 line(*(const CVector*)a, *(const CVector*)b);
-    CColSphere_4192 expanded = target;
-    expanded.radius += a[3];
-    if (TestLineSphere(&line.a.x, (const char*)&expanded))
+    CColLine line(*(const CVector*)a, *(const CVector*)b);
+    CColSphere expanded = target;
+    expanded.m_radius += a[3];
+    if (TestLineSphere(&line.start.x, (const char*)&expanded))
         return true;
     return false;
 }
@@ -1897,20 +1873,28 @@ struct CSphereSweepCandidate {
 };
 typedef char CSphereSweepCandidate_size_check[sizeof(CSphereSweepCandidate) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
+// kept for this function only: the copy's ctor shape (noinline, a and b) matches; CColLine's does not (23.7%)
+struct CColLineAlias_413 {
+    __declspec(noinline) CColLineAlias_413(const CVector& a, const CVector& b); // 0x4100f0
+    CVector a;
+    float pad_c;
+    CVector b;
+    float pad_1c;
+};
 // 0x416d60
-bool TestSphereSweepList_416d60(const CColSphere_4192* sphere, const CVector* move,
+bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
                                 int count, const CSphereSweepCandidate* in, int* countOut,
                                 CSphereSweepCandidate* out) {
-    CColSphere_4192 start = *sphere;
-    float endX = sphere->center.x + move->x;
-    float endY = sphere->center.y + move->y;
-    float endZ = sphere->center.z + move->z;
+    CColSphere start = *sphere;
+    float endX = sphere->m_center.x + move->x;
+    float endY = sphere->m_center.y + move->y;
+    float endZ = sphere->m_center.z + move->z;
     CVector endCenter = {endX, endY, endZ};
-    CColSphere_4192 end;
-    end.center = endCenter;
-    end.radius = sphere->radius;
-    CColSphere_4192 baseStart = start;
-    CColSphere_4192 baseEnd = end;
+    CColSphere end;
+    end.m_center = endCenter;
+    end.m_radius = sphere->m_radius;
+    CColSphere baseStart = start;
+    CColSphere baseEnd = end;
     const CColData_414* data; // sic: unset while the list starts with a continuation record
     const char* vertices;
     const char* triangles;
@@ -1934,11 +1918,11 @@ bool TestSphereSweepList_416d60(const CColSphere_4192* sphere, const CVector* mo
             inverse.m_attached = 0;
             inverse.m_ownsAttached = 0;
             Invert(*transform, inverse);
-            CColLineAlias_413 world(start.center, end.center);
+            CColLineAlias_413 world(start.m_center, end.m_center);
             CVector ta, tb;
             CColLineAlias_413 local(*MultiplyMatrixWithVector(&ta, &inverse, &world.a), *MultiplyMatrixWithVector(&tb, &inverse, &world.b));
-            start.center = local.a;
-            end.center = local.b;
+            start.m_center = local.a;
+            end.m_center = local.b;
             int n = *countOut;
             out[n].entity = entity;
             out[n].type = CSphereSweepCandidate::End;
@@ -1948,7 +1932,7 @@ bool TestSphereSweepList_416d60(const CColSphere_4192* sphere, const CVector* mo
             case CSphereSweepCandidate::Triangle: {
                 unsigned short index = candidate.triangle;
                 if (index < 0x7fff) {
-                    if (!TestSphereSweepTriangle_4143c0(&start.center.x, &end.center.x, triangles + index * 8,
+                    if (!TestSphereSweepTriangle_4143c0(&start.m_center.x, &end.m_center.x, triangles + index * 8,
                                                         planes + index * 10, vertices))
                         continue;
                     int n = (*countOut)++;
@@ -1957,7 +1941,7 @@ bool TestSphereSweepList_416d60(const CColSphere_4192* sphere, const CVector* mo
                 } else {
                     index = 0xffff - index;
                     // the reverse direction: the sweep from the end back to the start
-                    if (!TestSphereSweepTriangle_4143c0(&end.center.x, &start.center.x, triangles + index * 8,
+                    if (!TestSphereSweepTriangle_4143c0(&end.m_center.x, &start.m_center.x, triangles + index * 8,
                                                         planes + index * 10, vertices))
                         continue;
                     int n = (*countOut)++;
@@ -1969,7 +1953,7 @@ bool TestSphereSweepList_416d60(const CColSphere_4192* sphere, const CVector* mo
             case CSphereSweepCandidate::Sphere: {
                 unsigned short index = candidate.sphere;
                 const char* spheres = *(const char* const*)(data->b + 8);
-                if (!TestSphereSweepSphere_416ad0(&start.center.x, &end.center.x, spheres + index * 0x14))
+                if (!TestSphereSweepSphere_416ad0(&start.m_center.x, &end.m_center.x, spheres + index * 0x14))
                     continue;
                 int n = (*countOut)++;
                 out[n].sphere = index;
@@ -1979,7 +1963,7 @@ bool TestSphereSweepList_416d60(const CColSphere_4192* sphere, const CVector* mo
             case CSphereSweepCandidate::Box: {
                 unsigned short index = candidate.box;
                 const char* boxes = *(const char* const*)(data->b + 0xc);
-                if (!TestSphereSweepBox_413bf0(&start.center.x, end.center, (const float*)(boxes + index * 0x1c)))
+                if (!TestSphereSweepBox_413bf0(&start.m_center.x, end.m_center, (const float*)(boxes + index * 0x1c)))
                     continue;
                 int n = (*countOut)++;
                 out[n].box = index;
@@ -2238,7 +2222,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
         for (int i = 0; i < dA[6]; i++) {
             const char* disk = *(char**)(dA + 0x10) + i * 0x24;
             const float* s = (const float*)(gColSpheresA_9dfaa8 + i * 0x14);
-            CColPoint_41a* lp = ((CColPoint_41a*)(linePoints + i * 0x2c));
+            CColPoint* lp = ((CColPoint*)(linePoints + i * 0x2c));
             float* ld = &lineDists[i];
             gColLineHit_9de238[i] = 0;
             *(float*)(cp + 0x28) = -1.0f;
@@ -2255,8 +2239,8 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
                     if (*ld <= h) {
                         gColLineHit_9de238[i] = 1;
                         *ld = h;
-                        *(CColPoint_41a*)(char*)lp = *(CColPoint_41a*)cp;
-                        lp->d[10] = *(float*)(cp + 0x28);
+                        lp->Assign(cp);
+                        lp->field_28 = *(float*)(cp + 0x28);
                         SetSurfaceA_417((char*)lp, disk);
                     }
                     minD = 1e24f;
@@ -2281,8 +2265,8 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
                             }
                             gColLineHit_9de238[i] = 1;
                             *ld = h;
-                            *(CColPoint_41a*)(char*)lp = *(CColPoint_41a*)cp;
-                            lp->d[10] = *(float*)(cp + 0x28);
+                            lp->Assign(cp);
+                            lp->field_28 = *(float*)(cp + 0x28);
                             SetSurfaceA_417((char*)lp, disk);
                         }
                     }
@@ -2411,11 +2395,11 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
     return n;
 }
 
-extern int g_9dd150_4196;                                               // 0x9dd150: records in the sweep list
-extern char g_9dd15c_4196;                                              // 0x9dd15c
-extern char* gColBufB_9dd144;                                           // 0x9dd144
-extern CCamera gCamera;                                                 // 0xbfc448
-bool TestLineBox_4189(const CColLineAlias_413* line, const float* box); // 0x411720 (alias: called)
+extern int g_9dd150_4196;                                      // 0x9dd150: records in the sweep list
+extern char g_9dd15c_4196;                                     // 0x9dd15c
+extern char* gColBufB_9dd144;                                  // 0x9dd144
+extern CCamera gCamera;                                        // 0xbfc448
+bool TestLineBox_4189(const CColLine* line, const float* box); // 0x411720 (alias: called)
 // a hit record in the sweep list (0x10 each): type (1 triangle, 2 sphere, 3 box), the entity (first record
 // of an entity only), triangle +8 (negative: back face), sphere +0xa, box +0xc
 static bool AddSweepHit_4189(char* list, char& first, CEntity* e, int type, int field, short idx) {
@@ -2448,24 +2432,24 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     inv.m_attached = 0;
     inv.m_ownsAttached = 0;
     Func_5b1b70(e->GetMatrix(), &inv);
-    CColLineAlias_413 world(*(const CVector*)sphere, p);
+    CColLine world(*(const CVector*)sphere, p);
     CVector t1, t2;
-    CVector* b = MultiplyMatrixWithVector(&t1, &inv, &world.b);
-    CColLineAlias_413 local(*MultiplyMatrixWithVector(&t2, &inv, &world.a), *b);
-    CColSphere_4192 sa, sb;
-    sa.Set(sphere[3], local.a, 0, 0, 0xff);
-    sb.Set(sphere[3], local.b, 0, 0, 0xff);
+    CVector* b = MultiplyMatrixWithVector(&t1, &inv, &world.end);
+    CColLine local(*MultiplyMatrixWithVector(&t2, &inv, &world.start), *b);
+    CColSphere sa, sb;
+    sa.Set_41aa80(sphere[3], local.start, 0, 0, 0xff);
+    sb.Set_41aa80(sphere[3], local.end, 0, 0, 0xff);
     CColModel* cm = (CColModel*)(((CEntity*)e)->GetColModel());
     CColData_414* data = ((CColData_414*)((*(char**)&cm->m_pColData)));
     if (!(char*)data)
         return false;
     CColLine_410 box;
     box.Set(*(CVector*)((char*)cm), cm->m_vecMax, 0, 0, 0xff);
-    if (!TestSphereSweepBox_413bf0(&sa.center.x, sb.center, (const float*)&box))
+    if (!TestSphereSweepBox_413bf0(&sa.m_center.x, sb.m_center, (const float*)&box))
         return false;
     char* list = gColBufB_9dd144;
     for (int i = *(short*)(char*)data - 1; i >= 0; i--)
-        if (TestSphereSweepSphere_416ad0(&sa.center.x, &sb.center.x, data->field_8 + i * 0x14) && !AddSweepHit_4189(list, first, e, 2, 0xa, (short)i))
+        if (TestSphereSweepSphere_416ad0(&sa.m_center.x, &sb.m_center.x, data->field_8 + i * 0x14) && !AddSweepHit_4189(list, first, e, 2, 0xa, (short)i))
             return true;
     char backFaces = g_9dd15c_4196;
     if ((*(char**)&cm->m_pColData))
@@ -2478,9 +2462,9 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
             for (int i = (*(short*)&data->b[4]) - 1; i >= 0; i--) {
                 char* tri = tris + i * 8;
                 char* pl = planes + i * 10;
-                if (TestSphereSweepTriangle_4143c0(&sa.center.x, &sb.center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)i))
+                if (TestSphereSweepTriangle_4143c0(&sa.m_center.x, &sb.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)i))
                     return true;
-                if (backFaces && fabs((float)(*(short*)(pl + 4) * 0.000244140625)) < 0.05f && TestSphereSweepTriangle_4143c0(&sb.center.x, &sa.center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)(-1 - i)))
+                if (backFaces && fabs((float)(*(short*)(pl + 4) * 0.000244140625)) < 0.05f && TestSphereSweepTriangle_4143c0(&sb.m_center.x, &sa.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)(-1 - i)))
                     return true;
             }
         } else {
@@ -2488,14 +2472,14 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
                 char* sec = data->field_18 - k * 0x1c;
                 CColLine_410 sb2;
                 sb2.Set(*(CVector*)(sec - 0x20), *(CVector*)(sec - 0x14), 0, 0, 0xff);
-                if (!TestSphereSweepBox_413bf0(&sa.center.x, sb.center, (const float*)&sb2))
+                if (!TestSphereSweepBox_413bf0(&sa.m_center.x, sb.m_center, (const float*)&sb2))
                     continue;
                 for (int i = *(short*)(sec - 8); i <= *(short*)(sec - 6); i++) {
                     char* tri = tris + i * 8;
                     char* pl = planes + i * 10;
-                    if (TestSphereSweepTriangle_4143c0(&sa.center.x, &sb.center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)i))
+                    if (TestSphereSweepTriangle_4143c0(&sa.m_center.x, &sb.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)i))
                         return true;
-                    if (backFaces && fabs((float)(*(short*)(pl + 4) * 0.000244140625)) < 0.05f && TestSphereSweepTriangle_4143c0(&sb.center.x, &sa.center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)(-1 - i)))
+                    if (backFaces && fabs((float)(*(short*)(pl + 4) * 0.000244140625)) < 0.05f && TestSphereSweepTriangle_4143c0(&sb.m_center.x, &sa.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)(-1 - i)))
                         return true;
                 }
             }
@@ -2504,14 +2488,14 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     for (int i = (*(short*)&data->b[2]) - 1; i >= 0; i--) {
         float bx[7];
         memcpy(bx, data->field_c + i * 0x1c, sizeof(bx));
-        float r = sa.radius;
+        float r = sa.m_radius;
         bx[0] -= r;
         bx[1] -= r;
         bx[2] -= r;
         bx[3] = r + bx[3];
         bx[4] += r;
         bx[5] = r + bx[5];
-        CColLineAlias_413 line(sa.center, sb.center);
+        CColLine line(sa.m_center, sb.m_center);
         if (TestLineBox_4189(&line, bx) && !AddSweepHit_4189(list, first, e, 3, 0xc, (short)i))
             return true;
     }
@@ -2543,9 +2527,9 @@ bool TestSphereSectorBuildings_419230(int x, int y, int unused, const float* sph
             continue;
         float r = *(float*)((*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
         CVector c;
-        CColSphere_4192 s;
-        s.Set(r, *((CEntity*)(char*)e)->GetBoundCentre(&c), 0, 0, 0xff);
-        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.center.x) && TestSphereEntity_418950(a, b, (char*)e))
+        CColSphere s;
+        s.Set_41aa80(r, *((CEntity*)(char*)e)->GetBoundCentre(&c), 0, 0, 0xff);
+        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, (char*)e))
             hit = true;
     }
     return hit;
@@ -2602,9 +2586,9 @@ bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphe
         }
         float r = *(float*)((*(char**)&gModelInfos[*(short*)(e + 0x22)]->m_pColModel) + 0x24);
         CVector c;
-        CColSphere_4192 s;
-        s.Set(r, *((CEntity*)e)->GetBoundCentre(&c), 0, 0, 0xff);
-        if (TestSphereSphere_4107d0(sphere, &s.center.x) && TestSphereEntity_418950(a, b, e))
+        CColSphere s;
+        s.Set_41aa80(r, *((CEntity*)e)->GetBoundCentre(&c), 0, 0, 0xff);
+        if (TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, e))
             hit = true;
     }
     return hit;
@@ -2623,9 +2607,9 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
             continue;
         float r = *(float*)((*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
         CVector c;
-        CColSphere_4192 s;
-        s.Set(r, *((CEntity*)(char*)e)->GetBoundCentre(&c), 0, 0, 0xff);
-        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.center.x) && TestSphereEntity_418950(a, b, (char*)e))
+        CColSphere s;
+        s.Set_41aa80(r, *((CEntity*)(char*)e)->GetBoundCentre(&c), 0, 0, 0xff);
+        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, (char*)e))
             hit = true;
     }
     return hit;
@@ -2656,8 +2640,8 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     c.x = half.x + box[0];
     c.y = half.y + box[1];
     c.z = half.z + box[2];
-    CColSphere_4192 s;
-    s.Set(sqrt(d.x * d.x + d.y * d.y + d.z * d.z) * 0.5, c, 0, 0, 0xff);
+    CColSphere s;
+    s.Set_41aa80(sqrt(d.x * d.x + d.y * d.y + d.z * d.z) * 0.5, c, 0, 0, 0xff);
     float t = box[0] / 50.0 + 60.0;
     int x0 = (int)(float)floor(t);
     x0 = x0 > 0 ? x0 : 0;
@@ -2704,13 +2688,13 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
         for (int x = x0; x <= x1; x++) {
             if (testBuildings) {
                 g_9dd15c_4196 = 1;
-                if (TestSphereSectorBuildings_419230(x, y, (intptr_t)box, &s.center.x, (void*)sphere, (void*)p))
+                if (TestSphereSectorBuildings_419230(x, y, (intptr_t)box, &s.m_center.x, (void*)sphere, (void*)p))
                     hit = true;
                 g_9dd15c_4196 = 0;
             }
-            if (testVehicles && TestSphereSectorVehicles_419350(x, y, (intptr_t)box, &s.center.x, (void*)sphere, (void*)p, (const float*)pv))
+            if (testVehicles && TestSphereSectorVehicles_419350(x, y, (intptr_t)box, &s.m_center.x, (void*)sphere, (void*)p, (const float*)pv))
                 hit = true;
-            if (testObjects && TestSphereSectorObjects_419550(x, y, (intptr_t)box, &s.center.x, (void*)sphere, (void*)p))
+            if (testObjects && TestSphereSectorObjects_419550(x, y, (intptr_t)box, &s.m_center.x, (void*)sphere, (void*)p))
                 hit = true;
         }
     gIgnoredEntity_c100b0 = saved;
@@ -2732,11 +2716,11 @@ bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t
     if (hit) {
         CVector dir;
         dir.x = p[0] - sphere[0];
-        CColSphere_4192 s = {};
-        s.center.x = sphere[0];
-        s.center.y = sphere[1];
+        CColSphere s = {};
+        s.m_center.x = sphere[0];
+        s.m_center.y = sphere[1];
         int n = g_9dd150_4196;
-        s.center.z = sphere[2];
+        s.m_center.z = sphere[2];
         dir.y = p[1] - sphere[1];
         dir.z = p[2] - sphere[2];
         float lo = t0, hi = 1.0f, range = 1.0f - t0, mid;
@@ -2746,7 +2730,7 @@ bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t
         CSphereSweepCandidate* other = (CSphereSweepCandidate*)gColBufA_9dd140;
         do {
             mid = range * 0.5 + lo;
-            s.radius = mid * r;
+            s.m_radius = mid * r;
             int nOut = 0;
             CVector move;
             move.x = dir.x * mid;
@@ -2763,7 +2747,7 @@ bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t
             range = hi - lo;
         } while (eps < range);
         *outT = mid;
-        g_bfc0a0 = s.radius;
+        g_bfc0a0 = s.m_radius;
     }
     return hit;
 }

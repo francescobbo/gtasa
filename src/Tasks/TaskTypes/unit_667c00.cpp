@@ -14,12 +14,11 @@
 #include "Vehicle.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedIntelligence.h"
+#include "DamageMgr.h"
+#include "Door.h"
+#include "UpsideDownCarCheck.h"
 #include "PedGroup.h"
 #include "events/EventClasses.h"
-struct CUpsideDownCheck_669 {
-    static bool __stdcall Func_468750(CEntity* v); // 0x468750 (a local check object)
-    char b[0x30];
-};
 extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[]; // 0x8b9a2c
 struct CTaskComplexInit_669 {
     void Func_639a30(); // 0x639a30 CTaskComplex ctor
@@ -75,9 +74,6 @@ int Func_675600(void* ped);  // 0x675600
 struct CCarSlotGet_667 {
     char* Func_61c120(); // 0x61c120 thiscall on (ped+0x47c)+0xd4
 };
-struct CPosGet_667 {
-    float* Func_404b30(); // 0x404b30 thiscall on the entity: its position
-};
 struct CEnterCarInit_667 {
     void Func_65da60(char* veh, int a, int b, int c, int d); // 0x65da60
 };
@@ -109,7 +105,7 @@ void* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(void* p) {
         if (!v)
             continue;
         float* vp = *(char**)(v + 0x14) ? (float*)(*(char**)(v + 0x14) + 0x30) : (float*)(v + 4);
-        float* pp = ((CPosGet_667*)p)->Func_404b30();
+        float* pp = (float*)((CPlaceable*)p)->GetPosition();
         float d = (pp[2] - vp[2]) * (pp[2] - vp[2]) + (pp[0] - vp[0]) * (pp[0] - vp[0]) + (pp[1] - vp[1]) * (pp[1] - vp[1]);
         if (d < best && Func_6776b0(v, p)) {
             best = d;
@@ -164,7 +160,7 @@ CTask* CTaskComplexEnterCarAsPassenger::Clone() {
     return t;
 }
 // ---- 0x669290 CTaskSimpleCarDrive::ProcessPed (process)
-extern CUpsideDownCheck_669 gScrB;  // 0xac029c
+extern CUpsideDownCarCheck gScrB;   // 0xac029c
 extern CIkMgr gIkMgr;               // 0xca21e0
 CPed* FindPlayerPed(int player);    // 0x560ee0
 unsigned DrivingStatFrameTime();    // 0x41cbe0 the frame's time step (ms)
@@ -176,12 +172,6 @@ struct CTaskInit_669 {
     void* Func_65f0d0(void* veh, int a, int b, char c, char d);     // 0x65f0d0 CTaskComplexLeaveCar (0x34)
     void* Func_660310(void* veh, int style, float speed);           // 0x660310 CTaskComplexCarDriveWander (0x24)
 };
-struct CVehSub608_669 {
-    bool Func_6f6300(); // 0x6f6300 (vehicle +0x608)
-};
-struct CVehDamage_669 {
-    int Func_6f5530(int door); // 0x6f5530 (vehicle +0x5a0)
-};
 int Func_65d7f0_669(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
 void* Func_4e07c0_669(void* clump, int id);                         // 0x4e07c0 the clump's anim by id
 void* Func_4de870_669(void* clump, int group, int id, float delta); // 0x4de870 blends in an anim
@@ -190,12 +180,9 @@ extern char gCams[];                                                // 0xbfc5c8 
 extern unsigned char gActiveCam;                                    // 0xbfc4a1
 extern unsigned short gModelId;                                     // 0x93ffb4 CJ_CIGGY
 int RandomRange(int lo, int hi);                                    // 0x407320
-struct CFacialView_669 {
-    void Func_6bf910(int a0, int a1); // 0x6bf910
-};
-extern unsigned g_c0fd74_669;  // 0xc0fd74
-extern unsigned gFrameCounter; // 0xc0fd40 the frame counter
-extern float g_8b965c_669;     // 0x8b965c 0.7
+extern unsigned g_c0fd74_669;                                       // 0xc0fd74
+extern unsigned gFrameCounter;                                      // 0xc0fd40 the frame counter
+extern float g_8b965c_669;                                          // 0x8b965c 0.7
 
 static void AddScriptCommand_669(CPed* ped, CTask* t) {
     CEventScriptCommand ev(3, t, false);
@@ -234,10 +221,8 @@ void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
     if (flag_10_0 && !flag_10_1 && !flag_10_2 && g && g->membership.Func_6120d0(ped)) {
         void* m = EventNew(0x18);
         CEvent* lev = m ? ((CEventLeaderEnteredCarAsDriver*)m)->Construct((CVehicle*)field_c) : 0;
-        CEventGroupEvent_6683 ge;
-        ge.Construct(ped, lev);
+        CEventGroupEvent ge((CReferenced*)ped, (COwned*)lev);
         g->intel.AddEvent((CEvent*)&ge);
-        ge.Destruct();
     }
     if (ped->field_46c & 0x100)
         return CreateSubTask((char*)ped->field_58c == (char*)field_c ? 0x2cf : 0x2c0, ped);
@@ -500,9 +485,6 @@ void* CTaskComplexScreamInCarThenLeave::CreateFirstSubTask(void* p) {
 }
 
 typedef char(__thiscall* VCallIntChar_669)(void* self, int a);
-struct CSpeechSay_669 {
-    int Say(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00 (ped speech)
-};
 // the timer (+0x14) runs out: a car driven by the sub-task (0x2c5) with the ped still able to see
 // it gets the ped's next task (0x2c2) unless the ped's car checks pass; otherwise the ped says 0xe3
 // or 0x15b and the sub-task is returned
@@ -523,11 +505,11 @@ void* CTaskComplexScreamInCarThenLeave::ControlSubTask(void* p) {
             return CreateSubTask(0x2c2, (CPed*)p);
         if (((VCallIntChar_669)(*(void***)field_c)[58])(field_c, (intptr_t)p))
             return CreateSubTask(0x2c2, (CPed*)p);
-        ((CSpeechSay_669*)p)->Say(0x15b, 0, 1.0f, 0, 0, 0);
+        ((CPed*)p)->Say(0x15b, 0, 1.0f, 0, 0, 0);
         return m_pSubTask;
     }
     if (m_pSubTask->GetTaskType() == 0x2c5)
-        ((CSpeechSay_669*)p)->Say(0xe3, 0, 1.0f, 0, 0, 0);
+        ((CPed*)p)->Say(0xe3, 0, 1.0f, 0, 0, 0);
     return m_pSubTask;
 }
 
@@ -559,7 +541,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     char* v = (char*)*veh;
     CVehicle* vv = (CVehicle*)v;
     CPedGroup* group = FindPedGroupOf(ped);
-    if (gScrB.Func_468750((CEntity*)v)) {
+    if (gScrB.IsCarUpsideDown((char*)v)) {
         CPed* pl = FindPlayerPed(-1);
         if (ped != pl && (FindPlayerPed(-1)->field_46c & 0x100) && ((intptr_t)FindPlayerPed(-1)->field_58c) == (intptr_t)*veh)
             ped->Say(0x22, 0, 1.0f, 0, 0, 0);
@@ -600,13 +582,13 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             AddScriptCommand_669(ped, t);
         }
         CVehicle* pv = (CVehicle*)((char*)ped->field_58c);
-        if (pv->m_modelIndex != 0x23a && pv->m_nVehicleType == 6 && !((CVehSub608_669*)(((char*)pv) + 0x608))->Func_6f6300()) {
+        if (pv->m_modelIndex != 0x23a && pv->m_nVehicleType == 6 && !((CDoor_6cf*)(((char*)pv) + 0x608))->Func_6f6300()) {
             if (PadIdle_669(pad)) {
                 int a = Func_65d7f0_669(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), 0x182);
                 float one = 1.0f;
                 ((CVehicle*)ped->field_58c)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&one);
             }
-        } else if (pv->m_nVehicleType != 0 || ((CVehDamage_669*)(((char*)pv) + 0x5a0))->Func_6f5530(2) != 1) {
+        } else if (pv->m_nVehicleType != 0 || ((CDamageManager*)(((char*)pv) + 0x5a0))->Func_6f5530(2) != 1) {
             ((CVehicle*)*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
             Func_6675d0(ped, true);
         } else if (!((CVehicle*)ped->field_58c)->IsDoorMissing(2)) {
@@ -654,7 +636,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     if (((char*)held) && (*(short*)&held->pad_11[17]) == gModelId && !gIkMgr.Func_635f30(ped) && RandomRange(0, 0x3c) == 0xf) {
         CTask* f = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133);
         if (f)
-            ((CFacialView_669*)f)->Func_6bf910(((CVehicle*)*veh)->Func_70bc60(ped) ? 0xaa : 0xa9, 0);
+            ((CTaskSimpleHoldEntity*)f)->Func_6bf910(((CVehicle*)*veh)->Func_70bc60(ped) ? 0xaa : 0xa9, 0);
     }
     if (Func_4e07c0_669(ped->m_rwObject, 0xa9)) {
         if (gIkMgr.Func_635f30(ped))
@@ -775,8 +757,7 @@ void* CTaskComplexCarDrive::CreateFirstSubTask(void* p) {
             return Func_667710(in == *veh ? 0x2c5 : 0x2ca, ped);
         if (((CVehicle*)*veh)->m_nVehicleType == 9)
             return Func_667710(asDriver ? 0x2bd : 0x2bc, ped);
-        CUpsideDownCheck_669 chk;
-        if (!chk.Func_468750(*veh))
+        if (!CUpsideDownCarCheck::IsCarUpsideDown((char*)*veh))
             return Func_667710(asDriver ? 0x2bd : 0x2bc, ped);
         if (!asDriver)
             return 0;
@@ -906,18 +887,6 @@ unsigned int* CVtBulkView_667c00::Func_668620(unsigned char param_2) {
     return param_1;
 }
 
-class CEhBulkCall_568cf0 {
-public:
-    void Call(int); // 0x568cf0
-};
-class CEhBulkCall_639a50 {
-public:
-    void Call(); // 0x639a50
-};
-class CEhBulkCall_661d60 {
-public:
-    void Call(); // 0x661d60
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8b9b9c[]; // 0x8b9b9c
 extern void* gDraftVtable_8b9c44[]; // 0x8b9c44
@@ -937,9 +906,9 @@ unsigned int* CEhBulkView_667c00::Func_668650(unsigned char param_2) {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b9b9c;
         if (param_1[0x14] != 0) {
-            ((CEhBulkCall_568cf0*)(param_1[0x14]))->Call((int)((intptr_t)(param_1 + 0x14)));
+            ((CEntity*)(intptr_t)(param_1[0x14]))->CleanUpOldReference((void**)(param_1 + 0x14));
         }
-        ((CEhBulkCall_661d60*)(param_1))->Call();
+        ((CTaskComplexEnterCar*)(param_1))->~CTaskComplexEnterCar();
         if ((param_2 & 1) != 0) {
             EhBulkCall_639c10((int)((intptr_t)param_1));
         }
@@ -957,7 +926,7 @@ unsigned int* CEhBulkView_667c00::Func_66a1e0(unsigned char param_2) {
         if (param_1[4] != 0) {
             EhBulkCall_4680f0((int)(param_1[4]));
         }
-        ((CEhBulkCall_639a50*)(param_1))->Call();
+        ((CTaskComplex*)(param_1))->~CTaskComplex();
         if ((param_2 & 1) != 0) {
             EhBulkCall_639c10((int)((intptr_t)param_1));
         }

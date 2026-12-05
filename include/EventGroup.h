@@ -6,6 +6,7 @@ class CEvent;
 class CEventGroup {
 public:
     CEvent* Add(CEvent* e, bool unused);           // 0x4b2b30  (from unit_41b0e0.cpp)
+    float Func_4b3030(void* entity, struct CVector* pos); // 0x4b3030
     void* GetEventOfType(int type);                // 0x4b2d70  (from unit_43c620.cpp)
     void Flush(bool keepScriptCommand);            // 0x4b2a80  (from World.cpp)
     void Func_4b2fd0(void* a);                     // 0x4b2fd0  (from World.cpp)

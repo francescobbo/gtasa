@@ -191,6 +191,7 @@ typedef char CTaskComplexWanderCop_size_check[sizeof(CTaskComplexWanderCop) == 0
 class CTaskComplexBeCop : public CTaskComplexWanderCop { // vtable 0x8a3cec
 public:
     CTaskComplexBeCop(int moveState, unsigned char dir, CTask* sub); // 0x49f280 (sub: owned, field_28)
+    void* Ctor_49f280(int moveState, unsigned char dir, void* sub);  // 0x49f280, the constructor called as a member on raw memory (returns this)
     CTask* Clone();                                                  // 0x49f350
     int GetTaskType();
 };
@@ -654,6 +655,7 @@ class CTaskComplexDriveToPoint : public CTaskComplexCarDrive { // vtable 0x8b99f
 public:
     // fields (+0x24 target, +0x30 mode, +0x34 radius, +0x38 done) are reached through casts
     CTaskComplexDriveToPoint(CReferenced* veh, CVector* target, float speed, int mode, int a, float radius, int style); // 0x6606b0
+    void* Ctor_6606b0(void* veh, void* target, float speed, int mode, int a, float radius, int style); // 0x6606b0, the constructor called as a member on raw memory (returns this)
     CTask* Clone();                                                                                                     // 0x661b40
     ~CTaskComplexDriveToPoint() {}                                                                                      // 0x667a60 (deleting)
     int GetTaskType();
@@ -701,6 +703,7 @@ public:
 class CTaskComplexEnterCarAsDriverTimed : public CTaskComplex { // vtable 0x8b96f8
 public:
     CTaskComplexEnterCarAsDriverTimed(CReferenced* veh, int time); // 0x65e5f0 (0x24)
+    void Ctor_65e5f0(void* veh, int time); // 0x65e5f0, the constructor called as a member on raw memory
     void* ControlSubTask(void* p);                                 // 0x65e740
     void* CreateFirstSubTask(void* p);                             // 0x664460
     bool MakeAbortable(void* a, int b, void* c);                   // 0x65e6d0
@@ -1046,6 +1049,7 @@ class CTaskComplexFollowNodeRoute : public CTaskComplex { // vtable 0x8bb28c
 public:
     CTaskComplexFollowNodeRoute(int moveState, CVector* target, float r1, float r2, float r3, char a, int time, char b); // 0x698990
     ~CTaskComplexFollowNodeRoute();
+    void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool a); // 0x69bf60
     int GetTaskType();
     CTask* Clone();                                                                         // 0x69bb60
     void StopTimer(void* p);                                                                // 0x692d80
@@ -1123,6 +1127,7 @@ class CTaskComplexFollowPointRoute : public CTaskComplex { // vtable 0x8bb254
 public:
     CTaskComplexFollowPointRoute(int moveState, const void* points, int mode, float radius,
                                  float slowRadius, bool a, bool b, bool c); // 0x69bc90
+    void Ctor_69bc90(int moveState, const void* points, int mode, float radius, float slowRadius, bool a, bool b, bool c); // 0x69bc90, the constructor called as a member on raw memory
     void* ControlSubTask(void* p);                                          // 0x6987b0
     void* CreateFirstSubTask(void* p);                                      // 0x6980e0
     void* CreateNextSubTask(void* p);                                       // 0x69be20
@@ -1363,6 +1368,7 @@ public:
 class CTaskComplexGoToPointAndStandStill : public CTaskComplex { // vtable 0x8baf3c
 public:
     CTaskComplexGoToPointAndStandStill(int, int*, float, float, unsigned char, unsigned char); // 0x691820
+    void* Ctor_691820(int, int*, float, float, unsigned char, unsigned char); // 0x691820, the constructor called as a member on raw memory (returns this)
     ~CTaskComplexGoToPointAndStandStill() {}
     void SetTarget(CVector* p, float r, float r2, char force);                     // 0x46fdd0 (flag 4 of +0x24 unless unchanged)
     void Func_691970(class CTaskSimpleGoToPoint* t, void* ped, float r, float r2); // 0x691970 the go-to's move state by distance
@@ -1749,6 +1755,7 @@ class CTaskComplexLeaveAnyCar : public CTaskComplex { // vtable 0x8a21e4
 public:
     ~CTaskComplexLeaveAnyCar();
     CTaskComplexLeaveAnyCar(void* p, bool a, bool b);
+    void Ctor_422340(void* p, bool a, bool b); // 0x422340, the constructor called as a member on raw memory
     CTask* Clone();
     int GetTaskType();
     void* CreateNextSubTask(void* p);  // 0x65f4f0
@@ -2493,6 +2500,7 @@ public:
 class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex { // vtable 0x8bb154
 public:
     CTaskComplexTurnToFaceEntityOrCoord(CReferenced* e, float a, float b);  // 0x695120
+    void Ctor_695120(void* e, float a, float b); // 0x695120, the constructor called as a member on raw memory
     CTaskComplexTurnToFaceEntityOrCoord(CVector* target, float a, float b); // 0x6951a0
     ~CTaskComplexTurnToFaceEntityOrCoord();
     int GetTaskType();
@@ -2997,6 +3005,7 @@ public:
     int GetWanderType();                               // 0x493ec0
     void ScanForStuff(void* ped);                      // 0x69d0f0
     CTaskComplexWanderStandard(int a, char b, char c); // 0x493dd0
+    void Ctor_493dd0(int a, char b, char c); // 0x493dd0, the constructor called as a member on raw memory
     void Func_694980(unsigned t);                      // 0x694980 sets field_34 (min next scan time)
     ~CTaskComplexWanderStandard() {}                   // 0x493ed0 (deleting)
     CTimer field_28;                                   // +0x28 scan timer (start, length, set, reset; gta-reversed m_TaskTimer)
@@ -3010,6 +3019,7 @@ public:
     int GetWanderType();                               // 0x493ff0
     void ScanForStuff(void* ped);                      // 0x69a340
     CTaskComplexWanderCriminal(int a, char b, char c); // 0x493f00
+    void Ctor_493f00(int a, char b, char c); // 0x493f00, the constructor called as a member on raw memory
     ~CTaskComplexWanderCriminal() {}                   // 0x494000 (deleting)
     CTimer field_28;                                   // +0x28 scan timer (start, length, set, reset; gta-reversed m_TaskTimer)
     unsigned field_34;                                 // +0x34 min next scan time (m_MinNextScanTimeMs)

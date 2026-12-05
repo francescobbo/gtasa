@@ -1,6 +1,7 @@
 #include <math.h>
 #include "DraftArg.h"
 #include "PathNode.h"
+#include "DamageMgr.h"
 #include "VehCtor.h"
 #include "IdList.h"
 #include "Wanted.h"
@@ -938,9 +939,6 @@ char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp) {
 }
 
 bool HasCollisionLoaded(float* pos, int area); // 0x41baa0
-struct CVehicleWheelDamage_423 {
-    void Func_6f5490(int wheel, char status); // 0x6f5490
-};
 
 // 0x423650
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
@@ -958,9 +956,9 @@ void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
         if (!HasCollisionLoaded(&position->x, 0)) {
             vehicle->m_typeStatus = (vehicle->m_typeStatus & 7) | 0x60;
             if (subtype == 0) {
-                CVehicleWheelDamage_423* damage = (CVehicleWheelDamage_423*)(v + 0x5a0);
+                CDamageManager* damage = (CDamageManager*)(v + 0x5a0);
                 for (int i = 0; i < 4; ++i)
-                    damage->Func_6f5490(i, 0);
+                    damage->SetWheelStatus(i, 0);
             }
         }
     } else if (HasCollisionLoaded(&position->x, 0)) {
@@ -1280,6 +1278,8 @@ static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05)
 struct CNodeAddr_425 {
     unsigned short area, node;
 };
+// FindNodePairClosestToCoors (0x455dc0) stays here: with the CPathFind signature (floats, unsigned*) the
+// call sites change shape and FindSpawnPoint (0x425a60) stops matching.
 struct CPaths_425 {
     void FindNodePairClosestToCoors(CVector pos, CNodeAddr_425* a, CNodeAddr_425* b, char vehicles); // 0x455dc0
     CNodeAddr_425* FindNodeClosestToCoors(CNodeAddr_425* out, CVector pos, unsigned char type, float maxDist,
@@ -1654,22 +1654,15 @@ struct CPtrNode_426 {
     char* item;
     CPtrNode_426* next;
 };
-extern unsigned short gScanCode;       // 0xc100c0
-extern char gPlayers[2][0x190];        // 0xc100d0 (+0xd8: the vehicle)
-extern unsigned char gPlayerIndex_426; // 0xc100bc
-extern unsigned gTimeInMs_426;         // 0xc0fd74
-struct CVeh_426 {
-    CVector* GetPosition();            // 0x404b30
-    CVector* GetForward(CVector* out); // 0x41dbf0
-};
+extern unsigned short gScanCode;                                                   // 0xc100c0
+extern char gPlayers[2][0x190];                                                    // 0xc100d0 (+0xd8: the vehicle)
+extern unsigned char gPlayerIndex_426;                                             // 0xc100bc
+extern unsigned gTimeInMs_426;                                                     // 0xc0fd74
 char* FindPlayerVehicle_560da0(int player, bool b);                                // 0x560da0
 char* FindPlayerPed(int player);                                                   // 0x560ee0
 float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x4114d0
 float DotProduct_426(const CVector* a, const CVector* b);                          // 0x410150
-struct CDriver_426 {
-    bool IsPlayer(); // 0x5fb9a0
-};
-extern CBaseModelInfo* gModelInfos_426[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos_426[];                                          // 0xb12818
 
 // a car slows for the peds of one sector list in the box (x1, y1)-(x2, y2) in its way (same height,
 // within its width), sets the speed cap and the brake / horn temp action, and warns peds it may run over
@@ -1690,7 +1683,7 @@ void SlowCarDownForPeds(CPtrNode_426** list, char* veh, float x1, float y1, floa
     else
         warn = (veh[0x36] & 0xf8) == 0x18;
     float length = *(float*)((*(char**)&gModelInfos_426[*(short*)(veh + 0x22)]->m_pColModel) + 0x10);
-    CVeh_426* v = (CVeh_426*)veh;
+    CVehicle* v = (CVehicle*)veh;
     for (CPtrNode_426* n = *list; n;) {
         char* ped = n->item;
         n = n->next;
@@ -1773,7 +1766,7 @@ void SlowCarDownForPeds(CPtrNode_426** list, char* veh, float x1, float y1, floa
             continue;
         CEventPotentialGetRunOver ev((CVehicle*)veh);
         ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
-        if (*(char**)(veh + 0x460) && ((CDriver_426*)*(char**)(veh + 0x460))->IsPlayer())
+        if (*(char**)(veh + 0x460) && ((CPed*)*(char**)(veh + 0x460))->IsPlayer())
             ((CPedIntel*)*(char**)(ped + 0x47c))->Func_422240(2);
     }
 }

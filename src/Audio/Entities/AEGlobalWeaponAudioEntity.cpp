@@ -56,9 +56,6 @@ void CAEGlobalWeaponAudioEntity::PickAmbientGunFire(int* count, int* type, int* 
 }
 
 // ---- the global weapon entity's ambience (audio bring-up): distant gunfire, the gate and the plane
-struct CAESoundStop_4e9 {
-    void Func_4fafa0(); // 0x4fafa0
-};
 float RandomFloat(float lo, float hi);                     // 0x41cc40 (random float)
 int RandomRange(int lo, int hi);                           // 0x407320 (random int)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
@@ -226,7 +223,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
         case 2:
             if (gTimes_91e778[3] + gLastTime_bf09cc < gAudioTimeMs) {
                 if (gGateSound)
-                    ((CAESoundStop_4e9*)gGateSound)->Func_4fafa0();
+                    ((CAESound*)gGateSound)->StopSound();
                 gState_bf098c = 3;
                 break;
             }
@@ -245,7 +242,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
         case 4:
             if (gTimes_91e778[3] + gLastTime_bf09cc < gAudioTimeMs) {
                 if (gGateSound)
-                    ((CAESoundStop_4e9*)gGateSound)->Func_4fafa0();
+                    ((CAESound*)gGateSound)->StopSound();
                 gState_bf098c = 0;
                 break;
             }
@@ -258,7 +255,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 break;
             for (int i = 0; i < 3; i++)
                 if (gPlaneSounds[i])
-                    ((CAESoundStop_4e9*)gPlaneSounds[i])->Func_4fafa0();
+                    ((CAESound*)gPlaneSounds[i])->StopSound();
             gState_bf098c = 0;
             break;
     }

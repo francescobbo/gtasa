@@ -4,6 +4,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include <stdio.h>
 #include "Intel.h"
+#include "PedIntelligence.h"
 #include "Cam.h"
 #include "IdleCam.h"
 #include "Veh.h"
@@ -32,20 +33,20 @@
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 #define DOBJ(p) ((CDraftObj_516ff4*)(intptr_t)(p))                                            // the object (ecx) of a thiscall to another class's member, by address
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-extern char gMouseNew; // 0xc007a4
-extern char g_c007a5;  // 0xc007a5
-extern char g_c007a6;  // 0xc007a6
-extern char g_c007a7;  // 0xc007a7
-extern char g_c007a8;  // 0xc007a8
-extern char g_c007a9;  // 0xc007a9
-extern char g_c007aa;  // 0xc007aa
-extern char g_ccef34;  // 0xccef34
-extern char g_ccef35;  // 0xccef35
-extern char g_ccef36;  // 0xccef36
-extern char g_914117;  // 0x914117
-extern char g_91411c;  // 0x91411c
-extern char g_91411e;  // 0x91411e
-extern CText g_949960;        // 0x949960
+extern char gMouseNew;         // 0xc007a4
+extern char g_c007a5;          // 0xc007a5
+extern char g_c007a6;          // 0xc007a6
+extern char g_c007a7;          // 0xc007a7
+extern char g_c007a8;          // 0xc007a8
+extern char g_c007a9;          // 0xc007a9
+extern char g_c007aa;          // 0xc007aa
+extern char g_ccef34;          // 0xccef34
+extern char g_ccef35;          // 0xccef35
+extern char g_ccef36;          // 0xccef36
+extern char g_914117;          // 0x914117
+extern char g_91411c;          // 0x91411c
+extern char g_91411e;          // 0x91411e
+extern CText g_949960;         // 0x949960
 extern int g_9146a8;           // 0x9146a8
 extern unsigned char g_bfd4bd; // 0xbfd4bd
 extern char g_bfd4be;          // 0xbfd4be
@@ -66,10 +67,6 @@ extern int g_c0fd74;           // 0xc0fd74
 
 // The original calls these two across a unit boundary: through a separate declaration of the same address the
 // compiler cannot see their bodies, which are defined in this unit (docs/matching-patterns.md, same-TU callee).
-struct CCameraCall_516ff4 {
-    int Func_517500();                       // 0x517500
-    void Func_518640(void* pos, void* zero); // 0x518640
-};
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 CPad* GetPad(int i); // 0x550530
@@ -246,14 +243,8 @@ void CCamera::Func_5171e0() {
 #define CF(o) (*(float*)((char*)this + (o)))
 extern float gTimeStep;            // 0xc0fd50: frame time step (50 = 1 s)
 extern unsigned char g_ccef37_517; // 0xccef37: fade alpha
-struct CAudio_517e30 {
-    char Func_512dd0();                         // 0x512dd0
-    void SetMusicFaderScalingFactor(float v);   // 0x512ee0
-    void SetEffectsFaderScalingFactor(float v); // 0x512f00
-};
-extern CAudio_517e30 gAudio_93c998_517; // 0x93c998
-extern int g_ca3db0_517;                // 0xca3db0 screen width
-extern int gScreenH;                    // 0xca3db4 screen height
+extern int g_ca3db0_517;           // 0xca3db0 screen width
+extern int gScreenH;               // 0xca3db4 screen height
 // left 0, right the width; with the widescreen borders (+0x3d, size +0x144 in percent) bottom / top
 // move in by half the height scaled, less 22 / 14 448ths of the height; else 0 / the height
 // 0x517220
@@ -295,6 +286,36 @@ void CCamera::Fade(float time, short dir) {
     (*(int*)&this->pad_b24[288]) = g_c0fd74;
 }
 
+struct CAudio_517e30 {
+    char Func_512dd0();                         // 0x512dd0
+    void SetMusicFaderScalingFactor(float v);   // 0x512ee0
+    void SetEffectsFaderScalingFactor(float v); // 0x512f00
+};
+extern CAudio_517e30 gAudio_93c998_517; // 0x93c998
+class CGlobalBulkCall_516850 {
+public:
+    void Call(int); // 0x516850
+};
+class CGlobalBulkCall_5247d0 {
+public:
+    unsigned short Call(int); // 0x5247d0
+};
+class CTypedBulkCall_516700 {
+public:
+    void Call(char); // 0x516700
+};
+class CNextBulkCall_518900 {
+public:
+    void Call(short); // 0x518900
+};
+class CNextBulkCall_517620 {
+public:
+    bool Call(int, void*); // 0x517620
+};
+class CNextBulkCall_70b040 {
+public:
+    int Call(); // 0x70b040
+};
 struct CCamera_517s {
     static void __stdcall Func_517a80(CVector v, float w, CMatrix* a, CMatrix* b); // 0x517a80 (a 16-byte value, then two matrices)
     void Func_517c50(bool on, CVector v, float w, CMatrix* m);
@@ -2055,6 +2076,12 @@ extern float g_93f450_523;       // 0x93f450
 extern float g_bfc0a0;           // 0xbfc0a0
 extern unsigned char gActiveCam; // 0xbfc4a1: the camera's active sub-camera (0xbfc448 + 0x59)
 extern char g_bfc5bc_523[];      // 0xbfc5bc: the camera's sub-cameras (0xbfc448 + 0x174, 0x238 each)
+// Kept for its two methods: called through CCamera* (the real class) these calls change the code of
+// 0x530790 and 0x536010, so they stay on this view until that is solved. Owner: CCamera.
+struct CCameraCall_516ff4 {
+    int Func_517500();                       // 0x517500
+    void Func_518640(void* pos, void* zero); // 0x518640
+};
 struct CCamera_523 {
     __declspec(noinline) float Func_523a00(); // 0x523a00
     void Func_523a30(char* veh, char* ped, CVector* a, CVector* b);
@@ -2237,12 +2264,6 @@ CCamera::CCamera() {
     Func_519b00();
 }
 
-struct CColSphere_527 {
-    void Set_41aa80(float r, const CVector& c, unsigned char material, unsigned char flag, unsigned char light); // 0x41aa80
-    CVector center;
-    float radius;
-    unsigned char material, flag, light, pad;
-};
 bool SphereCastVsWorld(const float* from, const float* to, float* frac, float a); // 0x4199c0 (placeholder name)
 // a sphere of radius r moved from b to a: on a hit (0x4199c0), out = the point at the fraction it
 // returns; else out = a, fraction 1
@@ -2259,6 +2280,12 @@ static CVector Add_527c60(const CVector& a, const CVector& b) {
     CVector r = {a.x + b.x, a.y + b.y, a.z + b.z};
     return r;
 }
+struct CColSphere_527 {
+    void Set_41aa80(float r, const CVector& c, unsigned char material, unsigned char flag, unsigned char light); // 0x41aa80
+    CVector center;
+    float radius;
+    unsigned char material, flag, light, pad;
+};
 // 0x527c60
 bool CCamera::Func_527c60(CVector* a, CVector* b, CVector* out, float r, float p, float* frac) {
     if (a->x == b->x && a->y == b->y && a->z == b->z)
@@ -2505,42 +2532,33 @@ bool CCamera_52d::Func_52d7c0(CVector* a, CVector* b) {
     return hit;
 }
 
-struct CClass93f2d0_530 {
-    bool Func_5306d0();
-    void Func_5167b0();          // 0x5167b0
-    void Func_516700(bool a);    // 0x516700
-    void Func_516850(char* ped); // 0x516850
-    void Func_52aa20();          // 0x52aa20
-    char b[0x100];
-};
-extern CClass93f2d0_530 gObj_93f2d0_530; // 0x93f2d0
-char* FindPlayerPed_530(int player);     // 0x560ee0
-extern unsigned g_c0fd74_530;            // 0xc0fd74 (ms)
-extern unsigned g_c0fd40_530;            // 0xc0fd40 frame counter
-extern unsigned char g_c97fb4;           // 0xc97fb4
-extern unsigned g_bfc07c;                // 0xbfc07c
-extern unsigned char gActiveCam;         // 0xbfc4a1: the camera's active sub-camera (0xbfc448 + 0x59)
-extern char g_bfc5bc_530[];              // 0xbfc5bc: the camera's sub-cameras (0xbfc448 + 0x174, 0x238 each)
+char* FindPlayerPed_530(int player); // 0x560ee0
+extern unsigned g_c0fd74_530;        // 0xc0fd74 (ms)
+extern unsigned g_c0fd40_530;        // 0xc0fd40 frame counter
+extern unsigned char g_c97fb4;       // 0xc97fb4
+extern unsigned g_bfc07c;            // 0xbfc07c
+extern unsigned char gActiveCam;     // 0xbfc4a1: the camera's active sub-camera (0xbfc448 + 0x59)
+extern char g_bfc5bc_530[];          // 0xbfc5bc: the camera's sub-cameras (0xbfc448 + 0x174, 0x238 each)
 // while +0x28 < +0x94: points +0x98 at the active sub-camera; unless it ran last frame (+0x30),
 // resets (0x516700), stamps +0x2c with the time and restarts with the player (0x516850);
 // true if it ran
 // 0x5306d0
-bool CClass93f2d0_530::Func_5306d0() {
+bool CIdleCam::Func_5306d0() {
     char* this_ = (char*)this;
     Func_5167b0();
-    if ((float)(*(int*)&this->b[148]) > (*(float*)&this->b[40])) {
+    if ((float)(*(int*)&this_[148]) > (*(float*)&this_[40])) {
         float now = (float)g_c0fd74_530;
-        (*(int*)&this->b[152]) = (intptr_t)(g_bfc5bc_530 + gActiveCam * 0x238);
-        if ((unsigned)(*(int*)&this->b[48]) < g_c0fd40_530 - 1) {
+        (*(int*)&this_[152]) = (intptr_t)(g_bfc5bc_530 + gActiveCam * 0x238);
+        if ((unsigned)(*(int*)&this_[48]) < g_c0fd40_530 - 1) {
             g_c97fb4 |= 1;
             Func_516700(false);
-            (*(float*)&this->b[44]) = now;
-            Func_516850(FindPlayerPed_530(-1));
-            (*(unsigned char*)&this->b[120]) = 1;
+            (*(float*)&this_[44]) = now;
+            Func_516850((CEntity*)FindPlayerPed_530(-1));
+            (*(unsigned char*)&this_[120]) = 1;
         }
-        (*(int*)&this->b[48]) = g_c0fd40_530;
+        (*(int*)&this_[48]) = g_c0fd40_530;
         Func_52aa20();
-        g_bfc07c = (*(int*)&this->b[48]);
+        g_bfc07c = (*(int*)&this_[48]);
         return true;
     }
     return false;
@@ -3074,7 +3092,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
     src->z = Func_516610(src->z, 4);
     Func_516290();
     if (!inside && g_bfc4f8_530 != 1 && (((char*)ped)[0x46c] & 1) && !Func_444000() && !g_bfd0fd_530 && !g_bfd134_530 && !g_bfd0d4_530 && pspeed->MagnitudeSqr() <= 9.999999747378752e-05) {
-        gObj_93f2d0_530.Func_5306d0();
+        gObj_93f2d0.Func_5306d0();
         (*(unsigned char*)&this->b[10]) = 0;
         return;
     }
@@ -3111,10 +3129,6 @@ float GetATanOfXY(float x, float y);                      // 0x54cbd0
 char* GetPad_534(int i);                                  // 0x550530
 void Func_775fd0_534(int a);                              // 0x775fd0
 CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
-struct CPedIntel_534 {
-    CTask* Func_61d520(); // 0x61d520
-    CTask* Func_61d2d0(); // 0x61d2d0
-};
 // the CCam mode functions (target, heading, +0xd4, speed[, flag])
 extern unsigned char gCameraBytes_534[]; // 0xbfc448, the camera (bytes: +0x59 active sub-camera, +0x174 the sub-cameras)
 #define CAM_534(o) (*(unsigned char*)(gCameraBytes_534 + (o)))
@@ -3711,8 +3725,8 @@ void CCam::Func_534e40() {
         } else {
             if (e == FindPlayerPed_534(-1)) {
                 CVector pos = *Pos_534(FindPlayerPed_534(-1));
-                if ((*(CPedIntel_534**)(FindPlayerPed_534(-1) + 0x47c))->Func_61d520()) {
-                    CPedIntel_534* in = *(CPedIntel_534**)(FindPlayerPed_534(-1) + 0x47c);
+                if ((*(CPedIntelligence**)(FindPlayerPed_534(-1) + 0x47c))->Func_61d520()) {
+                    CPedIntelligence* in = *(CPedIntelligence**)(FindPlayerPed_534(-1) + 0x47c);
                     ((CTaskSimpleClimb*)in->Func_61d520())->Func_6a5aa0(FindPlayerPed_534(-1), &pos);
                 }
                 float* sm = g_93f36c_534;
@@ -3727,7 +3741,7 @@ void CCam::Func_534e40() {
                     vel[0] = 0.0f;
                     vel[1] = 0.0f;
                     vel[2] = 0.0f;
-                } else if ((*(CPedIntel_534**)(FindPlayerPed_534(-1) + 0x47c))->Func_61d2d0() && (*(short*)&this->pad_5[7]) == 0x35) {
+                } else if ((*(CPedIntelligence**)(FindPlayerPed_534(-1) + 0x47c))->Func_61d2d0() && (*(short*)&this->pad_5[7]) == 0x35) {
                     float k = (float)pow(g_93ea2c_534, gTimeStep);
                     float km = 1.0f - k;
                     target.x = sm[0] * k + pos.x * km;
@@ -7953,14 +7967,6 @@ void CBulkIndexedView_516ff4::Func_53d7b0(int unused0) {
     } while (i < 0x11);
 }
 
-class CTypedBulkCall_516700 {
-public:
-    void Call(char); // 0x516700
-};
-class CTypedBulkCall_53b3d0 {
-public:
-    void Call(); // 0x53b3d0
-};
 class CTypedBulkCall_53d8d0 {
 public:
     void Call(int); // 0x53d8d0
@@ -8139,14 +8145,6 @@ void CMoreBulkView_516ff4::Func_51a9c0() {
     return;
 }
 
-class CGlobalBulkCall_516850 {
-public:
-    void Call(int); // 0x516850
-};
-class CGlobalBulkCall_5247d0 {
-public:
-    unsigned short Call(int); // 0x5247d0
-};
 class CGlobalBulkCall_61eca0 {
 public:
     int* Call(); // 0x61eca0
@@ -8296,14 +8294,6 @@ LAB_005249ad:
     return;
 }
 
-class CNextBulkCall_517620 {
-public:
-    bool Call(int, void*); // 0x517620
-};
-class CNextBulkCall_518900 {
-public:
-    void Call(short); // 0x518900
-};
 class CNextBulkCall_53e3c0 {
 public:
     void Call(int, int); // 0x53e3c0
@@ -8311,10 +8301,6 @@ public:
 class CNextBulkCall_61d440 {
 public:
     int* Call(char); // 0x61d440
-};
-class CNextBulkCall_70b040 {
-public:
-    int Call(); // 0x70b040
 };
 extern double gNextDraft_8a2558;        // 0x8a2558
 extern float gNextDraft_8adafc;         // 0x8adafc

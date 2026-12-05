@@ -13,6 +13,7 @@ public:
     int Func_6f5550(int door);                   // 0x6f5550 door ids 8..11, else 4
     void Func_6f55a0(int state);                 // 0x6f55a0 m_nEngineStatus, capped at 250
     bool Func_6f5750(unsigned char wheel);       // 0x6f5750 wheel status + 1 unless it is 2
+    unsigned int Func_6f57d0(void* vehicle, int component, float damage, float mult); // 0x6f57d0 (defined as CBranchBulkView_6f3e47::Func_6f57d0; ecx = this)
     int GetWheelStatus(int wheel);               // 0x6f54b0, zero-extends the byte at +5+wheel
     void Func_6f54c0(int door, char status);     // 0x6f54c0 sets m_aDoorsStatus[door] (door <= 5 only)
     int Func_6f55c0();                           // 0x6f55c0 engine state (m_nEngineStatus)

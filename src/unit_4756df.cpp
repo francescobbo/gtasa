@@ -27,6 +27,14 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include <math.h>
 #include "BaseModelInfo.h"
+#include "Brains.h"
+#include "Camera.h"
+#include "InteriorMgr.h"
+#include "events/EventClasses.h"
+#include "TaskManager.h"
+#include "Text.h"
+#include "PedIntelligence.h"
+#include <new>
 class SUnk_abc170;
 extern short g_abb8e8;     // 0xabb8e8
 extern char gSwitchFlag;   // 0xabb8ea
@@ -88,6 +96,7 @@ public:
 extern SUnk_abc170 g_abc170[]; // 0xabc170
 
 // the script-attached models at 0xabff18 (75 entries of 0xc: model +0, a +4, brain id +8 short; id 0 = free)
+// kept: the four lint owners (CScrObj_abff18, CScriptModels_b3, CScrThings_49a, CScripts_5ca) are per-unit copies; real class unknown
 struct CScriptModelList_475 {
     struct Entry {
         int model; // +0x0
@@ -104,6 +113,7 @@ struct CScriptModelList_475 {
 typedef char CScriptModelList_475_Entry_size_check[sizeof(CScriptModelList_475::Entry) == 0xc || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x46 records of 0x14 (type byte +2, model +0xc, chance in percent +0xe); class unknown
+// kept: CheckBrains runs on the 0xb08648 records and calls StartBrain on the same object (CBrains vs CScriptsForBrains_472)
 struct CScriptBrains_475 {
     void StartBrain(unsigned char index, char* entity, char type, char check); // 0x4724f0
     void CheckBrains(char* entity, char type, int unused);                     // 0x4756e0
@@ -456,10 +466,9 @@ short CStreamedScripts::Find(short id) {
 }
 
 // the streamed scripts (0xabf4d0, 0x20 each: code +0, users +4, size +0x1c)
+// kept: 0x476090 returns CRunningScript*; the header's CStreamedScripts declares char*, which unit_46f3a0.cpp uses
 struct CStreamedScripts_476 {
-    bool LoadStreamedScript(void* stream, int index);  // 0x476040
     CRunningScript* StartNewStreamedScript(int index); // 0x476090
-    void Remove(int index);                            // 0x4760e0
 };
 bool FindChunk(void* stream, const char* name);      // 0x46a070
 void* operator_new(unsigned size);                   // 0x852ef2
@@ -467,7 +476,7 @@ int RwStreamRead(void* stream, void* buf, int size); // 0x8211e0
 CRunningScript* StartNewScript(char* ip);            // 0x469cb0
 void Func_40a130_476(int model);                     // 0x40a130
 // 0x476040
-bool CStreamedScripts_476::LoadStreamedScript(void* stream, int index) {
+bool CStreamedScripts::LoadStreamedScript(void* stream, int index) {
     if (!FindChunk(stream, "UnKown"))
         return false;
     void* code = operator_new(*(int*)((char*)this + index * 0x20 + 0x1c));
@@ -564,12 +573,8 @@ void SetObjectLod_476250(int a, int b) {
     WorldAdd_4762(eb);
 }
 
-extern int gScriptParams[32]; // 0xabb610
-struct CBrains_4762 {
-    void Add(short id, short a, short b, char c, char d, float t); // 0x46f9a0
-    void AddNamed(short id, const char* name, char c);             // 0x46fa20
-};
-extern CBrains_4762 gBrains;                 // 0xb08648
+extern int gScriptParams[32];                // 0xabb610
+extern CBrains gBrains;                      // 0xb08648
 extern CStreamedScripts gStreamedScripts;    // 0xabf4d0
 extern int g_c3099c;                         // 0xc3099c
 extern char gPlayers[2][0x190];              // 0xc100d0
@@ -589,9 +594,11 @@ extern unsigned char gClockMonth;            // 0xbfd4c9
 extern unsigned char gClockDay;              // 0xbfd4c8
 char* GetPad(int i);                         // 0x550530
 void* TaskNew_859(unsigned size);            // 0x639c00
+// kept: CTaskComplexWalkAlongsidePed takes CReferenced*; this call passes char* (the copy's view)
 struct CTaskWalkAlongside_859 {
     void Ctor(char* ped, float r); // 0x6af6d0 CTaskComplexWalkAlongsidePed
 };
+// kept: CTaskComplexFollowPedFootsteps takes an int (0x6c3560); this call passes a pointer
 struct CTaskFollowFootsteps_850 {
     void Ctor(char* ped); // 0x6c3560 CTaskComplexFollowPedFootsteps
 };
@@ -606,66 +613,42 @@ static char* ObjAtHandle_836(int h) {
 }
 void Func_578940(char a0); // 0x578940
 // commands 2100-2199; written lazily: a command not written yet stops at its original case label
-extern unsigned char gActiveCam; // 0xbfc4a1
-extern char gCams_bfc5bc[];      // 0xbfc5bc the camera's cams (0x238 each)
-struct CCam_4762 {
-    void Func_5192e0(float a0, float a1); // 0x5192e0
-};
-struct CInteriorMgr_4762 {
-    void Func_5adfe0(char a0); // 0x5adfe0
-    bool Func_5ae1f0(int id);  // 0x5ae1f0
-};
-extern CInteriorMgr_4762 gInteriorMgr_c3c788;                                                                  // 0xc3c788
+extern unsigned char gActiveCam;                                                                               // 0xbfc4a1
+extern char gCams_bfc5bc[];                                                                                    // 0xbfc5bc the camera's cams (0x238 each)
+extern CInteriorMgr gInteriorMgr_c3c788;                                                                       // 0xc3c788
 char* FindSmallestZone(float* pos, char skipFlagged);                                                          // 0x585d70
 int Func_431b00(int modelIndex, float x, float y, float z);                                                    // 0x431b00
 void StartPlaybackRecordedCar(char* veh, int path, int a, int b);                                              // 0x45ef80
 int FindNearestEntryExit_864(const float* pos, float r, int area);                                             // 0x441ff0
 int Func_4419a0(int a0);                                                                                       // 0x4419a0
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
-struct CEventScriptCommand_4762 {                                                                              // on the stack
-    CEventScriptCommand_4762(int a, void* task, bool b);                                                       // 0x4b82d0
-    ~CEventScriptCommand_4762();                                                                               // 0x4b8320
-    char pad[0x18];
-};
-struct CTaskDie_4762 {
-    void* Ctor(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310 CTaskComplexDie ctor
-};
-extern float g_8a24b8_4762; // 0x8a24b8
-struct CEventGlobalGroup_4762 {
-    float Func_4b3030(void* entity, CVector* pos); // 0x4b3030
-};
-CEventGlobalGroup_4762* GetEventGlobalGroup(); // 0x4b31c0
-struct CSequence_4762 {
-    bool AddTask(CTask* t); // 0x6550a0
-};
-extern char gSequences_ca5108_4762[][0x40];                                          // 0xca5108
-extern float g_abbe1c_4762;                                                          // 0xabbe1c
-extern float g_abbe18_4762;                                                          // 0xabbe18
-void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine); // 0x72a1f0
-void Func_449450(char param_1);                                                      // 0x449450
-int Func_446930();                                                                   // 0x446930
-extern char gPedGroups_c96788[][0x2d4];                                              // 0xc96788 (+0x2c4: what command 0x87d sets)
-extern double g_8a1fa8;                                                              // 0x8a1fa8 pi
-extern double g_8a2b68;                                                              // 0x8a2b68 180
-extern float gFlt_8a1efc;                                                            // 0x8a1efc
-extern double gCastDraft_8a1dd0;                                                     // 0x8a1dd0
-extern double gBranchDraft_8a1ee0;                                                   // 0x8a1ee0
-extern double g_8a2528;                                                              // 0x8a2528
-int Call_5a0b70_d(int, int, unsigned int, int, const char*);                         // 0x5a0b70
-void Call_5a0ea0_d(int, int);                                                        // 0x5a0ea0
-int Func_59f940(int handle);                                                         // 0x59f940 blip index of a handle, -1 when stale
-void Func_4367a0(char* veh, float x, float y, float z, int a5, int a6);              // 0x4367a0
-float FindGroundZFor2DCoord(float x, float y);                                       // 0x5829f0
-extern char g_abc4f8[];                                                              // 0xabc4f8 (28-byte records, indexed backwards)
+extern float g_8a24b8_4762;                                                                                    // 0x8a24b8
+CEventGroup* GetEventGlobalGroup();                                                                            // 0x4b31c0
+extern char gSequences_ca5108_4762[][0x40];                                                                    // 0xca5108
+extern float g_abbe1c_4762;                                                                                    // 0xabbe1c
+extern float g_abbe18_4762;                                                                                    // 0xabbe18
+void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
+void Func_449450(char param_1);                                                                                // 0x449450
+int Func_446930();                                                                                             // 0x446930
+extern char gPedGroups_c96788[][0x2d4];                                                                        // 0xc96788 (+0x2c4: what command 0x87d sets)
+extern double g_8a1fa8;                                                                                        // 0x8a1fa8 pi
+extern double g_8a2b68;                                                                                        // 0x8a2b68 180
+extern float gFlt_8a1efc;                                                                                      // 0x8a1efc
+extern double gCastDraft_8a1dd0;                                                                               // 0x8a1dd0
+extern double gBranchDraft_8a1ee0;                                                                             // 0x8a1ee0
+extern double g_8a2528;                                                                                        // 0x8a2528
+int Call_5a0b70_d(int, int, unsigned int, int, const char*);                                                   // 0x5a0b70
+void Call_5a0ea0_d(int, int);                                                                                  // 0x5a0ea0
+int Func_59f940(int handle);                                                                                   // 0x59f940 blip index of a handle, -1 when stale
+void Func_4367a0(char* veh, float x, float y, float z, int a5, int a6);                                        // 0x4367a0
+float FindGroundZFor2DCoord(float x, float y);                                                                 // 0x5829f0
+extern char g_abc4f8[];                                                                                        // 0xabc4f8 (28-byte records, indexed backwards)
 void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
 struct COnscreenCmds_4762 {
     void Func_450770(int var, int value); // 0x450770
 };
 extern COnscreenCmds_4762 g_c0fd80_4762; // 0xc0fd80
-struct CVehicle_4762 {
-    char Func_554450(char* other); // 0x554450
-};
 // 0x4762c0
 char CRunningScript::ProcessCommands2100To2199(int command) {
     static const unsigned kCases_4762c0[100] = {
@@ -929,12 +912,12 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CollectParameters(2);
             CVehicle* v = (CVehicle*)(gVehPoolM_477->AtHandle(gScriptParams[0]));
             char* o = ObjAtHandle_836(gScriptParams[1]);
-            UpdateCompareFlag(v && ((CVehicle_4762*)v)->Func_554450(o));
+            UpdateCompareFlag(v && ((CVehicle*)v)->Func_554450(o));
             return 0;
         }
         case 0x834: // the active cam: Func_5192e0(param 0, param 1) (floats)
             CollectParameters(2);
-            ((CCam_4762*)(gCams_bfc5bc + gActiveCam * 0x238))->Func_5192e0(*(float*)&gScriptParams[0], *(float*)&gScriptParams[1]);
+            ((CCamera*)(gCams_bfc5bc + gActiveCam * 0x238))->Func_5192e0(*(float*)&gScriptParams[0], *(float*)&gScriptParams[1]);
             return 0;
         case 0x83f: { // vehicle (handle) matrix word +0x28 -> param
             CollectParameters(1);
@@ -988,8 +971,8 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
                 return 0;
             ped->field_540 = 0.0f;
             void* m = TaskNew_859(0x28);
-            void* t = m ? ((CTaskDie_4762*)m)->Ctor(0, 0, 0xf, g_8a24b8_4762, 0.0f, 0, 0, 0, 0) : 0;
-            CEventScriptCommand_4762 ev(3, t, false);
+            void* t = m ? (void*)::new (m) CTaskComplexDie(0, 0, 0xf, g_8a24b8_4762, 0.0f, 0, 0, 0, 0) : 0;
+            CEventScriptCommand ev(3, (CTask*)t, false);
             ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add((CEvent*)(&ev), false);
             return 0;
         }
@@ -1039,7 +1022,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CollectParameters(2);
             if (gScriptParams[0] == -1) {
                 CTaskSimpleSetKindaStayInSamePlace* t = new CTaskSimpleSetKindaStayInSamePlace(gScriptParams[1] != 0);
-                ((CSequence_4762*)gSequences_ca5108_4762[gOpenSequence])->AddTask(t);
+                ((CTaskComplexSequence*)gSequences_ca5108_4762[gOpenSequence])->AddTask(t);
                 return 0;
             }
             CPed* ped = (CPed*)(gPedPoolM_477->AtHandle(gScriptParams[0]));
@@ -1330,7 +1313,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             gScriptParams[0] = (short)gStreamedScripts.Find((short)gScriptParams[0]);
             char name[8];
             ReadTextLabel(name, 8);
-            gBrains.AddNamed((short)gScriptParams[0], name, 5);
+            gBrains.AddNewStreamedScriptBrainForCodeUse((short)gScriptParams[0], name, 5);
             return 0;
         }
     }
@@ -1365,15 +1348,7 @@ struct CPoolL_478 {
 extern CVehPool* gVehPoolL_478;     // 0xc018ac
 extern CPoolL_478* gVehPoolRaw_478; // 0xc018ac
 extern CPedPool* gPedPoolL_478;     // 0xc018a8
-struct CObjectL_478 {
-    CVector* Get2dEffectPosById(CVector* out, int i); // 0x542c80 (an object's i-th 2d effect position)
-};
-struct CTaskMgrL_478 {
-    char* FindTaskByType(int type); // 0x6ad8f0
-};
-struct CVehicleL_478 {
-    char Func_719630(); // 0x719630
-};
+// kept: CRGBA (RGBA.h) declares no constructor; Set is the colour temporary's ctor (0x72f340)
 struct CRGBAL_478 {
     CRGBAL_478* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
     unsigned char c[4];
@@ -1396,6 +1371,7 @@ float FindGroundZFor2DCoord(float x, float y);                               // 
 void MarkPlaybackArea(CVector pos, float r, char* e, int a);                 // 0x706960
 void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e);             // 0x48bfe0
 extern float gTimeStep;                                                      // 0xc0fd50
+// kept: the object is the group with the membership view at +8 (CountFollowers is CPedGroupMembership's)
 struct CGroupMembers_7f6 {
     void* GetLeader(); // 0x6120b0
     int Func_6121a0(); // 0x6121a0 the follower count
@@ -1403,8 +1379,9 @@ struct CGroupMembers_7f6 {
 extern char gPedGroups_c96788[][0x2d4];                               // 0xc96788 (group + 8)
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
 void* TaskNew_829(unsigned size);                                     // 0x639c00
+// kept: the call form matches; a placement new (ctor call) adds a null check and changes 0x477b70
 struct CTaskRunAnimLoop_829 {
-    void Ctor(const char* anim, const char* block, int flags, float blend, float f); // 0x651c70
+    void Ctor(const char* anim, const char* block, int flags, float blend, float f); // 0x651c70 (CTaskSimpleDie ctor)
 };
 static int VehHandle_478(char* v) {
     int i = (int)(v - gVehPoolRaw_478->objects) / 0xa18;
@@ -1425,34 +1402,23 @@ struct CPhys_s0 {
 struct CObjPoolGet_s0 {
     char* GetAt(int i); // 0x404920
 };
-struct CIntel_s0 {
-    char* GetTaskSwim(); // 0x61d410
-};
-struct CVehKind_s0 {
-    int Func_70b040(); // 0x70b040
-};
+// kept: CTaskSimpleSwim takes int* (0x6b5690); this call passes float*
 struct CTaskSimpleSwim_s0 {
     void Ctor(float* pos, int a); // 0x6b5690 (CTaskSimpleSwim)
 };
+// kept: a placement new (ctor call) changes 0x477b70 (its null check); the same as CTaskRunAnimLoop_829
 struct CTaskDrivePointRoute_s0 {
     void Ctor(int veh, int route, float a, int b, int c, float d, int e); // 0x667c00 (CTaskComplexDrivePointRoute)
 };
 extern char gRoute_ca64a0_s0[];       // 0xca64a0
 extern int gSomeTable_abba04_s0[][2]; // 0xabba04
-struct CTextBank_s0 {
-    void Func_6cda20(const char* key); // 0x6cda20
-};
-extern CTextBank_s0 gText_949960_s0; // 0x949960
+extern CText gText_949960_s0;         // 0x949960
 // ---- commands 2047..2099 (part 2) ----
 extern unsigned short gModel; // 0x93fff8
 extern char g_bfc48d_2k2;     // 0xbfc48d
 extern int g_bfc4fc_2k2;      // 0xbfc4fc
 extern int g_bffbb0_2k2;      // 0xbffbb0
 extern float g_9408b8_2k2[6]; // 0x9408b8 (3 floats), 0x9408c4 (3 floats)
-struct CVeh_2k2 {
-    void Func_71d740(int model); // 0x71d740
-    void Func_719ba0(int model); // 0x719ba0
-};
 struct CPaths_2k2 {
     CVector* Func_455060(CVector* out, float x0, float x1, float y0, float y1, float z0, float z1); // 0x455060 (sorted box)
 };
@@ -1570,7 +1536,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
     switch (command) {
         case 0x7ff: { // vehicle (handle): param 1 set -> 0x71d740 else 0x719ba0, with the model at 0x93fff8
             CollectParameters(2);
-            CVeh_2k2* v = (CVeh_2k2*)gVehPoolL_478->AtHandle(gScriptParams[0]);
+            CVehicle* v = (CVehicle*)gVehPoolL_478->AtHandle(gScriptParams[0]);
             if (gScriptParams[1])
                 v->Func_71d740(gModel);
             else
@@ -1813,9 +1779,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             if (handle != -1) {
                 CPed* ped = (CPed*)(gPedPoolL_478->AtHandle(handle));
                 if ((char*)ped) {
-                    CIntel_s0* intel = (*(CIntel_s0**)&ped->m_intelligence);
+                    CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
                     if (intel->GetTaskSwim()) {
-                        float* tp = (float*)(((CIntel_s0*)(*(char**)&ped->m_intelligence))->GetTaskSwim() + 0x14);
+                        float* tp = (float*)((char*)((CPedIntelligence*)ped->m_intelligence)->GetTaskSwim() + 0x14);
                         tp[0] = pos.x;
                         tp[1] = pos.y;
                         tp[2] = pos.z;
@@ -1904,7 +1870,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             char* ped = *(char**)rec;
             bool r = false;
             if (*(unsigned*)(ped + 0x46c) & 0x100) {
-                if (((CVehKind_s0*)*(char**)(ped + 0x58c))->Func_70b040() == 2 &&
+                if (((CVehicle*)*(char**)(ped + 0x58c))->Func_70b040() == 2 &&
                     *(unsigned*)(rec + (command == 0x7f1 ? 0x104 : 0x10c)) > 0)
                     r = true;
             }
@@ -1936,7 +1902,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(2);
             char key[8];
             ReadTextLabel(key, 8);
-            gText_949960_s0.Func_6cda20(key);
+            gText_949960_s0.Get(key);
             unsigned char* line = gTextLineCol_b08d5d_478[gScriptTextIndex];
             *(int*)(line + 0xf) = gScriptParams[0];
             *(int*)(line + 0x13) = gScriptParams[1];
@@ -2160,7 +2126,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(2);
             CObject* o = (CObject*)(gObjectPool_477->AtHandle(gScriptParams[0]));
             CVector t;
-            CVector* r = ((CObjectL_478*)o)->Get2dEffectPosById(&t, gScriptParams[1]);
+            CVector* r = ((CEntity*)o)->Get2dEffectPosById(&t, gScriptParams[1]);
             gScriptParams[0] = *(int*)&r->x;
             gScriptParams[1] = *(int*)&r->y;
             gScriptParams[2] = *(int*)&r->z;
@@ -2174,12 +2140,12 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             if (p->field_46c & 0x100) {
                 v = (((char*)p->field_58c));
             } else {
-                CTaskMgrL_478* tm = (CTaskMgrL_478*)((*(char**)&p->m_intelligence) + 4);
-                char* t = tm->FindTaskByType(0x2bd);
+                CTaskManager* tm = (CTaskManager*)((*(char**)&p->m_intelligence) + 4);
+                CTask* t = tm->FindTaskByType(0x2bd);
                 if (!t)
                     t = tm->FindTaskByType(0x2bc);
                 if (t)
-                    v = *(char**)(t + 0xc);
+                    v = *(char**)((char*)t + 0xc);
             }
             gScriptParams[0] = v ? VehHandle_478(v) : -1;
             StoreParameters(1);
@@ -2202,7 +2168,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(5);
             CVehicle* v = (CVehicle*)(gVehPoolL_478->AtHandle(gScriptParams[0]));
             if (((signed char*)v)[0x48b] < 0)
-                ((CVehicleL_478*)v)->Func_719630();
+                v->Func_719630();
             signed char i = ((signed char*)v)[0x48b];
             if (i <= -1)
                 return 0;
@@ -2221,7 +2187,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             gScriptParams[0] = (short)gStreamedScripts.Find((short)gScriptParams[0]);
             char name[8];
             ReadTextLabel(name, 8);
-            gBrains.AddNamed((short)gScriptParams[0], name, 3);
+            gBrains.AddNewStreamedScriptBrainForCodeUse((short)gScriptParams[0], name, 3);
             return 0;
         }
         case 0x7d6: { // V == V (int)
@@ -2341,7 +2307,7 @@ char CUnk_4756df::Func_479e90(int a0) { return (1 << a0 & field_32) != 0; }
 void DeleteStreamedScriptBuffer_476(void* buffer); // 0x8533b5
 
 // 0x4760e0
-void CStreamedScripts_476::Remove(int index) {
+void CStreamedScripts::Remove(int index) {
     void*& buffer = *(void**)((char*)this + index * 0x20);
     DeleteStreamedScriptBuffer_476(buffer);
     buffer = 0;
