@@ -23,7 +23,12 @@ extern short g_bf1310;                        // 0xbf1310
 extern unsigned g_bf1314;                     // 0xbf1314
 extern unsigned g_bf1318;                     // 0xbf1318
 extern short* gScannerCurrentReport;          // 0xbf131c
-extern int gScannerSlotStateWords[3];         // 0xbf1320
+// the 12 bytes at 0xbf1320: state[0..4] per sound slot (shorts); words[] is the same memory as two ints
+union tScannerSlotStates {
+    short state[6];
+    int words[3];
+};
+extern tScannerSlotStates gScannerSlotStateWords; // 0xbf1320
 extern tScannerReportBuffer gScannerReports;  // 0xbf132c
 extern CAEPoliceScannerAudioEntity* g_bf1354; // 0xbf1354
 extern short g_bf1358;                        // 0xbf1358

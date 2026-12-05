@@ -4,6 +4,7 @@
 #include "Placeable.h"
 #include "HudColours.h"
 #include "Vector.h"
+#include "PlaneTrail.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <ddraw.h>
@@ -65,17 +66,10 @@ float Func_734240() {
 
 // 0x7342d0
 void Func_7342d0() {}
-// the last 16 positions of something moving (one every 2 s) and their times; 0x100 bytes
-struct CPosHistory_734 {
-    __declspec(noinline) void Render(float brightness);
-    void Add(CVector p);
-    CVector pos[16];   // +0x0
-    unsigned time[16]; // +0xc0
-};
 extern short gLineIndices_94cf18[];                              // 0x94cf18 (0 1 1 2 2 3 ...)
 // the trail as a line strip of its recent points, fading over 30 s; points older than that cleared
 // 0x734350
-void CPosHistory_734::Render(float brightness) {
+void CPlaneTrail::Render(float brightness) {
     int n = 0;
     int a = (int)(brightness * 110.0);
     if (!a)
@@ -110,7 +104,7 @@ void CPosHistory_734::Render(float brightness) {
 }
 
 // 0x7344b0
-void CPosHistory_734::Add(CVector p) {
+void CPlaneTrail::Add(CVector p) {
     bool shifted = false;
     if (time[0] && gTimeMs - time[0] > 2000) {
         shifted = true;
@@ -124,14 +118,12 @@ void CPosHistory_734::Add(CVector p) {
         time[0] = gTimeMs;
 }
 
-extern CPosHistory_734 gPlaneTrails_cd1950[3];                                        // 0xcd1950
 extern unsigned char gClockHours;                                                     // 0xbfd4c7
 void UpdateCoronaCoors_731010(unsigned id, CVector* pos, float farClip, float angle); // 0x731010
 void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-extern CPosHistory_734 gPlaneTrails_cd1950[3];                                                  // 0xcd1950
 // 0x7346a0
 void Func_7346a0(CVector p, int trail) {
     gPlaneTrails_cd1950[trail].Add(p);
@@ -1630,9 +1622,6 @@ void GetTextRect_7380b0(CRect* r, float x, float y, const char* s) {
 }
 
 extern unsigned char gRunColor[4]; // 0xcd208c
-struct CMenu_738180 {
-    void DrawWindow_587b40(CRect* r, const char* title, int a, CRGBA c, int b, bool d); // 0x587b40
-};
 // 0x738180
 void PrintString(float x, float y, const char* s) {
     if (*s == '*' || !*s)
@@ -1648,7 +1637,7 @@ void PrintString(float x, float y, const char* s) {
             r.top += 1.0f;
             r.left -= 1.0f;
             r.right += 1.0f;
-            (*(CMenu_738180*)&gMenu).DrawWindow_587b40(&r, 0, 0, *(CRGBA*)gFont_cd205c, 0, true);
+            gMenu.DrawWindow_587b40(&r, 0, 0, *(CRGBA*)gFont_cd205c, 0, true);
         } else
             DrawRect(r, *(CRGBA*)gFont_cd205c);
         gFont_cd2053 = 0;
@@ -1678,11 +1667,11 @@ void RemoveAllObjGroups_734c30(); // 0x734c30
 // the object is not identifiable: its dtor is empty
 // 0x89cae0 target: ??__EgStatic_89cae0@@YAXXZ
 // 0x89e000 target: ??__FgStatic_89cae0@@YAXXZ
-CStaticE_89cae0 gStatic_89cae0;
+CStaticLifetimeAnchor gStatic_89cae0;
 // the object is not identifiable: its dtor is empty
 // 0x89caf0 target: ??__EgStatic_89caf0@@YAXXZ
 // 0x89e010 target: ??__FgStatic_89caf0@@YAXXZ
-CStaticE_89caf0 gStatic_89caf0;
+CStaticLifetimeAnchor gStatic_89caf0;
 // 0x89cb00 target: ??__EgFontSprites@@YAXXZ
 // 0x89dfc0 target: ??__FgFontSprites@@YAXXZ
 CSprite2d gFontSprites[2]; // 0xcd20a8 (CFont::Sprite in gta-reversed)

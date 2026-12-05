@@ -34,7 +34,7 @@ public:
     void Func_635ed0(void* chain);                                                                                             // 0x635ed0 releases an IK chain  (from unit_656b20.cpp)
     void* Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2, float f, int a10); // 0x6364f0 a chain from the free list (from unit_655e00.cpp; CVectors by value, the asm pushes them)
     CEntry_6355d0 entries[32]; // +0x0
-    CList_4b0300 list_b00;     // +0xb00 chains in use
-    CList_4b0300 list_b0c;     // +0xb0c free chains
+    CList list_b00;     // +0xb00 chains in use
+    CList list_b0c;     // +0xb0c free chains
 };
 extern CIkMgr gIkMgr; // 0xca21e0

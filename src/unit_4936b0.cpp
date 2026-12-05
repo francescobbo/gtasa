@@ -369,7 +369,7 @@ CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
 }
 
 // 0x494090 target: ?Clone@CTaskSimplePause@@UAEPAVCTask@@XZ
-extern void* gTaskVtbl_8a3b34[]; // 0x8a3b34
+extern char gTaskVtbl_8a3b34[]; // 0x8a3b34
 CTask* CTaskSimplePause::Clone() {
     int vehicleOrDuration = field_14;
     unsigned int* p = (unsigned int*)CTaskSimplePause::operator new(0x18);

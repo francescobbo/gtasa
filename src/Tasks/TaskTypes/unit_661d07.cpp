@@ -210,7 +210,6 @@ CPed* Func_675780_6627(void* veh, int door);           // 0x675780 the ped in th
 int Func_675820(CVehicle* veh, CPed* ped);             // 0x675820 the ped's seat
 int Func_675900_6627(CVehicle* veh, int door);         // 0x675900 seat index for the door
 void Func_675c90(void* veh, void* exclude, CPed* ped); // 0x675c90 tells the passengers
-extern CPad gPad0Stick;     // 0xc007e8 pad 0
 extern int gGameLogicState; // 0x9e2358
 
 static inline CPedIntelligence* Intel_6627(void* ped) { return (CPedIntelligence*)((CPed*)ped)->m_intelligence; }
@@ -430,7 +429,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             Func_675c90(field_c, (void*)field_40, ped);
             bool pushed = false;
             veh = (char*)field_c;
-            if (flag_10_0 && ped->IsPlayer() && *(int*)(veh + 0x590) == 0 && *(int*)(veh + 0x594) != 4 && *(int*)(veh + 0x594) != 3 && (!((double)gPad0Stick.GetAccelerate() < 255.0) || !((double)gPad0Stick.GetBrake() < 255.0))) {
+            if (flag_10_0 && ped->IsPlayer() && *(int*)(veh + 0x590) == 0 && *(int*)(veh + 0x594) != 4 && *(int*)(veh + 0x594) != 3 && (!((double)gPads[0].GetAccelerate() < 255.0) || !((double)gPads[0].GetBrake() < 255.0))) {
                 CDamageManager* dm = (CDamageManager*)((char*)field_c + 0x5a0);
                 if ((dm->GetDoorStatus_Component(field_14) == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_14) == 2) && Func_675530_6627(field_c, field_14))
                     ((CDamageManager*)((char*)field_c + 0x5a0))->SetDoorStatus_Component(field_14, ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_14) + 1);

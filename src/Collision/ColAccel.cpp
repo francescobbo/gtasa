@@ -82,30 +82,29 @@ void ColAccelLoad_5cd300() {
 extern CColAccelIpl* gColAccelIpl_c510d8; // 0xc510d8
 extern int gColAccelIplCount_c510dc;          // 0xc510dc
 extern int gColAccelIplFile_c510e0;           // 0xc510e0
-extern CColBoundsRec* gColBoundsCache_5cd4; // 0xc510bc
 extern int gColBoundsIndex_c510e4;               // 0xc510e4
 // records the next col slot's bounds in the level cache
 // 0x5cd400
 void StoreColBounds(CColDef d) {
-    CColBoundsRec* r = &gColBoundsCache_5cd4[gColBoundsIndex_c510e4];
+    CColAccelColBounds* r = &g_c510bc_5cd[gColBoundsIndex_c510e4];
     memcpy(r, &d, 4 * sizeof(float));
-    gColBoundsCache_5cd4[gColBoundsIndex_c510e4].minId = d.minId;
-    gColBoundsCache_5cd4[gColBoundsIndex_c510e4].maxId = d.maxId;
-    gColBoundsCache_5cd4[gColBoundsIndex_c510e4].procedural = d.procedural;
-    gColBoundsCache_5cd4[gColBoundsIndex_c510e4].interior = d.interior;
+    g_c510bc_5cd[gColBoundsIndex_c510e4].minId = d.minId;
+    g_c510bc_5cd[gColBoundsIndex_c510e4].maxId = d.maxId;
+    g_c510bc_5cd[gColBoundsIndex_c510e4].procedural = d.procedural;
+    g_c510bc_5cd[gColBoundsIndex_c510e4].interior = d.interior;
     gColBoundsIndex_c510e4++;
 }
 
 // the next col slot's bounds from the level cache
 // 0x5cd490
 void LoadColBounds(CColDef* d) {
-    CColBoundsRec* r = &gColBoundsCache_5cd4[gColBoundsIndex_c510e4];
-    d->left = r->left;
-    d->bottom = r->bottom;
-    d->right = r->right;
+    CColAccelColBounds* r = &g_c510bc_5cd[gColBoundsIndex_c510e4];
+    d->left = r->r.left;
+    d->bottom = r->r.bottom;
+    d->right = r->r.right;
     d->minId = r->minId;
     d->procedural = r->procedural;
-    d->top = r->top;
+    d->top = r->r.top;
     d->maxId = r->maxId;
     d->interior = r->interior;
     gColBoundsIndex_c510e4++;
@@ -155,7 +154,7 @@ void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def) { g_c510c0_5cd[slot
 // 0x5cd550
 void ColAccelFinish_5cd550(void** ents, int) {
     if (g_c510cc == 2) {
-        if (gColAccelIplCount_c510dc < ((int*)g_c510c4_5cd)[gColAccelIplFile_c510e0]) {
+        if (gColAccelIplCount_c510dc < g_c510c4_5cd[gColAccelIplFile_c510e0]) {
             do {
                 CColAccelIpl& r = gColAccelIpl_c510d8[gColAccelIplCount_c510dc];
                 if (r.what & 1)
@@ -170,14 +169,14 @@ void ColAccelFinish_5cd550(void** ents, int) {
                     gModelInfos[r.lodModel]->SetColModel(*(void**)(m + 0x14), false);
                 }
                 gColAccelIplCount_c510dc++;
-            } while (gColAccelIplCount_c510dc < ((int*)g_c510c4_5cd)[gColAccelIplFile_c510e0]);
+            } while (gColAccelIplCount_c510dc < g_c510c4_5cd[gColAccelIplFile_c510e0]);
             gColAccelIplFile_c510e0++;
             return;
         }
     } else {
         if (g_c510cc != 1)
             return;
-        ((int*)g_c510c4_5cd)[gColAccelIplFile_c510e0] = gColAccelIplCount_c510dc;
+        g_c510c4_5cd[gColAccelIplFile_c510e0] = gColAccelIplCount_c510dc;
     }
     gColAccelIplFile_c510e0++;
 }
@@ -224,7 +223,7 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
 // 0x5cd7d0
 void Func_5cd7d0() {
     g_c510c8_5cd = gColModelPool_c018bc->size;
-    g_c510c4_5cd = operator new[](0x100);
+    g_c510c4_5cd = (int*)operator new[](0x100);
     g_c510c0_5cd = new CColAccelIplBounds[256];
     g_c510bc_5cd = new CColAccelColBounds[256];
 }
@@ -402,125 +401,85 @@ extern float g_943c00; // 0x943c00
 // 0x89b7c0 target: ??__Eg_c510b8@@YAXXZ
 float g_c510b8 = g_943c00 * 10.0; // 0xc510b8
 
-extern unsigned int gDraft_c510c0; // 0xc510c0
-
-// Field offsets follow the original object layout.
-class CBulkView_5cd100 {
-public:
-    void Func_5cdc10(int param_2, unsigned int param_3, unsigned int param_4);
-    void Func_5cd980(int param_2);
-    void Func_5cd9b0(int param_2);
-    void Func_5cd9e0(int param_2);
-    void Func_5cda10(int param_2);
-    void Func_5cda40(int param_2);
-    void Func_5cda70(int param_2);
-    void Func_5cdad0(int param_2);
-    void Func_5cdb00(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x12];
-    unsigned short field_12; // +0x12
-    char pad_14[0x2c];
-    unsigned int field_40; // +0x40
-    unsigned int field_44; // +0x44
-    char pad_48[0x10];
-    float field_58; // +0x58
-};
 
 // 0x5cd980
-void CBulkView_5cd100::Func_5cd980(int param_2) {
-    int param_1 = (intptr_t)this;
+void CBaseModelInfo::Func_5cd980(int param_2) {
     if (param_2 != 0) {
-        this->field_12 = this->field_12 & 0xa7ff | 0x2000;
+        this->m_nFlags = this->m_nFlags & 0xa7ff | 0x2000;
     }
     return;
 }
 
 // 0x5cd9b0
-void CBulkView_5cd100::Func_5cd9b0(int param_2) {
-    int param_1 = (intptr_t)this;
+void CBaseModelInfo::Func_5cd9b0(int param_2) {
     if (param_2 != 0) {
-        this->field_12 = this->field_12 & 0xafff | 0x2800;
+        this->m_nFlags = this->m_nFlags & 0xafff | 0x2800;
     }
     return;
 }
 
 // 0x5cd9e0
-void CBulkView_5cd100::Func_5cd9e0(int param_2) {
-    int param_1 = (intptr_t)this;
+void CBaseModelInfo::Func_5cd9e0(int param_2) {
     if (param_2 != 0) {
-        this->field_12 = this->field_12 & 0xb7ff | 0x3000;
+        this->m_nFlags = this->m_nFlags & 0xb7ff | 0x3000;
     }
     return;
 }
 
 // 0x5cda10
-void CBulkView_5cd100::Func_5cda10(int param_2) {
-    int param_1 = (intptr_t)this;
+void CBaseModelInfo::Func_5cda10(int param_2) {
     if (param_2 != 0) {
-        this->field_12 = this->field_12 & 0xbfff | 0x3800;
+        this->m_nFlags = this->m_nFlags & 0xbfff | 0x3800;
     }
     return;
 }
 
 // 0x5cda40
-void CBulkView_5cd100::Func_5cda40(int param_2) {
-    int param_1 = (intptr_t)this;
+void CBaseModelInfo::Func_5cda40(int param_2) {
     if (param_2 != 0) {
-        this->field_12 = this->field_12 & 0x8fff | 0x800;
+        this->m_nFlags = this->m_nFlags & 0x8fff | 0x800;
     }
     return;
 }
 
 // 0x5cda70
-void CBulkView_5cd100::Func_5cda70(int param_2) {
-    int param_1 = (intptr_t)this;
+void CBaseModelInfo::Func_5cda70(int param_2) {
     if (param_2 != 0) {
-        this->field_12 = this->field_12 & 0x97ff | 0x1000;
+        this->m_nFlags = this->m_nFlags & 0x97ff | 0x1000;
     }
     return;
 }
 
 // 0x5cdad0
-void CBulkView_5cd100::Func_5cdad0(int param_2) {
-    int param_1 = (intptr_t)this;
+void CBaseModelInfo::Func_5cdad0(int param_2) {
     if (param_2 != 0) {
-        this->field_12 = this->field_12 & 0xd7ff | 0x5000;
+        this->m_nFlags = this->m_nFlags & 0xd7ff | 0x5000;
     }
     return;
 }
 
 // 0x5cdb00
-void CBulkView_5cd100::Func_5cdb00(int param_2) {
-    int param_1 = (intptr_t)this;
+void CBaseModelInfo::Func_5cdb00(int param_2) {
     if (param_2 != 0) {
-        this->field_12 = this->field_12 & 0xdfff | 0x5800;
+        this->m_nFlags = this->m_nFlags & 0xdfff | 0x5800;
     }
     return;
 }
 
 // 0x5cdc10
-void CBulkView_5cd100::Func_5cdc10(int param_2, unsigned int param_3, unsigned int param_4) {
-    int param_1 = (intptr_t)this;
-    this->field_58 = (float)param_2;
-    this->field_40 = param_3;
-    this->field_44 = param_4;
+void CVehicleModelInfo::Func_5cdc10(int param_2, float param_3, float param_4) {
+    this->m_fBikeSteerAngle = (float)param_2;
+    this->m_fWheelSizeFront = param_3;
+    this->m_fWheelSizeRear = param_4;
     return;
 }
-
-// Field offsets follow the original object layout.
-class CMathBulkView_5cd100 {
-public:
-    void Func_5cdbc0(char* param_2);
-};
 
 // 0x5cdbc0
-void CMathBulkView_5cd100::Func_5cdbc0(char* param_2) {
-    int param_1 = (intptr_t)this;
-    strncpy((char*)((char*)(param_1 + 0x32)), (const char*)(param_2), (size_t)(8));
+// (+0x32 is the vehicle's game-name area, see VehicleModelInfo.h)
+void CVehicleModelInfo::Func_5cdbc0(char* param_2) {
+    strncpy((char*)(this->pad_32), (const char*)(param_2), (size_t)(8));
     return;
 }
-
-extern unsigned int gNextDraft_c510c0; // 0xc510c0
 
 // 0x5cd520
 unsigned int* GetCachedIplDef(unsigned int* param_1, int param_2) {
@@ -528,7 +487,7 @@ unsigned int* GetCachedIplDef(unsigned int* param_1, int param_2) {
     int iVar1;
     unsigned int* puVar2;
 
-    puVar2 = (unsigned int*)(param_2 * 0x34 + gNextDraft_c510c0);
+    puVar2 = (unsigned int*)(g_c510c0_5cd + param_2);
     for (iVar1 = 0xd; iVar1 != 0; iVar1 = iVar1 + -1) {
         *param_1 = *puVar2;
         puVar2 = puVar2 + 1;

@@ -25,6 +25,8 @@ public:
     void FlushIntelligence();                     // 0x61e1a0 tasks, events and scanners reset at once
     CTask* Func_468400(int type);                // 0x468400
     void Func_6355b0(CTask* t);                  // 0x6355b0 the task manager's (+4) secondary slot 5
+    void Func_624c90(void* t);                   // 0x624c90 the task manager's (+4) Func_6ad9e0 of the argument
+    void Func_624ca0(int e);                     // 0x624ca0 the event group's (+0x68) Func_4b2db0 of the argument
     CTask* FindTaskByType_410760(int type);      // 0x410760 the task manager's (+4) FindTaskByType
     void SetSecondaryTask0(CTask* task);         // 0x46f350
     void SetSecondaryTask4(CTask* task);         // 0x46f370

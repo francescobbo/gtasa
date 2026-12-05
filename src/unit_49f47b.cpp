@@ -136,16 +136,16 @@ void* CSetPiece::TryToGenerateCopPed(float x, float y) {
 
 // the entry's points, x 0.25
 // 0x49f710
-CVector2D_49f CSetPiece::GetSpawnCoord1() { return CVector2D_49f(m_spawnCoord1[0] * 0.25, m_spawnCoord1[1] * 0.25); }
+CVector2D CSetPiece::GetSpawnCoord1() { return CVector2D(m_spawnCoord1[0] * 0.25, m_spawnCoord1[1] * 0.25); }
 
 // 0x49f750
-CVector2D_49f CSetPiece::GetSpawnCoord2() { return CVector2D_49f(m_spawnCoord2[0] * 0.25, m_spawnCoord2[1] * 0.25); }
+CVector2D CSetPiece::GetSpawnCoord2() { return CVector2D(m_spawnCoord2[0] * 0.25, m_spawnCoord2[1] * 0.25); }
 
 // 0x49f790
-CVector2D_49f CSetPiece::GetTargetCoord1() { return CVector2D_49f(m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25); }
+CVector2D CSetPiece::GetTargetCoord1() { return CVector2D(m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25); }
 
 // 0x49f7d0
-CVector2D_49f CSetPiece::GetTargetCoord2() { return CVector2D_49f(m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25); }
+CVector2D CSetPiece::GetTargetCoord2() { return CVector2D(m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25); }
 
 // a cop car on the road at (x1, y1) facing (x2, y2) when nothing stands there
 // 0x49f810
@@ -278,11 +278,11 @@ void CSetPiece::Update() {
                 return;
             if (FindPlayerVehicle(-1, false))
                 return;
-            CVector2D_49f c = GetTargetCoord1(), a = GetSpawnCoord1();
+            CVector2D c = GetTargetCoord1(), a = GetSpawnCoord1();
             char* v1 = TryToGenerateCopCar(a.x, a.y, c.x, c.y);
             if (!v1)
                 return;
-            CVector2D_49f d = GetTargetCoord2(), b = GetSpawnCoord2();
+            CVector2D d = GetTargetCoord2(), b = GetSpawnCoord2();
             char* v2 = TryToGenerateCopCar(b.x, b.y, d.x, d.y);
             if (!v2) {
                 WorldRemove(v1);
@@ -303,7 +303,7 @@ void CSetPiece::Update() {
                 return;
             if (Towards_49f(m_spawnCoord1[0], m_spawnCoord1[1]) >= 0.0)
                 return;
-            CVector2D_49f c = GetTargetCoord1(), a = GetSpawnCoord1();
+            CVector2D c = GetTargetCoord1(), a = GetSpawnCoord1();
             veh = TryToGenerateCopCar(a.x, a.y, c.x, c.y);
             if (!veh)
                 return;
@@ -317,13 +317,13 @@ void CSetPiece::Update() {
                 return;
             if (FindPlayerVehicle(-1, false))
                 return;
-            CVector2D_49f a = GetSpawnCoord1();
+            CVector2D a = GetSpawnCoord1();
             char* p1 = (char*)TryToGenerateCopPed(a.x, a.y);
             if (!p1)
                 return;
             SetupCop_49f(p1, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25);
             if (m_nType == 5) {
-                CVector2D_49f b = GetSpawnCoord2();
+                CVector2D b = GetSpawnCoord2();
                 char* p2 = (char*)TryToGenerateCopPed(b.x, b.y);
                 if (!p2) {
                     WorldRemove(p1); // sic: the first cop already has its task
@@ -343,7 +343,7 @@ void CSetPiece::Update() {
                 return;
             unsigned short mission = m_nType == 6 ? 0x1a03 : 0x302;
             if (Towards_49f(m_spawnCoord1[0], m_spawnCoord1[1]) < 0.0) {
-                CVector2D_49f c = GetTargetCoord1(), a = GetSpawnCoord1();
+                CVector2D c = GetTargetCoord1(), a = GetSpawnCoord1();
                 veh = TryToGenerateCopCar(a.x, a.y, c.x, c.y);
                 if (veh) {
                     LaunchCar_49f(veh, mission);
@@ -352,7 +352,7 @@ void CSetPiece::Update() {
             }
             if (Towards_49f(m_spawnCoord2[0], m_spawnCoord2[1]) >= 0.0)
                 return;
-            CVector2D_49f d = GetTargetCoord2(), b = GetSpawnCoord2();
+            CVector2D d = GetTargetCoord2(), b = GetSpawnCoord2();
             veh = TryToGenerateCopCar(b.x, b.y, d.x, d.y);
             if (!veh)
                 return;
@@ -866,7 +866,7 @@ void Func_4a2820() {
             if (v->Func_70b040() == 4 || (*(char**)&veh->m_driver) != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
                 ((char*)veh)[0xb9])
                 return;
-            float speed = ((CVecMag*)(((char*)veh) + 0x44))->Magnitude() * 50.0;
+            float speed = ((CVector*)(((char*)veh) + 0x44))->Magnitude() * 50.0;
             if (speed < 20.0f)
                 return;
             ObjectPool<CStuntJump>* pool = gPool_b120b8;
@@ -1429,10 +1429,10 @@ void Func_4a4050(CPlaceable* e) {
 }
 
 // 0x4a4b90
-CListNode_4b0300* CList_4b0300::Func_4a4b90(CList_4b0300* p0) { return p0->tail; }
+CListLink* CList::Func_4a4b90(CList* p0) { return p0->tail; }
 
 // 0x4a4ba0
-CList_4b0300* CList_4b0300::Func_4a4ba0(CList_4b0300* p0) {
+CList* CList::Func_4a4ba0(CList* p0) {
     head = p0->head;
     tail = p0->tail;
     count = p0->count;
@@ -2126,7 +2126,7 @@ void CFx_b125e0::Func_4a7a70(void* entity, const char* name, CVector* offset, Rw
     FxEntitySystem* node = new FxEntitySystem;
     node->m_System = sys;
     node->m_Entity = entity;
-    m_entityFx.AddToFront((CListNode_4b0300*)node);
+    m_entityFx.AddToFront((CListLink*)node);
     node->m_System->Play();
 }
 
@@ -2137,7 +2137,7 @@ void CFx_b125e0::Func_4a7b10(void* entity) {
     for (FxEntitySystem* n = (FxEntitySystem*)m_entityFx.head; n; n = next) {
         next = (FxEntitySystem*)n->next;
         if (n->m_Entity == entity) {
-            m_entityFx.Remove((CListNode_4b0300*)n);
+            m_entityFx.Remove((CListLink*)n);
             n->m_System->Kill();
             delete n;
         }
@@ -2304,7 +2304,7 @@ float g_b1270c = g_915838 * 10.0; // 0xb1270c
 
 // 0x899950 target: ??__Eg_b12624@@YAXXZ
 // 0x89d330 target: ??__Fg_b12624@@YAXXZ
-CList_4b0300 g_b12624; // 0xb12624
+CList g_b12624; // 0xb12624
 
 // static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
 // 0x899880 target: ??__Eg_b0d068@@YAXXZ
@@ -2530,7 +2530,7 @@ CEntity* Func_4a35e0(float* param_1) { // CTagManager::GetNearestTag
 CFx_b125e0* CFx_b125e0::Func_4a4bc0() {
     // the out-of-line copy of the ctor (the static initializer of g_b12624 inlines it); MSVC explicit constructor call
     // (no null check of placement new)
-    m_entityFx.CList_4b0300::CList_4b0300();
+    m_entityFx.CList::CList();
     return this;
 }
 
@@ -3259,7 +3259,7 @@ void CFx_b125e0::Func_4a7b60() {
     FxEntitySystem* next;
     for (FxEntitySystem* n = (FxEntitySystem*)m_entityFx.head; n; n = next) {
         next = (FxEntitySystem*)n->next;
-        m_entityFx.Remove((CListNode_4b0300*)n);
+        m_entityFx.Remove((CListLink*)n);
         gFxManager.DestroyFxSystem(n->m_System);
         n->~FxEntitySystem();
         operator delete(n);

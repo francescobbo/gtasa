@@ -18,6 +18,7 @@
 #include "DraftArg.h"
 #include "FxManager.h"
 #include "Array32.h"
+#include "Directory.h"
 #include "RwGlobals.h"
 #include "AEAudioGameState.h"
 
@@ -329,6 +330,6 @@ void Func_765b40(int a, int b, const char* c) {
 // 0x765bc0
 bool Func_765bc0() {
     operator_new_8535ae(0x800);
-    new CArray32(5000);
+    new CDirectory(5000);
     return true;
 }

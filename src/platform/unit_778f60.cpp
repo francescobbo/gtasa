@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "VideoMode.h"
 #include "App.h"
 #include "Text.h"
 #include "Vector.h"
@@ -368,9 +369,6 @@ int HaveSoundCard() {
     return ok;
 }
 
-struct CVideoMode {
-    int width, height, depth, flags, refRate, format;
-}; // flags & 1: fullscreen (exclusive)
 int Func_8274a0();                                // 0x8274a0: current subsystem
 int NumVideoModes();                              // 0x827500: number of video modes
 void Func_827530(CVideoMode* vm, int i);          // 0x827530: video mode info
@@ -795,7 +793,7 @@ CPool_763530 gPool_d18a38; // 0xd18a38
 // the object is not identifiable: its dtor is empty
 // 0x89d130 target: ??__EgStatic_89d130@@YAXXZ
 // 0x89e160 target: ??__FgStatic_89d130@@YAXXZ
-CStaticE_89d130 gStatic_89d130;
+CStaticLifetimeAnchor gStatic_89d130;
 
 // CPUID leaf 1: feature flags in edx.
 // 0x7797b0

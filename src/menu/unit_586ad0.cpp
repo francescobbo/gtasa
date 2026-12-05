@@ -5,6 +5,7 @@
 #include "RdataConsts.h"
 #include "PedIntelligence.h"
 #include "GroupMembers.h"
+#include "Membership.h"
 #include "FxQuality.h"
 #include "AudioEngine.h"
 #include "Text.h"
@@ -25,6 +26,7 @@
 #include "PS2Keyboard.h"
 #include "PlaceName.h"
 #include "StaticObjects.h"
+#include "RGBAEmptyDtor.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
 #include "PcSave.h"
@@ -1790,7 +1792,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 }
                 break;
             }
-            case 0x2e: value = gText_949960.Get(OnOff_58d120(!gMouseInvert[1])); break;
+            case 0x2e: value = gText_949960.Get(OnOff_58d120(!gMouseSettings.invert[1])); break;
             case 0x2f: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_ad))); break;
             case 0x30: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_ae))); break;
             case 0x31: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_af))); break;
@@ -4547,7 +4549,7 @@ void Func_597b40() {
             v = GetStatValue((unsigned short)gW_c35598);
         else {
             int g = *(int*)(*(char**)((char*)FindPlayerPed(-1) +0x480) + 0x38);
-            v = (float)((CGroupMembers*)gPedGroups_c96788[g])->Func_6121a0();
+            v = (float)((CMembership*)gPedGroups_c96788[g])->Func_6121a0();
         }
         float maxv = (float)(unsigned short)gW_c35594;
         float r = (float)(g_c35590 / maxv * 100.0);
@@ -6710,10 +6712,10 @@ extern unsigned gCarColours_59f[]; // 0xbc5bc0 (RGB)
 // of one taken before (the next index otherwise, giving up at 0x80)
 // 0x59f170
 void Func_59f170_59f(unsigned char menu) {
-    CStatic_468200 taken[64];
+    CRGBAOutOfLine taken[64];
     for (int i = 0; i < 64; i++) {
         CRGBA c(0, 0, 0, 0xff);
-        unsigned char* d = (unsigned char*)taken[i].pad_0;
+        unsigned char* d = (unsigned char*)&taken[i];
         d[0] = c.r;
         d[1] = c.g;
         d[2] = c.b;
@@ -6727,7 +6729,7 @@ void Func_59f170_59f(unsigned char menu) {
         unsigned char start = idx;
         CRGBA c((unsigned char)rgb, (unsigned char)(rgb >> 8), (unsigned char)(rgb >> 16), 0xff);
         bool similar = false;
-        unsigned char* t = (unsigned char*)taken[0].pad_0;
+        unsigned char* t = (unsigned char*)&taken[0];
         for (int k = total; k; k--, t += 4) {
             if (n && c.r > t[0] - 15 && c.g > t[1] - 15 && c.b > t[2] - 15 && c.r < t[0] + 15 && c.g < t[1] + 15 && c.b < t[2] + 15)
                 similar = true;
@@ -6739,7 +6741,7 @@ void Func_59f170_59f(unsigned char menu) {
             idx = start;
         }
         total++;
-        memcpy(taken[n].pad_0, &c, 4);
+        memcpy(&taken[n], &c, 4);
         gMenus_c36470[menu][n] = idx;
         n++;
         idx = 0;

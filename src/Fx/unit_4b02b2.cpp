@@ -26,18 +26,18 @@ void Emit_CFxParticle_vdtor(CFxParticle* p) { delete[] p; }
 CFxListItem::~CFxListItem() {}
 
 // 0x4b02e0
-CList_4b0300::CList_4b0300() {
+CList::CList() {
     head = 0;
     tail = 0;
     count = 0;
 }
 
 // 0x4b02f0
-CList_4b0300::~CList_4b0300() {}
+CList::~CList() {}
 
-// 0x4b0300 target: ?AddToFront@CList_4b0300@@QAEXPAUCListNode_4b0300@@@Z
-__declspec(noinline) void CList_4b0300::AddToFront(CListNode_4b0300* node) {
-    CListNode_4b0300* old = head;
+// 0x4b0300 target: ?AddToFront@CList@@QAEXPAUCListLink@@@Z
+__declspec(noinline) void CList::AddToFront(CListLink* node) {
+    CListLink* old = head;
     head = node;
     node->prev = 0;
     node->next = old;
@@ -48,10 +48,10 @@ __declspec(noinline) void CList_4b0300::AddToFront(CListNode_4b0300* node) {
     count++;
 }
 
-// 0x4b0340 target: ?Remove@CList_4b0300@@QAEXPAUCListNode_4b0300@@@Z
-__declspec(noinline) void CList_4b0300::Remove(CListNode_4b0300* node) {
-    CListNode_4b0300* next = node->next;
-    CListNode_4b0300* prev = node->prev;
+// 0x4b0340 target: ?Remove@CList@@QAEXPAUCListLink@@@Z
+__declspec(noinline) void CList::Remove(CListLink* node) {
+    CListLink* next = node->next;
+    CListLink* prev = node->prev;
     if (next)
         next->prev = prev;
     else
@@ -64,9 +64,9 @@ __declspec(noinline) void CList_4b0300::Remove(CListNode_4b0300* node) {
 }
 
 // The original particle allocator calls this out of line.
-// 0x4b0380 target: ?RemoveHead@CList_4b0300@@QAEPAUCListNode_4b0300@@XZ
-__declspec(noinline) CListNode_4b0300* CList_4b0300::RemoveHead() {
-    CListNode_4b0300* item = head;
+// 0x4b0380 target: ?RemoveHead@CList@@QAEPAUCListLink@@XZ
+__declspec(noinline) CListLink* CList::RemoveHead() {
+    CListLink* item = head;
     if (!item)
         return 0;
     if (item == tail) {
@@ -83,18 +83,18 @@ __declspec(noinline) CListNode_4b0300* CList_4b0300::RemoveHead() {
 }
 
 // 0x4b03c0
-void CList_4b0300::Func_4b03c0() {
+void CList::Func_4b03c0() {
     head = 0;
     tail = 0;
     count = 0;
 }
 
 // 0x4b03d0
-int CList_4b0300::Func_4b03d0() { return count; }
+int CList::Func_4b03d0() { return count; }
 
 // 0x4b03e0
-void CList_4b0300::AppendItem(CListNode_4b0300* node) {
-    CListNode_4b0300* oldTail = tail;
+void CList::AppendItem(CListLink* node) {
+    CListLink* oldTail = tail;
     tail = node;
     node->prev = oldTail;
     node->next = 0;
@@ -108,8 +108,8 @@ void CList_4b0300::AppendItem(CListNode_4b0300* node) {
 }
 
 // 0x4b0420
-void CList_4b0300::InsertAfterItem(CListNode_4b0300* node, CListNode_4b0300* existing) {
-    CListNode_4b0300* cur = head;
+void CList::InsertAfterItem(CListLink* node, CListLink* existing) {
+    CListLink* cur = head;
     if (cur) {
         while (existing != cur) {
             cur = cur->next;
@@ -119,7 +119,7 @@ void CList_4b0300::InsertAfterItem(CListNode_4b0300* node, CListNode_4b0300* exi
             }
         }
         if (cur) {
-            CListNode_4b0300* oldNext = cur->next;
+            CListLink* oldNext = cur->next;
             cur->next = node;
             node->prev = cur;
             node->next = oldNext;
@@ -135,8 +135,8 @@ void CList_4b0300::InsertAfterItem(CListNode_4b0300* node, CListNode_4b0300* exi
 }
 
 // 0x4b0480
-void CList_4b0300::InsertBeforeItem(CListNode_4b0300* node, CListNode_4b0300* existing) {
-    CListNode_4b0300* cur = head;
+void CList::InsertBeforeItem(CListLink* node, CListLink* existing) {
+    CListLink* cur = head;
     if (cur) {
         while (existing != cur) {
             cur = cur->next;
@@ -146,7 +146,7 @@ void CList_4b0300::InsertBeforeItem(CListNode_4b0300* node, CListNode_4b0300* ex
             }
         }
         if (cur) {
-            CListNode_4b0300* oldPrev = cur->prev;
+            CListLink* oldPrev = cur->prev;
             cur->prev = node;
             node->prev = oldPrev;
             node->next = cur;
@@ -162,12 +162,12 @@ void CList_4b0300::InsertBeforeItem(CListNode_4b0300* node, CListNode_4b0300* ex
 }
 
 // 0x4b0510
-CListNode_4b0300* CList_4b0300::Func_4b0510(CList_4b0300* p0) { return p0->head; }
+CListLink* CList::Func_4b0510(CList* p0) { return p0->head; }
 
-// 0x4b0520 target: ?GetAt@CList_4b0300@@QAEPAUCListNode_4b0300@@_NH@Z
-__declspec(noinline) CListNode_4b0300* CList_4b0300::GetAt(bool fromHead, int i) {
+// 0x4b0520 target: ?GetAt@CList@@QAEPAUCListLink@@_NH@Z
+__declspec(noinline) CListLink* CList::GetAt(bool fromHead, int i) {
     if (fromHead) {
-        CListNode_4b0300* n = head;
+        CListLink* n = head;
         for (int k = 0; k < i; k++) {
             if (!n)
                 return 0;
@@ -175,7 +175,7 @@ __declspec(noinline) CListNode_4b0300* CList_4b0300::GetAt(bool fromHead, int i)
         }
         return n;
     }
-    CListNode_4b0300* n = tail;
+    CListLink* n = tail;
     for (int k = 0; k < i; k++) {
         if (!n)
             return 0;
@@ -251,7 +251,7 @@ CFxSystemBP* CFxManager::FindFxSystemBP(const char* name) {
 }
 
 // 0x4b0950
-void CFxManager::ReturnParticle(CFxParticle* p) { m_freeParticles.AddToFront((CListNode_4b0300*)p); }
+void CFxManager::ReturnParticle(CFxParticle* p) { m_freeParticles.AddToFront((CListLink*)p); }
 
 // 0x4b0960
 CFxParticle* CFxManager::GetParticle(bool none) {
@@ -336,7 +336,7 @@ CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx
     }
     CFxSystem* sys = new CFxSystem;
     sys->Init(bp, (RwMatrix_fx*)m, parent);
-    m_systems.AddToFront((CListNode_4b0300*)sys);
+    m_systems.AddToFront((CListLink*)sys);
     if (gFx.GetFxQuality() == 0)
         sys->SetRateMult(0.5f);
     else if (gFx.GetFxQuality() == 1)
@@ -347,7 +347,7 @@ CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx
     return sys;
 }
 
-extern CList_4b0300 gFxFreeParticles_b1266c; // 0xb1266c = gFxManager.m_freeParticles
+extern CList gFxFreeParticles_b1266c; // 0xb1266c = gFxManager.m_freeParticles
 // the system's particles go back to the free list; each prim blueprint keeps its live particles at +0x20
 // 0x4b0db0
 void CFxManager::DestroyFxSystem(CFxSystem* sys) {
@@ -356,13 +356,13 @@ void CFxManager::DestroyFxSystem(CFxSystem* sys) {
         while (p) {
             CFxParticle* next = (CFxParticle*)p->next;
             if (p->m_system == sys) {
-                ((CList_4b0300*)((char*)sys->m_bp->m_prims[i] + 0x20))->Remove((CListNode_4b0300*)p);
-                gFxFreeParticles_b1266c.AddToFront((CListNode_4b0300*)p);
+                ((CList*)((char*)sys->m_bp->m_prims[i] + 0x20))->Remove((CListLink*)p);
+                gFxFreeParticles_b1266c.AddToFront((CListLink*)p);
             }
             p = next;
         }
     }
-    m_systems.Remove((CListNode_4b0300*)sys);
+    m_systems.Remove((CListLink*)sys);
     sys->Exit();
     delete sys;
 }
@@ -375,7 +375,7 @@ bool CFxManager::Init() {
         m_matrices[i] = RwMatrixCreate();
     m_particles = new CFxParticle[1000];
     for (int i = 0; i < 1000; i++)
-        m_freeParticles.AddToFront((CListNode_4b0300*)&m_particles[i]);
+        m_freeParticles.AddToFront((CListLink*)&m_particles[i]);
     return true;
 }
 
@@ -403,7 +403,7 @@ void CFxManager::Func_4b10f0() {
     m_particles = new CFxParticle[1000];
     int i = 0;
     do {
-        m_freeParticles.AddToFront((CListNode_4b0300*)((char*)m_particles + i));
+        m_freeParticles.AddToFront((CListLink*)((char*)m_particles + i));
         i += 0x3c;
     } while (i < 0xea60);
 }
@@ -527,7 +527,7 @@ CFxSystem* CFxManager::Func_4b0b50(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix
         return 0;
     CFxSystem* sys = new CFxSystem();
     sys->Init(bp, local, parent);
-    m_systems.AddToFront((CListNode_4b0300*)sys);
+    m_systems.AddToFront((CListLink*)sys);
     if (gFx.GetFxQuality() == 0)
         sys->SetRateMult(0.5f);
     else if (gFx.GetFxQuality() == 1)
@@ -541,7 +541,7 @@ CFxSystem* CFxManager::Func_4b0b50(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix
 // 0x4b0e40
 // the systems' particles of each prim that belong to a dying system go back to the free list
 void CFxManager::Func_4b0e40() {
-    CList_4b0300* systems = &m_systems;
+    CList* systems = &m_systems;
     CFxSystem* sys = (CFxSystem*)systems->head;
     while (sys) {
         CFxSystem* next = (CFxSystem*)sys->next;
@@ -550,13 +550,13 @@ void CFxManager::Func_4b0e40() {
             while (p) {
                 CFxParticle* pnext = (CFxParticle*)p->next;
                 if (p->m_system == sys) {
-                    sys->m_bp->m_prims[i]->m_particles.Remove((CListNode_4b0300*)p);
-                    gFxFreeParticles_b1266c.AddToFront((CListNode_4b0300*)p);
+                    sys->m_bp->m_prims[i]->m_particles.Remove((CListLink*)p);
+                    gFxFreeParticles_b1266c.AddToFront((CListLink*)p);
                 }
                 p = pnext;
             }
         }
-        systems->Remove((CListNode_4b0300*)sys);
+        systems->Remove((CListLink*)sys);
         sys->Exit();
         sys->~CFxSystem();
         operator delete(sys);

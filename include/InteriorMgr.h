@@ -102,7 +102,7 @@ public:
     static void __stdcall AddSameGroupEffectInfos(InteriorEffectInfo_t* e, int);
     // 0x5ae680 ret 8, this unused: is a point of the effect's entity (its collision box moved by its matrix) inside the camera's or a player's box
     bool IsInteriorEffectVisible(C2dEffectInterior* effect, CEntity* entity);
-    void ReturnInteriorToPool(CListNode_4b0300* node); // 0x5ae460
+    void ReturnInteriorToPool(CListLink* node); // 0x5ae460
     // 0x5ae5d0 ret 4: the argument is an object (ped) with 0x404b30 (its position) called on it; compared against the node's ids
     Interior_c* GetPedsInterior(void* ped);                            // 0x5ae5d0
     void PruneVisibleEffects(InteriorEffectInfo_t* e, int n, int max, float radius); // 0x5ae9d0
@@ -110,10 +110,10 @@ public:
     bool Update();                                               // 0x5aef60
     // layout from the accesses of its methods and the constructor 0x5ae470 (size 0x4758)
     Interior_c m_Interiors[8];    // +0x0
-    CList_4b0300 m_InteriorPool; // +0x3ca0
+    CList m_InteriorPool; // +0x3ca0
     InteriorGroup_c m_InteriorGroups[8]; // +0x3cac (the pool of the nodes; was CRec_5adf40, the same 0xbc-byte record)
-    CList_4b0300 m_InteriorGroupList; // +0x428c
-    CList_4b0300 m_InteriorGroupPool; // +0x4298
+    CList m_InteriorGroupList; // +0x428c
+    CList m_InteriorGroupPool; // +0x4298
     int m_InteriorCount;          // +0x42a4
     char pad_42a8[0x100];
     int m_ObjectCount; // +0x43a8

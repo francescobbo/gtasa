@@ -3,7 +3,7 @@
 #include <new>
 #include "RdataConsts.h"
 #include "Task.h"
-#include "GoToPointView.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "IkMgr.h"
 #include "tasks/TaskComplexSeekEntityXYOffset.h"
 #include "TaskManager.h"
@@ -168,7 +168,7 @@ int CTaskComplexPartner::Func_6ae610() {
 // 0x6ae640
 void CTaskComplexPartner::Func_6ae640(CVector* p0) { field_40 = *p0; }
 
-extern const char g_8a1d6c[];            // 0x8a1d6c ""
+extern char g_8a1d6c[];                  // 0x8a1d6c ""
 void RequestModel(int id, int flags);    // 0x408b00
 // 0x6ae680
 void CTaskComplexPartner::StreamRequiredAnims() {
@@ -197,7 +197,7 @@ void CTaskComplexPartner::RemoveStreamedAnims() {
 }
 
 // 0x6ae760
-void* CTaskComplexPartnerDeal::CreateFirstSubTask(void* p0) { return Func_6ae250(p0); }
+void* CTaskComplexPartnerDeal::CreateFirstSubTask(void* p0) { return CTaskComplexPartner::CreateFirstSubTask(p0); }
 
 bool Func_686ed0(); // 0x686ed0 the gangs anim block is wanted
 
@@ -228,7 +228,7 @@ void* CTaskComplexPartnerDeal::GetPartnerSequence() {
 }
 
 // 0x6ae950
-void* CTaskComplexPartnerGreet::CreateFirstSubTask(void* p0) { return Func_6ae250(p0); }
+void* CTaskComplexPartnerGreet::CreateFirstSubTask(void* p0) { return CTaskComplexPartner::CreateFirstSubTask(p0); }
 
 // 0x6ae960
 void CTaskComplexPartnerGreet::StreamRequiredAnims() {
@@ -821,7 +821,7 @@ CTaskComplexPartnerChat::~CTaskComplexPartnerChat() {
         Func_4f0270();
 }
 
-extern short gConversationLines[8];  // 0xbf0a28 the lines, two per exchange
+extern short gConversationLines[4][2]; // 0xbf0a28 the lines, two per exchange
 extern short gConversationExchanges; // 0xbf0a24
 // the next exchange (+0x5b counts down): turn to the partner, then with a conversation (+0x74, the
 // leader's +0x74 for the other) the two chats of the exchange's line pair (the last one resets +0x5b),
@@ -839,8 +839,8 @@ void* CTaskComplexPartnerChat::GetPartnerSequence() {
         field_74 = ((CTaskComplexPartnerChat*)((CPedIntelligence*)field_38->m_intelligence)->Func_61d280(0x4b4))->field_74;
     if (field_74) {
         int k = field_5b;
-        int l0 = (unsigned short)gConversationLines[(3 - k) * 2];
-        int l1 = (unsigned short)gConversationLines[(3 - k) * 2 + 1];
+        int l0 = (unsigned short)gConversationLines[3 - k][0];
+        int l1 = (unsigned short)gConversationLines[3 - k][1];
         if (3 - k == gConversationExchanges)
             field_5b = 0;
         if (field_58) {
@@ -1126,7 +1126,7 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
                     }
                 }
             }
-            ((CGoToPointView*)go)->Func_66a600(&target, 0.5f, false);
+            ((CTaskSimpleGoTo*)go)->Func_66a600(&target, 0.5f, false);
         }
         if (far && 4.0f > d2 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
             field_14 = d;

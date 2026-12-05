@@ -1,5 +1,5 @@
 #pragma once
-// name inferred from behaviour (no RTTI: it is a local of CDecision_5dcab0::Func_620600, 0x620600):
+// name inferred from behaviour (no RTTI: it is a local of CDecision::Func_620600, 0x620600):
 // a decision's candidate responses with cumulative probabilities.
 struct CDecisionChoice {
     void Choose(int preferred, short* type, int* index); // 0x61caa0

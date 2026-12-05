@@ -40,7 +40,7 @@ int CTaskComplexWanderFlee::GetWanderType() { return 6; }
 void CTaskComplexWanderFlee::ScanForStuff(void* ped) {}
 
 // 0x682f30
-void* CTaskComplexWanderFlee::ControlSubTask(void* p0) { return Func_69feb0(p0); }
+void* CTaskComplexWanderFlee::ControlSubTask(void* p0) { return CTaskComplexWander::ControlSubTask(p0); }
 
 // 0x682fb0
 int CTaskComplexFleePoint::GetTaskType() { return 908; }
@@ -495,7 +495,7 @@ CTaskComplexFleeShooting::CTaskComplexFleeShooting(void* e, bool a, float b, int
 int CTaskComplexFleeShooting::GetTaskType() { return 928; }
 
 // 0x684950
-void* CTaskComplexFleeShooting::CreateNextSubTask(void* p0) { return Func_684510(p0); }
+void* CTaskComplexFleeShooting::CreateNextSubTask(void* p0) { return CTaskComplexSmartFleeEntity::CreateNextSubTask(p0); }
 
 // 0x684870 target: ??1CTaskComplexFleeShooting@@UAE@XZ
 CTaskComplexFleeShooting::~CTaskComplexFleeShooting() {

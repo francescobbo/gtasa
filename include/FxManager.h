@@ -13,7 +13,7 @@ public:
     void Func_4a4be0(RwCamera_fx* camera, float dt); // 0x4a4be0 gFxManager.Update
     void Func_4a4c00(RwCamera_fx* camera, bool a1);
     void Func_4a4fe0(int quality); // 0x4a4fe0 sets field_54
-    int GetFxQuality();            // 0x4a4ff0 (FxQuality.h declares it on CFxQuality, the same object)
+    int GetFxQuality();            // 0x4a4ff0 (the getter of field_54)
     int Func_4a0930(int i);        // 0x4a0930 field_5c + i * 0x20 + 0xb4
     void Func_4a4c10();
     void Func_4a4df0();
@@ -62,7 +62,7 @@ public:
     CFxSystem* prt_watersplash;      // +0x38
     CFxSystem* prt_wheeldirt;        // +0x3c
     CFxSystem* prt_glass;            // +0x40
-    CList_4b0300 m_entityFx;         // +0x44 FxEntitySystem (FxEntitySystem.h)
+    CList m_entityFx;         // +0x44 FxEntitySystem (FxEntitySystem.h)
     int field_50;                    // +0x50
     int field_54;                    // +0x54 FxQuality (setter 0x4a4fe0, getter 0x4a4ff0; gta-reversed Fx_c::m_FxQuality)
     char pad_58[4];

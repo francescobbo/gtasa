@@ -275,7 +275,7 @@ CQuadBike::CQuadBike(int model, int createdBy) : CAutomobile(model, createdBy, f
     field_98c.animGroup = 10;
     field_9b4 = field_9b0 = field_9ac = 0.0f;
     int idx = (unsigned char)mi[0x4a];
-    field_988 = (intptr_t)(((char*)&gBikeHandling_cb5964) + (idx << 6));
+    field_988 = (intptr_t)gBikeHandling_cb5964[idx];
     field_9a8 = 1.0f;
     m_nVehicleSubType = 2;
     CAutomobile::SetupSuspensionLines();
@@ -410,10 +410,6 @@ void CQuadBike::PreRender() {
     ((CVehicleModelInfo*)mi)->GetWheelPosn(0, (CVector*)vec, false);
 }
 
-class CEhBulkCall_6d40e0 {
-public:
-    void Call(); // 0x6d40e0
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8bd2ac[]; // 0x8bd2ac
 void VehicleDelete(int);        // 0x71d2e0

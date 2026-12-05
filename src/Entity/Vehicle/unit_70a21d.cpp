@@ -21,6 +21,7 @@
 #include "DataGlobalsC.h"
 #include "VehicleAnimGroup.h"
 #include "DataGlobals.h"
+#include "RideAnimData.h"
 
 // Unit 0x70a21d-0x70ad60 (no RTTI; end: low objmap boundary): car transmission.
 
@@ -182,9 +183,7 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
     return gDriveAcceleration_cb9214;
 }
 
-struct CBikeAnimation_70a {
-    void Destroy();
-};
+
 // 0x70a910
 // sic: a short table at +0x2fa, not declared in the base classes
 int CTrailer::Func_70a910(short a0) { return ((short*)((char*)this + 0x2fa))[a0]; }
@@ -198,7 +197,7 @@ bool CTrailer::Func_70a950() {
 }
 
 // 0x70a990
-void CBikeAnimation_70a::Destroy() {}
+CRideAnimData::~CRideAnimData() {}
 
 // 0x70ab00
 void CVehicle::Func_70ab00(unsigned char a) { (*(int*)&this->pad_519[91]) = a * 0x1010101; }
@@ -255,11 +254,11 @@ void CVehicle::Render() {
     vehicle->CEntity::Render();
 }
 
-extern unsigned char gDraft_bc5b34; // 0xbc5b34
+extern unsigned char gDraft_bc5b34[2]; // 0xbc5b34 (the two chosen extras, see VehicleModelInfo.cpp)
 
 // 0x70a930
 void Func_70a930(unsigned char* param_1, unsigned char* param_2) {
-    *param_1 = gDraft_bc5b34;
+    *param_1 = gDraft_bc5b34[0];
     *param_2 = g_bc5b35_710;
     return;
 }
@@ -313,7 +312,7 @@ unsigned int Func_70a810(int param_1) {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8a3170[]; // 0x8a3170
-extern void* gDraftVtable_8ad618[]; // 0x8ad618
+extern char gDraftVtable_8ad618[]; // 0x8ad618 (CAEVehicleAudioEntity vtable, see AEAudioEntity.h)
 
 // Field offsets follow the original object layout.
 class CEhBulkView_70a21d {

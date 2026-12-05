@@ -328,17 +328,17 @@ bool CAEPedSpeechAudioEntity::IsGlobalContextPain(short s) {
 }
 
 // the slot's reset (0x4ee170's body, which these inline)
-static inline void ClearSlot_4ef(char* s) {
-    *(short*)s = 0;
-    *(short*)(s + 0xc) = -1;
-    *(short*)(s + 0xe) = -1;
-    *(int*)(s + 4) = 0;
-    *(int*)(s + 8) = 0;
-    *(int*)(s + 0x10) = 0;
-    *(short*)(s + 0x14) = -1;
-    *(short*)(s + 0x19) = 0;
-    s[0x18] = 0;
-    *(short*)(s + 0x16) = -1;
+static inline void ClearSlot_4ef(CAEPedSpeechSlot* s) {
+    s->Status = 0;
+    s->SoundID = -1;
+    s->SoundBankID = -1;
+    s->AudioEntity = 0;
+    s->Sound = 0;
+    s->StartPlaybackTime = 0;
+    s->GlobalContext = -1;
+    *(short*)&s->ReservedForPedConversation = 0;
+    s->ForceAudible = 0;
+    s->PedAudioType = -1;
 }
 // the entity the pedless speech is attached to (+0x114, a registered reference); its position
 static inline CVector* EntityPos_4ef(char* e) {
@@ -411,7 +411,7 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeechAndClearSlot() {
             (((CAESound*)this->field_a0))->StopSoundAndForget();
         this->field_a0 = 0;
     }
-    ClearSlot_4ef(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c);
+    ClearSlot_4ef(&gSpeechSlots[this->m_speechSlot]);
     this->m_IsPlayingSpeech = 0;
     this->m_speechSlot = -1;
 }
@@ -622,19 +622,19 @@ bool CAEPedSpeechAudioEntity::CanPedSayGlobalContext(short s) {
         return false;
     switch (type) {
         case 0:
-            if (((unsigned char*)gGenSfx_91fab0)[(row * 0xd1 + this->m_VoiceID) * 2] != 0xff)
+            if (gGenSfx_91fab0[row][this->m_VoiceID][0] != 0xff)
                 return true;
             break;
         case 1:
-            if (((unsigned short*)gEmgSfx_92a710)[(row * 0x2e + this->m_VoiceID) * 2] != 0xffff)
+            if ((unsigned short)gEmgSfx_92a710[row][this->m_VoiceID][0] != 0xffff)
                 return true;
             break;
         case 2:
-            if (((unsigned short*)gPlayerSfx_92c138)[(row * 0x14 + this->m_VoiceID) * 2] != 0xffff)
+            if ((unsigned short)gPlayerSfx_92c138[row][this->m_VoiceID][0] != 0xffff)
                 return true;
             break;
         case 3:
-            if (((unsigned short*)gGangSfx_92e860)[(row * 0x34 + this->m_VoiceID) * 2] != 0xffff)
+            if ((unsigned short)gGangSfx_92e860[row][this->m_VoiceID][0] != 0xffff)
                 return true;
             break;
     }
@@ -720,7 +720,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
         *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 5;
         return;
     }
-    ClearSlot_4ef(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c);
+    ClearSlot_4ef(&gSpeechSlots[this->m_speechSlot]);
     this->m_IsPlayingSpeech = 0;
     if (this->m_PedAudioType == 2)
         g_bf0a13 = 0;
@@ -783,7 +783,7 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
         this->m_IsPlayingSpeech = 0;
         if (this->m_PedAudioType == 2)
             g_bf0a13 = 0;
-        ClearSlot_4ef(((char*)&gSpeechSlots[this->m_speechSlot]));
+        ClearSlot_4ef(&gSpeechSlots[this->m_speechSlot]);
         this->field_a0 = 0;
         this->m_SoundID = m1;
         this->m_BankID = m1;
@@ -1041,7 +1041,7 @@ short __fastcall CanWePlayScriptedSpeech(void* self) {
 // 0x4ef8c0
 int CAEPedSpeechAudioEntity::Func_4ef8c0(short s) {
     int n = 0;
-    char* p = (char*)&gSpeechSlots[0].GlobalContext;
+    char* p = ((char*)gSpeechSlots) + 0x14;
     for (int i = 5; i != 0; i--, p += 0x1c)
         if (*(short*)(p - 0x14) != 0 && *(short*)p == s)
             n++;
@@ -1397,7 +1397,7 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
     CAESound* s = AESoundManager.RequestNewSound(&sound);
     this->field_a0 = s;
     if (!s) {
-        ClearSlot_4ef(((char*)&gSpeechSlots[this->m_speechSlot]));
+        ClearSlot_4ef(&gSpeechSlots[this->m_speechSlot]);
         this->m_IsPlayingSpeech = 0;
         if (this->m_PedAudioType == 2)
             g_bf0a13 = 0;
@@ -1657,7 +1657,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     if (type < 0 || type >= 6)
         return;
     if (type == 5) {
-        if (!((CSpeech*)this)->Func_4ef030(*(int*)(mi + 4)))
+        if (!Func_4ef030(*(int*)(mi + 4)))
             return;
     } else {
         short v = *(short*)(mi + 0x42);

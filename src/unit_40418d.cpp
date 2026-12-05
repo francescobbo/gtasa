@@ -100,9 +100,9 @@ void RemoveIpl_404530(int i) { RemoveModel(i + 0x62a7); }
 // 0x404550
 int GetIplFlags_404550(int i) { return gStreamingInfo[i + 0x62a7].flags; }
 
-// the compiler's scalar deleting dtor (??_G) in the original; nothing in this unit deletes a node, so written out
+// the original's scalar deleting dtor (??_G): ~CQuadTreeNode, then operator delete when flags & 1; nothing in this unit deletes a node, so written out
 // 0x4045c0
-CQuadTreeNode* CQuadTreeNode::DeletingDtor_4045c0(unsigned char flags) {
+CQuadTreeNode* CQuadTreeNode::DestroyNode_4045c0(unsigned char flags) {
     this->~CQuadTreeNode();
     if (flags & 1)
         operator delete(this);

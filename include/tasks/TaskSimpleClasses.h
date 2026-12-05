@@ -1334,12 +1334,14 @@ class CTaskSimpleHitByGunFromFront : public CTaskSimpleRunAnim { // vtable 0x8b8
 public:
     CTaskSimpleHitByGunFromFront() : CTaskSimpleRunAnim(0, 28, 4.0f, 408, "HitByGunFromFront", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
+    bool Func_651100(int a0); // 0x651100 last vtable slot of this class (vtable 0x8b8ac4): CEntity::TestCollision on this
 };
 
 class CTaskSimpleHitByGunFromLeft : public CTaskSimpleRunAnim { // vtable 0x8b8b44
 public:
     CTaskSimpleHitByGunFromLeft() : CTaskSimpleRunAnim(0, 29, 4.0f, 409, "HitByGunFromLeft", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
+    bool Func_651280(int arg0); // 0x651280 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
 };
 
 class CTaskSimpleHitByGunFromRear : public CTaskSimpleRunAnim { // vtable 0x8b8b04
@@ -1761,6 +1763,7 @@ public:
     bool MakeAbortable(void* a, int b, void* c);
     CTask* Clone();             // 0x659720
     bool ProcessPed(void* ped); // 0x655a10
+    bool Func_655c00(void* ped); // 0x655c00 adds the event at +0x8 to the ped's event group (ped+0x47c, +0x68); returns true (src/unit_655bc7.cpp)
     int field_8;                // +0x8
     int field_c;                // +0xc
     char field_10;              // +0x10
@@ -1806,7 +1809,7 @@ public:
     int GetTaskType();
     // +0x10 anim name, +0x28 block name, +0x38 blend, +0x3c anim hierarchy, +0x40 time (-1: none),
     // +0x44 timer, +0x50 offset, +0x5c anim flags, +0x60 anim id (through casts)
-    CTaskSimpleRunNamedAnim(int); // base-only: CTaskSimpleAnim(0), defined inline in unit_6939c0.cpp (CTaskSimpleSlideToCoord 0x695d40)
+    CTaskSimpleRunNamedAnim(int); // base-only: CTaskSimpleAnim(0), defined inline in unit_6939c0.cpp (used by the CTaskSimpleSlideToCoord ctor, TaskComplexWander.cpp)
     CTaskSimpleRunNamedAnim(const char* anim, const char* block, int flags, float blend, int time,
                             bool b1, bool b4, bool b5, bool b2); // 0x63a060 (+0xc bits 1, 4, 5, 2)
     CTask* Clone();                                              // 0x63aed0

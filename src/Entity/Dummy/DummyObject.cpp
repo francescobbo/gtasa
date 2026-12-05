@@ -38,14 +38,8 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern void* gDraftVtable_8b1cf4[]; // 0x8b1cf4
 void AddEntityToIplRange(int, int);   // 0x404da0
 
-// Field offsets follow the original object layout.
-class CEhBulkView_5b58f0 {
-public:
-    unsigned int* Func_5b5910(int param_2);
-};
-
 // 0x5b5910
-unsigned int* CEhBulkView_5b58f0::Func_5b5910(int param_2) {
+unsigned int* CDummyObject::Func_5b5910(int param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     try {
         unsigned char bVar1;

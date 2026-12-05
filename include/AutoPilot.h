@@ -9,6 +9,8 @@ struct CAutoPilotNodeAddress {
     int IsNotEqual(const void* o);   // 0x421ac0
     int IsLess(const void* o);       // 0x421af0
     CVector* ToVector(CVector* out); // 0x421bd0
+    unsigned short Func_421b40(const CAutoPilotNodeAddress* o); // 0x421b40 compares m_wAreaId only (high byte of the area, low byte = equal)
+    unsigned short Func_421b60(const CAutoPilotNodeAddress* o); // 0x421b60 the same, not equal
 }; // the POD form of the path node address (NodeAddress.h has a ctor: that one is returned by hidden pointer); CAutoPilot holds arrays of it
 class CAutoPilot {
 public:

@@ -10,6 +10,7 @@
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "StaticObjects.h"
+#include "RGBAEmptyDtor.h"
 #include "AudioEngine.h"
 #include "Clothes.h"
 #include "PedIntelligence.h"
@@ -1081,4 +1082,4 @@ extern float g_9145c4; // 0x9145c4
 float g_9e0cbc = g_9145c4 * 10.0; // 0x9e0cbc
 
 // 0x43f6b0
-CStatic_468200::~CStatic_468200() {}
+CRGBAOutOfLine::~CRGBAOutOfLine() {}

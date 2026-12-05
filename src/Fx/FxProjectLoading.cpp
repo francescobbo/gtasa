@@ -397,7 +397,7 @@ CFxSystemBP* CFxManager::Func_5d6b00(char* name, FILE* f) {
     sscanf(line, "%d", &version);
     CFxSystemBP* bp = new CFxSystemBP;
     bp->Load(name, f, version);
-    m_systemBPs.AddToFront((CListNode_4b0300*)bp);
+    m_systemBPs.AddToFront((CListLink*)bp);
     return bp;
 }
 
@@ -428,7 +428,7 @@ bool CFxManager::LoadFxProject(char* name) {
         sscanf(line2, "%d", &version);
         CFxSystemBP* bp = new CFxSystemBP;
         bp->Load(name, f, version);
-        m_systemBPs.AddToFront((CListNode_4b0300*)bp);
+        m_systemBPs.AddToFront((CListLink*)bp);
         Func_4b2950(f, line, 256);
         Func_4b2950(f, line, 256);
         sscanf(line, "%s", word);

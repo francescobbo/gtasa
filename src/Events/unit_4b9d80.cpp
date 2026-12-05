@@ -241,8 +241,8 @@ void Func_441cc0(char flag) {
 // 0x441d30
 void __stdcall Func_441d30(int* ped) {
     int groupIdx = *(int*)(ped[0x120] + 0x38);
-    CPedGroupMembership* rec = &gPedGroups[groupIdx].membership; // 0xc96780 + 8 + idx * 0x2d4
-    if (((char*)&gPedGroupActive)[groupIdx] == 0 || rec->Func_6120d0((CPed*)ped) == 0) {
+    CPedGroupMembership* rec = &gPedGroups[groupIdx].membership; // membership of the group (+8 in CPedGroup, stride 0x2d4)
+    if (gPedGroupActive[groupIdx] == 0 || rec->Func_6120d0((CPed*)ped) == 0) {
         return;
     }
     int posIdx = 0;
@@ -257,7 +257,7 @@ void __stdcall Func_441d30(int* ped) {
                 if (attempt > 0 && (uintptr_t)nextOffsetY > 0xca6de3) {
                     return;
                 }
-                float ox = ((float*)&gGangFollowerOffsets)[(posIdx + attempt) * 2];
+                float ox = gGangFollowerOffsets.xy[(posIdx + attempt) * 2];
                 float oy = *nextOffsetY;
                 float* basePos = (float*)((CPlaceable*)ped)->GetPosition();
                 target.x = basePos[0] + ox;

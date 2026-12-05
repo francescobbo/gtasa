@@ -5,6 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
+#include "Automobile.h"
 #include "Weapon.h"
 #include "Vector.h"
 #include "AccidentManager.h"
@@ -22,12 +23,6 @@ bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, fl
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
 void AddParticle_652(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e,
                      int f, int g, float h, int life, float i); // 0x746680
-
-// Left as a copy: 0x6e28b0 is defined on CAutomobile (it calls CAutomobile::Func_6dc760 on this) but the receiver
-// here is a non-player CPed; the original TU treats it as a method of a common base, which is not proven here.
-struct CPedView_652 {
-    void Func_6e28b0(); // 0x6e28b0
-};
 
 // 0x6528a0
 CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) {
@@ -111,7 +106,8 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
             a = 1.0f;
         ped->m_member50c.field_c = (float)acos(a);
     }
-    ((CPedView_652*)ped)->Func_6e28b0();
+    // sic: 0x6e28b0 is CAutomobile's method (Automobile.cpp), and the original calls it with this = the ped
+    ((CAutomobile*)ped)->Func_6e28b0();
     if (BloodOn() && !(field_c & 2)) {
         unsigned dt = gTimeMs - field_8;
         float t;

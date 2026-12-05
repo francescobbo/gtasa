@@ -431,7 +431,8 @@ void Func_6cc760(int g) {
 void Func_6cc7a0(bool keep) {
     ClearPrints(keep);
     // sic: the clears step a char* through the records (the plain loop over gPreviousBriefs loses the match)
-    char* p = (char*)&gPreviousBriefs[0].m_pString;
+    tPreviousBrief* brief0 = gPreviousBriefs;
+    char* p = (char*)&brief0->m_pString;
     int i = 0x14;
     do {
         *(int*)(p - 0x1c) = 0;
@@ -465,7 +466,8 @@ void Func_6cc7e0() {
         q += 0x30;
     } while (--n);
     // sic: as in Func_6cc7a0
-    char* r = (char*)&gPreviousBriefs[0].m_pString;
+    tPreviousBrief* brief0 = gPreviousBriefs;
+    char* r = (char*)&brief0->m_pString;
     int m = 0x14;
     do {
         ((tPreviousBrief*)(r - 0x1c))->m_pText = 0;

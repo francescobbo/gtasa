@@ -211,12 +211,12 @@ static void WindSide_511(char* snd, float base, CVector P, CVector F, float side
         float d2 = R.z * v2.z + R.x * v2.x + R.y * v2.y;
         float d1 = v1.y * R.y + v1.x * R.x + v1.z * R.z;
         CVector D = {d1 * R.x - d2 * R.x, d1 * R.y - d2 * R.y, R.z * d1 - d2 * R.z};
-        float m = ((CVecMag*)&D)->Magnitude();
+        float m = ((CVector*)&D)->Magnitude();
         if (0.35f < m) {
             float k = (float)((m - 0.35) / 0.95);
             CVector Q = {F.x + P.x, P.y + F.y, F.z + P.z}; // sic: P + F on both sides
             CVector diff = {Q.x - colPoint[0], Q.y - colPoint[1], Q.z - colPoint[2]};
-            float s = (float)(1.0 - ((CVecMag*)&diff)->Magnitude() / 6.0) * k;
+            float s = (float)(1.0 - ((CVector*)&diff)->Magnitude() / 6.0) * k;
             add = (float)(log10f(s) * 20.0 + 30.0);
             speed = (float)(k * 1.75 + 1.75);
         }

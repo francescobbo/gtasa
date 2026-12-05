@@ -34,7 +34,6 @@ public:
     // virtual overrides (RTTI slots; the others are inherited)
     char GetModelType();                             // 0x4d18d0 (6)
     int GetAnimFileIndex();                              // 0x4d18e0
-    void Func_4cee70();                                  // 0x4cee70 (CClumpModelInfo::Init, kept as a call here)
     void Init();                                         // 0x4d18a0
     void DeleteRwObject();                               // 0x4d3c30
     void ConvertAnimFileIndex();                         // 0x4d1950
@@ -77,6 +76,8 @@ public:
     bool IsBitSet_407560(int bit);                       // 0x407560 bit of field_4e (signed byte at +0x4e, Streaming.cpp)
     void Func_5d7420(float v);                           // 0x5d7420 sets field_228 (src/unit_5d7270.cpp)
     void* Func_5f1800(int i);                            // 0x5f1800 m_apDirtMaterials[i] (src/unit_5ead60.cpp)
+    void Func_5cdc10(int bikeSteer, float frontSize, float rearSize); // 0x5cdc10 sets +0x58 from the int, then the wheel sizes +0x40 / +0x44 (src/Collision/ColAccel.cpp; no caller found)
+    void Func_5cdbc0(char* name);                        // 0x5cdbc0 copies 8 bytes to +0x32 (src/Collision/ColAccel.cpp)
 
     void* m_pPlateMaterial;                              // +0x24 (gta-reversed; SetClump makes it from the plate, DeleteRwObject clears it)
     char m_szPlateText[8];                               // +0x28 (0 when empty; 0x4d2c60 / 0x4d2c70)

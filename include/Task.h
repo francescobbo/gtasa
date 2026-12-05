@@ -36,7 +36,6 @@ public:
 
     static void* operator new(size_t size); // 0x639c00
     static void operator delete(void* p);   // 0x639c10
-    void Func_4c5720(float a);              // 0x4c5720  (from EventHandler.cpp)
 
     CTask* m_Parent; // +0x4, set by CTaskComplex::SetSubTask (0x639ab0)
 };

@@ -936,7 +936,7 @@ extern unsigned char gActiveCam;  // 0xbfc4a1 current camera index
 extern float g_bfc53c;            // 0xbfc53c
 // the pair of a gang follower slot for a (-1..1, -1..1) grid cell (0,0 gives the first pair)
 // 0x62f9b0
-float* CGangFollowerOffsets_6c2::Func_62f9b0(int x, int y) {
+float* CGangFollowerOffsets::Func_62f9b0(int x, int y) {
     int idx = 0;
     if (x == -1) {
         if (y == -1) idx = 5;
@@ -2230,10 +2230,10 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         }
         {
             void* m = CTask::operator new(0x20);
-            CTask* t = m ? (CTask*)((CTaskInit*)m)->Func_6afbb0(fb > fa ? b : a, 0, 1, 1, 10.0f) : 0;
+            CTask* t = m ? (CTask*)::new (m) CTaskComplexBeInCouple(fb > fa ? b : a, 0, 1, 1, 10.0f) : 0;
             ((CTaskManager*)((char*)first->m_intelligence + 4))->SetTask(t, 3, 0);
             m = CTask::operator new(0x20);
-            t = m ? (CTask*)((CTaskInit*)m)->Func_6afbb0(fb > fa ? a : b, 1, 1, 1, 10.0f) : 0;
+            t = m ? (CTask*)::new (m) CTaskComplexBeInCouple(fb > fa ? a : b, 1, 1, 1, 10.0f) : 0;
             ((CTaskManager*)((char*)second->m_intelligence + 4))->SetTask(t, 3, 0);
         }
         CVector* ap = Pos_632(a);
@@ -2437,7 +2437,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             if (IsPlayerInSpecialArea()) {
                 if (rand() & 3) {
                     void* m = CTask::operator new(0x38);
-                    CTask* t = m ? (CTask*)((CTaskInit*)m)->Func_493f00(6, (unsigned char)RandomRange(0, 8), 1) : 0;
+                    CTask* t = m ? (CTask*)::new (m) CTaskComplexWanderCriminal(6, (unsigned char)RandomRange(0, 8), 1) : 0;
                     ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
                 } else if (type != 6) {
                     void* m = CObject::operator new(0x17c);
@@ -2449,7 +2449,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                     off.y = 0.45f;
                     off.z = 0.35f;
                     void* m2 = CTask::operator new(0x3c);
-                    CTask* t = m2 ? (CTask*)((CTaskInit*)m2)->Func_6bf5a0(obj, &off, 1, 1, 0x13e, 0x51, 0) : 0;
+                    CTask* t = m2 ? (CTask*)::new (m2) CTaskSimpleHoldEntity(obj, &off, 1, 1, 0x13e, 0x51, 0) : 0;
                     ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t, 4);
                 }
             } else {

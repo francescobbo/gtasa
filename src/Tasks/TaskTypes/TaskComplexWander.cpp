@@ -7,7 +7,7 @@
 #include "RdataConsts.h"
 #include "PointRoute.h"
 #include "DraftArg.h"
-#include "GoToPointView.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "IkMgr.h"
 #include "PathNode.h"
 #include "Wanted.h"
@@ -2344,7 +2344,7 @@ void* CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(void* p) {
                 }
             }
             if (Func_69cb80(ped)) {
-                ((CGoToPointView*)m_pSubTask)->Func_66a600(&field_28, 0.5f, 0);
+                ((CTaskSimpleGoTo*)m_pSubTask)->Func_66a600(&field_28, 0.5f, 0);
                 return m_pSubTask;
             }
         }
@@ -2644,7 +2644,7 @@ void* CTaskComplexWanderCop::CreateNextSubTask(void* p) {
 }
 
 // 0x69fb70
-void* CTaskComplexWanderProstitute::CreateFirstSubTask(void* p0) { return Func_69f0e0(p0); }
+void* CTaskComplexWanderProstitute::CreateFirstSubTask(void* p0) { return CTaskComplexWander::CreateFirstSubTask(p0); }
 
 // 0x69ec70
 CTask* CTaskComplexWanderProstitute::Clone() {
@@ -2664,7 +2664,7 @@ float g_ca649c = cosf(0.39269909f); // 0xca649c
 // the object is not identifiable: its dtor is empty
 // 0x89c140 target: ??__EgStatic_89c140@@YAXXZ
 // 0x89dd90 target: ??__FgStatic_89c140@@YAXXZ
-CStaticE_89c140 gStatic_89c140;
+CStaticLifetimeAnchor gStatic_89c140;
 // 0x89c150 target: ??__Eg_ca6508@@YAXXZ
 // 0x89dda0 target: ??__Fg_ca6508@@YAXXZ
 CPatrolRoute g_ca6508; // 0xca6508

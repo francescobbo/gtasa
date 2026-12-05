@@ -130,7 +130,7 @@ extern tSpriteNameMask gHudSpriteNames[6]; // 0x943f4c
 
 // 0xbfc448 (the main camera object, set up with the RenderWare camera by 0x5dac70). Its layout
 // isn't reconstructed yet: fields are written by offset (B/W/D/F = byte/short/int/float at this+off).
-extern unsigned char g_c33995;                 // 0xc33995
+extern char g_c33995;                          // 0xc33995
 extern float g_bfc050;                         // 0xbfc050
 extern float g_bfc054;                         // 0xbfc054
 extern float gF_bfc058;                        // 0xbfc058
@@ -588,7 +588,7 @@ void Func_5d7d50() {
     LF(0x18) = -2.0f;
     LF(0x14) = -2.0f;
     LF(0x10) = -2.0f;
-    gColModel_9e057c.Func_40ffa0((const void*)(frame + 0x100 - 0x18), (const void*)(frame + 0x100 - 0xc));
+    gColModel_9e057c.SetBox((const void*)(frame + 0x100 - 0x18), (const void*)(frame + 0x100 - 0xc));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
@@ -600,7 +600,7 @@ void Func_5d7d50() {
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    gCutColModels[0].Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gCutColModels[0].SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
@@ -612,7 +612,7 @@ void Func_5d7d50() {
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    gCutColModels[1].Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gCutColModels[1].SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0608 = 0;
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
@@ -624,7 +624,7 @@ void Func_5d7d50() {
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    gCutColModels[2].Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gCutColModels[2].SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
@@ -636,7 +636,7 @@ void Func_5d7d50() {
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    gCutColModels[3].Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gCutColModels[3].SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
@@ -648,7 +648,7 @@ void Func_5d7d50() {
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    gCutColModels[4].Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gCutColModels[4].SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0698 = 0;
     gColModel_9e0970.AllocateData(0x3, 0, 0x2, 0, 0, 0);
     LF(0x18) = 0.0f;
@@ -688,7 +688,7 @@ void Func_5d7d50() {
     LF(0xc) = -0.3499999940395355f;
     LF(0x8) = -0.3499999940395355f;
     LF(0x4) = -1.0f;
-    gColModel_9e0970.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0970.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0998 = 0;
     gColModel_9e09a0.AllocateData(0x9, 0, 0x2, 0, 0, 0);
     LF(0x18) = 0.0f;
@@ -752,7 +752,7 @@ void Func_5d7d50() {
     LF(0xc) = -0.3499999940395355f;
     LF(0x8) = -0.3499999940395355f;
     LF(0x4) = -1.0f;
-    gColModel_9e09a0.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e09a0.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e09c8 = 0;
     gColModel_9e09d0.AllocateData(0x3, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
@@ -777,7 +777,7 @@ void Func_5d7d50() {
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = 0.0f;
     LF(0x4) = -0.6000000238418579f;
-    gColModel_9e09d0.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e09d0.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e09f8 = 0;
     gColModel_9e0a00.AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = 0.8500000238418579f;
@@ -806,7 +806,7 @@ void Func_5d7d50() {
     LF(0xc) = -1.2000000476837158f;
     LF(0x8) = -0.30000001192092896f;
     LF(0x4) = -0.20000000298023224f;
-    gColModel_9e0a00.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0a00.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0a28 = 0;
     gColModel_9e0a30.AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = 0.15000000596046448f;
@@ -835,7 +835,7 @@ void Func_5d7d50() {
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = -0.6000000238418579f;
     LF(0x4) = -0.15000000596046448f;
-    gColModel_9e0a30.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0a30.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0a58 = 0;
     gColModel_9e0a60.AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = -0.4000000059604645f;
@@ -864,7 +864,7 @@ void Func_5d7d50() {
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.20000000298023224f;
     LF(0x4) = -0.30000001192092896f;
-    gColModel_9e0a60.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0a60.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0a88 = 0;
     gColModel_9e0a90.AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = -0.4000000059604645f;
@@ -893,7 +893,7 @@ void Func_5d7d50() {
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.8999999761581421f;
     LF(0x4) = -0.30000001192092896f;
-    gColModel_9e0a90.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0a90.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0ab8 = 0;
     gColModel_9e0ac0.AllocateData(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = -0.30000001192092896f;
@@ -914,7 +914,7 @@ void Func_5d7d50() {
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.4000000059604645f;
     LF(0x4) = -0.4000000059604645f;
-    gColModel_9e0ac0.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0ac0.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0ae8 = 0;
     gColModel_9e0af0.AllocateData(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
@@ -935,7 +935,7 @@ void Func_5d7d50() {
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = -0.30000001192092896f;
     LF(0x4) = -0.30000001192092896f;
-    gColModel_9e0af0.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0af0.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0b18 = 0;
     gColModel_9e0b20.AllocateData(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
@@ -956,7 +956,7 @@ void Func_5d7d50() {
     LF(0xc) = -0.20000000298023224f;
     LF(0x8) = -0.20000000298023224f;
     LF(0x4) = -0.20000000298023224f;
-    gColModel_9e0b20.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0b20.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gF_9e0b74 = 0.25f;
     gB_9e0b48 = 0;
     LF(0xc) = -0.25f;
@@ -1979,7 +1979,7 @@ void LoadWeaponData_5dbd50() {
             sscanf(l, "%s %s %s %f %f %d %d %d %s %d %x %s", tag, name, fire, &targetRange, &weaponRange, &model1,
                    &model2, &slot, skillName, &tagByte, &flags, group);
             type = FindWeaponType(name);
-            char* w = (char*)&gWeaponInfos[type];
+            char* w = (char*)(gWeaponInfos + type);
             *(int*)w = GetWeaponFireType_5db(fire);
             *(float*)(w + 4) = targetRange;
             *(int*)(w + 0x10) = model2;
@@ -2013,7 +2013,7 @@ void LoadWeaponData_5dbd50() {
                 idx = wt;
                 skill = 1;
             }
-            char* w = (char*)&gWeaponInfos[(short)idx];
+            char* w = (char*)(gWeaponInfos + (short)idx);
             const float k = 0.03333333507180214f;
             *(float*)(w + 4) = targetRange;
             *(int*)w = GetWeaponFireType_5db(fire);
@@ -2237,7 +2237,7 @@ void Func_5d8d50(); // 0x5d8d50
 // ---- 0x5dcab0: loads the default decision makers (*.ped / *.grp files, names from the strings).
 // The 0xf1c0-byte singleton at 0xc97e78 holds tables of 41 entries of 0x3c bytes.
 void RemoveDecisionMaker(int i);                                       // 0x624030
-bool LoadDecisionFile_623cd0(const char* name, CDecision_5dcab0* out); // 0x623cd0
+bool LoadDecisionFile_623cd0(const char* name, CDecision* out); // 0x623cd0
 int Func_6243d0(const char* name, unsigned char type, bool group);     // 0x6243d0
 
 static CDecisionMakers* GetDecisionMakers_5dcab0() {
@@ -2251,7 +2251,7 @@ void Func_5dcab0() {
     GetDecisionMakers_5dcab0()->Func_61cb60();
     for (int i = 0; i < 20; i++)
         RemoveDecisionMaker(i);
-    CDecision_5dcab0 tmp[41];
+    CDecision tmp[41];
     for (int i = 0; i < 41; i++)
         tmp[i].Reset();
     static const char* const files[5] = {"RANDOM.ped", "m_norm.ped", "m_plyr.ped", "RANDOM.grp", "MISSION.grp"};
@@ -2259,7 +2259,7 @@ void Func_5dcab0() {
         for (int i = 0; i < 41; i++)
             tmp[i].Reset();
         LoadDecisionFile_623cd0(files[k], tmp);
-        CDecision_5dcab0* dst = GetDecisionMakers_5dcab0()->Default(k).decisions;
+        CDecision* dst = GetDecisionMakers_5dcab0()->Default(k).decisions;
         for (int i = 0; i < 41; i++)
             dst[i].Set(&tmp[i]);
     }
@@ -2330,7 +2330,7 @@ void LoadWeaponData_5dbd50();                // 0x5dbd50
 // 0x5dcf10
 void InitWeaponInfo() {
     for (int i = 0; i < 80; i++) {
-        int* p = (int*)((char*)&gWeaponInfos[i] + 4);
+        int* p = (int*)((char*)(gWeaponInfos + i) + 4);
         p[0] = 0;
         *(short*)(p + 7) = 0;
         p[1] = 0;
@@ -2585,7 +2585,7 @@ bool FurnitureSubGroup_c::AddFurniture(unsigned short modelId, short id, unsigne
     it->m_bCanPlaceInFrontOfWindow = m_canPlaceInFrontOfWindow;
     it->m_bIsTall = m_isTall;
     it->m_bCanSteal = m_canSteal;
-    m_list.AddToFront((CListNode_4b0300*)it);
+    m_list.AddToFront((CListLink*)it);
     return true;
 }
 
@@ -2638,7 +2638,7 @@ void FurnitureManager_c::Init() {
     g_currFurnitureId = 0;
     g_currSubGroupId = 0;
     for (int i = 0; i < 0x200; i++)
-        m_freeList.AddToFront((CListNode_4b0300*)&m_nodes[i]);
+        m_freeList.AddToFront((CListLink*)&m_nodes[i]);
     for (int i = 0; i < 9; i++)
         m_groups[i].Init();
     char msg[128];
@@ -2679,19 +2679,19 @@ bool InteriorManager_c::Init() {
     self[0x4752] = 1;
     char* p = self;
     for (int i = 8; i != 0; i--) {
-        g_interiorMan.ReturnInteriorToPool((CListNode_4b0300*)p);
+        g_interiorMan.ReturnInteriorToPool((CListLink*)p);
         p += 0x794;
     }
     p = self + 0x3cac;
     for (int i = 0; i < 8; i++) {
         p[0xc] = (char)i;
-        ((CList_4b0300*)(self + 0x4298))->AddToFront((CListNode_4b0300*)p);
+        ((CList*)(self + 0x4298))->AddToFront((CListLink*)p);
         p += 0xbc;
     }
     g_currSubGroupId = 0;
     g_currFurnitureId = 0;
     for (FurnitureItem* n = g_furnitureMan.m_nodes; n < g_furnitureMan.m_nodes + 0x200; n++)
-        g_furnitureMan.m_freeList.AddToFront((CListNode_4b0300*)n);
+        g_furnitureMan.m_freeList.AddToFront((CListLink*)n);
     for (FurnitureGroup_c* g = g_furnitureMan.m_groups; g < g_furnitureMan.m_groups + 9; g++)
         g->Init(); // asm 0x5de860: ecx = the group
     g_furnitureMan.LoadFurniture();
@@ -2716,8 +2716,8 @@ extern float g_943f88;            // 0x943f88
 // 0x89b840 target: ??__Eg_c5d108@@YAXXZ
 float g_c5d108 = g_943f88 * 10.0; // 0xc5d108
 
-// 0x5d7430 target: ??4CDecision_5dcab0@@QAEAAU0@ABU0@@Z
-CDecision_5dcab0& CDecision_5dcab0::operator=(const CDecision_5dcab0& src) {
+// 0x5d7430 target: ??4CDecision@@QAEAAU0@ABU0@@Z
+CDecision& CDecision::operator=(const CDecision& src) {
     Set(&src);
     return *this;
 }
@@ -2729,7 +2729,7 @@ void CDecisionMakerDefaults::Func_5d7450(const CDecisionMakerDefaults* src) {
 }
 
 // 0x5dab40
-CDecisionMaker_46a130* CDecisionMaker_46a130::Func_5dab40(const CDecisionMaker_46a130* src) {
+CDecisionMaker* CDecisionMaker::Func_5dab40(const CDecisionMaker* src) {
     for (int i = 0; i < 41; i++)
         decisions[i] = src->decisions[i];
     return this;
@@ -2737,11 +2737,11 @@ CDecisionMaker_46a130* CDecisionMaker_46a130::Func_5dab40(const CDecisionMaker_4
 
 // 0x5dab80
 void CDecisionMakers::Func_5dab80(const CDecisionMakerDefaults* src) {
-    CDecision_5dcab0* d = default0.decisions;
+    CDecision* d = default0.decisions;
     intptr_t delta = (intptr_t)src - (intptr_t)d; // the original's loop steps one pointer and adds this distance
     int n = 41;
     do {
-        d->Set((const CDecision_5dcab0*)((intptr_t)d + delta));
+        d->Set((const CDecision*)((intptr_t)d + delta));
         d++;
         n--;
     } while (n != 0);
@@ -2749,11 +2749,11 @@ void CDecisionMakers::Func_5dab80(const CDecisionMakerDefaults* src) {
 
 // 0x5dabb0
 void CDecisionMakers::Func_5dabb0(const CDecisionMakerDefaults* src) {
-    CDecision_5dcab0* d = default1.decisions;
+    CDecision* d = default1.decisions;
     intptr_t delta = (intptr_t)src - (intptr_t)d; // the original's loop steps one pointer and adds this distance
     int n = 41;
     do {
-        d->Set((const CDecision_5dcab0*)((intptr_t)d + delta));
+        d->Set((const CDecision*)((intptr_t)d + delta));
         d++;
         n--;
     } while (n != 0);
@@ -2761,11 +2761,11 @@ void CDecisionMakers::Func_5dabb0(const CDecisionMakerDefaults* src) {
 
 // 0x5dabe0
 void CDecisionMakers::Func_5dabe0(const CDecisionMakerDefaults* src) {
-    CDecision_5dcab0* d = default2.decisions;
+    CDecision* d = default2.decisions;
     intptr_t delta = (intptr_t)src - (intptr_t)d; // the original's loop steps one pointer and adds this distance
     int n = 41;
     do {
-        d->Set((const CDecision_5dcab0*)((intptr_t)d + delta));
+        d->Set((const CDecision*)((intptr_t)d + delta));
         d++;
         n--;
     } while (n != 0);
@@ -2773,11 +2773,11 @@ void CDecisionMakers::Func_5dabe0(const CDecisionMakerDefaults* src) {
 
 // 0x5dac10
 void CDecisionMakers::Func_5dac10(const CDecisionMakerDefaults* src) {
-    CDecision_5dcab0* d = default3.decisions;
+    CDecision* d = default3.decisions;
     intptr_t delta = (intptr_t)src - (intptr_t)d; // the original's loop steps one pointer and adds this distance
     int n = 41;
     do {
-        d->Set((const CDecision_5dcab0*)((intptr_t)d + delta));
+        d->Set((const CDecision*)((intptr_t)d + delta));
         d++;
         n--;
     } while (n != 0);
@@ -2785,11 +2785,11 @@ void CDecisionMakers::Func_5dac10(const CDecisionMakerDefaults* src) {
 
 // 0x5dac40
 void CDecisionMakers::Func_5dac40(const CDecisionMakerDefaults* src) {
-    CDecision_5dcab0* d = default4.decisions;
+    CDecision* d = default4.decisions;
     intptr_t delta = (intptr_t)src - (intptr_t)d; // the original's loop steps one pointer and adds this distance
     int n = 41;
     do {
-        d->Set((const CDecision_5dcab0*)((intptr_t)d + delta));
+        d->Set((const CDecision*)((intptr_t)d + delta));
         d++;
         n--;
     } while (n != 0);

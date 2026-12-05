@@ -16,7 +16,7 @@ struct FurnitureSubGroup_c {
     int GetRandomId(unsigned char flag);               // 0x5a6440 a random model among the records of m_list whose range holds flag
     bool AddFurniture(unsigned short modelId, short id, unsigned char wealthMin, unsigned char wealthMax, unsigned char maxAng); // 0x5de020 (gta-reversed 0x5C00C0)
     CPair_4b02c0 m_pair;
-    CList_4b0300 m_list;                     // +0xc
+    CList m_list;                     // +0xc
     unsigned char m_canPlaceInFrontOfWindow; // +0x18
     unsigned char m_isTall;                  // +0x19
     unsigned char m_canSteal;                // +0x1a

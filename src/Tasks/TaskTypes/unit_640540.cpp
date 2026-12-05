@@ -47,7 +47,7 @@ extern CColModel gColModel_ca505c;                                              
 CEventGroup* GetEventGlobalGroup();                                                                                                                 // 0x4b31c0
 extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
 extern float gMeleeLevels_ca5008[5][3];                                                                                                             // 0xca5008 hit offsets per hit level
-extern CVector g_bfc74c;                                                                                                                            // 0xbfc74c the camera's front vector (first 3 floats of the camera data)
+extern float g_bfc74c[];                                                                                                                         // 0xbfc74c the camera's front vector (first 3 floats of the camera data)
 extern float g_946738;                                                                                   // 0x946738 (0.96)
 unsigned Func_41cbe0();                                                                                  // 0x41cbe0 the time step in ms
 extern int g_94671c;                                                                                     // 0x94671c (2) combo retries
@@ -1162,7 +1162,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
             goto done;
         if (!((CPlayerPed*)ped)->GetPad()->Func_5510a0())
             goto done;
-        heading = atan2f(-g_bfc74c.x, g_bfc74c.y);
+        heading = atan2f(-g_bfc74c[0], g_bfc74c[1]);
     } else {
         CVector* me = EntityPos(ped);
         CVector* him = EntityPos(field_18);

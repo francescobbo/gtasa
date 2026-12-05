@@ -1134,7 +1134,7 @@ char* CEntity::GetColModel() {
     if (m_type == 2) {
         signed char i = *((signed char*)this + 0x48b);
         if (i > -1)
-            return (char*)&gColModel[i];
+            return (char*)(gColModel + i);
     }
     return ((char*)gModelInfos[m_modelIndex]->m_pColModel);
 }
@@ -1270,7 +1270,7 @@ void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned 
 void Func_74e200_545(void* e, unsigned char r, unsigned char g, unsigned char b, unsigned char a, CVector p1, CVector p2); // 0x74e200
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
 extern void* gShadowTex;                                                                                                   // 0xcdb2f4
-extern CVector gCamMatrix_bfcdbc;                                                                                          // 0xbfcdbc
+// 0xbfcdbc: gAudioCameraMatrix.right (AEAudioGameState.h declares the CMatrix)
 extern int gRtShadowIntensity;                                                                                             // 0xc0f6e8
 // the camera's and the entity's positions, inlined in the original at every use
 static __forceinline CVector* CamPos_545() { return ((float*)gCamera.m_matrix) ? (CVector*)(((float*)gCamera.m_matrix) + 12) : gCamera.m_placement.GetPos(); }
@@ -1373,13 +1373,13 @@ void CEntity::PreRender() {
             UpdateRW();
             UpdateRwFrame();
         } else if ((short)id == 0x156) {
-            d = VecScale_545(0.07f, gCamMatrix_bfcdbc);
+            d = VecScale_545(0.07f, gAudioCameraMatrix.right);
             a = VecSub_545(*EntPos_545(this), d);
             b = VecAdd_545(d, *EntPos_545(this));
             if (((CVector*)((char*)this + 0x44))->Magnitude2D() > 0.03f)
                 Func_74e200_545(this, 100, 100, 100, 0xff, a, b);
         } else if ((short)id == 0x158) {
-            d = VecScale_545(0.07f, gCamMatrix_bfcdbc);
+            d = VecScale_545(0.07f, gAudioCameraMatrix.right);
             a = VecSub_545(*EntPos_545(this), d);
             b = VecAdd_545(d, *EntPos_545(this));
             if (((CVector*)((char*)this + 0x44))->Magnitude2D() > 0.03f) {

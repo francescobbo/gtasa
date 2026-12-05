@@ -13,11 +13,12 @@
 #include "PointRoute.h"
 #include "PedIntelligence.h"
 #include "TaskManager.h"
-#include "GoToPointView.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "ColModel.h"
 #include "VehicleSlotPoint.h"
 #include "tasks/TaskComplexSeekEntityAnyMeans.h"
 #include "tasks/TaskComplexSeekEntity.h"
+#include "tasks/TaskComplexSeekEntityXYOffset.h"
 #include <math.h>
 #include "Timer.h"
 void Func_4680f0(int); // 0x4680f0
@@ -137,23 +138,13 @@ void CVec3Record_6c30d0::Func_6c4c90(CVec3Record_6c30d0* p0) {
     field_30 = p0->field_c;
 }
 
-// CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> (0x58, declared in Tasks/TaskTypes/unit_688710.cpp)
-struct CSeekXYInit_6c5 {
-    CSeekXYInit_6c5(CEntity* e, int time, int retarget, float r1, float r2, float r3, bool b0, bool b1); // 0x68a6c0
-    static void* operator new(size_t n) { return CTask::operator new(n); }
-    static void operator delete(void* p) { CTask::operator delete(p); }
-    char pad_0[0x44];
-    CVector offset; // +0x44 the calculator's offset
-    int moveState;  // +0x50
-    char pad_54[4];
-};
 extern float g_8a1f38;                // 0x8a1f38 2.0
 extern float g_8bbf68_6c5;            // 0x8bbf68 8.0
 
 // a seek of the leader at the formation offset (sic: written even when the allocation failed)
 static __forceinline CTask* NewSeek_6c5(CTaskComplexFollowLeaderInFormation* t) {
-    CSeekXYInit_6c5* s = new CSeekXYInit_6c5(t->field_10, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 0, 1);
-    s->offset = t->field_14;
+    CTaskComplexSeekEntityXYOffset* s = new CTaskComplexSeekEntityXYOffset(t->field_10, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 0, 1);
+    s->calc.offset = t->field_14;
     s->moveState = 7;
     return (CTask*)s;
 }
@@ -469,7 +460,7 @@ void* CTaskComplexFollowPedFootsteps::ControlSubTask(void* p) {
                     route->Add_4939e0(Pos_6c3((CEntity*)field_c));
                     field_10 = gTimeMs - 0x14c;
                     if (Func_6399d0((CTask*)Tasks_6c3(ped)->GetSimplestActiveTask()))
-                        ((CGoToPointView*)Tasks_6c3(ped)->GetSimplestActiveTask())->Func_66a600(Pos_6c3((CEntity*)field_c), 0.5f, 0);
+                        ((CTaskSimpleGoTo*)Tasks_6c3(ped)->GetSimplestActiveTask())->Func_66a600(Pos_6c3((CEntity*)field_c), 0.5f, 0);
                 }
                 route = (CPointRoute*)field_18;
                 if ((unsigned)(gTimeMs - field_10) < 0xa6 || route->count >= 8) {

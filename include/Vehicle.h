@@ -26,6 +26,7 @@ public:
     void SetRopeType(unsigned char value);                                                          // 0x70dd90 (name from the field it sets, gta-reversed m_ropeType)
     void Func_70deb0();                                                                             // 0x70deb0
     void Func_70def0();                                                                             // 0x70def0
+    void Func_70df10(CEntity* entity); // 0x70df10 (this: the record for key this + 0x1d, handed the entity)
     CEntity* Func_70df40();                                                                         // 0x70df40
     void Func_70df80(float value);                                                                  // 0x70df80
     float Func_70e070();                                                                            // 0x70e070
@@ -127,8 +128,6 @@ public:
     void RemovePassenger(char* ped);                                                            // 0x70b630  (from TheScripts.cpp)
     void RemoveDriver(int a);                                                                    // 0x70b9a0  (from TheScripts.cpp)
     void ChangeLawEnforcerState(int a);                                                                    // 0x70c480  (from TheScripts.cpp)
-    CVector* GetRight(CVector* out);                                                            // 0x41db90  (from unit_427520.cpp)
-    CVector* GetForward(CVector* out);                                                          // 0x41dbf0  (from unit_427520.cpp)
     void SetRandomDamage(int a);                                                                    // 0x6d0130  (from unit_427520.cpp)
     void Func_71d740(int a);                                                                    // 0x71d740  (from unit_427520.cpp)
     int GetRemapIndex();                                                                        // 0x70a9c0  (from unit_44a000.cpp)
@@ -175,7 +174,6 @@ public:
     CPed* PickRandomPassenger();                                                                        // 0x70cbb0  (from TheScripts.cpp)
     void SetGettingInFlags(unsigned char mask);                                                       // 0x70d1b0  (from Vehicle.cpp)
     void SetGettingOutFlags(int mask);                                                                 // 0x70d1c0  (from Vehicle.cpp)
-    void SetOrientation(float x, float y, float z);                                             // 0x43bee0  (from unit_6f3e47.cpp)
     float Func_546c30();                                                                        // 0x546c30  (from unit_6f3e47.cpp)
     void Func_70ab00(unsigned char a);                                                          // 0x70ab00  (from unit_6f3e47.cpp)
     bool Func_70b260(CEntity* by, int weapon, char* out);                                       // 0x70b260  (from Automobile.cpp)
@@ -210,7 +208,6 @@ public:
     void Func_71aa30(int a0, char a1);                                                          // 0x71aa30
     int Func_71daa0(unsigned char* a0, unsigned int* a1);                                       // 0x71daa0
     void Func_71dfd0();                                                                         // 0x71dfd0
-    char HasCollidedWith(char* other);                                                              // 0x554450  (from unit_41b0e0.cpp)
     void ExtinguishCarFire();                                                                         // 0x70c5b0  (from World.cpp)
     int GetUpgrade(int kind);                                                                  // 0x70d7f0
     int GetReplacementUpgrade(int kind);                                                                  // 0x70dc60

@@ -7,6 +7,7 @@ struct CVector {
     CVector* Func_404370();                         // 0x404370 the original's empty default ctor (mov eax,ecx; ret)
     void Func_421c80(float x, float y, float z);    // 0x421c80 plain setter (out-of-line copy in the collision unit)
     void Func_4681d0(float x, float y, float z);    // 0x4681d0 plain setter (out-of-line copy in the route unit)
+    void Func_674cf0(float x, float y, float z);    // 0x674cf0 plain setter (out-of-line copy in src/CarEnterExit.cpp)
     void Func_41ab10(CVector* a, CVector* b);       // 0x41ab10 this = a + b (out-of-line copy of operator+)
     void Func_41ab40(CVector* a, CVector* b);       // 0x41ab40 this = a - b (out-of-line copy of operator-)
     void Func_758680(CVector* a, CVector* b);       // 0x758680 this = a x b (cross product)

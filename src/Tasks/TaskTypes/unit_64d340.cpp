@@ -723,8 +723,8 @@ void* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(void* a_) {
         if (so != 0) ret = Func_654f40_on(so, 0); // draft: sequence object
         void* m = Func_639c00(0x54);
         void* seq = m ? Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
-        *(unsigned*)((char*)seq + 0x44) = *(unsigned*)&g_8a2000;
-        *(unsigned*)((char*)seq + 0x48) = *(unsigned*)&g_8a3610;
+        *(float*)((char*)seq + 0x44) = g_8a2000;
+        *(float*)((char*)seq + 0x48) = g_8a3610;
         AddTask(self, 0, seq);
         void* t = Func_639c00(0x28);
         void* v = t ? ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;
@@ -766,8 +766,8 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
         void* uVar5 = so ? Func_654f40_on(so, 0) : 0; // draft: sequence object
         void* m = Func_639c00(0x54);
         void* seq = m ? Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
-        *(unsigned*)((char*)seq + 0x44) = *(unsigned*)&g_8a2000;
-        *(unsigned*)((char*)seq + 0x48) = *(unsigned*)&g_8a3610;
+        *(float*)((char*)seq + 0x44) = g_8a2000;
+        *(float*)((char*)seq + 0x48) = g_8a3610;
         AddTask(self, 0, seq);
         void* t = Func_639c00(0x28);
         void* v = t ? (void*)::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;

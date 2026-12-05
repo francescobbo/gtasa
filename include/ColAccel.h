@@ -10,9 +10,12 @@ struct CColAccelIplBounds {
         r.bottom = r.right = -1000000.0f;
     }
 }; // 0x34 bytes
+// the level cache's col bounds record (the StoreColBounds / LoadColBounds accesses; 0x18 bytes)
 struct CColAccelColBounds {
     CRect r;
-    char rest[0x8];
+    short minId, maxId; // +0x10
+    char procedural, interior; // +0x14
+    short pad;          // +0x16
     CColAccelColBounds() {
         r.top = r.left = 1000000.0f;
         r.bottom = r.right = -1000000.0f;
@@ -29,11 +32,4 @@ struct CColAccelEntry {
 struct CColAccelIpl {
     int entity, lod, model, lodModel;
     unsigned what;
-};
-// col def as copied into the level cache (0x2c by value; rect, model id range, flags)
-struct CColBoundsRec {
-    float left, bottom, right, top;
-    short minId, maxId;
-    char procedural, interior;
-    short pad;
 };

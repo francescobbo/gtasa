@@ -14,7 +14,6 @@ extern unsigned short g_c30934; // 0xc30934
 extern char g_c30938_586[100]; // 0xc30938
 extern CZone gNavigZones_c309a0[380]; // 0xc309a0
 extern char gZones[][0x20]; // 0xc309bc
-extern unsigned char gMouseInvert[2]; // 0xc33930
 extern unsigned char g_c33987_45f; // 0xc33987
 extern unsigned char g_c33988_45f; // 0xc33988
 extern char g_c33994; // 0xc33994
@@ -47,11 +46,11 @@ extern int gRadarTxds_c365f8[12*12]; // 0xc365f8
 extern int gPlugin_c41300; // 0xc41300
 extern char g_c41b12_p2; // 0xc41b12
 extern CObjectInfo gObjectData[]; // 0xc41b18
-extern int gClothesModels_c4a2a8[10]; // 0xc4a2a8
+extern class CClothes gClothesModels_c4a2a8; // 0xc4a2a8 the saved clothes description (Clothes.h); its field_0[0..9] are the model ids
 extern char g_c4fd30[][0x20]; // 0xc4fd30
 extern class CEntity* g_c50f88[50]; // 0xc50f88 the cutscene objects (CCutsceneObject*)
 extern float g_c51090_la[3]; // 0xc51090
-extern void* g_c510c4_5cd; // 0xc510c4
+extern int* g_c510c4_5cd; // 0xc510c4 (ints: one count per IPL file)
 extern char* gDirtTextures_c8fb38[16]; // 0xc8fb38
 extern D3DLIGHT9 gLight_c8fc10; // 0xc8fc10 (the vehicle pipeline's directional light)
 extern int gDefaultEnvMat_5f4[3]; // 0xc8fc78
@@ -84,7 +83,8 @@ extern void* gWorld; // 0xca3da4
 extern int g_ca3df4_638; // 0xca3df4
 extern char gSequenceInUse[0x40]; // 0xca50c0
 extern int g_ca5118_4ca[]; // 0xca5118
-extern char gRoute_ca64a0_s0[]; // 0xca64a0
+struct CPointRoute;
+extern CPointRoute gRoute_ca64a0_s0; // 0xca64a0
 extern float g_ca6dc0_631; // 0xca6dc0
 extern char gGxtBuf[]; // 0xca7c48
 extern unsigned char gGeneratorsForced; // 0xca8970

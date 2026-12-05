@@ -12,6 +12,7 @@
 #include "AEAudioGameState.h"
 #include "ViewPreset.h"
 #include "RwFileFunctions.h"
+#include "CPointListOwner.h"
 
 // Unit 0x637310-0x638000 (split from unit_627771.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
@@ -50,12 +51,6 @@ extern InputHandler gField_ca3dd8; // 0xca3dd8: mouse handler
 extern int gField_ca3de0;          // 0xca3de0: pad handler set
 extern InputHandler gField_ca3de4; // 0xca3de4: pad handler
 
-// name inferred: wrapper whose only method is the 2-instruction ctor body calling CPointList::Func_6c7e40 on this and
-// returning this; the fields are not proved
-class CPointListOwner {
-public:
-    CPointListOwner* Func_637fd0();
-};
 
 // Input device handler: 0 keyboard, 1 mouse, 2 pad (from the handlers registered by 0x7780e0).
 // 0x637310
@@ -312,7 +307,7 @@ extern InputHandler gField_ca3de4; // 0xca3de4
 CPtrListDouble gListHead; // 0xca3e04 (src/unit_638000.cpp: the entities near the player, refreshed every 8 frames)
 
 extern unsigned int gGlobalDraft_946600; // 0x946600
-extern unsigned int gGlobalDraft_ca3dec; // 0xca3dec
+extern int gGlobalDraft_ca3dec; // 0xca3dec
 extern CViewPreset* gField_ca3de8;                                                    // 0xca3de8
 extern float gVec_9465d0[3];                                                         // 0x9465d0 (rotation axis)
 extern float gVec_9465dc[3];                                                         // 0x9465dc (rotation axis)

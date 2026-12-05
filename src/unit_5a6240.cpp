@@ -42,7 +42,7 @@ bool FurnitureGroup_c::AddSubGroup(int a0, int a1, int a2, int a3, int a4, unsig
         r->m_canPlaceInFrontOfWindow = a5;
         r->m_isTall = a6;
         r->m_canSteal = a7;
-        m_list.AddToFront((CListNode_4b0300*)r);
+        m_list.AddToFront((CListLink*)r);
         return true;
     }
     return false;
@@ -145,10 +145,10 @@ unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 int FurnitureSubGroup_c::GetRandomId(unsigned char c) {
     char* head = (char*)m_list.head;
     if (c == 0xff) {
-        int n = ((CList_4b0300*)((char*)this + 0xc))->Func_4b03d0();
+        int n = ((CList*)((char*)this + 0xc))->Func_4b03d0();
         float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
         int k = (int)((float)n * t);
-        CListNode_4b0300* node = ((CList_4b0300*)((char*)this + 0xc))->GetAt(true, k);
+        CListLink* node = ((CList*)((char*)this + 0xc))->GetAt(true, k);
         return (int)*(short*)((char*)node + 0xa);
     }
     int total = 0;
@@ -521,9 +521,9 @@ void FurnitureGroup_c::Exit() {
     int iVar1;
 
     for (iVar1 = *param_1; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
-        ((CList_4b0300*)((void*)(iVar1 + 0xc)))->Func_4b03c0();
+        ((CList*)((void*)(iVar1 + 0xc)))->Func_4b03c0();
     }
-    ((CList_4b0300*)(param_1))->Func_4b03c0();
+    ((CList*)(param_1))->Func_4b03c0();
     return;
 }
 
@@ -541,10 +541,10 @@ int FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char param_3) {
 
     if (param_2 < 0) {
         if (param_3 == 0xffffffff) {
-            ((CList_4b0300*)((void*)(param_1 + 0xc)))->Func_4b03d0();
+            ((CList*)((void*)(param_1 + 0xc)))->Func_4b03d0();
             BranchBulkCall_853e0c();
             iVar1 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
-            pvVar2 = ((CList_4b0300*)((void*)(param_1 + 0xc)))->GetAt((bool)(true), (int)(iVar1));
+            pvVar2 = ((CList*)((void*)(param_1 + 0xc)))->GetAt((bool)(true), (int)(iVar1));
             return (intptr_t)pvVar2;
         }
         for (iVar1 = (intptr_t)m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
@@ -583,12 +583,12 @@ FurnitureManager_c::FurnitureManager_c() {}
 void FurnitureManager_c::Exit() {
     int* param_1 = (int*)this;
     int iVar2 = 9;
-    ((CList_4b0300*)((char*)this + 0x206c))->Func_4b03c0();
+    ((CList*)((char*)this + 0x206c))->Func_4b03c0();
     do {
         for (int iVar1 = *param_1; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
-            ((CList_4b0300*)((char*)iVar1 + 0xc))->Func_4b03c0();
+            ((CList*)((char*)iVar1 + 0xc))->Func_4b03c0();
         }
-        ((CList_4b0300*)(param_1))->Func_4b03c0();
+        ((CList*)(param_1))->Func_4b03c0();
         param_1 += 3;
         iVar2--;
     } while (iVar2 != 0);
@@ -599,18 +599,15 @@ void FurnitureManager_c::Exit() {
 FurnitureManager_c::~FurnitureManager_c() {}
 
 void WorldRemove(char* e);           // 0x57c480
-struct CDeletable_5a6a60 {
-    virtual void Delete(int flags); // slot 0 (the deleting dtor)
-};
 
 // walks the list at +0x5c: a node whose entity the player still holds (type 4, flag 0x2000) is kept and
 // reset to 3 with a timer; any other entity is removed from the world and deleted; each node goes to the free list
 // 0x5a6a60
 void Interior_c::Unfurnish() {
-    CList_4b0300* list = &m_list;
-    CListNode_4b0300* node = list->head;
+    CList* list = &m_list;
+    CListLink* node = list->head;
     while (node) {
-        CListNode_4b0300* next = node->next;
+        CListLink* next = node->next;
         char* ped = (char*)FindPlayerPed(-1);
         char* held = 0;
         if (ped) held = (char*)((CPed*)ped)->GetHeldEntity();
@@ -620,7 +617,7 @@ void Interior_c::Unfurnish() {
             *(unsigned*)(held + 0x150) = gTimeMs + 0x5f5e0ff; // m_removalTime
         } else {
             WorldRemove(*(char**)((char*)node + 8));
-            if (*(char**)((char*)node + 8)) ((CDeletable_5a6a60*)*(char**)((char*)node + 8))->Delete(1);
+            { CEntity* e = (CEntity*)*(char**)((char*)node + 8); if (e) delete e; } // vslot 0, flag 1
         }
         *(char**)((char*)node + 8) = 0;
         list->Remove(node);

@@ -1,10 +1,13 @@
 #pragma once
+#include <stddef.h>
+void* operator_new_8535ae(unsigned size); // 0x8535ae
 // CDirectory: shared class of the units' copies CDirectory_40a, CDirectory_4e0, CDirectory_541, CDirectory_5bc, CDirectory_5bf, CDirectory_5cc (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 // cd image directory: entries (0x20: offset +0, size +4 (u16), name +8)
 class CDirectory {
 public:
+    static void* operator new(size_t size) { return operator_new_8535ae((unsigned)size); } // 0x8535ae (the 0x10-byte object of 0x765bc0, was CArray32's)
     bool FindItem_541de0(unsigned key, int* offset, int* size);        // 0x541de0 by name key (the other one takes the name)
     void Add(const class CDirEntry* e);                                // 0x541c30 (from unit_5cddb0.cpp)
     char* Find(const char* name);                                   // 0x541d60

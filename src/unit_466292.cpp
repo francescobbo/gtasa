@@ -263,7 +263,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         float* rwMat = (float*)(*(int*)((char*)rwObj + 4) + 0x10);
                         CMatrix* entMat = (*(CMatrix**)&veh->m_matrix);
                         if (!entMat) {
-                            ((CPlaceable*)veh)->UpdateRwMatrix(rwMat);
+                            ((CPlaceable*)veh)->m_placement.UpdateRwMatrix(rwMat); // 0x560070 reads this+0xc: the placement at +4
                         } else {
                             entMat->UpdateRwMatrix(rwMat);
                         }
@@ -723,10 +723,10 @@ void CCamera::Func_468390(char a0) {
 void CCameraCutFlags::Func_4683b0(float a0) { field_24 = a0; }
 
 // 0x4683c0
-CDecisionMaker_46a130::~CDecisionMaker_46a130() {}
+CDecisionMaker::~CDecisionMaker() {}
 
 // 0x4683d0
-void CDecisionMaker_46a130::Reset() {
+void CDecisionMaker::Reset() {
     for (int i = 0; i < 41; ++i)
         decisions[i].Reset();
 }

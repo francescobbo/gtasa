@@ -208,7 +208,6 @@ extern unsigned int gDraft_DAT_00bfd4a0;    // 0xbfd4a0
 extern unsigned int gDraft_DAT_00bfd4a4;    // 0xbfd4a4
 extern unsigned int gDraft_DAT_00bfd4a8;    // 0xbfd4a8
 extern char gDraft_DAT_00bffc16;            // 0xbffc16
-extern char gDraft_DAT_00c007b8;            // 0xc007b8
 extern char gDraft_DAT_00c007b9;            // 0xc007b9
 extern char gDraft_DAT_00c007ba;            // 0xc007ba
 extern char gDraft_DAT_00c007bb;            // 0xc007bb
@@ -216,7 +215,6 @@ extern char gDraft_DAT_00c007bc;            // 0xc007bc
 extern char gDraft_DAT_00c007bd;            // 0xc007bd
 extern char gDraft_DAT_00c007be;            // 0xc007be
 extern float gDraft_DAT_00c007c0;           // 0xc007c0
-extern char gDraft_DAT_00c007cc;            // 0xc007cc
 extern char gDraft_DAT_00c007cd;            // 0xc007cd
 extern char gDraft_DAT_00c007ce;            // 0xc007ce
 extern char gDraft_DAT_00c007cf;            // 0xc007cf
@@ -230,8 +228,6 @@ extern unsigned int gDraft_DAT_00c2e5a0;    // 0xc2e5a0
 extern char gDraft_DAT_00c35ee8;            // 0xc35ee8
 extern unsigned int gDraft_DAT_00d1627c;    // 0xd1627c
 extern unsigned char gDraft_DAT_00d1628e;   // 0xd1628e
-extern unsigned int gDraft_DAT_00d1dc98;    // 0xd1dc98
-extern unsigned int gDraft_DAT_00d1dc9c;    // 0xd1dc9c
 extern float gDraft__DAT_008a1bc4;          // 0x8a1bc4
 extern double g_8a1d30;         // 0x8a1d30
 extern float gDraft__DAT_008a1f30;          // 0x8a1f30
@@ -522,7 +518,7 @@ extern float gDraft__DAT_00bfd478;          // 0xbfd478
 extern float gDraft__DAT_00bfd47c;          // 0xbfd47c
 extern float gDraft__DAT_00bfd480;          // 0xbfd480
 extern float gDraft__DAT_00bfd484;          // 0xbfd484
-extern float gDraft__DAT_00c0f708;          // 0xc0f708
+extern float gDraft__DAT_00c0f708[4];       // 0xc0f708 (water colour r, g, b, a: gWaterCol in WaterLevel.cpp)
 extern float gDraft__DAT_00c0f70c;          // 0xc0f70c
 extern float gDraft__DAT_00c0f710;          // 0xc0f710
 extern float gDraft__DAT_00c2e588;          // 0xc2e588

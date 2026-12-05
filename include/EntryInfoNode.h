@@ -8,7 +8,7 @@ void* EntryInfoNodeNew(unsigned size); // 0x546e60 the node pool's new
 void EntryInfoNodeDelete(void* p);     // 0x546e70 the node pool's delete
 class CEntryInfoNode {
 public:
-    CEntryInfoNode(CPtrListDouble* list, CPtrNodeDouble* node, void* sector) { // inline (0x555980)
+    CEntryInfoNode(CPtrListDouble* list, CPtrNodeDouble* node, void* sector) { // inline (in CPhysical::Add)
         this->node = node;
         this->sector = sector;
         this->list = list;

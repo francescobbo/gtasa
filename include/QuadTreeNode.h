@@ -23,7 +23,7 @@ public:
     void GetAllMatching(const CRect& r, CPtrList* out);                         // 0x5683c0 every item of the nodes whose sectors overlap r, added to out
     void GetAllMatchingPos(float* pos, CPtrList* out);                          // 0x568440 every item down the path of nodes containing pos, added to out
     void ForAllMatching(float* pos, void (*cb)(float*, void*));                 // 0x5685e0 cb(pos, item) for every item down the path containing pos
-    CQuadTreeNode* DeletingDtor_4045c0(unsigned char flags);                    // 0x4045c0 the compiler's ??_G, written out
+    CQuadTreeNode* DestroyNode_4045c0(unsigned char flags);                     // 0x4045c0 destroys the node, frees it if flags & 1 (the original's ??_G)
     int Func_568060(const CRect* r);                                            // 0x568060 sector wholly containing r, -1 if none (gta-reversed FindSector(rect))
     void Func_568680(void* item, const CRect* r);                               // 0x568680 removes item here, then from the children whose sectors overlap r (gta-reversed DeleteItem(item, rect))
     void GetAll(CPtrList* out);                                                 // 0x568360 every item of this node and its children, added to out (name from gta-reversed)

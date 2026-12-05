@@ -125,29 +125,9 @@ LAB_00703ef1:
     return;
 }
 
-class CVtBulkCall_6d40e0 {
-public:
-    void Call(); // 0x6d40e0
-};
-extern void* gDraftVtable_8bd3ec[]; // 0x8bd3ec
-void VehicleDelete(int);        // 0x71d2e0
-
-// Field offsets follow the original object layout.
-class CVtBulkView_703db0 {
-public:
-    unsigned int* Func_704260(unsigned char param_2);
-};
-
-// 0x704260
-unsigned int* CVtBulkView_703db0::Func_704260(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8bd3ec;
-    ((CVtBulkCall_6d40e0*)(param_1))->Call();
-    if ((param_2 & 1) != 0) {
-        VehicleDelete((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
+// the trailer's destructor body is inlined into its deleting destructor (the vehicle destructor 0x6d40e0 runs, then the free)
+CTrailer::~CTrailer() {}
+// 0x704260 target: ??_GCTrailer@@UAEPAXI@Z
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern double gBranchDraft_8a8d20;       // 0x8a8d20

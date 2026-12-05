@@ -467,8 +467,8 @@ bool Func_42f900(char* v, unsigned prev, unsigned cur, unsigned next, char block
                 CVector* vp = Pos_42f((char*)v_t);
                 CVector np = ((CPathNode*)n)->GetPos();
                 CVector d = {np.x - vp->x, np.y - vp->y, np.z - vp->z};
-                CVector r;
-                if (!(DotProduct(((CVehicle*)(char*)v_t)->GetRight(&r), &d) >= 0.0f))
+                CVector r = ((CVehicle*)(char*)v_t)->GetRight(); // 0x41db90 is CPlaceable::GetRight (by value)
+                if (!(DotProduct(&r, &d) >= 0.0f))
                     return false;
             }
             if (((CVehicle*)(char*)v_t)->IsLawEnforcementVehicle())
@@ -3033,9 +3033,9 @@ extern int gNumFiretrucks_9e0bec;              // 0x9e0bec
 extern float g_c98fa8;                         // 0xc98fa8
 extern char gPlaybackPaused_9f50d0[];          // 0x9f50d0
 extern float gPlaybackSpeed_9f5100[];          // 0x9f5100
-extern unsigned gPlaybackSize_9f5180[];        // 0x9f5180
+extern int gPlaybackSize_9f5180[];             // 0x9f5180
 extern unsigned gPlaybackOffset_9f51c0[];      // 0x9f51c0
-extern int gPlaybackBuf_9f5200[];              // 0x9f5200
+extern char* gPlaybackBuf_9f5200[];            // 0x9f5200
 extern void* gVtbl_CTaskComplexLeaveAnyCar;    // 0x8b6c00
 
 // .rdata float/double constants

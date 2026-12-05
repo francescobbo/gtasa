@@ -9,7 +9,6 @@
 #include "Heli.h"
 #include "Plane.h"
 #include "Fire.h"
-#include "EntityDel.h"
 #include "Bike.h"
 #include "IkMgr.h"
 #include "Trailer.h"
@@ -2025,7 +2024,7 @@ void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5)
         *p6 = 1;
 }
 
-extern char gChosenExtras;      // 0xbc5b34
+extern unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
 char Func_4d2ca0(int id);       // 0x4d2ca0
 // model, plate texture, colours from 0xbc5b34/5, +0x488 from the model; flag 0x80 at +0x42c for models
 // 441 464 465 501 564; +0x513 1 / 2 / 3 for 476 513 / 511 / 520 576
@@ -2034,7 +2033,7 @@ void CVehicle::SetModelIndex(int id) {
     CEntity::SetModelIndex(id);
     char* v = (char*)this;
     ((CVehicle*)this)->Func_70b0a0((char*)((void*)gModelInfos[id]));
-    v[0x438] = gChosenExtras;
+    v[0x438] = gChosenExtras[0];
     v[0x439] = g_bc5b35_710;
     v[0x488] = Func_4d2ca0(id);
     switch (m_modelIndex) {
@@ -2956,6 +2955,7 @@ template void ObjectPool<CVehicleSlot_71c>::Delete(CVehicleSlot_71c*);
 template CVehicleSlot_71c* ObjectPool<CVehicleSlot_71c>::New();
 
 // the vehicle pool as the template instance this unit's operators use (the shared declaration is CVehPool, VehPool.h)
+// The element is 0xa18 bytes: the real class is CVehiclePoolSlot (Pools.h), not included here (its pool globals clash with VehPool.h).
 extern ObjectPool<CVehicleSlot_71c>* gVehiclePool_71c; // 0xc018ac
 // 0x71d360
 bool IsVehiclePoolPointerValid_71d360(CVehicleSlot_71c* vehicle) {
@@ -3006,7 +3006,7 @@ CVehicle::~CVehicle() {
         (*(short*)&this->pad_598[2]) = -1;
     }
     this->Func_70dcb0();
-    ((CEntityDel*)this)->Func_543910();
+    ((CEntity*)this)->CEntity::DeleteRwObject(); // 0x543910
     int idx = (char (*)[0xa18])(char*)v - (char (*)[0xa18])gVehiclePool_71c->objects;
     ClearBlip(1, *(unsigned char*)&gVehiclePool_71c->flags[idx] + (idx << 8));
     typedef void(__thiscall * VF)(void*);
@@ -3142,15 +3142,15 @@ WaterCreature_c::~WaterCreature_c() {}
 // 0x71e6d0
 bool WaterCreatureManager_c::Init() {
     for (int i = 0; i < 128; i++)
-        freeList.AddToFront((CListNode_4b0300*)&entries[i]);
+        freeList.AddToFront((CListLink*)&entries[i]);
     count = 0;
     return true;
 }
 
 void WorldRemove(char* e); // 0x57c480
 extern char gEntryTypes_94bbf8[][0x2c];                          // 0x94bbf8 (+4: count range, low / high byte)
-extern CList_4b0300 gEntryFree_cbbfc8;                           // 0xcbbfc8 (this pool's free list)
-extern CList_4b0300 gEntryUsed_cbbfd4;                           // 0xcbbfd4 (this pool's used list)
+extern CList gEntryFree_cbbfc8;                           // 0xcbbfc8 (this pool's free list)
+extern CList gEntryUsed_cbbfd4;                           // 0xcbbfd4 (this pool's used list)
 bool Func_724f70_71e(CVector* p, float* level, float* b, int c); // 0x724f70
 int RandomRange(int lo, int hi);                                 // 0x407320
 // every second (player stat +0x8e above 50, free entries left): a group placed 25..40 ahead in deep
@@ -3188,7 +3188,7 @@ void WaterCreatureManager_c::Update(float t) {
                     n = freeList.Func_4b03d0();
                 void* leader = 0;
                 for (int i = 0; i < n; i++) {
-                    CListNode_4b0300* e = freeList.RemoveHead();
+                    CListLink* e = freeList.RemoveHead();
                     if (((WaterCreature_c*)e)->Init(type, &p, leader, b, level))
                         usedList.AddToFront(e);
                     else {
@@ -3201,13 +3201,13 @@ void WaterCreatureManager_c::Update(float t) {
             }
         }
     }
-    for (CListNode_4b0300* e = usedList.head; e;) {
-        CListNode_4b0300* next = e->next;
+    for (CListLink* e = usedList.head; e;) {
+        CListLink* next = e->next;
         ((WaterCreature_c*)e)->Update(t);
         e = next;
     }
-    for (CListNode_4b0300* e = usedList.head; e;) {
-        CListNode_4b0300* next = e->next;
+    for (CListLink* e = usedList.head; e;) {
+        CListLink* next = e->next;
         char* r = (char*)e;
         if (r[0xd]) {
             gEntryUsed_cbbfd4.Remove(e);
@@ -4238,28 +4238,28 @@ extern float gNextDraft_94bb80;                                                 
 extern float gNextDraft_94bb84;                                                             // 0x94bb84
 extern float gNextDraft_d1629c;                                                             // 0xd1629c
 extern unsigned char gNextDraft_d1628e;                                                     // 0xd1628e
-extern unsigned int gNextDraft_94bb34;                                                      // 0x94bb34
+extern CVector gNextDraft_94bb34;                                                           // 0x94bb34 (a vector: 94bb34, 94bb38, 94bb3c)
 extern unsigned int gNextDraft_94bb38;                                                      // 0x94bb38
 extern unsigned int gNextDraft_94bb3c;                                                      // 0x94bb3c
-extern unsigned int gNextDraft_94bb40;                                                      // 0x94bb40
+extern CVector gNextDraft_94bb40;                                                           // 0x94bb40 (a vector)
 extern unsigned int gNextDraft_94bb44;                                                      // 0x94bb44
 extern unsigned int gNextDraft_94bb48;                                                      // 0x94bb48
-extern unsigned int gNextDraft_94bb4c;                                                      // 0x94bb4c
+extern CVector gNextDraft_94bb4c;                                                           // 0x94bb4c (a vector)
 extern unsigned int gNextDraft_94bb50;                                                      // 0x94bb50
 extern unsigned int gNextDraft_94bb54;                                                      // 0x94bb54
-extern unsigned int gNextDraft_94bb58;                                                      // 0x94bb58
+extern CVector gNextDraft_94bb58;                                                           // 0x94bb58 (a vector)
 extern unsigned int gNextDraft_94bb5c;                                                      // 0x94bb5c
 extern unsigned int gNextDraft_94bb60;                                                      // 0x94bb60
-extern unsigned int gNextDraft_94bb64;                                                      // 0x94bb64
+extern CVector gNextDraft_94bb64;                                                           // 0x94bb64 (a vector)
 extern unsigned int gNextDraft_94bb68;                                                      // 0x94bb68
 extern unsigned int gNextDraft_94bb6c;                                                      // 0x94bb6c
-extern unsigned int gNextDraft_94bb70;                                                      // 0x94bb70
+extern CVector gNextDraft_94bb70;                                                           // 0x94bb70 (a vector)
 extern unsigned int gNextDraft_94bb74;                                                      // 0x94bb74
 extern unsigned int gNextDraft_94bb78;                                                      // 0x94bb78
-extern unsigned int gNextDraft_94bb88;                                                      // 0x94bb88
+extern CVector gNextDraft_94bb88;                                                           // 0x94bb88 (a vector)
 extern unsigned int gNextDraft_94bb8c;                                                      // 0x94bb8c
 extern unsigned int gNextDraft_94bb90;                                                      // 0x94bb90
-extern unsigned int gNextDraft_94bb94;                                                      // 0x94bb94
+extern CVector gNextDraft_94bb94;                                                           // 0x94bb94 (a vector)
 extern unsigned int gNextDraft_94bb98;                                                      // 0x94bb98
 extern unsigned int gNextDraft_94bb9c;                                                      // 0x94bb9c
 extern unsigned int gNextDraft_94bba0;                                                      // 0x94bba0
@@ -4274,7 +4274,7 @@ extern unsigned int gNextDraft_94bbc0;                                          
 extern unsigned int gNextDraft_94bbc4;                                                      // 0x94bbc4
 extern unsigned int gNextDraft_94bbc8;                                                      // 0x94bbc8
 extern unsigned int gNextDraft_94bbcc;                                                      // 0x94bbcc
-extern unsigned int gNextDraft_cb92f0;                                                      // 0xcb92f0
+extern CVector gNextDraft_cb92f0;                                                           // 0xcb92f0 (a vector)
 extern unsigned int gNextDraft_cb92f4;                                                      // 0xcb92f4
 extern unsigned int gNextDraft_cb92f8;                                                      // 0xcb92f8
 extern unsigned int gNextDraft_cb92fc;                                                      // 0xcb92fc
@@ -4308,7 +4308,7 @@ float* CVehicle::Func_70e4d0(float* param_2, int param_3) {
     if (((param_2[0] != 0.0f) || (param_2[1] != 0.0f)) || (param_2[2] != 0.0f)) goto LAB_0070e56c;
     switch ((int)sVar1) {
         case 0x1a9:
-            *(CVector*)param_2 = *(CVector*)&gNextDraft_94bb34;
+            *(CVector*)param_2 = gNextDraft_94bb34;
             break;
         default:
             param_2[0] = 0.0f;
@@ -4316,28 +4316,28 @@ float* CVehicle::Func_70e4d0(float* param_2, int param_3) {
             param_2[2] = 0.0f;
             goto LAB_0070e56c;
         case 0x1bf:
-            *(CVector*)param_2 = *(CVector*)&gNextDraft_94bb58;
+            *(CVector*)param_2 = gNextDraft_94bb58;
             break;
         case 0x1d0:
-            *(CVector*)param_2 = *(CVector*)&gNextDraft_94bb94;
+            *(CVector*)param_2 = gNextDraft_94bb94;
             break;
         case 0x1dc:
-            *(CVector*)param_2 = *(CVector*)&gNextDraft_94bb70;
+            *(CVector*)param_2 = gNextDraft_94bb70;
             goto LAB_0070e56c;
         case 0x1e7:
-            *(CVector*)param_2 = *(CVector*)&gNextDraft_94bb40;
+            *(CVector*)param_2 = gNextDraft_94bb40;
             goto LAB_0070e56c;
         case 0x1f1:
-            *(CVector*)param_2 = *(CVector*)&gNextDraft_94bb4c;
+            *(CVector*)param_2 = gNextDraft_94bb4c;
             break;
         case 0x208:
-            *(CVector*)param_2 = *(CVector*)&gNextDraft_94bb88;
+            *(CVector*)param_2 = gNextDraft_94bb88;
             break;
         case 0x224:
-            *(CVector*)param_2 = *(CVector*)&gNextDraft_94bb64;
+            *(CVector*)param_2 = gNextDraft_94bb64;
             goto LAB_0070e56c;
         case 0x240:
-            *(CVector*)param_2 = *(CVector*)&gNextDraft_cb92f0;
+            *(CVector*)param_2 = gNextDraft_cb92f0;
             goto LAB_0070e56c;
     }
 LAB_0070e56c:
@@ -5274,12 +5274,8 @@ void __fastcall DraftFunc_70ad60_70ddb0(int param_1) {
     return;
 }
 
-struct CDraft_70df10 {
-    // the record for key (this)+0x1d, handed to its member; entity is passed through on the stack
-    void Func_70df10(CEntity* entity);
-};
-// 0x70df10 target: ?Func_70df10@CDraft_70df10@@QAEXPAVCEntity@@@Z
-void CDraft_70df10::Func_70df10(CEntity* entity) {
+// 0x70df10
+void CVehicle::Func_70df10(CEntity* entity) {
     int param_1 = (intptr_t)this;
     int i = FindRecord(param_1 + 0x1d);
     gRecords[i].Func_56cc70(entity);
@@ -5770,7 +5766,7 @@ void CVehicle::Func_711d10(CEntity* damager, int param_3, float param_4, CVector
           ((*(unsigned char*)((intptr_t)param_1 + 0x36) & 0xf8) != 0x28)))) {
         iVar6 = (unsigned int)g_c100bc * 400;
         g_c10210[iVar6] = g_c10210[iVar6] + 2;
-        *(float*)(&g_c10218 + iVar6) = *(float*)(&g_c10218 + iVar6) + (float)g_8a1dc0;
+        g_c10218[iVar6] = g_c10218[iVar6] + (float)g_8a1dc0;
         iVar6 = rand();
         IncrementStat_572cd0(0x7d, (float)(iVar6 % 0x14 + 5));
     }
@@ -7400,18 +7396,14 @@ unsigned int CVehicle::Func_715180(unsigned int* param_2, int param_3, float* pa
 }
 
 // thiscall (ecx is the vehicle, unused here), 4 stack arguments, ret 0x10: the callers load ecx
-struct CVehFrameRot_715b {
-    void DraftFunc_70ad60_715b80(int frame, int axis, float angle, char keepPos);
-};
-
 // 0x715b80
-void CVehFrameRot_715b::DraftFunc_70ad60_715b80(int frame, int axis, float angle, char keepPos) {
+void CVehicle::Func_715b80(void* frame, int axis, float angle, bool keepPos) {
     if (frame != 0) {
         CVector old;
         CMatrix m;
         m.m_attached = 0;
         m.m_ownsAttached = 0;
-        m.Attach((float*)(frame + 0x10), false);
+        m.Attach((float*)((char*)frame + 0x10), false);
         old = m.pos;
         if (keepPos) {
             if (axis == 2) m.SetRotateZ(angle);
@@ -8944,7 +8936,7 @@ void CVehicle::Func_71cd90(char param_2) {
     int iVar5;
     int iVar6;
 
-    iVar2 = g_c100d0;
+    iVar2 = *(int*)gPlayerInfos; // the first dword of the array at 0xc100d0 (player 0's ped)
     if (param_2 != '\0') {
         param_2 = 0;
         SetStatValue(0x15, g_8a2444);
@@ -9068,7 +9060,7 @@ unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float par
     v[3] = param_1 + v[3];
     v[4] = param_2 + v[4];
     v[5] = param_3 + v[5];
-    gColModel_cb93f8.Func_40ffa0(&v[0], &v[3]);
+    gColModel_cb93f8.SetBox(&v[0], &v[3]);
     ((CColSphere*)&gColModel_cb93f8.m_boundSphereCenter)->Set(param_6, *(CVector*)&param_1); // 0xcb9410
     gColModel_cb93f8.m_pColData = &gColData_cb9428; // 0xcb9424
     gColSphere_cb9324.Set_41aa80(param_6, *(CVector*)&param_1, 0, 0, 0xff);
@@ -9264,7 +9256,7 @@ void WorldRemove(char* e); // 0x57c480
 // takes the pool entry in ecx (edx unused): moves it from the used list to the free list, removes its
 // world entity and clears the entry's slot count
 // 0x71e5a0
-void __fastcall DraftFunc_70ad60_71e5a0(CListNode_4b0300* e, int unused) {
+void __fastcall DraftFunc_70ad60_71e5a0(CListLink* e, int unused) {
     gEntryUsed_cbbfd4.Remove(e);
     gEntryFree_cbbfc8.AddToFront(e);
     // e is a WaterCreature_c (the manager's lists link them; the ctor 0x71e570 clears +0x8)
@@ -9288,9 +9280,9 @@ WaterCreatureManager_c::~WaterCreatureManager_c() {}
 
 // 0x71e710
 void WaterCreatureManager_c::Exit() {
-    CListNode_4b0300* node = usedList.head;
+    CListLink* node = usedList.head;
     while (node != 0) {
-        CListNode_4b0300* next = node->next;
+        CListLink* next = node->next;
         gEntryUsed_cbbfd4.Remove(node);
         gEntryFree_cbbfc8.AddToFront(node);
         WorldRemove((CEntity*)((WaterCreature_c*)node)->field_8);
@@ -9333,8 +9325,8 @@ int WaterCreatureManager_c::GetRandomWaterCreatureId() {
 // 0x71e840
 int WaterCreatureManager_c::TryToFreeUpWaterCreatures(int numToFree) {
     int done = 0;
-    CListNode_4b0300* cur = this->usedList.head;
-    CListNode_4b0300* next;
+    CListLink* cur = this->usedList.head;
+    CListLink* next;
     while (cur != 0) {
         next = cur->next;
         WaterCreature_c* n = (WaterCreature_c*)cur;

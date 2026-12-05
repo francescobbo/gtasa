@@ -677,7 +677,7 @@ void Func_57f140() {
 
 // bit 5 of every vehicle's +0x42a set to on
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
-extern char gColPoints_c2e588[];                                                                                    // 0xc2e588
+extern CColPoint gColPoints_c2e588[];                                                                               // 0xc2e588 (32 contact points, ColPoint.h)
 extern unsigned char g_93eb11;                                                                                      // 0x93eb11
 void Func_76b9f0();                                                                                                 // 0x76b9f0
 // 0x57f360
@@ -1951,7 +1951,7 @@ bool Func_57c8b0(CPtrNode** list, void* line, void* point, bool flags, int* stor
         if (beyond) {
             ScanCode_57c(e) = gScanCode - 1;
             again = true;
-            ((CColPoint*)gColPoints_c2e588)[gNumColPoints_c100c4].Assign(&cp);
+            gColPoints_c2e588[gNumColPoints_c100c4].Assign(&cp);
             gNumColPoints_c100c4 += 1;
         } else {
             again = false;

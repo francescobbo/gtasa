@@ -23,6 +23,9 @@ public:
     void SetCurrentTrackIndex(int t);                                                                                        // 0x4ff7c0  (from AERadioTrackManager.cpp)
     void StopScan_4ff6c0();                                                                                                  // 0x4ff6c0 kills the scan thread, deletes both files
     void Shutdown();                                                                                                         // 0x4ff3d0  (from AudioEngine.cpp)
+    // the original calls these two as CUserTracks members (thiscall, ecx = this, ignored by the callee: `ret 4`)
+    char* ResolveShortcut(const char* path);                                                                                 // 0x4ff520
+    int GetDecoder(const char* path);                                                                                        // 0x4ff610
 
     unsigned char field_0;         // +0x0
     unsigned char field_1;         // +0x1

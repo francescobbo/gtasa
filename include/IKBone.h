@@ -22,6 +22,8 @@ struct CIKBoneRec {
     float c[3];
     float lo0, hi0, lo1, hi1, lo2, hi2;
 };
+typedef char CIKBoneRec_size_check[sizeof(CIKBoneRec) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
+extern CIKBoneRec g_945e60[32]; // 0x945e60 the bone table
 // one bone of an IK chain (0x98 bytes)
 struct CIKBone {
     CIKBone();
@@ -31,7 +33,7 @@ struct CIKBone {
     RtQuat quat;                                    // +0x10
     float pos[3];                                   // +0x20
     char* field_2c;                                 // +0x2c the parent bone (0 for the first)
-    CList_4b0300 field_30;                          // +0x30 the child bones
+    CList field_30;                          // +0x30 the child bones
     char matrix[0x30];                              // +0x3c RwMatrix (right, up, at)
     CVector origin;                                 // +0x6c the bone's origin (the matrix's translation)
     float pad_78;                                   // +0x78
@@ -59,7 +61,7 @@ typedef char CIKBone_size_check[sizeof(CIKBone) == 0x98 || sizeof(void*) != 4 ? 
 // the bone pool gBonePool (0xc9d5c8): 0x80 bones at +0, the free list at +0x4c00
 struct CIKBonePool {
     CIKBone bones[0x80];
-    CList_4b0300 list; // +0x4c00
+    CList list; // +0x4c00
     CIKBonePool();     // 0x634f40
     ~CIKBonePool();    // 0x634fa0
     bool Func_635000();                    // 0x635000 all bones on the free list (0x2e bytes of ids, all -1)

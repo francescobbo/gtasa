@@ -4,7 +4,6 @@
 #include "DataGlobals.h"
 #include "ColSphere.h"
 #include "RdataConsts.h"
-#include "PedGroupIntel.h"
 #include "DecisionMakers.h"
 #include "EventHandler.h"
 #include "EventGroup.h"
@@ -1394,7 +1393,7 @@ CEventVehicleOnFire::~CEventVehicleOnFire() {
 }
 
 // 0x4b8ba0
-CEventHitByWaterCannon::CEventHitByWaterCannon(const Vec3& a, const Vec3& b) : field_c(a), field_18(b) {}
+CEventHitByWaterCannon::CEventHitByWaterCannon(const CVector& a, const CVector& b) : field_c(a), field_18(b) {}
 
 // 0x4c05a0
 CEvent* CEventHitByWaterCannon::Clone() { return new CEventHitByWaterCannon(field_c, field_18); }
@@ -1588,7 +1587,7 @@ CEventCarUpsideDown::~CEventCarUpsideDown() {
 } // sic: adds a reference instead of removing it
 
 // 0x4b9770
-CEventPotentialWalkIntoFire::CEventPotentialWalkIntoFire(const Vec3& v, float f, int n) : field_14(v), field_20(f), field_28(n) {
+CEventPotentialWalkIntoFire::CEventPotentialWalkIntoFire(const CVector& v, float f, int n) : field_14(v), field_20(f), field_28(n) {
     if (f < 1.0f) field_24 = 0.7f;
     else if (f < 2.0f) field_24 = 1.0f;
     else field_24 = 1.5f;
@@ -1608,7 +1607,7 @@ int CEventPotentialWalkIntoFire::GetEventPriority() { return 31; }
 CEventPotentialWalkIntoFire::~CEventPotentialWalkIntoFire() {}
 
 // 0x4b9840
-CEventFireNearby::CEventFireNearby(const Vec3& v) : field_14(v) {}
+CEventFireNearby::CEventFireNearby(const CVector& v) : field_14(v) {}
 
 // 0x4b9880
 int CEventFireNearby::GetEventType() { return 59; }

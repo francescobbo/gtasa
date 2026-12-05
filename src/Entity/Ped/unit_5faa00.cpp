@@ -74,7 +74,7 @@ void Func_5fac50() {
 }
 
 // 0x5fac60
-void CPed::Func_5fac60(int a0) { m_pedStats = (char*)&gPedStats_c98f84[a0]; } // CPed::m_pedStats still points at raw bytes
+void CPed::Func_5fac60(int a0) { m_pedStats = (char*)(gPedStats_c98f84 + a0); } // CPed::m_pedStats still points at raw bytes
 
 // 0x5fac90
 void CPed::DeleteRwObject() { CPhysical::DeleteRwObject(); }

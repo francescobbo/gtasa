@@ -68,7 +68,7 @@ void InitLights() {
     for (int i = 0; i < (0xcd3595 - 0xcd21e5) / 0x70; i++)
         gPointLights_cd21e0[i][5] = 0;
     float k = 3.0f;
-    gLightCentres_cd20c8[0] = (gLc_94d080 + g_94d078 + gLc_94d088) / k;
+    gLightCentres_cd20c8[0] = (gLc_94d080 + g_94d078[0][0] + gLc_94d088) / k;
     gLightCentres_cd20c8[1] = (gLc_94d084 + gLc_94d07c + gLc_94d08c) / k;
     gLightCentres_cd20c8[2] = (gLc_94d090 + gLc_94d098 + gLc_94d0a0) / k;
     gLightCentres_cd20c8[3] = (gLc_94d094 + gLc_94d09c + gLc_94d0a4) / k;
@@ -82,7 +82,6 @@ void InitLights() {
 extern float gTimeStep;                                                      // 0xc0fd50
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 extern CAudioEngine gAudio;                                                  // 0x93c998
-#define PF_738(p, o) (*(float*)((p) + (o)))
 // one piece: moved (gravity; slowed when +0x6f), the rows spun; on reaching the ground a sound and,
 // unless slowed, four small particles
 // 0x738470
@@ -208,38 +207,38 @@ void Func_738a60(CPtrList* list, float* dist, CEntity** out, CVector pos) {
 // 0x738ba0
 void UpdatePieces() {
     for (int i = 0; i < 45; i++) {
-        char* p = (char*)&gGlassPanes[i];
-        if (!gGlassPanes[i].active || gTimeMs < gGlassPanes[i].startTime)
+        CFallingGlassPane& pane = gGlassPanes[i];
+        if (!pane.active || gTimeMs < pane.startTime)
             continue;
         float ts = gTimeStep;
-        if (p[0x6f]) {
-            PF_738(p, 0x30) = ts * PF_738(p, 0x48) * 0.35 + PF_738(p, 0x30);
-            PF_738(p, 0x34) = PF_738(p, 0x4c) * ts * 0.35 + PF_738(p, 0x34);
-            PF_738(p, 0x38) = PF_738(p, 0x38) + PF_738(p, 0x50) * ts * 0.35;
-            PF_738(p, 0x50) = PF_738(p, 0x50) - ts * 0.01;
+        if (pane.slow) {
+            pane.m_Matrix.pos.x = ts * pane.speed[0] * 0.35 + pane.m_Matrix.pos.x;
+            pane.m_Matrix.pos.y = pane.speed[1] * ts * 0.35 + pane.m_Matrix.pos.y;
+            pane.m_Matrix.pos.z = pane.m_Matrix.pos.z + pane.speed[2] * ts * 0.35;
+            pane.speed[2] = pane.speed[2] - ts * 0.01;
         } else {
-            PF_738(p, 0x30) = ts * PF_738(p, 0x48) + PF_738(p, 0x30);
-            PF_738(p, 0x34) = PF_738(p, 0x4c) * ts + PF_738(p, 0x34);
-            PF_738(p, 0x38) = PF_738(p, 0x50) * ts + PF_738(p, 0x38);
-            PF_738(p, 0x50) = PF_738(p, 0x50) - ts * 0.02;
+            pane.m_Matrix.pos.x = ts * pane.speed[0] + pane.m_Matrix.pos.x;
+            pane.m_Matrix.pos.y = pane.speed[1] * ts + pane.m_Matrix.pos.y;
+            pane.m_Matrix.pos.z = pane.speed[2] * ts + pane.m_Matrix.pos.z;
+            pane.speed[2] = pane.speed[2] - ts * 0.02;
         }
-        CVector* spin = (CVector*)(p + 0x54);
+        CVector* spin = (CVector*)pane.spin;
         for (int r = 0; r < 3; r++) {
-            CVector* row = (CVector*)(p + r * 0x10);
+            CVector* row = (CVector*)((char*)&pane + r * 0x10);
             CVector t;
             CVector d = *CrossProduct(&t, spin, row);
             row->x = row->x + d.x;
             row->y = d.y + row->y;
             row->z = row->z + d.z;
         }
-        if (PF_738(p, 0x38) < PF_738(p, 0x64)) {
+        if (pane.m_Matrix.pos.z < pane.groundZ) {
             CVector at;
-            at.x = PF_738(p, 0x30);
-            at.y = PF_738(p, 0x34);
-            at.z = PF_738(p, 0x64);
-            p[0x6d] = 0;
+            at.x = pane.m_Matrix.pos.x;
+            at.y = pane.m_Matrix.pos.y;
+            at.z = pane.groundZ;
+            pane.active = 0;
             gAudio.ReportGlassCollisionEvent(0x7f, &at);
-            if (!p[0x6f]) {
+            if (!pane.slow) {
                 unsigned color = 0x20ffffff;
                 for (int k = 0; k < 4; k++) {
                     float size = (float)(rand() / 32767.0);

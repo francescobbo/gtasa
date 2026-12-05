@@ -16,6 +16,8 @@
 #include "Garage.h"
 #include "AEAudioEntity.h"
 #include "Camera.h"
+#include "AudioZones.h"
+#include "AudioEngine.h"
 #include "PedIntelligence.h"
 #include "events/EventClasses.h"
 #include <math.h>
@@ -91,7 +93,7 @@ void ResetGameLogicState(char keep) {
 }
 
 extern char g_bfc499_4442;                             // 0xbfc499
-extern char* gSkipVehicle_9e2350_4442;                 // 0x9e2350 (0: any)
+extern CEntity* gSkipVehicle_9e2350_4442;              // 0x9e2350 (0: any)
 // the "skip" prompt may show: outside, in game-logic state 1 or 4, in a car / bike / boat-like vehicle
 // (kinds 9, 0, 1, 2, 10; the given one if set), or in state 4 with the player's intelligence 0x61d410 task
 // 0x444250
@@ -103,7 +105,7 @@ bool SkipCanBeActivated() {
         return false;
     // the original looks the vehicle up again for each kind test (no cached local)
     if ((char*)FindPlayerVehicle(-1, false) && (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 9 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 0 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 1 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 2 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 10)) {
-        if (!gSkipVehicle_9e2350_4442 || gSkipVehicle_9e2350_4442 == (char*)FindPlayerVehicle(-1, false))
+        if (!gSkipVehicle_9e2350_4442 || gSkipVehicle_9e2350_4442 == FindPlayerVehicle(-1, false))
             return true;
     }
     if (gGameLogicState == 4 && ((CPedIntelligence*)*(char**)((char*)FindPlayerPed(-1) + 0x47c))->GetTaskSwim())
@@ -1721,8 +1723,8 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
         ((CClothes*)(intptr_t) * (int*)(ped[0x120] + 4))->Func_5bbec0(0, 0, 0x11); // this = the player data's clothes (+0x4)
         Call_5bc1d0_d(ped, 0);
     }
-    CCamera::Func_5146d0(1, x, y, z);
-    gCamera.StopPoliceScanner(1);
+    CAudioZones::Update(1, x, y, z);
+    AudioEngine.StopPoliceScanner(1); // the original passes ecx = 0x93c998 (AudioEngine), not gCamera
     Call_724300_d();
     g_bfc52c_d = 99999.9f;
 }
@@ -1739,9 +1741,9 @@ void SetUpSkip(CVector pos, float heading, unsigned char flag, char* veh, char a
     gGameLogicState = flag ? 4 : 1;
     gSkipPos_9e2374 = pos;
     gSkipTimer_9e2354 = gTimeMs;
-    gSkipVehicle_9e2350_4442 = veh;
+    gSkipVehicle_9e2350_4442 = (CEntity*)veh;
     if (veh != 0) {
-        ((CEntity*)veh)->RegisterReference((CEntity**)&gSkipVehicle_9e2350_4442);
+        ((CEntity*)veh)->RegisterReference(&gSkipVehicle_9e2350_4442);
     }
     g_9e2305_445 = arg7;
 }

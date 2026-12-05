@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "Vector.h"
 #include "List_4b0300.h"
+#include "FxMemoryPool.h"
 
 class CPed;
 class FxPrim_c;
@@ -76,7 +77,7 @@ public:
     short* m_matrix;                    // +0x8 3x4 in 1/32767, 0 when identity
     void* m_textures[4];                // +0xc RwTexture*
     char pad_1c[4];
-    CList_4b0300 m_particles; // +0x20 live particles
+    CList m_particles; // +0x20 live particles
     CFxInfoList m_infos;      // +0x2c
     short field_38;           // +0x38
     short field_3a;           // +0x3a
@@ -129,7 +130,7 @@ public:
     float m_emitted;                                                                                                                             // +0x10 emission accumulator
 };
 
-// {prev, next}: the node base of everything kept in a CList_4b0300 (ctor 0x4b02c0, dtor 0x4b02d0 out of line)
+// {prev, next}: the node base of everything kept in a CList (ctor 0x4b02c0, dtor 0x4b02d0 out of line)
 struct CFxListItem {
     CFxListItem();     // 0x4b02c0
     ~CFxListItem();    // 0x4b02d0
@@ -137,18 +138,7 @@ struct CFxListItem {
     CFxListItem* next; // +0x4
 };
 
-// the effects memory: one block, bump allocated, shrunk to what was used after loading
-struct CFxMemoryPool {
-    CFxMemoryPool();                   // 0x4b1260 (nothing to do)
-    void Reset();                      // 0x4b12d0
-    bool Init();                       // 0x4b1280 (1 MB)
-    void* GetMem(int size, int align); // 0x4b12e0
-    void Optimise();                   // 0x4b1310
-    char* m_data;                      // +0x0
-    int m_size;                        // +0x4
-    int m_used;                        // +0x8
-    __declspec(noinline) void Exit();  // 0x4b12c0 frees m_data (name from gta-reversed FxMemoryPool_c::Exit)
-};
+// CFxMemoryPool: FxMemoryPool.h
 
 // a sphere with the index of the frustum plane that rejected it last
 struct CFxPlane;
@@ -283,10 +273,7 @@ struct CFxSystemBP : CFxListItem {
 };
 
 // the fire/effect sound entity inside a system (+0x7c; vtable 0x8a44e0 = CAEFireAudioEntity, base
-// CAEAudioEntity 0x8a3170 whose sound member at +0x8 is destroyed by 0x4fb500)
-struct CFxSound_4fb {
-    ~CFxSound_4fb(); // 0x4fb500
-};
+// CAEAudioEntity 0x8a3170 whose sound member at +0x8 is destroyed by ~CAESound)
 struct CFxSystemAudio {
     void Initialise(CFxSystem* sys);             // 0x4e7a50
     void Terminate();                            // 0x4e7a70
@@ -383,11 +370,10 @@ struct CFxManager {
     void FreeUpParticle();                                                                                   // 0x4b09a0 frees one particle of a random system
     CFxSystem* CreateFxSystemByName(const char* name, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b1200
     CFxSystem* Func_4b11a0(const char* name, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds);    // 0x4b11a0 the same at a matrix
-    int GetMem(int, int);                                                                               // 0x4b12e0  (from unit_4ab0fb.cpp)
-    CList_4b0300 m_systemBPs;                                                                                // +0x0
-    CList_4b0300 m_systems;                                                                                  // +0xc
+    CList m_systemBPs;                                                                                // +0x0
+    CList m_systems;                                                                                  // +0xc
     CFxParticle* m_particles;                                                                                // +0x18
-    CList_4b0300 m_freeParticles;                                                                            // +0x1c
+    CList m_freeParticles;                                                                            // +0x1c
     int m_txdSlot;                                                                                           // +0x28
     void* m_windDir;                                                                                         // +0x2c
     void* m_windStrength;                                                                                    // +0x30

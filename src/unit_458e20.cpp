@@ -2174,12 +2174,6 @@ bool CPickups::TestForPickupsInBubble(float x, float y, float z, float radius) {
     return false;
 }
 
-// Event object whose ctor/dtor run as a C++ scope (the original's SEH frame comes from this).
-struct EventScope_458 {
-    CEventScriptCommand ev;
-    EventScope_458(int a, void* b, int c) : ev(a, (CTask*)b, c != 0) {}
-};
-
 // 0x45ac00
 char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
     CPlayerPed* ped;
@@ -2233,9 +2227,9 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
     }
     if (model == 0x172) {
         void* task = new CTaskSimpleJetPack(0, 1.0f, 0, 0);
-        EventScope_458 ev(3, task, 0);
+        CEventScriptCommand ev(3, (CTask*)task, false);
         CEventGroup* evGroup = (CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68);
-        evGroup->Add(&ev.ev, false);
+        evGroup->Add(&ev, false);
         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }

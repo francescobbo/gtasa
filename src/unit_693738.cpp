@@ -3,6 +3,7 @@
 #include "PathFind.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Timer.h"
+#include "WanderView.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x693740
@@ -29,24 +30,18 @@ void CTaskComplexWander::Func_693780(CPed* ped, CVector* out, int* node) {
 extern char* gPathNodes[]; // 0x9e7294
 extern float g_8a4448;     // 0x8a4448
 
-struct CWanderTimer_693 {
-    bool Func_6937d0();
-    char pad_0[0x28];
-    unsigned started;  // +0x28
-    unsigned duration; // +0x2c
-    bool running;      // +0x30
-    bool restart;      // +0x31
-};
 
 // 0x6937d0
-bool CWanderTimer_693::Func_6937d0() {
-    if (!running)
+// the CTimer at +0x28 of the wander task (start, length, set, reset: the layout of CTimer, Timer.h)
+bool CWanderView::Func_6937d0() {
+    CTimer* t = (CTimer*)((char*)this + 0x28);
+    if (!t->set)
         return false;
-    if (restart) {
-        started = gTimeMs;
-        restart = false;
+    if (t->reset) {
+        t->start = gTimeMs;
+        t->reset = false;
     }
-    return started + duration <= gTimeMs;
+    return t->start + t->length <= gTimeMs;
 }
 
 static float WanderNodeDistanceSquared_693(unsigned short area, unsigned short node, const CVector& ped) {

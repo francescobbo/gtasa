@@ -16,7 +16,6 @@ public:
     bool ProcessAI(int* flags);
     void Func_6ef240(float* a0, float* a1); // 0x6ef240
     void Func_6ef340();                     // 0x6ef340
-    void Func_70c650();                     // 0x70c650 (CVehicle)
     // Fields: the ctor 0x6ee540 zeroes +0x814..+0x828, sets +0x82c/+0x830 from the front/rear fork frames, +0x834 = 0;
     // names after gta-reversed Bmx.h (paired by offset).
     float m_fControlJump;     // +0x814 hop charge

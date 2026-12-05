@@ -3,7 +3,7 @@
 #include "Common.h"
 #include "Task.h"
 #include "DataGlobals.h"
-#include "GoToPointView.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "IkMgr.h"
 #include "Event.h"
 #include "events/EventClasses.h"
@@ -175,7 +175,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
                         }
                     }
                 }
-                ((CGoToPointView*)go)->Func_66a600(&target, 0.5f, 0);
+                ((CTaskSimpleGoTo*)go)->Func_66a600(&target, 0.5f, 0);
             }
             if (stuck && 64.0f > dist2 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
                 field_20 = d;

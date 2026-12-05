@@ -12,6 +12,8 @@
 #include "Vector.h"
 #include "RGBA.h"
 #include "Vehicle.h"
+#include "PlayerInfo.h"
+#include "TheScriptsData.h"
 #include "Task.h"
 #include "MissionCleanup.h"
 #include "PatrolRoute.h"
@@ -35,9 +37,9 @@ extern int gScreenW, gScreenH;                             // 0xca3db0, 0xca3db4
 
 // script brains (0xb08648, 0x14 per brain: model / streamed script index +0, type +2, ...)
 extern char gStreamedScriptLoaded[][0x14];    // 0x9dc9e8: streaming info of the script models
-extern char gPlayers[2][0x190];               // 0xc100d0
+extern CPlayerInfo gPlayers[2];               // 0xc100d0
 extern unsigned char gPlayerIndex;            // 0xc100bc
-extern char gWaitingEntities[0x96][8];        // 0xabf020: entity, short brain index
+extern char* gWaitingEntities[0x96][2];       // 0xabf020: entity, short brain index (low half of the second word)
 CVector* FindPlayerCoors_560f20(int player);  // 0x560f20
 void RequestModel(int id, int flags);         // 0x408b00
 
@@ -109,15 +111,15 @@ void CBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const char* name,
 
 // 0x472670
 void ProcessWaitingForScriptBrain() {
-    if (!*(int*)gPlayers[gPlayerIndex])
+    if (!gPlayers[gPlayerIndex].m_ped)
         return;
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
-    char (*w)[8] = gWaitingEntities;
+    char* (*w)[2] = gWaitingEntities;
     int n = 0x96;
     do {
-        char* e = *(char**)w;
+        char* e = (*w)[0];
         if (e) {
-            char type = gBrains.m_aScriptForBrains[*(short*)(*w + 4)].m_TypeOfBrain;
+            char type = gBrains.m_aScriptForBrains[*(short*)&(*w)[1]].m_TypeOfBrain;
             switch (type) {
                 case 0:
                 case 3:
@@ -167,7 +169,6 @@ void Func_45f2b0(void* vehicle);               // 0x45f2b0
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 char* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildings, bool vehicles, bool peds,
                   bool objects, bool dummies);                              // 0x582770
-extern char gUsedObjects_46e2[][0x1c];                                      // 0xabc4e0: name (0x18), model id
 bool IsGlassModel(char* e);                                          // 0x46f6c0
 void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0x739910
 extern float g_8bcd04_472;                                                  // 0x8bcd04
@@ -189,7 +190,6 @@ bool __stdcall Func_48edb0(int type, int a, int b, int c); // 0x48edb0
 char* FindPedGroupOf(char* ped);                           // 0x6139f0 the ped's group (0 when none)
 extern float g_8a3804_b2;                                  // 0x8a3804 start of the nearest-distance search
 void Func_6253b0(int a, int b, int c);                     // 0x6253b0
-extern char gScrI[0x1e00];                                 // 0xb0a6c0 (0x3c each)
 extern int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
 extern const char g_8a37fc_b2[]; // 0x8a37fc
@@ -383,7 +383,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             }
             if (found >= 0) {
                 ((CPed*)gPedPool->AtHandle(found))->SetCharCreatedBy(2);
-                ((unsigned int*)&gPopulationCounts)[0]++;
+                gPopulationCounts[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(found, 2);
             }
@@ -435,31 +435,31 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             float a = gScriptParams[1].fParam;
             float b = gScriptParams[2].fParam;
             unsigned short n = gNumScriptRects_b2;
-            char* e = &gScrI[n * 0x3c];
+            tScriptRectangle* e = &IntroRectangles[n];
             float ca = (float)(gScriptParams[3].fParam * g_8a1dd0);
             float da = (float)(g_8a1dd0 * gScriptParams[4].fParam);
-            *(int*)(e + 0) = 5;
-            *(short*)(e + 6) = (short)(gScriptParams[0].iParam - 1);
+            e->m_nType = 5;
+            e->m_nTextureId = (short)(gScriptParams[0].iParam - 1);
             double t0 = gScreenW / g_8a2a88;
             float lx = a - ca;
-            *(float*)(e + 8) = (float)(lx * t0);
+            e->cornerA[0] = (float)(lx * t0);
             double t1 = gScreenH / g_8a2a90;
             float ly = b - da;
-            *(float*)(e + 0xc) = (float)(ly * t1);
+            e->cornerA[1] = (float)(ly * t1);
             float rx = a + ca;
-            *(float*)(e + 0x10) = (float)(t0 * rx);
+            e->cornerB[0] = (float)(t0 * rx);
             float ry = b + da;
-            *(float*)(e + 0x14) = (float)(t1 * ry);
-            *(float*)(e + 0x18) = (float)(gScriptParams[5].fParam * g_8a1fa8 / g_8a2b68);
+            e->cornerB[1] = (float)(t1 * ry);
+            e->m_nAngle = (float)(gScriptParams[5].fParam * g_8a1fa8 / g_8a2b68);
             CRGBA c((unsigned char)gScriptParams[6].iParam, (unsigned char)gScriptParams[7].iParam,
                     (unsigned char)gScriptParams[8].iParam, (unsigned char)gScriptParams[9].iParam);
             unsigned short k = gNumScriptRects_b2;
-            char* e2 = &gScrI[k * 0x3c];
-            e2[0x1c] = c.r;
-            e2[0x1d] = c.g;
-            e2[0x1e] = c.b;
-            e2[0x1f] = c.a;
-            e2[0x20] = 0;
+            tScriptRectangle* e2 = &IntroRectangles[k];
+            e2->m_nTransparentColor[0] = c.r;
+            e2->m_nTransparentColor[1] = c.g;
+            e2->m_nTransparentColor[2] = c.b;
+            e2->m_nTransparentColor[3] = c.a;
+            e2->gxt1[0] = 0;
             gNumScriptRects_b2 = k + 1;
             return 0;
         }
@@ -684,7 +684,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             float rad = gScriptParams[3].fParam;
             int model = gScriptParams[4].iParam;
             if (model < 0)
-                model = *(int*)(gUsedObjects_46e2[-model] + 0x18);
+                model = gUsedObjects[-model].nModelIndex;
             char* e = Func_582770(model, &pos, rad, false, false, false, false, true, true);
             char r = 0;
             if (e && (e[0x36] & 7) == 4) {
@@ -969,7 +969,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x70d: // rebuild player (player): clump from its clothes description
             CollectParameters(1);
-            Func_5bc1d0(*(int*)gPlayers[gScriptParams[0].iParam], 0);
+            Func_5bc1d0((intptr_t)gPlayers[gScriptParams[0].iParam].m_ped, 0);
             Func_462c70();
             return 0;
         case 0x767:

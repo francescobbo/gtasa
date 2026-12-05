@@ -143,12 +143,11 @@ void CIKBone::Func_634b20(float blend) {
 }
 
 // a table of 32 x 0x28 records at 0x945e60 (+0: a short id): the index of id, else -1
-extern char g_945e60[]; // 0x945e60
 // 0x634d50
 int Func_634d50(int id) {
     int i = 0;
-    for (char* p = g_945e60; p < g_945e60 + 0x500; p += 0x28, i++)
-        if (id == *(short*)p)
+    for (CIKBoneRec* p = g_945e60; p < g_945e60 + 32; p++, i++)
+        if (id == p->id)
             return i;
     return -1;
 }
@@ -182,7 +181,7 @@ void Func_634d80(void* src, CVector* out) {
 // 0x635000
 bool CIKBonePool::Func_635000() {
     for (int i = 0; i < 0x80; i++)
-        list.AddToFront((CListNode_4b0300*)&bones[i]);
+        list.AddToFront((CListLink*)&bones[i]);
     return true;
 }
 
@@ -190,19 +189,19 @@ bool CIKBonePool::Func_635000() {
 CIKBone* CIKBonePool::Func_635070() { return (CIKBone*)list.RemoveHead(); }
 
 // 0x635080
-void CIKBonePool::Func_635080(void* node) { list.AddToFront((CListNode_4b0300*)node); }
+void CIKBonePool::Func_635080(void* node) { list.AddToFront((CListLink*)node); }
 
 // the joint limits (+0x7c min, +0x88 max) from the bone's record: centre -/+ range
 // 0x6350a0
 void CIKBone::Func_6350a0() {
     int i;
-    CIKBoneRec* r = (CIKBoneRec*)g_945e60;
-    for (i = 0; r < (CIKBoneRec*)(g_945e60 + 0x500); r++, i++)
+    CIKBoneRec* r = g_945e60;
+    for (i = 0; r < g_945e60 + 32; r++, i++)
         if (this->field_0.field_8 == r->id)
             break;
-    if (r >= (CIKBoneRec*)(g_945e60 + 0x500))
+    if (r >= g_945e60 + 32)
         i = -1;
-    CIKBoneRec rec = ((CIKBoneRec*)g_945e60)[i];
+    CIKBoneRec rec = g_945e60[i];
     float* f = (float*)((char*)this + 0x7c);
     f[0] = rec.c[0] - rec.lo0;
     f[1] = rec.c[1] - rec.lo1;
@@ -289,12 +288,12 @@ void CIKBone::Func_635420(float unused) {
     if (this->field_0.field_8 == 5) {
         int i = 0;
         CIKBoneRec* r;
-        for (r = (CIKBoneRec*)g_945e60; r < (CIKBoneRec*)(g_945e60 + 0x500); r++, i++)
+        for (r = g_945e60; r < g_945e60 + 32; r++, i++)
             if (r->id == 5)
                 break;
-        if (r >= (CIKBoneRec*)(g_945e60 + 0x500))
+        if (r >= g_945e60 + 32)
             i = -1;
-        CIKBoneRec rec = ((CIKBoneRec*)g_945e60)[i];
+        CIKBoneRec rec = g_945e60[i];
         float t = (float)fabs(v.x);
         t = (float)(1.0f - t / 45.0);
         if (t < 0.0)
@@ -310,14 +309,14 @@ void CIKBone::Func_635420(float unused) {
 // 0x634890
 void CIKBone::Func_634890(CIKBone* child) {
     child->field_2c = (char*)this;
-    field_30.AddToFront((CListNode_4b0300*)child);
+    field_30.AddToFront((CListLink*)child);
 }
 
 // 0x635040
 void CIKBonePool::Func_635040() {
     list.Func_4b03c0();
     for (int i = 0; i < 0x80; i++)
-        list.AddToFront((CListNode_4b0300*)&bones[i]);
+        list.AddToFront((CListLink*)&bones[i]);
 }
 
 // 0x6355b0
@@ -334,7 +333,7 @@ void CIKBonePool::Func_635030() { list.Func_4b03c0(); }
 // 0x635130
 void CIKBone::Func_635130(bool param_2, bool param_3, bool param_4) {
     int param_1 = (intptr_t)this;
-    short* psVar1;
+    CIKBoneRec* psVar1;
     int iVar2;
     int iVar3;
     unsigned int* puVar4;
@@ -343,15 +342,15 @@ void CIKBone::Func_635130(bool param_2, bool param_3, bool param_4) {
 
     if (gLayoutDraft_946360 == '\0') {
         iVar2 = 0;
-        psVar1 = (short*)g_945e60;
+        psVar1 = g_945e60;
         do {
-            if (this->field_0.field_8 == (int)*psVar1) goto LAB_00635165;
-            psVar1 = psVar1 + 0x14;
+            if (this->field_0.field_8 == (int)psVar1->id) goto LAB_00635165;
+            psVar1 = psVar1 + 1;
             iVar2 = iVar2 + 1;
         } while ((intptr_t)psVar1 < ((uintptr_t)&gLayoutDraft_946360));
         iVar2 = -1;
     LAB_00635165:
-        puVar4 = (unsigned int*)(g_945e60 + iVar2 * 0x28);
+        puVar4 = (unsigned int*)(g_945e60 + iVar2);
         puVar5 = local_2c;
         for (iVar3 = 10; iVar3 != 0; iVar3 = iVar3 + -1) {
             *puVar5 = *puVar4;

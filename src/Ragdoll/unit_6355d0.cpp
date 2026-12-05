@@ -21,7 +21,6 @@ CEntry_6355d0::CEntry_6355d0() {}
 // 0x6355e0 target: ??1CEntry_6355d0@@QAE@XZ
 
 class CPed;
-extern char g_945e60[];                           // 0x945e60 bone records (0x28: +0 id, +2 parent id)
 int Func_634d50(int id);                          // 0x634d50 the record of a bone id
 extern int gPluginAnim;                           // 0xbd6f4c the skin plugin's offset in a clump
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
@@ -130,7 +129,7 @@ void IKChain_c::Func_6359b0(int a0, int a1, int a2) {
 bool CIkMgr::Func_635e00() {
     char* self = (char*)this;
     for (int i = 0; i < 0x20; i++)
-        ((CList_4b0300*)(self + 0xb0c))->AddToFront((CListNode_4b0300*)(self + i * 0x58));
+        ((CList*)(self + 0xb0c))->AddToFront((CListLink*)(self + i * 0x58));
     return true;
 }
 
@@ -171,7 +170,7 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
         int k = RpHAnimIDGetIndex(h, id);
         b->Func_6353c0(id, *(int**)(skin + k * 24 + 0x10));
         tmp[(this->m_BonesCount)++] = b;
-        id = *(short*)(g_945e60 + Func_634d50(id) * 0x28 + 2);
+        id = g_945e60[Func_634d50(id)].parent;
     }
     CIKBone** bones = new CIKBone*[this->m_BonesCount];
     (*(CIKBone***)&this->m_Bones) = bones;
@@ -180,7 +179,7 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
         ((*(CIKBone***)&this->m_Bones))[i] = tmp[i];
     for (i = 0; i < this->m_BonesCount; i++) {
         CIKBone** bs = (*(CIKBone***)&this->m_Bones);
-        int parent = *(short*)(g_945e60 + Func_634d50(bs[i]->field_0.field_8) * 0x28 + 2);
+        int parent = g_945e60[Func_634d50(bs[i]->field_0.field_8)].parent;
         if (parent > -1) {
             for (int j = 0; j < this->m_BonesCount; j++) {
                 if (bs[j]->field_0.field_8 == parent) {
@@ -236,8 +235,8 @@ void CIkMgr::Func_635ed0(void* chain) {
         gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
     operator delete[](*(void**)(c + 0x10));
     *(void**)(c + 0x10) = 0;
-    ((CList_4b0300*)((char*)this + 0xb00))->Remove((CListNode_4b0300*)chain);
-    ((CList_4b0300*)((char*)this + 0xb0c))->AddToFront((CListNode_4b0300*)chain);
+    ((CList*)((char*)this + 0xb00))->Remove((CListLink*)chain);
+    ((CList*)((char*)this + 0xb0c))->AddToFront((CListLink*)chain);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -378,14 +377,14 @@ void CIkMgr::Func_636460(float t) {
 // 0x6364f0
 void* CIkMgr::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2,
                                  float f, int a10) {
-    CListNode_4b0300* c = ((CList_4b0300*)((char*)this + 0xb0c))->RemoveHead();
+    CListLink* c = ((CList*)((char*)this + 0xb0c))->RemoveHead();
     if (!c)
         return 0;
     if (((IKChain_c*)c)->Func_636130(a1, a2, a3, a4, v1, a6, a7, a8, v2, f, a10)) {
-        ((CList_4b0300*)((char*)this + 0xb00))->AddToFront(c);
+        ((CList*)((char*)this + 0xb00))->AddToFront(c);
         return c;
     }
-    ((CList_4b0300*)((char*)this + 0xb0c))->AddToFront(c);
+    ((CList*)((char*)this + 0xb0c))->AddToFront(c);
     return 0;
 }
 

@@ -240,7 +240,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                 if (0.5f < blend && tgt && intel->TestForStealthKill(tgt, 1)) {
                     // the stealth kill
                     void* m = CTask::operator new(0x20);
-                    CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_6425b0(1, tgt, info->animGroup) : 0;
+                    CTask* task = m ? (CTask*)::new (m) CTaskSimpleStealthKill(1, tgt, info->animGroup) : 0;
                     tm->SetTask(task, 3, 0);
                     char calc[0x20];
                     char resp[0x20];
@@ -277,7 +277,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
     melee_task:
         if (!tm->GetTaskSecondary(0)) {
             void* m = CTask::operator new(0x28);
-            CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_63bcc0((CEntity*)ped->field_71c, mode, 2000) : 0;
+            CTask* task = m ? (CTask*)::new (m) CTaskSimpleFight((CEntity*)ped->field_71c, mode, 2000) : 0;
             tm->SetTaskSecondary(task, 0);
         } else if (intel->GetTaskFighting()) {
             ((CTaskSimpleFight*)((CTask*)tm->GetTaskSecondary(0)))->Func_63be20((CEntity*)ped->field_71c, mode);
@@ -332,7 +332,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                 void* m = CTask::operator new(0x3c);
                 CVector z;
                 z.x = z.y = z.z = 0.0f;
-                CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_63d9a0((CEntity*)ped->field_71c, z, how, 1, 0) : 0;
+                CTask* task = m ? (CTask*)::new (m) CTaskSimpleUseGun((CEntity*)ped->field_71c, z, how, 1, 0) : 0;
                 tm->SetTaskSecondary(task, 0);
                 ped->m_playerData->m_fAttackButtonCounter = 0.0f;
             } else if (tm->GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
@@ -356,7 +356,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                     void* m = CTask::operator new(0x3c);
                     CVector z;
                     z.x = z.y = z.z = 0.0f;
-                    CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_63d9a0((CEntity*)ped->field_71c, z, how, 1, 0) : 0;
+                    CTask* task = m ? (CTask*)::new (m) CTaskSimpleUseGun((CEntity*)ped->field_71c, z, how, 1, 0) : 0;
                     tm->SetTaskSecondary(task, 0);
                 } else if (tm->GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
                     tm->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
@@ -369,7 +369,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                 void* m = CTask::operator new(0x24);
                 CVector z;
                 z.x = z.y = z.z = 0.0f;
-                CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_63f260(0, z) : 0;
+                CTask* task = m ? (CTask*)::new (m) CTaskSimpleThrowProjectile((CEntity*)0, z) : 0;
                 tm->SetTaskSecondary(task, 0);
                 break;
             }
@@ -521,7 +521,7 @@ tail:
             void* m = CTask::operator new(0x3c);
             CVector z;
             z.x = z.y = z.z = 0.0f;
-            CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_63d9a0((CEntity*)ped->field_71c, z, 1, 1, 0) : 0;
+            CTask* task = m ? (CTask*)::new (m) CTaskSimpleUseGun((CEntity*)ped->field_71c, z, 1, 1, 0) : 0;
             tm->SetTaskSecondary(task, 0);
             goto look;
         }

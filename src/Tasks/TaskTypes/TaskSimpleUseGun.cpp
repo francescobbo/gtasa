@@ -185,17 +185,6 @@ extern double gLayoutDraft_8a1d38;                  // 0x8a1d38
 extern double gLayoutDraft_8a33d8;                  // 0x8a33d8
 CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_63d997 {
-public:
-    void Func_63e4a0(void* param_2, float unused0);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xf];
-    char field_f; // +0xf
-    char pad_10[0x1c];
-    void* field_2c; // +0x2c
-    int field_30;   // +0x30
-};
 
 // Drafts (0x63dd30, 0x63df70, 0x63e8d0): structure from ./decomp and the asm, not matched yet.
 // Callee conventions are guessed from the call sites; the names are placeholders.
@@ -424,7 +413,8 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     this->field_a = 0;
 }
 // 0x63e4a0
-void CLayoutBulkView_63d997::Func_63e4a0(void* param_2, float unused0_f) {
+void CTaskSimpleUseGun::Func_63e4a0(CPed* ped, float unused0_f) {
+    void* param_2 = ped;
     int unused0 = *(int*)&unused0_f;
     int param_1 = (intptr_t)this;
     unsigned short* puVar1;
@@ -440,7 +430,7 @@ void CLayoutBulkView_63d997::Func_63e4a0(void* param_2, float unused0_f) {
     pvVar5 = this->field_2c;
     if (((pvVar5 != (void*)0x0) && ((*(unsigned char*)((intptr_t)pvVar5 + 0x2e) & 1) == 0)) &&
         (*(float*)((intptr_t)pvVar5 + 0x20) < *(float*)(*(int*)((intptr_t)pvVar5 + 0x14) + 0x10))) {
-        iVar2 = this->field_30;
+        iVar2 = (int)(intptr_t)this->field_30;
         if ((iVar2 != 0) && (*(float*)((intptr_t)pvVar5 + 0x20) == *(float*)(iVar2 + 0x40))) {
             ((CAnimBlendAssociation*)(pvVar5))->SetCurrentTime((float)(*(float*)(iVar2 + 0x44)));
         }
@@ -500,33 +490,14 @@ void CLayoutBulkView_63d997::Func_63e4a0(void* param_2, float unused0_f) {
     return;
 }
 
-class CBranchBulkCall_5fb420 {
-public:
-    bool Call(int, char); // 0x5fb420
-};
-class CBranchBulkCall_775590 {
-public:
-    char Call(int, float*, float*, int, float*, unsigned int); // 0x775590
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned short gBranchDraft_946804; // 0x946804
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_63d997 {
-public:
-    void Func_63e6f0(int param_2, unsigned int param_3);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x1c];
-    int field_1c;   // +0x1c
-    float field_20; // +0x20
-    float field_24; // +0x24
-    char pad_28[0x8];
-    int field_30; // +0x30
-};
-
 // 0x63e6f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_63d997::Func_63e6f0(int param_2, unsigned int param_3) {
+void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
+    int param_2 = (intptr_t)ped;
+    unsigned int param_3 = (unsigned int)hand;
     int param_1 = (intptr_t)this;
     char cVar1;
     float* pfVar2;
@@ -543,7 +514,7 @@ void CBranchBulkView_63d997::Func_63e6f0(int param_2, unsigned int param_3) {
     local_10 = 0.0;
     local_c = 0.0;
     local_8 = 0.0;
-    iVar4 = this->field_30;
+    iVar4 = (int)(intptr_t)this->field_30;
     local_1c = *(float*)(iVar4 + 0x24);
     local_18 = *(float*)(iVar4 + 0x28);
     local_14 = *(float*)(iVar4 + 0x2c);
@@ -585,17 +556,17 @@ void CBranchBulkView_63d997::Func_63e6f0(int param_2, unsigned int param_3) {
     }
 LAB_0063e819:
     pfVar2 = (float*)(param_1 + 0x20);
-    if ((this->field_20 == 0.0) || (this->field_24 == 0.0)) {
-        iVar4 = this->field_1c;
+    if ((this->field_20.x == 0.0) || (this->field_20.y == 0.0)) {
+        iVar4 = (int)(intptr_t)this->field_1c;
         pfVar2 = (float*)0x0;
         piVar3 = (int*)(param_2 + 0x5a0 + *(char*)(param_2 + 0x718) * 0x1c);
     } else {
-        iVar4 = this->field_1c;
+        iVar4 = (int)(intptr_t)this->field_1c;
         piVar3 = (int*)(param_2 + 0x5a0 + *(char*)(param_2 + 0x718) * 0x1c);
     }
-    ((CBranchBulkCall_775590*)(piVar3))->Call((int)(param_2), (float*)(&local_10), (float*)(&local_1c), (int)(iVar4), (float*)(pfVar2), (unsigned int)(0));
+    ((CWeapon*)(piVar3))->Func_775590((CPed*)(intptr_t)(param_2), (CVector*)(&local_10), (CVector*)(&local_1c), (CEntity*)(intptr_t)(iVar4), (CVector*)(pfVar2), (CVector*)0);
     if (*(int*)(param_2 + 0x5a4 + *(char*)(param_2 + 0x718) * 0x1c) == 1) {
-        ((CBranchBulkCall_5fb420*)(param_2))->Call((int)((unsigned int)gBranchDraft_946804), (char)((char)param_3));
+        ((CPed*)(intptr_t)(param_2))->Func_5fb420((int)((unsigned int)gBranchDraft_946804), (char)((char)param_3));
     }
     return;
 }

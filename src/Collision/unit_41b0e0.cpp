@@ -165,7 +165,7 @@ void SetCollisionRequired_41b250(float* pos, int area); // 0x41b250
 void RequestModel_41b(int id, int flags); // 0x408b00
 
 extern char gIplLoadingDisabled;       // 0x95c796
-extern float gColExtraPos_9e0568[3];   // 0x9e0568
+extern CVector gColExtraPos_9e0568;    // 0x9e0568
 void RequestModel_41b5(int id, int flags);             // 0x408b00 (alias)
 void RemoveModel_41b5(int id);                         // 0x408cd0 (alias)
 static CVector* PosOf_41b5(char* e) {
@@ -197,7 +197,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
     float v2[2] = {pos.x, pos.y};
     gColQuadTree->ForAllMatching(v2, cb);
     if (g_9e0554)
-        SetCollisionRequired_41b250(gColExtraPos_9e0568, gCurrArea);
+        SetCollisionRequired_41b250(&gColExtraPos_9e0568.x, gCurrArea);
     for (int k = 0; k < 0x4b; k++) {
         char* m = (char*)&MissionCleanUp.e[k];
         int h = *(int*)(m + 4);
@@ -640,9 +640,6 @@ char Func_4a38e0(char* v);            // 0x4a38e0
 unsigned char Func_760870();          // 0x760870
 bool Func_760880();                   // 0x760880
 float GetATanOfXY(float x, float y);  // 0x54cbd0
-struct CTaskQ_41e {
-    char Func_41cdd0(int id); // 0x41cdd0
-};
 #define B_41E(o) (*(unsigned char*)(v + (o)))
 #define C_41E(o) (*(char*)(v + (o)))
 #define I_41E(o) (*(int*)(v + (o)))
@@ -1225,7 +1222,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                             veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
                         }
                     } else {
-                        if (!five && (char*)FindPlayerVehicle(-1, false) && ((CVehicle*)v)->HasCollidedWith((char*)FindPlayerVehicle(-1, false)) && veh->m_autoPilot.m_nTempAction != 7 && veh->m_autoPilot.m_nTempAction != 8) {
+                        if (!five && (char*)FindPlayerVehicle(-1, false) && ((CVehicle*)v)->HasCollidedWith((CEntity*)FindPlayerVehicle(-1, false)) && veh->m_autoPilot.m_nTempAction != 7 && veh->m_autoPilot.m_nTempAction != 8) {
                             float sp = SpeedMag_41e((char*)FindPlayerVehicle(-1, false));
                             veh->m_autoPilot.m_nTempAction = 3;
                             (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = sp < 0.05 ? gTimeMs + 800 : gTimeMs + 50;
@@ -1304,7 +1301,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     if (Dist2D_41e(Pos_41e(e), Pos_41e(v)) > Func_41ce30_41e(v)) {
                         veh->m_autoPilot.m_nCarMission = 0xf;
                         JoinCarWithRoadSystem(v);
-                    } else if (((CVehicle*)v)->HasCollidedWith(e) && SpeedMag_41e(v) < 0.04f) {
+                    } else if (((CVehicle*)v)->HasCollidedWith((CEntity*)e) && SpeedMag_41e(v) < 0.04f) {
                         veh->m_autoPilot.m_nTempAction = 3;
                         (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeMs + 800;
                     }
@@ -1410,7 +1407,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         char* drv = (*(char**)&veh->m_driver);
                         if (veh->m_modelIndex == 0x20b && drv) {
                             char* task = *(char**)(*(char**)(drv + 0x47c) + 0x10);
-                            if (!task || ((int(__thiscall*)(char*))(*(void***)task)[4])(task) != 0xf4 || (!((CTaskQ_41e*)task)->Func_41cdd0(0x2bd) && !((CTaskQ_41e*)task)->Func_41cdd0(0x3fe))) {
+                            if (!task || ((int(__thiscall*)(char*))(*(void***)task)[4])(task) != 0xf4 || (!((CTaskComplexSequence*)task)->Func_41cdd0(0x2bd) && !((CTaskComplexSequence*)task)->Func_41cdd0(0x3fe))) {
                                 CTaskComplexSequence* seq = new CTaskComplexSequence();
                                 seq->AddTask(new CTaskComplexEnterCarAsDriver((CVehicle*)v));
                                 seq->AddTask(new CTaskSimpleGangDriveBy((CEntity*)FindPlayerPed(-1), 0, 50.0f, 0x32, 8, 0));
@@ -1747,32 +1744,28 @@ float Max(float a, float b) {
 // 0x4219e0
 float CVector2D::Magnitude() { return sqrtf(x * x + y * y); }
 
-// two shorts compared (a node address: area, node?); class unknown
-struct CShortPair_421 {
-    short a, b;
-    int IsEqual(const CShortPair_421* o);
-    int IsNotEqual(const CShortPair_421* o);
-    int IsLess(const CShortPair_421* o);
-    CVector* ToVector(CVector* out);
-};
+// the (area, node) pair methods of CAutoPilotNodeAddress (declared in AutoPilot.h)
 // 0x421a90
-int CShortPair_421::IsEqual(const CShortPair_421* o) {
-    if (a == o->a && b == o->b)
+int CAutoPilotNodeAddress::IsEqual(const void* p) {
+    const CAutoPilotNodeAddress* o = (const CAutoPilotNodeAddress*)p;
+    if ((short)m_wAreaId == (short)o->m_wAreaId && (short)m_wNodeId == (short)o->m_wNodeId)
         return 1;
     return 0;
 }
 
 // 0x421ac0
-int CShortPair_421::IsNotEqual(const CShortPair_421* o) {
-    if (a == o->a && b == o->b)
+int CAutoPilotNodeAddress::IsNotEqual(const void* p) {
+    const CAutoPilotNodeAddress* o = (const CAutoPilotNodeAddress*)p;
+    if ((short)m_wAreaId == (short)o->m_wAreaId && (short)m_wNodeId == (short)o->m_wNodeId)
         return 0;
     return 1;
 }
 
 // lexicographic less-than on the two unsigned shorts
 // 0x421af0
-int CShortPair_421::IsLess(const CShortPair_421* o) {
-    if ((unsigned short)a >= (unsigned short)o->a && ((unsigned short)a != (unsigned short)o->a || (unsigned short)b >= (unsigned short)o->b))
+int CAutoPilotNodeAddress::IsLess(const void* p) {
+    const CAutoPilotNodeAddress* o = (const CAutoPilotNodeAddress*)p;
+    if ((unsigned short)m_wAreaId >= (unsigned short)o->m_wAreaId && ((unsigned short)m_wAreaId != (unsigned short)o->m_wAreaId || (unsigned short)m_wNodeId >= (unsigned short)o->m_wNodeId))
         return 0;
     return 1;
 }
@@ -1788,9 +1781,9 @@ CVector CPathNode::GetPos() {
 
 // the pair as a position (1/8 units), z 0
 // 0x421bd0
-CVector* CShortPair_421::ToVector(CVector* out) {
-    out->x = a * 0.125;
-    out->y = b * 0.125;
+CVector* CAutoPilotNodeAddress::ToVector(CVector* out) {
+    out->x = (short)m_wAreaId * 0.125;
+    out->y = (short)m_wNodeId * 0.125;
     out->z = 0.0f;
     return out;
 }
@@ -2260,35 +2253,25 @@ void Func_41ce70(int param_1) {
     return;
 }
 
-// Field offsets follow the original object layout.
-class CMoreBulkView_41b0e0 {
-public:
-    unsigned short Func_421b40(short* param_2);
-    unsigned short Func_421b60(short* param_2);
-};
-
 // 0x421b40
-unsigned short CMoreBulkView_41b0e0::Func_421b40(short* param_2) {
+unsigned short CAutoPilotNodeAddress::Func_421b40(const CAutoPilotNodeAddress* o) {
     short* param_1 = (short*)this;
+    short* param_2 = (short*)o;
     return ((unsigned short)(((unsigned short)(unsigned char)((char)((unsigned short)*param_1 >> 8)) << 8) | (unsigned char)(*param_1 == *param_2)));
 }
 
 // 0x421b60
-unsigned short CMoreBulkView_41b0e0::Func_421b60(short* param_2) {
+unsigned short CAutoPilotNodeAddress::Func_421b60(const CAutoPilotNodeAddress* o) {
     short* param_1 = (short*)this;
+    short* param_2 = (short*)o;
     return ((unsigned short)(((unsigned short)(unsigned char)((char)((unsigned short)*param_1 >> 8)) << 8) | (unsigned char)(*param_1 != *param_2)));
 }
 
-extern unsigned int gGlobalDraft_9e0568;  // 0x9e0568
-extern unsigned int gGlobalDraft_9e056c;  // 0x9e056c
-extern unsigned int gGlobalDraft_9e0570;  // 0x9e0570
-
+// copies the three floats of a position into gColExtraPos_9e0568
 // 0x41b0f0
-void Func_41b0f0(unsigned int* param_1) {
-    gGlobalDraft_9e0568 = *param_1;
-    gGlobalDraft_9e056c = param_1[1];
+void Func_41b0f0(CVector* param_1) {
+    gColExtraPos_9e0568 = *param_1;
     g_9e0554 = 1;
-    gGlobalDraft_9e0570 = param_1[2];
     return;
 }
 
@@ -2343,25 +2326,13 @@ void CPedIntelligence::Func_41cda0(void* param_2, bool param_3) {
     return;
 }
 
-class CSharedCode_403f40 {
-public:
-    bool IsFreeAt(int); // 0x403f40
-};
 float CallShared_41cb50(float);        // 0x41cb50
 float CallShared_41cb70(float);        // 0x41cb70
 float CallShared_634b00(float, float); // 0x634b00
 
-// Field offsets follow the original object layout.
-class CSharedBulkView_41b0e0 {
-public:
-    bool Func_41b310(int arg0);
-};
-
-// 0x41b310
-bool CSharedBulkView_41b0e0::Func_41b310(int arg0) {
-    // The original instruction stream and referenced addresses are the same at 0x403f40.
-    return ((CSharedCode_403f40*)this)->IsFreeAt(arg0);
-}
+// the collision pool's IsFreeAt, out of line (the same code as the building pool's 0x403f40)
+// 0x41b310 target: ?IsFreeAt@?$ObjectPool@UCColDef@@@@QAE_NH@Z
+template bool ObjectPool<CColDef>::IsFreeAt(int i);
 
 // 0x41cb10
 float Func_41cb10(float arg0) {
@@ -2456,10 +2427,9 @@ double Func_41c330(float x) { return sqrt(x * 4096.0); }
 
 // 0x41cdd0
 // true when one of the 8 task slots at +0x10 (non-null) reports id from its vtable slot 4
-char CTaskQ_41e::Func_41cdd0(int id) {
-    char* self = (char*)this;
+char CTaskComplexSequence::Func_41cdd0(int id) {
     for (int i = 0; i < 8; i++) {
-        char* t = *(char**)(self + 0x10 + i * 4);
+        CTask* t = tasks[i];
         if (t && ((int(__thiscall*)(void*))(*(void***)t)[4])(t) == id) return 1;
     }
     return 0;

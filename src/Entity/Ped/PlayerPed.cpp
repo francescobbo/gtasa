@@ -39,10 +39,7 @@ void RemoveGroup(int i); // 0x617430
 int CGameLogic_IsCoopGameGoingOn();                 // 0x444000
 float GetStatModifier(int stat);   // 0x570260 (a stat as float)
 extern float gTimeStep;            // 0xc0fd50 time step
-struct CSprintParams_626 {
-    float f[8];
-}; // 0x20 bytes per move type
-extern CSprintParams_626 g_945b20_626[]; // 0x945b20
+extern float g_945b20_626[][8]; // 0x945b20 (8 floats, 0x20 bytes per move type)
 extern unsigned char gActiveCam;         // 0xbfc4a1
 CBaseModelInfo* GetAtomicHierarchyId(int a); // 0x7671c0 the clump's model info
 int Func_5bc0b0();                             // 0x5bc0b0
@@ -80,7 +77,7 @@ void DeactivatePlayerPed(int a0) { WorldRemove((intptr_t)gPlayerInfos[a0].m_ped)
 void ReactivatePlayerPed(int a0) { WorldAdd((intptr_t)gPlayerInfos[a0].m_ped); }
 
 // 0x6260e0
-CPad* CPlayerPed::GetPad() {
+CPad* CPed::GetPad() {
     if (!m_pedType) {
         return CPad::GetPad(m_pedType);
     }
@@ -91,7 +88,7 @@ CPad* CPlayerPed::GetPad() {
 }
 
 // 0x626110
-bool CPlayerPed::Func_626110() {
+bool CPed::Func_626110() {
     if (g_9e2307 || CGameLogic_IsCoopGameGoingOn())
         return false;
     if (!Func_5ff670() && m_pedState != 0x32)
@@ -273,7 +270,7 @@ skip48:
 }
 
 // 0x626880
-void CPlayerPed::ClearWeaponTarget() {
+void CPed::ClearWeaponTarget() {
     if (!m_pedType || m_pedType == 1) {
         if (field_71c) {
             ((CEntity*)(intptr_t)field_71c)->CleanUpOldReference((CEntity**)&field_71c); // field_71c is int in Ped.h
@@ -533,7 +530,7 @@ float CPlayerPed::Func_6272f0(int type) {
         held = pad->Func_5511d0();
         tapped = pad->Func_551220();
     }
-    float* t = g_945b20_626[type].f;
+    float* t = g_945b20_626[type];
     if (tapped && ok) {
         pd = m_playerData;
         float v = t[0] + pd->m_fMoveSpeed;
@@ -584,7 +581,7 @@ float CPlayerPed::Func_6272f0(int type) {
 // 0x627570
 float CPlayerPed::Func_627570(int a0) {
     if (m_playerData->m_fMoveSpeed > g_945b18) {
-        return (float)(1.0f + g_945b20_626[a0].f[7] * (0.0 > (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f) ? 0.0f : (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f)));
+        return (float)(1.0f + g_945b20_626[a0][7] * (0.0 > (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f) ? 0.0f : (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f)));
     }
     if (m_playerData->m_fMoveSpeed > 0.0f) {
         return 1.0f;

@@ -316,10 +316,6 @@ void* CTaskComplexLeaveCarAsPassengerWait::ControlSubTask(void* p) {
     return sub;
 }
 
-struct CTaskSub0x2c_668c90 {
-    void* Func_4c1930(void* veh); // 0x4c1930 ctor, 0x2c bytes
-};
-
 // 0x668c90
 void* CTaskComplexStealCar::CreateNextSubTask(void* p) {
     if (!field_c)
@@ -333,7 +329,7 @@ void* CTaskComplexStealCar::CreateNextSubTask(void* p) {
             return 0;
         void* m = TaskNew(0x2c);
         if (m)
-            r = (CTask*)((CTaskSub0x2c_668c90*)m)->Func_4c1930(field_c);
+            r = (CTask*)(void*)::new (m) CTaskComplexCarDriveMissionFleeScene((int)field_c);
         if (*(int*)(ped + 0x598) == 0x14)
             *(unsigned*)(ped + 0x478) |= 0x800;
         if (*(int*)(ped + 0x598) == 0x14) {
@@ -716,17 +712,9 @@ bool CTaskComplexDriveToPoint::Func_66a130(void* p) {
     return Func_667a90(ped, (CEntity**)(in + 0xe0), 16) != 0;
 }
 
-class CVtBulkCall_65fc50 {
-public:
-    void Call(); // 0x65fc50
-};
-class CVtBulkCall_661d60 {
-public:
-    void Call(); // 0x661d60
-};
 extern void* gDraftVtable_8b9a8c[]; // 0x8b9a8c
-extern void* gDraftVtable_8b9acc[]; // 0x8b9acc
-extern void* gDraftVtable_8b9b00[]; // 0x8b9b00
+extern char gDraftVtable_8b9acc[]; // 0x8b9acc (CTaskComplexEnterCarAsDriver vtable, see unit_66668a.cpp)
+extern char gDraftVtable_8b9b00[]; // 0x8b9b00 (CTaskComplexEnterCarAsPassenger vtable, see unit_66668a.cpp)
 extern void* gDraftVtable_8b9b34[]; // 0x8b9b34
 extern void* gDraftVtable_8b9b68[]; // 0x8b9b68
 void VtBulkCall_639c10(int);        // 0x639c10
@@ -745,7 +733,7 @@ public:
 unsigned int* CVtBulkView_667c00::Func_668060(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b9a8c;
-    ((CVtBulkCall_65fc50*)(param_1))->Call();
+    ((CTaskSimpleCarDrive*)(param_1))->CTaskSimpleCarDrive::~CTaskSimpleCarDrive(); // base dtor, direct call
     if ((param_2 & 1) != 0) {
         VtBulkCall_639c10((int)((intptr_t)param_1));
     }
@@ -756,7 +744,7 @@ unsigned int* CVtBulkView_667c00::Func_668060(unsigned char param_2) {
 unsigned int* CVtBulkView_667c00::Func_668590(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b9acc;
-    ((CVtBulkCall_661d60*)(param_1))->Call();
+    ((CTaskComplexEnterCar*)(param_1))->CTaskComplexEnterCar::~CTaskComplexEnterCar(); // base dtor, direct call
     if ((param_2 & 1) != 0) {
         VtBulkCall_639c10((int)((intptr_t)param_1));
     }
@@ -767,7 +755,7 @@ unsigned int* CVtBulkView_667c00::Func_668590(unsigned char param_2) {
 unsigned int* CVtBulkView_667c00::Func_6685c0(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b9b00;
-    ((CVtBulkCall_661d60*)(param_1))->Call();
+    ((CTaskComplexEnterCar*)(param_1))->CTaskComplexEnterCar::~CTaskComplexEnterCar(); // base dtor, direct call
     if ((param_2 & 1) != 0) {
         VtBulkCall_639c10((int)((intptr_t)param_1));
     }
@@ -778,7 +766,7 @@ unsigned int* CVtBulkView_667c00::Func_6685c0(unsigned char param_2) {
 unsigned int* CVtBulkView_667c00::Func_6685f0(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b9b34;
-    ((CVtBulkCall_661d60*)(param_1))->Call();
+    ((CTaskComplexEnterCar*)(param_1))->CTaskComplexEnterCar::~CTaskComplexEnterCar(); // base dtor, direct call
     if ((param_2 & 1) != 0) {
         VtBulkCall_639c10((int)((intptr_t)param_1));
     }
@@ -789,7 +777,7 @@ unsigned int* CVtBulkView_667c00::Func_6685f0(unsigned char param_2) {
 unsigned int* CVtBulkView_667c00::Func_668620(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b9b68;
-    ((CVtBulkCall_661d60*)(param_1))->Call();
+    ((CTaskComplexEnterCar*)(param_1))->CTaskComplexEnterCar::~CTaskComplexEnterCar(); // base dtor, direct call
     if ((param_2 & 1) != 0) {
         VtBulkCall_639c10((int)((intptr_t)param_1));
     }

@@ -53,6 +53,7 @@ public:
     void RotateByVector(CVector* v);                                   // 0x552eb0 0x5b16b0 with v's x, y, z (unit_5483f0.cpp)
     void Func_5b1230(CMatrix* m);                                   // 0x5b1230 copies the first 0x40 bytes
     void Func_5b1ab0(CVector v);                                    // 0x5b1ab0 (0x55ee80 passes (0, 0, 1))
+    void Func_5b22d0(float* q);                                     // 0x5b22d0 rotation rows from the quaternion q (x, y, z, w; src/Core/unit_5b0b80.cpp)
     void Func_470200(const CVector& v);                             // 0x470200 pos += v
     void Func_45f4a0(float scale);                                  // 0x45f4a0 x, y and z of right, up, at and pos each times scale (the 0x45f3e0 replay blends)
     CMatrix* Func_5b2440(CMatrix* m);                              // 0x5b2440 the copy ctor (attached 0), called as a member on a local

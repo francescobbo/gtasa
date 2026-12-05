@@ -32,12 +32,12 @@ Commits a00194c (40 scalar fields, tools/retype_fields.py), 0fca3ba (pad/array p
 
 ## Task C (beyond-size), 2026-12-04
 fieldify.py --apply summary: beyond-size 1321 -> 52. Commits 8276a92 (188 placeholder classes get the fields their methods access, 1031 sites),
-695c769, 22c5268 (incomplete types: includes, CListNode_4b0300 {prev,next}, RwCamera_fx prefix from the RW SDK), 18315d3 (24 placeholders defined in
+695c769, 22c5268 (incomplete types: includes, CListLink {prev,next}, RwCamera_fx prefix from the RW SDK), 18315d3 (24 placeholders defined in
 several files), 1c0d3c7e (subclass casts / missing slots on two kinds of evidence). tools/synth_fields.py is the placeholder tool.
 Left (52 sites), with the reason:
 - CTaskComplexFollowNodeRoute::Func_69db60 (23): no caller, no vtable reference, not in classes.tsv; it reads +0x60..0x6d past the 0x60 `new` size: an unidentified
   subclass; dead code. Left raw.
-- CListNode_4b0300 (6): reads at +8/+0xa/+0x1c belong to the entry type that embeds the link header; the entry type of the +0x5c list in unit_5a6240 is unproven.
+- CListLink (6): reads at +8/+0xa/+0x1c belong to the entry type that embeds the link header; the entry type of the +0x5c list in unit_5a6240 is unproven.
 - CVehicle (5), CTask (5), CEntity (1), CTaskSimpleHoldEntity (1): the subclass is not provable (TheScripts +0x9b0/+0x718/+0x868/+0x794: no guard,
   +0x9b0 is past CAutomobile; unit_560fe0 660/747: the task is one of 3 or 5 unrelated classes; SetPedPosition reads +0x3c before its type guard, the field
   exists in two subclasses; unit_6c30d0 +0x50: a deliberate overrun ("sic") of a 0x34-byte task).

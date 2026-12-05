@@ -18,6 +18,12 @@
 #include "CWeaponModelInfo.h"
 #include "DataGlobalsC.h"
 #include "AEAudioPlatform.h"
+#include "CModelInfoSlot.h"
+#include "RwObjectNameIdAssocation.h"
+#include "PedHitSphere.h"
+#include "FrameSearch.h"
+#include "VehicleUpgradeName.h"
+#include "ModelStores.h"
 void CompareName(int);                 // 0x8559f4
 extern float g_bfc538;                 // 0xbfc538
 void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
@@ -31,25 +37,6 @@ void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
 void SetAtomicRenderCB(int, int);      // 0x766fb0
 int RwFrameForAllChildren(int, int, int);        // 0x8255d0
-
-// name inferred: NOT a CBaseModelInfo: +0 is an int (stored, deleted, incremented; a model info has its vtable there),
-// +4 a clump; used only by the model-info functions of this unit
-class CModelInfoSlot {
-public:
-    void Func_4cfe20(int a0);
-    void Func_4cfe80(int a0);
-    void Func_4cfee0(int a0);
-    void Func_4cff40(int a0);
-    void Func_4cffa0(int a0);
-    void Func_4d0000(int a0);
-    void Func_4d0060(int a0);
-    void Func_4d00d0(int a0);
-    void Func_4d0110(int a0);
-    void Func_4d0130(int a0);
-    void Func_4d0db0();
-    int field_0; // +0x0
-    int field_4; // +0x4
-};
 
 int IsBuildingAtomic(char* atomic);       // 0x5f3a10
 void SetupBuildingAtomic(char* atomic);   // 0x5f39d0
@@ -347,9 +334,9 @@ char CWeaponModelInfo::GetModelType() { return 4; }
 // 0x4cf820
 char CPedModelInfo::GetModelType() { return 7; }
 
-extern char g_lit_bc3a20[]; // 0xbc3a20
+extern C2dEffectStore g2dEffectStore_bc3a20; // 0xbc3a20
 // 0x4cfac0 target: ?Get2dEffectStore@@YAHXZ
-__declspec(noinline) int Get2dEffectStore() { return (intptr_t)g_lit_bc3a20; }
+__declspec(noinline) int Get2dEffectStore() { return (intptr_t)&g2dEffectStore_bc3a20; }
 
 // vehicle model (type 6) of vehicle class 5 / 0
 // 0x4cfad0
@@ -453,7 +440,7 @@ void CPedModelInfo::Func_4d1510() {
 // 0x4d1550
 void CPedModelInfo::SetClump(int a0) {
     CClumpModelInfo::SetClump(a0);
-    SetFrameIds((intptr_t)g_lit_916250);
+    CClumpModelInfo::SetFrameIds((void*)(intptr_t)g_lit_916250);
     if (!m_pHitColModel) {
         Func_4d1040((void*)(intptr_t)a0);
     }
@@ -464,8 +451,6 @@ void CPedModelInfo::SetClump(int a0) {
 // ---- Model info stores (exe bring-up). The nine stores of model infos (count, then the array) and
 // their static initializers / atexit destructors; the elements are the real classes (BaseModelInfo.h,
 // CDamageAtomicModelInfo.h, CTimeModelInfo.h, ..., VehicleModelInfo.h, PedModelInfo.h).
-extern int g_bc3a20_4d0; // 0xbc3a20
-
 // CBaseModelInfo constructor (the derived ones call it; the scalar deleting dtor ??_G is 0x4ceac0)
 // 0x4cea20
 CBaseModelInfo::CBaseModelInfo() {
@@ -532,22 +517,6 @@ CPedModelInfo::~CPedModelInfo() {
 // the vehicle model's dtor is inline (VehicleModelInfo.h); this is the out-of-line copy the store array's dtor loop calls
 // 0x4cf980 target: ??1CVehicleModelInfo@@UAE@XZ
 
-#define MODEL_STORE(Name, Slot, n)                 \
-    struct Name {                                  \
-        Name() { count = 0; }                      \
-        int count;                                 \
-        Slot items[n];                             \
-        void ForAll(void (CBaseModelInfo::*fn)()); \
-    };
-MODEL_STORE(CAtomicStore_b260c8, CAtomicModelInfo, 14000)
-MODEL_STORE(CDamageAtomicStore_b936d0, CDamageAtomicModelInfo, 70)
-MODEL_STORE(CLodAtomicStore_b940ac, CLodAtomicModelInfo, 1)
-MODEL_STORE(CTimeStore_b940d8, CTimeModelInfo, 169)
-MODEL_STORE(CLodTimeStore_b2609c, CLodTimeModelInfo, 1)
-MODEL_STORE(CWeaponStore_b958a0, CWeaponModelInfo, 51)
-MODEL_STORE(CClumpStore_b960a0, CClumpModelInfo, 92)
-MODEL_STORE(CVehicleStore_b96d98, CVehicleModelInfo, 212)
-MODEL_STORE(CPedStore_bbf040, CPedModelInfo, 278)
 
 // 0x899b10 target: ??__EgAtomicStore_b260c8@@YAXXZ
 // 0x89d3f0 target: ??__FgAtomicStore_b260c8@@YAXXZ
@@ -621,7 +590,7 @@ void Func_4d0a90() {
     gClumpStore_b960a0.count = 0;
     gVehicleStore_b96d98.count = 0;
     gPedStore_bbf040.count = 0;
-    g_bc3a20_4d0 = 0;
+    g2dEffectStore_bc3a20.count = 0;
     gAtomicStore_b260c8.count = 1;
     for (int i = 0; i < 8; i++) {
         CAtomicModelInfo* m = &gAtomicStore_b260c8.items[i ? gAtomicStore_b260c8.count++ : 0];
@@ -743,10 +712,6 @@ void GetModelId_4cfa50(const char* name, short* id) {
         *id = (short)i;
 }
 
-struct CUpgradeName_4ce {
-    const char* prefix;
-    int id;
-};
 // vehicle upgrade part flags (+0x12) from the model name prefix: 0x8000 | slot << 10 for parts, and
 // 0x8100 | slot << 10 for the second list (chassis, wheels, exhausts, bumpers, misc)
 // 0x4ce530
@@ -754,8 +719,8 @@ void CBaseModelInfo::SetupVehicleUpgradeFlags(const char* name) {
     unsigned short& f = m_nFlags;
     if (f & 0x8000)
         return;
-    static const CUpgradeName_4ce parts[] = {{"bnt_", 0}, {"bntl_", 1}, {"bntr_", 2}, {"spl_", 6}, {"wg_l_", 8}, {"wg_r_", 9}, {"fbb_", 10}, {"bbb_", 11}, {"lgt_", 12}, {"rf_", 14}, {"nto_", 15}, {"hydralics", 16}, {"stereo", 17}, {0, 0}};
-    static const CUpgradeName_4ce others[] = {{"chss_", 1}, {"wheel_", 2}, {"exh_", 0x13}, {"fbmp_", 12}, {"rbmp_", 13}, {"misc_a_", 0x14}, {"misc_b_", 0x15}, {"misc_c_", 0x16}, {0, 0}};
+    static const VehicleUpgradeName parts[] ={{"bnt_", 0}, {"bntl_", 1}, {"bntr_", 2}, {"spl_", 6}, {"wg_l_", 8}, {"wg_r_", 9}, {"fbb_", 10}, {"bbb_", 11}, {"lgt_", 12}, {"rf_", 14}, {"nto_", 15}, {"hydralics", 16}, {"stereo", 17}, {0, 0}};
+    static const VehicleUpgradeName others[] ={{"chss_", 1}, {"wheel_", 2}, {"exh_", 0x13}, {"fbmp_", 12}, {"rbmp_", 13}, {"misc_a_", 0x14}, {"misc_b_", 0x15}, {"misc_c_", 0x16}, {0, 0}};
     f &= 0xff;
     for (int i = 0; parts[i].prefix; i++)
         if (!strncmp(parts[i].prefix, name, strlen(parts[i].prefix))) {
@@ -949,38 +914,23 @@ void* FillFrameArrayCB_4cf3f0(void* frame, void* table) {
     RwFrameForAllChildren_4cf(frame, FillFrameArrayCB_4cf3f0, table);
     return frame;
 }
-struct CFrameIdEntry_4cf {
-    const char* name;
-    int id;
-    unsigned flags;
-};
-struct CClumpFrameIds_4cf {
-    void SetFrameIds(CFrameIdEntry_4cf* t);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x1c];
-    char* field_1c; // +0x1c
-};
-// gives the named frames of the clump their ids (entries with flag 1 skipped)
+// gives the named frames of the clump (m_pRwObject) their ids (entries with flag 1 skipped); the table is
+// RwObjectNameIdAssocation (include/RwObjectNameIdAssocation.h)
 // 0x4cf4c0
-void CClumpFrameIds_4cf::SetFrameIds(CFrameIdEntry_4cf* t) {
-    for (int i = 0; t[i].name; i++) {
-        if (t[i].flags & 1)
+void CClumpModelInfo::SetFrameIds(void* table) {
+    RwObjectNameIdAssocation* t = (RwObjectNameIdAssocation*)table;
+    for (int i = 0; t[i].m_pName; i++) {
+        if (t[i].m_dwFlags & 1)
             continue;
-        void* d[2] = {(void*)t[i].name, 0};
-        RwFrameForAllChildren_4cf(*(void**)(this->field_1c + 4), FindFrameByNameCB, d);
+        void* d[2] = {(void*)t[i].m_pName, 0};
+        RwFrameForAllChildren_4cf(*(void**)(m_pRwObject + 4), FindFrameByNameCB, d);
         if (d[1])
-            SetFrameHierarchyId(d[1], t[i].id);
+            SetFrameHierarchyId(d[1], t[i].m_dwHierarchyId);
     }
 }
 
-// ped hit spheres: 12 bones (bone id, body piece, offset in the bone, radius) at 0x9162f4
-struct CPedHitSphere_4d1 {
-    int bone;
-    int piece;
-    float x, y, z, radius;
-    int pad;
-};
-extern CPedHitSphere_4d1 gPedHitSpheres_9162f4[12]; // 0x9162f4
+// ped hit spheres: 12 bones (bone id, body piece, offset in the bone, radius) at 0x9162f4 (PedHitSphere.h)
+extern PedHitSphere gPedHitSpheres_9162f4[12]; // 0x9162f4
 extern float* gTmpMatrixA;                          // 0xbffbf0
 extern float* gTmpMatrixB;                          // 0xbffbf4
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
@@ -1000,7 +950,7 @@ void CPedModelInfo::Func_4d1040(void* clump) {
     RwMatrixInvert(inv, (float*)(*(char**)((char*)clump + 4) + 0x10));
     char* s = *(char**)(*(char**)&col->m_pColData + 8);
     for (int i = 0; i < 12; i++, s += 0x14) {
-        CPedHitSphere_4d1& e = gPedHitSpheres_9162f4[i];
+        PedHitSphere& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
         for (int k = 0; k < 16; k++)
             m[k] = inv[k];
@@ -1015,7 +965,7 @@ void CPedModelInfo::Func_4d1040(void* clump) {
     CVector c = {0.0f, 0.0f, 0.0f};
     ((CColSphere*)&col->m_boundSphereCenter)->Set(1.5f, c);
     CVector mx = {0.5f, 0.5f, 1.2f}, mn = {-0.5f, -0.5f, -1.2f};
-    col->Func_40ffa0(&mn, &mx);
+    col->SetBox(&mn, &mx);
     col->m_colSlot = 0;
     m_pHitColModel = col;
 }
@@ -1035,7 +985,7 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
     char* frame = *reinterpret_cast<char**>(static_cast<char*>(clump) + 4);
     RwMatrixInvert(inverse, reinterpret_cast<float*>(frame + 0x10));
     for (int i = 0; i < 12; ++i) {
-        const CPedHitSphere_4d1& sphere = gPedHitSpheres_9162f4[i];
+        const PedHitSphere& sphere = gPedHitSpheres_9162f4[i];
         CVector point = {sphere.x, sphere.y, sphere.z};
         for (int k = 0; k < 16; ++k)
             combined[k] = inverse[k];
@@ -1054,7 +1004,7 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
     const CVector extent = {1.2f, 1.2f, 1.2f};
     {
         CVector lo = centre - extent, hi = centre + extent;
-        col->Func_40ffa0(&lo, &hi);
+        col->SetBox(&lo, &hi);
     }
     return (char*)col;
 }
@@ -1068,7 +1018,7 @@ int CPedModelInfo::Func_4d13b0(int clump) {
     char* data = (*(char**)&m_pHitColModel->m_pColData);
     void* h = GetAnimHierarchyFromSkinClump((void*)clump);
     for (int i = 0; i < 12; i++) {
-        CPedHitSphere_4d1& e = gPedHitSpheres_9162f4[i];
+        PedHitSphere& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
         int idx = RpHAnimIDGetIndex(h, e.bone);
         RwV3dTransformPoints(&p, &p, 1, (float*)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40));
@@ -1080,7 +1030,7 @@ int CPedModelInfo::Func_4d13b0(int clump) {
     ((CColSphere*)((char*)m_pHitColModel + 0x18))->Set(1.5f, c);
     CVector mx = {(float)(c.x + 1.2000000476837158), (float)(c.y + 1.2000000476837158), (float)(c.z + 1.2000000476837158)};
     CVector mn = {(float)(c.x - 1.2000000476837158), (float)(c.y - 1.2000000476837158), (float)(c.z - 1.2000000476837158)};
-    m_pHitColModel->Func_40ffa0(&mn, &mx);
+    m_pHitColModel->SetBox(&mn, &mx);
     return (intptr_t)m_pHitColModel;
 }
 
@@ -1139,14 +1089,10 @@ void* FindFrameByNameAnyCB_4cf300(void* frame, void* data) {
     RwFrameForAllChildren_4cf(frame, FindFrameByNameAnyCB_4cf300, data);
     return d[1] ? 0 : frame;
 }
-struct CFrameSearch_4cf420 {
-    int id;
-    void* found;
-};
 // the frame with id under the clump's frame (callback 0x4cf3b0)
 // 0x4cf420
 void* GetFrameById(void* clump, int id) {
-    CFrameSearch_4cf420 s;
+    FrameSearch s;
     s.id = id;
     s.found = 0;
     RwFrameForAllChildren_4cf(*(void**)((char*)clump + 4), FindFrameByIdCB, &s);
@@ -1383,7 +1329,6 @@ void C2dEffectStore::ForAll(void (C2dEffect::*fn)()) {
 
 // (the scalar deleting dtors 0x4d0340.. are the compiler's ??_G of each class, annotated at its dtor above)
 
-extern C2dEffectStore g2dEffectStore_bc3a20; // 0xbc3a20
 // shuts down every model info (slot 7) and 2d effect, then empties the stores
 // 0x4d05e0
 void ShutdownModelInfos_4d05e0() {

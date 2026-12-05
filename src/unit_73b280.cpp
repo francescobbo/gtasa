@@ -8,6 +8,7 @@
 #include <d3d9.h>
 #include "Pool.h"
 #include "Im3DVertex.h"
+#include "Im2DVertex.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -78,7 +79,7 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
 }
 
 // one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
-extern float gLine2D_cd41b8[14];                     // 0xcd41b8 two 2d vertices
+extern CIm2DVertex gLine2D_cd41b8[2];                // 0xcd41b8 two 2d vertices
 int RwIm2DRenderLine(void* verts, int n, int v1, int v2); // 0x761d30 Im2D line
 // a 2d line (x1, y1)-(x2, y2) with two colours
 // 0x73b640
@@ -91,12 +92,12 @@ void Func_73b640(int x1, int y1, int x2, int y2, unsigned char r1, unsigned char
     RwRenderStateSet(0xb, 6);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(1, 0);
-    gLine2D_cd41b8[0] = (float)x1;
-    gLine2D_cd41b8[1] = (float)y1;
-    gLine2D_cd41b8[7] = (float)x2;
-    gLine2D_cd41b8[8] = (float)y2;
-    *(unsigned*)&gLine2D_cd41b8[4] = (unsigned)a1 << 24 | (unsigned)r1 << 16 | (unsigned)g1 << 8 | b1;
-    *(unsigned*)&gLine2D_cd41b8[11] = (unsigned)a2 << 24 | (unsigned)r2 << 16 | (unsigned)g2 << 8 | b2;
+    gLine2D_cd41b8[0].x = (float)x1;
+    gLine2D_cd41b8[0].y = (float)y1;
+    gLine2D_cd41b8[1].x = (float)x2;
+    gLine2D_cd41b8[1].y = (float)y2;
+    gLine2D_cd41b8[0].color = (unsigned)a1 << 24 | (unsigned)r1 << 16 | (unsigned)g1 << 8 | b1;
+    gLine2D_cd41b8[1].color = (unsigned)a2 << 24 | (unsigned)r2 << 16 | (unsigned)g2 << 8 | b2;
     RwIm2DRenderLine(gLine2D_cd41b8, 2, 0, 1);
     RwRenderStateSet(0xc, 0);
     RwRenderStateSet(6, 1);

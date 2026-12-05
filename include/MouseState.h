@@ -19,8 +19,7 @@ extern CMouseControllerState gMouseNew; // 0xc007a4 this frame's state
 extern CMouseControllerState gMouseCur; // 0xc007b8 the current state
 extern CMouseControllerState gMouseOld; // 0xc007cc the previous state
 
-// The object at 0xc33930 (the mouse invert flags: [0] and [1], read by the mouse look in unit_5483f0.cpp; the same
-// address is declared `unsigned char gMouseInvert[2]` in DataGlobalsC.h). Its method 0x54fd90 creates the mouse device
+// The object at 0xc33930 (the mouse invert flags: [0] and [1], read by the mouse look in unit_5483f0.cpp). Its method 0x54fd90 creates the mouse device
 // when needed and returns what the mouse has (gta-reversed: WinInput::GetMouseSetUp; the byte fields are buttons 1..3
 // present, [3] / [4] set with 3 axes, [5], [6]). Class name ours.
 class CMouseSettings {

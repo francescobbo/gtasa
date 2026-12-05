@@ -307,7 +307,7 @@ void CTimer::Start(int a0) {
 extern unsigned char g_c97e28[20];              // 0xc97e28: type of each maker
 
 // 0x61c830
-void CDecision_5dcab0::Reset() {
+void CDecision::Reset() {
     for (int i = 0; i < 6; i++) {
         types[i] = -1;
         *(int*)probs[i] = 0;
@@ -316,7 +316,7 @@ void CDecision_5dcab0::Reset() {
 }
 
 // 0x61c860
-void CDecision_5dcab0::FromArrays(const int* tasks, const float* p, const int* f, const float* unused) {
+void CDecision::FromArrays(const int* tasks, const float* p, const int* f, const float* unused) {
     for (int i = 0; i < 6; i++) {
         types[i] = tasks[i];
         for (int j = 0; j < 4; j++)
@@ -329,7 +329,7 @@ void CDecision_5dcab0::FromArrays(const int* tasks, const float* p, const int* f
 
 // the response into the first unused slot (type -1, no weights, no flags)
 // 0x61c8f0
-void CDecision_5dcab0::Func_61c8f0(int task, const float* p, const int* f) {
+void CDecision::Func_61c8f0(int task, const float* p, const int* f) {
     for (int i = 0; i < 6; i++) {
         if (types[i] != -1)
             continue;
@@ -356,7 +356,7 @@ void CDecision_5dcab0::Func_61c8f0(int task, const float* p, const int* f) {
 }
 
 // 0x61c9a0
-void CDecision_5dcab0::Set(const CDecision_5dcab0* src) {
+void CDecision::Set(const CDecision* src) {
     for (int i = 0; i < 6; i++) {
         types[i] = src->types[i];
         for (int j = 0; j < 4; j++)
@@ -671,7 +671,7 @@ void CPedIntelligence::ClearTasks(bool primary, bool secondary) {
                     t = m ? (CTask*)((CTaskInit*)m)->Func_46fe80((void*)((CPed*)m_pPed)->field_58c, 0) : 0;
                 } else {
                     void* m = CTask::operator new(0x60);
-                    t = m ? (CTask*)((CTaskInit*)m)->Func_65fb50((void*)((CPed*)m_pPed)->field_58c, 0, 0) : 0;
+                    t = m ? (CTask*)::new (m) CTaskSimpleCarDrive((CVehicle*)((CPed*)m_pPed)->field_58c, 0, 0) : 0;
                 }
                 CEventScriptCommand ev(3, t, false);
                 ((CEventGroup*)events)->Add(&ev, 0);
@@ -1125,12 +1125,12 @@ void CInterestingEvents::Add(int what, CPed* ped) {
 template int ObjectPool<CPedIntelligence>::GetId(int i);
 
 // 0x61eee0
-void CDecisionMaker_46a130::SetDecision(int event, const CDecision_5dcab0* source) {
+void CDecisionMaker::SetDecision(int event, const CDecision* source) {
     decisions[event].Set(source);
 }
 
 // 0x61ef40
-void CDecisionMaker_46a130::AddDecisionResponse(int event, int task, const float* probs, const int* flags) {
+void CDecisionMaker::AddDecisionResponse(int event, int task, const float* probs, const int* flags) {
     decisions[event].Func_61c8f0(task, probs, flags);
 }
 
@@ -1340,10 +1340,10 @@ bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len); // 0x61
 // only when visible or flag 0x40000 and not 0x40 at +0x140; +0x37 bit 0 effects only on objects
 // with +0x140 bit 24 (the flag carries over to later entities, sic)
 // 0x61fa00
-void CAttractorScanner::ScanList_61fa00(void** list, CPed* ped) {
+void CAttractorScanner::ScanList_61fa00(CPtrList* list, CPed* ped) {
     // sic: the original keeps its flag in the top byte of the list argument's stack slot
     bool& flag = ((bool*)&list)[3];
-    void* node = *list;
+    void* node = list->head;
     flag = false;
     while (node) {
         void** n = (void**)node;
@@ -1566,21 +1566,21 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
         dz = d.z;
         d2 = d.x * d.x + d.y * d.y + d.z * d.z;
         if (d2 < 400.0 && fabsf(dz) < 2.0f) {
-            CEventFireNearby ev(*(Vec3*)fp);
+            CEventFireNearby ev(*(CVector*)fp);
             ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
         }
     }
     if (active && active->GetTaskType() != 0x202) {
         CTask* g = ((CTaskManager*)((char*)ped->m_intelligence + 4))->GetSimplestActiveTask();
         if (g && Func_6399d0(g) && fire && d2 < 16.0f && fabsf(dz) < 2.0f) {
-            CEventPotentialWalkIntoFire ev((*(Vec3*)&fire->pos), fire->field_1c, move);
+            CEventPotentialWalkIntoFire ev((*(CVector*)&fire->pos), fire->field_1c, move);
             ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
         }
     }
 }
 
 // 0x6205d0
-CDecision_5dcab0::CDecision_5dcab0() {
+CDecision::CDecision() {
     for (int i = 0; i < 6; i++) {
         types[i] = -1;
         *(int*)probs[i] = 0;
@@ -1596,7 +1596,7 @@ extern char gPedGroupsEnd_c97e50[1];         // 0xc97e50: the original's loop bo
 // column > 0) weighted by their column byte; the choice always gets 6 entries (the unused ones
 // type 200 weight 0), out2 -1
 // 0x620600
-void CDecision_5dcab0::Func_620600(int column, bool inVehicle, float ex1_f, float ex2_f, float ex3_f, int preferred, short* type, short* out2) {
+void CDecision::Func_620600(int column, char inVehicle, float ex1_f, float ex2_f, float ex3_f, int preferred, short* type, short* out2) {
     int ex2 = *(int*)&ex2_f;
     int ex1 = *(int*)&ex1_f;
     int ex3 = *(int*)&ex3_f;
@@ -1646,7 +1646,7 @@ bool CDecisionMakers::HasResponse(CPed* ped, int* events, int n) {
         int d = eventMap[events[i]];
         i++;
         found = false;
-        CDecision_5dcab0* dec;
+        CDecision* dec;
         if (dm == -2)
             dec = &default2.decisions[d];
         else if (dm == -1)
@@ -2218,7 +2218,7 @@ bool CPedIntelligence::IsInSeeingRange(CVector* pos) {
 template void ObjectPool<CPedIntelligence>::SetUsedAt(int handle);
 
 // 0x61ef00
-void CDecisionMaker_46a130::Func_61ef00(int param_2) {
+void CDecisionMaker::Func_61ef00(int param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
     unsigned short* puVar2;
@@ -2237,7 +2237,7 @@ void CDecisionMaker_46a130::Func_61ef00(int param_2) {
 }
 
 // 0x61ef70
-bool CDecisionMaker_46a130::Func_61ef70(int param_2) {
+bool CDecisionMaker::Func_61ef70(int param_2) {
     int* row = (int*)this + param_2 * 15;
     bool r = false;
     int i = 0;

@@ -1,5 +1,7 @@
 #include "Common.h"
 #include "Pad.h"
+#include "MouseState.h"
+#include "RGBAEmptyDtor.h"
 #include "Text.h"
 #include "Pickups.h"
 #include "TheScriptsData.h"
@@ -560,7 +562,6 @@ void Func_5a1bf0(float x, float y);                                             
 void Func_5a1ac0(CSprite2d* s, float x, float y, float angle, int w, int h, CRGBA c); // 0x5a1ac0
 float Func_561100(int player);                                                                    // 0x561100: heading
 extern char g_c339b0_5a5;                                                                         // 0xc339b0
-extern char gMouseCur;                                                                            // 0xc007b8
 extern int g_c339f0_5a5;                                                                          // 0xc339f0: map cursor x
 extern int g_c339f4_5a5;                                                                          // 0xc339f4: map cursor y
 extern char g_c339ec_5a5;                                                                         // 0xc339ec
@@ -1150,7 +1151,7 @@ void DrawRadarHeightMarker_5a1240(float x, float y, int size, unsigned char r, u
         }
     }
 }
-extern CStatic_468200 g_c36840[6]; // 0xc36840: legend colours of the blip markers (by -legend id)
+extern CRGBAOutOfLine g_c36840[6]; // 0xc36840: legend colours of the blip markers (by -legend id)
 
 extern CText gRadarText;                              // 0x949960
 void PrintString(float x, float y, const char* text); // 0x738180
@@ -1251,7 +1252,7 @@ void DrawRadarLegendEntry(int x, int y, int sprite) {
     const float cx = (float)(int)(x + sx * 8.0);
     const float cy = (float)(int)(y + sy * 8.0);
     CRGBA color(0, 0, 0, 0);
-    memcpy(&color, g_c36840[-sprite].pad_0, sizeof(color));
+    memcpy(&color, &g_c36840[-sprite], sizeof(color));
     const CRGBA black(0, 0, 0, 255);
     if (gRadarLegendPhase == 2) {
         const CRect outer = {(float)(cx - sx * 5.0), (float)(cy + sy * 5.0),
@@ -1286,7 +1287,7 @@ void Func_5a2c80() {
     gRadarLegendCount_5a3 = 0;
     for (int i = 0; i < 6; ++i) {
         const CRGBA blank(0, 0, 0, 0);
-        memcpy(g_c36840[i].pad_0, &blank, sizeof(blank));
+        memcpy(&g_c36840[i], &blank, sizeof(blank));
     }
 }
 
@@ -1319,7 +1320,7 @@ void AddRadarLegendMarker_5a2d10(char marker, int index) {
     unsigned char flags = gBlips_c36858[index].m_flags;
     unsigned color = GetRadarTraceColour_5a19e0(gBlips_c36858[index].m_nColour, flags & 1, flags >> 3 & 1);
     CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
-    *(CRGBA*)&g_c36840[-id] = c;
+    static_cast<CRGBA&>(g_c36840[-id]) = c;
 }
 
 // 0x5a4220
@@ -1735,7 +1736,7 @@ void Func_5a59f0() {
         Func_5a32f0(4, scr[0], scr[1], 0xff);
     } else if (g_c339b0_5a5) {
         CPad::GetPad(0);
-        if (!gMouseCur && y0 < g_c339f4_5a5 && g_c339f4_5a5 < y1 && x0 < g_c339f0_5a5 && g_c339f0_5a5 < x1 ||
+        if (!gMouseCur.lmb && y0 < g_c339f4_5a5 && g_c339f4_5a5 < y1 && x0 < g_c339f0_5a5 && g_c339f0_5a5 < x1 ||
             !g_c339ec_5a5) {
             float c[2] = {g_c339a8, g_c339ac};
             Func_5a06c0(v, c);
@@ -1937,11 +1938,10 @@ extern float g_9433c8;            // 0x9433c8
 // 0x89b490 target: ??__Eg_c3c77c@@YAXXZ
 float g_c3c77c = g_9433c8 * 10.0; // 0xc3c77c
 
-// 0x468200
-CStatic_468200::CStatic_468200() {}
+// 0x468200 target: ??0CRGBAOutOfLine@@QAE@XZ
 // 0x89b2f0 target: ??__Eg_c36840@@YAXXZ
 // 0x89d890 target: ??__Fg_c36840@@YAXXZ
-CStatic_468200 g_c36840[6]; // 0xc36840
+CRGBAOutOfLine g_c36840[6]; // 0xc36840
 // 0x89b320 target: ??__Eg_c383b8@@YAXXZ
 // 0x89d8b0 target: ??__Fg_c383b8@@YAXXZ
 CSprite2d g_c383b8[64]; // 0xc383b8

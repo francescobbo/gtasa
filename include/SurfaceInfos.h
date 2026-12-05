@@ -3,7 +3,8 @@
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 // one 12-byte entry of the surface table at 0xc0c750 + 0x90 (data\surfinfo.dat, data\surfaud.dat)
-struct CSurfaceEntry_c0c750 {
+// (named by what it is: one entry of CSurfaceInfos::entries; no gta-reversed name for this layout)
+struct CSurfaceEntry {
     unsigned char grip;    // +0x0: value * 10
     unsigned char wetGrip; // +0x1: value * 100
     char pad_2[2];
@@ -63,5 +64,5 @@ public:
     void LoadSurfaceInfos();                    // 0x577330 (from unit_568ca0.cpp)
     void LoadSurfaceAudioInfos();               // 0x577a90 (from unit_568ca0.cpp)
     float adhesion[6][6];                       // +0x0 (from unit_568ca0.cpp)
-    CSurfaceEntry_c0c750 entries[179];          // +0x90 (from unit_568ca0.cpp)
+    CSurfaceEntry entries[179];                 // +0x90 (from unit_568ca0.cpp)
 };

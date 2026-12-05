@@ -56,8 +56,8 @@ CTaskSimpleFight::~CTaskSimpleFight() {
     if (field_1c) field_1c->SetDeleteCallback(AssocDeleteCB, 0);
     if (field_20) field_20->SetDeleteCallback(AssocDeleteCB, 0);
     if (field_a != 0 && field_c != 0x21) {
-        int blk = *(int*)((*(char**)&gAnimAssocGroups) + field_c * 0x14);
-        blk -= (intptr_t)((char(*)[0x20])&gAnimBlocks);
+        int blk = (intptr_t)gAnimAssocGroups[field_c].block;
+        blk -= (intptr_t)gAnimBlocks;
         RemoveAnimBlockRef(blk >> 5);
         field_a = 0;
     }
@@ -143,13 +143,13 @@ char CTaskSimpleFight::Func_63c060(CPed* ped, int a3) {
     if (param_3 < '\0') {
         iVar3 = this->field_c;
         if ((iVar3 != 0x21) && (this->field_a == '\0')) {
-            pbVar1 = *(unsigned char**)((*(unsigned int*)&gAnimAssocGroups) + iVar3 * 0x14);
+            pbVar1 = (unsigned char*)gAnimAssocGroups[iVar3].block;
             if (pbVar1 == (unsigned char*)0x0) {
                 pbVar1 = GetAnimBlockName((int)(iVar3));
                 pbVar1 = GetAnimationBlock((char*)((char*)pbVar1));
             }
             if (pbVar1[0x10] != 0) {
-                AddAnimBlockRef((int)((intptr_t)(pbVar1 + -((uintptr_t)((unsigned char*)&gAnimBlocks))) >> 5));
+                AddAnimBlockRef((int)((intptr_t)(pbVar1 + -((uintptr_t)((unsigned char*)gAnimBlocks))) >> 5));
                 (*(unsigned char*)&this->field_a) = 1;
             }
         }
@@ -187,24 +187,24 @@ LAB_0063c148:
         }
     } else {
         if (this->field_a != '\0') {
-            RemoveAnimBlockRef((int)(*(int*)((*(unsigned int*)&gAnimAssocGroups) + this->field_c * 0x14) + -((uintptr_t)((unsigned char*)&gAnimBlocks)) >> 5));
+            RemoveAnimBlockRef((int)((int)gAnimAssocGroups[this->field_c].block + -((uintptr_t)((unsigned char*)gAnimBlocks)) >> 5));
             (*(unsigned char*)&this->field_a) = 0;
         }
         (*(unsigned int*)&this->field_c) = gMeleeCombos[iVar3 - 4].animGroup;
     }
-    pbVar1 = *(unsigned char**)((*(unsigned int*)&gAnimAssocGroups) + this->field_c * 0x14);
+    pbVar1 = (unsigned char*)gAnimAssocGroups[this->field_c].block;
     if (pbVar1 == (unsigned char*)0x0) {
         pbVar1 = GetAnimBlockName((int)(this->field_c));
         pbVar1 = GetAnimationBlock((char*)((char*)pbVar1));
     }
     if (pbVar1[0x10] == 0) {
-        GlobalBulkCall_408b00((int)(((intptr_t)(pbVar1 + -((uintptr_t)((unsigned char*)&gAnimBlocks))) >> 5) + 0x63e7), (unsigned int)(8));
+        GlobalBulkCall_408b00((int)(((intptr_t)(pbVar1 + -((uintptr_t)((unsigned char*)gAnimBlocks))) >> 5) + 0x63e7), (unsigned int)(8));
         if (('\n' < this->field_26) && (this->field_26 < '\x0f')) {
             (*(unsigned char*)&this->field_26) = 0xb;
         }
         return '\x04';
     }
-    AddAnimBlockRef((int)((intptr_t)(pbVar1 + -((uintptr_t)((unsigned char*)&gAnimBlocks))) >> 5));
+    AddAnimBlockRef((int)((intptr_t)(pbVar1 + -((uintptr_t)((unsigned char*)gAnimBlocks))) >> 5));
     (*(unsigned char*)&this->field_a) = 1;
     return cStack0000000b;
 }
@@ -271,7 +271,7 @@ extern unsigned int gDraft_ca4964[];                                          //
 extern unsigned int gDraft_ca4968[];                                          // 0xca4968
 extern unsigned int gDraft_ca4978[];                                          // 0xca4978
 extern float gDraft_8a8e58;                                                   // 0x8a8e58
-extern unsigned int gDraft_946710[];                                          // 0x946710
+extern int gDraft_946710[];                                                   // 0x946710
 extern unsigned int gDraft_946714;                                            // 0x946714
 extern float gDraft_8a1ef8;                                                   // 0x8a1ef8
 extern double gDraft_8b84b0;                                                  // 0x8b84b0

@@ -993,7 +993,7 @@ void Func_5cfec0() {
 }
 
 bool FileReadLine(FILE* f, char* buf, int size);   // 0x548950
-extern unsigned char gCarColours[][4];             // 0xbc5bc0: palette (r g b 255)
+extern unsigned gCarColours[];                     // 0xbc5bc0: palette, one RGBA dword per colour (r in the low byte)
 extern CUpgradeLinks gUpgradeLinks;                // 0xbc5e00
 void AddWheelUpgrade_4d29e0(int cls, short model); // 0x4d29e0
 extern short gWheelUpgradeCount_bc5bb0[4];         // 0xbc5bb0
@@ -1135,10 +1135,8 @@ void LoadCarColours_5d0f40() {
         else if (section == 1) {
             int r, g, b;
             sscanf(line, "%d %d %d", &r, &g, &b);
-            gCarColours[n][0] = (unsigned char)r;
-            gCarColours[n][1] = (unsigned char)g;
-            gCarColours[n][2] = (unsigned char)b;
-            gCarColours[n][3] = 0xff;
+            // the original stores four bytes (r g b 0xff); one little-endian dword is the same memory
+            gCarColours[n] = (unsigned)(unsigned char)r | ((unsigned)(unsigned char)g << 8) | ((unsigned)(unsigned char)b << 16) | 0xff000000u;
             n++;
         } else {
             int v[32];
@@ -1758,8 +1756,8 @@ void LoadingScreenStep();                                           // 0x59d660
 void* RwTexDictionaryFindNamedTexture(void* txd, const char* name); // 0x828230 (RenderWare)
 void Func_5f1950();                                                 // 0x5f1950
 extern void* gVehicleTxd_bc5dc4;                                    // 0xbc5dc4
-extern void* g_bc5dc8;                                              // 0xbc5dc8
-extern void* g_bc5dcc;                                              // 0xbc5dcc
+extern int g_bc5dc8;                                                // 0xbc5dc8
+extern int g_bc5dcc;                                                // 0xbc5dcc
 extern ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc: 50 x 0x314
 extern CStreamedScripts gStreamedScripts2_abf4d0; // 0xabf4d0
 extern CIdList gLoadedVehicles;                   // 0x95c80c
@@ -1941,7 +1939,7 @@ void Func_5d3740() {
         gPedModelSlots[i] = -1;
     for (int i = 0; i < 18; i++)
         gGroupCursor[i] = 0;
-    g_95c4c8 = (CDirectory*)new CArray32(0x226);
+    g_95c4c8 = new CDirectory(0x226);
     g_95c808 = -1;
     gGangPedsLoaded = 0;
     g_95c790_5d3 = -1;
@@ -1989,8 +1987,8 @@ void Func_5d3b60() {
         CTxdDef* d = gTxdPool->flags[slot].free ? 0 : &gTxdPool->objects[slot];
         gVehicleTxd_bc5dc4 = d->txd;
     }
-    g_bc5dc8 = RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, "vehiclelights128");
-    g_bc5dcc = RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, "vehiclelightson128");
+    g_bc5dc8 = (intptr_t)RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, "vehiclelights128");
+    g_bc5dcc = (intptr_t)RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, "vehiclelightson128");
     LoadingScreenStep();
     ObjectPool<CVehicleStructure>* p = new ObjectPool<CVehicleStructure>;
     if (p) {

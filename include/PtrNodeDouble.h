@@ -8,7 +8,7 @@ void* PtrNodeDoubleAlloc(size_t size); // 0x567e70 the node pool's new
 void PtrNodeDoubleFree(void* p);       // 0x567e80 the node pool's delete
 class CPtrNodeDouble {
 public:
-    CPtrNodeDouble(void* item) { this->item = item; } // inline (0x555980, 0x553530)
+    CPtrNodeDouble(void* item) { this->item = item; } // inline in the sector code of CPhysical (Physical.cpp)
     static void* operator new(size_t size) { return PtrNodeDoubleAlloc(size); }
     static void operator delete(void* p) { PtrNodeDoubleFree(p); }
     void* item;                                // +0x0  (from Physical.cpp)

@@ -1073,15 +1073,11 @@ void CMatrix::Func_5b13f0(float angle) {
     pos.z = t[7];
 }
 
-// Field offsets follow the original object layout.
-class CBulkView_5b0b80 {
-public:
-    void Func_5b1ab0(float param_2, float param_3, float param_4);
-    void Func_5b22d0(float* param_2);
-};
-
 // 0x5b1ab0
-void CBulkView_5b0b80::Func_5b1ab0(float param_2, float param_3, float param_4) {
+void CMatrix::Func_5b1ab0(CVector v) {
+    float param_2 = v.x;
+    float param_3 = v.y;
+    float param_4 = v.z;
     float* param_1 = (float*)this;
     float fVar1;
     float fVar2;
@@ -1103,7 +1099,7 @@ void CBulkView_5b0b80::Func_5b1ab0(float param_2, float param_3, float param_4) 
 }
 
 // 0x5b22d0
-void CBulkView_5b0b80::Func_5b22d0(float* param_2) {
+void CMatrix::Func_5b22d0(float* param_2) {
     float* param_1 = (float*)this;
     float fVar1;
     float fVar2;
@@ -1133,11 +1129,6 @@ void CBulkView_5b0b80::Func_5b22d0(float* param_2) {
     param_1[10] = 1.0 - (fVar6 * fVar2 + fVar5);
     return;
 }
-
-class CTypedBulkCall_6df8c0 {
-public:
-    void Call(unsigned int, char); // 0x6df8c0
-};
 
 // 0x5b34c0
 void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
@@ -1170,12 +1161,12 @@ void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
     uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf00000) {
         *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf00000);
-        ((CTypedBulkCall_6df8c0*)(param_2))->Call((unsigned int)(5), (char)(cVar2));
+        ((CAutomobile*)(param_2))->SetBumperDamage((int)(5), (char)(cVar2));
     }
     uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf000000) {
         *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf000000);
-        ((CTypedBulkCall_6df8c0*)(param_2))->Call((unsigned int)(6), (char)(cVar2));
+        ((CAutomobile*)(param_2))->SetBumperDamage((int)(6), (char)(cVar2));
     }
     return;
 }
@@ -1183,19 +1174,10 @@ void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
 extern double gCastDraft_8a3480;                   // 0x8a3480
 void* CrossProduct(float*, float*, float*); // 0x5b3220
 
-// Field offsets follow the original object layout.
-class CCastBulkView_5b0b80 {
-public:
-    void Func_5b1c60(float* param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    char field_c; // +0xc
-    char pad_d[0x3];
-    char field_10; // +0x10
-};
-
+// CCompressedMatrix::Decompress (CompressedMatrix.h)
 // 0x5b1c60
-void CCastBulkView_5b0b80::Func_5b1c60(float* param_2) {
+void CCompressedMatrix::Decompress(CMatrix* m) {
+    float* param_2 = (float*)m;
     float* param_1 = (float*)this;
     float* pfVar2;
     unsigned char local_20[12];
@@ -1204,12 +1186,12 @@ void CCastBulkView_5b0b80::Func_5b1c60(float* param_2) {
     float local_c;
     int local_8;
 
-    local_8 = (int)this->field_c;
+    local_8 = (int)this->right[0];
     *param_2 = (float)local_8 / 127.0;
     param_2[1] = (float)(int)*(char*)((intptr_t)param_1 + 0xd) / 127.0;
     param_2[2] = (float)(int)*(char*)((intptr_t)param_1 + 0xe) / 127.0;
     param_2[4] = (float)(int)*(char*)((intptr_t)param_1 + 0xf) / 127.0;
-    param_2[5] = (float)(int)this->field_10 / 127.0;
+    param_2[5] = (float)(int)this->up[1] / 127.0;
     param_2[6] = (float)(int)*(char*)((intptr_t)param_1 + 0x11) / 127.0;
     pfVar2 = reinterpret_cast<float*>(CrossProduct((float*)(local_20), (float*)(param_2), (float*)(param_2 + 4)));
     local_14 = *pfVar2;

@@ -5,6 +5,7 @@
 #include "Vector.h"
 #include "FxManager.h"
 #include "ColSphere.h"
+#include "ColModel.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Object.h"
 #include "Ped.h"
@@ -15,7 +16,7 @@ extern void* g_ca5088;     // 0xca5088 init flag: &g_ca508c once set
 extern short g_ca508c;     // 0xca508c
 extern void* g_ca5094;     // 0xca5094 the CColSphere the fight uses
 extern char g_ca4ff4;      // 0xca4ff4
-extern float g_ca505c[10]; // 0xca505c: [0..2] -r, [3..5] r (box), [6..8] 0, [9] r
+extern CColModel gColModel_ca505c; // 0xca505c (the col model owner's type; the fight writes its bound box and sphere)
 extern float g_8a2408;     // 0x8a2408
 extern float g_8b84c0;     // 0x8b84c0 (distance threshold, name from address)
 
@@ -85,12 +86,12 @@ void CTaskSimpleFight::Func_63cf50(float radius) {
     }
     CVector c = {0.0f, 0.0f, 0.0f};
     ((CColSphere*)g_ca5094)->Set_41aa80(radius, c, 0, 0, 0xff);
-    g_ca505c[9] = radius;
-    g_ca505c[6] = g_ca505c[7] = g_ca505c[8] = 0.0f;
+    gColModel_ca505c.m_boundSphereRadius = radius;
+    gColModel_ca505c.m_boundSphereCenter.x = gColModel_ca505c.m_boundSphereCenter.y = gColModel_ca505c.m_boundSphereCenter.z = 0.0f;
     radius = -radius;
-    g_ca505c[0] = g_ca505c[1] = g_ca505c[2] = radius;
+    gColModel_ca505c.m_vecMin.x = gColModel_ca505c.m_vecMin.y = gColModel_ca505c.m_vecMin.z = radius;
     radius = -radius;
-    g_ca505c[3] = g_ca505c[4] = g_ca505c[5] = radius;
+    gColModel_ca505c.m_vecMax.x = gColModel_ca505c.m_vecMax.y = gColModel_ca505c.m_vecMax.z = radius;
 }
 
 // 0x63d030

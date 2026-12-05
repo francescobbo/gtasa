@@ -994,23 +994,23 @@ void CPlayerInfo::Func_5626e0(int player) {
 }
 
 // 0x564830
-CPlayerData::CPlayerData() {
-    if (!m_wanted) {
+void CPlayerPedData::Func_564830() {
+    if (!m_pWanted) {
         char* w = (char*)::operator new(0x29c);
         if (w) {
             *(int*)(w + 0x22c) = 0;
             *(char**)(w + 0x21c) = gPoliceScannerVtbl_8a9000;
         }
-        m_wanted = (CWanted*)w;
+        m_pWanted = (CWanted*)w;
     }
-    m_wanted->Func_57b490();
-    if (!m_clothes) {
+    m_pWanted->Func_57b490();
+    if (!m_pPedClothesDesc) {
         char* c = (char*)::operator new(0x78);
         if (c)
             ::new (c) CClothes();
-        m_clothes = (CClothes*)c;
+        m_pPedClothesDesc = (CClothes*)c;
     }
-    m_clothes->Init();
+    ((CClothes*)m_pPedClothesDesc)->Init();
 }
 
 // the player info ctor: its ped data (+4, the CPlayerPedData ctor 0x562610, inlined in the original) then a few own fields

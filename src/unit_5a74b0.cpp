@@ -162,7 +162,7 @@ bool InteriorManager_c::HasInteriorHadStealDataSetup(void* p) {
 }
 
 // 0x5ae460
-void InteriorManager_c::ReturnInteriorToPool(CListNode_4b0300* node) { m_InteriorPool.AddToFront(node); }
+void InteriorManager_c::ReturnInteriorToPool(CListLink* node) { m_InteriorPool.AddToFront(node); }
 
 // 0x5ae470
 InteriorManager_c::InteriorManager_c() {
@@ -235,7 +235,7 @@ bool InteriorManager_c::Update() {
             n = GetVisibleEffects(e, 0x20);
     }
     PruneVisibleEffects(e, n, 8, 20.0f);
-    CList_4b0300* active = &m_InteriorGroupList;
+    CList* active = &m_InteriorGroupList;
     InteriorGroup_c* next;
     for (InteriorGroup_c* node = (InteriorGroup_c*)active->head; node; node = next) {
         next = node->Next();
@@ -246,8 +246,8 @@ bool InteriorManager_c::Update() {
         if (i < n)
             continue;
         node->Exit();
-        active->Remove((CListNode_4b0300*)node);
-        m_InteriorGroupPool.AddToFront((CListNode_4b0300*)node);
+        active->Remove((CListLink*)node);
+        m_InteriorGroupPool.AddToFront((CListLink*)node);
     }
     for (int i = 0; i < n; i++) {
         if (e[i].skip)
@@ -262,7 +262,7 @@ bool InteriorManager_c::Update() {
         CEntity* ent = e[i].entity;
         node->Init(ent, e[i].points[0]->m_groupId);
         node->m_EnEx = m_EnEx;
-        active->AddToFront((CListNode_4b0300*)node);
+        active->AddToFront((CListLink*)node);
         int count = e[i].count;
         for (int j = 0; j < count; j++) {
             Interior_c* r = (Interior_c*)m_InteriorPool.RemoveHead();
@@ -1407,7 +1407,7 @@ unsigned int* MultiplyMatrixWithVector(void* out, unsigned int id, unsigned int*
 // callees on objects this unit reaches by address or by a pointer it holds (ecx at each call site, from the asm)
 // kept: SetTask takes CTask*; the caller passes the new CTaskInteriorBeInHouse as an unsigned int
 // kept for Func_451690 only: its definition is a copy (CPathFind_443e60 / CPathLoadCheck_451), no real class
-extern CList_4b0300 gList_c3a564;        // 0xc3a564 the free list of the furniture nodes
+extern CList gList_c3a564;        // 0xc3a564 the free list of the furniture nodes
 // 0x560570 + 0x5600f0 as the original spells them at each site: give a placeable without a matrix one (from its placement)
 static inline void EnsureMatrix_5a74b0(intptr_t obj) {
     ((CPlaceable*)obj)->AllocateMatrix();                                                  // 0x560570
@@ -2477,9 +2477,9 @@ void InteriorManager_c::Exit() {
     for (InteriorGroup_c* n = (InteriorGroup_c*)m_InteriorGroupList.head; n; n = n->Next()) {
         n->Exit();
     }
-    ((CList_4b0300*)&m_InteriorGroupList)->Func_4b03c0();
-    ((CList_4b0300*)&m_InteriorPool)->Func_4b03c0();
-    ((CList_4b0300*)&m_InteriorGroupPool)->Func_4b03c0();
+    ((CList*)&m_InteriorGroupList)->Func_4b03c0();
+    ((CList*)&m_InteriorPool)->Func_4b03c0();
+    ((CList*)&m_InteriorGroupPool)->Func_4b03c0();
     g_furnitureMan.Exit();
 }
 
@@ -2656,7 +2656,7 @@ unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, i
     WorldAdd(obj);
     *(unsigned short*)(entry + 0xc) = (unsigned short)param_2;
     *(unsigned short*)(entry + 0xe) = (unsigned short)param_3;
-    ((CList_4b0300*)(intptr_t)(param_1 + 0x5c))->AddToFront((CListNode_4b0300*)(intptr_t)entry);
+    ((CList*)(intptr_t)(param_1 + 0x5c))->AddToFront((CListLink*)(intptr_t)entry);
     if (param_5 == 1) {
         ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(param_2, param_3, (int)local_1c, (int)fVar8, cfg[0x11] == 0 ? 5 : 6, 1);
     }
@@ -2823,7 +2823,7 @@ unsigned int Interior_c::PlaceObject(char param_2, int param_3, float param_4, f
             WorldAdd(*(void**)(iVar5b + 8));
             *(short*)(iVar5b + 0xc) = (short)(int)(param_4 < 0 ? param_4 - 0.5f : param_4 + 0.5f);
             *(short*)(iVar5b + 0xe) = (short)(int)(param_5 < 0 ? param_5 - 0.5f : param_5 + 0.5f);
-            ((CList_4b0300*)((char*)param_1 + 0x5c))->AddToFront((CListNode_4b0300*)(intptr_t)iVar5b);
+            ((CList*)((char*)param_1 + 0x5c))->AddToFront((CListLink*)(intptr_t)iVar5b);
             if (param_2 == 0) {
                 unsigned int uVar = *(unsigned int*)(iVar5b + 8);
                 DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
@@ -2861,8 +2861,8 @@ unsigned int Interior_c::PlaceObject(char param_2, int param_3, float param_4, f
                 (*(void(__thiscall**)(void*, int))(*(int*)(*(int*)(iVar5b + 8))))((void*)*(int*)(iVar5b + 8), 1);
             }
             *(int*)(iVar5b + 8) = 0;
-            ((CList_4b0300*)((char*)param_1 + 0x5c))->Remove((CListNode_4b0300*)(intptr_t)iVar5b);
-            gList_c3a564.AddToFront((CListNode_4b0300*)(intptr_t)iVar5b);
+            ((CList*)((char*)param_1 + 0x5c))->Remove((CListLink*)(intptr_t)iVar5b);
+            gList_c3a564.AddToFront((CListLink*)(intptr_t)iVar5b);
         }
         DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
     }
@@ -3065,7 +3065,7 @@ void InteriorGroup_c::Exit() {
     do {
         if (*piVar2 != 0) {
             ((Interior_c*)*piVar2)->Exit();
-            g_interiorMan.ReturnInteriorToPool((CListNode_4b0300*)*piVar2);
+            g_interiorMan.ReturnInteriorToPool((CListLink*)*piVar2);
         }
         piVar2 = piVar2 + 1;
         iVar3 = iVar3 - 1;

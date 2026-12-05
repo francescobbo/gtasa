@@ -1,15 +1,11 @@
 // Unit 0x5bb500–0x5bb5d7: reconstructed game code.
 #include "Object.h"
+#include "Projectile.h"
 
 extern void* gDraftVtable_8b1ecc[]; // 0x8b1ecc
 extern float g_8a22e0;              // 0x8a22e0
 extern float g_8b1ec4;              // 0x8b1ec4
 extern float g_8b1f28;              // 0x8b1f28
-
-class CProjectile : public CObject {
-public:
-    CProjectile(int model); // 0x5bb500
-};
 
 // 0x5bb500 target: ??0CProjectile@@QAE@H@Z
 CProjectile::CProjectile(int model) : CObject() {
@@ -29,14 +25,8 @@ CProjectile::CProjectile(int model) : CObject() {
 extern void* gDraftVtable_8b1ecc[]; // 0x8b1ecc
 void VtBulkCall_5b9120(int);        // 0x5b9120
 
-// Field offsets follow the original object layout.
-class CVtBulkView_5bb500 {
-public:
-    unsigned int* Func_5bb5b0(unsigned char param_2);
-};
-
 // 0x5bb5b0
-unsigned int* CVtBulkView_5bb500::Func_5bb5b0(unsigned char param_2) {
+unsigned int* CProjectile::Func_5bb5b0(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b1ecc;
     ((CObject*)param_1)->CObject::~CObject();

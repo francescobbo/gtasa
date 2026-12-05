@@ -7,14 +7,8 @@
 // 0x651090
 CTask* CTaskSimpleHitByGunFromFront::Clone() { return new CTaskSimpleHitByGunFromFront(); }
 
-// Field offsets follow the original object layout.
-class CSharedBulkView_651090 {
-public:
-    bool Func_651100(int arg0);
-};
-
 // 0x651100
-bool CSharedBulkView_651090::Func_651100(int arg0) {
+bool CTaskSimpleHitByGunFromFront::Func_651100(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x403e70.
     return ((CEntity*)this)->CEntity::TestCollision(arg0);
 }

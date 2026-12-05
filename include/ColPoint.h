@@ -5,7 +5,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CColPoint {
 public:
-    CColPoint() {}                                    // empty (0x55de60's static array has a guard)  (from Physical.cpp)
+    CColPoint() {}                                    // empty (the static array of col points, used by CPhysical::ProcessCollisionRepeatSector, has a guard)  (from Physical.cpp)
     CVector point;                                    // +0x0
     float field_c;                                    // +0xc
     CVector normal;                                   // +0x10

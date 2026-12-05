@@ -1,7 +1,7 @@
 #pragma once
 // Time cycle colour set (name ours; 0x577c50 ctor, 0x578010 interpolation, current set at 0xc0f6a0).
 // one hour x weather entry of the time cycle tables (fields named by offset; 0x577c50 fills it)
-struct CColourSet_577 {
+struct CColourSet {
     float field_0;                                                                             // +0x00 table 0xc0f5d8
     float field_4;                                                                             // +0x04 table 0xc0f520
     float field_8;                                                                             // +0x08 table 0xc0f468
@@ -9,12 +9,12 @@ struct CColourSet_577 {
     float field_10;                                                                            // +0x10 table 0xc0f2f8
     float field_14;                                                                            // +0x14 table 0xc0f240
     float field_18[3];                                                                         // +0x18 (not set by the ctor)
-    unsigned short field_24;                                                                   // +0x24 table 0xc0f188
-    unsigned short field_26;                                                                   // +0x26 table 0xc0f0d0
-    unsigned short field_28;                                                                   // +0x28 table 0xc0f018
-    unsigned short field_2a;                                                                   // +0x2a table 0xc0ef60
-    unsigned short field_2c;                                                                   // +0x2c table 0xc0eea8
-    unsigned short field_2e;                                                                   // +0x2e table 0xc0edf0
+    union { struct { unsigned short field_24;                                                                   // +0x24 table 0xc0f188
+    unsigned short field_26; }; int field_24_32; }; // the int store of +0x24 (both shorts) in the time cycle defaults                                                                   // +0x26 table 0xc0f0d0
+    union { struct { unsigned short field_28;                                                                   // +0x28 table 0xc0f018
+    unsigned short field_2a; }; int field_28_32; };                                                                   // +0x2a table 0xc0ef60
+    union { struct { unsigned short field_2c;                                                                   // +0x2c table 0xc0eea8
+    unsigned short field_2e; }; int field_2c_32; };                                                                   // +0x2e table 0xc0edf0
     unsigned short field_30;                                                                   // +0x30 table 0xc0ed38
     unsigned short field_32;                                                                   // +0x32 table 0xc0ec80
     unsigned short field_34;                                                                   // +0x34 table 0xc0ebc8
@@ -24,8 +24,8 @@ struct CColourSet_577 {
     float field_3c;                                                                            // +0x3c table 0xc0e8e8
     float field_40;                                                                            // +0x40 table 0xc0e830
     float field_44;                                                                            // +0x44 table 0xc0e778
-    short field_48;                                                                            // +0x48 table 0xc0e6c0
-    short field_4a;                                                                            // +0x4a table 0xc0e608
+    union { struct { short field_48;                                                                            // +0x48 table 0xc0e6c0
+    short field_4a; }; int field_48_32; };                                                                            // +0x4a table 0xc0e608
     short field_4c;                                                                            // +0x4c table 0xc0e550
     short field_4e;                                                                            // +0x4e
     float field_50;                                                                            // +0x50 table 0xc0e3e0
@@ -55,7 +55,7 @@ struct CColourSet_577 {
     short field_a2;                                                                            // +0xa2
     float field_a4;                                                                            // +0xa4 table 0xc0d1e8
     float field_a8;                                                                            // +0xa8 1.0
-    CColourSet_577(int hour, int weather);                                                     // 0x577c50
-    void Interpolate(CColourSet_577* a, CColourSet_577* b, float fa, float fb, bool skipSome); // 0x578010
+    CColourSet(int hour, int weather);                                                     // 0x577c50
+    void Interpolate(CColourSet* a, CColourSet* b, float fa, float fb, bool skipSome); // 0x578010
 };
-typedef char CColourSet_577_size_check[sizeof(CColourSet_577) == 0xac || sizeof(void*) != 4 ? 1 : -1];
+typedef char CColourSet_size_check[sizeof(CColourSet) == 0xac || sizeof(void*) != 4 ? 1 : -1];

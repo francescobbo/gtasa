@@ -1488,19 +1488,11 @@ extern float g_948390;            // 0x948390
 // 0x89c0a0 target: ??__Eg_ca6468@@YAXXZ
 float g_ca6468 = g_948390 * 10.0; // 0xca6468
 
-// Field offsets follow the original object layout.
-class CBulkView_6749a5 {
-public:
-    void Func_674cf0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
-};
-
 // 0x674cf0
-void CBulkView_6749a5::Func_674cf0(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = param_2;
-    param_1[1] = param_3;
-    param_1[2] = param_4;
-    return;
+void CVector::Func_674cf0(float a0, float a1, float a2) {
+    x = a0;
+    y = a1;
+    z = a2;
 }
 
 void TypedBulkCall_639c10(int); // 0x639c10

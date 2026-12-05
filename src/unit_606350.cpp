@@ -19,6 +19,7 @@
 #include <vector>
 #include "Vector.h"
 #include "PedGroup.h"
+#include "MaskedByteArray.h"
 
 // The std::vector<T> the attractor code uses (MSVC 2010, iterator debugging off: first, last, end, then the
 // empty allocator at +0xc): the compiler emits their out-of-line members here, the `target:` lines name them.
@@ -52,12 +53,6 @@ int Func_60edf0(CVector* a, CVector* b, float r, int d);                        
 extern float g_8b7194;                                                                                   // 0x8b7194
 extern float g_8a1f38;                                                                                   // 0x8a1f38
 
-class CMaskedByteArray { // name inferred: 0x606530 returns byte a0 of the array at +4 masked with 127
-public:
-    unsigned char Func_606530(int a0);
-    char pad_0[0x4];
-    unsigned char* field_4; // +0x4
-};
 
 // std::_Allocate instances (unreferenced copies; element size by the max count)
 // 0x606350 target: ??$_Allocate@PAVCPed@@@std@@YAPAPAVCPed@@IPAPAV1@@Z

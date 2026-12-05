@@ -15,7 +15,7 @@ int RpHAnimIDGetIndex(int, int);         // 0x7f99a0
 int RpHAnimHierarchyGetMatrixArray(int); // 0x7f9920
 int RwMalloc(int, int);               // 0x778660
 class CFxManager;
-extern CFxManager g_b126fc;              // 0xb126fc
+extern CFxMemoryPool g_b126fc;           // 0xb126fc (the effects pool, gFxManager.m_pool)
 int RwMatrixUpdate_8260c0(RwMatrix_fx*); // 0x8260c0
 
 // 0x4b1560
@@ -30,7 +30,7 @@ CFxSphere* CFxSphere::Func_4b1580() {
 // 0x4b1590
 int Func_4b1590(int a0, int a1) {
     if (!a1) {
-        return g_b126fc.GetMem(a0, 4);
+        return (intptr_t)g_b126fc.GetMem(a0, 4);
     }
     return RwMalloc(a0, 0);
 }
@@ -77,7 +77,7 @@ int CFxFrustum::IsCollision(CFxSphere* s) {
 CFxSystemBP::CFxSystemBP() { m_sphere = 0; }
 
 // 0x4b1720
-int Func_4b1720(int a0) { return g_b126fc.GetMem(a0, 4); }
+int Func_4b1720(int a0) { return (intptr_t)g_b126fc.GetMem(a0, 4); }
 
 // 0x4b1750
 int CFxSystemBP::Update(float dt) {
@@ -124,7 +124,7 @@ CFxSystem::~CFxSystem() {
     if (m_ownsParent)
         RwMatrixDestroy(m_parent);
     // the sound entity's inline dtor (base CAEAudioEntity): its sound member
-    ((CFxSound_4fb*)m_audio.m_sound)->~CFxSound_4fb();
+    ((CAESound*)m_audio.m_sound)->~CAESound();
 }
 
 // starts (again) with a random loop interval between the blueprint's min and max
@@ -520,15 +520,8 @@ void CBranchBulkView_4b155f::Func_4b22f0() {
     return;
 }
 
-// 0x4b1570 target: ?Call@CThis_4b1570@@QAEXXZ
-extern char g_vtbl_8a3170[]; // 0x8a3170 (CAEAudioEntity vtable)
-struct CThis_4b1570 {
-    void Call();
-};
-void CThis_4b1570::Call() {
-    *(char**)this = g_vtbl_8a3170;
-    ((CAESound*)((char*)this + 8))->~CAESound();
-}
+// 0x4b1570
+void CAEAudioEntity::Func_4b1570() { this->~CAEAudioEntity(); }
 
 void* RwMatrixCreate(); // 0x827290
 

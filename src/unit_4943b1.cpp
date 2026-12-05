@@ -724,18 +724,18 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             return 0;
         }
         case 0x5d6: // flush route
-            (*(CPointRoute*)&gRoute_ca64a0_s0).count = 0;
+            gRoute_ca64a0_s0.count = 0;
             return 0;
         case 0x5d7: { // extend route (x, y, z)
             CollectParameters(3);
             float p[3] = {gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam};
-            (*(CPointRoute*)&gRoute_ca64a0_s0).Add_4939e0((CVector*)p);
+            gRoute_ca64a0_s0.Add_4939e0((CVector*)p);
             return 0;
         }
         case 0x5d8: { // task follow point route (ped, move state, mode)
             CollectParameters(3);
             int ped = gScriptParams[0].iParam;
-            void* t = new CTaskComplexFollowPointRoute(gScriptParams[1].iParam, &(*(CPointRoute*)&gRoute_ca64a0_s0), gScriptParams[2].iParam, g_8bae10, g_8bae14, 0, 1, 1);
+            void* t = new CTaskComplexFollowPointRoute(gScriptParams[1].iParam, &gRoute_ca64a0_s0, gScriptParams[2].iParam, g_8bae10, g_8bae14, 0, 1, 1);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -860,7 +860,7 @@ void StartPlaybackRecordedCar(char* veh, int path, int a, int b); // 0x45ef80
 bool IsPlaybackGoingOnForCar(char* veh);                          // 0x45dd80
 float GetATanOfXY(float x, float y);                              // 0x54cbd0
 int GetActualScriptThingIndex(int handle, unsigned char type);          // 0x488d00
-extern char gScriptText[];                                        // 0xb08d40: text draw settings (0x44 each)
+extern tScriptText gScriptText[];                                 // 0xb08d40: text draw settings (0x44 each)
 extern unsigned short gScriptTextIndex;                           // 0xabc4d8
 void IncrementStat_497(unsigned short stat, float v);             // 0x572cd0
 void DecrementStat(int stat, float v);                            // 0x570810
@@ -1232,7 +1232,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 void* e = ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add((CEvent*)&ev, false);
                 int slot = GetScriptedTaskSlot();
                 ms_scriptedTasks[slot].SetEvent((CEntity*)ped, command, (CEvent*)e);
-                (*(int*)&gPopulationCounts)++;
+                gPopulationCounts[0]++;
                 int i = (int)(ped - *(char**)gPedPool) / 0x7c4;
                 gScriptParams[0].iParam = (i << 8) + (gPedPool->flags)[i];
                 if (missionCleanup)
@@ -1609,7 +1609,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         }
         case 0x60d: { // text draw edge (size, r, g, b, a) of the next text draw
             CollectParameters(5);
-            char* e = gScriptText + gScriptTextIndex * 0x44;
+            char* e = (char*)gScriptText + gScriptTextIndex * 0x44;
             e[0x1d] = (char)gScriptParams[1].iParam;
             e[0x1e] = (char)gScriptParams[2].iParam;
             e[0x1f] = (char)gScriptParams[3].iParam;
@@ -1654,7 +1654,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             int h = gScriptParams[0].iParam;
             int g = GetActualScriptThingIndex(h, 8);
             if ((unsigned)g <= 7) {
-                if (((char*)&gPedGroupActive)[g]) {
+                if (gPedGroupActive[g]) {
                     CPedGroup* grp = (CPedGroup*)gPedGroups_c96788[g];
                     if (grp->GetLeader() && ((CPed*)grp->GetLeader())->IsPlayer()) {
                         RemoveAllFollowers(g);

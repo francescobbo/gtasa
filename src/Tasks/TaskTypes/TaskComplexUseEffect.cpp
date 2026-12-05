@@ -3,7 +3,7 @@
 #include "Common.h"
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "PedAttractorV.h"
+#include "PedAttractor.h"
 #include "AttrMgr.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Entity.h"
@@ -83,7 +83,7 @@ void* CTaskComplexUseEffect::CreateNextSubTask(void* ped) {
     CPedAttractor* a = field_14;
     if (GetPedAttractorManager()->Func_608260(ped, field_c, field_10) != a)
         return 0;
-    return ((CPedAttractorV*)a)->Func_608c20(ped);
+    return ((CPedAttractor*)a)->Func_608c20((CPed*)ped);
 }
 
 // registers the ped at the effect's attractor (none when used up, or a lone effect without a script
@@ -104,7 +104,7 @@ void* CTaskComplexUseEffect::CreateFirstSubTask(void* ped) {
     else
         field_14 = GetPedAttractorManager()->Func_60ba50(ped, field_c, 0, field_1c);
     if (field_14)
-        return ((CPedAttractorV*)field_14)->Func_608c20(ped);
+        return ((CPedAttractor*)field_14)->Func_608c20((CPed*)ped);
     return new CTaskSimpleNone();
 }
 
@@ -116,7 +116,7 @@ void* CTaskComplexUseEffect::ControlSubTask(void* ped) {
         return 0;
     }
     if (field_14)
-        return ((CPedAttractorV*)field_14)->Func_608c20(ped);
+        return ((CPedAttractor*)field_14)->Func_608c20((CPed*)ped);
     return CreateFirstSubTask(ped);
 }
 

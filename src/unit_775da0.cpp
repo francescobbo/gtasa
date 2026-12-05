@@ -83,9 +83,8 @@ extern float gLockonOffX_d162dc;                                                
 extern float gLockonOffY_d162d8;                                                                    // 0xd162d8
 extern float gArrowSize_94da00;                                                                     // 0x94da00
 extern float gSpreadScale_94da08;                                                                   // 0x94da08
-extern float gCamMatrix_bfcdbc[16];                                                                 // 0xbfcdbc: right +0, at +8 (floats), pos +12
+extern CMatrix gCamMatrix_bfcdbc;                                                                   // 0xbfcdbc: the camera matrix (right, up, at, pos)
 extern unsigned char gActiveCam;                                                                    // 0xbfc4a1
-extern float gCamCrossX_bfc6c4;                                                                     // 0xbfc6c4 (+ cam * 0x238)
 extern void* gLockTarget_d162d4;                                                                    // 0xd162d4
 extern unsigned gLockTime_d162d0;                                                                   // 0xd162d0
 extern char gPlayerInfos_c10228[];                                                                  // 0xc10228 (2 of 0x190)
@@ -108,10 +107,8 @@ unsigned char Func_775f00(int index) {
 // 0x775f30
 void Func_775f30(int index, CVector position, unsigned char r, unsigned char g,
                  unsigned char b, unsigned char a, float size, char mode) {
-    *(int*)&gCrossHair[index].m_Pos.x = *(int*)&position.x;
+    gCrossHair[index].m_Pos = position;
     gCrossHair[index].m_Size = size;
-    *(int*)&gCrossHair[index].m_Pos.y = *(int*)&position.y;
-    *(int*)&gCrossHair[index].m_Pos.z = *(int*)&position.z;
     gCrossHair[index].m_Color.r = r;
     gCrossHair[index].m_Color.g = g;
     gCrossHair[index].m_Color.b = b;
@@ -216,18 +213,18 @@ void RenderWeaponEffects() {
         if (sc.x > W || sc.x < 0.0f || sc.y > H || sc.y < 0.0f || sc.z < 0.0f) {
             // off screen: in two-player mode an arrow at the screen edge towards the target
             if (CGameLogic_IsCoopGameGoingOn()) {
-                float* cm = gCamMatrix_bfcdbc;
+                CMatrix& cm = gCamMatrix_bfcdbc;
                 CVector d;
-                d.x = t->m_Pos.x - cm[12];
-                d.y = t->m_Pos.y - cm[13];
-                d.z = t->m_Pos.z - cm[14];
-                float a1 = atan2f(d.y * cm[9] + d.x * cm[8] + d.z * cm[10], d.y * cm[1] + d.x * cm[0] + d.z * cm[2]);
+                d.x = t->m_Pos.x - cm.pos.x;
+                d.y = t->m_Pos.y - cm.pos.y;
+                d.z = t->m_Pos.z - cm.pos.z;
+                float a1 = atan2f(d.y * cm.at.y + d.x * cm.at.x + d.z * cm.at.z, d.y * cm.right.y + d.x * cm.right.x + d.z * cm.right.z);
                 float s1 = sinf(a1), c1 = cosf(a1);
                 CVector* pp = EntityPos_776((char*)ppi->m_ped);
                 d.x = t->m_Pos.x - pp->x;
                 d.y = t->m_Pos.y - pp->y;
                 d.z = t->m_Pos.z - pp->z;
-                float a2 = atan2f(d.y * cm[9] + d.x * cm[8] + d.z * cm[10], d.y * cm[1] + d.x * cm[0] + d.z * cm[2]);
+                float a2 = atan2f(d.y * cm.at.y + d.x * cm.at.x + d.z * cm.at.z, d.y * cm.right.y + d.x * cm.right.x + d.z * cm.right.z);
                 float s2 = sinf(a2), c2 = cosf(a2);
                 float L = gArrowSize_94da00;
                 float x = (float)((1.0f - c1) * W * 0.5);
@@ -325,7 +322,7 @@ void RenderWeaponEffects() {
         RwRenderStateSet(10, 5);
         RwRenderStateSet(0xb, 6);
         RwRenderStateSet(1, *(int*)gTargetTex_d16270);
-        float* cross = (float*)((char*)&gCamCrossX_bfc6c4 + cam * 0x238);
+        float* cross = &gCamera.m_cams[cam].m_fX_Targetting; // +0x108 of the camera (0xbfc6c4 = m_cams[0] + 0x108); y at +0x10c
         float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
         DrawSpriteRotated((float)((cross[0] + 1.0f) * gScreenW * 0.5), (float)((cross[1] + 1.0f) * gScreenH * 0.5),
                           100.0f, 10.0f, 10.0f, 0xff, 0x80, 0, 0x80, 0.01f, ang, 0xff);
@@ -427,7 +424,7 @@ int CWeaponInfo::Func_777310() {
         return 1000 + ((f >> 11) & 1) * 1000;
     if ((f >> 15) & 1)
         return 1000;
-    char* rec = (char*)((char*)&gWeaponEffects_d162e8) + field_6c * 0x18;
+    char* rec = gWeaponEffects_d162e8[field_6c];
     int v = *(unsigned short*)(rec + 0x10);
     if (v + 100 > 400)
         return v + 100;

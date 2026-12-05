@@ -11,6 +11,9 @@ public:
     void SetupDamageAfterLoad();
     CHeli(int model, unsigned int createdBy); // 0x6f8a10
     ~CHeli();                               // 0x6f8bf0
+    using CEntity::RegisterReference;
+    // the gHelis slots (CHeli*) hold the references; the same call as CEntity's, through the slot's address
+    void RegisterReference(CHeli** slot) { CEntity::RegisterReference((CEntity**)slot); }
     virtual void PreRender();               // 0x6f9d40 (slot 17)
     virtual void Render();                  // 0x6f8cb0 (slot 18)
     virtual void ProcessControlInputs(int a0); // 0x6f9160 (slot 24)

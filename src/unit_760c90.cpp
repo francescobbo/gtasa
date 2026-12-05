@@ -1,5 +1,6 @@
 #include "Placeable.h"
 #include "DraftArg.h"
+#include "IntArrayDraft.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -600,20 +601,16 @@ void SetLightsFromTimeCycle() {
 }
 
 // Drafts (behavioural, not matching): the original takes its operands in ebx/edi/esi.
-// Array object: +0x0 data (int*), +0x4 count.
-struct IntArrayDraft {
-    int* data;
-    int count;
-};
+// Array object: IntArrayDraft.h
 extern IntArrayDraft gIntArr_d137a4;                 // 0xd137a4
-extern int gMutex_d13798;                            // 0xd13798
+extern IntArrayDraft gMutex_d13798;                  // 0xd13798
 extern int gIndex_94d810;                            // 0x94d810
 extern int gFlag_d1379c;                             // 0xd1379c
 int RwStreamFindChunk(void* s, int type, int a, int* out); // 0x821ae0
 int Func_781980(void* s);                            // 0x781980
 void RpGeometryDestroy(int p);                             // 0x7814b0
 void RwFree(int p);                             // 0x778680
-void Func_83bf70(int* p);                            // 0x83bf70
+void Func_83bf70(void* p);                           // 0x83bf70
 
 int RwStreamRead(void* s, void* buf, int len);                            // 0x8211e0
 int RwStreamFindChunk_821ae0(void* s, int type, int* size, int* version); // 0x821ae0
@@ -680,7 +677,7 @@ IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
     return arr;
 }
 
-int Func_83c1c0(void* stream, int* p);                             // 0x83c1c0
+int Func_83c1c0(void* stream, void* p);                            // 0x83c1c0
 char* RpAtomicCreate();                                            // 0x77e440
 void RpAtomicSetFrame_780710(char* a, char* f);                    // 0x780710
 void RpAtomicSetGeometry_77e530(char* a, char* g, int assumeSame); // 0x77e530
@@ -813,7 +810,7 @@ void* Func_761120(void* stream) {
     if (clump == nullptr)
         return nullptr;
     RwStreamSkip(stream, (int)gValue_d137a0 - *(int*)((char*)stream + 0xc));
-    IntArrayDraft* lock = (IntArrayDraft*)&gMutex_d13798;
+    IntArrayDraft* lock = &gMutex_d13798;
     if (Func_760d60(&gIntArr_d137a4, stream) == nullptr)
         goto fail;
     *(int*)(clump + 4) = lock->data[0];

@@ -41,16 +41,11 @@
 #include "DataGlobals.h"
 #include "ScriptModelList.h"
 #include "TheScriptsData.h"
+#include "CShortArrayHolder.h"
 
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
 // 0x4987b0 reads shorts at +0x2d6: no owner found (no caller, not the seek task); the placeholder stays for it
-class CShortArrayHolder { // name inferred: 0x4987b0 returns short a0 of the array at +0x2d6
-public:
-    int Func_4987b0(int a0);
-    char pad_0[0x2d6];
-    short field_2d6[1]; // +0x2d6
-};
 
 // 0x4986a0
 CTaskSimpleTogglePedThreatScanner::CTaskSimpleTogglePedThreatScanner(char a0, char a1, char a2) {
@@ -206,7 +201,7 @@ static void Face_499(char* e, float pitch, float heading, CVector p) {
         if (*(char**)(e + 0x14))
             (*(CMatrix**)(e + 0x14))->UpdateRwMatrix(rw);
         else
-            ((CPlaceable*)(e + 4))->UpdateRwMatrix(rw);
+            ((CSimpleTransform*)(e + 4))->UpdateRwMatrix(rw);
     }
     ((CEntity*)e)->UpdateRwFrame();
 }
@@ -469,7 +464,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 t.ProcessPed(ped);
             } else {
                 CTaskSimpleTogglePedThreatScanner* t = new CTaskSimpleTogglePedThreatScanner(a, b, c);
-                ((CSequence*)((char(*)[0x40])&gSequences)[gOpenSequence])->AddTask(t);
+                gSequences[gOpenSequence].AddTask((CTask*)t);
             }
             return 0;
         }
@@ -564,7 +559,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                     gIkMgr.Func_636020(ped, 500);
             } else {
                 void* t = new CTaskSimpleClearLookAt();
-                ((CSequence*)((char(*)[0x40])&gSequences)[gOpenSequence])->AddTask(t);
+                gSequences[gOpenSequence].AddTask((CTask*)t);
             }
             return 0;
         }
@@ -632,7 +627,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             } else {
                 CVector zero = {0.0f, 0.0f, 0.0f};
                 void* t = new CTaskSimpleTriggerLookAt(o, time, -1, zero, 1, 0.25f, 1000, 3);
-                ((CSequence*)((char(*)[0x40])&gSequences)[gOpenSequence])->AddTask(t);
+                gSequences[gOpenSequence].AddTask((CTask*)t);
             }
             return 0;
         }

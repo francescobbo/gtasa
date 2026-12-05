@@ -129,7 +129,7 @@ public:
     void* CreateNextSubTask(void*);  // 0x69f210
     void* CreateFirstSubTask(void*); // 0x69f0e0
     void* ControlSubTask(void*);     // 0x69feb0
-    virtual int GetWanderType() = 0; // a per-class constant (WanderFlee 0x682f00: 6)
+    virtual int GetWanderType() = 0; // a per-class constant (WanderFlee: 6)
     virtual void ScanForStuff(void* ped) = 0;
     virtual void UpdateDir(void* ped);                                                                              // 0x6935b0 may turn the wander direction at a node
     virtual void UpdatePathNodes(void* ped, unsigned char dir, int* prevNode, int* curNode, unsigned char* outDir); // 0x6936e0
@@ -915,7 +915,7 @@ public:
     ~CTaskComplexSmartFleeEntity();
     CTask* Clone(); // 0x684ec0
     int GetTaskType();
-    void* CreateNextSubTask(void* p);  // 0x684510
+    __declspec(noinline) void* CreateNextSubTask(void* p); // 0x684510 (noinline: the FleeShooting wrapper 0x684950 is a tail jmp to it)
     void* CreateFirstSubTask(void* p); // 0x684570
     void* ControlSubTask(void* p);     // 0x684610
     CTask* CreateSubTask(int type);    // 0x6843c0
@@ -1012,7 +1012,6 @@ public:
     CTask* Clone();                                // 0x684f90
     bool MakeAbortable(void* ped, int a, void* b); // 0x6848f0
     int GetTaskType();
-    void* Func_684510(void*);        // 0x684510
     void* CreateNextSubTask(void*);  // 0x684950
     void* CreateFirstSubTask(void*); // 0x684960
     void* ControlSubTask(void*);     // 0x684980
@@ -1989,7 +1988,7 @@ public:
     ~CTaskComplexPartner();                                    // 0x6affa0
     void* CreateNextSubTask(void* p);                          // 0x6b0050
     virtual void RemoveStreamedAnims();                        // 0x6ae700 releases that anim block
-    virtual void* GetPartnerSequence() = 0;                    // the derived classes' next sub task (Deal: 0x6ae7e0)
+    virtual void* GetPartnerSequence() = 0;                    // the derived classes' next sub task (Deal: its GetPartnerSequence)
     void Func_6ae300(CPed* ped, CVector* out1, CVector* out2); // 0x6ae300 the two meeting points
     int Func_6ae610();                                         // 0x6ae610 the partner's state in its partner task
     bool Func_6ae5d0(int a0);                                  // 0x6ae5d0 the partner ped has an active task of field_34 owned by a0
@@ -2051,7 +2050,6 @@ public:
     ~CTaskComplexPartnerDeal();                                                                                // 0x6b07f0
     CTask* Clone();                                                                                            // 0x6b16e0
     int GetTaskType();
-    void* Func_6ae250(void*); // 0x6ae250
     void* CreateFirstSubTask(void*);
     void StreamRequiredAnims(); // 0x6ae770
     void* GetPartnerSequence(); // 0x6ae7e0
@@ -2061,7 +2059,6 @@ typedef char CTaskComplexPartnerDeal_size_check[sizeof(CTaskComplexPartnerDeal) 
 class CTaskComplexPartnerGreet : public CTaskComplexPartner { // vtable 0x8bba3c
 public:
     int GetTaskType();
-    void* Func_6ae250(void*); // 0x6ae250
     void* CreateFirstSubTask(void*);
     CTaskComplexPartnerGreet(const char* name, CPed* partner, bool b58, float f3c, int a74, CVector pt); // 0x6b0800
     ~CTaskComplexPartnerGreet();                                                                                // 0x6b08b0 (deleting: 0x6b1990)
@@ -2285,6 +2282,7 @@ public:
     void* Func_655060(void* a, int* idx, void* c); // 0x655060 clone of tasks[*idx] or 0
     void SetClosed(char closed);                   // 0x468520
     void Func_654f90();                            // 0x654f90 deletes the tasks, resets the index and repeat fields
+    char Func_41cdd0(int id);                      // 0x41cdd0 1 when one of tasks[] (non-null) has task type id (vtable slot 4)
     void* CreateNextSubTask(void*);
     int field_c;     // +0xc current index
     CTask* tasks[8]; // +0x10
@@ -2965,7 +2963,6 @@ public:
     ~CTaskComplexWanderFlee() {}                                                              // ??_G 0x6850b0 stores the vtable
     int GetWanderType();                                                                      // 0x682f00
     void ScanForStuff(void* ped);                                                             // 0x682f10
-    void* Func_69feb0(void*);                                                                 // 0x69feb0
     void* ControlSubTask(void*);
     CTask* Clone();
 };
@@ -3028,7 +3025,6 @@ typedef char CTaskComplexWanderCriminal_size_check[sizeof(CTaskComplexWanderCrim
 class CTaskComplexWanderProstitute : public CTaskComplexWanderStandard { // vtable 0x8bb32c (0x3c)
 public:
     __declspec(noinline) CTaskComplexWanderProstitute(int moveState, unsigned char dir, bool b); // 0x69d180 (Clone calls it)
-    void* Func_69f0e0(void*); // 0x69f0e0
     void* CreateFirstSubTask(void*);
     CTask* Clone(); // 0x69ec70
     int GetWanderType();            // 0x69d1f0

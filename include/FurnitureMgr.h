@@ -21,7 +21,7 @@ public:
 
     FurnitureGroup_c m_groups[9];  // +0x0
     FurnitureItem m_nodes[0x200];  // +0x6c
-    CList_4b0300 m_freeList;       // +0x206c
+    CList m_freeList;       // +0x206c
 };
 typedef char FurnitureManager_c_size_check[sizeof(FurnitureManager_c) == 0x2078 || sizeof(void*) != 4 ? 1 : -1];
 extern FurnitureManager_c g_furnitureMan; // 0xc384f8 (name from gta-reversed)

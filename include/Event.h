@@ -42,7 +42,7 @@ public:
     virtual int GetEventType() = 0;                                                                   // a per-class constant (unique small int per event class)
     virtual int GetEventPriority() = 0;                                                               // a per-class constant; compared by TakesPriorityOver (0x4b3370)
     virtual int GetLifeTime() = 0;                                                                    // compared with field_4 by IsValid (0x4b3780)
-    virtual CEvent* Clone() = 0;                                                                      // returns a new event (CEventEditableResponse 0x4220a0)
+    virtual CEvent* Clone() = 0;                                                                      // returns a new event (CEventEditableResponse::Clone, declared there)
     virtual bool AffectsPed(void* p);                                                                 // 0x4b3740
     virtual bool AffectsPedGroup(void* p);                                                            // 0x4b3750
     virtual bool IsCriminalEvent();                                                                   // 0x422060

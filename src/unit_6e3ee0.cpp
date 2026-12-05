@@ -16,6 +16,7 @@
 #include "Automobile.h"
 #include "AEAudioEntity.h"
 #include "SurfaceInfos.h"
+#include "BikeVectorC.h"
 #include "PlayerPed.h"
 #include "EventGroup.h"
 #include "Fx.h"
@@ -591,7 +592,7 @@ extern char bForceProcessControl;            // 0xc100b6
 extern CVector gBikeAngularDamping_94a578;   // 0x94a578
 extern float gBikePlayerDamping_8bc6e0;      // 0x8bc6e0
 extern float gBikePlayerDampingBase_8bc6e4;  // 0x8bc6e4
-extern float gBikePlayerDampingScale_8bc8e8; // 0x8bc8e8
+extern double gBikePlayerDampingScale_8bc8e8; // 0x8bc8e8 (a double: the asm reads it with fmul QWORD PTR)
 extern float gBikeWreckMoveEpsilon_8bc668;   // 0x8bc668
 extern float gBikeWreckTurnEpsilon_8b5a34;   // 0x8b5a34
 extern float gBikeWreckMaxDistance_8bc8e0;   // 0x8bc8e0
@@ -719,14 +720,6 @@ static __forceinline CVector AddBikeVector(const CVector& a, const CVector& b) {
     return MakeBikeVector(x, y, z);
 }
 
-// CVector with the original's constructor: the result is built in place (no return copy)
-struct CBikeVectorC : CVector {
-    CBikeVectorC(float a, float b, float c) {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
 // CPlaceable's position, inline in the original (each use re-tests the matrix)
 static __forceinline const CVector* BikePosition(CPlaceable* p) { /* matching only: key pad */
     int hp0 = 0;

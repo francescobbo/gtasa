@@ -797,7 +797,7 @@ static inline void EntVirt_56a(CEntity* e, int slot) { ((void(__thiscall*)(CEnti
 static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline float CamDist_56a(CVector* p) {
     CVector d = {p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z};
-    return ((CVecMag*)&d)->Magnitude();
+    return ((CVector*)&d)->Magnitude();
 }
 static inline void PushLodPair_56a(CEntity* e, float d) {
     *(CEntity**)gLodPairs_c0778c = e;
@@ -1335,7 +1335,7 @@ void RequestModelsInSector_56bac0(int x, int y) {
         CPtrNode** s = (CPtrNode**)GetSector(x, y);
         RequestModelsInList_56b730(s);
         RequestModelsInList_56b730(s + 1);
-        RequestModelsInList_56b730((CPtrNode**)&gRepeatSectors[(y & 0xf) * 0x10 + (x & 0xf)].lists[2].first);
+        RequestModelsInList_56b730(&gRepeatSectors[(y & 0xf) * 0x10 + (x & 0xf)].lists[2].AsPtrList()->head);
     }
 }
 
@@ -3490,7 +3490,7 @@ void CSurfaceInfos::LoadSurfaceInfos() {
                name, tyre, &grip, &wet, skid, frict, &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6], &b[7], &b[8],
                &b[9], &b[10], &b[11], &b[12], &b[13], &b[14], &b[15], &b[16], &b[17], &b[18], &b[19], &b[20],
                &b[21], &b[22], &b[23], &b[24], &b[25], &b[26], &b[27], &b[28], fx);
-        CSurfaceEntry_c0c750* e = &entries[GetSurfaceIdFromName(name)];
+        CSurfaceEntry* e = &entries[GetSurfaceIdFromName(name)];
         static const char* const tyres[6] = {"RUBBER", "HARD", "ROAD", "LOOSE", "SAND", "WET"};
         for (unsigned i = 0; i < 6; i++)
             if (!strcmp(tyre, tyres[i])) {
@@ -3621,7 +3621,7 @@ extern unsigned char gTimeCyc_c0d358[8][23]; // 0xc0d358
 extern unsigned char gTimeCyc_c0d2a0[8][23]; // 0xc0d2a0
 extern unsigned char gTimeCyc_c0d1e8[8][23]; // 0xc0d1e8
 // 0x577c50
-CColourSet_577::CColourSet_577(int hour, int weather) {
+CColourSet::CColourSet(int hour, int weather) {
     field_0 = gTimeCyc_c0f5d8[hour][weather];
     field_4 = gTimeCyc_c0f520[hour][weather];
     field_8 = gTimeCyc_c0f468[hour][weather];
@@ -3696,7 +3696,7 @@ int Func_577fe0(int a, float fa, int b, float fb) {
 
 // this = a * fa + b * fb, field by field (the 0x24-0x3c and 0x5c-0x66 fields only without skipSome)
 // 0x578010
-void CColourSet_577::Interpolate(CColourSet_577* a, CColourSet_577* b, float fa, float fb, bool skipSome) {
+void CColourSet::Interpolate(CColourSet* a, CColourSet* b, float fa, float fb, bool skipSome) {
     if (!skipSome) {
         field_24 = (unsigned short)((float)(a->field_24 * fa) + (float)(b->field_24 * fb));
         field_26 = (unsigned short)((float)(a->field_26 * fa) + (float)(b->field_26 * fb));
@@ -3799,11 +3799,11 @@ short gNewWeather_c0fd1c = g_d0d06c; // 0xc0fd1c
 // the object is not identifiable: its dtor is empty
 // 0x89ad80 target: ??__EgStatic_89ad80@@YAXXZ
 // 0x89d710 target: ??__FgStatic_89ad80@@YAXXZ
-CStaticE_89ad80 gStatic_89ad80;
+CStaticLifetimeAnchor gStatic_89ad80;
 
 // 0x89adb0 target: ??__EgFogCol@@YAXXZ
 // 0x89d720 target: ??__FgFogCol@@YAXXZ
-CRGBAEmptyDtor gFogCol(70, 70, 70, 255); // 0xc0f69c
+CRGBAGlobal gFogCol(70, 70, 70, 255); // 0xc0f69c
 
 // 0x569470
 void Func_569470(float* param_1, float* param_2, float param_3) {

@@ -1458,7 +1458,7 @@ FILE* FileOpen(const char* name, const char* mode);      // 0x5488a0
 char* LoadLine(FILE* f);                                 // 0x547000
 int FileClose(FILE* f);                                  // 0x548970
 extern int gWaterFile_cbef30;                            // 0xcbef30: 0 water.dat, 1 water1.dat
-extern void* gWaterClearRaster_cbef38;                   // 0xcbef38
+extern unsigned int gWaterClearRaster_cbef38;            // 0xcbef38 (RwRaster* of "waterclear256"; Boat.cpp declares it unsigned int)
 extern void* gWaterWakeRaster_cbef48;                    // 0xcbef48
 static void ToRenPar_725(CRenPar& p, const CWaterFileVertex& v) {
     p.z = v.z;
@@ -1643,7 +1643,7 @@ void WaterLevelInitialise() {
     SetCurrentTxd(FindTxdSlot("particle"));
     if (!g_cbef3c)
         g_cbef3c = (intptr_t)RwTextureRead("waterclear256", 0);
-    gWaterClearRaster_cbef38 = *(void**)g_cbef3c;
+    gWaterClearRaster_cbef38 = *(unsigned int*)g_cbef3c;
     if (!g_cbef44)
         g_cbef44 = (intptr_t)RwTextureRead("seabd32", 0);
     gSeabedRaster_cbef40 = *(void**)g_cbef44;

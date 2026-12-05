@@ -2541,7 +2541,7 @@ float gNitroSecondarySpeedRange = gNitroSecondaryMaxSpeed - gNitroSecondaryBaseS
 
 // 0x89a1d0 target: ??__EgStatic_89a1d0@@YAXXZ
 // 0x89d5d0 target: ??__FgStatic_89a1d0@@YAXXZ
-CStaticE_89a1d0 gStatic_89a1d0;
+CStaticLifetimeAnchor gStatic_89a1d0;
 
 // 0x89a5e0
 void InitDummyRCCarVolumeCurve() {

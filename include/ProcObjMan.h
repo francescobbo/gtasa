@@ -24,7 +24,7 @@ struct CProcObjInfo_5ba {
     unsigned char field_34;                                                                            // +0x34
     char pad_35[3];
     float field_38;      // +0x38
-    CList_4b0300 m_list; // +0x3c
+    CList m_list; // +0x3c
 };
 typedef char CProcObjInfo_5ba_size_check[sizeof(CProcObjInfo_5ba) == 0x48 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -42,12 +42,13 @@ struct CProcObjMan_5bb {
     void Func_5bb340();                   // 0x5bb340 (frees every placed object and clears the free list)
     void Func_5ba320();                   // 0x5ba320 (called each frame on the manager at 0xc44d20)
     void Func_5ba350();                   // 0x5ba350 (appends the types from data\procobj.dat, no reset)
+    void Func_5ba340(CListLink* node); // 0x5ba340 (freeNodes.AddToFront(node))
     char Func_5bb3e0(CPlantLocTri* r); // 0x5bb3e0 (sum of Func_5bab40 over the types of the record's surface)
     void Func_5bb430(CPlantLocTri* r); // 0x5bb430 (removes the record's placed objects)
     int field_0;                          // +0x0
     int numInfos;                         // +0x4
     CProcObjInfo_5ba infos[0x80];         // +0x8
     CProcObjNode_5ba nodes[0x200];        // +0x2408
-    CList_4b0300 freeNodes;               // +0x4c08
+    CList freeNodes;               // +0x4c08
 };
 extern CProcObjMan_5bb g_c44d20; // 0xc44d20

@@ -371,7 +371,6 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     if (!this->Func_719630())
         return false;
     int slot = this->m_vehicleSpecialColIndex;
-    float* hyd = (float*)&gColModel[slot];
     short* psVar2 = *(short**)((char*)gHydraulicsCol_6ce + slot * 0x30);
     if (a0 < 0.0f) {
         bool skip = pad == 0;
@@ -492,9 +491,9 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         }
     }
     if (*(float*)(colModel + 0x14) < pHi)
-        hyd[5] = pHi;
+        gColModel[slot].m_vecMax.z = pHi; // hyd[5] of the old view: +0x14
     if (pLo < *(float*)(colModel + 8))
-        hyd[2] = pLo;
+        gColModel[slot].m_vecMin.z = pLo; // hyd[2] of the old view: +0x8
     mat->Func_5b1130();
     return true;
 }

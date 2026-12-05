@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include "AnimManager.h"
 #include "PedAttractor.h"
+#include "ScriptedBrainEntry.h"
 #include "Fire.h"
 #include "Ped.h"
 #include "Camera.h"
@@ -123,14 +124,7 @@ bool CTaskSimpleWaitUntilAreaCodesMatch::MakeAbortable(void* p0, int a1, void* p
 
 // the ped's scripted brain task in the 48 x 0x10 table at 0xca6108 ({ped (referenced), .., task}):
 // replaces (deletes) the old one or takes a free entry; none free: the task is deleted, 0
-struct CBrainEntry_657 {
-    CBrainEntry_657();  // 0x650e00 clears the ped and the task
-    ~CBrainEntry_657(); // 0x650e10 empty
-    CEntity* ped;
-    int pad[2];
-    CTask* task;
-};
-extern CBrainEntry_657 gScriptedBrains_ca6108[48]; // 0xca6108
+// (CScriptedBrainEntry and its table are in ScriptedBrainEntry.h)
 // 0x657c60
 int SetScriptedBrainTask(char* ped, void* t) {
     CTask* task = (CTask*)t;
@@ -151,7 +145,7 @@ int SetScriptedBrainTask(char* ped, void* t) {
             delete task;
         return 0;
     }
-    CBrainEntry_657* b = &gScriptedBrains_ca6108[freeSlot];
+    CScriptedBrainEntry* b = &gScriptedBrains_ca6108[freeSlot];
     b->ped = (CEntity*)ped;
     ((CEntity*)ped)->RegisterReference(&b->ped);
     if (b->task)
@@ -218,9 +212,6 @@ bool CTaskSimpleStandUp::ProcessPed(void* p0) {
 }
 
 // ---- 0x65b640 CTaskComplexUseAttractor::CreateFirstSubTask (the class is in TaskComplexUseAttractor.cpp)
-struct CPedAttractorV_65b {
-    virtual int GetType();
-};
 CAttrMgr* GetPedAttractorManager(); // 0x608cd0
 void Func_657da0(void* ped);                            // 0x657da0
 int RandomRange(int lo, int hi);                        // 0x407320 random int in [lo, hi)
@@ -253,7 +244,7 @@ void* CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask(void* ped) {
 void* CTaskComplexUseAttractor::CreateFirstSubTask(void* ped) {
     g_c97e88.Add(3, (CPed*)ped);
     void* t = 0;
-    CPedAttractorV_65b* a = (CPedAttractorV_65b*)field_c;
+    CPedAttractor* a = (CPedAttractor*)field_c;
     switch (a->GetType()) {
         case 0: {
             t = new CTaskSimpleUseAtm();
@@ -262,7 +253,7 @@ void* CTaskComplexUseAttractor::CreateFirstSubTask(void* ped) {
         case 1:
         case 9: {
             int time = RandomRange(0, 100) > 0x28 ? 9999999 : RandomRange(15000, 60000);
-            t = new CTaskComplexSitDownThenIdleThenStandUp(time, ((CPedAttractorV_65b*)field_c)->GetType() == 9, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
+            t = new CTaskComplexSitDownThenIdleThenStandUp(time, ((CPedAttractor*)field_c)->GetType() == 9, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
             break;
         }
         case 2: {
@@ -390,16 +381,16 @@ extern float g_94759c;            // 0x94759c
 float g_ca6408 = g_94759c * 10.0; // 0xca6408
 
 // 0x650e00
-CBrainEntry_657::CBrainEntry_657() {
+CScriptedBrainEntry::CScriptedBrainEntry() {
     ped = 0;
     task = 0;
 }
 // 0x89bfc0 target: ??__EgScriptedBrains_ca6108@@YAXXZ
 // 0x89dd50 target: ??__FgScriptedBrains_ca6108@@YAXXZ
-CBrainEntry_657 gScriptedBrains_ca6108[48]; // 0xca6108
+CScriptedBrainEntry gScriptedBrains_ca6108[48]; // 0xca6108
 
 // 0x650e10
-CBrainEntry_657::~CBrainEntry_657() {}
+CScriptedBrainEntry::~CScriptedBrainEntry() {}
 
 // ---- bulk pass (agent 9): the rest of the row, written onto the real classes
 
@@ -681,21 +672,21 @@ CTaskComplexUseSequence::CTaskComplexUseSequence(int seq) {
     field_10 = 0;
     field_14 = -1;
     field_18 = 0;
-    ((CTaskComplexSequence*)&gSequences)[seq].field_3c++;
+    gSequences[seq].field_3c++;
 }
 
 // 0x657990
 void* CTaskComplexUseSequence::CreateNextSubTask(void* p) {
     if (field_c == -1)
         return 0;
-    return ((CTaskComplexSequence*)&gSequences)[field_c].Func_654fe0(p, &field_10, &field_18);
+    return gSequences[field_c].Func_654fe0(p, &field_10, &field_18);
 }
 
 // 0x6579d0
 void* CTaskComplexUseSequence::CreateFirstSubTask(void* p) {
     if (field_c == -1)
         return 0;
-    CTask* s = ((CTaskComplexSequence*)&gSequences)[field_c].tasks[field_10];
+    CTask* s = gSequences[field_c].tasks[field_10];
     CTask* t = s ? s->Clone() : 0;
     if (field_14 != -1 && t && t->GetTaskType() == 0x113) {
         ((CTaskComplexUseSequence*)t)->field_10 = field_14;
@@ -1704,7 +1695,7 @@ void* CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(void* ped)
 // 0x65ca60
 CTaskComplexUseSequence::~CTaskComplexUseSequence() {
     if (field_c != -1) {
-        CTaskComplexSequence* s = &((CTaskComplexSequence*)&gSequences)[field_c];
+        CTaskComplexSequence* s = &gSequences[field_c];
         if (--s->field_3c == 0 && s->field_38) {
             s->field_38 = 0;
             s->Func_654f90();
@@ -1717,7 +1708,7 @@ bool CTaskComplexUseSequence::MakeAbortable(void* p, int b, void* e) {
     CEvent* ev = (CEvent*)e;
     bool r = m_pSubTask->MakeAbortable(p, b, e);
     if (r && ev && ev->GetEventType() == 9 && *((char*)ev + 0x40) && *((char*)ev + 0xc)) {
-        CTaskComplexSequence* s = &((CTaskComplexSequence*)&gSequences)[field_c];
+        CTaskComplexSequence* s = &gSequences[field_c];
         if (--s->field_3c == 0 && s->field_38) {
             s->field_38 = 0;
             s->Func_654f90();

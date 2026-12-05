@@ -7,6 +7,8 @@
 #include <dsound.h>
 #include <d3d9.h>
 #include "Pool.h"
+#include "IntStack16.h"
+#include "Record16Table.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -105,14 +107,8 @@ void* MallocAligned_778820(int size, int align, int unused) {
 // 0x778850
 void FreeAligned_778850(void* p) { free(((void**)p)[-1]); }
 
-struct CStack_778890 {
-    int items[16]; // +0x0
-    int count;     // +0x40
-    void Push_778890(int* val);
-};
-
 // 0x778890
-void CStack_778890::Push_778890(int* val) {
+void CIntStack16::Push_778890(int* val) {
     items[count] = *val;
     count++;
 }
@@ -346,13 +342,8 @@ int Func_778ed0(char* name, char* value) {
     return -1;
 }
 
-// Owner unknown: a table of 16-byte records at this; clears the fields of record idx (+0 dword, +4 word, +6 byte).
-struct CRecord16Table_778dd0 {
-    void Clear_778dd0(int idx); // 0x778dd0
-};
-
 // 0x778dd0
-void CRecord16Table_778dd0::Clear_778dd0(int idx) {
+void CRecord16Table::Clear_778dd0(int idx) {
     char* p = (char*)this + idx * 16;
     *(int*)p = 0;
     *(short*)(p + 4) = 0;

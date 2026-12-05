@@ -178,7 +178,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
                         *((unsigned char*)walk + 0x5c) |= 2;
                     if (tx)
                         ((CTaskSimpleGoToPoint*)tx)->field_18 = (float)(dist + 0.1);
-                    ((CTask*)ty)->Func_4c5720((float)(dist + 0.1));
+                    ((CTaskComplexSeekEntityStandard*)ty)->Func_4c5720((float)(dist + 0.1));
                     if (dist < 8.0f)
                         ((CTaskComplexGangFollower*)follow)->field_20 = dl;
                     goto done;
@@ -1720,7 +1720,7 @@ static void KeepToLeader_4c7(char* me, CTask* follow, CTask* walk, CTask* t384, 
         *((unsigned char*)walk + 0x5c) |= 2;
     else if (t384)
         ((CTaskSimpleGoToPoint*)t384)->field_18 = (float)(dist + 0.1);
-    t38b->Func_4c5720((float)(dist + 0.1));
+    ((CTaskComplexSeekEntityStandard*)t38b)->Func_4c5720((float)(dist + 0.1));
     if (dist < 8.0f)
         ((CTaskComplexGangFollower*)follow)->field_20 = d;
 }

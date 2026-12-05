@@ -269,7 +269,7 @@ void InitClothes() {
         }
         gClothesSlots_c4a2d0[i] = -1;
         if (m != 10)
-            gClothesModels_c4a2a8[m] = -1;
+            gClothesModels_c4a2a8.field_0[m] = -1;
     }
     gNumClothesRules = 0;
     gPlayerImg = AddImageToList("MODELS\\PLAYER.IMG", false);
@@ -301,8 +301,8 @@ void Func_5bc020() {
 // 0x5bc0b0
 int Func_5bc0b0() {
     int t = Func_5bbe40();
-    char* r;
-    if (t == 0x36 || !(r = *(char**)((*(char**)&gAnimAssocGroups) + t * 0x14)) || !r[0x10])
+    CAnimBlock* r;
+    if (t == 0x36 || !(r = gAnimAssocGroups[t].block) || !r->isLoaded)
         t = 0x36;
     return t;
 }
@@ -344,15 +344,6 @@ void Func_5bc170(char* ped, int model) {
 
 void* Func_4e0b10(void* clump);                                  // 0x4e0b10 unlinks the clump's animation associations
 void RpAnimBlendClumpGiveAssociations(void* clump, void* assoc); // 0x4e0e10 links them back
-struct CTaskAbort_5bc {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual bool MakeAbortable(char* ped, int priority, void* event);
-}; // slot 6
 void WorldRemove(void* e);              // 0x57c480
 // rebuilds the player ped's clump from its clothes description (with the current fat / muscle stats
 // unless keepFatMuscle), keeping its animations; the description is saved at 0xc4a2a8
@@ -360,7 +351,7 @@ void WorldRemove(void* e);              // 0x57c480
 void Func_5bc1d0(int pedArg, char keepFatMuscle) {
     CEntity* ped = (CEntity*)(char*)pedArg;
     void* assoc = Func_4e0b10(ped->m_rwObject);
-    CTaskAbort_5bc* t = (CTaskAbort_5bc*)((CTaskManager*)((char*)((CPed*)ped)->m_intelligence + 4))->GetTaskSecondary(5);
+    CTask* t = ((CTaskManager*)((char*)((CPed*)ped)->m_intelligence + 4))->GetTaskSecondary(5); // MakeAbortable is CTask's slot 6
     if (t)
         t->MakeAbortable((char*)ped, 2, 0);
     ((CEntity*)ped)->DeleteRwObject();
@@ -373,10 +364,10 @@ void Func_5bc1d0(int pedArg, char keepFatMuscle) {
         f = GetStatValue(23);
         ((*(CClothes**)&pd->m_pPedClothesDesc))->field_74 = f;
     }
-    Func_5bc0e0(((CEntity*)ped)->m_modelIndex, (*(CClothes**)&(((CPed*)ped)->m_playerData)->m_pPedClothesDesc), &(*(CClothes*)&gClothesModels_c4a2a8), 0);
+    Func_5bc0e0(((CEntity*)ped)->m_modelIndex, (*(CClothes**)&(((CPed*)ped)->m_playerData)->m_pPedClothesDesc), &gClothesModels_c4a2a8, 0);
     ((CPed*)ped)->ReloadModel();
     RpAnimBlendClumpGiveAssociations(ped->m_rwObject, assoc);
-    memcpy(&(*(CClothes*)&gClothesModels_c4a2a8), (*(CClothes**)&(((CPed*)ped)->m_playerData)->m_pPedClothesDesc), 0x78);
+    memcpy(&gClothesModels_c4a2a8,(*(CClothes**)&(((CPed*)ped)->m_playerData)->m_pPedClothesDesc), 0x78);
 }
 
 // rebuilds the player when the description's fat or muscle differ from the stats
@@ -403,9 +394,9 @@ void Func_5bc350(float a0) {
     Func_5bc1d0((intptr_t)gPlayerInfos[0].m_ped, 0);
 }
 
-extern unsigned char g_8a2618[]; // 0x8a2618
-extern unsigned char g_8a2670[]; // 0x8a2670
-extern unsigned char g_8a2634[]; // 0x8a2634
+extern char g_8a2618[]; // 0x8a2618 (a string)
+extern char g_8a2670[]; // 0x8a2670 (a string)
+extern char g_8a2634[]; // 0x8a2634 (a string)
 extern unsigned char g_8b1f6c[]; // 0x8b1f6c
 extern unsigned char g_8b1f4c[]; // 0x8b1f4c
 extern unsigned char g_8a5f58[]; // 0x8a5f58
@@ -427,10 +418,10 @@ void Func_5bc380(const char* a, const char* b, const char* part) {
     if (!strcmp(b, "-"))
         b = 0;
     char* rec = *(char**)((char*)gPlayerInfos[0].m_ped->m_playerData + 4);
-    if (!strcmp(part, (const char*)g_8a2618)) SetHashPair_5bc380(rec, 0x28, 0x0, a, b);
-    if (!strcmp(part, (const char*)g_8a2670)) SetHashPair_5bc380(rec, 0x30, 0xc, a, b);
+    if (!strcmp(part, g_8a2618)) SetHashPair_5bc380(rec, 0x28, 0x0, a, b);
+    if (!strcmp(part, g_8a2670)) SetHashPair_5bc380(rec, 0x30, 0xc, a, b);
     if (!strcmp(part, (const char*)g_8b1f6c)) SetHashPair_5bc380(rec, 0x34, 0x10, a, b);
-    if (!strcmp(part, (const char*)g_8a2634)) SetHashPair_5bc380(rec, 0x2c, 0x4, a, b);
+    if (!strcmp(part, g_8a2634)) SetHashPair_5bc380(rec, 0x2c, 0x4, a, b);
     if (!strcmp(part, "necklace")) SetHashPair_5bc380(rec, 0x5c, 0x14, a, b);
     if (!strcmp(part, "watch")) SetHashPair_5bc380(rec, 0x60, 0x18, a, b);
     if (!strcmp(part, "glasses")) SetHashPair_5bc380(rec, 0x64, 0x1c, a, b);

@@ -1,5 +1,7 @@
 #include "Placeable.h"
 #include "Pad.h"
+#include "GangInfo.h"
+#include "TagManager.h"
 #include "DataGlobals.h"
 #include "Vector.h"
 #include <windows.h>
@@ -1590,19 +1592,17 @@ bool Func_5ef610() {
     return true;
 }
 
-extern char g_c960e8[10][0x10]; // 0xc960e8
-
 // 0x5ef6d0
 bool Func_5ef6d0() {
     for (int i = 0; i < 10; i++)
-        Func_5eccb0(g_c960e8[i], 0x10);
+        Func_5eccb0(&gGangs[i], 0x10);
     return true;
 }
 
 // 0x5ef700
 bool Func_5ef700() {
     for (int i = 0; i < 10; i++)
-        Func_5ecd30(g_c960e8[i], 0x10);
+        Func_5ecd30(&gGangs[i], 0x10);
     return true;
 }
 
@@ -1690,13 +1690,11 @@ bool Func_5ef990() {
     return true;
 }
 
-extern char g_b120d8[][8];       // 0xb120d8 (byte +4 saved)
-
 // 0x5ef9e0
 bool Func_5ef9e0() {
     Func_5eccb0(&gPreRenderCount, 4);
     for (unsigned i = 0; i < gPreRenderCount; i++)
-        Func_5eccb0(&g_b120d8[i][4], 1);
+        Func_5eccb0(&gTagDesc[i].Alpha, 1);
     return true;
 }
 
@@ -1704,7 +1702,7 @@ bool Func_5ef9e0() {
 bool Func_5efa20() {
     Func_5eccb0(&gPreRenderCount, 4); // sic: written, not read
     for (unsigned i = 0; i < gPreRenderCount; i++)
-        Func_5ecd30(&g_b120d8[i][4], 1);
+        Func_5ecd30(&gTagDesc[i].Alpha, 1);
     return true;
 }
 
@@ -2059,7 +2057,7 @@ bool Func_5f0880() {
 
 extern char gScriptSpace[];                                            // 0xac12d0
 extern int g_abf01c, g_abf018;                                         // 0xabf01c 0xabf018
-extern int gScrJ_abc3a0[25][3];                                        // 0xabc3a0 building swaps: building, model, old model
+extern unsigned int gScrJ_abc3a0[25][3];                                // 0xabc3a0 building swaps: building, model, old model
 extern CEntity* gObjects[20];                                          // 0xabc350 invisible entities
 extern int gListB_abc260[0x14];                                        // 0xabc260
 extern char g_abbe2b, g_abbe26;                                        // 0xabbe2b 0xabbe26

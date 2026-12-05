@@ -713,7 +713,7 @@ void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, 
     v[3].pos.z = z3;
     v[3].u = 0.0f;
     v[3].v = 0.0f;
-    short* i = &((short*)gTempIndices)[gNumTempIndices];
+    unsigned short* i = &gTempIndices[gNumTempIndices];
     i[0] = n;
     i[1] = n + 2;
     i[2] = n + 1;
@@ -771,8 +771,8 @@ void RenderBirds() {
             continue;
         for (int k = 0; k < 30; k++) {
             short v = (short)gBirdIndices_94bf70[k] + (short)gNumTempVerts;
-            ((short*)gTempIndices)[gNumTempIndices + k] = v;
-            ((short*)gTempIndices)[gNumTempIndices + 30 + k] = v + 8;
+            gTempIndices[gNumTempIndices + k] = v;
+            gTempIndices[gNumTempIndices + 30 + k] = v + 8;
         }
         float step = (float)(6.28 / (float)period);
         float w1 = -sinf((float)((period / 6 + toff + gTimeMs) % period) * step);
@@ -1321,7 +1321,7 @@ void RenderCloudBottoms() {
             float w = (float)(gCloudTable_94c2c0[(i + 2) % 80] * 100.0 + 60.0);
             float h = (float)(gCloudTable_94c2c0[(i + 3) % 80] * 100.0 + 60.0);
             int n = gNumTempVerts;
-            short* ix = &((short*)gTempIndices)[gNumTempIndices];
+            unsigned short* ix = &gTempIndices[gNumTempIndices];
             ix[0] = (short)(n + 2);
             ix[1] = (short)(n + 1);
             ix[2] = (short)n;
@@ -1556,7 +1556,7 @@ void RenderLowFog() {
         return;
     CVector up, right;
     gCamera.GetUp(&up);
-    ((CCam*)&gCamera)->GetRight(&right);
+    right = gCamera.GetRight();
     SaveRenderStates();
     SetRenderStates();
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
@@ -3470,8 +3470,8 @@ tUserList gScriptedUserLists[64]; // 0xcc60d8
 // the object is not identifiable: its dtor is empty
 // 0x89ca50 target: ??__EgStatic_89ca50@@YAXXZ
 // 0x89df80 target: ??__FgStatic_89ca50@@YAXXZ
-CStaticE_89ca50 gStatic_89ca50;
+CStaticLifetimeAnchor gStatic_89ca50;
 // the object is not identifiable: its dtor is empty
 // 0x89ca60 target: ??__EgStatic_89ca60@@YAXXZ
 // 0x89df90 target: ??__FgStatic_89ca60@@YAXXZ
-CStaticE_89ca60 gStatic_89ca60;
+CStaticLifetimeAnchor gStatic_89ca60;

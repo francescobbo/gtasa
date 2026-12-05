@@ -902,13 +902,13 @@ int CHandlingMgr::Func_6f8470(const char* word, const char* names, int len, int 
     return count;
 }
 
-extern char gVehicleNames[210][0xe]; // 0x94a7d0: handling ids ("LANDSTAL", ...)
+extern char gVehicleNames[]; // 0x94a7d0: 210 handling ids of 0xe chars ("LANDSTAL", ...)
 // index of the handling name (210 if not found)
 // 0x6f8500
 short CHandlingMgr::GetHandlingId(const char* name) {
     int i;
     for (i = 0; i < 210; i++)
-        if (!strncmp(name, gVehicleNames[i], 0xe))
+        if (!strncmp(name, gVehicleNames + i * 0xe, 0xe))
             break;
     return (short)i;
 }

@@ -10,7 +10,6 @@
 #include "RealTimeShadowManager.h"
 #include "App.h"
 #include "Text.h"
-#include "Menu.h"
 #include "Pad.h"
 #include "AudioEngine.h"
 #include "TaskManager.h"
@@ -2353,9 +2352,9 @@ void CPad::UpdateMouse() {
         return;
     int sx = 1, sy = 1;
     if (!g_c33994) {
-        if (gMouseInvert[1])
+        if (gMouseSettings.invert[1])
             sy = -1;
-        if (gMouseInvert[0])
+        if (gMouseSettings.invert[0])
             sx = -1;
     }
     gMouseNew.x = (float)(st.lX * sx);
@@ -3411,11 +3410,11 @@ float g_c007e0 = g_940024 * 10.0; // 0xc007e0
 // the object is not identifiable: its dtor is empty
 // 0x89abe0 target: ??__EgStatic_89abe0@@YAXXZ
 // 0x89d6b0 target: ??__FgStatic_89abe0@@YAXXZ
-CStaticE_89abe0 gStatic_89abe0;
+CStaticLifetimeAnchor gStatic_89abe0;
 // the object is not identifiable: its dtor is empty
 // 0x89abf0 target: ??__EgStatic_89abf0@@YAXXZ
 // 0x89d6c0 target: ??__FgStatic_89abf0@@YAXXZ
-CStaticE_89abf0 gStatic_89abf0;
+CStaticLifetimeAnchor gStatic_89abf0;
 // 0x89ab30 target: ??__Eg_bff250@@YAXXZ
 // 0x89d680 target: ??__Fg_bff250@@YAXXZ
 CFireMgr g_bff250; // 0xbff250
@@ -3884,8 +3883,8 @@ extern char gDraft_c33998;            // 0xc33998
 extern std::vector<CTask*> g_c9671c; // 0xc9671c (the attractor code's task list, unit_606350.cpp)
 extern int gDraft_c97e80;             // 0xc97e80
 extern int gDraft_ca3db4;             // 0xca3db4
-extern int gDraft_ca5088;             // 0xca5088
-extern int gDraft_ca5094;             // 0xca5094
+extern void* gDraft_ca5088;           // 0xca5088
+extern void* gDraft_ca5094;           // 0xca5094
 extern char gDraft_cb92e8;            // 0xcb92e8
 extern float gDraft_ccef24;           // 0xccef24
 extern char gDraft_ce9504;            // 0xce9504

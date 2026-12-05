@@ -1,5 +1,6 @@
 #include "Common.h"
 #include "Pad.h"
+#include "MouseState.h"
 #include "VehPool.h"
 #include "StreamingInfo_407.h"
 #include "PedPool.h"
@@ -1022,7 +1023,6 @@ extern float g_c007c4_45f;          // 0xc007c4
 extern float g_c007c8_45f;          // 0xc007c8
 extern float g_c007c4_45f;        // 0xc007c4
 extern float g_c007c8_45f;        // 0xc007c8
-extern char g_c007b8_45f;           // 0xc007b8
 extern char g_c007b9_45f;           // 0xc007b9
 extern int g_9f7054_45f[];          // 0x9f7054
 extern char g_9f74b7_45f;           // 0x9f74b7
@@ -1603,7 +1603,7 @@ void Func_461ff0() {
                 g_9f74a8_45f += dx;
                 g_9f749c_462--;
                 CPad::GetPad(0);
-                if (g_c007b8_45f != 0 && (CPad::GetPad(0), g_c007b9_45f != 0)) {
+                if (gMouseCur.lmb != 0 && (CPad::GetPad(0), g_c007b9_45f != 0)) {
                     g_9f74a0_45f += dy * 2.0f;
                     if (g_9f74a0_45f >= 15.0f)
                         g_9f74a0_45f = 15.0f;

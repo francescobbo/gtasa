@@ -68,8 +68,7 @@ extern double g_8ade08; // 0x8ade08
 extern double g_8ae520; // 0x8ae520
 extern double g_8ae548; // 0x8ae548
 extern double g_8afc00; // 0x8afc00
-extern float g_93ec88; // 0x93ec88
-extern float g_94d078; // 0x94d078
+extern float g_94d078[5][6]; // 0x94d078 (five light shapes, three 2d corners each; Glass.cpp gLightShapes_94d078)
 // .rdata operands of the vehicle code (Vehicle.cpp)
 extern double g_8a1bd0; // 0x8a1bd0
 extern double g_8a1cf0; // 0x8a1cf0

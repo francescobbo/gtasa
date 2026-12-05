@@ -31,8 +31,8 @@ void Func_4f1eb0() {
     g_bf135c = gTimeMs + g_938388;
     g_bf1358 = 0;
     unsigned short one = 1;
-    gScannerSlotStateWords[0] = gScannerSlotStateWords[1] = one | (one << 16);
-    *(unsigned short*)&gScannerSlotStateWords[2] = one;
+    gScannerSlotStateWords.words[0] = gScannerSlotStateWords.words[1] = one | (one << 16);
+    gScannerSlotStateWords.state[4] = one;
     g_bf1354 = 0;
     gScannerCurrentReport = 0;
     g_bf1308 = 0;
@@ -54,7 +54,7 @@ void Func_4f1f50() {
     bool done = true;
     if (!gScannerCurrentReport)
         return;
-    short* state = (short*)&gScannerSlotStateWords[0];
+    short* state = gScannerSlotStateWords.state;
     for (int i = 0; i < 5; i++) {
         short* r = (short*)gScannerCurrentReport + i * 2;
         if (state[i] == 0) {
@@ -97,7 +97,7 @@ void CAEPoliceScannerAudioEntity::Reset() {
 void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
     CAESound s;
     CVector origin = {0.0f, 1.0f, 0.0f};
-    short* state = (short*)&gScannerSlotStateWords[0];
+    short* state = gScannerSlotStateWords.state;
     short i;
     for (i = 0; i < 5; i++)
         if (state[i] == 5)
@@ -108,7 +108,7 @@ void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
         if (state[i] != 3)
             continue;
         float vol = (float)gFrontendVolumes[0xa4] + g_bf1304;
-        s.Initialise(i + 0x21, ((short*)gScannerCurrentReport)[i * 2 + 1], this, origin, vol, 1.0f, 1.0f, 1.0f, false, 0,
+        s.Initialise(i + 0x21, gScannerCurrentReport[i * 2 + 1], this, origin, vol, 1.0f, 1.0f, 1.0f, false, 0,
                      0.0f, 0);
         s.m_Event = 0xa4;
         (&s)->m_ClientVariable = (float)i;
@@ -171,7 +171,7 @@ void PopulateScannerDialogueLists(int* a, int* b) {
 // the states of the current list's sounds: 1 none, 0 to load
 // 0x4f1e40
 void PrepSlots() {
-    short* state = (short*)&gScannerSlotStateWords[0];
+    short* state = gScannerSlotStateWords.state;
     short* r = (short*)gScannerCurrentReport;
     if (!r)
         return;
@@ -218,7 +218,7 @@ void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) 
         return;
     PopulateScannerDialogueLists((int*)a, (int*)b);
     g_bf1310 = 0;
-    gScannerCurrentReport = (short*)&gScannerReports.Pairs[5];
+    gScannerCurrentReport = gScannerReports.IDs + 10; // the same bytes as &Pairs[5]
     g_bf1354 = this;
     PrepSlotsThiscall(this); // the original's call: this in ecx
     g_bf1358 = 2;

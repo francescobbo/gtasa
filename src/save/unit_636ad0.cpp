@@ -13,6 +13,7 @@
 #include "Placeable.h"
 #include <new>
 #include "DataGlobalsC.h"
+#include "GameTimeStamp.h"
 void SetMainWindowText(int); // 0x779190
 void Func_779920(int);       // 0x779920
 void ShowMouseCursor(BOOL);  // 0x7793d0
@@ -21,17 +22,6 @@ void ShowMouseCursor(BOOL);  // 0x7793d0
 extern char gSaveFilePrefix[]; // 0xca3c98: "<user files dir>\\GTASAsf" (save files GTASAsf<n>.b)
 
 extern char gSaveSlotDates[8][0x46]; // 0xca2ed0
-// name inferred: six ints compared for equality by 0x636bd0 in the save-file unit (a date/time record); no caller
-class CGameTimeStamp {
-public:
-    bool Func_636bd0(CGameTimeStamp* p0);
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    int field_8;  // +0x8
-    int field_c;  // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-};
 
 // 0x636ae0
 char* SaveSlotDate_636ae0(int slot) { return gSaveSlotDates[slot]; }

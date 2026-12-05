@@ -54,13 +54,9 @@ public:
     void CalculateLeanMatrix();                                                                                // 0x6e5920  (from unit_6eb39e.cpp); name: gta-reversed
     void RenderWithDirt();                                                                                     // 0x70ad10  (from unit_6eb39e.cpp)
     void RenderLights(int mode, CMatrix* matrix, char mask);                                                   // 0x71b1b0  (from unit_6eb39e.cpp)
-    void ProcessDelayedExplosion();                                                                            // 0x70b320  (from unit_6e3ee0.cpp); CVehicle member: bomb timer +0x4de counts down, 0 -> BlowUpCar (slot 41); name: gta-reversed
     void PlaceOnRoadProperly();                                                                                // 0x6edb00  (from unit_427520.cpp); name: gta-reversed (behaviour: ground-test both ends, pitch onto them; sits between BurstTyre and GetCorrectedWorldDoorPosition there as here)
     CVector GetCorrectedWorldDoorPosition(CVector offset, CVector seat);                                       // 0x6ede90  (from unit_6749a5.cpp); name: gta-reversed
-    char* GetColModel();                                                                                       // 0x545010 bounding box min +0, max +0xc  (from unit_6eb39e.cpp)
     void ReduceHornCounter();                                                                                  // 0x6e4720  (from unit_6ee540.cpp); name: gta-reversed (same body: +0x514 horn counter, -1 if non-zero)
-    void RemoveUpgrade(int a0);                                                                                // 0x70d7d0  (from unit_6cfae0.cpp); CVehicle::RemoveUpgrade(int upgradeId) in gta-reversed (RpClumpForAllAtomics with a callback), same as CVehicle::RemoveUpgradesAtSlot_70d7d0
-    void ProcessSirenAndHorn(bool a0);                                                                         // 0x71ab90 (tested as a byte)  (from unit_6cfae0.cpp); name: gta-reversed CVehicle::ProcessSirenAndHorn(bool updateHornCounter) (same body: siren models, 5-entry horn history, +0x514 horn counter)
     struct RwFrame* m_aBikeNodes[10];                                                                          // +0x5a0 gta-reversed (eBikeNodes: 1 chassis, 2 front forks, 3 rear forks, 4 front wheel,
                                                                                                                // 5 rear wheel, 6 mudguard, 7 handlebars, 8 / 9 misc)
     unsigned char m_bLeanMatrixCalculated;                                                                     // +0x5c8 gta-reversed

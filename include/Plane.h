@@ -15,7 +15,6 @@ public:
     bool BurstTyre(int a0, int a1);
     void SetupDamageAfterLoad();
     virtual void BlowUpCar(int param_2, int); // 0x701bb0 (slot 41)
-    void Func_70ad10();                 // 0x70ad10
     virtual void ProcessControlInputs(int a0);                                  // 0x6ffb80 (slot 24)
     virtual void Vfunc68();                                                     // 0x700590 (slot 68)
     virtual void VehicleDamage(float impulse, unsigned short piece, CEntity* damager, CVector* position, CVector* normal, int weapon); // 0x701310 (slot 56)

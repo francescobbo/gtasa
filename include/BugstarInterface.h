@@ -7,10 +7,10 @@
 class CBugstarNetwork { // vtable 0x8b1c38; slot names from the Winsock calls in CNetworkPC's overrides
 public:
     virtual ~CBugstarNetwork() {}                                    // slot 0: scalar deleting dtor 0x5b3620
-    virtual int Connect(int port, const char* ip) = 0;               // opens a connection: the socket, 0 on failure (0x5154d0)
+    virtual int Connect(int port, const char* ip) = 0;               // opens a connection: the socket, 0 on failure (called by CBugstarInterface::Func_5154d0)
     virtual int Disconnect(int socket) = 0;                          // closes it
-    virtual int Send(int socket, const void* data, int n) = 0;       // sends (CNetworkPC 0x5b37a0, ret 0xc)
-    virtual int Receive(int socket, void* data, int n) = 0;          // receives (CNetworkPC 0x5b37d0, ret 0xc)
+    virtual int Send(int socket, const void* data, int n) = 0;       // sends (implemented by CNetworkPC, ret 0xc)
+    virtual int Receive(int socket, void* data, int n) = 0;          // receives (implemented by CNetworkPC, ret 0xc)
 };
 
 class CBugstarInterface { // vtable 0x8ad848

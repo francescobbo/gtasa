@@ -74,8 +74,8 @@ void ShutdownEntryExitsLevel_443870() {
                 char* entry = (char*)pool[0] + off;
                 if (entry != 0) {
                     *(unsigned short*)(entry + 0x30) |= 0x4000;
-                    if ((*(unsigned short*)(entry + 0x30) & 0x8000) != 0 && *(signed char*)(i + ((int*)gEntryExits)[1]) >= 0) {
-                        char* item = (char*)((int*)gEntryExits)[0] + off;
+                    if ((*(unsigned short*)(entry + 0x30) & 0x8000) != 0 && *(signed char*)&gEntryExits->flags[i] >= 0) {
+                        char* item = (char*)gEntryExits->objects + off;
                         gEntryExitTree->DeleteItem(item);
                         int* p = ((int*)gEntryExits);
                         int idx = (item - (char*)p[0]) / 0x3c;

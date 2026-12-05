@@ -12,6 +12,6 @@ struct FurnitureGroup_c {
     unsigned int GetFurniture(int sub, unsigned int model, unsigned int flag); // 0x5a65c0 the subgroup's furniture (0x5a6340 on the record whose +8 is sub)
     unsigned int GetRandomId(int sub, unsigned int flag);                    // 0x5a6600 the subgroup's random model (0x5a6440)
     void Exit();                                                      // 0x5a6530 clears the group's lists
-    CList_4b0300 m_list;                                                                                           // +0x0
+    CList m_list;                                                                                           // +0x0
 };
 typedef char FurnitureGroup_c_size_check[sizeof(FurnitureGroup_c) == 0xc || sizeof(void*) != 4 ? 1 : -1];

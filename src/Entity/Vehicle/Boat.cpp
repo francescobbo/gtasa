@@ -7,6 +7,7 @@
 #include "Boat.h"
 #include "Darkel.h"
 #include "DraftArg.h"
+#include "RwGlobals.h"
 #include "Pool.h"
 #include <math.h>
 #include "Pad.h"
@@ -96,7 +97,7 @@ static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_mat
 
 // Draft (haiku workflow): not matched yet.
 long double Func_854b20();                                    // 0x854b20
-void DraftVirtCall(unsigned int obj, int off, ...);           // draft: indirect call of vtable slot at obj+off
+void DraftVirtCall(const void* obj, int off, ...);           // draft: indirect call of vtable slot at obj+off
 void __fastcall Fn_5b11d0(void* matrix, int, void* rwMatrix); // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
 void __fastcall Fn_70ad10(void* self, int);                   // 0x70ad10 (called directly on the vehicle)
 int Fn_823c60(...);                                           // 0x00823c60
@@ -108,7 +109,7 @@ extern float gD_008a301c;                                     // 0x008a301c
 extern float gD_008a35e4;                                     // 0x008a35e4
 extern float gD_008a4078;                                     // 0x008a4078
 extern unsigned int gD_008ae8f8;                              // 0x008ae8f8
-extern float gD_008bb810;                              // 0x008bb810
+extern float gD_008bb810;                              // 0x008bb810 (1.15f)
 extern unsigned int gD_008bcbbc;                              // 0x008bcbbc
 extern unsigned int gD_008bcbc0;                              // 0x008bcbc0
 extern unsigned int gD_008bcbc4;                              // 0x008bcbc4
@@ -191,7 +192,6 @@ extern unsigned int gD_00ca8938;                              // 0x00ca8938
 extern unsigned int gD_00ca893c;                              // 0x00ca893c
 extern unsigned int gD_00ca8940;                              // 0x00ca8940
 extern unsigned int gD_00cbef38;                              // 0x00cbef38
-extern unsigned int gD_00d23664;                              // 0x00d23664
 extern double gDf_8a3248;                                     // 0x008a3248
 extern double gDf_8a1d10;                                     // 0x008a1d10
 extern double gDf_8a1e28;                                     // 0x008a1e28
@@ -419,7 +419,7 @@ void CBoat::Render()
                 break;
             case 0x1c4:
                 gD_00ca88a8 = gD_008bcc80;
-                gD_00ca88cc = *(unsigned int*)&gD_008bb810; // draft: copies the float constant's bits
+                gD_00ca88cc = *(unsigned int*)&gD_008bb810; // draft: copies the float constant's bits (the destination is a float too: retype both)
                 gD_00ca88d0 = gD_008bcc7c;
                 gD_00ca88d4 = gD_008bcc78;
                 gD_00ca88f0 = gD_008bcc80;
@@ -509,11 +509,11 @@ void CBoat::Render()
         gD_00ca88b0 = gD_00ca88d4;
         gD_00ca88f4 = gD_00ca8918;
         gD_00ca88f8 = gD_00ca891c;
-        DraftVirtCall(gD_00d23664, 0x20, 1, gD_00cbef38);
-        DraftVirtCall(gD_00d23664, 0x20, 0xc, 1);
-        DraftVirtCall(gD_00d23664, 0x20, 0xe, 0);
-        DraftVirtCall(gD_00d23664, 0x20, 10, 1);
-        DraftVirtCall(gD_00d23664, 0x20, 0xb, 2);
+        DraftVirtCall(gRwEngineInstance, 0x20, 1, gD_00cbef38);
+        DraftVirtCall(gRwEngineInstance, 0x20, 0xc, 1);
+        DraftVirtCall(gRwEngineInstance, 0x20, 0xe, 0);
+        DraftVirtCall(gRwEngineInstance, 0x20, 10, 1);
+        DraftVirtCall(gRwEngineInstance, 0x20, 0xb, 2);
         if (gD_009e0c73 == '\0') {
             Fn_5b11d0(*(void**)(param_1 + 0x14), 0, local_44);
             iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
@@ -552,9 +552,9 @@ void CBoat::Render()
                 }
             }
         }
-        DraftVirtCall(gD_00d23664, 0x20, 0xe, 1);
-        DraftVirtCall(gD_00d23664, 0x20, 10, 5);
-        DraftVirtCall(gD_00d23664, 0x20, 0xb, 6);
+        DraftVirtCall(gRwEngineInstance, 0x20, 0xe, 1);
+        DraftVirtCall(gRwEngineInstance, 0x20, 10, 5);
+        DraftVirtCall(gRwEngineInstance, 0x20, 0xb, 6);
         return;
     }
     return;
@@ -626,7 +626,7 @@ LAB_6f1c65:
         fVal = 1.0f;
     }
     if (fVal < (float)gDf_8a1df8) {
-        fVal = *(float*)&gD_008a1dc8;
+        fVal = gD_008a1dc8;
     }
     field_58c = fVal;
     float fAbs = fVal;

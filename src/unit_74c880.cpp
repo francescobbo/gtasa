@@ -439,8 +439,8 @@ void RenderScreenEffects() {
         FontSetColor(CRGBA(0, 0xff, 0, 200));
         Font_736d30(1);
         sprintf(g_bfe9b0, "%d", gFrameCounter & 0x3f);
-        GxtStrcpy(g_bfe9b0, ((unsigned short*)&gGxtBuf));
-        PrintString((float)(gScreenW * 8 / 10), (float)(gScreenH * 8 / 10), ((unsigned short*)&gGxtBuf));
+        GxtStrcpy(g_bfe9b0, (unsigned short*)gGxtBuf);
+        PrintString((float)(gScreenW * 8 / 10), (float)(gScreenH * 8 / 10), (unsigned short*)gGxtBuf);
         ScanLines_74d(0, 100, 100, 0x3c);
     }
     if (g_ce94ea) {

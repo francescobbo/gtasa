@@ -1,7 +1,6 @@
 #include "Dummy.h"
 
-struct CIplPool_405a00;
-extern CIplPool_405a00* gIplPool; // 0x95bbbc
+#include "IplPool.h"
 
 // 0x5b5a60
 void CDummyObject::Func_5b5a60(CEntity* object) {
@@ -20,9 +19,8 @@ void CDummyObject::Func_5b5a60(CEntity* object) {
 
     unsigned char ipl = ((unsigned char*)object)[0x2e];
     if (ipl) {
-        char** pool = (char**)gIplPool;
-        char* slot = pool[1][ipl] & 0x80 ? 0 : pool[0] + ipl * 0x34;
-        if (slot[0x2f]) {
+        CIplDef* slot = gIplPool->flags[ipl].free ? 0 : &gIplPool->objects[ipl];
+        if (slot->field_2f) {
             m_flags ^= (object->m_flags ^ m_flags) & 0x200;
             m_flags ^= (object->m_flags ^ m_flags) & 0x80;
             m_flags ^= (object->m_flags ^ m_flags) & 1;

@@ -31,8 +31,8 @@ struct WaterCreatureManager_c {
     void Func_71ed30(int creature);               // 0x71ed30 (ret 4) flags the used-list entries of a creature (or whose +0x1c leader it is) for removal, unless one is near the camera
     void Exit();                                  // 0x71e710 (defined in Vehicle.cpp as a __fastcall function on the manager)
     WaterCreature_c entries[128]; // +0x0 (gta-reversed m_waterCreatureItems)
-    CList_4b0300 freeList;        // +0x1a00 (m_waterCreaturePool)
-    CList_4b0300 usedList;        // +0x1a0c (m_waterCreatureList)
+    CList freeList;        // +0x1a00 (m_waterCreaturePool)
+    CList usedList;        // +0x1a0c (m_waterCreatureList)
     int count;                    // +0x1a18 (m_lastUpdateTime)
 };
 extern WaterCreatureManager_c g_waterCreatureMan; // 0xcba5c8

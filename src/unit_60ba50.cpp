@@ -3,6 +3,7 @@
 #include "InteriorMgr.h"
 #include "SurfaceInfos.h"
 #include "Ped.h"
+#include "PedAttractorManager.h"
 #include "PlayerPed.h"
 #include "tasks/TaskPlaceholders.h"
 #include <stdio.h>
@@ -61,71 +62,51 @@ extern float g_8a1fdc;                                                          
 extern int gLineTests;                                                                                                                                    // 0xc100a8 line test counter (World.cpp)
 bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight // 0x8a240c 0.15
 
-// the attractor manager (unit_606350.cpp) as seen from here: 10 lists by attractor type
-class CPedAttractor;
-struct CAttrList_60b {
-    CPedAttractor** first;
-    CPedAttractor** last;
-    CPedAttractor** end;
-    int alval;
-};
-struct CPedAttractorManager_60b {
-    bool Func_607fa0(CPed* ped);                                                              // 0x607fa0
-    bool Func_608060(CPed* ped, char* fx, CEntity* e);                                        // 0x608060
-    bool Func_60b4f0(CPed* ped, CPedAttractor* a, CAttrList_60b* list);                       // 0x60b4f0
-    CPedAttractor* Func_60b760(CPed* ped, char* fx, CEntity* e, int a4, CAttrList_60b* list); // 0x60b760
-    CPedAttractor* Func_60ba50(CPed* ped, char* fx, CEntity* e, int a4);
-    bool Func_60bb30(CPed* ped, CPedAttractor* a);
-    CAttrList_60b lists[10];
-};
-struct CPedAttractorV_60b {
-    virtual int GetType();
-}; // slot 0 (gta-reversed: GetType)
 int Func_7297f0(char* fx);                           // 0x7297f0 a script effect's index (< 0: none)
 bool Func_4b6cd0(CEntity* entity, char* effect); // 0x4b6cd0 one of the entity's model's effects
 // ped joins the attractor of an attractor effect (type 3 at +0xc; a script one or one of e's),
 // unless it is with it already; the list by the effect's attractor type (+0x34; 0 and 1 swapped)
 // 0x60ba50
-CPedAttractor* CPedAttractorManager_60b::Func_60ba50(CPed* ped, char* fx, CEntity* e, int a4) {
-    if (Func_7297f0(fx) < 0 && !Func_4b6cd0(e, fx))
+CPedAttractor* CPedAttractorManager::Func_60ba50(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4) {
+    if (Func_7297f0((char*)fx) < 0 && !Func_4b6cd0(e, (char*)fx))
         return 0;
     if (Func_608060(ped, fx, e))
         return 0;
-    if (fx[0xc] != 3)
+    if (fx->pad_c[0] != 3) // +0xc
         return 0;
-    switch (((unsigned char*)fx)[0x34]) {
-        case 1: return Func_60b760(ped, fx, e, a4, &lists[0]);
-        case 0: return Func_60b760(ped, fx, e, a4, &lists[1]);
-        case 2: return Func_60b760(ped, fx, e, a4, &lists[2]);
-        case 3: return Func_60b760(ped, fx, e, a4, &lists[3]);
-        case 4: return Func_60b760(ped, fx, e, a4, &lists[4]);
-        case 5: return Func_60b760(ped, fx, e, a4, &lists[5]);
-        case 6: return Func_60b760(ped, fx, e, a4, &lists[6]);
-        case 7: return Func_60b760(ped, fx, e, a4, &lists[7]);
-        case 8: return Func_60b760(ped, fx, e, a4, &lists[8]);
-        case 9: return Func_60b760(ped, fx, e, a4, &lists[9]);
+    switch (fx->type) {
+        case 1: return Func_60b760(ped, fx, e, a4, &list_00);
+        case 0: return Func_60b760(ped, fx, e, a4, &list_10);
+        case 2: return Func_60b760(ped, fx, e, a4, &list_20);
+        case 3: return Func_60b760(ped, fx, e, a4, &list_30);
+        case 4: return Func_60b760(ped, fx, e, a4, &list_40);
+        case 5: return Func_60b760(ped, fx, e, a4, &list_50);
+        case 6: return Func_60b760(ped, fx, e, a4, &list_60);
+        case 7: return Func_60b760(ped, fx, e, a4, &list_70);
+        case 8: return Func_60b760(ped, fx, e, a4, &list_80);
+        case 9: return Func_60b760(ped, fx, e, a4, &list_90);
     }
     return 0;
 }
 
 // the ped arrived at a: 0x60b4f0 on a's list (by its type)
 // 0x60bb30
-bool CPedAttractorManager_60b::Func_60bb30(CPed* ped, CPedAttractor* a) {
+bool CPedAttractorManager::Func_60bb30(CPed* ped, CPedAttractor* a) {
     if (!a)
         return false;
     if (!Func_607fa0(ped))
         return false;
-    switch (((CPedAttractorV_60b*)a)->GetType()) {
-        case 1: return Func_60b4f0(ped, a, &lists[0]);
-        case 0: return Func_60b4f0(ped, a, &lists[1]);
-        case 2: return Func_60b4f0(ped, a, &lists[2]);
-        case 3: return Func_60b4f0(ped, a, &lists[3]);
-        case 4: return Func_60b4f0(ped, a, &lists[4]);
-        case 5: return Func_60b4f0(ped, a, &lists[5]);
-        case 6: return Func_60b4f0(ped, a, &lists[6]);
-        case 7: return Func_60b4f0(ped, a, &lists[7]);
-        case 8: return Func_60b4f0(ped, a, &lists[8]);
-        case 9: return Func_60b4f0(ped, a, &lists[9]);
+    switch (a->GetType()) {
+        case 1: return Func_60b4f0(ped, a, &list_00);
+        case 0: return Func_60b4f0(ped, a, &list_10);
+        case 2: return Func_60b4f0(ped, a, &list_20);
+        case 3: return Func_60b4f0(ped, a, &list_30);
+        case 4: return Func_60b4f0(ped, a, &list_40);
+        case 5: return Func_60b4f0(ped, a, &list_50);
+        case 6: return Func_60b4f0(ped, a, &list_60);
+        case 7: return Func_60b4f0(ped, a, &list_70);
+        case 8: return Func_60b4f0(ped, a, &list_80);
+        case 9: return Func_60b4f0(ped, a, &list_90);
     }
     return false;
 }

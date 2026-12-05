@@ -6,6 +6,7 @@
 #include <string.h>
 #include <math.h>
 #include "ColDef.h"
+#include "ColPool.h"
 #include "ColModel.h"
 #include "ColData.h"
 #include "ColLine.h"
@@ -86,7 +87,7 @@ static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr
 // operator delete out of line)
 // 0x547a20 target: ??_GCAnimatedBuilding@@UAEPAXI@Z
 
-extern ObjectPool<CColDef>* gColPool_9e055c; // 0x9e055c
+extern CColPool* gColPool_9e055c; // 0x9e055c
 // the first model of collision slot i (a free slot reads through a null pointer, sic)
 // 0x547a50
 short GetColSlotMinId_547a50(int i) {

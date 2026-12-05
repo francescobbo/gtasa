@@ -400,12 +400,6 @@ void UpdateSimpleBikeAI(CVehicle* bike); // 0x41ea40
 void MoveSimpleBike(CVehicle* bike);     // 0x438c50
 void DriveBikeAI(CVehicle* bike);        // 0x43a050
 void gta_missing_at(unsigned addr, const char* what);
-struct CBmxWheels_6f0 {
-    void UpdateEffects(int surface, int damage, float contact, float speed, void* colPoint,
-                       CVector* position, float side, int wheel, int state, char* flags,
-                       int effects); // 0x718b30
-};
-
 #define BMX_FIELD(type, offset) (*(type*)(bike + (offset)))
 
 extern char gBmxSuspensionRenderMode_ca88a4;              // 0xca88a4
@@ -700,7 +694,7 @@ bool CBmx::ProcessAI(int* flags) {
                 }
                 UpdateCyclingStats((bikeFlags >> 5) & 1, this);
                 if (pad->GetCarGunFired())
-                    Func_70c650();
+                    ActivateBomb(); // CVehicle::ActivateBomb, 0x70c650 (the CVehicle declaration; CBmx had its own copy)
             }
             break;
         case 1:

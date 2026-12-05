@@ -2,9 +2,12 @@
 #include "Common.h"
 #include "Ped.h"
 #include "DataGlobals.h"
+#include "PlayerInfo.h"
+#include "PlayerPed.h"
+#include "PedGroup.h"
 #include <stdlib.h>
 extern unsigned char gPlayerIndex; // 0xc100bc
-extern char gPlayers[][0x190];     // 0xc100d0 player infos (the ped at +0)
+extern CPlayerInfo gPlayers[];     // 0xc100d0 player infos (the ped at +0)
 extern float g_8add80;             // 0x8add80
 int IsStreamingBusy();             // 0x4078a0
 
@@ -66,7 +69,7 @@ int ChooseStareGesture(CPed* ped, CEntity* held) {
 // false while the player drives faster than the limit, or while 0x4078a0 says so
 // 0x686ed0
 bool Func_686ed0() {
-    CPed* ped = *(CPed**)gPlayers[gPlayerIndex];
+    CPed* ped = gPlayers[gPlayerIndex].m_ped;
     char* veh = (char*)ped->field_58c;
     if ((ped->field_46c & 0x100) && veh) {
         float sx = *(float*)(veh + 0x44), sy = *(float*)(veh + 0x48), sz = *(float*)(veh + 0x4c);
@@ -101,15 +104,11 @@ void StareAtPedSpeech_688(CPed* ped, CPed* target) {
     }
 }
 
-class CPedGroup;
-struct CPedGroupV_687 {
-    CPed* Func_616970(CPed* ped, float* dist); // 0x616970 the nearest member
-};
 // the nearest member of the group within 4 (0x616970), unless the ped is a player
 // 0x687150
 CPed* Func_687150(CPed* ped, CPedGroup* g) {
     float d;
-    CPed* p = ((CPedGroupV_687*)g)->Func_616970(ped, &d);
+    CPed* p = g->Func_616970(ped, &d);
     if (p && 4.0f > d && !((CPed*)ped)->IsPlayer())
         return p;
     return 0;

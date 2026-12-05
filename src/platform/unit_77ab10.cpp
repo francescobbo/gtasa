@@ -15,6 +15,11 @@
 #include "DataGlobalsC.h"
 #include "PsGlobal.h"
 #include "GammaControl.h"
+#include "JoyStruct.h"
+#include "ControllerConfig.h"
+
+// The COM out-parameter of CoCreateInstance / QueryInterface: the address of an interface pointer as void**.
+template <class T> static inline void** ComOut(T*& p) { return (void**)&p; }
 
 
 // GUID_SysMouse (original's copy at 0x8a19dc) and c_dfDIMouse2 (0x8d161c, dinput8.lib data whose
@@ -37,10 +42,9 @@ HRESULT CreateMouseDevice(bool exclusive) {
     return S_OK;
 }
 
-extern unsigned char gPadInfo[2][16]; // 0xd1dc90: per pad; +5 has a Z axis, +6 has an Rz axis
-
 // Sets the range -2000..2000 on the pad's X, Y, Z and Rz axes (those it has; Z/Rz noted in
-// gPadInfo). 1 if setting a range fails.
+// AllValidWinJoys: bZAxisPresent at +5 and bZRotPresent at +6 of each 0x10-byte JoyStruct).
+// 1 if setting a range fails.
 // 0x77abe0
 int SetPadAxisRanges(IDirectInputDevice8A* dev, int pad) {
     DIDEVICEOBJECTINSTANCEA obj;
@@ -61,13 +65,13 @@ int SetPadAxisRanges(IDirectInputDevice8A* dev, int pad) {
     if (dev && SUCCEEDED(dev->GetObjectInfo(&obj, DIJOFS_Z, DIPH_BYOFFSET))) {
         if (FAILED(dev->SetProperty(DIPROP_RANGE, &range.diph)))
             return 1;
-        gPadInfo[pad][5] = 1;
+        AllValidWinJoys.JoyStickNum[pad].bZAxisPresent = 1;
     }
     range.diph.dwObj = DIJOFS_RZ;
     if (dev && SUCCEEDED(dev->GetObjectInfo(&obj, DIJOFS_RZ, DIPH_BYOFFSET))) {
         if (FAILED(dev->SetProperty(DIPROP_RANGE, &range.diph)))
             return 1;
-        gPadInfo[pad][6] = 1;
+        AllValidWinJoys.JoyStickNum[pad].bZRotPresent = 1;
     }
     return 0;
 }
@@ -389,7 +393,7 @@ void Func_77b5d0(int, const char* movie) {
         Func_421900("FAILED(hr=0x%x) in CoInitialize(", hr);
         return;
     }
-    hr = CoCreateInstance(gClsid_8bee9c, NULL, 3, gIid_8d2f2c, (void**)&gMovie_d1dc34);
+    hr = CoCreateInstance(gClsid_8bee9c, NULL, 3, gIid_8d2f2c, ComOut(gMovie_d1dc34));
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in CoCreateInstance(CLSID_Filter", hr);
         return;
@@ -399,22 +403,22 @@ void Func_77b5d0(int, const char* movie) {
         Func_421900("FAILED(hr=0x%x) in pGB->RenderFile(&wFileName[0]", hr);
         return;
     }
-    hr = gMovie_d1dc34->QueryInterface(gIid_8be78c, (void**)&gPtr_d1dc38);
+    hr = gMovie_d1dc34->QueryInterface(gIid_8be78c, ComOut(gPtr_d1dc38));
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
         return;
     }
-    hr = gMovie_d1dc34->QueryInterface(gIid_8be7ac, (void**)&gMovie_d1dc3c);
+    hr = gMovie_d1dc34->QueryInterface(gIid_8be7ac, ComOut(gMovie_d1dc3c));
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
         return;
     }
-    hr = gMovie_d1dc34->QueryInterface(gIid_8d2ffc, (void**)&gMovie_d1dc44);
+    hr = gMovie_d1dc34->QueryInterface(gIid_8d2ffc, ComOut(gMovie_d1dc44));
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
         return;
     }
-    hr = gMovie_d1dc34->QueryInterface(gIid_8be7dc, (void**)&gMovie_d1dc40);
+    hr = gMovie_d1dc34->QueryInterface(gIid_8be7dc, ComOut(gMovie_d1dc40));
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IVide", hr);
         return;
@@ -561,10 +565,9 @@ extern double g_8c05d0;                // 0x8c05d0: LY scale
 extern double g_8a3248;                // 0x8a3248: trigger divisor
 extern double g_8a30c0;                // 0x8a30c0: trigger threshold
 extern unsigned gPadMask_94db2c[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
-extern unsigned char gPadFirst_bfd4e0; // 0xbfd4e0: 1 until the first poll
 extern unsigned gPadPrev_bfd704;       // 0xbfd704: flags of the previous poll
 extern unsigned gPadCur_bfd708;        // 0xbfd708: flags of this poll
-extern unsigned char gPadValid_bfd70c; // 0xbfd70c: set once polled
+extern char gPadValid_bfd70c; // 0xbfd70c: set once polled (char, as g_bfd70c in unit_586ad0.cpp)
 extern float gPadRX_d18b10;            // 0xd18b10
 extern float gPadRY_d18b14;            // 0xd18b14
 extern float gPadLX_d18b18;            // 0xd18b18
@@ -577,10 +580,10 @@ static const unsigned kPadFlag[14] = {0x2, 0x1, 0x4, 0x8, 0x800, 0x100, 0x10, 0x
 // values. Returns 1. The pad index is unused.
 // 0x77bf30
 int Func_77bf30(int, XINPUT_STATE* st) {
-    if (gPadFirst_bfd4e0 == 1) {
+    if (gControls.field_0 == 1) { // the first byte of gControls (0xbfd4e0): 1 until the first poll
         gPadPrev_bfd704 = 0;
         gPadCur_bfd708 = 0;
-        gPadFirst_bfd4e0 = 0;
+        gControls.field_0 = 0;
     } else
         gPadPrev_bfd704 = gPadCur_bfd708;
     gPadValid_bfd70c = 1;

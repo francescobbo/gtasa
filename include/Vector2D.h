@@ -5,6 +5,7 @@
 class CVector2D {
 public:
     CVector2D() {}
+    CVector2D(float a, float b) : x(a), y(b) {} // the constructor of the copy CVector2D_49f (CSetPiece's coordinates)
     CVector2D(const CVector2D& v);              // 0x404390
     CVector2D& operator/=(float f);             // 0x59f870 (multiplies by 1 / f)
     CVector2D* Func_440ae0(const CVector2D* v); // 0x440ae0 copies x, y, returns this (an operator= in the original; as one it changes the copies in other units)

@@ -4,6 +4,7 @@
 class CTrailer : public CAutomobile { // vtable 0x8bd3ec
 public:
     CTrailer(int model, int createdBy); // 0x7054c0
+    virtual ~CTrailer();                // 0x704260 (the deleting destructor; the destructor body is inlined into it)
     void Vfunc67();
     virtual void ProcessControl();                             // 0x703db0 (slot 11; was CTypedBulkView_703db0::Func_703db0)
     virtual void PreRender();                                  // 0x704c30 (slot 18; was CBranchBulkView_703db0::Func_704c30)

@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include "Vector.h"
 #include "ColSphere.h"
+#include "Box.h"
 class CColData;
 class CColModel {
 public:
@@ -30,12 +31,9 @@ public:
     void MakeMultipleAlloc();                                                              // 0x41a4c0 data in one block (flag 2) becomes separately allocated arrays
     void AllocateData_41a5a0();                                                            // 0x41a5a0 an empty data block (from Vehicle.cpp)
     CColModel& operator=(const CColModel& m);                                              // 0x41a540 (from Vehicle.cpp)
-    void Func_40ffa0(const void* mn, const void* mx);                                      // 0x40ffa0 bounding box (min, max) at +0 (SetBox in other copies)
-    inline void SetBoundSphere(float radius, const CVector& center); // CColSphere::Set (0x41aa60) on the bound sphere at +0x18 (it is a CColSphere: its surface is +0x28)
+    // Bounding box (min, max) at +0: the layout of CBox (Box.h), so CBox::Set runs on this (SetBox in other copies).
+    void SetBox(const void* mn, const void* mx) { ((CBox*)this)->Set(*(const CVector*)mn, *(const CVector*)mx); }
 };
-inline void CColModel::SetBoundSphere(float radius, const CVector& center) {
-    ((CColSphere*)&m_boundSphereCenter)->Set(radius, center);
-}
 
 // The global col models (units 0x41b0e0 and 0x719630 construct them; each has its own static initializer).
 extern CColModel gColModel_9e057c; // 0x9e057c clump (hier) models' col model (0x5ce6c0)

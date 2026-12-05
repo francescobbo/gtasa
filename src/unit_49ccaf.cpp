@@ -17,7 +17,6 @@
 #include "StuckCarCheck.h"
 #include "UpgradeLinks.h"
 #include "MissionCleanup.h"
-#include "ObjPool.h"
 #include "VehPool.h"
 #include "IkMgr.h"
 #include "PathFind.h"
@@ -78,6 +77,8 @@ void RemoveScriptCheckpoint(int handle);                                        
 void Func_706e20();                                                                                                                       // 0x706e20
 void Func_706d60();                                                                                                                       // 0x706d60
 char* Func_706150(char* train);                                                                                                           // 0x706150 end of the +0x5d4 chain (the definition says void, eax holds it)
+// 0x71d740 as the script (0x6e7) sees it: the result is the eax the callee leaves. CVehicle::Func_71d740 is void
+// (Vehicle.cpp), and an int definition without a return is error C4716 here, so this view stays.
 struct CVehModel_71d740_1700 {
     int Func_71d740(int model); // 0x71d740 (declcheck-ok: the original script code reads the eax the callee leaves, so the caller reads an int the definition never sets)
 };
@@ -519,7 +520,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             float extra = (float)(gScriptParams[7].fParam * 3.1415927410125732 / 180.0);
             float angle = (float)(gScriptParams[6].fParam * 3.1415927410125732 / 180.0);
             CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0].iParam);
-            ped->Func_6042b0((CEntity*)gVehiclePool->AtHandle(gScriptParams[1].iParam), off, *(unsigned short*)&gScriptParams[5].iParam, angle, extra, gScriptParams[8].iParam);
+            ped->Func_6042b0((CEntity*)gVehiclePool->AtHandle(gScriptParams[1].iParam), off, (unsigned short)gScriptParams[5].iParam, angle, extra, gScriptParams[8].iParam);
             return 0;
         }
         case 0x6a8: { // task seek entity, radius/angle variant (ped, target ped, time, radius, angle in degrees)
@@ -674,7 +675,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (gScriptParams[1].iParam >= 0)
                 veh = gVehiclePool->AtHandle(gScriptParams[1].iParam);
             float speed = gScriptParams[2].fParam;
-            CTaskComplexDrivePointRoute* t = new CTaskComplexDrivePointRoute((intptr_t)veh, (intptr_t)gRoute_ca64a0_s0, speed, 2, -1, g_8a1dc8, 0);
+            CTaskComplexDrivePointRoute* t = new CTaskComplexDrivePointRoute((intptr_t)veh, (intptr_t)&gRoute_ca64a0_s0, speed, 2, -1, g_8a1dc8, 0);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -789,7 +790,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (i <= 7) {
                 CPedGroup* g = &gPedGroups[i];
                 if (command == 0x6ee)
-                    r = ((char*)&gPedGroupActive)[i] && g->membership.IsMember((CPed*)ped);
+                    r = gPedGroupActive[i] && g->membership.IsMember((CPed*)ped);
                 else
                     r = g->membership.Func_6120d0((CPed*)ped) != 0;
             }

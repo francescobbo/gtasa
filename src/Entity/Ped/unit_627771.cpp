@@ -33,6 +33,7 @@
 #include "AEAudioGameState.h"
 #include "PedPool.h"
 #include "PlayerInfo.h"
+#include "Wanted.h"
 
 // Unit 0x627771-0x62d160 (no RTTI): player ped move anims and player setup. objmap puts 0x624f50-0x62d160
 // in one object with CPlayerPed, so this may be part of Entity/Ped/PlayerPed.cpp.
@@ -520,7 +521,7 @@ extern char gGroupUsed_c96784[];                              // 0xc96784 (strid
 // (allocator 5) with a gather command when the attack command test (0x4b3c90) allows it
 // behavioural (the original has an EH frame)
 // 0x629740
-void CPlayerPed::Func_629740(bool on) {
+void CPed::Func_629740(bool on) {
     char* b = (char*)this;
     if (!on) {
         this->m_playerData->m_nPlayerFlags &= ~0x200u;
@@ -544,7 +545,7 @@ void CPlayerPed::Func_629740(bool on) {
 
 // player data +0x34 flag 0x400 set / cleared; set (without 0x200) makes the player's group inactive
 // 0x6298c0
-void CPlayerPed::Func_6298c0(bool on) {
+void CPed::Func_6298c0(bool on) {
     CPlayerPed* p = (CPlayerPed*)this;
     if (on) {
         p->m_playerData->m_nPlayerFlags |= 0x400;
@@ -972,8 +973,8 @@ void CPlayerPed::ProcessControl() {
         pad = CPad::GetPad(1);
     else
         pad = 0;
-    ((CPlayerPed*)(m_playerData ? *(char**)m_playerData : 0))->Func_57beb0();
-    self->Func_568d80();
+    ((CWanted*)(m_playerData ? *(char**)m_playerData : 0))->Func_57beb0(); // m_playerData->m_wanted (PlayerData.h)
+    self->PruneReferences();
     if (m_weapons[m_currentWeaponSlot].type == 0x26) {
         // weapon 0x26 (name unproven): the gun spin (player data +0x64, spins up while the fire anim of
         // the use-gun task (0x61d310 +0x2c) is before the info's +0x44, down otherwise) and its sound
@@ -1108,8 +1109,8 @@ void CPlayerPed::ProcessControl() {
         float x = p->x, y = p->y, z = p->z;
         float zz = (float)(z + 1.5);
         if (GetWaterLevel(x, y, zz, (float*)(((char*)m_playerData + 0x90)), 1, 0)) {
-            float lo = *(float*)(self->Func_545010() + 0x8) + z;
-            float hi = *(float*)(self->Func_545010() + 0x14) + z;
+            float lo = *(float*)(self->GetColModel() + 0x8) + z;
+            float hi = *(float*)(self->GetColModel() + 0x14) + z;
             float lvl = m_playerData->m_fWaterHeight;
             if (hi > lvl) {
                 if (lo < lvl)

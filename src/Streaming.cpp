@@ -1764,7 +1764,12 @@ extern int g_9dd0f8_40c6;                 // 0x9dd0f8
 extern CIdList gLoadedVehicles_40c6;  // 0x95c80c
 extern int g_914078;                      // 0x914078
 extern char g_95c4ce_40c6, g_95c4cd_40c6; // 0x95c4ce, 0x95c4cd
-extern int g_93ff6c[4];                   // 0x93ff6c
+// the four model ids at 0x93ff6c, +4, +8, +c: 16-bit words at 4-byte steps (asm: movzx word ptr; the writer
+// is GetModelId_4cfa50, a 16-bit store). Same names as unit_5cddb0.cpp.
+extern unsigned short g_93ff6c;        // 0x93ff6c
+extern unsigned short gModelId_93ff70; // 0x93ff70
+extern unsigned short gModelId_93ff74; // 0x93ff74
+extern unsigned short gModelId_93ff78; // 0x93ff78
 // models that depend on the wanted level (0x1ab/0x11d, 0x1ea/0x11e, 0x1b0/0x1b1/0x11f, 0x1f1/0x1e8), one model
 // of group 0x945e10 chosen by zone flags, more cars when few are loaded, and the four models of 0x93ff6c
 // 0x40c670
@@ -1846,16 +1851,16 @@ void StreamWantedAndZoneModels_40c670() {
         g_9dd0f8_40c6 = 350;
     }
     if (g_95c4ce_40c6) {
-        RequestModel_40b6(g_93ff6c[0], 2);
-        RequestModel_40b6(g_93ff6c[1], 2);
-        RequestModel_40b6(g_93ff6c[2], 2);
-        RequestModel_40b6(g_93ff6c[3], 2);
+        RequestModel_40b6(g_93ff6c, 2);
+        RequestModel_40b6(gModelId_93ff70, 2);
+        RequestModel_40b6(gModelId_93ff74, 2);
+        RequestModel_40b6(gModelId_93ff78, 2);
         g_95c4cd_40c6 = 1;
     } else if (g_95c4cd_40c6) {
-        RemoveModel_40a1(g_93ff6c[0]);
-        RemoveModel_40a1(g_93ff6c[1]);
-        RemoveModel_40a1(g_93ff6c[2]);
-        RemoveModel_40a1(g_93ff6c[3]);
+        RemoveModel_40a1(g_93ff6c);
+        RemoveModel_40a1(gModelId_93ff70);
+        RemoveModel_40a1(gModelId_93ff74);
+        RemoveModel_40a1(gModelId_93ff78);
         g_95c4cd_40c6 = 0;
     }
     g_95c4ce_40c6 = 0;

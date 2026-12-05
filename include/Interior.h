@@ -72,7 +72,7 @@ public:
     tEffectInterior* m_box;  // +0x14 the interior effect's data (C2dEffectInterior + 0x10)
     RwMatrix m_matrix;       // +0x18 identity plus the position from 0x5a6970; flags 0x20003
     char pad_58[0x4];
-    CList_4b0300 m_list; // +0x5c
+    CList m_list; // +0x5c
     char m_tiles[0x384]; // +0x68 30 x 30 tile grid, index x * 30 + y
     short field_3ec;     // +0x3ec -1 in the ctor
     char pad_3ee[0x2];

@@ -2,6 +2,7 @@
 #include <string.h>
 #include "RGBA.h"
 #include "RwImage.h"
+#include "RwRaster.h"
 extern "C" {
 #include "../../../third_party/jpeg-6b/jpeglib.h"
 }
@@ -10,10 +11,6 @@ extern "C" {
 // Screen grab -> JPEG (into a memory buffer or a file) and JPEG (memory) -> raster, through jpeg
 // source/destination managers over one 0x32000-byte staging buffer. Placeholder names.
 
-struct CRaster_5eb {
-    char field_0[0x23];
-    unsigned char format;
-};
 
 extern JOCTET g_c5db20[0x32000]; // 0xc5db20 staging buffer
 extern char** g_c8fb20;          // 0xc8fb20 memory destination: the caller's buffer
@@ -140,7 +137,7 @@ void Func_5ebdd0(void* camera, jpeg_destination_mgr* dest) {
 }
 
 // 0x5ebee0
-bool Func_5ebee0(CRaster_5eb* raster, int a1, unsigned int start, unsigned int end) {
+bool Func_5ebee0(RwRaster* raster, int a1, unsigned int start, unsigned int end) {
     for (unsigned int i = start; i < end; i++) {
         CRGBA c;
         c.r = g_c5d120[i * 4];
@@ -153,7 +150,7 @@ bool Func_5ebee0(CRaster_5eb* raster, int a1, unsigned int start, unsigned int e
 }
 
 // 0x5ebf60
-bool Func_5ebf60(CRaster_5eb* raster, jpeg_source_mgr* src) {
+bool Func_5ebf60(RwRaster* raster, jpeg_source_mgr* src) {
     struct jpeg_decompress_struct cinfo;
     struct jpeg_error_mgr jerr;
     cinfo.err = jpeg_std_error(&jerr);
@@ -203,7 +200,7 @@ void Func_5ec0c0(void* camera, char** buffer, unsigned int* size) {
 }
 
 // 0x5ec120
-bool Func_5ec120(CRaster_5eb* raster, char* buffer) {
+bool Func_5ec120(RwRaster* raster, char* buffer) {
     struct jpeg_source_mgr src;
     if (!buffer)
         return false;

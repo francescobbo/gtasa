@@ -200,7 +200,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
             CVector* p = FindPlayerCoors_560ce0(&pc, -1);
             CVector* q = PlPos_4e9(PLANE);
             CVector d = {p->x - q->x, p->y - q->y, p->z - q->z};
-            if (24.0f < ((CVecMag*)&d)->Magnitude()) {
+            if (24.0f < ((CVector*)&d)->Magnitude()) {
                 ((unsigned char*)PLANE)[0x36] = ((unsigned char*)PLANE)[0x36] & 0xfe | 6;
                 AudioEngine.ReportWeaponEvent(0x91, gType_bf0984, (intptr_t)PLANE);
                 if (--gCount_bf0980) {

@@ -234,7 +234,7 @@ bool FxPrimBP_c::HasInfo(int type) {
 bool FxEmitterBP_c::FreeAParticle(CFxSystem* sys) {
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next)
         if (p->m_system == sys) {
-            m_particles.Remove((CListNode_4b0300*)p);
+            m_particles.Remove((CListLink*)p);
             gFxManager.ReturnParticle(p);
             return true;
         }
@@ -334,7 +334,7 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
     p->m_vel.y = m_system->m_velocity.y + p->m_vel.y;
     p->m_vel.z = m_system->m_velocity.z + p->m_vel.z;
     ((FxEmitterBP_c*)m_bp)->UpdateParticle(time, p);
-    m_bp->m_particles.AddToFront((CListNode_4b0300*)p);
+    m_bp->m_particles.AddToFront((CListLink*)p);
     return p;
 }
 
@@ -357,7 +357,7 @@ void FxEmitterBP_c::Update(float dt) {
             p->m_system->m_killStatus = 2;
         if (p->m_system->m_playStatus != 2 && UpdateParticle(dt, p)) {
             CFxParticle* next = (CFxParticle*)p->next;
-            m_particles.Remove((CListNode_4b0300*)p);
+            m_particles.Remove((CListLink*)p);
             gFxManager.ReturnParticle(p);
             p = next;
             continue;

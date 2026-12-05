@@ -11,11 +11,6 @@ class CEntity;
 // One declaration per class, unified from the per-unit declarations of the bulk lifters
 // (tools/lowhang). Members are only what matched code proves; slot names: see the base headers.
 class CTask;
-// Three floats copied as a unit (ctor arguments by reference); placeholder name.
-struct Vec3 {
-    float x, y, z;
-};
-
 class CEventAcquaintancePed : public CEventEditableResponse { // vtable 0x8a4d34
 public:
     CEventAcquaintancePed(CPed* ped); // 0x4b7090
@@ -325,14 +320,14 @@ public:
 class CEventFireNearby : public CEventEditableResponse { // vtable 0x8a520c
 public:
     ~CEventFireNearby();
-    CEventFireNearby(const Vec3& v);
+    CEventFireNearby(const CVector& v);
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
     bool TakesPriorityOver(CEvent* other);
     bool AffectsPed(void* p); // 0x4b98c0
     CEvent* CloneEditable();  // 0x4c08d0
-    Vec3 field_14;            // +0x14, ctor argument
+    CVector field_14;         // +0x14, ctor argument
 };
 
 class CEventGotKnockedOverByCar : public CEventEditableResponse { // vtable 0x8a5134
@@ -457,15 +452,15 @@ public:
 class CEventHitByWaterCannon : public CEvent { // vtable 0x8a4f84
 public:
     ~CEventHitByWaterCannon();
-    CEventHitByWaterCannon(const Vec3& a, const Vec3& b);
+    CEventHitByWaterCannon(const CVector& a, const CVector& b);
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
     float GetLocalSoundLevel();
     CEvent* Clone();          // 0x4c05a0
     bool AffectsPed(void* p); // 0x4b8c30
-    Vec3 field_c;             // +0xc, ctor argument
-    Vec3 field_18;            // +0x18, ctor argument
+    CVector field_c;          // +0xc, ctor argument
+    CVector field_18;         // +0x18, ctor argument
 };
 
 class CEventInAir : public CEvent { // vtable 0x8a4eac
@@ -835,13 +830,13 @@ public:
 class CEventPotentialWalkIntoFire : public CEventEditableResponse { // vtable 0x8a51c4
 public:
     ~CEventPotentialWalkIntoFire();
-    CEventPotentialWalkIntoFire(const Vec3& v, float f, int n);
+    CEventPotentialWalkIntoFire(const CVector& v, float f, int n);
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
     bool AffectsPed(void* p); // 0x4bf270
     CEvent* CloneEditable();  // 0x4c08a0
-    Vec3 field_14;            // +0x14, ctor argument
+    CVector field_14;         // +0x14, ctor argument
     float field_20;           // +0x20, ctor argument
     float field_24;           // +0x24, from field_20 in 3 steps, +0.35
     int field_28;             // +0x28, ctor argument

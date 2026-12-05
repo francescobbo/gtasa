@@ -24,7 +24,6 @@ int GetFrameNodeName(int);                   // 0x763c00
 extern const char g_str_8a5b1c[];       // 0x8a5b1c
 extern const char g_str_8a61e4[];       // 0x8a61e4
 void SetAtomicRenderCB(RpAtomic*, int); // 0x766fb0
-extern int g_bc5b2c;                    // 0xbc5b2c
 extern char g_bc5dc1;                   // 0xbc5dc1
 extern int g_bc5df4;                    // 0xbc5df4
 void RwTextureDestroy(int);             // 0x828060
@@ -54,7 +53,7 @@ CVehicleModelInfo::CVehicleModelInfo() {
 
 // 0x4d18a0
 void CVehicleModelInfo::Init() {
-    Func_4cee70();
+    CClumpModelInfo::Init(); // 0x4cee70
     m_fBikeSteerAngle = 999.989990234375f;
     m_nVehicleType = -1;
     field_48 = -1;
@@ -464,7 +463,7 @@ extern unsigned char gVehicleColour2_bc5b31;                                    
 extern unsigned char gVehicleColour3_bc5b32;                                                     // 0xbc5b32
 extern unsigned char gVehicleColour4_bc5b33;                                                     // 0xbc5b33
 extern unsigned char gEditableMaterialLights_bc5b28[4];                                          // 0xbc5b28
-extern unsigned char gCarColours[][4];                                                           // 0xbc5bc0
+extern unsigned gCarColours[];                                                                   // 0xbc5bc0 (RGBA, one unsigned per colour)
 
 static void RecordMaterialRestore_4d27(tRestoreEntry*& next, unsigned& field) {
     next->m_pAddress = &field;
@@ -514,9 +513,9 @@ void* SetEditableMaterial_4d2550(void* material, void* data) {
         }
         RecordMaterialRestore_4d27(next, rgba);
         unsigned char* channels = (unsigned char*)&rgba;
-        channels[0] = gCarColours[colour][0];
-        channels[1] = gCarColours[colour][1];
-        channels[2] = gCarColours[colour][2];
+        channels[0] = ((unsigned char*)gCarColours)[colour * 4 + 0];
+        channels[1] = ((unsigned char*)gCarColours)[colour * 4 + 1];
+        channels[2] = ((unsigned char*)gCarColours)[colour * 4 + 2];
     }
     return material;
 }
@@ -651,8 +650,8 @@ void LoadVehicleExtras() {
 // 0x4d2ab0
 void Func_4d2ab0() {
     g_bc5dc1 = 0;
-    RwTextureDestroy(g_bc5b2c);
-    g_bc5b2c = 0;
+    RwTextureDestroy((int)gVehicleEnvMap_bc5b2c);
+    gVehicleEnvMap_bc5b2c = 0;
     if (g_bc5df4) {
         RwFrameDestroy(g_bc5df4);
     }
@@ -684,7 +683,7 @@ int* Func_4d2b20(int* mat, int data) {
     if (RpMatFXMaterialGetEffects((intptr_t)mat) == 2) {
         Func_846de0_4d2(mat, g_bc5df4);
         if (!*mat)
-            RpMaterialSetTexture_7823b0(mat, g_bc5b2c);
+            RpMaterialSetTexture_7823b0(mat, (int)gVehicleEnvMap_bc5b2c);
         Func_846eb0_4d2(mat, g_9177a4_4d2);
     }
     return mat;

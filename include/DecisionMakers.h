@@ -7,40 +7,41 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 
 // 0x3c bytes: 6 responses
-struct CDecision_5dcab0 {
-    CDecision_5dcab0();
+struct CDecision {
+    CDecision();
     void Reset();
     void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
-    void Set(const CDecision_5dcab0* src);
-    CDecision_5dcab0& operator=(const CDecision_5dcab0& src); // 0x5d7430 Set(&src), returns this
+    void Set(const CDecision* src);
+    CDecision& operator=(const CDecision& src); // 0x5d7430 Set(&src), returns this
     void Func_61c8f0(int task, const float* p, const int* f); // 0x61c8f0 the response into the first unused slot
-    void Func_620600(int column, bool inVehicle, float ex1, float ex2, float ex3, int preferred, short* type, short* out2); // 0x620600
+    void Func_620600(int column, char inVehicle, float ex1,float ex2, float ex3, int preferred, short* type, short* out2); // 0x620600
     int types[6];                                                                                                           // +0x0
     unsigned char probs[6][4];                                                                                              // +0x18
     unsigned char flags[6][2];                                                                                              // +0x30
 };
 
 // 41 decisions (0x99c bytes)
-struct CDecisionMaker_46a130 {
-    CDecisionMaker_46a130();
-    ~CDecisionMaker_46a130();
+struct CDecisionMaker {
+    CDecisionMaker();
+    ~CDecisionMaker();
     void Reset(); // 0x4683d0
     void Func_61ef00(int i);                                                             // 0x61ef00 decision i cleared
     bool Func_61ef70(int i);                                                             // 0x61ef70 decision i has a response
-    void SetDecision(int event, const CDecision_5dcab0* source);                         // 0x61eee0
+    void SetDecision(int event, const CDecision* source);                         // 0x61eee0
     void AddDecisionResponse(int event, int task, const float* probs, const int* flags); // 0x61ef40
-    CDecision_5dcab0 decisions[41];
-    CDecisionMaker_46a130* Func_5dab40(const CDecisionMaker_46a130* src); // 0x5dab40 Set of every decision, returns this (an operator= by behaviour)
+    void Func_6225d0(int param_2, int param_3, char param_4, float param_5, float param_6, float param_7, unsigned int param_8, unsigned short* param_9, unsigned short* param_10); // 0x6225d0 decisions[param_2].Func_620600 (this + param_2 * 0x3c)
+    CDecision decisions[41];
+    CDecisionMaker* Func_5dab40(const CDecisionMaker* src); // 0x5dab40 Set of every decision, returns this (an operator= by behaviour)
 };
 
 // A decision maker whose 41 decisions CDecisionMakers::CDecisionMakers builds inline (the original's constructor
-// has no destructor call and no unwinding for them, so they are not CDecisionMaker_46a130 members).
+// has no destructor call and no unwinding for them, so they are not CDecisionMaker members).
 struct CDecisionMakerDefaults {
     CDecisionMakerDefaults() {
         for (int i = 0; i < 41; i++)
             decisions[i].Reset();
     }
-    CDecision_5dcab0 decisions[41];
+    CDecision decisions[41];
     void Func_5d7450(const CDecisionMakerDefaults* src); // 0x5d7450 Set of every decision
 };
 
@@ -57,14 +58,14 @@ public:
     void Func_5dac10(const CDecisionMakerDefaults* src); // 0x5dac10 default3 = *src
     void Func_5dac40(const CDecisionMakerDefaults* src); // 0x5dac40 default4 = *src
     void Remove(int i);                                                                                                              // 0x6208d0
-    int Add(const CDecision_5dcab0* src, unsigned char type, unsigned char group);                                                   // 0x6235b0  (from unit_622500.cpp)
+    int Add(const CDecision* src, unsigned char type, unsigned char group);                                                   // 0x6235b0  (from unit_622500.cpp)
     int Func_623650(int a0, int a1, int a2);                                                                                         // 0x623650  (from unit_4756df.cpp)
     short Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3);                               // 0x6234f0  (from unit_4b3370.cpp)
     void Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0  (from unit_4b3370.cpp)
     void Func_6209c0(int index, int a);                                                                                              // 0x6209c0  (from unit_4724f0.cpp)
     void Func_620a10(int index, int a, int b, float* chances, int* tasks);                                                           // 0x620a10  (from unit_4724f0.cpp)
     int field_0;                                                                                                                     // +0x0: count
-    CDecisionMaker_46a130 makers[20];                                                                                                // +0x4
+    CDecisionMaker makers[20];                                                                                                // +0x4
     int eventMap[96];                                                                                                                // +0xc034: event -> decision index (PedEvent.txt)
     // +0xc1b4: RANDOM.ped, m_norm.ped, m_plyr.ped, RANDOM.grp, MISSION.grp; five members, not an array: the original
     // expands the inline construction once per member (an array would be one loop)

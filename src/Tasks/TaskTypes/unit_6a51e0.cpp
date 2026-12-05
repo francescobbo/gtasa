@@ -374,10 +374,10 @@ int Func_6a5ff0() {
     c.x = 0; c.y = g_8a2000; c.z = g_8a2290;
     sp[21].Set_41aa80(g_8a2290, c, 0x15, 0x15, 0xff);
     c.x = 0; c.y = g_8a22e0; c.z = g_8bb824;
-    gColModel_ca6c40.SetBoundSphere(g_8bb820, c);
+    ((CColSphere*)&gColModel_ca6c40.m_boundSphereCenter)->Set(g_8bb820, c);
     mx.x = g_8a2290; mx.y = g_8a35e4; mx.z = g_8bb81c;
     mn.x = g_8a2280; mn.y = g_8bb818; mn.z = 0;
-    gColModel_ca6c40.Func_40ffa0(&mn, &mx);
+    gColModel_ca6c40.SetBox(&mn, &mx);
     gColModel_ca6c40.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
     gColModel_ca6c70.AllocateData(7, 0, 0, 0, 0, 0);
     sp = gColModel_ca6c70.m_pColData->m_pSpheres;
@@ -396,10 +396,10 @@ int Func_6a5ff0() {
     c.x = 0; c.y = 0; c.z = g_8a2230;
     sp[6].Set_41aa80(g_8a2b70, c, 6, 6, 0xff);
     c.x = 0; c.y = g_8a1e10; c.z = g_8a1f90;
-    gColModel_ca6c70.SetBoundSphere(g_8a2000, c);
+    ((CColSphere*)&gColModel_ca6c70.m_boundSphereCenter)->Set(g_8a2000, c);
     mx.x = g_8a2b70; mx.y = g_8a906c; mx.z = g_8a3154;
     mn.x = g_8adafc; mn.y = g_8adafc; mn.z = g_8addf0;
-    gColModel_ca6c70.Func_40ffa0(&mn, &mx);
+    gColModel_ca6c70.SetBox(&mn, &mx);
     gColModel_ca6c70.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
     gColModel_ca6ca0.AllocateData(6, 0, 0, 0, 0, 0);
     sp = gColModel_ca6ca0.m_pColData->m_pSpheres;
@@ -416,10 +416,10 @@ int Func_6a5ff0() {
     c.x = 0; c.y = 0; c.z = g_8a1fc8;
     sp[5].Set_41aa80(g_8a1e10, c, 5, 5, 0xff);
     c.x = 0; c.y = g_8a1e20; c.z = g_8bb5b8;
-    gColModel_ca6ca0.SetBoundSphere(g_8bb810, c);
+    ((CColSphere*)&gColModel_ca6ca0.m_boundSphereCenter)->Set(g_8bb810, c);
     mx.x = g_8a2b70; mx.y = gConst_8a30e0_d; mx.z = g_8a2524;
     mn.x = g_8adafc; mn.y = g_8adafc; mn.z = g_8bb5d0;
-    gColModel_ca6ca0.Func_40ffa0(&mn, &mx);
+    gColModel_ca6ca0.SetBox(&mn, &mx);
     gColModel_ca6ca0.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
     gColModel_ca6cd0.AllocateData(0x10, 0, 0, 0, 0, 0);
     sp = gColModel_ca6cd0.m_pColData->m_pSpheres;
@@ -456,10 +456,10 @@ int Func_6a5ff0() {
     c.x = 0; c.y = g_8bb5b8; c.z = g_8bb5cc;
     sp[15].Set_41aa80(g_8a1e10, c, 0xf, 0xf, 0xff);
     c.x = 0; c.y = d6c_8a2400; c.z = g_8a23c4;
-    gColModel_ca6cd0.SetBoundSphere(g_8a227c, c);
+    ((CColSphere*)&gColModel_ca6cd0.m_boundSphereCenter)->Set(g_8a227c, c);
     mx.x = g_8a1e10; mx.y = g_8a2290; mx.z = g_8a38d4;
     mn.x = g_8a2230; mn.y = gFlt_8a2440; mn.z = g_8a2280;
-    gColModel_ca6cd0.Func_40ffa0(&mn, &mx);
+    gColModel_ca6cd0.SetBox(&mn, &mx);
     gColModel_ca6cd0.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
     return 1;
 }

@@ -38,6 +38,7 @@
 #include "Timer.h"
 #include "ZoneInfo.h"
 #include "PopCycleGroups.h"
+#include "CarPathLink.h"
 #include "DataGlobalsC.h"
 extern int g_9e0bc4; // 0x9e0bc4
 
@@ -213,7 +214,7 @@ extern char g_95ea84_422;           // 0x95ea84
 extern char g_95df1c_422;           // 0x95df1c
 extern char* gPathNodes_4234[0x48]; // 0x9e7294
 static CPathNode* Node_4234(unsigned a);
-extern char* gCarPathLinks[]; // 0x9e73b4
+extern CCarPathLink* gCarPathLinks[]; // 0x9e73b4
 // thiscall on the path node (node in ecx, buffer on the stack); returns a pointer to the node's position
 float* __fastcall GetPos(CPathNode* node, int, float* buf); // 0x421b80 (draft: the original is thiscall, the call convention is not modelled)
 extern double g_8a1ed8;                                          // 0x8a1ed8 (double)
@@ -250,7 +251,7 @@ float Func_423730(CEntity* e) {
 // draft: the clamped factor of a link's record (14-byte car path link); structure from the asm, the
 // operands of the distance are not confirmed
 float Ext_423a40(char* v, unsigned short link) {
-    short* r = (short*)(gCarPathLinks[link >> 10] + (link & 0x3ff) * 14);
+    short* r = (short*)((char*)gCarPathLinks[link >> 10] + (link & 0x3ff) * 14);
     float x = (float)(r[0] * g_8a1ed8), z = (float)(r[2] * g_8a1ed8);
     (void)v;
     float d = sqrtf(x * x + z * z);
@@ -277,7 +278,7 @@ void Ext_423bf0(char* v, unsigned short link, char dir, float* angle, float x, f
     unsigned area = (link >> 10) & 0x3f;
     if (gPathNodes_4234[area] == 0)
         return;
-    unsigned char* r = (unsigned char*)(gCarPathLinks[area] + (link & 0x3ff) * 14);
+    unsigned char* r = (unsigned char*)((char*)gCarPathLinks[area] + (link & 0x3ff) * 14);
     float fx = (float)(signed char)r[8] * g_8a1ef0 * (float)dir;
     float fy = (float)(signed char)r[9] * g_8a1ef0 * (float)dir;
     char* q = *(char**)(v + 0x14);
@@ -1126,11 +1127,7 @@ CVehicle* SlowVehicleAtPathNode(CVehicle* p0) {
     return p0;
 }
 
-extern int g_9e0bd4_425; // 0x9e0bd4
-extern int g_9e0bd8_425; // 0x9e0bd8
-extern int g_9e0bdc_425; // 0x9e0bdc
-extern int g_9e0be0_425; // 0x9e0be0
-extern int g_9e0be4_425; // 0x9e0be4
+// the counters are gCarCounts[0..4] (0x9e0bd4, +4 each)
 // counts per vehicle status (+0x4a4: 1..4; +0x428 bit 0 a sub-count of status 1), added or (remove) taken
 // off with a floor of 0
 // 0x4257d0
@@ -1140,43 +1137,43 @@ void UpdateCarCount(char* v, char remove) {
         switch (t) {
             case 0:
                 if (v[0x428] & 1)
-                    g_9e0bd8_425++;
-                g_9e0bd4_425++;
+                    gCarCounts[1]++;
+                gCarCounts[0]++;
                 return;
             case 1:
                 if (v[0x428] & 1) {
                     v[0x428] &= 0xfe;
-                    g_9e0bd8_425--;
+                    gCarCounts[1]--;
                 }
-                g_9e0bdc_425++;
+                gCarCounts[2]++;
                 return;
             case 2:
-                g_9e0be0_425++;
+                gCarCounts[3]++;
                 return;
             case 3:
-                g_9e0be4_425++;
+                gCarCounts[4]++;
                 return;
         }
         return;
     }
     switch (t) {
         case 0:
-            if ((v[0x428] & 1) && --g_9e0bd8_425 < 0)
-                g_9e0bd8_425 = 0;
-            if (--g_9e0bd4_425 < 0)
-                g_9e0bd4_425 = 0;
+            if ((v[0x428] & 1) && --gCarCounts[1] < 0)
+                gCarCounts[1] = 0;
+            if (--gCarCounts[0] < 0)
+                gCarCounts[0] = 0;
             break;
         case 1:
-            if (--g_9e0bdc_425 < 0)
-                g_9e0bdc_425 = 0;
+            if (--gCarCounts[2] < 0)
+                gCarCounts[2] = 0;
             break;
         case 2:
-            if (--g_9e0be0_425 < 0)
-                g_9e0be0_425 = 0;
+            if (--gCarCounts[3] < 0)
+                gCarCounts[3] = 0;
             break;
         case 3:
-            if (--g_9e0be4_425 < 0)
-                g_9e0be4_425 = 0;
+            if (--gCarCounts[4] < 0)
+                gCarCounts[4] = 0;
             break;
     }
 }
@@ -1231,9 +1228,9 @@ char GangWarFightingGoingOn();                                 // 0x446950
 int Func_632290_426(int gang);                      // 0x632290
 int ChoosePoliceCarModel(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
-extern char* gPathLinks[];                                                   // 0x9e74d4 (ThePaths +0xa44: links per area)
+extern unsigned* gPathLinks[];                                               // 0x9e74d4 (ThePaths +0xa44: links per area)
 extern unsigned short* gPathCarLinks[];                                      // 0x9e7834 (ThePaths +0xda4)
-extern char* gCarPathLinks[];                                                // 0x9e73b4 (ThePaths +0x924, 0xe each)
+// 0x9e73b4 gCarPathLinks: CCarPathLink* (declared above)
 extern char gCamMat[];                                                       // 0xbfce94
 extern char gCamMatrix2[];                                                   // 0xbfcedc
 extern char g_bfcdb8;                                                        // 0xbfcdb8
@@ -1283,7 +1280,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
             char* n = Node_425(g_9e0c2c_425);
             unsigned short nl = gPathCarLinks[*(unsigned short*)(n + 0x12)][*(short*)(n + 0x10)];
             if (gPathNodes_4234[nl >> 10]) {
-                char* navi = gCarPathLinks[nl >> 10] + (nl & 0x3ff) * 0xe;
+                char* navi = (char*)gCarPathLinks[nl >> 10] + (nl & 0x3ff) * 0xe;
                 g_c9d00d = 0;
                 if ((navi[0xb] & 7) >= 2 || (navi[0xb] & 0x38) >= 0x10) {
                     float nx = (float)(*(short*)navi * 0.125) - pos.x;

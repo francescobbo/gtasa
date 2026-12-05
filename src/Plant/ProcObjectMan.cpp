@@ -148,7 +148,7 @@ CProcObjMan_5bb::CProcObjMan_5bb() {}
 // 0x5bb1f0
 bool CProcObjMan_5bb::Init() {
     for (int i = 0; i < 0x200; i++)
-        freeNodes.AddToFront((CListNode_4b0300*)&nodes[i]);
+        freeNodes.AddToFront((CListLink*)&nodes[i]);
     numInfos = 0;
     FILE* f = FileOpen("data\\procobj.dat", "r");
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
@@ -169,15 +169,15 @@ bool CProcObjMan_5bb::Init() {
 }
 
 void WorldRemove(CEntity* e); // 0x57c480
-extern CList_4b0300 g_c49928; // 0xc49928 the free list of nodes
+extern CList g_c49928; // 0xc49928 the free list of nodes
 // 0x5bb340
 void CProcObjMan_5bb::Func_5bb340() {
     for (int i = 0; i < numInfos; i++) {
         CProcObjNode_5ba* node = (CProcObjNode_5ba*)infos[i].m_list.head;
         while (node) {
             CProcObjNode_5ba* next = (CProcObjNode_5ba*)node->m_node.field_4;
-            infos[i].m_list.Remove((CListNode_4b0300*)node);
-            g_c49928.AddToFront((CListNode_4b0300*)node);
+            infos[i].m_list.Remove((CListLink*)node);
+            g_c49928.AddToFront((CListLink*)node);
             CObject* obj = (CObject*)node->m_node.field_8;
             obj->DeleteRwObject();
             WorldRemove(obj);
@@ -259,8 +259,8 @@ void CProcObjMan_5bb::Func_5bb430(CPlantLocTri* r) {
                         if ((*(unsigned char*)(node[2] + 0x36) & 7) == 4) {
                             gNumTempObjects = (unsigned short)(gNumTempObjects - 1);
                         }
-                        ((CList_4b0300*)piVar3)->Remove((CListNode_4b0300*)node);
-                        g_c49928.AddToFront((CListNode_4b0300*)node);
+                        ((CList*)piVar3)->Remove((CListLink*)node);
+                        g_c49928.AddToFront((CListLink*)node);
                         typedef void(__thiscall * VoidThisFn)(void*);
                         typedef void(__thiscall * DeleteFn)(void*, int);
                         void* obj = (void*)node[2];
@@ -284,17 +284,9 @@ void CProcObjMan_5bb::Func_5bb430(CPlantLocTri* r) {
     }
 }
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_5b9e0b {
-public:
-    void Func_5ba340(void* param_2);
-};
-
 // 0x5ba340
-void CLayoutBulkView_5b9e0b::Func_5ba340(void* param_2) {
-    int param_1 = (intptr_t)this;
-    ((CList_4b0300*)((void*)(param_1 + 0x4c08)))->AddToFront((CListNode_4b0300*)(param_2));
-    return;
+void CProcObjMan_5bb::Func_5ba340(CListLink* node) {
+    freeNodes.AddToFront(node);
 }
 
 // appends the procedural object types from data\procobj.dat (no numInfos reset; the count is bumped
@@ -327,7 +319,7 @@ CObject* CProcObjInfo_5ba::Func_5ba580(float x, float y, float z, float nx, floa
     CObject* obj = 0;
     if (((char*)gModelInfos[model]) && gModelInfos[model]->m_nObjectInfoIndex != -1) {
         if (gNumTempObjects >= 0x96) {
-            g_c49928.AddToFront((CListNode_4b0300*)node);
+            g_c49928.AddToFront((CListLink*)node);
             return 0;
         }
         obj = new CObject(model, true);
@@ -335,7 +327,7 @@ CObject* CProcObjInfo_5ba::Func_5ba580(float x, float y, float z, float nx, floa
     }
     node[2] = (intptr_t)obj;
     if (!obj) {
-        g_c49928.AddToFront((CListNode_4b0300*)node);
+        g_c49928.AddToFront((CListLink*)node);
         return 0;
     }
     (void)x;
@@ -344,7 +336,7 @@ CObject* CProcObjInfo_5ba::Func_5ba580(float x, float y, float z, float nx, floa
     (void)nx;
     (void)ny;
     (void)nz;
-    m_list.AddToFront((CListNode_4b0300*)node);
+    m_list.AddToFront((CListLink*)node);
     return obj;
 }
 

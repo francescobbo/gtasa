@@ -164,7 +164,7 @@ int CPedAcquaintanceScanner::Func_623b80(CPed* ped, int type, int prev, CPed* ot
 }
 
 // 0x623cd0
-bool LoadDecisionFile_623cd0(const char* name, CDecision_5dcab0* out) {
+bool LoadDecisionFile_623cd0(const char* name, CDecision* out) {
     char line[0x200];
     SetWorkDir("data\\decision\\allowed\\");
     FILE* f = FileOpen(name, "r");
@@ -187,7 +187,7 @@ bool LoadDecisionFile_623cd0(const char* name, CDecision_5dcab0* out) {
                 &extra[g][0], &extra[g][1], &extra[g][2], &extra[g][3], &extra[g][4], &extra[g][5]
                DGRP(0), DGRP(1), DGRP(2), DGRP(3), DGRP(4), DGRP(5));
 #undef DGRP
-        CDecision_5dcab0 d;
+        CDecision d;
         d.FromArrays(tasks, probs[0], flags[0], extra[0]);
         out[GetDecisionMakers_623cd0()->eventMap[event]].Set(&d);
     }
@@ -276,7 +276,7 @@ void Func_624350() {
 
 // 0x6243d0
 int Func_6243d0(const char* name, unsigned char type, bool group) {
-    CDecisionMaker_46a130 tmp;
+    CDecisionMaker tmp;
     LoadDecisionFile_623cd0(name, tmp.decisions);
     return GetDecisionMakers_623cd0()->Add(tmp.decisions, type, group);
 }
@@ -956,22 +956,16 @@ unsigned int Func_625390(int param_1, int param_2) {
     return gPedRelations_c98f80[param_2].m_bits[param_1];
 }
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_623985 {
-public:
-    void Func_624c90(void* param_2);
-    void Func_624ca0(int param_2);
-};
-
+// Field offsets follow the original object layout. CPedIntelligence (PedIntelligence.h): +4 task manager, +0x68 event group.
 // 0x624c90
-void CLayoutBulkView_623985::Func_624c90(void* param_2) {
+void CPedIntelligence::Func_624c90(void* param_2) {
     int param_1 = (intptr_t)this;
     ((CTaskManager*)((void*)(param_1 + 4)))->Func_6ad9e0((CTask*)(intptr_t)(param_2));
     return;
 }
 
 // 0x624ca0
-void CLayoutBulkView_623985::Func_624ca0(int param_2) {
+void CPedIntelligence::Func_624ca0(int param_2) {
     int param_1 = (intptr_t)this;
     ((CEventGroup*)((void*)(param_1 + 0x68)))->Func_4b2db0((CEvent*)(intptr_t)(param_2));
     return;

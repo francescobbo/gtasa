@@ -4,6 +4,7 @@
 #include "Pool.h"
 #include "PtrList.h"
 #include "PtrListDouble.h"
+#include "ObjectPool.h"
 #include <stdio.h>
 #include <new>
 #include <string.h>
@@ -14,12 +15,12 @@
 
 // Unit 0x566000-0x567fe0 (split from unit_56061a.cpp; start: low objmap boundary): pools, ptr node pools.
 class CPS2Keyboard;
-extern CPoolRaw_566000* gPools_c0189c[17]; // 0xc0189c: ptr nodes, double nodes, entry info, peds, vehicles,
+extern CUntypedPool* gPools_c0189c[17]; // 0xc0189c: ptr nodes, double nodes, entry info, peds, vehicles,
                                            // buildings, objects, dummies, col models, tasks, events, point
                                            // routes, patrol routes, node routes, task allocators, ped
                                            // intelligence, ped attractors
-static CPoolRaw_566000* NewPool_566000(int n, int elemSize) {
-    CPoolRaw_566000* p = new CPoolRaw_566000;
+static CUntypedPool* NewPool_566000(int n, int elemSize) {
+    CUntypedPool* p = new CUntypedPool;
     if (!p)
         return 0;
     p->objects = new char[n * elemSize];
@@ -43,7 +44,7 @@ void Func_566000() {
 }
 
 // 0x566ef0
-CPoolRaw_566000* CPoolRaw_566000::Func_566ef0(char a0) {
+CUntypedPool* CUntypedPool::Func_566ef0(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -61,7 +62,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_566ef0(char a0) {
 }
 
 // 0x566f50
-CPoolRaw_566000* CPoolRaw_566000::Func_566f50(char a0) {
+CUntypedPool* CUntypedPool::Func_566f50(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -79,7 +80,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_566f50(char a0) {
 }
 
 // 0x566fb0
-CPoolRaw_566000* CPoolRaw_566000::Func_566fb0(char a0) {
+CUntypedPool* CUntypedPool::Func_566fb0(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -97,7 +98,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_566fb0(char a0) {
 }
 
 // 0x567010
-CPoolRaw_566000* CPoolRaw_566000::Func_567010(char a0) {
+CUntypedPool* CUntypedPool::Func_567010(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -115,7 +116,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_567010(char a0) {
 }
 
 // 0x567070
-CPoolRaw_566000* CPoolRaw_566000::Func_567070(char a0) {
+CUntypedPool* CUntypedPool::Func_567070(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -133,7 +134,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_567070(char a0) {
 }
 
 // 0x5670d0
-CPoolRaw_566000* CPoolRaw_566000::Func_5670d0(char a0) {
+CUntypedPool* CUntypedPool::Func_5670d0(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -151,7 +152,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_5670d0(char a0) {
 }
 
 // 0x567130
-CPoolRaw_566000* CPoolRaw_566000::Func_567130(char a0) {
+CUntypedPool* CUntypedPool::Func_567130(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -169,7 +170,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_567130(char a0) {
 }
 
 // 0x567190
-CPoolRaw_566000* CPoolRaw_566000::Func_567190(char a0) {
+CUntypedPool* CUntypedPool::Func_567190(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -187,7 +188,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_567190(char a0) {
 }
 
 // 0x5671f0
-CPoolRaw_566000* CPoolRaw_566000::Func_5671f0(char a0) {
+CUntypedPool* CUntypedPool::Func_5671f0(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -205,7 +206,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_5671f0(char a0) {
 }
 
 // 0x567250
-CPoolRaw_566000* CPoolRaw_566000::Func_567250(char a0) {
+CUntypedPool* CUntypedPool::Func_567250(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -223,7 +224,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_567250(char a0) {
 }
 
 // 0x5672b0
-CPoolRaw_566000* CPoolRaw_566000::Func_5672b0(char a0) {
+CUntypedPool* CUntypedPool::Func_5672b0(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -241,7 +242,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_5672b0(char a0) {
 }
 
 // 0x567310
-CPoolRaw_566000* CPoolRaw_566000::Func_567310(char a0) {
+CUntypedPool* CUntypedPool::Func_567310(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -259,7 +260,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_567310(char a0) {
 }
 
 // 0x567370
-CPoolRaw_566000* CPoolRaw_566000::Func_567370(char a0) {
+CUntypedPool* CUntypedPool::Func_567370(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -277,7 +278,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_567370(char a0) {
 }
 
 // 0x5673d0
-CPoolRaw_566000* CPoolRaw_566000::Func_5673d0(char a0) {
+CUntypedPool* CUntypedPool::Func_5673d0(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -295,7 +296,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_5673d0(char a0) {
 }
 
 // 0x567430
-CPoolRaw_566000* CPoolRaw_566000::Func_567430(char a0) {
+CUntypedPool* CUntypedPool::Func_567430(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -313,7 +314,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_567430(char a0) {
 }
 
 // 0x567490
-CPoolRaw_566000* CPoolRaw_566000::Func_567490(char a0) {
+CUntypedPool* CUntypedPool::Func_567490(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -331,7 +332,7 @@ CPoolRaw_566000* CPoolRaw_566000::Func_567490(char a0) {
 }
 
 // 0x5674f0
-CPoolRaw_566000* CPoolRaw_566000::Func_5674f0(char a0) {
+CUntypedPool* CUntypedPool::Func_5674f0(char a0) {
     if (size > 0) {
         if (ownsArrays) {
             operator delete[](objects);
@@ -348,13 +349,12 @@ CPoolRaw_566000* CPoolRaw_566000::Func_5674f0(char a0) {
     return this;
 }
 
-// object pool at 0xc018b4 (0x19c-byte slots; +0x13c type byte, +0x14 pointer, +0x22 model index)
-extern CPoolRaw_566000* gObjectPool_566000; // 0xc018b4
+// object pool at 0xc018b4 (0x19c-byte slots; +0x13c type byte, +0x14 pointer, +0x22 model index): gObjectPool (ObjectPool.h)
 
 // 0x567550
 // debug dump: prints every live object of type 5 that has a position, then "pools have been cleared"
 void Func_567550() {
-    CPoolRaw_566000* pool = gObjectPool_566000;
+    CObjectPool* pool = gObjectPool;
     int i = pool->size;
     if (i != 0) {
         int off = i * 0x19c;
@@ -385,7 +385,7 @@ void Func_567550() {
 void ShutdownPools_567600() {
     printf("Shutdown pool started\n");
     for (int i = 0; i < 17; i++) {
-        CPoolRaw_566000* pool = gPools_c0189c[i];
+        CUntypedPool* pool = gPools_c0189c[i];
         if (pool) {
             if (pool->size > 0) {
                 if (pool->ownsArrays) {
@@ -555,7 +555,7 @@ void CPtrListDouble::Flush() {
             n->prev->next = n->next;
         if (n->next)
             n->next->prev = n->prev;
-        CPoolRaw_566000* pool = gPools_c0189c[1];
+        CUntypedPool* pool = gPools_c0189c[1];
         int i = (int)(n - (CPtrNodeDouble*)pool->objects);
         pool->flags[i] |= 0x80;
         if (i < pool->firstFree)

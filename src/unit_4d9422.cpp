@@ -23,6 +23,7 @@
 #include "LinkList.h"
 #include "DataGlobalsC.h"
 #include "KeyboardState.h"
+#include "MouseState.h"
 #include "Common.h"
 #include "AnimAssocDefinition.h"
 #include "InterpFrame.h"
@@ -332,8 +333,6 @@ void Func_4dfe90() {
 }
 
 bool IsAppActive();           // 0x77a100
-extern char gMouseCur;        // 0xc007b8
-extern char gMouseOld;        // 0xc007cc
 // 0x4dfb00
 bool CPad::IsCutsceneSkipKeyPressed() {
     if ((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) ||
@@ -349,7 +348,7 @@ bool IsSkipPressed() {
     if (*(short*)(pad + 0x20) && !*(short*)(pad + 0x50))
         goto yes;
     CPad::GetPad(0);
-    if (gMouseCur && !gMouseOld)
+    if (gMouseCur.lmb && !gMouseOld.lmb)
         goto yes;
     CPad::GetPad(0);
     if (gNewKeyState.extended[18] && !gOldKeyState.extended[18])

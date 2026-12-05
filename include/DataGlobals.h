@@ -267,9 +267,8 @@ extern float gSunDirs[16][3]; // 0xc0fc58 sun direction per time-cycle index (Ti
 extern float g_c0fd50; // 0xc0fd50
 extern unsigned char g_c100bc; // 0xc100bc
 extern unsigned short g_c100c0; // 0xc100c0
-extern unsigned int g_c100d0; // 0xc100d0
 extern int g_c10210[]; // 0xc10210 (0x190 bytes per player)
-extern unsigned int g_c10218; // 0xc10218
+extern float g_c10218[]; // 0xc10218 (a float per slot, indexed like g_c10210)
 extern unsigned int g_c2c5f4; // 0xc2c5f4
 extern unsigned int g_c2c5f8; // 0xc2c5f8
 extern unsigned int g_c2e00c; // 0xc2e00c

@@ -58,6 +58,7 @@
 #include "VehPool.h"
 #include "ObjectPool.h"
 #include "OnscreenTimer.h"
+#include "CIntList8.h"
 extern int gScreenW, gScreenH;                                                                              // 0xca3db0, 0xca3db4
 // Unit 0x44a000-0x458e20 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): garages
 // (0x44a0c0..0x44bb60), then path nodes (0x451250..0x458de0); likely two or more objects, no boundary found between them.
@@ -70,13 +71,6 @@ extern char g_9e6a6f;            // 0x9e6a6f
 extern float gPathExtraPos_9ef5b0[3]; // 0x9ef5b0
 extern double gD44a_8a24b0;      // 0x8a24b0
 
-// name inferred: count at +0 and room for 8 ints at +4; 0x4508f0 appends one when not full (no caller)
-class CIntList8 {
-public:
-    bool Func_4508f0(CIntList8* p0);
-    int field_0;    // +0x0
-    int field_4[1]; // +0x4
-};
 
 
 extern unsigned int g_9e3aac_44a;    // 0x9e3aac
@@ -90,7 +84,7 @@ extern int g_9e3a7c_44a[4];          // 0x9e3a7c
 extern int g_9e3a78_44a;             // 0x9e3a78
 extern int gLastResprayGarage;       // 0x9e3a6c
 extern char g_9e3a75;                // 0x9e3a75
-extern char g_9e267a_44a[20][0x100]; // 0x9e267a: 20 rows; 4 shorts per row at 0x40 apart cleared
+extern short g_9e267a[20][0x80]; // 0x9e267a: 20 rows of 0x100 bytes; 4 shorts per row at 0x40 bytes apart (stored cars)
 // 0x44a000
 void Func_44a000() {
     gNumGarages_9e3ab4 = 0;
@@ -109,7 +103,7 @@ void Func_44a000() {
     g_9e3a75 = 0;
     for (int j = 0; j < 4; j++)
         for (int i = 0; i < 20; i++)
-            *(short*)&g_9e267a_44a[i][j * 0x40] = 0;
+            g_9e267a[i][j * 0x20] = 0;
 }
 
 // Garages (0xd8 each at 0x9e3ac0, count 0x9e3ab4): base corner, two edge directions (normalised)
@@ -133,7 +127,8 @@ static float Max4_44a(float a, float b, float c, float d) {
 // 0x44a090
 void InitialiseGarageAudio() {
     gNumGarages_9e3ab4 = 0;
-    char* audio = (char*)&gGarages[0].m_GarageAudio;
+    CGarage* garage0 = gGarages;
+    char* audio = (char*)&garage0->m_GarageAudio;
     for (; (intptr_t)audio < (intptr_t)&gGarages[50].m_GarageAudio; audio += 0xd8)
         ((CAEDoorAudioEntity*)audio)->Reset();
 }
@@ -795,7 +790,6 @@ void Func_44bb30(char a0) {
 }
 
 extern char g_9e3a75;              // 0x9e3a75
-extern short gGarageCars_9e267a[]; // 0x9e267a: 4 x 20 stored cars (0x100 apart, groups 0x40 apart)
 // garages back to their initial state (types 2-5 start closed with a full door)
 // 0x44bb60
 void InitGarages() {
@@ -864,7 +858,7 @@ void InitGarages() {
     g_9e3a75 = 0;
     for (int k = 0; k < 4; k++)
         for (int j = 0; j < 0x14; j++)
-            gGarageCars_9e267a[k * 0x20 + j * 0x80] = 0;
+            g_9e267a[j][k * 0x20] = 0;
 }
 
 // the entity's position is inside the garage's bounds (xy rect, z bottom..top) and every col sphere is
@@ -4484,7 +4478,8 @@ void Func_44ab30(short param_1, int param_2) {
         return;
     }
     gGarages[param_1].m_pTargetCar = (char*)(intptr_t)param_2;
-    ((CEntity*)param_2)->RegisterReference((CEntity**)&gGarages[param_1].m_pTargetCar);
+    CGarage* target = &gGarages[param_1];
+    ((CEntity*)param_2)->RegisterReference((CEntity**)&target->m_pTargetCar);
     if (gGarages[param_1].m_nDoorState == '\x05') {
         gGarages[param_1].m_nDoorState = 0;
     }
@@ -4723,7 +4718,7 @@ extern unsigned short gD44a_c100c0;   // 0xc100c0
 extern float gD44a_8a3320;            // 0x8a3320
 extern double gD44a_8a2580;           // 0x8a2580
 extern double gD44a_8a1d30;           // 0x8a1d30
-extern unsigned int gD44a_c2c5f8[];   // 0xc2c5f8
+extern unsigned int g_c2c5f8; // 0xc2c5f8
 extern float gD44a_8a24f0;            // 0x8a24f0
 extern int gD44a_9ef628[];            // 0x9ef628
 extern unsigned int gD44a_9ef5f4;     // 0x9ef5f4
@@ -4775,8 +4770,8 @@ unsigned int CGarage::IsAnyOtherPedTouchingGarage(int param_2) {
     int* local_10;
     int local_c;
 
-    iVar6 = ((int*)gPedPool)[2];
     local_10 = (int*)gPedPool;
+    iVar6 = local_10[2];
     if (iVar6 != 0) {
         local_14 = iVar6 * 0x7c4;
         piVar8 = (int*)gPedPool;
@@ -6177,7 +6172,7 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
                     for (int sx = minSecX; sx <= maxSecX; sx++) {
                         int iVar11 = (sx & 0xf) + (sy & 0xf) * 0x10;
                         Func_457140(((unsigned int*)gRepeatSectors) + iVar11 * 3, (char*)grid, origin);
-                        Func_457140(gD44a_c2c5f8 + iVar11 * 3, (char*)grid, origin);
+                        Func_457140(&g_c2c5f8 + iVar11 * 3,(char*)grid, origin);
                     }
                 }
             }

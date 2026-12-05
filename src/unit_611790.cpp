@@ -17,9 +17,7 @@
 #include <stdlib.h>
 #include <new>
 #include "GangFollowerOffsets.h"
-extern float g_945654; // 0x945654
-extern float g_94565c; // 0x94565c
-extern float g_94564c; // 0x94564c
+#include "TaskAllocatorIntSlot.h"
 static inline CVector Vec_611(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -35,16 +33,6 @@ extern float g_8badf8;                 // 0x8badf8 0.2
 extern char g_c96770;                  // 0xc96770
 extern int g_c96774;                   // 0xc96774
 
-// MIXED placeholder, reduced: the membership bodies (0x6120b0 / 0x6120c0 / 0x6120d0) are CPedGroupMembership
-// methods and 0x612d90 is CPedGroupIntelligence::Func_612d90 (PedGroup.h). What is left: 0x611aa0 / 0x611bf0
-// (unreferenced setters of field_0, owner not identified).
-// name inferred: two setters of the int at +0, placed beside the CPedGroupDefaultTaskAllocator subclasses (0x611aa0 / 0x611bf0); no caller
-class CTaskAllocatorIntSlot {
-public:
-    void Func_611aa0(int a0);
-    void Func_611bf0(int a0);
-    int field_0; // +0x0
-};
 
 extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
 
@@ -175,13 +163,15 @@ CTaskAllocatorKillThreatsBasicRandomGroup::CTaskAllocatorKillThreatsBasicRandomG
 extern float g_945650; // 0x945650
 extern float g_945658; // 0x945658
 extern float g_945660; // 0x945660
-// the group default task allocator type's value (types 0..5)
+extern char g_94565c[]; // 0x94565c (allocator object, see 0x617381)
+extern CPedGroupDefaultTaskAllocator g_94564c[6]; // 0x94564c (6 allocator objects, 4 bytes each; see 0x617381)
+// the group default task allocator type's value (types 0..5): the address of the entry, a float or an allocator
 // 0x612990
-float* Func_612990(int type) {
+void* Func_612990(int type) {
     switch (type) {
         case 0: return &g_94564c;
         case 1: return &g_945650;
-        case 2: return &g_945654;
+        case 2: return &gPedGroupAllocStandStill_945654;
         case 3: return &g_945658;
         case 4: return &g_94565c;
         case 5: return &g_945660;

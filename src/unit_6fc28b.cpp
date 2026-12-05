@@ -64,10 +64,10 @@ void UpdateHelis() {
             CHeli* h = (CHeli*)Func_6fad60((char*)FindPlayerPed(-1), makePolice);
             if (gHelis[0] == 0) {
                 gHelis[0] = h;
-                h->RegisterReference((CEntity**)&gHelis[0]);
+                h->RegisterReference(&gHelis[0]);
             } else if (gHelis[1] == 0) {
                 gHelis[1] = h;
-                h->RegisterReference((CEntity**)&gHelis[1]);
+                h->RegisterReference(&gHelis[1]);
             }
         }
     }

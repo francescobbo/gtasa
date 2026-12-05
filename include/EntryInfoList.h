@@ -5,8 +5,8 @@
 #include "EntryInfoNode.h"
 class CEntryInfoList {
 public:
-    CEntryInfoList() { first = 0; } // inline: CPhysical's ctor 0x5531f0 (EH state for the member)
-    ~CEntryInfoList() { Flush(); }  // inline: CPhysical's dtor 0x553420
+    CEntryInfoList() { first = 0; } // inline: part of CPhysical's ctor (EH state for the member), see Physical.h
+    ~CEntryInfoList() { Flush(); }  // inline: part of CPhysical's dtor, see Physical.h
     void Flush();                   // 0x546eb0 every node freed
     // a new entry for item on the sector list (inline in 0x555980)
     CEntryInfoNode* InsertItem(CPtrListDouble* list, void* item, void* sector) {

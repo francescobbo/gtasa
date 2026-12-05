@@ -10,9 +10,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 class CParamBlock_5fa438;
 CParamBlock_5fa438* GetWeaponInfo(int, int); // 0x7771e0
-extern int g_c960ec; // 0xc960ec
-extern int g_c960f0; // 0xc960f0
-extern int g_c960f4; // 0xc960f4
+extern int g_c960ec[][4]; // 0xc960ec (the same array as unit_62d160's: three weapons per gang, 0x10 each; g_c960f0 / g_c960f4 are its [0][1] / [0][2])
 extern int g_c960fc; // 0xc960fc
 extern int g_c96100; // 0xc96100
 extern int g_c96104; // 0xc96104
@@ -94,9 +92,9 @@ int Func_5fa5a0(short type) {
 
 // 0x5fa680
 int Func_5fa680() {
-    g_c960ec = 22;
-    g_c960f0 = 28;
-    g_c960f4 = 0;
+    g_c960ec[0][0] = 22;
+    g_c960ec[0][1] = 28;
+    g_c960ec[0][2] = 0;
     g_c960fc = 22;
     g_c96100 = 0;
     g_c96104 = 0;

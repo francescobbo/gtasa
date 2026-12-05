@@ -65,6 +65,15 @@ public:
     void Func_5cdaa0(int on);                    // 0x5cdaa0 bit 10 (0x400)
     void Func_5cdb60(int on);                    // 0x5cdb60 bit 8 (0x100), a second copy of 0x5cd950
     void Func_5cdb90(int on);                    // 0x5cdb90 bit 10 (0x400), a second copy of 0x5cdaa0
+    // kind setters (flags bits 11-14, see Flags12): when on, kind := the number in the comment; off: no change
+    void Func_5cd980(int on);                    // 0x5cd980 kind 4
+    void Func_5cd9b0(int on);                    // 0x5cd9b0 kind 5
+    void Func_5cd9e0(int on);                    // 0x5cd9e0 kind 6
+    void Func_5cda10(int on);                    // 0x5cda10 kind 7
+    void Func_5cda40(int on);                    // 0x5cda40 kind 1
+    void Func_5cda70(int on);                    // 0x5cda70 kind 2
+    void Func_5cdad0(int on);                    // 0x5cdad0 kind 10
+    void Func_5cdb00(int on);                    // 0x5cdb00 kind 11
     void Func_5f6f20(int on);                    // 0x5f6f20 bit 9 (0x200), a second copy of 0x407360 (src/render/unit_5f1820.cpp)
     // the flag word at +0x12 as bits (a type only; the class declares no fields yet): kind = bits 11-14
     struct Flags12 {

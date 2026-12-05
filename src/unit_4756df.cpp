@@ -804,7 +804,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CollectParameters(2);
             CVehicle* v = (CVehicle*)(gVehiclePool->AtHandle(gScriptParams[0].iParam));
             char* o = ObjAtHandle_836(gScriptParams[1].iParam);
-            UpdateCompareFlag(v && ((CVehicle*)v)->HasCollidedWith(o));
+            UpdateCompareFlag(v && ((CVehicle*)v)->HasCollidedWith((CEntity*)o));
             return 0;
         }
         case 0x834: // the active cam: Func_5192e0(param 0, param 1) (floats)
@@ -1644,7 +1644,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             else if (mode == 1)
                 mode = 0x19f;
             int p5 = gScriptParams[5].iParam;
-            CTask* t = new CTaskComplexDrivePointRoute((intptr_t)veh, (intptr_t)gRoute_ca64a0_s0, speed, p3, mode, -1.0f, p5);
+            CTask* t = new CTaskComplexDrivePointRoute((intptr_t)veh, (intptr_t)&gRoute_ca64a0_s0, speed, p3, mode, -1.0f, p5);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

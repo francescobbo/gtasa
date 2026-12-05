@@ -61,7 +61,7 @@ bool __stdcall Func_6c2ef0(CEntity* subject, CEntity* entity, CVector* closest) 
 void CEntitySeekPosCalculatorFixedPos::Compute(CPed* ped, CEntity* e, CVector* out) { Func_611320(ped, &pos, out); }
 
 // 0x6c2f30
-CGangFollowerOffsets_6c2::CGangFollowerOffsets_6c2() {
+CGangFollowerOffsets::CGangFollowerOffsets() {
     spacing = 1.0f;
     xy[0] = -1.0f;
     xy[1] = 1.0f;
@@ -99,4 +99,4 @@ CGangFollowerOffsets_6c2::CGangFollowerOffsets_6c2() {
 
 // 0x89c2f0 target: ??__EgGangFollowerOffsets@@YAXXZ
 // 0x89de10 target: ??__FgGangFollowerOffsets@@YAXXZ
-CGangFollowerOffsets_6c2 gGangFollowerOffsets; // 0xca6da0
+CGangFollowerOffsets gGangFollowerOffsets; // 0xca6da0

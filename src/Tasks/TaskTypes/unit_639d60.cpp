@@ -194,10 +194,6 @@ bool CTaskSimplePlayHandSignalAnim::MakeAbortable(void* ped, int priority, void*
     return CTaskSimpleAnim::MakeAbortable(ped, priority, event);
 }
 
-struct CHandSignalIK_63a {
-    bool HasChain(int chain, CPed* ped); // 0x636060
-};
-
 static CEntity* CreateAnimatedHand_63a(int model, CPed* ped, char left, int animGroup, int animId) {
     CEntity* object = new CHandObject(model, ped, left);
     if (object) {
@@ -213,7 +209,7 @@ static CEntity* CreateAnimatedHand_63a(int model, CPed* ped, char left, int anim
 void CTaskSimplePlayHandSignalAnim::Func_63a650(CPed* ped) {
     float random = (float)((rand() & 0xffff) * 0.000030517578125);
     int animation = 0x140 - (int)(random * -5.0);
-    bool both = !ped->GetHeldEntity() && !(*(CHandSignalIK_63a*)&gIkMgr).HasChain(0, ped) && *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 0;
+    bool both = !ped->GetHeldEntity() && !gIkMgr.HasChain(0, ped) && *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 0;
     CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, both ? 0x4d : 0x4e, animation, field_14);
     field_8 = (intptr_t)anim;
     anim->SetFinishCallback((AnimCallback)Func_639f60, this);
@@ -265,7 +261,7 @@ bool CTaskComplexPlayHandSignalAnim::AlternateModels(CPed* ped) {
 // 0x63ac00
 void* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(void* actor) {
     CPed* ped = (CPed*)actor;
-    if ((*(CHandSignalIK_63a*)&gIkMgr).HasChain(1, ped))
+    if (gIkMgr.HasChain(1, ped))
         return 0;
     if (field_c == -1) {
         field_c = Group(ped);
@@ -356,7 +352,7 @@ CTask* CTaskComplexPlayHandSignalAnim::Clone() {
 // 0x63b5c0
 bool CTaskSimplePlayHandSignalAnim::ProcessPed(void* actor) {
     CPed* ped = (CPed*)actor;
-    if ((*(CHandSignalIK_63a*)&gIkMgr).HasChain(1, ped) || (field_c & 1))
+    if (gIkMgr.HasChain(1, ped) || (field_c & 1))
         return true;
     if (!field_8) {
         if (gNumTempObjects + 1 > 0x95)
@@ -394,19 +390,8 @@ CTask* CTaskSimpleRunNamedAnim::Clone() {
                                        (field_c & 2) >> 1, (field_c & 0x10) >> 4, (field_c & 0x20) >> 5, (field_c & 4) >> 2);
 }
 
-// the deleting dtor, a raw view like the ctors (no object of the class is built here, so the compiler
-// emits no ??_G of its own)
-struct CTaskSimpleRunAnimDel_639 : CTaskSimpleAnim {
-    CTaskSimpleRunAnimDel_639();
-    void* Delete_63b260(unsigned flags);
-};
-// 0x63b260
-void* CTaskSimpleRunAnimDel_639::Delete_63b260(unsigned flags) {
-    this->CTaskSimpleAnim::~CTaskSimpleAnim();
-    if (flags & 1)
-        CTask::operator delete(this);
-    return this;
-}
+// 0x63b260 target: ??_GCTaskSimpleRunAnim@@UAEPAXI@Z
+// (deleting dtor: compiler-generated from the implicit ~CTaskSimpleRunAnim; no body here)
 
 // the anim (+0x10 group, +0x14 id) blended in unless the clump already runs it; done (+0xc bit 0) by
 // its finish callback (0x639f60)
@@ -531,15 +516,6 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
 // 0x63a3e0
 int CTaskSimpleRunAnimLoopedMiddle::GetTaskType() { return field_6c; }
 
-class CTypedBulkCall_4d8d70 {
-public:
-    int Call(int); // 0x4d8d70
-};
-class CTypedBulkCall_4da100 {
-public:
-    void Call(float*, float); // 0x4da100
-};
-
 // 0x63a020
 void CTaskSimpleRunAnim::Func_63a020(CPed* ped) {
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, field_10, field_14, field_18);
@@ -551,8 +527,8 @@ void CTaskSimpleRunAnim::Func_63a020(CPed* ped) {
 void Func_63a180(int param_1, int param_2) {
     int iVar1;
 
-    iVar1 = ((CTypedBulkCall_4d8d70*)(param_1))->Call((int)(0));
-    ((CTypedBulkCall_4da100*)(iVar1))->Call((float*)((float*)(param_2 + 0x50)), (float)(0.0));
+    iVar1 = (intptr_t)((CAnimBlendAssociation*)(param_1))->GetNode(0);
+    ((CAnimBlendNode*)(iVar1))->GetCurrentTranslation((float*)((float*)(param_2 + 0x50)), (float)(0.0));
     *(unsigned char*)(param_2 + 0xc) = *(unsigned char*)(param_2 + 0xc) | 0x40;
     *(unsigned short*)(param_1 + 0x2e) = *(unsigned short*)(param_1 + 0x2e) | 0x2000;
     if (((*(unsigned char*)(param_1 + 0x2e) >> 3 & 1) == 0) && (*(int*)(param_1 + 0x30) != 2)) {

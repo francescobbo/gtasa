@@ -18,7 +18,6 @@ extern char g_d0d000, g_bd6f3d;                                                 
 
 // Unit 0x578960-0x57a570 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): time cycle boxes.
 extern float g_93f8ac; // 0x93f8ac
-extern float g_c0f6a0; // 0xc0f6a0
 extern float g_c0f6a4; // 0xc0f6a4
 extern float g_c0f6a8; // 0xc0f6a8
 extern float g_c0f6b8; // 0xc0f6b8
@@ -87,7 +86,7 @@ void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox** best, fl
     }
 }
 
-extern CColourSet_577 gCurColours_c0f6a0; // 0xc0f6a0
+extern CColourSet gCurColours_c0f6a0; // 0xc0f6a0
 extern char g_cdb1e6;                     // 0xcdb1e6
 extern char g_cdb1e7;                     // 0xcdb1e7
 bool PickupSpecialCoronaZone();           // 0x742760
@@ -99,31 +98,31 @@ void Func_578ca0() {
     if (g_cdb1e6) {
         gCurColours_c0f6a0.field_0 = 0;
         gCurColours_c0f6a0.field_4 = 0.4f;
-        *(int*)&gCurColours_c0f6a0.field_48 = 0;
+        gCurColours_c0f6a0.field_48_32 =0;
         gCurColours_c0f6a0.field_10 = 0.4f;
         gCurColours_c0f6a0.field_4c = 0;
-        *(int*)&gCurColours_c0f6a0.field_24 = 0x800000;
+        gCurColours_c0f6a0.field_24_32 =0x800000;
         gCurColours_c0f6a0.field_8 = 0;
-        *(int*)&gCurColours_c0f6a0.field_28 = 0;
+        gCurColours_c0f6a0.field_28_32 =0;
         gCurColours_c0f6a0.field_c = 0;
-        *(int*)&gCurColours_c0f6a0.field_2c = 0x80;
+        gCurColours_c0f6a0.field_2c_32 =0x80;
         gCurColours_c0f6a0.field_14 = 0;
     }
     if (g_cdb1e7) {
         gCurColours_c0f6a0.field_58 = 0;
         gCurColours_c0f6a0.field_0 = 0;
         gCurColours_c0f6a0.field_4 = 0;
-        *(int*)&gCurColours_c0f6a0.field_48 = 0;
+        gCurColours_c0f6a0.field_48_32 =0;
         gCurColours_c0f6a0.field_8 = 1.0f;
         gCurColours_c0f6a0.field_4c = 0;
         gCurColours_c0f6a0.field_14 = 1.0f;
         gCurColours_c0f6a0.field_9c = 0;
         gCurColours_c0f6a0.field_a0 = 0;
-        *(int*)&gCurColours_c0f6a0.field_24 = 0;
+        gCurColours_c0f6a0.field_24_32 =0;
         gCurColours_c0f6a0.field_c = 0;
-        *(int*)&gCurColours_c0f6a0.field_28 = 0x80;
+        gCurColours_c0f6a0.field_28_32 =0x80;
         gCurColours_c0f6a0.field_10 = 0;
-        *(int*)&gCurColours_c0f6a0.field_2c = 0x800000;
+        gCurColours_c0f6a0.field_2c_32 =0x800000;
     }
 }
 
@@ -137,7 +136,7 @@ void Func_578c80() {
 }
 
 // 0x578d80
-float Func_578d80() { return g_c0f6a0 * g_93f8ac; }
+float Func_578d80() { return gCurColours_c0f6a0.field_0 * g_93f8ac; }
 
 // 0x578da0
 float Func_578da0() { return g_c0f6a4 * g_93f8ac; }
@@ -202,7 +201,7 @@ static inline bool NoAmbient_578e(int i) { return !gTcTable_c0f188[i] && !gTcTab
 // towards weathers 0 / 1 above 20 m for weathers 2 / 3), the extra-colour and far-clip boxes, the fades
 // (0xc0d054, 0xd0d07c, 0xd0d084), the sun direction, then 0x578ca0
 // 0x578e80
-void CalcColoursForPoint(CVector pos, CColourSet_577* out) {
+void CalcColoursForPoint(CVector pos, CColourSet* out) {
     float x = pos.x, y = pos.y, z = pos.z;
     CTimeCycleBox *lodBox, *fc1, *fc2, *extra;
     float lodStr, fcStr1, fcStr2, extraStr;
@@ -241,11 +240,11 @@ void CalcColoursForPoint(CVector pos, CColourSet_577* out) {
     }
     float wa = 1.0f - wb;
     int oldW = gOldWeather;
-    CColourSet_577 curOld(cur, oldW);
-    CColourSet_577 nextOld(next, oldW);
+    CColourSet curOld(cur, oldW);
+    CColourSet nextOld(next, oldW);
     int newW = gNewWeather;
-    CColourSet_577 curNew(cur, newW);
-    CColourSet_577 nextNew(next, newW);
+    CColourSet curNew(cur, newW);
+    CColourSet nextNew(next, newW);
 
     float hf = (float)((PlaceablePos_578e(&gCamera)->z - 20.0) / 200.0);
     if (hf < 0.0)
@@ -262,29 +261,29 @@ void CalcColoursForPoint(CVector pos, CColourSet_577* out) {
     if (blend) {
         float hh = 1.0f - hg;
         if (oldW == 2) {
-            CColourSet_577 a(cur, 0);
+            CColourSet a(cur, 0);
             curOld.Interpolate(&curOld, &a, hh, hg, false);
-            CColourSet_577 b(next, 0);
+            CColourSet b(next, 0);
             nextOld.Interpolate(&nextOld, &b, hh, hg, false);
         } else if (oldW == 3) {
-            CColourSet_577 a(cur, 1);
+            CColourSet a(cur, 1);
             curOld.Interpolate(&curOld, &a, hh, hg, false);
-            CColourSet_577 b(next, 1);
+            CColourSet b(next, 1);
             nextOld.Interpolate(&nextOld, &b, hh, hg, false);
         }
         if (newW == 2) {
-            CColourSet_577 a(cur, 0);
+            CColourSet a(cur, 0);
             curNew.Interpolate(&curNew, &a, hh, hg, false);
-            CColourSet_577 b(next, 0);
+            CColourSet b(next, 0);
             nextNew.Interpolate(&nextNew, &b, hh, hg, false);
         } else if (newW == 3) {
-            CColourSet_577 a(cur, 1);
+            CColourSet a(cur, 1);
             curNew.Interpolate(&curNew, &a, hh, hg, false);
-            CColourSet_577 b(next, 1);
+            CColourSet b(next, 1);
             nextNew.Interpolate(&nextNew, &b, hh, hg, false);
         }
     }
-    CColourSet_577 oldMix(0, 0), newMix(0, 0); // the original builds these without a ctor; filled entirely below
+    CColourSet oldMix(0, 0), newMix(0, 0); // the original builds these without a ctor; filled entirely below
     oldMix.Interpolate(&curOld, &nextOld, ha, hb, false);
     newMix.Interpolate(&curNew, &nextNew, ha, hb, false);
     out->Interpolate(&oldMix, &newMix, wa, wb, false);
@@ -413,14 +412,14 @@ void CalcColoursForPoint(CVector pos, CColourSet_577* out) {
     }
     if (fade) {
         float inv = one - g_c0d054;
-        CColourSet_577 c(g_c0d05c, g_c0d058);
+        CColourSet c(g_c0d05c, g_c0d058);
         bool flag = NoAmbient_578e(g_c0d05c * 23 + g_c0d058);
         out->Interpolate(out, &c, inv, g_c0d054, flag);
     }
     if (0.0f < gUnderWaterness) {
-        CColourSet_577 a(cur, 20);
-        CColourSet_577 b(next, 20);
-        CColourSet_577 mix(0, 0); // filled by the interpolation
+        CColourSet a(cur, 20);
+        CColourSet b(next, 20);
+        CColourSet mix(0, 0); // filled by the interpolation
         mix.Interpolate(&a, &b, ha, hb, false);
         out->Interpolate(out, &mix, one - gUnderWaterness, gUnderWaterness, false);
     }
@@ -428,7 +427,7 @@ void CalcColoursForPoint(CVector pos, CColourSet_577* out) {
         float inv = one - g_d0d084;
         int h = g_940868 % 8;
         int w = g_940868 / 8 + 21;
-        CColourSet_577 c(h, w);
+        CColourSet c(h, w);
         bool flag = NoAmbient_578e(h * 23 + w);
         out->Interpolate(out, &c, inv, g_d0d084, flag);
     }
@@ -532,7 +531,7 @@ void CalcColoursForPoint(CVector pos, CColourSet_577* out) {
     Func_578ca0();
 }
 
-void CalcColoursForPoint(CVector p, CColourSet_577* out); // 0x578e80
+void CalcColoursForPoint(CVector p, CColourSet* out); // 0x578e80
 // the current colours at the camera
 // 0x57a530
 void Func_57a530() {
@@ -541,7 +540,7 @@ void Func_57a530() {
 }
 
 extern float gDraft_c0d054;                               // 0xc0d054
-extern unsigned int gDraft_c0f694;                        // 0xc0f694
+extern int gDraft_c0f694;                                 // 0xc0f694
 void CalcColoursForPoint(float, float, unsigned int, float*); // 0x578e80
 
 // 0x57a4c0
@@ -549,10 +548,10 @@ float Func_57a4c0(float param_1, float param_2, float param_3) { // returns st0 
     bool bVar1;
     unsigned char local_b4[80];
     float local_64;
-    unsigned int local_8;
+    float local_8; // the saved gDraft_c0d054 (fld/fstp of the float in the original, 0x57a4d0 and 0x57a517)
 
     bVar1 = gDraft_c0f694 != 0;
-    local_8 = *(const unsigned int*)&gDraft_c0d054;
+    local_8 = gDraft_c0d054;
     gDraft_c0d054 = 0;
     gDraft_c0f694 = 0;
     CalcColoursForPoint(param_1, param_2, *(unsigned int*)&param_3, (float*)(local_b4));

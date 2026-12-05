@@ -56,9 +56,9 @@
 #include "PedPool.h"
 #include "ObjectPool.h"
 #include "ColLine.h"
+#include "PlayerInfo.h"
 bool BloodOn();                // 0x54d750 (no this: a plain function returning true)
 bool GetIsOnScreenComplex();   // 0x54d7a0 (no this: reads the byte at 0xbffed8)
-extern float d6c_94a458; // 0x94a458
 extern char gCheat_9e0cb3; // 0x9e0cb3
 extern unsigned short d6c_93ff6c; // 0x93ff6c
 extern int g_ca8080;                         // 0xca8080
@@ -133,7 +133,6 @@ void DriveBikeAI(CVehicle* v);                                 // 0x43a050
 void Func_431b80(CVehicle* v);                                 // 0x431b80
 void MoveSimpleBike(CVehicle* v);                              // 0x438c50
 
-extern char gPlayers[]; // 0xc100d0 (+0x190 per player: the ped)
 // --- slot 22 (0x6db560): collision with another entity ---
 extern CColPoint gWheelColPoints_6db[4];                                                                                        // 0xca8088 the suspension lines' col points
 extern float g_ca82a4;                                                                                                          // 0xca82a4
@@ -582,7 +581,7 @@ void CAutomobile::NitrousControl(int a0) {
             this->m_fTireTemperature = 9.999999974752427e-07f;
             if (!(*(char*)&this->m_nNitroBoosts)) {
                 this->m_nHandlingFlags &= 0xfff7ffff;
-                ((CBike*)this)->RemoveUpgrade(0xf);
+                ((CVehicle*)this)->RemoveUpgrade(0xf);
                 this->m_fTireTemperature = 1.0f;
             }
         }
@@ -1400,7 +1399,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(char a0) {
     }
     if (engine > 0xe1 && this->m_fHealth > 250.0)
         this->m_fHealth = this->m_fHealth - 2.0;
-    ((CBike*)this)->ProcessDelayedExplosion();
+    ((CVehicle*)this)->ProcessDelayedExplosion();
 }
 
 // 0x6d5600
@@ -1656,7 +1655,7 @@ notBuilding:
                     if (p)
                         p->Say((o->m_typeStatus & 7) == 3 ? 0x24 : 0x1d, 0, 1.0f, 0, 0, 0);
                 }
-                (*(CSpeech*)&g_c97e88).Func_61e970(0x11, this);
+                g_c97e88.Add(0x11, (CPed*)this);
             }
             short oldHealth = (short)this->m_fHealth;
             float h = this->m_fHealth;
@@ -3119,7 +3118,7 @@ void CAutomobile::ScanForCrimes() {
     d.y = pp->y - me->y;
     d.z = pp->z - me->z;
     if (d.y * d.y + d.x * d.x + d.z * d.z < 400.0)
-        (*(CPlayerPed**)(gPlayers + gPlayerIndex * 0x190))->RaiseWantedLevel(1);
+        gPlayerInfos[gPlayerIndex].m_ped->RaiseWantedLevel(1);
 }
 
 // --- 0x6ddb50: placed on the road ---
@@ -4003,7 +4002,7 @@ void CAutomobile::ProcessControl() {
         }
         status = m_typeStatus >> 3;
         if (status == 0) {
-            ((CBike*)this)->ProcessSirenAndHorn(!(m_nHandlingFlags & 0x20000) && !gCheat && !(flags & 0x10));
+            ((CVehicle*)this)->ProcessSirenAndHorn(!(m_nHandlingFlags & 0x20000) && !gCheat && !(flags & 0x10));
         } else {
             unsigned short w = (unsigned short&)m_nAlarmState;
             if ((w == 0 || w == 0xffff || status == 5) && m_hornTimer)
@@ -4295,7 +4294,7 @@ short CAutomobile::RcbanditCheckHitWheels() {
     }
     for (int y = yMin; y <= yMax; y++)
         for (int x = xMin; x <= xMax; x++)
-            if (RcbanditCheck1CarWheels(((char*)&gRepeatSectors) + ((y & 0xf) * 16 + (x & 0xf)) * 12))
+            if (RcbanditCheck1CarWheels(&gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)]))
                 return 1;
     return 0;
 }
@@ -4938,7 +4937,7 @@ extern float d6c_8bc3d4;          // 0x8bc3d4
 extern float d6c_8bc3d8;          // 0x8bc3d8
 extern float d6c_8bc400;          // 0x8bc400
 extern float d6c_8bc41c;          // 0x8bc41c
-extern double d6c_8bc478;         // 0x8bc478
+extern float d6c_8bc478;          // 0x8bc478
 extern float d6c_8bc5d0;          // 0x8bc5d0
 extern double d6c_8bc5d8;         // 0x8bc5d8
 extern float d6c_8bc5e0;          // 0x8bc5e0
@@ -4961,14 +4960,14 @@ extern float d6c_94a478;          // 0x94a478
 extern float d6c_94a4b8;          // 0x94a4b8
 extern float d6c_94a530;          // 0x94a530
 extern float d6c_94a534;          // 0x94a534
-extern unsigned char d6c_95c4ce;  // 0x95c4ce
+extern char d6c_95c4ce;           // 0x95c4ce
 extern int d6c_9e0be8;            // 0x9e0be8
 extern int d6c_9e0bec;            // 0x9e0bec
 extern int d6c_9e2358;            // 0x9e2358
-extern unsigned char d6c_c0fee4;  // 0xc0fee4
+extern char d6c_c0fee4;           // 0xc0fee4
 extern char d6c_c101bc[];         // 0xc101bc
-extern char d6c_c10210[];         // 0xc10210
-extern char d6c_c10218[];         // 0xc10218
+extern int d6c_c10210[];          // 0xc10210 (0x190 bytes per player)
+extern float d6c_c10218[];        // 0xc10218 (a float per slot, as DataGlobals.h)
 extern float d6c_ca829c;          // 0xca829c
 extern float d6c_ca82a0;          // 0xca82a0
 extern float d6c_ca82a8;          // 0xca82a8
@@ -5657,7 +5656,7 @@ void CAutomobile::ProcessHarvester() {
             if (obj[6] != 0) {
                 void* rwMat = (void*)(*(int*)(obj[6] + 4) + 0x10);
                 if (obj[5] == 0) {
-                    ((CObject*)obj)->UpdateRwMatrix((float*)rwMat);
+                    ((CSimpleTransform*)((char*)obj + 4))->UpdateRwMatrix((float*)rwMat); // the placement at +4 (0x560070 reads this+0xc)
                 } else {
                     ((CMatrix*)obj[5])->UpdateRwMatrix((float*)rwMat);
                 }
@@ -5665,7 +5664,7 @@ void CAutomobile::ProcessHarvester() {
             ((CObject*)obj)->UpdateRwFrame();
             typedef void(__thiscall * Vfn4)(void*, int);
             (*(Vfn4*)(*(int*)obj + 0x10))(obj, 0);
-            (*(short*)&gNumTempObjects)++;
+            gNumTempObjects++;
             WorldAdd((CEntity*)obj);
         }
         (*(char*)&this->m_harvesterParticleCounter)--;
@@ -6105,8 +6104,8 @@ void CAutomobile::TankControl() {
             float s = (float)sin((double)this->m_fDoomVerticalRotation);
             float c = (float)cos((double)this->m_fDoomVerticalRotation);
             CVector off;
-            off.x = d6c_94a458 + (c * (*(float*)&g_ca8298) - s * d6c_ca829c);
-            off.y = d6c_94a45c + (*(float*)&g_ca8298) * s + d6c_ca829c * c;
+            off.x = g_94a458.x + (c * g_ca8298.x - s * d6c_ca829c);
+            off.y = d6c_94a45c + g_ca8298.x * s + d6c_ca829c * c;
             off.z = d6c_94a460 + (d6c_ca82a0 - (float)1.0);
             MultiplyMatrixWithVector(&muzzle, (*(CMatrix**)&this->m_matrix), &off);
         } else {
@@ -6456,8 +6455,8 @@ void CAutomobile::BlowUpCar(int a0, int a1) {
     if ((this->m_vehicleFlagBytes[2] & 0x20) == 0) return;
     if ((void*)a0 == (void*)FindPlayerPed(-1) || (void*)a0 == FindPlayerVehicle(-1, false)) {
         int off = (unsigned int)gPlayerIndex * 400;
-        *(int*)(d6c_c10210 + off) += 0x14;
-        *(float*)(d6c_c10218 + off) += 10.0;
+        *(int*)((char*)d6c_c10210 + off) += 0x14;
+        *(float*)((char*)d6c_c10218 + off) += 10.0;
         d6c_572cd0(0x7d, (float)(d6c_853e0c() % 6000 + 4000));
     }
     if (this->m_modelIndex == 0x1e8) {
@@ -6615,7 +6614,7 @@ void CAutomobile::Func_6e28b0() {
     }
     for (int y = y0; y <= y1; ++y) {
         for (int x = x0; x <= x1; ++x) {
-            void* list = (void*)(((char*)&gRepeatSectors) + ((y & 0xf) * 16 + (x & 0xf)) * 12);
+            void* list = &gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)];
             Func_6dc760(list);
         }
     }

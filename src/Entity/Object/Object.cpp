@@ -14,6 +14,7 @@
 #include "VehicleModelInfo.h"
 #include "Chain.h"
 #include "PtrNodeDouble.h"
+#include "PtrListDouble.h"
 #include "PathFind.h"
 #include "Buoyancy.h"
 #include "FireMgr.h"
@@ -166,7 +167,7 @@ void AddColRef(int slot);                              // 0x41b530
 void ClearBlip(int type, int handle);                  // 0x5a52d0
 void RemoveTxdRef_766090(int slot);                    // 0x766090
 // list node {object, next, prev} of the object list headed at 0xc2e000
-extern CPtrNodeDouble* gObjectList_5b6; // 0xc2e000 (declcheck-ok: the list head of g_c2e000)
+extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (the list head is its first word)
 void* PtrNodeDoubleAlloc(size_t);       // 0x567e70
 void PtrNodeDoubleFree(void* n);        // 0x567e80
 
@@ -179,18 +180,18 @@ void CObject::Func_5b62e0() {
         n = 0;
     m_listNode = n;
     n->prev = 0;
-    n->next = gObjectList_5b6;
-    if (gObjectList_5b6)
-        gObjectList_5b6->prev = n;
-    gObjectList_5b6 = n;
+    n->next = gListObjectsWithControlCode.first;
+    if (gListObjectsWithControlCode.first)
+        gListObjectsWithControlCode.first->prev = n;
+    gListObjectsWithControlCode.first = n;
 }
 
 // 0x5b6330
 void CObject::Func_5b6330() {
     CPtrNodeDouble* n = (CPtrNodeDouble*)m_listNode;
     if (n) {
-        if (gObjectList_5b6 == n)
-            gObjectList_5b6 = n->next;
+        if (gListObjectsWithControlCode.first == n)
+            gListObjectsWithControlCode.first = n->next;
         if (n->prev)
             n->prev->next = n->next;
         if (n->next)
@@ -328,10 +329,10 @@ void CObject::Init() {
             n = 0;
         m_listNode = n;
         n->prev = 0;
-        n->next = gObjectList_5b6;
-        if (gObjectList_5b6)
-            gObjectList_5b6->prev = n;
-        gObjectList_5b6 = n;
+        n->next = gListObjectsWithControlCode.first;
+        if (gListObjectsWithControlCode.first)
+            gListObjectsWithControlCode.first->prev = n;
+        gListObjectsWithControlCode.first = n;
     }
     m_scale = 1.0f;
     field_174 = 0;

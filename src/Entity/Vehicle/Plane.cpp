@@ -363,7 +363,7 @@ void CPlane::PreRender() {
 // 0x6ff910
 void CPlane::Render() {
     this->m_nTimeTillWeNeedThisCar = gTimeMs + 3000; // the declared field_4d0 sits at +0xd20 here (CAutomobile is larger than the pads assume)
-    Func_70ad10();
+    CVehicle::Render();
 }
 
 // 0x6ff930

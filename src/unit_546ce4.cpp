@@ -18,68 +18,31 @@
 #include <stdio.h>
 #include "DataGlobalsC.h"
 
-class CShortPosRecord { // name inferred: three shorts (x, y, z) set together with two bytes, plus flag setters
-public:
-    void Func_546f60(char a0);
-    void Func_546fb0(int a0);
-    void Func_546fc0(char a0);
-    void Func_546fd0(short a0, short a1, short a2, char a3, char a4);
-    void Func_546dd0(); // 0x546dd0
-    void Func_546f90(unsigned char a0);
-    short field_0; // +0x0
-    short field_2; // +0x2
-    short field_4; // +0x4
-    char field_6;  // +0x6
-    char field_7;  // +0x7
-    char pad_8[0x14];
-    unsigned int : 29;
-    unsigned int field_1c_b29 : 1; // +0x1c
-    unsigned int : 2;
-    char pad_20[0x8];
-    char field_28; // +0x28
-    char pad_29[0x7];
-    int field_30; // +0x30
-    char pad_34[0x18];
-    char field_4c; // +0x4c
-};
+#include "CShortPosRecord.h"
+#include "CBoxHolder.h"
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950 (unit_5483f0.cpp)
 extern char gLineBuffer[0x200];                  // 0xbfeb38
 
-class CBoxHolder : public CBoundingBox { // name inferred: its three constructors call the CBoundingBox constructor 0x41a870 on this and return this
-public:
-    CBoxHolder* Func_5475f0();
-    CBoxHolder* Func_547600();
-    CBoxHolder* Func_547610();
-    char field_18[0x8]; // +0x18
-    float field_20; // +0x20
-    char pad_24[0xd];
-    char field_31; // +0x31
-    char pad_32[0x12];
-    int field_44; // +0x44
-};
 
-// the pool members, out of line (explicit instantiation of ObjectPool<CEntryInfoSlot_546> below)
-// 0x546d40 target: ?IsFreeAt@?$ObjectPool@UCEntryInfoSlot_546@@@@QAE_NH@Z
-// 0x546d60 target: ?GetId@?$ObjectPool@UCEntryInfoSlot_546@@@@QAEHH@Z
-// 0x546d80 target: ?SetFreeAt@?$ObjectPool@UCEntryInfoSlot_546@@@@QAEXH_N@Z
-// 0x546db0 target: ?SetIdAt@?$ObjectPool@UCEntryInfoSlot_546@@@@QAEXHE@Z
+// the pool members, out of line (explicit instantiation of ObjectPool<CEntryInfoNode> below)
+// 0x546d40 target: ?IsFreeAt@?$ObjectPool@VCEntryInfoNode@@@@QAE_NH@Z
+// 0x546d60 target: ?GetId@?$ObjectPool@VCEntryInfoNode@@@@QAEHH@Z
+// 0x546d80 target: ?SetFreeAt@?$ObjectPool@VCEntryInfoNode@@@@QAEXH_N@Z
+// 0x546db0 target: ?SetIdAt@?$ObjectPool@VCEntryInfoNode@@@@QAEXHE@Z
 
 // the entry info node pool (0x14-byte slots, pool pointer 0xc018a4)
-struct CEntryInfoSlot_546 {
-    char data[0x14];
-};
-template struct ObjectPool<CEntryInfoSlot_546>;
-// 0x546dd0 target: ?New@?$ObjectPool@UCEntryInfoSlot_546@@@@QAEPAUCEntryInfoSlot_546@@XZ
-extern ObjectPool<CEntryInfoSlot_546>* gEntryInfoPool_546; // 0xc018a4
+template struct ObjectPool<CEntryInfoNode>;
+// 0x546dd0 target: ?New@?$ObjectPool@VCEntryInfoNode@@@@QAEPAVCEntryInfoNode@@XZ
+extern ObjectPool<CEntryInfoNode>* gEntryInfoPool_546; // 0xc018a4
 
 // 0x546e60
 void* EntryInfoNodeNew(unsigned size) { return gEntryInfoPool_546->New(); } // operator new of the entry info nodes
 
 // the node back to the pool (operator delete)
 // 0x546e70
-void EntryInfoNodeDelete(void* p) { gEntryInfoPool_546->Delete((CEntryInfoSlot_546*)p); }
+void EntryInfoNodeDelete(void* p) { gEntryInfoPool_546->Delete((CEntryInfoNode*)p); }
 
 // the entry info list (+0x0 first node; node +0xc prev, +0x10 next): every node freed
 // 0x546eb0
@@ -93,7 +56,7 @@ void CEntryInfoList::Flush() {
             n->prev->next = n->next;
         if (n->next)
             n->next->prev = n->prev;
-        gEntryInfoPool_546->Delete((CEntryInfoSlot_546*)n);
+        gEntryInfoPool_546->Delete((CEntryInfoNode*)n);
         n = next;
     }
 }
@@ -360,7 +323,7 @@ void CEntryInfoNode::RemoveFromList(CEntryInfoNode** head) {
         next->prev = prev;
 }
 
-// 0x546e30 target: ?Delete@?$ObjectPool@UCEntryInfoSlot_546@@@@QAEXPAUCEntryInfoSlot_546@@@Z
+// 0x546e30 target: ?Delete@?$ObjectPool@VCEntryInfoNode@@@@QAEXPAVCEntryInfoNode@@@Z
 
 // a vector * 128 as three shorts
 // 0x546f20

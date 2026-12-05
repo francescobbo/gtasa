@@ -695,7 +695,7 @@ int CObjectPool::GetHandle(char* object) {
 }
 
 // 0x46a130
-CDecisionMaker_46a130::CDecisionMaker_46a130() {
+CDecisionMaker::CDecisionMaker() {
     for (int i = 0; i < 41; i++)
         decisions[i].Reset();
 }

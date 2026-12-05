@@ -12,20 +12,6 @@ int CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::GetTaskType() { return 828
 bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::MakeAbortable(void* a, int b, void* c) { return true; }
 
 extern float g_8badf0_66f; // 0x8badf0
-struct CGoToTarget_670 {
-    char pad[0xc];
-    CVector pos;
-    float radius;
-    unsigned char flags;
-    // inlined target setter: only touches the task when the target changed
-    __forceinline void Set(const CVector& p, float r) {
-        if (pos.x != p.x || pos.y != p.y || pos.z != p.z || radius != r) {
-            radius = r;
-            pos = p;
-            flags = (flags & 0xf0) | 0x20;
-        }
-    }
-};
 
 // 0x670fc0
 bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(void* ped) {
@@ -35,7 +21,13 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(void* ped) {
     } v; // go-to target (x, y, z, radius) as one 16-byte value
     Func_66c000(&v.p);
     v.r = g_8badf0_66f;
-    ((CGoToTarget_670*)field_8)->Set(v.p, v.r);
+    // inlined target setter of the go-to-point task: only touches it when the target changed
+    CTaskSimpleGoToPoint* g = (CTaskSimpleGoToPoint*)field_8;
+    if (g->field_c.x != v.p.x || g->field_c.y != v.p.y || g->field_c.z != v.p.z || g->field_18 != v.r) {
+        g->field_18 = v.r;
+        g->field_c = v.p;
+        g->field_1c = (g->field_1c & 0xf0) | 0x20;
+    }
     if (((bool(__thiscall*)(CTask*, void*))(*(void***)field_8)[7])(field_8, ped)) {
         CTaskSimpleStandStill s(-1, false, false, g_8a251c);
         s.ProcessPed(ped);

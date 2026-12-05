@@ -12,7 +12,7 @@
 #include "Cam.h"
 #include "Bike.h"
 #include "Automobile.h"
-#include "Veh.h"
+#include "Vehicle.h"
 #include "Pad.h"
 #include "Vector.h"
 #include <windows.h>
@@ -1311,7 +1311,7 @@ void Func_75d000() {
         return;
     if (gCamera.Func_517580()) {
         char* v = (char*)FindPlayerVehicle(-1, false);
-        if (v && ((CVeh*)v)->Func_70c730())
+        if (v && ((CVehicle*)v)->CarHasRoof())
             return;
     }
     if (g_d0d074 > 0.0f) {
@@ -2440,11 +2440,11 @@ void Func_75ef10(float x, float y, float z, int w, float r) {
     int n = g_d0d108;
     if (n >= 16)
         return;
-    float* ref = (float*)(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)(&gCamera.m_placement.x));
+    CVector* ref = CamPos_75d();
     float t[4]; // t[0..2] the offsets from the camera, t[3] the distance
-    t[0] = x - ref[0];
-    t[1] = y - ref[1];
-    t[2] = z - ref[2];
+    t[0] = x - ref->x;
+    t[1] = y - ref->y;
+    t[2] = z - ref->z;
     t[3] = t[0] * t[0] + t[1] * t[1] + t[2] * t[2];
     t[3] = sqrtf(t[3]);
     if (!(t[3] < 200.0))

@@ -2,7 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include <new>
-#include "GoToPointView.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Entity.h"
 #include "events/EventClasses.h"
@@ -10,6 +10,7 @@
 #include "Ped.h"
 #include <math.h>
 #include "Timer.h"
+#include "Route.h"
 
 // 0x66a6a0
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(int veh, int a1, unsigned char a2, int a3,
@@ -81,14 +82,6 @@ void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists)
 unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
                           void* route, int direction); // 0x60fd00 route round the obstacle
 void* AllocateObjectDetourRoute(int size);             // 0x4680e0 a route from the pool (0xc018c8)
-struct CRoute_66f {
-    int count;      // +0x0
-    CVector pts[8]; // +0x4
-    void Add(const CVector& p) {
-        if (count < 8)
-            pts[count++] = p;
-    }
-};
 
 // 0x66a7c0
 bool CTaskComplexGoToCarDoorAndStandStill::IsNearVehicle(CPed* ped) {
@@ -104,12 +97,12 @@ bool CTaskComplexGoToCarDoorAndStandStill::IsNearVehicle(CPed* ped) {
 // 0x66a860
 void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
     if (!(*(int*)&this->pad_48[4])) {
-        CRoute_66f* r = (CRoute_66f*)AllocateObjectDetourRoute(0x64);
+        CRoute* r = (CRoute*)AllocateObjectDetourRoute(0x64);
         if (r)
             r->count = 0;
         (*(int*)&this->pad_48[4]) = (intptr_t)r;
     }
-    CRoute_66f* route = (CRoute_66f*)(*(int*)&this->pad_48[4]);
+    CRoute* route = (CRoute*)(*(int*)&this->pad_48[4]);
     route->count = 0;
     CEntity* veh = (CEntity*)field_c;
     int s1 = FindObjectOutlineSide(((CPlaceable*)ped)->GetPosition(), veh);
@@ -131,13 +124,13 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
     to.x = door->x + n->x * d;
     to.y = door->y + n->y * d;
     to.z = door->z + n->z * d;
-    CRoute_66f around;
+    CRoute around;
     around.count = 0;
     Func_60fd00((CEntity*)ped, &from, veh, &to, &around, 0);
-    ((CRoute_66f*)(*(int*)&this->pad_48[4]))->Add(from);
+    ((CRoute*)(*(int*)&this->pad_48[4]))->Add(from);
     for (int i = 0; i < around.count; i++)
-        ((CRoute_66f*)(*(int*)&this->pad_48[4]))->Add(around.pts[i]);
-    ((CRoute_66f*)(*(int*)&this->pad_48[4]))->Add(to);
+        ((CRoute*)(*(int*)&this->pad_48[4]))->Add(around.pts[i]);
+    ((CRoute*)(*(int*)&this->pad_48[4]))->Add(to);
 }
 
 // 0x66fbd0
@@ -304,7 +297,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(void* p) {
             st = m_pSubTask;
             field_38 = door;
             field_34 = newDoor;
-            ((CGoToPointView*)m_pSubTask)->Func_66a600(&field_38, field_18, 0);
+            ((CTaskSimpleGoTo*)m_pSubTask)->Func_66a600(&field_38, field_18, 0);
         } else if (field_14) {
             field_38 = door;
             st = new CTaskSimpleStandStill(1, false, false, 8.0f);
@@ -323,7 +316,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(void* p) {
         }
     } else {
         field_38 = Func_674f20((CEntity*)field_c, field_34);
-        ((CGoToPointView*)m_pSubTask)->Func_66a600(&field_38, field_18, 0);
+        ((CTaskSimpleGoTo*)m_pSubTask)->Func_66a600(&field_38, field_18, 0);
         st = m_pSubTask;
     }
     ped->field_474 |= 0x80000000;

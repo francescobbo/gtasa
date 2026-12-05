@@ -976,7 +976,7 @@ void CPed::SetModelIndex(int id) {
     InitClumpAnimData(m_rwObject);
     GetPedNodeFrames(m_rwObject, (void*)field_488);
     char* mi = ((char*)gModelInfos[m_modelIndex]);
-    char* stats = (char*)&gPedStats_c98f84[*(int*)(mi + 0x2c)];
+    char* stats = (char*)(gPedStats_c98f84 + *(int*)(mi + 0x2c));
     m_pedStats = stats;
     field_560 = *(float*)(stats + 0x20);
     int type = m_pedType;
@@ -1366,7 +1366,7 @@ void CPed::ProcessFootsteps() {
     int id0 = *(short*)(a + 0x2c);
     if (id0 == 0 || id0 == 1 || id0 == 2)
         idleId = 1;
-    bool fat = m_pedStats == (char*)&gPedStats_c98f84[0x820 / 0x34]; // 0x820 = 40 * 0x34
+    bool fat = m_pedStats == (char*)(gPedStats_c98f84 + 0x820 / 0x34); // 0x820 = 40 * 0x34
     if ((field_46c & 0x10000000) && field_750 && (unsigned)field_750 < 300) {
         if (--field_750 == 0)
             field_46c &= ~0x10000000u;
@@ -2008,9 +2008,6 @@ char* RpHAnimHierarchyGetMatrixArray(void* h);                             // 0x
 void RwV3dTransformPoints(CVector* out, const void* in, int n, const void* m); // 0x8225a0
 void* RwFrameUpdateObjects(void* f);                                           // 0x825120
 void* RpClumpRender(void* clump);                                              // 0x77e310
-struct CPedR_603 {
-    void Func_5fb5d0(); // 0x5fb5d0
-};
 // slot 18 (render): unless flagged (+0x474 bit 1) or culled (a passenger seen from beyond the vehicle's
 // LOD distance), the entity render (wrapped by 0x7404e0 / 0x7405d0 when 0x742760), the weapon (0x5fb5d0
 // via 0x600940), the head-attached clump (+0x4fc at bone 5) and the 0x517 task's 0x6ab620; render
@@ -2059,7 +2056,7 @@ void CPed::Render() {
     if (field_4f4 && showWeapon && (!(m_physicalFlags & 0x100) || !((CPedIntelligence*)m_intelligence)->GetTaskSwim()) && !((CPedIntelligence*)m_intelligence)->GetTaskHold(0)) {
         Func_600940_603(this);
         if ((this->field_504) > 0 || (this->field_508) > 0)
-            ((CPedR_603*)this)->Func_5fb5d0();
+            Func_5fb5d0();
     }
     char* att = (*(char**)&this->field_4fc);
     if (att) {
@@ -2234,11 +2231,6 @@ CEntity* CPed::Func_6042b0(CEntity* entity, CVector offset, int heading, float a
     return entity;
 }
 
-struct CVec3Init_604 {
-    float x, y, z;
-    CVec3Init_604(float a, float b, float c) : x(a), y(b), z(c) {}
-}; // the ctor builds two vectors in temporaries
-
 // 0x6044a0
 CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_member50c(this), field_540(100.0f), field_544(100.0f), field_548(0.0f), m_pedType(pedType) {
     m_physicalFlags |= 0x10000010;
@@ -2264,8 +2256,14 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_71c = 0;
     field_55c = 0;
     field_738 = 0;
-    *(CVec3Init_604*)&field_56c = CVec3Init_604(0.0f, 0.0f, 0.0f);
-    *(CVec3Init_604*)&field_578 = CVec3Init_604(0.0f, 0.0f, 1.0f);
+    {
+        CVector v0 = {0.0f, 0.0f, 0.0f}; // the original's ctor builds the vector in a temporary
+        *(CVector*)&field_56c = v0;
+    }
+    {
+        CVector v1 = {0.0f, 0.0f, 1.0f};
+        *(CVector*)&field_578 = v1;
+    }
     field_734 = 1.0f;
     field_73c = 0.0f;
     field_588 = 99999.9921875f;

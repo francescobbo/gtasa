@@ -10,7 +10,6 @@
 #include "RGBA.h"
 #include "Cam.h"
 #include "PlayerPed.h"
-#include "Menu.h"
 #include "MenuMgr.h"
 #include "MissionCleanup.h"
 #include "GroupMembers.h"
@@ -352,7 +351,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                 d.x = q[0] - px;
                 d.y = q[1] - py;
                 d.z = q[2] - pz;
-                float dist = ((CVecMag*)&d)->Magnitude();
+                float dist = ((CVector*)&d)->Magnitude();
                 if (!(radius > dist) || !(best > dist))
                     continue;
                 found = (i << 8) + pool->GetFlagsByte(i);
@@ -465,7 +464,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                 d.x = q[0] - px;
                 d.y = q[1] - py;
                 d.z = q[2] - pz;
-                float dist = ((CVecMag*)&d)->Magnitude();
+                float dist = ((CVector*)&d)->Magnitude();
                 if (!(radius > dist) || !(best > dist))
                     continue;
                 found = (i << 8) + pool->GetFlagsByte(i);
@@ -3114,12 +3113,12 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
                 vb = (b->field_58c);
             if (va) {
                 if (vb) {
-                    if (va->HasCollidedWith((char*)vb) || vb->HasCollidedWith((char*)va))
+                    if (va->HasCollidedWith((CEntity*)vb) || vb->HasCollidedWith((CEntity*)va))
                         r = 1;
-                } else if (((CVehicle*)b)->HasCollidedWith((char*)va)) {
+                } else if (((CVehicle*)b)->HasCollidedWith((CEntity*)va)) {
                     r = 1;
                 }
-            } else if (((CVehicle*)(char*)a)->HasCollidedWith(vb ? (char*)vb : (char*)b)) {
+            } else if (((CVehicle*)(char*)a)->HasCollidedWith(vb ? (CEntity*)vb : (CEntity*)b)) {
                 r = 1;
             }
             UpdateCompareFlag(r);
@@ -3184,7 +3183,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             CollectParameters(2);
             CVehicle* a = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             CVehicle* b = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[1].iParam));
-            UpdateCompareFlag(((CVehicle*)((char*)a))->HasCollidedWith(((char*)b)));
+            UpdateCompareFlag(((CVehicle*)((char*)a))->HasCollidedWith((CEntity*)b));
             return 0;
         }
         case 0x9cf: { // vehicle +0x5b9 bit 1 = param 1 != 0
@@ -3338,7 +3337,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
                 CVector t;
                 CVector* q = p->GetPosn(&t);
                 CVector d = {q->x - x, q->y - y, q->z - z};
-                if (((CVecMag*)&d)->Magnitude() < 0.5f)
+                if (((CVector*)&d)->Magnitude() < 0.5f)
                     found = true;
             }
             UpdateCompareFlag(found);

@@ -44,7 +44,8 @@
 #include "tasks/TaskComplexClasses.h"
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
-extern int g_abc2b0;   // 0xabc2b0
+extern int gListA_abc2b0[0x28]; // 0xabc2b0
+extern int gListB_abc260[0x14]; // 0xabc260
 extern int g_abc2b4;   // 0xabc2b4
 extern int g_abc2b8;   // 0xabc2b8
 extern int g_abc2bc;   // 0xabc2bc
@@ -84,7 +85,6 @@ extern int g_abc340;   // 0xabc340
 extern int g_abc344;   // 0xabc344
 extern int g_abc348;   // 0xabc348
 extern int g_abc34c;   // 0xabc34c
-extern int g_abc260;   // 0xabc260
 extern int g_abc264;   // 0xabc264
 extern int g_abc268;   // 0xabc268
 extern int g_abc26c;   // 0xabc26c
@@ -212,7 +212,7 @@ void Func_46f720(char a0) { g_94bd45 = a0; }
 
 // 0x46f730
 int Func_46f730() {
-    g_abc2b0 = -1;
+    gListA_abc2b0[0] = -1;
     g_abc2b4 = -1;
     g_abc2b8 = -1;
     g_abc2bc = -1;
@@ -257,7 +257,7 @@ int Func_46f730() {
 
 // 0x46f800
 void Func_46f800(int a0) {
-    int* p = (&g_abc2b0);
+    int* p = (&gListA_abc2b0[0]);
     int i;
     for (i = 0; i < 40; i++, p++) {
         if (*p == a0) {
@@ -266,8 +266,6 @@ void Func_46f800(int a0) {
     }
 }
 
-extern int gListA_abc2b0[0x28]; // 0xabc2b0
-extern int gListB_abc260[0x14]; // 0xabc260
 // 0x46f830
 bool IsInListA_46f830(int v) {
     for (unsigned char i = 0; i < 0x28; i++)
@@ -286,7 +284,7 @@ bool IsInListB_46f900(int v) {
 
 // 0x46f860
 int Func_46f860() {
-    g_abc260 = -1;
+    gListB_abc260[0] = -1;
     g_abc264 = -1;
     g_abc268 = -1;
     g_abc26c = -1;
@@ -311,7 +309,7 @@ int Func_46f860() {
 
 // 0x46f8d0
 void Func_46f8d0(int a0) {
-    int* p = (&g_abc260);
+    int* p = (&gListB_abc260[0]);
     int i;
     for (i = 0; i < 20; i++, p++) {
         if (*p == a0) {
@@ -670,7 +668,7 @@ void CRunningScript::Func_470360(int command) {
     void* s = TaskNew_4703(0x14);
     if (s)
         ::new (s) CTaskSimpleAffectSecondaryBehaviour(1, 4, (intptr_t)t);
-    ((CSequence*)((char(*)[0x40])&gSequences)[gOpenSequence])->AddTask(s);
+    gSequences[gOpenSequence].AddTask((CTask*)s);
 }
 
 // 0x4705e0
@@ -1577,8 +1575,6 @@ void CBulkView_46f3a0::Func_470250(char* param_2) {
     } while (cVar1 != '\0');
 }
 
-extern unsigned char gMoreDraft_abf4d4; // 0xabf4d4
-
 // 0x46fb40
 void CBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char* param_2) {
     int iVar2;
@@ -1587,9 +1583,9 @@ void CBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char* p
     short sIdx = (short)uVar1;
     if (sIdx >= 0) {
         iVar2 = m_aScriptForBrains[sIdx].m_StreamedScriptIndex * 0x20;
-        unsigned char c = (&gMoreDraft_abf4d4)[iVar2];
+        unsigned char c = (unsigned char)gScriptBrainUsers[0][iVar2];
         if (c != '\0') {
-            (&gMoreDraft_abf4d4)[iVar2] = c - 1;
+            gScriptBrainUsers[0][iVar2] = c - 1;
         }
     }
     return;

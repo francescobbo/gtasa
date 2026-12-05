@@ -45,11 +45,14 @@ int RwStreamRead(void* s, void* buf, int len);                                  
 // 0x419b70
 void* ReadColPlugin(void* s, int len) {
     Func_7786f0();
-    RwStreamRead(s, ((int*)gColPluginBuf), len);
+    // gColPluginBuf is a scratch buffer shared by units that use it as int, void* and palette bytes: this
+    // unit reads its chunk header as two ints, through one typed pointer
+    int* buf = (int*)gColPluginBuf;
+    RwStreamRead(s, buf, len);
     CColModel* col = new CColModel;
-    char* body = (char*)((int*)gColPluginBuf) + 0x20;
-    int size = ((int*)gColPluginBuf)[1] - 0x18;
-    switch (((int*)gColPluginBuf)[0]) {
+    char* body = (char*)buf + 0x20;
+    int size = buf[1] - 0x18;
+    switch (buf[0]) {
         case 0x4c4c4f43: LoadCollisionModel(body, col, 0); break;           // "COLL"
         case 0x324c4f43: LoadCollisionModelVer2(body, size, col, 0); break; // "COL2"
         case 0x334c4f43: LoadCollisionModelVer3(body, size, col, 0); break; // "COL3"

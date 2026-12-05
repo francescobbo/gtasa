@@ -131,13 +131,8 @@ public:
     void GetOffset_542de0(CVector* out, CVector* v);                                 // 0x542de0 matrix (or simple transform) * v
     CVector* GetOffset_542e50(CVector* out, CVector* v);                             // 0x542e50 the same, returning out
     float GetDistanceFromCentreOfMassToBase();                                       // 0x546c30 deletes the rw object, drops an unused model (0x408cd0), sets the index
-    void AllocateMatrix();                                                           // 0x560570  (from unit_7587d0.cpp)
     void Func_674d20(char a0);                                                       // 0x674d20 byte store to m_flags (from CarEnterExit.cpp)
-    float GetHeading();                                                              // 0x444b40  (from unit_61bb76.cpp)
     bool IsOccluded();                                                               // 0x73dda0  (from unit_568ca0.cpp) (name from behaviour)
-    void SetOrientation(float x, float y, float z);                                  // 0x43bee0  (from unit_46ad39.cpp)
-    bool IsWithinArea(float x1, float y1, float x2, float y2);                       // 0x5601c0  (from unit_46ad39.cpp)
-    bool IsWithinArea3D(float x1, float y1, float z1, float x2, float y2, float z2); // 0x560290  (from unit_46ad39.cpp)
     void* m_rwObject;                                                                // +0x18 RpAtomic (type byte 1) or RpClump (2), from the model's CreateInstance
     union {
         unsigned m_flags;        // +0x1c

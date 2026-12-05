@@ -37,6 +37,8 @@ public:
     bool Func_60a630(CPed* ped, CPedAttractor* a);                                                                            // 0x60a630
     bool Func_60b4f0(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list);                                         // 0x60b4f0
     CPedAttractor* Func_60b760(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4, std::vector<CPedAttractor*>* list); // 0x60b760
+    CPedAttractor* Func_60ba50(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4);                                       // 0x60ba50 registers the ped (unit_60ba50.cpp)
+    bool Func_60bb30(CPed* ped, CPedAttractor* a);                                                                           // 0x60bb30 the ped arrived at a (unit_60ba50.cpp)
     // Ten members as the original has them (its constructor stores the zeros one by one; named by offset);
     // which attractor type uses which list is in 0x608fa0.
     std::vector<CPedAttractor*> list_00, list_10, list_20, list_30, list_40, list_50, list_60, list_70, list_80, list_90;

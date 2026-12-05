@@ -26,18 +26,15 @@
 #include "AESound.h"
 #include "Vehicle.h"
 #include "UserTrackVector.h"
+#include "CUserTrackPointerAllocator.h"
+#include "UserTrackEntry.h"
+#include "UserTrackExtension.h"
+#include "CUserTrackStorageAllocator.h"
 
 // Helpers emitted with user-track pointer vectors. Names describe operations, not recovered template spellings.
 typedef char CUserTracks_size_check[sizeof(CUserTracks) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 typedef char CUserTrackEntryVector_size_check[sizeof(CUserTrackEntryVector) == 0xc || sizeof(void*) != 4 ? 1 : -1];
 
-class CUserTrackPointerAllocator {
-public:
-    void Deallocate(UserTrackEntry** address, int count);                                                       // 0x4ff880
-    UserTrackEntry** ConstructElement(UserTrackEntry** destination, UserTrackEntry* const* source);             // 0x4ff950
-    UserTrackEntry** CopyElement(UserTrackEntry** destination, UserTrackEntry* const* source);                  // 0x4ffd40
-    UserTrackEntry** MoveElements(UserTrackEntry** first, UserTrackEntry** last, UserTrackEntry** destination); // 0x4ffdd0
-};
 // 0x4ffc80
 unsigned CUserTrackEntryVector::GrowCapacity(unsigned count) {
     unsigned cap = (unsigned)(end - first);
@@ -100,26 +97,11 @@ bool CUserTracks::LoadUserTracks() {
     return true;
 }
 
-struct UserTrackEntry {
-    int offset; // 32-bit on-disk offset
-    unsigned length;
-    int decoder;
-};
-typedef char UserTrackEntry_size_check[sizeof(UserTrackEntry) == 12 ? 1 : -1];
-struct UserTrackExtension {
-    char extension[8];
-    int decoder;
-};
 extern const UserTrackExtension gUserTrackExtensions_93bea0[8] = {{{46, 111, 103, 103, 0, 0, 0, 0}, 1}, {{46, 109, 112, 51, 0, 0, 0, 0}, 4}, {{46, 119, 97, 118, 0, 0, 0, 0}, 2}, {{46, 119, 109, 97, 0, 0, 0, 0}, 3}, {{46, 119, 109, 118, 0, 0, 0, 0}, 3}, {{46, 97, 97, 99, 0, 0, 0, 0}, 4}, {{46, 109, 52, 97, 0, 0, 0, 0}, 4}, {{46, 109, 111, 118, 0, 0, 0, 0}, 4}}; // 0x93bea0
 
 void* Func_852ef2(unsigned int sz); // 0x852ef2
-// The original calls these two as CUserTracks members (thiscall, ecx = this, ignored by the callee: `ret 4`).
-struct UserTrackThisCalls {
-    char* ResolveShortcut(const char* path); // 0x4ff520
-    int GetDecoder(const char* path);        // 0x4ff610
-};
 // 0x4ff520
-char* UserTrackThisCalls::ResolveShortcut(const char* path) {
+char* CUserTracks::ResolveShortcut(const char* path) {
     IShellLinkA* link;
     if (FAILED(CoCreateInstance(gShellLinkClass_8d484c, 0, CLSCTX_INPROC_SERVER,
                                 __uuidof(IShellLinkA), (void**)&link)))
@@ -145,7 +127,7 @@ char* UserTrackThisCalls::ResolveShortcut(const char* path) {
 }
 
 // 0x4ff610
-int UserTrackThisCalls::GetDecoder(const char* path) {
+int CUserTracks::GetDecoder(const char* path) {
     path = strrchr(path, '.');
     if (!path)
         return 0;
@@ -336,10 +318,6 @@ CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
 }
 
 // 0x4ffcb0 target: ?Allocate@CUserTrackStorageAllocator@@QAEPAXI@Z
-// the original calls it with ecx = the caller's this+0xc (a thiscall member of another object; this is unused)
-struct CUserTrackStorageAllocator {
-    __declspec(noinline) void* Allocate(unsigned int count);
-};
 void* operator_new_8535ae(unsigned size); // 0x8535ae (cdecl, 12-byte entries)
 __declspec(noinline) void* CUserTrackStorageAllocator::Allocate(unsigned int count) {
     void* p = 0;
@@ -509,7 +487,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
             lstrcatA(path, "\\");
             lstrcatA(path, data.cFileName);
             offset = (long*)path; // the original reuses the parameter slot for this
-            char* target = ((UserTrackThisCalls*)this)->ResolveShortcut(path);
+            char* target = this->ResolveShortcut(path);
             free(offset);
             if (!target)
                 continue;
@@ -520,12 +498,12 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
                     free(target);
                     continue;
                 }
-                if (((UserTrackThisCalls*)this)->GetDecoder(target)) {
+                if (this->GetDecoder(target)) {
                     size = (unsigned short)lstrlenA(target);
                     offset = (long*)operator_new_8535ae(sizeof(UserTrackEntry));
                     ((UserTrackEntry*)offset)->offset = *total;
                     ((UserTrackEntry*)offset)->length = size;
-                    ((UserTrackEntry*)offset)->decoder = ((UserTrackThisCalls*)this)->GetDecoder(target);
+                    ((UserTrackEntry*)offset)->decoder = this->GetDecoder(target);
                     FileWrite(index, target, size);
                     UserTrackEntry* entry = (UserTrackEntry*)offset;
                     entries->PushBack(&entry);
@@ -536,7 +514,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
             free(target);
             continue;
         }
-        if (!((UserTrackThisCalls*)this)->GetDecoder(data.cFileName))
+        if (!this->GetDecoder(data.cFileName))
             continue;
         char* path = (char*)malloc(lstrlenA(directory) + lstrlenA(data.cFileName) + 2);
         lstrcpyA(path, directory);
@@ -546,7 +524,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
         offset = (long*)operator_new_8535ae(sizeof(UserTrackEntry));
         ((UserTrackEntry*)offset)->offset = *total;
         ((UserTrackEntry*)offset)->length = size;
-        ((UserTrackEntry*)offset)->decoder = ((UserTrackThisCalls*)this)->GetDecoder(path);
+        ((UserTrackEntry*)offset)->decoder = this->GetDecoder(path);
         FileWrite(index, path, size);
         free(path);
         UserTrackEntry* entry = (UserTrackEntry*)offset;

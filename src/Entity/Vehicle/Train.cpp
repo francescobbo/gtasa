@@ -941,17 +941,13 @@ extern float g_94b934;            // 0x94b934
 // 0x89c810 target: ??__Eg_cb9200@@YAXXZ
 float g_cb9200 = g_94b934 * 10.0; // 0xcb9200
 
-struct RecordingSectorNode_705 {
-    CPhysical* entity;
-    RecordingSectorNode_705* next;
-};
 extern unsigned short gScanCode;                        // 0xc100c0
 void ClearScanCodes();                                  // 0x57c660
 
 // 0x705fa0
-void MarkEntitiesForPlayback_705fa0(RecordingSectorNode_705** list, char* vehicle) {
-    for (RecordingSectorNode_705* node = *list; node;) {
-        CPhysical* entity = node->entity;
+void MarkEntitiesForPlayback_705fa0(CPtrNodeDouble** list, char* vehicle) {
+    for (CPtrNodeDouble* node = *list; node;) {
+        CPhysical* entity = (CPhysical*)node->item;
         node = node->next;
         if ((char*)entity == vehicle)
             continue;
@@ -985,11 +981,11 @@ void MarkPlaybackArea(CVector pos, float radius, char* vehicle, bool onlyVehicle
         ++gScanCode;
     for (int y = y0; y <= y1; ++y)
         for (int x = x0; x <= x1; ++x) {
-            RecordingSectorNode_705** lists = ((RecordingSectorNode_705*(*)[3])&gRepeatSectors)[(y & 15) * 16 + (x & 15)];
-            MarkEntitiesForPlayback_705fa0(&lists[0], vehicle);
+            CRepeatSector& sector = gRepeatSectors[(y & 15) * 16 + (x & 15)];
+            MarkEntitiesForPlayback_705fa0(&sector.lists[0].first, vehicle);
             if (!onlyVehicles) {
-                MarkEntitiesForPlayback_705fa0(&lists[1], vehicle);
-                MarkEntitiesForPlayback_705fa0(&lists[2], vehicle);
+                MarkEntitiesForPlayback_705fa0(&sector.lists[1].first, vehicle);
+                MarkEntitiesForPlayback_705fa0(&sector.lists[2].first, vehicle);
             }
         }
 }
@@ -1471,10 +1467,10 @@ void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {
     int iVar12;
     int iVar13;
 
-    iVar6 = (&(*(unsigned int*)&gNumTrackNodes_cb91c8))[(intptr_t)param_2];
+    iVar6 = gNumTrackNodes_cb91c8[(intptr_t)param_2];
     iVar12 = 0;
     if (0 < iVar6) {
-        iVar7 = (&(*(unsigned int*)&gTrackNodes_cb91d8))[(intptr_t)param_2];
+        iVar7 = (intptr_t)gTrackNodes_cb91d8[(intptr_t)param_2];
         param_2 = (unsigned short*)(iVar7 + 6);
         while (true) {
             iVar13 = (iVar12 + 1) % iVar6;
@@ -1507,24 +1503,6 @@ void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
 void WorldAdd(int*);              // 0x57c410
 void WorldRemove(int*);              // 0x57c480
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_7056e0 {
-public:
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x4];
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-    char pad_10[0x4];
-    int field_14; // +0x14
-    char pad_18[0x2c];
-    unsigned int field_44; // +0x44
-    unsigned int field_48; // +0x48
-    unsigned int field_4c; // +0x4c
-    unsigned int field_50; // +0x50
-    unsigned int field_54; // +0x54
-    unsigned int field_58; // +0x58
-};
 
 // 0x705780
 void CTrain::SetModelIndex(int param_2) {
@@ -1570,43 +1548,33 @@ void Func_707480(int param_1, unsigned int param_2, unsigned int param_3, unsign
 // 0x7074e0
 void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5) {
     int param_1 = (intptr_t)this;
-    CTypedBulkView_7056e0* v = (CTypedBulkView_7056e0*)this;
     WorldRemove((int*)((int*)param_1));
-    if (v->field_14 == 0) {
-        v->field_4 = param_2;
-        v->field_8 = param_3;
-        v->field_c = param_4;
+    if (m_matrix == 0) {
+        m_placement.x = param_2;
+        m_placement.y = param_3;
+        m_placement.z = param_4;
     } else {
-        *(float*)(v->field_14 + 0x30) = param_2;
-        *(float*)(v->field_14 + 0x34) = param_3;
-        *(float*)(v->field_14 + 0x38) = param_4;
+        *(float*)((intptr_t)m_matrix + 0x30) = param_2;
+        *(float*)((intptr_t)m_matrix + 0x34) = param_3;
+        *(float*)((intptr_t)m_matrix + 0x38) = param_4;
     }
     if (param_5 != '\0') {
         ((CPlaceable*)(intptr_t)param_1)->SetOrientation(0.0f, 0.0f, 0.0f);
     }
-    v->field_44 = 0;
-    v->field_48 = 0;
-    v->field_4c = 0;
-    v->field_50 = 0;
-    v->field_54 = 0;
-    v->field_58 = 0;
+    m_moveSpeed[0] = 0;
+    m_moveSpeed[1] = 0;
+    m_moveSpeed[2] = 0;
+    m_turnSpeed[0] = 0;
+    m_turnSpeed[1] = 0;
+    m_turnSpeed[2] = 0;
     WorldAdd((int*)((int*)param_1));
     return;
 }
 
 bool ProcessVerticalLine(float*, float, void*, void*, bool, bool, bool, bool, bool, bool, void*); // 0x5807f0
 
-// Field offsets follow the original object layout.
-class CNextBulkView_7056e0 {
-public:
-    __declspec(noinline) bool Func_706660();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    int field_14; // +0x14
-};
-
 // 0x706660
-bool CNextBulkView_7056e0::Func_706660() {
+bool CTrain::Func_706660() {
     int param_1 = (intptr_t)this;
     int iVar1;
     bool bVar2;
@@ -1615,7 +1583,7 @@ bool CNextBulkView_7056e0::Func_706660() {
     unsigned char local_34[44];
     float local_8;
 
-    iVar1 = this->field_14;
+    iVar1 = (intptr_t)m_matrix;
     iVar4 = iVar1 + 0x30;
     if (iVar1 == 0) {
         iVar4 = param_1 + 4;

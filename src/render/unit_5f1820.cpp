@@ -2824,7 +2824,8 @@ __declspec(noinline) bool Func_5f96a0() { // kept out of line: Func_5f9750 calls
     for (int i = 0; i < 0xb2; i++)
         gPlantSurfBySurface[i] = 0;
     gNumPlantSurfs_cc5dcc = 0;
-    for (CPlantSurfProp* s = g_cc4230_5f; s < (CPlantSurfProp*)&gNumPlantSurfs_cc5dcc; s++) {
+    // the loop ends at the count's address (0xcc5dcc) = the table's start (0xcc4230) + 0x1b9c
+    for (CPlantSurfProp* s = g_cc4230_5f; s < (CPlantSurfProp*)((char*)g_cc4230_5f + 0x1b9c); s++) {
         s->field_0 = 0;
         for (int k = 0; k < 3; k++) {
             CPlantSurfPropPlantData* e = &s->m_e[k];
@@ -2976,7 +2977,7 @@ float g_c960cc = g_9440e8 * 10.0; // 0xc960cc
 // the object is not identifiable: its dtor is empty
 // 0x89b900 target: ??__EgStatic_89b900@@YAXXZ
 // 0x89daa0 target: ??__FgStatic_89b900@@YAXXZ
-CStaticE_89b900 gStatic_89b900;
+CStaticLifetimeAnchor gStatic_89b900;
 // 0x5f6f70
 CPlantLocTri::CPlantLocTri() {}
 // 0x89b940 target: ??__Eg_c90998@@YAXXZ
@@ -2990,7 +2991,7 @@ CPlantColEntEntry g_c95d98[40]; // 0xc95d98
 
 // 0x89b910 target: ??__Eg_c90990@@YAXXZ
 // 0x89dab0 target: ??__Fg_c90990@@YAXXZ
-CRGBAEmptyDtor g_c90990(255, 255, 255, 255); // 0xc90990
+CRGBAGlobal g_c90990(255, 255, 255, 255); // 0xc90990
 
 // 0x5f6f80
 CPlantLocTri::~CPlantLocTri() {}
