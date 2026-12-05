@@ -19,8 +19,12 @@ public:
     void Render();
     void Fix();                                              // 0x6ff950 (vtable slot 50; the CAutomobile one is 0x6d1140)
     void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6ffa40 (slot 27: calls CAutomobile's 0x6d4a20)
+    void Func_6ff930();                                      // 0x6ff930 (sets field_9c0 = gTimeMs - 20000)
+    void Func_6ff9d0();                                      // 0x6ff9d0 (landing gear up; wheel bytes; m_airResistance from the handling)
+    void Func_6ffa10();                                      // 0x6ffa10 (landing gear down; the same as 0x6ff9d0 with 0)
     float m_fLeftRightSkid;                                  // +0x988 gta-reversed (paired by offset); audio ProcessDummyHovercraft reads it (Vortex)
-    char pad_98c[0x994 - 0x98c];
+    float field_98c; // +0x98c: set to -0.3f by 0x424fb0
+    float field_990;  // +0x990: set to +-1.0f by 0x424fb0 (by bit 0 of m_randomSeed)
     float m_fAccelerationBreakStatus; // +0x994 gta-reversed (paired by offset); Vortex tests in CAutomobile::ProcessControl, and subtype 4 in 0x6cd..
     char pad_998[0x9a0 - 0x998];
     unsigned m_StallCounter;      // +0x9a0 (0x70ad60 adds to it)
@@ -28,7 +32,8 @@ public:
     float m_maxAltitude;          // +0x9a8 gta-reversed; set by 0x6d0070 (TellPlaneToGoToCoors: car mission 0x16)
     float field_9ac;              // +0x9ac
     float m_minAltitude;          // +0x9b0 gta-reversed; set by 0x6d0070
-    char pad_9b4[0x9c4 - 0x9b4];
+    char pad_9b4[0x9c0 - 0x9b4];
+    int field_9c0;                     // +0x9c0 (0x6ff930 writes it)
     float m_fPropSpeed;                // +0x9c4 (audio: ProcessPlayerProp, ProcessDummyJet ...)
     float field_9c8;                   // +0x9c8
     float m_LandingGearAngle;          // +0x9cc 1.0 = fully up

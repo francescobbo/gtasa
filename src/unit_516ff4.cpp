@@ -31,7 +31,7 @@
 #include "Unk_unit_516ff4.h"
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 #define DOBJ(p) ((CDraftObj_516ff4*)(intptr_t)(p))                                            // the object (ecx) of a thiscall to another class's member, by address
-// Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
+// Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 extern char gMouseNew; // 0xc007a4
 extern char g_c007a5;  // 0xc007a5
 extern char g_c007a6;  // 0xc007a6
@@ -45,8 +45,7 @@ extern char g_ccef36;  // 0xccef36
 extern char g_914117;  // 0x914117
 extern char g_91411c;  // 0x91411c
 extern char g_91411e;  // 0x91411e
-class CUnk_6cb669;
-extern CUnk_6cb669 g_949960;   // 0x949960
+extern CText g_949960;        // 0x949960
 extern int g_9146a8;           // 0x9146a8
 extern unsigned char g_bfd4bd; // 0xbfd4bd
 extern char g_bfd4be;          // 0xbfd4be
@@ -65,133 +64,11 @@ extern int g_bfd4cc;           // 0xbfd4cc
 extern int g_bfd4d0;           // 0xbfd4d0
 extern int g_c0fd74;           // 0xc0fd74
 
-class CUnk_516ff4 { // placeholder: class unknown (row 0x516ff4)
-public:
-    char Func_53d810(int a0);
-    char Func_518a30(char a0);
-    CUnk_516ff4* Func_541ba0();
-    int Func_518710(int a0);
-    int Func_5186d0(int a0, int a1, int a2, int a3, int a4);
-    short Func_518740(short a0, short a1, short a2);
-    char Func_5174f0();
-    char Get_Just_Switched_Status();
-    int* Func_517570();
-    float Func_5176a0();
-    void Func_518a10();
-    void Func_518720(float a0);
-    void Func_518450(CUnk_516ff4* p0);
-    void Func_5192b0(CUnk_516ff4* p0);
-    void Func_5192e0(float a0, float a1);
-    void Func_518640(CUnk_516ff4* p0, CUnk_516ff4* p1);
-    void Func_5171e0();
-    void Func_51ae10(); // 0x51ae10
-    void Func_51b090(); // 0x51b090
-    CUnk_516ff4* Func_5247c0();
-    void Func_519530(void* ped);                                                                                // 0x519530
-    bool Func_527c60(struct CVector* a, struct CVector* b, struct CVector* out, float r, float p, float* frac); // 0x527c60
-    bool Func_517580();                                                                                         // 0x517580
-    bool Func_519690(void* e);                                                                                  // 0x519690
-    void Func_5239e0();
-    void Func_522050(int);                        // 0x522050
-    __declspec(noinline) void Func_51aaf0();      // 0x51aaf0
-    __declspec(noinline) void Func_5187e0(float); // 0x5187e0
-    void Func_521860();
-    int Func_517500();
-    void Func_5195a0(CUnk_516ff4* p0);
-    void Func_5195f0(void* veh); // 0x5195f0
-    int Func_53d820(int a0);
-    void Func_518690(char a0, char a1, char a2);
-    void Func_518900(short a0);
-    void Func_53bb30(int a0, char a1);
-    void Func_522b20(int a0);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    char pad_c[0x11];
-    char field_1d; // +0x1d
-    char pad_1e[0xc];
-    char field_2a; // +0x2a
-    char pad_2b[0x6];
-    char field_31; // +0x31
-    char pad_32[0x6];
-    char field_38; // +0x38
-    char pad_39[0xa];
-    char field_43; // +0x43
-    char field_44; // +0x44
-    char pad_45[0x9];
-    char field_4e; // +0x4e
-    char field_4f; // +0x4f
-    char pad_50[0x1];
-    char field_51; // +0x51
-    char pad_52[0x3];
-    char field_55; // +0x55
-    char pad_56[0x26];
-    int field_7c; // +0x7c
-    int field_80; // +0x80
-    int field_84; // +0x84
-    int field_88; // +0x88
-    int field_8c; // +0x8c
-    int field_90; // +0x90
-    char pad_94[0xc];
-    int field_a0; // +0xa0
-    int field_a4; // +0xa4
-    char pad_a8[0x30];
-    float field_d8; // +0xd8
-    char pad_dc[0x3c];
-    float field_118; // +0x118
-    float field_11c; // +0x11c
-    int field_120;   // +0x120
-    char pad_124[0x14];
-    float field_138; // +0x138
-    char pad_13c[0x4];
-    float field_140; // +0x140
-    char pad_144[0x328];
-    int field_46c; // +0x46c
-    char pad_470[0x11c];
-    int field_58c; // +0x58c
-    char pad_590[0x2a0];
-    short field_830; // +0x830
-    char pad_832[0x2];
-    float field_834; // +0x834
-    short field_838; // +0x838
-    short field_83a; // +0x83a
-    char pad_83c[0x18];
-    int field_854; // +0x854
-    int field_858; // +0x858
-    int field_85c; // +0x85c
-    char pad_860[0xc];
-    int field_86c; // +0x86c
-    int field_870; // +0x870
-    int field_874; // +0x874
-    int field_878; // +0x878
-    int field_87c; // +0x87c
-    int field_880; // +0x880
-    int field_884; // +0x884
-    int field_888; // +0x888
-    int field_88c; // +0x88c
-    char pad_890[0x78];
-    int field_908; // +0x908
-    char pad_90c[76];
-    struct CEntity_518* field_958; // +0x958 the transition target entity
-    char pad_95c[0x324 - 80];
-    short field_c30; // +0xc30
-    char pad_c32[0x16];
-    int field_c48;    // +0xc48
-    int field_c4c[1]; // +0xc4c
-};
-
-class CUnk_516ff4_2 { // placeholder: class unknown (row 0x516ff4)
-public:
-    void Func_51ad00(CUnk_516ff4_2* p0, int a1);
-    void Func_51ad90(CUnk_516ff4_2* p0);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-};
-
-class CUnk_6cb669 { // placeholder: class unknown
-public:
-    int Func_6cda20(int); // 0x6cda20
+// The original calls these two across a unit boundary: through a separate declaration of the same address the
+// compiler cannot see their bodies, which are defined in this unit (docs/matching-patterns.md, same-TU callee).
+struct CCameraCall_516ff4 {
+    int Func_517500();                       // 0x517500
+    void Func_518640(void* pos, void* zero); // 0x518640
 };
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
@@ -224,7 +101,10 @@ public:
     void Func_541470();
     void Func_53ff90(int buttons); // 0x53ff90
     void Func_53eb60();
-    void Func_53b3d0(); // 0x53b3d0
+    void Func_53bb30(int a0, char a1); // 0x53bb30
+    char Func_53d810(int a0);          // 0x53d810
+    int Func_53d820(int a0);           // 0x53d820
+    void Func_53b3d0();                // 0x53b3d0
     void Func_53b370(FILE* f);
     int Func_53b320();
     int BindingKey(int action, int slot);
@@ -245,7 +125,9 @@ public:
     void ApplyKey_540600(int key, int slot, int stateOffset);
     void Func_540600();
     void Func_540990();
-    char field_0; // +0x0
+    void Func_540360(int key, unsigned int slot); // 0x540360
+    void Func_540520(int key, unsigned int slot); // 0x540520
+    char field_0;                                 // +0x0
     char pad_1[0xb78 - 1];
     CBinding_bfd4e0 field_b78[0x3b][4]; // +0xb78
     char field_12d8[4][4];              // +0x12d8, cleared by 0x53ed00
@@ -351,7 +233,7 @@ void Func_517000(CCamera* cam, float strength) {
 }
 
 // 0x5171e0
-void CUnk_516ff4::Func_5171e0() {
+void CCamera::Func_5171e0() {
     field_830 = 0;
     field_834 = 0.0f;
     field_83a = 1;
@@ -392,7 +274,7 @@ void CCamera::GetScreenRect_517220(CRect* r) {
 // 0x5172f0
 void CCamera::Fade(float time, short dir) {
     (*(float*)&this->pad_b24[224]) = time;
-    (*(unsigned char*)&this->pad_2b[38]) = 1;
+    field_51 = 1;
     (*(short*)&this->pad_b24[268]) = dir;
     (*(int*)&this->pad_b24[284]) = g_c0fd74;
     if ((*(unsigned char*)&this->pad_18[13]) && dir != 1)
@@ -434,10 +316,10 @@ unsigned CCamera::Func_5174a0() {
 }
 
 // 0x5174f0
-char CUnk_516ff4::Func_5174f0() { return field_51; }
+char CCamera::Func_5174f0() { return field_51; }
 
 // 0x517500
-int CUnk_516ff4::Func_517500() {
+int CCamera::Func_517500() {
     if (!field_51) {
         return 2;
     }
@@ -445,7 +327,7 @@ int CUnk_516ff4::Func_517500() {
 }
 
 // 0x517520
-char CUnk_516ff4::Get_Just_Switched_Status() { return field_2a; }
+char CCamera::Get_Just_Switched_Status() { return field_2a; }
 
 // the screen fade (+0xbfc): 0 clear, 2 fully faded, 1 in between
 // 0x517530
@@ -457,13 +339,13 @@ int CCamera::Func_517530() {
 }
 
 // 0x517570
-int* CUnk_516ff4::Func_517570() { return &field_908; }
+CVector* CCamera::Func_517570() { return &field_908; }
 
 // the active sub-camera (+0x59) in mode 16 (+0xc) and not in state 3 (+0x28)
 // 0x517580
-bool CUnk_516ff4::Func_517580() {
+bool CCamera::Func_517580() {
     char* this_ = (char*)this;
-    char* cam = this_ + (*(unsigned char*)&this->pad_56[3]) * 0x238;
+    char* cam = this_ + this->field_59 * 0x238;
     if (*(short*)(cam + 0x180) == 16 && *(int*)(cam + 0x19c) != 3)
         return true;
     return false;
@@ -517,7 +399,7 @@ bool CCamera_51762::Func_517620(int type, int* idx) {
 }
 
 // 0x5176a0
-float CUnk_516ff4::Func_5176a0() { return field_140; }
+float CCamera::Func_5176a0() { return field_140; }
 
 void RwMatrixUpdate_8260c0(void* m);      // 0x8260c0
 void RwFrameUpdateObjects(void* frame);   // 0x825120
@@ -614,7 +496,7 @@ void CCamera_517s::Func_517c50(bool on, CVector v, float w, CMatrix* m) {
 
 // 0x517d00
 void CCamera::Func_517d00() {
-    if ((*(unsigned char*)&this->pad_2b[38]) != 1)
+    if (field_51 != 1)
         return;
     if ((*(short*)&this->pad_b24[268]) == 1) {
         if ((*(float*)&this->pad_b24[224]) == 0.0f)
@@ -625,20 +507,20 @@ void CCamera::Func_517d00() {
         }
         if ((*(float*)&this->pad_b24[216]) <= 0.0f) {
             (*(float*)&this->pad_b24[216]) = 0.0f;
-            (*(unsigned char*)&this->pad_2b[38]) = 0;
+            field_51 = 0;
         }
     } else if (!(*(short*)&this->pad_b24[268])) {
         float step = gTimeStep / 50.0;
         float full = 255.0f;
         if ((*(float*)&this->pad_b24[216]) >= 255.0)
-            (*(unsigned char*)&this->pad_2b[38]) = 0;
+            field_51 = 0;
         if ((*(float*)&this->pad_b24[224]) == 0.0f)
             (*(float*)&this->pad_b24[216]) = full;
         else
             (*(float*)&this->pad_b24[216]) = step * 255.0 / (*(float*)&this->pad_b24[224]) + (*(float*)&this->pad_b24[216]);
         if ((*(float*)&this->pad_b24[216]) >= full) {
             (*(float*)&this->pad_b24[216]) = full;
-            (*(unsigned char*)&this->pad_2b[38]) = 0;
+            field_51 = 0;
         }
     }
     g_ccef37_517 = (unsigned char)(int)(*(float*)&this->pad_b24[216]);
@@ -700,8 +582,8 @@ void Func_73b7b0(void* rwCam, int a, int b, int c, int d, int e, int f); // 0x73
 // 0x518060
 void CCamera::Func_518060() {
     char* this_ = (char*)this;
-    if ((*(int*)&this->pad_5a[54]))
-        Func_73b7b0((void*)(*(int*)&this->field_954), (*(int*)&this->pad_5a[50]), (*(int*)&this->pad_5a[46]), (*(int*)&this->pad_5a[42]), (*(int*)&this->pad_5a[70]), (*(int*)&this->pad_5a[54]), (*(int*)&this->pad_5a[74]));
+    if (field_90)
+        Func_73b7b0((void*)(*(int*)&this->field_954), field_8c, field_88, field_84, field_a0, field_90, field_a4);
 }
 
 struct CEntity_518 {
@@ -780,7 +662,7 @@ void CCamera_518a::Func_5180a0() {
 void CCamera::Func_518230() {
     char* this_ = (char*)this;
     CEntity_518** target = (CEntity_518**)(this_ + 0x958);
-    (*(float*)&this->pad_5a[230]) = 0.0f;
+    field_140 = 0.0f;
     (*(short*)&this->pad_2b[0]) = 1;
     (*(short*)&this->pad_b24[280]) = 2;
     (*(int*)&this->pad_5a[86]) = 0;
@@ -814,7 +696,7 @@ void CCamera::Func_518230() {
         *target = gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped;
         (*target)->RegisterReference(target);
     }
-    if ((*(unsigned char*)&this->pad_2b[24]) && gPlayers_c100d0_518[0].ped && gPlayers_c100d0_518[1].ped) {
+    if (field_43 && gPlayers_c100d0_518[0].ped && gPlayers_c100d0_518[1].ped) {
         if (*target)
             (*target)->CleanUpOldReference(target);
         CEntity_518* p0 = (CEntity_518*)((char*)gPlayers_c100d0_518[0].ped);
@@ -822,7 +704,7 @@ void CCamera::Func_518230() {
         // both players in vehicles (flag 0x100, vehicle +0x58c): same vehicle or not
         if (((*(unsigned int*)&p0->pad_0[1132]) & 0x100) && ((*(unsigned int*)&p1->pad_0[1132]) & 0x100) && (*(int*)&p0->field_58c) && (*(int*)&p1->field_58c)) {
             if ((*(int*)&p0->field_58c) == (*(int*)&p1->field_58c))
-                (*(short*)&this->pad_b24[276]) = (*(unsigned char*)&this->pad_2b[25]) ? (*(short*)&this->pad_2b[29]) : (*(short*)&this->pad_2b[31]);
+                (*(short*)&this->pad_b24[276]) = field_44 ? (*(short*)&this->pad_2b[29]) : (*(short*)&this->pad_2b[31]);
             else
                 (*(short*)&this->pad_b24[276]) = (*(short*)&this->pad_2b[27]);
             *target = gPlayers_c100d0_518[0].ped->field_58c;
@@ -838,10 +720,8 @@ void CCamera::Func_518230() {
 }
 
 // 0x518450
-void CUnk_516ff4::Func_518450(CUnk_516ff4* p0) {
-    field_884 = p0->field_0;
-    field_888 = p0->field_4;
-    field_88c = p0->field_8;
+void CCamera::Func_518450(CVector* p0) {
+    field_884 = *p0;
 }
 
 char* FindPlayerPed_518(int player); // 0x560ee0
@@ -874,18 +754,14 @@ void CCamera_518::SetCameraDirectlyBehindForFollowPed() {
 }
 
 // 0x518640
-void CUnk_516ff4::Func_518640(CUnk_516ff4* p0, CUnk_516ff4* p1) {
-    field_86c = p0->field_0;
-    field_870 = p0->field_4;
-    field_874 = p0->field_8;
-    field_878 = p1->field_0;
-    field_87c = p1->field_4;
-    field_880 = p1->field_8;
+void CCamera::Func_518640(void* pos, void* zero) {
+    field_86c = *(CVector*)pos;
+    field_878 = *(CVector*)zero;
     field_4e = 0;
 }
 
 // 0x518690
-void CUnk_516ff4::Func_518690(char a0, char a1, char a2) {
+void CCamera::RestoreWithJumpCut(char a0, char a1, char a2) {
     field_55 = 0;
     if (a0 == 2) {
         if (a1 == 2) {
@@ -900,29 +776,25 @@ void CUnk_516ff4::Func_518690(char a0, char a1, char a2) {
 }
 
 // 0x5186d0
-int CUnk_516ff4::Func_5186d0(int a0, int a1, int a2, int a3, int a4) {
+void CCamera::Func_5186d0(int a0, int a1, int a2, int a3, int a4) {
     field_8c = a0;
     field_88 = a1;
     field_84 = a2;
     field_90 = a4;
     field_a0 = a3;
-    return a3;
 }
 
 // 0x518710
-int CUnk_516ff4::Func_518710(int a0) {
-    field_a4 = a0;
-    return a0;
-}
+void CCamera::Func_518710(int a0) { field_a4 = a0; }
 
 // 0x518720
-void CUnk_516ff4::Func_518720(float a0) {
+void CCamera::Func_518720(float a0) {
     field_31 = 1;
     field_138 = a0;
 }
 
 // 0x518740
-short CUnk_516ff4::Func_518740(short a0, short a1, short a2) {
+short CCamera::Func_518740(short a0, short a1, short a2) {
     field_834 = 0.0f;
     field_830 = a0;
     field_83a = a2;
@@ -967,7 +839,7 @@ struct CCamera_5187 {
 // Sets +0x204 of the camera (+0x174, 0x238 each) in mode 0x11 (the active one, else the other) to
 // its +0x184 (unsigned) times pct / 100.
 // 0x5187e0
-void CUnk_516ff4::Func_5187e0(float pct) {
+void CCamera::Func_5187e0(float pct) {
     CCamera_5187* c = (CCamera_5187*)this;
     if (c->cams[c->active].mode == 0x11)
         c->cams[c->active].field_90 = (float)c->cams[c->active].field_10 * (pct / 100.0);
@@ -1004,7 +876,7 @@ void CCamera_518c::Func_5188d0() {
 }
 
 // 0x518900
-void CUnk_516ff4::Func_518900(short a0) {
+void CCamera::Func_518900(short a0) {
     if (!a0) {
         field_38 = 1;
         field_d8 = 0.25f;
@@ -1022,13 +894,13 @@ void CUnk_516ff4::Func_518900(short a0) {
 }
 
 // 0x518a10
-void CUnk_516ff4::Func_518a10() {
+void CCamera::Func_518a10() {
     field_43 = 1;
     g_9146a8 = 2;
 }
 
 // 0x518a30
-char CUnk_516ff4::Func_518a30(char a0) {
+char CCamera::Func_518a30(char a0) {
     field_44 = a0;
     return a0;
 }
@@ -1170,20 +1042,18 @@ void CCamera::Func_519280(short a) {
     (*(short*)&this->pad_b24[276]) = 0x11;
     (*(unsigned char*)&this->pad_2b[0]) = 0;
     (*(unsigned char*)&this->pad_2b[1]) = 0;
-    (*(unsigned char*)&this->pad_18[5]) = 0;
+    field_1d = 0;
     (*(short*)&this->pad_b24[280]) = a;
     (*(unsigned char*)&this->pad_2b[7]) = 1;
 }
 
 // 0x5192b0
-void CUnk_516ff4::Func_5192b0(CUnk_516ff4* p0) {
-    field_854 = p0->field_0;
-    field_858 = p0->field_4;
-    field_85c = p0->field_8;
+void CCamera::Func_5192b0(CVector* p0) {
+    field_854 = *p0;
 }
 
 // 0x5192e0
-void CUnk_516ff4::Func_5192e0(float a0, float a1) {
+void CCamera::Func_5192e0(float a0, float a1) {
     field_118 = a0;
     field_11c = a1;
     field_120 = g_c0fd74;
@@ -1242,20 +1112,19 @@ void Func_519470(int a, int b) {
 
 // the entity list +0xc4c (count +0xc48): restarted with the ped's task's +0x8 (task 0x61d390(0))
 // 0x519530
-void CUnk_516ff4::Func_519530(void* ped) {
-    char* this_ = (char*)this;
+void CCamera::Func_519530(void* ped) {
     this->field_c48 = 0;
     if (ped) {
         CTaskV_519* t = (CTaskV_519*)((*(CIntel**)((char*)ped + 0x47c))->Func_61d390(0));
         if (t && t->field_8) {
-            ((void**)(this_ + 0xc4c))[this->field_c48] = t->field_8;
+            field_c4c[this->field_c48] = t->field_8;
             this->field_c48++;
         }
     }
 }
 
 // 0x5195a0
-void CUnk_516ff4::Func_5195a0(CUnk_516ff4* p0) {
+void CCamera::Func_5195a0(CPed* p0) {
     g_914117 = 1;
     g_91411c = 1;
     g_91411e = 1;
@@ -1276,9 +1145,7 @@ extern float g_914120;     // 0x914120
 // 0x914120 = 0.01, else clears them and 0x914120 = 1; the vehicle's trailer (+0x4c8) goes in the
 // entity list +0xc4c
 // 0x5195f0
-void CUnk_516ff4::Func_5195f0(void* v) {
-    char* this_ = (char*)this;
-    char* veh = (char*)v;
+void CCamera::Func_5195f0(char* veh) {
     g_91411c = 0;
     float* mv = (float*)(veh + 0x44);
     float m2 = mv[1] * mv[1] + mv[0] * mv[0] + mv[2] * mv[2];
@@ -1295,7 +1162,7 @@ void CUnk_516ff4::Func_5195f0(void* v) {
     char* trailer = *(char**)(veh + 0x4c8);
     if (trailer) {
         int n = this->field_c48;
-        ((char**)((char*)this + 0xc4c))[n] = trailer;
+        field_c4c[n] = trailer;
         this->field_c48 += 1;
     }
 }
@@ -1313,10 +1180,9 @@ static float PedHeightOffset_519(char* ped, bool moving) {
 }
 // is e in the entity list +0xc4c (count +0xc48)?
 // 0x519690
-bool CUnk_516ff4::Func_519690(void* e) {
-    char* this_ = (char*)this;
+char CCamera::Func_519690(CEntity* e) {
     for (int i = 0; i < this->field_c48; i++)
-        if (((void**)(this_ + 0xc4c))[i] == e)
+        if (field_c4c[i] == e)
             return true;
     return false;
 }
@@ -1370,74 +1236,74 @@ extern unsigned gTimeMs_5199; // 0xc0fd74
 void CCamera::Func_519960(CVector* end, CVector* start, float dur, bool smooth) {
     char* this_ = (char*)this;
     float now = (float)gTimeMs_5199;
-    (*(float*)&this->pad_ca4[24]) = now;
-    (*(float*)&this->pad_ca4[28]) = now + dur;
-    (*(CVector*)&this->pad_ca4[32]) = *start;
-    (*(CVector*)&this->pad_ca4[44]) = *end;
-    (*(unsigned char*)&this->pad_ca4[56]) = smooth;
+    this->field_cbc = now;
+    this->field_cc0 = now + dur;
+    this->field_cc4 = *start;
+    this->field_cd0 = *end;
+    this->field_cdc = smooth;
 }
 
 // 0x5199e0
 void CCamera::Func_5199e0(CVector* end, CVector* start, float dur, bool smooth) {
     char* this_ = (char*)this;
     float now = (float)gTimeMs_5199;
-    (*(float*)&this->pad_c5c[0]) = now;
-    (*(float*)&this->pad_c5c[4]) = now + dur;
-    (*(CVector*)&this->pad_c5c[8]) = *start;
-    (*(CVector*)&this->pad_c5c[20]) = *end;
-    (*(unsigned char*)&this->pad_c5c[32]) = smooth;
+    this->field_c5c = now;
+    this->field_c60 = now + dur;
+    this->field_c64 = *start;
+    this->field_c70 = *end;
+    this->field_c7c = smooth;
 }
 
 // 0x519a60
 void CCamera::Func_519a60(float dur, int a, float target) {
     char* this_ = (char*)this;
-    (*(float*)&this->pad_c5c[52]) = target;
+    this->field_c90 = target;
     this->field_ca0 = a;
     float now = (float)gTimeMs_5199;
-    (*(float*)&this->pad_c5c[56]) = now;
-    (*(float*)&this->pad_c5c[60]) = now + dur;
+    this->field_c94 = now;
+    this->field_c98 = now + dur;
 }
 
 // 0x519b00
 void CCamera::Func_519b00() {
     char* this_ = (char*)this;
-    (*(float*)&this->pad_c5c[0]) = -1.0f;
-    (*(unsigned char*)&this->pad_c5c[32]) = 0x1;
-    (*(float*)&this->pad_c5c[4]) = -1.0f;
-    (*(unsigned char*)&this->pad_ca4[16]) = 0x1;
-    (*(float*)&this->pad_c5c[56]) = -1.0f;
-    (*(unsigned char*)&this->pad_ca4[56]) = 0x1;
-    (*(float*)&this->pad_c5c[60]) = -1.0f;
-    (*(float*)&this->pad_ca4[4]) = -1.0f;
-    (*(unsigned char*)&this->pad_ca4[73]) = 0;
-    (*(unsigned char*)&this->pad_ca4[74]) = 0;
-    (*(float*)&this->pad_ca4[0]) = -1.0f;
-    (*(unsigned char*)&this->pad_ca4[75]) = 0;
-    (*(unsigned char*)&this->pad_c5c[48]) = 0;
-    (*(float*)&this->pad_ca4[8]) = 0.0f;
-    (*(unsigned char*)&this->pad_ca4[72]) = 0;
-    (*(float*)&this->pad_ca4[12]) = 0.0f;
-    (*(unsigned char*)&this->pad_ca4[17]) = 0;
-    (*(float*)&this->pad_ca4[24]) = -1.0f;
-    (*(float*)&this->pad_ca4[28]) = -1.0f;
+    this->field_c5c = -1.0f;
+    this->field_c7c = 0x1;
+    this->field_c60 = -1.0f;
+    this->field_cb4 = 0x1;
+    this->field_c94 = -1.0f;
+    this->field_cdc = 0x1;
+    this->field_c98 = -1.0f;
+    this->field_ca8 = -1.0f;
+    this->field_ced = 0;
+    this->field_cee = 0;
+    this->field_ca4 = -1.0f;
+    this->field_cef = 0;
+    this->field_c8c = 0;
+    this->field_cac = 0.0f;
+    this->field_cec = 0;
+    this->field_cb0 = 0.0f;
+    this->field_cb5 = 0;
+    this->field_cbc = -1.0f;
+    this->field_cc0 = -1.0f;
 }
 
 // blend progress t of the vector blend +0xc64 -> +0xc70 into +0xc80 (eased when +0xc7c)
 // 0x519b80
 void CCamera::Func_519b80(float t) {
     char* this_ = (char*)this;
-    (*(unsigned char*)&this->pad_c5c[48]) = 1;
-    if ((*(unsigned char*)&this->pad_c5c[32])) {
+    this->field_c8c = 1;
+    if (this->field_c7c) {
         float a = (float)((270.0 - t * 180.0) * 3.1415927410125732 / 180.0);
         float s = (float)sin(a);
         double u = (s + 1.0) * 0.5;
-        (*(float*)&this->pad_c5c[36]) = ((*(float*)&this->pad_c5c[20]) - (*(float*)&this->pad_c5c[8])) * u + (*(float*)&this->pad_c5c[8]);
-        (*(float*)&this->pad_c5c[40]) = ((*(float*)&this->pad_c5c[24]) - (*(float*)&this->pad_c5c[12])) * u + (*(float*)&this->pad_c5c[12]);
-        (*(float*)&this->pad_c5c[44]) = ((*(float*)&this->pad_c5c[28]) - (*(float*)&this->pad_c5c[16])) * u + (*(float*)&this->pad_c5c[16]);
+        this->field_c80.x = (this->field_c70.x - this->field_c64.x) * u + this->field_c64.x;
+        this->field_c80.y = (this->field_c70.y - this->field_c64.y) * u + this->field_c64.y;
+        this->field_c80.z = (this->field_c70.z - this->field_c64.z) * u + this->field_c64.z;
     } else {
-        (*(float*)&this->pad_c5c[36]) = ((*(float*)&this->pad_c5c[20]) - (*(float*)&this->pad_c5c[8])) * t + (*(float*)&this->pad_c5c[8]);
-        (*(float*)&this->pad_c5c[40]) = ((*(float*)&this->pad_c5c[24]) - (*(float*)&this->pad_c5c[12])) * t + (*(float*)&this->pad_c5c[12]);
-        (*(float*)&this->pad_c5c[44]) = ((*(float*)&this->pad_c5c[28]) - (*(float*)&this->pad_c5c[16])) * t + (*(float*)&this->pad_c5c[16]);
+        this->field_c80.x = (this->field_c70.x - this->field_c64.x) * t + this->field_c64.x;
+        this->field_c80.y = (this->field_c70.y - this->field_c64.y) * t + this->field_c64.y;
+        this->field_c80.z = (this->field_c70.z - this->field_c64.z) * t + this->field_c64.z;
     }
 }
 
@@ -1445,18 +1311,18 @@ void CCamera::Func_519b80(float t) {
 // 0x519c90
 void CCamera::Func_519c90(float t) {
     char* this_ = (char*)this;
-    (*(unsigned char*)&this->pad_ca4[72]) = 1;
-    if ((*(unsigned char*)&this->pad_ca4[56])) {
+    this->field_cec = 1;
+    if (this->field_cdc) {
         float a = (float)((270.0 - t * 180.0) * 3.1415927410125732 / 180.0);
         float s = (float)sin(a);
         double u = (s + 1.0) * 0.5;
-        (*(float*)&this->pad_ca4[60]) = ((*(float*)&this->pad_ca4[44]) - (*(float*)&this->pad_ca4[32])) * u + (*(float*)&this->pad_ca4[32]);
-        (*(float*)&this->pad_ca4[64]) = ((*(float*)&this->pad_ca4[48]) - (*(float*)&this->pad_ca4[36])) * u + (*(float*)&this->pad_ca4[36]);
-        (*(float*)&this->pad_ca4[68]) = ((*(float*)&this->pad_ca4[52]) - (*(float*)&this->pad_ca4[40])) * u + (*(float*)&this->pad_ca4[40]);
+        this->field_ce0.x = (this->field_cd0.x - this->field_cc4.x) * u + this->field_cc4.x;
+        this->field_ce0.y = (this->field_cd0.y - this->field_cc4.y) * u + this->field_cc4.y;
+        this->field_ce0.z = (this->field_cd0.z - this->field_cc4.z) * u + this->field_cc4.z;
     } else {
-        (*(float*)&this->pad_ca4[60]) = ((*(float*)&this->pad_ca4[44]) - (*(float*)&this->pad_ca4[32])) * t + (*(float*)&this->pad_ca4[32]);
-        (*(float*)&this->pad_ca4[64]) = ((*(float*)&this->pad_ca4[48]) - (*(float*)&this->pad_ca4[36])) * t + (*(float*)&this->pad_ca4[36]);
-        (*(float*)&this->pad_ca4[68]) = ((*(float*)&this->pad_ca4[52]) - (*(float*)&this->pad_ca4[40])) * t + (*(float*)&this->pad_ca4[40]);
+        this->field_ce0.x = (this->field_cd0.x - this->field_cc4.x) * t + this->field_cc4.x;
+        this->field_ce0.y = (this->field_cd0.y - this->field_cc4.y) * t + this->field_cc4.y;
+        this->field_ce0.z = (this->field_cd0.z - this->field_cc4.z) * t + this->field_cc4.z;
     }
 }
 
@@ -1540,52 +1406,52 @@ void CCamShakeEntry_94::Func_51a240(float t) {
 
 // defaults (0x51aaf0)
 // 0x51aaf0
-void CUnk_516ff4::Func_51aaf0() {
+void CCamera::Func_51aaf0() {
     char* this_ = (char*)this;
     float v50 = 50.0f;
     int v60 = 60;
-    (*(float*)&this->pad_c[12]) = v50;
-    (*(int*)&this->pad_45[3]) = 30;
-    (*(float*)&this->pad_c[16]) = 30.0f;
-    (*(int*)&this->pad_56[2]) = 8;
-    (*(int*)&this->pad_56[10]) = v60;
-    (*(float*)&this->pad_1e[2]) = 55.0f;
-    (*(int*)&this->pad_94[4]) = 4000;
-    (*(unsigned char*)&this->pad_39[7]) = 0;
-    (*(float*)&this->pad_1e[6]) = v50;
-    (*(unsigned char*)&this->pad_56[6]) = 0;
-    (*(short*)&this->field_80) = 0;
-    (*(float*)&this->pad_1e[10]) = 0.05f;
-    (*(int*)&this->pad_56[14]) = v60;
-    (*(int*)&this->field_44) = 30;
-    (*(float*)&this->pad_2b[1]) = 70.0f;
-    (*(unsigned char*)&this->field_88) = 0;
-    (*(float*)&this->pad_2b[5]) = 22.0f;
-    (*(float*)&this->pad_32[2]) = 1.0f;
-    (*(float*)&this->field_38) = 0.0f;
+    F(0x18) = v50;
+    D(0x48) = 30;
+    F(0x1c) = 30.0f;
+    D(0x58) = 8;
+    D(0x60) = v60;
+    F(0x20) = 55.0f;
+    D(0x98) = 4000;
+    B(0x40) = 0;
+    F(0x24) = v50;
+    B(0x5c) = 0;
+    W(0x80) = 0;
+    F(0x28) = 0.05f;
+    D(0x64) = v60;
+    D(0x44) = 30;
+    F(0x2c) = 70.0f;
+    B(0x88) = 0;
+    F(0x30) = 22.0f;
+    F(0x34) = 1.0f;
+    F(0x38) = 0.0f;
     float v10 = 10.0f;
-    (*(float*)&this->pad_39[3]) = v10;
-    (*(float*)&this->pad_56[18]) = 100.0f;
-    (*(float*)&this->pad_56[22]) = 110.0f;
-    (*(float*)&this->pad_56[26]) = v10;
-    (*(float*)&this->pad_56[30]) = 5.0f;
-    (*(float*)&this->pad_56[34]) = 12.0f;
-    (*(float*)&this->pad_94[0]) = 0.75f;
-    (*(float*)&this->field_7c) = 48.0f;
+    F(0x3c) = v10;
+    F(0x68) = 100.0f;
+    F(0x6c) = 110.0f;
+    F(0x70) = v10;
+    F(0x74) = 5.0f;
+    F(0x78) = 12.0f;
+    F(0x94) = 0.75f;
+    F(0x7c) = 48.0f;
 }
 
 // 0x51ad00
-void CUnk_516ff4_2::Func_51ad00(CUnk_516ff4_2* p0, int a1) {
-    p0->field_0 = 0.0f;
-    p0->field_4 = 0.0f;
-    p0->field_8 = 0.0f;
+void CCam::Func_51ad00(CVector* p0, int a1) {
+    p0->x = 0.0f;
+    p0->y = 0.0f;
+    p0->z = 0.0f;
 }
 
 // 0x51ad90
-void CUnk_516ff4_2::Func_51ad90(CUnk_516ff4_2* p0) {
-    p0->field_0 = 0.0f;
-    p0->field_4 = 0.0f;
-    p0->field_8 = 1.0f;
+void CCam::Func_51ad90(CVector* p0) {
+    p0->x = 0.0f;
+    p0->y = 0.0f;
+    p0->z = 1.0f;
 }
 
 // 0x51adf0 target: ??0CCamElem16_cf4@@QAE@XZ
@@ -1690,8 +1556,8 @@ void CCamera::DrawBorders_521770() {
     r.left = 1000000.0f;
     r.right = -1000000.0f;
     GetScreenRect_517220(&r);
-    if ((*(int*)&this->pad_5a[54]) == 0 || (*(int*)&this->pad_5a[54]) == 2)
-        (*(int*)&this->pad_5a[74]) = 0x50;
+    if (field_90 == 0 || field_90 == 2)
+        field_a4 = 0x50;
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
     CRect b;
     b.left = -5.0f;
@@ -1707,7 +1573,7 @@ void CCamera::DrawBorders_521770() {
 }
 
 // 0x521860
-void CUnk_516ff4::Func_521860() {
+void CCamera::Func_521860() {
     Func_5187e0(100.0f);
     field_140 = 1.0f;
     field_1d = 1;
@@ -1866,40 +1732,40 @@ static void SetTransitionTarget_522(char* active, CEntity_518* target) {
 }
 
 // 0x522050
-void CUnk_516ff4::Func_522050(int requestedMode) {
+void CCamera::Func_522050(int requestedMode) {
     char* this_ = (char*)this;
-    char* active = this_ + (*(unsigned char*)&this->pad_56[3]) * 0x238;
+    char* active = this_ + field_59 * 0x238;
     short oldMode = *(short*)(active + 0x180);
     short mode = (short)requestedMode;
-    CEntity_518* target = this->field_958;
+    CEntity_518* target = (CEntity_518*)field_958;
     const double halfPi = (double)1.5707963705062866f;
     const double pi = (double)3.1415927410125732f;
-    (*(float*)&this->pad_95c[692]) = 0.25f;
-    (*(float*)&this->pad_95c[696]) = 0.75f;
-    (*(unsigned char*)&this->pad_39[2]) = 0;
-    (*(unsigned char*)&this->pad_32[5]) = 0;
+    F(0xc10) = 0.25f;
+    F(0xc14) = 0.75f;
+    B(0x3b) = 0;
+    B(0x37) = 0;
     if (CameraModeUsesTargetHeading_522(oldMode) && (((CEntity*)target)->m_type == 3)) {
         float heading = (float)(GetATanOfXY(*(float*)(active + 0x304), *(float*)(active + 0x308)) - halfPi);
         target->field_558 = heading;
         target->field_55c = heading;
     }
-    *(CVector*)(active + 0x2c8) = (*(CVector*)&this->pad_860);
+    *(CVector*)(active + 0x2c8) = (*(CVector*)(this_ + 0x860));
     SetTransitionTarget_522(active, target);
-    *(CVector*)(active + 0x2d4) = (*(CVector*)&this->field_86c);
-    *(CVector*)(active + 0x2e0) = (*(CVector*)&this->field_878);
-    active[0x176] = (*(unsigned char*)&this->pad_2b[1]);
+    *(CVector*)(active + 0x2d4) = (*(CVector*)(this_ + 0x86c));
+    *(CVector*)(active + 0x2e0) = (*(CVector*)(this_ + 0x878));
+    active[0x176] = B(0x2c);
     if (mode == 3 || mode == 0x16) {
         *(float*)(active + 0x234) = 0.0f;
     } else if (mode == 4) {
-        if ((*(unsigned char*)&this->pad_1e[10])) {
+        if (B(0x28)) {
             *(float*)(active + 0x230) =
                 (float)(GetATanOfXY(*(float*)(active + 0x304), *(float*)(active + 0x308)) + pi);
             *(float*)(active + 0x210) = 0.0f;
         }
-        if ((*(unsigned char*)&this->pad_32[3]))
-            (*(unsigned char*)&this->pad_c[15]) = 1;
+        if (B(0x35))
+            B(0x1b) = 1;
         if (oldMode == 0x12) {
-            (*(unsigned char*)&this->pad_32[5]) = 1;
+            B(0x37) = 1;
             float heading = GetATanOfXY(*(float*)(active + 0x304), *(float*)(active + 0x308));
             // sic: the original compares this heading with itself.
             float delta = heading - heading;
@@ -1916,8 +1782,8 @@ void CUnk_516ff4::Func_522050(int requestedMode) {
         CVector& front = subject->m_matrix->up;
         *(float*)(active + 0x230) = atan2f(front.x, front.y);
         *(float*)(active + 0x220) = 0.0f;
-    } else if (mode == 0x12 && (*(unsigned char*)&this->pad_2b[0]) == 1 && !(*(unsigned char*)&this->pad_1e[10])) {
-        (*(unsigned char*)&this->pad_32[5]) = 1;
+    } else if (mode == 0x12 && B(0x2b) == 1 && !B(0x28)) {
+        B(0x37) = 1;
         *(float*)(active + 0x210) = GetATanOfXY(*(float*)(active + 0x304), *(float*)(active + 0x308));
     } else if (mode == 0x1d) {
         *(float*)(active + 0x220) = 0.2617993950843811f;
@@ -1926,94 +1792,94 @@ void CUnk_516ff4::Func_522050(int requestedMode) {
     if (!((oldMode == 4 && mode == 0x12) || (oldMode == 0x12 && mode == 4))) {
         float angle = *(float*)(active + 0x230);
         ((CCam_51ae10*)(active + 0x174))->Func_51ae10();
-        active = this_ + (*(unsigned char*)&this->pad_56[3]) * 0x238;
+        active = this_ + field_59 * 0x238;
         *(float*)(active + 0x230) = angle;
     }
     *(short*)(active + 0x180) = mode;
 
-    this->field_7c = 1350;
+    D(0x7c) = 1350;
     bool fastBlend = false;
     bool oldFast = oldMode == 0x1c || oldMode == 4 || oldMode == 0xb || oldMode == 0x35;
     if (mode == 0xb && oldMode == 0x1c) {
-        this->field_7c = 1800;
+        D(0x7c) = 1800;
     } else if (mode == 0x12 && (oldFast || oldMode == 0x23)) {
-        this->field_7c = 750;
-        (*(float*)&this->pad_95c[692]) = 0.1f;
-        (*(float*)&this->pad_95c[696]) = 0.9f;
+        D(0x7c) = 750;
+        F(0xc10) = 0.1f;
+        F(0xc14) = 0.9f;
     } else if (oldMode == 0x23) {
-        (*(float*)&this->pad_95c[692]) = gCamTransitionStartFrom23_522;
-        this->field_7c = gCamTransitionTimeFrom23_522;
-        (*(float*)&this->pad_95c[696]) = gCamTransitionEnd_522;
+        F(0xc10) = gCamTransitionStartFrom23_522;
+        D(0x7c) = gCamTransitionTimeFrom23_522;
+        F(0xc14) = gCamTransitionEnd_522;
     } else if (oldMode == 0xf) {
-        (*(float*)&this->pad_95c[692]) = 0.05f;
-        (*(float*)&this->pad_95c[696]) = 0.95f;
-    } else if ((*(unsigned char*)&this->pad_1e[9]) && mode == 4 && oldMode == 0x12) {
-        this->field_7c = 800;
-        (*(float*)&this->pad_95c[692]) = 0.02f;
-        (*(float*)&this->pad_95c[696]) = 0.98f;
+        F(0xc10) = 0.05f;
+        F(0xc14) = 0.95f;
+    } else if (B(0x27) && mode == 4 && oldMode == 0x12) {
+        D(0x7c) = 800;
+        F(0xc10) = 0.02f;
+        F(0xc14) = 0.98f;
     } else if ((mode == 0x12 || mode == 0x16) &&
                (oldMode == 0x27 || oldMode == 0x28 || oldMode == 0x29 || oldMode == 0x2a ||
                 oldMode == 0x2b || oldMode == 0x2e || oldMode == 0x34)) {
-        this->field_7c = 1;
-        (*(float*)&this->pad_95c[692]) = 0.0f;
-        (*(float*)&this->pad_95c[696]) = 1.0f;
+        D(0x7c) = 1;
+        F(0xc10) = 0.0f;
+        F(0xc14) = 1.0f;
     } else if (mode == 0x35) {
-        (*(float*)&this->pad_95c[692]) = gCamTransitionStartTo35_522;
-        this->field_7c = gCamTransitionTime_522;
-        (*(float*)&this->pad_95c[696]) = gCamTransitionStart_522;
+        F(0xc10) = gCamTransitionStartTo35_522;
+        D(0x7c) = gCamTransitionTime_522;
+        F(0xc14) = gCamTransitionStart_522;
         fastBlend = true;
     } else if (oldFast && (mode == 4 || mode == 0x1c || mode == 0xb || mode == 0x23)) {
-        this->field_7c = 350;
-        (*(float*)&this->pad_95c[692]) = 0.1f;
-        (*(float*)&this->pad_95c[696]) = 0.9f;
+        D(0x7c) = 350;
+        F(0xc10) = 0.1f;
+        F(0xc14) = 0.9f;
         fastBlend = true;
     }
 
-    (*(unsigned char*)&this->pad_56[2]) = 1;
-    (*(int*)&this->pad_56[34]) = g_c0fd74;
-    (*(unsigned char*)&this->pad_56[1]) = 1;
-    if (!(*(unsigned char*)&this->field_4f)) {
-        (*(CVector*)&this->pad_890[0]) = *(CVector*)(active + 0x310);
-        (*(CVector*)&this->pad_890[12]) = *(CVector*)(active + 0x2bc);
-        (*(CVector*)&this->pad_890[24]) = *(CVector*)(active + 0x328);
-        this->field_11c = *(float*)(active + 0x218);
-        this->field_118 = *(float*)(active + 0x214);
+    B(0x58) = 1;
+    D(0x78) = g_c0fd74;
+    B(0x57) = 1;
+    if (!B(0x4f)) {
+        (*(CVector*)(this_ + 0x890)) = *(CVector*)(active + 0x310);
+        (*(CVector*)(this_ + 0x89c)) = *(CVector*)(active + 0x2bc);
+        (*(CVector*)(this_ + 0x8a8)) = *(CVector*)(active + 0x328);
+        field_11c = *(float*)(active + 0x218);
+        field_118 = *(float*)(active + 0x214);
     } else {
         memcpy(this_ + 0x890, this_ + 0x914, 3 * sizeof(CVector));
-        this->field_11c = (*(float*)&this->pad_dc[36]);
-        this->field_118 = (*(float*)&this->pad_dc[40]);
+        field_11c = F(0x100);
+        field_118 = F(0x104);
     }
-    active[0x176] = (*(unsigned char*)&this->pad_2b[1]);
+    active[0x176] = B(0x2c);
     memcpy(active + 0x2c8, this_ + 0x860, 3 * sizeof(CVector));
     *(short*)(active + 0x180) = mode;
-    SetTransitionTarget_522(active, this->field_958);
-    (*(unsigned char*)&this->pad_56[2]) = 1;
-    (*(int*)&this->pad_56[34]) = g_c0fd74;
-    (*(unsigned char*)&this->pad_56[1]) = 1;
-    (*(float*)&this->pad_144[44]) = *(float*)(active + 0x228);
+    SetTransitionTarget_522(active, (CEntity_518*)field_958);
+    B(0x58) = 1;
+    D(0x78) = g_c0fd74;
+    B(0x57) = 1;
+    F(0x170) = *(float*)(active + 0x228);
     memcpy(this_ + 0x8b4, active + 0x298, 3 * sizeof(CVector));
-    (*(float*)&this->pad_dc[28]) = *(float*)(active + 0x1b4);
-    (*(float*)&this->pad_dc[44]) = *(float*)(active + 0x1b8);
-    (*(float*)&this->pad_dc[56]) = *(float*)(active + 0x1e8);
+    F(0xf8) = *(float*)(active + 0x1b4);
+    F(0x108) = *(float*)(active + 0x1b8);
+    F(0x114) = *(float*)(active + 0x1e8);
 
-    if ((*(unsigned char*)&this->pad_2b[0])) {
-        (*(float*)&this->pad_95c[700]) = 0.0f;
-        (*(float*)&this->pad_95c[704]) = 1.0f;
-        this->field_80 = fastBlend ? 350 : 600;
+    if (B(0x2b)) {
+        F(0xc18) = 0.0f;
+        F(0xc1c) = 1.0f;
+        D(0x80) = fastBlend ? 350 : 600;
         return;
     }
-    if ((*(unsigned char*)&this->pad_50) == 1) {
-        (*(float*)&this->pad_95c[692]) = (*(float*)&this->pad_95c[712]);
-        this->field_7c = (*(int*)&this->pad_95c[720]);
-        (*(float*)&this->pad_95c[696]) = (*(float*)&this->pad_95c[716]);
+    if (B(0x50) == 1) {
+        F(0xc10) = F(0xc24);
+        D(0x7c) = D(0xc2c);
+        F(0xc14) = F(0xc28);
     }
-    (*(float*)&this->pad_95c[700]) = (*(float*)&this->pad_95c[692]);
-    this->field_80 = this->field_7c;
-    (*(float*)&this->pad_95c[704]) = (*(float*)&this->pad_95c[696]);
+    F(0xc18) = F(0xc10);
+    D(0x80) = D(0x7c);
+    F(0xc1c) = F(0xc14);
 }
 
 // 0x522b20
-void CUnk_516ff4::Func_522b20(int a0) {
+void CCamera::Func_522b20(int a0) {
     field_4f = 1;
     Func_522050(a0);
 }
@@ -2066,30 +1932,30 @@ void CCamera_522b::Func_522b30() {
 void CCamera::Func_5233d0() {
     char* this_ = (char*)this;
     float now = (float)g_c0fd74_523;
-    if (now <= (*(float*)&this->pad_c5c[4]))
-        Func_519b80((now - (*(float*)&this->pad_c5c[0])) / ((*(float*)&this->pad_c5c[4]) - (*(float*)&this->pad_c5c[0])));
-    else if ((*(unsigned char*)&this->pad_ca4[75]))
-        (*(unsigned char*)&this->pad_c5c[48]) = 1;
+    if (now <= this->field_c60)
+        Func_519b80((now - this->field_c5c) / (this->field_c60 - this->field_c5c));
+    else if (this->field_cef)
+        this->field_c8c = 1;
 }
 
 // 0x523440
 void CCamera::Func_523440() {
     char* this_ = (char*)this;
     float now = (float)g_c0fd74_523;
-    if (now <= (*(float*)&this->pad_ca4[28]))
-        Func_519c90((now - (*(float*)&this->pad_ca4[24])) / ((*(float*)&this->pad_ca4[28]) - (*(float*)&this->pad_ca4[24])));
-    else if ((*(unsigned char*)&this->pad_ca4[74]))
-        (*(unsigned char*)&this->pad_ca4[72]) = 1;
+    if (now <= this->field_cc0)
+        Func_519c90((now - this->field_cbc) / (this->field_cc0 - this->field_cbc));
+    else if (this->field_cee)
+        this->field_cec = 1;
 }
 
 // 0x5234b0
 void CCamera::Func_5234b0() {
     char* this_ = (char*)this;
     float now = (float)g_c0fd74_523;
-    if (now <= (*(float*)&this->pad_ca4[4]))
-        Func_519da0((now - (*(float*)&this->pad_ca4[0])) / ((*(float*)&this->pad_ca4[4]) - (*(float*)&this->pad_ca4[0])));
-    else if ((*(unsigned char*)&this->pad_ca4[73]))
-        (*(unsigned char*)&this->pad_ca4[17]) = 1;
+    if (now <= this->field_ca8)
+        Func_519da0((now - this->field_ca4) / (this->field_ca8 - this->field_ca4));
+    else if (this->field_ced)
+        this->field_cb5 = 1;
 }
 
 extern char g_bfd3c0_5235;                                       // 0xbfd3c0: the table below set up
@@ -2126,8 +1992,8 @@ void CCamera::Func_523520(float t) {
         SetEntry_5235(5, 0.01f, 2, 0.003f);
     }
     CCamShakeEntry_94* e = (CCamShakeEntry_94*)((char*)(gCamTable_bfc0c0_5235 + this->field_ca0 * 0x94));
-    ((CCamShakeEntry_94*)((char*)e))->Func_51a240((*(float*)&this->pad_c5c[52])); // sic: t is not used
-    float roll = e->field_8 * (*(float*)&this->pad_c5c[52]);
+    ((CCamShakeEntry_94*)((char*)e))->Func_51a240(this->field_c90); // sic: t is not used
+    float roll = e->field_8 * this->field_c90;
     CVector* front = (CVector*)(cam + 0x190);
     CVector* up = (CVector*)(cam + 0x1b4);
     CVector tmp, side;
@@ -2149,7 +2015,7 @@ void CCamera::Func_523520(float t) {
 }
 
 // 0x5239e0
-void CUnk_516ff4::Func_5239e0() {
+void CCamera::Func_5239e0() {
     ((CCamera*)this)->Func_523440();
     ((CCamera*)this)->Func_5233d0();
     ((CCamera*)this)->Func_5234b0();
@@ -2351,7 +2217,7 @@ CCamShakeEntry_94* CCamShakeEntry_94::Func_5247a0() {
 }
 
 // 0x5247c0
-CUnk_516ff4* CUnk_516ff4::Func_5247c0() {
+CCamera* CCamera::Func_5247c0() {
     Func_51b090();
     return this;
 }
@@ -2394,7 +2260,7 @@ static CVector Add_527c60(const CVector& a, const CVector& b) {
     return r;
 }
 // 0x527c60
-bool CUnk_516ff4::Func_527c60(CVector* a, CVector* b, CVector* out, float r, float p, float* frac) {
+bool CCamera::Func_527c60(CVector* a, CVector* b, CVector* out, float r, float p, float* frac) {
     if (a->x == b->x && a->y == b->y && a->z == b->z)
         return false;
     CColSphere_527 s2, s1;
@@ -2417,8 +2283,8 @@ bool CUnk_516ff4::Func_527c60(CVector* a, CVector* b, CVector* out, float r, flo
 void CCamera::Func_527d90() {
     char* this_ = (char*)this;
     float now = (float)g_c0fd74_523;
-    if (now <= (*(float*)&this->pad_c5c[60]))
-        Func_523520((now - (*(float*)&this->pad_c5c[56])) / ((*(float*)&this->pad_c5c[60]) - (*(float*)&this->pad_c5c[56])));
+    if (now <= this->field_c98)
+        Func_523520((now - this->field_c94) / (this->field_c98 - this->field_c94));
 }
 
 extern unsigned char gCameraBytes_52a[];                                                      // 0xbfc448 the camera (+0x36 fov override flag, +0x130 that fov, +0x84.. colour)
@@ -2484,7 +2350,7 @@ void CCam::Func_52aac0(CVector* t, float, float, float) {
         float frac = 1.0f;
         char* saved = gp_c100b0_52a;
         gp_c100b0_52a = FindPlayerVehicle_52a(-1, false);
-        if (((CUnk_516ff4*)gCameraBytes_52a)->Func_527c60(pos, &target, &hit, 2.0f, 0.1f, &frac))
+        if (((CCamera*)gCameraBytes_52a)->Func_527c60(pos, &target, &hit, 2.0f, 0.1f, &frac))
             *pos = hit;
         gp_c100b0_52a = saved;
     }
@@ -2512,7 +2378,7 @@ extern float g_93f560_52d;                // 0x93f560
 extern float gTimeStep;                   // 0xc0fd50
 extern void* gp_ca3da8_52d;               // 0xca3da8: main camera
 void Func_8229e0_52d(void* cam, float d); // 0x8229e0: near clip
-extern CUnk_516ff4 gCamera_52d;           // 0xbfc448
+extern CCamera gCamera_52d;               // 0xbfc448
 struct CCamera_52d {
     bool Func_52d7c0(CVector* a, CVector* b);
     char b[0x200];
@@ -2708,60 +2574,59 @@ struct CClass_ca21e0_530 {
     void Func_636750(int a1, char* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8,
                      int a9, int a10, char force); // 0x636750 look at
 };
-extern CClass_ca21e0_530 gIkMgr; // 0xca21e0
-struct CUnk_5154c2_530;
-float Func_516610(float x, int n);           // 0x516610 x rounded at n decimals
-void Func_5166b0(CUnk_5154c2_530* v, int n); // 0x5166b0 the same on a vector
-char* GetPad_530(int i);                     // 0x550530
-void Func_5526e0();                          // 0x5526e0: clear mouse states
-float Max(float a, float b);                 // 0x421950 (returns the larger)
-int Func_444000();                           // 0x444000
-extern CUnk_516ff4 gCamera_530;              // 0xbfc448
-extern float g_93ebd0_530[];                 // 0x93ebd0: two rows of 15 (outdoors, interiors)
-extern int gCurrArea;                        // 0xbffbe4
-extern int g_bfc510_530;                     // 0xbfc510 (camera +0xc8)
-extern float g_bfc514_530;                   // 0xbfc514
-extern float g_bfc518_530;                   // 0xbfc518
-extern float g_bfc51c;                       // 0xbfc51c
-extern float g_bfc088_530;                   // 0xbfc088: the distance of the last call
-extern unsigned char g_bfc4a0;               // 0xbfc4a0 (camera +0x58)
-extern unsigned char g_bfc462_530;           // 0xbfc462 (camera +0x1a)
-extern unsigned char g_bfc463_530;           // 0xbfc463 (camera +0x1b)
-extern unsigned char g_bfc470_530;           // 0xbfc470 (camera +0x28)
-extern unsigned char g_bfc499;               // 0xbfc499 (camera +0x51)
-extern int g_bfc4f8_530;                     // 0xbfc4f8 (camera +0xb0)
-extern unsigned char g_bfc073_530;           // 0xbfc073
-extern unsigned char g_bfc063_530;           // 0xbfc063
-extern float g_bfc05c;                       // 0xbfc05c
-extern CVector g_bfc0b0_530;                 // 0xbfc0b0
-extern CVector g_93f36c_530;                 // 0x93f36c
-extern int g_93f364;                         // 0x93f364
-extern int g_93ea14;                         // 0x93ea14
-extern float g_93eb2c_530;                   // 0x93eb2c
-extern float g_c007c4;                       // 0xc007c4 (mouse x)
-extern float g_c007c8;                       // 0xc007c8 (mouse y)
-extern unsigned char g_ccef37_530;           // 0xccef37: fade alpha
-extern unsigned char g_bfd0fd_530;           // 0xbfd0fd
-extern unsigned char g_bfd134_530;           // 0xbfd134
-extern unsigned char g_bfd0d4_530;           // 0xbfd0d4
-extern unsigned char g_914117_530;           // 0x914117
-extern unsigned char g_91411c_530;           // 0x91411c
-extern unsigned char g_91411e_530;           // 0x91411e
-extern float g_93f5b0_530;                   // 0x93f5b0
-extern float g_93f5b4_530;                   // 0x93f5b4: the heading of the last call
-extern float g_93f5b8_530;                   // 0x93f5b8
-extern float g_93f5bc_530;                   // 0x93f5bc: the pitch of the last call
-extern float g_93f5c0_530;                   // 0x93f5c0
-extern float g_93f5c4_530;                   // 0x93f5c4
-extern float g_93f5c8_530;                   // 0x93f5c8
-extern float g_93f5cc_530;                   // 0x93f5cc
-extern float g_93f5d0_530;                   // 0x93f5d0
-extern float g_93f5d4_530;                   // 0x93f5d4
-extern float g_93f5d8_530;                   // 0x93f5d8
-extern float g_93f5dc_530;                   // 0x93f5dc
-extern float g_93f5e0_530;                   // 0x93f5e0
-extern float g_93f5e4_530;                   // 0x93f5e4
-extern float g_93f5e8_530;                   // 0x93f5e8
+extern CClass_ca21e0_530 gIkMgr;     // 0xca21e0
+float Func_516610(float x, int n);   // 0x516610 x rounded at n decimals
+void Func_5166b0(CVector* v, int n); // 0x5166b0 the same on a vector
+char* GetPad_530(int i);             // 0x550530
+void Func_5526e0();                  // 0x5526e0: clear mouse states
+float Max(float a, float b);         // 0x421950 (returns the larger)
+int Func_444000();                   // 0x444000
+extern CCamera gCamera_530;          // 0xbfc448
+extern float g_93ebd0_530[];         // 0x93ebd0: two rows of 15 (outdoors, interiors)
+extern int gCurrArea;                // 0xbffbe4
+extern int g_bfc510_530;             // 0xbfc510 (camera +0xc8)
+extern float g_bfc514_530;           // 0xbfc514
+extern float g_bfc518_530;           // 0xbfc518
+extern float g_bfc51c;               // 0xbfc51c
+extern float g_bfc088_530;           // 0xbfc088: the distance of the last call
+extern unsigned char g_bfc4a0;       // 0xbfc4a0 (camera +0x58)
+extern unsigned char g_bfc462_530;   // 0xbfc462 (camera +0x1a)
+extern unsigned char g_bfc463_530;   // 0xbfc463 (camera +0x1b)
+extern unsigned char g_bfc470_530;   // 0xbfc470 (camera +0x28)
+extern unsigned char g_bfc499;       // 0xbfc499 (camera +0x51)
+extern int g_bfc4f8_530;             // 0xbfc4f8 (camera +0xb0)
+extern unsigned char g_bfc073_530;   // 0xbfc073
+extern unsigned char g_bfc063_530;   // 0xbfc063
+extern float g_bfc05c;               // 0xbfc05c
+extern CVector g_bfc0b0_530;         // 0xbfc0b0
+extern CVector g_93f36c_530;         // 0x93f36c
+extern int g_93f364;                 // 0x93f364
+extern int g_93ea14;                 // 0x93ea14
+extern float g_93eb2c_530;           // 0x93eb2c
+extern float g_c007c4;               // 0xc007c4 (mouse x)
+extern float g_c007c8;               // 0xc007c8 (mouse y)
+extern unsigned char g_ccef37_530;   // 0xccef37: fade alpha
+extern unsigned char g_bfd0fd_530;   // 0xbfd0fd
+extern unsigned char g_bfd134_530;   // 0xbfd134
+extern unsigned char g_bfd0d4_530;   // 0xbfd0d4
+extern unsigned char g_914117_530;   // 0x914117
+extern unsigned char g_91411c_530;   // 0x91411c
+extern unsigned char g_91411e_530;   // 0x91411e
+extern float g_93f5b0_530;           // 0x93f5b0
+extern float g_93f5b4_530;           // 0x93f5b4: the heading of the last call
+extern float g_93f5b8_530;           // 0x93f5b8
+extern float g_93f5bc_530;           // 0x93f5bc: the pitch of the last call
+extern float g_93f5c0_530;           // 0x93f5c0
+extern float g_93f5c4_530;           // 0x93f5c4
+extern float g_93f5c8_530;           // 0x93f5c8
+extern float g_93f5cc_530;           // 0x93f5cc
+extern float g_93f5d0_530;           // 0x93f5d0
+extern float g_93f5d4_530;           // 0x93f5d4
+extern float g_93f5d8_530;           // 0x93f5d8
+extern float g_93f5dc_530;           // 0x93f5dc
+extern float g_93f5e0_530;           // 0x93f5e0
+extern float g_93f5e4_530;           // 0x93f5e4
+extern float g_93f5e8_530;           // 0x93f5e8
 
 // -asin of (ped +0x578) . (its matrix up), clamped to [-1, 1]
 static float SlopePitch_530(char* ped) {
@@ -3122,7 +2987,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
         float t = (float)(g_c007c8 * 2.5);
         float d = (float)((*(float*)&this->b[180]) / 80.0) * (t * g_bfc05c);
         unsigned char fade = g_ccef37_530;
-        if ((g_bfc499 && gCamera_530.Func_517500() == 1 && fade > 0x2d) || fade > 200) {
+        if ((g_bfc499 && ((CCameraCall_516ff4*)&gCamera_530)->Func_517500() == 1 && fade > 0x2d) || fade > 200) {
             float t2 = -pitchOfs;
             if ((*(float*)&this->b[172]) < t2 - 0.05000000074505806)
                 d = 0.05f;
@@ -3200,7 +3065,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
         g_91411e_530 = 1;
         ((CCamera_52d*)&gCamera_530)->Func_52d7c0(src, &tgt);
         ((CCamera_523*)&gCamera_530)->Func_523a30(0, (char*)ped, src, &tgt);
-        Func_5166b0((CUnk_5154c2_530*)src, 4);
+        Func_5166b0(src, 4);
     }
     g_bfc462_530 = 0; // the original clears both flags with one word store
     g_bfc463_530 = 0;
@@ -4304,10 +4169,10 @@ void CCamera::Func_536010() {
                             (*(unsigned char*)&this->pad_18[16]) = 1;
                             (*(unsigned char*)&this->pad_18[14]) = 0;
                         }
-                        (*(unsigned char*)&this->pad_2b[35]) = 0;
+                        field_4e = 0;
                         gMode_bfd4b8_536 = 0x12;
                     } else {
-                        if (((!(*(unsigned char*)&this->pad_2b[35]) && (*(unsigned char*)&this->pad_2b[0]) == 1) || (*(int*)&this->pad_5a[86]) == 2) && (this->field_81c || zone)) {
+                        if (((!field_4e && (*(unsigned char*)&this->pad_2b[0]) == 1) || (*(int*)&this->pad_5a[86]) == 2) && (this->field_81c || zone)) {
                             // camera outside the garage door (or at the cull zone) looking at the vehicle
                             CGarage_536* garage = (CGarage_536*)this->field_81c;
                             char* d1;
@@ -4452,10 +4317,10 @@ void CCamera::Func_536010() {
                             A.z = H.z + A.z;
                             A.z = A.z + g_93f660_536;
                             V.x = V.y = V.z = 0.0f;
-                            Func_518640(&A.x, &V.x);
-                            (*(unsigned char*)&this->pad_2b[35]) = 1;
+                            ((CCameraCall_516ff4*)this)->Func_518640(&A.x, &V.x);
+                            field_4e = 1;
                         }
-                        if ((!Func_44b520() && !cullZone) || (*(unsigned char*)&this->pad_2b[35]) != 1 || ((*(unsigned char*)&this->pad_2b[0]) != 1 && (*(int*)&this->pad_5a[86]) != 2)) {
+                        if ((!Func_44b520() && !cullZone) || field_4e != 1 || ((*(unsigned char*)&this->pad_2b[0]) != 1 && (*(int*)&this->pad_5a[86]) != 2)) {
                             if ((*(unsigned char*)&this->pad_18[14])) {
                                 (*(unsigned char*)&this->pad_18[16]) = 1;
                                 (*(unsigned char*)&this->pad_18[14]) = 0;
@@ -4546,8 +4411,8 @@ void CCamera::Func_536010() {
                     default:
                         (*(float*)&this->pad_5a[114]) = *(float*)(ac + 0x254);
                 }
-                if ((*(unsigned char*)&this->pad_2b[13]) == 1)
-                    Approach_536(&(*(float*)&this->pad_5a[122]), (*(float*)&this->pad_5a[126]));
+                if (field_38 == 1)
+                    Approach_536(&(*(float*)&this->pad_5a[122]), field_d8);
                 else if ((*(unsigned char*)&this->pad_54[0])) {
                     pedTarget = 0.7f;
                     Approach_536(&(*(float*)&this->pad_5a[122]), g_93f65c_536);
@@ -4568,9 +4433,9 @@ void CCamera::Func_536010() {
                         (*(unsigned char*)&this->pad_18[16]) = 1;
                         (*(unsigned char*)&this->pad_18[14]) = 0;
                     }
-                    (*(unsigned char*)&this->pad_2b[35]) = 0;
+                    field_4e = 0;
                 } else {
-                    if (!(*(unsigned char*)&this->pad_2b[35]) && (*(unsigned char*)&this->pad_2b[0]) == 1) {
+                    if (!field_4e && (*(unsigned char*)&this->pad_2b[0]) == 1) {
                         CVector C, P; // shared by both parts
                         if (this->field_81c || cullZone) {
                             // camera outside the garage door (or at the cull zone) looking at the ped
@@ -4731,8 +4596,8 @@ void CCamera::Func_536010() {
                             } else
                                 A.z = (float)(gz + (double)3.1f);
                             V.x = V.y = V.z = 0.0f;
-                            Func_518640(&A.x, &V.x);
-                            (*(unsigned char*)&this->pad_2b[35]) = 1;
+                            ((CCameraCall_516ff4*)this)->Func_518640(&A.x, &V.x);
+                            field_4e = 1;
                         }
                         if (this->field_81c) {
                             // the camera between the two garage doors, looking along their axis
@@ -4781,11 +4646,11 @@ void CCamera::Func_536010() {
                             A4.z = A3.z + H.z;
                             A4.z = A4.z + g_93f654_536;
                             V.x = V.y = V.z = 0.0f;
-                            Func_518640(&A4.x, &V.x);
-                            (*(unsigned char*)&this->pad_2b[35]) = 1;
+                            ((CCameraCall_516ff4*)this)->Func_518640(&A4.x, &V.x);
+                            field_4e = 1;
                         }
                     }
-                    if ((!Func_44b520() && !cullZone) || (*(unsigned char*)&this->pad_2b[0]) != 1 || (*(unsigned char*)&this->pad_2b[35]) != 1) {
+                    if ((!Func_44b520() && !cullZone) || (*(unsigned char*)&this->pad_2b[0]) != 1 || field_4e != 1) {
                         if ((*(unsigned char*)&this->pad_18[14])) {
                             (*(unsigned char*)&this->pad_18[16]) = 1;
                             (*(unsigned char*)&this->pad_18[14]) = 0;
@@ -4860,9 +4725,9 @@ void CCamera::Func_536010() {
                             float zero[3] = {0.0f, 0.0f, 0.0f};
                             if (ProcessLineOfSight(EntPos_536(t), v, colPoint, &hit, true, false, false, true, false, true,
                                                    true, false))
-                                Func_518640((float*)colPoint, zero);
+                                ((CCameraCall_516ff4*)this)->Func_518640((float*)colPoint, zero);
                             else
-                                Func_518640(v, zero);
+                                ((CCameraCall_516ff4*)this)->Func_518640(v, zero);
                             g_bfd4b5_536 = 1;
                         }
                         goto after_select;
@@ -4880,7 +4745,7 @@ void CCamera::Func_536010() {
     }
 after_select:
     // two-player: the shared vehicle or the first player
-    if ((*(unsigned char*)&this->pad_2b[24]) && gPlayers_c100d0_536[0].ped && gPlayers_c100d0_536[1].ped) {
+    if (field_43 && gPlayers_c100d0_536[0].ped && gPlayers_c100d0_536[1].ped) {
         char* p0 = gPlayers_c100d0_536[0].ped;
         char* p1 = gPlayers_c100d0_536[1].ped;
         if (!(*(unsigned*)(p0 + 0x46c) & 0x100) || !(*(unsigned*)(p1 + 0x46c) & 0x100) || !*(int*)(p0 + 0x58c) || !*(int*)(p1 + 0x58c))
@@ -4888,7 +4753,7 @@ after_select:
         else {
             TGT_536 = *(char**)(p0 + 0x58c);
             if (*(int*)(p0 + 0x58c) == *(int*)(p1 + 0x58c))
-                gMode_bfd4b8_536 = (*(unsigned char*)&this->pad_2b[25]) ? (*(short*)&this->pad_2b[29]) : (*(short*)&this->pad_2b[31]);
+                gMode_bfd4b8_536 = field_44 ? (*(short*)&this->pad_2b[29]) : (*(short*)&this->pad_2b[31]);
             else
                 gMode_bfd4b8_536 = (*(short*)&this->pad_2b[27]);
         }
@@ -4951,7 +4816,7 @@ after_37:
         ApplyMode_536(0);
         (*(unsigned char*)&this->pad_2b[5]) = 0;
         this->field_58 = 0;
-        (*(unsigned char*)&this->pad_2b[36]) = 0;
+        field_4f = 0;
         (*(float*)&this->pad_5a[102]) = (*(float*)&this->pad_5a[94]);
         (*(float*)&this->pad_5a[122]) = (*(float*)&this->pad_5a[114]);
     }
@@ -4983,7 +4848,7 @@ after_37:
         if ((*(unsigned char*)&this->pad_2b[9]) == 1 || m == 0x1d || m == 0x17 || m == 0x1c || m == 0xb || m == 7 || m == 0x23 || m == 8 || m == 0x33 || m == 0x20 || m == 0x21 || m == 0x22 || m == 0x24 || m == 0x27 || m == 0x28 || m == 0x34 || m == 0x2a || m == 0x2b || m == 0x29 || m == 0x2d || m == 0x2e || (*(int*)&this->pad_5a[86]) == 1 || (*(unsigned char*)&this->pad_18[16]) || (*(unsigned char*)&this->pad_18[14]) || *(short*)AC_536(0x180) == 0x1d)
             allowSpecial = 0;
     }
-    if ((*(unsigned char*)&this->pad_ca4[76])) {
+    if (this->field_cf0) {
         (*(unsigned char*)&this->pad_2b[4]) = 1;
         allowSpecial = 1;
     }
@@ -5177,7 +5042,7 @@ after_37:
                 (*(float*)&this->pad_5a[102]) = (*(float*)&this->pad_5a[94]);
                 (*(float*)&this->pad_5a[122]) = (*(float*)&this->pad_5a[114]);
                 this->field_58 = 0;
-                (*(unsigned char*)&this->pad_2b[36]) = 0;
+                field_4f = 0;
                 (*(unsigned char*)&this->pad_2b[7]) = 0;
                 *AC_536(0x17e) = 1;
                 goto done;
@@ -5196,13 +5061,13 @@ after_37:
                         (*(unsigned char*)&this->pad_2b[15]) = 1;
                 }
                 if ((*(unsigned char*)&this->pad_2b[15]) != 1) {
-                    (*(unsigned char*)&this->pad_2b[36]) = 1;
+                    field_4f = 1;
                     Func_522050((unsigned short)m);
                 }
             } else {
                 if (gMode_bfd4b8_536 == 0xf && TGT_536 != *(char**)AC_536(0x390) && b26) {
                     if (this->field_58) {
-                        (*(unsigned char*)&this->pad_2b[36]) = 1;
+                        field_4f = 1;
                         Func_522050(0xf);
                     } else
                         Func_522050(0xf);
@@ -5241,7 +5106,7 @@ after_37:
         } else {
             if ((*(unsigned char*)&this->pad_2b[7]) == 1 && (*(short*)&this->pad_b24[280]) == 1) {
                 gMode_bfd4b8_536 = (*(short*)&this->pad_b24[276]);
-                (*(unsigned char*)&this->pad_2b[36]) = 1;
+                field_4f = 1;
                 Func_522050((unsigned short)(*(short*)&this->pad_b24[276]));
                 goto done;
             }
@@ -5249,7 +5114,7 @@ after_37:
                 goto done;
         }
         this->field_58 = 0;
-        (*(unsigned char*)&this->pad_2b[36]) = 0;
+        field_4f = 0;
         {
             short newMode;
             if ((*(unsigned char*)&this->pad_2b[22]) == 1 && m == 0x10)
@@ -5410,7 +5275,7 @@ void CCamera::Func_5397c0() {
     gCamera_5397.Func_523440();
     gCamera_5397.Func_5233d0();
     gCamera_5397.Func_5234b0();
-    if ((*(unsigned char*)&this->pad_2b[38]))
+    if (field_51)
         Func_517d00();
     if ((*(unsigned char*)&this->pad_2b[39]))
         Func_517e30();
@@ -5428,11 +5293,11 @@ void CCamera::Func_5397c0() {
         h1 = GetATanOfXY((*(float*)&c->pad_c4[204]), (*(float*)&c->pad_c4[208]));
     if (this->field_58 && gTimeMs_5397 > (unsigned)((*(int*)&this->pad_5a[34]) + (*(int*)&this->pad_5a[30]))) {
         this->field_58 = 0;
-        (*(unsigned char*)&this->pad_2b[36]) = 0;
+        field_4f = 0;
         (*(unsigned char*)&this->pad_2b[15]) = 0;
     }
-    if ((*(unsigned char*)&this->pad_2b[6]))
-        Func_8229e0_5397(((char*)gRwCamera_5397), (*(float*)&this->pad_5a[222]));
+    if (field_31)
+        Func_8229e0_5397(((char*)gRwCamera_5397), field_138);
     float dh = h1 - h0;
     while (dh >= 3.1415927f)
         dh -= 6.2831855f;
@@ -5635,19 +5500,19 @@ void CCamera::Func_5397c0() {
     this->field_974.pos.x += (float)(int)((r & 0xf) - 7) * sh;
     this->field_974.pos.y += (float)(int)((r >> 4 & 0xf) - 7) * sh;
     this->field_974.pos.z += (float)(int)((r >> 8 & 0xf) - 7) * sh;
-    if (sh > 0.0f && (*(int*)&this->pad_5a[54]) != 1) {
+    if (sh > 0.0f && field_90 != 1) {
         int v = 0x19 - (int)(sh0 * -255.0f);
         if (v > 0x96)
             v = 0x96;
-        (*(int*)&this->pad_5a[74]) = v;
+        field_a4 = v;
     }
     char* veh;
     if (*(short*)(this_ + 0x174 + this->field_59 * 0x238 + 0xc) == 0x10 && FindPlayerVehicle_5397(-1, false) && (veh = FindPlayerVehicle_5397(-1, false), (*(CMatrix**)(veh + 0x14))->at.z < 0.2f)) {
-        (*(int*)&this->pad_5a[50]) = 0xff;
-        (*(int*)&this->pad_5a[46]) = 0xff;
-        (*(int*)&this->pad_5a[42]) = 0xff;
-        (*(int*)&this->pad_5a[54]) = 1;
-        (*(int*)&this->pad_5a[70]) = 0xf0;
+        field_8c = 0xff;
+        field_88 = 0xff;
+        field_84 = 0xff;
+        field_90 = 1;
+        field_a0 = 0xf0;
         g_bfd4ba_5397 = 1;
     } else if (g_bfd4ba_5397)
         g_bfd4ba_5397 = 0;
@@ -6027,7 +5892,7 @@ void CClass_bfd4e0::Func_53b3d0() {
 }
 
 // 0x53bb30
-void CUnk_516ff4::Func_53bb30(int a0, char a1) {
+void CClass_bfd4e0::Func_53bb30(int a0, char a1) {
     if (a0 == 1) {
         gMouseNew = a1;
         return;
@@ -6717,15 +6582,15 @@ int CClass_bfd4e0::BindingKey(int action, int slot) {
 }
 
 // 0x53d810
-char CUnk_516ff4::Func_53d810(int a0) { return 0; }
+char CClass_bfd4e0::Func_53d810(int a0) { return 0; }
 
 extern char g_lit_8ae2bc[]; // 0x8ae2bc
 // 0x53d820
-int CUnk_516ff4::Func_53d820(int a0) {
+int CClass_bfd4e0::Func_53d820(int a0) {
     if (a0 != 36) {
         return 0;
     }
-    return g_949960.Func_6cda20((intptr_t)g_lit_8ae2bc);
+    return (intptr_t)g_949960.Get(g_lit_8ae2bc);
 }
 
 // 0x53d850
@@ -7756,11 +7621,10 @@ void Func_541b60() {}
 void Func_541b70() {}
 
 // 0x541ba0
-CUnk_516ff4* CUnk_516ff4::Func_541ba0() {
+CStatic_541ba0::CStatic_541ba0() {
     field_8 = 0;
     field_4 = 0;
     field_0 = 0;
-    return this;
 }
 
 // growable array of 0x20-byte records: data, capacity, count, owns
@@ -9252,7 +9116,7 @@ void CCamera::Func_518f70(void* param_2, short param_3, unsigned short param_4, 
     if ((param_5 == 2) && ((*(int*)&this->pad_5a[86]) == 1)) {
         bVar2 = false;
     }
-    if ((this->pad_ca4[76] != '\0') || (bVar2)) {
+    if ((this->field_cf0 != '\0') || (bVar2)) {
         (*(int*)&this->pad_5a[86]) = param_5;
         if (param_2 == 0) {
             iVar4 = (intptr_t)(FindPlayerVehicle_560da0(0xffffffff, 0));
@@ -9313,8 +9177,8 @@ unsigned int __stdcall Draft_5196d0(int param_1) {
     int param_1 = (intptr_t)this;
     double fVar1;
 
-    (*(unsigned char*)&this->pad_ca4[17]) = 1;
-    if (this->pad_ca4[16] != '\0') {
+    this->field_cb5 = 1;
+    if (this->field_cb4 != '\0') {
         param_2 = ((float)gDraft__DAT_008a25b8 - param_2 * (float)gDraft__DAT_008a2b68) * (float)gDraft__DAT_008a1fa8 /
                   (float)gDraft__DAT_008a2b68;
         param_2 = (float)sin(param_2);
@@ -9505,7 +9369,7 @@ double Draft_51abe0(float a, float b, float c) {
 }
 
 // 0x51b130
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51b130(float param_2, float param_3, float param_4) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CIdleCam::Func_51b130(float param_2, float param_3, float param_4) {
     int param_1 = (intptr_t)this;
     int iVar1;
     unsigned int uVar2;
@@ -9530,12 +9394,12 @@ double Draft_51abe0(float a, float b, float c) {
     param_3 = (float)sin((double)param_3);
     local_20 = -param_3 * local_8;
     local_1c = (float)sin((double)param_2);
-    iVar1 = this->field_98;
+    iVar1 = (intptr_t)this->m_Cam;
     *_to_fptr(iVar1 + 400) = local_24;
     *_to_fptr(iVar1 + 0x194) = local_20;
     *_to_fptr(iVar1 + 0x198) = local_1c;
-    DOBJ(this->field_98 + 0x190)->DraftCall_005b3380();
-    iVar1 = this->field_98;
+    DOBJ((intptr_t)this->m_Cam + 0x190)->DraftCall_005b3380();
+    iVar1 = (intptr_t)this->m_Cam;
     local_24 = *_to_fptr(iVar1 + 400) + *_to_fptr(iVar1 + 0x19c);
     local_20 = *_to_fptr(iVar1 + 0x1a0) + *_to_fptr(iVar1 + 0x194);
     local_1c = *_to_fptr(iVar1 + 0x1a4) + *_to_fptr(iVar1 + 0x198);
@@ -9544,64 +9408,64 @@ double Draft_51abe0(float a, float b, float c) {
     *_to_fptr(param_1 + 0x20) = local_1c;
     ((CDraftObj_516ff4*)((intptr_t)&gCamTable_bfc0c0_5235))->DraftCall_0051a240(param_4 * *_to_fptr(param_1 + 0x88));
     param_3 = *(float*)(gCamTable_bfc0c0_5235 + 8) * *_to_fptr(param_1 + 0x88) * param_4;
-    Multiply3x3_VM((CVector*)(&local_30), (CVector*)(this->field_98 + 400), (CMatrix*)(&gDraft_DAT_00bfc0fc));
-    iVar1 = this->field_98;
+    Multiply3x3_VM((CVector*)(&local_30), (CVector*)((intptr_t)this->m_Cam + 400), (CMatrix*)(&gDraft_DAT_00bfc0fc));
+    iVar1 = (intptr_t)this->m_Cam;
     *(unsigned int*)(iVar1 + 400) = local_30;
     *(unsigned int*)(iVar1 + 0x194) = local_2c;
     *(unsigned int*)(iVar1 + 0x198) = local_28;
     local_24 = (float)sin((double)param_3);
     local_20 = 0.0;
     local_1c = (float)cos((double)param_3);
-    iVar1 = this->field_98;
+    iVar1 = (intptr_t)this->m_Cam;
     *_to_fptr(iVar1 + 0x1b4) = local_24;
     *_to_fptr(iVar1 + 0x1b8) = local_20;
     *_to_fptr(iVar1 + 0x1bc) = local_1c;
-    CrossProduct_5b3220((CVector*)(&local_18), (const CVector*)(this->field_98 + 400), (const CVector*)(this->field_98 + 0x1b4));
+    CrossProduct_5b3220((CVector*)(&local_18), (const CVector*)((intptr_t)this->m_Cam + 400), (const CVector*)((intptr_t)this->m_Cam + 0x1b4));
     ((CVector*)(&local_18))->Normalise();
-    puVar3 = (unsigned int*)(intptr_t)(CrossProduct_5b3220((CVector*)(&local_24), (const CVector*)(&local_18), (const CVector*)(this->field_98 + 400)));
-    iVar1 = this->field_98;
+    puVar3 = (unsigned int*)(intptr_t)(CrossProduct_5b3220((CVector*)(&local_24), (const CVector*)(&local_18), (const CVector*)((intptr_t)this->m_Cam + 400)));
+    iVar1 = (intptr_t)this->m_Cam;
     *(unsigned int*)(iVar1 + 0x1b4) = *puVar3;
     *(unsigned int*)(iVar1 + 0x1b8) = puVar3[1];
     *(unsigned int*)(iVar1 + 0x1bc) = puVar3[2];
     uVar2 = gDraft__DAT_008adac0;
-    iVar1 = this->field_98;
+    iVar1 = (intptr_t)this->m_Cam;
     if ((*_to_fptr(iVar1 + 400) == 0.0) && (*_to_fptr(iVar1 + 0x194) == 0.0)) {
         *(unsigned int*)(iVar1 + 400) = gDraft__DAT_008adac0;
-        *(unsigned int*)(this->field_98 + 0x194) = uVar2;
+        *(unsigned int*)((intptr_t)this->m_Cam + 0x194) = uVar2;
     }
     puVar3 = (unsigned int*)
-        CrossProduct_5b3220((CVector*)(&local_24), (const CVector*)(this->field_98 + 400), (const CVector*)(this->field_98 + 0x1b4));
+        CrossProduct_5b3220((CVector*)(&local_24), (const CVector*)((intptr_t)this->m_Cam + 400), (const CVector*)((intptr_t)this->m_Cam + 0x1b4));
     local_18 = *puVar3;
     local_14 = puVar3[1];
     local_10 = puVar3[2];
     ((CVector*)(&local_18))->Normalise();
-    puVar3 = (unsigned int*)(intptr_t)(CrossProduct_5b3220((CVector*)(&local_24), (const CVector*)(&local_18), (const CVector*)(this->field_98 + 400)));
-    iVar1 = this->field_98;
+    puVar3 = (unsigned int*)(intptr_t)(CrossProduct_5b3220((CVector*)(&local_24), (const CVector*)(&local_18), (const CVector*)((intptr_t)this->m_Cam + 400)));
+    iVar1 = (intptr_t)this->m_Cam;
     *(unsigned int*)(iVar1 + 0x1b4) = *puVar3;
     *(unsigned int*)(iVar1 + 0x1b8) = puVar3[1];
     *(unsigned int*)(iVar1 + 0x1bc) = puVar3[2];
     local_24 = 0.0;
-    iVar1 = this->field_98;
+    iVar1 = (intptr_t)this->m_Cam;
     local_20 = 0.0;
     local_1c = 1.0;
     *(unsigned int*)(iVar1 + 0x1b4) = 0;
     *(unsigned int*)(iVar1 + 0x1b8) = 0;
     *(unsigned int*)(iVar1 + 0x1bc) = 0x3f800000;
-    DOBJ(this->field_98 + 0x190)->DraftCall_005b3380();
+    DOBJ((intptr_t)this->m_Cam + 0x190)->DraftCall_005b3380();
     uVar2 = gDraft__DAT_008adac0;
-    iVar1 = this->field_98;
+    iVar1 = (intptr_t)this->m_Cam;
     if ((*_to_fptr(iVar1 + 400) == 0.0) && (*_to_fptr(iVar1 + 0x194) == 0.0)) {
         *(unsigned int*)(iVar1 + 400) = gDraft__DAT_008adac0;
-        *(unsigned int*)(this->field_98 + 0x194) = uVar2;
+        *(unsigned int*)((intptr_t)this->m_Cam + 0x194) = uVar2;
     }
     puVar3 = (unsigned int*)
-        CrossProduct_5b3220((CVector*)(&local_24), (const CVector*)(this->field_98 + 400), (const CVector*)(this->field_98 + 0x1b4));
+        CrossProduct_5b3220((CVector*)(&local_24), (const CVector*)((intptr_t)this->m_Cam + 400), (const CVector*)((intptr_t)this->m_Cam + 0x1b4));
     local_18 = *puVar3;
     local_14 = puVar3[1];
     local_10 = puVar3[2];
     ((CVector*)(&local_18))->Normalise();
-    puVar3 = (unsigned int*)(intptr_t)(CrossProduct_5b3220((CVector*)(&local_24), (const CVector*)(&local_18), (const CVector*)(this->field_98 + 400)));
-    iVar1 = this->field_98;
+    puVar3 = (unsigned int*)(intptr_t)(CrossProduct_5b3220((CVector*)(&local_24), (const CVector*)(&local_18), (const CVector*)((intptr_t)this->m_Cam + 400)));
+    iVar1 = (intptr_t)this->m_Cam;
     *(unsigned int*)(iVar1 + 0x1b4) = *puVar3;
     *(unsigned int*)(iVar1 + 0x1b8) = puVar3[1];
     *(unsigned int*)(iVar1 + 0x1bc) = puVar3[2];
@@ -9611,7 +9475,7 @@ double Draft_51abe0(float a, float b, float c) {
 extern float gDraft_93f3d4;  // 0x93f3d4
 extern double gDraft_8a1dd0; // 0x8a1dd0
 // 0x51b4e0
-void CUnk_unit_516ff4::Draft_51b4e0(int param_1, unsigned int* param_2) {
+void CIdleCam::Func_51b4e0(int param_1, unsigned int* param_2) {
     unsigned int* puVar1;
     if (*(int*)(param_1 + 0x14) == 0) {
         puVar1 = (unsigned int*)(param_1 + 4);
@@ -12690,7 +12554,7 @@ LAB_005216c9:
 }
 
 // 0x521880
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CUnk_unit_516ff4::Draft_521880(float param_2, float param_3, float param_4, float param_5, float* param_6, float* param_7) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCamera::Func_521880(float param_2, float param_3, float param_4, float param_5, float* param_6, float* param_7) {
     int param_1 = (intptr_t)this;
     float fVar1;
     float fVar2;
@@ -12763,7 +12627,7 @@ LAB_005216c9:
 }
 
 // 0x522d20
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CUnk_unit_516ff4::Draft_522d20(int param_1, int param_2, float* param_3, float* param_4) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::Func_522d20(int param_1, int param_2, float* param_3, float* param_4) {
     float* pfVar3;
     CVector origin;
     CVector d;
@@ -12836,7 +12700,7 @@ LAB_005216c9:
 }
 
 // 0x522f90
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CUnk_unit_516ff4::Draft_522f90(unsigned int param_1, int param_2, float* param_3, float* param_4) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::Func_522f90(unsigned int param_1, int param_2, float* param_3, float* param_4) {
     float fVar1;
     float fVar2;
     float fVar3;
@@ -12903,7 +12767,7 @@ LAB_005216c9:
 }
 
 // 0x523100
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CUnk_unit_516ff4::Draft_523100(unsigned int param_1, unsigned int param_2, float* param_3, float* param_4) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::Func_523100(unsigned int param_1, unsigned int param_2, float* param_3, float* param_4) {
     int* piVar1;
     int iVar2;
     float fVar3;
@@ -13235,15 +13099,15 @@ unsigned int CCam::Func_524430(int param_1, float* param_2, float* param_3, unsi
 }
 
 // 0x5247d0
-unsigned short CUnk_unit_516ff4::Draft_5247d0(int param_2) {
+unsigned short CIdleCam::Func_5247d0(int param_2) {
     if (param_2 == 0)
         return 0;
     if (param_2 == (intptr_t)Func_560ee0(-1))
         return 1;
     float out[3];
-    Draft_51b4e0(param_2, (unsigned int*)out);
+    Func_51b4e0(param_2, (unsigned int*)out);
     int self = (intptr_t)this;
-    int base = this->field_98;
+    int base = (intptr_t)this->m_Cam;
     float d0 = *_to_fptr(base + 0x19c) - out[0];
     float d1 = *_to_fptr(base + 0x1a0) - out[1];
     float d2 = *_to_fptr(base + 0x1a4) - out[2];
@@ -13270,7 +13134,7 @@ unsigned short CUnk_unit_516ff4::Draft_5247d0(int param_2) {
 }
 
 // 0x524aa0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ double CUnk_unit_516ff4::Draft_524aa0(float* param_2, float* param_3) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ double CIdleCam::Func_524aa0(float* param_2, float* param_3) {
     unsigned int* param_1 = (unsigned int*)this;
     int iVar1;
     float fVar2;
@@ -13296,7 +13160,7 @@ unsigned short CUnk_unit_516ff4::Draft_5247d0(int param_2) {
     if (gDraft_DAT_00c0fd74 < 0) {
         local_1c = local_1c + gDraft__DAT_008a1ef8;
     }
-    Draft_51b4e0(*param_1, (unsigned int*)&local_40);
+    Func_51b4e0(*param_1, (unsigned int*)&local_40);
     if ((int)param_1[0x14] <= (int)param_1[0x15]) {
         local_40 = (float)param_1[6];
         local_3c = (float)param_1[7];
@@ -13353,7 +13217,7 @@ unsigned short CUnk_unit_516ff4::Draft_5247d0(int param_2) {
 }
 
 // 0x524cf0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_524cf0(float param_2) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CIdleCam::Func_524cf0(float param_2) {
     int* param_1 = (int*)this;
     unsigned int uVar1;
     char cVar2;
@@ -13378,7 +13242,7 @@ unsigned short CUnk_unit_516ff4::Draft_5247d0(int param_2) {
     bVar4 = false;
     iVar3 = 0;
     if (*param_1 != 0) {
-        Draft_51b4e0(*param_1, (unsigned int*)&local_28);
+        Func_51b4e0(*param_1, (unsigned int*)&local_28);
         iVar3 = param_1[0x26];
         local_1c = *_to_fptr(iVar3 + 0x19c) - local_28;
         local_18 = *_to_fptr(iVar3 + 0x1a0) - local_24;
@@ -13408,7 +13272,7 @@ unsigned short CUnk_unit_516ff4::Draft_5247d0(int param_2) {
         cVar2 = '\x01';
         if (iVar3 != 0) {
             gDraft_DAT_00c100b0 = iVar3;
-            Draft_51b4e0(*param_1, (unsigned int*)&local_28);
+            Func_51b4e0(*param_1, (unsigned int*)&local_28);
             cVar2 = (int)(IsLineOfSightClear((CVector*)(param_1[0x26] + 0x19c), (CVector*)(&local_28), 1, 0, 0, 1, 0, 0, 1));
         }
         gDraft_DAT_00c100b0 = uVar1;
@@ -13706,7 +13570,7 @@ LAB_00524ec9:
             uVar11 = DraftCall_00853e30(gDraft_DAT_0093ec84);
             uVar12 = DraftCall_00853e30(uVar11);
             uVar13 = DraftCall_00853e30(uVar12);
-            ((CUnk_516ff4*)((intptr_t)&gDraft_DAT_00bfc448))->Func_5186d0(uVar13, uVar12, uVar11, uVar16, uVar17);
+            ((CCamera*)((intptr_t)&gDraft_DAT_00bfc448))->Func_5186d0(uVar13, uVar12, uVar11, uVar16, uVar17);
             (*(unsigned char*)&this->pad_5[5]) = 0;
             return;
         }
@@ -13714,7 +13578,7 @@ LAB_00524ec9:
         uVar11 = DraftCall_00853e30(gDraft_DAT_0093ec84, 2);
         uVar12 = DraftCall_00853e30(uVar11);
         uVar13 = DraftCall_00853e30(uVar12);
-        ((CUnk_516ff4*)((intptr_t)&gDraft_DAT_00bfc448))->Func_5186d0(uVar13, uVar12, uVar11, uVar16, uVar17);
+        ((CCamera*)((intptr_t)&gDraft_DAT_00bfc448))->Func_5186d0(uVar13, uVar12, uVar11, uVar16, uVar17);
         (*(unsigned char*)&this->pad_5[5]) = 0;
         return;
     }
@@ -13724,7 +13588,7 @@ LAB_00525746:
 }
 
 // 0x525760
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CUnk_unit_516ff4::Draft_525760() {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCam::Func_525760() {
     int param_1 = (intptr_t)this;
     char cVar1;
     int iVar2;
@@ -13814,7 +13678,7 @@ LAB_00525746:
         }
         if (gDraft_DAT_00bfc08c == 2) {
             if (gDraft_DAT_00bfc090 != 0) {
-                cVar1 = Draft_522d20(gDraft_DAT_00bfcda0, gDraft_DAT_00bfc090, &local_44, &local_2c);
+                cVar1 = Func_522d20(gDraft_DAT_00bfcda0, gDraft_DAT_00bfc090, &local_44, &local_2c);
                 fVar6 = gDraft__DAT_00c0fd50 * gDraft__DAT_0093ee70 + *_to_fptr(param_1 + 0x1a4);
                 if (fVar6 < local_24) {
                     local_24 = fVar6;
@@ -14188,7 +14052,7 @@ LAB_00525971:
                 break;
             case 2:
                 if (iVar11 != 0) {
-                    local_5 = Draft_522d20(gDraft_DAT_00bfcda0, iVar11, &local_44, &local_2c);
+                    local_5 = Func_522d20(gDraft_DAT_00bfcda0, iVar11, &local_44, &local_2c);
                     iVar2 = 0;
                     local_48 = 0;
                     gDraft_DAT_00bfc090 = iVar11;
@@ -14203,7 +14067,7 @@ LAB_00525971:
                             local_18 = *_to_fptr(iVar11 + 8);
                             fVar6 = (float)(intptr_t)(FindPlayerPed(0xffffffff));
                             if (fVar6 == local_18) {
-                                local_5 = Draft_522d20(gDraft_DAT_00bfcda0, iVar2, &local_44, &local_2c);
+                                local_5 = Func_522d20(gDraft_DAT_00bfcda0, iVar2, &local_44, &local_2c);
                                 iVar11 = local_48;
                                 if (local_5 != '\0') break;
                             }
@@ -14216,7 +14080,7 @@ LAB_00525971:
                 break;
             case 3:
                 if (iVar11 != 0) {
-                    local_5 = Draft_522f90(gDraft_DAT_00bfcda0, iVar11, &local_44, &local_2c);
+                    local_5 = Func_522f90(gDraft_DAT_00bfcda0, iVar11, &local_44, &local_2c);
                     iVar2 = 0;
                     local_48 = 0;
                     gDraft_DAT_00bfc090 = iVar11;
@@ -14231,7 +14095,7 @@ LAB_00525971:
                             local_18 = *_to_fptr(iVar11 + 8);
                             fVar6 = (float)(intptr_t)(FindPlayerPed(0xffffffff));
                             if (fVar6 == local_18) {
-                                local_5 = Draft_522d20(gDraft_DAT_00bfcda0, iVar2, &local_44, &local_2c);
+                                local_5 = Func_522d20(gDraft_DAT_00bfcda0, iVar2, &local_44, &local_2c);
                                 iVar11 = local_48;
                                 if (local_5 != '\0') break;
                             }
@@ -14243,7 +14107,7 @@ LAB_00525971:
                 }
                 break;
             case 8:
-                local_5 = Draft_523100(gDraft_DAT_00bfcda0, iVar11, &local_44, &local_2c);
+                local_5 = Func_523100(gDraft_DAT_00bfcda0, iVar11, &local_44, &local_2c);
                 iVar2 = iVar11;
             LAB_00525e2a:
                 iVar11 = iVar2;
@@ -16370,7 +16234,7 @@ LAB_00529602:
 }
 
 // 0x52aa20
-void CUnk_unit_516ff4::Draft_52aa20() {
+void CIdleCam::Func_52aa20() {
     char* this_ = (char*)this;
     float scale;
     float t = (float)gDraft_DAT_00c0fd74;
@@ -16382,10 +16246,10 @@ void CUnk_unit_516ff4::Draft_52aa20() {
     if (t < this->field_8c)
         scale = t / this->field_8c;
     float o2, o1;
-    t = (float)Draft_524aa0(&o1, &o2);
+    t = (float)Func_524aa0(&o1, &o2);
     this->field_24 = t;
-    Draft_524cf0(t);
-    Draft_51b130(o1, o2, scale);
+    Func_524cf0(t);
+    Func_51b130(o1, o2, scale);
 }
 
 // 0x52adc0
@@ -16840,7 +16704,7 @@ switchD_0052ae58_caseD_9:
 }
 
 // 0x52bac0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CUnk_unit_516ff4::Draft_52bac0(unsigned int param_2) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool CCamera::Func_52bac0(unsigned int param_2) {
     int param_1 = (intptr_t)this; // the draft kept `this` in a float: its (int) reads below were 0
     char cVar1;
     int iVar2;
@@ -17015,7 +16879,7 @@ switchD_0052ae58_caseD_9:
                     local_20 = 0.0;
                     local_1c = 0.0;
                     local_18 = 0.0;
-                    ((CUnk_516ff4*)((intptr_t)this))->Func_518640((CUnk_516ff4*)(&local_10), (CUnk_516ff4*)(&local_20));
+                    ((CCamera*)((intptr_t)this))->Func_518640(&local_10, &local_20);
                     uVar8 = 0xf;
                 LAB_0052be62:
                     uVar13 = 2;
@@ -17083,7 +16947,7 @@ switchD_0052ae58_caseD_9:
                     local_20 = 0.0;
                     local_1c = 0.0;
                     local_18 = 0.0;
-                    ((CUnk_516ff4*)((intptr_t)this))->Func_518640((CUnk_516ff4*)(&local_10), (CUnk_516ff4*)(&local_20));
+                    ((CCamera*)((intptr_t)this))->Func_518640(&local_10, &local_20);
                     uVar13 = 2;
                     uVar12 = 2;
                     uVar11 = 0xf;
@@ -17119,7 +16983,7 @@ switchD_0052ae58_caseD_9:
                 local_20 = 0.0;
                 local_1c = 0.0;
                 local_18 = 0.0;
-                ((CUnk_516ff4*)((intptr_t)this))->Func_518640((CUnk_516ff4*)(&local_10), (CUnk_516ff4*)(&local_20));
+                ((CCamera*)((intptr_t)this))->Func_518640(&local_10, &local_20);
                 uVar13 = 2;
                 uVar12 = 2;
                 uVar11 = 0xf;
@@ -17167,7 +17031,7 @@ switchD_0052ae58_caseD_9:
                 local_20 = 0.0;
                 local_1c = 0.0;
                 local_18 = 0.0;
-                ((CUnk_516ff4*)((intptr_t)this))->Func_518640((CUnk_516ff4*)(&local_10), (CUnk_516ff4*)(&local_20));
+                ((CCamera*)((intptr_t)this))->Func_518640(&local_10, &local_20);
                 uVar13 = 2;
                 uVar12 = 2;
                 uVar11 = 0xf;
@@ -17407,7 +17271,7 @@ switchD_0052ae58_caseD_9:
                     local_50 = 0.0;
                     local_4c = 0.0;
                     local_48 = 0.0;
-                    ((CUnk_516ff4*)((intptr_t)this))->Func_518640((CUnk_516ff4*)(&local_10), (CUnk_516ff4*)(&local_50));
+                    ((CCamera*)((intptr_t)this))->Func_518640(&local_10, &local_50);
                     uVar13 = 2;
                     uVar12 = 2;
                     uVar11 = 0xf;
@@ -17636,7 +17500,7 @@ switchD_0052ae58_caseD_9:
                     local_50 = 0.0;
                     local_4c = 0.0;
                     local_48 = 0.0;
-                    ((CUnk_516ff4*)((intptr_t)this))->Func_518640((CUnk_516ff4*)(&local_10), (CUnk_516ff4*)(&local_50));
+                    ((CCamera*)((intptr_t)this))->Func_518640(&local_10, &local_50);
                     uVar13 = 2;
                     uVar12 = 2;
                     uVar11 = 0xf;
@@ -17886,7 +17750,7 @@ LAB_0052de19:
         *_to_fptr(param_1 + 0x1a4) = local_34;
         gDraft_DAT_00bfd090 = 0;
         local_40 = local_1c;
-        ((CUnk_516ff4*)((intptr_t)&gDraft_DAT_00bfc448))->Func_5195f0((void*)((void*)((*(unsigned int*)&this->m_target))));
+        ((CCamera*)((intptr_t)&gDraft_DAT_00bfc448))->Func_5195f0((char*)((void*)((*(unsigned int*)&this->m_target))));
         ((CCamera_52d*)(&gDraft_DAT_00bfc448))->Func_52d7c0((CVector*)((void*)pfVar1), (CVector*)(&local_48));
         iVar7 = *(int*)((*(int*)&this->m_target) + 0x14);
         if (iVar7 == 0) {
@@ -18286,7 +18150,7 @@ LAB_0052e64a:
     gDraft_DAT_00bfd090 = 0;
     local_30 = local_18;
     local_38 = fVar3;
-    ((CUnk_516ff4*)((intptr_t)&gDraft_DAT_00bfc448))->Func_5195f0((void*)((void*)((*(unsigned int*)&this->m_target))));
+    ((CCamera*)((intptr_t)&gDraft_DAT_00bfc448))->Func_5195f0((char*)((void*)((*(unsigned int*)&this->m_target))));
     ((CCamera_52d*)(&gDraft_DAT_00bfc448))->Func_52d7c0((CVector*)((void*)pfVar7), (CVector*)(&local_38));
     gDraft_DAT_00c100b0 = 0;
     iVar8 = (*(int*)&this->m_target);
@@ -19091,8 +18955,8 @@ LAB_0052ff57:
     *_to_fptr(param_1 + 0x150) = local_44;
     Func_5193c0(local_18);
     if (gDraft_DAT_0093ea14 == 3) {
-        ((CUnk_516ff4*)((intptr_t)&gDraft_DAT_00bfc448))->Func_519530((void*)((void*)iVar3));
-        ((CUnk_516ff4*)((intptr_t)&gDraft_DAT_00bfc448))->Func_5195a0((CUnk_516ff4*)((void*)iVar3));
+        ((CCamera*)((intptr_t)&gDraft_DAT_00bfc448))->Func_519530((void*)((void*)iVar3));
+        ((CCamera*)((intptr_t)&gDraft_DAT_00bfc448))->Func_5195a0((CPed*)((void*)iVar3));
         ((CCamera_52d*)(&gDraft_DAT_00bfc448))->Func_52d7c0((CVector*)((void*)(param_1 + 0x19c)), (CVector*)(&local_4c));
         ((CCamera_523*)((intptr_t)&gDraft_DAT_00bfc448))->Func_523a30((char*)((void*)0), (char*)((void*)iVar3), (CVector*)((void*)(param_1 + 0x19c)), (CVector*)(&local_4c));
     }
@@ -19468,7 +19332,7 @@ void CCamera::Func_534690() {
     signed char& ea13 = *(signed char*)&gDraft_DAT_0093ea13;
     if (gDraft_DAT_00bfc062 == '\0') {
         f634 = -1;
-        if ((0 < ea11) && (this->pad_ca4[76] == '\0')) {
+        if ((0 < ea11) && (this->field_cf0 == '\0')) {
             ea11 = ea11 - 1;
             unsigned int uVar2 = (intptr_t)gText_53d.Get("CINCAM");
             SetHelpMessage((const char*)(uVar2), 1, 0, 0);
@@ -19489,7 +19353,7 @@ LAB_00534710:
     } else if (10 < f634) {
         f634 = 0;
     }
-    cVar1 = (int)(((CUnk_unit_516ff4*)((intptr_t)this))->Draft_52bac0((&gDraft_DAT_0093eeac)[f634]));
+    cVar1 = (int)(Func_52bac0((&gDraft_DAT_0093eeac)[f634]));
     for (; (cVar1 == '\0' && (iVar3 < 0xc)); iVar3 = iVar3 + 1) {
         f634 = (ea13 + f634) % 0xb;
         if (f634 < 0) {
@@ -19497,12 +19361,12 @@ LAB_00534710:
         } else if (10 < f634) {
             f634 = 0;
         }
-        cVar1 = (int)(((CUnk_unit_516ff4*)((intptr_t)this))->Draft_52bac0((&gDraft_DAT_0093eeac)[f634]));
+        cVar1 = (int)(Func_52bac0((&gDraft_DAT_0093eeac)[f634]));
     }
     gDraft_DAT_00bfd498 = gDraft_DAT_00c0fd74;
     if (10 < iVar3) {
         f634 = 0xb;
-        ((CUnk_unit_516ff4*)((intptr_t)this))->Draft_52bac0(gDraft_DAT_0093eed8);
+        Func_52bac0(gDraft_DAT_0093eed8);
         (*(int*)&this->pad_b24[272]) = f634;
         gDraft_DAT_00bfc062 = 1;
         return;
@@ -19520,7 +19384,7 @@ void CCamera::Func_534810() {
     signed char& ea13 = *(signed char*)&gDraft_DAT_0093ea13;
     if (gDraft_DAT_00bfc062 == '\0') {
         f638 = -1;
-        if ((0 < ea11) && (this->pad_ca4[76] == '\0')) {
+        if ((0 < ea11) && (this->field_cf0 == '\0')) {
             ea11 = ea11 - 1;
             unsigned int uVar2 = (intptr_t)gText_53d.Get("CINCAM");
             SetHelpMessage((const char*)(uVar2), 1, 0, 0);
@@ -19541,7 +19405,7 @@ LAB_00534890:
     } else if (5 < f638) {
         f638 = 0;
     }
-    cVar1 = (int)(((CUnk_unit_516ff4*)((intptr_t)this))->Draft_52bac0((&gDraft_DAT_0093eedc)[f638]));
+    cVar1 = (int)(Func_52bac0((&gDraft_DAT_0093eedc)[f638]));
     for (; (cVar1 == '\0' && (iVar3 < 7)); iVar3 = iVar3 + 1) {
         f638 = (ea13 + f638) % 6;
         if (f638 < 0) {
@@ -19549,12 +19413,12 @@ LAB_00534890:
         } else if (5 < f638) {
             f638 = 0;
         }
-        cVar1 = (int)(((CUnk_unit_516ff4*)((intptr_t)this))->Draft_52bac0((&gDraft_DAT_0093eedc)[f638]));
+        cVar1 = (int)(Func_52bac0((&gDraft_DAT_0093eedc)[f638]));
     }
     gDraft_DAT_00bfd49c = gDraft_DAT_00c0fd74;
     if (5 < iVar3) {
         f638 = 6;
-        ((CUnk_unit_516ff4*)((intptr_t)this))->Draft_52bac0(gDraft_DAT_0093eef4);
+        Func_52bac0(gDraft_DAT_0093eef4);
         (*(int*)&this->pad_b24[272]) = f638;
         gDraft_DAT_00bfc062 = 1;
         return;
@@ -19570,7 +19434,7 @@ void CCamera::Func_534990() {
     int one = 1;
     if (gDraft_DAT_00bfc062 == '\0') {
         gDraft_DAT_0093f63c = -1;
-        if (((signed char)gDraft_DAT_0093ea11 > 0) && (this->pad_ca4[76] == '\0')) {
+        if (((signed char)gDraft_DAT_0093ea11 > 0) && (this->field_cf0 == '\0')) {
             *(char*)&gDraft_DAT_0093ea11 -= 1;
             SetHelpMessage((const char*)((intptr_t)gText_53d.Get("CINCAM")), one, iVar3, iVar3);
         }
@@ -19588,7 +19452,7 @@ LAB_534a19:
     } else if ((int)gDraft_DAT_0093f63c > 6) {
         gDraft_DAT_0093f63c = 0;
     }
-    if (((CUnk_unit_516ff4*)this)->Draft_52bac0((&gDraft_DAT_0093eef8)[(int)gDraft_DAT_0093f63c]))
+    if (Func_52bac0((&gDraft_DAT_0093eef8)[(int)gDraft_DAT_0093f63c]))
         goto LAB_534b0b;
     for (;;) {
         if (iVar3 > 7) break;
@@ -19599,14 +19463,14 @@ LAB_534a19:
             gDraft_DAT_0093f63c = 0;
         }
         iVar3 = iVar3 + one;
-        if (((CUnk_unit_516ff4*)this)->Draft_52bac0((&gDraft_DAT_0093eef8)[(int)gDraft_DAT_0093f63c])) {
+        if (Func_52bac0((&gDraft_DAT_0093eef8)[(int)gDraft_DAT_0093f63c])) {
             if (iVar3 < 7) goto LAB_534b0b;
             break;
         }
     }
     gDraft_DAT_0093f63c = 7;
     if (*(short*)((unsigned int)this->field_59 * 0x238 + 0x180 + param_1) != 0x12) {
-        ((CUnk_unit_516ff4*)this)->Draft_52bac0(0x1d);
+        Func_52bac0(0x1d);
         gDraft_DAT_00bfd4a0 = gDraft_DAT_00c0fd74;
     }
 LAB_534aea:
@@ -19623,7 +19487,7 @@ void CCamera::Func_534b20() {
     if (gDraft_DAT_00bfc062 == '\0') {
         gDraft_DAT_0093f640 = -1;
         *(char*)&gDraft_DAT_00bfc070 = (char)one;
-        if (((signed char)gDraft_DAT_0093ea11 > 0) && (this->pad_ca4[76] == '\0')) {
+        if (((signed char)gDraft_DAT_0093ea11 > 0) && (this->field_cf0 == '\0')) {
             *(char*)&gDraft_DAT_0093ea11 -= 1;
             SetHelpMessage((const char*)((intptr_t)gText_53d.Get("CINCAM")), one, iVar3, iVar3);
         }
@@ -19640,7 +19504,7 @@ LAB_534ba9:
     } else if ((int)gDraft_DAT_0093f640 > 5) {
         gDraft_DAT_0093f640 = 0;
     }
-    if (((CUnk_unit_516ff4*)this)->Draft_52bac0((&gDraft_DAT_0093ef18)[(int)gDraft_DAT_0093f640]))
+    if (Func_52bac0((&gDraft_DAT_0093ef18)[(int)gDraft_DAT_0093f640]))
         goto LAB_534c8a;
 LAB_534bf1:
     if (iVar3 > 6) goto LAB_534c41;
@@ -19651,12 +19515,12 @@ LAB_534bf1:
         gDraft_DAT_0093f640 = 0;
     }
     iVar3 = iVar3 + one;
-    if (!((CUnk_unit_516ff4*)this)->Draft_52bac0((&gDraft_DAT_0093ef18)[(int)gDraft_DAT_0093f640])) goto LAB_534bf1;
+    if (!Func_52bac0((&gDraft_DAT_0093ef18)[(int)gDraft_DAT_0093f640])) goto LAB_534bf1;
     if (iVar3 < 6) goto LAB_534c8a;
 LAB_534c41:
     gDraft_DAT_0093f640 = 6;
     if (*(short*)((unsigned int)this->field_59 * 0x238 + 0x180 + param_1) != 0x12) {
-        ((CUnk_unit_516ff4*)this)->Draft_52bac0(0x1d);
+        Func_52bac0(0x1d);
         gDraft_DAT_00bfd4a4 = gDraft_DAT_00c0fd74;
     }
 LAB_534c7a:
@@ -19672,7 +19536,7 @@ void CCamera::Func_534cb0() {
     int one = 1;
     if (gDraft_DAT_00bfc062 == '\0') {
         gDraft_DAT_0093f644 = -1;
-        if (((signed char)gDraft_DAT_0093ea11 > 0) && (this->pad_ca4[76] == '\0')) {
+        if (((signed char)gDraft_DAT_0093ea11 > 0) && (this->field_cf0 == '\0')) {
             *(char*)&gDraft_DAT_0093ea11 -= 1;
             SetHelpMessage((const char*)((intptr_t)gText_53d.Get("CINCAM")), one, iVar3, iVar3);
         }
@@ -19688,7 +19552,7 @@ LAB_534d30:
     } else if ((int)gDraft_DAT_0093f644 > 2) {
         gDraft_DAT_0093f644 = 0;
     }
-    if (((CUnk_unit_516ff4*)this)->Draft_52bac0((&gDraft_DAT_0093ef34)[(int)gDraft_DAT_0093f644]))
+    if (Func_52bac0((&gDraft_DAT_0093ef34)[(int)gDraft_DAT_0093f644]))
         goto LAB_534e01;
     while (iVar3 <= 3) {
         gDraft_DAT_0093f644 = ((int)(signed char)gDraft_DAT_0093ea13 + (int)gDraft_DAT_0093f644) % 3;
@@ -19698,14 +19562,14 @@ LAB_534d30:
             gDraft_DAT_0093f644 = 0;
         }
         iVar3 = iVar3 + one;
-        if (((CUnk_unit_516ff4*)this)->Draft_52bac0((&gDraft_DAT_0093ef34)[(int)gDraft_DAT_0093f644])) {
+        if (Func_52bac0((&gDraft_DAT_0093ef34)[(int)gDraft_DAT_0093f644])) {
             if (iVar3 < 3) goto LAB_534e01;
             break;
         }
     }
     gDraft_DAT_0093f644 = 3;
     if (*(short*)((unsigned int)this->field_59 * 0x238 + 0x180 + param_1) != 0x12) {
-        ((CUnk_unit_516ff4*)this)->Draft_52bac0(0x1d);
+        Func_52bac0(0x1d);
         gDraft_DAT_00bfd4a8 = gDraft_DAT_00c0fd74;
     }
 LAB_534e01:
@@ -20008,7 +19872,7 @@ int __stdcall Draft_53d570(unsigned int param_1) {
 }
 
 // 0x540360
-void CUnk_unit_516ff4::Draft_540360(int param_1, unsigned int param_2) {
+void CClass_bfd4e0::Func_540360(int param_1, unsigned int param_2) {
     short sVar1;
     bool bVar2;
     unsigned int uVar3;
@@ -20060,30 +19924,30 @@ void CUnk_unit_516ff4::Draft_540360(int param_1, unsigned int param_2) {
         }
         if (iVar4 != 0) {
             if (*((unsigned char*)&param_2 + 3) == 0) {
-                ((CClass_bfd4e0*)this)->Func_53e090(param_1, uVar3, (void*)uVar6);
+                this->Func_53e090(param_1, uVar3, (void*)uVar6);
                 if (bVar2) {
-                    ((CClass_bfd4e0*)this)->Func_53df90(param_1, uVar3, (void*)uVar6);
-                    ((CClass_bfd4e0*)this)->Func_53e2d0(param_1, uVar3, (void*)uVar6);
+                    this->Func_53df90(param_1, uVar3, (void*)uVar6);
+                    this->Func_53e2d0(param_1, uVar3, (void*)uVar6);
                     return;
                 }
-                ((CClass_bfd4e0*)this)->Func_53dfe0(param_1, uVar3, (void*)uVar6);
+                this->Func_53dfe0(param_1, uVar3, (void*)uVar6);
                 if (*(int*)((char*)this + uVar3 * 8 + 0xcb8) == param_1) {
                     *(unsigned short*)(uVar6 + 0x1e) = 0xff;
                 }
             } else {
-                ((CClass_bfd4e0*)this)->Func_53dcf0(param_1, uVar3, (void*)uVar6);
+                this->Func_53dcf0(param_1, uVar3, (void*)uVar6);
                 if (*(int*)((char*)this + uVar3 * 8 + 0xcb8) == param_1) {
                     *(unsigned short*)(uVar6 + 0x1e) = 0xff;
                 }
             }
-            ((CClass_bfd4e0*)this)->Func_53e2d0(param_1, uVar3, (void*)uVar6);
+            this->Func_53e2d0(param_1, uVar3, (void*)uVar6);
         }
     }
     return;
 }
 
 // 0x540520
-void CUnk_unit_516ff4::Draft_540520(int param_2, unsigned int param_3) {
+void CClass_bfd4e0::Func_540520(int param_2, unsigned int param_3) {
     char* this_ = (char*)this;
     bool bVar1 = true;
     int esi;

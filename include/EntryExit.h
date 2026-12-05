@@ -1,4 +1,5 @@
 #pragma once
+#include "Rect.h"
 struct CVector;
 // CEntryExit: shared class of the units' copies CEntryExit_440, CEntryExit_443, CEntryExit_445 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
@@ -7,12 +8,18 @@ class CEntryExit {
 public:
     bool IsInArea(const CVector* p);    // 0x440e50  (from unit_440b90.cpp)
     void Func_441440(CVector* pos);     // 0x441440  (from unit_440b90.cpp)
+    int Func_441080();                  // 0x441080  (from unit_440b90.cpp)
     bool TransitionStarted(char* ped);  // 0x442b40  (from unit_4437ab.cpp)
     bool TransitionFinished(char* ped); // 0x443080  (from unit_4437ab.cpp)
+    unsigned short Func_440a40(unsigned short a0); // 0x440a40 flags |= a0 (returns a0)
+    void Func_440a50(CVector* out); // 0x440a50 centre of the entrance rect, entrance z (gta-reversed GetPositionRelativeToOutsideWorld: same behaviour)
     union {
         char pad_0[0x30]; // other units still index it
         struct {
-            char pad_0a[0x20];
+            char pad_0a[0x8];
+            CRect m_entranceRect; // +0x8 (0x440a50 reads the four sides; layout as gta-reversed m_EntranceRect)
+            float m_entranceZ;    // +0x18 (0x440a50)
+            char pad_1c[0x4];
             float m_ExitPos[3]; // +0x20 gta-reversed (paired by offset: scripts 0x94c read it)
             float m_ExitAngle;  // +0x2c in degrees
         };

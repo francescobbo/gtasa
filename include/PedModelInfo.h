@@ -5,11 +5,32 @@
 class CPedModelInfo {
 public:
     // fields (gta-reversed CPedModelInfo, paired by offset; CClumpModelInfo ends at +0x24): only what code here reads
-    char pad_0[0x28];
+    char pad_0[0x24];
+    int m_nAnimType; // +0x24 (setter 0x5cdcb0; gta-reversed name, paired by offset)
     int m_nPedType; // +0x28 (4 / 5: civilian male / female, scripts 0x376)
-    char pad_2c[4];
+    int m_nStatType; // +0x2c (setter 0x5cdcd0; gta-reversed name, paired by offset)
     unsigned short m_nCarsCanDriveMask; // +0x30
     unsigned short m_nPedFlags;         // +0x32 (bit 0 tested by scripts 0x8e6)
+    char pad_34[4];
+    char m_nRadio1;  // +0x38 (setter 0x5cdd10)
+    char m_nRadio2;  // +0x39 (setter 0x5cdd10)
+    char field_3a;   // +0x3a (setter 0x5cdcf0, a char store: gta-reversed m_nRace)
+    char pad_3b;
+    short m_nAudioPedType; // +0x3c (setter 0x5cdd30)
+    short m_nFirstVoice;   // +0x3e (setter 0x5cdd40)
+    short m_nLastVoice;    // +0x40 (setter 0x5cdd60)
+    short m_nNextVoice;    // +0x42 (setter 0x5cdd70)
+    void Func_5cdcb0(int a0);  // 0x5cdcb0
+    void Func_5cdcc0(int a0);  // 0x5cdcc0
+    void Func_5cdcd0(int a0);  // 0x5cdcd0
+    void Func_5cdce0(short a0); // 0x5cdce0
+    void Func_5cdcf0(char a0);  // 0x5cdcf0
+    void Func_5cdd00(short a0); // 0x5cdd00
+    void Func_5cdd10(char a0, char a1); // 0x5cdd10
+    void Func_5cdd30(short a0); // 0x5cdd30
+    void Func_5cdd40(short a0); // 0x5cdd40
+    void Func_5cdd60(short a0); // 0x5cdd60
+    void Func_5cdd70(short a0); // 0x5cdd70
     void Func_4d1510();                 // 0x4d1510  (from AEPoliceScannerAudioEntity.cpp)
     char* Func_4d11f0(void* clump);     // 0x4d11f0  (from World.cpp)
     void Func_4d1040(void* clump);      // 0x4d1040  (from Ped.cpp)

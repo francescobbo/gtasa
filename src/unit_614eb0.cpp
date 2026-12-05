@@ -10,6 +10,7 @@
 #include "Vehicle.h"
 #include "Fx.h"
 #include "Unk_6c7ba2.h"
+#include "PedList.h"
 #include "TaskAllocator.h"
 #include "events/EventClasses.h"
 
@@ -292,19 +293,19 @@ CTaskAllocator* Func_616720(CEvent* e, CPedGroup* group, CPed*) {
     return 0;
 }
 
-void Func_6c8750(CUnk_6c7ba2_4* list, int vehicle); // 0x6c8750
-void Func_6c85e0(CUnk_6c7ba2_4* list, CPed* p);     // 0x6c85e0
-void Func_6c8ad0(CUnk_6c7ba2_4* list);              // 0x6c8ad0
-bool Func_6c7ef0(CPed* p, CVector* out);            // 0x6c7ef0
-extern float g_8a37f8;                              // 0x8a37f8
+void Func_6c8750(CPedList* list, int vehicle); // 0x6c8750
+void Func_6c85e0(CPedList* list, CPed* p);     // 0x6c85e0
+void Func_6c8ad0(CPedList* list);              // 0x6c8ad0
+bool Func_6c7ef0(CPed* p, CVector* out);       // 0x6c7ef0
+extern float g_8a37f8;                         // 0x8a37f8
 // the members (those 0x61e0c0 gives no vehicle) are spread over points around p or p's vehicle
 // (0x6c8750 / 0x6c85e0) and walk there
 // 0x616820
 void CPedGroup::Func_616820(CPed* p) {
     CPedGroupMembership* m = &membership;
     CPedGroupIntelligence* in = &intel;
-    CUnk_6c7ba2_4 list;
-    list.Func_6c7cd0();
+    CPedList list;
+    list.Empty();
     list.Func_6c8230(m);
     if (p->GetIntelligence()->Func_61e0c0() && p->field_58c)
         Func_6c8750(&list, ((intptr_t)p->field_58c));

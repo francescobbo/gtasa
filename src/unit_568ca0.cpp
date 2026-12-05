@@ -19,8 +19,10 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "Unk_56061a.h"
+#include "Chain.h"
+#include "ColPoint.h"
 #include "Unk_unit_568ca0.h"
+#include "PedGroup.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
 #include "RwCamera.h"
@@ -30,10 +32,9 @@
 
 // Unit 0x568ca0-0x578960 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): entity
 // references, stats (messages, reactions, values), surface infos; likely several objects.
-extern int g_c0bef0[];   // 0xc0bef0
-extern int gIntStats[];  // 0xc0c048
-extern float g_c0c5a8[]; // 0xc0c5a8
-class CUnk_56061a;
+extern int g_c0bef0[];               // 0xc0bef0
+extern int gIntStats[];              // 0xc0c048
+extern float g_c0c5a8[];             // 0xc0c5a8
 extern unsigned short gClockSeconds; // 0xbfd4c4
 extern unsigned char gClockMinutes;  // 0xbfd4c6
 extern unsigned char gClockHours;    // 0xbfd4c7
@@ -1489,51 +1490,28 @@ void Func_56bed0() {
     gChainControl = 0;
 }
 
-extern char gRecords_c09ae0[8][0x328]; // 0xc09ae0 (CUnk_56061a_2 records: +0x300 key, +0x325 type, 0 = unused)
-// index of the used record whose +0x300 is key, else -1
+// one record at 0xc09ae0 (8 of them): a chain of 32 points, as 0x56d120 sets it up
+extern CChain gChains_c09ae0[8]; // 0xc09ae0
+// index of the used record whose id is key, else -1
 // 0x56c110
 int FindRecord(int key) {
     for (int i = 0; i < 8; i++)
-        if (gRecords_c09ae0[i][0x325] && *(int*)(gRecords_c09ae0[i] + 0x300) == key)
+        if (gChains_c09ae0[i].type && gChains_c09ae0[i].id == key)
             return i;
     return -1;
 }
 
 // 0x56c140
-void CUnk_56061a_2::Func_56c140() {
-    if (field_318) {
-        field_318->field_40 &= 0xfdffffff;
-        field_318->field_40 &= 0x7fffffff;
-        field_318 = 0;
+void CChain::Func_56c140() {
+    if (held) {
+        ((CPhysical*)held)->m_physicalFlags &= 0xfdffffff;
+        ((CPhysical*)held)->m_physicalFlags &= 0x7fffffff;
+        held = 0;
     }
-    field_314->field_1c |= 1;
+    object->m_flags |= 1;
     field_326 = 60;
 }
 
-// one record at 0xc09ae0 (8 of them): a chain of 32 points, as 0x56d120 sets it up
-struct CChain_c09ae0 {
-    CVector pos[32];                                    // +0x0
-    CVector speed[32];                                  // +0x180
-    int id;                                             // +0x300
-    float field_304;                                    // +0x304
-    float field_308;                                    // +0x308
-    float segLength;                                    // +0x30c
-    CEntity* attached;                                  // +0x310 (registered reference)
-    CObject* object;                                    // +0x314 (0x56c180)
-    CEntity* held;                                      // +0x318 what the hook carries (registered reference)
-    float field_31c;                                    // +0x31c 0.9 when attached to a vehicle (type 2), else 0.5
-    unsigned time;                                      // +0x320 0 or a time (0xc0fd74 based)
-    unsigned char count;                                // +0x324
-    unsigned char type;                                 // +0x325 0 = unused
-    unsigned char field_326;                            // +0x326
-    unsigned char flags;                                // +0x327 bit 0 set up, bit 2 from the caller
-    bool Func_56c2a0(CVector p, float r, CVector* out); // 0x56c2a0
-    void Func_56c930();                                 // 0x56c930
-    void Func_56c9b0();                                 // 0x56c9b0
-    void Func_56cc70(CEntity* entity);                  // 0x56cc70
-};
-typedef char CChain_c09ae0_size_check[sizeof(CChain_c09ae0) == 0x328 || sizeof(void*) != 4 ? 1 : -1];
-extern CChain_c09ae0 gChains_c09ae0[8]; // 0xc09ae0 (the same records as gRecords_c09ae0)
 // 0x56c090
 bool Func_56c090(CEntity* entity) {
     if (entity) {
@@ -1541,7 +1519,7 @@ bool Func_56c090(CEntity* entity) {
         do {
             if (held[0xd] && *(CEntity**)held == entity)
                 return true;
-            held += sizeof(CChain_c09ae0);
+            held += sizeof(CChain);
         } while ((intptr_t)held < (intptr_t)((char*)&gChains_c09ae0[0].held + sizeof(gChains_c09ae0)));
     }
     return false;
@@ -1554,12 +1532,12 @@ extern unsigned short g_93ffa4; // 0x93ffa4
 void WorldAdd(CEntity* e);      // 0x57c410
 // creates the record's object (model by type 1-7) at +0x174 when it has none, and adds it to the world
 // 0x56c180
-void CUnk_56061a_2::Func_56c180() {
-    CObject** obj = (CObject**)&field_314;
+void CChain::Func_56c180() {
+    CObject** obj = &object;
     if (*obj)
         return;
     int model;
-    switch (((unsigned char*)this)[0x325]) {
+    switch (type) {
         case 1:
         case 4:
         case 6:
@@ -1571,12 +1549,12 @@ void CUnk_56061a_2::Func_56c180() {
     }
     *obj = new CObject(model, true);
     (*obj)->RegisterReference((void**)obj);
-    (*obj)->SetPosnV((CVector*)((char*)this + 0x174));
+    (*obj)->SetPosnV(&pos[31]);
     ((unsigned char*)*obj)[0x13c] = 5;
     (*obj)->SetIsStatic(0);
     (*obj)->m_physicalFlags |= 0x2000000;
     WorldAdd(*obj);
-    field_318 = 0;
+    held = 0;
     field_326 = 0;
 }
 
@@ -1652,7 +1630,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
     int i;
     for (i = 0; i < 8; i++) {
         if (gChains_c09ae0[i].type && gChains_c09ae0[i].id == id) {
-            CChain_c09ae0* c = &gChains_c09ae0[i];
+            CChain* c = &gChains_c09ae0[i];
             CVector zero = {0.0f, 0.0f, 0.0f};
             c->flags |= 1;
             c->pos[0].x = x;
@@ -1666,7 +1644,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
                 c->pos[k].z = z;
                 c->speed[k] = zero;
             }
-            ((CUnk_56061a_2*)c)->Func_56c180();
+            c->Func_56c180();
             return 1;
         }
     }
@@ -1675,7 +1653,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
             break;
     if (i == 8)
         return 0;
-    CChain_c09ae0* c = &gChains_c09ae0[i];
+    CChain* c = &gChains_c09ae0[i];
     CVector zero = {0.0f, 0.0f, 0.0f};
     c->id = id;
     c->field_304 = 0;
@@ -1737,7 +1715,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
             c->speed[k].z = 0;
         }
     }
-    ((CUnk_56061a_2*)c)->Func_56c180();
+    c->Func_56c180();
     return 1;
 }
 
@@ -1795,12 +1773,12 @@ static inline bool IsHookModel_56d(int m) {
     return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
 }
 // picks up `e` (the hook, at +0x314, goes to its top) and shortens the chain by the height gained
-static inline void Grab_56d(CChain_c09ae0* c, CEntity* e) {
+static inline void Grab_56d(CChain* c, CEntity* e) {
     c->held = e;
     e->RegisterReference((void**)&c->held);
     ((CPhysical*)c->held)->m_physicalFlags |= 0x80000000;
 }
-static inline void Shorten_56d(CChain_c09ae0* c, float rise) {
+static inline void Shorten_56d(CChain* c, float rise) {
     if (rise > 0) {
         float v = c->field_31c - rise / c->field_308 - c->segLength / c->field_308;
         c->field_31c = v;
@@ -1811,8 +1789,8 @@ static inline void Shorten_56d(CChain_c09ae0* c, float rise) {
 // one step of a chain: points fall and swing, the hook object (and what it holds) follows the last point,
 // the player can wind it (types 1-3, the controlled one of 4-7) and pick up vehicles / peds / objects
 // 0x56da80
-void CUnk_56061a_2::Func_56da80() {
-    CChain_c09ae0* c = (CChain_c09ae0*)this;
+void CChain::Func_56da80() {
+    CChain* c = this;
     CVector v; // one local for the hook's new position, the speeds and the grab target (as the original)
     float damp = powf(0.8f, gTimeStep);
     CVector* cam = gCamera_56d.matrix ? &gCamera_56d.matrix->pos : &gCamera_56d.placementPos;
@@ -2199,9 +2177,9 @@ extern char gScriptsOff_568; // 0xabaa48 (1: scripts not processed)
 void ProcessRecords_56f490() {
     if (gScriptsOff_568 == 1)
         return;
-    for (char* r = (char*)gRecords_c09ae0; r < (char*)gRecords_c09ae0 + 8 * 0x328; r += 0x328)
-        if (r[0x325])
-            ((CUnk_56061a_2*)r)->Func_56da80();
+    for (CChain* r = gChains_c09ae0; r < gChains_c09ae0 + 8; r++)
+        if (r->type)
+            r->Func_56da80();
 }
 
 // 0x56f530
@@ -2285,11 +2263,54 @@ struct CSurfaceInfos_c0c750 {
     int GetSurfaceIdFromName(const char* name); // 0x574070
     float Func_576d60(int surface);
     float GetWetMultiplier(int surface);
-    void LoadSurfaceInfos();           // 0x577330
-    void LoadSurfaceAudioInfos();      // 0x577a90
-    void Func_577bb0();                // 0x577bb0: loads all three
-    float adhesion[6][6];              // +0x0
-    CSurfaceEntry_c0c750 entries[179]; // +0x90
+    void LoadSurfaceInfos();               // 0x577330
+    void LoadSurfaceAudioInfos();          // 0x577a90
+    void Func_577bb0();                    // 0x577bb0: loads all three
+    float GetAdhesiveLimit(CColPoint* p0); // 0x5772f0
+    int GetAdhesionGroup(int a0);          // 0x576d40
+    int GetSkidmarkType(int a0);           // 0x576dd0
+    int Func_576df0(int a0);               // 0x576df0
+    int Func_576e10(int a0);               // 0x576e10
+    int Func_576e30(int a0);               // 0x576e30
+    int Func_576e50(int a0);               // 0x576e50
+    int Func_576e70(int a0);               // 0x576e70
+    bool Func_576e90(int a0);              // 0x576e90
+    int Func_576eb0(int a0);               // 0x576eb0
+    int Func_576ed0(int a0);               // 0x576ed0
+    int Func_576ef0(int a0);               // 0x576ef0
+    int Func_576f10(int a0);               // 0x576f10
+    int Func_576f30(int a0);               // 0x576f30
+    int Func_576f50(int a0);               // 0x576f50
+    int Func_576f70(int a0);               // 0x576f70
+    int Func_576f90(int a0);               // 0x576f90
+    int GetRoughness(int a0);              // 0x576fb0
+    int Func_576fd0(int a0);               // 0x576fd0
+    int Func_576ff0(int a0);               // 0x576ff0
+    int Func_577010(int a0);               // 0x577010
+    int Func_577030(int a0);               // 0x577030
+    int Func_577050(int a0);               // 0x577050
+    int Func_577070(int a0);               // 0x577070
+    int Func_577090(int a0);               // 0x577090
+    bool Func_5770b0(int a0);              // 0x5770b0
+    bool Func_5770d0(int a0);              // 0x5770d0
+    bool Func_5770f0(int a0);              // 0x5770f0
+    bool Func_577110(int a0);              // 0x577110
+    bool Func_577130(int a0);              // 0x577130
+    bool Func_577150(int a0);              // 0x577150
+    bool Func_577170(int a0);              // 0x577170
+    bool Func_577190(int a0);              // 0x577190
+    int Func_5771b0(int a0);               // 0x5771b0
+    int IsAudioConcrete(int a0);           // 0x5771d0
+    int IsAudioGrass(int a0);              // 0x5771f0
+    int IsAudioSand(int a0);               // 0x577210
+    int IsAudioGravel(int a0);             // 0x577230
+    int IsAudioWater(int a0);              // 0x577250
+    int Func_577270(int a0);               // 0x577270
+    int IsAudioWood(int a0);               // 0x577290
+    int IsAudioLongGrass(int a0);          // 0x5772b0
+    int IsAudioTile(int a0);               // 0x5772d0
+    float adhesion[6][6];                  // +0x0
+    CSurfaceEntry_c0c750 entries[179];     // +0x90
 };
 char* LoadLine(FILE* f); // 0x547000
 
@@ -3474,7 +3495,7 @@ int CSurfaceInfos_c0c750::GetSurfaceIdFromName(const char* name) {
 }
 
 // 0x576d40
-int CUnk_56061a::GetAdhesionGroup(int a0) { return field_94[a0 + a0 * 2] & 7; }
+int CSurfaceInfos_c0c750::GetAdhesionGroup(int a0) { return entries[a0].flags & 7; }
 
 extern float g_d0d058; // 0xd0d058
 
@@ -3490,131 +3511,131 @@ float CSurfaceInfos_c0c750::GetWetMultiplier(int surface) {
 }
 
 // 0x576dd0
-int CUnk_56061a::GetSkidmarkType(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 3 & 3; }
+int CSurfaceInfos_c0c750::GetSkidmarkType(int a0) { return (unsigned)entries[a0].flags >> 3 & 3; }
 
 // 0x576df0
-int CUnk_56061a::Func_576df0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 5 & 7; }
+int CSurfaceInfos_c0c750::Func_576df0(int a0) { return (unsigned)entries[a0].flags >> 5 & 7; }
 
 // 0x576e10
-int CUnk_56061a::Func_576e10(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 8 & 7; }
+int CSurfaceInfos_c0c750::Func_576e10(int a0) { return (unsigned)entries[a0].flags >> 8 & 7; }
 
 // 0x576e30
-int CUnk_56061a::Func_576e30(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 11 & 1; }
+int CSurfaceInfos_c0c750::Func_576e30(int a0) { return (unsigned)entries[a0].flags >> 11 & 1; }
 
 // 0x576e50
-int CUnk_56061a::Func_576e50(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 12 & 1; }
+int CSurfaceInfos_c0c750::Func_576e50(int a0) { return (unsigned)entries[a0].flags >> 12 & 1; }
 
 // 0x576e70
-int CUnk_56061a::Func_576e70(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 13 & 1; }
+int CSurfaceInfos_c0c750::Func_576e70(int a0) { return (unsigned)entries[a0].flags >> 13 & 1; }
 
 // 0x576e90
-bool CUnk_56061a::Func_576e90(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 14 & 1; }
+bool CSurfaceInfos_c0c750::Func_576e90(int a0) { return (unsigned)entries[a0].flags >> 14 & 1; }
 
 // 0x576eb0
-int CUnk_56061a::Func_576eb0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 15 & 1; }
+int CSurfaceInfos_c0c750::Func_576eb0(int a0) { return (unsigned)entries[a0].flags >> 15 & 1; }
 
 // 0x576ed0
-int CUnk_56061a::Func_576ed0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 16 & 1; }
+int CSurfaceInfos_c0c750::Func_576ed0(int a0) { return (unsigned)entries[a0].flags >> 16 & 1; }
 
 // 0x576ef0
-int CUnk_56061a::Func_576ef0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 17 & 1; }
+int CSurfaceInfos_c0c750::Func_576ef0(int a0) { return (unsigned)entries[a0].flags >> 17 & 1; }
 
 // 0x576f10
-int CUnk_56061a::Func_576f10(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 18 & 1; }
+int CSurfaceInfos_c0c750::Func_576f10(int a0) { return (unsigned)entries[a0].flags >> 18 & 1; }
 
 // 0x576f30
-int CUnk_56061a::Func_576f30(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 19 & 1; }
+int CSurfaceInfos_c0c750::Func_576f30(int a0) { return (unsigned)entries[a0].flags >> 19 & 1; }
 
 // 0x576f50
-int CUnk_56061a::Func_576f50(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 20 & 1; }
+int CSurfaceInfos_c0c750::Func_576f50(int a0) { return (unsigned)entries[a0].flags >> 20 & 1; }
 
 // 0x576f70
-int CUnk_56061a::Func_576f70(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 21 & 1; }
+int CSurfaceInfos_c0c750::Func_576f70(int a0) { return (unsigned)entries[a0].flags >> 21 & 1; }
 
 // 0x576f90
-int CUnk_56061a::Func_576f90(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 22 & 1; }
+int CSurfaceInfos_c0c750::Func_576f90(int a0) { return (unsigned)entries[a0].flags >> 22 & 1; }
 
 // 0x576fb0
-int CUnk_56061a::GetRoughness(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 23 & 3; }
+int CSurfaceInfos_c0c750::GetRoughness(int a0) { return (unsigned)entries[a0].flags >> 23 & 3; }
 
 // 0x576fd0
-int CUnk_56061a::Func_576fd0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 25 & 3; }
+int CSurfaceInfos_c0c750::Func_576fd0(int a0) { return (unsigned)entries[a0].flags >> 25 & 3; }
 
 // 0x576ff0
-int CUnk_56061a::Func_576ff0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 27 & 1; }
+int CSurfaceInfos_c0c750::Func_576ff0(int a0) { return (unsigned)entries[a0].flags >> 27 & 1; }
 
 // 0x577010
-int CUnk_56061a::Func_577010(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 28 & 1; }
+int CSurfaceInfos_c0c750::Func_577010(int a0) { return (unsigned)entries[a0].flags >> 28 & 1; }
 
 // 0x577030
-int CUnk_56061a::Func_577030(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 29 & 1; }
+int CSurfaceInfos_c0c750::Func_577030(int a0) { return (unsigned)entries[a0].flags >> 29 & 1; }
 
 // 0x577050
-int CUnk_56061a::Func_577050(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 30 & 1; }
+int CSurfaceInfos_c0c750::Func_577050(int a0) { return (unsigned)entries[a0].flags >> 30 & 1; }
 
 // 0x577070
-int CUnk_56061a::Func_577070(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 31; }
+int CSurfaceInfos_c0c750::Func_577070(int a0) { return (unsigned)entries[a0].flags >> 31; }
 
 // 0x577090
-int CUnk_56061a::Func_577090(int a0) { return field_98[a0 + a0 * 2] & 1; }
+int CSurfaceInfos_c0c750::Func_577090(int a0) { return entries[a0].flags2 & 1; }
 
 // 0x5770b0
-bool CUnk_56061a::Func_5770b0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 1 & 1; }
+bool CSurfaceInfos_c0c750::Func_5770b0(int a0) { return (unsigned)entries[a0].flags2 >> 1 & 1; }
 
 // 0x5770d0
-bool CUnk_56061a::Func_5770d0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 2 & 1; }
+bool CSurfaceInfos_c0c750::Func_5770d0(int a0) { return (unsigned)entries[a0].flags2 >> 2 & 1; }
 
 // 0x5770f0
-bool CUnk_56061a::Func_5770f0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 3 & 1; }
+bool CSurfaceInfos_c0c750::Func_5770f0(int a0) { return (unsigned)entries[a0].flags2 >> 3 & 1; }
 
 // 0x577110
-bool CUnk_56061a::Func_577110(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 4 & 1; }
+bool CSurfaceInfos_c0c750::Func_577110(int a0) { return (unsigned)entries[a0].flags2 >> 4 & 1; }
 
 // 0x577130
-bool CUnk_56061a::Func_577130(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 5 & 1; }
+bool CSurfaceInfos_c0c750::Func_577130(int a0) { return (unsigned)entries[a0].flags2 >> 5 & 1; }
 
 // 0x577150
-bool CUnk_56061a::Func_577150(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 6 & 1; }
+bool CSurfaceInfos_c0c750::Func_577150(int a0) { return (unsigned)entries[a0].flags2 >> 6 & 1; }
 
 // 0x577170
-bool CUnk_56061a::Func_577170(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 7 & 1; }
+bool CSurfaceInfos_c0c750::Func_577170(int a0) { return (unsigned)entries[a0].flags2 >> 7 & 1; }
 
 // 0x577190
-bool CUnk_56061a::Func_577190(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 8 & 1; }
+bool CSurfaceInfos_c0c750::Func_577190(int a0) { return (unsigned)entries[a0].flags2 >> 8 & 1; }
 
 // 0x5771b0
-int CUnk_56061a::Func_5771b0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 9 & 1; }
+int CSurfaceInfos_c0c750::Func_5771b0(int a0) { return (unsigned)entries[a0].flags2 >> 9 & 1; }
 
 // 0x5771d0
-int CUnk_56061a::IsAudioConcrete(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 10 & 1; }
+int CSurfaceInfos_c0c750::IsAudioConcrete(int a0) { return (unsigned)entries[a0].flags2 >> 10 & 1; }
 
 // 0x5771f0
-int CUnk_56061a::IsAudioGrass(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 11 & 1; }
+int CSurfaceInfos_c0c750::IsAudioGrass(int a0) { return (unsigned)entries[a0].flags2 >> 11 & 1; }
 
 // 0x577210
-int CUnk_56061a::IsAudioSand(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 12 & 1; }
+int CSurfaceInfos_c0c750::IsAudioSand(int a0) { return (unsigned)entries[a0].flags2 >> 12 & 1; }
 
 // 0x577230
-int CUnk_56061a::IsAudioGravel(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 13 & 1; }
+int CSurfaceInfos_c0c750::IsAudioGravel(int a0) { return (unsigned)entries[a0].flags2 >> 13 & 1; }
 
 // 0x577250
-int CUnk_56061a::IsAudioWater(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 14 & 1; }
+int CSurfaceInfos_c0c750::IsAudioWater(int a0) { return (unsigned)entries[a0].flags2 >> 14 & 1; }
 
 // 0x577270
-int CUnk_56061a::Func_577270(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 15 & 1; }
+int CSurfaceInfos_c0c750::Func_577270(int a0) { return (unsigned)entries[a0].flags2 >> 15 & 1; }
 
 // 0x577290
-int CUnk_56061a::IsAudioWood(int a0) { return (unsigned short)(field_98[a0 + a0 * 2] >> 16) & 1; }
+int CSurfaceInfos_c0c750::IsAudioWood(int a0) { return (unsigned short)(entries[a0].flags2 >> 16) & 1; }
 
 // 0x5772b0
-int CUnk_56061a::IsAudioLongGrass(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 17 & 1; }
+int CSurfaceInfos_c0c750::IsAudioLongGrass(int a0) { return (unsigned)entries[a0].flags2 >> 17 & 1; }
 
 // 0x5772d0
-int CUnk_56061a::IsAudioTile(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 18 & 1; }
+int CSurfaceInfos_c0c750::IsAudioTile(int a0) { return (unsigned)entries[a0].flags2 >> 18 & 1; }
 
 // 0x5772f0
-float CUnk_56061a_4::GetAdhesiveLimit(CUnk_56061a_4* p0) {
-    return field_0[(field_94[p0->field_20 + p0->field_20 * 2] & 7) + ((field_94[p0->field_23 + p0->field_23 * 2] & 7) + (field_94[p0->field_23 + p0->field_23 * 2] & 7) * 2) * 2];
+float CSurfaceInfos_c0c750::GetAdhesiveLimit(CColPoint* p0) {
+    return adhesion[entries[p0->surfaceB].flags & 7][entries[p0->surfaceA].flags & 7];
 }
 
 // 0x577330
@@ -4245,16 +4266,12 @@ void Func_573e70(int param_1) {
 }
 
 // ---- 21 drafted functions for unit_568ca0.cpp ----
-CEntity* FindPlayerVehicle_568d(int player, bool b);                       // 0x560da0
-CEntity* FindPlayerPed_568d(int player);                                   // 0x560ee0
-void ResetScanCodes_568d();                                                // 0x57c660
-void RwV3dTransformPoints_568d(void* out, void* in, int count, void* mat); // 0x8225a0
-void ScanSectors_568d(float* pts, int count, void (*cb)(int, int));        // 0x75f180
-void WorldRemove_568d(CEntity* e);                                         // 0x57c480
-extern char g_bfc448_568d[];                                               // 0xbfc448 (camera object, ecx of 0x421df0)
-struct CUnk_bfc448_568d {
-    char IsSphereVisible(CVector* pos, float radius, void* frustum); // 0x421df0
-};
+CEntity* FindPlayerVehicle_568d(int player, bool b);                            // 0x560da0
+CEntity* FindPlayerPed_568d(int player);                                        // 0x560ee0
+void ResetScanCodes_568d();                                                     // 0x57c660
+void RwV3dTransformPoints_568d(void* out, void* in, int count, void* mat);      // 0x8225a0
+void ScanSectors_568d(float* pts, int count, void (*cb)(int, int));             // 0x75f180
+void WorldRemove_568d(CEntity* e);                                              // 0x57c480
 void Func_7612a0_568d();                                                        // 0x7612a0
 int RwIm3DTransform_568d(void* verts, int count, void* ltm, int flags);         // 0x823c60
 void RwIm3DRenderIndexedPrimitive_568d(int primType, void* indices, int count); // 0x823d60
@@ -4364,7 +4381,6 @@ extern int g_c0c710_568d;                    // 0xc0c710
 extern float g_c0c1e8_568d;                  // 0xc0c1e8
 extern float g_c0c160_568d;                  // 0xc0c160
 extern float g_c0c1b8_568d;                  // 0xc0c1b8
-extern char gPedGroups_c96780[][0x2d4];      // 0xc96780
 
 // 0x568dc0
 void Func_568dc0() {
@@ -4375,11 +4391,11 @@ void Func_568dc0() {
     if (ped) {
         FindPlayerPed_568d(-1)->ResolveReferences();
         int idx = (((CPed*)FindPlayerPed_568d(-1))->m_playerData)->m_nPlayerGroup;
-        CUnkPedView_568ca0* p1 = (CUnkPedView_568ca0*)(gPedGroups_c96780[0] + idx * 0x2d4 + 8);
-        CEntity* p2 = FindPlayerPed_568d(-1);
-        p1->Func_617570(p2);
+        CPedGroupMembership* p1 = &gPedGroups[idx].membership;
+        CPed* p2 = (CPed*)FindPlayerPed_568d(-1);
+        p1->SetLeader(p2);
         idx = (((CPed*)FindPlayerPed_568d(-1))->m_playerData)->m_nPlayerGroup;
-        ((CUnkPedView_568ca0*)(gPedGroups_c96780[idx]))->Func_618480();
+        gPedGroups[idx].Process();
     }
 }
 
@@ -4425,7 +4441,7 @@ void Func_5696b0(int x, int y) {
                 n = n->next;
                 if (e->m_ScanCode != gScanCode) {
                     e->m_ScanCode = gScanCode;
-                    if ((e->m_areaCode == gCurrArea || e->m_areaCode == 0xd) && ((CUnkEntView_568ca0*)e)->Func_546c10()) {
+                    if ((e->m_areaCode == gCurrArea || e->m_areaCode == 0xd) && e->IsVisibleOnScreen()) {
                         CEntity** o = gEntityOut_c09aa4;
                         *o = e;
                         gEntityOut_c09aa4 = o + 1;
@@ -4521,7 +4537,7 @@ bool Func_56bf50(int id, float t, CVector* outPos, CVector* outSpeed) {
 }
 
 // 0x56c2a0
-bool CChain_c09ae0::Func_56c2a0(CVector p, float r, CVector* out) {
+bool CChain::Func_56c2a0(CVector p, float r, CVector* out) {
     (void)r;
     int start = count;
     CVector base = pos[start];
@@ -4535,7 +4551,7 @@ bool CChain_c09ae0::Func_56c2a0(CVector p, float r, CVector* out) {
         out->y = diff.y * s + base.y;
         out->z = diff.z * s + base.z;
         for (int i = start + 1; i < 32; i++) {
-            ((CUnkVecView_568ca0*)&diff)->Normalize();
+            diff.Normalise();
             diff.x *= segLength;
             diff.y *= segLength;
             diff.z *= segLength;
@@ -4593,7 +4609,7 @@ bool CChain_c09ae0::Func_56c2a0(CVector p, float r, CVector* out) {
 }
 
 // 0x56c930
-void CChain_c09ae0::Func_56c930() {
+void CChain::Func_56c930() {
     type = 0;
     if (held) {
         ((CPhysical*)held)->m_physicalFlags &= 0xfdffffff;
@@ -4611,9 +4627,9 @@ void CChain_c09ae0::Func_56c930() {
 }
 
 // 0x56c9b0
-void CChain_c09ae0::Func_56c9b0() {
-    if (!((CUnk_bfc448_568d*)g_bfc448_568d)->IsSphereVisible(&pos[16], gF_8a1f7c_568d, gCamFrustumA_bfce94) &&
-        !(g_bfcdb8_568d && ((CUnk_bfc448_568d*)g_bfc448_568d)->IsSphereVisible(&pos[16], gF_8a1f7c_568d, gCamFrustumB_bfcedc)))
+void CChain::Func_56c9b0() {
+    if (!gCamera_569b.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumA_bfce94) &&
+        !(g_bfcdb8_568d && gCamera_569b.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumB_bfcedc)))
         return;
     CVector* camPos = gCamMat_bfc45c ? (CVector*)(gCamMat_bfc45c + 0x30) : &gCamPos_bfc44c;
     CVector diff;
@@ -4658,7 +4674,7 @@ void CChain_c09ae0::Func_56c9b0() {
 }
 
 // 0x56cc70
-void CChain_c09ae0::Func_56cc70(CEntity* entity) {
+void CChain::Func_56cc70(CEntity* entity) {
     if (held == entity)
         return;
     if (held) {
@@ -4690,7 +4706,7 @@ void CChain_c09ae0::Func_56cc70(CEntity* entity) {
         unsigned int flags = held->m_flags;
         if ((flags & 4) || (flags & 0x40000)) {
             ((void(__thiscall*)(CEntity*, int))(*(void***)held)[4])(held, 0);
-            ((CUnkEntView_568ca0*)held)->Func_5537f0();
+            ((CPhysical*)held)->AddToMovingList();
             ((char*)held)[0xb8] = 0;
         }
     }
@@ -4698,9 +4714,9 @@ void CChain_c09ae0::Func_56cc70(CEntity* entity) {
 
 // 0x56d0b0
 void Func_56d0b0() {
-    // the body of CChain_c09ae0::Func_56c930, inlined in the original loop
+    // the body of CChain::Func_56c930, inlined in the original loop
     for (int i = 0; i < 8; i++) {
-        CChain_c09ae0* c = &gChains_c09ae0[i];
+        CChain* c = &gChains_c09ae0[i];
         if (c->type) {
             c->type = 0;
             if (c->held) {
@@ -5256,7 +5272,7 @@ int Func_571120(int targetIndex, unsigned char category) {
                 row++;
                 for (unsigned short w = 1; w < 11; w++) {
                     sprintf(gStatNameBuf_bfe9b0, w < 10 ? "STWE00%d" : "STWE0%d", (unsigned int)w);
-                    char lvl = ((CUnkPedView_568ca0*)FindPlayerPed_568d(-1))->Func_5ff890(w + 0x15);
+                    char lvl = ((CPed*)FindPlayerPed_568d(-1))->GetWeaponSkill(w + 0x15);
                     const char* sk = (lvl == 1) ? "WS_STD" : (lvl == 2 ? "WS_PRO" : "WS_POOR");
                     if (row == targetIndex) {
                         CopyGxtStr_568d(gGxtBuf1_ca7c48, gText.Get(gStatNameBuf_bfe9b0));

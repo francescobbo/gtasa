@@ -3,14 +3,6 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 
-class CUnk_63f830 { // placeholder: class unknown (row 0x63f830)
-public:
-    char pad_0[0x8];
-    char field_8; // +0x8
-    char pad_9[0x3];
-    int field_c; // +0xc
-};
-
 // 0x63f830
 CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
     field_8 = 0;
@@ -20,19 +12,19 @@ CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
 // 0x63f850
 int CTaskSimpleBeKickedOnGround::GetTaskType() { return 1007; }
 
-extern float g_8a2590;            // 0x8a2590
-void AssocDeleteCB(void*, void*); // 0x4db9e0
+extern float g_8a2590;                             // 0x8a2590
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x63f860
 CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->field_1c = g_8a2590;
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->blendDelta = g_8a2590;
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
     }
 }
 
 // 0x63f930
-CUnk_63f830* Func_63f930(int a0, CUnk_63f830* p1) {
+CTaskSimpleBeKickedOnGround* Func_63f930(int a0, CTaskSimpleBeKickedOnGround* p1) {
     p1->field_c = 0;
     p1->field_8 = 1;
     return p1;

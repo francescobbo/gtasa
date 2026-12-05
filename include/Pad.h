@@ -73,6 +73,7 @@ public:
     bool Func_5512b0();                                                                 // 0x5512b0  (from TaskSimplePlayerOnFoot.cpp)
     char Func_5514a0();                                                                 // 0x5514a0  (from unit_458e20.cpp)
     void Func_550510(int a);                                                            // 0x550510  (from unit_443e60.cpp)
+    int Func_443d40();                                                                  // 0x443d40 field_16 set and field_46 clear
     void Func_550470(int a);                                                            // 0x550470  (from unit_46ad39.cpp)
     int IsRadioTrackSkipPressed();                                                      // 0x4f3260, new button set and old button clear
     bool NextStationJustUp();                                                           // 0x550fe0  (from AERadioTrackManager.cpp)
@@ -90,7 +91,9 @@ public:
     short m_NewRadioTrackSkip; // +0x2e
     char pad_30[0x12];
     short field_42; // +0x42 (from unit_627771.cpp)
-    char pad_44[0x1a];
+    char pad_44[2];
+    short field_46; // +0x46 (0x443d40: with field_16 the same test as field_14 / +0x44 in 0x5483f0)
+    char pad_48[0x16];
     short m_OldRadioTrackSkip; // +0x5e
     char pad_60[0xaa];
     short field_10a; // +0x10a (saved with the simple variables, 0x5ed5f0)

@@ -5,6 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Referenced.h"
 #include "Bike.h"
+#include "AnimBlendAssoc.h"
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimplePickUpBike's inline ctor for 0x66b1b0
@@ -16,24 +17,21 @@ CTask* Emit_CTaskSimplePickUpBike_ctor(CReferenced* a, int b, int c) { return ne
 // 0x66b220
 int CTaskSimplePickUpBike::GetTaskType() { return 804; }
 
-struct CAnimAssoc_66b2 {
-    void SetFinishCallback(void (*cb)(void*, void*), void* data);
-}; // 0x4d8e10
-void AssocDeleteCB(void*, void*); // 0x4db9e0
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 // drops the bike reference; a running anim (+0xc) gets the delete callback
 // 0x66b230
 CTaskSimplePickUpBike::~CTaskSimplePickUpBike() {
     if (field_10)
         field_10->RemoveReference(&field_10);
     if (field_c)
-        ((CAnimAssoc_66b2*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)(intptr_t)field_c)->SetFinishCallback(AssocDeleteCB, 0);
 }
 
 // 0x66b2a0
 bool CTaskSimplePickUpBike::MakeAbortable(void* p0, int a1, void* p2) {
     if (a1 == 2) {
         if (field_c) {
-            ((CUnk_66b050*)field_c)->field_1c = -1000.0f; // field_c is an int in the class (its Clone only matches so)
+            ((CAnimBlendAssociation*)(intptr_t)field_c)->blendDelta = -1000.0f; // field_c is an int in the class (its Clone only matches so)
         }
         ((CBike*)field_10)->m_bikeFlags &= 247;
         return true;

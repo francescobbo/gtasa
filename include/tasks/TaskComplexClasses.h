@@ -16,6 +16,7 @@
     {}
 #endif
 class CPed;
+struct CListEntry_515;
 class CEntity;
 
 class CTaskComplexArrestPed : public CTaskComplex { // vtable 0x8bbc9c
@@ -624,8 +625,8 @@ public:
     CReferenced* field_c;                      // +0xc the vehicle
     char field_10;                             // +0x10
     char pad_11[0x3];
-    CReferenced* field_14;        // +0x14
-    struct CUnk_549a70* field_18; // +0x18 the fire (Unk_548b80.h)
+    CReferenced* field_14; // +0x14
+    class CFire* field_18; // +0x18 the fire (Unk_548b80.h)
 };
 
 class CTaskComplexDrivePointRoute : public CTaskComplex { // vtable 0x8b9c44
@@ -795,8 +796,8 @@ public:
     void* CreateNextSubTask(void* p);  // 0x680b40
     void* CreateFirstSubTask(void* p); // 0x681e80
     void* ControlSubTask(void* p);
-    struct CUnk_549a70* Func_680c10(void* ped); // 0x680c10 the nearest fire within 10 (this unused)
-    CVector field_c;                            // +0xc
+    class CFire* Func_680c10(void* ped); // 0x680c10 the nearest fire within 10 (this unused)
+    CVector field_c;                     // +0xc
 };
 
 class CTaskComplexExtinguishFires : public CTaskComplex { // vtable 0x8bc128
@@ -1150,6 +1151,7 @@ public:
     CTask* Clone();                                                                                              // 0x687390
     int GetTaskType();
     CVector Func_687420();                       // 0x687420 the follow offset (world space)
+    void Func_687570(char a0);                   // 0x687570 sets bit2 of +0x3d
     bool MakeAbortable(void* a, int b, void* c); // 0x687320
     void* CreateNextSubTask(void* p);            // 0x68f230
     void* CreateFirstSubTask(void* p);           // 0x68f5e0
@@ -1502,6 +1504,7 @@ public:
     int field_18;                // +0x18 1000 in the ctor
     CVector field_1c;            // +0x1c the evasive step's position
     bool Func_67a130(void* ped); // 0x67a130 (a hurt rather than an evasive step)
+    bool Func_67a0f0(void* ped); // 0x67a0f0 (the +0x10 test of Func_67a130; no caller in the exe)
 };
 typedef char CTaskComplexHitPedWithCar_size_check[sizeof(CTaskComplexHitPedWithCar) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -1773,7 +1776,8 @@ public:
 
 // the object at CTaskComplexLeaveCar +0x1c as its dtor uses it (0x676340, empty)
 struct CDriveTargetDtor {
-    ~CDriveTargetDtor(); // 0x676340
+    ~CDriveTargetDtor();                    // 0x676340
+    CDriveTargetDtor* Func_65db20(char a0); // 0x65db20 the scalar deleting form: calls 0x676340, deletes this when a0 bit 0 is set
 };
 class CTaskComplexLeaveCar : public CTaskComplex { // vtable 0x8b9818
 public:
@@ -1873,21 +1877,21 @@ public:
     ~CTaskComplexMedicTreatInjuredPed();                                          // 0x67fe90 (??_G 0x681350)
     CTask* Clone();                                                               // 0x680d90
     int GetTaskType();
-    void* CreateNextSubTask(void* p);                          // 0x6821c0
-    void* CreateFirstSubTask(void* p);                         // 0x6813f0
-    void* ControlSubTask(void* p);                             // 0x682570
-    void Func_67ff10(CVector* pos);                            // 0x67ff10 the nearest accident (field_18)
-    void Func_67ff40(CVector* pos, class CUnk_515960* except); // 0x67ff40 likewise, except one
-    void Func_67ff70(void* ped, void* victim);                 // 0x67ff70 field_1c = between the victim's bones 0x29 / 0x33
-    CTask* CreateSubTask(int type);                            // 0x67fff0
-    CTask* Func_681490(void* ped, class CUnk_515960* except);  // 0x681490 looks for an accident near the ped
-    CReferenced* field_c;                                      // +0xc the vehicle
-    CReferenced* field_10;                                     // +0x10
-    char field_14;                                             // +0x14 the driver (enter as driver, not as passenger)
+    void* CreateNextSubTask(void* p);                       // 0x6821c0
+    void* CreateFirstSubTask(void* p);                      // 0x6813f0
+    void* ControlSubTask(void* p);                          // 0x682570
+    void Func_67ff10(CVector* pos);                         // 0x67ff10 the nearest accident (field_18)
+    void Func_67ff40(CVector* pos, CListEntry_515* except); // 0x67ff40 likewise, except one
+    void Func_67ff70(void* ped, void* victim);              // 0x67ff70 field_1c = between the victim's bones 0x29 / 0x33
+    CTask* CreateSubTask(int type);                         // 0x67fff0
+    CTask* Func_681490(void* ped, CListEntry_515* except);  // 0x681490 looks for an accident near the ped
+    CReferenced* field_c;                                   // +0xc the vehicle
+    CReferenced* field_10;                                  // +0x10
+    char field_14;                                          // +0x14 the driver (enter as driver, not as passenger)
     char pad_15[3];
-    class CUnk_515960* field_18; // +0x18 the accident
-    CVector field_1c;            // +0x1c
-    char field_28;               // +0x28 left the car
+    CListEntry_515* field_18; // +0x18 the accident
+    CVector field_1c;         // +0x1c
+    char field_28;            // +0x28 left the car
 };
 
 class CTaskComplexMoveBackAndJump : public CTaskComplex { // vtable 0x8ba4a4
@@ -1969,6 +1973,8 @@ public:
     virtual void* GetPartnerSequence() = 0;                    // the derived classes' next sub task (Deal: 0x6ae7e0)
     void Func_6ae300(CPed* ped, CVector* out1, CVector* out2); // 0x6ae300 the two meeting points
     int Func_6ae610();                                         // 0x6ae610 the partner's state in its partner task
+    bool Func_6ae5d0(int a0);                                  // 0x6ae5d0 the partner ped has an active task of field_34 owned by a0
+    void Func_6ae640(CVector* p0);                             // 0x6ae640 copies the point p0 into field_40
     // inline in the derived ctors (0x6b0800, 0x6b08c0); the name is not stored here
     CTaskComplexPartner(const char* name, CReferenced* partner, bool b58, float f3c, char b5b, bool b5d, CVector pt) {
         field_3c = f3c;
@@ -2479,7 +2485,7 @@ public:
     void* CreateFirstSubTask(void*);
     float Func_67fd40(void* ped);              // 0x67fd40 the heading to the accident's ped
     CTask* CreateSubTask(int type, void* ped); // 0x681220
-    int field_c;                               // +0xc the accident entry (CUnk_515960*)
+    int field_c;                               // +0xc the accident entry (CListEntry_515*)
 };
 
 class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex { // vtable 0x8bb154
@@ -2735,7 +2741,7 @@ public:
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
     bool Func_680ab0(void* ped); // 0x680ab0
-    int field_c;                 // +0xc the fire (CUnk_549a70*)
+    int field_c;                 // +0xc the fire (CFire*)
 };
 
 class CTaskComplexWaitAtAttractor : public CTaskComplex { // vtable 0x8b904c
@@ -2881,6 +2887,7 @@ public:
     CTask* Clone();                                                  // 0x67c3a0
     ~CTaskComplexWalkRoundCar();
     int GetTaskType();
+    bool HasDoor();        // 0x67ad10
     char field_c;          // +0xc
     unsigned char field_d; // +0xd
     unsigned char field_e; // +0xe

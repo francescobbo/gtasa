@@ -4,18 +4,10 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-#include <new>                    // placement new for the sub task ctors
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
-int Func_4ddac0(int);             // 0x4ddac0
-void RemoveAnimBlockRef(int);     // 0x4de160
-
-class CUnk_6533a0 { // placeholder: class unknown (row 0x6533a0)
-public:
-    char pad_0[0x9];
-    char field_9; // +0x9
-    char pad_a[0x2];
-    int field_c; // +0xc
-};
+#include <new>                                     // placement new for the sub task ctors
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+int Func_4ddac0(int);                              // 0x4ddac0
+void RemoveAnimBlockRef(int);                      // 0x4de160
 
 // 0x6533a0
 CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) {
@@ -30,7 +22,7 @@ int CTaskSimpleStandUp::GetTaskType() { return 222; }
 // 0x6533e0
 CTaskSimpleStandUp::~CTaskSimpleStandUp() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
     }
 }
 
@@ -40,28 +32,28 @@ CTaskSimpleStandUp::~CTaskSimpleStandUp() {
 bool CTaskSimpleStandUp::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2) {
         if (field_c) {
-            ((CUnk_4d8050*)field_c)->field_1c = -1000.0f;
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+            ((CAnimBlendAssociation*)field_c)->blendDelta = -1000.0f;
+            ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;
     }
     if (prio == 1) {
         if (field_c) {
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+            ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;
     }
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->field_2e |= 4;
-        ((CUnk_4d8050*)field_c)->field_1c = -4.0f;
+        ((CAnimBlendAssociation*)field_c)->flags |= 4;
+        ((CAnimBlendAssociation*)field_c)->blendDelta = -4.0f;
     }
     return false;
 }
 
 // 0x6534c0
-CUnk_6533a0* Func_6534c0(int a0, CUnk_6533a0* p1) {
+CTaskSimpleStandUp* Func_6534c0(int a0, CTaskSimpleStandUp* p1) {
     p1->field_c = 0;
     p1->field_9 = 1;
     return p1;
@@ -70,10 +62,10 @@ CUnk_6533a0* Func_6534c0(int a0, CUnk_6533a0* p1) {
 // the stand-up anim (0x35/0x135 with the flag, else 0/0x95) blended in at 4, 0x6534c0 when done
 // 0x6534e0
 void CTaskSimpleStandUp::Func_6534e0(void* ped) {
-    CUnk_4d8050* anim = field_8 ? Func_4de870(*(void**)((char*)ped + 0x18), 0x35, 0x135, 4.0f)
-                                : Func_4de870(*(void**)((char*)ped + 0x18), 0, 0x95, 4.0f);
+    CAnimBlendAssociation* anim = field_8 ? Func_4de870(*(void**)((char*)ped + 0x18), 0x35, 0x135, 4.0f)
+                                          : Func_4de870(*(void**)((char*)ped + 0x18), 0, 0x95, 4.0f);
     field_c = (intptr_t)anim;
-    anim->Func_4d8e10((intptr_t)Func_6534c0, (intptr_t)this);
+    anim->SetFinishCallback((AnimCallback)Func_6534c0, this);
 }
 
 // 0x653540

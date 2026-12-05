@@ -16,24 +16,16 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include "InterestingEvents.h"
 
-class CUnk_6ae120 { // placeholder: class unknown (row 0x6ae120)
+class CUnk_6ae120 { // placeholder: class unknown (row 0x6ae120); only Func_6ae180 is left (no owner proven, see the report)
 public:
     void Func_6ae180(int a0, int a1, int a2);
-    void Func_6ae640(CUnk_6ae120* p0);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    char pad_c[0x8];
+    char pad_0[0x14];
     int field_14; // +0x14
     int field_18; // +0x18
     int field_1c; // +0x1c
-    char pad_20[0x20];
-    int field_40; // +0x40
-    int field_44; // +0x44
-    int field_48; // +0x48
 };
-
 // 0x6ae120
 int CTaskComplexPartnerDeal::GetTaskType() { return 1202; }
 
@@ -174,11 +166,7 @@ int CTaskComplexPartner::Func_6ae610() {
 }
 
 // 0x6ae640
-void CUnk_6ae120::Func_6ae640(CUnk_6ae120* p0) {
-    field_40 = p0->field_0;
-    field_44 = p0->field_4;
-    field_48 = p0->field_8;
-}
+void CTaskComplexPartner::Func_6ae640(CVector* p0) { field_40 = *p0; }
 
 extern const char g_8a1d6c[];            // 0x8a1d6c ""
 int GetAnimBlockIndex(const char* name); // 0x4ddac0
@@ -358,10 +346,6 @@ CTask* CTaskComplexChat::Clone() {
 // 0x6af260
 void* CTaskComplexChat::CreateNextSubTask(void* p) { return 0; }
 
-struct CUnk_c97e88_6af {
-    void Func_61e970(int what, CPed* ped); // 0x61e970
-};
-extern CUnk_c97e88_6af g_c97e88; // 0xc97e88
 // slot 9: the speaker says its line (+0x18) and, for the lines 0xa4, 0xa7, 0xa8, plays one of the
 // anims 0xa6-0xa8 (or a chat anim for 4 s), else a chat anim; the listener stands still
 // 0x6af270
@@ -372,7 +356,7 @@ void* CTaskComplexChat::CreateFirstSubTask(void* p) {
     if (field_c) {
         if (field_18 > -1)
             ped->Say(field_18, 0, 1.0f, 0, 0, 0);
-        g_c97e88.Func_61e970(1, ped);
+        g_c97e88.Add(1, ped);
         switch (field_18) {
             case 0xa4:
             case 0xa7:
@@ -1317,18 +1301,10 @@ unsigned int* CVtBulkView_6ae120::Func_6b1a30(unsigned char param_2) {
 struct CTaskMgr_6ae5d0 {
     char* FindActiveTaskByType(int type); // 0x6ad8f0
 };
-class CUnk_6ae5d0 { // placeholder: class unknown (row 0x6ae5d0), owner of +0x34 (type) and +0x38 (ped)
-public:
-    bool Func_6ae5d0(int a0);
-    char pad_0[0x34];
-    int field_34;   // +0x34
-    char* field_38; // +0x38
-};
-
 // 0x6ae5d0
-bool CUnk_6ae5d0::Func_6ae5d0(int a0) {
+bool CTaskComplexPartner::Func_6ae5d0(int a0) {
     if (field_38) {
-        char* intel = *(char**)(field_38 + 0x47c);
+        char* intel = (char*)((CPed*)field_38)->m_intelligence;
         char* task = ((CTaskMgr_6ae5d0*)(intel + 4))->FindActiveTaskByType(field_34);
         if (task) {
             int owner = *(int*)(task + 0x38);

@@ -75,23 +75,23 @@ struct CAnimBlock_6b3 {
     int count; // +0x18
     int pad_1c;
 };
-extern CAnimBlock_6b3 gAnimBlocks[];      // 0xbd4b90
-extern char gAnimations[][0x18];          // 0xbc6130 the anim hierarchies
-extern int gPlayers;                      // 0xc100d0
-extern int g_c10260;                      // 0xc10260
-extern char g_bfc485;                     // 0xbfc485
-extern int g_949288;                      // 0x949288 the last idle anim
-extern int g_ca6d64;                      // 0xca6d64 time of the last idle anim
-extern float g_8a3ed4;                    // 0x8a3ed4
-extern float g_8a251c;                    // 0x8a251c
-extern float g_8a23c4;                    // 0x8a23c4
-extern unsigned g_c0fd74;                 // 0xc0fd74
-CUnk_4d8050* Func_4dbc50(void* clump);    // 0x4dbc50 the clump's first anim
-CUnk_4d8050* GetNextAnim(CUnk_4d8050* a); // 0x4e09e0 the next one
-void SetModelIsDeletable(int id);         // 0x40a060
-void RequestModel(int id, int flags);     // 0x408b00
-int RandomRange(int lo, int hi);          // 0x407320 random int in [lo, hi)
-float GetStatValue(unsigned short stat);  // 0x56f540
+extern CAnimBlock_6b3 gAnimBlocks[];                          // 0xbd4b90
+extern char gAnimations[][0x18];                              // 0xbc6130 the anim hierarchies
+extern int gPlayers;                                          // 0xc100d0
+extern int g_c10260;                                          // 0xc10260
+extern char g_bfc485;                                         // 0xbfc485
+extern int g_949288;                                          // 0x949288 the last idle anim
+extern int g_ca6d64;                                          // 0xca6d64 time of the last idle anim
+extern float g_8a3ed4;                                        // 0x8a3ed4
+extern float g_8a251c;                                        // 0x8a251c
+extern float g_8a23c4;                                        // 0x8a23c4
+extern unsigned g_c0fd74;                                     // 0xc0fd74
+CAnimBlendAssociation* Func_4dbc50(void* clump);              // 0x4dbc50 the clump's first anim
+CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* a); // 0x4e09e0 the next one
+void SetModelIsDeletable(int id);                             // 0x40a060
+void RequestModel(int id, int flags);                         // 0x408b00
+int RandomRange(int lo, int hi);                              // 0x407320 random int in [lo, hi)
+float GetStatValue(unsigned short stat);                      // 0x56f540
 
 static inline CTask* Secondary_6b2(CPed* ped) {
     return (CTask*)((CTaskManagerView_6b2*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
@@ -691,9 +691,9 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     if (idle <= 10000) {
         if (block->loaded) {
             SetModelIsDeletable(field_8 + 0x63e7);
-            for (CUnk_4d8050* a = Func_4dbc50(ped->m_rwObject); a; a = GetNextAnim(a))
-                if ((a->field_2e >> 9) & 1)
-                    a->field_1c = g_8a3ed4;
+            for (CAnimBlendAssociation* a = Func_4dbc50(ped->m_rwObject); a; a = GetNextAnim(a))
+                if ((a->flags >> 9) & 1)
+                    a->blendDelta = g_8a3ed4;
         }
         g_ca6d64 = 0;
         return;
@@ -701,8 +701,8 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     RequestModel(field_8 + 0x63e7, 2);
     if (!block->loaded)
         return;
-    for (CUnk_4d8050* a = Func_4dbc50(ped->m_rwObject); a; a = GetNextAnim(a)) {
-        int i = ((*(char**)&a->field_14) - gAnimations[0]) / 0x18;
+    for (CAnimBlendAssociation* a = Func_4dbc50(ped->m_rwObject); a; a = GetNextAnim(a)) {
+        int i = ((*(char**)&a->hier) - gAnimations[0]) / 0x18;
         if (i >= block->first && i < block->count + block->first)
             return;
     }
@@ -714,8 +714,8 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     do
         n = RandomRange(0, 4);
     while (g_949288 == n);
-    CUnk_4d8050* a = Func_4de870(ped->m_rwObject, anims[n * 2 + 1], anims[n * 2], g_8a251c);
-    a->field_2e |= 0x200;
+    CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, anims[n * 2 + 1], anims[n * 2], g_8a251c);
+    a->flags |= 0x200;
     g_ca6d64 = idle;
     g_949288 = n;
     if (0.0f != GetStatValue(0x12f) && g_c0fd74 > 1200000)

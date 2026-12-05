@@ -1,0 +1,36 @@
+#pragma once
+// The break manager at 0xc41308 (src/unit_5b3832.cpp): 64 groups of 0x20 bytes, each group holding up to a
+// number of CBreakPiece_5b5 (defined in unit_5b3832.cpp). Object.cpp breaks objects through it.
+#include "Vector.h"
+class CObject;
+struct CBreakPiece_5b5;
+// A group of pieces (the 0x20-byte records of the manager, viewed with the fields these functions use)
+struct CBreakGroup_5b5 {
+    void Func_5b4850();                                                 // 0x5b4850 (all pieces done)
+    void Func_5b3f40(unsigned int* m, unsigned int* v, float f);        // 0x5b3f40 (called by Func_5b5660 on this; +0x4 / +0x8 are numPieces / pieces)
+    bool Func_5b5660(CObject* o, CVector* v, float f, int a);           // 0x5b5660 (set up for o)
+    void Func_5b48c0(CBreakPiece_5b5* p, float t, CVector* n, float z); // 0x5b48c0 (piece below z)
+    void Func_5b4c80(CBreakPiece_5b5* p0, float a1);                    // 0x5b4c80
+    void Func_5b4f20(char drawPass);                                    // 0x5b4f20 (draw this group's pieces for the pass)
+    void Func_5b41e0_t(int frame, int a);                               // 0x5b41e0 (__thiscall, this in ecx)
+    unsigned char brightAlpha;                                          // +0x0
+    unsigned char active;                                               // +0x1
+    char pad_2;
+    char pass;               // +0x3 drawn by the call with this pass
+    int numPieces;           // +0x4
+    CBreakPiece_5b5* pieces; // +0x8
+    int frames;              // +0xc
+    float groundZ;           // +0x10
+    CVector normal;          // +0x14
+};
+typedef char CBreakGroup_5b5_size_check[sizeof(CBreakGroup_5b5) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
+struct CBreakManager_5b5 {
+    bool Func_5b5110();                                       // 0x5b5110 (no state; a method only because the callers pass this)
+    bool Func_5b58a0(CObject* o, CVector* v, float f, int a); // 0x5b58a0 a free entry (+0x1 clear) set up for o
+    void Func_5b55e0();                                       // 0x5b55e0 (called on the manager 0xc41308; strides the 0x20-byte groups)
+    void Update(float t);                                     // 0x5b5130
+    void Render(char pass);                                   // 0x5b53b0
+    CBreakGroup_5b5 groups[64];                               // +0x0
+};
+typedef char CBreakManager_5b5_size_check[sizeof(CBreakManager_5b5) == 0x800 || sizeof(void*) != 4 ? 1 : -1];
+extern CBreakManager_5b5 gBreakMgr_5b5110; // 0xc41308

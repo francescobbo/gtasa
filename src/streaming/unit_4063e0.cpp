@@ -5,6 +5,8 @@
 #include <string.h>
 #include <stdio.h>
 #include "Pool.h"
+#include "Queue.h"
+#include "BaseModelInfo.h"
 extern float g_bfc538;                   // 0xbfc538
 extern unsigned short g_c9c090[];        // 0xc9c090
 extern short gPedGroupCounts[];          // 0xc9bfd0
@@ -51,28 +53,11 @@ extern int gField_95bc88;         // 0x95bc88
 void* RwMallocAlign(int size, int align, int unused); // 0x778710
 void RwFreeAlign(void* p);                            // 0x778740
 
-class CUnk_4063e0 { // placeholder: class unknown (row 0x4063e0)
+class CUnk_4063e0 { // placeholder: a model info subclass (the word at +0x2c is not in CBaseModelInfo, which ends at +0x20)
 public:
-    void Func_406f90(char a0);
     void Func_407160(short a0);
-    float Func_406f70();
-    void SetKey_406fd0(const char* name);
-    char pad_0[0x4];
-    unsigned field_4; // +0x4 HashKeyUpper of a name (0x406fd0)
-    char pad_8[0x4];
-    char field_c; // +0xc
-    char pad_d[0xb];
-    float field_18; // +0x18
-    char pad_1c[0x10];
+    char pad_0[0x2c];
     short field_2c; // +0x2c
-};
-
-class CUnk_4063e0_2 { // placeholder: class unknown (row 0x4063e0)
-public:
-    int* field_0; // +0x0
-    int field_4;  // +0x4
-    int field_8;  // +0x8
-    int field_c;  // +0xc
 };
 
 // GetFileSize of the handle in slot 0.
@@ -146,33 +131,33 @@ unsigned CdStreamSync_4064e0(int ch) {
 
 // ring of queued channel numbers (the one at 0x95bbe4): add at the write index
 // 0x406560
-void AddToQueue_406560(CUnk_4063e0_2* q, int v) {
-    q->field_0[q->field_8] = v;
-    q->field_8 = (q->field_8 + 1) % q->field_c;
+void AddToQueue_406560(Queue* q, int v) {
+    q->m_queue[q->m_tail] = v;
+    q->m_tail = (q->m_tail + 1) % q->m_size;
 }
 
 // 0x406580
-int GetFirstInQueue_406580(CUnk_4063e0_2* q) {
-    if (q->field_4 == q->field_8)
+int GetFirstInQueue_406580(Queue* q) {
+    if (q->m_head == q->m_tail)
         return -1;
-    return q->field_0[q->field_4];
+    return q->m_queue[q->m_head];
 }
 
 // Reader thread ("CdStream" semaphore, see 0x4069d0): takes queued channels off the ring and reads
 // them (overlapped + wait, or blocking), then releases the channel's sync semaphore if waited for.
 // 0x4065a0
-int Func_4065a0(CUnk_4063e0_2* p0) {
-    if (p0->field_4 == p0->field_8) {
+int Func_4065a0(Queue* p0) {
+    if (p0->m_head == p0->m_tail) {
         return -1;
     }
-    return p0->field_0[p0->field_8 - 1 == -1 ? p0->field_c - 1 : p0->field_8 - 1];
+    return p0->m_queue[p0->m_tail - 1 == -1 ? p0->m_size - 1 : p0->m_tail - 1];
 }
 
 // 0x4065d0
-void RemoveFirstInQueue_4065d0(CUnk_4063e0_2* q) {
-    if (q->field_4 == q->field_8)
+void RemoveFirstInQueue_4065d0(Queue* q) {
+    if (q->m_head == q->m_tail)
         return;
-    q->field_4 = (q->field_4 + 1) % q->field_c;
+    q->m_head = (q->m_head + 1) % q->m_size;
 }
 
 // 0x4065f0
@@ -399,14 +384,14 @@ CVector* CVector::Set_406ea0(float x, float y, float z) {
 }
 
 // 0x406f70
-float CUnk_4063e0::Func_406f70() { return (float)(field_18 * g_bfc538); }
+float CBaseModelInfo::Func_406f70() { return (float)(m_fDrawDistance * g_bfc538); }
 
 // 0x406f90
-void CUnk_4063e0::Func_406f90(char a0) { field_c = a0; }
+void CBaseModelInfo::Func_406f90(char a0) { m_nAlpha = a0; }
 
 unsigned HashKeyUpper(const char* s); // 0x54d090
 // 0x406fd0
-void CUnk_4063e0::SetKey_406fd0(const char* name) { field_4 = HashKeyUpper(name); }
+void CBaseModelInfo::SetModelName(const char* name) { m_nKey = HashKeyUpper(name); } // name: gta-reversed CBaseModelInfo::SetModelName (same behaviour)
 
 // 0x407020
 int Func_407020(int a0, int a1, int a2) { return gPedGroupModels[g_945cc0[a2 + a0 * 2 + a0] * 21 + a1]; }

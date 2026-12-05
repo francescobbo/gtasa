@@ -1,17 +1,17 @@
 #pragma once
 #include "Matrix.h"
 class CVehicle;
-// A vehicle as saved (0x68 bytes; CVehicle save / load 0x5f0470 / 0x5ee3e0). Name unknown.
-class CUnk_5eddd0 {
+// A vehicle as saved (0x68 bytes; CVehicle save / load 0x5f0470 / 0x5ee3e0). Name from gta-reversed CVehicleSaveStructure (same size, same Construct/Extract pair by behaviour).
+class CVehicleSaveStructure {
 public:
-    CUnk_5eddd0() {
+    CVehicleSaveStructure() {
         m_matrix.m_attached = 0;
         m_matrix.m_ownsAttached = 0;
     } // (inlined CMatrix init)
-    ~CUnk_5eddd0();                // 0x5ee3d0 (jmp ~CMatrix)
-    void Func_5eddd0(CVehicle* v); // 0x5eddd0 from the vehicle
-    void Func_5ede60(CVehicle* v); // 0x5ede60 into the vehicle
-    CMatrix m_matrix;              // +0x0
+    ~CVehicleSaveStructure();    // 0x5ee3d0 (jmp ~CMatrix)
+    void Construct(CVehicle* v); // 0x5eddd0 from the vehicle
+    void Extract(CVehicle* v);   // 0x5ede60 into the vehicle
+    CMatrix m_matrix;            // +0x0
     char pad_48;
     unsigned char field_49; // +0x49 vehicle +0x434
     unsigned char field_4a; // +0x4a vehicle +0x435
@@ -27,4 +27,4 @@ public:
     int field_60; // +0x60 vehicle +0x428
     int field_64; // +0x64 vehicle +0x42c
 };
-typedef char CUnk_5eddd0_size_check[sizeof(CUnk_5eddd0) == 0x68 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CVehicleSaveStructure_size_check[sizeof(CVehicleSaveStructure) == 0x68 || sizeof(void*) != 4 ? 1 : -1];

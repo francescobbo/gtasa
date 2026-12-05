@@ -1,4 +1,6 @@
 #include "unk/CUnk_71fa50.h"
+#include "DamageMgr.h"
+#include "PedClothesDesc.h"
 #include "unk/CVehicleFlags4a8_70d.h"
 
 #include "Automobile.h"
@@ -25,6 +27,7 @@
 #include "Unk_548b80.h"
 #include "Fx.h"
 #include "Unk_56061a.h"
+#include "SurfaceInfos.h"
 #include "RwGlobals.h"
 #include "ColModel_41a.h"
 #include "Vehicle.h"
@@ -680,17 +683,13 @@ struct CVehicle_57f {
     void Func_70c5b0();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x490];
-    CUnk_549a70* field_490; // +0x490
+    CFire* field_490; // +0x490
     char pad_494[0x2c];
     float field_4c0; // +0x4c0
     char pad_4c4[0xcc];
     int field_590; // +0x590
     char pad_594[0x350];
     float field_8e4; // +0x8e4
-};
-struct CVehicleEngineDamage_70c {
-    int Func_6f55c0();           // 0x6f55c0
-    void Func_6f55a0(int state); // 0x6f55a0
 };
 
 // 0x70c5b0
@@ -700,14 +699,14 @@ void CVehicle_57f::Func_70c5b0() {
         float& health = this->field_4c0;
         health = health > 300.0f ? health : 300.0f;
     }
-    CUnk_549a70*& fire = this->field_490;
+    CFire*& fire = this->field_490;
     if (fire) {
-        fire->flags &= 0xfd;
+        fire->field_0 &= 0xfd;
         fire->Func_549220();
         fire = 0;
     }
     if (this->field_590 == 0) {
-        CVehicleEngineDamage_70c* damage = (CVehicleEngineDamage_70c*)(vehicle + 0x5a0);
+        CDamageManager* damage = (CDamageManager*)(vehicle + 0x5a0);
         if ((unsigned)damage->Func_6f55c0() >= 225)
             damage->Func_6f55a0(215);
         this->field_8e4 = 0.0f;
@@ -1874,7 +1873,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     CVehicle* v = this;
     new ((char*)this + 0x138) CAEVehicleAudio_710;
     new ((char*)this + 0x390) CVehicleSub_710090;
-    (*(float*)&this->pad_580[12]) = 0.0f;
+    this->field_58c = 0.0f;
     this->m_steerAngle = 0.0f;
     v->m_flags |= 0x200000;
     this->m_f2ndSteerAngle = 0.0f;
@@ -1952,7 +1951,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     (*(short*)&this->pad_489) = 0;
     ((char*)v)[0x51b] = 0;
     ((char*)v)[0x513] = 0;
-    (*(float*)&this->pad_4a9[7]) = (float)(rand() % 15);
+    this->m_fDirtLevel = (float)(rand() % 15);
     (*(unsigned int*)&this->pad_430) = gTimeMs_710;
     (*(int*)&this->pad_519[91]) = 0x48484848;
 }
@@ -2710,7 +2709,7 @@ bool CVehicleSC_7196::Func_719630() {
     return false;
 }
 
-extern CUnk_56061a gSurfaceInfos;                                                         // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos;                                                       // 0xc0c750
 extern float g_d0d074;                                                                    // 0xd0d074
 extern float g_d0d058;                                                                    // 0xd0d058
 extern unsigned gFrameCounter;                                                            // 0xc0fd40
@@ -2747,9 +2746,6 @@ struct CFxWheelEffects_718 {
 };
 struct CPlayerPed_627_70d {
     void Func_627620(char, float); // 0x627620 (defined in unit_625f30.cpp)
-};
-struct CUnk_6f53d0_70d {
-    void Func_6f55a0(int state); // 0x6f55a0 (defined in unit_6f3e47.cpp)
 };
 extern CFxWheelEffects_718 gFx; // 0xb125e0
 
@@ -3863,9 +3859,6 @@ extern unsigned gVehicleLightTime_71b; // 0xc0fd74
 extern float gVehicleBrakeLightR_71b;  // 0x94bbec
 extern float gVehicleBrakeLightG_71b;  // 0x94bbf0
 extern float gVehicleBrakeLightB_71b;  // 0x94bbf4
-struct CVehicleLightDamage_71b {
-    int Func_6f5420(int lamp); // 0x6f5420
-};
 struct CVehicleLightPopup_71b {
     int Func_5005e0(); // 0x5005e0
 };
@@ -3920,7 +3913,7 @@ void CBike::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     }
     unsigned char& visible = (*(unsigned char*)&this->pad_580[4]);
     visible &= 0xf0;
-    CVehicleLightDamage_71b* damage = this->m_nVehicleType == 0 ? (CVehicleLightDamage_71b*)(((char*)v) + 0x5a0) : 0;
+    CDamageManager* damage = this->m_nVehicleType == 0 ? (CDamageManager*)(((char*)v) + 0x5a0) : 0;
     bool bothSides = (mode & 1) != 0;
     bool ignoreDamage = (mode & 4) != 0;
     bool headRight = ignoreDamage || (damage && damage->Func_6f5420(1) == 0);
@@ -6530,7 +6523,7 @@ LAB_00711f18:
             fVar3 = (float)gDraft_70ad60__DAT_008a3940;
             if (((fVar3 < fVar1 == (fVar3 == fVar1)) || (fVar3 <= (float)param_1[0x130])) ||
                 (param_1[0x164] != 0)) goto LAB_007122a8;
-            ((CUnk_6f53d0_70d*)((intptr_t)this + 0x5a0))->Func_6f55a0(0xe1);
+            ((CDamageManager*)((intptr_t)this + 0x5a0))->Func_6f55a0(0xe1);
             piVar9 = param_1 + 0x24a;
         }
         *piVar9 = param_2;
@@ -8130,7 +8123,7 @@ void CVehicle::ProcessBoatControl(void* flyingHandling, float* param_3, bool par
         local_58 = param_1;
     }
     ExceptionList = &local_10;
-    cVar9 = ((CDraftObj_70ad60*)((intptr_t)&gDraftObj_cac938))->DraftCall_70ad60_6f7440((void*)param_1, (*(float*)&this->m_buoyancyConstant), (CVector*)&local_74, (CVector*)&local_64, param_4);
+    cVar9 = ((CDraftObj_70ad60*)((intptr_t)&gDraftObj_cac938))->DraftCall_70ad60_6f7440((void*)param_1, this->m_buoyancyConstant, (CVector*)&local_74, (CVector*)&local_64, param_4);
     fVar2 = gDraft_70ad60__DAT_008b58b4;
     dVar8 = gDraft_70ad60__DAT_008a25a8;
     if (cVar9 == '\0') {
@@ -9558,11 +9551,6 @@ void CVehicle::Func_71a820(unsigned int param_2, int param_3, char param_4) {
 }
 
 void SetStatValue(int stat, float v); // 0x570900
-class CUnk_70ad60_5bb660 {
-public:
-    void Func_5bb660(const char* name, int i); // 0x5bb660
-};
-
 // 0x71cd90
 void CVehicle::Func_71cd90(char param_2) {
     int param_1 = (intptr_t)this;
@@ -9577,7 +9565,7 @@ void CVehicle::Func_71cd90(char param_2) {
     if (param_2 != '\0') {
         param_2 = 0;
         SetStatValue(0x15, *(float*)&gDraft_70ad60__DAT_008a2444);
-        ((CUnk_70ad60_5bb660*)(*(char**)(*(char**)(iVar2 + 0x480) + 4)))->Func_5bb660((const char*)&gDraft_70ad60_DAT_008b1f44, 1);
+        ((CPedClothesDesc*)(*(char**)(*(char**)(iVar2 + 0x480) + 4)))->Func_5bb660((const char*)&gDraft_70ad60_DAT_008b1f44, 1);
         Func_5bc1d0(iVar2, 0);
     } else {
         param_2 = 0x5f;

@@ -46,7 +46,7 @@ CTaskSimpleThrowControl::~CTaskSimpleThrowControl() {
 bool CTaskSimpleThrowControl::MakeAbortable(void* p, int a, void* b) {
     CPed* ped = (CPed*)p;
     if (((CIntelView_61d350*)ped->m_intelligence)->Func_61d350()) {
-        CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
+        CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
         return ((CTask*)tm->GetTaskSecondary(0))->MakeAbortable(ped, a, b);
     }
     return true;
@@ -58,7 +58,7 @@ bool CTaskSimpleThrowControl::ProcessPed(void* p) {
     if (field_8)
         return true;
     ped->SetMoveState(1);
-    CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
     if (tm->GetTaskSecondary(0)) {
         if (((CTask*)tm->GetTaskSecondary(0))->GetTaskType() != 0x3fa) {
             ((CTask*)tm->GetTaskSecondary(0))->MakeAbortable(ped, 1, 0);

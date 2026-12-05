@@ -5,19 +5,12 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Referenced.h"
+#include "Ped.h"
 #include "Unk_unit_439140.h"
 #include "Event.h"
 #include <new>
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
-bool IsInPedGroup(CPed* p);       // 0x613a80
-
-class CUnk_6a51e0 { // placeholder: class unknown (row 0x6a51e0)
-public:
-    char pad_0[0x20];
-    char field_20; // +0x20
-    char pad_21[0x7];
-    int field_28; // +0x28
-};
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+bool IsInPedGroup(CPed* p);                        // 0x613a80
 
 // 0x6a35d0
 CTaskSimpleGetUp::CTaskSimpleGetUp() {
@@ -31,7 +24,7 @@ int CTaskSimpleGetUp::GetTaskType() { return 205; }
 // 0x6a3600
 CTaskSimpleGetUp::~CTaskSimpleGetUp() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
     }
 }
 
@@ -40,7 +33,7 @@ unsigned Func_41cbe0();  // 0x41cbe0
 // 0x6a3660
 bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
     if (b == 2) {
-        if (field_c) ((CUnk_4d8050*)field_c)->field_1c = -1000.0f;
+        if (field_c) ((CAnimBlendAssociation*)field_c)->blendDelta = -1000.0f;
         *(unsigned*)((char*)ped + 0x478) &= 0xfffffff7;
         return true;
     }
@@ -67,7 +60,7 @@ bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
     if (field_c == 0 || bVar3) {
         if (((char*)this)[8] == 0 && !bVar4) return false;
     } else {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
         field_c = 0;
         field_8 = 0x101;
     }
@@ -77,10 +70,10 @@ bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
 
 // the get-up anim's finish callback: faded out and dropped, both flags set
 // 0x6a3770
-void Func_6a3770(CUnk_4d8050* assoc, CTaskSimpleGetUp* t) {
+void Func_6a3770(CAnimBlendAssociation* assoc, CTaskSimpleGetUp* t) {
     char* q = (char*)t;
     q[9] = 1;
-    ((CUnk_4d8050*)t->field_c)->field_1c = -1000.0f;
+    ((CAnimBlendAssociation*)t->field_c)->blendDelta = -1000.0f;
     t->field_c = 0;
     q[8] = 1;
 }
@@ -137,7 +130,7 @@ void* CTaskComplexGetUpAndStandStill::CreateFirstSubTask(void* p) { return new C
 void* CTaskComplexGetUpAndStandStill::ControlSubTask(void* p) { return m_pSubTask; }
 
 // 0x6a5740
-CUnk_6a51e0* Func_6a5740(int a0, CUnk_6a51e0* p1) {
+CTaskSimpleJump* Func_6a5740(int a0, CTaskSimpleJump* p1) {
     p1->field_28 = 0;
     p1->field_20 = 1;
     return p1;
@@ -151,7 +144,7 @@ CUnk_6a51e0* Func_6a5740(int a0, CUnk_6a51e0* p1) {
 CTaskSimpleJump::~CTaskSimpleJump() {
     void* assoc = (*(void**)&this->field_28);
     if (assoc) {
-        ((CUnk_4d8050*)assoc)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)assoc)->SetFinishCallback(AssocDeleteCB, 0);
     }
     CReferenced* ref = this->field_1c;
     if (ref) {
@@ -186,7 +179,7 @@ CTaskSimpleClimb::~CTaskSimpleClimb() {
     if (field_24) ((CReferenced*)field_24)->RemoveReference((CReferenced**)&field_24);
     void** f2c = (void**)((char*)this + 0x2c);
     if (*f2c) {
-        ((CUnk_4d8050*)*f2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)*f2c)->SetDeleteCallback(AssocDeleteCB, 0);
         *f2c = 0;
     }
 }
@@ -198,7 +191,7 @@ public:
 
 // 0x6a5a30
 void CTaskSimpleClimb::Func_6a5a30(void* ped) {
-    if (((CUnk_439140_5fb9a0*)ped)->Call()) {
+    if (((CPed*)ped)->IsPlayer()) {
         int t = (signed char)field_d;
         if (t == 3) ((CNextBulkCall_60bd00*)ped)->Call((short)0x163, 0, 1.0f, 0, 0, 0);
         else if (t == 2) ((CNextBulkCall_60bd00*)ped)->Call((short)0x162, 0, 1.0f, 0, 0, 0);
@@ -248,7 +241,7 @@ CTask* CTaskComplexJump::Clone() {
 // 0x6a8620 target: ??_GCTaskSimpleFall@@UAEPAXI@Z
 // (body of the deleting dtor; the ~ body is the one below)
 CTaskSimpleFall::~CTaskSimpleFall() {
-    if (field_14) ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+    if (field_14) ((CAnimBlendAssociation*)field_14)->SetFinishCallback(AssocDeleteCB, 0);
 }
 
 // 0x6a9260 target: ??_GCTaskSimpleJump@@UAEPAXI@Z

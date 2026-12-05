@@ -42,6 +42,10 @@ public:
     virtual void Teleport(float x, float y, float z, char a3); // 0x6f31d0 (slot 14)
     bool IsComponentPresent(int a0);
     void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4);
-    void Func_6f2270();                             // 0x6f2270 (a vtable slot of CBoat in the original; not virtual here yet)
-    void Func_6f3640(float a0, float a1, float a2); // 0x6f3640 (wake sample; called from 0x71659f, not a vtable slot)
+    void Func_6f2270();                                            // 0x6f2270 (a vtable slot of CBoat in the original; not virtual here yet)
+    void Func_6f3640(float a0, float a1, float a2);                // 0x6f3640 (wake sample; called from 0x71659f, not a vtable slot)
+    void Func_6f1a00(unsigned char a0);                            // 0x6f1a00 (a vtable slot of CBoat in the original; not virtual here yet)
+    void Func_6f2860();                                            // 0x6f2860
+    void Func_6f1dc0(CBoat* p0);                                   // 0x6f1dc0
+    void Func_6f3290(int a0, int a1);                              // 0x6f3290 (draft: the explode / bomb path; a vtable slot of CBoat in the original)
 };

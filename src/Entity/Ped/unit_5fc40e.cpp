@@ -23,8 +23,8 @@ struct CVector2D_5fd {
 static inline CVector* PosOf_5fd(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
-static inline CUnk_61bb76* Intel_5fd(CPed* p) { return (CUnk_61bb76*)p->m_intelligence; }
-static inline CUnk_6ac4b8_2* Tasks_5fd(CPed* p) { return (CUnk_6ac4b8_2*)((char*)p->m_intelligence + 4); }
+static inline CPedIntelligence* Intel_5fd(CPed* p) { return (CPedIntelligence*)p->m_intelligence; }
+static inline CTaskManager* Tasks_5fd(CPed* p) { return (CTaskManager*)((char*)p->m_intelligence + 4); }
 
 // the move speed towards the wanted one (+0x550), relative to what the ped stands on (+0x568), with a
 // per-step limit; the heading from +0x558
@@ -176,7 +176,7 @@ void CPed::ProcessBuoyancy() {
     if (!gBuoyancy.Func_6f8240(this, k, &centre, &force)) {
         m_physicalFlags &= ~0x8000000u;
         if (Intel_5fd(this)->GetTaskSwim())
-            ((CTaskSwim_5fd*)Tasks_5fd(this)->Func_6adb90())->field_54 = 1000.0f;
+            ((CTaskSwim_5fd*)Tasks_5fd(this)->GetSimplestActiveTask())->field_54 = 1000.0f;
         return;
     }
     if ((field_46c & 1) && field_584) {
@@ -185,7 +185,7 @@ void CPed::ProcessBuoyancy() {
             m_physicalFlags &= ~0x100u;
             if (Intel_5fd(this)->GetTaskSwim()) {
                 float ts = gTimeStep;
-                CTaskSwim_5fd* t = (CTaskSwim_5fd*)Tasks_5fd(this)->Func_6adb90();
+                CTaskSwim_5fd* t = (CTaskSwim_5fd*)Tasks_5fd(this)->GetSimplestActiveTask();
                 t->field_54 = ts + t->field_54;
             }
             return;
@@ -225,7 +225,7 @@ void CPed::ProcessBuoyancy() {
     if (!(gTimeStep * 0.008 < force.z / m_mass) && !(PosOf_5fd(this)->z + 0.6 < gWaterLevel_5fd)) {
         if ((field_46c & 1) && Intel_5fd(this)->GetTaskSwim()) {
             float ts = gTimeStep;
-            CTaskSwim_5fd* t = (CTaskSwim_5fd*)Tasks_5fd(this)->Func_6adb90();
+            CTaskSwim_5fd* t = (CTaskSwim_5fd*)Tasks_5fd(this)->GetSimplestActiveTask();
             t->field_54 = ts + t->field_54;
             return;
         }
@@ -248,9 +248,9 @@ void CPed::ProcessBuoyancy() {
         ev.Dtor();
     } else {
         if (Intel_5fd(this)->GetTaskSwim()) {
-            ((CTaskSwim_5fd*)Tasks_5fd(this)->Func_6adb90())->field_54 = 0.0f;
+            ((CTaskSwim_5fd*)Tasks_5fd(this)->GetSimplestActiveTask())->field_54 = 0.0f;
             stop = true;
-        } else if (Tasks_5fd(this)->Func_6adb90() && Tasks_5fd(this)->Func_6adb90()->GetTaskType() == 0xfe)
+        } else if (Tasks_5fd(this)->GetSimplestActiveTask() && Tasks_5fd(this)->GetSimplestActiveTask()->GetTaskType() == 0xfe)
             stop = true;
         else {
             CEventInWater_5fd ev;

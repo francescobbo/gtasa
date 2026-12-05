@@ -6,19 +6,19 @@ extern float g_8a36b8; // 0x8a36b8
 
 // anim finish callback (0x6a911f passes it): flags the data record, sets the anim's +0x1c for anims 0x77 / 0xa
 // 0x6a4720
-void Func_6a4720(CUnk_4d8050* anim, char* data) {
+void Func_6a4720(CAnimBlendAssociation* anim, char* data) {
     if (data) {
         data[0x10] |= 1;
         *(int*)(data + 8) = 0;
     }
-    if (anim && (anim->field_2c == 0x77 || anim->field_2c == 10))
-        anim->field_1c = g_8a36b8;
+    if (anim && (anim->animId == 0x77 || anim->animId == 10))
+        anim->blendDelta = g_8a36b8;
 }
 
 // 0x6a4760
 bool CTaskSimpleLand::Func_6a4760() {
-    if (field_8 && field_8->field_20 >= 0.1f) {
-        if (field_8->field_20 - field_8->field_28 < 0.1f)
+    if (field_8 && field_8->currentTime >= 0.1f) {
+        if (field_8->currentTime - field_8->timeStep < 0.1f)
             return true;
     }
     return false;
@@ -26,8 +26,8 @@ bool CTaskSimpleLand::Func_6a4760() {
 
 // 0x6a47a0
 bool CTaskSimpleLand::Func_6a47a0() {
-    if (field_8 && field_8->field_20 >= 0.2f) {
-        if (field_8->field_20 - field_8->field_28 < 0.2f)
+    if (field_8 && field_8->currentTime >= 0.2f) {
+        if (field_8->currentTime - field_8->timeStep < 0.2f)
             return true;
     }
     return false;

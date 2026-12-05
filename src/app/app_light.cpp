@@ -54,18 +54,6 @@ extern int gCurrArea;                                        // 0xbffbe4
 extern float gPointLightStrength_d13bd4[6];                  // 0xd13bd4
 void* RwMatrixUpdate_8260c0(void* m);                        // 0x8260c0
 void* RwFrameUpdateObjects(void* f);                         // 0x825120
-class CUnk_762390 {                                          // placeholder: class unknown (row 0x762390)
-public:
-    void Func_763290(CUnk_762390* p0);
-    void Func_763270(CUnk_762390* p0);
-    int field_0;  // +0x0
-    char field_4; // +0x4
-    char pad_5[0x1];
-    short field_6; // +0x6
-    char pad_8[0x38];
-    int field_40;   // +0x40
-    short field_44; // +0x44
-};
 
 // uses one of the 4 directional extra lights (6 inside interiors) for a light from direction (dx dy dz)
 // of colour (r g b): a free one, else the weakest weaker than this one
@@ -130,19 +118,6 @@ void SetDirectionalColour(const float* rgba) { RpLightSetColor_786280(gDirLight,
 // Unit 0x762390-0x763a90 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
 // heap init over mem: one free block spanning it, an end marker block, the free list between the
 // sentinel nodes at +0x8 / +0x20; with lists, 0x40 size-class lists of 0x3c-byte heads (+0x38)
-// 0x762e60
-int Func_762e60(CUnk_762390* p0) { return p0->field_0 + (intptr_t)p0 + 16; }
-
-// 0x763270
-void CUnk_762390::Func_763270(CUnk_762390* p0) {
-    p0->field_4 = 1;
-    p0->field_6 = field_44;
-    field_40 += p0->field_0 + 16;
-}
-
-// 0x763290
-void CUnk_762390::Func_763290(CUnk_762390* p0) { field_40 += -16 - p0->field_0; }
-
 // 0x763960
 void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
     int* h = (int*)this;
@@ -280,6 +255,9 @@ struct CNode_762 {
     void InsertCount_7633c0(CNode_762* n);
 };
 
+// 0x762e60
+int Func_762e60(CNode_762* p0) { return p0->size + (intptr_t)p0 + 16; }
+
 // 0x762ea0
 void CNode_762::Init_762ea0(unsigned sz) {
     next = (CNode_762*)((char*)this + 0x18);
@@ -332,8 +310,11 @@ extern unsigned g_d13c68; // 0xd13c68
 struct CHeap_7637e0 {
     char pad_0[0x18];
     CNode_762* field_18; // +0x18
-    char pad_1c[0x28];
+    char pad_1c[0x24];
+    int field_40;                                             // +0x40 (the heap's counter, see Func_763270)
     int field_44;                                             // +0x44
+    void Func_763270(CNode_762* p0);                          // 0x763270
+    void Func_763290(CNode_762* p0);                          // 0x763290
     void Func_763400(CNode_762* dst, char* end, unsigned sz); // 0x763400
     void Func_763040();                                       // 0x763040
     void Func_763610(void* p);                                // 0x763610
@@ -343,6 +324,16 @@ struct CHeap_7637e0 {
     void* Func_763700(void* p, unsigned size);                  // 0x763700
     void* Func_763890(void* p, unsigned* pOld, unsigned align); // 0x763890
 };
+
+// 0x763270
+void CHeap_7637e0::Func_763270(CNode_762* p0) {
+    p0->field_4 = 1;
+    p0->field_6 = field_44;
+    field_40 += p0->size + 16;
+}
+
+// 0x763290
+void CHeap_7637e0::Func_763290(CNode_762* p0) { field_40 += -16 - p0->size; }
 
 // 0x763040
 void CHeap_7637e0::Func_763040() {

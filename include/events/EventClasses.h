@@ -194,6 +194,7 @@ public:
     void ReportCriminalEvent(void* p);      // 0x4baff0
     void* GetSourceEntity();                // 0x4b52a0
     bool TakesPriorityOver(CEvent* other);  // 0x4b5330
+    float Func_4b3420();                    // 0x4b3420 health lost + armour lost (response +0x38, +0x3c)
     bool DoInformVehicleOccupants(void* p); // 0x4b5310
     CEvent* CloneEditable();                // 0x4bde10
     CReferenced* field_14;                  // +0x14
@@ -479,7 +480,7 @@ class CEventInteriorUseInfo : public CEvent { // vtable 0x8bb384
 public:
     CEventInteriorUseInfo(void* a, void* b, void* c, bool d); // 0x6a01d0
     ~CEventInteriorUseInfo();                                 // 0x6a0200
-    int IsValid(void* p);                                     // 0x4b8f60
+    bool IsValid(void* p);                                     // 0x4b8f60
     static void* operator new(size_t size);                   // 0x4bd3d0 the event pool
     static void operator delete(void* p);                     // 0x4bd3e0
     int GetEventType();
@@ -597,7 +598,7 @@ public:
     static void* operator new(size_t size);            // 0x4bd3d0 the event pool
     static void operator delete(void* p);              // 0x4bd3e0
     CEvent* Clone();                                   // 0x686130
-    int IsValid(void* p);                              // 0x4b8fe0
+    bool IsValid(void* p);                              // 0x4b8fe0
     class CEntity* field_c;                            // +0xc the vehicle
     int field_10;                                      // +0x10 time
     int GetEventType();
@@ -668,7 +669,7 @@ public:
     static void* operator new(size_t size);     // 0x4bd3d0 the event pool
     static void operator delete(void* p);       // 0x4bd3e0
     CEvent* Clone();                            // 0x686330
-    int IsValid(void* p);                       // 0x4b9020
+    bool IsValid(void* p);                       // 0x4b9020
     class CEntity* field_c;                     // +0xc
     bool field_10;                              // +0x10
     int GetEventType();
@@ -883,7 +884,7 @@ public:
     CEvent* Clone();                       // 0x4bec10
     bool AffectsPed(void* ped);            // 0x4b83d0
     bool TakesPriorityOver(CEvent* other); // 0x4b8490
-    int IsValid(void* p);                  // 0x4b8390
+    bool IsValid(void* p);                  // 0x4b8390
     virtual CTask* CloneScriptTask();      // 0x4b8370 slot 16: a copy of the task (or 0)
     int field_c;                           // +0xc
     COwned* field_10;                      // +0x10 the task, deleted in the dtor

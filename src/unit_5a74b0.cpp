@@ -8,7 +8,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "Unk_56061a.h"
 #include "Interior.h"
 #include "Unk_5a74b0.h"
 #include "Task.h"
@@ -16,42 +15,11 @@
 #include "InteriorMgr.h"
 
 // Unit 0x5a74b0-0x5b0b80 (split from unit_56061a.cpp; start: medium objmap boundary).
-class CUnk_56061a;
-
-class CUnk_5a74b0 { // placeholder: class unknown (row 0x5a74b0)
-public:
-    void Func_5aa7d0(int a0);
-    void Func_5aa200(int a0);
-    bool Func_5aa230(int a0);                                                                                          // 0x5aa230
-    int Func_5aa280();                                                                                                 // 0x5aa280
-    bool Func_5aa340(int id, int* outEntry, int* outObj);                                                              // 0x5aa340
-    bool Func_5aa430(int kind, float x, float y, float z, float radius, char** outEntry, int* outObj, float* outDist); // 0x5aa430
-    void Func_5a9860(int p1, int p2, int mode, int p4, int p5, int p6);                                                // 0x5a9860
-    void Func_5ad2b0(int a0, int a1, int a2, int a3);                                                                  // 0x5ad2b0
-    char pad_0[0xf];
-    char field_f;    // +0xf
-    int field_10[1]; // +0x10
-    char pad_14[0x64];
-    int field_78[1]; // +0x78
-};
-
-// 0x5aa200
-void CUnk_5a74b0::Func_5aa200(int a0) {
-    int i;
-    for (i = 0; i < 8; i++) {
-        if (!field_10[i]) {
-            field_10[i] = a0;
-            field_f++;
-            return;
-        }
-    }
-}
-
 // 0x5aa7c0
-int CUnk_56061a_3::Func_5aa7c0(int a0) { return field_38[a0]; }
+int CNode_5ae1b0::Func_5aa7c0(int i) { return ids[i]; }
 
 // 0x5aa7d0
-void CUnk_5a74b0::Func_5aa7d0(int a0) {
+void CNode_5ae1b0::Func_5aa7d0(int a0) {
     int i;
     for (i = 0; i < 16; i++) {
         if (!field_78[i]) {
@@ -62,16 +30,16 @@ void CUnk_5a74b0::Func_5aa7d0(int a0) {
 }
 
 // 0x5aa800
-int CUnk_56061a::Func_5aa800() { return field_8; }
+CEntity* CNode_5ae1b0::Func_5aa800() { return entity; }
 
 // 0x5adfc0
-void CUnk_56061a::Func_5adfc0(char a0) { field_4750 = a0; }
+void CInteriorMgr::Func_5adfc0(char v) { flag_4750 = v; }
 
 // 0x5adfd0
-void CUnk_56061a::Func_5adfd0(char a0) { field_4751 = a0; }
+void CInteriorMgr::Func_5adfd0(char v) { flag_4751 = v; }
 
 // 0x5adfe0
-void CUnk_56061a::Func_5adfe0(char a0) { field_4752 = a0; }
+void CInteriorMgr::Func_5adfe0(char v) { field_4752 = v; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -157,7 +125,7 @@ CNode_5ae1b0* CInteriorMgr::Func_5ae1b0(int id) {
 // 0x5ae1f0
 bool CInteriorMgr::Func_5ae1f0(int id) {
     for (CNode_5ae1b0* n = (CNode_5ae1b0*)m_list428c.head; n; n = n->next)
-        if ((*(signed char*)&n->pad_e[0]) == id)
+        if (n->pad_e == id)
             return true;
     return false;
 }
@@ -316,6 +284,19 @@ public:
 };
 
 #pragma auto_inline(off) // the original calls it, ours inlined it into 0x5aef60
+// kept below the auto_inline pragma: above it, the inlining changed the code of 0x5aef60
+// 0x5aa200
+void CNode_5ae1b0::Func_5aa200(CRec_5a7770* r) {
+    int i;
+    for (i = 0; i < 8; i++) {
+        if (!recs[i]) {
+            recs[i] = r;
+            field_f++;
+            return;
+        }
+    }
+}
+
 // 0x5aa1a0
 void CNode_5ae1b0::Func_5aa1a0(CEntity* p_param_2, int p_param_3) {
     unsigned int param_2 = (unsigned int)(intptr_t)p_param_2;
@@ -324,14 +305,14 @@ void CNode_5ae1b0::Func_5aa1a0(CEntity* p_param_2, int p_param_3) {
     unsigned int* puVar1;
     int iVar2;
 
-    (*(unsigned int*)&this->pad_e[2]) = 0;
-    (*(unsigned int*)&this->pad_e[6]) = 0;
-    (*(unsigned int*)&this->pad_e[10]) = 0;
-    (*(unsigned int*)&this->pad_e[14]) = 0;
-    (*(unsigned int*)&this->pad_e[18]) = 0;
-    (*(unsigned int*)&this->pad_e[22]) = 0;
-    (*(unsigned int*)&this->pad_e[26]) = 0;
-    (*(unsigned int*)&this->pad_e[30]) = 0;
+    recs[0] = 0;
+    recs[1] = 0;
+    recs[2] = 0;
+    recs[3] = 0;
+    recs[4] = 0;
+    recs[5] = 0;
+    recs[6] = 0;
+    recs[7] = 0;
     puVar1 = (unsigned int*)((char*)param_1 + 0x78);
     iVar2 = 0x10;
     do {
@@ -342,7 +323,7 @@ void CNode_5ae1b0::Func_5aa1a0(CEntity* p_param_2, int p_param_3) {
     } while (iVar2 != 0);
     (*(unsigned int*)&this->entity) = param_2;
     (*(unsigned char*)&this->id) = param_3;
-    (*(unsigned char*)&this->pad_e[1]) = 0;
+    this->field_f = 0;
     this->field_b8 = 0;
     (*(unsigned short*)&this->pad_34) = 0;
     this->field_ba = 0;
@@ -680,14 +661,14 @@ void CNode_5ae1b0::Func_5aadd0() {
     iVar3 = 0;
     (*(unsigned char*)&this->pad_34[1]) = (*(unsigned char*)&this->pad_34[0]);
     (*(unsigned char*)&this->pad_34[0]) = 0;
-    if ('\0' < this->pad_e[1]) {
+    if ('\0' < this->field_f) {
         piVar2 = (int*)(param_1 + 0x10);
         while (true) {
             uVar1 = ((CTypedBulkCall_5a8200*)(*piVar2))->Call();
             if ((char)uVar1 != '\0') break;
             iVar3 = iVar3 + 1;
             piVar2 = piVar2 + 1;
-            if (this->pad_e[1] <= iVar3) {
+            if (this->field_f <= iVar3) {
                 return;
             }
         }
@@ -2459,24 +2440,24 @@ void CBranchBulkCall_5b08a0::Call() {
 }
 
 // 0x5aa230
-bool CUnk_5a74b0::Func_5aa230(int a0) {
+bool CNode_5ae1b0::Func_5aa230(CRec_5a7770* a0) {
     int i;
-    int* p = field_10;
+    CRec_5a7770** p = recs;
     for (i = 0; i < 8; i++, p++) {
         if (*p == a0) {
-            field_10[i] = 0;
+            recs[i] = 0;
             field_f--;
             break;
         }
     }
-    for (i = 0, p = field_10; i < 8; i++, p++) {
+    for (i = 0, p = recs; i < 8; i++, p++) {
         if (*p) return false;
     }
     return true;
 }
 
 // 0x5aa280
-int CUnk_5a74b0::Func_5aa280() {
+CRec_5a7770* CNode_5ae1b0::Func_5aa280() {
     int sel = field_f;
     int r = rand() & 0xffff;
     float f = (float)((double)r * g_8a1cf8);
@@ -2484,8 +2465,8 @@ int CUnk_5a74b0::Func_5aa280() {
     int k = 0;
     int i;
     for (i = 0; i < 8; i++) {
-        if (field_10[i]) {
-            if (k == idx) return field_10[i];
+        if (recs[i]) {
+            if (k == idx) return recs[i];
             k++;
         }
     }
@@ -2496,7 +2477,7 @@ extern float g_8a4448; // 0x8a4448
 
 // 0x5aa430
 // Draft: nearest entry (kind filter, -1 = any) within radius over the objects in the slot array.
-bool CUnk_5a74b0::Func_5aa430(int kind, float x, float y, float z, float radius, char** outEntry, int* outObj, float* outDist) {
+bool CNode_5ae1b0::Func_5aa430(int kind, float x, float y, float z, float radius, char** outEntry, int* outObj, float* outDist) {
     float pos[3] = {x, y, z};
     float radiusSq = radius * radius;
     float best = g_8a4448;
@@ -3313,7 +3294,7 @@ void __fastcall Func_5a9040(int param_1) {
 }
 
 // 0x5a9860
-void CUnk_5a74b0::Func_5a9860(int p1, int p2, int mode, int p4, int p5, int p6) {
+void CNode_5ae1b0::Func_5a9860(int p1, int p2, int mode, int p4, int p5, int p6) {
     int param_1 = (intptr_t)this;
     float fA = (float)p4;
     float fB = (float)p5;
@@ -3322,7 +3303,7 @@ void CUnk_5a74b0::Func_5a9860(int p1, int p2, int mode, int p4, int p5, int p6) 
     } else if (mode == 1 || mode == 3) {
         fB = (float)(fB + gTypedDraft_8a1dd0);
     }
-    unsigned int r = ((CTypedBulkCall_5a6670*)gFurnitureMgr_c384f8)->Call(p1, p2, (unsigned int)-1, *(unsigned char*)((*(int*)&this->pad_14[0]) + 0x1f));
+    unsigned int r = ((CTypedBulkCall_5a6670*)gFurnitureMgr_c384f8)->Call(p1, p2, (unsigned int)-1, *((unsigned char*)recs[1] + 0x1f));
     float scale = (float)(p6 * g_8a30e8);
     float arg1 = (float)(gTypedDraft_8a1dd0 + fA);
     float arg2 = (float)(fB + gTypedDraft_8a1dd0);
@@ -3330,7 +3311,7 @@ void CUnk_5a74b0::Func_5a9860(int p1, int p2, int mode, int p4, int p5, int p6) 
 }
 
 // 0x5aa340
-bool CUnk_5a74b0::Func_5aa340(int id, int* outEntry, int* outObj) {
+bool CNode_5ae1b0::Func_5aa340(int id, int* outEntry, int* outObj) {
     int entries[64];
     int owners[64];
     int n = 0;
@@ -3428,7 +3409,7 @@ void CNode_5ae1b0::Func_5aae60() {
     this->numIds = 0;
     ((CPathsCall_5aae60*)gPaths_9e6a90)->Func_451c30(this->pad_c);
     if (this->field_ba != 0) {
-        char cVar1 = this->pad_e[0];
+        char cVar1 = this->pad_e;
         int iVar4;
         if (cVar1 == 0) {
             iVar4 = GetAnimBlockIndex("int_house");
@@ -3445,7 +3426,7 @@ void CNode_5ae1b0::Func_5aae60() {
 #pragma auto_inline(on)
 
 // 0x5ad2b0
-void CUnk_5a74b0::Func_5ad2b0(int a0, int a1, int a2, int a3) {
+void CNode_5ae1b0::Func_5ad2b0(int a0, int a1, int a2, int a3) {
     float fB = (float)a1;
     int i = a0 & 3;
     float fC = (float)a2;
@@ -3454,7 +3435,7 @@ void CUnk_5a74b0::Func_5ad2b0(int a0, int a1, int a2, int a3) {
     } else if (a0 == 1 || a0 == 3) {
         fC = (float)(gTypedDraft_8a1dd0 + fC);
     }
-    unsigned int r = ((CTypedBulkCall_5a6670*)gFurnitureMgr_c384f8)->Call(2, 8, (unsigned int)-1, *(unsigned char*)((*(int*)&this->pad_14[0]) + 0x1f));
+    unsigned int r = ((CTypedBulkCall_5a6670*)gFurnitureMgr_c384f8)->Call(2, 8, (unsigned int)-1, *((unsigned char*)recs[1] + 0x1f));
     float scale = (float)(i * g_8a30e8);
     float arg1 = (float)(gTypedDraft_8a1dd0 + fB);
     float arg2 = (float)(fC + gTypedDraft_8a1dd0);
@@ -3530,7 +3511,7 @@ void __fastcall Func_5ad620(int p) {
     if (iVar4b != 1) ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a6c70(1, 2, 0, 0);
     if (iVar4b != 3) ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a6c70(3, 2, 0, 0);
     r = ((CRec_5a7770*)(intptr_t)p)->Func_5a8890(2, 6, -1, 0, 1, -1, -1, 0, &local_8, 0, &local_28, &local_24, 0, 0);
-    if (r != 0) ((CUnk_5a74b0*)p)->Func_5ad2b0(local_8, local_28, local_24, 0);
+    if (r != 0) ((CNode_5ae1b0*)p)->Func_5ad2b0(local_8, local_28, local_24, 0);
     ((CRec_5a7770*)(intptr_t)p)->Func_5a8890(2, 5, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
     ((CRec_5a7770*)(intptr_t)p)->Func_5a8890(8, 0, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
     ((CRec_5a7770*)(intptr_t)p)->Func_5a8890(8, 0, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
@@ -3806,7 +3787,7 @@ void Func_5a9920(int p); // 0x5a9920
 void CRec_5a7770::Func_5a93b0(CPoint_5ae9d0* p) {
     ((Interior_c*)this)->Func_5a6970((intptr_t)p);
     Func_5a9040((intptr_t)this);
-    int mgr = ((CUnk_56061a*)this->m_node)->Func_5aa800();
+    intptr_t mgr = (intptr_t)this->m_node->Func_5aa800();
     if (*(int*)(mgr + 0x14) == 0) {
         EnsureMatrix_5a74b0((intptr_t)mgr);
     }
@@ -3984,12 +3965,12 @@ void Func_5a9920(int param_1) {
         if (roll > 0x31) {
             if (roll > 0x4a) goto LAB_5a9cfc;
             if (v->Func_5a8890(2, 6, -1, 0, 1, -1, -1, 0, &local_8, 0, &local_14, &local_10, 0, 0) != 0)
-                ((CUnk_5a74b0*)param_1)->Func_5a9860(2, 8, local_8, local_14, local_10, local_8);
+                ((CNode_5ae1b0*)param_1)->Func_5a9860(2, 8, local_8, local_14, local_10, local_8);
         }
         if (v->Func_5a8890(2, 6, -1, 0, 1, -1, -1, 0, &local_8, 0, &local_14, &local_10, 0, 0) == 0) goto LAB_5a9cfc;
         uVar14 = 3;
     }
-    ((CUnk_5a74b0*)param_1)->Func_5a9860(2, uVar14, local_8, local_14, local_10, local_8);
+    ((CNode_5ae1b0*)param_1)->Func_5a9860(2, uVar14, local_8, local_14, local_10, local_8);
 LAB_5a9cfc:
     {
         unsigned char bVar1 = cfg[0x1f];

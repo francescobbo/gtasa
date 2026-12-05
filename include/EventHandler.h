@@ -9,5 +9,9 @@ public:
     void Func_612ef0(CEvent* e); // 0x612ef0  (from CEventGroup.cpp)
     void Flush_4cd400();         // 0x4cd400  (from unit_61bb76.cpp)
     void HandleEvents();         // 0x4cdf00  (from unit_61bb76.cpp)
-    void Construct(void* ped);   // 0x4cde70  (from unit_622500.cpp)
+    void Construct(void* ped);   // 0x4cde70  (from unit_622500.cpp; zeroes the block below)
+    void* ped;                   // +0x0: the ped (stored by Construct)
+    int field_4[6];              // +0x4: zeroed by Construct; the event pointers of CEventHandlerHistory_4cd (+0x8..+0x10) are in here
+    short field_1c;              // +0x1c: zeroed by Construct
+    int field_20[5];             // +0x20: zeroed by Construct
 };

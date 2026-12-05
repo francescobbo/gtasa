@@ -28,8 +28,8 @@ CTaskSimpleLand::~CTaskSimpleLand() {
 bool CTaskSimpleLand::MakeAbortable(void* ped, int priority, void* event) {
     if (priority == 2) {
         if (field_8) {
-            field_8->field_1c = -1000.0f;
-            field_8->field_2e |= 4;
+            field_8->blendDelta = -1000.0f;
+            field_8->flags |= 4;
             field_8->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_8->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             field_8 = 0;

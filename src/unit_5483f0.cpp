@@ -21,6 +21,7 @@
 #include "Unk_548b80.h"
 #include "Unk_unit_5483f0.h"
 #include "Cam.h"
+#include "PtrVec.h"
 // Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
 #include <math.h>
 #include <string.h>
@@ -34,242 +35,15 @@
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
+#include "DamageMgr.h"
 extern const float g_flt_8a32dc; // 0x8a32dc
-
-class CUnk_5483f0_t6061d0 { // placeholder: layout of CUnk_605a20 (copy of 0x6061d0)
-public:
-    CUnk_5483f0_t6061d0* Func_54c280(int a0, int a1);
-    CUnk_5483f0_t6061d0* Func_54c330(int a0, int a1);
-    int field_0; // +0x0
-    int field_4; // +0x4
-};
-
-class CUnk_5483f0_t6074d0 { // placeholder: layout of CUnk_606350 (copy of 0x6074d0)
-public:
-    bool Func_54c340(CUnk_5483f0_t6074d0* p0);
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    int field_8;  // +0x8
-    int field_c;  // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
-    char pad_1c[0x4];
-    int field_20; // +0x20
-    int field_24; // +0x24
-    int field_28; // +0x28
-    char pad_2c[0x4];
-    int field_30; // +0x30
-    int field_34; // +0x34
-    int field_38; // +0x38
-    char pad_3c[0x4];
-    int field_40; // +0x40
-    int field_44; // +0x44
-    int field_48; // +0x48
-    char pad_4c[0x4];
-    int field_50; // +0x50
-    int field_54; // +0x54
-    int field_58; // +0x58
-    char pad_5c[0x4];
-    int field_60; // +0x60
-    int field_64; // +0x64
-    int field_68; // +0x68
-    char pad_6c[0x4];
-    int field_70; // +0x70
-    int field_74; // +0x74
-    int field_78; // +0x78
-    char pad_7c[0x4];
-    int field_80; // +0x80
-    int field_84; // +0x84
-    int field_88; // +0x88
-    char pad_8c[0x4];
-    int field_90; // +0x90
-    int field_94; // +0x94
-    int field_98; // +0x98
-};
-
-class CUnk_5483f0_t608370 { // placeholder: layout of CUnk_606350 (copy of 0x608370)
-public:
-    CUnk_5483f0_t608370* Func_54c690(CUnk_5483f0_t608370* p0);
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    int field_8;  // +0x8
-    int field_c;  // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
-    char pad_1c[0x4];
-    int field_20; // +0x20
-    int field_24; // +0x24
-    int field_28; // +0x28
-    char pad_2c[0x4];
-    int field_30; // +0x30
-    int field_34; // +0x34
-    int field_38; // +0x38
-    char pad_3c[0x4];
-    int field_40; // +0x40
-    int field_44; // +0x44
-    int field_48; // +0x48
-    char pad_4c[0x4];
-    int field_50; // +0x50
-    int field_54; // +0x54
-    int field_58; // +0x58
-    char pad_5c[0x4];
-    int field_60; // +0x60
-    int field_64; // +0x64
-    int field_68; // +0x68
-    char pad_6c[0x4];
-    int field_70; // +0x70
-    int field_74; // +0x74
-    int field_78; // +0x78
-    char pad_7c[0x4];
-    int field_80; // +0x80
-    int field_84; // +0x84
-    int field_88; // +0x88
-    char pad_8c[0x4];
-    int field_90; // +0x90
-    int field_94; // +0x94
-    int field_98; // +0x98
-};
-
-class CUnk_5483f0_t608380 { // placeholder: layout of CUnk_606350 (copy of 0x608380)
-public:
-    CUnk_5483f0_t608380* Func_54c6a0(CUnk_5483f0_t608380* p0);
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    int field_8;  // +0x8
-    int field_c;  // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
-    char pad_1c[0x4];
-    int field_20; // +0x20
-    int field_24; // +0x24
-    int field_28; // +0x28
-    char pad_2c[0x4];
-    int field_30; // +0x30
-    int field_34; // +0x34
-    int field_38; // +0x38
-    char pad_3c[0x4];
-    int field_40; // +0x40
-    int field_44; // +0x44
-    int field_48; // +0x48
-    char pad_4c[0x4];
-    int field_50; // +0x50
-    int field_54; // +0x54
-    int field_58; // +0x58
-    char pad_5c[0x4];
-    int field_60; // +0x60
-    int field_64; // +0x64
-    int field_68; // +0x68
-    char pad_6c[0x4];
-    int field_70; // +0x70
-    int field_74; // +0x74
-    int field_78; // +0x78
-    char pad_7c[0x4];
-    int field_80; // +0x80
-    int field_84; // +0x84
-    int field_88; // +0x88
-    char pad_8c[0x4];
-    int field_90; // +0x90
-    int field_94; // +0x94
-    int field_98; // +0x98
-};
-
-class CUnk_5483f0_t608470 { // placeholder: layout of CUnk_606350 (copy of 0x608470)
-public:
-    bool Func_54c6d0(CUnk_5483f0_t608470* p0);
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    int field_8;  // +0x8
-    int field_c;  // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
-    char pad_1c[0x4];
-    int field_20; // +0x20
-    int field_24; // +0x24
-    int field_28; // +0x28
-    char pad_2c[0x4];
-    int field_30; // +0x30
-    int field_34; // +0x34
-    int field_38; // +0x38
-    char pad_3c[0x4];
-    int field_40; // +0x40
-    int field_44; // +0x44
-    int field_48; // +0x48
-    char pad_4c[0x4];
-    int field_50; // +0x50
-    int field_54; // +0x54
-    int field_58; // +0x58
-    char pad_5c[0x4];
-    int field_60; // +0x60
-    int field_64; // +0x64
-    int field_68; // +0x68
-    char pad_6c[0x4];
-    int field_70; // +0x70
-    int field_74; // +0x74
-    int field_78; // +0x78
-    char pad_7c[0x4];
-    int field_80; // +0x80
-    int field_84; // +0x84
-    int field_88; // +0x88
-    char pad_8c[0x4];
-    int field_90; // +0x90
-    int field_94; // +0x94
-    int field_98; // +0x98
-};
-
-class CUnk_5483f0_t608510 { // placeholder: layout of CUnk_606350 (copy of 0x608510)
-public:
-    CUnk_5483f0_t608510* Func_54c6b0(CUnk_5483f0_t608510* p0, int a1);
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    int field_8;  // +0x8
-    int field_c;  // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
-    char pad_1c[0x4];
-    int field_20; // +0x20
-    int field_24; // +0x24
-    int field_28; // +0x28
-    char pad_2c[0x4];
-    int field_30; // +0x30
-    int field_34; // +0x34
-    int field_38; // +0x38
-    char pad_3c[0x4];
-    int field_40; // +0x40
-    int field_44; // +0x44
-    int field_48; // +0x48
-    char pad_4c[0x4];
-    int field_50; // +0x50
-    int field_54; // +0x54
-    int field_58; // +0x58
-    char pad_5c[0x4];
-    int field_60; // +0x60
-    int field_64; // +0x64
-    int field_68; // +0x68
-    char pad_6c[0x4];
-    int field_70; // +0x70
-    int field_74; // +0x74
-    int field_78; // +0x78
-    char pad_7c[0x4];
-    int field_80; // +0x80
-    int field_84; // +0x84
-    int field_88; // +0x88
-    char pad_8c[0x4];
-    int field_90; // +0x90
-    int field_94; // +0x94
-    int field_98; // +0x98
-};
 
 // 0x548a80
 float Func_548a80(float f) { return (float)ceil(f); }
 
 // 0x54c280
-CUnk_5483f0_t6061d0* CUnk_5483f0_t6061d0::Func_54c280(int a0, int a1) {
-    field_0 = a0;
+CPtrIter* CPtrIter::Func_54c280(char* a0, int a1) {
+    ptr = a0;
     return this;
 }
 
@@ -281,13 +55,13 @@ int Func_54c2b0(int* p0, int* p1, int a2) {
 }
 
 // 0x54c330
-CUnk_5483f0_t6061d0* CUnk_5483f0_t6061d0::Func_54c330(int a0, int a1) {
-    field_0 = a0;
+CPtrIter* CPtrIter::Func_54c330(char* a0, int a1) {
+    ptr = a0;
     return this;
 }
 
 // 0x54c340
-bool CUnk_5483f0_t6074d0::Func_54c340(CUnk_5483f0_t6074d0* p0) { return field_0 == p0->field_0; }
+bool CPtrIter::Func_54c340(CPtrIter* p0) { return ptr == p0->ptr; }
 
 // 0x54c360
 int Func_54c360(int* p0, int* p1, int a2) {
@@ -297,25 +71,25 @@ int Func_54c360(int* p0, int* p1, int a2) {
 }
 
 // 0x54c690
-CUnk_5483f0_t608370* CUnk_5483f0_t608370::Func_54c690(CUnk_5483f0_t608370* p0) {
-    p0->field_0 = field_0;
+CPtrIter* CPtrVec::Func_54c690(CPtrIter* p0) {
+    p0->ptr = (char*)first;
     return p0;
 }
 
 // 0x54c6a0
-CUnk_5483f0_t608380* CUnk_5483f0_t608380::Func_54c6a0(CUnk_5483f0_t608380* p0) {
-    p0->field_0 = field_4;
+CPtrIter* CPtrVec::Func_54c6a0(CPtrIter* p0) {
+    p0->ptr = (char*)last;
     return p0;
 }
 
 // 0x54c6b0
-CUnk_5483f0_t608510* CUnk_5483f0_t608510::Func_54c6b0(CUnk_5483f0_t608510* p0, int a1) {
-    p0->field_0 = a1;
+CPtrIter* CPtrIter::Func_54c6b0(CPtrIter* p0, char* a1) {
+    p0->ptr = a1;
     return p0;
 }
 
 // 0x54c6d0
-bool CUnk_5483f0_t608470::Func_54c6d0(CUnk_5483f0_t608470* p0) { return field_0 != p0->field_0; }
+bool CPtrIter::Func_54c6d0(CPtrIter* p0) { return ptr != p0->ptr; }
 
 // 0x54fbe0 clears one of these (0x270 bytes, a hole at +0x23c it doesn't touch); three globals.
 class CClass_c00050 {
@@ -645,12 +419,12 @@ int FileError(FILE* stream) { return ferror(stream); }
 float Func_548aa0(float f) { return (float)ceil(f); }
 
 // 0x548b60
-CUnk_549a70::~CUnk_549a70() {}
+CFire::~CFire() {}
 
 // 0x548b80
 void CFireMgr::Init() {
     for (int i = 0; i < 60; i++) {
-        CUnk_549a70* r = &records[i];
+        CFire* r = &records[i];
         r->pos.x = 0.0f;
         r->pos.y = 0.0f;
         r->pos.z = 0.0f;
@@ -658,11 +432,12 @@ void CFireMgr::Init() {
         r->field_10 = 0;
         r->field_14 = 0;
         r->field_24 = 0;
-        r->field_20 = 0x3c64;
+        r->field_20 = 0x64; // two byte stores: the compiler merges them into the original's single imm16 store
+        r->field_21 = 0x3c;
         r->field_2 = 1;
-        r->flags = (r->flags & 0xfc) | 0x14;
+        r->field_0 = (r->field_0 & 0xfc) | 0x14;
         r->field_1c = 1.0f;
-        r->flags &= 0xf7;
+        r->field_0 &= 0xf7;
     }
     field_960 = 999999;
 }
@@ -672,16 +447,16 @@ extern unsigned char g_bfee48_549[]; // 0xbfee48: 32 x 32 bytes
 // steps down one cell (by the frame counter) of the 32 x 32 byte map: 4 -> 0, 5 / 6 -> 4 / 5
 // the active record nearest pos in 2d, without flag 8 / flag 2 as asked, not on a ped (+0x10 type 3)
 // 0x548eb0
-CUnk_549a70* CFireMgr::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
+CFire* CFireMgr::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
     float best = 3.402823466e+38f;
-    CUnk_549a70* r = 0;
+    CFire* r = 0;
     for (int i = 0; i < 60; i++) {
-        CUnk_549a70* f = &records[i];
-        if (!(f->flags & 1))
+        CFire* f = &records[i];
+        if (!(f->field_0 & 1))
             continue;
-        if (skip2 && (f->flags & 2))
+        if (skip2 && (f->field_0 & 2))
             continue;
-        if (skip8 && (f->flags & 8))
+        if (skip8 && (f->field_0 & 8))
             continue;
         char* e = (char*)f->field_10;
         if (e && (e[0x36] & 7) == 3)
@@ -703,12 +478,12 @@ struct CFx_549 {
 struct CRefList_549 {
     void RemoveReference(void* slot); // 0x568cf0 (unlinks slot from the list)
 };
-// 0x549220 target: ?Func_549220@CUnk_549a70@@QAEXXZ
-__declspec(noinline) void CUnk_549a70::Func_549220() {
-    if (!(flags & 1))
+// 0x549220 target: ?Func_549220@CFire@@QAEXXZ
+__declspec(noinline) void CFire::Func_549220() {
+    if (!(field_0 & 1))
         return;
     field_18 = 0;
-    flags = flags & 0xf6 | 0x10;
+    field_0 = field_0 & 0xf6 | 0x10;
     if (field_24) {
         ((CFx_549*)field_24)->Kill();
         field_24 = 0;
@@ -729,10 +504,10 @@ __declspec(noinline) void CUnk_549a70::Func_549220() {
 // 0x548e90
 int CFireMgr::CountActiveUnmarkedFires() {
     int count = 0;
-    CUnk_549a70* fire = records;
+    CFire* fire = records;
     int remaining = 60;
     do {
-        if ((fire->flags & 1) && !(fire->flags & 2))
+        if ((fire->field_0 & 1) && !(fire->field_0 & 2))
             ++count;
         ++fire;
     } while (--remaining);
@@ -741,13 +516,13 @@ int CFireMgr::CountActiveUnmarkedFires() {
 
 // 0x549280
 void CFireMgr::Func_549280(float x, float y, float z, float r) {
-    CUnk_549a70* f = records;
+    CFire* f = records;
     int n = 60;
     do {
-        if (f->flags & 1) {
+        if (f->field_0 & 1) {
             float d = (y - f->pos.y) * (y - f->pos.y) + (x - f->pos.x) * (x - f->pos.x) + (z - f->pos.z) * (z - f->pos.z);
             if (d < r * r) {
-                f->flags &= 0xfd;
+                f->field_0 &= 0xfd;
                 f->Func_549220();
             }
         }
@@ -757,9 +532,9 @@ void CFireMgr::Func_549280(float x, float y, float z, float r) {
 
 // 0x549540
 void CFireMgr::ClearMarkedFire(short slot) {
-    CUnk_549a70* fire = &records[slot];
-    if (fire->flags & 2) {
-        fire->flags &= 0xfd;
+    CFire* fire = &records[slot];
+    if (fire->field_0 & 2) {
+        fire->field_0 &= 0xfd;
         fire->Func_549220();
     }
 }
@@ -768,16 +543,16 @@ void CFireMgr::ClearMarkedFire(short slot) {
 // 0x5495e0
 void CFireMgr::Func_5495e0() {
     for (int i = 0; i < 0x3c; i++)
-        records[i].flags &= 0xfd;
+        records[i].field_0 &= 0xfd;
 }
 
 // 0x5495f0
-CUnk_549a70* CFireMgr::SetFireFlagBit2(short slot, unsigned char enabled) {
+CFire* CFireMgr::SetFireFlagBit2(short slot, unsigned char enabled) {
     if (enabled) {
-        records[slot].flags |= 4;
+        records[slot].field_0 |= 4;
         return &records[slot];
     }
-    records[slot].flags &= 0xfb;
+    records[slot].field_0 &= 0xfb;
     return &records[slot];
 }
 
@@ -795,23 +570,26 @@ __declspec(noinline) void Func_549960() {
 }
 
 // 0x549a70
-CUnk_549a70::CUnk_549a70() {
+CFire::CFire() {
     CVector zero;
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    pos = zero;
-    field_2 = 1;
-    field_1c = 1.0f;
-    field_18 = 0;
-    field_10 = 0;
-    field_14 = 0;
-    flags = (flags & 0xf4) | 0x14;
-    field_24 = 0;
-    field_20 = 0x3c64;
+    this->field_2 = 1;
+    this->pos = zero;
+    this->field_1c = 1.0f;
+    unsigned char f = this->field_0 & 0xf4 | 0x14;
+    int z = 0;
+    this->field_18 = z;
+    this->field_10 = (CEntity*)(intptr_t)z;
+    this->field_14 = (CEntity*)(intptr_t)z;
+    this->field_0 = f;
+    this->field_24 = z;
+    this->field_20 = 0x64; // two byte stores: the compiler merges them into the original's single imm16 store
+    this->field_21 = 0x3c;
 }
 
-// ---- one record's frame (0x54a290). Record (0x28): flags +0 (1 active, 2 script, 8, 0x10), position
+// ---- one record's frame (0x54a290). Record (0x28): field_0 +0 (1 active, 2 script, 8, 0x10), position
 // +4, entity on fire +0x10 (a reference), creator +0x14, end time +0x18, strength +0x1c (grows
 // towards 3), generations +0x20 (signed byte), visibility radius +0x21, fx system +0x24
 extern float gTimeStep;        // 0xc0fd50
@@ -852,7 +630,7 @@ struct CFireMgrF_54a {
 extern CFireMgrF_54a gFireMgr_54a2;                                                                                      // 0xbff250
 void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
 static CVector* EntityPos_54a2(char* e) { return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4); }
-static void SetOnFireFromPlayerNear_54a2(CUnk_549a70* f) {
+static void SetOnFireFromPlayerNear_54a2(CFire* f) {
     ((CPed*)FindPlayerPed_54a2(-1))->Func_626c80();
     gFireMgr_54a2.StartFire(FindPlayerPed_54a2(-1), (void*)f->field_14, 0.8f, 1, 7000, 100);
 }
@@ -860,7 +638,7 @@ static void SetOnFireFromPlayerNear_54a2(CUnk_549a70* f) {
 // near it, now and then starts new fires around it or merges with a weak one, keeps its fx
 // timed; goes out when its time is up and it is out of sight (script fires keep burning)
 // 0x54a290
-void CUnk_549a70::Func_54a290() {
+void CFire::Func_54a290() {
     unsigned char* b = (unsigned char*)this;
     float old = field_1c;
     float nw = gTimeStep * 0.0020000000949949026 + field_1c > 3.0 ? 3.0 : gTimeStep * 0.0020000000949949026 + field_1c;
@@ -872,7 +650,7 @@ void CUnk_549a70::Func_54a290() {
         pos = *EntityPos_54a2(((char*)e));
         unsigned char type = ((char*)e)[0x36] & 7;
         if (type == 3) {
-            if ((*(CUnk_549a70**)&e->field_730) != this) {
+            if ((*(CFire**)&e->field_730) != this) {
                 Func_549220();
                 return;
             }
@@ -886,11 +664,11 @@ void CUnk_549a70::Func_54a290() {
             } else if (!((CPed*)((char*)e))->IsPlayer() && !((CPed*)((char*)e))->IsAlive())
                 e->m_physicalFlags |= 0x20000000;
         } else if (type == 2) {
-            if ((*(CUnk_549a70**)&e->field_488[2]) != this) {
+            if ((*(CFire**)&e->field_488[2]) != this) {
                 Func_549220();
                 return;
             }
-            if (!(flags & 2)) {
+            if (!(field_0 & 2)) {
                 CVector z = {0.0f, 0.0f, 0.0f};
                 ((CVehF_54a*)((char*)e))->InflictDamage((void*)field_14, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
             }
@@ -956,7 +734,7 @@ void CUnk_549a70::Func_54a290() {
     if ((signed char)b[0x20] > 0 && !(rand() & 0x7f)) {
         int n = 0;
         for (int i = 0; i < 60; i++)
-            if (g_bff250.records[i].flags & 1)
+            if (g_bff250.records[i].field_0 & 1)
                 n++;
         if (n < 25) {
             float r1 = (float)(rand() / 32767.0);
@@ -965,13 +743,13 @@ void CUnk_549a70::Func_54a290() {
             d.Normalise();
             float dist = (float)((float)(rand() / 32767.0) + 2.0);
             CVector p = {pos.x + d.x * dist, pos.y + d.y * dist, (float)(pos.z + dist * d.z + 2.0)};
-            StartFireAt(p, (unsigned char)(b[0x20] - 1), 0, flags >> 1 & 1, 10.0f);
+            StartFireAt(p, (unsigned char)(b[0x20] - 1), 0, field_0 >> 1 & 1, 10.0f);
         }
     }
     if (field_1c <= 2.0f && b[0x20] && !(rand() & 0xf)) {
         float u = (float)((unsigned short)rand() * 3.0517578125e-05);
-        CUnk_549a70* o = &g_bff250.records[(int)(u * 60.0)];
-        if (o != this && (o->flags & 1) && !(o->flags & 2) && o->field_1c <= 1.0f) {
+        CFire* o = &g_bff250.records[(int)(u * 60.0)];
+        if (o != this && (o->field_0 & 1) && !(o->field_0 & 2) && o->field_1c <= 1.0f) {
             CVector d = {pos.x - o->pos.x, pos.y - o->pos.y, pos.z - o->pos.z};
             if (d.Magnitude() < 3.5) {
                 CVector a = {(float)(o->pos.x * 0.30000001192092896), (float)(o->pos.y * 0.30000001192092896), (float)(0.30000001192092896 * o->pos.z)};
@@ -1003,9 +781,9 @@ void CUnk_549a70::Func_54a290() {
         float* c = gCamMatrix_54a2 ? gCamMatrix_54a2 + 12 : gCamPos_54a2;
         float dx = c[0] - pos.x, dy = c[1] - pos.y;
         float dist = sqrtf(dx * dx + dy * dy);
-        light = (float)b[0x21] > dist || (flags & 2);
+        light = (float)b[0x21] > dist || (field_0 & 2);
     } else
-        light = (flags & 2) != 0;
+        light = (field_0 & 2) != 0;
     if (!light) {
         if (1.0f < field_1c) {
             field_1c = (float)(field_1c - 1.0);
@@ -1060,7 +838,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
     if (g_abaa48 == 1)
         return;
     for (int i = 0; i < 60; i++)
-        if (records[i].flags & 1)
+        if (records[i].field_0 & 1)
             records[i].Func_54a290();
     if (IsPlayerInSpecialArea() && gTimeNow_54a / 500 != gPrevTimeInMs / 500) {
         bool found;
@@ -1108,12 +886,12 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
     }
     char used[60];
     int remaining = 0;
-    CUnk_549a70* r = records;
+    CFire* r = records;
     memset(used, 0, 60);
     {
         int k = 60;
         do {
-            if (r->flags & 1)
+            if (r->field_0 & 1)
                 remaining++;
             r++;
         } while (--k);
@@ -1124,27 +902,27 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
         float best = -1.0f;
         int bi = -1;
         for (int i = 0; i < 60; i += 6) {
-            if (!used[i] && (records[i].flags & 1) && records[i].field_1c > best) {
+            if (!used[i] && (records[i].field_0 & 1) && records[i].field_1c > best) {
                 best = records[i].field_1c;
                 bi = i;
             }
-            if (!used[i + 1] && (records[i + 1].flags & 1) && records[i + 1].field_1c > best) {
+            if (!used[i + 1] && (records[i + 1].field_0 & 1) && records[i + 1].field_1c > best) {
                 best = records[i + 1].field_1c;
                 bi = i + 1;
             }
-            if (!used[i + 2] && (records[i + 2].flags & 1) && records[i + 2].field_1c > best) {
+            if (!used[i + 2] && (records[i + 2].field_0 & 1) && records[i + 2].field_1c > best) {
                 best = records[i + 2].field_1c;
                 bi = i + 2;
             }
-            if (!used[i + 3] && (records[i + 3].flags & 1) && records[i + 3].field_1c > best) {
+            if (!used[i + 3] && (records[i + 3].field_0 & 1) && records[i + 3].field_1c > best) {
                 bi = i + 3;
                 best = records[i + 3].field_1c;
             }
-            if (!used[i + 4] && (records[i + 4].flags & 1) && records[i + 4].field_1c > best) {
+            if (!used[i + 4] && (records[i + 4].field_0 & 1) && records[i + 4].field_1c > best) {
                 bi = i + 4;
                 best = records[i + 4].field_1c;
             }
-            if (!used[i + 5] && (records[i + 5].flags & 1) && records[i + 5].field_1c > best) {
+            if (!used[i + 5] && (records[i + 5].field_0 & 1) && records[i + 5].field_1c > best) {
                 bi = i + 5;
                 best = records[i + 5].field_1c;
             }
@@ -1152,7 +930,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
         float sum = 0.0f;
         int cnt = 0;
         for (int i = 0; i < 60; i++) {
-            if (!used[i] && (records[i].flags & 1)) {
+            if (!used[i] && (records[i].field_0 & 1)) {
                 CVector* bp = &records[bi].pos;
                 CVector diff; // z not set (only x, y are used)
                 diff.x = records[i].pos.x - bp->x;
@@ -1170,7 +948,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
         if (sum > 4.0f && cnt != 0) {
             float size = 7.0 < sum - 6.0 + 3.0 ? 7.0 : sum - 6.0 + 3.0;
             float f = (float)(rand() / 32767.0);
-            CUnk_549a70* rec = &records[bi];
+            CFire* rec = &records[bi];
             CVector sp = rec->pos;
             f = (float)(f * 0.3999999761581421 + 0.6000000238418579);
             sp.z = (float)(sp.z + 5.0);
@@ -3996,13 +3774,13 @@ void CFire::Func_548b00() {
     unsigned char* param_1 = (unsigned char*)this;
     CVector_54b zero = {0.0f, 0.0f, 0.0f};
     this->field_2 = 1;
-    (*(CVector_54b*)&this->field_4) = zero;
+    (*(CVector_54b*)&this->pos) = zero;
     this->field_1c = 1.0f;
-    unsigned char flags = *param_1 & 0xf4 | 0x14;
+    unsigned char flags = *param_1 & 0xf4 | 0x14; // the ctor's flags store (+0x0)
     int z = 0;
     this->field_18 = z;
-    (*(int*)&this->field_10) = z;
-    (*(int*)&this->field_14) = z;
+    this->field_10 = (CEntity*)(intptr_t)z;
+    this->field_14 = (CEntity*)(intptr_t)z;
     *param_1 = flags;
     this->field_24 = z;
     // two byte stores: matches the original's single imm16 store
@@ -4857,9 +4635,9 @@ unsigned char* CDraft_5483f0::Draft_549c30(float x, float y, float z, float size
         if ((base[i * 0x28] & 3) == 0) {
             CFire* p = (CFire*)(base + i * 0x28);
             *(unsigned char*)p = (*(unsigned char*)p & 0xfd) | 0x15;
-            p->field_4 = x;
-            p->field_8 = y;
-            p->field_c = z;
+            p->pos.x = x;
+            p->pos.y = y;
+            p->pos.z = z;
             int now = gDraft_c0fd74;
             int rnd = BranchBulkCall_853e0c();
             float fTime = (float)time;
@@ -4903,7 +4681,7 @@ unsigned char* CDraft_5483f0::Draft_549da0(int entity, int creator, float size, 
     } else if (t == 2) {
         if (*(int*)(entity + 0x490) != 0)
             return 0;
-        if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CUnk_6f3e47*)(entity + 0x5a0))->Func_6f55c0() > 0xe0)
+        if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CDamageManager*)(entity + 0x5a0))->Func_6f55c0() > 0xe0)
             return 0;
         if (*(unsigned int*)(entity + 0x40) & 0x80000)
             return 0;
@@ -4937,10 +4715,10 @@ unsigned char* CDraft_5483f0::Draft_549da0(int entity, int creator, float size, 
     }
     float* pos = *(int*)(entity + 0x14) ? (float*)(*(int*)(entity + 0x14) + 0x30) : (float*)(entity + 4);
     p->field_1c = 1.0f;
-    p->field_4 = pos[0];
-    p->field_8 = pos[1];
+    p->pos.x = pos[0];
+    p->pos.y = pos[1];
     *(unsigned char*)p = (*(unsigned char*)p & 0xf5) | 0x11;
-    p->field_c = pos[2];
+    p->pos.z = pos[2];
     if (((*(unsigned char*)(entity + 0x36) & 7) == 3) && ((CPed*)entity)->IsPlayer()) {
         p->field_18 = gDraft_c0fd74 + 0x91d;
     } else if ((*(unsigned char*)(entity + 0x36) & 7) == 2) {
@@ -4973,26 +4751,26 @@ int CDraft_5483f0::Draft_549fb0(float* pos, int entity, int a3, int a4, char gen
             unsigned char* f = *(unsigned char**)(entity + 0x730);
             if (f != 0) {
                 *f &= 0xfd;
-                ((CUnk_549a70*)f)->Func_549220();
+                ((CFire*)f)->Func_549220();
             }
         } else if (t == 2) {
             unsigned char* f = *(unsigned char**)(entity + 0x490);
             if (f != 0) {
                 *f &= 0xfd;
-                ((CUnk_549a70*)f)->Func_549220();
+                ((CFire*)f)->Func_549220();
             }
-            if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CUnk_6f3e47*)(entity + 0x5a0))->Func_6f55c0() > 0xe0)
-                ((CUnk_6f53d0*)(entity + 0x5a0))->Func_6f55a0(0xd7);
+            if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CDamageManager*)(entity + 0x5a0))->Func_6f55c0() > 0xe0)
+                ((CDamageManager*)(entity + 0x5a0))->Func_6f55a0(0xd7);
         }
     }
     CFire* p = (CFire*)Draft_549b70(1);
     if (p == 0)
         return -1;
     *(unsigned char*)p |= 7;
-    p->field_4 = pos[0];
-    p->field_8 = pos[1];
+    p->pos.x = pos[0];
+    p->pos.y = pos[1];
     *(unsigned char*)p = (*(unsigned char*)p & 0xf7) | 0x10;
-    p->field_c = pos[2];
+    p->pos.z = pos[2];
     int g = (int)gen;
     if (gDraft_bffbb0 <= gen)
         g = gDraft_bffbb0;

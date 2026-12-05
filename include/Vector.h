@@ -4,6 +4,11 @@ class CMatrix;
 struct CVector {
     float x, y, z;
     CVector* Set_406ea0(float x, float y, float z); // 0x406ea0 (a ctor in the original: returns this; CVector stays an aggregate)
+    void Func_421c80(float x, float y, float z);    // 0x421c80 plain setter (out-of-line copy in the collision unit)
+    void Func_4681d0(float x, float y, float z);    // 0x4681d0 plain setter (out-of-line copy in the route unit)
+    void Func_41ab10(CVector* a, CVector* b);       // 0x41ab10 this = a + b (out-of-line copy of operator+)
+    void Func_41ab40(CVector* a, CVector* b);       // 0x41ab40 this = a - b (out-of-line copy of operator-)
+    void Func_758680(CVector* a, CVector* b);       // 0x758680 this = a x b (cross product)
     void Func_5b3160(CMatrix* m, CVector* v);       // 0x5b3160 m * v plus m's translation
     void Func_5b31c0(CMatrix* m, CVector* v);       // 0x5b31c0 m * v, rotation only
     void Normalise();                               // 0x5b3380 to unit length (1, 0, 0 when zero)
@@ -19,6 +24,7 @@ struct CVector {
     CVector& operator/=(float f);                                      // 0x410410
     CVector& operator*=(float f);                                      // 0x41ab70
     float MagnitudeSqr();                                              // 0x406f30
+    void Func_60d090(CVector* p0, float a1);                           // 0x60d090 this = p0 * a1 (out-of-line copy of operator*(CVector, float))
     float Magnitude();                                                 // 0x408600
     float MagnitudeSqrInline() const { return x * x + y * y + z * z; } // MagnitudeSqr (0x406f30) where the original inlines it
 };

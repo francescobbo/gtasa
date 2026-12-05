@@ -1,5 +1,6 @@
 #include "StaticObjects.h"
 #include "Weapon.h"
+#include "Pad.h"
 #include "EntryExit.h"
 #include "QuadTreeNode.h"
 #include "Camera.h"
@@ -199,7 +200,7 @@ void UpdateEntryExits_443960() {
 
 // Unit 0x4437ab-0x443e60 (split from unit_44ac20.cpp; end: low objmap boundary).
 // 0x443d40
-int CUnk_4437ab::Func_443d40() {
+int CPad::Func_443d40() {
     if (field_16 && !field_46) {
         return 1;
     }
@@ -213,16 +214,16 @@ void CPhysical::SetMoveSpeed(float x, float y, float z) {
 }
 
 // 0x443dc0
-void CUnk_4437ab::Func_443dc0(CUnk_4437ab* p0) {
-    field_0 = p0->field_0;
-    field_4 = p0->field_4;
-    field_8 = p0->field_8;
-    field_c = p0->field_c;
+void CWeapon::Func_443dc0(CWeapon* p0) {
+    type = p0->type;
+    state = p0->state;
+    inClip = p0->inClip;
+    total = p0->total;
     field_10 = p0->field_10;
 }
 
 // 0x443e00
-void CUnk_4437ab::Func_443e00(char a0) { field_14 = a0; }
+void CWeapon::Func_443e00(char a0) { field_14b = a0; }
 
 // 0x443e10
 int CUnk_4437ab_2::Func_443e10(int a0) { return field_0[a0]; }

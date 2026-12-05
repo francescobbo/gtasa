@@ -14,7 +14,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "Unk_4437ab.h"
+#include "EventGroup.h"
 #include "Unk_unit_458e20.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "Camera.h"
 #include "StaticObjects.h"
 
 // Unit 0x458e20-0x45f3e0 (split from unit_44ac20.cpp; start: low objmap boundary, after the path-node
@@ -2282,7 +2285,7 @@ void Func_45e6d0(int param_1) {
 
 // ---- Drafted unstarted functions (22) ----
 
-extern CUnk458_Camera gUnk458_Camera;           // 0xbfc448
+extern CCamera gCamera;                         // 0xbfc448
 extern int gUnk458_PlayerMoney;                 // 0xc10188
 extern unsigned short gUnk458_Model93ffe0;      // 0x93ffe0
 extern void* gUnk458_ShadowTex;                 // 0xcdb304
@@ -2308,27 +2311,21 @@ void Unk458_IncrementStat(unsigned short stat, float amount);                   
 float Unk458_GetStatValue(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
 void Unk458_ShowCollectableMsg(const char* key, int a, int b, int c);                                                                                                                                                                                                // 0x44aa80
 void Unk458_AddShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, bool temporary, float upDist); // 0x74b1d0
-// callee is a thiscall member (0x421df0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-struct CCameraSphere_458 {
-    char IsSphereVisibleM(struct CVector* c, float r, void* area); // 0x421df0 (the camera at 0xbfc448; ret 0xc)
-};
-extern CCameraSphere_458 gCameraSphere_458;                                                                                                                                    // 0xbfc448
-void Unk458_ResetAdrenaline();                                                                                                                                                 // 0x6271c0
-void Unk458_AddHealthStat(int delta);                                                                                                                                          // 0x573e70
-void* Unk458_TaskPoolNew(unsigned size);                                                                                                                                       // 0x639c00
-float Unk458_FindGroundZFor3DCoord(float x, float y, float z, char* found, void* entity);                                                                                      // 0x582a50
-char Unk458_GetIsLineOfSightClear(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool seeThrough, bool ignoreCamera);           // 0x583820
-int Unk458_TestSphereAgainstWorld(float x, float y, float z, float radius, void* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool doCamera); // 0x5831a0
-void Unk458_RestoreFrame(char* v, char* bytes, bool stop);                                                                                                                     // 0x45e0c0
-int Unk458_RwIm3DTransform(void* verts, unsigned numVerts, void* ltm, unsigned flags);                                                                                         // 0x823c60
-int Unk458_RwIm3DRenderIndexedPrimitive(int primType, short* indices, int numIndices);                                                                                         // 0x823d60
-int Unk458_RwIm3DEnd();                                                                                                                                                        // 0x823d30
-void Unk458_FindNearestRecordingPoint(int slot, float x, float y, float z);                                                                                                    // 0x45e900
-void Unk458_FreeRecordingData(void* ptr);                                                                                                                                      // 0x778680
-char Unk458_IsHeliModel(int model);                                                                                                                                            // 0x4cfb90
-char Unk458_IsBikeModel(int model);                                                                                                                                            // 0x4cfbd0
-void* Unk458_VehPoolNew(unsigned size);                                                                                                                                        // 0x71d270
-void Unk458_SetupRemoteVehicle(void* veh);                                                                                                                                     // 0x4314d0
+void Unk458_ResetAdrenaline();                                                                                                                                                                                                                                       // 0x6271c0
+void Unk458_AddHealthStat(int delta);                                                                                                                                                                                                                                // 0x573e70
+float Unk458_FindGroundZFor3DCoord(float x, float y, float z, char* found, void* entity);                                                                                                                                                                            // 0x582a50
+char Unk458_GetIsLineOfSightClear(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool seeThrough, bool ignoreCamera);                                                                                                 // 0x583820
+int Unk458_TestSphereAgainstWorld(float x, float y, float z, float radius, void* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool doCamera);                                                                                       // 0x5831a0
+void Unk458_RestoreFrame(char* v, char* bytes, bool stop);                                                                                                                                                                                                           // 0x45e0c0
+int Unk458_RwIm3DTransform(void* verts, unsigned numVerts, void* ltm, unsigned flags);                                                                                                                                                                               // 0x823c60
+int Unk458_RwIm3DRenderIndexedPrimitive(int primType, short* indices, int numIndices);                                                                                                                                                                               // 0x823d60
+int Unk458_RwIm3DEnd();                                                                                                                                                                                                                                              // 0x823d30
+void Unk458_FindNearestRecordingPoint(int slot, float x, float y, float z);                                                                                                                                                                                          // 0x45e900
+void Unk458_FreeRecordingData(void* ptr);                                                                                                                                                                                                                            // 0x778680
+char Unk458_IsHeliModel(int model);                                                                                                                                                                                                                                  // 0x4cfb90
+char Unk458_IsBikeModel(int model);                                                                                                                                                                                                                                  // 0x4cfbd0
+void* Unk458_VehPoolNew(unsigned size);                                                                                                                                                                                                                              // 0x71d270
+void Unk458_SetupRemoteVehicle(void* veh);                                                                                                                                                                                                                           // 0x4314d0
 
 // The matrix is re-checked before every store (the original inlines the lazy allocation each time).
 #define MATRIX_459220(e)                              \
@@ -2594,11 +2591,10 @@ char Func_45ac00_45b(short model, int player) {
         return 1;
     }
     if (model == 0x172) {
-        void* mem = Unk458_TaskPoolNew(0x70);
-        void* task = mem ? ((CUnk458_TaskComplex*)mem)->Ctor_6a6d70(0, 1.0f, 0, 0) : 0;
+        void* task = new CTaskSimpleJetPack(0, 1.0f, 0, 0);
         EventScope_458 ev(3, task, 0);
-        CUnk458_EventGroup* evGroup = (CUnk458_EventGroup*)((*(char**)&ped->m_intelligence) + 0x68);
-        evGroup->Add(ev.buf, 0);
+        CEventGroup* evGroup = (CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68);
+        evGroup->Add((CEvent*)ev.buf, false);
         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
@@ -2630,9 +2626,9 @@ void Func_45b1b0() {
         float dy = pos.y - cam.y;
         float dz = pos.z - cam.z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        if (dist < (70.0 / gUnk458_Camera.GetFov()) * 40.0) {
-            if (gCameraSphere_458.IsSphereVisibleM(&pos, 0.5f, gUnk458_Frustum1) ||
-                (gUnk458_CamFlag_bfcdb8 && gCameraSphere_458.IsSphereVisibleM(&pos, 0.5f, gUnk458_Frustum2))) {
+        if (dist < (70.0 / gCamera.Func_5173f0()) * 40.0) {
+            if (gCamera.IsSphereVisibleM(&pos, 0.5f, gUnk458_Frustum1) ||
+                (gUnk458_CamFlag_bfcdb8 && gCamera.IsSphereVisibleM(&pos, 0.5f, gUnk458_Frustum2))) {
                 if (dist < bestDist) {
                     bestDist = dist;
                     bestIdx = i;
@@ -2959,8 +2955,8 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
     unsigned int pIdx = gCurrentPlayer_45b;
     gUnk458_PlayerRemoteVeh[pIdx * 100] = veh;
     veh->RegisterReference(&gUnk458_PlayerRemoteVeh[pIdx * 100]);
-    gUnk458_Camera.SetCamOnEntity(veh, 0x12, 1, 1);
-    gUnk458_Camera.SetFadeColour(1);
+    gCamera.Func_518f70(veh, 0x12, 1, 1);
+    gCamera.Func_518960(1);
 }
 
 // 0x45f2b0
@@ -2994,6 +2990,6 @@ void Func_45f2b0(void* vehicle) {
         ((CUnk458_Vehicle*)gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100])->CleanUpOldReference(&gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100]);
     gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100] = vehicle;
     ((CUnk458_Vehicle*)vehicle)->RegisterReference(&gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100]);
-    gUnk458_Camera.SetCamOnEntity(vehicle, 0x12, hadOther ? 2 : 1, 1);
-    gUnk458_Camera.SetFadeColour(1);
+    gCamera.Func_518f70(vehicle, 0x12, hadOther ? 2 : 1, 1);
+    gCamera.Func_518960(1);
 }

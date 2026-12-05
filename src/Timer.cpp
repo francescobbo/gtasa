@@ -2,7 +2,8 @@
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
-#include "Unk_56061a.h"
+#include "PlaceName.h"
+#include "Zone.h"
 #include <stdio.h>
 #include <new>
 #include <string.h>
@@ -195,7 +196,7 @@ void TransformEntryExitPosition(float* pos);          // 0x441c00
 char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 
 // 0x57aaa0
-const char* CUnk_56061a::GetPauseMapZoneName(float x, float y) {
+const char* CPlaceName::GetForMap(float x, float y) {
     char* ped = gPlayers[gPlayerIndex * 100];
     const bool inVehicle = (*(unsigned*)(ped + 0x46c) & 0x100) != 0;
     char* entity = inVehicle ? *(char**)(ped + 0x58c) : ped;
@@ -206,7 +207,7 @@ const char* CUnk_56061a::GetPauseMapZoneName(float x, float y) {
         TransformEntryExitPosition(playerPosition);
     float mapPosition[3] = {x, y, playerPosition[2]};
     char* zone = FindSmallestZone(mapPosition, 0);
-    return (const char*)((CUnk_56061a*)zone)->Func_585a00();
+    return (const char*)((CZone*)zone)->Func_585a00();
 }
 
 class CNextBulkCall_585a00 {

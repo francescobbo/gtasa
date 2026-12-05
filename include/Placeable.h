@@ -16,8 +16,10 @@ class CPad;
 struct CSimpleTransform {                        // 0x10
     void UpdateMatrix(CMatrix* m);               // 0x5600f0 translation, then rotation about z
     void UpdateRwMatrix(float* rw);              // 0x560070 the same into a RenderWare matrix
+    void Func_55fc60(CMatrix* m);                // 0x55fc60 this = the matrix's position and heading
     void Func_560130(const CSimpleTransform* t); // 0x560130 this = the inverse transform of t
     CVector* GetRight(CVector* out);             // 0x41db10 (cos, sin, 0) of the heading
+    CVector* GetForward(CVector* out);           // 0x41db50 (-sin, cos, 0) of the heading
     float x, y, z;                               // +0x0
     float heading;                               // +0xc
 };
@@ -55,7 +57,9 @@ public:
     void SetHeading(float h);                                                             // 0x440a80 (the matrix's SetRotateZOnly once it has one)
     CVector* GetPosition();                                                               // 0x404b30
     CMatrixLink* GetMatrix();                                                             // 0x410120 allocated (from the placement) on first use the matrix's position, else the placement's
+    CMatrixLink* Func_41cc30();                                                           // 0x41cc30 the raw m_matrix field, no allocation (out-of-line copy used by 0x6d2c90)
     float GetHeading();                                                                   // 0x444b40 from the matrix (atan2(-up.x, up.y)) or the placement
+    float Func_421ca0();                                                                  // 0x421ca0 pitch of the matrix (0 without one)
     CVector GetRight();                                                                   // 0x41db90 matrix right, or (cos, sin, 0) of the heading
     void SetOrientation(float x, float y, float z);                                       // 0x43bee0
     bool IsWithinArea_5601c0(float x1, float y1, float x2, float y2);                     // 0x5601c0 position inside the 2d box (corners in any order)

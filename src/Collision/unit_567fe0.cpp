@@ -9,9 +9,10 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Unk_56061a.h"
+#include "Rect.h"
+#include "Box.h"
 
 // Unit 0x567fe0-0x568ca0 (split from unit_56061a.cpp; start: medium objmap boundary): quad tree.
-class CUnk_56061a;
 
 // quad tree node: rect (left, bottom?, right, top as used below) +0, item list +0x10, children +0x14,
 // level +0x24 (0: leaf)
@@ -23,18 +24,6 @@ struct CQuadTreeSearch_568 {
     __declspec(noinline) int FindSector(float* pos);
     void ForAllMatching(float* pos, void (*cb)(float*, void*));
     void Func_5684b0(float* pos, void (*cb)(float*, void*)); // 0x5684b0 (recursive, own items + children overlapping pos)
-};
-class CUnk_567fe0_2 { // placeholder: class unknown (row 0x567fe0)
-public:
-    bool Func_568a40(float a0, float a1);
-    bool Func_568b40(float a0, float a1, float a2);
-    float* Func_568be0(float* out);
-    float field_0;  // +0x0
-    float field_4;  // +0x4
-    float field_8;  // +0x8
-    float field_c;  // +0xc
-    float field_10; // +0x10
-    float field_14; // +0x14
 };
 
 // child index containing pos, or -1 in a leaf
@@ -48,38 +37,19 @@ int CQuadTreeSearch_568::FindSector(float* pos) {
     return pos[1] < midY ? 3 : 1;
 }
 
-// 0x568290
-bool CUnk_56061a::Func_568290(int a0) { return field_4[a0].free; }
+// the quad tree node pool's flag accessors (pool element type not identified)
+struct PoolSlot_568290;
+// 0x568290 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_568290@@@@QAE_NH@Z
+template bool ObjectPool<PoolSlot_568290>::IsFreeAt(int i);
 
-// 0x5682b0
-unsigned char CUnk_56061a_4::Func_5682b0(int a0) { return field_4[a0] & 127; }
+// 0x5682b0 target: ?GetId@?$ObjectPool@UPoolSlot_568290@@@@QAEHH@Z
+template int ObjectPool<PoolSlot_568290>::GetId(int i);
 
-// 0x5682d0
-void CUnk_56061a_4::Func_5682d0(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-        return;
-    }
-    field_4[a0] &= 127;
-}
+// 0x5682d0 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_568290@@@@QAEXH_N@Z
+template void ObjectPool<PoolSlot_568290>::SetFreeAt(int i, bool v);
 
-// 0x568300
-void CUnk_56061a::Func_568300(int a0, char a1) { field_4[a0].id = a1; }
-
-// 0x568320
-CUnk_56061a_3* CUnk_56061a_3::Func_568320(CUnk_56061a_3* p0, int a1) {
-    field_0 = p0->field_0;
-    field_4 = p0->field_4;
-    field_8 = p0->field_8;
-    field_c = p0->field_c;
-    field_10 = 0;
-    field_24 = a1;
-    field_14 = 0;
-    field_18 = 0;
-    field_1c = 0;
-    field_20 = 0;
-    return this;
-}
+// 0x568300 target: ?SetIdAt@?$ObjectPool@UPoolSlot_568290@@@@QAEXHE@Z
+template void ObjectPool<PoolSlot_568290>::SetIdAt(int i, unsigned char id);
 
 struct CQuadTreePool_5686f0 : CPoolRaw_566000 {
     __declspec(noinline) CQuadTreePool_5686f0(int n, const char* name); // 0x5686f0: 0x28-byte quad tree nodes
@@ -102,6 +72,17 @@ struct CQuadTreeNode_568 {
     void* children[4];
     int depth;
 };
+
+// 0x568320
+CQuadTreeNode_568::CQuadTreeNode_568(const CRect& r, int d) {
+    rect = r;
+    items = 0;
+    depth = d;
+    children[0] = 0;
+    children[1] = 0;
+    children[2] = 0;
+    children[3] = 0;
+}
 
 struct CPtrNode_568 {
     void* item;
@@ -345,11 +326,11 @@ float* CRandRect_568ab0::Func_568ab0(float* out) {
 }
 
 // 0x568a40
-bool CUnk_567fe0_2::Func_568a40(float a0, float a1) {
-    if (a0 > field_0) {
-        if (a0 < field_8) {
-            if (a1 > field_4) {
-                if (a1 < field_c) {
+bool CRect::Func_568a40(float a0, float a1) {
+    if (a0 > left) {
+        if (a0 < right) {
+            if (a1 > bottom) {
+                if (a1 < top) {
                     return true;
                 }
                 return false;
@@ -361,22 +342,22 @@ bool CUnk_567fe0_2::Func_568a40(float a0, float a1) {
 }
 
 // 0x568a90
-CUnk_56061a_2* CUnk_56061a_2::Func_568a90(float a0, float a1, float a2, float a3) {
-    field_0 = a0;
-    field_4 = a1;
-    field_8 = a2;
-    field_c = a3;
+CRect* CRect::Func_568a90(float a0, float a1, float a2, float a3) {
+    left = a0;
+    bottom = a1;
+    right = a2;
+    top = a3;
     return this;
 }
 
 // 0x568b40
-bool CUnk_567fe0_2::Func_568b40(float a0, float a1, float a2) {
-    if (a0 > field_0) {
-        if (a0 < field_c) {
-            if (a1 > field_4) {
-                if (a1 < field_10) {
-                    if (a2 > field_8) {
-                        if (a2 < field_14) {
+bool CBox::Func_568b40(float a0, float a1, float a2) {
+    if (a0 > min.x) {
+        if (a0 < max.x) {
+            if (a1 > min.y) {
+                if (a1 < max.y) {
+                    if (a2 > min.z) {
+                        if (a2 < max.z) {
                             return true;
                         }
                         return false;
@@ -391,14 +372,14 @@ bool CUnk_567fe0_2::Func_568b40(float a0, float a1, float a2) {
 }
 
 // 0x568be0
-float* CUnk_567fe0_2::Func_568be0(float* out) {
-    int ix = (int)(field_c - field_0 < 0 ? field_0 - field_c : field_c - field_0);
-    int iy = (int)(field_10 - field_4 < 0 ? field_4 - field_10 : field_10 - field_4);
-    double fz = field_14 - field_8;
+float* CBox::Func_568be0(float* out) {
+    int ix = (int)(max.x - min.x < 0 ? min.x - max.x : max.x - min.x);
+    int iy = (int)(max.y - min.y < 0 ? min.y - max.y : max.y - min.y);
+    double fz = max.z - min.z;
     int iz = (int)(fz < 0 ? -fz : fz);
-    out[0] = (float)(Func_853e0c() % ix) + field_0;
-    out[1] = (float)(Func_853e0c() % iy) + field_4;
-    out[2] = (float)(Func_853e0c() % iz) + field_8;
+    out[0] = (float)(Func_853e0c() % ix) + min.x;
+    out[1] = (float)(Func_853e0c() % iy) + min.y;
+    out[2] = (float)(Func_853e0c() % iz) + min.z;
     return out;
 }
 

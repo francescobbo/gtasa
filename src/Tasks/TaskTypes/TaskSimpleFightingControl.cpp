@@ -90,10 +90,10 @@ bool CTaskSimpleFightingControl::MakeAbortable(void* a, int b, void* c) {
             return false;
     }
 tail:
-    CUnk_61bb76* intel = (CUnk_61bb76*)((CPed*)a)->m_intelligence;
+    CPedIntelligence* intel = (CPedIntelligence*)((CPed*)a)->m_intelligence;
     if (!intel->Func_61d2d0())
         return true;
-    CTask* task = (CTask*)((CUnk_6ac4b8_2*)((char*)intel + 4))->GetTaskSecondary(0);
+    CTask* task = (CTask*)((CTaskManager*)((char*)intel + 4))->GetTaskSecondary(0);
     return task->MakeAbortable(a, b, c);
 }
 
@@ -109,7 +109,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
     if (ped->m_createdBy != 2 && ped->m_pedType != 6 && (unsigned char)ped->field_719 == 0x28)
         skill = (float)*(unsigned short*)(ped->m_pedStats + 0x30);
     ((CPedBulkView_604fc0*)ped)->Func_604fc0();
-    CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
     if (!tm->GetTaskSecondary(0)) {
         tm->SetTaskSecondary(new CTaskSimpleFight(field_c, 0, 60000), 0);
         field_1c = 0;

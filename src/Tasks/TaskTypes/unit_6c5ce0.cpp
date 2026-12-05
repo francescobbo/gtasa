@@ -94,7 +94,7 @@ int RandomRange(int lo, int hi);                                                
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 unsigned char Func_54cd90(float dx, float dy);                                    // 0x54cd90 a direction (0..7) for a vector
-CUnk_549a70* __stdcall Func_6c6530(CPed* ped);                                    // 0x6c6530
+CFire* __stdcall Func_6c6530(CPed* ped);                                          // 0x6c6530
 
 static inline CVector* Pos_6c5ce0(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
@@ -210,8 +210,8 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
 }
 
 // 0x6c6530
-CUnk_549a70* __stdcall Func_6c6530(CPed* ped) {
-    CUnk_549a70* fire = g_bff250.Func_548eb0(Pos_6c5ce0(ped), false, false);
+CFire* __stdcall Func_6c6530(CPed* ped) {
+    CFire* fire = g_bff250.Func_548eb0(Pos_6c5ce0(ped), false, false);
     if (fire) {
         CVector* p = Pos_6c5ce0(ped);
         float dx = p->x - fire->pos.x;
@@ -385,8 +385,8 @@ void* CTaskComplexExtinguishFires::CreateNextSubTask(void* p) {
     int type = m_pSubTask->GetTaskType();
     if (type != 203) {
         if (type == 903) {
-            CUnk_549a70* fire = Func_6c6530(ped);
-            if ((CUnk_549a70*)field_c == fire) {
+            CFire* fire = Func_6c6530(ped);
+            if ((CFire*)field_c == fire) {
                 CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
                 if (w && w->type == 42) // the extinguisher
                     return new CTaskSimpleGunControl(0, &fire->pos, 0, 5, 1, -1);
@@ -397,8 +397,8 @@ void* CTaskComplexExtinguishFires::CreateNextSubTask(void* p) {
         if (type != 1020)
             return 0;
     }
-    CUnk_549a70* fire = Func_6c6530(ped);
-    if (fire == (CUnk_549a70*)field_c) {
+    CFire* fire = Func_6c6530(ped);
+    if (fire == (CFire*)field_c) {
         fire->Func_549220();
         field_c = 0;
     }
@@ -407,7 +407,7 @@ void* CTaskComplexExtinguishFires::CreateNextSubTask(void* p) {
 
 // 0x6c7710
 void* CTaskComplexExtinguishFires::CreateFirstSubTask(void* p) {
-    CUnk_549a70* fire = Func_6c6530((CPed*)p);
+    CFire* fire = Func_6c6530((CPed*)p);
     if (!fire) {
         field_c = 0;
         return 0;
@@ -421,17 +421,17 @@ void* CTaskComplexExtinguishFires::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (m_pSubTask->GetTaskType() != 1020) {
         if (m_pSubTask->GetTaskType() == 903) {
-            CUnk_549a70* fire = Func_6c6530(ped);
+            CFire* fire = Func_6c6530(ped);
             if (!fire)
                 return 0;
-            if ((CUnk_549a70*)field_c != fire) {
+            if ((CFire*)field_c != fire) {
                 field_c = (intptr_t)fire;
                 ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&fire->pos, g_8a2000, g_8bae00, 0);
             }
         }
         return m_pSubTask;
     }
-    if (Func_6c6530(ped) != (CUnk_549a70*)field_c && m_pSubTask->MakeAbortable(ped, 1, 0))
+    if (Func_6c6530(ped) != (CFire*)field_c && m_pSubTask->MakeAbortable(ped, 1, 0))
         return CreateFirstSubTask(ped);
     return m_pSubTask;
 }

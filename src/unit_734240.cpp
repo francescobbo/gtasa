@@ -16,6 +16,7 @@
 #include "Unk_70a21d.h"
 #include "Matrix.h"
 #include "Object.h"
+#include "Escalator.h"
 #include "Camera.h"
 #include "ObjectPoolSlot.h"
 #include "RwGlobals.h"
@@ -259,29 +260,9 @@ void Func_734590_734b(); // 0x734590
 // 0x734b80
 void Func_734b80() { Func_734590_734b(); }
 
-// 32 records of 0x150 at 0xccef50: active +0x78, objects created +0x79, three object counts
-// +0x7c..+0x84, id +0xa4, the objects from +0xa8
-struct CUnk_ccef50 {
-    void Func_735340();                                                                                           // 0x735340
-    void Init(const CVector& a, const CVector& b, const CVector& c, const CVector& d, char flag, CEntity* owner); // 0x734cb0
-    CVector p[4];                                                                                                 // +0x0 four points (z lowered by the step model's height)
-    CMatrix matrix;                                                                                               // +0x30 heading from p[0] - p[1]
-    char active;                                                                                                  // +0x78
-    char created;                                                                                                 // +0x79
-    char flag;                                                                                                    // +0x7a
-    char pad_7b;
-    int count[3]; // +0x7c
-    char pad_88[8];
-    CVector center;    // +0x90 middle of p[0] and p[3]
-    float radius;      // +0x9c
-    float phase;       // +0xa0 step movement, 0..1
-    int id;            // +0xa4 the owner (a registered reference)
-    char* objects[42]; // +0xa8
-};
-typedef char CUnk_ccef50_size_check[sizeof(CUnk_ccef50) == 0x150 || sizeof(void*) != 4 ? 1 : -1];
-extern CUnk_ccef50 gRecs_ccef50[32]; // 0xccef50
-extern char gDeletingObjects;        // 0xccef44 (set while deleting)
-void WorldRemove(char* e);           // 0x57c480
+extern CEscalator gRecs_ccef50[32]; // 0xccef50
+extern char gDeletingObjects;       // 0xccef44 (set while deleting)
+void WorldRemove(char* e);          // 0x57c480
 struct CDeletable_734 {
     virtual void Delete(int flags);
 };
@@ -289,7 +270,7 @@ struct CDeletable_734 {
 // 0x734b90
 void CEntity::Func_734b90() {
     for (int i = 0; i < 32; i++) {
-        CUnk_ccef50* r = &gRecs_ccef50[i];
+        CEscalator* r = &gRecs_ccef50[i];
         if (!r->active || r->id != (intptr_t)this)
             continue;
         if (r->created) {
@@ -342,7 +323,7 @@ static inline float Dist_734(const CVector& a, const CVector& b) {
 // four points (lowered by the step model's bounding box top, its col model +0x14), step counts from the
 // lengths, heading matrix, bounding sphere; the owner gets a registered reference
 // 0x734cb0
-void CUnk_ccef50::Init(const CVector& a, const CVector& b, const CVector& c, const CVector& d, char flag_, CEntity* owner) {
+void CEscalator::AddThisOne(const CVector& a, const CVector& b, const CVector& c, const CVector& d, char flag_, CEntity* owner) {
     active = 1;
     p[0] = a;
     p[1] = b;
@@ -387,7 +368,7 @@ void CUnk_ccef50::Init(const CVector& a, const CVector& b, const CVector& c, con
 void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool flag, CEntity* owner) {
     for (int i = 0; i < 32; i++) {
         if (!gRecs_ccef50[i].active) {
-            gRecs_ccef50[i].Init(*a, *b, *c, *d, flag, owner);
+            gRecs_ccef50[i].AddThisOne(*a, *b, *c, *d, flag, owner);
             return;
         }
     }
@@ -424,7 +405,7 @@ static inline void UpdateStep_735(CObject* o) {
 // near the camera: the step objects created (when the object pool has room); then the steps moved
 // along the three runs by the phase (+0xa0); far away: removed again
 // 0x735340
-void CUnk_ccef50::Func_735340() {
+void CEscalator::Update() {
     if (!created) {
         CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
         if (Dist_734(*cam, center) < radius + 20.0) {
@@ -574,7 +555,7 @@ void Func_735bc0() {
         return;
     for (int i = 0; i < 32; i++)
         if (gRecs_ccef50[i].active)
-            gRecs_ccef50[i].Func_735340();
+            gRecs_ccef50[i].Update();
 }
 
 // GXT (8-bit) string copy

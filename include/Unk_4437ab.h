@@ -3,87 +3,25 @@
 
 class CUnk_4437ab { // placeholder: class unknown (row 0x4437ab)
 public:
-    void Func_450ba0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16);
-    void Func_450bb0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11);
-    void Func_450bc0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
-    void Func_450bd0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16);
-    void Func_443e00(char a0);
-    void Func_449f40(char a0);
     void Func_450270(char a0);
     void Func_450850(int a0);
     void Func_450860(int a0);
-    void Func_451680();
-    void Func_451fa0();
-    float Func_458140(); // 0x458140
-    void Func_458150(float a0);
     void Func_45f570(float a0);
     void Func_45f590(float a0);
-    void Func_45f5d0(float a0);
-    void Func_45f5e0(float a0);
-    void Func_446750(char a0);
-    void Func_446760(float a0);
-    void Func_446770(float a0);
-    void Func_443dc0(CUnk_4437ab* p0);
-    void Func_451650(CUnk_4437ab* p0);
-    CUnk_4437ab* Func_444b70(CUnk_4437ab* p0);
     int Func_450820(int a0);
-    void Func_458130(unsigned short flags); // 0x458130
-    unsigned short Func_458120(unsigned short a0);
-    void Func_4519e0(int a0, int a1);
-    void Func_460120(int, float); // 0x460120
-    void Func_4605d0(int a0, float a1);
-    void Func_44ac40();
-    void Func_44ac60();
-    int Func_443d40();
-    char Func_458500(int a0);
-    void Func_451290(int xi, int yi, float* x, float* y); // 0x451290
-    float Func_451250(int a0);
-    float Func_451270(int a0);
-    int Func_449ea0(unsigned char a0);
-    void Func_450cb0();
-    void Func_450d00();                                                        // 0x450d00
-    void Func_456a60(float, float, float, float, float, float, int, int, int); // 0x456a60
-    void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7);
-    int field_0;   // +0x0
-    int field_4;   // +0x4
-    int field_8;   // +0x8
-    int field_c;   // +0xc
-    int field_10;  // +0x10
-    char field_14; // +0x14
-    char pad_15[0x1];
-    short field_16; // +0x16
-    float field_18; // +0x18
-    float field_1c; // +0x1c
-    char pad_20[0x4];
-    float field_24; // +0x24
-    char pad_28[0x6];
-    unsigned short field_2e; // +0x2e
-    char pad_30[0x10];
+    // layout from the accesses of its methods only (all dead: no caller in the exe); owner not found
+    int field_0; // +0x0
+    int field_4; // +0x4
+    char pad_8[0x38];
     char field_40; // +0x40
-    char pad_41[0x5];
-    short field_46; // +0x46
-    char pad_48[0x5];
-    char field_4d; // +0x4d
-    char pad_4e[0x22];
+    char pad_41[0x2f];
     float field_70; // +0x70
     float field_74; // +0x74
-    char pad_78[0x4e0];
-    float field_558; // +0x558
-    float field_55c; // +0x55c
-    char pad_560[0x1ba];
-    char field_71a; // +0x71a
-    char pad_71b[0x2e4d];
-    int field_3568; // +0x3568
-    char pad_356c[0x700];
-    char field_3c6c; // +0x3c6c
 };
 
 class CUnk_4437ab_2 { // placeholder: class unknown (row 0x4437ab)
 public:
     int Func_443e10(int a0);
-    float Func_458da0();
-    float Func_458dc0();
-    float Func_458de0();
     float Func_45db60();
     char Func_458cc0(int a0);
     void Func_458cf0(unsigned char a0);

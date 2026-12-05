@@ -1,6 +1,7 @@
 #pragma once
 // The camera (0xbfc448; CCamera is its RTTI name) and its parts. Layout from the matched ctor 0x527ae0
 // and the camera functions in src/unit_516ff4.cpp; fields not listed are still read by offset there.
+#include <stdio.h>
 #include "Matrix.h"
 #include "Entity.h"
 
@@ -45,8 +46,19 @@ struct CCamElem16_cf4 {
 };
 // 0xbfc448, the camera object. Methods by address; most camera functions still use local
 // placeholder structs with raw offsets (B/W/D/F in src/unit_516ff4.cpp).
+class CPed;
 class CCamera : public CPlaceable {
 public:
+    __declspec(noinline) int Func_517500();                                                         // 0x517500
+    bool Func_517580();                                                                             // 0x517580 the active sub-camera is in mode 16
+    void Func_518450(CVector* p0);                                                                  // 0x518450
+    __declspec(noinline) void Func_5187e0(float pct);                                               // 0x5187e0
+    void Func_519530(void* ped);                                                                    // 0x519530
+    void Func_5195a0(CPed* p0);                                                                     // 0x5195a0
+    void Func_5239e0();                                                                             // 0x5239e0
+    CCamera* Func_5247c0();                                                                         // 0x5247c0
+    bool Func_527c60(CVector* a, CVector* b, CVector* out, float r, float p, float* frac);          // 0x527c60
+    void Func_51b090();                                                                             // 0x51b090 (defined in unit_516ff4.cpp under CTypedBulkView_516ff4)
     void Func_5190d0(int a, int veh, float* off, float* look, float f, unsigned short s, int mode); // 0x5190d0
     void Func_527c30();                                                                             // 0x527c30
     void Func_527bf0();                                                                             // 0x527bf0
@@ -57,12 +69,13 @@ public:
     ~CCamera();                                                                                     // 0x516f00
     void Func_519b00();
     void Func_518880(void* rwCamera);
+    void Func_518960(unsigned int mode);                                      // 0x518960 (defined in unit_516ff4.cpp under CNextBulkView_516ff4)
     void Fade(float time, short dir);                                         // 0x5172f0: start a screen fade (dir 1 = to clear)
     void GetScreenRect_517220(struct CRect* r);                               // 0x517220 the picture area (without the widescreen borders)
     void DrawBorders_521770();                                                // 0x521770 the black widescreen borders
     void Func_517d00();                                                       // 0x517d00: fade step
     void Func_517e30();                                                       // 0x517e30: sound fade step
-    void RestoreWithJumpCut(int a, int b, int c);                             // 0x518690  (from unit_443e60.cpp)
+    __declspec(noinline) void RestoreWithJumpCut(char a, char b, char c);     // 0x518690  (from unit_443e60.cpp)
     double Func_517410();                                                     // 0x517410
     unsigned int Func_52adc0(float a, float b);                               // 0x52adc0
     void Func_520e50(float* a, float* b, float* c, float d);                  // 0x520e50
@@ -89,7 +102,7 @@ public:
     void Func_536010();                                                       // 0x536010  (from unit_516ff4.cpp)
     __forceinline void ApplyMode_536(char b176);                              // placeholder name (inline helper of Func_536010, unit_516ff4.cpp)
     // callees of Func_536010, declared by address (defined in unit_516ff4.cpp under other placeholder classes)
-    void Func_522050(int mode);                                                // 0x522050
+    __declspec(noinline) void Func_522050(int mode);                           // 0x522050
     bool Func_517620(int type, int* idx);                                      // 0x517620
     void Func_534b20();                                                        // 0x534b20
     void Func_534990();                                                        // 0x534990
@@ -101,8 +114,9 @@ public:
     int Func_517530();                                                         // 0x517530  (from unit_5c04d8.cpp)
     void Func_518230();                                                        // 0x518230  (from unit_5c04d8.cpp)
     void Func_5188d0();                                                        // 0x5188d0  (from unit_5c04d8.cpp)
-    void Func_5ca000();                                                        // 0x5ca000  (from unit_5c04d8.cpp)
-    void Func_5171e0();                                                        // 0x5171e0  (from unit_627771.cpp)
+    __declspec(noinline) void Func_5ca000();                                   // 0x5ca000  (from unit_5c04d8.cpp)
+    __declspec(noinline) void Func_5ca030(FILE* f);                            // 0x5ca030 reads the cutscene camera splines into field_960
+    __declspec(noinline) void Func_5171e0();                                   // 0x5171e0  (from unit_627771.cpp)
     bool Func_518770();                                                        // 0x518770  (from unit_627771.cpp)
     short Func_518740(short a0, short a1, short a2);                           // 0x518740 camera mode  (from TaskSimplePlayerOnFoot.cpp)
     void Func_5192b0(CVector* v);                                              // 0x5192b0 aim target  (from TaskSimplePlayerOnFoot.cpp)
@@ -111,22 +125,29 @@ public:
     bool IsSphereVisible(CVector* c, float r);                                 // 0x421f00  (from CarCtrl.cpp)
     bool Func_74d2b0(CVector* c, float r);                                     // 0x74d2b0 0x421df0 with the matrix at +0xa4c
     int Func_5175b0();                                                         // 0x5175b0  (from CarCtrl.cpp)
-    void Func_5186d0(int a, int b, int c, int d, int e);                       // 0x5186d0  (from unit_443e60.cpp)
+    __declspec(noinline) void Func_5186d0(int a, int b, int c, int d, int e);  // 0x5186d0  (from unit_443e60.cpp)
     void SetCameraDirectlyBehindForFollowPed();                                // 0x518480  (from TheScripts.cpp)
-    void Func_518640(void* pos, void* zero);                                   // 0x518640  (from unit_49f47b.cpp)
+    __declspec(noinline) void Func_518640(void* pos, void* zero);              // 0x518640  (from unit_49f47b.cpp)
     void Func_518f70(void* entity, short mode, unsigned short a2, int a3);     // 0x518f70  (from unit_49f47b.cpp)
     char Get_Just_Switched_Status();                                           // 0x517520  (from AEAudioHardware.cpp)
     void Func_516990();                                                        // 0x516990  (from unit_5154c2.cpp)
     void Func_516a80(char* veh);                                               // 0x516a80  (from unit_5154c2.cpp)
-    void Func_5195f0(char* veh);                                               // 0x5195f0  (from unit_516ff4.cpp)
+    __declspec(noinline) void Func_5195f0(char* veh);                          // 0x5195f0  (from unit_516ff4.cpp)
     void Func_5b1db0();                                                        // 0x5b1db0  (from unit_5483f0.cpp)
     void Func_518060();                                                        // 0x518060  (from unit_5483f0.cpp)
-    void Func_518710(int a);                                                   // 0x518710  (from unit_5483f0.cpp)
+    __declspec(noinline) void Func_518710(int a);                              // 0x518710  (from unit_5483f0.cpp)
     float Func_5173f0();                                                       // 0x5173f0  (from unit_560fe0.cpp)
     float Func_521af0(int a);                                                  // 0x521af0  (from unit_560fe0.cpp)
-    char Func_5174f0();                                                        // 0x5174f0  (from unit_586ad0.cpp)
-    void Func_518720(float a0);                                                // 0x518720  (from unit_5c04d8.cpp)
-    void Func_521860();                                                        // 0x521860  (from unit_5c04d8.cpp)
+    __declspec(noinline) char Func_5174f0();                                   // 0x5174f0  (from unit_586ad0.cpp)
+    __declspec(noinline) float Func_5176a0();                                  // 0x5176a0
+    __declspec(noinline) void Func_518900(short a0);                           // 0x518900
+    __declspec(noinline) void Func_518a10();                                   // 0x518a10
+    __declspec(noinline) char Func_518a30(char a0);                            // 0x518a30
+    __declspec(noinline) void Func_5192e0(float a0, float a1);                 // 0x5192e0
+    __declspec(noinline) void Func_51aaf0();                                   // 0x51aaf0 the defaults of the camera settings
+    __declspec(noinline) void Func_522b20(int a0);                             // 0x522b20
+    __declspec(noinline) void Func_518720(float a0);                           // 0x518720  (from unit_5c04d8.cpp)
+    __declspec(noinline) void Func_521860();                                   // 0x521860  (from unit_5c04d8.cpp)
     CVector* Func_517570();                                                    // 0x517570 (camera position)  (from CopPed.cpp)
     CVector* GetForward(CVector* out);                                         // 0x41dbf0 the forward vector  (from Automobile.cpp)
     bool Func_5175f0();                                                        // 0x5175f0  (from Automobile.cpp)
@@ -136,19 +157,71 @@ public:
     void Func_5180a0();                                                        // 0x5180a0  (from TheScripts.cpp)
     void Func_5188c0();                                                        // 0x5188c0  (from TheScripts.cpp)
     void Func_519060(CVector* v, short a, int mode);                           // 0x519060  (from TheScripts.cpp)
-    char pad_18[0x2a - 0x18];
+    int Func_47a110(); // 0x47a110 the time is not past field_c60
+    int Func_47a150(); // 0x47a150 the time is not past field_cc0
+    unsigned int Func_521880(float range, float x, float y, float z, float* start, float* end);            // 0x521880 (ecx = 0xbfc448 at every caller; the aim line)
+    bool Func_52bac0(unsigned int action);                                                                 // 0x52bac0 (ecx = the camera at 0x53474b..; reads +0x958 and the player ped)
+    char pad_18[0x1d - 0x18];
+    unsigned char field_1d; // +0x1d
+    char pad_1e[0x2a - 0x1e];
     unsigned char field_2a; // +0x2a set on a cut (heading jump, mode change), cleared each frame
-    char pad_2b[0x53 - 0x2b];
+    char pad_2b[0x31 - 0x2b];
+    unsigned char field_31; // +0x31
+    char pad_32[0x38 - 0x32];
+    unsigned char field_38; // +0x38
+    char pad_39[0x43 - 0x39];
+    unsigned char field_43; // +0x43
+    unsigned char field_44; // +0x44
+    char pad_45[0x4e - 0x45];
+    unsigned char field_4e; // +0x4e
+    unsigned char field_4f; // +0x4f
+    char pad_50[1];
+    unsigned char field_51; // +0x51
+    char pad_52[1];
     unsigned char field_53; // +0x53
-    char pad_54[0x58 - 0x54];
+    char pad_54[0x55 - 0x54];
+    unsigned char field_55; // +0x55
+    char pad_56[0x58 - 0x56];
     unsigned char field_58; // +0x58 blending between the sub-cameras (start +0x78, length +0x7c)
     unsigned char field_59; // +0x59 the active sub-camera (0 or 1)
-    char pad_5a[0x174 - 0x5a];
+    char pad_5a[0x84 - 0x5a];
+    int field_84; // +0x84
+    int field_88; // +0x88
+    int field_8c; // +0x8c
+    int field_90; // +0x90
+    char pad_94[0xa0 - 0x94];
+    int field_a0; // +0xa0
+    int field_a4; // +0xa4
+    char pad_a8[0xd8 - 0xa8];
+    float field_d8; // +0xd8
+    char pad_dc[0x118 - 0xdc];
+    float field_118; // +0x118
+    float field_11c; // +0x11c
+    int field_120;   // +0x120
+    char pad_124[0x138 - 0x124];
+    float field_138; // +0x138
+    char pad_13c[0x140 - 0x13c];
+    float field_140; // +0x140
+    char pad_144[0x174 - 0x144];
     CCam_51ae10 m_cams[3]; // +0x174
     union {
-        char pad_81c[0x954 - 0x81c]; // other units still index it
-        void* field_81c;             // +0x81c a garage the camera is in (cast to the garage record, 0x536..)
+        char pad_81c[0x830 - 0x81c];
+        void* field_81c; // +0x81c a garage the camera is in (cast to the garage record, 0x536..)
     };
+    short field_830; // +0x830
+    char pad_832[2];
+    float field_834; // +0x834
+    short field_838; // +0x838
+    short field_83a; // +0x83a
+    char pad_83c[0x854 - 0x83c];
+    CVector field_854; // +0x854 (0x5192b0)
+    CVector field_860; // +0x860
+    CVector field_86c; // +0x86c (0x518640)
+    CVector field_878; // +0x878 (0x518640)
+    CVector field_884; // +0x884 (0x518450)
+    char pad_890[0x908 - 0x890];
+    CVector field_908; // +0x908 (0x517570)
+    char pad_914[0x954 - 0x914];
     void* field_954; // +0x954 the RenderWare camera (0x518880)
     char* field_958; // +0x958 the followed entity (a registered reference)
     char pad_95c[0x960 - 0x95c];
@@ -161,14 +234,49 @@ public:
     CCamMatrix field_a94; // +0xa94
     CCamMatrix field_adc; // +0xadc
     union {
-        char pad_b24[0xc54 - 0xb24];
+        char pad_b24[0xc30 - 0xb24];
         CVector m_avecFrustumNormals[4]; // +0xb24 gta-reversed (paired by offset: then the world normals +0xb54, mirror +0xb84, offsets +0xbb4 / +0xbc4, as 0x521d00 lays them out)
     };
-    float field_c54; // +0xc54
-    float field_c58; // +0xc58
-    char pad_c5c[0xca0 - 0xc5c];
+    short field_c30; // +0xc30
+    char pad_c32[0xc48 - 0xc32];
+    int field_c48;      // +0xc48 the number of entries in the list at +0xc4c
+    void* field_c4c[2]; // +0xc4c entity list: two slots before field_c54, indexed by field_c48
+    float field_c54;    // +0xc54
+    float field_c58;    // +0xc58
+    float field_c5c; // +0xc5c start time of the vector blend 0x5199e0 (0x519b00 sets -1)
+    float field_c60; // +0xc60 end time of that blend: now + dur (0x5199e0), compared with the time by 0x47a110
+    CVector field_c64; // +0xc64 blend start (0x5199e0)
+    CVector field_c70; // +0xc70 blend end
+    unsigned char field_c7c; // +0xc7c eased blend (sine) when set
+    char pad_c7d[3];
+    CVector field_c80; // +0xc80 the blended vector (0x519b80)
+    unsigned char field_c8c; // +0xc8c blend 0x519b80 has run
+    char pad_c8d[3];
+    float field_c90; // +0xc90 (0x519a60 target)
+    float field_c94; // +0xc94 start time (0x519a60)
+    float field_c98; // +0xc98 end time (0x519a60)
+    char pad_c9c[4];
     int field_ca0; // +0xca0
-    char pad_ca4[0xcf4 - 0xca4];
+    float field_ca4; // +0xca4 start time of the blend 0x519da0 (0x519b00 sets -1)
+    float field_ca8; // +0xca8 its end time
+    float field_cac; // +0xcac
+    float field_cb0; // +0xcb0
+    unsigned char field_cb4; // +0xcb4
+    unsigned char field_cb5; // +0xcb5
+    char pad_cb6[6];
+    float field_cbc; // +0xcbc start time of the vector blend 0x519960
+    float field_cc0; // +0xcc0 end time of that blend: now + dur (0x519960), compared with the time by 0x47a150
+    CVector field_cc4; // +0xcc4 blend start (0x519960)
+    CVector field_cd0; // +0xcd0 blend end
+    unsigned char field_cdc; // +0xcdc eased blend (sine) when set
+    char pad_cdd[3];
+    CVector field_ce0; // +0xce0 the blended vector (0x519c90)
+    unsigned char field_cec; // +0xcec blend 0x519c90 has run
+    unsigned char field_ced; // +0xced
+    unsigned char field_cee; // +0xcee
+    unsigned char field_cef; // +0xcef
+    unsigned char field_cf0; // +0xcf0
+    char pad_cf1[3];
     CCamElem16_cf4 field_cf4[5]; // +0xcf4 (the object is at least 0xd58 bytes)
     unsigned char field_d44;     // +0xd44 per-model vehicle settings filled (0x516990)
     float field_d48;             // +0xd48 current entry (0x516a80)

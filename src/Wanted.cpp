@@ -10,28 +10,24 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Unk_56061a.h"
+#include "PlaceName.h"
+#include "CurrentVehicle.h"
+#include "Zone.h"
 #include "BaseModelInfo.h"
 
 // Unit 0x57abf0-0x57c2e0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): wanted level.
-class CUnk_56061a;
-class CUnk_4437ab;
-extern CUnk_4437ab g_c0fd80; // 0xc0fd80
-extern CUnk_56061a g_c0fed8; // 0xc0fed8
-extern CUnk_56061a g_c0fee0; // 0xc0fee0
-extern int g_940880;         // 0x940880
-extern int gMaxChaos;        // 0x940884
-extern char g_c0fee4;        // 0xc0fee4
-
-class CUnk_4437ab { // placeholder: class unknown
-public:
-    void Func_4504d0(); // 0x4504d0
-};
+extern CPlaceName g_c0fed8;      // 0xc0fed8
+extern CCurrentVehicle g_c0fee0; // 0xc0fee0
+extern int g_940880;             // 0x940880
+extern int gMaxChaos;            // 0x940884
+extern char g_c0fee4;            // 0xc0fee4
 
 extern int g_c0fed8_57a;   // 0xc0fed8
 extern short g_c0fedc_57a; // 0xc0fedc
 extern int g_c0fee0_57a;   // 0xc0fee0
 struct CObj_c0fd80 {
     void Func_450350(); // 0x450350
+    void Func_4504d0(); // 0x4504d0
 };
 extern CObj_c0fd80 gObj_c0fd80; // 0xc0fd80
 
@@ -57,8 +53,7 @@ struct CText_57a {
 extern CText_57a gText; // 0x949960
 // the zone the player is in (+0) and a countdown (+4) while it shows; pushes its name to the HUD
 // 0x57ac30
-void CUnk_56061a::Func_57ac30() {
-    char* b = (char*)this;
+void CPlaceName::Process() {
     char* ped = gPlayers[gPlayerIndex * 100];
     float pos[3];
     int name; // sic: read uninitialised when there is no zone
@@ -77,44 +72,44 @@ void CUnk_56061a::Func_57ac30() {
     }
     char* zone = FindSmallestZone(pos, 0);
     if (!zone) {
-        *(char**)b = zone;
-        (*(short*)&this->field_4) = 0;
+        m_pZone = (CZone*)zone;
+        m_nAdditionalTimer = 0;
     }
-    char* cur = *(char**)b;
+    char* cur = (char*)m_pZone;
     if ((zone == cur || gCurrArea) && cur || zone && cur && *(int*)(zone + 8) == *(int*)(cur + 8) && *(int*)(zone + 0xc) == *(int*)(cur + 0xc)) {
-        if ((*(short*)&this->field_4))
-            (*(short*)&this->field_4) -= 1;
+        if (m_nAdditionalTimer)
+            m_nAdditionalTimer -= 1;
     } else {
-        *(char**)b = zone;
-        (*(short*)&this->field_4) = 250;
+        m_pZone = (CZone*)zone;
+        m_nAdditionalTimer = 250;
     }
-    if (*(char**)b)
-        name = ((CUnk_56061a*)*(char**)b)->Func_585a00();
+    if (m_pZone)
+        name = m_pZone->Func_585a00();
     Func_594c80(name, 0);
 }
 
 // the player's vehicle (+0) when in one; its model's name to the HUD
 // 0x57ad50
-void CUnk_56061a::Func_57ad50() {
+void CCurrentVehicle::Process() {
     char* ped = gPlayers[gPlayerIndex * 100];
     if (*(unsigned*)(ped + 0x46c) & 0x100) {
         char* veh = *(char**)(ped + 0x58c);
-        *(char**)this = veh;
+        m_pVehicle = (CVehicle*)veh;
         if (veh) {
             Func_595080(gText.Func_6cda20((int*)(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x32)));
             return;
         }
     } else {
-        *(char**)this = 0;
+        m_pVehicle = 0;
     }
     Func_595080(0);
 }
 
 // 0x57adb0
 void Func_57adb0() {
-    g_c0fed8.Func_57ac30();
-    g_c0fd80.Func_4504d0();
-    g_c0fee0.Func_57ad50();
+    g_c0fed8.Process();
+    gObj_c0fd80.Func_4504d0();
+    g_c0fee0.Process();
 }
 
 // 0x57add0
@@ -130,8 +125,8 @@ void IncrementStat(unsigned short stat, float v); // 0x572cd0
 // wanted level (+0x2c) from the chaos value (+0), clamped to the maximum (0x940884);
 // +0x19/+0x1a/+0x1c cop counts per level (placeholder meaning)
 // 0x57adf0
-void CUnk_56061a::Func_57adf0() {
-    CUnk_56061a* b = this;
+void CWanted::Func_57adf0() {
+    CWanted* b = this;
     int old = this->field_2c;
     if (*(int*)b > gMaxChaos)
         *(int*)b = gMaxChaos;
@@ -140,44 +135,44 @@ void CUnk_56061a::Func_57adf0() {
         IncrementStat(0x83, (float)(6 - old));
         this->field_2c = 6;
         *(short*)((char*)b + 0x19) = 0x30a;
-        (*(short*)&this->pad_1c) = 30;
+        this->field_1c = 30;
     } else if (chaos >= 2400) {
         IncrementStat(0x83, (float)(5 - old));
         this->field_2c = 5;
         *(short*)((char*)b + 0x19) = 0x308;
-        (*(short*)&this->pad_1c) = 24;
+        this->field_1c = 24;
     } else if (chaos >= 1200) {
         IncrementStat(0x83, (float)(4 - old));
         this->field_2c = 4;
         *(short*)((char*)b + 0x19) = 0x206;
-        (*(short*)&this->pad_1c) = 18;
+        this->field_1c = 18;
     } else if (chaos >= 550) {
         IncrementStat(0x83, (float)(3 - old));
         this->field_2c = 3;
         *(short*)((char*)b + 0x19) = 0x204;
-        (*(short*)&this->pad_1c) = 12;
+        this->field_1c = 12;
     } else if (chaos >= 180) {
         IncrementStat(0x83, (float)(2 - old));
         this->field_2c = 2;
         *(short*)((char*)b + 0x19) = 0x203;
-        (*(short*)&this->pad_1c) = 0;
+        this->field_1c = 0;
     } else if (chaos >= 50) {
         IncrementStat(0x83, (float)(1 - old));
         this->field_2c = 1;
         *(short*)((char*)b + 0x19) = 0x101;
-        (*(short*)&this->pad_1c) = 0;
+        this->field_1c = 0;
     } else {
         if (old == 1)
             IncrementStat(0x84, 1.0f);
         this->field_2c = 0;
         *(short*)((char*)b + 0x19) = 0;
-        (*(short*)&this->pad_1c) = 0;
+        this->field_1c = 0;
     }
     if (old != this->field_2c)
-        (*(int*)&this->pad_c) = gTimeMs;
+        this->field_c = gTimeMs;
     if (((char*)b)[0x1e] & 7) {
         *(short*)((char*)b + 0x19) = 0;
-        (*(short*)&this->pad_1c) = 0;
+        this->field_1c = 0;
     }
 }
 
@@ -193,7 +188,7 @@ void SetMaxWantedLevel(int level) {
 }
 
 // 0x57b0a0
-int CUnk_56061a::Func_57b0a0() {
+int CWanted::Func_57b0a0() {
     if (field_2c != 4 && !(field_1e & 8)) {
         return 0;
     }
@@ -201,7 +196,7 @@ int CUnk_56061a::Func_57b0a0() {
 }
 
 // 0x57b0c0
-int CUnk_56061a::Func_57b0c0() {
+int CWanted::Func_57b0c0() {
     if (field_2c != 5 && !(field_1e & 16)) {
         return 0;
     }
@@ -209,7 +204,7 @@ int CUnk_56061a::Func_57b0c0() {
 }
 
 // 0x57b0e0
-int CUnk_56061a::Func_57b0e0() {
+int CWanted::Func_57b0e0() {
     if (field_2c != 6 && !(field_1e & 32)) {
         return 0;
     }
@@ -218,9 +213,8 @@ int CUnk_56061a::Func_57b0e0() {
 
 // 0 when flag bits 0-2 of +0x1e are set, 1 at level 3, 2 at levels 4-6, else 0
 // 0x57b100
-int CUnk_56061a::Func_57b100() {
-    char* b = (char*)this;
-    if (b[0x1e] & 7)
+int CWanted::Func_57b100() {
+    if (field_1e & 7)
         return 0;
     int lvl = this->field_2c;
     if (lvl != 3)
@@ -230,7 +224,7 @@ int CUnk_56061a::Func_57b100() {
 
 // clears the 16 crime records (0x1c each from +0x34)
 // 0x57b140
-void CUnk_56061a::Func_57b140() {
+void CWanted::Func_57b140() {
     int* p = (int*)((char*)this + 0x34);
     for (int i = 16; i; i--) {
         *p = 0;
@@ -260,18 +254,18 @@ void Func_57b460() {
 // wanted-state reset (the object 0x564830 creates, 0x29c): counters, 16 records of 0x1c, flags
 // behavioural
 // 0x57b490
-void CUnk_56061a::Func_57b490() {
+void CWanted::Func_57b490() {
     char* b = (char*)this;
     b[0x1e] &= 0xc0;
-    (*(float*)&this->field_14) = 1.0f;
+    this->m_Multiplier = 1.0f;
     for (int o = 0; o <= 0x10; o += 4)
         *(int*)(b + o) = 0;
-    this->field_18 = 0;
-    b[0x28] = 0;
-    b[0x298] = 0;
+    *(short*)&this->field_18 = 0; // +0x18..+0x19 (a word store)
+    this->field_28 = 0;
+    this->field_298 = 0;
     this->field_2c = 0;
-    (*(int*)&this->field_30) = 0;
-    (*(int*)&this->field_1a) = 0;
+    this->field_30 = 0;
+    *(int*)((char*)b + 0x1a) = 0;
     for (int o = 0x1f4; o <= 0x218; o += 4)
         *(int*)(b + o) = 0;
     for (int i = 0; i < 16; i++)
@@ -279,10 +273,10 @@ void CUnk_56061a::Func_57b490() {
 }
 
 // 0x57b510
-void CUnk_56061a::Func_57b510() { Func_57b490(); }
+void CWanted::Func_57b510() { Func_57b490(); }
 
 // 0x57b520
-int CUnk_56061a::Func_57b520(int a0, int a1, int a2, bool a3) { return Func_57b160(a0, a2, a1, 0, a3); }
+void CWanted::Func_57b520(int type, CVector* pos, CPed* victim, bool policeVictim) { Func_57b160(type, victim, pos, 0, policeVictim); }
 
 struct CPoolRaw_57b {
     char* objects;
@@ -311,7 +305,7 @@ void CWanted::Func_57b660(int a0) {
         SetMaxWantedLevel(a0);
     }
     Func_57b580(a0);
-    ((CUnk_56061a*)this)->Func_57adf0();
+    Func_57adf0();
 }
 
 // 0x57b710
@@ -357,7 +351,7 @@ int Func_57b710(float x, float y, float z, float radius) {
 
 // crime records: reported after 500 ms (0x57b240), forgotten after 10 s
 // 0x57b8c0
-void CUnk_56061a::Func_57b8c0() {
+void CWanted::Func_57b8c0() {
     char* r = (char*)this + 0x4c;
     for (int i = 16; i; i--, r += 0x1c) {
         int type = *(int*)(r - 0x18);
@@ -421,7 +415,7 @@ bool CWanted::Func_57b930(void* a0, int a1) {
 }
 
 // 0x57be20
-void CUnk_56061a::Func_57be20(int cop) {
+void CWanted::Func_57be20(int cop) {
     int* list = (int*)((char*)this + 0x1f4);
     for (int i = 0; i < 10; i++)
         if (list[i] == cop) {
@@ -438,37 +432,37 @@ void SetStatValue(unsigned short stat, float v);       // 0x570900
 void Func_572f40(unsigned short stat, float v);        // 0x572f40
 // per-frame update of the wanted state (behavioural)
 // 0x57beb0
-void CUnk_56061a::Func_57beb0() {
+void CWanted::Func_57beb0() {
     char* b = (char*)this;
     if (this->field_2c >= 5) {
-        if (!b[0x28]) {
-            (*(unsigned int*)&this->pad_1f[1]) = 0;
-            b[0x28] = 1;
-            (*(unsigned int*)&this->pad_1f[5]) = gTimeMs;
+        if (!this->field_28) {
+            this->field_20 = 0;
+            this->field_28 = 1;
+            this->field_24 = gTimeMs;
         }
-        if (b[0x28] && gTimeMs - (*(unsigned int*)&this->pad_1f[5]) > 1000) {
-            (*(unsigned int*)&this->pad_1f[1]) += 1;
-            (*(unsigned int*)&this->pad_1f[5]) = gTimeMs;
+        if (this->field_28 && gTimeMs - this->field_24 > 1000) {
+            this->field_20 += 1;
+            this->field_24 = gTimeMs;
         }
-    } else if (b[0x28]) {
-        Func_572f40(0x33, (float)(*(unsigned int*)&this->pad_1f[1]));
-        SetStatValue(0x34, (float)(*(unsigned int*)&this->pad_1f[1]));
-        b[0x28] = 0;
+    } else if (this->field_28) {
+        Func_572f40(0x33, (float)this->field_20);
+        SetStatValue(0x34, (float)this->field_20);
+        this->field_28 = 0;
     }
-    if (gTimeMs > (*(unsigned int*)&this->field_10) + 20000) {
-        (*(int*)&this->field_4) = 0;
-        (*(int*)&this->field_30) = 0;
+    if (gTimeMs > this->field_10 + 20000) {
+        this->field_4 = 0;
+        this->field_30 = 0;
     }
-    if (gTimeMs - (*(unsigned int*)&this->field_8) > 1000) {
+    if (gTimeMs - this->field_8 > 1000) {
         bool calm = gWeatherRegion == 0 || gWeatherRegion == 4;
         if (this->field_2c <= 1 || calm && !gCurrArea) {
             if (FindPlayerVehicle_560da0(-1, 0) && (((CVehicle*)FindPlayerVehicle_560da0(-1, 0))->Func_70c4c0() || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 4 || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 3)) {
-                (*(unsigned int*)&this->field_8) = gTimeMs;
+                this->field_8 = gTimeMs;
             } else {
                 float tmp[3];
                 float* p = FindPlayerCoors_560ce0(tmp, -1);
                 if (!Func_57b710(p[0], p[1], p[2], 18.0f)) {
-                    (*(unsigned int*)&this->field_8) = gTimeMs;
+                    this->field_8 = gTimeMs;
                     if (calm)
                         *(int*)b -= 2;
                     else
@@ -479,7 +473,7 @@ void CUnk_56061a::Func_57beb0() {
                 }
             }
         } else {
-            (*(unsigned int*)&this->field_8) = gTimeMs;
+            this->field_8 = gTimeMs;
         }
         Func_57b8c0();
         unsigned char count = 0;
@@ -518,9 +512,9 @@ void CUnk_56061a::Func_57beb0() {
         }
     }
     char hasFlags = (b[0x1e] & 7) != 0;
-    if (b[0x298] != hasFlags) {
+    if (this->field_298 != hasFlags) {
         Func_57adf0();
-        b[0x298] = (b[0x1e] & 7) != 0;
+        this->field_298 = (b[0x1e] & 7) != 0;
     }
 }
 
@@ -660,10 +654,6 @@ bool CWanted::Func_57c250(void* ped) {
     return true;
 }
 
-class CTypedBulkCall_5fbea0 {
-public:
-    unsigned int Call(); // 0x5fbea0
-};
 unsigned int TypedBulkCall_560ee0(unsigned int); // 0x560ee0
 
 // 0x57bce0
@@ -701,9 +691,9 @@ int Func_57bce0(int param_1, int param_2) {
     do {
         iVar1 = *(int*)(param_2 + iVar6 * 4);
         if (iVar1 != 0) {
-            uVar3 = ((CTypedBulkCall_5fbea0*)(iVar1))->Call();
+            bool alive = ((CPed*)(iVar1))->IsAlive();
             iVar1 = *(int*)(param_2 + iVar6 * 4);
-            if ((char)uVar3 == '\0') {
+            if (!alive) {
                 return iVar1;
             }
             pfVar5 = (float*)(*(int*)(iVar1 + 0x14) + 0x30);

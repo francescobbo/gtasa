@@ -19,8 +19,10 @@
 #include "Unk_5cd0de.h"
 #include "Camera.h"
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "List_4b0300.h"
 #include "unk/CUnk_71e6d0.h"
+#include "ProcObjMan.h"
 
 // Unit 0x5d7270-0x5df790 (split from unit_5cd0de.cpp; start: low, by behaviour): anim group data, game
 // start-up and data loading (version check, scene lights, fonts, HUD textures, weapon data, ped / car groups);
@@ -264,7 +266,7 @@ void Func_5d73e0(int a0, short a1) { gGroupCounts[a0] = a1; }
 void Func_5d7400(int a0, short a1) { gPedGroupCounts[a0] = a1; }
 
 // 0x5d7420
-void CUnk_5cd0de::Func_5d7420(float a0) { field_228 = a0; }
+void CVehicleModelInfo::Func_5d7420(float a0) { field_228 = a0; }
 
 // Version check hidden in models\coll\peds.col: from offset 100, every 100th byte minus 0x17 spells
 // "grandtheftauto3" + the version, which is kept; else "Invalid version" and hang.
@@ -455,10 +457,6 @@ bool Func_5d75c0(const char*) {
 void Func_764d40(int a);                 // 0x764d40
 CPad* GetPad(int i);                     // 0x550530
 extern CInteriorMgr gInteriorMgr_c3c788; // 0xc3c788
-struct CUnk_c44d20_5d7 {
-    bool Func_5bb1f0(); // 0x5bb1f0
-};
-extern CUnk_c44d20_5d7 g_c44d20; // 0xc44d20
 struct CUnk_cdb260_5d7 {
     void Func_745ea0(); // 0x745ea0
 };
@@ -472,7 +470,7 @@ bool Func_5d7830() {
     Func_764d40(1);
     LoadingScreen_5d7("Loading the Game", "Procedural Interiors", 0);
     gInteriorMgr_c3c788.Func_5de7d0();
-    g_c44d20.Func_5bb1f0();
+    g_c44d20.Init();
     g_cba5c8.Init();
     gObj_cdb260_5d7.Func_745ea0();
     return true;
@@ -1974,6 +1972,9 @@ CAnimGroupData_5daa30::CAnimGroupData_5daa30() {
         v1[i] = v2[i] = 0.0f;
 }
 
+// 0x5dab00 is `CAnimGroupSlot_5d7270::operator=` by behaviour (calls 0x5d7270, returns this), but as a member of that
+// class MSVC sees the callee's body and keeps this in ecx (55.6%): the call has to stay opaque, so it is a method of
+// the placeholder (declared there with the address only).
 // 0x5dab00
 CUnk_5cd0de* CUnk_5cd0de::Func_5dab00(int a0) {
     Func_5d7270(a0);

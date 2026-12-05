@@ -19,14 +19,13 @@
 #include <stdlib.h>
 #include <new>
 #include "BaseModelInfo.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
 void Func_4680f0(int); // 0x4680f0
 
 class CUnk_679480 { // placeholder: class unknown (row 0x679480)
 public:
     void Func_679510(int a0);
-    bool Func_67a0f0(CPed* p0);
     char pad_0[0x8];
     char field_8; // +0x8
     char pad_9[0x3];
@@ -36,20 +35,6 @@ public:
     CUnk_679480* field_1c; // +0x1c
     int field_20;          // +0x20
     char pad_24[0x405];
-    char field_429; // +0x429
-};
-
-class CUnk_679480_2 { // placeholder: class unknown (row 0x679480)
-public:
-    bool Func_67ad10();
-    char pad_0[0xc];
-    char field_c; // +0xc
-    char field_d; // +0xd
-    char pad_e[0x2];
-    int field_10; // +0x10
-    char pad_14[0x8];
-    CUnk_679480_2* field_1c; // +0x1c
-    char pad_20[0x409];
     char field_429; // +0x429
 };
 
@@ -83,12 +68,13 @@ int CTaskSimpleHitHead::GetTaskType() { return 500; }
 // 0x679560
 CTaskSimpleHitHead::~CTaskSimpleHitHead() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
     }
 }
 
+// Anim-finished callback of CTaskSimpleHitHead (registered with this = the HitHead).
 // 0x679620
-CUnk_679480* Func_679620(int a0, CUnk_679480* p1) {
+CTaskSimpleHitHead* Func_679620(int a0, CTaskSimpleHitHead* p1) {
     p1->field_c = 0;
     p1->field_8 = 1;
     return p1;
@@ -98,12 +84,12 @@ CUnk_679480* Func_679620(int a0, CUnk_679480* p1) {
 bool CTaskSimpleHitHead::MakeAbortable(void*, int priority, void*) {
     if (priority != 1 && priority != 2) {
         if (field_c)
-            ((CUnk_4d8050*)field_c)->field_1c = g_8a2590;
+            ((CAnimBlendAssociation*)field_c)->blendDelta = g_8a2590;
         return false;
     }
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->field_1c = g_8a2590;
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->blendDelta = g_8a2590;
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
         field_c = 0;
     }
     field_8 = 1;
@@ -123,7 +109,7 @@ int CTaskSimpleEvasiveStep::GetTaskType() { return 501; }
 // 0x6796b0
 CTaskSimpleEvasiveStep::~CTaskSimpleEvasiveStep() {
     if (field_10) {
-        field_10->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        field_10->SetFinishCallback(AssocDeleteCB, 0);
     }
     if (field_8) {
         field_8->RemoveReference(&field_8);
@@ -136,8 +122,8 @@ bool CTaskSimpleEvasiveStep::MakeAbortable(void*, int priority, void*) {
     if (priority != 1 && priority != 2)
         return false;
     if (field_10) {
-        field_10->field_1c = g_8a2590;
-        field_10->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        field_10->blendDelta = g_8a2590;
+        field_10->SetFinishCallback(AssocDeleteCB, 0);
         field_10 = 0;
     }
     return true;
@@ -145,11 +131,11 @@ bool CTaskSimpleEvasiveStep::MakeAbortable(void*, int priority, void*) {
 
 // anim finish callback: the step anim ended
 // 0x679770
-void Func_679770(CUnk_4d8050* assoc, void* data) {
+void Func_679770(CAnimBlendAssociation* assoc, void* data) {
     CTaskSimpleEvasiveStep* t = (CTaskSimpleEvasiveStep*)data;
-    t->field_10->field_2e |= 4;
-    if (t->field_10->field_1c >= 0.0f)
-        t->field_10->field_1c = g_8a2590;
+    t->field_10->flags |= 4;
+    if (t->field_10->blendDelta >= 0.0f)
+        t->field_10->blendDelta = g_8a2590;
     t->field_c = 1;
     t->field_10 = 0;
 }
@@ -222,7 +208,7 @@ CTaskSimpleEvasiveDive::~CTaskSimpleEvasiveDive() {
         field_8->RemoveReference(&field_8);
     }
     if (field_10) {
-        ((CUnk_4d8050*)field_10)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_10)->SetFinishCallback(AssocDeleteCB, 0);
         return;
     }
 }
@@ -233,7 +219,7 @@ extern float g_8a2478; // 0x8a2478
 bool CTaskSimpleEvasiveDive::MakeAbortable(void*, int priority, void* event) {
     if (priority == 2) {
         if (field_10)
-            ((CUnk_4d8050*)field_10)->field_1c = g_8a2478;
+            ((CAnimBlendAssociation*)field_10)->blendDelta = g_8a2478;
         return true;
     }
     if (!event || ((CEvent*)event)->GetEventType() != 9)
@@ -245,8 +231,9 @@ bool CTaskSimpleEvasiveDive::MakeAbortable(void*, int priority, void* event) {
     return weapon == 49 || weapon == 50;
 }
 
+// Anim-finished callback of CTaskSimpleEvasiveDive (registered with this = the dive).
 // 0x679c20
-CUnk_679480_2* Func_679c20(int a0, CUnk_679480_2* p1) {
+CTaskSimpleEvasiveDive* Func_679c20(int a0, CTaskSimpleEvasiveDive* p1) {
     p1->field_c = 1;
     p1->field_10 = 0;
     return p1;
@@ -352,8 +339,9 @@ CTaskComplexHitPedWithCar::~CTaskComplexHitPedWithCar() {
 void* CTaskComplexHitPedWithCar::ControlSubTask(void* p) { return m_pSubTask; }
 
 // 0x67a0f0
-bool CUnk_679480::Func_67a0f0(CPed* p0) {
-    if (field_10 > (p0->IsPlayer() ? 20.0f : 12.0f)) {
+bool CTaskComplexHitPedWithCar::Func_67a0f0(void* p0) {
+    CPed* ped = (CPed*)p0;
+    if (field_10 > (ped->IsPlayer() ? 20.0f : 12.0f)) {
         return true;
     }
     return false;
@@ -685,8 +673,8 @@ float CTaskComplexWalkRoundCar::BuildRoute(CPed* ped) {
 }
 
 // 0x67ad10
-bool CUnk_679480_2::Func_67ad10() {
-    if ((field_d & 1) && field_1c && (field_1c->field_429 & 4)) {
+bool CTaskComplexWalkRoundCar::HasDoor() {
+    if ((field_d & 1) && field_1c && (((CVehicle*)field_1c)->m_vehicleFlagBytes[1] & 4)) {
         return true;
     }
     return false;
@@ -1136,16 +1124,16 @@ CPointRoute& CPointRoute::CopyFrom_67c6e0(const CPointRoute& source) {
 
 // 0x67c7a0
 void CTaskSimpleHitHead::Func_67c7a0(CPed* ped) {
-    CUnk_4d8050* anim = Func_4de870(ped->m_rwObject, 0, 0x26, g_8a251c);
+    CAnimBlendAssociation* anim = Func_4de870(ped->m_rwObject, 0, 0x26, g_8a251c);
     field_c = (intptr_t)anim;
-    anim->Func_4d8e10((intptr_t)Func_679620, (intptr_t)this);
+    anim->SetFinishCallback((AnimCallback)Func_679620, this);
 }
 
 // 0x67c860
 void CTaskSimpleEvasiveStep::Func_67c860(CPed* ped) {
     field_10 = Func_4de870(ped->m_rwObject, 0, 0x7e, g_8a251c);
-    field_10->field_2e &= ~4;
-    field_10->Func_4d8e10((intptr_t)Func_679770, (intptr_t)this);
+    field_10->flags &= ~4;
+    field_10->SetFinishCallback((AnimCallback)Func_679770, this);
 }
 
 // 0x67c920 target: ??_GCTaskSimpleEvasiveDive@@UAEPAXI@Z
@@ -1159,9 +1147,9 @@ CWanted_67c* FindPlayerWanted_67c(int player); // 0x560f00
 void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
     CPed* ped = (CPed*)p;
     ped->Say(0x4a, 0, 1.0f, 0, 0, 0);
-    CUnk_4d8050* anim = Func_4de870(ped->m_rwObject, 0, 0x7f, g_8a251c);
+    CAnimBlendAssociation* anim = Func_4de870(ped->m_rwObject, 0, 0x7f, g_8a251c);
     field_10 = (intptr_t)anim;
-    anim->Func_4d8e10((intptr_t)Func_679c20, (intptr_t)this);
+    anim->SetFinishCallback((AnimCallback)Func_679c20, this);
     if (field_8 && ped->m_pedType == 6) {
         CPed* driver = ((CVehicle*)field_8)->m_driver;
         if (driver && driver->IsPlayer()) {
@@ -1776,8 +1764,8 @@ bool CTaskSimpleEvasiveStep::ProcessPed(void* p) {
         if ((((CEntity*)field_8)->m_typeStatus & 7) == 2)
             ped->Say(0x4a, 0, 1.0f, 0, 0, 0);
         field_10 = Func_4de870(ped->m_rwObject, 0, 0x7e, g_8a251c);
-        field_10->field_2e &= ~4;
-        field_10->Func_4d8e10((intptr_t)Func_679770, (intptr_t)this);
+        field_10->flags &= ~4;
+        field_10->SetFinishCallback((AnimCallback)Func_679770, this);
     }
     return false;
 }
@@ -2048,9 +2036,9 @@ bool CTaskSimpleHitHead::ProcessPed(void* p) {
         return true;
     if (!field_c) {
         CPed* ped = (CPed*)p;
-        CUnk_4d8050* assoc = Func_4de870(ped->m_rwObject, 0, 0x26, g_8a251c);
+        CAnimBlendAssociation* assoc = Func_4de870(ped->m_rwObject, 0, 0x26, g_8a251c);
         field_c = (intptr_t)assoc;
-        assoc->Func_4d8e10((intptr_t)Func_679620, (intptr_t)this);
+        assoc->SetFinishCallback((AnimCallback)Func_679620, this);
     }
     return field_8;
 }
@@ -2142,7 +2130,7 @@ void* CTaskComplexWalkRoundCar::CreateFirstSubTask(void* p) {
     float threshold = field_c == 4 ? g_8a1f38 : field_c == 6 ? g_8a24b8_67f
                                                              : g_8ba1fc_67f;
     if (ped->IsPlayer()) {
-        CUnk_6ac4b8_2* manager = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
+        CTaskManager* manager = (CTaskManager*)((char*)ped->m_intelligence + 4);
         CTask* task = manager->FindTaskByTypeInSlot(3, 0x2bd);
         if (task)
             field_54 = ((CTaskComplexEnterCarAsDriver*)task)->field_4c; // slot 3 task of type 0x2bd

@@ -92,7 +92,7 @@ public:
     void Func_545050(CVector* o1, CVector* o2, CVector* o3, CVector* o4);            // 0x545050 the col box's ground corners
     void Func_542bb0(int a);                                                         // 0x542bb0 0x542b70 on every material of the rw object
     bool Func_543f10(CEntity* e);                                                    // 0x543f10 the col models' bounding spheres overlap
-    bool IsStaticOrWaitingForCollision();                                            // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)
+    int IsStaticOrWaitingForCollision();                                             // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)
     char Func_46f220();                                                              // 0x46f220
     bool HasPreRenderEffects();                                                      // 0x5424d0
     void UpdateRwFrame();                                                            // 0x542460 0x825120 on the rw object's frame (+4)
@@ -109,6 +109,8 @@ public:
     void RegisterReference(void** ptr);                                              // 0x568e60 registers ptr as a reference to this entity
     int GetStatus();                                                                 // 0x4043f0 m_status
     int GetModelIndex();                                                             // 0x404430 m_modelIndex (sign-extended)
+    void Func_404410(char a0);                                                       // 0x404410 sets m_IplIndex (+0x2e)
+    void Func_404450(CEntity* a0);                                                   // 0x404450 sets m_lod (+0x30)
     bool IsInCurrentArea();                                                          // 0x4071a0 area byte +0x2f is the current area or 13
     bool IsInArea_4071c0(int area);                                                  // 0x4071c0 area byte +0x2f is area or 13
     CVector* GetBoundCentre(CVector* out);                                           // 0x543cd0 (name as in unit_468550.cpp)
@@ -125,6 +127,7 @@ public:
     CVector* GetOffset_542e50(CVector* out, CVector* v);                             // 0x542e50 the same, returning out
     float GetDistanceFromCentreOfMassToBase();                                       // 0x546c30 deletes the rw object, drops an unused model (0x408cd0), sets the index
     void AllocateMatrix();                                                           // 0x560570  (from unit_7587d0.cpp)
+    void Func_674d20(char a0);                                                       // 0x674d20 byte store to m_flags (from CarEnterExit.cpp)
     float GetHeading();                                                              // 0x444b40  (from unit_61bb76.cpp)
     bool IsOccluded();                                                               // 0x73dda0  (from unit_568ca0.cpp) (name from behaviour)
     void SetOrientation(float x, float y, float z);                                  // 0x43bee0  (from unit_46ad39.cpp)

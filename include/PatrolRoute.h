@@ -10,6 +10,7 @@ struct CNamePair_697 {
     ~CNamePair_697();                    // 0x46f2b0 (empty)
     bool Equals(const CNamePair_697* o); // 0x690a00 both names equal
     bool IsEmpty();                      // 0x690aa0 no anim name
+    bool Func_690a80(const CNamePair_697* o); // 0x690a80 not equal (Equals, negated)
     char name[0x18];                     // +0x0
     char name2[0x10];                    // +0x18
 };
@@ -23,6 +24,9 @@ public:
     void Assign(const CPatrolRoute* o);     // 0x697070 count, then points and names up to it
     void Reverse();                         // 0x697100
     bool Equals(CPatrolRoute* o);           // 0x690e30 count, points and names up to it
+    bool Func_690ee0(CPatrolRoute* o);      // 0x690ee0 not equal (Equals, negated)
+    int Func_690f00(int a0);                // 0x690f00 address of points[a0]
+    int Func_690f20(int a0);                // 0x690f20 address of pairs[a0]
     int count;                              // +0x0
     CNamePair_697 pairs[8];                 // +0x4
     CVector points[8];                      // +0x144

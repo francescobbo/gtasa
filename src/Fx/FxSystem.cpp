@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <new>
 #include "Fx.h"
+#include "Entity.h"
 #include "AEAudioEntity.h"
 #include "AESound.h"
 void Func_778680(int);                                                   // 0x778680
@@ -13,8 +14,8 @@ int RpHAnimIDGetIndex(int, int);         // 0x7f99a0
 int RpHAnimHierarchyGetMatrixArray(int); // 0x7f9920
 int Func_778660(int, int);               // 0x778660
 class CFxManager;
-extern CFxManager g_b126fc;      // 0xb126fc
-int RwMatrixUpdate_8260c0(int*); // 0x8260c0
+extern CFxManager g_b126fc;              // 0xb126fc
+int RwMatrixUpdate_8260c0(RwMatrix_fx*); // 0x8260c0
 struct CThing {
     char pad[0x62];
     unsigned char bit0 : 1, bit1 : 1, bit2 : 1, bit3 : 1,
@@ -23,62 +24,12 @@ struct CThing {
     void SetBit5(bool v);
 };
 
-class CUnk_4b155f { // placeholder: class unknown (row 0x4b155f)
-public:
-    int Func_4b1fb0();
-    void Func_4b1560(char a0);
-    void Func_4b1dc0(CUnk_4b155f* p0);
-    CUnk_4b155f* Func_4b1580();
-    void Func_4b2360(char a0);
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    int field_8;  // +0x8
-    char field_c; // +0xc
-    char pad_d[0x3];
-    int field_10; // +0x10
-    char pad_14[0x3c];
-    char field_50; // +0x50
-    char pad_51[0x11];
-    unsigned char : 2;
-    unsigned char field_62_b2 : 1; // +0x62
-    unsigned char : 5;
-    char pad_63[0x5];
-    int field_68; // +0x68
-    int field_6c; // +0x6c
-    int field_70; // +0x70
-};
-
-class CUnk_4b155f_2 { // placeholder: class unknown (row 0x4b155f)
-public:
-    int Func_4b1ca0(CUnk_4b155f_2* p0);
-    int Func_4b1cd0(CUnk_4b155f_2* p0);
-    float Func_4b1640(CUnk_4b155f_2* p0);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-    int field_10;  // +0x10
-    char pad_14[0x2c];
-    float field_40; // +0x40
-    float field_44; // +0x44
-    float field_48; // +0x48
-};
-
-class CUnk_4b155f_3 { // placeholder: class unknown (row 0x4b155f)
-public:
-    void Func_4b1a50(CUnk_4b155f_3* p0, int a1);
-    char pad_0[0xc];
-    int field_c; // +0xc
-    char pad_10[0x8];
-    int field_18; // +0x18
-};
-
 // 0x4b1560
-void CUnk_4b155f::Func_4b1560(char a0) { field_c = a0; }
+void FxPrim_c::Func_4b1560(char a0) { m_enabled = a0; }
 
 // 0x4b1580
-CUnk_4b155f* CUnk_4b155f::Func_4b1580() {
-    field_10 = 0;
+CFxSphere* CFxSphere::Func_4b1580() {
+    m_plane = 0;
     return this;
 }
 
@@ -106,8 +57,8 @@ bool CFxSphere::IsCollision(CFxSphere* s) {
 }
 
 // 0x4b1640
-float CUnk_4b155f_2::Func_4b1640(CUnk_4b155f_2* p0) {
-    return p0->field_4 * field_4 + p0->field_0 * field_0 + p0->field_8 * field_8 - p0->field_c;
+float CFxSphere::Func_4b1640(CFxPlane* p0) {
+    return p0->m_normal.y * m_centre.y + p0->m_normal.x * m_centre.x + p0->m_normal.z * m_centre.z - p0->m_dist;
 }
 
 // the bounding sphere first, then the planes starting at the one that rejected this sphere last
@@ -223,10 +174,10 @@ void CFxSystem::Kill() {
 }
 
 // 0x4b1a50
-void CUnk_4b155f_3::Func_4b1a50(CUnk_4b155f_3* p0, int a1) {
-    int r0 = GetAnimHierarchyFromSkinClump(p0->field_18);
+void CFxSystem::Func_4b1a50(char* ped, int a1) {
+    int r0 = GetAnimHierarchyFromSkinClump((intptr_t)((CEntity*)ped)->m_rwObject);
     int r1 = RpHAnimIDGetIndex(r0, a1);
-    field_c = RpHAnimHierarchyGetMatrixArray(r0) + (r1 << 6);
+    m_parent = (RwMatrix_fx*)(RpHAnimHierarchyGetMatrixArray(r0) + (r1 << 6));
 }
 
 extern CFxQuality gFx; // 0xb125e0
@@ -264,19 +215,19 @@ void CFxSystem::AddParticleMat(RwMatrix_fx* m, CVector* vel, float time, CFxPrtM
 }
 
 // 0x4b1ca0
-int CUnk_4b155f_2::Func_4b1ca0(CUnk_4b155f_2* p0) {
-    field_40 = p0->field_0;
-    field_44 = p0->field_4;
-    field_48 = p0->field_8;
-    return RwMatrixUpdate_8260c0(&field_10);
+int CFxSystem::Func_4b1ca0(CVector* p0) {
+    m_local[12] = p0->x;
+    m_local[13] = p0->y;
+    m_local[14] = p0->z;
+    return RwMatrixUpdate_8260c0(&m_local);
 }
 
 // 0x4b1cd0
-int CUnk_4b155f_2::Func_4b1cd0(CUnk_4b155f_2* p0) {
-    field_40 = p0->field_0 + field_40;
-    field_44 = p0->field_4 + field_44;
-    field_48 = p0->field_8 + field_48;
-    return RwMatrixUpdate_8260c0(&field_10);
+int CFxSystem::Func_4b1cd0(CVector* p0) {
+    m_local[12] = p0->x + m_local[12];
+    m_local[13] = p0->y + m_local[13];
+    m_local[14] = p0->z + m_local[14];
+    return RwMatrixUpdate_8260c0(&m_local);
 }
 
 // 0x4b1d00
@@ -289,10 +240,8 @@ void CFxSystem::SetConstTime(unsigned char on, float time) {
 void CFxSystem::SetRateMult(float m) { m_rateMult = (short)(m * 1000.0f); }
 
 // 0x4b1dc0
-void CUnk_4b155f::Func_4b1dc0(CUnk_4b155f* p0) {
-    field_68 = p0->field_0;
-    field_6c = p0->field_4;
-    field_70 = p0->field_8;
+void CFxSystem::Func_4b1dc0(CVector* p0) {
+    m_velocity = *p0;
 }
 
 void* RwMalloc_fx1d(int size, int hint); // 0x778660
@@ -351,7 +300,7 @@ void CFxSystem::GetCompositeMatrix(RwMatrix_fx* out) {
 }
 
 // 0x4b1fb0
-int CUnk_4b155f::Func_4b1fb0() { return field_50; }
+int CFxSystem::GetPlayStatus() { return (signed char)m_playStatus; } // the original reads the byte signed (movsx)
 
 // 0x4b1fc0
 void CThing::SetBit1(bool v) { bit1 = v; }
@@ -373,7 +322,7 @@ bool CFxSystem::GetBoundingSphereWld(CFxSphere* out) {
 }
 
 // 0x4b2360
-void CUnk_4b155f::Func_4b2360(char a0) { field_62_b2 = a0; }
+void CFxSystem::Func_4b2360(char a0) { field_62_b2 = a0; }
 
 // 0x4b2380
 void CThing::SetBit5(bool v) { bit5 = v; }
@@ -607,32 +556,24 @@ void CFxSystem::Func_4b1f40() {
 }
 
 // walks the sectors of the object at +0x8 and calls cb for each entry owned by this (partial draft)
-// 0x4b1fe0 target: ?Func_4b1fe0@CUnk_4b1fe0@@QAEHP6AXHHPAH@ZH@Z
-class CUnk_4b1fe0 {
-public:
-    int Func_4b1fe0(void (*cb)(int, int, int*), int extra);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    int field_8; // +0x8
-};
-
-int CUnk_4b1fe0::Func_4b1fe0(void (*cb)(int, int, int*), int extra) {
-    int self = (intptr_t)this;
+// calls cb for every live particle of this system in the prims of type 0 (partial draft)
+// 0x4b1fe0
+int CFxSystem::Func_4b1fe0(void (*cb)(int, int, int*), int extra) {
     int count = 0;
     int i = 0;
-    if (*(signed char*)(this->field_8 + 0x1b) <= 0)
+    if (m_bp->m_numPrims <= 0)
         return 0;
     do {
-        for (int n = *(int*)(*(int*)(*(int*)(this->field_8 + 0x1c) + i * 4) + 0x20); n != 0; n = *(int*)(n + 4)) {
-            int sector = *(int*)(*(int*)(this->field_8 + 0x1c) + i * 4);
-            signed char flag = *(signed char*)(sector + 4);
-            if (flag == 0 && self == *(int*)(n + 0x28)) {
-                cb(n, flag, &extra);
+        for (CFxParticle* n = (CFxParticle*)m_bp->m_prims[i]->m_particles.head; n != 0; n = (CFxParticle*)n->next) {
+            FxPrimBP_c* sector = m_bp->m_prims[i];
+            signed char flag = sector->m_type;
+            if (flag == 0 && this == n->m_system) {
+                cb((intptr_t)n, flag, &extra);
                 count++;
             }
         }
         i++;
-    } while (i < *(signed char*)(this->field_8 + 0x1b));
+    } while (i < m_bp->m_numPrims);
     return count;
 }
 
@@ -643,7 +584,7 @@ extern float g_8a32e0; // 0x8a32e0 -999999.0
 void CFxSystem::GetBoundingBoxWld(float* out) {
     out[0] = out[2] = out[4] = g_8a4448;
     out[1] = out[3] = out[5] = g_8a32e0;
-    if (((CUnk_4b1fe0*)this)->Func_4b1fe0(Func_4b2060, (intptr_t)out) == 0) {
+    if (Func_4b1fe0(Func_4b2060, (intptr_t)out) == 0) {
         RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
         if (m_parent)
             RwMatrixMultiply(m, &m_local, m_parent);

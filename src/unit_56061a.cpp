@@ -9,10 +9,9 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Unk_56061a.h"
+#include "PlayerInfo.h"
 
 // Unit 0x56061a-0x560fe0 (no RTTI; end: low objmap boundary): matrix link list, FindPlayer* helpers.
-class CUnk_56061a;
-extern CUnk_56061a* gQuadTreePool;  // 0xc019b0
 extern char gArr_c100d0[];          // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
 extern unsigned char gField_c100bc; // 0xc100bc: current player index
 extern char gArr_c100d0[];          // 0xc100d0: player records (0x190 bytes)
@@ -75,8 +74,8 @@ void CUnk_56061a_3::Func_560710(CUnk_56061a_3* p0, int a1) {
 }
 
 // 0x560750
-void CUnk_56061a::Func_560750(CEntity* e) {
-    CEntity** slot = (CEntity**)((char*)this + 0xd8);
+void CPlayerInfo::Func_560750(CVehicle* e) {
+    CVehicle** slot = &field_d8;
     if (*slot)
         (*slot)->CleanUpOldReference((void**)slot);
     *slot = e;
@@ -85,8 +84,8 @@ void CUnk_56061a::Func_560750(CEntity* e) {
 }
 
 // 0x560780
-char CUnk_56061a::Func_560780() {
-    if (field_b0) {
+char CPlayerInfo::Func_560780() {
+    if (m_pRemoteVehicle) {
         return 1;
     }
     return field_dd != 0;
@@ -96,7 +95,7 @@ float GetATanOfXY(float x, float y); // 0x54cbd0
 // keeps the vehicle with the best score: facing it (ped heading vs direction to it) times
 // closeness (10 - dist); ties go to the later one
 // 0x5607a0
-void CUnk_56061a::Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best) {
+void CPlayerInfo::Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best) {
     CMatrix* pm = ped->m_matrix;
     float heading = GetATanOfXY(pm->up.x, pm->up.y);
     float diff = (double)heading - GetATanOfXY(PosOf_560a((char*)veh)->x - PosOf_560a((char*)ped)->x, PosOf_560a((char*)veh)->y - PosOf_560a((char*)ped)->y);
@@ -124,7 +123,7 @@ void ClearScanCodes();                           // 0x57c660
 // front of the ped, scored by its sideways and forward offsets: the last one scoring under 1000
 // (the scan code is bumped but not stored on the objects)
 // 0x5608f0
-CEntity* CUnk_56061a::Func_5608f0(CPed* ped) {
+CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
     CMatrix* m = ped->m_matrix;
     CVector half;
     half.x = (float)(m->up.x * 0.5);

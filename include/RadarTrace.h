@@ -1,7 +1,7 @@
 #pragma once
 class CEntryExit;
-// A radar blip (0x28 bytes, 175 at 0xc36858; save block "RADAR", 0x5f1580 / 0x5f10f0). Name unknown.
-class CUnk_5f1580 {
+// A radar blip (0x28 bytes, 175 at 0xc36858; save block "RADAR", 0x5f1580 / 0x5f10f0). Name and layout: gta-reversed tRadarTrace (Radar.h, size 0x28).
+class tRadarTrace {
 public:
     char pad_0[0x20];
     CEntryExit* m_entryExit; // +0x20 saved as its pool index + 1
@@ -10,4 +10,4 @@ public:
     unsigned char m_type;    // +0x26 bits 2..5 the type
     char pad_27;
 };
-typedef char CUnk_5f1580_size_check[sizeof(CUnk_5f1580) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
+typedef char tRadarTrace_size_check[sizeof(tRadarTrace) == 0x28 || sizeof(void*) != 4 ? 1 : -1];

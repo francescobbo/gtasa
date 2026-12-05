@@ -13,6 +13,7 @@ class CPedGroupDefaultTaskAllocator;
 // one ped/task pair (0x14); ctor 0x605a20, also inlined into the intelligence ctor 0x6129f0
 struct CPedTaskPair {
     CPedTaskPair() : ped(0), task(0), field_8(-1), field_c(0), field_10(0) {}
+    CPedTaskPair(CPed* ped, CTask* task, int field8); // 0x605a20 (field_c and field_10 cleared)
     void SetTask(CTask* t); // 0x605a90 deletes the old task
     void Flush();           // 0x605ac0
     CPed* ped;              // +0x0
@@ -56,6 +57,7 @@ class CPedGroupIntelligence { // group + 0x30
 public:
     CPedGroupIntelligence();                                                             // 0x6129f0
     void Flush();                                                                        // 0x612da0
+    void Func_612d90(int a0);                                                            // 0x612d90 sets field_298
     int AddEvent(CEvent* e);                                                             // 0x612ef0
     void SetDefaultTaskAllocatorType(int t);                                             // 0x617720
     void SetTask_612fe0(CPed* p, CTask* t, CPedTaskPair* pairs, int slot, bool force);   // 0x612fe0 a copy of t for p's pair (kept when force is clear and the type is the same)

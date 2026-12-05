@@ -83,7 +83,7 @@ void CTaskComplexBeInGroup::Func_6554d0(void* p) {
     CPedGroupIntelligence* intel = &gPedGroups[field_c].intel;
     CTask* t = intel->Func_614270(ped);
     int slot = intel->Func_6142b0(ped);
-    CTask* cur = (CTask*)((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(slot);
+    CTask* cur = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(slot);
     if (field_20) {
         if (t == (CTask*)field_20 && !cur) {
             intel->Func_614370(ped, (CTask*)field_20);
@@ -94,14 +94,14 @@ void CTaskComplexBeInGroup::Func_6554d0(void* p) {
     }
     if (t == (CTask*)field_20)
         return;
-    if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(field_24))
-        ((CTask*)((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(field_24))->MakeAbortable(ped, 0, 0);
+    if (((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(field_24))
+        ((CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(field_24))->MakeAbortable(ped, 0, 0);
     if (cur && !cur->MakeAbortable(ped, 1, 0))
         return;
     field_20 = (intptr_t)t;
     field_24 = slot;
     if (t)
-        ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t->Clone(), slot);
+        ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t->Clone(), slot);
 }
 
 // the group's primary task for the ped: a new one (or none: type 200) replaces the subtask when

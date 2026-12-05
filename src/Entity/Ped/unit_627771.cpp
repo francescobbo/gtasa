@@ -1,4 +1,5 @@
 #include "Vehicle.h"
+#include "Fire.h"
 #include <windows.h>
 #include "DraftArg.h"
 #include "PlayerData.h"
@@ -424,14 +425,14 @@ void CPed::UpdateAimedAtPed(bool b) {
         return;
     if (!(*(unsigned char*)(Func_7771e0_627(rec[0], this->GetCurrentWeaponSkill()) + 0x18) & 1))
         return;
-    CUnk_61bb76* tIntel = (CUnk_61bb76*)((*(char**)&target->m_intelligence));
+    CPedIntelligence* tIntel = (CPedIntelligence*)((*(char**)&target->m_intelligence));
     if (!((CIntel_61cfb0*)((char*)tIntel))->Func_61cfb0((CVector*)posBase))
         return;
-    CTask* task = (*(CTask**)&tIntel->field_4); // the first primary task
+    CTask* task = tIntel->m_taskManager.primary[0]; // the first primary task
     if (!task)
-        task = (*(CTask**)&tIntel->field_8);
+        task = tIntel->m_taskManager.primary[1];
     if (!task)
-        task = (*(CTask**)&tIntel->pad_9[3]);
+        task = tIntel->m_taskManager.primary[2];
     if (task && task->GetTaskType() == 0x259)
         return;
     if (rec[0] != 0x17)
@@ -444,7 +445,7 @@ void CPed::UpdateAimedAtPed(bool b) {
         group->intel.AddEvent(&ge);
     } else {
         CEventGunAimedAt ev((CReferenced*)this);
-        ((CUnk_61bb76*)((char*)tIntel))->GetEventGroup()->Add(&ev, false);
+        ((CPedIntelligence*)((char*)tIntel))->GetEventGroup()->Add(&ev, false);
     }
 }
 
@@ -553,9 +554,6 @@ void CPlayerPed::Func_629410(CVector* target) {
     Func_627780();
 }
 
-struct CUnk730_629e {
-    void Func_549220(); // 0x549220 (ped +0x730)
-};
 struct CPedGroupIntel_629e {
     void SetDefaultTaskAllocatorType(int t); // 0x617720
 };
@@ -682,7 +680,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     p->Func_5fd600();
     this->field_46c |= 0x2000;
     if ((this->field_730))
-        ((((CUnk730_629e*)this->field_730)))->Func_549220();
+        ((CFire*)this->field_730)->Func_549220();
     p->SetPedState(1);
     p->SetMoveState(1);
     this->field_46c &= 0xfbffffff;

@@ -24,8 +24,19 @@ struct CWeaponInfo {
     float Func_619750(bool duck);                // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
     float Func_619790(bool duck);                // 0x619790 the same for +0xc / +0x4
     float Func_63b980(char duck);                // 0x63b980 duck ? +0x54 : +0x48 (char argument, as the original)
+    void Func_63ba50(short a0);                  // 0x63ba50 (+0x34, from unit_63b931.cpp)
+    void Func_63baa0(char a0);                   // 0x63baa0 (+0x3a)
+    void Func_63bae0(char a0);                   // 0x63bae0 (+0x30)
+    void Func_63bb00(char a0);                   // 0x63bb00 (+0x33)
     short clipSize;                              // +0x20
-    char pad_22[0x48 - 0x22];
+    char pad_22[0x30 - 0x22];
+    char field_30; // +0x30 (0x63bae0, setter; the readers are not in the exe)
+    char pad_31[0x2];
+    char field_33;  // +0x33 (0x63bb00)
+    short field_34; // +0x34 (0x63ba50)
+    char pad_36[0x4];
+    char field_3a; // +0x3a (0x63baa0)
+    char pad_3b[0x48 - 0x3b];
     float field_48; // +0x48 (duck ? +0x54 : +0x48, 0x63b980)
     char pad_4c[0x54 - 0x4c];
     float field_54; // +0x54
@@ -43,6 +54,9 @@ class CWeapon {
 public:
     CWeapon();                                                                                                           // 0x444ba0 (fx fields cleared)
     ~CWeapon();                                                                                                          // 0x443df0 out of line, empty
+    void Func_443dc0(CWeapon* p0);                                                                                       // 0x443dc0 copies type..field_10 (the five dwords before field_14)
+    CWeapon* Func_444b70(CWeapon* p0);                                                                                   // 0x444b70 the same, returns this
+    void Func_443e00(char a0);                                                                                           // 0x443e00 field_14b = a0
     CWeapon(int type, int ammo);                                                                                         // 0x76df20
     bool Func_772e30(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
     void Shutdown();                                                                                                     // 0x76d690 drops the weapon: model refs released, slot cleared

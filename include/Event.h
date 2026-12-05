@@ -48,7 +48,7 @@ public:
     virtual bool TakesPriorityOver(CEvent* other);                                                    // 0x4b3370
     virtual float GetLocalSoundLevel();                                                               // 0x422080
     virtual bool DoInformVehicleOccupants(void* p);                                                   // 0x422090
-    virtual int IsValid(void* p);                                                                     // 0x4b3780
+    virtual bool IsValid(void* p);                                                                     // 0x4b3780
     virtual bool CanBeInterruptedBySameEvent();                                                       // 0x4b3760
     void CEventCtor_4b3720();                                                                         // 0x4b3720 CEvent ctor (out-of-line copy)  (from unit_623985.cpp)
     void CEventDtor_4b3770();                                                                         // 0x4b3770 CEvent dtor  (from unit_623985.cpp)

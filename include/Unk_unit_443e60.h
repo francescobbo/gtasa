@@ -159,18 +159,3 @@ struct CThis_448290_6ddb50 {
 struct CThis_448290_70ffe0 {
     void Call(int); // 0x70ffe0
 };
-struct CThis_449ee0_4fb500 {
-    void Call(); // 0x4fb500
-};
-
-class CUnk_449ee0 {
-public:
-    void* vftable;
-    void Func_449ee0();
-};
-
-class CUnk_449f30 {
-public:
-    void* vftable;
-    void Func_449f30();
-};

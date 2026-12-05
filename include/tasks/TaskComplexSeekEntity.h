@@ -42,6 +42,12 @@ public:
     void* CreateFirstSubTask(void* ped);
     void* ControlSubTask(void* ped);
     CTask* CreateSubTask(int type, CPed* ped);
+    void SetBit3(char v);           // 0x696680 (FixedPos instance, src/Tasks/TaskTypes/unit_6939c0.cpp; XYOffset copy 0x68a680)
+    void SetMoveState(int v);       // 0x6966a0 (FixedPos instance; XYOffset copy 0x68a6a0)
+    void SetRadius3(float v);       // 0x6966b0 (FixedPos instance; XYOffset copy 0x68a6b0)
+    void Func_499120(int v);        // 0x499120 (RadiusAngleOffset instance: stores moveState like SetMoveState 0x499370; owner of the twin not known)
+    CEntitySeekPosCalculatorRadiusAngleOffset* Func_49be00(CEntitySeekPosCalculatorRadiusAngleOffset* p); // 0x49be00 (RadiusAngleOffset instance: copies radius and angle into calc)
+    void Func_4c5720(float r);      // 0x4c5720 (Standard only, defined in src/unit_4c12b0.cpp: the same body as 0x6c3d10, a second copy)
     void Func_6c3d10(float r);      // 0x6c3d10 (Standard only, defined in src/Tasks/TaskTypes/unit_6c30d0.cpp: retarget on a new radius)
     CVector GetSeekPos(CPed* ped) { // 0x4701a0
         CVector p;

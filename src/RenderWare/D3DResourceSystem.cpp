@@ -24,13 +24,17 @@ void Func_763c60();                                                             
 void Func_763c90();                                                                  // 0x763c90
 extern int gPlugin_94d868;                                                           // 0x94d868
 
-class CUnk_763c20 { // placeholder: class unknown (row 0x763c20)
-public:
-    void Func_7645b0(int); // 0x7645b0
-    void Func_764db0(int a0);
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    int* field_8; // +0x8
+// Growable int stack: +0 field_0 capacity, +4 field_4 count, +8 field_8 data (the pool of 0x764db0 / 0x7645b0;
+// 0x764510 builds it, 0x764550 frees it). Was two per-unit views (rows 0x763c20, 0x764510; the second had void** data).
+// The 64 of the name is not evidenced: push grows the buffer.
+struct StackU32x64_764550 {
+    int field_0;                  // +0x0
+    int field_4;                  // +0x4
+    int* field_8;                 // +0x8
+    void Func_764510(unsigned n); // 0x764510
+    void Func_7645b0(int n);      // 0x7645b0
+    void Func_764db0(int a0);     // 0x764db0
+    ~StackU32x64_764550();
 };
 
 // 0x763c20
@@ -500,7 +504,7 @@ bool CTexPool_d13c78::Push(IDirect3DTexture9* t) {
 
 // a raster's texture is done with: kept in a pool by (format, size, levels) for reuse, else released
 // 0x764db0
-void CUnk_763c20::Func_764db0(int a0) {
+void StackU32x64_764550::Func_764db0(int a0) {
     if (field_4 >= field_0) {
         int i;
         for (i = 0; field_4 >= field_0; i++) {
@@ -699,14 +703,7 @@ struct CPtrListRaw_764270 {
     void Func_7642f0();                         // 0x7642f0
     bool Func_7643f0(void* p);                  // 0x7643f0
     int Func_7644b0();                          // 0x7644b0
-};
-
-// Layout of 0x764510 (not yet tied to a class): field_0 = n, field_4 = 0, data at +0x8.
-struct CUnk_764510 {
-    int field_0;                  // +0x0
-    int field_4;                  // +0x4
-    void** data;                  // +0x8
-    void Func_764510(unsigned n); // 0x764510
+    bool Func_764d80(void* p);                  // 0x764d80
 };
 
 void* operator_new_8535ae(unsigned size); // 0x8535ae
@@ -782,18 +779,31 @@ int CPtrListRaw_764270::Func_7644b0() {
     return total;
 }
 
+// Push v while count < capacity. The original also reads and writes +0xc back (kept volatile: a no-op).
+// 0x764d80
+bool CPtrListRaw_764270::Func_764d80(void* p) {
+    volatile int& keep = field_c;
+    keep = keep;
+    if (count < capacity) {
+        data[count] = p;
+        count = count + 1;
+        return true;
+    }
+    return false;
+}
+
 // field_0 = n, data = n pointers (all-ones size on overflow), field_4 = 0.
 // 0x764510
-void CUnk_764510::Func_764510(unsigned n) {
-    void** p = new void*[n];
+void StackU32x64_764550::Func_764510(unsigned n) {
+    int* p = new int[n];
     field_0 = (int)n;
-    data = p;
+    field_8 = p;
     field_4 = 0;
 }
 
 // Resize to n ints: reallocates when n differs, copies min(n, count) old elements.
 // 0x7645b0
-void CUnk_763c20::Func_7645b0(int n) {
+void StackU32x64_764550::Func_7645b0(int n) {
     if (n == field_0)
         return;
     unsigned long long bytes = (unsigned long long)(unsigned)n * 4;
@@ -804,14 +814,6 @@ void CUnk_763c20::Func_7645b0(int n) {
     field_8 = p;
     field_0 = n;
 }
-
-// Stack<unsigned long,64> layout: +0 field_0, +4 count, +8 data.
-struct StackU32x64_764550 {
-    int field_0;   // +0x0
-    int field_4;   // +0x4
-    void* field_8; // +0x8
-    ~StackU32x64_764550();
-};
 
 // 0x764550 target: ??1StackU32x64_764550@@QAE@XZ
 StackU32x64_764550::~StackU32x64_764550() {
@@ -886,27 +888,4 @@ int Func_7649d0() {
     for (int i = 0; i < 17; i++)
         total += gPtrListTable_d13e58[i].Func_7644b0();
     return total;
-}
-
-// layout unknown beyond what 0x764d80 touches; +0xc is a read-modify-write no-op (kept volatile)
-class CUnk_764d80 {
-public:
-    bool Func_764d80(int v); // 0x764d80
-    int field_0;             // +0x0
-    int field_4;             // +0x4
-    int capacity;            // +0x8
-    volatile int field_c;    // +0xc
-    int count;               // +0x10
-    int* data;               // +0x14
-};
-
-// 0x764d80
-bool CUnk_764d80::Func_764d80(int v) {
-    field_c = field_c;
-    if (count < capacity) {
-        data[count] = v;
-        count = count + 1;
-        return true;
-    }
-    return false;
 }

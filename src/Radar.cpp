@@ -17,6 +17,7 @@
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
 #include "RwGlobals.h"
+#include "Vector2D.h"
 
 // Unit 0x59f8b0-0x5a6240 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): radar.
 extern char gPlayers[];            // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
@@ -58,11 +59,6 @@ int FindTxdSlot(const char* name);                   // 0x765ea0
 void PushCurrentTxd();                               // 0x765cd0
 void SetCurrentTxd(int slot);                        // 0x766020
 void PopCurrentTxd();                                // 0x765ce0
-class CUnk_59f8b0_2 {                                // placeholder: class unknown (row 0x59f8b0)
-public:
-    float field_0; // +0x0
-    float field_4; // +0x4
-};
 
 // the radar blip sprites from the "hud" dictionary
 // 0x59f8b0
@@ -87,11 +83,11 @@ int Func_59f940(int handle) {
 
 // a coordinate blip in the first free slot; its handle, -1 when all are used
 // 0x5a07b0
-void Func_5a07b0(CUnk_59f8b0_2* p0, CUnk_59f8b0_2* p1, int a2, int a3) {
-    p0->field_0 = p1->field_0 - (a2 * 500 - 3000.0);
-    p0->field_4 = -(p1->field_4 - ((12 - a3) * 500 - 3000.0));
-    p0->field_0 = p0->field_0 * 0.0020000000949949026;
-    p0->field_4 = 0.0020000000949949026 * p0->field_4;
+void Func_5a07b0(CVector2D* p0, CVector2D* p1, int a2, int a3) {
+    p0->x = p1->x - (a2 * 500 - 3000.0);
+    p0->y = -(p1->y - ((12 - a3) * 500 - 3000.0));
+    p0->x = p0->x * 0.0020000000949949026;
+    p0->y = 0.0020000000949949026 * p0->y;
 }
 
 // 0x5a09f0
@@ -284,11 +280,11 @@ void StreamRadarSections_5a1f10(int x, int y) {
 }
 extern char gIplLoadingDisabled; // 0x95c796
 // 0x5a1ff0
-bool Func_5a1ff0(CUnk_59f8b0_2* p0) {
-    if (!(p0->field_0 < -1.0f)) {
-        if (!(p0->field_0 > 1.0f)) {
-            if (!(p0->field_4 < -1.0f)) {
-                if (!(p0->field_4 > 1.0f)) {
+bool Func_5a1ff0(CVector2D* p0) {
+    if (!(p0->x < -1.0f)) {
+        if (!(p0->x > 1.0f)) {
+            if (!(p0->y < -1.0f)) {
+                if (!(p0->y > 1.0f)) {
                     return true;
                 }
                 return false;

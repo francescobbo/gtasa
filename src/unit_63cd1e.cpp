@@ -164,9 +164,9 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
 // 0x63d4c0
 void CTaskSimpleFight::Func_63d4c0(void* assoc, void* task) {
     CTaskSimpleFight* t = (CTaskSimpleFight*)task;
-    if (t->field_1c == (CUnk_4d8050*)assoc) {
+    if (t->field_1c == (CAnimBlendAssociation*)assoc) {
         t->field_1c = 0;
-    } else if (t->field_20 == (CUnk_4d8050*)assoc) {
+    } else if (t->field_20 == (CAnimBlendAssociation*)assoc) {
         t->field_20 = 0;
     }
     if (*(short*)((char*)assoc + 0x2c) == 0x2f) t->field_8 = 1;

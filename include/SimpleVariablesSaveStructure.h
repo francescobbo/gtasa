@@ -2,11 +2,11 @@
 #include <windows.h>
 
 // Save block 0 ("SIMPLE_VARIABLES" in 0x5ec310's block names): built on the stack by the save and load
-// code (0x5ece00, 0x5ed1d0), 0x138 bytes written to / read from the save file. Name unknown.
-class CUnk_5ed5f0 {
+// code (0x5ece00, 0x5ed1d0), 0x138 bytes written to / read from the save file. Name from gta-reversed CSimpleVariablesSaveStructure (same size, same Construct/Extract pair by behaviour).
+class CSimpleVariablesSaveStructure {
 public:
-    void Func_5ed5f0();             // 0x5ed5f0 fill from the game state
-    void Func_5ed920(int* version); // 0x5ed920 apply to the game state
+    void Construct();           // 0x5ed5f0 fill from the game state
+    void Extract(int* version); // 0x5ed920 apply to the game state
 
     int field_0;            // +0x0 version (0x5ec960)
     char field_4[0x64];     // +0x4 GXT save name
@@ -72,4 +72,4 @@ public:
     bool field_136;       // +0x136
     char pad_137;
 };
-typedef char CUnk_5ed5f0_size_check[sizeof(CUnk_5ed5f0) == 0x138 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CSimpleVariablesSaveStructure_size_check[sizeof(CSimpleVariablesSaveStructure) == 0x138 || sizeof(void*) != 4 ? 1 : -1];

@@ -1,0 +1,52 @@
+#pragma once
+#include "List_4b0300.h"
+class CObject;
+struct CPlantRec54_5f9;
+// The procedural object manager at 0xc44d20 (src/Plant/ProcObjectMan.cpp): the types read from
+// data\procobj.dat and the nodes of the placed objects. Ctor 0x5bb170, dtor 0x5ba2a0.
+
+// a procedural object type (0x48 bytes): placed on a surface, from data\procobj.dat
+struct CProcObjInfo_5ba {
+    CProcObjInfo_5ba(); // 0x5ba0a0
+    bool Init(const char* surface, const char* model, float spacing, float maxDist, int minRot, int maxRot,
+              float f1c, float f20, float f24, float f28, float f2c, float f30, unsigned char b34,
+              unsigned char b38);                                                                      // 0x5ba0c0
+    CObject* Func_5ba580(float x, float y, float z, float nx, float ny, float nz, unsigned char kind); // 0x5ba580 draft
+    int Func_5bab40(const float* tri);                                                                 // 0x5bab40 draft (tri: 3 vertices, 9 floats)
+    unsigned char surface;                                                                             // +0x0
+    int model;                                                                                         // +0x4
+    float spacing;                                                                                     // +0x8
+    float invSpacingSq;                                                                                // +0xc
+    float maxDistSq;                                                                                   // +0x10 (at most 80 squared)
+    float minRot;                                                                                      // +0x14 radians
+    float maxRot;                                                                                      // +0x18
+    float field_1c[6];                                                                                 // +0x1c
+    unsigned char field_34;                                                                            // +0x34
+    char pad_35[3];
+    float field_38;      // +0x38
+    CList_4b0300 m_list; // +0x3c
+};
+typedef char CProcObjInfo_5ba_size_check[sizeof(CProcObjInfo_5ba) == 0x48 || sizeof(void*) != 4 ? 1 : -1];
+
+// 0x14-byte nodes of the placed objects (a list node first)
+struct CProcObjNode_5ba {
+    CProcObjNode_5ba();  // 0x5ba280
+    CPair_4b02c0 m_node; // +0x0
+    char pad_c[0x8];
+};
+
+struct CProcObjMan_5bb {
+    CProcObjMan_5bb();                    // 0x5bb170
+    ~CProcObjMan_5bb();                   // 0x5ba2a0
+    bool Init();                          // 0x5bb1f0
+    void Func_5bb340();                   // 0x5bb340 (frees every placed object and clears the free list)
+    void Func_5ba350();                   // 0x5ba350 (appends the types from data\procobj.dat, no reset)
+    char Func_5bb3e0(CPlantRec54_5f9* r); // 0x5bb3e0 (sum of Func_5bab40 over the types of the record's surface)
+    void Func_5bb430(CPlantRec54_5f9* r); // 0x5bb430 (removes the record's placed objects)
+    int field_0;                          // +0x0
+    int numInfos;                         // +0x4
+    CProcObjInfo_5ba infos[0x80];         // +0x8
+    CProcObjNode_5ba nodes[0x200];        // +0x2408
+    CList_4b0300 freeNodes;               // +0x4c08
+};
+extern CProcObjMan_5bb g_c44d20; // 0xc44d20

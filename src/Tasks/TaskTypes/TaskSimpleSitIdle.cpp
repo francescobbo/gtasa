@@ -14,9 +14,9 @@ extern int gTimeMs; // 0xc0fd74
 struct CTaskSimpleRaw_653 {
     void Construct(); // 0x639a10 (CTaskSimple ctor)
 };
-extern char gTaskSimpleSitIdleVtbl_8b8e24[]; // 0x8b8e24
-extern CIkMgr gIkMgr;                        // 0xca21e0
-void AssocDeleteCB(void*, void*);            // 0x4db9e0, an empty function used as a callback
+extern char gTaskSimpleSitIdleVtbl_8b8e24[];       // 0x8b8e24
+extern CIkMgr gIkMgr;                              // 0xca21e0
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 struct CTaskSimpleSitIdleRaw_653 {
     char* Ctor_653210(int time, bool flag);    // 0x653210
     void* DeletingDtor_65a750(unsigned flags); // 0x65a750
@@ -28,31 +28,21 @@ char* CTaskSimpleSitIdleRaw_653::Ctor_653210(int time, bool flag) {
     CTaskSimpleSitIdle* t = (CTaskSimpleSitIdle*)this;
     ((CTaskSimpleRaw_653*)b)->Construct();
     t->field_8 = flag;
-    t->field_10 = (CUnk_4d8050*)(intptr_t)(0);
+    t->field_10 = (CAnimBlendAssociation*)(intptr_t)(0);
     *(char**)b = gTaskSimpleSitIdleVtbl_8b8e24;
     t->field_c = time;
     t->field_14 = 0;
     t->field_18 = 0;
     t->field_1c = 0;
+    t->field_1d = 0;
     return b;
 }
-
-class CUnk_653210 { // placeholder: class unknown (row 0x653210)
-public:
-    void Func_653270(int a0);
-    char pad_0[0xc];
-    int field_c; // +0xc
-    char pad_10[0x4];
-    int field_14;  // +0x14
-    int field_18;  // +0x18
-    char field_1c; // +0x1c
-};
 
 // 0x653250
 int CTaskSimpleSitIdle::GetTaskType() { return 221; }
 
 // 0x653270
-void CUnk_653210::Func_653270(int a0) {
+void CTaskSimpleSitIdle::Func_653270(int a0) {
     field_c = a0;
     field_14 = gTimeMs;
     field_18 = a0;
@@ -65,11 +55,11 @@ void CUnk_653210::Func_653270(int a0) {
 bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
     CTaskSimpleSitIdle* t = this;
     if (prio == 2) {
-        CUnk_4d8050* anim = (CUnk_4d8050*)t->field_10;
+        CAnimBlendAssociation* anim = (CAnimBlendAssociation*)t->field_10;
         if (anim) {
-            anim->field_1c = -1000.0f;
-            ((CUnk_4d8050*)t->field_10)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
-            t->field_10 = (CUnk_4d8050*)(intptr_t)(0);
+            anim->blendDelta = -1000.0f;
+            t->field_10->SetFinishCallback(AssocDeleteCB, 0);
+            t->field_10 = (CAnimBlendAssociation*)(intptr_t)(0);
         }
         if (gIkMgr.Func_635f30((CPed*)(ped)))
             gIkMgr.Func_636020((CPed*)(ped), 0x2ee);

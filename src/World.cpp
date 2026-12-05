@@ -15,7 +15,9 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "Unk_56061a.h"
+#include "Zone.h"
+#include "Text.h"
+#include "Wanted.h"
 #include "Unk_unit_57c2e0.h"
 #include "events/EventClasses.h"
 #include "DamageCalc.h"
@@ -31,7 +33,6 @@
 #include "ColPoint.h"
 
 // Unit 0x57c2e0-0x585a10 (split from unit_56061a.cpp; start: low objmap boundary): world add / remove and more.
-class CUnk_56061a;
 extern int g_c50f88[];            // 0xc50f88
 extern char g_c100b4;             // 0xc100b4
 extern char g_c100b5;             // 0xc100b5
@@ -39,18 +40,12 @@ extern char bForceProcessControl; // 0xc100b6 name: gta-reversed CWorld::bForceP
 extern char g_c100ba;             // 0xc100ba
 extern char g_c100bb;             // 0xc100bb
 void Func_405f90();               // 0x405f90
-class CUnk_6cb669;
-extern CUnk_6cb669 gText; // 0x949960
-extern float g_c100ac;    // 0xc100ac
-extern int g_c100b0;      // 0xc100b0
-extern char g_c100b7;     // 0xc100b7
-extern char g_c100b8;     // 0xc100b8
-extern char g_c100b9;     // 0xc100b9
-
-class CUnk_6cb669 { // placeholder: class unknown
-public:
-    int Func_6cda20(int*); // 0x6cda20
-};
+extern CText gText;               // 0x949960
+extern float g_c100ac;            // 0xc100ac
+extern int g_c100b0;              // 0xc100b0
+extern char g_c100b7;             // 0xc100b7
+extern char g_c100b8;             // 0xc100b8
+extern char g_c100b9;             // 0xc100b9
 
 // 0x57c310
 int Func_57c310(int a0) { return g_c50f88[a0]; }
@@ -2014,7 +2009,7 @@ bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, b
 }
 
 // 0x585a00
-int CUnk_56061a::Func_585a00() { return gText.Func_6cda20(&field_8); }
+int CZone::Func_585a00() { return (intptr_t)gText.Get(label); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -2051,18 +2046,18 @@ CStatic_57d240::~CStatic_57d240() {} // the members' destructors flush the lists
 
 // bulk pass (agent 5): the rest of the unit, address order
 
-extern int gNumColPoints_c100c4;           // 0xc100c4 hits stored in gColPoints_c2e588 (max 32)
-extern unsigned gTimeInMs_57c;             // 0xc0fd74
-extern int gCutsceneState_57d;             // 0xbd6f38
-CUnk_56061a* FindPlayerWanted(int player); // 0x560f00 (the wanted record)
-extern char g_bfe9b0[];                    // 0xbfe9b0 debug message buffer
-void Func_406060();                        // 0x406060
-void Func_634370();                        // 0x634370
-void Func_45b5d0();                        // 0x45b5d0
-void Func_567550();                        // 0x567550
-void Func_4e0060();                        // 0x4e0060
-void Func_5b8a00();                        // 0x5b8a00
-void Func_5b8a70();                        // 0x5b8a70
+extern int gNumColPoints_c100c4;       // 0xc100c4 hits stored in gColPoints_c2e588 (max 32)
+extern unsigned gTimeInMs_57c;         // 0xc0fd74
+extern int gCutsceneState_57d;         // 0xbd6f38
+CWanted* FindPlayerWanted(int player); // 0x560f00 (the wanted record)
+extern char g_bfe9b0[];                // 0xbfe9b0 debug message buffer
+void Func_406060();                    // 0x406060
+void Func_634370();                    // 0x634370
+void Func_45b5d0();                    // 0x45b5d0
+void Func_567550();                    // 0x567550
+void Func_4e0060();                    // 0x4e0060
+void Func_5b8a00();                    // 0x5b8a00
+void Func_5b8a70();                    // 0x5b8a70
 
 // line test along a sector list collecting every hit (not just the nearest) into the col point array
 // at 0xc2e588; after a hit the line goes on from the hit point (0.1 further) through the same entity
@@ -2253,9 +2248,9 @@ void Func_57cf00(CPtrNode_57c** list, float x1, float y1, float x2, float y2) {
         CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         if (!(x1 < p->x && p->x < x2 && y1 < p->y && p->y < y2))
             continue;
-        CTask* t = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(1000);
+        CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(1000);
         CEntity* target1 = t ? (CEntity*)((CTaskComplexKillPedOnFoot*)t)->field_10 : 0;
-        t = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x3eb);
+        t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x3eb);
         CEntity* target2 = t ? (CEntity*)((CTaskComplexDestroyCar*)t)->field_10 : 0;
         if (target1 != FindPlayerPed(-1) && !(target2 && target2 == FindPlayerVehicle_560da0(-1, 0)))
             continue;
@@ -2785,7 +2780,7 @@ CPed* Func_580060(float x, float y, float z, float tx, float ty, float tz) {
         int type = p->m_pedType;
         if (!((type >= 7 && type <= 16) || type == 4))
             continue;
-        CTask* t = (CTask*)((CUnk_6ac4b8_2*)((char*)p->m_intelligence + 4))->Func_6ad8d0();
+        CTask* t = (CTask*)((CTaskManager*)((char*)p->m_intelligence + 4))->Func_6ad8d0();
         if (t && t->GetTaskType() == 0x390)
             continue;
         CMatrixLink* m = p->m_matrix;

@@ -44,6 +44,8 @@ public:
     bool IsHandbrakeOn();                                                                           // 0x5005a0
     bool UsesSiren();                                                                               // 0x7124a0
     bool Func_70be70();                                                                             // 0x70be70
+    float Func_6cdec0();                                                                            // 0x6cdec0 gets m_f2ndSteerAngle (next to the setter, no caller)
+    void Func_6cdeb0(float a0);                                                                   // 0x6cdeb0 sets m_f2ndSteerAngle (out-of-line inline setter, no caller)
     bool Func_450e40();                                                                             // 0x450e40
     int Func_70b040();                                                                              // 0x70b040
     void Func_712740(int a0, float a1, float a2, float a3, float a4);                               // 0x712740
@@ -114,6 +116,8 @@ public:
     void Func_70aa60(int a);                                                                    // 0x70aa60  (from unit_44a000.cpp)
     char CanBeDeleted();                                                                        // 0x70b150  (from TheScripts.cpp)
     bool Func_70b0a0(char* modelInfo);                                                          // 0x70b0a0  (from Vehicle.cpp)
+    int Func_70a8b0();                                                                          // 0x70a8b0 (no caller: m_fDirtLevel truncated, & 0xf)
+    void Func_449f00(float v);                                                                  // 0x449f00 (no caller: sets m_fDirtLevel)
     char Func_70bec0(CPed* ped);                                                                // 0x70bec0 (unwritten)  (from CarEnterExit.cpp)
     void AutomobileSetup();                                                                     // 0x6ddb50  (from CarCtrl.cpp)
     void BikeSetup();                                                                           // 0x6edb00  (from CarCtrl.cpp)
@@ -240,7 +244,8 @@ public:
     char pad_4a5;
     short m_nExtendedRemovalRange; // +0x4a6 (0xff when a cop picks a criminal in it, 0x5f9e80)
     unsigned char m_bombFlags;     // +0x4a8 bits 0-2: the bomb on board (gta-reversed m_nBombOnBoard; 5 arms on entry, ProcessControl)
-    char pad_4a9[0x4b4 - 0x4a9];
+    char pad_4a9[0x4b0 - 0x4a9];
+    float m_fDirtLevel; // +0x4b0 (0x449f00 sets it, 0x70cd90 eases it, 0x70a8b0 rounds it; name: gta-reversed, same behaviour)
     unsigned char m_currentGear; // +0x4b4 passed to CalcDriveAcceleration
     char pad_4b5[3];
     float m_gearChangeTime;           // +0x4b8
@@ -274,6 +279,7 @@ public:
             void* field_580; // +0x580 an fx system (CAutomobile Kill_4b1a10)
             char pad_584[4]; // +0x584 flags byte read as pad_580[4]
             void* field_588; // +0x588 a texture (RwTextureDestroy; the plate texture)
+            float field_58c; // +0x58c steering value, a float (Boat 0x6f1b.. and Automobile/Bike steer code; name not proved)
         };
     };
     int m_nVehicleType;    // +0x590 the vehicle type (9: a bike, 0x4b7850)

@@ -1,8 +1,10 @@
 // units.txt row 0x6c7ba2-0x6c9550: lists of peds and points, and the sharing of points / entities
-// among peds (globals 0xca6e30-0xca70b4). Placeholder names (Func_<addr>, CUnk_<row>, g_<addr>).
+// among peds (globals 0xca6e30-0xca70b4). Placeholder names (Func_<addr>, g_<addr>).
 
 #include "Task.h"
 #include "Unk_6c7ba2.h"
+#include "PointList.h"
+#include "PedList.h"
 #include "Ped.h"
 #include "Vehicle.h"
 #include "PedGroup.h"
@@ -59,10 +61,11 @@ void Func_6c7bc0(CTask* t, bool* a, bool* b) {
         *a = true;
 }
 
+// clears the two flags (char* out-params; a0 is not used)
 // 0x6c7bf0
-CUnk_6c7ba2* Func_6c7bf0(int a0, CUnk_6c7ba2* p1, CUnk_6c7ba2* p2) {
-    p1->field_0 = 0;
-    p2->field_0 = 0;
+char* Func_6c7bf0(int a0, char* p1, char* p2) {
+    *p1 = 0;
+    *p2 = 0;
     return p1;
 }
 
@@ -116,20 +119,20 @@ void Func_6c7c10(CTask* t, bool* a, bool* b) {
 }
 
 // 0x6c7cd0
-void CUnk_6c7ba2_4::Func_6c7cd0() {
+void CPedList::Empty() {
     count = 0;
     for (int i = 0; i < 30; i++)
         peds[i] = 0;
 }
 
-static inline void ClearRest_6c7(CUnk_6c7ba2_4* l) {
+static inline void ClearRest_6c7(CPedList* l) {
     if (l->count < 30)
         for (int i = l->count; i < 30; i++)
             l->peds[i] = 0;
 }
 
 // 0x6c7d40
-void CUnk_6c7ba2_4::Func_6c7d40(CPedGroupMembership* m) {
+void CPedList::Func_6c7d40(CPedGroupMembership* m) {
     count = 0;
     for (int i = 0; i < 7; i++) {
         if (m->GetMember(i)) {
@@ -141,7 +144,7 @@ void CUnk_6c7ba2_4::Func_6c7d40(CPedGroupMembership* m) {
 }
 
 // 0x6c7da0
-void CUnk_6c7ba2_4::Func_6c7da0() {
+void CPedList::FillUpHoles() {
     int n = 0;
     CPed** out = peds;
     for (int i = 0; i < 30; i++) {
@@ -156,7 +159,7 @@ void CUnk_6c7ba2_4::Func_6c7da0() {
 }
 
 // 0x6c7e20
-void CUnk_6c7ba2_4::Func_6c7e20(CPed* p) {
+void CPedList::Func_6c7e20(CPed* p) {
     if (count < 30) {
         peds[count] = p;
         count++;
@@ -164,14 +167,14 @@ void CUnk_6c7ba2_4::Func_6c7e20(CPed* p) {
 }
 
 // 0x6c7e40
-void CUnk_6c7ba2_2::Func_6c7e40() {
-    list.count = 0;
+void CPointList::Func_6c7e40() {
+    count = 0;
     for (int i = 0; i < 24; i++)
         taken[i] = 0;
 }
 
 // 0x6c7e70
-void CUnk_6c7ba2_3::Func_6c7e70(CVector p) {
+void CPointList::Func_6c7e70(CVector p) {
     if (count < 24) {
         points[count] = p;
         count++;
@@ -201,7 +204,7 @@ void Func_6c7ea0(CPed* ped, CPed** out) {
 bool Func_6c7ef0(CPed* ped, CVector* out) {
     for (int i = 0; i < 24; i++) {
         if (ped == g_ca7038.peds[i] && g_ca6e30[i] >= 0) {
-            *out = g_ca6e78.list.points[g_ca6e30[i]];
+            *out = g_ca6e78.points[g_ca6e30[i]];
             return true;
         }
     }
@@ -210,7 +213,7 @@ bool Func_6c7ef0(CPed* ped, CVector* out) {
 
 // points beside the corners of an entity's 2d box (min a, max b) near (x, y), up to maxDist away
 // 0x6c7f50
-void Func_6c7f50(CUnk_6c7ba2_3* out, float x, float y, float z, CMatrix* m, CVector* unused, CVector* a, CVector* b, float maxDist) {
+void Func_6c7f50(CPointList* out, float x, float y, float z, CMatrix* m, CVector* unused, CVector* a, CVector* b, float maxDist) {
     float dz = z - m->pos.z;
     if (dz < 0.0f)
         dz = -dz;
@@ -265,11 +268,11 @@ void Func_6c7f50(CUnk_6c7ba2_3* out, float x, float y, float z, CMatrix* m, CVec
 }
 
 // 0x6c8230
-void CUnk_6c7ba2_4::Func_6c8230(CPedGroupMembership* m) {
+void CPedList::Func_6c8230(CPedGroupMembership* m) {
     count = 0;
     for (int i = 0; i < 7; i++) {
         CPed* p = m->GetMember(i);
-        if (p && !((CUnk_61bb76*)p->m_intelligence)->Func_61e0c0()) {
+        if (p && !((CPedIntelligence*)p->m_intelligence)->Func_61e0c0()) {
             p = m->GetMember(i);
             if (count < 30) {
                 peds[count] = p;
@@ -281,7 +284,7 @@ void CUnk_6c7ba2_4::Func_6c8230(CPedGroupMembership* m) {
 }
 
 // 0x6c82a0
-void CUnk_6c7ba2_4::Func_6c82a0(int pedType) {
+void CPedList::BuildListOfPedsOfPedType(int pedType) {
     count = 0;
     for (int i = gPedPool->size; i;) {
         i--;
@@ -295,7 +298,7 @@ void CUnk_6c7ba2_4::Func_6c82a0(int pedType) {
 }
 
 // 0x6c8310
-void CUnk_6c7ba2_4::Func_6c8310() {
+void CPedList::Func_6c8310() {
     int n = count;
     for (int i = 0; i < n; i++) {
         if (peds[i]->field_474 & 0x20) {
@@ -303,24 +306,24 @@ void CUnk_6c7ba2_4::Func_6c8310() {
             count--;
         }
     }
-    Func_6c7da0();
+    FillUpHoles();
 }
 
 // 0x6c83b0
-void CUnk_6c7ba2_4::Func_6c83b0(int pedType) {
+void CPedList::Func_6c83b0(int pedType) {
     int n = count;
     for (int i = 0; i < n; i++) {
-        CTask* t = ((CUnk_61bb76*)peds[i]->m_intelligence)->Func_61d280(1000);
+        CTask* t = ((CPedIntelligence*)peds[i]->m_intelligence)->Func_61d280(1000);
         if (!t || !((CTaskComplexKillPedOnFoot*)t)->field_10 || ((CPed*)((CTaskComplexKillPedOnFoot*)t)->field_10)->m_pedType != pedType) {
             peds[i] = 0;
             count--;
         }
     }
-    Func_6c7da0();
+    FillUpHoles();
 }
 
 // 0x6c8480
-void CUnk_6c7ba2_4::Func_6c8480(CUnk_6c7ba2_4* from) {
+void CPedList::Func_6c8480(CPedList* from) {
     for (int i = 0; i < from->count; i++) {
         CPed* p = from->peds[i];
         if (!p->m_weapons[p->m_currentWeaponSlot].Func_76dcb0()) {
@@ -332,11 +335,11 @@ void CUnk_6c7ba2_4::Func_6c8480(CUnk_6c7ba2_4* from) {
             from->count--;
         }
     }
-    Func_6c7da0();
+    FillUpHoles();
 }
 
 // 0x6c84f0
-void __stdcall Func_6c84f0(CUnk_6c7ba2_3* to, CUnk_6c7ba2_3* from) {
+void __stdcall Func_6c84f0(CPointList* to, CPointList* from) {
     for (int k = 0; k < from->count; k++) {
         int n = to->count;
         if (n > 23)
@@ -356,21 +359,21 @@ void __stdcall Func_6c84f0(CUnk_6c7ba2_3* to, CUnk_6c7ba2_3* from) {
 }
 
 static inline void Add_6c7(CVector p) {
-    int n = g_ca6e78.list.count;
+    int n = g_ca6e78.count;
     if (n < 24) {
-        g_ca6e78.list.points[n] = p;
-        g_ca6e78.list.count++;
+        g_ca6e78.points[n] = p;
+        g_ca6e78.count++;
     }
 }
 static inline void ClearPoints_6c7() {
     for (int i = 0; i < 24; i++)
         g_ca6e78.taken[i] = 0;
-    g_ca6e78.list.count = 0;
+    g_ca6e78.count = 0;
 }
 
 // points on a circle around the ped, radius by the count
 // 0x6c85e0
-void Func_6c85e0(CUnk_6c7ba2_4* list, CPed* ped) {
+void Func_6c85e0(CPedList* list, CPed* ped) {
     ClearPoints_6c7();
     float heading = ped->field_558;
     int n = list->count;
@@ -397,7 +400,7 @@ void Func_6c85e0(CUnk_6c7ba2_4* list, CPed* ped) {
 
 // points along both sides of a vehicle
 // 0x6c8750
-void Func_6c8750(CUnk_6c7ba2_4* list, CEntity* veh) {
+void Func_6c8750(CPedList* list, CEntity* veh) {
     CColModel_41a* col = (*(CColModel_41a**)&gModelInfos[veh->m_modelIndex]->m_pColModel);
     float side = col->boxMax[0] + g_8a22b0;
     float len = col->boxMax[1] - col->boxMin[1];
@@ -432,12 +435,12 @@ void Func_6c8750(CUnk_6c7ba2_4* list, CEntity* veh) {
 // the nearest point not taken; its distance is added to *total
 // 0x6c8a10
 int Func_6c8a10(float x, float y, float z, float* total) {
-    int n = g_ca6e78.list.count;
+    int n = g_ca6e78.count;
     float best = g_8a2530;
     int found = -1;
     for (int i = 0; i < n; i++) {
         if (!g_ca6e78.taken[i]) {
-            CVector* p = &g_ca6e78.list.points[i];
+            CVector* p = &g_ca6e78.points[i];
             CVector d = V3(p->x - x, p->y - y, p->z - z);
             float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
             if (dist < best) {
@@ -453,7 +456,7 @@ int Func_6c8a10(float x, float y, float z, float* total) {
 // the peds to the points: their positions scaled about their centre to the points' spread, then the
 // assignment with the least total distance over count tries
 // 0x6c8ad0
-void Func_6c8ad0(CUnk_6c7ba2_4* peds) {
+void Func_6c8ad0(CPedList* peds) {
     g_ca7038 = *peds;
     int n = g_ca7038.count;
     int count = 0;
@@ -464,13 +467,13 @@ void Func_6c8ad0(CUnk_6c7ba2_4* peds) {
         return;
     CVector pc = V3(0.0f, 0.0f, 0.0f);
     CVector qc = V3(0.0f, 0.0f, 0.0f);
-    for (int i = 0; i < g_ca6e78.list.count; i++) {
-        pc.x = g_ca6e78.list.points[i].x + pc.x;
-        pc.y = g_ca6e78.list.points[i].y + pc.y;
-        pc.z = g_ca6e78.list.points[i].z + pc.z;
+    for (int i = 0; i < g_ca6e78.count; i++) {
+        pc.x = g_ca6e78.points[i].x + pc.x;
+        pc.y = g_ca6e78.points[i].y + pc.y;
+        pc.z = g_ca6e78.points[i].z + pc.z;
     }
-    float np = (float)g_ca6e78.list.count;
-    float f = 1.0f / (float)g_ca6e78.list.count;
+    float np = (float)g_ca6e78.count;
+    float f = 1.0f / (float)g_ca6e78.count;
     pc = V3(f * pc.x, pc.y * f, f * pc.z);
     for (int i = 0; i < g_ca7038.count; i++) {
         CVector* p = Pos_6c7(g_ca7038.peds[i]);
@@ -485,8 +488,8 @@ void Func_6c8ad0(CUnk_6c7ba2_4* peds) {
     qc = V3(f * qc.x, qc.y * f, f * qc.z);
     float spreadP = 0.0f;
     float spreadQ = 0.0f;
-    for (int i = 0; i < g_ca6e78.list.count; i++) {
-        CVector d = V3(g_ca6e78.list.points[i].x - pc.x, g_ca6e78.list.points[i].y - pc.y, g_ca6e78.list.points[i].z - pc.z);
+    for (int i = 0; i < g_ca6e78.count; i++) {
+        CVector d = V3(g_ca6e78.points[i].x - pc.x, g_ca6e78.points[i].y - pc.y, g_ca6e78.points[i].z - pc.z);
         spreadP = sqrtf(d.z * d.z + d.y * d.y + d.x * d.x) + spreadP;
     }
     spreadP = spreadP / np;
@@ -530,15 +533,15 @@ void Func_6c8ad0(CUnk_6c7ba2_4* peds) {
 
 // each point to the free ped it suits best (by how much the ped lies on the way from (x, y) to it)
 // 0x6c8eb0
-void Func_6c8eb0(CUnk_6c7ba2_4* peds, float x, float y, float z) {
+void Func_6c8eb0(CPedList* peds, float x, float y, float z) {
     g_ca7038 = *peds;
     if (!g_ca7038.count)
         return;
     for (int i = 0; i < 8; i++)
         g_ca6e30[i] = -1;
     int n = g_ca7038.count;
-    for (int k = 0; k < g_ca6e78.list.count; k++) {
-        CVector* pt = &g_ca6e78.list.points[k];
+    for (int k = 0; k < g_ca6e78.count; k++) {
+        CVector* pt = &g_ca6e78.points[k];
         float ax = pt->x - x;
         float ay = pt->y - y;
         float dk = sqrtf(ax * ax + ay * ay);
@@ -573,7 +576,7 @@ void Func_6c8eb0(CUnk_6c7ba2_4* peds, float x, float y, float z) {
 // the entities of g_ca6fb8 shared out among the peds, each to its nearest (ceil(n / entities), at
 // least 2, per entity)
 // 0x6c9090
-void Func_6c9090(CUnk_6c7ba2_4* peds) {
+void Func_6c9090(CPedList* peds) {
     g_ca7038 = *peds;
     if (!g_ca7038.count)
         return;
@@ -623,7 +626,7 @@ void Func_6c9260(float x, float y, float z, float maxDist) {
             float speed = sqrtf(v->m_moveSpeed[2] * v->m_moveSpeed[2] + v->m_moveSpeed[0] * v->m_moveSpeed[0] + v->m_moveSpeed[1] * v->m_moveSpeed[1]);
             CColModel_41a* col = (*(CColModel_41a**)&gModelInfos[v->m_modelIndex]->m_pColModel);
             if (speed < 0.005f && col->boxMax[2] < 1.5f) {
-                CUnk_6c7ba2_3 pts;
+                CPointList pts;
                 pts.count = 0;
                 col = (*(CColModel_41a**)&gModelInfos[v->m_modelIndex]->m_pColModel);
                 Func_6c7f50(&pts, x, y, z, v->m_matrix, (CVector*)col->sphere, (CVector*)col->boxMin, (CVector*)col->boxMax, maxDist);

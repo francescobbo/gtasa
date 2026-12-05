@@ -3,20 +3,13 @@
 #include "Task.h"
 #include "Ped.h"
 #include "tasks/TaskSimpleClasses.h"
-
-class CUnk_63fa60 { // placeholder: class unknown (row 0x63fa60)
-public:
-    char pad_0[0x8];
-    char field_8; // +0x8
-    char pad_9[0xb];
-    int field_14; // +0x14
-};
+#include "tasks/TaskPlaceholders.h"
 
 // 0x63fa90
 int CTaskSimpleBeHitWhileMoving::GetTaskType() { return 1009; }
 
 // 0x63fb70
-CUnk_63fa60* Func_63fb70(int a0, CUnk_63fa60* p1) {
+CTaskSimpleBeHitWhileMoving* Func_63fb70(int a0, CTaskSimpleBeHitWhileMoving* p1) {
     p1->field_14 = 0;
     p1->field_8 = 1;
     return p1;
@@ -24,20 +17,12 @@ CUnk_63fa60* Func_63fb70(int a0, CUnk_63fa60* p1) {
 
 bool __fastcall Func_5fb9a0(CPed* p, int); // 0x5fb9a0
 unsigned int Func_853e0c();                // 0x853e0c
-class CUnk_4d8c70 {
-public:
-    void Func_4d8c70(float t); // 0x4d8c70
-};
-class CUnk_4d8e10 {
-public:
-    void Call(int, int); // 0x4d8e10
-};
-extern float g_8a251c;  // 0x8a251c
-extern double g_8a1ee0; // 0x8a1ee0
-extern double g_8a1d70; // 0x8a1d70
-extern double g_8a2228; // 0x8a2228
-extern int g_c0fd74;    // 0xc0fd74
-extern int g_c0fd40;    // 0xc0fd40
+extern float g_8a251c;                     // 0x8a251c
+extern double g_8a1ee0;                    // 0x8a1ee0
+extern double g_8a1d70;                    // 0x8a1d70
+extern double g_8a2228;                    // 0x8a2228
+extern int g_c0fd74;                       // 0xc0fd74
+extern int g_c0fd40;                       // 0xc0fd40
 
 // 0x63fb90
 // Draft: goto-based, mirrors the asm blocks. x87 tails are approximated in C.
@@ -100,7 +85,7 @@ L_63fc7c:
         field_14 = (void*)(intptr_t)((intptr_t)Func_4de870(*(void**)(pp + 0x18), 0, arg, g_8a251c));
         goto L_63fd26;
     }
-    ((CUnk_4d8c70*)esi)->Func_4d8c70(0.0f);
+    ((CAnimBlendAssociation*)(intptr_t)esi)->SetCurrentTime(0.0f);
     *(unsigned short*)(esi + 0x2e) |= 1;
     *(float*)(esi + 0x18) = 0.0f;
     *(float*)(esi + 0x1c) = g_8a251c;
@@ -150,11 +135,11 @@ L_63feb2:
     if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
     field_14 = (void*)(intptr_t)((intptr_t)Func_4de870(*(void**)(pp + 0x18), 0, esi, g_8a251c));
 L_63ff14:
-    ((CUnk_4d8c70*)field_14)->Func_4d8c70(0.0f);
+    ((CAnimBlendAssociation*)field_14)->SetCurrentTime(0.0f);
     *(unsigned short*)(((intptr_t)field_14) + 0x2e) |= 1;
     *(unsigned short*)(((intptr_t)field_14) + 0x2e) |= 8;
 L_63ff32:
-    ((CUnk_4d8e10*)field_14)->Call(0x63fb70, (intptr_t)this);
+    ((CAnimBlendAssociation*)field_14)->SetFinishCallback((AnimCallback)Func_63fb70, this);
 }
 
 // 0x63ff50

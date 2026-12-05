@@ -1,5 +1,5 @@
 // units.txt row 0x653308-0x6533a0: CTaskSimpleSitIdle's anim start (see TaskSimpleSitIdle.cpp).
-// Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
+// Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include <stdlib.h>
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -13,9 +13,9 @@ void CTaskSimpleSitIdle::Func_653310(char* ped) {
     field_14 = gTimeMs;
     field_18 = field_c;
     b[0x1c] = 1; // a byte store (the header has a short at +0x1c)
-    CUnk_4d8050* anim = field_8 ? Func_4de870(*(void**)(ped + 0x18), 0x35, 0x136, 256.0f)
-                                : Func_4de870(*(void**)(ped + 0x18), 0, 0x96, 256.0f);
-    field_10 = (CUnk_4d8050*)(anim);
+    CAnimBlendAssociation* anim = field_8 ? Func_4de870(*(void**)(ped + 0x18), 0x35, 0x136, 256.0f)
+                                          : Func_4de870(*(void**)(ped + 0x18), 0, 0x96, 256.0f);
+    field_10 = (CAnimBlendAssociation*)(anim);
     if (anim)
-        anim->field_24 = (float)((float)(rand() / 32767.0) * 0.6000000238418579 + 0.8999999761581421);
+        anim->speed = (float)((float)(rand() / 32767.0) * 0.6000000238418579 + 0.8999999761581421);
 }

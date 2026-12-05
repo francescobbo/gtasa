@@ -16,4 +16,7 @@ public:
         };
     };
     CColData* m_pColData; // +0x2c gta-reversed
+    void RemoveCollisionVolumes();                                                         // 0x41a750 (name as in ColModel_41a.h)
+    void AllocateData(int spheres, int lines, int boxes, int verts, int tris, bool disks); // 0x41a600
+    void Func_40ffa0(const void* mn, const void* mx);                                      // 0x40ffa0 bounding box (min, max) at +0 (SetBox in other copies)
 };

@@ -2,7 +2,7 @@
 // CAnimBlendAssociation (RTTI, vtable 0x8a6280): one playing animation of a clump, 0x3c bytes (the
 // 0x4d92f0 / 0x4d93c0 constructors allocate sizeof(CAnimBlendAssociation) and match). Field names are the
 // ones the matched code in unit_4d9422.cpp uses, paired by offset with gta-reversed AnimBlendAssociation.h.
-// Replaces the copies CAnimBlendAssoc_4da (unit_4d9422.cpp), CUnk_4d8050_775 (unit_768cb0.cpp) and CAnimAssoc.
+// Replaces the copies CAnimBlendAssoc_4da (unit_4d9422.cpp), the per-unit copy that unit_768cb0.cpp used to hold, and CAnimAssoc.
 struct CAnimBlendNode_4da;
 struct CAnimHier_4da;
 struct CStaticAssoc_4da;
@@ -27,9 +27,17 @@ public:
     void SetDeleteCallback(void (*cb)(CAnimBlendAssociation*, void*), void* data); // 0x4d8df0
     void SetFinishCallback(void (*cb)(CAnimBlendAssociation*, void*), void* data); // 0x4d8e10
     void Func_4d8e10(void* cb, int data);                                          // 0x4d8e10 (callers' untyped view)
+    void Func_4d8e10(int cb, int data);                                            // 0x4d8e10 (untyped view of the task units that pass the function as an int; use SetFinishCallback)
+    void Func_4d8df0(int cb, int data);                                            // 0x4d8df0 (the same for SetDeleteCallback)
     void Init(CStaticAssoc_4da& s);
     void Start(float t);                          // 0x4d8d90
     void SyncAnimation(CAnimBlendAssociation* o); // 0x4d8d40
     void SetCurrentTime(float t);                 // 0x4d8c70
+    unsigned short Func_458120(unsigned short a0); // 0x458120 flags |= a0 (returns a0)
+    void Func_458130(unsigned short a0);           // 0x458130 flags &= ~a0
+    float Func_458140();                           // 0x458140 blendAmount
+    void Func_458150(float a0);                    // 0x458150 blendDelta = a0
+    void Func_45f5d0(float a0);                    // 0x45f5d0 blendAmount = a0
+    void Func_45f5e0(float a0);                    // 0x45f5e0 speed = a0
 };
 typedef char CAnimBlendAssociation_size_check[sizeof(CAnimBlendAssociation) == 0x3c || sizeof(void*) != 4 ? 1 : -1];

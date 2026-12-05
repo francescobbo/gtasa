@@ -19,15 +19,16 @@
 #include "RwGlobals.h"
 #include "RwCamera.h"
 #include "Im3DVertex.h"
-extern float g_d0bad4;      // 0xd0bad4
-extern float g_d0bad8;      // 0xd0bad8
-extern float g_d0baf0;      // 0xd0baf0
-extern float g_d0baf4;      // 0xd0baf4
-extern float g_d0bb0c;      // 0xd0bb0c
-extern float g_d0bb10;      // 0xd0bb10
-extern float g_d0bb28;      // 0xd0bb28
-extern float g_d0bb2c;      // 0xd0bb2c
-void RwTextureDestroy(int); // 0x828060
+#include "Sprite2d.h"
+extern float g_d0bad4;            // 0xd0bad4
+extern float g_d0bad8;            // 0xd0bad8
+extern float g_d0baf0;            // 0xd0baf0
+extern float g_d0baf4;            // 0xd0baf4
+extern float g_d0bb0c;            // 0xd0bb0c
+extern float g_d0bb10;            // 0xd0bb10
+extern float g_d0bb28;            // 0xd0bb28
+extern float g_d0bb2c;            // 0xd0bb2c
+void RwTextureDestroy(void* tex); // 0x828060
 
 // Unit 0x756aa0-0x7587d0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): 2d sprites
 // (rects, quads, bar chart).
@@ -55,20 +56,6 @@ extern float gSpriteRecipZ;         // 0xd0babc
 extern int gField_d0bab0;           // 0xd0bab0
 extern int gField_d0bab4;           // 0xd0bab4
 extern RwCamera* gp_ca3da8;         // 0xca3da8: main camera
-
-class CUnk_756aa0 { // placeholder: class unknown (row 0x756aa0)
-public:
-    void Func_757d70();
-    int field_0; // +0x0
-};
-
-class CUnk_756aa0_2 { // placeholder: class unknown (row 0x756aa0)
-public:
-    void Func_758680(CUnk_756aa0_2* p0, CUnk_756aa0_2* p1);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-};
 
 // Per-frame values: screen z and 1 / near plane of the main camera.
 // 0x756aa0
@@ -337,10 +324,10 @@ void Func_757ce0(float a0, float a1) {
 }
 
 // 0x757d70
-void CUnk_756aa0::Func_757d70() {
-    if (field_0) {
-        RwTextureDestroy(field_0);
-        field_0 = 0;
+void CSprite2d::Delete() {
+    if (m_pTexture) {
+        RwTextureDestroy(m_pTexture);
+        m_pTexture = 0;
     }
 }
 
@@ -601,10 +588,10 @@ extern CFxQuality gFx;                 // 0xb125e0
 extern RwCamera* gRwCamera_ca3da8_758; // 0xca3da8
 // effects quality above 0 and a raster of at least 32 bits depth
 // 0x758680
-void CUnk_756aa0_2::Func_758680(CUnk_756aa0_2* p0, CUnk_756aa0_2* p1) {
-    field_0 = p0->field_4 * p1->field_8 - p0->field_8 * p1->field_4;
-    field_4 = p0->field_8 * p1->field_0 - p0->field_0 * p1->field_8;
-    field_8 = p0->field_0 * p1->field_4 - p1->field_0 * p0->field_4;
+void CVector::Func_758680(CVector* p0, CVector* p1) {
+    x = p0->y * p1->z - p0->z * p1->y;
+    y = p0->z * p1->x - p0->x * p1->z;
+    z = p0->x * p1->y - p1->x * p0->y;
 }
 
 // 0x7587a0

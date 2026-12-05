@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x6530d0
 CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) {
@@ -18,7 +18,7 @@ int CTaskSimpleSitDown::GetTaskType() { return 220; }
 // 0x653110
 CTaskSimpleSitDown::~CTaskSimpleSitDown() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
     }
 }
 
@@ -26,22 +26,22 @@ CTaskSimpleSitDown::~CTaskSimpleSitDown() {
 bool CTaskSimpleSitDown::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2) {
         if (field_c) {
-            ((CUnk_4d8050*)field_c)->field_1c = -1000.0f;
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+            ((CAnimBlendAssociation*)field_c)->blendDelta = -1000.0f;
+            ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;
     }
     if (prio == 1) {
         if (field_c) {
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+            ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;
     }
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->field_2e |= 4;
-        ((CUnk_4d8050*)field_c)->field_1c = -4.0f;
+        ((CAnimBlendAssociation*)field_c)->flags |= 4;
+        ((CAnimBlendAssociation*)field_c)->blendDelta = -4.0f;
     }
     return false;
 }

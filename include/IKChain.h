@@ -11,9 +11,12 @@ public:
     __declspec(noinline) void Func_636250(float t);                  // 0x636250 Update (not inlined into 0x636460)
     void Func_6355f0();                                              // 0x6355f0 Exit: frees the bones (back to the bone pool)
     void Func_635990(float f);                                       // 0x635990 SetBlend
+    void Func_6359a0(int a0);                                        // 0x6359a0 sets the target bone (field_34)
+    void Func_6359b0(int a0, int a1, int a2);                        // 0x6359b0 sets the three target position dwords (field_38..field_40)
     void Func_635bc0(char c);                                        // 0x635bc0
     bool Func_635c90(float range, float* out);                       // 0x635c90 IsAtTarget
     void Func_635630();                                              // 0x635630 MoveBonesToTarget
+    bool Func_635bd0();                                              // 0x635bd0 (not written yet: a bool test on the chain; called from 0x6360e0)
     void Func_635a20(int boneId, CVector v, int endId, char* skin);  // 0x635a20 SetupBones: boneId up to endId
     void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0 ClampLimits
     bool Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2, float f,
@@ -29,7 +32,10 @@ public:
     short m_PivotBone; // +0x2c
     char pad_2e[2];
     CEntity* m_Target; // +0x30
-    char pad_34[0x44 - 0x34];
+    int field_34;  // +0x34 target bone (Func_636130 stores its a8; 0x6359a0 stores its argument)
+    int field_38;  // +0x38 target position x (Func_636130 stores its CVector v2 here; 0x6359b0)
+    int field_3c;  // +0x3c target position y (0x6359b0)
+    int field_40;  // +0x40 target position z (0x6359b0)
     float m_Speed; // +0x44
     char pad_48[0x54 - 0x48];
     char m_UpdateFlag; // +0x54

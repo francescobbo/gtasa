@@ -3,6 +3,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Camera.h"
 extern int gTimeMs; // 0xc0fd74
 class SUnk_abc1c0;
 
@@ -14,16 +15,6 @@ public:
 };
 
 extern SUnk_abc1c0 g_abc1c0[]; // 0xabc1c0
-class CUnk_479eb0 {            // placeholder: class unknown (row 0x479eb0)
-public:
-    int Func_47a110();
-    int Func_47a150();
-    char pad_0[0xc60];
-    float field_c60; // +0xc60
-    char pad_c64[0x5c];
-    float field_cc0; // +0xcc0
-};
-
 // 0x479eb0
 CTaskSimpleSetCharIgnoreWeaponRangeFlag::CTaskSimpleSetCharIgnoreWeaponRangeFlag(char a0) { field_8 = a0; }
 
@@ -117,7 +108,7 @@ void SwapScriptFloats(float* left, float* right) {
 }
 
 // 0x47a110
-int CUnk_479eb0::Func_47a110() {
+int CCamera::Func_47a110() {
     if ((float)(unsigned)gTimeMs <= field_c60) {
         return 1;
     }
@@ -125,7 +116,7 @@ int CUnk_479eb0::Func_47a110() {
 }
 
 // 0x47a150
-int CUnk_479eb0::Func_47a150() {
+int CCamera::Func_47a150() {
     if ((float)(unsigned)gTimeMs <= field_cc0) {
         return 1;
     }

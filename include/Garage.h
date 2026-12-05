@@ -4,6 +4,9 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CGarage {
 public:
+    void Func_44ac40();     // 0x44ac40 door state 0, 2 or 5 becomes 3
+    void Func_44ac60();     // 0x44ac60 door state 1 or 3 becomes 2
+    void Func_449f40(unsigned char a0); // 0x449f40 field_4d = a0
     float field_0[15];      // +0x0 base, z, edge directions, top z, edge lengths, bounds (see CGarage_44b)
     int field_3c;           // +0x3c
     int field_40;           // +0x40 (cleared on load, 0x5eee30)

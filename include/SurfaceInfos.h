@@ -38,4 +38,13 @@ public:
     bool Func_576eb0(int surface);              // 0x576eb0  (from Automobile.cpp)
     int GetRoughness(int surface);              // 0x576fb0  (from Automobile.cpp); name: gta-reversed SurfaceInfos_c::GetRoughness (flags >> 23 & 3, drives pad vibration)
     void Func_577bb0();                         // 0x577bb0  (from unit_5d7270.cpp)
+    int Func_577070(int a0);                    // 0x577070  (from Vehicle.cpp)
+    int Func_577090(int a0);                    // 0x577090  (from Vehicle.cpp)
+    bool Func_576e90(int a0);                   // 0x576e90  (from Vehicle.cpp)
+    bool Func_5770b0(int a0);                   // 0x5770b0  (from Vehicle.cpp)
+    bool Func_5770d0(int a0);                   // 0x5770d0  (from Vehicle.cpp)
+    bool Func_5770f0(int a0);                   // 0x5770f0  (from Vehicle.cpp)
+    bool Func_577110(int a0);                   // 0x577110  (from Vehicle.cpp)
+    bool Func_577130(int a0);                   // 0x577130  (from Vehicle.cpp)
+    bool Func_577150(int a0);                   // 0x577150  (from Vehicle.cpp)
 };

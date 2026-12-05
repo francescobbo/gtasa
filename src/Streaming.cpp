@@ -18,6 +18,7 @@
 #include "PtrNode.h"
 #include "StreamingInfo_407.h"
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "RwCamera.h"
 void RemoveModel_d10_408cd0(int id);      // 0x408cd0
 void ClearModelFlag4_4758_408cd0(int id); // 0x408cd0
@@ -28,8 +29,7 @@ extern int g_9140a8[];                    // 0x9140a8
 extern int g_9140d8[];                    // 0x9140d8
 extern int g_9140c8[];                    // 0x9140c8
 class CUnk_4071e0_2_e4x20;
-class CUnk_4071e0;
-extern CUnk_4071e0* g_b12818[]; // 0xb12818
+extern CBaseModelInfo* g_b12818[]; // 0xb12818
 class SUnk_95c8a6;
 
 // Unit 0x4071e0-0x40ff50 (split from unit_40418d.cpp; start: low objmap boundary): model streaming (streaming
@@ -75,32 +75,6 @@ public:
     char pad_1[0x1f];
 };
 
-class CUnk_4071e0 { // placeholder: class unknown (row 0x4071e0)
-public:
-    void Func_407220(char a0);
-    void Func_407240(char a0);
-    void Func_407250(char a0);
-    void Func_407280(short a0);
-    void Func_407290(char a0);
-    void Func_4075b0(int a0, int a1);
-    void Func_407360(int a0);
-    char pad_0[0x4];
-    short field_4;         // +0x4
-    unsigned char field_6; // +0x6
-    char field_7;          // +0x7
-    short field_8;         // +0x8
-    char pad_a[0x6];
-    char field_10; // +0x10
-    char pad_11[0x1];
-    unsigned short field_12; // +0x12
-    int field_14;            // +0x14
-    char pad_18[0x24];
-    int field_3c[1]; // +0x3c
-    char pad_40[0xe];
-    signed char field_4e; // +0x4e bit mask (0x407560)
-    bool IsBitSet_407560(int bit);
-};
-
 class CUnk_4071e0_2 { // placeholder: class unknown (row 0x4071e0)
 public:
     char Func_407200(int a0);
@@ -108,34 +82,27 @@ public:
     CUnk_4071e0_2_e4x20 field_4[1]; // +0x4
 };
 
-class CUnk_4071e0_3 { // placeholder: class unknown (row 0x4071e0)
-public:
-    int Func_4084d0(int a0);
-    int field_0;   // +0x0
-    char* field_4; // +0x4
-};
-
 extern SUnk_95c8a6 g_95c8a6[]; // 0x95c8a6
 // 0x407200
 char CUnk_4071e0_2::Func_407200(int a0) { return field_4[a0].field_0; }
 
 // 0x407220
-void CUnk_4071e0::Func_407220(char a0) { field_10 = a0; }
+void CStreamingInfo_407::Func_407220(char a0) { loadState = a0; }
 
 // 0x407240
-void CUnk_4071e0::Func_407240(char a0) { field_6 &= ~a0; }
+void CStreamingInfo_407::Func_407240(char a0) { flags &= ~a0; }
 
 // 0x407250
-void CUnk_4071e0::Func_407250(char a0) { field_6 |= a0; }
+void CStreamingInfo_407::Func_407250(char a0) { flags |= a0; }
 
 // 0x407260
 int CStreamingInfo_407::GetFlags(int mask) { return flags & mask; }
 
 // 0x407280
-void CUnk_4071e0::Func_407280(short a0) { field_4 = a0; }
+void CStreamingInfo_407::Func_407280(short a0) { nextOnCd = a0; }
 
 // 0x407290
-void CUnk_4071e0::Func_407290(char a0) { field_7 = a0; }
+void CStreamingInfo_407::Func_407290(char a0) { img = a0; }
 
 // 0x4072a0
 void RequestTxd_4072a0(int slot, int flags) { RequestModel_408b00(slot + 20000, flags); }
@@ -159,11 +126,11 @@ struct CSector_407 {
 extern CSector_407 gSectors_407[120 * 120]; // 0xc103f0
 // the world sector at (x, y), both clamped to 0..119
 // 0x407360
-void CUnk_4071e0::Func_407360(int a0) {
+void CBaseModelInfo::Func_407360(int a0) {
     if (a0) {
-        field_12 |= 512;
+        m_nFlags |= 512;
     } else {
-        field_12 &= 65023;
+        m_nFlags &= 65023;
     }
 }
 
@@ -219,7 +186,9 @@ extern char g_9e0ca3;     // 0x9e0ca3
 void Func_407530(char a0) { g_c07783 = a0; }
 
 // 0x4075b0
-void CUnk_4071e0::Func_4075b0(int a0, int a1) { field_3c[a0] = a1; }
+// CVehicleModelInfo (include/VehicleModelInfo.h): the asm stores a dword at +0x3c + 4*a0 (+0x3c..+0x48,
+// the type and wheel words), so the write indexes the fields as ints. Not a CBaseModelInfo view (+0x3c is past its end).
+void CVehicleModelInfo::Func_4075b0(int a0, int a1) { (&m_nVehicleType)[a0] = a1; }
 
 extern char gCheatActive_9e0c58[0x5c]; // 0x9e0c58
 // 0x4075d0
@@ -713,7 +682,7 @@ int GetLoadedPedModel_4082b0(int start) {
 // takes a free node, puts item in it and links it in after the head (0 if none is free)
 // 0x4083b0
 int Func_4083b0(int a0) {
-    if (!g_b12818[a0]->field_8) {
+    if (!g_b12818[a0]->m_nRefCount) {
         if (!(g_95c8a6[a0].field_0 & 6) && g_95c8a6[a0].field_a == 1) {
             return 1;
         }
@@ -722,13 +691,12 @@ int Func_4083b0(int a0) {
     return 0;
 }
 
-// 0x4084d0
-int CUnk_4071e0_3::Func_4084d0(int a0) {
-    if ((field_4[a0] & 128)) {
-        return 0;
-    }
-    return field_0 + (a0 + a0 * 2) * 4;
-}
+// a pool of 12-byte slots; the type is unknown
+struct PoolSlot_4084d0 {
+    char b[12];
+};
+// 0x4084d0 target: ?GetAt@?$ObjectPool@UPoolSlot_4084d0@@@@QAEPAUPoolSlot_4084d0@@H@Z
+template PoolSlot_4084d0* ObjectPool<PoolSlot_4084d0>::GetAt(int i);
 
 // 0x408500
 inline void CLinkNode_408::Insert(CLinkNode_408* node) {
@@ -773,7 +741,7 @@ float CVector::Magnitude() { return sqrt(x * x + y * y + z * z); }
 
 // the dictionary of a txd slot (sic: a free slot reads address 0)
 // 0x408640
-int Func_408640(int a0) { return g_b12818[a0]->field_14; }
+int Func_408640(int a0) { return (int)(intptr_t)g_b12818[a0]->m_pColModel; }
 
 // 0x408660
 bool IsTxdSlotOccupied_408660(int slot) {
@@ -1240,10 +1208,10 @@ void RemoveUnusedBuildingModels_409750() {
         --i;
         CEntity* entity = (pool->flags[i] & 0x80) ? 0 : (CEntity*)(pool->objects + i * 0x38);
         if (entity && (entity->m_flags & 0x100)) {
-            CUnk_4071e0* model = g_b12818[entity->m_modelIndex];
+            CBaseModelInfo* model = g_b12818[entity->m_modelIndex];
             if (!(entity->m_flags & 0x2000)) {
                 entity->DeleteRwObject();
-                if (!model->field_8)
+                if (!model->m_nRefCount)
                     RemoveModel_408cd0(entity->m_modelIndex);
             }
         }
@@ -1354,7 +1322,7 @@ bool RemoveUnusedSectorModels_409db0(CPtrNode_408** list, int limit) {
                     int model = entity->m_modelIndex;
                     if (gStreamingInfo_408[model].next != -1 && ((intptr_t)FindPlayerPed(-1)->field_584) != (intptr_t)entity) {
                         entity->DeleteRwObject();
-                        if (!g_b12818[model]->field_8) {
+                        if (!g_b12818[model]->m_nRefCount) {
                             RemoveModel_408cd0(model);
                             if (gMemoryUsed_95c898 < limit)
                                 return true;
@@ -1385,7 +1353,7 @@ bool RemoveNonvisibleSectorModels_409e50(CPtrNode_408** list, int limit) {
                     int model = entity->m_modelIndex;
                     if (gStreamingInfo_408[model].next != -1) {
                         entity->DeleteRwObject();
-                        if (!g_b12818[model]->field_8) {
+                        if (!g_b12818[model]->m_nRefCount) {
                             RemoveModel_408cd0(model);
                             if (gMemoryUsed_95c898 < limit)
                                 return true;
@@ -2976,7 +2944,7 @@ void RemoveUnusedModels_40e150() {
     } while (--remaining);
     CStreamingInfo_407* info = gStreamingInfo_408 + 1000;
     for (int id = 1000; id < 20000; ++id, ++info) {
-        if (info->loadState == 1 && !g_b12818[id]->field_8) {
+        if (info->loadState == 1 && !g_b12818[id]->m_nRefCount) {
             RemoveModel_40e150(id);
             info->flags = 0;
         }
@@ -3045,7 +3013,7 @@ void RemoveCarModel_4083f0(int id) {
 // ---- written by the second bulk pass (address order) ----
 
 // 0x407560
-bool CUnk_4071e0::IsBitSet_407560(int bit) { return ((1 << bit) & field_4e) ? true : false; }
+bool CVehicleModelInfo::IsBitSet_407560(int bit) { return ((1 << bit) & field_4e) ? true : false; }
 
 // 0x407860 target: ??_GCStatic_541ba0@@QAEPAXI@Z
 

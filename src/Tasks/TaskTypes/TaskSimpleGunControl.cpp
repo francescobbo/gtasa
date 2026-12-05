@@ -6,6 +6,7 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "TaskMgr.h"
+#include "Event.h"
 
 // 0x63eff0
 CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity* e, CVector* a, CVector* b, unsigned char c, short d, int time)
@@ -44,23 +45,16 @@ CTaskSimpleGunControl::~CTaskSimpleGunControl() {
     }
 }
 
-// Placeholder for the object passed as c: only its vtable slots 1 and 2 are used here.
-struct CUnk_63f120_vt {
-    virtual void Slot0() = 0;
-    virtual int Slot1() = 0;
-    virtual int Slot2() = 0;
-};
-
 // 0x63f120
 bool CTaskSimpleGunControl::MakeAbortable(void* a, int b, void* c) {
     if (b == 1 && c) {
-        if (((CUnk_63f120_vt*)c)->Slot2() < 0x16)
+        if (((CEvent*)c)->GetEventPriority() < 0x16)
             return false;
-        if (((CUnk_63f120_vt*)c)->Slot1() >= b && ((CUnk_63f120_vt*)c)->Slot1() <= 6)
+        if (((CEvent*)c)->GetEventType() >= b && ((CEvent*)c)->GetEventType() <= 6)
             return false;
     }
     CPed* ped = (CPed*)a;
-    CUnk_61bb76* intel = ped->GetIntelligence();
+    CPedIntelligence* intel = ped->GetIntelligence();
     if (intel->Func_61d310()) {
         unsigned char bl = (b == 1) ? 2 : 10;
         CTask* t = ((CTaskMgr*)((char*)intel + 4))->GetTaskPrimary(0);

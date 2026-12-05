@@ -54,7 +54,7 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
     if (b == 2) {
         if (field_c) {
             field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
-            field_c->field_1c = g_8a2478;
+            field_c->blendDelta = g_8a2478;
             field_c = 0;
         }
         return true;
@@ -65,7 +65,7 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
         if (r == 9 && ((o[0x40] && o[0xc]) || (o[0x25] & 2))) {
             if (field_c) {
                 field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
-                field_c->field_1c = g_8a2590;
+                field_c->blendDelta = g_8a2590;
                 field_c = 0;
             }
             field_8 = 1;
@@ -84,16 +84,16 @@ bool CTaskSimpleThrowProjectile::ProcessPed(void* p) {
         Func_645ee0(ped);
         return false;
     }
-    int id = field_c->field_2c;
+    int id = field_c->animId;
     if (id != 0xe5 && id != 0xe6)
         return false;
     float release = (*(float*)&wi->pad_22[38]);
     if (id == 0xe6)
         release = (*(float*)&wi->pad_22[50]);
     // the release point lies in the frame this step covers
-    if (!(release < field_c->field_20) || !(field_c->field_20 - field_c->field_28 <= release))
+    if (!(release < field_c->currentTime) || !(field_c->currentTime - field_c->timeStep <= release))
         return false;
-    if (!(field_c->field_2e & 1))
+    if (!(field_c->flags & 1))
         return false;
     if (ped->IsPlayer()) {
         if (!field_a)

@@ -618,13 +618,13 @@ void* CTaskComplexUseMobilePhone::ControlSubTask(void* p) {
     if (ped->m_playerData)
         ((char*)ped->m_playerData)[0x85] = 1;
     if (m_pSubTask->GetTaskType() != 0xca) {
-        CUnk_4d8050* in = Func_4e07c0(ped->m_rwObject, 0x91);
-        CUnk_4d8050* out = Func_4e07c0(ped->m_rwObject, 0x92);
+        CAnimBlendAssociation* in = Func_4e07c0(ped->m_rwObject, 0x91);
+        CAnimBlendAssociation* out = Func_4e07c0(ped->m_rwObject, 0x92);
         if (in) {
-            if (in->field_20 >= (double)0.85f)
+            if (in->currentTime >= (double)0.85f)
                 ped->AddWeaponModel(330);
         } else if (out) {
-            if (out->field_20 >= 1.566 && out->field_20 - out->field_28 < 1.566)
+            if (out->currentTime >= 1.566 && out->currentTime - out->timeStep < 1.566)
                 PutAwayPhone_656da0(ped);
         } else if (field_18) {
             if (field_19) {
@@ -639,7 +639,7 @@ void* CTaskComplexUseMobilePhone::ControlSubTask(void* p) {
         ((char*)ped->m_playerData)[0x84] = 1;
         if (ped->m_playerData->m_fTimeCanRun < 0.0f)
             ped->m_playerData->m_fTimeCanRun = 0.0f;
-        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)((CUnk_61bb76*)ped->m_intelligence)->Func_61d280(0);
+        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)((CPedIntelligence*)ped->m_intelligence)->Func_61d280(0);
         if (onFoot)
             onFoot->Func_6b50f0(ped, 1);
         ((char*)ped->m_playerData)[0x84] = 0;
@@ -687,7 +687,7 @@ void* CTaskComplexUseGoggles::ControlSubTask(void* p) {
         ((char*)ped->m_playerData)[0x84] = 1;
         if (ped->m_playerData->m_fTimeCanRun < 0.0f)
             ped->m_playerData->m_fTimeCanRun = 0.0f;
-        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)((CUnk_61bb76*)ped->m_intelligence)->Func_61d280(0);
+        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)((CPedIntelligence*)ped->m_intelligence)->Func_61d280(0);
         if (onFoot)
             onFoot->Func_6b50f0(ped, 1);
         ((char*)ped->m_playerData)[0x84] = 0;
@@ -723,8 +723,8 @@ void* CTaskComplexInWater::CreateFirstSubTask(void* p) {
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->membership.GetLeader() && g->membership.GetLeader()->m_playerData)
         return new CTaskSimpleSwim(0, (intptr_t)g->membership.GetLeader());
-    if (ped->m_createdBy == 2 && ((CUnk_61bb76*)ped->m_intelligence)->Func_61d280(900)) {
-        CVector target = ((CTaskSimpleGoToPoint*)((CUnk_61bb76*)ped->m_intelligence)->Func_61d280(900))->field_c;
+    if (ped->m_createdBy == 2 && ((CPedIntelligence*)ped->m_intelligence)->Func_61d280(900)) {
+        CVector target = ((CTaskSimpleGoToPoint*)((CPedIntelligence*)ped->m_intelligence)->Func_61d280(900))->field_c;
         return new CTaskSimpleSwim((int*)&target, 0);
     }
     return new CTaskSimpleRunAnim(0, 0xe, 8.0f, 0);
@@ -732,7 +732,7 @@ void* CTaskComplexInWater::CreateFirstSubTask(void* p) {
 
 // 0x657920
 bool CTaskSimpleSetCharDecisionMaker::ProcessPed(void* p) {
-    ((CUnk_61bb76*)((CPed*)p)->m_intelligence)->Func_61ce70(field_8);
+    ((CPedIntelligence*)((CPed*)p)->m_intelligence)->Func_61ce70(field_8);
     return true;
 }
 
@@ -817,8 +817,8 @@ bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(void* p) {
     } else
         done = false;
     if (!field_34) {
-        CUnk_6ac4b8_2* mgr = (CUnk_6ac4b8_2*)&((CUnk_61bb76*)ped->m_intelligence)->field_4; // the task manager (+0x4)
-        if (mgr->FindTaskByType(GetTaskType())) {
+        CTaskManager* mgr = ped->GetIntelligence()->GetTaskManager(); // the task manager (+0x4)
+        if (mgr->FindActiveTaskByType(GetTaskType())) {
             field_34 = 1;
             ped->m_flags &= ~1u;
         }
@@ -927,11 +927,11 @@ void* CTaskComplexUseScriptedBrain::ControlSubTask(void* ped) {
     return m_pSubTask;
 }
 
-char* FindPlayerPed(int player);                                                     // 0x560ee0 the player's ped (-1: the current player)
-void IncrementStat(unsigned short stat, float v);                                    // 0x572cd0
-CUnk_4d8050* BlendAnimation_4de620(void* clump, void* hier, int flags, float blend); // 0x4de620
-void Func_651e20(void* anim, void* task);                                            // 0x651e20 the death anim's finish callback
-void Func_653fe0(void* anim, void* task);                                            // 0x653fe0 the turn anim's finish callback
+char* FindPlayerPed(int player);                                                               // 0x560ee0 the player's ped (-1: the current player)
+void IncrementStat(unsigned short stat, float v);                                              // 0x572cd0
+CAnimBlendAssociation* BlendAnimation_4de620(void* clump, void* hier, int flags, float blend); // 0x4de620
+void Func_651e20(void* anim, void* task);                                                      // 0x651e20 the death anim's finish callback
+void Func_653fe0(void* anim, void* task);                                                      // 0x653fe0 the turn anim's finish callback
 
 // 0x658150
 CTask* CTaskSimpleSetStayInSamePlace::Clone() { return new CTaskSimpleSetStayInSamePlace(field_8); }
@@ -1115,10 +1115,10 @@ void CTaskSimpleDie::Func_659f30(void* p) {
         field_24 = Func_4de870(ped->m_rwObject, field_8, field_c, field_18);
     else
         field_24 = BlendAnimation_4de620(ped->m_rwObject, field_10, field_14, field_18);
-    field_24->Func_4d8e10((intptr_t)Func_651e20, (intptr_t)this);
-    field_24->field_2e &= ~8;
+    field_24->SetFinishCallback((AnimCallback)Func_651e20, this);
+    field_24->flags &= ~8;
     if (field_1c > 0.0f)
-        field_24->field_24 = field_1c;
+        field_24->speed = field_1c;
     ped->Func_6016a0();
     ped->field_540 = 0.0f;
     ped->StopNonPartialAnims();
@@ -1225,20 +1225,20 @@ void Func_6531f0(void* anim, void* task); // 0x6531f0 the sit anim's finish call
 // 0x65a6f0
 void CTaskSimpleSitDown::Func_65a6f0(void* p) {
     CPed* ped = (CPed*)p;
-    CUnk_4d8050* a;
+    CAnimBlendAssociation* a;
     if (!field_8)
         a = Func_4de870(ped->m_rwObject, 0, 0x94, 4.0f);
     else
         a = Func_4de870(ped->m_rwObject, 0x35, 0x134, 4.0f);
     field_c = (intptr_t)a;
-    a->Func_4d8e10((intptr_t)Func_6531f0, (intptr_t)this);
+    a->SetFinishCallback((AnimCallback)Func_6531f0, this);
 }
 
 // 0x65af00
 void CTaskSimpleTurn180::Func_65af00(void* p) {
-    CUnk_4d8050* a = Func_4de870(((CPed*)p)->m_rwObject, 0, 0x88, 4.0f);
+    CAnimBlendAssociation* a = Func_4de870(((CPed*)p)->m_rwObject, 0, 0x88, 4.0f);
     field_c = (intptr_t)a;
-    a->Func_4d8e10((intptr_t)Func_653fe0, (intptr_t)this);
+    a->SetFinishCallback((AnimCallback)Func_653fe0, this);
 }
 
 void RequestModel(int id, int flags); // 0x408b00
@@ -1462,7 +1462,7 @@ int* Func_72a030(char* fx);         // 0x72a030 the slot records of a script 2d 
 int Func_7297f0(char* fx);          // 0x7297f0 a script effect's index (< 0: none)
 extern char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
 extern int gScrIds_cc5f10[0x40];    // 0xcc5f10
-static CUnk_6ac4b8_2* TaskMgrOf(CPed* ped) { return (CUnk_6ac4b8_2*)&((CUnk_61bb76*)ped->m_intelligence)->field_4; }
+static CTaskManager* TaskMgrOf(CPed* ped) { return &((CPedIntelligence*)ped->m_intelligence)->m_taskManager; }
 
 // 0x65bc10
 void CTaskComplexUsePairedAttractor::Func_65bc10(void* ped) {
@@ -1476,7 +1476,7 @@ void CTaskComplexUsePairedAttractor::Func_65bc10(void* ped) {
                 char* fx = gScriptAttractors[rec[4]];
                 CPed* other = GetPedAttractorManager()->Func_608160(fx, 0);
                 if (other) {
-                    CTaskComplexUsePairedAttractor* t = (CTaskComplexUsePairedAttractor*)TaskMgrOf(other)->FindTaskByType(0xf6);
+                    CTaskComplexUsePairedAttractor* t = (CTaskComplexUsePairedAttractor*)TaskMgrOf(other)->FindActiveTaskByType(0xf6);
                     if (t && !t->field_10 && !field_10) {
                         field_1c = slot;
                         field_10 = (intptr_t)other;
@@ -1502,10 +1502,10 @@ void* CTaskComplexUsePairedAttractor::ControlSubTask(void* ped) {
     if (type == 0xf7) {
         if (!field_10)
             goto abort;
-        if (TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf6)) {
-            if (TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf7))
+        if (TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6)) {
+            if (TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf7))
                 return sub;
-            if (TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf8))
+            if (TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf8))
                 return sub;
         }
     } else if (type == 0xf8) {
@@ -1513,11 +1513,11 @@ void* CTaskComplexUsePairedAttractor::ControlSubTask(void* ped) {
             field_14 = 0;
             field_18 = 0;
         } else {
-            if (!TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf6)) {
+            if (!TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6)) {
                 Func_655650();
                 goto abort;
             }
-            if (!TaskMgrOf((CPed*)field_10)->FindTaskByType(field_14 ? 0xf8 : 0xf7))
+            if (!TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(field_14 ? 0xf8 : 0xf7))
                 return sub;
         }
     } else {
@@ -1553,11 +1553,11 @@ void* CTaskComplexUsePairedAttractor::Func_65be70(int type, void* ped) {
             return new CTaskComplexUseScriptedAttractor(field_c);
         case 0xf7:
             if (!field_14)
-                TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf6);
+                TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6);
             return new CTaskComplexUseAttractorPartner(field_14, field_18);
         case 0xf8:
             if (!field_14)
-                TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf6);
+                TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6);
             return new CTaskComplexAttractorPartnerWait(field_14, field_18);
         case 0x516:
             GetPedAttractorManager()->Func_608fa0((CPed*)ped, (void*)field_c);
@@ -1596,7 +1596,7 @@ void* CTaskComplexUsePairedAttractor::CreateNextSubTask(void* ped) {
         if (type == 0xf8) {
             if (field_10) {
                 if (!field_14)
-                    TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf6);
+                    TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6);
                 return new CTaskComplexUseAttractorPartner(field_14, field_18);
             }
             field_14 = 0;
@@ -1607,7 +1607,7 @@ void* CTaskComplexUsePairedAttractor::CreateNextSubTask(void* ped) {
             field_20++;
             if (field_10) {
                 if (!field_14)
-                    TaskMgrOf((CPed*)field_10)->FindTaskByType(0xf6);
+                    TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6);
                 return new CTaskComplexAttractorPartnerWait(field_14, field_18);
             }
             if (!gScrFlags_cc5ed0[Func_7297f0((char*)((CPedAttractor*)field_c)->field_4)]) {

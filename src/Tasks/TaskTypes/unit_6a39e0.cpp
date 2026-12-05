@@ -5,17 +5,17 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void AssocDeleteCB(void*, void*);              // 0x4db9e0, an empty function used as a callback
-CUnk_4d8050* Func_4e09a0(void* clump, int id); // 0x4e09a0 an anim by id (the 0x10 lookup)
-extern float Data_8a2478;                      // 0x8a2478
-extern float Data_8a33e8;                      // 0x8a33e8
-extern float Data_8a3ed4;                      // 0x8a3ed4
-extern float Data_8a251c;                      // 0x8a251c
-extern float Data_8a1e10;                      // 0x8a1e10
-extern float Data_8a1d44;                      // 0x8a1d44
-extern float Data_8bb5a8;                      // 0x8bb5a8
-extern double Data_8a1f60;                     // 0x8a1f60
-extern double Data_8bb668;                     // 0x8bb668
+void AssocDeleteCB(CAnimBlendAssociation*, void*);       // 0x4db9e0, an empty function used as a callback
+CAnimBlendAssociation* Func_4e09a0(void* clump, int id); // 0x4e09a0 an anim by id (the 0x10 lookup)
+extern float Data_8a2478;                                // 0x8a2478
+extern float Data_8a33e8;                                // 0x8a33e8
+extern float Data_8a3ed4;                                // 0x8a3ed4
+extern float Data_8a251c;                                // 0x8a251c
+extern float Data_8a1e10;                                // 0x8a1e10
+extern float Data_8a1d44;                                // 0x8a1d44
+extern float Data_8bb5a8;                                // 0x8bb5a8
+extern double Data_8a1f60;                               // 0x8a1f60
+extern double Data_8bb668;                               // 0x8bb668
 // Raw field access at a byte offset (draft: the layouts of the anim and the event are not named yet).
 #define DRAFT_AT(T, p, off) (*(T*)((char*)(p) + (off)))
 // Placeholder for the event passed to Vfunc6: slot 1 is GetEventType, slot 2 is unnamed.
@@ -26,33 +26,25 @@ public:
     virtual int Slot2();
 };
 
-class CUnk_6a39e0 { // placeholder: class unknown (row 0x6a39e0)
-public:
-    char pad_0[0x8];
-    char field_8; // +0x8
-    char pad_9[0xb];
-    int field_14; // +0x14
-};
-
 // 0x6a3a20
 int CTaskSimpleFall::GetTaskType() { return 207; }
 
 // 0x6a3a30
 CTaskSimpleFall::~CTaskSimpleFall() {
     if (field_14) {
-        ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_14)->SetFinishCallback(AssocDeleteCB, 0);
     }
 }
 
 // 0x6a3a90
 bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
     CPed* ped = (CPed*)a;
-    CUnk_4d8050* anim = Func_4e07c0(ped->m_rwObject, 0x7d);
+    CAnimBlendAssociation* anim = Func_4e07c0(ped->m_rwObject, 0x7d);
     if (!anim) anim = Func_4e07c0(ped->m_rwObject, 0x7c);
     if (b == 2) {
-        CUnk_4d8050* other = Func_4e07c0(ped->m_rwObject, field_c);
-        if (other) other->field_1c = Data_8a2478;
-        if (anim) anim->field_1c = Data_8a2478;
+        CAnimBlendAssociation* other = Func_4e07c0(ped->m_rwObject, field_c);
+        if (other) other->blendDelta = Data_8a2478;
+        if (anim) anim->blendDelta = Data_8a2478;
         field_8 = 1;
         field_1c = 0;
         return true;
@@ -64,10 +56,10 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
         return false;
     float v = Data_8a33e8;
     if (ev->GetEventType() == 0x42 || ev->GetEventType() == 0x5d) v = Data_8a3ed4;
-    if (anim) anim->field_1c = v;
+    if (anim) anim->blendDelta = v;
     if (field_14) {
-        DRAFT_AT(float, (CUnk_4d8050*)field_14, 0x1c) = v;
-        ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        DRAFT_AT(float, (CAnimBlendAssociation*)field_14, 0x1c) = v;
+        ((CAnimBlendAssociation*)field_14)->SetFinishCallback(AssocDeleteCB, 0);
     }
     field_14 = 0;
     field_1c = 0;
@@ -80,42 +72,42 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
     unsigned t = ped->field_470;
     void* rw = ped->m_rwObject;
     if (ped->IsPlayer() && ((t & 0x10) || (int)t < 0) && !(ped->field_46c & 1)) {
-        CUnk_4d8050* a = Func_4e09a0(rw, 0x10);
-        CUnk_4d8050* e = 0;
-        if (a && (a->field_2c == 0x7c || a->field_2c == 0x7d)) e = a;
+        CAnimBlendAssociation* a = Func_4e09a0(rw, 0x10);
+        CAnimBlendAssociation* e = 0;
+        if (a && (a->animId == 0x7c || a->animId == 0x7d)) e = a;
         else e = Func_4e07c0(rw, 0x7c);
         if (!e) e = Func_4e07c0(rw, 0x7d);
         if (e) {
-            if (!(Data_8a1e10 < e->field_18)) return;
-            if (!(e->field_1c >= 0.0f)) return;
-            if (!(Data_8bb5a8 < e->field_20)) return;
-            if (!((double)(e->field_20 - e->field_28) < Data_8bb668)) return;
-            e->Func_4d8c70(0.0f);
-            e->field_2e |= 1;
+            if (!(Data_8a1e10 < e->blendAmount)) return;
+            if (!(e->blendDelta >= 0.0f)) return;
+            if (!(Data_8bb5a8 < e->currentTime)) return;
+            if (!((double)(e->currentTime - e->timeStep) < Data_8bb668)) return;
+            e->SetCurrentTime(0.0f);
+            e->flags |= 1;
             return;
         }
         if (!a) return;
-        if (!((double)(*(float*)((char*)(*(void**)&a->field_14) + 0x10)) * Data_8a1f60 < (double)a->field_20)) return;
-        unsigned short fl = a->field_2e;
+        if (!((double)(*(float*)((char*)(*(void**)&a->hier) + 0x10)) * Data_8a1f60 < (double)a->currentTime)) return;
+        unsigned short fl = a->flags;
         if ((fl >> 0xb) & 1) Func_4de870(rw, 0, 0x7d, Data_8a251c);
         else Func_4de870(rw, 0, 0x7c, Data_8a251c);
         return;
     }
     if (((t & 0x10) || (int)t < 0) && (ped->field_46c & 1) && !((ped->field_46c >> 1) & 1)) {
-        CUnk_4d8050* anim = Func_4e07c0(rw, 0x7c);
+        CAnimBlendAssociation* anim = Func_4e07c0(rw, 0x7c);
         if (!anim) anim = Func_4e07c0(rw, 0x7d);
         if (anim) {
             ped->field_470 &= ~0x10u;
-            anim->field_24 = Data_8a1d44;
+            anim->speed = Data_8a1d44;
             return;
         }
-        CUnk_4d8050* p = Func_4e09a0(rw, 0x10);
-        if (p && !((*(unsigned char*)&p->field_2e) & 1)) ped->field_470 &= ~0x10u;
+        CAnimBlendAssociation* p = Func_4e09a0(rw, 0x10);
+        if (p && !((*(unsigned char*)&p->flags) & 1)) ped->field_470 &= ~0x10u;
     }
 }
 
 // 0x6a3de0
-CUnk_6a39e0* Func_6a3de0(int a0, CUnk_6a39e0* p1) {
+CTaskSimpleFall* Func_6a3de0(int a0, CTaskSimpleFall* p1) {
     p1->field_14 = 0;
     p1->field_8 = 1;
     return p1;

@@ -7,16 +7,17 @@
 #include "tasks/TaskPlaceholders.h"
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+#include "LineUp.h"
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarCloseDoorFromOutside::CTaskSimpleCarCloseDoorFromOutside for 0x66b500
-CTask* Emit_CTaskSimpleCarCloseDoorFromOutside_ctor(CReferenced* a0, int a1, CUnk_6749a5* a2) {
+CTask* Emit_CTaskSimpleCarCloseDoorFromOutside_ctor(CReferenced* a0, int a1, CLineUp* a2) {
     return new CTaskSimpleCarCloseDoorFromOutside(a0, a1, a2);
 }
 #pragma inline_depth()
 
-// 0x66b500 target: ??0CTaskSimpleCarCloseDoorFromOutside@@QAE@PAVCReferenced@@HPAVCUnk_6749a5@@@Z
+// 0x66b500 target: ??0CTaskSimpleCarCloseDoorFromOutside@@QAE@PAVCReferenced@@HPAVCLineUp@@@Z
 
 // 0x66b570
 int CTaskSimpleCarCloseDoorFromOutside::GetTaskType() { return 806; }
@@ -27,14 +28,14 @@ CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside() {
         ((CReferenced*)field_10)->RemoveReference((CReferenced**)&field_10);
     }
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
         return;
     }
 }
 
 // 0x66b5f0
 bool CTaskSimpleCarCloseDoorFromOutside::SetPedPosition(void* p0) {
-    field_18->Func_677940(p0, (intptr_t)field_10, field_c);
+    field_18->Func_677940((CPed*)p0, (CReferenced*)field_10, (void*)(intptr_t)field_c);
     return true;
 }
 
@@ -72,6 +73,6 @@ bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(void* ped) {
     GetAnimIds_66b610(&group, (int*)&ped); // the anim id lands in the argument's slot
     // slot 28's last argument is a float; Vehicle.h declares it int
     typedef void(__thiscall * Vfunc28Float)(CReferenced*, CPed*, int, int, int, float);
-    ((Vfunc28Float)(*(void***)field_10)[28])(field_10, p, field_14, group, (intptr_t)ped, ((CUnk_4d8050*)field_c)->field_20);
+    ((Vfunc28Float)(*(void***)field_10)[28])(field_10, p, field_14, group, (intptr_t)ped, ((CAnimBlendAssociation*)field_c)->currentTime);
     return false;
 }

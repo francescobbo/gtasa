@@ -63,6 +63,15 @@ struct ObjectPool {
         }
     }
 
+    // 0x442540 (entry/exit pool), 0x405b30 (IPL pool), 0x41be60 (collision pool): Flush, then operator
+    // delete(this) when bit 0 of flags is set, returns this: the shape of a scalar deleting
+    // destructor, but the pool has no vtable (name ours, from behaviour)
+    ObjectPool* ScalarDeleting(char flags) {
+        Flush();
+        if (flags & 1) operator delete(this);
+        return this;
+    }
+
     // 0x5b6490 (object pool) (name from behaviour)
     void SetCreating(bool v) { creating = v; }
     // 0x639ae0 (task pool)

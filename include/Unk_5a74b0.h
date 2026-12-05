@@ -64,19 +64,30 @@ typedef char CEntry_5ae9d0_size_check[sizeof(CEntry_5ae9d0) == 0x50 || sizeof(vo
 
 // nodes of m_list428c (free ones in m_list4298): +0x4 next, +0x36 count of the ids at +0x38
 struct CNode_5ae1b0 {
-    void Func_5aa1a0(CEntity* e, int id); // 0x5aa1a0
-    void Func_5aa200(CRec_5a7770* r);     // 0x5aa200
-    void Func_5aae60();                   // 0x5aae60
-    void Func_5aadd0();                   // 0x5aadd0
-    void Func_5aaf50();                   // 0x5aaf50
-    void Func_5ac5b0();                   // 0x5ac5b0
+    void Func_5aa1a0(CEntity* e, int id);                                                                              // 0x5aa1a0
+    void Func_5aa200(CRec_5a7770* r);                                                                                  // 0x5aa200
+    bool Func_5aa230(CRec_5a7770* a0);                                                                                 // 0x5aa230
+    CRec_5a7770* Func_5aa280();                                                                                        // 0x5aa280
+    bool Func_5aa340(int id, int* outEntry, int* outObj);                                                              // 0x5aa340
+    bool Func_5aa430(int kind, float x, float y, float z, float radius, char** outEntry, int* outObj, float* outDist); // 0x5aa430
+    void Func_5a9860(int p1, int p2, int mode, int p4, int p5, int p6);                                                // 0x5a9860
+    void Func_5ad2b0(int a0, int a1, int a2, int a3);                                                                  // 0x5ad2b0
+    int Func_5aa7c0(int i);                                                                                            // 0x5aa7c0 ids[i]
+    CEntity* Func_5aa800();                                                                                            // 0x5aa800 entity
+    void Func_5aa7d0(int a0);                                                                                          // 0x5aa7d0
+    void Func_5aae60();                                                                                                // 0x5aae60
+    void Func_5aadd0();                                                                                                // 0x5aadd0
+    void Func_5aaf50();                                                                                                // 0x5aaf50
+    void Func_5ac5b0();                                                                                                // 0x5ac5b0
     char pad_0[0x4];
     CNode_5ae1b0* next; // +0x4
     CEntity* entity;    // +0x8
     char pad_c;
-    char id; // +0xd
-    char pad_e[0x22];
-    int field_30; // +0x30
+    char id;              // +0xd
+    char pad_e;           // +0xe (flag byte, read as the first byte of a node by the code)
+    char field_f;         // +0xf count of the records in recs
+    CRec_5a7770* recs[8]; // +0x10 the records of this node (0 = free slot); Func_5aa200 fills, Func_5aa230 clears
+    int field_30;         // +0x30
     char pad_34[0x2];
     char numIds; // +0x36
     char pad_37;

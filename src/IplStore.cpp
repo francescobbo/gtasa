@@ -44,16 +44,6 @@ extern int gNumLodArrays;          // 0x95bb10
 extern CVector gIplExtraPosV_95bbc8; // 0x95bbc8
 // file-static: the flag store does not alias the read through pos, so it is scheduled after the z load
 static bool gIplExtraPosPending_95bb14; // 0x95bb14
-class CUnk_4045f0_t442540 {             // placeholder: layout of CUnk_440b90_3 (copy of 0x442540)
-public:
-    CUnk_4045f0_t442540* Func_405b30(char a0);
-    int field_0;   // +0x0
-    int field_4;   // +0x4
-    int field_8;   // +0x8
-    int field_c;   // +0xc
-    char field_10; // +0x10
-};
-
 // an extra position whose IPLs are kept required (0x405270)
 // 0x4045f0
 void SetIplExtraPos(const CVector* pos) {
@@ -628,23 +618,8 @@ extern CIplPool_405a00* gIplPool; // 0x95bbbc
 // 0x405b00 target: ?Delete@?$ObjectPool@UCIplDef_405@@@@QAEXPAUCIplDef_405@@@Z
 
 // new IPL slot named name; returns its index
-// 0x405b30
-CUnk_4045f0_t442540* CUnk_4045f0_t442540::Func_405b30(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
-        }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
+// 0x405b30 target: ?ScalarDeleting@?$ObjectPool@UCIplDef_405@@@@QAEPAU1@D@Z
+template ObjectPool<CIplDef_405>* ObjectPool<CIplDef_405>::ScalarDeleting(char flags);
 
 // 0x405b90
 int AddIplSlot_405b90(const char* name) {

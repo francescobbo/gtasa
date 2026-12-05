@@ -13,15 +13,25 @@ struct tScriptForBrains {
     char m_IsBrainActive;                // +0x4: a byte (0x46f970 stores its argument as a byte)
     char pad_5[3];                       // +0x5
     float m_ObjectBrainActivationRadius; // +0x8: 5.0 unless the caller gives a positive value
-    // +0xc: a name (AddNamed, FindBrainByName). The non-named Add stores two shorts here and at +0xe
-    // (ped model index, percentage chance); one view only, see the note in src/Tasks/TaskTypes/unit_46f3a0.cpp.
-    char m_ScriptName[8]; // +0xc
+    // +0xc, 8 bytes, two writers of the same record (both proved by their asm, same owner):
+    // the named AddNewStreamedScriptBrainForCodeUse (0x46fa20) stores a name here; the unnamed
+    // AddNewScriptBrain (0x46f9a0) stores two shorts here (+0xc, +0xe), not a name.
+    union {
+        char m_ScriptName[8]; // 0x46fa20
+        struct {
+            short field_c; // +0xc: 0x46f9a0 (its a argument)
+            short field_e; // +0xe: 0x46f9a0 (its b argument)
+        };
+    };
 };
 typedef char tScriptForBrains_size_check[sizeof(tScriptForBrains) == 0x14 ? 1 : -1];
 
 class CBrains {
 public:
     void SwitchAllObjectBrainsWithThisID(char objectGroupingId, char isBrainActive); // 0x46f970 (gta-reversed name, the behaviour matches)
-    tScriptForBrains m_aScriptForBrains[70];                                         // +0x0: 70 records, 0x14 each
+    // gta-reversed names (ScriptsForBrains.cpp), behaviour matches; the bodies are in src/Tasks/TaskTypes/unit_46f3a0.cpp
+    void AddNewScriptBrain(short id, short a, short b, char c, char d, float t);  // 0x46f9a0
+    void AddNewStreamedScriptBrainForCodeUse(short id, const char* name, char c); // 0x46fa20
+    tScriptForBrains m_aScriptForBrains[70];                                      // +0x0: 70 records, 0x14 each
 };
 typedef char CBrains_size_check[sizeof(CBrains) == 0x578 || sizeof(void*) != 4 ? 1 : -1];

@@ -652,7 +652,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     }
     CReferenced* held = (CReferenced*)((char*)(((CPed*)ped)->GetHeldEntity()));
     if (((char*)held) && (*(short*)&held->pad_11[17]) == gModelId && !gIkMgr.Func_635f30(ped) && RandomRange(0, 0x3c) == 0xf) {
-        CTask* f = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x133);
+        CTask* f = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133);
         if (f)
             ((CFacialView_669*)f)->Func_6bf910(((CVehicle*)*veh)->Func_70bc60(ped) ? 0xaa : 0xa9, 0);
     }

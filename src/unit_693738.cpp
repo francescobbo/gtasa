@@ -3,7 +3,7 @@
 #include "PathFind.h"
 #include "tasks/TaskComplexClasses.h"
 extern CPathFind gPaths; // 0x9e6a90
-// Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
+// Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x693740
 int CTaskComplexWander::Func_693740() {

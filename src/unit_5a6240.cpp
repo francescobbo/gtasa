@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "List_4b0300.h"
+#include "FurnGroup.h"
 #include "Unk_5a74b0.h"
 #include "Interior.h"
 
@@ -15,10 +16,6 @@
 // 0x5a6520
 int Func_5a6520() { return 1; }
 
-struct CUnk_5a6240 {
-    CUnk_5a6240();
-    CList_4b0300 m_list;
-};
 struct CUnk_5a6260 {
     CUnk_5a6260();
     CPair_4b02c0 m_pair;
@@ -36,8 +33,8 @@ struct CUnk_5a6320 {
 };
 
 // 0x5a6240
-CUnk_5a6240::CUnk_5a6240() {}
-// 0x5a6250 target: ??1CUnk_5a6240@@QAE@XZ
+CFurnGroup::CFurnGroup() {}
+// 0x5a6250 target: ??1CFurnGroup@@QAE@XZ
 // 0x5a6260
 CUnk_5a6260::CUnk_5a6260() {}
 // 0x5a6270 target: ??1CUnk_5a6260@@QAE@XZ
@@ -59,14 +56,10 @@ struct CRec_5a6560 {
 };
 extern CRec_5a6560 gRecs_c3a570[0x80]; // 0xc3a570
 extern unsigned short gNumRecs;        // 0xc384f4
-struct CUnk_5a6560 {
-    bool Func_5a6560(int a0, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7);
-    CList_4b0300 m_list; // +0x0
-};
 // takes the next free record (false when all 0x80 are used), fills it, puts it at the list's front;
 // a1..a4 are unused
 // 0x5a6560
-bool CUnk_5a6560::Func_5a6560(int a0, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7) {
+bool CFurnGroup::Func_5a6560(int a0, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7) {
     if (gNumRecs < 0x80) {
         CRec_5a6560* r = &gRecs_c3a570[gNumRecs++];
         r->field_8 = a0;
@@ -733,11 +726,11 @@ int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
     return 0;
 }
 
-// Object at +0x0: 9 CUnk_5a6240 (0xc each), then 0x200 CUnk_5a6260 (0x10 each) at +0x6c, then a list at +0x206c.
+// Object at +0x0: 9 CFurnGroup (0xc each), then 0x200 CUnk_5a6260 (0x10 each) at +0x6c, then a list at +0x206c.
 struct CFurnitureMgr_5a6240 {
     CFurnitureMgr_5a6240();
     ~CFurnitureMgr_5a6240();
-    CUnk_5a6240 m_a[9];     // +0x0
+    CFurnGroup m_a[9];      // +0x0
     CUnk_5a6260 m_b[0x200]; // +0x6c
     CList_4b0300 m_list;    // +0x206c
 };

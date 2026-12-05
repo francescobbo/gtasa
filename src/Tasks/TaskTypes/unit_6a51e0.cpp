@@ -11,6 +11,7 @@
 #include "EventGroup.h"
 #include "Pad.h"
 #include "Referenced.h"
+#include "Ped.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
@@ -28,11 +29,11 @@
 #include "BaseModelInfo.h"
 #include "ColModel_41a.h"
 #include <new>
-extern float g_948e1c;                           // 0x948e1c
-extern float g_8a24c8;                           // 0x8a24c8
-extern float g_8a1f38;                           // 0x8a1f38
-void Func_6a4720(CUnk_4d8050* anim, char* data); // 0x6a4720
-float GetStatModifier(int which);                // 0x570260
+extern float g_948e1c;                                     // 0x948e1c
+extern float g_8a24c8;                                     // 0x8a24c8
+extern float g_8a1f38;                                     // 0x8a1f38
+void Func_6a4720(CAnimBlendAssociation* anim, char* data); // 0x6a4720
+float GetStatModifier(int which);                          // 0x570260
 struct CPlayerDataView_6a8 {
     char pad_0[4];
     CWanted* field_4; // +0x4
@@ -45,51 +46,30 @@ struct CSoundQuiet_6a8 {
     ~CSoundQuiet_6a8();                                                  // 0x5faa00
     char data[0x2c];
 };
-CEventGroup* GetEventGlobalGroup(); // 0x4b31c0 the global event group
-extern float g_8a3ed4;              // 0x8a3ed4
-extern float g_8a2000;              // 0x8a2000
-extern float g_8a24f0;              // 0x8a24f0
-extern float g_8ae620;              // 0x8ae620
-extern float g_8a4850;              // 0x8a4850
-extern float g_8a1ff0;              // 0x8a1ff0
-void AssocDeleteCB(void*, void*);   // 0x4db9e0, an empty function used as a callback
-class CUnk_40418d;
-extern CUnk_40418d g_ca6c40; // 0xca6c40
-extern CUnk_40418d g_ca6c70; // 0xca6c70
-extern CUnk_40418d g_ca6ca0; // 0xca6ca0
-extern CUnk_40418d g_ca6cd0; // 0xca6cd0
+CEventGroup* GetEventGlobalGroup();                // 0x4b31c0 the global event group
+extern float g_8a3ed4;                             // 0x8a3ed4
+extern float g_8a2000;                             // 0x8a2000
+extern float g_8a24f0;                             // 0x8a24f0
+extern float g_8ae620;                             // 0x8ae620
+extern float g_8a4850;                             // 0x8a4850
+extern float g_8a1ff0;                             // 0x8a1ff0
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+extern CColModel g_ca6c40;                         // 0xca6c40
+extern CColModel g_ca6c70;                         // 0xca6c70
+extern CColModel g_ca6ca0;                         // 0xca6ca0
+extern CColModel g_ca6cd0;                         // 0xca6cd0
 
-class CUnk_40418d { // placeholder: class unknown
-public:
-    void Func_41a750();                                                                    // 0x41a750
-    void AllocateData(int spheres, int lines, int boxes, int verts, int tris, bool disks); // 0x41a600
-    void Func_40ffa0(const void* mn, const void* mx);                                      // 0x40ffa0 bounding box (min, max) at +0
-};
 struct CColSphere_6a5 { // 0x41aa60 / 0x41aa80: the radius arrives as raw float bits (the draft's globals are unsigned)
     void Set_41aa60(DArg r, const void* c);
     void Set_41aa80(DArg r, const void* c, unsigned char surface, unsigned char piece, unsigned char light);
 };
 
-class CUnk_6a51e0 { // placeholder: class unknown (row 0x6a51e0)
-public:
-    void Func_6a72e0();
-    char pad_0[0x2c];
-    int field_2c; // +0x2c
-    char pad_30[0x34];
-    CUnk_4b155f* field_64; // +0x64
-    CUnk_4b155f* field_68; // +0x68
-};
+bool BloodOn(); // 0x54d750
 
 extern char gVtbl_8bb6d4[]; // 0x8bb6d4 vtable (CTaskComplexInAirAndLand)
 // 0x6a5210
 int CTaskSimpleJump::GetTaskType() { return 210; }
 
-struct CUnk_5fb9a0_6a5 {
-    char Func_5fb9a0(); // 0x5fb9a0 (thiscall on the ped)
-};
-struct CUnk_54d750_6a5 {
-    char Func_54d750(); // 0x54d750 (thiscall on the ped)
-};
 extern double g_8bb7b0;        // 0x8bb7b0
 extern double g_8bb7a8;        // 0x8bb7a8
 extern double g_8ae548;        // 0x8ae548
@@ -107,18 +87,18 @@ void CTaskSimpleJump_6ac::Func_6a52c0(void* ped) {
     char* self = (char*)this;
     float t = g_8bb5b8;
     float s = g_8bb5c4;
-    if (CUnk_4d8050* a = Func_4e07c0(*(void**)(p + 0x18), 2)) {
-        t = (float)(a->field_18 * g_8bb7b0 + g_8bb7a8);
-    } else if (CUnk_4d8050* b = Func_4e07c0(*(void**)(p + 0x18), 1)) {
-        t = (float)(b->field_18 * g_8ae548 + g_8a1d10);
+    if (CAnimBlendAssociation* a = Func_4e07c0(*(void**)(p + 0x18), 2)) {
+        t = (float)(a->blendAmount * g_8bb7b0 + g_8bb7a8);
+    } else if (CAnimBlendAssociation* b = Func_4e07c0(*(void**)(p + 0x18), 1)) {
+        t = (float)(b->blendAmount * g_8ae548 + g_8a1d10);
     }
-    char al = ((CUnk_5fb9a0_6a5*)p)->Func_5fb9a0();
+    char al = ((CPed*)p)->IsPlayer();
     if (al || self[0x25] != 0) s = g_8bb5c8;
     if (*(int*)(p + 0x480) != 0) {
         t = GetStatModifier(2) * t;
         s = GetStatModifier(2) * s;
     }
-    if (g_9e0c94 != 0 && ((CUnk_5fb9a0_6a5*)p)->Func_5fb9a0()) s = (float)(s * g_8a17c8);
+    if (g_9e0c94 != 0 && ((CPed*)p)->IsPlayer()) s = (float)(s * g_8a17c8);
     CVector v = {0.0f, 0.0f, s};
     ((CPhysical*)p)->ApplyMoveForce(v);
     if (self[0x22] != 0) {
@@ -149,14 +129,14 @@ void CTaskSimpleJump_6ac::Func_6a52c0(void* ped) {
     if (this->field_1c == 0) {
         float delta = g_8a251c;
         if (self[0x22] != 0) {
-            CUnk_4d8050* anim = Func_4de870(*(void**)(p + 0x18), 0, 0x80, delta);
-            anim->field_2e |= 8;
+            CAnimBlendAssociation* anim = Func_4de870(*(void**)(p + 0x18), 0, 0x80, delta);
+            anim->flags |= 8;
         } else {
             Func_4de870(*(void**)(p + 0x18), 0, 0x76, delta);
         }
     }
     if (*(unsigned*)(p + 0x46c) & 0x10000000u) {
-        if (((CUnk_54d750_6a5*)p)->Func_54d750()) {
+        if (BloodOn()) {
             // draft: the IK/bone block 0x6a54d6-0x6a5731 (bone position, two
             // transforms, then ped+0x750 -= 40 or clear 0x10000000) is not decoded yet.
         }
@@ -204,10 +184,10 @@ int CTaskSimpleClimb::GetTaskType() { return 254; }
 
 // 0x6a5970
 void Func_6a5970() {
-    g_ca6c40.Func_41a750();
-    g_ca6c70.Func_41a750();
-    g_ca6ca0.Func_41a750();
-    g_ca6cd0.Func_41a750();
+    g_ca6c40.RemoveCollisionVolumes();
+    g_ca6c70.RemoveCollisionVolumes();
+    g_ca6ca0.RemoveCollisionVolumes();
+    g_ca6cd0.RemoveCollisionVolumes();
 }
 
 extern float g_8a2590; // 0x8a2590
@@ -220,7 +200,7 @@ bool CTaskSimpleClimb::MakeAbortable(void* ped, int b, void* ev) {
     void** f2c = (void**)(t + 0x2c);
     if (*f2c) {
         *(float*)((char*)*f2c + 0x1c) = g_8a2590;
-        ((CUnk_4d8050*)*f2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)*f2c)->SetDeleteCallback(AssocDeleteCB, 0);
         *f2c = 0;
     }
     CVector v;
@@ -233,17 +213,11 @@ bool CTaskSimpleClimb::MakeAbortable(void* ped, int b, void* ev) {
 }
 
 // 0x6a5a90
-CUnk_6a51e0* Func_6a5a90(int a0, CUnk_6a51e0* p1) {
+CTaskSimpleClimb* Func_6a5a90(int a0, CTaskSimpleClimb* p1) {
     p1->field_2c = 0;
     return p1;
 }
 
-struct CUnk_560570_6a5 {
-    void Func_560570(); // 0x560570 (thiscall, no args)
-};
-struct CUnk_5600f0_6a5 {
-    void Func_5600f0(int a); // 0x5600f0 (thiscall, one arg)
-};
 extern float g_948e04;                                                  // 0x948e04
 extern float g_948e08;                                                  // 0x948e08
 extern float g_948e0c;                                                  // 0x948e0c
@@ -295,8 +269,8 @@ void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
     CEntity* b = (CEntity*)((((char*)this->field_24)));
     if ((((char*)b)[0x36] & 7) > 1 && (((char*)b)[0x36] & 7) < 5) {
         if ((*(void**)&b->m_matrix) == 0) {
-            ((CUnk_560570_6a5*)((char*)b))->Func_560570();
-            ((CUnk_5600f0_6a5*)(((char*)b) + 4))->Func_5600f0((intptr_t)(*(void**)&b->m_matrix));
+            b->AllocateMatrix();
+            b->m_placement.UpdateMatrix(b->m_matrix);
         }
         CVector out;
         V = *MultiplyMatrixWithVector(&out, (*(void**)&b->m_matrix), &V);
@@ -394,91 +368,91 @@ int Func_6a5ff0() {
     local_10 = 0;
     local_c = g_8bb828;
     local_8 = g_8a2550;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 0))->Set_41aa80(g_8a2290, &local_10, 0, 0, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 0))->Set_41aa80(g_8a2290, &local_10, 0, 0, 0xff);
     local_10 = 0;
     local_c = g_8bb828;
     local_8 = g_8b11dc;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 20))->Set_41aa80(g_8a2290, &local_10, 1, 1, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 20))->Set_41aa80(g_8a2290, &local_10, 1, 1, 0xff);
     local_10 = 0;
     local_c = g_8bb828;
     local_8 = g_8b58ac;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 40))->Set_41aa80(g_8a2290, &local_10, 2, 2, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 40))->Set_41aa80(g_8a2290, &local_10, 2, 2, 0xff);
     local_10 = 0;
     local_c = g_8bb828;
     local_8 = g_8a301c;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 60))->Set_41aa80(g_8a2290, &local_10, 3, 3, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 60))->Set_41aa80(g_8a2290, &local_10, 3, 3, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a1e20;
     local_8 = g_8adaf4;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 80))->Set_41aa80(g_8a2290, &local_10, 4, 4, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 80))->Set_41aa80(g_8a2290, &local_10, 4, 4, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a1e20;
     local_8 = g_8a3424;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 100))->Set_41aa80(g_8a2290, &local_10, 5, 5, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 100))->Set_41aa80(g_8a2290, &local_10, 5, 5, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a1e20;
     local_8 = g_8a35e4;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 120))->Set_41aa80(g_8a2290, &local_10, 6, 6, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 120))->Set_41aa80(g_8a2290, &local_10, 6, 6, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a1e20;
     local_8 = g_8adcac;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 140))->Set_41aa80(g_8a2290, &local_10, 7, 7, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 140))->Set_41aa80(g_8a2290, &local_10, 7, 7, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a1e20;
     local_8 = *(unsigned int*)&g_8a227c;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 160))->Set_41aa80(g_8a2290, &local_10, 8, 8, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 160))->Set_41aa80(g_8a2290, &local_10, 8, 8, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a1e20;
     local_8 = g_8a2290;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 180))->Set_41aa80(g_8a2290, &local_10, 9, 9, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 180))->Set_41aa80(g_8a2290, &local_10, 9, 9, 0xff);
     local_10 = 0;
     local_c = 0x3f800000;
     local_8 = g_8adaf4;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 200))->Set_41aa80(g_8a2290, &local_10, 10, 10, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 200))->Set_41aa80(g_8a2290, &local_10, 10, 10, 0xff);
     local_10 = 0;
     local_c = 0x3f800000;
     local_8 = g_8a3424;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 220))->Set_41aa80(g_8a2290, &local_10, 0xb, 0xb, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 220))->Set_41aa80(g_8a2290, &local_10, 0xb, 0xb, 0xff);
     local_10 = 0;
     local_c = 0x3f800000;
     local_8 = g_8a35e4;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 240))->Set_41aa80(g_8a2290, &local_10, 0xc, 0xc, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 240))->Set_41aa80(g_8a2290, &local_10, 0xc, 0xc, 0xff);
     local_10 = 0;
     local_c = 0x3f800000;
     local_8 = g_8adcac;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 260))->Set_41aa80(g_8a2290, &local_10, 0xd, 0xd, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 260))->Set_41aa80(g_8a2290, &local_10, 0xd, 0xd, 0xff);
     local_10 = 0;
     local_c = 0x3f800000;
     local_8 = *(unsigned int*)&g_8a227c;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 280))->Set_41aa80(g_8a2290, &local_10, 0xe, 0xe, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 280))->Set_41aa80(g_8a2290, &local_10, 0xe, 0xe, 0xff);
     local_10 = 0;
     local_c = 0x3f800000;
     local_8 = g_8a2290;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 300))->Set_41aa80(g_8a2290, &local_10, 0xf, 0xf, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 300))->Set_41aa80(g_8a2290, &local_10, 0xf, 0xf, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a2000;
     local_8 = g_8adaf4;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 320))->Set_41aa80(g_8a2290, &local_10, 0x10, 0x10, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 320))->Set_41aa80(g_8a2290, &local_10, 0x10, 0x10, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a2000;
     local_8 = g_8a3424;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 340))->Set_41aa80(g_8a2290, &local_10, 0x11, 0x11, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 340))->Set_41aa80(g_8a2290, &local_10, 0x11, 0x11, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a2000;
     local_8 = g_8a35e4;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 360))->Set_41aa80(g_8a2290, &local_10, 0x12, 0x12, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 360))->Set_41aa80(g_8a2290, &local_10, 0x12, 0x12, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a2000;
     local_8 = g_8adcac;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 380))->Set_41aa80(g_8a2290, &local_10, 0x13, 0x13, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 380))->Set_41aa80(g_8a2290, &local_10, 0x13, 0x13, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a2000;
     local_8 = *(unsigned int*)&g_8a227c;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 400))->Set_41aa80(g_8a2290, &local_10, 0x14, 0x14, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 400))->Set_41aa80(g_8a2290, &local_10, 0x14, 0x14, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a2000;
     local_8 = g_8a2290;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c40 + 0x2c) + 8) + 420))->Set_41aa80(g_8a2290, &local_10, 0x15, 0x15, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 420))->Set_41aa80(g_8a2290, &local_10, 0x15, 0x15, 0xff);
     local_10 = 0;
     local_c = *(unsigned int*)&g_8a22e0;
     local_8 = g_8bb824;
@@ -495,31 +469,31 @@ int Func_6a5ff0() {
     local_1c = 0;
     local_18 = g_8a1fc8;
     local_14 = g_8bb814;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c70 + 0x2c) + 8) + 0))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 0, 0, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 0))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 0, 0, 0xff);
     local_1c = 0;
     local_18 = g_8a1fc8;
     local_14 = g_8a30e0;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c70 + 0x2c) + 8) + 20))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 1, 1, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 20))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 1, 1, 0xff);
     local_1c = 0;
     local_18 = g_8a1fc8;
     local_14 = g_8a2524;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c70 + 0x2c) + 8) + 40))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 2, 2, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 40))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 2, 2, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8a1e10;
     local_14 = g_8a2318;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c70 + 0x2c) + 8) + 60))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 3, 3, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 60))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 3, 3, 0xff);
     local_1c = 0;
     local_18 = 0;
     local_14 = *(unsigned int*)&g_8a1e20;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c70 + 0x2c) + 8) + 80))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 4, 4, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 80))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 4, 4, 0xff);
     local_1c = 0;
     local_18 = 0;
     local_14 = *(unsigned int*)&g_8bb5b8;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c70 + 0x2c) + 8) + 100))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 5, 5, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 100))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 5, 5, 0xff);
     local_1c = 0;
     local_18 = 0;
     local_14 = *(unsigned int*)&g_8a2230;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6c70 + 0x2c) + 8) + 120))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 6, 6, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 120))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 6, 6, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8a1e10;
     local_14 = g_8a1f90;
@@ -536,27 +510,27 @@ int Func_6a5ff0() {
     local_1c = 0;
     local_18 = g_8b3390;
     local_14 = g_8a2400;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6ca0 + 0x2c) + 8) + 0))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0, 0, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 0))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0, 0, 0xff);
     local_1c = 0;
     local_18 = g_8b3390;
     local_14 = g_8a23c4;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6ca0 + 0x2c) + 8) + 20))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 1, 1, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 20))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 1, 1, 0xff);
     local_1c = 0;
     local_18 = g_8b3390;
     local_14 = g_8a1fc8;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6ca0 + 0x2c) + 8) + 40))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 2, 2, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 40))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 2, 2, 0xff);
     local_1c = 0;
     local_18 = g_8a1f90;
     local_14 = g_8a1fc8;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6ca0 + 0x2c) + 8) + 60))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 3, 3, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 60))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 3, 3, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8a2b70;
     local_14 = g_8a1fc8;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6ca0 + 0x2c) + 8) + 80))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 4, 4, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 80))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 4, 4, 0xff);
     local_1c = 0;
     local_18 = 0;
     local_14 = g_8a1fc8;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6ca0 + 0x2c) + 8) + 100))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 5, 5, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 100))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 5, 5, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8a1e20;
     local_14 = *(unsigned int*)&g_8bb5b8;
@@ -573,67 +547,67 @@ int Func_6a5ff0() {
     local_1c = 0;
     local_18 = g_8a22c0;
     local_14 = *(unsigned int*)&g_8a1e20;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 0))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0, 0, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 0))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0, 0, 0xff);
     local_1c = 0;
     local_18 = g_8a22c0;
     local_14 = *(unsigned int*)&g_8a1e10;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 20))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 1, 1, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 20))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 1, 1, 0xff);
     local_1c = 0;
     local_18 = g_8a22c0;
     local_14 = *(unsigned int*)&g_8bb5b8;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 40))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 2, 2, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 40))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 2, 2, 0xff);
     local_1c = 0;
     local_18 = g_8a22c0;
     local_14 = g_8bb5cc;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 60))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 3, 3, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 60))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 3, 3, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8a2230;
     local_14 = *(unsigned int*)&g_8a1e20;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 80))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 4, 4, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 80))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 4, 4, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8a2230;
     local_14 = *(unsigned int*)&g_8a1e10;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 100))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 5, 5, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 100))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 5, 5, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8a2230;
     local_14 = *(unsigned int*)&g_8bb5b8;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 120))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 6, 6, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 120))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 6, 6, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8a2230;
     local_14 = g_8bb5cc;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 140))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 7, 7, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 140))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 7, 7, 0xff);
     local_1c = 0;
     local_18 = g_8bb5cc;
     local_14 = *(unsigned int*)&g_8a1e20;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 160))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 8, 8, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 160))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 8, 8, 0xff);
     local_1c = 0;
     local_18 = g_8bb5cc;
     local_14 = *(unsigned int*)&g_8a1e10;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 180))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 9, 9, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 180))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 9, 9, 0xff);
     local_1c = 0;
     local_18 = g_8bb5cc;
     local_14 = *(unsigned int*)&g_8bb5b8;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 200))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 10, 10, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 200))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 10, 10, 0xff);
     local_1c = 0;
     local_18 = g_8bb5cc;
     local_14 = g_8bb5cc;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 220))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xb, 0xb, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 220))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xb, 0xb, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8bb5b8;
     local_14 = *(unsigned int*)&g_8a1e20;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 240))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xc, 0xc, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 240))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xc, 0xc, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8bb5b8;
     local_14 = *(unsigned int*)&g_8a1e10;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 260))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xd, 0xd, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 260))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xd, 0xd, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8bb5b8;
     local_14 = *(unsigned int*)&g_8bb5b8;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 280))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xe, 0xe, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 280))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xe, 0xe, 0xff);
     local_1c = 0;
     local_18 = *(unsigned int*)&g_8bb5b8;
     local_14 = g_8bb5cc;
-    ((CColSphere_6a5*)(*(char**)(*(char**)((char*)&g_ca6cd0 + 0x2c) + 8) + 300))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xf, 0xf, 0xff);
+    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 300))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xf, 0xf, 0xff);
     local_1c = 0;
     local_18 = g_8a2400;
     local_14 = g_8a23c4;
@@ -710,16 +684,13 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
 }
 
 // names: globals and callees of 0x6a6e50 / 0x6a6fd0 (no evidence beyond the asm)
-extern unsigned char g_95e598; // 0x95e598 (flag, 1 = the factory at 0xb12de0 is usable)
-extern void* g_b12de0;         // 0xb12de0 factory object, slot 11 makes the object stored at +0x40
-extern float g_8a24b8;         // 0x8a24b8
-extern double g_8a2b68;        // 0x8a2b68
-extern double g_8a1fa8;        // 0x8a1fa8
-extern CVector g_9456f4;       // 0x9456f4 (0, 0, 1)
-extern CVector g_9456e8;       // 0x9456e8 an axis
-struct CUnk_b12de0 {
-    void Func_4ceb90();
-}; // the factory object at 0xb12de0 (class unknown)
+extern unsigned char g_95e598;                                                          // 0x95e598 (flag, 1 = the factory at 0xb12de0 is usable)
+extern CBaseModelInfo* g_b12de0;                                                        // 0xb12de0 the jetpack's model info (model 0x172), CreateInstance (slot 11) makes the object stored at +0x40
+extern float g_8a24b8;                                                                  // 0x8a24b8
+extern double g_8a2b68;                                                                 // 0x8a2b68
+extern double g_8a1fa8;                                                                 // 0x8a1fa8
+extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
+extern CVector g_9456e8;                                                                // 0x9456e8 an axis
 void RequestModel(int id, int flags);                                                   // 0x408b00
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0
 
@@ -729,9 +700,9 @@ bool CTaskSimpleJetPack::Func_6a6e50(CPed* ped) {
     if (g_95e598 != 1) {
         RequestModel(0x172, 8);
     } else if (!this->field_40) {
-        void* obj = g_b12de0;
-        this->field_40 = ((void*(__thiscall*)(void*))(*(void***)obj)[11])(obj);
-        ((CUnk_b12de0*)obj)->Func_4ceb90(); // 0x4ceb90
+        CBaseModelInfo* obj = g_b12de0;
+        this->field_40 = obj->CreateInstance();
+        obj->AddRef();
     }
     if (!this->field_40)
         return false;
@@ -783,22 +754,22 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
             if (this->field_64 == 0) {
                 unsigned int init[3] = {0, 0, 0};
                 CFxSystem* r = gFxManager.CreateFxSystemByName("jetpack", (CVector*)init, (RwMatrix_fx*)(intptr_t)iVar5, false);
-                this->field_64 = (CUnk_4b155f*)r;
+                this->field_64 = r;
                 if (r != 0) {
                     r->Play();
-                    ((CFxSystem*)this->field_64)->Func_4b1fc0(1);
-                    ((CFxSystem*)this->field_64)->Func_4b1f40();
+                    this->field_64->Func_4b1fc0(1);
+                    this->field_64->Func_4b1f40();
                     (*(unsigned int*)&this->pad_6c[0]) = 0;
                 }
             }
             if (this->field_68 == 0) {
                 unsigned int init[3] = {0, 0, 0};
                 CFxSystem* r = gFxManager.CreateFxSystemByName("jetpack", (CVector*)init, (RwMatrix_fx*)(intptr_t)iVar5, false);
-                this->field_68 = (CUnk_4b155f*)r;
+                this->field_68 = r;
                 if (r != 0) {
                     r->Play();
-                    ((CFxSystem*)this->field_68)->Func_4b1fc0(1);
-                    ((CFxSystem*)this->field_68)->Func_4b1f40();
+                    this->field_68->Func_4b1fc0(1);
+                    this->field_68->Func_4b1f40();
                     (*(unsigned int*)&this->pad_6c[0]) = 0;
                 }
             }
@@ -834,13 +805,13 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
             *lean = 1.0f;
     }
     if (this->field_64 != 0)
-        ((CFxSystem*)this->field_64)->SetConstTime(1, *lean);
+        this->field_64->SetConstTime(1, *lean);
     if (this->field_68 != 0)
-        ((CFxSystem*)this->field_68)->SetConstTime(1, *lean);
+        this->field_68->SetConstTime(1, *lean);
 }
 
 // 0x6a72e0
-void CUnk_6a51e0::Func_6a72e0() {
+void CTaskSimpleJetPack::Func_6a72e0() {
     if (field_64) {
         field_64->Kill();
         field_64 = 0;
@@ -961,9 +932,9 @@ void* CTaskComplexStuckInAir::ControlSubTask(void* p) {
             }
             ped->field_46c = (ped->field_46c & ~0x200) | 1;
             for (int id = 0x74; id <= 0x79; id++) {
-                CUnk_4d8050* a = Func_4e07c0(ped->m_rwObject, id);
-                if (a && a->field_18 > 0.0f && a->field_1c >= 0.0f)
-                    a->field_1c = -8.0f;
+                CAnimBlendAssociation* a = Func_4e07c0(ped->m_rwObject, id);
+                if (a && a->blendAmount > 0.0f && a->blendDelta >= 0.0f)
+                    a->blendDelta = -8.0f;
             }
             break;
         case 0xd3:
@@ -1034,8 +1005,8 @@ struct CJetPackView_6ac2f0 {
     float field_10; // +0x10 sideways lean
     float field_14; // +0x14
     char pad_18[0x4c];
-    CUnk_4b155f* field_64; // +0x64
-    CUnk_4b155f* field_68; // +0x68
+    CFxSystem* field_64; // +0x64
+    CFxSystem* field_68; // +0x68
 };
 extern unsigned gTimeMs; // 0xc0fd74
 extern float gTimeStep;  // 0xc0fd50 time step
@@ -1124,13 +1095,12 @@ extern float gTimeStep;                                                         
 extern float g_8a2444;                                                                                              // 0x8a2444 1000
 char* GetPad(int i);                                                                                                // 0x550530
 void* FirstAssocWithFlag(void* clump, int flags);                                                                   // 0x4e09a0 first anim association with the flags
-void Func_6a3770(CUnk_4d8050* assoc, CTaskSimpleGetUp* t);                                                          // 0x6a3770 (unit_6a35d0.cpp)
-class CUnk_6a39e0;
-CUnk_6a39e0* Func_6a3de0(int a0, CUnk_6a39e0* p1);                            // 0x6a3de0 CTaskSimpleFall's anim finish callback
-struct CPedDamageCalc_6a8 {                                                   // the ctor 0x4b4bf0 writes up to +0x10
-    void* Ctor_4b4bf0(CEntity* by, float dmg, int weapon, int piece, char b); // 0x4b4bf0
-    void Func_4bdb30(CEntity* target, void* resp, bool b);                    // 0x4bdb30
-    void Dtor_4b4c20();                                                       // 0x4b4c20
+void Func_6a3770(CAnimBlendAssociation* assoc, CTaskSimpleGetUp* t);                                                // 0x6a3770 (unit_6a35d0.cpp)
+CTaskSimpleFall* Func_6a3de0(int a0, CTaskSimpleFall* p1);                                                          // 0x6a3de0 CTaskSimpleFall's anim finish callback
+struct CPedDamageCalc_6a8 {                                                                                         // the ctor 0x4b4bf0 writes up to +0x10
+    void* Ctor_4b4bf0(CEntity* by, float dmg, int weapon, int piece, char b);                                       // 0x4b4bf0
+    void Func_4bdb30(CEntity* target, void* resp, bool b);                                                          // 0x4bdb30
+    void Dtor_4b4c20();                                                                                             // 0x4b4c20
     char data[0x14];
 };
 struct CEventDamage_6a8 {                                                                         // CEventDamage (0x44), response at +0x38
@@ -1246,13 +1216,13 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
     }
 getup:
     ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
-    CUnk_4d8050* a;
+    CAnimBlendAssociation* a;
     if (FirstAssocWithFlag(ped->m_rwObject, 0x800))
         a = Func_4de870(ped->m_rwObject, 0, 0x73, g_8a2444);
     else
         a = Func_4de870(ped->m_rwObject, 0, 0x70, g_8a2444);
     field_c = (intptr_t)a;
-    a->Func_4d8e10((intptr_t)Func_6a3770, (intptr_t)this);
+    a->SetFinishCallback((AnimCallback)Func_6a3770, this);
     ped->SetPedState(1);
     return true;
 }
@@ -1264,31 +1234,31 @@ char* GetAnimById_4e07c0(void* clump, int id); // 0x4e07c0
 void CTaskSimpleFall::Func_6a8690(CPed* ped) {
     void* clump = ped->m_rwObject;
     if (ped->m_attachedTo) return;
-    CUnk_4d8050* a;
+    CAnimBlendAssociation* a;
     if (field_c == 0xbf) {
         field_14 = (intptr_t)GetAnimById_4e07c0(clump, 0x69);
         if (!field_14) field_14 = (intptr_t)GetAnimById_4e07c0(clump, 0x6a);
-        a = (CUnk_4d8050*)field_14;
-        if (a) a->Func_4d8e10((intptr_t)Func_6a3de0, (intptr_t)this);
+        a = (CAnimBlendAssociation*)field_14;
+        if (a) a->SetFinishCallback((AnimCallback)Func_6a3de0, this);
         return;
     }
     field_14 = (intptr_t)GetAnimById_4e07c0(clump, field_c);
-    a = (CUnk_4d8050*)field_14;
+    a = (CAnimBlendAssociation*)field_14;
     if (a) {
-        a->Func_4d8c70(0.0f);
-        a->field_18 = 0.0f;
-        a->field_1c = g_8a251c;
-        a->field_2e |= 5;
-        a->field_2e &= 0xfff7;
-        a->Func_4d8e10((intptr_t)Func_6a3de0, (intptr_t)this);
+        a->SetCurrentTime(0.0f);
+        a->blendAmount = 0.0f;
+        a->blendDelta = g_8a251c;
+        a->flags |= 5;
+        a->flags &= 0xfff7;
+        a->SetFinishCallback((AnimCallback)Func_6a3de0, this);
         return;
     }
-    CUnk_4d8050* b = Func_4de870(clump, field_10, field_c, g_8a251c);
+    CAnimBlendAssociation* b = Func_4de870(clump, field_10, field_c, g_8a251c);
     field_14 = (intptr_t)b;
-    b->field_2e |= 4;
-    b->field_2e &= 0xfff7;
-    b->Func_4d8e10((intptr_t)Func_6a3de0, (intptr_t)this);
-    if (field_c == 0x6a) b->Func_4d8c70(*(float*)&g_8a2290);
+    b->flags |= 4;
+    b->flags &= 0xfff7;
+    b->SetFinishCallback((AnimCallback)Func_6a3de0, this);
+    if (field_c == 0x6a) b->SetCurrentTime(*(float*)&g_8a2290);
 }
 
 // 0x6a87f0
@@ -1323,16 +1293,16 @@ void* CTaskComplexInAirAndLand::CreateNextSubTask(void* p) {
             CTaskSimpleInAir* air = (CTaskSimpleInAir*)m_pSubTask;
             if (field_d) {
                 if (air->field_1c) {
-                    air->field_1c->field_2e |= 4;
-                    air->field_1c->field_1c = g_8a3ed4;
-                    air->field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                    air->field_1c->flags |= 4;
+                    air->field_1c->blendDelta = g_8a3ed4;
+                    air->field_1c->SetDeleteCallback(AssocDeleteCB, 0);
                     ((CTaskSimpleInAir*)m_pSubTask)->field_1c = 0;
                 }
                 if (ped->m_moveSpeed[2] < -0.1f)
                     return new CTaskSimpleLand(0x1a);
                 return new CTaskSimpleLand(-1);
             }
-            if (air->field_1c && air->field_1c->field_2c == 0x78) {
+            if (air->field_1c && air->field_1c->animId == 0x78) {
                 if (air->field_20 < -0.4f)
                     t = new CTaskSimpleFall(0x1a, 0, 700);
                 else
@@ -1356,8 +1326,8 @@ void* CTaskComplexInAirAndLand::CreateNextSubTask(void* p) {
                 t = new CTaskSimpleLand(0x7a);
             } else {
                 CPad* pad = (CPad*)((CPed*)ped)->GetPad();
-                CUnk_4d8050* anim = ((CTaskSimpleInAir*)m_pSubTask)->field_1c;
-                if (anim && anim->field_2c == 9)
+                CAnimBlendAssociation* anim = ((CTaskSimpleInAir*)m_pSubTask)->field_1c;
+                if (anim && anim->animId == 9)
                     t = new CTaskSimpleLand(10);
                 else if (g_8a2000 < ((CPlayerDataView_6a8*)ped->m_playerData)->field_14 && pad && (0.0f != (float)pad->Func_550650() || 0.0f != (float)pad->Func_550700()))
                     t = new CTaskSimpleLand(0x77);
@@ -1417,7 +1387,7 @@ bool CTaskSimpleLand::ProcessPed(void* p) {
             for (int i = 0; i < 3; i++) {
                 field_8 = Func_4e07c0(ped->m_rwObject, ids[i]);
                 if (field_8)
-                    field_8->Func_4d8c70(0.0f);
+                    field_8->SetCurrentTime(0.0f);
             }
             field_8 = 0;
         }
@@ -1425,7 +1395,7 @@ bool CTaskSimpleLand::ProcessPed(void* p) {
     }
     if (!field_8 && !(field_10 & 2)) {
         field_8 = Func_4de870(ped->m_rwObject, 0, field_c, g_8a24c8);
-        field_8->Func_4d8e10((intptr_t)Func_6a4720, (intptr_t)this);
+        field_8->SetFinishCallback((AnimCallback)Func_6a4720, this);
     }
     if (field_10 & 4) {
         if (ped->m_matrix->at.z != 1.0f || ped->m_turnSpeed[0] != 0.0f || ped->m_turnSpeed[1] != 0.0f || ped->m_turnSpeed[2] != 0.0f) {
@@ -1443,9 +1413,9 @@ bool CTaskSimpleLand::ProcessPed(void* p) {
         if (ped->IsPlayer()) {
             CPad* pad = ((CPed*)ped)->GetPad();
             if (ped->field_534 == 7 && pad->Func_5511d0())
-                field_8->field_24 = g_8a1f38;
+                field_8->speed = g_8a1f38;
             if (field_c != 10)
-                field_8->field_24 = GetStatModifier(2) * field_8->field_24;
+                field_8->speed = GetStatModifier(2) * field_8->speed;
         }
         field_10 &= ~4;
         if (field_10 & 2)
@@ -1472,7 +1442,7 @@ bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
     if (field_28 != 0) return false;
     bool ok = true;
     if (!gSurfaceInfos.Func_576f10(p[0xba])) {
-        if (((CUnk_5fb9a0_6a5*)p)->Func_5fb9a0()) {
+        if (((CPed*)p)->IsPlayer()) {
             float* v = *(float**)(p + 0x14);
             ok = Func_444bb0(p, v[4], v[5], v[6], g_8a2240) != 0;
         }
@@ -1486,21 +1456,21 @@ bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
         return false;
     }
     // the 0x1e10 / 0x1e20 constants are float bit patterns stored in unsigned globals
-    CUnk_4d8050* a = Func_4e07c0(*(void**)(p + 0x18), 2);
-    if (!a || a->field_18 < *(unsigned int*)&g_8a1e10)
+    CAnimBlendAssociation* a = Func_4e07c0(*(void**)(p + 0x18), 2);
+    if (!a || a->blendAmount < *(unsigned int*)&g_8a1e10)
         a = Func_4e07c0(*(void**)(p + 0x18), 1);
-    if (!a || a->field_18 < *(unsigned int*)&g_8a1e10)
+    if (!a || a->blendAmount < *(unsigned int*)&g_8a1e10)
         a = Func_4e07c0(*(void**)(p + 0x18), 0);
     int id = 0x74;
-    if (a && a->field_18 > *(unsigned int*)&g_8a1e10) {
-        float f = a->field_20 / *(float*)((*(char**)&a->field_14) + 0x10) + (float)g_8bb8a8;
+    if (a && a->blendAmount > *(unsigned int*)&g_8a1e10) {
+        float f = a->currentTime / *(float*)((*(char**)&a->hier) + 0x10) + (float)g_8bb8a8;
         if (1.0f < f) f = f - (float)g_8a1dc0;
         if (*(unsigned int*)&g_8a1e20 <= f) id = 0x75;
     }
     field_28 = (intptr_t)Func_4de870(*(void**)(p + 0x18), 0, id, g_8a251c);
     if (*(int*)(p + 0x480) != 0)
         *(float*)((char*)field_28 + 0x24) = GetStatModifier(2);
-    ((CUnk_4d8050*)field_28)->Func_4d8e10((intptr_t)Func_6a5740, (intptr_t)this);
+    ((CAnimBlendAssociation*)field_28)->SetFinishCallback((AnimCallback)Func_6a5740, this);
     *(unsigned*)(p + 0x55c) = *(unsigned*)(p + 0x558);
     return true;
 }
@@ -1554,9 +1524,6 @@ void* CTaskComplexJump::CreateSubTask(int ev, void* ped) {
 
 // 0x6a96b0 target: ??_GCTaskComplexJump@@UAEPAXI@Z
 
-struct CUnk_5faca0_6a99 {
-    void Func_5faca0(int a); // 0x5faca0 (thiscall on the ped)
-};
 extern float g_8a1f5c; // 0x8a1f5c
 
 // 0x6a99f0
@@ -1572,7 +1539,7 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
                 self[0xe] = 1;
                 (*(short*)&this->pad_8[1]) = 0;
             } else {
-                ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                ((CAnimBlendAssociation*)this->field_2c)->SetDeleteCallback(AssocDeleteCB, 0);
                 anim = Func_4de870(clump, 0, 0x81, g_8a24b8);
                 self[0xe] = 1;
                 (*(short*)&this->pad_8[1]) = 0;
@@ -1587,7 +1554,7 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
                 (*(short*)&this->pad_8[1]) = 0;
             } else {
                 if (this->field_2c != 0)
-                    ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                    ((CAnimBlendAssociation*)this->field_2c)->SetDeleteCallback(AssocDeleteCB, 0);
                 this->field_2c = Func_4de870(clump, 0, 0x82, g_8a2444);
                 self[0xe] = 2;
                 (*(short*)&this->pad_8[1]) = 0;
@@ -1595,7 +1562,7 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
             break;
         case 3:
             if (this->field_2c != 0)
-                ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                ((CAnimBlendAssociation*)this->field_2c)->SetDeleteCallback(AssocDeleteCB, 0);
             anim = Func_4de870(clump, 0, 0x83, g_8a2444);
             (*(short*)&this->pad_8[1]) = 0x100;
             this->field_2c = anim;
@@ -1603,19 +1570,19 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
         case 4:
         case 6:
             Func_4de870(clump, *(int*)(p + 0x4d4), 3, g_8a2444); // ped+0x4d4 = anim group
-            ((CUnk_5faca0_6a99*)p)->Func_5faca0(1);
+            ((CPed*)p)->SetMoveState(1);
             ((void(__thiscall*)(void*))(*(void***)ped)[0x17])(ped);
             if (*(int*)(p + 0x480) != 0)
                 *(int*)(*(char**)(p + 0x480) + 0x14) = 0;
             if (this->field_2c != 0)
-                ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                ((CAnimBlendAssociation*)this->field_2c)->SetDeleteCallback(AssocDeleteCB, 0);
             anim = Func_4de870(clump, 0, self[0xd] == 6 ? 0x86 : 0x84, g_8a2444);
             (*(short*)&this->pad_8[1]) = 0x100;
             this->field_2c = anim;
             break;
         case 5:
             if (this->field_2c != 0)
-                ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                ((CAnimBlendAssociation*)this->field_2c)->SetDeleteCallback(AssocDeleteCB, 0);
             anim = Func_4de870(clump, 0, 0x85,
                                (this->field_2c == 0 || *(short*)(((char*)this->field_2c) + 0x2c) != 0x83)
                                    ? g_8a2444
@@ -1628,12 +1595,12 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
     }
     // trailer: the anim the task is now playing
     if (this->field_2c != 0) {
-        CUnk_4d8050* a = (CUnk_4d8050*)this->field_2c;
-        a->Func_4d8df0((intptr_t)Func_6a5a90, (intptr_t)this);
-        if (*(int*)(p + 0x480) != 0 && ((*(unsigned char*)&a->field_2e) & 1) != 0) {
-            short id = a->field_2c;
+        CAnimBlendAssociation* a = (CAnimBlendAssociation*)this->field_2c;
+        a->SetDeleteCallback((AnimCallback)Func_6a5a90, this);
+        if (*(int*)(p + 0x480) != 0 && ((*(unsigned char*)&a->flags) & 1) != 0) {
+            short id = a->animId;
             if (id == 0x82 || id == 0x83 || id == 0x85)
-                a->field_24 = GetStatModifier(1);
+                a->speed = GetStatModifier(1);
         }
     }
 }
@@ -1754,8 +1721,8 @@ bool CTaskSimpleGetUp::ProcessPed(void* p) {
     }
     ped->field_478 &= ~8u;
     if (field_c) {
-        CUnk_4d8050* a = (CUnk_4d8050*)field_c;
-        if (a->field_14->field_10 * 0.75 > a->field_20)
+        CAnimBlendAssociation* a = (CAnimBlendAssociation*)field_c;
+        if (((CAnimHierLength_4da*)a->hier)->totalLength * 0.75 > a->currentTime)
             goto flag;
         return false;
     }
@@ -1975,9 +1942,6 @@ unsigned int* CVtBulkView_6a51e0::Func_6a9230(unsigned char param_2) {
 
 // sic: the original returns bool in al; the header says void and the
 // caller ignores it). Draft: the 0x5831a0 / 0x5b3320 / 0x4259e0 argument lists are guessed.
-struct CUnk_4259e0_6a9 {
-    void Func_4259e0(void* vec); // 0x4259e0 (thiscall on ped)
-};
 struct CVec3_6a9 {
     float x, y, z;
 };
@@ -2004,7 +1968,7 @@ void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
     CVec3_6a9 vec = {sx, sy, sz};
     CVec3_6a9 tb = {0.0f, 0.0f, *(unsigned int*)&g_8a22e0};
     tb = *MultiplyMatrixWithVector(&vec, s, &tb);
-    ((CUnk_4259e0_6a9*)p)->Func_4259e0(&tb);
+    ((CPlaceable*)p)->SetPosnV((CVector*)&tb);
     short n = *(short*)tbl;
     for (int i = 0; i < n; i++)
         *(float*)(*(char**)(tbl + 8) + i * 0x14 + 0xc) = *(unsigned int*)&g_8a1e10;

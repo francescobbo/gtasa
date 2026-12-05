@@ -8,11 +8,11 @@
 #include <new>
 #include <stdlib.h>
 #include "Unk_5cd0de.h"
-#include "Unk_5ed5f0.h"
+#include "SimpleVariablesSaveStructure.h"
 #include "Unk_636e90.h"
-#include "Unk_5edc00.h"
-#include "Unk_5edef0.h"
-#include "Unk_5eeb40.h"
+#include "ObjectSaveStructure.h"
+#include "PlayerPedDataSaveStructure.h"
+#include "SaveGarage.h"
 #include "Object.h"
 #include "Automobile.h"
 #include "PlayerPed.h"
@@ -29,9 +29,11 @@
 #include "Dummy.h"
 #include "RunningScript.h"
 #include "IplDef.h"
-#include "Unk_5f1580.h"
-#include "Unk_5ee100.h"
+#include "RadarTrace.h"
+#include "GangWarsSaveStructure.h"
 #include "PlayerInfo.h"
+#include "PlayerInfoSaveStructure.h"
+#include "VehicleModelInfo.h"
 #include "PathFind.h"
 #include "Text.h"
 #include "Pad.h"
@@ -39,115 +41,12 @@
 #include "CarGenerator.h"
 #include "Weapon.h"
 #include "BaseModelInfo.h"
-#include "Unk_5eddd0.h"
-#include "Unk_5f00b0.h"
+#include "VehicleSaveStructure.h"
+#include "PedSaveStructure.h"
 
 // Unit 0x5ec2c7-0x5f1820 (0x5ead60-0x5ec2c7 is libjpeg: third_party/jpeg-6b) (split from unit_5cd0de.cpp; start: medium objmap boundary).
-class CUnk_5cd0de;
 bool Func_5eccb0(void* data, int size); // 0x5eccb0
 bool Func_5ecd30(void* data, int size); // 0x5ecd30
-
-class CUnk_5ec2c7 { // placeholder: class unknown (row 0x5ec2c7)
-public:
-    void Func_5edf70(CUnk_5ec2c7* p0);
-    int field_0;   // +0x0
-    short field_4; // +0x4
-    char field_6;  // +0x6
-    char pad_7[0x1];
-    float field_8; // +0x8
-    int field_c;   // +0xc
-    char field_10; // +0x10
-    char pad_11[0x3];
-    int field_14;  // +0x14
-    int field_18;  // +0x18
-    char field_1c; // +0x1c
-    char field_1d; // +0x1d
-    char field_1e; // +0x1e
-    char field_1f; // +0x1f
-    char field_20; // +0x20
-    char field_21; // +0x21
-    char field_22; // +0x22
-    char field_23; // +0x23
-    char field_24; // +0x24
-    char pad_25[0x1];
-    short field_26; // +0x26
-    char pad_28[0x90];
-    int field_b8; // +0xb8
-    int field_bc; // +0xbc
-    int field_c0; // +0xc0
-    int field_c4; // +0xc4
-    char pad_c8[0x14];
-    unsigned char field_dc; // +0xdc
-    char pad_dd[0x53];
-    short field_130; // +0x130
-    char pad_132[0x2];
-    float field_134; // +0x134
-    char pad_138[0xc];
-    unsigned char field_144; // +0x144
-    char pad_145[0x7];
-    unsigned char field_14c; // +0x14c
-    unsigned char field_14d; // +0x14d
-    unsigned char field_14e; // +0x14e
-    unsigned char field_14f; // +0x14f
-    unsigned char field_150; // +0x150
-    unsigned char field_151; // +0x151
-    unsigned char field_152; // +0x152
-    unsigned char field_153; // +0x153
-    unsigned char field_154; // +0x154
-    char pad_155[0x1];
-    short field_156; // +0x156
-};
-
-class CUnk_5ec2c7_2 { // placeholder: class unknown (row 0x5ec2c7)
-public:
-    void Func_5ee030(CUnk_5ec2c7_2* p0);
-    int field_0;            // +0x0
-    unsigned short field_4; // +0x4
-    unsigned char field_6;  // +0x6
-    char pad_7[0x1];
-    float field_8;          // +0x8
-    int field_c;            // +0xc
-    unsigned char field_10; // +0x10
-    char pad_11[0x3];
-    int field_14;           // +0x14
-    int field_18;           // +0x18
-    unsigned char field_1c; // +0x1c
-    unsigned char field_1d; // +0x1d
-    unsigned char field_1e; // +0x1e
-    unsigned char field_1f; // +0x1f
-    unsigned char field_20; // +0x20
-    unsigned char field_21; // +0x21
-    unsigned char field_22; // +0x22
-    unsigned char field_23; // +0x23
-    unsigned char field_24; // +0x24
-    char pad_25[0x1];
-    short field_26; // +0x26
-    char pad_28[0x90];
-    int field_b8; // +0xb8
-    int field_bc; // +0xbc
-    int field_c0; // +0xc0
-    int field_c4; // +0xc4
-    char pad_c8[0x14];
-    char field_dc; // +0xdc
-    char pad_dd[0x53];
-    short field_130; // +0x130
-    char pad_132[0x2];
-    float field_134; // +0x134
-    char pad_138[0xc];
-    short field_144; // +0x144
-    char pad_146[0x6];
-    char field_14c; // +0x14c
-    char field_14d; // +0x14d
-    char field_14e; // +0x14e
-    char field_14f; // +0x14f
-    char field_150; // +0x150
-    char field_151; // +0x151
-    char field_152; // +0x152
-    char field_153; // +0x153
-    char field_154; // +0x154
-    char pad_155[0x1];
-    short field_156; // +0x156
-};
 
 // 0x5ec2f0
 void CUnk_5cd0de::Func_5ec2f0(int a0) { field_0 = a0; }
@@ -159,46 +58,46 @@ int SaveSlotName(int a0) { return a0 * 260 + (intptr_t)gSaveSlotNames; }
 extern char g_b0d05c[]; // 0xb0d05c
 extern char g_b0d068[]; // 0xb0d068
 // 0x5edf70
-void CUnk_5ec2c7::Func_5edf70(CUnk_5ec2c7* p0) {
+void CPlayerInfoSaveStructure::Construct(CPlayerInfo* p0) {
     field_0 = p0->field_b8;
     field_4 = p0->field_130;
-    field_6 = p0->field_dc;
+    field_6 = p0->m_nPlayerState;
     field_8 = p0->field_134;
     field_c = p0->field_bc;
     field_10 = p0->field_144;
     field_14 = p0->field_c0;
     field_18 = p0->field_c4;
-    field_1c = p0->field_14c;
-    field_1d = p0->field_14d;
+    field_1c = p0->m_bDoesNotGetTired;
+    field_1d = p0->m_bFastReload;
     field_1e = p0->field_14e;
-    field_1f = p0->field_14f;
-    field_20 = p0->field_150;
-    field_21 = p0->field_151;
-    field_22 = p0->field_152;
-    field_23 = p0->field_153;
+    field_1f = p0->m_nMaxHealth;
+    field_20 = p0->m_nMaxArmour;
+    field_21 = p0->m_bGetOutOfJailFree;
+    field_22 = p0->m_bFreeHealthCare;
+    field_23 = p0->m_bCanDoDriveBy;
     field_24 = p0->field_154;
     field_26 = p0->field_156;
 }
 
 // 0x5ee030
-void CUnk_5ec2c7_2::Func_5ee030(CUnk_5ec2c7_2* p0) {
+void CPlayerInfoSaveStructure::Extract(CPlayerInfo* p0) {
     p0->field_b8 = field_0;
     p0->field_130 = field_4;
-    p0->field_dc = field_6;
-    p0->field_130 = field_4;
+    p0->m_nPlayerState = field_6;
+    p0->field_130 = field_4; // sic: stored twice
     p0->field_134 = field_8;
     p0->field_bc = field_c;
     p0->field_144 = field_10;
     p0->field_c0 = field_14;
     p0->field_c4 = field_18;
-    p0->field_14c = field_1c;
-    p0->field_14d = field_1d;
+    p0->m_bDoesNotGetTired = field_1c;
+    p0->m_bFastReload = field_1d;
     p0->field_14e = field_1e;
-    p0->field_14f = field_1f;
-    p0->field_150 = field_20;
-    p0->field_151 = field_21;
-    p0->field_152 = field_22;
-    p0->field_153 = field_23;
+    p0->m_nMaxHealth = field_1f;
+    p0->m_nMaxArmour = field_20;
+    p0->m_bGetOutOfJailFree = field_21;
+    p0->m_bFreeHealthCare = field_22;
+    p0->m_bCanDoDriveBy = field_23;
     p0->field_154 = field_24;
     p0->field_156 = field_26;
 }
@@ -218,7 +117,7 @@ bool Func_5ef910() {
 }
 
 // 0x5f1800
-int CUnk_5cd0de::Func_5f1800(int a0) { return field_230[a0]; }
+void* CVehicleModelInfo::Func_5f1800(int a0) { return m_apDirtMaterials[a0]; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -587,7 +486,7 @@ extern CPathFind gPaths;           // 0x9e6a90
 // the save: "BLOCK" + each block, padded to 0x317fc bytes, then the checksum
 // 0x5ece00
 bool Func_5ece00() {
-    CUnk_5ed5f0 vars;
+    CSimpleVariablesSaveStructure vars;
     gSaveFailed = false;
     if (!Func_5ec7e0())
         return false;
@@ -597,7 +496,7 @@ bool Func_5ece00() {
             goto fail;
         switch (block) {
             case 0:
-                vars.Func_5ed5f0();
+                vars.Construct();
                 gSaveFailed = !Func_5eccb0(&vars, sizeof(vars));
                 break;
             case 1: Func_5f0980(); break;
@@ -679,8 +578,8 @@ fail:
 // the load; *versionMismatch set (and the state restored) when the version differs
 // 0x5ed1d0
 bool Func_5ed1d0(bool* versionMismatch) {
-    CUnk_5ed5f0 loaded;
-    CUnk_5ed5f0 current;
+    CSimpleVariablesSaveStructure loaded;
+    CSimpleVariablesSaveStructure current;
     char tag[8];
     int version;
     *versionMismatch = false;
@@ -713,18 +612,18 @@ bool Func_5ed1d0(bool* versionMismatch) {
             if (block > 0)
                 Func_5ec310(block - 1, 2);
             if (block == 1)
-                current.Func_5ed920(&version);
+                current.Extract(&version);
             goto close;
         }
         switch (block) {
             case 0:
-                current.Func_5ed5f0();
+                current.Construct();
                 gSaveFailed = !Func_5ecd30(&loaded, sizeof(loaded));
                 if (gSaveFailed)
                     goto failed;
-                loaded.Func_5ed920(&version);
+                loaded.Extract(&version);
                 if (version != Func_5ec960()) {
-                    current.Func_5ed920(&version);
+                    current.Extract(&version);
                     Func_5ec840(true);
                     *versionMismatch = true;
                     return false;
@@ -843,7 +742,7 @@ extern void (*g_914444)();                       // 0x914444 (called instead of 
 extern void (*g_914440)();                       // 0x914440 (likewise for 0x9e0cb2)
 
 // 0x5ed5f0
-void CUnk_5ed5f0::Func_5ed5f0() {
+void CSimpleVariablesSaveStructure::Construct() {
     const char* key;
     if (gStatsC_c0bc28[0])
         key = gStatsC_c0bc28;
@@ -919,7 +818,7 @@ void CUnk_5ed5f0::Func_5ed5f0() {
 }
 
 // 0x5ed920
-void CUnk_5ed5f0::Func_5ed920(int* version) {
+void CSimpleVariablesSaveStructure::Extract(int* version) {
     *version = field_0;
     g_bffbe0 = field_68;
     g_bffbdc_5dd = field_6c;
@@ -988,7 +887,7 @@ void CUnk_5ed5f0::Func_5ed920(int* version) {
 }
 
 // 0x5edc00
-void CUnk_5edc00::Func_5edc00(CObject* o) {
+void CObjectSaveStructure::Construct(CObject* o) {
     m_matrix.Compress(o->m_matrix);
     field_18 = o->m_pickupAmmo;
     field_1a = o->field_13e;
@@ -1017,7 +916,7 @@ void CUnk_5edc00::Func_5edc00(CObject* o) {
 }
 
 // 0x5edcd0
-void CUnk_5edc00::Func_5edcd0(CObject* o) {
+void CObjectSaveStructure::Extract(CObject* o) {
     m_matrix.Decompress(o->m_matrix);
     o->m_pickupAmmo = field_18;
     o->field_13e = field_1a;
@@ -1047,7 +946,7 @@ void CUnk_5edc00::Func_5edcd0(CObject* o) {
 }
 
 // 0x5eddd0
-void CUnk_5eddd0::Func_5eddd0(CVehicle* v) {
+void CVehicleSaveStructure::Construct(CVehicle* v) {
     m_matrix.Func_5b1e10(v->m_matrix);
     field_49 = v->m_nPrimaryColor;
     field_4a = v->m_nSecondaryColor;
@@ -1063,7 +962,7 @@ void CUnk_5eddd0::Func_5eddd0(CVehicle* v) {
 }
 
 // 0x5ede60
-void CUnk_5eddd0::Func_5ede60(CVehicle* v) {
+void CVehicleSaveStructure::Extract(CVehicle* v) {
     v->SetMatrix_560620(&m_matrix);
     v->m_nPrimaryColor = field_49;
     v->m_nSecondaryColor = field_4a;
@@ -1079,7 +978,7 @@ void CUnk_5eddd0::Func_5ede60(CVehicle* v) {
 }
 
 // 0x5edef0
-void CUnk_5edef0::Func_5edef0(CPlayerData* d) {
+void CPlayerPedDataSaveStructure::Construct(CPlayerData* d) {
     field_0 = d->m_wanted->field_0;
     field_4 = (unsigned char)d->m_wanted->field_2c;
     m_clothes = *d->m_clothes;
@@ -1087,7 +986,7 @@ void CUnk_5edef0::Func_5edef0(CPlayerData* d) {
 }
 
 // 0x5edf30
-void CUnk_5edef0::Func_5edf30(CPlayerData* d) {
+void CPlayerPedDataSaveStructure::Extract(CPlayerData* d) {
     d->m_wanted->field_0 = field_0;
     d->m_wanted->field_2c = field_4;
     *d->m_clothes = m_clothes;
@@ -1114,7 +1013,7 @@ extern float g_9e263c;                                                          
 extern float g_9e2620;                                                                     // 0x9e2620
 
 // 0x5ee100
-void CUnk_5ee100::Func_5ee100() {
+void CGangWarsSaveStructure::Construct() {
     field_0 = g_9e2630;
     field_4 = g_9e2604;
     field_8 = g_9e2600;
@@ -1156,7 +1055,7 @@ void CUnk_5ee100::Func_5ee100() {
 }
 
 // 0x5ee220
-void CUnk_5ee100::Func_5ee220() {
+void CGangWarsSaveStructure::Extract() {
     g_9e2630 = field_0;
     g_9e2604 = field_4;
     g_9e2600 = field_8;
@@ -1183,9 +1082,9 @@ void CUnk_5ee100::Func_5ee220() {
 
 // 0x5ee310
 bool CObject::Func_5ee310() {
-    CUnk_5edc00 s;
+    CObjectSaveStructure s;
     int size = sizeof(s);
-    s.Func_5edc00(this);
+    s.Construct(this);
     Func_5eccb0(&size, 4);
     Func_5eccb0(&s, sizeof(s));
     return true;
@@ -1193,40 +1092,40 @@ bool CObject::Func_5ee310() {
 
 // 0x5ee350
 bool CObject::Func_5ee350() {
-    CUnk_5edc00 s;
+    CObjectSaveStructure s;
     int size;
     Func_5ecd30(&size, 4);
     Func_5ecd30(&s, sizeof(s));
-    s.Func_5edcd0(this);
+    s.Extract(this);
     return true;
 }
 
 // 0x5ee390
-CUnk_5f00b0::~CUnk_5f00b0() {}
+CPedSaveStructure::~CPedSaveStructure() {}
 
 // 0x5ee3b0
-CUnk_5edef0::CUnk_5edef0() {}
+CPlayerPedDataSaveStructure::CPlayerPedDataSaveStructure() {}
 
 // 0x5ee3d0
-CUnk_5eddd0::~CUnk_5eddd0() {}
+CVehicleSaveStructure::~CVehicleSaveStructure() {}
 
 // 0x5ee3e0
 bool CVehicle::Load() {
-    CUnk_5eddd0 s;
+    CVehicleSaveStructure s;
     int size;
     Func_5ecd30(&size, 4);
     Func_5ecd30(&s, sizeof(s));
-    s.Func_5ede60(this);
+    s.Extract(this);
     return true;
 }
 
 // 0x5ee450
 bool CAutomobile::Load() {
-    CUnk_5eddd0 s;
+    CVehicleSaveStructure s;
     int size;
     Func_5ecd30(&size, 4);
     Func_5ecd30(&s, sizeof(s));
-    s.Func_5ede60(this);
+    s.Extract(this);
     Func_5ecd30(&m_damageManager, 0x18);
     return true;
 }
@@ -1394,7 +1293,7 @@ bool Func_5eea50() {
 }
 
 // 0x5eeb40
-void CUnk_5eeb40::Func_5eeb40(CGarage* g) {
+void CSaveGarage::Func_5eeb40(CGarage* g) {
     m_type = g->m_type;
     field_1 = g->field_4d;
     field_2 = g->field_4e;
@@ -1406,7 +1305,7 @@ void CUnk_5eeb40::Func_5eeb40(CGarage* g) {
 }
 
 // 0x5eebe0
-void CUnk_5eeb40::Func_5eebe0(CGarage* g) {
+void CSaveGarage::Func_5eebe0(CGarage* g) {
     g->m_type = m_type;
     g->field_4d = field_1;
     g->field_4e = field_2;
@@ -1452,7 +1351,7 @@ bool Func_5eec90() {
         }
     }
     for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
-        CUnk_5eeb40 s;
+        CSaveGarage s;
         s.Func_5eeb40(&gGarages_9e3ac0[i]);
         Func_5eccb0(&s, sizeof(s));
     }
@@ -1480,7 +1379,7 @@ bool Func_5eee30() {
         }
     }
     for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
-        CUnk_5eeb40 s;
+        CSaveGarage s;
         Func_5ecd30(&s, sizeof(s));
         s.Func_5eebe0(&gGarages_9e3ac0[i]);
     }
@@ -1729,9 +1628,9 @@ bool Func_5ef700() {
 
 // 0x5ef730
 bool CPlayerInfo::Func_5ef730() {
-    CUnk_5ec2c7 s;
+    CPlayerInfoSaveStructure s;
     int size = 0x28;
-    s.Func_5edf70((CUnk_5ec2c7*)this);
+    s.Construct(this);
     Func_5eccb0(&size, 4);
     Func_5eccb0(&s, 0x28);
     return true;
@@ -1739,11 +1638,11 @@ bool CPlayerInfo::Func_5ef730() {
 
 // 0x5ef770
 bool CPlayerInfo::Func_5ef770() {
-    CUnk_5ec2c7_2 s;
+    CPlayerInfoSaveStructure s;
     int size;
     Func_5ecd30(&size, 4);
     Func_5ecd30(&s, 0x28);
-    s.Func_5ee030((CUnk_5ec2c7_2*)this);
+    s.Extract(this);
     return true;
 }
 
@@ -1858,11 +1757,11 @@ bool Func_5efac0() {
 
 // 0x5efb30
 bool Func_5efb30() {
-    CUnk_5ee100 s;
+    CGangWarsSaveStructure s;
     int size;
     Func_5ecd30(&size, 4);
     Func_5ecd30(&s, sizeof(s));
-    s.Func_5ee220();
+    s.Extract();
     return true;
 }
 
@@ -1940,7 +1839,7 @@ template int ObjectPool<char[0x38]>::GetIndex(char (*p)[0x38]);
 extern ObjectPool<CEntryExit>* gEntryExits; // 0x9e22b0
 
 // 0x5f00b0
-void CUnk_5f00b0::Func_5f00b0(CPed* ped) {
+void CPedSaveStructure::Construct(CPed* ped) {
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     m_pos[0] = p->x;
     m_pos[1] = p->y;
@@ -1968,7 +1867,7 @@ void CUnk_5f00b0::Func_5f00b0(CPed* ped) {
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
 
 // 0x5f0190
-void CUnk_5f00b0::Func_5f0190(CPed* ped) {
+void CPedSaveStructure::Extract(CPed* ped) {
     if (!ped->m_matrix) {
         ((CVector*)&ped->m_placement)->x = m_pos[0];
         ((CVector*)&ped->m_placement)->y = m_pos[1];
@@ -2016,30 +1915,30 @@ void CUnk_5f00b0::Func_5f0190(CPed* ped) {
 
 // 0x5f0350
 bool CPed::Vfunc25() {
-    CUnk_5f00b0 s;
+    CPedSaveStructure s;
     int size;
     Func_5ecd30(&size, 4);
     Func_5ecd30(&s, sizeof(s));
-    s.Func_5f0190(this);
+    s.Extract(this);
     return true;
 }
 
 // 0x5f03f0
 bool CPlayerPed::Vfunc25() {
-    CUnk_5edef0 s;
+    CPlayerPedDataSaveStructure s;
     int size;
     CPed::Vfunc25();
     Func_5ecd30(&size, 4);
     Func_5ecd30(&s, sizeof(s));
-    s.Func_5edf30((CPlayerData*)m_playerData);
+    s.Extract((CPlayerData*)m_playerData);
     return true;
 }
 
 // 0x5f0470
 bool CVehicle::Save() {
-    CUnk_5eddd0 s;
+    CVehicleSaveStructure s;
     int size = sizeof(s);
-    s.Func_5eddd0(this);
+    s.Construct(this);
     Func_5eccb0(&size, 4);
     Func_5eccb0(&s, sizeof(s));
     return true;
@@ -2048,9 +1947,9 @@ bool CVehicle::Save() {
 // 0x5f04e0
 bool CAutomobile::Save() {
     {
-        CUnk_5eddd0 s;
+        CVehicleSaveStructure s;
         int size = sizeof(s);
-        s.Func_5eddd0(this);
+        s.Construct(this);
         Func_5eccb0(&size, 4);
         Func_5eccb0(&s, sizeof(s));
     }
@@ -2411,14 +2310,14 @@ void Func_5f0d00() {
     }
 }
 
-extern CUnk_5f1580 gBlips_c36858[175]; // 0xc36858
+extern tRadarTrace gBlips_c36858[175]; // 0xc36858
 void InitRadar();                      // 0x5a5800
 
 // 0x5f10f0
 bool Func_5f10f0() {
     InitRadar();
     for (int i = 0; i < 175; i++) {
-        Func_5ecd30(&gBlips_c36858[i], sizeof(CUnk_5f1580));
+        Func_5ecd30(&gBlips_c36858[i], sizeof(tRadarTrace));
         if (gBlips_c36858[i].m_entryExit) {
             int index = (intptr_t)gBlips_c36858[i].m_entryExit - 1;
             gBlips_c36858[i].m_entryExit = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
@@ -2467,9 +2366,9 @@ bool Func_5f11d0() {
 
 // 0x5f1250
 bool Func_5f1250() {
-    CUnk_5ee100 s;
+    CGangWarsSaveStructure s;
     int size = sizeof(s);
-    s.Func_5ee100();
+    s.Construct();
     Func_5eccb0(&size, 4);
     Func_5eccb0(&s, sizeof(s));
     return true;
@@ -2523,9 +2422,9 @@ template bool ObjectPool<CEntryExit>::IsValidPtr(CEntryExit* p);
 
 // 0x5f1450
 bool CPed::Vfunc24() {
-    CUnk_5f00b0 s;
+    CPedSaveStructure s;
     int size = sizeof(s);
-    s.Func_5f00b0(this);
+    s.Construct(this);
     Func_5eccb0(&size, 4);
     Func_5eccb0(&s, sizeof(s));
     return true;
@@ -2533,9 +2432,9 @@ bool CPed::Vfunc24() {
 
 // 0x5f1500
 bool CPlayerPed::Vfunc24() {
-    CUnk_5edef0 s;
+    CPlayerPedDataSaveStructure s;
     int size = sizeof(s);
-    s.Func_5edef0((CPlayerData*)m_playerData);
+    s.Construct((CPlayerData*)m_playerData);
     CPed::Vfunc24();
     Func_5eccb0(&size, 4);
     Func_5eccb0(&s, sizeof(s));
@@ -2545,7 +2444,7 @@ bool CPlayerPed::Vfunc24() {
 // 0x5f1580
 bool Func_5f1580() {
     for (int i = 0; i < 175; i++) {
-        CUnk_5f1580* b = &gBlips_c36858[i];
+        tRadarTrace* b = &gBlips_c36858[i];
         CEntryExit* e = b->m_entryExit;
         CEntryExit* saved = 0;
         if (e) {
@@ -2561,7 +2460,7 @@ bool Func_5f1580() {
             b->m_flags &= ~2;
             cleared = true;
         }
-        Func_5eccb0(b, sizeof(CUnk_5f1580));
+        Func_5eccb0(b, sizeof(tRadarTrace));
         if (saved)
             b->m_entryExit = saved;
         if (cleared)

@@ -21,7 +21,6 @@
 #include "PedIntelligence.h"
 
 // Unit 0x560fe0-0x566000 (split from unit_56061a.cpp; start: low objmap boundary): player info (clear, skin, data).
-class CUnk_56061a;
 
 extern int gTimeInMs_562;    // 0xc0fd74
 extern char gPlayers[][400]; // 0xc100d0
@@ -82,10 +81,10 @@ void CPlayerInfo_562::Func_561d40(int) {
 }
 
 // 0x561250
-char CUnk_56061a::Func_561250() { return field_dc == 1; }
+char CPlayerInfo::IsWasted() { return m_nPlayerState == 1; }
 
 // 0x561260
-char CUnk_56061a::Func_561260() { return field_dc == 2; }
+char CPlayerInfo::IsBusted() { return m_nPlayerState == 2; }
 
 extern char g_9e0c9c;                                 // 0x9e0c9c
 extern char g_c3647b;                                 // 0xc3647b
@@ -152,7 +151,7 @@ void CPlayerInfo_562::Func_561310() {
 }
 
 // 0x561580
-void CUnk_56061a::Func_561580(int a0) {}
+void CPlayerInfo::Func_561580(char* v) {}
 
 struct CPedIntelligence_561 {
     void Func_61d810(int a, int b); // 0x61d810
@@ -543,7 +542,7 @@ void CPlayerInfo_562::Func_5622f0(CPtrNode_562** list, CPed* ped, float x0, floa
             continue;
         if (Func_6f52f0())
             continue;
-        ((CUnk_56061a*)this)->Func_5607a0((CVehicle*)veh, ped, dist, bestScore, best);
+        ((CPlayerInfo*)this)->Func_5607a0((CVehicle*)veh, ped, dist, bestScore, best);
     }
 }
 
@@ -611,8 +610,8 @@ struct CJetPack_562 {
 };
 extern int g_c10260;      // 0xc10260 the second player's ped
 extern char g_9e2366_562; // 0x9e2366
-static inline CUnk_6ac4b8_2* TaskMgr_562(CPed* ped) { return (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4); }
-static inline CUnk_61bb76* Intel_562(CPed* ped) { return (CUnk_61bb76*)ped->m_intelligence; }
+static inline CTaskManager* TaskMgr_562(CPed* ped) { return (CTaskManager*)((char*)ped->m_intelligence + 4); }
+static inline CPedIntelligence* Intel_562(CPed* ped) { return (CPedIntelligence*)ped->m_intelligence; }
 typedef bool(__thiscall* VehPedTest_562)(CVehicle* veh, CPed* ped);
 typedef bool(__thiscall* VehIntTest_562)(CVehicle* veh, int a);
 // The enter/exit vehicle button part of 0x5626e0 (0x563249..0x563a10; every return rejoins at 0x563a17),
@@ -662,8 +661,8 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
     // 0x563409: on foot
     if (ped->m_attachedTo)
         return;
-    CEntity* pickUp = ((CUnk_56061a*)this)->Func_5608f0(ped);
-    CTask* simplest = TaskMgr_562((CPed*)d[0])->Func_6adb90();
+    CEntity* pickUp = ((CPlayerInfo*)this)->Func_5608f0(ped);
+    CTask* simplest = TaskMgr_562((CPed*)d[0])->GetSimplestActiveTask();
     CTask* t390 = Intel_562((CPed*)d[0])->Func_61d390(0);
     if (simplest->GetTaskType() == 0xfe || Intel_562((CPed*)d[0])->Func_61d2d0())
         return;
@@ -1089,137 +1088,79 @@ CPlayerInfo_562* CPlayerInfo_562::Ctor_5648d0() {
     return this;
 }
 
-// 0x564930
-bool CUnk_56061a::Func_564930(int a0) { return field_4[a0].free; }
+// Flag accessors of the pools whose element type is not identified (nothing calls them); one ObjectPool<T>
+// instantiation per pool, T named after the pool's first accessor. Each group is IsFreeAt, SetFreeAt, SetIdAt.
+struct PoolSlot_564930;
+// 0x564930 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564930@@@@QAE_NH@Z
+template bool ObjectPool<PoolSlot_564930>::IsFreeAt(int i);
 
-// 0x564970
-bool CUnk_56061a::Func_564970(int a0) { return field_4[a0].free; }
+struct PoolSlot_564970;
+// 0x564970 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564970@@@@QAE_NH@Z
+template bool ObjectPool<PoolSlot_564970>::IsFreeAt(int i);
+// 0x564990 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564970@@@@QAEXH_N@Z
+template void ObjectPool<PoolSlot_564970>::SetFreeAt(int i, bool v);
+// 0x5649c0 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564970@@@@QAEXHE@Z
+template void ObjectPool<PoolSlot_564970>::SetIdAt(int i, unsigned char id);
 
-// 0x564990
-void CUnk_56061a_4::Func_564990(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-        return;
-    }
-    field_4[a0] &= 127;
-}
+struct PoolSlot_5649e0;
+// 0x5649e0 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_5649e0@@@@QAE_NH@Z
+template bool ObjectPool<PoolSlot_5649e0>::IsFreeAt(int i);
+// 0x564a00 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_5649e0@@@@QAEXH_N@Z
+template void ObjectPool<PoolSlot_5649e0>::SetFreeAt(int i, bool v);
+// 0x564a30 target: ?SetIdAt@?$ObjectPool@UPoolSlot_5649e0@@@@QAEXHE@Z
+template void ObjectPool<PoolSlot_5649e0>::SetIdAt(int i, unsigned char id);
 
-// 0x5649c0
-void CUnk_56061a::Func_5649c0(int a0, char a1) { field_4[a0].id = a1; }
+struct PoolSlot_564a50;
+// 0x564a50 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564a50@@@@QAE_NH@Z
+template bool ObjectPool<PoolSlot_564a50>::IsFreeAt(int i);
+// 0x564a70 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564a50@@@@QAEXH_N@Z
+template void ObjectPool<PoolSlot_564a50>::SetFreeAt(int i, bool v);
+// 0x564aa0 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564a50@@@@QAEXHE@Z
+template void ObjectPool<PoolSlot_564a50>::SetIdAt(int i, unsigned char id);
 
-// 0x5649e0
-bool CUnk_56061a::Func_5649e0(int a0) { return field_4[a0].free; }
+struct PoolSlot_564ac0;
+// 0x564ac0 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564ac0@@@@QAEXH_N@Z
+template void ObjectPool<PoolSlot_564ac0>::SetFreeAt(int i, bool v);
+// 0x564af0 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564ac0@@@@QAEXHE@Z
+template void ObjectPool<PoolSlot_564ac0>::SetIdAt(int i, unsigned char id);
 
-// 0x564a00
-void CUnk_56061a_4::Func_564a00(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-        return;
-    }
-    field_4[a0] &= 127;
-}
+struct PoolSlot_564b10;
+// 0x564b10 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564b10@@@@QAEXH_N@Z
+template void ObjectPool<PoolSlot_564b10>::SetFreeAt(int i, bool v);
+// 0x564b40 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564b10@@@@QAEXHE@Z
+template void ObjectPool<PoolSlot_564b10>::SetIdAt(int i, unsigned char id);
 
-// 0x564a30
-void CUnk_56061a::Func_564a30(int a0, char a1) { field_4[a0].id = a1; }
+struct PoolSlot_564b60;
+// 0x564b60 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564b60@@@@QAE_NH@Z
+template bool ObjectPool<PoolSlot_564b60>::IsFreeAt(int i);
+// 0x564b80 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564b60@@@@QAEXH_N@Z
+template void ObjectPool<PoolSlot_564b60>::SetFreeAt(int i, bool v);
+// 0x564bb0 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564b60@@@@QAEXHE@Z
+template void ObjectPool<PoolSlot_564b60>::SetIdAt(int i, unsigned char id);
 
-// 0x564a50
-bool CUnk_56061a::Func_564a50(int a0) { return field_4[a0].free; }
+struct PoolSlot_564bd0;
+// 0x564bd0 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564bd0@@@@QAE_NH@Z
+template bool ObjectPool<PoolSlot_564bd0>::IsFreeAt(int i);
+// 0x564bf0 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564bd0@@@@QAEXH_N@Z
+template void ObjectPool<PoolSlot_564bd0>::SetFreeAt(int i, bool v);
+// 0x564c20 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564bd0@@@@QAEXHE@Z
+template void ObjectPool<PoolSlot_564bd0>::SetIdAt(int i, unsigned char id);
 
-// 0x564a70
-void CUnk_56061a_4::Func_564a70(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-        return;
-    }
-    field_4[a0] &= 127;
-}
+struct PoolSlot_564c40;
+// 0x564c40 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564c40@@@@QAE_NH@Z
+template bool ObjectPool<PoolSlot_564c40>::IsFreeAt(int i);
+// 0x564c60 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564c40@@@@QAEXH_N@Z
+template void ObjectPool<PoolSlot_564c40>::SetFreeAt(int i, bool v);
+// 0x564c90 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564c40@@@@QAEXHE@Z
+template void ObjectPool<PoolSlot_564c40>::SetIdAt(int i, unsigned char id);
 
-// 0x564aa0
-void CUnk_56061a::Func_564aa0(int a0, char a1) { field_4[a0].id = a1; }
-
-// 0x564ac0
-void CUnk_56061a_4::Func_564ac0(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-        return;
-    }
-    field_4[a0] &= 127;
-}
-
-// 0x564af0
-void CUnk_56061a::Func_564af0(int a0, char a1) { field_4[a0].id = a1; }
-
-// 0x564b10
-void CUnk_56061a_4::Func_564b10(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-        return;
-    }
-    field_4[a0] &= 127;
-}
-
-// 0x564b40
-void CUnk_56061a::Func_564b40(int a0, char a1) { field_4[a0].id = a1; }
-
-// 0x564b60
-bool CUnk_56061a::Func_564b60(int a0) { return field_4[a0].free; }
-
-// 0x564b80
-void CUnk_56061a_4::Func_564b80(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-        return;
-    }
-    field_4[a0] &= 127;
-}
-
-// 0x564bb0
-void CUnk_56061a::Func_564bb0(int a0, char a1) { field_4[a0].id = a1; }
-
-// 0x564bd0
-bool CUnk_56061a::Func_564bd0(int a0) { return field_4[a0].free; }
-
-// 0x564bf0
-void CUnk_56061a_4::Func_564bf0(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-        return;
-    }
-    field_4[a0] &= 127;
-}
-
-// 0x564c20
-void CUnk_56061a::Func_564c20(int a0, char a1) { field_4[a0].id = a1; }
-
-// 0x564c40
-bool CUnk_56061a::Func_564c40(int a0) { return field_4[a0].free; }
-
-// 0x564c60
-void CUnk_56061a_4::Func_564c60(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-        return;
-    }
-    field_4[a0] &= 127;
-}
-
-// 0x564c90
-void CUnk_56061a::Func_564c90(int a0, char a1) { field_4[a0].id = a1; }
-
-// 0x564cb0
-bool CUnk_56061a::Func_564cb0(int a0) { return field_4[a0].free; }
-
-// 0x564cd0
-void CUnk_56061a_4::Func_564cd0(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-        return;
-    }
-    field_4[a0] &= 127;
-}
-
-// 0x564d00
-void CUnk_56061a::Func_564d00(int a0, char a1) { field_4[a0].id = a1; }
+struct PoolSlot_564cb0;
+// 0x564cb0 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_564cb0@@@@QAE_NH@Z
+template bool ObjectPool<PoolSlot_564cb0>::IsFreeAt(int i);
+// 0x564cd0 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_564cb0@@@@QAEXH_N@Z
+template void ObjectPool<PoolSlot_564cb0>::SetFreeAt(int i, bool v);
+// 0x564d00 target: ?SetIdAt@?$ObjectPool@UPoolSlot_564cb0@@@@QAEXHE@Z
+template void ObjectPool<PoolSlot_564cb0>::SetIdAt(int i, unsigned char id);
 
 // 0x564d20 target: ?Flush@?$ObjectPool@UPoolSlot_564d20@@@@QAEXXZ
 struct PoolSlot_564d20;
@@ -2104,108 +2045,126 @@ CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565ac0(unsigned int count, 
     return this;
 }
 
-// Two-buffer table: count elements of 100 (resp. 420) bytes, then count flag bytes set to 0x80.
-// The original takes a second stack argument it never reads (ret 0x8).
-struct CUnkBits_565 {
-    unsigned int field_0;                                  // +0x0 element buffer
-    unsigned char* field_4;                                // +0x4 flag buffer
-    int field_8;                                           // +0x8 count
-    int field_c;                                           // +0xc -1
-    unsigned char field_10;                                // +0x10 1
-    CUnkBits_565* Init100(unsigned int count, int unused); // 0x565b80
-    CUnkBits_565* Init420(unsigned int count, int unused); // 0x565c40
-    CUnkBits_565* Init36(unsigned int count, int unused);  // 0x565d00
-    CUnkBits_565* Init32(unsigned int count, int unused);  // 0x565dc0
-    CUnkBits_565* Init660(unsigned int count, int unused); // 0x565e80
-    CUnkBits_565* Init196(unsigned int count, int unused); // 0x565f40
+// Pool constructors (ObjectPool<T>, the derived struct only carries the out-of-line ctor, as in
+// src/IplStore.cpp): count elements of the slot size, then count flag bytes set to 0x80. The slot types
+// are unknown (placeholders by size). The original takes a second stack argument it never reads (ret 0x8).
+struct PoolSlot_565b80 {
+    char b[100];
+};
+struct CPool_565b80 : ObjectPool<PoolSlot_565b80> {
+    CPool_565b80(unsigned int count, int unused); // 0x565b80
+};
+struct PoolSlot_565c40 {
+    char b[420];
+};
+struct CPool_565c40 : ObjectPool<PoolSlot_565c40> {
+    CPool_565c40(unsigned int count, int unused); // 0x565c40
+};
+struct PoolSlot_565d00 {
+    char b[36];
+};
+struct CPool_565d00 : ObjectPool<PoolSlot_565d00> {
+    CPool_565d00(unsigned int count, int unused); // 0x565d00
+};
+struct PoolSlot_565dc0 {
+    char b[32];
+};
+struct CPool_565dc0 : ObjectPool<PoolSlot_565dc0> {
+    CPool_565dc0(unsigned int count, int unused); // 0x565dc0
+};
+struct PoolSlot_565e80 {
+    char b[660];
+};
+struct CPool_565e80 : ObjectPool<PoolSlot_565e80> {
+    CPool_565e80(unsigned int count, int unused); // 0x565e80
+};
+struct PoolSlot_565f40 {
+    char b[196];
+};
+struct CPool_565f40 : ObjectPool<PoolSlot_565f40> {
+    CPool_565f40(unsigned int count, int unused); // 0x565f40
 };
 
 // 0x565b80
-CUnkBits_565* CUnkBits_565::Init100(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * 100;
-    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    field_4 = (unsigned char*)Func_852ef2(count);
-    field_10 = 1;
-    field_8 = count;
-    field_c = -1;
+CPool_565b80::CPool_565b80(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * 0x64;
+    objects = (PoolSlot_565b80*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        field_4[i] |= 0x80;
-        field_4[i] &= 0x80;
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
 // 0x565c40
-CUnkBits_565* CUnkBits_565::Init420(unsigned int count, int) {
+CPool_565c40::CPool_565c40(unsigned int count, int) {
     unsigned long long n = (unsigned long long)count * 0x1a4;
-    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    field_4 = (unsigned char*)Func_852ef2(count);
-    field_10 = 1;
-    field_8 = count;
-    field_c = -1;
+    objects = (PoolSlot_565c40*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        field_4[i] |= 0x80;
-        field_4[i] &= 0x80;
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
 // 0x565d00
-CUnkBits_565* CUnkBits_565::Init36(unsigned int count, int) {
+CPool_565d00::CPool_565d00(unsigned int count, int) {
     unsigned long long n = (unsigned long long)count * 0x24;
-    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    field_4 = (unsigned char*)Func_852ef2(count);
-    field_10 = 1;
-    field_8 = count;
-    field_c = -1;
+    objects = (PoolSlot_565d00*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        field_4[i] |= 0x80;
-        field_4[i] &= 0x80;
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
 // 0x565dc0
-CUnkBits_565* CUnkBits_565::Init32(unsigned int count, int) {
+CPool_565dc0::CPool_565dc0(unsigned int count, int) {
     unsigned long long n = (unsigned long long)count * 0x20;
-    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    field_4 = (unsigned char*)Func_852ef2(count);
-    field_10 = 1;
-    field_8 = count;
-    field_c = -1;
+    objects = (PoolSlot_565dc0*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        field_4[i] |= 0x80;
-        field_4[i] &= 0x80;
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
 // 0x565e80
-CUnkBits_565* CUnkBits_565::Init660(unsigned int count, int) {
+CPool_565e80::CPool_565e80(unsigned int count, int) {
     unsigned long long n = (unsigned long long)count * 0x294;
-    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    field_4 = (unsigned char*)Func_852ef2(count);
-    field_10 = 1;
-    field_8 = count;
-    field_c = -1;
+    objects = (PoolSlot_565e80*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        field_4[i] |= 0x80;
-        field_4[i] &= 0x80;
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
 // 0x565f40
-CUnkBits_565* CUnkBits_565::Init196(unsigned int count, int) {
+CPool_565f40::CPool_565f40(unsigned int count, int) {
     unsigned long long n = (unsigned long long)count * 0xc4;
-    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    field_4 = (unsigned char*)Func_852ef2(count);
-    field_10 = 1;
-    field_8 = count;
-    field_c = -1;
+    objects = (PoolSlot_565f40*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        field_4[i] |= 0x80;
-        field_4[i] &= 0x80;
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }

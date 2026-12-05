@@ -5,6 +5,7 @@
 #include "Referenced.h"
 #include "AnimAssoc.h"
 #include "LineUp.h"
+#include "AnimBlendAssoc.h"
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 
 #pragma inline_depth(0)
@@ -31,7 +32,7 @@ int CTaskSimpleCarOpenLockedDoorFromOutside::GetTaskType() { return 803; }
 bool CTaskSimpleCarOpenLockedDoorFromOutside::MakeAbortable(void* p0, int a1, void* p2) {
     if (a1 == 2) {
         if (field_c) {
-            ((CUnk_66b050*)field_c)->field_1c = -1000.0f; // field_c is an int in the class (its Clone only matches so)
+            ((CAnimBlendAssociation*)(intptr_t)field_c)->blendDelta = -1000.0f; // field_c is an int in the class (its Clone only matches so)
         }
         return true;
     }

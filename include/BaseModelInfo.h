@@ -38,7 +38,27 @@ public:
     void SetTexDictionary(const char* name);     // 0x4ceb30
     void AddTexDictionaryRef();                  // 0x4ceb70 (gta-reversed name)
     void RemoveTexDictionaryRef();               // 0x4ceb80
-    void AddRef();                               // 0x4ceb90 (Entity.cpp: CreateRwObject)
+    __declspec(noinline) void AddRef();          // 0x4ceb90 (Entity.cpp: CreateRwObject)
+    float Func_406f70();                         // 0x406f70 m_fDrawDistance times the draw distance factor (0xbfc538)
+    void Func_406f90(char alpha);                // 0x406f90 sets m_nAlpha
+    void SetModelName(const char* name);         // 0x406fd0 m_nKey = HashKeyUpper(name) (gta-reversed name)
+    char* Func_4ce460(float dist);               // 0x4ce460 m_pRwObject when dist is below m_fDrawDistance times the factor (0xbfc538), else 0
+    void Func_4ce9c0(int on);                    // 0x4ce9c0 sets or clears bit 7 (0x80) of m_nFlags
+    void Func_4ce290(int on);                    // 0x4ce290 sets or clears bit 0 (0x1) of m_nFlags (defined in src/Events/EventHandler.cpp)
+    int Func_4ce2b0(float dist);                 // 0x4ce2b0 1 when dist is below m_fDrawDistance times the factor (0xbfc538), else 0
+    void Func_4cf540(float d);                   // 0x4cf540 sets m_fDrawDistance
+    void Func_407360(int on);                    // 0x407360 sets or clears bit 9 (0x200) of m_nFlags
+    void Func_5cd8a0(int on);                    // 0x5cd8a0 sets or clears bit 1 (0x2) of m_nFlags (src/Collision/ColAccel.cpp)
+    void Func_5cd8c0(int on);                    // 0x5cd8c0 bit 2 (0x4)
+    void Func_5cd8e0(int on);                    // 0x5cd8e0 bit 3 (0x8)
+    void Func_5cd900(int on);                    // 0x5cd900 bit 4 (0x10)
+    void Func_5cd920(int on);                    // 0x5cd920 bit 6 (0x40)
+    void Func_5cd940(short v);                   // 0x5cd940 sets m_nObjectInfoIndex
+    void Func_5cd950(int on);                    // 0x5cd950 bit 8 (0x100)
+    void Func_5cdaa0(int on);                    // 0x5cdaa0 bit 10 (0x400)
+    void Func_5cdb60(int on);                    // 0x5cdb60 bit 8 (0x100), a second copy of 0x5cd950
+    void Func_5cdb90(int on);                    // 0x5cdb90 bit 10 (0x400), a second copy of 0x5cdaa0
+    void Func_5f6f20(int on);                    // 0x5f6f20 bit 9 (0x200), a second copy of 0x407360 (src/render/unit_5f1820.cpp)
     // the flag word at +0x12 as bits (a type only; the class declares no fields yet): kind = bits 11-14
     struct Flags12 {
         unsigned short low : 10;
@@ -46,7 +66,7 @@ public:
         unsigned short kind : 4;
         unsigned short bit15 : 1;
     };
-    void RemoveRef(); // 0x4ceba0 (Entity.cpp: DeleteRwObject)
+    __declspec(noinline) void RemoveRef(); // 0x4ceba0 (Entity.cpp: DeleteRwObject)
 };
 
 class CAtomicModelInfo : public CBaseModelInfo { // vtable 0x8a576c

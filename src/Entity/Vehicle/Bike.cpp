@@ -347,7 +347,7 @@ CBike* CBike::Construct(int model, unsigned char createdBy) {
     float drag = *(float*)(handling + 0x10);
     this->m_airResistance = drag > 0.01f ? (float)(drag * 0.5 / 1000.0) : drag;
     this->m_elasticity = 0.05f;
-    (*(float*)&this->m_buoyancyConstant) = *(float*)(handling + 0x24);
+    this->m_buoyancyConstant = *(float*)(handling + 0x24);
     (*(float*)&this->m_fireDamageEntity) = (*(float*)&this->m_pWhoInstalledBombOnMe) = 0.0f;
     (*(int*)&this->m_steerAngle) = (*(int*)&this->m_gasPedal) = (*(int*)&this->m_brakePedal) = 0;
     (*(int*)&this->m_GasPedalAudioRevs) = 0;
@@ -540,7 +540,7 @@ void CBike::ProcessControlInputs(int a0) {
     unsigned char padIndex = (unsigned char)a0;
     CVector& speed = m_vecMoveSpeed;
     unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);
-    float& steer = (*(float*)&this->pad_580[12]);
+    float& steer = this->field_58c;
     float& lean = (*(float*)&this->pad_650[0]);
     float& gas = this->m_gasPedal;
     float& brake = this->m_brakePedal;

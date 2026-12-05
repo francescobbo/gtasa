@@ -22,11 +22,8 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CReferenced
         veh->AddReference((CReferenced**)(t + 0x10));
 }
 
-struct CAnimAssoc_66b {
-    void SetFinishCallback(void (*cb)(void*, void*), void* data);
-}; // 0x4d8e10
-void AssocDeleteCB(void*, void*); // 0x4db9e0
-char* FindPlayerPed(int player);  // 0x560ee0
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0
+char* FindPlayerPed(int player);                   // 0x560ee0
 // 0x66ae60
 int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 
@@ -41,7 +38,7 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
     if (veh)
         veh->RemoveReference(&veh);
     if ((this->field_c))
-        ((((CAnimAssoc_66b*)this->field_c)))->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)this->field_c)->SetFinishCallback(AssocDeleteCB, 0);
     if (t[0x19]) {
         t[0x19] = 0;
         *(unsigned*)(FindPlayerPed(-1) + 0x474) |= 0x4000000;
@@ -79,10 +76,10 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
             field_19 = 1;
         }
     }
-    CUnk_4d8050* a = (CUnk_4d8050*)field_c;
+    CAnimBlendAssociation* a = (CAnimBlendAssociation*)field_c;
     veh = (CVehicle*)field_10;
     float limit = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].field_20;
-    float cur = a->field_20;
+    float cur = a->currentTime;
     if (limit > cur && !veh->m_nVehicleType) {
         int arg;
         switch (field_14) {
@@ -95,7 +92,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
         veh->OpenDoor((intptr_t)ped, field_14, arg, (1.0f - cur / limit) * field_20, 0);
         return false;
     }
-    int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(a->field_2c);
-    ((Vfunc28Float_673)(*(void***)field_10)[28])((CReferenced*)field_10, ped, field_14, group, a->field_2c, a->field_20);
+    int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(a->animId);
+    ((Vfunc28Float_673)(*(void***)field_10)[28])((CReferenced*)field_10, ped, field_14, group, a->animId, a->currentTime);
     return false;
 }

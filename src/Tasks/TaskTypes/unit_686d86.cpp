@@ -9,17 +9,11 @@ int IsStreamingBusy();             // 0x4078a0
 extern unsigned short gModelId_93ffb0; // 0x93ffb0 CJ_BEAR_BOTTLE (see Tasks/TaskTypes/unit_688710.cpp)
 extern unsigned short gModelId;        // 0x93ffb4 CJ_CIGGY
 int RandomRange(int lo, int hi);       // 0x407320
-class CUnk_686d86 {                    // placeholder: class unknown (row 0x686d86)
-public:
-    char pad_0[0x22];
-    short field_22; // +0x22
-};
-
 // a gang chat / idle anim id for the ped holding `held` (bottle, cigarette, else none): 0x117..
 // 0x686d90
-int Func_686d90(CUnk_686d86* p0) {
-    if ((p0->field_22 - 103)) {
-        if (!(p0->field_22 - 103 - 2)) {
+int Func_686d90(CEntity* p0) {
+    if ((p0->m_modelIndex - 103)) {
+        if (!(p0->m_modelIndex - 103 - 2)) {
             return 301;
         }
         return 299;
@@ -28,9 +22,9 @@ int Func_686d90(CUnk_686d86* p0) {
 }
 
 // 0x686db0
-int Func_686db0(CUnk_686d86* p0) {
-    if ((p0->field_22 - 103)) {
-        if (!(p0->field_22 - 103 - 2)) {
+int Func_686db0(CEntity* p0) {
+    if ((p0->m_modelIndex - 103)) {
+        if (!(p0->m_modelIndex - 103 - 2)) {
             return 302;
         }
         return 300;

@@ -8,6 +8,10 @@
 #include "Text.h"
 #include "EventGroup.h"
 #include "Pad.h"
+#include "Weapon.h"
+#include "HandlingMgr.h"
+#include "Garage.h"
+#include "AEAudioEntity.h"
 #include "Camera.h"
 #include "events/EventClasses.h"
 #include <math.h>
@@ -37,13 +41,6 @@ extern int g_9e2360;        // 0x9e2360
 extern char g_9e2364;       // 0x9e2364
 extern int g_9e2368;        // 0x9e2368
 extern int g_9e236c;        // 0x9e236c
-
-class CUnk_443e60 { // placeholder: class unknown (row 0x443e60)
-public:
-    void Func_449f00(float a0);
-    char pad_0[0x4b0];
-    float field_4b0; // +0x4b0
-};
 
 // 0x443e60
 void Func_443e60() {
@@ -267,11 +264,11 @@ float CPlaceable::GetHeading() {
 }
 
 // 0x444b70
-CUnk_4437ab* CUnk_4437ab::Func_444b70(CUnk_4437ab* p0) {
-    field_0 = p0->field_0;
-    field_4 = p0->field_4;
-    field_8 = p0->field_8;
-    field_c = p0->field_c;
+CWeapon* CWeapon::Func_444b70(CWeapon* p0) {
+    type = p0->type;
+    state = p0->state;
+    inClip = p0->inClip;
+    total = p0->total;
     field_10 = p0->field_10;
     return this;
 }
@@ -394,30 +391,12 @@ bool Func_444bb0(CPed* ped, CVector dir, float f) {
 
 // the "SKIP" trip (one player; state 0x9e2358, timer 0x9e2354, destination 0x9e2374 with heading
 // 0x449f00
-void CUnk_443e60::Func_449f00(float a0) { field_4b0 = a0; }
+void CVehicle::Func_449f00(float v) { m_fDirtLevel = v; }
 
-// vftable 0x8a3178 (CAEDoorAudioEntity's); fields +0x10, +0x7c, +0x80, +0x84 zeroed (name unproven)
-class CUnk_449f10 {
-public:
-    void* vftable;
-    char pad_4[0xc];
-    int field_10;
-    char pad_14[0x68];
-    int field_7c;
-    int field_80;
-    float field_84;
-    void Func_449f10();
-};
-extern void* gVtbl_CAEDoorAudioEntity_8a3178[]; // 0x8a3178
 // 0x449f10
-void CUnk_449f10::Func_449f10() {
-    CUnk_449f10* self = this;
-    self->field_84 = 0.0f;
-    int zero = 0;
-    self->field_10 = zero;
-    self->vftable = gVtbl_CAEDoorAudioEntity_8a3178;
-    self->field_7c = zero;
-    self->field_80 = zero;
+CAEDoorAudioEntity* CAEDoorAudioEntity::Func_449f10() {
+    this->CAEDoorAudioEntity::CAEDoorAudioEntity();
+    return this;
 }
 
 // 0x9e235c in degrees): offered (1 / 4) until 25 m from the destination or 35 s; on the skip button the
@@ -805,13 +784,13 @@ void UpdateGameLogic_445920() {
 }
 
 // 0x446750
-void CUnk_4437ab::Func_446750(char a0) { field_71a = a0; }
+void CPed::Func_446750(char a0) { field_71a = a0; }
 
 // 0x446760
-void CUnk_4437ab::Func_446760(float a0) { field_55c = a0; }
+void CPed::Func_446760(float a0) { field_55c = a0; }
 
 // 0x446770
-void CUnk_4437ab::Func_446770(float a0) { field_558 = a0; }
+void CPed::Func_446770(float a0) { field_558 = a0; }
 
 // 0x446780
 void Func_446780() {
@@ -1291,10 +1270,10 @@ void CEntity::UpdateRW() {
 }
 
 // 0x449ea0
-int CUnk_4437ab::Func_449ea0(unsigned char a0) { return a0 * 224 + (intptr_t)this + 20; }
+tHandlingData* CHandlingMgr::Func_449ea0(unsigned char id) { return &m_aVehicleHandling[id]; }
 
 // 0x449f40
-void CUnk_4437ab::Func_449f40(char a0) { field_4d = a0; }
+void CGarage::Func_449f40(unsigned char a0) { field_4d = a0; }
 
 extern char gCarColours[]; // 0xbc5bc0
 // 0x449f70
@@ -1580,7 +1559,6 @@ extern unsigned short g_93fe48_d;               // 0x93fe48
 extern CVector g_9e2648_d;                      // 0x9e2648
 extern char gZonesRaw_c309a0_d[];               // 0xc309a0
 extern short gZonesCoords_c309b0_d[];           // 0xc309b0
-extern void* gVtbl_CAEAudioEntity_8a3170[];     // 0x8a3170
 
 extern double gConst_8a1dc0_d;     // 0x8a1dc0
 extern float gConst_8a2014_d;      // 0x8a2014
@@ -2706,13 +2684,7 @@ void Func_449300() {
 }
 
 // 0x449ee0
-void CUnk_449ee0::Func_449ee0() {
-    vftable = gVtbl_CAEAudioEntity_8a3170;
-    ((CThis_449ee0_4fb500*)this)->Call();
-}
+void CAEAudioEntity::Func_449ee0() { this->~CAEAudioEntity(); }
 
 // 0x449f30
-void CUnk_449f30::Func_449f30() {
-    vftable = gVtbl_CAEAudioEntity_8a3170;
-    ((CThis_449ee0_4fb500*)this)->Call();
-}
+void CAEAudioEntity::Func_449f30() { this->~CAEAudioEntity(); }

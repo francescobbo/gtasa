@@ -1,3 +1,7 @@
+#include "ColDef.h"
+#include "Matrix.h"
+#include "Placeable.h"
+#include "TrainNode_705.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
@@ -29,54 +33,9 @@ void Func_853dfa(int); // 0x853dfa
 // (0x41cac0-0x422040) is probably more objects.
 bool ColAccelIsCached(); // 0x5cd100
 
-// Collision file slots (0x2c bytes): bounds, model range, flags (from 0x41bed0).
-struct CColDef_41b {
-    float left, bottom, right, top; // +0x0
-    char pad_10[0x12];
-    short minId, maxId; // +0x22: 0x7fff / -0x8000 until models are added
-    short field_26;     // +0x26
-    short field_28;     // +0x28
-    char procedural;    // +0x2a: procobj / proc_int*
-    char interior;      // +0x2b: interior files (int_*, gen_int*, savehous, ...)
-};
-struct CColPool_41bd30 : ObjectPool<CColDef_41b> {
+struct CColPool_41bd30 : ObjectPool<CColDef> {
     __declspec(noinline) CColPool_41bd30(int n, const char* name); // 0x41bd30
     bool ownsArrays;                                               // +0x10
-};
-class CUnk_41b0e0_t442540 { // placeholder: layout of CUnk_440b90_3 (copy of 0x442540)
-public:
-    CUnk_41b0e0_t442540* Func_41be60(char a0);
-    int field_0;   // +0x0
-    int field_4;   // +0x4
-    int field_8;   // +0x8
-    int field_c;   // +0xc
-    char field_10; // +0x10
-};
-
-class CUnk_41b0e0_t4681d0 { // placeholder: layout of CUnk_466292_3 (copy of 0x4681d0)
-public:
-    void Func_421c80(float a0, float a1, float a2);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-};
-
-class CUnk_41b0e0_t7055e0 { // placeholder: layout of CUnk_70556b (copy of 0x7055e0)
-public:
-    float Func_41c710();
-    short field_0;          // +0x0
-    short field_2;          // +0x2
-    short field_4;          // +0x4
-    unsigned short field_6; // +0x6
-};
-
-class CUnk_41b0e0_t705600 { // placeholder: layout of CUnk_70556b (copy of 0x705600)
-public:
-    float Func_41c730();
-    short field_0;          // +0x0
-    short field_2;          // +0x2
-    short field_4;          // +0x4
-    unsigned short field_6; // +0x6
 };
 
 // col slot by name: always -1 in this build (every .col in an image gets a new slot)
@@ -142,7 +101,7 @@ template void ObjectPool<PoolSlot_41b3a0>::Flush();
 
 // 0x41b460
 bool LoadCol_41b460(int slot, char* buf, int size) {
-    CColDef_41b* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
     bool ok = d->minId > d->maxId ? LoadColFirstTime_5cf6a0(buf, size, (unsigned char)slot)
                                   : LoadColFromBuffer_5483f0(buf, size, (unsigned char)slot);
     if (ok) {
@@ -156,7 +115,7 @@ extern char* gModelInfos[20000]; // 0xb12818
 // unloads a col slot: the col data of the owned col models that came from it
 // 0x41b4c0
 void RemoveCol_41b4c0(int slot) {
-    CColDef_41b* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
     *(char*)&d->field_28 = 0;
     for (int i = d->minId; i <= d->maxId; i++) {
         char* mi = gModelInfos[i];
@@ -168,28 +127,28 @@ void RemoveCol_41b4c0(int slot) {
     }
 }
 
-extern ObjectPool<CColDef_41b>* gColPool_41b5; // 0x9e055c
+extern ObjectPool<CColDef>* gColPool_41b5; // 0x9e055c
 // one more reference to the col slot (a free slot reads through NULL, sic)
 // 0x41b530
 void AddColRef(int slot) {
-    CColDef_41b* d = gColPool_41b5->flags[slot].free ? 0 : &gColPool_41b5->objects[slot];
+    CColDef* d = gColPool_41b5->flags[slot].free ? 0 : &gColPool_41b5->objects[slot];
     d->field_26++;
 }
 
 // one reference less on the col slot (a free slot writes through NULL, sic)
 // 0x41b560
 void RemoveColRef(int slot) {
-    CColDef_41b* d = gColPool_41b5->flags[slot].free ? 0 : &gColPool_41b5->objects[slot];
+    CColDef* d = gColPool_41b5->flags[slot].free ? 0 : &gColPool_41b5->objects[slot];
     d->field_26--;
 }
 
 // 0x41b590
-CColDef_41b* GetColDef_41b590(int slot) { return gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot]; }
+CColDef* GetColDef_41b590(int slot) { return gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot]; }
 
 // widens the col slot's model id range by id
 // 0x41b5b0
 void IncludeModelIndex_41b5b0(int slot, int id) {
-    CColDef_41b* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
     if (id < d->minId)
         d->minId = (short)id;
     if (id > d->maxId)
@@ -280,7 +239,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
         gColQuadTree_41b2->ForAllMatching(w, SetIfCollisionIsRequiredReducedBB_41b1d0);
     }
     for (int i = 1; i < 0xff; i++) {
-        CColDef_41b* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
+        CColDef* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
         if (!d)
             continue;
         char* b = (char*)d;
@@ -321,7 +280,7 @@ void LoadCollisionNow(CVector* pos) {
     float v2[2] = {pos->x, pos->y};
     gColQuadTree_41b2->ForAllMatching(v2, cb);
     for (int i = 1; i < 0xff; i++) {
-        CColDef_41b* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
+        CColDef* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
         char* b = (char*)d;
         if (!d || !b[0x29])
             continue;
@@ -360,7 +319,7 @@ bool HasCollisionLoaded(float* pos, int area) {
         CColPool_41bd30* pool = gColPool_9e055c;
         if (pool->flags[i].free)
             continue;
-        CColDef_41b* d = &pool->objects[i];
+        CColDef* d = &pool->objects[i];
         if (!d || !((char*)d)[0x29])
             continue;
         ((char*)d)[0x29] = 0;
@@ -404,8 +363,8 @@ void LoadAllCollision_41bc10() {
     }
 }
 
-void StoreColBounds(CColDef_41b d);     // 0x5cd400
-void LoadColBounds(CColDef_41b* d);     // 0x5cd490
+void StoreColBounds(CColDef d);         // 0x5cd400
+void LoadColBounds(CColDef* d);         // 0x5cd490
 extern CQuadTreeNode* gColQuadTree_41b; // 0x9e0558
 // col slots 1..254: bounds grown by 120 and cached (or taken from the cache), then put in the quad tree
 // 0x41bc70
@@ -414,7 +373,7 @@ void SetupColBounds() {
     for (int i = 1; i < 0xff; i++) {
         if (p->flags[i].free)
             continue;
-        CColDef_41b* d = &p->objects[i];
+        CColDef* d = &p->objects[i];
         if (!d)
             continue;
         if (ColAccelIsCached())
@@ -433,7 +392,7 @@ void SetupColBounds() {
 
 // 0x41bd30
 CColPool_41bd30::CColPool_41bd30(int n, const char*) {
-    objects = (CColDef_41b*)operator new[](n * 0x2c);
+    objects = (CColDef*)operator new[](n * 0x2c);
     flags = (PoolFlags*)operator new[](n);
     ownsArrays = true;
     size = n;
@@ -444,36 +403,21 @@ CColPool_41bd30::CColPool_41bd30(int n, const char*) {
     }
 }
 
-template struct ObjectPool<CColDef_41b>;
+template struct ObjectPool<CColDef>;
 // 0x41bd90 target: ?Flush@?$ObjectPool@UPoolSlot_41bd90@@@@QAEXXZ
 struct PoolSlot_41bd90;
 template void ObjectPool<PoolSlot_41bd90>::Flush();
 
-// 0x41bdd0 target: ?New@?$ObjectPool@UCColDef_41b@@@@QAEPAUCColDef_41b@@XZ
+// 0x41bdd0 target: ?New@?$ObjectPool@UCColDef@@@@QAEPAUCColDef@@XZ
 
 extern CColPool_41bd30* gColPool_9e055c; // 0x9e055c
 // new collision slot named name (empty bounds; flags from the name); returns its index
-// 0x41be60
-CUnk_41b0e0_t442540* CUnk_41b0e0_t442540::Func_41be60(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
-        }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
+// 0x41be60 target: ?ScalarDeleting@?$ObjectPool@UCColDef@@@@QAEPAU1@D@Z
+template ObjectPool<CColDef>* ObjectPool<CColDef>::ScalarDeleting(char flags);
 
 // 0x41bed0
 int AddColSlot_41bed0(const char* name) {
-    CColDef_41b* d = gColPool_9e055c->New();
+    CColDef* d = gColPool_9e055c->New();
     d->left = 1000000.0f;
     d->top = 1000000.0f;
     d->right = -1000000.0f;
@@ -588,10 +532,10 @@ extern unsigned gTimeInMs_41c7;                                                 
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 
 // 0x41c710
-float CUnk_41b0e0_t7055e0::Func_41c710() { return field_0 * 0.125; }
+float CTrainNode_705::Func_41c710() { return x * 0.125; }
 
 // 0x41c730
-float CUnk_41b0e0_t705600::Func_41c730() { return field_2 * 0.125; }
+float CTrainNode_705::Func_41c730() { return y * 0.125; }
 
 // 0x41c7a0
 void CAutoPilot::AdvanceRoute() {
@@ -650,14 +594,6 @@ void Func_41cad0() {}
 // 0x41cb00
 bool Func_41cb00(int model) { return false; }
 
-// out-of-line copies of inline accessors used by unoptimised code; classes unknown
-struct CUnk_41cba0 {
-    char* Func_41cba0();
-    int Func_41cc30();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    int field_14; // +0x14
-};
 // 0x41cb50
 float Sin_41cb50(float a) { return sin(a); }
 
@@ -665,7 +601,8 @@ float Sin_41cb50(float a) { return sin(a); }
 float Cos_41cb70(float a) { return cos(a); }
 
 // 0x41cba0
-char* CUnk_41cba0::Func_41cba0() { return (char*)this + 0x10; }
+// out-of-line copy of an inline accessor (used by unoptimised code): &up of a matrix
+CVector* CMatrix::Func_41cba0() { return &up; }
 
 extern float gTimeStep; // 0xc0fd50
 // the time step in ms
@@ -676,7 +613,8 @@ unsigned Func_41cbe0() { return (unsigned)(__int64)(gTimeStep / 50.0 * 1000.0); 
 float GetTimeStep_41cc20() { return gTimeStep; }
 
 // 0x41cc30
-int CUnk_41cba0::Func_41cc30() { return this->field_14; }
+// out-of-line copy of an inline accessor (used by unoptimised code): the raw m_matrix field
+CMatrixLink* CPlaceable::Func_41cc30() { return m_matrix; }
 
 // a random float in [lo, hi) from rand() / 32767 (the ecx argument is unused); class unknown
 // 0x41cc40
@@ -835,7 +773,7 @@ void Func_41cf20_41b(char* v, bool flag) {
                 driver->Func_6040f0((CEntity*)v, offset, 0, gDat_8a1f34_41b, 0x16);
                 driver->field_46c |= 0x200000;
                 CTask* kill = new CTaskComplexKillPedFromBoat((CReferenced*)FindPlayerPed_41e(-1));
-                ((CUnk_6ac4b8_2*)((char*)driver->m_intelligence + 4))->SetTask(kill, 3, 0);
+                ((CTaskManager*)((char*)driver->m_intelligence + 4))->SetTask(kill, 3, 0);
             }
             /* fall through */
         case 0x1b0:
@@ -857,12 +795,12 @@ void Func_41cf20_41b(char* v, bool flag) {
                     else if (RandomFloat(0.0f, 1.0f) < gDat_8a1f3c_41b)
                         pass->SetPendingWeapon(0x19, 1000);
                 }
-                ((CUnk_61bb76*)driver->m_intelligence)->Func_61d810(true, true);
+                ((CPedIntelligence*)driver->m_intelligence)->Func_61d810(true, true);
                 CTask* t = new CTaskComplexCopInCar((int)v, (int)pass, (int)FindPlayerPed_41e(-1), 1);
-                ((CUnk_6ac4b8_2*)((char*)driver->m_intelligence + 4))->SetTask(t, 3, 1); // sic: the driver gets the passenger's task
-                ((CUnk_61bb76*)pass->m_intelligence)->Func_61d810(true, true);
+                ((CTaskManager*)((char*)driver->m_intelligence + 4))->SetTask(t, 3, 1); // sic: the driver gets the passenger's task
+                ((CPedIntelligence*)pass->m_intelligence)->Func_61d810(true, true);
                 t = new CTaskComplexCopInCar((int)v, (int)driver, (int)FindPlayerPed_41e(-1), 0);
-                ((CUnk_6ac4b8_2*)((char*)pass->m_intelligence + 4))->SetTask(t, 3, 1);
+                ((CTaskManager*)((char*)pass->m_intelligence + 4))->SetTask(t, 3, 1);
                 return;
             }
             if (flag || RandomRange(0, 100) < 50)
@@ -878,10 +816,10 @@ void Func_41d350_41b(char* v) {
     CPed* a = (CPed*)veh->SetUpDriver(-1, 0, 0);
     CPed* b = veh->SetupPassenger(1, -1, 0, 0);
     // (SEH frame not reproduced)
-    ((CUnk_6ac4b8_2*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
-    ((CUnk_6ac4b8_2*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CReferenced*)v, (CReferenced*)b, 1), 3, 0);
-    ((CUnk_6ac4b8_2*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
-    ((CUnk_6ac4b8_2*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
+    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CReferenced*)v, (CReferenced*)b, 1), 3, 0);
+    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
 }
 
 // 0x41d4b0
@@ -889,10 +827,10 @@ void Func_41d4b0_41b(char* v) {
     CVehicle* veh = (CVehicle*)v;
     CPed* a = (CPed*)veh->SetUpDriver(-1, 0, 0);
     CPed* b = veh->SetupPassenger(0, -1, 0, 0);
-    ((CUnk_6ac4b8_2*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
-    ((CUnk_6ac4b8_2*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)b, 1), 3, 0);
-    ((CUnk_6ac4b8_2*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
-    ((CUnk_6ac4b8_2*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
+    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)b, 1), 3, 0);
+    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
 }
 struct CPlaceable_41d {
     CVector* GetForward(CVector* out); // 0x41dbf0
@@ -934,7 +872,7 @@ void Func_41d610_41e(char* v) {
         } else {
             char* obj = (char*)Func_639c00(0x34);
             char* task = obj ? (((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0(v, 0, 0, 1, 0), obj) : 0;
-            ((CUnk_6ac4b8_2*)(mgr + 4))->SetTask((CTask*)task, 3, 0);
+            ((CTaskManager*)(mgr + 4))->SetTask((CTask*)task, 3, 0);
         }
     }
     unsigned count = *(unsigned char*)(v + 0x488);
@@ -949,7 +887,7 @@ void Func_41d610_41e(char* v) {
         } else {
             char* obj = (char*)Func_639c00(0x34);
             char* task = obj ? (((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0(v, 0, 0, 1, 0), obj) : 0;
-            ((CUnk_6ac4b8_2*)(mgr + 4))->SetTask((CTask*)task, 3, 0);
+            ((CTaskManager*)(mgr + 4))->SetTask((CTask*)task, 3, 0);
             BranchBulkCall_853e0c();
         }
     }
@@ -1947,10 +1885,10 @@ CVector* CShortPair_421::ToVector(CVector* out) {
 void Func_421c60(int a0) { Func_853dfa(a0); }
 
 // 0x421c80
-void CUnk_41b0e0_t4681d0::Func_421c80(float a0, float a1, float a2) {
-    field_0 = a0;
-    field_4 = a1;
-    field_8 = a2;
+void CVector::Func_421c80(float a0, float a1, float a2) {
+    x = a0;
+    y = a1;
+    z = a2;
 }
 
 // 0x421d10
@@ -2456,10 +2394,6 @@ void Func_41b0f0(unsigned int* param_1) {
     return;
 }
 
-class CNextBulkCall_6add10 {
-public:
-    void Call(void*, int, int); // 0x6add10
-};
 void* NextBulkCall_560f00(int); // 0x560f00
 
 // Field offsets follow the original object layout.
@@ -2472,14 +2406,14 @@ public:
 // 0x41cd50
 void CNextBulkView_41b0e0::Func_41cd50(void* param_2, int param_3) {
     int param_1 = (intptr_t)this;
-    ((CNextBulkCall_6add10*)((void*)(param_1 + 4)))->Call((void*)(param_2), (int)(3), (int)(param_3));
+    ((CTaskManager*)((void*)(param_1 + 4)))->SetTask((CTask*)(param_2), (int)(3), (int)(param_3));
     return;
 }
 
 // 0x41cd70
 void CNextBulkView_41b0e0::Func_41cd70(void* param_2, int param_3) {
     int param_1 = (intptr_t)this;
-    ((CNextBulkCall_6add10*)((void*)(param_1 + 4)))->Call((void*)(param_2), (int)(4), (int)(param_3));
+    ((CTaskManager*)((void*)(param_1 + 4)))->SetTask((CTask*)(param_2), (int)(4), (int)(param_3));
     return;
 }
 
@@ -2604,7 +2538,7 @@ void Func_41b410(int slot, const char* file) {
 // frees col slot `slot` (name from behaviour): unloads its models if it is loaded, drops it from the quad
 // tree, marks the pool slot free. sic: a free slot reads and writes through NULL (as in the original).
 void FreeColSlot_41c0c0(int slot) {
-    CColDef_41b* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
     if (*(char*)&d->field_28)
         RemoveCol_41b4c0(slot);
     d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
@@ -2740,18 +2674,12 @@ int Func_41d940(char* veh) {
     }
 }
 
-// placeholder object: only +0xc (a float angle) is known from 0x41db50
-struct CUnk_41db50 {
-    char _0[0xc];
-    float field_c;                  // +0xc
-    float* Func_41db50(float* out); // 0x41db50
-};
 // 0x41db50
-// out = { -sin(field_c), cos(field_c), 0 }; returns out
-float* CUnk_41db50::Func_41db50(float* out) {
-    out[0] = -sinf(field_c);
-    out[1] = cosf(field_c);
-    out[2] = 0.0f;
+// out = { -sin(heading), cos(heading), 0 }; returns out
+CVector* CSimpleTransform::GetForward(CVector* out) {
+    out->x = -sinf(heading);
+    out->y = cosf(heading);
+    out->z = 0.0f;
     return out;
 }
 // 0x4218a0
@@ -2762,20 +2690,14 @@ float Func_4218c0(float x) { return atanf(x); }
 // 0x421910
 float Func_421910(float a) { return sin(a); }
 
-// the float at +0x14 of the object (a 2-vector pair at its first floats, a threshold at +0x28); class unknown
-struct CUnk_421ca0 {
-    float Func_421ca0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    float* field_14; // +0x14
-};
+// the pitch of the matrix: atan2(right.z, |(right.x, right.y)|), negated when at.z < 0 (name unknown)
 // 0x421ca0
-float CUnk_421ca0::Func_421ca0() {
-    float* p = this->field_14;
+float CPlaceable::Func_421ca0() {
+    CMatrixLink* p = m_matrix;
     if (p) {
-        float t = sqrt(p[0] * p[0] + p[1] * p[1]);
-        if (p[10] < 0.0f) t *= -1.0; // sic: double constant (0x8a1df8), kept as a multiply
-        return atan2(p[2], t);
+        float t = sqrt(p->right.x * p->right.x + p->right.y * p->right.y);
+        if (p->at.z < 0.0f) t *= -1.0; // sic: double constant (0x8a1df8), kept as a multiply
+        return atan2(p->right.z, t);
     }
     return 0.0f;
 }

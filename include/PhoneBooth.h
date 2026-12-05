@@ -1,0 +1,37 @@
+#pragma once
+#include "Vector.h"
+
+// CPhoneBooth: one 0x34-byte record of CPhoneBoothList (the table is filled by 0x458560: a pool object whose
+// model id (+0x22) is the one GetModelId_4cfa50("phonebooth1") returns, unit_5cddb0.cpp:1060). Name ours.
+// Offsets are the record's own (table + 8 + i * 0x34).
+class CPhoneBooth {
+public:
+    CVector pos;      // +0x0 position copied from the object (0x458560); x, y read by 0x4582f0 / 0x458340 / 0x458620
+    int field_c;      // +0xc  six values set by 0x458420 / 0x458470 (a1..a6)
+    int field_10;     // +0x10
+    int field_14;     // +0x14
+    int field_18;     // +0x18
+    int field_1c;     // +0x1c
+    int field_20;     // +0x20
+    char pad_24[0x4]; // +0x24
+    void* object;     // +0x28 the pool object (0x458560 stores it)
+    int state;        // +0x2c 3, 4 or 5 (set by 0x458340 / 0x458420 / 0x458470); 6, 7 or 8 read by 0x4584c0
+    char pad_30[0x4]; // +0x30
+};
+typedef char CPhoneBooth_size_check[sizeof(CPhoneBooth) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
+
+// CPhoneBoothList: the table 0x458560 fills (count at +0, records from +8). Its global address is not proven.
+class CPhoneBoothList {
+public:
+    void Func_458420(int a0, int a1, int a2, int a3, int a4, int a5, int a6); // 0x458420
+    void Func_458470(int a0, int a1, int a2, int a3, int a4, int a5, int a6); // 0x458470
+    bool Func_4584c0(int a0);                                                 // 0x4584c0
+    bool Func_4582f0(float x, float y, float unused);                         // 0x4582f0 ret 0xc: third arg never read
+    int Func_458340(float x, float y);                                        // 0x458340
+    int Func_458620(const float* pos);                                        // 0x458620 nearest free record to pos (2d)
+    char Func_458500(int a0);                                                 // 0x458500 record a0 is the current one (0x9ef5f0)
+    void Func_4586d0();                                                       // 0x4586d0
+    int count;                                                                // +0x0 number of records (0x458560 sets it; the loops of 0x4582f0 / 0x458340 / 0x458620 run to it)
+    int firstFree;                                                            // +0x4 index of the first record not yet taken (0x458340 takes it, then increments)
+    CPhoneBooth booths[1];                                                    // +0x8 records, array of unknown bound (as the placeholders had)
+};

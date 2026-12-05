@@ -10,22 +10,6 @@
 #include "StreamingInfo_407.h"
 #include "QuadTreeNode.h"
 
-class CUnk_40418d { // placeholder: class unknown (row 0x40418d)
-public:
-    void Func_404410(char a0);
-    void Func_404450(int a0);
-    void Func_404260(float a0, float a1);
-    bool Func_404290(CUnk_40418d* p0);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-    char pad_10[0x1e];
-    char field_2e; // +0x2e
-    char pad_2f[0x1];
-    int field_30; // +0x30
-};
-
 // Unit 0x40418d-0x4045f0 (no RTTI; end: low objmap boundary): CRect helpers.
 // 0x404200
 CRect* CRect::Include(const CRect* r) {
@@ -40,16 +24,16 @@ CRect* CRect::Include(const CRect* r) {
     return this;
 }
 // 0x404260
-void CUnk_40418d::Func_404260(float a0, float a1) {
-    field_0 = field_0 - a0;
-    field_8 = a0 + field_8;
-    field_c = field_c - a1;
-    field_4 = a1 + field_4;
+void CRect::Func_404260(float a0, float a1) {
+    left = left - a0;
+    right = a0 + right;
+    top = top - a1;
+    bottom = a1 + bottom;
 }
 
 // 0x404290
-bool CUnk_40418d::Func_404290(CUnk_40418d* p0) {
-    if (!(p0->field_0 < field_0) && !(p0->field_0 > field_8) && !(p0->field_4 < field_c) && !(p0->field_4 > field_4)) {
+bool CRect::Func_404290(const float* p0) {
+    if (!(p0[0] < left) && !(p0[0] > right) && !(p0[1] < top) && !(p0[1] > bottom)) {
         return true;
     }
     return false;
@@ -76,13 +60,13 @@ CUnk_404370::CUnk_404370() {}
 // 0x4043f0
 int CEntity::GetStatus() { return m_status; }
 // 0x404410
-void CUnk_40418d::Func_404410(char a0) { field_2e = a0; }
+void CEntity::Func_404410(char a0) { m_IplIndex = a0; }
 
 // 0x404430
 int CEntity::GetModelIndex() { return m_modelIndex; }
 
 // 0x404450
-void CUnk_40418d::Func_404450(int a0) { field_30 = a0; }
+void CEntity::Func_404450(CEntity* a0) { m_lod = a0; }
 
 // a ctor in the original (returns this); a method here so CRect stays an aggregate
 // 0x4041c0

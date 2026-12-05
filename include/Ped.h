@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include "Physical.h"
 #include "PlayerPedData.h"
+#include "Rec_ca3e08.h"
 class CObject;
 // CPedAcquaintance, CPedMember_50c, CPed (split out of Placeable.h). Conventions: see Placeable.h.
 
@@ -10,6 +11,9 @@ class CPed;
 struct CPedAcquaintance {
     void SetAsAcquaintance(int how, unsigned bits); // 0x625800
     int GetAcquaintances(int how);                  // 0x625320 bits[how]
+    void Func_625310(int a0, int a1);               // 0x625310 bits[a0] = a1
+    void Func_625330(int a0, int a1);               // 0x625330 clears the bits a1 of bits[a0]
+    int Func_625350(int a0);                        // 0x625350 bits[a0] = 0, returns a0
     unsigned bits[5];                               // +0x0
 };
 // CPed member at +0x50c (name unknown): the ped and 7 values cleared by its ctor
@@ -40,6 +44,19 @@ public:
     static void* operator new(size_t size, int handle);                                                       // 0x6009a0 the ped pool slot of a handle
     bool Func_5fa440(CEntity* e);                                                                             // 0x5fa440 e within 30 of the vehicle (+0x58c), or no vehicle
     void Func_5faca0(int a0);                                                                                 // 0x5faca0
+    void Func_5fabf0(float a0);                                                                               // 0x5fabf0 m_vecTurnSpeed.y = a0 (no caller)
+    float Func_5fac00(float a0);                                                                              // 0x5fac00 m_vecTurnSpeed.y += a0, returns it (no caller)
+    void Func_5fac60(int a0);                                                                                 // 0x5fac60 m_pedStats = record a0 of the table at 0xc98f84 (no caller)
+    void Func_5fae60(float a0, int a1, char a2);                                                              // 0x5fae60
+    char Func_5fb0a0();                                                                                       // 0x5fb0a0 m_pedState <= 46 (returns al only)
+    bool Func_5fb100();                                                                                       // 0x5fb100
+    bool Func_5fb160();                                                                                       // 0x5fb160
+    void Func_5fb980(int a0);                                                                                 // 0x5fb980
+    void Func_5fbfa0();                                                                                       // 0x5fbfa0 drops the record at +0x788
+    void Func_43a800(void* a0);                                                                               // 0x43a800 field_4f8 = a0 (no caller; receiver inferred from the offset)
+    CPlayerPedData* Func_43a810();                                                                            // 0x43a810 returns m_playerData (no caller; receiver inferred from the offset)
+    void Func_6b8790(char a0);                                                                                // 0x6b8790 field_7c0 = a0 (no caller)
+    int Func_6b87c0(int a0);                                                                                  // 0x6b87c0 returns field_7ac[a0] (no caller)
     void AttachHeadClump_5ff7b0(int model, char* visible);                                                    // 0x5ff7b0
     void Func_5ff800();                                                                                       // 0x5ff800
     bool Func_5ffde0();                                                                                       // 0x5ffde0
@@ -110,9 +127,12 @@ public:
     unsigned char GetCurrentWeaponSkill();                                                                   // 0x602970 the current weapon's skill (name from behaviour)
     void Func_6909e0(float v);                                                                               // 0x6909e0 sets field_560 (unreferenced)
     void Func_603e00(float a0);                                                                              // 0x603e00
+    bool Func_5fb3e0(int a);                                                                                 // 0x5fb3e0
     bool IsAlive();                                                                                          // 0x5fbea0 (members failing it leave their group) (name from behaviour)
     void ResetTurnSpeed();                                                                                   // 0x5fba40 (after a heading change) (name from behaviour)
     bool IsPlayer();                                                                                         // 0x5fb9a0 m_pedType 0 or 1 (name from behaviour)
+    void Func_6259e0(int a0);                                                                                // 0x6259e0 m_pedType = a0
+    void Func_6259f0(float a0);                                                                              // 0x6259f0 field_560 = a0
     void Func_626ca0(bool b);                                                                                // 0x626ca0 (after a ped collision response)
     void DetachFromEntity();                                                                                 // 0x604310 (when +0xfc is set, 0x68eae0) (name from behaviour)
     void Func_603eb0(unsigned int param_2);                                                                  // 0x603eb0
@@ -179,10 +199,13 @@ public:
     void Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative); // 0x62a330
     void Func_605100();                                                                                      // 0x605100 pending +0x710 == 0x37 and the current slot empty: takes out the weapon (0x604eb0, 0x6025c0)
     void Func_5fc410();                                                                                      // 0x5fc410 0x61ce70 on the intelligence with -2 (players), -1 (mission ped) or the ped stats' byte +0x32
+    void Func_446750(char a0);                                                                               // 0x446750 field_71a = a0
+    void Func_446760(float a0);                                                                              // 0x446760 field_55c = a0
+    void Func_446770(float a0);                                                                              // 0x446770 field_558 = a0
     bool Func_5fc460(class CEntity* other, float limit);                                                     // 0x5fc460 the bearing to other is out of the window around the heading (+0x558)
     long double Func_5fd6a0(float a);                                                                        // 0x5fd6a0 players: the player data's (+0x480) angle +0x50 from the stick, plus a
     bool CanTalkToPlayer(char checkWanted);                                                                  // 0x43d1a0 on foot, not talking, no task 0x4b4 / event 0x13, not ped type 5..7 (name from behaviour)
-    void Func_6016a0();                                                                                      // 0x6016a0 (defined on a placeholder in Ped.cpp)  (from unit_656b20.cpp)
+    void Func_6016a0();                                                                                      // 0x6016a0 (from unit_656b20.cpp)
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138
     CAEPedSpeechAudioEntity m_speechAudio; // +0x294
@@ -200,7 +223,7 @@ public:
     unsigned field_474;                                                           // +0x474 flags (0x2000: has a blip)
     unsigned field_478;                                                           // +0x478 flags
     void* m_intelligence;                                                         // +0x47c CPedIntelligence (ctor 0x6236b0)
-    class CUnk_61bb76* GetIntelligence() { return (CUnk_61bb76*)m_intelligence; } // PedIntelligence.h
+    class CPedIntelligence* GetIntelligence() { return (CPedIntelligence*)m_intelligence; } // PedIntelligence.h
     CPlayerPedData* m_playerData;                                                 // +0x480
     char m_createdBy;                                                             // +0x484 1 random, 2 mission
     char pad_485[3];
@@ -285,7 +308,7 @@ public:
     float m_attachHeadingRange; // +0x77c
     char pad_780[4];
     int field_784;   // +0x784
-    void* field_788; // +0x788 (0x638830 on death)
+    CRec_ca3e08* field_788; // +0x788 a record of the table at 0xca3e08 (0x638830 on death)
     void* field_78c; // +0x78c
     float field_790; // +0x790 1 in the ctor
     short field_794; // +0x794 -1 in the ctor
@@ -295,7 +318,9 @@ public:
     int field_7a0; // +0x7a0 (0 in the CPlayerPed ctor)
     char pad_7a4[4];
     CPed* field_7a8; // +0x7a8 CCopPed's partner (a ped; CCopPed uses it, see CopPed.cpp)
-    char pad_7ac[0x7c4 - 0x7ac];
+    int field_7ac[5]; // +0x7ac (0x6b87c0 reads it by index)
+    char field_7c0;   // +0x7c0 (0x6b8790 writes it, 0x6b87a0 reads it)
+    char pad_7c1[3];
 };
 // 0x7c4: the ped pool's slot size (0x600870)
 typedef char CPed_size_check[sizeof(CPed) == 0x7c4 || sizeof(void*) != 4 ? 1 : -1];

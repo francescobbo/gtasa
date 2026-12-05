@@ -162,20 +162,6 @@ inline CVecArg_51ff MakeVecArg_51ff(float x, float y, float z) {
 class CUnk_unit_516ff4 {
 public:
     // thiscall members (callers set ecx = this; the bodies don't read it)
-    unsigned int Draft_522d20(int param_1, int param_2, float* param_3, float* param_4);                                                                                                                        // 0x522d20
-    unsigned int Draft_522f90(unsigned int param_1, int param_2, float* param_3, float* param_4);                                                                                                               // 0x522f90
-    unsigned int Draft_523100(unsigned int param_1, unsigned int param_2, float* param_3, float* param_4);                                                                                                      // 0x523100
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51b130(float param_2, float param_3, float param_4);                                                        // 0x51b130
-    void Draft_51b4e0(int param_1, unsigned int* param_2);                                                                                                                                                      // 0x51b4e0 (thiscall, ecx unused)
-    void Draft_540360(int param_1, unsigned int param_2);                                                                                                                                                       // 0x540360
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_521880(float param_2, float param_3, float param_4, float param_5, float* param_6, float* param_7); // 0x521880
-    unsigned short Draft_5247d0(int param_2);                                                                                                                                                                   // 0x5247d0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ double Draft_524aa0(float* param_2, float* param_3);                                                                   // 0x524aa0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_524cf0(float param_2);                                                                                      // 0x524cf0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool Draft_525760();                                                                                                   // 0x525760
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_52aa20();                                                                                                   // 0x52aa20
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool Draft_52bac0(unsigned int param_2);                                                                               // 0x52bac0
-    void Draft_540520(int param_2, unsigned int param_3);                                                                                                                                                       // 0x540520
     bool Draft_541d20(unsigned int param_2);                                                                                                                                                                    // 0x541d20
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x24];

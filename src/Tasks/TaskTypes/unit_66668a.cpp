@@ -74,7 +74,7 @@ void CTaskSimpleCarDrive::Func_666ea0(CPed* ped) {
     int period;
     CPed* d = ped->field_58c->m_driver;
     if (d && d != ped) {
-        CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)((CUnk_6ac4b8_2*)((char*)d->m_intelligence + 4))->FindTaskByType(0x2c5);
+        CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)((CTaskManager*)((char*)d->m_intelligence + 4))->FindActiveTaskByType(0x2c5);
         if (t) {
             start = t->field_20;
             period = t->field_28;
@@ -84,7 +84,7 @@ void CTaskSimpleCarDrive::Func_666ea0(CPed* ped) {
         for (int i = 0x464; i < 0x470; i += 4) {
             CPed* o = *(CPed**)((char*)ped->field_58c + i);
             if (o && o != ped) {
-                CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)((CUnk_6ac4b8_2*)((char*)o->m_intelligence + 4))->FindTaskByType(0x2c5);
+                CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)((CTaskManager*)((char*)o->m_intelligence + 4))->FindActiveTaskByType(0x2c5);
                 if (t) {
                     period = t->field_28;
                     start = t->field_20;
@@ -193,10 +193,10 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
     v = (char*)ped->field_58c;
     if (*(CPed**)(v + 0x464) == ped || *(CPed**)(v + 0x46c) == ped)
         anim = 0xa3;
-    CUnk_4d8050* assoc = Func_4e07c0(ped->m_rwObject, anim);
+    CAnimBlendAssociation* assoc = Func_4e07c0(ped->m_rwObject, anim);
     if (!a) {
         if (assoc)
-            assoc->field_1c = -4.0f;
+            assoc->blendDelta = -4.0f;
         field_5c &= ~2;
         return;
     }
@@ -254,7 +254,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         ped->field_470 |= 0x4000;
     }
     if (gTimeMs - field_48 > 5000 && RandomRange(0, 1000) > 995) {
-        assoc->field_1c = -4.0f;
+        assoc->blendDelta = -4.0f;
         field_5c &= ~2;
     }
 }
@@ -268,7 +268,7 @@ void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
         return;
     if (ped->m_pedType == 6)
         return;
-    if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x338))
+    if (((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x338))
         return;
     CVehicle* v = (CVehicle*)((char*)ped->field_58c);
     if (v->m_nVehicleType != 0 || v->m_nVehicleSubType == 2 || ped->m_createdBy == 2)
@@ -404,8 +404,8 @@ void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(void* p) {
     int type = m_pSubTask->GetTaskType();
     if (type == 0xc8 || type == 0x2c0) {
         CPed* ped = (CPed*)p;
-        CUnk_61bb76* intel = ped->GetIntelligence();
-        CTask* t = intel->field_14; // the task manager's primary task 4
+        CPedIntelligence* intel = ped->GetIntelligence();
+        CTask* t = intel->m_taskManager.primary[4]; // the task manager's primary task 4
         if (!t || t->GetTaskType() != 0x390) {
             intel = ped->GetIntelligence();
             intel->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);

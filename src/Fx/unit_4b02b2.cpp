@@ -6,7 +6,7 @@
 #include "Fx.h"
 #include "RwGlobals.h"
 // units.txt row 0x4b02b2-0x4b1330: the effects list helpers and the effects manager (include/Fx.h).
-// Placeholder names (Func_<addr>, CUnk_<row>, field_<off>) wherever no evidence names them.
+// Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
 
 class CUnk_4b02b2 { // placeholder: list helpers not typed yet (row 0x4b02b2)
 public:
@@ -16,23 +16,6 @@ public:
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8
-};
-
-class CUnk_4b02b2_t4706a0 { // placeholder: layout of CUnk_46f3a0 (copy of 0x4706a0)
-public:
-    void Func_4b1580(); // 0x4b1580
-    CUnk_4b02b2_t4706a0* Func_4b05a0();
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-    char field_10; // +0x10
-    char pad_11[0xf];
-    float field_20; // +0x20
-    char pad_24[0xd];
-    char field_31; // +0x31
-    char pad_32[0x12];
-    int field_44; // +0x44
 };
 
 // 0x4b02c0 target: ??0CFxListItem@@QAE@XZ
@@ -141,8 +124,8 @@ __declspec(noinline) CListNode_4b0300* CList_4b0300::GetAt(bool fromHead, int i)
 }
 
 // 0x4b05a0
-CUnk_4b02b2_t4706a0* CUnk_4b02b2_t4706a0::Func_4b05a0() {
-    Func_4b1580();
+CFxFrustum* CFxFrustum::Func_4b05a0() {
+    m_sphere.Func_4b1580();
     return this;
 }
 
@@ -608,7 +591,7 @@ void CCastBulkView_4b02b2::Func_4b0420(int* param_2, int param_3) {
 // 0x4b0a10
 // (the frustum's own ctor is the 0x4b1580 call; the pool's ctor 0x4b1260 is implicit)
 CFxManager::CFxManager() {
-    ((CUnk_4b02b2_t4706a0*)&m_frustum)->Func_4b1580();
+    m_frustum.m_sphere.Func_4b1580();
     m_particles = 0;
 }
 

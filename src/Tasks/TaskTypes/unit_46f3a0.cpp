@@ -118,20 +118,14 @@ public:
     unsigned char : 4;
 };
 
+// Func_46f460 only: the owner of its int fields +0x10 / +0x14 is not identified (no caller in the repo).
+// Func_470200 moved to CMatrix (include/Matrix.h, pos at +0x30).
 class CUnk_46f3a0_2 { // placeholder: class unknown (row 0x46f3a0)
 public:
     void Func_46f460(int a0, int a1);
-    void Func_470200(CUnk_46f3a0_2* p0);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    char pad_c[0x4];
+    char pad_0[0x10];
     int field_10; // +0x10
     int field_14; // +0x14
-    char pad_18[0x18];
-    float field_30; // +0x30
-    float field_34; // +0x34
-    float field_38; // +0x38
 };
 
 // 0x46f3a0
@@ -349,13 +343,9 @@ void CBrains::SwitchAllObjectBrainsWithThisID(char a0, char a1) {
 }
 
 // 0x46 records of 0x14: id short +0 (-1 free), bytes +2/+3, active +4, float +8 (5 unless positive),
-// shorts +0xc/+0xe; or a name at +0xc (0x46fa20); placeholder class
-struct CUnk_46f9 {
-    void Add(short id, short a, short b, char c, char d, float t); // 0x46f9a0
-    void AddNamed(short id, const char* name, char c);             // 0x46fa20
-};
+// shorts +0xc/+0xe; or a name at +0xc (0x46fa20): see include/Brains.h
 // 0x46f9a0
-void CUnk_46f9::Add(short id, short a, short b, char c, char d, float t) {
+void CBrains::AddNewScriptBrain(short id, short a, short b, char c, char d, float t) {
     bool found = false;
     unsigned char i = 0;
     do {
@@ -379,7 +369,7 @@ void CUnk_46f9::Add(short id, short a, short b, char c, char d, float t) {
 }
 
 // 0x46fa20
-void CUnk_46f9::AddNamed(short id, const char* name, char c) {
+void CBrains::AddNewStreamedScriptBrainForCodeUse(short id, const char* name, char c) {
     bool found = false;
     unsigned char i = 0;
     do {
@@ -594,12 +584,12 @@ struct CNamePair_697 {
 CNamePair_697::~CNamePair_697() {}
 
 // 0x470200
-void CUnk_46f3a0_2::Func_470200(CUnk_46f3a0_2* p0) {
-    float t1 = p0->field_4;
-    float t2 = p0->field_8;
-    field_30 = field_30 + p0->field_0;
-    field_34 = field_34 + t1;
-    field_38 = field_38 + t2;
+void CMatrix::Func_470200(const CVector& v) {
+    float t1 = v.y;
+    float t2 = v.z;
+    pos.x = pos.x + v.x;
+    pos.y = pos.y + t1;
+    pos.z = pos.z + t2;
 }
 
 // 0x470240

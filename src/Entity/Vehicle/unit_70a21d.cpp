@@ -30,8 +30,7 @@ public:
     char pad_0[0x2fa];
     short field_2fa[1]; // +0x2fa
     char pad_2fc[0x6f0];
-    float field_9ec;   // +0x9ec
-    int Func_70a8b0(); // 0x70a8b0
+    float field_9ec; // +0x9ec (a CTrailer field, see Trailer.cpp; callers test subtype 0xb)
 };
 
 // 0x70a220
@@ -264,7 +263,7 @@ void SetVehicleDirtLevel_5f1b40(void* model, int level); // 0x5f1b40
 // 0x70ad10
 void CVehicleRendering_70ac::RenderWithDirt() {
     CVehicle* vehicle = (CVehicle*)this;
-    int level = (int)(*(float*)&vehicle->pad_4a9[7]) & 0xf;
+    int level = (int)vehicle->m_fDirtLevel & 0xf;
     SetVehicleDirtLevel_5f1b40(((char*)gModelInfos[vehicle->m_modelIndex]), level);
     vehicle->CEntity::Render();
 }
@@ -379,8 +378,8 @@ void CEhBulkView_70a21d::Func_70a840() {
 }
 
 // 0x70a8b0
-int CUnk_70a21d::Func_70a8b0() {
-    float v = (*(float*)&this->pad_2fc[436]);
+int CVehicle::Func_70a8b0() {
+    float v = this->m_fDirtLevel;
     long long r;
     unsigned int cw2;
     unsigned short cw;

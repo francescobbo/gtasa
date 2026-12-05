@@ -46,9 +46,9 @@ void CTaskComplexEnterCar::Func_65e4a0(CPed* ped) {
 // 0x65e510
 void CTaskComplexEnterCar::Func_65e510(CPed* ped) {
     ped->m_flags &= ~1u;
-    CUnk_61bb76* intel = (CUnk_61bb76*)ped->m_intelligence;
+    CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
     if (intel->Func_61d440(1))
-        ((CUnk_61bb76*)ped->m_intelligence)->Func_61d440(1)->MakeAbortable(ped, 1, 0);
+        ((CPedIntelligence*)ped->m_intelligence)->Func_61d440(1)->MakeAbortable(ped, 1, 0);
 }
 
 // 0x65e550

@@ -19,7 +19,7 @@ CProjectile::CProjectile(int model) : CObject() {
     m_airResistance = g_8b1f28;
     *(void**)this = gDraftVtable_8b1ecc;
     m_elasticity = g_8a22e0;
-    *(float*)&m_buoyancyConstant = g_8b1ec4;
+    m_buoyancyConstant = g_8b1ec4;
     CObject::SetIsStatic(0);
     m_physicalFlags |= 0x800000;
     CEntity::SetModelIndex(model);

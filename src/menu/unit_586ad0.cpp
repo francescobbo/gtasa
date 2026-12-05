@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Unk_56061a.h"
+#include "PlaceName.h"
 #include "StaticObjects.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
@@ -45,7 +46,6 @@ extern char g_c007d1;             // 0xc007d1
 extern char g_c007be;             // 0xc007be
 extern char g_c007d2;             // 0xc007d2
 extern int gHelpState;            // 0xc3559c
-class CUnk_56061a;
 extern char gUserPause; // 0xc0fd3a
 extern int g_c35588;    // 0xc35588
 extern float g_c3550c;  // 0xc3550c
@@ -57,14 +57,6 @@ extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
 extern bool g_counterSuspendEnabled;  // 0xc0fd38
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-class CUnk_586ad0_2_e0x4 { // placeholder: struct array element, size 0x4
-public:
-    char field_0; // +0x0
-    char field_1; // +0x1
-    char field_2; // +0x2
-    char field_3; // +0x3
-};
-
 class CClass_bfd4e0 {
 public:
     void Func_541470();                                         // 0x541470
@@ -100,21 +92,6 @@ extern char gField_c33931;                // 0xc33931
 extern char g_cb92d2;                     // 0xcb92d2
 extern char g_cb92d3;                     // 0xcb92d3
 extern float g_940130;                    // 0x940130
-
-class CUnk_586ad0_2 { // placeholder: class unknown (row 0x586ad0)
-public:
-    int Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4);
-    CUnk_586ad0_2_e0x4 field_0[1]; // +0x0
-};
-
-// 0x59c690
-int CUnk_586ad0_2::Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4) {
-    field_0[a0].field_0 = a1;
-    field_0[a0].field_1 = a2;
-    field_0[a0].field_2 = a3;
-    field_0[a0].field_3 = a4;
-    return (intptr_t)this + a0 * 4;
-}
 
 // 0xc33938. Layout from 0x590720 only.
 class CClass_c33938 {
@@ -176,10 +153,12 @@ public:
     void Func_5883c0();                                                                            // 0x5883c0
     void Func_591750(int a);                                                                       // 0x591750: controls list
     int Func_58a400(float x, float y, float minH, float maxH, float w, float value, int barWidth); // 0x58a400: slider
-    bool Func_590320_m(int x1, int x2, int y1, int y2);                                            // 0x590320: mouse in rect
+    __declspec(noinline) bool Func_590320(int x1, int x2, int y1, int y2);                         // 0x590320: mouse in rect
     void Func_587c90(const char* key, int y);                                                      // 0x587c90: message box
-    void Func_590b50();                                                                            // 0x590b50
-    void Func_590b30(int a);                                                                       // 0x590b30
+    __declspec(noinline) void Func_590b50();                                                       // 0x590b50
+    __declspec(noinline) void Func_590b30(int a);                                                  // 0x590b30
+    float* Func_587900(float* p0, float* p1, float* p2, float* p3);                                // 0x587900 (no caller; class from the neighbour 0x587940: floats at +0x64 / +0x68 / +0x6c)
+    bool Func_587940();                                                                            // 0x587940
     void Func_5920a0(const char* key);                                                             // 0x5920a0
     char pad_0[0x21];
     char field_21; // +0x21
@@ -203,22 +182,26 @@ public:
     char field_50;  // +0x50
     char field_51;  // +0x51
     char field_52;  // +0x52
-    char pad_53[0x31];
+    char pad_53[0x11];
+    float field_64; // +0x64
+    float field_68; // +0x68
+    float field_6c; // +0x6c
+    char pad_70[0x14];
     char field_84; // +0x84
     char pad_85[0x7];
     char field_8c; // +0x8c
     char pad_8d[0x1b];
-    int field_a8;  // +0xa8
-    char field_ac; // +0xac
-    char field_ad; // +0xad
-    char field_ae; // +0xae
-    char field_af; // +0xaf
-    char field_b0; // +0xb0
-    char field_b1; // +0xb1
-    char field_b2; // +0xb2
-    char pad_b3[0xd];
-    char field_c0; // +0xc0
-    char field_c1; // +0xc1
+    int field_a8;     // +0xa8
+    char field_ac;    // +0xac
+    char field_ad;    // +0xad
+    char field_ae;    // +0xae
+    char field_af;    // +0xaf
+    char field_b0;    // +0xb0
+    char field_b1;    // +0xb1
+    char field_b2;    // +0xb2
+    char pad_b3[0xd]; // +0xb8 and +0xbc are the mouse position (read as ints through this pad, 0x590320)
+    char field_c0;    // +0xc0
+    char field_c1;    // +0xc1
     char pad_c2[0x2];
     int field_c4;  // +0xc4
     int field_c8;  // +0xc8
@@ -395,7 +378,8 @@ struct CRGBA_72f340 {
     CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
 };
 struct CHudColours_c3633c {
-    unsigned GetIntColour(unsigned char i); // 0x59c6c0
+    unsigned GetIntColour(unsigned char i);                                          // 0x59c6c0
+    CRGBA_72f340* Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4); // 0x59c690 sets entry a0 (r, g, b, a), returns it
     // never inlined in the original (its callers call them)
     __declspec(noinline) CRGBA_72f340* Get(CRGBA_72f340* out, unsigned char i);
     __declspec(noinline) CRGBA_72f340* GetRGB(CRGBA_72f340* out, unsigned char i, unsigned char a);
@@ -909,18 +893,18 @@ void CClass_c33938::Func_587770(char page) {
 }
 
 // 0x587900
-CUnk_56061a_2* CUnk_56061a_2::Func_587900(CUnk_56061a_2* p0, CUnk_56061a_2* p1, CUnk_56061a_2* p2, CUnk_56061a_2* p3) {
-    p0->field_0 = field_6c - field_64;
-    p1->field_0 = field_6c + field_64;
-    p2->field_0 = field_68 - field_64;
-    p3->field_0 = field_68 + field_64;
+float* CClass_c33938::Func_587900(float* p0, float* p1, float* p2, float* p3) {
+    *p0 = field_6c - field_64;
+    *p1 = field_6c + field_64;
+    *p2 = field_68 - field_64;
+    *p3 = field_68 + field_64;
     return p2;
 }
 
 // 0x587940
-bool CUnk_56061a::Func_587940() {
-    if (field_85 != field_84) {
-        field_85 = field_84;
+bool CClass_c33938::Func_587940() {
+    if (pad_85[0] != field_84) {
+        pad_85[0] = field_84;
         return true;
     }
     return false;
@@ -1181,7 +1165,7 @@ bool Func_585a70(float x, float y);                  // 0x585a70
 void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
 void Func_59f6f0(int sprite);                        // 0x59f6f0
 void Func_736e40(unsigned char enable);              // 0x736e40
-extern CUnk_56061a gPauseMapZone;                    // 0xc0fed8
+extern CPlaceName gPauseMapZone;                    // 0xc0fed8
 extern unsigned short gMapKey_c005fc;                // 0xc005fc
 extern unsigned short gMapKey_c0063c;                // 0xc0063c
 extern unsigned gMapRevealCount;                     // 0xc2eff4
@@ -1300,7 +1284,7 @@ void CClass_c33938::Func_588dc0() {
     }
 
     if (fullMap) {
-        const char* zone = gPauseMapZone.GetPauseMapZoneName((*(float*)&this->pad_53[29]), (*(float*)&this->pad_53[33]));
+        const char* zone = gPauseMapZone.GetForMap((*(float*)&this->pad_53[29]), (*(float*)&this->pad_53[33]));
         const unsigned char frameX = (unsigned char)(int)floorf(Func_587040(4.0f) + 0.5f);
         const unsigned char frameY = (unsigned char)(int)floorf(Func_587080(4.0f) + 0.5f);
         const CRect border[] = {{0.0f, (float)top, width, 0.0f}, {0.0f, height, width, (float)bottom}, {0.0f, height, (float)left, 0.0f}, {(float)right, height, width, 0.0f}};
@@ -2233,13 +2217,13 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
             if (i == (*(int*)&this->pad_53[1]) && sliderInput) {
                 float r = (float)sliderX;
                 int ya = (int)Func_587080(y2), yb = (int)Func_587080(h);
-                if (Func_590320_m(0, (int)(r - Func_587040(3.0f)), yb, ya))
+                if (Func_590320(0, (int)(r - Func_587040(3.0f)), yb, ya))
                     this->field_1afc = left;
                 else {
                     int yc = (int)Func_587080(y2), yd = (int)Func_587080(h);
                     int xw = (int)Func_587040((float)SW);
                     bool keep = false;
-                    if (Func_590320_m((int)(Func_587040(3.0f) + r), xw, yd, yc)) {
+                    if (Func_590320((int)(Func_587040(3.0f) + r), xw, yd, yc)) {
                         this->field_1afc = right;
                         float mx = (float)(*(int*)&this->pad_b3[5]);
                         if (E[0] == 0x3e)
@@ -2536,15 +2520,14 @@ void CClass_c33938::Func_58f510() {
         ev = 5;
     } else {
         st = gUserTrackState;
-        if (st != 3 && !GetPad_58f510((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0()) {
-            Func_5920a0(0);
-            return;
-        }
+        if (st != 3 && !GetPad_58f510((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
+            goto done; // sic: keeps the original's code layout once 0x590b30 is defined in this unit
         ev = 4;
     }
     this->field_1ae7 = 0;
     g_9409c6 = 1;
     Func_590b30(ev);
+done:
     Func_5920a0(0);
 }
 
@@ -2600,8 +2583,8 @@ bool Func_590290() {
 }
 
 // 0x590320
-bool CUnk_56061a::Func_590320(int a0, int a1, int a2, int a3) {
-    if (field_b8 > a0 && field_b8 < a1 && field_bc > a2 && field_bc < a3) {
+bool CClass_c33938::Func_590320(int x1, int x2, int y1, int y2) {
+    if ((*(int*)&this->pad_b3[5]) > x1 && (*(int*)&this->pad_b3[5]) < x2 && (*(int*)&this->pad_b3[9]) > y1 && (*(int*)&this->pad_b3[9]) < y2) {
         return true;
     }
     return false;
@@ -2786,13 +2769,13 @@ void CClass_c33938::Func_590720() {
 }
 
 // 0x590b30
-void CUnk_56061a::Func_590b30(int a0) {
+void CClass_c33938::Func_590b30(int a0) {
     field_1b14 = a0;
     field_1ae8 = 300;
 }
 
 // 0x590b50
-void CUnk_56061a::Func_590b50() {
+void CClass_c33938::Func_590b50() {
     field_1b14 = 0;
     field_1ae8 = 300;
 }
@@ -5967,6 +5950,16 @@ CRGBA_72f340* CHudColours_c3633c::GetRGB(CRGBA_72f340* out, unsigned char i, uns
     return out;
 }
 
+// 0x59c690
+CRGBA_72f340* CHudColours_c3633c::Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4) {
+    CRGBA_72f340* e = (CRGBA_72f340*)((unsigned char*)this + a0 * 4);
+    e->r = a1;
+    e->g = a2;
+    e->b = a3;
+    e->a = a4;
+    return e;
+}
+
 // The current loading screen over the whole window (5 pixels of overscan). While fading: either a
 // cross-fade from the previous screen or a black rect whose alpha follows the fade.
 // 0x59c870
@@ -6470,7 +6463,6 @@ extern float g_940a1c;            // 0x940a1c
 // 0x89b260 target: ??__Eg_c36450@@YAXXZ
 float g_c36450 = g_940a1c * 10.0; // 0xc36450
 
-class CUnk_586ad0_2_e0x4;
 // 0x89b170 target: ??__Eg_c3630c@@YAXXZ
 // 0x89d830 target: ??__Fg_c3630c@@YAXXZ
 CStatic_756970 g_c3630c[6]; // 0xc3630c
@@ -7825,11 +7817,11 @@ void CClass_c33938::Func_5885a0() {
     PrintString(x, y2, rank);
 }
 
-int Func_777250(int weaponType);                                                                                                 // 0x777250 the weapon type's skill stat
-extern float gStatLevel_c0c0dc[];                                                                                                // 0xc0c0dc per stat
-extern float gStatStep_c0c054[];                                                                                                 // 0xc0c054 per stat
-extern unsigned char gDay_bfd4c3;                                                                                                // 0xbfd4c3 day of the week
-static inline CUnk_61bb76* PlayerIntel_595() { return *(CUnk_61bb76**)(*(char**)(gArr_c100d0 + gPlayerIndex * 0x190) + 0x47c); } // the current player ped's intelligence
+int Func_777250(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
+extern float gStatLevel_c0c0dc[];                                                                                                          // 0xc0c0dc per stat
+extern float gStatStep_c0c054[];                                                                                                           // 0xc0c054 per stat
+extern unsigned char gDay_bfd4c3;                                                                                                          // 0xbfd4c3 day of the week
+static inline CPedIntelligence* PlayerIntel_595() { return *(CPedIntelligence**)(*(char**)(gArr_c100d0 + gPlayerIndex * 0x190) + 0x47c); } // the current player ped's intelligence
 // a stat line: its label and a grey bar of the stat (0-1000 shown as percent)
 static inline void StatBar_595(float x, short y, short barX, short barOff, float value) {
     DrawBarChart_595((float)barX, (float)(barOff + y), (unsigned short)(int)(gField_ca3db0 / 640.0 * 70.0),

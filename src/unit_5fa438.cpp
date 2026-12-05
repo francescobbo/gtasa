@@ -4,7 +4,7 @@
 #include "AESound.h"
 #include "Ped.h"
 #include "AEAudioEntity.h"
-// Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
+// Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 class CUnk_5fa438;
 CUnk_5fa438* GetWeaponInfo(int, int); // 0x7771e0
 class SUnk_c960e8;

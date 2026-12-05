@@ -90,9 +90,10 @@ public:
     virtual void Reset() = 0;
     virtual void AddParticleMat(RwMatrix_fx* m, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local) = 0;
     virtual void AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local) = 0;
-    FxPrimBP_c* m_bp;    // +0x4
-    CFxSystem* m_system; // +0x8
-    char m_enabled;      // +0xc
+    void Func_4b1560(char v); // 0x4b1560 sets m_enabled
+    FxPrimBP_c* m_bp;         // +0x4
+    CFxSystem* m_system;      // +0x8
+    char m_enabled;           // +0xc
 };
 
 class FxEmitterBP_c : public FxPrimBP_c { // vtable 0x8a411c
@@ -145,9 +146,12 @@ struct CFxMemoryPool {
 };
 
 // a sphere with the index of the frustum plane that rejected it last
+struct CFxPlane;
 struct CFxSphere {
     CFxSphere() { m_plane = 0; }    // 0x4b1580 (also inlined)
+    CFxSphere* Func_4b1580();       // 0x4b1580 the out-of-line copy of the ctor (returns this)
     bool IsCollision(CFxSphere* s); // 0x4b15d0 spheres overlap
+    float Func_4b1640(CFxPlane* p); // 0x4b1640 signed distance of m_centre to the plane (only +0..+8 of this are read)
     CVector m_centre;               // +0x0
     float m_radius;                 // +0xc
     int m_plane;                    // +0x10
@@ -160,6 +164,7 @@ struct CFxPlane {
 
 // the camera frustum as a bounding sphere plus 4 side planes
 struct CFxFrustum {
+    CFxFrustum* Func_4b05a0();     // 0x4b05a0 the out-of-line copy of the ctor (the sphere's ctor, returns this)
     int IsCollision(CFxSphere* s); // 0x4b1670
     CFxSphere m_sphere;            // +0x0
     CFxPlane m_planes[4];          // +0x14
@@ -245,10 +250,11 @@ struct CFxRenderValues {
 
 // the multipliers a creator passes for a particle (7 floats; ctor 0x4b2970 sets all 1.0)
 struct CFxPrtMult {
-    CFxPrtMult();                                                                           // 0x4b2970
-    CFxPrtMult(float r, float g, float b, float a, float size, float rotation, float life); // 0x4b2990
-    float m_mult[6];                                                                        // +0x0 r, g, b, a, size, rotation speed
-    float m_life;                                                                           // +0x18
+    CFxPrtMult();                                                                                  // 0x4b2970
+    CFxPrtMult(float r, float g, float b, float a, float size, float rotation, float life);        // 0x4b2990
+    void SetUp_4b29d0(float r, float g, float b, float a, float size, float rotation, float life); // 0x4b29d0 the same values, set later
+    float m_mult[6];                                                                               // +0x0 r, g, b, a, size, rotation speed
+    float m_life;                                                                                  // +0x18
 };
 
 // FX_SYSTEM_DATA: one effect as loaded from the project (0x24 bytes)
@@ -311,6 +317,11 @@ struct CFxSystem : CFxListItem {
     void Func_4b1f40();                                                                                                                                 // 0x4b1f40  (from Ped.cpp)
     void Func_4b1d80(float m);                                                                                                                          // 0x4b1d80 (stores m * 1000 truncated at +0x60)
     void Func_4b1fc0(int a0);                                                                                                                           // 0x4b1fc0  (from Ped.cpp)
+    int Func_4b1ca0(CVector* pos);                                                                                                                      // 0x4b1ca0 sets the matrix position (+0x40..), then RwMatrixUpdate
+    int Func_4b1cd0(CVector* pos);                                                                                                                      // 0x4b1cd0 adds to the matrix position
+    void Func_4b1dc0(CVector* v);                                                                                                                       // 0x4b1dc0 sets m_velocity
+    int Func_4b1fe0(void (*cb)(int, int, int*), int extra);                                                                                             // 0x4b1fe0 calls cb for every particle of this system (in prims whose type is 0), returns the count
+    void Func_4b2360(char on);                                                                                                                          // 0x4b2360 sets flag bit 2 of +0x62
     void Func_4b1a50(char* ped, int bone);                                                                                                              // 0x4b1a50  (from unit_4756df.cpp)
     CFxSystemBP* m_bp;                                                                                                                                  // +0x8
     RwMatrix_fx* m_parent;                                                                                                                              // +0xc

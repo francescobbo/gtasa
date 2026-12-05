@@ -1,6 +1,10 @@
 #include "StaticObjects.h"
 #include "DraftArg.h"
 #include "PathNode.h"
+#include "PhoneBooth.h"
+#include "Garage.h"
+#include "AnimBlendAssoc.h"
+#include "Vector2D.h"
 #include "PickupPos.h"
 #include "VehCtor.h"
 #include "AudioEngine.h"
@@ -21,56 +25,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "Unk_4437ab.h"
-#include "Unk_unit_44a000.h"
 extern char g_9ef5ed; // 0x9ef5ed
-class CUnk_44a000_3_e14x34;
-
-class CUnk_44a000_e34x34 { // placeholder: struct array element, size 0x34
-public:
-    int field_0; // +0x0
-    char pad_4[0x30];
-};
-
-class CUnk_44a000_3_e14x34 { // placeholder: struct array element, size 0x34
-public:
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    int field_8;  // +0x8
-    int field_c;  // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    char pad_18[0x8];
-    int field_20; // +0x20
-    char pad_24[0x10];
-};
-
-class CUnk_44a000 { // placeholder: class unknown (row 0x44a000)
-public:
-    float Func_4508a0();
-    bool Func_4584c0(int a0);
-    void Func_4507d0(float a0, float a1, float a2);
-    void Func_458d10(float a0, float a1, float a2);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    short field_8; // +0x8
-    short field_a; // +0xa
-    short field_c; // +0xc
-    char pad_e[0x2];
-    short field_10; // +0x10
-    short field_12; // +0x12
-    short field_14; // +0x14
-    char pad_16[0x1e];
-    CUnk_44a000_e34x34 field_34[1]; // +0x34
-};
-
-class CUnk_44a000_3 { // placeholder: class unknown (row 0x44a000)
-public:
-    void Func_458420(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
-    void Func_458470(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
-    char pad_0[0x14];
-    CUnk_44a000_3_e14x34 field_14[1]; // +0x14
-};
-
 // Unit 0x44a000-0x458e20 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): garages
 // (0x44a0c0..0x44bb60), then path nodes (0x451250..0x458de0); likely two or more objects, no boundary found between them.
 // 0x44ac20: is byte +0x4d of entry i (216-byte records at 0x9e3ac0) zero?
@@ -92,34 +47,7 @@ extern char g_9e6a6f;            // 0x9e6a6f
 extern int g_9ef5b0;             // 0x9ef5b0
 extern int g_9ef5b4;             // 0x9ef5b4
 extern int g_9ef5b8;             // 0x9ef5b8
-class CUnk_44a000_e1c {          // placeholder: struct array element, size 0x1c (flags at +0x18..+0x1a)
-public:
-    char pad_0[0x8];
-    short field_8;          // +0x8
-    short field_a;          // +0xa
-    short field_c;          // +0xc
-    short field_e;          // +0xe
-    short field_10;         // +0x10
-    short field_12;         // +0x12
-    short field_14;         // +0x14
-    unsigned char field_16; // +0x16
-    char field_17;          // +0x17
-    unsigned char : 4;
-    unsigned char f18_4 : 1;
-    unsigned char f18_5 : 1;
-    unsigned char f18_6 : 1;
-    unsigned char f18_7 : 1;
-    unsigned char f19_0 : 1;
-    unsigned char f19_1 : 1;
-    unsigned char f19_2 : 1;
-    unsigned char f19_3 : 1;
-    unsigned char f19_45 : 2;
-    unsigned char : 2;
-    unsigned char f1a_lo : 4;
-    unsigned char f1a_hi : 4;
-    char pad_1b;
-};
-extern double gD44a_8a24b0; // 0x8a24b0
+extern double gD44a_8a24b0;      // 0x8a24b0
 struct CEntry216 {
     char pad[0x4d];
     unsigned char field4d;
@@ -138,13 +66,6 @@ public:
     bool Func_4508f0(CUnk_4437ab_4* p0);
     int field_0;    // +0x0
     int field_4[1]; // +0x4
-};
-
-class CUnk_4437ab_3 { // placeholder: class unknown (row 0x4437ab)
-public:
-    bool Func_450ce0(CUnk_4437ab_3* p0);
-    char pad_0[0x1a];
-    char field_1a; // +0x1a
 };
 
 class SUnk_9e3b0d { // placeholder: struct array element, size 0xd8
@@ -229,6 +150,7 @@ struct CGarage_44b {
     bool Func_44daf0();                                                       // 0x44daf0
     bool Func_44dd90();                                                       // 0x44dd90
     void Func_44d0a0(int param_2);                                            // 0x44d0a0 (reads the bounds +0x28..+0x34)
+    unsigned int Func_44c480(int param_2);                                    // 0x44c480
     union {
         float f[0x36];
         struct {
@@ -529,7 +451,7 @@ bool IsField4dZero(short i) {
 }
 
 // 0x44ac40
-void CUnk_4437ab::Func_44ac40() {
+void CGarage::Func_44ac40() {
     if (field_4d) {
         if (field_4d != 2) {
             if (field_4d == 5) {
@@ -542,7 +464,7 @@ void CUnk_4437ab::Func_44ac40() {
 }
 
 // 0x44ac60
-void CUnk_4437ab::Func_44ac60() {
+void CGarage::Func_44ac60() {
     if (field_4d != 1) {
         if (field_4d == 3) {
             field_4d = 2;
@@ -2608,6 +2530,7 @@ struct COnscreenTimerEntry_450 {
 };
 typedef char COnscreenTimerEntry_450_size_check[sizeof(COnscreenTimerEntry_450) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 struct COnscreenCounterEntry_450 {
+    void Func_450200(unsigned int param_2);   // 0x450200 the entry's text: the variable, or "value / max" for type 2
     unsigned m_nVarId;                        // +0x0
     unsigned m_nMaxVarValue;                  // +0x4
     char m_szDescriptionTextKey[10];          // +0x8
@@ -2802,7 +2725,7 @@ void COnscreenCmds_450::Func_4507a0(int var, char value) {
 }
 
 // 0x4507d0
-void CUnk_44a000::Func_4507d0(float a0, float a1, float a2) {
+void CPathNode::Func_4507d0(float a0, float a1, float a2) {
     field_8 = (int)(a0 * 8.0);
     field_a = (int)(a1 * 8.0);
     field_c = (int)(8.0 * a2);
@@ -2821,7 +2744,7 @@ void CUnk_4437ab::Func_450860(int a0) { field_0 = a0; }
 float Func_450870(float a0, float a1) { return (float)(a0 / sqrt(a1)); }
 
 // 0x4508a0
-float CUnk_44a000::Func_4508a0() { return (float)(field_4 * field_4 + field_0 * field_0); }
+float CVector2D::Func_4508a0() { return (float)(y * y + x * x); }
 
 // 0x4508f0
 bool CUnk_4437ab_4::Func_4508f0(CUnk_4437ab_4* p0) {
@@ -2889,23 +2812,24 @@ void CPathFind::Func_450aa0(char* node) {
 void Func_450b90() {}
 
 // 0x450ba0
-void CUnk_4437ab::Func_450ba0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
+void CPathFind::Func_450ba0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
 
 // 0x450bb0
-void CUnk_4437ab::Func_450bb0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11) {}
+void CPathFind::Func_450bb0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11) {}
 
 // 0x450bc0
-void CUnk_4437ab::Func_450bc0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13) {}
+void CPathFind::Func_450bc0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13) {}
 
 // 0x450bd0
-void CUnk_4437ab::Func_450bd0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
+void CPathFind::Func_450bd0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
 
 // 0x450cb0
-void CUnk_4437ab::Func_450cb0() { field_3568 = field_3568 >= 54 ? 54 : field_3568; }
+void CPathFind::Func_450cb0() { m_nNumNodeSwitches = m_nNumNodeSwitches >= 54 ? 54 : m_nNumNodeSwitches; }
 
+// ecx unused: a static test on the node's behaviour type
 // 0x450ce0
-bool CUnk_4437ab_3::Func_450ce0(CUnk_4437ab_3* p0) {
-    if ((unsigned char)p0->field_1a >> 4 != 1 && (unsigned char)p0->field_1a >> 4 != 2) {
+bool CPathFind::Func_450ce0(CPathNode* p0) {
+    if (p0->f1a_hi != 1 && p0->f1a_hi != 2) {
         return true;
     }
     return false;
@@ -2913,12 +2837,12 @@ bool CUnk_4437ab_3::Func_450ce0(CUnk_4437ab_3* p0) {
 
 // every loaded area's vehicle nodes (+0x804, count +0x10c4): node flag bit 2 (+0x19) cleared
 // 0x450d00
-void CUnk_4437ab::Func_450d00() {
+void CPathFind::Func_450d00() {
     for (int a = 0; a < 64; a++) {
-        char* nodes = *(char**)((char*)this + 0x804 + a * 4);
+        char* nodes = m_pPathNodes[a];
         if (!nodes)
             continue;
-        int n = *(int*)((char*)this + 0x10c4 + a * 4);
+        int n = m_anNumVehicleNodes[a];
         for (int j = 0; j < n; j++)
             nodes[j * 0x1c + 0x19] &= 0xfb;
     }
@@ -2958,13 +2882,13 @@ bool CPathFind::LinkFlag1_4510d0(unsigned a, unsigned b) {
 }
 
 // 0x451250
-float CUnk_4437ab::Func_451250(int a0) { return a0 * 750.0 - 3000.0; }
+float CPathFind::ColumnMin(int a0) { return a0 * 750.0 - 3000.0; }
 
 // 0x451270
-float CUnk_4437ab::Func_451270(int a0) { return a0 * 750.0 - 3000.0; }
+float CPathFind::RowMin(int a0) { return a0 * 750.0 - 3000.0; }
 
 // 0x451290
-void CUnk_4437ab::Func_451290(int xi, int yi, float* x, float* y) {
+void CPathFind::Func_451290(int xi, int yi, float* x, float* y) {
     *x = (float)(xi * 750.0 - 3000.0);
     *y = (float)(yi * 750.0 - 3000.0);
 }
@@ -3029,15 +2953,17 @@ void __stdcall MarkRegionsForCoors_4514f0(float x, float y, float, float r) { //
 }
 
 // 0x451650
-void CUnk_4437ab::Func_451650(CUnk_4437ab* p0) {
-    g_9ef5b0 = p0->field_0;
-    g_9ef5b4 = p0->field_4;
-    g_9ef5b8 = p0->field_8;
+void CPathFind::Func_451650(float* p0) {
+    // the original copies the three words as integers
+    const int* bits = (const int*)p0;
+    g_9ef5b0 = bits[0];
+    g_9ef5b4 = bits[1];
+    g_9ef5b8 = bits[2];
     g_9e6a6f = 1;
 }
 
 // 0x451680
-void CUnk_4437ab::Func_451680() { field_3c6c = 0; }
+void CPathFind::Func_451680() { m_loadAreaRequestPending = 0; }
 
 extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
 void RequestModel_451(int id, int flags);    // 0x408b00
@@ -3154,7 +3080,7 @@ void CPathFind::LoadSceneForPathNodes(float x, float y, float) {
 }
 
 // 0x4519e0
-void CUnk_4437ab::Func_4519e0(int a0, int a1) {
+void CPathFind::Func_4519e0(int a0, int a1) {
     g_9e64f8[g_9e6518] = a0;
     *(int*)&gS_9ef5bc[g_9e6518] = a1;
     g_9e6518 = g_9e6518 + 1;
@@ -3200,9 +3126,9 @@ void RemoveModel(int id); // 0x408cd0
 void RemovePathDataModel(int area) { RemoveModel(area + 0x63a7); }
 
 // 0x451fa0
-void CUnk_4437ab::Func_451fa0() {
-    field_3c6c = 0;
-    field_3568 = 0;
+void CPathFind::Func_451fa0() {
+    m_loadAreaRequestPending = 0;
+    m_nNumNodeSwitches = 0;
 }
 
 // 0x451fb0
@@ -3326,7 +3252,7 @@ bool CPathFind::GeneratePedCreationCoors(float px, float py, float minR, float m
                 } else if (!(minOff < d) || !(maxOff > d) || !(rand() & 1))
                     continue;
                 *nodeA = *(int*)(node + 0x12);
-                *nodeB = (*(int*)&other->pad_e[4]);
+                *nodeB = *(int*)&other->field_12;
                 *out = p;
                 bool found;
                 float gz = GroundZ(p.x, p.y, (float)(p.z + 2.0), &found, 0);
@@ -4088,7 +4014,7 @@ void CPathFind::SwitchNodesInBox(float x0, float x1, float y0, float y1, float z
                 float y = (float)(nd->field_a * 0.125);
                 if (y0 <= y && y <= y1) {
                     float z = (float)(nd->field_c * 0.125);
-                    if (z0 <= z && ((CPathNode*)((char*)nd))->GetPos().z <= z1 && Func_450ce0(((char*)nd))) {
+                    if (z0 <= z && ((CPathNode*)((char*)nd))->GetPos().z <= z1 && Func_450ce0(nd)) {
                         bool same;
                         if ((char)c)
                             same = !(((((char*)nd)[0x18] >> 5) ^ ((char*)nd)[0x19]) & 1);
@@ -4199,7 +4125,7 @@ void CPathFind::SwitchRoadsInArea(float x0, float x1, float y0, float y1, float 
 }
 
 // 0x456ce0
-void CUnk_4437ab::Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7) { Func_456a60(a0, a1, a2, a3, a4, a5, a6, 0, a7); }
+void CPathFind::Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7) { SwitchRoadsInArea(a0, a1, a2, a3, a4, a5, a6, 0, a7); }
 
 // 0x456da0
 void UnlinkPathRecord(char* node) {
@@ -4211,54 +4137,54 @@ void UnlinkPathRecord(char* node) {
 }
 
 // 0x458120
-unsigned short CUnk_4437ab::Func_458120(unsigned short a0) {
-    field_2e |= a0;
+unsigned short CAnimBlendAssociation::Func_458120(unsigned short a0) {
+    flags |= a0;
     return a0;
 }
 
 // 0x458130
-void CUnk_4437ab::Func_458130(unsigned short flags) { field_2e &= ~flags; }
+void CAnimBlendAssociation::Func_458130(unsigned short a0) { flags &= ~a0; }
 
 // 0x458140
-float CUnk_4437ab::Func_458140() { return field_18; }
+float CAnimBlendAssociation::Func_458140() { return blendAmount; }
 
 // 0x458150
-void CUnk_4437ab::Func_458150(float a0) { field_1c = a0; }
+void CAnimBlendAssociation::Func_458150(float a0) { blendDelta = a0; }
 
 // 0x458420
-void CUnk_44a000_3::Func_458420(int a0, int a1, int a2, int a3, int a4, int a5, int a6) {
+void CPhoneBoothList::Func_458420(int a0, int a1, int a2, int a3, int a4, int a5, int a6) {
     if (a1) {
-        field_14[a0].field_0 = a1;
-        field_14[a0].field_4 = a2;
-        field_14[a0].field_8 = a3;
-        field_14[a0].field_c = a4;
-        field_14[a0].field_10 = a5;
-        field_14[a0].field_14 = a6;
-        field_14[a0].field_20 = 5;
+        booths[a0].field_c = a1;
+        booths[a0].field_10 = a2;
+        booths[a0].field_14 = a3;
+        booths[a0].field_18 = a4;
+        booths[a0].field_1c = a5;
+        booths[a0].field_20 = a6;
+        booths[a0].state = 5;
     } else {
-        field_14[a0].field_20 = 3;
+        booths[a0].state = 3;
     }
 }
 
 // 0x458470
-void CUnk_44a000_3::Func_458470(int a0, int a1, int a2, int a3, int a4, int a5, int a6) {
+void CPhoneBoothList::Func_458470(int a0, int a1, int a2, int a3, int a4, int a5, int a6) {
     if (a1) {
-        field_14[a0].field_0 = a1;
-        field_14[a0].field_4 = a2;
-        field_14[a0].field_8 = a3;
-        field_14[a0].field_c = a4;
-        field_14[a0].field_10 = a5;
-        field_14[a0].field_14 = a6;
-        field_14[a0].field_20 = 4;
+        booths[a0].field_c = a1;
+        booths[a0].field_10 = a2;
+        booths[a0].field_14 = a3;
+        booths[a0].field_18 = a4;
+        booths[a0].field_1c = a5;
+        booths[a0].field_20 = a6;
+        booths[a0].state = 4;
     } else {
-        field_14[a0].field_20 = 3;
+        booths[a0].state = 3;
     }
 }
 
 // 0x4584c0
-bool CUnk_44a000::Func_4584c0(int a0) {
+bool CPhoneBoothList::Func_4584c0(int a0) {
     if (!g_9ef5ed) {
-        if (field_34[a0].field_0 != 6 && field_34[a0].field_0 != 7 && field_34[a0].field_0 != 8) {
+        if (booths[a0].state != 6 && booths[a0].state != 7 && booths[a0].state != 8) {
             return false;
         }
         return true;
@@ -4267,7 +4193,7 @@ bool CUnk_44a000::Func_4584c0(int a0) {
 }
 
 // 0x458500
-char CUnk_4437ab::Func_458500(int a0) { return g_9ef5f0 == a0 * 52 + (intptr_t)this + 8; }
+char CPhoneBoothList::Func_458500(int a0) { return g_9ef5f0 == a0 * 52 + (intptr_t)this + 8; }
 
 // 0x458cc0
 char CUnk_4437ab_2::Func_458cc0(int a0) { return (field_18 & a0) != 0; }
@@ -4283,12 +4209,14 @@ int Func_458cd0(int a0) {
 // 0x458cf0
 void CUnk_4437ab_2::Func_458cf0(unsigned char a0) { field_40_b23 = a0; }
 
-// a pickup's position (shorts at +0x10, 1/8 units)
+// a pickup's position (shorts at +0x10, 1/8 units). PickupPos.h declares no fields, so the
+// offsets are raw, as in CPickupPos::GetPosn below.
 // 0x458d10
-void CUnk_44a000::Func_458d10(float a0, float a1, float a2) {
-    field_10 = (int)(a0 * 8.0);
-    field_12 = (int)(a1 * 8.0);
-    field_14 = (int)(8.0 * a2);
+void CPickupPos::Func_458d10(float a0, float a1, float a2) {
+    short* p = (short*)((char*)this + 0x10);
+    p[0] = (int)(a0 * 8.0);
+    p[1] = (int)(a1 * 8.0);
+    p[2] = (int)(8.0 * a2);
 }
 
 // 0x458d50
@@ -4301,13 +4229,13 @@ CVector* CPickupPos::GetPosn(CVector* out) {
 }
 
 // 0x458da0
-float CUnk_4437ab_2::Func_458da0() { return field_10 * 0.125; }
+float CPickupPos::Func_458da0() { return *(short*)((char*)this + 0x10) * 0.125; } // raw offset: PickupPos.h has no fields yet (as GetPosn)
 
 // 0x458dc0
-float CUnk_4437ab_2::Func_458dc0() { return field_12 * 0.125; }
+float CPickupPos::Func_458dc0() { return *(short*)((char*)this + 0x12) * 0.125; } // raw offset: PickupPos.h has no fields yet (as GetPosn)
 
 // 0x458de0
-float CUnk_4437ab_2::Func_458de0() { return field_14 * 0.125; }
+float CPickupPos::Func_458de0() { return *(short*)((char*)this + 0x14) * 0.125; } // raw offset: PickupPos.h has no fields yet (as GetPosn)
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -5256,7 +5184,7 @@ struct CVector2D_44a_mag {
 };
 
 // 0x44c480
-unsigned int CUnk_unit_44a000::Func_44c480(int param_2) {
+unsigned int CGarage_44b::Func_44c480(int param_2) {
     short* psVar1;
     char cVar2;
     int iVar3;
@@ -5333,7 +5261,7 @@ void CGarage_44b::Func_44d0a0(int param_2) {
     cVar3 = ((CGarage_44b*)this)->Func_44c1b0((char*)(intptr_t)uVar4);
     if (cVar3 == '\0') {
         uVar4 = FuncD44a_560ee0(0xffffffff);
-        cVar3 = (char)((CUnk_unit_44a000*)this)->Func_44c480((int)uVar4);
+        cVar3 = (char)this->Func_44c480((int)uVar4);
         if (cVar3 == '\0') {
             iVar1 = *(int*)(param_2 + 0x14);
             puVar6 = (unsigned int*)(iVar1 + 0x30);
@@ -5443,7 +5371,7 @@ void Func_44d740(unsigned int param_1) {
 }
 
 // 0x450200
-void CUnk_unit_44a000::Func_450200(unsigned int param_2) {
+void COnscreenCounterEntry_450::Func_450200(unsigned int param_2) {
     int* param_1 = (int*)this;
     int val = *(int*)(gD44a_ac12d0 + *param_1);
     unsigned int uVar1 = (val < 0) ? 0u : (unsigned int)val;
@@ -5559,7 +5487,7 @@ void __stdcall Func_451a10(int param_1) {
 }
 
 // 0x451c30
-void CUnk_unit_44a000::Func_451c30(int param_2) {
+void CPathFind::Func_451c30(int param_2) {
     int param_1 = (intptr_t)this;
     unsigned int* puVar11 = (unsigned int*)(param_1 + 0x904);
     int local_14 = 0;
@@ -5659,7 +5587,7 @@ void CUnk_unit_44a000::Func_451c30(int param_2) {
 }
 
 // 0x4520f0
-void CUnk_unit_44a000::Func_4520f0(char param_2) {
+void CPathFind::Func_4520f0(char param_2) {
     int local_10 = 0x40;
     int param_1 = (intptr_t)this;
     int iVar9 = 0x40;
@@ -5758,7 +5686,7 @@ void CUnk_unit_44a000::Func_4520f0(char param_2) {
 }
 
 // 0x4527c0
-unsigned int CUnk_unit_44a000::Func_4527c0(float param_2, float param_3, float* param_4, unsigned int param_5, unsigned int param_6, float* param_7) {
+unsigned int CPathFind::Func_4527c0(float param_2, float param_3, float* param_4, unsigned int param_5, unsigned int param_6, float* param_7) {
     int param_1 = (intptr_t)this;
     (void)param_5;
     (void)param_6;
@@ -5832,7 +5760,7 @@ unsigned int CUnk_unit_44a000::Func_4527c0(float param_2, float param_3, float* 
 }
 
 // 0x4533f0
-unsigned int* CUnk_unit_44a000::Func_4533f0(unsigned int* param_2, float param_3, float param_4, float param_5, unsigned int param_6, float param_7, unsigned int param_8, unsigned int param_9, int param_10, unsigned int param_11, unsigned int param_12, unsigned int* param_13) {
+unsigned int* CPathFind::Func_4533f0(unsigned int* param_2, float param_3, float param_4, float param_5, unsigned int param_6, float param_7, unsigned int param_8, unsigned int param_9, int param_10, unsigned int param_11, unsigned int param_12, unsigned int* param_13) {
     int param_1 = (intptr_t)this;
     unsigned int* puVar2 = (unsigned int*)(param_1 + 0x10c4);
     int local_c = 0x48;
@@ -5883,7 +5811,7 @@ unsigned int* CUnk_unit_44a000::Func_4533f0(unsigned int* param_2, float param_3
 }
 
 // 0x453650
-int CUnk_unit_44a000::Func_453650(float* param_2, float param_3, char param_4, int param_5, int param_6, char param_7, unsigned int param_8, char param_9, unsigned int param_10, int) {
+int CPathFind::Func_453650(float* param_2, float param_3, char param_4, int param_5, int param_6, char param_7, unsigned int param_8, char param_9, unsigned int param_10, int) {
     int param_1 = (intptr_t)this;
     (void)param_8;
     float fVar5 = param_3;
@@ -5935,7 +5863,7 @@ int CUnk_unit_44a000::Func_453650(float* param_2, float param_3, char param_4, i
 }
 
 // 0x453a60
-void CUnk_unit_44a000::Func_453a60(float param_2, float param_3, float param_4, char param_5, unsigned int* param_6, unsigned int* param_7, float* param_8, float param_9, float param_10, char param_11, unsigned int param_12, unsigned char param_13) {
+void CPathFind::Func_453a60(float param_2, float param_3, float param_4, char param_5, unsigned int* param_6, unsigned int* param_7, float* param_8, float param_9, float param_10, char param_11, unsigned int param_12, unsigned char param_13) {
     int param_1 = (intptr_t)this;
     (void)param_12;
     float local_20 = 1e+04f;
@@ -6025,23 +5953,20 @@ void CUnk_unit_44a000::Func_453a60(float param_2, float param_3, float param_4, 
 }
 
 // 0x454080
-unsigned int CUnk_unit_44a000::Func_454080(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
-    int param_1 = (intptr_t)this;
-    // the three float arguments are read as floats; the result is written over the first one (the out pointer)
-    CVector pos = {*(float*)&param_2, *(float*)&param_3, *(float*)&param_4};
-    ((CPathFind*)this)->FindNodeClosestToCoors((unsigned int*)&param_2, pos, 0, gD44a_8a23c0, false, false, false, false, false);
-    if ((unsigned short)param_2 != 0xffff) {
-        int iVar2 = *(int*)(param_1 + 0x804 + (param_2 & 0xffff) * 4);
-        unsigned char* pbVar1 = (unsigned char*)(iVar2 + 0x19 + (param_2 >> 16) * 0x1c);
+unsigned int CPathFind::Func_454080(unsigned int x, unsigned int y, unsigned int z) {
+    // the three arguments are float bits; the result is written over the first one (the out pointer)
+    CVector pos = {*(float*)&x, *(float*)&y, *(float*)&z};
+    unsigned int node;
+    FindNodeClosestToCoors(&node, pos, 0, gD44a_8a23c0, false, false, false, false, false);
+    if ((unsigned short)node != 0xffff) {
+        int iVar2 = (intptr_t)m_pPathNodes[(unsigned short)node];
+        unsigned char* pbVar1 = (unsigned char*)(iVar2 + 0x19 + (node >> 16) * 0x1c);
         *pbVar1 = *pbVar1 | 4;
-        param_2 = (uintptr_t)pbVar1;
+        node = (uintptr_t)pbVar1;
     }
-    return param_2;
+    return node;
 }
 
-struct CPathNode_44a {
-    CVector GetPos(); // 0x421b80 (this = the node; the position by hidden pointer)
-};
 struct CVector2D_44a {
     float x, y;
     void Normalise(); // 0x451f20
@@ -6050,20 +5975,20 @@ struct CVector2D_44a {
 // 0x454110
 // The point beside a path node on the carriageway edge: the node's position moved sideways (width byte +0x16,
 // 0.0625 m per unit plus 2.7) along the normal of the link to its first neighbour; *flag tells whether the node exists.
-float* CUnk_unit_44a000::Func_454110(float* param_2, unsigned int param_3, unsigned char* param_4) {
-    int pf = (intptr_t)this;
-    unsigned area = param_3 & 0xffff;
-    if ((unsigned short)param_3 == 0xffff || *(int*)(pf + 0x804 + area * 4) == 0) {
-        if (param_4 != 0)
-            *param_4 = 0;
-        param_2[0] = 0.0f;
-        param_2[1] = 0.0f;
-        param_2[2] = 0.0f;
-        return param_2;
+CVector* CPathFind::NodeCoors_454110(CVector* out, int address, bool* ok) {
+    int pf = (intptr_t)this; // raw arrays (m_pPathNodes +0x804, m_pNodeLinks +0xa44): the member form compiles worse (14.3% vs 15.0%)
+    unsigned area = address & 0xffff;
+    if ((unsigned short)address == 0xffff || *(int*)(pf + 0x804 + area * 4) == 0) {
+        if (ok != 0)
+            *ok = false;
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
+        return out;
     }
-    if (param_4 != 0)
-        *param_4 = 1;
-    unsigned idx = param_3 >> 16;
+    if (ok != 0)
+        *ok = true;
+    unsigned idx = (unsigned)address >> 16;
     char* node = (char*)(intptr_t)*(int*)(pf + 0x804 + area * 4) + idx * 0x1c;
     unsigned char width = *(unsigned char*)(node + 0x16);
     if (width != 0 && (*(unsigned char*)(node + 0x18) & 0xf) != 0) {
@@ -6072,8 +5997,8 @@ float* CUnk_unit_44a000::Func_454110(float* param_2, unsigned int param_3, unsig
         if (*(int*)(pf + 0x804 + (link & 0xffff) * 4) != 0) {
             char* node2 = (char*)(intptr_t)*(int*)(pf + 0x804 + (link & 0xffff) * 4) + (link >> 16) * 0x1c;
             CVector2D_44a d;
-            d.x = ((CPathNode_44a*)node2)->GetPos().x - ((CPathNode_44a*)node)->GetPos().x;
-            d.y = ((CPathNode_44a*)node2)->GetPos().y - ((CPathNode_44a*)node)->GetPos().y;
+            d.x = ((CPathNode*)node2)->GetPos().x - ((CPathNode*)node)->GetPos().x;
+            d.y = ((CPathNode*)node2)->GetPos().y - ((CPathNode*)node)->GetPos().y;
             d.Normalise();
             if (d.x < 0.0f) {
                 d.x = -d.x;
@@ -6084,21 +6009,21 @@ float* CUnk_unit_44a000::Func_454110(float* param_2, unsigned int param_3, unsig
             ox = ox * scale;
             float oy = d.x * scale;
             float oz = (float)(scale * gD44a_8a1dd8);
-            CVector p = ((CPathNode_44a*)node)->GetPos();
-            param_2[0] = p.x + ox;
-            param_2[1] = p.y + oy;
-            param_2[2] = p.z + oz;
-            return param_2;
+            CVector p = ((CPathNode*)node)->GetPos();
+            out->x = p.x + ox;
+            out->y = p.y + oy;
+            out->z = p.z + oz;
+            return out;
         }
     }
-    *(CVector*)param_2 = ((CPathNode_44a*)node)->GetPos();
-    return param_2;
+    *out = ((CPathNode*)node)->GetPos();
+    return out;
 }
 
 // 0x4542d0
 // The same for the link from node param_3 to node param_4: *param_5 gets the link's heading in degrees; the point is
 // beside the first node (just its position when that has no width).
-float* CUnk_unit_44a000::Func_4542d0(float* param_2, unsigned int param_3, unsigned int param_4, float* param_5, unsigned char* param_6) {
+float* CPathFind::Func_4542d0(float* param_2, unsigned int param_3, unsigned int param_4, float* param_5, unsigned char* param_6) {
     int pf = (intptr_t)this;
     if ((unsigned short)param_3 == 0xffff || (unsigned short)param_4 == 0xffff ||
         *(int*)(pf + 0x804 + (param_3 & 0xffff) * 4) == 0 || *(int*)(pf + 0x804 + (param_4 & 0xffff) * 4) == 0) {
@@ -6113,25 +6038,25 @@ float* CUnk_unit_44a000::Func_4542d0(float* param_2, unsigned int param_3, unsig
         *param_6 = 1;
     char* node1 = (char*)(intptr_t)*(int*)(pf + 0x804 + (param_3 & 0xffff) * 4) + (param_3 >> 16) * 0x1c;
     char* node2 = (char*)(intptr_t)*(int*)(pf + 0x804 + (param_4 & 0xffff) * 4) + (param_4 >> 16) * 0x1c;
-    float dx = -(((CPathNode_44a*)node2)->GetPos().x - ((CPathNode_44a*)node1)->GetPos().x);
-    float dy = ((CPathNode_44a*)node2)->GetPos().y - ((CPathNode_44a*)node1)->GetPos().y;
+    float dx = -(((CPathNode*)node2)->GetPos().x - ((CPathNode*)node1)->GetPos().x);
+    float dy = ((CPathNode*)node2)->GetPos().y - ((CPathNode*)node1)->GetPos().y;
     float ang = (float)atan2(dx, dy);
     *param_5 = (float)(ang * gD44a_8a2b68 / gD44a_8a1fa8);
     unsigned char width = *(unsigned char*)(node1 + 0x16);
     if (width == 0) {
-        *(CVector*)param_2 = ((CPathNode_44a*)node1)->GetPos();
+        *(CVector*)param_2 = ((CPathNode*)node1)->GetPos();
         return param_2;
     }
     CVector n; // sic: the original normalises with an uninitialised z
-    n.x = ((CPathNode_44a*)node2)->GetPos().x - ((CPathNode_44a*)node1)->GetPos().x;
-    n.y = ((CPathNode_44a*)node2)->GetPos().y - ((CPathNode_44a*)node1)->GetPos().y;
+    n.x = ((CPathNode*)node2)->GetPos().x - ((CPathNode*)node1)->GetPos().x;
+    n.y = ((CPathNode*)node2)->GetPos().y - ((CPathNode*)node1)->GetPos().y;
     n.Normalise();
     float nx = -n.x;
     float scale = (float)(width * gD44a_8a32d0 + gD44a_8a32c8);
     float ox = scale * n.y;
     float oy = nx * scale;
     float oz = (float)(scale * gD44a_8a1dd8);
-    CVector p = ((CPathNode_44a*)node1)->GetPos();
+    CVector p = ((CPathNode*)node1)->GetPos();
     param_2[0] = ox + p.x;
     param_2[1] = p.y + oy;
     param_2[2] = p.z + oz;
@@ -6206,7 +6131,7 @@ void Func_454b80(unsigned int param_1, char param_2, unsigned short param_3, uns
 }
 
 // 0x454fc0
-void CUnk_unit_44a000::Func_454fc0(unsigned short* param_2, unsigned int param_3, unsigned int param_4) {
+void CPathFind::Func_454fc0(unsigned short* param_2, unsigned int param_3, unsigned int param_4) {
     int param_1 = (intptr_t)this;
     *param_2 = 0xffff;
     unsigned int uVar2 = param_3 & 0xffff;
@@ -6242,7 +6167,7 @@ int __fastcall Func_455d20(CPathFind* self, int, float ax, float ay, float az, i
 }
 
 // 0x455ff0
-void CUnk_unit_44a000::Func_455ff0(unsigned short* param_2) {
+void CPathFind::Func_455ff0(unsigned short* param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != 0) {
         *param_2 = 0xffff;
@@ -6262,27 +6187,27 @@ void CUnk_unit_44a000::Func_455ff0(unsigned short* param_2) {
             do {
                 float fVar1 = ((float*)gD44a_9e67e0)[iVar8];
                 float fVar2 = ((float*)gD44a_9e66e0)[iVar8];
-                CUnk_44a000_e1c* ent = (CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9);
+                CPathNode* ent = (CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9);
                 ent->field_8 = (unsigned short)(int)(((float*)gD44a_9e68e0)[iVar8] * gD44a_8a24b0);
                 ent->field_a = (unsigned short)(int)(fVar1 * gD44a_8a24b0);
                 ent->field_c = (unsigned short)(int)(fVar2 * gD44a_8a24b0);
                 int iVar2 = gD44a_9e69e0;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_14 = (short)iVar8;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_12 = (short)iVar2 + 0x40;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_16 = 0;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_17 = cVar7;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_4 = 0;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_5 = 1;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_0 = 1;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_6 = 0;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_7 = 0;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_1 = 0;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_2 = gD44a_9e66a0[iVar8];
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_3 = 1;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_45 = 0;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f1a_lo = 0xf;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f1a_hi = 0;
-                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_e = 0x7ffe;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_14 = (short)iVar8;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_12 = (short)iVar2 + 0x40;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_16 = 0;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_17 = cVar7;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_4 = 0;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_5 = 1;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_0 = 1;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_6 = 0;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_7 = 0;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_1 = 0;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_2 = gD44a_9e66a0[iVar8];
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_3 = 1;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_45 = 0;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f1a_lo = 0xf;
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f1a_hi = 0;
+                *(short*)((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->pad_e = 0x7ffe; // +0xe m_totalDistFromOrigin
                 iVar8 = iVar8 + 1;
                 iVar9 = iVar9 + 0x1c;
             } while (iVar8 < gD44a_9e651c);
@@ -6779,7 +6704,7 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
 }
 
 // 0x4582f0
-bool CUnk_unit_44a000::Func_4582f0(float param_2, float param_3, float) {
+bool CPhoneBoothList::Func_4582f0(float param_2, float param_3, float) {
     int* param_1 = (int*)this;
     int iVar3 = 0;
     if (0 < *param_1) {
@@ -6800,7 +6725,7 @@ struct Row13_458340 {
 }; // 0x34-byte record swapped by Func_458340
 
 // 0x458340
-int CUnk_unit_44a000::Func_458340(float param_2, float param_3) {
+int CPhoneBoothList::Func_458340(float param_2, float param_3) {
     int* param_1 = (int*)this;
     float local_c = gD44a_8a24c8;
     int iVar2 = param_1[1];
@@ -6829,7 +6754,7 @@ int CUnk_unit_44a000::Func_458340(float param_2, float param_3) {
 }
 
 // 0x458620
-int CUnk_unit_44a000::Func_458620(const float* pos) {
+int CPhoneBoothList::Func_458620(const float* pos) {
     int* param_1 = (int*)this;
     int iVar1 = *param_1;
     float local_8 = gD44a_8a24f0;
@@ -6857,7 +6782,7 @@ int CUnk_unit_44a000::Func_458620(const float* pos) {
 }
 
 // 0x4586d0
-void CUnk_unit_44a000::Func_4586d0() {
+void CPhoneBoothList::Func_4586d0() {
     int iVar8 = (int)FuncD44a_560ee0(0xffffffff);
     CPlayerInfo* curPlayer = (CPlayerInfo*)gPlayers[gPlayerIndex_44c9];
     if ((gD44a_9ef5ed != '\0') && (gD44a_9ef5f4 < gD44a_c0fd74)) {
@@ -6896,7 +6821,7 @@ void CUnk_unit_44a000::Func_4586d0() {
         fVar1 = pos[1];
     }
     int local_1c = 0;
-    if (0 < this->field_4) {
+    if (0 < this->firstFree) {
         int* piVar12 = (int*)((intptr_t)this + 0x30);
         do {
             if ((char)piVar12[2] == '\0') {
@@ -7025,6 +6950,6 @@ void CUnk_unit_44a000::Func_4586d0() {
             }
             local_1c = local_1c + 1;
             piVar12 = piVar12 + 0xd;
-        } while (local_1c < this->field_4);
+        } while (local_1c < this->firstFree);
     }
 }

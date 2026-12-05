@@ -64,6 +64,8 @@ struct CEventHandler_4cd {
     int GetCurrentEventType();                                                    // 0x4c1d10
     void HandleEvents();                                                          // 0x4cdf00
     void HandleEvent(CEvent* e, CTask* task);                                     // 0x4cd450
+    void Func_4c1b80(CTask* t);                                                   // 0x4c1b80 sets field_30 (no caller)
+    void Func_4c1ba0(CTask* a, CTask* b, CTask* c);                               // 0x4c1ba0 sets field_20, field_24, field_28 (no caller)
     void Flush_4cd360();                                                          // 0x4cd360 response tasks and history deleted
     void Response_4c8db0(CEvent* e, char* other);                                 // 0x4c8db0 e's response task (+0xe) towards the ped other
     void StartResponse(CEvent* e);                                                // 0x4c5910

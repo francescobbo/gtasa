@@ -88,8 +88,8 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
     if (!(field_c & 1) && (field_c & 2) && (ped->field_46c & 1)) {
         ped->m_flags &= ~1u;
         field_c &= ~2;
-        CUnk_4d8050* a = Func_4de870(ped->m_rwObject, 0, 0x27, 8.0f);
-        a->field_2e &= 0xfff7;
+        CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, 0, 0x27, 8.0f);
+        a->flags &= 0xfff7;
         lean = true;
     } else if ((ped->m_flags & 1) && !(field_c & 2) && (ped->field_46c & 1) && !ped->field_568 &&
                ((CPed*)FindPlayerPed(0))->field_71c != (intptr_t)ped &&

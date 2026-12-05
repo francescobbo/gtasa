@@ -43,7 +43,7 @@ CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
 bool CTaskSimpleCarAlign::MakeAbortable(void* p0, int a1, void* p2) {
     if (a1 == 2) {
         if (field_c) {
-            field_c->field_1c = -1000.0f;
+            field_c->blendDelta = -1000.0f;
         }
         return true;
     }

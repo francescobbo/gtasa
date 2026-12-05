@@ -1,7 +1,7 @@
 #pragma once
 #include "Garage.h"
-// A garage as saved (0x50 bytes; save block "GARAGES", 0x5eec90 / 0x5eee30). Name unknown.
-class CUnk_5eeb40 {
+// A garage as saved (0x50 bytes; save block "GARAGES", 0x5eec90 / 0x5eee30). Name and layout: gta-reversed CSaveGarage (Garage.h, size 0x50).
+class CSaveGarage {
 public:
     void Func_5eeb40(CGarage* g); // 0x5eeb40 from the garage
     void Func_5eebe0(CGarage* g); // 0x5eebe0 into the garage
@@ -15,4 +15,4 @@ public:
     unsigned char field_4c; // +0x4c garage +0x4f
     char pad_4d[3];
 };
-typedef char CUnk_5eeb40_size_check[sizeof(CUnk_5eeb40) == 0x50 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CSaveGarage_size_check[sizeof(CSaveGarage) == 0x50 || sizeof(void*) != 4 ? 1 : -1];

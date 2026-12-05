@@ -34,15 +34,10 @@
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
 extern CModelInfo* gModelInfos_4b3[20000]; // 0xb12818
 int Func_4b36b0();                         // 0x4b36b0
-struct CTaskMgr_4b3 {                      // intelligence + 0x4
-    CTask* GetActiveTask();                // 0x6ad8d0
-    CTask* FindActiveTaskByType(int t);    // 0x6ad8f0
-    CTask* Func_6adb90();                  // 0x6adb90
-};
-struct CIntel_4b3 { // ped + 0x47c
+struct CIntel_4b3 {                        // ped + 0x47c
     char pad_0[4];
-    CTaskMgr_4b3 taskMgr; // +0x4
-    char pad_5[0x70 - 5];
+    CTaskManager taskMgr; // +0x4 (0x30)
+    char pad_34[0x70 - 0x34];
     int field_70; // +0x70 (read as int, GetEventPriority)
     char pad_74[0x272 - 0x74];
     short field_272;              // +0x272
@@ -90,10 +85,8 @@ extern const int g_8b764c;                                      // 0x8b764c
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
 extern float g_d0d074;     // 0xd0d074
 char Func_4c5610(CEvent*); // 0x4c5610
-class CUnk_4ba135;
-extern CUnk_4ba135* g_c018c4; // 0xc018c4
-void Func_4b3a70();           // 0x4b3a70
-void Func_4b3c00();           // 0x4b3c00
+void Func_4b3a70();        // 0x4b3a70
+void Func_4b3c00();        // 0x4b3c00
 
 extern int g_c0fd74; // 0xc0fd74, copied into CEventDeath by its one-argument ctor
 
@@ -103,59 +96,28 @@ public:
     virtual ~COwned();
 };
 
+// Not part of the event pool (the pool is ObjectPool<CEventPoolSlot>, see Event.h): the +0x28 fields and
+// the setters at 0x4c0e60 / 0x4c1060 belong to some other, unidentified class (no caller, no vtable slot).
 class CUnk_4ba135 { // placeholder: class unknown (row 0x4ba135)
 public:
     void Func_4c0e60(int a0);
     void Func_4c1060(int a0, int a1, float a2, float a3);
-    void* Func_4bd340(); // 0x4bd340: pool New (slot address)
-    bool Func_4ba140(int a0);
-    void Func_4ba1b0(int a0, char a1);
-    int field_0;        // +0x0
-    PoolFlags* field_4; // +0x4
-    char pad_8[0x20];
+    int field_0; // +0x0
+    char pad_4[0x24];
     int field_28;   // +0x28
     int field_2c;   // +0x2c
     float field_30; // +0x30
     float field_34; // +0x34
 };
 
-class CUnk_4b3370 { // placeholder: class unknown (row 0x4b3370)
+class CUnk_4b3370_2 { // placeholder: class unknown (row 0x4b3370); the event at its own offsets (see Func_4b33e0)
 public:
-    CUnk_4b3370* Func_4b4bf0(int a0, float a1, int a2, int a3, char a4);
-    float Func_4b3420();
-    bool Func_4b5430(CUnk_4b3370* p0);
-    int field_0;   // +0x0
-    float field_4; // +0x4
-    int field_8;   // +0x8
-    int field_c;   // +0xc
-    char field_10; // +0x10
-    char pad_11[0x3];
-    int field_14; // +0x14
-    char pad_18[0x4];
-    int field_1c; // +0x1c
-    char pad_20[0x18];
-    float field_38; // +0x38
-    float field_3c; // +0x3c
-};
-
-class CUnk_4b3370_2 { // placeholder: class unknown (row 0x4b3370)
-public:
-    bool Func_4b3c90();
     int Func_4b33e0();
     char pad_0[0xc];
     char field_c; // +0xc
     char pad_d[0x1];
-    short field_e; // +0xe
-    char pad_10[0x30];
+    char pad_e[0x32];
     char field_40; // +0x40
-};
-
-class CUnk_4ba135_2 { // placeholder: class unknown (row 0x4ba135)
-public:
-    unsigned char Func_4ba160(int a0);
-    void Func_4ba180(int a0, char a1);
-    char pad_0[0x4];
-    unsigned char* field_4; // +0x4
 };
 
 // 0x4b3370
@@ -171,9 +133,6 @@ int CUnk_4b3370_2::Func_4b33e0() {
     }
     return 0;
 }
-
-// 0x4b3420
-float CUnk_4b3370::Func_4b3420() { return field_3c + field_38; }
 
 // 0x4b36b0
 int Func_4b36b0() {
@@ -197,10 +156,8 @@ bool CEvent::CanBeInterruptedBySameEvent() { return false; }
 // 0x4b3770 target: ??1CEvent@@UAE@XZ
 
 // 0x4b3780
-int CEvent::IsValid(void* p) {
-    if (!field_8 && field_4 > GetLifeTime())
-        return 0;
-    return 1;
+bool CEvent::IsValid(void* p) {
+    return field_8 || field_4 <= GetLifeTime();
 }
 
 struct CEventDel_4b3 {
@@ -329,7 +286,7 @@ bool CEventEditableResponse::Func_4b3ca0(void* ped) {
 }
 
 // 0x4b3c90
-bool CUnk_4b3370_2::Func_4b3c90() { return 200 != field_e; }
+bool CEventEditableResponse::Func_4b3c90() { return 200 != field_e; }
 
 struct CIKChains_4b3 {
     void LookAt(const char* name, void* ped, void* target, int time, int bone, CVector* pos, int c, float r,
@@ -444,7 +401,7 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
         if (other && other->GetTaskType() == mine->GetTaskType())
             return false;
     }
-    if (TASKMGR(ped)->GetActiveTask() && TASKMGR(ped)->GetActiveTask()->GetTaskType() == 0x395 && ((CTaskComplexAvoidOtherPedWhileWandering*)TASKMGR(ped)->GetActiveTask())->field_c == field_14)
+    if (TASKMGR(ped)->Func_6ad8d0() && TASKMGR(ped)->Func_6ad8d0()->GetTaskType() == 0x395 && ((CTaskComplexAvoidOtherPedWhileWandering*)TASKMGR(ped)->Func_6ad8d0())->field_c == field_14)
         return false;
     CTask* t = TASKMGR(ped)->FindActiveTaskByType(0x3e8);
     if (t && ((CTaskComplexKillPedOnFoot*)t)->field_10 == field_14 && TASKMGR(ped)->FindActiveTaskByType(0x3fb))
@@ -660,14 +617,13 @@ CEventDraggedOutCar::~CEventDraggedOutCar() {
     if (field_14) field_14->RemoveReference(&field_14);
 }
 
-// 0x4b4bf0
-CUnk_4b3370* CUnk_4b3370::Func_4b4bf0(int a0, float a1, int a2, int a3, char a4) {
+// 0x4b4bf0 target: ??0CDamageCalc@@QAE@PAVCEntity@@MHH_N@Z
+CDamageCalc::CDamageCalc(CEntity* a0, float a1, int a2, int a3, bool a4) {
     field_4 = a1;
     field_0 = a0;
     field_8 = a3;
     field_c = a2;
     field_10 = a4;
-    return this;
 }
 
 // 0x4b4c20
@@ -694,7 +650,8 @@ CEventDamage::~CEventDamage() {
 }
 
 // 0x4b5430
-bool CUnk_4b3370::Func_4b5430(CUnk_4b3370* p0) {
+bool CEventDamage::Func_4b5430(CEvent* other) {
+    CEventDamage* p0 = (CEventDamage*)other;
     if (field_14 == p0->field_14 && field_1c == p0->field_1c) {
         return true;
     }
@@ -931,7 +888,7 @@ bool CEventPotentialWalkIntoPed::AffectsPed(void* ped) {
     t = INTEL(ped)->Func_61d280(0x3e8);
     if (t && ((CTaskComplexKillPedOnFoot*)t)->field_10 == field_20)
         return false;
-    t = TASKMGR(ped)->Func_6adb90();
+    t = TASKMGR(ped)->GetSimplestActiveTask();
     if (t && Func_6399d0(t))
         return true;
     return false;
@@ -1206,7 +1163,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
             return false;
     }
     CIntel_4b3* in = INTEL(ped); // a local: `lea ecx,[ecx+0x4]` for the task manager, not `add`
-    CTask* t = in->taskMgr.GetActiveTask();
+    CTask* t = in->taskMgr.Func_6ad8d0();
     if (t && !field_1c && t->GetTaskType() == 0xe9)
         return false;
     if (field_14[0x34] == 4 && !(char)Func_4b36b0()) // (char): the original tests al only
@@ -1421,17 +1378,11 @@ CTask* CEventScriptCommand::CloneScriptTask() {
     return t;
 }
 
-struct CScriptCommandPed_4b8 {
-    int IsAlive(); // 0x5fbea0
-};
-
 // 0x4b8390
-int CEventScriptCommand::IsValid(void* ped) {
+bool CEventScriptCommand::IsValid(void* ped) {
     if (ped)
-        return static_cast<CScriptCommandPed_4b8*>(ped)->IsAlive();
-    if (!field_8 && field_4 > GetLifeTime())
-        return 0;
-    return 1;
+        return static_cast<CPed*>(ped)->IsAlive();
+    return field_8 || field_4 <= GetLifeTime();
 }
 
 // 0x4b83d0
@@ -1468,10 +1419,10 @@ bool CEventScriptCommand::TakesPriorityOver(CEvent* other) {
 
 // 0x4b84f0
 bool CEventInAir::AffectsPed(void* ped) {
-    CTask* t = TASKMGR(ped)->GetActiveTask();
+    CTask* t = TASKMGR(ped)->Func_6ad8d0();
     if (t && (t->GetTaskType() == 0x6c || t->GetTaskType() == 0x201 || t->GetTaskType() == 0xf0))
         return false;
-    t = TASKMGR(ped)->Func_6adb90();
+    t = TASKMGR(ped)->GetSimplestActiveTask();
     if (t && t->GetTaskType() == 0xcf)
         return false;
     if (*(int*)((char*)ped + 0xdc) || !(*(unsigned char*)((char*)ped + 0x1c) & 1) || *(int*)((char*)ped + 0xfc))
@@ -1781,23 +1732,11 @@ bool CEventFireNearby::TakesPriorityOver(CEvent* other) { return true; }
 
 // Scalar deleting dtors. The exe has them after this row (0x4bd420-0x4bf690, row unit_4ba135),
 // but they come from the vtables this file emits (ctors and dtors here), so they are matched here.
-// 0x4ba140
-bool CUnk_4ba135::Func_4ba140(int a0) { return field_4[a0].free; }
-
-// 0x4ba160
-unsigned char CUnk_4ba135_2::Func_4ba160(int a0) { return field_4[a0] & 127; }
-
-// 0x4ba180
-void CUnk_4ba135_2::Func_4ba180(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-        return;
-    }
-    field_4[a0] &= 127;
-}
-
-// 0x4ba1b0
-void CUnk_4ba135::Func_4ba1b0(int a0, char a1) { field_4[a0].id = a1; }
+// the event pool's members, out of line (Event.h: ObjectPool<CEventPoolSlot>)
+// 0x4ba140 target: ?IsFreeAt@?$ObjectPool@UCEventPoolSlot@@@@QAE_NH@Z
+// 0x4ba160 target: ?GetId@?$ObjectPool@UCEventPoolSlot@@@@QAEHH@Z
+// 0x4ba180 target: ?SetFreeAt@?$ObjectPool@UCEventPoolSlot@@@@QAEXH_N@Z
+// 0x4ba1b0 target: ?SetIdAt@?$ObjectPool@UCEventPoolSlot@@@@QAEXHE@Z
 
 // sound level heard at pos: Vfunc12 minus 10 log10(d^2) and d / 100 for the distance d (at least
 // 1, 1000 if unknown) to the event's position (type 62) or source entity; 0 if from another entity
@@ -1969,13 +1908,13 @@ struct CVirt_4bb { // vtable slots only (never constructed here)
 };
 // Thiscall wrappers: the drafts pass the receiver first; these forward it as `this` (ecx).
 static inline char Func_5fbea0_4bb(void* ped) { return ((CPed*)ped)->IsAlive(); }                                        // 0x5fbea0
-static inline void* Func_6ad8f0_4bb(void* mgr, int type) { return ((CUnk_6ac4b8_2*)mgr)->FindTaskByType(type); }         // 0x6ad8f0
-static inline void* Func_6ad8d0_4bb(void* mgr) { return (void*)((CUnk_6ac4b8_2*)mgr)->Func_6ad8d0(); }                   // 0x6ad8d0
-static inline void* Func_6adb90_4bb(void* mgr) { return ((CUnk_6ac4b8_2*)mgr)->Func_6adb90(); }                          // 0x6adb90
+static inline void* Func_6ad8f0_4bb(void* mgr, int type) { return ((CTaskManager*)mgr)->FindActiveTaskByType(type); }    // 0x6ad8f0
+static inline void* Func_6ad8d0_4bb(void* mgr) { return (void*)((CTaskManager*)mgr)->Func_6ad8d0(); }                    // 0x6ad8d0
+static inline void* Func_6adb90_4bb(void* mgr) { return ((CTaskManager*)mgr)->GetSimplestActiveTask(); }                 // 0x6adb90
 unsigned int* Func_7771e0_4bb(int type, char b);                                                                         // 0x7771e0
 static inline bool Func_5fb9a0_4bb(void* ped) { return ((CPed*)ped)->IsPlayer(); }                                       // 0x5fb9a0
 static inline bool Func_5557b0_4bb(void* ped, int type, bool* out) { return ((CPhysical*)ped)->Func_5557b0(type, out); } // 0x5557b0
-static inline void* Func_61d4b0_4bb(void* intel) { return ((CUnk_61bb76*)intel)->GetTaskJetPack(); }                     // 0x61d4b0
+static inline void* Func_61d4b0_4bb(void* intel) { return ((CPedIntelligence*)intel)->GetTaskJetPack(); }                // 0x61d4b0
 // 0x61d2d0 / 0x61d310 take the ped's intelligence (ped +0x47c)
 static inline void* Func_61d2d0_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->Func_61d2d0(); }
 static inline void* Func_61d310_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->Func_61d310(); }
@@ -2001,12 +1940,12 @@ static void PushAway_4bb(char* p, char* by, float k) {
     f.z = *(float*)0x008a4560;
     ((CPhysical*)p)->ApplyMoveForce(f);
 }
-static inline float Func_621a80_4bb(void* intel, void* other, int a) { return ((CUnk_61bb76*)intel)->Func_621a80((CEntity*)other, a); } // 0x621a80
-float BranchBulkCall_570260(int);                                                                                                       // 0x570260
-void* FirstAssocWithFlag(void* clump, int flags);                                                                                       // 0x4e09a0
-int RandomRange(int lo, int hi);                                                                                                        // 0x407320
-bool PedsInSameGroup(void* a, void* b);                                                                                                 // 0x613ac0
-float DotProduct_4b3(CVector* a, CVector* b);                                                                                           // 0x410150
+static inline float Func_621a80_4bb(void* intel, void* other, int a) { return ((CPedIntelligence*)intel)->Func_621a80((CEntity*)other, a); } // 0x621a80
+float BranchBulkCall_570260(int);                                                                                                            // 0x570260
+void* FirstAssocWithFlag(void* clump, int flags);                                                                                            // 0x4e09a0
+int RandomRange(int lo, int hi);                                                                                                             // 0x407320
+bool PedsInSameGroup(void* a, void* b);                                                                                                      // 0x613ac0
+float DotProduct_4b3(CVector* a, CVector* b);                                                                                                // 0x410150
 static inline char* TaskMgrOf_4bb(char* ped) { return *(char**)(ped + 0x47c) + 4; }
 
 // 0x4bb140
@@ -2548,7 +2487,7 @@ bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
     if (!(0.01 <= bounds[3] - bounds[0] && 0.01 <= bounds[4] - bounds[1] &&
           0.01 <= bounds[5] - bounds[2]))
         return false;
-    CTask* task = INTEL(ped)->taskMgr.GetActiveTask();
+    CTask* task = INTEL(ped)->taskMgr.Func_6ad8d0();
     if (!task)
         return true;
     char* taskData = (char*)task;
@@ -2746,7 +2685,7 @@ CEvent* CEventGunShotWhizzedBy::CloneEditable() { return new CEventGunShotWhizze
 CEvent* CEventSeenPanickedPed::CloneEditable() { return new CEventSeenPanickedPed(field_14); }
 
 // 0x4bd3d0
-void* EventNew(int /*size*/) { return g_c018c4->Func_4bd340(); } // event operator new (pool)
+void* EventNew(int /*size*/) { return g_eventPool->New(); } // event operator new (pool)
 
 // event operator delete (the slot back to the pool), out of line
 // 0x4bd3e0
@@ -2900,7 +2839,7 @@ bool CEventPotentialWalkIntoFire::AffectsPed(void* p) {
         return false;
     if (field_28 == 1)
         return false;
-    CTask* t = TASKMGR((CPed*)p)->Func_6adb90();
+    CTask* t = TASKMGR((CPed*)p)->GetSimplestActiveTask();
     if (!t || !Func_6399d0(t))
         return false;
     CSphere_4b3 sphere;
@@ -3146,7 +3085,7 @@ int CTaskSimpleFight::Func_4b3540() {
 }
 
 // 0x4b35f0
-float CUnk_61bb76::Func_4b35f0() { return field_bc > field_c0 ? field_bc : field_c0; }
+float CPedIntelligence::Func_4b35f0() { return field_bc > field_c0 ? field_bc : field_c0; }
 
 // the rise in dB when level b is added to level a (name from behaviour)
 // 0x4b37b0
@@ -3518,6 +3457,9 @@ void CDamageCalc::Func_4bdb30(CEntity* target, int* response, bool speech) {
 
 static CDamageResponse* DamageResponse(CEventDamage* e) { return (CDamageResponse*)e->response; }
 
+// 0x4b3420
+float CEventDamage::Func_4b3420() { return DamageResponse(this)->field_4 + DamageResponse(this)->field_0; }
+
 // 0x4b5070 target: ??0CEventDamage@@QAE@PAVCReferenced@@IHHE_N1@Z
 CEventDamage::CEventDamage(CReferenced* by, unsigned time, int weapon, int piece, unsigned char dir, bool a, bool b) {
     field_30 = 8.0f;
@@ -3745,8 +3687,8 @@ int FindObjectOutlineSide(const CVector* point, CEntity* entity);               
 // 0x4b5c60
 bool CEventPotentialWalkIntoVehicle::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    CTaskComplexEnterCar* enter = (CTaskComplexEnterCar*)ped->GetIntelligence()->GetTaskManager()->FindTaskByType(701);
-    CTask* simple = ped->GetIntelligence()->GetTaskManager()->Func_6adb90();
+    CTaskComplexEnterCar* enter = (CTaskComplexEnterCar*)ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(701);
+    CTask* simple = ped->GetIntelligence()->GetTaskManager()->GetSimplestActiveTask();
     if (ped->IsPlayer() && !enter && !Func_6399d0(simple))
         return false;
     if (!ped->IsAlive())
@@ -3755,7 +3697,7 @@ bool CEventPotentialWalkIntoVehicle::AffectsPed(void* p) {
         return false;
     if (field_18 == 1)
         return false;
-    CTaskComplexWalkRoundCar* walk = (CTaskComplexWalkRoundCar*)ped->GetIntelligence()->GetTaskManager()->FindTaskByType(508);
+    CTaskComplexWalkRoundCar* walk = (CTaskComplexWalkRoundCar*)ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(508);
     if (walk) {
         CVehicle* car = (CVehicle*)walk->field_1c;
         CVehicle* veh = (CVehicle*)field_14;
@@ -4149,7 +4091,7 @@ bool CEventVehicleDied::AffectsPed(void* p) {
     if (!ped->IsAlive())
         return false;
     if (!field_10) {
-        CTask* t = ped->GetIntelligence()->GetTaskManager()->FindTaskByType(0x2c0);
+        CTask* t = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x2c0);
         field_10 = t != 0;
         if (!t && !(ped->field_46c & 0x100))
             return false;
@@ -4169,7 +4111,7 @@ bool CEventLeaderEnteredCarAsDriver::AffectsPedGroup(void* g) {
         if (p) {
             if (!(p->field_46c & 0x100) || ((intptr_t)p->field_58c) != (intptr_t)field_14)
                 return true;
-            if (p->GetIntelligence()->GetTaskManager()->FindTaskByType(0x2c0))
+            if (p->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x2c0))
                 return true;
         }
     }
@@ -4250,7 +4192,7 @@ bool CEventInWater::AffectsPed(void* p) {
 }
 
 // 0x4b8f60
-int CEventInteriorUseInfo::IsValid(void* p) {
+bool CEventInteriorUseInfo::IsValid(void* p) {
     if (p)
         return ((CPed*)p)->IsAlive();
     if (!field_8 && GetLifeTime() < field_4)
@@ -4268,7 +4210,7 @@ int CEvent::Func_4b8fa0(void* p) {
 }
 
 // 0x4b8fe0
-int CEventLeanOnVehicle::IsValid(void* p) {
+bool CEventLeanOnVehicle::IsValid(void* p) {
     if (p)
         return ((CPed*)p)->IsAlive();
     if (!field_8 && GetLifeTime() < field_4)
@@ -4277,7 +4219,7 @@ int CEventLeanOnVehicle::IsValid(void* p) {
 }
 
 // 0x4b9020
-int CEventPassObject::IsValid(void* p) {
+bool CEventPassObject::IsValid(void* p) {
     if (p)
         return ((CPed*)p)->IsAlive();
     if (!field_8 && GetLifeTime() < field_4)
@@ -4369,7 +4311,7 @@ bool CEventCarUpsideDown::AffectsPed(void* p) {
 // 0x4b98c0
 bool CEventFireNearby::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (ped->GetIntelligence()->GetTaskManager()->FindTaskByType(0x25c))
+    if (ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x25c))
         return false;
     return ped->IsAlive();
 }
@@ -4495,7 +4437,7 @@ bool CEventVehicleCollision::AffectsPed(void* p) {
         return false;
     if (-DotProduct(field_18, ped->m_matrix->up) < 0.35f)
         return false;
-    CTask* simple = ped->GetIntelligence()->GetTaskManager()->Func_6adb90();
+    CTask* simple = ped->GetIntelligence()->GetTaskManager()->GetSimplestActiveTask();
     if (simple && Func_6399d0(simple)) {
         CVector* target = &((CTaskSimpleGoToPoint*)simple)->field_c;
         if (FindAttachedEntitySide_67e(ped, (CPhysical*)field_14) == FindObjectOutlineSide(target, (CEntity*)field_14)) {
@@ -4645,7 +4587,7 @@ extern const double g_8a2228;                          // 0x8a2228
 // 0x4bcba0
 bool CEventGunAimedAt::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (!ped->IsPlayer() && !(INTEL(ped)->taskMgr.GetActiveTask() && INTEL(ped)->taskMgr.GetActiveTask()->GetTaskType() == 0x259) && field_14) {
+    if (!ped->IsPlayer() && !(INTEL(ped)->taskMgr.Func_6ad8d0() && INTEL(ped)->taskMgr.Func_6ad8d0()->GetTaskType() == 0x259) && field_14) {
         CEntity* e = (CEntity*)field_14;
         CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         if (INTEL(ped)->Func_61cfb0(pos) && ped->IsAlive() && !PedsInSameGroup(ped, field_14)) {

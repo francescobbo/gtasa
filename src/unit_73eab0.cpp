@@ -152,12 +152,10 @@ void Func_740610();                                            // 0x740610 (abov
 extern int g_cda00c_73e;             // 0xcda00c
 extern int gTable_cd9f88[32];        // 0xcd9f88 (to 0xcda004)
 extern float gTriples_cda610[32][3]; // 0xcda610 (to 0xcda790)
-class CUnk_73eab0 {                  // placeholder: class unknown (row 0x73eab0)
+class CUnk_73eab0 {                  // placeholder: class unknown (row 0x73eab0); the normal accessors of a CColTrianglePlane (see the two functions below)
 public:
     float Func_746380();
     float Func_7463a0();
-    void Func_745ae0(); // 0x745ae0
-    CUnk_73eab0* Func_745f40(char a0);
     short field_0; // +0x0
     short field_2; // +0x2
 };
@@ -2434,6 +2432,8 @@ struct CRealTimeShadow_745 {
     void DrawDebug(int slot, int); // 0x745da0 ret 8: second arg never read
     bool SetShadowedObject(char* e);
     void* Update();
+    void Func_745ae0();                        // 0x745ae0 the body of the scalar dtor: Destroy, then both cameras
+    CRealTimeShadow_745* Func_745f40(char a0); // 0x745f40 scalar deleting dtor
 };
 typedef char CRealTimeShadow_745_size_check[sizeof(CRealTimeShadow_745) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 // both cameras and the light released, no owner
@@ -2586,11 +2586,10 @@ void RestoreRenderStates() {
 // the scalar dtor's body (0x745f40): this is a CRealTimeShadow_745 (0x745040 inline, then the two
 // cameras' dtors, 0x744ae0)
 // 0x745ae0
-void CUnk_73eab0::Func_745ae0() {
-    CRealTimeShadow_745* s = (CRealTimeShadow_745*)this;
-    s->Destroy();
-    s->blurCam.Destroy();
-    s->cam.Destroy();
+void CRealTimeShadow_745::Func_745ae0() {
+    Destroy();
+    blurCam.Destroy();
+    cam.Destroy();
 }
 
 // debug: the shadow texture drawn in grid cell slot (4 per row, 0.2 apart)
@@ -2737,7 +2736,7 @@ extern CPlayerInfo_746 gPlayers[2]; // 0xc100d0
 extern unsigned char gPlayerIndex;  // 0xc100bc
 // a free shadow for the entity (the player's is always shadow 0); none while the player drives fast
 // 0x745f40
-CUnk_73eab0* CUnk_73eab0::Func_745f40(char a0) {
+CRealTimeShadow_745* CRealTimeShadow_745::Func_745f40(char a0) {
     Func_745ae0();
     if ((a0 & 1)) {
         operator delete(this);
@@ -2797,7 +2796,7 @@ void CRealTimeShadowManager_745::Shutdown() {
         return;
     for (int i = 0; i < 16; i++) {
         if (shadows[i]) {
-            ((CUnk_73eab0*)shadows[i])->Func_745ae0();
+            shadows[i]->Func_745ae0();
             operator delete(shadows[i]);
         }
         shadows[i] = 0;

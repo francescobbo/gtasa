@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Unk_56061a.h"
+#include "Rect.h"
 
 // Unit 0x566000-0x567fe0 (split from unit_56061a.cpp; start: low objmap boundary): pools, ptr node pools.
 class CUnk_56061a;
@@ -30,15 +31,6 @@ static CPoolRaw_566000* NewPool_566000(int n, int elemSize) {
     }
     return p;
 }
-class CUnk_566000_2 { // placeholder: class unknown (row 0x566000)
-public:
-    bool Func_567f90(CUnk_566000_2* p0);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-};
-
 // creates the entity / task / event pools
 // 0x566000
 void Func_566000() {
@@ -432,11 +424,14 @@ bool CPtrList_567::IsMember(void* item) {
     return false;
 }
 
-// 0x567ce0
-unsigned char CUnk_56061a_4::Func_567ce0(int a0) { return field_4[a0] & 127; }
+// the pool of 8-byte list nodes (CPtrNodePool_567 below is its view)
+// 0x567ce0 target: ?GetId@?$ObjectPool@UCPtrNode_567@@@@QAEHH@Z
+template int ObjectPool<CPtrNode_567>::GetId(int i);
 
-// 0x567d00
-unsigned char CUnk_56061a_4::Func_567d00(int a0) { return field_4[a0] & 127; }
+// the pool of 12-byte list nodes
+struct CPtrNodeDouble_567;
+// 0x567d00 target: ?GetId@?$ObjectPool@UCPtrNodeDouble_567@@@@QAEHH@Z
+template int ObjectPool<CPtrNodeDouble_567>::GetId(int i);
 
 struct CPtrNodePool_567 {
     void* New();
@@ -581,8 +576,8 @@ void CPtrListDouble_567::Flush() {
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_9400fc; // 0x9400fc
 // 0x567f90
-bool CUnk_566000_2::Func_567f90(CUnk_566000_2* p0) {
-    if (!(field_0 > p0->field_8) && !(field_8 < p0->field_0) && !(field_c > p0->field_4) && !(field_4 < p0->field_c)) {
+bool CRect::Func_567f90(CRect* p0) {
+    if (!(left > p0->right) && !(right < p0->left) && !(top > p0->bottom) && !(bottom < p0->top)) {
         return true;
     }
     return false;

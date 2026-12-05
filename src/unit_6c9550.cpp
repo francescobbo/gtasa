@@ -7,6 +7,7 @@
 #include "Task.h"
 #include "Speech.h"
 #include "Unk_6c7ba2.h"
+#include "PedList.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include <stdio.h>
@@ -24,19 +25,12 @@ extern float g_8a251c;                                                         /
 extern float g_8a3e6c;                                                         // 0x8a3e6c FLT_MAX
 extern CSpeech g_c97e88;                                                       // 0xc97e88
 CPed* FindPlayerPed(int i);                                                    // 0x560ee0
-void Func_6c8eb0(CUnk_6c7ba2_4* peds, float x, float y, float z);              // 0x6c8eb0
-void Func_6c9090(CUnk_6c7ba2_4* peds);                                         // 0x6c9090
+void Func_6c8eb0(CPedList* peds, float x, float y, float z);                   // 0x6c8eb0
+void Func_6c9090(CPedList* peds);                                              // 0x6c9090
 void Func_6c9260(float x, float y, float z, float maxDist);                    // 0x6c9260
 void Func_6c7ea0(CPed* ped, CPed** out);                                       // 0x6c7ea0
 __declspec(noinline) void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 (the original never inlines it)
 int RandomRange(int lo, int hi);                                               // 0x407320
-
-class CUnk_6c9550 {
-public:
-    unsigned char Func_6caa90(int a0);
-    char pad_0[0x4];
-    unsigned char* field_4; // +0x4
-};
 
 static inline CVector* Pos_6c9(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 // a look-about of 1 to 2 s (the original's random number inlined)
@@ -85,10 +79,10 @@ bool Func_6c9660(int type) {
 // 0x6c96c0
 void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
     CPedGroupIntelligence* intel = (CPedGroupIntelligence*)a0;
-    CUnk_6c7ba2_4 members;
-    CUnk_6c7ba2_4 placed;
-    members.Func_6c7cd0();
-    placed.Func_6c7cd0();
+    CPedList members;
+    CPedList placed;
+    members.Empty();
+    placed.Empty();
     g_ca6e78.Func_6c7e40();
     members.Func_6c7d40(&intel->group->membership);
     if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
@@ -191,8 +185,8 @@ int CTaskAllocatorPlayerCommandAttack::GetType() { return 6; }
 // 0x6c9ef0
 void CTaskAllocatorPlayerCommandAttack::AllocateTasks(int a0) {
     CPedGroupIntelligence* intel = (CPedGroupIntelligence*)a0;
-    CUnk_6c7ba2_4 members;
-    members.Func_6c7cd0();
+    CPedList members;
+    members.Empty();
     if (field_1c < 0) {
         if (target)
             CTaskAllocatorAttack::AllocateTasks(a0);
@@ -205,7 +199,7 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(int a0) {
     if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
         members.Func_6c8310();
     members.Func_6c83b0(field_1c);
-    g_ca6fb8.Func_6c82a0(field_1c);
+    g_ca6fb8.BuildListOfPedsOfPedType(field_1c);
     Func_6c9090(&members);
     for (int i = 0; i < members.count; i++) {
         CPed* ped = members.peds[i];
@@ -377,9 +371,6 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(int a0) {
         gta_missing_at(0x6ca6c9, "drive-by group task allocation");
 }
 
-// 0x6caa90
-unsigned char CUnk_6c9550::Func_6caa90(int a0) { return field_4[a0] & 127; }
-
 // 0x6caab0 target: ??1CTaskAllocatorAttack@@UAE@XZ
 
 // 0x6cab20
@@ -514,6 +505,7 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(int a0) {
 }
 
 template struct ObjectPool<CTaskAllocatorPoolSlot>;
+// 0x6caa90 target: ?GetId@?$ObjectPool@UCTaskAllocatorPoolSlot@@@@QAEHH@Z
 // 0x6cb2d0 target: ?New@?$ObjectPool@UCTaskAllocatorPoolSlot@@@@QAEPAUCTaskAllocatorPoolSlot@@XZ
 // 0x6cb330 target: ?Delete@?$ObjectPool@UCTaskAllocatorPoolSlot@@@@QAEXPAUCTaskAllocatorPoolSlot@@@Z
 

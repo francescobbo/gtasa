@@ -27,31 +27,6 @@ extern CLinkNode_414 gPlanesFreeHead_9dd4ac;                                    
 extern CLinkNode_414* gPlanesFreeNext_9dd4b4;                                        // 0x9dd4b4 (= gPlanesFreeHead_9dd4ac.next)
 void ColDataFreePlanes_414ab0(CColData_414* d);                                      // (unit_40ff50.cpp)
 
-class CUnk_419b40_2 { // placeholder: class unknown (row 0x419b40)
-public:
-    bool Func_41a7e0(int a0);
-    void Func_41a850(int a0, char a1);
-    char pad_0[0x4];
-    PoolFlags* field_4; // +0x4
-};
-
-class CUnk_419b40_3 { // placeholder: class unknown (row 0x419b40)
-public:
-    int Func_41a800(int a0);
-    void Func_41a820(int a0, char a1);
-    char pad_0[0x4];
-    unsigned char* field_4; // +0x4
-};
-
-class CUnk_419b40_4 { // placeholder: class unknown (row 0x419b40)
-public:
-    void Func_41ab10(CUnk_419b40_4* p0, CUnk_419b40_4* p1);
-    void Func_41ab40(CUnk_419b40_4* p0, CUnk_419b40_4* p1);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-};
-
 // collision plugin: constructor / destructor / copy do nothing
 // 0x419b40
 void* ColPluginCtor_419b40(void* obj, int, int) { return obj; }
@@ -455,23 +430,18 @@ void CColModel_41a::RemoveCollisionVolumes() {
     data = 0;
 }
 
-// 0x41a7e0
-bool CUnk_419b40_2::Func_41a7e0(int a0) { return field_4[a0].free; }
-
-// 0x41a800
-int CUnk_419b40_3::Func_41a800(int a0) { return field_4[a0] & 127; }
-
-// 0x41a820
-void CUnk_419b40_3::Func_41a820(int a0, char a1) {
-    if (a1) {
-        field_4[a0] |= 128;
-    } else {
-        field_4[a0] &= 127;
-    }
-}
-
-// 0x41a850
-void CUnk_419b40_2::Func_41a850(int a0, char a1) { field_4[a0].id = a1; }
+// the col model pool's members, out of line (0x30-byte slots, pool pointer 0xc018bc)
+struct CColModelSlot_41a {
+    char data[0x30];
+};
+// 0x41a7e0 target: ?IsFreeAt@?$ObjectPool@UCColModelSlot_41a@@@@QAE_NH@Z
+template bool ObjectPool<CColModelSlot_41a>::IsFreeAt(int i);
+// 0x41a800 target: ?GetId@?$ObjectPool@UCColModelSlot_41a@@@@QAEHH@Z
+template int ObjectPool<CColModelSlot_41a>::GetId(int i);
+// 0x41a820 target: ?SetFreeAt@?$ObjectPool@UCColModelSlot_41a@@@@QAEXH_N@Z
+template void ObjectPool<CColModelSlot_41a>::SetFreeAt(int i, bool v);
+// 0x41a850 target: ?SetIdAt@?$ObjectPool@UCColModelSlot_41a@@@@QAEXHE@Z
+template void ObjectPool<CColModelSlot_41a>::SetIdAt(int i, unsigned char id);
 
 // 0x41a870
 CBox::CBox() {
@@ -580,17 +550,17 @@ void CColSphere_41aa60::Set(float r, const CVector& c, unsigned char m, unsigned
 bool SolveQuadratic(float a, float b, float c, float* t1, float* t2); // 0x54ce50
 // where the ray from + t * dir meets the sphere (both roots)
 // 0x41ab10
-void CUnk_419b40_4::Func_41ab10(CUnk_419b40_4* p0, CUnk_419b40_4* p1) {
-    field_0 = p0->field_0 + p1->field_0;
-    field_4 = p0->field_4 + p1->field_4;
-    field_8 = p0->field_8 + p1->field_8;
+void CVector::Func_41ab10(CVector* p0, CVector* p1) {
+    x = p0->x + p1->x;
+    y = p0->y + p1->y;
+    z = p0->z + p1->z;
 }
 
 // 0x41ab40
-void CUnk_419b40_4::Func_41ab40(CUnk_419b40_4* p0, CUnk_419b40_4* p1) {
-    field_0 = p0->field_0 - p1->field_0;
-    field_4 = p0->field_4 - p1->field_4;
-    field_8 = p0->field_8 - p1->field_8;
+void CVector::Func_41ab40(CVector* p0, CVector* p1) {
+    x = p0->x - p1->x;
+    y = p0->y - p1->y;
+    z = p0->z - p1->z;
 }
 
 // 0x41aba0

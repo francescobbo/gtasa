@@ -15,4 +15,9 @@ public:
     void Compact();                                // 0x4b2e00  (from unit_639d60.cpp)
     void RemoveInvalidEvents(bool onlyScript);     // 0x4b2e60  (from unit_639d60.cpp)
     bool Func_4b2d00(CEvent* e);                   // 0x4b2d00  (from unit_623985.cpp)
+    bool Func_4b2db0(CEvent* e);                   // 0x4b2db0  (true if e is in the group; CEventGroup.cpp)
+    virtual ~CEventGroup();                        // 0x4b3190  (scalar deleting dtor in the vtable; CEventGroup.cpp)
+    void* field_4;                                 // +0x4: the owning ped (CEventGroup.cpp)
+    int field_8;                                   // +0x8: event count (CEventGroup.cpp)
+    CEvent* field_c[16];                           // +0xc: the events (CEventGroup.cpp)
 };

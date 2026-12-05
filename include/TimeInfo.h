@@ -4,4 +4,9 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CTimeInfo {
 public:
+    void Func_5cdb30(char on, char off); // 0x5cdb30 (setters of the first two bytes; on / off hours of a time object)
+    void Func_5cdb50(short other);       // 0x5cdb50
+    unsigned char on;                    // +0x0 (0x5cdb30)
+    unsigned char off;                   // +0x1 (0x5cdb30)
+    short otherModel;                    // +0x2 (0x5cdb50)
 };

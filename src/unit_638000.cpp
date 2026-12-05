@@ -10,6 +10,8 @@
 #include <math.h>
 #include "Pool.h"
 #include "BaseModelInfo.h"
+#include "PedSlots.h"
+#include "Rec_ca3e08.h"
 
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
@@ -18,19 +20,7 @@ struct CPtrListDouble_638 {
 };
 extern int g_ca3df4_638;                    // 0xca3df4
 extern CPtrListDouble_638 gList_ca3e04_638; // 0xca3e04
-// 100 records of 0x1c (names unknown): a type (1: vehicle, 2: object, 3: a model's 2d effect of
-// type 9, see 0x638aa0), two bytes, a position and an entity
-struct CRec_ca3e08 {
-    char used;             // +0x0 the type, 0 = free
-    char field_1;          // +0x1
-    unsigned char field_2; // +0x2 (heading byte for type 3)
-    char pad_3;
-    CVector pos;     // +0x4
-    CEntity* entity; // +0x10 registered reference
-    int field_14;    // +0x14
-    int field_18;    // +0x18
-};
-extern CRec_ca3e08 gRecs_ca3e08[100]; // 0xca3e08
+extern CRec_ca3e08 gRecs_ca3e08[100];       // 0xca3e08
 class CTask;
 struct CVehicleSlot_638 {
     char data[0xa18];
@@ -64,8 +54,7 @@ extern CBaseModelInfo* gModelInfos[20000];                 // 0xb12818
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 void* FindPlayerVehicle_560da0(int player, int a);         // 0x560da0: player's vehicle?
 void Func_6c7bc0(CTask* t, char* a, char* b);              // 0x6c7bc0
-class CUnk_6c7ba2;
-CUnk_6c7ba2* Func_6c7bf0(int a0, CUnk_6c7ba2* p1, CUnk_6c7ba2* p2); // 0x6c7bf0 clears both flags
+char* Func_6c7bf0(int a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
 struct CModelInfo2d_638 {
     char* Get2dEffect(int i); // 0x4cec80
 };
@@ -75,13 +64,6 @@ public:
     void Func_639990(int a0);
     char pad_0[0x4];
     int field_4; // +0x4
-};
-
-class CUnk_638000_2 { // placeholder: class unknown (row 0x638000)
-public:
-    void Func_6397f0(int a0, char a1);
-    int field_0;  // +0x0
-    char field_4; // +0x4
 };
 
 // 0x638000
@@ -524,11 +506,7 @@ void Func_6391f0() {
 struct CPedSlots_639 {
     void Remove(CPed* ped); // 0x6397c0
     void Update(CPed* ped); // 0x639840
-    struct {
-        CPed* ped;
-        char state;
-        char pad[3];
-    } slots[16];
+    CPedSlot slots[16];
 };
 extern CPedSlots_639* gPedSlots_ca48f8; // 0xca48f8
 
@@ -544,10 +522,10 @@ void CPedSlots_639::Remove(CPed* ped) {
 }
 
 // 0x6397f0
-void CUnk_638000_2::Func_6397f0(int a0, char a1) {
-    if (field_0) {
-        field_0 = a0;
-        field_4 = a1;
+void CPedSlot::Func_6397f0(CPed* a0, char a1) {
+    if (ped) {
+        ped = a0;
+        state = a1;
     }
 }
 
@@ -567,7 +545,7 @@ void CPedSlots_639::Update(CPed* ped) {
     Func_6c7bc0(t, &a, &b);
     if (!b) {
         char c = 0, d = 0;
-        Func_6c7bf0((intptr_t)t, (CUnk_6c7ba2*)&c, (CUnk_6c7ba2*)&d);
+        Func_6c7bf0((intptr_t)t, &c, &d);
         if (!d) {
             char e = 0, f = 0;
             Func_6c7bc0(t, &e, &f);

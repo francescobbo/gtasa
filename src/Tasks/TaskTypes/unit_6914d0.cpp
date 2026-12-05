@@ -323,7 +323,7 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
                                              ped->GetCurrentWeaponSkill());
     if (field_34 & 1)
         return CreateFirstSubTask(ped);
-    CUnk_61bb76* intel = (CUnk_61bb76*)ped->m_intelligence;
+    CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
     CTaskMgr* mgr = (CTaskMgr*)((char*)ped->m_intelligence + 4);
     switch (m_pSubTask->GetTaskType()) {
         case 0x3fc:

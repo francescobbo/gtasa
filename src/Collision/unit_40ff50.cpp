@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include "Pool.h"
 #include "ColModel_41a.h"
+#include "ColLine.h"
 #include "ColPoint.h"
 #include "CompressedVector.h"
 #include "Automobile.h"
@@ -91,19 +92,6 @@ public:
     char pad_1[0x7];
     short field_8; // +0x8
     short field_a; // +0xa
-};
-
-class CUnk_40ff50_4 { // placeholder: class unknown (row 0x40ff50)
-public:
-    void Func_4103b0(CUnk_40ff50_4* p0);
-    void Func_4103e0(CUnk_40ff50_4* p0);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    char pad_c[0x4];
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
 };
 
 // 0x40ffa0
@@ -198,17 +186,14 @@ int CUnk_40ff50::Func_410320(int a0) { return field_8 + (a0 + a0 * 4) * 4; }
 int CUnk_40ff50::Func_410380(int a0) { return field_18 - (a0 * 8 - a0 + (a0 * 8 - a0) + (a0 * 8 - a0 + (a0 * 8 - a0))) - 32; }
 
 // 0x4103b0
-void CUnk_40ff50_4::Func_4103b0(CUnk_40ff50_4* p0) {
-    field_0 = p0->field_0;
-    field_4 = p0->field_4;
-    field_8 = p0->field_8;
+void CColLine::Func_4103b0(CColLine* p0) {
+    start = p0->start;
 }
 
+// copies p0's start into end (the asm reads +0x0 of p0 for both)
 // 0x4103e0
-void CUnk_40ff50_4::Func_4103e0(CUnk_40ff50_4* p0) {
-    field_10 = p0->field_0;
-    field_14 = p0->field_4;
-    field_18 = p0->field_8;
+void CColLine::Func_4103e0(CColLine* p0) {
+    end = p0->start;
 }
 
 // 0x410440
@@ -2066,9 +2051,9 @@ static void SetSurfaceA_417(char* cp, const char* s) {
 // surfaces swapped back). Col points (0x2c each, up to 32) in world space; returns their number. With
 // split, hits of A spheres with piece <= 2 each get their own col point.
 // 0x417120
-void Func_417120(CUnk_40ff50* p0) {
-    if (p0->field_2c) {
-        ColDataFreePlanes((CColData_414*)p0->field_2c);
+void Func_417120(CColModel_41a* p0) {
+    if (p0->data) {
+        ColDataFreePlanes((CColData_414*)p0->data);
     }
 }
 
@@ -2863,9 +2848,9 @@ CVector CCompressedVector::Uncompress() const {
     return r;
 }
 
-// the task manager at +4 (CUnk_6ac4b8_2)
+// the task manager at +4 (CTaskManager)
 // 0x410760
-CTask* CUnk_61bb76::FindTaskByType_410760(int type) { return ((CUnk_6ac4b8_2*)&field_4)->FindTaskByType(type); }
+CTask* CPedIntelligence::FindTaskByType_410760(int type) { return m_taskManager.FindActiveTaskByType(type); }
 
 extern CVector gCamSource_bfcdec; // 0xbfcdec
 // collision around the camera (area 0) requested and loaded

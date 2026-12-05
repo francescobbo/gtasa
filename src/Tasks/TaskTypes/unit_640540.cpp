@@ -25,7 +25,7 @@
 #include <math.h>
 #include "BaseModelInfo.h"
 #include "IkMgr.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 extern unsigned gTimeMs; // 0xc0fd74
 extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
@@ -89,34 +89,12 @@ static inline CVector* EntityPos(void* e) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
 
-class CUnk_640540 { // placeholder: class unknown (row 0x640540)
-public:
-    CUnk_640540* Func_640d80(CUnk_640540* p0);
-    char pad_0[0xc];
-    char field_c; // +0xc
-    char pad_d[0x17];
-    int field_24; // +0x24
-    char pad_28[0x4];
-    int field_2c; // +0x2c
-    char pad_30[0x444];
-    unsigned int field_474; // +0x474
-};
-
-class CUnk_640540_2 { // placeholder: class unknown (row 0x640540)
-public:
-    char pad_0[0x14];
-    char field_14; // +0x14
-    char pad_15[0x3];
-    int field_18; // +0x18
-    char pad_1c[0x10];
-    unsigned short field_2c; // +0x2c
-};
-
 // 0x6405c0
 int CTaskSimpleBeHit::GetTaskType() { return 1008; }
 
+// the anim-finished callback of CTaskSimpleBeHit (registered with this = the task)
 // 0x6406c0
-CUnk_640540* Func_6406c0(int a0, CUnk_640540* p1) {
+CTaskSimpleBeHit* Func_6406c0(int a0, CTaskSimpleBeHit* p1) {
     p1->field_24 = 0;
     p1->field_c = 1;
     return p1;
@@ -153,8 +131,9 @@ CTaskComplexKillPedOnFoot::~CTaskComplexKillPedOnFoot() {
     }
 }
 
+// a free __stdcall function on the ped (clears CPed flag 0x400000), not a task method
 // 0x640d80
-CUnk_640540* CUnk_640540::Func_640d80(CUnk_640540* p0) {
+CPed* __stdcall Func_640d80(CPed* p0) {
     p0->field_474 &= 0xffbfffff;
     return p0;
 }
@@ -187,8 +166,9 @@ CTaskComplexKillPedOnFootArmed::~CTaskComplexKillPedOnFootArmed() {
 // 0x641810
 int CTaskSimpleGangDriveBy::GetTaskType() { return 1022; }
 
+// the anim-finished callback of CTaskSimpleGangDriveBy (registered with this = the task)
 // 0x641ba0
-CUnk_640540* Func_641ba0(int a0, CUnk_640540* p1) {
+CTaskSimpleGangDriveBy* Func_641ba0(CAnimBlendAssociation* a0, CTaskSimpleGangDriveBy* p1) {
     if (p1->field_2c == a0) {
         p1->field_2c = 0;
     }
@@ -277,14 +257,15 @@ CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
         field_c->RemoveReference(&field_c);
     }
     if (field_18) {
-        field_18->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        field_18->SetDeleteCallback(AssocDeleteCB, 0);
         return;
     }
 }
 
+// the anim-finished callback of CTaskSimpleStealthKill (p0: the finished anim, p1: the task)
 // 0x642750
-void Func_642750(CUnk_640540_2* p0, CUnk_640540_2* p1) {
-    if (p0->field_2c == 348 || p0->field_2c == 350) {
+void Func_642750(CAnimBlendAssociation* p0, CTaskSimpleStealthKill* p1) {
+    if (p0->animId == 348 || p0->animId == 350) {
         p1->field_14 = 1;
     }
     p1->field_18 = 0;
@@ -371,8 +352,8 @@ CTaskSimpleBeHit::CTaskSimpleBeHit(CReferenced* attacker, int a, int b, int c) {
 // 0x6405d0
 CTaskSimpleBeHit::~CTaskSimpleBeHit() {
     if (field_24) {
-        field_24->field_1c = -4.0f;
-        field_24->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        field_24->blendDelta = -4.0f;
+        field_24->SetFinishCallback(AssocDeleteCB, 0);
     }
     if (field_8)
         field_8->RemoveReference(&field_8);
@@ -383,15 +364,15 @@ bool CTaskSimpleBeHit::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 1 || prio == 2) {
         if (!e || ((CEvent*)e)->GetEventPriority() >= 0x3e) {
             if (field_24) {
-                field_24->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+                field_24->SetFinishCallback(AssocDeleteCB, 0);
                 field_24 = 0;
             }
             field_c = 1;
             return true;
         }
-    } else if (field_24 && !(field_24->field_2e & 1)) {
-        field_24->field_2e |= 4;
-        field_24->field_1c = -4.0f;
+    } else if (field_24 && !(field_24->flags & 1)) {
+        field_24->flags |= 4;
+        field_24->blendDelta = -4.0f;
     }
     return false;
 }
@@ -416,7 +397,7 @@ void CTaskSimpleBeHit::Func_6406e0(CPed* ped) {
     }
     if (!field_d) {
         field_24 = Func_4de870(ped->m_rwObject, field_14, field_10, 8.0f);
-        field_24->Func_4d8c70(0.0f);
+        field_24->SetCurrentTime(0.0f);
         field_d = 1;
     } else {
         field_24 = Func_4e07c0(ped->m_rwObject, field_10);
@@ -425,7 +406,7 @@ void CTaskSimpleBeHit::Func_6406e0(CPed* ped) {
             return;
         }
     }
-    field_24->Func_4d8e10((intptr_t)Func_6406c0, (intptr_t)this);
+    field_24->SetFinishCallback((AnimCallback)Func_6406c0, this);
 }
 
 // 0x640800
@@ -545,7 +526,7 @@ bool CTaskComplexKillPedOnFootMelee::MakeAbortable(void* a, int b, void* c) { re
 void CTaskComplexKillPedOnFootMelee::Func_640ff0(CPed* ped) {
     field_20 = 8.0f;
     if (ped->GetIntelligence()->Func_61d2d0()) {
-        CTaskSimpleFight* fight = (CTaskSimpleFight*)((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
+        CTaskSimpleFight* fight = (CTaskSimpleFight*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
         int i = fight->field_24 - 4;
         if (i < 0)
             i = 0;
@@ -765,7 +746,7 @@ CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy() {
         RemoveAnimBlockRef((int)(block - gAnimBlocks_bd4b90) >> 5);
     }
     if (field_2c)
-        field_2c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        field_2c->SetDeleteCallback(AssocDeleteCB, 0);
     if (field_34)
         field_34->RemoveReference(&field_34);
 }
@@ -1024,8 +1005,8 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_8) {
         if (field_20) {
-            field_20->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-            if (0.0f < field_20->field_18 && 0.0f <= field_20->field_1c) {
+            field_20->SetDeleteCallback(AssocDeleteCB, 0);
+            if (0.0f < field_20->blendAmount && 0.0f <= field_20->blendDelta) {
                 Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
                 field_20 = 0;
                 return true;
@@ -1041,7 +1022,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
     if (!field_9) {
         if (field_26 < 1)
             return false;
-        if (field_1c && field_1c->field_2c == 0x2f)
+        if (field_1c && field_1c->animId == 0x2f)
             return false;
     }
     if (!field_20) {
@@ -1087,7 +1068,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
             }
             field_24 = cc;
             field_20 = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[cc - 4][0], 0xdf, 4.0f);
-            field_20->Func_4d8df0((intptr_t)Func_63d4c0, (intptr_t)this);
+            field_20->SetDeleteCallback((AnimCallback)Func_63d4c0, this);
             ped->SetMoveState(1);
             ped->field_538 = 1;
             field_24 = 0;
@@ -1115,45 +1096,45 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
             ped->m_weaponAudio.Func_4f1c70(0x9a);
         if (field_24 < 4) {
             char c = field_27;
-            if ((c == 8 || c == 0xa) && field_1c->field_20 / field_1c->field_14->field_10 > 0.4f && -4.0f < field_1c->field_1c) {
-                field_1c->field_1c = -4.0f;
+            if ((c == 8 || c == 0xa) && ((CAnimBlendAssociation*)field_1c)->currentTime / ((CAnimHierLength_4da*)field_1c->hier)->totalLength > 0.4f && -4.0f < ((CAnimBlendAssociation*)field_1c)->blendDelta) {
+                field_1c->blendDelta = -4.0f;
             } else if (c == 3) {
                 if (field_26 == 3)
                     field_26 = 0;
-                else if (-4.0f < field_1c->field_1c)
-                    field_1c->field_1c = -4.0f;
+                else if (-4.0f < field_1c->blendDelta)
+                    field_1c->blendDelta = -4.0f;
             }
         } else if (field_27 == 2) {
             if (field_26 == 2) {
-                CUnk_4d8050* a = field_1c;
-                if (a->field_2e & 1) {
-                    float t = a->field_20;
+                CAnimBlendAssociation* a = field_1c;
+                if (a->flags & 1) {
+                    float t = a->currentTime;
                     float A = *(float*)(cb + 0x48);
                     float B = *(float*)(cb + 0x4c);
-                    float end = a->field_28 + t;
+                    float end = a->timeStep + t;
                     if ((t < A && A <= end) || (t < B && B <= end)) {
-                        a->field_2e &= 0xfffe;
-                        field_1c->Func_4d8c70(A);
+                        a->flags &= 0xfffe;
+                        field_1c->SetCurrentTime(A);
                     }
                 }
             } else {
-                CUnk_4d8050* a = field_1c;
-                if (!(a->field_2e & 1) && 0.0f < a->field_18 && 0.0f <= a->field_1c)
-                    a->field_1c = -4.0f;
+                CAnimBlendAssociation* a = field_1c;
+                if (!(a->flags & 1) && 0.0f < a->blendAmount && 0.0f <= a->blendDelta)
+                    a->blendDelta = -4.0f;
                 if (field_26 >= 0xb) {
-                    field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                    field_1c->SetDeleteCallback(AssocDeleteCB, 0);
                     field_1c = 0;
                 }
             }
             if (field_26 == 2)
                 field_26 = 0;
         } else {
-            CUnk_4d8050* a = field_1c;
-            if (0.9f < a->field_18 && 0.0f <= a->field_1c) {
+            CAnimBlendAssociation* a = field_1c;
+            if (0.9f < a->blendAmount && 0.0f <= a->blendDelta) {
                 int k = field_25;
-                float t = a->field_20;
+                float t = a->currentTime;
                 float strike = *(float*)(cb + 8 + k * 4);
-                if (strike < t && t - a->field_28 < strike) {
+                if (strike < t && t - a->timeStep < strike) {
                     ped->m_audio.Func_4ed9e0(0x3c, 0.0f, 1.0f, 0, 0, *(int*)(cb + 0x5c + k * 4), 0);
                     if (field_24 == 5 && field_25 >= 0 && field_25 <= 2)
                         ped->m_audio.Func_4ed9e0(0x3c, 0.0f, 1.0f, 0, 0, *(int*)(cb + 0x5c + field_25 * 4), g_946710[field_25]);
@@ -1185,7 +1166,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                                 Func_643cd0(ped, 3);
                         } else if (mv == 4) {
                             if (field_24 == 0xc && ped->IsPlayer()) {
-                                field_1c->Func_4d8c70((float)(*(float*)(cb + 8 + field_25 * 4) - 0.01));
+                                field_1c->SetCurrentTime((float)(*(float*)(cb + 8 + field_25 * 4) - 0.01));
                             } else {
                                 field_24 = Func_63c060(ped, (unsigned char)field_26);
                                 if (ped->IsPlayer())
@@ -1272,9 +1253,9 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
             if (field_10 == 5 || (field_f == 5 && !field_2c)) {
                 // fall to the anim step
             } else if (field_2c) {
-                field_2c->field_1c = -4.0f;
-                field_2c->field_2e &= 0xfffe;
-                field_2c->field_2e |= 4;
+                field_2c->blendDelta = -4.0f;
+                field_2c->flags &= 0xfffe;
+                field_2c->flags |= 4;
                 ((CTaskSimpleUseGun*)this)->Func_63dad0(ped);
                 field_c = 1;
                 if (field_10 == 3)
@@ -1289,7 +1270,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
             }
         } else if (field_f == 5 && field_10 <= 3) {
             if (field_2c)
-                field_2c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                field_2c->SetDeleteCallback(AssocDeleteCB, 0);
             field_2c = 0;
             ((CTaskSimpleUseGun*)this)->Func_63dad0(ped);
         }
@@ -1300,14 +1281,14 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
             goto flags;
         }
         {
-            CUnk_4d8050* an = field_2c;
+            CAnimBlendAssociation* an = field_2c;
             if (field_10 == 4) {
-                if (an->field_2c != 0xe2 && an->field_2c != 0xe3 && 0.0f <= an->field_1c)
-                    an->field_1c = -4.0f;
+                if (an->animId != 0xe2 && an->animId != 0xe3 && 0.0f <= an->blendDelta)
+                    an->blendDelta = -4.0f;
             } else if (field_10 == 5) {
                 unsigned dk = (ped->field_46c >> 26) & 1;
                 char* cb = (char*)gMeleeCombos_ca4908[12]; // the gun-fire "combo": strike times +0x8, hit levels +0x50
-                if (0.9f < an->field_18 && 0.0f <= an->field_1c && *(float*)(cb + 8 + dk * 4) < an->field_20 && an->field_20 - an->field_28 < *(float*)(cb + 8 + dk * 4)) {
+                if (0.9f < an->blendAmount && 0.0f <= an->blendDelta && *(float*)(cb + 8 + dk * 4) < an->currentTime && an->currentTime - an->timeStep < *(float*)(cb + 8 + dk * 4)) {
                     CVector v;
                     MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[*(unsigned char*)(cb + 0x50 + dk)]);
                     CTaskSimpleFight strike(field_1c, 0xb, 20000);
@@ -1325,9 +1306,9 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                     float dy = him->y - me->y;
                     ped->field_55c = atan2f(-dx, dy);
                 }
-            } else if (field_10 < 1 || field_10 > 3 || !(0.0f <= an->field_1c)) {
-                if (field_10 == 0 && 0.0f < an->field_18 && 0.0f <= an->field_1c)
-                    an->field_1c = -4.0f;
+            } else if (field_10 < 1 || field_10 > 3 || !(0.0f <= an->blendDelta)) {
+                if (field_10 == 0 && 0.0f < an->blendAmount && 0.0f <= an->blendDelta)
+                    an->blendDelta = -4.0f;
             } else {
                 int duckArg = (ped->field_46c >> 26) & 1;
                 float A = ((CWeaponInfoView_625970*)wi)->Func_625970(duckArg);
@@ -1337,24 +1318,24 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                 int slotState = ped->m_weapons[ped->m_currentWeaponSlot].state;
                 if (field_10 == 2 || field_10 == 3) {
                     an = field_2c;
-                    if (an->field_18 < 0.99f || slotState == 2) {
-                        if ((an->field_2e & 1) && A <= an->field_20 && an->field_20 - an->field_28 < A) {
-                            an->field_2e &= 0xfffe;
-                            an->Func_4d8c70(A);
+                    if (an->blendAmount < 0.99f || slotState == 2) {
+                        if ((an->flags & 1) && A <= an->currentTime && an->currentTime - an->timeStep < A) {
+                            an->flags &= 0xfffe;
+                            an->SetCurrentTime(A);
                         }
-                    } else if (!(an->field_2e & 1) && A == an->field_20) {
-                        an->field_2e |= 1;
+                    } else if (!(an->flags & 1) && A == an->currentTime) {
+                        an->flags |= 1;
                     }
                 }
                 if (!((wi->flags >> 10) & 1)) {
                     an = field_2c;
-                    if ((an->field_2e & 1) && C < an->field_20 && an->field_20 - an->field_28 <= C && (field_10 == 2 || field_10 == 3)) {
+                    if ((an->flags & 1) && C < an->currentTime && an->currentTime - an->timeStep <= C && (field_10 == 2 || field_10 == 3)) {
                         field_d |= 1;
                         field_b = 1;
                         if (0 < field_36)
                             field_36--;
                     }
-                    if (((wi->flags >> 11) & 1) && !(ped->field_474 & 0x20000) && (an->field_2e & 1) && D < an->field_20 && an->field_20 - an->field_28 <= D && (field_10 == 2 || field_10 == 3)) {
+                    if (((wi->flags >> 11) & 1) && !(ped->field_474 & 0x20000) && (an->flags & 1) && D < an->currentTime && an->currentTime - an->timeStep <= D && (field_10 == 2 || field_10 == 3)) {
                         field_d |= 2;
                         field_b = 1;
                         if (0 < field_36)
@@ -1362,7 +1343,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                     }
                 } else {
                     char st = field_10;
-                    if ((st == 2 || st == 3) && A < field_2c->field_20 && field_2c->field_20 < B && (field_2c->field_2e & 1)) {
+                    if ((st == 2 || st == 3) && A < field_2c->currentTime && field_2c->currentTime < B && (field_2c->flags & 1)) {
                         if (!field_b || (st == 3 && field_36 > 0) || field_f == 2 || field_f == 3) {
                             field_d |= 1;
                             field_b = 1;
@@ -1374,28 +1355,28 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                             else
                                 field_36 = 0;
                         } else {
-                            field_2c->field_2e &= 0xfffe;
-                            field_2c->field_1c = -4.0f;
+                            field_2c->flags &= 0xfffe;
+                            field_2c->blendDelta = -4.0f;
                         }
                     }
                 }
                 an = field_2c;
-                bool playing = (an->field_2e & 1) != 0;
-                if (playing || (field_10 == 1 && field_f < 2) || (an->field_14->field_10 <= an->field_20 && an->field_1c < 0.0f)) {
-                    if (field_10 == 1 && playing && ((A <= an->field_20 && an->field_20 - an->field_28 < A) || A <= an->field_28 + an->field_20)) {
-                        an->field_2e &= 0xfffe;
-                        an->Func_4d8c70(A);
+                bool playing = (an->flags & 1) != 0;
+                if (playing || (field_10 == 1 && field_f < 2) || (((CAnimHierLength_4da*)an->hier)->totalLength <= an->currentTime && an->blendDelta < 0.0f)) {
+                    if (field_10 == 1 && playing && ((A <= an->currentTime && an->currentTime - an->timeStep < A) || A <= an->timeStep + an->currentTime)) {
+                        an->flags &= 0xfffe;
+                        an->SetCurrentTime(A);
                     }
                 } else {
                     if (field_10 <= 4 && field_f <= 4) {
-                        if (0.0f < an->field_18 && 0.0f <= an->field_1c && slotState != 2)
-                            an->field_2e |= 1;
+                        if (0.0f < an->blendAmount && 0.0f <= an->blendDelta && slotState != 2)
+                            an->flags |= 1;
                     } else if (!((wi->flags >> 18) & 1)) {
-                        an->field_1c = -4.0f;
+                        an->blendDelta = -4.0f;
                     } else {
-                        an->field_2e |= 1;
-                        if (field_2c->field_20 <= A)
-                            an->Func_4d8c70(B);
+                        an->flags |= 1;
+                        if (field_2c->currentTime <= A)
+                            an->SetCurrentTime(B);
                     }
                     char pend = field_f;
                     if (pend == 2 || pend == 3) {
@@ -1408,14 +1389,14 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                     }
                 }
                 an = field_2c;
-                if (B < an->field_20 && an->field_20 - an->field_28 <= B) {
+                if (B < an->currentTime && an->currentTime - an->timeStep <= B) {
                     char pend = field_f;
                     if (pend == 2 || pend == 3 || (field_10 == 3 && field_36 > 0 && pend != 4)) {
-                        an->Func_4d8c70(A);
+                        an->SetCurrentTime(A);
                         if (slotState == 2)
-                            field_2c->field_2e &= 0xfffe;
+                            field_2c->flags &= 0xfffe;
                         else
-                            field_2c->field_2e |= 1;
+                            field_2c->flags |= 1;
                         pend = field_f;
                         if (pend == 2 || pend == 3) {
                             if (field_10 < pend)
@@ -1425,19 +1406,19 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                             field_f = 0;
                         }
                     } else if (pend == 1) {
-                        an->Func_4d8c70(A);
-                        field_2c->field_2e &= 0xfffe;
+                        an->SetCurrentTime(A);
+                        field_2c->flags &= 0xfffe;
                         field_f = 0;
                         field_10 = 1;
                     }
                 }
                 an = field_2c;
-                if (((CWeaponInfo*)field_30 != 0) && *(float*)((char*)field_30 + 0x58) < an->field_20 && field_f == 7) {
+                if (((CWeaponInfo*)field_30 != 0) && *(float*)((char*)field_30 + 0x58) < an->currentTime && field_f == 7) {
                     field_8 = 1;
-                    if (!((an->field_2e >> 10) & 1))
-                        an->field_1c = -4.0f;
+                    if (!((an->flags >> 10) & 1))
+                        an->blendDelta = -4.0f;
                     else
-                        an->field_1c = -1.0f;
+                        an->blendDelta = -1.0f;
                 }
             }
             bool lowTarget = false;
@@ -1564,40 +1545,40 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
     if (field_28 == 0x4a && ((CVehicle*)ped->field_58c)->m_nVehicleType == 9)
         *((char*)ped->field_58c + 0x7b4) = 1;
     if (Func_648750(ped)) {
-        CUnk_4d8050* an = field_2c;
-        if ((an->field_2e & 1) && 0.3f < an->field_20 && an->field_20 - an->field_28 <= 0.3f && (field_10 == 2 || field_10 == 3))
+        CAnimBlendAssociation* an = field_2c;
+        if ((an->flags & 1) && 0.3f < an->currentTime && an->currentTime - an->timeStep <= 0.3f && (field_10 == 2 || field_10 == 3))
             Func_648900(ped);
         an = field_2c;
-        bool playing = (an->field_2e & 1) != 0;
-        if (playing || field_16 > 0 || (field_f != 2 && field_f != 3) || (an->field_14->field_10 <= an->field_20 && an->field_1c < 0.0f)) {
+        bool playing = (an->flags & 1) != 0;
+        if (playing || field_16 > 0 || (field_f != 2 && field_f != 3) || (((CAnimHierLength_4da*)an->hier)->totalLength <= an->currentTime && an->blendDelta < 0.0f)) {
             if (!playing) {
                 if (field_f == 7) {
-                    an->field_2e |= 1;
+                    an->flags |= 1;
                     field_10 = field_f;
                     field_f = 7;
-                } else if (an->field_2c != field_24) {
-                    an->field_2e |= 1;
+                } else if (an->animId != field_24) {
+                    an->flags |= 1;
                 }
-            } else if (field_10 == 1 && an->field_2c == field_24 && 0.26666668f < an->field_20 && an->field_20 - an->field_28 <= 0.26666668f) {
-                an->field_2e &= 0xfffe;
-                an->Func_4d8c70(0.26666668f);
+            } else if (field_10 == 1 && an->animId == field_24 && 0.26666668f < an->currentTime && an->currentTime - an->timeStep <= 0.26666668f) {
+                an->flags &= 0xfffe;
+                an->SetCurrentTime(0.26666668f);
             }
         } else {
-            an->field_2e |= 1;
+            an->flags |= 1;
             field_11 = (char)RandomRange(1, (int)(((CWeaponInfo*)field_30)->clipSize * 0.5));
             field_10 = field_f;
             field_f = 0;
         }
         an = field_2c;
-        if (an->field_2c == field_24 && 0.43333334f < an->field_20 && an->field_20 - an->field_28 <= 0.43333334f) {
+        if (an->animId == field_24 && 0.43333334f < an->currentTime && an->currentTime - an->timeStep <= 0.43333334f) {
             if (ped->m_weapons[ped->m_currentWeaponSlot].state == 2 && field_f <= 2) {
                 field_f = 2;
                 field_16 = 2000;
             } else {
                 char pend = field_f;
                 if (((pend == 2 || pend == 3) || (field_10 == 3 && field_11 > 0)) && field_b) {
-                    an->Func_4d8c70(0.26666668f);
-                    field_2c->field_2e |= 1;
+                    an->SetCurrentTime(0.26666668f);
+                    field_2c->flags |= 1;
                     if (field_f > field_10)
                         field_10 = field_f;
                     field_f = 0;
@@ -1606,8 +1587,8 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
                     else
                         field_11 = 0;
                 } else if (pend == 1) {
-                    an->Func_4d8c70(0.26666668f);
-                    field_2c->field_2e &= 0xfffe;
+                    an->SetCurrentTime(0.26666668f);
+                    field_2c->flags &= 0xfffe;
                     field_f = 0;
                     field_10 = 1;
                     field_16 = -1;
@@ -1616,8 +1597,8 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
         }
     }
     if (field_10 != 0 && field_10 < 4 && field_2c) {
-        CUnk_4d8050* an = field_2c;
-        if (0.5f < an->field_18 || (0.0f < an->field_1c && !(an->field_2e & 1)))
+        CAnimBlendAssociation* an = field_2c;
+        if (0.5f < an->blendAmount || (0.0f < an->blendDelta && !(an->flags & 1)))
             Func_648fd0(ped);
     }
     unsigned short t = field_16;
@@ -1695,7 +1676,7 @@ bool CTaskSimpleStealthKill::ProcessPed(void* p) {
         ped->field_55c = atan2f(-d.x, d.y);
         return false;
     }
-    if (!field_18 || field_18->field_2c == 0x15d) {
+    if (!field_18 || field_18->animId == 0x15d) {
         d.x = (float)(d.x * -1.0);
         d.y = (float)(d.y * -1.0); // sic: the heading comes out turned half a circle
         ped->field_55c = atan2f(-d.x, d.y);
@@ -1720,16 +1701,16 @@ CTaskSimpleStealthKill::CTaskSimpleStealthKill(char a, CReferenced* target, int 
 bool CTaskSimpleStealthKill::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2) {
         if (field_18) {
-            field_18->field_1c = -1000.0f;
-            field_18->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+            field_18->blendDelta = -1000.0f;
+            field_18->SetDeleteCallback(AssocDeleteCB, 0);
             field_18 = 0;
         }
         field_14 = 1;
         return true;
     }
-    if (prio == 1 && !field_8 && field_18 && field_18->field_2c == 0x15e && e && ((CEvent*)e)->GetEventType() == 9 && *(CReferenced**)((char*)e + 0x14) == field_c) {
+    if (prio == 1 && !field_8 && field_18 && field_18->animId == 0x15e && e && ((CEvent*)e)->GetEventType() == 9 && *(CReferenced**)((char*)e + 0x14) == field_c) {
         field_14 = 1;
-        field_18->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        field_18->SetDeleteCallback(AssocDeleteCB, 0);
         field_18 = 0;
         return true;
     }
@@ -1944,13 +1925,13 @@ bool CTaskSimpleFight::MakeAbortable(void* p, int prio, void* e) {
         return false;
     if (field_1c) {
         if (prio == 2)
-            field_1c->field_1c = -1000.0f;
-        field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+            field_1c->blendDelta = -1000.0f;
+        field_1c->SetDeleteCallback(AssocDeleteCB, 0);
         field_1c = 0;
     }
     if (field_20) {
-        field_20->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-        if (0.0f < field_20->field_18 && 0.0f <= field_20->field_1c) {
+        field_20->SetDeleteCallback(AssocDeleteCB, 0);
+        if (0.0f < field_20->blendAmount && 0.0f <= field_20->blendDelta) {
             if (prio == 2)
                 Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
             else
@@ -1975,7 +1956,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
         return;
     }
     if (field_1c) {
-        field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        field_1c->SetDeleteCallback(AssocDeleteCB, 0);
         field_1c = 0;
     }
     char state = field_26;
@@ -1988,11 +1969,11 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             field_14 = 1;
             int* combo = gMeleeCombos_ca4908[field_24 - 4];
             field_1c = Func_4de870(ped->m_rwObject, combo[0], move + 0xd6, 8.0f);
-            field_1c->Func_4d8e10((intptr_t)Func_63d4c0, (intptr_t)this);
-            if (field_25 == 3 && field_1c->field_20 != 0.0f)
-                field_1c->Func_4d8c70(*(float*)&gMeleeCombos_ca4908[field_24 - 4][0x11]); // the combo's +0x44
+            field_1c->SetFinishCallback((AnimCallback)Func_63d4c0, this);
+            if (field_25 == 3 && field_1c->currentTime != 0.0f)
+                field_1c->SetCurrentTime(*(float*)&gMeleeCombos_ca4908[field_24 - 4][0x11]); // the combo's +0x44
             if (ped->m_playerData) {
-                field_1c->field_24 = Func_570260(3);
+                field_1c->speed = Func_570260(3);
                 if (field_25 < 4) {
                     ped->SetMoveState(1);
                     field_27 = field_26;
@@ -2056,8 +2037,8 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             field_24 = c;
             if (!field_20) {
                 field_20 = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[c - 4][0], 0xdf, 8.0f);
-                field_20->Func_4d8df0((intptr_t)Func_63d4c0, (intptr_t)this);
-            } else if (!(1.0f <= field_20->field_18) && !(0.0f < field_20->field_1c)) {
+                field_20->SetDeleteCallback((AnimCallback)Func_63d4c0, this);
+            } else if (!(1.0f <= field_20->blendAmount) && !(0.0f < field_20->blendDelta)) {
                 field_20 = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[c - 4][0], 0xdf, 8.0f);
             }
             if (ped->IsPlayer()) {
@@ -2102,13 +2083,13 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             }
             field_1c = Func_4de870(ped->m_rwObject, 0, id, 8.0f);
             if (field_26 == 3) {
-                field_1c->Func_4d8df0((intptr_t)Func_63d4c0, (intptr_t)this);
-                field_1c->field_2e |= 4;
+                field_1c->SetDeleteCallback((AnimCallback)Func_63d4c0, this);
+                field_1c->flags |= 4;
             } else {
-                field_1c->field_2e &= 0xfffd;
-                field_1c->field_2e &= 0xffdf;
-                field_1c->field_2e |= 8;
-                field_1c->Func_4d8e10((intptr_t)Func_63d4c0, (intptr_t)this);
+                field_1c->flags &= 0xfffd;
+                field_1c->flags &= 0xffdf;
+                field_1c->flags |= 8;
+                field_1c->SetFinishCallback((AnimCallback)Func_63d4c0, this);
             }
             field_27 = field_26;
             field_26 = 0;
@@ -2120,7 +2101,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             if (!(*(unsigned short*)&gMeleeCombos_ca4908[field_24 - 4][0x21] & 0x200))
                 field_24 = 4;
             field_1c = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[field_24 - 4][0], 0xde, 8.0f);
-            field_1c->Func_4d8e10((intptr_t)Func_63d4c0, (intptr_t)this);
+            field_1c->SetFinishCallback((AnimCallback)Func_63d4c0, this);
             field_27 = field_26;
             field_26 = 0;
             return;
@@ -2155,7 +2136,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             else
                 Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 2.0f);
             if (field_20)
-                field_20->field_2e &= 0xfffe;
+                field_20->flags &= 0xfffe;
             else
                 field_8 = 1;
             field_26 = 0x10;
@@ -2297,9 +2278,9 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
         GetEventGlobalGroup()->Add(&ev, 0);
     }
     if (field_24 == 7 && field_25 == 1 && field_1c && (!hitPed || !Func_4e07c0(hitPed->m_rwObject, 0xdc))) {
-        field_1c->field_1c = -4.0f;
-        field_1c->field_2e &= 0xfffe;
-        field_1c->field_2e |= 4;
+        field_1c->blendDelta = -4.0f;
+        field_1c->flags &= 0xfffe;
+        field_1c->flags |= 4;
     }
     ped->field_720 = *pos;
     return false;
@@ -2496,8 +2477,8 @@ bool CTaskSimpleUseGun::MakeAbortable(void* p, int prio, void* e) {
         Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
     if (field_2c) {
         if (prio == 2)
-            field_2c->field_1c = -1000.0f;
-        field_2c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+            field_2c->blendDelta = -1000.0f;
+        field_2c->SetDeleteCallback(AssocDeleteCB, 0);
         field_2c = 0;
     }
     field_8 = 1;

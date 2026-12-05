@@ -5,7 +5,8 @@
 #include <windows.h>
 #include <d3d9.h>
 #include "RwGlobals.h"
-// Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
+#include "StaticObjects.h"
+// Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 extern int g_bc6110;                 // 0xbc6110
 int Func_8361d0(int, int, int, int); // 0x8361d0
 extern int g_b26098;                 // 0xb26098
@@ -24,7 +25,6 @@ public:
 
 class CUnk_4d3c7e_2 { // placeholder: class unknown (row 0x4d3c7e)
 public:
-    CUnk_4d3c7e_2* Func_4d7f70();
     int field_0;  // +0x0
     int field_4;  // +0x4
     int field_8;  // +0x8
@@ -1547,14 +1547,15 @@ void CUnk_4d3c7e::Func_4d7f20(short a0) { field_6 = a0; }
 // 0x4d7f30
 void CUnk_4d3c7e::Func_4d7f30(short a0) { field_8 = a0; }
 
-// 0x4d7f70
-CUnk_4d3c7e_2* CUnk_4d3c7e_2::Func_4d7f70() {
+// The 0x14-byte element ctor of the vector new in 0x4df660 (element stride 0x14, dtor 0x4d8330): the
+// CStatic_4d7f70 of StaticObjects.h (only the first 0x14 bytes are set; the placeholder CUnk_4d3c7e_2 is larger).
+// 0x4d7f70 target: ??0CStatic_4d7f70@@QAE@XZ
+__declspec(noinline) CStatic_4d7f70::CStatic_4d7f70() {
     field_0 = 0;
     field_4 = 0;
     field_8 = 0;
     field_c = 0;
-    field_10 = 0xffffffff;
-    return this;
+    field_10 = -1;
 }
 
 // 0x4d8030

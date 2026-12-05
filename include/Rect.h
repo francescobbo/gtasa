@@ -6,6 +6,13 @@ struct CRect {
     CRect* Include(const CRect* r);                 // 0x404200 grows this rect by r
     bool IsPointInside(float* p, float margin);     // 0x4042e0
     CRect* Set(float l, float t, float r, float b); // 0x4041c0 (a ctor in the original: returns this)
+    CRect* SetFromCenter(float x, float y, float size); // 0x4409d0 (gta-reversed name: same shape; returns this)
+    void GetCenter(float* x, float* y);                 // 0x440a10 (gta-reversed name: same behaviour)
+    void Func_404260(float dx, float dy);               // 0x404260 grows the rect by dx / dy on each side
+    bool Func_404290(const float* p);                   // 0x404290 the point (x, y) is inside (borders included)
+    bool Func_567f90(CRect* p0);                    // 0x567f90 true when the two rectangles overlap (Pools.cpp)
+    bool Func_568a40(float x, float y);                            // 0x568a40 point strictly inside (left < x < right, bottom < y < top)
+    CRect* Func_568a90(float l, float b, float r, float t);        // 0x568a90 sets the four sides (returns this)
     float left, bottom, right, top;
 };
 typedef char CRect_size_check[sizeof(CRect) == 0x10 || sizeof(void*) != 4 ? 1 : -1];

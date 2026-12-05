@@ -7,6 +7,9 @@ class CBox {
 public:
     CBox(); // 0x41a870 an empty box: min (1, 1, 1) above max (-1, -1, -1)
 
+    bool Func_568b40(float x, float y, float z); // 0x568b40 point strictly inside the box
+    float* Func_568be0(float* out);              // 0x568be0 a random point in the box (modulo of the integer extents)
+
     CVector min; // +0x0 (layout of CBox_40ffa0)
     CVector max; // +0xc
 };

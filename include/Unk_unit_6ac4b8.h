@@ -3,12 +3,6 @@
 #include "Matrix.h"
 #include "Entity.h"
 
-struct CUnk_6ac610 {
-    bool Func_6ac610(void* ped, CVector* pos, float heading);
-    char pad_0[0x24];
-    CEntity* field_24; // +0x24
-};
-
 struct CTaskSimpleJump_6ac {
     bool Func_6a94c0(void* ped); // 0x6a94c0
     void Func_6a92e0(void* ped); // 0x6a92e0
@@ -47,10 +41,4 @@ struct CPhysical_6ac {
     void Func_4259e0(CVector* pos);                                // 0x4259e0
     void Func_43bee0(float x, float y, float z);                   // 0x43bee0
     CPad_6ac* Func_6260e0();                                       // 0x6260e0
-};
-
-struct CTaskSimpleClimb_6ac {
-    void Func_6a99f0(void* ped);                              // 0x6a99f0
-    void Func_6a5a30(void* ped);                              // 0x6a5a30
-    bool Func_6ac610(void* ped, CVector* pos, float heading); // 0x6ac610
 };

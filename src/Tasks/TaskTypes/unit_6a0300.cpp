@@ -14,10 +14,10 @@
 #include <math.h>
 #include <stdlib.h>
 #include "Timer.h"
-void AssocDeleteCB(void*, void*);    // 0x4db9e0, an empty function used as a callback
-extern CIkMgr gIkMgr;                // 0xca21e0
-extern float gDraft_8a2478;          // 0x8a2478
-void* TaskNew_6a14f0(unsigned size); // 0x639c00
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+extern CIkMgr gIkMgr;                              // 0xca21e0
+extern float gDraft_8a2478;                        // 0x8a2478
+void* TaskNew_6a14f0(unsigned size);               // 0x639c00
 
 // 0x6a0300
 CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(int a0) {
@@ -251,7 +251,7 @@ struct CSitInChairFields_6a1060 {
     int field_c;
     unsigned char field_10;
     char pad_11[3];
-    CUnk_4d8050* field_14;
+    CAnimBlendAssociation* field_14;
     int field_18;
     int field_1c;
     int field_20;
@@ -265,7 +265,7 @@ struct CSitInChairFields_6a1060 {
 CTaskInteriorSitInChair::~CTaskInteriorSitInChair() {
     CSitInChairFields_6a1060* t = (CSitInChairFields_6a1060*)this;
     if (t->field_14)
-        t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
 }
 
 // ctor body inlined into 0x6a10c0 (it has no address of its own)
@@ -296,8 +296,8 @@ bool CTaskInteriorSitInChair::MakeAbortable(void* ped, int b, void* c) {
         if (gIkMgr.Func_635f30((CPed*)ped))
             gIkMgr.Func_636020((CPed*)ped, 0xfa);
         if (t->field_14) {
-            t->field_14->field_1c = gDraft_8a2478;
-            t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+            t->field_14->blendDelta = gDraft_8a2478;
+            t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
             t->field_14 = 0;
         }
         return true;
@@ -312,7 +312,7 @@ int CTaskInteriorLieInBed::GetTaskType() { return 1406; }
 // 0x6a12a0
 CTaskInteriorLieInBed::~CTaskInteriorLieInBed() {
     if (field_14) {
-        field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        field_14->SetDeleteCallback(AssocDeleteCB, 0);
         return;
     }
 }
@@ -324,8 +324,8 @@ CTask* CTaskInteriorLieInBed::Clone() { return new CTaskInteriorLieInBed(field_8
 bool CTaskInteriorLieInBed::MakeAbortable(void* ped, int b, void* c) {
     if (b == 2) {
         if (field_14) {
-            field_14->field_1c = gDraft_8a2478;
-            field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+            field_14->blendDelta = gDraft_8a2478;
+            field_14->SetDeleteCallback(AssocDeleteCB, 0);
             field_14 = 0;
         }
         char* intel = (char*)*(void**)((char*)ped + 0x47c); // CPed::m_intelligence
@@ -343,14 +343,14 @@ int CTaskInteriorSitAtDesk::GetTaskType() { return 1408; }
 // Only the field the dtor touches (the class in the header has none yet).
 struct CSitAtDeskFields_6a1490 {
     char pad_0[0x14];
-    CUnk_4d8050* field_14;
+    CAnimBlendAssociation* field_14;
 };
 
 // 0x6a1490
 CTaskInteriorSitAtDesk::~CTaskInteriorSitAtDesk() {
     CSitAtDeskFields_6a1490* t = (CSitAtDeskFields_6a1490*)this;
     if (t->field_14)
-        t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
 }
 
 extern void* gDraftVtable_8bb564[]; // 0x8bb564
@@ -722,14 +722,14 @@ public:
 };
 extern float gLayoutDraft_8a2478; // 0x8a2478
 
-void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x6a15a0
 bool CTaskInteriorSitAtDesk::MakeAbortable(void* ped, int priority, void* event) {
     if (priority == 2) {
         if (field_14 != 0) {
-            field_14->field_1c = gLayoutDraft_8a2478;
-            field_14->Func_4d8df0((int)(intptr_t)DefaultAnimCB_4db9e0, 0);
+            field_14->blendDelta = gLayoutDraft_8a2478;
+            field_14->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
             field_14 = 0;
         }
         return true;
@@ -802,12 +802,12 @@ struct CLieInBedView_6a2850 {
     unsigned char field_10;
     unsigned char field_11; // +0x11 play the lie-down anim first
     char pad_12[2];
-    CUnk_4d8050* field_14; // +0x14
-    int field_18;          // +0x18 id of the anim that ended
-    unsigned field_1c;     // +0x1c timer start
-    unsigned field_20;     // +0x20 timer length
-    char field_24;         // +0x24 timer running
-    char field_25;         // +0x25 timer restarts
+    CAnimBlendAssociation* field_14; // +0x14
+    int field_18;                    // +0x18 id of the anim that ended
+    unsigned field_1c;               // +0x1c timer start
+    unsigned field_20;               // +0x20 timer length
+    char field_24;                   // +0x24 timer running
+    char field_25;                   // +0x25 timer restarts
     char pad_26[2];
     char field_28; // +0x28 the get up anim runs
     char field_29; // +0x29 done
@@ -971,7 +971,7 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
     CLieInBedView_6a2850* t = (CLieInBedView_6a2850*)this;
     int cur = -1;
     if (t->field_14)
-        cur = (short)t->field_14->field_2c;
+        cur = (short)t->field_14->animId;
     ((CPedHelper_61bb76*)ped)->Func_5faca0(1);
     if (t->field_29 && !Func_4e07c0(ped->m_rwObject, t->field_2c + 2)) {
     done:
@@ -984,17 +984,17 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
         if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(0))
             goto done;
         if (cur == t->field_2c) {
-            t->field_14->field_1c = g_8a3ed4;
+            t->field_14->blendDelta = g_8a3ed4;
         } else if (cur == t->field_2c + 1) {
             if (!t->field_28) {
-                t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
                 t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 2, g_8a2444);
-                t->field_14->Func_4d8e10((intptr_t)Func_6a13d0, (intptr_t)this);
+                t->field_14->SetFinishCallback((AnimCallback)Func_6a13d0, this);
                 t->field_28 = 1;
                 return false;
             }
         } else if (cur == t->field_2c + 2) {
-            t->field_14->field_24 = g_8a1d44;
+            t->field_14->speed = g_8a1d44;
         }
     }
     if (!t->field_14) {
@@ -1011,12 +1011,12 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
                     t->field_24 = 1;
                 }
                 t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 1, g_8a2444);
-                t->field_14->Func_4d8e10((intptr_t)Func_6a13d0, (intptr_t)this);
+                t->field_14->SetFinishCallback((AnimCallback)Func_6a13d0, this);
                 t->field_28 = 1;
                 return false;
             }
             t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c, g_8a24b8);
-            t->field_14->Func_4d8e10((intptr_t)Func_6a13d0, (intptr_t)this);
+            t->field_14->SetFinishCallback((AnimCallback)Func_6a13d0, this);
             return false;
         }
         if (t->field_18 == t->field_2c) {
@@ -1026,7 +1026,7 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
                 t->field_24 = 1;
             }
             t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 1, g_8a2444);
-            t->field_14->Func_4d8e10((intptr_t)Func_6a13d0, (intptr_t)this);
+            t->field_14->SetFinishCallback((AnimCallback)Func_6a13d0, this);
             t->field_28 = 1;
         }
         return false;
@@ -1056,14 +1056,14 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
             t->field_1c = gTimeMs;
             t->field_25 = 0;
         }
-        if (t->field_20 + t->field_1c <= gTimeMs && (short)t->field_14->field_2c != t->field_2c + 2) {
-            t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        if (t->field_20 + t->field_1c <= gTimeMs && (short)t->field_14->animId != t->field_2c + 2) {
+            t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
             t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 2, g_8a2444);
-            t->field_14->Func_4d8e10((intptr_t)Func_6a13d0, (intptr_t)this);
+            t->field_14->SetFinishCallback((AnimCallback)Func_6a13d0, this);
             t->field_28 = 1;
         }
     }
-    if ((short)t->field_14->field_2c == t->field_2c)
+    if ((short)t->field_14->animId == t->field_2c)
         AlignToInfo_6a2850(ped, t->field_c);
     return false;
 }
@@ -1076,10 +1076,10 @@ struct CSitAtDeskView_6a2f50 {
     CInteriorInfoView_6a2850* field_c; // +0xc
     unsigned char field_10;            // +0x10 play the sit-down anim first
     char pad_11[3];
-    CUnk_4d8050* field_14; // +0x14
-    int field_18;          // +0x18 id of the anim that ended
-    CTimer field_1c;       // +0x1c
-    CTimer field_28;       // +0x28
+    CAnimBlendAssociation* field_14; // +0x14
+    int field_18;                    // +0x18 id of the anim that ended
+    CTimer field_1c;                 // +0x1c
+    CTimer field_28;                 // +0x28
     char pad_32[2];
     char field_34; // +0x34 the follow-up anim runs
     char field_35; // +0x35 done
@@ -1093,7 +1093,7 @@ extern double g_8a2228; // 0x8a2228
 // Draft: the anim is started with the desk callback; the timer comes from two random rolls (853e0c/853e30).
 struct CSitAtDeskAnim_6a2d90 {
     char pad_0[0x14];
-    CUnk_4d8050* field_14; // +0x14 the anim assoc
+    CAnimBlendAssociation* field_14; // +0x14 the anim assoc
     char pad_18[0x10];
     unsigned int field_28; // +0x28 gTimeMs at start
     int field_2c;          // +0x2c timer
@@ -1104,7 +1104,7 @@ int Func_853e30();  // 0x853e30
 void CTaskInteriorSitAtDesk::Func_6a2d90(CPed* ped, float blend) {
     CSitAtDeskAnim_6a2d90* t = (CSitAtDeskAnim_6a2d90*)this;
     if (t->field_14)
-        t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
     Func_853e0c();
     int roll = Func_853e30();
     int anim, dur;
@@ -1120,7 +1120,7 @@ void CTaskInteriorSitAtDesk::Func_6a2d90(CPed* ped, float blend) {
         dur = 7000;
     }
     t->field_14 = Func_4de870(ped->m_rwObject, 0x55, anim, blend);
-    t->field_14->Func_4d8e10((intptr_t)Func_6a15f0, (intptr_t)this);
+    t->field_14->SetFinishCallback((AnimCallback)Func_6a15f0, this);
     t->field_2c = dur - roll;
     t->field_28 = gTimeMs;
     t->field_30 = 1;
@@ -1130,7 +1130,7 @@ void CTaskInteriorSitAtDesk::Func_6a2d90(CPed* ped, float blend) {
 void CTaskInteriorSitAtDesk::Func_6a2eb0(CPed* ped) {
     CSitAtDeskFields_6a1490* t = (CSitAtDeskFields_6a1490*)this;
     if (t->field_14)
-        t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
     float r = (float)(rand() & 0xffff) * g_8a1cf8;
     int a = (int)(r * g_8a2228);
     int id;
@@ -1141,7 +1141,7 @@ void CTaskInteriorSitAtDesk::Func_6a2eb0(CPed* ped) {
     else
         id = 0x14d + (a > 10 ? 3 : 0);
     t->field_14 = Func_4de870(ped->m_rwObject, 0x55, id, g_8a24b8);
-    t->field_14->Func_4d8e10((intptr_t)Func_6a15f0, (intptr_t)this);
+    t->field_14->SetFinishCallback((AnimCallback)Func_6a15f0, this);
 }
 
 // 0x6a2f50
@@ -1150,7 +1150,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
     CSitAtDeskView_6a2f50* t = (CSitAtDeskView_6a2f50*)this;
     int cur = -1;
     if (t->field_14)
-        cur = (short)t->field_14->field_2c;
+        cur = (short)t->field_14->animId;
     ((CPedHelper_61bb76*)ped)->Func_5faca0(1);
     if (t->field_35 && !Func_4e07c0(ped->m_rwObject, 0x149)) {
         float h = LimitAngle((float)(ped->field_558 + g_8a1fa8));
@@ -1166,17 +1166,17 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
         if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(2))
             return true;
         if (cur == 0x148) {
-            t->field_14->field_1c = g_8a3ed4;
+            t->field_14->blendDelta = g_8a3ed4;
         } else if ((unsigned)(cur - 0x14a) <= 6) {
             if (!t->field_34) {
-                t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
                 t->field_14 = Func_4de870(ped->m_rwObject, 0x55, 0x149, g_8a2444);
-                t->field_14->Func_4d8e10((intptr_t)Func_6a15f0, (intptr_t)this);
+                t->field_14->SetFinishCallback((AnimCallback)Func_6a15f0, this);
                 t->field_34 = 1;
                 return false;
             }
         } else if (cur == 0x149) {
-            t->field_14->field_24 = g_8a1f38;
+            t->field_14->speed = g_8a1f38;
         }
     }
     if (!t->field_14) {
@@ -1194,7 +1194,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
                 return false;
             }
             t->field_14 = Func_4de870(ped->m_rwObject, 0x55, 0x148, g_8a24b8);
-            t->field_14->Func_4d8e10((intptr_t)Func_6a15f0, (intptr_t)this);
+            t->field_14->SetFinishCallback((AnimCallback)Func_6a15f0, this);
             return false;
         }
         if (t->field_18 == 0x148) {
@@ -1228,10 +1228,10 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
         t->field_34 = 0;
     }
     if (t->field_1c.set && (t->field_1c.reset ? (t->field_1c.start = gTimeMs, t->field_1c.reset = 0) : 0, t->field_1c.length + t->field_1c.start <= gTimeMs)) {
-        if ((short)t->field_14->field_2c != 0x149) {
-            t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        if ((short)t->field_14->animId != 0x149) {
+            t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
             t->field_14 = Func_4de870(ped->m_rwObject, 0x55, 0x149, g_8a2444);
-            t->field_14->Func_4d8e10((intptr_t)Func_6a15f0, (intptr_t)this);
+            t->field_14->SetFinishCallback((AnimCallback)Func_6a15f0, this);
             t->field_34 = 1;
         }
     } else if (t->field_28.set) {
@@ -1243,7 +1243,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
                 ((CTaskInteriorSitAtDesk*)this)->Func_6a2d90(ped, g_8a24b8);
         }
     }
-    if ((short)t->field_14->field_2c == 0x148)
+    if ((short)t->field_14->animId == 0x148)
         AlignToInfo_6a2850(ped, t->field_c);
     return false;
 }
@@ -1269,12 +1269,12 @@ struct CSitInChairView_6a2250 {
     CInteriorInfoView_6a2850* field_c; // +0xc
     unsigned char field_10;            // +0x10 play the sit anim first
     char pad_11[3];
-    CUnk_4d8050* field_14; // +0x14
-    int field_18;          // +0x18 id of the anim that ended
-    CTimer field_1c;       // +0x1c
-    char field_28;         // +0x28 the follow-up anim runs
-    char field_29;         // +0x29 done
-    char field_2a;         // +0x2a leaving
+    CAnimBlendAssociation* field_14; // +0x14
+    int field_18;                    // +0x18 id of the anim that ended
+    CTimer field_1c;                 // +0x1c
+    char field_28;                   // +0x28 the follow-up anim runs
+    char field_29;                   // +0x29 done
+    char field_2a;                   // +0x2a leaving
 };
 // 0x6a2250
 bool CTaskInteriorSitInChair::ProcessPed(void* p) {
@@ -1282,7 +1282,7 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
     CSitInChairView_6a2250* t = (CSitInChairView_6a2250*)this;
     int cur = -1;
     if (t->field_14)
-        cur = (short)t->field_14->field_2c;
+        cur = (short)t->field_14->animId;
     ((CPedHelper_61bb76*)ped)->Func_5faca0(1);
     if (t->field_29 && !Func_4e07c0(ped->m_rwObject, 0x158))
         return true;
@@ -1290,17 +1290,17 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
         if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(0))
             return true;
         if (cur == 0x157) {
-            t->field_14->field_1c = g_8a3ed4;
+            t->field_14->blendDelta = g_8a3ed4;
         } else if (cur == 0x159) {
             if (!t->field_28) {
-                t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+                t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
                 t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x158, g_8a2444);
-                t->field_14->Func_4d8e10((intptr_t)Func_6a11e0, (intptr_t)this);
+                t->field_14->SetFinishCallback((AnimCallback)Func_6a11e0, this);
                 t->field_28 = 1;
                 return false;
             }
         } else if (cur == 0x158) {
-            t->field_14->field_24 = g_8a1d44;
+            t->field_14->speed = g_8a1d44;
         }
     }
     if (!t->field_14) {
@@ -1309,7 +1309,7 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
         if (t->field_18 == -1) {
             if (!t->field_10) {
                 t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x157, g_8a24b8);
-                t->field_14->Func_4d8e10((intptr_t)Func_6a11e0, (intptr_t)this);
+                t->field_14->SetFinishCallback((AnimCallback)Func_6a11e0, this);
                 goto tail;
             }
         } else if (t->field_18 != 0x157) {
@@ -1321,7 +1321,7 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
             t->field_1c.set = 1;
         }
         t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x159, g_8a2444);
-        t->field_14->Func_4d8e10((intptr_t)Func_6a11e0, (intptr_t)this);
+        t->field_14->SetFinishCallback((AnimCallback)Func_6a11e0, this);
         t->field_28 = 1;
         goto tail;
     }
@@ -1349,18 +1349,18 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
             t->field_1c.start = gTimeMs;
             t->field_1c.reset = 0;
         }
-        if (t->field_1c.length + t->field_1c.start <= gTimeMs && (short)t->field_14->field_2c != 0x158) {
-            t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        if (t->field_1c.length + t->field_1c.start <= gTimeMs && (short)t->field_14->animId != 0x158) {
+            t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
             t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x158, g_8a2444);
-            t->field_14->Func_4d8e10((intptr_t)Func_6a11e0, (intptr_t)this);
+            t->field_14->SetFinishCallback((AnimCallback)Func_6a11e0, this);
             t->field_28 = 1;
         }
     }
-    if ((short)t->field_14->field_2c == 0x157)
+    if ((short)t->field_14->animId == 0x157)
         AlignToInfo_6a2850(ped, t->field_c);
 tail:
     // sitting (0x159): now and then the ped says something to a nearby object (speech through the IK manager)
-    if (t->field_14 && (short)t->field_14->field_2c == 0x159) {
+    if (t->field_14 && (short)t->field_14->animId == 0x159) {
         if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 1000) > 0x3d4) {
             CIntMgrFind_6a2250* node = ((CIntMgrCall_5ae1b0*)&gInteriorMgr_c3c788)->Func_5ae1b0(ped);
             if (node) {

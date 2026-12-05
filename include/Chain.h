@@ -9,6 +9,12 @@ class CObject;
 class CChain {
 public:
     void Func_56c140();      // 0x56c140 drops the held entity (+0x318)
+    void Func_56c180();                                 // 0x56c180
+    void Func_56da80();                                 // 0x56da80
+    bool Func_56c2a0(CVector p, float r, CVector* out); // 0x56c2a0
+    void Func_56c930();                                 // 0x56c930
+    void Func_56c9b0();                                 // 0x56c9b0
+    void Func_56cc70(CEntity* entity);                  // 0x56cc70
     CVector pos[32];         // +0x0
     CVector speed[32];       // +0x180
     int id;                  // +0x300

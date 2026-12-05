@@ -3,7 +3,7 @@
 #include "World.h"
 #include "Fx.h"
 #include "ColModel_41a.h"
-#include "unk/CUnk_6f53d0.h"
+#include "DamageMgr.h"
 #include "Intel.h"
 #include "TaskMgr.h"
 
@@ -45,10 +45,6 @@ int Func_6f8e10();                                                              
 int Func_73b7d0();                                                                                                                                                           // 0x73b7d0
 bool Func_636de0();                                                                                                                                                          // 0x636de0
 void Func_45dcc0();                                                                                                                                                          // 0x45dcc0
-class CUnk_6f3e47 {
-public:
-    int Func_6f55c0(); // 0x6f55c0 (unit_6f3e47.cpp; the object at +0x5a0 of a ped or vehicle)
-};
 struct CPlayerInfo_562 {
     void Clear(); // 0x562170 (unit_560fe0.cpp)
 };

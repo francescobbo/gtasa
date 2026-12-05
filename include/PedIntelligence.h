@@ -1,67 +1,42 @@
 #pragma once
 // The ped's intelligence (CPed +0x47c, 0x294 bytes, pool at 0xc018d8; ctor 0x6236b0). Kept under
 // its placeholder name: no RTTI. Task manager at +0x4 (unit_6ac4b8.cpp), see unit_61bb76.cpp.
+#include "TaskManager.h"
+#include "Timer.h"
+#include "Vector.h"
+#include "EventScanner.h"
 class CTask;
 class CPed;
 
-// the task manager at CPedIntelligence +0x4 (unit_6ac4b8.cpp)
-class CUnk_6ac4b8_2 {
-public:
-    int Func_6ad8d0();                               // 0x6ad8d0 the first non-null primary task
-    int GetTaskSecondary(int a0);                    // 0x6ad9d0 field_14[a0]
-    CTask* Func_6adb90();                            // 0x6adb90 the innermost sub task of the first primary task
-    void SetTask(CTask* t, int slot, int a);         // 0x6add10 primary slot
-    CTask* FindTaskByTypeInSlot(int slot, int type); // 0x6ad990
-    CTask* Func_6adbc0(int slot);                    // 0x6adbc0 the simplest task in a primary slot
-    void SetTaskSecondary(CTask* t, int slot);       // 0x6adda0
-    CTask* FindTaskByType(int type);                 // 0x6ad8f0 in the first primary chain, else the secondaries
+// The 0x10 block at CPedIntelligence +0x174 (0x422240 / 0x4221e0): a counter that grows by `a` each time its 3 s timer
+// runs out (name from behaviour; ctor 0x6236b0 clears it).
+struct CPedIntelTimedCount {
+    void Func_4221e0(char a); // 0x4221e0
+    char count;               // +0x0
+    CTimer timer;             // +0x4 start, length, set, reset
 };
+typedef char CPedIntelTimedCount_size_check[sizeof(CPedIntelTimedCount) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
-// the +0x18c sub-object of CPedIntelligence (ctor 0x6217d0 called by 0x6236b0; gta-reversed has CEventScanner there)
-class CUnk_6217d0 {
-public:
-    void Construct();                   // 0x6217d0
-    void Func_6218b0(CPed* ped, int a); // 0x6218b0 a == 0: the timer at +0x4 restarted, the attractors of the 16 scanned objects looked at
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x4];
-    int field_4;   // +0x4
-    int field_8;   // +0x8
-    short field_c; // +0xc
-    char pad_e[0x2];
-    int field_10;   // +0x10
-    int field_14;   // +0x14
-    short field_18; // +0x18
-    char pad_1a[0x6];
-    int field_20;   // +0x20
-    int field_24;   // +0x24
-    short field_28; // +0x28
-    char pad_2a[0x2];
-    int field_2c; // +0x2c
-    int field_30; // +0x30
-    char pad_34[0x78];
-    int field_ac;   // +0xac
-    int field_b0;   // +0xb0
-    short field_b4; // +0xb4
-    char pad_b6[0x2];
-    short field_b8; // +0xb8
-    char pad_ba[0x2];
-    int field_bc;   // +0xbc
-    int field_c0;   // +0xc0
-    short field_c4; // +0xc4
-    char pad_c6[0x2];
-    int field_c8;   // +0xc8
-    int field_cc;   // +0xcc
-    short field_d0; // +0xd0
+// The scan object at CPedIntelligence +0x238 (0x624470 on it, 0x61ff50 / 0x651370 below): a timer, then three flags.
+struct CPedIntelScan_61ff {
+    bool Func_61ff50(CPed* ped);                 // 0x61ff50
+    void Func_651370(char a0, char a1, char a2); // 0x651370
+    CTimer timer;                                // +0x0
+    char field_c;                                // +0xc
+    char field_d;                                // +0xd
+    char field_e;                                // +0xe
 };
 
 // Name: RTTI-less; size 0x294 and ctor 0x6236b0 match gta-reversed's CPedIntelligence (pooled at 0xc018d8).
-class CUnk_61bb76 { // = CPedIntelligence (typedef below; the class keeps its old name because ./match finds functions by mangled name)
+class CPedIntelligence {
 public:
-    void FlushImmediately();                // 0x61e1a0 tasks, events and scanners reset at once
-    CTask* Func_468400(int type);           // 0x468400
-    CTask* FindTaskByType_410760(int type); // 0x410760 the task manager's (+4) FindTaskByType
-    void SetSecondaryTask0(CTask* task);    // 0x46f350
-    void SetSecondaryTask4(CTask* task);    // 0x46f370
+    void Func_6513a0(char a0, char a1, char a2); // 0x6513a0
+    void Func_422240(char a);                    // 0x422240 the +0x174 block's 0x4221e0
+    void FlushImmediately();                     // 0x61e1a0 tasks, events and scanners reset at once
+    CTask* Func_468400(int type);                // 0x468400
+    CTask* FindTaskByType_410760(int type);      // 0x410760 the task manager's (+4) FindTaskByType
+    void SetSecondaryTask0(CTask* task);         // 0x46f350
+    void SetSecondaryTask4(CTask* task);         // 0x46f370
     int Func_61c120();
     int Func_61c160();
     int Func_61dcb0();
@@ -69,7 +44,6 @@ public:
     void Func_61cf00(float a0);
     void Func_61cf10(float a0);
     void Func_61dcc0(int a0);
-    void Func_61c7d0(int a0);
     void Func_61cee0();
     void Func_61ce70(int a0);
     bool Func_61e490(int a0);
@@ -109,39 +83,51 @@ public:
     void Func_61d810(bool primary, bool secondary); // 0x61d810 clears the tasks (script)
     void Func_61da30(bool setDefault);              // 0x61da30 flushes tasks and events at once
     void Func_61dd90();
-    void Func_61dfa0(); // 0x61dfa0 the event handler (+0x34) handles events                   // 0x61dd90 after the pre-render: task position fix-ups, the held weapon's fx matrix                   // 0x61d070 a ped of a type the ped hates is among the scanned ones (+0x130) within field_c8
-    int field_0;        // +0x0
-    int field_4;        // +0x4
-    char field_8;       // +0x8
-    char pad_9[7];
-    CTask* field_10; // +0x10
-    CTask* field_14; // +0x14 the task manager's primary slot 4 (0x683a00)
-    char pad_18[0x34];
+    void Func_61dfa0();         // 0x61dfa0 the event handler (+0x34) handles events                   // 0x61dd90 after the pre-render: task position fix-ups, the held weapon's fx matrix                   // 0x61d070 a ped of a type the ped hates is among the scanned ones (+0x130) within field_c8
+    int field_0;                // +0x0
+    CTaskManager m_taskManager; // +0x4 (0x30 bytes, ctor 0x6ad840)
+    char pad_34[0x18];
     int field_4c; // +0x4c
     char pad_50[0x64];
-    int field_b4;   // +0xb4
-    int field_b8;   // +0xb8
-    float field_bc; // +0xbc
-    float field_c0; // +0xc0
-    int field_c4;   // +0xc4
-    float field_c8; // +0xc8
-    char pad_cc[0x14];
+    int field_b4;           // +0xb4
+    int field_b8;           // +0xb8
+    float field_bc;         // +0xbc
+    float field_c0;         // +0xc0
+    int field_c4;           // +0xc4
+    float field_c8;         // +0xc8
+    float field_cc;         // +0xcc 30.0f from the ctor 0x6236b0
+    unsigned char field_d0; // +0xd0 0xff from the ctor
+    char field_d1;          // +0xd1 0x61e440
+    unsigned char field_d2; // +0xd2 0x61e440
+    char pad_d3[0xd];
     CPed* field_e0[16]; // +0xe0 peds (0x682570 scans them for one at a point)
-    char pad_120[0x98];
+    char pad_120[0x54];
+    CPedIntelTimedCount m_timedCount; // +0x174 (0x422240; the ctor 0x6236b0 sets it up)
+    char pad_184[0x34];
     int field_1b8; // +0x1b8
-    char pad_1bc[0xcc];
+    char pad_1bc[0x88];
+    char field_244; // +0x244 (0x6513a0)
+    char field_245; // +0x245
+    char field_246; // +0x246
+    char pad_247[0x19];
+    char field_260; // +0x260 zeroed by the ctor 0x6236b0
+    char pad_261[0xf];
+    int field_270;                                                                                          // +0x270 zeroed by the ctor
+    int field_274;                                                                                          // +0x274 the stuck counter (0x621bd0)
+    unsigned field_278;                                                                                     // +0x278 checks since the last position (0x621bd0)
+    CVector field_27c;                                                                                      // +0x27c the last position (0x621bd0)
     int field_288[1];                                                                                       // +0x288
     int field_28c;                                                                                          // +0x28c zeroed by the ctor 0x6236b0
     int field_290;                                                                                          // +0x290 zeroed by the ctor
+    void Func_651390(int a0);                                                                               // 0x651390 GetTaskSecondary(a0) on the task manager (+0x4)
     char* Construct(void* ped);                                                                             // 0x6236b0
     void Destruct();                                                                                        // 0x6238f0
-    CUnk_6217d0* GetSub18c() { return (CUnk_6217d0*)((char*)this + 0x18c); }                                // ctor 0x6236b0 passes +0x18c to 0x6217d0
-    CUnk_6ac4b8_2* GetTaskManager() { return (CUnk_6ac4b8_2*)&field_4; }                                    // the task manager at +0x4
+    CEventScanner* GetSub18c() { return (CEventScanner*)((char*)this + 0x18c); }                            // ctor 0x6236b0 passes +0x18c to 0x6217d0
+    CTaskManager* GetTaskManager() { return &m_taskManager; }                                               // the task manager at +0x4
     class CEventGroup* GetEventGroup() { return (class CEventGroup*)((char*)this + 0x68); }                 // the event group at +0x68 (inside pad_50)
     struct CEventHandler_4cd* GetEventHandler() { return (struct CEventHandler_4cd*)((char*)this + 0x34); } // the event handler at +0x34 (events/EventHandler_4cd.h)
     struct CEventHistory_4cd* GetEventHistory() { return (struct CEventHistory_4cd*)((char*)this + 0x38); } // its history (handler +0x4)
     float Func_4b35f0();                                                                                    // 0x4b35f0 the larger of +0xbc and +0xc0
     float Func_621a80(class CEntity* e, int b);                                                             // 0x621a80 (> 0: e can be seen / heard)
 };
-typedef char CPedIntelligence_size_check[sizeof(CUnk_61bb76) == 0x294 || sizeof(void*) != 4 ? 1 : -1];
-typedef CUnk_61bb76 CPedIntelligence;
+typedef char CPedIntelligence_size_check[sizeof(CPedIntelligence) == 0x294 || sizeof(void*) != 4 ? 1 : -1];

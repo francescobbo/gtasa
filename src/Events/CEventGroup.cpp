@@ -9,6 +9,7 @@ public:
     CEvent* Add(CEvent* e, bool unused);           // 0x4b2b30 a clone of the event, if the ped accepts it
     void Remove(CEvent* e);                        // 0x4b2cb0
     bool Func_4b2d00(CEvent* e);                   // 0x4b2d00
+    bool Func_4b2db0(CEvent* e);                   // 0x4b2db0
     CEvent* GetEventOfType(int type);              // 0x4b2d70
     void TickEvents();                             // 0x4b2de0 every event's +4 counter + 1
     void Compact();                                // 0x4b2e00 nulls removed, order kept
@@ -273,19 +274,11 @@ void CEventGroup::CopyToPed(char* ped) {
 
 // 0x4b3190 target: ??_GCEventGroup@@UAEPAXI@Z
 
-class CUnk_4b2a30 { // placeholder: class unknown (row 0x4b2a30)
-public:
-    bool Func_4b2db0(int a0);
-    char pad_0[0x8];
-    int field_8;    // +0x8
-    int field_c[1]; // +0xc
-};
-
 // 0x4b2db0
-bool CUnk_4b2a30::Func_4b2db0(int a0) {
+bool CEventGroup::Func_4b2db0(CEvent* e) {
     int n = field_8;
     for (int i = 0; i < n; i++) {
-        if (field_c[i] == a0) {
+        if (field_c[i] == e) {
             return true;
         }
     }

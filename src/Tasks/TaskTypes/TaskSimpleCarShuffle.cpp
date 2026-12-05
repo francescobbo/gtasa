@@ -5,6 +5,7 @@
 #include "Ped.h"
 #include "AnimAssoc.h"
 #include "LineUp.h"
+#include "AnimBlendAssoc.h"
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarShuffle::CTaskSimpleCarShuffle for 0x66b860 (the header inline; some callers inline it)
@@ -22,7 +23,7 @@ int CTaskSimpleCarShuffle::GetTaskType() { return 808; }
 bool CTaskSimpleCarShuffle::MakeAbortable(void* p0, int a1, void* p2) {
     if (a1 == 2) {
         if (field_c) {
-            ((CUnk_66b050*)field_c)->field_1c = -1000.0f; // field_c is an int in the class (its Clone only matches so)
+            ((CAnimBlendAssociation*)(intptr_t)field_c)->blendDelta = -1000.0f; // field_c is an int in the class (its Clone only matches so)
         }
         return true;
     }

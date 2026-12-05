@@ -22,6 +22,9 @@ public:
     virtual void ComputeAttractPos(int a0, int a1);       // 0x6069e0
     virtual void ComputeAttractHeading(int a0, int a1);   // 0x606b00
     virtual bool BroadcastDeparture(int a0);              // 0x60aee0 the ped leaves the queue (+0x1c); the others move up
+    void Func_605af0(int a0, char a1, float* out);        // 0x605af0 *out = a1 ? field_48 : field_44 (+0x44/+0x48/+0x54/+0x58 are the ctor args f44/f48/f54/f58)
+    float Func_605b20();                                  // 0x605b20 rand() in [-field_54, field_54]
+    float Func_605b70();                                  // 0x605b70 rand() in [-field_58, field_58]
     bool Func_606980(class CPed* ped);                    // 0x606980 ped is in +0xc or the queue (+0x1c)
     int Func_606bd0(class CPed* ped);                     // 0x606bd0 ped's index in the queue (+0x1c), -1
     class CPed* Func_606c10();                            // 0x606c10 the queue's head (+0x1c), 0 when empty

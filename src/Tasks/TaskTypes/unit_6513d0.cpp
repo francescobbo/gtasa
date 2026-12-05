@@ -15,14 +15,6 @@ void* Func_4de870_651(void* clump, int group, int id, float delta); // 0x4de870 
 void* Func_4e07c0_651(void* clump, int id);                         // 0x4e07c0
 extern unsigned gTimeMs;                                            // 0xc0fd74
 
-class CUnk_6513d0 { // placeholder: class unknown (row 0x6513d0)
-public:
-    char pad_0[0x20];
-    unsigned char field_20; // +0x20
-    char pad_21[0x3];
-    int field_24; // +0x24
-};
-
 // 0x651410
 CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie(field_c, field_10, field_14); }
 
@@ -203,7 +195,7 @@ CTaskSimpleDie::CTaskSimpleDie(const char* anim, const char* block, int flags, f
 }
 
 // 0x651e20
-CUnk_6513d0* Func_651e20(int a0, CUnk_6513d0* p1) {
+CTaskSimpleDie* Func_651e20(int a0, CTaskSimpleDie* p1) {
     p1->field_20 |= 1;
     p1->field_24 = 0;
     return p1;
@@ -349,7 +341,7 @@ struct CDuckView_651 {
 bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
 #define IN ((CIntelView*)ped->m_intelligence)
-#define MGR ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))
+#define MGR ((CTaskManager*)((char*)ped->m_intelligence + 4))
     if ((field_8 == 0 || field_8 == -1) && IN->Func_61d440(0)) {
         ((CTask*)IN->Func_61d440(0))->MakeAbortable(ped, 0, 0);
     done:
@@ -361,8 +353,8 @@ bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
         if (field_8 != 1 && field_8 != -1)
             return true;
         CTask* simplest = 0;
-        if (MGR->Func_6adb90() && MGR->Func_6adb90()->GetTaskType() == 0x19f)
-            simplest = MGR->Func_6adb90();
+        if (MGR->GetSimplestActiveTask() && MGR->GetSimplestActiveTask()->GetTaskType() == 0x19f)
+            simplest = MGR->GetSimplestActiveTask();
         if (!IN->Func_61d440(1)) {
             if (simplest)
                 simplest->MakeAbortable(ped, 1, 0);
@@ -425,7 +417,7 @@ CTaskSimpleDie::~CTaskSimpleDie() {
 bool CTaskSimpleDie::MakeAbortable(void* ped, int b, void* ev) {
     CPed* p = (CPed*)ped;
     if (b == 2) {
-        if (field_24) field_24->field_1c = gDieAnimSpeed_8a2478;
+        if (field_24) field_24->blendDelta = gDieAnimSpeed_8a2478;
         p->SetPedState(1);
         p->SetMoveState(1);
         void* vt = *(void**)ped;

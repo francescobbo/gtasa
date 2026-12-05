@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x653f40
 CTaskSimpleTurn180::CTaskSimpleTurn180() {
@@ -20,7 +20,7 @@ bool CTaskSimpleTurn180::MakeAbortable(void* a, int b, void* c) { return false; 
 // 0x653f80
 CTaskSimpleTurn180::~CTaskSimpleTurn180() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
     }
 }
 

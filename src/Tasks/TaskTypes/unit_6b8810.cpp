@@ -10,14 +10,6 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 
-class CUnk_6b8810 { // placeholder: class unknown (row 0x6b8810)
-public:
-    char pad_0[0xc];
-    char field_c; // +0xc
-    char pad_d[0x3];
-    int field_10; // +0x10
-};
-
 // 0x6b8810
 CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
     field_8 = ped;
@@ -47,7 +39,7 @@ CTaskSimpleArrestPed::~CTaskSimpleArrestPed() {
 bool CTaskSimpleArrestPed::MakeAbortable(void* a, int b, void* c) {
     if (b == 2) {
         if (field_10) {
-            field_10->field_1c = g_8a2478;
+            field_10->blendDelta = g_8a2478;
             field_10->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_10 = 0;
         }
@@ -70,7 +62,7 @@ bool CTaskSimpleArrestPed::MakeAbortable(void* a, int b, void* c) {
 }
 
 // 0x6b89c0
-CUnk_6b8810* Func_6b89c0(int a0, CUnk_6b8810* p1) {
+CTaskSimpleArrestPed* Func_6b89c0(int a0, CTaskSimpleArrestPed* p1) {
     p1->field_c = 1;
     p1->field_10 = 0;
     return p1;
@@ -1003,7 +995,7 @@ bool CTaskSimpleArrestPed::ProcessPed(void* p) {
     ped->field_55c = h;
     ped->field_558 = h;
     ped->SetOrientation(0.0f, 0.0f, h);
-    ped->m_member50c.Func_619de0(&pos, field_10->field_18);
+    ped->m_member50c.Func_619de0(&pos, field_10->blendAmount);
     return false;
 }
 

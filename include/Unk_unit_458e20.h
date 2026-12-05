@@ -6,28 +6,9 @@ struct CUnk458_PedIntel {
     int GetTaskJetPack(); // 0x61d4b0
 };
 
-struct CUnk458_Camera {
-    float GetFov();                                                        // 0x5173f0
-    void SetCamOnEntity(void* entity, int mode, int switchStyle, int unk); // 0x518f70
-    void SetFadeColour(int a);                                             // 0x518960
-};
-
-struct CUnk458_Wanted {
-    int GetWantedLevel();           // 0x41cd20
-    void SetWantedLevel(int level); // 0x626b30
-};
-
-struct CUnk458_TaskComplex {
-    void* Ctor_6a6d70(int a, float b, int c, int d); // 0x6a6d70
-};
-
 struct CUnk458_Event {
     void Ctor_4b82d0(int a, void* b, int c); // 0x4b82d0
     void Dtor_4b8320();                      // 0x4b8320
-};
-
-struct CUnk458_EventGroup {
-    void Add(void* ev, int a); // 0x4b2b30
 };
 
 struct CUnk458_Vehicle {

@@ -13,6 +13,8 @@ class CAEAudioEntity { // vtable 0x8a3170
 public:
     CAEAudioEntity() {}                                    // inlined into every derived ctor (m_Sound's ctor clears its +8, i.e. +0x10)
     ~CAEAudioEntity() {}                                   // inlined into the derived dtors: destroys m_Sound (0x4fb500)
+    void Func_449ee0();                                    // 0x449ee0 an out-of-line copy of the dtor body (vtable store, then ~CAESound)
+    void Func_449f30();                                    // 0x449f30 a second identical copy
     virtual void UpdateParameters(CAESound* a0, short a1); // 0x4e2100
     void* m_Entity;                                        // +0x4 (0 in 0x4efed0)
     CAESound m_Sound;                                      // +0x8 (0x74 bytes)
@@ -505,6 +507,7 @@ public:
     } // inlined in 0x513710 / 0x513890
     virtual void UpdateParameters(CAESound* sound, short playPos);             // 0x4e7520 (the opening sounds 0x9f / 0xa1)
     void Reset();                                                              // 0x4e7150
+    CAEDoorAudioEntity* Func_449f10();                                         // 0x449f10 an out-of-line copy of the constructor (returns this)
     void Func_4e7170(short sfx, int ev, CVector* pos, float vol, float speed); // 0x4e7170 (bank 0x33 slot 0x1f)
     void AddAudioEvent_4e7310(int ev, CVector* pos, float vol, float speed);   // 0x4e7310 (events 0x9f..0xa2)
     void AddAudioEvent(int ev, CEntity* e);                                    // 0x4e74a0 (event 0xa3, every 4 s at most)

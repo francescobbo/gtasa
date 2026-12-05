@@ -1,15 +1,17 @@
 #pragma once
-// A growable message buffer (no RTTI, name unknown): the bugstar interface's code (0x5155b0 ..) builds one
-// on the stack and appends typed fields {int type, int size, bytes} to it. Methods at the start of src/unit_515120.cpp (the bugstar object).
+// CBugstarMessage: the message buffer that CBugstarInterface::Func_5155b0 builds on the stack for a bug
+// report, then sends (Func_5154d0). It appends typed fields {int type, int size, bytes} (strings "XCoord",
+// "ZCoord", "grid", "ScreenShot" with "text"/"image" tags, sized bytes, an int 0 terminator). Name from that
+// behaviour (no RTTI); the methods are at the start of src/unit_515120.cpp.
 #include <stddef.h>
 
-class CUnk_514c50 {
+class CBugstarMessage {
 public:
-    CUnk_514c50() {
+    CBugstarMessage() {
         m_data = 0;
         m_size = 0;
     } // inlined in 0x5155b0
-    ~CUnk_514c50() {
+    ~CBugstarMessage() {
         if (m_data) operator delete(m_data);
     } // inlined in 0x5155b0
     void Func_514c50(const void* data, size_t n);           // 0x514c50 appends raw bytes
@@ -29,4 +31,4 @@ public:
     char* m_data;                                           // +0x0 (operator new / delete)
     size_t m_size;                                          // +0x4
 };
-typedef char CUnk_514c50_size_check[sizeof(CUnk_514c50) == 8 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CBugstarMessage_size_check[sizeof(CBugstarMessage) == 8 || sizeof(void*) != 4 ? 1 : -1];

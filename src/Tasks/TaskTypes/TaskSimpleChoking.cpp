@@ -11,14 +11,7 @@ extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);  // 0x407320
 
-class CUnk_63ff80 { // placeholder: class unknown (row 0x63ff80)
-public:
-    char pad_0[0xc];
-    int field_c; // +0xc
-    char pad_10[0x9];
-    char field_19; // +0x19
-};
-CUnk_63ff80* Func_640180(int a0, CUnk_63ff80* p1);
+CTaskSimpleChoking* Func_640180(int a0, CTaskSimpleChoking* p1);
 
 static inline CVector* EntityPos(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
@@ -40,7 +33,7 @@ int CTaskSimpleChoking::GetTaskType() { return 263; }
 // 0x640050
 CTaskSimpleChoking::~CTaskSimpleChoking() {
     if (field_c) {
-        field_c->field_1c = -4.0f;
+        field_c->blendDelta = -4.0f;
         field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
     if (field_8)
@@ -51,8 +44,8 @@ CTaskSimpleChoking::~CTaskSimpleChoking() {
 bool CTaskSimpleChoking::MakeAbortable(void* ped, int prio, void* e) {
     if (prio != 1 && prio != 2) {
         if (field_c) {
-            field_c->field_2e |= 4;
-            field_c->field_1c = -4.0f;
+            field_c->flags |= 4;
+            field_c->blendDelta = -4.0f;
             field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_c = 0;
         }
@@ -62,7 +55,7 @@ bool CTaskSimpleChoking::MakeAbortable(void* ped, int prio, void* e) {
     if (ev && ev->GetEventType() != 0x20 && ev->GetEventPriority() < 0x39)
         return false;
     if (field_c) {
-        field_c->field_1c = -4.0f;
+        field_c->blendDelta = -4.0f;
         field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         field_c = 0;
     }
@@ -71,7 +64,7 @@ bool CTaskSimpleChoking::MakeAbortable(void* ped, int prio, void* e) {
 }
 
 // 0x640180
-CUnk_63ff80* Func_640180(int a0, CUnk_63ff80* p1) {
+CTaskSimpleChoking* Func_640180(int a0, CTaskSimpleChoking* p1) {
     p1->field_c = 0;
     p1->field_19 = 1;
     return p1;
@@ -103,9 +96,9 @@ bool CTaskSimpleChoking::ProcessPed(void* p) {
         field_c = Func_4de870(ped->m_rwObject, 0, 0x15, 4.0f);
         field_c->Func_4d8e10((intptr_t)Func_640180, (intptr_t)this);
         float r = rand() / 32767.0;
-        field_c->field_24 = r * 0.25 + 0.75;
+        field_c->speed = r * 0.25 + 0.75;
     } else if (field_10 == 0) {
-        if (field_c->field_2c == 0x15) {
+        if (field_c->animId == 0x15) {
             field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_c = Func_4de870(ped->m_rwObject, 0, 10, 4.0f);
             field_c->Func_4d8e10((intptr_t)Func_640180, (intptr_t)this);
@@ -116,8 +109,8 @@ bool CTaskSimpleChoking::ProcessPed(void* p) {
             else
                 field_10 = RandomRange(8000, 12000);
         } else {
-            field_c->field_1c = -4.0f;
-            field_c->field_2e |= 4;
+            field_c->blendDelta = -4.0f;
+            field_c->flags |= 4;
         }
     }
     ped->Say(0x154, 0, 1.0f, 0, 0, 0);

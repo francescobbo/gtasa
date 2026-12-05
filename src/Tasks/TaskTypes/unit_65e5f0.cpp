@@ -128,7 +128,7 @@ void* CTaskComplexScreamInCarThenLeave::CreateNextSubTask(void* p) {
     int type = m_pSubTask->GetTaskType();
     if (type - 0x2c2 == 0) {
         CTask* t = GetWanderTaskByPedType(ped);
-        ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
+        ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
         return 0;
     }
     if (type - 0x2c5 == 0)
@@ -388,7 +388,7 @@ bool CTaskSimpleCarDrive::MakeAbortable(void* p, int prio, void* ev) {
 bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
     CPed* ped = (CPed*)p;
     if (field_5c & 8) {
-        CTaskSimpleCarDrive* o = (CTaskSimpleCarDrive*)((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByTypeInSlot(4, 0x2c5);
+        CTaskSimpleCarDrive* o = (CTaskSimpleCarDrive*)((CTaskManager*)((char*)ped->m_intelligence + 4))->FindTaskByTypeInSlot(4, 0x2c5);
         if (o && o != this && o->field_10) {
             field_10 = o->field_10;
             o->field_10 = 0;
@@ -949,7 +949,7 @@ void CTaskSimpleCarDrive::Func_65fe40(CPed* ped) {
 
 // 0x6600b0
 void CTaskSimpleCarDrive::Func_6600b0(CPed* ped, int* start, int* period) {
-    CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)ped->GetIntelligence()->GetTaskManager()->FindTaskByType(0x2c5);
+    CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x2c5);
     if (t) {
         *period = t->field_28;
         *start = t->field_20;

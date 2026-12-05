@@ -6,6 +6,7 @@
 #include "Weapon.h"
 #include "Pool.h"
 #include "Unk_56061a.h"
+#include "Wanted.h"
 
 class CCopPed : public CPed { // vtable 0x8b6d04
 public:
@@ -107,8 +108,8 @@ void CCopPed::Func_5fa030() {
     }
 }
 
-char* FindPlayerPed(int player);           // 0x560ee0
-CUnk_56061a* FindPlayerWanted(int player); // 0x560f00
+char* FindPlayerPed(int player);       // 0x560ee0
+CWanted* FindPlayerWanted(int player); // 0x560f00
 // 0x5fa080
 CCopPed::~CCopPed() {
     if (FindPlayerPed(-1))

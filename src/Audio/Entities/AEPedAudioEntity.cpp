@@ -763,7 +763,7 @@ void CAEPedAudioEntity::Func_4edce0() {
         }
     }
     if (PED->m_intelligence)
-        chute = ((CUnk_61bb76*)PED->m_intelligence)->GetUsingParachute();
+        chute = ((CPedIntelligence*)PED->m_intelligence)->GetUsingParachute();
     if (onFoot) {
         CPed* p = PED;
         float s = sqrtf(p->m_moveSpeed[1] * p->m_moveSpeed[1] + p->m_moveSpeed[0] * p->m_moveSpeed[0] + p->m_moveSpeed[2] * p->m_moveSpeed[2]);

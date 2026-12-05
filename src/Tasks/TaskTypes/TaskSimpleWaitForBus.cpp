@@ -20,7 +20,7 @@ extern unsigned gTimeMs; // 0xc0fd74 (unused)
 // scanned (+0x429 bit 1), nearly stopped and has a passenger seat free
 // 0x654e10
 bool CTaskSimpleWaitForBus::ProcessPed(void* p) {
-    CUnk_61bb76* intel = ((CPed*)p)->GetIntelligence();
+    CPedIntelligence* intel = ((CPed*)p)->GetIntelligence();
     int i = 0;
     do {
         char* veh = (char*)intel->field_e0[i];

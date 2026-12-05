@@ -22,6 +22,7 @@ class CEntity;
 class CEntitySeekPosCalculatorXYOffset_68a {
 public:
     virtual void Compute(CPed* ped, CEntity* e, CVector* out); // 0x6c2d40
+    void Func_68da50(CEntitySeekPosCalculatorXYOffset_68a* p0); // 0x68da50
     CVector offset;                                            // +0x4
 };
 

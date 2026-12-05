@@ -17,36 +17,29 @@ struct CEntry_6347f0 {
     RtQuat_634* field_c;  // +0xc points at the quaternion (+0x10) or another one
     char pad_10[0x30 - 0x10];
     CList_4b0300 field_30; // +0x30
-    char pad_3c[0x94 - 0x3c];
-    float field_94;                           // +0x94
-    float Func_634970();                      // 0x634970
-    __declspec(noinline) void Func_6350a0();  // 0x6350a0
-    void Func_634990(void* parent);           // 0x634990 the matrix (+0x3c) from the quaternion (+0x10) and position (+0x20), then the children
-    void Func_635130(bool x, bool y, bool z); // 0x635130
-    void Func_6351c0(bool x, bool y, bool z); // 0x6351c0
-    bool Func_6353c0(int id, int* src);       // 0x6353c0
-    void Func_634b20(float blend);            // 0x634b20
-    void Func_635420(float unused);           // 0x635420
+    char pad_3c[0x7c - 0x3c];
+    float field_7c;                                 // +0x7c (channel 0: out at Func_6348b0 p1 / p2)
+    float field_80;                                 // +0x80 (channel 1)
+    float field_84;                                 // +0x84 (channel 2)
+    float field_88;                                 // +0x88 (channel 0)
+    float field_8c;                                 // +0x8c (channel 1)
+    float field_90;                                 // +0x90 (channel 2)
+    float field_94;                                 // +0x94 the weight
+    float Func_634970();                            // 0x634970
+    void Func_6348b0(int a0, float* p1, float* p2); // 0x6348b0
+    void Func_634910(int a0, float a1, float a2);   // 0x634910
+    void Func_634980(float a0);                     // 0x634980
+    __declspec(noinline) void Func_6350a0();        // 0x6350a0
+    void Func_634990(void* parent);                 // 0x634990 the matrix (+0x3c) from the quaternion (+0x10) and position (+0x20), then the children
+    void Func_635130(bool x, bool y, bool z);       // 0x635130
+    void Func_6351c0(bool x, bool y, bool z);       // 0x6351c0
+    bool Func_6353c0(int id, int* src);             // 0x6353c0
+    void Func_634b20(float blend);                  // 0x634b20
+    void Func_635420(float unused);                 // 0x635420
 };
 void Func_634d80(void* src, CVector* out);      // 0x634d80
 void Func_635230(CVector* angles, float* quat); // 0x635230
 extern char g_946361_635;                       // 0x946361
-class CUnk_6347f0 {                             // placeholder: class unknown (row 0x6347f0)
-public:
-    void Func_634980(float a0);
-    void Func_634910(int a0, float a1, float a2);
-    void Func_6348b0(int a0, CUnk_6347f0* p1, CUnk_6347f0* p2);
-    float field_0; // +0x0
-    char pad_4[0x78];
-    float field_7c; // +0x7c
-    float field_80; // +0x80
-    float field_84; // +0x84
-    float field_88; // +0x88
-    float field_8c; // +0x8c
-    float field_90; // +0x90
-    float field_94; // +0x94
-};
-
 // 0x6347f0
 CEntry_6347f0::CEntry_6347f0() {}
 
@@ -57,25 +50,25 @@ struct CClass_c9d5c8 {
 };
 
 // 0x6348b0
-void CUnk_6347f0::Func_6348b0(int a0, CUnk_6347f0* p1, CUnk_6347f0* p2) {
+void CEntry_6347f0::Func_6348b0(int a0, float* p1, float* p2) {
     if (!a0) {
-        p1->field_0 = field_7c;
-        p2->field_0 = field_88;
+        *p1 = field_7c;
+        *p2 = field_88;
         return;
     }
     if (a0 == 1) {
-        p1->field_0 = field_80;
-        p2->field_0 = field_8c;
+        *p1 = field_80;
+        *p2 = field_8c;
         return;
     }
     if (a0 == 2) {
-        p1->field_0 = field_84;
-        p2->field_0 = field_90;
+        *p1 = field_84;
+        *p2 = field_90;
     }
 }
 
 // 0x634910
-void CUnk_6347f0::Func_634910(int a0, float a1, float a2) {
+void CEntry_6347f0::Func_634910(int a0, float a1, float a2) {
     if (!a0) {
         field_7c = a1;
         field_88 = a2;
@@ -107,7 +100,7 @@ struct RwMatrix_634 {
 };
 void RwMatrixMultiply(void* dst, RwMatrix_634* a, void* b); // 0x8260d0
 // 0x634980
-void CUnk_6347f0::Func_634980(float a0) { field_94 = a0; }
+void CEntry_6347f0::Func_634980(float a0) { field_94 = a0; }
 
 // 0x634990
 void CEntry_6347f0::Func_634990(void* parent) {

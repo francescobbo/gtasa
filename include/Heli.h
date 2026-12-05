@@ -18,7 +18,8 @@ public:
     float m_fMaxAltitude; // +0x9a8 gta-reversed; set by 0x6cff90 (TellHeliToGoToCoors: car mission 0x14)
     float field_9ac;      // +0x9ac
     float m_fMinAltitude; // +0x9b0 gta-reversed; set by 0x6cff90
-    char pad_9b4[0x9c0 - 0x9b4];
+    float field_9b4;      // +0x9b4 a heading (gta-reversed CHeli field_9B4 "heading related"); read by 0x42c410
+    char pad_9b8[0x9c0 - 0x9b8];
     float m_aSearchLightHistoryX[6]; // +0x9c0 (ring shifted once per second in 0x6fb920)
     float m_aSearchLightHistoryY[6]; // +0x9d8
     int m_nSearchLightTimer;         // +0x9f0

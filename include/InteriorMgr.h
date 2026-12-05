@@ -12,6 +12,9 @@ public:
     bool Func_5ae050(int a);                                                                // 0x5ae050
     CInteriorMgr();                                                                         // 0x5ae470
     ~CInteriorMgr();                                                                        // 0x5ae530
+    void Func_5adfc0(char v);                                                               // 0x5adfc0 sets +0x4750
+    void Func_5adfd0(char v);                                                               // 0x5adfd0 sets +0x4751
+    void Func_5adfe0(char v);                                                               // 0x5adfe0 sets +0x4752
     void Func_5adf70();                                                                     // 0x5adf70
     void Func_5ae0e0(int param_2);                                                          // 0x5ae0e0
     CNode_5ae1b0* Func_5ae1b0(int id);                                                      // 0x5ae1b0
@@ -52,7 +55,8 @@ public:
             char flag_4751; // +0x4751
         };
     };
-    char pad_4752[0x2];
+    char field_4752; // +0x4752 (0x5adfe0)
+    char pad_4753[0x1];
     int field_4754; // +0x4754 time of the last update (0xc0fd74)
 };
 typedef char CInteriorMgr_size_check[sizeof(CInteriorMgr) == 0x4758 || sizeof(void*) != 4 ? 1 : -1];

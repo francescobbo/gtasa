@@ -109,7 +109,7 @@ public:
     float m_fVelocityFrequency;   // +0x94 1.0
     float m_airResistance;        // +0x98 0.1 (name from behaviour)
     float m_elasticity;           // +0x9c (0.05 in the CPed ctor) (name from behaviour)
-    int m_buoyancyConstant;       // +0xa0 (name from behaviour)
+    float m_buoyancyConstant;     // +0xa0 (name from behaviour)
     union {
         struct {
             float m_centreOfMass;  // +0xa4 (name from behaviour)

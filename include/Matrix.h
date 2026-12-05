@@ -44,6 +44,7 @@ public:
     void Func_5b1130();                                             // 0x5b1130 the dtor's body (frees an owned attached rw matrix), called by hand on locals built with Func_5b2440
     void ScaleRotation_45db80(float s);                             // 0x45db80 right, up, at scaled by s (unit_458e20.cpp)
     void Func_5b1920();                                             // 0x5b1920 (two sqrt: re-orthonormalises the rows)
+    CVector* Func_41cba0();                                         // 0x41cba0 &up (this + 0x10), out-of-line copy used by 0x6d2c90
     CMatrix* Func_5b1e10(CMatrix* m);                               // 0x5b1e10 declaration only: the placeholder spelling of operator= that callers still use
     CMatrix& operator=(const CMatrix& m);                           // 0x5b1e10 the definition; the original declared it operator= (gta-reversed)
     CMatrix& operator*=(const CMatrix& m);                          // 0x4105d0 this = this * m (0x5b2590, 0x5b1e10)

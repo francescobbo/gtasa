@@ -18,6 +18,9 @@ public:
     float field_28;                                   // +0x28 depth (0x5547c0, name from behaviour pending)
     char* Func_410400();                              // 0x410400 address of normal (+0x10)
     void Func_410480(char v);                         // 0x410480 sets surfaceA (+0x20)
+    char Func_483720();                               // 0x483720 returns surfaceB (+0x23)
+    void Func_47f3e0(float a0);                       // 0x47f3e0 sets normal.x (+0x10)
+    void Func_48ecd0(char a0);                        // 0x48ecd0 sets the byte at +0x25 (in field_24)
     void Assign(void* o);                             // 0x41aa00  (from Ped.cpp)
     void GetSurfaceA_410460(unsigned char* out);      // 0x410460 the 3 bytes at +0x20
     void SetSurfaceB_4104a0(const unsigned char* in); // 0x4104a0 the 3 bytes at +0x23

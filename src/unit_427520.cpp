@@ -1,4 +1,5 @@
 #include "Automobile.h"
+#include "Heli.h"
 #include "DraftArg.h"
 #include "PathNode.h"
 #include "PathFind.h"
@@ -13,6 +14,7 @@
 #include "Matrix.h"
 #include "Pool.h"
 #include "Unk_422467.h"
+#include "BaseModelInfo.h"
 #include "Vector.h"
 #include "Unk_unit_427520.h"
 #include "Unk_515960.h"
@@ -20,16 +22,9 @@
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
-class CUnk_427520;
-void Func_42b6c0(CUnk_427520*, float, float, int); // 0x42b6c0
+void Func_42b6c0(CHeli*, float, float, int); // 0x42b6c0
 
 // Unit 0x427520-0x439140 (start: low objmap boundary, cut by affinity): car generation (behaviour; names ours).
-
-class CUnk_427520 { // placeholder: class unknown (row 0x427520)
-public:
-    char pad_0[0x9b4];
-    float field_9b4; // +0x9b4
-};
 
 extern double gBranchDraft_8a2270; // 0x8a2270 (0.7f widened)
 // 0x429a70
@@ -58,7 +53,7 @@ static CVector LinkNodePosition_42d(const char* node) {
 // +0x3a4 the link onwards from the old node (the one passing nearest the vehicle, unless it is a dead
 // end), +0x3b5 / +0x3b6 the directions; srand with +0x45e first when set
 // 0x42c410
-void Func_42c410(CUnk_427520* p0) { Func_42b6c0(p0, p0->field_9b4, 1000.0f, 0); }
+void Func_42c410(CHeli* p0) { Func_42b6c0(p0, p0->field_9b4, 1000.0f, 0); }
 
 // 0x42d290
 void Func_42d290(char* v) {
@@ -977,10 +972,10 @@ void Func_431910() {
         } else {
             CVector playerPos;
             CVector* pos = FindPlayerCoors_560ce0(&playerPos, -1);
-            CUnk_515960* entry = Func_515ab0()->Func_515c20(pos, false);
+            CListEntry_515* entry = Func_515ab0()->Func_515c20(pos, false);
             if (entry) {
                 if (StreamCopModels_40a780(1) && g_9e0bf0 + 30000 < gTimeInMs_431) {
-                    CPlaceable* ped = (CPlaceable*)entry->field_0;
+                    CPlaceable* ped = (CPlaceable*)entry->p;
                     CVector* pedPos = ped->GetPosition();
                     if (Draft_42d630(Func_407fd0(), pedPos->x, pedPos->y, pedPos->z))
                         g_9e0bf0 = gTimeInMs_431;
@@ -995,7 +990,7 @@ void Func_431910() {
         } else {
             CVector playerPos;
             CVector* pos = FindPlayerCoors_560ce0(&playerPos, -1);
-            CUnk_549a70* fire = g_bff250.Func_548eb0(pos, true, true);
+            CFire* fire = g_bff250.Func_548eb0(pos, true, true);
             if (fire) {
                 if (StreamCopModels2_40ac30(1) && g_9e0bf4 + 35000 < gTimeInMs_431) {
                     if (Draft_42d630(Func_408070(), fire->pos.x, fire->pos.y, fire->pos.z))
@@ -2542,7 +2537,7 @@ void Func_428560(char* obstacle, char* vehicle, float* left, float* right) {
         rightOffset = 0.0f;
         forwardOffset = -0.048f;
     } else {
-        if (!((CUnk_422467*)gModelInfos_42f[model])->Func_4224b0())
+        if (!((CAtomicModelInfo*)gModelInfos_42f[model])->Func_4224b0())
             return;
         rightOffset = 0.0f;
         forwardOffset = 0.0f;

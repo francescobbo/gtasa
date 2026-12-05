@@ -14,7 +14,7 @@
 #include <string.h>
 #include "DraftArg.h"
 #include "Matrix.h"
-#include "TaskMgr.h"
+#include "TaskManager.h"
 #include "Task.h"
 #include "Ped.h"
 #include "AEAudioEntity.h"
@@ -177,8 +177,8 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
         return;
     char* tm = *(char**)(*(char**)&this->m_Entity + 0x47c);
     if (tm) {
-        if (((CTaskMgr*)(tm + 4))->GetTaskPrimary(3))
-            ((CTaskComplexFacial*)((CTask*)((CTaskMgr*)(*(char**)((*(char**)&this->m_Entity) + 0x47c) + 4))->GetTaskPrimary(3)))->StopAll();
+        if (((CTaskManager*)(tm + 4))->GetTaskSecondary(3))
+            ((CTaskComplexFacial*)((CTask*)((CTaskManager*)(*(char**)((*(char**)&this->m_Entity) + 0x47c) + 4))->GetTaskSecondary(3)))->StopAll();
     }
     if (*(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) == 5) {
         if (((CAESound_4eee*)this->field_a0))
@@ -805,7 +805,7 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
         this->m_IsForcedAudible = 0;
         CPed* ped = (CPed*)m_Entity;
         if (ped->m_intelligence) {
-            CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
+            CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
             if (tm->GetTaskSecondary(3))
                 ((CTaskComplexFacial*)((CTask*)tm->GetTaskSecondary(3)))->StopAll();
         }
@@ -1415,7 +1415,7 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
         *(CAESound**)(((char*)&gSpeechSlots[this->m_speechSlot]) + 8) = s;
         *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 5;
         if (this->m_LastGCtx != 0x152 && this->m_LastGCtx != 0x151) {
-            CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)((CPed*)ped)->m_intelligence + 4);
+            CTaskManager* tm = (CTaskManager*)((char*)((CPed*)ped)->m_intelligence + 4);
             ((CTaskComplexFacial*)((CTask*)tm->GetTaskSecondary(3)))->SetRequest(7, 0xaf0, -1, 0);
         }
     }

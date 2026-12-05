@@ -5,6 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
+#include "Fx.h"
 #include "PedIntelligence.h"
 #include "EventGroup.h"
 #include "DamageCalc.h"
@@ -19,14 +20,6 @@ unsigned DrivingStatFrameTime();  // 0x41cbe0 the frame time in ms (name from un
 float GetStatModifier(int which); // 0x570260
 struct CPlayerView_6b8 {
     void Func_627620(char flag, float f); // 0x627620 (the player ped)
-};
-
-class CUnk_6b5690 { // placeholder: class unknown (row 0x6b5690)
-public:
-    void Func_6b7a70(int unused, float* parent);
-    void Func_6b7ac0();
-    char pad_0[0x5c];
-    CUnk_4b155f* field_5c; // +0x5c
 };
 
 extern float g_8a1dc8;          // 0x8a1dc8
@@ -79,11 +72,6 @@ CTaskSimpleSwim::~CTaskSimpleSwim() {
     if (field_20)
         ((CEntity*)field_20)->CleanUpOldReference((void**)&field_20);
 }
-
-struct CUnk_b12650_6b7 {
-    CUnk_4b155f* Func_4b1200(const char* name, float* pos, float* parent, bool ignoreBounds); // 0x4b1200
-}; // fx manager at 0xb12650
-extern CUnk_b12650_6b7 gFxMgr_6b7a70; // 0xb12650
 
 struct CPad_swim {
     bool Func_5511a0();
@@ -440,11 +428,11 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         Func_8260c0(fx);
         if ((*(void**)&this->field_5c) == 0) {
             float zero[3] = {0.0f, 0.0f, 0.0f};
-            CUnk_4b155f* ripple = gFxMgr_6b7a70.Func_4b1200("water_ripples", zero, (float*)fx, false);
+            CFxSystem* ripple = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)zero, (RwMatrix_fx*)fx, false);
             this->field_5c = ripple;
             if (ripple) {
                 ripple->Func_4b1f40();
-                ripple->Func_4b1910();
+                ripple->Play();
             }
         }
         if ((*(void**)&this->field_5c) != 0) {
@@ -485,7 +473,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         char* near[3] = {b18, b22, b35};
         for (int i = 0; i < 3; i++) {
             if (Abs6b(*(float*)(near[i] + 8) - wz) < (float)g_8a1e28) {
-                CUnk_4b155f* fx = gFxMgr_6b7a70.Func_4b1200("water_swim", (float*)near[i], 0, false);
+                CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", (CVector*)near[i], 0, false);
                 if (fx) {
                     Func_4b19f0(fx, 0);
                     ((CPedAudio_swim*)(p + 0x138))->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
@@ -494,7 +482,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         }
         if ((float)g_8a1e28 <= Abs6b(*(float*)(b2b + 8) - wz))
             return;
-        CUnk_4b155f* fx = gFxMgr_6b7a70.Func_4b1200("water_swim", (float*)b2b, 0, false);
+        CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", (CVector*)b2b, 0, false);
         if (!fx)
             return;
         Func_4b19f0(fx, 0);
@@ -533,17 +521,17 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
 }
 
 // 0x6b7a70
-void CUnk_6b5690::Func_6b7a70(int unused, float* parent) {
+void CTaskSimpleSwim::Func_6b7a70(int unused, float* parent) {
     float pos[3] = {0.0f, 0.0f, 0.0f};
-    field_5c = gFxMgr_6b7a70.Func_4b1200("water_ripples", pos, parent, false);
+    field_5c = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)pos, (RwMatrix_fx*)parent, false);
     if (field_5c) {
         field_5c->Func_4b1f40();
-        field_5c->Func_4b1910();
+        field_5c->Play();
     }
 }
 
 // 0x6b7ac0
-void CUnk_6b5690::Func_6b7ac0() {
+void CTaskSimpleSwim::Func_6b7ac0() {
     if (field_5c) {
         field_5c->Kill();
         field_5c = 0;
@@ -603,9 +591,9 @@ bool CTaskSimpleSwim::MakeAbortable(void* p, int priority, void* event) {
         ped->field_534 = 1;
         ped->field_538 = 1;
         if (field_c != 0xbf) {
-            CUnk_4d8050* anim = Func_4e07c0(ped->m_rwObject, field_c);
+            CAnimBlendAssociation* anim = Func_4e07c0(ped->m_rwObject, field_c);
             if (anim)
-                anim->field_1c = -4.0f;
+                anim->blendDelta = -4.0f;
         }
         ped->ResetTurnSpeed();
     } else {
@@ -639,17 +627,17 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
         ped->field_534 = 1;
         ped->field_538 = 1;
     } else if (field_54 > g_949224 || (ped->field_46c & 0x100)) {
-        CUnk_4d8050* anim = 0;
+        CAnimBlendAssociation* anim = 0;
         if (field_c != 0xbf)
             anim = Func_4e07c0(ped->m_rwObject, field_c);
         ped->field_538 = 1;
         ped->field_534 = 1;
         int id = 3;
         if (anim) {
-            if (anim->field_2c == 0x80)
-                anim->field_2e |= 8;
+            if (anim->animId == 0x80)
+                anim->flags |= 8;
             else
-                anim->field_1c = -4.0f;
+                anim->blendDelta = -4.0f;
             if (field_c == 0x137) {
                 id = 0;
                 ped->field_534 = 4;
@@ -684,7 +672,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
                     ped->m_playerData->m_fMoveBlendRatio = 0.0f;
                     Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
                     ped->ResetTurnSpeed();
-                    ((CUnk_6b5690*)this)->Func_6b7ac0();
+                    Func_6b7ac0();
                     return true;
                 }
                 if (1.0f < ped->m_playerData->m_fMoveBlendRatio)
@@ -697,9 +685,9 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
             char flag = 0;
             if (field_a == 4) {
                 flag = 1;
-                CUnk_4d8050* a = Func_4e07c0(ped->m_rwObject, 0x13a);
+                CAnimBlendAssociation* a = Func_4e07c0(ped->m_rwObject, 0x13a);
                 if (a)
-                    v = (float)(a->field_24 * a->field_18 + 1.0);
+                    v = (float)(a->speed * a->blendAmount + 1.0);
             }
             ((CPlayerView_6b8*)ped)->Func_627620(flag, v);
             if (field_8 && field_a != 4) {
