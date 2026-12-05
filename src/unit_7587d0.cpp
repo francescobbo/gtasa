@@ -37,7 +37,7 @@
 #include "ColData.h"
 #include "WindModifiers.h"
 #include "CullZone.h"
-#include "Unk_548b80.h"
+#include "FireMgr.h"
 #include "Timer.h"
 #include "Sector.h"
 #include "Zone.h"
@@ -193,7 +193,7 @@ static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
     short* edges = gShadowEdges_d0bba8;
     int n = rec->numTris;
     rec->fc = 0;
-    int nv = sd->field_24;
+    int nv = sd->m_nNumShadowVertices;
     unsigned short ne = 0;
     CVector* lv = gShadowLocal_d0bbac;
     CVector* wv = gShadowWorld_d0bbb0;
@@ -975,7 +975,7 @@ void CAutomobile::Func_75bf90(void* fire) {
         unsigned idx = g_bfc4a1;
         float* fb = &g_bfc74c[idx * 0x8e];
         float fpi = g_8a1fa8;
-        if (((unsigned char*)((char*)&gCamera.m_cams[0] + 0xc))[idx * 0x11c] == 0x12) {
+        if ((unsigned char)gCamera.m_cams[idx].m_nMode == 0x12) {
             CVector v = {fb[0], fb[1], fb[2]};
             CVector tmp;
             CVector* pr = Multiply3x3_VM(&tmp, &v, (CMatrix*)(size_t)(*(int*)&this->m_matrix));
@@ -1268,7 +1268,7 @@ void Func_75ce50();                                   // 0x75ce50
 float DistToLine(CVector* a, CVector* b, CVector* p); // 0x415cd0
 __declspec(noinline) bool WheelEffectsInterior();     // 0x7608d0 (above)
 __declspec(noinline) bool PlayerNoRain();             // 0x7608e0 (above)
-static inline CVector* CamPos_75d() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement; }
+static inline CVector* CamPos_75d() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
 extern short gWeatherRegion; // 0xd0d064
 // the weather region of the camera's (or the given) x / y: 3, 4, 2, 1 or 0 (by the boxes below)
 // 0x75cc60
@@ -1304,7 +1304,7 @@ void SetWeatherRegion_75cc60(CVector* p) {
 void Func_75ce50() {
     char prt[0x1c];
     ((CFxPrtMult*)prt)->SetUp_4b29d0(g_8a403c, c_8a2318, c_8affd0, g_8a1f3c, 1.0f, 0.0f, c_8a23c4);
-    float* pf = ((char*)gCamera.m_matrix) == 0 ? ((float*)&gCamera.m_placement) : (float*)(((char*)gCamera.m_matrix) + 0x30);
+    float* pf = ((char*)gCamera.m_matrix) == 0 ? (&gCamera.m_placement.x) : (float*)(((char*)gCamera.m_matrix) + 0x30);
     float px = pf[0] + g_bfcdcc * g_8a17c8;
     float py = g_8a17c8 * g_bfcdd0 + pf[1];
     float pz = pf[2];
@@ -2463,7 +2463,7 @@ void Func_75ef10(float x, float y, float z, int w, float r) {
     int n = g_d0d108;
     if (n >= 16)
         return;
-    float* ref = (float*)(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)((float*)&gCamera.m_placement));
+    float* ref = (float*)(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)(&gCamera.m_placement.x));
     float t[4]; // t[0..2] the offsets from the camera, t[3] the distance
     t[0] = x - ref[0];
     t[1] = y - ref[1];

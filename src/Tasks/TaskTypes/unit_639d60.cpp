@@ -89,52 +89,22 @@ CTaskSimpleAnim* Func_639f60(int a0, CTaskSimpleAnim* p1) {
 }
 
 // CTaskSimpleRunAnim's ctors (a CTaskSimpleAnim: +0x8 the anim, +0xc bit 2 the flag, +0x10 group,
-// +0x14 id, +0x18 blend delta, +0x1c the task type). Raw views storing the original vtable: the
-// header's class lacks the CTaskSimpleAnim base, so no vtable of ours is emitted (shortcut: the
-// header's RunAnim hierarchy is flat, rebase it on CTaskSimpleAnim when its Clone/Vfunc6/Vfunc7 exist)
-struct CTaskSimpleRaw_639 {
-    void Construct(); // 0x639a10 (CTaskSimple ctor)
-};
-extern char gTaskSimpleRunAnimVtbl_8b8318[]; // 0x8b8318
-struct CTaskSimpleRunAnimRaw_639 {
-    char* Ctor_639f80(int group, int id, float blend, char flag);                               // 0x639f80
-    char* Ctor_639fd0(int group, int id, float blend, short type, const char* name, char flag); // 0x639fd0
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    int field_8; // +0x8
-    char pad_c[0x4];
-    int field_10;   // +0x10
-    int field_14;   // +0x14
-    float field_18; // +0x18
-    short field_1c; // +0x1c
-};
-// 0x639f80
-char* CTaskSimpleRunAnimRaw_639::Ctor_639f80(int group, int id, float blend, char flag) {
-    char* b = (char*)this;
-    ((CTaskSimpleRaw_639*)b)->Construct();
-    this->field_18 = blend;
-    b[0xc] = (flag & 1) * 4 | (b[0xc] & 0xf8);
-    this->field_14 = id;
-    this->field_8 = 0;
-    *(char**)b = gTaskSimpleRunAnimVtbl_8b8318;
-    this->field_10 = group;
-    this->field_1c = 0x190;
-    return b;
+// +0x14 id, +0x18 blend delta, +0x1c the task type). The CTaskSimpleAnim base ctor (0x639d60) is inlined.
+// 0x639f80 target: ??0CTaskSimpleRunAnim@@QAE@HHMD@Z
+CTaskSimpleRunAnim::CTaskSimpleRunAnim(int group, int id, float blend, char flag) : CTaskSimpleAnim(flag) {
+    field_18 = blend;
+    field_14 = id;
+    field_10 = group;
+    field_1c = 0x190;
 }
 
 // the name is not kept
-// 0x639fd0
-char* CTaskSimpleRunAnimRaw_639::Ctor_639fd0(int group, int id, float blend, short type, const char* name, char flag) {
-    char* b = (char*)this;
-    ((CTaskSimpleRaw_639*)b)->Construct();
-    this->field_18 = blend;
-    b[0xc] = (flag & 1) * 4 | (b[0xc] & 0xf8);
-    this->field_14 = id;
-    this->field_8 = 0;
-    *(char**)b = gTaskSimpleRunAnimVtbl_8b8318;
-    this->field_10 = group;
-    this->field_1c = type;
-    return b;
+// 0x639fd0 target: ??0CTaskSimpleRunAnim@@QAE@HHMFPBDD@Z
+CTaskSimpleRunAnim::CTaskSimpleRunAnim(int group, int id, float blend, short type, const char* name, char flag) : CTaskSimpleAnim(flag) {
+    field_18 = blend;
+    field_14 = id;
+    field_10 = group;
+    field_1c = type;
 }
 
 CAnimBlock_639* FindAnimBlock(const char* name);         // 0x4dda70
@@ -178,7 +148,7 @@ void CTaskSimpleRunNamedAnim::Func_63a1f0(void* p) {
     field_c &= ~0x40;
 }
 
-// 0x63a2c0
+// 0x63a2c0 target: ??0CTaskSimpleRunTimedAnim@@QAE@HHMMHFPBDD@Z
 CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(int group, int id, float blend, float delta, int time, short type,
                                                  const char* name, char flag)
     : CTaskSimpleAnim(flag) {
@@ -194,41 +164,14 @@ CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(int group, int id, float blend,
     this->field_30 = type;
 }
 
-struct CHandSignalAnimRaw_63a {
-    CTask* Construct(int group, float blend, char alternate, char keepAnim);
-    void ConstructTaskSimple(); // 0x639a10
-    void DestroyBase();         // 0x639da0
-    void Destroy();
-    void* Delete(unsigned deleteFlags);
-    CTask* Clone();
-    void Start(CPed* ped);
-    bool Process(void* actor);
-    bool Abort(void*, int, void*);
-    char pad_0[0x8];
-    CAnimBlendAssociation* anim;
-    unsigned char flags;
-    char pad_d[3];
-    int group;
-    float blend;
-    bool alternate;
-    char pad_19[3];
-    CEntity* hands[2];
-};
-typedef char CHandSignalAnimRaw_size_check[sizeof(CHandSignalAnimRaw_63a) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
-extern void* gHandSignalSimpleVtable_8b83b8[]; // 0x8b83b8
-
 // 0x63a540
-CTask* CHandSignalAnimRaw_63a::Construct(int animGroup, float blendDelta, char alternateModel, char keepAnim) {
-    ConstructTaskSimple();
-    blend = blendDelta;
-    flags = (flags & 0xf8) | ((keepAnim & 1) << 2);
-    anim = 0;
-    hands[0] = 0;
-    hands[1] = 0;
-    *(void***)this = gHandSignalSimpleVtable_8b83b8;
-    group = animGroup;
-    alternate = alternateModel != 0;
-    return (CTask*)this;
+CTaskSimplePlayHandSignalAnim::CTaskSimplePlayHandSignalAnim(int animGroup, float blendDelta, char alternateModel, char keepAnim)
+    : CTaskSimpleAnim(keepAnim) {
+    field_14 = blendDelta;
+    field_1c[0] = 0;
+    field_1c[1] = 0;
+    field_10 = animGroup;
+    field_18 = alternateModel != 0;
 }
 
 // 0x63a590
@@ -238,21 +181,19 @@ void WorldRemove(CEntity* object); // 0x57c480
 void WorldAdd(CEntity* object);    // 0x57c410
 
 // 0x63a5a0
-void CHandSignalAnimRaw_63a::Destroy() {
-    *(void***)this = gHandSignalSimpleVtable_8b83b8;
+CTaskSimplePlayHandSignalAnim::~CTaskSimplePlayHandSignalAnim() {
     for (int i = 0; i < 2; ++i) {
-        if (hands[i]) {
-            WorldRemove(hands[i]);
-            delete hands[i];
+        if (field_1c[i]) {
+            WorldRemove(field_1c[i]);
+            delete field_1c[i];
             --gNumTempObjects;
         }
     }
-    DestroyBase();
 }
 
 // 0x63a640
-bool CHandSignalAnimRaw_63a::Abort(void* ped, int priority, void* event) {
-    return ((CTaskSimpleAnim*)this)->CTaskSimpleAnim::MakeAbortable(ped, priority, event);
+bool CTaskSimplePlayHandSignalAnim::MakeAbortable(void* ped, int priority, void* event) {
+    return CTaskSimpleAnim::MakeAbortable(ped, priority, event);
 }
 
 struct CHandSignalIK_63a {
@@ -277,17 +218,18 @@ static CEntity* CreateAnimatedHand_63a(int model, CPed* ped, char left, int anim
 }
 
 // 0x63a650
-void CHandSignalAnimRaw_63a::Start(CPed* ped) {
+void CTaskSimplePlayHandSignalAnim::Func_63a650(CPed* ped) {
     float random = (float)((rand() & 0xffff) * 0.000030517578125);
     int animation = 0x140 - (int)(random * -5.0);
     bool both = !ped->GetHeldEntity() && !(*(CHandSignalIK_63a*)&gIkMgr).HasChain(0, ped) && *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 0;
-    anim = Func_4de870(ped->m_rwObject, both ? 0x4d : 0x4e, animation, blend);
+    CAnimBlendAssociation* anim = Func_4de870(ped->m_rwObject, both ? 0x4d : 0x4e, animation, field_14);
+    field_8 = (intptr_t)anim;
     anim->SetFinishCallback((AnimCallback)Func_639f60, this);
-    if (group == -1)
+    if (field_10 == -1)
         return;
-    hands[0] = CreateAnimatedHand_63a(alternate ? 0x18c : 0x18a, ped, 1, 0x4f, group);
+    field_1c[0] = CreateAnimatedHand_63a(field_18 ? 0x18c : 0x18a, ped, 1, 0x4f, field_10);
     if (both)
-        hands[1] = CreateAnimatedHand_63a(alternate ? 0x18d : 0x18b, ped, 0, 0x50, group);
+        field_1c[1] = CreateAnimatedHand_63a(field_18 ? 0x18d : 0x18b, ped, 0, 0x50, field_10);
 }
 
 // 0x63a990
@@ -300,13 +242,8 @@ CTaskComplexPlayHandSignalAnim::CTaskComplexPlayHandSignalAnim(int a0, float a1)
 // 0x63a9c0
 int CTaskComplexPlayHandSignalAnim::GetTaskType() { return 426; }
 
-struct CHandSignalSelection_63a {
-    int Group(CPed* ped);
-    bool AlternateModels(CPed* ped);
-};
-
 // 0x63ab70
-int CHandSignalSelection_63a::Group(CPed* ped) {
+int CTaskComplexPlayHandSignalAnim::Group(CPed* ped) {
     int type = ped->m_pedType;
     if (type == 7)
         return 0x140;
@@ -320,7 +257,7 @@ int CHandSignalSelection_63a::Group(CPed* ped) {
 }
 
 // 0x63abd0
-bool CHandSignalSelection_63a::AlternateModels(CPed* ped) {
+bool CTaskComplexPlayHandSignalAnim::AlternateModels(CPed* ped) {
     switch (ped->m_modelIndex) {
         case 0x67:
         case 0x69:
@@ -339,7 +276,7 @@ void* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(void* actor) {
     if ((*(CHandSignalIK_63a*)&gIkMgr).HasChain(1, ped))
         return 0;
     if (field_c == -1) {
-        field_c = ((CHandSignalSelection_63a*)this)->Group(ped);
+        field_c = Group(ped);
         if (field_c == -1)
             return 0;
     }
@@ -363,19 +300,15 @@ void AddAnimBlockRef(int block);             // 0x4de140
 struct CSignalSequenceCtor_63a {
     CTaskComplexSequence* Construct(); // 0x654f40
 };
-struct CBuildHandSignalTask_63a {
-    CTask* Create(int type);
-};
-
 // 0x63a9d0
-CTask* CBuildHandSignalTask_63a::Create(int type) {
+CTask* CTaskComplexPlayHandSignalAnim::CreateSubTask(int type) {
     if (type == 203) {
         void* memory = CTask::operator new(0x20);
         return memory ? (CTask*)((CTaskSimpleStandStill*)memory)->Func_651550(0, 1, 0, 8.0f) : 0;
     }
     if (type != 425)
         return 0;
-    CTaskComplexPlayHandSignalAnim* signal = (CTaskComplexPlayHandSignalAnim*)this;
+    CTaskComplexPlayHandSignalAnim* signal = this;
     void* memory = CTask::operator new(0x40);
     CTaskComplexSequence* sequence = memory ? ((CSignalSequenceCtor_63a*)memory)->Construct() : 0;
     memory = CTask::operator new(0x20);
@@ -385,8 +318,7 @@ CTask* CBuildHandSignalTask_63a::Create(int type) {
         pause = (CTask*)((CTaskSimpleStandStill*)memory)->Func_651550((int)(random * 1500.0), 0, 0, 8.0f);
     }
     sequence->AddTask(pause);
-    memory = CTask::operator new(0x24);
-    CTask* anim = memory ? ((CHandSignalAnimRaw_63a*)memory)->Construct(signal->field_c, signal->field_10, signal->field_14 & 8 ? -1 : 0, 0) : 0;
+    CTask* anim = new CTaskSimplePlayHandSignalAnim(signal->field_c, signal->field_10, signal->field_14 & 8 ? -1 : 0, 0);
     sequence->AddTask(anim);
     return sequence;
 }
@@ -417,22 +349,18 @@ void* CTaskComplexPlayHandSignalAnim::ControlSubTask(void*) {
         }
     }
     if ((field_14 & 4) && m_pSubTask->GetTaskType() == 203)
-        return ((CBuildHandSignalTask_63a*)this)->Create(425);
+        return CreateSubTask(425);
     return previous;
 }
 
 // 0x63ae20
 CTask* CTaskSimpleRunAnim::Clone() {
-    char* q = (char*)this;
-    void* m = CTask::operator new(0x20);
-    return m ? (CTask*)((CTaskSimpleRunAnimRaw_639*)m)->Ctor_639f80((*(int*)&this->pad_10[0]), (*(int*)&this->pad_10[4]), (*(float*)&this->pad_10[8]), (field_c & 4) >> 2)
-             : 0;
+    return new CTaskSimpleRunAnim(field_10, field_14, field_18, (field_c & 4) >> 2);
 }
 
 // 0x63b120
-CTask* CHandSignalAnimRaw_63a::Clone() {
-    void* memory = CTask::operator new(0x24);
-    return memory ? ((CHandSignalAnimRaw_63a*)memory)->Construct(group, blend, alternate, (flags & 4) != 0) : 0;
+CTask* CTaskSimplePlayHandSignalAnim::Clone() {
+    return new CTaskSimplePlayHandSignalAnim(field_10, field_14, field_18, (field_c & 4) != 0);
 }
 
 // 0x63b1c0
@@ -444,25 +372,19 @@ CTask* CTaskComplexPlayHandSignalAnim::Clone() {
 
 // 0x63b3a0 target: ??_GCTaskSimpleRunTimedAnim@@UAEPAXI@Z
 
-// 0x63b590
-void* CHandSignalAnimRaw_63a::Delete(unsigned deleteFlags) {
-    Destroy();
-    if (deleteFlags & 1)
-        CTask::operator delete(this);
-    return this;
-}
+// 0x63b590 target: ??_GCTaskSimplePlayHandSignalAnim@@UAEPAXI@Z
 
 // 0x63b5c0
-bool CHandSignalAnimRaw_63a::Process(void* actor) {
+bool CTaskSimplePlayHandSignalAnim::ProcessPed(void* actor) {
     CPed* ped = (CPed*)actor;
-    if ((*(CHandSignalIK_63a*)&gIkMgr).HasChain(1, ped) || (flags & 1))
+    if ((*(CHandSignalIK_63a*)&gIkMgr).HasChain(1, ped) || (field_c & 1))
         return true;
-    if (!anim) {
+    if (!field_8) {
         if (gNumTempObjects + 1 > 0x95)
             return true;
-        Start(ped);
+        Func_63a650(ped);
     }
-    return (flags & 1) != 0;
+    return (field_c & 1) != 0;
 }
 
 void RemoveAnimBlockRef(int block); // 0x4de160
@@ -516,8 +438,8 @@ bool CTaskSimpleRunAnim::ProcessPed(void* p) {
     char* q = (char*)this;
     if (field_c & 1)
         return true;
-    if (!field_8 && !Func_4e07c0(ped->m_rwObject, (*(int*)&this->pad_10[4]))) {
-        CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, (*(int*)&this->pad_10[0]), (*(int*)&this->pad_10[4]), (*(float*)&this->pad_10[8]));
+    if (!field_8 && !Func_4e07c0(ped->m_rwObject, field_14)) {
+        CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, field_10, field_14, field_18);
         field_8 = (intptr_t)a;
         a->SetFinishCallback((AnimCallback)Func_639f60, this);
     }
@@ -629,20 +551,8 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
     return field_c & 1;
 }
 
-// Field offsets follow the original object layout.
-class CBulkView_639d60 {
-public:
-    unsigned short Func_63a3e0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x6c];
-    unsigned short field_6c; // +0x6c
-};
-
 // 0x63a3e0
-unsigned short CBulkView_639d60::Func_63a3e0() {
-    int param_1 = (intptr_t)this;
-    return this->field_6c;
-}
+int CTaskSimpleRunAnimLoopedMiddle::GetTaskType() { return field_6c; }
 
 class CTypedBulkCall_4d8d70 {
 public:
@@ -652,42 +562,12 @@ class CTypedBulkCall_4da100 {
 public:
     void Call(float*, float); // 0x4da100
 };
-class CTypedBulkCall_639da0 {
-public:
-    void Call(); // 0x639da0
-};
-int* TypedBulkCall_4de620(int, int, unsigned int, float); // 0x4de620
-int* TypedBulkCall_4de870(int, int, int, float);          // 0x4de870
-void TypedBulkCall_639c10(int);                           // 0x639c10
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_639d60 {
-public:
-    unsigned int Func_63b490(unsigned char param_2);
-    void Func_63a020(int param_2);
-    void Func_63a330(int param_2);
-    __declspec(noinline) void Func_63a4e0(int param_2); // noinline: called from 0x63b4c0
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    int* field_8; // +0x8
-    char pad_c[0x4];
-    int field_10;   // +0x10
-    int field_14;   // +0x14
-    float field_18; // +0x18
-    char pad_1c[0x28];
-    int field_44;   // +0x44
-    float field_48; // +0x48
-};
 
 // 0x63a020
-void CTypedBulkView_639d60::Func_63a020(int param_2) {
-    int param_1 = (intptr_t)this;
-    int* piVar1;
-
-    piVar1 = TypedBulkCall_4de870((int)(*(int*)(param_2 + 0x18)), (int)(this->field_10), (int)(this->field_14), (float)(this->field_18));
-    this->field_8 = piVar1;
-    ((CAnimBlendAssociation*)((intptr_t)piVar1))->Func_4d8e10((int)0x639f60, (int)(param_1));
-    return;
+void CTaskSimpleRunAnim::Func_63a020(CPed* ped) {
+    CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, field_10, field_14, field_18);
+    field_8 = (intptr_t)a;
+    a->SetFinishCallback((AnimCallback)Func_639f60, this);
 }
 
 // 0x63a180
@@ -708,105 +588,56 @@ void Func_63a180(int param_1, int param_2) {
 }
 
 // 0x63a330
-void CTypedBulkView_639d60::Func_63a330(int param_2) {
-    int param_1 = (intptr_t)this;
-    int* piVar1;
-
-    piVar1 = TypedBulkCall_4de870((int)(*(int*)(param_2 + 0x18)), (int)(this->field_10), (int)(this->field_14), (float)(this->field_18));
-    this->field_8 = piVar1;
-    ((CAnimBlendAssociation*)((intptr_t)piVar1))->Func_4d8df0((int)0x639f60, (int)(param_1));
-    return;
+void CTaskSimpleRunTimedAnim::Func_63a330(CPed* ped) {
+    CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, field_10, field_14, field_18);
+    field_8 = (intptr_t)a;
+    a->SetDeleteCallback((AnimCallback)Func_639f60, this);
 }
 
 // 0x63a4e0
-void CTypedBulkView_639d60::Func_63a4e0(int param_2) {
-    int param_1 = (intptr_t)this;
-    int* piVar1;
-
-    if (this->field_44 == 0) {
-        piVar1 = TypedBulkCall_4de870((int)(*(int*)(param_2 + 0x18)), (int)(this->field_10), (int)(this->field_14), (float)(this->field_48));
-    } else {
-        piVar1 = TypedBulkCall_4de620((int)(*(int*)(param_2 + 0x18)), (int)(this->field_44), (unsigned int)((*(unsigned int*)&this->field_18)), (float)(this->field_48));
-    }
-    this->field_8 = piVar1;
-    ((CAnimBlendAssociation*)((intptr_t)piVar1))->Func_4d8e10((int)0x639f60, (int)(param_1));
-    return;
+void CTaskSimpleRunAnimLoopedMiddle::Func_63a4e0(CPed* ped) {
+    CAnimBlendAssociation* a;
+    if (field_44 == 0)
+        a = Func_4de870(ped->m_rwObject, field_10, field_14, field_48);
+    else
+        a = BlendAnimation_4de620(ped->m_rwObject, field_44, field_18, field_48);
+    field_8 = (intptr_t)a;
+    a->SetFinishCallback((AnimCallback)Func_639f60, this);
 }
 
-// 0x63b490
-unsigned int CTypedBulkView_639d60::Func_63b490(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_639da0*)((unsigned int*)param_1))->Call();
-    if ((param_2 & 1) != 0) {
-        TypedBulkCall_639c10((int)(param_1));
-    }
-    return param_1;
+// 0x63b490 target: ??_GCTaskSimpleRunAnimLoopedMiddle@@UAEPAXI@Z
+
+// 0x63a250 target: ??0CTaskSimpleRunTimedAnim@@QAE@HHMMHD@Z
+CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(int group, int id, float blend, float delta, int time, char flag)
+    : CTaskSimpleAnim(flag) {
+    field_18 = blend;
+    field_1c = delta;
+    field_10 = group;
+    field_14 = id;
+    field_20 = time;
+    field_24.start = 0;
+    field_24.length = 0;
+    field_24.set = false;
+    field_24.reset = false;
+    field_30 = 0x192;
 }
 
-class CVtBulkCall_639a10 {
-public:
-    void Call(); // 0x639a10
-};
-extern void* gDraftVtable_8b8368[]; // 0x8b8368
-extern void* gDraftVtable_8b8390[]; // 0x8b8390
-
-// Field offsets follow the original object layout.
-class CVtBulkView_639d60 {
-public:
-    unsigned int* Func_63a250(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned char param_7);
-    unsigned int* Func_63a370(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned char param_8);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    unsigned char field_c; // +0xc
-    char pad_d[0x1f];
-    unsigned short field_2c; // +0x2c
-    char pad_2e[0x2];
-    unsigned short field_30; // +0x30
-    char pad_32[0x36];
-    unsigned short field_68; // +0x68
-    char pad_6a[0x2];
-    unsigned short field_6c; // +0x6c
-};
-
-// 0x63a250
-unsigned int* CVtBulkView_639d60::Func_63a250(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned char param_7) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
-    param_1[6] = param_4;
-    param_1[7] = param_5;
-    this->field_c = (param_7 & 1) * '\x04' | (unsigned char)param_1[3] & 0xf8;
-    param_1[4] = param_2;
-    param_1[5] = param_3;
-    param_1[2] = 0;
-    *param_1 = (uintptr_t)gDraftVtable_8b8368;
-    param_1[8] = param_6;
-    param_1[9] = 0;
-    param_1[10] = 0;
-    this->field_2c = 0;
-    this->field_30 = 0x192;
-    return param_1;
-}
-
-// 0x63a370
-unsigned int* CVtBulkView_639d60::Func_63a370(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned char param_8) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
-    param_1[0x12] = param_4;
-    this->field_c = (param_8 & 1) * '\x04' | (unsigned char)param_1[3] & 0xf8;
-    param_1[2] = 0;
-    param_1[4] = param_2;
-    param_1[5] = param_3;
-    *param_1 = (uintptr_t)gDraftVtable_8b8390;
-    param_1[0x18] = 0;
-    param_1[0x19] = 0;
-    this->field_68 = 0;
-    param_1[0x13] = param_5;
-    param_1[0x11] = 0;
-    param_1[0x14] = param_6;
-    param_1[6] = 0;
-    this->field_6c = 0x1a8;
-    param_1[0x17] = param_7;
-    return param_1;
+// 0x63a370 target: ??0CTaskSimpleRunAnimLoopedMiddle@@QAE@HHMMMHD@Z
+CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(int group, int id, float blend, float delta, float d, int time, char flag)
+    : CTaskSimpleAnim(flag) {
+    field_48 = blend;
+    field_10 = group;
+    field_14 = id;
+    field_60.start = 0;
+    field_60.length = 0;
+    field_60.set = false;
+    field_60.reset = false;
+    field_4c = delta;
+    field_44 = 0;
+    field_50 = d;
+    field_18 = 0;
+    field_6c = 0x1a8;
+    field_5c = time;
 }
 
 // the anim (re)started unless it runs (sic: when the clump's lookup by "id == 0" finds one it
@@ -817,10 +648,10 @@ bool CTaskSimpleRunAnimLoopedMiddle::ProcessPed(void* p) {
     if (field_c & 1)
         return true;
     if (!field_8 || Func_4e07c0(ped->m_rwObject, field_14 == 0)) {
-        ((CTypedBulkView_639d60*)this)->Func_63a4e0((intptr_t)ped);
+        Func_63a4e0(ped);
         CAnimBlendAssociation* a = (CAnimBlendAssociation*)field_8;
-        field_54 = field_4c * ((CAnimHierLength_4da*)a->hier)->totalLength;
-        field_58 = field_50 * ((CAnimHierLength_4da*)a->hier)->totalLength;
+        field_54 = field_4c * a->hier->totalTime;
+        field_58 = field_50 * a->hier->totalTime;
         field_60.start = gTimeMs;
         field_60.length = field_5c;
         field_60.set = true;
@@ -836,13 +667,12 @@ bool CTaskSimpleRunAnimLoopedMiddle::ProcessPed(void* p) {
     return false;
 }
 
-// 0x63a400
+// 0x63a400 target: ??0CTaskSimpleRunAnimLoopedMiddle@@QAE@PBD0HMMMHD@Z
 CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name, const char* blockName, int a0,
                                                                float blend, float delta, float d, int time, char flag)
     : CTaskSimpleAnim(flag) {
-    char* q = (char*)this;
-    (*(float*)&this->pad_48[0]) = blend;
-    (*(int*)&this->pad_18[0]) = a0;
+    this->field_48 = blend;
+    this->field_18 = a0;
     (*(int*)&this->field_60.start) = 0;
     (*(int*)&this->field_60.length) = 0;
     (*(short*)&this->field_60.set) = 0;
@@ -851,7 +681,7 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name,
     this->field_50 = d;
     char c;
     const char* s = name;
-    char* dst = q + 0x1c;
+    char* dst = field_1c;
     do {
         c = *s;
         *dst = c;
@@ -860,7 +690,7 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name,
     } while (c != 0);
     this->field_5c = time;
     s = blockName;
-    dst = q + 0x34;
+    dst = field_34;
     do {
         c = *s;
         *dst = c;
@@ -869,7 +699,7 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name,
     } while (c != 0);
     this->field_10 = 0;
     this->field_14 = 0xbf;
-    this->field_44 = GetAnimation(q + 0x1c, FindAnimBlock(q + 0x34));
+    this->field_44 = GetAnimation(field_1c, FindAnimBlock(field_34));
 }
 
 // 0x63af90
@@ -881,12 +711,11 @@ CTask* CTaskSimpleRunTimedAnim::Clone() {
 
 // 0x63b020
 CTask* CTaskSimpleRunAnimLoopedMiddle::Clone() {
-    char* q = (char*)this;
     if (this->field_44)
-        return new CTaskSimpleRunAnimLoopedMiddle((const char*)(q + 0x1c), (const char*)(q + 0x34), (*(int*)&this->pad_18[0]),
-                                                  (*(float*)&this->pad_48[0]), this->field_4c, this->field_50,
+        return new CTaskSimpleRunAnimLoopedMiddle(field_1c, field_34, this->field_18,
+                                                  this->field_48, this->field_4c, this->field_50,
                                                   this->field_5c, (field_c & 4) >> 2);
-    return new CTaskSimpleRunAnimLoopedMiddle(this->field_10, this->field_14, (*(float*)&this->pad_48[0]),
+    return new CTaskSimpleRunAnimLoopedMiddle(this->field_10, this->field_14, this->field_48,
                                               this->field_4c, this->field_50, this->field_5c,
                                               (field_c & 4) >> 2);
 }

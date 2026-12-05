@@ -5,6 +5,10 @@
 class CMissionCleanup {
 public:
     struct Entry {
+        Entry() { // the static initializer 0x899620 runs this inline ctor over the 75 entries
+            type = 0;
+            handle = 0;
+        }
         char type;
         int handle;
     } e[0x4b]; // +0x0 (type, handle) of every entity a mission registered
@@ -14,3 +18,4 @@ public:
     void Remove(int handle, char type); // 0x46a570  (from TheScripts.cpp)
     void Add(int handle, char type);    // 0x468700  (from TheScripts.cpp)
 };
+extern CMissionCleanup g_b081a8; // 0xb081a8 (the object: 75 entries, then the count at 0xb08400)

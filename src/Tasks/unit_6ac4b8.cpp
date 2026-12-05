@@ -142,7 +142,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
             field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
     }
     CAnimBlendAssociation* a = field_1c;
-    if (a && a->animId == 0x80 && !(ped->field_46c & 1) && a->currentTime < ((CAnimHierLength_4da*)a->hier)->totalLength && (a->blendAmount >= 1.0f || a->blendDelta > 0.0f)) {
+    if (a && a->animId == 0x80 && !(ped->field_46c & 1) && a->currentTime < a->hier->totalTime && (a->blendAmount >= 1.0f || a->blendDelta > 0.0f)) {
         float f = ped->m_mass * 0.0028 * gTimeStep;
         ped->ApplyMoveForceXYZ(0.0f, 0.0f, f);
     } else if ((ped->m_vecMoveSpeed.z > 0.0f && (ped->m_vecMoveSpeed.x != 0.0f || ped->m_vecMoveSpeed.y != 0.0f || ped->m_vecMoveSpeed.z != 0.0f)) || (!field_24_b1 && (ped->m_pedState == 0x36 || ped->m_pedState == 0x37))) {
@@ -481,7 +481,7 @@ check_finish:
         switch (anim->animId) {
             case 0x80: {
                 float tNext = anim->timeStep + anim->currentTime;
-                float dur = ((CAnimHierLength_4da*)anim->hier)->totalLength;
+                float dur = anim->hier->totalTime;
                 if (dur <= tNext) {
                     if (!self[0xb] && (!pad || !pad->Func_551180())) {
                         climb->Func_6a99f0(p);
@@ -499,18 +499,18 @@ check_finish:
                 break;
             case 0x82:
             case 0x83:
-                if (((CAnimHierLength_4da*)anim->hier)->totalLength == anim->currentTime)
+                if (anim->hier->totalTime == anim->currentTime)
                     advance = true;
                 break;
             case 0x85: {
                 float tNext = anim->timeStep + anim->currentTime;
-                float dur = ((CAnimHierLength_4da*)anim->hier)->totalLength;
+                float dur = anim->hier->totalTime;
                 if (dur <= tNext)
                     advance = true;
                 break;
             }
             default:
-                if (((CAnimHierLength_4da*)anim->hier)->totalLength == anim->currentTime) {
+                if (anim->hier->totalTime == anim->currentTime) {
                     if ((pad && pad->Func_5511a0()) || self[0xb])
                         advance = true;
                 }

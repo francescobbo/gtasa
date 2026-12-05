@@ -8,7 +8,6 @@
 #include "Pool.h"
 #include <math.h>
 #include "Pad.h"
-#include "ModelInfo.h"
 #include "Camera.h"
 #include "AEAudioEntity.h"
 #include "AEAudioGameState.h"
@@ -18,6 +17,7 @@
 #include <stdio.h>
 #include <new>
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "DataGlobalsC.h"
 #include "VehPool.h"
 
@@ -79,7 +79,7 @@ void CVehicle::PlayCarHorn() {}
 int CVehicle::GetNumContactWheels() { return 4; }
 
 // 0x6f1190
-void CVehicle::VehicleDamage(float impulse, int a1, int a2, int a3, int a4, int a5) {}
+void CVehicle::VehicleDamage(float impulse, unsigned short piece, CEntity* damager, CVector* position, CVector* normal, int weapon) {}
 
 // 0x6f11a0
 void CBoat::ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4) {}
@@ -1226,7 +1226,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     (*(int*)&this->m_nHandlingFlags) = *(int*)(e + 0xd0);
     this->m_pFlyingHandlingData = ((CHandlingMgr*)0xcaca10)->Func_6f88f0(kind);
     this->m_BoatHandling = ((CHandlingMgr*)0xcaca10)->Func_6f8920(kind);
-    ((CModelInfo*)mi)->ChooseVehicleColour((char*)p + 0x434, (char*)p + 0x435, (char*)p + 0x436, (char*)p + 0x437, 1);
+    ((CVehicleModelInfo*)mi)->ChooseVehicleColour((char*)p + 0x434, (char*)p + 0x435, (char*)p + 0x436, (char*)p + 0x437, 1);
 
     this->m_mass = *(float*)(e + 4);
     this->m_turnMass = (float)(*(float*)(e + 0xc) * g_8a1dd0);
@@ -1252,19 +1252,19 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_BlowUpTimer = 0.0f;
     for (int off = 0x748; off <= 0x7c4; off += 4) *(int*)((char*)p + off) = 0;
     (*(unsigned char*)&this->pad_4a9[2]) = 0x14;
-    this->m_BoatDoor.field_a = 2;
+    this->m_BoatDoor.m_axis = 2;
 
     float pending;
     if ((*(unsigned short*)&this->m_modelIndex) == 0x1e4) {
-        this->m_BoatDoor.field_0 = g_8bc634;
-        (*(unsigned short*)&this->m_BoatDoor.field_8) = 4;
+        this->m_BoatDoor.m_openAngle = g_8bc634;
+        (*(unsigned short*)&this->m_BoatDoor.m_dirn) = 4;
         pending = g_8bc630;
     } else {
-        this->m_BoatDoor.field_0 = g_8bccdc;
-        (*(unsigned short*)&this->m_BoatDoor.field_8) = 3;
+        this->m_BoatDoor.m_openAngle = g_8bccdc;
+        (*(unsigned short*)&this->m_BoatDoor.m_dirn) = 3;
         pending = g_8bccd8;
     }
-    this->m_BoatDoor.field_4 = pending;
+    this->m_BoatDoor.m_closedAngle = pending;
 
     ((CAEVehicleAudioEntity*)((char*)p + 0x138))->Initialise(this);
     this->field_62c = 0;

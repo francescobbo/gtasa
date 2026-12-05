@@ -1,9 +1,6 @@
 #pragma once
-// CList: shared class of the units' copies CList_515, CList_764a50, CList_d1421c_753, CList_d1421c_pfx (tools/promote.py).
-// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
-// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
-class CList {
-public:
-    void Func_54ec70(); // 0x54ec70
-};
-extern CList gList; // 0xd1421c
+#include "LinkList.h"
+class CPed;
+// The peds whose weapons are drawn at the hand bone (RenderPedWeapons 0x7676a0, 100 nodes made by 0x768240,
+// every used node freed again each frame by 0x54ec70). Name from gta-reversed (ms_weaponPedsForPC), by behaviour.
+extern CLinkList<CPed*> gWeaponPedsForPC; // 0xd1421c

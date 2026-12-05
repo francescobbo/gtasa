@@ -14,12 +14,11 @@
 #include "Speech.h"
 #include "PedModelInfo.h"
 #include "Matrix.h"
-#include "Intel.h"
+#include "PedIntelligence.h"
 #include "AEAudioEntity.h"
 #include "BaseModelInfo.h"
 #include "AESound.h"
 #include "Vehicle.h"
-#include "IntelView.h"
 #include "Weapon.h"
 #include "Timer.h"
 // audio4S: what the ped says (event 0x34 only)
@@ -287,7 +286,7 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
             ped = (CPed*)FindPlayerPed(p);
     if (ped) {
         if (!(ped->field_46c & 0x100)) {
-            CIntelView* in = (CIntelView*)ped->m_intelligence;
+            CPedIntelligence* in = (CPedIntelligence*)ped->m_intelligence;
             if (in->GetTaskSwim()) {
                 b[4][0] = 0x96;
                 b[4][1] = 2;

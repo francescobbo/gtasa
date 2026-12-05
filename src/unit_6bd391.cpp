@@ -4,7 +4,6 @@
 #include "Task.h"
 #include "EventGroup.h"
 #include "Ped.h"
-#include "PedIntel.h"
 #include "PedIntelligence.h"
 #include "Vehicle.h"
 #include "Weapon.h"
@@ -167,7 +166,7 @@ unsigned int* CEhBulkView_6bd391::Func_6bd3c0(unsigned char param_2) {
 // it sets (8 or 0) on the frame, which is not reproduced here.
 void* CTaskComplexCopInCar::CreateFirstSubTask(void* ped) {
     try {
-        ((CPedIntel*)((CPed*)ped)->m_intelligence)->SetDecisionMaker(6);
+        ((CPedIntelligence*)((CPed*)ped)->m_intelligence)->Func_61ce70(6);
         if (field_10 == 0)
             field_30_b0 = 1;
         if (field_30_b0 == 0) {
@@ -227,7 +226,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
     if (ev < 0x2c6) {
         if (ev == 0x2c5) {
             *(unsigned char*)(T[3] + 0x3ba) = 0;
-            ((CPedIntel*)*(int*)((char*)P + 0x47c))->SetDecisionMaker(1);
+            ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->Func_61ce70(1);
             void* n = new CTaskComplexLeaveCar((CVehicle*)(intptr_t)T[3], 0, 0, 1, 0);
             if (n) {
                 return n;
@@ -245,17 +244,13 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
                 TB[0x30] = (unsigned char)(((((x >> 8) & 0xff) << 3) ^ TB[0x30]) & 8 ^ TB[0x30]);
                 return (void*)(intptr_t)(t->Func_6b99d0(0x2d4, P));
             }
-            n = Func_639c00(0x18);
+            n = new CTaskComplexPolicePursuit();
         } else {
             if (ev != 0x2c0)
                 return 0;
-            n = Func_639c00(0x18); // the 0x1a / 0x12 EH state depends on bit 0
+            n = new CTaskComplexPolicePursuit();
         }
-        if (n) {
-            ((CTaskComplexPolicePursuit*)n)->Ctor_6b8c90();
-            return n;
-        }
-        return 0;
+        return n;
     }
     if (ev == 0x2d4) {
         TB[0x30] |= 2;
@@ -293,7 +288,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
         HoldSub_6bd510(T, TB);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
-    ((CPedIntel*)*(int*)((char*)P + 0x47c))->SetDecisionMaker(6);
+    ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->Func_61ce70(6);
     return new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)T[3]);
 }
 
@@ -412,7 +407,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
         return (void*)(piVar6);
     if (!VCall3(piVar6, 6, P, 1, 0))
         return (void*)(piVar6);
-    ((CPedIntel*)*(int*)((char*)P + 0x47c))->SetDecisionMaker(6);
+    ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->Func_61ce70(6);
     void* n = new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)T[3]);
     if (n)
         return n;

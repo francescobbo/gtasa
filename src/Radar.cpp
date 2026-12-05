@@ -2,7 +2,7 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "Vector.h"
-#include "PickupPos.h"
+#include "Pickup.h"
 #include "HudColours.h"
 #include "PlayerInfo.h"
 #include "Sprite2d.h"
@@ -15,7 +15,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "Unk_70a21d.h"
+#include "Im2DVertex.h"
 #include "Rgba_72f340.h"
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
@@ -331,7 +331,6 @@ void Func_5a2e50() {
 }
 
 int GetActualPickupIndex(int handle); // 0x4596a0
-extern char gPickups[620][0x20];      // 0x9f02d8
 bool Func_469de0();                   // 0x469de0
 void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
@@ -401,7 +400,7 @@ void DrawBlipMarkers() {
                     int k = GetActualPickupIndex(*(int*)(b + 4));
                     if (k >= 0) {
                         CVector t;
-                        pos = *((CPickupPos*)gPickups[k])->GetPosn(&t);
+                        pos = *gPickups[k].GetPosn(&t);
                     }
                 }
                 if (!gCurrArea && !FindPlayerPed(-1)[0x2f])
@@ -644,14 +643,14 @@ void Func_5a0810() {
         angle = matrix ? atan2f(-matrix->up.x, matrix->up.y) : gRadarCameraHeading_5a0;
         g_c36490_5a5 = angle;
     } else {
-        char* active = ((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238;
-        CEntity* target = *(CEntity**)(active + 0x210);
+        CCam& active = gCamera.m_cams[gActiveCam];
+        CEntity* target = active.m_target;
         CVector direction;
-        if (*(short*)active == 0x10) {
+        if (active.GetMode() == 0x10) {
             direction = target->GetMatrix()->up;
             direction.Normalise();
         } else {
-            direction = *target->GetPosition() - *(CVector*)(active + 0x19c);
+            direction = *target->GetPosition() - *(CVector*)&active.pad_1a4[4]; // the previous source (+0x1a8)
         }
         if (!gCamera.Func_5175b0()) {
             direction = target->GetMatrix()->up;
@@ -1469,12 +1468,12 @@ void Func_5a44b0(int index, char pass) {
             int i = GetActualPickupIndex(*(int*)(blip + 4));
             if (i < 0)
                 return;
-            char* pickup = gPickups[i];
+            CPickup* pickup = &gPickups[i];
             if (!pickup)
                 return;
-            position.x = (float)(*(short*)(pickup + 0x10) * 0.125);
-            position.y = (float)(*(short*)(pickup + 0x12) * 0.125);
-            position.z = (float)(*(short*)(pickup + 0x14) * 0.125);
+            position.x = (float)(pickup->x * 0.125);
+            position.y = (float)(pickup->y * 0.125);
+            position.z = (float)(pickup->z * 0.125);
             break;
         }
         case 8: {
@@ -1577,7 +1576,7 @@ void Func_5a44b0(int index, char pass) {
             height = 1;
         } else {
             CRGBA_72f340 c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
-            float angle = *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) == 1
+            float angle = gCamera.m_cams[gActiveCam].GetMode() == 1
                               ? (float)(heading + 3.1415927410125732)
                               : (float)(heading - (g_c36490_5a5 + 3.1415927410125732));
             Func_5a1ac0(&g_c383b8[2], screen.x, screen.y, angle, (int)(gScreenW / 640.0 * 8.0),
@@ -1916,7 +1915,7 @@ void Func_5a59f0() {
                              ? CRGBA_72f340(0x32, 0x32, 0x50, 0xff)
                              : CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
         int sz = (int)(gScreenW / 640.0 * 8.0);
-        float a = *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) == 1 ? (float)(h + 3.1415927410125732)
+        float a = gCamera.m_cams[gActiveCam].GetMode() == 1 ? (float)(h + 3.1415927410125732)
                                                              : (float)(h - (g_c36490_5a5 + 3.1415927410125732));
         Func_5a1ac0(&g_c383b8[2], scr[0], scr[1], a, sz, sz, c);
     }

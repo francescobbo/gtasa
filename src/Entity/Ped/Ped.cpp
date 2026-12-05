@@ -1,4 +1,5 @@
 #include "tasks/TaskSimpleClasses.h"
+#include "ColModel.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
@@ -9,13 +10,11 @@
 #include "Pool.h"
 #include <stdlib.h>
 #include "FxQuality.h"
-#include "ModelInfoRefs.h"
+#include "BaseModelInfo.h"
 #include "PedModelInfo.h"
 #include "ColPoint.h"
-#include "PedIntel.h"
 #include "SurfaceInfos.h"
 #include "TaskManager.h"
-#include "Intel.h"
 #include "EventGroup.h"
 #include "Weapon.h"
 #include "Fx.h"
@@ -51,7 +50,6 @@ void* GetAnimAssoc_600(void* clump, int id);     // 0x4e07c0
 class CPed;
 
 extern unsigned char gActiveCam; // 0xbfc4a1
-extern char gColModel_9e09a0[];  // 0x9e09a0 (a col model used while aiming)
 extern char* gPlayerColData;     // 0x9e09cc
 int ProcessColModels_5fe(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* lineCps, float* lineDists,
                          bool b);                                                         // 0x417140
@@ -62,7 +60,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // collision of the ped with e: the ped's col model lines are set up for standing, the points against e
 // computed (into cps), the ground taken from the line hit, body part points dropped; returns the count
 // 0x5fe210
-int CPed::ProcessEntityCollision(int a0, int a1) {
+int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
     char* self = (char*)this;
     CPhysical* e = (CPhysical*)a0;
     char* cps = (char*)a1;
@@ -77,13 +75,13 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
     char lineCp[2][0x2c];
     if (field_474 & 0x8000) {
         if (m_flags & 1) {
-            if ((m_pedType == 0 || m_pedType == 1) && *(short*)(gCamera.m_cams[gActiveCam].pad + 0xc) == 0x35 && ((CPedIntelligence*)m_intelligence)->Func_61d310() && ((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->Func_61d310())->field_30 && ((*(unsigned*)((char*)((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->Func_61d310())->field_30 + 0x18) >> 1) & 1)) {
+            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gActiveCam].GetMode() == 0x35 && ((CPedIntelligence*)m_intelligence)->Func_61d310() && ((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->Func_61d310())->field_30 && ((*(unsigned*)((char*)((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->Func_61d310())->field_30 + 0x18) >> 1) & 1)) {
                 aimHeading = ((CPed*)this)->GetHeading();
-                float fx = -*(float*)(gCamera.m_cams[gActiveCam].pad + 0xc + 0x184);
-                float fy = *(float*)(gCamera.m_cams[gActiveCam].pad + 0xc + 0x188);
+                float fx = -gCamera.m_cams[gActiveCam].field_190.x;
+                float fy = gCamera.m_cams[gActiveCam].field_190.y;
                 SetHeading(atan2f(fx, fy));
             }
-            colModel = gColModel_9e09a0;
+            colModel = (char*)&gColModel_9e09a0; // a col model used while aiming
             colData = gPlayerColData;
         } else if (!(m_physicalFlags & 0x10000))
             return 0;
@@ -311,7 +309,7 @@ points:
             else if (piece == 4 && legs)
                 field_474 = f474 | 0x80000;
             for (int j = i; j < n - 1; j++)
-                ((CColPoint*)(cps + j * 0x2c))->Assign(cps + (j + 1) * 0x2c);
+                ((CColPoint*)(cps + j * 0x2c))->Assign((CColPoint*)(cps + (j + 1) * 0x2c));
             i--;
             n--;
         } else if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleSubType == 6 && (e->m_physicalFlags & 4) && *(float*)(cp + 0x18) < 0.0f) {
@@ -406,7 +404,7 @@ void CPed::RemoveWeaponModel(int model) {
             if (GetAtomicHierarchyId((void*)field_4f4) != want)
                 goto done;
         }
-        ((CModelInfoRefs*)GetAtomicHierarchyId((void*)field_4f4))->RemoveRef();
+        ((CBaseModelInfo*)GetAtomicHierarchyId((void*)field_4f4))->RemoveRef();
         void* a = GetFirstAtomic((void*)field_4f4);
         bool skinned = false;
         if (a)
@@ -434,7 +432,7 @@ void CPed::AttachHeadClump_5ff7b0(int model, char* visible) {
         if (field_4fc)
             RemoveHeadClump();
         field_4fc = (void*)info->CreateInstance();
-        ((CModelInfoRefs*)info)->AddRef();
+        info->AddRef();
         field_500 = (char*)visible;
         *visible = 1;
     }
@@ -574,7 +572,7 @@ void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
 orf:
     m_physicalFlags |= 0x1000;
 tail:
-    if ((m_pedType == 0 || m_pedType == 1) && ((CPedIntel*)m_intelligence)->Func_61d520())
+    if ((m_pedType == 0 || m_pedType == 1) && ((CPedIntelligence*)m_intelligence)->Func_61d520())
         m_physicalFlags |= 0x1000;
 }
 
@@ -696,28 +694,16 @@ template void ObjectPool<CPed>::Delete(CPed*);
 // 0x600900 target: ?IsValidPointer@?$ObjectPool@VCPed@@@@QAE_NPAVCPed@@@Z
 template bool ObjectPool<CPed>::IsValidPointer(CPed*);
 
-struct CLinkNode_6009 {
-    CPed* data;
-    CLinkNode_6009* prev;
-    CLinkNode_6009* next;
-};
-struct CLinkList_6009 {
-    CLinkNode_6009 usedHead, usedTail, freeHead, freeTail;
-};
-// ped added at the front of the list 0xd1421c (nothing when no node is free)
+// ped added at the front of the list gWeaponPedsForPC (nothing when no node is free); CLinkList::Insert inlined
 // 0x600940
 void Func_600940(CPed* ped) {
-    CLinkList_6009& l = (*(CLinkList_6009*)&gList);
-    CLinkNode_6009* n = l.freeHead.next;
+    CLinkList<CPed*>& l = gWeaponPedsForPC;
+    CLinkNode<CPed*>* n = l.freeHead.next;
     if (n == &l.freeTail)
         return;
     n->data = ped;
-    n->next->prev = n->prev;
-    n->prev->next = n->next;
-    n->next = l.usedHead.next;
-    l.usedHead.next->prev = n;
-    n->prev = &l.usedHead;
-    l.usedHead.next = n;
+    n->Remove();
+    l.usedHead.InsertAfter(n);
 }
 
 // 0x600990
@@ -750,11 +736,11 @@ void CPed::SetCharCreatedBy(char by) {
         dm = -1;
     else
         dm = *(signed char*)(m_pedStats + 0x32);
-    CPedIntel* intel = (CPedIntel*)m_intelligence;
-    intel->SetDecisionMaker(dm);
+    CPedIntelligence* intel = (CPedIntelligence*)m_intelligence;
+    intel->Func_61ce70(dm);
     if (m_createdBy == 2) {
-        ((CPedIntel*)m_intelligence)->SetSeeingRange(30.0f);
-        ((CPedIntel*)m_intelligence)->SetHearingRange(30.0f);
+        ((CPedIntelligence*)m_intelligence)->Func_61cf10(30.0f); // SetSeeingRange
+        ((CPedIntelligence*)m_intelligence)->Func_61cf00(30.0f); // SetHearingRange
         if (m_pedType != 0 && m_pedType != 1) {
             char* in = (char*)m_intelligence;
             *(float*)(in + 200) = 0.0f;
@@ -1001,7 +987,7 @@ void CPed::SetModelIndex(int id) {
         dm = -1;
     else
         dm = *(signed char*)(m_pedStats + 0x32);
-    ((CIntel*)m_intelligence)->Func_61ce70(dm);
+    ((CPedIntelligence*)m_intelligence)->Func_61ce70(dm);
     short shock;
     if (IsModelInGroupOfType(m_modelIndex, 1) || IsModelInGroupOfType(m_modelIndex, 6))
         shock = rand() % 50 + 20;
@@ -1536,7 +1522,7 @@ void CPed::AddWeaponModel(int model) {
         field_4f8 = (void*)GetFrameFromName((void*)field_4f4, "gunflash");
     else
         field_4f8 = 0;
-    ((CModelInfoRefs*)mi)->AddRef();
+    ((CBaseModelInfo*)mi)->AddRef();
     field_740 = model;
     if (m_pedType != 0 && m_pedType != 1)
         return;
@@ -2050,7 +2036,7 @@ void CPed::Render() {
         int vt = veh->m_nVehicleType;
         if (vt != 9 && veh->m_nVehicleSubType != 2 && !IsPlayer()) {
             CVector* me = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-            CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+            CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
             CVector d;
             d.x = cam->x - me->x;
             d.y = cam->y - me->y;
@@ -2178,16 +2164,10 @@ void CPed::MarkForRemoval() {
     m_pedState = 0;
 }
 
-char* IntelPoolNew(unsigned size);       // 0x623a90 (CPedIntelligence::operator new)
 void* GetPedDecisionMaker(int type);     // 0x625370
 void PedStatsInit_604(void* ped, int a); // 0x62ef40
 int GetPedTypeBit(int type);             // 0x6251d0
 char* FindPlayerPed_604(int player);     // 0x560ee0
-struct CIntelCtor_604 {
-    static void* operator new(size_t size); // 0x623a90 (CPedIntelligence::operator new)
-    CIntelCtor_604(void* ped);              // 0x6236b0 (CPedIntelligence ctor)
-    char pad[0x294];
-};
 // CPed ctor: physical base, audio entities, weapons, flags, ped type's acquaintances, intelligence
 // and its default tasks (non-player peds hate the player when 0x9e0c67). The member objects
 // (audio entities, +0x50c, weapons) are constructed before the body, in offset order as in the original.
@@ -2342,7 +2322,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_788 = 0;
     field_78c = (void*)(intptr_t)(0);
     field_798 = -1;
-    m_intelligence = new CIntelCtor_604(this);
+    m_intelligence = new CPedIntelligence(this);
     m_playerData = 0;
     if (m_pedType != 0 && m_pedType != 1) {
         void* t = new CTaskComplexFacial();
@@ -2547,7 +2527,7 @@ void CPed::ProcessControl() {
             return;
         }
     }
-    ((CPedIntel*)m_intelligence)->Process();
+    ((CPedIntelligence*)m_intelligence)->ProcessFirst();
     bool standing = field_46c & 1;
     if (!standing && 0.25f < m_moveSpeed[2]) {
         if (m_playerData)
@@ -2565,7 +2545,7 @@ void CPed::ProcessControl() {
     GivePendingWeapon();
     ProcessFootsteps();
     field_474 &= 0xffef7fff;
-    ((CPedIntel*)m_intelligence)->Func_624900();
+    ((CPedIntelligence*)m_intelligence)->Process();
     if (m_pedState != 0x37)
         UpdateHeadingAndLean();
     UpdateMoveSpeed();
@@ -2638,7 +2618,7 @@ void CPed::GivePendingWeapon() {
 // 0x604eb0
 void CPed::SetPendingWeapon(int type, int ammo) {
     if (m_pedType != 0 && m_pedType != 1) {
-        char* t = ((CPedIntel*)m_intelligence)->Func_61d390(0);
+        char* t = (char*)((CPedIntelligence*)m_intelligence)->Func_61d390(0);
         if (t && *(int*)(t + 8) && t[0x18] == 6)
             ReleaseHeldEntity(1);
     }

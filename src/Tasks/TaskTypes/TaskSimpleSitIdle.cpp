@@ -5,7 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
-#include "Scanner.h"
+#include "PedIntelligence.h"
 #include <stdlib.h>
 #include "Timer.h"
 
@@ -73,7 +73,7 @@ bool CTaskSimpleSitIdle::ProcessPed(void* p) {
     if (!gIkMgr.Func_635f30(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 5) {
-            CEntity* other = ((CScanner*)((*(char**)&ped->m_intelligence) + 0x124))->GetClosest();
+            CEntity* other = ((CPedIntelligence*)ped->m_intelligence)->m_pedScanner.GetClosestPedInRange();
             r = (float)((rand() & 0xffff) * 3.0517578125e-05);
             float time = (float)(3000 - (int)(r * -5000.0));
             bool done = false;

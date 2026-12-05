@@ -13,7 +13,7 @@
 #include "events/EventClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
-#include "TaskMgr.h"
+#include "TaskManager.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"
@@ -80,10 +80,6 @@ void* CTaskComplexFleeEntity::CreateNextSubTask(void* p0) {
 
 // Owner class unknown: placeholder. Reads a pointer at +0xc (an entity whose flags sit at +0x36 and whose position is at +0x4 or +0x30 of its +0x14 target).
 void* Func_639c00(unsigned size); // 0x639c00 operator new
-// the task constructors this unit calls on raw CTask::operator new memory (thiscall, returning this) and one sequence member
-struct CTaskCtors_682 {
-    void* Ctor_699480(int moveState, char a, char b, float r); // 0x699480 (CTaskComplexWander is abstract: its ctor is reached through this view)
-};
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 // 0x6836a0
@@ -481,44 +477,18 @@ void* CTaskComplexSmartFleeEntity::ControlSubTask(void* ped) {
     return m_pSubTask;
 }
 
-// Constructor helpers for 0x6847a0, 0x684b40 and 0x684d70: the vtables are the original's data, and the
-// CTaskComplex base ctor is called through a cast (the classes have no ctor declared in the headers).
-extern char vt_8ba8c8_682[]; // 0x8ba8c8 CTaskComplexSmartFleeEntity
-extern char vt_8ba90c_682[]; // 0x8ba90c CTaskComplexFleeShooting
-extern char vt_8ba93c_682[]; // 0x8ba93c CTaskComplexFleeAnyMeans
-extern char vt_8ba844_682[]; // 0x8ba844 CTaskComplexFleeEntity
-
-struct CTaskComplexFleeShootingCtor_682 {
-    CTask* Construct(void* e, bool a, float b, int c, int d, int g, int i, float j); // 0x6847a0
-};
-// 0x6847a0 target: ?Construct@CTaskComplexFleeShootingCtor_682@@QAEPAVCTask@@PAX_NMHHHHM@Z
-// CTaskComplexFleeShooting ctor: SmartFleeEntity fields, then the FleeShooting vtable. Returns this.
-CTask* CTaskComplexFleeShootingCtor_682::Construct(void* e, bool a, float b, int c, int d, int g, int i, float j) {
-    CTask* self = (CTask*)this;
-    char* t = (char*)self;
-    ((CTaskComplex*)self)->Func_639a30();
-    CTaskComplexFleeShooting* fs = (CTaskComplexFleeShooting*)self; // the vtable stores below are this class's
-    fs->field_20 = b;
-    fs->field_1c = c;
-    fs->field_2c = j;
-    fs->field_c = (CEntity*)e;
-    *(void**)t = vt_8ba8c8_682;
-    t[0x24] = a;
-    fs->field_28 = i;
-    fs->field_30 = 7;
-    fs->field_34 = 0;
-    fs->field_38 = 0;
-    *(short*)&fs->field_3c = 0; // field_3c/field_3d
-    CEntity** slot = (CEntity**)(t + 0xc);
-    if (*slot) (*slot)->RegisterReference(slot);
-    fs->field_40 = d;
-    fs->field_44 = g;
-    fs->field_48 = 0;
-    fs->field_4c = 0;
-    *(short*)&fs->field_50 = 0; // field_50/field_51
-    *(void**)t = vt_8ba90c_682;
-    if (*slot) (*slot)->RegisterReference(slot);
-    return self;
+// 0x6847a0 target: ??0CTaskComplexFleeShooting@@QAE@PAX_NMHHHHM@Z
+// CTaskComplexFleeShooting ctor: the SmartFleeEntity ctor (inlined), then the FleeShooting fields.
+// (The original registers the entity a second time here, after the final vtable store.)
+CTaskComplexFleeShooting::CTaskComplexFleeShooting(void* e, bool a, float b, int c, int d, int g, int i, float j)
+    : CTaskComplexSmartFleeEntity((CEntity*)e, a, b, c, i, j) {
+    field_40 = d;
+    field_44 = g;
+    field_48 = 0;
+    field_4c = 0;
+    field_50 = 0;
+    field_51 = 0;
+    if (field_c) field_c->RegisterReference(&field_c);
 }
 
 // 0x684860
@@ -535,38 +505,22 @@ CTaskComplexFleeShooting::~CTaskComplexFleeShooting() {
 // 0x6848f0
 // Forwards (ped, a, b) to the ped's primary task when it is type 1017, then to field_8.
 bool CTaskComplexFleeShooting::MakeAbortable(void* ped, int a, void* b) {
-    CTask* t = ((CTaskMgr*)((char*)*(void**)((char*)ped + 0x47c) + 4))->GetTaskPrimary(0);
+    CTask* t = ((CTaskManager*)((char*)*(void**)((char*)ped + 0x47c) + 4))->GetTaskPrimary(0);
     if (t && t->GetTaskType() == 1017)
         t->MakeAbortable(ped, a, b);
     return m_pSubTask->MakeAbortable(ped, a, b);
 }
 
-// 0x684b40
-// CTaskComplexFleeAnyMeans ctor: SmartFleeEntity fields, then the FleeAnyMeans vtable.
-void* CTaskComplexFleeAnyMeans::Ctor_684b40(void* e, bool a, float b, int c, int d, int g, float h, int i, float j) {
-    char* t = (char*)this;
-    ((CTaskComplex*)this)->Func_639a30();
-    this->field_20 = b;
-    this->field_1c = c;
-    this->field_2c = j;
-    (*(void**)&this->field_c) = e;
-    *(void**)t = vt_8ba8c8_682;
-    t[0x24] = 0;
-    this->field_28 = i;
-    this->field_30 = 7;
-    this->field_34 = 0;
-    this->field_38 = 0;
-    (*(short*)&this->field_3c) = 0;
-    CEntity** slot = (CEntity**)(t + 0xc);
-    if (*slot) (*slot)->RegisterReference(slot);
-    this->field_4c = h;
-    t[0x40] = a;
-    this->field_44 = d;
-    this->field_48 = g;
-    this->field_50 = (void*)(intptr_t)(0);
-    *(void**)t = vt_8ba93c_682;
-    if (*slot) (*slot)->RegisterReference(slot);
-    return this;
+// CTaskComplexFleeAnyMeans ctor: the SmartFleeEntity ctor (inlined) with a = false, then the FleeAnyMeans fields.
+// 0x684b40 target: ??0CTaskComplexFleeAnyMeans@@QAE@PAX_NMHHHMHM@Z
+CTaskComplexFleeAnyMeans::CTaskComplexFleeAnyMeans(void* e, bool a, float b, int c, int d, int g, float h, int i, float j)
+    : CTaskComplexSmartFleeEntity((CEntity*)e, false, b, c, i, j) {
+    field_4c = h;
+    field_40 = a;
+    field_44 = d;
+    field_48 = g;
+    field_50 = (void*)(intptr_t)(0);
+    if (field_c) field_c->RegisterReference(&field_c);
 }
 
 // 0x684c00
@@ -647,8 +601,7 @@ void* CTaskComplexFleePoint::Func_683010(int taskType) {
             }
         }
     } else if (taskType == 0x387) {
-        if (void* m = Func_639c00(0x28))
-            return ((CTaskComplexGoToPointAndStandStill*)m)->Ctor_691820(7, (CVector*)(self + 0x18), g_8badfc, g_8bae00, 0, 0);
+        return new CTaskComplexGoToPointAndStandStill(7, (CVector*)(self + 0x18), g_8badfc, g_8bae00, 0, 0);
     }
     return 0;
 }
@@ -811,99 +764,35 @@ CTask* CTaskComplexFleePoint::Clone() {
 }
 
 // 0x684d70
-// CTaskComplexFleeEntity::Clone: no ctor is declared for this class, so the copy is inline.
 CTask* CTaskComplexFleeEntity::Clone() {
-    CTask* t = (CTask*)CTask::operator new(0x3c);
-    if (!t) return 0;
-    char* s = (char*)this;
-    unsigned char a30 = this->field_30;
-    float f2c = this->field_2c;
-    void* e = (this->field_c);
-    int c1c = this->field_1c;
-    float f38 = this->field_38;
-    int i34 = this->field_34;
-    char* u = (char*)t;
-    CTaskComplexFleeEntity* fe = (CTaskComplexFleeEntity*)t;
-    ((CTaskComplex*)t)->Func_639a30();
-    fe->field_c = (void*)(e);
-    fe->field_1c = c1c;
-    *(void**)u = vt_8ba844_682;
-    fe->field_20 = 0;
-    fe->field_24 = 0;
-    *(short*)&fe->field_28 = 0; // field_28 + its pad byte
-    fe->field_30 = a30;
-    fe->field_2c = f2c;
-    CEntity** slot = (CEntity**)(u + 0xc);
-    if (*slot) (*slot)->RegisterReference(slot);
-    fe->field_38 = f38;
-    fe->field_34 = i34;
-    return t;
+    return new CTaskComplexFleeEntity(field_c, field_30, field_2c, field_1c, field_34, field_38);
 }
 
 // 0x684ec0 target: ?Clone@CTaskComplexSmartFleeEntity@@UAEPAVCTask@@XZ
 // CTaskComplexSmartFleeEntity::Clone: new-expression whose constructor copies the fields it is given
 // (CTaskComplex base ctor, then the SmartFleeEntity fields and vtable), then the result gets this's field_30.
-struct CSmartFleeEntityCopyNew_684ec0 {
-    char b[12];
-    CEntity* field_c; // +0xc the entity (a registered reference)
-    char pad_10[0x40 - 16];
-    static void* operator new(size_t size); // 0x639c00
-    CSmartFleeEntityCopyNew_684ec0(CTaskComplexSmartFleeEntity* src) {
-        char* t = (char*)this;
-        CEntity* e = src->field_c;
-        int c1c = src->field_1c;
-        float f20 = src->field_20;
-        unsigned char a24 = src->field_24;
-        int i28 = src->field_28;
-        float f2c = src->field_2c;
-        ((CTaskComplex*)t)->Func_639a30();
-        (*(float*)&this->pad_10[16]) = f20;
-        this->field_c = e;
-        (*(int*)&this->pad_10[12]) = c1c;
-        (*(float*)&this->pad_10[28]) = f2c;
-        *(void**)t = vt_8ba8c8_682;
-        t[0x24] = a24;
-        (*(int*)&this->pad_10[24]) = i28;
-        (*(int*)&this->pad_10[32]) = 7;
-        (*(int*)&this->pad_10[36]) = 0;
-        (*(int*)&this->pad_10[40]) = 0;
-        (*(short*)&this->pad_10[44]) = 0;
-        CEntity** slot = (CEntity**)(t + 0xc);
-        if (*slot) (*slot)->RegisterReference(slot);
-    }
-};
 CTask* CTaskComplexSmartFleeEntity::Clone() {
-    CTaskComplexSmartFleeEntity* r = (CTaskComplexSmartFleeEntity*)new CSmartFleeEntityCopyNew_684ec0(this);
-    ((CTaskComplexSmartFleeEntity*)r)->field_30 = field_30;
+    CTaskComplexSmartFleeEntity* r = new CTaskComplexSmartFleeEntity(field_c, field_24, field_20, field_1c, field_28, field_2c);
+    r->field_30 = field_30;
     return r;
 }
 
 // 0x684f90 target: ?Clone@CTaskComplexFleeShooting@@UAEPAVCTask@@XZ
 // CTaskComplexFleeShooting::Clone: new-expression; the ctor 0x6847a0 takes this's fields as arguments.
-struct CTaskComplexFleeShootingNew_682 {
-    char b[0x54];
-    static void* operator new(size_t size);                                                         // 0x639c00
-    CTaskComplexFleeShootingNew_682(void* e, bool a, float b, int c, int d, int g, int i, float j); // 0x6847a0
-};
 CTask* CTaskComplexFleeShooting::Clone() {
-    return (CTask*)new CTaskComplexFleeShootingNew_682(field_c, field_24, field_20, field_1c,
-                                                       this->field_40,
-                                                       this->field_44,
-                                                       field_28, field_2c);
+    return new CTaskComplexFleeShooting(field_c, field_24, field_20, field_1c,
+                                        this->field_40,
+                                        this->field_44,
+                                        field_28, field_2c);
 }
 
 // 0x685020 target: ?Clone@CTaskComplexFleeAnyMeans@@UAEPAVCTask@@XZ
-struct CTaskComplexFleeAnyMeansNew_682 {
-    char b[0x54];
-    static void* operator new(size_t size);                                                                  // 0x639c00
-    CTaskComplexFleeAnyMeansNew_682(void* e, bool a, float b, int c, int d, int g, float h, int i, float j); // 0x684b40
-};
 // CTaskComplexFleeAnyMeans::Clone: new-expression; the ctor 0x684b40 takes this's fields as arguments.
 CTask* CTaskComplexFleeAnyMeans::Clone() {
-    return (CTask*)new CTaskComplexFleeAnyMeansNew_682(field_c, *((char*)this + 0x40), this->field_20,
-                                                       field_1c, this->field_44,
-                                                       this->field_48, this->field_4c,
-                                                       field_28, field_2c);
+    return new CTaskComplexFleeAnyMeans(field_c, field_40, this->field_20,
+                                        field_1c, this->field_44,
+                                        this->field_48, this->field_4c,
+                                        field_28, field_2c);
 }
 
 // 0x685110 target: ?CreateFirstSubTask@CTaskComplexFleePoint@@UAEPAXPAX@Z
@@ -962,13 +851,9 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
     char* self = (char*)this;
     if (type < 0x391) {
         if (type == 0x390) {
-            void* p = Func_639c00(0x28);
-            if (p) {
-                unsigned short rnd = Func_853e0c_682();
-                int v = (int)((float)rnd * g_8a1cf8 * g_8a24b0 + 0.5f) & 0xff;
-                ((CTaskCtors_682*)p)->Ctor_699480(7, (char)v, 0, g_8bae28);
-                return p; // original also stores the CTaskComplexWanderFlee vtable here (CTaskComplexWander is abstract)
-            }
+            unsigned short rnd = Func_853e0c_682();
+            int v = (int)((float)rnd * g_8a1cf8 * g_8a24b0 + 0.5f) & 0xff;
+            return new CTaskComplexWanderFlee(7, (unsigned char)v);
         } else if (type == 0x2be) {
             return new CTaskComplexStealCar((CVehicle*)(intptr_t)(this->field_50));
         } else if (type == 0x2d4) {
@@ -982,10 +867,7 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
             return new CTaskComplexGoToPointShooting(6, (CVector*)(intptr_t)pos, (CEntity*)(intptr_t)(this->field_50), zero, r, g_8bae0c);
         }
     } else if (type == 0x3a0) {
-        void* mem = Func_639c00(0x54);
-        if (mem) {
-            return ((CTaskComplexFleeShootingCtor_682*)mem)->Construct((*(void**)&this->field_c), (*(unsigned char*)&this->field_24), this->field_20, this->field_1c, this->field_44, this->field_48, (*(float*)&this->field_28), this->field_2c);
-        }
+        return new CTaskComplexFleeShooting(this->field_c, this->field_24, this->field_20, this->field_1c, this->field_44, this->field_48, this->field_28, this->field_2c);
     }
     return 0;
 }
@@ -1049,10 +931,7 @@ void* CTaskComplexFleeAnyMeans::CreateFirstSubTask(void* ped) {
         return new CTaskComplexCarDriveMission((int)(intptr_t)(*(void**)(p + 0x58c)), 0, 1, 3, g_8a1bc4);
     }
     if (self[0x40]) {
-        void* m = Func_639c00(0x54);
-        if (!m)
-            return 0;
-        return ((CTaskComplexFleeShootingCtor_682*)m)->Construct((*(void**)&this->field_c), (*(unsigned char*)&this->field_24), this->field_20, this->field_1c, this->field_44, this->field_48, this->field_28, this->field_2c);
+        return new CTaskComplexFleeShooting(this->field_c, this->field_24, this->field_20, this->field_1c, this->field_44, this->field_48, this->field_28, this->field_2c);
     }
     return ((void*(__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
 }

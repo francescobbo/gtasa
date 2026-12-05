@@ -71,6 +71,7 @@ struct tScriptEffectSystem { // 0xabbaa0 [..]
     void* m_pFxSystem;       // +0x4 (FxSystem_c*)
 };
 typedef char tScriptEffectSystem_size_check[sizeof(tScriptEffectSystem) == 0x8 || sizeof(void*) != 4 ? 1 : -1];
+extern tScriptEffectSystem gScriptFx[0x20]; // 0xabbaa0
 
 struct tScriptSearchlight { // 0xb0c6c0 [..]: only the in-use flag and the reference counter are declared (gta-reversed has the rest)
     bool m_bUsed;           // +0x0
@@ -87,6 +88,7 @@ struct tScriptCheckpoint {     // 0xabba00 [..]
     CCheckpoint* m_Checkpoint; // +0x4
 };
 typedef char tScriptCheckpoint_size_check[sizeof(tScriptCheckpoint) == 0x8 || sizeof(void*) != 4 ? 1 : -1];
+extern tScriptCheckpoint gScrN[0x14]; // 0xabba00
 
 struct tScriptSequence { // 0xabb8f8 [..]
     bool m_bUsed;        // +0x0

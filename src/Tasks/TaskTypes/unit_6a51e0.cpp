@@ -19,7 +19,7 @@
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
 #include "PlayerPed.h"
-#include "events/EventHandler_4cd.h"
+#include "EventHandler.h"
 #include "events/EventClasses.h"
 #include "DamageCalc.h"
 #include "Event.h"
@@ -732,10 +732,7 @@ CTask* Func_6a7350(int taskId, CPed* ped) {
         v[1] += dir[1] * k;
         v[2] += d2;
     }
-    void* fleeMem = CTask::operator new(0x3c);
-    if (fleeMem)
-        return (CTask*)((CTaskComplexFleePoint*)fleeMem)->Ctor_682f40((CVector*)v, false, g_8a2240, 10000);
-    return 0;
+    return new CTaskComplexFleePoint((CVector*)v, false, g_8a2240, 10000);
 }
 
 // 0x6a7830
@@ -814,7 +811,7 @@ void* CTaskComplexStuckInAir::ControlSubTask(void* p) {
 }
 
 // 0x6a7d60
-CTask* CTaskSimpleFall::Clone() { return new CTaskSimpleFall(field_c, field_18, field_10); }
+CTask* CTaskSimpleFall::Clone() { return new CTaskSimpleFall(field_c, field_10, field_18); }
 
 extern float gTimeStep;          // 0xc0fd50 time step
 extern int g_948ddc;             // 0x948ddc 500
@@ -1130,7 +1127,7 @@ void* CTaskComplexInAirAndLand::CreateNextSubTask(void* p) {
             }
             if (air->field_1c && air->field_1c->animId == 0x78) {
                 if (air->field_20 < -0.4f)
-                    t = new CTaskSimpleFall(0x1a, 0, 700);
+                    t = new CTaskSimpleFall(0x1a, 700, 0);
                 else
                     t = new CTaskSimpleLand(0x7b);
                 ped->m_audio.Func_4ed9e0(0x3b, 0.0f, 1.0f, 0, 0, 0, 0);
@@ -1541,7 +1538,7 @@ bool CTaskSimpleGetUp::ProcessPed(void* p) {
     ped->field_478 &= ~8u;
     if (field_c) {
         CAnimBlendAssociation* a = (CAnimBlendAssociation*)field_c;
-        if (((CAnimHierLength_4da*)a->hier)->totalLength * 0.75 > a->currentTime)
+        if (a->hier->totalTime * 0.75 > a->currentTime)
             goto flag;
         return false;
     }
@@ -1752,7 +1749,7 @@ void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
     char* p = (char*)ped;
     char* self = (char*)this;
     if ((*(unsigned*)(p + 0x1c) >> 4) & 1) return;
-    if (((CEventHandler_4cd*)((char*)*(void**)(p + 0x47c) + 0x34))->GetCurrentEventType() == 0x5d) return;
+    if (((CPed*)p)->GetIntelligence()->GetEventHandler()->GetCurrentEventType() == 0x5d) return;
     char* rec = (char*)((char*)gModelInfos[*(short*)(p + 0x22)]);
     char* tbl = *(char**)(*(char**)(rec + 0x14) + 0x2c);
     char* s = *(char**)(p + 0x14);

@@ -6,17 +6,30 @@
 #include "IKChain.h"
 #include "Timer.h"
 
-struct CTaskSimpleCtor_656 {
-    void Construct(); // 0x639a10 CTaskSimple::CTaskSimple
-};
-extern char gVtbl_CTaskSimpleIKLookAt_656[]; // 0x8b9304
-extern char g_8a1d6c[];                      // 0x8a1d6c
-extern float gTimeStep;                      // 0xc0fd50 time step
-// CTaskSimpleIKLookAt's ctor as a raw view (no vtable of ours emitted: Clone / ??_G live elsewhere)
-struct CIKLookAtRaw_656 : CTaskSimpleIKLookAt {
-    CIKLookAtRaw_656* Construct_656210(int a0, CEntity* ent, int time, int bone, CVector offset, bool b,
-                                       float f, int blend, char c);
-};
+extern char g_8a1d6c[]; // 0x8a1d6c
+extern float gTimeStep; // 0xc0fd50 time step
+
+// the first argument is unused
+// 0x655e00
+CTaskSimpleIKChain::CTaskSimpleIKChain(const char* name, int a2, CVector a3, int a6, CEntity* a7, int a8, CVector a9,
+                                       float a12, int a13, int a14) {
+    field_3c = a12;
+    field_8 = a13;
+    field_c = a14;
+    field_18 = a2;
+    field_1c = a3;
+    field_16 = a6;
+    field_10 = 0;
+    field_28 = a7;
+    field_2c = a8;
+    field_30 = a9;
+    if (a7) {
+        a7->RegisterReference(&field_28);
+        field_40 = 1;
+    } else
+        field_40 = 0;
+    field_54 = 0;
+}
 
 // 0x655ec0
 CTaskSimpleIKChain::~CTaskSimpleIKChain() {
@@ -29,18 +42,10 @@ CTaskSimpleIKChain::~CTaskSimpleIKChain() {
     }
 }
 
-// CTaskSimpleIKChain's 0x655e00 ctor as a raw view (14 stack arguments, this = the new object)
-struct CIKChainCtorRaw_655 : CTaskSimpleIKChain {
-    CIKChainCtorRaw_655* Construct_655e00(int a1, int a2, CVector a3, int a6, CEntity* a7, int a8, CVector a9,
-                                          float a12, int a13, int a14);
-};
-
 // 0x655f30
 CTask* CTaskSimpleIKChain::Clone() {
-    CIKChainCtorRaw_655* n = (CIKChainCtorRaw_655*)CTask::operator new(0x58);
-    if (n)
-        n = n->Construct_655e00((intptr_t)g_8a1d6c, field_18, field_1c, field_16, field_28, field_2c, field_30, field_3c,
-                                field_8, field_c);
+    CTaskSimpleIKChain* n = new CTaskSimpleIKChain(g_8a1d6c, field_18, field_1c, field_16, field_28, field_2c, field_30,
+                                                   field_3c, field_8, field_c);
     if (((intptr_t)field_10) != 0) {
         n->field_44 = field_44; // sic: a failed allocation writes through null here too
         n->field_48 = field_48;
@@ -120,9 +125,8 @@ bool CTaskSimpleIKChain::ProcessPed(void* ped) {
 
 // CTaskSimpleIKLookAt ctor (CTaskSimpleIKChain's 0x655e00 inlined; the first argument is unused)
 // 0x656210
-CIKLookAtRaw_656* CIKLookAtRaw_656::Construct_656210(int a0, CEntity* ent, int time, int bone, CVector offset,
-                                                     bool b, float f, int blend, char c) {
-    ((CTaskSimpleCtor_656*)this)->Construct();
+CTaskSimpleIKLookAt::CTaskSimpleIKLookAt(const char* name, CEntity* ent, int time, int bone, CVector offset, bool b,
+                                         float f, int blend, char c) {
     field_8 = time;
     field_c = blend;
     field_3c = f;
@@ -135,7 +139,6 @@ CIKLookAtRaw_656* CIKLookAtRaw_656::Construct_656210(int a0, CEntity* ent, int t
     field_1c.z = 0.0f;
     field_30.y = offset.y;
     field_58 = b;
-    *(char**)this = gVtbl_CTaskSimpleIKLookAt_656;
     field_10 = (void*)(intptr_t)(0);
     field_28 = ent;
     field_30.z = offset.z;
@@ -146,7 +149,6 @@ CIKLookAtRaw_656* CIKLookAtRaw_656::Construct_656210(int a0, CEntity* ent, int t
         field_40 = 1;
     } else
         field_40 = 0;
-    return this;
 }
 
 // 0x6562e0
@@ -155,10 +157,8 @@ int CTaskSimpleIKLookAt::GetTaskType() { return 266; }
 // CTaskSimpleIKLookAt's Clone: the LookAt ctor (0x656210, 11 arguments) on the new 0x5c object
 // 0x656360
 CTask* CTaskSimpleIKLookAt::Clone() {
-    CIKLookAtRaw_656* n = (CIKLookAtRaw_656*)CTask::operator new(0x5c);
-    if (n)
-        n = n->Construct_656210((intptr_t)g_8a1d6c, field_28, field_8, field_2c, field_30, field_58, field_3c, field_c,
-                                field_59);
+    CTaskSimpleIKLookAt* n = new CTaskSimpleIKLookAt(g_8a1d6c, field_28, field_8, field_2c, field_30, field_58, field_3c,
+                                                     field_c, field_59);
     if (((intptr_t)field_10) != 0) {
         n->field_44 = field_44;
         n->field_48 = field_48;
@@ -196,18 +196,11 @@ CVector* CTaskSimpleIKChain::Func_656580(CVector* p0) {
     return p0;
 }
 
-// CTaskSimpleIKPointArm's ctor (0x6565a0) as a raw view; the 9 arguments are the ones unit_6355d0.cpp pushes
-struct CIKPointArmCtorRaw_655 : CTaskSimpleIKPointArm {
-    void* Construct_6565a0(const char* name, int chain, int a4, int a5, CVector pos, float a7, int a8);
-};
-extern char gVtbl_CTaskSimpleIKPointArm_655[]; // 0x8b9330
-extern float g_8a3244;                         // 0x8a3244
+extern float g_8a3244; // 0x8a3244
 
 // 0x6565a0
-void* CIKPointArmCtorRaw_655::Construct_6565a0(const char* name, int chain, int a4, int a5, CVector pos, float a7,
-                                               int a8) {
-    ((CTaskSimpleCtor_656*)this)->Construct();
-    *(char**)this = gVtbl_CTaskSimpleIKPointArm_655;
+CTaskSimpleIKPointArm::CTaskSimpleIKPointArm(const char* name, int chain, CEntity* a4, int a5, CVector pos, float a7,
+                                             int a8) {
     this->field_58 = chain;
     field_c = a8;
     field_10 = (void*)(intptr_t)(0);
@@ -221,14 +214,13 @@ void* CIKPointArmCtorRaw_655::Construct_6565a0(const char* name, int chain, int 
     field_30 = pos;
     field_8 = 999999;
     field_54 = 0;
-    field_28 = (CEntity*)a4;
+    field_28 = a4;
     if (a4 != 0) {
-        ((CEntity*)a4)->RegisterReference(&field_28);
+        a4->RegisterReference(&field_28);
         field_40 = 1;
     } else {
         field_40 = 0;
     }
-    return this;
 }
 
 // 0x656690
@@ -236,10 +228,8 @@ int CTaskSimpleIKPointArm::GetTaskType() { return 272; }
 
 // 0x656710
 CTask* CTaskSimpleIKPointArm::Clone() {
-    CIKPointArmCtorRaw_655* n = (CIKPointArmCtorRaw_655*)CTask::operator new(0x5c);
-    if (n)
-        n = (CIKPointArmCtorRaw_655*)n->Construct_6565a0((const char*)g_8a1d6c, this->field_58,
-                                                         (intptr_t)field_28, field_2c, field_30, field_3c, field_c);
+    CTaskSimpleIKPointArm* n = new CTaskSimpleIKPointArm(g_8a1d6c, this->field_58, field_28, field_2c, field_30,
+                                                         field_3c, field_c);
     if (((intptr_t)field_10) != 0) {
         n->field_44 = field_44; // sic: a failed allocation writes through null here too
         n->field_48 = field_48;
@@ -281,23 +271,12 @@ void CTaskSimpleIKLookAt::Func_6564b0(int unused0, CPed* ped, CEntity* entity, i
     }
 }
 
-// CTaskSimpleIKChain's dtor body (0x6562f0) as a raw view: the vtable store and the field_10/field_28 cleanup
-extern char gVtbl_CTaskSimpleIKChain_655[]; // 0x8b89ec
-struct CIKChainDtorRaw_655 : CTaskSimpleIKChain {
-    void Func_6562f0();
-};
-
+// CTaskSimpleIKChain's dtor (0x655ec0) is inlined: the chain vtable store and the field_10/field_28 cleanup
 // 0x6562f0
-void CIKChainDtorRaw_655::Func_6562f0() {
-    *(char**)this = gVtbl_CTaskSimpleIKChain_655;
-    if (field_10) {
-        gIkMgr.Func_635ed0(field_10);
-    }
-    if (field_28) {
-        field_28->CleanUpOldReference(&field_28);
-    }
-    ((CTaskSimple*)this)->CTaskSimple::~CTaskSimple();
-}
+CTaskSimpleIKLookAt::~CTaskSimpleIKLookAt() {}
+
+// deleting dtor: annotated here because this unit emits the class's vtable
+// 0x65c670 target: ??_GCTaskSimpleIKLookAt@@UAEPAXI@Z
 
 // slot 9 of CTaskSimpleIKChain: the base chain (bone 3, no blend limits), the LookAt override sets field_16 first
 // 0x655ff0
@@ -310,22 +289,12 @@ bool CTaskSimpleIKChain::CreateIKChain(void* ped) {
     return false;
 }
 
-// CTaskSimpleIKChain's dtor body at 0x6566a0 (the copy with an EH frame): same steps as 0x6562f0
-struct CIKChainDtorRaw2_655 : CTaskSimpleIKChain {
-    void Func_6566a0();
-};
-
+// same steps as 0x6562f0
 // 0x6566a0
-void CIKChainDtorRaw2_655::Func_6566a0() {
-    *(char**)this = gVtbl_CTaskSimpleIKChain_655;
-    if (field_10) {
-        gIkMgr.Func_635ed0(field_10);
-    }
-    if (field_28) {
-        field_28->CleanUpOldReference(&field_28);
-    }
-    ((CTaskSimple*)this)->CTaskSimple::~CTaskSimple();
-}
+CTaskSimpleIKPointArm::~CTaskSimpleIKPointArm() {}
+
+// deleting dtor: annotated here because this unit emits the class's vtable
+// 0x65c6f0 target: ??_GCTaskSimpleIKPointArm@@UAEPAXI@Z
 
 // the point-arm chain: bone 3 with the blend (field_58 selects the second arg), field_16 = 4 before the call
 // 0x6567b0

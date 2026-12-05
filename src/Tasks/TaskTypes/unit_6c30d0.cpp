@@ -12,9 +12,9 @@
 #include "GangFollowerOffsets.h"
 #include "PointRoute.h"
 #include "PedIntelligence.h"
-#include "TaskMgr.h"
+#include "TaskManager.h"
 #include "GoToPointView.h"
-#include "ColModel_41a.h"
+#include "ColModel.h"
 #include "VehicleSlotPoint.h"
 #include "tasks/TaskComplexSeekEntityAnyMeans.h"
 #include "tasks/TaskComplexSeekEntity.h"
@@ -325,7 +325,7 @@ static inline CVector V3(float x, float y, float z) {
     return v;
 }
 static inline CVector* Pos_6c3(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static inline CTaskMgr* Tasks_6c3(CPed* ped) { return (CTaskMgr*)((char*)ped->m_intelligence + 4); }
+static inline CTaskManager* Tasks_6c3(CPed* ped) { return (CTaskManager*)((char*)ped->m_intelligence + 4); }
 typedef CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset_68a> CSeekAnyMeansXY;
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard;
 
@@ -570,25 +570,25 @@ void CVehicleSlotPoint::Func_6c4140(CPed* ped, CEntity* veh, CVector* out) {
         fwd = m->up;
         right = m->right;
     }
-    CColModel_41a box = *(*(CColModel_41a**)&gModelInfos[veh->m_modelIndex]->m_pColModel); // only the box is copied
+    CColModel box = *(*(CColModel**)&gModelInfos[veh->m_modelIndex]->m_pColModel); // only the box is copied
     float f;
     CVector p;
     if (field_4 < 3) {
-        f = box.boxMin[0] - g_8a1dd0;
+        f = box.m_vecMin.x - g_8a1dd0;
         p = V3(right.x * f + pos.x, pos.y + right.y * f, pos.z + right.z * f);
         if (field_4 == 0)
-            f = g_8a1dd0 * box.boxMax[1];
+            f = g_8a1dd0 * box.m_vecMax.y;
         else if (field_4 == 2)
-            f = g_8a1dd0 * box.boxMin[1];
+            f = g_8a1dd0 * box.m_vecMin.y;
         else
             goto done;
     } else {
-        f = box.boxMax[0] + g_8a1dd0;
+        f = box.m_vecMax.x + g_8a1dd0;
         p = V3(right.x * f + pos.x, right.y * f + pos.y, right.z * f + pos.z);
         if (field_4 == 3)
-            f = g_8a1dd0 * box.boxMax[1];
+            f = g_8a1dd0 * box.m_vecMax.y;
         else if (field_4 == 5)
-            f = g_8a1dd0 * box.boxMin[1];
+            f = g_8a1dd0 * box.m_vecMin.y;
         else
             goto done;
     }

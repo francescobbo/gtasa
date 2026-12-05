@@ -32,3 +32,5 @@ public:
     int field_960;                                                                         // +0x960
 };
 typedef char CFireMgr_size_check[sizeof(CFireMgr) == 0x964 || sizeof(void*) != 4 ? 1 : -1];
+
+extern CFireMgr g_bff250; // 0xbff250 (defined in unit_5483f0.cpp)

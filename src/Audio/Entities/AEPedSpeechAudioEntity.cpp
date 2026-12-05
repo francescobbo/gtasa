@@ -27,7 +27,6 @@
 #include "PedGroup.h"
 #include "Speech.h"
 #include "PedModelInfo.h"
-#include "Intel.h"
 #include "Timer.h"
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
@@ -1500,7 +1499,7 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, int e, int delay, 
     } else if (gNumRequests > 0xf && gVehicleAudioRadioDriver)
         return -1;
     CPlaceable* ent = (CPlaceable*)e;
-    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector* p = ent->m_matrix ? &ent->m_matrix->pos : (CVector*)&ent->m_placement;
     CVector t;
     t.x = p->x - cam->x;

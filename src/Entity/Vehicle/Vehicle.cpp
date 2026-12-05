@@ -29,9 +29,9 @@
 #include <stdio.h>
 #include <math.h>
 #include "List_4b0300.h"
-#include "Unk_548b80.h"
+#include "EntryPool_71e.h"
+#include "FireMgr.h"
 #include "Fx.h"
-#include "VehMI.h"
 #include "VehicleAnimGroup.h"
 #include "Camera.h"
 #include "Chain.h"
@@ -146,11 +146,11 @@ bool CVehicle::Func_70b0a0(char* mi) {
     char* v = (char*)this;
     this->field_588 = 0;
     if (*(void**)(mi + 0x24) != 0) {
-        char* text = ((CVehicleModelInfo*)mi)->Func_4d2c60();
+        char* text = ((CVehicleModelInfo*)mi)->GetCustomCarPlateText();
         if (text) {
             char type = mi[0x31];
             this->field_588 = CreatePlateTexture(text, type);
-            ((CVehMI*)mi)->SetPlateText(0);
+            ((CVehicleModelInfo*)mi)->SetCustomCarPlateText(0);
             mi[0x31] = (char)0xff;
             return true;
         }
@@ -542,17 +542,17 @@ char CVehicle::Func_70bec0(CPed* ped) {
 
 // models 427 430 432 433 490 523 528 596-599 601 (0x70c4c0's jump table)
 // counts the +0x45c timer (0xffff: none) down by the frame time; at 0 also clears +0x514
+// Kept as a view: with the CVehicle members (short m_nAlarmState, any cast) 0x70c310 stops matching (extra esi/edi
+// saves, the original has none); the view's unsigned short at +0x45c matches.
 struct CVehicle_70b3 {
     void ProcessCarAlarm();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x45c];
-    unsigned short field_45c; // +0x45c
+    unsigned short field_45c; // +0x45c (CVehicle::m_nAlarmState)
     char pad_45e[0xb6];
-    int field_514; // +0x514
+    int field_514; // +0x514 (CVehicle::m_hornTimer)
 };
 // 0x70c310
 void CVehicle_70b3::ProcessCarAlarm() {
-    char* v = (char*)this;
     unsigned short t = this->field_45c;
     if (t == 0 || t == 0xffff)
         return;
@@ -602,24 +602,11 @@ bool CVehicle::Func_70c4c0() {
     return false;
 }
 
-struct CVehicle_57f {
-    void Func_70c5b0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x490];
-    CFire* field_490; // +0x490
-    char pad_494[0x2c];
-    float field_4c0; // +0x4c0
-    char pad_4c4[0xcc];
-    int field_590; // +0x590
-    char pad_594[0x350];
-    float field_8e4; // +0x8e4
-};
-
 // 0x70c5b0
-void CVehicle_57f::Func_70c5b0() {
+void CVehicle::Func_70c5b0() {
     char* vehicle = (char*)this;
     if (((unsigned char)vehicle[0x36] & 0xf8) != 0x28) {
-        float& health = this->field_4c0;
+        float& health = this->m_fHealth;
         health = health > 300.0f ? health : 300.0f;
     }
     CFire*& fire = this->field_490;
@@ -628,11 +615,11 @@ void CVehicle_57f::Func_70c5b0() {
         fire->Func_549220();
         fire = 0;
     }
-    if (this->field_590 == 0) {
+    if (this->m_nVehicleType == 0) {
         CDamageManager* damage = (CDamageManager*)(vehicle + 0x5a0);
-        if ((unsigned)damage->Func_6f55c0() >= 225)
-            damage->Func_6f55a0(215);
-        this->field_8e4 = 0.0f;
+        if ((unsigned)damage->GetEngineStatus() >= 225)
+            damage->SetEngineStatus(215);
+        *(float*)(vehicle + 0x8e4) = 0.0f; // a CAutomobile field (inside its pad_8b4); the original reads it through this
     }
 }
 
@@ -872,7 +859,7 @@ void CVehicle::Func_70d240(int window) {
 void* GetAtomicModelInfo(void* atomic); // 0x7668f0 the atomic's model info
 unsigned GetAtomicFlags(char* atomic);  // 0x766a00
 int GetAtomicModel(void* atomic);       // 0x7668d0 (-1 none)
-struct CFindNode_70d {
+struct FindUpgradeAtomicData {
     int kind;
     void* found;
 };
@@ -924,7 +911,7 @@ bool CVehicle::Func_70d270(unsigned model, int slot, int* replaced) {
 
 // 0x70d520
 void* Func_70d520(void* atomic, void* data) {
-    CFindNode_70d* f = (CFindNode_70d*)data;
+    FindUpgradeAtomicData* f = (FindUpgradeAtomicData*)data;
     if ((GetAtomicFlags((char*)atomic) & 0x800) && (unsigned)f->kind == (*(unsigned short*)((char*)GetAtomicModelInfo(atomic) + 0x12) >> 10 & 0x1f)) {
         f->found = atomic;
         return 0;
@@ -950,7 +937,7 @@ void* CloneAtomicOntoFrame_70d600(void* object, void* frame) {
 // 0x70d640
 void* Func_70d640(void* obj, void* data) {
     if (*(char*)obj == 1 && !(GetAtomicFlags((char*)obj) & 0x800) && GetAtomicModel(obj) != -1) {
-        ((CFindNode_70d*)data)->found = obj;
+        ((FindUpgradeAtomicData*)data)->found = obj;
         return 0;
     }
     return obj;
@@ -1244,10 +1231,9 @@ void CVehicle::Func_719c90(int model, int node) {
 // the point 1 m beyond the col box's max y (front; 0x719e60: 1 m before min y, the rear) on the
 // centre line, in the world, into the CVector at a0; only with a1 set
 // 0x719df0
-bool CVehicle::GetTowHitchPos(int a0, int a1, int a2) {
-    if ((char)a1) {
+bool CVehicle::GetTowHitchPos(CVector* out, bool a1, CVehicle*) {
+    if (a1) {
         CVector r;
-        CVector* out = (CVector*)a0;
         out->x = 0.0f;
         out->y = (float)(*(float*)(*(char**)(((char*)gModelInfos[m_modelIndex]) + 0x14) + 0x10) + 1.0);
         out->z = 0.0f;
@@ -1258,10 +1244,9 @@ bool CVehicle::GetTowHitchPos(int a0, int a1, int a2) {
 }
 
 // 0x719e60
-bool CVehicle::GetTowBarPos(int a0, int a1, int a2) {
-    if ((char)a1) {
+bool CVehicle::GetTowBarPos(CVector* out, bool a1, CVehicle*) {
+    if (a1) {
         CVector r;
-        CVector* out = (CVector*)a0;
         out->x = 0.0f;
         out->y = (float)(*(float*)(*(char**)(((char*)gModelInfos[m_modelIndex]) + 0x14) + 4) - 1.0);
         out->z = 0.0f;
@@ -1276,7 +1261,7 @@ bool CVehicle::GetTowBarPos(int a0, int a1, int a2) {
 // 0x70d7f0
 int CVehicle::Func_70d7f0(int kind) {
     char* v = (char*)this;
-    CFindNode_70d f = {kind, 0};
+    FindUpgradeAtomicData f = {kind, 0};
     RpClumpForAllAtomics_77e360(this->m_rwObject, Func_70d520, &f);
     if (f.found)
         return GetAtomicModel(f.found);
@@ -1301,7 +1286,7 @@ int CVehicle::Func_70d7f0(int kind) {
 // 0x70dc60
 int CVehicle::Func_70dc60(int kind) {
     void* frame = GetFrameById(this->m_rwObject, kind);
-    CFindNode_70d f;
+    FindUpgradeAtomicData f;
     f.kind = kind;
     f.found = 0;
     RwFrameForAllObjects(frame, Func_70d640, &f);
@@ -1789,13 +1774,6 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     (*(int*)&this->pad_519[91]) = 0x48484848;
 }
 
-struct CVehicleModelLighting_4d3 {
-    void UpdatePreRenderLighting(float light);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x1c];
-    int field_1c; // +0x1c
-}; // 0x4d3b80
-
 // 0x7104f0
 void CVehicle::PreRender() {
     char* vehicle = (char*)this;
@@ -1806,7 +1784,7 @@ void CVehicle::PreRender() {
         ((CEntity*)this)->Func_731390();
     ((unsigned char*)vehicle)[0x584] &= 0xf0;
     float light = (float)(GetLighting(false) * (double)0.4f);
-    ((CVehicleModelLighting_4d3*)((char*)gModelInfos[m_modelIndex]))->UpdatePreRenderLighting(light);
+    ((CVehicleModelInfo*)gModelInfos[m_modelIndex])->SetEnvMapCoeff(light);
 }
 
 extern char gVehicleTxdStreamingStatus_710[][0x14]; // 0x9be330
@@ -2424,9 +2402,9 @@ void CVehicle::UpdateComponentTilt(void* frame, float heightA, float heightB, CV
 }
 
 extern CVehicle* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8 (vehicles with their own col model copy)
-extern CColModel_41a gColModel[4];                     // 0xcb9338
+extern CColModel gColModel[4];                         // 0xcb9338
 extern float gSpecialColVals_cb9238[4][10];            // 0xcb9238 (+0 100, +0x10..+0x1c zeroed)
-void Func_417120(CColModel_41a* c);                    // 0x417120
+void Func_417120(CColModel* c);                        // 0x417120
 // a special col model slot for the vehicle (+0x48b; flag 0x4000000 of +0x40): kept if it has one, else the
 // first free of 4 gets a copy of its model's col model; false when all are used
 // 0x719630
@@ -2441,11 +2419,11 @@ bool CVehicle::Func_719630() {
         ((char*)this)[0x48b] = (char)i;
         gSpecialColVehicles_cb92d8[i] = this;
         ((CEntity*)this)->RegisterReference((CEntity**)(&gSpecialColVehicles_cb92d8[i]));
-        CColModel_41a* c = &gColModel[i];
+        CColModel* c = &gColModel[i];
         Func_417120(c);
-        if (!c->data)
-            ((CColModel*)c)->AllocateData_41a5a0();
-        *(CColModel*)c = *(CColModel*)*(void**)(((char*)gModelInfos[this->m_modelIndex]) + 0x14);
+        if (!c->m_pColData)
+            c->AllocateData_41a5a0();
+        *c = *(CColModel*)*(void**)(((char*)gModelInfos[this->m_modelIndex]) + 0x14);
         gSpecialColVals_cb9238[i][0] = 100.0f;
         gSpecialColVals_cb9238[i][4] = 0.0f;
         gSpecialColVals_cb9238[i][5] = 0.0f;
@@ -2796,7 +2774,7 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
     else if (this->m_nVehicleType == 5 && !(*(unsigned*)(handling + 0xcc) & 0x400))
         set = gDriveAnimSets_94ba54[1];
     else {
-        unsigned f = *(unsigned*)g_cb9470[*(unsigned char*)(handling + 0xde)];
+        unsigned f = gVehicleAnimGroups[*(unsigned char*)(handling + 0xde)].flags;
         if ((f >> 2) & 1)
             set = gDriveAnimSets_94ba54[9];
         else if ((f >> 3) & 1)
@@ -2819,8 +2797,8 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
     }
     if (1.0f > *(float*)(a0n + 0x18))
         return;
-    char* cam = ((char(*)[0x238])(&gCamera.m_cams[0]))[gActiveCam];
-    if (a3n && *(short*)(cam + 0xc) == 0x10 && *(int*)(cam + 0x28) == 1)
+    CCam* cam = &gCamera.m_cams[gActiveCam];
+    if (a3n && cam->GetMode() == 0x10 && cam->field_28 == 1)
         *(float*)(a3n + 0x1c) = -1000.0f;
     char* look = GetAssociation(ped->m_rwObject, 0x4a);
     if (!look) {
@@ -2833,7 +2811,7 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
     }
     if (!(((char*)v)[0x429] & 8) && 0.0f > this->m_gasPedal && !look &&
         ((CVehicle*)this)->Func_70b040() != 3 && ((CVehicle*)this)->Func_70b040() != 5) {
-        if (*(short*)(cam + 0xc) == 0x10 && *(int*)(cam + 0x28) == 1)
+        if (cam->GetMode() == 0x10 && cam->field_28 == 1)
             return;
         if (a3n) {
             if (!(1.0f > *(float*)(a3n + 0x18)))
@@ -3013,16 +2991,6 @@ CVehicle::~CVehicle() {
 // 0x71d270
 void* VehicleNew(unsigned size) { return gVehiclePool_71c->New(); }
 
-// a list node (the {0, 0} pair 0x4b02c0) with a cleared +0x8; placeholder
-struct CNode_71e570 : CPair_4b02c0 {
-    CNode_71e570();
-    ~CNode_71e570();                                                        // 0x71e590 (jmp to ~CPair_4b02c0)
-    char pad_c[0x10];                                                       // +0xc, rest of the 0x34 entry (the ctor leaves it alone)
-    int field_1c;                                                           // +0x1c (0x71e840 tests it)
-    char pad_20[0x14];                                                      // +0x20
-    bool Func_71e8c0(int type, CVector* p, void* leader, float a, float b); // 0x71e8c0
-    void Func_71ee20(float param_2);                                        // 0x71ee20
-};
 
 // whether p is a live vehicle of the pool that is a train (type 8) or has +0xb0 set
 extern CUpgradeLinks gUpgradeLinks;    // 0xbc5e00
@@ -3098,22 +3066,6 @@ CNode_71e570::CNode_71e570() { field_8 = 0; }
 // 0x71e590 target: ??1CNode_71e570@@QAE@XZ
 CNode_71e570::~CNode_71e570() {}
 
-// 128 entries of 0x34 (nodes first), a free list and a second list after them, and a count
-// (object 0xcba5c8, initialised by the game init paths 0x54bbb8 / 0x5d789d)
-struct CEntryPool_71e {
-    CEntryPool_71e();  // 0x71e5f0 (members only)
-    ~CEntryPool_71e(); // 0x71e660 (members only)
-    bool Init();
-    int Func_71e790();                     // 0x71e790 picks a type
-    bool Func_71ec60(int type, CVector p); // 0x71ec60
-    int Func_71e840(int count);            // 0x71e840
-    void Update(float t);
-    CNode_71e570 entries[128]; // +0x0
-    CList_4b0300 freeList;     // +0x1a00
-    CList_4b0300 usedList;     // +0x1a0c
-    int count;                 // +0x1a18
-};
-extern CEntryPool_71e g_cba5c8; // 0xcba5c8 (the full class is defined above; EntryPool_71e.h keeps a trimmed view of it)
 // every entry onto the free list
 // 0x71e6d0
 bool CEntryPool_71e::Init() {
@@ -3222,7 +3174,7 @@ static CVector LampOffset_71ad(CVehicle* vehicle, int index, bool rear) {
 }
 
 static bool LampVisibleFromCamera_71ad(CVehicle* vehicle) {
-    return *(short*)((char(*)[0x238])((char*)&gCamera.m_cams[0] + 0xc))[gActiveCam] != 0x10 || FindLampPlayerVehicle_71ad(-1, false) != vehicle;
+    return gCamera.m_cams[gActiveCam].GetMode() != 0x10 || FindLampPlayerVehicle_71ad(-1, false) != vehicle;
 }
 
 static float LampCameraDirection_71ad(CVector* direction, CMatrix* matrix, CVector* offset) {
@@ -3292,7 +3244,7 @@ bool CVehicle::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool di
     CVehicle* vehicle = (CVehicle*)this;
     char* v = (char*)vehicle;
     short model = vehicle->m_modelIndex;
-    if ((model == 0x1b7 || model == 0x1db) && ((CDamageManager*)(v + 0x5a0))->Func_6f5470(6))
+    if ((model == 0x1b7 || model == 0x1db) && ((CDamageManager*)(v + 0x5a0))->GetPanelStatus(6))
         return false;
     CVector position = LampOffset_71ad(vehicle, index, true);
     if (index == 1 && position.x == 0.0f && position.y == 0.0f && position.z == 0.0f)
@@ -3559,10 +3511,10 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     CDamageManager* damage = this->m_nVehicleType == 0 ? (CDamageManager*)(((char*)v) + 0x5a0) : 0;
     bool bothSides = (mode & 1) != 0;
     bool ignoreDamage = (mode & 4) != 0;
-    bool headRight = ignoreDamage || (damage && damage->Func_6f5420(1) == 0);
-    bool headLeft = bothSides && (ignoreDamage || (damage && damage->Func_6f5420(0) == 0));
-    bool rearRight = ignoreDamage || (damage && damage->Func_6f5420(3) == 0);
-    bool rearLeft = bothSides && (ignoreDamage || (damage && damage->Func_6f5420(3) == 0));
+    bool headRight = ignoreDamage || (damage && damage->GetLightStatus(1) == 0);
+    bool headLeft = bothSides && (ignoreDamage || (damage && damage->GetLightStatus(0) == 0));
+    bool rearRight = ignoreDamage || (damage && damage->GetLightStatus(3) == 0);
+    bool rearLeft = bothSides && (ignoreDamage || (damage && damage->GetLightStatus(3) == 0));
     if (mode & 0x10)
         headRight = headLeft = false;
     if (mode & 0x20)
@@ -3871,10 +3823,10 @@ float g_cb9320 = g_94bb2c * 10.0; // 0xcb9320
 // global collision models (static initializers)
 // 0x89c870 target: ??__EgColModel@@YAXXZ
 // 0x89de80 target: ??__FgColModel@@YAXXZ
-CColModel_41a gColModel[4]; // 0xcb9338
+CColModel gColModel[4]; // 0xcb9338
 // 0x89c8a0 target: ??__EgColModel_cb93f8@@YAXXZ
 // 0x89dea0 target: ??__FgColModel_cb93f8@@YAXXZ
-CColModel_41a gColModel_cb93f8; // 0xcb93f8
+CColModel gColModel_cb93f8; // 0xcb93f8
 
 struct BikeAnimation_70a970 {
     BikeAnimation_70a970* Reset();
@@ -4213,7 +4165,7 @@ void CBulkIndexedView_70ad60::Func_71ed30(int param_2) {
         do {
             pfVar5 = (float*)(((unsigned int)(intptr_t)gCamera.m_matrix) + 0x30);
             if (((unsigned int)(intptr_t)gCamera.m_matrix) == 0) {
-                pfVar5 = (float*)&(*(unsigned int*)&gCamera.m_placement);
+                pfVar5 = &gCamera.m_placement.x;
             }
             iVar2 = *(int*)(*(int*)(aiStack_90[iVar6] + 8) + 0x14);
             if (iVar2 != 0) {
@@ -4987,7 +4939,7 @@ void CBranchBulkView_70ad60::Func_7181a0() {
         pfVar5 = (float*)(param_1 + 4);
     }
     if (((unsigned int)(intptr_t)gCamera.m_matrix) == 0) {
-        pfVar2 = (float*)&(*(unsigned int*)&gCamera.m_placement);
+        pfVar2 = &gCamera.m_placement.x;
     } else {
         pfVar2 = (float*)(((unsigned int)(intptr_t)gCamera.m_matrix) + 0x30);
     }
@@ -6031,7 +5983,7 @@ LAB_00711f18:
             fVar3 = (float)g_8a3940;
             if (((fVar3 < fVar1 == (fVar3 == fVar1)) || (fVar3 <= (float)param_1[0x130])) ||
                 (param_1[0x164] != 0)) goto LAB_007122a8;
-            ((CDamageManager*)((intptr_t)this + 0x5a0))->Func_6f55a0(0xe1);
+            ((CDamageManager*)((intptr_t)this + 0x5a0))->SetEngineStatus(0xe1);
             piVar9 = param_1 + 0x24a;
         }
         *piVar9 = param_2;
@@ -7487,7 +7439,7 @@ unsigned int CDraft_70ad60::Func_715180(unsigned int* param_2, int param_3, floa
                 (((unsigned int)gDraft_70ad60_DAT_00cb92ec < (unsigned int)gTimeMs ||
                   (fVar13 = (float)((int)gDraft_70ad60_DAT_00cb92ec + -2000), (unsigned int)gTimeMs < (unsigned int)fVar13)))) {
                 if (this->field_36 >> 3 == 0) {
-                    pfVar8 = (float*)((CCamera*)&gCamera)->Func_517570();
+                    pfVar8 = (float*)gCamera.Func_517570();
                     local_94 = local_20 - *pfVar8;
                     local_90 = local_1c - pfVar8[1];
                     local_8c = local_18 - pfVar8[2];
@@ -7499,7 +7451,7 @@ unsigned int CDraft_70ad60::Func_715180(unsigned int* param_2, int param_3, floa
                     local_a4 = local_20 * local_9c;
                     local_a0 = local_1c * local_9c;
                     local_9c = local_9c * local_18;
-                    pfVar8 = (float*)((CCamera*)&gCamera)->Func_517570();
+                    pfVar8 = (float*)gCamera.Func_517570();
                     local_bc = local_a4 + *pfVar8;
                     local_b8 = pfVar8[1] + local_a0;
                     local_b4 = pfVar8[2] + local_9c;
@@ -8164,12 +8116,12 @@ void CVehicle::Func_717310(float param_2) {
                this->m_moveSpeed[0] * this->m_moveSpeed[0] +
                this->m_moveSpeed[1] * this->m_moveSpeed[1];
     if (((((gDraft_70ad60__DAT_008a1fd4 < local_18) && (0.0 < *(float*)((*(int*)&this->m_matrix) + 0x28))) &&
-          (cVar2 = ((CCamera*)&gCamera)->Func_5175f0(), cVar2 == '\0')) &&
+          (cVar2 = gCamera.Func_5175f0(), cVar2 == '\0')) &&
          (cVar2 = ((CEntity*)((intptr_t)this))->IsVisibleOnScreen(), cVar2 != '\0')) &&
         ((cVar2 = (*(char*)&this->m_autoPilot.m_nCarMission), cVar2 != '\x01' || (((unsigned char)gFrameCounter & 2) == 0)))) {
         pfVar5 = (float*)(((unsigned)(uintptr_t)gCamera.m_matrix) + 0x30);
         if (((unsigned)(uintptr_t)gCamera.m_matrix) == 0) {
-            pfVar5 = (float*)&gCamera.m_placement;
+            pfVar5 = &gCamera.m_placement.x;
         }
         if ((*(int*)&this->m_matrix) == 0) {
             pfVar3 = (float*)(param_1 + 4);
@@ -8423,7 +8375,7 @@ void __fastcall DraftFunc_70ad60_7179b0(int param_1) {
             pfVar13 = (float*)(param_1 + 4);
         }
         if (((unsigned)(uintptr_t)gCamera.m_matrix) == 0) {
-            pfVar10 = (float*)&gCamera.m_placement;
+            pfVar10 = &gCamera.m_placement.x;
         } else {
             pfVar10 = (float*)(((unsigned)(uintptr_t)gCamera.m_matrix) + 0x30);
         }
@@ -10014,7 +9966,7 @@ LAB_0071f629:
     WorldAdd((CEntity*)((*(unsigned int*)&this->field_8)));
     pfVar8 = (float*)(((unsigned)(uintptr_t)gCamera.m_matrix) + 0x30);
     if (((unsigned)(uintptr_t)gCamera.m_matrix) == 0) {
-        pfVar8 = (float*)&gCamera.m_placement;
+        pfVar8 = &gCamera.m_placement.x;
     }
     iVar7 = *(int*)(this->field_8 + 0x14);
     if (iVar7 == 0) {

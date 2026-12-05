@@ -7,6 +7,8 @@
 #include <ddraw.h>
 #include <dsound.h>
 #include <d3d9.h>
+#include <strmif.h> // FILTER_STATE
+#include <control.h> // IMediaControl
 #include "Pool.h"
 #include <stdlib.h>
 #include <string.h>
@@ -19,16 +21,13 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "Vector2D.h"
+#include "PsGlobal.h"
 
 // Unit 0x778f60-0x77aab0 (split from platform/unit_70a21d.cpp; start: at or before 0x778f60, which is inlined into
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the
 // WinMain object starts at or before 0x778fa0): small Windows API wrappers. Names from the API semantics.
 // Same objects as in unit_77aab0.cpp (shared header once unit_77c230.cpp is finished).
-struct CStruct_ca3dc0 {
-    HWND hWnd; // +0x0
-};
 extern const char* gWindowTitle; // 0xca3dac
-extern CStruct_ca3dc0* gApp;     // 0xca3dc0
 void Func_7437b0();              // (unit_73eab0.cpp)
 // Opens the path for reading with FILE_FLAG_BACKUP_SEMANTICS (works for directories); if that
 // fails, CreateDirectoryA creates it.
@@ -76,7 +75,7 @@ char* GetUserFilesDir() {
 
 // SetWindowTextA on the main window (the HWND used by IsAlreadyRunning).
 // 0x779190
-void SetMainWindowText(const char* text) { SetWindowTextA(gApp->hWnd, text); }
+void SetMainWindowText(const char* text) { SetWindowTextA(gp_ca3dc0->hWnd, text); }
 
 // MessageBoxA with the window title as caption, MB_ICONERROR | MB_TASKMODAL | MB_TOPMOST.
 // 0x7791b0
@@ -108,7 +107,7 @@ char Func_779500() { return '\\'; }
 // Shows the camera's frame in the window; flag 1 when 0xc33984 is set or the loading screens are up.
 // 0x779220
 int ShowCameraRaster(void* cam) {
-    return Func_822b80(cam, gApp->hWnd, gField_c33984 || gLoadingInited ? 1 : 0);
+    return Func_822b80(cam, gp_ca3dc0->hWnd, gField_c33984 || gLoadingInited ? 1 : 0);
 }
 
 // timeGetTime with the timer resolution raised to its minimum period around the call.
@@ -139,8 +138,8 @@ int LayoutBulkCall_7792a0() {
     ((int(__stdcall*)(void*, int, void*))(*(void***)obj)[33])(obj, 0, surf);
     D3DLOCKED_RECT locked;
     RECT rc;
-    if (((int*)gApp)[2] == 0) {
-        GetWindowRect(*(HWND*)gApp, &rc);
+    if (gp_ca3dc0->field_8 == 0) {
+        GetWindowRect(gp_ca3dc0->hWnd, &rc);
         size[1] = rc.bottom - rc.top;
         size[0] = rc.right - rc.left;
         ((int(__stdcall*)(void*, D3DLOCKED_RECT*, RECT*, int))(*(void***)surf)[13])(surf, &locked, &rc, 0x10);
@@ -177,11 +176,11 @@ void SetMousePosition(CVector2D* v) {
     POINT pt;
     pt.x = (int)v->x;
     pt.y = (int)v->y;
-    ClientToScreen(gApp->hWnd, &pt);
+    ClientToScreen(gp_ca3dc0->hWnd, &pt);
     SetCursorPos(pt.x, pt.y);
     int x = (int)v->x, y = (int)v->y;
-    ((float*)gApp)[3] = (float)x;
-    ((float*)gApp)[4] = (float)y;
+    gp_ca3dc0->field_c = (float)x;
+    gp_ca3dc0->field_10 = (float)y;
 }
 
 extern char gField_94db78[]; // 0x94db78: passed to 0x8279b0 by 0x637b20
@@ -592,8 +591,8 @@ int SelectVideoDevice() {
     HWND hWnd;
     HINSTANCE hInst;
     if (!gField_d1dc5c) {
-        hWnd = gApp->hWnd;
-        hInst = (HINSTANCE)((void**)gApp)[1];
+        hWnd = gp_ca3dc0->hWnd;
+        hInst = gp_ca3dc0->hInstance;
         gNumSubSystems = Func_827440();
         if (!gNumSubSystems)
             return 0;
@@ -657,7 +656,7 @@ int SelectVideoDevice() {
         if (vm.flags & 1) {
             gScreenW = vm.width;
             gScreenH = vm.height;
-            ((int*)gApp)[2] = 1;
+            gp_ca3dc0->field_8 = 1;
         }
     }
     if (vm.depth == 32)
@@ -838,7 +837,7 @@ unsigned Func_7797d0() {
 // 0x779920
 void Func_779920(int topmost) {
     RECT r;
-    HWND hWnd = gApp->hWnd;
+    HWND hWnd = gp_ca3dc0->hWnd;
     GetWindowRect(hWnd, &r);
     if (topmost)
         SetWindowPos(hWnd, HWND_TOPMOST, r.left, r.top, r.right - r.left, r.bottom - r.top, 0);
@@ -846,18 +845,13 @@ void Func_779920(int topmost) {
         SetWindowPos(hWnd, HWND_NOTOPMOST, r.left, r.top, r.right - r.left, r.bottom - r.top, 0);
 }
 
-// Object pointer whose vtable slot 10 (+0x28) is called with (obj, 10, &arg); no name yet.
-typedef void(__stdcall* Slot10Fn)(void* obj, int msg, int* arg);
-
 // Calls the object's slot 10 with a pointer to the argument until the argument stops changing
 // (the callee can rewrite it).
 // 0x77a010
 void Func_77a010(int a) {
     int saved = a;
     do {
-        void* obj = gPtr_d1dc38;
-        Slot10Fn fn = (Slot10Fn)(*(void***)obj)[10];
-        fn(obj, 10, &a);
+        gPtr_d1dc38->GetState(10, (OAFilterState*)&a);
     } while (saved != a);
 }
 
@@ -1041,7 +1035,7 @@ int Func_77a490(int param1, int param2) {
     gField_d1dc48 = 0;
     Func_637a10(0x16, 0);
     gCurSubSystem = param1;
-    HWND hwnd = gApp->hWnd;
+    HWND hwnd = gp_ca3dc0->hWnd;
     gVideoMode = param2;
     gField_d1dc5c = 1;
     if (Func_637a10(0x15, (intptr_t)hwnd) == 0) return 0;
@@ -1061,16 +1055,16 @@ int Func_77a490(int param1, int param2) {
 // 0x77a820
 int Func_77a820() {
     RECT rc;
-    GetClientRect(gApp->hWnd, &rc);
+    GetClientRect(gp_ca3dc0->hWnd, &rc);
     long hr = ((MovieSetWindowPositionFn)(*(void***)gMovie_d1dc40)[39])(gMovie_d1dc40, rc.left, rc.top, rc.right, rc.bottom);
     if (hr < 0) {
         Func_421900("pVW->SetWindowPosition() failed/n");
         return hr;
     }
-    hr = ((MoviePutMessageDrainFn)(*(void***)gMovie_d1dc40)[31])(gMovie_d1dc40, (long)gApp->hWnd);
+    hr = ((MoviePutMessageDrainFn)(*(void***)gMovie_d1dc40)[31])(gMovie_d1dc40, (long)gp_ca3dc0->hWnd);
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in (pVW->put_MessageDrain((OAHWND) PSGLOBAL(window)))\n", hr);
     }
-    SetFocus(gApp->hWnd);
+    SetFocus(gp_ca3dc0->hWnd);
     return hr;
 }

@@ -14,7 +14,6 @@
 #include "Pad.h"
 #include "AEAudioEntity.h"
 #include "HandlingMgr.h"
-#include "ModelInfo.h"
 #include "Transmission.h"
 #include "Camera.h"
 #include "EventGroup.h"
@@ -191,8 +190,7 @@ extern unsigned gBikeRiderCollisionInit_ca8890;                              // 
 extern char gBikeRiderCollisionPoints_ca8310[32][0x2c];                      // 0xca8310
 
 // 0x6ecb00
-int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
-    CEntity* other = (CEntity*)entityValue;
+int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     char* points = (char*)pointsValue;
     char* bike = (char*)this;
     unsigned otherType = other->m_typeStatus & 7;
@@ -319,7 +317,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_nHandlingFlags = *(unsigned*)(handling + 0xd0);
     this->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0(handlingId);
     (*(float*)&this->pad_740) = 20.0f;
-    ((CModelInfo*)modelInfo)->ChooseVehicleColour(bike + 0x434, bike + 0x435, bike + 0x436, bike + 0x437, 1);
+    ((CVehicleModelInfo*)modelInfo)->ChooseVehicleColour(bike + 0x434, bike + 0x435, bike + 0x436, bike + 0x437, 1);
     this->m_fSwingArmLength = this->m_fForkYOffset = this->m_fForkZOffset = 0.0f;
     float steeringAngle = (float)(*(float*)(modelInfo + 0x58) * 3.1415927410125732 / 180.0);
     this->m_fSteerAngleTan = tanf(steeringAngle);

@@ -343,12 +343,12 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         } else {
                             (*(unsigned char*)&veh->pad_4a9[4]) = 2;
                             typedef void(__thiscall * OpenDoorFn)(void*, int, int, int, float, int);
-                            int node2 = CDamageMgr_6cfae0::GetDoorNode_6f5a40(2);
+                            int node2 = CDamageManager::GetCarNodeIndexFromDoor(2);
                             if (*(int*)((char*)veh + (node2 + 0x192) * 4) != 0) {
                                 ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node2, 2, 1.0f, 1);
                             }
                             if ((*(unsigned char*)&veh->pad_4a9[5]) > 1) {
-                                int node3 = CDamageMgr_6cfae0::GetDoorNode_6f5a40(3);
+                                int node3 = CDamageManager::GetCarNodeIndexFromDoor(3);
                                 if (*(int*)((char*)veh + (node3 + 0x192) * 4) != 0) {
                                     ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node3, 3, 1.0f, 1);
                                 }

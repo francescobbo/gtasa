@@ -3,7 +3,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
-#include "ColModel_41a.h"
+#include "ColModel.h"
 #include "Task.h"
 #include "PedIntelligence.h"
 #include "PedGroup.h"
@@ -17,7 +17,6 @@
 #include "DamageCalc.h"
 #include "events/EventClasses.h"
 #include <stdlib.h>
-#include "IntelScan.h"
 #include "BaseModelInfo.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
@@ -46,7 +45,7 @@ float g_ca4ff0 = g_946768 * 10.0; // 0xca4ff0
 // global collision models (static initializers)
 // 0x89bf40 target: ??__EgColModel_ca505c@@YAXXZ
 // 0x89dd40 target: ??__FgColModel_ca505c@@YAXXZ
-CColModel_41a gColModel_ca505c; // 0xca505c
+CColModel gColModel_ca505c; // 0xca505c
 
 // ---- bulk pass: the rest of the unit, in address order ----
 
@@ -1462,14 +1461,16 @@ void* CTaskComplexKillAllThreats::CreateNextSubTask(void* p) {
 
 // 0x64a3e0
 void* CTaskComplexKillAllThreats::CreateFirstSubTask(void* p) {
-    CIntelScan scan;
-    scan.field_0 = 0;
-    scan.field_4 = 0;
-    scan.field_8 = 0;
-    scan.field_e = 0;
-    scan.field_c = 1;
+    CPedAcquaintanceScanner scan;
+    scan.m_timer.start = 0;
+    scan.m_timer.length = 0;
+    scan.m_timer.set = 0;
+    scan.m_timer.reset = 0;
+    scan.m_bScanAllowedScriptedTask = 0;
+    scan.m_bScanAllowedScriptPed = 1;
+    scan.m_bScanAllowedInVehicle = 0;
     int idx;
-    scan.Func_6240a0((CPed*)p, 4, (char*)((CPed*)p)->m_intelligence + 0x130, 0x10, (int*)&p, &idx);
+    scan.Func_6240a0((CPed*)p, 4, ((CPedIntelligence*)((CPed*)p)->m_intelligence)->m_pedScanner.m_apEntities, 0x10, (int*)&p, &idx);
     if (!p)
         return new CTaskSimpleStandStill(0, false, false, g_8a251c);
     return new CTaskComplexKillPedOnFoot((CPed*)p, -1, field_c, field_10, field_14, 1);

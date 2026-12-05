@@ -124,7 +124,7 @@ static bool BmxAnimNeedsBlendIn_6ee(CAnimBlendAssociation* anim) {
 }
 
 static float BmxAnimPhase_6ee(CAnimBlendAssociation* anim) {
-    return (float)(0.0f - anim->currentTime * 6.2831854820251465 / ((CAnimHierLength_4da*)anim->hier)->totalLength);
+    return (float)(0.0f - anim->currentTime * 6.2831854820251465 / anim->hier->totalTime);
 }
 
 // the rider's pedalling (0xcf), sprint (0xd0), lean / jump (0xc4 / 0xc5 / 0xc7) and get-off
@@ -223,7 +223,7 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
                     float phase = (float)((0.0f - start) / 6.2831854820251465);
                     if (phase < 0.0f)
                         phase = (float)(phase + 1.0);
-                    pedal->SetCurrentTime(phase * ((CAnimHierLength_4da*)pedal->hier)->totalLength);
+                    pedal->SetCurrentTime(phase * pedal->hier->totalTime);
                     crank = phase;
                 } else
                     crank = BmxAnimPhase_6ee(pedal);
@@ -366,7 +366,7 @@ void CBmx::Func_6ef340() {
                 if (hop->currentTime < 0.20000000298023224) {
                     float left = (float)((0.20000000298023224 - hop->currentTime) / 0.20000000298023224);
                     hop->SetCurrentTime((float)(0.20000000298023224 +
-                                                (float)((((CAnimHierLength_4da*)hop->hier)->totalLength - 0.20000000298023224) * left)));
+                                                (float)((hop->hier->totalTime - 0.20000000298023224) * left)));
                 }
                 hop->flags |= 1;
                 hop->speed = gBmxHopSpeed_8bc968;

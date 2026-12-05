@@ -18,7 +18,7 @@
 #include "IdMatchSet.h"
 #include "DecisionMakers.h"
 #include "EventGroup.h"
-#include "events/EventHandler_4cd.h"
+#include "EventHandler.h"
 #include "BaseModelInfo.h"
 #include <new>
 #include "Vector2D.h"
@@ -1432,7 +1432,7 @@ CVector2D* Func_61ab10(CVector2D* p0, CVector2D* p1) {
 bool Func_61ab30(int type) { return (unsigned)(type - 7) <= 9; }
 
 // 0x61ab50
-bool CEventHandler_4cd::HasEventOfType_61ab50(int type) { return history.HasEventOfType(type); }
+bool CEventHandler::HasEventOfType_61ab50(int type) { return history.HasEventOfType(type); }
 
 // 0x61abc0
 void CGroupDecisionParams::Func_61abc0(int a0) { field_10 = a0; }

@@ -1,5 +1,6 @@
 #pragma once
 #include "StaticObjects.h"
+#include "RGBA.h"
 // CMenuMgr: shared class of the units' copies CMenuMgr_4054, CMenuMgr_407, CMenuMgr_41b8, CMenuMgr_46d, CMenuMgr_48f (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
@@ -9,7 +10,7 @@ public:
     bool CheckMissionPackValidMenu();                // 0x591590  (from unit_46ad39.cpp)
     void Func_590720();                              // 0x590720  (from unit_77ab10.cpp)
     void Func_58cbc0(float x, float y, float w, const char* title, const char* text, char align);                       // 0x58cbc0 (unit_468550.cpp)
-    __declspec(noinline) void DrawWindow_587b40(const struct CRect* r, const char* title, unsigned char fade, struct CRGBA_72f340 bg, int unused, bool fill); // 0x587b40 (unit_468550.cpp)
+    __declspec(noinline) void DrawWindow_587b40(const struct CRect* r, const char* title, unsigned char fade, CRGBA bg, int unused, bool fill); // 0x587b40 (unit_468550.cpp)
     // the rest of the object (layout from 0x590720 only), written for src/menu/unit_586ad0.cpp
     CMenuMgr();                                                                              // 0x588010
     ~CMenuMgr();                                                                             // 0x58d0c0

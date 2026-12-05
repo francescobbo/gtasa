@@ -11,11 +11,14 @@
 #include "Entity.h"
 #include "Wanted.h"
 #include "TaskManager.h"
-#include "Intel.h"
+#include "PedIntelligence.h"
 #include "AnimBlendAssoc.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Timer.h"
+#include "BaseModelInfo.h"
+#include "ColModel.h"
+#include "tasks/TaskComplexSeekEntity.h"
 
 // 0x6b8810
 CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
@@ -153,17 +156,6 @@ void* FindPlayerPed(int player);       // 0x560ee0
 CWanted* FindPlayerWanted(int player); // 0x560f00
 // Drafts for 0x6b8cf0, 0x6b8e00, 0x6b9200. Callees that take their object in ecx are wrapped
 // in one struct per object type, as the rest of this file does.
-struct CNewTask_6b8810 {                                                    // this = a freshly allocated task (0x639c00 result)
-    unsigned int Func_6604a0(void* a, void* b, int c, int d, float e);      // 0x6604a0
-    unsigned int Func_664120(void* a);                                      // 0x664120
-    unsigned int Func_664170(void* a, int b, int c);                        // 0x664170
-    unsigned int Func_640c70(void* a, int b, int c, int d, int e, int f);   // 0x640c70
-    unsigned int Func_641740(void* a, int b, float c, int d, int e, int f); // 0x641740
-};
-struct CNewTask2_6b8810 {
-    void Func_465600(int a, int b); // 0x465600
-};
-void* Func_639c00(unsigned size); // 0x639c00 operator new (TaskNew)
 int* Func_7771e0(int a, char b);  // 0x7771e0
 extern float g_8a3e6c;            // 0x8a3e6c (initial nearest distance, squared)
 extern double g_8add38;           // 0x8add38
@@ -238,65 +230,39 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(void* ped) {
     return false;
 }
 
-// Subtask factory: returns the current subtask when it already has the type, else builds one.
-class CSubtaskView_6b8810 {
-public:
-    unsigned int Func_6b9200(int taskType, void* ent, char force);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    void* field_8; // +0x8
-    void* field_c; // +0xc
-};
-
 // 0x6b9200
+// Subtask factory: returns the current subtask when it already has the type, else builds one.
 // Partial reconstruction. The original's SEH frame (the local_8 unwind state set before each allocation)
-// is not reproduced. Each object is built by calling its constructor-like member on the new allocation.
-unsigned int CSubtaskView_6b8810::Func_6b9200(int taskType, void* ent, char force) {
-    char* self = (char*)this;
-    if (!force && this->field_8) {
-        void* sub = this->field_8;
-        if (((CTask*)sub)->GetTaskType() == taskType) return (*(unsigned int*)&this->field_8);
+// is not reproduced. Placed in CTaskComplexCopInCar from its use of +0x8 (subtask) and +0xc (the cop, as 0x6b99d0 reads it).
+unsigned int CTaskComplexCopInCar::Func_6b9200(int taskType, void* ent, char force) {
+    if (!force && m_pSubTask) {
+        void* sub = m_pSubTask;
+        if (((CTask*)sub)->GetTaskType() == taskType) return (unsigned int)(uintptr_t)m_pSubTask;
     }
-    void* owner = this->field_c;
+    void* owner = (void*)(intptr_t)field_c;
     void* tgt = *(void**)((char*)ent + 0x58c);
 
     if (taskType < 0x2d5) {
         if (taskType == 0x2d4) {
             if (!tgt) return 0;
             if ((At_6b8810(owner, 0x46c) & 0x100) == 0 || At_6b8810(owner, 0x58c) == 0) {
-                void* obj = Func_639c00(0x2c);
-                if (obj) return ((CNewTask_6b8810*)obj)->Func_6604a0(tgt, owner, 0x37, 2, g_8a1f7c);
+                return (unsigned)(uintptr_t) new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)owner, 0x37, 2, g_8a1f7c);
             } else if (At_6b8810(tgt, 0x590) == 9) {
-                void* obj = Func_639c00(0x2c);
-                if (obj) {
-                    void* t = *(void**)((char*)owner + 0x58c);
-                    return ((CNewTask_6b8810*)obj)->Func_6604a0(tgt, t, 0x35, 2, (float)*((unsigned char*)t + 0x3d0) + g_8a17c8);
-                }
+                void* t = *(void**)((char*)owner + 0x58c);
+                return (unsigned)(uintptr_t) new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x35, 2, (float)*((unsigned char*)t + 0x3d0) + g_8a17c8);
             } else {
-                void* obj = Func_639c00(0x2c);
-                if (obj) {
-                    void* t = *(void**)((char*)owner + 0x58c);
-                    return ((CNewTask_6b8810*)obj)->Func_6604a0(tgt, t, 0x12, 2, (float)*((unsigned char*)t + 0x3d0) + g_8a17c8);
-                }
+                void* t = *(void**)((char*)owner + 0x58c);
+                return (unsigned)(uintptr_t) new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x12, 2, (float)*((unsigned char*)t + 0x3d0) + g_8a17c8);
             }
             return 0;
         }
         switch (taskType) {
-            case 700: {
-                void* obj = Func_639c00(0x50);
-                if (obj) return ((CNewTask_6b8810*)obj)->Func_664170(tgt, 0, 0);
-                return 0;
-            }
-            case 0x2bd: {
-                void* obj = Func_639c00(0x50);
-                if (obj) return ((CNewTask_6b8810*)obj)->Func_664120(tgt);
-                return 0;
-            }
-            case 0x2c0: {
-                void* obj = Func_639c00(0x34);
-                if (obj) return (unsigned)(uintptr_t)((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0((CVehicle*)tgt, 0, 0, 1, 0);
-                return 0;
-            }
+            case 700:
+                return (unsigned)(uintptr_t) new CTaskComplexEnterCarAsPassenger((CVehicle*)tgt, 0, false);
+            case 0x2bd:
+                return (unsigned)(uintptr_t) new CTaskComplexEnterCarAsDriver((CVehicle*)tgt);
+            case 0x2c0:
+                return (unsigned)(uintptr_t) new CTaskComplexLeaveCar((CVehicle*)tgt, 0, 0, 1, 0);
             case 0x2c5: {
                 return (unsigned)(uintptr_t) new CTaskSimpleCarDrive((CVehicle*)tgt, 0, 0);
             }
@@ -307,15 +273,13 @@ unsigned int CSubtaskView_6b8810::Func_6b9200(int taskType, void* ent, char forc
 
     unsigned int result = 0;
     if (taskType == 1000) {
-        void* obj = Func_639c00(0x38);
-        if (obj) result = ((CNewTask_6b8810*)obj)->Func_640c70(owner, -1, 0, 0, 0, 1);
+        result = (unsigned)(uintptr_t) new CTaskComplexKillPedOnFoot((CPed*)owner, -1, 0, 0, 0, 1);
     } else {
         if (taskType != 0x3fe) {
             if (taskType == 0x516 && owner) ((CPed*)owner)->Func_5fc410();
             return 0;
         }
-        void* obj = Func_639c00(0x44);
-        if (obj) result = ((CNewTask_6b8810*)obj)->Func_641740(owner, 0, g_8a1ff0, 0x46, 8, 0);
+        result = (unsigned)(uintptr_t) new CTaskSimpleGangDriveBy((CEntity*)owner, 0, g_8a1ff0, 0x46, 8, 0);
     }
     ((CPed*)owner)->SetCurrentWeapon(0x16);
     return result;
@@ -327,9 +291,6 @@ unsigned int CSubtaskView_6b8810::Func_6b9200(int taskType, void* ent, char forc
 struct CPursuitView_6b8810 {
     int Func_6b9570(void* ped, char flag); // 0x6b9570
     bool Func_6b96c0(void* ped);           // 0x6b96c0
-};
-struct CPursuitCtor_6b8810 {
-    void Func_6b8c90(); // 0x6b8c90 ctor
 };
 struct CVirt_6b8810 {                            // vtable slots 4 and 6 of the owner
     int Vfunc4();                                // vtable +0x10
@@ -400,7 +361,7 @@ bool CPursuitView_6b8810::Func_6b96c0(void* ped) {
     ((CEntity*)ped)->RegisterReference((CEntity**)slot);
     void* sib = PtrAt_6b8810(PtrAt_6b8810(this, 0x10), 0x7a8);
     if (sib && (((int*)sib)[0x46c / 4] & 0x100)) {
-        CIntel* mgr = (CIntel*)PtrAt_6b8810(sib, 0x47c);
+        CPedIntelligence* mgr = (CPedIntelligence*)PtrAt_6b8810(sib, 0x47c);
         void* t = mgr->Func_61d280(0x451);
         if (t) ((CPursuitView_6b8810*)t)->Func_6b96c0(ped);
     }
@@ -417,40 +378,33 @@ int CTaskComplexCopInCar::Func_6b99d0(int ev, int ped) {
     void* pedPtr = (void*)ped;
     switch (ev) {
         case 0x2bc: {
-            ((CIntel*)PtrAt_6b8810(pedPtr, 0x47c))->Func_61ce70(6);
-            void* t = Func_639c00(0x50);
-            if (t) ((CNewTask_6b8810*)t)->Func_664170(myPed, 0, 0);
+            ((CPedIntelligence*)PtrAt_6b8810(pedPtr, 0x47c))->Func_61ce70(6);
+            new CTaskComplexEnterCarAsPassenger((CVehicle*)myPed, 0, false);
             return 0;
         }
         case 0x2bd: {
-            ((CIntel*)PtrAt_6b8810(pedPtr, 0x47c))->Func_61ce70(6);
-            void* t = Func_639c00(0x50);
-            if (t) ((CNewTask_6b8810*)t)->Func_664120(myPed);
+            ((CPedIntelligence*)PtrAt_6b8810(pedPtr, 0x47c))->Func_61ce70(6);
+            new CTaskComplexEnterCarAsDriver((CVehicle*)myPed);
             return 0;
         }
         case 0x2c0: {
-            void* t = Func_639c00(0x34);
-            if (t) ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0((CVehicle*)myPed, 0, 0, 1, 0);
+            new CTaskComplexLeaveCar((CVehicle*)myPed, 0, 0, 1, 0);
             return 0;
         }
         case 0x2c5: {
-            void* t = Func_639c00(0x60);
-            if (t) ((CTaskSimpleCarDrive*)t)->Ctor_65fb50((CVehicle*)myPed, 0, 0);
+            new CTaskSimpleCarDrive((CVehicle*)myPed, 0, 0);
             return 0;
         }
         case 0xcb: {
-            void* t = Func_639c00(0x20);
-            if (t) ((CTaskSimpleStandStill*)t)->Func_651550(0x3e8, 1, 0, g_8a251c);
+            new CTaskSimpleStandStill(0x3e8, true, false, g_8a251c);
             return 0;
         }
         case 0x44f: {
-            void* t = Func_639c00(0x18);
-            if (t) ((CPursuitCtor_6b8810*)t)->Func_6b8c90();
+            new CTaskComplexPolicePursuit();
             return 0;
         }
         case 0x390: {
-            void* t = Func_639c00(0x50);
-            if (t) ((CNewTask2_6b8810*)t)->Func_465600(Func_407320_6b8810(0, 8), 4);
+            new CTaskComplexWanderCop(Func_407320_6b8810(0, 8), 4);
             return 0;
         }
         default:
@@ -490,50 +444,22 @@ static inline bool CurWeapon_76dcb0(int ped) {
     return p->m_weapons[p->m_currentWeaponSlot].Func_76dcb0();
 }
 void Func_560f00_3(int a, int b, int c);                                                      // 0x560f00 (the 3-argument use of the same function)
-struct CNewSub_6b8810 {                                                                       // this = a freshly allocated task (0x639c00 result)
-    unsigned int Func_6641c0(int a);                                                          // 0x6641c0
-    unsigned int Func_664210(int a, int b);                                                   // 0x664210
-    unsigned int Func_664260(int a, int b);                                                   // 0x664260
-    unsigned int Func_66e610(int a, float* vec);                                              // 0x66e610
-    unsigned int Func_641bc0(int a, int b, int c, int d);                                     // 0x641bc0
-    unsigned int Func_640c70(int a, int b, int c, int d, int e, int f);                       // 0x640c70
-    unsigned int Func_46fc70(int ped, int a, int b, float c, float d, float e, int f, int g); // 0x46fc70
-    unsigned int Func_6b8810(int ped);                                                        // 0x6b8810 (CTaskSimpleArrestPed ctor)
-    unsigned int Func_6b8bb0(int ped);                                                        // 0x6b8bb0 (CTaskComplexArrestPed ctor)
-    unsigned int Func_651550(int a, int b, int c, float d);                                   // 0x651550
-};
-
-// Sub-task factories of CTaskComplexArrestPed; this = the owner task, ped = the target.
-class CArrestSubtasks_6b8810 {
-public:
-    void* Func_6baa60(int type, int ped); // 0x6baa60
-};
-
 // 0x6baa60
-void* CArrestSubtasks_6b8810::Func_6baa60(int type, int ped) {
-    CTaskComplexArrestPed* self = (CTaskComplexArrestPed*)this;
-    CNewSub_6b8810* t;
+// The pursuit's subtask factory (field_14 = the ped to arrest). The 0x38b seek keeps the model's bound radius
+// plus a margin (read in the asm from the ped's vehicle's model info).
+CTask* CTaskComplexPolicePursuit::CreateSubTask(int type, void* ped) {
     if (type == 0x38b) {
-        t = (CNewSub_6b8810*)Func_639c00(0x4c);
-        if (t)
-            return (void*)t->Func_46fc70(ped, 50000, 1000, g_8a1d44, g_8a37f8, g_8a37f8, 1, 1);
-        return 0;
+        CVehicle* veh = ((CPed*)ped)->field_58c;
+        float radius = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+        radius = (float)(radius + g_8a1dc0);
+        return new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)veh, 50000, 1000, radius, g_8a37f8, g_8a37f8, true, true);
     }
-    if (type == 0xcb) {
-        t = (CNewSub_6b8810*)Func_639c00(0x20);
-        if (t)
-            return (void*)((CTaskSimpleStandStill*)t)->Func_651550(0, 0, 0, g_8a251c);
-        return 0;
-    }
-    if (type == 0x1a5) {
-        // ScratchHead: only the allocation is reproduced here
-        return Func_639c00(0x20);
-    }
-    if (type == 0x44d && (intptr_t)self->field_10 != 0) {
-        t = (CNewSub_6b8810*)Func_639c00(0x24);
-        if (t)
-            return (void*)t->Func_6b8bb0((intptr_t)self->field_10);
-    }
+    if (type == 0xcb)
+        return new CTaskSimpleStandStill(0, false, false, g_8a251c);
+    if (type == 0x1a5)
+        return new CTaskSimpleScratchHead();
+    if (type == 0x44d && field_14 != 0)
+        return new CTaskComplexArrestPed((CPed*)(intptr_t)field_14);
     return 0;
 }
 
@@ -541,7 +467,6 @@ void* CArrestSubtasks_6b8810::Func_6baa60(int type, int ped) {
 unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
     CTaskComplexArrestPed* self = (CTaskComplexArrestPed*)this;
     int ped = (intptr_t)self->field_10;
-    CNewSub_6b8810* t;
     float* pfVar3;
     float* pfVar6;
     float vec[3];
@@ -549,21 +474,13 @@ unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
     if (type < 0x38c) {
         if (type == 0x38b) {
             float dist = (*(unsigned char*)(ped + 0x474) & 0x40) ? g_8a24b8 : g_8a1d44;
-            t = (CNewSub_6b8810*)Func_639c00(0x4c);
-            if (t)
-                return t->Func_46fc70(*(int*)(ped + 0x58c), 50000, 1000, dist, g_8a37f8, g_8a37f8, 1, 1);
+            return (unsigned)(uintptr_t) new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)(intptr_t)*(int*)(ped + 0x58c), 50000, 1000, dist, g_8a37f8, g_8a37f8, true, true);
         } else if (type == 0x2bf) {
-            t = (CNewSub_6b8810*)Func_639c00(0x54);
-            if (t)
-                return t->Func_664260(ped, 100000);
+            return (unsigned)(uintptr_t) new CTaskComplexDragPedFromCar((CPed*)(intptr_t)ped, 100000);
         } else if (type == 0x2d2) {
-            t = (CNewSub_6b8810*)Func_639c00(0x50);
-            if (t)
-                return t->Func_6641c0(*(int*)(ped + 0x58c));
+            return (unsigned)(uintptr_t) new CTaskComplexOpenDriverDoor((CVehicle*)(intptr_t)*(int*)(ped + 0x58c));
         } else if (type == 0x2d8) {
-            t = (CNewSub_6b8810*)Func_639c00(0x50);
-            if (t)
-                return t->Func_664210(*(int*)(ped + 0x58c), 8);
+            return (unsigned)(uintptr_t) new CTaskComplexOpenPassengerDoor((CVehicle*)(intptr_t)*(int*)(ped + 0x58c), 8);
         } else if (type == 0x33d) {
             pfVar6 = (*(int*)(other + 0x14) == 0) ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
             iv = *(int*)(ped + 0x14);
@@ -571,9 +488,7 @@ unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
             vec[0] = pfVar3[0] - pfVar6[0];
             vec[1] = pfVar3[1] - pfVar6[1];
             vec[2] = pfVar3[2] - pfVar6[2];
-            t = (CNewSub_6b8810*)Func_639c00(0x1c);
-            if (t)
-                return t->Func_66e610(ped, vec);
+            return (unsigned)(uintptr_t) new CTaskSimpleWaitUntilPedIsOutCar((CPed*)(intptr_t)ped, (CVector*)vec);
         }
     } else if (type < 0x44d) {
         if (type == 0x44c) {
@@ -582,17 +497,11 @@ unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
                 *(unsigned char*)(obj + 0x428) |= 0x20;
                 *(unsigned char*)(obj + 0x36) = (unsigned char)((*(unsigned char*)(obj + 0x36) & 7) | 0x48);
             }
-            t = (CNewSub_6b8810*)Func_639c00(0x14);
-            if (t)
-                return t->Func_6b8810(ped);
+            return (unsigned)(uintptr_t) new CTaskSimpleArrestPed((CPed*)(intptr_t)ped);
         } else if (type == 1000) {
-            t = (CNewSub_6b8810*)Func_639c00(0x38);
-            if (t)
-                return t->Func_640c70(ped, -1, 0, 0, 0, 1);
+            return (unsigned)(uintptr_t) new CTaskComplexKillPedOnFoot((CPed*)(intptr_t)ped, -1, 0, 0, 0, 1);
         } else if (type == 0x3eb) {
-            t = (CNewSub_6b8810*)Func_639c00(0x20);
-            if (t)
-                return t->Func_641bc0(*(int*)(ped + 0x58c), 0, 0, 0);
+            return (unsigned)(uintptr_t) new CTaskComplexDestroyCar((CVehicle*)(intptr_t)*(int*)(ped + 0x58c), 0, 0, 0);
         }
     }
     return 0;

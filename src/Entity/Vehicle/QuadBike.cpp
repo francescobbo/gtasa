@@ -3,7 +3,7 @@
 #include "QuadBike.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
-#include "Unk_unit_6cfae0.h" // CDamageMgr_6cfae0: the damage object at CAutomobile +0x5a0
+#include "DamageMgr.h" // CDamageManager: the damage object at CAutomobile +0x5a0
 #include "BaseModelInfo.h"
 #include "RideAnimData.h"
 #include "DataGlobalsC.h"
@@ -241,18 +241,18 @@ void CQuadBike::ProcessDrivingAnims(int a0, int a1) {
 
 // 0x703200
 void CQuadBike::Fix() {
-    CDamageMgr_6cfae0* dmg = (CDamageMgr_6cfae0*)&m_damageManager;
-    dmg->Reset_6f53d0();
-    dmg->SetDoorStatus_6f54c0(2, 4);
-    dmg->SetDoorStatus_6f54c0(3, 4);
-    dmg->SetDoorStatus_6f54c0(4, 4);
-    dmg->SetDoorStatus_6f54c0(5, 4);
+    CDamageManager* dmg = &m_damageManager;
+    dmg->Reset();
+    dmg->SetDoorStatus(2, 4);
+    dmg->SetDoorStatus(3, 4);
+    dmg->SetDoorStatus(4, 4);
+    dmg->SetDoorStatus(5, 4);
     m_vehicleFlagBytes[2] &= 0xfe;
     RpClumpForAllAtomics_77e360(m_rwObject, Func_4d1a10, 2);
-    dmg->SetWheelStatus_6f5490(0, 0);
-    dmg->SetWheelStatus_6f5490(1, 0);
-    dmg->SetWheelStatus_6f5490(2, 0);
-    dmg->SetWheelStatus_6f5490(3, 0);
+    dmg->SetWheelStatus(0, 0);
+    dmg->SetWheelStatus(1, 0);
+    dmg->SetWheelStatus(2, 0);
+    dmg->SetWheelStatus(3, 0);
 }
 
 // 0x7032b0

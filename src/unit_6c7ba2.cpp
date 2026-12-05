@@ -16,7 +16,7 @@
 #include "Pool.h"
 #include "ObjectPoolSlot.h"
 #include "Weapon.h"
-#include "ColModel_41a.h"
+#include "ColModel.h"
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
@@ -394,9 +394,9 @@ void Func_6c85e0(CPedList* list, CPed* ped) {
 // points along both sides of a vehicle
 // 0x6c8750
 void Func_6c8750(CPedList* list, CEntity* veh) {
-    CColModel_41a* col = (CColModel_41a*)gModelInfos[veh->m_modelIndex]->m_pColModel;
-    float side = col->boxMax[0] + g_8a22b0;
-    float len = col->boxMax[1] - col->boxMin[1];
+    CColModel* col = (CColModel*)gModelInfos[veh->m_modelIndex]->m_pColModel;
+    float side = col->m_vecMax.x + g_8a22b0;
+    float len = col->m_vecMax.y - col->m_vecMin.y;
     CVector right = veh->m_matrix->right;
     right.Normalise();
     CVector fwd = veh->m_matrix->up;
@@ -617,12 +617,12 @@ void Func_6c9260(float x, float y, float z, float maxDist) {
         CPhysical* v = (CPhysical*)gVehiclePool->GetAt(i);
         if (v && ((CVehicle*)v)->m_nVehicleType == 0) { // the vehicle's type (0: automobile)
             float speed = sqrtf(v->m_moveSpeed[2] * v->m_moveSpeed[2] + v->m_moveSpeed[0] * v->m_moveSpeed[0] + v->m_moveSpeed[1] * v->m_moveSpeed[1]);
-            CColModel_41a* col = (CColModel_41a*)gModelInfos[v->m_modelIndex]->m_pColModel;
-            if (speed < 0.005f && col->boxMax[2] < 1.5f) {
+            CColModel* col = (CColModel*)gModelInfos[v->m_modelIndex]->m_pColModel;
+            if (speed < 0.005f && col->m_vecMax.z < 1.5f) {
                 CPointList pts;
                 pts.count = 0;
-                col = (CColModel_41a*)gModelInfos[v->m_modelIndex]->m_pColModel;
-                Func_6c7f50(&pts, x, y, z, v->m_matrix, (CVector*)col->sphere, (CVector*)col->boxMin, (CVector*)col->boxMax, maxDist);
+                col = (CColModel*)gModelInfos[v->m_modelIndex]->m_pColModel;
+                Func_6c7f50(&pts, x, y, z, v->m_matrix, &col->m_boundSphereCenter, &col->m_vecMin, &col->m_vecMax, maxDist);
                 for (int k = 0; k < pts.count; k++)
                     Add_6c7(pts.points[k]);
             }

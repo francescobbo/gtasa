@@ -8,7 +8,9 @@
 #include "Pool.h"
 #include <new>
 #include <stdlib.h>
-#include "Unk_5cd0de.h"
+#include "AnimGroupSlotWrapper.h"
+#include "SetPiece.h"
+#include "ObjectPair.h"
 #include "SimpleVariablesSaveStructure.h"
 #include "PcSave.h"
 #include "ObjectSaveStructure.h"
@@ -73,8 +75,6 @@ void CAnimGroupSlotWrapper::Func_5ec2f0(int a0) { field_0 = a0; }
 // 0x5ec940
 int SaveSlotName(int a0) { return a0 * 260 + (intptr_t)gSaveSlotNames[0]; }
 
-extern char g_b0d05c[]; // 0xb0d05c
-extern char g_b0d068[]; // 0xb0d068
 // 0x5edf70
 void CPlayerInfoSaveStructure::Construct(CPlayerInfo* p0) {
     field_0 = p0->field_b8;
@@ -122,15 +122,15 @@ void CPlayerInfoSaveStructure::Extract(CPlayerInfo* p0) {
 
 // 0x5ef8e0
 bool Func_5ef8e0() {
-    Func_5eccb0(g_b0d05c, 4);
-    Func_5eccb0(g_b0d068, 6720);
+    Func_5eccb0((char*)&g_b0d05c, 4);
+    Func_5eccb0((char*)g_b0d068, 6720);
     return true;
 }
 
 // 0x5ef910
 bool Func_5ef910() {
-    Func_5ecd30(g_b0d05c, 4);
-    Func_5ecd30(g_b0d068, 6720);
+    Func_5ecd30((char*)&g_b0d05c, 4);
+    Func_5ecd30((char*)g_b0d068, 6720);
     return true;
 }
 
@@ -1283,11 +1283,11 @@ bool Func_5eea50() {
 // 0x5eeb40
 void CSaveGarage::Func_5eeb40(CGarage* g) {
     m_type = g->m_type;
-    field_1 = g->field_4d;
+    field_1 = g->m_doorState;
     field_2 = g->field_4e;
     for (int i = 0; i < 15; i++)
-        field_4[i] = g->field_0[i];
-    field_40 = g->field_3c;
+        field_4[i] = (&g->m_baseX)[i]; // the first 15 floats of the garage are saved as a block
+    field_40 = g->m_timer;
     strcpy(m_name, g->m_name);
     field_4c = g->field_4f;
 }
@@ -1295,18 +1295,17 @@ void CSaveGarage::Func_5eeb40(CGarage* g) {
 // 0x5eebe0
 void CSaveGarage::Func_5eebe0(CGarage* g) {
     g->m_type = m_type;
-    g->field_4d = field_1;
+    g->m_doorState = field_1;
     g->field_4e = field_2;
     for (int i = 0; i < 15; i++)
-        g->field_0[i] = field_4[i];
-    g->field_3c = field_40;
+        (&g->m_baseX)[i] = field_4[i];
+    g->m_timer = field_40;
     g->field_40 = 0;
     strcpy(g->m_name, m_name);
     g->field_4f = field_4c;
 }
 
 void Func_44d3c0_445();                              // 0x44d3c0
-extern CGarage gGarages_9e3ac0[50];                  // 0x9e3ac0
 extern char gNoBombCharge;                           // 0x9e3a77
 extern char gNoResprayCharge_9e3a76;                 // 0x9e3a76
 extern char g_9e3a75;                                // 0x9e3a75
@@ -1338,7 +1337,7 @@ bool Func_5eec90() {
     }
     for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
         CSaveGarage s;
-        s.Func_5eeb40(&gGarages_9e3ac0[i]);
+        s.Func_5eeb40(&gGarages[i]);
         Func_5eccb0(&s, sizeof(s));
     }
     return true;
@@ -1367,7 +1366,7 @@ bool Func_5eee30() {
     for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
         CSaveGarage s;
         Func_5ecd30(&s, sizeof(s));
-        s.Func_5eebe0(&gGarages_9e3ac0[i]);
+        s.Func_5eebe0(&gGarages[i]);
     }
     g_9e3aac_44a = 0;
     g_9e3ab0_44a = 0;
@@ -1375,14 +1374,13 @@ bool Func_5eee30() {
     return true;
 }
 
-extern int gScriptPairs_abc170[10][2]; // 0xabc170
-void Func_476250(int a, int b);        // 0x476250
+void Func_476250(int a, int b); // 0x476250
 
 // 0x5eeff0
 bool Func_5eeff0() {
     for (unsigned i = 0; i < 10; i++) {
-        if (gScriptPairs_abc170[i][0] != -1 && gScriptPairs_abc170[i][1] != -1)
-            Func_476250(gScriptPairs_abc170[i][0], gScriptPairs_abc170[i][1]);
+        if (g_abc170[i].field_0 != -1 && g_abc170[i].field_4 != -1)
+            Func_476250(g_abc170[i].field_0, g_abc170[i].field_4);
     }
     return true;
 }
@@ -1437,7 +1435,6 @@ bool CPathFind::Func_5ef160() {
     return true;
 }
 
-extern CPickup gPickups[620];                 // 0x9f02d8
 extern char g_914870_458;                     // 0x914870
 extern int gList_9f0040[20];                  // 0x9f0040
 
@@ -1456,9 +1453,9 @@ bool Func_5ef1a0() {
 bool Func_5ef200() {
     for (CPickup* p = gPickups; p < gPickups + 620; p++) {
         Func_5ecd30(p, sizeof(CPickup));
-        if (p->m_type && p->m_object) {
-            p->m_flags &= ~8;
-            p->m_object = 0;
+        if (p->type && p->object) {
+            p->flags &= ~8;
+            p->object = 0;
         }
     }
     gNumPickupTexts_9f0090 = 0;
@@ -1810,7 +1807,6 @@ template int ObjectPool<CEntity>::GetIndex(CEntity* p);
 template int ObjectPool<char[0x38]>::GetIndex(char (*p)[0x38]);
 // 0x5f0080 target: ?GetIndex@?$ObjectPool@$$BY0DI@D@@QAEHPAY0DI@D@Z
 
-extern ObjectPool<CEntryExit>* gEntryExits; // 0x9e22b0
 
 // 0x5f00b0
 void CPedSaveStructure::Construct(CPed* ped) {
@@ -2087,7 +2083,7 @@ void Func_5f0980() {
     }
     Func_5eccb0(gScriptSpace + off, rest);
     for (int i = 0; i < 70; i++)
-        Func_5eccb0(((char(*)[0x14])&gBrains)[i], 0x14);
+        Func_5eccb0(&gBrains.m_aScriptForBrains[i], 0x14);
     Func_5eccb0(&g_abf01c, 4);
     Func_5eccb0(&g_abf018, 4);
     for (int i = 0; i < 25; i++) {
@@ -2132,7 +2128,7 @@ void Func_5f0980() {
     for (int i = 0; i < 0x14; i++)
         Func_5eccb0(&gListB_abc260[i], 4);
     for (int i = 0; i < 10; i++)
-        Func_5eccb0(gScriptPairs_abc170[i], 8);
+        Func_5eccb0(&g_abc170[i], 8);
     for (int i = 0; i < 8; i++)
         Func_5eccb0(gScriptRecords_abc1c0[i], 0x14);
     Func_5eccb0(&g_abbe2b, 1);
@@ -2182,7 +2178,7 @@ void Func_5f0d00() {
     }
     Func_5ecd30(gScriptSpace + off, size);
     for (int i = 0; i < 70; i++)
-        Func_5ecd30(((char(*)[0x14])&gBrains)[i], 0x14);
+        Func_5ecd30(&gBrains.m_aScriptForBrains[i], 0x14);
     Func_5ecd30(&g_abf01c, 4);
     Func_5ecd30(&g_abf018, 4);
     for (int i = 0; i < 25; i++) {
@@ -2242,7 +2238,7 @@ void Func_5f0d00() {
     for (int i = 0; i < 0x14; i++)
         Func_5ecd30(&gListB_abc260[i], 4);
     for (int i = 0; i < 10; i++)
-        Func_5ecd30(gScriptPairs_abc170[i], 8);
+        Func_5ecd30(&g_abc170[i], 8);
     for (int i = 0; i < 8; i++) {
         Func_5ecd30(gScriptRecords_abc1c0[i], 0x14);
         if (*(int*)gScriptRecords_abc1c0[i] != -1)

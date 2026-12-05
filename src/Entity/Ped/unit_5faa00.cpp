@@ -1,6 +1,5 @@
 #include <math.h>
 #include "RdataConsts.h"
-#include "ModelInfoRefs.h"
 #include "TaskManager.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"
@@ -185,7 +184,7 @@ bool CPed::CanBeRemoved() {
     return true;
 }
 
-CModelInfoRefs* GetAtomicHierarchyId(void* clump);                                // 0x7671c0 the clump's model info
+CBaseModelInfo* GetAtomicHierarchyId(void* clump);                               // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                                                // 0x761690
 int RpSkinGeometryGetSkin(void* geometry);                                        // 0x7fbd60 (skin)
 void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
@@ -449,8 +448,7 @@ void CPed::StopHandSignalAnim() {
 }
 
 char* GetAnimAssociation(int group, int id); // 0x4ddbd0
-struct CAnimHier_4de;
-void UncompressAnimation(CAnimHier_4de* hierarchy); // 0x4de380
+void UncompressAnimation(CAnimHier* hierarchy); // 0x4de380
 
 // Y translation per second of the ped's walk animation (group animation 0).
 // 0x5fc1e0
@@ -459,7 +457,7 @@ float CPed::GetWalkAnimationSpeed() {
     char* association = GetAnimAssociation(ped->m_animGroup, 0);
     char* hierarchy = *(char**)(association + 0x10);
     char* sequence = *(char**)(hierarchy + 4);
-    UncompressAnimation((CAnimHier_4de*)hierarchy);
+    UncompressAnimation((CAnimHier*)hierarchy);
     short count = *(short*)(sequence + 6);
     if (count > 0) {
         char* frames = *(char**)(sequence + 8);

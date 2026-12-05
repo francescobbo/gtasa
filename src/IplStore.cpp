@@ -18,7 +18,7 @@
 #include "Vehicle.h"
 #include "BaseModelInfo.h"
 #include "Zone.h"
-#include "MissionEntities.h"
+#include "MissionCleanup.h"
 #include "PedPool.h"
 #include "VehPool.h"
 #include "ObjectPool.h"
@@ -31,7 +31,6 @@ extern void** gLodArrays_95bb18[]; // 0x95bb18
 extern int gNumLodArrays;          // 0x95bb10
 
 extern CVector gIplExtraPosV_95bbc8; // 0x95bbc8
-extern CQuadTreeNode* gIplQuadTree_404; // 0x95bbb8
 // file-static: the flag store does not alias the read through pos, so it is scheduled after the z load
 static bool gIplExtraPosPending_95bb14; // 0x95bb14
 // an extra position whose IPLs are kept required (0x405270)
@@ -88,11 +87,11 @@ void SetIplsRequired_404760(float* pos, int area) {
     gIplRequestArea_95bb08 = area;
     float v[2] = {pos[0], pos[1]};
     if (area && 900.0f <= pos[2])
-        gIplQuadTree_404->ForAllMatching(v, SetIfInteriorIplIsRequired_4046b0);
+        gIplQuadTree->ForAllMatching(v, SetIfInteriorIplIsRequired_4046b0);
     else if (area != gCurrArea)
-        gIplQuadTree_404->ForAllMatching(v, SetIfIplIsRequiredReducedBB_4046e0);
+        gIplQuadTree->ForAllMatching(v, SetIfIplIsRequiredReducedBB_4046e0);
     else
-        gIplQuadTree_404->ForAllMatching(v, SetIfIplIsRequired_404630);
+        gIplQuadTree->ForAllMatching(v, SetIfIplIsRequired_404630);
 }
 
 // Keep this array allocation bound to its own CRT entry while preserving the size check.
@@ -310,7 +309,7 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
                 d->field_2a = (short)lodArray;
                 d->field_2c = interior;
                 *((char*)d + 0x2d) = 0;
-                gIplQuadTree_404->AddItem(d, d);
+                gIplQuadTree->AddItem(d, d);
             }
             p = gIplPool;
         }
@@ -359,7 +358,7 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
     if (gIplExtraPosPending_95bb14)
         SetIplsRequired_404760(&gIplExtraPosV_95bbc8.x, gCurrArea);
     for (int k = 0; k < 0x4b; k++) {
-        char* m = ((char(*)[8])((char*)g_b081a8))[k];
+        char* m = (char*)&g_b081a8.e[k];
         int h = *(int*)(m + 4);
         char* e = 0;
         if (m[0] == 1) {
@@ -384,7 +383,7 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
         gIplRequestArea_95bb08 = (unsigned char)e[0x2f];
         float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
         float v[2] = {p[0], p[1]};
-        gIplQuadTree_404->ForAllMatching(v, SetIfIplIsRequiredReducedBB_4046e0);
+        gIplQuadTree->ForAllMatching(v, SetIfIplIsRequiredReducedBB_4046e0);
     }
     for (int i = 1; i < 0x100; i++) {
         CIplDef* d = gIplPool->flags[i].free ? 0 : &gIplPool->objects[i];
@@ -508,7 +507,7 @@ void LoadMissingIplBounds() {
             CIplDef t = *GetCachedIplDef_5cd520(&c, i);
             *d = t;
             *((char*)d + 0x2d) = 0;
-            gIplQuadTree_404->AddItem(d, d);
+            gIplQuadTree->AddItem(d, d);
         }
     }
 }
@@ -584,7 +583,6 @@ int AddIplSlot_405b90(const char* name) {
     return (int)(d - gIplPool->objects);
 }
 
-void* QuadTreeNodeAlloc_568860(size_t size);   // 0x568860
 extern int gNumLodArrays;                      // 0x95bb10
 struct CFileObjectInstance_405;
 char* CreateEntityForInstance(CFileObjectInstance_405* inst, const char* name); // 0x548020
@@ -608,7 +606,7 @@ void RemoveIplSlot_405c20(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
     if (((char*)d)[0x2d])
         RemoveIpl_404c00(slot);
-    gIplQuadTree_404->DeleteItem(gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot]);
+    gIplQuadTree->DeleteItem(gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot]);
     gIplPool->Delete(gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot]);
 }
 
@@ -682,12 +680,10 @@ void Func_405f90() {
     if (!gIplPool)
         gIplPool = new CIplPool(0x100, "IPL Files");
     AddIplSlot_405b90("generic");
-    CQuadTreeNode* n = (CQuadTreeNode*)QuadTreeNodeAlloc_568860(0x28);
-    if (n)
-        n->CQuadTreeNode::CQuadTreeNode(r, 3);
+    CQuadTreeNode* n = new CQuadTreeNode(r, 3);
     gNumLodArrays = 0;
     gIplEntityEnd_95bb0c = 0;
-    gIplQuadTree_404 = n;
+    gIplQuadTree = n;
 }
 
 struct CFileCarGenerator_405;
@@ -707,8 +703,8 @@ void ShutdownIplStore_406060() {
     for (int i = 0; i < gNumLodArrays; i++)
         operator delete[](gLodArrays_95bb18[i]);
     gNumLodArrays = 0;
-    delete gIplQuadTree_404;
-    gIplQuadTree_404 = 0;
+    delete gIplQuadTree;
+    gIplQuadTree = 0;
 }
 
 // a streamed IPL: entities created, linked to their lods and added; parked car generators added.
@@ -725,7 +721,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
             d->top -= m;
             d->bottom += m;
             StoreIplBounds_5cd500(slot, *(CColAccelIplBounds*)d); // the col accel record is a copy of the CIplDef (0x34 bytes); ColAccel.h still has its own type
-            gIplQuadTree_404->AddItem(d, d);
+            gIplQuadTree->AddItem(d, d);
         }
         *((char*)d + 0x2d) = 1;
         return ok;

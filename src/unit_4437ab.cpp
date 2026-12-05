@@ -17,13 +17,6 @@
 #include "Zone.h"
 #include "AEAudioGameState.h"
 
-// the lists below flush themselves at the end of the function (the original's scoped list)
-struct CPtrListLocal : CPtrList {
-    CPtrListLocal() { head = 0; }
-    ~CPtrListLocal() { Flush(); }
-};
-extern ObjectPool<CEntryExit>* gEntryExitPool_4437b0; // 0x9e22b0
-extern CQuadTreeNode* gEntryExitTree; // 0x9e22a8
 extern int g_9e22a4;                                         // 0x9e22a4
 extern char* gEntryExitActive_9e22ac;                        // 0x9e22ac (the entry exit being used)
 extern char g_bd6f3e;                                        // 0xbd6f3e
@@ -44,7 +37,7 @@ void Func_441810();                                                             
 
 // 0x4437b0
 void ShutdownEntryExits_4437b0() {
-    ObjectPool<CEntryExit>* pool = gEntryExitPool_4437b0;
+    ObjectPool<CEntryExit>* pool = gEntryExits;
     int i = pool->size;
     if (i != 0) {
         do {
@@ -53,7 +46,7 @@ void ShutdownEntryExits_4437b0() {
                 CEntryExit* item = &pool->objects[i];
                 if (item) {
                     gEntryExitTree->DeleteItem(item);
-                    pool = gEntryExitPool_4437b0;
+                    pool = gEntryExits;
                 }
             }
         } while (i != 0);
@@ -62,19 +55,16 @@ void ShutdownEntryExits_4437b0() {
         pool->Flush();
         operator delete(pool);
     }
-    gEntryExitPool_4437b0 = 0;
-    if (gEntryExitTree) {
-        CQuadTreeNode* tree = gEntryExitTree;
-        tree->~CQuadTreeNode();
-        CQuadTreeNode::operator delete(tree);
-    }
+    gEntryExits = 0;
+    if (gEntryExitTree)
+        delete gEntryExitTree;
     g_9e22a0 = 0;
     gEntryExitTree = 0;
 }
 
 // 0x443870
 void ShutdownEntryExitsLevel_443870() {
-    int* pool = ((int*)gEntryExitPool_4437b0);
+    int* pool = ((int*)gEntryExits);
     int i = pool[2];
     if (i != 0) {
         int off = i * 0x3c;
@@ -85,10 +75,10 @@ void ShutdownEntryExitsLevel_443870() {
                 char* entry = (char*)pool[0] + off;
                 if (entry != 0) {
                     *(unsigned short*)(entry + 0x30) |= 0x4000;
-                    if ((*(unsigned short*)(entry + 0x30) & 0x8000) != 0 && *(signed char*)(i + ((int*)gEntryExitPool_4437b0)[1]) >= 0) {
-                        char* item = (char*)((int*)gEntryExitPool_4437b0)[0] + off;
+                    if ((*(unsigned short*)(entry + 0x30) & 0x8000) != 0 && *(signed char*)(i + ((int*)gEntryExits)[1]) >= 0) {
+                        char* item = (char*)((int*)gEntryExits)[0] + off;
                         gEntryExitTree->DeleteItem(item);
-                        int* p = ((int*)gEntryExitPool_4437b0);
+                        int* p = ((int*)gEntryExits);
                         int idx = (item - (char*)p[0]) / 0x3c;
                         *(unsigned char*)(p[1] + idx) |= 0x80;
                         if (idx < p[3]) {
@@ -97,7 +87,7 @@ void ShutdownEntryExitsLevel_443870() {
                     }
                 }
             }
-            pool = ((int*)gEntryExitPool_4437b0);
+            pool = ((int*)gEntryExits);
         } while (i != 0);
     }
     Func_441cc0(0);
@@ -119,7 +109,7 @@ void UpdateEntryExits_443960() {
         busy = 1;
     if (!g_9e22a4) {
         CPtrListLocal list;
-        CVector* cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector*)&gCamera.m_placement);
+        CVector* cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
         float cx = cam->x + gCamFront_bfcdcc * 30.0;
         float cy = cam->y + gCamFrontY * 30.0;
         CRect r;
@@ -127,7 +117,7 @@ void UpdateEntryExits_443960() {
         r.top = cy - 30.0;
         r.right = cx + 30.0;
         r.bottom = cy + 30.0;
-        gEntryExitTree->GetAllMatching(&r, &list);
+        gEntryExitTree->GetAllMatching(r, &list);
         for (CPtrNode* n = list.head; n; n = n->next) {
             char* e = (char*)n->item;
             if (!(*(unsigned short*)(e + 0x30) & 0x4000))
@@ -143,7 +133,7 @@ void UpdateEntryExits_443960() {
                 continue;
             if (busy || !GetIsTimeInRange(e[0x34], e[0x35]))
                 continue;
-            cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector*)&gCamera.m_placement);
+            cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
             float dx = p.x - cam->x, dy = p.y - cam->y;
             float d = dx * dx + dy * dy + 0.0f * 0.0f;
             if (!(d < 1600.0))
@@ -168,7 +158,7 @@ void UpdateEntryExits_443960() {
     CVector2D p2;
     p2.x = pos.x;
     p2.y = pos.y;
-    gEntryExitTree->GetAllMatchingPoint(&p2, &list);
+    gEntryExitTree->GetAllMatchingPos(&p2.x, &list);
     bool inside = false;
     for (CPtrNode* n = list.head; n; n = n->next) {
         CEntryExit* e = (CEntryExit*)n->item;

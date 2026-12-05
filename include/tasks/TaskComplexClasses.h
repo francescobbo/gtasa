@@ -25,7 +25,6 @@ class CEntity;
 class CTaskComplexArrestPed : public CTaskComplex { // vtable 0x8bbc9c
 public:
     CTaskComplexArrestPed(CPed* ped);            // 0x6b8bb0
-    void Ctor_6b8bb0(void* ped);                 // 0x6b8bb0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     void* ControlSubTask(void* p);               // 0x6ba470
     void* CreateFirstSubTask(void* p);           // 0x6be720
     void* CreateNextSubTask(void* p);            // 0x6be070
@@ -200,7 +199,6 @@ typedef char CTaskComplexWanderCop_size_check[sizeof(CTaskComplexWanderCop) == 0
 class CTaskComplexBeCop : public CTaskComplexWanderCop { // vtable 0x8a3cec
 public:
     CTaskComplexBeCop(int moveState, unsigned char dir, CTask* sub); // 0x49f280 (sub: owned, field_28)
-    void* Ctor_49f280(int moveState, unsigned char dir, void* sub);  // 0x49f280, the constructor called as a member on raw memory (returns this)
     CTask* Clone();                                                  // 0x49f350
     int GetTaskType();
 };
@@ -288,7 +286,6 @@ typedef char CTaskComplexCarDrive_size_check[sizeof(CTaskComplexCarDrive) == 0x2
 class CTaskComplexCarDriveMission : public CTaskComplexCarDrive { // vtable 0x8b99b4
 public:
     CTaskComplexCarDriveMission(int, int, int, int, float);    // 0x6604a0 (veh, target +0x24, mission +0x28, style, speed)
-    void Ctor_6604a0(void* veh, int a, int b, int c, float d); // 0x6604a0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplexCarDriveMission();                            // 0x660550
     CTask* Clone();                                            // 0x661ac0
     int GetTaskType();
@@ -315,7 +312,6 @@ public:
 class CTaskComplexCarDriveWander : public CTaskComplexCarDrive { // vtable 0x8b9978 (0x24 bytes)
 public:
     CTaskComplexCarDriveWander(CVehicle* veh, int style, float speed); // 0x660310
-    void Ctor_660310(void* veh, int style, float speed);                  // 0x660310, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplexCarDriveWander() {}
     CTask* Clone(); // 0x661a20
     int GetTaskType();
@@ -342,7 +338,7 @@ public:
     int field_10;                          // +0x10
     char field_14;                         // +0x14
     char pad_15[0x3];
-    struct CDriveTargetDtor* field_18; // +0x18 a 0x1c drive target (0x676300), deleted by the dtor
+    class CDriveTarget* field_18; // +0x18 a 0x1c drive target (0x676300), deleted by the dtor
 };
 
 class CTaskComplexCarSlowBeDraggedOutAndStandUp : public CTaskComplex { // vtable 0x8ba02c
@@ -415,6 +411,7 @@ public:
     void* CreateNextSubTask(void*);        // 0x6bd510
     void* CreateFirstSubTask(void*);       // 0x6bd450
     int Func_6b99d0(int ev, int ped);      // 0x6b99d0 builds the task for an event type
+    unsigned int Func_6b9200(int taskType, void* ent, char force); // 0x6b9200 the current subtask when it has the type, else a new one (this+0xc = the cop)
     void* ControlSubTask(void*);           // 0x6bda60
     int field_c;                           // +0xc
     int field_10;                          // +0x10
@@ -450,7 +447,6 @@ public:
     ~CTaskComplexDestroyCar();
     int GetTaskType();
     CTaskComplexDestroyCar(CVehicle* veh, int a, int b, int c); // 0x641bc0
-    void Ctor_641bc0(void* veh, int a, int b, int c);              // 0x641bc0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     char pad_c[0x4];
     CVehicle* field_10;    // +0x10 the vehicle
     int field_14;          // +0x14
@@ -671,7 +667,6 @@ class CTaskComplexDriveToPoint : public CTaskComplexCarDrive { // vtable 0x8b99f
 public:
     // fields (+0x24 target, +0x30 mode, +0x34 radius, +0x38 done) are reached through casts
     CTaskComplexDriveToPoint(CVehicle* veh, CVector* target, float speed, int mode, int a, float radius, int style); // 0x6606b0
-    void* Ctor_6606b0(void* veh, void* target, float speed, int mode, int a, float radius, int style); // 0x6606b0, the constructor called as a member on raw memory (returns this)
     CTask* Clone();                                                                                                     // 0x661b40
     ~CTaskComplexDriveToPoint() {}                                                                                      // 0x667a60 (deleting)
     int GetTaskType();
@@ -719,7 +714,6 @@ public:
 class CTaskComplexEnterCarAsDriverTimed : public CTaskComplex { // vtable 0x8b96f8
 public:
     CTaskComplexEnterCarAsDriverTimed(CVehicle* veh, int time); // 0x65e5f0 (0x24)
-    void Ctor_65e5f0(void* veh, int time); // 0x65e5f0, the constructor called as a member on raw memory
     void* ControlSubTask(void* p);                                 // 0x65e740
     void* CreateFirstSubTask(void* p);                             // 0x664460
     bool MakeAbortable(void* a, int b, void* c);                   // 0x65e6d0
@@ -916,7 +910,6 @@ public:
 class CTaskComplexSmartFleeEntity : public CTaskComplex { // vtable 0x8ba8c8
 public:
     CTaskComplexSmartFleeEntity(CEntity* e, bool a1, float a2, int a3, int a4, float a5); // 0x6842c0
-    void Ctor_6842c0(void* e, bool a, float b, int c, int d, float f);                        // 0x6842c0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplexSmartFleeEntity();
     CTask* Clone(); // 0x684ec0
     int GetTaskType();
@@ -955,8 +948,7 @@ public:
     float field_4c; // +0x4c
     void* field_50; // +0x50 (zeroed by the ctor)
 public:
-    CTaskComplexFleeAnyMeans(void* e, bool a, float b, int c, int d, int g, float h, int i, float j);   // 0x684b40
-    void* Ctor_684b40(void* e, bool a, float b, int c, int d, int g, float h, int i, float j); // 0x684b40  (from EventHandler.cpp)
+    CTaskComplexFleeAnyMeans(void* e, bool a, float b, int c, int d, int g, float h, int i, float j);   // 0x684b40 (the SmartFleeEntity ctor with e, false, b, c, i, j)
 };
 typedef char CTaskComplexFleeAnyMeans_size_check[sizeof(CTaskComplexFleeAnyMeans) == 0x54 || sizeof(void*) != 4 ? 1 : -1]; // Clone (0x685020) allocates 0x54
 
@@ -981,7 +973,6 @@ public:
     float field_38;         // +0x38 m_posChangeTolerance
 public:
     CTaskComplexFleeEntity(void* e, bool a, float b, int c, int d, float f); // 0x683500
-    void Ctor_683500(void* e, bool a, float b, int c, int d, float f); // 0x683500  (from EventHandler.cpp)
 };
 
 class CTaskComplexFleePoint : public CTaskComplex { // vtable 0x8ba804
@@ -1007,7 +998,6 @@ public:
     unsigned char field_39;                                     // +0x39 m_newFleePosWasSet
 public:
     CTaskComplexFleePoint(CVector* pos, bool a, float r, int b);   // 0x682f40
-    void* Ctor_682f40(CVector* pos, bool a, float r, int b); // 0x682f40 CTaskComplexFleePoint (0x3c)  (from unit_4c12b0.cpp)
 };
 
 typedef char CTaskComplexFleeEntity_size_check[sizeof(CTaskComplexFleeEntity) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
@@ -1015,6 +1005,7 @@ typedef char CTaskComplexFleePoint_size_check[sizeof(CTaskComplexFleePoint) == 0
 
 class CTaskComplexFleeShooting : public CTaskComplexSmartFleeEntity { // vtable 0x8ba90c
 public:
+    CTaskComplexFleeShooting(void* e, bool a, float b, int c, int d, int g, int i, float j); // 0x6847a0 (the SmartFleeEntity ctor with e, a, b, c, i, j; then +0x40 = d, +0x44 = g)
     ~CTaskComplexFleeShooting();                   // 0x684870
     CTask* Clone();                                // 0x684f90
     bool MakeAbortable(void* ped, int a, void* b); // 0x6848f0
@@ -1270,7 +1261,6 @@ public:
     CTask* Clone(); // 0x6a7d10
     ~CTaskComplexGetUpAndStandStill() {}
     CTaskComplexGetUpAndStandStill();
-    void Ctor_6a37a0(); // 0x6a37a0 CTaskComplexGetUpAndStandStill (0xc)  (from unit_4c12b0.cpp)
     int GetTaskType();
     void* ControlSubTask(void* p);
     void* CreateNextSubTask(void*);
@@ -1388,7 +1378,6 @@ public:
 class CTaskComplexGoToPointAndStandStill : public CTaskComplex { // vtable 0x8baf3c
 public:
     CTaskComplexGoToPointAndStandStill(int, CVector*, float, float, unsigned char, unsigned char); // 0x691820
-    void* Ctor_691820(int, CVector*, float, float, unsigned char, unsigned char); // 0x691820, the constructor called as a member on raw memory (returns this)
     ~CTaskComplexGoToPointAndStandStill() {}
     void SetTarget(CVector* p, float r, float r2, char force);                     // 0x46fdd0 (flag 4 of +0x24 unless unchanged)
     void Func_691970(class CTaskSimpleGoToPoint* t, void* ped, float r, float r2); // 0x691970 the go-to's move state by distance
@@ -1584,7 +1573,6 @@ public:
     ~CTaskComplexInvestigateDeadPed();
     int GetTaskType();
     CTaskComplexInvestigateDeadPed(CPed* ped); // 0x6c5ce0
-    void Ctor_6c5ce0(void* ped);                      // 0x6c5ce0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     void Func_6c5dd0(CPed* ped, CVector* out);        // 0x6c5dd0 a point beside the dead ped, towards ped
     CTask* CreateSubTask(int type, CPed* ped);        // 0x6c5ea0
     CPed* field_c;                                    // +0xc the dead ped
@@ -1602,7 +1590,6 @@ public:
     bool MakeAbortable(void* a, int b, void* c);                        // 0x696190
     CTask* Clone();                                                     // 0x696f80
     CTaskComplexInvestigateDisturbance(CVector* pos, CEntity* ent); // 0x6960b0
-    void Ctor_6960b0(CVector* pos, void* entity);                       // 0x6960b0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplexInvestigateDisturbance();
     int GetTaskType();
     void* ControlSubTask(void* p);
@@ -1628,7 +1615,6 @@ public:
 class CTaskComplexKillCriminal : public CTaskComplex { // vtable 0x8bbcfc
 public:
     CTaskComplexKillCriminal(int, int); // 0x6b9020
-    void Ctor_6b9020(int a, int b);     // 0x6b9020, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(void*, int, void*);
@@ -1677,7 +1663,6 @@ public:
     ~CTaskComplexKillPedOnFoot();
     int GetTaskType();
     CTaskComplexKillPedOnFoot(CPed* target, int a, int b, int c, int d, char e); // 0x640c70
-    void Ctor_640c70(void* e, int time, int a, int b, int c, int d);                    // 0x640c70, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTask* Func_646740(int type, CPed* ped);                                            // 0x646740 builds the sub task of a type
     unsigned char field_c;                                                              // +0xc flags (bit 2 set, bits 3-6 cleared by the ctor)
     char pad_d[0x3];
@@ -1761,7 +1746,6 @@ public:
 class CTaskComplexKillPedOnFootStealth : public CTaskComplexKillPedOnFoot { // vtable 0x8b86fc
 public:
     CTaskComplexKillPedOnFootStealth(CPed* target); // 0x640da0
-    void Ctor_640da0(void* e);                             // 0x640da0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplexKillPedOnFootStealth() {}                 // 0x640e90 (the base dtor inlined)
     void* CreateNextSubTask(void* p);                      // 0x64cec0
     void* CreateFirstSubTask(void* p);                     // 0x64cf30
@@ -1776,7 +1760,6 @@ class CTaskComplexLeaveAnyCar : public CTaskComplex { // vtable 0x8a21e4
 public:
     ~CTaskComplexLeaveAnyCar();
     CTaskComplexLeaveAnyCar(int delay, bool a, bool b);
-    void* Ctor_422340(int delay, bool a, bool b); // 0x422340, the constructor called as a member on raw memory
     CTask* Clone();
     int GetTaskType();
     void* CreateNextSubTask(void* p);  // 0x65f4f0
@@ -1804,15 +1787,9 @@ public:
     int field_10;         // +0x10 (ctor argument)
 };
 
-// the object at CTaskComplexLeaveCar +0x1c as its dtor uses it (0x676340, empty)
-struct CDriveTargetDtor {
-    ~CDriveTargetDtor();                    // 0x676340
-    CDriveTargetDtor* Func_65db20(char a0); // 0x65db20 the scalar deleting form: calls 0x676340, deletes this when a0 bit 0 is set
-};
 class CTaskComplexLeaveCar : public CTaskComplex { // vtable 0x8b9818
 public:
     CTaskComplexLeaveCar(CVehicle*, int, int, char, char);     // 0x65f0d0
-    void* Ctor_65f0d0(CVehicle* veh, int a, int b, char c, char d); // 0x65f0d0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplexLeaveCar();                                   // 0x65f180
     CTask* Clone();
     int GetTaskType();
@@ -1831,7 +1808,7 @@ public:
     unsigned char field_19;                 // +0x19
     char field_1a;                          // +0x1a
     char pad_1b;
-    CDriveTargetDtor* field_1c; // +0x1c a 0x1c object, deleted by the dtor
+    class CDriveTarget* field_1c; // +0x1c a 0x1c object, deleted by the dtor
     unsigned char field_20;     // +0x20 door
     unsigned char field_21;     // +0x21 subtracted from the vehicle's +0x485 by the dtor
     char pad_22[2];
@@ -1845,7 +1822,8 @@ public:
 
 class CTaskComplexLeaveCarAndDie : public CTaskComplexLeaveCar { // vtable 0x8b8bc4
 public:
-    CTaskComplexLeaveCarAndDie(CVehicle* a0, int a1, int a2) : CTaskComplexLeaveCar(a0, a1, a2, 0, 1) { field_1a = 1; } // inline: rebuilt from the copy in Vfunc1
+    CTaskComplexLeaveCarAndDie(CVehicle* a0, int a1, int a2) : CTaskComplexLeaveCar(a0, a1, a2, 0, 1) { field_1a = 1; } // inline: rebuilt from the copy in Vfunc1; the out-of-line copy is 0x6513d0
+    ~CTaskComplexLeaveCarAndDie() {}                                                                                   // ??_G 0x651490
     int GetTaskType();
     CTask* Clone();
     void* CreateFirstSubTask(void*); // 0x666770
@@ -1854,7 +1832,6 @@ public:
 class CTaskComplexLeaveCarAndFlee : public CTaskComplex { // vtable 0x8b98a8
 public:
     CTaskComplexLeaveCarAndFlee(CVehicle* veh, CVector* pos, int door, int a, bool b); // 0x65f7a0 (0x28)
-    void Ctor_65f7a0(void* veh, CVector* pos, int door, int delay, int a);                // 0x65f7a0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTask* CreateSubTask(int type);                                                       // 0x65f8a0
     void* CreateFirstSubTask(void* p);                                                    // 0x666b40
     void* CreateNextSubTask(void* p);                                                     // 0x6669a0
@@ -1872,7 +1849,6 @@ public:
 class CTaskComplexLeaveCarAndWander : public CTaskComplex { // vtable 0x8b9878
 public:
     CTaskComplexLeaveCarAndWander(CVehicle* veh, int door, int a, bool b); // 0x65f5e0 (0x1c)
-    void Ctor_65f5e0(void* veh, int door, int delay, int a);                  // 0x65f5e0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTask* CreateSubTask(int type);                                           // 0x65f6d0
     void* CreateFirstSubTask(void* p);                                        // 0x666870
     void* CreateNextSubTask(void* p);                                         // 0x666800
@@ -2045,7 +2021,6 @@ class CTaskComplexPartnerChat : public CTaskComplexPartner { // vtable 0x8bba78
 public:
     int GetTaskType();
     CTaskComplexPartnerChat(const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b74, bool b75, CVector pt); // 0x6b08c0
-    void Ctor_6b08c0(const char* name, void* target, char b, float f, int c, int d, int e, CVector v);                              // 0x6b08c0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplexPartnerChat();                                                                                                     // 0x6b0980 (deleting: 0x6b19c0)
     static void Func_4f0270();                                                                                                      // 0x4f0270 (ends the conversation, see 0x4f00a0)
     CTask* Clone();                                                                                                                 // 0x6b1800
@@ -2076,7 +2051,6 @@ public:
     void* Func_6ae250(void*); // 0x6ae250
     void* CreateFirstSubTask(void*);
     CTaskComplexPartnerGreet(const char* name, CPed* partner, bool b58, float f3c, int a74, CVector pt); // 0x6b0800
-    void* Ctor_6b0800(const char* name, void* target, unsigned char b, float f, int n, CVector v);              // 0x6b0800, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplexPartnerGreet();                                                                                // 0x6b08b0 (deleting: 0x6b1990)
     void Func_6b08b0();                                                                                         // 0x6b08b0, the destructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTask* Clone();                                                                                             // 0x6b1770
@@ -2103,7 +2077,6 @@ public:
     ~CTaskComplexPassObject();
     int GetTaskType();
     CTaskComplexPassObject(CPed* partner, bool b);        // 0x689a60
-    void* Ctor_689a60(CPed* a, unsigned char b);           // 0x689a60, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CPed* field_c;                                 // +0xc the partner
     char field_10;                                        // +0x10 (0: the partner holds the object)
     char pad_11[3];
@@ -2125,6 +2098,9 @@ public:
     CTaskComplexPlayHandSignalAnim(int, float);
     int GetTaskType();
     void* CreateNextSubTask(void* p);
+    CTask* CreateSubTask(int type); // 0x63a9d0 the stand-still (203) or the pause + signal sequence (425)
+    int Group(CPed* ped);           // 0x63ab70 the hand model group of the ped type (-1: none)
+    bool AlternateModels(CPed* ped); // 0x63abd0 the three ped models that use the alternate hand models
     int field_c;            // +0xc
     float field_10;         // +0x10
     unsigned char field_14; // +0x14
@@ -2149,7 +2125,6 @@ public:
     int field_10; // +0x10
     int field_14; // +0x14
 public:
-    void Ctor_6b8c90(); // 0x6b8c90 CTaskComplexPolicePursuit (0x18)  (from unit_4c12b0.cpp)
 };
 
 class CTaskComplexPresentIDToCop : public CTaskComplex { // vtable 0x8ba664
@@ -2239,7 +2214,6 @@ public:
 class CTaskComplexScreamInCarThenLeave : public CTaskComplex { // vtable 0x8b98d8
 public:
     CTaskComplexScreamInCarThenLeave(CVehicle* veh, int door); // 0x65fa40 (0x20)
-    void Ctor_65fa40(void* veh, int door);                        // 0x65fa40, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTask* CreateSubTask(int type, CPed* ped);                    // 0x666c50
     void* ControlSubTask(void* p);                                // 0x669170
     void* CreateFirstSubTask(void* p);                            // 0x6690c0
@@ -2278,7 +2252,6 @@ public:
     CTask* Clone();                    // 0x6c4050
     ~CTaskComplexSeekEntityAiming();
     CTaskComplexSeekEntityAiming(CEntity* e, float r1, float r2); // 0x6c32b0
-    void Ctor_6c32b0(void* e, float a, float b);                      // 0x6c32b0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     int GetTaskType();
     CEntity* field_c; // +0xc
     float field_10;       // +0x10
@@ -2288,7 +2261,6 @@ public:
 class CTaskComplexSequence : public CTaskComplex { // vtable 0x8b9164
 public:
     CTaskComplexSequence();            // 0x654f40
-    void Ctor_654f40();                // 0x654f40, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTask* Clone();                    // 0x611dd0
     ~CTaskComplexSequence();           // 0x65bad0 deletes the tasks
     void Func_6550e0(int i, CTask* t); // 0x6550e0 tasks[i] = t (i < 8; old one deleted), else t deleted
@@ -2419,7 +2391,6 @@ typedef char CTaskComplexStareAtPed_size_check[sizeof(CTaskComplexStareAtPed) ==
 class CTaskComplexStealCar : public CTaskComplex { // vtable 0x8b97e8
 public:
     CTaskComplexStealCar(CVehicle* veh);    // 0x65efe0 (0x20)
-    void Ctor_65efe0(void* veh);               // 0x65efe0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTask* CreateSubTask(int type, CPed* ped); // 0x6650b0
     void* ControlSubTask(void* p);             // 0x668f60
     void* CreateFirstSubTask(void* p);         // 0x668e40
@@ -2446,7 +2417,6 @@ public:
 class CTaskComplexSunbathe : public CTaskComplex { // vtable 0x8b8fe8
 public:
     CTaskComplexSunbathe(CEntity*, unsigned char);  // 0x6542a0
-    void* Func_6542a0(CEntity* a, unsigned char b); // 0x6542a0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(void*, int, void*);
@@ -2518,7 +2488,6 @@ public:
 class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex { // vtable 0x8bb154
 public:
     CTaskComplexTurnToFaceEntityOrCoord(CEntity* e, float a, float b);      // 0x695120
-    void* Ctor_695120(CEntity* e, float a, float b); // 0x695120, the constructor called as a member on raw memory
     CTaskComplexTurnToFaceEntityOrCoord(CVector* target, float a, float b); // 0x6951a0
     ~CTaskComplexTurnToFaceEntityOrCoord();
     int GetTaskType();
@@ -2565,7 +2534,6 @@ class CTaskComplexUseClosestFreeScriptedAttractor : public CTaskComplex { // vta
 public:
     ~CTaskComplexUseClosestFreeScriptedAttractor() TASK_DTOR_BODY // 0x656bd0
         CTaskComplexUseClosestFreeScriptedAttractor(int);         // 0x656ba0
-    void Ctor_656ba0(int a);                                      // 0x656ba0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTask* Clone();
     int GetTaskType();
     void* CreateNextSubTask(void* p);
@@ -2582,7 +2550,6 @@ public:
     CTask* Clone();
 
 public:
-    void Ctor_4c1780(); // 0x4c1780  (from EventHandler.cpp)
 };
 
 class CTaskComplexUseClosestFreeScriptedAttractorSprint : public CTaskComplexUseClosestFreeScriptedAttractor { // vtable 0x8a5490
@@ -2593,13 +2560,11 @@ public:
     CTask* Clone();
 
 public:
-    void Ctor_4c1850(); // 0x4c1850  (from EventHandler.cpp)
 };
 
 class CTaskComplexUseEffect : public CTaskComplex { // vtable 0x8b9018 (0x24)
 public:
     CTaskComplexUseEffect(char* fx, CEntity* e); // 0x654510
-    void Ctor_654510(void* fx, void* entity);    // 0x654510, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplexUseEffect();                    // 0x654590 (deleting 0x65b550)
     CTask* Clone();                              // 0x658cf0
     int GetTaskType();
@@ -2723,7 +2688,6 @@ public:
 class CTaskComplexUseSequence : public CTaskComplex { // vtable 0x8b94c4
 public:
     CTaskComplexUseSequence(int seq); // 0x657940 (inlined in Clone 0x6599f0)
-    void Ctor_657940(int i);          // 0x657940, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplexUseSequence();       // 0x65ca60
     int GetTaskType();
     void* ControlSubTask(void* p);
@@ -3022,7 +2986,6 @@ public:
     int GetWanderType();                               // 0x493ec0
     void ScanForStuff(void* ped);                      // 0x69d0f0
     CTaskComplexWanderStandard(int a, char b, char c); // 0x493dd0
-    void Ctor_493dd0(int a, char b, char c); // 0x493dd0, the constructor called as a member on raw memory
     void Func_694980(unsigned t);                      // 0x694980 sets field_34 (min next scan time)
     void UpdateWander(CPed* ped);                      // the body of ScanForStuff (0x69d0f0), also run by the prostitute's (0x69d240)
     bool Func_69a0a0(CPed* ped);                       // 0x69a0a0
@@ -3043,15 +3006,15 @@ public:
     void ScanForStuff(void* ped);                      // 0x69a340
     void Func_694d80(CPed* ped);                       // 0x694d80
     CTaskComplexWanderCriminal(int a, char b, char c); // 0x493f00
-    void Ctor_493f00(int a, char b, char c); // 0x493f00, the constructor called as a member on raw memory
     ~CTaskComplexWanderCriminal() {}                   // 0x494000 (deleting)
     CTimer field_28;                                   // +0x28 scan timer (start, length, set, reset; gta-reversed m_TaskTimer)
     unsigned field_34;                                 // +0x34 min next scan time (m_MinNextScanTimeMs)
 };
 typedef char CTaskComplexWanderCriminal_size_check[sizeof(CTaskComplexWanderCriminal) == 0x38 || sizeof(void*) != 4 ? 1 : -1]; // Clone allocates 0x38
 
-class CTaskComplexWanderProstitute : public CTaskComplexWanderStandard { // vtable 0x8bb32c
+class CTaskComplexWanderProstitute : public CTaskComplexWanderStandard { // vtable 0x8bb32c (0x3c)
 public:
+    __declspec(noinline) CTaskComplexWanderProstitute(int moveState, unsigned char dir, bool b); // 0x69d180 (Clone calls it)
     void* Func_69f0e0(void*); // 0x69f0e0
     void* CreateFirstSubTask(void*);
     CTask* Clone(); // 0x69ec70
@@ -3199,7 +3162,10 @@ public:
     void* CreateFirstSubTask(void* p); // 0x6a19a0
     void* CreateNextSubTask(void* p);  // 0x6a1930
     CTask* Clone();                    // 0x6a0a30
-    ~CTaskInteriorShopKeeper() {}
+    ~CTaskInteriorShopKeeper() { // inlined in the deleting destructor 0x6a18f0
+        if (field_18)
+            *(char*)((intptr_t)field_18 + 1) = 0;
+    }
     CTaskInteriorShopKeeper(int, char);
     int GetTaskType();
     char field_c; // +0xc
@@ -3219,6 +3185,10 @@ public:
         field_14 = a2;
         field_18 = a3;
     } // inline: rebuilt from the copy in Vfunc1
+    ~CTaskInteriorUseInfo() { // inlined in the deleting destructor 0x6a1d10
+        if (field_c)
+            *(char*)((intptr_t)field_c + 1) = 0;
+    }
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(void*, int, void*); // 0x6a0ee0
@@ -3230,6 +3200,5 @@ public:
     int field_14;                          // +0x14
     char field_18;                         // +0x18
 public:
-    void Ctor_6a0e00(int a, int b, int c, unsigned char d); // 0x6a0e00 CTaskInteriorUseInfo (0x1c), out-of-line copy of the inline ctor above (from unit_4c12b0.cpp)
 };
 extern CTaskComplexSequence gSequences[0x40]; // 0xca5108

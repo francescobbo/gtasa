@@ -1,4 +1,5 @@
 #include "Automobile.h"
+#include "ColModel.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
@@ -312,7 +313,6 @@ extern float g_8bc368;               // 0x8bc368
 extern float g_8bc478;               // 0x8bc478
 extern float g_8bc480;               // 0x8bc480
 extern float g_94b3ec;               // 0x94b3ec
-extern char gColModelSlots_cb9338[]; // 0xcb9338 (+0x30 per slot)
 void* __fastcall Func_6260e0(void* ped, int);                // 0x6260e0 the ped's pad
 short __fastcall Func_5505d0(void* pad, int);                // 0x5505d0 CPad member
 short Func_853e30();                                         // 0x853e30 (pad value; ECX not recovered)
@@ -371,7 +371,7 @@ bool CAutomobile::Func_6cef60(float a0) {
     if (!this->Func_719630())
         return false;
     int slot = this->m_vehicleSpecialColIndex;
-    float* hyd = (float*)(gColModelSlots_cb9338 + slot * 0x30);
+    float* hyd = (float*)&gColModel[slot];
     short* psVar2 = *(short**)((char*)gHydraulicsCol_6ce + slot * 0x30);
     if (a0 < 0.0f) {
         bool skip = pad == 0;

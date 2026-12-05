@@ -47,8 +47,7 @@ CTaskComplexEnterCar::~CTaskComplexEnterCar() {
         field_c->CleanUpOldReference((CEntity**)&field_c);
     CDriveTarget* t = (CDriveTarget*)field_38;
     if (t) {
-        t->Func_676340();
-        ::operator delete(t);
+        delete t;
     }
     if (field_c) {
         *((char*)field_c + 0x485) -= (char)field_28;
@@ -87,11 +86,11 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             if (((CVehicle*)field_c)->IsDoorMissingU32(field_14) || ((CVehicle*)field_c)->m_nVehicleType != 0)
                 break;
             CDamageManager* doors = (CDamageManager*)((char*)field_c + 0x5a0);
-            int state = doors->Func_6f5550(field_14);
-            if (state && ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) != 2)
+            int state = doors->GetDoorStatus_Component(field_14);
+            if (state && ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_14) != 2)
                 break;
             doors = (CDamageManager*)((char*)field_c + 0x5a0);
-            doors->Func_6f54e0(field_14, doors->Func_6f5550(field_14) + 1);
+            doors->SetDoorStatus_Component(field_14, doors->GetDoorStatus_Component(field_14) + 1);
             break;
         }
         case 0xcb:
@@ -413,9 +412,9 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                 char* v = (char*)field_c;
                 if (*(int*)(v + 0x590) == 0) {
                     CDamageManager* dm = (CDamageManager*)(v + 0x5a0);
-                    int s = dm->Func_6f5550(field_14);
-                    if (s == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) == 2)
-                        ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f54e0(field_14, ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) + 1);
+                    int s = dm->GetDoorStatus_Component(field_14);
+                    if (s == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_14) == 2)
+                        ((CDamageManager*)((char*)field_c + 0x5a0))->SetDoorStatus_Component(field_14, ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_14) + 1);
                 }
                 return CreateSubTask(0x516, ped);
             }
@@ -435,8 +434,8 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             veh = (char*)field_c;
             if (flag_10_0 && ped->IsPlayer() && *(int*)(veh + 0x590) == 0 && *(int*)(veh + 0x594) != 4 && *(int*)(veh + 0x594) != 3 && (!((double)gPad0Stick.GetAccelerate() < 255.0) || !((double)gPad0Stick.GetBrake() < 255.0))) {
                 CDamageManager* dm = (CDamageManager*)((char*)field_c + 0x5a0);
-                if ((dm->Func_6f5550(field_14) == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) == 2) && Func_675530_6627(field_c, field_14))
-                    ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f54e0(field_14, ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) + 1);
+                if ((dm->GetDoorStatus_Component(field_14) == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_14) == 2) && Func_675530_6627(field_c, field_14))
+                    ((CDamageManager*)((char*)field_c + 0x5a0))->SetDoorStatus_Component(field_14, ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_14) + 1);
                 pushed = true;
             }
             if (Func_675530_6627(field_c, field_14) && !pushed)

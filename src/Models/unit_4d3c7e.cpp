@@ -7,7 +7,9 @@
 #include "RwGlobals.h"
 #include "StaticObjects.h"
 #include "BaseModelInfo.h"
+#include "CWeaponModelInfo.h"
 #include "AnimHier.h"
+#include "AssocGroup.h"
 #include "RwD3D9Raster.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 int Func_8361d0(int, int, int, int); // 0x8361d0
@@ -64,19 +66,11 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
 #define EXT(r) ((CRasterExt*)((char*)(r) + gRasterExtOffset))
 #define RWALLOC(list) ((*(void* (**)(void*, unsigned)) & gRwEngineInstance->memoryAlloc)(list, 0x30411))
 
-struct CWeaponModelInfo_4d3 {
-    void Init();
-    void SetClump(void* clump);
-    void ClumpSetClump(void* clump); // 0x4cefb0
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x24];
-    int field_24; // +0x24
-};
 // CWeaponModelInfo init: clump init, then no weapon info (+0x24)
 // 0x4d3c80
-void CWeaponModelInfo_4d3::Init() {
-    ((CClumpModelInfo*)this)->CClumpModelInfo::Init(); // 0x4cee70: the base's Init, called directly
-    this->field_24 = 0;
+void CWeaponModelInfo::Init() {
+    CClumpModelInfo::Init(); // 0x4cee70: the base's Init, called directly
+    m_weaponInfo = 0;
 }
 
 void RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
@@ -88,8 +82,9 @@ void SetAtomicAlpha(void* atomic, int alpha);                             // 0x7
 extern float gGunflashRadius_8a1f5c;                                      // 0x8a1f5c
 // weapon SetClump: weapon render callback; the gun flash starts invisible
 // 0x4d3ca0
-void CWeaponModelInfo_4d3::SetClump(void* clump) {
-    ClumpSetClump(clump);
+void CWeaponModelInfo::SetClump(int clumpArg) {
+    void* clump = (void*)(intptr_t)clumpArg;
+    CClumpModelInfo::SetClump(clumpArg); // 0x4cefb0
     RpClumpForAllAtomics_77e360(clump, Fn_lit, (intptr_t)RenderWeaponCB);
     void* f = GetFrameFromName(clump, "gunflash");
     if (!f)
@@ -1463,14 +1458,14 @@ void CRwPluginData::Func_4d7f20(short a0) { field_6 = a0; }
 void CRwPluginData::Func_4d7f30(short a0) { field_8 = a0; }
 
 // The 0x14-byte element ctor of the vector new in 0x4df660 (element stride 0x14, dtor 0x4d8330): the
-// CStatic_4d7f70 of StaticObjects.h (only the first 0x14 bytes are set; the placeholder CRwPluginDataCopy is larger).
-// 0x4d7f70 target: ??0CStatic_4d7f70@@QAE@XZ
-__declspec(noinline) CStatic_4d7f70::CStatic_4d7f70() {
-    field_0 = 0;
-    field_4 = 0;
-    field_8 = 0;
-    field_c = 0;
-    field_10 = -1;
+// CAssocGroup (include/AssocGroup.h; was CStatic_4d7f70 of StaticObjects.h).
+// 0x4d7f70 target: ??0CAssocGroup@@QAE@XZ
+__declspec(noinline) CAssocGroup::CAssocGroup() {
+    block = 0;
+    assocs = 0;
+    numAssocs = 0;
+    idOffset = 0;
+    groupId = -1;
 }
 
 // 0x4d8030

@@ -11,7 +11,8 @@
 #include "List_4b0300.h"
 #include "FurnGroup.h"
 #include "FurnitureTypes.h"
-#include "Unk_5a74b0.h"
+#include "FurnitureMgr.h"
+#include "InteriorMgr.h"
 #include "Interior.h"
 #include "Ped.h"
 #include "Timer.h"
@@ -33,8 +34,6 @@ FurnitureSubGroup_c::FurnitureSubGroup_c() {}
 // 0x5a6320
 Furniture_c::Furniture_c() {}
 
-extern FurnitureSubGroup_c gRecs_c3a570[0x80]; // 0xc3a570
-extern unsigned short gNumRecs;                // 0xc384f4
 // takes the next free record (false when all 0x80 are used), fills it, puts it at the list's front;
 // a1..a4 are unused
 // 0x5a6560
@@ -52,27 +51,13 @@ bool CFurnGroup::Func_5a6560(int a0, int a1, int a2, int a3, int a4, unsigned ch
 }
 
 // 0x5a67e0
-CRec_5a7770::~CRec_5a7770() {}
-
-// Field offsets follow the original object layout.
-class CBulkView_5a6240 {
-public:
-    int Func_5a6830(int param_2);
-    unsigned char Func_5a6d90(int param_2, int param_3);
-    void Func_5a6f00(int param_2, int param_3, int param_4);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    int field_14; // +0x14
-    char pad_18[0x44];
-    int field_5c; // +0x5c
-};
+Interior_c::~Interior_c() {}
 
 // 0x5a6830
-int CBulkView_5a6240::Func_5a6830(int param_2) {
-    int param_1 = (intptr_t)this;
+int Interior_c::Func_5a6830(int param_2) {
     int iVar1;
 
-    iVar1 = this->field_5c;
+    iVar1 = (intptr_t)m_list.head;
     while (true) {
         if (iVar1 == 0) {
             return 0;
@@ -84,30 +69,22 @@ int CBulkView_5a6240::Func_5a6830(int param_2) {
 }
 
 // 0x5a6d90
-unsigned char CBulkView_5a6240::Func_5a6d90(int param_2, int param_3) {
-    int param_1 = (intptr_t)this;
-    if ((((param_2 < (int)(unsigned int)*(unsigned char*)(this->field_14 + 2)) &&
-          (param_3 < (int)(unsigned int)*(unsigned char*)(this->field_14 + 3))) &&
+unsigned char Interior_c::Func_5a6d90(int param_2, int param_3) {
+    if ((((param_2 < (int)(unsigned int)m_box[2]) &&
+          (param_3 < (int)(unsigned int)m_box[3])) &&
          (-1 < param_2)) &&
         (-1 < param_3)) {
-        return *(unsigned char*)(param_3 + param_2 * 0x1e + 0x68 + param_1);
+        return *(unsigned char*)(param_3 + param_2 * 0x1e + 0x68 + (intptr_t)this);
     }
     return 1;
 }
 
-class CTypedBulkCall_5a6de0 {
-public:
-    int Call(int x, int y, int dir, int run); // 0x5a6de0
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    const unsigned char* field_14; // +0x14
-};
 // counts the columns (dir 1/3) or rows (dir 0/2) that the run of cells can step through before one is off the grid
 // or taken; grid is info[2] x info[3] with 0x1e-byte columns at +0x68; dir 0 -y, 1 +x, 2 +y, 3 -x
 // 0x5a6de0
-int CTypedBulkCall_5a6de0::Call(int x, int y, int dir, int run) {
+int Interior_c::Func_5a6de0(int x, int y, int dir, int run) {
     char* self = (char*)this;
-    const unsigned char* info = this->field_14;
+    const unsigned char* info = this->m_box;
     const char* grid = self + 0x68;
     int step = (dir == 0 || dir == 3) ? -1 : 1;
     int count = 0;
@@ -132,7 +109,7 @@ int CTypedBulkCall_5a6de0::Call(int x, int y, int dir, int run) {
 }
 
 // 0x5a6f00
-void CBulkView_5a6240::Func_5a6f00(int param_2, int param_3, int param_4) {
+void Interior_c::Func_5a6f00(int param_2, int param_3, int param_4) {
     int param_1 = (intptr_t)this;
     char* pcVar1;
     int iVar2;
@@ -146,16 +123,16 @@ void CBulkView_5a6240::Func_5a6f00(int param_2, int param_3, int param_4) {
     }
     if ((param_4 == 3) || (param_4 == 1)) {
         for (pcVar1 = (char*)(param_3 + param_2 * 0x1e + 0x68 + param_1);
-             ((((int)(unsigned int)*(unsigned char*)(this->field_14 + 2) <= param_2 ||
-                ((int)(unsigned int)*(unsigned char*)(this->field_14 + 3) <= param_3)) ||
+             ((((int)(unsigned int)m_box[2] <= param_2 ||
+                ((int)(unsigned int)m_box[3] <= param_3)) ||
                (param_2 < 0)) ||
               ((param_3 < 0 || (*pcVar1 != '\0'))));
              pcVar1 = pcVar1 + iVar2 * 0x1e) {
             param_2 = param_2 + local_8;
         }
     } else {
-        while ((((int)(unsigned int)*(unsigned char*)(this->field_14 + 2) <= param_2 ||
-                 ((int)(unsigned int)*(unsigned char*)(this->field_14 + 3) <= param_3)) ||
+        while ((((int)(unsigned int)m_box[2] <= param_2 ||
+                 ((int)(unsigned int)m_box[3] <= param_3)) ||
                 ((param_2 < 0 ||
                   ((param_3 < 0 || (*(char*)(param_3 + param_2 * 0x1e + 0x68 + param_1) != '\0'))))))) {
             param_3 = param_3 + iVar2;
@@ -164,46 +141,11 @@ void CBulkView_5a6240::Func_5a6f00(int param_2, int param_3, int param_4) {
     return;
 }
 
-class CTypedBulkCall_5a6340 {
-public:
-    int Call(short, unsigned char); // 0x5a6340
-};
-class CTypedBulkCall_5a6440 {
-public:
-    int Call(unsigned char); // 0x5a6440
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    char* field_c; // +0xc
-};
-class CTypedBulkCall_5a6ba0 {
-public:
-    void Call(int, int, int, int, int, char); // 0x5a6ba0
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    unsigned char* field_14; // +0x14
-};
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_5a6240 {
-public:
-    unsigned int Func_5a65c0(int param_2, unsigned int param_3, unsigned int param_4);
-    unsigned int Func_5a6600(int param_2, unsigned int param_3);
-    unsigned int Func_5a6670(int param_2, int param_3, unsigned int param_4, unsigned int param_5);
-    unsigned int Func_5a66b0(int param_2, int param_3, unsigned int param_4);
-    void Func_5a6c70(int param_2, int param_3, unsigned int param_4, unsigned int param_5);
-    bool Func_5a6b10(int x, int y, int w, int h, char skipTab);             // 0x5a6b10
-    bool Func_5a70f0(int param_1, int param_2, int* param_3, int* param_4); // 0x5a70f0
-    void Func_5a6fc0(unsigned int want, int* outX, int* outY);              // 0x5a6fc0
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    char* field_14; // +0x14
-};
-
 unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 
 // 0x5a6440
-int CTypedBulkCall_5a6440::Call(unsigned char c) {
-    char* head = this->field_c;
+int FurnitureSubGroup_c::Func_5a6440(unsigned char c) {
+    char* head = (char*)m_list.head;
     if (c == 0xff) {
         int n = ((CList_4b0300*)((char*)this + 0xc))->Func_4b03d0();
         float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
@@ -230,8 +172,8 @@ int CTypedBulkCall_5a6440::Call(unsigned char c) {
 // Picks random cells until one holds `want`; returns its x/y through outX/outY.
 // Out-of-grid picks read as 1.
 // 0x5a6fc0
-void CTypedBulkView_5a6240::Func_5a6fc0(unsigned int want, int* outX, int* outY) {
-    unsigned char* info = (((unsigned char*)this->field_14));
+void Interior_c::Func_5a6fc0(unsigned int want, int* outX, int* outY) {
+    unsigned char* info = m_box;
     int x, y;
     unsigned int cell;
     do {
@@ -249,7 +191,7 @@ void CTypedBulkView_5a6240::Func_5a6fc0(unsigned int want, int* outX, int* outY)
 }
 
 // 0x5a65c0
-unsigned int CTypedBulkView_5a6240::Func_5a65c0(int param_2, unsigned int param_3, unsigned int param_4) {
+unsigned int CFurnGroup::Func_5a65c0(int param_2, unsigned int param_3, unsigned int param_4) {
     int* param_1 = (int*)this;
     int iVar1;
     unsigned int uVar2;
@@ -262,12 +204,12 @@ unsigned int CTypedBulkView_5a6240::Func_5a65c0(int param_2, unsigned int param_
         if (*(int*)(iVar1 + 8) == param_2) break;
         iVar1 = *(int*)(iVar1 + 4);
     }
-    uVar2 = ((CTypedBulkCall_5a6340*)(iVar1))->Call((short)((short)param_3), (unsigned char)((unsigned char)param_4));
+    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->Func_5a6340((short)((short)param_3), (unsigned char)((unsigned char)param_4));
     return uVar2;
 }
 
 // 0x5a6600
-unsigned int CTypedBulkView_5a6240::Func_5a6600(int param_2, unsigned int param_3) {
+unsigned int CFurnGroup::Func_5a6600(int param_2, unsigned int param_3) {
     int* param_1 = (int*)this;
     int iVar1;
     unsigned int uVar2;
@@ -280,12 +222,12 @@ unsigned int CTypedBulkView_5a6240::Func_5a6600(int param_2, unsigned int param_
         if (*(int*)(iVar1 + 8) == param_2) break;
         iVar1 = *(int*)(iVar1 + 4);
     }
-    uVar2 = ((CTypedBulkCall_5a6440*)(iVar1))->Call((unsigned char)((unsigned char)param_3));
+    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->Func_5a6440((unsigned char)((unsigned char)param_3));
     return uVar2;
 }
 
 // 0x5a6670
-unsigned int CTypedBulkView_5a6240::Func_5a6670(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
+unsigned int CFurnitureMgr::Func_5a6670(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
     int param_1 = (intptr_t)this;
     int iVar1;
     unsigned int uVar2;
@@ -298,12 +240,12 @@ unsigned int CTypedBulkView_5a6240::Func_5a6670(int param_2, int param_3, unsign
         if (*(int*)(iVar1 + 8) == param_3) break;
         iVar1 = *(int*)(iVar1 + 4);
     }
-    uVar2 = ((CTypedBulkCall_5a6340*)(iVar1))->Call((short)((short)param_4), (unsigned char)((unsigned char)param_5));
+    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->Func_5a6340((short)((short)param_4), (unsigned char)((unsigned char)param_5));
     return uVar2;
 }
 
 // 0x5a66b0
-unsigned int CTypedBulkView_5a6240::Func_5a66b0(int param_2, int param_3, unsigned int param_4) {
+unsigned int CFurnitureMgr::Func_5a66b0(int param_2, int param_3, unsigned int param_4) {
     int param_1 = (intptr_t)this;
     int iVar1;
     unsigned int uVar2;
@@ -316,14 +258,14 @@ unsigned int CTypedBulkView_5a6240::Func_5a66b0(int param_2, int param_3, unsign
         if (*(int*)(iVar1 + 8) == param_3) break;
         iVar1 = *(int*)(iVar1 + 4);
     }
-    uVar2 = ((CTypedBulkCall_5a6440*)(iVar1))->Call((unsigned char)((unsigned char)param_4));
+    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->Func_5a6440((unsigned char)((unsigned char)param_4));
     return uVar2;
 }
 
 // 0x5a6b10
-bool CTypedBulkView_5a6240::Func_5a6b10(int x, int y, int w, int h, char skipTab) {
+bool Interior_c::Func_5a6b10(int x, int y, int w, int h, char skipTab) {
     if (x >= 0 && y >= 0) {
-        unsigned char* info = (((unsigned char*)this->field_14));
+        unsigned char* info = m_box;
         if (x + w <= (int)info[2] && y + h <= (int)info[3]) {
             char* col = (char*)this + 0x68 + x * 0x1e + y;
             for (int i = 0; i < w; i++, col += 0x1e) {
@@ -338,8 +280,8 @@ bool CTypedBulkView_5a6240::Func_5a6b10(int x, int y, int w, int h, char skipTab
 }
 
 // 0x5a6ba0
-void CTypedBulkCall_5a6ba0::Call(int x, int y, int w, int h, int v, char flag) {
-    unsigned char* info = this->field_14;
+void Interior_c::Func_5a6ba0(int x, int y, int w, int h, int v, char flag) {
+    unsigned char* info = m_box;
     if (x < 0 || y < 0 || x + w > (int)info[2] || y + h > (int)info[3]) return;
     char* col = (char*)this + 0x68 + x * 0x1e + y;
     for (int i = 0; i < w; i++, col += 0x1e) {
@@ -357,29 +299,28 @@ void CTypedBulkCall_5a6ba0::Call(int x, int y, int w, int h, int v, char flag) {
 }
 
 // 0x5a6c70
-void CTypedBulkView_5a6240::Func_5a6c70(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
-    int param_1 = (intptr_t)this;
+void Interior_c::Func_5a6c70(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
     char cVar1;
 
     cVar1 = (char)param_5;
     if (param_2 == 1) {
-        ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(0), (int)(0), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
-        ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(0), (int)(0), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
+        Func_5a6ba0((int)(0), (int)(0), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
+        Func_5a6ba0((int)(0), (int)(0), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
         return;
     }
     if (param_2 == 0) {
-        ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(0), (int)(*(unsigned char*)(((intptr_t)this->field_14) + 3) - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
-        ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(0), (int)((unsigned int)*(unsigned char*)(((intptr_t)this->field_14) + 3) - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
+        Func_5a6ba0((int)(0), (int)(*(unsigned char*)((intptr_t)m_box +3) - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
+        Func_5a6ba0((int)(0), (int)((unsigned int)*(unsigned char*)((intptr_t)m_box +3) - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
         return;
     }
     if (param_2 == 2) {
-        ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)((unsigned int)*(unsigned char*)(((intptr_t)this->field_14) + 2) - param_3), (int)(0), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
-        ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(*(unsigned char*)(((intptr_t)this->field_14) + 2) - 1), (int)(0), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
+        Func_5a6ba0((int)((unsigned int)*(unsigned char*)((intptr_t)m_box +2) - param_3), (int)(0), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
+        Func_5a6ba0((int)(*(unsigned char*)((intptr_t)m_box +2) - 1), (int)(0), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
         return;
     }
     if (param_2 == 3) {
-        ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)((unsigned int)*(unsigned char*)(((intptr_t)this->field_14) + 2) - param_3), (int)(*(unsigned char*)(((intptr_t)this->field_14) + 3) - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
-        ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(*(unsigned char*)(((intptr_t)this->field_14) + 2) - 1), (int)((unsigned int)*(unsigned char*)(((intptr_t)this->field_14) + 3) - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
+        Func_5a6ba0((int)((unsigned int)*(unsigned char*)((intptr_t)m_box +2) - param_3), (int)(*(unsigned char*)((intptr_t)m_box +3) - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
+        Func_5a6ba0((int)(*(unsigned char*)((intptr_t)m_box +2) - 1), (int)((unsigned int)*(unsigned char*)((intptr_t)m_box +3) - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
     }
     return;
 }
@@ -391,45 +332,22 @@ void* MoreBulkCall_826c70(float*, float*, int);                                 
 
 // Field offsets follow the original object layout.
 
-class CTypedBulkCall_5a6860 {
-public:
-    int Call(float*, float, float, float); // 0x5a6860
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    const unsigned char* field_14; // +0x14
-    float field_18;                // +0x18
-    float field_1c;                // +0x1c
-    float field_20;                // +0x20
-    char pad_24[0x4];
-    float field_28; // +0x28
-    float field_2c; // +0x2c
-    float field_30; // +0x30
-    char pad_34[0x4];
-    float field_38; // +0x38
-    float field_3c; // +0x3c
-    float field_40; // +0x40
-    char pad_44[0x4];
-    float field_48; // +0x48
-    float field_4c; // +0x4c
-    float field_50; // +0x50
-};
 // point inside the box at this+0x48 with axes at +0x18/+0x28/+0x38 (+0x1c/+0x2c/+0x3c, +0x20/+0x30/+0x40);
 // each slab half-width is the arg plus info byte +2/+3/+4 times the 1-unit constant; returns 1 when all three pass
 // 0x5a6860
-int CTypedBulkCall_5a6860::Call(float* p, float e0, float e1, float e2) {
-    char* self = (char*)this;
-    const unsigned char* info = this->field_14;
-    float dx = p[0] - this->field_48;
-    float dy = p[1] - this->field_4c;
-    float dz = p[2] - this->field_50;
+int Interior_c::Func_5a6860(float* p, float e0, float e1, float e2) {
+    const unsigned char* info = this->m_box;
+    float dx = p[0] - m_matrix.pos.x;
+    float dy = p[1] - m_matrix.pos.y;
+    float dz = p[2] - m_matrix.pos.z;
     float k = (float)g_8a1dd0;
-    float d0 = fabsf(dy * this->field_1c + dx * this->field_18 + dz * this->field_20);
+    float d0 = fabsf(dy * m_matrix.right.y + dx * m_matrix.right.x + dz * m_matrix.right.z);
     e0 = e0 + (float)info[2] * k;
     if (!(d0 > e0)) {
-        float d1 = fabsf(this->field_30 * dz + this->field_28 * dx + this->field_2c * dy);
+        float d1 = fabsf(m_matrix.up.z * dz + m_matrix.up.x * dx + m_matrix.up.y * dy);
         e1 = e1 + (float)info[3] * k;
         if (e1 >= d1) {
-            float d2 = fabsf(dz * this->field_40 + this->field_3c * dy + this->field_38 * dx);
+            float d2 = fabsf(dz * m_matrix.at.z + m_matrix.at.y * dy + m_matrix.at.x * dx);
             e2 = e2 + (float)info[4] * k;
             if (d2 <= e2) return 1;
         }
@@ -448,24 +366,24 @@ void Interior_c::Func_5a6970(unsigned int param_2) {
 
     local_10 = 0;
     local_c = 0;
-    (*(unsigned int*)&this->pad_18[12]) = (*(unsigned int*)&this->pad_18[12]) | 0x20003;
+    m_matrix.flags = m_matrix.flags | 0x20003;
     local_8 = 0x3f800000;
-    (*(unsigned int*)&this->pad_18[40]) = 0x3f800000;
+    *(unsigned int*)&m_matrix.at.z = 0x3f800000;
     puVar1 = (unsigned int*)(param_1 + 0x18);
-    (*(unsigned int*)&this->pad_18[20]) = 0x3f800000;
+    *(unsigned int*)&m_matrix.up.y = 0x3f800000;
     *puVar1 = 0x3f800000;
-    (*(unsigned int*)&this->pad_18[16]) = 0;
-    (*(unsigned int*)&this->pad_18[8]) = 0;
-    (*(unsigned int*)&this->pad_18[4]) = 0;
-    (*(unsigned int*)&this->pad_18[36]) = 0;
-    (*(unsigned int*)&this->pad_18[32]) = 0;
-    (*(unsigned int*)&this->pad_18[24]) = 0;
-    (*(unsigned int*)&this->pad_18[56]) = 0;
-    (*(unsigned int*)&this->pad_18[52]) = 0;
-    (*(unsigned int*)&this->pad_18[48]) = 0;
-    MoreBulkCall_8267f0((uintptr_t)(puVar1), (float*)(&local_10), (float)(*(unsigned int*)((*(int*)&this->m_box) + 0x20)), (unsigned int)(0));
+    *(unsigned int*)&m_matrix.up.x = 0;
+    *(unsigned int*)&m_matrix.right.z = 0;
+    *(unsigned int*)&m_matrix.right.y = 0;
+    *(unsigned int*)&m_matrix.at.y = 0;
+    *(unsigned int*)&m_matrix.at.x = 0;
+    *(unsigned int*)&m_matrix.up.z = 0;
+    *(unsigned int*)&m_matrix.pos.z = 0;
+    *(unsigned int*)&m_matrix.pos.y = 0;
+    *(unsigned int*)&m_matrix.pos.x = 0;
+    MoreBulkCall_8267f0((uintptr_t)(puVar1), (float*)(&local_10), (float)(*(unsigned int*)((intptr_t)this->m_box + 0x20)), (unsigned int)(0));
     MoreBulkCall_826c70((float*)(puVar1), (float*)(param_2), (int)(2));
-    uVar2 = (uintptr_t)((CNode_5ae1b0*)(intptr_t)(*(int*)&this->m_pGroup))->Func_5aa800();
+    uVar2 = (uintptr_t)this->m_pGroup->Func_5aa800();
     if (*(int*)(uVar2 + 0x18) != 0) {
         MoreBulkCall_8260d0((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)(*(int*)(*(int*)(uVar2 + 0x18) + 4) + 0x10));
         return;
@@ -480,7 +398,7 @@ void Interior_c::Func_5a7080(float param_2, float param_3, float* param_4) {
     int iVar1;
     float fVar2;
 
-    iVar1 = (*(int*)&this->m_box);
+    iVar1 = (intptr_t)this->m_box;
     fVar2 = (float)0.5;
     *param_4 = param_2 + (float)(int)-(unsigned int)*(unsigned char*)(iVar1 + 2) * fVar2 + fVar2;
     param_4[1] = (float)(int)-(unsigned int)*(unsigned char*)(iVar1 + 3) * fVar2 + param_3 + fVar2;
@@ -492,11 +410,11 @@ void Interior_c::Func_5a7080(float param_2, float param_3, float* param_4) {
 
 // 0x5a70f0
 // draft: two random offsets scaled by the box size; tries Func_5a6b10 up to 100 times
-bool CTypedBulkView_5a6240::Func_5a70f0(int param_1, int param_2, int* param_3, int* param_4) {
+bool Interior_c::Func_5a70f0(int param_1, int param_2, int* param_3, int* param_4) {
     int local_4 = 0;
     int local_8, local_c;
     do {
-        unsigned char* info = (((unsigned char*)this->field_14));
+        unsigned char* info = m_box;
         local_c = (int)info[2] - param_1;
         float f = (float)((rand() & 0xffff) * g_8a1cf8);
         int x = (int)((double)f * local_c);
@@ -524,8 +442,8 @@ void Interior_c::Func_5a71b0(int param_2, int param_3, float param_4, float para
     float local_c;
     float local_8;
 
-    if ((this->pad_18[1012] < '\x10') &&
-        (((((iVar3 = (*(int*)&this->m_box), param_2 < (int)(unsigned int)*(unsigned char*)(iVar3 + 2) &&
+    if ((this->pad_3f2[26] < '\x10') &&
+        (((((iVar3 = (intptr_t)this->m_box, param_2 < (int)(unsigned int)*(unsigned char*)(iVar3 + 2) &&
                                                 (param_3 < (int)(unsigned int)*(unsigned char*)(iVar3 + 3))) &&
             (-1 < param_2)) &&
            ((-1 < param_3 &&
@@ -541,19 +459,19 @@ void Interior_c::Func_5a71b0(int param_2, int param_3, float param_4, float para
         local_c = (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 3) * local_8 + (float)param_3 + param_5 + local_8;
         local_8 = local_8 * (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 4);
         MoreBulkCall_8225a0((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
-        cVar2 = this->pad_18[1012];
+        cVar2 = this->pad_3f2[26];
         *(float*)(param_1 + 0x414 + cVar2 * 0x10) = local_10;
         iVar3 = param_1 + 0x414 + cVar2 * 0x10;
         *(float*)(iVar3 + 4) = local_c;
         *(float*)(iVar3 + 8) = local_8;
-        *(char*)(param_1 + (this->pad_18[1012] + 0x41) * 0x10) = (char)param_2;
-        *(char*)(param_1 + 0x411 + this->pad_18[1012] * 0x10) = (char)param_3;
-        if (((param_2 + 1 <= (int)(unsigned int)*(unsigned char*)((*(int*)&this->m_box) + 2)) &&
-             (param_3 + 1 <= (int)(unsigned int)*(unsigned char*)((*(int*)&this->m_box) + 3))) &&
+        *(char*)(param_1 + (this->pad_3f2[26] + 0x41) * 0x10) = (char)param_2;
+        *(char*)(param_1 + 0x411 + this->pad_3f2[26] * 0x10) = (char)param_3;
+        if (((param_2 + 1 <= (int)(unsigned int)*(unsigned char*)((intptr_t)this->m_box + 2)) &&
+             (param_3 + 1 <= (int)(unsigned int)*(unsigned char*)((intptr_t)this->m_box + 3))) &&
             ((cVar2 = *pcVar4, cVar2 == '\x03' || (cVar2 == '\0')))) {
             *pcVar4 = '\x04';
         }
-        this->pad_18[1012] = this->pad_18[1012] + '\x01';
+        this->pad_3f2[26] = this->pad_3f2[26] + '\x01';
     }
     return;
 }
@@ -561,23 +479,14 @@ void Interior_c::Func_5a71b0(int param_2, int param_3, float param_4, float para
 extern double gMoreDraft_8a1f60;                                                      // 0x8a1f60
 void RwV3dTransformPoints_5a7330(float* out, const float* in, int n, const void* m);  // 0x8225a0
 void RwV3dTransformVectors_5a7330(float* out, const float* in, int n, const void* m); // 0x822600
-class CTypedBulkCall_5a7330 {
-public:
-    unsigned int Call(unsigned char, float, float, int, unsigned int); // 0x5a7330
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    const unsigned char* field_14; // +0x14
-    char pad_18[0x3f5];
-    signed char field_40d; // +0x40d
-};
 // appends one 0x20-byte entry to the table at +0x590 (type byte, position, direction, extra word) when fewer than 16;
 // dir is -1 (no direction) or 0..3 and the direction is transformed by the matrix at +0x18
 // 0x5a7330
-unsigned int CTypedBulkCall_5a7330::Call(unsigned char c, float x, float y, int dir, unsigned int extra) {
+unsigned int Interior_c::Func_5a7330(unsigned char c, float x, float y, int dir, unsigned int extra) {
     char* self = (char*)this;
-    signed char n = this->field_40d;
+    signed char n = this->pad_3f2[27]; // +0x40d: the count of the 0x20-byte entries at +0x590
     if (n > 0x0f) return 0;
-    const unsigned char* info = this->field_14;
+    const unsigned char* info = this->m_box;
     float k = (float)g_8a1dd0;
     float pos[3];
     float dirv[3] = {0.0f, 0.0f, 0.0f};
@@ -603,21 +512,15 @@ unsigned int CTypedBulkCall_5a7330::Call(unsigned char c, float x, float y, int 
     *(float*)(self + 0x5a4 + off) = dirv[1];
     *(float*)(self + 0x5a8 + off) = dirv[2];
     *(unsigned int*)(self + 0x5ac + off) = extra;
-    this->field_40d = (signed char)(n + 1);
+    this->pad_3f2[27] = (signed char)(n + 1);
     return 1;
 }
 
 // 0x5a62d0
 FurnitureSubGroup_c::~FurnitureSubGroup_c() {}
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_5a6240 {
-public:
-    void Func_5a6530();
-};
-
 // 0x5a6530
-void CLayoutBulkView_5a6240::Func_5a6530() {
+void CFurnGroup::Func_5a6530() {
     int* param_1 = (int*)this;
     int iVar1;
 
@@ -631,18 +534,9 @@ void CLayoutBulkView_5a6240::Func_5a6530() {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_5a6240 {
-public:
-    int Func_5a6340(short param_2, unsigned char param_3);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    int field_c; // +0xc
-};
-
 // 0x5a6340
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
+int FurnitureSubGroup_c::Func_5a6340(short param_2, unsigned char param_3) {
     int param_1 = (intptr_t)this;
     int iVar1;
     void* pvVar2;
@@ -657,12 +551,12 @@ int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
             pvVar2 = ((CList_4b0300*)((void*)(param_1 + 0xc)))->GetAt((bool)(true), (int)(iVar1));
             return (intptr_t)pvVar2;
         }
-        for (iVar1 = this->field_c; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
+        for (iVar1 = (intptr_t)m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
         }
         BranchBulkCall_853e0c();
         iVar3 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
         iVar4 = 0;
-        for (iVar1 = this->field_c; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
+        for (iVar1 = (intptr_t)m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
             if ((*(unsigned char*)(iVar1 + 0xe) <= param_3) && (param_3 <= *(unsigned char*)(iVar1 + 0xf))) {
                 if (iVar4 == iVar3) {
                     return iVar1;
@@ -671,7 +565,7 @@ int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
             }
         }
     } else {
-        iVar1 = this->field_c;
+        iVar1 = (intptr_t)m_list.head;
         if (iVar1 != 0) {
             do {
                 if (*(short*)(iVar1 + 10) == param_2) {
@@ -685,22 +579,12 @@ int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
     return 0;
 }
 
-// Object at +0x0: 9 CFurnGroup (0xc each), then 0x200 FurnitureItem (0x10 each) at +0x6c, then a list at +0x206c.
-struct CFurnitureMgr_5a6240 {
-    CFurnitureMgr_5a6240();
-    ~CFurnitureMgr_5a6240();
-    void Func_5a6630(); // 0x5a6630 clears every list (the static destructor 0x5adf70 jumps here)
-    CFurnGroup m_a[9];        // +0x0
-    FurnitureItem m_b[0x200]; // +0x6c
-    CList_4b0300 m_list;      // +0x206c
-};
-
 // 0x5a66f0
-CFurnitureMgr_5a6240::CFurnitureMgr_5a6240() {}
+CFurnitureMgr::CFurnitureMgr() {}
 
 // clears the list at +0x206c, then for each of the 9 entries walks its node list (payload +0xc) and clears the entry
 // 0x5a6630
-void CFurnitureMgr_5a6240::Func_5a6630() {
+void CFurnitureMgr::Func_5a6630() {
     int* param_1 = (int*)this;
     int iVar2 = 9;
     ((CList_4b0300*)((char*)this + 0x206c))->Func_4b03c0();
@@ -715,25 +599,20 @@ void CFurnitureMgr_5a6240::Func_5a6630() {
 }
 
 // 0x5a6770
-// implicit member destruction (m_list, then m_b, then m_a); the original's element dtors are thunks to 0x4b02f0 / 0x4b02d0
-CFurnitureMgr_5a6240::~CFurnitureMgr_5a6240() {}
+// implicit member destruction (m_freeList, then m_nodes, then m_groups); the original's element dtors are thunks to 0x4b02f0 / 0x4b02d0
+CFurnitureMgr::~CFurnitureMgr() {}
 
 char* FindPlayerPed(int player);     // 0x560ee0 the player's ped (-1: the current player)
 void WorldRemove(char* e);           // 0x57c480
-extern CList_4b0300 gList_c3a564;    // 0xc3a564
 struct CDeletable_5a6a60 {
     virtual void Delete(int flags); // slot 0 (the deleting dtor)
-};
-class CTypedBulkCall_5a6a60 {
-public:
-    void Call(); // 0x5a6a60
 };
 
 // walks the list at +0x5c: a node whose entity the player still holds (type 4, flag 0x2000) is kept and
 // reset to 3 with a timer; any other entity is removed from the world and deleted; each node goes to the free list
 // 0x5a6a60
-void CTypedBulkCall_5a6a60::Call() {
-    CList_4b0300* list = (CList_4b0300*)((char*)this + 0x5c);
+void Interior_c::Func_5a6a60() {
+    CList_4b0300* list = &m_list;
     CListNode_4b0300* node = list->head;
     while (node) {
         CListNode_4b0300* next = node->next;
@@ -750,7 +629,7 @@ void CTypedBulkCall_5a6a60::Call() {
         }
         *(char**)((char*)node + 8) = 0;
         list->Remove(node);
-        gList_c3a564.AddToFront(node);
+        gFurnitureMgr.m_freeList.AddToFront(node);
         node = next;
     }
 }

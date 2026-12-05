@@ -33,12 +33,6 @@ extern float g_8a2444;                // 0x8a2444
 bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, CEntity** hit, bool b1, bool b2, bool b3,
                         bool b4, bool b5, bool b6, bool b7, bool b8); // 0x584a90 line of sight
 
-class SUnk_cb9470 { // placeholder: struct array element, size 0x94
-public:
-    int field_0; // +0x0
-    char pad_4[0x90];
-};
-
 // 0x674a40
 void* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(void* p0) {
     int r0 = m_pSubTask->GetTaskType();
@@ -88,7 +82,7 @@ void* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(void* p0) {
 }
 
 // 0x674cd0
-char Func_674cd0(int a0) { return (unsigned)((SUnk_cb9470*)&g_cb9470)[a0].field_0 >> 5 & 1; }
+char Func_674cd0(int a0) { return gVehicleAnimGroups[a0].flags >> 5 & 1; }
 
 // 0x674d20
 // A one-byte store: bits 0..7 of CEntity::m_flags (the byte at +0x1c). Name from behaviour only.
@@ -578,7 +572,6 @@ void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering) {
     }
 }
 
-class SUnk_cb9470;
 // every anim with flag 0x1000 blended out at once, the ped's idle (group +0x4d4, anim 3) blended in
 // 0x675dc0
 void Func_675dc0(CPed* ped) {
@@ -657,17 +650,16 @@ void InitInteriorAnimOffsets() {
 }
 
 // 0x676300
-CDriveTarget* CDriveTarget::Func_676300(CVector* p, int time, int a, int b) {
+CDriveTarget::CDriveTarget(CVector* p, int time, int a, int b) {
     pos = *p;
     radius = -999.99f;
     field_14 = a;
     until = gTimeMs + time;
     field_18 = b;
-    return this;
 }
 
 // 0x676340
-void Func_676340() {}
+CDriveTarget::~CDriveTarget() {}
 
 // the line-up helper (CTaskUtilityLineUpPedWithCar by its callers; name inferred, placeholder layout)
 struct CLineUp_6749 {

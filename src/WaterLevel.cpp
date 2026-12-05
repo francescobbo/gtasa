@@ -767,7 +767,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
         fy = fy - (float)d6c_853c10(fy);
         rowZ = fy;
     }
-    float* camOff = (((char*)gCamera.m_matrix) == 0) ? ((float*)&gCamera.m_placement) : (float*)(((char*)gCamera.m_matrix) + 0x30);
+    float* camOff = (((char*)gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : (float*)(((char*)gCamera.m_matrix) + 0x30);
     float camX = camOff[0];
     float camY = camOff[1];
 
@@ -1102,7 +1102,7 @@ void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b
     float texV = (float)(y0 * scale + (pass == 0 ? gWaterV1 : gWaterV2));
     texU -= (float)floor(texU);
     texV -= (float)floor(texV);
-    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : *(CVector*)&gCamera.m_placement;
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : *gCamera.m_placement.GetPos();
     float cameraX = camera.x;
     float cameraY = camera.y;
 
@@ -1188,15 +1188,15 @@ extern int gWaterMaxY_cbbfe8; // 0xcbbfe8
 // the even-aligned bounds of the water area around the camera
 // 0x7241e0
 void SetWaterBounds_7241e0() {
-    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float r = (float)gWaterRadius_94bd40;
     gWaterMinX_cbbff4 = (int)(float)floor((float)((c->x - r) * 0.5)) * 2;
-    c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     gWaterMaxX_cbbff0 = (int)(float)ceil((float)((c->x + r) * 0.5)) * 2;
-    c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     r = (float)gWaterRadius_94bd40;
     gWaterMinY_cbbfec = (int)(float)floor((float)((c->y - r) * 0.5)) * 2;
-    c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     gWaterMaxY_cbbfe8 = (int)(float)ceil((float)((c->y + r) * 0.5)) * 2;
 }
 
@@ -1207,9 +1207,9 @@ extern float gWaterBlendTarget_cbef28[2]; // 0xcbef28
 // level) and the flow at the nearest corner of the nearest one (zeros outside +-3000)
 // 0x724300
 void Func_724300() {
-    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float cx = c->x;
-    float cy = (gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement)->y;
+    float cy = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->y;
     float bestWavy = 10000000.0f, best = 10000000.0f;
     float level = 0.0f;
     if (!(cx > -3000.0f) || !(3000.0f > cx) || !(cy > -3000.0f) || !(3000.0f > cy)) {
@@ -1990,7 +1990,7 @@ void RenderWater() {
         int bx = gEdgeBlocksX_cbdbf8[i], by = gEdgeBlocksY_cbdb68[i];
         float cx = (float)((bx + 0.5) * 500.0 - 3000.0);
         float cy = (float)((by + 0.5) * 500.0 - 3000.0);
-        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         float dx = c->x - cx, dy = c->y - cy;
         bool isNear = sqrtf(dx * dx + dy * dy) < 600.0f;
         float x0 = 0.0f, x1 = 1.0f, y0 = 0.0f, y1 = 1.0f;
@@ -2251,7 +2251,7 @@ void RenderBoatWakes_7271a0() {
         float age = (gWakeLifetime - *(float*)(e + 0x748)) / gWakeLifetime;
         float width0 = (float)((f * 4.0 + 0.5) * w0) * age + w0;
         float alpha0 = (float)(0.15 * 0.0 + f * 0.0);
-        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         CVector* ep = m ? (CVector*)(m + 12) : (CVector*)(e + 4);
         float dx0 = ep->x - c->x, dy0 = ep->y - c->y;
         float dist = sqrtf(dy0 * dy0 + dx0 * dx0 + 0.0f * 0.0f);

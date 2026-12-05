@@ -6,8 +6,6 @@
 #include "GoToPointView.h"
 #include "IkMgr.h"
 #include "tasks/TaskComplexSeekEntityXYOffset.h"
-#include "PedIntel.h"
-#include "TaskMgr.h"
 #include "TaskManager.h"
 #include "Vector2D.h"
 #include "PedIntelligence.h"
@@ -389,7 +387,7 @@ void* CTaskComplexChat::ControlSubTask(void* p) {
         return 0;
     if (field_1a && m_pSubTask->MakeAbortable(ped, 1, 0))
         return 0;
-    CTaskComplexChat* t = (CTaskComplexChat*)((CPedIntel*)((CPed*)field_10)->m_intelligence)->Func_61d280(0x4c2);
+    CTaskComplexChat* t = (CTaskComplexChat*)((CPedIntelligence*)((CPed*)field_10)->m_intelligence)->Func_61d280(0x4c2);
     if (t) {
         if (t->field_14 < field_14)
             field_1a = 1;
@@ -513,7 +511,7 @@ void* CTaskComplexWaitForPed::ControlSubTask(void* p) {
             return 0;
     }
     CVector d;
-    char* t = (char*)((CPedIntel*)field_c->m_intelligence)->Func_61d280(0x4b8);
+    char* t = (char*)((CPedIntelligence*)field_c->m_intelligence)->Func_61d280(0x4b8);
     if (t) {
         CVector off = *(CVector*)(t + 0x14);
         CVector target;
@@ -671,7 +669,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
                     void* m = CTask::operator new(0x38);
                     CTaskComplexWanderStandard* w = m ? ::new (m) CTaskComplexWanderStandard(4, dir, 1) : 0;
                     w->Func_694980(gTimeMs + g_8bae54_6b0);
-                    ((CTaskMgr*)((char*)ped->m_intelligence + 4))->SetTask(w, 4, 0);
+                    ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(w, 4, 0);
                 }
                 q[0x59] = 6;
             }
@@ -841,7 +839,7 @@ void* CTaskComplexPartnerChat::GetPartnerSequence() {
     int t0 = (int)(f * 3000.0 + 3500.0);
     int t1 = (int)(g * 3000.0 + 3500.0);
     if (!field_58)
-        field_74 = ((CTaskComplexPartnerChat*)((CPedIntel*)field_38->m_intelligence)->Func_61d280(0x4b4))->field_74;
+        field_74 = ((CTaskComplexPartnerChat*)((CPedIntelligence*)field_38->m_intelligence)->Func_61d280(0x4b4))->field_74;
     if (field_74) {
         int k = field_5b;
         int l0 = (unsigned short)gConversationLines[(3 - k) * 2];
@@ -878,11 +876,6 @@ CTaskComplexPartnerShove::CTaskComplexPartnerShove(const char* name, CPed* partn
 
 // 0x6b0f90 target: ??_GCTaskComplexBeInCouple@@UAEPAXI@Z
 
-struct CWanderCtor_6b1 {
-    CWanderCtor_6b1(int moveState, char dir, char b, float r); // 0x699480 CTaskComplexWander (kept: CTaskComplexWander is abstract; the original inlines CTaskComplexWanderStandard's ctor around it)
-};
-extern char gVtbl_CTaskComplexWanderStandard_6b1[]; // 0x8a3ab4
-extern float g_8bae28;                              // 0x8bae28
 // no partner: the IK chains stopped; else a standard wander (CTaskComplexWanderStandard's ctor
 // inlined) when +0x14, or a walk alongside the partner
 // 0x6b10c0
@@ -895,18 +888,8 @@ void* CTaskComplexBeInCouple::CreateNextSubTask(void* p) {
     }
     if (field_14) {
         v->Func_6afcb0(ped);
-        void* m = CTask::operator new(0x38);
-        if (!m)
-            return 0;
-        float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        ::new (m) CWanderCtor_6b1(4, (unsigned char)(int)(r * 8.0), 1, g_8bae28);
-        char* w = (char*)m;
-        *(char**)w = gVtbl_CTaskComplexWanderStandard_6b1;
-        *(int*)(w + 0x28) = 0;
-        *(int*)(w + 0x2c) = 0;
-        *(short*)(w + 0x30) = 0;
-        *(int*)(w + 0x34) = 0;
-        return w;
+        return new CTaskComplexWanderStandard(
+            4, (unsigned char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 8.0), 1);
     }
     v->Func_6afcb0(ped);
     return new CTaskComplexWalkAlongsidePed((CPed*)field_10, field_18);
@@ -925,7 +908,7 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
         v->Func_6afcb0(ped);
         return 0;
     }
-    char* t = (char*)((CPedIntel*)partner->m_intelligence)->Func_61d280(0x4bf);
+    char* t = (char*)((CPedIntelligence*)partner->m_intelligence)->Func_61d280(0x4bf);
     if (v->field_14) {
         if (!t || t[0x14])
             goto stop;
@@ -940,7 +923,7 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
         CTask* theirs = ((CTaskManager*)((char*)((CPed*)v->field_10)->m_intelligence + 4))->FindTaskByType(0x4bf);
         int side = v->Func_6afd10(ped);
         if (!v->field_14) {
-            char* w = (char*)((CPedIntel*)ped->m_intelligence)->Func_61d280(0x4b8);
+            char* w = (char*)((CPedIntelligence*)ped->m_intelligence)->Func_61d280(0x4b8);
             if (w) {
                 *(float*)(w + 0x14) = side == 2 ? -1.05f : 1.05f;
                 *(float*)(w + 0x18) = 0.0f;
@@ -957,7 +940,7 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
             goto stop;
         if (d2 > 4.0f && v->field_14) {
             v->Func_6afcb0(ped);
-            if (!((CPedIntel*)ped->m_intelligence)->Func_61d280(0x4bd)) {
+            if (!((CPedIntelligence*)ped->m_intelligence)->Func_61d280(0x4bd)) {
                 void* m = CTask::operator new(0x2c);
                 return m ? ::new (m) CTaskComplexWaitForPed(v->field_10, 0.75f, 20000, 0) : 0;
             }

@@ -1,5 +1,6 @@
 #include "ScriptParam.h"
 #include "Unk_unit_468550.h"
+#include "Matrix.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
 #include "UpsideDownCarCheck.h"
@@ -114,28 +115,28 @@ char CUpsideDownCarCheck::HasBeenUpsideDown(int handle) {
 }
 
 // 0x468af0
-char CStuckCarCheck_46a::IsStuck(int handle) {
+char CStuckCarCheck::HasCarBeenStuckForAWhile(int handle) {
     for (unsigned short i = 0; i < 16; ++i)
-        if (*(int*)(b + i * 0x24) == handle)
-            return b[i * 0x24 + 0x1c] != 0;
+        if (m_aStuckCars[i].m_CarHandle == handle)
+            return m_aStuckCars[i].m_CarStuck != 0;
     return 0;
 }
 
 // 0x468b30
-void CStuckCarCheck_46a::ClearStuckFlag(int handle) {
-    char* entry = b;
+void CStuckCarCheck::ClearStuckFlagForCar(int handle) {
+    tStuckCar* entry = m_aStuckCars;
     int i = 16;
     do {
-        if (*(int*)entry == handle)
-            entry[0x1c] = 0;
-        entry += 0x24;
+        if (entry->m_CarHandle == handle)
+            entry->m_CarStuck = 0;
+        entry++;
     } while (--i);
 }
 
 // 0x468b60
-char CStuckCarCheck_46a::HasCar(int handle) {
+char CStuckCarCheck::IsCarInStuckCarArray(int handle) {
     for (unsigned short i = 0; i < 16; ++i)
-        if (*(int*)(b + i * 0x24) == handle)
+        if (m_aStuckCars[i].m_CarHandle == handle)
             return 1;
     return 0;
 }
@@ -733,15 +734,11 @@ static char* GetVehicle_46a(int h) {
         return 0;
     return gVehiclePool->objects + i * 0xa18;
 }
-struct CVec_46a {
-    float x, y, z;
-};
-typedef char CVec_46a_size_check[sizeof(CVec_46a) == 12 || sizeof(void*) != 4 ? 1 : -1];
-static CVec_46a* EntityPos_46a(char* e) {
-    return *(char**)(e + 0x14) ? (CVec_46a*)(*(char**)(e + 0x14) + 0x30) : (CVec_46a*)(e + 4);
+static CVector* EntityPos_46a(char* e) {
+    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
 }
-bool HasCollisionLoaded(CVec_46a* pos, int area); // 0x41baa0
-bool HasIplLoaded(CVec_46a* pos, int area);       // 0x4056f0
+bool HasCollisionLoaded(CVector* pos, int area); // 0x41baa0
+bool HasIplLoaded(CVector* pos, int area);       // 0x4056f0
 template <class P>
 static char* PoolAt_46a3(P* p, int h, int size) {
     int i = h >> 8;
@@ -853,81 +850,81 @@ void CUpsideDownCarCheck::UpdateTimers() {
 
 extern CUpsideDownCarCheck gScrB; // 0xac029c
 struct CEntity_46a7 {
-    CVec_46a* GetPosition(); // 0x404b30 (the CVec_46a return: CVector would not take the by-value argument below)
+    CVector* GetPosition(); // 0x404b30
 };
 struct CPathFind_46a7 {
-    CVec_46a* NodeCoorsForCar(CVec_46a* out, int a, int b, float* heading, bool* found);                     // 0x4542d0
-    int* FindNodeClosest(int* out, CVec_46a pos, int type, float maxDist, int, int, int nth, int, int, int); // 0x4533f0
-    CVec_46a* NodeCoors(CVec_46a* out, int node, bool* ok);                                                  // 0x454110
+    CVector* NodeCoorsForCar(CVector* out, int a, int b, float* heading, bool* found);                      // 0x4542d0
+    int* FindNodeClosest(int* out, CVector pos, int type, float maxDist, int, int, int nth, int, int, int); // 0x4533f0
+    CVector* NodeCoors(CVector* out, int node, bool* ok);                                                   // 0x454110
     float NodeHeading(int node);                                                                             // 0x453e30
 };
 // stuck car check, 16 slots (0x24): vehicle handle, last position / time, radius, interval, stuck,
 // warp flags (when stuck / upside down / in water) and path-node attempts; stuck cars off screen are
 // warped to a road node
 // 0x46a790
-void CStuckCarCheck_46a::Process() {
+void CStuckCarCheck::Process() {
     unsigned now = gTimeMs;
     for (unsigned short k = 0; k < 0x10; k++) {
-        char* e = b + k * 0x24;
-        int h = *(int*)e;
+        tStuckCar* e = &m_aStuckCars[k];
+        int h = e->m_CarHandle;
         if (h < 0)
             continue;
         CVehicle* v = (CVehicle*)(GetVehicle_46a(h));
         if (v) {
-            CVec_46a* last = (CVec_46a*)(e + 4);
+            CVector* last = &e->m_LastPos;
             if (!v->m_driver) {
-                *last = *EntityPos_46a((char*)v);
-                *(unsigned*)(e + 0x10) = now;
+                *last = *(CVector*)EntityPos_46a((char*)v);
+                e->m_LastChecked = now;
                 continue;
             }
-            if (now > *(unsigned*)(e + 0x18) + *(unsigned*)(e + 0x10)) {
-                CVec_46a* p = EntityPos_46a((char*)v);
+            if (now > e->m_CheckTime + e->m_LastChecked) {
+                CVector* p = (CVector*)EntityPos_46a((char*)v);
                 float dx = p->x - last->x, dy = p->y - last->y, dz = p->z - last->z;
                 float d = (float)sqrt(dz * dz + dx * dx + dy * dy);
-                e[0x1c] = *(float*)(e + 0x14) <= d ? 0 : 1;
+                e->m_CarStuck = e->m_StuckRadius <= d ? 0 : 1;
                 *last = *p;
-                *(unsigned*)(e + 0x10) = now;
+                e->m_LastChecked = now;
             }
-            if (!e[0x1d])
+            if (!e->m_WarpCar)
                 continue;
-            bool warp = e[0x1e] && e[0x1c];
-            if (e[0x1f] && gScrB.IsCarUpsideDown((char*)v))
+            bool warp = e->m_WarpIfStuck && e->m_CarStuck;
+            if (e->m_WarpIfFlipped && gScrB.IsCarUpsideDown((char*)v))
                 warp = true;
-            if (!(e[0x20] && (v->m_physicalFlags & 0x100)) && !warp)
+            if (!(e->m_WarpIfInWater && (v->m_physicalFlags & 0x100)) && !warp)
                 continue;
             float r = *(float*)(((char*)gModelInfos[v->m_modelIndex]->m_pColModel) + 0x24);
             CVector c;
             if (gCamera.IsSphereVisible(((CEntity*)v)->GetBoundCentre(&c), r))
                 continue;
-            signed char tries = e[0x21];
-            CVec_46a pos;
+            signed char tries = e->m_NumberOfNodesToCheck;
+            CVector pos;
             if (tries < 0) {
                 float heading;
                 bool found;
-                CVec_46a t;
+                CVector t;
                 pos = *((CPathFind_46a7*)&gPaths)->NodeCoorsForCar(&t, (*(int*)&v->m_autoPilot.m_currentAddress), (*(int*)&v->m_autoPilot.m_startingRouteNode), &heading, &found);
                 if (found)
-                    WarpCar((char*)v, &pos, heading);
+                    AttemptToWarpVehicle((char*)v, &pos, heading);
                 continue;
             }
             bool done = false;
             for (unsigned char n = 0; n < tries && !done; n++) {
                 int node;
-                CVec_46a t;
+                CVector t;
                 bool ok;
                 node = *((CPathFind_46a7*)&gPaths)->FindNodeClosest(&node, *((CEntity_46a7*)v)->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
                 pos = *((CPathFind_46a7*)&gPaths)->NodeCoors(&t, node, &ok);
-                if (ok && WarpCar((char*)v, &pos, ((CPathFind_46a7*)&gPaths)->NodeHeading(node)))
+                if (ok && AttemptToWarpVehicle((char*)v, &pos, ((CPathFind_46a7*)&gPaths)->NodeHeading(node)))
                     done = true;
             }
         } else {
-            *(float*)(e + 4) = *(float*)(e + 8) = *(float*)(e + 0xc) = -5000.0f;
-            *(int*)e = -1;
-            *(int*)(e + 0x10) = -1;
-            *(float*)(e + 0x14) = 0.0f;
-            *(int*)(e + 0x18) = 0;
-            *(int*)(e + 0x1c) = 0;
-            *(short*)(e + 0x20) = 0;
+            e->m_LastPos.x = e->m_LastPos.y = e->m_LastPos.z = -5000.0f;
+            e->m_CarHandle = -1;
+            e->m_LastChecked = -1;
+            e->m_StuckRadius = 0.0f;
+            *(int*)&e->m_CheckTime = 0;
+            *(int*)&e->m_CarStuck = 0;
+            *(short*)&e->m_WarpIfInWater = 0;
         }
     }
 }
@@ -1005,84 +1002,55 @@ CStatic_468670::~CStatic_468670() {}
 // 0x4686a0
 CStatic_468690::~CStatic_468690() {}
 
-struct CStuckCarEntry_468 {
-    int handle;      // +0x0
-    float previousX; // +0x4
-    float previousY; // +0x8
-    float previousZ; // +0xc
-    int field_10;    // +0x10
-    float field_14;  // +0x14
-    int field_18;    // +0x18
-    int field_1c;    // +0x1c
-    short field_20;  // +0x20
-
-    void Reset() {
-        handle = field_10 = -1;
-        previousX = previousY = previousZ = -5000.0f;
-        field_14 = 0.0f;
-        field_18 = field_1c = field_20 = 0;
-    }
-};
-typedef char CStuckCarEntry_468_size_check[sizeof(CStuckCarEntry_468) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
-
-class CStuckCarEntries_468 {
-public:
-    CStuckCarEntry_468* ResetEntry(unsigned short index);
-    void ResetAll();
-    void ResetByHandle(int handle);
-
-    CStuckCarEntry_468 entries[16];
-};
-
 extern float g_8a369c; // 0x8a369c (-5000.0f)
 
 // 0x4688a0
-CStuckCarEntry_468* CStuckCarEntries_468::ResetEntry(unsigned short index) {
-    CStuckCarEntry_468* e = &entries[index];
-    e->previousX = e->previousY = e->previousZ = g_8a369c;
-    e->field_14 = 0.0f;
-    e->handle = -1;
-    e->field_10 = -1;
-    e->field_18 = 0;
-    e->field_1c = 0;
-    e->field_20 = 0;
+tStuckCar* CStuckCarCheck::ResetArrayElement(unsigned short index) {
+    tStuckCar* e = &m_aStuckCars[index];
+    e->m_LastPos.x = e->m_LastPos.y = e->m_LastPos.z = g_8a369c;
+    e->m_StuckRadius = 0.0f;
+    e->m_CarHandle = -1;
+    e->m_LastChecked = -1;
+    e->m_CheckTime = 0;
+    *(int*)&e->m_CarStuck = 0;
+    *(short*)&e->m_WarpIfInWater = 0;
     return e;
 }
 
 // 0x468900
-void CStuckCarEntries_468::ResetAll() {
+void CStuckCarCheck::Init() {
     float c = g_8a369c;
-    CVec_46a p = {c, c, c};
+    CVector p = {c, c, c};
     for (int i = 0; i < 16; ++i) {
-        CStuckCarEntry_468* e = &entries[i];
-        e->previousX = p.x;
-        e->field_14 = 0.0f;
-        e->previousY = p.y;
-        e->previousZ = p.z;
-        e->handle = -1;
-        e->field_10 = -1;
-        e->field_18 = 0;
-        e->field_1c = 0;
-        e->field_20 = 0;
+        tStuckCar* e = &m_aStuckCars[i];
+        e->m_LastPos.x = p.x;
+        e->m_StuckRadius = 0.0f;
+        e->m_LastPos.y = p.y;
+        e->m_LastPos.z = p.z;
+        e->m_CarHandle = -1;
+        e->m_LastChecked = -1;
+        e->m_CheckTime = 0;
+        *(int*)&e->m_CarStuck = 0;
+        *(short*)&e->m_WarpIfInWater = 0;
     }
 }
 
 // 0x468a80
-void CStuckCarEntries_468::ResetByHandle(int handle) {
+void CStuckCarCheck::RemoveCarFromCheck(int handle) {
     int n = 16;
-    CStuckCarEntry_468* e = entries;
+    tStuckCar* e = m_aStuckCars;
     do {
-        if (e->handle == handle) {
-            e->handle = -1;
-            CVec_46a p = {g_8a369c, g_8a369c, g_8a369c};
-            e->previousX = p.x;
-            e->previousY = p.y;
-            e->previousZ = p.z;
-            e->field_10 = -1;
-            e->field_14 = 0.0f;
-            e->field_18 = 0;
-            e->field_1c = 0;
-            e->field_20 = 0;
+        if (e->m_CarHandle == handle) {
+            e->m_CarHandle = -1;
+            CVector p = {g_8a369c, g_8a369c, g_8a369c};
+            e->m_LastPos.x = p.x;
+            e->m_LastPos.y = p.y;
+            e->m_LastPos.z = p.z;
+            e->m_LastChecked = -1;
+            e->m_StuckRadius = 0.0f;
+            e->m_CheckTime = 0;
+            *(int*)&e->m_CarStuck = 0;
+            *(short*)&e->m_WarpIfInWater = 0;
         }
         e++;
     } while (--n);
@@ -1092,26 +1060,25 @@ extern float g_8a24b8;                                                          
 extern char g_bfcdb8;                                                                                                   // 0xbfcdb8
 extern char g_bfce94[];                                                                                                 // 0xbfce94
 extern char g_bfcedc[];                                                                                                 // 0xbfcedc
-void Func_5825a0(CVec_46a* minPos, CVec_46a* maxPos, short* outCount, int maxEntities, int a5, int a6, int a7, int a8); // 0x5825a0
+void Func_5825a0(CVector* minPos, CVector* maxPos, short* outCount, int maxEntities, int a5, int a6, int a7, int a8); // 0x5825a0
 void Func_4367a0(char* veh, float x, float y, float z, int a5, int a6);                                                 // 0x4367a0
 
 // 0x468960
-bool CStuckCarCheck_46a::WarpCar(char* v, CVec_46a* pos, float heading) {
-    // CVec_46a is this unit's copy of CVector (StuckCarCheck.h declares WarpCar with it)
+bool CStuckCarCheck::AttemptToWarpVehicle(char* v, CVector* pos, float heading) {
     if (!gCamera.IsSphereVisibleM((CVector*)pos, g_8a24b8, g_bfce94)) {
         if (g_bfcdb8 != 0 && gCamera.IsSphereVisibleM((CVector*)pos, g_8a24b8, g_bfcedc))
             return false;
-        CVec_46a maxPos;
+        CVector maxPos;
         maxPos.x = pos->x + g_8a1de8;
         maxPos.y = pos->y + g_8a1de8;
         maxPos.z = pos->z + g_8a1de8;
-        CVec_46a minPos = {pos->x - g_8a1de8, pos->y - g_8a1de8, pos->z - g_8a1de8};
+        CVector minPos = {pos->x - g_8a1de8, pos->y - g_8a1de8, pos->z - g_8a1de8};
         short count;
         Func_5825a0(&minPos, &maxPos, &count, 2, 0, 1, 1, 1);
         if (count == 0) {
             Func_4367a0(v, pos->x, pos->y, pos->z, 1, 1);
             float angle = (float)(heading * g_8a1fa8 / g_8a2b68);
-            CMatrix_468960* mat = *(CMatrix_468960**)(v + 0x14);
+            CMatrix* mat = *(CMatrix**)(v + 0x14);
             if (mat)
                 mat->SetRotateZOnly(angle);
             else
@@ -1185,27 +1152,27 @@ bool __stdcall IsCarUpsideDownByHandle_46a650(int handle) {
 }
 
 // 0x46aad0
-void CStuckCarCheck_46aad0::AddCarToCheck(int handle, float minDist, unsigned int time, char a5, char a6, char a7, char a8, signed char a9) {
+void CStuckCarCheck::AddCarToCheck(int handle, float minDist, unsigned int time, char a5, char a6, char a7, char a8, signed char a9) {
     char* v = GetVehicle_46a(handle);
     if (!v)
         return;
     unsigned short i;
     for (i = 0; i < 16; i++)
-        if (*(int*)(b + i * 0x24) < 0)
+        if (m_aStuckCars[i].m_CarHandle < 0)
             break;
     if (i < 16) {
-        char* entry = b + i * 0x24;
-        *(int*)entry = handle;
-        CVec_46a* pos = EntityPos_46a(v);
-        *(CVec_46a*)(entry + 4) = *pos;
-        *(unsigned int*)(entry + 0x10) = gTimeMs;
-        *(float*)(entry + 0x14) = minDist;
-        *(unsigned int*)(entry + 0x18) = time;
-        entry[0x1c] = 0;
-        entry[0x1d] = a5;
-        entry[0x1e] = a6;
-        entry[0x1f] = a7;
-        entry[0x20] = a8;
-        entry[0x21] = a9;
+        tStuckCar* entry = &m_aStuckCars[i];
+        entry->m_CarHandle = handle;
+        CVector* pos = EntityPos_46a(v);
+        *(CVector*)&entry->m_LastPos = *pos;
+        entry->m_LastChecked = gTimeMs;
+        entry->m_StuckRadius = minDist;
+        entry->m_CheckTime = time;
+        entry->m_CarStuck = 0;
+        entry->m_WarpCar = a5;
+        entry->m_WarpIfStuck = a6;
+        entry->m_WarpIfFlipped = a7;
+        entry->m_WarpIfInWater = a8;
+        entry->m_NumberOfNodesToCheck = a9;
     }
 }

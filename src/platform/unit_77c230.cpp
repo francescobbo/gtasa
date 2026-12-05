@@ -19,20 +19,11 @@
 #include "Pad.h"
 #include "AEAudioGameState.h"
 #include "Vector2D.h"
+#include "PsGlobal.h"
+
+extern IMediaControl* gPtr_d1dc38; // 0xd1dc38 (DataGlobalsC.h; that header clashes with this unit's own globals)
 
 // ---- Placeholder types (layouts only as far as WinMain proves them) ----
-
-// *0xca3dc0 (pointer global): window/app state.
-struct CStruct_ca3dc0 {
-    HWND hWnd;           // +0x0  from CreateMainWindow (creates the window?)
-    HINSTANCE hInstance; // +0x4
-    int field_8;         // +0x8
-    int field_c[3];
-    void* field_18;                 // +0x18 IDirectInput8A* (DirectInput8Create out-param)
-    int field_1c;                   // +0x1c
-    IDirectInputDevice8A* field_20; // +0x20 pad 0 device (0x77c950, 0x77cd20)
-    IDirectInputDevice8A* field_24; // +0x24 pad 1 device
-};
 
 // Returned by value from CClass_c33930::Func_54fd90 (0x14 bytes; callee writes bytes 0-6 and floats 8-10).
 struct CStruct_54fd90 {
@@ -167,10 +158,6 @@ extern CClass_bfd4e0 gControls;
 extern CClass_c33930 gMouseInvert;
 extern CClass_c33938 gMenu;
 extern CAudioEngine gAudio;
-extern CStruct_ca3dc0* gApp; // 0xca3dc0
-// 0xd1dc38: slots Run/Pause/Stop/GetState (+0x1c..+0x28) with "Failed to run/pause the MPEG"
-// and State_Running checks in the window proc, so a DirectShow IMediaControl (movies).
-extern IMediaControl* gp_d1dc38;
 extern int gScreenH;      // 0xca3db4 (height?)
 extern int gField_ca3db8; // 0xca3db8 (fild)
 extern int g_ca3dbc;      // 0xca3dbc quit flag
@@ -296,28 +283,28 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             }
             switch (gField_d19020) {
                 case 0:
-                    if (!LOWORD(wParam) && gApp->field_8)
+                    if (!LOWORD(wParam) && gp_ca3dc0->field_8)
                         gField_d1dc2c = 1;
                     break;
                 case 2:
                 case 4: {
                     OAFilterState& state = lParam; // the original reuses the parameter
-                    gp_d1dc38->GetState(10, &state);
+                    gPtr_d1dc38->GetState(10, &state);
                     if (!LOWORD(wParam)) {
-                        if (state == State_Running && gp_d1dc38) {
-                            if (gp_d1dc38->Pause() != S_OK)
+                        if (state == State_Running && gPtr_d1dc38) {
+                            if (gPtr_d1dc38->Pause() != S_OK)
                                 OutputDebugStringA("Failed to pause the MPEG");
                             else
                                 Func_77a010(1);
                         }
                     } else {
                         Func_77a820();
-                        if (state != State_Running && gp_d1dc38) {
-                            if (gp_d1dc38->Run() != S_OK) {
+                        if (state != State_Running && gPtr_d1dc38) {
+                            if (gPtr_d1dc38->Run() != S_OK) {
                                 OutputDebugStringA("Failed to run the MPEG");
                             } else {
                                 Func_77a010(2);
-                                SetFocus(gApp->hWnd);
+                                SetFocus(gp_ca3dc0->hWnd);
                             }
                         }
                     }
@@ -412,9 +399,9 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
 HRESULT Func_77c950(int pad) {
     IDirectInputDevice8A** dev = NULL;
     if (pad == 0)
-        dev = &gApp->field_20;
+        dev = &gp_ca3dc0->field_20;
     else if (pad == 1)
-        dev = &gApp->field_24;
+        dev = &gp_ca3dc0->field_24;
     XINPUT_STATE xs;
     DIJOYSTATE2 js;
     bool isXInput = XInputGetState(pad, &xs) == ERROR_SUCCESS;
@@ -514,22 +501,22 @@ void Func_77cd20() {
     gPads_d1dc90[1].field_6 = 0;
     InitPads();
     DIPROPDWORD prop;
-    if (gApp->field_20) {
+    if (gp_ca3dc0->field_20) {
         gPads_d1dc90[0].field_4 = 1;
         DIDEVCAPS caps;
         caps.dwSize = sizeof(caps);
-        gApp->field_20->GetCapabilities(&caps);
+        gp_ca3dc0->field_20->GetCapabilities(&caps);
         prop.diph.dwSize = sizeof(DIPROPDWORD);
         prop.diph.dwHeaderSize = sizeof(DIPROPHEADER);
         prop.diph.dwObj = 0;
         prop.diph.dwHow = DIPH_DEVICE;
-        gApp->field_20->GetProperty(DIPROP_VIDPID, &prop.diph);
+        gp_ca3dc0->field_20->GetProperty(DIPROP_VIDPID, &prop.diph);
         gPads_d1dc90[0].vendorId = LOWORD(prop.dwData);
         gPads_d1dc90[0].productId = HIWORD(prop.dwData);
         gControls.Func_53ff90(0x20);
     }
-    if (gApp->field_24) {
-        gApp->field_24->GetProperty(DIPROP_VIDPID, &prop.diph); // sic: header only set up if pad 0 exists
+    if (gp_ca3dc0->field_24) {
+        gp_ca3dc0->field_24->GetProperty(DIPROP_VIDPID, &prop.diph); // sic: header only set up if pad 0 exists
         gPads_d1dc90[1].vendorId = LOWORD(prop.dwData);
         gPads_d1dc90[1].productId = HIWORD(prop.dwData);
         gPads_d1dc90[1].field_4 = 1;
@@ -570,32 +557,32 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     for (int i = 1; i < argc; i++)
         Func_637a10(0x25, (intptr_t)argv[i]);
 
-    gApp->hWnd = CreateMainWindow(hInstance);
-    if (!gApp->hWnd)
+    gp_ca3dc0->hWnd = CreateMainWindow(hInstance);
+    if (!gp_ca3dc0->hWnd)
         return 0;
-    gApp->hInstance = hInstance;
+    gp_ca3dc0->hInstance = hInstance;
     gControls.Func_53eb60();
     gControls.Func_53ed00();
-    if (gApp->field_18 || SUCCEEDED(DirectInput8Create(GetModuleHandleA(NULL), DIRECTINPUT_VERSION, IID_IDirectInput8A, &gApp->field_18, NULL))) {
+    if (gp_ca3dc0->field_18 || SUCCEEDED(DirectInput8Create(GetModuleHandleA(NULL), DIRECTINPUT_VERSION, IID_IDirectInput8A, (void**)&gp_ca3dc0->field_18, NULL))) {
         CreateMouseDevice(false);
         Func_77cd20();
     }
     {
         gControls.Func_53d9f0(gMouseInvert.Func_54fd90(), gField_c33a04 == 0);
     }
-    if (!Func_637a10(0x15, (intptr_t)gApp->hWnd)) {
-        DestroyWindow(gApp->hWnd);
+    if (!Func_637a10(0x15, (intptr_t)gp_ca3dc0->hWnd)) {
+        DestroyWindow(gp_ca3dc0->hWnd);
         Func_637a10(0x19, 0);
         return 0;
     }
     if (gField_d1dc78) {
-        if (gApp->field_8) {
-            SetWindowLongA(gApp->hWnd, GWL_STYLE, WS_POPUP);
-            SetWindowPos(gApp->hWnd, NULL, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
+        if (gp_ca3dc0->field_8) {
+            SetWindowLongA(gp_ca3dc0->hWnd, GWL_STYLE, WS_POPUP);
+            SetWindowPos(gp_ca3dc0->hWnd, NULL, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
         }
     } else {
-        SetWindowLongA(gApp->hWnd, GWL_STYLE, WS_POPUP);
-        SetWindowPos(gApp->hWnd, NULL, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
+        SetWindowLongA(gp_ca3dc0->hWnd, GWL_STYLE, WS_POPUP);
+        SetWindowPos(gp_ca3dc0->hWnd, NULL, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
     }
     for (int i = 1; i < argc; i++)
         Func_637a10(1, (intptr_t)argv[i]);
@@ -613,8 +600,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     SystemParametersInfoA(SPI_GETSTICKYKEYS, sizeof(STICKYKEYS), &sk[0], SPIF_SENDCHANGE);
     sk[1].dwFlags = SKF_TWOKEYSOFF;
     SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &sk[1], SPIF_SENDCHANGE);
-    ShowWindow(gApp->hWnd, nCmdShow);
-    UpdateWindow(gApp->hWnd);
+    ShowWindow(gp_ca3dc0->hWnd, nCmdShow);
+    UpdateWindow(gp_ca3dc0->hWnd);
 
     SetUserFilesWorkDir();
     FILE* f = FileOpen("gta_sa.set", "rb");
@@ -671,8 +658,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                         gField_d19020 = 2;
                         break;
                     case 3:
-                        if (gp_d1dc38)
-                            gp_d1dc38->Stop();
+                        if (gPtr_d1dc38)
+                            gPtr_d1dc38->Stop();
                         ReleaseMovieObjects();
                         if (gField_c339b4 == 12 || gField_c339b4 == 7)
                             Func_77b5d0(nCmdShow, "movies\\GTAtitlesGER.mpg");
@@ -687,8 +674,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                             gField_d19020++;
                         break;
                     case 5:
-                        if (gp_d1dc38)
-                            gp_d1dc38->Stop();
+                        if (gPtr_d1dc38)
+                            gPtr_d1dc38->Stop();
                         ReleaseMovieObjects();
                         InitLoadingScreen(1);
                         Func_59d160(-1);
@@ -710,7 +697,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                         Func_59d2b0(-1);
                         break;
                     case 7:
-                        GetWindowPlacement(gApp->hWnd, &wp);
+                        GetWindowPlacement(gp_ca3dc0->hWnd, &wp);
                         if (wp.showCmd != SW_SHOWMINIMIZED)
                             Func_637a10(0x1b, 0);
                         if (g_c33994 && !gField_c33998)
@@ -771,7 +758,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     gAudio.Shutdown();
     FreeVideoModeNames();
     Func_637a10(0x16, 0);
-    DestroyWindow(gApp->hWnd);
+    DestroyWindow(gp_ca3dc0->hWnd);
     Func_637a10(0x19, 0);
     free(argv);
     ShowCursor(TRUE);

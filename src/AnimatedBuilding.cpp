@@ -6,6 +6,12 @@
 #include <string.h>
 #include <math.h>
 #include "ColDef.h"
+#include "ColModel.h"
+#include "ColData.h"
+#include "ColLine.h"
+#include "ColBox.h"
+#include "ColSphere.h"
+#include "ColTriangle.h"
 #include "Pool.h"
 #include "BaseModelInfo.h"
 #include "FileObjectInstance.h"
@@ -25,64 +31,56 @@ void CAnimatedBuilding::ProcessCollision() { m_flags |= 0x20; }
 // Collision models in COL2 / COL3 / COL4 form: a header (bounds, counts, flags, file offsets of the
 // arrays), then the arrays, copied into one block after a 0x30-byte CColData whose pointers are
 // rebased. The model owns the block (+0x29 bit 1); bit 0 of +0x29 comes from the file flags.
-struct CColData_548 {
-    unsigned CountShadowVertices(); // 0x5475b0
-    short numSpheres, numBoxes, numFaces;
-    unsigned char numLines, flags;
-    char* arrays[5];       // +0x8 spheres, boxes, lines, vertices, faces
-    void* planes;          // +0x1c
-    int numShadowFaces;    // +0x20
-    int numShadowVertices; // +0x24
-    char* shadowVertices;  // +0x28
-    char* shadowFaces;     // +0x2c
-};
 void* RwMalloc(size_t size, int hint); // 0x778660
 static char* RebaseCol_548(char* data, int off, int base) { return off ? data + off + base : 0; }
-static void LoadColVer234_548(const char* buf, int size, char* col, int hdr, int ver) {
+static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr, int ver) {
     const int* h = (const int*)buf;
     for (int i = 0; i < 10; i++)
         ((int*)col)[i] = h[i];
     unsigned flags = (unsigned)h[12];
-    col[0x29] ^= ((flags >> 1) ^ col[0x29]) & 1;
+    col->m_flags ^= ((flags >> 1) ^ col->m_flags) & 1;
     if (size - hdr == 0)
         return;
     char* data = (char*)RwMalloc(size + 0x30 - hdr, 0);
-    *(char**)(col + 0x2c) = data;
+    col->m_pColData = (CColData*)data;
     memcpy(data + 0x30, buf + hdr, size - hdr);
-    CColData_548* d = (CColData_548*)data;
-    d->numSpheres = *(const short*)(buf + 0x28);
-    d->numBoxes = *(const short*)(buf + 0x2a);
-    d->numLines = *(const unsigned char*)(buf + 0x2e);
-    d->numFaces = *(const short*)(buf + 0x2c);
-    d->flags &= 0xfe;
+    CColData* d = (CColData*)data;
+    d->m_nNumSpheres = *(const short*)(buf + 0x28);
+    d->m_nNumBoxes = *(const short*)(buf + 0x2a);
+    d->field_6 = *(const unsigned char*)(buf + 0x2e);
+    d->m_nNumTriangles = *(const short*)(buf + 0x2c);
+    d->field_7 &= 0xfe;
     if (ver == 2)
-        d->flags &= 0xfb;
-    d->flags ^= ((flags >> 2) ^ d->flags) & 2;
+        d->field_7 &= 0xfb;
+    d->field_7 ^= ((flags >> 2) ^ d->field_7) & 2;
     int base = 0x30 - hdr - 0x1c;
     if (ver >= 3)
-        d->numShadowFaces = h[19];
-    for (int i = 0; i < 5; i++)
-        d->arrays[i] = RebaseCol_548(data, h[13 + i], base);
+        d->m_nNumShadowTriangles = h[19];
+    d->m_pSpheres = (CColSphere*)RebaseCol_548(data, h[13], base);
+    d->m_pBoxes = (CColBox*)RebaseCol_548(data, h[14], base);
+    d->m_pLines = (CColLine*)RebaseCol_548(data, h[15], base);
+    d->m_pVertices = RebaseCol_548(data, h[16], base);
+    d->m_pTriangles = (CColTriangle*)RebaseCol_548(data, h[17], base);
     if (ver == 2) {
-        d->planes = 0;
-        d->flags &= 0xfb;
-        d->shadowVertices = 0;
-        d->shadowFaces = 0;
-        d->numShadowVertices = 0;
+        d->m_pTrianglePlanes = 0;
+        d->field_7 &= 0xfb;
+        d->m_pShadowVertices = 0;
+        d->m_pShadowTriangles = 0;
+        d->m_nNumShadowVertices = 0;
     } else {
-        d->shadowVertices = RebaseCol_548(data, h[20], base);
-        d->shadowFaces = RebaseCol_548(data, h[21], base);
+        d->m_pShadowVertices = RebaseCol_548(data, h[20], base);
+        d->m_pShadowTriangles = RebaseCol_548(data, h[21], base);
         if (h[21] && h[20] && h[19] > 0)
-            d->flags |= 4;
+            d->field_7 |= 4;
         else
-            d->flags &= 0xfb;
-        if (!(d->flags & 4))
-            d->numShadowVertices = 0;
+            d->field_7 &= 0xfb;
+        if (!(d->field_7 & 4))
+            d->m_nNumShadowVertices = 0;
         else
-            d->numShadowVertices = d->CountShadowVertices();
-        d->planes = 0;
+            d->m_nNumShadowVertices = d->CountShadowVertices();
+        d->m_pTrianglePlanes = 0;
     }
-    col[0x29] |= 2;
+    col->m_flags |= 2;
 }
 // CAnimatedBuilding scalar deleting destructor (implicit dtor: ~CEntity, then CBuilding's
 // operator delete out of line)
@@ -103,17 +101,17 @@ short GetColSlotMaxId_547a80(int i) {
 }
 
 // 0x547ab0
-void LoadCollisionModelVer4(const char* buf, int size, char* col, const char*) {
+void LoadCollisionModelVer4(const char* buf, int size, CColModel* col, const char*) {
     LoadColVer234_548(buf, size, col, 0x5c, 4);
 }
 
 // 0x547ca0
-void LoadCollisionModelVer3(const char* buf, int size, char* col, const char*) {
+void LoadCollisionModelVer3(const char* buf, int size, CColModel* col, const char*) {
     LoadColVer234_548(buf, size, col, 0x58, 3);
 }
 
 // 0x547e90
-void LoadCollisionModelVer2(const char* buf, int size, char* col, const char*) {
+void LoadCollisionModelVer2(const char* buf, int size, CColModel* col, const char*) {
     LoadColVer234_548(buf, size, col, 0x4c, 2);
 }
 

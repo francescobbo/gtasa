@@ -1,4 +1,5 @@
 #include "Vehicle.h"
+#include "AnimBlendAssoc.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "Fire.h"
@@ -6,9 +7,7 @@
 #include "DraftArg.h"
 #include "PlayerData.h"
 #include "Membership.h"
-#include "IntelView.h"
-#include "TaskMgr.h"
-#include "Intel.h"
+#include "TaskManager.h"
 #include "Camera.h"
 #include "Weapon.h"
 #include "PedGroup.h"
@@ -41,22 +40,10 @@ int GetAnimBlockIndex(const char* name);                                        
 int AddPedGroup();                                                                            // 0x6173e0
 float GetPlayerMaxHealth_62a(int stat);                                                       // 0x570260 (from stat 9)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
-struct CAssoc_627 {                                                                           // CAnimBlendAssociation (see unit_4d8050.cpp)
-    void* vtbl;
-    void* link[2];
-    short numNodes, groupId;
-    void* nodes;
-    char* hier;
-    float blendAmount, blendDelta, currentTime, speed, timeStep;
-    short animId;
-    unsigned short flags;
-    void SetCurrentTime(float t);                 // 0x4d8c70
-    void SetFinishCallback(void* cb, void* data); // 0x4d8df0 (ret 8)
-};
-CAssoc_627* GetAssociation(void* clump, int id);                                                                                                           // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(void* clump, int id);                                                                                                         // 0x4e07c0
 void UpdateRunningStats_627();                                                                                                                             // 0x5732c0
-CAssoc_627* AddAnim(void* clump, int group, int id);                                                                                                       // 0x4ddc10
-CAssoc_627* BlendAnimation(void* clump, int group, int id, float delta);                                                                                   // 0x4de870
+CAnimBlendAssociation* AddAnim(void* clump, int group, int id);                                                                                                       // 0x4ddc10
+CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta);                                                                                   // 0x4de870
 extern char g_9e0c9f_627;                                                                                                                                  // 0x9e0c9f
 extern float gTimeScale;                                                                                                                                   // 0xc0fd58
 extern float g_945c58_627;                                                                                                                                 // 0x945c58 (1.0f; the pad turn anim speed is scaled by it)
@@ -64,31 +51,25 @@ void* Func_5fba50(void* assoc, void* ped);                                      
 void Func_5731f0();                                                                                                                                        // 0x5731f0 (sprint stat)
 int Func_5bc0b0();                                                                                                                                         // 0x5bc0b0
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
-struct CIntelView_627_61d350 {
-    CTask* Func_61d350(); // 0x61d350 (on the ped intelligence)
-};
 extern unsigned char gActiveCam; // 0xbfc4a1
-struct CAnimAssociationDelete_627 {
-    virtual void DeletingDestructor(unsigned flags);
-};
-static void DeleteAssociation_627(CAssoc_627* association) {
-    reinterpret_cast<CAnimAssociationDelete_627*>(association)->DeletingDestructor(1);
+static void DeleteAssociation_627(CAnimBlendAssociation* association) {
+    delete association;
 }
 
 // Player movement animation branches needed by the intro and ordinary on-foot movement.
 // 0x627780
 void CPlayerPed::Func_627780() {
     void*& clump = this->m_rwObject;
-    CAssoc_627* walk = GetAssociation(clump, 0);
-    CAssoc_627* run = GetAssociation(clump, 1);
-    CAssoc_627* sprint = GetAssociation(clump, 2);
-    CAssoc_627* a5 = GetAssociation(clump, 5);
-    CAssoc_627* idle = GetAssociation(clump, 3);
-    CAssoc_627* a6 = GetAssociation(clump, 6);
-    CAssoc_627* a7 = GetAssociation(clump, 7);
-    CAssoc_627* a89 = GetAssociation(clump, 0x89);
-    CAssoc_627* a8a = GetAssociation(clump, 0x8a);
-    CAssoc_627* a10 = GetAssociation(clump, 10);
+    CAnimBlendAssociation* walk = GetAssociation(clump, 0);
+    CAnimBlendAssociation* run = GetAssociation(clump, 1);
+    CAnimBlendAssociation* sprint = GetAssociation(clump, 2);
+    CAnimBlendAssociation* a5 = GetAssociation(clump, 5);
+    CAnimBlendAssociation* idle = GetAssociation(clump, 3);
+    CAnimBlendAssociation* a6 = GetAssociation(clump, 6);
+    CAnimBlendAssociation* a7 = GetAssociation(clump, 7);
+    CAnimBlendAssociation* a89 = GetAssociation(clump, 0x89);
+    CAnimBlendAssociation* a8a = GetAssociation(clump, 0x8a);
+    CAnimBlendAssociation* a10 = GetAssociation(clump, 10);
     CPlayerPedData* pd = this->m_playerData;
     int& moveState = this->field_534;
     if (this->field_470 & 1) {
@@ -100,7 +81,7 @@ void CPlayerPed::Func_627780() {
     if ((a6 && (a6->flags & 1)) || (a7 && (a7->flags & 1))) {
         // anim 6/7 playing
         moveState = 6;
-        if (a6 && !(a6->flags & 1) && a6->currentTime < *(float*)(a6->hier + 0x10))
+        if (a6 && !(a6->flags & 1) && a6->currentTime < a6->hier->totalTime)
             a6->flags |= 1;
         goto tail;
     }
@@ -158,7 +139,7 @@ void CPlayerPed::Func_627780() {
             run->blendAmount = 0.0f;
         }
         if (a5 && (!(a5->flags & 1) ||
-                   a5->currentTime + a5->timeStep >= *(float*)(a5->hier + 0x10))) {
+                   a5->currentTime + a5->timeStep >= a5->hier->totalTime)) {
             DeleteAssociation_627(a5);
             walk->flags |= 1;
             run->flags |= 1;
@@ -173,10 +154,10 @@ void CPlayerPed::Func_627780() {
             } else if (sprint->blendDelta >= 1.0f || sprint->blendAmount >= 0.8) {
                 if (pd->m_fMoveBlendRatio < 0.4) {
                     // sprint stops: the stop anim 6 (first half of the sprint cycle) or 7
-                    int stopId = sprint->currentTime / *(float*)(sprint->hier + 0x10) < 0.5 ? 6 : 7;
-                    CAssoc_627* stop = AddAnim(clump, 0, stopId);
+                    int stopId = sprint->currentTime / sprint->hier->totalTime < 0.5 ? 6 : 7;
+                    CAnimBlendAssociation* stop = AddAnim(clump, 0, stopId);
                     stop->blendAmount = 1.0f;
-                    stop->SetFinishCallback((void*)Func_5fba50, this);
+                    stop->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_5fba50, this); // 0x4d8df0 is the delete-callback setter (the view called it SetFinishCallback)
                     this->field_560 = 0.0f;
                     sprint->flags |= 4;
                     sprint->blendDelta = -1000.0f;
@@ -244,7 +225,7 @@ void CPlayerPed::Func_627780() {
         // no move input, no sprint: the pad turn anims (0x89 / 0x8a), then the idle / aim-less anims
         if (GetPad()->Func_551510() && GetPad()->Func_551a80(0) &&
             (unsigned short)gCamera.m_cams[gActiveCam].GetMode() == 4) {
-            CAssoc_627* turn;
+            CAnimBlendAssociation* turn;
             if ((double)GetPad()->Func_551a80(0) < 0.0) {
                 turn = a89;
                 if (!a89 || a89->blendDelta < 0.0f ||
@@ -264,11 +245,11 @@ void CPlayerPed::Func_627780() {
         if (pd->m_fTimeCanRun < 0.0f) {
             CPedIntelligence* in = this->GetIntelligence();
             if (!in->Func_61d2d0() && !in->Func_61d310() && !in->Func_61d440(1) &&
-                !((CIntelView_627_61d350*)in)->Func_61d350() && !in->GetTaskJetPack()) {
+                !in->Func_61d350() && !in->GetTaskJetPack()) {
                 CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
                 if (!Func_5831a0(*p, 0.5f, 0, true, false, false, false, false, false)) {
                     if (!a10) {
-                        CAssoc_627* a = BlendAnimation(clump, Func_5bc0b0() == 0x37 ? 0x4c : 0, 10, 4.0f);
+                        CAnimBlendAssociation* a = BlendAnimation(clump, Func_5bc0b0() == 0x37 ? 0x4c : 0, 10, 4.0f);
                         a->flags |= 1;
                     }
                     moveState = 1;
@@ -338,7 +319,7 @@ void CPlayerPed::Func_628270(int type) {
     }
     if (!((*(unsigned*)(info + 0x18) >> 3) & 1))
         m_playerData->m_nPlayerFlags &= ~8;
-    CAssoc_627* a = (CAssoc_627*)((char*)GetAssociation(m_rwObject, 0xe0));
+    CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)GetAssociation(m_rwObject, 0xe0));
     if (((char*)a))
         a->flags |= 9;
     gCamera.Func_5171e0();
@@ -347,9 +328,6 @@ void CPlayerPed::Func_628270(int type) {
 // Aim-at-ped target tracking: a line test (peds only, ignoring this ped) along the aim; a living ped hit
 // becomes the target (+0x79c, held 1 s via +0x7a0) and, for a gun that can aim, gets a gun-aimed-at event
 // (through its group when it has one). Not matched yet.
-struct CIntel_61cfb0 {
-    bool Func_61cfb0(CVector* pos); // 0x61cfb0 (ecx = the ped's intelligence)
-};
 void Func_57c3b0_627();                                                                                         // 0x57c3b0 resets the line test's ignored entity
 char* Func_7771e0_627(int weaponType, int skill);                                                               // 0x7771e0
 extern unsigned char g_activeCam_627;                                                                           // 0xbfc4a1
@@ -416,7 +394,7 @@ void CPed::UpdateAimedAtPed(bool b) {
     if (!(*(unsigned char*)(Func_7771e0_627(rec[0], this->GetCurrentWeaponSkill()) + 0x18) & 1))
         return;
     CPedIntelligence* tIntel = (CPedIntelligence*)((*(char**)&target->m_intelligence));
-    if (!((CIntel_61cfb0*)((char*)tIntel))->Func_61cfb0((CVector*)posBase))
+    if (!tIntel->Func_61cfb0((CVector*)posBase))
         return;
     CTask* task = tIntel->m_taskManager.primary[0]; // the first primary task
     if (!task)
@@ -637,11 +615,11 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     p->SetMoveState(1);
     this->field_46c &= 0xfbffffff;
     this->field_474 = (this->field_474 & 0xffffffbd) | 0x4000000;
-    ((*(CIntel**)&this->m_intelligence))->Func_61e1a0();
+    ((*(CPedIntelligence**)&this->m_intelligence))->FlushImmediately();
     RemoveAllAssociations(this->m_rwObject);
     void* t = TaskNew(0x1c);
     t = t ? ((CTaskCtor_629e*)t)->PlayerOnFoot() : 0;
-    ((CTaskMgr*)((*(char**)&this->m_intelligence) + 4))->SetTask(t, 4, 0);
+    ((CTaskManager*)((*(char**)&this->m_intelligence) + 4))->SetTask(t, 4, 0);
     CPlayerPedData* data = this->m_playerData;
     this->field_46c &= 0xffefffff;
     this->m_animGroup = 0x36;
@@ -655,7 +633,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     this->field_784 = 0;
     t = TaskNew(0x20);
     t = t ? ((CTaskCtor_629e*)t)->Func_6beee0() : 0;
-    ((CTaskMgr*)((*(char**)&this->m_intelligence) + 4))->SetTaskSecondary((CTask*)(t), 3);
+    ((CTaskManager*)((*(char**)&this->m_intelligence) + 4))->SetTaskSecondary((CTask*)(t), 3);
     data = this->m_playerData;
     if (!groupMember && !(data->m_nPlayerFlags & 0x400)) {
         int g = data->m_nPlayerGroup;
@@ -877,7 +855,7 @@ void CPlayerPed::Func_62adb0(void* p) {
         return;
     if (m_attachedTo)
         return;
-    if (((CIntelView*)m_intelligence)->GetTaskJetPack())
+    if (((CPedIntelligence*)m_intelligence)->GetTaskJetPack())
         return;
     CPlayerPedData* pd = m_playerData;
     if (!field_71c && !(pd->m_nPlayerFlags & 8) && !((char*)pd)[0x85] && !(pd->m_nPlayerFlags & 0x800)) {
@@ -947,12 +925,12 @@ change:
     if (((char*)m_playerData)[0x20] == m_currentWeaponSlot)
         return;
     {
-        CIntelView* in = (CIntelView*)m_intelligence;
+        CPedIntelligence* in = (CPedIntelligence*)m_intelligence;
         if (in->Func_61d310()) {
-            char b = in->Func_61d310()[0x10];
+            char b = ((char*)in->Func_61d310())[0x10];
             if (b == 2 || b == 3)
                 return;
-            char* t = in->Func_61d310();
+            char* t = (char*)in->Func_61d310();
             if (t[0x10] == 4 && *(int*)(t + 0x2c))
                 return;
         }
@@ -1029,10 +1007,10 @@ void CPlayerPed::ProcessControl() {
         // weapon 0x26 (name unproven): the gun spin (player data +0x64, spins up while the fire anim of
         // the use-gun task (0x61d310 +0x2c) is before the info's +0x44, down otherwise) and its sound
         char* info = Func_7771e0_627(0x26, 1);
-        CIntelView* in = (CIntelView*)m_intelligence;
-        CAssoc_627* fire = 0;
+        CPedIntelligence* in = (CPedIntelligence*)m_intelligence;
+        CAnimBlendAssociation* fire = 0;
         if (in->Func_61d310())
-            fire = *(CAssoc_627**)(in->Func_61d310() + 0x2c);
+            fire = *(CAnimBlendAssociation**)((char*)in->Func_61d310() + 0x2c);
         if (fire && fire->currentTime - fire->timeStep < *(float*)(info + 0x44)) {
             if (m_playerData->m_fGunSpinSpeed < 0.45) {
                 m_playerData->m_fGunSpinSpeed = (float)(gTimeStep * 0.025 + m_playerData->m_fGunSpinSpeed);
@@ -1051,7 +1029,7 @@ void CPlayerPed::ProcessControl() {
         }
     }
     if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(field_46c & 0x100))
-        ((CIntelView*)m_intelligence)->GetTaskSwim();
+        ((CPedIntelligence*)m_intelligence)->GetTaskSwim();
     if (field_71c)
         gta_missing_at(0x62c49e, "player control: a locked-on target");
     {
@@ -1073,7 +1051,7 @@ void CPlayerPed::ProcessControl() {
     if (pad) {
         if (pad->Func_550c60(this)) {
             int t = m_weapons[m_currentWeaponSlot].type;
-            if ((!gCamera.Func_518770() || m_weapons[m_currentWeaponSlot].state == 3) && !((CIntelView*)m_intelligence)->GetTaskSwim()) {
+            if ((!gCamera.Func_518770() || m_weapons[m_currentWeaponSlot].state == 3) && !((CPedIntelligence*)m_intelligence)->GetTaskSwim()) {
                 if (t == 0x22)
                     AudioEngine.ReportFrontendAudioEvent(0x29, 0.0f, 1.0f);
                 else if (t == 0x23 || t == 0x24)
@@ -1085,12 +1063,12 @@ void CPlayerPed::ProcessControl() {
     }
     self->Func_6264a0();
     if (pad) {
-        char* cam = gCamera.m_cams[gActiveCam].pad + 0xc;
-        if (*(short*)cam == 4 && !*(int*)(cam + 0x1c)) {
+        CCam* cam = &gCamera.m_cams[gActiveCam];
+        if (cam->GetMode() == 4 && !cam->field_28) {
             field_748 = 0;
-            cam = gCamera.m_cams[gActiveCam].pad + 0xc;
-            float y = -*(float*)(cam + 0x184);
-            float x = *(float*)(cam + 0x188);
+            cam = &gCamera.m_cams[gActiveCam];
+            float y = -cam->field_190.x;
+            float x = cam->field_190.y;
             float h = (float)atan2(y, x);
             float want = LimitAngle(h);
             float diff = fabsf(want - field_558);

@@ -536,7 +536,7 @@ void CalcColoursForPoint_578e80(CVector p, CColourSet_577* out); // 0x578e80
 // the current colours at the camera
 // 0x57a530
 void Func_57a530() {
-    CVector* p = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    CVector* p = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CalcColoursForPoint_578e80(*p, &gCurColours_c0f6a0);
 }
 

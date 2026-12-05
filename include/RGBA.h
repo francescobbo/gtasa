@@ -1,9 +1,12 @@
 #pragma once
-// CRGBA: shared class of the units' copies CRGBA_46d, CRGBA_4f5, CRGBA_521, CRGBA_54e, CRGBA_5eb, CRGBA_5f9, CRGBA_74d, CRGBA_c0f69c, CRGBA_c90990 (tools/promote.py).
-// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
-// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+// CRGBA: shared class of the units' copies CRGBA_46d, CRGBA_4f5, CRGBA_521, CRGBA_54e, CRGBA_5eb, CRGBA_5f9, CRGBA_74d, CRGBA_72f340 (tools/promote.py).
+// The constructor 0x72f340 (4 bytes: r, g, b, a; ret 0x10 in the exe's calling shape, returns this) is the one the exe calls
+// for colour temporaries and globals; a default-constructed colour is left uninitialised (no code), as the callers that
+// fill a pixel (unit_5ebb90.cpp: JPEG decoder fills a pixel, a = 0xff) need.
 class CRGBA {
 public:
-    unsigned char r, g, b, a; // +0x0 .. +0x3 (unit_5ebb90.cpp: JPEG decoder fills a pixel, a = 0xff)
+    CRGBA() {}
+    CRGBA(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340 (name from the exe's use: it sets the four bytes)
+    unsigned char r, g, b, a; // +0x0 .. +0x3
 };
 typedef char CRGBA_size_check[sizeof(CRGBA) == 4 ? 1 : -1];

@@ -97,7 +97,7 @@ public:
     virtual bool SetupLighting();                                                   // 0x56a000 (name from behaviour)
     virtual void RemoveLighting(int a0);                                            // 0x5693f0 (name from behaviour)
     virtual void MarkForRemoval();                                                  // 0x603fc0 (name from behaviour)
-    virtual int ProcessEntityCollision(int a0, int a1);                             // 0x5fe210 (returns a count of col points, see 0x55de60) (name from behaviour)
+    virtual int ProcessEntityCollision(CEntity* other, CColPoint* colPoints);                          // 0x5fe210 (returns a count of col points, see 0x55de60) (name from behaviour)
     virtual void Vfunc23();                                                         // 0x600cb0
     virtual bool Vfunc24();                                                         // 0x5f1450 save
     virtual bool Vfunc25();                                                         // 0x5f0350 load

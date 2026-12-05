@@ -4,7 +4,7 @@
 
 // name inferred: wrapper whose only method calls the CBox constructor 0x41a870 on this (a class that starts with a CBox) and
 // returns this; the fields are not proved
-class CBoxOwner : public CBox {
+class CBoxOwner : public CBoundingBox {
 public:
     CBoxOwner();
 };

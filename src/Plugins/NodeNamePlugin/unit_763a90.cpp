@@ -10,7 +10,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "Unk_70a21d.h"
+#include "RwPluginCB.h"
 #include "RwGlobals.h"
 
 // Unit 0x763a90-0x763c20 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).

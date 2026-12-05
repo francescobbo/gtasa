@@ -4,7 +4,7 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "PedGroupMembers.h"
-#include "Intel.h"
+#include "PedIntelligence.h"
 #include "TaskManager.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
@@ -101,10 +101,10 @@ bool CPlayerPed::Func_626110() {
         return false;
     if (!Func_5ff670() && m_pedState != 0x32)
         return false;
-    CIntel* intel = (CIntel*)m_intelligence;
-    if ((*(int*)&intel->pad_0[4]) || (*(int*)&intel->pad_0[12]))
+    CPedIntelligence* intel = (CPedIntelligence*)m_intelligence;
+    if (intel->m_taskManager.primary[0] || intel->m_taskManager.primary[2])
         return false;
-    CTask* t = (*(CTask**)&intel->pad_0[16]);
+    CTask* t = intel->m_taskManager.primary[3];
     if (t && t->GetTaskType() != 0x2c5)
         return false;
     if (((CTaskManager*)(((char*)intel) + 4))->GetTaskSecondary(0))
@@ -147,7 +147,7 @@ char CPed::CanPickUpWeapon(int wt, int b) {
         return 1;
     if ((char)b)
         return 0;
-    CIntel* intel = (CIntel*)m_intelligence;
+    CPedIntelligence* intel = (CPedIntelligence*)m_intelligence;
     if (intel->GetTaskJetPack() && m_currentWeaponSlot == slot) {
         if (((*(int*)&(GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur)))->flags) >> 1) & 1) {
             if (!(((*(int*)&(GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur)))->flags) >> 1) & 1))
@@ -188,7 +188,7 @@ void CPlayerPed::Func_6264a0() {
             }
         }
     }
-    if (((CIntel*)m_intelligence)->GetTaskJetPack()) {
+    if (((CPedIntelligence*)m_intelligence)->GetTaskJetPack()) {
         group = 0x46;
         goto set;
     }
@@ -436,20 +436,6 @@ void CPed::Func_627140() {
 }
 
 // Draft (Ghidra + asm). The original's SEH frame and local event lifetimes are simplified here.
-// Callees left on a copy: the event constructors / destructors on the stack buffers (0x4b9dc0, 0x4b5800,
-// 0x4b9e60, 0x4b58a0), the event's query 0x4b3c90 and 0x4bd620 on the group record itself (receiver at +0x0,
-// not the membership at +0x8). Their owners in the headers are not views of these objects.
-class SUnkCalls_626e40 { // placeholder: thiscall callees, class unknown
-public:
-    void Func_4b9dc0(int cmd, void* target); // 0x4b9dc0
-    // kept: the real CEventGroupEvent (0x4b5800 / 0x4b58a0) makes Func_626e40 0.2% worse (27.2% -> 27.0%)
-    void Func_4b5800(void* ped, void* ev);   // 0x4b5800
-    void Func_4b58a0();                      // 0x4b58a0
-    void Func_4bd620(void* group);           // 0x4bd620
-    bool Func_4b3c90();                      // 0x4b3c90
-    void Func_4b9e60();                      // 0x4b9e60
-    float Func_616a20();                     // 0x616a20 (receiver: the group record at +0x0)
-};
 extern float g_8a1d44; // 0x8a1d44
 extern float g_8a1f80; // 0x8a1f80
 // 0x626e40
@@ -465,23 +451,18 @@ void CPlayerPed::Func_626e40(bool a1, bool a2, bool a3) {
     *(char*)(0xc96784u + idx * 0x2d4) = a1;
     gPedGroups[idx].intel.SetDefaultTaskAllocatorType(5);
     if (a1) {
-        char localA[0x1c];
-        char localB[0x14];
         short local32 = 0; // sic: the original reads an uninitialised stack word here
-        SUnkCalls_626e40* oa = (SUnkCalls_626e40*)localA;
-        oa->Func_4b9dc0(0, 0);
-        ((SUnkCalls_626e40*)(0xc96780u + idx * 0x2d4))->Func_4bd620(localA);
-        if (oa->Func_4b3c90()) {
+        CEventPlayerCommandToGroupAttack oa(0); // ctor 0x6119b0 (base 0x4b9dc0 inlined; the asm stores the vtable 0x8b739c), dtor 0x4b9e60
+        oa.Func_4bd620(&gPedGroups[idx]);      // 0xc96780 + idx * 0x2d4 (asm: the event is the receiver)
+        if (oa.Func_4b3c90()) {
             CEventPlayerCommandToGroupGather* ev = new CEventPlayerCommandToGroupGather(0);
             ev->field_e = local32;
-            ((SUnkCalls_626e40*)localB)->Func_4b5800(this, ev);
-            gPedGroups[idx].intel.AddEvent((CEvent*)localB);
-            ((SUnkCalls_626e40*)localB)->Func_4b58a0();
+            CEventGroupEvent ge(this, ev);     // ctor 0x4b5800, dtor 0x4b58a0
+            gPedGroups[idx].intel.AddEvent(&ge);
         }
-        oa->Func_4b9e60();
     }
     if (a2 && gPedGroups[idx].membership.CountFollowers() > 0) {
-        float f = ((SUnkCalls_626e40*)(0xc96780u + idx * 0x2d4))->Func_616a20();
+        float f = ((CPedGroupMembership*)&gPedGroups[idx])->Func_616a20(); // asm: ecx = the group record (0xc96780 + idx * 0x2d4), not its membership at +0x8
         int n = gPedGroups[idx].membership.CountFollowers();
         int id;
         if (!a1) {

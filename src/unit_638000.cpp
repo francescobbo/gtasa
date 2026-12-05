@@ -13,7 +13,6 @@
 #include "Task.h"
 #include "BaseModelInfo.h"
 #include "PedSlots.h"
-#include "ModelInfo.h"
 #include "PtrList.h"
 #include "PtrListDouble.h"
 #include "Rec_ca3e08.h"
@@ -120,7 +119,7 @@ void Func_638aa0(CEntity* e) {
     char* mi = ((char*)gModelInfos[e->m_modelIndex]);
     int n = (unsigned char)mi[0xd];
     for (int i = 0; i < n; i++) {
-        char* fx = ((CModelInfo*)mi)->Get2dEffect(i);
+        char* fx = ((CBaseModelInfo*)mi)->Get2dEffect(i);
         if (fx[0xc] != 9)
             continue;
         CVector dir;

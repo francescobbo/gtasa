@@ -22,7 +22,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include "ColModel_41a.h"
+#include "ColModel.h"
 #include <string.h>
 #include "BaseModelInfo.h"
 #include "Timer.h"
@@ -329,8 +329,8 @@ CVector GetBikeFramePosition(char* frame, char* root) {
 // 0x6e7210
 void CBike::SetupSuspensionLines() {
     char* model = ((char*)gModelInfos[m_modelIndex]);
-    CColModel_41a* col = *(CColModel_41a**)(model + 0x14);
-    char* data = (char*)col->data;
+    CColModel* col = *(CColModel**)(model + 0x14);
+    char* data = (char*)col->m_pColData;
     CColLine* lines = *(CColLine**)(data + 0x10);
     char* root = *(char**)((*(char**)&this->m_rwObject) + 4);
     char* handling = (char*)m_pHandlingData;
@@ -380,15 +380,15 @@ void CBike::SetupSuspensionLines() {
     (*(float*)&this->pad_790) = height;
     for (int i = 0; i < 2; ++i)
         m_aWheelSuspensionHeights[i] = (float)(*(float*)(model + 0x40 + i * 4) * 0.5 - height);
-    if (lines[0].end.z < col->boxMin[2])
-        col->boxMin[2] = lines[0].end.z;
-    float minLength = sqrtf(col->boxMin[2] * col->boxMin[2] + col->boxMin[0] * col->boxMin[0] +
-                            col->boxMin[1] * col->boxMin[1]);
-    float maxLength = sqrtf(col->boxMax[1] * col->boxMax[1] + col->boxMax[0] * col->boxMax[0] +
-                            col->boxMax[2] * col->boxMax[2]);
+    if (lines[0].end.z < col->m_vecMin.z)
+        col->m_vecMin.z = lines[0].end.z;
+    float minLength = sqrtf(col->m_vecMin.z * col->m_vecMin.z + col->m_vecMin.x * col->m_vecMin.x +
+                            col->m_vecMin.y * col->m_vecMin.y);
+    float maxLength = sqrtf(col->m_vecMax.y * col->m_vecMax.y + col->m_vecMax.x * col->m_vecMax.x +
+                            col->m_vecMax.z * col->m_vecMax.z);
     float radius = minLength > maxLength ? minLength : maxLength;
-    if (col->sphere[3] < radius)
-        col->sphere[3] = radius;
+    if (col->m_boundSphereRadius < radius)
+        col->m_boundSphereRadius = radius;
     if ((*(unsigned*)(handling + 0xcc) & 0x40000000) && firstSetup) {
         float clearance = (float)(0.25 - height);
         char* spheres = *(char**)(data + 8);
@@ -526,7 +526,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
 }
 
 // 0x6e7780
-void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
+void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVector*, int) {
     CBike* bike = (CBike*)((char*)this);
     if (!(impulse <= 0.0f && 1.0f <= m_collisionImpulse) || !(((char*)bike)[0x42a] & 0x20))
         return;

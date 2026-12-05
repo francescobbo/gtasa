@@ -1,6 +1,7 @@
 #define TASK_DTOR_EXTERN // ~CTaskComplexJump / ~CTaskComplexUseClosestFreeScriptedAttractor are called, not inlined, here
 #include "ScriptParam.h"
-#include "ScriptsForBrains.h"
+#include "BaseModelInfo.h"
+#include "PedScriptedTaskRecord.h"
 #include "RdataConsts.h"
 #include <math.h>
 #include "PlayerData.h"
@@ -8,12 +9,12 @@
 #include "PlayerPedData.h"
 #include "Clothes.h"
 #include "Weapon.h"
-#include "Unk_548b80.h"
+#include "FireMgr.h"
 #include "Sequence.h"
 #include "PedGroup.h"
 #include "ObjectPool.h"
 #include "StreamedScripts.h"
-#include "TaskMgr.h"
+#include "TaskManager.h"
 #include "PedPool.h"
 #include "AudioEngine.h"
 #include "Object.h"
@@ -193,16 +194,12 @@ int CTaskComplexClimb::GetTaskType() { return 267; }
 
 // 0x46f620 target: ??_GCTaskComplexClimb@@UAEPAXI@Z
 
-struct CModelVirt_46f {
-    virtual void v0();
-    virtual char* AsAtomic();
-};
 // an object (type 4) whose atomic model is a glass model (part flags 0x2000 / 0x2800)
 // 0x46f6c0
 bool IsGlassModel(char* e) {
     if ((e[0x36] & 7) != 4)
         return false;
-    char* a = ((CModelVirt_46f*)gModelInfos[*(short*)(e + 0x22)])->AsAtomic();
+    char* a = (char*)gModelInfos[*(short*)(e + 0x22)]->AsAtomicModelInfoPtr();
     if (!a)
         return false;
     return (*(short*)(a + 0x12) & 0x7800) == 0x2000 || (*(short*)(a + 0x12) & 0x7800) == 0x2800;
@@ -635,11 +632,6 @@ static char* AtHandle_4703(P* p, int h, int size) {
     return p->flags[h >> 8] == (char)h ? p->objects + (h >> 8) * size : 0;
 }
 void* TaskNew_4703(unsigned size); // 0x639c00
-int GetScriptedTaskSlot();         // 0x624ec0
-struct CScriptedTasks_4703 {
-    void Func_624d60(char* ped, int command, void* task); // 0x624d60
-};
-extern char g_c98580[][0x14];   // 0xc98580
 extern int gOpenSequence;       // 0x946bb8
 // the hold / pick-up object task commands (0x70a, 0x9a0): ped (-1: the open sequence), object, offset, bone,
 // flags, anim / block ("NULL" either: a plain hold), animated pick-up when param 0 of the last read; 0x70a
@@ -675,8 +667,8 @@ void CRunningScript::Func_470360(int command) {
     }
     if (pedHandle != -1) {
         char* ped = AtHandle_4703(gPedPool, pedHandle, 0x7c4);
-        ((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->SetTaskSecondary((CTask*)(t), command == 0x70a ? 4 : 0);
-        ((CScriptedTasks_4703*)g_c98580[GetScriptedTaskSlot()])->Func_624d60(ped, command, t);
+        ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTaskSecondary((CTask*)(t), command == 0x70a ? 4 : 0);
+        g_c98580[GetScriptedTaskSlot()].SetTask((CEntity*)ped, command, (CTask*)t);
         return;
     }
     if (command != 0x70a)
@@ -727,41 +719,38 @@ void AddToListB_470640(int value) {
 CBrains::CBrains() { Func_46f930(); }
 
 int GetScriptHandle(int index, int type); // 0x486550
-// the script brains (same classes as in unit_4724f0.cpp)
-struct CVec_472 {
-    float x, y, z;
-};
+// the script brains (CBrains, Brains.h)
 extern char gStreamedScriptLoaded[][0x14]; // 0x9dc9e8
 extern char gScriptBrainUsers[][0x20];     // 0xabf4d4
 
 // 0x46fa90
-short CScriptsForBrains_472::FindBrainByName(const char* name, char type) {
+short CBrains::GetIndexOfScriptBrainWithThisName(const char* name, char type) {
     for (unsigned short i = 0; i < 0x46; ++i) {
-        char* brain = (char*)this + i * 0x14;
-        if (brain[2] == type && !_stricmp(brain + 0xc, name))
+        tScriptForBrains* brain = &m_aScriptForBrains[i];
+        if (brain->m_TypeOfBrain == type && !_stricmp(brain->m_ScriptName, name))
             return i;
     }
     return -1;
 }
 
 // 0x46fae0
-void CScriptsForBrains_472::RequestBrainByName(const char* name) {
-    short index = FindBrainByName(name, 5);
+void CBrains::RequestAttractorScriptBrainWithThisName(const char* name) {
+    short index = GetIndexOfScriptBrainWithThisName(name, 5);
     if (index < 0)
         return;
 
-    short* brain = (short*)((char*)this + index * 0x14);
-    int script = *brain;
+    tScriptForBrains* brain = &m_aScriptForBrains[index];
+    int script = brain->m_StreamedScriptIndex;
     if (gStreamedScriptLoaded[script][0] != 1)
         RequestModel(script + 0x6676, 0x10);
-    ++gScriptBrainUsers[*brain][0];
+    ++gScriptBrainUsers[brain->m_StreamedScriptIndex][0];
 }
 
 // 0x46fb80
-char CScriptsForBrains_472::IsBrainLoadedByName(const char* name) {
-    short index = FindBrainByName(name, 5);
+char CBrains::HasAttractorScriptBrainWithThisNameLoaded(const char* name) {
+    short index = GetIndexOfScriptBrainWithThisName(name, 5);
     if (index >= 0) {
-        short script = *(short*)((char*)this + index * 0x14);
+        short script = m_aScriptForBrains[index].m_StreamedScriptIndex;
         if (gStreamedScriptLoaded[script][0] == 1)
             return 1;
     }
@@ -773,18 +762,18 @@ void RemoveFromWaitingForBrain(char* e, short brain); // 0x46fc20
 // starts the brain's streamed script for the entity: the script gets the brain type (+0xc9) and the entity
 // handle (+0x3c; type 5 also b at +0x40); peds lose their pending brain, objects get mode 3 at +0x140
 // 0x4706b0
-void CScriptsForBrains_472::StartNewStreamedScriptBrain(unsigned char brain, char* e, bool b) {
-    char* r = (char*)this + brain * 0x14;
-    char* s = gStreamedScripts.StartNewStreamedScript(*(short*)r);
-    s[0xc9] = r[2];
-    switch (r[2]) {
+void CBrains::StartNewStreamedScriptBrain(unsigned char brain, char* e, bool b) {
+    tScriptForBrains* r = &m_aScriptForBrains[brain];
+    char* s = gStreamedScripts.StartNewStreamedScript(r->m_StreamedScriptIndex);
+    s[0xc9] = r->m_TypeOfBrain;
+    switch (r->m_TypeOfBrain) {
         case 0:
         case 3:
         case 5: {
             int i = (int)(e - gPedPool->objects) / 0x7c4;
             *(unsigned*)(s + 0x3c) = gPedPool->flags[i] + i * 0x100;
             *(unsigned*)(e + 0x474) |= 0x800000;
-            if (r[2] == 5)
+            if (r->m_TypeOfBrain == 5)
                 *(unsigned*)(s + 0x40) = (unsigned char)b;
             *(unsigned*)(e + 0x474) &= 0xfeffffff;
             RemoveFromWaitingForBrain(e, *(short*)(e + 0x794));
@@ -802,9 +791,9 @@ void CScriptsForBrains_472::StartNewStreamedScriptBrain(unsigned char brain, cha
 }
 
 // 0x4707c0
-void CScriptsForBrains_472::StartPedBrainByName(const char* name, char* ped, bool b) {
+void CBrains::StartAttractorScriptBrainWithThisName(const char* name, char* ped, bool b) {
     if ((*(unsigned*)(ped + 0x474) & 0x1800000) == 0) {
-        short index = FindBrainByName(name, 5);
+        short index = GetIndexOfScriptBrainWithThisName(name, 5);
         if (index >= 0)
             StartNewStreamedScriptBrain(index, ped, b);
     }
@@ -812,17 +801,17 @@ void CScriptsForBrains_472::StartPedBrainByName(const char* name, char* ped, boo
 
 // the object's brain (+0x168) is of type 1 and the player is within its radius (+8 of the brain record)
 // 0x470800
-bool CScriptsForBrains_472::IsWithinActivationRange(char* e, CVec_472* player) {
+bool CBrains::IsObjectWithinBrainActivationRange(char* e, CVector* player) {
     int idx = (short)*(unsigned short*)(e + 0x168);
-    char* r = (char*)this + idx * 0x14;
-    if (r[2] != 1)
+    tScriptForBrains* r = &m_aScriptForBrains[idx];
+    if (r->m_TypeOfBrain != 1)
         return false;
-    CVec_472* p = *(char**)(e + 0x14) ? (CVec_472*)(*(char**)(e + 0x14) + 0x30) : (CVec_472*)(e + 4);
-    CVec_472 pv = *p;
+    CVector* p = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+    CVector pv = *p;
     float dx = player->x - pv.x, dy = player->y - pv.y, dz = player->z - pv.z;
     float sum = dx * dx + dy * dy + dz * dz;
     float d = sqrt(sum);
-    if (*(float*)(r + 8) > d)
+    if (r->m_ObjectBrainActivationRadius > d)
         return true;
     return false;
 }
@@ -1399,9 +1388,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             int ped = gScriptParams[0].iParam;
             float a = gScriptParams[2].fParam, b = gScriptParams[3].fParam;
             char* other = gPedPool->AtHandle(gScriptParams[1].iParam);
-            void* t = TaskNew_lb9(0x18);
-            if (t)
-                ((CTaskComplexSeekEntityAiming*)t)->Ctor_6c32b0(other, a, b);
+            void* t = new CTaskComplexSeekEntityAiming((CEntity*)other, a, b);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -1599,22 +1586,14 @@ void CBulkView_46f3a0::Func_470250(char* param_2) {
 
 extern unsigned char gMoreDraft_abf4d4; // 0xabf4d4
 
-// Field offsets follow the original object layout.
-class CMoreBulkView_46f3a0 {
-public:
-    void Func_46fb40(unsigned int param_2);
-};
-
 // 0x46fb40
-void CMoreBulkView_46f3a0::Func_46fb40(unsigned int param_2) {
-    int param_1 = (intptr_t)this;
-    unsigned short uVar1;
+void CBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char* param_2) {
     int iVar2;
 
-    uVar1 = ((CScriptsForBrains_472*)(param_1))->FindBrainByName((char*)param_2, (char)('\x05'));
+    unsigned short uVar1 = GetIndexOfScriptBrainWithThisName(param_2, (char)('\x05'));
     short sIdx = (short)uVar1;
     if (sIdx >= 0) {
-        iVar2 = *(short*)(param_1 + sIdx * 0x14) * 0x20;
+        iVar2 = m_aScriptForBrains[sIdx].m_StreamedScriptIndex * 0x20;
         unsigned char c = (&gMoreDraft_abf4d4)[iVar2];
         if (c != '\0') {
             (&gMoreDraft_abf4d4)[iVar2] = c - 1;

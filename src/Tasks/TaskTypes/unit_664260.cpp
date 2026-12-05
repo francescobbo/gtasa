@@ -310,8 +310,8 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
             }
             if (*(int*)((char*)field_c + 0x590) == 0 && Func_675530((CVehicle*)field_c, field_10)) {
                 CDamageManager* d = (CDamageManager*)((char*)field_c + 0x5a0);
-                if (d->Func_6f5550(field_10) == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_10) == 2)
-                    ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f54e0(field_10, ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_10) + 1);
+                if (d->GetDoorStatus_Component(field_10) == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_10) == 2)
+                    ((CDamageManager*)((char*)field_c + 0x5a0))->SetDoorStatus_Component(field_10, ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_10) + 1);
             }
             return new CTaskSimpleCarSetPedOut((CVehicle*)field_c, field_10, field_18 != 0);
         }

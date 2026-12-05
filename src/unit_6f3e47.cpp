@@ -15,7 +15,8 @@
 #include "Plane.h"
 #include "Train.h"
 #include "HandlingMgr.h"
-#include "VehMI.h"
+#include "VehicleModelInfo.h"
+#include "ColModel.h"
 #include "Camera.h"
 #include <math.h>
 #include <stdlib.h>
@@ -114,10 +115,6 @@ extern CRec_ca8a80 gRecs_ca8a80[500]; // 0xca8a80
 // count +0x1a, ipl +0x1c, in use +0x1d. Fields by offset.
 extern int gNumCarGenerators;                 // 0xca8974
 
-struct CModelInfo_6f4 {
-    char pad[0x3c];
-    int type;
-}; // +0x3c: 5 for the generator's check below
 extern unsigned char gPlayerIndex;             // 0xc100bc
 extern float g_bfc53c;                         // 0xbfc53c (camera range scale)
 CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
@@ -140,7 +137,7 @@ bool CCarGenerator::Func_6f41c0() {
     if (dz > 50.0)
         return false;
     float dist = sqrtf(dx * dx + dy * dy);
-    if (field_0 > 0 && ((CModelInfo_6f4*)gModelInfos[field_0])->type == 5 && g_bfc53c * 240.0 > dist) {
+    if (field_0 > 0 && ((CVehicleModelInfo*)gModelInfos[field_0])->m_nVehicleType == 5 && g_bfc53c * 240.0 > dist) {
         CVector c;
         c.x = gx;
         c.y = gy;
@@ -243,14 +240,6 @@ void CCarGenerator::SwitchOn() {
     field_14 = gTimeMs + 4;
 }
 
-struct CColModel_6f4 {
-    float minX, minY, minZ, maxX, maxY, maxZ;
-    float cx, cy, cz, radius;
-}; // bounds +0x0..+0x24
-struct CModelInfoCol_6f4 {
-    char pad[0x14];
-    CColModel_6f4* col;
-}; // +0x14
 void FindObjectsInRange(CVector* pos, float radius, bool a2, short* count, short max, char** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 static inline CVector* EntityPos_6f4(char* e) {
@@ -261,8 +250,8 @@ static inline CVector* EntityPos_6f4(char* e) {
 // whether a vehicle or ped overlaps the spot (vertically, within the model's bounds); sets flag 1 then
 // 0x6f4650
 bool CCarGenerator::Func_6f4650(int modelId) {
-    CColModel_6f4* col = ((CModelInfoCol_6f4*)gModelInfos[modelId])->col;
-    float radius = col ? col->radius : 2.0f;
+    CColModel* col = gModelInfos[modelId]->m_pColModel;
+    float radius = col ? col->m_boundSphereRadius : 2.0f;
     CVector pos;
     pos.x = field_4 * 0.125;
     pos.y = field_6 * 0.125;
@@ -272,18 +261,18 @@ bool CCarGenerator::Func_6f4650(int modelId) {
     FindObjectsInRange(&pos, radius, true, &n, 8, list, false, true, true, false, false);
     for (int i = 0; i < n; i++) {
         char* e = list[i];
-        CColModel_6f4* ecol = ((CModelInfoCol_6f4*)gModelInfos[*(short*)(e + 0x22)])->col;
-        if (((CModelInfoCol_6f4*)gModelInfos[modelId])->col) {
-            CColModel_6f4* mcol = ((CModelInfoCol_6f4*)gModelInfos[modelId])->col;
+        CColModel* ecol = gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
+        if (gModelInfos[modelId]->m_pColModel) {
+            CColModel* mcol = gModelInfos[modelId]->m_pColModel;
             float gz = field_8 * 0.125;
-            if (EntityPos_6f4(e)->z + ecol->maxZ + 1.0 > gz + mcol->minZ &&
-                EntityPos_6f4(e)->z + ecol->minZ - 1.0 < gz + mcol->maxZ) {
+            if (EntityPos_6f4(e)->z + ecol->m_vecMax.z + 1.0 > gz + mcol->m_vecMin.z &&
+                EntityPos_6f4(e)->z + ecol->m_vecMin.z - 1.0 < gz + mcol->m_vecMax.z) {
                 m_nFlags |= 1;
                 return true;
             }
         } else {
             float gz = field_8 * 0.125;
-            if (EntityPos_6f4(e)->z + ecol->maxZ + 1.0 > gz - 1.0 && EntityPos_6f4(e)->z + ecol->minZ - 1.0 < gz + 1.0) {
+            if (EntityPos_6f4(e)->z + ecol->m_vecMax.z + 1.0 > gz - 1.0 && EntityPos_6f4(e)->z + ecol->m_vecMin.z - 1.0 < gz + 1.0) {
                 m_nFlags |= 1;
                 return true;
             }
@@ -298,16 +287,6 @@ float* FindPlayerCoors_560ce0(float* out, int player);                          
 extern unsigned char gClockHours;                                                             // 0xbfd4c7
 extern int gNumParkedCars_9e0be0;                                                             // 0x9e0be0
 extern char g_95d5d0_6f4;                                                                     // 0x95d5d0
-struct CModelInfoV_6f4 {
-    char pad[0x14];
-    float* col;
-    char pad_18[0xc];
-    void* txd;
-    char pad_28[0x14];
-    int vehType;
-    char pad_40[0xd];
-    char cls;
-}; // +0x14 +0x24 +0x3c +0x4d
 extern CIdList gAppropriateCars;            // 0xc9bd50
 int GetZoneInfo(CVector* p, int a);         // 0x585e90
 void RequestModel(int id, int flags);       // 0x408b00
@@ -325,9 +304,6 @@ extern CNodeAddr_6f4* gPathLinks[];                                   // 0x9e74d
 void WorldAdd(char* e);                                               // 0x57c410
 void SetUpCarOccupants(char* veh, int a, int b, int c, int d, int e); // 0x422980
 char* AddPed(int type, int model, CVector* p, int a);                 // 0x6301e0
-struct CObj_b08648_6f4 {
-    void Func_4756e0(char* ped, char a, int unused); // 0x4756e0 (third argument not read)
-};
 extern unsigned gStaticGuard_cac900;        // 0xcac900
 extern CVector gStaticOffs_cac8f4;          // 0xcac8f4
 int RandomRange(int lo, int hi);            // 0x407320
@@ -349,9 +325,9 @@ void CCarGenerator::Func_6f4810() {
             mi = gAppropriateCars.ChooseModel(1, 1);
             if (mi < 0)
                 return;
-            if (((CModelInfoV_6f4*)gModelInfos[mi])->cls == 5)
+            if (((CVehicleModelInfo*)gModelInfos[mi])->m_nVehicleClass == 5)
                 return;
-            float* col = ((CModelInfoV_6f4*)gModelInfos[mi])->col;
+            float* col = (float*)gModelInfos[mi]->m_pColModel; // the col model starts with the box's six floats
             if (col) {
                 float len = col[4] - col[1];
                 if (8.0f < len)
@@ -382,7 +358,7 @@ void CCarGenerator::Func_6f4810() {
     float z;
     if (IsBoatModel(mi) || mi == 0x1cc || mi == 0x1bf || mi == 0x1a1) {
         char* mem;
-        switch (((CModelInfoV_6f4*)gModelInfos[mi])->vehType) {
+        switch (((CVehicleModelInfo*)gModelInfos[mi])->m_nVehicleType) {
             case 3:
                 v = (char*)new CHeli(mi, 3);
                 break;
@@ -412,10 +388,10 @@ void CCarGenerator::Func_6f4810() {
         z = *(float*)(cp + 8);
         char name[12];
         gRecs_ca8978.Find(this - gCarGenerators, name);
-        if (name[0] && ((CModelInfoV_6f4*)gModelInfos[mi])->txd)
-            ((CVehMI*)((CModelInfoV_6f4*)gModelInfos[mi]))->SetPlateText(name);
+        if (name[0] && ((CVehicleModelInfo*)gModelInfos[mi])->m_pPlateMaterial)
+            ((CVehicleModelInfo*)gModelInfos[mi])->SetCustomCarPlateText(name);
         char* mem;
-        switch (((CModelInfoV_6f4*)gModelInfos[mi])->vehType) {
+        switch (((CVehicleModelInfo*)gModelInfos[mi])->m_nVehicleType) {
             case 1:
                 v = (char*)new CMonsterTruck(mi, 3);
                 break;
@@ -507,7 +483,7 @@ void CCarGenerator::Func_6f4810() {
                 gStaticOffs_cac8f4.z = 0.6f;
             }
             ((CPed*)ped)->Func_6040f0((CEntity*)((char*)vh), gStaticOffs_cac8f4, 3, 0.0f, 0);
-            ((CObj_b08648_6f4*)&gBrains)->Func_4756e0(ped, 0, 0);
+            gBrains.CheckIfNewEntityNeedsScript(ped, 0, 0);
         }
     }
     if (RandomRange(0, 100) < field_b)
@@ -590,12 +566,12 @@ void CDamageManager::Reset() {
 }
 
 // 0x6f5420
-int CDamageManager::Func_6f5420(int lamp) {
+int CDamageManager::GetLightStatus(int lamp) {
     return (m_nLightsStatus >> ((lamp & 15) * 2)) & 3;
 }
 
 // 0x6f5470
-unsigned CDamageManager::Func_6f5470(int part) {
+unsigned CDamageManager::GetPanelStatus(int part) {
     return (m_nPanelsStatus >> ((part & 7) * 4)) & 0xf;
 }
 
@@ -606,14 +582,14 @@ void CDamageManager::SetWheelStatus(int wheel, char status) { m_anWheelsStatus[w
 int CDamageManager::GetWheelStatus(int wheel) { return m_anWheelsStatus[wheel]; }
 
 // 0x6f54c0
-void CDamageManager::Func_6f54c0(int a0, char a1) {
+void CDamageManager::SetDoorStatus(int a0, char a1) {
     if ((unsigned)a0 <= 5) {
         m_aDoorsStatus[a0] = a1;
     }
 }
 
 // 0x6f54e0
-void CDamageManager::Func_6f54e0(int door, int state) {
+void CDamageManager::SetDoorStatus_Component(int door, int state) {
     switch (door) {
         case 10: m_aDoorsStatus[2] = (unsigned char)state; break;
         case 8: m_aDoorsStatus[3] = (unsigned char)state; break;
@@ -623,14 +599,14 @@ void CDamageManager::Func_6f54e0(int door, int state) {
 }
 
 // 0x6f5530
-int CDamageManager::Func_6f5530(int door) {
+int CDamageManager::GetDoorStatus(int door) {
     if ((unsigned)door <= 5)
         return m_aDoorsStatus[door];
     return 4;
 }
 
 // 0x6f5550
-int CDamageManager::Func_6f5550(int door) {
+int CDamageManager::GetDoorStatus_Component(int door) {
     switch (door) {
         case 10: return m_aDoorsStatus[2];
         case 8: return m_aDoorsStatus[3];
@@ -641,7 +617,7 @@ int CDamageManager::Func_6f5550(int door) {
 }
 
 // 0x6f55a0
-void CDamageManager::Func_6f55a0(int state) {
+void CDamageManager::SetEngineStatus(int state) {
     if ((unsigned)state > 250)
         m_nEngineStatus = 250;
     else
@@ -649,7 +625,7 @@ void CDamageManager::Func_6f55a0(int state) {
 }
 
 // 0x6f55c0
-int CDamageManager::Func_6f55c0() { return m_nEngineStatus; }
+int CDamageManager::GetEngineStatus() { return m_nEngineStatus; }
 
 extern float gTimeStep;              // 0xc0fd50
 extern float gDoorMaxSpeed_6f5;      // 0x94a6b4
@@ -657,18 +633,18 @@ extern float gDoorOpenThreshold_6f5; // 0x94a6e0
 void gta_missing_at(unsigned address, const char* reason);
 
 // 0x6f5ab0
-bool CDoor_6cf::Func_6f5ab0(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
-                            CVector* position) {
-    CDoor_6cf* door = this;
+bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
+                    CVector* position) {
+    CDoor* door = this;
     char* data = (char*)this;
     char* vehicle = (char*)automobile;
     float openLimit = *(float*)data;
-    float closedLimit = door->field_4;
-    unsigned short flags = *(unsigned short*)&this->field_8;
-    float& angle = door->field_c;
-    float& speed = this->field_14;
+    float closedLimit = door->m_closedAngle;
+    unsigned short flags = *(unsigned short*)&this->m_dirn;
+    float& angle = door->m_angle;
+    float& speed = this->m_angVel;
     char& axisState = data[0xb];
-    unsigned char axis = door->field_a;
+    unsigned char axis = door->m_axis;
 
     CVector movement;
     automobile->GetSpeedAtPoint(&movement, *position);
@@ -765,10 +741,10 @@ bool CDoor_6cf::Func_6f5ab0(CAutomobile* automobile, CVector* previousMove, CVec
 }
 
 // 0x6f5ff0
-bool CDoor_6cf::Func_6f5ff0(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
-                            CVector* position) {
+bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
+                          CVector* position) {
     char* data = (char*)this;
-    CDoor_6cf* door = this;
+    CDoor* door = this;
     CVector movement;
     automobile->GetSpeedAtPoint(&movement, *position);
     CVector turning;
@@ -790,12 +766,12 @@ bool CDoor_6cf::Func_6f5ff0(CAutomobile* automobile, CVector* previousMove, CVec
             direction = -1.0f * direction;
             impulse = direction.x;
         }
-        if (door->field_a == 0 || door->field_a == 2) {
+        if (door->m_axis == 0 || door->m_axis == 2) {
             CVector torque;
             CrossProduct_5b3220(&torque, &delta, &direction);
-            impulse = door->field_a == 0 ? torque.x : torque.z;
+            impulse = door->m_axis == 0 ? torque.x : torque.z;
         }
-    } else if (door->field_a == 0 || door->field_a == 2) {
+    } else if (door->m_axis == 0 || door->m_axis == 2) {
         gta_missing_at(0x6f6157, "door opening with uninitialized direction");
     }
 
@@ -803,7 +779,7 @@ bool CDoor_6cf::Func_6f5ff0(CAutomobile* automobile, CVector* previousMove, CVec
     float randomized = (float)(0.75 + chance * 0.75);
     float threshold = randomized * gDoorOpenThreshold_6f5;
     bool opened;
-    if (*(float*)data < door->field_4)
+    if (*(float*)data < door->m_closedAngle)
         opened = !(impulse >= -threshold);
     else
         opened = !(impulse <= threshold);
@@ -812,7 +788,7 @@ bool CDoor_6cf::Func_6f5ff0(CAutomobile* automobile, CVector* previousMove, CVec
 }
 
 // 0x6f5750
-bool CDamageManager::Func_6f5750(unsigned char wheel) {
+bool CDamageManager::ProgressWheelDamage(unsigned char wheel) {
     if (m_anWheelsStatus[wheel] == 2) {
         return false;
     }
@@ -821,29 +797,29 @@ bool CDamageManager::Func_6f5750(unsigned char wheel) {
 }
 
 // 0x6f6270
-void CDoor_6cf::Func_6f6270(float ratio) {
-    field_10 = field_c;
+void CDoor::Open(float ratio) {
+    m_prevAngle = m_angle;
     if (ratio < 1.0f) {
-        field_c = ratio * field_0;
-        if (field_c == 0.0f)
-            field_14 = 0.0f;
+        m_angle = ratio * m_openAngle;
+        if (m_angle == 0.0f)
+            m_angVel = 0.0f;
     } else {
-        field_c = field_0;
-        if (!(field_8 & 0x80))
-            field_b = 1;
+        m_angle = m_openAngle;
+        if (!(m_dirn & 0x80))
+            m_doorState = 1;
     }
 }
 
 // 0x6f62d0
-float CDoor_6cf::Func_6f62d0() {
-    if (field_0 == 0.0f)
+float CDoor::GetAngleOpenRatio() {
+    if (m_openAngle == 0.0f)
         return 0.0f;
-    return field_c / field_0;
+    return m_angle / m_openAngle;
 }
 
 // 0x6f6300
-bool CDoor_6cf::Func_6f6300() {
-    return field_c == field_4 ? true : false;
+bool CDoor::IsClosed() {
+    return m_angle == m_closedAngle ? true : false;
 }
 
 // ---- Handling data set-up (called from the HANDLING.CFG reader 0x5daeb0). Layouts by offset.
@@ -1122,7 +1098,7 @@ void CIdNameList_6f3::Func_6f4040(int param_2) {
 }
 
 // 0x6f53f0
-void CDamageManager::Func_6f53f0(char param_2, int param_3) {
+void CDamageManager::SetLightStatus(char param_2, int param_3) {
     int param_1 = (int)this;
     this->m_nLightsStatus =
         ~(3 << (param_2 * '\x02' & 0x1fU)) & this->m_nLightsStatus |
@@ -1131,7 +1107,7 @@ void CDamageManager::Func_6f53f0(char param_2, int param_3) {
 }
 
 // 0x6f5440
-void CDamageManager::Func_6f5440(char param_2, int param_3) {
+void CDamageManager::SetPanelStatus(char param_2, int param_3) {
     int param_1 = (int)this;
     this->m_nPanelsStatus =
         ~(0xf << (param_2 * '\x04' & 0x1fU)) & this->m_nPanelsStatus |
@@ -1140,7 +1116,7 @@ void CDamageManager::Func_6f5440(char param_2, int param_3) {
 }
 
 // 0x6f55d0
-void CDamageManager::Func_6f55d0(char param_2, int param_3) {
+void CDamageManager::SetAeroplaneCompStatus(char param_2, int param_3) {
     int param_1 = (int)this;
     unsigned char bVar1;
 
@@ -1151,7 +1127,7 @@ void CDamageManager::Func_6f55d0(char param_2, int param_3) {
 }
 
 // 0x6f5600
-unsigned int CDamageManager::Func_6f5600(char param_2) {
+unsigned int CDamageManager::GetAeroplaneCompStatus(char param_2) {
     int param_1 = (int)this;
     return this->m_nPanelsStatus >> ((param_2 + -0xc) * '\x02' & 0x1fU) & 3;
 }
@@ -1203,13 +1179,12 @@ void* NextBulkCall_5b3260(float*, float*, float*);                  // 0x5b3260
 // Field offsets follow the original object layout.
 class CNextBulkView_6f3e47 {
 public:
-    unsigned int Func_6f5620(unsigned char param_2, int param_3);
     void Func_6f6c60(int param_2, int param_3, unsigned int* param_4);
     void Func_6f6d20(int param_2, int param_3, unsigned int* param_4, unsigned int param_5);
 };
 
 // 0x6f5620
-unsigned int CNextBulkView_6f3e47::Func_6f5620(unsigned char param_2, int param_3) {
+unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, int param_3) {
     int param_1 = (int)this;
     unsigned int uVar1;
     char cVar2;
@@ -1220,7 +1195,7 @@ unsigned int CNextBulkView_6f3e47::Func_6f5620(unsigned char param_2, int param_
         switch (cVar2) {
             case '\0':
             case '\x01':
-                ((CDoor_6cf*)((void*)(param_3 + (uVar3 * 3 + 0xb7) * 8)))->Func_6f6270((float)(0.0));
+                ((CDoor*)((void*)(param_3 + (uVar3 * 3 + 0xb7) * 8)))->Open((float)(0.0));
                 *(unsigned char*)(uVar3 + 9 + param_1) = 2;
                 return 1;
             case '\x02':
@@ -1240,7 +1215,7 @@ unsigned int CNextBulkView_6f3e47::Func_6f5620(unsigned char param_2, int param_
 }
 
 // 0x6f59e0
-unsigned int Func_6f59e0(unsigned int param_1) {
+unsigned int CDamageManager::GetCarNodeIndexFromPanel(unsigned int param_1) {
     unsigned int uVar1;
 
     uVar1 = 0xffffffff;
@@ -1260,7 +1235,7 @@ unsigned int Func_6f59e0(unsigned int param_1) {
 }
 
 // 0x6f5a40
-unsigned int Func_6f5a40(unsigned int param_1) {
+unsigned int CDamageManager::GetCarNodeIndexFromDoor(unsigned int param_1) {
     unsigned int uVar1;
 
     uVar1 = 0xffffffff;
@@ -1339,14 +1314,6 @@ void CNextBulkView_6f3e47::Func_6f6d20(int param_2, int param_3, unsigned int* p
     return;
 }
 
-class CBranchBulkCall_6f56d0 {
-public:
-    unsigned int Call(char); // 0x6f56d0
-};
-class CBranchBulkCall_6f5780 {
-public:
-    bool Call(char); // 0x6f5780
-};
 class CBranchBulkCall_6f6c60 {
 public:
     void Call(int, int, unsigned int*); // 0x6f6c60
@@ -1358,9 +1325,8 @@ extern float gBranchDraft_94a684;  // 0x94a684
 extern float gBranchDraft_94a6f0;  // 0x94a6f0
 
 // Field offsets follow the original object layout.
-class CBranchBulkView_6f3e47 {
+class CBranchBulkView_6f3e47 { // only 0x6f7eb0 left: a floating-object method (CFloat_6f8 has the same address)
 public:
-    unsigned int Func_6f57d0(int param_2, int param_3, float param_4, float unused0);
     void Func_6f7eb0(int param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x10];
@@ -1386,7 +1352,8 @@ bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2); // 0x6f5330
 // component 0xf also by 0x8a23c8): nothing unless the vehicle takes damage (+0x868 & 0x10) and it exceeds
 // 0x8bcd04, then the component's group (0x6f5330) decides what breaks; returns whether it did
 // 0x6f57d0
-unsigned int CBranchBulkView_6f3e47::Func_6f57d0(int param_2, int comp, float param_4, float unused0) {
+unsigned int CDamageManager::ApplyDamage(void* vehicle, int comp, float param_4, float unused0) {
+    int param_2 = (intptr_t)vehicle;
     if (!(*(unsigned char*)(param_2 + 0x868) & 0x10))
         return 0;
     int part = comp;
@@ -1400,20 +1367,20 @@ unsigned int CBranchBulkView_6f3e47::Func_6f57d0(int param_2, int comp, float pa
         return 0;
     switch (group) {
         case 1:
-            ((CDamageManager*)this)->Func_6f5750((unsigned char)sub);
+            this->ProgressWheelDamage((unsigned char)sub);
             return 1;
         case 2:
         case 3:
         case 4:
-            if (((CNextBulkView_6f3e47*)this)->Func_6f5620((unsigned char)sub, param_2) & 0xff)
+            if (this->ProgressDoorDamage((unsigned char)sub, param_2) & 0xff)
                 ((CAutomobile*)param_2)->Func_6dfb70((unsigned char)sub, 0);
             return 1;
         case 5:
-            this->field_10 =
-                (this->field_10 & ~(3u << ((unsigned char)(sub * 2)))) | (1u << ((unsigned char)(sub * 2)));
+            this->m_nLightsStatus =
+                (this->m_nLightsStatus & ~(3u << ((unsigned char)(sub * 2)))) | (1u << ((unsigned char)(sub * 2)));
             /* fall through */
         case 0:
-            if (((CBranchBulkCall_6f56d0*)this)->Call(sub) & 0xff) {
+            if (this->ProgressPanelDamage(sub) & 0xff) {
                 if (group == 0)
                     ((CBranchBulkCall_6df8c0*)param_2)->Call((unsigned char)sub, 0);
                 else
@@ -1788,9 +1755,9 @@ LAB_006f723f:
 unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 
 // 0x6f56d0
-unsigned int CBranchBulkCall_6f56d0::Call(char a0) {
+unsigned int CDamageManager::ProgressPanelDamage(char a0) {
     unsigned char s = (unsigned char)(a0 * 4);
-    unsigned int* flags = (unsigned int*)((char*)this + 0x14);
+    unsigned int* flags = &this->m_nPanelsStatus;
     unsigned char v = (unsigned char)((*flags >> (s & 0x1f)) & 0xf);
     if (v == 2) {
         if (a0 == 4) {
@@ -1806,9 +1773,9 @@ unsigned int CBranchBulkCall_6f56d0::Call(char a0) {
 }
 
 // 0x6f5780
-bool CBranchBulkCall_6f5780::Call(char a0) {
+bool CDamageManager::ProgressAeroplaneDamage(char a0) {
     unsigned char s = (unsigned char)((a0 - 12) * 2);
-    unsigned int* flags = (unsigned int*)((char*)this + 0x14);
+    unsigned int* flags = &this->m_nPanelsStatus;
     unsigned char v = (unsigned char)((*flags >> s) & 3);
     if (v == 2) return false;
     *flags = (*flags & ~(3u << s)) | ((unsigned int)(unsigned char)(v + 1) << s);
@@ -1816,47 +1783,47 @@ bool CBranchBulkCall_6f5780::Call(char a0) {
 }
 
 // 0x6f6320
-bool CDoor_6cf::Func_6f6320() { return (float)fabs(field_c) >= (float)fabs(field_0) - 0.5 ? true : false; } // fully open
+bool CDoor::IsFullyOpen() { return (float)fabs(m_angle) >= (float)fabs(m_openAngle) - 0.5 ? true : false; }
 
 // 0x6f6360
-bool CDoor_6cf::Func_6f6360() {
-    float d = fabs(field_10 - field_c);
-    field_10 = field_c;
+bool CDoor::Func_6f6360() {
+    float d = fabs(m_prevAngle - m_angle);
+    m_prevAngle = m_angle;
     return d > 0.002f;
 }
 
 // 0x6f63a0
-float CDoor_6cf::Func_6f63a0() {
-    float a = fabs(field_4);
-    float b = fabs(field_0);
-    if (b < a) return field_0;
-    return field_4;
+float CDoor::Func_6f63a0() {
+    float a = fabs(m_closedAngle);
+    float b = fabs(m_openAngle);
+    if (b < a) return m_openAngle;
+    return m_closedAngle;
 }
 
 // 0x6f63d0
-float CDoor_6cf::Func_6f63d0() {
-    float a = fabs(field_4);
-    float b = fabs(field_0);
-    if (b < a) return field_4;
-    return field_0;
+float CDoor::Func_6f63d0() {
+    float a = fabs(m_closedAngle);
+    float b = fabs(m_openAngle);
+    if (b < a) return m_closedAngle;
+    return m_openAngle;
 }
 
 // 0x6f6400
-void CDoor_6cf::Func_6f6400(float ratio) {
-    field_10 = field_c;
-    float m = fabs(field_4) <= fabs(field_0) ? field_0 : field_4;
+void CDoor::Func_6f6400(float ratio) {
+    m_prevAngle = m_angle;
+    float m = fabs(m_closedAngle) <= fabs(m_openAngle) ? m_openAngle : m_closedAngle;
     if (ratio < 1.0f) {
-        field_c = m * ratio;
+        m_angle = m * ratio;
         return;
     }
     ((unsigned char*)this)[9] = 1; // sic: pad_9 set when the ratio reaches 1
-    field_c = m;
+    m_angle = m;
 }
 
 // 0x6f6a90
-bool CDoor_6cf::Func_6f6a90() {
-    float c = field_c;
-    float m = fabs(field_0) < fabs(field_4) ? field_4 : field_0;
+bool CDoor::Func_6f6a90() {
+    float c = m_angle;
+    float m = fabs(m_openAngle) < fabs(m_closedAngle) ? m_closedAngle : m_openAngle;
     return m == c;
 }
 
@@ -1865,9 +1832,9 @@ extern float g_94b358_6f3;  // 0x94b358
 extern double g_8adcc0_6f3; // 0x8adcc0
 
 // 0x6f6ae0
-bool CDoor_6cf::Func_6f6ae0() {
-    float a = fabs(field_c);
-    float m = fabs(field_4) <= fabs(field_0) ? field_0 : field_4;
+bool CDoor::Func_6f6ae0() {
+    float a = fabs(m_angle);
+    float m = fabs(m_closedAngle) <= fabs(m_openAngle) ? m_openAngle : m_closedAngle;
     return fabs(m) - 1.0 <= a;
 }
 
@@ -1970,7 +1937,7 @@ bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2) {
 }
 
 // 0x6f5910
-void CDamageMgr_6cfae0::FuckCarCompletely_6f5910(bool skip) {
+void CDamageManager::FuckCarCompletely(bool skip) {
     char* o = (char*)this;
     if (!skip) {
         float f = (float)(rand() & 0xffff) * g_8a1cf8;
@@ -1982,13 +1949,13 @@ void CDamageMgr_6cfae0::FuckCarCompletely_6f5910(bool skip) {
     *(short*)(o + 0xd) = (short)v;
     int i = 3;
     do {
-        unsigned char bl = (unsigned char)((this->field_10 >> 0x14) & 0xf);
+        unsigned char bl = (unsigned char)((this->m_nLightsStatus >> 0x14) & 0xf);
         if (bl == 2) {
             if (rand() & 7) goto skip1;
         } else if (bl == 3) {
             goto skip1;
         }
-        this->field_10 = ((unsigned int)(unsigned char)(bl + 1) << 0x14) | (this->field_10 & 0xff0fffff);
+        this->m_nLightsStatus = ((unsigned int)(unsigned char)(bl + 1) << 0x14) | (this->m_nLightsStatus & 0xff0fffff);
     skip1:
         unsigned char bl2 = (unsigned char)(o[0x17] & 0xf);
         if (bl2 == 2) {
@@ -1996,11 +1963,11 @@ void CDamageMgr_6cfae0::FuckCarCompletely_6f5910(bool skip) {
         } else if (bl2 == 3) {
             goto skip2;
         }
-        this->field_10 = ((unsigned int)(unsigned char)(bl2 + 1) << 0x18) | (this->field_10 & 0xf0ffffff);
+        this->m_nLightsStatus = ((unsigned int)(unsigned char)(bl2 + 1) << 0x18) | (this->m_nLightsStatus & 0xf0ffffff);
     skip2:;
     } while (--i != 0);
-    (*(unsigned int*)&this->field_d) = 0;
-    this->field_10 = 0;
+    (*(unsigned int*)(o + 0xd)) = 0;
+    this->m_nLightsStatus = 0;
     o[0x4] = (char)0xfa;
 }
 

@@ -7,7 +7,7 @@
 #include "DamageMgr.h"
 #include "IdList.h"
 #include "Wanted.h"
-#include "PedIntel.h"
+#include "PedIntelligence.h"
 #include "EventGroup.h"
 #include "Camera.h"
 #include "PathFind.h"
@@ -1695,7 +1695,7 @@ void SlowCarDownForPeds(CPtrNode** list, char* veh, float x1, float y1, float x2
         CEventPotentialGetRunOver ev((CVehicle*)veh);
         ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
         if (*(char**)(veh + 0x460) && ((CPed*)*(char**)(veh + 0x460))->IsPlayer())
-            ((CPedIntel*)*(char**)(ped + 0x47c))->Func_422240(2);
+            ((CPedIntelligence*)*(char**)(ped + 0x47c))->Func_422240(2);
     }
 }
 

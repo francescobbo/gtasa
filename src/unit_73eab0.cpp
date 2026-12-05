@@ -5,7 +5,8 @@
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Bike.h"
-#include "Unk_70a21d.h"
+#include "Im2DVertex.h"
+#include "Rgba_72f340.h"
 #include "Vector.h"
 #include "RealTimeShadowManager.h"
 #include "ColTrianglePlane.h"
@@ -31,7 +32,7 @@
 #include "BaseModelInfo.h"
 #include "AEAudioGameState.h"
 #include "FxQuality.h"
-#include "Unk_548b80.h"
+#include "FireMgr.h"
 #include "List.h"
 #include "Placeable.h"
 #include "Timer.h"
@@ -1693,7 +1694,7 @@ ripples:
         SuspendCounter();
         if (gPhotoSave_cdb240) {
             RenderPedWeapons();
-            gList.Func_54ec70();
+            gWeaponPedsForPC.RemoveAll();
             SetUserFilesWorkDir();
             int n = 1;
             sprintf(g_bfe9b0, "Gallery\\gallery%d.jpg", 1);

@@ -1642,7 +1642,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
             if (skipCol || skip)
                 continue;
             e->m_ScanCode = gScanCode;
-            int num = ProcessEntityCollision((intptr_t)e, (intptr_t)cps);
+            int num = ProcessEntityCollision(e, (CColPoint*)cps);
             for (int i = 0; i < num; i++) {
                 CVector& nrm = cps[i].normal;
                 if (!(cps[i].field_28 > 0.0f) || (cps[i].field_24[0] >= 13 && cps[i].field_24[0] <= 16))
@@ -1715,8 +1715,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
 // collision points against another entity (its matrix made if missing); both remember the hit,
 // and a building / fixed entity marks this one (0x1000)
 // 0x557c30
-int CPhysical::ProcessEntityCollision(int a0, int a1) {
-    CEntity* other = (CEntity*)a0;
+int CPhysical::ProcessEntityCollision(CEntity* other, CColPoint* a1) {
     if (!other->m_matrix) {
         other->AllocateMatrix();
         other->m_placement.UpdateMatrix(other->m_matrix);
@@ -1724,7 +1723,7 @@ int CPhysical::ProcessEntityCollision(int a0, int a1) {
     CMatrix* m2 = other->m_matrix;
     void* col = (char*)gModelInfos[m_modelIndex]->m_pColModel;
     CMatrix* m1 = m_matrix;
-    int n = ProcessColModels_417140(m1, col, m2, other->GetColModel(), (void*)a1, 0, 0, false);
+    int n = ProcessColModels_417140(m1, col, m2, other->GetColModel(), a1, 0, 0, false);
     if (n > 0) {
         AddCollidedEntity(other);
         if (other->m_type != 1)
@@ -2982,7 +2981,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                 if (m_flagBits.bit0 && !f19 && !D) {
                     if ((e->m_typeStatus & 7) != 1 && !(pe->m_physicalFlags & 8) && !f2a) {
                         *(unsigned short*)&e->m_ScanCode = gScanCode;
-                        int n = ProcessEntityCollision((intptr_t)e, (intptr_t)cps);
+                        int n = ProcessEntityCollision(e, (CColPoint*)cps);
                         int count = 0;
                         if (n <= 0)
                             continue;
@@ -3100,7 +3099,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                     } else {
                         // against a building / fixed entity: only this moves
                         *(unsigned short*)&e->m_ScanCode = gScanCode;
-                        int n = ProcessEntityCollision((intptr_t)e, (intptr_t)cps);
+                        int n = ProcessEntityCollision(e, (CColPoint*)cps);
                         if (n <= 0)
                             continue;
                         float maxA = 0.0f;
@@ -3196,7 +3195,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                 } else {
                     *(unsigned short*)&e->m_ScanCode = gScanCode;
                     if (!D) {
-                        int n = ProcessEntityCollision((intptr_t)e, (intptr_t)cps);
+                        int n = ProcessEntityCollision(e, (CColPoint*)cps);
                         if ((m_physicalFlags & 0x10000) && !f19 && n > 0)
                             return true;
                         if (n == 0 && m_ignoredCollisionEntity == e && (CPhysical*)FindPlayerPed(-1) == this)
@@ -3248,7 +3247,7 @@ bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
             if (e == this || skip || *(unsigned short*)&e->m_ScanCode == gScanCode || !(e->m_flags & 1) || !e->IsPointInBoundSphere(&centre, radius))
                 continue;
             *(unsigned short*)&e->m_ScanCode = gScanCode;
-            int n = ProcessEntityCollision((intptr_t)e, (intptr_t)colPoints);
+            int n = ProcessEntityCollision(e, colPoints);
             if (n <= 0)
                 continue;
             CPhysical* p = (CPhysical*)e;

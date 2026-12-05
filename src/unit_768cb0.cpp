@@ -4,7 +4,7 @@
 #include "FireMgr.h"
 #include "Cam.h"
 #include "AnimAssoc.h"
-#include "PedIntel.h"
+#include "PedIntelligence.h"
 #include "Vehicle.h"
 #include "AudioEngine.h"
 #include "Weapon.h"
@@ -53,7 +53,7 @@
 #include "ShotInfo.h"
 #include "Explosion.h"
 #include "ProjectileInfo.h"
-#include "Unk_548b80.h"
+#include "FireMgr.h"
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // clears an owner reference (ped, type 3) once that ped is no longer alive
@@ -1509,9 +1509,9 @@ int CWeapon::Func_76edb0(char* ped) {
         mode == 0x27 || mode == 0x28 || mode == 0x34)
         return 0;
     Func_7771e0_76cee0(type, 1);
-    char* cam = gCamera.m_cams[gActiveCam].pad + 0xc;
-    float from[3] = {*(float*)(cam + 0x190), *(float*)(cam + 0x194), *(float*)(cam + 0x198)};
-    float dir[3] = {*(float*)(cam + 0x184), *(float*)(cam + 0x188), *(float*)(cam + 0x18c)};
+    CCam& cam = gCamera.m_cams[gActiveCam];
+    float from[3] = {cam.field_19c, cam.field_1a0, *(float*)&cam.pad_1a4[0]};
+    float dir[3] = {cam.field_190.x, cam.field_190.y, cam.field_190.z};
     if (g_8b8088 < dir[2] * g_8be478 + (dir[0] * g_8a1dd8 - dir[1] * g_8be480))
         gDat_94c71c = (gDat_94c71c + 1) & 7;
     ((CVector*)dir)->Normalise(); // 0x5b3380
@@ -1882,7 +1882,7 @@ void CWeapon::Update(CPed* ped) {
                         char* anim = RpAnimBlendClumpGetAssociation_770(ped->m_rwObject, id);
                         if (!anim)
                             anim = RpAnimBlendClumpGetAssociation_770(ped->m_rwObject, info->Func_6b2350());
-                        bool busy = ((CPedIntel*)(*(char**)&ped->m_intelligence))->Func_61d310() != 0;
+                        bool busy = ((CPedIntelligence*)(*(char**)&ped->m_intelligence))->Func_61d310() != 0;
                         if (anim) {
                             float t = (float)(info->Func_76d590((ped->field_46c >> 26) & 1) * 0.001f);
                             if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
@@ -1974,17 +1974,17 @@ void CVehicle::Func_775260() {
         }
     }
     weapon->Update(0);
-    char* cam = gCamera.m_cams[gActiveCam].pad + 0xc;
-    unsigned short mode = *(unsigned short*)cam;
+    CCam& cam = gCamera.m_cams[gActiveCam];
+    unsigned short mode = cam.m_nMode;
     if (mode == 1 || g_bfc477_775 || mode == 0x31) {
         if (pad->Func_5507b0())
             left = true;
         if (pad->Func_5507f0())
             right = true;
     } else {
-        if (cam[-4])
+        if (cam.field_8)
             left = true;
-        if (cam[-3])
+        if (cam.field_9)
             right = true;
     }
     bool aim = ownAnims ? fire : left || right;
@@ -2053,7 +2053,7 @@ float g_d1622c = g_94d9f8 * 10.0; // 0xd1622c
 // global collision models (static initializers)
 // 0x89d000 target: ??__EgColModel_d16230@@YAXXZ
 // 0x89e110 target: ??__FgColModel_d16230@@YAXXZ
-CColModel_41a gColModel_d16230; // 0xd16230
+CColModel gColModel_d16230; // 0xd16230
 
 
 // 0x76d0c0
@@ -2233,18 +2233,18 @@ bool CWeapon::Func_76da70(CVector* out, float* outDist) {
     char* info = Func_7771e0_76d6(type, 1);
     float scale = *(float*)(info + 8);
     unsigned char idx = gActiveCam;
-    char* t = gCamera.m_cams[idx].pad + 0x190;
-    float v0 = (float)(*(float*)(t + 0) * g_8a1dd0);
-    float v1 = (float)(*(float*)(t + 4) * g_8a1dd0);
-    float v2 = (float)(*(float*)(t + 8) * g_8a1dd0);
+    CCam& t = gCamera.m_cams[idx];
+    float v0 = (float)(t.field_190.x * g_8a1dd0);
+    float v1 = (float)(t.field_190.y * g_8a1dd0);
+    float v2 = (float)(t.field_190.z * g_8a1dd0);
     CVector start;
-    start.x = *(float*)(t + 0xc) + v0;
-    start.y = *(float*)(t + 0x10) + v1;
-    start.z = *(float*)(t + 0x14) + v2;
+    start.x = t.field_19c + v0;
+    start.y = t.field_1a0 + v1;
+    start.z = *(float*)&t.pad_1a4[0] + v2;
     CVector dir;
-    dir.x = *(float*)(t + 0);
-    dir.y = *(float*)(t + 4);
-    dir.z = *(float*)(t + 8);
+    dir.x = t.field_190.x;
+    dir.y = t.field_190.y;
+    dir.z = t.field_190.z;
     dir.Normalise();
     dir.x = dir.x * scale;
     dir.y = dir.y * scale;
@@ -2595,7 +2595,7 @@ int __fastcall Func_771be0(int* weapon, int /* edx */, char* owner, float* from,
             deg = FL_771(owner, 0x10);
         deg = (float)(deg * 180.0 / 3.1415927410125732);
         char* player = FindPlayerPed(-1);
-        if (owner == player && ((CCam*)((char*)(&gCamera.m_cams[0])))->Func_516ee0()) {
+        if (owner == player && gCamera.m_cams[0].Func_516ee0()) {
             CVector a = {0.0f, 0.0f, 0.0f};
             CVector b = {0.0f, 0.0f, 0.0f};
             CVector org0 = {ox, oy, oz};
@@ -2815,7 +2815,7 @@ void CVehicle::Func_7712e0() {
 // otherwise (when the timer at +0x4d4 is old) set +0x4ab to 0x14
 void CVehicle::Func_772770() {
     char* ped = (char*)this;
-    if (*(int*)(gCamera.m_cams[gActiveCam].pad + 0xc + 0x1c) != 3)
+    if (gCamera.m_cams[gActiveCam].field_28 != 3)
         return;
     CPad* pad = GetPad_772(0);
     char* owner = (char*)this->m_driver;
@@ -3013,21 +3013,21 @@ void Func_8547ea_768();                                                         
 // draft: the camera-aimed shot probe for weapon types 0x22, 0x07, 0x2e, 0x08, 0x33, 0x2a, 0x27, 0x28, 0x34, 0x2d.
 // Ghidra shows the owner argument as a float, but it is used as a pointer and later reused as a float: kept raw here.
 char Func_774e80_768(int* weapon, int owner) {
-    char* cam = gCamera.m_cams[g_bfc4a1].pad + 0xc;
-    short type = *(short*)cam;
+    CCam& cam = gCamera.m_cams[g_bfc4a1];
+    short type = (short)cam.m_nMode;
     if (type != 0x22 && type != 7 && type != 0x2e && type != 8 && type != 0x33 &&
         type != 0x2a && type != 0x27 && type != 0x28 && type != 0x34 && type != 0x2d)
         return 0;
 
     char* info = Func_7771e0_76cee0(*weapon, 1);
     float from[3], to[3], dir[3], hitp[3];
-    from[0] = *(float*)(cam + 0x190);
-    from[1] = *(float*)(cam + 0x194);
-    from[2] = *(float*)(cam + 0x198);
+    from[0] = cam.field_19c;
+    from[1] = cam.field_1a0;
+    from[2] = *(float*)&cam.pad_1a4[0];
     float range = *(float*)(info + 8);
-    dir[0] = range * *(float*)(cam + 0x184) * k_8a2220;
-    dir[1] = *(float*)(cam + 0x188) * k_8a2220 * range;
-    dir[2] = range * k_8a2220 * *(float*)(cam + 0x18c);
+    dir[0] = range * cam.field_190.x * k_8a2220;
+    dir[1] = cam.field_190.y * k_8a2220 * range;
+    dir[2] = range * k_8a2220 * cam.field_190.z;
     to[0] = from[0] + dir[0];
     to[1] = from[1] + dir[1];
     to[2] = from[2] + dir[2];
@@ -3072,9 +3072,9 @@ char Func_774e80_768(int* weapon, int owner) {
             fp *= k_8a2248;
 
         int r = (rand_750() & 0x7f) - 0x40;
-        *(float*)(cam + 0xb0) = (float)r * fp + *(float*)(cam + 0xb0);
+        cam.field_bc = (float)r * fp + cam.field_bc;
         r = (rand_750() & 0x7f) - 0x40;
-        *(float*)(cam + 0xa0) = (float)r * fp + *(float*)(cam + 0xa0);
+        cam.m_fVerticalAngle = (float)r * fp + cam.m_fVerticalAngle;
 
         double t = (k_8a1d50 - (double)Func_853e30()) / k_8a1bd0;
         double clamped = 0.0;

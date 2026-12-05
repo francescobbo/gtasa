@@ -1,42 +1,8 @@
 #pragma once
 // Helper declarations for rough first drafts in src/Entity/Vehicle/Automobile.cpp.
 
-struct CDamageMgr_6cfae0 {
-    void Reset_6f53d0();                                         // 0x6f53d0
-    void SetPanelStatus_6f5440(int panel, int status);           // 0x6f5440
-    unsigned char GetPanelStatus_6f5470(int panel);              // 0x6f5470
-    void SetWheelStatus_6f5490(int wheel, unsigned char status); // 0x6f5490
-    int GetWheelStatus_6f54b0(int wheel);                        // 0x6f54b0
-    void SetDoorStatus_6f54c0(int door, unsigned char status);   // 0x6f54c0
-    int GetDoorStatus_6f5530(int door);                          // 0x6f5530
-    void FuckCarCompletely_6f5910(bool skip);                    // 0x6f5910
-    static int GetPanelNode_6f59e0(int panel);                   // 0x6f59e0 (cdecl, no this)
-    static int GetDoorNode_6f5a40(int door);                     // 0x6f5a40 (cdecl, no this)
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x9];
-    unsigned int field_9; // +0x9
-    short field_d;        // +0xd
-    char pad_f[0x1];
-    unsigned int field_10; // +0x10
-    unsigned int field_14; // +0x14
-};
-
-struct CDoor_6cfae0 {
-    void Retract_6f6270(float ratio); // 0x6f6270
-};
-
 struct CPanel_6cfae0 {
     void SetPanel_6f6470(int a0, int a1, float a2); // 0x6f6470
-};
-
-struct CMatrix_6cfae0 {
-    char pad[0x48];
-    void CopyToRwMatrix_5b11d0(void* rwMat);                 // 0x5b11d0
-    void SetTranslateOnly_5b1390(float x, float y, float z); // 0x5b1390
-    void UpdateRW_5b1e00();                                  // 0x5b1e00
-    void SetRotateZOnly_5b1f00(float angle);                 // 0x5b1f00
-    void SetRotate_5b20b0(float x, float y, float z);        // 0x5b20b0
-    void Attach_5b2470(void* rwMat, bool own);               // 0x5b2470
 };
 
 struct CColSphere_6cfae0 {

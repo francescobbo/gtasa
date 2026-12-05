@@ -14,7 +14,6 @@
 #include "Vector.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-#include "EventHandler.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PathFind.h"
@@ -528,7 +527,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
                 *ev = (void*)g_8a2ab4;
             }
             CEventGroupEvent evg((CPed*)ped, (CEvent*)ev);
-            ((CEventHandler*)((char*)(intptr_t)h + 0x30))->Func_612ef0(&evg);
+            ((CPedGroupIntelligence*)((char*)(intptr_t)h + 0x30))->AddEvent(&evg);
             return false;
         }
         if (g_9e22a4 != 1) {
@@ -572,7 +571,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
                 *ev = (void*)g_8a2ab4;
             }
             CEventGroupEvent evg((CPed*)ped, (CEvent*)ev);
-            ((CEventHandler*)((char*)(intptr_t)h + 0x30))->Func_612ef0(&evg);
+            ((CPedGroupIntelligence*)((char*)(intptr_t)h + 0x30))->AddEvent(&evg);
         }
         if (*(char*)(g_9e229c + 0x32) == 0 || *self == 0) {
             return false;

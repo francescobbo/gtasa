@@ -4,8 +4,8 @@
 #include "Fx.h"
 #include "ColModel_41a.h"
 #include "DamageMgr.h"
-#include "Intel.h"
-#include "TaskMgr.h"
+#include "PedIntelligence.h"
+#include "TaskManager.h"
 
 class CDraft_5483f0 {
 public:

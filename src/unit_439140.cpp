@@ -1,6 +1,5 @@
 #include "Acquaintance.h"
 #include "DataGlobals.h"
-#include "Scanner.h"
 #include "Pool.h"
 #include "Text.h"
 #include "Vehicle.h"
@@ -17,6 +16,7 @@
 #include "PlayerInfo.h"
 #include "DataGlobalsC.h"
 #include "PedPool.h"
+#include "KeyboardState.h"
 void Func_43b630();    // 0x43b630
 void Func_43bb10();    // 0x43bb10
 void Func_43c4e0(int); // 0x43c4e0
@@ -477,8 +477,6 @@ void CPlaceable::SetOrientation(float x, float y, float z) {
     m_placement.heading = z;
 }
 
-extern unsigned short gKeysNew_c00548[256]; // 0xc00548: key down this frame
-extern unsigned short gKeysOld_c002d8[256]; // 0xc002d8: key down last frame
 extern char g_bd6f3d;                       // 0xbd6f3d
 extern char gCheatString_9e0c38[30];        // 0x9e0c38: typed keys, newest first
 extern unsigned gCheatHashes_914448[0x5c];  // 0x914448
@@ -494,7 +492,7 @@ void IncrementStat(unsigned short stat, float v);           // 0x572cd0
 // 0x43bf50
 void DoCheats() {
     for (int k = 0; k < 256; k++) {
-        if (!gKeysNew_c00548[k] || gKeysOld_c002d8[k] || g_bd6f3d)
+        if (!gNewKeyState.standardKeys[k] || gOldKeyState.standardKeys[k] || g_bd6f3d)
             continue;
         for (int i = 0x1c; i >= 0; i--)
             gCheatString_9e0c38[i + 1] = gCheatString_9e0c38[i];
@@ -1053,7 +1051,7 @@ void Func_43c0a0() {
                             unsigned int mask = Func_6251d0(j);
                             ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(4, mask);
                         } while (++j <= 0x16);
-                        void* nearest = ((CScanner*)(*(char**)((char*)ped + 0x47c) + 0x124))->GetClosest();
+                        void* nearest = ((CPedIntelligence*)*(char**)((char*)ped + 0x47c))->m_pedScanner.GetClosestPedInRange();
                         if (nearest) {
                             CEventAcquaintancePedHate ev((CPed*)nearest);
                             ev.field_e = 1000;

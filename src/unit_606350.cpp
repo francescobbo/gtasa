@@ -17,13 +17,16 @@
 #include <math.h>
 #include <iterator>
 #include <vector>
-#include "Unk_6077f0.h"
+#include "Vector.h"
 #include "PedGroup.h"
 
 // The std::vector<T> the attractor code uses (MSVC 2010, iterator debugging off: first, last, end, then the
 // empty allocator at +0xc): the compiler emits their out-of-line members here, the `target:` lines name them.
 // Which of the 4-byte instantiations an address is follows the order of the allocate() copies (0x6076d0 ...).
 extern std::vector<CTask*> g_c9671c; // 0xc9671c
+// The shelter attractor's offsets (filled by 0x60b1c0): a std::vector<CVector> as the original keeps it
+// (MSVC 2010: first, last, end, then the empty allocator at +0xc).
+extern std::vector<CVector> g_c9672c; // 0xc9672c
 // The original calls these std::vector members out of line (this compiler inlines them into the callers when
 // they are called as members): the call sites go through address declarations of the members the `target:`
 // lines below emit.
@@ -1256,8 +1259,7 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
         ComputeAttractHeading(k - 1, (intptr_t)&heading);
         float f = field_48;
         CTaskComplexSequence* seq = new CTaskComplexSequence();
-        void* m = CTask::operator new(0x20);
-        seq->AddTask((CTask*)(m ? ((CTaskSimpleStandStill*)m)->Func_651550(k * 2000, false, false, g_8a251c) : 0));
+        seq->AddTask(new CTaskSimpleStandStill(k * 2000, false, false, g_8a251c));
         seq->AddTask(new CTaskComplexGoToAttractor(this, &pos, heading, f, k - 1, 4));
         Func_60a8b0(p, seq);
     }

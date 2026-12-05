@@ -3,9 +3,13 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Pool.h"
 #include "Vector.h"
+#include "Box.h"
 #include "EntryInfoNode.h"
 #include "EntryInfoList.h"
-#include "ColModel_41a.h"
+#include "ColModel.h"
+#include "ColData.h"
+#include "ColBox.h"
+#include "ColTriangle.h"
 #include "ColSphere.h"
 #include "BaseModelInfo.h"
 #include "CDamageAtomicModelInfo.h"
@@ -43,18 +47,12 @@ public:
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950 (unit_5483f0.cpp)
 extern char gLineBuffer[0x200];                  // 0xbfeb38
 
-class CBoxHolder { // name inferred: its three constructors call the CBox constructor 0x41a870 on this and return this
+class CBoxHolder : public CBoundingBox { // name inferred: its three constructors call the CBoundingBox constructor 0x41a870 on this and return this
 public:
-    void Func_41a870(); // 0x41a870
     CBoxHolder* Func_5475f0();
     CBoxHolder* Func_547600();
     CBoxHolder* Func_547610();
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-    char field_10; // +0x10
-    char pad_11[0xf];
+    char field_18[0x8]; // +0x18
     float field_20; // +0x20
     char pad_24[0xd];
     char field_31; // +0x31
@@ -136,26 +134,6 @@ char* LoadLine(FILE* f) {
     return p;
 }
 
-// Collision data (0x30 header + volumes): counts +0 spheres, +2 boxes, +4 faces, +6 lines, flags +7
-// (4: has shadow mesh), arrays +8 spheres, +0xc boxes, +0x10 lines, +0x14 vertices, +0x18 faces,
-// +0x1c planes, +0x20 shadow faces, +0x24 shadow vertices, +0x28 shadow vertex array,
-// +0x2c shadow faces array. Fields by offset.
-struct CColData_547 {
-    unsigned CountShadowVertices();
-    CColData_547(); // 0x419d90
-    short numSpheres, numBoxes, numFaces;
-    unsigned char numLines, flags;
-    char* spheres;
-    char* boxes;
-    char* lines;
-    char* vertices;
-    char* faces;
-    void* planes;
-    int numShadowFaces;
-    int numShadowVertices;
-    char* shadowVertices;
-    unsigned short* shadowFaces;
-};
 // next line of a text buffer (commas and control characters become spaces); null at the end
 // 0x547070
 char* ReadLineFromBuffer_547070(char** buf, int* size) {
@@ -318,12 +296,12 @@ bool LoadClumpFromStream_547360(void* s, int id) {
 
 // number of shadow vertices: the largest index in the shadow faces, plus one
 // 0x5475b0
-unsigned CColData_547::CountShadowVertices() {
-    int n = numShadowFaces;
+unsigned CColData::CountShadowVertices() {
+    int n = m_nNumShadowTriangles;
     unsigned m = 0;
     if (!n)
         return 0;
-    const unsigned short* f = shadowFaces;
+    const unsigned short* f = (const unsigned short*)m_pShadowTriangles;
     for (; n > 0; n--, f += 4) {
         if (m < f[0]) m = f[0];
         if (m < f[1]) m = f[1];
@@ -337,19 +315,19 @@ int AddCarGenerator(float x, float y, float z, float angle, int model, short c1,
                     unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
 // 0x5475f0
 CBoxHolder* CBoxHolder::Func_5475f0() {
-    Func_41a870();
+    this->CBoundingBox::CBoundingBox();
     return this;
 }
 
 // 0x547600
 CBoxHolder* CBoxHolder::Func_547600() {
-    Func_41a870();
+    this->CBoundingBox::CBoundingBox();
     return this;
 }
 
 // 0x547610
 CBoxHolder* CBoxHolder::Func_547610() {
-    Func_41a870();
+    this->CBoundingBox::CBoundingBox();
     return this;
 }
 
@@ -438,72 +416,72 @@ bool Func_547500(void* stream, int model) {
 
 // the bounds of a version 1 collision file record: radius, centre, box min / max
 // 0x547560
-void LoadCollisionBounds_547560(const float* src, CColModel_41a* m) {
-    m->sphere[3] = src[0];
-    m->sphere[0] = src[1];
-    m->sphere[1] = src[2];
-    m->sphere[2] = src[3];
-    m->boxMin[0] = src[4];
-    m->boxMin[1] = src[5];
-    m->boxMin[2] = src[6];
-    m->boxMax[0] = src[7];
-    m->boxMax[1] = src[8];
-    m->boxMax[2] = src[9];
+void LoadCollisionBounds_547560(const float* src, CColModel* m) {
+    m->m_boundSphereRadius = src[0];
+    m->m_boundSphereCenter.x = src[1];
+    m->m_boundSphereCenter.y = src[2];
+    m->m_boundSphereCenter.z = src[3];
+    m->m_vecMin.x = src[4];
+    m->m_vecMin.y = src[5];
+    m->m_vecMin.z = src[6];
+    m->m_vecMax.x = src[7];
+    m->m_vecMax.y = src[8];
+    m->m_vecMax.z = src[9];
 }
 
 void* RwMalloc(int size, int hint); // 0x778660
 // a version 1 collision record (bounds, spheres, lines (skipped), boxes, vertices, faces) into m
 // 0x547620
-void LoadCollisionModel_547620(const char* src, CColModel_41a* m) {
+void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // name: unused (the caller 0x5d2e70 passes it)
     LoadCollisionBounds_547560((const float*)src, m);
-    CColData_547* d = new CColData_547;
-    m->data = (CColData_41a*)d;
+    CColData* d = new CColData;
+    m->m_pColData = d;
     const char* p = src + 0x2c;
-    d->numSpheres = *(short*)(src + 0x28);
-    if (d->numSpheres > 0) {
-        d->spheres = (char*)RwMalloc(d->numSpheres * 0x14, 0);
-        for (int i = 0; i < d->numSpheres; i++) {
-            ((CColSphere*)(d->spheres + i * 0x14))->Set_41aa80(*(float*)p, *(CVector*)(p + 4), p[0x10], p[0x11], p[0x13]);
+    d->m_nNumSpheres = *(short*)(src + 0x28);
+    if (d->m_nNumSpheres > 0) {
+        d->m_pSpheres = (CColSphere*)RwMalloc(d->m_nNumSpheres * 0x14, 0);
+        for (int i = 0; i < d->m_nNumSpheres; i++) {
+            d->m_pSpheres[i].Set_41aa80(*(float*)p, *(CVector*)(p + 4), p[0x10], p[0x11], p[0x13]);
             p += 0x14;
         }
     } else
-        d->spheres = 0;
+        d->m_pSpheres = 0;
     char numLines = *p;
     const short* q = (const short*)(p + 4);
-    d->numLines = numLines;
+    d->field_6 = numLines;
     if (numLines > 0)
         q += numLines * 0xc;
     else
-        d->lines = 0;
-    d->numLines = 0;
-    d->lines = 0;
-    d->numBoxes = *q;
+        d->m_pLines = 0;
+    d->field_6 = 0;
+    d->m_pLines = 0;
+    d->m_nNumBoxes = *q;
     const int* r = (const int*)(q + 2);
-    if (d->numBoxes > 0) {
-        d->boxes = (char*)RwMalloc(d->numBoxes * 0x1c, 0);
-        for (int i = 0; i < d->numBoxes; i++) {
-            ((CColLine_410*)(d->boxes + i * 0x1c))->Set(*(CVector*)r, *(CVector*)(r + 3), (char)r[6], ((char*)r)[0x19], ((char*)r)[0x1b]);
+    if (d->m_nNumBoxes > 0) {
+        d->m_pBoxes = (CColBox*)RwMalloc(d->m_nNumBoxes * 0x1c, 0);
+        for (int i = 0; i < d->m_nNumBoxes; i++) {
+            d->m_pBoxes[i].Set(*(CVector*)r, *(CVector*)(r + 3), (char)r[6], ((char*)r)[0x19], ((char*)r)[0x1b]);
             r += 7;
         }
     } else
-        d->boxes = 0;
+        d->m_pBoxes = 0;
     int numVertices = *r++;
     if (numVertices > 0) {
-        d->vertices = (char*)RwMalloc(numVertices * 6, 0);
+        d->m_pVertices = RwMalloc(numVertices * 6, 0);
         for (int off = 0; numVertices != 0; numVertices--, off += 6, r += 3) {
-            short* v = (short*)(d->vertices + off);
+            short* v = (short*)((char*)d->m_pVertices + off);
             v[0] = (short)(*(float*)&r[0] * 128.0);
             v[1] = (short)(*(float*)&r[1] * 128.0);
             v[2] = (short)(*(float*)&r[2] * 128.0);
         }
     } else
-        d->vertices = 0;
-    d->numFaces = (short)*r++;
-    if (d->numFaces > 0) {
-        d->faces = (char*)RwMalloc(d->numFaces * 8, 0);
+        d->m_pVertices = 0;
+    d->m_nNumTriangles = (short)*r++;
+    if (d->m_nNumTriangles > 0) {
+        d->m_pTriangles = (CColTriangle*)RwMalloc(d->m_nNumTriangles * 8, 0);
         int i;
-        for (i = 0; i < d->numFaces; i++) {
-            short* f = (short*)(d->faces + i * 8);
+        for (i = 0; i < d->m_nNumTriangles; i++) {
+            short* f = (short*)&d->m_pTriangles[i];
             f[0] = (short)r[0];
             f[1] = (short)r[1];
             f[2] = (short)r[2];
@@ -511,13 +489,13 @@ void LoadCollisionModel_547620(const char* src, CColModel_41a* m) {
             ((char*)f)[7] = ((char*)r)[0xf];
             r += 4;
         }
-        d->numFaces = (short)i;
+        d->m_nNumTriangles = (short)i;
     } else
-        d->faces = 0;
-    d->flags &= ~4;
-    d->shadowFaces = 0;
-    d->shadowVertices = 0;
-    ((CColData_547*)m->data)->numShadowVertices = 0;
-    if (d->numSpheres || d->numBoxes || d->numFaces)
-        m->flags |= 1;
+        d->m_pTriangles = 0;
+    d->field_7 &= ~4;
+    d->m_pShadowTriangles = 0;
+    d->m_pShadowVertices = 0;
+    m->m_pColData->m_nNumShadowVertices = 0;
+    if (d->m_nNumSpheres || d->m_nNumBoxes || d->m_nNumTriangles)
+        m->m_flags |= 1;
 }

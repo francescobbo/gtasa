@@ -1,7 +1,7 @@
 #pragma once
 // Classes left from row 0x56061a (not identified), and the raw pool shared by the units split from unit_56061a.cpp.
 // Everything else that lived here moved to its real class: CPlayerInfo (PlayerInfo.h), CWanted (Wanted.h),
-// CZone (Zone.h), CInteriorMgr / CNode_5ae1b0 (InteriorMgr.h, Unk_5a74b0.h), the pool flag accessors are
+// CZone (Zone.h), CInteriorMgr / CNode_5ae1b0 (InteriorMgr.h), the pool flag accessors are
 // ObjectPool<T> instances (Pool.h).
 
 // What is left is not one class: each class below holds methods of an object that is not identified.

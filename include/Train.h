@@ -60,7 +60,7 @@ public:
     int m_pTemporaryPassenger;         // +0x5cc
     CTrain* m_pPrevCarriage;           // +0x5d0
     CTrain* m_pNextCarriage;           // +0x5d4
-    CDoor_6cf m_aDoors[6];             // +0x5d8 (memset 0x90 in the ctor)
+    CDoor m_aDoors[6];            // +0x5d8 (memset 0x90 in the ctor)
     void* m_aTrainNodes[17];           // +0x668 (memset 0x44 in the ctor, cleared in SetModelIndex)
 };
 // CVehicle is 0x5a0 long; the ctor memsets m_aTrainNodes (0x44 bytes at +0x668), so the class ends at +0x6ac.

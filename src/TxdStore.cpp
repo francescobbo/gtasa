@@ -11,7 +11,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "Unk_70a21d.h"
+#include "RwPluginCB.h"
 
 // Unit 0x765c20-0x7667c0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): txd store.
 int Func_828450(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x828450
@@ -21,51 +21,24 @@ void* Func_765c50(void*, int, int);                                             
 extern int gPlugin_d14024;                                                           // 0xd14024
 void RwTextureDestroy(void* tex);                                                    // 0x828060 (RenderWare)
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
-struct PoolSlot_765db0 {
-    char b[0xc];
-};
-struct CPool_765db0 {
-    PoolSlot_765db0* slots; // +0x0
-    unsigned char* flags;   // +0x4
-    int capacity;           // +0x8
-    int firstFree;          // +0xc
-    int GetIndex_765db0(PoolSlot_765db0* p);
-    unsigned char GetFree_765dd0(int idx);
-    void SetFree_765e10(int idx, char v);
-    int GetFlags_765df0(int idx);
-    void SetFlags_765e40(int idx, char v);
-    void Delete_766230(PoolSlot_765db0* p);
-};
+// the txd pool's (gTxdPool, ObjectPool<CTxdDef>) out-of-line members
+// 0x765db0 target: ?GetIndex@?$ObjectPool@UCTxdDef@@@@QAEHPAUCTxdDef@@@Z
+template int ObjectPool<CTxdDef>::GetIndex(CTxdDef*);
 
-// 0x765db0
-int CPool_765db0::GetIndex_765db0(PoolSlot_765db0* p) { return p - slots; }
+// 0x765dd0 target: ?IsFreeAt@?$ObjectPool@UCTxdDef@@@@QAE_NH@Z
+template bool ObjectPool<CTxdDef>::IsFreeAt(int);
 
-// 0x765dd0
-unsigned char CPool_765db0::GetFree_765dd0(int idx) { return (unsigned char)(flags[idx] & 0x80) >> 7; }
+// 0x765e10 target: ?SetFreeAt@?$ObjectPool@UCTxdDef@@@@QAEXH_N@Z
+template void ObjectPool<CTxdDef>::SetFreeAt(int, bool);
 
-// 0x765e10
-void CPool_765db0::SetFree_765e10(int idx, char v) {
-    if (v)
-        flags[idx] |= 0x80;
-    else
-        flags[idx] &= 0x7f;
-}
+// 0x765df0 target: ?GetId@?$ObjectPool@UCTxdDef@@@@QAEHH@Z
+template int ObjectPool<CTxdDef>::GetId(int);
 
-// 0x765df0
-int CPool_765db0::GetFlags_765df0(int idx) { return flags[idx] & 0x7f; }
+// 0x765e40 target: ?SetIdAt@?$ObjectPool@UCTxdDef@@@@QAEXHE@Z
+template void ObjectPool<CTxdDef>::SetIdAt(int, unsigned char);
 
-// 0x765e40
-void CPool_765db0::SetFlags_765e40(int idx, char v) {
-    flags[idx] ^= (flags[idx] ^ v) & 0x7f;
-}
-
-// 0x766230
-void CPool_765db0::Delete_766230(PoolSlot_765db0* p) {
-    int idx = p - slots;
-    flags[idx] |= 0x80;
-    if (idx < firstFree)
-        firstFree = idx;
-}
+// 0x766230 target: ?Delete@?$ObjectPool@UCTxdDef@@@@QAEXPAUCTxdDef@@@Z
+template void ObjectPool<CTxdDef>::Delete(CTxdDef*);
 
 // 0x765e60 target: ?Flush@?$ObjectPool@UPoolSlot_765e60@@@@QAEXXZ
 struct PoolSlot_765e60;
@@ -401,24 +374,8 @@ int GetTxdNumRefs_766100(int slot) {
 }
 
 // Pool of 0xc-byte slots whose deleting dtor frees the slots' arrays with the scalar delete.
-struct PoolSlot_766260 {
-    char b[0xc];
-};
-template <>
-struct PoolFreesScalar<PoolSlot_766260> {
-    enum { value = 1 };
-};
-struct Pool_766260 : ObjectPool<PoolSlot_766260> {
-    Pool_766260* DeletingDtor_766260(unsigned char flags);
-};
-
-// 0x766260 target: ?DeletingDtor_766260@Pool_766260@@QAEPAU1@E@Z
-Pool_766260* Pool_766260::DeletingDtor_766260(unsigned char flags) {
-    Flush();
-    if (flags & 1)
-        operator delete(this);
-    return this;
-}
+// 0x766260 target: ?ScalarDeleting@?$ObjectPool@UCTxdDef@@@@QAEPAU1@D@Z
+template ObjectPool<CTxdDef>* ObjectPool<CTxdDef>::ScalarDeleting(char flags);
 
 // Frees every free-flagged-clear slot whose field_4 is zero (the first 5000 slots, 12 bytes each).
 // 0x7666a0

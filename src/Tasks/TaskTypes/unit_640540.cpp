@@ -13,12 +13,11 @@
 #include "Vehicle.h"
 #include "Bike.h"
 #include "Camera.h"
-#include "IntelScan.h"
 #include "AudioEngine.h"
 #include "Wanted.h"
 #include "EventGroup.h"
 #include "PedModelInfo.h"
-#include "ColModel_41a.h"
+#include "ColModel.h"
 #include "events/EventClasses.h"
 #include <stdlib.h>
 #include <math.h>
@@ -49,7 +48,7 @@ void RequestModel(int id, int flags);                                           
 void Func_73aa80(CVector pos, float r);                                                                                                             // 0x73aa80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c);                                 // 0x417140
-extern CColModel_41a gColModel_ca505c;                                                                                                              // 0xca505c the strike's col model (unit_6452b8.cpp)
+extern CColModel gColModel_ca505c;                                                                                                             // 0xca505c the strike's col model (unit_6452b8.cpp)
 CEventGroup* GetEventGlobalGroup();                                                                                                                 // 0x4b31c0
 extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
 extern float gMeleeLevels_ca5008[5][3];                                                                                                             // 0xca5008 hit offsets per hit level
@@ -733,17 +732,17 @@ CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy() {
 
 // 0x6418c0
 void CTaskSimpleGangDriveBy::Func_6418c0(CPed* ped) {
-    char* cam = gCamera.m_cams[gCamera.field_59].pad;
-    short mode = *(short*)(cam + 0xc);
+    CCam* cam = &gCamera.m_cams[gCamera.field_59];
+    short mode = cam->GetMode();
     if (mode != 0x37 && mode != 0x31) {
         field_b = 0;
         field_c = 1;
     } else {
         field_b = 1;
         field_c = 1;
-        cam = gCamera.m_cams[gCamera.field_59].pad;
-        CVector front = *(CVector*)(cam + 0x190);
-        if (*(short*)(cam + 0xc) == 0x31)
+        cam = &gCamera.m_cams[gCamera.field_59];
+        CVector front = cam->field_190;
+        if (cam->GetMode() == 0x31)
             gCamera.m_cams[gCamera.field_59].Func_520c10(&front);
         float a = (float)atan2(-front.x, front.y);
         CEntity* veh = (CEntity*)ped->field_58c;
@@ -905,14 +904,16 @@ bool CTaskComplexRoadRage::MakeAbortable(void* a, int b, void* c) { return m_pSu
 // 0x6421a0
 CPed* CTaskComplexKillAllThreats::Func_6421a0(CPed* ped) {
     int found = 0;
-    CIntelScan scan;
-    scan.field_0 = 0;
-    scan.field_4 = 0;
-    scan.field_8 = 0;
-    scan.field_e = 0;
+    CPedAcquaintanceScanner scan;
+    scan.m_timer.start = 0;
+    scan.m_timer.length = 0;
+    scan.m_timer.set = 0;
+    scan.m_timer.reset = 0;
+    scan.m_bScanAllowedScriptedTask = 0;
     int idx;
-    scan.field_c = 1;
-    scan.Func_6240a0(ped, 4, (char*)ped->m_intelligence + 0x130, 0x10, &found, &idx);
+    scan.m_bScanAllowedScriptPed = 1;
+    scan.m_bScanAllowedInVehicle = 0;
+    scan.Func_6240a0(ped, 4, ((CPedIntelligence*)ped->m_intelligence)->m_pedScanner.m_apEntities, 0x10, &found, &idx);
     return (CPed*)found;
 }
 
@@ -1076,7 +1077,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
             ped->m_weaponAudio.Func_4f1c70(0x9a);
         if (field_24 < 4) {
             char c = field_27;
-            if ((c == 8 || c == 0xa) && ((CAnimBlendAssociation*)field_1c)->currentTime / ((CAnimHierLength_4da*)field_1c->hier)->totalLength > 0.4f && -4.0f < ((CAnimBlendAssociation*)field_1c)->blendDelta) {
+            if ((c == 8 || c == 0xa) && ((CAnimBlendAssociation*)field_1c)->currentTime / field_1c->hier->totalTime > 0.4f && -4.0f < ((CAnimBlendAssociation*)field_1c)->blendDelta) {
                 field_1c->blendDelta = -4.0f;
             } else if (c == 3) {
                 if (field_26 == 3)
@@ -1342,7 +1343,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                 }
                 an = field_2c;
                 bool playing = (an->flags & 1) != 0;
-                if (playing || (field_10 == 1 && field_f < 2) || (((CAnimHierLength_4da*)an->hier)->totalLength <= an->currentTime && an->blendDelta < 0.0f)) {
+                if (playing || (field_10 == 1 && field_f < 2) || (an->hier->totalTime <= an->currentTime && an->blendDelta < 0.0f)) {
                     if (field_10 == 1 && playing && ((A <= an->currentTime && an->currentTime - an->timeStep < A) || A <= an->timeStep + an->currentTime)) {
                         an->flags &= 0xfffe;
                         an->SetCurrentTime(A);
@@ -1413,7 +1414,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                     } else {
                         v = *EntityPos(field_1c);
                     }
-                } else if (ped->IsPlayer() && (*(short*)((char*)&gCamera.m_cams[0] + 0xc)) == 0x35) {
+                } else if (ped->IsPlayer() && gCamera.m_cams[0].GetMode() == 0x35) {
                     CVector pos = *EntityPos(ped);
                     CVector buf;
                     pos.x = pos.x + 0.0f;
@@ -1530,7 +1531,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
             Func_648900(ped);
         an = field_2c;
         bool playing = (an->flags & 1) != 0;
-        if (playing || field_16 > 0 || (field_f != 2 && field_f != 3) || (((CAnimHierLength_4da*)an->hier)->totalLength <= an->currentTime && an->blendDelta < 0.0f)) {
+        if (playing || field_16 > 0 || (field_f != 2 && field_f != 3) || (an->hier->totalTime <= an->currentTime && an->blendDelta < 0.0f)) {
             if (!playing) {
                 if (field_f == 7) {
                     an->flags |= 1;

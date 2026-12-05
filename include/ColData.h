@@ -7,7 +7,8 @@ struct CVector;
 class CColData {
 public:
     CColData();                           // 0x419d90 (everything cleared, flags bits 0-2 too)
-    int GetLineCount();                  // 0x552e30
+    unsigned CountShadowVertices();       // 0x5475b0 largest index in the shadow faces plus one (from unit_546ce4.cpp)
+    int GetLineCount();              // 0x552e30
     void RemoveVolumes();                // 0x419dc0  (from unit_419b40.cpp)
     CColData* Copy(const CColData* o);   // 0x419e70 deep copy (arrays reallocated when the counts differ)
     void GetVertex(CVector* out, int i); // 0x41a380  (from unit_5f1820.cpp)
@@ -38,7 +39,7 @@ public:
     class CColTriangle* m_pTriangles; // +0x18
     void* m_pTrianglePlanes;          // +0x1c
     int m_nNumShadowTriangles;        // +0x20 shadow collision data (0x419e70 copies it when flag 4)
-    int field_24;                     // +0x24
+    int m_nNumShadowVertices;         // +0x24 (cleared by the loader 0x547620)
     void* m_pShadowVertices;          // +0x28
     void* m_pShadowTriangles;         // +0x2c
 };

@@ -8,9 +8,8 @@
 #include "Menu.h"
 #include "Pad.h"
 #include "AudioEngine.h"
-#include "ModelInfo.h"
-#include "TaskMgr.h"
-#include "Intel.h"
+#include "TaskManager.h"
+#include "PedIntelligence.h"
 #include "AudioEngine.h"
 #include "Camera.h"
 #include "Ped.h"
@@ -26,13 +25,14 @@
 #include "ProcObjMan.h"
 #include "EntryPool_71e.h"
 #include "Object.h"
+#include "ColModel.h"
 #include "ColData.h"
+#include "Vector2D.h"
 #include "Fire.h"
 #include "VehicleModelInfo.h"
 #include "EntryInfoNode.h"
 #include "EntryInfoList.h"
 #include "FireMgr.h"
-#include "Unk_548b80.h"
 #include "Unk_unit_5483f0.h"
 #include "Cam.h"
 #include "PtrVec.h"
@@ -60,11 +60,14 @@
 #include "InterestingEvents.h"
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
+#include "OnscreenTimer.h"
 #include "AEAudioGameState.h"
 #include "List.h"
 #include "VehPool.h"
 #include "ObjectPool.h"
 #include "PlayerInfo.h"
+#include "PsGlobal.h"
+#include "KeyboardState.h"
 
 // 0x548a80
 float Func_548a80(float f) { return (float)ceil(f); }
@@ -119,15 +122,6 @@ CPtrIter* CPtrIter::Func_54c6b0(CPtrIter* p0, char* a1) {
 // 0x54c6d0
 bool CPtrIter::Func_54c6d0(CPtrIter* p0) { return ptr != p0->ptr; }
 
-// 0x54fbe0 clears one of these (0x270 bytes, a hole at +0x23c it doesn't touch); three globals.
-class CClass_c00050 {
-public:
-    __declspec(noinline) void Clear();
-    unsigned char data[0x270];
-};
-extern CClass_c00050 gKeyNew;     // 0xc00050
-extern CClass_c00050 gObj_c002c0; // 0xc002c0
-extern CClass_c00050 gObj_c00530; // 0xc00530
 
 // Mouse capabilities, returned by value from 0x54fd90 (0x14 bytes).
 struct CStruct_54fd90 {
@@ -138,16 +132,6 @@ class CClass_c33930 {
 public:
     CStruct_54fd90 Func_54fd90();
 };
-struct CStruct_ca3dc0 {
-    HWND hWnd;
-    HINSTANCE hInstance;
-    int field_8;
-    float field_c, field_10;
-    int field_14;
-    IDirectInput8A* field_18;       // +0x18
-    IDirectInputDevice8A* field_1c; // +0x1c mouse
-};
-extern CStruct_ca3dc0* gApp;               // 0xca3dc0
 bool Func_779d00();                        // 0x779d00: current video mode is exclusive (fullscreen)?
 HRESULT CreateMouseDevice(bool exclusive); // 0x77ab60 (platform/unit_77ab10.cpp)
 
@@ -184,30 +168,13 @@ int Func_637460();                                        // 0x637460 (unit_6277
 
 extern float gFov;      // 0x94cc04, an angle in degrees (times pi/360, then tan)
 
-struct CColModel_548 {
-    CColModel_548();                        // 0x41a8c0
-    static void* operator new(size_t size); // 0x41a9b0 (from the col model pool)
-    char b[0x30];
-};
 struct CColPool_548 {
     char* objects;
     unsigned char* flags;
 };
 extern CColPool_548* gColPool;             // 0x9e055c
-struct CModelVirt_548 {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual char GetModelType();
-};
 unsigned HashKeyUpper_548(const char* s);                                            // 0x54d090
-void* ColModelNew(size_t size);                                                      // 0x41a9b0
 char* GetModelInfoInRange(const char* name, int minId, int maxId);                   // 0x4cfa80
-void LoadCollisionModel(const char* buf, void* col, const char* name);               // 0x547620
-void LoadCollisionModelVer2(const char* buf, int size, void* col, const char* name); // 0x547e90
-void LoadCollisionModelVer3(const char* buf, int size, void* col, const char* name); // 0x547ca0
-void LoadCollisionModelVer4(const char* buf, int size, void* col, const char* name); // 0x547ab0
 bool SetProcObjFlag(char* mi);                                                       // 0x5f7390
 struct CModelFlags_548 {
     unsigned char b0 : 1, b1 : 1, b2 : 1, b3 : 1, b4 : 1, b5 : 1, b6 : 1, b7 : 1;
@@ -240,10 +207,10 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
             mi = GetModelInfoInRange(name, minId, maxId);
         }
         if (mi && (((unsigned char)mi[0x12] >> 7) & 1)) {
-            char* col = *(char**)(mi + 0x14);
+            CColModel* col = *(CColModel**)(mi + 0x14);
             if (!col) {
-                col = (char*)new CColModel_548();
-                ((CModelInfo*)mi)->SetColModel(col, true);
+                col = new CColModel;
+                ((CBaseModelInfo*)mi)->SetColModel(col, true);
             }
             switch (ver) {
                 case 0: LoadCollisionModel(body, col, name); break;
@@ -251,8 +218,8 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
                 case 2: LoadCollisionModelVer3(body, len - 0x18, col, name); break;
                 case 3: LoadCollisionModelVer4(body, len - 0x18, col, name); break;
             }
-            col[0x28] = (char)slot;
-            if (((CModelVirt_548*)mi)->GetModelType() == 1)
+            col->m_colSlot = (char)slot;
+            if (((CBaseModelInfo*)mi)->GetModelType() == 1)
                 SetProcObjFlag(mi);
         }
         buf += len + 8;
@@ -712,7 +679,7 @@ void CFire::Func_54a290() {
     }
     bool light;
     if (gTimeMs < (unsigned)field_18) {
-        float* c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : ((float*)&gCamera.m_placement);
+        float* c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : (&gCamera.m_placement.x);
         float dx = c[0] - pos.x, dy = c[1] - pos.y;
         float dist = sqrtf(dx * dx + dy * dy);
         light = (float)b[0x21] > dist || (field_0 & 2);
@@ -781,12 +748,12 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
         p.x = sinf(angle) * dist;
         p.y = cosf(angle) * dist;
         p.z = 10.0f;
-        float* c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : ((float*)&gCamera.m_placement);
+        float* c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : (&gCamera.m_placement.x);
         p.x = c[0] + p.x;
         p.y = c[1] + p.y;
         p.z = (float)(c[2] + 10.0);
         p.z = GroundZ(p.x, p.y, p.z, &found, &hit);
-        c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : ((float*)&gCamera.m_placement);
+        c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : (&gCamera.m_placement.x);
         float ty = p.y - c[1];
         float tz = p.z - c[2];
         d.x = p.x - c[0];
@@ -886,7 +853,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
                 f = (float)(f * 0.800000011920929);
                 CVector cp = rec->pos;
                 cp.z = (float)(cp.z + 2.5999999046325684);
-                float* c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : ((float*)&gCamera.m_placement);
+                float* c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : (&gCamera.m_placement.x);
                 float ty2 = c[1] - cp.y;
                 float tz2 = c[2] - cp.z;
                 CVector d;
@@ -1054,9 +1021,6 @@ void Func_4dfe90();            // 0x4dfe90
 extern char g_bd6f3e;          // 0xbd6f3e
 void Func_586900();            // 0x586900
 void Func_6391f0();            // 0x6391f0
-struct CVector_54b {
-    float x, y, z;
-};
 extern int g_d0d108;                            // 0xd0d108
 void DoCheats();                                // 0x43bf50
 void Func_53b020();                             // 0x53b020
@@ -1095,9 +1059,6 @@ void Func_743ac0();                             // 0x743ac0
 void Func_57a530();                             // 0x57a530
 void Func_62e5a0();                             // 0x62e5a0
 extern unsigned char g_c97fb4;                  // 0xc97fb4
-struct CObj_c97e88_54b {
-    void Func_621ff0(); // 0x621ff0
-};
 bool Func_460aa0();                          // 0x460aa0
 void Func_7609e0();                          // 0x7609e0
 void Func_445920();                          // 0x445920
@@ -1108,20 +1069,20 @@ void Func_41cad0();                          // 0x41cad0
 void Func_731140();                          // 0x731140
 void Func_72f7f0();                          // 0x72f7f0
 void Func_74c2a0();                          // 0x74c2a0
-void Func_5f8f00(CVector_54b* pos);          // 0x5f8f00
+bool Func_5f8f00(CVector* pos);              // 0x5f8f00
 void Func_5f3b40();                          // 0x5f3b40
 extern float gTc[];                          // 0xc0d1a8
 extern float gTc_c0d168[];                   // 0xc0d168
-void SetNormalisedDir(CVector_54b* v);       // 0x759800
-void UpdateStencilShadows(CVector_54b* pos); // 0x75ad60
+bool SetNormalisedDir(CVector* v);           // 0x759800
+bool UpdateStencilShadows(CVector* pos);     // 0x75ad60
 void GenerateRandomCars();                   // 0x4366a0
 void Func_467280();                          // 0x467280
 void Func_42eb80();                          // 0x42eb80
 void Func_4344a0();                          // 0x4344a0
 extern float gTimeStep;                      // 0xc0fd50
 void UpdateWater();                          // 0x725bc0
-static CVector_54b* CameraPos_54b() {
-    return ((char*)gCamera.m_matrix) ? (CVector_54b*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector_54b*)&gCamera.m_placement);
+static CVector* CameraPos_54b() {
+    return ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector*)&gCamera.m_placement);
 }
 static unsigned Ms_54b() { return TimerRead_54b() / TimerFreq_54b(); }
 // One game step: input, the front end, then (unless paused) every world system in a fixed order;
@@ -1138,7 +1099,7 @@ void Func_54bc50() {
         (*(CMenu*)&gMenu).Func_58f1f0();
     Func_586900();
     Func_6391f0();
-    CVector_54b* cp = CameraPos_54b();
+    CVector* cp = CameraPos_54b();
     CAudioZones::Update(false, cp->x, cp->y, cp->z);
     g_d0d108 = 0;
     if (!gUserPause && !gCodePause) {
@@ -1192,7 +1153,7 @@ void Func_54bc50() {
         Func_57a530();
         Func_62e5a0();
         if (g_c97fb4 & 1)
-            (*(CObj_c97e88_54b*)&g_c97e88).Func_621ff0();
+            g_c97e88.ScanForNearbyEntities();
         if (Func_460aa0())
             gCamera.Func_5397c0();
         else
@@ -1210,7 +1171,7 @@ void Func_54bc50() {
         Func_74c2a0();
         Func_5f8f00(CameraPos_54b());
         Func_5f3b40();
-        CVector_54b v;
+        CVector v;
         v.x = (float)(gTc[gTimeCycleIndex] * 2.0);
         v.y = (float)(2.0 * gTc_c0d168[gTimeCycleIndex]);
         v.z = -1.5f;
@@ -1836,7 +1797,7 @@ void Func_54e2b0() {
     if (!gRenderingMirror) {
         float k = g_93fd74_54e * g_93fd70_54e;
         float n = *(float*)((char*)gRwCamera + 0x80);
-        float v = *(float*)(((char*)(&gCamera.m_cams[0])) + gActiveCam * 0x238 + 0x198);
+        float v = gCamera.m_cams[gActiveCam].field_190.z;
         float t = v <= 0.0f ? -v : 0.0f;
         float f = *(float*)((char*)gRwCamera + 0x84);
         float d = (f - n) * (float)((0.25 * k - k) * t + k); // rounded to float before + n (0x54e422)
@@ -1936,10 +1897,6 @@ void DrawRect(float* rect, CRGBA_72f340* c); // 0x757690
 extern int gScreenH;                         // 0xca3db4
 void Func_59c440();                          // 0x59c440
 void RenderScreenEffects();                  // 0x74d9f0
-struct COnscreenDisplay_54e {
-    void Process(); // 0x4503a0
-};
-extern COnscreenDisplay_54e gUserDisplay; // 0xc0fd80
 void Func_6cc9a0(int a);                  // 0x6cc9a0
 void DrawRampageMessages();               // 0x43f700
 void PrintGarageMessages();               // 0x44a660
@@ -1963,7 +1920,7 @@ void Func_54e5d0() {
     int weapon; // sic: no ped means the original reads an uninitialised local here
     if (ped)
         weapon = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
-    short mode = *(short*)(((char*)(&gCamera.m_cams[0])) + gActiveCam * 0x238 + 0xc);
+    short mode = gCamera.m_cams[gActiveCam].GetMode();
     bool scope = false;
     if (mode == 7 || mode == 0x27 || mode == 8 || mode == 0x28 || mode == 0x2e || mode == 0x2d)
         scope = true;
@@ -2001,7 +1958,7 @@ void Func_54e5d0() {
     AudioEngine.DisplayRadioStationName();
     Func_59c440();
     RenderScreenEffects();
-    gUserDisplay.Process();
+    gOnscreenTimer.ProcessForDisplay();
     Func_6cc9a0(1);
     DrawRampageMessages();
     PrintGarageMessages();
@@ -2107,10 +2064,7 @@ extern unsigned g_93fd78_54ec;        // 0x93fd78 minimum frame time
 extern int gNumPointLights;           // 0xcda008
 void Func_54bc50();                   // 0x54bc50
 void SetLightsFromTimeCycle(void* a); // 0x762380 (lights from the time cycle; the argument is unused)
-struct CVector2_54ec {
-    float x, y;
-};
-void Func_6372f0(CVector2_54ec* v);      // 0x6372f0
+void Func_6372f0(CVector2D* v);          // 0x6372f0
 void Func_56b890();                      // 0x56b890 (the game-world update)
 void Func_569980();                      // 0x569980
 void Func_57c620();                      // 0x57c620
@@ -2133,51 +2087,15 @@ extern float g_c0f6f4_54ec;                                                     
 void DrawMirror();                                                                                                                        // 0x7527d0
 void Func_54e2b0();                                                                                                                       // 0x54e2b0
 void RenderPedWeapons();                                                                                                                  // 0x7676a0
-struct CLink_54ec {
-    void InsertAfter(CLink_54ec* link); // 0x54e960
-    int data;
-    CLink_54ec* prev;
-    CLink_54ec* next;
-};
-// two link lists with head / tail sentinels: used (+0, +0xc), free (+0x18, +0x24)
-struct CObj_d1421c_54ec {
-    void RecycleLink(CLink_54ec* link); // 0x54ec30
-    void Func_54ec70();                 // 0x54ec70
-    CLink_54ec usedHead, usedTail, freeHead, freeTail;
-};
-// 0x54e960
-void CLink_54ec::InsertAfter(CLink_54ec* link) {
-    link->next = next;
-    next->prev = link;
-    link->prev = this;
-    next = link;
-}
+// 0x54e960 target: ?InsertAfter@?$CLinkNode@PAVCPed@@@@QAEXPAU1@@Z
+template void CLinkNode<CPed*>::InsertAfter(CLinkNode<CPed*>*);
 
-// 0x54ec30
-void CObj_d1421c_54ec::RecycleLink(CLink_54ec* link) {
-    link->next->prev = link->prev;
-    link->prev->next = link->next;
-    CLink_54ec* head = &freeHead;
-    link->next = head->next;
-    head->next->prev = link;
-    link->prev = head;
-    head->next = link;
-}
+// 0x54ec30 target: ?Remove@?$CLinkList@PAVCPed@@@@QAEXPAU?$CLinkNode@PAVCPed@@@@@Z
+template void CLinkList<CPed*>::Remove(CLinkNode<CPed*>*);
 
 // every used link back to the free list (after the free head)
-// 0x54ec70
-void CObj_d1421c_54ec::Func_54ec70() {
-    CLink_54ec* head = &freeHead;
-    while (usedHead.next != &usedTail) {
-        CLink_54ec* l = usedHead.next;
-        l->next->prev = l->prev;
-        l->prev->next = l->next;
-        l->next = head->next;
-        head->next->prev = l;
-        l->prev = head;
-        head->next = l;
-    }
-}
+// 0x54ec70 target: ?RemoveAll@?$CLinkList@PAVCPed@@@@QAEXXZ
+template void CLinkList<CPed*>::RemoveAll();
 void Func_54e510();                       // 0x54e510
 void Func_54e5d0();                       // 0x54e5d0
 extern int g_bfc4d8_54ec;                 // 0xbfc4d8
@@ -2203,7 +2121,7 @@ void Func_54ecc0(int arg) {
         bool menuFrame = true;
         if (!(*(bool*)&g_c33994)) {
             if (gCamera.Func_517530() != 2) {
-                CVector2_54ec v;
+                CVector2D v;
                 v.x = gScreenW * 0.5f;
                 v.y = (float)(0.5 * gScreenH);
                 Func_6372f0(&v);
@@ -2228,7 +2146,7 @@ void Func_54ecc0(int arg) {
                 DrawMirror();
                 Func_54e2b0();
                 RenderPedWeapons();
-                (*(CObj_d1421c_54ec*)&gList).Func_54ec70();
+                gWeaponPedsForPC.RemoveAll();
                 Func_54e510();
                 if ((g_bfc4d8_54ec == 0 || g_bfc4d8_54ec == 2) && !(0.0f >= g_bfc58c_54ec))
                     gCamera.Func_518710(150);
@@ -2373,9 +2291,9 @@ bool CControllerState_550010::HasInput() {
 // Zeroes the object; the original writes fields one by one (word-pattern fills, rep stos for
 // 0x18..0x218), skipping +0x23c..+0x23d. Behaviourally equal, not matched.
 // 0x54fbe0
-void CClass_c00050::Clear() {
-    memset(data, 0, 0x23c);
-    memset(data + 0x23e, 0, 0x270 - 0x23e);
+void CKeyboardState::Clear() {
+    memset(this, 0, 0x23c);
+    memset(&extended[19], 0, sizeof(CKeyboardState) - 0x23e);
 }
 
 // Mouse state: buttons (left, right, middle, wheel up, wheel down, x1, x2), then wheel, x, y.
@@ -2390,9 +2308,9 @@ extern CMouseState_54fd40 gMouseCur_c007b8; // 0xc007b8
 extern CMouseState_54fd40 gMouseOld_c007cc; // 0xc007cc
 // 0x54fcc0
 void Func_54fcc0() {
-    gObj_c00530.Clear();
-    gObj_c002c0.Clear();
-    gKeyNew.Clear();
+    gNewKeyState.Clear();
+    gOldKeyState.Clear();
+    gTempKeyState.Clear();
 }
 
 // 0x54fd40
@@ -2415,17 +2333,17 @@ CStruct_54fd90 CClass_c33930::Func_54fd90() {
     *(short*)(r.b + 4) = 0;
     r.f10 = 0.0f;
     r.b[6] = 0;
-    if (!gApp->field_1c) {
+    if (!gp_ca3dc0->field_1c) {
         bool exclusive = false;
         if (!(*(bool*)&g_c33994) && Func_779d00())
             exclusive = true;
         CreateMouseDevice(exclusive);
-        if (!gApp->field_1c)
+        if (!gp_ca3dc0->field_1c)
             return r;
     }
     DIDEVCAPS caps;
     caps.dwSize = sizeof(caps);
-    gApp->field_1c->GetCapabilities(&caps);
+    gp_ca3dc0->field_1c->GetCapabilities(&caps);
     switch (caps.dwButtons) {
         case 3:
         case 4:
@@ -2803,7 +2721,7 @@ bool CPad::Func_550c60(CPed* ped) {
     bool alt = false;
     if (ped) {
         // ped->+0x47c is re-read for every call (the original does not keep it in a register)
-        if (((CIntel*)*(char**)((char*)ped + 0x47c))->Func_61d310())
+        if (((CPedIntelligence*)*(char**)((char*)ped + 0x47c))->Func_61d310())
             alt = true;
         else {
             if (((CTaskManager*)(*(char**)((char*)ped + 0x47c) + 4))->GetSimplestActiveTask() &&
@@ -3068,10 +2986,10 @@ short CPad::Func_5512e0(char* ped) {
         return 0;
     bool busy = false;
     if (ped) {
-        if (((CIntel*)*(char**)(ped + 0x47c))->Func_61d310())
+        if (((CPedIntelligence*)*(char**)(ped + 0x47c))->Func_61d310())
             busy = true;
-        else if (((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask()) {
-            char* t = (char*)((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
+        else if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask()) {
+            char* t = (char*)((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
             typedef int(__thiscall * GetType)(char*);
             if ((*(GetType*)(*(char**)t + 0x10))(t) == 0x3fe)
                 busy = true;
@@ -3241,71 +3159,69 @@ bool CPad::Func_551c10() {
 }
 
 // Pad reset: zeroes the record (field by field in the original) except +0x108 (only with b),
-// +0x10e and +0x119..+0x11f (only with a); also the three CClass_c00050 globals and 7-byte groups.
+// +0x10e and +0x119..+0x11f (only with a); also the three keyboard states and 7-byte groups.
 // Behaviourally equal, not matched.
 extern int g_c00a98_551; // 0xc00a98 a counter
 // 0x551d80
 void Func_551d80() { g_c00a98_551++; }
 
-extern short gKeyCurrent_551[0x138];  // 0xc00530
-extern short gKeyPrevious_551[0x138]; // 0xc002c0
 
 // 0x551ef0
 int* Func_551ef0(int* key) {
     *key = 0x420;
     for (int i = 0; i < 255; ++i) {
-        if (gKeyCurrent_551[12 + i] && !gKeyPrevious_551[12 + i])
+        if (gNewKeyState.standardKeys[i] && !gOldKeyState.standardKeys[i])
             *key = i;
     }
     for (int i = 0; i < 12; ++i) {
-        if (gKeyCurrent_551[i] && !gKeyPrevious_551[i])
+        if (gNewKeyState.fKeys[i] && !gOldKeyState.fKeys[i])
             *key = 0x3e9 + i;
     }
     // the original is this chain unrolled; 0x416, 0x418 and 0x417 are checked in that order
-    if (gKeyCurrent_551[268] && !gKeyPrevious_551[268]) *key = 1000;
-    if (gKeyCurrent_551[269] && !gKeyPrevious_551[269]) *key = 0x3f5;
-    if (gKeyCurrent_551[270] && !gKeyPrevious_551[270]) *key = 0x3f6;
-    if (gKeyCurrent_551[271] && !gKeyPrevious_551[271]) *key = 0x3f7;
-    if (gKeyCurrent_551[272] && !gKeyPrevious_551[272]) *key = 0x3f8;
-    if (gKeyCurrent_551[273] && !gKeyPrevious_551[273]) *key = 0x3f9;
-    if (gKeyCurrent_551[274] && !gKeyPrevious_551[274]) *key = 0x3fa;
-    if (gKeyCurrent_551[275] && !gKeyPrevious_551[275]) *key = 0x3fb;
-    if (gKeyCurrent_551[276] && !gKeyPrevious_551[276]) *key = 0x3fc;
-    if (gKeyCurrent_551[277] && !gKeyPrevious_551[277]) *key = 0x3fd;
-    if (gKeyCurrent_551[278] && !gKeyPrevious_551[278]) *key = 0x3fe;
-    if (gKeyCurrent_551[279] && !gKeyPrevious_551[279]) *key = 0x410;
-    if (gKeyCurrent_551[280] && !gKeyPrevious_551[280]) *key = 0x411;
-    if (gKeyCurrent_551[281] && !gKeyPrevious_551[281]) *key = 0x409;
-    if (gKeyCurrent_551[282] && !gKeyPrevious_551[282]) *key = 0x3ff;
-    if (gKeyCurrent_551[283] && !gKeyPrevious_551[283]) *key = 0x400;
-    if (gKeyCurrent_551[284] && !gKeyPrevious_551[284]) *key = 0x402;
-    if (gKeyCurrent_551[285] && !gKeyPrevious_551[285]) *key = 0x401;
-    if (gKeyCurrent_551[286] && !gKeyPrevious_551[286]) *key = 0x40f;
-    if (gKeyCurrent_551[287] && !gKeyPrevious_551[287]) *key = 0x403;
-    if (gKeyCurrent_551[288] && !gKeyPrevious_551[288]) *key = 0x404;
-    if (gKeyCurrent_551[289] && !gKeyPrevious_551[289]) *key = 0x405;
-    if (gKeyCurrent_551[290] && !gKeyPrevious_551[290]) *key = 0x406;
-    if (gKeyCurrent_551[291] && !gKeyPrevious_551[291]) *key = 0x407;
-    if (gKeyCurrent_551[292] && !gKeyPrevious_551[292]) *key = 0x408;
-    if (gKeyCurrent_551[293] && !gKeyPrevious_551[293]) *key = 0x40a;
-    if (gKeyCurrent_551[294] && !gKeyPrevious_551[294]) *key = 0x40b;
-    if (gKeyCurrent_551[295] && !gKeyPrevious_551[295]) *key = 0x40c;
-    if (gKeyCurrent_551[296] && !gKeyPrevious_551[296]) *key = 0x40d;
-    if (gKeyCurrent_551[297] && !gKeyPrevious_551[297]) *key = 0x40e;
-    if (gKeyCurrent_551[298] && !gKeyPrevious_551[298]) *key = 0x412;
-    if (gKeyCurrent_551[299] && !gKeyPrevious_551[299]) *key = 0x413;
-    if (gKeyCurrent_551[300] && !gKeyPrevious_551[300]) *key = 0x414;
-    if (gKeyCurrent_551[301] && !gKeyPrevious_551[301]) *key = 0x415;
-    if (gKeyCurrent_551[302] && !gKeyPrevious_551[302]) *key = 0x416;
-    if (gKeyCurrent_551[304] && !gKeyPrevious_551[304]) *key = 0x418;
-    if (gKeyCurrent_551[303] && !gKeyPrevious_551[303]) *key = 0x417;
-    if (gKeyCurrent_551[305] && !gKeyPrevious_551[305]) *key = 0x419;
-    if (gKeyCurrent_551[306] && !gKeyPrevious_551[306]) *key = 0x41a;
-    if (gKeyCurrent_551[307] && !gKeyPrevious_551[307]) *key = 0x41b;
-    if (gKeyCurrent_551[308] && !gKeyPrevious_551[308]) *key = 0x41c;
-    if (gKeyCurrent_551[309] && !gKeyPrevious_551[309]) *key = 0x41d;
-    if (gKeyCurrent_551[310] && !gKeyPrevious_551[310]) *key = 0x41e;
-    if (gKeyCurrent_551[311] && !gKeyPrevious_551[311]) *key = 0x41f;
+    if (gNewKeyState.extended[0] && !gOldKeyState.extended[0]) *key = 1000;
+    if (gNewKeyState.extended[1] && !gOldKeyState.extended[1]) *key = 0x3f5;
+    if (gNewKeyState.extended[2] && !gOldKeyState.extended[2]) *key = 0x3f6;
+    if (gNewKeyState.extended[3] && !gOldKeyState.extended[3]) *key = 0x3f7;
+    if (gNewKeyState.extended[4] && !gOldKeyState.extended[4]) *key = 0x3f8;
+    if (gNewKeyState.extended[5] && !gOldKeyState.extended[5]) *key = 0x3f9;
+    if (gNewKeyState.extended[6] && !gOldKeyState.extended[6]) *key = 0x3fa;
+    if (gNewKeyState.extended[7] && !gOldKeyState.extended[7]) *key = 0x3fb;
+    if (gNewKeyState.extended[8] && !gOldKeyState.extended[8]) *key = 0x3fc;
+    if (gNewKeyState.extended[9] && !gOldKeyState.extended[9]) *key = 0x3fd;
+    if (gNewKeyState.extended[10] && !gOldKeyState.extended[10]) *key = 0x3fe;
+    if (gNewKeyState.extended[11] && !gOldKeyState.extended[11]) *key = 0x410;
+    if (gNewKeyState.extended[12] && !gOldKeyState.extended[12]) *key = 0x411;
+    if (gNewKeyState.extended[13] && !gOldKeyState.extended[13]) *key = 0x409;
+    if (gNewKeyState.extended[14] && !gOldKeyState.extended[14]) *key = 0x3ff;
+    if (gNewKeyState.extended[15] && !gOldKeyState.extended[15]) *key = 0x400;
+    if (gNewKeyState.extended[16] && !gOldKeyState.extended[16]) *key = 0x402;
+    if (gNewKeyState.extended[17] && !gOldKeyState.extended[17]) *key = 0x401;
+    if (gNewKeyState.extended[18] && !gOldKeyState.extended[18]) *key = 0x40f;
+    if (gNewKeyState.extended[19] && !gOldKeyState.extended[19]) *key = 0x403;
+    if (gNewKeyState.extended[20] && !gOldKeyState.extended[20]) *key = 0x404;
+    if (gNewKeyState.extended[21] && !gOldKeyState.extended[21]) *key = 0x405;
+    if (gNewKeyState.extended[22] && !gOldKeyState.extended[22]) *key = 0x406;
+    if (gNewKeyState.extended[23] && !gOldKeyState.extended[23]) *key = 0x407;
+    if (gNewKeyState.extended[24] && !gOldKeyState.extended[24]) *key = 0x408;
+    if (gNewKeyState.extended[25] && !gOldKeyState.extended[25]) *key = 0x40a;
+    if (gNewKeyState.extended[26] && !gOldKeyState.extended[26]) *key = 0x40b;
+    if (gNewKeyState.extended[27] && !gOldKeyState.extended[27]) *key = 0x40c;
+    if (gNewKeyState.extended[28] && !gOldKeyState.extended[28]) *key = 0x40d;
+    if (gNewKeyState.extended[29] && !gOldKeyState.extended[29]) *key = 0x40e;
+    if (gNewKeyState.extended[30] && !gOldKeyState.extended[30]) *key = 0x412;
+    if (gNewKeyState.extended[31] && !gOldKeyState.extended[31]) *key = 0x413;
+    if (gNewKeyState.extended[32] && !gOldKeyState.extended[32]) *key = 0x414;
+    if (gNewKeyState.extended[33] && !gOldKeyState.extended[33]) *key = 0x415;
+    if (gNewKeyState.extended[34] && !gOldKeyState.extended[34]) *key = 0x416;
+    if (gNewKeyState.extended[36] && !gOldKeyState.extended[36]) *key = 0x418;
+    if (gNewKeyState.extended[35] && !gOldKeyState.extended[35]) *key = 0x417;
+    if (gNewKeyState.extended[37] && !gOldKeyState.extended[37]) *key = 0x419;
+    if (gNewKeyState.extended[38] && !gOldKeyState.extended[38]) *key = 0x41a;
+    if (gNewKeyState.extended[39] && !gOldKeyState.extended[39]) *key = 0x41b;
+    if (gNewKeyState.extended[40] && !gOldKeyState.extended[40]) *key = 0x41c;
+    if (gNewKeyState.extended[41] && !gOldKeyState.extended[41]) *key = 0x41d;
+    if (gNewKeyState.extended[42] && !gOldKeyState.extended[42]) *key = 0x41e;
+    if (gNewKeyState.extended[43] && !gOldKeyState.extended[43]) *key = 0x41f;
     return key;
 }
 
@@ -3314,9 +3230,9 @@ void CPad::Clear(bool a, bool b) {
     unsigned char* data = (unsigned char*)this;
     memset(data, 0, 0x60);
     memset(data + 0x60, 0, 0xa8);
-    gObj_c00530.Clear();
-    gObj_c002c0.Clear();
-    gKeyNew.Clear();
+    gNewKeyState.Clear();
+    gOldKeyState.Clear();
+    gTempKeyState.Clear();
     gField_c007b8.a = 0;
     gField_c007b8.b = 0;
     gField_c007b8.c = 0;
@@ -3441,8 +3357,8 @@ void Func_552d70() {
     gControls.Func_540990();
     gArr_c007e8[0].Update(0);
     gArr_c007e8[1].Update(1);
-    gObj_c002c0 = gObj_c00530;
-    gObj_c00530 = gKeyNew;
+    gOldKeyState = gNewKeyState;
+    gNewKeyState = gTempKeyState;
 }
 
 extern float gTimeStep; // 0xc0fd50
@@ -3621,9 +3537,9 @@ int CVehicleModelInfo::Func_548ae0(int param_2) {
 // 0x548b00
 void CFire::Func_548b00() {
     unsigned char* param_1 = (unsigned char*)this;
-    CVector_54b zero = {0.0f, 0.0f, 0.0f};
+    CVector zero = {0.0f, 0.0f, 0.0f};
     this->field_2 = 1;
-    (*(CVector_54b*)&this->pos) = zero;
+    this->pos = zero;
     this->field_1c = 1.0f;
     unsigned char flags = *param_1 & 0xf4 | 0x14; // the ctor's flags store (+0x0)
     int z = 0;
@@ -4098,7 +4014,6 @@ extern char gDraft_ce9504;            // 0xce9504
 extern char gDraft_ca3e04; // 0xca3e04
 class CDraftThis_54ba50 {
 public:
-    void Call_518880(void* cam); // 0x518880
     void Call_635030();        // 0x635030
     void Call_635e30();        // 0x635e30
 };
@@ -4469,7 +4384,7 @@ unsigned char* CDraft_5483f0::Draft_549da0(int entity, int creator, float size, 
     } else if (t == 2) {
         if (*(int*)(entity + 0x490) != 0)
             return 0;
-        if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CDamageManager*)(entity + 0x5a0))->Func_6f55c0() > 0xe0)
+        if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CDamageManager*)(entity + 0x5a0))->GetEngineStatus() > 0xe0)
             return 0;
         if (*(unsigned int*)(entity + 0x40) & 0x80000)
             return 0;
@@ -4547,8 +4462,8 @@ int CDraft_5483f0::Draft_549fb0(float* pos, int entity, int a3, int a4, char gen
                 *f &= 0xfd;
                 ((CFire*)f)->Func_549220();
             }
-            if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CDamageManager*)(entity + 0x5a0))->Func_6f55c0() > 0xe0)
-                ((CDamageManager*)(entity + 0x5a0))->Func_6f55a0(0xd7);
+            if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CDamageManager*)(entity + 0x5a0))->GetEngineStatus() > 0xe0)
+                ((CDamageManager*)(entity + 0x5a0))->SetEngineStatus(0xd7);
         }
     }
     CFire* p = (CFire*)Draft_549b70(1);
@@ -4635,7 +4550,7 @@ void Draft_54ba50() {
     Func_446780();
     Func_57add0();
     gCamera.Func_5d99d0();
-    ((CDraftThis_54ba50*)&gCamera)->Call_518880(gRwCamera);
+    gCamera.Func_518880(gRwCamera);
     ClearSkidmarks();
     Func_75cad0();
     Func_638000();
@@ -4825,7 +4740,7 @@ void Draft_54c3a0() {
     RestoreScriptObjects();
     ((CInteriorMgr*)&(*(char*)&gInteriorMgr))->Func_5adf70();
     ((CProcObjMan_5bb*)&(*(char*)&g_c44d20))->Func_5bb340();
-    ((CEntryPool_71e*)&(*(char*)&g_cba5c8))->Func_71e710();
+    g_cba5c8.Func_71e710();
     Func_56d0b0();
     Func_57d5d0();
     ResetGameLogicState(0);
@@ -5283,11 +5198,11 @@ int CPad::Func_550b90(CPed* ped_) {
         return 0;
     bool useAlt = false;
     if (ped) {
-        if (((CIntel*)(*(int*)&ped_->m_intelligence))->Func_61d310() != 0) {
+        if (((CPedIntelligence*)(*(int*)&ped_->m_intelligence))->Func_61d310() != 0) {
             useAlt = true;
         } else {
-            if (((CTaskMgr*)((*(int*)&ped_->m_intelligence) + 4))->GetSimplestActiveTask() != 0) {
-                int task = (intptr_t)((CTaskMgr*)((*(int*)&ped_->m_intelligence) + 4))->GetSimplestActiveTask();
+            if (((CTaskManager*)((*(int*)&ped_->m_intelligence) + 4))->GetSimplestActiveTask() != 0) {
+                int task = (intptr_t)((CTaskManager*)((*(int*)&ped_->m_intelligence) + 4))->GetSimplestActiveTask();
                 int* vt = *(int**)task;
                 if (((int(__thiscall*)(int))vt[4])(task) == 0x3fe)
                     useAlt = true;
@@ -5444,7 +5359,7 @@ short CPad::Func_5518b0() {
     if (g_8a2228 < af && !(this->field_10e == 0 ? Draft_5518b0_nz((*(short*)&this->pad_18[14])) : false)) {
         return (int)(f > 0.0f ? (f - g_8a2228) + gDraft_8a1d38 : (g_8a2228 + f) - gDraft_8a1d38);
     }
-    if (((CCam*)((char*)(&gCamera.m_cams[0])))->Func_516ee0() != 0) {
+    if (gCamera.m_cams[0].Func_516ee0() != 0) {
         float af2 = f < 0.0f ? -f : f;
         if (gDraft_8a1d38 < af2)
             return (int)((f > 0.0f ? f - gDraft_8a1d38 : gDraft_8a1d38 + f) * g_8a1dd0);
@@ -5468,7 +5383,7 @@ int CPad::Func_5519c0() {
             return s + 0x32;
         }
     }
-    if (((CCam*)((char*)(&gCamera.m_cams[0])))->Func_516ee0() != 0 && absS > 0x32) {
+    if (gCamera.m_cams[0].Func_516ee0() != 0 && absS > 0x32) {
         if (s > 0)
             return (int)((double)(s - 0x32) * g_8a1dd0); // (int) of st0 = _ftol2_sse
         return (int)((double)(s + 0x32) * g_8a1dd0);
@@ -5514,7 +5429,7 @@ char* Draft_551d90(char* param_1, int param_2) {
 void CPad::StartShake_Distance(short param_2, unsigned char param_3, float x, float y, float z) {
     char* self = (char*)this;
     if (gDraft_c33958 != 0 && gDraft_bd6f3d == 0) {
-        float* cam = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : (float*)((float*)&gCamera.m_placement);
+        float* cam = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : (float*)(&gCamera.m_placement.x);
         float dy = cam[1] - y;
         float dx = cam[0] - x;
         float dz = cam[2] - z;
@@ -5542,7 +5457,7 @@ static __forceinline float Draft_552810_Dist2(const float* a, const float* b, co
 void CPad::Func_552810(float param_2, float param_3) {
     if (gDraft_c33958 != 0 && gDraft_bd6f3d == 0) {
         if (FindPlayerVehicle_560da0(-1, 0) == 0 || *(int*)(FindPlayerVehicle_560da0(-1, 0) + 0x590) != 6) {
-            float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : ((float*)&gCamera.m_placement);
+            float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : (&gCamera.m_placement.x);
             param_3 = Draft_552810_Dist2(camPos, camPos, camPos, camPos, param_2, param_3);
             if (4.9e+03f > param_3 && 100 > (*(short*)&this->pad_10c)) {
                 (*(short*)&this->pad_10c) = 100;

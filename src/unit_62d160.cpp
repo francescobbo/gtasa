@@ -12,9 +12,8 @@
 #include "AttrMgr.h"
 #include "TaskInit.h"
 #include "SurfaceInfos.h"
-#include "Intel.h"
 #include "PlayerInfo.h"
-#include "TaskMgr.h"
+#include "TaskManager.h"
 #include "EventGroup.h"
 #include "Camera.h"
 #include "Event.h"
@@ -1004,9 +1003,9 @@ void Func_62fa50(CPed* ped, CVector* centre) {
         unsigned now = gTimeMs;
         if (now > (unsigned)ped->field_54c) {
             if (!seen) {
-                char* cam = ((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238;
-                short mode = *(short*)cam;
-                if (mode == 7 || mode == 0x27 || mode == 0x2e || cam[-4] || cam[-3] || cam[-5])
+                CCam& cam = gCamera.m_cams[gActiveCam];
+                short mode = cam.GetMode();
+                if (mode == 7 || mode == 0x27 || mode == 0x2e || cam.field_8 || cam.field_9 || cam.field_7)
                     return;
                 goto offscreen;
             }
@@ -1224,7 +1223,7 @@ placed:
     if (!tasks)
         return ped;
     {
-        CTaskMgr* tm = (CTaskMgr*)((char*)ped->m_intelligence + 4);
+        CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
         CTask* t;
         if (ped->m_pedType == 6) {
             void* m = CTask::operator new(0x50);
@@ -1234,9 +1233,8 @@ placed:
                 w = (CTask*)((CTaskInit*)m)->Func_465600(4, (unsigned char)(int)(r * 8.0));
             }
             tm->SetTask(w, 3, 0);
-            void* m2 = CTask::operator new(0x20);
-            t = m2 ? (CTask*)((CTaskInit*)m2)->Func_651550(0, 1, 0, 8.0f) : 0;
-            tm = (CTaskMgr*)((char*)ped->m_intelligence + 4);
+            t = new CTaskSimpleStandStill(0, true, false, 8.0f);
+            tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
         } else {
             t = GetWanderTaskByPedType_69ece0_630(ped);
         }
@@ -1648,7 +1646,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                         *((unsigned char*)kt + 0xc) |= 0x30;
                         CEventScriptCommand ev(3, kt, false);
                         ((CEventGroup*)((char*)p->m_intelligence + 0x68))->Add(&ev, false);
-                        ((CIntel*)p->m_intelligence)->Func_624900();
+                        ((CPedIntelligence*)p->m_intelligence)->Process();
                         lvl--;
                     }
                 }
@@ -1817,17 +1815,17 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     if (fA <= fB) {
         void* a = Func_639c00_62d(0x20);
         t1 = a ? Func_6afbb0_631(a, 0, ped1, 0, 1, 1, g_8a1f80_631) : nullptr;
-        ((CTaskMgr*)((char*)ped2->m_intelligence + 4))->SetTask(t1, 3, 0); // each ped gets the task about the other
+        ((CTaskManager*)((char*)ped2->m_intelligence + 4))->SetTask(t1, 3, 0); // each ped gets the task about the other
         void* b = Func_639c00_62d(0x20);
         t2 = b ? Func_6afbb0_631(b, 0, ped2, 1, 1, 1, g_8a1f80_631) : nullptr;
     } else {
         void* a = Func_639c00_62d(0x20);
         t1 = a ? Func_6afbb0_631(a, 0, ped2, 0, 1, 1, g_8a1f80_631) : nullptr;
-        ((CTaskMgr*)((char*)ped1->m_intelligence + 4))->SetTask(t1, 3, 0);
+        ((CTaskManager*)((char*)ped1->m_intelligence + 4))->SetTask(t1, 3, 0);
         void* b = Func_639c00_62d(0x20);
         t2 = b ? Func_6afbb0_631(b, 0, ped1, 1, 1, 1, g_8a1f80_631) : nullptr;
     }
-    ((CTaskMgr*)((char*)(fA <= fB ? ped1 : ped2)->m_intelligence + 4))->SetTask(t2, 3, 0);
+    ((CTaskManager*)((char*)(fA <= fB ? ped1 : ped2)->m_intelligence + 4))->SetTask(t2, 3, 0);
     char* base = (char*)ped1; // iVar5 in the original is now the new ped
     float* pf = ((*(int*)&ped1->m_matrix) == 0) ? (float*)(base + 4) : (float*)((*(char**)&ped1->m_matrix) + 0x30);
     float x2 = pf[0] + g_ca6dc0_631;
@@ -1889,14 +1887,14 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
     intel->Func_61ce70(mode == -1 ? 2 : mode);
     CTask* wander = GetWanderTaskByPedType_69ece0_630(ped);
-    ((CTaskMgr*)((*(char**)&ped->m_intelligence) + 4))->SetTask(wander, 4, 0);
+    ((CTaskManager*)((*(char**)&ped->m_intelligence) + 4))->SetTask(wander, 4, 0);
     Func_607180(fx, e, ped, g_8a5624_631);
     ped->field_474 |= 0x200000;
     CEventAttractor ev(fx, e, true);
     ev.field_e = 0xe9;
     ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add(&ev, 0);
     ((CPedIntelligence*)ped->m_intelligence)->Func_61dfa0();
-    ((CIntel*)ped->m_intelligence)->Func_624900();
+    ((CPedIntelligence*)ped->m_intelligence)->Process();
     return true;
 }
 
@@ -2245,10 +2243,10 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         {
             void* m = CTask::operator new(0x20);
             CTask* t = m ? (CTask*)((CTaskInit*)m)->Func_6afbb0(fb > fa ? b : a, 0, 1, 1, 10.0f) : 0;
-            ((CTaskMgr*)((char*)first->m_intelligence + 4))->SetTask(t, 3, 0);
+            ((CTaskManager*)((char*)first->m_intelligence + 4))->SetTask(t, 3, 0);
             m = CTask::operator new(0x20);
             t = m ? (CTask*)((CTaskInit*)m)->Func_6afbb0(fb > fa ? a : b, 1, 1, 1, 10.0f) : 0;
-            ((CTaskMgr*)((char*)second->m_intelligence + 4))->SetTask(t, 3, 0);
+            ((CTaskManager*)((char*)second->m_intelligence + 4))->SetTask(t, 3, 0);
         }
         CVector* ap = Pos_632(a);
         CVector np;
@@ -2435,13 +2433,12 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                                         }
                                     }
                                 }
-                                void* mm = CTask::operator new(0x38);
-                                CTask* t = 0;
+                                CTask* t;
                                 if (rand() & 3)
-                                    t = mm ? (CTask*)((CTaskInit*)mm)->Func_6542a0(obj, 0) : 0;
+                                    t = new CTaskComplexSunbathe(obj, 0);
                                 else
-                                    t = mm ? (CTask*)((CTaskInit*)mm)->Func_6542a0(obj, 1) : 0;
-                                ((CTaskMgr*)((char*)ped->m_intelligence + 4))->SetTask(t, 3, 0);
+                                    t = new CTaskComplexSunbathe(obj, 1);
+                                ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 3, 0);
                             }
                         }
                     }
@@ -2453,22 +2450,22 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                 if (rand() & 3) {
                     void* m = CTask::operator new(0x38);
                     CTask* t = m ? (CTask*)((CTaskInit*)m)->Func_493f00(6, (unsigned char)Func_407320_62d(0, 8), 1) : 0;
-                    ((CTaskMgr*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
+                    ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
                 } else if (type != 6) {
                     void* m = CObject::operator new(0x17c);
                     CEntity* obj = m ? (CEntity*)::new (m) CObject(g_93fe30, true) : 0;
                     WorldAdd_57c410_62d(obj);
-                    ((CTaskMgr*)((char*)ped->m_intelligence + 4))->SetTask(GetWanderTaskByPedType_69ece0(ped), 4, 0);
+                    ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(GetWanderTaskByPedType_69ece0(ped), 4, 0);
                     CVector off;
                     off.x = 0.0f;
                     off.y = 0.45f;
                     off.z = 0.35f;
                     void* m2 = CTask::operator new(0x3c);
                     CTask* t = m2 ? (CTask*)((CTaskInit*)m2)->Func_6bf5a0(obj, &off, 1, 1, 0x13e, 0x51, 0) : 0;
-                    ((CTaskMgr*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t, 4);
+                    ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t, 4);
                 }
             } else {
-                gBrains.Func_4756e0((char*)ped, 0, 0);
+                gBrains.CheckIfNewEntityNeedsScript((char*)ped, 0, 0);
             }
         }
         if (i == 0)
@@ -2656,7 +2653,7 @@ void Func_633ef0(CEntity* dummy, CVector* player) {
 void CreatePopulationAround() {
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     CEntity* held = 0;
-    CTask* t = (*(CIntel**)(FindPlayerPed(0) + 0x47c))->Func_61d390(0);
+    CTask* t = (*(CPedIntelligence**)(FindPlayerPed(0) + 0x47c))->Func_61d390(0);
     if (t && t->GetTaskType() == 0x133) {
         CEntity* e = ((CTaskSimpleHoldEntity*)t)->field_8;
         if ((*((unsigned char*)e + 0x36) & 7) == 4)
@@ -2732,7 +2729,7 @@ void Func_634220() {
         if (!p || !((CPed*)p)->CanBeRemoved())
             continue;
         CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
-        CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+        CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         float dx = cp->x - pp->x;
         float dy = cp->y - pp->y;
         float dz = cp->z - pp->z;
@@ -2782,7 +2779,7 @@ void Func_6343d0(int count, float x, float y, float z) {
         pos.z += (float)g_8a1e08_643;
         CPed* ped = AddPed(type, model, &pos, true);
         count -= 1;
-        ((CIntel*)ped->m_intelligence)->Func_61ce70(7);
+        ((CPedIntelligence*)ped->m_intelligence)->Func_61ce70(7);
         // a "jogger" model becomes a "man" when the ped's model is the jogger slot
         int idx = 0;
         bool hit = false;

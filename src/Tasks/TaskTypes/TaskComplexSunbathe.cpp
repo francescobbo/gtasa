@@ -10,47 +10,25 @@
 #include "DataGlobalsC.h"
 extern float g_8add80; // 0x8add80
 
-// CTaskComplexSunbathe's ctor on a view (the class is abstract here; vtable 0x8b8fe8 stored as the original)
-extern char gVtbl_CTaskComplexSunbathe_8b8fe8[]; // 0x8b8fe8
-void* FindAnimBlock(const char* name);           // 0x4dda70
-int GetAnimBlockIndex(const char* name);         // 0x4ddac0
-struct CSunbatheView_654 {
-    CSunbatheView_654* Init(CEntity* towel, unsigned char b); // 0x6542a0
-    void* vtbl;                                                   // +0x0
-    void* parent;                                                 // +0x4
-    void* sub;                                                    // +0x8
-    unsigned char field_c;                                        // +0xc
-    char field_d[4];                                              // +0xd (one dword cleared)
-    char pad_11[3];
-    int field_14;   // +0x14
-    int field_18;   // +0x18
-    short field_1c; // +0x1c
-    char pad_1e[6];
-    void* beachBlock;    // +0x24
-    void* sunbatheBlock; // +0x28
-    int beachIndex;      // +0x2c
-    int sunbatheIndex;   // +0x30
-    CEntity* towel;  // +0x34
-};
+CAnimBlock* FindAnimBlock(const char* name); // 0x4dda70
+int GetAnimBlockIndex(const char* name);     // 0x4ddac0
 // 0x6542a0
-CSunbatheView_654* CSunbatheView_654::Init(CEntity* t, unsigned char b) {
-    ((CTaskComplex*)this)->Func_639a30();
+CTaskComplexSunbathe::CTaskComplexSunbathe(CEntity* t, unsigned char b) {
     field_c = b;
-    vtbl = gVtbl_CTaskComplexSunbathe_8b8fe8;
-    *(int*)field_d = 0;
-    field_14 = 0;
-    field_18 = 0;
-    field_1c = 0;
-    towel = t;
+    field_d = field_e = field_f = field_10 = 0;
+    field_14.start = 0;
+    field_14.length = 0;
+    field_14.set = false;
+    field_14.reset = false;
+    field_34 = t;
     if (t) {
-        t->RegisterReference(&towel);
-        ((char*)towel)[0x13c] = 5;
+        t->RegisterReference(&field_34);
+        ((char*)field_34)[0x13c] = 5;
     }
-    beachBlock = FindAnimBlock("beach");
-    beachIndex = GetAnimBlockIndex("beach");
-    sunbatheBlock = FindAnimBlock("sunbathe");
-    sunbatheIndex = GetAnimBlockIndex("sunbathe");
-    return this;
+    field_24 = FindAnimBlock("beach");
+    field_2c = GetAnimBlockIndex("beach");
+    field_28 = FindAnimBlock("sunbathe");
+    field_30 = GetAnimBlockIndex("sunbathe");
 }
 
 // 0x654350

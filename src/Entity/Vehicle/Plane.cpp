@@ -8,7 +8,7 @@
 #include "AEAudioEntity.h"
 #include "Fx.h"
 #include "Pad.h"
-#include "VehMI.h"
+#include "VehicleModelInfo.h"
 #include "DamageMgr.h"
 #include "Panel.h"
 #include "Ped.h"
@@ -22,7 +22,7 @@
 #include "Timer.h"
 #include "FireMgr.h"
 #include "PlayerInfo.h"
-#include "Unk_548b80.h"
+#include "FireMgr.h"
 #include "DataGlobalsC.h"
 #include "VehPool.h"
 extern char g_94b3e8;      // 0x94b3e8
@@ -94,7 +94,7 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
     // Ghidra works in dwords here: p[n] is byte offset 4*n.
     int* p = (int*)this;
     unsigned char* b = (unsigned char*)this;
-    CVehMI* mi = (CVehMI*)gModelInfos[model];
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[model];
     p[0x262] = 0;
     p[0x263] = 0;
     p[0x264] = 0;
@@ -294,7 +294,7 @@ void CPlane::ProcessControl() {
 void CPlane::PreRender() {
     char* b = (char*)this;
     int* p = (int*)this;
-    CVehMI* local_40 = (CVehMI*)gModelInfos[AtS(b, 0x22)];
+    CVehicleModelInfo* local_40 = (CVehicleModelInfo*)gModelInfos[AtS(b, 0x22)];
     char* local_1c = GetColModel();
     (void)local_1c;
     CVehicle::PreRender();
@@ -690,8 +690,8 @@ void CPlane::Vfunc68() {
 
     float fx = AtF(s, 0x988), fy = AtF(s, 0x98c), fz = AtF(s, 0x990);
     if (AtF(s, 0x4c0) < g_8a3940 && (AtB(s, 0x36) & 0xf8) == 0) {
-        ((CDamageManager*)(s + 0x5a0))->Func_6f55d0(0xc, 2);
-        ((CDamageManager*)(s + 0x5a0))->Func_6f55d0(0xd, 2);
+        ((CDamageManager*)(s + 0x5a0))->SetAeroplaneCompStatus(0xc, 2);
+        ((CDamageManager*)(s + 0x5a0))->SetAeroplaneCompStatus(0xd, 2);
         fx = fx + g_8a1dd0;
         if (fabsf(((CPlaceable*)s)->Func_421ca0()) < g_8b8974)
             fz = fz + g_8a30c0;
@@ -701,7 +701,7 @@ void CPlane::Vfunc68() {
 
     if (AtS(s, 0x22) != 0x1d0) {
         for (int local_30 = 0xc; local_30 < 0x19; local_30++) {
-            int cnt = ((CDamageManager*)(s + 0x5a0))->Func_6f5600(local_30);
+            int cnt = ((CDamageManager*)(s + 0x5a0))->GetAeroplaneCompStatus(local_30);
             if (AtI(s, 0x648 + local_30 * 4) == 0 || cnt <= 0)
                 continue;
             int iVar13 = -1;
@@ -886,11 +886,10 @@ void CPlane::Vfunc68() {
 }
 
 // 0x701310
-void CPlane::VehicleDamage(float p2, int a1, int a2, int a3, int a4, int p7) {
-    float p3 = *(float*)&a1; // the draft typed these arguments differently; the base signature is (float, int x5)
-    int* p4 = (int*)(intptr_t)a2;
-    float* p5 = (float*)(intptr_t)a3;
-    float p6 = *(float*)&a4;
+void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVector* position, CVector* normal, int p7) {
+    int* p4 = (int*)damager;
+    float* p5 = (float*)position;
+    float p6; // a float local here (assigned before its first read)
     char* s = (char*)this;
     float local_14 = g_8bc5b8;
     float local_10 = g_94b410;
@@ -898,7 +897,7 @@ void CPlane::VehicleDamage(float p2, int a1, int a2, int a3, int a4, int p7) {
     float local_c = g_94b418;
     (void)p3;
     if (AtS(s, 0x22) == 0x21b) {
-        ((CAutomobile*)this)->CAutomobile::VehicleDamage(p2, *(int*)&p3, (int)(intptr_t)p4, (int)(intptr_t)p5, *(int*)&p6, p7);
+        ((CAutomobile*)this)->CAutomobile::VehicleDamage(p2, p3, damager, position, normal, p7);
         return;
     }
     if ((AtB(s, 0x42a) & 0x20) != 0 &&
@@ -972,7 +971,7 @@ void CPlane::VehicleDamage(float p2, int a1, int a2, int a3, int a4, int p7) {
 // whether the camera is within 200 of (-1073, -675, 50) or inside one of two x / y boxes
 // 0x701910
 bool Func_701910() {
-    CVector c = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement);
+    CVector c = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     CVector d;
     d.x = (float)(c.x - -1073.0);
     d.y = (float)(c.y - -675.0);
@@ -992,7 +991,7 @@ extern char g_94b3e8;      // 0x94b3e8
 // switching off (when on): every vehicle of kind 3 / 4 (+0x594) with +0x4a4 == 1 removed and deleted
 // 0x701a30
 bool Func_701a30() {
-    CVector c = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement);
+    CVector c = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     float dx = (float)(c.x - 1522.0);
     float dy = (float)(c.y + 1237.0);
     float d2 = dx * dx + dy * dy;
@@ -1081,7 +1080,7 @@ void CPlane::BlowUpCar(int param_2, int) {
     AtB(p, 0x36) = (AtB(p, 0x36) & 7) | 0x28;
     AtI(p, 0x4d8) = gTimeMs;
     Func_766980((void*)AtI(p, 0x18), 0x4000);
-    ((CDamageManager*)(p + 0x5a0))->Func_6f5910(0);
+    ((CDamageManager*)(p + 0x5a0))->FuckCarCompletely(false);
     if (AtS(p, 0x22) != 0x1d0) {
         Func_6df8c0(5, 0);
         Func_6df8c0(6, 0);
@@ -1140,10 +1139,10 @@ void CPlane::Fix() {
     CPlane* param_1 = (CPlane*)(intptr_t)(intptr_t)this;
     ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Reset();
     if ((*(unsigned int*)((*(int*)&param_1->m_pHandlingData) + 0xcc) & 0x100) != 0) {
-        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Func_6f54c0(2, 4);
-        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Func_6f54c0(3, 4);
-        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Func_6f54c0(4, 4);
-        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Func_6f54c0(5, 4);
+        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->SetDoorStatus(2, 4);
+        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->SetDoorStatus(3, 4);
+        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->SetDoorStatus(4, 4);
+        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->SetDoorStatus(5, 4);
     }
     this->m_vehicleFlagBytes[2] = this->m_vehicleFlagBytes[2] & 0xfe;
     return;

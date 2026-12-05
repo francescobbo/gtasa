@@ -4,7 +4,6 @@
 #include "VehPool.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
-#include "StandStillInit.h"
 #include "TaskManager.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
@@ -25,7 +24,7 @@
 #include "Pad.h"
 #include "PathFind.h"
 #include "Camera.h"
-#include "MissionEntities.h"
+#include "MissionCleanup.h"
 #include "Pool.h"
 #include "AEAudioEntity.h"
 #include "Matrix.h"
@@ -365,8 +364,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
     if (ped->IsPlayer()) {
         t = new CTaskSimplePlayerOnFoot;
     } else if (ped->m_createdBy == 2) {
-        void* m = CTask::operator new(0x20);
-        t = m ? (CTask*)((CStandStillInit*)m)->Func_651550(999999, true, false, 8.0f) : 0;
+        t = new CTaskSimpleStandStill(999999, true, false, 8.0f);
     } else
         t = GetWanderTaskByPedType(ped);
     ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
@@ -1008,10 +1006,10 @@ bool CTaskSimpleCarJumpOut::ProcessPed(void* p) {
         veh = (char*)field_10;
         if (*(int*)(veh + 0x590) == 0) {
             CDamageManager* dm = (CDamageManager*)(veh + 0x5a0);
-            int st = dm->Func_6f5550(field_18);
-            if (!st || ((CDamageManager*)((char*)field_10 + 0x5a0))->Func_6f5550(field_18) == 2) {
-                st = ((CDamageManager*)((char*)field_10 + 0x5a0))->Func_6f5550(field_18);
-                ((CDamageManager*)((char*)field_10 + 0x5a0))->Func_6f54e0(field_18, st + 1);
+            int st = dm->GetDoorStatus_Component(field_18);
+            if (!st || ((CDamageManager*)((char*)field_10 + 0x5a0))->GetDoorStatus_Component(field_18) == 2) {
+                st = ((CDamageManager*)((char*)field_10 + 0x5a0))->GetDoorStatus_Component(field_18);
+                ((CDamageManager*)((char*)field_10 + 0x5a0))->SetDoorStatus_Component(field_18, st + 1);
             }
         }
         return false;
@@ -1239,8 +1237,8 @@ static inline void DoorAnim_66c(void* veh, void* ped, int door, int group, int a
 // an automobile's door one state further when closed (0) or shut (2)
 static inline void NextDoorState_66c(void* veh, int door) {
     CDamageManager* dm = (CDamageManager*)((char*)veh + 0x5a0);
-    if (!dm->Func_6f5550(door) || dm->Func_6f5550(door) == 2)
-        dm->Func_6f54e0(door, dm->Func_6f5550(door) + 1);
+    if (!dm->GetDoorStatus_Component(door) || dm->GetDoorStatus_Component(door) == 2)
+        dm->SetDoorStatus_Component(door, dm->GetDoorStatus_Component(door) + 1);
 }
 
 // 0x66c290
@@ -1480,8 +1478,7 @@ CTaskComplexCarSlowBeDraggedOut::CTaskComplexCarSlowBeDraggedOut(CVehicle* a0, i
 __declspec(noinline) void CTaskComplexCarSlowBeDraggedOut::Func_66d600(CPed* ped) {
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
-    void* m = operator new(0x1c);
-    field_18 = m ? (CDriveTargetDtor*)((CDriveTarget*)m)->Func_676300(&zero, 0, 0, field_10) : 0;
+    field_18 = new CDriveTarget(&zero, 0, 0, field_10);
 }
 
 // the driver's door: status 9 (+0x36) for a player's vehicle, else 4
@@ -1995,7 +1992,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(void* p) {
         return false;
     CleanUpThisVehicle((CVehicle*)field_18);
     int idx = ((char*)field_18 - (char*)gVehiclePool->objects) / 0xa18;
-    ((CMissionEntities*)((char*)g_b081a8))->Remove((gVehiclePool->flags[idx] & 0x7f) + idx * 256, 1);
+    g_b081a8.Remove((gVehiclePool->flags[idx] & 0x7f) + idx * 256, 1);
     field_18 = 0;
     return true;
 }
@@ -2031,8 +2028,7 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(void* p) {
     if (ped->IsPlayer()) {
         t = new CTaskSimplePlayerOnFoot;
     } else if (ped->m_createdBy == 2) {
-        void* m = CTask::operator new(0x20);
-        t = m ? (CTask*)((CStandStillInit*)m)->Func_651550(999999, true, false, 8.0f) : 0;
+        t = new CTaskSimpleStandStill(999999, true, false, 8.0f);
     } else
         t = GetWanderTaskByPedType(ped);
     ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
@@ -2144,8 +2140,7 @@ bool CTaskSimpleBikeJacked::ProcessPed(void* p) {
     if (!field_28) {
         CVector zero;
         zero.x = zero.y = zero.z = 0.0f;
-        void* m = operator new(0x1c);
-        field_28 = m ? (CDriveTargetDtor*)((CDriveTarget*)m)->Func_676300(&zero, 0, 0, field_18) : 0;
+        field_28 = new CDriveTarget(&zero, 0, 0, field_18);
     }
     return false;
 }
@@ -2301,7 +2296,7 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
                                                      : p; // sic: draft, the asm reuses the parameter slot here
         short* pad = (short*)padp;
         unsigned char flagB = 0;
-        if (*(int*)(veh + 0x590) == 0 && ((CDamageManager*)(veh + 0x5a0))->Func_6f55c0() >= 0xe1)
+        if (*(int*)(veh + 0x590) == 0 && ((CDamageManager*)(veh + 0x5a0))->GetEngineStatus() >= 0xe1)
             flagB = 1;
         bool stick = pad[0] != 0 || pad[1] != 0 || pad[8] != 0 || pad[9] != 0 || pad[10] != 0;
         bool c1 = pad[0x87] == 0 && *(int*)(veh + 0x4f8) != 6 &&
@@ -2309,9 +2304,9 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
         if (c1 || *(int*)(veh + 0x490) != 0 || flagB) {
             if (*(int*)(veh + 0x590) == 0) {
                 CDamageManager* h = (CDamageManager*)(veh + 0x5a0);
-                int s = h->Func_6f5550(field_14);
+                int s = h->GetDoorStatus_Component(field_14);
                 if (s == 0 || s == 2)
-                    h->Func_6f54e0(field_14, h->Func_6f5550(field_14) + 1);
+                    h->SetDoorStatus_Component(field_14, h->GetDoorStatus_Component(field_14) + 1);
             }
             field_8 = 1;
             return;
@@ -2440,7 +2435,7 @@ CTaskComplexCarSlowBeDraggedOut::~CTaskComplexCarSlowBeDraggedOut() {
     if (field_c)
         field_c->CleanUpOldReference((CEntity**)&field_c);
     if (field_18) {
-        field_18->~CDriveTargetDtor();
+        field_18->~CDriveTarget();
         CrtFree_66c(field_18);
     }
 }
@@ -2533,7 +2528,7 @@ CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn() {
         CleanUpThisVehicle((CVehicle*)field_18);
         int idx = ((char*)field_18 - (char*)gVehiclePool->objects) / 0xa18;
         // the whole flag byte, not .id: the asm loads it unmasked
-        ((CMissionEntities*)((char*)g_b081a8))->Remove(gVehiclePool->flags[idx] + idx * 256, 1);
+        g_b081a8.Remove(gVehiclePool->flags[idx] + idx * 256, 1);
     }
 }
 

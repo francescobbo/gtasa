@@ -25,7 +25,7 @@ public:
     virtual void Teleport(float x, float y, float z, char a3);                         // 0x6d7e60 (name from behaviour)
     virtual void PreRender();                                                          // 0x6d8e40 (name from behaviour)
     virtual void Render();                                                             // 0x6d0760 (name from behaviour)
-    virtual int ProcessEntityCollision(int a0, int a1);                                // 0x6db560 (returns a count of col points, see 0x55de60) (name from behaviour)
+    virtual int ProcessEntityCollision(CEntity* other, CColPoint* colPoints);                             // 0x6db560 (returns a count of col points, see 0x55de60) (name from behaviour)
     virtual void ProcessControlCollisionCheck(int a0);                                 // 0x6d05d0
     virtual void ProcessControlInputs(int a0);                                         // 0x6dbd20
     virtual void GetComponentWorldPosition(int component, CVector* out);               // 0x6cfe00
@@ -56,9 +56,9 @@ public:
     virtual float GetHeightAboveRoad();                                                // 0x6d41b0
     virtual void PlayCarHorn();                                                        // 0x6d14e0
     virtual int GetNumContactWheels();                                                 // 0x6d41a0
-    virtual void VehicleDamage(float impulse, int a1, int a2, int a3, int a4, int a5); // 0x6d5600
-    virtual bool GetTowHitchPos(int a0, int a1, int a2);                               // 0x6dd8f0
-    virtual bool GetTowBarPos(int a0, int a1, int a2);                                 // 0x6dd960
+    virtual void VehicleDamage(float impulse, unsigned short piece, CEntity* damager, CVector* position, CVector* normal, int weapon); // 0x6d5600
+    virtual bool GetTowHitchPos(CVector* outPos, bool checkModelInfo, CVehicle* towedBy); // 0x6dd8f0
+    virtual bool GetTowBarPos(CVector* outPos, bool checkModelInfo, CVehicle* towedBy);   // 0x6dd960
     virtual bool SetTowLink(int a0, int a1);                                           // 0x6e2a70
     virtual bool BreakTowLink();                                                       // 0x6d2150
     virtual float FindWheelWidth(int a0);                                              // 0x6d3f50
@@ -123,14 +123,14 @@ public:
     void Func_6d1be0();                      // 0x6d1be0 nitro effects (m_exhaustNitroFxSystem) killed
     int Func_6d2200(int a0, int a1, int a2); // 0x6d2200
     CDamageManager m_damageManager;          // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
-    CDoor_6cf m_doors[6];                    // +0x5b8 gta-reversed
+    CDoor m_doors[6];                  // +0x5b8 gta-reversed
     void* m_aCarNodes[25];                   // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
                                              // 13 rear bumper (+0x67c), 21 misc B (+0x69c; model 0x220: the ped attached follows its LTM, 0x5fbad0)
     union {
         char pad_6ac[0x724 - 0x6ac]; // other units still index it
         struct {
             char pad_6ac_a[0x70c - 0x6ac];
-            CDoor_6cf m_swingingChassis; // +0x70c gta-reversed (paired by offset: its CDoor ends at m_wheelColPoint +0x724); scripts treat it as door 6
+            CDoor m_swingingChassis; // +0x70c gta-reversed (paired by offset: its CDoor ends at m_wheelColPoint +0x724); scripts treat it as door 6
         };
     };
     // +0x724..+0x988: names from gta-reversed's CAutomobile, paired by offset (both 0x988 bytes; its offsets

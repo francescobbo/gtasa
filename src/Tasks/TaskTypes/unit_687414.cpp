@@ -81,10 +81,6 @@ float Func_687620(int a0) {
     }
 }
 
-// kept for `delete`: the original calls slot 0 (deleting dtor); CAnimBlendAssociation declares no virtual dtor
-struct CWalkAssoc_687670 {
-    virtual ~CWalkAssoc_687670();
-};
 CAnimBlendAssociation* GetAnimById_687670(void* clump, int id);                         // 0x4e07c0
 CAnimBlendAssociation* BlendInAnim_687670(void* clump, int group, int id, float delta); // 0x4de870
 CAnimBlendAssociation* AddAnim_687670(void* clump, int group, int id);                  // 0x4ddc10
@@ -120,9 +116,9 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
     if (field_20 == 0.0f) {
         if (!a3)
             BlendInAnim_687670(ped->m_rwObject, ped->m_animGroup, 3, g_8a24b8);
-        if (a0) delete (CWalkAssoc_687670*)a0;
-        if (a1) delete (CWalkAssoc_687670*)a1;
-        if (a2) delete (CWalkAssoc_687670*)a2;
+        if (a0) delete a0;
+        if (a1) delete a1;
+        if (a2) delete a2;
         ped->field_534 = 1;
         field_8 = 1;
         return;
@@ -145,8 +141,8 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         a0->flags |= 1;
         a0->blendAmount = 1.0f;
         a0->blendDelta = 0.0f;
-        if (a1) delete (CWalkAssoc_687670*)a1;
-        if (a2) delete (CWalkAssoc_687670*)a2;
+        if (a1) delete a1;
+        if (a2) delete a2;
         ped->SetMoveState(4);
         ped->field_538 = 4;
         field_8 = 4;
@@ -169,7 +165,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         a1->flags |= 1;
         a1->blendAmount = (float)(field_20 - g_8a1dc0);
         a1->blendDelta = 0.0f;
-        if (a2) delete (CWalkAssoc_687670*)a2;
+        if (a2) delete a2;
         ped->SetMoveState(6);
         ped->field_538 = 6;
         field_8 = 6;
@@ -177,7 +173,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
     }
     if (!(field_20 <= g_8a1d44))
         return;
-    if (a0) delete (CWalkAssoc_687670*)a0;
+    if (a0) delete a0;
     if (!a1) {
         a1 = AddAnim_687670(ped->m_rwObject, ped->m_animGroup, 1);
         a1->blendAmount = 0.0f;

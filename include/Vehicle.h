@@ -110,11 +110,11 @@ public:
     virtual float GetHeightAboveRoad();                                                         // 0x6f21c0
     virtual void PlayCarHorn();                                                                 // 0x6f1170
     virtual int GetNumContactWheels();                                                          // 0x6f1180
-    virtual void VehicleDamage(float impulse, int a1, int a2, int a3, int a4, int a5);          // 0x6f1190
+    virtual void VehicleDamage(float impulse, unsigned short piece, CEntity* damager, CVector* position, CVector* normal, int weapon); // 0x6f1190 (types from CAutomobile::VehicleDamage's use and gta-reversed)
     virtual bool CanPedStepOutCar(int a0);                                                      // 0x70bff0 (returns al)
     virtual bool CanPedJumpOutCar(int a0);                                                      // 0x70c130 (returns al)
-    virtual bool GetTowHitchPos(int a0, int a1, int a2);                                        // 0x719df0 (returns al)
-    virtual bool GetTowBarPos(int a0, int a1, int a2);                                          // 0x719e60 (returns al)
+    virtual bool GetTowHitchPos(CVector* outPos, bool checkModelInfo, CVehicle* towedBy);       // 0x719df0 (returns al; argument types from the overrides' asm and gta-reversed)
+    virtual bool GetTowBarPos(CVector* outPos, bool checkModelInfo, CVehicle* towedBy);         // 0x719e60 (returns al)
     virtual bool SetTowLink(int a0, int a1);                                                    // 0x6e3fc0
     virtual bool BreakTowLink();                                                                // 0x6e3fd0
     virtual float FindWheelWidth(int a0);                                                       // 0x70dfb0

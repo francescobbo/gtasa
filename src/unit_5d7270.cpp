@@ -9,7 +9,7 @@
 #include "IkMgr.h"
 #include "HandlingMgr.h"
 #include "InteriorMgr.h"
-#include "FurnGroup.h"
+#include "FurnitureMgr.h"
 #include "DecisionMakers.h"
 #include "BreakManager.h"
 #include "Text.h"
@@ -24,7 +24,7 @@
 #include "Pool.h"
 #include <new>
 #include <stdlib.h>
-#include "Unk_5cd0de.h"
+#include "AnimGroupSlotWrapper.h"
 #include "Camera.h"
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
@@ -44,6 +44,8 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "VehicleAnimGroup.h"
+#include "AnimHier.h"
+#include "LinkList.h"
 
 // Unit 0x5d7270-0x5df790 (split from unit_5cd0de.cpp; start: low, by behaviour): anim group data, game
 // start-up and data loading (version check, scene lights, fonts, HUD textures, weapon data, ped / car groups);
@@ -550,65 +552,48 @@ void LoadHudTextures() {
 // ---- 0x5d7d50: temporary collision models (spheres 0x41aa60/0x41aa80, boxes 0x40ffa0/0x4100c0,
 // data allocation 0x41a600 on the col models at 0x9e0... ). Transcribed literally (stack temporaries
 // in frame[], helper classes as placeholders), behaviour, not matched.
-extern char gColModel_9e057c[]; // 0x9e057c
 extern char gO_9e0594[];        // 0x9e0594
 extern unsigned char gB_9e05a4; // 0x9e05a4
-extern char gCutColModels[];    // 0x9e05b0
 extern char gO_9e05c8[];        // 0x9e05c8
 extern unsigned char gB_9e05d8; // 0x9e05d8
-extern char gO_9e05e0[];        // 0x9e05e0
 extern char gO_9e05f8[];        // 0x9e05f8
 extern unsigned char gB_9e0608; // 0x9e0608
-extern char gO_9e0610[];        // 0x9e0610
 extern char gO_9e0628[];        // 0x9e0628
 extern unsigned char gB_9e0638; // 0x9e0638
-extern char gO_9e0640[];        // 0x9e0640
 extern char gO_9e0658[];        // 0x9e0658
 extern unsigned char gB_9e0668; // 0x9e0668
-extern char gO_9e0670[];        // 0x9e0670
 extern char gO_9e0688[];        // 0x9e0688
 extern unsigned char gB_9e0698; // 0x9e0698
-extern char gColModel_9e0970[]; // 0x9e0970
 extern char gO_9e0988[];        // 0x9e0988
 extern unsigned char gB_9e0998; // 0x9e0998
 extern int gD_9e099c;           // 0x9e099c
-extern char gColModel_9e09a0[]; // 0x9e09a0
 extern char gO_9e09b8[];        // 0x9e09b8
 extern unsigned char gB_9e09c8; // 0x9e09c8
 extern int gPlayerColData;      // 0x9e09cc
-extern char gColModel_9e09d0[]; // 0x9e09d0
 extern char gO_9e09e8[];        // 0x9e09e8
 extern unsigned char gB_9e09f8; // 0x9e09f8
 extern int gD_9e09fc;           // 0x9e09fc
-extern char gColModel_9e0a00[]; // 0x9e0a00
 extern char gO_9e0a18[];        // 0x9e0a18
 extern unsigned char gB_9e0a28; // 0x9e0a28
 extern int gD_9e0a2c;           // 0x9e0a2c
-extern char gColModel_9e0a30[]; // 0x9e0a30
 extern char gO_9e0a48[];        // 0x9e0a48
 extern unsigned char gB_9e0a58; // 0x9e0a58
 extern int gD_9e0a5c;           // 0x9e0a5c
-extern char gColModel_9e0a60[]; // 0x9e0a60
 extern char gO_9e0a78[];        // 0x9e0a78
 extern unsigned char gB_9e0a88; // 0x9e0a88
 extern int gD_9e0a8c;           // 0x9e0a8c
-extern char gColModel_9e0a90[]; // 0x9e0a90
 extern char gO_9e0aa8[];        // 0x9e0aa8
 extern unsigned char gB_9e0ab8; // 0x9e0ab8
 extern int gD_9e0abc;           // 0x9e0abc
-extern char gColModel_9e0ac0[]; // 0x9e0ac0
 extern char gO_9e0ad8[];        // 0x9e0ad8
 extern unsigned char gB_9e0ae8; // 0x9e0ae8
 extern int gD_9e0aec;           // 0x9e0aec
-extern char gColModel_9e0af0[]; // 0x9e0af0
 extern char gO_9e0b08[];        // 0x9e0b08
 extern unsigned char gB_9e0b18; // 0x9e0b18
 extern int gD_9e0b1c;           // 0x9e0b1c
-extern char gColModel_9e0b20[]; // 0x9e0b20
 extern char gO_9e0b38[];        // 0x9e0b38
 extern unsigned char gB_9e0b48; // 0x9e0b48
 extern int gD_9e0b4c;           // 0x9e0b4c
-extern int gColModel_9e0b50;    // 0x9e0b50
 extern int gD_9e0b54;           // 0x9e0b54
 extern int gD_9e0b58;           // 0x9e0b58
 extern int gD_9e0b5c;           // 0x9e0b5c
@@ -631,7 +616,7 @@ void Func_5d7d50() {
     LF(0x18) = -2.0f;
     LF(0x14) = -2.0f;
     LF(0x10) = -2.0f;
-    ((CColModel*)(gColModel_9e057c))->Func_40ffa0((const void*)(frame + 0x100 - 0x18), (const void*)(frame + 0x100 - 0xc));
+    gColModel_9e057c.Func_40ffa0((const void*)(frame + 0x100 - 0x18), (const void*)(frame + 0x100 - 0xc));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
@@ -643,7 +628,7 @@ void Func_5d7d50() {
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((CColModel*)(gCutColModels))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gCutColModels[0].Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
@@ -655,7 +640,7 @@ void Func_5d7d50() {
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((CColModel*)(gO_9e05e0))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gCutColModels[1].Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0608 = 0;
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
@@ -667,7 +652,7 @@ void Func_5d7d50() {
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((CColModel*)(gO_9e0610))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gCutColModels[2].Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
@@ -679,7 +664,7 @@ void Func_5d7d50() {
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((CColModel*)(gO_9e0640))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gCutColModels[3].Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
@@ -691,9 +676,9 @@ void Func_5d7d50() {
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((CColModel*)(gO_9e0670))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gCutColModels[4].Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0698 = 0;
-    ((CColModel*)(gColModel_9e0970))->AllocateData(0x3, 0, 0x2, 0, 0, 0);
+    gColModel_9e0970.AllocateData(0x3, 0, 0x2, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = -0.19999998807907104f;
@@ -731,9 +716,9 @@ void Func_5d7d50() {
     LF(0xc) = -0.3499999940395355f;
     LF(0x8) = -0.3499999940395355f;
     LF(0x4) = -1.0f;
-    ((CColModel*)(gColModel_9e0970))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0970.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0998 = 0;
-    ((CColModel*)(gColModel_9e09a0))->AllocateData(0x9, 0, 0x2, 0, 0, 0);
+    gColModel_9e09a0.AllocateData(0x9, 0, 0x2, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = -0.19999998807907104f;
@@ -795,9 +780,9 @@ void Func_5d7d50() {
     LF(0xc) = -0.3499999940395355f;
     LF(0x8) = -0.3499999940395355f;
     LF(0x4) = -1.0f;
-    ((CColModel*)(gColModel_9e09a0))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e09a0.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e09c8 = 0;
-    ((CColModel*)(gColModel_9e09d0))->AllocateData(0x3, 0, 0, 0, 0, 0);
+    gColModel_9e09d0.AllocateData(0x3, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = -0.25f;
     LF(0x10) = -0.3499999940395355f;
@@ -820,9 +805,9 @@ void Func_5d7d50() {
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = 0.0f;
     LF(0x4) = -0.6000000238418579f;
-    ((CColModel*)(gColModel_9e09d0))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e09d0.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e09f8 = 0;
-    ((CColModel*)(gColModel_9e0a00))->AllocateData(0x4, 0, 0, 0, 0, 0);
+    gColModel_9e0a00.AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = 0.8500000238418579f;
     LF(0x14) = -0.05000000074505806f;
     LF(0x10) = 0.0f;
@@ -849,9 +834,9 @@ void Func_5d7d50() {
     LF(0xc) = -1.2000000476837158f;
     LF(0x8) = -0.30000001192092896f;
     LF(0x4) = -0.20000000298023224f;
-    ((CColModel*)(gColModel_9e0a00))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0a00.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0a28 = 0;
-    ((CColModel*)(gColModel_9e0a30))->AllocateData(0x4, 0, 0, 0, 0, 0);
+    gColModel_9e0a30.AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = 0.15000000596046448f;
     LF(0x14) = 0.44999998807907104f;
     LF(0x10) = 0.0f;
@@ -878,9 +863,9 @@ void Func_5d7d50() {
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = -0.6000000238418579f;
     LF(0x4) = -0.15000000596046448f;
-    ((CColModel*)(gColModel_9e0a30))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0a30.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0a58 = 0;
-    ((CColModel*)(gColModel_9e0a60))->AllocateData(0x4, 0, 0, 0, 0, 0);
+    gColModel_9e0a60.AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = 0.10000000149011612f;
     LF(0x10) = 0.0f;
@@ -907,9 +892,9 @@ void Func_5d7d50() {
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.20000000298023224f;
     LF(0x4) = -0.30000001192092896f;
-    ((CColModel*)(gColModel_9e0a60))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0a60.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0a88 = 0;
-    ((CColModel*)(gColModel_9e0a90))->AllocateData(0x4, 0, 0, 0, 0, 0);
+    gColModel_9e0a90.AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = -0.10000000149011612f;
     LF(0x10) = 0.0f;
@@ -936,9 +921,9 @@ void Func_5d7d50() {
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.8999999761581421f;
     LF(0x4) = -0.30000001192092896f;
-    ((CColModel*)(gColModel_9e0a90))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0a90.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0ab8 = 0;
-    ((CColModel*)(gColModel_9e0ac0))->AllocateData(0x2, 0, 0, 0, 0, 0);
+    gColModel_9e0ac0.AllocateData(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = -0.30000001192092896f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
@@ -957,9 +942,9 @@ void Func_5d7d50() {
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.4000000059604645f;
     LF(0x4) = -0.4000000059604645f;
-    ((CColModel*)(gColModel_9e0ac0))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0ac0.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0ae8 = 0;
-    ((CColModel*)(gColModel_9e0af0))->AllocateData(0x2, 0, 0, 0, 0, 0);
+    gColModel_9e0af0.AllocateData(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
@@ -978,9 +963,9 @@ void Func_5d7d50() {
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = -0.30000001192092896f;
     LF(0x4) = -0.30000001192092896f;
-    ((CColModel*)(gColModel_9e0af0))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0af0.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0b18 = 0;
-    ((CColModel*)(gColModel_9e0b20))->AllocateData(0x2, 0, 0, 0, 0, 0);
+    gColModel_9e0b20.AllocateData(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
@@ -999,13 +984,13 @@ void Func_5d7d50() {
     LF(0xc) = -0.20000000298023224f;
     LF(0x8) = -0.20000000298023224f;
     LF(0x4) = -0.20000000298023224f;
-    ((CColModel*)(gColModel_9e0b20))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    gColModel_9e0b20.Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gF_9e0b74 = 0.25f;
     gB_9e0b48 = 0;
     LF(0xc) = -0.25f;
     LF(0x8) = -0.25f;
     LF(0x4) = -0.25f;
-    gColModel_9e0b50 = LD(0xc);
+    gColModel_9e0b50.m_vecMin.x = LF(0xc);
     gD_9e0b54 = LD(0x8);
     LF(0xc) = 0.25f;
     LF(0x8) = 0.25f;
@@ -1284,39 +1269,39 @@ void CCamera::Func_5d99d0() {
     (*(unsigned char*)&this->pad_18[15]) = 0;
     (*(unsigned char*)&this->pad_2b[19]) = 0;
     (*(unsigned char*)&this->pad_18[4]) = 0;
-    ((CCam_51ae10*)(this_ + 0x174))->Func_51ae10();
-    ((CCam_51ae10*)(this_ + 0x3ac))->Func_51ae10();
-    ((CCam_51ae10*)(this_ + 0x5e4))->Func_51ae10();
-    (*(float*)&this->m_cams[0].pad[252]) = 1.850000023841858f;
-    (*(float*)&this->m_cams[0].pad[256]) = 0.23378002643585205f;
-    (*(short*)&this->m_cams[1].pad[12]) = 0x4;
-    (*(float*)&this->m_cams[0].pad[220]) = -0.550000011920929f;
-    (*(short*)&this->m_cams[0].pad[12]) = 0x4;
+    m_cams[0].Func_51ae10();
+    m_cams[1].Func_51ae10();
+    m_cams[2].Func_51ae10();
+    (*(float*)&m_cams[0].pad_c4[0x38]) = 1.850000023841858f; // +0xfc
+    (*(float*)&m_cams[0].pad_c4[0x3c]) = 0.23378002643585205f; // +0x100
+    m_cams[1].m_nMode = 0x4;
+    (*(float*)&m_cams[0].pad_c4[0x18]) = -0.550000011920929f; // +0xdc
+    m_cams[0].m_nMode = 0x4;
     (*(int*)&this->pad_2b[22]) = 0x1000000;
-    (*(float*)&this->m_cams[0].pad[224]) = 1.5f;
+    (*(float*)&m_cams[0].pad_c4[0x1c]) = 1.5f; // +0xe0
     (*(unsigned char*)&this->pad_2b[21]) = 0;
     (*(unsigned char*)&this->pad_2b[2]) = 0;
-    (*(float*)&this->m_cams[0].pad[228]) = 3.5999999046325684f;
-    (*(float*)&this->m_cams[0].pad[232]) = 0.05999999865889549f;
-    (*(float*)&this->m_cams[0].pad[236]) = -0.10000000149011612f;
-    (*(float*)&this->m_cams[0].pad[240]) = 0.0f;
-    (*(float*)&this->m_cams[0].pad[244]) = -0.07000000029802322f;
-    (*(float*)&this->m_cams[0].pad[248]) = 0.9004070162773132f;
+    (*(float*)&m_cams[0].pad_c4[0x20]) = 3.5999999046325684f; // +0xe4
+    (*(float*)&m_cams[0].pad_c4[0x24]) = 0.05999999865889549f; // +0xe8
+    (*(float*)&m_cams[0].pad_c4[0x28]) = -0.10000000149011612f; // +0xec
+    (*(float*)&m_cams[0].pad_c4[0x2c]) = 0.0f; // +0xf0
+    (*(float*)&m_cams[0].pad_c4[0x30]) = -0.07000000029802322f; // +0xf4
+    (*(float*)&m_cams[0].pad_c4[0x34]) = 0.9004070162773132f; // +0xf8
     Func_5171e0();
-    (*(float*)&this->m_cams[0].pad[84]) = 0.0f;
+    m_cams[0].field_54 = 0.0f;
     (*(unsigned char*)&this->pad_18[10]) = 0;
-    (*(float*)&this->m_cams[0].pad[88]) = 0.0f;
-    (*(int*)&this->m_cams[0].pad[540]) = 0;
-    (*(float*)&this->m_cams[1].pad[84]) = 0.0f;
-    (*(int*)&this->m_cams[1].pad[540]) = 0;
-    (*(float*)&this->m_cams[1].pad[88]) = 0.0f;
-    (*(int*)&this->m_cams[2].pad[540]) = 0;
-    (*(float*)&this->m_cams[0].pad[552]) = 0.0f;
-    (*(unsigned char*)&this->m_cams[0].pad[2]) = 0;
-    (*(float*)&this->m_cams[1].pad[552]) = 0.0f;
-    (*(unsigned char*)&this->m_cams[1].pad[2]) = 0;
-    (*(float*)&this->m_cams[2].pad[552]) = 0.0f;
-    (*(unsigned char*)&this->m_cams[2].pad[2]) = 0;
+    m_cams[0].field_58 = 0.0f;
+    m_cams[0].m_target = 0;
+    m_cams[1].field_54 = 0.0f;
+    m_cams[1].m_target = 0;
+    m_cams[1].field_58 = 0.0f;
+    m_cams[2].m_target = 0;
+    m_cams[0].field_228 = 0.0f;
+    m_cams[0].field_2 = 0;
+    m_cams[1].field_228 = 0.0f;
+    m_cams[1].field_2 = 0;
+    m_cams[2].field_228 = 0.0f;
+    m_cams[2].field_2 = 0;
     (*(unsigned char*)&this->pad_2b[20]) = 0;
     (*(float*)&this->pad_b24[236]) = 0.25f;
     (*(int*)&this->pad_5a[2]) = 0;
@@ -1413,7 +1398,7 @@ void CCamera::Func_5d99d0() {
     (*(float*)&this->pad_5a[266]) = 0.0f;
     (*(short*)&this->pad_5a[270]) = 0;
     g_93ea10 = 0x1;
-    (*(unsigned char*)&this->pad_970[1]) = 0x1;
+    field_971 = 0x1;
 }
 
 void* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, int count, void* defs); // 0x4ddd20
@@ -1997,17 +1982,6 @@ void CHandlingMgr::Func_5daeb0() {
     FileClose(f);
 }
 
-// Doubly linked list of 12-byte nodes (item, prev, next), as 0x414800.
-struct CLinkNode_5dc {
-    void* item;
-    CLinkNode_5dc* prev;
-    CLinkNode_5dc* next;
-};
-struct CLinkList_5dc9a0 {
-    void Init(int n);
-    CLinkNode_5dc usedHead, usedTail, freeHead, freeTail;
-    CLinkNode_5dc* nodes; // +0x30
-};
 extern float gMeleeLevels_ca5008[5][3];                 // 0xca5008
 const char* AnimGroupName(int i);                       // 0x4ddb70
 char MeleeHitLevel_5da970(const char* s);               // 0x5da970
@@ -2283,22 +2257,9 @@ void Func_5dc450() {
     FileClose(f);
 }
 
-// 0x5dc9a0
-void CLinkList_5dc9a0::Init(int n) {
-    nodes = new CLinkNode_5dc[n];
-    freeHead.next = &freeTail;
-    usedHead.next = &usedTail;
-    usedTail.prev = &usedHead;
-    freeTail.prev = &freeHead;
-    for (int i = n - 1; i >= 0; i--) {
-        CLinkNode_5dc* p = &nodes[i];
-        p->next = freeHead.next;
-        freeHead.next->prev = p;
-        p->prev = &freeHead;
-        freeHead.next = p;
-    }
-}
-extern CLinkList_5dc9a0 gAnimCache; // 0xbd6210
+// 0x5dc9a0 target: ?Init@?$CLinkList@PAVCAnimHier@@@@QAEXH@Z
+template void CLinkList<CAnimHier*>::Init(int);
+extern CLinkList<CAnimHier*> gAnimCache; // 0xbd6210
 
 // Event 0x15 (window handle): 0x637b20, then 0x5dac70.
 // 0x5dca20
@@ -2575,24 +2536,13 @@ bool Func_5dd290() {
 
 // ---- Procedural interior furniture (data\furnitur.dat): GROUP / SUBGROUP / ITEM lines. The
 // furniture manager at 0xc384f8 holds 9 groups of 0xc bytes; items are 0x14-byte records at 0xc3b370.
-struct CFurnitureMgr_5de {
-    int Func_5dd340(const char* name); // 0x5dd340 group index of a GROUP name
-    int Func_5dd4d0(const char* name); // 0x5dd4d0 subgroup index of a SUBGROUP name
-    __declspec(noinline) void Func_5de2f0(); // 0x5de2f0 reads data\furnitur.dat (noinline: the caller is the interior manager)
-    void Func_5de540();                // 0x5de540 resets the tables, then reads data\furnitur.dat
-    CFurnGroup m_groups[9];            // +0x0
-};
-extern unsigned short gNumFurnItems_c384f0;              // 0xc384f0
-extern unsigned short gNumRecs;                          // 0xc384f4
-extern char gFurnItems_c3b370[256][0x14];                // 0xc3b370
-extern char gFurnNodes_c38564[0x200][0x10];              // 0xc38564
-extern CList_4b0300 gFurnFreeList_c3a564;                // 0xc3a564
+// (the manager class is CFurnitureMgr, FurnitureMgr.h)
 int Func_5a6520();                                       // 0x5a6520 (returns 1)
 char* LoadLine(FILE* f);                                 // 0x547000
 void* GetModelInfoByName_5de(const char* name, int* id); // 0x4cf9a0
 
 // 0x5dd340
-int CFurnitureMgr_5de::Func_5dd340(const char* name) {
+int CFurnitureMgr::Func_5dd340(const char* name) {
     if (strcmp(name, "IT_SHOP") == 0) return 0;
     if (strcmp(name, "IT_OFFICE") == 0) return 1;
     if (strcmp(name, "IT_LOUNGE") == 0) return 2;
@@ -2602,7 +2552,7 @@ int CFurnitureMgr_5de::Func_5dd340(const char* name) {
 }
 
 // 0x5dd4d0
-int CFurnitureMgr_5de::Func_5dd4d0(const char* name) {
+int CFurnitureMgr::Func_5dd4d0(const char* name) {
     if (strcmp(name, "SHOP_UNIT1_L") == 0) return 0;
     if (strcmp(name, "SHOP_UNIT1_R") == 0) return 1;
     if (strcmp(name, "SHOP_UNIT1_M") == 0) return 2;
@@ -2666,7 +2616,7 @@ bool CFurnRecord_5de::Func_5de020(short model, short a2, char a3, char a4, char 
     char* r = (char*)this;
     if (gNumFurnItems_c384f0 >= 0x100)
         return false;
-    char* it = gFurnItems_c3b370[gNumFurnItems_c384f0++];
+    char* it = (char*)&gFurnItems_c3b370[gNumFurnItems_c384f0++];
     *(short*)(it + 8) = model;
     *(short*)(it + 0xa) = a2;
     float* box = (float*)gModelInfos[(unsigned short)model]->m_pColModel;
@@ -2705,7 +2655,7 @@ bool CFurnGroup::Func_5de170(int sub, short model, short a2, char a3, char a4, c
     for (char* r = (char*)m_list.head; r; r = *(char**)(r + 4)) {
         if (*(int*)(r + 8) != sub || gNumFurnItems_c384f0 >= 0x100)
             continue;
-        char* it = gFurnItems_c3b370[gNumFurnItems_c384f0++];
+        char* it = (char*)&gFurnItems_c3b370[gNumFurnItems_c384f0++];
         *(short*)(it + 8) = model;
         *(short*)(it + 0xa) = a2;
         float* box = (float*)gModelInfos[(unsigned short)model]->m_pColModel;
@@ -2739,7 +2689,7 @@ bool CFurnGroup::Func_5de170(int sub, short model, short a2, char a3, char a4, c
 }
 
 // 0x5de2f0
-void CFurnitureMgr_5de::Func_5de2f0() {
+void CFurnitureMgr::Func_5de2f0() {
     char msg[128];
     char name[64];
     char word[32];
@@ -2771,11 +2721,11 @@ void CFurnitureMgr_5de::Func_5de2f0() {
 }
 
 // 0x5de540
-void CFurnitureMgr_5de::Func_5de540() {
+void CFurnitureMgr::Func_5de540() {
     gNumFurnItems_c384f0 = 0;
     gNumRecs = 0;
     for (int i = 0; i < 0x200; i++)
-        gFurnFreeList_c3a564.AddToFront((CListNode_4b0300*)gFurnNodes_c38564[i]);
+        m_freeList.AddToFront((CListNode_4b0300*)&m_nodes[i]);
     for (int i = 0; i < 9; i++)
         m_groups[i].Func_5a6520();
     char msg[128];
@@ -2827,11 +2777,11 @@ bool CInteriorMgr::Func_5de7d0() {
     }
     gNumRecs = 0;
     gNumFurnItems_c384f0 = 0;
-    for (char* n = gFurnNodes_c38564[0]; n < (char*)&gFurnFreeList_c3a564; n += 0x10)
-        gFurnFreeList_c3a564.AddToFront((CListNode_4b0300*)n);
-    for (CFurnGroup* g = (*(CFurnitureMgr_5de*)&gFurnitureMgr_c384f8).m_groups; g < (CFurnGroup*)gFurnNodes_c38564; g++)
+    for (FurnitureItem* n = gFurnitureMgr.m_nodes; n < (FurnitureItem*)&gFurnitureMgr.m_freeList; n++)
+        gFurnitureMgr.m_freeList.AddToFront((CListNode_4b0300*)n);
+    for (CFurnGroup* g = gFurnitureMgr.m_groups; g < (CFurnGroup*)gFurnitureMgr.m_nodes; g++)
         Func_5a6520();
-    (*(CFurnitureMgr_5de*)&gFurnitureMgr_c384f8).Func_5de2f0();
+    gFurnitureMgr.Func_5de2f0();
     this->field_473c = 0;
     this->field_42a4 = 0;
     this->field_43a8 = 0;

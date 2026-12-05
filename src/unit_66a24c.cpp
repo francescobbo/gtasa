@@ -94,13 +94,13 @@ void Func_66a530(int group, int i, float* a, float* b) {
 }
 
 // 0x66a560
-int Func_66a560(int a0) { return ~*(unsigned*)g_cb9470[a0] & 1; }
+int Func_66a560(int a0) { return ~gVehicleAnimGroups[a0].flags & 1; }
 
 // 0x66a5a0
-int Func_66a5a0(int a0) { return ~((unsigned)*(unsigned*)g_cb9470[a0] >> 6) & 1; }
+int Func_66a5a0(int a0) { return ~(gVehicleAnimGroups[a0].flags >> 6) & 1; }
 
 // 0x66a580
-int Func_66a580(int a0) { return ~((unsigned)*(unsigned*)g_cb9470[a0] >> 1) & 1; }
+int Func_66a580(int a0) { return ~(gVehicleAnimGroups[a0].flags >> 1) & 1; }
 
 // 0x66a5e0
 void CVehicleAnimGroup::Func_66a5e0(char a0) { field_14 = a0; }

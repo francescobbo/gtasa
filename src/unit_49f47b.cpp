@@ -27,7 +27,6 @@
 #include "DamageMgr.h"
 #include "PedInit.h"
 #include "tasks/TaskComplexClasses.h"
-#include "ModelInfo.h"
 #include "Clothes.h"
 #include "Placeable.h"
 #include "BaseModelInfo.h"
@@ -37,6 +36,7 @@
 #include "AEAudioGameState.h"
 #include "PlayerInfo.h"
 #include "SurfaceInfos.h"
+#include "SetPiece.h"
 extern int g_b12638;                      // 0xb12638
 extern int g_b1263c;                      // 0xb1263c
 extern int g_b12640;                      // 0xb12640
@@ -51,8 +51,6 @@ extern float g_c0f6e0;                    // 0xc0f6e0
 extern float g_c0f6e4;                    // 0xc0f6e4
 extern float g_c0f6f8;                    // 0xc0f6f8
 extern CFxMemoryPool g_b126fc;            // 0xb126fc (= gFxManager.m_pool)
-extern char g_b0d058;                     // 0xb0d058
-extern int g_b0d05c;                      // 0xb0d05c
 extern int g_b0eae4;                      // 0xb0eae4
 extern char g_b120c0;                     // 0xb120c0
 
@@ -81,33 +79,6 @@ struct CFxEntityNode_49f : CFxListItem {
 };
 
 // 210 elements of 0x20 (0xb0d068, count at 0xb0d05c): a rectangle and three 2d points, x 4, as shorts
-struct CVector2D_49f {
-    CVector2D_49f(float a, float b) : x(a), y(b) {}
-    float x, y;
-};
-struct SUnk_b0d068 {
-    SUnk_b0d068() {
-        field_1c = 0;
-        field_0 = 0;
-    }
-    void* Func_49f600(float x, float y);                       // 0x49f600
-    CVector2D_49f GetPointA();                                 // 0x49f710
-    CVector2D_49f GetPointB();                                 // 0x49f750
-    CVector2D_49f GetPointC();                                 // 0x49f790
-    CVector2D_49f GetPointD();                                 // 0x49f7d0
-    char* Func_49f810(float x1, float y1, float x2, float y2); // 0x49f810
-    void Func_49f9e0();
-    int field_0;       // +0x0
-    short minX, minY;  // +0x4
-    short maxX, maxY;  // +0x8
-    short field_c[2];  // +0xc
-    short field_10[2]; // +0x10
-    short field_14[2]; // +0x14
-    short field_18[2]; // +0x18
-    char field_1c;     // +0x1c
-    char pad_1d[3];
-};
-extern SUnk_b0d068 g_b0d068[210]; // 0xb0d068
 
 // name inferred: 0x4a5020 calls the CFxListItem ctor 0x4b02c0 and returns this
 class CFxListItemCtorWrapper_49f47b {
@@ -140,23 +111,23 @@ void Func_49f490(char a0, float x1, float y1, float x2, float y2, float ax, floa
     int i = g_b0d05c;
     if (i >= 210)
         return;
-    g_b0d068[i].field_1c = a0;
+    g_b0d068[i].m_nType = a0;
     float minY = y1 < y2 ? y1 : y2;
     float minX = x1 < x2 ? x1 : x2;
-    g_b0d068[i].minX = (short)(minX * 4.0);
-    g_b0d068[i].minY = (short)(minY * 4.0);
+    g_b0d068[i].m_minX = (short)(minX * 4.0);
+    g_b0d068[i].m_minY = (short)(minY * 4.0);
     float maxY = y1 > y2 ? y1 : y2;
     float maxX = x1 > x2 ? x1 : x2;
-    g_b0d068[i].maxX = (short)(maxX * 4.0);
-    g_b0d068[i].maxY = (short)(maxY * 4.0);
-    g_b0d068[i].field_c[0] = (short)(ax * 4.0);
-    g_b0d068[i].field_c[1] = (short)(ay * 4.0);
-    g_b0d068[i].field_14[0] = (short)(bx * 4.0);
-    g_b0d068[i].field_14[1] = (short)(by * 4.0);
-    g_b0d068[i].field_10[0] = (short)(cx * 4.0);
-    g_b0d068[i].field_10[1] = (short)(cy * 4.0);
-    g_b0d068[i].field_18[0] = (short)(dx * 4.0);
-    g_b0d068[i].field_18[1] = (short)(dy * 4.0);
+    g_b0d068[i].m_maxX = (short)(maxX * 4.0);
+    g_b0d068[i].m_maxY = (short)(maxY * 4.0);
+    g_b0d068[i].m_spawnCoord1[0] = (short)(ax * 4.0);
+    g_b0d068[i].m_spawnCoord1[1] = (short)(ay * 4.0);
+    g_b0d068[i].m_targetCoord1[0] = (short)(bx * 4.0);
+    g_b0d068[i].m_targetCoord1[1] = (short)(by * 4.0);
+    g_b0d068[i].m_spawnCoord2[0] = (short)(cx * 4.0);
+    g_b0d068[i].m_spawnCoord2[1] = (short)(cy * 4.0);
+    g_b0d068[i].m_targetCoord2[0] = (short)(dx * 4.0);
+    g_b0d068[i].m_targetCoord2[1] = (short)(dy * 4.0);
     g_b0d05c = i + 1;
 }
 
@@ -175,7 +146,7 @@ typedef void(__thiscall* DeleteFn_49f)(void*, int);
 
 // a cop on the ground at (x, y) when nothing stands there
 // 0x49f600
-void* SUnk_b0d068::Func_49f600(float x, float y) {
+void* CSetPiece::TryToGenerateCopPed(float x, float y) {
     CVector p;
     p.x = x;
     p.y = y;
@@ -200,20 +171,20 @@ void* SUnk_b0d068::Func_49f600(float x, float y) {
 
 // the entry's points, x 0.25
 // 0x49f710
-CVector2D_49f SUnk_b0d068::GetPointA() { return CVector2D_49f(field_c[0] * 0.25, field_c[1] * 0.25); }
+CVector2D_49f CSetPiece::GetSpawnCoord1() { return CVector2D_49f(m_spawnCoord1[0] * 0.25, m_spawnCoord1[1] * 0.25); }
 
 // 0x49f750
-CVector2D_49f SUnk_b0d068::GetPointB() { return CVector2D_49f(field_10[0] * 0.25, field_10[1] * 0.25); }
+CVector2D_49f CSetPiece::GetSpawnCoord2() { return CVector2D_49f(m_spawnCoord2[0] * 0.25, m_spawnCoord2[1] * 0.25); }
 
 // 0x49f790
-CVector2D_49f SUnk_b0d068::GetPointC() { return CVector2D_49f(field_14[0] * 0.25, field_14[1] * 0.25); }
+CVector2D_49f CSetPiece::GetTargetCoord1() { return CVector2D_49f(m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25); }
 
 // 0x49f7d0
-CVector2D_49f SUnk_b0d068::GetPointD() { return CVector2D_49f(field_18[0] * 0.25, field_18[1] * 0.25); }
+CVector2D_49f CSetPiece::GetTargetCoord2() { return CVector2D_49f(m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25); }
 
 // a cop car on the road at (x1, y1) facing (x2, y2) when nothing stands there
 // 0x49f810
-char* SUnk_b0d068::Func_49f810(float x1, float y1, float x2, float y2) {
+char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
     int model = GetLoadedCopCar(1);
     if (model < 0)
         return 0;
@@ -257,10 +228,6 @@ char* SUnk_b0d068::Func_49f810(float x1, float y1, float x2, float y2) {
     return veh;
 }
 
-// called through a declaration: the same-TU definition would be inlined (the original calls it)
-struct SUnk_b0d068_alias {
-    void Func_49f9e0(); // 0x49f9e0
-};
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 char* FindPlayerPed_49f(int player);                   // 0x560ee0
 void* FindPlayerVehicle_49f(int player, bool b);       // 0x560da0
@@ -304,17 +271,12 @@ static void SetupCop_49f(char* ped, float zx, float zy, float tx, float ty) {
     float z = FindGroundZFor2DCoord(zx, zy);
     *(unsigned*)(ped + 0x470) |= 0x40;
     *(unsigned*)(ped + 0x54c) = gTimeMs + 10000;
-    void* mem = TaskNew(0x28);
-    void* go = 0;
-    if (mem) {
-        CVector p;
-        p.x = tx;
-        p.y = ty;
-        p.z = z;
-        go = ((CTaskComplexGoToPointAndStandStill*)mem)->Ctor_691820(6, &p, g_8badfc, g_8bae00, 0, 0);
-    }
-    mem = TaskNew(0x50);
-    void* cop = mem ? ((CTaskComplexBeCop*)mem)->Ctor_49f280(4, 0, go) : 0;
+    CVector p;
+    p.x = tx;
+    p.y = ty;
+    p.z = z;
+    void* go = new CTaskComplexGoToPointAndStandStill(6, &p, g_8badfc, g_8bae00, 0, 0);
+    void* cop = new CTaskComplexBeCop(4, 0, (CTask*)go);
     ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTask(cop, 3, 0);
 }
 
@@ -332,42 +294,42 @@ static double Towards_49f(short px, short py) {
 // when the player is inside the entry's rectangle (and it hasn't fired in the last 40 s), creates
 // the entry's cop cars / cops by its type (+0x1c, 1-8)
 // 0x49f9e0
-void SUnk_b0d068::Func_49f9e0() {
-    if (field_0 && gTimeMs <= (unsigned)field_0 + 40000)
+void CSetPiece::Update() {
+    if (m_nLastGenerationTime && gTimeMs <= (unsigned)m_nLastGenerationTime + 40000)
         return;
     float pos[3];
     FindPlayerCoors_560ce0(pos, -1);
-    if ((float)(minX * 0.25) > pos[0])
+    if ((float)(m_minX * 0.25) > pos[0])
         return;
-    if ((float)(maxX * 0.25) < pos[0])
+    if ((float)(m_maxX * 0.25) < pos[0])
         return;
-    if ((float)(minY * 0.25) > pos[1])
+    if ((float)(m_minY * 0.25) > pos[1])
         return;
-    if ((float)(maxY * 0.25) < pos[1])
+    if ((float)(m_maxY * 0.25) < pos[1])
         return;
     char* veh;
-    switch (field_1c) {
+    switch (m_nType) {
         case 1:
         case 8: { // on foot: two cars from A to C and from B to D, driving to C / D
             if (((CPed*)FindPlayerPed_49f(-1))->GetWantedLevel() < 1)
                 return;
             if (FindPlayerVehicle_49f(-1, false))
                 return;
-            CVector2D_49f c = GetPointC(), a = GetPointA();
-            char* v1 = Func_49f810(a.x, a.y, c.x, c.y);
+            CVector2D_49f c = GetTargetCoord1(), a = GetSpawnCoord1();
+            char* v1 = TryToGenerateCopCar(a.x, a.y, c.x, c.y);
             if (!v1)
                 return;
-            CVector2D_49f d = GetPointD(), b = GetPointB();
-            char* v2 = Func_49f810(b.x, b.y, d.x, d.y);
+            CVector2D_49f d = GetTargetCoord2(), b = GetSpawnCoord2();
+            char* v2 = TryToGenerateCopCar(b.x, b.y, d.x, d.y);
             if (!v2) {
                 WorldRemove(v1);
                 ((DeleteFn_49f)(*(void***)v1)[0])(v1, 1);
                 return;
             }
-            char speed = field_1c == 8 ? 0x18 : 4;
-            SetupCar_49f(v1, speed, 0x1801, field_14[0] * 0.25, field_14[1] * 0.25);
-            SetupCar_49f(v2, speed, 0x1801, field_18[0] * 0.25, field_18[1] * 0.25);
-            field_0 = gTimeMs;
+            char speed = m_nType == 8 ? 0x18 : 4;
+            SetupCar_49f(v1, speed, 0x1801, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25);
+            SetupCar_49f(v2, speed, 0x1801, m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25);
+            m_nLastGenerationTime = gTimeMs;
             return;
         }
         case 2:
@@ -376,14 +338,14 @@ void SUnk_b0d068::Func_49f9e0() {
                 return;
             if (!FindPlayerVehicle_49f(-1, false))
                 return;
-            if (Towards_49f(field_c[0], field_c[1]) >= 0.0)
+            if (Towards_49f(m_spawnCoord1[0], m_spawnCoord1[1]) >= 0.0)
                 return;
-            CVector2D_49f c = GetPointC(), a = GetPointA();
-            veh = Func_49f810(a.x, a.y, c.x, c.y);
+            CVector2D_49f c = GetTargetCoord1(), a = GetSpawnCoord1();
+            veh = TryToGenerateCopCar(a.x, a.y, c.x, c.y);
             if (!veh)
                 return;
-            LaunchCar_49f(veh, field_1c == 2 ? 0x1a03 : 0x302);
-            field_0 = gTimeMs;
+            LaunchCar_49f(veh, m_nType == 2 ? 0x1a03 : 0x302);
+            m_nLastGenerationTime = gTimeMs;
             return;
         }
         case 4:
@@ -392,22 +354,22 @@ void SUnk_b0d068::Func_49f9e0() {
                 return;
             if (FindPlayerVehicle_49f(-1, false))
                 return;
-            CVector2D_49f a = GetPointA();
-            char* p1 = (char*)Func_49f600(a.x, a.y);
+            CVector2D_49f a = GetSpawnCoord1();
+            char* p1 = (char*)TryToGenerateCopPed(a.x, a.y);
             if (!p1)
                 return;
-            SetupCop_49f(p1, field_14[0] * 0.25, field_14[1] * 0.25, field_14[0] * 0.25, field_14[1] * 0.25);
-            if (field_1c == 5) {
-                CVector2D_49f b = GetPointB();
-                char* p2 = (char*)Func_49f600(b.x, b.y);
+            SetupCop_49f(p1, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25);
+            if (m_nType == 5) {
+                CVector2D_49f b = GetSpawnCoord2();
+                char* p2 = (char*)TryToGenerateCopPed(b.x, b.y);
                 if (!p2) {
                     WorldRemove(p1); // sic: the first cop already has its task
                     ((DeleteFn_49f)(*(void***)p1)[0])(p1, 1);
                     return;
                 }
-                SetupCop_49f(p2, field_18[0] * 0.25, field_18[1] * 0.25, field_14[0] * 0.25, field_14[1] * 0.25); // sic: walks to C
+                SetupCop_49f(p2, m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25); // sic: walks to C
             }
-            field_0 = gTimeMs;
+            m_nLastGenerationTime = gTimeMs;
             return;
         }
         case 6:
@@ -416,23 +378,23 @@ void SUnk_b0d068::Func_49f9e0() {
                 return;
             if (!FindPlayerVehicle_49f(-1, false))
                 return;
-            unsigned short mission = field_1c == 6 ? 0x1a03 : 0x302;
-            if (Towards_49f(field_c[0], field_c[1]) < 0.0) {
-                CVector2D_49f c = GetPointC(), a = GetPointA();
-                veh = Func_49f810(a.x, a.y, c.x, c.y);
+            unsigned short mission = m_nType == 6 ? 0x1a03 : 0x302;
+            if (Towards_49f(m_spawnCoord1[0], m_spawnCoord1[1]) < 0.0) {
+                CVector2D_49f c = GetTargetCoord1(), a = GetSpawnCoord1();
+                veh = TryToGenerateCopCar(a.x, a.y, c.x, c.y);
                 if (veh) {
                     LaunchCar_49f(veh, mission);
-                    field_0 = gTimeMs;
+                    m_nLastGenerationTime = gTimeMs;
                 }
             }
-            if (Towards_49f(field_10[0], field_10[1]) >= 0.0)
+            if (Towards_49f(m_spawnCoord2[0], m_spawnCoord2[1]) >= 0.0)
                 return;
-            CVector2D_49f d = GetPointD(), b = GetPointB();
-            veh = Func_49f810(b.x, b.y, d.x, d.y);
+            CVector2D_49f d = GetTargetCoord2(), b = GetSpawnCoord2();
+            veh = TryToGenerateCopCar(b.x, b.y, d.x, d.y);
             if (!veh)
                 return;
             LaunchCar_49f(veh, mission);
-            field_0 = gTimeMs;
+            m_nLastGenerationTime = gTimeMs;
             return;
         }
     }
@@ -443,7 +405,7 @@ void SUnk_b0d068::Func_49f9e0() {
 void Func_4a0890() {
     int k = gFrameCounter & 7;
     for (int i = g_b0d05c * k / 8; i < g_b0d05c * (k + 1) / 8; i++)
-        ((SUnk_b0d068_alias*)&g_b0d068[i])->Func_49f9e0();
+        g_b0d068[i].Update();
 }
 
 // 0x4a0900
@@ -653,11 +615,11 @@ void Func_4a1350_96c() {
                 case 3: Func_6f5490_49f(v + 0x5a0, 0, 0, c); break;
                 case 5: Func_6f5490_49f(v + 0x5a0, 0, 1, c); break;
                 case 10:
-                    ((CDamageManager*)(v + 0x5a0))->Func_6f5440(5, c);
+                    ((CDamageManager*)(v + 0x5a0))->SetPanelStatus(5, c);
                     Func_6df9f0_49f(v, 0, 5, 1);
                     break;
                 case 11:
-                    ((CDamageManager*)(v + 0x5a0))->Func_6f5440(6, c);
+                    ((CDamageManager*)(v + 0x5a0))->SetPanelStatus(6, c);
                     Func_6df9f0_49f(v, 0, 6, 1);
                     break;
                 case 14:
@@ -1480,13 +1442,13 @@ void Func_4a4050(CPlaceable* e) {
     if (model == g_93fd90 || model == g_93fd94 || model == g_93fd98 || model == g_93fd9c || model == g_93fd84)
         markerBase = 13;
     unsigned state = Func_4a3a70(e) == 1 ? (unsigned char)Func_4a3810() : (unsigned char)Func_4a3860();
-    CModelInfo* mi = ((CModelInfo*)gModelInfos[model]);
+    CBaseModelInfo* mi = gModelInfos[model];
     m = GetMatrix_4a3(e);
     float d = m->up.y * gCamFront_bfcdcc.y + gCamFront_bfcdcc.x * m->up.x + m->up.z * gCamFront_bfcdcc.z;
     bool facing = 0.0f < d;
     CVector sum;
     sum.x = sum.y = sum.z = 0.0f;
-    int n = mi->num2dEffects;
+    int n = mi->m_n2dfxCount;
     for (int i = 0; i < n; i++) {
         C2dEffect_4a4* fx = (C2dEffect_4a4*)mi->Get2dEffect(i);
         if (fx->type)
@@ -1713,7 +1675,7 @@ extern float g_8a1fc8;                                                          
 // Particle burst at `pos` (prt_blood: name from the system the call goes to), only when the camera is within
 // sqrt(g_8a4000) units. Per particle: four rand() % 10000 terms randomise the multipliers, three more the velocity.
 void CFx_b125e0::Func_4a53f0(CVector* pos, CVector* dir, int count, float speed) {
-    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float dx = cam.x - pos->x;
     float dy = cam.y - pos->y;
     float dz = cam.z - pos->z;
@@ -1739,7 +1701,7 @@ void CFx_b125e0::Func_4a53f0(CVector* pos, CVector* dir, int count, float speed)
 // 0x4a5630
 void CFx_b125e0::AddSparks(CVector* position, CVector* direction, float speed, int count,
                            CVector movement, int, float spread, float life) {
-    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector relative = camera - *position;
     float distanceSq = relative.x * relative.x + relative.y * relative.y + relative.z * relative.z;
     if (distanceSq > 22500.0f || (distanceSq > 225.0 && (gFrameCounter & 1)))
@@ -1774,7 +1736,7 @@ void __fastcall Func_4b2990(void* self, int, float a, float b, float c, float d,
 
 // 0x4a58b0
 void CFx_b125e0::AddTyreBurst(CVector* pos, CVector* normal) {
-    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (!(distSq <= g_8a4000))
@@ -1790,7 +1752,7 @@ extern float g_8a1d44, g_8a240c, g_8a3c44, g_8a4038, g_8a4040; // 0x8a1d44 0x8a2
 // Impact effect by surface kind (0: none, 1: sparks and smoke, 2/4: sand puffs, 3: particle burst).
 void CFx_b125e0::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light) {
     int kind = gSurfaceInfos.GetFxKind(surface);
-    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     if (kind == 0)
         return;
@@ -1841,7 +1803,7 @@ extern float g_8a3244; // 0x8a3244
 // Two smoke particles at `pos` with velocity `vel` (the third argument is unused in the original), only when the
 // camera is within sqrt(g_8a4000) units.
 void CFx_b125e0::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
-    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (!(distSq <= g_8a4000))
@@ -1872,7 +1834,7 @@ extern float g_8a23c4;                                                    // 0x8
 // Debris burst in the colour `rgba` at `pos`, only when the camera is within sqrt(g_8a4000) units. The particle ring
 // index g_b125d4 selects which of the debris system's four primitives (0x4b1c50) is switched on for this particle.
 void CFx_b125e0::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
-    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
         return;
@@ -1909,7 +1871,7 @@ void CFx_b125e0::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int 
 // 0x4a6020
 // The same burst for the glass system (prt_glass) without the primitive switching; `color` is read as four bytes.
 void CFx_b125e0::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
-    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
         return;
@@ -1945,7 +1907,7 @@ void CFx_b125e0::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
 void CFx_b125e0::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness) {
     CVehicle* ent = vehicle;
     bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
-    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (distSq > g_8a4000)
@@ -1987,7 +1949,7 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
     if ((*(char**)&vehicle->m_driver) != FindPlayerPed_49f(0) && (*(char**)&vehicle->m_driver) != FindPlayerPed_49f(1))
         return;
     bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
-    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (distSq > g_8a4000)
@@ -2057,7 +2019,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
                                      float k1, float k2, float k3) {
     char* ent = (char*)vehicle;
     bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
-    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (distSq > g_8a4000) return;
@@ -2129,7 +2091,7 @@ void CFx_b125e0::Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float 
 
 // 0x4a7570
 void CFx_b125e0::Func_4a7570(CVector* param_1) {
-    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
     d[1] = camera.y - param_1->y;
@@ -2143,7 +2105,7 @@ void CFx_b125e0::Func_4a7570(CVector* param_1) {
 
 // 0x4a7600
 void CFx_b125e0::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, char param_4) {
-    const CVector& cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    const CVector& cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *param_2;
     if (rel.x * rel.x + rel.y * rel.y + rel.z * rel.z > g_8a4000) return;
 
@@ -2190,7 +2152,7 @@ void CFx_b125e0::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, ch
 
 // 0x4a77c0
 void CFx_b125e0::Func_4a77c0(CVector* param_1, void* param_2) {
-    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
     d[1] = camera.y - param_1->y;
@@ -2212,7 +2174,7 @@ void CFx_b125e0::Func_4a77c0(CVector* param_1, void* param_2) {
 
 // 0x4a7890
 void CFx_b125e0::Func_4a7890(CVector* param_1) {
-    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
     d[1] = camera.y - param_1->y;
@@ -2226,7 +2188,7 @@ void CFx_b125e0::Func_4a7890(CVector* param_1) {
 
 // 0x4a7920
 void CFx_b125e0::Func_4a7920(CVector* param_1) {
-    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
     d[1] = camera.y - param_1->y;
@@ -2240,7 +2202,7 @@ void CFx_b125e0::Func_4a7920(CVector* param_1) {
 
 // 0x4a79b0
 void CFx_b125e0::Func_4a79b0(CVector* param_1) {
-    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
     d[1] = camera.y - param_1->y;
@@ -2452,7 +2414,7 @@ CStatic_4b02e0 g_b12624; // 0xb12624
 
 // static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
 // 0x899880 target: ??__Eg_b0d068@@YAXXZ
-SUnk_b0d068 g_b0d068[210]; // 0xb0d068
+CSetPiece g_b0d068[210]; // 0xb0d068
 
 extern double gDraft_8a1d30;        // 0x8a1d30
 extern float gDraft_8a1bf8;         // 0x8a1bf8
@@ -3003,11 +2965,11 @@ void Func_4a1210() {
                     *puVar7 = uVar1;
                     break;
                 case 0xe:
-                    iVar4 = ((CDamageManager*)((void*)((intptr_t)pvVar2 + 0x5a0)))->Func_6f5530((int)(0));
+                    iVar4 = ((CDamageManager*)((void*)((intptr_t)pvVar2 + 0x5a0)))->GetDoorStatus((int)(0));
                     *puVar7 = (char)iVar4;
                     break;
                 case 0xf:
-                    iVar4 = ((CDamageManager*)((void*)((intptr_t)pvVar2 + 0x5a0)))->Func_6f5530((int)(1));
+                    iVar4 = ((CDamageManager*)((void*)((intptr_t)pvVar2 + 0x5a0)))->GetDoorStatus((int)(1));
                     *puVar7 = (char)iVar4;
             }
             iVar6 = iVar6 + 1;
@@ -3124,7 +3086,7 @@ void CBranchBulkView_49f47b::Func_4a50a0(float* param_2, float* param_3, int par
     bVar2 = BranchBulkCall_54d750();
     if (bVar2) {
         if (((unsigned int)(intptr_t)gCamera.m_matrix) == 0) {
-            pfVar3 = (float*)&(*(unsigned int*)&gCamera.m_placement);
+            pfVar3 = &gCamera.m_placement.x;
         } else {
             pfVar3 = (float*)(((unsigned int)(intptr_t)gCamera.m_matrix) + 0x30);
         }

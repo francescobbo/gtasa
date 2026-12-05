@@ -1,4 +1,5 @@
 #pragma once
+#include "Vector.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
@@ -104,11 +105,9 @@ inline double __CIfmod(double x = 0.0, double y = 0.0) { return fmod(x, y); }
 extern unsigned char LAB_0088938b;
 extern void* PTR_LAB_005405f0; // 0x5405f0
 
-struct CVecArg_51ff {
-    float x, y, z;
-}; // a CVector by value (ret 0xc)
-inline CVecArg_51ff MakeVecArg_51ff(float x, float y, float z) {
-    CVecArg_51ff v = {x, y, z};
+// a CVector by value (ret 0xc)
+inline CVector MakeVecArg_51ff(float x, float y, float z) {
+    CVector v = {x, y, z};
     return v;
 }
 // name inferred: 0x541d20 writes the records (0x20 bytes each, count at +8) behind the pointer at +0 to a file; proposed file name: RecordBuffer.h

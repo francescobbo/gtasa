@@ -193,7 +193,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         bool ok = true;
         if (*(int*)(veh + 0x594) == 0) {
             int door = Func_675820(veh, ped);
-            if (((CDamageManager*)((char*)field_8 + 0x5a0))->Func_6f5550(door) || Func_675530(field_8, door) || !((CVehicle*)field_8)->Func_70ff60(ped))
+            if (((CDamageManager*)((char*)field_8 + 0x5a0))->GetDoorStatus_Component(door) || Func_675530(field_8, door) || !((CVehicle*)field_8)->Func_70ff60(ped))
                 ok = false;
             veh = (char*)field_8;
             char* seats = *(char**)(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x5c);
@@ -204,8 +204,8 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
             float h = seat.z - other.z;
             if (veh[0x429] & 8)
                 return;
-            char* rec = g_cb9470[*(unsigned char*)(*(char**)(veh + 0x384) + 0xde)];
-            if ((*(unsigned*)rec >> 3) & 1) {
+            CVehicleAnimGroup* rec = &gVehicleAnimGroups[*(unsigned char*)(*(char**)(veh + 0x384) + 0xde)];
+            if ((rec->flags >> 3) & 1) {
                 if (h < 0.4 || h > 0.44)
                     return;
             } else {

@@ -12,6 +12,8 @@ struct FurnitureItem {
 struct FurnitureSubGroup_c {
     FurnitureSubGroup_c();
     ~FurnitureSubGroup_c();
+    int Func_5a6340(short model, unsigned char flag);  // 0x5a6340 a record of m_list: the one with +0xa == model, or a random one in the flag's range
+    int Func_5a6440(unsigned char flag);               // 0x5a6440 a random model among the records of m_list whose range holds flag
     CPair_4b02c0 m_pair;
     CList_4b0300 m_list;                     // +0xc
     unsigned char m_canPlaceInFrontOfWindow; // +0x18

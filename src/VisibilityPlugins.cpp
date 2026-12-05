@@ -12,7 +12,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "Unk_70a21d.h"
+#include "RwPluginCB.h"
 #include "VehicleModelInfo.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
@@ -420,70 +420,14 @@ int Func_7675a0() {
     return gPlugin_94d87c != -1 && gPlugin_94d884 != -1;
 }
 
-// Doubly linked list with sentinel nodes and a preallocated free list (names ours). Two instances:
-// 12-byte data (0x768140, sorted by a float key: the sentinels' keys are set to 0 and 1e8) and
-// 4-byte data (0x768240).
-template <class T>
-struct CLinkNode_768140 {
-    T data;
-    CLinkNode_768140<T>* prev;
-    CLinkNode_768140<T>* next;
-};
-template <class T>
-struct CLinkList_768140 {
-    CLinkNode_768140<T> usedHead, usedTail, freeHead, freeTail;
-    CLinkNode_768140<T>* nodes;
-    void Init(int n) {
-        nodes = new CLinkNode_768140<T>[n];
-        freeHead.next = &freeTail;
-        freeTail.prev = &freeHead;
-        usedHead.next = &usedTail;
-        usedTail.prev = &usedHead;
-        for (int i = n - 1; i >= 0; i--) {
-            CLinkNode_768140<T>* p = &nodes[i];
-            p->next = freeHead.next;
-            freeHead.next->prev = p;
-            p->prev = &freeHead;
-            freeHead.next = p;
-        }
-    }
-    // a free node with a copy of d, before the first used node whose key is not below d's; 0 if none free
-    __declspec(noinline) CLinkNode_768140<T>* InsertSorted(T* d) {
-        CLinkNode_768140<T>* n = usedHead.next;
-        while (n != &usedTail && !(d->key <= n->data.key))
-            n = n->next;
-        CLinkNode_768140<T>* f = freeHead.next;
-        if (f == &freeTail)
-            return 0;
-        f->data = *d;
-        f->next->prev = f->prev;
-        f->prev->next = f->next;
-        n = n->prev;
-        f->next = n->next;
-        n->next->prev = f;
-        f->prev = n;
-        n->next = f;
-        return f;
-    }
-    // every used node back onto the free list
-    __declspec(noinline) void RemoveAll() {
-        while (usedHead.next != &usedTail) {
-            CLinkNode_768140<T>* n = usedHead.next;
-            n->next->prev = n->prev;
-            n->prev->next = n->next;
-            n->next = freeHead.next;
-            freeHead.next->prev = n;
-            n->prev = &freeHead;
-            freeHead.next = n;
-        }
-    }
-};
+// Two instances of CLinkList: 12-byte data (0x768140, sorted by a float key: the sentinels' keys are set
+// to 0 and 1e8) and the peds that hold weapons (gWeaponPedsForPC, 0x768240).
 struct CData12_768140 {
     int a, b;
     float key;
 };
 struct CSortedList_d14068 {
-    CLinkList_768140<CData12_768140> list;
+    CLinkList<CData12_768140> list;
     int pad;
 }; // 0x58 bytes
 extern CSortedList_d14068 gSortedLists_d14068[5]; // 0xd14068
@@ -730,11 +674,11 @@ void SetClumpModelInfo(char* clump, CBaseModelInfo* mi) {
     *(void (**)())(gPlugin_94d884 + clump) = VehicleRenderCB_7671b0;
 }
 
-// 0x768140 target: ?Init@?$CLinkList_768140@UCData12_768140@@@@QAEXH@Z
-// 0x768240 target: ?Init@?$CLinkList_768140@H@@QAEXH@Z
-// 0x7681c0 target: ?InsertSorted@?$CLinkList_768140@UCData12_768140@@@@QAEPAU?$CLinkNode_768140@UCData12_768140@@@@PAUCData12_768140@@@Z
-// 0x7685a0 target: ?RemoveAll@?$CLinkList_768140@UCData12_768140@@@@QAEXXZ
-template CLinkNode_768140<CData12_768140>* CLinkList_768140<CData12_768140>::InsertSorted(CData12_768140*);
+// 0x768140 target: ?Init@?$CLinkList@UCData12_768140@@@@QAEXH@Z
+// 0x768240 target: ?Init@?$CLinkList@PAVCPed@@@@QAEXH@Z
+// 0x7681c0 target: ?InsertSorted@?$CLinkList@UCData12_768140@@@@QAEPAU?$CLinkNode@UCData12_768140@@@@PAUCData12_768140@@@Z
+// 0x7685a0 target: ?RemoveAll@?$CLinkList@UCData12_768140@@@@QAEXXZ
+template CLinkNode<CData12_768140>* CLinkList<CData12_768140>::InsertSorted(CData12_768140*);
 
 // Five sorted lists (20, 20, 200, 100, 50 nodes) with key range 0..1e8, one plain list (100).
 // 0x768300
@@ -745,14 +689,14 @@ void Func_768300() {
         gSortedLists_d14068[i].list.usedHead.data.key = 0.0f;
         gSortedLists_d14068[i].list.usedTail.data.key = 100000000.0f;
     }
-    (*(CLinkList_768140<int>*)&gList).Init(100);
+    gWeaponPedsForPC.Init(100);
 }
 
 // calls each entry's function (data.b) with its data.a and key, the largest key first, for sorted
 // list 3 / 2 (the latter then 0x768500)
 typedef void (*SortedCB_768)(int a, float key);
-static inline void CallAllBackwards_768(CLinkList_768140<CData12_768140>& l) {
-    for (CLinkNode_768140<CData12_768140>* n = l.usedTail.prev; n != &l.usedHead; n = n->prev)
+static inline void CallAllBackwards_768(CLinkList<CData12_768140>& l) {
+    for (CLinkNode<CData12_768140>* n = l.usedTail.prev; n != &l.usedHead; n = n->prev)
         ((SortedCB_768)n->data.b)(n->data.a, n->data.key);
 }
 // 0x768040
@@ -849,7 +793,7 @@ void RenderPedWeapons() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)(5));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(0x14));
-    for (CLinkNode_768140<int>* n = (*(CLinkList_768140<int>*)&gList).usedTail.prev; n != &(*(CLinkList_768140<int>*)&gList).usedHead; n = n->prev) {
+    for (CLinkNode<CPed*>* n = gWeaponPedsForPC.usedTail.prev; n != &gWeaponPedsForPC.usedHead; n = n->prev) {
         char* ped = (char*)n->data;
         if (!ped || !*(void**)(ped + 0x4f4))
             continue;

@@ -10,7 +10,7 @@
 #include "StaticObjects.h"
 #include "AudioEngine.h"
 #include "Clothes.h"
-#include "PedIntel.h"
+#include "PedIntelligence.h"
 #include "EventGroup.h"
 #include "Pad.h"
 #include <math.h>
@@ -202,7 +202,7 @@ int Func_43cc30(int a0) {
 }
 
 // 0x43cc60
-void* CPedIntel::GetEventOfType(int type) {
+void* CPedIntelligence::GetEventOfType(int type) {
     return ((CEventGroup*)((char*)this + 0x68))->GetEventOfType(type);
 }
 
@@ -376,7 +376,7 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     char* p = (char*)this;
     if (this->field_46c & 0x100)
         return false;
-    if (((CPedIntel*)(*(char**)&this->m_intelligence))->Func_61d2d0())
+    if (((CPedIntelligence*)(*(char**)&this->m_intelligence))->Func_61d2d0())
         return false;
     if (checkWanted) {
         char** d = (*(char***)&(FindPlayerPed(-1))->m_playerData);
@@ -387,7 +387,7 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     if (t == 5 || t == 6 || t == 7)
         return false;
     if (p[0x484] != 2) {
-        if (((CPedIntel*)(*(char**)&this->m_intelligence))->Func_61d280(0x4b4))
+        if (((CPedIntelligence*)(*(char**)&this->m_intelligence))->Func_61d280(0x4b4))
             return false;
         if (((CEventGroup*)((*(char**)&this->m_intelligence) + 0x68))->GetEventOfType(0x13))
             return false;
@@ -429,9 +429,8 @@ static CVector* PosOf_43d(void* e) {
 // the partner attacks the player: stand still 2 s, then kill him on foot (a script command event)
 static void AttackPlayer_43d(CPed* player) {
     CTaskComplexSequence* seq = new CTaskComplexSequence();
-    void* m = TaskNew(0x20);
-    seq->AddTask(m ? (CTask*)((CTaskSimpleStandStill*)m)->Func_651550(2000, false, false, 8.0f) : 0);
-    m = TaskNew(0x38);
+    seq->AddTask(new CTaskSimpleStandStill(2000, false, false, 8.0f));
+    void* m = TaskNew(0x38);
     CTaskComplexKillPedOnFoot* kill = (CTaskComplexKillPedOnFoot*)m;
     if (m)
         ::new (m) CTaskComplexKillPedOnFoot(player, -1, 0, 0, 0, 0);

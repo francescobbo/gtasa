@@ -8,10 +8,9 @@
 #include "DraftArg.h"
 #include "PathNode.h"
 #include "PathFind.h"
-#include "ModelInfo.h"
 #include "AutoPilot.h"
 #include "CarPathLink.h"
-#include "MissionEntities.h"
+#include "MissionCleanup.h"
 #include "IdList.h"
 #include "Bike.h"
 #include "Boat.h"
@@ -20,6 +19,7 @@
 #include "Matrix.h"
 #include "Pool.h"
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "Vector.h"
 #include "Entity.h"
 #include "Camera.h"
@@ -27,8 +27,8 @@
 #include "Unk_unit_427520.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
-#include "Unk_515960.h"
-#include "Unk_548b80.h"
+#include "List_515960.h"
+#include "FireMgr.h"
 #include <math.h>
 #include <new>
 #include <string.h>
@@ -1566,7 +1566,7 @@ void GenerateOneRandomCar_431fb0() {
         Delete_431((char*)v);
         return;
     }
-    ((CModelInfo*)((char*)gModelInfos[v->m_modelIndex]))->ChooseVehicleColour((char*)v + 0x434, (char*)v + 0x435, (char*)v + 0x436, (char*)v + 0x437, 1);
+    ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->ChooseVehicleColour((char*)v + 0x434, (char*)v + 0x435, (char*)v + 0x436, (char*)v + 0x437, 1);
     WorldAdd_431((char*)v);
     if ((*(unsigned short*)&v->m_modelIndex) == 0x213 || (*(unsigned short*)&v->m_modelIndex) == 0x214 || v->m_nVehicleSubType == 10)
         cruise = cruise / 3;
@@ -1630,7 +1630,7 @@ void GenerateOneRandomCar_431fb0() {
     if (type == 0xd || type == 0x18)
         ((CVehicle*)(char*)v)->Func_70c480(1);
     MaybeSetModelDeletable(v->m_modelIndex);
-    ((CModelInfo*)((char*)gModelInfos[v->m_modelIndex]))->Func_422310();
+    ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->Func_422310();
 }
 
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
@@ -1675,7 +1675,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
         WorldAdd_434((CEntity*)v);
         if (missionCleanup) {
             int i = (v - gVehiclePool->objects) / 0xa18;
-            ((CMissionEntities*)((char*)g_b081a8))->Add((unsigned char)gVehiclePool->flags[i] + (i << 8), 1);
+            g_b081a8.Add((unsigned char)gVehiclePool->flags[i] + (i << 8), 1);
         }
         return v;
     }
@@ -1710,7 +1710,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
     WorldAdd_434((CEntity*)v);
     if (missionCleanup) {
         int i = (v - gVehiclePool->objects) / 0xa18;
-        ((CMissionEntities*)((char*)g_b081a8))->Add((unsigned char)gVehiclePool->flags[i] + (i << 8), 1);
+        g_b081a8.Add((unsigned char)gVehiclePool->flags[i] + (i << 8), 1);
     }
     int st = *(int*)(v + 0x594);
     if (st != 3 && st != 4 && st != 6)
@@ -1753,8 +1753,8 @@ void RemoveCarsIfThePoolGetsFull_4344a0() {
         if (k < 2 || (((char*)v)[0x428] & 8) || !((CVehicle*)(char*)v)->CanBeDeleted() || Func_6f5300((char*)v))
             continue;
         CVector* q = (*(char**)&v->m_matrix) ? (CVector*)((*(char**)&v->m_matrix) + 0x30) : (CVector*)((char*)v + 4);
-        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
-        CVector_427520 diff;
+        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+        CVector diff;
         diff.x = c->x - q->x;
         diff.y = c->y - q->y;
         diff.z = c->z - q->z;
@@ -2058,7 +2058,6 @@ void GenerateRandomCars() {
         Func_431910_436();
 }
 
-extern CStuckCarCheck_46a gList_b08408; // 0xb08408
 void Func_434e70_4367(char* v);         // 0x434e70
 // a vehicle teleported to (x, y, z) (ground when z <= -100; with addHeight raised by its centre of mass
 // height): its upside-down check dropped, the space cleared, cars / bikes set on their wheels
@@ -2073,7 +2072,7 @@ void SetCarCoordinates(char* veh, float x, float y, float z, int b, char addHeig
         z = ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase() + z;
     typedef void(__thiscall * V4)(char*, int);
     (*(V4*)(*(char**)veh + 0x10))(veh, 0);
-    gList_b08408.ClearStuckFlag(handle);
+    gStuckCars.ClearStuckFlagForCar(handle);
     typedef void(__thiscall * V14)(char*, CVector, int);
     {
         CVector p = {x, y, z};
@@ -3608,7 +3607,7 @@ void Draft_42ac00(char* veh, float* steer, float* gas, float* brake, char* handb
     float ppos[3];
     float* pp = Ext_560ce0(ppos, -1);
     float dyv = pp[1] - vp[1];
-    CVector_427520 dir;
+    CVector dir;
     dir.x = pp[0] - vp[0];
     dir.y = dyv;
     dir.z = 0.0f;
@@ -3660,7 +3659,7 @@ void Draft_42aeb0(char* veh, char* other) {
         return;
     float* op = EntityPos_427520(other);
     float* vp = EntityPos_427520(veh);
-    CVector_427520 d;
+    CVector d;
     d.y = vp[1] - op[1];
     d.z = vp[2] - op[2];
     d.x = vp[0] - op[0];
@@ -3713,7 +3712,7 @@ void Draft_42b0f0(char* veh, char* target) {
     float dy = tp[1] - vp[1];
     float dz = tp[2] - vp[2];
     float dx = tp[0] - vp[0];
-    CVector_427520 d;
+    CVector d;
     d.x = dx;
     d.y = dy;
     d.z = dz;
@@ -3735,7 +3734,7 @@ void Draft_42b1d0(char* veh, char* target) {
     float* tp = EntityPos_427520(target);
     float dy = tp[1] - vp[1];
     float dz = tp[2] - vp[2];
-    CVector_427520 d;
+    CVector d;
     d.x = tp[0] - vp[0];
     d.y = dy;
     d.z = dz;
@@ -3814,7 +3813,7 @@ void Draft_42b6c0(char* veh, float targetAngle, float dist, char flag) {
             vp[2] + *(float*)(veh + 0x4c) * lead};
         float sx = (float)cos(targetAngle) /* _CIcos */;
         float sy = (float)sin(targetAngle);
-        CVector_427520 dir = {sx, sy, g_8a1dc8};
+        CVector dir = {sx, sy, g_8a1dc8};
         dir.Normalise();
         float probe = (float)gDbl_8a1d30;
         float p1[3] = {p0[0] + dir.x * probe, p0[1] + dir.y * probe, p0[2] + dir.z * probe};
@@ -3839,7 +3838,7 @@ void Draft_42b6c0(char* veh, float targetAngle, float dist, char flag) {
             *(float*)(veh + 0x994) = 0.0f;
         } else {
             float* m = *(float**)(veh + 0x14);
-            CVector_427520 right = {m[0], m[1], 0.0f};
+            CVector right = {m[0], m[1], 0.0f};
             right.Normalise();
             float sideDist = (float)g_8a17c8;
             float leftClear = gFlt_8a2444, rightClear = gFlt_8a2444;
@@ -3925,7 +3924,7 @@ void Draft_42b6c0(char* veh, float targetAngle, float dist, char flag) {
         }
     }
     if (veh[0x9b8] != 0) {
-        CVector_427520 f = {m[4], m[5], 0.0f};
+        CVector f = {m[4], m[5], 0.0f};
         f.Normalise();
         float dot = *(float*)(veh + 0x44) * f.x + *(float*)(veh + 0x48) * f.y + *(float*)(veh + 0x4c) * f.z;
         *(float*)(veh + 0x990) = dot + dot;
@@ -4670,7 +4669,7 @@ void Draft_435f40(char* veh, float* steer, float* gas, float* brake, char* handb
     float scale = (float)0.125;
     float tx, ty;
     if (veh[0x3ba] == 0x2e) {
-        CVector_427520 d = {
+        CVector d = {
             *(short*)(p1 + 8) * scale - *(short*)(p0 + 8) * scale,
             *(short*)(p1 + 10) * scale - *(short*)(p0 + 10) * scale,
             0.0f};
@@ -4700,13 +4699,7 @@ void Draft_435f40(char* veh, float* steer, float* gas, float* brake, char* handb
         for (int i = 0; i < 8; ++i) {
             char* pass = *(char**)(veh + 0x464 + i * 4);
             if (pass) {
-                void** tm = (void**)Ext_639c00(0x14);
-                if (tm) {
-                    ((CTask_427520*)tm)->CtorComplexBase();
-                    tm[0] = &gVtbl_CTaskComplexLeaveAnyCar;
-                    tm[3] = 0;
-                    *(unsigned short*)(tm + 4) = 1;
-                }
+                void* tm = new CTaskComplexLeaveAnyCar(0, true, false);
                 ((CTaskManager_427520*)(*(char**)(pass + 0x47c) + 4))->SetTask(tm, 3, false);
             }
         }
@@ -4750,25 +4743,13 @@ void Draft_4362e0(char* veh, float* steer, float* gas, float* brake, char* handb
         veh[0x3ba] = 0xb;
         char* drv = *(char**)(veh + 0x460);
         if (drv) {
-            void** tm = (void**)Ext_639c00(0x14);
-            if (tm) {
-                ((CTask_427520*)tm)->CtorComplexBase();
-                tm[0] = &gVtbl_CTaskComplexLeaveAnyCar;
-                tm[3] = 0;
-                *(unsigned short*)(tm + 4) = 1;
-            }
+            void* tm = new CTaskComplexLeaveAnyCar(0, true, false);
             ((CTaskManager_427520*)(*(char**)(drv + 0x47c) + 4))->SetTask(tm, 3, false);
         }
         for (int i = 0; i < 8; ++i) {
             char* pass = *(char**)(veh + 0x464 + i * 4);
             if (pass) {
-                void** tm = (void**)Ext_639c00(0x14);
-                if (tm) {
-                    ((CTask_427520*)tm)->CtorComplexBase();
-                    tm[0] = &gVtbl_CTaskComplexLeaveAnyCar;
-                    tm[3] = 0;
-                    *(unsigned short*)(tm + 4) = 1;
-                }
+                void* tm = new CTaskComplexLeaveAnyCar(0, true, false);
                 ((CTaskManager_427520*)(*(char**)(pass + 0x47c) + 4))->SetTask(tm, 3, false);
             }
         }

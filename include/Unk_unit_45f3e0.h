@@ -18,11 +18,6 @@ struct CMatrix_45f {
     ~CMatrix_45f();                     // 0x5b1130 (frees the data at +0x40 when +0x44 is set)
 };
 
-struct CVector_45f {
-    float x, y, z;
-    void Normalise(); // 0x5b3380
-};
-
 struct CDamageMgr_45f {
     int GetDoorStatus(int door);              // 0x6f5530
     void SetDoorStatus(int door, int status); // 0x6f54c0

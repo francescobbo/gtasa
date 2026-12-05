@@ -5,6 +5,7 @@
 
 // fields from the ctor (0x5531f0, its last store is +0x134) and 0x553d70
 struct CEntity;
+class CColPoint;
 class CPhysical : public CEntity { // vtable 0x8ae7c4
 public:
     void SetPhysicalFlagBit25_553040(unsigned char value); // 0x553040
@@ -69,7 +70,7 @@ public:
     virtual void ProcessCollision();                                                                                                // 0x55ee80 (name from behaviour)
     virtual void ProcessShift();                                                                                                    // 0x55e970 (name from behaviour)
     virtual bool TestCollision(int a0);                                                                                             // 0x55eda0 (name from behaviour)
-    virtual int ProcessEntityCollision(int a0, int a1);                                                                             // 0x557c30 (returns a count of col points, see 0x55de60) (name from behaviour)
+    virtual int ProcessEntityCollision(CEntity* other, CColPoint* colPoints);                                                                          // 0x557c30 (returns a count of col points, see 0x55de60) (name from behaviour)
     void DetachFromEntityWithPush(float a, float b, float strength, bool push);                                                     // 0x555210 (name from behaviour)
     void DetachFromEntity();                                                                                                        // 0x5555a0 (name from behaviour)
     static void PlaceAttached(CPhysical* a, CPhysical* b, CVector offset);                                                          // 0x557ce0 (name from behaviour)

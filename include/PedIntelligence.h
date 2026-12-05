@@ -5,31 +5,19 @@
 #include "Timer.h"
 #include "Vector.h"
 #include "EventScanner.h"
+#include "EntityScanner.h"
+#include "MentalState.h"
+#include "CollisionEventScanner.h"
+#include "PedStuckChecker.h"
 class CTask;
 class CPed;
-
-// The 0x10 block at CPedIntelligence +0x174 (0x422240 / 0x4221e0): a counter that grows by `a` each time its 3 s timer
-// runs out (name from behaviour; ctor 0x6236b0 clears it).
-struct CPedIntelTimedCount {
-    void Func_4221e0(char a); // 0x4221e0
-    char count;               // +0x0
-    CTimer timer;             // +0x4 start, length, set, reset
-};
-typedef char CPedIntelTimedCount_size_check[sizeof(CPedIntelTimedCount) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
-
-// The scan object at CPedIntelligence +0x238 (0x624470 on it, 0x61ff50 / 0x651370 below): a timer, then three flags.
-struct CPedIntelScan_61ff {
-    bool Func_61ff50(CPed* ped);                 // 0x61ff50
-    void Func_651370(char a0, char a1, char a2); // 0x651370
-    CTimer timer;                                // +0x0
-    char field_c;                                // +0xc
-    char field_d;                                // +0xd
-    char field_e;                                // +0xe
-};
 
 // Name: RTTI-less; size 0x294 and ctor 0x6236b0 match gta-reversed's CPedIntelligence (pooled at 0xc018d8).
 class CPedIntelligence {
 public:
+    void* GetEventOfType(int type);              // 0x43cc60 the event group's (+0x68) GetEventOfType
+    void ProcessFirst();                      // 0x623990 stuck counter, stuck check and collision events (name from gta-reversed, same behaviour)
+    void Process();                              // 0x624900 the scanners, the event handler and the task manager each frame (name from gta-reversed)
     void Func_6513a0(char a0, char a1, char a2); // 0x6513a0
     void Func_422240(char a);                    // 0x422240 the +0x174 block's 0x4221e0
     void FlushImmediately();                     // 0x61e1a0 tasks, events and scanners reset at once
@@ -41,7 +29,6 @@ public:
     void Func_5fabb0(CTask* task);               // 0x5fabb0 the secondary task slot 3
     void Func_5fabd0(CTask* task, int slot);     // 0x5fabd0 the secondary task of a slot
     CPedIntelligence* Func_5fac20(unsigned char flags); // 0x5fac20 the dtor, then the delete when bit 0 is set
-    int Func_61c120();
     int Func_61dcb0();
     void Func_61ced0(int a0);
     void Func_61cf00(float a0);
@@ -54,8 +41,6 @@ public:
     CTask* GetTaskJetPack();            // 0x61d4b0 the same with type 0x517, players only
     CTask* Func_61d4f0();               // 0x61d4f0 the same with type 0xf1
     bool Func_61d150(int type);         // 0x61d150 0x4c1bc0 on the event handler (+0x38)
-    void Func_61c130(CPed* p);          // 0x61c130 scans repeat-sector list 1
-    void Func_61c170(CPed* p);          // 0x61c170
     void Func_61d160(CTask* t, int a);  // 0x61d160 primary slot 0
     void Func_61d180(CTask* t, int a);  // 0x61d180 primary slot 1
     void Func_61d1a0(CTask* t, int a);  // 0x61d1a0 primary slot 2
@@ -67,6 +52,13 @@ public:
     CTask* Func_61d310();               // 0x61d310 primary slot 0 if type 0x3f9
     CTask* Func_61d390(char a);         // 0x61d390
     CTask* Func_61d350();               // 0x61d350
+    void Func_4c1560(class CEvent* e);  // 0x4c1560 slot 5 on every primary task (the task manager's Func_6adb60)
+    void Func_4c15f0(class CEvent* e);  // 0x4c15f0 the event group's Remove
+    void Func_4c1610(bool onlyScript);  // 0x4c1610 the event group's RemoveInvalidEvents
+    void Func_61d740();                 // 0x61d740
+    void Func_61e620(class CEntity* e); // 0x61e620
+    bool Func_61e690(class CEntity* e); // 0x61e690
+    bool Func_61e750();                 // 0x61e750
     void Func_61d5d0(int a0);           // 0x61d5d0
     bool Func_61e200(class CEntity* e, bool b); // 0x61e200
     bool Func_61cfb0(CVector* p);         // 0x61cfb0
@@ -104,24 +96,19 @@ public:
     int field_c4;           // +0xc4
     float field_c8;         // +0xc8
     float field_cc;         // +0xcc 30.0f from the ctor 0x6236b0
-    unsigned char field_d0; // +0xd0 0xff from the ctor
+    signed char field_d0;   // +0xd0 -1 (0xff) from the ctor; read signed by 0x4ca1c0's response switch (the sequence index)
     char field_d1;          // +0xd1 0x61e440
     unsigned char field_d2; // +0xd2 0x61e440
-    char pad_d3[0xd];
-    CPed* field_e0[16]; // +0xe0 peds (0x682570 scans them for one at a point)
-    char pad_120[0x54];
-    CPedIntelTimedCount m_timedCount; // +0x174 (0x422240; the ctor 0x6236b0 sets it up)
-    char pad_184[0x34];
-    int field_1b8; // +0x1b8
-    char pad_1bc[0x88];
-    char field_244; // +0x244 (0x6513a0)
-    char field_245; // +0x245
-    char field_246; // +0x246
-    char pad_247[0x19];
-    char field_260; // +0x260 zeroed by the ctor 0x6236b0
-    char pad_261[0xf];
-    int field_270;                                                                                          // +0x270 zeroed by the ctor
-    int field_274;                                                                                          // +0x274 the stuck counter (0x621bd0)
+    char pad_d3;
+    CVehicleScanner m_vehicleScanner; // +0xd4 (0x50; RTTI CVehicleScanner, entities at +0xe0, the closest at +0x120)
+    CPedScanner m_pedScanner;         // +0x124 (0x50; RTTI CPedScanner, entities at +0x130, the closest at +0x170)
+    CMentalState m_mentalState;                 // +0x174 (0x14; 0x422240; the ctor 0x6236b0 sets it up)
+    char field_188;                             // +0x188 zeroed by the ctor 0x6236b0
+    CEventScanner m_eventScanner;               // +0x18c (0xd4)
+    CCollisionEventScanner m_collisionScanner;  // +0x260 (1 byte, zeroed by the ctor 0x6236b0)
+    char pad_261[3];
+    CPedStuckChecker m_pedStuckChecker;         // +0x264 (0x10, ends at +0x274; zeroed by the ctor 0x6236b0)
+    int field_274;                                                                                         // +0x274 the stuck counter (0x621bd0)
     unsigned field_278;                                                                                     // +0x278 checks since the last position (0x621bd0)
     CVector field_27c;                                                                                      // +0x27c the last position (0x621bd0)
     int field_288[1];                                                                                       // +0x288
@@ -131,13 +118,13 @@ public:
     void Func_41cd50(void* task, int a);                                                                    // 0x41cd50 the task manager's SetTask(task, 3, a)
     void Func_41cd70(void* task, int a);                                                                    // 0x41cd70 the task manager's SetTask(task, 4, a)
     void Func_41cda0(void* event, bool a);                                                                  // 0x41cda0 the event group's Add(event, a)
-    char* Construct(void* ped);                                                                             // 0x6236b0
+    CPedIntelligence(CPed* ped);                                                                            // 0x6236b0
+    static void* operator new(size_t size);                                                                 // 0x623a90 takes the next slot of the pool (0xc018d8), the size is ignored
     ~CPedIntelligence();                                                                                    // 0x6238f0
-    CEventScanner* GetSub18c() { return (CEventScanner*)((char*)this + 0x18c); }                            // ctor 0x6236b0 passes +0x18c to 0x6217d0
+    CEventScanner* GetSub18c() { return &m_eventScanner; }                                                  // ctor 0x6236b0 passes +0x18c to 0x6217d0
     CTaskManager* GetTaskManager() { return &m_taskManager; }                                               // the task manager at +0x4
     class CEventGroup* GetEventGroup() { return (class CEventGroup*)((char*)this + 0x68); }                 // the event group at +0x68 (inside pad_50)
-    struct CEventHandler_4cd* GetEventHandler() { return (struct CEventHandler_4cd*)((char*)this + 0x34); } // the event handler at +0x34 (events/EventHandler_4cd.h)
-    struct CEventHistory_4cd* GetEventHistory() { return (struct CEventHistory_4cd*)((char*)this + 0x38); } // its history (handler +0x4)
+    struct CEventHandler* GetEventHandler() { return (struct CEventHandler*)((char*)this + 0x34); }         // the event handler at +0x34 (EventHandler.h), size 0x34
     float Func_4b35f0();                                                                                    // 0x4b35f0 the larger of +0xbc and +0xc0
     float Func_621a80(class CEntity* e, int b);                                                             // 0x621a80 (> 0: e can be seen / heard)
 };

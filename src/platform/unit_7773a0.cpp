@@ -6,6 +6,7 @@
 #include <dsound.h>
 #include <d3d9.h>
 #include "Pool.h"
+#include "KeyboardState.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -13,7 +14,6 @@
 
 // Unit 0x7773a0-0x777f30 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): keyboard.
 void* GetPad(int i);        // 0x550530
-extern char gKeyNew[0x270]; // 0xc00050: new keyboard state
 extern char g_c007a0;       // 0xc007a0: debug pad on the keyboard
 
 // keyboard down event: sets the key's word in the new keyboard state 0xc00050 (F keys at +0,
@@ -38,143 +38,143 @@ int KeyboardDown_7773a0(int* event) {
         case 0x3f2:
         case 0x3f3:
         case 0x3f4:
-            *(short*)(gKeyNew + (key - 0x3e9) * 2) = 255;
+            gTempKeyState.fKeys[key - 0x3e9] = 255;
             break;
         case 0x3e8:
-            *(short*)(gKeyNew + 0x218) = 255;
+            gTempKeyState.extended[0] = 255;
             break;
         case 0x3f5:
-            *(short*)(gKeyNew + 0x21a) = 255;
+            gTempKeyState.extended[1] = 255;
             break;
         case 0x3f6:
-            *(short*)(gKeyNew + 0x21c) = 255;
+            gTempKeyState.extended[2] = 255;
             break;
         case 0x3f7:
-            *(short*)(gKeyNew + 0x21e) = 255;
+            gTempKeyState.extended[3] = 255;
             break;
         case 0x3f8:
-            *(short*)(gKeyNew + 0x220) = 255;
+            gTempKeyState.extended[4] = 255;
             break;
         case 0x3f9:
-            *(short*)(gKeyNew + 0x222) = 255;
+            gTempKeyState.extended[5] = 255;
             break;
         case 0x3fa:
-            *(short*)(gKeyNew + 0x224) = 255;
+            gTempKeyState.extended[6] = 255;
             break;
         case 0x3fb:
-            *(short*)(gKeyNew + 0x226) = 255;
+            gTempKeyState.extended[7] = 255;
             break;
         case 0x3fc:
-            *(short*)(gKeyNew + 0x228) = 255;
+            gTempKeyState.extended[8] = 255;
             break;
         case 0x3fd:
-            *(short*)(gKeyNew + 0x22a) = 255;
+            gTempKeyState.extended[9] = 255;
             break;
         case 0x3fe:
-            *(short*)(gKeyNew + 0x22c) = 255;
+            gTempKeyState.extended[10] = 255;
             break;
         case 0x3ff:
-            *(short*)(gKeyNew + 0x234) = 255;
+            gTempKeyState.extended[14] = 255;
             break;
         case 0x400:
-            *(short*)(gKeyNew + 0x236) = 255;
+            gTempKeyState.extended[15] = 255;
             break;
         case 0x401:
-            *(short*)(gKeyNew + 0x23a) = 255;
+            gTempKeyState.extended[17] = 255;
             break;
         case 0x402:
-            *(short*)(gKeyNew + 0x238) = 255;
+            gTempKeyState.extended[16] = 255;
             break;
         case 0x403:
-            *(short*)(gKeyNew + 0x23e) = 255;
+            gTempKeyState.extended[19] = 255;
             break;
         case 0x404:
-            *(short*)(gKeyNew + 0x240) = 255;
+            gTempKeyState.extended[20] = 255;
             break;
         case 0x405:
-            *(short*)(gKeyNew + 0x242) = 255;
+            gTempKeyState.extended[21] = 255;
             break;
         case 0x406:
-            *(short*)(gKeyNew + 0x244) = 255;
+            gTempKeyState.extended[22] = 255;
             break;
         case 0x407:
-            *(short*)(gKeyNew + 0x246) = 255;
+            gTempKeyState.extended[23] = 255;
             break;
         case 0x408:
-            *(short*)(gKeyNew + 0x248) = 255;
+            gTempKeyState.extended[24] = 255;
             break;
         case 0x409:
-            *(short*)(gKeyNew + 0x232) = 255;
+            gTempKeyState.extended[13] = 255;
             break;
         case 0x40a:
-            *(short*)(gKeyNew + 0x24a) = 255;
+            gTempKeyState.extended[25] = 255;
             break;
         case 0x40b:
-            *(short*)(gKeyNew + 0x24c) = 255;
+            gTempKeyState.extended[26] = 255;
             break;
         case 0x40c:
-            *(short*)(gKeyNew + 0x24e) = 255;
+            gTempKeyState.extended[27] = 255;
             break;
         case 0x40d:
-            *(short*)(gKeyNew + 0x250) = 255;
+            gTempKeyState.extended[28] = 255;
             break;
         case 0x40e:
-            *(short*)(gKeyNew + 0x252) = 255;
+            gTempKeyState.extended[29] = 255;
             break;
         case 0x40f:
-            *(short*)(gKeyNew + 0x23c) = 255;
+            gTempKeyState.extended[18] = 255;
             break;
         case 0x410:
-            *(short*)(gKeyNew + 0x22e) = 255;
+            gTempKeyState.extended[11] = 255;
             break;
         case 0x411:
-            *(short*)(gKeyNew + 0x230) = 255;
+            gTempKeyState.extended[12] = 255;
             break;
         case 0x412:
-            *(short*)(gKeyNew + 0x254) = 255;
+            gTempKeyState.extended[30] = 255;
             break;
         case 0x413:
-            *(short*)(gKeyNew + 0x256) = 255;
+            gTempKeyState.extended[31] = 255;
             break;
         case 0x414:
-            *(short*)(gKeyNew + 0x258) = 255;
+            gTempKeyState.extended[32] = 255;
             break;
         case 0x415:
-            *(short*)(gKeyNew + 0x25a) = 255;
+            gTempKeyState.extended[33] = 255;
             break;
         case 0x416:
-            *(short*)(gKeyNew + 0x25c) = 255;
+            gTempKeyState.extended[34] = 255;
             break;
         case 0x417:
-            *(short*)(gKeyNew + 0x25e) = 255;
+            gTempKeyState.extended[35] = 255;
             break;
         case 0x418:
-            *(short*)(gKeyNew + 0x260) = 255;
+            gTempKeyState.extended[36] = 255;
             break;
         case 0x419:
-            *(short*)(gKeyNew + 0x262) = 255;
+            gTempKeyState.extended[37] = 255;
             break;
         case 0x41a:
-            *(short*)(gKeyNew + 0x264) = 255;
+            gTempKeyState.extended[38] = 255;
             break;
         case 0x41b:
-            *(short*)(gKeyNew + 0x266) = 255;
+            gTempKeyState.extended[39] = 255;
             break;
         case 0x41c:
-            *(short*)(gKeyNew + 0x268) = 255;
+            gTempKeyState.extended[40] = 255;
             break;
         case 0x41d:
-            *(short*)(gKeyNew + 0x26a) = 255;
+            gTempKeyState.extended[41] = 255;
             break;
         case 0x41e:
-            *(short*)(gKeyNew + 0x26c) = 255;
+            gTempKeyState.extended[42] = 255;
             break;
         case 0x41f:
-            *(short*)(gKeyNew + 0x26e) = 255;
+            gTempKeyState.extended[43] = 255;
             break;
         default:
             if (key < 0xff)
-                *(short*)(gKeyNew + 0x18 + key * 2) = 255;
+                gTempKeyState.standardKeys[key] = 255;
             break;
     }
     if (g_c007a0) {
@@ -300,143 +300,143 @@ int KeyboardUp_7779e0(int* event) {
         case 0x3f2:
         case 0x3f3:
         case 0x3f4:
-            *(short*)(gKeyNew + (key - 0x3e9) * 2) = 0;
+            gTempKeyState.fKeys[key - 0x3e9] = 0;
             break;
         case 0x3e8:
-            *(short*)(gKeyNew + 0x218) = 0;
+            gTempKeyState.extended[0] = 0;
             break;
         case 0x3f5:
-            *(short*)(gKeyNew + 0x21a) = 0;
+            gTempKeyState.extended[1] = 0;
             break;
         case 0x3f6:
-            *(short*)(gKeyNew + 0x21c) = 0;
+            gTempKeyState.extended[2] = 0;
             break;
         case 0x3f7:
-            *(short*)(gKeyNew + 0x21e) = 0;
+            gTempKeyState.extended[3] = 0;
             break;
         case 0x3f8:
-            *(short*)(gKeyNew + 0x220) = 0;
+            gTempKeyState.extended[4] = 0;
             break;
         case 0x3f9:
-            *(short*)(gKeyNew + 0x222) = 0;
+            gTempKeyState.extended[5] = 0;
             break;
         case 0x3fa:
-            *(short*)(gKeyNew + 0x224) = 0;
+            gTempKeyState.extended[6] = 0;
             break;
         case 0x3fb:
-            *(short*)(gKeyNew + 0x226) = 0;
+            gTempKeyState.extended[7] = 0;
             break;
         case 0x3fc:
-            *(short*)(gKeyNew + 0x228) = 0;
+            gTempKeyState.extended[8] = 0;
             break;
         case 0x3fd:
-            *(short*)(gKeyNew + 0x22a) = 0;
+            gTempKeyState.extended[9] = 0;
             break;
         case 0x3fe:
-            *(short*)(gKeyNew + 0x22c) = 0;
+            gTempKeyState.extended[10] = 0;
             break;
         case 0x3ff:
-            *(short*)(gKeyNew + 0x234) = 0;
+            gTempKeyState.extended[14] = 0;
             break;
         case 0x400:
-            *(short*)(gKeyNew + 0x236) = 0;
+            gTempKeyState.extended[15] = 0;
             break;
         case 0x401:
-            *(short*)(gKeyNew + 0x23a) = 0;
+            gTempKeyState.extended[17] = 0;
             break;
         case 0x402:
-            *(short*)(gKeyNew + 0x238) = 0;
+            gTempKeyState.extended[16] = 0;
             break;
         case 0x403:
-            *(short*)(gKeyNew + 0x23e) = 0;
+            gTempKeyState.extended[19] = 0;
             break;
         case 0x404:
-            *(short*)(gKeyNew + 0x240) = 0;
+            gTempKeyState.extended[20] = 0;
             break;
         case 0x405:
-            *(short*)(gKeyNew + 0x242) = 0;
+            gTempKeyState.extended[21] = 0;
             break;
         case 0x406:
-            *(short*)(gKeyNew + 0x244) = 0;
+            gTempKeyState.extended[22] = 0;
             break;
         case 0x407:
-            *(short*)(gKeyNew + 0x246) = 0;
+            gTempKeyState.extended[23] = 0;
             break;
         case 0x408:
-            *(short*)(gKeyNew + 0x248) = 0;
+            gTempKeyState.extended[24] = 0;
             break;
         case 0x409:
-            *(short*)(gKeyNew + 0x232) = 0;
+            gTempKeyState.extended[13] = 0;
             break;
         case 0x40a:
-            *(short*)(gKeyNew + 0x24a) = 0;
+            gTempKeyState.extended[25] = 0;
             break;
         case 0x40b:
-            *(short*)(gKeyNew + 0x24c) = 0;
+            gTempKeyState.extended[26] = 0;
             break;
         case 0x40c:
-            *(short*)(gKeyNew + 0x24e) = 0;
+            gTempKeyState.extended[27] = 0;
             break;
         case 0x40d:
-            *(short*)(gKeyNew + 0x250) = 0;
+            gTempKeyState.extended[28] = 0;
             break;
         case 0x40e:
-            *(short*)(gKeyNew + 0x252) = 0;
+            gTempKeyState.extended[29] = 0;
             break;
         case 0x40f:
-            *(short*)(gKeyNew + 0x23c) = 0;
+            gTempKeyState.extended[18] = 0;
             break;
         case 0x410:
-            *(short*)(gKeyNew + 0x22e) = 0;
+            gTempKeyState.extended[11] = 0;
             break;
         case 0x411:
-            *(short*)(gKeyNew + 0x230) = 0;
+            gTempKeyState.extended[12] = 0;
             break;
         case 0x412:
-            *(short*)(gKeyNew + 0x254) = 0;
+            gTempKeyState.extended[30] = 0;
             break;
         case 0x413:
-            *(short*)(gKeyNew + 0x256) = 0;
+            gTempKeyState.extended[31] = 0;
             break;
         case 0x414:
-            *(short*)(gKeyNew + 0x258) = 0;
+            gTempKeyState.extended[32] = 0;
             break;
         case 0x415:
-            *(short*)(gKeyNew + 0x25a) = 0;
+            gTempKeyState.extended[33] = 0;
             break;
         case 0x416:
-            *(short*)(gKeyNew + 0x25c) = 0;
+            gTempKeyState.extended[34] = 0;
             break;
         case 0x417:
-            *(short*)(gKeyNew + 0x25e) = 0;
+            gTempKeyState.extended[35] = 0;
             break;
         case 0x418:
-            *(short*)(gKeyNew + 0x260) = 0;
+            gTempKeyState.extended[36] = 0;
             break;
         case 0x419:
-            *(short*)(gKeyNew + 0x262) = 0;
+            gTempKeyState.extended[37] = 0;
             break;
         case 0x41a:
-            *(short*)(gKeyNew + 0x264) = 0;
+            gTempKeyState.extended[38] = 0;
             break;
         case 0x41b:
-            *(short*)(gKeyNew + 0x266) = 0;
+            gTempKeyState.extended[39] = 0;
             break;
         case 0x41c:
-            *(short*)(gKeyNew + 0x268) = 0;
+            gTempKeyState.extended[40] = 0;
             break;
         case 0x41d:
-            *(short*)(gKeyNew + 0x26a) = 0;
+            gTempKeyState.extended[41] = 0;
             break;
         case 0x41e:
-            *(short*)(gKeyNew + 0x26c) = 0;
+            gTempKeyState.extended[42] = 0;
             break;
         case 0x41f:
-            *(short*)(gKeyNew + 0x26e) = 0;
+            gTempKeyState.extended[43] = 0;
             break;
         default:
             if (key < 0xff)
-                *(short*)(gKeyNew + 0x18 + key * 2) = 0;
+                gTempKeyState.standardKeys[key] = 0;
             break;
     }
     if (g_c007a0) {

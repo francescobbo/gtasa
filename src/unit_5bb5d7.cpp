@@ -1,7 +1,7 @@
 #include <string.h>
 #include "Directory.h"
 #include "StreamingInfo_407.h"
-#include "TaskMgr.h"
+#include "TaskManager.h"
 #include <stdio.h>
 #include "Ped.h"
 #include "Task.h"
@@ -310,10 +310,6 @@ int Func_5bc0b0() {
 
 void SuspendCounter(); // 0x57a7e0
 void ResumeCounter();  // 0x57a810
-struct CTxdPool_5bc {
-    char* objects;
-    unsigned char* flags;
-};
 void* CreateSkinnedClump_5bc(void* clump, void* txd, CClothes* desc, CClothes* old, int a4); // 0x5bf730
 void Func_40fc00(int a0);                                                                    // 0x40fc00
 // rebuilds the model's clump from the clothes description desc (old: the previous one)
@@ -322,8 +318,8 @@ void Func_5bc0e0(int model, CClothes* desc, CClothes* old, int a3) {
     SuspendCounter();
     CClumpModelInfo* mi = ((CClumpModelInfo*)gModelInfos[model]);
     short slot = mi->m_nTxdIndex;
-    void** txd = ((*(CTxdPool_5bc**)&gTxdPool)->flags[slot] & 0x80) ? 0 : (void**)((*(CTxdPool_5bc**)&gTxdPool)->objects + slot * 0xc);
-    void* clump = CreateSkinnedClump_5bc(mi->m_pRwObject, *txd, desc, old, a3); // sic: no check of txd
+    CTxdDef* txd = gTxdPool->GetAt(slot);
+    void* clump = CreateSkinnedClump_5bc(mi->m_pRwObject, txd->txd, desc, old, a3); // sic: no check of txd
     if (clump) {
         Func_5bc020();
         mi->AddTexDictionaryRef();
@@ -365,7 +361,7 @@ void WorldRemove(void* e);              // 0x57c480
 void Func_5bc1d0(int pedArg, char keepFatMuscle) {
     CEntity* ped = (CEntity*)(char*)pedArg;
     void* assoc = Func_4e0b10(ped->m_rwObject);
-    CTaskAbort_5bc* t = (CTaskAbort_5bc*)((CTaskMgr*)((char*)((CPed*)ped)->m_intelligence + 4))->GetTaskPrimary(5);
+    CTaskAbort_5bc* t = (CTaskAbort_5bc*)((CTaskManager*)((char*)((CPed*)ped)->m_intelligence + 4))->GetTaskPrimary(5);
     if (t)
         t->MakeAbortable((char*)ped, 2, 0);
     ((CEntity*)ped)->DeleteRwObject();
@@ -1063,8 +1059,8 @@ void** Func_5beb10(void** tex, int slot, unsigned key, int* nextSlot) {
         LoadRequestedModels();
     } else
         *nextSlot = -1;
-    void** txd = ((*(CTxdPool_5bc**)&gTxdPool)->flags[slot] & 0x80) ? 0 : (void**)((*(CTxdPool_5bc**)&gTxdPool)->objects + slot * 0xc);
-    void** t = (void**)GetFirstTexture(*txd);
+    CTxdDef* txd = gTxdPool->GetAt(slot);
+    void** t = (void**)GetFirstTexture(txd->txd);
     if (tex)
         Func_5be260(tex, t);
     else
@@ -1117,8 +1113,8 @@ void Func_5be2d0(void* tex, void* fatTex, float wThin, float wFat, int a4);     
 void RwTextureSetName(void* tex, const char* name);                                                                         // 0x8280e0 (RenderWare)
 void RwTexDictionaryAddTexture(void* txd, void* tex);                                                                       // 0x8281c0 (RenderWare)
 static void* Txd_5be(int slot) {
-    void** t = ((*(CTxdPool_5bc**)&gTxdPool)->flags[slot] & 0x80) ? 0 : (void**)((*(CTxdPool_5bc**)&gTxdPool)->objects + slot * 0xc);
-    return *t; // sic: no check of a free slot
+    CTxdDef* t = gTxdPool->GetAt(slot);
+    return t->txd; // sic: no check of a free slot
 }
 // the player's skin textures into txd: torso (with the tattoos of texture slots 4-12) and legs blended by
 // the body weights, face, then the clothes textures of slots 0-3 and 13-17 over them

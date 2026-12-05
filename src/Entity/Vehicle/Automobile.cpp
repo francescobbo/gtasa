@@ -8,7 +8,6 @@
 #include "Plane.h"
 #include "HandlingMgr.h"
 #include "Speech.h"
-#include "VehMI.h"
 #include "TaskManager.h"
 #include "Bike.h"
 #include "SurfaceInfos.h"
@@ -21,7 +20,6 @@
 #include "Fx.h"
 #include "DamageCalc.h"
 #include "FxManager.h"
-#include "ModelInfo.h"
 #include "AEAudioEntity.h"
 #include "Transmission.h"
 #include "Buoyancy.h"
@@ -40,6 +38,7 @@
 #include "ColModel.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "Unk_unit_6cfae0.h"
 #include "Timer.h"
 #include "Sector.h"
@@ -59,7 +58,6 @@ void RpMaterialSetTexture_7823b0(int, int);  // 0x7823b0
 void RwTextureDestroy(int);                  // 0x828060
 void Func_8464b0(int, int);                  // 0x8464b0
 extern char g_ca8078;                        // 0xca8078
-unsigned int Func_6f5a40(unsigned int door); // 0x6f5a40 (cdecl, a free function)
 
 extern float g_94b3a4;                                                                        // 0x94b3a4
 extern float g_94b3ec;                                                                        // 0x94b3ec
@@ -214,27 +212,27 @@ bool CAutomobile::IsComponentPresent(int component) {
 }
 
 // 0x6cfe60
-float CAutomobile::GetDooorAngleOpenRatio(int a0) { return ((CDoor_6cf*)((char*)this + 0x5b8))[a0].Func_6f62d0(); }
+float CAutomobile::GetDooorAngleOpenRatio(int a0) { return m_doors[a0].GetAngleOpenRatio(); }
 
 // 0x6cfe80
 bool CAutomobile::IsDoorReady(int door) {
-    if (((CDoor_6cf*)((char*)this + 0x5b8))[door].Func_6f6300() || IsDoorMissing(door))
+    if (m_doors[door].IsClosed() || IsDoorMissing(door))
         return true;
     return false;
 }
 
 // 0x6cfec0
 bool CAutomobile::IsDoorFullyOpen(int door) {
-    if (((CDoor_6cf*)((char*)this + 0x5b8))[door].Func_6f6320() || IsDoorMissing(door))
+    if (m_doors[door].IsFullyOpen() || IsDoorMissing(door))
         return true;
     return false;
 }
 
 // 0x6cff00
-bool CAutomobile::IsDoorClosed(int a0) { return ((CDoor_6cf*)((char*)this + 0x5b8))[a0].Func_6f6300() ? true : false; }
+bool CAutomobile::IsDoorClosed(int a0) { return m_doors[a0].IsClosed() ? true : false; }
 
 // 0x6cff20
-bool CAutomobile::IsDoorMissing(int a0) { return (unsigned char)((CDamageManager*)((char*)this + 0x5a0))->Func_6f5530(a0) == 4 ? true : false; }
+bool CAutomobile::IsDoorMissing(int a0) { return (unsigned char)((CDamageManager*)((char*)this + 0x5a0))->GetDoorStatus(a0) == 4 ? true : false; }
 
 // 0x6cff40
 bool CAutomobile::IsOpenTopCar() {
@@ -318,14 +316,14 @@ void CAutomobile::Render() {
         // the tank: its wheel frame drawn once at each of 8 suspension lines (4..7 the left frame, 8..11 the right)
         char* col = *(char**)(GetColModel() + 0x2c);
         float r[12];
-        r[4] = this->m_doors[4].field_0;
-        r[5] = this->m_doors[4].field_4;
-        r[6] = this->m_doors[4].field_c;
-        r[7] = this->m_doors[4].field_10;
-        r[8] = this->m_doors[5].field_0;
-        r[9] = this->m_doors[5].field_4;
-        r[10] = this->m_doors[5].field_c;
-        r[11] = this->m_doors[5].field_10;
+        r[4] = this->m_doors[4].m_openAngle;
+        r[5] = this->m_doors[4].m_closedAngle;
+        r[6] = this->m_doors[4].m_angle;
+        r[7] = this->m_doors[4].m_prevAngle;
+        r[8] = this->m_doors[5].m_openAngle;
+        r[9] = this->m_doors[5].m_closedAngle;
+        r[10] = this->m_doors[5].m_angle;
+        r[11] = this->m_doors[5].m_prevAngle;
         for (int i = 4; i < 12; i++) {
             float t = r[i] - (this->m_aSuspensionLineLength[0] - this->m_aSuspensionSpringLength[0]) / this->m_aSuspensionLineLength[0];
             if (t < 0.0)
@@ -649,7 +647,7 @@ void CAutomobile::Func_6d1ea0() {
     if (this->m_wMiscComponentAngle != g_94a3f4 || (*(void**)&this->m_pVehicleBeingTowed))
         return;
     CVector bar = {0.0f, 0.0f, 0.0f}, hitch = {0.0f, 0.0f, 0.0f};
-    if (!GetTowBarPos((intptr_t)&hitch, 0, (intptr_t)this))
+    if (!GetTowBarPos(&hitch, false, this))
         return;
     short n;
     CEntity* list[16];
@@ -658,7 +656,7 @@ void CAutomobile::Func_6d1ea0() {
         CAutomobile* v = (CAutomobile*)list[i];
         if (v == this)
             continue;
-        if (!v->GetTowHitchPos((intptr_t)&bar, 1, (intptr_t)this) || (*((unsigned char*)v + 0x428) & 8))
+        if (!v->GetTowHitchPos(&bar, true, this) || (*((unsigned char*)v + 0x428) & 8))
             continue;
         CVector d;
         d.x = bar.x - hitch.x;
@@ -679,16 +677,16 @@ extern float g_8a33e8; // 0x8a33e8
 // 0x6d2210
 void CAutomobile::Func_6d2210() {
     CDamageManager* damage = (CDamageManager*)((char*)this + 0x5a0);
-    switch (((CDamageManager*)damage)->Func_6f5530(1)) {
+    switch (((CDamageManager*)damage)->GetDoorStatus(1)) {
         case 0:
-            damage->Func_6f54c0(1, 1);
+            damage->SetDoorStatus(1, 1);
             // Fall through to advance the door state again.
         case 2:
-            damage->Func_6f54c0(1, 3);
-            this->m_doors[1].field_14 = g_8a33e8;
+            damage->SetDoorStatus(1, 3);
+            this->m_doors[1].m_angVel = g_8a33e8;
             return;
         default:
-            this->m_doors[1].field_14 = g_8a33e8;
+            this->m_doors[1].m_angVel = g_8a33e8;
             return;
     }
 }
@@ -1095,7 +1093,7 @@ void CAutomobile::SetupSuspensionLines() {
     char* hd = (*(char**)&this->m_pHandlingData);
     for (short i = 0; i < 4; i++) {
         CVector pos;
-        ((CVehMI*)mi)->Func_4d2040(i, &pos, 0);
+        ((CVehicleModelInfo*)mi)->Func_4d2040(i, &pos, 0);
         if (this->m_nVehicleSubType == 2) {
             if (pos.x > 0.0f)
                 pos.x = (float)(pos.x + 0.15000000596046448);
@@ -1193,16 +1191,16 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
     CVector pos = m.pos;
     CVector rot;
     rot.x = rot.y = rot.z = 0.0f;
-    CDoor_6cf* door = &((CDoor_6cf*)((char*)this + 0x5b8))[a2];
+    CDoor* door = &m_doors[a2];
     bool wasShut = false;
-    if (door->Func_6f6300()) {
+    if (door->IsClosed()) {
         RwFrameForAllObjects(AF(void*, 0x648 + a1 * 4), Func_4d1eb0, 0x400);
         wasShut = true;
     }
-    door->Func_6f6270(a3);
+    door->Open(a3);
     if (wasShut) {
-        float ang = ((CDoor_6cf*)((char*)this + 0x5b8))[a2].field_c;
-        float shut = ((CDoor_6cf*)((char*)this + 0x5b8))[a2].field_4;
+        float ang = m_doors[a2].m_angle;
+        float shut = m_doors[a2].m_closedAngle;
         if (shut != ang) {
             RwFrameForAllObjects(AF(void*, 0x648 + a1 * 4), Func_4d1e90, 0x400);
             if ((char)a4) {
@@ -1217,10 +1215,10 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
         }
     } else if (a3 == 0.0f) {
         CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
-        if (dm->Func_6f5530(a2) == 1)
-            ((CDamageManager*)dm)->Func_6f54c0(a2, 0);
-        else if (dm->Func_6f5530(a2) == 3)
-            ((CDamageManager*)dm)->Func_6f54c0(a2, 2);
+        if (dm->GetDoorStatus(a2) == 1)
+            ((CDamageManager*)dm)->SetDoorStatus(a2, 0);
+        else if (dm->GetDoorStatus(a2) == 3)
+            ((CDamageManager*)dm)->SetDoorStatus(a2, 2);
         if ((char)a4) {
             ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddAudioEvent(a2 + 0x54, 0.0f);
             if (a0) {
@@ -1231,9 +1229,9 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
             }
         }
     }
-    CDoor_6cf* d = &((CDoor_6cf*)((char*)this + 0x5b8))[a2];
-    float ang = d->field_c;
-    (&rot.x)[d->field_a] = ang;
+    CDoor* d = &m_doors[a2];
+    float ang = d->m_angle;
+    (&rot.x)[d->m_axis] = ang;
     m.SetRotateXYZ(rot.x, rot.y, rot.z);
     m.pos.x += pos.x;
     m.pos.y += pos.y;
@@ -1296,7 +1294,7 @@ void CAutomobile::Func_6d4cc0(CVector* pos, float imp, int weapon) {
 // 0x6d5000
 void CAutomobile::Func_6d5000(char a0) {
     CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
-    unsigned char engine = (unsigned char)dm->Func_6f55c0();
+    unsigned char engine = (unsigned char)dm->GetEngineStatus();
     int fire;
     if (this->m_fHealth < 250.0 && (m_typeStatus & 0xf8) != 0x28 && !(this->m_vehicleFlagBytes[3] & 0x40)) {
         fire = 0; // 1: "fire_car", 2: "fire_large"
@@ -1404,13 +1402,8 @@ void CAutomobile::Func_6d5000(char a0) {
 }
 
 // 0x6d5600
-void CAutomobile::VehicleDamage(float imp, int a1, int a2, int a3, int a4, int a5) {
+void CAutomobile::VehicleDamage(float imp, unsigned short piece, CEntity* by, CVector* pos, CVector* normal, int weapon) {
     // the arguments: impulse, piece (word), damager, position, normal, weapon type
-    unsigned short piece = (unsigned short)a1;
-    CEntity* by = (CEntity*)a2;
-    CVector* pos = (CVector*)a3;
-    CVector* normal = (CVector*)a4;
-    int weapon = a5;
     float scale = 0.333f;
     float minImpulse = 25.0f;
     if (!(this->m_vehicleFlagBytes[2] & 0x20))
@@ -1523,7 +1516,7 @@ notBuilding:
         CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
         int wheels[4];
         for (int i = 0; i < 4; i++)
-            wheels[i] = dm->Func_6f5420(i);
+            wheels[i] = dm->GetLightStatus(i);
         if (!(m_typeStatus & 0xf8))
             *(unsigned*)(gStreamingFocus + gPlayerIndex * 0x190 + 0x20) = gTimeMs;
         float sq = ((CVector*)m_moveSpeed)->MagnitudeSqrInline();
@@ -1534,13 +1527,13 @@ notBuilding:
             unsigned flags = 0;
             switch (piece) {
                 case 1:
-                    dm->Func_6f57d0(this, 5, (float)(imp * 4.0), mult);
+                    dm->ApplyDamage(this, 5, (float)(imp * 4.0), mult);
                     break;
                 case 2:
-                    dm->Func_6f57d0(this, 6, (float)(imp * 4.0), mult);
+                    dm->ApplyDamage(this, 6, (float)(imp * 4.0), mult);
                     break;
                 case 3: {
-                    dm->Func_6f57d0(this, 0x10, (float)(imp * 4.0), mult);
+                    dm->ApplyDamage(this, 0x10, (float)(imp * 4.0), mult);
                     CMatrix* m = m_matrix;
                     float dn = DotProduct(*normal, m->right);
                     CVector* p = m ? &m->pos : (CVector*)&m_placement;
@@ -1554,22 +1547,22 @@ notBuilding:
                         flags = 8;
                     else if (q < -0.7f || (q < -0.5f && dn > 0.5f && imp > m_mass * g_94a410))
                         flags = 4;
-                    if (dm->Func_6f5470(5) >= 1 && (m_mass * g_94a408 < imp || (weapon < 0x2f && !(rand() & 3))))
+                    if (dm->GetPanelStatus(5) >= 1 && (m_mass * g_94a408 < imp || (weapon < 0x2f && !(rand() & 3))))
                         flags |= 1;
-                    if (dm->Func_6f5470(5) >= 2 && m_mass * g_94a40c < imp)
+                    if (dm->GetPanelStatus(5) >= 2 && m_mass * g_94a40c < imp)
                         flags |= 2;
                     if (flags & 1)
-                        dm->Func_6f57d0(this, 5, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
+                        dm->ApplyDamage(this, 5, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
                     if (flags & 4)
-                        dm->Func_6f57d0(this, 0xb, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
+                        dm->ApplyDamage(this, 0xb, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
                     if (flags & 8)
-                        dm->Func_6f57d0(this, 0xc, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
+                        dm->ApplyDamage(this, 0xc, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
                     if (flags & 2)
-                        dm->Func_6f57d0(this, 0xf, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
+                        dm->ApplyDamage(this, 0xf, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
                     break;
                 }
                 case 4: {
-                    dm->Func_6f57d0(this, 0x11, (float)(imp * 4.0), mult);
+                    dm->ApplyDamage(this, 0x11, (float)(imp * 4.0), mult);
                     CMatrix* m = m_matrix;
                     CVector* p = m ? &m->pos : (CVector*)&m_placement;
                     CVector rel;
@@ -1583,36 +1576,36 @@ notBuilding:
                         flags = 0x40;
                     else if (c && q < -0.1 && imp > m_mass * g_94a410)
                         flags = 0x20;
-                    if (dm->Func_6f5470(6) < 2)
+                    if (dm->GetPanelStatus(6) < 2)
                         flags |= 0x10;
                     if (flags & 0x10)
-                        dm->Func_6f57d0(this, 6, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
+                        dm->ApplyDamage(this, 6, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
                     if (flags & 0x20)
-                        dm->Func_6f57d0(this, 9, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
+                        dm->ApplyDamage(this, 9, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
                     if (flags & 0x40)
-                        dm->Func_6f57d0(this, 10, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
+                        dm->ApplyDamage(this, 10, (float)(imp * 4.0), *(float*)((*(char**)&this->m_pHandlingData) + 0xc8));
                     break;
                 }
                 case 5:
-                    dm->Func_6f57d0(this, 7, (float)(imp * 4.0), mult);
+                    dm->ApplyDamage(this, 7, (float)(imp * 4.0), mult);
                     break;
                 case 6:
-                    dm->Func_6f57d0(this, 8, (float)(imp * 4.0), mult);
+                    dm->ApplyDamage(this, 8, (float)(imp * 4.0), mult);
                     break;
                 case 7:
-                    dm->Func_6f57d0(this, 9, (float)(imp * 4.0), mult);
+                    dm->ApplyDamage(this, 9, (float)(imp * 4.0), mult);
                     break;
                 case 8:
-                    dm->Func_6f57d0(this, 10, (float)(imp * 4.0), mult);
+                    dm->ApplyDamage(this, 10, (float)(imp * 4.0), mult);
                     break;
                 case 9:
-                    dm->Func_6f57d0(this, 0xb, (float)(imp * 4.0), mult);
+                    dm->ApplyDamage(this, 0xb, (float)(imp * 4.0), mult);
                     break;
                 case 10:
-                    dm->Func_6f57d0(this, 0xc, (float)(imp * 4.0), mult);
+                    dm->ApplyDamage(this, 0xc, (float)(imp * 4.0), mult);
                     break;
                 case 19:
-                    dm->Func_6f57d0(this, 0xf, (float)(imp * 4.0), mult);
+                    dm->ApplyDamage(this, 0xf, (float)(imp * 4.0), mult);
                     break;
             }
         }
@@ -1691,7 +1684,7 @@ notBuilding:
             }
         }
         for (int i = 0; i < 4; i++) {
-            if (wheels[i] != 1 && dm->Func_6f5420(i) == 1) {
+            if (wheels[i] != 1 && dm->GetLightStatus(i) == 1) {
                 ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddAudioEvent(0x5c, 0.0f); // a tyre burst
                 break;
             }
@@ -1700,8 +1693,8 @@ notBuilding:
     CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
     float h = this->m_fHealth;
     if (h < 250.0) {
-        if (dm->Func_6f55c0() < 0xe1) {
-            dm->Func_6f55a0(0xe1);
+        if (dm->GetEngineStatus() < 0xe1) {
+            dm->SetEngineStatus(0xe1);
             (*(float*)&this->pad_8b4[48]) = 0.0f;
             CEntity* o = (this->m_collisionEntity);
             this->field_928 = o;
@@ -1713,9 +1706,9 @@ notBuilding:
         }
     } else if (m_modelIndex == 0x1a8) {
         if (h < 400.0)
-            dm->Func_6f55a0(200);
+            dm->SetEngineStatus(200);
         else if (h < 600.0f)
-            dm->Func_6f55a0(100);
+            dm->SetEngineStatus(100);
     }
 }
 
@@ -2067,7 +2060,7 @@ extern float g_94a4f8; // 0x94a4f8
 // 0x6d7f30
 void CAutomobile::Func_6d7f30(int node, int door) {
     CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
-    unsigned char st = dm->Func_6f5530(door);
+    unsigned char st = dm->GetDoorStatus(door);
     void* frame = AF(void*, 0x648 + node * 4);
     if (!frame)
         return;
@@ -2083,13 +2076,13 @@ void CAutomobile::Func_6d7f30(int node, int door) {
     }
     CMatrix m1((float*)((char*)frame + 0x10), false);
     CVector pos = m1.pos;
-    CDoor_6cf* d = &m_doors[door];
+    CDoor* d = &m_doors[door];
     if ((st == 0 || st == 2) && this->Func_70bf10()) {
         CVector w;
         Func_5b3260_6df(&w, m_matrix, &pos);
-        if (d->Func_6f5ff0(this, &(*(CVector*)&this->pad_8b4[0]), &(*(CVector*)&this->pad_8b4[12]), &w)) {
+        if (d->ProcessImpact(this, &(*(CVector*)&this->pad_8b4[0]), &(*(CVector*)&this->pad_8b4[12]), &w)) {
             st++;
-            ((CDamageManager*)dm)->Func_6f54c0(door, st);
+            ((CDamageManager*)dm)->SetDoorStatus(door, st);
         }
     }
     if (st == 1 || st == 3) {
@@ -2097,8 +2090,8 @@ void CAutomobile::Func_6d7f30(int node, int door) {
         float rot[3];
         rot[0] = rot[1] = rot[2] = 0.0f;
         CVector pos2 = m2.pos;
-        if (door == 0 && (this->m_doors[0].field_8 & 0xf) == 1) {
-            float a = this->m_doors[0].field_c;
+        if (door == 0 && (this->m_doors[0].m_dirn & 0xf) == 1) {
+            float a = this->m_doors[0].m_angle;
             float s = sin(a);
             float k = (s + 0.10000000149011612) * g_94a4f8;
             CMatrixLink* m = m_matrix;
@@ -2106,31 +2099,31 @@ void CAutomobile::Func_6d7f30(int node, int door) {
             float uy = m->up.y * k;
             float uz = k * m->up.z;
             float dot = m_moveSpeed[0] * ux + m_moveSpeed[1] * uy + m_moveSpeed[2] * uz;
-            this->m_doors[0].field_14 = dot + this->m_doors[0].field_14;
+            this->m_doors[0].m_angVel = dot + this->m_doors[0].m_angVel;
         }
         CVector w;
         Func_5b3260_6df(&w, m_matrix, &pos2);
-        if (d->Func_6f5ab0(this, &(*(CVector*)&this->pad_8b4[0]), &(*(CVector*)&this->pad_8b4[12]), &w)) {
+        if (d->Process(this, &(*(CVector*)&this->pad_8b4[0]), &(*(CVector*)&this->pad_8b4[12]), &w)) {
             st--;
-            ((CDamageManager*)dm)->Func_6f54c0(door, st);
+            ((CDamageManager*)dm)->SetDoorStatus(door, st);
             ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddAudioEvent(door + 0x54, 0.0f);
         }
-        CDoor_6cf* dd = &((CDoor_6cf*)((char*)this + 0x5b8))[door];
-        float ang = dd->field_c;
-        rot[dd->field_a] = ang;
+        CDoor* dd = &m_doors[door];
+        float ang = dd->m_angle;
+        rot[dd->m_axis] = ang;
         m2.SetRotateXYZ(rot[0], rot[1], rot[2]);
         m2.pos.x += pos2.x;
         m2.pos.y += pos2.y;
         m2.pos.z += pos2.z;
         m2.UpdateRW();
-        if (door == 0 && this->m_doors[0].field_b == 1) {
+        if (door == 0 && this->m_doors[0].m_doorState == 1) {
             CMatrixLink* m = m_matrix;
             float fwd = m->up.x * m_moveSpeed[0] + m->up.y * m_moveSpeed[1] + m->up.z * m_moveSpeed[2];
             if (fwd > 0.4000000059604645) {
                 CPhysical* obj = SpawnFlyingComponent(0x10, 2);
                 ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, obj);
                 this->Func_70c870((void*)(intptr_t)(*(int*)&this->m_aCarNodes[16]), 0);
-                ((CDamageManager*)dm)->Func_6f54c0(0, 4);
+                ((CDamageManager*)dm)->SetDoorStatus(0, 4);
                 if (obj) {
                     CMatrixLink* mm = m_matrix;
                     CVector v;
@@ -2164,11 +2157,11 @@ void CAutomobile::Func_6d7f30(int node, int door) {
 // 0x6d8450
 CPhysical* CAutomobile::DetachBonnet() {
     CDamageManager* damage = (CDamageManager*)((char*)this + 0x5a0);
-    if (this->m_aCarNodes[16] && (damage->Func_6f5530(0) == 1 || damage->Func_6f5530(0) == 3) && this->m_doors[0].field_c > this->m_doors[0].field_0 * 0.4000000059604645) {
+    if (this->m_aCarNodes[16] && (damage->GetDoorStatus(0) == 1 || damage->GetDoorStatus(0) == 3) && this->m_doors[0].m_angle > this->m_doors[0].m_openAngle * 0.4000000059604645) {
         CPhysical* bonnet = SpawnFlyingComponent(0x10, 2);
         ((CAEVehicleAudioEntity*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, bonnet);
         Func_70c870(this->m_aCarNodes[16], 0);
-        ((CDamageManager*)damage)->Func_6f54c0(0, 4);
+        ((CDamageManager*)damage)->SetDoorStatus(0, 4);
         return bonnet;
     }
     return 0;
@@ -2361,7 +2354,7 @@ steered:
     } else if (!(a1 & 1) && !(front && (mf & 0x10000)) && !(rear && (mf & 0x100000))) {
         // camber
         double h = this->m_fFrontHeightAboveRoad + pos.z;
-        float d = (float)(h - ((CVehMI*)mi)->Func_6ce0b0(front) * 0.5);
+        float d = (float)(h - ((CVehicleModelInfo*)mi)->Func_6ce0b0(front) * 0.5);
         float v = (float)(side * -1.0) * d;
         if (v < -1.0)
             v = -1.0f;
@@ -2754,7 +2747,7 @@ void CAutomobile::PreRender() {
             CVector pos = m.pos;
             CVector w;
             Func_5b3260_6df(&w, m_matrix, &pos);
-            m_swingingChassis.Func_6f5ab0(this, &(*(CVector*)&this->pad_8b4[0]), &(*(CVector*)&this->pad_8b4[12]), &w);
+            m_swingingChassis.Process(this, &(*(CVector*)&this->pad_8b4[0]), &(*(CVector*)&this->pad_8b4[12]), &w);
             float a = (*(float*)&this->pad_6ac[108]);
             rot[(*(unsigned char*)&this->pad_6ac[106])] = a;
             m.SetRotateXYZ(rot[0], rot[1], rot[2]);
@@ -2795,7 +2788,7 @@ void CAutomobile::PreRender() {
                 }
             }
             CVector p;
-            ((CVehMI*)mi)->Func_4d2040(1, &p, false);
+            ((CVehicleModelInfo*)mi)->Func_4d2040(1, &p, false);
             UpdateComponentTilt(this->m_aCarNodes[23], this->m_wheelPosition[1], this->m_wheelPosition[3], p, false);
             break;
         }
@@ -2821,9 +2814,9 @@ void CAutomobile::PreRender() {
                 // the tow arm aimed at the towed vehicle's hitch
                 a = (float)(a * -1.0);
                 CVector p1, p2;
-                if (!tw->GetTowHitchPos((intptr_t)&p1, 1, (intptr_t)this))
+                if (!tw->GetTowHitchPos(&p1, true, this))
                     break;
-                if (!GetTowBarPos((intptr_t)&p2, 1, (intptr_t)tw))
+                if (!GetTowBarPos(&p2, true, tw))
                     break;
                 p1.x = p1.x - p2.x;
                 p1.y = p1.y - p2.y;
@@ -2869,7 +2862,7 @@ void CAutomobile::PreRender() {
             (*(float*)&this->pad_950[8]) = (*(float*)&this->pad_950[8]) - w * gTimeStep;
             veh->Func_715b80(m_aCarNodes[21], 0, (*(float*)&this->pad_950[8]), true);
             CVector q;
-            ((CVehMI*)mi)->Func_4d2040(0, &q, false);
+            ((CVehicleModelInfo*)mi)->Func_4d2040(0, &q, false);
             m.Attach((float*)((*(char**)&this->m_aCarNodes[20]) + 0x10), false);
             float h = (float)((this->m_wheelPosition[2] + this->m_wheelPosition[0]) * 0.5);
             float d = this->m_wheelPosition[0] - this->m_wheelPosition[2];
@@ -2927,18 +2920,16 @@ void CAutomobile::PreRender() {
     }
     if (m_modelIndex == 0x1ef || ((this->m_nHandlingFlags & 0x10000) && (this->m_nHandlingFlags & 0x20000) && this->m_nVehicleSubType == 0)) {
         CVector p;
-        ((CVehMI*)mi)->Func_4d2040(0, &p, false);
+        ((CVehicleModelInfo*)mi)->Func_4d2040(0, &p, false);
         UpdateComponentTilt(this->m_aCarNodes[20], this->m_wheelPosition[0], this->m_wheelPosition[2], p, true);
-        ((CVehMI*)mi)->Func_4d2040(1, &p, false);
+        ((CVehicleModelInfo*)mi)->Func_4d2040(1, &p, false);
         UpdateComponentTilt(m_aCarNodes[21], this->m_wheelPosition[1], this->m_wheelPosition[3], p, false);
     }
     m.Func_5b1130();
 }
 
 // 0x6db560
-int CAutomobile::ProcessEntityCollision(int a0, int a1) {
-    CEntity* other = (CEntity*)a0;
-    CColPoint* cps = (CColPoint*)a1;
+int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
     if ((m_typeStatus & 0xf8) != 0x10)
         this->m_vehicleFlagBytes[3] |= 1;
     CColModel* col = (CColModel*)(GetColModel());
@@ -3089,7 +3080,7 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
 // 0x6dc560
 void CAutomobile::Func_6dc560(int node, int door, bool detach) {
     CDamageManager* damage = (CDamageManager*)((char*)this + 0x5a0);
-    if ((unsigned char)((CDamageManager*)damage)->Func_6f5530(door) != 4) {
+    if ((unsigned char)((CDamageManager*)damage)->GetDoorStatus(door) != 4) {
         if (detach) {
             switch (node) {
                 case 0: {
@@ -3105,7 +3096,7 @@ void CAutomobile::Func_6dc560(int node, int door, bool detach) {
                     break;
             }
         }
-        damage->Func_6f54c0(door, 4);
+        damage->SetDoorStatus(door, 4);
         CVehicle::Func_70c870(((void**)((char*)this + 0x648))[node], 0);
     }
 }
@@ -3318,19 +3309,19 @@ void CAutomobile::Vfunc70() {
             char* data = *(char**)(GetColModel() + 0x2c);
             int line[4] = {4, 7, 8, 0xb};
             if (passes == 2) {
-                r[0] = this->m_doors[4].field_0;
-                r[1] = this->m_doors[4].field_10;
-                r[2] = this->m_doors[5].field_0;
-                r[3] = this->m_doors[5].field_10;
+                r[0] = this->m_doors[4].m_openAngle;
+                r[1] = this->m_doors[4].m_prevAngle;
+                r[2] = this->m_doors[5].m_openAngle;
+                r[3] = this->m_doors[5].m_prevAngle;
             } else if (passes == 1) {
                 line[0] = 5;
                 line[1] = 6;
                 line[2] = 9;
                 line[3] = 0xa;
-                r[0] = this->m_doors[4].field_4;
-                r[1] = this->m_doors[4].field_c;
-                r[2] = this->m_doors[5].field_4;
-                r[3] = this->m_doors[5].field_c;
+                r[0] = this->m_doors[4].m_closedAngle;
+                r[1] = this->m_doors[4].m_angle;
+                r[2] = this->m_doors[5].m_closedAngle;
+                r[3] = this->m_doors[5].m_angle;
             } else {
                 continue;
             }
@@ -3430,7 +3421,7 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     this->m_fIntertiaValue1 = 0.0f;
     this->m_pFlyingHandlingData = fh;
     this->m_fIntertiaValue2 = 0.0f;
-    ((CModelInfo*)mi)->ChooseVehicleColour((char*)this + 0x434, (char*)this + 0x435, (char*)this + 0x436, (char*)this + 0x437, 1);
+    ((CVehicleModelInfo*)mi)->ChooseVehicleColour((char*)this + 0x434, (char*)this + 0x435, (char*)this + 0x436, (char*)this + 0x437, 1);
     // door / panel setup (angles from the model flags at handling +0xcc)
     this->m_vehicleFlagBytes[1] &= 0xf0;
     unsigned mf = *(unsigned*)((*(char**)&this->m_pHandlingData) + 0xcc);
@@ -3440,73 +3431,73 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     if (mf & 4) this->m_vehicleFlagBytes[1] |= 8;
     const float A = -1.2566371f, B = 1.2566371f, C = -1.5707964f, D = 1.5707964f;
     const float E = -0.94247788f, F = 0.94247788f;
-    (*(char*)&this->m_doors[2].field_a) = 2;
+    (*(char*)&this->m_doors[2].m_axis) = 2;
     bool wide = (this->m_vehicleFlagBytes[1] & 2) != 0;
-    this->m_doors[2].field_0 = wide ? C : A;
-    (*(short*)&this->m_doors[2].field_8) = 0x14;
-    this->m_doors[2].field_4 = 0.0f;
-    (*(short*)&this->m_doors[3].field_8) = 0x14;
-    this->m_doors[3].field_0 = wide ? D : B;
-    this->m_doors[3].field_4 = 0.0f;
-    (*(char*)&this->m_doors[3].field_a) = 2;
+    this->m_doors[2].m_openAngle = wide ? C : A;
+    (*(short*)&this->m_doors[2].m_dirn) = 0x14;
+    this->m_doors[2].m_closedAngle = 0.0f;
+    (*(short*)&this->m_doors[3].m_dirn) = 0x14;
+    this->m_doors[3].m_openAngle = wide ? D : B;
+    this->m_doors[3].m_closedAngle = 0.0f;
+    (*(char*)&this->m_doors[3].m_axis) = 2;
     if (this->m_modelIndex == 0x1b0) {
-        this->m_doors[4].field_0 = 1.0f;
-        this->m_doors[4].field_4 = 1.0f;
-        this->m_doors[4].field_c = 1.0f;
-        this->m_doors[4].field_10 = 1.0f;
-        this->m_doors[5].field_0 = 1.0f;
-        this->m_doors[5].field_4 = 1.0f;
-        this->m_doors[5].field_c = 1.0f;
-        this->m_doors[5].field_10 = 1.0f;
+        this->m_doors[4].m_openAngle = 1.0f;
+        this->m_doors[4].m_closedAngle = 1.0f;
+        this->m_doors[4].m_angle = 1.0f;
+        this->m_doors[4].m_prevAngle = 1.0f;
+        this->m_doors[5].m_openAngle = 1.0f;
+        this->m_doors[5].m_closedAngle = 1.0f;
+        this->m_doors[5].m_angle = 1.0f;
+        this->m_doors[5].m_prevAngle = 1.0f;
         ((char*)GetFirstObject(this->m_aCarNodes[6]))[2] = 0;
         ((char*)GetFirstObject(this->m_aCarNodes[3]))[2] = 0;
     } else {
-        (*(char*)&this->m_doors[4].field_a) = 2;
+        (*(char*)&this->m_doors[4].m_axis) = 2;
         if (this->m_vehicleFlagBytes[1] & 1) {
-            this->m_doors[4].field_0 = C;
-            (*(short*)&this->m_doors[4].field_8) = 0x10;
-            (*(short*)&this->m_doors[5].field_8) = 0x13;
-            this->m_doors[4].field_4 = 0.0f;
-            this->m_doors[5].field_0 = D;
+            this->m_doors[4].m_openAngle = C;
+            (*(short*)&this->m_doors[4].m_dirn) = 0x10;
+            (*(short*)&this->m_doors[5].m_dirn) = 0x13;
+            this->m_doors[4].m_closedAngle = 0.0f;
+            this->m_doors[5].m_openAngle = D;
         } else {
-            (*(short*)&this->m_doors[4].field_8) = 0x14;
-            this->m_doors[4].field_0 = A;
-            this->m_doors[4].field_4 = 0.0f;
-            (*(short*)&this->m_doors[5].field_8) = 0x14;
-            this->m_doors[5].field_0 = B;
+            (*(short*)&this->m_doors[4].m_dirn) = 0x14;
+            this->m_doors[4].m_openAngle = A;
+            this->m_doors[4].m_closedAngle = 0.0f;
+            (*(short*)&this->m_doors[5].m_dirn) = 0x14;
+            this->m_doors[5].m_openAngle = B;
         }
-        (*(char*)&this->m_doors[5].field_a) = 2;
-        this->m_doors[5].field_4 = 0.0f;
+        (*(char*)&this->m_doors[5].m_axis) = 2;
+        this->m_doors[5].m_closedAngle = 0.0f;
     }
     mf = *(unsigned*)((*(char**)&this->m_pHandlingData) + 0xcc);
-    (*(char*)&this->m_doors[0].field_a) = 0;
+    (*(char*)&this->m_doors[0].m_axis) = 0;
     if (mf & 0x10) {
-        this->m_doors[0].field_0 = E;
-        (*(short*)&this->m_doors[0].field_8) = 0x24;
+        this->m_doors[0].m_openAngle = E;
+        (*(short*)&this->m_doors[0].m_dirn) = 0x24;
     } else {
-        this->m_doors[0].field_0 = F;
-        (*(short*)&this->m_doors[0].field_8) = 0x21;
+        this->m_doors[0].m_openAngle = F;
+        (*(short*)&this->m_doors[0].m_dirn) = 0x21;
     }
-    this->m_doors[0].field_4 = 0.0f;
+    this->m_doors[0].m_closedAngle = 0.0f;
     mf = *(unsigned*)((*(char**)&this->m_pHandlingData) + 0xcc);
     if (mf & 0x20) {
-        (*(short*)&this->m_doors[1].field_8) = 0x15;
-        this->m_doors[1].field_0 = A;
+        (*(short*)&this->m_doors[1].m_dirn) = 0x15;
+        this->m_doors[1].m_openAngle = A;
     } else if (mf & 0x40) {
-        (*(short*)&this->m_doors[1].field_8) = 0x12;
-        this->m_doors[1].field_0 = D;
+        (*(short*)&this->m_doors[1].m_dirn) = 0x12;
+        this->m_doors[1].m_openAngle = D;
     } else {
-        (*(short*)&this->m_doors[1].field_8) = 0x14;
-        this->m_doors[1].field_0 = E;
+        (*(short*)&this->m_doors[1].m_dirn) = 0x14;
+        this->m_doors[1].m_openAngle = E;
     }
-    (*(char*)&this->m_doors[1].field_a) = 0;
-    this->m_doors[1].field_4 = 0.0f;
+    (*(char*)&this->m_doors[1].m_axis) = 0;
+    this->m_doors[1].m_closedAngle = 0.0f;
     if (*(unsigned*)((*(char**)&this->m_pHandlingData) + 0xcc) & 0x100) {
         CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
-        dm->Func_6f54c0(2, 4);
-        dm->Func_6f54c0(3, 4);
-        dm->Func_6f54c0(4, 4);
-        dm->Func_6f54c0(5, 4);
+        dm->SetDoorStatus(2, 4);
+        dm->SetDoorStatus(3, 4);
+        dm->SetDoorStatus(4, 4);
+        dm->SetDoorStatus(5, 4);
     }
     float* r = &(*(float*)&this->pad_8b4[24]);
     for (int n = 6; n; n--, r++) {
@@ -3900,7 +3891,7 @@ void CAutomobile::ProcessControl() {
                          mat->up.z * m_moveSpeed[2];
         if ((m_vehicleFlagBytes[3] & 0x20) && m_gasPedal > (double)0.4f && m_brakePedal < (double)0.1f &&
             fwdSpeed > 0.15f && FindPlayerVehicle_560da0(-1, 0) == this &&
-            *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) != 0x10) {
+            gCamera.m_cams[gActiveCam].GetMode() != 0x10) {
             if ((m_typeStatus & 0xf8) == 0 && !(*(unsigned char*)(m_pHandlingData + 0xcc) & 2)) {
                 unsigned t = m_nBusDoorTimerEnd;
                 if (t) {
@@ -4220,14 +4211,14 @@ void CAutomobile::ProcessControl() {
         Func_6d77c0();
     if (m_modelIndex == 0x1b0 && (m_moveSpeed[0] != 0.0f || m_moveSpeed[1] != 0.0f || m_moveSpeed[2] != 0.0f ||
                                   m_turnSpeed[0] != 0.0f || m_turnSpeed[1] != 0.0f || m_turnSpeed[2] != 0.0f)) {
-        m_doors[4].field_0 = 1.0f;
-        m_doors[4].field_4 = 1.0f;
-        m_doors[4].field_c = 1.0f;
-        m_doors[4].field_10 = 1.0f;
-        m_doors[5].field_0 = 1.0f;
-        m_doors[5].field_4 = 1.0f;
-        m_doors[5].field_c = 1.0f;
-        m_doors[5].field_10 = 1.0f;
+        m_doors[4].m_openAngle = 1.0f;
+        m_doors[4].m_closedAngle = 1.0f;
+        m_doors[4].m_angle = 1.0f;
+        m_doors[4].m_prevAngle = 1.0f;
+        m_doors[5].m_openAngle = 1.0f;
+        m_doors[5].m_closedAngle = 1.0f;
+        m_doors[5].m_angle = 1.0f;
+        m_doors[5].m_prevAngle = 1.0f;
     }
 }
 // a vehicle on the list whose wheel (touching, or any for status 2) lies inside this car's bounding box
@@ -4253,7 +4244,7 @@ short CAutomobile::Func_6e2640(void* list) {
             dy = -dy;
         if (!(dy < 10.0))
             continue;
-        CVehMI* mi = (CVehMI*)((char*)gModelInfos[v->m_modelIndex]);
+        CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[v->m_modelIndex];
         for (int i = 0; i < 4; i++) {
             if (!(*(float*)((char*)v + 0x7e4 + 4 * i) < 1.0f) && (v->m_typeStatus & 0xf8) != 0x10)
                 continue;
@@ -4714,7 +4705,7 @@ void CAutomobile::Func_6dc5f0(int param_2, unsigned int param_3, char param_4) {
     unsigned int uVar1;
     int iVar2;
 
-    uVar1 = ((CDamageManager*)(param_1 + 0x5a0))->Func_6f5470((char)((char)param_3));
+    uVar1 = ((CDamageManager*)(param_1 + 0x5a0))->GetPanelStatus((char)((char)param_3));
     if ((char)uVar1 != '\x03') {
         if (param_4 != '\0') {
             if ((param_2 < 5) || (6 < param_2)) {
@@ -4724,7 +4715,7 @@ void CAutomobile::Func_6dc5f0(int param_2, unsigned int param_3, char param_4) {
             }
             ((CAutomobile*)(param_1))->SpawnFlyingComponent((int)(param_2), (int)(iVar2));
         }
-        ((CDamageManager*)(param_1 + 0x5a0))->Func_6f5440((char)((char)param_3), (int)(3));
+        ((CDamageManager*)(param_1 + 0x5a0))->SetPanelStatus((char)((char)param_3), (int)(3));
         ((CVehicle*)(param_1))->Func_70c870((void*)(intptr_t)(*(int*)(param_1 + 0x648 + param_2 * 4)), (int)(0));
     }
     return;
@@ -4780,7 +4771,7 @@ void CAutomobile::Func_6df8c0(int param_2_, char param_3) {
     int iVar4;
     int iVar5;
 
-    uVar2 = ((CDamageManager*)(param_1 + 0x5a0))->Func_6f5470((char)((char)param_2));
+    uVar2 = ((CDamageManager*)(param_1 + 0x5a0))->GetPanelStatus((char)((char)param_2));
     cVar1 = (char)uVar2;
     uVar2 = MoreBulkCall_6f59e0((unsigned int)(param_2));
     iVar5 = *(int*)(param_1 + 0x648 + uVar2 * 4);
@@ -4875,10 +4866,9 @@ void CAutomobile::Func_6d0070(float param_2, float param_3, float param_4, float
 void* CastBulkCall_5b3320(float*, float*, float*); // 0x5b3320
 
 // 0x6dd8f0
-bool CAutomobile::GetTowHitchPos(int param_2, int param_3_, int unused0) {
-    char param_3 = param_3_;
+bool CAutomobile::GetTowHitchPos(CVector* param_2, bool param_3, CVehicle*) {
     float local[3];
-    float* out = (float*)(intptr_t)param_2;
+    float* out = (float*)param_2;
     if (param_3 != '\0') {
         out[0] = 0.0f;
         char* p = ((char*)gModelInfos[this->m_modelIndex]->m_pColModel);
@@ -5117,7 +5107,7 @@ void CAutomobile::Func_6d0130(char param_1) {
             nPanels = d6c_853e0c() % 2;
         }
     }
-    CDamageMgr_6cfae0* dm = (CDamageMgr_6cfae0*)((char*)this + 0x5a0);
+    CDamageManager* dm = &m_damageManager;
     CVehicle_6cfae0* veh = (CVehicle_6cfae0*)this;
     for (int i = 0; i < nDoors; ++i) {
         int pick = d6c_853e0c() % (6 - i);
@@ -5131,11 +5121,11 @@ void CAutomobile::Func_6d0130(char param_1) {
                 if (cnt >= pick) break;
             }
         }
-        int node = dm->GetDoorNode_6f5a40(idx);
-        if (dm->GetDoorStatus_6f5530(idx) == 0) {
+        int node = CDamageManager::GetCarNodeIndexFromDoor(idx);
+        if (dm->GetDoorStatus(idx) == 0) {
             unsigned int flags = *(unsigned int*)(*(int*)(((char*)gModelInfos[this->m_modelIndex]) + 0x5c) + 0x310);
             if ((flags & (1u << (node & 31))) != 0) {
-                dm->SetDoorStatus_6f54c0(idx, 2);
+                dm->SetDoorStatus(idx, 2);
                 veh->SetComponentVisibility_70c870(AF(void*, 0x648 + node * 4), 2);
             }
         }
@@ -5150,11 +5140,11 @@ void CAutomobile::Func_6d0130(char param_1) {
             idx = j;
             if (cnt >= pick) break;
         }
-        int node = dm->GetPanelNode_6f59e0(idx);
-        if (dm->GetPanelStatus_6f5470(idx) == 0) {
+        int node = CDamageManager::GetCarNodeIndexFromPanel(idx);
+        if (dm->GetPanelStatus(idx) == 0) {
             unsigned int flags = *(unsigned int*)(*(int*)(((char*)gModelInfos[this->m_modelIndex]) + 0x5c) + 0x310);
             if ((flags & (1u << (node & 31))) != 0) {
-                dm->SetPanelStatus_6f5440(idx, 1);
+                dm->SetPanelStatus(idx, 1);
                 veh->SetComponentVisibility_70c870(AF(void*, 0x648 + node * 4), 2);
             }
         }
@@ -5162,24 +5152,22 @@ void CAutomobile::Func_6d0130(char param_1) {
     }
 }
 
-unsigned int Func_6f5a40(unsigned int); // 0x6f5a40
-unsigned int Func_6f59e0(unsigned int); // 0x6f59e0
 
 // 0x6d03f0
 void CAutomobile::Func_6d03f0(char param_2) {
-    CDamageMgr_6cfae0* dm = (CDamageMgr_6cfae0*)((char*)this + 0x5a0);
+    CDamageManager* dm = &m_damageManager;
     CVehicle_6cfae0* veh = (CVehicle_6cfae0*)this;
     for (int i = 0; i < 6; ++i) {
-        int node = (int)Func_6f5a40(i);
+        int node = (int)CDamageManager::GetCarNodeIndexFromDoor(i);
         if (AF(void*, 0x648 + node * 4) != 0) {
             if (param_2 != 0 && (int)((float)((d6c_853e0c() & 0xffff) * (1.0 / 32768.0)) * 3.0) == 0) {
-                dm->SetDoorStatus_6f54c0(i, 4);
+                dm->SetDoorStatus(i, 4);
                 veh->SetComponentVisibility_70c870(AF(void*, 0x648 + node * 4), 0);
             } else {
-                if (dm->GetDoorStatus_6f5530(i) == 0) {
+                if (dm->GetDoorStatus(i) == 0) {
                     unsigned int flags = *(unsigned int*)(*(int*)(((char*)gModelInfos[this->m_modelIndex]) + 0x5c) + 0x310);
                     if ((flags & (1u << (node & 31))) != 0) {
-                        dm->SetDoorStatus_6f54c0(i, 2);
+                        dm->SetDoorStatus(i, 2);
                         veh->SetComponentVisibility_70c870(AF(void*, 0x648 + node * 4), 2);
                     }
                 }
@@ -5188,16 +5176,16 @@ void CAutomobile::Func_6d03f0(char param_2) {
     }
     for (int i = 0; i < 7; ++i) {
         if (i == 2 || i == 3) continue;
-        int node = (int)Func_6f59e0(i);
+        int node = (int)CDamageManager::GetCarNodeIndexFromPanel(i);
         if (AF(void*, 0x648 + node * 4) != 0) {
             if (param_2 != 0 && (int)((float)((d6c_853e0c() & 0xffff) * (1.0 / 32768.0)) * 3.0) == 0) {
-                dm->SetPanelStatus_6f5440(i, 3);
+                dm->SetPanelStatus(i, 3);
                 veh->SetComponentVisibility_70c870(AF(void*, 0x648 + node * 4), 0);
             } else {
-                if (dm->GetPanelStatus_6f5470(i) == 0) {
+                if (dm->GetPanelStatus(i) == 0) {
                     unsigned int flags = *(unsigned int*)(*(int*)(((char*)gModelInfos[this->m_modelIndex]) + 0x5c) + 0x310);
                     if ((flags & (1u << (node & 31))) != 0) {
-                        dm->SetPanelStatus_6f5440(i, 1);
+                        dm->SetPanelStatus(i, 1);
                         veh->SetComponentVisibility_70c870(AF(void*, 0x648 + node * 4), 2);
                     }
                 }
@@ -5274,9 +5262,9 @@ bool CAutomobile::BurstTyre(int a0, int a1) {
             case 0xf: wheel = 1; break;
             case 0x10: wheel = 3; break;
         }
-        CDamageMgr_6cfae0* dm = (CDamageMgr_6cfae0*)((char*)this + 0x5a0);
-        if (dm->GetWheelStatus_6f54b0(wheel) == 0) {
-            dm->SetWheelStatus_6f5490(wheel, 1);
+        CDamageManager* dm = &m_damageManager;
+        if (dm->GetWheelStatus(wheel) == 0) {
+            dm->SetWheelStatus(wheel, 1);
             d6c_572cd0(0x81, 1.0f);
             ((CAudio_6cfae0*)((char*)this + 0x138))->AddAudioEvent_501ec0(0x5a, 0.0f);
             if ((this->m_typeStatus & 0xf8) == 0x10) {
@@ -5299,13 +5287,13 @@ bool CAutomobile::BurstTyre(int a0, int a1) {
 
 // 0x6d1140
 void CAutomobile::Fix() {
-    CDamageMgr_6cfae0* dm = (CDamageMgr_6cfae0*)((char*)this + 0x5a0);
-    dm->Reset_6f53d0();
+    CDamageManager* dm = &m_damageManager;
+    dm->Reset();
     if ((*(unsigned int*)((*(int*)&this->m_pHandlingData) + 0xcc) & 0x100) != 0) {
-        dm->SetDoorStatus_6f54c0(2, 4);
-        dm->SetDoorStatus_6f54c0(3, 4);
-        dm->SetDoorStatus_6f54c0(4, 4);
-        dm->SetDoorStatus_6f54c0(5, 4);
+        dm->SetDoorStatus(2, 4);
+        dm->SetDoorStatus(3, 4);
+        dm->SetDoorStatus(4, 4);
+        dm->SetDoorStatus(5, 4);
     }
     this->m_vehicleFlagBytes[2] &= 0xfe;
     d6c_77e360(this->m_rwObject, d6c_4d1a10, 2);
@@ -5319,10 +5307,10 @@ void CAutomobile::Fix() {
         }
         ++nodes;
     } while (--n);
-    dm->SetWheelStatus_6f5490(0, 0);
-    dm->SetWheelStatus_6f5490(1, 0);
-    dm->SetWheelStatus_6f5490(2, 0);
-    dm->SetWheelStatus_6f5490(3, 0);
+    dm->SetWheelStatus(0, 0);
+    dm->SetWheelStatus(1, 0);
+    dm->SetWheelStatus(2, 0);
+    dm->SetWheelStatus(3, 0);
     (*(unsigned short*)&this->pad_6ac[0]) = 0xffff;
     (*(unsigned short*)&this->pad_6ac[64]) = 0xffff;
     (*(unsigned short*)&this->pad_6ac[32]) = 0xffff;
@@ -5332,8 +5320,8 @@ void CAutomobile::Fix() {
 // 0x6d12d0
 void CAutomobile::Func_6d12d0(int param_2, int param_3) {
     if ((*(unsigned int*)((*(int*)&this->m_pHandlingData) + 0xcc) & 0x100) == 0) {
-        ((CDoor_6cfae0*)((char*)this + 0x5b8 + param_3 * 0x18))->Retract_6f6270(0.0f);
-        ((CDamageMgr_6cfae0*)((char*)this + 0x5a0))->SetDoorStatus_6f54c0(param_3, 0);
+        m_doors[param_3].Open(0.0f);
+        m_damageManager.SetDoorStatus(param_3, 0);
         int frame = AF(int, 0x648 + param_2 * 4);
         if (frame != 0) {
             ((CVehicle_6cfae0*)this)->SetComponentVisibility_70c870((void*)frame, 1);
@@ -5346,7 +5334,7 @@ void CAutomobile::Func_6d12d0(int param_2, int param_3) {
 
 // 0x6d13b0
 void CAutomobile::Func_6d13b0(int param_2, int param_3) {
-    ((CDamageMgr_6cfae0*)((char*)this + 0x5a0))->SetPanelStatus_6f5440(param_3, 0);
+    m_damageManager.SetPanelStatus(param_3, 0);
     if ((*(short*)&this->pad_6ac[0]) == param_2) (*(short*)&this->pad_6ac[0]) = -1;
     if ((*(short*)&this->pad_6ac[32]) == param_2) (*(short*)&this->pad_6ac[32]) = -1;
     if ((*(short*)&this->pad_6ac[64]) == param_2) (*(short*)&this->pad_6ac[64]) = -1;
@@ -5665,7 +5653,7 @@ void CAutomobile::Func_6d77c0() {
                 if (obj[5] == 0) {
                     ((CEntity_6cfae0*)obj)->SimpleToRwMat_560070(rwMat);
                 } else {
-                    ((CMatrix_6cfae0*)obj[5])->CopyToRwMatrix_5b11d0(rwMat);
+                    ((CMatrix*)obj[5])->UpdateRwMatrix((float*)rwMat);
                 }
             }
             ((CEntity_6cfae0*)obj)->UpdateRwFrame_542460();
@@ -5777,7 +5765,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
         int* task = (int*)tm->GetActiveTask_6adb90();
         typedef int(__thiscall * GetTypeFn)(void*);
         int tid = (*(GetTypeFn*)(*task + 0x10))(task);
-        if (tid == 0x3fe && *(short*)((char*)((char*)&gCamera.m_cams[0] + 0xc)) == 0x37) {
+        if (tid == 0x3fe && gCamera.m_cams[0].GetMode() == 0x37) {
             CPad* padRaw = GetPad(padIdx);
             gas = (float)((int)*(short*)((char*)(char*)padRaw + 0xe) - (int)*(short*)((char*)(char*)padRaw + 10)) / (float)255.0;
         }
@@ -6025,7 +6013,7 @@ void CAutomobile::Func_6dcef0() {
     if (((CPed_6cfae0*)(*(void**)&this->m_driver))->GetPlayerInfo_6260e0() == 0) return;
 
     unsigned int camIdx = gActiveCam;
-    if (*(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + camIdx * 0x238) == 0x12) {
+    if (gCamera.m_cams[camIdx].GetMode() == 0x12) {
         CVector camFwd;
         camFwd.x = d6c_bfc74c[camIdx * 0x8e + 0];
         camFwd.y = d6c_bfc74c[camIdx * 0x8e + 1];
@@ -6167,10 +6155,9 @@ void CAutomobile::Func_6dd820() {
 }
 
 // 0x6dd960
-bool CAutomobile::GetTowBarPos(int a0, int a1, int a2) {
+bool CAutomobile::GetTowBarPos(CVector* a0, bool param_3, CVehicle* a2) {
     float* param_2 = (float*)a0;
-    char param_3 = (char)a1;
-    int param_4 = a2;
+    int param_4 = (intptr_t)a2;
     short model = this->m_modelIndex;
     float fZ = 0.0f;
     if (model == 0x20d || model == 0x213) {
@@ -6219,14 +6206,14 @@ bool CAutomobile::GetTowBarPos(int a0, int a1, int a2) {
 
 // 0x6de070
 void CAutomobile::Func_6de070() {
-    int st = ((CDamageMgr_6cfae0*)((char*)this + 0x5a0))->GetDoorStatus_6f5530(1);
+    int st = m_damageManager.GetDoorStatus(1);
     if (st == 0 || st == 2) {
-        this->m_doors[1].field_c = this->m_doors[1].field_0;
+        this->m_doors[1].m_angle = this->m_doors[1].m_openAngle;
         CMatrix mat((float*)((*(int*)&this->m_aCarNodes[17]) + 0x10), false);
         CVector saved = (&mat)->pos;
         float rot[3] = {0.0f, 0.0f, 0.0f};
-        float v = this->m_doors[1].field_c;
-        rot[this->m_doors[1].field_a] = v;
+        float v = this->m_doors[1].m_angle;
+        rot[this->m_doors[1].m_axis] = v;
         mat.SetRotateXYZ(rot[0], rot[1], rot[2]);
         float* pos = (float*)((char*)&mat + 0x30);
         pos[0] += saved.x;
@@ -6238,12 +6225,12 @@ void CAutomobile::Func_6de070() {
 
 // 0x6de170
 void CAutomobile::Func_6de170() {
-    this->m_doors[1].field_c = this->m_doors[1].field_4;
+    this->m_doors[1].m_angle = this->m_doors[1].m_closedAngle;
     CMatrix mat((float*)((*(int*)&this->m_aCarNodes[17]) + 0x10), false);
     CVector saved = (&mat)->pos;
     float rot[3] = {0.0f, 0.0f, 0.0f};
-    float v = this->m_doors[1].field_c;
-    rot[this->m_doors[1].field_a] = v;
+    float v = this->m_doors[1].m_angle;
+    rot[this->m_doors[1].m_axis] = v;
     mat.SetRotateXYZ(rot[0], rot[1], rot[2]);
     float* pos = (float*)((char*)&mat + 0x30);
     pos[0] += saved.x;
@@ -6342,9 +6329,9 @@ void CAutomobile::Func_6deb10(float param_2, float param_3) {
 
 // 0x6df9f0
 void CAutomobile::Func_6df9f0(int param_2, char param_3) {
-    CDamageMgr_6cfae0* dm = (CDamageMgr_6cfae0*)((char*)this + 0x5a0);
-    unsigned char st = dm->GetPanelStatus_6f5470(param_2);
-    int node = (int)Func_6f59e0(param_2);
+    CDamageManager* dm = &m_damageManager;
+    unsigned char st = dm->GetPanelStatus(param_2);
+    int node = (int)CDamageManager::GetCarNodeIndexFromPanel(param_2);
     if (AF(void*, 0x648 + node * 4) != 0) {
         unsigned int flags = *(unsigned int*)(*(int*)(((char*)gModelInfos[this->m_modelIndex]) + 0x5c) + 0x310);
         if ((flags & (1u << node)) != 0) {
@@ -6381,13 +6368,13 @@ void CAutomobile::Func_6df9f0(int param_2, char param_3) {
 
 // 0x6dfb70
 void CAutomobile::Func_6dfb70(int door, char param_3) {
-    CDamageMgr_6cfae0* dm = (CDamageMgr_6cfae0*)((char*)this + 0x5a0);
-    unsigned char st = dm->GetDoorStatus_6f5530(door);
-    int node = (int)Func_6f5a40(door);
+    CDamageManager* dm = &m_damageManager;
+    unsigned char st = dm->GetDoorStatus(door);
+    int node = (int)CDamageManager::GetCarNodeIndexFromDoor(door);
     if (AF(void*, 0x648 + node * 4) == 0) return;
     if (!((CVehicle_6cfae0*)this)->CanDoorsBeDamaged_70bf10() && st > 2 && door != 0 && door != 1) {
-        ((CDoor_6cf*)((char*)this + 0x5b8 + door * 0x18))->Func_6f6270(0.0f);
-        dm->SetDoorStatus_6f54c0(door, 2);
+        m_doors[door].Open(0.0f);
+        dm->SetDoorStatus(door, 2);
         return;
     }
     if (door == 1 && (*(unsigned char*)((*(int*)&this->m_pHandlingData) + 0xcc) & 0x80) != 0) {
@@ -6397,7 +6384,7 @@ void CAutomobile::Func_6dfb70(int door, char param_3) {
         } else if (st == 3) {
             st = 4;
         }
-        dm->SetDoorStatus_6f54c0(1, st);
+        dm->SetDoorStatus(1, st);
     }
     if (st == 2) {
         unsigned int flags = *(unsigned int*)(*(int*)(((char*)gModelInfos[this->m_modelIndex]) + 0x5c) + 0x310);
@@ -6431,7 +6418,7 @@ void CAutomobile::Func_6dfb70(int door, char param_3) {
     } else if (st == 1 || st == 3) {
         RwFrameForAllObjects(AF(void*, 0x648 + node * 4), Func_4d1e90, 0x400);
         if (door == 0) {
-            this->m_doors[0].field_14 = d6c_8bc35c;
+            this->m_doors[0].m_angVel = d6c_8bc35c;
         }
     }
 }
@@ -6453,7 +6440,7 @@ void CAutomobile::BlowUpCar(int a0, int a1) {
     this->m_typeStatus = (this->m_typeStatus & 7) | 0x28;
     (*(unsigned int*)&this->pad_4d4[4]) = gTimeMs;
     d6c_766980(this->m_rwObject, 0x4000);
-    ((CDamageMgr_6cfae0*)((char*)this + 0x5a0))->FuckCarCompletely_6f5910(false);
+    m_damageManager.FuckCarCompletely(false);
     if (this->m_modelIndex != 0x234 && this->m_modelIndex != 0x1b9) {
         ((CVehicle_6cfae0*)this)->Func_6df8c0(5, 0);
         ((CVehicle_6cfae0*)this)->Func_6df8c0(6, 0);
@@ -6534,7 +6521,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
     this->m_typeStatus = (this->m_typeStatus & 7) | 0x28;
     (*(unsigned int*)&this->pad_4d4[4]) = gTimeMs;
     d6c_766980(this->m_rwObject, 0x4000);
-    ((CDamageMgr_6cfae0*)((char*)this + 0x5a0))->FuckCarCompletely_6f5910(param_4 != 0);
+    m_damageManager.FuckCarCompletely(param_4 != 0);
     if (this->m_modelIndex != 0x1b9) {
         ((CVehicle_6cfae0*)this)->Func_6df8c0(5, param_3);
         ((CVehicle_6cfae0*)this)->Func_6df8c0(6, param_3);
@@ -6645,12 +6632,12 @@ bool CAutomobile::SetTowLink(int a0, int a1) {
     if ((*(int*)&this->m_matrix) == 0) {
         this->m_placement.heading = heading;
     } else {
-        ((CMatrix_6cfae0*)(*(void**)&this->m_matrix))->SetRotateZOnly_5b1f00(heading);
+        this->m_matrix->SetRotateZOnly(heading);
     }
     CVector pt1, pt2;
     pt1.x = pt1.y = pt1.z = 0.0f;
     pt2.x = pt2.y = pt2.z = 0.0f;
-    if (GetTowHitchPos((intptr_t)&pt1, 1, (intptr_t)this)) {
+    if (GetTowHitchPos(&pt1, true, this)) {
         typedef bool(__thiscall * Vfn60)(void*, int, int, int);
         if ((*(Vfn60*)(*param_2 + 0xf0))(param_2, (intptr_t)&pt2, 1, (intptr_t)this)) {
             float* mypos = (*(int*)&this->m_matrix) ? (float*)((*(int*)&this->m_matrix) + 0x30) : (float*)((char*)this + 4);

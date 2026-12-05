@@ -4,18 +4,8 @@
 #include <stdio.h>
 #include "Matrix.h"
 #include "Entity.h"
+#include "Cam.h"
 
-// a sub-camera (three of them in the camera object, 0x238 bytes each; layout not reconstructed).
-// Offsets used so far: +0xc mode (short), +0x28 state, +0xb4 fov, +0x148 target position,
-// +0x190 front, +0x19c source, +0x1a8 previous source, +0x1b4 up, +0x21c target entity.
-struct CCam_51ae10 {
-    CCam_51ae10() { Func_51ae10(); } // 0x524790
-    ~CCam_51ae10() {}                // 0x515d30
-    void Func_51ae10();
-    int Func_520c10(CVector* front); // 0x520c10 (on the aiming camera's front, mode 0x31)
-    short GetMode() { return *(short*)&pad[12]; } // +0xc the camera mode (gta-reversed CCam::m_nMode)
-    char pad[0x238];
-};
 // 4-byte element of the camera's array at +0x960 (cleared by its ctor 0x515d10)
 struct CCamElem4_960 {
     CCamElem4_960() { field_0 = 0; } // 0x515d10
@@ -172,15 +162,26 @@ public:
     void Func_479e10(char a0); // 0x479e10 field_ced = a0
     unsigned int Func_521880(float range, CVector at, float* start, float* end);         // 0x521880 (ecx = 0xbfc448 at every caller; the aim line)
     bool Func_52bac0(unsigned int action);                                                                 // 0x52bac0 (ecx = the camera at 0x53474b..; reads +0x958 and the player ped)
-    char pad_18[0x1d - 0x18];
+    char pad_18[0x1a - 0x18];
+    unsigned char field_1a; // +0x1a (the camera's flags, set by the look-back / aim modes)
+    unsigned char field_1b; // +0x1b
+    char pad_1c;
     unsigned char field_1d; // +0x1d
-    char pad_1e[0x2a - 0x1e];
+    char pad_1e[0x26 - 0x1e];
+    unsigned char field_26; // +0x26
+    char pad_27;
+    unsigned char field_28; // +0x28
+    char pad_29;
     unsigned char field_2a; // +0x2a set on a cut (heading jump, mode change), cleared each frame
     char pad_2b[0x31 - 0x2b];
     unsigned char field_31; // +0x31
-    char pad_32[0x38 - 0x32];
+    char pad_32[0x36 - 0x32];
+    unsigned char field_36; // +0x36 the fov override flag (field_130 is that fov)
+    char pad_37;
     unsigned char field_38; // +0x38
-    char pad_39[0x43 - 0x39];
+    char pad_39;
+    unsigned char field_3a; // +0x3a
+    char pad_3b[0x43 - 0x3b];
     unsigned char field_43; // +0x43
     unsigned char field_44; // +0x44
     char pad_45[0x4e - 0x45];
@@ -209,12 +210,14 @@ public:
     float field_118; // +0x118
     float field_11c; // +0x11c
     int field_120;   // +0x120
-    char pad_124[0x138 - 0x124];
+    char pad_124[0x130 - 0x124];
+    float field_130; // +0x130 the overridden fov (when field_36 is 1)
+    char pad_134[0x138 - 0x134];
     float field_138; // +0x138
     char pad_13c[0x140 - 0x13c];
     float field_140; // +0x140
     char pad_144[0x174 - 0x144];
-    CCam_51ae10 m_cams[3]; // +0x174
+    CCam m_cams[3]; // +0x174 (0x238 bytes each)
     union {
         char pad_81c[0x830 - 0x81c];
         void* field_81c; // +0x81c a garage the camera is in (cast to the garage record, 0x536..)
@@ -237,7 +240,9 @@ public:
     char* field_958; // +0x958 the followed entity (a registered reference)
     char pad_95c[0x960 - 0x95c];
     CCamElem4_960 field_960[4]; // +0x960
-    char pad_970[4];
+    char pad_970;
+    unsigned char field_971; // +0x971
+    char pad_972[2];
     CCamMatrix field_974; // +0x974 (the placeable's matrix; written each frame by 0x5397c0)
     CCamMatrix field_9bc; // +0x9bc (six separate members: the ctors are unrolled)
     CCamMatrix field_a04; // +0xa04 (attached to the rw camera's frame, 0x518880)

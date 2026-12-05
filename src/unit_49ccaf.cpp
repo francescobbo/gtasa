@@ -1,7 +1,7 @@
 #include "ScriptParam.h"
 #include "RunningScript.h"
 #include "RdataConsts.h"
-#include "VehMI.h"
+#include "VehicleModelInfo.h"
 #include "PedPool.h"
 #include "PedGroup.h"
 #include "Vehicle.h"
@@ -23,7 +23,6 @@
 #include "PathFind.h"
 #include "Timer.h"
 #include "tasks/TaskComplexClasses.h"
-#include "MissionEntities.h"
 #include "DataGlobalsC.h"
 #include "ObjectPool.h"
 #include "FixedPointCoordSet.h"
@@ -42,7 +41,6 @@ void ClearModelFlag4(int id);                            // 0x40a130
 extern CUpgradeLinks gUpgradeLinks;                      // 0xbc5e00
 char* FindPedGroupOf(char* ped);                         // 0x6139f0
 int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
-extern CStuckCarCheck_46a gList_b08408;                  // 0xb08408
 void Func_45e380_lb7(char* veh, float f);                // 0x45e380
 static int ScriptModel_lb7(int m) { return m < 0 ? gUsedObjects[-m].nModelIndex : m; }
 void Func_706ce0();                                                                                                 // 0x706ce0 (over the vehicle pool)
@@ -235,7 +233,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             GetScriptThingIndex(PeekIntParam(), 3); // result unused, as in the original
             gScriptParams[0].iParam = Func_498fb0(gScriptParams[1].iParam, gScriptParams[2].iParam, gScriptParams[3].iParam, gScriptParams[4].iParam, gScriptParams[5].iParam, gScriptParams[6].iParam, gScriptParams[7].iParam, gScriptParams[0].iParam);
             if (missionCleanup)
-                ((CMissionCleanup*)((char*)g_b081a8))->Add(gScriptParams[0].iParam, 0xc);
+                g_b081a8.Add(gScriptParams[0].iParam, 0xc);
             StoreParameters(1);
             return 0;
         }
@@ -244,7 +242,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (GetScriptThingIndex(gScriptParams[0].iParam, 3) >= 0) {
                 Func_4990c0(gScriptParams[0].iParam);
                 if (missionCleanup)
-                    ((CMissionCleanup*)((char*)g_b081a8))->Remove(gScriptParams[0].iParam, 0xc);
+                    g_b081a8.Remove(gScriptParams[0].iParam, 0xc);
             }
             return 0;
         case 0x6da:
@@ -607,7 +605,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             gScriptParams[0].iParam = GetScriptThingHandle_lb8(i, 7);
             StoreParameters(1);
             if (missionCleanup)
-                ((CMissionCleanup*)((char*)g_b081a8))->Add(gScriptParams[0].iParam, 9);
+                g_b081a8.Add(gScriptParams[0].iParam, 9);
             return 0;
         }
         case 0x6af: // player (index) ped's intelligence (+0x480) byte +0x84 = param 1 != 0
@@ -630,7 +628,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CVector pos = {gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam};
             gScriptParams[0].iParam = Func_4989b0(pos, 0, gScriptParams[3].fParam, gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam, gScriptParams[7].fParam);
             if (missionCleanup)
-                ((CMissionCleanup*)((char*)g_b081a8))->Add(gScriptParams[0].iParam, 0xb);
+                g_b081a8.Add(gScriptParams[0].iParam, 0xb);
             StoreParameters(1);
             return 0;
         }
@@ -639,7 +637,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (GetScriptThingIndex(gScriptParams[0].iParam, 2) >= 0) {
                 Func_498b20(gScriptParams[0].iParam);
                 if (missionCleanup)
-                    ((CMissionCleanup*)((char*)g_b081a8))->Remove(gScriptParams[0].iParam, 0xb);
+                    g_b081a8.Remove(gScriptParams[0].iParam, 0xb);
             }
             return 0;
         case 0x6b3: // condition: type 2 script thing (handle) exists
@@ -707,7 +705,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CVector pos = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             gScriptParams[0].iParam = Func_4989b0(pos, veh, gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam, gScriptParams[7].fParam, gScriptParams[8].fParam);
             if (missionCleanup)
-                ((CMissionCleanup*)((char*)g_b081a8))->Add(gScriptParams[0].iParam, 0xb);
+                g_b081a8.Add(gScriptParams[0].iParam, 0xb);
             StoreParameters(1);
             return 0;
         }
@@ -775,7 +773,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6ec: // vehicle (handle) model info 0x4d2990 -> value
             CollectParameters(1);
-            gScriptParams[0].iParam = ((CVehMI*)((char*)gModelInfos[*(short*)(gVehiclePool->AtHandle(gScriptParams[0].iParam) + 0x22)]))->Func_4d2990();
+            gScriptParams[0].iParam = ((CVehicleModelInfo*)gModelInfos[*(short*)(gVehiclePool->AtHandle(gScriptParams[0].iParam) + 0x22)])->GetNumRemaps();
             StoreParameters(1);
             return 0;
         case 0x6ed: // vehicle (handle) 0x70aa60 (param 1)
@@ -800,7 +798,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6fc: // condition: 0xb08408 0x468b60 (param)
             CollectParameters(1);
-            UpdateCompareFlag(gList_b08408.HasCar(gScriptParams[0].iParam));
+            UpdateCompareFlag(gStuckCars.IsCarInStuckCarArray(gScriptParams[0].iParam));
             return 0;
         case 0x706: // vehicle (handle) 0x45e380 (float)
             CollectParameters(2);

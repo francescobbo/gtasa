@@ -13,7 +13,7 @@
 #include "ReplayBlocks.h"
 #include "ControllerConfig.h"
 #include "FireMgr.h"
-#include "Unk_548b80.h"
+#include "FireMgr.h"
 #include "CivilianPed.h"
 #include "Train.h"
 #include "Trailer.h"
@@ -27,7 +27,7 @@
 #include <stdio.h>
 #include "HashSlotAccessors.h"
 #include "RealTimeShadowManager.h"
-#include "MissionEntities.h"
+#include "MissionCleanup.h"
 #include "Unk_unit_45f3e0.h"
 #include "Text.h"
 #include "RwCamera.h"
@@ -87,7 +87,6 @@ static float Clamp4_45f(float v) {
         return -4.0f;
     return v;
 }
-struct CAnimBlendAssoc_45f;                                                         // fields used by offset: +0xe group, +0x18 blend delta, +0x20 time, +0x24 speed, +0x2c anim id
 char* RpAnimBlendClumpGetMainAssociation(void* clump, char** second, float* blend); // 0x4e0820
 char* RpAnimBlendClumpGetMainPartialAssociation(void* clump);                       // 0x4e08b0
 static unsigned char PackClamped_45f(float v, float max, double scale) {
@@ -1163,12 +1162,8 @@ void* Func_71d280(int size, int poolIdx);                                       
 void Func_74e180();                                                                                                         // 0x74e180
 void Func_75a5f0();                                                                                                         // 0x75a5f0
 void Func_5b8ae0(float a0, float a1, float a2, float a3);                                                                   // 0x5b8ae0
-struct CVec3Arg_464970 {
-    float x, y, z;
-};
-typedef char CVec3Arg_464970_size_check[sizeof(CVec3Arg_464970) == 12 || sizeof(void*) != 4 ? 1 : -1];
-void Func_5b8ae0_v(CVec3Arg_464970 centre, float radius); // 0x5b8ae0
-void Func_74c940();                                       // 0x74c940
+void Func_5b8ae0_v(CVector centre, float radius); // 0x5b8ae0
+void Func_74c940();                               // 0x74c940
 void Func_775fc0();                                       // 0x775fc0
 void Func_769590();                                       // 0x769590
 void Func_734ac0();                                       // 0x734ac0
@@ -1198,7 +1193,7 @@ void Func_45f3e0(unsigned char param_1) {
         // the original re-reads the player's vehicle after the call
         veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
         int idx = (int)(veh - gVehiclePool->objects) / 0xa18;
-        ((CMissionEntities*)((char*)g_b081a8))->Remove((unsigned int)(unsigned char)gVehiclePool->flags[idx] + idx * 0x100, 1);
+        g_b081a8.Remove((unsigned int)(unsigned char)gVehiclePool->flags[idx] + idx * 0x100, 1);
     }
     veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
     *(unsigned char*)(veh + 0x428) &= 0xf7;
@@ -1258,17 +1253,17 @@ void tReplayVehicleBlock::Func_460120(CAutomobile* v, float a1) {
             v->m_fWheelsSuspensionCompression[k] = (float)(int)wheelsSuspensionCompression[k] / 50.0f;
             v->m_wheelRotation[k] = (float)(int)this->wheelRotation[k] / 40.764328f;
         }
-        v->m_doors[2].field_10 = (float)(int)(signed char)angleDoorLF / 20.222929f;
-        v->m_doors[3].field_10 = (float)(int)(signed char)angleDoorRF / 20.222929f;
-        v->m_doors[2].field_14 = v->m_doors[2].field_10;
-        v->m_doors[3].field_14 = v->m_doors[3].field_10;
+        v->m_doors[2].m_prevAngle = (float)(int)(signed char)angleDoorLF / 20.222929f;
+        v->m_doors[3].m_prevAngle = (float)(int)(signed char)angleDoorRF / 20.222929f;
+        v->m_doors[2].m_angVel = v->m_doors[2].m_prevAngle;
+        v->m_doors[3].m_angVel = v->m_doors[3].m_prevAngle;
         if (angleDoorLF != 0)
             v->m_damageManager.m_aDoorsStatus[2] = 1;
         if (angleDoorRF != 0)
             v->m_damageManager.m_aDoorsStatus[3] = 1;
         for (int d = 0; d < 6; d++) {
-            if ((doorStatus & (1 << d)) && v->m_damageManager.Func_6f5530(d) != 4) {
-                v->m_damageManager.Func_6f54c0(d, 4);
+            if ((doorStatus & (1 << d)) && v->m_damageManager.GetDoorStatus(d) != 4) {
+                v->m_damageManager.SetDoorStatus(d, 4);
                 ((CVehHelper_45f*)v)->SetDoorDamage(d, 1);
             }
         }
@@ -1507,13 +1502,13 @@ void Func_4616c0() {
         g_bfcdbc_45f[12] = g_9f74f4_45f;
         g_bfcdbc_45f[13] = g_9f74f0_45f;
         g_bfcdbc_45f[14] = g_9f74ec_45f;
-        CVector_45f fwd;
+        CVector fwd;
         fwd.x = g_9f7050_45f - g_9f74f4_45f;
         fwd.y = g_9f704c_45f - g_9f74f0_45f;
         fwd.z = g_9f7048_45f - g_9f74ec_45f;
         fwd.Normalise();
-        CVector_45f up = {0.0f, 0.0f, 1.0f};
-        CVector_45f right, tmp;
+        CVector up = {0.0f, 0.0f, 1.0f};
+        CVector right, tmp;
         float* r = Func_5b3220(&tmp, &up, &fwd);
         right.x = r[0];
         right.y = r[1];
@@ -1687,12 +1682,12 @@ void Func_461ff0() {
                         g_9f74a4_45f = 1.0f;
                 }
                 int frame = *(int*)(((int)(intptr_t)g_bfcd9c) + 4);
-                CVector_45f offs;
+                CVector offs;
                 float cElev = (float)cos(g_9f74a4_45f);
                 offs.x = (float)sin(g_9f74a8_45f) * g_9f74a0_45f * cElev;
                 offs.y = (float)cos(g_9f74a8_45f) * g_9f74a0_45f * cElev;
                 offs.z = (float)sin(g_9f74a4_45f) * g_9f74a0_45f;
-                CVector_45f cam = offs;
+                CVector cam = offs;
                 float target[3] = {g_9f7050_45f, g_9f704c_45f, g_9f7048_45f};
                 cam.x = target[0] + offs.x;
                 cam.y = target[1] + offs.y;
@@ -1700,16 +1695,16 @@ void Func_461ff0() {
                 float hit[12];
                 int hitEnt = 0;
                 if (Func_584a90(&offs, &cam, hit, &hitEnt, 1, 0, 0, 0, 0, 1, 1, 0)) {
-                    CVector_45f d = {g_9f7050_45f - hit[0], g_9f704c_45f - hit[1], g_9f7048_45f - hit[2]};
+                    CVector d = {g_9f7050_45f - hit[0], g_9f704c_45f - hit[1], g_9f7048_45f - hit[2]};
                     d.Normalise();
                     cam.x = hit[0] + d.x * 0.3f;
                     cam.y = hit[1] + d.y * 0.3f;
                     cam.z = hit[2] + d.z * 0.3f;
                 }
-                CVector_45f fwd = {g_9f7050_45f - cam.x, g_9f704c_45f - cam.y, g_9f7048_45f - cam.z};
+                CVector fwd = {g_9f7050_45f - cam.x, g_9f704c_45f - cam.y, g_9f7048_45f - cam.z};
                 fwd.Normalise();
-                CVector_45f up = {0.0f, 0.0f, 1.0f};
-                CVector_45f right, tmp;
+                CVector up = {0.0f, 0.0f, 1.0f};
+                CVector right, tmp;
                 float* r = Func_5b3220(&tmp, &up, &fwd);
                 right.x = r[0];
                 right.y = r[1];
@@ -2401,7 +2396,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     int idx = (i + 1) % 8;
     while (gReplayBufferState_9f7540[idx] != 2 && gReplayBufferState_9f7540[idx] != 1)
         idx = (idx + 1) % 8;
-    CVec3Arg_464970 pos = {0.0f, 0.0f, 0.0f};
+    CVector pos = {0.0f, 0.0f, 0.0f};
     unsigned char cur = (unsigned char)idx;
     g_9f7530_462 = cur;
     g_9f752c_462 = (intptr_t)(g_9f7548_462 + cur * 100000);

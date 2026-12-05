@@ -19,10 +19,7 @@ void CTrailer::Vfunc67() {
 }
 
 // 0x703f90
-bool CTrailer::GetTowHitchPos(int a0, int a1, int a2) {
-    CVector* out = (CVector*)(intptr_t)a0;
-    char flag = (char)a1;
-    CEntity* other = (CEntity*)(intptr_t)a2;
+bool CTrailer::GetTowHitchPos(CVector* out, bool flag, CVehicle* other) {
     CVector tmp;
     int info = ((int)(intptr_t)gModelInfos[m_modelIndex]);
     int rw = *(int*)(info + 0x5c);
@@ -285,10 +282,8 @@ void CTrailer::PreRender() {
 void* CastBulkCall_5b3320(float*, float*, float*); // 0x5b3320
 
 // 0x704f10
-bool CTrailer::GetTowBarPos(int a0, int a1, int a2) {
-    unsigned int* param_2 = (unsigned int*)(intptr_t)a0;
-    char param_3 = (char)a1;
-    int unused0 = a2;
+bool CTrailer::GetTowBarPos(CVector* a0, bool param_3, CVehicle*) {
+    unsigned int* param_2 = (unsigned int*)a0;
     int param_1 = (intptr_t)this;
     unsigned int* puVar1;
     unsigned char local_10[12];
@@ -385,10 +380,9 @@ void __fastcall Func_41aa00(void* dst, int, void* src);                         
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140 cdecl
 
 // 0x705160
-int CTrailer::ProcessEntityCollision(int a0, int param3) {
-    CEntity* other = (CEntity*)(intptr_t)a0;
+int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     if (this->field_9ec == (float)gTypedDraft_8a8d20) {
-        return ((CAutomobile*)this)->CAutomobile::ProcessEntityCollision((intptr_t)other, param3);
+        return ((CAutomobile*)this)->CAutomobile::ProcessEntityCollision(other, param3);
     }
     if ((m_typeStatus & 0xf8) != 0x10) {
         this->m_vehicleFlagBytes[3] |= 1;
@@ -424,7 +418,7 @@ int CTrailer::ProcessEntityCollision(int a0, int param3) {
     int local_c = (*(int*)&other->m_matrix);
     char local_144[264]; // 4 contact points then 2 more (0x2c each)
     local_c = ProcessColModels_417140((CMatrix*)(intptr_t)local_18, local_10, (CMatrix*)(intptr_t)local_c,
-                                      ((CEntity*)other)->GetColModel(), (void*)(intptr_t)param3, local_144, local_3c, false);
+                                      ((CEntity*)other)->GetColModel(), param3, local_144, local_3c, false);
     if (sVar12 > -1) *(short*)(local_8 + 4) = sVar12;
     if (sVar5 > -1) *(short*)(*(int*)((char*)((CEntity*)other)->GetColModel() + 0x2c) + 4) = sVar5;
 

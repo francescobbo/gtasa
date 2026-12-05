@@ -173,16 +173,6 @@ struct CStatic_541ba0 {
     bool ownsMemory;   // +0xc, set by 0x541bb0
 };
 
-struct CStatic_4d7f70 {
-    CStatic_4d7f70();  // 0x4d7f70
-    ~CStatic_4d7f70(); // 0x4d8330
-    int field_0;       // +0x0
-    int field_4;       // +0x4
-    int field_8;       // +0x8
-    int field_c;       // +0xc
-    int field_10;      // +0x10
-};
-
 struct CStaticE_89b900 {
     ~CStaticE_89b900() {}
 };
@@ -212,16 +202,7 @@ struct CStatic_5fa520 { // 0x10 bytes
 };
 typedef char CStatic_5fa520_size_check[sizeof(CStatic_5fa520) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
-struct CStatic_624cb0 { // 0x14 bytes
-    CStatic_624cb0();   // 0x624cb0
-    ~CStatic_624cb0();  // 0x624c60
-    int field_0;        // +0x0
-    int field_4;        // +0x4
-    int field_8;        // +0x8
-    int field_c;        // +0xc
-    int field_10;       // +0x10
-};
-typedef char CStatic_624cb0_size_check[sizeof(CStatic_624cb0) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
+// CStatic_624cb0 (0x14 bytes, 0x624cb0 / 0x624c60) is CPedScriptedTaskRecordData in PedScriptedTaskRecord.h.
 
 struct CStatic_650e00 { // 0x10 bytes
     CStatic_650e00();   // 0x650e00

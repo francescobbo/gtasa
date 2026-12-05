@@ -15,5 +15,6 @@ public:
     void GetAxisAngle(class CVector* axis, float* angle);        // 0x5b2f90
     void Slerp(const CQuaternion* a, const CQuaternion* b, float theta, float invSinTheta, float t); // 0x5b2ff0
     void SlerpWithComputedTheta(const CQuaternion* a, const CQuaternion* b, float t);                // 0x5b3110
-    float x, y, z, w;                                            // +0x0 gta-reversed
+    void Copy(const CQuaternion* src);                                                               // 0x4da5e0 (unit_4d9422.cpp; was CAnimQuat_4da)
+    float x, y, z, w;                                          // +0x0 gta-reversed
 };

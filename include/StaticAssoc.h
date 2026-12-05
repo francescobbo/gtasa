@@ -1,7 +1,0 @@
-#pragma once
-// CStaticAssoc: shared class of the units' copies CStaticAssoc_4d8, CStaticAssoc_4da (tools/promote.py).
-// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
-// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
-class CStaticAssoc {
-public:
-};

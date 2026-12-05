@@ -1,6 +1,6 @@
 #include "Entity.h"
 #include "Camera.h"
-#include "Unk_70a21d.h"
+#include "Rgba_72f340.h"
 #include "Matrix.h"
 #include "Vector.h"
 #include <windows.h>
@@ -31,6 +31,7 @@
 #include "C3dMarker.h"
 #include "Skidmark.h"
 #include <stdint.h>
+#include "Im2DVertex.h"
 // RwRenderStateSet / Get through the device table (the slot takes a pointer-sized value)
 #define RS_74c(a, b) gRwEngineInstance->dOpenDevice.fpRenderStateSet((a), (void*)(intptr_t)(b))
 #define GS_74c(a, p) gRwEngineInstance->dOpenDevice.fpRenderStateGet((a), (p))
@@ -867,7 +868,7 @@ void AddBulletLine_74fb10(CVector* start, CVector* end, float width, unsigned du
             break;
         }
     }
-    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : &(*(CVector*)&gCamera.m_placement);
+    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector d1, d2;
     d1.x = start->x - cam->x;
     d1.y = start->y - cam->y;
@@ -914,7 +915,7 @@ void RenderTimedLines_74fff0() {
         CTimedLine_750* l = &((CTimedLine_750*)&gRecords16)[i];
         if (!l->active)
             continue;
-        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         CVector toCam;
         toCam.x = l->start.x - c->x;
         toCam.y = l->start.y - c->y;
@@ -996,7 +997,7 @@ void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz,
                         unsigned char b37) {
     if (!type || g_ce94e0_752 >= 32)
         return;
-    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float dx = x - c->x, dy = y - c->y, dz = z - c->z;
     CQueuedMarker_750* m = &gQueuedMarkers_ce9920[g_ce94e0_752];
     m->dist = sqrtf(dy * dy + dx * dx + dz * dz) / g_bfc538;
@@ -1195,7 +1196,7 @@ void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, 
     int n = g_ce94dc_752;
     if (n >= 32)
         return;
-    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float dx = p0.x - c->x, dy = p0.y - c->y, dz = p0.z - c->z;
     CQueuedQuad_750* q = &gQueuedQuads_cea020[n];
     q->dist = sqrtf(dy * dy + dx * dx + dz * dz);
@@ -2194,7 +2195,7 @@ void AddBulletLine_74fb10(CVector* start, CVector* end, float width, unsigned du
 void Func_7531f0(CVector* from, CVector* to, int unused, char* shooter) {
     if (shooter == FindPlayerPed_74f(-1) ||
         (FindPlayerVehicle_753(-1, false) && FindPlayerVehicle_753(-1, false) == shooter)) {
-        short mode = ((short*)((char*)&gCamera.m_cams[0] + 0xc))[gActiveCam_753 * 0x11c];
+        short mode = gCamera.m_cams[gActiveCam_753].GetMode();
         if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a || mode == 0x27 ||
             mode == 0x28 || mode == 0x34 || mode == 0x2d) {
             char* e = FindPlayerVehicle_753(-1, false) ? FindPlayerVehicle_753(-1, false) : FindPlayerPed_74f(-1);
@@ -2226,8 +2227,7 @@ void Func_7531f0(CVector* from, CVector* to, int unused, char* shooter) {
 // 0x753480
 void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e) {
-    char* cam = (char*)&gCamera;
-    CVector* c = *(char**)(cam + 0x14) ? (CVector*)(*(char**)(cam + 0x14) + 0x30) : (CVector*)(cam + 4);
+    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector d;
     d.x = pos->x - c->x;
     d.y = pos->y - c->y;
@@ -2259,7 +2259,7 @@ void RenderMirror() {
         Func_7612a0();
         Func_54e2b0_753();
         Func_7676a0_753();
-        gList.Func_54ec70();
+        gWeaponPedsForPC.RemoveAll();
         gRenderingMirror = 0;
         RwCameraEndUpdate(((char*)gRwCamera));
         (*(void**)&gRwCamera->frameBuffer) = r;
@@ -2309,7 +2309,7 @@ void SetupMirrors() {
     if (((char*)veh) && (*(int*)(((char*)veh) + 0x594) == 3 || *(int*)(((char*)veh) + 0x594) == 4))
         goto none;
     {
-        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         z = Func_7603b0(*c);
     }
     if (!z)
@@ -2435,7 +2435,7 @@ void DrawMirror() {
         for (int i = 0; i < 2; i++)
             DrawQuad_752(gMirrorQuads_94d430[i]);
     }
-    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float dx = c->x - 216.0, dy = c->y - -42.0, dz = c->z - 1003.0;
     if (sqrtf(dx * dx + dy * dy + dz * dz) < 50.0) {
         RS_74c(8, 1);

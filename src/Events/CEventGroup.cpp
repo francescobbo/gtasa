@@ -1,6 +1,6 @@
 #include "Task.h"
 #include "EventEditableResponse.h"
-#include "EventHandler.h"
+#include "PedGroup.h"
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
 #include "EventGroup.h"
@@ -195,10 +195,10 @@ bool CEventGroup::HasScriptCommandOfTaskType(int taskType) {
 
 // 0x4b2fd0
 void CEventGroup::AddToEventHandler(char* group) {
-    CEventHandler* h = (CEventHandler*)(group + 0x30);
+    CPedGroupIntelligence* h = (CPedGroupIntelligence*)(group + 0x30);
     for (int i = 0; i < field_8; i++) {
         CEvent* c = ((CEvent*)field_c[i])->Clone();
-        h->Func_612ef0(c);
+        h->AddEvent(c);
         if (c)
             delete c;
     }

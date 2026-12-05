@@ -2,23 +2,21 @@
 #include <new>
 #include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "ScriptsForBrains.h"
 #include "RunningScript.h"
 #include "DecisionMakers.h"
 #include "ObjectPool.h"
 #include "PS2Keyboard.h"
-#include "TaskMgr.h"
+#include "TaskManager.h"
 #include "PedPool.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Vector.h"
 #include "Vehicle.h"
 #include "Task.h"
-#include "MissionEntities.h"
+#include "MissionCleanup.h"
 #include "Unk_unit_46f3a0.h"
 #include "BreakManager.h"
 #include "VehPool.h"
 #include "PedPool.h"
-#include "Intel.h"
 #include "PedIntelligence.h"
 #include "Automobile.h"
 #include "Plane.h"
@@ -33,15 +31,12 @@
 extern int gScreenW, gScreenH;                             // 0xca3db0, 0xca3db4
 // units.txt row 0x4724f0-0x4747b0 (exe bring-up). Placeholder names; fields by offset.
 
-struct CVec_472 {
-    float x, y, z;
-};
 // script brains (0xb08648, 0x14 per brain: model / streamed script index +0, type +2, ...)
 extern char gStreamedScriptLoaded[][0x14];    // 0x9dc9e8: streaming info of the script models
 extern char gPlayers[2][0x190];               // 0xc100d0
 extern unsigned char gPlayerIndex;            // 0xc100bc
 extern char gWaitingEntities[0x96][8];        // 0xabf020: entity, short brain index
-CVec_472* FindPlayerCoors_560f20(int player); // 0x560f20
+CVector* FindPlayerCoors_560f20(int player);  // 0x560f20
 void RequestModel(int id, int flags);         // 0x408b00
 
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
@@ -49,9 +44,9 @@ void RequestModel(int id, int flags);         // 0x408b00
 static __forceinline void StartBrain_472(char type, char* e, unsigned char brain, unsigned flags) {
     if (type == 1)
         *(unsigned*)(e + 0x140) = (flags & 0xffefffff) | 0x200000;
-    int script = *(short*)((char(*)[0x14])&gBrains)[brain];
+    int script = gBrains.m_aScriptForBrains[brain].m_StreamedScriptIndex;
     if (gStreamedScriptLoaded[script][0] == 1)
-        ((CScriptsForBrains_472*)&gBrains)->StartNewStreamedScriptBrain(brain, e, false);
+        gBrains.StartNewStreamedScriptBrain(brain, e, false);
     else
         RequestModel(script + 0x6676, 4);
 }
@@ -60,10 +55,9 @@ void AddToWaitingForBrain(char* e, short brain); // 0x46fbc0
 // check, only active brains and entities without a running / pending brain (peds +0x474 bits 23-24,
 // objects +0x140 bits 20-21)
 // 0x4724f0
-void CScriptsForBrains_472::StartBrain(unsigned char brain, char* e, char type, char check) {
-    char (*data)[0x14] = (char (*)[0x14])this; // the brain array is the object's own storage (0xb08648)
+void CBrains::StartOrRequestNewStreamedScriptBrain(unsigned char brain, char* e, char type, char check) {
     if (check) {
-        if (!data[brain][4])
+        if (!m_aScriptForBrains[brain].m_IsBrainActive)
             return;
         switch (type) {
             case 0:
@@ -89,7 +83,7 @@ void CScriptsForBrains_472::StartBrain(unsigned char brain, char* e, char type, 
         } else
             *(unsigned*)(e + 0x140) = (*(unsigned*)(e + 0x140) & 0xffefffff) | 0x200000;
     }
-    int script = *(short*)data[brain];
+    int script = m_aScriptForBrains[brain].m_StreamedScriptIndex;
     if (gStreamedScriptLoaded[script][0] != 1) {
         RequestModel(script + 0x6676, 4);
         if ((type == 0 || (type > 2 && type < 5)) && check) {
@@ -105,23 +99,23 @@ void CScriptsForBrains_472::StartBrain(unsigned char brain, char* e, char type, 
 // entities waiting for their script brain (peds: brain +0x794; objects: brain +0x168, mode in bits
 // 20-21 of +0x140: 1 = when the player is in range, 2 = always)
 // 0x472630
-void CScriptsForBrains_472::StartBrainByName(const char* name, char* entity, char type) {
-    short index = FindBrainByName(name, type);
+void CBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const char* name, char* entity, char type) {
+    short index = GetIndexOfScriptBrainWithThisName(name, type);
     if (index >= 0)
-        StartBrain(index, entity, type, 1);
+        StartOrRequestNewStreamedScriptBrain(index, entity, type, 1);
 }
 
 // 0x472670
 void ProcessWaitingForScriptBrain() {
     if (!*(int*)gPlayers[gPlayerIndex])
         return;
-    CVec_472 player = *FindPlayerCoors_560f20(gPlayerIndex);
+    CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     char (*w)[8] = gWaitingEntities;
     int n = 0x96;
     do {
         char* e = *(char**)w;
         if (e) {
-            char type = ((char(*)[0x14])&gBrains)[*(short*)(*w + 4)][2];
+            char type = gBrains.m_aScriptForBrains[*(short*)(*w + 4)].m_TypeOfBrain;
             switch (type) {
                 case 0:
                 case 3:
@@ -136,7 +130,7 @@ void ProcessWaitingForScriptBrain() {
                             StartBrain_472(type, e, (unsigned char)e[0x168], flags);
                             break;
                         case 1:
-                            if (((CScriptsForBrains_472*)&gBrains)->IsWithinActivationRange(e, &player))
+                            if (gBrains.IsObjectWithinBrainActivationRange(e, &player))
                                 StartBrain_472(type, e, (unsigned char)e[0x168], flags);
                             break;
                     }
@@ -185,10 +179,6 @@ bool IsGlassModel_46f6c0(char* e);                                          // 0
 void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0x739910
 extern float g_8bcd04_472;                                                  // 0x8bcd04
 int Func_6758b0_472(char* veh, int seat);                                   // 0x6758b0
-struct CTaskCtor_472 {
-    void* Func_66c1a0(char* veh, int a);           // 0x66c1a0
-    void* Func_66c0b0(char* veh, int seat, int a); // 0x66c0b0
-};
 void Func_407fb0(char a0); // 0x407fb0
 // Kept: the original caller builds the three flags as bytes and pushes whole dwords (`mov edx,[ebp+8]`);
 // CStuckCarCheck_46aad0::AddCarToCheck (include/Unk_unit_468550.h) reads bytes (the definition matches with char or
@@ -197,9 +187,6 @@ struct CCarCheck_472 {
     void Func_46aad0(int a, float b, int c, int d, int e, int f, int g, int h); // 0x46aad0
 };
 extern CCarCheck_472 gCarCheck_b08408; // 0xb08408
-struct CVehDmg_472 {
-    void Func_6f57d0(char* v, int component, float imp, float mult); // 0x6f57d0
-};
 void AddToListA_4705e0(int value); // 0x4705e0
 void Func_46f800(int a0);          // 0x46f800
 int Func_46f730_472();             // 0x46f730
@@ -384,7 +371,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x73c: { // vehicle (handle, component): 0x6f57d0 on its +0x5a0 (component + 5, constant, 1.0)
             CollectParameters(2);
             char* v = gVehiclePool->AtHandle(gScriptParams[0].iParam);
-            ((CVehDmg_472*)(v + 0x5a0))->Func_6f57d0(v, gScriptParams[1].iParam + 5, g_8bcd04_472, 1.0f);
+            ((CDamageManager*)(v + 0x5a0))->ApplyDamage(v, gScriptParams[1].iParam + 5, g_8bcd04_472, 1.0f);
             return 0;
         }
         case 0x73f: { // random free ped in sphere (x, y, z, radius, 3 flags for 0x48edb0) -> nearest handle or -1; marks it as created by the script
@@ -416,7 +403,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 ((CPed*)gPedPool->AtHandle(found))->SetCharCreatedBy(2);
                 ((unsigned int*)&gPopulationCounts)[0]++;
                 if (missionCleanup)
-                    ((CMissionEntities*)((char*)g_b081a8))->Add(found, 2);
+                    g_b081a8.Add(found, 2);
             }
             gScriptParams[0].iParam = found;
             StoreParameters(1);
@@ -501,9 +488,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             unsigned i = GetScriptThingIndex(gScriptParams[1].iParam, 6);
             if (i > 0x3f)
                 return 0;
-            void* t = TaskNew(0x24);
-            if (t)
-                ((CTaskComplexUseEffect*)t)->Ctor_654510(((char(*)[0x40])&gScriptAttractors)[i], 0);
+            void* t = new CTaskComplexUseEffect(((char(*)[0x40])&gScriptAttractors)[i], 0);
             Func_46ad60(h, t, command);
             return 0;
         }
@@ -536,9 +521,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             int p4 = gScriptParams[4].iParam;
             int p5 = gScriptParams[5].iParam;
             char* target = gPedPool->AtHandle(gScriptParams[1].iParam);
-            void* t = TaskNew(0x54);
-            if (t)
-                ((CTaskComplexFleeAnyMeans*)t)->Ctor_684b40(target, p4 != 0, f2, p3, p5, p6, f7, g_8ba7a8, g_9484d4);
+            void* t = new CTaskComplexFleeAnyMeans(target, p4 != 0, f2, p3, p5, p6, f7, g_8ba7a8, g_9484d4);
             Func_46ad60(h, t, command);
             return 0;
         }
@@ -603,7 +586,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 unsigned char c = (unsigned char)v[0x4a4];
                 if (c == 1 || c == 3) {
                     ((CVehicle*)v)->Func_70ffe0(2);
-                    ((CMissionEntities*)((char*)g_b081a8))->Add(handle, 1);
+                    g_b081a8.Add(handle, 1);
                 }
             }
             return 0;
@@ -694,9 +677,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 if (cur && cur->GetTaskType() == 0x3fe && (char*)((CTaskSimpleGangDriveBy*)cur)->field_34 == ped)
                     return 0; // already doing it
             }
-            void* t = TaskNew(0x44);
-            if (t)
-                ((CTaskSimpleGangDriveBy*)t)->Ctor_641740(ent, (intptr_t)&pos, rad, p9, c7, c8);
+            void* t = new CTaskSimpleGangDriveBy((CEntity*)ent, &pos, rad, (char)p9, c7, c8);
             *((char*)t + 0xe) = 1;
             Func_46ad60(h, t, command);
             return 0;
@@ -790,9 +771,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(2);
             int h = gScriptParams[0].iParam;
             char* v = gVehiclePool->AtHandle(gScriptParams[1].iParam);
-            void* t = TaskNew(0x1c);
-            if (t)
-                t = ((CTaskCtor_472*)t)->Func_66c1a0(v, 0);
+            void* t = new CTaskSimpleCarSetPedInAsDriver((CVehicle*)v, 0);
             *((char*)t + 0x18) = 1;
             Func_46ad60(h, t, command);
             return 0;
@@ -804,9 +783,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             int door = 0;
             if (gScriptParams[2].iParam >= 0)
                 door = Func_6758b0_472(v, gScriptParams[2].iParam);
-            void* t = TaskNew(0x20);
-            if (t)
-                t = ((CTaskCtor_472*)t)->Func_66c0b0(v, door, 0);
+            void* t = new CTaskSimpleCarSetPedInAsPassenger((CVehicle*)v, door, 0);
             *((char*)t + 0x1c) = 1;
             Func_46ad60(h, t, command);
             return 0;
@@ -827,7 +804,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x730: { // vehicle (handle, component): 0x6f57d0 on its +0x5a0 (component + 11, constant, 1.0)
             CollectParameters(2);
             char* v = gVehiclePool->AtHandle(gScriptParams[0].iParam);
-            ((CVehDmg_472*)(v + 0x5a0))->Func_6f57d0(v, gScriptParams[1].iParam + 0xb, g_8bcd04_472, 1.0f);
+            ((CDamageManager*)(v + 0x5a0))->ApplyDamage(v, gScriptParams[1].iParam + 0xb, g_8bcd04_472, 1.0f);
             return 0;
         }
         case 0x731: { // vehicle (handle, heading degrees): rebuild its matrix rotation about Z, keep the position
@@ -979,7 +956,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 Func_46ad60(h, t, command);
             } else {
                 char* ped = gPedPool->AtHandle(h);
-                CTask* t = ((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);
+                CTask* t = ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);
                 if (t && t->GetTaskType() == 0x640)
                     ((CTaskComplexUseMobilePhone*)t)->Func_656ee0(ped);
             }

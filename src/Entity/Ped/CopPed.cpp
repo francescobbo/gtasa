@@ -1,7 +1,7 @@
 // units.txt row 0x5f9c50-0x5fa281: CCopPed (RTTI, vtable 0x8b6d04).
 #include "Ped.h"
 #include "Vehicle.h"
-#include "PedIntel.h"
+#include "PedIntelligence.h"
 #include "Camera.h"
 #include "Weapon.h"
 #include "Pool.h"
@@ -118,7 +118,7 @@ bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, b
 // 0x5fa110
 void CCopPed::ProcessControl() {
     if ((FindPlayerWanted(-1))->field_2c && *(int*)((char*)m_intelligence + 0xb4) == 7)
-        ((CPedIntel*)m_intelligence)->SetDecisionMaker(1);
+        ((CPedIntelligence*)m_intelligence)->Func_61ce70(1);
     CPed::ProcessControl();
     if (m_flags >> 6 & 1)
         return;

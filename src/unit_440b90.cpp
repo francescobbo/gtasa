@@ -1,7 +1,6 @@
 #include "Matrix.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
-#include "QuadTree.h"
 #include "QuadTreeNode.h"
 #include "EntryExit.h"
 #include "Rect.h"
@@ -21,7 +20,6 @@ extern unsigned int gIndexedDraft_9e2200; // 0x9e2200
 extern unsigned int gIndexedDraft_9e21fc; // 0x9e21fc
 extern CEntryExit* g_9e229c;              // 0x9e229c
 extern int g_9e22a4;                      // 0x9e22a4
-extern ObjectPool<CEntryExit>* g_9e22b0;  // 0x9e22b0
 
 // Only Func_440dd0 is left on this placeholder: returns this + index*8 on an unidentified class (no caller).
 // name inferred: 0x440dd0 returns this + index * 8 (address of an 8-byte element); no caller
@@ -30,7 +28,6 @@ public:
     int Func_440dd0(int a0);
 };
 
-struct CEntryExit3c_442;
 struct PoolSlot_4422e0;
 
 // 0x440bb0
@@ -153,8 +150,8 @@ void CEntryExit::Func_441440(CVector* pos) {
     }
 }
 
-// 0x441860 target: ?IsFreeAt@?$ObjectPool@UCEntryExit3c_442@@@@QAE_NH@Z
-template bool ObjectPool<CEntryExit3c_442>::IsFreeAt(int i);
+// 0x441860 target: ?IsFreeAt@?$ObjectPool@VCEntryExit@@@@QAE_NH@Z
+template bool ObjectPool<CEntryExit>::IsFreeAt(int i);
 
 // 0x441880 target: ?SetCreating@?$ObjectPool@VCEntryExit@@@@QAEX_N@Z
 template void ObjectPool<CEntryExit>::SetCreating(bool v);
@@ -168,46 +165,35 @@ template int ObjectPool<CEntryExit>::GetId(int i);
 // 0x441910 target: ?SetFreeAt@?$ObjectPool@VCEntryExit@@@@QAEXH_N@Z
 template void ObjectPool<CEntryExit>::SetFreeAt(int i, bool v);
 
-// 0x441940 target: ?SetIdAt@?$ObjectPool@UCEntryExit3c_442@@@@QAEXHE@Z
-template void ObjectPool<CEntryExit3c_442>::SetIdAt(int i, unsigned char id);
+// 0x441940 target: ?SetIdAt@?$ObjectPool@VCEntryExit@@@@QAEXHE@Z
+template void ObjectPool<CEntryExit>::SetIdAt(int i, unsigned char id);
 
-// 0x441960 target: ?Flush@?$ObjectPool@UCEntryExit3c_442@@@@QAEXXZ
-template void ObjectPool<CEntryExit3c_442>::Flush();
+// 0x441960 target: ?Flush@?$ObjectPool@VCEntryExit@@@@QAEXXZ
+template void ObjectPool<CEntryExit>::Flush();
 
 // 0x4419a0
 int Func_4419a0(int a0) {
-    if (g_9e22b0->flags[a0].free) {
+    if (gEntryExits->flags[a0].free) {
         return 0;
     }
-    return (intptr_t)g_9e22b0->objects + ((a0 << 4) - a0) * 4;
+    return (intptr_t)gEntryExits->objects + ((a0 << 4) - a0) * 4;
 }
 
-// Entry/exits (0x3c, pool at 0x9e22b0): name +0 (8), area rect +8..+0x14, z +0x18, angle +0x1c,
+// 0x441890 target: ?GetIndex@?$ObjectPool@VCEntryExit@@@@QAEHPAVCEntryExit@@@Z
+template int ObjectPool<CEntryExit>::GetIndex(CEntryExit*);
+
+// Entry/exits (0x3c, pool gEntryExits at 0x9e22b0): name +0 (8), area rect +8..+0x14, z +0x18, angle +0x1c,
 // exit +0x20..+0x28, exit angle +0x2c, flags +0x30, area +0x32, extra colour bytes +0x33..+0x36,
 // linked entry/exit +0x38. Fields by offset.
-struct CEntryExitPool_441 {
-    char* objects;
-    PoolFlags* flags;
-    int size;
-    int firstFree;
-    int GetIndex(const char* entry); // 0x441890
-    char* New();
-};
-// 0x441890
-int CEntryExitPool_441::GetIndex(const char* entry) {
-    return (entry - objects) / 0x3c;
-}
-
-extern CEntryExitPool_441* gEntryExits_441; // 0x9e22b0
 // entry exits (0x3c each, pool at 0x9e22b0): name (8 chars) +0, flags +0x30
 // sets or clears flag bits on every entry exit with this name
 // 0x4419d0
 void SetEntryExitFlagByName(const char* name, unsigned short flag, char on) {
-    int n = gEntryExits_441->size;
+    int n = gEntryExits->size;
     for (int i = 0; i < n; i++) {
-        if (gEntryExits_441->flags[i].free)
+        if (gEntryExits->flags[i].free)
             continue;
-        char* e = gEntryExits_441->objects + i * 0x3c;
+        char* e = (char*)gEntryExits->objects + i * 0x3c;
         if (!_strnicmp(e, name, 8)) {
             if (on)
                 *(unsigned short*)(e + 0x30) |= flag;
@@ -220,7 +206,7 @@ void SetEntryExitFlagByName(const char* name, unsigned short flag, char on) {
 // sets or clears flag bits of one entry exit (a free slot writes through NULL, sic)
 // 0x441a40
 void SetEntryExitFlag(int i, unsigned short flag, char on) {
-    char* e = (gEntryExits_441->flags[i].free) ? 0 : gEntryExits_441->objects + i * 0x3c;
+    char* e = (gEntryExits->flags[i].free) ? 0 : (char*)gEntryExits->objects + i * 0x3c;
     if (on) {
         *(unsigned short*)(e + 0x30) |= flag;
         return;
@@ -231,10 +217,10 @@ void SetEntryExitFlag(int i, unsigned short flag, char on) {
 // last entry/exit named name whose flags include all of want and none of reject
 // 0x441a80 target: ?FindEntryExit_441a80@@YAHPBDEE@Z
 __declspec(noinline) int FindEntryExit_441a80(const char* name, unsigned char want, unsigned char reject) {
-    int i = gEntryExits_441->size;
+    int i = gEntryExits->size;
     while (i) {
         i--;
-        char* e = (gEntryExits_441->flags[i].free) ? 0 : gEntryExits_441->objects + i * 0x3c;
+        char* e = (gEntryExits->flags[i].free) ? 0 : (char*)gEntryExits->objects + i * 0x3c;
         if (e && (*(unsigned short*)(e + 0x30) & want) == want && !(reject & *(unsigned short*)(e + 0x30)) &&
             !_strnicmp(e, name, 8))
             return i;
@@ -245,16 +231,16 @@ __declspec(noinline) int FindEntryExit_441a80(const char* name, unsigned char wa
 // links every entry/exit with flag 4 and no partner to the one with its name
 // 0x441b50
 void LinkEntryExits() {
-    int i = gEntryExits_441->size;
+    int i = gEntryExits->size;
     while (i) {
         i--;
-        char* e = (gEntryExits_441->flags[i].free) ? 0 : gEntryExits_441->objects + i * 0x3c;
+        char* e = (gEntryExits->flags[i].free) ? 0 : (char*)gEntryExits->objects + i * 0x3c;
         if (!e || !(e[0x30] & 4) || *(char**)(e + 0x38))
             continue;
         int j = FindEntryExit_441a80(e, 0, 4);
         if (j == -1)
             continue;
-        char* o = (gEntryExits_441->flags[j].free) ? 0 : gEntryExits_441->objects + j * 0x3c;
+        char* o = (gEntryExits->flags[j].free) ? 0 : (char*)gEntryExits->objects + j * 0x3c;
         *(char**)(e + 0x38) = o;
         if (!*(char**)(o + 0x38))
             *(char**)(o + 0x38) = e;
@@ -295,38 +281,24 @@ void TransformEntryExitPosition(CVector* pos) {
     }
 }
 
-struct CPtrNode_442 {
-    char* item;
-    CPtrNode_442* next;
-};
-struct CPtrList_442 {
-    CPtrNode_442* first;
-    CPtrList_442() : first(0) {}
-    ~CPtrList_442() { Flush(); }
-    void Flush(); // 0x567ec0
-};
-struct CQuadTree_442 {
-    void GetAllMatching(const float* rect, CPtrList_442* out); // 0x5683c0
-};
-extern CQuadTree_442* gEntryExitQuadTree_9e22a8; // 0x9e22a8
 // the nearest entry exit (2D, from the centre of its entrance rect) within r of pos whose area (+0x32, the
 // linked one's) is not `area`; its pool index, or -1
 // 0x441ff0
 int FindNearestEntryExit(const float* pos, float r, int area) {
     char* best = 0;
-    CPtrList_442 list;
-    float rect[4];
+    CPtrListLocal list;
+    CRect rect;
     struct Pt2 {
         float x, y;
     } p = *(const Pt2*)pos;
-    rect[0] = p.x - r;
-    rect[3] = p.y - r;
-    rect[2] = r + p.x;
-    rect[1] = r + p.y;
+    rect.left = p.x - r;
+    rect.top = p.y - r;
+    rect.right = r + p.x;
+    rect.bottom = r + p.y;
     r = r + r;
-    gEntryExitQuadTree_9e22a8->GetAllMatching(rect, &list);
-    for (CPtrNode_442* n = list.first; n;) {
-        char* e = n->item;
+    gEntryExitTree->GetAllMatching(rect, &list);
+    for (CPtrNode* n = list.head; n;) {
+        char* e = (char*)n->item;
         n = n->next;
         unsigned int a = (unsigned char)e[0x32];
         if (*(char**)(e + 0x38))
@@ -344,90 +316,56 @@ int FindNearestEntryExit(const float* pos, float r, int area) {
         }
     }
     if (best)
-        return (int)(best - gEntryExits_441->objects) / 0x3c;
+        return (int)(best - (char*)gEntryExits->objects) / 0x3c;
     return -1;
 }
 
 // 0x4422e0 target: ?Flush@?$ObjectPool@UPoolSlot_4422e0@@@@QAEXXZ
 template void ObjectPool<PoolSlot_4422e0>::Flush(); // a second Flush instance: another pool type, unknown
 
-// quad tree node pool allocation (operator new in the original)
-void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
-struct CEntryExitPool_442 {
-    void* objects;
-    unsigned char* flags;
-    int size;
-    int firstFree;
-    bool ownsArrays; // +0x10
-    bool field_11;   // +0x11
-};
-// kept for the ctor 0x568320: the shared CQuadTreeNode has an operator delete, which makes the placement new
-// below emit no unwind cleanup, so 0x4423b0 would lose match (the original has it)
-struct CQuadTreeNode_442 {
-    CQuadTreeNode_442(const CRect& r, int depth); // 0x568320
-};
-extern CQuadTreeNode* gEntryExitTree_9e22a8;      // 0x9e22a8
-extern CEntryExitPool_442* gEntryExitPool_9e22b0; // 0x9e22b0
-extern int g_9e22a4;                              // 0x9e22a4
-extern char g_9e2212;                             // 0x9e2212
-extern char g_9e2210;                             // 0x9e2210
+extern int g_9e22a4;  // 0x9e22a4
+extern char g_9e2212; // 0x9e2212
+extern char g_9e2210; // 0x9e2210
 // pool New (see include/Pool.h)
-// 0x442320
-char* CEntryExitPool_441::New() {
-    bool wrapped = false;
-    do {
-        if (++firstFree == size) {
-            firstFree = 0;
-            if (wrapped)
-                return 0;
-            wrapped = true;
-        }
-    } while (!PoolIsFree(this, firstFree));
-    PoolSetFree(this, firstFree, false);
-    PoolSetId(this, firstFree, PoolGetId(this, firstFree) + 1);
-    return objects + firstFree * 0x3c;
-}
+// 0x442320 target: ?New@?$ObjectPool@VCEntryExit@@@@QAEPAVCEntryExit@@XZ
+template CEntryExit* ObjectPool<CEntryExit>::New();
 
 // entry/exit manager: a 4-level quad tree over the map and a pool of 400 entry/exits (0x3c bytes)
 // 0x4423b0
 void Func_4423b0() {
     CRect r = {-3000.0f, 3000.0f, 3000.0f, -3000.0f};
-    CQuadTreeNode_442* n = (CQuadTreeNode_442*)QuadTreeNodeAlloc_568860(0x28);
-    gEntryExitTree_9e22a8 = (CQuadTreeNode*)(n ? new (n) CQuadTreeNode_442(r, 4) : 0);
+    gEntryExitTree = new CQuadTreeNode(r, 4);
     g_9e22a4 = 0;
     g_9e2212 = 0;
     g_9e22a0 = 0;
     g_9e2210 = 0;
-    CEntryExitPool_442* p = new CEntryExitPool_442;
+    ObjectPool<CEntryExit>* p = new ObjectPool<CEntryExit>;
     if (p) {
-        struct CEntryExitSlot_442 {
-            char b[0x3c];
-        };
-        p->objects = new CEntryExitSlot_442[400];
-        p->flags = new unsigned char[400];
+        p->objects = new CEntryExit[400];
+        p->flags = new PoolFlags[400];
         p->ownsArrays = true;
         p->size = 400;
         p->firstFree = -1;
         // unrolled 5x in the original
         for (int i = 0; i < 400; i += 5) {
-            p->flags[i] |= 0x80;
-            p->flags[i] &= 0x80;
-            p->flags[i + 1] |= 0x80;
-            p->flags[i + 1] &= 0x80;
-            p->flags[i + 2] |= 0x80;
-            p->flags[i + 2] &= 0x80;
-            p->flags[i + 3] |= 0x80;
-            p->flags[i + 3] &= 0x80;
-            p->flags[i + 4] |= 0x80;
-            p->flags[i + 4] &= 0x80;
+            p->flags[i].free = 1;
+            p->flags[i].id = 0;
+            p->flags[i + 1].free = 1;
+            p->flags[i + 1].id = 0;
+            p->flags[i + 2].free = 1;
+            p->flags[i + 2].id = 0;
+            p->flags[i + 3].free = 1;
+            p->flags[i + 3].id = 0;
+            p->flags[i + 4].free = 1;
+            p->flags[i + 4].id = 0;
         }
     }
-    gEntryExitPool_9e22b0 = p;
-    p->field_11 = 1;
+    gEntryExits = p;
+    p->creating = 1;
 }
 
-// 0x442540 target: ?ScalarDeleting@?$ObjectPool@UCEntryExit3c_442@@@@QAEPAU1@D@Z
-template ObjectPool<CEntryExit3c_442>* ObjectPool<CEntryExit3c_442>::ScalarDeleting(char flags);
+// 0x442540 target: ?ScalarDeleting@?$ObjectPool@VCEntryExit@@@@QAEPAU1@D@Z
+template ObjectPool<CEntryExit>* ObjectPool<CEntryExit>::ScalarDeleting(char flags);
 
 extern char g_9e2210; // 0x9e2210
 // 0x4425a0
@@ -443,7 +381,7 @@ void SetEntryExitFlag4000(int i, char on) {
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
                  float ez, float eangle, char area, unsigned flags, char c1, char c2, int c3, char c4,
                  const char* name) {
-    char* e = gEntryExits_441->New();
+    char* e = (char*)gEntryExits->New();
     if (!e)
         return 0;
     unsigned short f = (unsigned short)flags;
@@ -507,40 +445,35 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
         r.bottom = c[1][1];
         r.top = c[0][1];
     }
-    gEntryExitTree_9e22a8->AddItem(e, &r);
+    gEntryExitTree->AddItem(e, &r);
     if (e[0x30] & 4) {
         int i = FindEntryExit_441a80(e, 0, 4);
         if (i != -1) {
-            char* o = (gEntryExits_441->flags[i].free) ? 0 : gEntryExits_441->objects + i * 0x3c;
+            char* o = (gEntryExits->flags[i].free) ? 0 : (char*)gEntryExits->objects + i * 0x3c;
             *(char**)(e + 0x38) = o;
             if (!*(char**)(o + 0x38))
                 *(char**)(o + 0x38) = e;
             *(short*)(o + 0x34) = 0x1800;
         }
     }
-    return (e - gEntryExits_441->objects) / 0x3c;
+    return (e - (char*)gEntryExits->objects) / 0x3c;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_9145ec; // 0x9145ec
-struct CEntryExit3c_442 {
-    char b[0x3c];
-};
-extern CQuadTree* gEntryExitTree_4428;                   // 0x9e22a8
-extern ObjectPool<CEntryExit3c_442>* gEntryExitPool_442; // 0x9e22b0
 // deletes entry exit i (out of the quad tree, back to the pool) when in use
-// 0x442380 target: ?Delete@?$ObjectPool@UCEntryExit3c_442@@@@QAEXPAUCEntryExit3c_442@@@Z
-template void ObjectPool<CEntryExit3c_442>::Delete(CEntryExit3c_442*);
+// 0x442380 target: ?Delete@?$ObjectPool@VCEntryExit@@@@QAEXPAVCEntryExit@@@Z
+template void ObjectPool<CEntryExit>::Delete(CEntryExit*);
 
 // 0x4428b0
 void RemoveEntryExit(int i) {
-    if ((signed char)*(char*)&gEntryExitPool_442->flags[i] < 0)
+    if ((signed char)*(char*)&gEntryExits->flags[i] < 0)
         return;
-    CEntryExit3c_442* e = &gEntryExitPool_442->objects[i];
-    gEntryExitTree_4428->DeleteItem(e);
-    gEntryExitPool_442->Delete(e);
+    CEntryExit* e = &gEntryExits->objects[i];
+    gEntryExitTree->DeleteItem(e);
+    gEntryExits->Delete(e);
 }
 
 // 0x8992d0 target: ??__Eg_9e21f8@@YAXXZ

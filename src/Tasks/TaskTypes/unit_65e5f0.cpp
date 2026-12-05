@@ -289,10 +289,9 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* veh, int a1, int a2) {
         field_8->RegisterReference((CEntity**)&field_8);
     char* src = (char*)a1;
     if (src) {
-        void* m = ::operator new(0x1c);
         CVector zero;
         zero.x = zero.y = zero.z = 0.0f;
-        field_10 = m ? ((CDriveTarget*)m)->Func_676300(&zero, 0, *(int*)(src + 0x14), *(int*)(src + 0x18)) : 0;
+        field_10 = new CDriveTarget(&zero, 0, *(int*)(src + 0x14), *(int*)(src + 0x18));
     }
     field_5c &= 0xfc;
     field_44 = 0.0f;
@@ -311,8 +310,7 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
         field_8->CleanUpOldReference((CEntity**)&field_8);
     CDriveTarget* t = (CDriveTarget*)field_10;
     if (t) {
-        t->Func_676340();
-        ::operator delete(t);
+        delete t;
         field_10 = 0;
     }
     if (field_5c & 0x20) {
@@ -395,8 +393,7 @@ bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
         ((CLineUp*)field_10)->Func_677940(ped, field_8, a); // the 0x1c drive target is the line-up object of 0x677940
         CDriveTarget* t = (CDriveTarget*)field_10;
         if (t) {
-            t->Func_676340();
-            ::operator delete(t);
+            delete t;
         }
         field_10 = 0;
         return true;
@@ -837,8 +834,7 @@ CTaskComplexStealCar::CTaskComplexStealCar(CVehicle* veh) {
 void CTaskComplexLeaveCar::Func_65f300(CPed* ped) {
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
-    void* m = ::operator new(0x1c);
-    field_1c = m ? (CDriveTargetDtor*)((CDriveTarget*)m)->Func_676300(&zero, 0, 0, field_10) : 0;
+    field_1c = new CDriveTarget(&zero, 0, 0, field_10);
 }
 
 // 0x65f380 target: ??0CTaskComplexLeaveBoat@@QAE@PAVCVehicle@@H@Z
@@ -1006,8 +1002,7 @@ CTaskComplexShuffleSeats::~CTaskComplexShuffleSeats() {
         field_c->CleanUpOldReference((CEntity**)&field_c);
     CDriveTarget* t = field_24;
     if (t) {
-        t->Func_676340();
-        ::operator delete(t);
+        delete t;
     }
 }
 
@@ -1132,8 +1127,7 @@ void CTaskComplexShuffleSeats::Func_661020(CPed* ped) {
     d.x = door.x - pos->x;
     d.y = door.y - pos->y;
     d.z = door.z - pos->z;
-    void* m = ::operator new(0x1c);
-    field_24 = m ? ((CDriveTarget*)m)->Func_676300(&d, 600, 0, field_10) : 0;
+    field_24 = new CDriveTarget(&d, 600, 0, field_10);
 }
 
 // 0x661110

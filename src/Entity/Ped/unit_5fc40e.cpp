@@ -15,7 +15,7 @@
 #include "Vector2D.h"
 #include "Buoyancy.h"
 #include "FxManager.h"
-#include "Intel.h"
+#include "PedIntelligence.h"
 #include "Pad.h"
 #include "Placeable.h"
 #include "events/EventClasses.h"
@@ -256,13 +256,13 @@ void CPed::Func_5fc410() {
     int param_1 = (intptr_t)this;
     if ((this->m_pedType != 0) && (this->m_pedType != 1)) {
         if (this->m_createdBy != '\x02') {
-            ((CIntel*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)((int)*(char*)((*(int*)&this->m_pedStats) + 0x32)));
+            ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)((int)*(char*)((*(int*)&this->m_pedStats) + 0x32)));
             return;
         }
-        ((CIntel*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)(-1));
+        ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)(-1));
         return;
     }
-    ((CIntel*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)(-2));
+    ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)(-2));
     return;
 }
 

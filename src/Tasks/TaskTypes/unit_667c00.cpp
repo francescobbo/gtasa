@@ -512,13 +512,13 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             AddScriptCommand_669(ped, t);
         }
         CVehicle* pv = (CVehicle*)((char*)ped->field_58c);
-        if (pv->m_modelIndex != 0x23a && pv->m_nVehicleType == 6 && !((CDoor_6cf*)(((char*)pv) + 0x608))->Func_6f6300()) {
+        if (pv->m_modelIndex != 0x23a && pv->m_nVehicleType == 6 && !((CDoor*)(((char*)pv) + 0x608))->IsClosed()) {
             if (PadIdle_669(pad)) {
                 int a = Func_65d7f0_669(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), 0x182);
                 float one = 1.0f;
                 ((CVehicle*)ped->field_58c)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&one);
             }
-        } else if (pv->m_nVehicleType != 0 || ((CDamageManager*)(((char*)pv) + 0x5a0))->Func_6f5530(2) != 1) {
+        } else if (pv->m_nVehicleType != 0 || ((CDamageManager*)(((char*)pv) + 0x5a0))->GetDoorStatus(2) != 1) {
             ((CVehicle*)*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
             Func_6675d0(ped, true);
         } else if (!((CVehicle*)ped->field_58c)->IsDoorMissing(2)) {
@@ -551,7 +551,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             field_5c |= 0x10;
         }
         Func_6675d0(ped, true);
-        if (ped->IsPlayer() && Func_444000() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && ((CVehicle*)*veh)->Func_70ff60(ped) && *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) == 0x31) {
+        if (ped->IsPlayer() && Func_444000() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && ((CVehicle*)*veh)->Func_70ff60(ped) && gCamera.m_cams[gActiveCam].GetMode() == 0x31) {
             bool notRear = ((CVehicle*)*veh)->m_passengers[1] != ped;
             CTask* t = new CTaskSimpleGangDriveBy(0, 0, 100.0f, 100, 8, notRear);
             AddScriptCommand_669(ped, t);

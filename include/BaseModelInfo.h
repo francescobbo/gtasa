@@ -8,14 +8,15 @@ class CColModel;
 
 class CBaseModelInfo { // vtable 0x8a5714
 public:
-    virtual ~CBaseModelInfo();                  // slot 0: scalar deleting dtor 0x4ceac0
+    __declspec(noinline) CBaseModelInfo();      // 0x4cea20 (the derived constructors call it, never inline it)
+    virtual ~CBaseModelInfo() {}                // slot 0: scalar deleting dtor 0x4ceac0 (the dtor itself is inline in every derived one)
     virtual void* AsAtomicModelInfoPtr();       // 0x4cea50
     virtual void* AsDamageAtomicModelInfoPtr(); // 0x4cea60
     virtual void* AsLodAtomicModelInfoPtr();    // 0x4cea70
     virtual char GetModelType() = 0;
     virtual void* GetTimeInfo(); // 0x4cea80
     virtual void Init();         // 0x4ceaf0
-    virtual void Shutdown();     // 0x4ced70
+    __declspec(noinline) virtual void Shutdown(); // 0x4ced70 (0x4cee90 calls it)
     virtual void DeleteRwObject() = 0;
     virtual int GetRwModelType() = 0;
     virtual void* CreateInstanceMat(int a0) = 0; // gta-reversed: the CreateInstance(RwMatrix*) overload (distinct name: MSVC groups overloaded virtuals in the vtable)
@@ -35,9 +36,13 @@ public:
     float m_fDrawDistance;                       // +0x18 (Init 2000.0)
     char* m_pRwObject;                           // +0x1c the atomic or clump (gta-reversed: RwObject*)
     void ClearTexDictionary();                   // 0x4ceb60 (gta-reversed name)
-    void SetTexDictionary(const char* name);     // 0x4ceb30
+    __declspec(noinline) void SetTexDictionary(const char* name); // 0x4ceb30
+    __declspec(noinline) void SetColModel(void* col, bool owns); // 0x4cebb0 (gta-reversed name; a CColModel*; owns = flag 0x80, passed on to the day/night twin)
+    void Add2dEffect(void* fx);                  // 0x4ced30 (gta-reversed name)
+    void SetupVehicleUpgradeFlags(const char* name); // 0x4ce530 flags +0x12 from the name prefix (bumpers, wheels, ...)
+    void DeleteCollision();                      // 0x4cec50 (inlined into Shutdown 0x4ced70) frees the col model when flag 0x80 says it is owned
     void AddTexDictionaryRef();                  // 0x4ceb70 (gta-reversed name)
-    void RemoveTexDictionaryRef();               // 0x4ceb80
+    __declspec(noinline) void RemoveTexDictionaryRef(); // 0x4ceb80
     __declspec(noinline) void AddRef();          // 0x4ceb90 (Entity.cpp: CreateRwObject)
     float Func_406f70();                         // 0x406f70 m_fDrawDistance times the draw distance factor (0xbfc538)
     void Func_406f90(char alpha);                // 0x406f90 sets m_nAlpha
@@ -73,7 +78,8 @@ public:
 
 class CAtomicModelInfo : public CBaseModelInfo { // vtable 0x8a576c
 public:
-    virtual ~CAtomicModelInfo();
+    CAtomicModelInfo();                      // 0x4cf570
+    virtual ~CAtomicModelInfo();             // 0x4cf600 (scalar deleting dtor 0x4d0340)
     virtual void* AsAtomicModelInfoPtr();    // 0x4cf590
     virtual char GetModelType();             // 0x4cf5a0
     virtual void Init();                     // 0x4ce3d0
@@ -88,7 +94,8 @@ typedef char CAtomicModelInfo_size_check[sizeof(CAtomicModelInfo) == 0x20 || siz
 
 class CClumpModelInfo : public CBaseModelInfo { // vtable 0x8a58d4
 public:
-    virtual ~CClumpModelInfo();
+    CClumpModelInfo() {}                     // 0x4cf750 out-of-line copy (unit_4ce300.cpp, for the store's initializer); the vehicle ctor 0x4d1810 inlines it
+    virtual ~CClumpModelInfo() {}            // 0x4cf7b0 out-of-line copy (unit_4ce300.cpp); the vehicle / weapon / ped dtors inline it (scalar deleting dtor 0x4d0430)
     virtual char GetModelType();             // 0x4cf780
     virtual void Init();                     // 0x4cee70
     virtual void Shutdown();                 // 0x4cee90
@@ -110,7 +117,8 @@ typedef char CClumpModelInfo_size_check[sizeof(CClumpModelInfo) == 0x24 || sizeo
 
 class CLodAtomicModelInfo : public CAtomicModelInfo { // vtable 0x8a57fc
 public:
-    virtual ~CLodAtomicModelInfo();
+    CLodAtomicModelInfo();                   // 0x4cf650
+    virtual ~CLodAtomicModelInfo();          // 0x4cf690 (scalar deleting dtor 0x4d03a0)
     virtual void* AsLodAtomicModelInfoPtr(); // 0x4cf680
     virtual char GetModelType();             // 0x4cf670
     virtual void Init();                     // 0x4cf530

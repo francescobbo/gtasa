@@ -5,9 +5,8 @@
 #include "DraftArg.h"
 #include "EntryExit.h"
 #include "PlayerInfo.h"
-#include "Intel.h"
 #include "Vehicle.h"
-#include "TaskMgr.h"
+#include "TaskManager.h"
 #include "Text.h"
 #include "EventGroup.h"
 #include "Pad.h"
@@ -101,7 +100,7 @@ bool Func_444250() {
         if (!gSkipVehicle_9e2350_4442 || gSkipVehicle_9e2350_4442 == FindPlayerVehicle_4442(-1, false))
             return true;
     }
-    if (gGameLogicState == 4 && ((CIntel*)*(char**)(FindPlayerPed_4442(-1) + 0x47c))->GetTaskSwim())
+    if (gGameLogicState == 4 && ((CPedIntelligence*)*(char**)(FindPlayerPed_4442(-1) + 0x47c))->GetTaskSwim())
         return true;
     return false;
 }
@@ -442,7 +441,7 @@ sw:
             if (!*(short*)(pad + 0x16) || *(short*)(pad + 0x46))
                 return;
             char* ped = FindPlayerPed_445(-1);
-            if (((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->FindTaskByType(0x2c0))
+            if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindTaskByType(0x2c0))
                 return;
             gGameLogicState = 2;
             *(unsigned short*)(GetPad(0) + 0x10e) |= 0x100;
@@ -642,7 +641,7 @@ void UpdateGameLogic_445920() {
         char* ped = (char*)pi->m_ped;
         if (!ped || pi->m_nPlayerState)
             continue;
-        ((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
+        ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
         ped = (char*)pi->m_ped;
         int st = *(int*)(ped + 0x530);
         if (st == 0x37 || (st == 0x36 && (ped[0x478] & 0x20))) {
@@ -1245,7 +1244,7 @@ void CEntity::UpdateRW() {
 tHandlingData* CHandlingMgr::Func_449ea0(unsigned char id) { return &m_aVehicleHandling[id]; }
 
 // 0x449f40
-void CGarage::Func_449f40(unsigned char a0) { field_4d = a0; }
+void CGarage::Func_449f40(unsigned char a0) { m_doorState = a0; }
 
 extern char gCarColours[]; // 0xbc5bc0
 // 0x449f70

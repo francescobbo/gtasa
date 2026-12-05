@@ -20,15 +20,25 @@ public:
     CTask* Clone();
     bool MakeAbortable(void*, int, void*); // 0x6a1370
     bool ProcessPed(void*);                // 0x6a2850
-    int field_8;                           // +0x8
-    int field_c;                           // +0xc
-    unsigned char field_10;                // +0x10
-    unsigned char field_11;                // +0x11
+    int field_8;                           // +0x8 time to lie (-1: until told to stop)
+    int field_c;                           // +0xc the interior info record (position at +0x4, direction at +0x10)
+    unsigned char field_10;                // +0x10 (never stored by the ctor 0x6a1230, copied by Clone 0x6a1300: sic)
+    unsigned char field_11;                // +0x11 play the lie-down anim first
     char pad_12[0x2];
     CAnimBlendAssociation* field_14; // +0x14
-    char pad_18[0x17];
-    char field_2f; // +0x2f
+    int field_18;                    // +0x18 id of the anim that ended (-1: none)
+    unsigned field_1c;               // +0x1c timer start
+    unsigned field_20;               // +0x20 timer length
+    char field_24;                   // +0x24 timer running
+    char field_25;                   // +0x25 timer restarts
+    char pad_26[2];
+    char field_28; // +0x28 the get up anim runs
+    char field_29; // +0x29 done
+    char field_2a; // +0x2a leaving
+    char pad_2b;
+    int field_2c; // +0x2c the first of the 3 bed anims (group 0x54): lie down, lie, get up
 };
+typedef char CTaskInteriorLieInBed_size_check[sizeof(CTaskInteriorLieInBed) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskInteriorSitAtDesk : public CTaskSimple { // vtable 0x8bb564
 public:
@@ -104,12 +114,16 @@ public:
 class CTaskSimpleRunAnim : public CTaskSimpleAnim { // vtable 0x8b8318
 public:
     CTaskSimpleRunAnim(int, int, float, short, const char*, char);              // 0x639fd0
-    void Ctor_639fd0(int a, int b, float c, short d, const char* name, char e); // 0x639fd0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTaskSimpleRunAnim(int group, int id, float blend, char b);                 // 0x639f80
     CTask* Clone();                                                             // 0x63ae20
     int GetTaskType();
     bool ProcessPed(void*); // 0x63b290 starts the anim once, done when it finished (+0xc bit 0)
-    char pad_10[0xf];
+    void Func_63a020(CPed* ped); // 0x63a020 blends the anim in, finish callback 0x639f60
+    int field_10;          // +0x10 anim group
+    int field_14;           // +0x14 anim id
+    float field_18;         // +0x18 blend delta
+    short field_1c;         // +0x1c task type (the 0x639f80 ctor: 0x190)
+    char pad_1e;
     char field_1f; // +0x1f
 };
 typedef char CTaskSimpleRunAnim_size_check[sizeof(CTaskSimpleRunAnim) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
@@ -121,6 +135,7 @@ public:
     CTask* Clone();                                                                 // 0x63af90
     int GetTaskType();
     bool ProcessPed(void*); // 0x63b3d0
+    void Func_63a330(CPed* ped); // 0x63a330 blends the anim in, delete callback 0x639f60
     int field_10;           // +0x10 anim group (names: gta-reversed m_animGrpId, paired by offset)
     int field_14;           // +0x14 anim id
     float field_18;         // +0x18 blend delta
@@ -141,11 +156,14 @@ public:
     CTask* Clone();                                                                                // 0x63b020
     int GetTaskType();                                                                             // 0x63a3e0
     bool ProcessPed(void*);                                                                        // 0x63b4c0
+    __declspec(noinline) void Func_63a4e0(CPed* ped);                                              // 0x63a4e0 blends the anim in (hierarchy +0x44 or group/id), finish callback 0x639f60; noinline: called from ProcessPed
     int field_10;
     int field_14; // anim id
-    char pad_18[0x2c];
+    int field_18;      // +0x18 (ctor 0x63a400: the third argument; 0 from 0x63a370)
+    char field_1c[0x18]; // +0x1c anim name
+    char field_34[0x10]; // +0x34 block name
     void* field_44; // +0x44 anim hierarchy (GetAnimation)
-    char pad_48[0x4];
+    float field_48; // +0x48 blend delta
     float field_4c;
     float field_50;
     float field_54;
@@ -292,7 +310,7 @@ public:
     CPed* field_20;                 // +0x20 ped (referenced)
     char field_24;                  // +0x24
     char pad_25[3];
-    struct CDriveTargetDtor* field_28; // +0x28 a 0x1c drive target (0x676300), deleted by the dtor
+    class CDriveTarget* field_28; // +0x28 a 0x1c drive target (0x676300), deleted by the dtor
 };
 typedef char CTaskSimpleBikeJacked_size_check[sizeof(CTaskSimpleBikeJacked) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
@@ -373,7 +391,6 @@ public:
 class CTaskSimpleCarDrive: public CTaskSimple { // vtable 0x8b9908 (0x60 bytes, Clone 0x6618a0)
 public:
     CTaskSimpleCarDrive(CVehicle* veh, int a1, int a2);    // 0x65fb50 a1: an object with +0x14 / +0x18 (or 0), a2: a flag
-    void* Ctor_65fb50(CVehicle* veh, int a1, int a2);       // 0x65fb50, the constructor called as a member on raw memory (returns this)
     ~CTaskSimpleCarDrive();                                // 0x65fc50
     CTask* Clone();                                        // 0x6618a0
     int GetTaskType();
@@ -946,7 +963,6 @@ public:
 class CTaskSimpleDuck : public CTaskSimple { // vtable 0x8bbeec
 public:
     CTaskSimpleDuck(char a, unsigned short time, short b); // 0x6c0290
-    void Ctor_6c0290(int a, int time, int b);              // 0x6c0290, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskSimpleDuck();                                    // 0x6c0300
     int GetTaskType();
     CTask* Clone();
@@ -991,9 +1007,12 @@ public:
 
 class CTaskSimpleDuckWhileShotsWhizzing : public CTaskSimpleDuck { // vtable 0x8bbf1c
 public:
+    CTaskSimpleDuckWhileShotsWhizzing(unsigned short time); // 0x6c09d0
+    ~CTaskSimpleDuckWhileShotsWhizzing() {}                 // inlined in the deleting destructor 0x6c2190
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c); // 0x6c0a50
     CTask* Clone();                              // 0x6c1120
+    bool ProcessPed(void* p);                    // 0x6c2ce0
 };
 
 class CTaskSimpleEvasiveDive : public CTaskSimple { // vtable 0x8ba33c
@@ -1045,13 +1064,13 @@ public:
 class CTaskSimpleFall : public CTaskSimple { // vtable 0x8bb644
 public:
     CTaskSimpleFall(int a0, int a1, int a2) {
-        field_18 = a1;
-        field_1c = a1;
+        field_18 = a2;
+        field_1c = a2;
         field_8 = 0;
         field_c = a0;
-        field_10 = a2;
+        field_10 = a1;
         field_14 = 0;
-    } // inline: rebuilt from the copy in Vfunc1
+    } // inline; the out-of-line copy is 0x6a39e0 (argument order from its asm)
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(void*, int, void*); // 0x6a3a90
@@ -1145,7 +1164,6 @@ public:
 class CTaskSimpleGangDriveBy : public CTaskSimple { // vtable 0x8b8790
 public:
     CTaskSimpleGangDriveBy(CEntity* target, CVector* pos, float f, char a, char b, char c); // 0x641740
-    void Ctor_641740(void* e, int a, float r, int b, int c, int d);                             // 0x641740, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskSimpleGangDriveBy();                                                                  // 0x641820
     CTask* Clone();                                                                             // 0x643800
     int GetTaskType();
@@ -1271,7 +1289,6 @@ public:
 class CTaskSimpleGunControl : public CTaskSimple { // vtable 0x8b8584
 public:
     CTaskSimpleGunControl(CEntity* e, CVector* pos, int a, int b, int c, int time);                // 0x63eff0
-    void Ctor_63eff0(void* e, int a, int b, int c, int d, int time);                               // 0x63eff0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTaskSimpleGunControl(CEntity* e, CVector* a, CVector* b, unsigned char c, short d, int time); // 0x63eff0 the arguments as the asm reads them
     bool ProcessPed(void* p);                                                                      // 0x6456d0
     bool MakeAbortable(void* a, int b, void* c);                                                   // 0x63f120
@@ -1302,7 +1319,6 @@ public:
     CTask* Clone();
 
 public:
-    void Ctor_494270(int time); // 0x494270  (from EventHandler.cpp)
 };
 
 class CTaskSimpleHitByGunFromFront : public CTaskSimpleRunAnim { // vtable 0x8b8ac4
@@ -1442,7 +1458,10 @@ public:
     bool ProcessPed(void* p);           // 0x6560a0
     CTask* Clone();                     // 0x655f30
     ~CTaskSimpleIKChain();              // 0x655ec0
-    CTaskSimpleIKChain();
+    CTaskSimpleIKChain(); // 0x650dd0
+    // 0x655e00: 14 stack arguments (the first one is unused)
+    CTaskSimpleIKChain(const char* name, int a2, CVector a3, int a6, CEntity* a7, int a8, CVector a9, float a12,
+                       int a13, int a14);
     int GetTaskType();
     bool MakeAbortable(void*, int, void*);
     int field_8;    // +0x8 time (ms, -1 forever)
@@ -1469,6 +1488,9 @@ public:
 
 class CTaskSimpleIKLookAt : public CTaskSimpleIKChain { // vtable 0x8b9304
 public:
+    CTaskSimpleIKLookAt(const char* name, CEntity* ent, int time, int bone, CVector offset, bool b, float f, int blend,
+                        char c); // 0x656210
+    ~CTaskSimpleIKLookAt();      // 0x6562f0
     int GetTaskType();
     CTask* Clone();                // 0x656360
     bool CreateIKChain(void* ped); // 0x656410
@@ -1493,12 +1515,18 @@ public:
     char* Ctor_655c20();                            // 0x655c20 the constructor written out (raw memory: stores the vtable itself)
     ~CTaskSimpleIKManager();                        // 0x655c60
     void Func_65c5f0(int slot, int time);           // 0x65c5f0 blends the slot's chain out
+    void Func_655da0(int slot);                     // 0x655da0 delete the chain task in the slot and clear it
+    int AddIKChainTask(CTaskSimpleIKChain* task, int slot); // 0x655d70 store in the slot (slot < 0: the first free one); returns the slot (name from gta-reversed)
+    char Func_655dd0(int slot);                     // 0x655dd0 the slot is empty
+    CTaskSimpleIKChain* GetTaskAtSlot(int slot);    // 0x655df0 (name from gta-reversed)
     CTask* field_8[4];                              // +0x8 the IK chain tasks
     bool field_18;                                  // +0x18 done
 };
 
 class CTaskSimpleIKPointArm : public CTaskSimpleIKChain { // vtable 0x8b9330
 public:
+    CTaskSimpleIKPointArm(const char* name, int chain, CEntity* ent, int a5, CVector pos, float a7, int a8); // 0x6565a0
+    ~CTaskSimpleIKPointArm(); // 0x6566a0
     int GetTaskType();
     CTask* Clone();                                                                                                                                                          // 0x656710
     bool CreateIKChain(void* ped);                                                                                                                                           // 0x6567b0
@@ -1672,15 +1700,30 @@ public:
 
 class CTaskSimplePickUpEntity : public CTaskSimpleHoldEntity { // vtable 0x8bbe68
 public:
+    CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, int animId, int animGroup, float f);                  // 0x6bf9a0
+    CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags, float f); // 0x6bfa10
+    CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, char* block, int anim, int animFlags, float f);       // 0x6bfa60
     CTask* Clone();                               // 0x6c0dc0
     float field_3c, field_40, field_44, field_48; // +0x3c..+0x48 (0x4c bytes, Clone 0x6c0dc0 sets them)
     int GetTaskType();
 };
 
-class CTaskSimplePlayHandSignalAnim : public CTaskSimpleAnim { // vtable 0x8b83b8
+class CTaskSimplePlayHandSignalAnim : public CTaskSimpleAnim { // vtable 0x8b83b8 (0x24)
 public:
-    int GetTaskType();
+    CTaskSimplePlayHandSignalAnim(int group, float blend, char alternate, char keepAnim); // 0x63a540 (+0xc bit 2 = keepAnim)
+    ~CTaskSimplePlayHandSignalAnim();                                                     // 0x63a5a0 removes the two hand objects, then ~CTaskSimpleAnim
+    int GetTaskType();                                                                    // 0x63a590
+    CTask* Clone();                                                                       // 0x63b120
+    bool MakeAbortable(void* ped, int priority, void* event);                             // 0x63a640 (the base's)
+    bool ProcessPed(void* ped);                                                           // 0x63b5c0
+    void Func_63a650(CPed* ped);                                                          // 0x63a650 starts the anim and creates the hand objects
+    int field_10;                                                                         // +0x10 the hand model group (-1: none)
+    float field_14;                                                                       // +0x14 blend delta
+    bool field_18;                                                                        // +0x18 alternate hand models
+    char pad_19[3];
+    CEntity* field_1c[2]; // +0x1c the hand objects
 };
+typedef char CTaskSimplePlayHandSignalAnim_size_check[sizeof(CTaskSimplePlayHandSignalAnim) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimplePlayerOnFire : public CTaskSimple { // vtable 0x8b92b4 (0x18)
 public:
@@ -1721,6 +1764,9 @@ public:
 
 class CTaskSimplePutDownEntity : public CTaskSimpleHoldEntity { // vtable 0x8bbe90
 public:
+    CTaskSimplePutDownEntity(class CEntity* e, struct CVector* offset, char bone, char flags, int animId, int animGroup, float f);                  // 0x6bfab0
+    CTaskSimplePutDownEntity(class CEntity* e, struct CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags, float f); // 0x6bfb10
+    CTaskSimplePutDownEntity(class CEntity* e, struct CVector* offset, char bone, char flags, char* block, int anim, int animFlags, float f);       // 0x6bfb50
     CTask* Clone(); // 0x6c0eb0
     float field_3c; // +0x3c (0x40 bytes, Clone 0x6c0eb0 sets it)
     int GetTaskType();
@@ -1748,7 +1794,6 @@ class CTaskSimpleSay : public CTaskSimple { // vtable 0x8a3a8c
 public:
     // 0x493c40 out of line, inlined in 0x4c1d40
     CTaskSimpleSay(int a, int b) : field_8(a), field_c(b), field_10(0), field_14(0), field_18(0) {}
-    void* Ctor_493c40(int a, int b); // 0x493c40, the constructor called as a member on raw memory (returns this)
     int field_8;                // +0x8
     int field_c;                // +0xc
     int field_10;               // +0x10
@@ -2029,7 +2074,6 @@ public:
 class CTaskSimpleTired : public CTaskSimple { // vtable 0x8b8dd4 (0x1c)
 public:
     CTaskSimpleTired(int time);                     // 0x652fb0
-    void Ctor_652fb0(int time); // 0x652fb0, the constructor called as a member on raw CTask::operator new memory (the callers' shape)
     bool MakeAbortable(void* ped, int b, void* ev); // 0x653090
     int GetTaskType();
     CTask* Clone();              // 0x658770
@@ -2060,7 +2104,6 @@ public:
 class CTaskSimpleTriggerLookAt : public CTaskSimple { // vtable 0x8b935c
 public:
     CTaskSimpleTriggerLookAt(void* target, int time, int b, CVector pos, bool flag, float r, int d, int e); // 0x656900
-    void Ctor_656900(void* target, int time, int b, CVector pos, bool flag, float r, int d, int e); // 0x656900, the constructor called as a member on raw memory
     ~CTaskSimpleTriggerLookAt(); // 0x6569b0
     CTask* Clone();                                                                                                  // 0x656a10
     bool ProcessPed(void* ped);                                                                                      // 0x656ad0

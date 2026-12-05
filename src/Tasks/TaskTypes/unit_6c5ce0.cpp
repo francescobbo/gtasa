@@ -68,7 +68,6 @@ CTask* CTaskComplexExtinguishFires::Clone() { return new CTaskComplexExtinguishF
 // 0x6c7570 target: ??_GCTaskComplexExtinguishFires@@UAEPAXI@Z
 
 // ---- bulk: the remaining functions of the row ----
-extern CFireMgr g_bff250;                                                         // 0xbff250 the fires
 extern float g_8a23c4;                                                            // 0x8a23c4 0.2
 extern float g_8a24b8;                                                            // 0x8a24b8 4.0
 extern float g_8badf0;                                                            // 0x8badf0

@@ -336,7 +336,7 @@ void RenderWeaponEffects() {
         RS_776(6, 1);
     }
     int cam = gActiveCam;
-    if (*(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + cam * 0x238) == 0x31) {
+    if (gCamera.m_cams[cam].GetMode() == 0x31) {
         RS_776(8, 0);
         RS_776(6, 0);
         RS_776(0xc, 1);

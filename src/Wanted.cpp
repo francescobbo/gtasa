@@ -21,6 +21,7 @@
 #include "PedPool.h"
 #include "PlayerInfo.h"
 #include "VehPool.h"
+#include "OnscreenTimer.h"
 
 // Unit 0x57abf0-0x57c2e0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): wanted level.
 extern CPlaceName g_c0fed8;      // 0xc0fed8
@@ -28,17 +29,12 @@ extern CCurrentVehicle g_c0fee0; // 0xc0fee0
 extern int gMaxChaos;            // 0x940884
 extern char g_c0fee4;            // 0xc0fee4
 
-struct CObj_c0fd80 {
-    void Func_450350(); // 0x450350
-    void Func_4504d0(); // 0x4504d0
-};
-extern CObj_c0fd80 gObj_c0fd80; // 0xc0fd80
 
 // 0x57abf0
 void Func_57abf0() {
     g_c0fed8.m_pZone = 0;
     g_c0fed8.m_nAdditionalTimer = 0;
-    gObj_c0fd80.Func_450350();
+    gOnscreenTimer.Init();
     g_c0fee0.m_pVehicle = 0;
 }
 
@@ -104,7 +100,7 @@ void CCurrentVehicle::Process() {
 // 0x57adb0
 void Func_57adb0() {
     g_c0fed8.Process();
-    gObj_c0fd80.Func_4504d0();
+    gOnscreenTimer.Process();
     g_c0fee0.Process();
 }
 

@@ -12,7 +12,6 @@
 #include "InteriorMgr.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Unk_unit_61bb76.h"
-#include "Unk_5a74b0.h"
 #include <new>
 #include <math.h>
 #include <stdlib.h>
@@ -173,9 +172,6 @@ int CTaskInteriorGoToInfo::GetTaskType() { return 1401; }
 // 0x6a0ba0
 CTask* CTaskInteriorGoToInfo::Clone() { return new CTaskInteriorGoToInfo(field_c, field_10, field_14); }
 
-struct Obj18_6a0c10 {
-    void AchieveHeading(float heading, float turn, float tolerance);
-};
 struct Obj60_6a0c10 {
     void Ctor(int type, int* tuple, float a, float b, float c, int d, int e, int f);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
@@ -202,16 +198,10 @@ void* CTaskInteriorGoToInfo::CreateNextSubTask(void* ped) {
     float dist2 = dx * dx + dy * dy;
     if (dist2 <= 0.04f) {
         float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(*(float*)&src[4], *(float*)&src[5], 0.0f, 0.0f));
-        Obj18_6a0c10* o = (Obj18_6a0c10*)TaskNew_6a14f0(0x18);
-        if (!o) return 0;
-        o->AchieveHeading(heading, 0.5f, 0.2f);
-        return o;
+        return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
     }
-    Obj60_6a0c10* o = (Obj60_6a0c10*)TaskNew_6a14f0(0x60);
-    if (!o) return 0;
     int t[3] = {src[1], src[2], src[3]};
-    o->Ctor(4, t, 0.2f, 3.0f, 2.0f, 0, -1, 1);
-    return o;
+    return new CTaskComplexFollowNodeRoute(4, (CVector*)t, 0.2f, 3.0f, 2.0f, 0, -1, 1);
 }
 
 // 0x6a0de0
@@ -270,7 +260,7 @@ CTaskInteriorSitInChair::~CTaskInteriorSitInChair() {
         t->field_14->SetDeleteCallback(AssocDeleteCB, 0);
 }
 
-// ctor body inlined into 0x6a10c0 (it has no address of its own)
+// 0x6a1000
 CTaskInteriorSitInChair::CTaskInteriorSitInChair(int a0, int a1, unsigned char a2) {
     CSitInChairFields_6a1060* t = (CSitInChairFields_6a1060*)this;
     t->field_1c = 0;
@@ -306,6 +296,21 @@ bool CTaskInteriorSitInChair::MakeAbortable(void* ped, int b, void* c) {
     }
     t->field_2a = 1;
     return false;
+}
+
+// 0x6a1230
+CTaskInteriorLieInBed::CTaskInteriorLieInBed(int a, int b, unsigned char c, unsigned char d) {
+    field_1c = 0;
+    field_20 = 0;
+    field_24 = 0;
+    field_c = b;
+    field_8 = a;
+    field_14 = 0;
+    field_28 = 0;
+    field_2a = 0;
+    field_11 = d;
+    field_18 = -1;
+    field_2c = (-(unsigned int)(c != 0) & 3) + 0x151;
 }
 
 // 0x6a1290
@@ -408,7 +413,7 @@ void CVtBulkCall_6a03e0::Call(void* ped, void* ppPed) {
     }
 }
 
-// the constructor is inlined in Clone (no out-of-line copy)
+// 0x6a1420
 CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, int b, unsigned char c) {
     field_8 = a;
     field_c = b;
@@ -577,35 +582,15 @@ class CVtBulkCall_639a10 {
 public:
     void Call(); // 0x639a10
 };
-extern void* gDraftVtable_8bb484[]; // 0x8bb484
 extern void* gDraftVtable_8bb4e4[]; // 0x8bb4e4
-extern void* gDraftVtable_8bb514[]; // 0x8bb514
-extern void* gDraftVtable_8bb53c[]; // 0x8bb53c
-extern void* gDraftVtable_8bb564[]; // 0x8bb564
-void VtBulkCall_639c10(int);        // 0x639c10
 
 // Field offsets follow the original object layout.
 class CVtBulkView_6a0300 {
 public:
     unsigned int* Func_6a0e00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned char param_5);
-    unsigned int* Func_6a18f0(unsigned char param_2);
-    unsigned int* Func_6a1d10(unsigned char param_2);
-    unsigned int* Func_6a1000(unsigned int param_2, unsigned int param_3, unsigned char param_4);
-    unsigned int* Func_6a1420(unsigned int param_2, unsigned int param_3, unsigned char param_4);
-    unsigned int* Func_6a1230(unsigned int param_2, unsigned int param_3, char param_4, unsigned char param_5);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x10];
-    unsigned char field_10; // +0x10
-    char pad_11[0x7];
+    // layout from the accesses of its methods only: this is CTaskInteriorUseInfo's out-of-line constructor
+    char pad_0[0x18];
     unsigned char field_18; // +0x18
-    char pad_19[0xb];
-    unsigned short field_24; // +0x24
-    char pad_26[0x2];
-    unsigned short field_28; // +0x28
-    char pad_2a[0x6];
-    unsigned short field_30; // +0x30
-    char pad_32[0x2];
-    unsigned short field_34; // +0x34
 };
 
 // 0x6a0e00
@@ -620,91 +605,9 @@ unsigned int* CVtBulkView_6a0300::Func_6a0e00(unsigned int param_2, unsigned int
     return param_1;
 }
 
-// 0x6a1000
-unsigned int* CVtBulkView_6a0300::Func_6a1000(unsigned int param_2, unsigned int param_3, unsigned char param_4) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
-    *param_1 = (uintptr_t)gDraftVtable_8bb514;
-    param_1[7] = 0;
-    param_1[8] = 0;
-    this->field_24 = 0;
-    param_1[2] = param_2;
-    param_1[5] = 0;
-    this->field_28 = 0;
-    *(unsigned char*)((intptr_t)param_1 + 0x2a) = 0;
-    param_1[3] = param_3;
-    this->field_10 = param_4;
-    param_1[6] = 0xffffffff;
-    return param_1;
-}
+// 0x6a18f0 target: ??_GCTaskInteriorShopKeeper@@UAEPAXI@Z
 
-// 0x6a1230
-unsigned int* CVtBulkView_6a0300::Func_6a1230(unsigned int param_2, unsigned int param_3, char param_4, unsigned char param_5) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
-    *param_1 = (uintptr_t)gDraftVtable_8bb53c;
-    param_1[7] = 0;
-    param_1[8] = 0;
-    this->field_24 = 0;
-    param_1[3] = param_3;
-    param_1[2] = param_2;
-    param_1[5] = 0;
-    this->field_28 = 0;
-    *(unsigned char*)((intptr_t)param_1 + 0x2a) = 0;
-    *(unsigned char*)((intptr_t)param_1 + 0x11) = param_5;
-    param_1[6] = 0xffffffff;
-    param_1[0xb] = (-(unsigned int)(param_4 != '\0') & 3) + 0x151;
-    return param_1;
-}
-
-// 0x6a1420
-unsigned int* CVtBulkView_6a0300::Func_6a1420(unsigned int param_2, unsigned int param_3, unsigned char param_4) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
-    *param_1 = (uintptr_t)gDraftVtable_8bb564;
-    param_1[7] = 0;
-    param_1[8] = 0;
-    this->field_24 = 0;
-    param_1[10] = 0;
-    param_1[0xb] = 0;
-    this->field_30 = 0;
-    param_1[2] = param_2;
-    param_1[5] = 0;
-    this->field_34 = 0;
-    *(unsigned char*)((intptr_t)param_1 + 0x36) = 0;
-    param_1[3] = param_3;
-    this->field_10 = param_4;
-    param_1[6] = 0xffffffff;
-    return param_1;
-}
-
-// 0x6a18f0
-unsigned int* CVtBulkView_6a0300::Func_6a18f0(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8bb484;
-    if (param_1[6] != 0) {
-        *(unsigned char*)(param_1[6] + 1) = 0;
-    }
-    ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
-
-// 0x6a1d10
-unsigned int* CVtBulkView_6a0300::Func_6a1d10(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8bb4e4;
-    if (param_1[3] != 0) {
-        *(unsigned char*)(param_1[3] + 1) = 0;
-    }
-    ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
+// 0x6a1d10 target: ??_GCTaskInteriorUseInfo@@UAEPAXI@Z
 
 extern float gLayoutDraft_8a2478; // 0x8a2478
 
@@ -774,27 +677,6 @@ struct CIntelView_6a2850 {
     short field_244;
     char pad_246;
 };
-// +0x2c: the first of the 3 bed anims (group 0x54): lie down, lie, get up
-struct CLieInBedView_6a2850 {
-    char pad_0[8];
-    int field_8;                       // +0x8 time to lie (-1: until told to stop)
-    CInteriorInfoView_6a2850* field_c; // +0xc
-    unsigned char field_10;
-    unsigned char field_11; // +0x11 play the lie-down anim first
-    char pad_12[2];
-    CAnimBlendAssociation* field_14; // +0x14
-    int field_18;                    // +0x18 id of the anim that ended
-    unsigned field_1c;               // +0x1c timer start
-    unsigned field_20;               // +0x20 timer length
-    char field_24;                   // +0x24 timer running
-    char field_25;                   // +0x25 timer restarts
-    char pad_26[2];
-    char field_28; // +0x28 the get up anim runs
-    char field_29; // +0x29 done
-    char field_2a; // +0x2a leaving
-    char pad_2b;
-    int field_2c; // +0x2c
-};
 void Func_6a13d0(int, int); // 0x6a13d0 anim finish callback
 void Func_6a15f0(int, int); // 0x6a15f0 the same for the desk
 void Func_6a11e0(int, int); // 0x6a11e0 the same for the chair
@@ -805,9 +687,6 @@ struct Unk_4259e0_6a1ad0 {
 };
 struct Unk_5b1f00_6a1ad0 {
     void Func_5b1f00(float heading);
-};
-struct Obj30_6a1ad0 {
-    void* Ctor(int type, int* tuple, float a, int b, int c);
 };
 extern int gNodeTable_9e7294[]; // 0x9e7294 node table (index in the low word, record size 0x1c)
 extern double g_8a1ed8;         // 0x8a1ed8 the node coordinate scale
@@ -827,10 +706,8 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
             o->field_28 = *(unsigned int*)((char*)interior + 0x3f0);
             return o;
         }
-        Obj30_6a1ad0* o = (Obj30_6a1ad0*)TaskNew_6a14f0(0x30);
-        if (!o) return 0;
         int t[3] = {src[1], src[2], src[3]};
-        return o->Ctor(4, t, 0.2f, 0, 0);
+        return new CTaskSimpleGoToPoint(4, (CVector*)t, 0.2f, false, false);
     }
     int pos[3] = {src[1], src[2], src[3]};
     float angle = GetRadianAngleBetweenPoints_54cae0(*(float*)&src[4], *(float*)&src[5], 0.0f, 0.0f);
@@ -854,41 +731,24 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
     if (field_c == 0) return 0;
     char kind = *(char*)field_c;
     if (((CTask*)m_pSubTask)->GetTaskType() == 0x579) {
-        if (kind == 3) {
-            void* o = TaskNew_6a14f0(0x30);
-            if (!o) return 0;
-            return ((CVtBulkView_6a0300*)o)->Func_6a1230(field_14, field_c, 0, field_18);
-        }
-        if (kind == 4) {
-            void* o = TaskNew_6a14f0(0x30);
-            if (!o) return 0;
-            return ((CVtBulkView_6a0300*)o)->Func_6a1230(field_14, field_c, 1, field_18);
-        }
-        if (kind == 1) {
-            void* o = TaskNew_6a14f0(0x2c);
-            if (!o) return 0;
-            return ((CVtBulkView_6a0300*)o)->Func_6a1000(field_14, field_c, field_18);
-        }
-        if (kind == 2) {
-            void* o = TaskNew_6a14f0(0x20);
-            if (!o) return 0;
-            return ((CTaskSimpleStandStill*)o)->Func_651550(0x98967f, 0, 0, g_8a251c);
-        }
+        if (kind == 3)
+            return new CTaskInteriorLieInBed(field_14, field_c, 0, field_18);
+        if (kind == 4)
+            return new CTaskInteriorLieInBed(field_14, field_c, 1, field_18);
+        if (kind == 1)
+            return new CTaskInteriorSitInChair(field_14, field_c, field_18);
+        if (kind == 2)
+            return new CTaskSimpleStandStill(0x98967f, false, false, g_8a251c);
         if (kind == 5) {
             if (gInteriorMgr.Func_5ae050(0)) {
                 float blend = field_18 ? g_8a2444 : g_8a24b8;
                 return new CTaskSimpleRunTimedAnim(0x54, 0x15a, blend, g_8a24b8, field_14, 0);
             }
         } else if (kind == 6) {
-            void* o = TaskNew_6a14f0(0x38);
-            if (!o) return 0;
-            return ((CVtBulkView_6a0300*)o)->Func_6a1420(field_14, field_c, field_18);
+            return new CTaskInteriorSitAtDesk(field_14, field_c, field_18);
         } else if (kind == 7) {
-            if (gInteriorMgr.Func_5ae050(2)) {
-                void* o = TaskNew_6a14f0(0x20);
-                if (!o) return 0;
-                return ((CTaskSimpleStandStill*)o)->Func_651550(5000, 0, 0, g_8a251c);
-            }
+            if (gInteriorMgr.Func_5ae050(2))
+                return new CTaskSimpleStandStill(5000, false, false, g_8a251c);
         } else if (kind == 8) {
             if (gInteriorMgr.Func_5ae050(1)) {
                 ((CPed*)p)->Say(0xbc, 0, 1.0f, 0, 0, 0);
@@ -901,17 +761,13 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
                 if (((CTask*)task)->GetTaskType() == 0x57d) {
                     ((char*)task)[0xc] = 1;
                     ((CPed*)p)->Say(0xbd, 0, 1.0f, 0, 0, 0);
-                    void* seq = TaskNew_6a14f0(0x40);
-                    if (seq) Func_654f40(seq, 0);
-                    void* item = new CTaskSimpleRunAnim(0x56, 0x146, g_8a24b8, 0);
-                    Func_6550a0(seq, 0, item);
+                    CTaskComplexSequence* seq = new CTaskComplexSequence();
+                    seq->AddTask(new CTaskSimpleRunAnim(0x56, 0x146, g_8a24b8, 0));
                     return seq;
                 }
             }
         } else if (kind == 10) {
-            void* o = TaskNew_6a14f0(0x20);
-            if (!o) return 0;
-            return ((CTaskSimpleStandStill*)o)->Func_651550(0, 1, 0, g_8a251c);
+            return new CTaskSimpleStandStill(0, true, false, g_8a251c);
         }
     }
     if (*(int*)(field_c + 0x1c) != 0)
@@ -922,7 +778,7 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
 // 0x6a2850
 bool CTaskInteriorLieInBed::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    CLieInBedView_6a2850* t = (CLieInBedView_6a2850*)this;
+    CTaskInteriorLieInBed* t = this;
     int cur = -1;
     if (t->field_14)
         cur = (short)t->field_14->animId;
@@ -1018,7 +874,7 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
         }
     }
     if ((short)t->field_14->animId == t->field_2c)
-        AlignToInfo_6a2850(ped, t->field_c);
+        AlignToInfo_6a2850(ped, (CInteriorInfoView_6a2850*)(intptr_t)t->field_c);
     return false;
 }
 

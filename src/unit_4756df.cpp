@@ -12,10 +12,9 @@
 #include "DecisionMakers.h"
 #include "ObjectPool.h"
 #include "StreamedScripts.h"
-#include "MissionEntities.h"
+#include "MissionCleanup.h"
 #include "AnimAssoc.h"
 #include "PedPool.h"
-#include "TaskMgr.h"
 #include "Fx.h"
 #include "Ped.h"
 #include "Vector.h"
@@ -40,8 +39,10 @@
 #include <new>
 #include "tasks/TaskComplexClasses.h"
 #include "PathFind.h"
+#include "OnscreenTimer.h"
+#include "ScriptModelList.h"
 #include "DataGlobalsC.h"
-class SUnk_abc170;
+#include "ObjectPair.h"
 extern char gSwitchFlag;   // 0xabb8ea
 extern int gSwitchDefault; // 0xabb8ec
 extern int gSwitchValue;   // 0xabb8f0
@@ -89,41 +90,13 @@ public:
     char field_cef; // +0xcef
 };
 
-class SUnk_abc170 { // placeholder: struct array element, size 0x8
-public:
-    int field_0; // +0x0
-    int field_4; // +0x4
-};
 
-extern SUnk_abc170 g_abc170[]; // 0xabc170
 
-// the script-attached models at 0xabff18 (75 entries of 0xc: model +0, a +4, brain id +8 short; id 0 = free)
-// kept: the four lint owners (CScrObj_abff18, CScriptModels_b3, CScrThings_49a, CScripts_5ca) are per-unit copies; real class unknown
-struct CScriptModelList_475 {
-    struct Entry {
-        int model; // +0x0
-        int a;     // +0x4
-        short id;  // +0x8
-        char pad_a[0x2];
-    };
-    void Func_475c80();                    // 0x475c80 empty list: every entry model -1, id 0
-    void Add(int model, int id, int a);    // 0x475cb0
-    bool Remove(int model, int id, int a); // 0x475d10
-    bool Has(int model, int id);           // 0x475e10
-    Entry entries[75];                     // +0x0
-};
-typedef char CScriptModelList_475_Entry_size_check[sizeof(CScriptModelList_475::Entry) == 0xc || sizeof(void*) != 4 ? 1 : -1];
-
-// 0x46 records of 0x14 (type byte +2, model +0xc, chance in percent +0xe); class unknown
-// kept: CheckBrains runs on the 0xb08648 records and calls StartBrain on the same object (CBrains vs CScriptsForBrains_472)
-struct CScriptBrains_475 {
-    void StartBrain(unsigned char index, char* entity, char type, char check); // 0x4724f0
-    void CheckBrains(char* entity, char type, int unused);                     // 0x4756e0
-};
-// the first record of the entity's type and model wins a percent roll and starts (0x4724f0); peds with
-// flags 0x800000 / 0x1000000 of +0x474 (objects with 0x300000 of +0x140) are skipped
+// the first record (type byte +2, model +0xc, chance in percent +0xe) of the entity's type and model wins a
+// percent roll and starts (0x4724f0); peds with flags 0x800000 / 0x1000000 of +0x474 (objects with 0x300000
+// of +0x140) are skipped
 // 0x4756e0
-void CScriptBrains_475::CheckBrains(char* e, char type, int) { // the third argument is passed but not read
+void CBrains::CheckIfNewEntityNeedsScript(char* e, char type, int) { // the third argument is passed but not read
     unsigned char i = 0;
     bool started = false;
     if (!type) {
@@ -137,13 +110,13 @@ void CScriptBrains_475::CheckBrains(char* e, char type, int) { // the third argu
     for (; i < 0x46; i++) {
         if (started)
             return;
-        char* r = (char*)this + i * 0x14;
-        if (r[2] != type || *(short*)(r + 0xc) != *(short*)(e + 0x22))
+        tScriptForBrains* r = &m_aScriptForBrains[i];
+        if (r->m_TypeOfBrain != type || r->field_c != *(short*)(e + 0x22))
             continue;
         float f = (rand() & 0xffff) * 3.0517578125e-05;
-        if ((int)(f * 100.0) < *(unsigned short*)(r + 0xe)) {
+        if ((int)(f * 100.0) < (unsigned short)r->field_e) {
             started = true;
-            StartBrain(i, e, type, 1);
+            StartOrRequestNewStreamedScriptBrain(i, e, type, 1);
         }
     }
 }
@@ -296,7 +269,7 @@ done:
 }
 
 // 0x475c80
-void CScriptModelList_475::Func_475c80() {
+void CScriptModelList::Init() {
     int i;
     for (i = 0; i < 75; i++) {
         entries[i].model = -1;
@@ -307,37 +280,35 @@ void CScriptModelList_475::Func_475c80() {
 
 // adds the entry unless already there (the last free slot)
 // 0x475cb0
-void CScriptModelList_475::Add(int model, int id, int a) {
-    char* p = (char*)this;
+void CScriptModelList::Add(int model, int id, int a) {
     int fr;
     int i = 0;
     fr = -1;
     for (; i < 0x4b; i++) {
-        char* e = p + i * 0xc;
-        if (*(int*)e == model && *(unsigned short*)(e + 8) == id && *(int*)(e + 4) == a)
+        Entry* e = &entries[i];
+        if (e->model == model && (unsigned short)e->id == id && e->a == a)
             return;
-        if (!*(unsigned short*)(e + 8))
+        if (!(unsigned short)e->id)
             fr = i;
     }
     if (fr != -1) {
-        char* e = p + fr * 0xc;
-        *(int*)e = model;
-        *(short*)(e + 8) = id;
-        *(int*)(e + 4) = a;
+        Entry* e = &entries[fr];
+        e->model = model;
+        e->id = id;
+        e->a = a;
     }
 }
 
 // clears the (last) entry of (model, id, a); true when no other entry has (model, id) with another a
 // 0x475d10
-bool CScriptModelList_475::Remove(int model, int id, int a) {
-    char* p = (char*)this;
+bool CScriptModelList::Remove(int model, int id, int a) {
     int found = -1, others = 0;
-    char* e = p;
+    Entry* e = entries;
     int i = 0;
     for (int n = 0xf; n != 0; n--) {
-        for (int j = 0; j < 5; j++, i++, e += 0xc) {
-            if (*(int*)e == model && *(unsigned short*)(e + 8) == id) {
-                if (*(int*)(e + 4) == a)
+        for (int j = 0; j < 5; j++, i++, e++) {
+            if (e->model == model && (unsigned short)e->id == id) {
+                if (e->a == a)
                     found = i;
                 else
                     others++;
@@ -345,23 +316,23 @@ bool CScriptModelList_475::Remove(int model, int id, int a) {
         }
     }
     if (found != -1) {
-        char* e = p + found * 0xc;
-        *(int*)e = -1;
-        *(short*)(e + 8) = 0;
-        *(int*)(e + 4) = 0;
+        Entry* e = &entries[found];
+        e->model = -1;
+        e->id = 0;
+        e->a = 0;
     }
     return others == 0;
 }
 
 // 0x475e10
-bool CScriptModelList_475::Has(int model, int id) {
+bool CScriptModelList::Has(int model, int id) {
     unsigned i = 0;
-    char* p = (char*)this;
+    Entry* p = entries;
     do {
-        if (*(int*)p == model && *(unsigned short*)(p + 8) == id)
+        if (p->model == model && (unsigned short)p->id == id)
             return true;
         i++;
-        p += 0xc;
+        p++;
     } while (i < 0x4b);
     return false;
 }
@@ -515,18 +486,16 @@ int Func_476160(unsigned short a0) {
     return a0 + a0 + (a0 + a0) + (a0 + a0 + (a0 + a0));
 }
 
-extern int gScriptPairs_abc170[10][2]; // 0xabc170
 // 0x476180
 void InitScriptPairs() {
     // Start at the second field to reproduce the target's addressing.
-    char* entry = reinterpret_cast<char*>(gScriptPairs_abc170) + 4;
+    char* entry = reinterpret_cast<char*>(g_abc170) + 4;
     for (int i = 10; i; --i, entry += 0x8) {
         *reinterpret_cast<int*>(entry - 4) = -1;
         *reinterpret_cast<int*>(entry) = -1;
     }
 }
 
-extern int gObjectPairs_abc170[10][2];  // 0xabc170: object handle pairs, -1 free
 // remembers the pair of objects (as handles) unless already there
 // 0x4761a0
 void AddObjectPair_4761a0(char* a, char* b) {
@@ -536,14 +505,14 @@ void AddObjectPair_4761a0(char* a, char* b) {
     int hb = gObjectPool->flags[i] + i * 0x100;
     int fr = -1;
     for (int k = 0; k < 10; k++) {
-        if (gObjectPairs_abc170[k][0] == ha && gObjectPairs_abc170[k][1] == hb)
+        if (g_abc170[k].field_0 == ha && g_abc170[k].field_4 == hb)
             return;
-        if (gObjectPairs_abc170[k][0] == -1)
+        if (g_abc170[k].field_0 == -1)
             fr = k;
     }
     if (fr != -1) {
-        gObjectPairs_abc170[fr][0] = ha;
-        gObjectPairs_abc170[fr][1] = hb;
+        g_abc170[fr].field_0 = ha;
+        g_abc170[fr].field_4 = hb;
     }
 }
 
@@ -612,10 +581,6 @@ float FindGroundZFor2DCoord(float x, float y);                                  
 extern char g_abc4f8[];                                                                                        // 0xabc4f8 (28-byte records, indexed backwards)
 void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
-struct COnscreenCmds_4762 {
-    void Func_450770(int var, int value); // 0x450770
-};
-extern COnscreenCmds_4762 g_c0fd80_4762; // 0xc0fd80
 // 0x4762c0
 char CRunningScript::ProcessCommands2100To2199(int command) {
     static const unsigned kCases_4762c0[100] = {
@@ -864,7 +829,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x890: { // 0xc0fd80 .Func_450770(the next global variable's offset, param 0)
             unsigned short var = GetIndexOfGlobalVariable();
             CollectParameters(1);
-            g_c0fd80_4762.Func_450770(var, gScriptParams[0].iParam);
+            gOnscreenTimer.SetClockBeepCountdownSecs(var, gScriptParams[0].iParam);
             return 0;
         }
         case 0x893: { // vehicle a, b (handles): virtual +0xf4 of a (b, 1), when both exist
@@ -884,7 +849,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         }
         case 0x834: // the active cam: Func_5192e0(param 0, param 1) (floats)
             CollectParameters(2);
-            ((CCamera*)(((char*)(&gCamera.m_cams[0])) + gActiveCam * 0x238))->Func_5192e0(gScriptParams[0].fParam, gScriptParams[1].fParam);
+            ((CCamera*)&gCamera.m_cams[gActiveCam])->Func_5192e0(gScriptParams[0].fParam, gScriptParams[1].fParam);
             return 0;
         case 0x83f: { // vehicle (handle) matrix word +0x28 -> param
             CollectParameters(1);
@@ -1481,7 +1446,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         }
         case 0x801: // the active camera's int at +0xb4
-            gScriptParams[0].iParam = *(int*)(((char*)(&gCamera.m_cams[0])) + gActiveCam * 0x238 + 0xb4);
+            gScriptParams[0].iParam = *(int*)&gCamera.m_cams[gActiveCam].field_b4; // the fov bits
             StoreParameters(1);
             return 0;
         case 0x804: { // ped (handle) task: go to a point and stand still, then slide to it playing a named anim
@@ -1932,7 +1897,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             gScriptParams[0].iParam = GetScriptThingHandle(h, 7);
             StoreParameters(1);
             if (missionCleanup)
-                ((CMissionEntities*)((char*)g_b081a8))->Add(gScriptParams[0].iParam, 9);
+                g_b081a8.Add(gScriptParams[0].iParam, 9);
             return 0;
         }
         case 0x829: { // ped (param) task: looped named anim (anim, block, blend, flag: 0xd0 else 0x10)
@@ -1958,7 +1923,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             } else if (!((*(unsigned char*)&p->field_46c) & 1)) {
                 int f = (*(int*)&p->field_470);
                 if ((f & 0x10) || f < 0) {
-                    CTaskMgr* tm = (CTaskMgr*)((*(char**)&p->m_intelligence) + 4);
+                    CTaskManager* tm = (CTaskManager*)((*(char**)&p->m_intelligence) + 4);
                     if (tm->GetSimplestActiveTask()) {
                         char* t = (char*)tm->GetSimplestActiveTask();
                         typedef int(__thiscall * GetType)(char*);
@@ -2145,7 +2110,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             gScriptParams[0].iParam = GetScriptThingHandle(h, 7);
             StoreParameters(1);
             if (missionCleanup)
-                ((CMissionEntities*)((char*)g_b081a8))->Add(gScriptParams[0].iParam, 9);
+                g_b081a8.Add(gScriptParams[0].iParam, 9);
             return 0;
         }
         case 0x7f7: { // object (handle): swap the +0x144 / +0x145 bytes one way (param 2 on) or the other

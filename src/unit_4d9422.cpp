@@ -1,7 +1,6 @@
 #include "StaticObjects.h"
 #include "AudioEngine.h"
 #include "Pad.h"
-#include "Unk_unit_4d9422.h"
 #include "AnimBlendAssoc.h"
 #include "PlayerPed.h"
 #include "Directory.h"
@@ -17,7 +16,12 @@
 #include "AssocGroup.h"
 #include "AnimHier.h"
 #include "AnimSeq.h"
+#include "AnimBlendClumpData.h"
+#include "AnimBlendNode.h"
+#include "AnimStaticAssoc.h"
+#include "LinkList.h"
 #include "DataGlobalsC.h"
+#include "KeyboardState.h"
 // bit views of a flag byte (the original reads them as bitfields: shr + test)
 struct FlagBit3_4db {
     unsigned char lo : 3, b3 : 1;
@@ -49,38 +53,6 @@ void Func_761890(int);                              // 0x761890
 int Func_7fbd60(int);                               // 0x7fbd60
 void Func_763bd0(int, int);                         // 0x763bd0
 
-struct CAnimFrame_4e0 {
-    unsigned char flags;
-    char pad[3];
-    union {
-        float pos[3];
-        CVector position;
-    };
-    void* frame;
-    int nodeId;
-};
-struct CClumpAnimData_4e0 {
-    __declspec(noinline) CClumpAnimData_4e0(); // 0x4d9430
-    __declspec(noinline) void SetNumFrames(int n);
-    __declspec(noinline) void ForAllFrames(void (*cb)(CAnimFrame_4e0*, void*), void* data);
-    __declspec(noinline) void Destroy();
-    CClumpAnimData_4e0* Func_4e00b0(char flags); // 0x4e00b0 Destroy, then delete when bit 0 (deleting dtor form, no vtable)
-    void Func_4e03c0(int n);                     // 0x4e03c0 SetNumFrames
-    char Func_4dfaf0();                          // 0x4dfaf0
-    int pad_0, pad_4;
-    int numFrames;
-    int pad_c;
-    CAnimFrame_4e0* frames;
-};
-struct CAnimSeq_4da;
-struct CStaticAssoc_4da {
-    void* vtbl;
-    short numNodes, animId, groupId;
-    unsigned short flags;
-    CAnimSeq_4da** nodes;
-    CAnimHier_4da* hier;
-    unsigned short Func_4dd9a0(unsigned short a0); // 0x4dd9a0 flags |= a0 (returns a0; no caller)
-};
 
 // 0x1c bytes (plugin 0x253f2fb frame data, the descriptor's size1; Func_4e0270 is its constructor):
 // the quaternion at +0x0, the translation at +0x10 (the old per-unit placeholder was this class; a CQuaternion
@@ -241,10 +213,9 @@ void* GetAnimHierarchy(void* clump) {
 }
 
 // 0x4dd8b0
-void CAnimBlendAssociation::Func_4dd8b0(int a0) { nodes = (CAnimBlendNode_4da*)(intptr_t)a0; }
-
+void CAnimBlendAssociation::Func_4dd8b0(int a0) { nodes = (CAnimBlendNode*)(intptr_t)a0; }
 // 0x4dd9a0
-unsigned short CStaticAssoc_4da::Func_4dd9a0(unsigned short a0) {
+unsigned short CAnimBlendStaticAssociation::Func_4dd9a0(unsigned short a0) {
     flags |= a0;
     return a0;
 }
@@ -252,7 +223,7 @@ unsigned short CStaticAssoc_4da::Func_4dd9a0(unsigned short a0) {
 // 0x4dd9b0
 void CAnimBlendAssociation::Func_4dd9b0(short a0) { flags = a0; }
 
-// Animation blocks (0x20): name +0, refs +0x18, group +0x1c; 0xbc6128 in use, at 0xbd4b90.
+// Animation blocks (0x20): name +0, numAnims +0x18, group +0x1c; 0xbc6128 in use, at 0xbd4b90.
 extern int g_bc6128;                                                  // 0xbc6128
 __declspec(noinline) CAnimBlock* FindAnimBlock(const char* name); // 0x4dda70
 // 0x4dda70
@@ -330,7 +301,7 @@ int RegisterAnimBlock(const char* name) {
     if (!b) {
         b = &gAnimBlocks[g_bc6128++];
         strncpy(b->name, name, 0x10);
-        b->refs = 0;
+        b->numAnims = 0;
         b->group = FindAnimGroup_4ddaf0(b->name);
     }
     return (int)(b - gAnimBlocks);
@@ -409,16 +380,10 @@ char* GetPad(int i);          // 0x550530
 bool IsAppActive();           // 0x77a100
 extern char gMouseCur;        // 0xc007b8
 extern char gMouseOld;        // 0xc007cc
-extern short gKeyNewA_c0076c; // 0xc0076c
-extern short gKeyOldA_c004fc; // 0xc004fc
-extern short gKeyNewB_c0078a; // 0xc0078a
-extern short gKeyOldB_c0051a; // 0xc0051a
-extern short gKeyNewC_c00588; // 0xc00588
-extern short gKeyOldC_c00318; // 0xc00318
 // 0x4dfb00
 bool CPad::IsCutsceneSkipKeyPressed() {
-    if ((gKeyNewA_c0076c && !gKeyOldA_c004fc) ||
-        (gKeyNewB_c0078a && !gKeyOldB_c0051a))
+    if ((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) ||
+        (gNewKeyState.extended[33] && !gOldKeyState.extended[33]))
         return true;
     return false;
 }
@@ -433,12 +398,12 @@ bool IsSkipPressed() {
     if (gMouseCur && !gMouseOld)
         goto yes;
     GetPad(0);
-    if (gKeyNewA_c0076c && !gKeyOldA_c004fc)
+    if (gNewKeyState.extended[18] && !gOldKeyState.extended[18])
         goto yes;
-    if (gKeyNewB_c0078a && !gKeyOldB_c0051a)
+    if (gNewKeyState.extended[33] && !gOldKeyState.extended[33])
         goto yes;
     GetPad(0);
-    if (gKeyNewC_c00588 && !gKeyOldC_c00318)
+    if (gNewKeyState.standardKeys[32] && !gOldKeyState.standardKeys[32])
         goto yes;
     if (IsAppActive())
         return false;
@@ -489,8 +454,8 @@ int Func_4e0090(int a0, int a1) {
 }
 
 // 0x4e00b0
-CClumpAnimData_4e0* CClumpAnimData_4e0::Func_4e00b0(char a0) {
-    Destroy();
+CAnimBlendClumpData* CAnimBlendClumpData::Func_4e00b0(char a0) {
+    this->~CAnimBlendClumpData();
     if ((a0 & 1)) {
         operator delete(this);
     }
@@ -540,10 +505,10 @@ int Func_4e0310() {
 }
 
 // 0x4e03c0
-void CClumpAnimData_4e0::Func_4e03c0(int a0) { SetNumFrames(a0); }
+void CAnimBlendClumpData::Func_4e03c0(int a0) { SetNumFrames(a0); }
 
 // 0x4e0560
-CAnimFrame_4e0* Func_4e0560(CAnimFrame_4e0* p0) {
+CAnimBlendFrameData* Func_4e0560(CAnimBlendFrameData* p0) {
     p0->flags = 0;
     return p0;
 }
@@ -748,11 +713,11 @@ static CAnimBlock* GetBlock_4de(const char* name, int count) {
     if (!b) {
         b = &gAnimBlocks[g_bc6128++];
         strncpy(b->name, name, 0x10);
-        b->refs = count;
+        b->numAnims = count;
         b->firstAnim = gNumAnimations;
         b->group = FindAnimGroup_4ddaf0(b->name);
-    } else if (!b->refs) {
-        b->refs = count;
+    } else if (!b->numAnims) {
+        b->numAnims = count;
         b->firstAnim = gNumAnimations;
     }
     return b;
@@ -846,7 +811,7 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
         next = b->firstAnim;
         *((char*)b + 0x10) = 1;
         int blockIdx = (int)(b - gAnimBlocks);
-        int count = b->refs;
+        int count = b->numAnims;
         for (int a = 0; a < count; a++) {
             ReadChunk_4de(st, hdr, &size); // NAME
             RwStreamRead(st, buf, size);
@@ -948,26 +913,26 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
 
 // ---- clump anim data (exe bring-up), see unit_4d8050.cpp for the layout (struct declared at the top of the file)
 // 0x4d9430
-CClumpAnimData_4e0::CClumpAnimData_4e0() {
+CAnimBlendClumpData::CAnimBlendClumpData() {
     numFrames = 0;
-    pad_c = 0;
+    pedPosition = 0;
     frames = 0;
-    pad_0 = 0;
-    pad_4 = 0;
+    link[0] = 0;
+    link[1] = 0;
 }
 extern int gPluginAnim;                                 // 0xbd6f4c
-extern CAnimFrame_4e0* gFoundFrame_bd6f50;              // 0xbd6f50
+extern CAnimBlendFrameData* gFoundFrame_bd6f50;              // 0xbd6f50
 void* RwMallocAlign_4e0(int size, int align, int hint); // 0x778710
 void RwFreeAlign(void* p);                              // 0x778740
 // 0x4d9490
-void CClumpAnimData_4e0::SetNumFrames(int n) {
+void CAnimBlendClumpData::SetNumFrames(int n) {
     if (frames)
         RwFreeAlign(frames);
-    frames = (CAnimFrame_4e0*)RwMallocAlign_4e0(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    frames = (CAnimBlendFrameData*)RwMallocAlign_4e0(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
     numFrames = n;
 }
 // 0x4d94e0
-void CClumpAnimData_4e0::ForAllFrames(void (*cb)(CAnimFrame_4e0*, void*), void* data) {
+void CAnimBlendClumpData::ForAllFrames(void (*cb)(CAnimBlendFrameData*, void*), void* data) {
     for (int i = 0; i < numFrames; i++)
         cb(&frames[i], data);
 }
@@ -999,7 +964,7 @@ int PedNodeToBoneTag_4dfa10(int node) {
 }
 
 // 0x4dfaf0
-char CClumpAnimData_4e0::Func_4dfaf0() { return numFrames == 0 ? 1 : 0; }
+char CAnimBlendClumpData::Func_4dfaf0() { return numFrames == 0 ? 1 : 0; }
 
 // the anim name of a bone id (0 if none)
 // 0x4df7a0
@@ -1045,7 +1010,7 @@ const char* GetBoneName_4df7a0(int id) {
 CAnimHier* GetAnimationInBlock_4de4f0(const char* name, CAnimBlock* b) {
     unsigned h = HashKeyUpper(name);
     CAnimHier* a = &gAnimations[b->firstAnim];
-    for (int i = 0; i < b->refs; i++, a++)
+    for (int i = 0; i < b->numAnims; i++, a++)
         if (a->hash == h)
             return a;
     return 0;
@@ -1055,42 +1020,42 @@ __declspec(noinline) void CreateClumpAnimData_4e0100(char* clump);
 // 0x4e0100
 void CreateClumpAnimData_4e0100(char* clump) {
     void* p = operator_new_8535ae(0x14);
-    *(CClumpAnimData_4e0**)(gPluginAnim + clump) = p ? new (p) CClumpAnimData_4e0() : 0;
+    *(CAnimBlendClumpData**)(gPluginAnim + clump) = p ? new (p) CAnimBlendClumpData() : 0;
 }
 const char* GetFrameNodeName_4e0(void* frame); // 0x763c00
 // 0x4e03d0
-void FindByBoneNameText(CAnimFrame_4e0* frame, void* name) {
+void FindByBoneNameText(CAnimBlendFrameData* frame, void* name) {
     const char* boneName = GetBoneName_4df7a0(frame->nodeId);
     if (boneName && _stricmp((const char*)name, boneName) == 0)
         gFoundFrame_bd6f50 = frame;
 }
 
 // 0x4e0410
-void FindByFrameNameText(CAnimFrame_4e0* frame, void* name) {
+void FindByFrameNameText(CAnimBlendFrameData* frame, void* name) {
     if (_stricmp((const char*)name, GetFrameNodeName_4e0(frame->frame)) == 0)
         gFoundFrame_bd6f50 = frame;
 }
 
 // frame finders (result in 0xbd6f50): skinned by bone name hash, by frame name hash, by bone id
 // 0x4e0440
-void FindByBoneNameCB_4e0440(CAnimFrame_4e0* f, void* key) {
+void FindByBoneNameCB_4e0440(CAnimBlendFrameData* f, void* key) {
     const char* n = GetBoneName_4df7a0(f->nodeId);
     if (n && HashKeyUpper(n) == (uintptr_t)key)
         gFoundFrame_bd6f50 = f;
 }
 // 0x4e0470
-void FindByFrameNameCB_4e0470(CAnimFrame_4e0* f, void* key) {
+void FindByFrameNameCB_4e0470(CAnimBlendFrameData* f, void* key) {
     if (HashKeyUpper(GetFrameNodeName_4e0(f->frame)) == (uintptr_t)key)
         gFoundFrame_bd6f50 = f;
 }
 // 0x4e04a0
-void FindByBoneIdCB_4e04a0(CAnimFrame_4e0* f, void* id) {
+void FindByBoneIdCB_4e04a0(CAnimBlendFrameData* f, void* id) {
     if ((intptr_t)id == f->nodeId)
         gFoundFrame_bd6f50 = f;
 }
 // 0x4e04c0
-CAnimFrame_4e0* FindFrameFromBoneId(char* clump, int bone) {
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)((char*)clump + gPluginAnim);
+CAnimBlendFrameData* FindFrameFromBoneId(char* clump, int bone) {
+    CAnimBlendClumpData* d = *(CAnimBlendClumpData**)((char*)clump + gPluginAnim);
     gFoundFrame_bd6f50 = 0;
     d->ForAllFrames(FindByBoneIdCB_4e04a0, (void*)bone);
     return gFoundFrame_bd6f50;
@@ -1101,19 +1066,19 @@ int RpHAnimIDGetIndex(void* hier, int tag);           // 0x7f99a0
 void* GetAnimHierarchyFromSkinClump_4e0(void* clump); // 0x761890
 // ForAllFrames callback: frames[node id of the frame] = f
 // 0x4e04f0
-void StoreFrameByNodeIdCB_4e04f0(CAnimFrame_4e0* f, void* out) {
-    ((CAnimFrame_4e0**)out)[GetFrameHierarchyId(f->frame)] = f;
+void StoreFrameByNodeIdCB_4e04f0(CAnimBlendFrameData* f, void* out) {
+    ((CAnimBlendFrameData**)out)[GetFrameHierarchyId(f->frame)] = f;
 }
 // skinned clump: out[1..18] = the anim frame of each ped node's bone (the original takes the clump in eax)
 // 0x4e0510
-static void StoreSkinnedFrames_4e0510(char* clump, CAnimFrame_4e0** out) {
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
+static void StoreSkinnedFrames_4e0510(char* clump, CAnimBlendFrameData** out) {
+    CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     void* h = GetAnimHierarchyFromSkinClump_4e0(clump);
     for (int i = 1; i < 19; i++)
         out[i] = &d->frames[RpHAnimIDGetIndex(h, PedNodeToBoneTag_4e0(i))];
 }
 // 0x4e0560 is the flags-clearing callback (above, harvest)
-void ClearFrameFlagsCB_4e0(CAnimFrame_4e0* f, void*);                       // 0x4e0560
+void ClearFrameFlagsCB_4e0(CAnimBlendFrameData* f, void*);                       // 0x4e0560
 void RwFrameForAllChildren(void* f, void* (*cb)(void*, void*), void* data); // 0x8255d0
 // 0x4e0570
 void* CountFramesCB_4e0570(void* frame, void* count) {
@@ -1122,15 +1087,15 @@ void* CountFramesCB_4e0570(void* frame, void* count) {
     return frame;
 }
 // 0x4e0590
-void InitFrameCB_4e0590(CAnimFrame_4e0* f, void*) {
+void InitFrameCB_4e0590(CAnimBlendFrameData* f, void*) {
     char* fr = (char*)f->frame;
     f->flags = 0;
-    f->position = *(const CVector*)(fr + 0x40);
+    *(CVector*)f->pos = *(const CVector*)(fr + 0x40);
     f->nodeId = -1;
 }
 // 0x4e05c0
 void* FillFramesCB_4e05c0(void* frame, void* cursor) {
-    CAnimFrame_4e0*& c = *(CAnimFrame_4e0**)cursor;
+    CAnimBlendFrameData*& c = *(CAnimBlendFrameData**)cursor;
     c->frame = frame;
     c++;
     RwFrameForAllChildren(frame, FillFramesCB_4e05c0, cursor);
@@ -1142,8 +1107,8 @@ int RpSkinGetNumBones(void* skin);                    // 0x7fbff0
 void* GetAnimHierarchyFromSkinClump_4e0(void* clump); // 0x761890
 void GetSkinBonePositions(void* clump, float* out);   // 0x7621d0
 // 0x4e0b70
-CAnimFrame_4e0* FindFrameFromName(char* clump, const char* name) {
-    CClumpAnimData_4e0* data = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
+CAnimBlendFrameData* FindFrameFromName(char* clump, const char* name) {
+    CAnimBlendClumpData* data = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     gFoundFrame_bd6f50 = 0;
     char* atomic = (char*)GetFirstAtomic_4e0(clump);
     bool skinned = atomic ? RpSkinGeometryGetSkin_4e0(*(void**)(atomic + 0x18)) != 0 : false;
@@ -1156,8 +1121,8 @@ CAnimFrame_4e0* FindFrameFromName(char* clump, const char* name) {
 }
 
 // 0x4e0be0
-CAnimFrame_4e0* FindFrameFromNameKey(char* clump, unsigned key) {
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
+CAnimBlendFrameData* FindFrameFromNameKey(char* clump, unsigned key) {
+    CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     gFoundFrame_bd6f50 = 0;
     char* a = (char*)GetFirstAtomic_4e0(clump);
     bool skinned = a ? RpSkinGeometryGetSkin_4e0(*(void**)(a + 0x18)) != 0 : false;
@@ -1176,8 +1141,8 @@ static inline bool IsSkinned_4e0(char* clump) {
 }
 // the ped's node frames (out[1..18]) by bone for a skinned clump, else by frame node id
 // 0x4e0c50
-void GetPedNodeFrames(char* clump, CAnimFrame_4e0** out) {
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
+void GetPedNodeFrames(char* clump, CAnimBlendFrameData** out) {
+    CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     if (IsSkinned_4e0(clump)) {
         StoreSkinnedFrames_4e0510(clump, out);
         return;
@@ -1189,7 +1154,7 @@ void GetPedNodeFrames(char* clump, CAnimFrame_4e0** out) {
 // 0x4e0cb0
 static void InitSkinnedClumpAnim_4e0cb0(char* clump) {
     CreateClumpAnimData_4e0100(clump);
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
+    CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     int n = RpSkinGetNumBones(RpSkinGeometryGetSkin_4e0(*(void**)((char*)GetFirstAtomic_4e0(clump) + 0x18)));
     d->SetNumFrames(n);
     char* h = (char*)GetAnimHierarchyFromSkinClump_4e0(clump);
@@ -1197,7 +1162,7 @@ static void InitSkinnedClumpAnim_4e0cb0(char* clump) {
     GetSkinBonePositions(clump, pos);
     int off = 0;
     float* src = pos;
-    CAnimFrame_4e0* f = d->frames;
+    CAnimBlendFrameData* f = d->frames;
     for (int i = 0; i < n; i++) {
         int id = *(int*)(*(char**)(h + 0x10) + off);
         char* interp = *(char**)(h + 0x20);
@@ -1217,10 +1182,10 @@ static void InitSkinnedClumpAnim_4e0cb0(char* clump) {
 // (the original takes the clump in eax)
 // 0x4e05f0
 void InitClumpAnim_4e05f0(char* clump) {
-    CAnimFrame_4e0* c;
+    CAnimBlendFrameData* c;
     int n = 0;
     CreateClumpAnimData_4e0100(clump);
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
+    CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     void* root = *(void**)(clump + 4);
     RwFrameForAllChildren(root, CountFramesCB_4e0570, &n);
     d->SetNumFrames(n);
@@ -1370,7 +1335,7 @@ void LoadAnimFiles() {
         *p = n;
         g = (CAssocGroup*)(p + 1);
         for (int i = 0; i < n; i++)
-            ((CStatic_4d7f70*)&g[i])->CStatic_4d7f70::CStatic_4d7f70();
+            new (&g[i]) CAssocGroup;
     }
     gAnimAssocGroups = g;
     CreateAnimAssocGroups();
@@ -1380,7 +1345,7 @@ void LoadAnimFiles() {
 // 0x4ddb30
 CAnimHier* GetAnimationByHash(unsigned hash, CAnimBlock* b) {
     CAnimHier* a = &gAnimations[b->firstAnim];
-    for (int i = 0; i < b->refs; i++, a++)
+    for (int i = 0; i < b->numAnims; i++, a++)
         if (a->hash == hash)
             return a;
     return 0;
@@ -1405,39 +1370,35 @@ void* AnimPluginCopy_4e0140(void*, const void*, int, int) { return 0; }
 
 // ~CAnimBlendClumpData: out of its list, frames freed
 // 0x4d9450
-void CClumpAnimData_4e0::Destroy() {
-    int* d = (int*)this;
-    if (d[1])
-        *(int*)d[1] = d[0];
-    if (d[0])
-        *(int*)(d[0] + 4) = d[1];
-    d[0] = 0;
-    d[1] = 0;
+CAnimBlendClumpData::~CAnimBlendClumpData() {
+    if (link[1])
+        *(void**)link[1] = link[0];
+    if (link[0])
+        ((void**)link[0])[1] = link[1];
+    link[0] = 0;
+    link[1] = 0;
     if (frames)
         RwFreeAlign(frames);
 }
-struct CAnimAssocDel_4e0 {
-    virtual void DeletingDtor(unsigned flags);
-};
 // deletes every association playing on the clump (linked at +4 of each)
 // 0x4e0de0
 void RemoveAllAssociations(char* clump) {
     int* link = (int*)**(int**)(gPluginAnim + clump);
     while (link) {
         int* next = (int*)*link;
-        CAnimAssocDel_4e0* a = (CAnimAssocDel_4e0*)(link - 1);
+        CAnimBlendAssociation* a = (CAnimBlendAssociation*)(link - 1);
         if (a)
-            a->DeletingDtor(1);
+            delete a;
         link = next;
     }
 }
 // anim blend plugin destructor
 // 0x4e02d0
 void* AnimPluginDtor_4e02d0(char* clump, int, int) {
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
+    CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     if (d) {
         RemoveAllAssociations(clump);
-        d->Destroy();
+        d->~CAnimBlendClumpData();
         operator delete(d);
         *(void**)(gPluginAnim + clump) = 0;
     }
@@ -1609,60 +1570,22 @@ void CAnimHier::CalcTotalTimeCompressed() {
     }
 }
 // uncompressed-animation cache (0xbd6210): used / free link lists of hierarchies
-struct CAnimLink_4de {
-    void InsertAfter(CAnimLink_4de* link); // 0x4de200
-    CAnimHier* data;
-    CAnimLink_4de* prev;
-    CAnimLink_4de* next;
+extern CLinkList<CAnimHier*> gAnimCache; // 0xbd6210
+template <>
+struct LinkListFreesScalar<CAnimHier*> {
+    enum { value = 1 };
 };
-struct CAnimLinkList_4de {
-    void FreeLinks();                      // 0x4de240
-    void RecycleLink(CAnimLink_4de* link); // 0x4de2b0
-    CAnimLink_4de* Insert(CAnimHier** h);
-    CAnimLink_4de usedHead, usedTail, freeHead, freeTail;
-    void* links; // +0x30
-};
-extern CAnimLinkList_4de gAnimCache; // 0xbd6210
-static void Unlink_4de(CAnimLink_4de* l) {
-    l->next->prev = l->prev;
-    l->prev->next = l->next;
-}
-static void LinkAfter_4de(CAnimLink_4de* l, CAnimLink_4de* head) {
-    l->next = head->next;
-    head->next->prev = l;
-    l->prev = head;
-    head->next = l;
-}
-// 0x4de200
-void CAnimLink_4de::InsertAfter(CAnimLink_4de* link) {
-    link->next = next;
-    next->prev = link;
-    link->prev = this;
-    next = link;
-}
+// 0x4de200 target: ?InsertAfter@?$CLinkNode@PAVCAnimHier@@@@QAEXPAU1@@Z
+template void CLinkNode<CAnimHier*>::InsertAfter(CLinkNode<CAnimHier*>*);
 
-// 0x4de240
-void CAnimLinkList_4de::FreeLinks() {
-    operator delete(links);
-    links = 0;
-}
+// 0x4de240 target: ?Shutdown@?$CLinkList@PAVCAnimHier@@@@QAEXXZ
+template void CLinkList<CAnimHier*>::Shutdown();
 
-// 0x4de260
-CAnimLink_4de* CAnimLinkList_4de::Insert(CAnimHier** h) {
-    CAnimLink_4de* link = freeHead.next;
-    if (link != &freeTail) {
-        link->data = *h;
-        Unlink_4de(link);
-        LinkAfter_4de(link, &usedHead);
-        return link;
-    }
-    return 0;
-}
-// 0x4de2b0
-void CAnimLinkList_4de::RecycleLink(CAnimLink_4de* link) {
-    Unlink_4de(link);
-    LinkAfter_4de(link, &freeHead);
-}
+// 0x4de260 target: ?Insert@?$CLinkList@PAVCAnimHier@@@@QAEPAU?$CLinkNode@PAVCAnimHier@@@@ABQAVCAnimHier@@@Z
+template CLinkNode<CAnimHier*>* CLinkList<CAnimHier*>::Insert(CAnimHier* const&);
+
+// 0x4de2b0 target: ?Remove@?$CLinkList@PAVCAnimHier@@@@QAEXPAU?$CLinkNode@PAVCAnimHier@@@@@Z
+template void CLinkList<CAnimHier*>::Remove(CLinkNode<CAnimHier*>*);
 
 // makes the anim usable: compressed ones are uncompressed into the cache (the least recently used
 // one is compressed again when full); cached ones move to the front
@@ -1673,40 +1596,40 @@ void UncompressAnimation_4de380(CAnimHier* h) {
             h->CalcTotalTimeCompressed();
         return;
     }
-    CAnimLink_4de* link = ((CAnimLink_4de*)h->field_14);
+    CLinkNode<CAnimHier*>* link = ((CLinkNode<CAnimHier*>*)h->field_14);
     if (!h->compressed) {
         if (link) {
-            Unlink_4de(link);
-            LinkAfter_4de(link, &gAnimCache.usedHead);
+            link->Remove();
+            gAnimCache.usedHead.InsertAfter(link);
         }
         return;
     }
-    CAnimLink_4de* l = gAnimCache.freeHead.next;
+    CLinkNode<CAnimHier*>* l = gAnimCache.freeHead.next;
     if (l != &gAnimCache.freeTail) {
         l->data = h;
-        Unlink_4de(l);
-        LinkAfter_4de(l, &gAnimCache.usedHead);
+        l->Remove();
+        gAnimCache.usedHead.InsertAfter(l);
         h->field_14 = (void*)(l);
         h->Uncompress();
         return;
     }
-    CAnimLink_4de* lru = gAnimCache.usedTail.prev;
+    CLinkNode<CAnimHier*>* lru = gAnimCache.usedTail.prev;
     lru->data->RemoveUncompressedData();
-    Unlink_4de(lru);
-    LinkAfter_4de(lru, &gAnimCache.freeHead);
+    lru->Remove();
+    gAnimCache.freeHead.InsertAfter(lru);
     lru->data->field_14 = (void*)(intptr_t)(0);
-    h->field_14 = (void*)(gAnimCache.Insert(&h));
+    h->field_14 = (void*)(gAnimCache.Insert(h));
     h->Uncompress();
 }
 // the hierarchy out of the cache (its link back to the free list)
 __declspec(noinline) void RemoveFromUncompressedCache_4de4a0(CAnimHier* h); // 0x4de4a0
 // 0x4de4a0
 void RemoveFromUncompressedCache_4de4a0(CAnimHier* h) {
-    CAnimLink_4de* link = ((CAnimLink_4de*)h->field_14);
+    CLinkNode<CAnimHier*>* link = ((CLinkNode<CAnimHier*>*)h->field_14);
     if (!link)
         return;
-    Unlink_4de(link);
-    LinkAfter_4de(link, &gAnimCache.freeHead);
+    link->Remove();
+    gAnimCache.freeHead.InsertAfter(link);
     h->field_14 = (void*)(intptr_t)(0);
 }
 
@@ -1733,7 +1656,7 @@ void CAnimHier::Func_4d9db0() {
 void Func_4de060() {
     g_bc6128--;
     gNumAnimations = (&gAnimBlocks[g_bc6128])->firstAnim;
-    for (int i = 0; i < (&gAnimBlocks[g_bc6128])->refs; i++)
+    for (int i = 0; i < (&gAnimBlocks[g_bc6128])->numAnims; i++)
         gAnimations[(&gAnimBlocks[g_bc6128])->firstAnim + i].Func_4d9e50();
     *((char*)&gAnimBlocks[g_bc6128] + 0x10) = 0;
 }
@@ -1757,61 +1680,26 @@ char* GetAnimAssociation(int group, int id) { return (char*)gAnimAssocGroups[gro
 // Sequence (0xc): flags +4 (1 rotation, 2 translation), frame count +6, frames +8. Frames:
 // uncompressed quaternion +0 (4 floats), time +0x10, 0x14 bytes (0x20 with translation);
 // compressed 4 shorts (/4096), time short +8 (/60), 0xa bytes (0x10 with translation).
-struct CAnimSeq_4da {
-    unsigned hash;
-    unsigned char flags, pad5;
-    short numFrames;
-    char* frames;
-};
-struct CAnimHier_4da {
-    unsigned hash;
-    CAnimSeq_4da* seqs;
-    short numSeqs;
-    char field_a, compressed;
-    int blockId;
-    float totalLength;
-};
-struct CAnimBlendNode_4da {
-    float theta, invSin;
-    short frame, prevFrame;
-    float timeLeft;
-    CAnimSeq_4da* seq;
-    CAnimBlendAssociation* assoc;
-    __declspec(noinline) void Init();
-    void CalcDeltas();
-    __declspec(noinline) bool FindKeyFrame(float t);
-    void CalcDeltasCompressed();
-    bool SetupKeyFrameCompressed();
-    void GetCurrentTranslation(float* out, float weight);                // 0x4da100
-    void GetEndTranslation(float* out, float weight);                    // 0x4da260
-    bool NextKeyFrame();                                                 // 0x4daa50
-    bool Update(float* trans, CQuaternion* rot, float weight);           // 0x4dac80
-    void GetCurrentTranslationCompressed(float* out, float weight);      // 0x4da320
-    void GetEndTranslationCompressed(float* out, float weight);          // 0x4da500
-    bool NextKeyFrameCompressed();                                       // 0x4dab10
-    bool UpdateCompressed(float* trans, CQuaternion* rot, float weight); // 0x4dae90
-};
-extern void* const gVtbl_CAnimBlendAssociation[];       // 0x8a6280
 void* RwMallocAlign_4da(int size, int align, int hint); // 0x778710
 void AddAnimBlockRef_4da(int block);                    // 0x4de140
-static inline float* SeqFrameF(CAnimSeq_4da* s, int i) {
+static inline float* SeqFrameF(CAnimSeq* s, int i) {
     return (float*)(s->frames + i * ((s->flags & 2) ? 0x20 : 0x14));
 }
-static inline short* SeqFrameC(CAnimSeq_4da* s, int i) {
+static inline short* SeqFrameC(CAnimSeq* s, int i) {
     if ((s->flags >> 1) & 1)
         return (short*)(s->frames + i * 0x10);
     return (short*)(s->frames + i * 0xa);
 }
 
-// 0x4d9190
-void CAnimBlendAssociation::Init(CStaticAssoc_4da& s) {
+// 0x4d9190 target: ?Init@CAnimBlendAssociation@@QAEXAAVCAnimBlendStaticAssociation@@@Z
+void CAnimBlendAssociation::Init(CAnimBlendStaticAssociation& s) {
     hier = s.hier;
     numNodes = s.numNodes;
     flags = s.flags;
     animId = s.animId;
     groupId = s.groupId;
     int n = numNodes;
-    nodes = (CAnimBlendNode_4da*)RwMallocAlign_4da(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    nodes = (CAnimBlendNode*)RwMallocAlign_4da(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
     for (int i = 0; i < n; i++)
         nodes[i].Init();
     for (int i = 0; i < numNodes; i++) {
@@ -1821,28 +1709,26 @@ void CAnimBlendAssociation::Init(CStaticAssoc_4da& s) {
 }
 
 // CAnimBlendAssociation from a static association (behavioural)
-// 0x4d93c0
-CAnimBlendAssociation* CAnimBlendAssociation::Construct(CStaticAssoc_4da& s) {
+// 0x4d93c0 target: ??0CAnimBlendAssociation@@QAE@AAVCAnimBlendStaticAssociation@@@Z
+CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendStaticAssociation& s) {
     blendAmount = 1.0f;
     blendDelta = 0.0f;
     nodes = 0;
     currentTime = 0.0f;
     callback = 0;
     timeStep = 0.0f;
-    vtbl = (void*)gVtbl_CAnimBlendAssociation;
     speed = 1.0f;
     link[0] = link[1] = 0;
     Init(s);
     if (!(flags & 0x4000)) {
-        AddAnimBlockRef_4da(hier->blockId);
+        AddAnimBlockRef_4da(hier->block);
         flags |= 0x4000;
     }
-    return this;
 }
 
 // (the original ORs an unset register into the -1 of the frame)
 // 0x4da020
-void CAnimBlendNode_4da::Init() {
+void CAnimBlendNode::Init() {
     assoc = 0;
     timeLeft = 0.0f;
     seq = 0;
@@ -1862,7 +1748,7 @@ void CalcSlerp_4da620(const float* q0, const float* q1, float* theta, float* inv
 }
 
 // 0x4da6e0
-void CAnimBlendNode_4da::CalcDeltas() {
+void CAnimBlendNode::CalcDeltas() {
     if (!(seq->flags & 1))
         return;
     float* a = SeqFrameF(seq, prevFrame);
@@ -1873,7 +1759,7 @@ void CAnimBlendNode_4da::CalcDeltas() {
 
 // the key frame for time t from the start (false at the end of an unlooped anim)
 // 0x4da780
-bool CAnimBlendNode_4da::FindKeyFrame(float t) {
+bool CAnimBlendNode::FindKeyFrame(float t) {
     if (seq->numFrames < 1)
         return false;
     frame = prevFrame = 0;
@@ -1906,7 +1792,7 @@ bool CAnimBlendNode_4da::FindKeyFrame(float t) {
 
 // compressed frames: slerp setup, the second quaternion flipped into the same hemisphere
 // 0x4da880
-void CAnimBlendNode_4da::CalcDeltasCompressed() {
+void CAnimBlendNode::CalcDeltasCompressed() {
     if (!(seq->flags & 1))
         return;
     short* a = SeqFrameC(seq, prevFrame);
@@ -1928,7 +1814,7 @@ void CAnimBlendNode_4da::CalcDeltasCompressed() {
 
 // compressed: start at frame 1 (frame 0 for a single frame)
 // 0x4dac00
-bool CAnimBlendNode_4da::SetupKeyFrameCompressed() {
+bool CAnimBlendNode::SetupKeyFrameCompressed() {
     if (seq->numFrames < 1)
         return false;
     frame = 1;
@@ -1958,7 +1844,7 @@ struct CAnimGlobals_4db {
 };
 extern CAnimGlobals_4db* gAnimGlobals_bc6118; // 0xbc6118
 
-static float BlendOf_4db(CAnimBlendNode_4da* n, float weight) {
+static float BlendOf_4db(CAnimBlendNode* n, float weight) {
     float b = n->assoc->blendAmount;
     if (!(n->assoc->flags & 0x10))
         b *= weight;
@@ -1967,7 +1853,7 @@ static float BlendOf_4db(CAnimBlendNode_4da* n, float weight) {
 
 // the node's translation at the current time, times its blend (the weight scales non-partial ones)
 // 0x4da100
-void CAnimBlendNode_4da::GetCurrentTranslation(float* out, float weight) {
+void CAnimBlendNode::GetCurrentTranslation(float* out, float weight) {
     out[0] = 0.0f;
     out[1] = 0.0f;
     out[2] = 0.0f;
@@ -2008,7 +1894,7 @@ void CAnimBlendNode_4da::GetCurrentTranslation(float* out, float weight) {
 
 // the last key frame's translation, times the blend
 // 0x4da260
-void CAnimBlendNode_4da::GetEndTranslation(float* out, float weight) {
+void CAnimBlendNode::GetEndTranslation(float* out, float weight) {
     out[0] = out[1] = out[2] = 0.0f;
     float b = assoc->blendAmount;
     unsigned char af = *((unsigned char*)assoc + 0x2e);
@@ -2027,7 +1913,7 @@ void CAnimBlendNode_4da::GetEndTranslation(float* out, float weight) {
 
 // steps to the next key frame(s) once the time left runs out (true when the anim looped)
 // 0x4daa50
-bool CAnimBlendNode_4da::NextKeyFrame() {
+bool CAnimBlendNode::NextKeyFrame() {
     int n = seq->numFrames;
     if (n <= 1)
         return false;
@@ -2056,7 +1942,7 @@ bool CAnimBlendNode_4da::NextKeyFrame() {
 // advances the node by the association's time step (while playing) and returns the blended
 // translation and rotation; true when the anim looped
 // 0x4dac80
-bool CAnimBlendNode_4da::Update(float* trans, CQuaternion* rot, float weight) {
+bool CAnimBlendNode::Update(float* trans, CQuaternion* rot, float weight) {
     trans[0] = trans[1] = trans[2] = 0.0f;
     rot->x = rot->y = rot->z = rot->w = 0.0f;
     bool looped = false;
@@ -2108,11 +1994,11 @@ void CQuaternion::Normalise() {
     w *= inv;
 }
 
-__forceinline static float PartialBlend_4db(CAnimBlendNode_4da** nodes, bool skipFlag400) {
+__forceinline static float PartialBlend_4db(CAnimBlendNode** nodes, bool skipFlag400) {
     float sum = 0.0f;
     if (nodes[0])
-        for (CAnimBlendNode_4da** p = nodes + 1; *p; p++) {
-            CAnimBlendNode_4da* n = *p;
+        for (CAnimBlendNode** p = nodes + 1; *p; p++) {
+            CAnimBlendNode* n = *p;
             if (n->seq && (n->assoc->flags & 0x10) && !(skipFlag400 && (n->assoc->flags & 0x400)))
                 sum += n->assoc->blendAmount;
         }
@@ -2138,7 +2024,7 @@ static void AddQuat_4db(CQuaternion* acc, const CQuaternion* q) {
 // keeps the rest, z adjusted between -0.8 and -0.4.
 // The original takes the node list in eax (static here: both callers are in this file).
 // 0x4dbd20
-static void FrameUpdateRoot_4dbd20(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+static void FrameUpdateRoot_4dbd20(CAnimBlendNode** nodes, CAnimBlendFrameData* frame) {
     CInterpFrame_4db* out = (CInterpFrame_4db*)frame->frame;
     float partial = PartialBlend_4db(nodes, true);
     float startX = 0.0f, startY = 0.0f; // moving associations at the current time
@@ -2147,9 +2033,9 @@ static void FrameUpdateRoot_4dbd20(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* f
     float tr[3] = {0.0f, 0.0f, 0.0f};
     CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
     bool looped = false;
-    CAnimBlendNode_4da** p = nodes + 1;
+    CAnimBlendNode** p = nodes + 1;
     do {
-        CAnimBlendNode_4da* n = *p;
+        CAnimBlendNode* n = *p;
         if (n->seq && (n->seq->flags & 2) && !(n->assoc->flags & 0x2000) && (n->assoc->flags & 0x40)) {
             float t[3];
             n->GetCurrentTranslation(t, 1.0f - partial);
@@ -2160,7 +2046,7 @@ static void FrameUpdateRoot_4dbd20(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* f
     } while (*++p);
     p = nodes + 1;
     do {
-        CAnimBlendNode_4da* n = *p;
+        CAnimBlendNode* n = *p;
         if (n->seq) {
             float t[3];
             CQuaternion q;
@@ -2221,7 +2107,7 @@ static const double kCompTrans_4da = 0.0009765625;       // 0x8a6288
 static const double kCompRot_4da = 0.000244140625;       // 0x8a1db8
 // 0x4da100 for compressed sequences
 // 0x4da320
-void CAnimBlendNode_4da::GetCurrentTranslationCompressed(float* out, float weight) {
+void CAnimBlendNode::GetCurrentTranslationCompressed(float* out, float weight) {
     out[0] = out[1] = out[2] = 0.0f;
     float b = BlendOf_4db(this, weight);
     if (!(b > 0.0f))
@@ -2247,7 +2133,7 @@ void CAnimBlendNode_4da::GetCurrentTranslationCompressed(float* out, float weigh
 
 // 0x4da260 for compressed sequences
 // 0x4da500
-void CAnimBlendNode_4da::GetEndTranslationCompressed(float* out, float weight) {
+void CAnimBlendNode::GetEndTranslationCompressed(float* out, float weight) {
     struct {
         float x, y, z;
     } zero = {0.0f, 0.0f, 0.0f};
@@ -2272,8 +2158,8 @@ void CAnimBlendNode_4da::GetEndTranslationCompressed(float* out, float weight) {
 
 // 0x4daa50 for compressed sequences
 // 0x4dab10
-bool CAnimBlendNode_4da::NextKeyFrameCompressed() {
-    CAnimSeq_4da* s = seq;
+bool CAnimBlendNode::NextKeyFrameCompressed() {
+    CAnimSeq* s = seq;
     short n = s->numFrames;
     if (n < 2)
         return false;
@@ -2303,7 +2189,7 @@ bool CAnimBlendNode_4da::NextKeyFrameCompressed() {
 
 // 0x4dac80 for compressed sequences
 // 0x4dae90
-bool CAnimBlendNode_4da::UpdateCompressed(float* trans, CQuaternion* rot, float weight) {
+bool CAnimBlendNode::UpdateCompressed(float* trans, CQuaternion* rot, float weight) {
     trans[0] = trans[1] = trans[2] = 0.0f;
     rot->x = rot->y = rot->z = rot->w = 0.0f;
     bool looped = false;
@@ -2347,7 +2233,7 @@ bool CAnimBlendNode_4da::UpdateCompressed(float* trans, CQuaternion* rot, float 
 // an anim looped), the frame keeps the rest plus its own position. The original takes the node
 // list in eax (static here: its callers are in this file).
 // 0x4dc310
-static void FrameUpdateRootCompressed_4dc310(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+static void FrameUpdateRootCompressed_4dc310(CAnimBlendNode** nodes, CAnimBlendFrameData* frame) {
     // the original zeroes every local up front, then sums the partial blend inline (PartialBlend_4db(nodes, false))
     float partial = 0.0f;
     float start[3] = {0.0f, 0.0f, 0.0f}, cur[3] = {0.0f, 0.0f, 0.0f};
@@ -2356,8 +2242,8 @@ static void FrameUpdateRootCompressed_4dc310(CAnimBlendNode_4da** nodes, CAnimFr
     float tr[3] = {0.0f, 0.0f, 0.0f};
     CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
     if (nodes[0])
-        for (CAnimBlendNode_4da** s = nodes + 1; *s; s++) {
-            CAnimBlendNode_4da* n = *s;
+        for (CAnimBlendNode** s = nodes + 1; *s; s++) {
+            CAnimBlendNode* n = *s;
             if (n->seq && (n->assoc->flags & 0x10))
                 partial += n->assoc->blendAmount;
         }
@@ -2365,9 +2251,9 @@ static void FrameUpdateRootCompressed_4dc310(CAnimBlendNode_4da** nodes, CAnimFr
     float t[3];
     CQuaternion q;
     float w;
-    CAnimBlendNode_4da** p = nodes + 1;
+    CAnimBlendNode** p = nodes + 1;
     do {
-        CAnimBlendNode_4da* n = *p;
+        CAnimBlendNode* n = *p;
         if (n->seq && (n->seq->flags & 2) && (n->assoc->flags & 0x40)) {
             n->GetCurrentTranslationCompressed(t, 1.0f - partial);
             start[0] += t[0];
@@ -2377,7 +2263,7 @@ static void FrameUpdateRootCompressed_4dc310(CAnimBlendNode_4da** nodes, CAnimFr
     } while (*++p);
     p = nodes + 1;
     do {
-        CAnimBlendNode_4da* n = *p;
+        CAnimBlendNode* n = *p;
         if (n->seq) {
             w = 1.0f - partial;
             bool l = n->UpdateCompressed(t, &q, w);
@@ -2427,7 +2313,7 @@ static void FrameUpdateRootCompressed_4dc310(CAnimBlendNode_4da** nodes, CAnimFr
 
 // 0x4dce50 for compressed sequences: root frames (flag 8 while 0xbc6118 +0xc is set) go to 0x4dc310
 // 0x4dd0a0
-void FrameUpdateCompressedCB_4dd0a0(CAnimFrame_4e0* frame, CAnimBlendNode_4da** nodes) {
+void FrameUpdateCompressedCB_4dd0a0(CAnimBlendFrameData* frame, CAnimBlendNode** nodes) {
     if ((frame->flags & 8) && gAnimGlobals_bc6118->rootDelta) {
         FrameUpdateRootCompressed_4dc310(nodes, frame);
         return;
@@ -2437,9 +2323,9 @@ void FrameUpdateCompressedCB_4dd0a0(CAnimFrame_4e0* frame, CAnimBlendNode_4da** 
     float tr[3] = {0.0f, 0.0f, 0.0f};
     float transBlend = 0.0f;
     CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
-    CAnimBlendNode_4da** p = nodes + 1;
+    CAnimBlendNode** p = nodes + 1;
     do {
-        CAnimBlendNode_4da* n = *p;
+        CAnimBlendNode* n = *p;
         if (n->seq) {
             float t[3];
             CQuaternion q;
@@ -2469,13 +2355,13 @@ void FrameUpdateCompressedCB_4dd0a0(CAnimFrame_4e0* frame, CAnimBlendNode_4da** 
     out->pos[2] = r * frame->pos[2] + out->pos[2];
 }
 
-static void FrameUpdateRoot3_4dc060(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame);
+static void FrameUpdateRoot3_4dc060(CAnimBlendNode** nodes, CAnimBlendFrameData* frame);
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // the frame update callback (skinned clumps): frames with root motion (flag 8, while 0xbc6118 +0xc
 // is set) go to 0x4dbd20 / 0x4dc060 (flag 0x10); others get the blended rotation and the
 // translation blended with the frame's own position by the moving associations' total blend
 // 0x4dce50
-void FrameUpdateCB_4dce50(CAnimFrame_4e0* frame, CAnimBlendNode_4da** nodes) {
+void FrameUpdateCB_4dce50(CAnimBlendFrameData* frame, CAnimBlendNode** nodes) {
     if ((frame->flags & 8) && gAnimGlobals_bc6118->rootDelta) {
         if (frame->flags & 0x10)
             FrameUpdateRoot3_4dc060(nodes, frame);
@@ -2488,9 +2374,9 @@ void FrameUpdateCB_4dce50(CAnimFrame_4e0* frame, CAnimBlendNode_4da** nodes) {
     float tr[3] = {0.0f, 0.0f, 0.0f};
     float transBlend = 0.0f;
     CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
-    CAnimBlendNode_4da** p = nodes + 1;
+    CAnimBlendNode** p = nodes + 1;
     do {
-        CAnimBlendNode_4da* n = *p;
+        CAnimBlendNode* n = *p;
         if (n->seq) {
             float t[3];
             CQuaternion q;
@@ -2522,14 +2408,11 @@ void FrameUpdateCB_4dce50(CAnimFrame_4e0* frame, CAnimBlendNode_4da** nodes) {
 
 // the root-motion-only callback: 0x4dbd20 for frames with flag 8 while 0xbc6118 +0xc is set
 // 0x4dd070
-void FrameUpdateRootCB_4dd070(CAnimFrame_4e0* frame, CAnimBlendNode_4da** nodes) {
+void FrameUpdateRootCB_4dd070(CAnimBlendFrameData* frame, CAnimBlendNode** nodes) {
     if ((frame->flags & 8) && gAnimGlobals_bc6118->rootDelta)
         FrameUpdateRoot_4dbd20(nodes, frame);
 }
 
-struct CVirtDel_4db {
-    virtual void DeletingDtor(int flags);
-};
 void AssocDeleteCB_4db9e0(CAnimBlendAssociation* a, void* data); // 0x4db9e0
 // advances the current time by the time step (+0x28) while playing (flag 1): at the end a looped
 // anim (flag 2) wraps, others stop there, start blending out with flag 8 (delta -4) and fire a
@@ -2538,20 +2421,20 @@ void AssocDeleteCB_4db9e0(CAnimBlendAssociation* a, void* data); // 0x4db9e0
 bool CAnimBlendAssociation::UpdateTime(float, float) {
     if (!((unsigned char)flags & 1))
         return true;
-    if (currentTime >= hier->totalLength) {
+    if (currentTime >= hier->totalTime) {
         flags &= 0xfffe;
         return true;
     }
     float t = timeStep + currentTime;
     currentTime = t;
-    if (currentTime >= hier->totalLength) {
+    if (currentTime >= hier->totalTime) {
         unsigned short f = flags;
         unsigned char b1 = f >> 1;
         if (b1 & 1) {
-            currentTime -= hier->totalLength;
+            currentTime -= hier->totalTime;
             return true;
         }
-        currentTime = hier->totalLength;
+        currentTime = hier->totalTime;
         unsigned char b3 = f >> 3;
         if (b3 & 1) {
             blendDelta = -4.0f;
@@ -2585,7 +2468,7 @@ bool CAnimBlendAssociation::UpdateBlend(float ts) {
                 else
                     SetFinishCallback(AssocDeleteCB_4db9e0, 0);
             }
-            ((CVirtDel_4db*)this)->DeletingDtor(1);
+            delete this;
             return false;
         }
     }
@@ -2600,13 +2483,13 @@ bool CAnimBlendAssociation::UpdateBlend(float ts) {
 // every node of the associations, for frames without root motion, back to the key frame of its
 // association's current time (the original takes the node list in eax)
 // 0x4dbbe0
-static void ResetKeyFrames_4dbbe0(CAnimBlendNode_4da** list, CAnimFrame_4e0* frames, int numFrames) {
-    for (CAnimBlendNode_4da** p = list + 1; *p; p++) {
+static void ResetKeyFrames_4dbbe0(CAnimBlendNode** list, CAnimBlendFrameData* frames, int numFrames) {
+    for (CAnimBlendNode** p = list + 1; *p; p++) {
         CAnimBlendAssociation* a = (*p)->assoc;
         for (int i = 0; i < numFrames; i++) {
             if ((frames[i].flags & 8) && gAnimGlobals_bc6118->rootDelta)
                 continue;
-            CAnimBlendNode_4da* n = *p + i;
+            CAnimBlendNode* n = *p + i;
             if (n->seq)
                 n->FindKeyFrame(a->currentTime);
         }
@@ -2617,9 +2500,9 @@ __declspec(noinline) void UncompressAnimation_4de380(struct CAnimHier* h); // 0x
 void* GetFirstAtomic_4dd(void* clump);                                         // 0x761690
 void* RpSkinGeometryGetSkin_4dd(void* geo);                                    // 0x7fbd60
 void RwFrameUpdateObjects(void* frame);                                        // 0x825120
-void FrameUpdateCB_4dd0a0(CAnimFrame_4e0* f, void* nodes);                     // 0x4dd0a0 (frames flag 0x40, skinned)
-void FrameUpdateCB_4dd470(CAnimFrame_4e0* f, void* nodes);                     // 0x4dd470 (frames flag 0x40)
-void FrameUpdateCB_4dd2a0(CAnimFrame_4e0* f, void* nodes);                     // 0x4dd2a0 (not skinned, below)
+void FrameUpdateCB_4dd0a0(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd0a0 (frames flag 0x40, skinned)
+void FrameUpdateCB_4dd470(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd470 (frames flag 0x40)
+void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd2a0 (not skinned, below)
 static bool IsSkinned_4dd(void* clump) {
     void* a = GetFirstAtomic_4dd(clump);
     return a && RpSkinGeometryGetSkin_4dd(*(void**)((char*)a + 0x18)) != 0;
@@ -2630,16 +2513,16 @@ static bool IsSkinned_4dd(void* clump) {
 // times advanced
 // 0x4dd630
 void UpdateClumpAnim(void* clump, float ts, bool onScreen) {
-    CClumpAnimData_4e0* data = *(CClumpAnimData_4e0**)(gPluginAnim + (char*)clump);
+    CAnimBlendClumpData* data = *(CAnimBlendClumpData**)(gPluginAnim + (char*)clump);
     gAnimGlobals_bc6118 = (CAnimGlobals_4db*)data;
     void** link = *(void***)data;
     if (!link)
         return;
     int n = 0;
     float totalLength = 0.0f, totalBlend = 0.0f;
-    CAnimBlendNode_4da* list[16]; // 0x40 bytes as in the original: nodes[n] = 0 below can reach list[12]
+    CAnimBlendNode* list[16]; // 0x40 bytes as in the original: nodes[n] = 0 below can reach list[12]
     list[0] = 0;
-    CAnimBlendNode_4da** nodes = list + 1;
+    CAnimBlendNode** nodes = list + 1;
     do {
         CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)link - 4);
         void** next = (void**)*link;
@@ -2648,10 +2531,10 @@ void UpdateClumpAnim(void* clump, float ts, bool onScreen) {
             if (n < 11)
                 nodes[n++] = &a->nodes[0];
             if (a->flags & 0x20) {
-                totalLength += a->hier->totalLength / a->speed * a->blendAmount;
+                totalLength += a->hier->totalTime / a->speed * a->blendAmount;
                 totalBlend += a->blendAmount;
             } else
-                list[0] = (CAnimBlendNode_4da*)1;
+                list[0] = (CAnimBlendNode*)1;
         }
         link = next;
     } while (link);
@@ -2661,13 +2544,13 @@ void UpdateClumpAnim(void* clump, float ts, bool onScreen) {
             continue;
         float s;
         if (totalLength == 0.0f)
-            s = (a->flags & 0x20) ? a->hier->totalLength : a->speed;
+            s = (a->flags & 0x20) ? a->hier->totalTime : a->speed;
         else
-            s = (a->flags & 0x20) ? totalBlend / totalLength * a->hier->totalLength : a->speed;
+            s = (a->flags & 0x20) ? totalBlend / totalLength * a->hier->totalTime : a->speed;
         a->timeStep = s * ts;
     }
     nodes[n] = 0;
-    CAnimFrame_4e0* f0 = data->frames;
+    CAnimBlendFrameData* f0 = data->frames;
     f0->flags |= 0x80;
     bool resetKeys = (f0->flags >> 5) & 1;
     if (f0->flags & 0x40) {
@@ -2679,12 +2562,12 @@ void UpdateClumpAnim(void* clump, float ts, bool onScreen) {
         if (resetKeys)
             ResetKeyFrames_4dbbe0(list, f0, data->numFrames);
         if (IsSkinned_4dd(clump))
-            data->ForAllFrames((void (*)(CAnimFrame_4e0*, void*))FrameUpdateCB_4dce50, list);
+            data->ForAllFrames((void (*)(CAnimBlendFrameData*, void*))FrameUpdateCB_4dce50, list);
         else
             data->ForAllFrames(FrameUpdateCB_4dd2a0, list);
         data->frames->flags &= 0xdf;
     } else {
-        data->ForAllFrames((void (*)(CAnimFrame_4e0*, void*))FrameUpdateRootCB_4dd070, list);
+        data->ForAllFrames((void (*)(CAnimBlendFrameData*, void*))FrameUpdateRootCB_4dd070, list);
         data->frames->flags |= 0x20;
     }
     for (link = *(void***)data; link; link = (void**)*link) {
@@ -2703,15 +2586,15 @@ struct CRootSums_4dc {
     bool looped;
 };
 // xyOnly: only x / y move the root (x only with assoc flag 0x80, none with 0x2000); else all axes
-static void RootSums_4dc(CAnimBlendNode_4da** nodes, CRootSums_4dc* s, bool xyOnly, bool skip400, bool compressed = false) {
+static void RootSums_4dc(CAnimBlendNode** nodes, CRootSums_4dc* s, bool xyOnly, bool skip400, bool compressed = false) {
     float partial = PartialBlend_4db(nodes, skip400);
     for (int i = 0; i < 3; i++)
         s->start[i] = s->cur[i] = s->end[i] = s->tr[i] = 0.0f;
     s->acc.x = s->acc.y = s->acc.z = s->acc.w = 0.0f;
     s->looped = false;
-    CAnimBlendNode_4da** p = nodes + 1;
+    CAnimBlendNode** p = nodes + 1;
     do {
-        CAnimBlendNode_4da* n = *p;
+        CAnimBlendNode* n = *p;
         if (n->seq && (n->seq->flags & 2) && !(xyOnly && (n->assoc->flags & 0x2000)) && (n->assoc->flags & 0x40)) {
             float t[3];
             if (compressed)
@@ -2729,7 +2612,7 @@ static void RootSums_4dc(CAnimBlendNode_4da** nodes, CRootSums_4dc* s, bool xyOn
     } while (*++p);
     p = nodes + 1;
     do {
-        CAnimBlendNode_4da* n = *p;
+        CAnimBlendNode* n = *p;
         if (n->seq) {
             float t[3];
             CQuaternion q;
@@ -2791,7 +2674,7 @@ static void SetMatrixRotation_4dc(float* m, CQuaternion* q) {
 // 0x4dbd20 with all three axes moving the root (frames flag 0x10; partial ones flagged 0x400 not
 // counted)
 // 0x4dc060
-static void FrameUpdateRoot3_4dc060(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+static void FrameUpdateRoot3_4dc060(CAnimBlendNode** nodes, CAnimBlendFrameData* frame) {
     CInterpFrame_4db* out = (CInterpFrame_4db*)frame->frame;
     CRootSums_4dc s;
     RootSums_4dc(nodes, &s, false, true);
@@ -2809,7 +2692,7 @@ static void FrameUpdateRoot3_4dc060(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* 
 // the non-skinned root update (x / y): into the frame's matrix, translation without the frame's
 // own position
 // 0x4dc5c0
-static void FrameUpdateRootMatrix_4dc5c0(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+static void FrameUpdateRootMatrix_4dc5c0(CAnimBlendNode** nodes, CAnimBlendFrameData* frame) {
     float* m = (float*)((char*)frame->frame + 0x10);
     CRootSums_4dc s;
     RootSums_4dc(nodes, &s, true, false);
@@ -2826,7 +2709,7 @@ static void FrameUpdateRootMatrix_4dc5c0(CAnimBlendNode_4da** nodes, CAnimFrame_
 
 // the non-skinned root update with all three axes (frames flag 0x10)
 // 0x4dc890
-static void FrameUpdateRootMatrix3_4dc890(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+static void FrameUpdateRootMatrix3_4dc890(CAnimBlendNode** nodes, CAnimBlendFrameData* frame) {
     float* m = (float*)((char*)frame->frame + 0x10);
     CRootSums_4dc s;
     RootSums_4dc(nodes, &s, false, false);
@@ -2844,8 +2727,8 @@ static void FrameUpdateRootMatrix3_4dc890(CAnimBlendNode_4da** nodes, CAnimFrame
 // (+0x10 of the RwFrame), the translation plus the frame's own position by the rest of the moving
 // associations' blend; root-motion frames (flag 8) stop at their variants 0x4dc5c0 / 0x4dc890
 // 0x4dd2a0
-void FrameUpdateCB_4dd2a0(CAnimFrame_4e0* frame, void* list) {
-    CAnimBlendNode_4da** nodes = (CAnimBlendNode_4da**)list;
+void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* frame, void* list) {
+    CAnimBlendNode** nodes = (CAnimBlendNode**)list;
     if ((frame->flags & 8) && gAnimGlobals_bc6118->rootDelta) {
         if (frame->flags & 0x10)
             FrameUpdateRootMatrix3_4dc890(nodes, frame);
@@ -2856,14 +2739,14 @@ void FrameUpdateCB_4dd2a0(CAnimFrame_4e0* frame, void* list) {
     float* m = (float*)((char*)frame->frame + 0x10);
     float partial = 0.0f;
     if (nodes[0])
-        for (CAnimBlendNode_4da** p = nodes + 1; *p; p++)
+        for (CAnimBlendNode** p = nodes + 1; *p; p++)
             if ((*p)->seq && ((*p)->assoc->flags & 0x10))
                 partial += (*p)->assoc->blendAmount;
     float tr[3] = {0.0f, 0.0f, 0.0f};
     float transBlend = 0.0f;
     CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
-    for (CAnimBlendNode_4da** p = nodes + 1; *p; p++) {
-        CAnimBlendNode_4da* n = *p;
+    for (CAnimBlendNode** p = nodes + 1; *p; p++) {
+        CAnimBlendNode* n = *p;
         if (n->seq) {
             float t[3];
             CQuaternion q;
@@ -2903,7 +2786,7 @@ void FrameUpdateCB_4dd2a0(CAnimFrame_4e0* frame, void* list) {
 
 // the non-skinned root update on all three axes for compressed sequences (as 0x4dc890)
 // 0x4dcb70
-static void FrameUpdateRootMatrixCompressed_4dcb70(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+static void FrameUpdateRootMatrixCompressed_4dcb70(CAnimBlendNode** nodes, CAnimBlendFrameData* frame) {
     float* m = (float*)((char*)frame->frame + 0x10);
     CRootSums_4dc s;
     RootSums_4dc(nodes, &s, false, false, true);
@@ -2919,8 +2802,8 @@ static void FrameUpdateRootMatrixCompressed_4dcb70(CAnimBlendNode_4da** nodes, C
 
 // 0x4dd2a0 for compressed sequences (root-motion frames: 0x4dcb70)
 // 0x4dd470
-void FrameUpdateCompressedCB_4dd470(CAnimFrame_4e0* frame, void* list) {
-    CAnimBlendNode_4da** nodes = (CAnimBlendNode_4da**)list;
+void FrameUpdateCompressedCB_4dd470(CAnimBlendFrameData* frame, void* list) {
+    CAnimBlendNode** nodes = (CAnimBlendNode**)list;
     if ((frame->flags & 8) && gAnimGlobals_bc6118->rootDelta) {
         FrameUpdateRootMatrixCompressed_4dcb70(nodes, frame);
         return;
@@ -2930,8 +2813,8 @@ void FrameUpdateCompressedCB_4dd470(CAnimFrame_4e0* frame, void* list) {
     float tr[3] = {0.0f, 0.0f, 0.0f};
     float transBlend = 0.0f;
     CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
-    for (CAnimBlendNode_4da** p = nodes + 1; *p; p++) {
-        CAnimBlendNode_4da* n = *p;
+    for (CAnimBlendNode** p = nodes + 1; *p; p++) {
+        CAnimBlendNode* n = *p;
         if (n->seq) {
             float t[3];
             CQuaternion q;
@@ -2966,25 +2849,12 @@ CAnimBlendAssociation* CopyGroupAnimation(int group, int id) {
 }
 
 extern int gPluginAnim; // 0xbd6f4c
-struct CAnimBlendAssocCtor_4de {
-    CAnimBlendAssociation* ConstructOnClump(void* clump, CAnimHier* h); // 0x4d92f0
-    void ReferenceAnimBlock();                                              // 0x4d8c40
-};
 
 // 0x4de540
 CAnimBlendAssociation* ApplyHandSignalAnim_63a(char* clump, CAnimHier* h, unsigned short flags) {
-    void* memory = operator new(sizeof(CAnimBlendAssociation));
-    CAnimBlendAssociation* a = 0;
-    if (memory) {
-        try {
-            a = ((CAnimBlendAssocCtor_4de*)memory)->ConstructOnClump(clump, h);
-        } catch (...) {
-            operator delete(memory);
-            throw;
-        }
-    }
+    CAnimBlendAssociation* a = new CAnimBlendAssociation(clump, h);
     a->flags = flags;
-    ((CAnimBlendAssocCtor_4de*)a)->ReferenceAnimBlock();
+    a->ReferenceAnimBlock();
     UncompressAnimation_4de380(h);
     void** list = *(void***)(gPluginAnim + clump);
     CAnimBlendAssociation* sync = 0;
@@ -3026,7 +2896,7 @@ CAnimBlendAssociation* BlendAnimation_4de620(char* clump, CAnimHier* hier, int f
             if (!(a->blendAmount > 0.0f)) {
                 a->blendDelta = -1.0f;
             } else if (-(double)delta * a->blendAmount < a->blendDelta || !partial ||
-                       (a->hier->blockId == hier->block && a->hier->blockId)) {
+                       (a->hier->block == hier->block && a->hier->block)) {
                 float nextDelta = -delta * a->blendAmount;
                 a->blendDelta = nextDelta > (double)-0.05f ? -0.05f : nextDelta;
             }
@@ -3036,20 +2906,12 @@ CAnimBlendAssociation* BlendAnimation_4de620(char* clump, CAnimHier* hier, int f
     }
     if (existing) {
         existing->blendDelta = (1.0f - existing->blendAmount) * delta;
-        if (existing->hier->totalLength == existing->currentTime)
+        if (existing->hier->totalTime == existing->currentTime)
             existing->Start(0.0f);
     } else {
-        void* memory = operator new(sizeof(CAnimBlendAssociation));
-        if (memory) {
-            try {
-                existing = ((CAnimBlendAssocCtor_4de*)memory)->ConstructOnClump(clump, hier);
-            } catch (...) {
-                operator delete(memory);
-                throw;
-            }
-        }
+        existing = new CAnimBlendAssociation(clump, hier);
         existing->flags = (unsigned short)flags;
-        ((CAnimBlendAssocCtor_4de*)existing)->ReferenceAnimBlock();
+        existing->ReferenceAnimBlock();
         UncompressAnimation_4de380(hier);
         void** link = existing->link;
         if (*list)
@@ -3163,7 +3025,7 @@ void DeleteClumpAssociationsByFlags(char* clump, int flags) {
         char* next = *(char**)link;
         CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)(link - 4);
         if ((!flags || (flags & assoc->flags)) && assoc)
-            (*(void(__thiscall**)(void*, int))assoc->vtbl)(assoc, 1);
+            delete assoc;
         link = next;
     }
 }
@@ -3173,7 +3035,7 @@ void* GetAnimAssociation_4e0780(void* clump, const char* name) {
     char** head = *(char***)((char*)clump + gPluginAnim);
     unsigned key = HashKeyUpper(name);
     for (char* link = *head; link; link = *(char**)link)
-        if ((*(CAnimHier_4da**)(link + 0x10))->hash == key)
+        if ((*(CAnimHier**)(link + 0x10))->hash == key)
             return link - 4;
     return 0;
 }
@@ -3208,14 +3070,14 @@ int CountClumpAssociations(char* clump) {
 }
 
 // 0x4e07f0
-CAnimBlendAssociation* GetAssoc(char* clump, int, CAnimHier_4da* hier) {
+CAnimBlendAssociation* GetAssoc(char* clump, int, CAnimHier* hier) {
     for (void** link = (void**)**(void***)(gPluginAnim + clump); link; link = (void**)*link)
         if (link[4] == hier)
             return (CAnimBlendAssociation*)((char*)link - 4);
     return 0;
 }
 
-__declspec(noinline) void UncompressAnimation_4dd(CAnimHier_4da* h); // 0x4de380
+__declspec(noinline) void UncompressAnimation_4dd(CAnimHier* h); // 0x4de380
 // like 0x4ddc10, synced to the given association (if movement)
 __declspec(noinline) CAnimBlendAssociation* AddAnimationAndSync_4ddca0(char* clump, CAnimBlendAssociation* sync, int group, int id); // 0x4ddca0
 // 0x4ddca0
@@ -3242,7 +3104,7 @@ CAnimBlendAssociation* AddAnimationAndSync_4ddca0(char* clump, CAnimBlendAssocia
 // behavioural
 // 0x4de870
 CAnimBlendAssociation* BlendAnimation(char* clump, int group, int id, float delta) {
-    CStaticAssoc_4da* s = (CStaticAssoc_4da*)gAnimAssocGroups[group].GetAnimation(id);
+    CAnimBlendStaticAssociation* s = gAnimAssocGroups[group].GetAnimation(id);
     bool isMove = (s->flags >> 5) & 1, isPartial = (s->flags >> 4) & 1, isKeep = (s->flags >> 15) & 1;
     CAnimBlendAssociation *found = 0, *moveSync = 0;
     bool fading = false;
@@ -3270,7 +3132,7 @@ CAnimBlendAssociation* BlendAnimation(char* clump, int group, int id, float delt
     }
     if (found) {
         found->blendDelta = (1.0f - found->blendAmount) * delta;
-        if (found->currentTime == found->hier->totalLength)
+        if (found->currentTime == found->hier->totalTime)
             found->Start(0.0f);
         UncompressAnimation_4dd(found->hier);
         return found;
@@ -3297,18 +3159,8 @@ extern float g_91c200;            // 0x91c200
 float g_bd6f48 = g_91c200 * 10.0; // 0xbd6f48
 
 // static initializer of the 180 animation blocks: the inline ctor clears the name and +0x12
-struct SUnk_bd4b90 {
-    SUnk_bd4b90() {
-        field_0 = 0;
-        field_12 = 0;
-    }
-    char field_0;
-    char pad_1[0x11];
-    short field_12;
-    char pad_14[0xc];
-};
-// 0x899d90 target: ??__EgS_bd4b90@@YAXXZ
-SUnk_bd4b90 gS_bd4b90[180]; // 0xbd4b90
+// 0x899d90 target: ??__EgAnimBlocks@@YAXXZ
+CAnimBlock gAnimBlocks[180]; // 0xbd4b90
 
 // 0x4de1a0
 int GetAnimBlockRefs_4de1a0(int block) {
@@ -3321,26 +3173,18 @@ void RemoveAnimBlock_4de0d0(int index) {
     for (int i = 0; i < g_bc6120; ++i)
         if (gAnimAssocGroups[i].block == &block)
             gAnimAssocGroups[i].DestroyAssociations();
-    for (int i = 0; i < block.refs; ++i)
+    for (int i = 0; i < block.numAnims; ++i)
         gAnimations[block.firstAnim + i].Func_4d9e50();
     *((char*)&block + 0x10) = 0;
     *(short*)((char*)&block + 0x12) = 0;
 }
 
-typedef void*(__thiscall* AssociationDeletingDestructor_4d8)(void*, unsigned);
-
-// 0x4d8330 target: ??1CStatic_4d7f70@@QAE@XZ
-__declspec(noinline) CStatic_4d7f70::~CStatic_4d7f70() {
-    if (field_4) {
-        int* array = (int*)field_4;
-        if (array[-1]) {
-            AssociationDeletingDestructor_4d8 destroy = (*(AssociationDeletingDestructor_4d8**)array)[0];
-            destroy(array, 3);
-        } else {
-            operator delete(array - 1);
-        }
-        field_4 = 0;
-        field_8 = 0;
+// 0x4d8330 target: ??1CAssocGroup@@QAE@XZ
+__declspec(noinline) CAssocGroup::~CAssocGroup() {
+    if (assocs) {
+        delete[] assocs;
+        assocs = 0;
+        numAssocs = 0;
     }
 }
 
@@ -3349,8 +3193,6 @@ __declspec(noinline) CStatic_4d7f70::~CStatic_4d7f70() {
 void* RwMemoryMove_778760(void* ptr);                  // 0x778760
 void Func_408cd0(int modelId);                         // 0x408cd0
 extern void* g_bd6240;                                 // 0xbd6240
-extern short gKeyNew_c00548[];                         // 0xc00548
-extern short gKeyOld_c002d8[];                         // 0xc002d8
 void Func_54c670(int a0);                              // 0x54c670
 void* Func_560ce0(void* out, int player);              // 0x560ce0
 void Func_583470(void* centre, float radius, bool a3); // 0x583470
@@ -3450,59 +3292,53 @@ void CAnimHier::Func_4d9d70() {
 }
 
 // 0x4da040
-bool CAnimBlendNode_4da040::NextKeyFrameNoCalc_4da040() {
-    struct FlagBit1_4da {
-        unsigned char lo : 1, b1 : 1;
-    };
-    char* seqPtr = seq;
-    short numFrames = *(short*)(seqPtr + 6);
+bool CAnimBlendNode::NextKeyFrameNoCalc() {
+    short numFrames = seq->numFrames;
     if (numFrames <= 1)
         return false;
     bool looped = false;
-    frameB = frameA;
-    while (remainingTime <= 0.0f) {
-        frameA++;
-        if (frameA >= numFrames) {
-            if (!((FlagBit1_4da*)(assoc + 0x2e))->b1) {
-                remainingTime = 0.0f;
-                frameA--;
+    prevFrame = frame;
+    while (timeLeft <= 0.0f) {
+        frame++;
+        if (frame >= numFrames) {
+            if (!((FlagBit1_4db*)&assoc->flags)->b1) {
+                timeLeft = 0.0f;
+                frame--;
                 return false;
             }
-            frameA = 0;
+            frame = 0;
             looped = true;
         }
-        char* frame;
-        if ((bool)((*(unsigned char*)(seq + 4)) >> 1 & 1))
-            frame = *(char**)(seq + 8) + frameA * 0x20;
+        char* f;
+        if ((bool)((FlagBit1_4db*)&seq->flags)->b1)
+            f = seq->frames + frame * 0x20;
         else
-            frame = *(char**)(seq + 8) + frameA * 0x14;
-        remainingTime += *(float*)(frame + 0x10);
+            f = seq->frames + frame * 0x14;
+        timeLeft += *(float*)(f + 0x10);
     }
-    frameB = frameA - 1;
-    if (frameB < 0)
-        frameB += (short)numFrames;
+    prevFrame = frame - 1;
+    if (prevFrame < 0)
+        prevFrame += (short)numFrames;
     return looped;
 }
 
 // 0x4da5e0
-void CAnimQuat_4da::Copy_4da5e0(const CAnimQuat_4da* src) {
-    float* d = (float*)this;
-    const float* s = (const float*)src;
-    float a = s[1];
-    float b = s[2];
-    float c = s[3];
-    d[0] = s[0];
-    d[1] = a;
-    d[2] = b;
-    d[3] = c;
+void CQuaternion::Copy(const CQuaternion* src) {
+    float a = src->y;
+    float b = src->z;
+    float c = src->w;
+    x = src->x;
+    y = a;
+    z = b;
+    w = c;
 }
 
 // 0x4da6a0
-bool CAnimBlendNode_4da040::UpdateTime_4da6a0() {
-    if (*(unsigned char*)(assoc + 0x2e) & 1) {
-        remainingTime -= *(float*)(assoc + 0x28);
-        if (remainingTime <= 0.0f)
-            return NextKeyFrameNoCalc_4da040();
+bool CAnimBlendNode::UpdateTime() {
+    if ((unsigned char)assoc->flags & 1) {
+        timeLeft -= assoc->timeStep;
+        if (timeLeft <= 0.0f)
+            return NextKeyFrameNoCalc();
     }
     return false;
 }
@@ -3519,14 +3355,13 @@ bool CAnimSeq::MoveMemory_4db7a0() {
 }
 
 // 0x4db9f0
-void CAnimAssoc_4db::UpdateTimeStep_4db9f0(float timeStep, float timeScale) {
-    if (this->field_2e & 1) {
-        if (!(this->field_2e & 0x20)) {
-            this->field_28 = this->field_24 * timeStep;
+void CAnimBlendAssociation::UpdateTimeStep(float timeStep, float timeScale) {
+    if ((unsigned char)flags & 1) {
+        if (!((unsigned char)flags & 0x20)) {
+            this->timeStep = speed * timeStep;
             return;
         }
-        char* hier = this->field_14;
-        this->field_28 = *(float*)(hier + 0x10) * timeScale * timeStep;
+        this->timeStep = hier->totalTime * timeScale * timeStep;
     }
 }
 
@@ -3535,8 +3370,7 @@ void __stdcall VecDtorIter_8542a3(void* ptr, unsigned size, int count, void* dto
 void StaticDtor_4d8330();                                                           // 0x4d8330 (address only: the CRT calls it as thiscall)
 
 // 0x4dda10
-void* CStaticDtor_4dd::DeletingDtor_4dda10(unsigned char dtorFlags) {
-    CStatic_4d7f70* self = (CStatic_4d7f70*)this;
+void* CAssocGroup::VectorDeletingDtor(unsigned char dtorFlags) {
     if (dtorFlags & 2) {
         int* countPtr = (int*)this - 1;
         VecDtorIter_8542a3(this, 0x14, *countPtr, (void*)StaticDtor_4d8330);
@@ -3544,7 +3378,7 @@ void* CStaticDtor_4dd::DeletingDtor_4dda10(unsigned char dtorFlags) {
             operator delete(countPtr);
         return countPtr;
     }
-    self->~CStatic_4d7f70();
+    this->~CAssocGroup();
     if (dtorFlags & 1)
         operator delete(this);
     return this;
@@ -3559,12 +3393,12 @@ void ShutdownAnimManager_4de2f0() {
     operator delete(g_bd6240);
     g_bd6240 = 0;
     if (gAnimAssocGroups)
-        delete[] (CStatic_4d7f70*)gAnimAssocGroups;
+        delete[] gAnimAssocGroups;
 }
 
 // 0x4dfb30
 bool __stdcall Func_4dfb30(unsigned char key) {
-    return gKeyNew_c00548[key] != 0 && gKeyOld_c002d8[key] == 0;
+    return gNewKeyState.standardKeys[key] != 0 && gOldKeyState.standardKeys[key] == 0;
 }
 
 // 0x4dfc70

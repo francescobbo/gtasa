@@ -6,8 +6,10 @@
 class CColModel;
 class CPedModelInfo : public CClumpModelInfo { // vtable 0x8a5964
 public:
-    char GetModelType();   // 0x4cf7c0 (RTTI slot, defined in unit_4ce300.cpp)
-    void SetClump(int);    // 0x4d0e90
+    CPedModelInfo();       // 0x4cf800
+    virtual ~CPedModelInfo(); // 0x4d0490 frees the hit col model (scalar deleting dtor 0x4d04f0)
+    char GetModelType();   // 0x4cf820 (RTTI slot, defined in unit_4ce300.cpp)
+    void SetClump(int);    // 0x4d1550
     void DeleteRwObject(); // 0x4d0ef0
     void Func_4cf4c0(int); // 0x4cf4c0
     // fields (gta-reversed CPedModelInfo, paired by offset; CClumpModelInfo ends at +0x24): only what code here reads

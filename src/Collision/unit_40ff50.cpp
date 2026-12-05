@@ -15,6 +15,7 @@
 #include "Pool.h"
 #include "ColModel_41a.h"
 #include "ColLine.h"
+#include "ColBox.h"
 #include "ColPoint.h"
 #include "ColSphere.h"
 #include "CompressedVector.h"
@@ -124,20 +125,20 @@ void CBox::Recalc() {
 }
 
 // 0x410040
-void CColLine_410::Set(const CVector& mn, const CVector& mx, unsigned char m, unsigned char p, unsigned char l) {
-    *(CVector*)&d[0] = mn;
-    *(CVector*)&d[3] = mx;
-    ((unsigned char*)this)[0x18] = m;
-    ((unsigned char*)this)[0x19] = p;
-    ((unsigned char*)this)[0x1a] = l;
+void CColBox::Set(const CVector& mn, const CVector& mx, unsigned char m, unsigned char p, unsigned char l) {
+    m_min = mn;
+    m_max = mx;
+    m_Surface.m_nMaterial = m;
+    m_Surface.m_nPiece = p;
+    m_Surface.m_nLighting = l;
 }
 
 // 0x410080
-CColLine_410* CColLine_410::Assign(const CColLine_410* o) {
-    for (int i = 0; i < 6; i++)
-        d[i] = o->d[i];
-    s = o->s;
-    c = o->c;
+CColBox* CColBox::Assign(const CColBox* o) {
+    m_min = o->m_min;
+    m_max = o->m_max;
+    *(short*)&m_Surface = *(const short*)&o->m_Surface; // m_nMaterial, m_nPiece
+    m_Surface.m_nLighting = o->m_Surface.m_nLighting;
     return this;
 }
 
@@ -149,21 +150,6 @@ void CColLine::Set(const CVector& a_, const CVector& b_) {
 
 void Func_41c180();      // 0x41c180
 extern int g_9dd14c_414; // 0x9dd14c
-// Doubly linked list of 12-byte nodes (item, prev, next): used head/tail, free head/tail, array.
-struct CLinkNode_414800 {
-    void* item;
-    CLinkNode_414800* prev;
-    CLinkNode_414800* next;
-    void InsertAfter_4147c0(CLinkNode_414800* n); // 0x4147c0
-};
-struct CLinkList_414800 {
-    void Init(int n);                            // 0x414800
-    CLinkNode_414800* Insert(void* const& item); // 0x4148a0 a free node with the item, after the used head (0 if none)
-    void Shutdown_414880();                      // 0x414880
-    void Remove_4148f0(CLinkNode_414800* n);     // 0x4148f0 back to the free list
-    CLinkNode_414800 usedHead, usedTail, freeHead, freeTail;
-    CLinkNode_414800* nodes; // +0x30
-};
 
 // 0x410140
 float Func_410140(float a0) { return (float)(a0 * a0); }
@@ -252,20 +238,8 @@ float CColPackedData::Func_4106a0() { return (float)(field_6 * 0.0078125); }
 // 0x411b30
 bool Func_411b30(const float* a0, const float* a1) { return TestLineBox_411720(a0, a1); }
 
-// 0x4148a0
-CLinkNode_414800* CLinkList_414800::Insert(void* const& item) {
-    CLinkNode_414800* node = freeHead.next;
-    if (node == &freeTail)
-        return 0;
-    node->item = item;
-    node->next->prev = node->prev;
-    node->prev->next = node->next;
-    node->next = usedHead.next;
-    usedHead.next->prev = node;
-    node->prev = &usedHead;
-    usedHead.next = node;
-    return node;
-}
+// 0x4148a0 target: ?Insert@?$CLinkList@PAUCColData_414@@@@QAEPAU?$CLinkNode@PAUCColData_414@@@@ABQAUCColData_414@@@Z
+template CLinkNode<CColData_414*>* CLinkList<CColData_414*>::Insert(CColData_414* const&);
 
 // 0x4100f0
 CColLine::CColLine(const CVector& a_, const CVector& b_) {
@@ -1184,71 +1158,42 @@ bool TestSphereSweepTriangle_4143c0(const float* a, const float* b, const char* 
     return SweepEdgeDistanceSq_4140e0(start, vertices[0], vertices[1], move, lengthSq) < radius || SweepEdgeDistanceSq_4140e0(start, vertices[2], vertices[1], move, lengthSq) < radius || SweepEdgeDistanceSq_4140e0(start, vertices[0], vertices[2], move, lengthSq) < radius;
 }
 
-// n nodes, all on the free list
-// 0x414800
-void CLinkList_414800::Init(int n) {
-    nodes = new CLinkNode_414800[n];
-    freeHead.next = &freeTail;
-    usedHead.next = &usedTail;
-    usedTail.prev = &usedHead;
-    freeTail.prev = &freeHead;
-    for (int i = n - 1; i >= 0; i--) {
-        CLinkNode_414800* p = &nodes[i];
-        p->next = freeHead.next;
-        freeHead.next->prev = p;
-        p->prev = &freeHead;
-        freeHead.next = p;
-    }
-}
+// 0x414800 target: ?Init@?$CLinkList@PAUCColData_414@@@@QAEXH@Z
+template void CLinkList<CColData_414*>::Init(int);
 
-extern CLinkList_414800 gList_9dd494; // 0x9dd494
 // 0x414940
 void Func_414940() {
-    gList_9dd494.Init(0x32);
+    gColDataPlanesList.Init(0x32);
     g_9dd14c_414 = 0;
     Func_41c180();
 }
-extern CLinkNode_414 gPlanesFreeHead_9dd4ac;  // 0x9dd4ac
-extern CLinkNode_414* gPlanesFreeNext_9dd4b4; // 0x9dd4b4 (= gPlanesFreeHead_9dd4ac.next)
 // the col data's triangle planes: an existing link moves to the front of the used list; else a free link
 // (or the oldest used one, whose planes are dropped) is taken and the planes are calculated
 // 0x4149b0
 void ColDataGetTrianglePlanes_4149b0(CColData_414* d) {
     if (!*(short*)(d->b + 4))
         return;
-    CLinkNode_414800* n;
+    CLinkNode<CColData_414*>* n;
     if (*(void**)(d->b + 0x1c)) {
-        n = (CLinkNode_414800*)d->GetPlanesLink();
-        n->next->prev = n->prev;
-        n->prev->next = n->next;
-        n->next = gList_9dd494.usedHead.next;
-        gList_9dd494.usedHead.next->prev = n;
-        n->prev = &gList_9dd494.usedHead;
-        gList_9dd494.usedHead.next = n;
+        n = d->GetPlanesLink();
+        n->Remove();
+        gColDataPlanesList.usedHead.InsertAfter(n);
         return;
     }
-    n = gList_9dd494.freeHead.next;
-    if (n != &gList_9dd494.freeTail) {
-        n->item = d;
-        n->next->prev = n->prev;
-        n->prev->next = n->next;
-        n->next = gList_9dd494.usedHead.next;
-        gList_9dd494.usedHead.next->prev = n;
-        n->prev = &gList_9dd494.usedHead;
-        gList_9dd494.usedHead.next = n;
+    n = gColDataPlanesList.freeHead.next;
+    if (n != &gColDataPlanesList.freeTail) {
+        n->data = d;
+        n->Remove();
+        gColDataPlanesList.usedHead.InsertAfter(n);
     } else {
-        CLinkNode_414800* old = gList_9dd494.usedTail.prev;
-        ((CColData_414*)old->item)->RemoveTrianglePlanes();
-        old->next->prev = old->prev;
-        old->prev->next = old->next;
-        old->next = gList_9dd494.freeHead.next;
-        gList_9dd494.freeHead.next->prev = old;
-        old->prev = &gList_9dd494.freeHead;
-        gList_9dd494.freeHead.next = old;
-        n = gList_9dd494.Insert((void* const&)d);
+        CLinkNode<CColData_414*>* old = gColDataPlanesList.usedTail.prev;
+        old->data->RemoveTrianglePlanes();
+        old->Remove();
+        gColDataPlanesList.freeHead.InsertAfter(old);
+        n = gColDataPlanesList.Insert(d);
     }
     d->CalculateTrianglePlanes();
-    d->SetLinkPtr((CLinkNode_414*)n);
+    d->SetLinkPtr(n);
 }
 
 // gives the triangle planes' link back to the free list, then frees them
@@ -1256,13 +1201,9 @@ void ColDataGetTrianglePlanes_4149b0(CColData_414* d) {
 void ColDataFreePlanes(CColData_414* d) {
     if (!*(void**)(d->b + 0x1c))
         return;
-    CLinkNode_414* n = d->GetPlanesLink();
-    n->next->prev = n->prev;
-    n->prev->next = n->next;
-    n->next = gPlanesFreeNext_9dd4b4;
-    gPlanesFreeNext_9dd4b4->prev = n;
-    n->prev = &gPlanesFreeHead_9dd4ac;
-    gPlanesFreeNext_9dd4b4 = n;
+    CLinkNode<CColData_414*>* n = d->GetPlanesLink();
+    n->Remove();
+    gColDataPlanesList.freeHead.InsertAfter(n);
     d->RemoveTrianglePlanes();
 }
 
@@ -1870,14 +1811,6 @@ struct CSphereSweepCandidate {
 };
 typedef char CSphereSweepCandidate_size_check[sizeof(CSphereSweepCandidate) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
-// kept for this function only: the copy's ctor shape (noinline, a and b) matches; CColLine's does not (23.7%)
-struct CColLineAlias_413 {
-    __declspec(noinline) CColLineAlias_413(const CVector& a, const CVector& b); // 0x4100f0
-    CVector a;
-    float pad_c;
-    CVector b;
-    float pad_1c;
-};
 // 0x416d60
 bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
                                 int count, const CSphereSweepCandidate* in, int* countOut,
@@ -1905,7 +1838,7 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
             start = baseStart;
             end = baseEnd;
             CMatrix* transform = entity->GetMatrix();
-            data = (const CColData_414*)((const CColModel_41a*)entity->GetColModel())->data;
+            data = (const CColData_414*)((const CColModel*)entity->GetColModel())->m_pColData;
             if (!data)
                 continue;
             vertices = *(const char* const*)(data->b + 0x14);
@@ -1915,11 +1848,11 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
             inverse.m_attached = 0;
             inverse.m_ownsAttached = 0;
             Invert(*transform, inverse);
-            CColLineAlias_413 world(start.m_center, end.m_center);
+            CColLine world(start.m_center, end.m_center);
             CVector ta, tb;
-            CColLineAlias_413 local(*MultiplyMatrixWithVector(&ta, &inverse, &world.a), *MultiplyMatrixWithVector(&tb, &inverse, &world.b));
-            start.m_center = local.a;
-            end.m_center = local.b;
+            CColLine local(*MultiplyMatrixWithVector(&ta, &inverse, &world.start), *MultiplyMatrixWithVector(&tb, &inverse, &world.end));
+            start.m_center = local.start;
+            end.m_center = local.end;
             int n = *countOut;
             out[n].entity = entity;
             out[n].type = CSphereSweepCandidate::End;
@@ -1978,9 +1911,9 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
 }
 
 // 0x417100
-void ColModelGetTrianglePlanes(CColModel_41a* m) {
-    if (m->data)
-        ColDataGetTrianglePlanes_4149b0((CColData_414*)m->data);
+void ColModelGetTrianglePlanes(CColModel* m) {
+    if (m->m_pColData)
+        ColDataGetTrianglePlanes_4149b0((CColData_414*)m->m_pColData);
 }
 
 // ProcessColModels scratch (statics of 0x417140; names from use). Sphere records are 0x14 bytes
@@ -2032,9 +1965,9 @@ static void SetSurfaceA_417(char* cp, const char* s) {
 // surfaces swapped back). Col points (0x2c each, up to 32) in world space; returns their number. With
 // split, hits of A spheres with piece <= 2 each get their own col point.
 // 0x417120
-void Func_417120(CColModel_41a* p0) {
-    if (p0->data) {
-        ColDataFreePlanes((CColData_414*)p0->data);
+void Func_417120(CColModel* p0) {
+    if (p0->m_pColData) {
+        ColDataFreePlanes((CColData_414*)p0->m_pColData);
     }
 }
 
@@ -2236,7 +2169,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
                     if (*ld <= h) {
                         gColLineHit_9de238[i] = 1;
                         *ld = h;
-                        lp->Assign(cp);
+                        lp->Assign((CColPoint*)cp);
                         lp->field_28 = *(float*)(cp + 0x28);
                         SetSurfaceA_417((char*)lp, disk);
                     }
@@ -2262,7 +2195,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
                             }
                             gColLineHit_9de238[i] = 1;
                             *ld = h;
-                            lp->Assign(cp);
+                            lp->Assign((CColPoint*)cp);
                             lp->field_28 = *(float*)(cp + 0x28);
                             SetSurfaceA_417((char*)lp, disk);
                         }
@@ -2439,7 +2372,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     CColData_414* data = ((CColData_414*)((*(char**)&cm->m_pColData)));
     if (!(char*)data)
         return false;
-    CColLine_410 box;
+    CColBox box;
     box.Set(*(CVector*)((char*)cm), cm->m_vecMax, 0, 0, 0xff);
     if (!TestSphereSweepBox_413bf0(&sa.m_center.x, sb.m_center, (const float*)&box))
         return false;
@@ -2466,7 +2399,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
         } else {
             for (int k = 0; k < ((CColData_414*)(char*)data)->Func_410340(); k++) {
                 char* sec = data->field_18 - k * 0x1c;
-                CColLine_410 sb2;
+                CColBox sb2;
                 sb2.Set(*(CVector*)(sec - 0x20), *(CVector*)(sec - 0x14), 0, 0, 0xff);
                 if (!TestSphereSweepBox_413bf0(&sa.m_center.x, sb.m_center, (const float*)&sb2))
                     continue;
@@ -3091,36 +3024,23 @@ bool MoveToPlane_413c70(CVector* p, const CVector* dir, int unused, const CVecto
     return true;
 }
 
-// 0x4147c0
-void CLinkNode_414800::InsertAfter_4147c0(CLinkNode_414800* n) {
-    n->next = next;
-    next->prev = n;
-    n->prev = this;
-    next = n;
-}
+// 0x4147c0 target: ?InsertAfter@?$CLinkNode@PAUCColData_414@@@@QAEXPAU1@@Z
+template void CLinkNode<CColData_414*>::InsertAfter(CLinkNode<CColData_414*>*);
 
-// 0x414880
-void CLinkList_414800::Shutdown_414880() {
-    operator delete[](nodes);
-    nodes = 0;
-}
+// 0x414880 target: ?Shutdown@?$CLinkList@PAUCColData_414@@@@QAEXXZ
+template void CLinkList<CColData_414*>::Shutdown();
 
-// 0x4148f0
-void CLinkList_414800::Remove_4148f0(CLinkNode_414800* n) {
-    n->next->prev = n->prev;
-    n->prev->next = n->next;
-    freeHead.InsertAfter_4147c0(n);
-}
+// 0x4148f0 target: ?Remove@?$CLinkList@PAUCColData_414@@@@QAEXPAU?$CLinkNode@PAUCColData_414@@@@@Z
+template void CLinkList<CColData_414*>::Remove(CLinkNode<CColData_414*>*);
 
-void Func_41c260_4149();                    // 0x41c260
-extern CLinkList_414800 gPlanesList_9dd494; // 0x9dd494 (used head; used tail at 0x9dd4a0, its prev +4)
+void Func_41c260_4149(); // 0x41c260
 // every col model's triangle planes freed, then the planes list
 // 0x414960
 void ShutdownCollision_414960() {
-    for (CLinkNode_414800* n = gPlanesList_9dd494.usedTail.prev; n != &gPlanesList_9dd494.usedHead; n = n->prev)
-        if (n->item)
-            ((CColData_414*)n->item)->RemoveTrianglePlanes();
-    gPlanesList_9dd494.Shutdown_414880();
+    for (CLinkNode<CColData_414*>* n = gColDataPlanesList.usedTail.prev; n != &gColDataPlanesList.usedHead; n = n->prev)
+        if (n->data)
+            n->data->RemoveTrianglePlanes();
+    gColDataPlanesList.Shutdown();
     Func_41c260_4149();
 }
 

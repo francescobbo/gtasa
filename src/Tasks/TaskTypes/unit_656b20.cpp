@@ -219,19 +219,11 @@ struct CPedAttractorV_65b {
     virtual int GetType();
 };
 CAttrMgr* GetPedAttractorManager(); // 0x608cd0
-struct CBrains_65b {
-    bool Func_46fb80(char* brain);                    // 0x46fb80 the brain's script is loaded
-    void Func_4707c0(char* brain, void* ped, bool b); // 0x4707c0 starts it for the ped
-};
 void Func_657da0(void* ped);                            // 0x657da0
 int RandomRange(int lo, int hi);                        // 0x407320 random int in [lo, hi)
 extern char gTaskSimpleUseAtmVtbl_8a39d4[];             // 0x8a39d4
 extern char gTaskComplexWaitForDryWeatherVtbl_8b90ac[]; // 0x8b90ac
 // ---- 0x65ab80 CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask (class in unit_6533a0.cpp)
-// placement ctor of CTaskSimpleSitIdle: kept as a copy, because the new(m) form drops 0x65ab80 from 27.3% to 19.4%
-struct CTaskSitIdleInit_65a {
-    void* Ctor_653210(int time, bool flag); // 0x653210 CTaskSimpleSitIdle (0x20)
-};
 // after the stand-still: down (or straight to the idle with +0x11), unless the anims are wanted and
 // not loaded yet (another stand-still); down, idle, up, then done
 // 0x65ab80
@@ -239,19 +231,13 @@ void* CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask(void* ped) {
     switch (m_pSubTask->GetTaskType()) {
         case 0xcb:
             if (field_10 && !field_12) {
-                void* m = CTask::operator new(0x20);
-                return m ? ((CTaskSimpleStandStill*)m)->Func_651550(100, 0, 0, 8.0f) : 0;
+                return new CTaskSimpleStandStill(100, false, false, 8.0f);
             }
             if (!field_11)
                 return new CTaskSimpleSitDown(field_10);
-            {
-                void* m = CTask::operator new(0x20);
-                return m ? ((CTaskSitIdleInit_65a*)m)->Ctor_653210(field_c, field_10) : 0;
-            }
-        case 0xdc: {
-            void* m = CTask::operator new(0x20);
-            return m ? ((CTaskSitIdleInit_65a*)m)->Ctor_653210(field_c, field_10) : 0;
-        }
+            return new CTaskSimpleSitIdle(field_c, field_10);
+        case 0xdc:
+            return new CTaskSimpleSitIdle(field_c, field_10);
         case 0xdd:
             return new CTaskSimpleStandUp(field_10);
     }
@@ -290,13 +276,13 @@ void* CTaskComplexUseAttractor::CreateFirstSubTask(void* ped) {
             break;
         }
         case 5: {
-            if ((*(unsigned*)((char*)ped + 0x474) & 0x800000) || !((CBrains_65b*)&gBrains)->Func_46fb80((char*)field_c + 0x84))
+            if ((*(unsigned*)((char*)ped + 0x474) & 0x800000) || !gBrains.HasAttractorScriptBrainWithThisNameLoaded((char*)field_c + 0x84))
                 break;
             char* e = *(char**)((char*)field_c + 8);
             if (!e)
                 break;
             if ((*(unsigned char*)(e + 0x36) & 7) != 4 || (*(unsigned char*)(e + 0x143) & 1))
-                ((CBrains_65b*)&gBrains)->Func_4707c0((char*)field_c + 0x84, ped, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
+                gBrains.StartAttractorScriptBrainWithThisName((char*)field_c + 0x84, (char*)ped, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
             Func_657da0(ped);
             t = new CTaskComplexUseScriptedBrain((char*)field_c + 0x84);
             break;
@@ -367,25 +353,7 @@ bool CTaskSimpleIKChain::MakeAbortable(void* p0, int a1, void* p2) {
     return false;
 }
 
-// CTaskSimpleIKLookAt's deleting dtor with CTaskSimpleIKChain's dtor (0x655ec0) inlined
-extern char gVtbl_CTaskSimpleIKChain_65c[]; // 0x8b89ec
-struct CIKLookAtRaw_65c {
-    void* DeletingDtor_65c670(unsigned flags);
-};
-// 0x65c670
-void* CIKLookAtRaw_65c::DeletingDtor_65c670(unsigned flags) {
-    char* b = (char*)this;
-    CTaskSimpleIKChain* t = (CTaskSimpleIKChain*)this;
-    *(char**)b = gVtbl_CTaskSimpleIKChain_65c;
-    if (t->field_10)
-        gIkMgr.Func_635ed0((void*)t->field_10);
-    if (t->field_28)
-        t->field_28->CleanUpOldReference(&t->field_28);
-    ((CTaskSimple*)b)->CTaskSimple::~CTaskSimple();
-    if (flags & 1)
-        CTask::operator delete(this);
-    return this;
-}
+// 0x65c670 (CTaskSimpleIKLookAt's deleting dtor) is annotated in unit_655e00.cpp, which emits the class's vtable
 
 // 0x65c7e0 target: ??_GCTaskSimpleClearLookAt@@UAEPAXI@Z
 
@@ -1101,7 +1069,7 @@ void CTaskSimpleDie::Func_659f30(void* p) {
 void* CTaskComplexDieInCar::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     ped->SetPedState(0x36);
-    CEvent* ev = ((CEventHandler*)((char*)ped->m_intelligence + 0x38))->Func_4c1cf0(); // the event handler (+0x38)
+    CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
     if (ev && ev->GetEventType() == 9) {
         CVehicle* veh = (CVehicle*)ped->field_58c;
         CPed* driver = veh->m_driver;
@@ -1710,7 +1678,6 @@ void CTaskSimpleIKManager::Func_65c5f0(int slot, int time) {
 }
 
 // emitted with the vtables in the ctors' units
-// 0x65c6f0 target: ??_GCTaskSimpleIKPointArm@@UAEPAXI@Z
 // 0x65c770 target: ??_GCTaskSimpleTriggerLookAt@@UAEPAXI@Z
 
 // uses the closest free script attractor (with an effect task of the wanted kind)

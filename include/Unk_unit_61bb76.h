@@ -7,23 +7,6 @@ class CVector;
 class CMatrix;
 
 // Unit-specific views and helpers for src/unit_61bb76.cpp.
-class CIntelView_61bb76 {
-public:
-    CTask* Func_61d350();
-    void Func_61d5d0(int param_2);
-    void Func_61d740();
-    bool Func_61e200(CPed* ped, char flag);
-    void Func_61e620(CEntity* ent);
-    bool Func_61e690(CEntity* ent);
-    bool Func_61e750();
-};
-
-class CRemarkMgrView_61bb76 {
-public:
-    void Func_61edc0();
-    void Func_621ff0();
-};
-
 class CEventEscalatorView_61bb76 {
 public:
     void* Func_61efb0();

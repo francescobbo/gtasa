@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-#include "TaskMgr.h"
+#include "TaskManager.h"
 #include "Event.h"
 
 // 0x63eff0
@@ -56,7 +56,7 @@ bool CTaskSimpleGunControl::MakeAbortable(void* a, int b, void* c) {
     CPedIntelligence* intel = ped->GetIntelligence();
     if (intel->Func_61d310()) {
         unsigned char bl = (b == 1) ? 2 : 10;
-        CTask* t = ((CTaskMgr*)((char*)intel + 4))->GetTaskPrimary(0);
+        CTask* t = ((CTaskManager*)((char*)intel + 4))->GetTaskPrimary(0);
         ((CTaskSimpleGunControl*)t)->field_38 = bl;
         ((CTaskSimpleGunControl*)t)->pad_9[2] = 0;
     }

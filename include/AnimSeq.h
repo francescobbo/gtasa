@@ -20,6 +20,7 @@ public:
     __declspec(noinline) bool MoveMemory_4db7a0();
     // empty thiscall, body defined in its own unit (declared without body so the loop keeps the call)
     __declspec(noinline) void Func_4db7d0();       // 0x4db7d0
+    char Func_4d8a20(int a0);                      // 0x4d8a20 flags & a0 != 0 (no caller)
     unsigned short Func_4db1c0(unsigned short a0); // 0x4db1c0
     void Func_4db1d0(unsigned short a0);           // 0x4db1d0
     unsigned hash;

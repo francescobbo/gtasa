@@ -19,7 +19,7 @@ public:
     virtual void Teleport(float x, float y, float z, char a3);                                                 // 0x6ebac0 (name from behaviour)
     virtual void PreRender();                                                                                  // 0x6ebbd0 (name from behaviour)
     virtual void Render();                                                                                     // 0x6eca70 (name from behaviour)
-    virtual int ProcessEntityCollision(int a0, int a1);                                                        // 0x6ecb00 (returns a count of col points, see 0x55de60) (name from behaviour)
+    virtual int ProcessEntityCollision(CEntity* other, CColPoint* colPoints);                                                     // 0x6ecb00 (returns a count of col points, see 0x55de60) (name from behaviour)
     virtual void ProcessControlCollisionCheck(int a0);                                                         // 0x6e4d40
     virtual void ProcessControlInputs(int a0);                                                                 // 0x6ecef0
     virtual void GetComponentWorldPosition(int component, CVector* out);                                       // 0x6e40f0
@@ -47,7 +47,7 @@ public:
     virtual float GetHeightAboveRoad();                                                                        // 0x6e3ff0
     virtual void PlayCarHorn();                                                                                // 0x6e5840
     virtual int GetNumContactWheels();                                                                         // 0x6e3fe0
-    virtual void VehicleDamage(float impulse, int a1, int a2, int a3, int a4, int a5);                         // 0x6e7780
+    virtual void VehicleDamage(float impulse, unsigned short piece, CEntity* damager, CVector* position, CVector* normal, int weapon); // 0x6e7780
     virtual float FindWheelWidth(int a0);                                                                      // 0x6e7100
     virtual bool ProcessAI(int* flags);                                                                        // 0x6eb3b0 name: gta-reversed (the one virtual CBike adds)
     void PlayHornIfNecessary();                                                                                // 0x6e5900 PlayCarHorn (slot 54) when +0x3db & 3 (carCtrlFlags bHonkAtCar|bHonkAtPed); name: gta-reversed CBike::PlayHornIfNecessary (same body)

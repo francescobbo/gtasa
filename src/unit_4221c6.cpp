@@ -11,7 +11,7 @@
 void CCompressedFloatPair::Func_4221d0(int a0) { field_c = a0; }
 
 // 0x4221e0
-void CPedIntelTimedCount::Func_4221e0(char a0) {
+void CMentalState::IncrementAnger(char a0) {
     if (timer.set) {
         if (timer.reset) {
             timer.start = gTimeMs;
@@ -21,7 +21,7 @@ void CPedIntelTimedCount::Func_4221e0(char a0) {
             timer.start = gTimeMs;
             timer.length = 3000;
             timer.set = 1;
-            count += a0;
+            anger += a0;
         }
         return;
     } else {
@@ -31,16 +31,16 @@ void CPedIntelTimedCount::Func_4221e0(char a0) {
 
 // 0x422240
 void CPedIntelligence::Func_422240(char a0) {
-    if (m_timedCount.timer.set) {
-        if (m_timedCount.timer.reset) {
-            m_timedCount.timer.start = gTimeMs;
-            m_timedCount.timer.reset = 0;
+    if (m_mentalState.timer.set) {
+        if (m_mentalState.timer.reset) {
+            m_mentalState.timer.start = gTimeMs;
+            m_mentalState.timer.reset = 0;
         }
-        if (((unsigned)(m_timedCount.timer.length + m_timedCount.timer.start) <= gTimeMs)) {
-            m_timedCount.timer.start = gTimeMs;
-            m_timedCount.timer.length = 3000;
-            m_timedCount.timer.set = 1;
-            m_timedCount.count += a0;
+        if (((unsigned)(m_mentalState.timer.length + m_mentalState.timer.start) <= gTimeMs)) {
+            m_mentalState.timer.start = gTimeMs;
+            m_mentalState.timer.length = 3000;
+            m_mentalState.timer.set = 1;
+            m_mentalState.anger += a0;
         }
         return;
     } else {

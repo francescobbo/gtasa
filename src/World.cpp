@@ -4,7 +4,7 @@
 #include "DraftArg.h"
 #include "PedModelInfo.h"
 #include "GroupMembers.h"
-#include "PedIntel.h"
+#include "PedIntelligence.h"
 #include "EventGroup.h"
 #include <windows.h>
 #include "Object.h"
@@ -1464,7 +1464,7 @@ void Func_581770() {
         n = n->next;
         if ((e->m_typeStatus & 7) != 3)
             continue;
-        ((CPedIntel*)((CPed*)e)->m_intelligence)->Func_61dcd0();
+        ((CPedIntelligence*)((CPed*)e)->m_intelligence)->Func_61dcd0();
         if (((CPhysical*)e)->m_attachedTo) {
             ((CPhysical*)e)->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(((CPhysical*)e)->m_attachedTo);
             ((CPed*)e)->PositionOnAttachedEntity();

@@ -11,7 +11,7 @@ float CTaskSimpleCarGetIn::Func_66b7f0() {
     }
     if (field_c) {
         // field_c is an int in the class (see its Clone)
-        return ((CAnimBlendAssociation*)(intptr_t)field_c)->currentTime / ((CAnimHier_4d8*)((CAnimBlendAssociation*)(intptr_t)field_c)->hier)->totalLength;
+        return ((CAnimBlendAssociation*)(intptr_t)field_c)->currentTime / ((CAnimBlendAssociation*)(intptr_t)field_c)->hier->totalTime;
     }
     return 0.0f;
 }

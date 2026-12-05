@@ -16,6 +16,7 @@
 #include "PedIntelligence.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Event.h"
+#include "DamageCalc.h"
 #include <new>
 #include "TaskManager.h"
 #include "EventGroup.h"
@@ -128,17 +129,8 @@ tail:
 
 // ---- for 0x6b2610 (the player's weapon handling on foot)
 CWeaponInfo* Func_7771e0_6b26(int type, int skill); // 0x7771e0 the weapon info
-// kept: the real CDamageCalc / CEventDamage as locals cost match in 0x6b2610 (dtor order), so the ctor calls stay on raw buffers
-struct CDamageCalc_6b26 {
-    void* Func_4b4bf0(CPed* ped, float dmg, int weapon, int piece, char b); // 0x4b4bf0 ctor
-    void Func_4bdb30(CEntity* target, void* resp, bool b);                  // 0x4bdb30
-};
-void Func_4b4c20(); // 0x4b4c20 the calculator's (empty) dtor
-struct CEventDamageRaw_6b26 {
-    void* Func_4b5070(CPed* ped, unsigned time, int weapon, int piece, char a, char b, char c); // 0x4b5070 CEventDamage ctor
-    void Func_4b5190();                                                                         // 0x4b5190 dtor
-    bool Func_4bb140(CEntity* e);                                                               // 0x4bb140
-};
+// kept: the real CDamageCalc / CEventDamage as locals cost match in 0x6b2610 (dtor order), so they are built on raw buffers
+// (placement new, explicit dtors) with the real classes
 void* EventNew(unsigned size);                                       // 0x4bd3d0 the event pool
 void Func_775fa0_6b26(int pedType);                                  // 0x775fa0
 void* Func_4e07c0_6b26(void* clump, int id);                         // 0x4e07c0 the clump's association
@@ -257,17 +249,17 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                     char calc[0x20];
                     char resp[0x20];
                     char ev[0x60];
-                    ((CDamageCalc_6b26*)calc)->Func_4b4bf0(ped, 0.0f, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, 0);
-                    ((CEventDamageRaw_6b26*)ev)->Func_4b5070(ped, gTimeMs, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, 0, 0, (char)((((CPed*)tgt)->field_46c >> 8) & 1));
-                    if (((CEventDamageRaw_6b26*)ev)->Func_4bb140(tgt)) {
-                        ((CDamageCalc_6b26*)calc)->Func_4bdb30(tgt, resp, 0);
+                    ::new (calc) CDamageCalc(ped, 0.0f, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, false);
+                    ::new (ev) CEventDamage(ped, gTimeMs, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, 0, false, ((((CPed*)tgt)->field_46c >> 8) & 1) != 0);
+                    if (((CEventDamage*)ev)->AffectsPed(tgt)) {
+                        ((CDamageCalc*)calc)->Func_4bdb30(tgt, (CDamageResponse*)resp, false);
                         ((CEventGroup*)((char*)((CPed*)tgt)->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
                         ReportCrime(0x12, tgt, ped);
                         ped->m_weaponAudio.Func_4f1c70(0x9c);
                     }
                     ((CPed*)ped)->ClearWeaponTarget();
-                    ((CEventDamageRaw_6b26*)ev)->Func_4b5190();
-                    Func_4b4c20();
+                    ((CEventDamage*)ev)->~CEventDamage();
+                    ((CDamageCalc*)calc)->~CDamageCalc();
                     goto tail;
                 }
             }
@@ -396,7 +388,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
             break;
         }
         case 4:
-            if (*(short*)(gCamera.m_cams[gActiveCam].pad + 0xc) == 0x2e && gTimeMs > (unsigned)ped->m_weapons[ped->m_currentWeaponSlot].field_10) {
+            if (gCamera.m_cams[gActiveCam].GetMode() == 0x2e && gTimeMs > (unsigned)ped->m_weapons[ped->m_currentWeaponSlot].field_10) {
                 CVector v;
                 v.x = 0.0f;
                 v.y = 0.0f;
@@ -554,9 +546,9 @@ tail:
             ((CTaskSimpleUseGun*)intel->Func_61d310())->Func_63db60(ped, (CEntity*)ped->field_71c, 7);
         else
             ((CTaskSimpleUseGun*)intel->Func_61d310())->Func_63dbc0();
-        char* cam = gCamera.m_cams[gActiveCam].pad + 0xc;
-        if (!((info->flags >> 1) & 1) && *(short*)cam == 4)
-            ped->field_55c = (float)atan2(-*(float*)(cam + 0x184), *(float*)(cam + 0x188));
+        CCam* cam = &gCamera.m_cams[gActiveCam];
+        if (!((info->flags >> 1) & 1) && cam->GetMode() == 4)
+            ped->field_55c = (float)atan2(-cam->field_190.x, cam->field_190.y);
         if (ped->field_71c || (((char*)ped->m_playerData)[0x34] & 8))
             ((CTaskSimpleUseGun*)intel->Func_61d310())->Func_63dad0(ped);
     }
@@ -639,7 +631,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
         return;
     for (CAnimBlendAssociation* a = Func_4dbc50(ped->m_rwObject); a; a = GetNextAnim(a)) {
         int i = ((*(char**)&a->hier) - ((char(*)[0x18])&gAnimations)[0]) / 0x18;
-        if (i >= block->firstAnim && i < block->refs + block->firstAnim)
+        if (i >= block->firstAnim && i < block->numAnims + block->firstAnim)
             return;
     }
     if (ped->field_46c & 0xc)
@@ -872,7 +864,7 @@ weapon:
         goto idle;
     }
     if (!(ped->field_46c & 0x200) && !((Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1) && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->m_attachedTo) {
-        unsigned short mode = *(unsigned short*)(gCamera.m_cams[gActiveCam].pad + 0xc);
+        unsigned short mode = gCamera.m_cams[gActiveCam].m_nMode;
         if (mode != 7 && mode != 8 && mode != 0x33 && mode != 0x22 && mode != 0x2d && mode != 0x2e) {
             ((CPlayerPed*)ped)->ClearWeaponTarget();
             CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);

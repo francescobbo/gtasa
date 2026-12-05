@@ -15,7 +15,7 @@
 #include "PtrNodeDouble.h"
 #include "PathFind.h"
 #include "Buoyancy.h"
-#include "Unk_548b80.h"
+#include "FireMgr.h"
 #include "Fx.h"
 #include "Vehicle.h"
 #include "Automobile.h"
@@ -236,7 +236,7 @@ void CObject::Func_5b6390() {
 // 0x5b6510
 CObject::~CObject() {
     if (m_objectFlags & 0x300000) {
-        ClearModelFlag4(*(short*)((char(*)[0x14])&gBrains)[m_brainIndex] + 0x6676);
+        ClearModelFlag4(gBrains.m_aScriptForBrains[m_brainIndex].m_StreamedScriptIndex + 0x6676);
         m_objectFlags &= ~0x300000;
         RemoveFromWaitingForBrain(this, (unsigned short)m_brainIndex);
         m_brainIndex = -1;

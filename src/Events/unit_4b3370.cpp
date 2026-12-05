@@ -1,9 +1,9 @@
 #include <math.h>
+#include "ColSphere.h"
 #include "RdataConsts.h"
 #include "PedGroupIntel.h"
 #include "DecisionMakers.h"
 #include "EventHandler.h"
-#include "ModelInfo.h"
 #include "EventGroup.h"
 #include "Ped.h"
 #include "IkMgr.h"
@@ -16,7 +16,6 @@
 #include "Pool.h"
 #include "events/EventClasses.h"
 #include "tasks/TaskComplexClasses.h"
-#include "events/EventHandler_4cd.h"
 #include "Task.h"
 #include "Matrix.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -528,7 +527,7 @@ bool CEventBuildingCollision::AffectsPed(void* p) {
     if (facing > gBuildingCollisionFacingLimit_8a4798)
         return false;
     char* intelligence = *(char**)(bytes + 0x47c);
-    CEventHandler_4cd* handler = (CEventHandler_4cd*)(intelligence + 0x34);
+    CEventHandler* handler = (CEventHandler*)(intelligence + 0x34);
     CEvent* event = handler->history.temp ? handler->history.temp : handler->history.current;
     if (handler->GetCurrentEventType() == 6 &&
         ((CEventBuildingCollision*)event)->field_14 == field_14 && facing > -0.5f)
@@ -1110,9 +1109,9 @@ CEventAttractor::~CEventAttractor() {
 // is the 2d effect one of the model's (model id at entity +0x22) effects of type 3?
 // 0x4b6cd0
 bool Func_4b6cd0(CEntity* entity, char* effect) {
-    CModelInfo* mi = (CModelInfo*)((char*)((CModelInfo*)gModelInfos[entity->m_modelIndex]));
-    for (int i = 0; i < (*(unsigned char*)&mi->pad_0[13]); i++) {
-        char* e = ((CModelInfo*)((char*)mi))->Get2dEffect(i);
+    CBaseModelInfo* mi = gModelInfos[entity->m_modelIndex];
+    for (int i = 0; i < mi->m_n2dfxCount; i++) {
+        char* e = mi->Get2dEffect(i);
         if (effect[0xc] == 3 && effect == e)
             return true;
     }
@@ -1558,13 +1557,8 @@ bool CEventStuckInAir::TakesPriorityOver(CEvent* other) {
 
 // 0x4b8f20
 int CEventStuckInAir::GetEventPriority() {
-    struct IntelligenceView {
-        char pad_0[0x34];
-        CEventHandler_4cd handler;
-    };
     if (field_c) {
-        IntelligenceView* intel = (IntelligenceView*)INTEL(field_c);
-        if (intel->handler.GetCurrentEventType() != 93 && INTEL(field_c)->field_70 > 1)
+        if (((CPed*)field_c)->GetIntelligence()->GetEventHandler()->GetCurrentEventType() != 93 && INTEL(field_c)->field_70 > 1)
             return 75;
     }
     return 63;
@@ -1887,7 +1881,7 @@ static inline void* Func_61d4b0_4bb(void* intel) { return ((CPedIntelligence*)in
 static inline void* Func_61d2d0_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->Func_61d2d0(); }
 static inline void* Func_61d310_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->Func_61d310(); }
 // 0x4c1cf0 on the ped's event handler (intelligence +0x38)
-static inline void* Func_4c1cf0_4bb(void* ped) { return ((CEventHandler*)((char*)((CPed*)ped)->m_intelligence + 0x38))->Func_4c1cf0(); }
+static inline void* Func_4c1cf0_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent(); }
 static inline bool Func_4b3510_4bb(void* task) { return ((CTaskSimpleFight*)task)->Func_4b3510(); }                                          // 0x4b3510
 static inline int Func_4b34f0_4bb(void* task) { return ((CTaskSimpleFight*)task)->GetComboAnimGroup(); }                                     // 0x4b34f0
 static inline bool Func_4b3540_4bb(void* task) { return ((CTaskSimpleFight*)task)->Func_4b3540() != 0; }                                     // 0x4b3540
@@ -2451,7 +2445,7 @@ bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
         moveState == 1 || *(void**)((char*)ped + 0xfc) || object->m_attachedTo == ped ||
         (object->m_physicalFlags & 0x20))
         return false;
-    float* bounds = ((CModelInfo*)gModelInfos[(object->m_modelIndex)])->field_14;
+    float* bounds = (float*)gModelInfos[(object->m_modelIndex)]->m_pColModel; // the col model's bounding box (min, max)
     if (!(0.01 <= bounds[3] - bounds[0] && 0.01 <= bounds[4] - bounds[1] &&
           0.01 <= bounds[5] - bounds[2]))
         return false;
@@ -2607,7 +2601,7 @@ bool CEventSoundQuiet::AffectsPed(void* ped) {
     float level = Func_4ba280(0, m ? &m->pos : (CVector*)((char*)ped + 4));
     if (level < 30.0)
         return false;
-    CEventSoundQuiet* cur = (CEventSoundQuiet*)((CEventHandler*)((char*)INTEL(ped) + 0x38))->Func_4c1cf0();
+    CEventSoundQuiet* cur = (CEventSoundQuiet*)((CPed*)ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
     if (cur && cur->GetEventType() == 62 && cur->GetSourceEntity() == GetSourceEntity()) {
         CVector d = {field_20.x - cur->field_20.x, field_20.y - cur->field_20.y, field_20.z - cur->field_20.z};
         if (field_1c - cur->field_1c >= 2000 && !(d.MagnitudeSqr() <= 1.0f))
@@ -2791,15 +2785,6 @@ CEvent* CEventScriptCommand::Clone() { return new CEventScriptCommand(field_c, C
 
 // 0x4bf220 target: ??_GCEventPotentialWalkIntoFire@@UAEPAXI@Z
 
-// Sphere as the original lays it out on the stack (0x14 bytes); Set and IntersectLine are its methods (units 0x41aa80, 0x41add0).
-struct CSphere_4b3 {
-    CVector c; // +0x0
-    float r;   // +0xc
-    char f10, f11, f12;
-    void Set(float radius, const Vec3& center, unsigned char a, unsigned char b, unsigned char d); // 0x41aa80
-    bool IntersectLine(const CVector* a, const CVector* b, CVector* in, CVector* out);             // 0x41add0
-};
-
 // 0x4bf270
 bool CEventPotentialWalkIntoFire::AffectsPed(void* p) {
     if (!((CPed*)p)->IsAlive())
@@ -2809,8 +2794,8 @@ bool CEventPotentialWalkIntoFire::AffectsPed(void* p) {
     CTask* t = TASKMGR((CPed*)p)->GetSimplestActiveTask();
     if (!t || !Func_6399d0(t))
         return false;
-    CSphere_4b3 sphere;
-    sphere.Set(field_24, field_14, 0, 0, 0xff);
+    CColSphere sphere;
+    sphere.Set_41aa80(field_24, *(const CVector*)&field_14, 0, 0, 0xff);
     CVector* from = ((CPed*)p)->m_matrix ? &((CPed*)p)->m_matrix->pos : (CVector*)&((CPed*)p)->m_placement;
     CVector in, out;
     return sphere.IntersectLine(from, (CVector*)((char*)t + 0xc), &in, &out);
@@ -3764,7 +3749,7 @@ bool CEventAcquaintancePedHateBadlyLit::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_14 || ped->field_730 || !ped->IsAlive() || !((CPed*)field_14)->IsAlive() || PedsInSameGroup(ped, field_14))
         return false;
-    CEvent* cur = ped->GetIntelligence()->GetEventHistory()->GetCurrentEvent();
+    CEvent* cur = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
     if (cur && cur->GetEventType() == 0x3f && cur->GetSourceEntity() == GetSourceEntity()) {
         CEventAcquaintancePedHateBadlyLit* e = (CEventAcquaintancePedHateBadlyLit*)cur;
         if (field_18 - e->field_18 < 2000)
@@ -4119,9 +4104,9 @@ bool CEventOnFire::AffectsPed(void* p) {
 bool CEventVehicleOnFire::Func_4b8ae0(CPed* ped) {
     if (ped->IsPlayer() || !ped->IsAlive() || ped->m_attachedTo || field_e == 1)
         return false;
-    if (ped->GetIntelligence()->GetEventHandler()->GetCurrentEventType() == 6 && ((CEventVehicleOnFire*)ped->GetIntelligence()->GetEventHistory()->GetCurrentEvent())->field_14 == field_14)
+    if (ped->GetIntelligence()->GetEventHandler()->GetCurrentEventType() == 6 && ((CEventVehicleOnFire*)ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent())->field_14 == field_14)
         return false;
-    if (ped->GetIntelligence()->GetEventHandler()->GetCurrentEventType() == 6 && ((CEventVehicleOnFire*)ped->GetIntelligence()->GetEventHistory()->GetCurrentEvent())->field_14 == field_14)
+    if (ped->GetIntelligence()->GetEventHandler()->GetCurrentEventType() == 6 && ((CEventVehicleOnFire*)ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent())->field_14 == field_14)
         return false;
     CTask* t = (CTask*)ped->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
     if (t && t->GetTaskType() == 0x259)
@@ -4616,7 +4601,7 @@ bool CEventSeenPanickedPed::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     if (ped->IsPlayer() || !field_14 || (void*)field_14 == ped)
         return false;
-    CEvent* cur = ((CEventHandler*)((char*)INTEL(field_14) + 0x38))->Func_4c1cf0();
+    CEvent* cur = ((CPed*)field_14)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
     if (!cur || !cur->GetSourceEntity())
         return false;
     CMatrix* m1 = *(CMatrix**)&((CEntity*)field_14)->m_matrix;

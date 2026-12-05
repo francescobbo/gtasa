@@ -10,7 +10,7 @@
 #include "Fx.h"
 #include "AEAudioEntity.h"
 #include "Ped.h"
-#include "VehMI.h"
+#include "VehicleModelInfo.h"
 #include "VehicleModelInfo.h"
 #include <math.h>
 #include <new>
@@ -19,7 +19,7 @@
 #include "Camera.h"
 #include "InterestingEvents.h"
 #include "PlayerInfo.h"
-#include "Unk_548b80.h"
+#include "FireMgr.h"
 #include "DataGlobalsC.h"
 extern int g_cb9040;   // 0xcb9040
 extern float g_cb9054; // 0xcb9054
@@ -257,7 +257,7 @@ CHeli::CHeli(int param_2, unsigned int param_3) : CAutomobile(param_2, (int)para
     param_1[0x26d] = 0;
     param_1[0x280] = 0;
     if (param_2 == 0x1a9) {
-        ((CDamageManager*)((intptr_t)(param_1 + 0x168)))->Func_6f54c0(2, 0);
+        ((CDamageManager*)((intptr_t)(param_1 + 0x168)))->SetDoorStatus(2, 0);
         param_1[0x17a] = gEhDraft_8bc638;
         *(unsigned char*)((intptr_t)param_1 + 0x5f2) = 1;
         param_1[0x17b] = 0;
@@ -586,7 +586,7 @@ LAB_6f9b1d:
         *(float*)(self + 0x84c) < gFlt_8bcee4 && gFlt_8bcee0 < *(float*)(self + 0x84c) &&
         *(int*)(self + 0x678) != 0) {
         pa = (*(char**)(self + 0x14) == 0) ? (float*)(self + 4) : (float*)(*(char**)(self + 0x14) + 0x30);
-        pb = (((char*)gCamera.m_matrix) == 0) ? ((float*)&gCamera.m_placement) : (float*)(((char*)gCamera.m_matrix) + 0x30);
+        pb = (((char*)gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : (float*)(((char*)gCamera.m_matrix) + 0x30);
         local_2c = pb[0] - pa[0];
         local_30 = pb[1] - pa[1];
         local_14 = pb[2] - pa[2];
@@ -648,7 +648,7 @@ void CHeli::PreRender() {
 
     Func_7104f0(param_1, 0);
     sh = *(short*)(self + 0x22);
-    CVehMI* mi = (CVehMI*)gModelInfos[sh];
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[sh];
 
     if (self[0xa11] != 0 && 0.0f < *(float*)&param_1[0x280] && Func_53aff0(0x13, 6) != 0) {
         float v8c[3] = {0.0f, *(float*)0x8ad6b0, *(float*)0x8a2230};
@@ -1032,7 +1032,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
     ((char*)self)[0x36] = (char)((((char*)self)[0x36] & 7) | 0x28);
     (*(int*)&this->pad_4d4[4]) = gTimeMs;
     Func_766980_d((*(int*)&this->m_rwObject), 0x4000);
-    m_damageManager.Func_6f5910(0);
+    m_damageManager.FuckCarCompletely(false);
     short t2 = this->m_modelIndex;
     if (t2 != 0x1d1 && t2 != 0x1f5) {
         Func_6df8c0(5, 0);

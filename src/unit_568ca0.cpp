@@ -692,7 +692,7 @@ void Func_569b30() {
                 bool byAlpha = true;
                 if ((e->m_typeStatus & 7) == 2) {
                     if (((CVehicle*)e)->m_nVehicleType == 5) {
-                        short mode = *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam_569b * 0x238);
+                        short mode = gCamera.m_cams[gActiveCam_569b].GetMode();
                         int k;
                         if (!(mode == 0xe || (mode == 0x10 && (k = gCamera.Func_5175b0()) != 3 && gCamera.Func_5175b0() != 0)) && GetClumpPluginInt(e->m_rwObject) == 0xff)
                             byAlpha = false;
@@ -914,7 +914,7 @@ int Func_56a350(CEntity* e, float* dist) {
     if (!atomic) {
         if (MiType_56a((char*)mi) != 5 && MiType_56a((char*)mi) != 4) {
             if ((CEntity*)FindPlayerVehicle_56a(-1, false) == e && g_bfc060 && g_abaa48 != 1) {
-                int mode = *(int*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + (unsigned char)g_bfc4a1 * 0x238 + 0x1c);
+                int mode = gCamera.m_cams[(unsigned char)g_bfc4a1].field_28;
                 if (!(*(int*)((char*)FindPlayerVehicle_56a(-1, false) + 0x590) == 9 && (((unsigned char*)FindPlayerVehicle_56a(-1, false))[0x614] & 0x80))) {
                     if (mode == 3)
                         return 2;
@@ -1719,7 +1719,7 @@ void CChain::Func_56da80() {
     CChain* c = this;
     CVector v; // one local for the hook's new position, the speeds and the grab target (as the original)
     float damp = powf(0.8f, gTimeStep);
-    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float dx = cam->x - c->pos[0].x, dy = cam->y - c->pos[0].y;
     if (sqrtf(dx * dx + dy * dy) >= 200.0)
         return;
@@ -4321,7 +4321,7 @@ int Func_56ae40(CEntity** outEntities, float dist, void* matrix) {
         cam = ((char*)g_bfcd9c);
     }
     void* mat = matrix ? matrix : (void*)(*(char**)(cam + 4) + 0x10);
-    CVector* pos = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector*)&gCamera.m_placement);
+    CVector* pos = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
     gStreamPos = *pos;
     gStreamRange = gF_8a2450_568d;
     if (*(float*)((char*)mat + 0x28) > 0.0f) {
@@ -4472,7 +4472,7 @@ void CChain::Func_56c9b0() {
     if (!gCamera.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumA_bfce94) &&
         !(g_bfcdb8_568d && gCamera.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumB_bfcedc)))
         return;
-    CVector* camPos = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector*)&gCamera.m_placement);
+    CVector* camPos = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
     CVector diff;
     diff.x = camPos->x - pos[0].x;
     diff.y = camPos->y - pos[0].y;

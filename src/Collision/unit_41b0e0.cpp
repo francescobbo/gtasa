@@ -16,7 +16,6 @@
 #include "MenuMgr.h"
 #include "CarPathLink.h"
 #include "QuadTreeNode.h"
-#include "Intel.h"
 #include "Vehicle.h"
 #include "EventGroup.h"
 #include "Camera.h"
@@ -31,12 +30,12 @@
 #include <stdio.h>
 #include "Pool.h"
 #include "StreamingInfo_407.h"
-#include "ColModel_41a.h"
+#include "ColModel.h"
 #include "Task.h"
 #include "events/EventClasses.h"
 #include "BaseModelInfo.h"
 #include "Zone.h"
-#include "MissionEntities.h"
+#include "MissionCleanup.h"
 #include "DataGlobalsC.h"
 #include "PedPool.h"
 #include "VehPool.h"
@@ -60,7 +59,6 @@ void RemoveModel_408cd0(int id);                                              //
 bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot);  // 0x5cf6a0
 bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot); // 0x5483f0
 char* FindPlayerPed_41b(int player);                                          // 0x560ee0
-extern CQuadTreeNode* gColQuadTree_41b2;                                      // 0x9e0558
 extern int gColRequestArea_9e0550;                                            // 0x9e0550
 // a collision slot (rect +0, required +0x29, interior +0x2b) is required if pos is inside it
 // 0x41b120
@@ -92,7 +90,7 @@ void SetCollisionRequired_41b250(float* pos, int area) {
             gColRequestArea_9e0550 = gCurrArea;
             cb = SetIfCollisionIsRequired_41b120;
             float v[2] = {pos[0], pos[1]};
-            gColQuadTree_41b2->ForAllMatching(v, cb);
+            gColQuadTree->ForAllMatching(v, cb);
             return;
         }
         area = (unsigned char)p[0x2f];
@@ -101,7 +99,7 @@ void SetCollisionRequired_41b250(float* pos, int area) {
     cb = area == gCurrArea ? SetIfCollisionIsRequired_41b120
                                : SetIfCollisionIsRequiredReducedBB_41b1d0;
     float v[2] = {pos[0], pos[1]};
-    gColQuadTree_41b2->ForAllMatching(v, cb);
+    gColQuadTree->ForAllMatching(v, cb);
 }
 
 // a streamed .col: the first time it also sets the slot's model id range; marks the slot loaded
@@ -130,8 +128,8 @@ void RemoveCol_41b4c0(int slot) {
         char* mi = ((char*)gModelInfos[i]);
         if (!mi)
             continue;
-        CColModel_41a* col = *(CColModel_41a**)(mi + 0x14);
-        if (col && (mi[0x12] & 0x80) && (unsigned char)col->slot == (unsigned)slot)
+        CColModel* col = *(CColModel**)(mi + 0x14);
+        if (col && (mi[0x12] & 0x80) && (unsigned char)col->m_colSlot == (unsigned)slot)
             col->RemoveCollisionVolumes();
     }
 }
@@ -198,11 +196,11 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
         cb = gColRequestArea_9e0550 == gCurrArea ? SetIfCollisionIsRequired_41b120 : SetIfCollisionIsRequiredReducedBB_41b1d0;
     }
     float v2[2] = {pos.x, pos.y};
-    gColQuadTree_41b2->ForAllMatching(v2, cb);
+    gColQuadTree->ForAllMatching(v2, cb);
     if (g_9e0554)
         SetCollisionRequired_41b250(gColExtraPos_9e0568, gCurrArea);
     for (int k = 0; k < 0x4b; k++) {
-        char* m = ((char(*)[8])((char*)g_b081a8))[k];
+        char* m = (char*)&g_b081a8.e[k];
         int h = *(int*)(m + 4);
         char* e;
         if (m[0] == 1) {
@@ -224,7 +222,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
         gColRequestArea_9e0550 = (unsigned char)e[0x2f];
         CVector* ep = PosOf_41b5(e);
         float w[2] = {ep->x, ep->y};
-        gColQuadTree_41b2->ForAllMatching(w, SetIfCollisionIsRequiredReducedBB_41b1d0);
+        gColQuadTree->ForAllMatching(w, SetIfCollisionIsRequiredReducedBB_41b1d0);
     }
     for (int i = 1; i < 0xff; i++) {
         CColDef* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
@@ -264,7 +262,7 @@ void LoadCollisionNow(CVector* pos) {
         cb = gColRequestArea_9e0550 == gCurrArea ? SetIfCollisionIsRequired_41b120 : SetIfCollisionIsRequiredReducedBB_41b1d0;
     }
     float v2[2] = {pos->x, pos->y};
-    gColQuadTree_41b2->ForAllMatching(v2, cb);
+    gColQuadTree->ForAllMatching(v2, cb);
     for (int i = 1; i < 0xff; i++) {
         CColDef* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
         char* b = (char*)d;
@@ -350,7 +348,6 @@ void LoadAllCollision_41bc10() {
 
 void StoreColBounds(CColDef d);         // 0x5cd400
 void LoadColBounds(CColDef* d);         // 0x5cd490
-extern CQuadTreeNode* gColQuadTree_41b; // 0x9e0558
 // col slots 1..254: bounds grown by 120 and cached (or taken from the cache), then put in the quad tree
 // 0x41bc70
 void SetupColBounds() {
@@ -370,7 +367,7 @@ void SetupColBounds() {
             d->bottom += 120.0f;
             StoreColBounds(*d);
         }
-        gColQuadTree_41b->AddItem(d, d);
+        gColQuadTree->AddItem(d, d);
         p = gColPool_9e055c;
     }
 }
@@ -421,9 +418,6 @@ int AddColSlot_41bed0(const char* name) {
     return (int)(d - gColPool_9e055c->objects);
 }
 
-// quad tree node pool allocation (operator new in the original)
-void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
-extern CQuadTreeNode* gColQuadTree_9e0558;   // 0x9e0558
 bool ColAccelIsCached();                     // 0x5cd100
 void ColAccelLoad_5cd300();                  // 0x5cd300
 // collision: from the cache when there is one, else every col file
@@ -447,10 +441,8 @@ void Func_41c180() {
     if (!gColPool_9e055c)
         gColPool_9e055c = new CColPool(0xff, "CollisionFiles");
     AddColSlot_41bed0("generic");
-    CQuadTreeNode* n = (CQuadTreeNode*)QuadTreeNodeAlloc_568860(0x28);
-    if (n)
-        n->CQuadTreeNode::CQuadTreeNode(r, 3);
-    gColQuadTree_9e0558 = n;
+    CQuadTreeNode* n = new CQuadTreeNode(r, 3);
+    gColQuadTree = n;
 }
 
 // triangle plane (10 bytes), CColData_414 +0x1c
@@ -812,7 +804,7 @@ void Func_41d610_41e(char* v) {
     char* ped = *(char**)(v + 0x460);
     if (ped) {
         char* mgr = *(char**)(ped + 0x47c);
-        char* t = (char*)((CIntel*)mgr)->Func_61d280(0x452);
+        char* t = (char*)((CPedIntelligence*)mgr)->Func_61d280(0x452);
         if (t) {
             t[0x30] |= 2;
         } else {
@@ -827,7 +819,7 @@ void Func_41d610_41e(char* v) {
         if (!slot)
             continue;
         char* mgr = *(char**)(slot + 0x47c);
-        char* t = (char*)((CIntel*)mgr)->Func_61d280(0x452);
+        char* t = (char*)((CPedIntelligence*)mgr)->Func_61d280(0x452);
         if (t) {
             t[0x30] |= 2;
         } else {
@@ -1694,7 +1686,7 @@ common:
             if (((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 1 || ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 2)
                 air = true;
             boat = ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 4;
-        } else if (((CIntel*)*(char**)(FindPlayerPed_41e(-1) + 0x47c))->GetTaskSwim())
+        } else if (((CPedIntelligence*)*(char**)(FindPlayerPed_41e(-1) + 0x47c))->GetTaskSwim())
             boat = true;
         else
             air = true;
@@ -1872,37 +1864,37 @@ bool CTimer::IsOutOfTime() {
 // Eight global collision models (used by CModelInfo::Initialise 0x4d0a90 for the generic models).
 // 0x899110 target: ??__EgColModel_9e09d0@@YAXXZ
 // 0x89d1d0 target: ??__FgColModel_9e09d0@@YAXXZ
-CColModel_41a gColModel_9e09d0; // 0x9e09d0
+CColModel gColModel_9e09d0; // 0x9e09d0
 // 0x899130 target: ??__EgColModel_9e0a00@@YAXXZ
 // 0x89d1e0 target: ??__FgColModel_9e0a00@@YAXXZ
-CColModel_41a gColModel_9e0a00; // 0x9e0a00
+CColModel gColModel_9e0a00; // 0x9e0a00
 // 0x899150 target: ??__EgColModel_9e0a30@@YAXXZ
 // 0x89d1f0 target: ??__FgColModel_9e0a30@@YAXXZ
-CColModel_41a gColModel_9e0a30; // 0x9e0a30
+CColModel gColModel_9e0a30; // 0x9e0a30
 // 0x899170 target: ??__EgColModel_9e0a60@@YAXXZ
 // 0x89d200 target: ??__FgColModel_9e0a60@@YAXXZ
-CColModel_41a gColModel_9e0a60; // 0x9e0a60
+CColModel gColModel_9e0a60; // 0x9e0a60
 // 0x899190 target: ??__EgColModel_9e0a90@@YAXXZ
 // 0x89d210 target: ??__FgColModel_9e0a90@@YAXXZ
-CColModel_41a gColModel_9e0a90; // 0x9e0a90
+CColModel gColModel_9e0a90; // 0x9e0a90
 // 0x8991b0 target: ??__EgColModel_9e0ac0@@YAXXZ
 // 0x89d220 target: ??__FgColModel_9e0ac0@@YAXXZ
-CColModel_41a gColModel_9e0ac0; // 0x9e0ac0
+CColModel gColModel_9e0ac0; // 0x9e0ac0
 // 0x8991d0 target: ??__EgColModel_9e0af0@@YAXXZ
 // 0x89d230 target: ??__FgColModel_9e0af0@@YAXXZ
-CColModel_41a gColModel_9e0af0; // 0x9e0af0
+CColModel gColModel_9e0af0; // 0x9e0af0
 // 0x8991f0 target: ??__EgColModel_9e0b20@@YAXXZ
 // 0x89d240 target: ??__FgColModel_9e0b20@@YAXXZ
-CColModel_41a gColModel_9e0b20; // 0x9e0b20
+CColModel gColModel_9e0b20; // 0x9e0b20
 // 0x899210 target: ??__EgColModel_9e0b50@@YAXXZ
 // 0x89d250 target: ??__FgColModel_9e0b50@@YAXXZ
-CColModel_41a gColModel_9e0b50; // 0x9e0b50: weapon models' col model (0x5ce640)
+CColModel gColModel_9e0b50; // 0x9e0b50: weapon models' col model (0x5ce640)
 // 0x899080 target: ??__EgColModel_9e057c@@YAXXZ
 // 0x89d180 target: ??__FgColModel_9e057c@@YAXXZ
-CColModel_41a gColModel_9e057c; // 0x9e057c: clump (hier) models' col model (0x5ce6c0)
+CColModel gColModel_9e057c; // 0x9e057c: clump (hier) models' col model (0x5ce6c0)
 // 0x8990d0 target: ??__EgColModel_9e0970@@YAXXZ
 // 0x89d1b0 target: ??__FgColModel_9e0970@@YAXXZ
-CColModel_41a gColModel_9e0970; // 0x9e0970: ped models' col model (0x5d1e20)
+CColModel gColModel_9e0970; // 0x9e0970: ped models' col model (0x5d1e20)
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -1923,10 +1915,10 @@ float g_9e0ba8 = g_914188 * 10.0; // 0x9e0ba8
 // global collision models (static initializers)
 // 0x8990f0 target: ??__EgColModel_9e09a0@@YAXXZ
 // 0x89d1c0 target: ??__FgColModel_9e09a0@@YAXXZ
-CColModel_41a gColModel_9e09a0; // 0x9e09a0
+CColModel gColModel_9e09a0; // 0x9e09a0
 // 0x8990a0 target: ??__EgCutColModels@@YAXXZ
 // 0x89d190 target: ??__FgCutColModels@@YAXXZ
-CColModel_41a gCutColModels[20]; // 0x9e05b0
+CColModel gCutColModels[20]; // 0x9e05b0
 
 // 0x41c650
 void FreeSharedCollision() {
@@ -2436,7 +2428,7 @@ void FreeColSlot_41c0c0(int slot) {
     if (*(char*)&d->field_28)
         RemoveCol_41b4c0(slot);
     d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
-    gColQuadTree_41b->DeleteItem(d);
+    gColQuadTree->DeleteItem(d);
     gColPool_9e055c->Delete(gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot]);
 }
 
@@ -2456,10 +2448,10 @@ void Func_41c260_4149() {
         pool->Flush();
         operator_delete_443(pool);
     }
-    CQuadTreeNode* q = gColQuadTree_41b;
+    CQuadTreeNode* q = gColQuadTree;
     gColPool_9e055c = 0;
     delete q;
-    gColQuadTree_41b = 0;
+    gColQuadTree = 0;
 }
 
 // 0x41c310

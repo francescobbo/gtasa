@@ -41,7 +41,6 @@ extern int gField_c362fc; // 0xc362fc
 extern int gRadarTxds_c365f8[12*12]; // 0xc365f8
 extern char gBlips_c36858[175][0x28]; // 0xc36858
 extern char gRadarBlips_c3686c[0xaf][0x28]; // 0xc3686c
-extern char gFurnitureMgr_c384f8[]; // 0xc384f8
 extern int gPlugin_c41300; // 0xc41300
 extern char g_c41b12_p2; // 0xc41b12
 extern char gObjectData[]; // 0xc41b18
@@ -98,7 +97,6 @@ extern char g_cb92d0; // 0xcb92d0
 extern char g_cb92d1; // 0xcb92d1
 extern unsigned char g_cb92d3; // 0xcb92d3
 extern int d6c_cb92d4; // 0xcb92d4
-extern char g_cb9470[][0x94]; // 0xcb9470
 extern unsigned char g_cbc000[]; // 0xcbc000
 extern unsigned char g_cbc800[]; // 0xcbc800
 extern unsigned char g_cbd000[]; // 0xcbd000
@@ -161,6 +159,6 @@ extern char* gExtraLights[6]; // 0xd13c48
 extern char* g_d14058; // 0xd14058
 extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
 extern char gColPluginBuf[]; // 0xd19c28
-extern struct IUnknown* gPtr_d1dc38; // 0xd1dc38 the movie's IMediaControl (unit_77c230.cpp)
+extern struct IMediaControl* gPtr_d1dc38; // 0xd1dc38 the movie's IMediaControl (DirectShow; slots Run/Pause/Stop/GetState)
 extern int gPluginMatFx_d266ac; // 0xd266ac
 extern void* gCoronaTextures[10]; // 0xccdf98

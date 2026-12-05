@@ -25,7 +25,7 @@ void Font_736e60(unsigned char edge);              // (unit_734240.cpp)
 void Font_736e80(unsigned char a);                 // (unit_734240.cpp)
 void Font_736ef0(unsigned char a);                 // (unit_734240.cpp)
 void PrintString(float x, float y, const char* s); // (unit_734240.cpp)
-struct CRGBA_72f340;
+#include "RGBA.h"
 
 extern int gTriggerA_d18880[16]; // 0xd18880: debug trigger display counters
 extern int gTriggerB_d188c0[16]; // 0xd188c0

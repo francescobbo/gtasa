@@ -226,8 +226,8 @@ void Func_444150(int a);                        // 0x444150
 void Func_636c70() {
     gText.Load(false);
     Func_410790();
-    Func_40ff50(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)&(*(CVector*)&gCamera.m_placement));
-    Func_40fd60(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)&(*(CVector*)&gCamera.m_placement));
+    Func_40ff50(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)gCamera.m_placement.GetPos());
+    Func_40fd60(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)gCamera.m_placement.GetPos());
     Func_40fc00(0);
     Func_54c2f0(1, 0);
     g_ca3c74 = 1;

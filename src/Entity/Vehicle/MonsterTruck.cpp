@@ -689,7 +689,8 @@ void CMonsterTruck::Vfunc70() {
 
 // 0x6fd550
 // draft: per-wheel contact update with a second entity (vtable slot 22). Not matched yet.
-int CMonsterTruck::ProcessEntityCollision(int other, int flags) {
+int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) {
+    int flags = (intptr_t)colPoints; // sic: a draft that tests the pointer's value as a signed int
     if ((FieldAt<unsigned char>(this, 0x36) & 0xf8) != 0x10) {
         FieldAt<unsigned char>(this, 0x42b) |= 1;
     }

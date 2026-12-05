@@ -3,7 +3,6 @@
 #include <new>
 #include "Task.h"
 #include "Event.h"
-#include "IntelView.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
@@ -67,17 +66,17 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
         if (!(ped->field_46c & 0x100)) {
             ped->SetMoveState(1);
             ped->field_538 = 1;
-            CIntelView* in = (CIntelView*)ped->m_intelligence;
+            CPedIntelligence* in = (CPedIntelligence*)ped->m_intelligence;
             if ((ped->field_46c & 0x4000000) && in->Func_61d440(0))
-                ((CTaskSimpleDuck*)((CIntelView*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
+                ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
             else
                 Func_4de870_651(ped->m_rwObject, ped->m_animGroup, 3, field_1c);
             if (ped->m_playerData)
                 ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         }
     }
-    if ((ped->field_46c & 0x4000000) && ((CIntelView*)ped->m_intelligence)->Func_61d440(0))
-        ((CTaskSimpleDuck*)((CIntelView*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
+    if ((ped->field_46c & 0x4000000) && ((CPedIntelligence*)ped->m_intelligence)->Func_61d440(0))
+        ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
     else
         ped->SetMoveState(1);
     if (field_19) {
@@ -202,52 +201,11 @@ bool CTaskSimpleSetStayInSamePlace::ProcessPed(void* p_param_2) {
     return 1;
 }
 
-// the dtor 0x65f180 called through a view: an explicit ~CTaskComplexLeaveCar() call changes the code (kept)
-class CVtBulkCall_65f180 {
-public:
-    void Call(); // 0x65f180
-};
-extern float gVtDraft_8a24b8;       // 0x8a24b8
-extern void* gDraftVtable_8b8bc4[]; // 0x8b8bc4
-extern void* gDraftVtable_8b8c94[]; // 0x8b8c94
-extern void* gDraftVtable_8b8cbc[]; // 0x8b8cbc
-extern void* gDraftVtable_8b8ce4[]; // 0x8b8ce4
-extern void* gDraftVtable_8b8d14[]; // 0x8b8d14
-void VtBulkCall_639c10(int);        // 0x639c10
+// the ctor and the deleting dtor of CTaskComplexLeaveCarAndDie: the inline ctor in TaskComplexClasses.h
+// (out of line copy here) and ??_G, annotated here because this unit emits the class's vtable
+// 0x6513d0 target: ??0CTaskComplexLeaveCarAndDie@@QAE@PAVCVehicle@@HH@Z
 
-// Field offsets follow the original object layout.
-class CVtBulkView_6513d0 {
-public:
-    unsigned int* Func_651490(unsigned char param_2);
-    unsigned int* Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x18];
-    unsigned short field_18; // +0x18
-    char pad_1a[0x6];
-    unsigned char field_20; // +0x20
-    char pad_21[0x7];
-    unsigned char field_28; // +0x28
-};
-
-// 0x6513d0
-unsigned int* CVtBulkView_6513d0::Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CTaskComplexLeaveCar*)(param_1))->Ctor_65f0d0((CVehicle*)(uintptr_t)(param_2), (int)(param_3), (int)(param_4), 0, 1);
-    *param_1 = (uintptr_t)gDraftVtable_8b8bc4;
-    *(unsigned char*)((intptr_t)param_1 + 0x1a) = 1;
-    return param_1;
-}
-
-// 0x651490
-unsigned int* CVtBulkView_6513d0::Func_651490(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8b8bc4;
-    ((CVtBulkCall_65f180*)(param_1))->Call();
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
+// 0x651490 target: ??_GCTaskComplexLeaveCarAndDie@@UAEPAXI@Z
 
 // 0x651e40
 CTaskSimpleDieInCar::CTaskSimpleDieInCar(int group, int id) : CTaskSimpleDie(group, id, 4.0f, 0.0f) {}
@@ -273,7 +231,7 @@ CTaskSimpleDrown::CTaskSimpleDrown() : CTaskSimpleDie(0, 0x8c, 4.0f, 0.0f) {
 // 0x651910
 bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-#define IN ((CIntelView*)ped->m_intelligence)
+#define IN ((CPedIntelligence*)ped->m_intelligence)
 #define MGR ((CTaskManager*)((char*)ped->m_intelligence + 4))
     if ((field_8 == 0 || field_8 == -1) && IN->Func_61d440(0)) {
         ((CTask*)IN->Func_61d440(0))->MakeAbortable(ped, 0, 0);

@@ -16,69 +16,38 @@
 
 // Unit 0x567fe0-0x568ca0 (split from unit_56061a.cpp; start: medium objmap boundary): quad tree.
 
-// quad tree node: rect (left, bottom?, right, top as used below) +0, item list +0x10, children +0x14,
-// level +0x24 (0: leaf)
-struct CQuadTreeSearch_568 {
-    float r[4];
-    void** items; // list nodes {item, next}
-    CQuadTreeSearch_568* child[4];
-    int level;
-    __declspec(noinline) int FindSector(float* pos);
-    void ForAllMatching(float* pos, void (*cb)(float*, void*));
-    void Func_5684b0(float* pos, void (*cb)(float*, void*)); // 0x5684b0 (recursive, own items + children overlapping pos)
-};
-
 // child index containing pos, or -1 in a leaf
 // 0x568100
-int CQuadTreeSearch_568::FindSector(float* pos) {
-    if (level == 0)
+int CQuadTreeNode::FindSector(float* pos) {
+    if (depth == 0)
         return -1;
-    float midY = (float)((r[3] + r[1]) * 0.5);
-    if (pos[0] < (float)((r[2] + r[0]) * 0.5))
+    float midY = (float)((rect.top + rect.bottom) * 0.5);
+    if (pos[0] < (float)((rect.right + rect.left) * 0.5))
         return midY <= pos[1] ? 0 : 2;
     return pos[1] < midY ? 3 : 1;
 }
 
-// the quad tree node pool's flag accessors (pool element type not identified)
-struct PoolSlot_568290;
-// 0x568290 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_568290@@@@QAE_NH@Z
-template bool ObjectPool<PoolSlot_568290>::IsFreeAt(int i);
+// the quad tree node pool (400 nodes, gQuadTreePool 0xc019b0); its flag accessors, as in the other pools
+// 0x568290 target: ?IsFreeAt@?$ObjectPool@VCQuadTreeNode@@@@QAE_NH@Z
+template bool ObjectPool<CQuadTreeNode>::IsFreeAt(int i);
 
-// 0x5682b0 target: ?GetId@?$ObjectPool@UPoolSlot_568290@@@@QAEHH@Z
-template int ObjectPool<PoolSlot_568290>::GetId(int i);
+// 0x5682b0 target: ?GetId@?$ObjectPool@VCQuadTreeNode@@@@QAEHH@Z
+template int ObjectPool<CQuadTreeNode>::GetId(int i);
 
-// 0x5682d0 target: ?SetFreeAt@?$ObjectPool@UPoolSlot_568290@@@@QAEXH_N@Z
-template void ObjectPool<PoolSlot_568290>::SetFreeAt(int i, bool v);
+// 0x5682d0 target: ?SetFreeAt@?$ObjectPool@VCQuadTreeNode@@@@QAEXH_N@Z
+template void ObjectPool<CQuadTreeNode>::SetFreeAt(int i, bool v);
 
-// 0x568300 target: ?SetIdAt@?$ObjectPool@UPoolSlot_568290@@@@QAEXHE@Z
-template void ObjectPool<PoolSlot_568290>::SetIdAt(int i, unsigned char id);
+// 0x568300 target: ?SetIdAt@?$ObjectPool@VCQuadTreeNode@@@@QAEXHE@Z
+template void ObjectPool<CQuadTreeNode>::SetIdAt(int i, unsigned char id);
 
-struct CQuadTreePool_5686f0 : CPoolRaw_566000 {
-    __declspec(noinline) CQuadTreePool_5686f0(int n, const char* name); // 0x5686f0: 0x28-byte quad tree nodes
-    void* New();
-};
-// Quad tree node (0x28): bounds, four lists of entries (+0x10), children (+0x14..+0x20), depth +0x24.
-struct CPtrNode_568;
-typedef CPtrNode_568 CPtrNode_568_fwd;
-struct CQuadTreeNode_568 {
-    CQuadTreeNode_568(const CRect& r, int depth); // 0x568320
-    static void* operator new(size_t size);
-    static void operator delete(void* p);
-    __declspec(noinline) bool InSector(const CRect& r, int sector);
-    void AddItem(void* item, const CRect& r);
-    void GetAllMatching(const CRect& r, CPtrNode_568_fwd** out); // 0x5683c0
-    void GetAllMatchingPos(float* pos, CPtrNode_568_fwd** out);  // 0x568440
-    void DeleteItem(void* item);                                 // 0x568630
-    CRect rect;
-    void* items;
-    void* children[4];
-    int depth;
+struct CQuadTreePool : ObjectPool<CQuadTreeNode> {
+    __declspec(noinline) CQuadTreePool(int n, const char* name); // 0x5686f0
 };
 
 // 0x568320
-CQuadTreeNode_568::CQuadTreeNode_568(const CRect& r, int d) {
+CQuadTreeNode::CQuadTreeNode(const CRect& r, int d) {
     rect = r;
-    items = 0;
+    items.head = 0;
     depth = d;
     children[0] = 0;
     children[1] = 0;
@@ -86,10 +55,6 @@ CQuadTreeNode_568::CQuadTreeNode_568(const CRect& r, int d) {
     children[3] = 0;
 }
 
-struct CPtrNode_568 {
-    void* item;
-    CPtrNode_568* next;
-};
 void* PtrNodeSingleAlloc(size_t); // 0x567e30
 // sector rect: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
 static void SectorRect_568(CRect& q, int sector) {
@@ -114,7 +79,7 @@ static void SectorRect_568(CRect& q, int sector) {
 }
 // (leaves have no sectors)
 // 0x568180
-bool CQuadTreeNode_568::InSector(const CRect& r, int sector) {
+bool CQuadTreeNode::InSector(const CRect& r, int sector) {
     CRect q = rect;
     if (depth == 0)
         return false;
@@ -124,52 +89,52 @@ bool CQuadTreeNode_568::InSector(const CRect& r, int sector) {
 
 // every item of the nodes whose sectors overlap r, pushed onto *out
 // 0x5683c0
-void CQuadTreeNode_568::GetAllMatching(const CRect& r, CPtrNode_568** out) {
-    for (CPtrNode_568* l = (CPtrNode_568*)items; l; l = l->next) {
+void CQuadTreeNode::GetAllMatching(const CRect& r, CPtrList* out) {
+    for (CPtrNode* l = items.head; l; l = l->next) {
         void* item = l->item;
-        CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc(8);
+        CPtrNode* n = (CPtrNode*)PtrNodeSingleAlloc(8);
         if (n)
             n->item = item;
         else
             n = 0;
-        n->next = *out;
-        *out = n;
+        n->next = out->head;
+        out->head = n;
     }
     for (int i = 0; i < 4; i++)
         if (children[i] && InSector(r, i))
-            ((CQuadTreeNode_568*)children[i])->GetAllMatching(r, out);
+            children[i]->GetAllMatching(r, out);
 }
 
 // every item down the path of nodes containing pos, pushed onto *out
 // 0x568440
-void CQuadTreeNode_568::GetAllMatchingPos(float* pos, CPtrNode_568** out) {
-    CQuadTreeNode_568* q = this;
+void CQuadTreeNode::GetAllMatchingPos(float* pos, CPtrList* out) {
+    CQuadTreeNode* q = this;
     int s;
     do {
-        for (CPtrNode_568* l = (CPtrNode_568*)q->items; l; l = l->next) {
+        for (CPtrNode* l = q->items.head; l; l = l->next) {
             void* item = l->item;
-            CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc(8);
+            CPtrNode* n = (CPtrNode*)PtrNodeSingleAlloc(8);
             if (n)
                 n->item = item;
             else
                 n = 0;
-            n->next = *out;
-            *out = n;
+            n->next = out->head;
+            out->head = n;
         }
-        s = ((CQuadTreeSearch_568*)q)->FindSector(pos);
-    } while (s != -1 && (q = (CQuadTreeNode_568*)q->children[s]) != 0);
+        s = q->FindSector(pos);
+    } while (s != -1 && (q = q->children[s]) != 0);
 }
 
 // 0x5684b0
-void CQuadTreeSearch_568::Func_5684b0(float* pos, void (*cb)(float*, void*)) {
-    for (void** l = items; l; l = (void**)l[1])
-        cb(pos, l[0]);
+void CQuadTreeNode::Func_5684b0(float* pos, void (*cb)(float*, void*)) {
+    for (CPtrNode* l = items.head; l; l = l->next)
+        cb(pos, l->item);
     for (int i = 0; i < 4; i++) {
-        CQuadTreeSearch_568* ch = child[i];
-        if (!ch || level == 0)
+        CQuadTreeNode* ch = children[i];
+        if (!ch || depth == 0)
             continue;
-        // a, b, c, d = r[0..3] halved towards child i (quadrant-specific)
-        float a = r[0], b = r[1], c = r[2], d = r[3];
+        // a, b, c, d = rect's left, bottom, right, top halved towards child i (quadrant-specific)
+        float a = rect.left, b = rect.bottom, c = rect.right, d = rect.top;
         switch (i) {
             case 0:
                 c = (a + c) * 0.5;
@@ -195,92 +160,78 @@ void CQuadTreeSearch_568::Func_5684b0(float* pos, void (*cb)(float*, void*)) {
 
 // the callback for every item down the path of nodes containing pos
 // 0x5685e0
-void CQuadTreeSearch_568::ForAllMatching(float* pos, void (*cb)(float*, void*)) {
-    CQuadTreeSearch_568* n = this;
+void CQuadTreeNode::ForAllMatching(float* pos, void (*cb)(float*, void*)) {
+    CQuadTreeNode* n = this;
     int s;
     do {
-        for (void** l = n->items; l; l = (void**)l[1])
-            cb(pos, l[0]);
+        for (CPtrNode* l = n->items.head; l; l = l->next)
+            cb(pos, l->item);
         s = n->FindSector(pos);
-    } while (s != -1 && (n = n->child[s]) != 0);
+    } while (s != -1 && (n = n->children[s]) != 0);
 }
 
 // removes item from this node's list (first hit) and from every child
 // 0x568630
-void CQuadTreeNode_568::DeleteItem(void* item) {
-    for (CPtrNode_568* l = (CPtrNode_568*)items; l; l = l->next)
+void CQuadTreeNode::DeleteItem(void* item) {
+    for (CPtrNode* l = items.head; l; l = l->next)
         if (l->item == item) {
-            ((CPtrList*)&items)->DeleteItem(item);
+            items.DeleteItem(item);
             break;
         }
     for (int i = 0; i < 4; i++)
         if (children[i])
-            ((CQuadTreeNode_568*)children[i])->DeleteItem(item);
+            children[i]->DeleteItem(item);
 }
 
 // 0x5686f0
-CQuadTreePool_5686f0::CQuadTreePool_5686f0(int n, const char*) {
-    objects = operator new(n * 0x28);
-    flags = (unsigned char*)operator new(n);
+CQuadTreePool::CQuadTreePool(int n, const char*) {
+    objects = (CQuadTreeNode*)operator new(n * 0x28);
+    flags = (PoolFlags*)operator new(n);
     ownsArrays = true;
     size = n;
     firstFree = -1;
     for (int i = 0; i < n; i++) {
-        flags[i] |= 0x80;
-        flags[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
-extern CQuadTreePool_5686f0* gQuadTreePool; // 0xc019b0
-// pool New (see include/Pool.h)
-// 0x568750
-void* CQuadTreePool_5686f0::New() {
-    struct Slot {
-        char data[0x28];
-    };
-    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
-    bool wrapped = false;
-    do {
-        if (++firstFree == size) {
-            firstFree = 0;
-            if (wrapped)
-                return 0;
-            wrapped = true;
-        }
-    } while (!PoolIsFree(pool, firstFree));
-    PoolSetFree(pool, firstFree, false);
-    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
-    return (char*)objects + firstFree * 0x28;
-}
+extern CQuadTreePool* gQuadTreePool; // 0xc019b0
+// 0x568750 target: ?New@?$ObjectPool@VCQuadTreeNode@@@@QAEPAVCQuadTreeNode@@XZ
+template CQuadTreeNode* ObjectPool<CQuadTreeNode>::New();
+
+// 0x5687b0 target: ?Delete@?$ObjectPool@VCQuadTreeNode@@@@QAEXPAVCQuadTreeNode@@@Z
+template void ObjectPool<CQuadTreeNode>::Delete(CQuadTreeNode*);
 
 // 0x5687e0
 void Func_5687e0() {
     if (!gQuadTreePool)
-        gQuadTreePool = new CQuadTreePool_5686f0(400, "QuadTreeNodes");
+        gQuadTreePool = new CQuadTreePool(400, "QuadTreeNodes");
 }
 
-// 0x568860 target: ??2CQuadTreeNode_568@@SAPAXI@Z
-void* CQuadTreeNode_568::operator new(size_t) { return gQuadTreePool->New(); }
+// 0x568860 target: ??2CQuadTreeNode@@SAPAXI@Z
+void* CQuadTreeNode::operator new(size_t) { return gQuadTreePool->New(); }
 
 // frees the slot: flag bit 7 set, firstFree moves back if this slot is earlier
-// 0x568870 target: ??3CQuadTreeNode_568@@SAXPAX@Z
-void CQuadTreeNode_568::operator delete(void* p) {
-    CQuadTreePool_5686f0* pool = gQuadTreePool;
+// 0x568870 target: ??3CQuadTreeNode@@SAXPAX@Z
+void CQuadTreeNode::operator delete(void* p) {
+    CQuadTreePool* pool = gQuadTreePool;
     int i = ((char*)p - (char*)pool->objects) / 0x28;
-    pool->flags[i] |= 0x80;
+    pool->flags[i].free = 1;
     if (i < pool->firstFree)
         pool->firstFree = i;
 }
 
 // leaves keep the items; inner nodes pass them to every child sector the rect touches
 // 0x5688b0
-void CQuadTreeNode_568::AddItem(void* item, const CRect& r) {
+void CQuadTreeNode::AddItem(void* item, const void* rectArg) {
+    const CRect& r = *(const CRect*)rectArg;
     if (depth == 0) {
-        CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc(8);
+        CPtrNode* n = (CPtrNode*)PtrNodeSingleAlloc(8);
         if (n)
             n->item = item;
-        n->next = (CPtrNode_568*)items;
-        items = n;
+        n->next = items.head;
+        items.head = n;
         return;
     }
     for (int i = 0; i < 4; i++) {
@@ -289,17 +240,10 @@ void CQuadTreeNode_568::AddItem(void* item, const CRect& r) {
         if (!children[i]) {
             CRect q = rect;
             SectorRect_568(q, i);
-            CQuadTreeNode_568* c = (CQuadTreeNode_568*)operator new(0x28);
-            if (c) {
-                int d = depth;
-                c->rect = q;
-                c->items = 0;
-                c->depth = d - 1;
-                c->children[0] = c->children[1] = c->children[2] = c->children[3] = 0;
-            }
+            CQuadTreeNode* c = new CQuadTreeNode(q, depth - 1);
             children[i] = c;
         }
-        ((CQuadTreeNode_568*)children[i])->AddItem(item, r);
+        children[i]->AddItem(item, &r);
     }
 }
 
@@ -389,7 +333,6 @@ float* CBox::Func_568be0(float* out) {
 // Field offsets follow the original object layout.
 class CBulkView_567fe0 {
 public:
-    void Func_5687b0(int param_2);
     void Func_568bb0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7);
     unsigned int Func_568060(float* param_2);
 };
@@ -422,19 +365,6 @@ unsigned int CBulkView_567fe0::Func_568060(float* param_2) {
     return 0xffffffff;
 }
 
-// 0x5687b0
-void CBulkView_567fe0::Func_5687b0(int param_2) {
-    int* param_1 = (int*)this;
-    int iVar1;
-
-    iVar1 = (param_2 - *param_1) / 0x28;
-    *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
-    if (iVar1 < param_1[3]) {
-        param_1[3] = iVar1;
-    }
-    return;
-}
-
 // 0x568bb0
 void CBulkView_567fe0::Func_568bb0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7) {
     unsigned int* param_1 = (unsigned int*)this;
@@ -449,43 +379,12 @@ void CBulkView_567fe0::Func_568bb0(unsigned int param_2, unsigned int param_3, u
 
 // Field offsets follow the original object layout.
 
-class CEhBulkCall_5687b0 {
-public:
-    void Call(int); // 0x5687b0
-};
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned int gEhDraft_c019b0; // 0xc019b0
-
-// Field offsets follow the original object layout.
-class CEhBulkView_567fe0 {
-public:
-    void Func_567fe0();
-};
-
 // 0x567fe0
-void CEhBulkView_567fe0::Func_567fe0() {
-    int param_1 = (intptr_t)this;
-    try {
-        int iVar1;
-        int iVar2;
-        int* piVar3;
-
-        piVar3 = (int*)(param_1 + 0x14);
-        iVar2 = 4;
-        do {
-            iVar1 = *piVar3;
-            if (iVar1 != 0) {
-                ((CQuadTreeNode*)(iVar1))->~CQuadTreeNode();
-                ((CEhBulkCall_5687b0*)(gEhDraft_c019b0))->Call((int)(iVar1));
-            }
-            piVar3 = piVar3 + 1;
-            iVar2 = iVar2 + -1;
-        } while (iVar2 != 0);
-        ((CPtrList*)(param_1 + 0x10))->Flush();
-        return;
-    } catch (...) {
-        gta_missing_at(0x8898db, "unwritten exception cleanup for 0x567fe0");
-    }
+CQuadTreeNode::~CQuadTreeNode() {
+    for (int i = 0; i < 4; i++)
+        if (children[i])
+            delete children[i]; // sic: the original calls the destructor itself and the pool's Delete 0x5687b0 here, no ??_G
+    items.Flush();
 }
 
 class CNextBulkCall_568180 {

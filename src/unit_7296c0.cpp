@@ -15,7 +15,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "Rgba_72f340.h"
-#include "Unk_70a21d.h"
+#include "RwPluginCB.h"
 #include "AttrMgr.h"
 #include "ColLine.h"
 #include "Sphere.h"
@@ -24,7 +24,6 @@
 #include "RwCamera.h"
 #include "StaticObjects.h"
 #include "FxManager.h"
-#include "ModelInfo.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"
 #include "Zone.h"
@@ -1807,7 +1806,7 @@ void RenderVolumetricClouds() {
 }
 
 // 0x72f340
-CRGBA_72f340::CRGBA_72f340(unsigned char r_, unsigned char g_, unsigned char b_, unsigned char a_) {
+CRGBA::CRGBA(unsigned char r_, unsigned char g_, unsigned char b_, unsigned char a_) {
     r = r_;
     g = g_;
     b = b_;
@@ -2110,11 +2109,11 @@ void UpdateCoronas_72f7f0() {
     if (1.0f < f)
         f = 1.0f;
     gLightMult = f;
-    char* cam = gCamera.m_cams[gActiveCam].pad;
-    unsigned state = cam[8] ? 1 : 0;
-    if (cam[9])
+    CCam& cam = gCamera.m_cams[gActiveCam];
+    unsigned state = cam.field_8 ? 1 : 0;
+    if (cam.field_9)
         state |= 2;
-    if (cam[7])
+    if (cam.field_7)
         state |= 4;
     if (gCamera.Func_5175b0() == 0)
         state |= 8;

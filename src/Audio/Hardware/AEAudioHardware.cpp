@@ -34,6 +34,7 @@
 #include "StaticObjects.h"
 #include "Timer.h"
 #include "Zone.h"
+#include "PsGlobal.h"
 class CAEMP3BankLoader;
 class CAEMP3TrackLoader;
 
@@ -126,7 +127,7 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
     cameraMatrix.m_attached = 0;
     cameraMatrix.m_ownsAttached = 0;
     if (worldPosition) {
-        int cameraMode = *(short*)(((char*)&gCamera.m_cams[0] + 0xc) + gActiveCam * 0x238);
+        int cameraMode = gCamera.m_cams[gActiveCam].GetMode();
         CPlaceable* camera = &gCamera;
         CVector cameraOffset;
         if (cameraMode < 7 || (cameraMode > 8 && cameraMode != 0x10)) {
@@ -726,12 +727,6 @@ void CAEAudioHardware::ResumeAllSounds() {
 // Sound hardware start-up (DirectSound 8 through EAX.DLL).
 extern "C" HRESULT WINAPI EAXDirectSoundCreate8(LPCGUID guid, LPDIRECTSOUND8* ds, LPUNKNOWN outer); // 0x852be0: EAX.DLL #6
 
-// Only the first field of the platform state is needed here.
-struct tAudioWindowState {
-    HWND window;
-};
-extern tAudioWindowState* gAudioWindowState; // 0xca3dc0
-
 // 0x4e3bb0
 bool CAEAudioHardware::InitDirectSoundListener(int channels, int rate, int bits) {
     IDirectSoundBuffer* primary = 0;
@@ -844,7 +839,7 @@ bool CAEAudioHardware::Initialise() {
         return false;
     m_dsCaps.dwSize = sizeof(DSCAPS);
     (*ds)->GetCaps(&m_dsCaps);
-    if (FAILED((*ds)->SetCooperativeLevel(gAudioWindowState->window, DSSCL_PRIORITY)))
+    if (FAILED((*ds)->SetCooperativeLevel(gp_ca3dc0->hWnd, DSSCL_PRIORITY)))
         return false;
     if (!InitDirectSoundListener(2, 48000, 16))
         return false;

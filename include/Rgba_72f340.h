@@ -1,7 +1,5 @@
 #pragma once
-// Shared by the units split from platform/unit_70a21d.cpp.
-
-struct CRGBA_72f340 {
-    unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-};
+#include "RGBA.h"
+// The units' colour class used to be a separate CRGBA_72f340 with the constructor 0x72f340; it is CRGBA now (RGBA.h).
+// The old name stays as an alias for the signatures that still spell it.
+typedef CRGBA CRGBA_72f340;

@@ -1,7 +1,7 @@
 #include "Vector.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
-#include "PedIntel.h"
+#include "PedIntelligence.h"
 #include "GroupMembers.h"
 #include "FxQuality.h"
 #include "AudioEngine.h"
@@ -45,6 +45,9 @@
 #include "ControllerConfig.h"
 #include "Rgba_72f340.h"
 #include "Rect.h"
+#include "GammaControl.h"
+#include "KeyboardState.h"
+#include "OnscreenTimer.h"
 extern char g_9e3aa4_594; // 0x9e3aa4
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
@@ -71,11 +74,6 @@ extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
 extern bool g_counterSuspendEnabled;  // 0xc0fd38
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-class CClass_d1dc80 {
-public:
-    void Func_77b0b0(float a, int b); // 0x77b0b0
-};
-extern CClass_d1dc80 gObj_d1dc80;         // 0xd1dc80
 extern CAudioEngine gObj_93c998;          // 0x93c998
 extern unsigned char gMenuPages_940a32[]; // 0x940a32: pages of 0xe2 bytes, 12 entries of 0x12 (+0 action)
 extern unsigned char g_bffbe0;            // 0xbffbe0
@@ -411,7 +409,7 @@ void CMenuMgr::Func_5870c0(signed char dir) {
             float f = (float)v;
             f = 384.0f > f ? f : 384.0f;
             field_3c = (int)f;
-            gObj_d1dc80.Func_77b0b0((float)(field_3c * 0.001953125), 0);
+            gGammaControl.SetBrightness((float)(field_3c * 0.001953125), false);
             break;
         }
         case 0x1c: {
@@ -456,9 +454,6 @@ void CMenuMgr::Func_5870c0(signed char dir) {
     Func_590490();
 }
 
-extern short gKeyCur_c00530w[0x138]; // 0xc00530: current keyboard state (words)
-extern short gKeyOld_c002c0w[0x138]; // 0xc002c0: previous keyboard state
-#define KEYJUST(o) (gKeyCur_c00530w[(o) / 2] && !gKeyOld_c002c0w[(o) / 2])
 #define PADJUST(p, o) (*(short*)((char*)(p) + (o)) && !*(short*)((char*)(p) + 0x30 + (o)))
 // PADJUST with the pad evaluated once (the macro would call GetPad again per use)
 static __forceinline bool PadJust_5874d0(CPad* p, int o) { return PADJUST(p, o); }
@@ -534,19 +529,19 @@ void CMenuMgr::Func_587310(int pageArg) {
 // 0x5874d0
 bool CMenuMgr::Func_5874d0() {
     CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-    return (bool)(KEYJUST(0x226) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551380() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x10));
+    return (bool)((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551380() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x10));
 }
 
 // 0x587540
 bool CMenuMgr::Func_587540() {
     CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-    return (bool)(KEYJUST(0x228) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513b0() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x12));
+    return (bool)((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513b0() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x12));
 }
 
 // 0x5875b0
 bool CMenuMgr::Func_5875b0() {
     CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-    bool r = KEYJUST(0x22a) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513e0();
+    bool r = (gNewKeyState.extended[9] && !gOldKeyState.extended[9]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513e0();
     if (!r) {
         CPad* pad = CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
         if (*(short*)(((char*)pad) + 0x14) == 0 || *(short*)(((char*)pad) + 0x44) != 0)
@@ -558,7 +553,7 @@ bool CMenuMgr::Func_5875b0() {
 // 0x587620
 bool CMenuMgr::Func_587620() {
     CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-    bool r = KEYJUST(0x22c) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551410();
+    bool r = (gNewKeyState.extended[10] && !gOldKeyState.extended[10]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551410();
     if (!r) {
         CPad* pad = CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
         if (*(short*)(((char*)pad) + 0x16) == 0 || *(short*)(((char*)pad) + 0x46) != 0)
@@ -618,7 +613,7 @@ void CMenuMgr::Func_587770(char page) {
         case 0x1b:
             gFx.Func_4a4fe0(2);
             field_3c = 0x100;
-            gObj_d1dc80.Func_77b0b0(0.5f, 1);
+            gGammaControl.SetBrightness(0.5f, true);
             field_40 = 1.2f;
             g_940130 = 1.2f;
             field_4c = 1;
@@ -810,8 +805,6 @@ void CMenuMgr::Func_587c90(const char* key, int value) {
     PrintString(x, (float)y, text);
 }
 
-extern short gKeyCur_c00530w[0x138];      // 0xc00530
-extern short gKeyOld_c002c0w[0x138];      // 0xc002c0
 extern int gBriefs_ca70e0[][8];           // 0xca70e0: 0x20-byte brief records, +0 nonzero = used
 extern CAudioEngine gAudio_93c998_58a;    // 0x93c998
 extern char g_c007a2;                     // 0xc007a2
@@ -1156,7 +1149,7 @@ void CMenuMgr::Func_58a690() {
     bool toggle = false;
     if (!(*(unsigned char*)&this->pad_53[9]) || (page = (*(unsigned char*)&this->pad_158[1])) == 0x29 || page == 0x10 || page == 0x16) {
         CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-        if (!gKeyCur_c00530w[0x218 / 2] || gKeyOld_c002c0w[0x218 / 2] || gReplayMode == 1 ||
+        if (!gNewKeyState.extended[0] || gOldKeyState.extended[0] || gReplayMode == 1 ||
             (gCameraWideScreenOn && !(*(unsigned char*)&this->pad_28[12])))
             goto check_requests;
         goto check_audio;
@@ -1222,7 +1215,7 @@ do_toggle:
         ((char*)CPad::GetPad((*(unsigned char*)&this->pad_e5[1])))[0x117] = 1;
         PADD(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x120) = 0;
         PADD(CPad::GetPad(1), 0x120) = 0;
-        gObj_d1dc80.Func_77b0b0((float)(this->field_3c * 0.001953125), 1);
+        gGammaControl.SetBrightness((float)(this->field_3c * 0.001953125), true);
         if ((*(unsigned char*)&this->pad_e8[8])) {
             CPed* ped = (CPed*)(FindPlayerPed(-1));
             signed char t = (*(signed char*)&ped->m_currentWeaponSlot);
@@ -1254,7 +1247,7 @@ do_toggle:
         }
         Func_588190();
         Func_586ad0();
-        gObj_d1dc80.Func_77b0b0((float)(this->field_3c * 0.001953125), 1);
+        gGammaControl.SetBrightness((float)(this->field_3c * 0.001953125), true);
     }
 start:
     if ((*(unsigned char*)&this->pad_53[12])) {
@@ -1444,15 +1437,15 @@ void CMenuMgr::Func_58b040(char* up, char* down) {
     char page = (*(unsigned char*)&this->pad_158[1]);
     if (page == 0) {
         CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-        if ((gKeyCur_c00530w[0xbe / 2] && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gKeyOld_c002c0w[0xbe / 2])) ||
-            (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), gKeyCur_c00530w[0xfe / 2] && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gKeyOld_c002c0w[0xfe / 2])))
+        if ((gNewKeyState.standardKeys[83] && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gOldKeyState.standardKeys[83])) ||
+            (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), gNewKeyState.standardKeys[115] && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gOldKeyState.standardKeys[115])))
             Func_591c50();
         return;
     }
     if (page == 2) {
         // Func_5874d0 / Func_587540 written out: the original inlines them here
         CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-        if (KEYJUST(0x226) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551380() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x10)) {
+        if ((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551380() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x10)) {
             unsigned char i = (*(unsigned char*)&this->pad_0[8]);
             if (i < 0x13 && gBriefs_ca70e0[i][0]) {
                 (*(unsigned char*)&this->pad_0[8]) = i + 1;
@@ -1460,7 +1453,7 @@ void CMenuMgr::Func_58b040(char* up, char* down) {
             }
         }
         CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-        if (!(KEYJUST(0x228) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513b0() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x12)) || (*(unsigned char*)&this->pad_0[8]) < 4)
+        if (!((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513b0() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x12)) || (*(unsigned char*)&this->pad_0[8]) < 4)
             return;
         (*(unsigned char*)&this->pad_0[8])--;
         *down = 1;
@@ -2183,7 +2176,7 @@ void CMenuMgr::Func_58f510() {
         }
         RenderFontBuffer();
         if (gTime2 - g_c35484 < 7001 &&
-            ((CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gKeyCur_c00530w[0x218 / 2] || gKeyOld_c002c0w[0x218 / 2]) ||
+            ((CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gNewKeyState.extended[0] || gOldKeyState.extended[0]) ||
              gTime2 - g_c35484 < 1001))
             return;
         g_c35480 = 1;
@@ -2249,7 +2242,7 @@ void CMenuMgr::Func_58f510() {
     }
     if (!gUserTracks.ScanUserTracks()) {
         CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-        if (!gKeyCur_c00530w[0x218 / 2] || gKeyOld_c002c0w[0x218 / 2])
+        if (!gNewKeyState.extended[0] || gOldKeyState.extended[0])
             return;
     }
     if (gTime2 - g_c3547c_m < 3001 && !GetPad_58f510((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
@@ -2469,7 +2462,7 @@ void CMenuMgr::Func_590720() {
                     g_bfc063 = field_cc == 0;
                     g_940130 = field_40;
                     gFx.Func_4a4fe0(v10);
-                    gObj_d1dc80.Func_77b0b0(field_3c * 0.001953125, 1);
+                    gGammaControl.SetBrightness(field_3c * 0.001953125, true);
                     field_c4 = field_c8;
                     field_1ada = 1;
                     gObj_93c998.SetMusicMasterVolume(gMenu.field_50);
@@ -2540,12 +2533,12 @@ static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
 
 void CMenuMgr::MapPageInput_58b040() {
     CPad* pad = CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-    if ((signed char)(*(unsigned char*)&this->pad_28[8]) >= 0 || (gKeyCur_c00530w[0x58 / 2] && gKeyOld_c002c0w[0x58 / 2]))
+    if ((signed char)(*(unsigned char*)&this->pad_28[8]) >= 0 || (gNewKeyState.standardKeys[32] && gOldKeyState.standardKeys[32]))
         gta_missing_at(0x58c505, "map blip filter menu");
 
     gMapDrawing = 1;
     if (((PW(pad, 0x22) && !PW(pad, 0x52)) || (Func_586a90() && !gMouseCur[0]) ||
-         KEYJUST(0xc0) || KEYJUST(0x100)) &&
+         (gNewKeyState.standardKeys[84] && !gOldKeyState.standardKeys[84]) || (gNewKeyState.standardKeys[116] && !gOldKeyState.standardKeys[116])) &&
         !g_abbe21 && !g_abbe24) {
         if (!(*(int*)&this->pad_28[4])) {
             gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
@@ -2561,8 +2554,8 @@ void CMenuMgr::MapPageInput_58b040() {
 
     const unsigned now = gTime2;
     const bool tick = now - gMapLastInput > 20;
-    const bool zoomIn = (PW(pad, 0xa) && !PW(pad, 0xe)) || gMouseCur[3] || gKeyCur_c00530w[0x222 / 2];
-    const bool zoomOut = (PW(pad, 0xe) && !PW(pad, 0xa)) || gMouseCur[4] || gKeyCur_c00530w[0x224 / 2];
+    const bool zoomIn = (PW(pad, 0xa) && !PW(pad, 0xe)) || gMouseCur[3] || gNewKeyState.extended[5];
+    const bool zoomOut = (PW(pad, 0xe) && !PW(pad, 0xa)) || gMouseCur[4] || gNewKeyState.extended[6];
     float& zoom = (*(float*)&this->pad_53[17]);
     float& centreX = (*(float*)&this->pad_53[21]);
     float& centreY = (*(float*)&this->pad_53[25]);
@@ -2612,9 +2605,9 @@ void CMenuMgr::MapPageInput_58b040() {
     }
 
     ProjectMapCursor(cursorX, cursorY, screen);
-    int horizontal = gKeyCur_c00530w[0x22c / 2] ? 128 : gKeyCur_c00530w[0x22a / 2] ? -128
+    int horizontal = gNewKeyState.extended[10] ? 128 : gNewKeyState.extended[9] ? -128
                                                                                    : 0;
-    int vertical = gKeyCur_c00530w[0x228 / 2] ? 128 : gKeyCur_c00530w[0x226 / 2] ? -128
+    int vertical = gNewKeyState.extended[8] ? 128 : gNewKeyState.extended[7] ? -128
                                                                                  : 0;
     if (PW(pad, 0)) horizontal = PW(pad, 0);
     if (PW(pad, 2)) vertical = PW(pad, 2);
@@ -2703,7 +2696,7 @@ void CMenuMgr::MapPageInput_58b040() {
     if (cursorY > 3000.0f) cursorY = 3000.0f;
     if (cursorY < -3000.0f) cursorY = -3000.0f;
 
-    if (KEYJUST(0xb0) || KEYJUST(0xf0))
+    if ((gNewKeyState.standardKeys[76] && !gOldKeyState.standardKeys[76]) || (gNewKeyState.standardKeys[108] && !gOldKeyState.standardKeys[108]))
         (*(unsigned char*)&this->field_4a) = !(*(unsigned char*)&this->field_4a);
     if (tick)
         gMapLastInput = now;
@@ -3299,11 +3292,11 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
     int rows = (*(unsigned char*)&this->pad_b3[0]) ? 25 : (*(unsigned char*)&this->field_cc) ? 16
                                                                                              : 22;
     CPad* pad = CPad::GetPad(0);
-    if (((KEYJUST(0x23c) || KEYJUST(0x25a)) && (signed char)(*(unsigned char*)&this->pad_28[8]) < 0) || PADJUST(pad, 0x20)) {
+    if ((((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) || (gNewKeyState.extended[33] && !gOldKeyState.extended[33])) &&(signed char)(*(unsigned char*)&this->pad_28[8]) < 0) || PADJUST(pad, 0x20)) {
         (*(unsigned char*)&this->pad_b3[1]) = 0;
         *enter = 1;
     }
-    if (KEYJUST(0x254) && !(*(unsigned char*)&this->pad_1b0c[5])) {
+    if ((gNewKeyState.extended[30] && !gOldKeyState.extended[30]) &&!(*(unsigned char*)&this->pad_1b0c[5])) {
         this->field_1afc = 0x10;
         (*(short*)&this->field_1b04) = 0x101;
         (*(unsigned char*)&this->pad_1b06[0]) = 1;
@@ -3316,8 +3309,8 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
         (*(unsigned char*)&this->pad_1af0[0]) = 0;
         gBindingRepeatTime_c354a0 = gTime2;
     }
-    bool up = gKeyCur_c00530w[0x226 / 2] || pad->Func_551380() || PADJUST(pad, 0x10);
-    bool down = gKeyCur_c00530w[0x228 / 2] || pad->Func_5513b0() || PADJUST(pad, 0x12);
+    bool up = gNewKeyState.extended[7] || pad->Func_551380() || PADJUST(pad, 0x10);
+    bool down = gNewKeyState.extended[8] || pad->Func_5513b0() || PADJUST(pad, 0x12);
     bool wheelUp = gMouseCur[3] && !gMouseOld[3];
     bool wheelDown = gMouseCur[4] && !gMouseOld[4];
     if (up || wheelUp) {
@@ -3340,7 +3333,7 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
     } else {
         MB(0x1aef) = 0;
     }
-    if (KEYJUST(0x218) || PADJUST(pad, 0x1e) || PADJUST(pad, 0x22)) {
+    if ((gNewKeyState.extended[0] && !gOldKeyState.extended[0]) ||PADJUST(pad, 0x1e) || PADJUST(pad, 0x22)) {
         (*(unsigned char*)&this->pad_b3[1]) = 0;
         *back = 1;
     }
@@ -3515,15 +3508,15 @@ void CMenuMgr::Func_593ec0() {
         }
         if ((*(int*)&this->pad_53[1]) == 0 && (*(unsigned char*)&this->pad_158[1]) == 0x29) {
             CPad::GetPad(0);
-            if ((((!gKeyCur_c00530w[0x23c / 2] && gKeyOld_c002c0w[0x23c / 2]) ||
-                  (!gKeyCur_c00530w[0x25a / 2] && gKeyOld_c002c0w[0x25a / 2])) &&
+            if ((((!gNewKeyState.extended[18] && gOldKeyState.extended[18]) ||
+                  (!gNewKeyState.extended[33] && gOldKeyState.extended[33])) &&
                  (signed char)(*(unsigned char*)&this->pad_28[8]) < 0) ||
                 (!PW(CPad::GetPad(0), 0x20) && PW(CPad::GetPad(0), 0x50)))
                 enter = 1, (*(unsigned char*)&this->pad_b3[1]) = 0;
         } else {
             CPad::GetPad(0);
-            if ((((gKeyCur_c00530w[0x23c / 2] && !gKeyOld_c002c0w[0x23c / 2]) ||
-                  (gKeyCur_c00530w[0x25a / 2] && !gKeyOld_c002c0w[0x25a / 2])) &&
+            if ((((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) ||
+                  (gNewKeyState.extended[33] && !gOldKeyState.extended[33])) &&
                  (signed char)(*(unsigned char*)&this->pad_28[8]) < 0) ||
                 (PW(CPad::GetPad(0), 0x20) && !PW(CPad::GetPad(0), 0x50)))
                 enter = 1, (*(unsigned char*)&this->pad_b3[1]) = 0;
@@ -3547,8 +3540,8 @@ void CMenuMgr::Func_593ec0() {
         CPad::GetPad(0);
         bool sound = false;
         if ((gMouseCur[0] && !gMouseOld[0]) ||
-            (CPad::GetPad(0), gKeyCur_c00530w[0x22a / 2] && !gKeyOld_c002c0w[0x22a / 2]) ||
-            (CPad::GetPad(0), gKeyCur_c00530w[0x22c / 2] && !gKeyOld_c002c0w[0x22c / 2]))
+            (CPad::GetPad(0), gNewKeyState.extended[9] && !gOldKeyState.extended[9]) ||
+            (CPad::GetPad(0), gNewKeyState.extended[10] && !gOldKeyState.extended[10]))
             sound = true;
         else {
             CPad* p = CPad::GetPad(0);
@@ -3575,7 +3568,7 @@ void CMenuMgr::Func_593ec0() {
         CPad* p = CPad::GetPad(0);
         if (((PW(p, 0x1e) && !PW(p, 0x4e)) ||
              (p = CPad::GetPad(0), PW(p, 0x22) && !PW(p, 0x52)) ||
-             (CPad::GetPad(0), gKeyCur_c00530w[0x218 / 2] && !gKeyOld_c002c0w[0x218 / 2]))) {
+             (CPad::GetPad(0), gNewKeyState.extended[0] && !gOldKeyState.extended[0]))) {
             char pg = (*(unsigned char*)&this->pad_158[1]);
             if (pg != 0x22 && pg != 0x29 && pg != 0x10 && pg != 0x16 && pg != 0x12 && pg != 0x0e && pg != 0x2b) {
                 (*(unsigned char*)&this->pad_b3[1]) = 0;
@@ -3587,14 +3580,14 @@ void CMenuMgr::Func_593ec0() {
     }
     CPad::GetPad(0);
     bool left = false;
-    if (!gKeyCur_c00530w[0x22a / 2]) {
+    if (!gNewKeyState.extended[9]) {
         CPad::GetPad(0);
         CPad::GetPad(0);
         if (CPad::GetPad(0)->Func_550650() < 0 || PW(CPad::GetPad(0), 0x14))
             left = true;
         else {
             CPad::GetPad(0);
-            if (gKeyCur_c00530w[0x22c / 2] || (CPad::GetPad(0), CPad::GetPad(0)->Func_550650() > 0) ||
+            if (gNewKeyState.extended[10] || (CPad::GetPad(0), CPad::GetPad(0)->Func_550650() > 0) ||
                 PW(CPad::GetPad(0), 0x16)) {
                 if (200 < gTime2 - g_c354a8) {
                     if (IsSliderAction_593ec0(PG(*(int*)&this->pad_53[1])))
@@ -4298,9 +4291,6 @@ void Func_597240() {
     Func_736c90(0.0f);
 }
 
-extern char gUserDisplay[];                                  // 0xc0fd80: timer (label +4, text +0xe, shown +0x38), 4 counters of 0x44
-                                                             // from +0x40 (label +8, type +0x12, text +0x14, shown +0x3e, flash +0x3f,
-                                                             // colour +0x40), +0x150 something shown
 extern unsigned char g_c103af_597;                           // 0xc103af
 extern unsigned char gCounterOn_c354c4[4];                   // 0xc354c4
 float HudOffsetY_597(unsigned char player, float y, char a); // 0x594c20
@@ -4312,7 +4302,7 @@ void DrawBarChart_597(float x, float y, unsigned short width, unsigned char heig
 // start (or a counter flashes); a counter of type 1 is a bar
 // 0x597560
 void Func_597560() {
-    char* t = gUserDisplay;
+    COnscreenTimer* t = &gOnscreenTimer;
     if (gBigMsg3_c35fe8[0] && !g_c354d3)
         return;
     if (g_9e3aa4_594)
@@ -4334,13 +4324,13 @@ void Func_597560() {
     Font_736d70((float)(SW / 640.0 * 640.0));
     Font_736e60(2);
     Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
-    char shown = t[0x38];
+    char shown = t->m_Clock.m_bEnabled;
     if (gPlayerInfos[1].m_ped && !shown)
         gB_c354ba = 0;
     for (int i = 0; i < 4; i++)
-        if (!t[0x40 + i * 0x44 + 0x3e])
+        if (!t->m_aCounters[i].m_bEnabled)
             gCounterOn_c354c4[i] = 0;
-    if (t[0x150] != 1)
+    if (t->m_bDisplay != 1)
         return;
     unsigned short buf[0x80];
     if (shown == 1) {
@@ -4355,10 +4345,10 @@ void Func_597560() {
         CRGBA_72f340 c(0, 0, 0, 0);
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
         if ((gFrameCounter & 4) || !gW_c354b8) {
-            AsciiToGxt_597(t + 0xe, buf);
+            AsciiToGxt_597(t->m_Clock.m_szDisplayedText, buf);
             PrintString((float)(SW - SW / 640.0 * 32.0), timerY, (const char*)buf);
-            if (t[4])
-                PrintString((float)(SW - SW / 640.0 * 32.0 - SW / 640.0 * 90.0), timerY, gText_949960.Get(t + 4));
+            if (t->m_Clock.m_szDescriptionTextKey[0])
+                PrintString((float)(SW - SW / 640.0 * 32.0 - SW / 640.0 * 90.0), timerY, gText_949960.Get(t->m_Clock.m_szDescriptionTextKey));
         }
     } else {
         counterY = HudOffsetY_597(pl, (float)(h448 * 148.0), 12);
@@ -4368,10 +4358,10 @@ void Func_597560() {
             counterY = (float)(counterY + h448 * 72.0);
     }
     for (int i = 0; i < 4; i++) {
-        char* c = t + 0x40 + i * 0x44;
-        if (c[0x3e] != 1)
+        COnscreenCounterEntry* c = &t->m_aCounters[i];
+        if (c->m_bEnabled != 1)
             continue;
-        if (!gCounterOn_c354c4[i] && c[0x3f] == 1)
+        if (!gCounterOn_c354c4[i] && c->m_bFlashWhenFirstDisplayed == 1)
             gTimerFlash_c354bc[i] = 1;
         gCounterOn_c354c4[i] = 1;
         if (gTimerFlash_c354bc[i]) {
@@ -4382,23 +4372,23 @@ void Func_597560() {
         if (!(gFrameCounter & 4) && gTimerFlash_c354bc[i])
             continue;
         CRGBA_72f340 col(0, 0, 0, 0);
-        FontSetColor(*gHudColours.GetRGBA(&col, (unsigned char)c[0x40]));
+        FontSetColor(*gHudColours.GetRGBA(&col, c->m_nColourId));
         double hh = gScreenH / 448.0;
         float y = (float)(hh * (20.0 * hh * i) + counterY);
-        if (*(short*)(c + 0x12) != 1) {
-            AsciiToGxt_597(c + 0x14, buf);
+        if ((short)c->m_nType != 1) {
+            AsciiToGxt_597(c->m_szDisplayedText, buf);
             PrintString((float)(SW - SW / 640.0 * 32.0), y, (const char*)buf);
         } else {
-            short v = (short)atoi(c + 0x14);
+            short v = (short)atoi(c->m_szDisplayedText);
             CRGBA_72f340 bg(0, 0, 0, 0);
             CRGBA_72f340 fg(0, 0, 0, 0);
-            gHudColours.GetRGBA(&fg, (unsigned char)c[0x40]);
+            gHudColours.GetRGBA(&fg, c->m_nColourId);
             double ww = (float)SW / 640.0;
             DrawBarChart_597((float)(SW - ww * 32.0 - ww * 61.0), (float)(hh * 6.0 + y), (unsigned short)(int)(ww * 61.0),
                              (unsigned char)(int)(hh * 9.0), (float)(v / 100.0 * 100.0), 0, 0, 1, fg, bg);
         }
-        if (c[8])
-            PrintString((float)(SW - SW / 640.0 * 32.0 - SW / 640.0 * 90.0), y, gText_949960.Get(c + 8));
+        if (c->m_szDescriptionTextKey[0])
+            PrintString((float)(SW - SW / 640.0 * 32.0 - SW / 640.0 * 90.0), y, gText_949960.Get(c->m_szDescriptionTextKey));
     }
 }
 
@@ -5156,8 +5146,8 @@ void Func_59a7f0() {
     if (mode == 0x2a || mode == 0x28 || mode == 0x34 || mode == 0x27)
         scope = true;
     if (!*(int*)(ped + 0x71c) && (*(unsigned char*)(*(char**)(ped + 0x480) + 0x34) & 8) &&
-        (!(*(CPedIntel**)(ped + 0x47c))->Func_61d310() ||
-         !*((char*)(*(CPedIntel**)(ped + 0x47c))->Func_61d310() + 0xe))) {
+        (!(*(CPedIntelligence**)(ped + 0x47c))->Func_61d310() ||
+         !*((char*)(*(CPedIntelligence**)(ped + 0x47c))->Func_61d310() + 0xe))) {
         short m = CAMMODE_59A;
         if ((m == 0x35 || m == 0x37 || m == 0x41) && *(int*)(ped + 0x530) != 0x3b && *(int*)(ped + 0x530) != 0x39) {
             int w = WEAPON_59A(ped);
@@ -5379,7 +5369,7 @@ void Func_59b2f0() {
                               (int)HudOffsetY_597(1, HudOffsetY_597(gPlayerIndex, SH / 448.0 * 164.0, 12), 12));
         bool breath = false, breath2 = false;
         char* v;
-        if ((*(CPedIntel**)(ped + 0x47c))->GetTaskSwim() ||
+        if ((*(CPedIntelligence**)(ped + 0x47c))->GetTaskSwim() ||
             ((*(unsigned*)(ped + 0x46c) & 0x100) && (v = *(char**)(ped + 0x58c)) && (*(unsigned*)(v + 0x40) & 0x100) &&
              (*(unsigned char*)(v + 0x42b) & 0x40)) ||
             (GetStatModifier_59b(8) > *(float*)(*(char**)(ped + 0x480) + 0x44) &&
@@ -5388,7 +5378,7 @@ void Func_59b2f0() {
             g_c3552c_59b = gTimeMs;
         }
         if (((char*)gPlayerInfos[1].m_ped) &&
-            ((*(CPedIntel**)(((char*)gPlayerInfos[1].m_ped) + 0x47c))->GetTaskSwim() ||
+            ((*(CPedIntelligence**)(((char*)gPlayerInfos[1].m_ped) + 0x47c))->GetTaskSwim() ||
              ((*(unsigned*)(((char*)gPlayerInfos[1].m_ped) + 0x46c) & 0x100) && (v = *(char**)(((char*)gPlayerInfos[1].m_ped) + 0x58c)) &&
               (*(unsigned*)(v + 0x40) & 0x100) && (*(unsigned char*)(v + 0x42b) & 0x40)) ||
              GetStatModifier_59b(8) > *(float*)(*(char**)(((char*)gPlayerInfos[1].m_ped) + 0x480) + 0x44))) {
@@ -5579,23 +5569,23 @@ unsigned CHudColours::GetIntColour(unsigned char i) {
 
 // HUD colour table at 0xc3633c: 4-byte RGBA entries
 // 0x59c7a0
-CRGBA_72f340* CHudColours::GetRGBA(CRGBA_72f340* out, unsigned char i) {
+CRGBA* CHudColours::GetRGBA(CRGBA* out, unsigned char i) {
     unsigned char* e = (unsigned char*)this + i * 4;
-    out->CRGBA_72f340::CRGBA_72f340(e[0], e[1], e[2], e[3]);
+    out->CRGBA::CRGBA(e[0], e[1], e[2], e[3]);
     return out;
 }
 
 // colour i with the given alpha
 // 0x59c7d0
-CRGBA_72f340* CHudColours::GetRGB(CRGBA_72f340* out, unsigned char i, unsigned char a) {
+CRGBA* CHudColours::GetRGB(CRGBA* out, unsigned char i, unsigned char a) {
     unsigned char* e = (unsigned char*)this + i * 4;
-    out->CRGBA_72f340::CRGBA_72f340(e[0], e[1], e[2], a);
+    out->CRGBA::CRGBA(e[0], e[1], e[2], a);
     return out;
 }
 
 // 0x59c690
-CRGBA_72f340* CHudColours::Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4) {
-    CRGBA_72f340* e = (CRGBA_72f340*)((unsigned char*)this + a0 * 4);
+CRGBA* CHudColours::Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4) {
+    CRGBA* e = (CRGBA*)((unsigned char*)this + a0 * 4);
     e->r = a1;
     e->g = a2;
     e->b = a3;

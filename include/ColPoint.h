@@ -21,7 +21,7 @@ public:
     char Func_483720();                               // 0x483720 returns surfaceB (+0x23)
     void Func_47f3e0(float a0);                       // 0x47f3e0 sets normal.x (+0x10)
     void Func_48ecd0(char a0);                        // 0x48ecd0 sets the byte at +0x25 (in field_24)
-    void Assign(void* o);                             // 0x41aa00  (from Ped.cpp)
+    CColPoint* Assign(const CColPoint* o);            // 0x41aa00 operator= of the original (ret 4: returns this); skips +0xc, +0x1c, +0x24, +0x26
     void GetSurfaceA_410460(unsigned char* out);      // 0x410460 the 3 bytes at +0x20
     void SetSurfaceB_4104a0(const unsigned char* in); // 0x4104a0 the 3 bytes at +0x23
     void GetSurfaceB_4104c0(unsigned char* out);      // 0x4104c0

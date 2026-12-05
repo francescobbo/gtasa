@@ -5,7 +5,6 @@
 // a byte at +0x40; no owner proved (all methods are dead)
 class CHashSlotAccessors {
 public:
-    void Func_450270(char a0);
     void Func_450850(int a0);
     void Func_450860(int a0);
     void Func_45f570(float a0);

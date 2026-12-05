@@ -7,7 +7,6 @@
 #include <new>
 #include "List_4b0300.h"
 #include "IKBone.h"
-#include "tasks/IKTask.h"
 #include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Task.h"
@@ -32,9 +31,6 @@ extern unsigned short gScanCode;                  // 0xc100c0
 void ClearScanCodes();                            // 0x57c660
 extern char g_ca21d4_636;                         // 0xca21d4
 void* GetAssociation_636(void* clump, int id);    // 0x4e07c0
-struct CIKTask5c_636 {
-    void* Ctor_656210(const char* a1, CEntity* a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); // 0x656210 (0x5c task)
-};
 CVector* RwV3dTransformVector(CVector* out, const CVector* in, const void* m); // 0x8225d0 (RenderWare)
 CVector* RwV3dTransformPoint(CVector* out, const CVector* in, const void* m);  // 0x822570 (RenderWare)
 float RwV3dLength(const CVector* v);                                           // 0x8222d0 (RenderWare)
@@ -250,17 +246,17 @@ void CIkMgr::Func_635ed0(void* chain) {
 extern float g_945e58; // 0x945e58
 // 0x635f30
 bool CIkMgr::Func_635f30(CPed* ped) {
-    CIKTask_636* t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (!t)
         return false;
-    return t->Func_655df0(0) != 0;
+    return t->GetTaskAtSlot(0) != 0;
 }
 
 // 0x635f70
 int CIkMgr::Func_635f70(CPed* ped) {
-    CIKTask_636* t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (t) {
-        CIKTask_636* s = (CIKTask_636*)t->Func_655df0(0);
+        CTaskSimpleIKManager* s = (CTaskSimpleIKManager*)t->GetTaskAtSlot(0);
         if (s)
             return ((CTaskSimpleIKChain*)s)->Func_656570();
     }
@@ -271,8 +267,8 @@ int CIkMgr::Func_635f70(CPed* ped) {
 // 0x636020
 void CIkMgr::Func_636020(CPed* ped, int t) {
     CTaskManager* tasks = ped->GetIntelligence()->GetTaskManager();
-    CIKTask_636* manager = (CIKTask_636*)tasks->GetTaskSecondary(5);
-    CTaskSimpleIKChain* chain = (CTaskSimpleIKChain*)manager->Func_655df0(0);
+    CTaskSimpleIKManager* manager = (CTaskSimpleIKManager*)tasks->GetTaskSecondary(5);
+    CTaskSimpleIKChain* chain = (CTaskSimpleIKChain*)manager->GetTaskAtSlot(0);
     if (chain)
         chain->StartBlendOut(t);
 }
@@ -280,10 +276,10 @@ void CIkMgr::Func_636020(CPed* ped, int t) {
 // the ped's IK task (secondary slot 5) has chain `chain` (its sub task chain + 1)
 // 0x636060
 bool CIkMgr::Func_636060(int chain, CPed* ped) {
-    CIKTask_636* t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (!t)
         return false;
-    return t->Func_655df0(chain + 1) != 0;
+    return t->GetTaskAtSlot(chain + 1) != 0;
 }
 
 // a chain for the ped (skinned, flag 0x20000000) from bone a4 to v1-.. (0x635a20); false when the
@@ -425,9 +421,9 @@ bool CIkMgr::Func_636670(CPed* ped) {
         return false;
     if (ped->field_474 & 0x400000) {
         CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
-        CIKTask_636* t = (CIKTask_636*)tm->GetTaskSecondary(5);
-        if (t && t->Func_655df0(0)) {
-            CTaskSimpleIKChain* s = (CTaskSimpleIKChain*)((CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5))->Func_655df0(0);
+        CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)tm->GetTaskSecondary(5);
+        if (t && t->GetTaskAtSlot(0)) {
+            CTaskSimpleIKChain* s = (CTaskSimpleIKChain*)((CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5))->GetTaskAtSlot(0);
             if (s)
                 s->StartBlendOut(250);
         }
@@ -449,11 +445,11 @@ void CIkMgr::Func_636750(const char* a1, CPed* ped, CEntity* a3, int a4, int a5,
     if (!force && (!Func_636670(ped) || g_ca21d4_636))
         return;
     CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
-    CIKTask_636* t = (CIKTask_636*)tm->GetTaskSecondary(5);
+    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)tm->GetTaskSecondary(5);
     if (!t) {
         CTaskSimpleIKManager* nt = new CTaskSimpleIKManager();
         (ped->GetIntelligence()->GetTaskManager())->SetTaskSecondary((CTask*)nt, 5);
-        t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+        t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     }
     CVector v;
     v.x = 0.0f;
@@ -461,11 +457,10 @@ void CIkMgr::Func_636750(const char* a1, CPed* ped, CEntity* a3, int a4, int a5,
     v.z = 0.0f;
     if (pos)
         v = *pos;
-    CTaskSimpleIKLookAt* s = (CTaskSimpleIKLookAt*)t->Func_655df0(0);
+    CTaskSimpleIKLookAt* s = (CTaskSimpleIKLookAt*)t->GetTaskAtSlot(0);
     if (!s) {
-        void* mem = CTask::operator new(0x5c);
-        void* nt = mem ? ((CIKTask5c_636*)mem)->Ctor_656210(a1, a3, a4, a5, v, a7, a8, a9, a10) : 0;
-        t->Func_655d70(nt, 0);
+        CTaskSimpleIKLookAt* nt = new CTaskSimpleIKLookAt(a1, a3, a4, a5, v, a7, a8, a9, a10);
+        t->AddIKChainTask(nt, 0);
         return;
     }
     if (a10 < s->field_59)
@@ -480,20 +475,17 @@ void CIkMgr::Func_636750(const char* a1, CPed* ped, CEntity* a3, int a4, int a5,
     s->Func_6564b0((int)(intptr_t)a1, ped, a3, a4, a5, v, a7, a8, a9, a10);
 }
 
-struct CIKTaskPoint_636 {
-    void* Ctor_6565a0(const char* name, int chain, int a4, int a5, CVector pos, float a7, int a8); // 0x6565a0 (0x5c task)
-};
 // the ped's IK task (created when missing) gets (or updates) sub task chain + 1 (0x6565a0)
 // 0x636940
 void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, int a4, int a5, CVector* pos, float a7,
                                 int a8, float range) {
     if (!Func_636590(ped, range))
         return;
-    CIKTask_636* t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (!t) {
         CTaskSimpleIKManager* nt = new CTaskSimpleIKManager();
         (ped->GetIntelligence()->GetTaskManager())->SetTaskSecondary((CTask*)nt, 5);
-        t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+        t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     }
     CVector v;
     v.x = 0.0f;
@@ -502,14 +494,13 @@ void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, int a4, int a5,
     if (pos)
         v = *pos;
     int i = chain + 1;
-    CTaskSimpleIKPointArm* s = (CTaskSimpleIKPointArm*)t->Func_655df0(i);
+    CTaskSimpleIKPointArm* s = (CTaskSimpleIKPointArm*)t->GetTaskAtSlot(i);
     if (s) {
         s->Func_656830((unsigned)(intptr_t)name, a4, a5, *(unsigned*)&v.x, *(unsigned*)&v.y, *(unsigned*)&v.z, a7, a8);
         return;
     }
-    void* mem = CTask::operator new(0x5c);
-    void* nt = mem ? ((CIKTaskPoint_636*)mem)->Ctor_6565a0(name, chain, a4, a5, v, a7, a8) : 0;
-    t->Func_655d70(nt, i);
+    CTaskSimpleIKPointArm* nt = new CTaskSimpleIKPointArm(name, chain, (CEntity*)(intptr_t)a4, a5, v, a7, a8);
+    t->AddIKChainTask(nt, i);
 }
 
 // 0x89bd30 target: ??__Eg_c9d018@@YAXXZ
@@ -623,9 +614,9 @@ void IKChain_c::Func_635b80(int param_2) {
 
 // 0x635fb0
 void CIkMgr::Func_635fb0(CPed* ped, CVector* out) {
-    CIKTask_636* manager = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* manager = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (manager) {
-        CTaskSimpleIKChain* chain = (CTaskSimpleIKChain*)manager->Func_655df0(0);
+        CTaskSimpleIKChain* chain = (CTaskSimpleIKChain*)manager->GetTaskAtSlot(0);
         if (chain) {
             CVector v;
             *out = *chain->Func_656580(&v);
@@ -637,17 +628,17 @@ void CIkMgr::Func_635fb0(CPed* ped, CVector* out) {
 
 // 0x6360a0
 void CIkMgr::Func_6360a0(int chain, CPed* ped, int time) {
-    CIKTask_636* manager = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
-    CTaskSimpleIKChain* c = (CTaskSimpleIKChain*)manager->Func_655df0(chain + 1);
+    CTaskSimpleIKManager* manager = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKChain* c = (CTaskSimpleIKChain*)manager->GetTaskAtSlot(chain + 1);
     if (c)
         c->StartBlendOut(time);
 }
 
 // 0x6360e0
 bool CIkMgr::Func_6360e0(CPed* ped, int chain) {
-    CIKTask_636* manager = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* manager = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (manager) {
-        CTaskSimpleIKChain* c = (CTaskSimpleIKChain*)manager->Func_655df0(chain);
+        CTaskSimpleIKChain* c = (CTaskSimpleIKChain*)manager->GetTaskAtSlot(chain);
         if (c)
             return ((IKChain_c*)(intptr_t)c->Func_656090())->Func_635bd0();
     }

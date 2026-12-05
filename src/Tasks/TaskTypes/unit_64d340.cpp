@@ -22,7 +22,6 @@ void AssocDeleteCB(void*, void*);                                  // 0x4db9e0, 
 // Callees: prototypes guessed from the call sites; placeholders where the asm builds objects.
 
 void* Func_639c00(unsigned size);                                                   // 0x639c00 operator new
-void* __fastcall Func_651550_on(void* obj, int, int time, bool a, bool b, float r); // 0x651550 call on obj (placeholder)
 char __fastcall Func_76dcb0(void* weapon, int);                                     // 0x76dcb0 (the weapon slot's info: GetWeaponInfo(type, 1)->field_0 == 0)
 static inline void* CurWeapon_64d340(void* ped) { return (char*)ped + 0x5a0 + *(char*)((char*)ped + 0x718) * 0x1c; }
 void* __fastcall Func_641f30(void* obj, int, unsigned a, unsigned b, unsigned c, unsigned d);                         // 0x641f30 (ctor, ret 0x10)
@@ -67,11 +66,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
             return CreateFirstSubTask(p);
         }
         field_34 = -1;
-        void* obj = Func_639c00(0x20);
-        if (obj != 0) {
-            return Func_651550_on(obj, 0, 2000, false, false, g_8a251c);
-        }
-        return 0;
+        return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
     }
     // r == 0xca: ped distance check
     Func_640ff0(ped);
@@ -658,7 +653,6 @@ void* __fastcall Func_654f40_on(void* obj, int);                                
 void* __fastcall Func_499130_on(void* obj, int, void* ref, int a, int b, float c, float d, float e, int f, int g); // 0x499130 (thiscall, placeholder)
 void __fastcall Func_6550a0_on(void* obj, int, void* task);                                                        // 0x6550a0 sequence add (thiscall, placeholder)
 
-void* __fastcall Func_651550_on2(void* obj, int, int time, char a, char b, float r); // 0x651550 (thiscall, placeholder)
 void* __fastcall Func_642c90_on(void* self, int);                                    // 0x642c90 (member, no args)
 void* __fastcall Func_642d20_on(void* self, int, void* ped);                         // 0x642d20 (member, ret 4)
 char __fastcall Func_5fbea0_on(void* obj, int /* unused edx */);                     // 0x5fbea0 (thiscall, placeholder)
@@ -736,13 +730,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(void* a_) {
         void* t = Func_639c00(0x28);
         void* v = t ? ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;
         Func_6550a0_on(self, 0, v);
-        void* w = Func_639c00(0x20);
-        if (w != 0) {
-            void* x = Func_651550_on2(w, 0, 2000, 0, 0, g_8a251c);
-            Func_6550a0_on(self, 0, x);
-            return ret;
-        }
-        Func_6550a0_on(self, 0, 0);
+        Func_6550a0_on(self, 0, new CTaskSimpleStandStill(2000, false, false, g_8a251c));
         return ret;
     }
     return 0;
@@ -762,9 +750,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
         if (*ref1 != 0) (*ref1)->RegisterReference(ref1);
         if (*ref1 == 0) {
             if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
-                void* o = Func_639c00(0x20);
-                if (o != 0) return Func_651550_on2(o, 0, -1, 0, 0, g_8a251c);
-                return 0;
+                return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
             }
         }
     }
@@ -774,9 +760,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
     if (*ref2 != 0) (*ref2)->RegisterReference(ref2);
     if (*ref2 == 0) {
         if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
-            void* o = Func_639c00(0x20);
-            if (o != 0) return Func_651550_on2(o, 0, -1, 0, 0, g_8a251c);
-            return 0;
+            return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
         }
     } else if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
         void* so = Func_639c00(0x40);
@@ -789,13 +773,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
         void* t = Func_639c00(0x28);
         void* v = t ? (void*)::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;
         Func_6550a0_on(self, 0, v);
-        void* w = Func_639c00(0x20);
-        if (w != 0) {
-            void* x = Func_651550_on2(w, 0, 2000, 0, 0, g_8a251c);
-            Func_6550a0_on(self, 0, x);
-            return uVar5;
-        }
-        Func_6550a0_on(self, 0, 0);
+        Func_6550a0_on(self, 0, new CTaskSimpleStandStill(2000, false, false, g_8a251c));
         return uVar5;
     }
     return holder;

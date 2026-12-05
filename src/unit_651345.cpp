@@ -4,17 +4,17 @@
 #include "PedIntelligence.h"
 
 // 0x651370
-void CPedIntelScan_61ff::Func_651370(char a0, char a1, char a2) {
-    field_c = a0;
-    field_d = a1;
-    field_e = a2;
+void CPedAcquaintanceScanner::Func_651370(char a0, char a1, char a2) {
+    m_bScanAllowedScriptPed = a0;
+    m_bScanAllowedInVehicle = a1;
+    m_bScanAllowedScriptedTask = a2;
 }
 
 // 0x6513a0
 void CPedIntelligence::Func_6513a0(char a0, char a1, char a2) {
-    field_244 = a0;
-    field_245 = a1;
-    field_246 = a2;
+    m_eventScanner.m_pedAcquaintanceScanner.m_bScanAllowedScriptPed = a0;
+    m_eventScanner.m_pedAcquaintanceScanner.m_bScanAllowedInVehicle = a1;
+    m_eventScanner.m_pedAcquaintanceScanner.m_bScanAllowedScriptedTask = a2;
 }
 
 // CPedIntelligence::Func_651390 (declared in PedIntelligence.h): GetTaskSecondary (0x6ad9d0) on the

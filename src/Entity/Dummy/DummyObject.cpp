@@ -19,7 +19,7 @@ CObject* CDummyObject::Func_5b59b0() {
     m_flags &= ~0x2000;
     if (!o)
         return 0;
-    gBrains.Func_4756e0((char*)o, 1, 0);
+    gBrains.CheckIfNewEntityNeedsScript((char*)o, 1, 0);
     m_flags &= ~0x81;
     ((CEntity*)o)->m_lod = m_lod;
     m_lod = 0;

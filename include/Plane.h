@@ -18,7 +18,7 @@ public:
     void Func_70ad10();                 // 0x70ad10
     virtual void ProcessControlInputs(int a0);                                  // 0x6ffb80 (slot 24)
     virtual void Vfunc68();                                                     // 0x700590 (slot 68)
-    virtual void VehicleDamage(float p2, int a1, int a2, int a3, int a4, int p7); // 0x701310 (slot 56)
+    virtual void VehicleDamage(float impulse, unsigned short piece, CEntity* damager, CVector* position, CVector* normal, int weapon); // 0x701310 (slot 56)
     void Render();
     void Fix();                                              // 0x6ff950 (vtable slot 50; the CAutomobile one is 0x6d1140)
     void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6ffa40 (slot 27: calls CAutomobile's 0x6d4a20)

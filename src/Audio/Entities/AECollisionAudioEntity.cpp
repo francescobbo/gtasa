@@ -9,7 +9,7 @@
 #include "BaseModelInfo.h"
 #include "Vehicle.h"
 #include "Ped.h"
-#include "Intel.h"
+#include "PedIntelligence.h"
 #include "Physical.h"
 #include "Placeable.h"
 #include "StaticObjects.h"
@@ -483,7 +483,7 @@ void CAECollisionAudioEntity::ReportWaterSplash(CEntity* e, float vol, char forc
     if (type == 3) {
         if (!force)
             return;
-        if (((CIntel*)((CPed*)e)->m_intelligence)->GetTaskSwim())
+        if (((CPedIntelligence*)((CPed*)e)->m_intelligence)->GetTaskSwim())
             return;
         speed = 1.26f;
         base = (float)(base - 6.0);

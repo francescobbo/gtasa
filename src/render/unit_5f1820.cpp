@@ -6,6 +6,7 @@
 #include "SurfaceInfos.h"
 #include "Camera.h"
 #include "Vector.h"
+#include "Box.h"
 #include <windows.h>
 #include <math.h>
 #include <stdio.h>
@@ -13,7 +14,6 @@
 #include "Pool.h"
 #include <new>
 #include <stdlib.h>
-#include "Unk_5cd0de.h"
 #include "CustomEnvMapPipeMaterialData.h"
 #include "PPTriPlantBuffer.h"
 #include "Unk_unit_5f1820.h"
@@ -262,6 +262,14 @@ signed char EncodeEnvMapComponent_5f1b80(float component) {
 
 // 0x5f1ba0
 float Func_5f1ba0(char a0) { return a0 * 0.125; }
+
+// 0x5f1bc0 / 0x5f1bd0 / 0x5f3b50 / 0x5f3b60: get / set of an int at +0x10 of an unidentified object (no caller)
+// name inferred: only an int get/set at +0x10, next to the custom pipeline material accessors
+class CMaterialPipeParam_5f1bc0 {
+public:
+    char pad_0[0x10];
+    int field_10; // +0x10
+};
 
 // 0x5f1bc0
 int Func_5f1bc0(CMaterialPipeParam_5f1bc0* p0) { return p0->field_10; }
@@ -2612,19 +2620,13 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
 }
 
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20 n points through m
-// kept: the shared CBox has a constructor (0x41a870), which a local would run; the original's locals have none
-struct CBox_5f8 {
-    void Set(const CVector& mn, const CVector& mx); // 0x40ffa0
-    void Recalc();                                  // 0x40ffd0 min/max sorted per axis
-    CVector mn, mx;
-};
 // kept: the shared CColSphere is 0x14 bytes (surface part); the original's local is 0x10, so 0x5f8d20 loses match
 struct CSphere_5f8 {
     void Set(float r, const CVector& c); // 0x41aa60
     CVector c;
     float r;
 };
-bool TestSphereBox(CSphere_5f8* s, CBox_5f8* b);                                 // 0x4109f0
+bool TestSphereBox(CSphere_5f8* s, CBox* b);                                // 0x4109f0
 void Func_5f7d40(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last); // 0x5f7d40
 void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last); // 0x5f86e0
 // takes triangle records for first..last (frame slot a2, or all for 0xfafafafa) that have none, when a
@@ -2725,7 +2727,7 @@ bool Func_5f8d20(CVector* cam, int a2) {
                     }
                     CVector out[2];
                     TransformPoints(out, 2, e->m_matrix, pts);
-                    CBox_5f8 box;
+                    CBox box;
                     box.Set(out[0], out[1]);
                     box.Recalc();
                     CSphere_5f8 s;
@@ -4228,7 +4230,7 @@ int Func_5f8bc0(int* param_1, int param_2, int param_3) {
                         }
                         CVector vec2[2]; // the two transformed corners (vecA, vecB)
                         CSphere_5f8 sphere;
-                        CBox_5f8 boxOut;
+                        CBox boxOut;
                         TransformPoints(vec2, 2, entity->m_matrix, (CVector*)boxData);
                         boxOut.Set(vec2[0], vec2[1]);
                         boxOut.Recalc();

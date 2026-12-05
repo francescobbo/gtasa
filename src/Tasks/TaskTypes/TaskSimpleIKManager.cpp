@@ -4,6 +4,8 @@
 #include "tasks/TaskSimpleClasses.h"
 
 extern char gTaskSimpleIKManagerVtbl_8b92dc[]; // 0x8b92dc
+// the out-of-line copy of the ctor that Clone (0x65c520) inlines (the inline one in TaskSimpleClasses.h is
+// not emitted without a user in this unit, so this copy stays a written-out member to keep its thiscall)
 // 0x655c20
 char* CTaskSimpleIKManager::Ctor_655c20() {
     char* b = (char*)this;

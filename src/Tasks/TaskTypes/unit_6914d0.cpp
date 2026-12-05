@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include "Event.h"
 #include "Weapon.h"
-#include "TaskMgr.h"
+#include "TaskManager.h"
 #include "PedIntelligence.h"
 #include "Vector2D.h"
 #include "Timer.h"
@@ -313,7 +313,7 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
     if (field_34 & 1)
         return CreateFirstSubTask(ped);
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
-    CTaskMgr* mgr = (CTaskMgr*)((char*)ped->m_intelligence + 4);
+    CTaskManager* mgr = (CTaskManager*)((char*)ped->m_intelligence + 4);
     switch (m_pSubTask->GetTaskType()) {
         case 0x3fc:
             if (intel->Func_61d310()) {

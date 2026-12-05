@@ -10,8 +10,8 @@
 #include "events/EventClasses.h"
 #include "Speech.h"
 #include "IkMgr.h"
-#include "Unk_515960.h"
-#include "Unk_548b80.h"
+#include "List_515960.h"
+#include "FireMgr.h"
 #include <math.h>
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -765,7 +765,7 @@ void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(void* p) {
                 if (!(d.MagnitudeSqr() < 25.0))
                     break;
                 for (int i = 0; i < 16; i++) {
-                    CPed* other = ped->GetIntelligence()->field_e0[i];
+                    CPed* other = (CPed*)ped->GetIntelligence()->m_vehicleScanner.m_apEntities[i]; // sic: the scanned vehicles (+0xe0), typed CPed* by the callee
                     if (other && Func_60f820(other, &field_1c, 0.125f))
                         return Func_681490(ped, 0);
                 }

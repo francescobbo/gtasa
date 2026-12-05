@@ -5,9 +5,8 @@
 #include "Clothes.h"
 #include <new>
 #include "DamageCalc.h"
-#include "ModelInfo.h"
 #include "AttractorScanner.h"
-#include "Scanner.h"
+#include "EntityScanner.h"
 #include "Vehicle.h"
 #include "Object.h"
 #include "IkMgr.h"
@@ -25,9 +24,8 @@
 #include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedGroup.h"
-#include "Unk_548b80.h"
+#include "FireMgr.h"
 #include "events/EventClasses.h"
-#include "events/EventHandler_4cd.h"
 #include "Task.h"
 #include "Timer.h"
 #include "DecisionMakers.h"
@@ -63,14 +61,14 @@ public:
 
 // the scanner's 16 entities and its closest one released
 // 0x61bc00
-void CScanner::Clear() {
-    void** e = (void**)ents;
+void CEntityScanner::Clear() {
+    void** e = (void**)m_apEntities;
     for (int i = 0; i < 16; i++, e++)
         if (*e) {
             ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);
             *e = 0;
         }
-    void** c = (void**)&closest;
+    void** c = (void**)&m_pClosestEntityInRange;
     if (*c) {
         ((CEntity*)*c)->CleanUpOldReference((CEntity**)c);
         *c = 0;
@@ -83,12 +81,12 @@ char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
 // every `period` frames: the 16 nearest entities of list `list` (0..2) within the ped's range
 // (the larger of intelligence +0xbc / +0xc0), from the repeat sectors round the ped
 // 0x61bc40
-void CScanner::Func_61bc40(int list, CPed* ped) {
-    CScanner* sc = this;
-    bool due = sc->counter == 0;
-    sc->counter++;
-    if (sc->counter > sc->period)
-        sc->counter = 0;
+void CEntityScanner::ScanForEntitiesInRange(int list, CPed* ped) {
+    CEntityScanner* sc = this;
+    bool due = sc->m_counter == 0;
+    sc->m_counter++;
+    if (sc->m_counter > sc->m_period)
+        sc->m_counter = 0;
     if (!due)
         return;
     this->Clear();
@@ -148,10 +146,10 @@ void CScanner::Func_61bc40(int list, CPed* ped) {
                 if (!(r2 > d2))
                     continue;
                 for (int i = 0; i < 16; i++) {
-                    if (!sc->ents[i]) {
+                    if (!sc->m_apEntities[i]) {
                         count++;
                         dists[i] = d2;
-                        sc->ents[i] = e;
+                        sc->m_apEntities[i] = e;
                         break;
                     }
                     if (dists[i] > d2) {
@@ -161,10 +159,10 @@ void CScanner::Func_61bc40(int list, CPed* ped) {
                         int n = (int)c;
                         for (int j = n; j > i; j--) {
                             dists[j] = dists[j - 1];
-                            sc->ents[j] = sc->ents[j - 1];
+                            sc->m_apEntities[j] = sc->m_apEntities[j - 1];
                         }
                         dists[i] = d2;
-                        sc->ents[i] = e;
+                        sc->m_apEntities[i] = e;
                         if (count < 16)
                             count++;
                         break;
@@ -174,22 +172,22 @@ void CScanner::Func_61bc40(int list, CPed* ped) {
         }
     }
     for (int i = 0; i < count; i++)
-        if (sc->ents[i])
-            sc->ents[i]->RegisterReference((CEntity**)&sc->ents[i]);
-    if (sc->ents[0]) {
-        sc->closest = sc->ents[0];
-        sc->ents[0]->RegisterReference((CEntity**)&sc->closest);
+        if (sc->m_apEntities[i])
+            sc->m_apEntities[i]->RegisterReference((CEntity**)&sc->m_apEntities[i]);
+    if (sc->m_apEntities[0]) {
+        sc->m_pClosestEntityInRange = sc->m_apEntities[0];
+        sc->m_apEntities[0]->RegisterReference((CEntity**)&sc->m_pClosestEntityInRange);
     }
 }
 
 // 0x61c0a0
-void CScanner::Func_61c0a0(CPed* p) {
+void CVehicleScanner::ScanForVehiclesInRange(CPed* p) {
     if (!p->IsAlive())
         return;
     if (p->field_58c && (p->field_46c & 0x100)) {
         if (p->m_createdBy == 2)
-            Func_61bc40(0, p);
-        CEntity** slot = &closest;
+            CEntityScanner::ScanForEntitiesInRange(0, p);
+        CEntity** slot = &m_pClosestEntityInRange;
         if (*slot)
             (*slot)->CleanUpOldReference((CEntity**)slot);
         *slot = (CEntity*)p->field_58c;
@@ -197,25 +195,25 @@ void CScanner::Func_61c0a0(CPed* p) {
             (*slot)->RegisterReference((CEntity**)slot);
         return;
     }
-    Func_61bc40(0, p);
+    CEntityScanner::ScanForEntitiesInRange(0, p);
 }
 
 // 0x61c120
-int CPedIntelligence::Func_61c120() { return field_4c; }
+CEntity* CVehicleScanner::GetClosestVehicleInRange() { return m_pClosestEntityInRange; }
 
 // 0x61c130
-void CPedIntelligence::Func_61c130(CPed* ped) {
+void CPedScanner::ScanForPedsInRange(CPed* ped) {
     if (ped->IsAlive())
-        ((CScanner*)this)->Func_61bc40(1, ped);
+        CEntityScanner::ScanForEntitiesInRange(1, ped);
 }
 
 // 0x61c160
-CEntity* CScanner::GetClosest() { return closest; }
+CEntity* CPedScanner::GetClosestPedInRange() { return m_pClosestEntityInRange; }
 
 // 0x61c170
-void CPedIntelligence::Func_61c170(CPed* p) {
+void CObjectScanner::ScanForObjectsInRange(CPed* p) {
     if ((!p->field_58c || !(p->field_46c & 0x100)) && p->IsAlive())
-        ((CScanner*)this)->Func_61bc40(2, p);
+        CEntityScanner::ScanForEntitiesInRange(2, p);
 }
 
 // 0x61c1d0
@@ -415,18 +413,8 @@ void CDecisionMakers::Func_61cb60() { LoadEventMap(eventMap, "PedEvent.txt"); }
 // ---- 0x61cbc0
 // the intelligence's health/anger tracker (+0x174): events when the ped's health (or a mission
 // ped's vehicle health) or the anger level crosses a threshold since the last call
-struct CPedLevels_61c {
-    void Func_61cbc0(CPed* ped); // 0x61cbc0
-    unsigned char anger;         // +0x0
-    unsigned char lastAnger;     // +0x1
-    char pad2[0xe];
-    unsigned char health;        // +0x10
-    unsigned char lastHealth;    // +0x11
-    unsigned char vehHealth;     // +0x12 (a byte, so the 300/600 tests of 0x61cbc0 are odd, sic)
-    unsigned char lastVehHealth; // +0x13
-};
 // 0x61cbc0
-void CPedLevels_61c::Func_61cbc0(CPed* ped) {
+void CMentalState::Process(CPed* ped) {
     health = (unsigned char)(int)ped->field_540;
     if (ped->field_46c & 0x100) {
         if (CEntity* veh = (((CEntity*)ped->field_58c)))
@@ -547,7 +535,7 @@ bool CPedIntelligence::Func_61d070() {
 }
 
 // 0x61d150
-bool CPedIntelligence::Func_61d150(int type) { return ((CEventHistory_4cd*)((char*)this + 0x38))->HasEventOfType(type); }
+bool CPedIntelligence::Func_61d150(int type) { return GetEventHandler()->history.HasEventOfType(type); }
 
 // 0x61d160
 void CPedIntelligence::Func_61d160(CTask* t, int a) { (&m_taskManager)->SetTask(t, 0, a); }
@@ -702,12 +690,11 @@ void CPedIntelligence::Func_61d810(bool primary, bool secondary) {
                 ((CEventGroup*)events)->Add(&ev, 0);
             }
         } else if (!events->HasScriptCommandOfTaskType(0xcb)) {
-            void* m = CTask::operator new(0x20);
-            CTask* t = m ? (CTask*)((CTaskInit*)m)->Func_651550(0, 0, 0, 8.0f) : 0;
+            CTask* t = new CTaskSimpleStandStill(0, false, false, 8.0f);
             CEventScriptCommand ev(3, t, false);
             ((CEventGroup*)events)->Add(&ev, 0);
         }
-        ((CEventHandler*)((char*)this + 0x34))->HandleEvents();
+        GetEventHandler()->HandleEvents();
         (&m_taskManager)->ManageTasks();
         Func_624f50();
     }
@@ -759,7 +746,7 @@ void CPedIntelligence::Func_61da30(bool setDefault) {
     if (t && t->GetTaskType() == 0x131)
         sec3 = t->Clone();
     ((CEventGroup*)((char*)this + 0x68))->Flush(true);
-    ((CEventHandler*)((char*)this + 0x34))->Flush_4cd400();
+    GetEventHandler()->Flush_4cd400();
     ((CTaskManager*)tm)->Func_6ada60();
     Func_624f50();
     CPed* ped = (CPed*)field_0;
@@ -790,17 +777,16 @@ void CPedIntelligence::Func_61da30(bool setDefault) {
     else if (ped->m_createdBy != 2)
         d = GetWanderTaskByPedType(ped);
     else {
-        void* m = CTask::operator new(0x20);
-        d = m ? (CTask*)((CTaskInit*)m)->Func_651550(0, 1, 0, 8.0f) : 0;
+        d = new CTaskSimpleStandStill(0, true, false, 8.0f);
     }
     tm->SetTask(d, 4, 0);
 }
 
 // 0x61dcb0
-int CPedIntelligence::Func_61dcb0() { return field_1b8; }
+int CPedIntelligence::Func_61dcb0() { return (int)(intptr_t)m_eventScanner.m_attractorScanner.m_pEffectInUse; }
 
 // 0x61dcc0
-void CPedIntelligence::Func_61dcc0(int a0) { field_1b8 = a0; }
+void CPedIntelligence::Func_61dcc0(int a0) { m_eventScanner.m_attractorScanner.m_pEffectInUse = (char*)(intptr_t)a0; }
 
 int Func_6251d0(int pedType); // 0x6251d0 the ped type's bit
 // the active simple task's Vfunc8 (else primary slot 4's simplest task's); after it the rw frame
@@ -881,7 +867,7 @@ void CPedIntelligence::Func_61dd90() {
 }
 
 // 0x61dfa0
-void CPedIntelligence::Func_61dfa0() { ((CEventHandler*)((char*)this + 0x34))->HandleEvents(); }
+void CPedIntelligence::Func_61dfa0() { GetEventHandler()->HandleEvents(); }
 
 // 0x61dfb0
 int CPedIntelligence::Func_61dfb0(CPed* p) {
@@ -1166,12 +1152,6 @@ void CDecisionMaker_46a130::AddDecisionResponse(int event, int task, const float
 
 class CEvent;
 // ---- the stuck check (0x61f030)
-struct CStuckChecker_61f {
-    bool Func_61f030(CPed* ped, CEventGroup* events); // 0x61f030
-    CVector lastPos;                                  // +0x0
-    unsigned short count;                             // +0xc frames since lastPos
-    unsigned short state;                             // +0xe 1 stuck on the ground, 2 stuck on a building
-};
 bool ProcessVerticalLine(CVector* pos, float zMin, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);                                           // 0x583820
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                                                                  // 0x54cae0
@@ -1181,7 +1161,7 @@ static inline CVector* Pos_61f(CEntity* e) { return e->m_matrix ? &e->m_matrix->
 // a ped that has hardly moved for a while (on the ground: put back onto it; on a building: pushed
 // sideways towards the lower side): a CEventStuckInAir, unless one with +0xc over 1 is pending
 // 0x61f030
-bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
+bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
     char* pp = (char*)ped;
     if (!(ped->m_flags & 1) || ped->m_attachedTo || ped->m_pedState == 0x36 || ped->m_pedState == 0x37) {
         *(int*)&count = 0;
@@ -1372,15 +1352,6 @@ reset:
 
 // ---- 0x61fc70
 bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len); // 0x610fd0
-struct CTimer_61fc {
-    void Func_61fc70(CPed* ped, CEntity** list, int n); // 0x61fc70
-    void Func_620120(CPed* ped, CPed** peds, int n);    // 0x620120
-    void Func_620380(CPed* ped);                        // 0x620380
-    unsigned start;                                     // +0x0
-    unsigned length;                                    // +0x4
-    bool set;                                           // +0x8
-    bool restart;                                       // +0x9
-};
 // the attractor effects (type 3 entries of the model's 2d effects) of the list's entities: objects
 // only when visible or flag 0x40000 and not 0x40 at +0x140; +0x37 bit 0 effects only on objects
 // with +0x140 bit 24 (the flag carries over to later entities, sic)
@@ -1406,7 +1377,7 @@ void CAttractorScanner::ScanList_61fa00(void** list, CPed* ped) {
         }
         char* mi = ((char*)gModelInfos[e->m_modelIndex]);
         for (int i = 0; i < *(unsigned char*)(mi + 0xd); i++) {
-            char* fx = ((CModelInfo*)mi)->Get2dEffect(i);
+            char* fx = ((CBaseModelInfo*)mi)->Get2dEffect(i);
             if (*(unsigned char*)(fx + 0xc) == 3 && (!(*(unsigned char*)(fx + 0x37) & 1) || flag))
                 Func_61c250(fx, e, ped);
         }
@@ -1417,28 +1388,28 @@ void CAttractorScanner::ScanList_61fa00(void** list, CPed* ped) {
 // lies across the way (the ped between its front and back planes, near, and the line to the
 // target crossing its outline); the list and count are not used (sic)
 // 0x61fc70
-void CTimer_61fc::Func_61fc70(CPed* ped, CEntity** list, int n) {
-    if (!set) {
-        set = true;
-        start = gTimeMs;
-        length = 500;
-        if (!set)
+void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(CPed* ped, CEntity** list, int n) {
+    if (!m_timer.set) {
+        m_timer.set = true;
+        m_timer.start = gTimeMs;
+        m_timer.length = 500;
+        if (!m_timer.set)
             return;
     }
-    if (restart) {
-        start = gTimeMs;
-        restart = false;
+    if (m_timer.reset) {
+        m_timer.start = gTimeMs;
+        m_timer.reset = false;
     }
-    bool due = start + length <= (unsigned)gTimeMs;
+    bool due = m_timer.start + m_timer.length <= (unsigned)gTimeMs;
     if (!due)
         return;
-    start = gTimeMs;
-    length = 500;
-    set = true;
+    m_timer.start = gTimeMs;
+    m_timer.length = 500;
+    m_timer.set = true;
     CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->GetSimplestActiveTask();
     if (!t || !Func_6399d0(t))
         return;
-    CEntity* veh = *(CEntity**)((char*)ped->m_intelligence + 0x120);
+    CEntity* veh = ((CPedIntelligence*)ped->m_intelligence)->m_vehicleScanner.m_pClosestEntityInRange;
     if (!veh)
         return;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
@@ -1496,21 +1467,21 @@ extern float g_8a2014; // 0x8a2014 10000
 // and 0x61d070
 int Func_6250b0(CPed* ped); // 0x6250b0
 // 0x61ff50
-bool CPedIntelScan_61ff::Func_61ff50(CPed* ped) {
+bool CPedAcquaintanceScanner::Func_61ff50(CPed* ped) {
     if (!ped->IsAlive())
         return false;
     bool r;
-    if (ped->m_createdBy != 2 || field_c)
+    if (ped->m_createdBy != 2 || m_bScanAllowedScriptPed)
         r = true;
     else {
         r = false;
-        if ((ped->field_46c & 0x100) && field_d)
+        if ((ped->field_46c & 0x100) && m_bScanAllowedInVehicle)
             r = true;
-        if (Func_6250b0(ped) && field_e)
+        if (Func_6250b0(ped) && m_bScanAllowedScriptedTask)
             r = true;
     }
     if (r) {
-        CEvent* ev = ((CEventHandler*)((char*)ped->m_intelligence + 0x38))->Func_4c1cf0();
+        CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
         if (ev && ev->GetEventType() == 0x24) {
             if (!((CPedIntelligence*)ped->m_intelligence)->field_c4 || !((CEventEditableResponse*)ev)->Func_4bd550(ped, 0x6a4))
                 return false;
@@ -1522,23 +1493,23 @@ bool CPedIntelScan_61ff::Func_61ff50(CPed* ped) {
 }
 
 // 0x620120
-void CTimer_61fc::Func_620120(CPed* ped, CPed** peds, int n) {
-    if (!set) {
-        set = true;
-        start = gTimeMs;
-        length = 500;
-        if (!set)
+void CSexyPedScanner::Func_620120(CPed* ped, CPed** peds, int n) {
+    if (!m_timer.set) {
+        m_timer.set = true;
+        m_timer.start = gTimeMs;
+        m_timer.length = 500;
+        if (!m_timer.set)
             return;
     }
-    if (restart) {
-        start = gTimeMs;
-        restart = false;
+    if (m_timer.reset) {
+        m_timer.start = gTimeMs;
+        m_timer.reset = false;
     }
-    if (!(start + length <= (unsigned)gTimeMs))
+    if (!(m_timer.start + m_timer.length <= (unsigned)gTimeMs))
         return;
-    start = gTimeMs;
-    length = 500;
-    set = true;
+    m_timer.start = gTimeMs;
+    m_timer.length = 500;
+    m_timer.set = true;
     if (ped->m_createdBy != 2 && (ped->field_46c & 0x100))
         return;
     float best = 1e+10f;
@@ -1568,32 +1539,32 @@ void CTimer_61fc::Func_620120(CPed* ped, CPed** peds, int n) {
     if (n > 0 && found) {
         CEventSexyPed ev((CEntity*)found);
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0);
-        start = gTimeMs;
-        length = 3000;
-        set = true;
+        m_timer.start = gTimeMs;
+        m_timer.length = 3000;
+        m_timer.set = true;
     }
 }
 
 // every 100 ms: the nearest fire (0xbff250) within 20 in 2d and 2 in height gives a CEventFireNearby;
 // within 4 while going to a point (not task 0x202) also a CEventPotentialWalkIntoFire
 // 0x620380
-void CTimer_61fc::Func_620380(CPed* ped) {
-    if (!set) {
-        set = true;
-        start = gTimeMs;
-        length = 0;
-        if (!set)
+void CNearbyFireScanner::Func_620380(CPed* ped) {
+    if (!m_timer.set) {
+        m_timer.set = true;
+        m_timer.start = gTimeMs;
+        m_timer.length = 0;
+        if (!m_timer.set)
             return;
     }
-    if (restart) {
-        start = gTimeMs;
-        restart = false;
+    if (m_timer.reset) {
+        m_timer.start = gTimeMs;
+        m_timer.reset = false;
     }
-    if (!(start + length <= (unsigned)gTimeMs))
+    if (!(m_timer.start + m_timer.length <= (unsigned)gTimeMs))
         return;
-    start = gTimeMs;
-    length = 100;
-    set = true;
+    m_timer.start = gTimeMs;
+    m_timer.length = 100;
+    m_timer.set = true;
     CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
     CTask* t = tm->GetSimplestActiveTask();
     int move = !t || !Func_6399d0(t) ? 1 : ((CTaskSimpleGoTo*)t)->field_8;
@@ -1749,11 +1720,11 @@ void CPedIntelligence::FlushImmediately() {
     (*(int*)&this->pad_50[12]) = zero;
     (*(int*)&this->pad_50[16]) = zero;
     (*(int*)&this->pad_50[20]) = zero;
-    ((CEventHistory_4cd*)(b + 0x38))->Flush();
+    GetEventHandler()->history.Flush();
     ((CEventGroup*)(b + 0x68))->Flush(zero);
-    ((CScanner*)(b + 0xd4))->Clear();
-    ((CScanner*)(b + 0x124))->Clear();
-    ((CAttractorScanner*)(b + 0x1a8))->Init();
+    m_vehicleScanner.Clear();
+    m_pedScanner.Clear();
+    m_eventScanner.m_attractorScanner.Init();
 }
 
 // behavioural: a timer at now + random 0..3000 ms, the rest cleared
@@ -1769,10 +1740,6 @@ CEventGroup* GetEventGlobalGroup();                                             
 extern float g_9459b0, g_9459b4, g_9459b8, g_9459bc, g_9459c0, g_9459c4;                      // 0x9459b0.. (each a float)
 extern unsigned g_c97fe0, g_c97fe4;                                                           // 0xc97fe0, 0xc97fe4 last rumble times
 extern float g_8a1bc4_620;                                                                    // 0x8a1bc4 40.0
-struct CCollisionHandler_620 {
-    void Func_620a50(CPed* ped, CEventGroup* events); // 0x620a50
-    char busy;                                        // +0x0 (cleared at the end)
-};
 // the maker's decision for the event cleared
 // 0x6209c0
 void CDecisionMakers::Func_6209c0(int index, int event) {
@@ -1788,7 +1755,7 @@ void CDecisionMakers::Func_620a10(int index, int event, int task, float* p, int*
 // the ped's last collision (+0xd8 impulse, +0xdc entity, +0xe0 normal, +0xec point, +0xf8 piece)
 // turned into collision / damage events, then a player's rumble with a sound event
 // 0x620a50
-void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
+void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* events) {
     char* pp = (char*)ped;
     float& d8 = ped->m_collisionImpulse;
     CVector* normal = (CVector*)(pp + 0xe0);
@@ -1871,13 +1838,11 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                 if (fc && fc->m_type == 2) {
                     int r = Func_60f510((intptr_t)ped, e);
                     float dmg = d8;
-                    char calc[0x20], resp[0x20], ev[0x60];
-                    ::new (calc) CDamageCalc(e, dmg, 0x31, 3, false);
-                    ::new (ev) CEventDamage((CEntity*)e, gTimeMs, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
-                    if (((CEventDamage*)ev)->AffectsPed(ped))
-                        ((CDamageCalc*)calc)->Func_4bdb30(ped, (CDamageResponse*)resp, true);
-                    ((CEvent*)ev)->Dtor_4b5190();
-                    Func_4b4c20();
+                    CDamageResponse resp;
+                    CDamageCalc calc(e, dmg, 0x31, 3, false);
+                    CEventDamage ev((CEntity*)e, gTimeMs, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
+                    if (ev.AffectsPed(ped))
+                        calc.Func_4bdb30(ped, &resp, true);
                     break;
                 }
                 ((CPed*)ped)->HandleHitByVehicle(e, d8, 0);
@@ -1886,13 +1851,11 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
             if (fc && fc->m_type == 2) {
                 int r = Func_60f510((intptr_t)ped, e);
                 float dmg = d8;
-                char calc[0x20], resp[0x20], ev[0x60];
-                ::new (calc) CDamageCalc(e, dmg, 0x31, 3, false);
-                ::new (ev) CEventDamage((CEntity*)e, gTimeMs, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
-                if (((CEventDamage*)ev)->AffectsPed(ped))
-                    ((CDamageCalc*)calc)->Func_4bdb30(ped, (CDamageResponse*)resp, true);
-                ((CEvent*)ev)->Dtor_4b5190();
-                Func_4b4c20();
+                CDamageResponse resp;
+                CDamageCalc calc(e, dmg, 0x31, 3, false);
+                CEventDamage ev((CEntity*)e, gTimeMs, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
+                if (ev.AffectsPed(ped))
+                    calc.Func_4bdb30(ped, &resp, true);
                 break;
             }
             if (ped->IsPlayer())
@@ -2029,35 +1992,41 @@ out:
 }
 
 // 0x6217d0
-void CEventScanner::Construct() {
-    CEventScanner* b = this;
-    b->field_4 = 0;
-    b->field_8 = 0;
-    b->field_c = 0;
-    b->field_10 = 0;
-    b->field_14 = 0;
-    b->field_18 = 0;
-    ((char*)b)[0x1c] = 1;
-    b->field_20 = 0;
-    b->field_24 = 0;
-    b->field_28 = 0;
-    b->field_2c = 0;
-    b->field_30 = 0;
-    ((CAttractorScanner*)((char*)b + 0x1c))->Init();
-    b->field_ac = 0;
-    b->field_b0 = 0;
-    b->field_b4 = 0;
-    b->field_b8 = 1;
-    ((char*)b)[0xba] = 0;
-    b->field_bc = 0;
-    b->field_c0 = 0;
-    b->field_c4 = 0;
-    b->field_c8 = 0;
-    b->field_cc = 0;
-    b->field_d0 = 0;
+CEventScanner::CEventScanner() {
+    m_vehiclePotentialCollisionScanner.m_timer.start = 0;
+    m_vehiclePotentialCollisionScanner.m_timer.length = 0;
+    m_vehiclePotentialCollisionScanner.m_timer.set = 0;
+    m_vehiclePotentialCollisionScanner.m_timer.reset = 0;
+    m_objectPotentialCollisionScanner.m_timer.start = 0;
+    m_objectPotentialCollisionScanner.m_timer.length = 0;
+    m_objectPotentialCollisionScanner.m_timer.set = 0;
+    m_objectPotentialCollisionScanner.m_timer.reset = 0;
+    m_attractorScanner.m_bActive = 1;
+    m_attractorScanner.m_timer.start = 0;
+    m_attractorScanner.m_timer.length = 0;
+    m_attractorScanner.m_timer.set = 0;
+    m_attractorScanner.m_timer.reset = 0;
+    m_attractorScanner.m_pEffectInUse = 0;
+    m_attractorScanner.field_14 = 0;
+    m_attractorScanner.Init();
+    m_pedAcquaintanceScanner.m_timer.start = 0;
+    m_pedAcquaintanceScanner.m_timer.length = 0;
+    m_pedAcquaintanceScanner.m_timer.set = 0;
+    m_pedAcquaintanceScanner.m_timer.reset = 0;
+    m_pedAcquaintanceScanner.m_bScanAllowedScriptPed = 1;
+    m_pedAcquaintanceScanner.m_bScanAllowedInVehicle = 0;
+    m_pedAcquaintanceScanner.m_bScanAllowedScriptedTask = 0;
+    m_sexyPedScanner.m_timer.start = 0;
+    m_sexyPedScanner.m_timer.length = 0;
+    m_sexyPedScanner.m_timer.set = 0;
+    m_sexyPedScanner.m_timer.reset = 0;
+    m_nearbyFireScanner.m_timer.start = 0;
+    m_nearbyFireScanner.m_timer.length = 0;
+    m_nearbyFireScanner.m_timer.set = 0;
+    m_nearbyFireScanner.m_timer.reset = 0;
     int now = gTimeMs;
     float r = (float)(rand() & 0xffff) * (float)(1.0 / 32768.0);
-    *(int*)b = now + (int)(__int64)(r * 3000.0);
+    m_nNextScanTime = now + (int)(__int64)(r * 3000.0);
 }
 
 // a == 0: the timer at +0x4 restarted (when set) and the attractors of the intelligence's 16
@@ -2067,13 +2036,13 @@ void CEventScanner::Func_6218b0(CPed* ped, int a) {
     char* intel = (char*)ped->m_intelligence;
     if (a)
         return;
-    CTimer_61fc* t = (CTimer_61fc*)((char*)this + 4);
-    if (t->set) {
-        t->start = gTimeMs;
-        t->length = 0xffffffff;
-        t->set = true;
+    CVehiclePotentialCollisionScanner* t = &m_vehiclePotentialCollisionScanner;
+    if (t->m_timer.set) {
+        t->m_timer.start = gTimeMs;
+        t->m_timer.length = 0xffffffff;
+        t->m_timer.set = true;
     }
-    t->Func_61fc70(ped, (CEntity**)(intel + 0xe0), 16);
+    t->ScanForVehiclePotentialCollisionEvents(ped, (CEntity**)(intel + 0xe0), 16);
 }
 
 // the next free CPedIntelligence slot (0x294), marked used with a new generation
@@ -2382,10 +2351,6 @@ void TypedBulkCall_4bd3e0(int); // 0x4bd3e0
 class CTypedBulkView_61bb76 {
 public:
     unsigned int Func_61f000(unsigned char param_2);
-    void Func_61ed60(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x154];
-    char field_154; // +0x154
 };
 
 // 0x61e080
@@ -2402,27 +2367,23 @@ bool CPedIntelligence::Func_61e080(CPed* param_2) {
 }
 
 // 0x61ed60
-void CTypedBulkView_61bb76::Func_61ed60(int param_2) {
-    CTypedBulkView_61bb76* param_1 = this;
-    int iVar1;
-    int iVar2;
-
-    iVar2 = 0;
-    iVar1 = (intptr_t)param_1;
+void CInterestingEvents::InvalidateEvent(TInterestingEvent* e) {
+    int iVar2 = 0;
+    TInterestingEvent* p = refs;
     do {
-        if (iVar1 == param_2) {
-            *(unsigned int*)(iVar1 + 4) = 0;
-            if (*(int*)(iVar1 + 8) != 0) {
-                ((CEntity*)(*(int*)(iVar1 + 8)))->CleanUpOldReference((CEntity**)(iVar1 + 8));
-                *(unsigned int*)(iVar1 + 8) = 0;
+        if (p == e) {
+            p->field_4 = 0;
+            if (p->entity != 0) {
+                p->entity->CleanUpOldReference((CEntity**)&p->entity);
+                p->entity = 0;
             }
-            if (param_1->field_154 == iVar2) {
-                (*(unsigned char*)&param_1->field_154) = 0xff;
+            if (field_154 == iVar2) {
+                (*(unsigned char*)&field_154) = 0xff;
             }
             return;
         }
         iVar2 = iVar2 + 1;
-        iVar1 = iVar1 + 0xc;
+        p++;
     } while (iVar2 < 8);
     return;
 }
@@ -2439,46 +2400,34 @@ unsigned int CTypedBulkView_61bb76::Func_61f000(unsigned char param_2) {
 
 unsigned int MoreBulkCall_853e0c();    // 0x853e0c
 
-// Field offsets follow the original object layout.
-class CMoreBulkView_61bb76 {
-public:
-    int* Func_61eca0();
-};
-
 // 0x61eca0
-int* CMoreBulkView_61bb76::Func_61eca0() {
-    struct Slot {
-        int idx;
-        int start;
-        int active;
-    };
-    Slot* slots = (Slot*)this;
-    unsigned char* base = (unsigned char*)this;
+TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
+    TInterestingEvent* slots = refs;
     unsigned int now = gTimeMs;
     signed char cur;
-    if ((base[0x12c] & 4) && (cur = (signed char)base[0x154]) != -1) {
-        Slot* s = &slots[cur];
-        if (s->active != 0 && now < (unsigned int)*(unsigned short*)(base + s->idx * 2 + 0x7e) + s->start)
-            return (int*)s;
+    if ((field_12c & 4) && (cur = (signed char)field_154) != -1) {
+        TInterestingEvent* s = &slots[cur];
+        if (s->entity != 0 && now < (unsigned int)times[s->field_0] + s->field_4)
+            return s;
     }
     int bestRank = 0;
     int best = -1;
     int i = 0;
-    Slot* s = slots;
+    TInterestingEvent* s = slots;
     do {
-        if (s->active != 0 && now < (unsigned int)*(unsigned short*)(base + s->idx * 2 + 0x7e) + s->start) {
-            int rank = base[s->idx + 0x60];
+        if (s->entity != 0 && now < (unsigned int)times[s->field_0] + s->field_4) {
+            int rank = bytes[s->field_0];
             if (rank > bestRank || (int)(MoreBulkCall_853e0c() & 0xffff) < 0x80) {
-                bestRank = base[s->idx + 0x60];
+                bestRank = bytes[s->field_0];
                 best = i;
             }
         }
         i++;
         s++;
     } while (i < 8);
-    base[0x154] = (unsigned char)best;
+    field_154 = (char)best;
     if (best != -1)
-        return (int*)&slots[best];
+        return &slots[best];
     return 0;
 }
 
@@ -2600,7 +2549,7 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
         if (modelId == -1 || modelId == ent->m_modelIndex) {
             char* mi = ((char*)gModelInfos[ent->m_modelIndex]);
             for (int j = 0; j < *(unsigned char*)(mi + 0xd); j++) {
-                char* fx = ((CModelInfo*)mi)->Get2dEffect(j);
+                char* fx = ((CBaseModelInfo*)mi)->Get2dEffect(j);
                 if ((ignoreFx == 0 || ignoreFx != fx) && *(char*)(fx + 0xc) == 3 && *(unsigned char*)(fx + 0x34) == attrType && (scriptName == 0 || _stricmp(scriptName, fx + 0x38) == 0)) {
                     if (checkSpace != 0) {
                         if (!GetPedAttractorManager()->HasSpace(fx, ent))
@@ -2640,7 +2589,7 @@ bool __stdcall Func_61c7f0(CPed* ped) {
 }
 
 // 0x61d350
-CTask* CIntelView_61bb76::Func_61d350() {
+CTask* CPedIntelligence::Func_61d350() {
     CTaskManager* tm = (CTaskManager*)((char*)this + 4);
     if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3fa)
         return (CTask*)tm->GetTaskSecondary(0);
@@ -2648,7 +2597,7 @@ CTask* CIntelView_61bb76::Func_61d350() {
 }
 
 // 0x61d5d0
-void CIntelView_61bb76::Func_61d5d0(int param_2) {
+void CPedIntelligence::Func_61d5d0(int param_2) {
     CTaskManager* tm = (CTaskManager*)((char*)this + 4);
     if (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f && tm->GetTaskSecondary(1)) {
         CTask* t = (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f)
@@ -2669,7 +2618,7 @@ void CIntelView_61bb76::Func_61d5d0(int param_2) {
 }
 
 // 0x61d740
-void CIntelView_61bb76::Func_61d740() {
+void CPedIntelligence::Func_61d740() {
     CTaskManager* tm = (CTaskManager*)((char*)this + 4);
     if (tm->GetTaskSecondary(1)) {
         ((CTask*)tm->GetTaskSecondary(1))->MakeAbortable(*(CPed**)this, 0, 0);
@@ -2704,7 +2653,8 @@ int CPedIntelligence::Func_61e0c0() {
 }
 
 // 0x61e200
-bool CIntelView_61bb76::Func_61e200(CPed* ped, char flag) {
+bool CPedIntelligence::Func_61e200(CEntity* e, bool flag) {
+    CPed* ped = (CPed*)e;
     if (ped->field_46c & 0x100)
         return false;
     CVector bonePos;
@@ -2730,7 +2680,7 @@ bool CIntelView_61bb76::Func_61e200(CPed* ped, char flag) {
                     CTask* active = (CTask*)pedTm->Func_6ad8d0();
                     if (active && active->GetTaskType() == 1000 && ((CTaskComplexKillPedOnFoot*)active)->field_10 == me)
                         return false;
-                    CEvent* ev = ((CEventHandler*)((char*)ped->m_intelligence + 0x38))->Func_4c1cf0();
+                    CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
                     if (ev) {
                         CPed* src = (*(CPed * (__thiscall**)(CEvent*))(*(char**)ev + 0x28))(ev);
                         if (src == me) {
@@ -2764,7 +2714,7 @@ bool CIntelView_61bb76::Func_61e200(CPed* ped, char flag) {
 }
 
 // 0x61e620
-void CIntelView_61bb76::Func_61e620(CEntity* ent) {
+void CPedIntelligence::Func_61e620(CEntity* ent) {
     struct Slots {
         char pad[0x288];
         CEntity* slot[3];
@@ -2785,7 +2735,7 @@ void CIntelView_61bb76::Func_61e620(CEntity* ent) {
 }
 
 // 0x61e690
-bool CIntelView_61bb76::Func_61e690(CEntity* ent) {
+bool CPedIntelligence::Func_61e690(CEntity* ent) {
     for (int i = 0; i < 3; i++) {
         if (((CEntity**)((char*)this + 0x288))[i] == ent) {
             for (int j = i; j < 2; j++) {
@@ -2807,7 +2757,7 @@ bool CIntelView_61bb76::Func_61e690(CEntity* ent) {
 }
 
 // 0x61e750
-bool CIntelView_61bb76::Func_61e750() {
+bool CPedIntelligence::Func_61e750() {
     CTaskManager* tm = (CTaskManager*)((char*)this + 4);
     CTask* t = tm->GetSimplestActiveTask();
     if (t) {
@@ -2826,8 +2776,8 @@ bool CIntelView_61bb76::Func_61e750() {
 }
 
 // 0x61edc0
-void CRemarkMgrView_61bb76::Func_61edc0() {
-    CInterestingEvents* self = (CInterestingEvents*)this;
+void CInterestingEvents::InvalidateNonVisibleEvents() {
+    CInterestingEvents* self = this;
     CVector cam = *(CVector*)(g_bfc758_61e + gActiveCam * 0x238);
     for (int i = 0; i < 8; i++) {
         CEntity* ent = self->refs[i].entity;
@@ -2955,10 +2905,10 @@ void Func_621da0() {
 }
 
 // 0x621ff0
-void CRemarkMgrView_61bb76::Func_621ff0() {
+void CInterestingEvents::ScanForNearbyEntities() {
     if (!(g_c97e88.field_12c & 1)) // the original reads the global's flags (sic)
         return;
-    CInterestingEvents* self = (CInterestingEvents*)this;
+    CInterestingEvents* self = this;
     if ((unsigned int)(gTimeMs - self->field_134) < 500)
         return;
     self->field_134 = gTimeMs;

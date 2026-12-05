@@ -1,6 +1,8 @@
 #include "Placeable.h"
 #include "Box.h"
 #include "ColData.h"
+#include "ColBox.h"
+#include "ColPoint.h"
 #include "ColModel.h"
 #include "ColTrianglePlane.h"
 #include "Vector.h"
@@ -12,7 +14,7 @@
 #include "ColModel_41a.h"
 #include "ColDisk.h"
 #include "ColSphere.h"
-#include "ModelInfo.h"
+#include "BaseModelInfo.h"
 #include "StreamingInfo_407.h"
 #include "DataGlobalsC.h"
 
@@ -28,8 +30,6 @@ void Func_419b70();                                                             
 void Func_419ce0();                                                                  // 0x419ce0
 void Func_419cf0();                                                                  // 0x419cf0
 extern int gPlugin_9e0544;                                                           // 0x9e0544
-extern CLinkNode_414 gPlanesFreeHead_9dd4ac;                                         // 0x9dd4ac
-extern CLinkNode_414* gPlanesFreeNext_9dd4b4;                                        // 0x9dd4b4 (= gPlanesFreeHead_9dd4ac.next)
 void ColDataFreePlanes_414ab0(CColData_414* d);                                      // (unit_40ff50.cpp)
 
 // collision plugin: constructor / destructor / copy do nothing
@@ -44,19 +44,12 @@ extern char* gColPluginModelInfo_419;                                           
 void Func_7786f0();                                                                  // 0x7786f0
 void Func_778700();                                                                  // 0x778700
 int RwStreamRead(void* s, void* buf, int len);                                       // 0x8211e0
-void LoadCollisionModel(const void* buf, void* col, const char* name);               // 0x547620
-void LoadCollisionModelVer2(const void* buf, int size, void* col, const char* name); // 0x547e90
-void LoadCollisionModelVer3(const void* buf, int size, void* col, const char* name); // 0x547ca0
-void LoadCollisionModelVer4(const void* buf, int size, void* col, const char* name); // 0x547ab0
-void* ColModelNew_41a9b0(size_t); // 0x41a9b0
 // collision chunk in a model file (COLL / COL2 / COL3 / COL4), given to the model info being read
 // 0x419b70
 void* ReadColPlugin_419b70(void* s, int len) {
     Func_7786f0();
     RwStreamRead(s, ((int*)gColPluginBuf), len);
-    CColModel* col = (CColModel*)ColModelNew_41a9b0(0x30);
-    if (col)
-        col->CColModel::CColModel();
+    CColModel* col = new CColModel;
     char* body = (char*)((int*)gColPluginBuf) + 0x20;
     int size = ((int*)gColPluginBuf)[1] - 0x18;
     switch (((int*)gColPluginBuf)[0]) {
@@ -64,10 +57,10 @@ void* ReadColPlugin_419b70(void* s, int len) {
         case 0x324c4f43: LoadCollisionModelVer2(body, size, col, 0); break; // "COL2"
         case 0x334c4f43: LoadCollisionModelVer3(body, size, col, 0); break; // "COL3"
         case 0x344c4f43: LoadCollisionModelVer4(body, size, col, 0); break; // "COL4"
-        default: LoadCollisionModel(((int*)gColPluginBuf), col, 0); break;
+        default: LoadCollisionModel((const char*)gColPluginBuf, col, 0); break;
     }
     col->MakeMultipleAlloc();
-    ((CModelInfo*)gColPluginModelInfo_419)->SetColModel(col, true);
+    ((CBaseModelInfo*)gColPluginModelInfo_419)->SetColModel(col, true);
     *(unsigned short*)(gColPluginModelInfo_419 + 0x12) |= 0x800;
     Func_778700();
     return s;
@@ -187,7 +180,7 @@ CColData* CColData::Copy(const CColData* o) {
             m_pBoxes = (CColBox*)RwMalloc_419(m_nNumBoxes * 0x1c, 0);
         }
         for (int i = 0; i < m_nNumBoxes; i++)
-            ((CColLine_410*)(((char*)m_pBoxes) + i * 0x1c))->Assign((const CColLine_410*)(((char*)o->m_pBoxes) + i * 0x1c));
+            m_pBoxes[i].Assign(&o->m_pBoxes[i]);
     }
     if (!o->m_nNumTriangles) {
         m_nNumTriangles = 0;
@@ -222,11 +215,11 @@ CColData* CColData::Copy(const CColData* o) {
             m_pShadowTriangles = RwMalloc_419(m_nNumShadowTriangles * 8, 0);
         }
         memcpy(m_pShadowTriangles, o->m_pShadowTriangles, m_nNumShadowTriangles * 8);
-        field_24 = o->field_24;
+        m_nNumShadowVertices = o->m_nNumShadowVertices;
         return this;
     }
     m_nNumShadowTriangles = 0;
-    field_24 = 0;
+    m_nNumShadowVertices = 0;
     if (m_pShadowTriangles) RwFree_419(m_pShadowTriangles);
     m_pShadowTriangles = 0;
     if (m_pShadowVertices) RwFree_419(m_pShadowVertices);
@@ -273,26 +266,26 @@ void CColData_414::RemoveTrianglePlanes() {
 
 // the planes' link pointer, in the 4-aligned slot after the last plane
 // 0x41a440
-void CColData_414::SetLinkPtr(CLinkNode_414* n) {
-    *(CLinkNode_414**)((uintptr_t)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u) = n;
+void CColData_414::SetLinkPtr(CLinkNode<CColData_414*>* n) {
+    *(CLinkNode<CColData_414*>**)((uintptr_t)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u) = n;
 }
 
 // 0x41a460
-CLinkNode_414* CColData_414::GetPlanesLink() {
-    return *(CLinkNode_414**)((uintptr_t)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u);
+CLinkNode<CColData_414*>* CColData_414::GetPlanesLink() {
+    return *(CLinkNode<CColData_414*>**)((uintptr_t)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u);
 }
 
 // 0x41a480
-CColModel_41a::~CColModel_41a() {
-    if (!(flags & 4) || !data)
+CColModel::~CColModel() {
+    if (!(m_flags & 4) || !m_pColData)
         return;
-    if (flags & 2) {
-        ColDataFreeBlock_414ab0(data);
-        MemFree(data);
+    if (m_flags & 2) {
+        ColDataFreeBlock_414ab0(m_pColData);
+        MemFree(m_pColData);
         return;
     }
-    data->RemoveVolumes();
-    operator delete(data);
+    m_pColData->RemoveVolumes();
+    ::operator delete(m_pColData);
 }
 
 // data allocated in one block (flag 2) becomes separately allocated arrays
@@ -300,7 +293,7 @@ CColModel_41a::~CColModel_41a() {
 void CColModel::MakeMultipleAlloc() {
     if (!(m_flags & 2))
         return;
-    CColData* d = (CColData*)operator new(0x30);
+    CColData* d = (CColData*)::operator new(0x30);
     if (d)
         memset(d, 0, 0x30); // sic: the original clears the fields one by one (flags too, low 3 bits)
     d->Copy(m_pColData);
@@ -344,18 +337,18 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
 void ColDataFreePlanes_41a(void* d); // 0x414ab0
 // frees the collision data (+0x2c): one block, or the separate arrays
 // 0x41a750
-void CColModel_41a::RemoveCollisionVolumes() {
-    if (!data)
+void CColModel::RemoveCollisionVolumes() {
+    if (!m_pColData)
         return;
-    if (flags & 2) {
-        ColDataFreePlanes_41a(data);
-        MemFree(data);
-        data = 0;
+    if (m_flags & 2) {
+        ColDataFreePlanes_41a(m_pColData);
+        MemFree(m_pColData);
+        m_pColData = 0;
         return;
     }
-    ((CColData*)data)->RemoveVolumes();
-    operator delete(data);
-    data = 0;
+    m_pColData->RemoveVolumes();
+    ::operator delete(m_pColData);
+    m_pColData = 0;
 }
 
 // the col model pool's members, out of line (0x30-byte slots, pool pointer 0xc018bc)
@@ -369,7 +362,7 @@ template void ObjectPool<CColModel>::SetFreeAt(int i, bool v);
 template void ObjectPool<CColModel>::SetIdAt(int i, unsigned char id);
 
 // 0x41a870
-CBox::CBox() {
+CBoundingBox::CBoundingBox() {
     min.x = 1.0f;
     min.y = 1.0f;
     max.x = -1.0f;
@@ -379,16 +372,16 @@ CBox::CBox() {
 }
 
 // 0x41a8c0
-CColModel_41a::CColModel_41a() {
-    boxMin[0] = 1.0f;
-    boxMin[1] = 1.0f;
-    boxMin[2] = 1.0f;
-    boxMax[0] = -1.0f;
-    boxMax[1] = -1.0f;
-    slot = 0;
-    data = 0;
-    boxMax[2] = -1.0f;
-    flags = (flags & 0xfc) | 4;
+CColModel::CColModel() {
+    m_vecMin.x = 1.0f;
+    m_vecMin.y = 1.0f;
+    m_vecMin.z = 1.0f;
+    m_vecMax.x = -1.0f;
+    m_vecMax.y = -1.0f;
+    m_colSlot = 0;
+    m_pColData = 0;
+    m_vecMax.z = -1.0f;
+    m_flags = (m_flags & 0xfc) | 4;
 }
 
 extern ObjectPool<CColModel>* gColModelPool_c018bc; // 0xc018bc
@@ -397,32 +390,28 @@ extern ObjectPool<CColModel>* gColModelPool_c018bc; // 0xc018bc
 template CColModel* ObjectPool<CColModel>::New();
 
 // CColModel operator new: from the col model pool
-// 0x41a9b0
-void* ColModelNew_41a9b0(size_t) { return gColModelPool_c018bc->New(); }
+// 0x41a9b0 target: ??2CColModel@@SAPAXI@Z
+void* CColModel::operator new(size_t) { return gColModelPool_c018bc->New(); }
 
 // CColModel operator delete: back to the col model pool
-// 0x41a9c0
-void ColModelDelete(void* p) { gColModelPool_c018bc->Delete((CColModel*)p); }
+// 0x41a9c0 target: ??3CColModel@@SAXPAX@Z
+void CColModel::operator delete(void* p) { gColModelPool_c018bc->Delete((CColModel*)p); }
 
 // col point copy: position, normal, surface / piece / light of both sides, depth
-struct CColPoint_41a {
-    CColPoint_41a& operator=(const CColPoint_41a& o);
-    float d[11];
-};
-// 0x41aa00 target: ??4CColPoint_41a@@QAEAAU0@ABU0@@Z
-CColPoint_41a& CColPoint_41a::operator=(const CColPoint_41a& o) {
-    d[0] = o.d[0];
-    d[1] = o.d[1];
-    d[2] = o.d[2];
-    d[4] = o.d[4];
-    d[5] = o.d[5];
-    d[6] = o.d[6];
-    *(short*)&d[8] = *(const short*)&o.d[8];
-    ((char*)this)[0x22] = ((const char*)&o)[0x22];
-    *(short*)((char*)this + 0x23) = *(const short*)((const char*)&o + 0x23);
-    ((char*)this)[0x25] = ((const char*)&o)[0x25];
-    d[10] = o.d[10];
-    return *this;
+// 0x41aa00
+CColPoint* CColPoint::Assign(const CColPoint* o) {
+    point.x = o->point.x;
+    point.y = o->point.y;
+    point.z = o->point.z;
+    normal.x = o->normal.x;
+    normal.y = o->normal.y;
+    normal.z = o->normal.z;
+    *(short*)&surfaceA = *(const short*)&o->surfaceA; // surfaceA, field_21
+    field_22 = o->field_22;
+    *(short*)&surfaceB = *(const short*)&o->surfaceB; // surfaceB, field_24[0]
+    field_24[1] = o->field_24[1];
+    field_28 = o->field_28;
+    return this;
 }
 
 // 0x41aa60 target: ?Set@CColSphere@@QAEXMABUCVector@@@Z

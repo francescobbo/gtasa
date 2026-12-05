@@ -2,11 +2,6 @@
 
 // Unit-specific helper declarations for src/unit_427520.cpp rough drafts.
 
-struct CVector_427520 {
-    float x, y, z;
-    void Normalise(); // 0x5b3380
-};
-
 struct CPathFind_427520 {
     void DoPathSearch(int pathType, float sx, float sy, float sz, unsigned startNode,
                       float tx, float ty, float tz, unsigned* outNodes, short* outCount,
@@ -33,7 +28,6 @@ struct CVehicle_427520 {
     char IsDriverOrSomething();                                                // 0x70be30
     float GetSpeed();                                                          // 0x408600
     void FireWeapon();                                                         // 0x7712e0
-    void* CtorAutomobile(int modelIndex, int createdBy, bool setupSuspension); // 0x6def80
     void SetupSuspensionLines();                                               // 0x6ddb50
     void SetupBikeSuspension();                                                // 0x6edb00
     float GetHeightAboveRoad();                                                // 0x546c30
@@ -51,9 +45,4 @@ struct CTaskManager_427520 {
     void SetTask(void* task, int slot, int force); // 0x6add10
 };
 
-struct CTask_427520 {
-    void* CtorKillPedOnFoot(void* target, int a2, float a3);     // 0x660310
-    void* CtorLeaveAnyCar(int delay, bool sensible, bool force); // 0x422340
-    void CtorComplexBase();                                      // 0x639a30
-};
 

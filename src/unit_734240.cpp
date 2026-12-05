@@ -16,7 +16,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "Rgba_72f340.h"
-#include "Unk_70a21d.h"
+#include "Sprite2d.h"
 #include "Matrix.h"
 #include "Object.h"
 #include "Escalator.h"
@@ -615,8 +615,8 @@ void StrUpper(char* s) {
 // then the characters, 4-aligned; 0x737150 draws the queue as glyph quads (0xd012a8 vertices,
 // 0xced2a8 indices, flushed by 0x756b20). Fields by offset; names from behaviour.
 extern char* gFontBufferPtr;                           // 0xcd1c50
-extern CFontSprite_737150 gFontSprites_cd20a8[2];      // 0xcd20a8
-extern CFontSprite_737150 gButtonSprites_cd1ffc[];     // 0xcd1ffc: ~k~ style button icons
+extern CSprite2d gFontSprites_cd20a8[2];      // 0xcd20a8
+extern CSprite2d gButtonSprites_cd1ffc[];     // 0xcd1ffc: ~k~ style button icons
 extern unsigned char gFontToken;                       // 0xcd1c54: icon of the current token
 extern unsigned char gFontNewLine;                     // 0xcd1c55
 extern unsigned char gFontIsShadow_cd2056;             // 0xcd2056
@@ -727,7 +727,7 @@ void PrintChar_736170(float x, float y, unsigned char c) {
         rc.top = r.scaleY + r.scaleY + y;
         rc.right = (float)17.0 * r.scaleY + x;
         rc.bottom = r.scaleY * (float)19.0 + y;
-        gButtonSprites_cd1ffc[gFontToken].Draw(rc, CRGBA_72f340(0xff, 0xff, 0xff, r.color[3]));
+        gButtonSprites_cd1ffc[gFontToken].Func_757ee0(rc, CRGBA_72f340(0xff, 0xff, 0xff, r.color[3]));
         return;
     }
     bool blank = false;

@@ -18,6 +18,11 @@ class CInterestingEvents {
 public:
     CInterestingEvents();          // 0x61e7b0
     void Add(int what, CPed* ped); // 0x61e970 (gta-reversed Add(EType, CEntity*))
+    // the next three names are gta-reversed's (GetInterestingEvent, InvalidateEvent, InvalidateNonVisibleEvents, ScanForNearbyEntities), matched by behaviour
+    TInterestingEvent* GetInterestingEvent();                   // 0x61eca0 the slot to look at (the kept one while its time lasts, else the most important)
+    void InvalidateEvent(TInterestingEvent* e);                 // 0x61ed60 frees the slot e
+    void InvalidateNonVisibleEvents();                          // 0x61edc0 frees the slots whose entity the camera cannot see
+    void ScanForNearbyEntities();                               // 0x621ff0 peds and drivers around the area's centre become events
     ~CInterestingEvents() {
         for (int i = 0; i < 8; i++) {
             if (refs[i].entity)

@@ -6,11 +6,14 @@
 #include <d3d9.h>
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
+#include <strmif.h> // FILTER_STATE
+#include <control.h> // IMediaControl
 #include <objbase.h> // CoInitialize, CoCreateInstance
 #include <Xinput.h>  // XINPUT_STATE
 #include "MenuMgr.h"
 #include "DataGlobalsC.h"
 #include "PsGlobal.h"
+#include "GammaControl.h"
 
 
 // GUID_SysMouse (original's copy at 0x8a19dc) and c_dfDIMouse2 (0x8d161c, dinput8.lib data whose
@@ -190,17 +193,6 @@ extern bool gGammaSaved;         // 0xd1dc29
 extern D3DGAMMARAMP gSavedGamma; // 0xd19028: the ramp before the first change
 extern D3DGAMMARAMP gGammaRamp;  // 0xd19628
 
-// 0xd1dc80: brightness via the device gamma ramp (names from the D3D calls).
-class CClass_d1dc80 {
-public:
-    void Func_77b0b0(float brightness, bool force);
-    void Func_77b020(); // 0x77b020
-    int field_0;        // +0x0: enabled
-    float field_4;      // +0x4: set to a constant by Func_77b020 (0x8a1e20)
-    float field_8;      // +0x8: applied value
-    float field_c;      // +0xc: requested value
-};
-
 extern float g_8a2444; // 0x8a2444
 extern float g_8a2478; // 0x8a2478
 char* Func_82f570();   // 0x82f570: object whose dword at +0xec holds a flag in bit 7 (unnamed)
@@ -208,11 +200,11 @@ char* Func_82f570();   // 0x82f570: object whose dword at +0xec holds a flag in 
 // Sets the defaults, then enabled only if the D3D caps report full-screen gamma (0x20000) or
 // gamma calibration (0x100000). The device's caps are read via GetDeviceCaps.
 // 0x77b020
-void CClass_d1dc80::Func_77b020() {
+void CGammaControl::Init() {
     field_4 = g_8a1e20;
-    field_0 = 1;
-    field_8 = g_8a2478;
-    field_c = g_8a2444;
+    m_enabled = 1;
+    m_applied = g_8a2478;
+    m_requested = g_8a2444;
     D3DCAPS9 caps;
     Func_82e5a0()->GetDeviceCaps(&caps);
     char* obj = Func_82f570();
@@ -228,22 +220,22 @@ void CClass_d1dc80::Func_77b020() {
     if (caps2 & 0x100000)
         n++;
     if (n == 0)
-        field_0 = 0;
+        m_enabled = 0;
 }
 
 // Scales by 0.7, and if changed (or forced) sets the ramp ((i+1)/256)^(1.2 - v) on all three
 // channels (D3DSGR_CALIBRATE), saving the original ramp the first time.
 // 0x77b0b0
-void CClass_d1dc80::Func_77b0b0(float v, bool force) {
+void CGammaControl::SetBrightness(float v, bool force) {
     v = v * 0.699999988079071; // (double)0.7f
-    if (!field_0)
+    if (!m_enabled)
         return;
-    field_c = v;
-    if (field_8 == v) {
+    m_requested = v;
+    if (m_applied == v) {
         if (!force)
             return;
     } else
-        field_8 = v;
+        m_applied = v;
     IDirect3DDevice9* dev = Func_82e5a0();
     if (!dev)
         return;
@@ -414,7 +406,7 @@ void Func_77b5d0(int, const char* movie) {
         Func_421900("FAILED(hr=0x%x) in pGB->RenderFile(&wFileName[0]", hr);
         return;
     }
-    hr = gMovie_d1dc34->QueryInterface(gIid_8be78c, (void**)&(*(IUnknown**)&gPtr_d1dc38));
+    hr = gMovie_d1dc34->QueryInterface(gIid_8be78c, (void**)&gPtr_d1dc38);
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
         return;
@@ -452,8 +444,7 @@ void Func_77b5d0(int, const char* movie) {
         return;
     }
     Func_77a820();
-    // IMediaControl::Run (slot 7)
-    hr = ((HRESULT(__stdcall*)(void*))VSlot((*(IUnknown**)&gPtr_d1dc38), 7))((*(IUnknown**)&gPtr_d1dc38));
+    hr = gPtr_d1dc38->Run();
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pMC->Run()...\n", hr);
         return;
@@ -567,12 +558,10 @@ void Func_77bd20(LPARAM* key, int down) {
         SendKeyboardEvent(0x1d, key);
 }
 
-extern CClass_d1dc80 gObj_d1dc80; // 0xd1dc80
-
-// Brightness set: the same body as CClass_d1dc80::Func_77b0b0 with force false, on the global object.
+// Brightness set: the same body as CGammaControl::SetBrightness with force false, on the global object.
 // 0x77be10
 void Func_77be10(float v) {
-    gObj_d1dc80.Func_77b0b0(v, false);
+    gGammaControl.SetBrightness(v, false);
 }
 
 extern double g_8c05d0;                // 0x8c05d0: LY scale

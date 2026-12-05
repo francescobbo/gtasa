@@ -13,7 +13,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "Camera_763d50.h"
-#include "Unk_70a21d.h"
+#include "RwPluginCB.h"
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
 

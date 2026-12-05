@@ -1,7 +1,6 @@
 #include "ColDef.h"
 #include "StreamingInfo_407.h"
 #include "Placeable.h"
-#include "ModelInfo.h"
 #include "Vector.h"
 #include <windows.h>
 #include <math.h>
@@ -60,8 +59,7 @@ void ColAccelAdd_5cd260(int colSlot, int* col) {
     gColAccelCount_c510d4++;
 }
 
-// new col model: the 0x30 block from ColModelNew, its ctor (thiscall at 0x41a8c0, returns this) is not defined here
-void* ColModelNew(size_t);                       // 0x41a9b0
+// new col model: CColModel::operator new (0x41a9b0) and its ctor (thiscall at 0x41a8c0, returns this), defined in unit_419b40.cpp
 void IncludeModelIndex_41b5b0(int slot, int id); // 0x41b5b0
 // draft: the original has a SEH frame (scope table 0x88a24b) around the loop, not reproduced here
 // 0x5cd300
@@ -70,14 +68,13 @@ void ColAccelLoad_5cd300() {
         return;
     for (int i = 0; i < gColAccelCount_c510d4; i++) {
         CColAccelEntry& e = gColAccel_c510d0[i];
-        void* mem = ColModelNew(0x30);
-        char* col = mem ? (char*)::new (mem) CColModel() : 0;
+        CColModel* col = new CColModel;
         int* dst = (int*)col;
         for (int k = 0; k < 10; k++)
             dst[k] = e.data[k];
-        col[0x28] = e.slot;
-        col[0x29] ^= (e.flag ^ col[0x29]) & 1;
-        ((CModelInfo*)gModelInfos[e.colSlot])->SetColModel(col, true);
+        col->m_colSlot = e.slot;
+        col->m_flags ^= (e.flag ^ col->m_flags) & 1;
+        gModelInfos[e.colSlot]->SetColModel(col, true);
         IncludeModelIndex_41b5b0((unsigned char)e.slot, e.colSlot);
     }
 }
@@ -169,8 +166,8 @@ void ColAccelFinish_5cd550(void** ents, int) {
                     *(float*)(((char*)gModelInfos[r.model]) + 0x18) = 400.0f;
                 if (r.what & 2) {
                     char* m = ((char*)gModelInfos[r.model]);
-                    ((CModelInfo*)gModelInfos[r.lodModel])->DeleteCollision();
-                    ((CModelInfo*)gModelInfos[r.lodModel])->SetColModel(*(void**)(m + 0x14), false);
+                    gModelInfos[r.lodModel]->DeleteCollision();
+                    gModelInfos[r.lodModel]->SetColModel(*(void**)(m + 0x14), false);
                 }
                 gColAccelIplCount_c510dc++;
             } while (gColAccelIplCount_c510dc < ((int*)g_c510c4_5cd)[gColAccelIplFile_c510e0]);

@@ -3,7 +3,6 @@
 #include "Task.h"
 #include "DataGlobals.h"
 #include "GoToPointView.h"
-#include "IntelView.h"
 #include "IkMgr.h"
 #include "Event.h"
 #include "tasks/TaskComplexClasses.h"
@@ -115,7 +114,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         return m_pSubTask;
     char* walk = (char*)GetAssociation(ped->m_rwObject, 0);
     CPed* leader = (CPed*)field_10;
-    int m = ((CIntelView*)leader->m_intelligence)->Func_61e170();
+    int m = ((CPedIntelligence*)leader->m_intelligence)->Func_61e170();
     bool running = m == 4 || m == 6 || m == 7;
     field_20 = Func_687420();
     CVector* lp = Pos_687(leader);

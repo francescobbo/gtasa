@@ -3,7 +3,7 @@
 #include "Ped.h"
 #include "Vehicle.h"
 #include "Weapon.h"
-#include "Intel.h"
+#include "PedIntelligence.h"
 // 0x4f1c70
 void CAEPedWeaponAudioEntity::Func_4f1c70(int ev) {
     if (!m_bInitialised)
@@ -52,7 +52,7 @@ void CAEPedWeaponAudioEntity::Terminate() {
 
 // 0x4f1d60
 void CAEPedWeaponAudioEntity::Service() {
-    if (m_ped && !(m_ped->field_46c & 0x100) && !((CIntel*)m_ped->m_intelligence)->GetTaskSwim()) {
+    if (m_ped && !(m_ped->field_46c & 0x100) && !((CPedIntelligence*)m_ped->m_intelligence)->GetTaskSwim()) {
         CPed* ped = m_ped; // reloaded after the call, as the original does
         int* w = (int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
         if (w && *w == 0x25) {

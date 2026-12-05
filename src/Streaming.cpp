@@ -574,31 +574,14 @@ int Func_4083b0(int a0) {
 // 0x4084d0 target: ?GetAt@?$ObjectPool@UCTxdDef@@@@QAEPAUCTxdDef@@H@Z
 template CTxdDef* ObjectPool<CTxdDef>::GetAt(int i);
 
-// 0x408500
-inline void CLinkNode::Insert(CLinkNode* node) {
-    node->prev = prev;
-    prev->next = node;
-    node->next = this;
-    prev = node;
-}
+// 0x408500 target: ?InsertAfter@?$CLinkNode@PAVCEntity@@@@QAEXPAU1@@Z
+template void CLinkNode<CEntity*>::InsertAfter(CLinkNode<CEntity*>*);
 
-// 0x408540
-CLinkNode* CLinkList::Insert(void* const& item) {
-    CLinkNode* n = freeHead.prev;
-    if (n != &freeTail) {
-        n->item = item;
-        n->Remove();
-        head.Insert(n);
-        return n;
-    }
-    return 0;
-}
+// 0x408540 target: ?Insert@?$CLinkList@PAVCEntity@@@@QAEPAU?$CLinkNode@PAVCEntity@@@@ABQAVCEntity@@@Z
+template CLinkNode<CEntity*>* CLinkList<CEntity*>::Insert(CEntity* const&);
 
-// 0x408590
-void CLinkList::Remove(CLinkNode* node) {
-    node->Remove();
-    freeHead.Insert(node);
-}
+// 0x408590 target: ?Remove@?$CLinkList@PAVCEntity@@@@QAEXPAU?$CLinkNode@PAVCEntity@@@@@Z
+template void CLinkList<CEntity*>::Remove(CLinkNode<CEntity*>*);
 
 // 0x4085d0
 char* CPedPool::GetAt(int i) {
@@ -1006,7 +989,7 @@ void RequestDummyModelsNear_4097e0(float* pos) {
     }
 }
 
-extern CLinkList gRwObjectList; // 0x9dd0b8: entities with a RW object
+extern CLinkList<CEntity*> gRwObjectList; // 0x9dd0b8: entities with a RW object
 extern CObjectPool* gDummyPool;         // 0xc018b8 (0x38)
 // 0x409750
 void RemoveUnusedBuildingModels_409750() {
@@ -1063,20 +1046,20 @@ void DeleteRwObjectsNotInArea(int area) {
 // links an entity with a RW object into the list (entity types 2 and 3 are not kept); when the
 // list is full, the RW object of the oldest entity without flags 0x2400 is deleted first
 // 0x409a30
-CLinkNode* GetLodIndex(void* e) {
+CLinkNode<CEntity*>* GetLodIndex(CEntity* e) {
     char t = *((char*)e + 0x36) & 7;
     if (t == 3 || t == 2)
         return 0;
-    CLinkNode* n = gRwObjectList.freeHead.prev;
+    CLinkNode<CEntity*>* n = gRwObjectList.freeHead.next;
     if (n != &gRwObjectList.freeTail) {
-        n->item = e;
+        n->data = e;
         n->Remove();
-        gRwObjectList.head.Insert(n);
+        gRwObjectList.usedHead.InsertAfter(n);
         return n;
     }
-    CLinkNode* l = gRwObjectList.tail.next;
-    for (; l != &gRwObjectList.head; l = l->next) {
-        CEntity* o = (CEntity*)l->item;
+    CLinkNode<CEntity*>* l = gRwObjectList.usedTail.prev;
+    for (; l != &gRwObjectList.usedHead; l = l->prev) {
+        CEntity* o = l->data;
         if (!(o->m_flags & 0x2400)) {
             ((CEntity*)o)->DeleteRwObject();
             break;
@@ -1085,29 +1068,29 @@ CLinkNode* GetLodIndex(void* e) {
     return gRwObjectList.Insert(e);
 }
 
-extern CLinkNode* gRwObjectListCursor_95c498; // 0x95c498
+extern CLinkNode<CEntity*>* gRwObjectListCursor_95c498; // 0x95c498
 // 0x409af0
-void ResetRwObjectListCursor() { gRwObjectListCursor_95c498 = &gRwObjectList.head; }
+void ResetRwObjectListCursor() { gRwObjectListCursor_95c498 = &gRwObjectList.usedHead; }
 
 // the node moves in front of the cursor and becomes the cursor
 // 0x409b00
-void SetTxdCurrent(CLinkNode* n) {
-    CLinkNode* c;
+void SetTxdCurrent(CLinkNode<CEntity*>* n) {
+    CLinkNode<CEntity*>* c;
     if (n && n != (c = gRwObjectListCursor_95c498)) {
         n->Remove();
-        c->Insert(n);
+        c->InsertAfter(n);
         gRwObjectListCursor_95c498 = n;
     }
 }
 
 // the node goes back to the free list (the cursor steps past it first)
 // 0x409b50
-void RemoveTxdRef_409b50(CLinkNode* n) {
+void RemoveTxdRef_409b50(CLinkNode<CEntity*>* n) {
     if (n) {
         if (n == gRwObjectListCursor_95c498)
-            gRwObjectListCursor_95c498 = gRwObjectListCursor_95c498->next;
+            gRwObjectListCursor_95c498 = gRwObjectListCursor_95c498->prev;
         n->Remove();
-        gRwObjectList.freeHead.Insert(n);
+        gRwObjectList.freeHead.InsertAfter(n);
     }
 }
 
@@ -2614,12 +2597,12 @@ bool RemoveLoadedVehicle_40d220() {
 
 // 0x409ba0
 bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char flags) {
-    CLinkNode* node = gRwObjectList.tail.next;
+    CLinkNode<CEntity*>* node = gRwObjectList.usedTail.prev;
     CPed* player = FindPlayerPed(-1);
     float farClip = g_bfcd9c->farPlane;
-    for (; node != &gRwObjectList.head;) {
-        CEntity* entity = (CEntity*)node->item;
-        node = node->next;
+    for (; node != &gRwObjectList.usedHead;) {
+        CEntity* entity = node->data;
+        node = node->prev;
         if (entity->m_flags & 0x2400)
             continue;
         int id = entity->m_modelIndex;

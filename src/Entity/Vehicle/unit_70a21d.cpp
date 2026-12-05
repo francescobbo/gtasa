@@ -2,8 +2,8 @@
 #include "Trailer.h"
 #include "Transmission.h"
 #include "Vector.h"
-#include "VehMI.h"
-#include "ColModel_41a.h"
+#include "VehicleModelInfo.h"
+#include "ColModel.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <ddraw.h>
@@ -19,6 +19,7 @@
 #include "AESound.h"
 #include "AEAudioEntity.h"
 #include "DataGlobalsC.h"
+#include "VehicleAnimGroup.h"
 #include "DataGlobals.h"
 
 // Unit 0x70a21d-0x70ad60 (no RTTI; end: low objmap boundary): car transmission.
@@ -310,7 +311,7 @@ void CVehicle::Func_70aa60(int a) {
 
 // 0x70a810
 unsigned int Func_70a810(int param_1) {
-    return *(unsigned int*)(&(*(unsigned int*)&g_cb9470) + param_1 * 0x94) >> 2 & 0xffffff01;
+    return gVehicleAnimGroups[param_1].flags >> 2 & 0xffffff01;
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
@@ -363,27 +364,26 @@ int CVehicle::Func_70a8b0() {
     return outv;
 }
 
-extern char gColModelSlots_cb9338[]; // 0xcb9338
 // 0x70a9a0
 void Func_70a9a0() {
-    for (char* p = gColModelSlots_cb9338; (intptr_t)p < (intptr_t)(gColModelSlots_cb9338 + 0xc0); p += 0x30) {
-        if (*(int*)(p + 0x2c) != 0)
-            ((CColModel_41a*)p)->RemoveCollisionVolumes();
+    for (CColModel* p = gColModel; (intptr_t)p < (intptr_t)(gColModel + 4); p++) { // signed compare: the original's
+        if (p->m_pColData != 0)
+            p->RemoveCollisionVolumes();
     }
 }
 
 // 0x70a9c0
 int CVehicle::GetRemapIndex() {
     short* self = (short*)this;
-    CVehMI* m = (CVehMI*)((char*)gModelInfos[self[0x11]]);
-    int n = m->Func_4d2990();
+    CVehicleModelInfo* m = (CVehicleModelInfo*)gModelInfos[self[0x11]];
+    int n = m->GetNumRemaps();
     int i = 0;
     if (n > 0) {
         do {
-            if (((short*)m)[0x17d + i] == self[0x2cc])
+            if (m->m_anRemapTxds[i] == self[0x2cc])
                 return i;
             i++;
-            n = m->Func_4d2990();
+            n = m->GetNumRemaps();
         } while (i < n);
     }
     return -1;

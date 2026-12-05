@@ -333,7 +333,7 @@ bool COccluder::MakeActive(CActiveOccluder* o) {
     side[5].x = -k.x;
     side[5].y = -k.y;
     side[5].z = -k.z;
-    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     bool f[6];
     for (int i = 0; i < 6; i++)
         f[i] = (c.z + side[i].z - cam->z) * side[i].z + (c.y + side[i].y - cam->y) * side[i].y +

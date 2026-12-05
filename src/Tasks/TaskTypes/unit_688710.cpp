@@ -7,7 +7,6 @@
 #include "RdataConsts.h"
 #include "DraftArg.h"
 #include "IkMgr.h"
-#include "Intel.h"
 #include "TaskManager.h"
 #include "EventGroup.h"
 #include "Entity.h"
@@ -640,7 +639,7 @@ void Func_68a630() {
     char* p = *(char**)(*(char**)(Func_560ee0_68a(-1) + 0x480) + 0xa4);
     if (!p)
         return;
-    char* e = (char*)((CIntel*)*(char**)(p + 0x47c))->Func_61d280(0x51d);
+    char* e = (char*)((CPedIntelligence*)*(char**)(p + 0x47c))->Func_61d280(0x51d);
     if (!e)
         return;
     *(unsigned short*)(e + 0x2c) |= 4;
