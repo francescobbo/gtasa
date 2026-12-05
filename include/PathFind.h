@@ -37,7 +37,7 @@ public:
     CVector* NodeCoors_454110(CVector* out, int node, bool* ok);                                                                          // 0x454110
     bool Func_5ef120();                                                                                                                   // 0x5ef120 save the +0x3568 records
     bool Func_5ef160();                                                                                                                   // 0x5ef160 load them
-    // from unit_44a000.cpp (the former CPathFind_456, CObj_9e6a90, CMoreBulkView_44a000, CGlobalBulkView_44a000, CUnk_unit_44a000)
+    // from unit_44a000.cpp (the former CPathFind_456, CObj_9e6a90, CMoreBulkView_44a000, CGlobalBulkView_44a000 and a placeholder of unit_44a000)
     void Func_450940();                                                           // 0x450940 clear
     void Func_450ad0(unsigned int* record, unsigned short key);                   // 0x450ad0 insert into the hash table at +4
     void Func_451930(unsigned int param_2);                                       // 0x451930

@@ -198,6 +198,8 @@ public:
     void* GetSourceEntity();                // 0x4b52a0
     bool TakesPriorityOver(CEvent* other);  // 0x4b5330
     float Func_4b3420();                    // 0x4b3420 health lost + armour lost (response +0x38, +0x3c)
+    __declspec(noinline) int Func_4b33e0(); // 0x4b33e0 the response's field_8 and the editable response's flag (see unit_4b3370.cpp)
+    void Func_4c1060(int group, int id, float a, float b); // 0x4c1060 stores +0x28, +0x2c, +0x30, +0x34 (no caller)
     bool DoInformVehicleOccupants(void* p); // 0x4b5310
     CEvent* CloneEditable();                // 0x4bde10
     CEntity* field_14;                  // +0x14

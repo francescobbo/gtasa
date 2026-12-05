@@ -34,7 +34,8 @@ extern int g_c96774;                   // 0xc96774
 // MIXED placeholder, reduced: the membership bodies (0x6120b0 / 0x6120c0 / 0x6120d0) are CPedGroupMembership
 // methods and 0x612d90 is CPedGroupIntelligence::Func_612d90 (PedGroup.h). What is left: 0x611aa0 / 0x611bf0
 // (unreferenced setters of field_0, owner not identified).
-class CUnk_611790 { // placeholder: class unknown (row 0x611790)
+// name inferred: two setters of the int at +0, placed beside the CPedGroupDefaultTaskAllocator subclasses (0x611aa0 / 0x611bf0); no caller
+class CTaskAllocatorIntSlot {
 public:
     void Func_611aa0(int a0);
     void Func_611bf0(int a0);
@@ -130,7 +131,7 @@ int CEventPlayerCommandToGroupAttack::GetEventPriority() { return 44; }
 int CEventCreatePartnerTask::GetEventPriority() { return 6; }
 
 // 0x611aa0
-void CUnk_611790::Func_611aa0(int a0) { field_0 = a0; }
+void CTaskAllocatorIntSlot::Func_611aa0(int a0) { field_0 = a0; }
 
 // 0x611af0
 int CPedGroupDefaultTaskAllocatorFollowAnyMeans::GetType() { return 0; }
@@ -151,7 +152,7 @@ int CPedGroupDefaultTaskAllocatorRandom::GetType() { return 5; }
 int CPedGroupDefaultTaskAllocatorSitInLeaderCar::GetType() { return 4; }
 
 // 0x611bf0
-void CUnk_611790::Func_611bf0(int a0) { field_0 = a0; }
+void CTaskAllocatorIntSlot::Func_611bf0(int a0) { field_0 = a0; }
 
 // out-of-line copy of the inline ctor
 // 0x611c20 target: ??0CTaskSimpleChat@@QAE@H@Z

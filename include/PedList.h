@@ -1,5 +1,5 @@
 #pragma once
-// A list of up to 30 peds (0x7c bytes; the placeholder CUnk_6c7ba2_4 of row 0x6c7ba2).
+// A list of up to 30 peds (0x7c bytes; row 0x6c7ba2).
 // Layout from the original's code: count at +0x0, peds at +0x4.
 class CPed;
 class CPedGroupMembership;

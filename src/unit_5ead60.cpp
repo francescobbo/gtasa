@@ -49,7 +49,7 @@ bool Func_5eccb0(void* data, int size); // 0x5eccb0
 bool Func_5ecd30(void* data, int size); // 0x5ecd30
 
 // 0x5ec2f0
-void CUnk_5cd0de::Func_5ec2f0(int a0) { field_0 = a0; }
+void CAnimGroupSlotWrapper::Func_5ec2f0(int a0) { field_0 = a0; }
 
 extern char gSaveSlotNames[]; // 0xca3100
 // 0x5ec940

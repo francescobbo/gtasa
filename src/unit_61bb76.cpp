@@ -43,7 +43,8 @@ extern float g_8b7654;   // 0x8b7654 0.0625
 extern float g_8a2454;   // 0x8a2454 25
 extern float g_8b718c;   // 0x8b718c 15
 
-class CUnk_61bb76_2 { // placeholder: class unknown (row 0x61bb76)
+// name inferred: 0x61ee70 reads byte [idx] of a table pointer at +0x4 masked with 127 (pool slot id, bit 7 = free), no caller
+class CByteTableLookup_61bb76 {
 public:
     unsigned char Func_61ee70(int a0);
     char pad_0[0x4];
@@ -1188,7 +1189,7 @@ void CInterestingEvents::Add(int what, CPed* ped) {
 }
 
 // 0x61ee70
-unsigned char CUnk_61bb76_2::Func_61ee70(int a0) { return field_4[a0] & 127; }
+unsigned char CByteTableLookup_61bb76::Func_61ee70(int a0) { return field_4[a0] & 127; }
 
 // 0x61eee0
 void CDecisionMaker_46a130::SetDecision(int event, const CDecision_5dcab0* source) {

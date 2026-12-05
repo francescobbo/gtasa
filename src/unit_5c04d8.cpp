@@ -30,15 +30,16 @@ extern char g_bd6f40;        // 0xbd6f40
 extern char g_c35e68;        // 0xc35e68
 void Func_5cb3c0();          // 0x5cb3c0
 
-class CUnk_5c04d8 { // placeholder: class unknown (row 0x5c04d8)
+// name inferred: unit is the cutscene manager; two vectors (+0, +0xc), a link at +0x18 whose +4 is read as the time, ints at +0x17c..0x18c
+class CCutsceneCamState {
 public:
     void Func_5ca7c0(float a0);
     void Func_5cc9d0(int a0);
-    void Func_5ca7d0(CUnk_5c04d8* p0);
-    void Func_5ca7f0(CUnk_5c04d8* p0);
+    void Func_5ca7d0(CCutsceneCamState* p0);
+    void Func_5ca7f0(CCutsceneCamState* p0);
     void Func_5ca820(int a0);
     void Func_5ca840(int a0, int a1);
-    void Func_5ca870(CUnk_5c04d8* p0);
+    void Func_5ca870(CCutsceneCamState* p0);
     void Func_5cca00(unsigned char a0);
     int field_0;           // +0x0
     int field_4;           // +0x4
@@ -46,7 +47,7 @@ public:
     int field_c;           // +0xc
     int field_10;          // +0x10
     int field_14;          // +0x14
-    CUnk_5c04d8* field_18; // +0x18
+    CCutsceneCamState* field_18; // +0x18
     unsigned int : 27;
     unsigned int field_1c_b27 : 1; // +0x1c
     unsigned int : 4;
@@ -59,16 +60,6 @@ public:
     int field_188; // +0x188
     int field_18c; // +0x18c
     char pad_190[0x7d0];
-};
-
-class CUnk_5c04d8_2 { // placeholder: class unknown (row 0x5c04d8)
-public:
-    void Func_5cc9e0(char a0);
-    unsigned char field_0; // +0x0
-    char pad_1[0x9];
-    unsigned short field_a; // +0xa
-    char pad_c[0x4];
-    CUnk_5c04d8_2* field_10; // +0x10
 };
 
 // ---- the cutscene manager's data (statics at 0xc4ede0-0xc510a0; layout from 0x5cb4b0 / 0x5cc1d0 / 0x5cc740)
@@ -3765,36 +3756,36 @@ void CCam_5ca::Func_5ca180(struct CVector*, float, float, float) {
 }
 
 // 0x5ca7c0
-void CUnk_5c04d8::Func_5ca7c0(float a0) { field_24 = a0; }
+void CCutsceneCamState::Func_5ca7c0(float a0) { field_24 = a0; }
 
 // 0x5ca7d0
-void CUnk_5c04d8::Func_5ca7d0(CUnk_5c04d8* p0) {
+void CCutsceneCamState::Func_5ca7d0(CCutsceneCamState* p0) {
     field_0 = p0->field_0;
     field_4 = p0->field_4;
     field_8 = p0->field_8;
 }
 
 // 0x5ca7f0
-void CUnk_5c04d8::Func_5ca7f0(CUnk_5c04d8* p0) {
+void CCutsceneCamState::Func_5ca7f0(CCutsceneCamState* p0) {
     field_c = p0->field_0;
     field_10 = p0->field_4;
     field_14 = p0->field_8;
 }
 
 // 0x5ca820
-void CUnk_5c04d8::Func_5ca820(int a0) {
+void CCutsceneCamState::Func_5ca820(int a0) {
     field_180 = 0;
     field_17c = a0;
 }
 
 // 0x5ca840
-void CUnk_5c04d8::Func_5ca840(int a0, int a1) {
+void CCutsceneCamState::Func_5ca840(int a0, int a1) {
     field_180 = a0;
     field_17c = a1;
 }
 
 // 0x5ca870
-void CUnk_5c04d8::Func_5ca870(CUnk_5c04d8* p0) {
+void CCutsceneCamState::Func_5ca870(CCutsceneCamState* p0) {
     field_184 = p0->field_0;
     field_188 = p0->field_4;
     field_18c = p0->field_8;
@@ -4104,7 +4095,7 @@ extern CCamera gCamera_bfc448_5cb3; // 0xbfc448
 // (ms / 1000) and the camera is finished (0x521860); the player ped's flag 0x80 (+0x1c) is set and
 // the player info's 0x561590 runs with (0, 10000.0)
 // 0x5cb390
-void Func_5cb390(CUnk_5c04d8* p0, CUnk_5c04d8* p1) {
+void Func_5cb390(CCutsceneCamState* p0, CCutsceneCamState* p1) {
     p0->field_180 = 0;
     p0->field_17c = p1->field_18->field_4;
 }
@@ -4625,19 +4616,19 @@ void Func_5cc740() {
 }
 
 // 0x5cc9d0
-void CUnk_5c04d8::Func_5cc9d0(int a0) { field_c = a0; }
+void CCutsceneCamState::Func_5cc9d0(int a0) { field_c = a0; }
 
 // 0x5cc9e0
-void CUnk_5c04d8_2::Func_5cc9e0(char a0) {
+void CStaticAssoc_4d8::Func_5cc9e0(char a0) {
     if (a0) {
-        field_10->field_0 |= 16;
+        *(char*)&hier->hash |= 16;
     } else {
-        field_10->field_0 &= 239;
+        *(char*)&hier->hash &= 239;
     }
 }
 
 // 0x5cca00
-void CUnk_5c04d8::Func_5cca00(unsigned char a0) { field_1c_b27 = a0; }
+void CCutsceneCamState::Func_5cca00(unsigned char a0) { field_1c_b27 = a0; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

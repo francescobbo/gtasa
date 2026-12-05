@@ -8,7 +8,8 @@ bool FileReadLine(FILE* f, char* buf, int size);    // 0x548950
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileClose(FILE* f);                             // 0x548970
 
-class CUnk_4b261b { // placeholder: class unknown (row 0x4b261b)
+// name inferred: dead object: 0x4b2a00 sets the char at +0x8; it sits in the CFxSystem (0x4b2620) code
+class CFxByteSetter_4b261b {
 public:
     void Func_4b2a00(char a0);
     char pad_0[0x8];
@@ -145,4 +146,4 @@ void CFxPrtMult::SetUp_4b29d0(float a0, float a1, float a2, float a3, float a4, 
 }
 
 // 0x4b2a00
-void CUnk_4b261b::Func_4b2a00(char a0) { field_8 = a0; }
+void CFxByteSetter_4b261b::Func_4b2a00(char a0) { field_8 = a0; }

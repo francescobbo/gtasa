@@ -15,6 +15,7 @@ public:
     CMatrix* Func_5b1180(CMatrix* m);                               // 0x5b1180 copies m's rows, returns m
     void UpdateRwMatrix(float* rw);                                 // 0x5b11d0 rows into the rw matrix
     CMatrix* Func_5b1250(CMatrix* m);                               // 0x5b1250 adds m's rows
+    void Func_43a7b0(float x, float y, float z);                    // 0x43a7b0 adds (x, y, z) to pos
     void SetUnity();                                                // 0x5b12d0 identity, translation cleared
     void Func_5b1300();                                             // 0x5b1300 identity rotation, translation kept
     void Func_5b1320(float s);                                      // 0x5b1320 uniform scale, translation cleared

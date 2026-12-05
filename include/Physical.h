@@ -13,6 +13,7 @@ public:
     CPhysical();                                           // 0x5531f0
     virtual ~CPhysical();                                  // 0x553420 (slot 0: 0x5558a0)
     void ApplyMoveSpeed();                                 // 0x553d70 position += move speed * time step (0xc0fd50)
+    void Func_490ea0(unsigned char a0);                    // 0x490ea0 sets bit 28 of m_physicalFlags
     void SetMoveSpeed(float x, float y, float z);          // 0x443d90
     void AddToMovingList();                                // 0x5537f0 (node in field_b4)
     void RemoveFromMovingList();                           // 0x553850
@@ -86,6 +87,11 @@ public:
             unsigned : 25;
             unsigned m_physicalFlagBit25 : 1;
             unsigned : 6;
+        };
+        struct {
+            unsigned : 28;
+            unsigned m_physicalFlagBit28 : 1; // 0x490ea0
+            unsigned : 3;
         };
     };
     // The same storage as vectors, named as in gta-reversed (paired by offset). Code written against the float

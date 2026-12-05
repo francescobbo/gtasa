@@ -9,7 +9,6 @@
 #include "tasks/TaskSimpleClasses.h"
 #include <string.h>
 #include <stdlib.h>
-#include "Unk_422467.h"
 #include "PedIntelligence.h"
 #include "Clothes.h"
 extern char g_9e0c81;  // 0x9e0c81
@@ -46,7 +45,6 @@ extern unsigned gTimeMs;          // 0xc0fd74
 extern float gTimeStep;           // 0xc0fd50
 
 class CHeli;
-class CUnk_4224e0;
 void Draft_42c2f0(char* veh);                                                          // 0x42c2f0
 void Func_424ea0(int param_1);                                                         // 0x424ea0
 void Draft_4312e0(char* veh);                                                          // 0x4312e0
@@ -60,7 +58,7 @@ void Func_42ca30(int param_1);                                                  
 void Draft_42cad0(char* veh);                                                          // 0x42cad0
 void Draft_42cc60(char* veh);                                                          // 0x42cc60
 void Func_424fb0(CPlane* p0);                                                          // 0x424fb0
-void Func_425020(CUnk_4224e0* p0);                                                     // 0x425020
+void Func_425020(CHeli* p0);                                                     // 0x425020
 void Draft_42b4a0(char* veh);                                                          // 0x42b4a0
 void Func_431280(int param_1);                                                         // 0x431280
 void Draft_4362e0(char* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
@@ -143,7 +141,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0x30: Draft_42cad0(bytes); return;
         case 0x33: Draft_42cc60(bytes); return;
         case 0x39: Func_424fb0((CPlane*)bytes); return;
-        case 0x3a: Func_425020((CUnk_4224e0*)bytes); return;
+        case 0x3a: Func_425020((CHeli*)bytes); return;
         case 0x3e: Draft_42b4a0(bytes); return;
         case 0x3f: Func_431280((int)bytes); return;
         default: {
@@ -417,13 +415,13 @@ void ToggleCheat(int index) {
 }
 
 // 0x43a7a0
-void CUnk_422467::Func_43a7a0(float a0) { field_c = a0; }
+void CSimpleTransform::Func_43a7a0(float a0) { heading = a0; }
 
 // 0x43a7b0
-void CUnk_422467_2::Func_43a7b0(float a0, float a1, float a2) {
-    field_30 = a0 + field_30;
-    field_34 = field_34 + a1;
-    field_38 = field_38 + a2;
+void CMatrix::Func_43a7b0(float a0, float a1, float a2) {
+    pos.x = a0 + pos.x;
+    pos.y = pos.y + a1;
+    pos.z = pos.z + a2;
 }
 
 // 0x43a7f0

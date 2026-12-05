@@ -9,9 +9,8 @@
 #include "BaseModelInfo.h"
 #include "CarGenerator.h"
 #include <stdio.h>
-class CUnk_546ce4;
 
-class CUnk_546ce4 { // placeholder: class unknown (row 0x546ce4)
+class CShortPosRecord { // name inferred: three shorts (x, y, z) set together with two bytes, plus flag setters
 public:
     void Func_546f60(char a0);
     void Func_546fb0(int a0);
@@ -40,12 +39,12 @@ public:
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950 (unit_5483f0.cpp)
 extern char gLineBuffer[0x200];                  // 0xbfeb38
 
-class CUnk_546ce4_t4706a0 { // placeholder: layout of CUnk_46f3a0 (copy of 0x4706a0)
+class CBoxHolder { // name inferred: its three constructors call the CBox constructor 0x41a870 on this and return this
 public:
     void Func_41a870(); // 0x41a870
-    CUnk_546ce4_t4706a0* Func_5475f0();
-    CUnk_546ce4_t4706a0* Func_547600();
-    CUnk_546ce4_t4706a0* Func_547610();
+    CBoxHolder* Func_5475f0();
+    CBoxHolder* Func_547600();
+    CBoxHolder* Func_547610();
     float field_0; // +0x0
     float field_4; // +0x4
     float field_8; // +0x8
@@ -107,19 +106,19 @@ void CEntryInfoList_546::Flush() {
 }
 
 // 0x546f60
-void CUnk_546ce4::Func_546f60(char a0) { field_28 = a0; }
+void CShortPosRecord::Func_546f60(char a0) { field_28 = a0; }
 
 // 0x546f90
-void CUnk_546ce4::Func_546f90(unsigned char a0) { field_1c_b29 = a0; }
+void CShortPosRecord::Func_546f90(unsigned char a0) { field_1c_b29 = a0; }
 
 // 0x546fb0
-void CUnk_546ce4::Func_546fb0(int a0) { field_30 = a0; }
+void CShortPosRecord::Func_546fb0(int a0) { field_30 = a0; }
 
 // 0x546fc0
-void CUnk_546ce4::Func_546fc0(char a0) { field_4c = a0; }
+void CShortPosRecord::Func_546fc0(char a0) { field_4c = a0; }
 
 // 0x546fd0
-void CUnk_546ce4::Func_546fd0(short a0, short a1, short a2, char a3, char a4) {
+void CShortPosRecord::Func_546fd0(short a0, short a1, short a2, char a3, char a4) {
     field_0 = a0;
     field_2 = a1;
     field_4 = a2;
@@ -390,19 +389,19 @@ int AddCarGenerator(float x, float y, float z, float angle, int model, short c1,
                     unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
                     unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
 // 0x5475f0
-CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_5475f0() {
+CBoxHolder* CBoxHolder::Func_5475f0() {
     Func_41a870();
     return this;
 }
 
 // 0x547600
-CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_547600() {
+CBoxHolder* CBoxHolder::Func_547600() {
     Func_41a870();
     return this;
 }
 
 // 0x547610
-CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_547610() {
+CBoxHolder* CBoxHolder::Func_547610() {
     Func_41a870();
     return this;
 }

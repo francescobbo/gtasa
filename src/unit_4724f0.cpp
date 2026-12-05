@@ -3,6 +3,7 @@
 #include "RunningScript.h"
 #include "DecisionMakers.h"
 #include "ObjectPool.h"
+#include "PS2Keyboard.h"
 #include "TaskMgr.h"
 #include "PedPool.h"
 #include "tasks/TaskComplexClasses.h"
@@ -152,19 +153,12 @@ int Func_59f940(int handle);                                 // 0x59f940 blip in
 int GetScriptThingIndex(int handle, unsigned char type);     // 0x488d00
 CDecisionMakers* GetDecisionMakers();                        // 0x46d320
 void* TaskNew(unsigned size);                                // 0x639c00
-struct CUnk_c019a8_lb8 {
-    bool Func_567bf0(int a0, int a1, int a2); // 0x567bf0 (always false)
-};
-extern CUnk_c019a8_lb8 g_c019a8_lb8;               // 0xc019a8
+extern CPS2Keyboard g_c019a8_lb8;                  // 0xc019a8 (script commands 0x735 / 0x736; 0x567bf0 / 0x567c00 always false)
 extern const char gUsedInScript_8a3808_lb8[];      // 0x8a3808 "Used in script..."
 extern CVehPool* gVehPool_lb8;                     // 0xc018ac
 void Func_43cde0_lb8(char* ped);                   // 0x43cde0
 void Func_43d3e0(int a);                           // 0x43d3e0
 bool Func_43d630_lb8(const char* name, char* ped); // 0x43d630
-struct CUnk_c019a8b_lb8 {
-    bool Func_567c00(int a0, int a1, int a2); // 0x567c00 (always false)
-};
-extern CUnk_c019a8b_lb8 g_c019a8b_lb8;  // 0xc019a8
 extern CVehPool* gVehPoolH_lb8;         // 0xc018ac
 void Func_4a1850_lb8(const char* name); // 0x4a1850
 void Func_4a1b80_lb8(const char* name); // 0x4a1b80
@@ -931,7 +925,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x735: // IS_PS2_KEYBOARD_KEY_PRESSED (name: gta-reversed); condition: 0x567c00 (key, 1, "Used in script") -- always false
             CollectParameters(1);
-            UpdateCompareFlag(g_c019a8b_lb8.Func_567c00((unsigned short)gScriptParams[0], 1, (intptr_t)gUsedInScript_8a3808_lb8));
+            UpdateCompareFlag(g_c019a8_lb8.Func_567c00((unsigned short)gScriptParams[0], 1, (intptr_t)gUsedInScript_8a3808_lb8));
             return 0;
         case 0x73b: { // vehicle (handle) +0x3db bit 6 = !param
             CollectParameters(2);

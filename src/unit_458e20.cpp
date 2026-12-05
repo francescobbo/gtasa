@@ -13,9 +13,8 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "Unk_4437ab.h"
+#include "HashSlotAccessors.h"
 #include "EventGroup.h"
-#include "Unk_unit_458e20.h"
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
 #include "Automobile.h"
@@ -1296,7 +1295,7 @@ void UpdatePickups() {
 }
 
 // 0x45db60
-float CUnk_4437ab_2::Func_45db60() { return field_8 / 16383.5; }
+float CPackedFieldView::Func_45db60() { return field_8 / 16383.5; }
 
 extern int g_9f50d0[4];      // 0x9f50d0
 extern int g_9f50f0_45d[4];  // 0x9f50f0
@@ -2807,7 +2806,7 @@ void Func_45e380(void* vehicle, float dist) {
     gUnk458_RecTime[idx] = (float)(unsigned int)*curFrame;
     if (gUnk458_RecPlayFlag[idx] != 0) {
         Unk458_RestoreFrame((char*)gUnk458_RecVeh[idx], base + *offp, false);
-        ((CUnk458_VehVtable*)gUnk458_RecVeh[idx])->v23(0);
+        ((CVehicle*)gUnk458_RecVeh[idx])->ProcessControlCollisionCheck(0); // vtable slot 23
     }
 }
 
@@ -2838,7 +2837,7 @@ void Func_45ea40(void* vehicle) {
     v[0x3ba] = 0x22;
     Func_45e900_45f(idx, *PosOf_45b(vehicle));
     *(unsigned int*)(v + 0x40) &= ~4u;
-    ((CUnk458_VehVtable*)vehicle)->v23(0);
+    ((CVehicle*)vehicle)->ProcessControlCollisionCheck(0); // vtable slot 23
     v[0x36] = (v[0x36] & 7) | 0x18;
 }
 
@@ -2865,7 +2864,7 @@ void Func_45eb10(void* vehicle) {
         char* v = (char*)gUnk458_RecVeh[idx];
         *(unsigned int*)(v + 0x40) &= ~4u;
         Unk458_RestoreFrame(v, gUnk458_RecData[idx] + gUnk458_RecSize[idx] - 0x20, false);
-        ((CUnk458_VehVtable*)v)->v23(0);
+        ((CVehicle*)v)->ProcessControlCollisionCheck(0); // vtable slot 23
         gUnk458_RecVeh[idx] = 0;
         gUnk458_RecData[idx] = 0;
         gUnk458_RecSize[idx] = 0;

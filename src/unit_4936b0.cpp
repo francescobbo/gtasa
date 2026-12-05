@@ -8,20 +8,20 @@
 #include "TaskCtors.h"
 #include "Vehicle.h"
 #include "Ped.h"
+#include "PedGroup.h"
 #include "TaskManager.h"
 extern int g_c0fd74; // 0xc0fd74
 
-class CUnk_4936b0 { // placeholder: class unknown (row 0x4936b0)
+// name inferred: the unit (0x4936b0) holds simple-task clones; these two setters of the ints at +0x14 / +0x1c have
+// no caller and no proved owner
+class CTaskIntFieldSetters {
 public:
     void Func_4941c0(int a0);
     void Func_4941d0(int a0);
-    void Func_493c30(char a0);
     char pad_0[0x14];
     int field_14; // +0x14
     char pad_18[0x4];
     int field_1c; // +0x1c
-    char pad_20[0x2b0];
-    char field_2d0; // +0x2d0
 };
 
 // 0x4936b0
@@ -92,7 +92,7 @@ bool CEventLeaderEnteredCarAsDriver::CanBeInterruptedBySameEvent() { return true
 int CEventLeaderEnteredCarAsDriver::GetEventPriority() { return 46; }
 
 // 0x493c30
-void CUnk_4936b0::Func_493c30(char a0) { field_2d0 = a0; }
+void CPedGroup::Func_493c30(char a0) { field_2d0 = a0; }
 
 // 0x493d10
 int CTaskSimpleSay::GetTaskType() { return 301; }
@@ -187,10 +187,10 @@ bool CTaskSimplePause::ProcessPed(void*) {
 // 0x494190 target: ??_GCTaskSimplePause@@UAEPAXI@Z
 
 // 0x4941c0
-void CUnk_4936b0::Func_4941c0(int a0) { field_14 = a0; }
+void CTaskIntFieldSetters::Func_4941c0(int a0) { field_14 = a0; }
 
 // 0x4941d0
-void CUnk_4936b0::Func_4941d0(int a0) { field_1c = a0; }
+void CTaskIntFieldSetters::Func_4941d0(int a0) { field_1c = a0; }
 
 // 0x4942e0
 CTask* CTaskSimpleHandsUp::Clone() { return new CTaskSimpleHandsUp(field_20); }

@@ -2,7 +2,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 extern int gTimeMs; // 0xc0fd74
 
-class CUnk_682ea0 { // placeholder: class unknown (row 0x682ea0)
+// name inferred: dead object: 0x682ea0 stamps the game time (gTimeMs) and a value, 0x682ec0 sets an int at +0x30
+class CTimedRecord_682ea0 {
 public:
     void Func_682ec0(int a0);
     void Func_682ea0(int a0);
@@ -14,11 +15,11 @@ public:
 };
 
 // 0x682ea0
-void CUnk_682ea0::Func_682ea0(int a0) {
+void CTimedRecord_682ea0::Func_682ea0(int a0) {
     field_0 = gTimeMs;
     field_4 = a0;
     field_8 = 1;
 }
 
 // 0x682ec0
-void CUnk_682ea0::Func_682ec0(int a0) { field_30 = a0; }
+void CTimedRecord_682ea0::Func_682ec0(int a0) { field_30 = a0; }

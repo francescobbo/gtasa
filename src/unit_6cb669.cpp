@@ -9,10 +9,11 @@
 #include <new>
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
-class CUnk_6cb669 { // placeholder: class unknown (row 0x6cb669)
+// name inferred: floats at +0, +4, +0xc, +0x10 and a short/char pair; setters and a 4-pointer scatter only, no other evidence
+class CParamBlock {
 public:
     void Func_6cdf50(float a0, float a1, float a2, float a3);
-    CUnk_6cb669* Func_6cdf70(CUnk_6cb669* p0, CUnk_6cb669* p1, CUnk_6cb669* p2, CUnk_6cb669* p3);
+    CParamBlock* Func_6cdf70(CParamBlock* p0, CParamBlock* p1, CParamBlock* p2, CParamBlock* p3);
     void Func_6cdef0(float a0, float a1, unsigned char a2, char a3, short a4);
     float field_0; // +0x0
     float field_4; // +0x4
@@ -23,7 +24,8 @@ public:
     float field_10; // +0x10
 };
 
-class CUnk_6cb669_2 { // placeholder: class unknown (row 0x6cb669)
+// name inferred: Func_6cde20 returns the address of record a0 (stride 0x24) of the table at +0x10
+class CRecordTable {
 public:
     int Func_6cde20(int a0);
     int field_0; // +0x0
@@ -1015,7 +1017,7 @@ void CText::Load(bool keepMissionPack) {
 }
 
 // 0x6cde20
-int CUnk_6cb669_2::Func_6cde20(int a0) { return field_10 + (a0 + a0 * 8) * 4; }
+int CRecordTable::Func_6cde20(int a0) { return field_10 + (a0 + a0 * 8) * 4; }
 
 // 0x6cde50
 bool CHandlingMgr::HasFrontWheelDrive(unsigned char i) { return m_aVehicleHandling[i].m_transmissionData.m_nDriveType != 'R'; }
@@ -1031,7 +1033,7 @@ CDamageManager* CDamageManager::Func_6cde90() {
 }
 
 // 0x6cdef0
-void CUnk_6cb669::Func_6cdef0(float a0, float a1, unsigned char a2, char a3, short a4) {
+void CParamBlock::Func_6cdef0(float a0, float a1, unsigned char a2, char a3, short a4) {
     field_0 = a0;
     field_4 = a1;
     field_a = a3;
@@ -1039,7 +1041,7 @@ void CUnk_6cb669::Func_6cdef0(float a0, float a1, unsigned char a2, char a3, sho
 }
 
 // 0x6cdf50
-void CUnk_6cb669::Func_6cdf50(float a0, float a1, float a2, float a3) {
+void CParamBlock::Func_6cdf50(float a0, float a1, float a2, float a3) {
     field_0 = a0;
     field_4 = a1;
     field_c = a2;
@@ -1047,7 +1049,7 @@ void CUnk_6cb669::Func_6cdf50(float a0, float a1, float a2, float a3) {
 }
 
 // 0x6cdf70
-CUnk_6cb669* CUnk_6cb669::Func_6cdf70(CUnk_6cb669* p0, CUnk_6cb669* p1, CUnk_6cb669* p2, CUnk_6cb669* p3) {
+CParamBlock* CParamBlock::Func_6cdf70(CParamBlock* p0, CParamBlock* p1, CParamBlock* p2, CParamBlock* p3) {
     p0->field_0 = field_0;
     p1->field_0 = field_4;
     p2->field_0 = field_c;

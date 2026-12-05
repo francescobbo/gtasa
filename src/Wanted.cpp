@@ -9,12 +9,13 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "Unk_56061a.h"
+#include "PS2Keyboard.h"
 #include "PlaceName.h"
 #include "CurrentVehicle.h"
 #include "Zone.h"
 #include "BaseModelInfo.h"
 #include "AEAudioEntity.h"
+#include "Text.h"
 
 // Unit 0x57abf0-0x57c2e0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): wanted level.
 extern CPlaceName g_c0fed8;      // 0xc0fed8
@@ -47,11 +48,8 @@ extern CBaseModelInfo* gModelInfos[];                 // 0xb12818
 void TransformEntryExitPosition(float* pos);          // 0x441c00
 char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 void Func_594c80(int a, int b);                       // 0x594c80
-void Func_595080(int a0);                             // 0x595080
-struct CText_57a {
-    int Func_6cda20(int*);
-}; // placeholder, as World.cpp
-extern CText_57a gText; // 0x949960
+void Func_595080(const char* a0);                     // 0x595080
+extern CText gText; // 0x949960
 // the zone the player is in (+0) and a countdown (+4) while it shows; pushes its name to the HUD
 // 0x57ac30
 void CPlaceName::Process() {
@@ -97,7 +95,7 @@ void CCurrentVehicle::Process() {
         char* veh = *(char**)(ped + 0x58c);
         m_pVehicle = (CVehicle*)veh;
         if (veh) {
-            Func_595080(gText.Func_6cda20((int*)(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x32)));
+            Func_595080(gText.Get(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x32));
             return;
         }
     } else {
@@ -286,7 +284,6 @@ struct CPoolRaw_57b {
 };
 extern CPoolRaw_57b* gPedPool;     // 0xc018a8
 extern CPoolRaw_57b* gVehiclePool; // 0xc018ac
-struct CUnk_5faa00;
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 // peds with +0x598 == 6 that pass 0x5fbea0, and vehicles (flag +0x428 bit 0 or model 0x1f1, not the
 // player's, status not 4/5) closer than radius to (x, y, z)

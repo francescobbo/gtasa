@@ -19,7 +19,8 @@ extern unsigned int gIndexedDraft_9e21fc; // 0x9e21fc
 extern ObjectPool<CEntryExit>* g_9e22b0;  // 0x9e22b0
 
 // Only Func_440dd0 is left on this placeholder: returns this + index*8 on an unidentified class (no caller).
-class CUnk_440b90 { // placeholder: class unknown (row 0x440b90)
+// name inferred: 0x440dd0 returns this + index * 8 (address of an 8-byte element); no caller
+class CEightByteArray {
 public:
     int Func_440dd0(int a0);
 };
@@ -72,7 +73,7 @@ bool CTaskSimpleUninterruptable::ProcessPed(void* p) { return false; }
 // 0x440da0 target: ??_GCTaskSimpleUninterruptable@@UAEPAXI@Z
 
 // 0x440dd0
-int CUnk_440b90::Func_440dd0(int a0) { return (intptr_t)this + a0 * 8; }
+int CEightByteArray::Func_440dd0(int a0) { return (intptr_t)this + a0 * 8; }
 
 // 0x440df0
 char Func_440df0() { return g_9e22a4 != 0; }

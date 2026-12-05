@@ -34,7 +34,8 @@ struct CBox_40ffa0 {
     CVector min, max; // +0x0, +0xc
 };
 
-class CUnk_40ff50 { // placeholder: class unknown (row 0x40ff50)
+// name inferred: tag byte at +0 set to 0..3 by the setters (0 int +4, 1/2 short, 3 short +0xc) next to the collision helpers; no caller
+class CColVariant {
 public:
     void Func_410490(char a0);
     void Func_4104e0(char a0);
@@ -70,9 +71,10 @@ public:
     int field_2c;   // +0x2c
 };
 
-class CUnk_40ff50_2 { // placeholder: class unknown (row 0x40ff50)
+// name inferred: shorts scaled by 1/4096 and 1/128 (packed collision data); no caller
+class CColPackedData {
 public:
-    void Func_410440(CUnk_40ff50_2* p0);
+    void Func_410440(CColPackedData* p0);
     float Func_410680();
     float Func_4106a0();
     short field_0; // +0x0
@@ -85,7 +87,8 @@ public:
     char field_22;  // +0x22
 };
 
-class CUnk_40ff50_3 { // placeholder: class unknown (row 0x40ff50)
+// name inferred: tag byte 1 or 2 with a short at +8 / +0xa; no caller
+class CColShortTag {
 public:
     bool Func_410550(short a0);
     bool Func_410570(short a0);
@@ -173,10 +176,10 @@ float Func_410180(short a0) { return (float)(a0 * 0.0078125); }
 float Func_4101e0(short a0) { return (float)(a0 * 0.000244140625); }
 
 // 0x410320
-int CUnk_40ff50::Func_410320(int a0) { return field_8 + (a0 + a0 * 4) * 4; }
+int CColVariant::Func_410320(int a0) { return field_8 + (a0 + a0 * 4) * 4; }
 
 // 0x410380
-int CUnk_40ff50::Func_410380(int a0) { return field_18 - (a0 * 8 - a0 + (a0 * 8 - a0) + (a0 * 8 - a0 + (a0 * 8 - a0))) - 32; }
+int CColVariant::Func_410380(int a0) { return field_18 - (a0 * 8 - a0 + (a0 * 8 - a0) + (a0 * 8 - a0 + (a0 * 8 - a0))) - 32; }
 
 // 0x4103b0
 void CColLine::Func_4103b0(CColLine* p0) {
@@ -190,62 +193,62 @@ void CColLine::Func_4103e0(CColLine* p0) {
 }
 
 // 0x410440
-void CUnk_40ff50_2::Func_410440(CUnk_40ff50_2* p0) {
+void CColPackedData::Func_410440(CColPackedData* p0) {
     field_20 = p0->field_0;
     field_22 = p0->field_2;
 }
 
 // 0x410490
-void CUnk_40ff50::Func_410490(char a0) { field_21 = a0; }
+void CColVariant::Func_410490(char a0) { field_21 = a0; }
 
 // 0x4104e0
-void CUnk_40ff50::Func_4104e0(char a0) { field_23 = a0; }
+void CColVariant::Func_4104e0(char a0) { field_23 = a0; }
 
 // 0x4104f0
-void CUnk_40ff50::Func_4104f0(char a0) { field_24 = a0; }
+void CColVariant::Func_4104f0(char a0) { field_24 = a0; }
 
 // 0x410500
-void CUnk_40ff50::Func_410500(char a0) { field_25 = a0; }
+void CColVariant::Func_410500(char a0) { field_25 = a0; }
 
 // 0x410510
-void CUnk_40ff50::Func_410510(float a0) { field_28 = a0; }
+void CColVariant::Func_410510(float a0) { field_28 = a0; }
 
 // 0x410530
-bool CUnk_40ff50::Func_410530(int a0) {
+bool CColVariant::Func_410530(int a0) {
     field_4 = a0;
     field_0 = 0;
     return true;
 }
 
 // 0x410550
-bool CUnk_40ff50_3::Func_410550(short a0) {
+bool CColShortTag::Func_410550(short a0) {
     field_8 = a0;
     field_0 = 1;
     return true;
 }
 
 // 0x410570
-bool CUnk_40ff50_3::Func_410570(short a0) {
+bool CColShortTag::Func_410570(short a0) {
     field_a = a0;
     field_0 = 2;
     return true;
 }
 
 // 0x410590
-bool CUnk_40ff50::Func_410590(short a0) {
+bool CColVariant::Func_410590(short a0) {
     field_c = a0;
     field_0 = 3;
     return true;
 }
 
 // 0x410640
-void CUnk_40ff50::Func_410640(unsigned char a0) { field_1c_b7 = a0; }
+void CColVariant::Func_410640(unsigned char a0) { field_1c_b7 = a0; }
 
 // 0x410680
-float CUnk_40ff50_2::Func_410680() { return (float)(field_4 * 0.000244140625); }
+float CColPackedData::Func_410680() { return (float)(field_4 * 0.000244140625); }
 
 // 0x4106a0
-float CUnk_40ff50_2::Func_4106a0() { return (float)(field_6 * 0.0078125); }
+float CColPackedData::Func_4106a0() { return (float)(field_6 * 0.0078125); }
 
 // 0x411b30
 bool Func_411b30(const float* a0, const float* a1) { return TestLineBox_411720(a0, a1); }
@@ -2753,7 +2756,7 @@ bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t
 }
 
 // 0x419b10
-void CUnk_40ff50::Func_419b10(int a0) {
+void CColVariant::Func_419b10(int a0) {
     if (a0) {
         field_12 |= 2048;
     } else {

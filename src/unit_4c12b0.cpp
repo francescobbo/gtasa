@@ -30,7 +30,9 @@
 #include "Weapon.h"
 extern int gTimeMs; // 0xc0fd74
 
-class CUnk_4c12b0 { // placeholder: class unknown (row 0x4c12b0)
+// name inferred: these two setters (0x4c14e0, 0x4c1510) write the CEventHandler (EventHandler.h) fields +0xd / +0x10 / +0x14 / +0x18,
+// kept as their own view because EventHandler.h has them inside field_4[6] (Construct 0x4cde70 loops over it)
+class CEventHandlerSetters_4c12b0 {
 public:
     void Func_4c14e0(float a0);
     void Func_4c1510(int a0, int a1, char a2);
@@ -42,7 +44,8 @@ public:
     float field_18; // +0x18
 };
 
-class CUnk_4c12b0_2 { // placeholder: class unknown (row 0x4c12b0)
+// name inferred: only a mask test of the ushort at +0xa (0x4c14a0), no caller
+class CSeekEntityFlagTest_4c12b0 {
 public:
     char Func_4c14a0(int a0);
     char pad_0[0xa];
@@ -62,13 +65,13 @@ bool CEventLeaderExitedCarAsDriver::AffectsPed(void* p) { return false; }
 int CEventLeaderExitedCarAsDriver::GetEventPriority() { return 47; }
 
 // 0x4c14a0
-char CUnk_4c12b0_2::Func_4c14a0(int a0) { return (a0 & field_a) != 0; }
+char CSeekEntityFlagTest_4c12b0::Func_4c14a0(int a0) { return (a0 & field_a) != 0; }
 
 // 0x4c14e0
-void CUnk_4c12b0::Func_4c14e0(float a0) { field_18 = a0; }
+void CEventHandlerSetters_4c12b0::Func_4c14e0(float a0) { field_18 = a0; }
 
 // 0x4c1510
-void CUnk_4c12b0::Func_4c1510(int a0, int a1, char a2) {
+void CEventHandlerSetters_4c12b0::Func_4c1510(int a0, int a1, char a2) {
     field_10 = a0;
     field_14 = a1;
     field_d = a2;

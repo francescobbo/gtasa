@@ -53,12 +53,6 @@ extern int gField_95bc88;         // 0x95bc88
 void* RwMallocAlign(int size, int align, int unused); // 0x778710
 void RwFreeAlign(void* p);                            // 0x778740
 
-class CUnk_4063e0 { // placeholder: a model info subclass (the word at +0x2c is not in CBaseModelInfo, which ends at +0x20)
-public:
-    void Func_407160(short a0);
-    char pad_0[0x2c];
-    short field_2c; // +0x2c
-};
 
 // GetFileSize of the handle in slot 0.
 // 0x4063e0
@@ -440,7 +434,7 @@ char* GetAnimBlock_407130(int i) { return gAnimBlocks[i]; }
 
 // the entity's area (+0x2f) is the current one or 13
 // 0x407160
-void CUnk_4063e0::Func_407160(short a0) { field_2c = a0; }
+void CEntity::Func_407160(short a0) { m_ScanCode = a0; }
 
 // 0x4071a0
 bool CEntity::IsInCurrentArea() {

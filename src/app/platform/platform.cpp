@@ -47,20 +47,11 @@ extern InputHandler gField_ca3dd8; // 0xca3dd8: mouse handler
 extern int gField_ca3de0;          // 0xca3de0: pad handler set
 extern InputHandler gField_ca3de4; // 0xca3de4: pad handler
 
-class CUnk_637310_t4706a0 { // placeholder: layout of CUnk_46f3a0 (copy of 0x4706a0)
+// name inferred: wrapper whose only method is the 2-instruction ctor body calling CPointList::Func_6c7e40 on this and
+// returning this; the fields are not proved
+class CPointListOwner {
 public:
-    CUnk_637310_t4706a0* Func_637fd0();
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-    char field_10; // +0x10
-    char pad_11[0xf];
-    float field_20; // +0x20
-    char pad_24[0xd];
-    char field_31; // +0x31
-    char pad_32[0x12];
-    int field_44; // +0x44
+    CPointListOwner* Func_637fd0();
 };
 
 // Input device handler: 0 keyboard, 1 mouse, 2 pad (from the handlers registered by 0x7780e0).
@@ -269,7 +260,7 @@ int Func_637a10(int msg, int arg) {
 // Engine start-up for the window (event 0x15): 0x8279b0 with 0x779510() and 0x400000, then events 3,
 // 9 and 4 (2 = not handled is fine), 0x8277b0 with the window handle, event 0x17 (default
 // 0x637fd0
-CUnk_637310_t4706a0* CUnk_637310_t4706a0::Func_637fd0() {
+CPointListOwner* CPointListOwner::Func_637fd0() {
     ((CPointList*)this)->Func_6c7e40();
     return this;
 }

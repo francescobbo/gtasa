@@ -159,11 +159,12 @@ inline CVecArg_51ff MakeVecArg_51ff(float x, float y, float z) {
     CVecArg_51ff v = {x, y, z};
     return v;
 }
-class CUnk_unit_516ff4 {
+// name inferred: 0x541d20 writes the records (0x20 bytes each, count at +8) behind the pointer at +0 to a file; proposed file name: RecordBuffer.h
+class CRecordBuffer {
 public:
     // thiscall members (callers set ecx = this; the bodies don't read it)
     bool Draft_541d20(unsigned int param_2);                                                                                                                                                                    // 0x541d20
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    // layout from the accesses of its methods only: its size is unknown
     char pad_0[0x24];
     float field_24; // +0x24
     char pad_28[0x4];

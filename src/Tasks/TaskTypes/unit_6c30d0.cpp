@@ -14,16 +14,17 @@
 #include "TaskMgr.h"
 #include "GoToPointView.h"
 #include "ColModel_41a.h"
-#include "Unk_6c4140.h"
+#include "VehicleSlotPoint.h"
 #include "tasks/TaskComplexSeekEntityAnyMeans.h"
 #include "tasks/TaskComplexSeekEntity.h"
 #include <math.h>
 extern int gTimeMs;    // 0xc0fd74
 void Func_4680f0(int); // 0x4680f0
 
-class CUnk_6c30d0 { // placeholder: class unknown (row 0x6c30d0)
+// name inferred: dead object: three ints at +4..+0xc copied to +0x28..+0x30 by 0x6c4c90
+class CVec3Record_6c30d0 {
 public:
-    void Func_6c4c90(CUnk_6c30d0* p0);
+    void Func_6c4c90(CVec3Record_6c30d0* p0);
     char pad_0[0x4];
     int field_4; // +0x4
     int field_8; // +0x8
@@ -129,7 +130,7 @@ CTaskComplexFollowPedFootsteps::~CTaskComplexFollowPedFootsteps() {
 // 0x6c4c00 target: ??_GCTaskComplexFollowPedFootsteps@@UAEPAXI@Z
 
 // 0x6c4c90
-void CUnk_6c30d0::Func_6c4c90(CUnk_6c30d0* p0) {
+void CVec3Record_6c30d0::Func_6c4c90(CVec3Record_6c30d0* p0) {
     field_28 = p0->field_4;
     field_2c = p0->field_8;
     field_30 = p0->field_c;
@@ -561,7 +562,7 @@ CTask* CTaskComplexFollowLeaderAnyMeans::Clone() { return new CTaskComplexFollow
 CTask* CTaskComplexSeekEntityAiming::Clone() { return new CTaskComplexSeekEntityAiming(field_c, field_10, field_14); }
 
 // 0x6c4140
-void CUnk_6c4140::Func_6c4140(CPed* ped, CEntity* veh, CVector* out) {
+void CVehicleSlotPoint::Func_6c4140(CPed* ped, CEntity* veh, CVector* out) {
     CMatrixLink* m = veh->m_matrix;
     CVector pos = *(m ? &m->pos : (CVector*)&veh->m_placement);
     CVector fwd, right;

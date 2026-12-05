@@ -13,7 +13,6 @@
 #include "Ped.h"
 #include "Matrix.h"
 #include "Pool.h"
-#include "Unk_422467.h"
 #include "BaseModelInfo.h"
 #include "Vector.h"
 #include "Entity.h"

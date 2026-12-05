@@ -6,19 +6,21 @@
 // What is left of the unidentified setters: 0x5ec2f0 (int at +0), 0x5da460 (int at +0x24), and the wrapper 0x5dab00
 // (calls 0x5d7270, returns this). The model-info setters moved to CBaseModelInfo (flag word +0x12),
 // CVehicleModelInfo (+0x3c, +0x40.., +0x4a..), CPedModelInfo (0x5cdcb0..0x5cdd70) and CTimeInfo (0x5cdb30, 0x5cdb50).
-class CUnk_5cd0de { // placeholder: class unknown (row 0x5cd0de)
+// name inferred: wrapper whose 0x5dab00 calls 0x5d7270 (CAnimGroupSlot_5d7270) and returns this
+class CAnimGroupSlotWrapper {
 public:
     void Func_5ec2f0(int a0);
     void Func_5da460(int a0);
     void Func_5d7270(int); // 0x5d7270 (really CAnimGroupSlot_5d7270::Func_5d7270, see unit_5d7270.cpp)
-    CUnk_5cd0de* Func_5dab00(int a0);
+    CAnimGroupSlotWrapper* Func_5dab00(int a0);
     int field_0; // +0x0
     char pad_4[0x20];
     int field_24; // +0x24
 };
 
 // 0x5f1bc0 / 0x5f1bd0 / 0x5f3b50 / 0x5f3b60: get / set of an int at +0x10 of an unidentified object (no caller)
-class CUnk_5cd0de_2 { // placeholder: class unknown (row 0x5cd0de)
+// name inferred: only an int get/set at +0x10 (0x5f1bc0 / 0x5f3b50), next to the custom pipeline material accessors
+class CMaterialPipeParam_5f1bc0 {
 public:
     char pad_0[0x10];
     int field_10; // +0x10

@@ -122,6 +122,7 @@ public:
     char pad_2d1[3];
     void Process();    // 0x618480 membership, then intelligence
     char* GetLeader(); // 0x6120b0  (from unit_4943b1.cpp)
+    void Func_493c30(char a0); // 0x493c30 field_2d0 = a0 (no caller)
 };
 typedef char CPedGroup_size_check[sizeof(CPedGroup) == 0x2d4 || sizeof(void*) != 4 ? 1 : -1];
 

@@ -14,7 +14,7 @@ extern int g_b26098;                 // 0xb26098
 int GetModelInfoByName(int, int);    // 0x4cf9a0
 extern int g_bc60f4;                 // 0xbc60f4
 
-class CUnk_4d3c7e { // placeholder: class unknown (row 0x4d3c7e)
+class CRwPluginData { // name inferred: 0x4d5de0 stores its 2nd argument at +0 and returns 1 like a RenderWare plugin constructor callback (object, offset)
 public:
     void Func_4d7f20(short a0);
     void Func_4d7f30(short a0);
@@ -24,7 +24,7 @@ public:
     short field_8; // +0x8
 };
 
-class CUnk_4d3c7e_2 { // placeholder: class unknown (row 0x4d3c7e)
+class CRwPluginDataCopy { // name inferred: 0x4d5e00 copies four fields between two objects and returns 1 like a plugin copy callback (dst, src)
 public:
     int field_0;  // +0x0
     int field_4;  // +0x4
@@ -969,13 +969,13 @@ int DestroyRaster_4d5b90(void* unused, CRaster* r) {
 }
 
 // 0x4d5de0
-int Func_4d5de0(CUnk_4d3c7e* p0, int a1) {
+int Func_4d5de0(CRwPluginData* p0, int a1) {
     p0->field_0 = a1;
     return 1;
 }
 
 // 0x4d5e00
-int Func_4d5e00(CUnk_4d3c7e_2* p0, CUnk_4d3c7e_2* p1) {
+int Func_4d5e00(CRwPluginDataCopy* p0, CRwPluginDataCopy* p1) {
     p0->field_18 = p1->field_18;
     p0->field_14 = p1->field_14;
     p0->field_20 = p1->field_20;
@@ -1542,13 +1542,13 @@ fail:
 }
 
 // 0x4d7f20
-void CUnk_4d3c7e::Func_4d7f20(short a0) { field_6 = a0; }
+void CRwPluginData::Func_4d7f20(short a0) { field_6 = a0; }
 
 // 0x4d7f30
-void CUnk_4d3c7e::Func_4d7f30(short a0) { field_8 = a0; }
+void CRwPluginData::Func_4d7f30(short a0) { field_8 = a0; }
 
 // The 0x14-byte element ctor of the vector new in 0x4df660 (element stride 0x14, dtor 0x4d8330): the
-// CStatic_4d7f70 of StaticObjects.h (only the first 0x14 bytes are set; the placeholder CUnk_4d3c7e_2 is larger).
+// CStatic_4d7f70 of StaticObjects.h (only the first 0x14 bytes are set; the placeholder CRwPluginDataCopy is larger).
 // 0x4d7f70 target: ??0CStatic_4d7f70@@QAE@XZ
 __declspec(noinline) CStatic_4d7f70::CStatic_4d7f70() {
     field_0 = 0;

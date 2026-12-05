@@ -3,12 +3,6 @@
 #include "AnimStaticAssoc.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
-class CUnk_4d8050_2 { // placeholder: class unknown (row 0x4d8050)
-public:
-    char Func_4d8a20(int a0);
-    char pad_0[0x4];
-    unsigned short field_4; // +0x4
-};
 
 // clears the hash and the sequence pointer of an animation hierarchy (CAnimHier_4d8, +0x0 and +0x4)
 // 0x4d89a0
@@ -19,7 +13,7 @@ CAnimHier_4d8* Func_4d89a0(CAnimHier_4d8* p0) {
 }
 
 // 0x4d8a20
-char CUnk_4d8050_2::Func_4d8a20(int a0) { return (a0 & field_4) != 0; }
+char CAnimSeq_4d8::Func_4d8a20(int a0) { return (a0 & flags) != 0; }
 
 // 0x4d8aa0
 CAnimSeq_4d8* CAnimHier_4d8::Func_4d8aa0(int a0) { return seqs + a0; }

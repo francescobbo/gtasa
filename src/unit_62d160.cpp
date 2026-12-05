@@ -97,7 +97,7 @@ extern char g_c9d00a_62e[5];      // 0xc9d00a
 void LoadPedGroups();             // 0x5da5e0
 void LoadCarGroups();             // 0x5da7b0
 
-class CUnk_62d160 { // placeholder: class unknown (row 0x62d160)
+class CBitFlagSetters { // name inferred: two bit setters (+0xc bits 4 and 5), no caller in the exe
 public:
     void Func_62e700(char a0);
     void Func_62e720(char a0);
@@ -540,10 +540,10 @@ void Func_62e5a0() {
 }
 
 // 0x62e700
-void CUnk_62d160::Func_62e700(char a0) { field_c_b4 = a0; }
+void CBitFlagSetters::Func_62e700(char a0) { field_c_b4 = a0; }
 
 // 0x62e720
-void CUnk_62d160::Func_62e720(char a0) { field_c_b5 = a0; }
+void CBitFlagSetters::Func_62e720(char a0) { field_c_b5 = a0; }
 
 // 0x62e760
 int Func_62e760() {

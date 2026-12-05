@@ -161,6 +161,11 @@ public:
     void Func_519060(CVector* v, short a, int mode);                           // 0x519060  (from TheScripts.cpp)
     int Func_47a110(); // 0x47a110 the time is not past field_c60
     int Func_47a150(); // 0x47a150 the time is not past field_cc0
+    void Func_4681f0(char a0); // 0x4681f0 field_cf0 = a0
+    void Func_468390(char a0); // 0x468390 field_2a = a0 unless it is 57 or 58
+    void Func_479df0(char a0); // 0x479df0 field_cef = a0
+    void Func_479e00(char a0); // 0x479e00 field_cee = a0
+    void Func_479e10(char a0); // 0x479e10 field_ced = a0
     unsigned int Func_521880(float range, CVector at, float* start, float* end);         // 0x521880 (ecx = 0xbfc448 at every caller; the aim line)
     bool Func_52bac0(unsigned int action);                                                                 // 0x52bac0 (ecx = the camera at 0x53474b..; reads +0x958 and the player ped)
     char pad_18[0x1d - 0x18];

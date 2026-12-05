@@ -16,8 +16,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include "Unk_422467.h"
 #include "Plane.h"
+#include "Heli.h"
 #include "events/EventClasses.h"
 #include "BaseModelInfo.h"
 
@@ -42,17 +42,13 @@ extern CIdList gGangCars[11];      // 0xc9bd80
 extern CIdList gIdList_c9bd50;     // 0xc9bd50
 extern CIdList gInappropriateCars; // 0xc9bd20
 extern CIdList gSpecialCars;       // 0xc9bcf0
-class CUnk_4224e0 {                    // placeholder: class unknown (row 0x4224e0)
+
+// name from gta-reversed: CPool::IsFreeSlotAtIndex, same behaviour (flag array at +0x4)
+class CPoolBase {
 public:
-    char pad_0[0x20];
-    short field_20; // +0x20
-    char pad_22[0x96a];
-    float field_98c; // +0x98c
-    float field_990; // +0x990
-    float field_994; // +0x994
-    float field_998; // +0x998
-    char pad_99c[0x78];
-    float field_a14; // +0xa14
+    bool IsFreeSlotAtIndex(int a0); // 0x4259a0
+    char pad_0[0x4];
+    PoolFlags* m_byteMap; // +0x4
 };
 
 // 0x4224e0
@@ -725,15 +721,15 @@ LAB_00424e1a:
 }
 
 // 0x425020
-void Func_425020(CUnk_4224e0* p0) {
+void Func_425020(CHeli* p0) {
     p0->field_990 = -0.30000001192092896f;
-    p0->field_98c = !(p0->field_20 & 1) ? -p0->field_a14 : p0->field_a14;
-    if ((p0->field_20 & 1)) {
+    p0->field_98c = !(p0->m_randomSeed & 1) ? -p0->field_a14 : p0->field_a14;
+    if ((p0->m_randomSeed & 1)) {
         p0->field_994 = 1.0f;
     } else {
         p0->field_994 = -1.0f;
     }
-    p0->field_998 = -0.5f;
+    p0->m_fAccelerationBreakStatus = -0.5f;
 }
 
 // 0x425080
@@ -1232,7 +1228,7 @@ float GetFactor(char v) {
 }
 
 // 0x4259a0
-bool CUnk_422467_2::Func_4259a0(int a0) { return field_4[a0].free; }
+bool CPoolBase::IsFreeSlotAtIndex(int a0) { return m_byteMap[a0].free; }
 
 // 0x4259e0
 void CPlaceable::SetPosnV(CVector* v) {

@@ -19961,7 +19961,7 @@ void CClass_bfd4e0::Func_540520(int param_2, unsigned int param_3) {
 }
 
 // 0x541d20
-bool CUnk_unit_516ff4::Draft_541d20(unsigned int param_2) {
+bool CRecordBuffer::Draft_541d20(unsigned int param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     unsigned int uVar1;
     int iVar2;

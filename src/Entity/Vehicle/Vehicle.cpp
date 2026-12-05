@@ -1,4 +1,4 @@
-#include "unk/CUnk_71fa50.h"
+#include "PosWithFixedPoint.h"
 #include "DamageMgr.h"
 #include "PedClothesDesc.h"
 #include "unk/CVehicleFlags4a8_70d.h"
@@ -44,7 +44,7 @@
 #include "EventGroup.h"
 #include "BaseModelInfo.h"
 #include "ColData.h"
-#include "Unk_56061a.h"
+#include "PS2Keyboard.h"
 #include "SurfaceInfos.h"
 #include "RwGlobals.h"
 #include "ColModel_41a.h"
@@ -4187,17 +4187,17 @@ void CVehicleDriverState_70c::UpdatePreviousDriver() {
 
 extern double gOffsetInvScale_8a4170; // 0x8a4170 (1.0 / 64.0)
 
-// 0x71fa90 target: ??0CUnk_71fa50@@QAE@MMMCC@Z
-CUnk_71fa50::CUnk_71fa50(float x, float y, float z, signed char a, signed char b)
+// 0x71fa90 target: ??0CPosWithFixedPoint@@QAE@MMMCC@Z
+CPosWithFixedPoint::CPosWithFixedPoint(float x, float y, float z, signed char a, signed char b)
     : x(x), y(y), z(z), field_c(a), field_d(b) {}
 
 // 0x71fbe0
-float CUnk_71fa50::Func_71fbe0() {
+float CPosWithFixedPoint::Func_71fbe0() {
     return (float)(field_c * gOffsetInvScale_8a4170);
 }
 
 // 0x71fc00
-float CUnk_71fa50::Func_71fc00() {
+float CPosWithFixedPoint::Func_71fc00() {
     return (float)(field_d * gOffsetInvScale_8a4170);
 }
 
@@ -10311,8 +10311,8 @@ LAB_0071f629:
 
 extern double gScale_8a3400; // 0x8a3400
 
-// 0x71fa50 target: ??0CUnk_71fa50@@QAE@MMMMM@Z
-CUnk_71fa50::CUnk_71fa50(float x, float y, float z, float a, float b)
+// 0x71fa50 target: ??0CPosWithFixedPoint@@QAE@MMMMM@Z
+CPosWithFixedPoint::CPosWithFixedPoint(float x, float y, float z, float a, float b)
     : x(x), y(y), z(z) {
     field_c = (signed char)(a * 64.0);
     field_d = (signed char)(64.0 * b);

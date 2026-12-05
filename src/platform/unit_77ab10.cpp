@@ -27,17 +27,6 @@ extern CStruct_ca3dc0* gp_ca3dc0; // 0xca3dc0
 // GUID_SysMouse (original's copy at 0x8a19dc) and c_dfDIMouse2 (0x8d161c, dinput8.lib data whose
 // object table sits at 0x84bd40 in .text, which our data blob doesn't carry): the SDK's are used.
 
-class CUnk_77ab10 { // placeholder: class unknown (row 0x77ab10)
-public:
-    int field_0; // +0x0
-};
-
-class CUnk_77ab10_2 { // placeholder: class unknown (row 0x77ab10)
-public:
-    char pad_0[0x2];
-    short field_2; // +0x2
-};
-
 // Creates, formats and acquires the DirectInput mouse; foreground, exclusive if asked. HRESULT.
 // 0x77ab60
 HRESULT CreateMouseDevice(bool exclusive) {
@@ -187,10 +176,10 @@ unsigned char Func_77afc0(unsigned flags) {
 }
 
 // 0x77afd0
-int Func_77afd0(CUnk_77ab10_2* p0) { return p0->field_2 & 255; }
+int Func_77afd0(short* p0) { return p0[1] & 255; } // the short at +2 of some object
 
 // 0x77aff0
-int Func_77aff0(CUnk_77ab10* p0) { return p0->field_0 & -0x20000001; }
+int Func_77aff0(int* p0) { return *p0 & -0x20000001; } // a flags word without bit 29
 
 // 0x949960: looks up text by key ("WIN_TTL", "WIN_95", ...) for the message boxes.
 extern CText gText; // 0x949960
@@ -330,16 +319,11 @@ char* FindGameCdDrive() {
 }
 
 // Bit test: is any bit of the table entry at 0x94db2c[idx] set in the ushort at +4 of the object.
-// Names unknown; table (0x94db2c) and object class are placeholders.
-class CUnk_77b300 { // placeholder: class unknown (row 0x77ab10)
-public:
-    char pad_0[0x4];
-    unsigned short field_4; // +0x4
-};
+// Names unknown; the table (0x94db2c) is a placeholder and p points at the object (a short flag word at +4).
 extern unsigned int gUnk_94db2c[]; // 0x94db2c
 // 0x77b300
-bool Func_77b300(CUnk_77b300* p, int idx) {
-    if (gUnk_94db2c[idx] & p->field_4)
+bool Func_77b300(unsigned short* p, int idx) {
+    if (gUnk_94db2c[idx] & p[2])
         return true;
     return false;
 }

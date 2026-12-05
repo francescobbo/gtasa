@@ -40,7 +40,8 @@ static void PrintCounter_7782d0(int* counters, int i, const char* fmt, int n, fl
     PrintString(x, (float)y, g);
     counters[i]--;
 }
-class CUnk_778130 { // placeholder: class unknown (row 0x778130)
+// name inferred: dead object: a char setter at +0x3c (0x778580) and an int setter at +0x44 (0x778590)
+class CByteIntSetters_778130 {
 public:
     void Func_778580(char a0);
     void Func_778590(int a0);
@@ -76,10 +77,10 @@ void Func_7782d0() {
 
 // Empty (called first by 0x54b8c0).
 // 0x778580
-void CUnk_778130::Func_778580(char a0) { field_3c = a0; }
+void CByteIntSetters_778130::Func_778580(char a0) { field_3c = a0; }
 
 // 0x778590
-void CUnk_778130::Func_778590(int a0) { field_44 = a0; }
+void CByteIntSetters_778130::Func_778590(int a0) { field_44 = a0; }
 
 // 0x7785f0
 void Func_7785f0() {}

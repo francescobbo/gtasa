@@ -93,28 +93,12 @@ public:
     virtual ~COwned();
 };
 
-// Not part of the event pool (the pool is ObjectPool<CEventPoolSlot>, see Event.h): the +0x28 fields and
-// the setters at 0x4c0e60 / 0x4c1060 belong to some other, unidentified class (no caller, no vtable slot).
-class CUnk_4ba135 { // placeholder: class unknown (row 0x4ba135)
+// name inferred: the store at +0 (0x4c0e60, no caller, no vtable slot) has no known owner; its neighbour 0x4c1060
+// is CEventDamage's (+0x28..+0x34 are its anim group / id / two floats)
+class CEventIntSlot {
 public:
     void Func_4c0e60(int a0);
-    void Func_4c1060(int a0, int a1, float a2, float a3);
     int field_0; // +0x0
-    char pad_4[0x24];
-    int field_28;   // +0x28
-    int field_2c;   // +0x2c
-    float field_30; // +0x30
-    float field_34; // +0x34
-};
-
-class CUnk_4b3370_2 { // placeholder: class unknown (row 0x4b3370); the event at its own offsets (see Func_4b33e0)
-public:
-    int Func_4b33e0();
-    char pad_0[0xc];
-    char field_c; // +0xc
-    char pad_d[0x1];
-    char pad_e[0x32];
-    char field_40; // +0x40
 };
 
 // 0x4b3370
@@ -123,9 +107,12 @@ bool CEvent::TakesPriorityOver(CEvent* p0) {
     return GetEventPriority() >= r0;
 }
 
+// The body returns int (mov eax,1) while its callers test al: CEvent::Func_4b33e0 (Event.h, bool) is the same address
+// and CEventDamage::TakesPriorityOver calls that one; this int view only exists so that both keep matching.
+// 0x40 is the response's field_8, 0xc the editable response's flag.
 // 0x4b33e0
-int CUnk_4b3370_2::Func_4b33e0() {
-    if (field_40 && field_c) {
+int CEventDamage::Func_4b33e0() {
+    if (response.field_8 && field_c) {
         return 1;
     }
     return 0;
@@ -2977,10 +2964,10 @@ int Func_4c0da0(CEvent* e, void* ped) {
 }
 
 // 0x4c0e60
-void CUnk_4ba135::Func_4c0e60(int a0) { field_0 = a0; }
+void CEventIntSlot::Func_4c0e60(int a0) { field_0 = a0; }
 
 // 0x4c1060
-void CUnk_4ba135::Func_4c1060(int a0, int a1, float a2, float a3) {
+void CEventDamage::Func_4c1060(int a0, int a1, float a2, float a3) {
     field_30 = a2;
     field_28 = a0;
     field_34 = a3;
@@ -3526,7 +3513,7 @@ bool CEventDamage::TakesPriorityOver(CEvent* other) {
     if (e && e->m_type == 3 && ((CPed*)e)->IsPlayer() && other->GetEventType() == 9) {
         if (other->GetSourceEntity() != field_14)
             return true;
-        if (Func_4b33e0())
+        if (CEvent::Func_4b33e0())
             return true;
         return CEvent::TakesPriorityOver(other);
     }

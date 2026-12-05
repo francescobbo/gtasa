@@ -95,32 +95,18 @@ extern int g_c51098;                 // 0xc51098
 extern CCarGenerator g_ca8a70[];     // 0xca8a70 (car generators per unit_6f3e47.cpp)
 extern char g_9e0c58[];              // 0x9e0c58
 
-class CUnk_47a1b1 { // placeholder: MIXED; left: 0x47f3b0 (raw int word at +0) and the big object below
+// name inferred: an int and three floats (an id with a vector), set in one call; no caller
+class CIdVector {
 public:
     void Func_47f3b0(int a0, float a1, float a2, float a3);
-    void Func_486520(unsigned char a0);
-    void Func_490ea0(unsigned char a0);
-    bool Func_48ed40(int a0, int a1, int a2, int a3, int a4, int a5);
-    int field_0;    // +0x0
-    float field_4;  // +0x4
-    float field_8;  // +0x8
-    float field_c;  // +0xc
-    float field_10; // +0x10
-    char pad_14[0xf];
-    char field_23; // +0x23
-    char pad_24[0x1];
-    char field_25; // +0x25
-    char pad_26[0x1a];
-    unsigned int : 28;
-    unsigned int field_40_b28 : 1; // +0x40
-    unsigned int : 3;
-    char pad_44[0x428];
-    unsigned int : 21;
-    unsigned int field_46c_b21 : 1; // +0x46c
-    unsigned int : 10;
+    int field_0;   // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
 };
 
-class CUnk_47a1b1_2 { // placeholder: owner not identified (row 0x47a1b1); the three words Func_483740 copies
+// name inferred: three ints copied to the globals 0xc51090..0xc51098
+class CIntTriple {
 public:
     int field_0; // +0x0
     int field_4; // +0x4
@@ -2561,7 +2547,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
 }
 
 // 0x47f3b0
-void CUnk_47a1b1::Func_47f3b0(int a0, float a1, float a2, float a3) {
+void CIdVector::Func_47f3b0(int a0, float a1, float a2, float a3) {
     field_4 = a1;
     field_0 = a0;
     field_8 = a2;
@@ -4772,7 +4758,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
 char CColPoint::Func_483720() { return surfaceB; }
 
 // 0x483740
-void Func_483740(CUnk_47a1b1_2* p0) {
+void Func_483740(CIntTriple* p0) {
     g_c51090 = p0->field_0;
     g_c51094 = p0->field_4;
     g_c51098 = p0->field_8;
@@ -6184,7 +6170,7 @@ void CPed::SetTargetReference(CEntity* target) {
 }
 
 // 0x486520
-void CUnk_47a1b1::Func_486520(unsigned char a0) { field_46c_b21 = a0; }
+void CPed::Func_486520(unsigned char a0) { m_pedFlagBit21 = a0; }
 
 void PlaceMarkerSet(int id, short type, float* pos, float size, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
@@ -8805,7 +8791,7 @@ int Func_5a0af0(unsigned char type, CVector pos, int colour, unsigned char displ
 void Func_5a0f50(int handle, char sprite);                                                           // 0x5a0f50
 // commands 1000-1099; written lazily: a command not written yet stops at its original case label
 // 0x48ed40
-bool CUnk_47a1b1::Func_48ed40(int a0, int a1, int a2, int a3, int a4, int a5) {
+bool CRunningScript::Func_48ed40(int a0, int a1, int a2, int a3, int a4, int a5) {
     switch (a0) {
         case 280:
         case 281:
@@ -9868,7 +9854,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
 }
 
 // 0x490ea0
-void CUnk_47a1b1::Func_490ea0(unsigned char a0) { field_40_b28 = a0; }
+void CPhysical::Func_490ea0(unsigned char a0) { m_physicalFlagBit28 = a0; }
 
 // an anim block's streaming entry released (0x40a130)
 // 0x490ed0

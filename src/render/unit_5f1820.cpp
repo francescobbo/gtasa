@@ -57,13 +57,16 @@ extern float g_c8fd1c;                           // 0xc8fd1c
 extern CVector gPlantCam_c8fd28;                 // 0xc8fd28 (+4, +8: the next two floats)
 
 // 0x5f3b70 reads a char at +0x10 of an unidentified object (no caller)
-class CUnk_5cd0de_3 { // placeholder: class unknown (row 0x5cd0de)
+// name inferred: only a test of the char at +0x10 against 120 (0x5f3b70)
+class CPipeObjectKind_5f3b70 {
 public:
     char pad_0[0x10];
     char field_10; // +0x10
 };
 
-class CUnk_5cd0de_5 { // placeholder: class unknown (row 0x5cd0de)
+// name inferred: p0/p1 of the draw helpers 0x5f6200 / 0x5f6260 (header: indexed flag +0x8, primitive type +0xc;
+// mesh: draw arguments +0x10..+0x20), a view of the D3D9 instanced resource entry and mesh
+class CD3D9DrawRecord_5f6200 {
 public:
     char pad_0[0x8];
     int field_8;  // +0x8
@@ -258,10 +261,10 @@ signed char EncodeEnvMapComponent_5f1b80(float component) {
 float Func_5f1ba0(char a0) { return a0 * 0.125; }
 
 // 0x5f1bc0
-int Func_5f1bc0(CUnk_5cd0de_2* p0) { return p0->field_10; }
+int Func_5f1bc0(CMaterialPipeParam_5f1bc0* p0) { return p0->field_10; }
 
 // 0x5f1bd0
-void Func_5f1bd0(CUnk_5cd0de_2* p0, int a1) { p0->field_10 = a1; }
+void Func_5f1bd0(CMaterialPipeParam_5f1bc0* p0, int a1) { p0->field_10 = a1; }
 
 // 0x5f1be0
 float CustomEnvMapPipeMaterialData::Func_5f1be0() { return scaleX * 0.125; }
@@ -319,9 +322,9 @@ void Func_5f3290(char* repEntry, void* object, unsigned char type, unsigned flag
 extern int gField_c8fb84;                                                           // 0xc8fb84
 
 void Func_78b580(void* object, unsigned char type); // 0x78b580
-struct CUnk_5cd0de_5;
-__declspec(noinline) int Func_5f6200(CUnk_5cd0de_5* p0, CUnk_5cd0de_5* p1); // 0x5f6200
-int Func_5f6260(CUnk_5cd0de_5* p0, CUnk_5cd0de_5* p1, char a2, int a3);     // 0x5f6260
+struct CD3D9DrawRecord_5f6200;
+__declspec(noinline) int Func_5f6200(CD3D9DrawRecord_5f6200* p0, CD3D9DrawRecord_5f6200* p1); // 0x5f6200
+int Func_5f6260(CD3D9DrawRecord_5f6200* p0, CD3D9DrawRecord_5f6200* p1, char a2, int a3);     // 0x5f6260
 void GetRenderState_830b70(int state, int* value);                          // 0x830b70 (RwD3D9GetRenderState)
 void SetRenderState(int state, unsigned value);                             // 0x830b20 (RwD3D9SetRenderState)
 void Func_82ea10(int decl);                                                 // 0x82ea10
@@ -393,11 +396,11 @@ void Func_5f2200(char* repEntry, void* object, unsigned char type, unsigned flag
         }
         SetAlpha(*(int*)(mesh + 0xc) == 0 && (unsigned char)(*(char**)(mesh + 8))[7] == 0xff ? 0 : 1);
         if (plain)
-            Func_5f6200((CUnk_5cd0de_5*)header, (CUnk_5cd0de_5*)mesh);
+            Func_5f6200((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh);
         else {
             if (lighting)
                 Func_830d20((intptr_t)(*(char**)(mesh + 8) + 0xc), (intptr_t)(*(char**)(mesh + 8) + 4), flags);
-            Func_5f6260((CUnk_5cd0de_5*)header, (CUnk_5cd0de_5*)mesh, (char)flags, **(int**)(mesh + 8));
+            Func_5f6260((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh, (char)flags, **(int**)(mesh + 8));
         }
     }
     Func_830b90(1, 1, 1);
@@ -813,13 +816,13 @@ void Func_5f3b40() {
 }
 
 // 0x5f3b50
-int Func_5f3b50(CUnk_5cd0de_2* p0) { return p0->field_10; }
+int Func_5f3b50(CMaterialPipeParam_5f1bc0* p0) { return p0->field_10; }
 
 // 0x5f3b60
-void Func_5f3b60(CUnk_5cd0de_2* p0, int a1) { p0->field_10 = a1; }
+void Func_5f3b60(CMaterialPipeParam_5f1bc0* p0, int a1) { p0->field_10 = a1; }
 
 // 0x5f3b70
-bool Func_5f3b70(CUnk_5cd0de_3* p0) { return p0->field_10 == 120; }
+bool Func_5f3b70(CPipeObjectKind_5f3b70* p0) { return p0->field_10 == 120; }
 
 void* RwFrameGetLTM(void* frame); // 0x8251a0
 extern char* g_d23664_5f4;        // 0xd23664 (+8: the frame counter, a short)
@@ -1647,9 +1650,9 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
                 }
                 Func_5f6350((float*)(*(char**)(mesh + 8) + 0xc), (unsigned char*)&c, flags, spec, power);
             }
-            Func_5f6260((CUnk_5cd0de_5*)header, (CUnk_5cd0de_5*)mesh, (char)flags, **(int**)(mesh + 8));
+            Func_5f6260((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh, (char)flags, **(int**)(mesh + 8));
         } else
-            Func_5f6200((CUnk_5cd0de_5*)header, (CUnk_5cd0de_5*)mesh);
+            Func_5f6200((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh);
         if (specOn && lighting) {
             SetRenderState(0x1d, 0);
             Func_82f0b0(1, 0);
@@ -1805,7 +1808,7 @@ char* SetVehiclePipeline_5f61c0(char* atomic) {
 }
 
 // 0x5f6200
-int Func_5f6200(CUnk_5cd0de_5* p0, CUnk_5cd0de_5* p1) {
+int Func_5f6200(CD3D9DrawRecord_5f6200* p0, CD3D9DrawRecord_5f6200* p1) {
     Func_82e840(0);
     Func_82e800(p1->field_10);
     if (p0->field_8) {
@@ -1815,7 +1818,7 @@ int Func_5f6200(CUnk_5cd0de_5* p0, CUnk_5cd0de_5* p1) {
 }
 
 // 0x5f6260
-int Func_5f6260(CUnk_5cd0de_5* p0, CUnk_5cd0de_5* p1, char a2, int a3) {
+int Func_5f6260(CD3D9DrawRecord_5f6200* p0, CD3D9DrawRecord_5f6200* p1, char a2, int a3) {
     if ((a2 & 132)) {
         Func_8326c0(a3, 0);
         Func_830b90(0, 1, 4);
@@ -4044,11 +4047,11 @@ void Func_5f3290(char* repEntry, void* object, unsigned char type, unsigned flag
         }
         SetAlpha(*(int*)(mesh + 0xc) == 0 && (unsigned char)(*(char**)(mesh + 8))[7] == 0xff ? 0 : 1);
         if (plain)
-            Func_5f6200((CUnk_5cd0de_5*)header, (CUnk_5cd0de_5*)mesh);
+            Func_5f6200((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh);
         else {
             if (lighting)
                 Func_830d20((intptr_t)(*(char**)(mesh + 8) + 0xc), (intptr_t)(*(char**)(mesh + 8) + 4), flags);
-            Func_5f6260((CUnk_5cd0de_5*)header, (CUnk_5cd0de_5*)mesh, (char)flags, **(int**)(mesh + 8));
+            Func_5f6260((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh, (char)flags, **(int**)(mesh + 8));
         }
     }
     Func_830b90(1, 1, 1);

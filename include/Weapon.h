@@ -20,6 +20,7 @@ struct CWeaponInfo {
     int Func_6b2350();                           // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0
     unsigned short Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)  (from unit_768cb0.cpp)
     unsigned short Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2  (from unit_768cb0.cpp)
+    void Func_76d5f0(char v);                    // 0x76d5f0 bit 4 of the byte at +0x25 (pad_22[3]) set from v (no caller)
     int Func_777310();                           // 0x777310 reload time  (from unit_768cb0.cpp)
     float Func_619750(bool duck);                // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
     float Func_619790(bool duck);                // 0x619790 the same for +0xc / +0x4

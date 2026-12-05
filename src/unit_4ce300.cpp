@@ -24,7 +24,9 @@ extern int g_b12818[];                 // 0xb12818
 void SetAtomicRenderCB(int, int);      // 0x766fb0
 int Func_8255d0(int, int, int);        // 0x8255d0
 
-class CUnk_4ce300 { // placeholder: NOT a CBaseModelInfo: +0 is an int (stored, deleted, incremented), a model info has its vtable there
+// name inferred: NOT a CBaseModelInfo: +0 is an int (stored, deleted, incremented; a model info has its vtable there),
+// +4 a clump; used only by the model-info functions of this unit
+class CModelInfoSlot {
 public:
     void Func_4cfe20(int a0);
     void Func_4cfe80(int a0);
@@ -364,7 +366,7 @@ int Func_4cf2e0(int a0, int a1) {
 
 void Fn_lit_4cf3f0(); // 0x4cf3f0
 // 0x4cf4a0
-int BikeClumpNodes(CUnk_4ce300* p0, int a1) { return Func_8255d0(p0->field_4, (intptr_t)Fn_lit_4cf3f0, a1); }
+int BikeClumpNodes(CModelInfoSlot* p0, int a1) { return Func_8255d0(p0->field_4, (intptr_t)Fn_lit_4cf3f0, a1); }
 
 // 0x4cf540
 void CBaseModelInfo::Func_4cf540(float a0) { m_fDrawDistance = a0; }
@@ -444,37 +446,37 @@ bool IsModelOfType(int id) {
 }
 
 // 0x4cfe20
-void CUnk_4ce300::Func_4cfe20(int a0) { field_0 = a0; }
+void CModelInfoSlot::Func_4cfe20(int a0) { field_0 = a0; }
 
 // 0x4cfe80
-void CUnk_4ce300::Func_4cfe80(int a0) { field_0 = a0; }
+void CModelInfoSlot::Func_4cfe80(int a0) { field_0 = a0; }
 
 // 0x4cfee0
-void CUnk_4ce300::Func_4cfee0(int a0) { field_0 = a0; }
+void CModelInfoSlot::Func_4cfee0(int a0) { field_0 = a0; }
 
 // 0x4cff40
-void CUnk_4ce300::Func_4cff40(int a0) { field_0 = a0; }
+void CModelInfoSlot::Func_4cff40(int a0) { field_0 = a0; }
 
 // 0x4cffa0
-void CUnk_4ce300::Func_4cffa0(int a0) { field_0 = a0; }
+void CModelInfoSlot::Func_4cffa0(int a0) { field_0 = a0; }
 
 // 0x4d0000
-void CUnk_4ce300::Func_4d0000(int a0) { field_0 = a0; }
+void CModelInfoSlot::Func_4d0000(int a0) { field_0 = a0; }
 
 // 0x4d0060
-void CUnk_4ce300::Func_4d0060(int a0) { field_0 = a0; }
+void CModelInfoSlot::Func_4d0060(int a0) { field_0 = a0; }
 
 // 0x4d00d0
-void CUnk_4ce300::Func_4d00d0(int a0) { field_0 = a0; }
+void CModelInfoSlot::Func_4d00d0(int a0) { field_0 = a0; }
 
 // 0x4d0110
-void CUnk_4ce300::Func_4d0110(int a0) { field_0 = a0; }
+void CModelInfoSlot::Func_4d0110(int a0) { field_0 = a0; }
 
 // 0x4d0130
-void CUnk_4ce300::Func_4d0130(int a0) { field_0 = a0; }
+void CModelInfoSlot::Func_4d0130(int a0) { field_0 = a0; }
 
 // 0x4d0db0
-void CUnk_4ce300::Func_4d0db0() {
+void CModelInfoSlot::Func_4d0db0() {
     operator delete((void*)field_0);
     field_0 = 0;
 }
@@ -497,7 +499,7 @@ void CPedModelInfo::DeleteRwObject() {
 }
 
 // 0x4d0f90
-int Func_4d0f90(int a0, CUnk_4ce300* p1) {
+int Func_4d0f90(int a0, CModelInfoSlot* p1) {
     p1->field_0++;
     return a0;
 }

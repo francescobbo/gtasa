@@ -8,6 +8,7 @@
 #include "Unk_70a21d.h"
 #include "Vector.h"
 #include "RealTimeShadowManager.h"
+#include "ColTrianglePlane.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <ddraw.h>
@@ -158,13 +159,6 @@ void Func_740610();                                            // 0x740610 (abov
 extern int g_cda00c_73e;             // 0xcda00c
 extern int gTable_cd9f88[32];        // 0xcd9f88 (to 0xcda004)
 extern float gTriples_cda610[32][3]; // 0xcda610 (to 0xcda790)
-class CUnk_73eab0 {                  // placeholder: class unknown (row 0x73eab0); the normal accessors of a CColTrianglePlane (see the two functions below)
-public:
-    float Func_746380();
-    float Func_7463a0();
-    short field_0; // +0x0
-    short field_2; // +0x2
-};
 
 // 0x73eab0
 void ClearSomething_73eab0() {
@@ -2850,10 +2844,10 @@ static char* NextShadowEntity_749(CPtrNode_749*& n, float minX, float minY, floa
 }
 // static shadow polygons on the upright entities of a sector list
 // 0x746380
-float CUnk_73eab0::Func_746380() { return (float)(field_0 * 0.000244140625); }
+float CColTrianglePlane::Func_746380() { return (float)(normalX * 0.000244140625); }
 
 // 0x7463a0
-float CUnk_73eab0::Func_7463a0() { return (float)(field_2 * 0.000244140625); }
+float CColTrianglePlane::Func_7463a0() { return (float)(normalY * 0.000244140625); }
 
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
 void RwTextureDestroy_745(void* tex);    // 0x828060

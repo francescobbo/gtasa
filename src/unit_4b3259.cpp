@@ -2,16 +2,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include <math.h>
 #include "Physical.h"
+#include "Ped.h"
 
-class CUnk_4b3259 { // placeholder: class unknown (row 0x4b3259)
-public:
-    void Func_4b3320(unsigned char a0);
-    void Func_4b3340(unsigned char a0);
-    char pad_0[0x46c];
-    unsigned int field_46c_b0 : 1; // +0x46c
-    unsigned int field_46c_b1 : 1; // +0x46c
-    unsigned int : 30;
-};
 
 // 0x4b3260
 float Func_4b3260(float a0) { return log10(a0); }
@@ -20,10 +12,10 @@ float Func_4b3260(float a0) { return log10(a0); }
 float Func_4b3280(float a0) { return log10(a0); }
 
 // 0x4b3320
-void CUnk_4b3259::Func_4b3320(unsigned char a0) { field_46c_b0 = a0; }
+void CPed::Func_4b3320(unsigned char a0) { m_pedFlagBit0 = a0; }
 
 // 0x4b3340
-void CUnk_4b3259::Func_4b3340(unsigned char a0) { field_46c_b1 = a0; }
+void CPed::Func_4b3340(unsigned char a0) { m_pedFlagBit1 = a0; }
 
 // 0x4b32e0
 void CPhysical::ApplyMoveForceXYZ(float x, float y, float z) {

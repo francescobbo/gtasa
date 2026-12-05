@@ -2263,13 +2263,10 @@ unsigned short CWeaponInfo::Func_76d5c0(unsigned char a) {
     return g_d162fa[field_6c * 12];
 }
 
-// Owner unknown: flag byte at +0x25, bit 4 set from the argument (placeholder class).
-struct CUnk_76d5f0 {
-    void Func_76d5f0(char v);
-};
-// 0x76d5f0 target: ?Func_76d5f0@CUnk_76d5f0@@QAEXD@Z
-void CUnk_76d5f0::Func_76d5f0(char v) {
-    unsigned char& f = *((unsigned char*)this + 0x25);
+// the flag byte at +0x25 of a weapon info record (inside pad_22), bit 4 set from the argument
+// 0x76d5f0
+void CWeaponInfo::Func_76d5f0(char v) {
+    unsigned char& f = (unsigned char&)pad_22[3];
     unsigned char t = (unsigned char)(v << 4);
     t ^= f;
     t &= 0x10;

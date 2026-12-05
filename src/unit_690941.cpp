@@ -10,10 +10,11 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // Owner unknown (the placeholder is kept for these three; see the report): 0x690950, 0x690b30, 0x690b50
-class CUnk_690941 { // placeholder: class unknown (row 0x690941)
+// name inferred: dead object: a float pair copied by 0x690950, an int at +8, a 4-bit field at +0x1c
+class CPairRecord_690941 {
 public:
     void Func_690b30(int a0);
-    CUnk_690941* Func_690950(CUnk_690941* p0);
+    CPairRecord_690941* Func_690950(CPairRecord_690941* p0);
     void Func_690b50(char a0);
     float field_0; // +0x0
     float field_4; // +0x4
@@ -23,7 +24,8 @@ public:
     unsigned char : 4;
 };
 
-class CUnk_690941_2 { // placeholder: class unknown (row 0x690941)
+// name inferred: dead object: a count capped at 8 (+0) and a position at +8 that 0x690b80 sets only on change
+class CPositionRecord_690941 {
 public:
     void Func_690f80(int a0);
     void Func_690b80(float a0, float a1, float a2, char a3);
@@ -35,7 +37,7 @@ public:
 };
 
 // 0x690950
-CUnk_690941* CUnk_690941::Func_690950(CUnk_690941* p0) {
+CPairRecord_690941* CPairRecord_690941::Func_690950(CPairRecord_690941* p0) {
     field_0 = p0->field_0;
     field_4 = p0->field_4;
     return this;
@@ -52,13 +54,13 @@ void CPathNode::Func_690970(CVector* out) {
 bool CNamePair_697::Func_690a80(const CNamePair_697* a0) { return Equals(a0) == 0; }
 
 // 0x690b30
-void CUnk_690941::Func_690b30(int a0) { field_8 = a0; }
+void CPairRecord_690941::Func_690b30(int a0) { field_8 = a0; }
 
 // 0x690b50
-void CUnk_690941::Func_690b50(char a0) { field_1c_b0 = a0; }
+void CPairRecord_690941::Func_690b50(char a0) { field_1c_b0 = a0; }
 
 // 0x690b80
-void CUnk_690941_2::Func_690b80(float a0, float a1, float a2, char a3) {
+void CPositionRecord_690941::Func_690b80(float a0, float a1, float a2, char a3) {
     if (a3 || field_8 != a0 || field_c != a1 || field_10 != a2) {
         field_8 = a0;
         field_c = a1;
@@ -82,7 +84,7 @@ int CPatrolRoute::Func_690f20(int a0) { return (intptr_t)&pairs[a0]; }
 int CNodeRoute::Func_690f60(int a0) { return (intptr_t)&nodes[a0]; }
 
 // 0x690f80
-void CUnk_690941_2::Func_690f80(int a0) {
+void CPositionRecord_690941::Func_690f80(int a0) {
     if (a0 <= 8) {
         field_0 = a0;
     }

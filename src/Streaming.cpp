@@ -30,7 +30,6 @@ extern int g_c3099c;                      // 0xc3099c
 extern int g_9140a8[];                    // 0x9140a8
 extern int g_9140d8[];                    // 0x9140d8
 extern int g_9140c8[];                    // 0x9140c8
-class CUnk_4071e0_2_e4x20;
 extern CBaseModelInfo* g_b12818[]; // 0xb12818
 class SUnk_95c8a6;
 
@@ -71,22 +70,22 @@ public:
     char pad_b[0x9];
 };
 
-class CUnk_4071e0_2_e4x20 { // placeholder: struct array element, size 0x20
+class CStreamingRequestEntry { // name inferred: 0x20-byte table element whose first byte 0x407200 reads
 public:
     char field_0; // +0x0
     char pad_1[0x1f];
 };
 
-class CUnk_4071e0_2 { // placeholder: class unknown (row 0x4071e0)
+class CStreamingRequestTable { // name inferred: 0x407200 returns the first byte of the 0x20-byte element a0 of the table at +4
 public:
     char Func_407200(int a0);
     char pad_0[0x4];
-    CUnk_4071e0_2_e4x20 field_4[1]; // +0x4
+    CStreamingRequestEntry field_4[1]; // +0x4
 };
 
 extern SUnk_95c8a6 g_95c8a6[]; // 0x95c8a6
 // 0x407200
-char CUnk_4071e0_2::Func_407200(int a0) { return field_4[a0].field_0; }
+char CStreamingRequestTable::Func_407200(int a0) { return field_4[a0].field_0; }
 
 // 0x407220
 void CStreamingInfo_407::Func_407220(char a0) { loadState = a0; }

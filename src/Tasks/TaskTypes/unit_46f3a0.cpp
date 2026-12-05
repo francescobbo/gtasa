@@ -91,13 +91,14 @@ extern int g_abc2ac;   // 0xabc2ac
 extern int g_b11b60[]; // 0xb11b60
 extern char g_94bd45;  // 0x94bd45
 
-class CUnk_46f3a0 { // placeholder: class unknown (row 0x46f3a0)
+// name inferred: dead object of plain setters (4 floats at +0, +0x10 / +0x31 chars, +0x20 float, +0x44 int, bit flags), no caller
+class CParamRecord_46f3a0 {
 public:
     void Func_46f490(char a0);
     void Func_46f570(char a0);
     void Func_470180(int a0);
     void Func_470190(float a0);
-    CUnk_46f3a0* Func_4701e0(float a0, float a1, float a2, float a3);
+    CParamRecord_46f3a0* Func_4701e0(float a0, float a1, float a2, float a3);
     void Func_46fe50(char a0);
     void Func_470160(char a0);
     float field_0; // +0x0
@@ -121,7 +122,8 @@ public:
 
 // Func_46f460 only: the owner of its int fields +0x10 / +0x14 is not identified (no caller in the repo).
 // Func_470200 moved to CMatrix (include/Matrix.h, pos at +0x30).
-class CUnk_46f3a0_2 { // placeholder: class unknown (row 0x46f3a0)
+// name inferred: only a setter of the int pair at +0x10 / +0x14 (0x46f460), no caller
+class CIntPairRecord_46f3a0 {
 public:
     void Func_46f460(int a0, int a1);
     char pad_0[0x10];
@@ -142,13 +144,13 @@ int CTaskSimpleSetCharDecisionMaker::GetTaskType() { return 271; }
 bool CTaskSimpleSetCharDecisionMaker::MakeAbortable(void* a, int b, void* c) { return false; }
 
 // 0x46f460
-void CUnk_46f3a0_2::Func_46f460(int a0, int a1) {
+void CIntPairRecord_46f3a0::Func_46f460(int a0, int a1) {
     field_10 = a0;
     field_14 = a1;
 }
 
 // 0x46f490
-void CUnk_46f3a0::Func_46f490(char a0) { field_31 = a0; }
+void CParamRecord_46f3a0::Func_46f490(char a0) { field_31 = a0; }
 
 void RequestModel(int id, int flags); // 0x408b00
 // streamed script index requested (model id index + 0x6676)
@@ -168,7 +170,7 @@ void CEntitySeekPosCalculator::Compute(CPed* ped, CEntity* e, CVector* out) {}
 // 0x46f560 target: ??1CEntitySeekPosCalculator@@QAE@XZ
 
 // 0x46f570
-void CUnk_46f3a0::Func_46f570(char a0) { field_10 = a0; }
+void CParamRecord_46f3a0::Func_46f570(char a0) { field_10 = a0; }
 
 // 0x46f5b0
 CTask* CTaskComplexClimb::Clone() { return new CTaskComplexClimb(); }
@@ -427,7 +429,7 @@ void RemoveFromWaitingForBrain(char* e, short brain) {
 // 0x46fc70 target: ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE@PAVCEntity@@HHMMM_N1@Z
 
 // 0x46fd30
-int Func_46fd30(CUnk_46f3a0* p0, CUnk_46f3a0* p1) {
+int Func_46fd30(CParamRecord_46f3a0* p0, CParamRecord_46f3a0* p1) {
     if (p0->field_0 == p1->field_0) {
         if (p0->field_4 == p1->field_4) {
             if (p0->field_8 == p1->field_8) {
@@ -465,7 +467,7 @@ void CTaskComplexGoToPointAndStandStill::SetTarget(CVector* p, float r, float r2
 }
 
 // 0x46fe50
-void CUnk_46f3a0::Func_46fe50(char a0) { field_24_b3 = a0; }
+void CParamRecord_46f3a0::Func_46fe50(char a0) { field_24_b3 = a0; }
 
 // 0x46fe80
 CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
@@ -534,13 +536,13 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(void* ped, int b, void* c) {
 // 0x4700d0 target: ??_G?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXI@Z
 
 // 0x470160
-void CUnk_46f3a0::Func_470160(char a0) { field_48_b3 = a0; }
+void CParamRecord_46f3a0::Func_470160(char a0) { field_48_b3 = a0; }
 
 // 0x470180
-void CUnk_46f3a0::Func_470180(int a0) { field_44 = a0; }
+void CParamRecord_46f3a0::Func_470180(int a0) { field_44 = a0; }
 
 // 0x470190
-void CUnk_46f3a0::Func_470190(float a0) { field_20 = a0; }
+void CParamRecord_46f3a0::Func_470190(float a0) { field_20 = a0; }
 
 // 0x4701a0 target: ?GetSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE?AUCVector@@PAVCPed@@@Z
 
@@ -557,7 +559,7 @@ CVector* CPlaceable_470::GetPosition() {
 }
 
 // 0x4701e0
-CUnk_46f3a0* CUnk_46f3a0::Func_4701e0(float a0, float a1, float a2, float a3) {
+CParamRecord_46f3a0* CParamRecord_46f3a0::Func_4701e0(float a0, float a1, float a2, float a3) {
     field_0 = a0;
     field_4 = a1;
     field_8 = a2;

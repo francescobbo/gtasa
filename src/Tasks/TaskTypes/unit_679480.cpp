@@ -24,7 +24,7 @@ void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty functio
 class CPed;
 void Func_4680f0(int); // 0x4680f0
 
-class CUnk_679480 { // placeholder: class unknown (row 0x679480)
+class CTaskSimpleHitData { // name inferred: int setter at +0x20 between the hit-wall and hit-head tasks, no caller in the exe
 public:
     void Func_679510(int a0);
     char pad_0[0x8];
@@ -33,7 +33,7 @@ public:
     int field_c;    // +0xc
     float field_10; // +0x10
     char pad_14[0x8];
-    CUnk_679480* field_1c; // +0x1c
+    CTaskSimpleHitData* field_1c; // +0x1c
     int field_20;          // +0x20
     char pad_24[0x405];
     char field_429; // +0x429
@@ -55,7 +55,7 @@ CTask* CTaskSimpleHitWall::Clone() { return new CTaskSimpleHitWall(); }
 bool CTaskSimpleHitWall::IsInterruptable(void*) { return false; }
 
 // 0x679510
-void CUnk_679480::Func_679510(int a0) { field_20 = a0; }
+void CTaskSimpleHitData::Func_679510(int a0) { field_20 = a0; }
 
 // 0x679530
 CTaskSimpleHitHead::CTaskSimpleHitHead() {

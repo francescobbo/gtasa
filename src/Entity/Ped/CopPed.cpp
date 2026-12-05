@@ -5,7 +5,7 @@
 #include "Camera.h"
 #include "Weapon.h"
 #include "Pool.h"
-#include "Unk_56061a.h"
+#include "PS2Keyboard.h"
 #include "Wanted.h"
 
 class CCopPed : public CPed { // vtable 0x8b6d04

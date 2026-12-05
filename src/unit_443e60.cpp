@@ -18,7 +18,7 @@
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
-#include "Unk_4437ab.h"
+#include "HashSlotAccessors.h"
 #include "Unk_unit_443e60.h"
 #include "StaticObjects.h"
 

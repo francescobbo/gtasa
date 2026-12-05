@@ -42,13 +42,11 @@ extern int gSwitchDefault; // 0xabb8ec
 extern int gSwitchValue;   // 0xabb8f0
 extern short g_abb8f4;     // 0xabb8f4
 
-class CUnk_4756df { // placeholder: class unknown (row 0x4756df)
+// name inferred: object of at least 0xcf0 bytes whose +0xced..+0xcef are CCamera fields (Camera.h); the accessors below need fields Camera.h does not name yet (no caller in the exe)
+class CCameraFieldAccessors {
 public:
-    void Func_479df0(char a0);
-    void Func_479e00(char a0);
-    void Func_479e10(char a0);
-    void Func_4757f0(CUnk_4756df* p0);
-    void Func_475910(CUnk_4756df* p0);
+    void Func_4757f0(CCameraFieldAccessors* p0);
+    void Func_475910(CCameraFieldAccessors* p0);
     int Func_479e20(int a0);
     char Func_479e90(int a0);
     void Func_475850(unsigned char a0);
@@ -153,7 +151,7 @@ float Func_4757b0(float a0, float a1) { return pow(a0, a1); }
 float Func_4757d0(float a0, float a1) { return pow(a0, a1); }
 
 // 0x4757f0
-void CUnk_4756df::Func_4757f0(CUnk_4756df* p0) {
+void CCameraFieldAccessors::Func_4757f0(CCameraFieldAccessors* p0) {
     field_50 = p0->field_0;
     field_54 = p0->field_4;
     field_58 = p0->field_8;
@@ -163,20 +161,20 @@ void CUnk_4756df::Func_4757f0(CUnk_4756df* p0) {
 int CStreamedScripts::Func_475840(int a0) { return entries[a0].field_0; }
 
 // 0x475850
-void CUnk_4756df::Func_475850(unsigned char a0) { field_46c_b22 = a0; }
+void CCameraFieldAccessors::Func_475850(unsigned char a0) { field_46c_b22 = a0; }
 
 void ClearModelFlag4_4758(int id); // 0x40a130
 // 0x475880
-void CUnk_4756df::Func_475880(int a0) { field_29c = a0; }
+void CCameraFieldAccessors::Func_475880(int a0) { field_29c = a0; }
 
 // 0x475890
-int CUnk_4756df::Func_475890() { return field_c; }
+int CCameraFieldAccessors::Func_475890() { return field_c; }
 
 // 0x4758c0
 void ClearStreamedScriptFlag(int script) { ClearModelFlag4_4758(script + 0x6676); }
 
 // 0x4758e0
-void CUnk_4756df::Func_4758e0(int a0, int a1, int a2, int a3, int a4, int a5) {
+void CCameraFieldAccessors::Func_4758e0(int a0, int a1, int a2, int a3, int a4, int a5) {
     field_0 = a0;
     field_4 = a1;
     field_c = a3;
@@ -186,7 +184,7 @@ void CUnk_4756df::Func_4758e0(int a0, int a1, int a2, int a3, int a4, int a5) {
 }
 
 // 0x475910
-void CUnk_4756df::Func_475910(CUnk_4756df* p0) {
+void CCameraFieldAccessors::Func_475910(CCameraFieldAccessors* p0) {
     field_14 = p0->field_0;
     field_18 = p0->field_4;
     field_1c = p0->field_8;
@@ -2271,16 +2269,16 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
 float Func_479dd0(CVector2D* p0, CVector2D* p1) { return p0->y * p1->y + p0->x * p1->x; }
 
 // 0x479df0
-void CUnk_4756df::Func_479df0(char a0) { field_cef = a0; }
+void CCamera::Func_479df0(char a0) { field_cef = a0; }
 
 // 0x479e00
-void CUnk_4756df::Func_479e00(char a0) { field_cee = a0; }
+void CCamera::Func_479e00(char a0) { field_cee = a0; }
 
 // 0x479e10
-void CUnk_4756df::Func_479e10(char a0) { field_ced = a0; }
+void CCamera::Func_479e10(char a0) { field_ced = a0; }
 
 // 0x479e20
-int CUnk_4756df::Func_479e20(int a0) { return field_28[a0]; }
+int CCameraFieldAccessors::Func_479e20(int a0) { return field_28[a0]; }
 
 // 0x479e30
 void CPhysical::SetMass(float mass) { m_mass = mass; }
@@ -2295,13 +2293,13 @@ void CPhysical::SetTurnMass(float mass) { m_turnMass = mass; }
 float CPhysical::GetTurnMass() { return m_turnMass; }
 
 // 0x479e70
-void CUnk_4756df::Func_479e70(float a0) { field_15c = a0; }
+void CCameraFieldAccessors::Func_479e70(float a0) { field_15c = a0; }
 
 // 0x479e80
-float CUnk_4756df::Func_479e80() { return *(float*)&field_c; }
+float CCameraFieldAccessors::Func_479e80() { return *(float*)&field_c; }
 
 // 0x479e90
-char CUnk_4756df::Func_479e90(int a0) { return (1 << a0 & field_32) != 0; }
+char CCameraFieldAccessors::Func_479e90(int a0) { return (1 << a0 & field_32) != 0; }
 
 void DeleteStreamedScriptBuffer_476(void* buffer); // 0x8533b5
 

@@ -14,7 +14,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "Weapon.h"
-#include "Unk_61aaa0.h"
+#include "IdMatchSet.h"
 #include "DecisionMakers.h"
 #include "EventGroup.h"
 #include "events/EventHandler_4cd.h"
@@ -59,7 +59,8 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type);              
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // left: 4 unreferenced setters (0x61aa60, 0x61aa90, 0x61abc0, 0x61ac90), owner unknown; 0x61ae00 is CDecisionMakers::Func_61ae00
-class CUnk_617381 { // placeholder: class unknown (row 0x617381)
+// name inferred: four setters with no caller; the unit (0x617381-0x61aec0) is ped group / decision-maker code, no other evidence
+class CGroupDecisionParams {
 public:
     void Func_61aa60(int a0);
     void Func_61aa90(int a0);
@@ -1413,13 +1414,13 @@ void CPedMember_50c::Func_61a140() {
 }
 
 // 0x61aa60
-void CUnk_617381::Func_61aa60(int a0) { field_4 = a0; }
+void CGroupDecisionParams::Func_61aa60(int a0) { field_4 = a0; }
 
 // 0x61aa90
-void CUnk_617381::Func_61aa90(int a0) { field_0 = a0; }
+void CGroupDecisionParams::Func_61aa90(int a0) { field_0 = a0; }
 
 // 0x61aaa0
-bool CUnk_61aaa0::Func_61aaa0(int a) {
+bool CIdMatchSet::Func_61aaa0(int a) {
     if (!field_20)
         return true;
     for (int i = 0; i < 4; i++)
@@ -1429,7 +1430,7 @@ bool CUnk_61aaa0::Func_61aaa0(int a) {
 }
 
 // 0x61aad0
-bool CUnk_61aaa0::Func_61aad0(int a) {
+bool CIdMatchSet::Func_61aad0(int a) {
     if (!field_20)
         return true;
     for (int i = 0; i < 4; i++)
@@ -1452,10 +1453,10 @@ bool Func_61ab30(int type) { return (unsigned)(type - 7) <= 9; }
 bool CEventHandler_4cd::HasEventOfType_61ab50(int type) { return history.HasEventOfType(type); }
 
 // 0x61abc0
-void CUnk_617381::Func_61abc0(int a0) { field_10 = a0; }
+void CGroupDecisionParams::Func_61abc0(int a0) { field_10 = a0; }
 
 // 0x61ac90
-void CUnk_617381::Func_61ac90(char a0, char a1, char a2) {
+void CGroupDecisionParams::Func_61ac90(char a0, char a1, char a2) {
     field_0 = 0;
     field_4 = 0;
     field_8 = 0;

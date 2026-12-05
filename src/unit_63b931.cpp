@@ -4,12 +4,12 @@
 
 // The fields of CWeaponInfo that this unit's own setters write are in Weapon.h. The rest stays here
 // because the asm of these functions conflicts with CWeaponInfo (+0xc bit, +0x10/+0x14 floats, +0x20 int).
-class CUnk_63b931 { // placeholder: class unknown (row 0x63b931)
+class CWeaponInfoSetters { // name inferred: setter run of CWeaponInfo (0x63b950..0x63bac0) whose offsets conflict with CWeaponInfo
 public:
-    void Func_63b9e0(CUnk_63b931* p0);
+    void Func_63b9e0(CWeaponInfoSetters* p0);
     void Func_63ba30(float a0, float a1);
     void Func_63bac0(char a0);
-    void Func_63b950(CUnk_63b931* p0);
+    void Func_63b950(CWeaponInfoSetters* p0);
     int field_0;                  // +0x0
     int field_4;                  // +0x4
     int field_8;                  // +0x8
@@ -26,7 +26,7 @@ public:
     int field_2c;   // +0x2c
 };
 
-class CUnk_63b931_2 { // placeholder: class unknown (row 0x63b931)
+class CWeaponInfoFlagSetter { // name inferred: one byte setter (+0x35) in the CWeaponInfo setter run
 public:
     void Func_63baf0(char a0);
     char pad_0[0x35];
@@ -34,7 +34,7 @@ public:
 };
 
 // 0x63b950
-void CUnk_63b931::Func_63b950(CUnk_63b931* p0) {
+void CWeaponInfoSetters::Func_63b950(CWeaponInfoSetters* p0) {
     p0->field_0 = field_24;
     p0->field_4 = field_28;
     p0->field_8 = field_2c;
@@ -52,14 +52,14 @@ float CWeaponInfo::Func_63b980(char duck) {
 }
 
 // 0x63b9e0
-void CUnk_63b931::Func_63b9e0(CUnk_63b931* p0) {
+void CWeaponInfoSetters::Func_63b9e0(CWeaponInfoSetters* p0) {
     field_18 = p0->field_0;
     field_1c = p0->field_4;
     field_20 = p0->field_8;
 }
 
 // 0x63ba30
-void CUnk_63b931::Func_63ba30(float a0, float a1) {
+void CWeaponInfoSetters::Func_63ba30(float a0, float a1) {
     field_10 = a0;
     field_14 = a1;
 }
@@ -71,13 +71,13 @@ void CWeaponInfo::Func_63ba50(short a0) { field_34 = a0; }
 void CWeaponInfo::Func_63baa0(char a0) { field_3a = a0; }
 
 // 0x63bac0
-void CUnk_63b931::Func_63bac0(char a0) { field_c_b0 = a0; }
+void CWeaponInfoSetters::Func_63bac0(char a0) { field_c_b0 = a0; }
 
 // 0x63bae0
 void CWeaponInfo::Func_63bae0(char a0) { field_30 = a0; }
 
 // 0x63baf0
-void CUnk_63b931_2::Func_63baf0(char a0) { field_35 = a0; }
+void CWeaponInfoFlagSetter::Func_63baf0(char a0) { field_35 = a0; }
 
 // 0x63bb00
 void CWeaponInfo::Func_63bb00(char a0) { field_33 = a0; }

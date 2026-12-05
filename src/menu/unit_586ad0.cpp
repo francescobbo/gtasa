@@ -17,7 +17,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "Unk_56061a.h"
+#include "PS2Keyboard.h"
 #include "PlaceName.h"
 #include "StaticObjects.h"
 #include "RwGlobals.h"
@@ -49,7 +49,7 @@ extern char g_c007be;             // 0xc007be
 extern char g_c007d2;             // 0xc007d2
 extern int gHelpState;            // 0xc3559c
 extern char gUserPause;           // 0xc0fd3a
-extern int g_c35588;              // 0xc35588
+extern const char* g_c35588;      // 0xc35588
 extern float g_c3550c;            // 0xc3550c
 extern float g_c35514;            // 0xc35514
 extern char g_c35de8;             // 0xc35de8
@@ -4115,7 +4115,7 @@ void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrie
 }
 
 // 0x595080
-void Func_595080(int a0) { g_c35588 = a0; }
+void Func_595080(const char* a0) { g_c35588 = a0; }
 
 extern char gHelpMessage_c36168[401]; // 0xc36168
 // 0x595090

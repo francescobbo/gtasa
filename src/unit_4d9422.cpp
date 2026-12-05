@@ -66,26 +66,14 @@ struct CClumpAnimData_4e0 {
     int pad_c;
     CAnimFrame_4e0* frames;
 };
-class CUnk_4d9422 { // placeholder: class unknown (row 0x4d9422)
-public:
-    void Func_4dd8b0(int a0);
-    void Func_4dd9b0(short a0);
-    char field_0; // +0x0
-    char pad_1[0x3];
-    int field_4;   // +0x4
-    short field_8; // +0x8
-    char field_a;  // +0xa
-    char field_b;  // +0xb
-    int field_c;   // +0xc
-    int field_10;  // +0x10
-    int field_14;  // +0x14
-    int field_18;  // +0x18
-    char pad_1c[0x4];
-    short field_20; // +0x20
-    char pad_22[0xc];
-    short field_2e; // +0x2e
-    char pad_30[0x20];
-    short field_50; // +0x50
+struct CAnimSeq_4da;
+struct CStaticAssoc_4da {
+    void* vtbl;
+    short numNodes, animId, groupId;
+    unsigned short flags;
+    CAnimSeq_4da** nodes;
+    CAnimHier_4da* hier;
+    unsigned short Func_4dd9a0(unsigned short a0); // 0x4dd9a0 flags |= a0 (returns a0; no caller)
 };
 
 // 0x1c bytes (plugin 0x253f2fb frame data, the descriptor's size1; Func_4e0270 is its constructor):
@@ -102,14 +90,6 @@ struct CInterpFrame_4db {
     CInterpFrame_4db* Func_4db970(CInterpFrame_4db* p0);
     void Func_4d9e80(float a0);
     float Func_4db910();
-};
-
-// placeholder: a view with an ushort at +0xa (no owner found yet; CAnimSeq_4de has no field there)
-class CUnk_4d9422_4 {
-public:
-    unsigned short Func_4dd9a0(unsigned short a0);
-    char pad_0[0xa];
-    unsigned short field_a; // +0xa
 };
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
@@ -255,16 +235,16 @@ void* GetAnimHierarchy(void* clump) {
 }
 
 // 0x4dd8b0
-void CUnk_4d9422::Func_4dd8b0(int a0) { field_10 = a0; }
+void CAnimBlendAssociation::Func_4dd8b0(int a0) { nodes = (CAnimBlendNode_4da*)(intptr_t)a0; }
 
 // 0x4dd9a0
-unsigned short CUnk_4d9422_4::Func_4dd9a0(unsigned short a0) {
-    field_a |= a0;
+unsigned short CStaticAssoc_4da::Func_4dd9a0(unsigned short a0) {
+    flags |= a0;
     return a0;
 }
 
 // 0x4dd9b0
-void CUnk_4d9422::Func_4dd9b0(short a0) { field_2e = a0; }
+void CAnimBlendAssociation::Func_4dd9b0(short a0) { flags = a0; }
 
 // Animation blocks (0x20): name +0, refs +0x18, group +0x1c; 0xbc6128 in use, at 0xbd4b90.
 struct CAnimBlock_4dd {
@@ -566,8 +546,8 @@ int Func_4e0310() {
 void CClumpAnimData_4e0::Func_4e03c0(int a0) { SetNumFrames(a0); }
 
 // 0x4e0560
-CUnk_4d9422* Func_4e0560(CUnk_4d9422* p0) {
-    p0->field_0 = 0;
+CAnimFrame_4e0* Func_4e0560(CAnimFrame_4e0* p0) {
+    p0->flags = 0;
     return p0;
 }
 
@@ -594,9 +574,9 @@ void PrependAnimLink(void** head, void** link) {
 }
 
 // 0x4e09e0
-int GetNextAnim(CUnk_4d9422* p0) {
-    if (p0->field_4) {
-        return p0->field_4 + -4;
+CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* p0) {
+    if (p0->link[0]) {
+        return (CAnimBlendAssociation*)((char*)p0->link[0] - 4);
     }
     return 0;
 }
@@ -622,7 +602,8 @@ void* Func_4e0b10(void* clump) {
 }
 
 // 0x4e0b40
-int Func_4e0b40(CUnk_4d9422* p0) { return Func_7fbd60(p0->field_18); }
+// the +0x18 dword of the object is passed to RenderWare as an int (owner class not proved)
+int Func_4e0b40(int* p0) { return Func_7fbd60(p0[6]); }
 
 // 0x4e0b60
 void Func_4e0b60(int a0) { Func_761890(a0); }
@@ -1873,13 +1854,6 @@ struct CAnimHier_4da {
     char field_a, compressed;
     int blockId;
     float totalLength;
-};
-struct CStaticAssoc_4da {
-    void* vtbl;
-    short numNodes, animId, groupId;
-    unsigned short flags;
-    CAnimSeq_4da** nodes;
-    CAnimHier_4da* hier;
 };
 struct CAnimBlendNode_4da {
     float theta, invSin;

@@ -14,44 +14,41 @@
 #include "World.h"
 #include "Object.h"
 #include "Automobile.h"
+#include "Camera.h"
 #include "Unk_unit_466292.h"
 #include "BaseModelInfo.h"
 struct CRoute100_467;
 struct CRoute420_468;
 struct CRoute24_468;
-class CUnk_466292_4_e4;
-class CUnk_466292;
+class CFlagByteEntry;
+class CCameraCutFlags;
 extern ObjectPool<CRoute100_467>* g_c018c8; // 0xc018c8
 extern ObjectPool<CRoute420_468>* g_c018cc; // 0xc018cc
 extern ObjectPool<CRoute24_468>* g_c018d0;  // 0xc018d0
 
-class CUnk_466292_4_e4 { // placeholder: struct array element, size 0x20
+// name inferred: 0x20-byte element, only its first byte is written (by 0x4682d0)
+class CFlagByteEntry { // size 0x20
 public:
     char field_0; // +0x0
     char pad_1[0x1f];
 };
 
-// placeholder kept for 0x4681f0 / 0x468390 / 0x4683b0 and Func_4682f0 only: their owner is not
-// identified (the pool bodies are ObjectPool<T> instances; IsStaticOrWaitingForCollision is CEntity's)
-class CUnk_466292 { // placeholder: class unknown (row 0x466292)
+// name inferred: same layout as CCamera (Camera.h +0x24 is inside its unnamed bytes): the one camera field
+// setter (0x4683b0) whose field has no name in Camera.h yet; 0x4682f0 copies its first int
+class CCameraCutFlags {
 public:
-    void Func_468390(char a0);
     void Func_4683b0(float a0);
-    void Func_4681f0(char a0);
     int field_0; // +0x0
     char pad_4[0x20];
     float field_24; // +0x24
-    char pad_28[0x2];
-    char field_2a; // +0x2a
-    char pad_2b[0xcc5];
-    char field_cf0; // +0xcf0
 };
 
-class CUnk_466292_4 { // placeholder: class unknown (row 0x466292)
+// name inferred: array of CFlagByteEntry at +4; Func_4682d0 sets the byte of entry a0
+class CFlagByteTable {
 public:
     void Func_4682d0(int a0, char a1);
     char pad_0[0x4];
-    CUnk_466292_4_e4 field_4[1]; // +0x4
+    CFlagByteEntry field_4[1]; // +0x4
 };
 
 // road blocks while wanted in a vehicle: a 16th of the road block nodes (0xabaf30, count 0xabaf20, done
@@ -709,7 +706,7 @@ void CVector::Func_4681d0(float a0, float a1, float a2) {
 extern float gTimeStep_c0fd4c; // 0xc0fd4c
 
 // 0x4681f0
-void CUnk_466292::Func_4681f0(char a0) { field_cf0 = a0; }
+void CCamera::Func_4681f0(char a0) { field_cf0 = a0; }
 
 // 0x468240
 int CEntity::IsStaticOrWaitingForCollision() {
@@ -725,10 +722,10 @@ unsigned GetRealFrameMilliseconds() {
 }
 
 // 0x4682d0
-void CUnk_466292_4::Func_4682d0(int a0, char a1) { field_4[a0].field_0 = a1; }
+void CFlagByteTable::Func_4682d0(int a0, char a1) { field_4[a0].field_0 = a1; }
 
 // 0x4682f0
-CUnk_466292* Func_4682f0(CUnk_466292* p0, CUnk_466292* p1) {
+CCameraCutFlags* Func_4682f0(CCameraCutFlags* p0, CCameraCutFlags* p1) {
     p0->field_0 = p1->field_0;
     return p1;
 }
@@ -768,7 +765,7 @@ char ReadScriptByte(char** cursor) {
 }
 
 // 0x468390
-void CUnk_466292::Func_468390(char a0) {
+void CCamera::Func_468390(char a0) {
     if (field_2a != 57) {
         if (field_2a != 58) {
             field_2a = a0;
@@ -781,7 +778,7 @@ void CUnk_466292::Func_468390(char a0) {
 }
 
 // 0x4683b0
-void CUnk_466292::Func_4683b0(float a0) { field_24 = a0; }
+void CCameraCutFlags::Func_4683b0(float a0) { field_24 = a0; }
 
 // ---- decision maker (see 0x46a130, 0x5dcab0)
 struct CDecision_5dcab0 { // 0x3c bytes

@@ -9,11 +9,11 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "Unk_56061a.h"
+#include "PS2Keyboard.h"
 #include "Rect.h"
 
 // Unit 0x566000-0x567fe0 (split from unit_56061a.cpp; start: low objmap boundary): pools, ptr node pools.
-class CUnk_56061a;
+class CPS2Keyboard;
 extern CPoolRaw_566000* gPools_c0189c[17]; // 0xc0189c: ptr nodes, double nodes, entry info, peds, vehicles,
                                            // buildings, objects, dummies, col models, tasks, events, point
                                            // routes, patrol routes, node routes, task allocators, ped
@@ -404,10 +404,10 @@ void ShutdownPools_567600() {
 }
 
 // 0x567bf0
-bool CUnk_56061a::Func_567bf0(int a0, int a1, int a2) { return false; }
+bool CPS2Keyboard::Func_567bf0(int a0, int a1, int a2) { return false; }
 
 // 0x567c00
-bool CUnk_56061a::Func_567c00(int a0, int a1, int a2) { return false; }
+bool CPS2Keyboard::Func_567c00(int a0, int a1, int a2) { return false; }
 
 struct CPtrNode_567 {
     void* item;

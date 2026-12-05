@@ -21,6 +21,7 @@ struct CSimpleTransform {                        // 0x10
     CVector* GetForward(CVector* out);           // 0x41db50 (-sin, cos, 0) of the heading
     float x, y, z;                               // +0x0
     float heading;                               // +0xc
+    void Func_43a7a0(float a0);                  // 0x43a7a0 sets the heading
 };
 // point v transformed by a simple transform t (rotation about z by heading, then translation)
 void TransformSimple_55fe30(float* out, const float* t, const float* v); // 0x55fe30

@@ -60,11 +60,12 @@ extern int g_b1258c;                      // 0xb1258c
 
 // The 0x4a4b90 / 0x4a4ba0 pair copies and reads three dwords of its argument (a list header?), 0x4a7a40 is the deleting dtor of a
 // CFxListItem-derived class: none of them belongs to the Fx object (CFx_b125e0 below, whose other methods were here).
-class CUnk_49f47b { // placeholder: unidentified (row 0x49f47b)
+// name inferred: its 0x4a7a40 is the deleting dtor of a CFxListItem-derived class, 0x4a4b90 / 0x4a4ba0 copy three dwords
+class CFxListItemHelper_49f47b {
 public:
-    int Func_4a4b90(CUnk_49f47b* p0);
-    CUnk_49f47b* Func_4a4ba0(CUnk_49f47b* p0);
-    CUnk_49f47b* Func_4a7a40(char a0);
+    int Func_4a4b90(CFxListItemHelper_49f47b* p0);
+    CFxListItemHelper_49f47b* Func_4a4ba0(CFxListItemHelper_49f47b* p0);
+    CFxListItemHelper_49f47b* Func_4a7a40(char a0);
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8
@@ -111,10 +112,11 @@ struct SUnk_b0d068 {
 };
 extern SUnk_b0d068 g_b0d068[210]; // 0xb0d068
 
-class CUnk_49f47b_t4706a0 { // placeholder: layout of CUnk_46f3a0 (copy of 0x4706a0)
+// name inferred: 0x4a5020 calls the CFxListItem ctor 0x4b02c0 and returns this
+class CFxListItemCtorWrapper_49f47b {
 public:
     void Func_4b02c0(); // 0x4b02c0
-    CUnk_49f47b_t4706a0* Func_4a5020();
+    CFxListItemCtorWrapper_49f47b* Func_4a5020();
     float field_0; // +0x0
     float field_4; // +0x4
     float field_8; // +0x8
@@ -1611,10 +1613,10 @@ void Func_4a4050(CPlaceable* e) {
 }
 
 // 0x4a4b90
-int CUnk_49f47b::Func_4a4b90(CUnk_49f47b* p0) { return p0->field_4; }
+int CFxListItemHelper_49f47b::Func_4a4b90(CFxListItemHelper_49f47b* p0) { return p0->field_4; }
 
 // 0x4a4ba0
-CUnk_49f47b* CUnk_49f47b::Func_4a4ba0(CUnk_49f47b* p0) {
+CFxListItemHelper_49f47b* CFxListItemHelper_49f47b::Func_4a4ba0(CFxListItemHelper_49f47b* p0) {
     field_0 = p0->field_0;
     field_4 = p0->field_4;
     field_8 = p0->field_8;
@@ -1721,7 +1723,7 @@ int CFx_b125e0::GetFxQuality() { return field_54; }
 
 // loads models\\effects.fxp, then creates the named particle systems
 // 0x4a5020
-CUnk_49f47b_t4706a0* CUnk_49f47b_t4706a0::Func_4a5020() {
+CFxListItemCtorWrapper_49f47b* CFxListItemCtorWrapper_49f47b::Func_4a5020() {
     Func_4b02c0();
     return this;
 }
@@ -2327,7 +2329,7 @@ void CFx_b125e0::Func_4a79b0(CVector* param_1) {
 }
 
 // 0x4a7a40
-CUnk_49f47b* CUnk_49f47b::Func_4a7a40(char a0) {
+CFxListItemHelper_49f47b* CFxListItemHelper_49f47b::Func_4a7a40(char a0) {
     ((CFxListItem*)this)->~CFxListItem();
     if ((a0 & 1)) {
         operator delete(this);

@@ -9,6 +9,7 @@ struct CRect {
     CRect* SetFromCenter(float x, float y, float size); // 0x4409d0 (gta-reversed name: same shape; returns this)
     void GetCenter(float* x, float* y);                 // 0x440a10 (gta-reversed name: same behaviour)
     void Func_404260(float dx, float dy);               // 0x404260 grows the rect by dx / dy on each side
+    CRect* Func_542100(float x, float y);               // 0x542100 stretches the rect to include the point (gta-reversed StretchToPoint: same behaviour; returns this)
     bool Func_404290(const float* p);                   // 0x404290 the point (x, y) is inside (borders included)
     bool Func_567f90(CRect* p0);                    // 0x567f90 true when the two rectangles overlap (Pools.cpp)
     bool Func_568a40(float x, float y);                            // 0x568a40 point strictly inside (left < x < right, bottom < y < top)

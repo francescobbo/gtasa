@@ -21,7 +21,8 @@
 #include <math.h>
 #include "InterestingEvents.h"
 
-class CUnk_6ae120 { // placeholder: class unknown (row 0x6ae120); only Func_6ae180 is left (no owner proven, see the report)
+// name inferred: dead object: 0x6ae180 stores three ints at +0x14..+0x1c (no owner proven), no caller
+class CIntTripleSetter_6ae120 {
 public:
     void Func_6ae180(int a0, int a1, int a2);
     char pad_0[0x14];
@@ -69,7 +70,7 @@ bool CTaskComplexPartnerChat::MakeAbortable(void* ped, int priority, void* event
 int CTaskComplexPartnerShove::GetTaskType() { return 1209; }
 
 // 0x6ae180
-void CUnk_6ae120::Func_6ae180(int a0, int a1, int a2) {
+void CIntTripleSetter_6ae120::Func_6ae180(int a0, int a1, int a2) {
     field_14 = a0;
     field_18 = a1;
     field_1c = a2;

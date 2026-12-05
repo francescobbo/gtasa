@@ -11,10 +11,11 @@
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
-#include "Unk_4437ab.h"
+#include "HashSlotAccessors.h"
 #include "RealTimeShadowManager.h"
 #include "MissionEntities.h"
 #include "Unk_unit_45f3e0.h"
+#include "Text.h"
 extern CMissionEntities gMissionEntities_497; // 0xb081a8
 
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
@@ -25,10 +26,10 @@ extern int gAnimAssocGroups; // 0xbc612c
 extern char g_914ac4;        // 0x914ac4
 
 // 0x45f570
-void CUnk_4437ab::Func_45f570(float a0) { field_70 = a0; }
+void CHashSlotAccessors::Func_45f570(float a0) { field_70 = a0; }
 
 // 0x45f590
-void CUnk_4437ab::Func_45f590(float a0) { field_74 = a0; }
+void CHashSlotAccessors::Func_45f590(float a0) { field_74 = a0; }
 
 // 0x45f5d0
 void CAnimBlendAssociation::Func_45f5d0(float a0) { blendAmount = a0; }
@@ -228,11 +229,8 @@ void Font_736d80(float a);                                   // 0x736d80
 void Font_736e80(int a);                                     // 0x736e80
 void FontSetColor(CRGBA_72f340 c);                           // 0x736ca0
 void Font_736d30(int a);                                     // 0x736d30
-void PrintString(float x, float y, const unsigned short* s); // 0x738180
-struct CText_460 {
-    const unsigned short* Get(const char* key); // 0x6cda20
-};
-extern CText_460 gText; // 0x949960
+void PrintString(float x, float y, const char* s);           // 0x738180
+extern CText gText; // 0x949960
 // the blinking "REPLAY" text while a replay plays
 // 0x4607e0
 void CReplayPlaneRec_462::Func_4607e0(CPlane* p0, float a1) {

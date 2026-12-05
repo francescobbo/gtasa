@@ -13,7 +13,10 @@ public:
     ~CHeli();                               // 0x6f8bf0
     virtual void ProcessControl();          // 0x6fb920 (slot 11; was TC_6f8::Func_6fb920)
     virtual void BlowUpCar(int a0, int a1); // 0x6fb5d0 (slot 42; was TC_6f8::Func_6fb5d0)
-    char pad_988[0x998 - 0x988];
+    char pad_988[0x98c - 0x988];
+    float field_98c; // +0x98c set to +-field_a14 by 0x425020
+    float field_990; // +0x990 set to -0.3f by 0x425020
+    float field_994; // +0x994 set to +-1.0f by 0x425020 (by bit 0 of m_randomSeed)
     float m_fAccelerationBreakStatus; // +0x998 gta-reversed (paired by offset: its CHeli has a flags byte at +0x988)
     char pad_99c[0x9a8 - 0x99c];
     float m_fMaxAltitude; // +0x9a8 gta-reversed; set by 0x6cff90 (TellHeliToGoToCoors: car mission 0x14)
@@ -29,4 +32,6 @@ public:
     char pad_a04[0xa0c - 0xa04];
     void** m_ppGunflashFx;             // +0xa0c an fx system per slot (Func_70e170 slots), freed by ~CHeli and 0x70ecb0
     unsigned char m_nFiringMultiplier; // +0xa10 (0x70e250 writes it for vehicle subtype 3)
+    char pad_a11[3];
+    float field_a14; // +0xa14 (read by 0x425020)
 };

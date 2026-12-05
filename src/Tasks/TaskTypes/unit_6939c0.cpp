@@ -160,12 +160,12 @@ extern float g_ca649c;                                                          
 char* FindPlayerPed(int player);                                                                                 // 0x560ee0
 extern char gCarDriveTimedVtbl_8a37b8[];                                                                         // 0x8a37b8 CTaskSimpleCarDriveTimed vtable
 
-class CUnk_6939c0 { // placeholder: class unknown (row 0x6939c0)
+class CFollowRouteTaskData { // name inferred: route/vector copy helpers of the follow-node-route and patrol-route tasks (0x69db40 calls CTaskComplexFollowNodeRoute::CreateFirstSubTask)
 public:
-    CUnk_6939c0* Func_698ae0(CUnk_6939c0* p0);
-    void Func_69dd20(CUnk_6939c0* p0);
+    CFollowRouteTaskData* Func_698ae0(CFollowRouteTaskData* p0);
+    void Func_69dd20(CFollowRouteTaskData* p0);
     void Func_697070(int); // 0x697070 sic: CPatrolRoute::Assign(const CPatrolRoute*); a call through this declaration keeps the register shape (the in-unit definition of Assign changes it)
-    CUnk_6939c0* Func_69bc70(int a0);
+    CFollowRouteTaskData* Func_69bc70(int a0);
     void Func_69db40(int a0);
     int field_0; // +0x0
     int field_4; // +0x4
@@ -191,7 +191,7 @@ public:
     char field_6c; // +0x6c
 };
 
-class CUnk_6939c0_2 { // placeholder: class unknown (row 0x6939c0)
+class CWanderAvoidanceState { // name inferred: 0x694580 forwards its fields to Func_60d670, the ped-avoidance test of the wander tasks
 public:
     bool Func_694580(int a0, int a1);
     char pad_0[0x14];
@@ -493,7 +493,7 @@ CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity() {
 }
 
 // 0x694580
-bool CUnk_6939c0_2::Func_694580(int a0, int a1) { return Func_60d670(a0, a1, &field_14, &field_20, &field_38, &field_2c); }
+bool CWanderAvoidanceState::Func_694580(int a0, int a1) { return Func_60d670(a0, a1, &field_14, &field_20, &field_38, &field_2c); }
 
 // the ped's active task, when of this task's kind, gets +0x34 = now + 100 s
 // two ordinary, non-gang (types 7..16), non-player peds that respect / like each other
@@ -1407,7 +1407,7 @@ CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(int moveState, CVector*
 int CTaskComplexFollowNodeRoute::GetTaskType() { return 906; }
 
 // 0x698ae0
-CUnk_6939c0* CUnk_6939c0::Func_698ae0(CUnk_6939c0* p0) {
+CFollowRouteTaskData* CFollowRouteTaskData::Func_698ae0(CFollowRouteTaskData* p0) {
     field_28 = p0->field_0;
     return p0;
 }
@@ -2002,7 +2002,7 @@ CTask* CTaskComplexWanderGang::Clone() {
 }
 
 // 0x69bc70
-CUnk_6939c0* CUnk_6939c0::Func_69bc70(int a0) {
+CFollowRouteTaskData* CFollowRouteTaskData::Func_69bc70(int a0) {
     Func_697070(a0);
     return this;
 }
@@ -2515,7 +2515,7 @@ void CWanderProstituteView_69d::Func_69d240(CPed* ped) {
 }
 
 // 0x69db40
-void CUnk_6939c0::Func_69db40(int a0) {
+void CFollowRouteTaskData::Func_69db40(int a0) {
     field_64 = g_c0fd74;
     field_68 = -1;
     field_6c = 1;
@@ -2523,7 +2523,7 @@ void CUnk_6939c0::Func_69db40(int a0) {
 }
 
 // 0x69dd20
-void CUnk_6939c0::Func_69dd20(CUnk_6939c0* p0) {
+void CFollowRouteTaskData::Func_69dd20(CFollowRouteTaskData* p0) {
     field_44 = p0->field_4;
     field_48 = p0->field_8;
     field_4c = p0->field_c;

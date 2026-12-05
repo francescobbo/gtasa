@@ -36,7 +36,7 @@
 // Unit 0x5d7270-0x5df790 (split from unit_5cd0de.cpp; start: low, by behaviour): anim group data, game
 // start-up and data loading (version check, scene lights, fonts, HUD textures, weapon data, ped / car groups);
 // likely several objects.
-class CUnk_5cd0de;
+class CAnimGroupSlotWrapper;
 extern short g_c9c6b0[];        // 0xc9c6b0
 extern short g_c9c090[];        // 0xc9c090
 void Func_5e31d0(int);          // 0x5e31d0
@@ -1773,7 +1773,7 @@ void Func_5da210() {
 }
 
 // 0x5da460
-void CUnk_5cd0de::Func_5da460(int a0) { field_24 = a0; }
+void CAnimGroupSlotWrapper::Func_5da460(int a0) { field_24 = a0; }
 
 // weapon fire type by name (instant hit if unknown)
 // 0x5da470
@@ -1935,7 +1935,7 @@ CAnimGroupData_5daa30::CAnimGroupData_5daa30() {
 // class MSVC sees the callee's body and keeps this in ecx (55.6%): the call has to stay opaque, so it is a method of
 // the placeholder (declared there with the address only).
 // 0x5dab00
-CUnk_5cd0de* CUnk_5cd0de::Func_5dab00(int a0) {
+CAnimGroupSlotWrapper* CAnimGroupSlotWrapper::Func_5dab00(int a0) {
     Func_5d7270(a0);
     return this;
 }

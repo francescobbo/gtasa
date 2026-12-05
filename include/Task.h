@@ -24,6 +24,7 @@ extern ObjectPool<CTaskPoolSlot>* g_taskPool; // 0xc018c0
 
 class CTask {
 public:
+    void Func_639990(CTask* a0); // 0x639990 sets m_Parent (no caller)
     CTask() : m_Parent(0) {}
     virtual ~CTask();                  // 0x6399c0
     virtual CTask* Clone() = 0;        // overrides build a new task of their own class from their fields

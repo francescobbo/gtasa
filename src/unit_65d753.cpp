@@ -4,11 +4,11 @@
 #include "VehicleAnimGroup.h"
 #include "PointRoute.h"
 
-class CUnk_65d753 { // placeholder: class unknown (row 0x65d753)
+class CMoveTargetData { // name inferred: int setters at +0x24 and +0x34 and a vector copy to +0x38 (no caller in the exe)
 public:
     void Func_65d830(int a0);
     void Func_65d8c0(int a0);
-    void Func_65d8d0(CUnk_65d753* p0);
+    void Func_65d8d0(CMoveTargetData* p0);
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8
@@ -29,7 +29,7 @@ int Func_65d7f0(int group, int animation) { return gVehicleAnimGroups[group].Fun
 char Func_65d810(int group) { return (char)(gVehicleAnimGroups[group].flags >> 3) & 1; }
 
 // 0x65d830
-void CUnk_65d753::Func_65d830(int a0) { field_24 = a0; }
+void CMoveTargetData::Func_65d830(int a0) { field_24 = a0; }
 
 // 0x65d870
 void CPointRoute::CopyFrom_65d870(const CPointRoute& source) {
@@ -39,10 +39,10 @@ void CPointRoute::CopyFrom_65d870(const CPointRoute& source) {
 }
 
 // 0x65d8c0
-void CUnk_65d753::Func_65d8c0(int a0) { field_34 = a0; }
+void CMoveTargetData::Func_65d8c0(int a0) { field_34 = a0; }
 
 // 0x65d8d0
-void CUnk_65d753::Func_65d8d0(CUnk_65d753* p0) {
+void CMoveTargetData::Func_65d8d0(CMoveTargetData* p0) {
     field_38 = p0->field_0;
     field_3c = p0->field_4;
     field_40 = p0->field_8;

@@ -21,14 +21,15 @@ extern CIkMgr gIkMgr;            // 0xca21e0
 int RandomRange(int lo, int hi); // 0x407320
 CPed* FindPlayerPed(int player); // 0x560ee0
 extern unsigned g_c0fd74_65f;    // 0xc0fd74
-class CUnk_65e5f0;
-void Func_4680f0(CUnk_65e5f0*); // 0x4680f0
+class CFreedObject_660870;
+void Func_4680f0(CFreedObject_660870*); // 0x4680f0
 int Func_675820(CVehicle*, CPed*); // 0x675820
 class CPed;
 
-class CUnk_65e5f0 { // placeholder: class unknown (row 0x65e5f0)
+// name inferred: 0x660870 is a deleting-dtor-shaped thunk (frees this through 0x4680f0 when bit 0 of the flag is set), no vtable slot or caller
+class CFreedObject_660870 {
 public:
-    CUnk_65e5f0* Func_660870(char a0); // owner class not identified (see report): ecx = this, frees it through 0x4680f0
+    CFreedObject_660870* Func_660870(char a0); // ecx = this, frees it through 0x4680f0
 };
 
 // 0x65e660
@@ -581,7 +582,7 @@ void CTaskComplexDriveToPoint::SetUpCar() {
 }
 
 // 0x660870
-CUnk_65e5f0* CUnk_65e5f0::Func_660870(char a0) {
+CFreedObject_660870* CFreedObject_660870::Func_660870(char a0) {
     if ((a0 & 1)) {
         Func_4680f0(this);
     }

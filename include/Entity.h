@@ -53,6 +53,7 @@ public:
     void SetFlagBit3_552(unsigned char value);                                       // 0x552f10
     void SetFlagBit1_552(unsigned char value);                                       // 0x552ef0
     void SetFlagBit0_403(unsigned char value);                                       // 0x403dc0
+    void Func_407160(short a0); // 0x407160 sets m_ScanCode (no caller)
     CEntity();                                                                       // 0x5423e0
     virtual ~CEntity();                                                              // 0x545c80 (slot 0: 0x546c70)
     virtual void AddToSectors(const CRect* rect);                                    // 0x544450 the world sectors the rect covers

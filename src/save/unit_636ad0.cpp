@@ -16,9 +16,10 @@ void ShowMouseCursor(BOOL);  // 0x7793d0
 extern char gSaveFilePrefix[]; // 0xca3c98: "<user files dir>\\GTASAsf" (save files GTASAsf<n>.b)
 
 extern char gSaveSlotDates[8][0x46]; // 0xca2ed0
-class CUnk_636ad0 {                  // placeholder: class unknown (row 0x636ad0)
+// name inferred: six ints compared for equality by 0x636bd0 in the save-file unit (a date/time record); no caller
+class CGameTimeStamp {
 public:
-    bool Func_636bd0(CUnk_636ad0* p0);
+    bool Func_636bd0(CGameTimeStamp* p0);
     int field_0;  // +0x0
     int field_4;  // +0x4
     int field_8;  // +0x8
@@ -31,7 +32,7 @@ public:
 char* SaveSlotDate_636ae0(int slot) { return gSaveSlotDates[slot]; }
 
 // 0x636bd0
-bool CUnk_636ad0::Func_636bd0(CUnk_636ad0* p0) {
+bool CGameTimeStamp::Func_636bd0(CGameTimeStamp* p0) {
     if (field_14 == p0->field_14 && field_10 == p0->field_10 && field_c == p0->field_c && field_8 == p0->field_8 && field_4 == p0->field_4 && field_0 == p0->field_0) {
         return true;
     }

@@ -51,7 +51,7 @@ public:
     void SetupMaterials_4d2ed0();  // 0x4d2ed0
     void SetComponentFlags_4d1f10(void* frame, unsigned f);
     char* Func_4d2c60();                                               // 0x4d2c60
-    int Func_4d1e10();                                                 // 0x4d1e10 (was a CUnk_4d1810 view; m_pRwObject is the clump)
+    int Func_4d1e10();                                                 // 0x4d1e10 (m_pRwObject is the clump)
     void Func_4d2040(int i, CVector* out, bool local);                 // 0x4d2040
     int Func_4d2360();                                                 // 0x4d2360
     int Func_4d2440();                                                 // 0x4d2440

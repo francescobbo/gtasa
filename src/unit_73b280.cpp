@@ -14,7 +14,8 @@
 #include "RwGlobals.h"
 #include "Matrix.h"
 
-class CUnk_73b280 { // placeholder: class unknown (row 0x73b280)
+// name inferred: six shorts in 1/4 units (position-like) and three angle bytes (256 per turn); accessors only, no caller
+class CPackedPosAngles {
 public:
     float Func_73b870();
     float Func_73b890();
@@ -178,59 +179,59 @@ extern float gFov;          // 0x94cc04 field of view (degrees)
 // p in screen pixels (out.x, out.y; out.z the depth) and the pixel size of one unit at that depth scaled
 // for the field of view (70 / fov); false when not in front (depth up to 1)
 // 0x73b870
-float CUnk_73b280::Func_73b870() { return (float)(field_0 * 0.25); }
+float CPackedPosAngles::Func_73b870() { return (float)(field_0 * 0.25); }
 
 // 0x73b890
-float CUnk_73b280::Func_73b890() { return (float)(field_2 * 0.25); }
+float CPackedPosAngles::Func_73b890() { return (float)(field_2 * 0.25); }
 
 // 0x73b8b0
-float CUnk_73b280::Func_73b8b0() { return (float)(field_4 * 0.25); }
+float CPackedPosAngles::Func_73b8b0() { return (float)(field_4 * 0.25); }
 
 // 0x73b8d0
-void CUnk_73b280::Func_73b8d0(float a0) { field_0 = (int)(a0 * 4.0); }
+void CPackedPosAngles::Func_73b8d0(float a0) { field_0 = (int)(a0 * 4.0); }
 
 // 0x73b8f0
-void CUnk_73b280::Func_73b8f0(float a0) { field_2 = (int)(a0 * 4.0); }
+void CPackedPosAngles::Func_73b8f0(float a0) { field_2 = (int)(a0 * 4.0); }
 
 // 0x73b910
-void CUnk_73b280::Func_73b910(float a0) { field_4 = (int)(a0 * 4.0); }
+void CPackedPosAngles::Func_73b910(float a0) { field_4 = (int)(a0 * 4.0); }
 
 // 0x73b930
-float CUnk_73b280::Func_73b930() { return (float)(field_6 * 0.25); }
+float CPackedPosAngles::Func_73b930() { return (float)(field_6 * 0.25); }
 
 // 0x73b950
-float CUnk_73b280::Func_73b950() { return (float)(field_8 * 0.25); }
+float CPackedPosAngles::Func_73b950() { return (float)(field_8 * 0.25); }
 
 // 0x73b970
-float CUnk_73b280::Func_73b970() { return (float)(field_a * 0.25); }
+float CPackedPosAngles::Func_73b970() { return (float)(field_a * 0.25); }
 
 // 0x73b990
-void CUnk_73b280::Func_73b990(float a0) { field_6 = (int)(a0 * 4.0); }
+void CPackedPosAngles::Func_73b990(float a0) { field_6 = (int)(a0 * 4.0); }
 
 // 0x73b9b0
-void CUnk_73b280::Func_73b9b0(float a0) { field_8 = (int)(a0 * 4.0); }
+void CPackedPosAngles::Func_73b9b0(float a0) { field_8 = (int)(a0 * 4.0); }
 
 // 0x73b9d0
-void CUnk_73b280::Func_73b9d0(float a0) { field_a = (int)(a0 * 4.0); }
+void CPackedPosAngles::Func_73b9d0(float a0) { field_a = (int)(a0 * 4.0); }
 
 // 0x73b9f0
-float CUnk_73b280::Func_73b9f0() { return (float)(field_e * 0.02454369328916073); }
+float CPackedPosAngles::Func_73b9f0() { return (float)(field_e * 0.02454369328916073); }
 
 // 0x73ba10
-float CUnk_73b280::Func_73ba10() { return (float)(field_d * 0.02454369328916073); }
+float CPackedPosAngles::Func_73ba10() { return (float)(field_d * 0.02454369328916073); }
 
 // 0x73ba30
-float CUnk_73b280::Func_73ba30() { return (float)(field_c * 0.02454369328916073); }
+float CPackedPosAngles::Func_73ba30() { return (float)(field_c * 0.02454369328916073); }
 
 // angles as bytes (256 per turn: 40.74 per radian), the setters of 0x73b9f0 / 0x73ba10 / 0x73ba30
 // 0x73ba50
-void CUnk_73b280::Func_73ba50(float a) { field_e = (unsigned char)(int)(a * (double)40.743664f); }
+void CPackedPosAngles::Func_73ba50(float a) { field_e = (unsigned char)(int)(a * (double)40.743664f); }
 
 // 0x73ba90
-void CUnk_73b280::Func_73ba90(float a) { field_d = (unsigned char)(int)(a * (double)40.743664f); }
+void CPackedPosAngles::Func_73ba90(float a) { field_d = (unsigned char)(int)(a * (double)40.743664f); }
 
 // 0x73bad0
-void CUnk_73b280::Func_73bad0(float a) { field_c = (unsigned char)(int)(a * (double)40.743664f); }
+void CPackedPosAngles::Func_73bad0(float a) { field_c = (unsigned char)(int)(a * (double)40.743664f); }
 
 // 0x73bb20
 bool ToScreenScaled_73bb20(CVector* in, CVector* out, float* sx, float* sy) {

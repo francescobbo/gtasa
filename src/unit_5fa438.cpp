@@ -5,8 +5,8 @@
 #include "Ped.h"
 #include "AEAudioEntity.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-class CUnk_5fa438;
-CUnk_5fa438* GetWeaponInfo(int, int); // 0x7771e0
+class CParamBlock_5fa438;
+CParamBlock_5fa438* GetWeaponInfo(int, int); // 0x7771e0
 class SUnk_c960e8;
 extern int g_c960ec; // 0xc960ec
 extern int g_c960f0; // 0xc960f0
@@ -31,7 +31,8 @@ extern int g_c96160; // 0xc96160
 extern int g_c96164; // 0xc96164
 extern int gEntries; // 0xc98f84
 
-class CUnk_5fa438 { // placeholder: class unknown (row 0x5fa438)
+// name inferred: dead object of float / int / flag setters (a 2d vector add at +0, floats +8 / +0x14 / +0x18, flags +0x1c); GetWeaponInfo (0x7771e0) is declared to return it
+class CParamBlock_5fa438 {
 public:
     void Func_5fa730(float a0);
     void Func_5fa740(float a0);
@@ -40,7 +41,7 @@ public:
     void Func_5fa8c0(float a0);
     unsigned int Func_5fa850(unsigned int a0);
     unsigned int Func_5fa860(unsigned int a0);
-    CUnk_5fa438* Func_5fa710(CUnk_5fa438* p0);
+    CParamBlock_5fa438* Func_5fa710(CParamBlock_5fa438* p0);
     float field_0; // +0x0
     float field_4; // +0x4
     float field_8; // +0x8
@@ -53,7 +54,8 @@ public:
     int field_34; // +0x34
 };
 
-class CUnk_5fa438_2 { // placeholder: class unknown (row 0x5fa438)
+// name inferred: dead object with a flag word at +0x1c (set / test), an int at +8 and a float at +0xc
+class CFlagParamBlock_5fa438 {
 public:
     void Func_5fa820(int a0);
     void Func_5fa890(float a0);
@@ -127,17 +129,17 @@ int Func_5fa680() {
 }
 
 // 0x5fa710
-CUnk_5fa438* CUnk_5fa438::Func_5fa710(CUnk_5fa438* p0) {
+CParamBlock_5fa438* CParamBlock_5fa438::Func_5fa710(CParamBlock_5fa438* p0) {
     field_0 = p0->field_0 + field_0;
     field_4 = p0->field_4 + field_4;
     return this;
 }
 
 // 0x5fa730
-void CUnk_5fa438::Func_5fa730(float a0) { field_8 = a0; }
+void CParamBlock_5fa438::Func_5fa730(float a0) { field_8 = a0; }
 
 // 0x5fa740
-void CUnk_5fa438::Func_5fa740(float a0) { field_14 = a0; }
+void CParamBlock_5fa438::Func_5fa740(float a0) { field_14 = a0; }
 
 // 0x5fa770
 int Func_5fa770(int a0, int a1) { return GetWeaponInfo(a0, a1)->field_34; }
@@ -146,34 +148,34 @@ int Func_5fa770(int a0, int a1) { return GetWeaponInfo(a0, a1)->field_34; }
 int Func_5fa7c0(int a0) { return a0 * 52 + gEntries; }
 
 // 0x5fa820
-void CUnk_5fa438_2::Func_5fa820(int a0) { field_8 = a0; }
+void CFlagParamBlock_5fa438::Func_5fa820(int a0) { field_8 = a0; }
 
 // 0x5fa830
-void CUnk_5fa438::Func_5fa830(int a0) { field_c = a0; }
+void CParamBlock_5fa438::Func_5fa830(int a0) { field_c = a0; }
 
 // 0x5fa850
-unsigned int CUnk_5fa438::Func_5fa850(unsigned int a0) {
+unsigned int CParamBlock_5fa438::Func_5fa850(unsigned int a0) {
     field_1c |= a0;
     return a0;
 }
 
 // 0x5fa860
-unsigned int CUnk_5fa438::Func_5fa860(unsigned int a0) {
+unsigned int CParamBlock_5fa438::Func_5fa860(unsigned int a0) {
     field_1c &= ~a0;
     return ~a0;
 }
 
 // 0x5fa870
-bool CUnk_5fa438_2::Func_5fa870(int a0) { return (field_1c & a0) != 0; }
+bool CFlagParamBlock_5fa438::Func_5fa870(int a0) { return (field_1c & a0) != 0; }
 
 // 0x5fa890
-void CUnk_5fa438_2::Func_5fa890(float a0) { field_c = a0; }
+void CFlagParamBlock_5fa438::Func_5fa890(float a0) { field_c = a0; }
 
 // 0x5fa8b0
-void CUnk_5fa438::Func_5fa8b0(float a0) { field_14 = a0; }
+void CParamBlock_5fa438::Func_5fa8b0(float a0) { field_14 = a0; }
 
 // 0x5fa8c0
-void CUnk_5fa438::Func_5fa8c0(float a0) { field_18 = a0; }
+void CParamBlock_5fa438::Func_5fa8c0(float a0) { field_18 = a0; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

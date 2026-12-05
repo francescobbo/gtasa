@@ -15,6 +15,7 @@ public:
     bool TransitionStarted(char* ped);  // 0x442b40  (from unit_4437ab.cpp)
     bool TransitionFinished(char* ped); // 0x443080  (from unit_4437ab.cpp)
     unsigned short Func_440a40(unsigned short a0); // 0x440a40 flags |= a0 (returns a0)
+    void Func_440b20(char a0); // 0x440b20 stores a byte at +0x2f (by neighbour: 0x440a40 / 0x440a50 are CEntryExit methods; the byte is inside m_ExitAngle's slot)
     void Func_440a50(CVector* out); // 0x440a50 centre of the entrance rect, entrance z (gta-reversed GetPositionRelativeToOutsideWorld: same behaviour)
     union {
         char pad_0[0x30]; // other units still index it

@@ -9,6 +9,7 @@
 #include <new>
 #include <math.h>
 #include "Pool.h"
+#include "Task.h"
 #include "BaseModelInfo.h"
 #include "PedSlots.h"
 #include "ModelInfo.h"
@@ -53,12 +54,6 @@ void* FindPlayerVehicle_560da0(int player, int a);         // 0x560da0: player's
 void Func_6c7bc0(CTask* t, char* a, char* b);              // 0x6c7bc0
 char* Func_6c7bf0(int a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
 
-class CUnk_638000 { // placeholder: class unknown (row 0x638000)
-public:
-    void Func_639990(int a0);
-    char pad_0[0x4];
-    int field_4; // +0x4
-};
 
 // 0x638000
 void Func_638000() {
@@ -573,7 +568,7 @@ CPedSlots_639* GetPedSlots() {
 }
 
 // 0x639990
-void CUnk_638000::Func_639990(int a0) { field_4 = a0; }
+void CTask::Func_639990(CTask* a0) { m_Parent = a0; }
 
 extern unsigned int gDraft_ca3df4; // 0xca3df4
 

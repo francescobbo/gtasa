@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Zone.h"
-#include "Unk_56061a.h"
+#include "PS2Keyboard.h"
 
 // Unit 0x585a10-0x586ad0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): zones.
 extern short g_c004d8;       // 0xc004d8
@@ -334,7 +334,7 @@ void Func_586900() {
 }
 
 // 0x586990
-void CUnk_56061a::Func_586990(char a0) { field_1 = a0; }
+void CZoneByteSetter::Func_586990(char a0) { field_1 = a0; }
 
 // 0x5869a0
 bool Func_5869a0() {

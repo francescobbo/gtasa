@@ -8,7 +8,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "Unk_56061a.h"
+#include "PS2Keyboard.h"
 #include "PlayerInfo.h"
 
 // Unit 0x56061a-0x560fe0 (no RTTI; end: low objmap boundary): matrix link list, FindPlayer* helpers.
@@ -66,7 +66,7 @@ void CPlaceable::SetMatrix_560620(CMatrix* m) {
 
 // QueryPerformanceCounter, returned as a 64-bit value.
 // 0x560710
-void CUnk_56061a_3::Func_560710(CUnk_56061a_3* p0, int a1) {
+void CPositionTargetSetter::Func_560710(CPositionTargetSetter* p0, int a1) {
     field_14 = p0->field_0;
     field_18 = p0->field_4;
     field_1c = p0->field_8;

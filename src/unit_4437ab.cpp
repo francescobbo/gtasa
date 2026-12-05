@@ -8,7 +8,7 @@
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
-#include "Unk_4437ab.h"
+#include "HashSlotAccessors.h"
 #include "Pool.h"
 
 struct CPtrList_443 {
@@ -226,7 +226,7 @@ void CWeapon::Func_443dc0(CWeapon* p0) {
 void CWeapon::Func_443e00(char a0) { field_14b = a0; }
 
 // 0x443e10
-int CUnk_4437ab_2::Func_443e10(int a0) { return field_0[a0]; }
+int CPackedFieldView::Func_443e10(int a0) { return field_0[a0]; }
 
 // 0x443df0
 CWeapon::~CWeapon() {} // the same dtor as ~CStatic_444ba0 (the weapon slot array g_9e2458)

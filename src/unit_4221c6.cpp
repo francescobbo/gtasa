@@ -5,7 +5,7 @@
 
 extern int g_c0fd74; // 0xc0fd74
 
-class CUnk_4221c6 { // placeholder: class unknown (row 0x4221c6)
+class CCompressedFloatPair { // name inferred: two shorts (+4, +6) read as value / 16383.5, plus an int setter at +0xc
 public:
     void Func_4221d0(int a0);
     float Func_4222c0();
@@ -18,7 +18,7 @@ public:
 };
 
 // 0x4221d0
-void CUnk_4221c6::Func_4221d0(int a0) { field_c = a0; }
+void CCompressedFloatPair::Func_4221d0(int a0) { field_c = a0; }
 
 // 0x4221e0
 void CPedIntelTimedCount::Func_4221e0(char a0) {
@@ -59,10 +59,10 @@ void CPedIntelligence::Func_422240(char a0) {
 }
 
 // 0x4222c0
-float CUnk_4221c6::Func_4222c0() { return field_4 / 16383.5; }
+float CCompressedFloatPair::Func_4222c0() { return field_4 / 16383.5; }
 
 // 0x4222e0
-float CUnk_4221c6::Func_4222e0() { return field_6 / 16383.5; }
+float CCompressedFloatPair::Func_4222e0() { return field_6 / 16383.5; }
 
 // 0x422310
 void CVehicleModelInfo::Func_422310() { field_50 = field_50 + 1 >= 120 ? 120 : field_50 + 1; } // called on gModelInfos[vehicle model] (unit_427520.cpp:1683)

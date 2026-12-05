@@ -70,7 +70,7 @@ public:
     void Func_4b9690();                                                                               // 0x4b9690 its dtor  (from unit_667c00.cpp)
     void* Func_686230(CPed* ped, int a);                                                              // 0x686230  (from TaskComplexGangFollower.cpp)
     void Func_6862b0();                                                                               // 0x6862b0  (from TaskComplexGangFollower.cpp)
-    bool Func_4b33e0();                                                                               // 0x4b33e0  (from unit_664260.cpp)
+    bool Func_4b33e0();                                                                     // 0x4b33e0  (from unit_664260.cpp)
     int Func_4b8fa0(void* p);                                                                         // 0x4b8fa0 unreferenced; the same body as the IsValid overrides 0x4b8f60 / 0x4b8fe0
     void* Func_4b4070(short piece, float imp, CEntity* e, CVector* n, CVector* p, int a, short b);    // 0x4b4070 CEventVehicleCollision  (from unit_61bb76.cpp)
     void Func_4b4150();                                                                               // 0x4b4150  (from unit_61bb76.cpp)

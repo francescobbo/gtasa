@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Text.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -208,7 +209,7 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd) {
 
 // ---- First-draft pair (Haiku bring-up): CAPS.DAT header read, and a wait loop on the stream flag.
 void Func_552d70();                                 // 0x552d70
-void Func_765890(int a, int b, int c);              // 0x765890
+void Func_765890(int a, int b, const char* c);     // 0x765890
 void Func_54e240(int a, int b, int c);              // 0x54e240
 void Func_550530(int i);                            // 0x550530
 extern int g_ca3dbc;                                // 0xca3dbc: wait-loop done flag
@@ -233,14 +234,10 @@ void Func_736d70(float x);                                                     /
 void Func_736ef0(int a);                                                       // 0x736ef0
 void Func_736ca0(unsigned c);                                                  // 0x736ca0
 void Func_736d30(int a);                                                       // 0x736d30
-void Func_738180(float x, float y, unsigned c);                                // 0x738180
+void Func_738180(float x, float y, const char* c);                            // 0x738180
 void Func_737b80();                                                            // 0x737b80
 void Func_54dbc0();                                                            // 0x54dbc0
-class CClass_6cda20 {
-public:
-    unsigned Func_6cda20(unsigned c); // 0x6cda20
-};
-extern CClass_6cda20 gObj_949960; // 0x949960
+extern CText gText; // 0x949960
 extern const double d_8a1c20;     // 0x8a1c20
 extern const double d_8a2a88;     // 0x8a2a88
 extern const double d_8a2a90;     // 0x8a2a90
@@ -258,7 +255,7 @@ extern int g_ca3db0;              // 0xca3db0: timer tick (int)
 extern int g_ca3db4;              // 0xca3db4: timer tick (int)
 
 // 0x765890
-void Func_765890(int a, int b, int c) {
+void Func_765890(int a, int b, const char* c) {
     float f8, fc, f10, f14, f18, fx;
     unsigned tmpc; // the original builds each colour in one stack slot
     Func_77aa40();
@@ -295,7 +292,7 @@ void Func_765890(int a, int b, int c) {
     Func_736ef0(1);
     Func_736ca0(*Func_72f340(&tmpc, 0, 0xff, 0xd9, 0x6a, 0xff));
     Func_736d30(1);
-    unsigned u = gObj_949960.Func_6cda20(c);
+    const char* u = gText.Get(c);
     f8 = ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8a2370;
     Func_738180(f8, ((float)g_ca3db4 / (float)d_8a2a90) * (float)d_8a1b18, u);
     Func_737b80();
@@ -319,7 +316,7 @@ void Func_7657e0(int* a, int* b, int* c, int* d) {
 }
 
 // 0x765b40
-void Func_765b40(int a, int b, int c) {
+void Func_765b40(int a, int b, const char* c) {
     while (g_ca3dbc == 0) {
         Func_765890(a, b, c);
         Func_552d70();

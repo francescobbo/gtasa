@@ -33,7 +33,7 @@
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 
 // 0x4987b0 reads shorts at +0x2d6: no owner found (no caller, not the seek task); the placeholder stays for it
-class CUnk_4986a0 { // placeholder: class unknown (row 0x4986a0)
+class CShortArrayHolder { // name inferred: 0x4987b0 returns short a0 of the array at +0x2d6
 public:
     int Func_4987b0(int a0);
     char pad_0[0x2d6];
@@ -59,7 +59,7 @@ bool CTaskSimpleTogglePedThreatScanner::MakeAbortable(void* a, int b, void* c) {
 // 0x498780 target: ??_GCTaskSimpleTogglePedThreatScanner@@UAEPAXI@Z
 
 // 0x4987b0
-int CUnk_4986a0::Func_4987b0(int a0) { return field_2d6[a0]; }
+int CShortArrayHolder::Func_4987b0(int a0) { return field_2d6[a0]; }
 
 // 0x498890
 int CTaskComplexDiveFromAttachedEntityAndGetUp::GetTaskType() { return 513; }

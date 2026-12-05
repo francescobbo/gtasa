@@ -45,6 +45,7 @@ public:
     char* Get2dEffect(int i);                    // 0x4cec80 effect i: the geometry's own, then the store's (was declared on per-unit copies)
     char* Func_4ce460(float dist);               // 0x4ce460 m_pRwObject when dist is below m_fDrawDistance times the factor (0xbfc538), else 0
     void Func_4ce9c0(int on);                    // 0x4ce9c0 sets or clears bit 7 (0x80) of m_nFlags
+    void Func_542200(int on);                    // 0x542200 sets or clears bit 5 (0x20) of m_nFlags
     void Func_4ce290(int on);                    // 0x4ce290 sets or clears bit 0 (0x1) of m_nFlags (defined in src/Events/EventHandler.cpp)
     int Func_4ce2b0(float dist);                 // 0x4ce2b0 1 when dist is below m_fDrawDistance times the factor (0xbfc538), else 0
     void Func_4cf540(float d);                   // 0x4cf540 sets m_fDrawDistance

@@ -24,7 +24,7 @@
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
-#include "Unk_4437ab.h"
+#include "HashSlotAccessors.h"
 #include "AEAudioEntity.h"
 #include "Rgba_72f340.h"
 #include "DamageMgr.h"
@@ -65,9 +65,10 @@ public:
     char pad_2[0xd6];
 };
 
-class CUnk_4437ab_4 { // placeholder: class unknown (row 0x4437ab)
+// name inferred: count at +0 and room for 8 ints at +4; 0x4508f0 appends one when not full (no caller)
+class CIntList8 {
 public:
-    bool Func_4508f0(CUnk_4437ab_4* p0);
+    bool Func_4508f0(CIntList8* p0);
     int field_0;    // +0x0
     int field_4[1]; // +0x4
 };
@@ -283,7 +284,7 @@ extern int gMsgNum1;                                                            
 extern int gMsgNum2;                                                                                        // 0x9e3a9c
 extern unsigned gTimeInMs_44a6;                                                                             // 0xc0fd74
 extern int gScreenW, gScreenH;                                                                              // 0xca3db0, 0xca3db4
-extern unsigned short gGxtBuf[];                                                                            // 0xca7c48
+extern char gGxtBuf[];                                                                                     // 0xca7c48
 extern CText gText_949960;                                                                                  // 0x949960
 extern CHudColours gHudColours;                                                                             // 0xc3633c
 void FontSetScale(float w, float h);                                                                        // 0x736c00
@@ -295,8 +296,8 @@ void Font_736d30(int a);                                                        
 void FontSetColor(CRGBA_72f340 c);                                                                          // 0x736ca0
 void Font_736e60(int a);                                                                                    // 0x736e60
 void Font_736db0(CRGBA_72f340 c);                                                                           // 0x736db0
-void InsertNumbers(const unsigned short* s, int a, int b, int c, int d, int e, int f, unsigned short* out); // 0x6cb9c0
-void PrintString(float x, float y, const unsigned short* s);                                                // 0x738180
+void InsertNumbers(const char* s, int a, int b, int c, int d, int e, int f, char* out);                       // 0x6cb9c0
+void PrintString(float x, float y, const char* s);                                                          // 0x738180
 // draws the current garage message (with up to two numbers) while it is due, else clears it
 // 0x44a660
 void PrintGarageMessages() {
@@ -314,15 +315,15 @@ void PrintGarageMessages() {
     FontSetColor(*gHudColours.GetRGBA((CRGBA_72f340*)&c, 3));
     Font_736e60(2);
     Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
-    const unsigned short* s;
+    const char* s;
     if (gMsgNum2 >= 0) {
-        InsertNumbers((const unsigned short*)gText_949960.Get(gMsg_44a6), gMsgNum1, gMsgNum2, -1, -1, -1, -1, gGxtBuf);
+        InsertNumbers(gText_949960.Get(gMsg_44a6), gMsgNum1, gMsgNum2, -1, -1, -1, -1, gGxtBuf);
         s = gGxtBuf;
     } else if (gMsgNum1 >= 0) {
-        InsertNumbers((const unsigned short*)gText_949960.Get(gMsg_44a6), gMsgNum1, -1, -1, -1, -1, -1, gGxtBuf);
+        InsertNumbers(gText_949960.Get(gMsg_44a6), gMsgNum1, -1, -1, -1, -1, -1, gGxtBuf);
         s = gGxtBuf;
     } else
-        s = (const unsigned short*)gText_949960.Get(gMsg_44a6);
+        s = gText_949960.Get(gMsg_44a6);
     PrintString((float)(gScreenW / 2), (float)((float)gScreenH / 448.0 * 155.0), s);
 }
 
@@ -2451,7 +2452,7 @@ void UpdateGarages_450010() {
 }
 
 // 0x450270
-void CUnk_4437ab::Func_450270(char a0) { field_40 = a0; }
+void CHashSlotAccessors::Func_450270(char a0) { field_40 = a0; }
 
 // The object at 0xc0fd80 (fields by offset; four 0x44-byte entries at +0x40).
 struct CObj_c0fd80 {
@@ -2713,13 +2714,13 @@ void CPathNode::Func_4507d0(float a0, float a1, float a2) {
 }
 
 // 0x450820
-int CUnk_4437ab::Func_450820(int a0) { return a0 & 511; }
+int CHashSlotAccessors::Func_450820(int a0) { return a0 & 511; }
 
 // 0x450850
-void CUnk_4437ab::Func_450850(int a0) { field_4 = a0; }
+void CHashSlotAccessors::Func_450850(int a0) { field_4 = a0; }
 
 // 0x450860
-void CUnk_4437ab::Func_450860(int a0) { field_0 = a0; }
+void CHashSlotAccessors::Func_450860(int a0) { field_0 = a0; }
 
 // 0x450870
 float Func_450870(float a0, float a1) { return (float)(a0 / sqrt(a1)); }
@@ -2728,7 +2729,7 @@ float Func_450870(float a0, float a1) { return (float)(a0 / sqrt(a1)); }
 float CVector2D::Func_4508a0() { return (float)(y * y + x * x); }
 
 // 0x4508f0
-bool CUnk_4437ab_4::Func_4508f0(CUnk_4437ab_4* p0) {
+bool CIntList8::Func_4508f0(CIntList8* p0) {
     if (field_0 < 8) {
         field_4[field_0] = p0->field_0;
         field_0++;
@@ -4176,7 +4177,7 @@ bool CPhoneBoothList::Func_4584c0(int a0) {
 char CPhoneBoothList::Func_458500(int a0) { return g_9ef5f0 == a0 * 52 + (intptr_t)this + 8; }
 
 // 0x458cc0
-char CUnk_4437ab_2::Func_458cc0(int a0) { return (field_18 & a0) != 0; }
+char CPackedFieldView::Func_458cc0(int a0) { return (field_18 & a0) != 0; }
 
 // 0x458cd0
 int Func_458cd0(int a0) {
@@ -4187,7 +4188,7 @@ int Func_458cd0(int a0) {
 }
 
 // 0x458cf0
-void CUnk_4437ab_2::Func_458cf0(unsigned char a0) { field_40_b23 = a0; }
+void CPackedFieldView::Func_458cf0(unsigned char a0) { field_40_b23 = a0; }
 
 // a pickup's position (shorts at +0x10, 1/8 units). PickupPos.h declares no fields, so the
 // offsets are raw, as in CPickupPos::GetPosn below.

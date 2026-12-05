@@ -39,5 +39,7 @@ public:
     void Func_458150(float a0);                    // 0x458150 blendDelta = a0
     void Func_45f5d0(float a0);                    // 0x45f5d0 blendAmount = a0
     void Func_45f5e0(float a0);                    // 0x45f5e0 speed = a0
+    void Func_4dd8b0(int a0);                      // 0x4dd8b0 stores a0 at +0x10 (nodes; no caller)
+    void Func_4dd9b0(short a0);                    // 0x4dd9b0 flags = a0 (no caller)
 };
 typedef char CAnimBlendAssociation_size_check[sizeof(CAnimBlendAssociation) == 0x3c || sizeof(void*) != 4 ? 1 : -1];

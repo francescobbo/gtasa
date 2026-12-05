@@ -156,7 +156,7 @@ public:
     int GetType();
 };
 
-class CUnk_606350_2 { // placeholder: class unknown (row 0x606350)
+class CMaskedByteArray { // name inferred: 0x606530 returns byte a0 of the array at +4 masked with 127
 public:
     unsigned char Func_606530(int a0);
     char pad_0[0x4];
@@ -175,7 +175,7 @@ public:
 // 0x6064d0 target: ??$_Allocate@PAVCPedAttractor@@@std@@YAPAPAVCPedAttractor@@IPAPAV1@@Z
 
 // 0x606530
-unsigned char CUnk_606350_2::Func_606530(int a0) { return field_4[a0] & 127; }
+unsigned char CMaskedByteArray::Func_606530(int a0) { return field_4[a0] & 127; }
 
 // 0x606550 target: ??$_Move@AAV?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@@std@@YA$$QAV?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@0@AAV10@@Z
 
