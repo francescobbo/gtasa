@@ -2,7 +2,7 @@
 includes-top 2
 no-cunk 0
 virtual-is-rtti 2
-no-ctor-names 25
+no-ctor-names 2
 no-address-class-names 78
 class-in-header 72
 no-global-view 36

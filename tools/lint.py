@@ -251,8 +251,12 @@ CTOR_NAME = re.compile(r"\b(?:\w*(?:Ctor|Dtor)\w*|(?:Deleting)?(?:Construct|Dest
 
 def check_no_ctor_names(path, lines):
     code = code_lines(lines)
+    # `Construct` (with `Extract`) is the real method name of the C*SaveStructure classes (gta-reversed, same
+    # behaviour: it fills the save record from the game object): not a hand-named constructor.
     return [(i + 1, "hand-named constructor/destructor `%s`" % m) for i, c in enumerate(code)
-            for m in CTOR_NAME.findall(c)]
+            for m in CTOR_NAME.findall(c)
+            if not (m == "Construct" and ("SaveStructure" in path or "SaveStructure" in c
+                                          or re.search(r"(?:\.|->)Construct\(", c)))]
 
 
 # ---------------------------------------------------------------- rule: no-address-class-names
