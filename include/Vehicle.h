@@ -137,7 +137,7 @@ public:
     char CanBeDeleted();                                                                        // 0x70b150  (from TheScripts.cpp)
     bool Func_70b0a0(char* modelInfo);                                                          // 0x70b0a0  (from Vehicle.cpp)
     void Func_70dcb0();                                                                         // 0x70dcb0  (from Vehicle.cpp)
-    void UpdatePreviousDriver();                                                                // 0x70c6d0 (defined in Vehicle.cpp as a view's method)
+    void UpdatePreviousDriver();                                                                // 0x70c6d0
     void Func_710560();                                                                        // 0x710560  (from Vehicle.cpp)
     void Func_710d00(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels, float thrust, float brake, float adhesion, unsigned char wheel, float* unused, int* state, short surface); // 0x710d00  (from Vehicle.cpp)
     void ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels, float thrust, float brake, float adhesion, float sideGrip, char flag, float* rotationSpeed, int* state, int wheelMode, short surface); // 0x711490  (from Vehicle.cpp)
@@ -188,6 +188,7 @@ public:
     void UpdateTrailerLink(char a0, char a1);                                                   // 0x719ed0  name: gta-reversed CVehicle::UpdateTrailerLink(bool applyFullVelocityAtHookUp, bool applyDistToSpeed); the towed vehicle's side
     void UpdateTractorLink(char a0, char a1);                                                   // 0x71a2c0  name: gta-reversed CVehicle::UpdateTractorLink(bool, bool); the towing vehicle's side
     void Func_70e250(float a0);                                                                 // 0x70e250
+    long double Func_70e300();                                                                  // 0x70e300 the firing multiplier of a plane or heli (1 for other types)
     unsigned int Func_70e790(int a0);                                                           // 0x70e790
     void Func_70ecb0(void* a0, void* a1, unsigned int* a2, int a3);                             // 0x70ecb0
     void Func_70f430(int a0, char a1);                                                          // 0x70f430

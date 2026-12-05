@@ -137,7 +137,7 @@ extern float g_8aff1c; // 0x8aff1c
 extern double g_8b1420; // 0x8b1420
 extern double g_8b1508; // 0x8b1508
 extern double g_8b1b28; // 0x8b1b28
-extern unsigned int g_8b1f44; // 0x8b1f44
+extern const char g_8b1f44[]; // 0x8b1f44 (a string in .rdata: passed as const char*)
 extern float g_8b58b4; // 0x8b58b4
 extern double g_8b7578; // 0x8b7578
 extern float g_8b8970; // 0x8b8970

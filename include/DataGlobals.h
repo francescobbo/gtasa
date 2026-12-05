@@ -259,14 +259,11 @@ extern float g_94bbd0; // 0x94bbd0
 extern float g_94bbd4; // 0x94bbd4
 extern float g_94bbd8; // 0x94bbd8
 extern unsigned char* g_94bbf8; // 0x94bbf8
-extern unsigned int g_c09de8; // 0xc09de8
-extern unsigned int g_c09dfc; // 0xc09dfc
+extern float g_c09de8[]; // 0xc09de8 float table of 0x328-byte records: fields at +0x0, +0x4 and +0x14 (0xc09dfc, was g_c09dfc)
 extern unsigned int g_c0f6d0; // 0xc0f6d0
 extern unsigned int g_c0f6d2; // 0xc0f6d2
 extern unsigned int g_c0f6d4; // 0xc0f6d4
-extern unsigned int g_c0fc58; // 0xc0fc58
-extern unsigned int g_c0fc5c; // 0xc0fc5c
-extern unsigned int g_c0fc60; // 0xc0fc60
+extern float gSunDirs[16][3]; // 0xc0fc58 sun direction per time-cycle index (TimeCycle.cpp's table; was g_c0fc58/5c/60)
 extern float g_c0fd50; // 0xc0fd50
 extern unsigned char g_c100bc; // 0xc100bc
 extern unsigned short g_c100c0; // 0xc100c0
@@ -283,7 +280,8 @@ extern unsigned int g_c2e020; // 0xc2e020
 extern float g_cac9f4; // 0xcac9f4
 extern unsigned int g_cb9048; // 0xcb9048
 extern unsigned int g_cb9228; // 0xcb9228
-extern unsigned int g_cb92d8; // 0xcb92d8
+class CEntity;
+extern CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8 (vehicles with their own col model copy)
 extern unsigned int g_cb92e9; // 0xcb92e9
 extern unsigned int g_cb92ec; // 0xcb92ec
 extern float g_d0d030; // 0xd0d030
