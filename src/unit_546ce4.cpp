@@ -7,6 +7,7 @@
 #include "ColModel_41a.h"
 #include "ColSphere.h"
 #include "BaseModelInfo.h"
+#include "CarGenerator.h"
 #include <stdio.h>
 class CUnk_546ce4;
 
@@ -384,11 +385,7 @@ struct CFileCarGenerator_547 {
     float x, y, z, angle;
     int model, c1, c2, flags, alarm, lock, minDelay, maxDelay;
 };
-struct CCarGenerator_547 {
-    void SwitchOn(); // 0x6f4630
-    char b[0x20];
-};
-extern CCarGenerator_547 gCarGenerators[500]; // 0xca8a70
+extern CCarGenerator gCarGenerators[500]; // 0xca8a70
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2,
                     unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
                     unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420

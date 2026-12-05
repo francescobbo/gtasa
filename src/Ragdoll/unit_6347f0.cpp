@@ -6,6 +6,7 @@
 #include <new>
 #include "List_4b0300.h"
 #include "Vector.h"
+#include "TaskManager.h"
 
 // Unit 0x6347f0-0x6355d0 (split from unit_627771.cpp; start: medium objmap boundary).
 // an entry of the 128 x 0x98 array at 0xc9d5c8 (built by the vector ctor iterator, dtor 0x634840)
@@ -312,9 +313,6 @@ void Func_635230(CVector* angles, float* quat) {
     quat[3] = w / n;
 }
 
-struct CListInit_635 {
-    void Func_4b03c0(); // 0x4b03c0 clears {head, tail, count}
-};
 // 0x6353c0
 bool CEntry_6347f0::Func_6353c0(int id, int* src) {
     char* q = (char*)this;
@@ -323,7 +321,7 @@ bool CEntry_6347f0::Func_6353c0(int id, int* src) {
     for (int i = 0; i < 7; i++)
         ((int*)(q + 0x10))[i] = src[i];
     (*(int*)&this->pad_10[28]) = 0;
-    ((CListInit_635*)&field_30)->Func_4b03c0();
+    field_30.Func_4b03c0();
     Func_6350a0();
     field_94 = 1.0f;
     return true;
@@ -364,19 +362,6 @@ void CEntry_6347f0::Func_635420(float unused) {
     Func_635230(&v, (float*)(q + 0x10));
 }
 
-class CTypedBulkCall_4b0300 {
-public:
-    void Call(unsigned int*); // 0x4b0300
-};
-class CTypedBulkCall_4b03c0 {
-public:
-    void Call(); // 0x4b03c0
-};
-class CTypedBulkCall_6adda0 {
-public:
-    void Call(unsigned int*, int); // 0x6adda0
-};
-
 // Field offsets follow the original object layout.
 class CTypedBulkView_6347f0 {
 public:
@@ -389,7 +374,7 @@ public:
 void CTypedBulkView_6347f0::Func_634890(int param_2) {
     unsigned int param_1 = (uintptr_t)this;
     *(unsigned int*)(param_2 + 0x2c) = param_1;
-    ((CTypedBulkCall_4b0300*)((unsigned int*)(param_1 + 0x30)))->Call((unsigned int*)((unsigned int*)param_2));
+    ((CList_4b0300*)(param_1 + 0x30))->AddToFront((CListNode_4b0300*)param_2);
     return;
 }
 
@@ -400,10 +385,10 @@ void CTypedBulkView_6347f0::Func_635040() {
     int iVar2;
 
     puVar1 = (unsigned int*)(param_1 + 0x4c00);
-    ((CTypedBulkCall_4b03c0*)(puVar1))->Call();
+    ((CList_4b0300*)(puVar1))->Func_4b03c0();
     iVar2 = 0x80;
     do {
-        ((CTypedBulkCall_4b0300*)(puVar1))->Call((unsigned int*)((unsigned int*)param_1));
+        ((CList_4b0300*)(puVar1))->AddToFront((CListNode_4b0300*)param_1);
         param_1 = param_1 + 0x98;
         iVar2 = iVar2 + -1;
     } while (iVar2 != 0);
@@ -413,17 +398,13 @@ void CTypedBulkView_6347f0::Func_635040() {
 // 0x6355b0
 void CTypedBulkView_6347f0::Func_6355b0(unsigned int* param_2) {
     int param_1 = (intptr_t)this;
-    ((CTypedBulkCall_6adda0*)(param_1 + 4))->Call((unsigned int*)(param_2), (int)(5));
+    ((CTaskManager*)(param_1 + 4))->SetTaskSecondary((CTask*)param_2, 5);
     return;
 }
 
 // 0x634840
 CEntry_6347f0::~CEntry_6347f0() {}
 
-class CLayoutBulkCall_4b03c0 {
-public:
-    void Call(); // 0x4b03c0
-};
 extern short gLayoutDraft_945e60;           // 0x945e60
 extern unsigned char gLayoutAddress_946360; // 0x946360
 extern unsigned char gLayoutDraft_946360;   // 0x946360
@@ -437,7 +418,7 @@ public:
 // 0x635030
 void CLayoutBulkView_6347f0::Func_635030() {
     int param_1 = (intptr_t)this;
-    ((CLayoutBulkCall_4b03c0*)((void*)(param_1 + 0x4c00)))->Call();
+    ((CList_4b0300*)(param_1 + 0x4c00))->Func_4b03c0();
     return;
 }
 

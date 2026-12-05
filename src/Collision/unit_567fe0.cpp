@@ -1,5 +1,6 @@
 #include "Vector.h"
 #include "PtrList.h"
+#include "QuadTreeNode.h"
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
@@ -446,25 +447,8 @@ void CBulkView_567fe0::Func_568bb0(unsigned int param_2, unsigned int param_3, u
     return;
 }
 
-class CTypedBulkCall_542f00 {
-public:
-    void Call(int); // 0x542f00
-};
-class CTypedBulkCall_568680 {
-public:
-    void Call(int, unsigned int); // 0x568680
-};
-
 // Field offsets follow the original object layout.
 
-class CEhBulkCall_567ec0 {
-public:
-    void Call(); // 0x567ec0
-};
-class CEhBulkCall_567fe0 {
-public:
-    void Call(); // 0x567fe0
-};
 class CEhBulkCall_5687b0 {
 public:
     void Call(int); // 0x5687b0
@@ -491,23 +475,19 @@ void CEhBulkView_567fe0::Func_567fe0() {
         do {
             iVar1 = *piVar3;
             if (iVar1 != 0) {
-                ((CEhBulkCall_567fe0*)(iVar1))->Call();
+                ((CQuadTreeNode*)(iVar1))->~CQuadTreeNode();
                 ((CEhBulkCall_5687b0*)(gEhDraft_c019b0))->Call((int)(iVar1));
             }
             piVar3 = piVar3 + 1;
             iVar2 = iVar2 + -1;
         } while (iVar2 != 0);
-        ((CEhBulkCall_567ec0*)((int*)(param_1 + 0x10)))->Call();
+        ((CPtrList*)(param_1 + 0x10))->Flush();
         return;
     } catch (...) {
         gta_missing_at(0x8898db, "unwritten exception cleanup for 0x567fe0");
     }
 }
 
-class CNextBulkCall_542f00 {
-public:
-    void Call(void*); // 0x542f00
-};
 class CNextBulkCall_568180 {
 public:
     bool Call(float*, int); // 0x568180
@@ -541,7 +521,7 @@ void CNextBulkView_567fe0::Func_568680(int param_2, unsigned int param_3) {
     } else {
         do {
             if (*piVar2 == param_2) {
-                ((CNextBulkCall_542f00*)((void*)(param_1 + 0x10)))->Call((void*)((void*)param_2));
+                ((CPtrList*)(param_1 + 0x10))->DeleteItem((void*)param_2);
                 goto LAB_005686b5;
             }
             piVar2 = (int*)piVar2[1];

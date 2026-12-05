@@ -8,6 +8,8 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "events/EventClasses.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
+#include "FxManager.h"
 #include "Vector.h"
 #include "Vehicle.h"
 
@@ -106,10 +108,6 @@ class CVtBulkCall_4b91f0 {
 public:
     unsigned int* Call(int, int, unsigned int); // 0x4b91f0
 };
-class CVtBulkCall_4b92b0 {
-public:
-    void Call(); // 0x4b92b0
-};
 extern void* gDraftVtable_8b8444[]; // 0x8b8444
 void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
 
@@ -132,7 +130,7 @@ unsigned int* CVtBulkView_63bb20::Func_63bb20(unsigned int param_2, unsigned int
 unsigned int* CVtBulkView_63bb20::Func_63bbd0(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b8444;
-    ((CVtBulkCall_4b92b0*)(param_1))->Call();
+    ((CEventVehicleDamage*)(param_1))->CEventVehicleDamage::~CEventVehicleDamage();
     if ((param_2 & 1) != 0) {
         VtBulkCall_4bd3e0((int)((intptr_t)param_1));
     }
@@ -240,10 +238,6 @@ LAB_0063c148:
     return cStack0000000b;
 }
 
-class CNextBulkCall_5fb9a0 {
-public:
-    bool Call(); // 0x5fb9a0
-};
 extern double gNextDraft_8a22b0;        // 0x8a22b0
 extern float gNextDraft_8a1f30;         // 0x8a1f30
 extern unsigned char gNextDraft_ca495d; // 0xca495d
@@ -270,7 +264,7 @@ long double CNextBulkView_63bb20::Func_63bfa0(void* param_2) {
 
     bVar1 = (&gNextDraft_ca495d)[(int)this->field_25 + (this->field_24 + -4) * 0x88];
     local_8 = (float)bVar1;
-    bVar3 = ((CNextBulkCall_5fb9a0*)(param_2))->Call();
+    bVar3 = ((CPed*)(param_2))->IsPlayer();
     if (!bVar3) {
         iVar2 = *(int*)((intptr_t)param_2 + *(char*)((intptr_t)param_2 + 0x718) * 0x1c + 0x5a0);
         if (iVar2 == 1) {
@@ -288,10 +282,6 @@ long double CNextBulkView_63bb20::Func_63bfa0(void* param_2) {
     return (long double)(float)(fVar4 * (long double)bVar1);
 }
 
-class CBranchBulkCall_568cf0 {
-public:
-    void Call(void*); // 0x568cf0
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // Field offsets follow the original object layout.
@@ -319,7 +309,7 @@ unsigned char CBranchBulkView_63bb20::Func_63be20(int param_2, char param_3) {
     this->field_9 = 1;
     if ((void*)param_2 != pvVar2) {
         if (pvVar2 != (void*)0x0) {
-            ((CBranchBulkCall_568cf0*)(pvVar2))->Call((void*)(piVar1));
+            ((CEntity*)(pvVar2))->CleanUpOldReference((void**)(piVar1));
         }
         *piVar1 = param_2;
         if (param_2 != 0) {
@@ -339,24 +329,6 @@ float Func_CIsqrt();                                                          //
 struct CPedAudio_63bb20 {                                                     // this = ped + 0x138 (the ped's audio entity)
     void Func_4ed9e0(int ev, float a, float b, void* c, int d, int e, int f); // 0x4ed9e0 (event dispatch, ret 0x1c)
 };
-struct CPedGoggles_63bb20 {
-    void Func_4f1c70(int ev); // 0x4f1c70 (this = ped + 0x394)
-};
-struct CPedCall_63bb20 {                                          // this = a ped
-    char Func_5fb9a0();                                           // 0x5fb9a0 (CPed::IsPlayer)
-    void Func_60bd00(int a, int b, float c, int d, int e, int f); // 0x60bd00 (ret 0x18)
-};
-struct CPedIntel_63bb20 {
-    void* Func_61d2d0(); // 0x61d2d0 (this = the ped's intelligence, +0x47c)
-};
-struct CTaskMgr_63bb20 {
-    int* Func_6ad8d0(); // 0x6ad8d0 (this = intelligence + 4: the first non-null task slot)
-};
-struct CFx_63bb20 {                                                   // the particle front end at 0xb125e0
-    void Func_4a50a0(CVector* pos, CVector* dir, int n, float light); // 0x4a50a0
-    void Func_4a5cc0(CVector* pos, CVector* normal, int k);           // 0x4a5cc0
-};
-extern CFx_63bb20 gFx_b125e0;                                                 // 0xb125e0
 extern int gSounds_ca4744[];                                                  // 0xca4744 sounds by (+0x24, +0x25)
 extern unsigned int gDraft_ca4964[];                                          // 0xca4964
 extern unsigned int gDraft_ca4968[];                                          // 0xca4968
@@ -476,15 +448,15 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     unsigned int param_5 = (uintptr_t)arg5;
     short param_6 = (short)arg6;
     int saved = param_2;
-    if (((CPedCall_63bb20*)arg3)->Func_5fb9a0()) {
-        int* piVar3 = ((CTaskMgr_63bb20*)(intptr_t)(*(int*)(param_3 + 0x47c) + 4))->Func_6ad8d0();
-        int r = ((int(__thiscall*)(int*))((*(void***)piVar3)[4]))(piVar3);
+    if (arg3->IsPlayer()) {
+        CTask* piVar3 = ((CTaskManager*)(intptr_t)(*(int*)(param_3 + 0x47c) + 4))->Func_6ad8d0();
+        int r = ((int(__thiscall*)(CTask*))((*(void***)piVar3)[4]))(piVar3);
         if (r == 0xcd) return 0;
     }
-    if (((CPedIntel_63bb20*)(intptr_t)*(int*)(param_3 + 0x47c))->Func_61d2d0() != 0) {
+    if (((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->Func_61d2d0() != 0) {
         unsigned int uVar10 = (*(unsigned char*)&this->field_25);
         unsigned int uVar5 = (*(unsigned char*)&this->field_24);
-        void* fightTask = ((CPedIntel_63bb20*)(intptr_t)*(int*)(param_3 + 0x47c))->Func_61d2d0();
+        void* fightTask = ((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->Func_61d2d0();
         if (Func_63be90((int)(intptr_t)fightTask, param_3, param_2, uVar5, uVar10)) {
             int idx = this->field_24 - 4;
             ((CPedAudio_63bb20*)((char*)arg2 + 0x138))->Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], gDraft_8a8e58, 1.0f, arg3, 0, 0, 0);
@@ -506,7 +478,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     unsigned int slot = *(unsigned int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c);
     char cVar2 = Func_76d6f0(param_3, param_2, slot, uVar6, param_6, uVar8);
     char cStack17 = cVar2 != 0;
-    if (*(int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c) == 9) ((CPedGoggles_63bb20*)((char*)arg2 + 0x394))->Func_4f1c70(0x9b);
+    if (*(int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c) == 9) arg2->m_weaponAudio.Func_4f1c70(0x9b);
 
     if ((unsigned int)((unsigned long long)local_18 >> 32) == 0) {
         cVar2 = this->field_25;
@@ -536,7 +508,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     }
     ((CPedAudio_63bb20*)((char*)arg2 + 0x138))->Func_4ed9e0(uVar8, 0.0f, 1.0f, arg3, 0, 0, uVar6);
 skip_final:
-    if (((CPedCall_63bb20*)arg2)->Func_5fb9a0()) ((CPedCall_63bb20*)arg2)->Func_60bd00(0x59, 0, 1.0f, 0, 0, 0);
+    if (arg2->IsPlayer()) arg2->Say(0x59, 0, 1.0f, 0, 0, 0);
 
     float quietPos[3] = {0.0f, 0.0f, 0.0f};
     local_18 = 0;
@@ -580,7 +552,7 @@ skip_final:
                 local_28.z *= f;
             }
         }
-        gFx_b125e0.Func_4a50a0((CVector*)local_34, &local_28, uVar6, arg3->m_fContactSurfaceBrightness);
+        gFx.AddBlood((CVector*)local_34, &local_28, uVar6, arg3->m_fContactSurfaceBrightness);
     }
     return (CPed*)(cStack17 ? param_3 : 0);
 }
@@ -628,7 +600,7 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         ((CVehicle*)veh)->field_50c = ped;
         Func_568e60(ped, 0, (void**)&((CVehicle*)veh)->field_50c);
     }
-    if (*(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 9) ((CPedGoggles_63bb20*)((char*)ped + 0x394))->Func_4f1c70(0x9b);
+    if (*(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
     ((CPedAudio_63bb20*)((char*)ped + 0x138))->Func_4ed9e0(gSounds_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22], 0.0f, 1.0f, veh, b, 0, 0);
-    gFx_b125e0.Func_4a5cc0(pos, normal, 4);
+    gFx.Func_4a5cc0(pos, normal, 4);
 }

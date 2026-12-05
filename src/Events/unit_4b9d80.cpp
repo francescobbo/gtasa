@@ -15,6 +15,9 @@
 #include "EventHandler.h"
 #include "tasks/TaskComplexClasses.h"
 #include "PathFind.h"
+#include "Camera.h"
+#include "Text.h"
+#include "InteriorMgr.h"
 
 extern void* g_8a2ab4[];                             // 0x8a2ab4
 extern float g_8a1b0c;                               // 0x8a1b0c
@@ -62,7 +65,6 @@ extern int g_bfcd9c;                                 // 0xbfcd9c
 extern unsigned int g_bffbe4;                        // 0xbffbe4
 extern char g_c07783;                                // 0xc07783
 extern char g_c96768[];                              // 0xc96768
-extern char g_c96788[];                              // 0xc96788
 extern float g_ca6da0[];                             // 0xca6da0
 extern float g_ca6da4[];                             // 0xca6da4
 extern void* g_CTaskSimpleUninterruptable_vftable[]; // 0x8b7e6c
@@ -78,27 +80,14 @@ struct CTaskGotoDoor_441 {
 struct CTaskSimpleCtor_441 {
     void Construct(); // 0x639a10 CTaskSimple ctor
 };
-struct CCamera_441 {                              // thiscall on the camera
-    void Func_518230();                           // 0x518230
-    void Func_518640(void* pos, void* look);      // 0x518640
-    void Func_519060(void* pos, int a, int b);    // 0x519060
-    void SetPosnV(void* pos);                     // 0x4259e0 (CPlaceable::SetPosnV)
-    void Fade(float time, short dir);             // 0x5172f0
-    void RestoreWithJumpCut(int a, int b, int c); // 0x518690
-    char Func_5174f0();                           // 0x5174f0
-};
-struct CEntryExit_441 {           // thiscall on an entry/exit
-    char* Func_441080();          // 0x441080
-    void Func_4410c0();           // 0x4410c0
-    void Func_4412c0(float* pos); // 0x4412c0
-    void Func_441110();           // 0x441110
+// CEntryExit::Func_441080 is declared with an int result there, the asm returns a char* (the text key):
+// this one-method view stays until that header is fixed.
+struct CEntryExit_441 {
+    char* Func_441080(); // 0x441080
 };
 extern CPathFind gUnk_9e6a90_441; // 0x9e6a90
-struct CText_441 {
-    char* Get(const char* key); // 0x6cda20
-};
-extern CText_441 gText_441;     // 0x949960
-extern CCamera_441 gCamera_441; // 0xbfc448
+extern CText gText_441;           // 0x949960
+extern CCamera gCamera_441;       // 0xbfc448
 
 extern void Func_4045f0(void* pos);                                                                                                                        // 0x4045f0
 extern void Func_407cd0(int v);                                                                                                                            // 0x407cd0
@@ -142,32 +131,19 @@ extern void Func_57dc80(float* pos, float radius, int a, short* outCount, int ma
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
 extern char Func_583820(void* p1, void* p2, int a, int b, int c, int d, int e, int f, int g);                                                              // 0x583820
 extern void Func_594c80(void* text, int v);                                                                                                                // 0x594c80
-struct CInteriorMgr_441 {
-    void Func_5ae0e0(int ent);                  // 0x5ae0e0
-    int Func_5ae2f0(int ent);                   // 0x5ae2f0
-    bool Func_5aef60();                         // 0x5aef60
-    void Func_5ae330(int ent, unsigned char v); // 0x5ae330
-};
-extern CInteriorMgr_441 gInteriorMgr; // 0xc3c788
-extern void Func_5bc2b0(void* ped);   // 0x5bc2b0
-struct CPedHeld_441 {
-    int GetHeldEntity(); // 0x5fc010 thiscall on the ped
-};
-struct CPedGroupMem_441 {       // one 0x2d4 group record; the membership is at +0, this = the record
-    int* GetMember(int i);      // 0x6120c0 member i (7: the leader)
-    char Func_6120d0(int* ped); // 0x6120d0 ped is the leader
-};
-extern int Func_6139f0(void* ped);                  // 0x6139f0
-extern void Func_62fd70();                          // 0x62fd70
-extern void Func_633fc0();                          // 0x633fc0
-extern void Func_639a10();                          // 0x639a10
-extern void* Func_639c00(unsigned int size);        // 0x639c00
-extern void* Func_6953b0(int ent);                  // 0x6953b0
-extern void* Func_695430(float* p1, float* p2);     // 0x695430
-extern void Func_724300();                          // 0x724300
-extern void Func_746350(int v);                     // 0x746350
-extern void Func_822ab0(int a, float b);            // 0x822ab0
-extern unsigned int Func_852ef2(unsigned int size); // 0x852ef2
+extern CInteriorMgr gInteriorMgr;                                                                                                                          // 0xc3c788
+extern void Func_5bc2b0(void* ped);                                                                                                                        // 0x5bc2b0
+extern int Func_6139f0(void* ped);                                                                                                                         // 0x6139f0
+extern void Func_62fd70();                                                                                                                                 // 0x62fd70
+extern void Func_633fc0();                                                                                                                                 // 0x633fc0
+extern void Func_639a10();                                                                                                                                 // 0x639a10
+extern void* Func_639c00(unsigned int size);                                                                                                               // 0x639c00
+extern void* Func_6953b0(int ent);                                                                                                                         // 0x6953b0
+extern void* Func_695430(float* p1, float* p2);                                                                                                            // 0x695430
+extern void Func_724300();                                                                                                                                 // 0x724300
+extern void Func_746350(int v);                                                                                                                            // 0x746350
+extern void Func_822ab0(int a, float b);                                                                                                                   // 0x822ab0
+extern unsigned int Func_852ef2(unsigned int size);                                                                                                        // 0x852ef2
 
 // 0x440c00
 CEvent* CEventLeaderEntryExit::Clone() {
@@ -177,7 +153,7 @@ CEvent* CEventLeaderEntryExit::Clone() {
 // 0x4413c0
 // a member of CEntryExit in the original (ecx = the entry, never read)
 void __stdcall Func_4413c0(int* ped) {
-    int ent = ((CPedHeld_441*)ped)->GetHeldEntity();
+    int ent = (int)(intptr_t)((CPed*)ped)->GetHeldEntity();
     if (!ent) return;
     if ((*(unsigned char*)(ent + 0x36) & 7) != 4) return;
     if ((*(unsigned int*)(ent + 0x140) & 0x2000) == 0) return;
@@ -289,14 +265,14 @@ void Func_441cc0(char flag) {
 // 0x441d30
 void __stdcall Func_441d30(int* ped) {
     int groupIdx = *(int*)(ped[0x120] + 0x38);
-    CPedGroupMem_441* rec = (CPedGroupMem_441*)(g_c96788 + groupIdx * 0x2d4);
-    if (g_c96768[groupIdx] == 0 || rec->Func_6120d0(ped) == 0) {
+    CPedGroupMembership* rec = &gPedGroups[groupIdx].membership; // 0xc96780 + 8 + idx * 0x2d4
+    if (g_c96768[groupIdx] == 0 || rec->Func_6120d0((CPed*)ped) == 0) {
         return;
     }
     int posIdx = 0;
     float* offsetY = g_ca6da4;
     for (int i = 0; i < 7; ++i) {
-        int* member = rec->GetMember(i);
+        int* member = (int*)rec->GetMember(i);
         float* nextOffsetY = offsetY;
         if (member != 0 && member != ped && posIdx < 8) {
             CVector target;
@@ -529,7 +505,7 @@ bool CEntryExit::TransitionStarted(char* ped) {
         lookAt[2] = center[2] + g_914680 * diff[2];
         float zero[3] = {0.0f, 0.0f, 0.0f};
         gCamera_441.Func_518640(camPos, zero);
-        gCamera_441.Func_519060(lookAt, 2, 1);
+        gCamera_441.Func_519060((CVector*)lookAt, 2, 1);
     } else {
         if (g_8a1f80 < ((CVector_441*)diff)->Func_408600()) {
             g_9e2211 = 1;
@@ -557,7 +533,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
     destPos[0] = *(float*)(g_9e229c + 0x20);
     destPos[1] = *(float*)(g_9e229c + 0x24);
     destPos[2] = *(float*)(g_9e229c + 0x28);
-    int playerVeh = ((CPedHeld_441*)ped)->GetHeldEntity();
+    int playerVeh = (int)(intptr_t)((CPed*)ped)->GetHeldEntity();
     if (playerVeh != 0) {
         *(unsigned char*)(playerVeh + 0x2f) = *(unsigned char*)(g_9e229c + 0x32);
     }
@@ -568,7 +544,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
         if (g_9e2211 != 0) {
             g_c07783 = 0;
             Func_40e5a0(destPos, 0x20);
-            ((CEntryExit_441*)g_9e229c)->Func_4410c0();
+            ((CEntryExit*)g_9e229c)->Func_4410c0();
             gUnk_9e6a90_441.Func_451650(destPos);
         }
         if (g_9e22a4 == 0) {
@@ -659,7 +635,7 @@ finish_transition:
         *(unsigned short*)(g_9e229c + 0x30) &= 0xdfff;
         return true;
     }
-    gCamera_441.SetPosnV(destPos);
+    gCamera_441.SetPosnV((CVector*)destPos);
     gCamera_441.Func_518230();
     Func_5146d0(1, destPos[0], destPos[1], destPos[2]);
     Func_724300();
@@ -667,17 +643,17 @@ finish_transition:
     Func_441810();
     gInteriorMgr.Func_5ae0e0((int)(intptr_t)self);
     Func_62fd70();
-    ((CEntryExit_441*)self)->Func_441110();
+    ((CEntryExit*)self)->Func_441110();
     Func_40fc00(0);
     Func_57a7e0();
     if (g_bffbe4 == 0) {
         float waterLvl = Func_57a4c0(destPos[0], destPos[1], destPos[2]);
         Func_822ab0(g_bfcd9c, waterLvl);
     }
-    ((CEntryExit_441*)g_9e229c)->Func_4410c0();
+    ((CEntryExit*)g_9e229c)->Func_4410c0();
     Func_40fd60(destPos);
     Func_40fc00(0);
-    ((CEntryExit_441*)self)->Func_4412c0(destPos);
+    ((CEntryExit*)self)->Func_4412c0(destPos);
     if (gInteriorMgr.Func_5aef60()) {
         Func_407cd0(0);
         Func_40fd60(destPos);

@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include "Unk_422467.h"
 #include "PedIntelligence.h"
+#include "Clothes.h"
 extern char g_9e0c81;  // 0x9e0c81
 extern char g_9e0c86;  // 0x9e0c86
 extern char g_9e0c87;  // 0x9e0c87
@@ -619,10 +620,6 @@ void Func_43b230() {
     return;
 }
 
-class CGlobalBulkCall_5bbef0 {
-public:
-    void Call(int, int, unsigned int); // 0x5bbef0
-};
 extern unsigned char gBulkAddress_8a2620;         // 0x8a2620
 extern unsigned char gGlobalDraft_9e0c85;         // 0x9e0c85
 unsigned int GlobalBulkCall_560ee0(unsigned int); // 0x560ee0
@@ -648,7 +645,7 @@ void Func_43b7f0() {
         local[7] = 0xfffffffe;
         GlobalBulkCall_40ce10((intptr_t)local);
         uVar1 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
-        ((CGlobalBulkCall_5bbef0*)(*(int*)(*(int*)(uVar1 + 0x480) + 4)))->Call((int)(((uintptr_t)&gBulkAddress_8a2620)), (int)(((uintptr_t)&gBulkAddress_8a2620)), (unsigned int)(0x11));
+        ((CClothes*)(*(int*)(*(int*)(uVar1 + 0x480) + 4)))->Func_5bbef0((const char*)&gBulkAddress_8a2620, (const char*)&gBulkAddress_8a2620, 0x11);
         uVar1 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
         if (*(int*)(uVar1 + 0x530) != 0x32) {
             GlobalBulkCall_5bc1d0((int*)(GlobalBulkCall_560ee0((unsigned int)(0xffffffff))), (char)('\0'));
@@ -717,18 +714,6 @@ void Func_43b3e0() {
     (*(Intel**)(ped + 0x47c))->events.Call((int*)&b, false);
 }
 
-class CBranchBulkCall_5bbef0 {
-public:
-    void Call(void*, void*, int); // 0x5bbef0
-};
-class CBranchBulkCall_602450 {
-public:
-    int Call(int, int, int); // 0x602450
-};
-class CBranchBulkCall_602660 {
-public:
-    void Call(int); // 0x602660
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gBranchDraft_9e0c81; // 0x9e0c81
 extern unsigned char gBranchDraft_9e0c84; // 0x9e0c84
@@ -781,8 +766,8 @@ void Func_43c3d0() {
         }
         BranchBulkCall_408b00(0x153, 2);
         Func_40fc00(zero.v);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(8, zero.v, 1);
-        ((CBranchBulkCall_602660*)BranchBulkCall_560ee0(-1))->Call(8);
+        ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(8, zero.v, 1);
+        ((CPed*)BranchBulkCall_560ee0(-1))->SetCurrentWeapon(8);
         return;
     }
     if (gBranchDraft_9e0c78.b != (unsigned char)zero.v) {
@@ -811,11 +796,11 @@ void Func_43c4e0() {
         local_24[7] = 0xa1;
         BranchBulkCall_40ce10((int)((intptr_t)&local_24));
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Call((void*)("timberfawn"), (void*)("bask1"), (int)(3));
+        ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("timberfawn", "bask1", 3);
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Call((void*)("captruck"), (void*)("captruck"), (int)(0x10));
+        ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("captruck", "captruck", 0x10);
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Call((void*)("countrytr"), (void*)("countrytr"), (int)(0x11));
+        ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("countrytr", "countrytr", 0x11);
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
         if (*(int*)((intptr_t)pvVar1 + 0x530) != 0x32) {
             BranchBulkCall_5bc1d0((intptr_t)BranchBulkCall_560ee0((int)(-1)), (char)0);
@@ -906,28 +891,28 @@ void Func_43a9b0() {
     BranchBulkCall_408b00(0x16d, 2);
     Func_40fc00(0);
 
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(1, 1, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(5, 1, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x12, 10, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x16, 100, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x19, 0x32, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x1c, 0x96, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x1e, 0x78, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x21, 0x19, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x23, 200, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x29, 200, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(1, 1, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(5, 1, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x12, 10, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x16, 100, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x19, 0x32, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x1c, 0x96, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x1e, 0x78, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x21, 0x19, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x23, 200, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x29, 200, 1);
 
     if (BranchBulkCall_560ee0(1)) {
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(1, 1, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(5, 1, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x12, 10, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x16, 100, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x19, 0x32, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x1c, 0x96, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x1e, 0x78, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x21, 0x19, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x23, 200, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x29, 200, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(1, 1, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(5, 1, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x12, 10, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x16, 100, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x19, 0x32, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x1c, 0x96, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x1e, 0x78, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x21, 0x19, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x23, 200, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x29, 200, 1);
     }
 
     Func_40a060(0x14b);
@@ -954,26 +939,26 @@ void Func_43ac90() {
     BranchBulkCall_408b00(0x16e, 2);
     Func_40fc00(0);
 
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(4, 0, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x10, 10, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x18, 0x28, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x1a, 0x28, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x20, 0x96, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x1f, 0x96, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x22, 0x15, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x25, 500, 1);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x2a, 200, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(4, 0, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x10, 10, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x18, 0x28, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x1a, 0x28, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x20, 0x96, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x1f, 0x96, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x22, 0x15, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x25, 500, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x2a, 200, 1);
 
     if (BranchBulkCall_560ee0(1)) {
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(4, 0, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x10, 10, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x18, 0x28, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x1a, 0x28, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x20, 0x96, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x1f, 0x96, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x22, 0x15, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x25, 500, 1);
-        ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(1))->Call(0x2a, 200, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(4, 0, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x10, 10, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x18, 0x28, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x1a, 0x28, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x20, 0x96, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x1f, 0x96, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x22, 0x15, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x25, 500, 1);
+        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x2a, 200, 1);
     }
 
     Func_40a060(0x14f);
@@ -1026,13 +1011,13 @@ void Func_43b630() {
         BranchBulkCall_40ce10((intptr_t)models);
 
         void* ped = BranchBulkCall_560ee0(-1);
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Call(&g_8a2618, 0, 0);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)&g_8a2618, (const char*)0, 0);
         ped = BranchBulkCall_560ee0(-1);
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Call((void*)"shortskhaki", (void*)"shorts", 2);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"shortskhaki", (const char*)"shorts", 2);
         ped = BranchBulkCall_560ee0(-1);
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Call((void*)"flipflop", (void*)"flipflop", 3);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"flipflop", (const char*)"flipflop", 3);
         ped = BranchBulkCall_560ee0(-1);
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Call((void*)"glasses04dark", (void*)"glasses04", 0xf);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"glasses04dark", (const char*)"glasses04", 0xf);
 
         ped = BranchBulkCall_560ee0(-1);
         if (*(int*)((char*)ped + 0x530) != 0x32) {
@@ -1048,8 +1033,8 @@ void Func_43b630() {
 void Func_43b9a0() {
     BranchBulkCall_408b00(0x173, 2);
     Func_40fc00(0);
-    ((CBranchBulkCall_602450*)BranchBulkCall_560ee0(-1))->Call(0x2e, 0, 1);
-    ((CBranchBulkCall_602660*)BranchBulkCall_560ee0(-1))->Call(0x2e);
+    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x2e, 0, 1);
+    ((CPed*)BranchBulkCall_560ee0(-1))->SetCurrentWeapon(0x2e);
 }
 
 // 0x43b9f0
@@ -1080,15 +1065,15 @@ void Func_43bb10() {
         BranchBulkCall_40ce10((intptr_t)models);
 
         void* ped = BranchBulkCall_560ee0(-1);
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Call(&g_8a2618, &g_8a2618, 0);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)&g_8a2618, (const char*)&g_8a2618, 0);
         ped = BranchBulkCall_560ee0(-1);
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Call((void*)"legsheart", &g_8a2670, 2);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"legsheart", (const char*)&g_8a2670, 2);
         ped = BranchBulkCall_560ee0(-1);
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Call((void*)"timberhike", (void*)"bask1", 3);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"timberhike", (const char*)"bask1", 3);
         ped = BranchBulkCall_560ee0(-1);
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Call((void*)"groucho", (void*)"grouchos", 0xf);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"groucho", (const char*)"grouchos", 0xf);
         ped = BranchBulkCall_560ee0(-1);
-        ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Call((void*)"hairpink", &g_8a2634, 1);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"hairpink", (const char*)&g_8a2634, 1);
 
         ped = BranchBulkCall_560ee0(-1);
         if (*(int*)((char*)ped + 0x530) != 0x32) {

@@ -1,4 +1,11 @@
 #include "Vector.h"
+#include "Wanted.h"
+#include "Object.h"
+#include "Clothes.h"
+#include "AEAudioEntity.h"
+#include "PlayerData.h"
+#include "PathFind.h"
+#include "FireMgr.h"
 #include "Text.h"
 #include "EventGroup.h"
 #include "Camera.h"
@@ -17,6 +24,7 @@
 #include "RunningScript.h"
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
 
@@ -153,13 +161,7 @@ void CPlayerInfo_562::Func_561310() {
 // 0x561580
 void CPlayerInfo::Func_561580(char* v) {}
 
-struct CPedIntelligence_561 {
-    void Func_61d810(int a, int b); // 0x61d810
-};
-struct CRadius_bff250 {
-    void Func_549280(float x, float y, float z, float r); // 0x549280
-};
-extern CRadius_bff250 gFireManager;                        // 0xbff250
+extern CFireMgr gFireManager;                              // 0xbff250
 void Func_57fea0();                                        // 0x57fea0
 void Func_552b40();                                        // 0x552b40
 void Func_57fb50(bool on);                                 // 0x57fb50
@@ -197,7 +199,7 @@ void CPlayerInfo_562::Func_561590(char on, float radius) {
         ((CPlayerPed*)d[0])->Func_626cd0();
         if (*(float*)&d[7] < 0.0f)
             *(float*)&d[7] = 0.0f;
-        ((CPedIntelligence_561*)((CPed*)d[0])->m_intelligence)->Func_61d810(1, 0);
+        ((CPedIntelligence*)((CPed*)d[0])->m_intelligence)->Func_61d810(1, 0);
         CVector* v = PlayerPos_561((CPed*)d[0]);
         gFireManager.Func_549280(v->x, v->y, v->z, radius);
         v = PlayerPos_561((CPed*)d[0]);
@@ -559,13 +561,6 @@ void CPlayerInfo_562::LoadPlayerSkin() {
     t = GetPlayerSkinTexture((char*)this + 0x164);
 }
 
-struct CWantedInit_564 {
-    void Func_57b490(); // 0x57b490
-};
-struct CClothesDesc_564 {
-    void Construct(); // 0x5bbeb0
-    void Init();      // 0x5bb5f0
-};
 extern char gPoliceScannerVtbl_8a9000[]; // 0x8a9000: CAEPoliceScannerAudioEntity (RTTI)
 struct CPlayerData_564 {
     char* wanted;
@@ -586,30 +581,15 @@ bool Func_469de0();                                    // 0x469de0
 unsigned char Func_760870();                           // 0x760870
 bool Func_760880();                                    // 0x760880
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-struct CPedIntelligence_562 {
-    void* GetTaskSwim();    // 0x61d410
-    void* GetTaskJetPack(); // 0x61d4b0
-};
-struct CNodeRef_562 {
-    CNodeRef_562() {}
-    unsigned short area, node;
-};
-struct CPathFind_562 {
-    float Func_452b10(float x, float y);                                                                                   // 0x452b10
-    CNodeRef_562 Func_453020(CVector pos, unsigned char type, float maxDist, bool a3, bool a4, bool a5, bool a6, bool a7); // 0x453020
-};
-extern CPathFind_562 gPaths;                        // 0x9e6a90
-void Func_572f40(unsigned short stat, float value); // 0x572f40
-char* Func_560e30(int player);                      // 0x560e30
-void UpdateDrivingStat_562(CVehicle* vehicle);      // 0x5737b0
-void UpdateFlyingStat_562(CVehicle* vehicle);       // 0x573960
-void UpdateBikeStat_562(CVehicle* vehicle);         // 0x573b00
-bool Func_41cb00(int model);                        // 0x41cb00 (always false)
-struct CJetPack_562 {
-    void Func_6a6f00(CPed* ped); // 0x6a6f00 CTaskSimpleJetPack: drops the jet pack
-};
-extern int g_c10260;      // 0xc10260 the second player's ped
-extern char g_9e2366_562; // 0x9e2366
+extern CPathFind gPaths;                               // 0x9e6a90
+void Func_572f40(unsigned short stat, float value);    // 0x572f40
+char* Func_560e30(int player);                         // 0x560e30
+void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
+void UpdateFlyingStat_562(CVehicle* vehicle);          // 0x573960
+void UpdateBikeStat_562(CVehicle* vehicle);            // 0x573b00
+bool Func_41cb00(int model);                           // 0x41cb00 (always false)
+extern int g_c10260;                                   // 0xc10260 the second player's ped
+extern char g_9e2366_562;                              // 0x9e2366
 static inline CTaskManager* TaskMgr_562(CPed* ped) { return (CTaskManager*)((char*)ped->m_intelligence + 4); }
 static inline CPedIntelligence* Intel_562(CPed* ped) { return (CPedIntelligence*)ped->m_intelligence; }
 typedef bool(__thiscall* VehPedTest_562)(CVehicle* veh, CPed* ped);
@@ -705,7 +685,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
     if (!veh || !veh->Func_70f710())
         return;
     if (Intel_562((CPed*)d[0])->GetTaskJetPack())
-        ((CJetPack_562*)Intel_562((CPed*)d[0])->GetTaskJetPack())->Func_6a6f00((CPed*)d[0]);
+        ((CTaskSimpleJetPack*)Intel_562((CPed*)d[0])->GetTaskJetPack())->DropJetPack((CPed*)d[0]);
 
     CTask* t;
     if (veh->m_nVehicleType == 5) {
@@ -926,7 +906,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
         if (*(unsigned*)(e + 0x46c) & 0x100)
             e = *(char**)(e + 0x58c);
         CVector* p = *(CMatrix**)(e + 0x14) ? &(*(CMatrix**)(e + 0x14))->pos : (CVector*)(e + 4);
-        *(float*)&d[0x4d] = gPaths.Func_452b10(p->x, p->y);
+        *(float*)&d[0x4d] = gPaths.CalcRoadDensity(p->x, p->y);
     }
     {
         float f = (float)((*(float*)&d[0x4d] - 1.0f) * 0.6000000238418579 + 1.0f);
@@ -1002,11 +982,11 @@ void CPlayerInfo_562::Func_5626e0(int player) {
             }
         }
     } else if (0.0f < *(float*)(cur + 0xd4)) {
-        CPedIntelligence_562* in = (CPedIntelligence_562*)((CPed*)d[0])->m_intelligence;
+        CPedIntelligence* in = (CPedIntelligence*)((CPed*)d[0])->m_intelligence;
         if (in->GetTaskSwim()) {
             if (((CPad*)GetPad(0))->Func_550650() || ((CPad*)GetPad(0))->GetAccelerate())
                 IncrementStat(0x1a, *(float*)(*(char**)gPlayers[(unsigned char)gPlayerIndex] + 0xd4));
-        } else if (((CPedIntelligence_562*)((CPed*)d[0])->m_intelligence)->GetTaskJetPack())
+        } else if (((CPedIntelligence*)((CPed*)d[0])->m_intelligence)->GetTaskJetPack())
             IncrementStat(0xad, (float)(gTimeStep * 16.0));
         else
             IncrementStat(3, *(float*)(*(char**)gPlayers[(unsigned char)gPlayerIndex] + 0xd4));
@@ -1027,7 +1007,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
                 g_9400d9 = 1;
             gLastPos_c0188c = *(CVector*)FindPlayerCoors_560ce0(&p.x, -1);
             CVector pos = *(CVector*)FindPlayerCoors_560ce0(&q.x, -1);
-            CNodeRef_562 n = gPaths.Func_453020(pos, 0, 60.0f, 1, 0, 0, 0, 0);
+            CNodeAddress_456 n = gPaths.FindNodeClosestToCoors(pos, 0, 60.0f, 1, 0, 0, 0, 0);
             g_9400d8 = n.area != 0xffff;
         }
         pd = ((CPed*)d[0])->m_playerData ? *(char**)((CPed*)d[0])->m_playerData : 0;
@@ -1060,14 +1040,14 @@ void CPlayerData_564::Construct() {
         }
         wanted = w;
     }
-    ((CWantedInit_564*)wanted)->Func_57b490();
+    ((CWanted*)wanted)->Func_57b490();
     if (!clothes) {
         char* c = (char*)::operator new(0x78);
         if (c)
-            ((CClothesDesc_564*)c)->Construct();
+            ::new (c) CClothes();
         clothes = c;
     }
-    ((CClothesDesc_564*)clothes)->Init();
+    ((CClothes*)clothes)->Init();
 }
 
 // the player info ctor: its ped data (+4) reset, then a few own fields
@@ -1271,11 +1251,6 @@ void CBulkView_560fe0::Func_561860(int param_2) {
     return;
 }
 
-class CTypedBulkCall_562070 {
-public:
-    void Call(); // 0x562070
-};
-
 // Field offsets follow the original object layout.
 class CTypedBulkView_560fe0 {
 public:
@@ -1289,7 +1264,7 @@ unsigned int* CTypedBulkView_560fe0::Func_562610() {
     param_1[1] = 0;
     param_1[0x12] = 0;
     param_1[0x13] = 0;
-    ((CTypedBulkCall_562070*)((intptr_t)param_1))->Call();
+    ((CPlayerData*)(intptr_t)param_1)->Func_562070();
     param_1[0x18] = 0;
     param_1[0x25] = 0;
     param_1[0x26] = 0;
@@ -1352,10 +1327,6 @@ void CNextBulkView_560fe0::Func_5612d0() {
     return;
 }
 
-class CBranchBulkCall_4f2090 {
-public:
-    void Call(); // 0x4f2090
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 extern unsigned int Func_852ef2(unsigned int size); // 0x852ef2
@@ -1393,7 +1364,7 @@ public:
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned int CBranchBulkView_560fe0::Func_562650(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CBranchBulkCall_4f2090*)((unsigned int*)(param_1 + 0x21c)))->Call();
+    ((CAEPoliceScannerAudioEntity*)(param_1 + 0x21c))->Dtor_4f2090();
     if ((param_2 & 1) != 0) {
         (gta_missing_at(0x562668, "unwritten call in bulk reconstruction"));
     }
@@ -1408,7 +1379,7 @@ void CBranchBulkView_560fe0::Func_5626a0() {
 
     iVar1 = *param_1;
     if (iVar1 != 0) {
-        ((CBranchBulkCall_4f2090*)((unsigned int*)(iVar1 + 0x21c)))->Call();
+        ((CAEPoliceScannerAudioEntity*)(iVar1 + 0x21c))->Dtor_4f2090();
         (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
     }
     *param_1 = 0;
@@ -1427,7 +1398,7 @@ void CBranchBulkView_560fe0::Func_5647f0() {
 
     iVar1 = *param_1;
     if (iVar1 != 0) {
-        ((CBranchBulkCall_4f2090*)((unsigned int*)(iVar1 + 0x21c)))->Call();
+        ((CAEPoliceScannerAudioEntity*)(iVar1 + 0x21c))->Dtor_4f2090();
         (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
         *param_1 = 0;
     }
@@ -1852,9 +1823,6 @@ CObject* Func_565250(int handle) {
 struct CObjDel_565280 {
     virtual void* DeletingDtor(unsigned flags);
 }; // vtable slot 0 (deleting dtor)
-struct CObjCtor_565280 {
-    void* Construct(int model, bool b); // 0x5b8f40 (ctor on this, returns it)
-};
 bool Func_76cd00(char* obj);      // 0x76cd00
 void* Func_5b90b0(unsigned size); // 0x5b90b0 CObject::operator new (pool slot)
 void WorldRemove(char* e);        // 0x57c480
@@ -1876,7 +1844,7 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     if (Func_76cd00(obj))
         return;
     void* mem = Func_5b90b0(0x17c);
-    void* dst = mem ? ((CObjCtor_565280*)mem)->Construct(*(short*)(obj + 0x22), false) : 0;
+    void* dst = mem ? ::new (mem) CObject(*(short*)(obj + 0x22), false) : 0;
     WorldRemove(obj);
     memcpy(dst, obj, 0x19c);
     WorldAdd((char*)dst);

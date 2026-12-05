@@ -12,6 +12,9 @@ public:
     void Set(float r, const CVector& c);                                                                         // 0x41aa60  (from unit_4ce300.cpp)
     void Set_41aa80(float r, const CVector& c, unsigned char surface, unsigned char piece, unsigned char light); // 0x41aa80
     bool IntersectSphere(const CColSphere* o); // 0x41ad60
+    bool IntersectRay(const CVector* from, const CVector* dir, CVector* in, CVector* out); // 0x41aba0
+    bool IsPointWithin(const CVector* p);                                                  // 0x41acf0
+    bool IntersectLine(const CVector* a, const CVector* b, CVector* in, CVector* out);     // 0x41add0
 };
 
 typedef char CColSphere_size_check[sizeof(CColSphere) == 0x14 || sizeof(void*) != 4 ? 1 : -1];

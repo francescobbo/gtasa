@@ -41,10 +41,6 @@ bool CTaskSimpleBeKickedOnGround::ProcessPed(void* p0) {
     return false;
 }
 
-class CMoreBulkCall_4d8c70 {
-public:
-    void Call(float); // 0x4d8c70
-};
 class CMoreBulkCall_4d8e10 {
 public:
     void Call(unsigned int, unsigned int); // 0x4d8e10
@@ -81,7 +77,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
     puVar3 = MoreBulkCall_4e09a0((int)(*(int*)(param_2 + 0x18)), (unsigned short)(0x800));
     piVar4 = MoreBulkCall_4de870((int)(*(int*)(param_2 + 0x18)), (int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int*)0x0) & 3) + 0x24), (float)(gMoreDraft_8a251c));
     this->field_c = (void*)piVar4;
-    ((CMoreBulkCall_4d8c70*)((intptr_t)piVar4))->Call((float)(0.0));
+    ((CAnimBlendAssociation*)((intptr_t)piVar4))->SetCurrentTime((float)(0.0));
     puVar1 = (unsigned short*)(((intptr_t)this->field_c) + 0x2e);
     *puVar1 = *puVar1 | 1;
     puVar1 = (unsigned short*)(((intptr_t)this->field_c) + 0x2e);
@@ -100,10 +96,6 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
     return;
 }
 
-class CLayoutBulkCall_4d8e10 {
-public:
-    void Call(int, int); // 0x4d8e10
-};
 extern float gLayoutDraft_8a2590; // 0x8a2590
 
 // 0x63f8d0
@@ -120,7 +112,7 @@ bool CTaskSimpleBeKickedOnGround::MakeAbortable(void* param_2, int param_3, void
         return 0;
     }
     if ((this->field_c) != (void*)0x0) {
-        ((CLayoutBulkCall_4d8e10*)((this->field_c)))->Call((int)(0x4db9e0), (int)(0));
+        ((CAnimBlendAssociation*)(this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
         this->field_c = 0;
     }
     return 1;

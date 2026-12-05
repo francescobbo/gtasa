@@ -3,6 +3,8 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
+#include "AnimBlendAssoc.h"
 extern float gGangFollowerOffsets[][2]; // 0xca6da0 follower offsets on foot
 extern float gGangOffsets_ca6de0[][2];  // 0xca6de0 follower offsets, leader in a vehicle
 extern float g_8ba984;                  // 0x8ba984
@@ -78,52 +80,38 @@ float Func_687620(int a0) {
     }
 }
 
-// the walk anim associations (slot 0 = deleting dtor, called by the original with 1)
+// kept for `delete`: the original calls slot 0 (deleting dtor); CAnimBlendAssociation declares no virtual dtor
 struct CWalkAssoc_687670 {
     virtual ~CWalkAssoc_687670();
-    void SetCurrentTime(float t); // 0x4d8c70
-    char pad_4[0x14];
-    float field_18; // +0x18 blend amount
-    float field_1c; // +0x1c blend delta
-    char pad_20[4];
-    float field_24; // +0x24 speed
-    char pad_28[6];
-    unsigned short field_2e; // +0x2e flags
 };
-struct CFacialView_687670 {
-    void Func_6c06f0(float a, float b); // 0x6c06f0
-};
-struct CIntelView_687670 {
-    CFacialView_687670* Func_61d440(char a); // 0x61d440
-};
-CWalkAssoc_687670* GetAnimById_687670(void* clump, int id);                         // 0x4e07c0
-CWalkAssoc_687670* BlendInAnim_687670(void* clump, int group, int id, float delta); // 0x4de870
-CWalkAssoc_687670* AddAnim_687670(void* clump, int group, int id);                  // 0x4ddc10
-extern float g_8a24b8;                                                              // 0x8a24b8 4.0f
-extern float g_8a2590;                                                              // 0x8a2590
-extern float g_8a1f38;                                                              // 0x8a1f38 2.0
-extern float g_8a1d44;                                                              // 0x8a1d44 3.0f
-extern double g_8a1dd0;                                                             // 0x8a1dd0 0.5
-extern double g_8a1f70;                                                             // 0x8a1f70 2.0
-extern double g_8a1dc0;                                                             // 0x8a1dc0 1.0
-extern double g_8a2220;                                                             // 0x8a2220 3.0
+CAnimBlendAssociation* GetAnimById_687670(void* clump, int id);                         // 0x4e07c0
+CAnimBlendAssociation* BlendInAnim_687670(void* clump, int group, int id, float delta); // 0x4de870
+CAnimBlendAssociation* AddAnim_687670(void* clump, int group, int id);                  // 0x4ddc10
+extern float g_8a24b8;                                                                  // 0x8a24b8 4.0f
+extern float g_8a2590;                                                                  // 0x8a2590
+extern float g_8a1f38;                                                                  // 0x8a1f38 2.0
+extern float g_8a1d44;                                                                  // 0x8a1d44 3.0f
+extern double g_8a1dd0;                                                                 // 0x8a1dd0 0.5
+extern double g_8a1f70;                                                                 // 0x8a1f70 2.0
+extern double g_8a1dc0;                                                                 // 0x8a1dc0 1.0
+extern double g_8a2220;                                                                 // 0x8a2220 3.0
 
 // not original source: forces the argument through a float temp as the original does (see AngleArg_679)
 inline float Arg_687670(float a) { return a; }
 
 // 0x687670
 void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
-    CWalkAssoc_687670* a3 = GetAnimById_687670(ped->m_rwObject, 3);
-    CWalkAssoc_687670* a0 = GetAnimById_687670(ped->m_rwObject, 0);
-    CWalkAssoc_687670* a1 = GetAnimById_687670(ped->m_rwObject, 1);
-    CWalkAssoc_687670* a2 = GetAnimById_687670(ped->m_rwObject, 2);
-    CWalkAssoc_687670* a10 = GetAnimById_687670(ped->m_rwObject, 10);
-    if ((ped->field_46c & 0x4000000) && ((CIntelView_687670*)ped->m_intelligence)->Func_61d440(0)) {
+    CAnimBlendAssociation* a3 = GetAnimById_687670(ped->m_rwObject, 3);
+    CAnimBlendAssociation* a0 = GetAnimById_687670(ped->m_rwObject, 0);
+    CAnimBlendAssociation* a1 = GetAnimById_687670(ped->m_rwObject, 1);
+    CAnimBlendAssociation* a2 = GetAnimById_687670(ped->m_rwObject, 2);
+    CAnimBlendAssociation* a10 = GetAnimById_687670(ped->m_rwObject, 10);
+    if ((ped->field_46c & 0x4000000) && ped->GetIntelligence()->Func_61d440(0)) {
         float v = (float)(field_20 * g_8a1dd0);
         if (v > 1.0f)
             v = 1.0f;
         v = -v;
-        ((CIntelView_687670*)ped->m_intelligence)->Func_61d440(0)->Func_6c06f0(Arg_687670(0.0f), Arg_687670(v));
+        ((CTaskSimpleDuck*)ped->GetIntelligence()->Func_61d440(0))->Func_6c06f0(Arg_687670(0.0f), Arg_687670(v));
         return;
     }
     if (ped->field_470 & 1) {
@@ -135,9 +123,9 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
     if (field_20 == 0.0f) {
         if (!a3)
             BlendInAnim_687670(ped->m_rwObject, ped->m_animGroup, 3, g_8a24b8);
-        if (a0) delete a0;
-        if (a1) delete a1;
-        if (a2) delete a2;
+        if (a0) delete (CWalkAssoc_687670*)a0;
+        if (a1) delete (CWalkAssoc_687670*)a1;
+        if (a2) delete (CWalkAssoc_687670*)a2;
         ped->field_534 = 1;
         field_8 = 1;
         return;
@@ -148,20 +136,20 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         delete a3;
     }
     if (a10) {
-        a10->field_1c = g_8a2590;
+        a10->blendDelta = g_8a2590;
         delete a10;
     }
     if (field_20 <= 1.0f) {
         if (!a0) {
             a0 = AddAnim_687670(ped->m_rwObject, ped->m_animGroup, 0);
-            a0->field_18 = 0.0f;
-            a0->field_24 = 1.0f;
+            a0->blendAmount = 0.0f;
+            a0->speed = 1.0f;
         }
-        a0->field_2e |= 1;
-        a0->field_18 = 1.0f;
-        a0->field_1c = 0.0f;
-        if (a1) delete a1;
-        if (a2) delete a2;
+        a0->flags |= 1;
+        a0->blendAmount = 1.0f;
+        a0->blendDelta = 0.0f;
+        if (a1) delete (CWalkAssoc_687670*)a1;
+        if (a2) delete (CWalkAssoc_687670*)a2;
         ped->SetMoveState(4);
         ped->field_538 = 4;
         field_8 = 4;
@@ -170,21 +158,21 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
     if (!(g_8a1f38 < field_20)) {
         if (!a0) {
             a0 = AddAnim_687670(ped->m_rwObject, ped->m_animGroup, 0);
-            a0->field_18 = 0.0f;
-            a0->field_24 = 1.0f;
+            a0->blendAmount = 0.0f;
+            a0->speed = 1.0f;
         }
-        a0->field_2e |= 1;
-        a0->field_18 = (float)(g_8a1f70 - field_20);
-        a0->field_1c = 0.0f;
+        a0->flags |= 1;
+        a0->blendAmount = (float)(g_8a1f70 - field_20);
+        a0->blendDelta = 0.0f;
         if (!a1) {
             a1 = AddAnim_687670(ped->m_rwObject, ped->m_animGroup, 1);
-            a1->field_18 = 0.0f;
-            a1->field_24 = 1.0f;
+            a1->blendAmount = 0.0f;
+            a1->speed = 1.0f;
         }
-        a1->field_2e |= 1;
-        a1->field_18 = (float)(field_20 - g_8a1dc0);
-        a1->field_1c = 0.0f;
-        if (a2) delete a2;
+        a1->flags |= 1;
+        a1->blendAmount = (float)(field_20 - g_8a1dc0);
+        a1->blendDelta = 0.0f;
+        if (a2) delete (CWalkAssoc_687670*)a2;
         ped->SetMoveState(6);
         ped->field_538 = 6;
         field_8 = 6;
@@ -192,23 +180,23 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
     }
     if (!(field_20 <= g_8a1d44))
         return;
-    if (a0) delete a0;
+    if (a0) delete (CWalkAssoc_687670*)a0;
     if (!a1) {
         a1 = AddAnim_687670(ped->m_rwObject, ped->m_animGroup, 1);
-        a1->field_18 = 0.0f;
-        a1->field_24 = 1.0f;
+        a1->blendAmount = 0.0f;
+        a1->speed = 1.0f;
     }
-    a1->field_2e |= 1;
-    a1->field_18 = (float)(g_8a2220 - field_20);
-    a1->field_1c = 0.0f;
+    a1->flags |= 1;
+    a1->blendAmount = (float)(g_8a2220 - field_20);
+    a1->blendDelta = 0.0f;
     if (!a2) {
         a2 = AddAnim_687670(ped->m_rwObject, ped->m_animGroup, 2);
-        a2->field_18 = 0.0f;
-        a2->field_24 = 1.0f;
+        a2->blendAmount = 0.0f;
+        a2->speed = 1.0f;
     }
-    a2->field_2e |= 1;
-    a2->field_18 = (float)(field_20 - g_8a1f70);
-    a2->field_1c = 0.0f;
+    a2->flags |= 1;
+    a2->blendAmount = (float)(field_20 - g_8a1f70);
+    a2->blendDelta = 0.0f;
     ped->SetMoveState(7);
     ped->field_538 = 7;
     field_8 = 7;

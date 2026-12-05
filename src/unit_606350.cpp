@@ -37,7 +37,7 @@ struct VecAttractorCalls_606 {
     void PushBack(CPedAttractor** v); // 0x6091c0 std::vector<CPedAttractor*>::push_back
 };
 struct VecPairCalls_606 {
-    void PushBack(CPedTaskPair* v);                                // 0x60a770 std::vector<CPedTaskPair>::push_back
+    void PushBack(CPedTaskPair* v);                                                             // 0x60a770 std::vector<CPedTaskPair>::push_back
     std::vector<CPedTaskPair>::iterator Erase(std::vector<CPedTaskPair>::const_iterator where); // 0x6095d0 std::vector<CPedTaskPair>::erase
 };
 struct VecVectorCalls_606 {
@@ -1014,14 +1014,6 @@ CPedAttractor::~CPedAttractor() {
 
 // 0x6098d0 target: ??_GCPedAttractor@@UAEPAXI@Z
 
-// a CMatrix whose ctor clears the attached rw matrix and that destroys it
-struct CMatrixTmp_609 : CMatrix {
-    CMatrixTmp_609() {
-        m_attached = 0;
-        m_ownsAttached = 0;
-    }
-    ~CMatrixTmp_609(); // 0x5b1130
-};
 CVector* Func_5b3260_607(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 // 0x609920
 CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f40, float f44, float f48, float f4c, float f50, float f54, float f58) {
@@ -1047,7 +1039,9 @@ CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f4
     field_58 = f58;
     if (field_8)
         field_8->RegisterReference((void**)&field_8);
-    CMatrixTmp_609 m;
+    CMatrix m;
+    m.m_attached = 0;
+    m.m_ownsAttached = 0;
     CEntity* ent = field_8;
     if (ent) {
         if (!ent->m_matrix) {
@@ -1279,7 +1273,8 @@ void CPedAttractor::Func_60a8b0(CPed* ped, CTask* task) {
     g_c9671c.push_back(e.task);
 }
 
-// the task that sends a ped to queue place `slot` (0x694ef0 CTaskComplexGoToAttractor, 0x2c)
+// the task that sends a ped to queue place `slot` (0x694ef0 CTaskComplexGoToAttractor, 0x2c): kept as a view for the
+// sites in 0x60aee0 and 0x60b4f0 below, where the real class's constructor lowers their match
 struct CTaskGoToAttractorV_60a {
     CTask* Ctor(CPedAttractor* a, CVector* pos, float heading, float f, int slot, int a6); // 0x694ef0
 };
@@ -1301,8 +1296,7 @@ bool CPedAttractor::Func_60abb0(CPed* ped) {
     float heading;
     ComputeAttractHeading(slot, (intptr_t)&heading);
     float f = field_44;
-    void* m = CTask::operator new(0x2c);
-    CTask* t = m ? ((CTaskGoToAttractorV_60a*)m)->Ctor(this, &pos, heading, f, slot, field_80) : 0;
+    CTask* t = new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, field_80);
     Func_60a8b0(ped, t);
     return true;
 }

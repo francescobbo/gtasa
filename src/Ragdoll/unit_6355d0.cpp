@@ -55,7 +55,6 @@ struct CClass_ca21e0 {
 struct CIKTask_636 {
     char* Func_655df0(int i);                                                                                     // 0x655df0
     void Func_655d70(void* t, int i);                                                                             // 0x655d70
-    int Func_656570();                                                                                            // 0x656570
     void Func_6564b0(int a1, CPed* ped, int a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); // 0x6564b0
     void Func_656830(const char* name, int a4, int a5, CVector pos, float a7, int a8);                            // 0x656830
 };
@@ -337,7 +336,7 @@ int CClass_ca21e0::Func_635f70(CPed* ped) {
     if (t) {
         CIKTask_636* s = (CIKTask_636*)t->Func_655df0(0);
         if (s)
-            return s->Func_656570();
+            return ((CTaskSimpleIKChain*)s)->Func_656570();
     }
     return 0;
 }
@@ -756,17 +755,11 @@ void CBranchBulkView_6355d0::Func_635b80(int param_2) {
         m_lookAtEntity->RegisterReference((void**)&m_lookAtEntity);
 }
 
-// 0x655e00 class view of the IK chain's base (0x656080..0x656580)
-struct CChainBase_6355 {
-    int Func_656090();                  // 0x656090 field_10
-    CVector* Func_656580(CVector* out); // 0x656580 copies field_30..+0x38 out, returns out
-};
-
 // 0x635fb0
 void CClass_ca21e0::Func_635fb0(CPed* ped, CVector* out) {
     CIKTask_636* manager = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (manager) {
-        CChainBase_6355* chain = (CChainBase_6355*)manager->Func_655df0(0);
+        CTaskSimpleIKChain* chain = (CTaskSimpleIKChain*)manager->Func_655df0(0);
         if (chain) {
             CVector v;
             *out = *chain->Func_656580(&v);
@@ -788,7 +781,7 @@ void CClass_ca21e0::Func_6360a0(int chain, CPed* ped, int time) {
 bool CClass_ca21e0::Func_6360e0(CPed* ped, int chain) {
     CIKTask_636* manager = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (manager) {
-        CChainBase_6355* c = (CChainBase_6355*)manager->Func_655df0(chain);
+        CTaskSimpleIKChain* c = (CTaskSimpleIKChain*)manager->Func_655df0(chain);
         if (c)
             return ((IKChain_c*)(intptr_t)c->Func_656090())->Func_635bd0();
     }

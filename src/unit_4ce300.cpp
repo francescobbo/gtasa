@@ -44,6 +44,7 @@ public:
 class CDamageAtomicModelInfo : public CAtomicModelInfo { // vtable 0x8a57b4
 public:
     void* AsDamageAtomicModelInfoPtr();
+    // kept: CBaseModelInfo::Init() here gets inlined (0x4ce850 loses match); the original calls 0x4ceaf0
     void Func_4ceaf0(); // 0x4ceaf0
     void Init();
     void SetDamagedAtomic(char* atomic);
@@ -65,7 +66,6 @@ typedef char CLodTimeModelInfo_size_check[sizeof(CLodTimeModelInfo) == 0x28 || s
 class CPedModelInfo : public CClumpModelInfo { // vtable 0x8a5964
 public:
     char GetModelType();
-    void Func_4cefb0(int); // 0x4cefb0
     void Func_4cf4c0(int); // 0x4cf4c0
     void Func_4d1040(int); // 0x4d1040
     void Func_4d1510();    // 0x4d1510 (include/PedModelInfo.h; callers use a CPedModelInfo*)
@@ -103,9 +103,6 @@ int IsMatFxAtomic_4ce(int atomic);            // 0x5f1910
 int SetupMatFxAtomic(int atomic);             // 0x5f18f0
 int SetupMatFxAtomic(int atomic, int unused); // 0x5f18f0
 extern char* g_cc60d0_4ce3;                   // 0xcc60d0: rw plugin offset of the 2d effects in a geometry
-struct CTxdRef_4ce3 {
-    void AddTexDictRef(); // 0x4ceb70
-};
 void AddAnimBlockRef_4ce3(int i);  // 0x4de140
 void SetupTagAtomic(char* atomic); // 0x4a3290
 // takes the atomic: 2d effect count follows the geometry, txd / anim block refs, pipeline setup;
@@ -121,7 +118,7 @@ void CAtomicModelInfo::SetAtomic(int atomicArg) {
     atomic = a;
     int* fx = *(int**)(g_cc60d0_4ce3 + *(int*)(a + 0x18));
     m_n2dfxCount += fx ? (char)*fx : 0;
-    ((CTxdRef_4ce3*)this)->AddTexDictRef();
+    AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
         AddAnimBlockRef_4ce3(GetAnimFileIndex());
     if (IsBuildingAtomic_4ce(a))
@@ -153,10 +150,6 @@ struct CTimeInfo_4ce {
     short otherModel;
     CTimeInfo_4ce* FindOtherTimeModel(const char* name);
 };
-struct CRefs_4ce4 {
-    void AddRef();    // 0x4ceb90
-    void RemoveRef(); // 0x4ceba0
-};
 char* RpAtomicClone(char* a);                   // 0x77e650
 char* RwFrameCreate_824c20();                   // 0x824c20
 void RpAtomicSetFrame_780710(char* a, char* f); // 0x780710
@@ -165,12 +158,12 @@ void RpAtomicSetFrame_780710(char* a, char* f); // 0x780710
 void* CAtomicModelInfo::CreateInstanceMat(int matrix) {
     if (!m_pRwObject)
         return 0;
-    ((CRefs_4ce4*)this)->AddRef();
+    AddRef();
     char* a = RpAtomicClone(m_pRwObject);
     char* f = RwFrameCreate_824c20();
     memcpy(f + 0x10, (void*)matrix, 0x40);
     RpAtomicSetFrame_780710(a, f);
-    ((CRefs_4ce4*)this)->RemoveRef();
+    RemoveRef();
     return a;
 }
 // an instance: the atomic cloned on a new frame
@@ -178,10 +171,10 @@ void* CAtomicModelInfo::CreateInstanceMat(int matrix) {
 char* CAtomicModelInfo::CreateInstance() {
     if (!m_pRwObject)
         return 0;
-    ((CRefs_4ce4*)this)->AddRef();
+    AddRef();
     char* a = RpAtomicClone(m_pRwObject);
     RpAtomicSetFrame_780710(a, RwFrameCreate_824c20());
-    ((CRefs_4ce4*)this)->RemoveRef();
+    RemoveRef();
     return a;
 }
 
@@ -541,7 +534,7 @@ void CPedModelInfo::Func_4d1510() {
 
 // 0x4d1550
 void CPedModelInfo::SetClump(int a0) {
-    Func_4cefb0(a0);
+    CClumpModelInfo::SetClump(a0);
     Func_4cf4c0((intptr_t)g_lit_916250);
     if (!m_pHitColModel) {
         Func_4d1040(a0);
@@ -1038,9 +1031,6 @@ void SetClumpModelInfo(void* clump, void* mi);                                  
 void AddAnimBlockRef_4cef(int i);                                               // 0x4de140
 void RpClumpForAllAtomics_4cef(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
 int Func_4cef70(int a0);                                                        // 0x4cef70
-struct CTxdRef_4cef {
-    void AddTexDictRef(); // 0x4ceb70
-};
 // takes the clump: 2d effect count follows its effect atomic, model info / txd / anim block refs,
 // atomic setup; skinned peds get one hierarchy (bounding sphere * 1.2, bone weights normalised)
 // 0x4cefb0
@@ -1058,7 +1048,7 @@ void CClumpModelInfo::SetClump(int clumpArg) {
         self[0xd] += fx ? (char)*fx : 0;
     }
     SetClumpModelInfo(clump, this);
-    ((CTxdRef_4cef*)this)->AddTexDictRef();
+    AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
         AddAnimBlockRef_4cef(GetAnimFileIndex());
     RpClumpForAllAtomics_4cef((void*)clumpArg, (void* (*)(char*, void*))Func_4cef70, this);
@@ -1151,8 +1141,6 @@ extern float* gTmpMatrixA;                          // 0xbffbf0
 extern float* gTmpMatrixB;                          // 0xbffbf4
 struct CColModel_4d1 {
     CColModel_4d1();                                                                       // 0x41a8c0
-    void AllocateData(int spheres, int lines, int boxes, int verts, int tris, bool disks); // 0x41a600
-    void SetBox(const CVector& mn, const CVector& mx);                                     // 0x40ffa0
     char b[0x30];
 };
 void* ColModelNew(size_t);                                                         // 0x41a9b0
@@ -1171,7 +1159,7 @@ void CPedModelInfo::Func_4d1040(int clump) {
         col->CColModel_4d1::CColModel_4d1();
     float* inv = gTmpMatrixA;
     float* m = gTmpMatrixB;
-    col->AllocateData(0xc, 0, 0, 0, 0, false);
+    ((CColModel*)col)->AllocateData(0xc, 0, 0, 0, 0, false);
     RwMatrixInvert(inv, (float*)(*(char**)(clump + 4) + 0x10));
     char* s = *(char**)(*(char**)(col->b + 0x2c) + 8);
     for (int i = 0; i < 12; i++, s += 0x14) {
@@ -1190,7 +1178,7 @@ void CPedModelInfo::Func_4d1040(int clump) {
     CVector c = {0.0f, 0.0f, 0.0f};
     ((CColSphere*)(col->b + 0x18))->Set(1.5f, c);
     CVector mx = {0.5f, 0.5f, 1.2f}, mn = {-0.5f, -0.5f, -1.2f};
-    col->SetBox(mn, mx);
+    ((CColModel*)col)->Func_40ffa0(&mn, &mx);
     col->b[0x28] = 0;
     m_pHitColModel = (CColModel*)col;
 }
@@ -1227,7 +1215,10 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
     RwV3dTransformPoints(&centre, &centre, 1, combined);
     reinterpret_cast<CColSphere*>((char*)col + 0x18)->Set(1.5f, centre);
     const CVector extent = {1.2f, 1.2f, 1.2f};
-    reinterpret_cast<CColModel_4d1*>((char*)col)->SetBox(centre - extent, centre + extent);
+    {
+        CVector lo = centre - extent, hi = centre + extent;
+        ((CColModel*)col)->Func_40ffa0(&lo, &hi);
+    }
     return (char*)col;
 }
 
@@ -1252,7 +1243,7 @@ int CPedModelInfo::Func_4d13b0(int clump) {
     ((CColSphere*)((char*)m_pHitColModel + 0x18))->Set(1.5f, c);
     CVector mx = {(float)(c.x + 1.2000000476837158), (float)(c.y + 1.2000000476837158), (float)(c.z + 1.2000000476837158)};
     CVector mn = {(float)(c.x - 1.2000000476837158), (float)(c.y - 1.2000000476837158), (float)(c.z - 1.2000000476837158)};
-    ((CColModel_4d1*)m_pHitColModel)->SetBox(mn, mx);
+    m_pHitColModel->Func_40ffa0(&mn, &mx);
     return (intptr_t)m_pHitColModel;
 }
 

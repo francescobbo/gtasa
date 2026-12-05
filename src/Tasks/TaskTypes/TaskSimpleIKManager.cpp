@@ -3,23 +3,11 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 
-// the ctor as a raw view (storing the original vtable: the class declares no ctor, so no vtable of
-// ours is emitted)
-struct CTaskSimpleRaw_655 {
-    void Construct(); // 0x639a10 (CTaskSimple ctor)
-};
-extern char gTaskSimpleIKManagerVtbl_8b92dc[];              // 0x8b92dc
-struct CTaskSimpleIKManagerRaw_655 : CTaskSimpleIKManager { // same layout as the real class (raw ctor view)
-    char* Ctor_655c20();                                    // 0x655c20
-    void Dtor_655c60();                                     // 0x655c60
-};
-struct CTaskSimpleDtor_655 {
-    void Destruct(); // 0x639a20 (CTaskSimple dtor)
-};
+extern char gTaskSimpleIKManagerVtbl_8b92dc[]; // 0x8b92dc
 // 0x655c20
-char* CTaskSimpleIKManagerRaw_655::Ctor_655c20() {
+char* CTaskSimpleIKManager::Ctor_655c20() {
     char* b = (char*)this;
-    ((CTaskSimpleRaw_655*)b)->Construct();
+    ((CTaskSimple*)b)->CTaskSimple::CTaskSimple();
     *(char**)b = gTaskSimpleIKManagerVtbl_8b92dc;
     (*(int*)&this->field_8[0]) = 0;
     (*(int*)&this->field_8[1]) = 0;
@@ -34,7 +22,7 @@ int CTaskSimpleIKManager::GetTaskType() { return 265; }
 
 // deletes the four chain tasks (the dtor; raw like the ctor)
 // 0x655c60
-void CTaskSimpleIKManagerRaw_655::Dtor_655c60() {
+void CTaskSimpleIKManager::Dtor_655c60() {
     char* b = (char*)this;
     *(char**)b = gTaskSimpleIKManagerVtbl_8b92dc;
     CTask** t = (CTask**)(b + 8);
@@ -42,7 +30,7 @@ void CTaskSimpleIKManagerRaw_655::Dtor_655c60() {
         if (*t)
             delete *t;
     }
-    ((CTaskSimpleDtor_655*)b)->Destruct();
+    ((CTaskSimple*)b)->CTaskSimple::~CTaskSimple();
 }
 
 // every chain processed, the finished ones deleted; true once all are done (or when flagged)

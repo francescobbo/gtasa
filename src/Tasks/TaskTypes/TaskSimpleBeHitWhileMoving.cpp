@@ -2,6 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Ped.h"
+#include "AnimBlendAssoc.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 
@@ -153,10 +154,10 @@ bool CTaskSimpleBeHitWhileMoving::ProcessPed(void* p0) {
     return false;
 }
 
+// CTaskSimple is abstract: its ctor (0x639a10) cannot be called as a real ctor here, so this one-method view stays.
 class CVtBulkCall_639a10 {
 public:
-    void Call();        // 0x639a10
-    void Func_639a20(); // 0x639a20
+    void Call(); // 0x639a10
 };
 extern void* gDraftVtable_8b8624[]; // 0x8b8624
 
@@ -182,10 +183,6 @@ unsigned int* CVtBulkView_63fa60::Func_63fa60(unsigned int param_2, unsigned int
     return param_1;
 }
 
-class CLayoutBulkCall_4d8e10 {
-public:
-    void Call(int, int); // 0x4d8e10
-};
 extern float gLayoutDraft_8a2590; // 0x8a2590
 
 // Field offsets follow the original object layout.
@@ -203,7 +200,7 @@ bool CTaskSimpleBeHitWhileMoving::MakeAbortable(void* param_2, int param_3, void
         return 0;
     }
     if ((this->field_14) != (void*)0x0) {
-        ((CLayoutBulkCall_4d8e10*)((this->field_14)))->Call((int)(0x4db9e0), (int)(0));
+        ((CAnimBlendAssociation*)((this->field_14)))->Func_4d8e10((int)(0x4db9e0), (int)(0));
         this->field_14 = 0;
     }
     return 1;
@@ -215,7 +212,7 @@ void CVtBulkView_63fa60::Func_63faa0() {
     *param_1 = (uintptr_t)gDraftVtable_8b8624;
     if (param_1[5] != 0) {
         *(float*)(param_1[5] + 0x1c) = gLayoutDraft_8a2590;
-        ((CLayoutBulkCall_4d8e10*)(param_1[5]))->Call(0x4db9e0, 0);
+        ((CAnimBlendAssociation*)(param_1[5]))->Func_4d8e10(0x4db9e0, 0);
     }
-    ((CVtBulkCall_639a10*)(param_1))->Func_639a20();
+    ((CTaskSimple*)(param_1))->CTaskSimple::~CTaskSimple();
 }

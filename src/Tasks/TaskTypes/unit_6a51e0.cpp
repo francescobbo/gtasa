@@ -18,6 +18,7 @@
 #include "Ped.h"
 #include "PlayerPed.h"
 #include "events/EventHandler_4cd.h"
+#include "events/EventClasses.h"
 #include "Event.h"
 #include "Fx.h"
 #include "Unk_unit_6ac4b8.h"
@@ -41,11 +42,6 @@ struct CPlayerDataView_6a8 {
     float field_14; // +0x14
 };
 // the CEventSoundQuiet (RTTI) built on the stack: ctor and dtor only
-struct CSoundQuiet_6a8 {
-    CSoundQuiet_6a8(void* entity, float volume, int time, CVector* pos); // 0x5fc2f0
-    ~CSoundQuiet_6a8();                                                  // 0x5faa00
-    char data[0x2c];
-};
 CEventGroup* GetEventGlobalGroup();                // 0x4b31c0 the global event group
 extern float g_8a3ed4;                             // 0x8a3ed4
 extern float g_8a2000;                             // 0x8a2000
@@ -829,9 +825,6 @@ CTaskComplexStuckInAir::CTaskComplexStuckInAir() {}
 // 0x6a7330
 int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 
-struct CStandStillInit_6a7 {
-    CStandStillInit_6a7(int time, char a, char b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
-};
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 extern float g_bfc598;                                                            // 0xbfc598 the camera heading
@@ -851,7 +844,7 @@ CTask* Func_6a7350(int taskId, CPed* ped) {
             ped->field_46c |= 1;
             void* m = CTask::operator new(0x20);
             if (m)
-                return (CTask*)new (m) CStandStillInit_6a7(5000, 0, 0, g_8a251c);
+                return (CTask*)::new (m) CTaskSimpleStandStill(5000, false, false, g_8a251c);
             return 0;
         }
         if (taskId == 0xd0) {
@@ -898,7 +891,7 @@ void* CTaskComplexStuckInAir::CreateFirstSubTask(void* p) {
     }
     ped->field_46c |= 1;
     void* m = CTask::operator new(0x20);
-    return m ? (void*)new (m) CStandStillInit_6a7(5000, 0, 0, 8.0f) : 0;
+    return m ? (void*)::new (m) CTaskSimpleStandStill(5000, false, false, 8.0f) : 0;
 }
 
 // 0x6a7910
@@ -947,14 +940,14 @@ void* CTaskComplexStuckInAir::ControlSubTask(void* p) {
                 }
                 ped->field_46c |= 1;
                 m = CTask::operator new(0x20);
-                ret = m ? (CTask*)new (m) CStandStillInit_6a7(5000, 0, 0, 8.0f) : 0;
+                ret = m ? (CTask*)::new (m) CTaskSimpleStandStill(5000, false, false, 8.0f) : 0;
             }
             break;
         case 0x38c:
             if (*(short*)((char*)ped->m_intelligence + 0x272)) {
                 ped->field_46c |= 1;
                 m = CTask::operator new(0x20);
-                ret = m ? (CTask*)new (m) CStandStillInit_6a7(5000, 0, 0, 8.0f) : 0;
+                ret = m ? (CTask*)::new (m) CTaskSimpleStandStill(5000, false, false, 8.0f) : 0;
             }
             break;
     }
@@ -1118,13 +1111,10 @@ struct CVtTaskType_6a75e0 { // slot 4 (+0x10) of the sub-task returns its task t
     virtual void S3();
     virtual int S4();
 };
-struct CVtBulkCall_639a30 {
-    void Call(); // 0x639a30 (ctor of the 0x14 object)
-};
 static CTask* StandStillFor_6a75e0(char* p) {
     *(unsigned*)(p + 0x46c) |= 1;
     void* m = CTask::operator new(0x20);
-    return m ? (CTask*)new (m) CStandStillInit_6a7(5000, 0, 0, 8.0f) : 0;
+    return m ? (CTask*)::new (m) CTaskSimpleStandStill(5000, false, false, 8.0f) : 0;
 }
 // 0x6a75e0
 void* CTaskComplexStuckInAir::CreateNextSubTask(void* ped) {
@@ -1144,7 +1134,7 @@ void* CTaskComplexStuckInAir::CreateNextSubTask(void* ped) {
                 *(int*)(intel + 0x270) = 0;
                 void* m = CTask::operator new(0x14);
                 if (m) {
-                    ((CVtBulkCall_639a30*)m)->Call();
+                    ((CTaskComplex*)m)->Func_639a30();
                     *(unsigned*)m = 0x8bb7bc;
                     *(int*)((char*)m + 0xc) = -1;
                     *((char*)m + 0x10) = 0;
@@ -1317,7 +1307,7 @@ void* CTaskComplexInAirAndLand::CreateNextSubTask(void* p) {
                     zero.x = 0.0f;
                     zero.y = 0.0f;
                     zero.z = 0.0f;
-                    CSoundQuiet_6a8 ev(ped, v, -1, &zero);
+                    CEventSoundQuiet ev(ped, v, -1, &zero);
                     GetEventGlobalGroup()->Add((CEvent*)(&ev), 0);
                 }
                 break;
@@ -1344,7 +1334,7 @@ void* CTaskComplexInAirAndLand::CreateNextSubTask(void* p) {
                 zero.x = 0.0f;
                 zero.y = 0.0f;
                 zero.z = 0.0f;
-                CSoundQuiet_6a8 ev(ped, v, -1, &zero);
+                CEventSoundQuiet ev(ped, v, -1, &zero);
                 GetEventGlobalGroup()->Add((CEvent*)(&ev), 0);
             }
             break;
@@ -1612,9 +1602,6 @@ void* RwMatrixRotate(void* m, const CVector* axis, float angle, int op); // 0x82
 void* RwFrameUpdateObjects(void* f);                                     // 0x825120
 void* RpClumpRender(void* clump);                                        // 0x77e310
 void* GetFrameFromName(void* clump, const char* name);                   // 0x4cf460
-struct CFx_6ab {
-    void Kill(); // 0x4b1a10 (the fx system's kill)
-};
 extern CVector g_948e50_6ab;         // 0x948e50 jet pack offset from the bone
 extern CVector g_948e5c_6ab;         // 0x948e5c its rotation axis
 extern CVector gAxisX;               // 0x9456dc an axis
@@ -1668,12 +1655,12 @@ void CTaskSimpleJetPack::Func_6ab620(CPed* ped) {
     char* t = (char*)this;
     void* clump = this->field_40;
     if (!clump || t[8]) {
-        if (((CFx_6ab*)this->field_64)) {
-            (((CFx_6ab*)this->field_64))->Kill();
+        if (((CFxSystem*)this->field_64)) {
+            (((CFxSystem*)this->field_64))->Kill();
             this->field_64 = 0;
         }
-        if (((CFx_6ab*)this->field_68)) {
-            (((CFx_6ab*)this->field_68))->Kill();
+        if (((CFxSystem*)this->field_68)) {
+            (((CFxSystem*)this->field_68))->Kill();
             this->field_68 = 0;
         }
         (*(float*)&this->pad_8[52]) = ped->field_558;
@@ -1774,9 +1761,6 @@ bool CTaskSimpleJump::MakeAbortable(void* p_param_2, int param_3, void* unused0)
 }
 
 // local placeholders for the callees of 0x6aa3f0 (names from the asm only)
-struct CModelRef_6aa3f0 {
-    void RemoveRef(); // 0x4ceba0
-};
 void* Func_7671c0_6aa3f0(void* clump);                                         // 0x7671c0
 void* Func_761690_6aa3f0(void* clump);                                         // 0x761690 first atomic of a clump
 void RpClumpDestroy(void* c);                                                  // 0x77eb00
@@ -1790,7 +1774,7 @@ void* RpSkinGeometryGetSkin(void* geo);                                        /
 CTaskSimpleJetPack::~CTaskSimpleJetPack() {
     CJetPackView_6ac2f0* t = (CJetPackView_6ac2f0*)this;
     if (this->field_40) {
-        ((CModelRef_6aa3f0*)Func_7671c0_6aa3f0(this->field_40))->RemoveRef();
+        ((CBaseModelInfo*)Func_7671c0_6aa3f0(this->field_40))->RemoveRef();
         void* atomic = Func_761690_6aa3f0(this->field_40);
         if (atomic) {
             bool skinned = RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18));
@@ -1846,10 +1830,6 @@ bool CTaskSimpleJetPack::MakeAbortable(void* p, int, void* ev) {
     return true;
 }
 
-class CTypedBulkCall_6aa3f0 {
-public:
-    void Call(); // 0x6aa3f0
-};
 void TypedBulkCall_639c10(int); // 0x639c10
 
 // Field offsets follow the original object layout.
@@ -1861,21 +1841,13 @@ public:
 // 0x6ac2c0
 unsigned int CTypedBulkView_6a51e0::Func_6ac2c0(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_6aa3f0*)((unsigned int*)param_1))->Call();
+    ((CTaskSimpleJetPack*)((unsigned int*)param_1))->CTaskSimpleJetPack::~CTaskSimpleJetPack();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_639c10((int)(param_1));
     }
     return param_1;
 }
 
-class CVtBulkCall_639a10 {
-public:
-    void Call(); // 0x639a10
-};
-class CVtBulkCall_639a50 {
-public:
-    void Call(); // 0x639a50
-};
 extern void* gDraftVtable_8bb674[]; // 0x8bb674
 extern void* gDraftVtable_8bb6a4[]; // 0x8bb6a4
 extern void* gDraftVtable_8bb754[]; // 0x8bb754
@@ -1897,7 +1869,7 @@ public:
 // 0x6a51e0
 unsigned int* CVtBulkView_6a51e0::Func_6a51e0(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
+    ((CTaskSimple*)(param_1))->Func_639a10();
     param_1[7] = 0;
     param_1[8] = 0;
     *(unsigned char*)((intptr_t)param_1 + 0x25) = 0;
@@ -1911,7 +1883,7 @@ unsigned int* CVtBulkView_6a51e0::Func_6a51e0(unsigned char param_2) {
 unsigned int* CVtBulkView_6a51e0::Func_6a87c0(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bb674;
-    ((CVtBulkCall_639a50*)(param_1))->Call();
+    ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
     if ((param_2 & 1) != 0) {
         VtBulkCall_639c10((int)((intptr_t)param_1));
     }
@@ -1922,7 +1894,7 @@ unsigned int* CVtBulkView_6a51e0::Func_6a87c0(unsigned char param_2) {
 unsigned int* CVtBulkView_6a51e0::Func_6a8880(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bb6a4;
-    ((CVtBulkCall_639a50*)(param_1))->Call();
+    ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
     if ((param_2 & 1) != 0) {
         VtBulkCall_639c10((int)((intptr_t)param_1));
     }
@@ -1933,7 +1905,7 @@ unsigned int* CVtBulkView_6a51e0::Func_6a8880(unsigned char param_2) {
 unsigned int* CVtBulkView_6a51e0::Func_6a9230(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bb754;
-    ((CVtBulkCall_639a50*)(param_1))->Call();
+    ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
     if ((param_2 & 1) != 0) {
         VtBulkCall_639c10((int)((intptr_t)param_1));
     }

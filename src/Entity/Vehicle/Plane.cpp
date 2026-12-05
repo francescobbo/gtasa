@@ -13,6 +13,10 @@
 #include "HandlingMgr.h"
 #include <math.h>
 #include "Pool.h"
+#include "Camera.h"
+#include "Matrix.h"
+#include "DamageMgr.h"
+extern CCamera gCamera;    // 0xbfc448
 extern int gTimeMs;        // 0xc0fd74
 extern char g_94b3e8;      // 0x94b3e8
 extern int gPlaneState;    // 0xcb9188
@@ -23,10 +27,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 void __fastcall SetDoorStatus_6f54c0(void* self, int, unsigned door, unsigned char status); // 0x6f54c0 (ret 8; self = vehicle + 0x5a0, the CDamageManager)
 void __fastcall SetWheelStatus_6f5490(void* self, int, int wheel, int status);              // 0x6f5490 (ret 8; self = vehicle + 0x5a0)
 double __stdcall DraftFunc_70ad60_70c760(float param_1, int param_2);                       // 0x70c760 (static; the caller's ecx is unused)
-struct CCamShake_517080 {
-    void CamShake(float strength, float x, float y, float z); // 0x517080 (this = the camera, 0xbfc448)
-};
-extern CFxSystem* gFxSmoke; // 0xb12600
+extern CFxSystem* gFxSmoke;                                                                 // 0xb12600
 class CBaseModelInfo;
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 void Func_6d84f0(int, int);           // 0x6d84f0
@@ -695,7 +696,6 @@ int CountAircraft_7018c0() {
     return n;
 }
 
-extern CPlaceable gCamera;        // 0xbfc448
 extern CHandlingMgr gHandlingMgr; // 0xcaca10
 // 0x700590
 void CPlaneDraft_6fdb00::Func_700590() {
@@ -1074,12 +1074,7 @@ struct CFireMgr_6fdb {
 extern CFireMgr_6fdb gFireManager; // 0xbff250
 // this-call helpers used by 0x701bb0 (ecx = the object they are called on)
 struct CPlaneOps_6fdb {
-    void Call6df8c0(unsigned int, char); // 0x6df8c0
-    void Call6dfb70(unsigned int, char); // 0x6dfb70
-    void Call6d6670(unsigned int, int);  // 0x6d6670
-    void Func70bd20();                   // 0x70bd20
-    void Func70c480(int);                // 0x70c480
-    void Func6f5910(int);                // 0x6f5910 (ecx = this + 0x5a0)
+    void Func6f5910(int); // 0x6f5910 (ecx = this + 0x5a0)
 };
 
 // the handles at +0x460..+0x480 get bit 2 of their +0x474 flags; then the vehicle state is reset and
@@ -1124,16 +1119,15 @@ void CPlane::Func_701bb0(int param_2, int) {
     Func_766980((void*)AtI(p, 0x18), 0x4000);
     ((CPlaneOps_6fdb*)(p + 0x5a0))->Func6f5910(0);
     if (AtS(p, 0x22) != 0x1d0) {
-        CPlaneOps_6fdb* ops = (CPlaneOps_6fdb*)this;
-        ops->Call6df8c0(5, 0);
-        ops->Call6df8c0(6, 0);
-        ops->Call6dfb70(0, 0);
-        ops->Call6dfb70(1, 0);
-        ops->Call6dfb70(2, 0);
-        ops->Call6dfb70(3, 0);
-        ops->Call6dfb70(4, 0);
-        ops->Call6dfb70(5, 0);
-        ops->Call6d6670(5, 1);
+        Func_6df8c0(5, 0);
+        Func_6df8c0(6, 0);
+        Func_6dfb70(0, 0);
+        Func_6dfb70(1, 0);
+        Func_6dfb70(2, 0);
+        Func_6dfb70(3, 0);
+        Func_6dfb70(4, 0);
+        Func_6dfb70(5, 0);
+        SpawnFlyingComponent(5, 1);
         if (AtI(p, 0x65c) != 0) {
             param_2 = 0;
             Func_825a10((void*)AtI(p, 0x65c), (void*)Func_6ce120, &param_2);
@@ -1146,8 +1140,8 @@ void CPlane::Func_701bb0(int param_2, int) {
     AtF(p, 0x4c0) = 0.0f;
     AtS(p, 0x4de) = 0;
     int* v = (int*)(iVar3 != 0 ? (char*)(iVar3 + 0x30) : p + 4);
-    ((CCamShake_517080*)&gCamera)->CamShake(g_8a2290, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2]);
-    ((CPlaneOps_6fdb*)this)->Func70bd20();
+    gCamera.CamShake(g_8a2290, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2]);
+    Func_70bd20();
     AtB(p, 0x428) &= 0xaf;
     AtB(p, 0x4a8) &= 0xe7;
     AtB(p, 0x42d) &= 0x7f;
@@ -1161,7 +1155,7 @@ void CPlane::Func_701bb0(int param_2, int) {
         AtB(p, 0x428) &= 0xfb;
         g_9e0bec--;
     }
-    ((CPlaneOps_6fdb*)this)->Func70c480(0);
+    Func_70c480(0);
     gFireManager.StartFire(iVar4, (intptr_t)this, g_8a38d4, 1, 7000, 0);
     Func_4408d0(this, 0);
     iVar5 = AtI(p, 0x14);
@@ -1177,18 +1171,6 @@ extern float g_94b428; // 0x94b428
 // 0x89c7b0 target: ??__Eg_cb9190@@YAXXZ
 float g_cb9190 = g_94b428 * 10.0; // 0xcb9190
 
-class CTypedBulkCall_6f53d0 {
-public:
-    void Call(); // 0x6f53d0
-};
-class CTypedBulkCall_6f54c0 {
-public:
-    void Call(unsigned int, unsigned char); // 0x6f54c0
-};
-class CTypedBulkCall_6fde50 {
-public:
-    void Call(); // 0x6fde50
-};
 void TypedBulkCall_71d2e0(int); // 0x71d2e0
 
 // Field offsets follow the original object layout.
@@ -1200,12 +1182,12 @@ public:
 // 0x6ff950
 void CPlane::Fix() {
     CPlane* param_1 = (CPlane*)(intptr_t)(intptr_t)this;
-    ((CTypedBulkCall_6f53d0*)((intptr_t)param_1 + 0x5a0))->Call();
+    ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Reset();
     if ((*(unsigned int*)((*(int*)&param_1->m_pHandlingData) + 0xcc) & 0x100) != 0) {
-        ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(2), (unsigned char)(4));
-        ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(3), (unsigned char)(4));
-        ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(4), (unsigned char)(4));
-        ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(5), (unsigned char)(4));
+        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Func_6f54c0(2, 4);
+        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Func_6f54c0(3, 4);
+        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Func_6f54c0(4, 4);
+        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Func_6f54c0(5, 4);
     }
     this->m_vehicleFlagBytes[2] = this->m_vehicleFlagBytes[2] & 0xfe;
     return;
@@ -1214,32 +1196,16 @@ void CPlane::Fix() {
 // 0x6ffb50
 unsigned int CTypedBulkView_6fdb00::Func_6ffb50(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_6fde50*)((unsigned int*)param_1))->Call();
+    ((CPlane*)param_1)->CPlane::~CPlane();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_71d2e0((int)(param_1));
     }
     return param_1;
 }
 
-class CEhBulkCall_5b1130 {
-public:
-    void Call(); // 0x5b1130
-};
-class CEhBulkCall_5b1390 {
-public:
-    void Call(float, float, float); // 0x5b1390
-};
-class CEhBulkCall_5b1e00 {
-public:
-    void Call(); // 0x5b1e00
-};
 class CEhBulkCall_5b2770 {
 public:
     int Call(unsigned int, unsigned int); // 0x5b2770
-};
-class CEhBulkCall_6d4a20 {
-public:
-    void Call(int, int, int, float, int); // 0x6d4a20
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gEhDraft_cb9194; // 0xcb9194
@@ -1258,7 +1224,7 @@ void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int 
         float local_18;
         unsigned int local_14;
 
-        ((CEhBulkCall_6d4a20*)(param_1))->Call((int)(param_2), (int)(param_3), (int)(param_4), (float)((float)param_5), (char)((char)param_6));
+        CAutomobile::OpenDoor((int)(param_2), (int)(param_3), (int)(param_4), (float)((float)param_5), (char)((char)param_6));
         if ((this->m_modelIndex == 0x201) && (gEhDraft_cb9194 != '\0')) {
             ((CEhBulkCall_5b2770*)((intptr_t)local_64))->Call((unsigned int)(*(int*)(param_1 + 0x648 + param_3 * 4) + 0x10), (unsigned int)(0));
             local_1c = local_34;
@@ -1266,9 +1232,9 @@ void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int 
             local_18 = (*(float*)(param_1 + 0x5c4 + param_4 * 0x18) -
                         *(float*)(param_1 + param_4 * 0x18 + 0x5c8)) +
                        local_30;
-            ((CEhBulkCall_5b1390*)(local_64))->Call(*(float*)&local_34, local_18, *(float*)&local_2c);
-            ((CEhBulkCall_5b1e00*)((intptr_t)local_64))->Call();
-            ((CEhBulkCall_5b1130*)((intptr_t)local_64))->Call();
+            ((CMatrix*)(local_64))->SetTranslate(*(float*)&local_34, local_18, *(float*)&local_2c);
+            ((CMatrix*)((intptr_t)local_64))->UpdateRW();
+            ((CMatrix*)((intptr_t)local_64))->Func_5b1130();
         }
         return;
     } catch (...) {

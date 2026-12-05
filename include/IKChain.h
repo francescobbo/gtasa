@@ -13,6 +13,8 @@ public:
     void Func_635990(float f);                                       // 0x635990 SetBlend
     void Func_6359a0(int a0);                                        // 0x6359a0 sets the target bone (field_34)
     void Func_6359b0(int a0, int a1, int a2);                        // 0x6359b0 sets the three target position dwords (field_38..field_40)
+    void Func_635b80(int entity);                                    // 0x635b80 the target entity
+    void Func_635ba0(int boneId, CVector offset);                    // 0x635ba0 the target's bone and offset
     void Func_635bc0(char c);                                        // 0x635bc0
     bool Func_635c90(float range, float* out);                       // 0x635c90 IsAtTarget
     void Func_635630();                                              // 0x635630 MoveBonesToTarget

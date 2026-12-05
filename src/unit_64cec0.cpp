@@ -14,14 +14,6 @@ void* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(void* p) {
     return 0;
 }
 
-class CNextBulkCall_60bd00 {
-public:
-    int Call(short, int, float, char, char, char); // 0x60bd00
-};
-class CNextBulkCall_64ca10 {
-public:
-    int Call(int); // 0x64ca10
-};
 
 // Field offsets follow the original object layout.
 class CNextBulkView_64cec0 {
@@ -32,8 +24,8 @@ public:
 // 0x64cf30
 void CNextBulkView_64cec0::Func_64cf30(void* param_2) {
     int param_1 = (intptr_t)this;
-    ((CNextBulkCall_60bd00*)(param_2))->Call((short)(0xcd), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
-    ((CNextBulkCall_64ca10*)(param_1))->Call((int)((intptr_t)param_2));
+    ((CPed*)(param_2))->Say(0xcd, 0, 1.0f, 0, 0, 0);
+    ((CTaskComplexKillPedOnFoot*)this)->CTaskComplexKillPedOnFoot::CreateFirstSubTask(param_2);
     return;
 }
 

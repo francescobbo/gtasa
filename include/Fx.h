@@ -43,6 +43,8 @@ class FxInfo_c;
 // the info list of a prim blueprint (+0x2c; filled by 0x5d5350)
 struct CFxInfoList {
     ~CFxInfoList();                                                                                                       // 0x4ab5e0 (empty)
+    void Load(FILE* f, int version);                                                                                      // 0x5d5350
+    FxInfo_c* CreateInfo(int type);                                                                                       // 0x4af040 creates the info of that type
     void ProcessEmitterInfos(float time, float ratio, float dt, bool useConst, CFxEmitterValues* out);                    // 0x4ab5f0
     void ProcessMovementInfos(float time, float ratio, float dt, float sysLength, bool useConst, CFxMovementValues* out); // 0x4ab6b0
     void ProcessRenderInfos(float time, float ratio, float dt, float sysLength, bool useConst, CFxRenderValues* out);     // 0x4ab730
@@ -64,6 +66,7 @@ public:
     virtual void Render(RwCamera_fx* cam, int a1, float brightness, bool b) = 0;
     virtual bool FreeAParticle(CFxSystem* sys) = 0;
     bool HasInfo(int type);             // 0x4a8db0
+    bool Func_5d6ba0(FILE* f, int version, char* textures); // 0x5d6ba0 the part of Load that all prim blueprints share
     void GetRwMatrix(RwMatrix_fx* out); // 0x4b1400 the prim's own matrix
     unsigned char m_type;               // +0x4 (0: emitter)
     unsigned char field_5;              // +0x5
@@ -90,7 +93,7 @@ public:
     virtual void Reset() = 0;
     virtual void AddParticleMat(RwMatrix_fx* m, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local) = 0;
     virtual void AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local) = 0;
-    void Func_4b1560(char v); // 0x4b1560 sets m_enabled
+    __declspec(noinline) void Func_4b1560(char v); // 0x4b1560 sets m_enabled
     FxPrimBP_c* m_bp;         // +0x4
     CFxSystem* m_system;      // +0x8
     char m_enabled;           // +0xc
@@ -263,6 +266,7 @@ struct CFxSystemBP : CFxListItem {
     CFxSystemBP();                                           // 0x4b16f0
     static void* operator new(size_t size);                  // 0x4b1720 from the effects pool
     int Update(float dt);                                    // 0x4b1750 (always 0)
+    bool Load(char* name, FILE* f, int version);             // 0x5d4d60
     void Render(RwCamera_fx* cam, float brightness, bool b); // 0x4b1790
     void SetBoundingSphere(CVector* centre, float radius);   // 0x4b1820
     bool FreePrtFromPrims(CFxSystem* sys);                   // 0x4b17d0 one particle of sys freed
@@ -354,6 +358,7 @@ struct CFxManager {
     CFxManager();                                                                                            // 0x4b0a10
     ~CFxManager();                                                                                           // 0x4b05b0
     bool Init();                                                                                             // 0x4b0f00
+    CFxSystemBP* Func_5d6b00(char* name, FILE* f);                                                           // 0x5d6b00 reads one system blueprint, adds it to m_systemBPs
     bool LoadFxProject(char* name);                                                                          // 0x5d6f00 the .fxp text file and its txd (slice3)
     CFxFrustum* GetFrustumInfo();                                                                            // 0x4b0640
     void CalcFrustumInfo(RwCamera_fx* cam);                                                                  // 0x4b0650

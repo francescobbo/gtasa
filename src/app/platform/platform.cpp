@@ -7,6 +7,7 @@
 #include "Placeable.h"
 #include <new>
 #include "StaticObjects.h"
+#include "PointList.h"
 
 // Unit 0x637310-0x638000 (split from unit_627771.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
@@ -48,7 +49,6 @@ extern InputHandler gField_ca3de4; // 0xca3de4: pad handler
 
 class CUnk_637310_t4706a0 { // placeholder: layout of CUnk_46f3a0 (copy of 0x4706a0)
 public:
-    void Func_6c7e40(); // 0x6c7e40
     CUnk_637310_t4706a0* Func_637fd0();
     float field_0; // +0x0
     float field_4; // +0x4
@@ -270,7 +270,7 @@ int Func_637a10(int msg, int arg) {
 // 9 and 4 (2 = not handled is fine), 0x8277b0 with the window handle, event 0x17 (default
 // 0x637fd0
 CUnk_637310_t4706a0* CUnk_637310_t4706a0::Func_637fd0() {
-    Func_6c7e40();
+    ((CPointList*)this)->Func_6c7e40();
     return this;
 }
 

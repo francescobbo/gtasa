@@ -6,6 +6,9 @@
 #include "IkMgr.h"
 #include "PedIntel.h"
 #include "TaskMgr.h"
+#include "TaskManager.h"
+#include "Vector2D.h"
+#include "PedIntelligence.h"
 #include "EventGroup.h"
 #include "Event.h"
 #include "Referenced.h"
@@ -76,9 +79,6 @@ void CUnk_6ae120::Func_6ae180(int a0, int a1, int a2) {
 int CTaskComplexPartner::GetTaskType() { return 256; }
 
 bool Func_4f00a0(CPed* a, CPed* b); // 0x4f00a0 the two start a conversation
-struct CStandStillInit_6ae {
-    CStandStillInit_6ae(int time, char a, char b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
-};
 // 0x6ae250
 void* CTaskComplexPartner::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
@@ -94,12 +94,9 @@ void* CTaskComplexPartner::CreateFirstSubTask(void* p) {
     }
     ((CPed*)ped)->StopHandSignalAnim();
     void* m = CTask::operator new(0x20);
-    return m ? (void*)new (m) CStandStillInit_6ae(50, 0, 0, 8.0f) : 0;
+    return m ? (void*)::new (m) CTaskSimpleStandStill(50, 0, 0, 8.0f) : 0;
 }
 
-struct CTaskMgr_6b0 {
-    CTask* FindTaskByType(int type); // 0x6ad8f0
-};
 // the two meeting points (out1 for this ped, out2 for the partner): field_3c of the way from the ped to
 // the partner, pushed apart (at most 11 tries, else field_5c set) until both are at least 0.7 away
 // 0x6ae300
@@ -161,7 +158,7 @@ void CTaskComplexPartner::Func_6ae300(CPed* ped, CVector* out1, CVector* out2) {
 // the partner's state (+0x59) in its own partner task, 0 when it has none
 // 0x6ae610
 int CTaskComplexPartner::Func_6ae610() {
-    CTask* t = ((CTaskMgr_6b0*)((char*)((CPed*)field_38)->m_intelligence + 4))->FindTaskByType(field_34);
+    CTask* t = ((CTaskManager*)((char*)((CPed*)field_38)->m_intelligence + 4))->FindTaskByType(field_34);
     return t ? ((char*)t)[0x59] : 0;
 }
 
@@ -655,15 +652,7 @@ CTaskComplexPartner::~CTaskComplexPartner() {
     }
 }
 
-struct CVector2D_6b0 {
-    float x, y;
-    void Normalise();  // 0x451f20
-    float Magnitude(); // 0x4219e0
-};
 unsigned char GetNodeHeadingFromVector_54cd90(float x, float y); // 0x54cd90
-struct CTurnToFaceInit_6b0 {
-    CTurnToFaceInit_6b0(CReferenced* e, float a, float b); // 0x695120 CTaskComplexTurnToFaceEntityOrCoord (0x28)
-};
 struct CGoToStandInit_6b0 {
     CGoToStandInit_6b0(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); // 0x691820 (0x28)
 };
@@ -671,7 +660,7 @@ extern unsigned g_c0fd74_6b0; // 0xc0fd74 game time (ms)
 extern int g_8bae54_6b0;      // 0x8bae54 (100000)
 static inline void* StandStill_6b0() {
     void* m = CTask::operator new(0x20);
-    return m ? (void*)new (m) CStandStillInit_6ae(50, 0, 0, 8.0f) : 0;
+    return m ? (void*)::new (m) CTaskSimpleStandStill(50, 0, 0, 8.0f) : 0;
 }
 // the state machine: 1 go to the meeting point (field_58: computed by 0x6ae300), 2/3 walk there and
 // turn to the partner, 4/5 wait for the partner (5 lines the two up 1 apart, or with !field_5d puts the
@@ -682,7 +671,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
     char* q = (char*)this;
     CPed* partner = (CPed*)field_38;
     CTask* t;
-    if (!partner || !(t = ((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34)) || (CPed*)((CTaskComplexPartner*)t)->field_38 != ped)
+    if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34)) || (CPed*)((CTaskComplexPartner*)t)->field_38 != ped)
         return 0;
     char st = q[0x59];
     if (st == 6) {
@@ -718,7 +707,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
         float px = pp->x, py = pp->y;
         CVector* qp = partner->m_matrix ? &partner->m_matrix->pos : (CVector*)&partner->m_placement;
         float qx = qp->x, qy = qp->y;
-        CVector2D_6b0 d;
+        CVector2D d;
         d.x = px - qx;
         d.y = py - qy;
         float len = d.Magnitude();
@@ -745,14 +734,14 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
         if (ps == 4 || ps == 5) {
             if (q[0x5a] == -1)
                 q[0x5a] = 0;
-            char* pt = (char*)((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
+            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
             if (pt[0x5a] == -1)
                 pt[0x5a] = 1;
             q[0x59] = 5;
         } else {
             if (q[0x5a] == -1)
                 q[0x5a] = 1;
-            char* pt = (char*)((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
+            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
             if (pt[0x5a] == -1)
                 pt[0x5a] = 0;
             *(CVector*)(pt + 0x40) = (*(CVector*)&this->pad_4c);
@@ -762,7 +751,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
     if (st == 3) {
         if (m_pSubTask->GetTaskType() == 0x387) {
             void* m = CTask::operator new(0x28);
-            return m ? (void*)new (m) CTurnToFaceInit_6b0(field_38, 0.5f, 0.2f) : 0;
+            return m ? (void*)::new (m) CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.2f) : 0;
         }
         if (m_pSubTask->GetTaskType() != 0x398)
             return 0;
@@ -784,7 +773,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
             return 0;
         if (q[0x58]) {
             Func_6ae300(ped, &field_40, (CVector*)(q + 0x4c));
-            char* pt = (char*)((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
+            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
             *(CVector*)(pt + 0x40) = (*(CVector*)&this->pad_4c);
         }
         q[0x59] = 2;
@@ -801,7 +790,7 @@ void* CTaskComplexPartner::ControlSubTask(void* p) {
     CPed* partner = (*(CPed**)&this->field_38);
     if (q[0x59] > 1 || !partner || q[0x5c]) {
         CTask* t;
-        if (!partner || !(t = ((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(this->field_34)) || (CPed*)((CTaskComplexPartner*)t)->field_38 != ped || q[0x5c]) {
+        if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(this->field_34)) || (CPed*)((CTaskComplexPartner*)t)->field_38 != ped || q[0x5c]) {
             if (m_pSubTask->MakeAbortable(ped, 1, 0))
                 return 0;
         }
@@ -977,8 +966,8 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
     if (*(CPed**)(t + 0x10) != ped)
         goto stop;
     {
-        CTask* mine = ((CTaskMgr_6b0*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x4bf);
-        CTask* theirs = ((CTaskMgr_6b0*)((char*)((CPed*)v->partner)->m_intelligence + 4))->FindTaskByType(0x4bf);
+        CTask* mine = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x4bf);
+        CTask* theirs = ((CTaskManager*)((char*)((CPed*)v->partner)->m_intelligence + 4))->FindTaskByType(0x4bf);
         int side = v->Func_6afd10(ped);
         if (!v->field_14) {
             char* w = (char*)((CPedIntel*)ped->m_intelligence)->Func_61d280(0x4b8);
@@ -1094,14 +1083,11 @@ __declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, 
             return NewSeek_6b1(this);
         case 0xcb:
             m = CTask::operator new(0x20);
-            return m ? (CTask*)new (m) CStandStillInit_6ae(10, 0, 0, 8.0f) : 0;
+            return m ? (CTask*)::new (m) CTaskSimpleStandStill(10, 0, 0, 8.0f) : 0;
     }
     return 0;
 }
 
-struct CIntelMs_6b1 {
-    int Func_61e170(); // 0x61e170 the ped's move state
-};
 char* GetAnimAssoc_6b1(void* clump, int id);           // 0x4e07c0 the clump's anim by id
 float Max(float a, float b);                           // 0x421950 (the larger)
 float Min(float a, float b);                           // 0x404350 (the smaller)
@@ -1129,7 +1115,7 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
     CPed* other = (CPed*)field_c;
     char* animA = GetAnimAssoc_6b1(ped->m_rwObject, 0);
     char* animB = GetAnimAssoc_6b1(other->m_rwObject, 0);
-    int ms = ((CIntelMs_6b1*)other->m_intelligence)->Func_61e170();
+    int ms = ((CPedIntelligence*)other->m_intelligence)->Func_61e170();
     bool moving = ms == 4 || ms == 6 || ms == 7;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
@@ -1147,8 +1133,8 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
         bool far = *(int*)((char*)ped->m_intelligence + 0x274) > 8;
         *(CVector*)(seek + 0x44) = field_14;
         *(float*)(seek + 0x20) = 3.0f;
-        CTask* t38a = ((CTaskMgr_6b0*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x38a);
-        CTask* go = ((CTaskMgr_6b0*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x384);
+        CTask* t38a = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x38a);
+        CTask* go = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x384);
         if (go && !t38a) {
             CVector target;
             MultiplyMatrixWithVector(&target, ((CPed*)field_c)->m_matrix, &field_14);
@@ -1201,7 +1187,7 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
         if (far && 4.0f > d2 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
             field_14 = d;
             void* m = CTask::operator new(0x20);
-            return m ? (void*)new (m) CStandStillInit_6ae(10, 0, 0, 8.0f) : 0;
+            return m ? (void*)::new (m) CTaskSimpleStandStill(10, 0, 0, 8.0f) : 0;
         }
     }
     ped->field_478 ^= ((unsigned)spedA << 16 ^ ped->field_478) & 0x10000;
@@ -1229,7 +1215,7 @@ void* CTaskComplexWalkAlongsidePed::CreateNextSubTask(void* p) {
             return Func_6b1a60(0x38b, p);
         case 0x38b: {
             void* m = CTask::operator new(0x20);
-            return m ? (void*)new (m) CStandStillInit_6ae(10, 0, 0, 8.0f) : 0;
+            return m ? (void*)::new (m) CTaskSimpleStandStill(10, 0, 0, 8.0f) : 0;
         }
     }
     return 0;
@@ -1270,10 +1256,6 @@ void CBulkView_6ae120::Func_6ae660(unsigned char param_2) {
     return;
 }
 
-class CVtBulkCall_6affa0 {
-public:
-    void Call(); // 0x6affa0
-};
 extern void* gDraftVtable_8bbab4[]; // 0x8bbab4
 void VtBulkCall_639c10(int);        // 0x639c10
 
@@ -1287,21 +1269,18 @@ public:
 unsigned int* CVtBulkView_6ae120::Func_6b1a30(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bbab4;
-    ((CVtBulkCall_6affa0*)(param_1))->Call();
+    ((CTaskComplexPartner*)(param_1))->CTaskComplexPartner::~CTaskComplexPartner(); // 0x6affa0
     if ((param_2 & 1) != 0) {
         VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
 
-struct CTaskMgr_6ae5d0 {
-    char* FindActiveTaskByType(int type); // 0x6ad8f0
-};
 // 0x6ae5d0
 bool CTaskComplexPartner::Func_6ae5d0(int a0) {
     if (field_38) {
         char* intel = (char*)((CPed*)field_38)->m_intelligence;
-        char* task = ((CTaskMgr_6ae5d0*)(intel + 4))->FindActiveTaskByType(field_34);
+        char* task = (char*)((CTaskManager*)(intel + 4))->FindActiveTaskByType(field_34);
         if (task) {
             int owner = *(int*)(task + 0x38);
             if (owner == a0)

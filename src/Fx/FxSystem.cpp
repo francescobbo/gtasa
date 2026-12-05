@@ -430,11 +430,6 @@ void Func_4b2060(int param_1, int param_2, int* param_3) {
     return;
 }
 
-class CTypedBulkCall_4b1560 {
-public:
-    void Call(unsigned char); // 0x4b1560
-};
-
 // Field offsets follow the original object layout.
 class CTypedBulkView_4b155f {
 public:
@@ -447,7 +442,7 @@ public:
 // 0x4b1c50
 void CTypedBulkView_4b155f::Func_4b1c50(int param_2, unsigned char param_3) {
     int param_1 = (intptr_t)this;
-    ((CTypedBulkCall_4b1560*)(*(int*)(this->field_78 + param_2 * 4)))->Call((unsigned char)(param_3));
+    ((FxPrim_c*)(*(int*)(this->field_78 + param_2 * 4)))->Func_4b1560((char)(param_3));
     return;
 }
 

@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CList {
 public:
+    void Func_54ec70(); // 0x54ec70
 };

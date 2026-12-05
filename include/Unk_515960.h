@@ -17,6 +17,7 @@ struct CList_515 {
     int Func_515a70();                                                                   // 0x515a70
     CListEntry_515* Func_515b40(CVector* pos, CListEntry_515* except, bool notFlag8000); // 0x515b40
     CListEntry_515* Func_515c20(CVector* pos, int notFlag8000);                          // 0x515c20 = Func_515b40(pos, 0, b)
+    void Func_515a10(CPed* ped);                                                         // 0x515a10
     CListEntry_515 field_0[16];                                                          // +0x0
 };
 CList_515* Func_515ab0(); // 0x515ab0 the list at 0xbfc040, created on first use

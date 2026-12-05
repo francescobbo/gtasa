@@ -792,12 +792,6 @@ typedef char CVec_46a_size_check[sizeof(CVec_46a) == 12 || sizeof(void*) != 4 ? 
 static CVec_46a* EntityPos_46a(char* e) {
     return *(char**)(e + 0x14) ? (CVec_46a*)(*(char**)(e + 0x14) + 0x30) : (CVec_46a*)(e + 4);
 }
-struct CEntity_46a3 {
-    bool IsStatic_468240(); // 0x468240
-    void AddToMovingList(); // 0x5537f0
-    void AutomobileSetup(); // 0x6ddb50
-    void BikeSetup();       // 0x6edb00
-};
 bool HasCollisionLoaded(CVec_46a* pos, int area); // 0x41baa0
 bool HasIplLoaded(CVec_46a* pos, int area);       // 0x4056f0
 extern CPool_46a* gPedPool_46a3;                  // 0xc018a8
@@ -841,15 +835,15 @@ void CMissionCleanup_46a::CheckCollisionLoaded() {
         if (!HasCollisionLoaded(EntityPos_46a(e), (unsigned char)e[0x2f]) || !HasIplLoaded(EntityPos_46a(e), (unsigned char)e[0x2f]))
             continue;
         *(unsigned*)(e + 0x1c) &= 0xfffbffff;
-        CEntity_46a3* ent = (CEntity_46a3*)e;
-        if (!ent->IsStatic_468240())
+        CPhysical* ent = (CPhysical*)e;
+        if (!ent->IsStaticOrWaitingForCollision())
             ent->AddToMovingList();
         if (type == 1) {
             int vt = *(int*)(e + 0x590);
             if (vt == 0 || vt == 0xb)
-                ent->AutomobileSetup();
+                ((CVehicle*)ent)->AutomobileSetup();
             else if (vt == 9)
-                ent->BikeSetup();
+                ((CVehicle*)ent)->BikeSetup();
         }
     }
 }
@@ -923,8 +917,7 @@ void CUpsideDownCarCheck::UpdateTimers() {
 
 extern CUpsideDownCarCheck gScrB; // 0xac029c
 struct CEntity_46a7 {
-    CVec_46a* GetBoundCentre(CVec_46a* out); // 0x543cd0
-    CVec_46a* GetPosition();                 // 0x404b30
+    CVec_46a* GetPosition(); // 0x404b30 (the CVec_46a return: CVector would not take the by-value argument below)
 };
 extern CCamera gCamera_46a7; // 0xbfc448
 struct CPathFind_46a7 {
@@ -971,8 +964,8 @@ void CStuckCarCheck_46a::Process() {
             if (!(e[0x20] && (v->m_physicalFlags & 0x100)) && !warp)
                 continue;
             float r = *(float*)((*(char**)&gModelInfos[v->m_modelIndex]->m_pColModel) + 0x24);
-            CVec_46a c;
-            if (gCamera_46a7.IsSphereVisible((CVector*)(((CEntity_46a7*)v)->GetBoundCentre(&c)), r))
+            CVector c;
+            if (gCamera_46a7.IsSphereVisible(((CEntity*)v)->GetBoundCentre(&c), r))
                 continue;
             signed char tries = e[0x21];
             CVec_46a pos;
@@ -1010,9 +1003,6 @@ void CStuckCarCheck_46a::Process() {
 extern CStreamedScripts gStreamedScripts;         // 0xabf4d0
 extern char gStreamedScriptRefs_abf4d4[][0x20];   // 0xabf4d4: use count per streamed script
 void SetScriptedBrainTask(char* ped, void* task); // 0x657c60
-struct CTaskSimpleCtor_46ab {
-    void Construct(); // 0x639a10 (CTaskSimple ctor)
-};
 extern void* gFinishBrainVtbl_8a3678[]; // 0x8a3678: CTaskSimpleFinishBrain vtable
 
 struct CSprite2dD_46a {
@@ -1067,7 +1057,7 @@ void CRunningScript::Shutdown() {
             if (brainType == 5) {
                 void* t = CTask::operator new(8);
                 if (t) {
-                    ((CTaskSimpleCtor_46ab*)t)->Construct();
+                    ((CTaskSimple*)t)->Func_639a10();
                     *(void***)t = gFinishBrainVtbl_8a3678;
                 }
                 SetScriptedBrainTask(p, t);

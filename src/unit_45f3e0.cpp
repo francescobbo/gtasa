@@ -5,6 +5,9 @@
 #include "Plane.h"
 #include "Heli.h"
 #include "AnimBlendAssoc.h"
+#include "CompressedMatrix.h"
+#include "Matrix.h"
+#include "Rgba_72f340.h"
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
@@ -103,9 +106,6 @@ struct CReplayTrainRec_462 : CReplayRec_462 {
     char pad_49[3];
 };
 typedef char CReplayTrainRec_462_size_check[sizeof(CReplayTrainRec_462) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
-struct CCompressedMatrix_45f {
-    void CompressFromFullMatrix(const void* m); // 0x5b1d30
-};
 extern char g_bfc060;                                    // 0xbfc060
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 static float Clamp4_45f(float v) {
@@ -168,7 +168,7 @@ void StorePedAnimation_45f6d0(char* ped, char* out) {
 void CReplayRec_462::StoreVehicle(char* v, int index) {
     char* b = (char*)this;
     b[1] = (char)index;
-    ((CCompressedMatrix_45f*)(b + 4))->CompressFromFullMatrix(*(void**)(v + 0x14));
+    ((CCompressedMatrix*)(b + 4))->Compress((CMatrix*)*(void**)(v + 0x14));
     float h = *(float*)(v + 0x4c0);
     if (h > 1000.0)
         h = 1000.0f;
@@ -219,17 +219,13 @@ void CReplayRec_462::StoreAutomobile(char* v, int index) {
 // 0x4605d0
 void CReplayRec_462::Func_4605d0(CAutomobile* v, float a1) { Func_460120(v, a1); }
 
-extern unsigned int g_ababf0_460;    // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
-extern int gScreenW, gScreenH;       // 0xca3db0, 0xca3db4
-void FontSetScale(float w, float h); // 0x736c00
-void Font_736ef0(int a);             // 0x736ef0
-void Font_736e90(int a, int b);      // 0x736e90
-void Font_736d80(float a);           // 0x736d80
-void Font_736e80(int a);             // 0x736e80
-struct CRGBA_72f340 {
-    unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
-};
+extern unsigned int g_ababf0_460;                            // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
+extern int gScreenW, gScreenH;                               // 0xca3db0, 0xca3db4
+void FontSetScale(float w, float h);                         // 0x736c00
+void Font_736ef0(int a);                                     // 0x736ef0
+void Font_736e90(int a, int b);                              // 0x736e90
+void Font_736d80(float a);                                   // 0x736d80
+void Font_736e80(int a);                                     // 0x736e80
 void FontSetColor(CRGBA_72f340 c);                           // 0x736ca0
 void Font_736d30(int a);                                     // 0x736d30
 void PrintString(float x, float y, const unsigned short* s); // 0x738180
@@ -352,7 +348,7 @@ void RecordPed_460fb0(char* p, int index) {
     b[1] = (char)index;
     b[0] = 4;
     b[2] = (char)(int)(*(float*)(p + 0x558) * 40.764328002929688);
-    ((CCompressedMatrix_45f*)(b + 0x18))->CompressFromFullMatrix(*(void**)(p + 0x14));
+    ((CCompressedMatrix*)(b + 0x18))->Compress((CMatrix*)*(void**)(p + 0x14));
     *(short*)(b + 0x2e) = *(short*)(p + 0x4d4);
     u[0x30] = (unsigned char)(*(float*)(p + 0x12c) * 100.0);
     PedRecFlags_460* fl = (PedRecFlags_460*)(b + 0x31);
@@ -481,22 +477,19 @@ void Func_463900();                                        // 0x463900 finish pl
 void Func_462c70();                                        // 0x462c70
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState_9f7540[8];                  // 0x9f7540: 1 full, 2 current
-struct CMatrixCopy_462 {
-    void CopyFrom(const void* m); // 0x5b1230 (rows of a CMatrix)
-};
-extern char gCamMatrix_bfcdbc[];        // 0xbfcdbc
-extern float gUnderWaterness, gInterp;  // 0xd0d07c, 0xd0d05c
-extern char gPlayers[][0x190];          // 0xc100d0 (+0xb0 checked)
-extern unsigned char gPlayerIndex;      // 0xc100bc
-extern char gClockHours, gClockMinutes; // 0xbfd4c7, 0xbfd4c6
-extern short gOldWeather, gNewWeather;  // 0xd0d070, 0xd0d06c (the record keeps the low bytes)
-extern unsigned gTimeInMs_462;          // 0xc0fd74
-extern char gRecords16[16][0x2c];       // 0xce9510 (+0x18: active)
-extern int g_bfc4a4_462;                // 0xbfc4a4
-extern float g_bfc574;                  // 0xbfc574
-extern char g_ce94e9, g_ce94ea;         // 0xce94e9, 0xce94ea
-extern int gCurrArea;                   // 0xbffbe4 (the record keeps the low byte)
-void Func_4619f0();                     // 0x4619f0 (below)
+extern CMatrix gCamMatrix_bfcdbc;                          // 0xbfcdbc
+extern float gUnderWaterness, gInterp;                     // 0xd0d07c, 0xd0d05c
+extern char gPlayers[][0x190];                             // 0xc100d0 (+0xb0 checked)
+extern unsigned char gPlayerIndex;                         // 0xc100bc
+extern char gClockHours, gClockMinutes;                    // 0xbfd4c7, 0xbfd4c6
+extern short gOldWeather, gNewWeather;                     // 0xd0d070, 0xd0d06c (the record keeps the low bytes)
+extern unsigned gTimeInMs_462;                             // 0xc0fd74
+extern char gRecords16[16][0x2c];                          // 0xce9510 (+0x18: active)
+extern int g_bfc4a4_462;                                   // 0xbfc4a4
+extern float g_bfc574;                                     // 0xbfc574
+extern char g_ce94e9, g_ce94ea;                            // 0xce94e9, 0xce94ea
+extern int gCurrArea;                                      // 0xbffbe4 (the record keeps the low byte)
+void Func_4619f0();                                        // 0x4619f0 (below)
 // the vehicle's virtual at vtable +0xbc (returns a vector; class layout of the slot not declared yet)
 static CVector* CallVfunc_bc_462(char* v) { return ((CVector * (__thiscall*)(char*))(*(void***)v)[0xbc / 4])(v); }
 void RecordPed_460fb0(char* ped, int index); // 0x460fb0
@@ -560,7 +553,7 @@ void RecordThisFrame_462de0() {
     }
     char* r = g_9f7538_462 + g_9f7534_462;
     r[0] = 5;
-    ((CMatrixCopy_462*)(r + 4))->CopyFrom(gCamMatrix_bfcdbc);
+    ((CMatrix*)(r + 4))->Func_5b1230(&gCamMatrix_bfcdbc);
     CVector t;
     *(float*)(r + 0x4c) = FindPlayerCoors_560ce0(&t, -1)->x;
     *(float*)(r + 0x50) = FindPlayerCoors_560ce0(&t, -1)->y;
@@ -891,10 +884,6 @@ class CTypedBulkCall_460b10 {
 public:
     void Call(unsigned int*); // 0x460b10
 };
-class CTypedBulkCall_4d8c70 {
-public:
-    void Call(float); // 0x4d8c70
-};
 class CTypedBulkCall_4d8dd0 {
 public:
     void Call(float, float); // 0x4d8dd0
@@ -951,7 +940,7 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
         }
     }
     piVar9 = TypedBulkCall_4de870(iVar11, (int)uVar8, (int)uVar10, 100.0f);
-    ((CTypedBulkCall_4d8c70*)piVar9)->Call((float)(b[2] * gTypedDraft_8a3500));
+    ((CAnimBlendAssociation*)piVar9)->SetCurrentTime((float)(b[2] * gTypedDraft_8a3500));
     *(float*)(piVar9 + 9) = (float)(b[3] * gTypedDraft_8a34f8);
     ((CTypedBulkCall_4d8dd0*)piVar9)->Call(1.0f, 1.0f);
     piVar9[0xc] = 0;
@@ -970,7 +959,7 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
         if (go) {
             piVar9 = TypedBulkCall_4de870(*(int*)(param_1 + 0x18), (int)uVar10, (int)w2, 100.0f);
             if (piVar9 != 0) {
-                ((CTypedBulkCall_4d8c70*)piVar9)->Call(A);
+                ((CAnimBlendAssociation*)piVar9)->SetCurrentTime(A);
                 *(float*)(piVar9 + 9) = B;
                 ((CTypedBulkCall_4d8dd0*)piVar9)->Call(C, 1.0f);
                 piVar9[0xc] = 0;
@@ -988,7 +977,7 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
             int* entry = *(int**)(gTypedDraft_bc612c + idx * 0x14);
             if (entry != 0 && *(char*)((char*)entry + 0x10) != 0) {
                 piVar9 = TypedBulkCall_4de870(*(int*)(param_1 + 0x18), (int)idx, (int)uVar6b, 1000.0f);
-                ((CTypedBulkCall_4d8c70*)piVar9)->Call(A2);
+                ((CAnimBlendAssociation*)piVar9)->SetCurrentTime(A2);
                 *(float*)(piVar9 + 9) = B2;
                 *(float*)(piVar9 + 6) = C2;
                 *(float*)(piVar9 + 7) = 0.0f;
@@ -1213,9 +1202,6 @@ extern CAudioHelper_45f gAERadio;   // 0x93b9e0 (the radio; GetRadioStation 0x4f
 extern CCamHelper_45f gCam_45f;     // 0xbfc448
 extern char g_8a1d6c_45f[];         // 0x8a1d6c
 
-struct CVehicle_70ffe0 {
-    void Func_70ffe0(int a0); // 0x70ffe0 (thiscall on the vehicle)
-};
 void Func_5b34c0(int a0, int a1, int a2);                                                                                   // 0x5b34c0
 void Func_57c480(void* ent);                                                                                                // 0x57c480
 void Func_57c410(void* ent);                                                                                                // 0x57c410
@@ -1281,7 +1267,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3);
 void Func_45f3e0(unsigned char param_1) {
     char* veh = *(char**)(gPlayers[gPlayerIndex] + 0xb0);
     if (*(char*)(veh + 0x4a4) == 2) {
-        ((CVehicle_70ffe0*)veh)->Func_70ffe0(1);
+        ((CVehicle*)veh)->Func_70ffe0(1);
         // the original re-reads the player's vehicle after the call
         veh = *(char**)(gPlayers[gPlayerIndex] + 0xb0);
         int idx = (int)(veh - gVehiclePool->objects) / 0xa18;

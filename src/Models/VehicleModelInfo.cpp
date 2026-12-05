@@ -2,6 +2,7 @@
 #include "ModelInfoRefs.h"
 #include <math.h>
 #include "Vector.h"
+#include "Quaternion.h"
 #include "Vehicle.h"
 #include "BaseModelInfo.h"
 #include "Pool.h"
@@ -986,10 +987,7 @@ void RpClumpAddAtomic_4d3(void* c, void* a);                                    
 void SetAtomicRenderCB_4d3(void* a, void (*cb)());                                   // 0x766fb0
 void VehicleAtomicRenderCB_766a70();                                                 // 0x766a70
 void* AtomicDefaultRenderCB(void* atomic);                                           // 0x77d9b0 (RenderWare)
-struct CQuaternion_4d3 {
-    void Set(const float* m); // 0x5b2b10
-};
-extern float gWheelMirrorOffset_9177a8; // 0x9177a8
+extern float gWheelMirrorOffset_9177a8;                                              // 0x9177a8
 // splits the clump by the frame table: extras taken out, upgrade and dummy positions recorded, doors
 // counted, damage atomics paired, wheels cloned onto the wheel frames (mirrored ones for some)
 // 0x4d31e0
@@ -1025,7 +1023,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
                         u[0] = *(int*)(fr + 0x40);
                         u[1] = *(int*)(fr + 0x44);
                         u[2] = *(int*)(fr + 0x48);
-                        ((CQuaternion_4d3*)(u + 3))->Set((float*)(fr + 0x10));
+                        ((CQuaternion*)(u + 3))->Func_5b2b10((float*)(fr + 0x10));
                         vs->upgrades[idx].parent = parent;
                     }
                 } else {

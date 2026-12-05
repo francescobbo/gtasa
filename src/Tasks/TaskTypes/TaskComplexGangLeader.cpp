@@ -4,9 +4,11 @@
 #include "WanderView.h"
 #include "EventGroup.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include "PedGroup.h"
 #include <stdlib.h>
+#include <new>
 #include <math.h>
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
@@ -15,11 +17,6 @@ extern float g_8a251c;              // 0x8a251c
 extern float g_8badf4;              // 0x8badf4
 extern float g_8badf8;              // 0x8badf8
 extern float g_8a3244;              // 0x8a3244
-struct CTaskCtor_686 {
-    CTask* StandStill(int time, bool a, bool b, float r);                   // 0x651550 CTaskSimpleStandStill (0x20)
-    CTask* TurnToFace(CPed* e, float a, float b);                           // 0x695120 CTaskComplexTurnToFaceEntityOrCoord (0x28)
-    CTask* WanderGang(int a, unsigned char dir, int time, bool b, float r); // 0x699640 CTaskComplexWanderGang (0x38)
-};
 static float Rand01_686() { return (float)(unsigned short)rand() * (1.0 / 32768.0); }
 int GetAnimBlockIndex(int);   // 0x4ddac0
 void RemoveAnimBlockRef(int); // 0x4de160
@@ -76,14 +73,16 @@ void* CTaskComplexGangLeader::CreateNextSubTask(void* p) {
         CPed* m = field_c->membership.GetMember((int)(n * f));
         if (m) {
             void* t = CTask::operator new(0x28);
-            return t ? ((CTaskCtor_686*)t)->TurnToFace(m, g_8badf4, g_8badf8) : 0;
+            if (t)
+                ((CTaskComplexTurnToFaceEntityOrCoord*)t)->Ctor_695120(m, g_8badf4, g_8badf8);
+            return t;
         }
     }
     float f = Rand01_686();
     int r = (int)(f * 100.0);
     if (n >= 3 && r <= 95) {
         void* t = CTask::operator new(0x20);
-        return t ? ((CTaskCtor_686*)t)->StandStill(5000, 0, 0, g_8a251c) : 0;
+        return t ? ((CTaskSimpleStandStill*)t)->Func_651550(5000, 0, 0, g_8a251c) : 0;
     }
     f = Rand01_686();
     field_10 = gTimeMs_c0fd74_686;
@@ -93,7 +92,7 @@ void* CTaskComplexGangLeader::CreateNextSubTask(void* p) {
     if (!t)
         return 0;
     f = Rand01_686();
-    return ((CTaskCtor_686*)t)->WanderGang(4, (unsigned char)(f * 8.0), 5000, 1, g_8a3244);
+    return ::new (t) CTaskComplexWanderGang(4, (unsigned char)(f * 8.0), 5000, 1, g_8a3244);
 }
 
 // 0x686850

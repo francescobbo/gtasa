@@ -19,6 +19,8 @@
 #include <stdio.h>
 #include "Dummy.h"
 #include "Object.h"
+#include "PathFind.h"
+#include "PedIntelligence.h"
 #include "Ped.h"
 #include <new>
 
@@ -1413,21 +1415,18 @@ int Func_853e0c_62d();                                                          
 extern double g_8a1cf8_62d;                                                                                                                                  // 0x8a1cf8
 int Func_407ef0_62d(int a);                                                                                                                                  // 0x407ef0 (draft)
 void* Func_71d270_62d(int size);                                                                                                                             // 0x71d270 the vehicle pool operator new (cdecl)
-struct CPaths_62d {
-    unsigned* Func_4533f0(unsigned* out, float x, float y, float z, int a, float b, int c, int d, int e, int f, int g, unsigned* arr); // 0x4533f0 (thiscall on the path finder)
-};
-extern CPaths_62d gPaths_62d;                                                                                           // 0x9e6a90
-void* Func_6def80_62d(int a, int b, int c);                                                                             // 0x6def80 (draft)
-void Func_4259e0_62d(float* v);                                                                                         // 0x4259e0 (draft)
-void Func_6ddb50_62d();                                                                                                 // 0x6ddb50 (draft)
-void Func_560070_62d(void* a);                                                                                          // 0x560070 (draft)
-void Func_5b11d0_62d(void* a);                                                                                          // 0x5b11d0 (draft)
-void Func_4314d0_62d(void* a);                                                                                          // 0x4314d0 (draft)
-char Func_7124a0_62d();                                                                                                 // 0x7124a0 (draft)
-float Func_854350_62d();                                                                                                // 0x854350 (draft)
-float Func_8547ea_62d();                                                                                                // 0x8547ea (draft)
-char Func_583820_62d(float* a, float* b, int c, int d, int e, int f, int g, int h, int i);                              // 0x583820 (draft)
-void Func_57dc80_62d(float* p, float v, int a, short* out, int b, unsigned char* c, int d, int e, int f, int g, int h); // 0x57dc80 (draft)
+extern CPathFind gPaths_62d;                                                                                                                                 // 0x9e6a90
+void* Func_6def80_62d(int a, int b, int c);                                                                                                                  // 0x6def80 (draft)
+void Func_4259e0_62d(float* v);                                                                                                                              // 0x4259e0 (draft)
+void Func_6ddb50_62d();                                                                                                                                      // 0x6ddb50 (draft)
+void Func_560070_62d(void* a);                                                                                                                               // 0x560070 (draft)
+void Func_5b11d0_62d(void* a);                                                                                                                               // 0x5b11d0 (draft)
+void Func_4314d0_62d(void* a);                                                                                                                               // 0x4314d0 (draft)
+char Func_7124a0_62d();                                                                                                                                      // 0x7124a0 (draft)
+float Func_854350_62d();                                                                                                                                     // 0x854350 (draft)
+float Func_8547ea_62d();                                                                                                                                     // 0x8547ea (draft)
+char Func_583820_62d(float* a, float* b, int c, int d, int e, int f, int g, int h, int i);                                                                   // 0x583820 (draft)
+void Func_57dc80_62d(float* p, float v, int a, short* out, int b, unsigned char* c, int d, int e, int f, int g, int h);                                      // 0x57dc80 (draft)
 
 static void DeletePed_62d(char* ped) {
     WorldRemove((CEntity*)ped);
@@ -1822,9 +1821,7 @@ create:
 CAttrMgr* GetPedAttractorManager();                         // 0x608cd0
 void Func_607180(char* fx, CEntity* e, CPed* ped, float f); // 0x607180 registers the ped at the attractor
 struct CIntel_631 {
-    void Func_61ce70(int a0); // 0x61ce70
-    void Func_61dfa0();       // 0x61dfa0 (+0x34 HandleEvents)
-    void Func_624900();       // 0x624900
+    void Func_624900(); // 0x624900
 };
 struct CEventAttractorRaw_631 {
     void* Func_4b6bc0(char* fx, CEntity* e, bool b); // 0x4b6bc0 CEventAttractor ctor
@@ -1953,7 +1950,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     if (!ped)
         return false;
     ped->SetCharCreatedBy(1);
-    CIntel_631* intel = (*(CIntel_631**)&ped->m_intelligence);
+    CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
     intel->Func_61ce70(mode == -1 ? 2 : mode);
     CTask* wander = GetWanderTaskByPedType_69ece0_630(ped);
     ((CTaskMgr*)((*(char**)&ped->m_intelligence) + 4))->SetTask(wander, 4, 0);
@@ -1963,7 +1960,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     ((CEventAttractorRaw_631*)ev)->Func_4b6bc0(fx, e, 1);
     *(short*)(ev + 0xe) = 0xe9;
     ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add((CEvent*)ev, 0);
-    ((*(CIntel_631**)&ped->m_intelligence))->Func_61dfa0();
+    ((CPedIntelligence*)ped->m_intelligence)->Func_61dfa0();
     ((*(CIntel_631**)&ped->m_intelligence))->Func_624900();
     ((CEventAttractorRaw_631*)ev)->Func_4b6c70();
     return true;
@@ -2099,23 +2096,13 @@ int GetLoadedCopPed();                                                          
 bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode);                                                                           // 0x631fc0
 int Func_407320_633(int lo, int hi);                                                                                                                // 0x407320 random int in [lo, hi)
 // ---- 0x632500: the population's add-ped tick
-struct CPaths_632 {
-    bool Func_452280(float px, float py, float x1, float y1, float x2, float y2, CVector* out, int* nodeA, int* nodeB,
-                     float* f, bool b, int c);                         // 0x452280 a spawn point between the ranges
-    void AddLaneOffset(int a, int b, short lanes, float* x, float* y); // 0x451390
-};
-extern CPaths_632 gPaths;   // 0x9e6a90
+extern CPathFind gPaths;    // 0x9e6a90
 extern char* gPathNodes[];  // 0x9e7294 the node arrays per area (0x1c per node, +0x1a density)
 extern CCamera gCamera_632; // 0xbfc448
 struct CScriptBrains_632 {
     void CheckBrains(char* e, char type, int unused); // 0x4756e0
 };
-extern CScriptBrains_632 gBrains; // 0xb08648
-struct CObjectInit_632 {
-    static void* operator new(size_t size); // 0x5b90b0
-    void* Ctor(int model, bool create);     // 0x5b8f40
-};
-CObjectInit_632* ObjectNew_632(unsigned size);                                                                                              // 0x5b90b0 the object pool
+extern CScriptBrains_632 gBrains;                                                                                                           // 0xb08648
 CTask* GetWanderTaskByPedType_69ece0(CPed* ped);                                                                                            // 0x69ece0
 CEntity* Func_725200(CVector* pos, int kind);                                                                                               // 0x725200 (an object at pos)
 bool Func_62d4d0(int* type, int* model, bool a, bool b);                                                                                    // 0x62d4d0 the next ped type / model
@@ -2267,7 +2254,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
     bool cops = type == 6 && *(int*)(FindPlayerWanted(-1) + 0x2c) > 0;
     CVector pos;
     float dir;
-    if (!gPaths.Func_452280(player.x, player.y, r1, r2, r3, r4, &pos, &nodeA, &nodeB, &dir, cops, 0))
+    if (!gPaths.GeneratePedCreationCoors(player.x, player.y, r1, r2, r3, r4, &pos, &nodeA, &nodeB, &dir, cops, 0))
         return underBudget;
     {
         unsigned char db = gPathNodes[(unsigned short)nodeB][(nodeB >> 16) * 0x1c + 0x1a] & 0xf;
@@ -2549,8 +2536,8 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                     CTask* t = m ? (CTask*)((CTaskInit*)m)->Func_493f00(6, (unsigned char)Func_407320_62d(0, 8), 1) : 0;
                     ((CTaskMgr*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
                 } else if (type != 6) {
-                    void* m = ObjectNew_632(0x17c);
-                    CEntity* obj = m ? (CEntity*)((CObjectInit_632*)m)->Ctor(g_93fe30, 1) : 0;
+                    void* m = CObject::operator new(0x17c);
+                    CEntity* obj = m ? (CEntity*)::new (m) CObject(g_93fe30, true) : 0;
                     WorldAdd_57c410_62d(obj);
                     ((CTaskMgr*)((char*)ped->m_intelligence + 4))->SetTask(GetWanderTaskByPedType_69ece0(ped), 4, 0);
                     CVector off;

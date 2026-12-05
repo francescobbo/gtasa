@@ -104,9 +104,6 @@ void* __stdcall Func_6a37e0(int type) {
     return 0;
 }
 
-struct CStandStillInit_6a3 {
-    CStandStillInit_6a3(int time, char a, char b, float r); // 0x651550 (0x20)
-};
 // after a finished get-up (its +0x8): a stand-still
 // 0x6a38b0
 void* CTaskComplexGetUpAndStandStill::CreateNextSubTask(void* p) {
@@ -116,7 +113,7 @@ void* CTaskComplexGetUpAndStandStill::CreateNextSubTask(void* p) {
         case 0xcd:
             if (((char*)m_pSubTask)[8]) {
                 void* m = CTask::operator new(0x20);
-                return m ? (void*)new (m) CStandStillInit_6a3(0, 0, 0, 8.0f) : 0;
+                return m ? (void*)::new (m) CTaskSimpleStandStill(0, 0, 0, 8.0f) : 0;
             }
             return 0;
     }
@@ -184,17 +181,12 @@ CTaskSimpleClimb::~CTaskSimpleClimb() {
     }
 }
 
-class CNextBulkCall_60bd00 {
-public:
-    int Call(short, int, float, char, char, char); // 0x60bd00
-};
-
 // 0x6a5a30
 void CTaskSimpleClimb::Func_6a5a30(void* ped) {
     if (((CPed*)ped)->IsPlayer()) {
         int t = (signed char)field_d;
-        if (t == 3) ((CNextBulkCall_60bd00*)ped)->Call((short)0x163, 0, 1.0f, 0, 0, 0);
-        else if (t == 2) ((CNextBulkCall_60bd00*)ped)->Call((short)0x162, 0, 1.0f, 0, 0, 0);
+        if (t == 3) ((CPed*)ped)->Say((short)0x163, 0, 1.0f, 0, 0, 0);
+        else if (t == 2) ((CPed*)ped)->Say((short)0x162, 0, 1.0f, 0, 0, 0);
     }
 }
 

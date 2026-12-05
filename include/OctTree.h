@@ -6,7 +6,7 @@
 class COctTreeBase {
 public:
     COctTreeBase();                                                         // 0x5c0300
-    int Func_5bfd30();                                                      // 0x5bfd30
+    __declspec(noinline) int Func_5bfd30();                                 // 0x5bfd30
     int Func_5bfb40();                                                      // 0x5bfb40 the number of children (the shorts at +0xa that are >= 0)
     void Func_5c0280();                                                     // 0x5c0280
     bool Func_5c0350(unsigned char a0, unsigned char a1, unsigned char a2); // 0x5c0350 (slot 0 of the node's vtable, 0x8b20ac)

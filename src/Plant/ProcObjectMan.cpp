@@ -256,12 +256,6 @@ void CBulkView_5b9e0b::Func_5ba060(float param_2, float param_3, float param_4) 
     return;
 }
 
-// Calling Func_5bab40 through this view keeps the compiler from inlining its body here (the original calls it).
-class CProcObjInfoCall_5bab40 {
-public:
-    int Call(float*); // 0x5bab40
-};
-
 // 0x5bb3e0
 char CProcObjMan_5bb::Func_5bb3e0(CPlantRec54_5f9* r) {
     char cVar1 = '\0';
@@ -271,7 +265,7 @@ char CProcObjMan_5bb::Func_5bb3e0(CPlantRec54_5f9* r) {
         CProcObjInfo_5ba* info = infos;
         do {
             if (info->surface == *((unsigned char*)r + 0x46))
-                local_8 = local_8 + ((CProcObjInfoCall_5bab40*)info)->Call((float*)r);
+                local_8 = local_8 + info->Func_5bab40((float*)r);
             i++;
             info++;
         } while (i < numInfos);
@@ -323,11 +317,6 @@ void CProcObjMan_5bb::Func_5bb430(CPlantRec54_5f9* r) {
     }
 }
 
-class CLayoutBulkCall_4b0300 {
-public:
-    void Call(unsigned int*); // 0x4b0300
-};
-
 // Field offsets follow the original object layout.
 class CLayoutBulkView_5b9e0b {
 public:
@@ -337,7 +326,7 @@ public:
 // 0x5ba340
 void CLayoutBulkView_5b9e0b::Func_5ba340(void* param_2) {
     int param_1 = (intptr_t)this;
-    ((CLayoutBulkCall_4b0300*)((void*)(param_1 + 0x4c08)))->Call((unsigned int*)(param_2));
+    ((CList_4b0300*)((void*)(param_1 + 0x4c08)))->AddToFront((CListNode_4b0300*)(param_2));
     return;
 }
 

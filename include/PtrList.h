@@ -7,5 +7,7 @@ class CPtrList {
 public:
     void AddItem(void* item);    // 0x542ec0 a new node (0x567e30) at the head
     void DeleteItem(void* item); // 0x542f00 unlinks and frees the first node holding item
+    bool IsMember(void* item);   // 0x567cb0
+    void Flush();                // 0x567ec0 unlinks and frees every node
     CPtrNode* head;              // +0x0
 };

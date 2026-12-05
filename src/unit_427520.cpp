@@ -16,10 +16,14 @@
 #include "Unk_422467.h"
 #include "BaseModelInfo.h"
 #include "Vector.h"
+#include "Entity.h"
+#include "Camera.h"
+#include "StuckCarCheck.h"
 #include "Unk_unit_427520.h"
 #include "Unk_515960.h"
 #include "Unk_548b80.h"
 #include <math.h>
+#include <new>
 #include <string.h>
 #include <stdlib.h>
 void Func_42b6c0(CHeli*, float, float, int); // 0x42b6c0
@@ -303,29 +307,21 @@ struct CPtrNode_42f {
     char* item;
     CPtrNode_42f* next;
 };
-extern unsigned short g_93fe04; // 0x93fe04
-extern unsigned short g_93fe08; // 0x93fe08
-extern unsigned short g_93fe0c; // 0x93fe0c
-struct CEntity_42f3 {
-    void GetBoundCentre(CVector* out); // 0x543cd0
-    CVector* GetPosition();            // 0x404b30
-    CVector* GetForward(CVector* out); // 0x41dbf0
-};
+extern unsigned short g_93fe04;                                                  // 0x93fe04
+extern unsigned short g_93fe08;                                                  // 0x93fe08
+extern unsigned short g_93fe0c;                                                  // 0x93fe0c
 float DistAlongLine2D(float px, float py, float dx, float dy, float x, float y); // 0x4114d0
 void Func_427bc0_42f(char* obj, char* veh, float* speed, float cruise);          // 0x427bc0
 void Func_427d40(char* obstacle, char* vehicle, float* left, float* right);
 void Func_428310(char* obstacle, char* vehicle, float* left, float* right);
 void Func_428560(char* obstacle, char* vehicle, float* left, float* right);
-struct CObstacleTransform_42f {
-    void UpdateMatrix(CMatrix* matrix); // 0x5600f0
-};
 
 static bool HasTrafficScanFlag_42f(char* entity) {
     return *(unsigned short*)(entity + 0x2c) != gScanCode && (entity[0x1c] & 1);
 }
 
 static float TrafficObstacleHeight_42f(const CVector* position, char* vehicle) {
-    CEntity_42f3* entity = (CEntity_42f3*)vehicle;
+    CEntity* entity = (CEntity*)vehicle;
     float height = position->z - entity->GetPosition()->z;
     if (height >= 0.0)
         return position->z - entity->GetPosition()->z;
@@ -333,7 +329,7 @@ static float TrafficObstacleHeight_42f(const CVector* position, char* vehicle) {
 }
 static __forceinline double VehicleObstacleHeight_42f(char* entity, char* vehicle) {
     char* matrix = *(char**)(entity + 0x14);
-    CEntity_42f3* veh = (CEntity_42f3*)vehicle;
+    CEntity* veh = (CEntity*)vehicle;
 #define POSZ_42f ((matrix ? (CVector*)(matrix + 0x30) : (CVector*)(entity + 4))->z)
     double z = POSZ_42f;
     if (z - veh->GetPosition()->z < 0.0)
@@ -357,17 +353,17 @@ void Func_42f300(CPtrNode_42f** list, char* v, float x1, float y1, float x2, flo
         if (m != g_93fe04 && m != g_93fe08 && m != g_93fe0c)
             continue;
         CVector c;
-        ((CEntity_42f3*)o)->GetBoundCentre(&c);
+        ((CEntity*)o)->GetBoundCentre(&c);
         if (!(c.x > x1) || !(c.x < x2) || !(c.y > y1) || !(c.y < y2))
             continue;
-        if (!((float)fabs(c.z - ((CEntity_42f3*)v)->GetPosition()->z) < 10.0f))
+        if (!((float)fabs(c.z - ((CEntity*)v)->GetPosition()->z) < 10.0f))
             continue;
         float* m14 = *(float**)(v + 0x14);
-        CVector* vp = ((CEntity_42f3*)v)->GetPosition();
-        float d = DistAlongLine2D(vp->x, ((CEntity_42f3*)v)->GetPosition()->y, m14[4], m14[5], c.x, c.y);
+        CVector* vp = ((CEntity*)v)->GetPosition();
+        float d = DistAlongLine2D(vp->x, ((CEntity*)v)->GetPosition()->y, m14[4], m14[5], c.x, c.y);
         CVector f;
-        double dz = ((CEntity_42f3*)v)->GetForward(&f)->z * d;
-        float z = (float)(((CEntity_42f3*)v)->GetPosition()->z + dz);
+        double dz = ((CEntity*)v)->GetForward(&f)->z * d;
+        float z = (float)(((CEntity*)v)->GetPosition()->z + dz);
         float e = c.z - z;
         if (!(0.0f <= e))
             e = -e;
@@ -389,7 +385,7 @@ void ScanSteeringVehicles_42f(CPtrNode_42f** list, char* vehicle, char* ignore,
             continue;
         *(unsigned short*)(entity + 0x2c) = gScanCode;
         CVector centre;
-        ((CEntity_42f3*)entity)->GetBoundCentre(&centre);
+        ((CEntity*)entity)->GetBoundCentre(&centre);
         if (centre.x > x1 && centre.x < x2 && centre.y > y1 && centre.y < y2 && VehicleObstacleHeight_42f(entity, vehicle) < 8.0 && entity != vehicle && (!(vehicle[0x42b] & 8) || !(entity[0x42b] & 8)))
             Func_427d40(entity, vehicle, left, right);
     }
@@ -425,7 +421,7 @@ void ScanSteeringObjects_42f(CPtrNode_42f** list, char* vehicle,
         CMatrix*& matrix = *(CMatrix**)(entity + 0x14);
         if (!matrix) {
             ((CPlaceable*)entity)->AllocateMatrix();
-            ((CObstacleTransform_42f*)(entity + 4))->UpdateMatrix(matrix);
+            ((CSimpleTransform*)(entity + 4))->UpdateMatrix(matrix);
         }
         if (0.8999999761581421 < matrix->at.z)
             Func_428560(entity, vehicle, left, right);
@@ -814,14 +810,7 @@ void Func_430be0(char* v, CVector* target) {
     v_t->m_steerAngle = turn;
 }
 
-struct CNodeAddress_431d {
-    CNodeAddress_431d() {}
-    unsigned short area, node;
-};
-struct CPathFind_431d {
-    CNodeAddress_431d FindNodeClosestToCoorsFavourDirection(CVector pos, int type, float dirX, float dirY); // 0x4537e0
-};
-extern CPathFind_431d gPaths_431d; // 0x9e6a90
+extern CPathFind gPaths_431d; // 0x9e6a90
 // (name from behaviour) puts the vehicle on the road network: the car node nearest it along its heading
 // (+0x14 matrix up), then of that node's links the one nearest it; old / new node +0x390 / +0x394
 // (swapped when the vehicle faces the other way), then 0x42d290
@@ -835,7 +824,7 @@ void JoinCarWithRoadSystem_4314d0(char* v) {
     *(unsigned short*)(v + 0x390) = 0xffff;
     *(int*)(v + 0x3a6) = -1;
     char* m = *(char**)(v + 0x14);
-    CNodeAddress_431d r = gPaths_431d.FindNodeClosestToCoorsFavourDirection(m ? *(CVector*)(m + 0x30) : *(CVector*)(v + 4), 0, *(float*)(m + 0x10), *(float*)(m + 0x14));
+    CNodeAddress_456 r = gPaths_431d.FindNodeClosestToCoorsFavourDirection(m ? *(CVector*)(m + 0x30) : *(CVector*)(v + 4), 0, *(float*)(m + 0x10), *(float*)(m + 0x14));
     unsigned near = *(unsigned*)&r;
     if ((short)near == -1 || !gPathNodes_42d[near & 0xffff])
         return;
@@ -886,9 +875,6 @@ struct CPathRoute_4317 {
 };
 extern CPathRoute_4317 gPathRoute_4317; // 0x9e6a90
 extern unsigned gForbiddenNode;         // 0x914840
-struct CAutoPilotRoute_4317 {
-    void AdvanceRoute(); // 0x41c7a0
-};
 
 // 0x4317b0
 char Func_4317b0_41e(char* v, CVector* destination, int, int water) {
@@ -907,7 +893,7 @@ char Func_4317b0_41e(char* v, CVector* destination, int, int water) {
         *count = 0;
         return 1;
     }
-    CAutoPilotRoute_4317* pilot = (CAutoPilotRoute_4317*)(v + 0x390);
+    CAutoPilot* pilot = (CAutoPilot*)(v + 0x390);
     *(unsigned short*)(v + 0x398) = 0xffff;
     *(unsigned*)(v + 0x390) = route[0];
     pilot->AdvanceRoute();
@@ -1064,7 +1050,7 @@ void Func_431b80(CVehicle* vehicle) {
         gPathRoute_4317.DoPathSearch(0, *vehicle->GetPosition(), to, destination, route, routeCount, 8, 0,
                                      999999.875f, 0, 999999.875f, (v[0x3db] >> 6) & 1, current,
                                      vehicle->m_modelIndex == 0x21b, 0);
-        ((CAutoPilotRoute_4317*)(v + 0x390))->AdvanceRoute();
+        ((CAutoPilot*)(v + 0x390))->AdvanceRoute();
     }
     v[0x3c5] = 0;
 }
@@ -1686,6 +1672,7 @@ void GenerateOneRandomCar_431fb0() {
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 bool IsBoatModel_434(int id);                  // 0x4cfad0
 void* VehicleNew(unsigned size);               // 0x71d270
+// kept: the real CBoat has no class operator new (0x71d270, size 0x7e8); placement new on VehicleNew cost the match of 0x434170
 struct CBoatCtor_434 {
     char d_0[0x7e8];                         // the boat's size (placeholder layout)
     static void* operator new(size_t size);  // 0x71d270 (vehicle pool operator new)
@@ -1849,7 +1836,7 @@ bool Func_429140_434(char* vehicle) {
     unsigned previousNextNode = nextNode;
     unsigned* route = (unsigned*)(vehicle + 0x3f8);
     short& count = *(short*)(vehicle + 0x418);
-    CAutoPilotRoute_4317* pilot = (CAutoPilotRoute_4317*)(vehicle + 0x390);
+    CAutoPilot* pilot = (CAutoPilot*)(vehicle + 0x390);
     if (count <= 0) {
         CEntity* entity = (CEntity*)vehicle;
         gPathRoute_4317.DoPathSearch(0, *entity->GetPosition(), nextNode, *(CVector*)(vehicle + 0x3ec),
@@ -1950,21 +1937,21 @@ void Func_434630(CPtrNode_42f** list, char* v, float x1, float y1, float x2, flo
             continue;
         *(unsigned short*)(o + 0x2c) = gScanCode;
         CVector c;
-        ((CEntity_42f3*)o)->GetBoundCentre(&c);
+        ((CEntity*)o)->GetBoundCentre(&c);
         if (!(c.x > x1) || !(c.x < x2) || !(c.y > y1) || !(c.y < y2))
             continue;
         double cz = c.z;
-        double h = cz - ((CEntity_42f3*)v)->GetPosition()->z;
+        double h = cz - ((CEntity*)v)->GetPosition()->z;
         if (!(0.0 <= h))
-            h = -(cz - ((CEntity_42f3*)v)->GetPosition()->z);
+            h = -(cz - ((CEntity*)v)->GetPosition()->z);
         if (!(h < 10.0))
             continue;
         float* m14 = *(float**)(v + 0x14);
-        CVector* vp = ((CEntity_42f3*)v)->GetPosition();
-        float d = DistAlongLine2D(vp->x, ((CEntity_42f3*)v)->GetPosition()->y, m14[4], m14[5], c.x, c.y);
+        CVector* vp = ((CEntity*)v)->GetPosition();
+        float d = DistAlongLine2D(vp->x, ((CEntity*)v)->GetPosition()->y, m14[4], m14[5], c.x, c.y);
         CVector f;
-        double dz = ((CEntity_42f3*)v)->GetForward(&f)->z * d;
-        float z = (float)(((CEntity_42f3*)v)->GetPosition()->z + dz);
+        double dz = ((CEntity*)v)->GetForward(&f)->z * d;
+        float z = (float)(((CEntity*)v)->GetPosition()->z + dz);
         float e = c.z - z;
         if (!(0.0f <= e))
             e = -e;
@@ -2121,11 +2108,8 @@ void GenerateRandomCars() {
         Func_431910_436();
 }
 
-struct CUpsideDownCars_4367 {
-    void Remove(int handle); // 0x468b30
-};
-extern CUpsideDownCars_4367 gList_b08408; // 0xb08408
-void Func_434e70_4367(char* v);           // 0x434e70
+extern CStuckCarCheck_46a gList_b08408; // 0xb08408
+void Func_434e70_4367(char* v);         // 0x434e70
 // a vehicle teleported to (x, y, z) (ground when z <= -100; with addHeight raised by its centre of mass
 // height): its upside-down check dropped, the space cleared, cars / bikes set on their wheels
 // 0x4367a0
@@ -2139,7 +2123,7 @@ void SetCarCoordinates(char* veh, float x, float y, float z, int b, char addHeig
         z = ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase() + z;
     typedef void(__thiscall * V4)(char*, int);
     (*(V4*)(*(char**)veh + 0x10))(veh, 0);
-    gList_b08408.Remove(handle);
+    gList_b08408.ClearStuckFlag(handle);
     typedef void(__thiscall * V14)(char*, CVector, int);
     {
         CVector p = {x, y, z};
@@ -2511,7 +2495,7 @@ static CMatrix* ObstacleMatrix_428(char* obstacle) {
     CMatrix*& matrix = *(CMatrix**)(obstacle + 0x14);
     if (!matrix) {
         ((CPlaceable*)obstacle)->AllocateMatrix();
-        ((CObstacleTransform_42f*)(obstacle + 4))->UpdateMatrix(matrix);
+        ((CSimpleTransform*)(obstacle + 4))->UpdateMatrix(matrix);
     }
     return matrix;
 }
@@ -3034,10 +3018,6 @@ void Func_431280(int param_1) {
     BulkCall_42b4a0(param_1);
 }
 
-class CCastBulkCall_70b040 {
-public:
-    int Call(); // 0x70b040
-};
 extern double gCastDraft_8a1d38;                   // 0x8a1d38
 extern double gCastDraft_8a1fa8;                   // 0x8a1fa8
 extern float gCastDraft_8a2444;                    // 0x8a2444
@@ -3072,7 +3052,7 @@ void Func_42b390(int param_1) {
     void* pvVar3 = CastBulkCall_560da0(-1, false);
     if (pvVar3 != 0) {
         pvVar3 = CastBulkCall_560da0(-1, false);
-        if (((CCastBulkCall_70b040*)(pvVar3))->Call() == 5) {
+        if (((CVehicle*)(pvVar3))->Func_70b040() == 5) {
             pvVar3 = CastBulkCall_560da0(-1, false);
             CastBulkCall_42aeb0(param_1, (intptr_t)pvVar3);
         }
@@ -3258,10 +3238,7 @@ float __fastcall Ext_4219e0(float* v, int);                       // 0x4219e0 CV
 struct CNodeAddress_427520 {
     char Func_421a90(void* other); // 0x421a90 compares two (area, node) shorts
 };
-struct CCameraSphere_427520 {
-    char Func_421f00(const float* centre, float radius); // 0x421f00 (the camera, 0xbfc448)
-};
-extern CCameraSphere_427520 gCamera_427520;                                                                                                                                                 // 0xbfc448
+extern CCamera gCamera_427520;                                                                                                                                                              // 0xbfc448
 void* Ext_422640(int modelIndex, int a2);                                                                                                                                                   // 0x422640
 void Ext_422980(void* v, int a2, int a3, int a4, int a5, int a6);                                                                                                                           // 0x422980
 int Ext_422b70(int a1);                                                                                                                                                                     // 0x422b70
@@ -4402,7 +4379,7 @@ int Draft_42e0f0(char* veh, int a2) {
         pos[2] = ((float(__thiscall*)(char*))(*(void***)police)[0x35])(police) + bestZ;
         float rad = *(float*)(*(char**)(gModelInfos_427520[*(short*)(police + 0x22)] + 0x14) + 0x24);
         short count = 1;
-        if (((CVehicle_427520*)police)->IsOnScreen() || !gCamera_427520.Func_421f00(pos, rad)) {
+        if (((CVehicle_427520*)police)->IsOnScreen() || !gCamera_427520.IsSphereVisible((CVector*)pos, rad)) {
             Ext_581ea0(pos, rad, 1, &count, 2, 0, 0, 1, 1, 0, 0);
         }
         if (count == 0) {

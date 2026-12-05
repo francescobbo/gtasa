@@ -11,6 +11,8 @@
 #include "Vector.h"
 #include <stdlib.h>
 #include "DriveTarget.h"
+#include "LineUp.h"
+#include "VehicleAnimGroup.h"
 #include "PointRoute.h"
 #include "Matrix.h"
 // the IK chain manager at 0xca21e0 (unit_6355d0.cpp)
@@ -24,13 +26,6 @@ extern CIKChains_65f gIkMgr;     // 0xca21e0
 int RandomRange(int lo, int hi); // 0x407320
 CPed* FindPlayerPed(int player); // 0x560ee0
 extern unsigned g_c0fd74_65f;    // 0xc0fd74
-// a drive target (0x1c): position, a radius (0x8ba1e0), an end time and two values (CarEnterExit.cpp)
-struct CDriveTarget_65f {
-    void* Func_676300(CVector* pos, int time, int a, int b);    // 0x676300
-    void Func_676340();                                         // 0x676340 (empty dtor)
-    void Func_677940(void* ped, CReferenced* veh, void* assoc); // 0x677940 (applies the target to the vehicle)
-    char data[0x1c];
-};
 class CUnk_65e5f0;
 void Func_4680f0(CUnk_65e5f0*); // 0x4680f0
 int Func_675820(int, int);      // 0x675820
@@ -302,7 +297,7 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CReferenced* veh, int a1, int a2) {
         void* m = ::operator new(0x1c);
         CVector zero;
         zero.x = zero.y = zero.z = 0.0f;
-        field_10 = m ? ((CDriveTarget_65f*)m)->Func_676300(&zero, 0, *(int*)(src + 0x14), *(int*)(src + 0x18)) : 0;
+        field_10 = m ? ((CDriveTarget*)m)->Func_676300(&zero, 0, *(int*)(src + 0x14), *(int*)(src + 0x18)) : 0;
     }
     field_5c &= 0xfc;
     field_44 = 0.0f;
@@ -319,7 +314,7 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0 (the callback)
 CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     if (field_8)
         field_8->RemoveReference(&field_8);
-    CDriveTarget_65f* t = (CDriveTarget_65f*)field_10;
+    CDriveTarget* t = (CDriveTarget*)field_10;
     if (t) {
         t->Func_676340();
         ::operator delete(t);
@@ -402,8 +397,8 @@ bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
             if (a)
                 break;
         }
-        ((CDriveTarget_65f*)field_10)->Func_677940(ped, field_8, a);
-        CDriveTarget_65f* t = (CDriveTarget_65f*)field_10;
+        ((CLineUp*)field_10)->Func_677940(ped, field_8, a); // the 0x1c drive target is the line-up object of 0x677940
+        CDriveTarget* t = (CDriveTarget*)field_10;
         if (t) {
             t->Func_676340();
             ::operator delete(t);
@@ -418,11 +413,6 @@ bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
 
 // the finish callback of the car-drive start anim (0x666e40): flag 0x20 and the anim cleared, the
 // vehicle's 0x70d1f0(1), and its driver gets the vehicle's 0x182 anim of its group
-struct CAnimGroups_660 {
-    int Func_71e250(int id); // 0x71e250
-    char record[0x94];
-};
-extern CAnimGroups_660 gVehicleAnimGroups[]; // 0xcb9468
 // 0x660030
 void Func_660030(void* assoc, void* data) {
     CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)data;

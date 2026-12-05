@@ -2,6 +2,14 @@
 // CSurfaceInfos: shared class of the units' copies CSurfaceInfos_415, CSurfaceInfos_4162, CSurfaceInfos_4ec, CSurfaceInfos_504, CSurfaceInfos_55, CSurfaceInfos_556, CSurfaceInfos_55c, CSurfaceInfos_5ba, CSurfaceInfos_5f7, CSurfaceInfos_5f7c, CSurfaceInfos_5f9, CSurfaceInfos_5fd, CSurfaceInfos_5fe, CSurfaceInfos_5ff, CSurfaceInfos_600f, CSurfaceInfos_601, CSurfaceInfos_60f, CSurfaceInfos_62e, CSurfaceInfos_632, CSurfaceInfos_699, CSurfaceInfos_6df, CSurfaceInfos_749, CSurfaceInfos_c0c750, CSurfaceInfos_c7 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+// one 12-byte entry of the surface table at 0xc0c750 + 0x90 (data\surfinfo.dat, data\surfaud.dat)
+struct CSurfaceEntry_c0c750 {
+    unsigned char grip;    // +0x0: value * 10
+    unsigned char wetGrip; // +0x1: value * 100
+    char pad_2[2];
+    unsigned int flags;  // +0x4
+    unsigned int flags2; // +0x8
+};
 class CSurfaceInfos {
 public:
     int Func_5771b0(int surface);               // 0x5771b0  (from unit_6a51e0.cpp)
@@ -47,4 +55,13 @@ public:
     bool Func_577110(int a0);                   // 0x577110  (from Vehicle.cpp)
     bool Func_577130(int a0);                   // 0x577130  (from Vehicle.cpp)
     bool Func_577150(int a0);                   // 0x577150  (from Vehicle.cpp)
+    int GetFxKind(int surface);                 // 0x576e10 flags >> 8 & 7 (name from its use in unit_49f47b.cpp)
+    int Func_576fd0(int a0);                    // 0x576fd0 (from unit_568ca0.cpp)
+    int Func_576ff0(int a0);                    // 0x576ff0 (from unit_568ca0.cpp)
+    void LoadAdhesionTable();                   // 0x573f40 (from unit_568ca0.cpp)
+    float Func_576d60(int surface);             // 0x576d60 (from unit_568ca0.cpp)
+    void LoadSurfaceInfos();                    // 0x577330 (from unit_568ca0.cpp)
+    void LoadSurfaceAudioInfos();               // 0x577a90 (from unit_568ca0.cpp)
+    float adhesion[6][6];                       // +0x0 (from unit_568ca0.cpp)
+    CSurfaceEntry_c0c750 entries[179];          // +0x90 (from unit_568ca0.cpp)
 };

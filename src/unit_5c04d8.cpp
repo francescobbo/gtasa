@@ -1,8 +1,12 @@
 #include <string.h>
 #include "AssocGroup.h"
 #include "AnimStaticAssoc.h"
+#include "AnimBlendAssoc.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "DraftArg.h"
 #include "Fx.h"
+#include "FxManager.h"
+#include "Directory.h"
 #include "Wanted.h"
 #include "PlayerInfo.h"
 #include "ModelInfo.h"
@@ -69,14 +73,6 @@ public:
 
 // ---- the cutscene manager's data (statics at 0xc4ede0-0xc510a0; layout from 0x5cb4b0 / 0x5cc1d0 / 0x5cc740)
 // CTaskSimpleCarSetPedOut (include/tasks/TaskSimpleClasses.h; that header clashes with this unit's placeholders)
-struct CTaskCarSetPedOut_5cb {
-    CTaskCarSetPedOut_5cb(void* veh, int a1, bool a2); // 0x66c9a0
-    ~CTaskCarSetPedOut_5cb();                          // 0x66ca30
-    bool ProcessPed(void* ped);                        // 0x66cdf0
-    char pad_0[0x11];
-    char field_11; // +0x11
-    char pad_12[6];
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern char gCutsceneName_c50f7c[]; // 0xc50f7c
 extern char g_bd6f3d;               // 0xbd6f3d cutscene running
@@ -142,15 +138,12 @@ struct CCutAudioEntry_5c {
     const char* name;
     short track;
 };
-extern CCutAudioEntry_5c gCutAudio_9436e8[]; // 0x9436e8 (cutscene name -> audio track)
-extern CAudioEngine gAudio_93c998_5cb;       // 0x93c998
-extern CCamera gCamera_bfc448_5cb;           // 0xbfc448
-extern char gPlayers[][0x190];               // 0xc100d0
-extern unsigned char gPlayerIndex;           // 0xc100bc
-struct CDir_5cb {
-    bool FindItem(const char* name, unsigned* offset, unsigned* size); // 0x541db0
-};
-extern CDir_5cb* gCutDir_bd62b4;                               // 0xbd62b4
+extern CCutAudioEntry_5c gCutAudio_9436e8[];                   // 0x9436e8 (cutscene name -> audio track)
+extern CAudioEngine gAudio_93c998_5cb;                         // 0x93c998
+extern CCamera gCamera_bfc448_5cb;                             // 0xbfc448
+extern char gPlayers[][0x190];                                 // 0xc100d0
+extern unsigned char gPlayerIndex;                             // 0xc100bc
+extern CDirectory* gCutDir_bd62b4;                             // 0xbd62b4
 char* FindPlayerPed(int player);                               // 0x560ee0
 char* GetPad(int i);                                           // 0x550530
 void RemoveModel(int id);                                      // 0x408cd0
@@ -198,14 +191,8 @@ int RpHAnimIDGetIndex(void* hier, int tag);            // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* hier);      // 0x7f9920 (the hierarchy's matrices)
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
 void* RwFrameGetLTM(void* f);                          // 0x8251a0
-struct CFxMan_5cc {
-    void Func_4a4ef0(float* outMatrix, CVector* pos, CVector* dir);          // 0x4a4ef0
-    void* Func_4b11a0(const char* name, float* matrix, void* parent, int a); // 0x4b11a0
-};
-extern CFxMan_5cc gFx;                            // 0xb125e0
-extern CFxMan_5cc gObj_b12650_5cc;                // 0xb12650
-void* Func_5cb180(int model);                     // 0x5cb180 creates a cutscene object, returns it
-void Func_5cb260(const char* anim, void* object); // 0x5cb260
+void* Func_5cb180(int model);                          // 0x5cb180 creates a cutscene object, returns it
+void Func_5cb260(const char* anim, void* object);      // 0x5cb260
 
 extern float gSplineGap_9436e0;       // 0x9436e0 (32.0 ms)
 extern float gCutCamOffset_bfcccc[3]; // 0xbfcccc (the camera's cutscene offset)
@@ -3884,27 +3871,18 @@ void Func_5caa90() {
     ((CWanted*)(pd ? *(char**)pd : 0))->Func_57b140();
 }
 
-struct CFxMan2_5ca {
-    void Func_4b0db0(void* fx); // 0x4b0db0 destroys an fx system
-};
-extern CFxMan2_5ca gObj_b12650_5ca; // 0xb12650
-void ClearPrints(bool keep);        // 0x6cb810
-extern char g_bd6f3e_5ca;           // 0xbd6f3e
-extern char g_bd6f3f;               // 0xbd6f3f
-extern char g_91c1f0;               // 0x91c1f0
-void WorldRemove(CEntity* e);       // 0x57c480
-void Func_4de060();                 // 0x4de060
+void ClearPrints(bool keep);  // 0x6cb810
+extern char g_bd6f3e_5ca;     // 0xbd6f3e
+extern char g_bd6f3f;         // 0xbd6f3f
+extern char g_91c1f0;         // 0x91c1f0
+void WorldRemove(CEntity* e); // 0x57c480
+void Func_4de060();           // 0x4de060
 struct CAnimMgr2_5ca {
     void Func_4d80f0(); // 0x4d80f0
 };
-extern CAnimMgr2_5ca gObj_c5107c_5ca2; // 0xc5107c
-extern CCamera gCamera_bfc448_5ca2;    // 0xbfc448
-void ClearIplExtraPos();               // 0x404620
-struct CAudio2_5ca {
-    void StopCutsceneTrack_513220(int a); // 0x513220
-    void EnableEffectsLoading();          // 0x512f70
-};
-extern CAudio2_5ca gAudio_93c998_5ca;          // 0x93c998
+extern CAnimMgr2_5ca gObj_c5107c_5ca2;         // 0xc5107c
+extern CCamera gCamera_bfc448_5ca2;            // 0xbfc448
+void ClearIplExtraPos();                       // 0x404620
 void EnableAllPedSpeech();                     // 0x4eed50
 extern char g_c100b5;                          // 0xc100b5
 void Func_54c670(int a0);                      // 0x54c670
@@ -3947,7 +3925,7 @@ void Func_5cac20() {
     gNumCutRemoves_c51068 = 0;
     for (int i = 0; i < gNumCutParticles_c5106c; i++) {
         if (gCutParticles_c4ede0[i].fx)
-            gObj_b12650_5ca.Func_4b0db0(gCutParticles_c4ede0[i].fx);
+            gFxManager.DestroyFxSystem((CFxSystem*)gCutParticles_c4ede0[i].fx);
         gCutParticles_c4ede0[i].fx = 0;
     }
     gNumCutParticles_c5106c = 0;
@@ -3982,8 +3960,8 @@ void Func_5cac20() {
     *(unsigned short*)(GetPad(0) + 0x10e) &= 0xff7f;
     ((CPlayerInfo*)gPlayers[gPlayerIndex])->Func_561590(0, 10000.0f);
     if (_stricmp(gCutsceneName_c50f7c, "finale")) {
-        gAudio_93c998_5ca.StopCutsceneTrack_513220(1);
-        gAudio_93c998_5ca.EnableEffectsLoading();
+        AudioEngine.StopCutsceneTrack(1);
+        AudioEngine.EnableEffectsLoading();
         EnableAllPedSpeech();
     }
     gIplLoadingDisabled = 0;
@@ -4086,18 +4064,9 @@ struct CAnimBlock_5cb {
     char pad_0[0x10];
     char* group;
 };
-struct CAnimAssoc_5cb {
-    void SetCurrentTime(float t); // 0x4d8c70
-    char pad_0[4];
-    void* link[2]; // +0x4 (next, prev) in the clump's list
-    char pad_c[8];
-    char* hier; // +0x14
-    char pad_18[0x16];
-    unsigned short flags; // +0x2e
-};
 struct CAnimMgr_5cb {
     CAnimBlock_5cb* GetAnimBlockByName(const char* name); // 0x4d8140
-    CAnimAssoc_5cb* Func_4d81b0(const char* name);        // 0x4d81b0
+    CAnimBlendAssociation* Func_4d81b0(const char* name); // 0x4d81b0
 };
 extern CAnimMgr_5cb gObj_c5107c_5cb; // 0xc5107c
 extern int gPluginAnim;              // 0xbd6f4c
@@ -4111,7 +4080,7 @@ void Func_5cb260(const char* anim, void* object) {
     if (blk->group[0xa])
         blk->group[0xb] = 1;
     Func_407e80();
-    CAnimAssoc_5cb* a = gObj_c5107c_5cb.Func_4d81b0(anim);
+    CAnimBlendAssociation* a = gObj_c5107c_5cb.Func_4d81b0(anim);
     Func_407e90();
     a->SetCurrentTime(0.0f);
     a->flags = a->flags & 0xfffe | 0x40;
@@ -4122,24 +4091,13 @@ void Func_5cb260(const char* anim, void* object) {
     l[0] = *list;
     l[1] = list;
     *list = l;
-    if (a->hier[0xb])
+    if (((char*)a->hier)[0xb])
         *(unsigned char*)list[4] |= 0x40;
 }
 
 // 0x5cb300
 void Func_5cb300(const char* a0) { g_c5107c.GetAnimation(a0)->flags |= 2; }
 
-struct CCamera_5cb {
-    float Func_5176a0();        // 0x5176a0 (1.0: done)
-    void Func_518450(void* a0); // 0x518450
-    void Func_519280(int a0);   // 0x519280
-    void Func_5188c0();         // 0x5188c0
-    char pad_0[0x4];
-    float pos[3]; // +0x4 (the placement)
-    char pad_10[0x4];
-    char* m_matrix; // +0x14
-};
-extern CCamera_5cb gCamera_5cb;     // 0xbfc448
 extern char gCutCamLoaded;          // 0xc51076
 extern CCamera gCamera_bfc448_5cb3; // 0xbfc448
 // the cutscene skipped: with the cutscene camera loaded the cutscene time jumps to the camera's end
@@ -4172,7 +4130,7 @@ unsigned int Func_5cb440() {
 bool Func_5cb480() {
     if (!gCutCamLoaded)
         return true;
-    return 1.0f == gCamera_5cb.Func_5176a0();
+    return 1.0f == gCamera_bfc448_5cb3.Func_5176a0();
 }
 
 // loads <name>.CUT from ANIM\CUTS.IMG: models, animations, texts, attachments, removals, particle
@@ -4268,7 +4226,7 @@ void Func_5cb4b0() {
                     sscanf(line + 7, "%f %f %f", &x, &y, &z);
                     CPed* pl = (CPed*)FindPlayerPed(-1);
                     if ((pl->field_46c & 0x100) && pl->field_58c) {
-                        CTaskCarSetPedOut_5cb t((void*)pl->field_58c, 0, true);
+                        CTaskSimpleCarSetPedOut t((CReferenced*)pl->field_58c, 0, true);
                         t.field_11 = 1;
                         t.ProcessPed(pl);
                     }
@@ -4471,7 +4429,7 @@ void Func_5cc1d0() {
                     parent = RwFrameGetLTM(f);
             }
         }
-        r->fx = gObj_b12650_5cc.Func_4b11a0(r->name, m, parent, 1);
+        r->fx = gFxManager.Func_4b11a0(r->name, (RwMatrix_fx*)m, (RwMatrix_fx*)parent, true);
     }
     for (int i = 0; i < gNumCutAttach_c4faa0; i++) {
         CCutAttach_5c* a = &gCutAttach_c4fad8[i];
@@ -4483,17 +4441,12 @@ void Func_5cc1d0() {
     }
 }
 
-extern char g_c51075; // 0xc51075
-extern char g_bd6f3e; // 0xbd6f3e
-struct CDirectory_5cc {
-    char pad_0[0x8];
-    int numEntries;
-    void ReadDirFile(const char* name); // 0x541c70
-};
-extern CDirectory_5cc* g_bd62b4; // 0xbd62b4
-void RemoveAllPedModels();       // 0x40be70
-void Func_407d60();              // 0x407d60
-void Func_54c670(int a0);        // 0x54c670
+extern char g_c51075;        // 0xc51075
+extern char g_bd6f3e;        // 0xbd6f3e
+extern CDirectory* g_bd62b4; // 0xbd62b4
+void RemoveAllPedModels();   // 0x40be70
+void Func_407d60();          // 0x407d60
+void Func_54c670(int a0);    // 0x54c670
 // starts loading the cutscene name (ANIM\CUTS.IMG directory, then 0x5cb4b0)
 // 0x5cc3e0
 void Func_5cc3e0(const char* name) {
@@ -4502,7 +4455,7 @@ void Func_5cc3e0(const char* name) {
     g_bd6f40 = 0;
     if (!g_c51075)
         RemoveAllPedModels();
-    g_bd62b4->numEntries = 0;
+    g_bd62b4->count = 0;
     g_bd62b4->ReadDirFile("ANIM\\CUTS.IMG");
     Func_407d60();
     Func_54c670(1);
@@ -4521,11 +4474,11 @@ void Func_5cc460() {
     g_c51050 = 1;
     if (!gCutCamLoaded)
         return;
-    gCamera_5cb.Func_518450(g_c51090);
-    gCamera_5cb.Func_519280(2);
-    gCamera_5cb.Func_5188c0();
+    gCamera_bfc448_5cb3.Func_518450((CVector*)g_c51090);
+    gCamera_bfc448_5cb3.Func_519280(2);
+    gCamera_bfc448_5cb3.Func_5188c0();
     SetHelpMessage(0, 1, 0, 0);
-    Func_5f8ea0(gCamera_5cb.m_matrix ? (float*)(gCamera_5cb.m_matrix + 0x30) : gCamera_5cb.pos);
+    Func_5f8ea0(gCamera_bfc448_5cb3.m_matrix ? (float*)&gCamera_bfc448_5cb3.m_matrix->pos : (float*)&gCamera_bfc448_5cb3.m_placement);
     Func_552b40();
 }
 

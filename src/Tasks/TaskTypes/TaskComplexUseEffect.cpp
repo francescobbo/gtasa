@@ -7,16 +7,12 @@
 #include "Entity.h"
 #include "Ped.h"
 #include "Event.h"
+#include "Wanted.h"
 
 // the attractor manager as seen from here (0x608cd0 creates it)
 CAttrMgr* GetPedAttractorManager(); // 0x608cd0
 int Func_7297f0(char* fx);          // 0x7297f0 a script effect's index (< 0: none)
-struct CWanted_654 {
-    int pad[11];
-    int field_2c;
-    bool Func_57c1b0(void* ped); // 0x57c1b0
-};
-CWanted_654* FindPlayerWanted(int player); // 0x560f00
+CWanted* FindPlayerWanted(int player); // 0x560f00
 struct CTaskSimpleNone_654 {
     void Construct(); // 0x639a10 (CTaskSimple ctor)
 };

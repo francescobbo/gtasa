@@ -76,13 +76,8 @@ public:
 };
 
 // script-created 3d markers / search lights (8 of 0x2d4 at 0xc96788): active flags at 0xc96768
-struct CScriptMarker_617 {
-    void ClearA(); // 0x616bd0 (on the record)
-    void ClearB(); // 0x612da0 (on record + 0x28)
-};
-extern char gMarkerActive_c96768[8];     // 0xc96768
-extern short gScrRefs8[8];               // 0xc96758
-extern char gPedGroups_c96788[8][0x2d4]; // 0xc96788
+extern char gMarkerActive_c96768[8]; // 0xc96768
+extern short gScrRefs8[8];           // 0xc96758
 // ---- group event responses (0x617e50): per event type, the response task (+0xe) against the
 // event's ped (+0x14), as a task allocator
 class CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p); // 0x614640
@@ -146,9 +141,6 @@ class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
 // original also builds an unused CTaskSimpleNone each time (sic)
 // responses 0x5e5 / 0x5ed: o within 12 of the leader: every member hassles o's car (an automobile
 // with a free seat, only when b is clear) or o (mode 2 when b, else 1; 12-20 s)
-struct CVehicleSeat_615 {
-    int Func_70dd10(); // 0x70dd10 (-1: none)
-};
 extern float g_8b74dc_615; // 0x8b74dc 144
 extern float g_8a2318_615; // 0x8a2318 0.65
 // 0x615ac0
@@ -172,7 +164,7 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
         if (b)
             return 0;
         for (int n = 8; n; n--, m++) {
-            if (*m && ((CVehicleSeat_615*)o->field_58c)->Func_70dd10() != -1) {
+            if (*m && o->field_58c->FindFreeSeat_70dd10() != -1) {
                 char task[0x18];
                 ((CTaskGangHassleVehicle*)task)->Func_6882d0((void*)o->field_58c, -1, 0, 0.25f, g_8a2318_615);
                 {
@@ -215,9 +207,6 @@ class CTaskAllocator* Func_615d70(CPedGroup* g, CPed* o, CPed* p) {
 // and o is not a player: the follower nearest o (4..10 away) gets o's "CompDoDealResp" task, o a
 // CEventCreatePartnerTask for it and the group +0 o; the other members look at that follower
 extern const char g_str_8b74e0[]; // 0x8b74e0 "CompDoDealResp"
-struct CEventGroupView_617 {
-    CEvent* Add(CEvent* e, int b); // 0x4b2b30
-};
 struct CIKChains_615 {
     void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
                      int a10, char force); // 0x636750
@@ -263,7 +252,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
         g->intel.SetTask_612fe0(best, &task, g->intel.pairs_c, -1, false);
     }
     CEventCreatePartnerTask ev(0, best, false, 0.0f);
-    ((CEventGroupView_617*)((char*)o->m_intelligence + 0x68))->Add(&ev, 0);
+    ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&ev, false);
     m = g->membership.members;
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
@@ -318,7 +307,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
         g->intel.SetTask_612fe0(best, (CTask*)task, g->intel.pairs_c, -1, false);
     }
     CEventCreatePartnerTask ev(greet + 1, best, false, 0.0f);
-    ((CEventGroupView_617*)((char*)o->m_intelligence + 0x68))->Add(&ev, 0);
+    ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&ev, false);
     m = g->membership.members;
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
@@ -352,15 +341,11 @@ class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p) {
 }
 
 // the member (followers and leader, not ped) nearest to ped, its squared distance in *dist (if given)
-struct CPedGroupV_616 {
-    CPed* Func_616970(CPed* ped, float* dist); // 0x616970
-    float Func_616ae0(CPed** out);             // 0x616ae0
-};
 // 0x616970
-CPed* CPedGroupV_616::Func_616970(CPed* ped, float* dist) {
+CPed* CPedGroup::Func_616970(CPed* ped, float* dist) {
     float best = 100000000.0f;
     CPed* r = 0;
-    CPed** m = ((CPedGroup*)this)->membership.members;
+    CPed** m = membership.members;
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
         if (q && q != ped) {
@@ -382,8 +367,8 @@ CPed* CPedGroupV_616::Func_616970(CPed* ped, float* dist) {
 // the distance from the leader to its nearest follower (1e10 without a leader or followers); *out (when
 // given) is set to the last follower looked at, not the nearest (as in the original)
 // 0x616ae0
-float CPedGroupV_616::Func_616ae0(CPed** out) {
-    CPedGroup* g = (CPedGroup*)this;
+float CPedGroup::Func_616ae0(CPed** out) {
+    CPedGroup* g = this;
     float best = 10000000000.0f;
     CPed* leader = g->membership.leader;
     if (!leader)
@@ -581,12 +566,11 @@ void CPedGroupMembership::Flush_617560() { Flush(); }
 // 0x6174c0
 void InitScriptMarkers() {
     for (int i = 0; i < 8; i++) {
-        char* m = gPedGroups_c96788[i];
         if (gMarkerActive_c96768[i]) {
             gMarkerActive_c96768[i] = 0;
-            ((CScriptMarker_617*)m)->ClearA();
-            ((CScriptMarker_617*)(m + 0x28))->ClearB();
-            m[0x2c8] = 0;
+            gPedGroups[i].membership.Flush();
+            gPedGroups[i].intel.Flush();
+            gPedGroups[i].field_2d0 = 0;
         }
         gScrRefs8[i] = 1;
     }
@@ -1078,15 +1062,6 @@ CPedMember_50c::CPedMember_50c(CPed* a0) {
     field_18 = 0.0f;
 }
 
-// a CMatrix whose ctors clear / attach the rw matrix and that destroys it (0x5b1130)
-struct CMatrix_61a : CMatrix {
-    CMatrix_61a() {
-        m_attached = 0;
-        m_ownsAttached = 0;
-    }
-    CMatrix_61a(float* rw, bool owns); // 0x5b2770
-    ~CMatrix_61a();                    // 0x5b1130
-};
 void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890
 int RpHAnimIDGetIndex(void* hier, int tag);                                             // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* hier);                                       // 0x7f9920 (the hierarchy's matrices, 0x40 each)
@@ -1355,13 +1330,13 @@ void CPedMember_50c::Func_61a140() {
     }
     if (whole) {
         void* clump = ped->m_rwObject;
-        CMatrix_61a m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
-        CMatrix_61a r;
+        CMatrix m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
+        CCamMatrix r;
         r.SetTranslate(0.0f, 0.0f, 1.0f);
         r.Func_5b13f0(-field_c);
         r.Func_5b14e0(field_14);
         {
-            CMatrix_61a t;
+            CCamMatrix t;
             m.Func_5b1e10(Func_5b2590(&t, &m, &r));
         }
         m.pos.x += 0.0f;
@@ -1397,12 +1372,12 @@ void CPedMember_50c::Func_61a140() {
                     RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b + 2), &g_9456f4, (float)(t * -30.0 * field_c), 2);
                 }
                 void* clump = m_ped->m_rwObject;
-                CMatrix_61a m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
-                CMatrix_61a r;
+                CMatrix m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
+                CCamMatrix r;
                 r.SetTranslate(0.0f, 0.0f, 0.0f);
                 r.Func_5b13f0((float)(-field_c * 0.5));
                 {
-                    CMatrix_61a t;
+                    CCamMatrix t;
                     m.Func_5b1e10(Func_5b2590(&t, &m, &r));
                 }
                 float s = (float)((float)sin(field_c) * 0.75);

@@ -6,6 +6,10 @@
 #include "Pad.h"
 #include <math.h>
 #include "Pool.h"
+#include "IkMgr.h"
+#include "PedPool.h"
+#include "Entity.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include "PedGroup.h"
 #include "tasks/TaskComplexClasses.h"
@@ -340,14 +344,13 @@ struct CRecUpdate_43e {
     bool CanTalk(int checkGroup);       // 0x43d240
     char b[0x1c];
 };
-extern CRecUpdate_43e gRecs_43e[14];    // 0x9e0ce0
-struct CPedConv_43d {                   // 0xca21e0
-    bool Func_635f30(CPed* ped);        // 0x635f30
-    void Func_636020(CPed* ped, int t); // 0x636020
+extern CRecUpdate_43e gRecs_43e[14]; // 0x9e0ce0
+// kept for 0x636750 only: CIkMgr declares its first argument as int, the asm passes a string (the real 635f30 / 636020 are CIkMgr's)
+struct CPedConv_43d {
     void Func_636750(const char* name, CPed* ped, CPed* other, int a4, int a5, int a6, int a7, float a8,
                      int a9, int a10, char force); // 0x636750
 };
-extern CPedConv_43d gIkMgr;      // 0xca21e0
+extern CIkMgr gIkMgr;            // 0xca21e0
 CPed* FindPlayerPed(int player); // 0x560ee0
 // ends a ped-to-player conversation (state 0, the partner and the player released)
 // 0x43d110
@@ -391,42 +394,24 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
 
 // ped-to-player conversations (state 0x9e1528, partner 0x9e0cd0, topic 0x9e0ccc, the ped's line was a
 // question 0x9e0cc1, timers 0x9e0cc4 / 0x9e0cc8, the player's last vehicle 0x9e1534)
-extern int g_9e0ccc_43d;          // 0x9e0ccc
-extern int g_9e0cc8_43d;          // 0x9e0cc8
-extern char g_9e0cc1_43d;         // 0x9e0cc1
-extern char* g_9e1534_43d;        // 0x9e1534
-extern int g_9e1530_43d;          // 0x9e1530 ped pool scan index
-extern unsigned gTimeInMs_43d;    // 0xc0fd74
-extern float gWind;               // 0xd0d040 (rain)
-extern unsigned char gClockHours; // 0xbfd4c7
-extern char* gModelInfos[];       // 0xb12818
-struct CPedPool_43d {
-    CPed* GetAt(int i); // 0x4085d0
-    char pad[8];
-    int size;
-};
-extern CPedPool_43d* gPedPool;                             // 0xc018a8
+extern int g_9e0ccc_43d;                                   // 0x9e0ccc
+extern int g_9e0cc8_43d;                                   // 0x9e0cc8
+extern char g_9e0cc1_43d;                                  // 0x9e0cc1
+extern char* g_9e1534_43d;                                 // 0x9e1534
+extern int g_9e1530_43d;                                   // 0x9e1530 ped pool scan index
+extern unsigned gTimeInMs_43d;                             // 0xc0fd74
+extern float gWind;                                        // 0xd0d040 (rain)
+extern unsigned char gClockHours;                          // 0xbfd4c7
+extern char* gModelInfos[];                                // 0xb12818
+extern CPedPool* gPedPool;                                 // 0xc018a8
 char* FindPlayerVehicle_560da0(int player, bool b);        // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 float DotProduct_43d(const CVector* a, const CVector* b);  // 0x410150
 float GetStatValue(unsigned short stat);                   // 0x56f540
 int RandomRange(int lo, int hi);                           // 0x407320
 bool Func_4ee730_43d(CPed* ped);                           // 0x4ee730
-struct CVec_43d {
-    float x, y, z;
-    float Magnitude();   // 0x408600
-    float Magnitude2D(); // 0x406ec0
-};
-struct CVehicleRef_43d {
-    void RegisterReference(char** ref); // 0x568e60
-};
-CPad* GetPad(int i);          // 0x550530
-void* TaskNew(unsigned size); // 0x639c00
-struct CTaskInit_43d {
-    void* Sequence();                                                   // 0x654f40
-    void* StandStill(int time, char a, char b, float r);                // 0x651550
-    void* KillPedOnFoot(CPed* e, int time, int a, int b, int c, int d); // 0x640c70
-};
+CPad* GetPad(int i);                                       // 0x550530
+void* TaskNew(unsigned size);                              // 0x639c00
 struct CPedSpeech_43d {
     virtual void v0();
     virtual void v1();
@@ -444,11 +429,16 @@ static CVector* PosOf_43d(void* e) {
 // the partner attacks the player: stand still 2 s, then kill him on foot (a script command event)
 static void AttackPlayer_43d(CPed* player) {
     void* m = TaskNew(0x40);
-    CTaskComplexSequence* seq = m ? (CTaskComplexSequence*)((CTaskInit_43d*)m)->Sequence() : 0;
+    CTaskComplexSequence* seq = (CTaskComplexSequence*)m;
+    if (m)
+        seq->Ctor_654f40();
     m = TaskNew(0x20);
-    seq->AddTask(m ? (CTask*)((CTaskInit_43d*)m)->StandStill(2000, 0, 0, 8.0f) : 0);
+    seq->AddTask(m ? (CTask*)((CTaskSimpleStandStill*)m)->Func_651550(2000, false, false, 8.0f) : 0);
     m = TaskNew(0x38);
-    seq->AddTask(m ? (CTask*)((CTaskInit_43d*)m)->KillPedOnFoot(player, -1, 0, 0, 0, 0) : 0);
+    CTaskComplexKillPedOnFoot* kill = (CTaskComplexKillPedOnFoot*)m;
+    if (m)
+        kill->Ctor_640c70(player, -1, 0, 0, 0, 0);
+    seq->AddTask((CTask*)kill);
     CEventScriptCommand ev(3, seq, false);
     ((CEventGroup*)(*(char**)((char*)g_9e0cd0_43d + 0x47c) + 0x68))->Add(&ev, 0);
 }
@@ -461,7 +451,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             CPed* veh = (CPed*)(g_9e1534_43d);
             if (!((char*)veh))
                 return false;
-            CVec_43d d;
+            CVector d;
             CVector* vp = ((CPed*)((char*)veh))->GetPosition();
             CVector* pp = PosOf_43d(ped);
             d.x = vp->x - pp->x;
@@ -597,7 +587,7 @@ void UpdatePedToPlayerConversations_43d720() {
     CPed* player = FindPlayerPed(-1);
     if (FindPlayerVehicle_560da0(-1, false)) {
         g_9e1534_43d = FindPlayerVehicle_560da0(-1, false);
-        ((CVehicleRef_43d*)g_9e1534_43d)->RegisterReference(&g_9e1534_43d);
+        ((CEntity*)g_9e1534_43d)->RegisterReference((void**)&g_9e1534_43d);
     }
     CPed* conv = (CPed*)g_9e0cd0_43d;
     switch (g_9e1528_43d) {
@@ -609,7 +599,7 @@ void UpdatePedToPlayerConversations_43d720() {
             for (int n = 0; n < 8; n++) {
                 if (++g_9e1530_43d >= gPedPool->size)
                     g_9e1530_43d = 0;
-                CPed* ped = gPedPool->GetAt(g_9e1530_43d);
+                CPed* ped = (CPed*)gPedPool->GetAt(g_9e1530_43d);
                 if (!ped || ((char*)ped)[0x484] != 1)
                     continue;
                 if (!ped->CanTalkToPlayer(1) || (ped->field_474 & 0x800000) || !ped->IsOnScreen())
@@ -632,7 +622,7 @@ void UpdatePedToPlayerConversations_43d720() {
                 pp = PosOf_43d(ped);
                 CVector t;
                 q = FindPlayerCoors_560ce0(&t, -1);
-                CVec_43d e;
+                CVector e;
                 e.x = pp->x - q->x;
                 e.y = pp->y - q->y;
                 e.z = pp->z - q->z;
@@ -654,8 +644,8 @@ void UpdatePedToPlayerConversations_43d720() {
                     g_9e0cc4_43d = gTimeInMs_43d;
                     g_9e0cc8_43d = gTimeInMs_43d;
                     ped->DisableSpeech(0);
-                    gIkMgr.Func_636750("Ped2Pl_Conversation", ped, player, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
-                    gIkMgr.Func_636750("Ped2Pl_ConversationP", player, ped, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
+                    ((CPedConv_43d*)&gIkMgr)->Func_636750("Ped2Pl_Conversation", ped, player, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
+                    ((CPedConv_43d*)&gIkMgr)->Func_636750("Ped2Pl_ConversationP", player, ped, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
                     return;
                 }
                 if ((rand() & 0xfff) == 3) {

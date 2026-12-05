@@ -7,10 +7,8 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
+#include "Vehicle.h"
 #include "Unk_unit_61bb76.h"
-struct CFacialView_651 {
-    void Func_6c06f0(float a, float b); // 0x6c06f0
-};
 void* Func_4de870_651(void* clump, int group, int id, float delta); // 0x4de870 blend
 void* Func_4e07c0_651(void* clump, int id);                         // 0x4e07c0
 extern unsigned gTimeMs;                                            // 0xc0fd74
@@ -39,9 +37,6 @@ int Func_651510(short a0) {
 
 // CTaskSimpleStandStill ctor (vtable 0x8b8bf4). Behavioural: the original vtable is stored directly
 // so this file emits no vtable of its own.
-struct CTaskSimple_651 {
-    void Construct(); // 0x639a10 (CTaskSimple ctor)
-};
 extern char gTaskSimpleStandStillVtbl[]; // 0x8b8bf4
 struct CTaskSimpleStandStill_651 {
     char* Construct(int time, char looped, char a2, float blend);
@@ -53,7 +48,7 @@ struct CTaskSimpleStandStill_651 {
 char* CTaskSimpleStandStill_651::Construct(int time, char looped, char a2, float blend) {
     char* b = (char*)this;
     CTaskSimpleStandStill* t = (CTaskSimpleStandStill*)this;
-    ((CTaskSimple_651*)b)->Construct();
+    ((CTaskSimple*)b)->Func_639a10();
     t->field_8 = time;
     *(char**)b = gTaskSimpleStandStillVtbl;
     t->field_c = 0;
@@ -87,7 +82,7 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
             ped->field_538 = 1;
             CIntelView* in = (CIntelView*)ped->m_intelligence;
             if ((ped->field_46c & 0x4000000) && in->Func_61d440(0))
-                ((CFacialView_651*)((CIntelView*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
+                ((CTaskSimpleDuck*)((CIntelView*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
             else
                 Func_4de870_651(ped->m_rwObject, ped->m_animGroup, 3, field_1c);
             if (ped->m_playerData)
@@ -95,7 +90,7 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
         }
     }
     if ((ped->field_46c & 0x4000000) && ((CIntelView*)ped->m_intelligence)->Func_61d440(0))
-        ((CFacialView_651*)((CIntelView*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
+        ((CTaskSimpleDuck*)((CIntelView*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
     else
         ped->SetMoveState(1);
     if (field_19) {
@@ -220,21 +215,14 @@ bool CTaskSimpleSetStayInSamePlace::ProcessPed(void* p_param_2) {
     return 1;
 }
 
-class CVtBulkCall_639a10 {
+// the dtor 0x65f180 called through a view: an explicit ~CTaskComplexLeaveCar() call changes the code (kept)
+class CVtBulkCall_65f180 {
 public:
-    void Call(); // 0x639a10
-};
-class CVtBulkCall_639a30 {
-public:
-    void Call(); // 0x639a30
+    void Call(); // 0x65f180
 };
 class CVtBulkCall_65f0d0 {
 public:
     unsigned int* Call(int, unsigned int, unsigned int, unsigned char, unsigned char); // 0x65f0d0
-};
-class CVtBulkCall_65f180 {
-public:
-    void Call(); // 0x65f180
 };
 extern float gVtDraft_8a24b8;       // 0x8a24b8
 extern void* gDraftVtable_8b8bc4[]; // 0x8b8bc4
@@ -284,7 +272,7 @@ unsigned int* CVtBulkView_6513d0::Func_651490(unsigned char param_2) {
 // 0x651e40
 unsigned int* CVtBulkView_6513d0::Func_651e40(unsigned int param_2, unsigned int param_3) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
+    ((CTaskSimple*)(param_1))->Func_639a10();
     param_1[6] = 4.0f;
     param_1[2] = param_2;
     param_1[7] = 0;
@@ -300,7 +288,7 @@ unsigned int* CVtBulkView_6513d0::Func_651e40(unsigned int param_2, unsigned int
 // 0x651f00
 unsigned int* CVtBulkView_6513d0::Func_651f00(unsigned int param_2) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a30*)(param_1))->Call();
+    ((CTaskComplex*)(param_1))->Func_639a30();
     param_1[3] = param_2;
     *param_1 = (uintptr_t)gDraftVtable_8b8ce4;
     param_1[4] = 0;
@@ -314,7 +302,7 @@ unsigned int* CVtBulkView_6513d0::Func_652150() {
     unsigned int* param_1 = (unsigned int*)this;
     unsigned int uVar1;
 
-    ((CVtBulkCall_639a10*)(param_1))->Call();
+    ((CTaskSimple*)(param_1))->Func_639a10();
     uVar1 = 4.0f;
     this->field_20 = (unsigned char)param_1[8] & 0xfc;
     param_1[6] = uVar1;
@@ -470,12 +458,6 @@ void __stdcall Func_651f80(void* veh) {
     *(unsigned*)(p + 0x3bc) = gTimeMs + 2000;
 }
 
-struct CSubTaskInit_651 {
-    void* Init(void* veh, int a, int b); // 0x65fb50
-};
-struct CVehPedTest_651 {
-    bool Func_70bcd0(void* ped); // 0x70bcd0 (this = ped+0x58c)
-};
 void* Func_639c00_651(unsigned size); // 0x639c00 TaskNew
 
 // 0x651fd0
@@ -484,11 +466,11 @@ void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {
     if (type == 0x2c5) {
         void* p = Func_639c00_651(0x60);
         if (!p) return nullptr;
-        return reinterpret_cast<CSubTaskInit_651*>(p)->Init(*(void**)((char*)ped + 0x58c), 0, 0);
+        return reinterpret_cast<CTaskSimpleCarDrive*>(p)->Ctor_65fb50(*(void**)((char*)ped + 0x58c), 0, 0);
     }
     void* veh = *(void**)((char*)ped + 0x58c);
     if (type == 0xd6) {
-        bool isMoving = reinterpret_cast<CVehPedTest_651*>(veh)->Func_70bcd0(ped);
+        bool isMoving = reinterpret_cast<CVehicle*>(veh)->Func_70bcd0((CPed*)ped);
         void* p = Func_639c00_651(0x28);
         if (!p) return nullptr;
         return reinterpret_cast<CVtBulkView_6513d0*>(p)->Func_651e40(0, isMoving ? 0xbb : 0xbc);

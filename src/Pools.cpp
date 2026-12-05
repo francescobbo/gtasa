@@ -2,6 +2,8 @@
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
+#include "PtrList.h"
+#include "PtrListDouble.h"
 #include <stdio.h>
 #include <new>
 #include <string.h>
@@ -411,14 +413,9 @@ struct CPtrNode_567 {
     void* item;
     CPtrNode_567* next;
 };
-struct CPtrList_567 {
-    bool IsMember(void* item); // 0x567cb0
-    void Flush();              // 0x567ec0
-    CPtrNode_567* head;
-};
 // 0x567cb0
-bool CPtrList_567::IsMember(void* item) {
-    for (CPtrNode_567* n = head; n; n = n->next)
+bool CPtrList::IsMember(void* item) {
+    for (CPtrNode* n = head; n; n = n->next)
         if (item == n->item)
             return true;
     return false;
@@ -521,13 +518,13 @@ void PtrNodeDoubleFree(void* p) {
 
 // unlinks and frees every node
 // 0x567ec0
-void CPtrList_567::Flush() {
-    for (CPtrNode_567* n = head; n;) {
-        CPtrNode_567* next = n->next;
+void CPtrList::Flush() {
+    for (CPtrNode* n = head; n;) {
+        CPtrNode* next = n->next;
         if (head == n)
             head = next;
         else
-            for (CPtrNode_567* p = head; p; p = p->next)
+            for (CPtrNode* p = head; p; p = p->next)
                 if (p->next == n) {
                     p->next = next;
                     break;
@@ -546,24 +543,20 @@ struct CPtrNodeDouble_567 {
     CPtrNodeDouble_567* next;
     CPtrNodeDouble_567* prev;
 };
-struct CPtrListDouble_567 {
-    void Flush(); // 0x567f20
-    CPtrNodeDouble_567* head;
-};
 // unlinks every node and returns it to the double-node pool
 // 0x567f20
-void CPtrListDouble_567::Flush() {
-    CPtrNodeDouble_567* n = head;
+void CPtrListDouble::Flush() {
+    CPtrNodeDouble* n = first;
     while (n) {
-        CPtrNodeDouble_567* next = n->next;
-        if (head == n)
-            head = next;
+        CPtrNodeDouble* next = n->next;
+        if (first == n)
+            first = next;
         if (n->prev)
             n->prev->next = n->next;
         if (n->next)
             n->next->prev = n->prev;
         CPoolRaw_566000* pool = gPools_c0189c[1];
-        int i = (int)(n - (CPtrNodeDouble_567*)pool->objects);
+        int i = (int)(n - (CPtrNodeDouble*)pool->objects);
         pool->flags[i] |= 0x80;
         if (i < pool->firstFree)
             pool->firstFree = i;

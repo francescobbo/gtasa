@@ -14,7 +14,6 @@ extern char gVtbl_CTaskComplexSunbathe_8b8fe8[]; // 0x8b8fe8
 void* FindAnimBlock(const char* name);           // 0x4dda70
 int GetAnimBlockIndex(const char* name);         // 0x4ddac0
 struct CSunbatheView_654 {
-    void Ctor_639a30();                                           // 0x639a30 CTaskComplex ctor
     CSunbatheView_654* Init(CReferenced* towel, unsigned char b); // 0x6542a0
     void* vtbl;                                                   // +0x0
     void* parent;                                                 // +0x4
@@ -34,7 +33,7 @@ struct CSunbatheView_654 {
 };
 // 0x6542a0
 CSunbatheView_654* CSunbatheView_654::Init(CReferenced* t, unsigned char b) {
-    Ctor_639a30();
+    ((CTaskComplex*)this)->Func_639a30();
     field_c = b;
     vtbl = gVtbl_CTaskComplexSunbathe_8b8fe8;
     *(int*)field_d = 0;
@@ -95,14 +94,6 @@ bool CTaskComplexSunbathe::Func_6544a0() {
     return false;
 }
 
-class CEhBulkCall_568cf0 {
-public:
-    void Call(int); // 0x568cf0
-};
-class CEhBulkCall_639a50 {
-public:
-    void Call(); // 0x639a50
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8b8fe8[]; // 0x8b8fe8
 void EhBulkCall_4de160(int);        // 0x4de160
@@ -119,7 +110,7 @@ void CEhBulkView_654296::Func_654360() {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b8fe8;
         if (param_1[0xd] != 0) {
-            ((CEhBulkCall_568cf0*)(param_1[0xd]))->Call((int)((intptr_t)(param_1 + 0xd)));
+            ((CEntity*)(uintptr_t)param_1[0xd])->CleanUpOldReference((void**)(param_1 + 0xd));
             *(unsigned char*)(param_1[0xd] + 0x13c) = 3;
         }
         if (*(char*)((intptr_t)param_1 + 0xe) != '\0') {
@@ -130,7 +121,7 @@ void CEhBulkView_654296::Func_654360() {
             EhBulkCall_4de160((int)(param_1[0xc]));
             *(unsigned char*)((intptr_t)param_1 + 0xf) = 0;
         }
-        ((CEhBulkCall_639a50*)(param_1))->Call();
+        ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
         return;
     } catch (...) {
         gta_missing_at(0x88dd08, "unwritten exception cleanup for 0x654360");

@@ -11,11 +11,11 @@
 #include "tasks/TaskPlaceholders.h"
 #include "Matrix.h"
 #include "BaseModelInfo.h"
+#include "AnimBlendAssoc.h"
+#include "DamageMgr.h"
+#include "VehicleAnimGroup.h"
 
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
-struct CDoorsView_667 {
-    int Func_6f5550(int door); // 0x6f5550 (vehicle +0x5a0)
-};
 int Func_675820(void* veh, CPed* ped);                                                  // 0x675820 the ped's door
 bool Func_675530(void* veh, int door);                                                  // 0x675530
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
@@ -42,26 +42,15 @@ extern char gVtbl_CTaskComplexEnterCarAsDriver_8b9acc[];    // 0x8b9acc
 extern char gVtbl_CTaskComplexEnterCarAsPassenger_8b9b00[]; // 0x8b9b00
 extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[];        // 0x8b9a2c
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
-struct CTaskComplexInit_667 {
-    void Func_639a30(); // 0x639a30 CTaskComplex ctor
-};
 
-struct CAnimGroups_666 {
-    int Func_71e250(int id); // 0x71e250
-    char record[0x94];
-};
-extern CAnimGroups_666 gVehicleAnimGroups[]; // 0xcb9468
 typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
-struct CAnimAssoc_666 {
-    void SetFinishCallback(AnimCb_666 cb, void* data); // 0x4d8e10
-};
-CAnimAssoc_666* AddAnim(void* clump, int group, int id); // 0x4ddc10 adds an anim
-void Func_660030(void* assoc, void* data);               // 0x660030
+CAnimBlendAssociation* AddAnim(void* clump, int group, int id); // 0x4ddc10 adds an anim
+void Func_660030(CAnimBlendAssociation* assoc, void* data);     // 0x660030
 // 0x666e40
 void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
     CVehicle* veh = (CVehicle*)((char*)ped->field_58c);
     int group = gVehicleAnimGroups[*(unsigned char*)((*(char**)&veh->m_pHandlingData) + 0xde)].Func_71e250(0x182);
-    CAnimAssoc_666* a = AddAnim(ped->m_rwObject, group, 0x182);
+    CAnimBlendAssociation* a = AddAnim(ped->m_rwObject, group, 0x182);
     field_c = (intptr_t)a;
     a->SetFinishCallback(Func_660030, this);
 }
@@ -208,7 +197,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         bool ok = true;
         if (*(int*)(veh + 0x594) == 0) {
             int door = Func_675820(veh, ped);
-            if (((CDoorsView_667*)((char*)field_8 + 0x5a0))->Func_6f5550(door) || Func_675530(field_8, door) || !((CVehicle*)field_8)->Func_70ff60(ped))
+            if (((CDamageManager*)((char*)field_8 + 0x5a0))->Func_6f5550(door) || Func_675530(field_8, door) || !((CVehicle*)field_8)->Func_70ff60(ped))
                 ok = false;
             veh = (char*)field_8;
             char* seats = *(char**)(((char*)gModelInfos_667[*(short*)(veh + 0x22)]) + 0x5c);
@@ -326,7 +315,7 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
             void* m = CTask::operator new(0xc);
             if (!m)
                 return 0;
-            ((CTaskComplexInit_667*)m)->Func_639a30();
+            ((CTaskComplex*)m)->Func_639a30();
             *(void**)m = gVtbl_CTaskComplexEnterAnyCarAsDriver;
             return (CTask*)m;
         }

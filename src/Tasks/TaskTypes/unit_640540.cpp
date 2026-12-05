@@ -58,9 +58,6 @@ extern float gMeleeLevels_ca5008[5][3];                                         
 extern char g_bfc063;                                                                                                                               // 0xbfc063
 extern CVector g_bfc74c;                                                                                                                            // 0xbfc74c the camera's front vector (first 3 floats of the camera data)
 extern CIkMgr gIkMgr_ca21e0;                                                                                                                        // 0xca21e0
-struct CIkMgrView_636060 {
-    bool Func_636060(int a, CPed* ped); // 0x636060
-};
 // the weapon info's anim times (0x625970 / 0x6259a0 / 0x63b980), by duck flag
 struct CWeaponInfoView_625970 {
     float Func_625970(int duck); // 0x625970
@@ -69,9 +66,6 @@ struct CWeaponInfoView_625970 {
 };
 struct CCameraView_521880 {
     void Func_521880(float r, CVector pos, CVector* out1, CVector* out2); // 0x521880
-};
-struct CPedView_51adb0 {
-    CVector* GetUp(CVector* out); // 0x51adb0
 };
 extern float g_946738;                                                                                   // 0x946738 (0.96)
 extern short g_bfc5c8;                                                                                   // 0xbfc5c8 the first camera's mode word
@@ -1205,7 +1199,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_3a && !gIkMgr_ca21e0.Func_635f30(ped))
         field_3a = 0;
-    if (field_39 && !((CIkMgrView_636060*)&gIkMgr_ca21e0)->Func_636060(0, ped))
+    if (field_39 && !gIkMgr_ca21e0.Func_636060(0, ped))
         field_39 = 0;
     field_d = 0;
     if (!field_30) {
@@ -1457,7 +1451,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                     if ((float)(2.0071287f - (double)(int)lowTarget * 0.6981317f) < ang || ang < (float)((double)(int)lowTarget * 0.6981317f - 2.268928f))
                         field_e = 1;
                     CVector upTmp;
-                    float dot = DotProduct(v, *((CPedView_51adb0*)ped)->GetUp(&upTmp));
+                    float dot = DotProduct(v, *((CPlaceable*)ped)->GetUp(&upTmp));
                     if (lowTarget && dot < -0.8f)
                         field_e = 1;
                 }

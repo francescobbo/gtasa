@@ -64,6 +64,10 @@ public:
     CTask* Func_4c1580();               // 0x4c1580 the first non-null of primary[0], [1], [2], else primary[2]
     CTask* Func_61d310();               // 0x61d310 primary slot 0 if type 0x3f9
     CTask* Func_61d390(char a);         // 0x61d390
+    CTask* Func_61d350();               // 0x61d350
+    void Func_61d5d0(int a0);           // 0x61d5d0
+    bool Func_61e200(class CEntity* e, bool b); // 0x61e200
+    bool Func_61cfb0(CVector* p);         // 0x61cfb0
     CTask* Func_61d440(char a);         // 0x61d440
     CTask* Func_61d520();               // 0x61d520 the active simple task if type 0xfe
     int Func_61e170();                  // 0x61e170

@@ -14,6 +14,7 @@
 #include "VehicleModelInfo.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
+#include "Ped.h"
 void Func_767140(int);                      // 0x767140
 void RpMaterialSetTexture_7823b0(int, int); // 0x7823b0
 
@@ -807,29 +808,6 @@ void Func_768070() {
     ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xe, 0);
 }
 
-struct CPedW_767 {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();             // +0x4c
-    unsigned char GetWeaponSkill(); // 0x602970
-};
 void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
 int RpHAnimIDGetIndex(void* h, int id);                                  // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* h);                           // 0x7f9920
@@ -884,7 +862,7 @@ void RenderPedWeapons() {
         char* ped = (char*)n->data;
         if (!ped || !*(void**)(ped + 0x4f4))
             continue;
-        ((CPedW_767*)ped)->v19();
+        ((CPed*)ped)->SetupLighting();
         int type = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
         char bone = type != 0x2e ? 0x18 : 3;
         void* h = GetAnimHierarchyFromSkinClump(*(void**)(ped + 0x18));
@@ -899,7 +877,7 @@ void RenderPedWeapons() {
         RwFrameUpdateObjects(frame);
         RpClumpRender(*(void**)(ped + 0x4f4));
         int t = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
-        if (*(unsigned*)(GetWeaponInfo_767(t, ((CPedW_767*)ped)->GetWeaponSkill()) + 0x18) >> 11 & 1) {
+        if (*(unsigned*)(GetWeaponInfo_767(t, ((CPed*)ped)->GetCurrentWeaponSkill()) + 0x18) >> 11 & 1) {
             char* l = RpHAnimHierarchyGetMatrixArray(h) + RpHAnimIDGetIndex(h, 0x22) * 0x40;
             memcpy(frame + 0x10, l, 0x40);
             RwMatrixRotate(frame + 0x10, &gLeftGunAxis_94d8a8, 180.0f, 1);

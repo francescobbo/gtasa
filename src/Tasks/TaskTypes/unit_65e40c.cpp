@@ -5,14 +5,12 @@
 #include "Ped.h"
 #include "Vehicle.h"
 #include "PedIntelligence.h"
+#include "DriveTarget.h"
 
 int Func_674d30(void* veh, int door, bool b);     // 0x674d30 the anim flags of a door
 bool Func_6754f0(CVehicle* veh, int door);        // 0x6754f0
 char Func_675570(void* veh, int door, CPed* ped); // 0x675570
 CVector Func_674f20(CVehicle* veh, int door);     // 0x674f20 door position
-struct CDriveTarget_65e {
-    CDriveTarget_65e* Func_676300(CVector* pos, int time, int a, int b); // 0x676300
-};
 
 // 0x65e410
 int CTaskComplexEnterCar::Func_65e410() { return flag_10_0 && field_14 == 8 ? 10 : 0; }
@@ -60,5 +58,5 @@ void CTaskComplexEnterCar::Func_65e550(CPed* ped) {
     d.y = door.y - p->y;
     d.z = door.z - p->z;
     void* m = ::operator new(0x1c);
-    field_38 = m ? (intptr_t)((CDriveTarget_65e*)m)->Func_676300(&d, 600, 0, field_14) : 0;
+    field_38 = m ? (intptr_t)((CDriveTarget*)m)->Func_676300(&d, 600, 0, field_14) : 0;
 }

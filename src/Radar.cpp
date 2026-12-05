@@ -18,6 +18,8 @@
 #include "StaticObjects.h"
 #include "RwGlobals.h"
 #include "Vector2D.h"
+#include "Camera.h"
+#include "EntryExit.h"
 
 // Unit 0x59f8b0-0x5a6240 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): radar.
 extern char gPlayers[];            // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
@@ -641,10 +643,7 @@ void Func_5a06c0(float* radar, float* world) {
     radar[1] = c * dy - s * dx;
 }
 
-struct CRadarCamera_5a0 {
-    int Func_5175b0(); // 0x5175b0
-};
-extern CRadarCamera_5a0 gCamera;      // 0xbfc448
+extern CCamera gCamera;               // 0xbfc448
 extern CMatrix* gCamMatrix;           // 0xbfc45c
 extern float gRadarCameraHeading_5a0; // 0xbfc458
 
@@ -1361,9 +1360,6 @@ void AddRadarLegendMarker_5a2d10(char marker, int index) {
     CRGBA_72f340 c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
     *(CRGBA_72f340*)&g_c36840[-id] = c;
 }
-struct CRadarEntryExit_5a4 {
-    void Func_441440(CVector* position); // 0x441440
-};
 
 // 0x5a4220
 void Func_5a4220(int index, char pass) {
@@ -1387,7 +1383,7 @@ void Func_5a4220(int index, char pass) {
         return;
     char* entry = *(char**)(blip + 0x20);
     if (entry)
-        reinterpret_cast<CRadarEntryExit_5a4*>(entry)->Func_441440(&position);
+        reinterpret_cast<CEntryExit*>(entry)->Func_441440(&position);
     RadarPoint radar, screen;
     Func_5a06c0(&radar.x, &position.x);
     float length = Func_5a0420(&radar.x);
@@ -1445,19 +1441,15 @@ legend:
     gRadarLegendSprites_5a3[gRadarLegendCount_5a3++] = 3;
 }
 
-extern float gRadarRunways_5a5[4][4];                    // 0x943118: x, y, heading (degrees), approach length
-extern char gScrThings2[][0x7c];                         // 0xb0c6c0 (script things of type 2: +0x14 position, +0x20 radius)
-extern char g_abbe22;                                    // 0xabbe22
-extern char gRunwayApproachHidden_5a4;                   // 0xc384d8
-extern unsigned gRunwayApproachLast_5a4;                 // 0xc384dc
-extern short gRunwayApproachMark_5a4;                    // 0xc384e0 (function static)
-extern short gRunwayApproachDist_5a4;                    // 0xc384e4 (function static)
-extern unsigned gRunwayApproachInit_5a4;                 // 0xc384e8: the two statics' guard bits
-int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
-struct CVector2D_5a4 {
-    float x, y;
-    float Magnitude(); // 0x4219e0
-};
+extern float gRadarRunways_5a5[4][4];                                                              // 0x943118: x, y, heading (degrees), approach length
+extern char gScrThings2[][0x7c];                                                                   // 0xb0c6c0 (script things of type 2: +0x14 position, +0x20 radius)
+extern char g_abbe22;                                                                              // 0xabbe22
+extern char gRunwayApproachHidden_5a4;                                                             // 0xc384d8
+extern unsigned gRunwayApproachLast_5a4;                                                           // 0xc384dc
+extern short gRunwayApproachMark_5a4;                                                              // 0xc384e0 (function static)
+extern short gRunwayApproachDist_5a4;                                                              // 0xc384e4 (function static)
+extern unsigned gRunwayApproachInit_5a4;                                                           // 0xc384e8: the two statics' guard bits
+int GetScriptThingIndex(int handle, unsigned char type);                                           // 0x488d00
 void DrawRadarCircle_757890(float* centre, float radius, const CRGBA_72f340& color, int segments); // 0x757890
 
 // an entity / pickup / script-thing / runway blip: its position (vehicle, ped or its vehicle, object,
@@ -1494,7 +1486,7 @@ void Func_5a44b0(int index, char pass) {
                 return;
             position = *EntPos_5a2((char*)entity);
             if ((((unsigned char*)entity)[0x36] & 7) == 3 && ((char*)((CPed*)entity)->field_78c))
-                (((CRadarEntryExit_5a4*)((CPed*)entity)->field_78c))->Func_441440(&position);
+                (((CEntryExit*)((CPed*)entity)->field_78c))->Func_441440(&position);
             break;
         case 6: {
             int i = GetScriptThingIndex(*(int*)(blip + 4), 2);
@@ -1584,7 +1576,7 @@ void Func_5a44b0(int index, char pass) {
     }
     char* entry = *(char**)(blip + 0x20);
     if (entry)
-        reinterpret_cast<CRadarEntryExit_5a4*>(entry)->Func_441440(&position);
+        reinterpret_cast<CEntryExit*>(entry)->Func_441440(&position);
     if ((blip[0x26] & 3) != 3 && (blip[0x26] & 3) != 2)
         return;
     RadarPoint world = {position.x, position.y};
@@ -1597,7 +1589,7 @@ void Func_5a44b0(int index, char pass) {
     if (g_abbe23 && !FindPlayerVehicle_560da0(-1, false) && type != 3 && type != 7) {
         if (pass)
             return;
-        if (!(blip[0x25] & 0x10) && ((CVector2D_5a4*)&radar)->Magnitude() > 1.0f)
+        if (!(blip[0x25] & 0x10) && ((CVector2D*)&radar)->Magnitude() > 1.0f)
             return;
         float heading = 0.0f;
         if (entity)
@@ -1654,7 +1646,7 @@ void Func_5a44b0(int index, char pass) {
         return; // the legend below is for height markers only
     }
     if (runway) {
-        if (!g_c33991 && ((CVector2D_5a4*)&radar)->Magnitude() < 0.8999999761581421 && runwayDistance < 500.0)
+        if (!g_c33991 && ((CVector2D*)&radar)->Magnitude() < 0.8999999761581421 && runwayDistance < 500.0)
             Func_5a1ac0(&g_c383b8[56], screen.x, screen.y, 0.0f, (int)(gScreenW / 640.0 * 8.0),
                         (int)(gScreenH / 448.0 * 8.0), CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
         position = *(CVector*)(blip + 8);

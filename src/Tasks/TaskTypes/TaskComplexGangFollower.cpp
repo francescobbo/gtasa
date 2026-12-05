@@ -7,6 +7,10 @@
 #include "Event.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Fx.h"
+#include "EventGroup.h"
+#include "TaskManager.h"
+#include "PedIntelligence.h"
 #include "Ped.h"
 #include "PedGroup.h"
 #include <new>
@@ -76,11 +80,6 @@ CTask* CTaskComplexGangFollower::Clone() {
 
 // ---- for 0x68b4e0
 void* GetAssociation(void* clump, int id); // 0x4e07c0 the clump's association
-struct CTaskMgrView_687 {
-    CTask* FindTaskByType(int type);      // 0x6ad8f0
-    CTask* GetTaskSecondary(int slot);    // 0x6ad9d0
-    void Func_6adda0(CTask* t, int slot); // 0x6adda0 secondary
-};
 bool AreAudioFloatsEqual(float a, float b, float eps); // 0x4fa550
 bool Func_686ed0();                                    // 0x686ed0
 void RequestModel(int id, int flags);                  // 0x408b00
@@ -92,39 +91,20 @@ struct CAnimBlockView_687 {
 }; // 0x20
 extern CAnimBlockView_687 gAnimBlocks[]; // 0xbd4b90
 extern unsigned gTimeMs;                 // 0xc0fd74 time (ms)
+// the header declares CFxSystem::Func_4b1a50(char* ped, int bone) but the asm passes the CPed: kept for that one method
+// the header's CTaskComplexPassObject ctor takes a CReferenced*, the asm passes the CPed: kept for that one ctor
+struct CShareInit_687 {
+    CShareInit_687(CPed* partner, char a); // 0x689a60
+};
 struct CFxSystem_687 {
     void Func_4b1a50(CPed* ped, int bone); // 0x4b1a50
-    void Func_4b19f0();                    // 0x4b19f0
-}; // attach, play and kill
-struct CFxManager_687 {
-    CFxSystem_687* Func_4b1200(const char* name, CVector* pos, void* matrix, bool a); // 0x4b1200
 };
-extern CFxManager_687 gFxManager;                 // 0xb12650
 int RandomRange(int lo, int hi);                  // 0x407320
 extern CIkMgr gIkMgr;                             // 0xca21e0
 CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
 int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
 extern unsigned short gModelId_93ffb0;            // 0x93ffb0 CJ_BEAR_BOTTLE
 extern unsigned short gModelId;                   // 0x93ffb4 CJ_CIGGY
-struct CEventGroupView_687 {
-    CEvent* Add(CEvent* e, int b); // 0x4b2b30
-};
-struct CHandSignalView_687 {
-    void Func_6bf910(int a0, int a1); // 0x6bf910
-};
-// shortcut: placement stand-ins for ctors of classes still abstract in the task headers
-struct CStandStillInit_687 {
-    CStandStillInit_687(int time, char a, char b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
-};
-struct CShareInit_687 {
-    CShareInit_687(CPed* partner, char a); // 0x689a60 (0x30)
-};
-struct CHandSignalAnimInit_687 {
-    CHandSignalAnimInit_687(int a, int b, float c, int d); // 0x639f80 (0x20)
-};
-struct CPlayHandSignalInit_687 {
-    CPlayHandSignalInit_687(int a, float b); // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
-};
 
 static inline CVector* Pos_687(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static void Chat_687(CPed* ped, int r) {
@@ -161,7 +141,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
     d.z = 0.0f;
     float dist2 = d.y * d.y + d.x * d.x + 0.0f * 0.0f;
     bool sync = false;
-    CTaskMgrView_687* tm = (CTaskMgrView_687*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
     if (m_pSubTask->GetTaskType() == 0x38b) {
         bool stuck = *(int*)((char*)ped->m_intelligence + 0x274) > 8;
         if (bit2) {
@@ -218,7 +198,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
             if (stuck && 64.0f > dist2 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
                 field_20 = d;
                 void* mm = CTask::operator new(0x20);
-                return mm ? (CTask*)new (mm) CStandStillInit_687(500, 0, 0, 8.0f) : 0;
+                return mm ? (CTask*)::new (mm) CTaskSimpleStandStill(500, 0, 0, 8.0f) : 0;
             }
         }
     }
@@ -251,10 +231,10 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
                 v.x = 0.0f;
                 v.y = 0.1f;
                 v.z = 0.0f;
-                CFxSystem_687* fx = gFxManager.Func_4b1200("exhale", &v, mat, 0);
+                CFxSystem* fx = gFxManager.CreateFxSystemByName("exhale", &v, (RwMatrix_fx*)mat, 0);
                 if (fx) {
-                    fx->Func_4b1a50(ped, 5);
-                    fx->Func_4b19f0();
+                    ((CFxSystem_687*)fx)->Func_4b1a50(ped, 5);
+                    fx->PlayAndKill();
                 }
                 field_48 = 0;
             }
@@ -314,7 +294,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
             }
             char ev[0x40];
             ((CEvent*)ev)->Func_686230(ped, 0);
-            ((CEventGroupView_687*)((char*)partner->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+            partner->GetIntelligence()->GetEventGroup()->Add((CEvent*)ev, 0);
             void* mm = CTask::operator new(0x30);
             CTask* t = mm ? (CTask*)new (mm) CShareInit_687(partner, 1) : 0;
             ((CEvent*)ev)->Func_6862b0();
@@ -323,7 +303,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         if (RandomRange(0, 100) == 50) {
             CTask* hs = tm->FindTaskByType(0x133);
             if (hs)
-                ((CHandSignalView_687*)hs)->Func_6bf910(ChooseStareGesture(ped, held), 0x34);
+                ((CTaskSimpleHoldEntity*)hs)->Func_6bf910(ChooseStareGesture(ped, held), 0x34);
         }
         return m_pSubTask;
     }
@@ -332,14 +312,14 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
     int r = RandomRange(0, 500);
     if ((unsigned)(r - 0x33) <= 4) {
         void* mm = CTask::operator new(0x20);
-        CTask* t = mm ? (CTask*)new (mm) CHandSignalAnimInit_687(0x34, ChooseStareGesture(ped, 0), 4.0f, 0) : 0;
-        tm->Func_6adda0(t, 4);
+        CTask* t = mm ? (CTask*)::new (mm) CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0) : 0;
+        tm->SetTaskSecondary(t, 4);
         if (ped->field_534 == 1)
             Chat_687(ped, RandomRange(0, 10));
     } else if (r == 100 && ped->field_534 == 1) {
         void* mm = CTask::operator new(0x18);
-        CTask* t = mm ? (CTask*)new (mm) CPlayHandSignalInit_687(-1, 4.0f) : 0;
-        tm->Func_6adda0(t, 4);
+        CTask* t = mm ? (CTask*)::new (mm) CTaskComplexPlayHandSignalAnim(-1, 4.0f) : 0;
+        tm->SetTaskSecondary(t, 4);
         Chat_687(ped, RandomRange(0, 10));
     }
     return m_pSubTask;

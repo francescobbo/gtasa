@@ -3,6 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
+#include "Entity.h"
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarWaitForDoorNotToBeInUse::CTaskSimpleCarWaitForDoorNotToBeInUse for 0x66bc00 (the header inline; some callers inline it)
@@ -27,14 +28,6 @@ int Func_66bcf0(int a0) {
     return 1;
 }
 
-class CEhBulkCall_568cf0 {
-public:
-    void Call(int); // 0x568cf0
-};
-class CEhBulkCall_639a20 {
-public:
-    void Call(); // 0x639a20
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8b9e34[]; // 0x8b9e34
 
@@ -50,9 +43,9 @@ void CEhBulkView_66bc00::Func_66bc90() {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b9e34;
         if (param_1[2] != 0) {
-            ((CEhBulkCall_568cf0*)(param_1[2]))->Call((int)((intptr_t)(param_1 + 2)));
+            ((CEntity*)(param_1[2]))->CleanUpOldReference((void**)(param_1 + 2));
         }
-        ((CEhBulkCall_639a20*)(param_1))->Call();
+        ((CTaskSimple*)(param_1))->CTaskSimple::~CTaskSimple();
         return;
     } catch (...) {
         gta_missing_at(0x8906f8, "unwritten exception cleanup for 0x66bc90");

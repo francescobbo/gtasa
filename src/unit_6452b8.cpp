@@ -20,6 +20,7 @@
 #include "BaseModelInfo.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
+#include "Camera.h"
 #include "Vector2D.h"
 #include "tasks/TaskComplexSeekEntity.h"
 #include <math.h>
@@ -1156,12 +1157,9 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     ((CPedBoneRot_5fb420*)ped)->Func_5fb420(g_946bb0, 0);
 }
 
-extern unsigned char g_bfc4a1; // 0xbfc4a1 the active cam
-extern char g_bfc5c8[];        // 0xbfc5c8 the cams, 0x238 bytes each: +0x0 the mode (word), +0x190 the source (0xbfc758)
-struct CCamFx_6452 {
-    void Func_521880(float range, CVector pos, CVector* start, CVector* end); // 0x521880 (ecx = 0xbfc448) the aim line
-};
-extern CCamFx_6452 gCamFx_6452;                                 // 0xbfc448
+extern unsigned char g_bfc4a1;                                  // 0xbfc4a1 the active cam
+extern char g_bfc5c8[];                                         // 0xbfc5c8 the cams, 0x238 bytes each: +0x0 the mode (word), +0x190 the source (0xbfc758)
+extern CCamera gCamFx_6452;                                     // 0xbfc448 the camera
 extern float g_8a1f7c, g_8a1dc8;                                // 0x8a1f7c 0x8a1dc8
 extern double g_8a1d50, g_8a2270, g_8a1df8, g_8a2448, g_8a1fa8; // 0x8a1d50 0x8a2270 0x8a1df8 0x8a2448 0x8a1fa8
 extern double g_8a1dc0;                                         // 0x8a1dc0
@@ -1193,7 +1191,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector w = {pp->x, pp->y, (float)(pp->z + g_8a2270)};
-        gCamFx_6452.Func_521880(range, w, &w, &off);
+        gCamFx_6452.Func_521880(range, w.x, w.y, w.z, (float*)&w, (float*)&off);
     } else {
         CEntity* t = (CEntity*)field_34;
         bool zero = field_38.x == 0.0f && field_38.y == 0.0f && field_38.z == 0.0f;

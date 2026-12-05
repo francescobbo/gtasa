@@ -210,10 +210,6 @@ const char* CPlaceName::GetForMap(float x, float y) {
     return (const char*)((CZone*)zone)->Func_585a00();
 }
 
-class CNextBulkCall_585a00 {
-public:
-    int Call(); // 0x585a00
-};
 void NextBulkCall_594c80(int, int); // 0x594c80
 
 // Field offsets follow the original object layout.
@@ -228,7 +224,7 @@ void CNextBulkView_57a570::Func_57ab70() {
     int iVar1;
 
     if ((void*)*param_1 != (void*)0x0) {
-        iVar1 = ((CNextBulkCall_585a00*)((void*)*param_1))->Call();
+        iVar1 = ((CZone*)((void*)*param_1))->Func_585a00();
         NextBulkCall_594c80((int)(iVar1), (int)(0));
         return;
     }

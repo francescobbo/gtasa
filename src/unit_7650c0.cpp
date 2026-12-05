@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "DraftArg.h"
+#include "FxManager.h"
 #include "RwGlobals.h"
 
 // Unit 0x7650c0-0x765c20 (split from platform/unit_70a21d.cpp; start: high objmap boundary): txd reading from streams.
@@ -33,11 +34,6 @@ unsigned TimerFreq();                                                           
 int Func_77d740(void* tex);                                                              // 0x77d740 (RenderWare anisotropy)
 int Func_77d710();                                                                       // 0x77d710 (RenderWare anisotropy)
 void Func_77d720(void* tex, int a);                                                      // 0x77d720 (RenderWare anisotropy)
-class CClass_b125e0 {
-public:
-    int Func_4a4ff0(); // 0x4a4ff0
-};
-extern CClass_b125e0 gFx;  // 0xb125e0
 extern int gField_d19020;  // 0xd19020: WinMain state
 extern int gTexReadCount;  // 0xd14000
 extern float gTexReadAvg;  // 0xd13ffc: average seconds per texture (state 8 only)
@@ -77,7 +73,7 @@ void* Func_7650e0(void* stream) {
         tex[0x50] = 2;
     else if (tex[0x50] == 3)
         tex[0x50] = 4;
-    if (gField_d1400c && Func_77d740(tex) >= 1 && gFx.Func_4a4ff0() >= 2)
+    if (gField_d1400c && Func_77d740(tex) >= 1 && gFx.GetFxQuality() >= 2)
         Func_77d720(tex, (unsigned char)Func_77d710());
     return tex;
 }
@@ -121,7 +117,7 @@ void* ReadTxdFromStream(void* stream) {
                 tex[0x50] = 2;
             else if (tex[0x50] == 3)
                 tex[0x50] = 4;
-            if (gField_d1400c && Func_77d740(tex) >= 1 && gFx.Func_4a4ff0() >= 2)
+            if (gField_d1400c && Func_77d740(tex) >= 1 && gFx.GetFxQuality() >= 2)
                 Func_77d720(tex, (unsigned char)Func_77d710());
             RwTexDictionaryAddTexture(txd, tex);
         }
@@ -157,7 +153,7 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
         tex[0x50] = 2;
     else if (tex[0x50] == 3)
         tex[0x50] = 4;
-    if (gField_d1400c && Func_77d740(tex) >= 1 && gFx.Func_4a4ff0() >= 2)
+    if (gField_d1400c && Func_77d740(tex) >= 1 && gFx.GetFxQuality() >= 2)
         Func_77d720(tex, (unsigned char)Func_77d710());
     RwTexDictionaryAddTexture(txd, tex);
     return true;

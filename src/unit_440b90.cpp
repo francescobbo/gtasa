@@ -1,5 +1,6 @@
 #include "Matrix.h"
 #include "QuadTree.h"
+#include "QuadTreeNode.h"
 #include "EntryExit.h"
 #include "Rect.h"
 #include <math.h>
@@ -345,9 +346,6 @@ int FindNearestEntryExit(const float* pos, float r, int area) {
 // 0x4422e0 target: ?Flush@?$ObjectPool@UPoolSlot_4422e0@@@@QAEXXZ
 template void ObjectPool<PoolSlot_4422e0>::Flush(); // a second Flush instance: another pool type, unknown
 
-struct CQuadTreeNode_442 {
-    CQuadTreeNode_442(const CRect& r, int depth); // 0x568320
-};
 // quad tree node pool allocation (operator new in the original)
 void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
 struct CEntryExitPool_442 {
@@ -358,7 +356,12 @@ struct CEntryExitPool_442 {
     bool ownsArrays; // +0x10
     bool field_11;   // +0x11
 };
-extern CQuadTreeNode_442* gEntryExitTree_9e22a8;  // 0x9e22a8
+// kept for the ctor 0x568320: the shared CQuadTreeNode has an operator delete, which makes the placement new
+// below emit no unwind cleanup, so 0x4423b0 would lose match (the original has it)
+struct CQuadTreeNode_442 {
+    CQuadTreeNode_442(const CRect& r, int depth); // 0x568320
+};
+extern CQuadTreeNode* gEntryExitTree_9e22a8;      // 0x9e22a8
 extern CEntryExitPool_442* gEntryExitPool_9e22b0; // 0x9e22b0
 extern int g_9e22a4;                              // 0x9e22a4
 extern char g_9e2212;                             // 0x9e2212
@@ -386,7 +389,7 @@ char* CEntryExitPool_441::New() {
 void Func_4423b0() {
     CRect r = {-3000.0f, 3000.0f, 3000.0f, -3000.0f};
     CQuadTreeNode_442* n = (CQuadTreeNode_442*)QuadTreeNodeAlloc_568860(0x28);
-    gEntryExitTree_9e22a8 = n ? new (n) CQuadTreeNode_442(r, 4) : 0;
+    gEntryExitTree_9e22a8 = (CQuadTreeNode*)(n ? new (n) CQuadTreeNode_442(r, 4) : 0);
     g_9e22a4 = 0;
     g_9e2212 = 0;
     g_9e22a0 = 0;
@@ -422,19 +425,7 @@ void Func_4423b0() {
 // 0x442540 target: ?ScalarDeleting@?$ObjectPool@UCEntryExit3c_442@@@@QAEPAU1@D@Z
 template ObjectPool<CEntryExit3c_442>* ObjectPool<CEntryExit3c_442>::ScalarDeleting(char flags);
 
-struct CMatrix_442 {
-    ~CMatrix_442();           // 0x5b1130
-    void SetRotateZ(float h); // 0x5b2040
-    float m[16];
-    void* rw;
-    int ownsRw;
-};
-float* TransformPoint_442(float* out, CMatrix_442* m, const float* v); // 0x5b3320
-struct CQuadTreeNode_4426 {
-    void AddItem(void* item, const CRect& r); // 0x5688b0
-};
-extern CQuadTreeNode_4426* gEntryExitTree_4426; // 0x9e22a8
-extern char g_9e2210;                           // 0x9e2210
+extern char g_9e2210; // 0x9e2210
 // 0x4425a0
 void SetEntryExitFlag4000ByName(const char* name, char on) { SetEntryExitFlagByName(name, 0x4000, on); }
 
@@ -486,16 +477,16 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
     else
         strncpy(e, name, 8);
     float c[2][3] = {{-w * 0.5f, -h * 0.5f, 0.0f}, {hw, hh, 0.0f}};
-    CMatrix_442 m;
-    m.rw = 0;
-    m.ownsRw = 0;
+    CMatrix m;
+    m.m_attached = 0;
+    m.m_ownsAttached = 0;
     m.SetRotateZ(angle); // sic: degrees here
     for (int i = 0; i < 2; i++) {
-        float t[3];
-        float* p = TransformPoint_442(t, &m, c[i]);
-        c[i][0] = p[0];
-        c[i][1] = p[1];
-        c[i][2] = p[2];
+        CVector t;
+        CVector* p = MultiplyMatrixWithVector(&t, &m, (CVector*)c[i]);
+        c[i][0] = p->x;
+        c[i][1] = p->y;
+        c[i][2] = p->z;
         c[i][0] += x;
         c[i][1] += y;
     }
@@ -512,7 +503,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
         r.bottom = c[1][1];
         r.top = c[0][1];
     }
-    gEntryExitTree_4426->AddItem(e, r);
+    gEntryExitTree_9e22a8->AddItem(e, &r);
     if (e[0x30] & 4) {
         int i = FindEntryExit_441a80(e, 0, 4);
         if (i != -1) {

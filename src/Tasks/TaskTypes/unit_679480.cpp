@@ -9,6 +9,7 @@
 #include "ColPoint.h"
 #include "Pad.h"
 #include "Vehicle.h"
+#include "Automobile.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include "AEAudioEntity.h"
@@ -409,10 +410,6 @@ CTaskSimpleKillPedWithCar::~CTaskSimpleKillPedWithCar() {
     }
 }
 
-struct CWheelDetach_679 {
-    CPhysical* DetachComponent(); // 0x6d8450
-};
-
 extern double g_8a1f20; // 0x8a1f20
 extern float g_8a1e20;  // 0x8a1e20
 extern double g_8a1d10; // 0x8a1d10
@@ -423,7 +420,7 @@ extern double g_8a17c8; // 0x8a17c8
 void CTaskSimpleKillPedWithCar::ApplyWheelDetachImpulse(CPed* ped) {
     if (((CVehicle*)field_8)->m_nVehicleSubType)
         return;
-    CPhysical* component = ((CWheelDetach_679*)field_8)->DetachComponent();
+    CPhysical* component = ((CAutomobile*)field_8)->DetachBonnet();
     if (!component)
         return;
 
@@ -493,6 +490,7 @@ extern double g_8b9bf8;                       // 0x8b9bf8
 int Func_60f510(CPed* ped, CReferenced* veh); // 0x60f510
 
 // a point route from the pool at 0xc018c8 (CPointRoute); 0x4680e0 is its operator new
+// kept as a copy of CPointRoute: its inline constructor (count = 0) changes the callers when moved to a helper
 struct CPointRoute_67a {
     static void* operator new(size_t size); // 0x4680e0
     CPointRoute_67a() { count = 0; }
@@ -859,10 +857,6 @@ bool NearestObjectOutlinePoint(const CVector* point, CEntity* entity, CVector* o
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out);    // 0x60f9f0
 float LimitDetourAngle_679(float heading);                                           // 0x54ca40
 
-struct CDetourStandStill_679 {
-    CDetourStandStill_679(int time, char looped, char endOnIdle, float blend); // 0x651550
-};
-
 struct CTaskLookAbout_67b {
     static void* operator new(size_t size);  // 0x639c00
     static void operator delete(void* task); // 0x639c10
@@ -966,7 +960,7 @@ __declspec(noinline)
 void* CTaskComplexWalkRoundObject::CreateSubTask(int type, void* ped) {
     if (type == 0xcb) {
         void* storage = CTask::operator new(0x20);
-        return storage ? new (storage) CDetourStandStill_679(500, 0, 0, g_8a251c) : 0;
+        return storage ? ::new (storage) CTaskSimpleStandStill(500, false, false, g_8a251c) : 0;
     }
     if (type == 0x389)
         return FollowRoute(ped);
@@ -1218,18 +1212,6 @@ void* CTaskComplexHitPedWithCar::CreateFirstSubTask(void* p) {
 
 // 0x67ca60 target: ??_GCTaskComplexEvasiveDiveAndGetUp@@UAEPAXI@Z
 
-struct CGetUpInit_67c {                     // CTaskSimpleGetUp (0x10)
-    static void* operator new(size_t size); // 0x639c00
-    static void operator delete(void* p);   // 0x639c10
-    CGetUpInit_67c();                       // 0x6a35d0
-    char pad[0x10];
-};
-struct CAchieveHeadingInit_67c {                              // CTaskSimpleAchieveHeading (0x18)
-    static void* operator new(size_t size);                   // 0x639c00
-    static void operator delete(void* p);                     // 0x639c10
-    CAchieveHeadingInit_67c(float heading, float a, float b); // 0x6914d0
-    char pad[0x18];
-};
 float LimitRadianAngle_67c(float a);                                           // 0x54ca40
 float GetRadianAngleBetweenPoints_67c(float x1, float y1, float x2, float y2); // 0x54cae0
 // after the dive's fall (0xca): get up, the heading turned by a quarter; after the dive (0x1f7): a
@@ -1245,7 +1227,7 @@ void* CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(void* p) {
             float h = LimitRadianAngle_67c(ped->field_558) - 1.5707963705062866;
             ped->field_558 = h;
             ped->field_55c = h;
-            return new CGetUpInit_67c();
+            return new CTaskSimpleGetUp();
         }
         case 0x1f7:
             return new CTaskSimplePause(field_10);
@@ -2087,13 +2069,6 @@ void* CTaskComplexWalkRoundFire::ControlSubTask(void* p) {
 extern float g_8a24b8_67f; // 0x8a24b8
 extern float g_8ba1fc_67f; // 0x8ba1fc
 
-struct CStandStillForCarDetour_67f {
-    CStandStillForCarDetour_67f(int duration, char looped, char endOnIdle, float blend); // 0x651550
-    ~CStandStillForCarDetour_67f();                                                      // 0x6515a0
-    bool ProcessPed(CPed* ped);                                                          // 0x6515b0
-    char storage[0x20];
-};
-
 // 0x67f410
 void* CTaskComplexWalkRoundCar::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
@@ -2139,7 +2114,7 @@ void* CTaskComplexWalkRoundCar::CreateFirstSubTask(void* p) {
     if (!(((unsigned char*)field_1c)[0x429] & 4) && distance > threshold && planeDistance > threshold && forward > 0.0f)
         return FollowRoute(ped);
 
-    CStandStillForCarDetour_67f standStill(0, 0, 0, g_8a251c);
+    CTaskSimpleStandStill standStill(0, false, false, g_8a251c);
     standStill.ProcessPed(ped);
     const CVector& updatedPos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
     const CVector& waypoint = ((CPointRoute*)field_20)->points[0];
@@ -2147,5 +2122,5 @@ void* CTaskComplexWalkRoundCar::CreateFirstSubTask(void* p) {
     const float y = waypoint.y - updatedPos.y;
     float heading = GetRadianAngleBetweenPoints_679(x, y, 0.0f, 0.0f);
     heading = LimitDetourAngle_679(heading);
-    return new CAchieveHeadingInit_67c(heading, 1.0f, g_8a2564);
+    return new CTaskSimpleAchieveHeading(heading, 1.0f, g_8a2564);
 }

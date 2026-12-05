@@ -2399,16 +2399,12 @@ FILE* FileOpen(const char* name, const char* mode);                             
 char* LoadLine(FILE* f);                                                                 // 0x547000
 int FileClose(FILE* f);                                                                  // 0x548970
 extern CSurfaceInfos gSurfaceInfos2_c0c750;                                              // 0xc0c750
-struct CRGBA_5f9 {
-    CRGBA_5f9(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
-    unsigned char r, g, b, a;
-};
 
 // one plant kind of a surface (0x28 bytes); PLANTS.DAT columns 3-17
 struct CPlantSurfEntry_5f9 {
     unsigned short field_0; // +0x0 (col 3)
     unsigned short field_2; // +0x2 (col 4)
-    CRGBA_5f9 m_colour;     // +0x4 (cols 5, 6, 7, 10)
+    CRGBA_72f340 m_colour;  // +0x4 (cols 5, 6, 7, 10)
     unsigned char field_8;  // +0x8 (col 8)
     unsigned char field_9;  // +0x9 (col 9)
     float field_c;          // +0xc (col 11)
@@ -2755,11 +2751,13 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
 }
 
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20 n points through m
+// kept: the shared CBox has a constructor (0x41a870), which a local would run; the original's locals have none
 struct CBox_5f8 {
     void Set(const CVector& mn, const CVector& mx); // 0x40ffa0
     void Recalc();                                  // 0x40ffd0 min/max sorted per axis
     CVector mn, mx;
 };
+// kept: the shared CColSphere is 0x14 bytes (surface part); the original's local is 0x10, so 0x5f8d20 loses match
 struct CSphere_5f8 {
     void Set(float r, const CVector& c); // 0x41aa60
     CVector c;
@@ -2927,9 +2925,9 @@ bool Func_5f8f00(CVector* cam) {
 // material callback: colour from *data, texture gras07Si
 // 0x5f9030
 void* Func_5f9030(void* material, void* data) {
-    CRGBA_5f9 c = *(CRGBA_5f9*)data;
+    CRGBA_72f340 c = *(CRGBA_72f340*)data;
     void* tex = gGrassShadowTex_c960c4;
-    *(CRGBA_5f9*)((char*)material + 4) = c;
+    *(CRGBA_72f340*)((char*)material + 4) = c;
     Func_7823b0_5f9(material, tex);
     return material;
 }
@@ -2985,7 +2983,7 @@ bool Func_5f91b0(void** out, const char** names) {
         Func_780fc0_5f9(g, 0xfff);
         *(unsigned*)(g + 8) = *(unsigned*)(g + 8) & ~0x30 | 0x40;
         Func_780ff0_5f9(g);
-        int white = *(int*)&CRGBA_5f9(0xff, 0xff, 0xff, 0xff);
+        int white = *(int*)&CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
         if (*(unsigned char*)(g + 8) & 8) {
             Func_780fc0_5f9(g, 0xfff);
             int* prelit = *(int**)(g + 0x30);
@@ -3091,7 +3089,7 @@ __declspec(noinline) bool Func_5f96a0() { // kept out of line: Func_5f9750 calls
             CPlantSurfEntry_5f9* e = &s->m_e[k];
             e->field_0 = 0xffff;
             e->field_2 = 0;
-            e->m_colour = CRGBA_5f9(0xff, 0xff, 0xff, 0xff);
+            e->m_colour = CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
             e->field_8 = 0xff;
             e->field_9 = 0;
             e->field_c = 1.0f;

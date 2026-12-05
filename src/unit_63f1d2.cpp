@@ -1,10 +1,7 @@
 // Unit 0x63f1d2–0x63f260: reconstructed game code.
 #include <stddef.h> // intptr_t
+#include "Entity.h"
 
-class CBranchBulkCall_568cf0 {
-public:
-    void Call(void*); // 0x568cf0
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // Field offsets follow the original object layout.
@@ -41,7 +38,7 @@ void CBranchBulkView_63f1d2::Func_63f1e0(char param_2, int param_3, unsigned int
         pvVar2 = this->field_c;
         piVar1 = (int*)(param_1 + 0xc);
         if ((pvVar2 != (void*)0x0) && (pvVar2 != (void*)param_3)) {
-            ((CBranchBulkCall_568cf0*)(pvVar2))->Call((void*)(piVar1));
+            ((CEntity*)(pvVar2))->CleanUpOldReference((void**)(piVar1));
         }
         *piVar1 = param_3;
         (gta_missing_at(0x63f21a, "unwritten call in bulk reconstruction"));

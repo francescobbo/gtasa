@@ -5,24 +5,24 @@
 #include "Automobile.h"
 #include "BaseModelInfo.h"
 #include "ColDisk.h"
-extern float g_94b3a8;                                                                         // 0x94b3a8
-extern float g_c0fd50;                                                                         // 0xc0fd50
-extern float g_94b3a4;                                                                         // 0x94b3a4
-extern double g_8a1dd0;                                                                        // 0x8a1dd0
-extern float g_8a1dc8;                                                                         // 0x8a1dc8
-extern double g_8a23c8;                                                                        // 0x8a23c8
-extern double g_8a1de8;                                                                        // 0x8a1de8
-extern CBaseModelInfo* gModelInfos[];                                                          // 0xb12818
-extern double g_8a1df8;                                                                        // 0x8a1df8
-extern float g_94b3e0;                                                                         // 0x94b3e0
-extern float g_94b3e4;                                                                         // 0x94b3e4
-extern float g_8a1e20;                                                                         // 0x8a1e20
-extern double g_8a23f8;                                                                        // 0x8a23f8
-extern float g_8a2b70;                                                                         // 0x8a2b70
-void* RwMalloc(unsigned size, int hint);                                                       // 0x778660
-void RwFree(void* p);                                                                          // 0x778680
-void __fastcall Func_4d2040(void* mi, int, int i, float* out, bool local);                     // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
-float __fastcall Func_6ce0b0(void* mi, int, int front);                                        // 0x6ce0b0 the front / rear wheel size (ret 4)
+extern float g_94b3a8;                                                     // 0x94b3a8
+extern float g_c0fd50;                                                     // 0xc0fd50
+extern float g_94b3a4;                                                     // 0x94b3a4
+extern double g_8a1dd0;                                                    // 0x8a1dd0
+extern float g_8a1dc8;                                                     // 0x8a1dc8
+extern double g_8a23c8;                                                    // 0x8a23c8
+extern double g_8a1de8;                                                    // 0x8a1de8
+extern CBaseModelInfo* gModelInfos[];                                      // 0xb12818
+extern double g_8a1df8;                                                    // 0x8a1df8
+extern float g_94b3e0;                                                     // 0x94b3e0
+extern float g_94b3e4;                                                     // 0x94b3e4
+extern float g_8a1e20;                                                     // 0x8a1e20
+extern double g_8a23f8;                                                    // 0x8a23f8
+extern float g_8a2b70;                                                     // 0x8a2b70
+void* RwMalloc(unsigned size, int hint);                                   // 0x778660
+void RwFree(void* p);                                                      // 0x778680
+void __fastcall Func_4d2040(void* mi, int, int i, float* out, bool local); // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
+float __fastcall Func_6ce0b0(void* mi, int, int front);                    // 0x6ce0b0 the front / rear wheel size (ret 4)
 
 class CMonsterTruck : public CAutomobile { // vtable 0x8bcf44
 public:
@@ -582,14 +582,6 @@ void CMonsterTruck::Func_6fca90() {
 // 0x89c790 target: ??__Eg_cb9180@@YAXXZ
 float g_cb9180 = g_94b3b8 * 10.0; // 0xcb9180
 
-class CTypedBulkCall_6dfe40 {
-public:
-    void Call(); // 0x6dfe40
-};
-class CTypedBulkCall_6fc6f0 {
-public:
-    void Call(); // 0x6fc6f0
-};
 extern unsigned char gTypedDraft_94b3dc; // 0x94b3dc
 
 // Field offsets follow the original object layout.
@@ -647,11 +639,11 @@ void CMonsterTruck::ProcessControl() {
              (this->m_moveSpeed[2] == 0.0)) &&
             ((this->m_turnSpeed[0] == 0.0 && (this->m_turnSpeed[1] == 0.0)))) {
             if (this->m_turnSpeed[2] != 0.0) {
-                ((CTypedBulkCall_6fc6f0*)(((int)(intptr_t)param_1)))->Call();
+                param_1->Func_6fc6f0();
                 return;
             }
         } else {
-            ((CTypedBulkCall_6fc6f0*)(((int)(intptr_t)param_1)))->Call();
+            param_1->Func_6fc6f0();
         }
     }
     return;
@@ -686,10 +678,6 @@ void CMonsterTruck::Func_6fcf60(int a1) {
     this->m_fWheelsSuspensionCompression[3] = fVar1;
 }
 
-class CVtBulkCall_6d40e0 {
-public:
-    void Call(); // 0x6d40e0
-};
 extern void* gDraftVtable_8bcf44[]; // 0x8bcf44
 void VtBulkCall_71d2e0(int);        // 0x71d2e0
 
@@ -703,7 +691,7 @@ public:
 unsigned int* CVtBulkView_6fc670::Func_6fca60(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bcf44;
-    ((CVtBulkCall_6d40e0*)(param_1))->Call();
+    ((CAutomobile*)param_1)->CAutomobile::~CAutomobile();
     if ((param_2 & 1) != 0) {
         VtBulkCall_71d2e0((int)((intptr_t)param_1));
     }

@@ -8,6 +8,7 @@
 #include "TaskCtors.h"
 #include "Vehicle.h"
 #include "Ped.h"
+#include "TaskManager.h"
 extern int g_c0fd74; // 0xc0fd74
 
 class CUnk_4936b0 { // placeholder: class unknown (row 0x4936b0)
@@ -203,8 +204,6 @@ struct CSayTask_493c {
     CSayTask_493c* Delete(unsigned char flags);
     CTask* Clone();
     bool Process(CPed* ped);
-    void ConstructBase(); // 0x639a10
-    void DestroyBase();   // 0x639a20
     void** vtable;
     CTask* parent;
     int context;
@@ -217,7 +216,7 @@ struct CSayTask_493c {
 
 // 0x493c40
 CSayTask_493c* CSayTask_493c::Construct(int topic, int delay) {
-    ConstructBase();
+    ((CTaskSimple*)this)->Func_639a10(); // 0x639a10: the CTaskSimple ctor on this
     context = topic;
     vtable = gSayTaskVtbl;
     duration = delay;
@@ -253,7 +252,7 @@ bool CSayTask_493c::Process(CPed* ped) {
 // 0x493da0
 CSayTask_493c* CSayTask_493c::Delete(unsigned char flags) {
     vtable = gSayTaskVtbl;
-    DestroyBase();
+    ((CTaskSimple*)this)->CTaskSimple::~CTaskSimple(); // 0x639a20: the CTaskSimple dtor on this
     if (flags & 1)
         CTask::operator delete(this);
     return this;
@@ -264,14 +263,6 @@ unsigned int Func_493ff0() {
     return 3;
 }
 
-class CTypedBulkCall_639da0 {
-public:
-    void Call(); // 0x639da0
-};
-class CTypedBulkCall_6adda0 {
-public:
-    void Call(unsigned int*, int); // 0x6adda0
-};
 void TypedBulkCall_639c10(int); // 0x639c10
 
 // Field offsets follow the original object layout.
@@ -286,14 +277,14 @@ public:
 // 0x494030
 void CTypedBulkView_4936b0::Func_494030(unsigned int* param_2) {
     int param_1 = (intptr_t)this;
-    ((CTypedBulkCall_6adda0*)(param_1 + 4))->Call((unsigned int*)(param_2), (int)(2));
+    ((CTaskManager*)(param_1 + 4))->SetTaskSecondary((CTask*)(param_2), 2);
     return;
 }
 
 // 0x4941e0
 unsigned int CTypedBulkView_4936b0::Func_4941e0(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_639da0*)((unsigned int*)param_1))->Call();
+    ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_639c10((int)(param_1));
     }
@@ -303,7 +294,7 @@ unsigned int CTypedBulkView_4936b0::Func_4941e0(unsigned char param_2) {
 // 0x494240
 unsigned int CTypedBulkView_4936b0::Func_494240(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_639da0*)((unsigned int*)param_1))->Call();
+    ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_639c10((int)(param_1));
     }
@@ -313,7 +304,7 @@ unsigned int CTypedBulkView_4936b0::Func_494240(unsigned char param_2) {
 // 0x494360
 unsigned int CTypedBulkView_4936b0::Func_494360(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_639da0*)((unsigned int*)param_1))->Call();
+    ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_639c10((int)(param_1));
     }
@@ -323,10 +314,6 @@ unsigned int CTypedBulkView_4936b0::Func_494360(unsigned char param_2) {
 class CEhBulkCall_4b3c80 {
 public:
     void Call(); // 0x4b3c80
-};
-class CEhBulkCall_568cf0 {
-public:
-    void Call(int); // 0x568cf0
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8a3a44[]; // 0x8a3a44
@@ -345,7 +332,7 @@ void CEhBulkView_4936b0::Func_493a90() {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8a3a44;
         if (param_1[5] != 0) {
-            ((CEhBulkCall_568cf0*)(param_1[5]))->Call((int)((intptr_t)(param_1 + 5)));
+            ((CEntity*)(param_1[5]))->CleanUpOldReference((void**)(param_1 + 5));
         }
         ((CEhBulkCall_4b3c80*)(param_1))->Call();
         return;
@@ -360,7 +347,7 @@ unsigned int* CEhBulkView_4936b0::Func_493bb0(unsigned char param_2) {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8a3a44;
         if (param_1[5] != 0) {
-            ((CEhBulkCall_568cf0*)(param_1[5]))->Call((int)((intptr_t)(param_1 + 5)));
+            ((CEntity*)(param_1[5]))->CleanUpOldReference((void**)(param_1 + 5));
         }
         ((CEhBulkCall_4b3c80*)(param_1))->Call();
         if ((param_2 & 1) != 0) {

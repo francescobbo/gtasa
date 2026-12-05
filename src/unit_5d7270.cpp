@@ -6,6 +6,9 @@
 #include "IkMgr.h"
 #include "HandlingMgr.h"
 #include "InteriorMgr.h"
+#include "FurnGroup.h"
+#include "DecisionMakers.h"
+#include "BreakManager.h"
 #include "Text.h"
 #include "PathFind.h"
 #include "SurfaceInfos.h"
@@ -25,6 +28,10 @@
 #include "List_4b0300.h"
 #include "EntryPool_71e.h"
 #include "ProcObjMan.h"
+#include "ColModel.h"
+#include "ColLine.h"
+#include "ColSphere.h"
+#include "PlayerInfo.h"
 
 // Unit 0x5d7270-0x5df790 (split from unit_5cd0de.cpp; start: low, by behaviour): anim group data, game
 // start-up and data loading (version check, scene lights, fonts, HUD textures, weapon data, ped / car groups);
@@ -326,12 +333,7 @@ void LoadingScreen_5d7(const char* a, const char* b, const char* c); // 0x54e240
 void AddParticles();                                                 // 0x586780 (placeholder names from the loading-screen captions)
 void LinkEntryExits();                                               // 0x441b50
 extern CPathFind gPaths_9e6a90;                                      // 0x9e6a90
-struct CPlayerInfo_5d7 {
-    void Clear();          // 0x562170
-    void LoadPlayerSkin(); // 0x5625d0
-    char b[0x190];
-};
-extern CPlayerInfo_5d7 gPlayers_c100d0[2];      // 0xc100d0
+extern CPlayerInfo gPlayers_c100d0[2];          // 0xc100d0
 extern char gPlayerIndex_c100bc;                // 0xc100bc
 extern char g_cceee0;                           // 0xcceee0
 extern float g_ccef24_5d7;                      // 0xccef24
@@ -386,7 +388,7 @@ bool Func_5d75c0(const char*) {
     LinkEntryExits();
     LoadingScreen_5d7("Loading the Game", "Setup paths", 0);
     gPaths_9e6a90.Init();
-    for (CPlayerInfo_5d7* p = gPlayers_c100d0; (intptr_t)p < (intptr_t)(gPlayers_c100d0 + 2); p++)
+    for (CPlayerInfo* p = gPlayers_c100d0; (intptr_t)p < (intptr_t)(gPlayers_c100d0 + 2); p++)
         p->Clear();
     gPlayers_c100d0[0].LoadPlayerSkin();
     Func_54f140();
@@ -579,21 +581,6 @@ void LoadHudTextures() {
 // ---- 0x5d7d50: temporary collision models (spheres 0x41aa60/0x41aa80, boxes 0x40ffa0/0x4100c0,
 // data allocation 0x41a600 on the col models at 0x9e0... ). Transcribed literally (stack temporaries
 // in frame[], helper classes as placeholders), behaviour, not matched.
-struct T5d7d50_40ffa0 {
-    void Call(int, int); // 0x40ffa0
-};
-struct T5d7d50_4100c0 {
-    void Call(int, int); // 0x4100c0
-};
-struct T5d7d50_41a600 {
-    void Call(int, int, int, int, int, int); // 0x41a600
-};
-struct T5d7d50_41aa60 {
-    void Call(float, int); // 0x41aa60
-};
-struct T5d7d50_41aa80 {
-    void Call(float, int, int, int, int); // 0x41aa80
-};
 extern char gColModel_9e057c[]; // 0x9e057c
 extern char gO_9e0594[];        // 0x9e0594
 extern unsigned char gB_9e05a4; // 0x9e05a4
@@ -668,382 +655,382 @@ void Func_5d7d50() {
     LF(0xc) = 0.0f;
     LF(0x8) = 0.0f;
     LF(0x4) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0594))->Call(2.0f, (intptr_t)(frame + 0x100 - 0xc));
+    ((CColSphere*)(gO_9e0594))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0xc));
     LF(0xc) = 2.0f;
     LF(0x8) = 2.0f;
     LF(0x4) = 2.0f;
     LF(0x18) = -2.0f;
     LF(0x14) = -2.0f;
     LF(0x10) = -2.0f;
-    ((T5d7d50_40ffa0*)(gColModel_9e057c))->Call((intptr_t)(frame + 0x100 - 0x18), (intptr_t)(frame + 0x100 - 0xc));
+    ((CColModel*)(gColModel_9e057c))->Func_40ffa0((const void*)(frame + 0x100 - 0x18), (const void*)(frame + 0x100 - 0xc));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     gB_9e05a4 = 0;
-    ((T5d7d50_41aa60*)(gO_9e05c8))->Call(2.0f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e05c8))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 2.0f;
     LF(0x14) = 2.0f;
     LF(0x10) = 2.0f;
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((T5d7d50_40ffa0*)(gCutColModels))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gCutColModels))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     gB_9e05d8 = 0;
-    ((T5d7d50_41aa60*)(gO_9e05f8))->Call(2.0f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e05f8))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 2.0f;
     LF(0x14) = 2.0f;
     LF(0x10) = 2.0f;
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((T5d7d50_40ffa0*)(gO_9e05e0))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gO_9e05e0))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0608 = 0;
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0628))->Call(2.0f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0628))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 2.0f;
     LF(0x14) = 2.0f;
     LF(0x10) = 2.0f;
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((T5d7d50_40ffa0*)(gO_9e0610))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gO_9e0610))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     gB_9e0638 = 0;
-    ((T5d7d50_41aa60*)(gO_9e0658))->Call(2.0f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0658))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 2.0f;
     LF(0x14) = 2.0f;
     LF(0x10) = 2.0f;
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((T5d7d50_40ffa0*)(gO_9e0640))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gO_9e0640))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     gB_9e0668 = 0;
-    ((T5d7d50_41aa60*)(gO_9e0688))->Call(2.0f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0688))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 2.0f;
     LF(0x14) = 2.0f;
     LF(0x10) = 2.0f;
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((T5d7d50_40ffa0*)(gO_9e0670))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gO_9e0670))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0698 = 0;
-    ((T5d7d50_41a600*)(gColModel_9e0970))->Call(0x3, 0, 0x2, 0, 0, 0);
+    ((CColModel*)(gColModel_9e0970))->AllocateData(0x3, 0, 0x2, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = -0.19999998807907104f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e099c) + 0x8))))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((CColSphere*)((*(int*)((char*)(gD_9e099c) + 0x8))))->Set_41aa80(0.3499999940395355f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.20000004768371582f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x8))) + 0x14)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x1, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x8))) + 0x14)))->Set_41aa80(0.3499999940395355f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x1, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.6000000238418579f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x8))) + 0x28)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x2, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x8))) + 0x28)))->Set_41aa80(0.3499999940395355f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x2, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = -1.0f;
     LF(0xc) = 0.0f;
     LF(0x8) = 0.0f;
     LF(0x4) = 0.0f;
-    ((T5d7d50_4100c0*)((*(int*)((char*)(gD_9e099c) + 0x10))))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColLine*)((*(int*)((char*)(gD_9e099c) + 0x10))))->Set(*(const CVector*)(frame + 0x100 - 0xc), *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 1.0f;
     LF(0xc) = 0.0f;
     LF(0x8) = 0.0f;
     LF(0x4) = 0.0f;
-    ((T5d7d50_4100c0*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x10))) + 0x20)))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColLine*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x10))) + 0x20)))->Set(*(const CVector*)(frame + 0x100 - 0xc), *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     (*(unsigned char*)((char*)(gD_9e099c) + 0x6)) = 0;
-    ((T5d7d50_41aa60*)(gO_9e0988))->Call(1.0f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0988))->Set(1.0f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.3499999940395355f;
     LF(0x14) = 0.3499999940395355f;
     LF(0x10) = 0.949999988079071f;
     LF(0xc) = -0.3499999940395355f;
     LF(0x8) = -0.3499999940395355f;
     LF(0x4) = -1.0f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0970))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gColModel_9e0970))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0998 = 0;
-    ((T5d7d50_41a600*)(gColModel_9e09a0))->Call(0x9, 0, 0x2, 0, 0, 0);
+    ((CColModel*)(gColModel_9e09a0))->AllocateData(0x9, 0, 0x2, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = -0.19999998807907104f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gPlayerColData) + 0x8))))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((CColSphere*)((*(int*)((char*)(gPlayerColData) + 0x8))))->Set_41aa80(0.3499999940395355f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.20000004768371582f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x14)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x1, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x14)))->Set_41aa80(0.3499999940395355f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x1, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.6000000238418579f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x28)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x2, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x28)))->Set_41aa80(0.3499999940395355f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x2, 0xff);
     LF(0x18) = 0.18000000715255737f;
     LF(0x14) = 0.3499999940395355f;
     LF(0x10) = 0.75f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x3c)))->Call(0.12999999523162842f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x6, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x3c)))->Set_41aa80(0.12999999523162842f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x6, 0xff);
     LF(0x18) = 0.18000000715255737f;
     LF(0x14) = 0.5f;
     LF(0x10) = 0.75f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x50)))->Call(0.12999999523162842f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x6, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x50)))->Set_41aa80(0.12999999523162842f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x6, 0xff);
     LF(0x18) = -0.18000000715255737f;
     LF(0x14) = 0.3499999940395355f;
     LF(0x10) = 0.75f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x64)))->Call(0.12999999523162842f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x5, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x64)))->Set_41aa80(0.12999999523162842f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x5, 0xff);
     LF(0x18) = -0.18000000715255737f;
     LF(0x14) = 0.5f;
     LF(0x10) = 0.75f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x78)))->Call(0.12999999523162842f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x5, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x78)))->Set_41aa80(0.12999999523162842f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x5, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.5f;
     LF(0x10) = 0.4500000476837158f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x8c)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x8, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x8c)))->Set_41aa80(0.20000000298023224f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x8, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.550000011920929f;
     LF(0x10) = 0.20000004768371582f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0xa0)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x4, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0xa0)))->Set_41aa80(0.3499999940395355f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x4, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = -1.0f;
     LF(0xc) = 0.0f;
     LF(0x8) = 0.0f;
     LF(0x4) = 0.0f;
-    ((T5d7d50_4100c0*)((*(int*)((char*)(gPlayerColData) + 0x10))))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColLine*)((*(int*)((char*)(gPlayerColData) + 0x10))))->Set(*(const CVector*)(frame + 0x100 - 0xc), *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 1.0f;
     LF(0xc) = 0.0f;
     LF(0x8) = 0.0f;
     LF(0x4) = 0.0f;
-    ((T5d7d50_4100c0*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x10))) + 0x20)))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColLine*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x10))) + 0x20)))->Set(*(const CVector*)(frame + 0x100 - 0xc), *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     (*(unsigned char*)((char*)(gPlayerColData) + 0x6)) = 0;
-    ((T5d7d50_41aa60*)(gO_9e09b8))->Call(1.0f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e09b8))->Set(1.0f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.3499999940395355f;
     LF(0x14) = 0.8999999761581421f;
     LF(0x10) = 0.949999988079071f;
     LF(0xc) = -0.3499999940395355f;
     LF(0x8) = -0.3499999940395355f;
     LF(0x4) = -1.0f;
-    ((T5d7d50_40ffa0*)(gColModel_9e09a0))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gColModel_9e09a0))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e09c8 = 0;
-    ((T5d7d50_41a600*)(gColModel_9e09d0))->Call(0x3, 0, 0, 0, 0, 0);
+    ((CColModel*)(gColModel_9e09d0))->AllocateData(0x3, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = -0.25f;
     LF(0x10) = -0.3499999940395355f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e09fc) + 0x8))))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((*(int*)((char*)(gD_9e09fc) + 0x8))))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = -0.949999988079071f;
     LF(0x10) = -0.3499999940395355f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e09fc) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e09fc) + 0x8))) + 0x14)))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = -0.6000000238418579f;
     LF(0x10) = 0.25f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e09fc) + 0x8))) + 0x28)))->Call(0.25f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e09fc) + 0x8))) + 0x28)))->Set_41aa80(0.25f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = -0.6000000238418579f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e09e8))->Call(1.5f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e09e8))->Set(1.5f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.30000001192092896f;
     LF(0x14) = -1.2000000476837158f;
     LF(0x10) = 0.6000000238418579f;
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = 0.0f;
     LF(0x4) = -0.6000000238418579f;
-    ((T5d7d50_40ffa0*)(gColModel_9e09d0))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gColModel_9e09d0))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e09f8 = 0;
-    ((T5d7d50_41a600*)(gColModel_9e0a00))->Call(0x4, 0, 0, 0, 0, 0);
+    ((CColModel*)(gColModel_9e0a00))->AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = 0.8500000238418579f;
     LF(0x14) = -0.05000000074505806f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0a2c) + 0x8))))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((*(int*)((char*)(gD_9e0a2c) + 0x8))))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = 0.05000000074505806f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x14)))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = 0.05000000074505806f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x28)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x28)))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.8500000238418579f;
     LF(0x14) = -0.05000000074505806f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x3c)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x3c)))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0a18))->Call(2.200000047683716f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0a18))->Set(2.200000047683716f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 1.2000000476837158f;
     LF(0x14) = 0.30000001192092896f;
     LF(0x10) = 0.20000000298023224f;
     LF(0xc) = -1.2000000476837158f;
     LF(0x8) = -0.30000001192092896f;
     LF(0x4) = -0.20000000298023224f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0a00))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gColModel_9e0a00))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0a28 = 0;
-    ((T5d7d50_41a600*)(gColModel_9e0a30))->Call(0x4, 0, 0, 0, 0, 0);
+    ((CColModel*)(gColModel_9e0a30))->AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = 0.15000000596046448f;
     LF(0x14) = 0.44999998807907104f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0a5c) + 0x8))))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((*(int*)((char*)(gD_9e0a5c) + 0x8))))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.15000000596046448f;
     LF(0x14) = -0.44999998807907104f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x14)))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.15000000596046448f;
     LF(0x14) = -0.44999998807907104f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x28)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x28)))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.15000000596046448f;
     LF(0x14) = 0.44999998807907104f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x3c)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x3c)))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0a48))->Call(1.399999976158142f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0a48))->Set(1.399999976158142f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.30000001192092896f;
     LF(0x14) = 0.6000000238418579f;
     LF(0x10) = 0.15000000596046448f;
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = -0.6000000238418579f;
     LF(0x4) = -0.15000000596046448f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0a30))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gColModel_9e0a30))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0a58 = 0;
-    ((T5d7d50_41a600*)(gColModel_9e0a60))->Call(0x4, 0, 0, 0, 0, 0);
+    ((CColModel*)(gColModel_9e0a60))->AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = 0.10000000149011612f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0a8c) + 0x8))))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((*(int*)((char*)(gD_9e0a8c) + 0x8))))->Set_41aa80(0.20000000298023224f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = 0.8999999761581421f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x14)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x14)))->Set_41aa80(0.20000000298023224f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = 0.10000000149011612f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x28)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x28)))->Set_41aa80(0.20000000298023224f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = 0.8999999761581421f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x3c)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x3c)))->Set_41aa80(0.20000000298023224f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.5f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0a78))->Call(1.7000000476837158f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0a78))->Set(1.7000000476837158f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.699999988079071f;
     LF(0x14) = 1.2000000476837158f;
     LF(0x10) = 0.30000001192092896f;
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.20000000298023224f;
     LF(0x4) = -0.30000001192092896f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0a60))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gColModel_9e0a60))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0a88 = 0;
-    ((T5d7d50_41a600*)(gColModel_9e0a90))->Call(0x4, 0, 0, 0, 0, 0);
+    ((CColModel*)(gColModel_9e0a90))->AllocateData(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = -0.10000000149011612f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0abc) + 0x8))))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((*(int*)((char*)(gD_9e0abc) + 0x8))))->Set_41aa80(0.20000000298023224f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = -0.6000000238418579f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x14)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x14)))->Set_41aa80(0.20000000298023224f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = -0.10000000149011612f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x28)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x28)))->Set_41aa80(0.20000000298023224f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = -0.6000000238418579f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x3c)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x3c)))->Set_41aa80(0.20000000298023224f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = -0.4000000059604645f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0aa8))->Call(1.399999976158142f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0aa8))->Set(1.399999976158142f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.699999988079071f;
     LF(0x14) = 0.20000000298023224f;
     LF(0x10) = 0.30000001192092896f;
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.8999999761581421f;
     LF(0x4) = -0.30000001192092896f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0a90))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gColModel_9e0a90))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0ab8 = 0;
-    ((T5d7d50_41a600*)(gColModel_9e0ac0))->Call(0x2, 0, 0, 0, 0, 0);
+    ((CColModel*)(gColModel_9e0ac0))->AllocateData(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = -0.30000001192092896f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0aec) + 0x8))))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3c, 0, 0xff);
+    ((CColSphere*)((*(int*)((char*)(gD_9e0aec) + 0x8))))->Set_41aa80(0.3499999940395355f, *(const CVector*)(frame + 0x100 - 0x18), 0x3c, 0, 0xff);
     LF(0x18) = 0.30000001192092896f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0aec) + 0x8))) + 0x14)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3c, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0aec) + 0x8))) + 0x14)))->Set_41aa80(0.3499999940395355f, *(const CVector*)(frame + 0x100 - 0x18), 0x3c, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0ad8))->Call(1.399999976158142f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0ad8))->Set(1.399999976158142f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.699999988079071f;
     LF(0x14) = 0.4000000059604645f;
     LF(0x10) = 0.4000000059604645f;
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.4000000059604645f;
     LF(0x4) = -0.4000000059604645f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0ac0))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gColModel_9e0ac0))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0ae8 = 0;
-    ((T5d7d50_41a600*)(gColModel_9e0af0))->Call(0x2, 0, 0, 0, 0, 0);
+    ((CColModel*)(gColModel_9e0af0))->AllocateData(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0b1c) + 0x8))))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((CColSphere*)((*(int*)((char*)(gD_9e0b1c) + 0x8))))->Set_41aa80(0.20000000298023224f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.800000011920929f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0b1c) + 0x8))) + 0x14)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0b1c) + 0x8))) + 0x14)))->Set_41aa80(0.20000000298023224f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0b08))->Call(0.699999988079071f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0b08))->Set(0.699999988079071f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 1.100000023841858f;
     LF(0x14) = 0.30000001192092896f;
     LF(0x10) = 0.30000001192092896f;
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = -0.30000001192092896f;
     LF(0x4) = -0.30000001192092896f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0af0))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gColModel_9e0af0))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gB_9e0b18 = 0;
-    ((T5d7d50_41a600*)(gColModel_9e0b20))->Call(0x2, 0, 0, 0, 0, 0);
+    ((CColModel*)(gColModel_9e0b20))->AllocateData(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0b4c) + 0x8))))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((CColSphere*)((*(int*)((char*)(gD_9e0b4c) + 0x8))))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.5f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0b4c) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0b4c) + 0x8))) + 0x14)))->Set_41aa80(0.15000000596046448f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.25f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0b38))->Call(0.5f, (intptr_t)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0b38))->Set(0.5f, *(const CVector*)(frame + 0x100 - 0x18));
     LF(0x18) = 0.699999988079071f;
     LF(0x14) = 0.20000000298023224f;
     LF(0x10) = 0.20000000298023224f;
     LF(0xc) = -0.20000000298023224f;
     LF(0x8) = -0.20000000298023224f;
     LF(0x4) = -0.20000000298023224f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0b20))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
+    ((CColModel*)(gColModel_9e0b20))->Func_40ffa0((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
     gF_9e0b74 = 0.25f;
     gB_9e0b48 = 0;
     LF(0xc) = -0.25f;
@@ -1107,39 +1094,13 @@ void Func_5d8d50() {
 }
 
 // ---- decision makers (see 0x5dcab0)
-struct CDecision_5dcab0 { // 0x3c bytes: 6 responses
-    CDecision_5dcab0();
-    void Reset();
-    void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
-    void Set(const CDecision_5dcab0* src);
-    int types[6];              // +0x0
-    unsigned char probs[6][4]; // +0x18
-    unsigned char flags[6][2]; // +0x30
-};
-struct CDecisionMaker_46a130 {
-    CDecisionMaker_46a130();
-    ~CDecisionMaker_46a130();
-    CDecision_5dcab0 decisions[41];
-};
-struct CDecisionMakers_5dcab0 {
-    CDecisionMakers_5dcab0();
-    void LoadEventMap(int* map, const char* name);                        // 0x5d8ea0
-    void Func_61cb60();                                                   // 0x61cb60
-    void Remove(int i);                                                   // 0x6208d0
-    int Add(const CDecision_5dcab0* src, unsigned char type, bool group); // 0x6235b0
-    int field_0;                                                          // +0x0: count
-    CDecisionMaker_46a130 makers[20];                                     // +0x4
-    int eventMap[96];                                                     // +0xc034: event -> decision index (PedEvent.txt)
-    CDecisionMaker_46a130 defaults[5];                                    // +0xc1b4
-};
-extern CDecisionMakers_5dcab0* gDecisionMakers;  // 0xc97e78
 extern unsigned char g_c97e28[20];               // 0xc97e28: type of each maker
 extern unsigned char g_c97e64[20];               // 0xc97e64: slot used
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950
 void SetWorkDir(const char* dir);                // 0x548760
 // event name -> index map from data\\decision\\<name>
 // 0x5d8ea0
-void CDecisionMakers_5dcab0::LoadEventMap(int* map, const char* name) {
+void CDecisionMakers::LoadEventMap(int* map, const char* name) {
     char line[0x100], word[0x100];
     memset(map, 0, 0x180);
     SetWorkDir("");
@@ -2529,16 +2490,12 @@ void Func_5dd1c0();      // 0x5dd1c0
 void Func_5d8f70(int a); // 0x5d8f70
 void Func_5d95f0();      // 0x5d95f0
 void Func_45e7f0();      // 0x45e7f0
-struct CClass_c41308 {
-    bool Func_5b5110(); // 0x5b5110
-};
 struct CClass_c9d5c8 {
     bool Func_635000(); // 0x635000
 };
 extern CClass_caca10 gHandlingMgr;  // 0xcaca10
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 extern CAudioEngine gAudio;         // 0x93c998
-extern CClass_c41308 gBreakMgr;     // 0xc41308
 extern CClass_c9d5c8 gBonePool;     // 0xc9d5c8
 extern CIkMgr gIkMgr;               // 0xca21e0
 
@@ -2549,9 +2506,9 @@ void RemoveDecisionMaker(int i);                                       // 0x6240
 bool LoadDecisionFile_623cd0(const char* name, CDecision_5dcab0* out); // 0x623cd0
 int Func_6243d0(const char* name, unsigned char type, bool group);     // 0x6243d0
 
-static CDecisionMakers_5dcab0* GetDecisionMakers_5dcab0() {
+static CDecisionMakers* GetDecisionMakers_5dcab0() {
     if (!gDecisionMakers)
-        gDecisionMakers = new CDecisionMakers_5dcab0;
+        gDecisionMakers = new CDecisionMakers;
     return gDecisionMakers;
 }
 
@@ -2621,10 +2578,7 @@ void Func_6f45e0(); // 0x6f45e0
 void Func_44a000(); // 0x44a000
 void Func_408720(); // 0x408720
 void Func_5da210(); // 0x5da210
-struct CObj_9e6a90 {
-    void Func_450940(); // 0x450940
-};
-extern CObj_9e6a90 gObj_9e6a90; // 0x9e6a90
+extern CPathFind gObj_9e6a90; // 0x9e6a90
 void Func_450b90();             // 0x450b90
 void Func_5dc450();             // 0x5dc450
 void Func_43a850();             // 0x43a850
@@ -2799,26 +2753,19 @@ bool Func_5dd290() {
     Func_5d8f70(0);
     Func_5d95f0();
     Func_45e7f0();
-    if (!gAudio.Initialise() || !gBreakMgr.Func_5b5110() || !gBonePool.Func_635000())
+    if (!gAudio.Initialise() || !gBreakMgr_5b5110.Func_5b5110() || !gBonePool.Func_635000())
         return false;
     return !gIkMgr.Func_635e00();
 }
 
 // ---- Procedural interior furniture (data\furnitur.dat): GROUP / SUBGROUP / ITEM lines. The
 // furniture manager at 0xc384f8 holds 9 groups of 0xc bytes; items are 0x14-byte records at 0xc3b370.
-struct CFurnGroup_5de {
-    bool Func_5a6560(int sub, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7); // 0x5a6560
-    bool Func_5de170(int sub, short model, short a2, char a3, char a4, char a5);                                     // 0x5de170
-    int Func_5a6520();                                                                                               // 0x5a6520 (called with this = group, no arguments)
-    char* m_first;                                                                                                   // +0x0 first subgroup record (next at +4)
-    char pad_4[0x8];
-};
 struct CFurnitureMgr_5de {
     int Func_5dd340(const char* name); // 0x5dd340 group index of a GROUP name
     int Func_5dd4d0(const char* name); // 0x5dd4d0 subgroup index of a SUBGROUP name
-    void Func_5de2f0();                // 0x5de2f0 reads data\furnitur.dat
+    __declspec(noinline) void Func_5de2f0(); // 0x5de2f0 reads data\furnitur.dat (noinline: the caller is the interior manager)
     void Func_5de540();                // 0x5de540 resets the tables, then reads data\furnitur.dat
-    CFurnGroup_5de m_groups[9];        // +0x0
+    CFurnGroup m_groups[9];            // +0x0
 };
 extern CFurnitureMgr_5de gFurnitureMgr_c384f8;           // 0xc384f8
 extern unsigned short gNumFurnItems_c384f0;              // 0xc384f0
@@ -2940,9 +2887,9 @@ bool CFurnRecord_5de::Func_5de020(short model, short a2, char a3, char a4, char 
 // adds an item of the model to every record of subgroup sub (at most 256 items); its size in whole
 // units (rounded up past 0.02) from the model's bounding box, plus 0.5 when the record's +0x1a is 0
 // 0x5de170
-bool CFurnGroup_5de::Func_5de170(int sub, short model, short a2, char a3, char a4, char a5) {
+bool CFurnGroup::Func_5de170(int sub, short model, short a2, char a3, char a4, char a5) {
     extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
-    for (char* r = m_first; r; r = *(char**)(r + 4)) {
+    for (char* r = (char*)m_list.head; r; r = *(char**)(r + 4)) {
         if (*(int*)(r + 8) != sub || gNumFurnItems_c384f0 >= 0x100)
             continue;
         char* it = gFurnItems_c3b370[gNumFurnItems_c384f0++];
@@ -3049,15 +2996,6 @@ void CFurnitureMgr_5de::Func_5de540() {
 }
 
 // the interior manager at 0xc3c788 (8 interiors of 0x794 bytes, then 8 records of 0xbc at +0x3cac)
-struct CInteriorMgr2_5de {
-    void Func_5ae460(CListNode_4b0300* node); // 0x5ae460 onto the list at +0x3ca0
-};
-extern CInteriorMgr2_5de gInteriorMgr2_c3c788; // 0xc3c788
-// called through an alias: the definition above would be inlined
-struct CFurnitureMgrAlias_5de {
-    void Func_5de2f0(); // 0x5de2f0
-};
-extern CFurnitureMgrAlias_5de gFurnitureMgrAlias_c384f8; // 0xc384f8
 // 0x5de7d0
 bool CInteriorMgr::Func_5de7d0() {
     char* self = (char*)this;
@@ -3065,7 +3003,7 @@ bool CInteriorMgr::Func_5de7d0() {
     self[0x4752] = 1;
     char* p = self;
     for (int i = 8; i != 0; i--) {
-        gInteriorMgr2_c3c788.Func_5ae460((CListNode_4b0300*)p);
+        gInteriorMgr_c3c788.Func_5ae460((CListNode_4b0300*)p);
         p += 0x794;
     }
     p = self + 0x3cac;
@@ -3078,9 +3016,9 @@ bool CInteriorMgr::Func_5de7d0() {
     gNumFurnItems_c384f0 = 0;
     for (char* n = gFurnNodes_c38564[0]; n < (char*)&gFurnFreeList_c3a564; n += 0x10)
         gFurnFreeList_c3a564.AddToFront((CListNode_4b0300*)n);
-    for (CFurnGroup_5de* g = gFurnitureMgr_c384f8.m_groups; g < (CFurnGroup_5de*)gFurnNodes_c38564; g++)
+    for (CFurnGroup* g = gFurnitureMgr_c384f8.m_groups; g < (CFurnGroup*)gFurnNodes_c38564; g++)
         Func_5a6520();
-    gFurnitureMgrAlias_c384f8.Func_5de2f0();
+    gFurnitureMgr_c384f8.Func_5de2f0();
     this->field_473c = 0;
     this->field_42a4 = 0;
     this->field_43a8 = 0;

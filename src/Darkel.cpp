@@ -325,35 +325,11 @@ extern float g_9145d8; // 0x9145d8
 // 0x8992b0 target: ??__Eg_9e152c@@YAXXZ
 float g_9e152c = g_9145d8 * 10.0; // 0x9e152c
 
-struct CStaticSingleList_440 {
-    void Flush(); // 0x567ec0
-};
-
 // 0x440b70
 CStatic_440de0::~CStatic_440de0() {
-    ((CStaticSingleList_440*)this)->Flush();
+    ((CStaticSingleList_57c*)this)->Flush();
 }
 
-class CBranchBulkCall_4ceba0 {
-public:
-    void Call(); // 0x4ceba0
-};
-class CBranchBulkCall_5ff6a0 {
-public:
-    void Call(int); // 0x5ff6a0
-};
-class CBranchBulkCall_602450 {
-public:
-    int Call(int, int, int); // 0x602450
-};
-class CBranchBulkCall_6025c0 {
-public:
-    int Call(int); // 0x6025c0
-};
-class CBranchBulkCall_628270 {
-public:
-    void Call(int); // 0x628270
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a2478;               // 0x8a2478
 extern unsigned int gBranchDraft_9e21c4;        // 0x9e21c4
@@ -383,7 +359,7 @@ void Func_440040() {
     }
     if (gBranchDraft_9e21c8 != 0) {
         pvVar1 = BranchBulkCall_7771e0((int)(gBranchDraft_9e21c8), (char)('\x01'));
-        ((CBranchBulkCall_4ceba0*)((void*)(&gBranchDraft_b12818)[*(int*)((intptr_t)pvVar1 + 0xc)]))->Call();
+        ((CBaseModelInfo*)((void*)(&gBranchDraft_b12818)[*(int*)((intptr_t)pvVar1 + 0xc)]))->RemoveRef();
     }
     pvVar1 = BranchBulkCall_7771e0((int)(iVar6), (char)('\x01'));
     cVar3 = '\x01';
@@ -392,7 +368,7 @@ void Func_440040() {
     pvVar1 = BranchBulkCall_7771e0((int)(*(int*)((intptr_t)pvVar1 + iVar5 + 0x5a0)), (char)(cVar3));
     iVar2 = *(int*)((intptr_t)pvVar1 + 0xc);
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
-    ((CBranchBulkCall_5ff6a0*)(pvVar1))->Call((int)(iVar2));
+    ((CPed*)(pvVar1))->RemoveWeaponModel((int)(iVar2));
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
     *(unsigned int*)((intptr_t)pvVar1 + iVar5 + 0x5a0) = 0;
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
@@ -408,7 +384,7 @@ void Func_440040() {
     pvVar1 = BranchBulkCall_7771e0((int)(iVar6), (char)('\x01'));
     if (0 < *(short*)((&gBranchDraft_b12818)[*(int*)((intptr_t)pvVar1 + 0xc)] + 8)) {
         pvVar1 = BranchBulkCall_7771e0((int)(iVar6), (char)('\x01'));
-        ((CBranchBulkCall_4ceba0*)((void*)(&gBranchDraft_b12818)[*(int*)((intptr_t)pvVar1 + 0xc)]))->Call();
+        ((CBaseModelInfo*)((void*)(&gBranchDraft_b12818)[*(int*)((intptr_t)pvVar1 + 0xc)]))->RemoveRef();
     }
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
     iVar6 = *(int*)((intptr_t)pvVar1 + 0x480);
@@ -418,7 +394,7 @@ void Func_440040() {
     iVar6 = gBranchDraft_9e21c8;
     iVar2 = gBranchDraft_9e21c4;
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
-    ((CBranchBulkCall_602450*)(pvVar1))->Call((int)(iVar6), (int)(iVar2), (int)(iVar5));
+    ((CPed*)(pvVar1))->GiveWeapon((int)(iVar6), (int)(iVar2), (int)(iVar5));
 LAB_0044019f:
     pvVar1 = BranchBulkCall_560da0((int)(-1), (bool)(false));
     if (pvVar1 != (void*)0x0) {
@@ -426,7 +402,7 @@ LAB_0044019f:
         pvVar1 = BranchBulkCall_7771e0((int)(*(int*)((intptr_t)pvVar1 + *(char*)((intptr_t)pvVar1 + 0x718) * 0x1c + 0x5a0)), (char)('\x01'));
         iVar6 = *(int*)((intptr_t)pvVar1 + 0xc);
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
-        ((CBranchBulkCall_5ff6a0*)(pvVar1))->Call((int)(iVar6));
+        ((CPed*)(pvVar1))->RemoveWeaponModel((int)(iVar6));
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
         if (*(int*)((intptr_t)pvVar1 + 0x610) == 0) {
             pvVar1 = BranchBulkCall_560ee0((int)(-1));
@@ -441,11 +417,11 @@ LAB_0044019f:
         }
         iVar6 = (int)cVar3;
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
-        ((CBranchBulkCall_6025c0*)(pvVar1))->Call((int)(iVar6));
+        ((CPed*)(pvVar1))->SetCurrentWeaponSlot((int)(iVar6));
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
         iVar6 = *(int*)((intptr_t)pvVar1 + *(char*)((intptr_t)pvVar1 + 0x718) * 0x1c + 0x5a0);
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
-        ((CBranchBulkCall_628270*)(pvVar1))->Call((int)(iVar6));
+        ((CPlayerPed*)(pvVar1))->Func_628270((int)(iVar6));
     }
     return;
 }
@@ -551,16 +527,16 @@ void Func_43fc30(int weaponType, int timeLimit, unsigned short killsNeeded, int 
         for (int i = 0; i < 2; ++i) {
             CPed* p = FindPlayerPed(i);
             if (p != 0) {
-                ((CBranchBulkCall_602450*)FindPlayerPed(i))->Call(actualWeapon, 30000, 1);
+                ((CPed*)FindPlayerPed(i))->GiveWeapon(actualWeapon, 30000, 1);
                 FindPlayerPed(i)->SetCurrentWeapon(actualWeapon);
-                ((CBranchBulkCall_628270*)FindPlayerPed(i))->Call(actualWeapon);
+                ((CPlayerPed*)FindPlayerPed(i))->Func_628270(actualWeapon);
             }
         }
 
         if (BranchBulkCall_560da0(-1, false) != 0) {
             player = FindPlayerPed(-1);
             int savedSlot = (int)*(char*)((*(int*)&player->m_playerData) + 0x20);
-            ((CBranchBulkCall_6025c0*)FindPlayerPed(-1))->Call(savedSlot);
+            ((CPed*)FindPlayerPed(-1))->SetCurrentWeaponSlot(savedSlot);
 
             player = FindPlayerPed(-1);
             char activeSlot = player->m_currentWeaponSlot;

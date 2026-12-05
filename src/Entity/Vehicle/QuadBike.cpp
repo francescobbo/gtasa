@@ -85,19 +85,16 @@ public:
     void* GetRideAnimData();
     void Vfunc67();
     void Vfunc70();
-    void Func_6d44d0(); // 0x6d44d0
     void SetupSuspensionLines();
-    void Func_6df8c0(int, int); // 0x6df8c0
-    void Func_6dfb70(int, int); // 0x6dfb70
     void Fix();
     void SetupDamageAfterLoad();
     void ProcessDrivingAnims(int, int);
-    void Func_702bf0();                                                           // 0x702bf0
-    void Func_702f70(unsigned param_2);                                           // 0x702f70
-    unsigned Func_703420(float param_2);                                          // 0x703420
+    void Func_702bf0();                  // 0x702bf0
+    void Func_702f70(unsigned param_2);  // 0x702f70
+    unsigned Func_703420(float param_2); // 0x703420
+    // kept for 0x703420 only: with CVector arguments (ApplyTurnForce) that function loses match (19.9% -> 18.2%)
+    void Func_553a40(float fx, float fy, float fz, float px, float py, float pz); // 0x553a40
     void Func_703b50();                                                           // 0x703b50
-    void Func_6dfe40();                                                           // 0x6dfe40 (no args; thiscall on the bike)
-    void Func_553a40(float fx, float fy, float fz, float px, float py, float pz); // 0x553a40 (thiscall on the bike)
     // m_aCarNodes: CAutomobile (Automobile.h); the fields below follow the base (0x988)
     int field_988;           // +0x988
     CRideAnimData field_98c; // +0x98c (0x1c bytes, see RideAnimData.h)
@@ -117,7 +114,7 @@ void* CQuadBike::GetRideAnimData() { return &field_98c; }
 // 0x702bd0
 void CQuadBike::SetupSuspensionLines() {
     field_9a8 = 1.0f;
-    Func_6d44d0();
+    CAutomobile::SetupSuspensionLines();
 }
 
 // 0x702be0
@@ -187,7 +184,11 @@ void CQuadBike::Func_702bf0() {
         local_24 = pfVar4[0] + pfVar3[0];
         local_20 = pfVar3[1] + pfVar4[1];
         local_1c = pfVar3[2] + pfVar4[2];
-        Func_553a40(local_18, local_14, local_10, local_24, local_20, local_1c);
+        {
+            CVector f_ = {local_18, local_14, local_10};
+            CVector p_ = {local_24, local_20, local_1c};
+            ApplyTurnForce(f_, p_);
+        }
         iVar1 = At<int>(this, 0x14);
         local_24 = local_8 * At<float>((void*)iVar1, 0x20);
         local_20 = At<float>((void*)iVar1, 0x24) * local_8;
@@ -200,9 +201,13 @@ void CQuadBike::Func_702bf0() {
         local_24 = At<float>((void*)iVar1, 0x10) + pfVar4[0];
         local_20 = At<float>((void*)iVar1, 0x14) + pfVar4[1];
         local_1c = At<float>((void*)iVar1, 0x18) + pfVar4[2];
-        Func_553a40(local_18, local_14, local_10, local_24, local_20, local_1c);
+        {
+            CVector f_ = {local_18, local_14, local_10};
+            CVector p_ = {local_24, local_20, local_1c};
+            ApplyTurnForce(f_, p_);
+        }
     }
-    Func_6dfe40();
+    CAutomobile::ProcessControl();
 }
 
 // 0x702f70
@@ -296,10 +301,10 @@ void CQuadBike::Fix() {
 // 0x7032b0
 void CQuadBike::SetupDamageAfterLoad() {
     if (m_aCarNodes[12]) { // front bumper
-        Func_6df8c0(5, 0);
+        CAutomobile::Func_6df8c0(5, 0);
     }
     if (m_aCarNodes[13]) { // rear bumper
-        Func_6dfb70(0, 0);
+        CAutomobile::Func_6dfb70(0, 0);
         return;
     }
 }
@@ -313,7 +318,7 @@ CQuadBike::CQuadBike(int model, int createdBy) : CAutomobile(model, createdBy, f
     field_988 = (intptr_t)(g_cb5964 + (idx << 6));
     field_9a8 = 1.0f;
     m_nVehicleSubType = 2;
-    Func_6d44d0();
+    CAutomobile::SetupSuspensionLines();
     field_9b8 &= 0xfe;
     m_steerAngle = 0.0f;
 }

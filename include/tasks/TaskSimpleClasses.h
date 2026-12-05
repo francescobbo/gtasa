@@ -1481,6 +1481,8 @@ public:
     } // inlined in Clone
     CTask* Clone();                                 // 0x65c520
     bool MakeAbortable(void* ped, int b, void* ev); // 0x655cd0
+    char* Ctor_655c20();                            // 0x655c20 the constructor written out (raw memory: stores the vtable itself)
+    void Dtor_655c60();                             // 0x655c60 the destructor written out
     void Func_65c5f0(int slot, int time);           // 0x65c5f0 blends the slot's chain out
     CTask* field_8[4];                              // +0x8 the IK chain tasks
     bool field_18;                                  // +0x18 done
@@ -1845,6 +1847,8 @@ public:
     CTask* Clone();              // 0x658870
     void Func_653270(int time);  // 0x653270 restarts the timer
     void Func_653310(char* ped); // 0x653310 starts the idle anim (ProcessPed calls it while +0x10 is unset)
+    char* Ctor_653210(int time, bool flag);    // 0x653210 the constructor written out (raw memory: stores the vtable itself)
+    void* DeletingDtor_65a750(unsigned flags); // 0x65a750 the deleting destructor written out
     char field_8;                // +0x8
     char pad_9[3];
     int field_c;                     // +0xc time

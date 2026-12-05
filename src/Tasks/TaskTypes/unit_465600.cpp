@@ -9,6 +9,9 @@
 #include "Vehicle.h"
 #include "Ped.h"
 #include "Object.h"
+#include "Camera.h"
+#include "EventGroup.h"
+#include "TaskManager.h"
 
 // 0x465600
 CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)
@@ -236,17 +239,10 @@ void Func_4b8320();                                                             
 
 // member callees: `this` goes in ecx (the classes are not reconstructed here)
 struct S325This {
-    char* Call545010();                                                               // 0x545010
     int Init5f9c50(int a);                                                            // 0x5f9c50
     int Init5f9b50(int a, int b);                                                     // 0x5f9b50
-    void Call602660(int a);                                                           // 0x602660
-    void Call6add10(void* p, int a, int b);                                           // 0x6add10
     void* Call651550(int a, int b, int c, float d);                                   // 0x651550
-    void Call568e60(int* p);                                                          // 0x568e60
-    void Call604eb0(int a, int b);                                                    // 0x604eb0
-    void Call6025c0(unsigned int a);                                                  // 0x6025c0
     unsigned int Call640c70(unsigned int target, int a, int b, int c, int d, char e); // 0x640c70 (the ctor of CTaskComplexKillPedOnFoot, ret 0x18)
-    void Call4b2b30(void* ev, int a);                                                 // 0x4b2b30
 };
 // the local CEvent-like object (ctor 0x4b82d0, dtor 0x4b8320); layout unknown
 struct S325Ev {
@@ -254,21 +250,10 @@ struct S325Ev {
     S325Ev(int a, unsigned int b, int c); // 0x4b82d0
     ~S325Ev();                            // 0x4b8320
 };
-// a CCamMatrix-like local: its ctor clears two fields at +0x40/+0x44, its dtor is 0x5b1130
-struct S325Cam {
-    char pad[0x40];
-    int attached;
-    int ownsAttached;
-    S325Cam() {
-        attached = 0;
-        ownsAttached = 0;
-    }
-    ~S325Cam(); // 0x5b1130
-};
 
 // 0x465b80
 bool Func_465b80(int param_1, int param_2, int param_3) {
-    S325Cam cam; // sic: unused local (its dtor runs)
+    CCamMatrix cam; // sic: unused local (its dtor runs)
     unsigned char local_124[12];
     unsigned char local_118[12];
     float local_f4[18];
@@ -363,7 +348,7 @@ bool Func_465b80(int param_1, int param_2, int param_3) {
     }
 LAB_00465da0:
     {
-        float local_2c = *(float*)(((S325This*)param_1)->Call545010() + 0x24);
+        float local_2c = *(float*)(((CEntity*)param_1)->GetColModel() + 0x24);
         int iVar3 = Func_407ef0(0);
         float denom = *(float*)(*(int*)(gDraft_b12818[iVar3] + 0x14) + 0x24);
         int local_2c_i = 0;
@@ -402,7 +387,7 @@ LAB_00465da0:
                         } else {
                             obj = ((S325This*)p)->Init5f9c50(0);
                         }
-                        ((S325This*)obj)->Call602660(0x16);
+                        ((CPed*)obj)->SetCurrentWeapon(0x16);
                     } else {
                         void* p = Func_600990(0x7c4);
                         if (p == 0) {
@@ -411,7 +396,7 @@ LAB_00465da0:
                             obj = ((S325This*)p)->Init5f9c50(local_28);
                         }
                         if (local_28 == 0) {
-                            ((S325This*)obj)->Call602660(0x16);
+                            ((CPed*)obj)->SetCurrentWeapon(0x16);
                         }
                     }
                 } else {
@@ -421,7 +406,7 @@ LAB_00465da0:
                     } else {
                         obj = ((S325This*)p)->Init5f9b50(param_3, local_24);
                     }
-                    ((S325This*)obj)->Call602660(0x16);
+                    ((CPed*)obj)->SetCurrentWeapon(0x16);
                 }
                 Func_624a40(&local_3c);
                 if (*(int*)(obj + 0x14) == 0) {
@@ -452,7 +437,7 @@ LAB_00465da0:
                     float f1 = (float)uVar2 * gDraft_8a1cf8;
                     unsigned char dir = (unsigned char)(int)(f1 * gDraft_8a24b0);
                     CTaskComplexWanderCop* task = new CTaskComplexWanderCop(1, dir);
-                    ((S325This*)(*(int*)(obj + 0x47c) + 4))->Call6add10(task, 3, 0);
+                    ((CTaskManager*)(*(int*)(obj + 0x47c) + 4))->SetTask((void*)task, 3, 0);
                 }
                 void* p20 = Func_639c00(0x20);
                 void* pvVar5;
@@ -461,7 +446,7 @@ LAB_00465da0:
                 } else {
                     pvVar5 = ((S325This*)p20)->Call651550(0, 1, 0, gDraft_8a251c);
                 }
-                ((S325This*)(*(int*)(obj + 0x47c) + 4))->Call6add10(pvVar5, 4, 0);
+                ((CTaskManager*)(*(int*)(obj + 0x47c) + 4))->SetTask((void*)pvVar5, 4, 0);
                 *(unsigned int*)(obj + 0x46c) = *(unsigned int*)(obj + 0x46c) | 0x1200000;
                 *(int*)(obj + 0x54c) = gDraft_c0fd74 + 10000;
                 unsigned int uVar6;
@@ -472,7 +457,7 @@ LAB_00465da0:
                 }
                 *(unsigned int*)(obj + 0x46c) = uVar6;
                 *(int*)(obj + 0x58c) = param_1;
-                ((S325This*)param_1)->Call568e60((int*)(obj + 0x58c));
+                ((CEntity*)param_1)->RegisterReference((void**)(obj + 0x58c));
                 *(unsigned int*)(obj + 0x470) = *(unsigned int*)(obj + 0x470) | 0x40;
                 Func_767200(*(unsigned int*)(obj + 0x18), 0);
                 if (param_3 != 6) {
@@ -492,9 +477,9 @@ LAB_00465da0:
                         iVar8b = *(int*)(gDraft_c960f0 + iVar9);
                     }
                     if (iVar8b != 0) {
-                        ((S325This*)obj)->Call604eb0(iVar8b, 0x61a9);
+                        ((CPed*)obj)->SetPendingWeapon(iVar8b, 0x61a9);
                         iVar8b = Func_7771e0(iVar8b, 1);
-                        ((S325This*)obj)->Call6025c0(*(unsigned int*)(iVar8b + 0x14));
+                        ((CPed*)obj)->SetCurrentWeaponSlot(*(unsigned int*)(iVar8b + 0x14));
                     }
                 }
                 Func_57c410(obj);
@@ -506,7 +491,7 @@ LAB_00465da0:
                     uVar5b = ((S325This*)p38)->Call640c70(Func_560ee0(0xffffffff), 0xffffffff, 0, 0, 0, 1);
                 }
                 S325Ev ev(3, uVar5b, 0);
-                ((S325This*)(*(int*)(obj + 0x47c) + 0x68))->Call4b2b30(&ev, 0);
+                ((CEventGroup*)(*(int*)(obj + 0x47c) + 0x68))->Add((CEvent*)&ev, false);
                 local_30 = local_30 + 0xc;
                 local_2c_i = local_2c_i + 1;
             } while (local_2c_i < (int)(unsigned char)*(char*)(param_1 + 0x4ae));

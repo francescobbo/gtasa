@@ -5,28 +5,21 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
+#include "Scanner.h"
 #include <stdlib.h>
 extern int gTimeMs; // 0xc0fd74
 
 // CTaskSimpleSitIdle (0x20) as raw views: the header's class has no fields or slots yet, so the
 // original vtable is stored and no vtable of ours is emitted. +0x8 a flag (seat anims), +0xc the
 // time, +0x10 the anim, +0x14 start, +0x18 duration, +0x1c started
-struct CTaskSimpleRaw_653 {
-    void Construct(); // 0x639a10 (CTaskSimple ctor)
-};
 extern char gTaskSimpleSitIdleVtbl_8b8e24[];       // 0x8b8e24
 extern CIkMgr gIkMgr;                              // 0xca21e0
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
-struct CTaskSimpleSitIdleRaw_653 {
-    char* Ctor_653210(int time, bool flag);    // 0x653210
-    void* DeletingDtor_65a750(unsigned flags); // 0x65a750
-    bool flag() { return ((char*)this)[8] != 0; }
-};
 // 0x653210
-char* CTaskSimpleSitIdleRaw_653::Ctor_653210(int time, bool flag) {
+char* CTaskSimpleSitIdle::Ctor_653210(int time, bool flag) {
     char* b = (char*)this;
     CTaskSimpleSitIdle* t = (CTaskSimpleSitIdle*)this;
-    ((CTaskSimpleRaw_653*)b)->Construct();
+    ((CTaskSimple*)b)->CTaskSimple::CTaskSimple();
     t->field_8 = flag;
     t->field_10 = (CAnimBlendAssociation*)(intptr_t)(0);
     *(char**)b = gTaskSimpleSitIdleVtbl_8b8e24;
@@ -73,14 +66,11 @@ bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
 }
 
 // the deleting dtor (the vtable store, ~CTaskSimple, back to the task pool)
-struct CTaskSimpleD_65a {
-    void Destruct(); // 0x639a20
-};
 void TaskPoolDelete_65a(void* p); // 0x639c10
 // 0x65a750
-void* CTaskSimpleSitIdleRaw_653::DeletingDtor_65a750(unsigned flags) {
+void* CTaskSimpleSitIdle::DeletingDtor_65a750(unsigned flags) {
     *(char**)this = gTaskSimpleSitIdleVtbl_8b8e24;
-    ((CTaskSimpleD_65a*)this)->Destruct();
+    ((CTaskSimple*)this)->CTaskSimple::~CTaskSimple();
     if (flags & 1)
         TaskPoolDelete_65a(this);
     return this;
@@ -90,22 +80,16 @@ void* CTaskSimpleSitIdleRaw_653::DeletingDtor_65a750(unsigned flags) {
 // (intelligence +0x124) when in front and 25% luck, else a spot 1..5 ahead and up to 4 aside; done
 // when the timer runs out (the look-at ended)
 int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
-struct CPedScan_65a {
-    int Func_61c160(); // 0x61c160 the closest ped
-};
-struct CTaskSimpleSitIdleStart_65a {
-    void Func_653310(void* ped); // 0x653310
-};
 // 0x65a780
 bool CTaskSimpleSitIdle::ProcessPed(void* p) {
     char* b = (char*)this;
     CPed* ped = (CPed*)p;
     if (!this->field_10)
-        ((CTaskSimpleSitIdleStart_65a*)b)->Func_653310(ped);
+        this->Func_653310((char*)ped);
     if (!gIkMgr.Func_635f30(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 5) {
-            CEntity* other = (CEntity*)((CPedScan_65a*)((*(char**)&ped->m_intelligence) + 0x124))->Func_61c160();
+            CEntity* other = ((CScanner*)((*(char**)&ped->m_intelligence) + 0x124))->GetClosest();
             r = (float)((rand() & 0xffff) * 3.0517578125e-05);
             float time = (float)(3000 - (int)(r * -5000.0));
             bool done = false;

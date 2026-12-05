@@ -16,14 +16,10 @@
 extern short gModelId;                          // 0x93ffb4 CJ_CIGGY
 extern short gModelId_93ffb0;                   // 0x93ffb0 CJ_BEAR_BOTTLE
 extern float gGangFollowerOffsets_ca6da0[7][2]; // 0xca6da0 x, y per follower slot
-// shortcut: stand-ins for the gang task ctors (classes in tasks/TaskComplexClasses.h are still
-// abstract there, so `new` of them does not compile); switch to the real classes once declared
+// The follower ctor's leader parameter is CReferenced* in the header, but the caller passes a CPed*
+// (CPed is not a CReferenced here): the copy keeps the call form until the header is fixed.
 struct CGangFollowerInit_612 {
     CGangFollowerInit_612(CPedGroup* g, CPed* leader, int slot, CVector offset, float r); // 0x6871a0 CTaskComplexGangFollower ctor
-    void Func_687570(bool b);                                                             // 0x687570 sets flag 4 of +0x3d
-};
-struct CGangLeaderInit_612 {
-    CGangLeaderInit_612(CPedGroup* g); // 0x6864f0 CTaskComplexGangLeader ctor
 };
 static inline CVector Vec_611(float x, float y, float z) {
     CVector v;
@@ -591,13 +587,13 @@ void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(int a0, int a1) {
                 task = (CTask*)new (t) CGangFollowerInit_612(g, g->membership.leader, i, off, 10.0f);
             }
             pair->SetTask(task);
-            ((CGangFollowerInit_612*)pair->task)->Func_687570(g->field_4 ? true : false);
+            ((CTaskComplexGangFollower*)pair->task)->Func_687570(g->field_4 ? true : false);
         }
     }
     CPedTaskPair* lead = &g->intel.pairs_1ec[7];
     if (lead->ped && (!ped || lead->ped == ped)) {
         void* t = CTask::operator new(0x38);
-        CTask* task = t ? (CTask*)new (t) CGangLeaderInit_612(g) : 0;
+        CTask* task = t ? (CTask*)::new (t) CTaskComplexGangLeader(g) : 0;
         lead->SetTask(task);
     }
 }

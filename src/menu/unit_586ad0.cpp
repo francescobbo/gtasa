@@ -27,6 +27,8 @@
 #include "Vector2D.h"
 #include <time.h>
 #include "PedIntelligence.h"
+#include "HudColours.h"
+#include "FxManager.h"
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
@@ -60,6 +62,7 @@ extern bool g_counterSuspendEnabled;  // 0xc0fd38
 class CClass_bfd4e0 {
 public:
     void Func_541470();                                         // 0x541470
+    int Func_53b320();                                          // 0x53b320 (a joystick button is pressed)
     int BindingKey(int action, int slot);                       // 0x53d790
     char IsPadBindingReserved(int action);                      // 0x53d810
     void RemoveBindingConflicts(int action, int key, int slot); // 0x541180
@@ -70,16 +73,12 @@ public:
     void Func_53b370(FILE* f);                                  // 0x53b370
     bool Func_53ebf0(FILE* f);                                  // 0x53ebf0
 };
-class CClass_b125e0 {
-public:
-    void Func_4a4fe0(int a); // 0x4a4fe0
-};
 class CClass_d1dc80 {
 public:
     void Func_77b0b0(float a, int b); // 0x77b0b0
 };
 extern CClass_bfd4e0 gObj_bfd4e0;         // 0xbfd4e0
-extern CClass_b125e0 gObj_b125e0;         // 0xb125e0
+extern CFx_b125e0 gObj_b125e0;            // 0xb125e0
 extern CClass_d1dc80 gObj_d1dc80;         // 0xd1dc80
 extern CAudioEngine gObj_93c998;          // 0x93c998
 extern CCamera gCamera_bfc448;            // 0xbfc448
@@ -376,13 +375,6 @@ extern char gArr_c35de8[7][0x80]; // 0xc35de8
 struct CRGBA_72f340 {
     unsigned char r, g, b, a;
     CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-};
-struct CHudColours_c3633c {
-    unsigned GetIntColour(unsigned char i);                                          // 0x59c6c0
-    CRGBA_72f340* Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4); // 0x59c690 sets entry a0 (r, g, b, a), returns it
-    // never inlined in the original (its callers call them)
-    __declspec(noinline) CRGBA_72f340* Get(CRGBA_72f340* out, unsigned char i);
-    __declspec(noinline) CRGBA_72f340* GetRGB(CRGBA_72f340* out, unsigned char i, unsigned char a);
 };
 // CSprite2d-like: texture pointer; 0x757ee0 draws, 0x7569b0 sets the texture by name.
 struct CSprite_757ee0 {
@@ -1010,7 +1002,7 @@ void Func_736e40(unsigned char a);                                              
 short GetNumberLines_738050(float x, float y, const char* s);                                 // 0x738050
 void GxtStrcpy_735c40(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-extern CHudColours_c3633c gHudColours_c3633c;                                                 // 0xc3633c
+extern CHudColours gHudColours_c3633c;                                                        // 0xc3633c
 extern char g_ca7c48[];                                                                       // 0xca7c48
 extern char gCdMessageOverride_949982;                                                        // 0x949982
 extern char gCdMessage_94998c[];                                                              // 0x94998c
@@ -1027,7 +1019,7 @@ void CClass_c33938::Func_587c90(const char* key, int value) {
     Font_736d80(sx * 430.0f);
     Font_736ef0(0);
     CRGBA_72f340 colour(0, 0, 0, 0);
-    FontSetColor(*gHudColours_c3633c.Get(&colour, 4));
+    FontSetColor(*gHudColours_c3633c.GetRGBA(&colour, 4));
     Func_736e40(0);
     FontSetScale(sx * 0.56f, sy);
     const CRect panel = {sx * 95.0f, height - sy * 165.0f, width - sx * 95.0f, sy * 125.0f};
@@ -1821,7 +1813,7 @@ char** GetVideoModeNames();                                   // 0x779b40
 int NumVideoModes();                                          // 0x827500
 void* MemCalloc(unsigned n, unsigned size, int hint);         // 0x7786b0
 void RwFree(void* p);                                         // 0x778680
-extern CHudColours_c3633c gHudColours_c3633c;                 // 0xc3633c
+extern CHudColours gHudColours_c3633c;                        // 0xc3633c
 extern unsigned gHudColourTable_c3633c[15];                   // 0xc3633c (the CHudColours object)
 // static initializer of the HUD colours (red, green, dark blue, light blue, light grey, black, gold,
 // purple, dark grey, dark red, dark green, cream, nightvision green, blue, yellow; 0xAABBGGRR)
@@ -1882,8 +1874,8 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
         FontSetScale(sx, sy);
         Font_736e60(1);
         CRGBA_72f340 c(0, 0, 0, 0);
-        FontSetColor(*gHudColours_c3633c.Get(&c, 3));
-        Font_736db0(*gHudColours_c3633c.Get(&c, 5));
+        FontSetColor(*gHudColours_c3633c.GetRGBA(&c, 3));
+        Font_736db0(*gHudColours_c3633c.GetRGBA(&c, 5));
         float y = SCY(28.0f, 0.0625);
         float x = SCX(40.0f, 0.0625);
         PrintString(x, y, gText_949960.Get((const char*)gMenuPages_940a32 + (signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 - 10));
@@ -2993,16 +2985,11 @@ static bool IsSliderAction_593ec0(unsigned char a) {
 int* Func_551ef0(int* key); // 0x551ef0: keyboard key pressed now
 CPad* GetPad_592560(int i); // 0x550530
 // joystick button pressed
-struct CControls_592560 {
-    int Func_53b320();  // 0x53b320
-    void Func_541470(); // 0x541470
-};
-extern CControls_592560 gControls_592560; // 0xbfd4e0
-extern char g_bfd70c;                     // 0xbfd70c
-void SetMipmapping(int on);               // 0x827d70 (RenderWare video, see 0x2b)
-unsigned MaxMultisampleLevel_82cd30();    // 0x82cd30
-void SetMultisampleLevel_82d2e0(int i);   // 0x82d2e0
-void Func_743af0();                       // 0x743af0: apply the video mode
+extern char g_bfd70c;                   // 0xbfd70c
+void SetMipmapping(int on);             // 0x827d70 (RenderWare video, see 0x2b)
+unsigned MaxMultisampleLevel_82cd30();  // 0x82cd30
+void SetMultisampleLevel_82d2e0(int i); // 0x82d2e0
+void Func_743af0();                     // 0x743af0: apply the video mode
 // settings actions of the selected entry (enter, or left/right with lr = +-1); false = not a setting
 // 0x590b70
 bool CClass_c33938::Func_590b70(char lr, char enter) {
@@ -3141,7 +3128,7 @@ bool CClass_c33938::Func_590b70(char lr, char enter) {
                 SetMultisampleLevel_82d2e0(this->field_c4);
                 Func_779cc0((void*)this->field_d0);
             } else if (target == 0x24)
-                gControls_592560.Func_541470();
+                gObj_bfd4e0.Func_541470();
             Func_590490();
             Func_587310(gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + 0x2e]);
             this->field_1b14 = 2;
@@ -3444,7 +3431,7 @@ bool CClass_c33938::Func_592560() {
                 this->field_1adc = 6;
             else if (GetPad_592560(0)->Func_590290())
                 this->field_1adc = 7;
-            int joy = gControls_592560.Func_53b320();
+            int joy = gObj_bfd4e0.Func_53b320();
             this->field_1ae0 = joy;
             if (g_bfd70c && joy == 0xc) {
                 (*(int*)&this->pad_e8[4]) = 0;
@@ -3670,7 +3657,7 @@ void CClass_c33938::Func_5933b0() {
     FontSetScale(Func_587040(0.9f), Func_587080(1.7f));
     Font_736e60(0);
     CRGBA_72f340 colour(0, 0, 0, 0);
-    FontSetColor(*gHudColours_c3633c.Get(&colour, 3));
+    FontSetColor(*gHudColours_c3633c.GetRGBA(&colour, 3));
     Font_736ef0(2);
     PrintString(width - Func_587040(48.0f), Func_587080(11.0f),
                 gText_949960.Get(pad ? "FET_CCN" : "FET_SCN"));
@@ -4206,7 +4193,7 @@ void Func_5951d0(int player, int x, int y) {
         DrawBarChart_595((float)x, (float)y, (unsigned short)(SW / 640.0 * 62.0), (unsigned char)(SH / 448.0 * 9.0),
                          (float)(*(float*)(*(char**)gPlayers_c100d0_595[player] + 0x548) /
                                  (unsigned char)gPlayers_c100d0_595[player][0x150] * 100.0),
-                         0, 0, 1, *gHudColours_c3633c.Get((CRGBA_72f340*)&c, 4), CRGBA_72f340(0, 0, 0, 0));
+                         0, 0, 1, *gHudColours_c3633c.GetRGBA((CRGBA_72f340*)&c, 4), CRGBA_72f340(0, 0, 0, 0));
     }
 }
 
@@ -4223,7 +4210,7 @@ void Func_595410(int player, int x, int y) {
             float progress = *(float*)(*(char**)gPlayers_c100d0_595[player] + 0x540) * 100.0 /
                              (unsigned char)gPlayers_c100d0_595[player][0x14f];
             DrawBarChart_595(SW / 640.0 * 109.0 - w + x, (float)y, w, (unsigned char)(SH / 448.0 * 9.0), progress, 0, 0,
-                             1, *gHudColours_c3633c.Get((CRGBA_72f340*)&c, 0), CRGBA_72f340(0, 0, 0, 0));
+                             1, *gHudColours_c3633c.GetRGBA((CRGBA_72f340*)&c, 0), CRGBA_72f340(0, 0, 0, 0));
         }
     }
 }
@@ -4678,7 +4665,7 @@ void Func_597560() {
                 gW_c354b8 = 0;
         }
         CRGBA_72f340 c(0, 0, 0, 0);
-        FontSetColor(*gHudColours_c3633c.Get(&c, 4));
+        FontSetColor(*gHudColours_c3633c.GetRGBA(&c, 4));
         if ((gFrameCounter_c0fd40 & 4) || !gW_c354b8) {
             AsciiToGxt_597(t + 0xe, buf);
             PrintString((float)(SW - SW / 640.0 * 32.0), timerY, (const char*)buf);
@@ -4707,7 +4694,7 @@ void Func_597560() {
         if (!(gFrameCounter_c0fd40 & 4) && gTimerFlash_c354bc[i])
             continue;
         CRGBA_72f340 col(0, 0, 0, 0);
-        FontSetColor(*gHudColours_c3633c.Get(&col, (unsigned char)c[0x40]));
+        FontSetColor(*gHudColours_c3633c.GetRGBA(&col, (unsigned char)c[0x40]));
         double hh = gScreenH / 448.0;
         float y = (float)(hh * (20.0 * hh * i) + counterY);
         if (*(short*)(c + 0x12) != 1) {
@@ -4717,7 +4704,7 @@ void Func_597560() {
             short v = (short)atoi(c + 0x14);
             CRGBA_72f340 bg(0, 0, 0, 0);
             CRGBA_72f340 fg(0, 0, 0, 0);
-            gHudColours_c3633c.Get(&fg, (unsigned char)c[0x40]);
+            gHudColours_c3633c.GetRGBA(&fg, (unsigned char)c[0x40]);
             double ww = (float)SW / 640.0;
             DrawBarChart_597((float)(SW - ww * 32.0 - ww * 61.0), (float)(hh * 6.0 + y), (unsigned short)(int)(ww * 61.0),
                              (unsigned char)(int)(hh * 9.0), (float)(v / 100.0 * 100.0), 0, 0, 1, fg, bg);
@@ -4862,7 +4849,7 @@ void Func_597b40() {
         Font_736e90(1, 1);
         Func_736e40(0);
         Func_736eb0(CRGBA_72f340(0, 0, 0, (unsigned char)(int)alpha));
-        FontSetColor(*gHudColours_c3633c.Get(&c, 4));
+        FontSetColor(*gHudColours_c3633c.GetRGBA(&c, 4));
         unsigned char off = 0;
         if (g_bfc485 && !g_c33983)
             off = 0x38;
@@ -4888,7 +4875,7 @@ void Func_597b40() {
         Func_736e40(0);
         unsigned char a = (unsigned char)(int)alpha;
         Func_736eb0(CRGBA_72f340(0, 0, 0, a));
-        FontSetColor(*gHudColours_c3633c.Get(&c, 4));
+        FontSetColor(*gHudColours_c3633c.GetRGBA(&c, 4));
         double k = SW / 640.0;
         float tw = Func_737a70(gText_949960.Get(g_bfe9b0), 1, 0);
         float barX = (float)(tw + k * 34.0 + k * 10.0);
@@ -5156,7 +5143,7 @@ static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigne
     Font_736e60(2);
     CRGBA_72f340 c(0, 0, 0, 0xff);
     Font_736db0(c);
-    FontSetColor(*gHudColours_c3633c.Get(&c, colour));
+    FontSetColor(*gHudColours_c3633c.GetRGBA(&c, colour));
 }
 // big messages (the per-style texts at 0xc35e68): style 3 in the pass a == 0xabb8f6 (unless style 0 shows),
 // then in the after-fade pass styles 5 and 2, and style 4 once its timer 0xc354c8 has run out, sliding
@@ -5226,7 +5213,7 @@ void Func_5992a0(int a) {
     Font_736e60(2);
     CRGBA_72f340 c(0, 0, 0, 0xff);
     Font_736db0(c);
-    FontSetColor(*gHudColours_c3633c.Get(&c, 4));
+    FontSetColor(*gHudColours_c3633c.GetRGBA(&c, 4));
     PrintString((float)(SW / 2), (float)(SH / 448.0 * 217.0), gBigMsg4_c36068);
 }
 
@@ -5700,7 +5687,7 @@ void Func_59b2f0() {
         sprintf(str, "%02d:%02d", gClockHours, gClockMinutes);
         AsciiToGxt_597(str, gxt);
         CRGBAOut_59b c;
-        FontSetColor(*gHudColours_c3633c.Get((CRGBA_72f340*)&c, 4));
+        FontSetColor(*gHudColours_c3633c.GetRGBA((CRGBA_72f340*)&c, 4));
         PrintString(SW - SW / 640.0 * 32.0, SH / 448.0 * 22.0, (const char*)gxt);
         Font_736e60(0);
     }
@@ -5929,14 +5916,14 @@ void Func_59c440() {
 
 // colour i as 0xRRGGBBFF (the original sums three alpha-ored parts, so b gains 2: kept)
 // 0x59c6c0
-unsigned CHudColours_c3633c::GetIntColour(unsigned char i) {
+unsigned CHudColours::GetIntColour(unsigned char i) {
     unsigned char* e = (unsigned char*)this + i * 4;
     return (e[1] << 16 | 0xff) + (e[2] << 8 | 0xff) + (e[0] << 24 | 0xff);
 }
 
 // HUD colour table at 0xc3633c: 4-byte RGBA entries
 // 0x59c7a0
-CRGBA_72f340* CHudColours_c3633c::Get(CRGBA_72f340* out, unsigned char i) {
+CRGBA_72f340* CHudColours::GetRGBA(CRGBA_72f340* out, unsigned char i) {
     unsigned char* e = (unsigned char*)this + i * 4;
     out->CRGBA_72f340::CRGBA_72f340(e[0], e[1], e[2], e[3]);
     return out;
@@ -5944,14 +5931,14 @@ CRGBA_72f340* CHudColours_c3633c::Get(CRGBA_72f340* out, unsigned char i) {
 
 // colour i with the given alpha
 // 0x59c7d0
-CRGBA_72f340* CHudColours_c3633c::GetRGB(CRGBA_72f340* out, unsigned char i, unsigned char a) {
+CRGBA_72f340* CHudColours::GetRGB(CRGBA_72f340* out, unsigned char i, unsigned char a) {
     unsigned char* e = (unsigned char*)this + i * 4;
     out->CRGBA_72f340::CRGBA_72f340(e[0], e[1], e[2], a);
     return out;
 }
 
 // 0x59c690
-CRGBA_72f340* CHudColours_c3633c::Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4) {
+CRGBA_72f340* CHudColours::Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4) {
     CRGBA_72f340* e = (CRGBA_72f340*)((unsigned char*)this + a0 * 4);
     e->r = a1;
     e->g = a2;
@@ -6094,9 +6081,9 @@ extern float g_c3643c;                     // 0xc3643c
 void Func_59cc50() {
     CRGBA_72f340 t(0, 0, 0, 0);
     CRGBA_72f340 c(0, 0, 0, 0);
-    c.r = gHudColours_c3633c.Get(&t, 4)->r;
-    c.g = gHudColours_c3633c.Get(&t, 4)->g;
-    c.b = gHudColours_c3633c.Get(&t, 4)->b;
+    c.r = gHudColours_c3633c.GetRGBA(&t, 4)->r;
+    c.g = gHudColours_c3633c.GetRGBA(&t, 4)->g;
+    c.b = gHudColours_c3633c.GetRGBA(&t, 4)->b;
     float kx = (float)gField_ca3db0 / (float)640.0;
     float x = (float)50.0 * kx;
     float ky = (float)gScreenH / (float)448.0;
@@ -6709,7 +6696,7 @@ void Func_5952f0(int player, int x, int y) {
     float f = (float)(breath / GetStatModifier_595(8));
     DrawBarChart_595((float)x, (float)y, (unsigned short)(int)(gField_ca3db0 / 640.0 * 62.0),
                      (unsigned char)(int)(gScreenH / 448.0 * 9.0), f * 100.0, 0, 0, 1,
-                     *gHudColours_c3633c.Get((CRGBA_72f340*)cbuf, 3), CRGBA_72f340(0, 0, 0, 0));
+                     *gHudColours_c3633c.GetRGBA((CRGBA_72f340*)cbuf, 3), CRGBA_72f340(0, 0, 0, 0));
 }
 
 extern CSprite_757ee0 gSprite_c36320; // 0xc36320
@@ -6733,7 +6720,7 @@ void Func_596520() {
     Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
     Font_736d30(2);
     unsigned char cbuf[4];
-    FontSetColor(*gHudColours_c3633c.Get((CRGBA_72f340*)cbuf, 4));
+    FontSetColor(*gHudColours_c3633c.GetRGBA((CRGBA_72f340*)cbuf, 4));
     double yy = gScreenH / 448.0;
     double xx = gField_ca3db0 / 640.0;
     char* s = gText_949960.Get("FEC_TSK");
@@ -7539,7 +7526,7 @@ void CClass_c33938::Func_58cbc0(float x, float y, float w, const char* title, co
         sx = gField_ca3db0 == 640 ? 0.7f : (float)(gField_ca3db0 * 0.00109375);
         FontSetScale(sx, sy);
         CRGBA_72f340 c(0, 0, 0, 0);
-        FontSetColor(*gHudColours_c3633c.Get(&c, 3));
+        FontSetColor(*gHudColours_c3633c.GetRGBA(&c, 3));
         Func_736e40(2);
         Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
         PrintString(x, gScreenH / 448.0 * 15.0 + y, gText_949960.Get(text));

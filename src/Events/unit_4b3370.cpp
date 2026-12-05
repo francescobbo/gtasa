@@ -25,6 +25,7 @@
 #include "MeleeCombo.h"
 #include "DamageCalc.h"
 #include "PedGroup.h"
+#include "Placeable.h"
 #include "PlayerInfo.h"
 #include "PlayerPed.h"
 #include "Pad.h"
@@ -59,10 +60,6 @@ struct CPedGroup_4b3 {
     char pad_9[0x2d4 - 9];
 };
 extern CPedGroup_4b3 gPedGroups_4b3[8]; // 0xc96780
-struct CEntity_4b3 {
-    CMatrix* GetMatrix();   // 0x410120
-    CVector* GetPosition(); // 0x404b30
-};
 struct CObj_ca21e0 {
     bool Func_635f30(void* ped);                                                                                              // 0x635f30
     void* Func_635f70(void* ped);                                                                                             // 0x635f70
@@ -1177,7 +1174,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
     if (!gObj_ca21e0_4b3.Func_635f30(ped)) {
         int time = RandomRange(2000, 4000);
         CVector pos;
-        Func_5b3320_4b3(&pos, ((CEntity_4b3*)field_18)->GetMatrix(), (CVector*)field_14);
+        Func_5b3320_4b3(&pos, ((CPlaceable*)field_18)->GetMatrix(), (CVector*)field_14);
         gObj_ca21e0_4b3.Func_636750("CEventAttractor", ped, 0, time, -1, &pos, 0, 0.25f, 500, 3, 0);
     }
     return false;
@@ -1773,9 +1770,6 @@ void Func_4ba430() { Func_4b3a70(); }
 // 0x4ba560
 void Func_4ba560() { Func_4b3c00(); }
 
-struct CPedAcquaintances_4ba {
-    int GetAcquaintances(int kind); // 0x625320
-};
 int GetPedTypeBit(int type); // 0x6251d0
 
 // 0x4ba6b0
@@ -1787,7 +1781,7 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
     int limit = (*(int*)&intelligence->pad_74[80]);
     if (limit == 0)
         return false;
-    int acquaintances = ((CPedAcquaintances_4ba*)((char*)ped + 0x4e0))->GetAcquaintances(0);
+    int acquaintances = ((CPedAcquaintance*)((char*)ped + 0x4e0))->GetAcquaintances(0);
     char** nearbyPeds = (char**)((char*)INTEL(ped) + 0x130);
     int queued = 0;
     for (int i = 0; i < 16 && queued < limit; ++i) {
@@ -1804,7 +1798,7 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
             if (*(int*)(wanted + 0x2c))
                 continue;
         } else if (((CPed*)ped)->IsPlayer()) {
-            int otherAcquaintances = ((CPedAcquaintances_4ba*)(other + 0x4e0))->GetAcquaintances(0);
+            int otherAcquaintances = ((CPedAcquaintance*)(other + 0x4e0))->GetAcquaintances(0);
             if (!(GetPedTypeBit(*(int*)((char*)ped + 0x598)) & otherAcquaintances))
                 continue;
         } else if (!(GetPedTypeBit(*(int*)(other + 0x598)) & acquaintances)) {
@@ -1812,7 +1806,7 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
         }
         CMatrix* matrix = *(CMatrix**)(other + 0x14);
         const CVector& position = matrix ? matrix->pos : *(CVector*)(other + 4);
-        const CVector& origin = *((CEntity_4b3*)ped)->GetPosition();
+        const CVector& origin = *((CPlaceable*)ped)->GetPosition();
         float dx = origin.x - position.x;
         float dy = origin.y - position.y;
         float dz = origin.z - position.z;
@@ -3027,15 +3021,12 @@ CStatic_4b3b40::CStatic_4b3b40() {
 // 0x89d3d0 target: ??__Fg_b12788@@YAXXZ
 CStatic_4b3b40 g_b12788[8]; // 0xb12788
 
-struct CStaticEntityRef_4ba {
-    void Clear(void** ref); // 0x568cf0
-};
 typedef void*(__thiscall* EventDeletingDestructor_4ba)(void*, unsigned);
 
 // 0x4ba3f0
 CStatic_4b3850::~CStatic_4b3850() {
     if (field_0) {
-        ((CStaticEntityRef_4ba*)field_0)->Clear((void**)&field_0);
+        ((CEntity*)field_0)->CleanUpOldReference((void**)&field_0);
         field_0 = 0;
     }
     if (field_4) {
@@ -3049,7 +3040,7 @@ CStatic_4b3850::~CStatic_4b3850() {
 // 0x4ba440
 CStatic_4b3b40::~CStatic_4b3b40() {
     if (field_0) {
-        ((CStaticEntityRef_4ba*)field_0)->Clear((void**)&field_0);
+        ((CEntity*)field_0)->CleanUpOldReference((void**)&field_0);
         field_0 = 0;
     }
     if (field_8) {

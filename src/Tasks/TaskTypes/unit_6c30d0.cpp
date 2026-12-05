@@ -145,13 +145,6 @@ struct CSeekXYInit_6c5 {
     int moveState;  // +0x50
     char pad_54[4];
 };
-// a CTaskSimpleStandStill on the stack (ctor, slot 7 and dtor called directly)
-struct CStandStillLocal_6c5 {
-    CStandStillLocal_6c5(int time, bool looped, bool idle, float blend); // 0x651550
-    ~CStandStillLocal_6c5();                                             // 0x6515a0
-    bool ProcessPed(CPed* ped);                                          // 0x6515b0
-    char b[0x20];
-};
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 extern float g_8a1f38;                // 0x8a1f38 2.0
 extern float g_8bbf68_6c5;            // 0x8bbf68 8.0
@@ -183,11 +176,8 @@ static inline float VehicleRadius_6c5(CPed* leader) {
 int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
-struct CMembership_6c4 {
-    CPed* GetLeader(); // 0x6120b0
-};
-extern float g_8badf4; // 0x8badf4 0.5
-extern float g_8badf8; // 0x8badf8 0.2
+extern float g_8badf4;                                                            // 0x8badf4 0.5
+extern float g_8badf8;                                                            // 0x8badf8 0.2
 
 // 0x6c4cb0 target: ?CreateSubTask@CTaskComplexFollowLeaderInFormation@@QAEPAVCTask@@HPAX@Z
 __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(int type, void* p) {
@@ -204,7 +194,7 @@ __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(i
             CPedGroupMembership* g = &field_c->membership;
             CPed* m = g->GetMember(RandomRange(0, g->CountMembers()));
             if (m == ped)
-                m = ((CMembership_6c4*)&field_c->membership)->GetLeader();
+                m = ((CPedGroupMembership*)&field_c->membership)->GetLeader();
             if (m && RandomRange(0, 50) == 20) {
                 CVector d = Sub_6c5(Pos_6c5(m), Pos_6c5(ped));
                 d.Normalise();
@@ -281,7 +271,7 @@ void* CTaskComplexFollowLeaderInFormation::ControlSubTask(void* p) {
             if (field_24 > 0.0f) {
                 CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5((CPed*)field_10));
                 if (d.MagnitudeSqr() > field_24 * field_24 && m_pSubTask->MakeAbortable(ped, 0, 0)) {
-                    CStandStillLocal_6c5 s(0, false, false, g_8bbf68_6c5);
+                    CTaskSimpleStandStill s(0, false, false, g_8bbf68_6c5);
                     s.ProcessPed(ped);
                     sub = new CTaskSimplePause(2000);
                 }

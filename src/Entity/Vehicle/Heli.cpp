@@ -5,6 +5,8 @@
 #include "DraftArg.h"
 #include "RwGlobals.h"
 #include "Pad.h"
+#include "Fx.h"
+#include "AEAudioEntity.h"
 #include "Ped.h"
 #include "VehMI.h"
 #include "VehicleModelInfo.h"
@@ -41,19 +43,6 @@ bool CHeli::BurstTyre(int a0, int a1) { return false; }
 // 0x6f8bf0 target: ??1CHeli@@UAE@XZ
 // Fx systems in the array at +0xa0c (killed, destroyed through the effects manager), then the array
 // is freed, then the audio object at +0x138 is stopped, then ~CAutomobile runs.
-class CHeliAudio_138 {
-public:
-    void Func_507550(); // 0x507550 (the vehicle audio entity's stop)
-};
-class CHeliFx_6f8 {
-public:
-    void Kill(); // 0x4b1a10 (the fx system's kill)
-};
-class CFxMan_6f8 {
-public:
-    void DestroyFxSystem(void* sys); // 0x4b0db0
-};
-extern CFxMan_6f8 gFxManager_6f8; // 0xb12650
 CHeli::~CHeli() {
     if (this->m_ppGunflashFx != 0) {
         int i = 0;
@@ -62,8 +51,8 @@ CHeli::~CHeli() {
             do {
                 void* fx = (this->m_ppGunflashFx)[i];
                 if (fx != 0) {
-                    ((CHeliFx_6f8*)fx)->Kill();
-                    gFxManager_6f8.DestroyFxSystem(fx);
+                    ((CFxSystem*)fx)->Kill();
+                    gFxManager.DestroyFxSystem((CFxSystem*)fx);
                 }
                 i++;
                 n = Func_70e170();
@@ -72,7 +61,7 @@ CHeli::~CHeli() {
         operator delete[](this->m_ppGunflashFx);
         this->m_ppGunflashFx = 0;
     }
-    ((CHeliAudio_138*)((char*)this + 0x138))->Func_507550();
+    ((CAEVehicleAudioEntity*)((char*)this + 0x138))->Terminate();
 }
 
 // Draft helpers and callees for 0x6f8cb0 / 0x6f9160 / 0x6f9710 (conventions not verified).
@@ -229,14 +218,6 @@ void Func_6f8e90(unsigned int* param_1, unsigned int* param_2, unsigned int para
     return;
 }
 
-class CTypedBulkCall_6f53d0 {
-public:
-    void Call(); // 0x6f53d0
-};
-class CTypedBulkCall_6f8bf0 {
-public:
-    void Call(); // 0x6f8bf0
-};
 void TypedBulkCall_71d2e0(int); // 0x71d2e0
 
 // Field offsets follow the original object layout.
@@ -252,7 +233,7 @@ public:
 // 0x6f8de0
 void CTypedBulkView_6f8a10::Func_6f8de0() {
     CTypedBulkView_6f8a10* param_1 = this;
-    ((CTypedBulkCall_6f53d0*)((char*)param_1 + 0x5a0))->Call();
+    ((CDamageManager*)((char*)param_1 + 0x5a0))->Reset();
     param_1->field_42a = param_1->field_42a & 0xfe;
     return;
 }
@@ -260,7 +241,7 @@ void CTypedBulkView_6f8a10::Func_6f8de0() {
 // 0x6f9130
 unsigned int CTypedBulkView_6f8a10::Func_6f9130(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_6f8bf0*)((unsigned int*)param_1))->Call();
+    ((CHeli*)(uintptr_t)param_1)->CHeli::~CHeli();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_71d2e0((int)(param_1));
     }
@@ -270,10 +251,6 @@ unsigned int CTypedBulkView_6f8a10::Func_6f9130(unsigned char param_2) {
 class CEhBulkCall_6def80 {
 public:
     unsigned int* Call(int, int, char); // 0x6def80
-};
-class CEhBulkCall_6f54c0 {
-public:
-    void Call(unsigned int, unsigned char); // 0x6f54c0
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern double gEhDraft_8a1d58;       // 0x8a1d58
@@ -308,7 +285,7 @@ CHeli::CHeli(int param_2, unsigned int param_3) : CAutomobile(param_2, (int)para
     param_1[0x26d] = 0;
     param_1[0x280] = 0;
     if (param_2 == 0x1a9) {
-        ((CEhBulkCall_6f54c0*)((intptr_t)(param_1 + 0x168)))->Call((unsigned int)(2), (unsigned char)(0));
+        ((CDamageManager*)((intptr_t)(param_1 + 0x168)))->Func_6f54c0(2, 0);
         param_1[0x17a] = gEhDraft_8bc638;
         *(unsigned char*)((intptr_t)param_1 + 0x5f2) = 1;
         param_1[0x17b] = 0;
@@ -415,9 +392,6 @@ extern int gByte_cb92d4;           // 0xcb92d4 (a dword)
 extern float gVec_bfc44c[3];       // 0xbfc44c
 extern char* gPtr_bfc45c;          // 0xbfc45c
 char* Func_550530(int);            // 0x550530
-struct CPadHelper_6f8 {
-    bool Func_5508c0(); // 0x5508c0 (a CPad member, not in Pad.h)
-};
 float Func_854b20();                                              // 0x854b20 (x87 return)
 float* Func_5b3220(void* out, void* a, void* b);                  // 0x5b3220 (argument order as the callers use it)
 float* Multiply3x3_MV(void* out, void* a, void* b);               // 0x5b3260
@@ -504,7 +478,7 @@ LAB_6f93e2:
     b = ((CPad*)pad)->Func_5507f0();
     *(float*)(self + 0x98c) = (float)b;
     if (((CPad*)pad)->Func_5507b0() != 0) *(float*)(self + 0x98c) = gFlt_8a1dc8;
-    if (((CPadHelper_6f8*)pad)->Func_5508c0() != 0 && 0.0f < *(float*)(*(char**)(self + 0x14) + 0x28)) {
+    if (((CPad*)pad)->Func_5508c0() != 0 && 0.0f < *(float*)(*(char**)(self + 0x14) + 0x28)) {
         *(float*)(self + 0x98c) = 0.0f;
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
@@ -1100,14 +1074,10 @@ void Func_825a10(void* obj, void* fn, void* out);                               
 
 struct TC_6f8 {
     void Func_6dfe40();                                                     // 0x6dfe40
-    void Kill();                                                            // 0x4b1a10 (fx kill)
-    unsigned char Func_550910();                                            // 0x550910
     void Func_6f5910(int skip);                                             // 0x6f5910 (this = self+0x5a0)
     void Func_6df8c0(int a, int b);                                         // 0x6df8c0
     void Func_6dfb70(int a, int b);                                         // 0x6dfb70
     void Func_6d6670(int a, int b);                                         // 0x6d6670
-    void Func_70bd20();                                                     // 0x70bd20
-    void Func_70c480(int a);                                                // 0x70c480
     void Func_517080(float a, float b, float c, float d);                   // 0x517080 (this = camera)
     void Func_549da0(char* a0, char* a1, float a2, int a3, int a4, int a5); // 0x549da0 (this = fire mgr)
     void Func_61e970(char* a0, int a1);                                     // 0x61e970 (this = 0xc97e88)
@@ -1167,7 +1137,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
     // One anchor pointer (object+0x30, or self+4 when there is no object) feeds all the reads below.
     Vec3_6f8* p = (Vec3_6f8*)(base ? (char*)base + 0x30 : (char*)self + 4);
     TC(gCamera_6f8)->Func_517080(gFlt_8a2290_6f8, *(float*)p, p->y, p->z);
-    TC(self)->Func_70bd20();
+    ((CVehicle*)self)->Func_70bd20();
     ((char*)self)[0x428] &= 0xaf;
     unsigned char al = ((char*)self)[0x428];
     ((char*)self)[0x4a8] &= 0xe7;
@@ -1184,7 +1154,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
         ((char*)self)[0x428] = (char)al;
         g_9e0bec--;
     }
-    TC(self)->Func_70c480(0);
+    ((CVehicle*)self)->Func_70c480(0);
     TC(gFireMgr_6f8)->Func_549da0((char*)self, (char*)a0, gFlt_8a38d4_6f8, 1, 0x1b58, 0);
     Func_4408d0_d(self, 0);
     short t3 = this->m_modelIndex;
@@ -1203,7 +1173,7 @@ void CHeli::ProcessControl() {
     if (!(((char*)self)[0x428] & 0x10)) {
         void* fx = this->field_580;
         if (fx) {
-            TC(fx)->Kill();
+            ((CFxSystem*)fx)->Kill();
             (*(float*)&this->pad_982[2]) = 0.0f;
             this->field_580 = 0;
         }
@@ -1211,7 +1181,7 @@ void CHeli::ProcessControl() {
     char* a460 = (*(char**)&this->m_driver);
     unsigned char arg = (a460 && *(int*)(a460 + 0x598) == 1) ? 1 : 0;
     char* r = Func_550530_d(arg);
-    if (TC(r)->Func_550910()) ((char*)self)[0xa11] = (char)(((char*)self)[0xa11] == 0);
+    if (((CPad*)r)->Func_550910()) ((char*)self)[0xa11] = (char)(((char*)self)[0xa11] == 0);
 
     unsigned char bl = 0; // the register flag of the original
     unsigned char fl = 0; // [ebp-1] of the original (differs from bl on two paths)

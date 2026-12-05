@@ -7,6 +7,9 @@
 #include "DraftArg.h"
 #include "Ped.h"
 #include "Vector2D.h"
+#include "AnimBlendAssoc.h"
+#include "Pad.h"
+#include "PlayerPed.h"
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 extern float g_c0fd50;            // 0xc0fd50
 
@@ -164,10 +167,6 @@ void Func_63efa0(int param_1, int param_2) {
     return;
 }
 
-class CNextBulkCall_4d8df0 {
-public:
-    void Call(int, int); // 0x4d8df0
-};
 class CNextBulkCall_63dad0 {
 public:
     void Call(int); // 0x63dad0
@@ -197,7 +196,7 @@ void CNextBulkView_63d997::Func_63dcc0(unsigned int param_2) {
         *(unsigned int*)(iVar2 + 0x1c) = gNextDraft_8a3ed4;
     }
     if (this->field_2c != (void*)0x0) {
-        ((CNextBulkCall_4d8df0*)(this->field_2c))->Call((int)(0x4db9e0), (int)(0));
+        ((CAnimBlendAssociation*)(this->field_2c))->Func_4d8df0((int)(0x4db9e0), (int)(0));
     }
     (*(unsigned int*)&this->field_2c) = 0;
     if (this->field_10 < '\x06') {
@@ -207,30 +206,6 @@ void CNextBulkView_63d997::Func_63dcc0(unsigned int param_2) {
     return;
 }
 
-class CLayoutBulkCall_4d8c70 {
-public:
-    void Call(float); // 0x4d8c70
-};
-class CLayoutBulkCall_550650 {
-public:
-    short Call(); // 0x550650
-};
-class CLayoutBulkCall_550700 {
-public:
-    short Call(); // 0x550700
-};
-class CLayoutBulkCall_5faca0 {
-public:
-    void Call(int); // 0x5faca0
-};
-class CLayoutBulkCall_5fb9a0 {
-public:
-    bool Call(); // 0x5fb9a0
-};
-class CLayoutBulkCall_6260e0 {
-public:
-    int Call(); // 0x6260e0
-};
 extern double gLayoutDraft_8a1d38;                  // 0x8a1d38
 extern double gLayoutDraft_8a33d8;                  // 0x8a33d8
 extern float gLayoutDraft_8a251c;                   // 0x8a251c
@@ -498,7 +473,7 @@ void CLayoutBulkView_63d997::Func_63e4a0(void* param_2, float unused0_f) {
         (*(float*)((intptr_t)pvVar5 + 0x20) < *(float*)(*(int*)((intptr_t)pvVar5 + 0x14) + 0x10))) {
         iVar2 = this->field_30;
         if ((iVar2 != 0) && (*(float*)((intptr_t)pvVar5 + 0x20) == *(float*)(iVar2 + 0x40))) {
-            ((CLayoutBulkCall_4d8c70*)(pvVar5))->Call((float)(*(float*)(iVar2 + 0x44)));
+            ((CAnimBlendAssociation*)(pvVar5))->SetCurrentTime((float)(*(float*)(iVar2 + 0x44)));
         }
         puVar1 = (unsigned short*)((*(int*)&this->field_2c) + 0x2e);
         *puVar1 = *puVar1 | 1;
@@ -523,20 +498,20 @@ void CLayoutBulkView_63d997::Func_63e4a0(void* param_2, float unused0_f) {
     if (pvVar9 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar9 + 0x2e) = *(unsigned short*)((intptr_t)pvVar9 + 0x2e) | 4;
     }
-    ((CLayoutBulkCall_5faca0*)(param_2))->Call((int)(1));
+    ((CPed*)(param_2))->SetMoveState((int)(1));
     *(unsigned int*)((intptr_t)param_2 + 0x538) = 1;
     if (pvVar9 != (void*)0x0 ||
         (pvVar8 != (void*)0x0 ||
          (pvVar7 != (void*)0x0 || (pvVar6 != (void*)0x0 || pvVar5 != (void*)0x0)))) {
-        bVar3 = ((CLayoutBulkCall_5fb9a0*)(param_2))->Call();
-        if (((bVar3) && (pvVar5 = (void*)((CLayoutBulkCall_6260e0*)(param_2))->Call(), pvVar5 != (void*)0x0)) &&
-            ((sVar4 = ((CLayoutBulkCall_550700*)(pvVar5))->Call(), 50.0 < (double)(int)sVar4 ||
-                                                                       (((sVar4 = ((CLayoutBulkCall_550700*)(pvVar5))->Call(), (double)(int)sVar4 < -50.0 ||
-                                                                                                                                   (sVar4 = ((CLayoutBulkCall_550650*)(pvVar5))->Call(), 50.0 < (double)(int)sVar4)) ||
-                                                                         (sVar4 = ((CLayoutBulkCall_550650*)(pvVar5))->Call(), (double)(int)sVar4 < -50.0)))))) {
+        bVar3 = ((CPed*)(param_2))->IsPlayer();
+        if (((bVar3) && (pvVar5 = (void*)((CPlayerPed*)(param_2))->GetPad(), pvVar5 != (void*)0x0)) &&
+            ((sVar4 = ((CPad*)(pvVar5))->Func_550700(), 50.0 < (double)(int)sVar4 ||
+                                                            (((sVar4 = ((CPad*)(pvVar5))->Func_550700(), (double)(int)sVar4 < -50.0 ||
+                                                                                                             (sVar4 = ((CPad*)(pvVar5))->Func_550650(), 50.0 < (double)(int)sVar4)) ||
+                                                              (sVar4 = ((CPad*)(pvVar5))->Func_550650(), (double)(int)sVar4 < -50.0)))))) {
             pvVar5 = LayoutBulkCall_4de870((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(*(int*)((intptr_t)param_2 + 0x4d4)), (int)(0), (float)(8.0f));
             *(unsigned short*)((intptr_t)pvVar5 + 0x2e) = *(unsigned short*)((intptr_t)pvVar5 + 0x2e) | 1;
-            ((CLayoutBulkCall_5faca0*)(param_2))->Call((int)(4));
+            ((CPed*)(param_2))->SetMoveState((int)(4));
             *(unsigned int*)((intptr_t)param_2 + 0x538) = 4;
             if (*(int*)((intptr_t)param_2 + 0x480) == 0) {
                 return;
@@ -559,14 +534,6 @@ void CLayoutBulkView_63d997::Func_63e4a0(void* param_2, float unused0_f) {
 class CBranchBulkCall_5fb420 {
 public:
     bool Call(int, char); // 0x5fb420
-};
-class CBranchBulkCall_5fbef0 {
-public:
-    void Call(unsigned int*, int, char); // 0x5fbef0
-};
-class CBranchBulkCall_600510 {
-public:
-    void Call(unsigned int*, int, bool); // 0x600510
 };
 class CBranchBulkCall_775590 {
 public:
@@ -630,15 +597,15 @@ void CBranchBulkView_63d997::Func_63e6f0(int param_2, unsigned int param_3) {
         }
     } else {
         if ((char)param_3 == '\0') {
-            ((CBranchBulkCall_600510*)((void*)param_2))->Call((unsigned int*)(&local_10), (int)(0x18), (bool)(false));
+            ((CPed*)((void*)param_2))->GetBonePosition_600510((CVector*)(&local_10), (int)(0x18), (bool)(false));
             local_8 = local_14 + (float)gBranchDraft_8a4058 + local_8;
-            ((CBranchBulkCall_5fbef0*)(param_2))->Call((unsigned int*)((unsigned int*)&local_1c), (int)(0x18), (char)('\0'));
+            ((CPed*)(param_2))->GetTransformedBonePosition((CVector*)&local_1c, (int)(0x18), (bool)(false));
             if ((*(unsigned int*)(param_2 + 0x528) >> 2 & 1) == 0) goto LAB_0063e819;
             uVar5 = 1;
         } else {
-            ((CBranchBulkCall_600510*)((void*)param_2))->Call((unsigned int*)(&local_10), (int)(0x22), (bool)(false));
+            ((CPed*)((void*)param_2))->GetBonePosition_600510((CVector*)(&local_10), (int)(0x22), (bool)(false));
             local_8 = local_14 + (float)gBranchDraft_8a4058 + local_8;
-            ((CBranchBulkCall_5fbef0*)(param_2))->Call((unsigned int*)((unsigned int*)&local_1c), (int)(0x22), (char)('\0'));
+            ((CPed*)(param_2))->GetTransformedBonePosition((CVector*)&local_1c, (int)(0x22), (bool)(false));
             if ((*(unsigned int*)(param_2 + 0x528) >> 2 & 1) == 0) goto LAB_0063e819;
             uVar5 = 2;
         }

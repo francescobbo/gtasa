@@ -15,6 +15,8 @@
 #include <strmif.h> // FILTER_STATE
 #include <control.h>
 #include <Xinput.h> // XInputGetState: XINPUT1_3.dll ordinal 2 (per Wine's export table), thunk import
+#include "AEAudioHardware.h"
+#include "Pad.h"
 
 // ---- Placeholder types (layouts only as far as WinMain proves them) ----
 
@@ -73,13 +75,11 @@ extern unsigned char gMouseOld; // byte
 // Element of the array at 0xc007e8 (stride 0x134) returned by GetPad.
 class CClass_c007e8 {
 public:
-    bool Func_4dfb00();                       // 0x4dfb00, al
     static bool __stdcall Func_4dfb30(int a); // 0x4dfb30, al, ret 4 (a plain stdcall: it never reads ecx)
     bool Func_54fb40();                       // 0x54fb40, al
     bool Func_778d50();                       // 0x778d50, al
     bool Func_778d90();                       // 0x778d90, al
     // Reads only globals; the call to GetPad before it stays (result unused).
-    void Func_5524d0(int a, int b); // 0x5524d0, ret 8
     bool Inline_c007b8() { return gMouseCur && !gMouseOld; }
 
     unsigned char pad_0[0xa8];
@@ -87,16 +87,6 @@ public:
     short field_aa; // +0xaa
     short field_ac; // +0xac
     short field_ae; // +0xae
-};
-
-// 0xbd6f60 (global object)
-class CClass_bd6f60 {
-public:
-    bool Func_4e3b20();                // 0x4e3b20, al
-    unsigned char GetDVDDriveLetter(); // 0x4e3b30, al: a drive letter (compared with 'A')
-    bool Func_4e3b40();                // 0x4e3b40, al: true once the audio DVD is back ("has been inserted")
-
-    unsigned char field_0; // +0x0
 };
 
 // Returned by Func_82f570 (0xd283c0).
@@ -219,7 +209,6 @@ extern float gField_d1dc84;
 extern float gField_d1dc88;
 extern float gField_d1dc8c;
 
-extern CClass_bd6f60 gAudioHardware;
 extern unsigned char gField_bd6f3d;
 extern unsigned char gField_c0fd39; // set while waiting for the audio DVD
 extern unsigned char gField_c33990;
@@ -283,8 +272,8 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                 Func_637a10(0x26, 1);
                 gField_94db20 = 1;
             }
-            GetPad(0)->Func_5524d0(0, 1);
-            GetPad(1)->Func_5524d0(0, 1);
+            ((CPad*)GetPad(0))->Clear(0, 1);
+            ((CPad*)GetPad(1))->Clear(0, 1);
             break;
         case WM_DESTROY:
         case WM_CLOSE:
@@ -339,8 +328,8 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                     break;
                 }
             }
-            GetPad(0)->Func_5524d0(0, 1);
-            GetPad(1)->Func_5524d0(0, 1);
+            ((CPad*)GetPad(0))->Clear(0, 1);
+            ((CPad*)GetPad(1))->Clear(0, 1);
             return 0;
         case WM_SETCURSOR:
             ShowCursor(FALSE);
@@ -391,8 +380,8 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
         case WM_DEVICECHANGE:
             if (wParam == DBT_DEVICEREMOVECOMPLETE) {
                 DEV_BROADCAST_VOLUME* vol = (DEV_BROADCAST_VOLUME*)lParam;
-                if (vol->dbcv_devicetype == DBT_DEVTYP_VOLUME && gAudioHardware.field_0 && gAudioHardware.Func_4e3b20() && (vol->dbcv_flags & DBTF_MEDIA)) {
-                    unsigned char drive = gAudioHardware.GetDVDDriveLetter();
+                if (vol->dbcv_devicetype == DBT_DEVTYP_VOLUME && AEAudioHardware.m_bInitialised && AEAudioHardware.IsStreamingFromDVD() && (vol->dbcv_flags & DBTF_MEDIA)) {
+                    unsigned char drive = AEAudioHardware.GetDVDDriveLetter();
                     if (drive >= 'A' && (vol->dbcv_unitmask & (1 << (drive - 'A')))) {
                         OutputDebugStringA("About to check CD drive...");
                         gField_c0fd39 = 1;
@@ -404,7 +393,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                                 OutputDebugStringA("Exiting game as Audio CD was not inserted");
                                 break;
                             }
-                            if (gAudioHardware.Func_4e3b40()) {
+                            if (AEAudioHardware.CheckDVD()) {
                                 OutputDebugStringA("GTA Audio DVD has been inserted");
                                 gField_c0fd39 = 0;
                                 break;
@@ -698,7 +687,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     case 2:
                     case 4:
                         Func_552d70();
-                        if (gField_d1dc2c || gControls.Func_53b320() || GetPad(0)->Func_54fb40() || GetPad(0)->Inline_c007b8() || GetPad(0)->Func_4dfb00() || GetPad(0)->Func_4dfb30(0x20) || GetPad(0)->Func_778d50() || GetPad(0)->Func_778d90())
+                        if (gField_d1dc2c || gControls.Func_53b320() || GetPad(0)->Func_54fb40() || GetPad(0)->Inline_c007b8() || ((CPad*)GetPad(0))->IsCutsceneSkipKeyPressed() || GetPad(0)->Func_4dfb30(0x20) || GetPad(0)->Func_778d50() || GetPad(0)->Func_778d90())
                             gField_d19020++;
                         break;
                     case 5:

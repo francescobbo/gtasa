@@ -303,12 +303,6 @@ int COctTreeBase::Func_5c0000(int a0) {
 // 0x5c0050 target: ?Flush@?$ObjectPool@UPoolSlot_5c0050@@@@QAEXXZ
 template void ObjectPool<PoolSlot_5c0050>::Flush();
 
-// Alias for 0x5bfd30 so the same-TU definition is not inlined here (the original calls it).
-class CCtorCall_5c0280 {
-public:
-    int Func_5bfd30(); // 0x5bfd30
-};
-
 // 0x5c0280
 void COctTreeBase::Func_5c0280() {
     short* psVar5 = field_a;
@@ -320,7 +314,7 @@ void COctTreeBase::Func_5c0280() {
                 int* puVar1 = (int*)(g_c4ed38 + sVar2 * 0x28);
                 if (puVar1 != 0) {
                     *puVar1 = 0x8b20ac; // COctTree vtable
-                    ((CCtorCall_5c0280*)puVar1)->Func_5bfd30();
+                    ((COctTreeBase*)puVar1)->Func_5bfd30();
                     int iVar3 = ((intptr_t)puVar1 - g_c4ed38) / 0x28;
                     ((unsigned char*)g_c4ed3c)[iVar3] |= 0x80;
                     if (iVar3 < g_c4ed44)
@@ -455,10 +449,6 @@ extern unsigned int gTypedDraft_c4ed34; // 0xc4ed34
 
 // Field offsets follow the original object layout.
 
-class CVtBulkCall_5bfd30 {
-public:
-    void Call(); // 0x5bfd30
-};
 class CVtBulkCall_5c0130 {
 public:
     void Call(int); // 0x5c0130
@@ -501,7 +491,7 @@ unsigned int* CVtBulkView_5bfb00::Func_5c0230(unsigned char param_2) {
     int iVar1;
 
     *param_1 = (uintptr_t)gDraftVtable_8b20ac;
-    ((CVtBulkCall_5bfd30*)((intptr_t)param_1))->Call();
+    ((COctTreeBase*)((intptr_t)param_1))->Func_5bfd30();
     if ((param_2 & 1) != 0) {
         iVar1 = ((intptr_t)param_1 - gVtDraft_c4ed38) / 0x28;
         *(unsigned char*)(gVtDraft_c4ed3c + iVar1) = *(unsigned char*)(gVtDraft_c4ed3c + iVar1) | 0x80;

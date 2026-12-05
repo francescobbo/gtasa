@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Entity.h"
 #include "Vector.h"
 #include "Matrix.h"
 #include <windows.h>
@@ -435,17 +436,6 @@ bool CActiveOccluder_73b::PointBehind(CVector p, float radius) {
     return true;
 }
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
-struct CEntityOcc_73d {
-    bool IsHidden_73dda0();
-    void GetBoundCentre(CVector* out); // 0x543d50
-    void AllocateMatrix();             // 0x560570
-    CMatrix* GetMatrix();              // 0x410120
-    void* vtbl;
-    char transform[0x10]; // +0x4
-    CMatrix* matrix;      // +0x14
-    char pad_18[0xa];
-    short modelIndex; // +0x22
-};
 static bool CornerHidden_73d(CActiveOccluder_73b* o, CVector* p) {
     CVector s;
     return ToScreen_73bbd0(p, &s) && o->ScreenPointInside(s.x, s.y, 0.0f) &&
@@ -455,7 +445,7 @@ static bool CornerHidden_73d(CActiveOccluder_73b* o, CVector* p) {
 // and (max.x, min.y, min.z) of its box are (enough for boxes up to 60 x 60 or 30 high), plus
 // (min.x, min.y, max.z) and (max.x, min.y, max.z)
 // 0x73dda0
-bool CEntityOcc_73d::IsHidden_73dda0() {
+bool CEntity::IsOccluded() {
     CVector c, s, p;
     float sx, sy;
     GetBoundCentre(&c);
@@ -463,10 +453,10 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         return false;
     if (!(sx < sy))
         sy = sx;
-    float r = *(float*)((*(char**)&gModelInfos[modelIndex]->m_pColModel) + 0x24) * sy * 0.9;
+    float r = *(float*)((*(char**)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24) * sy * 0.9;
     for (int i = 0; i < gNumActiveOccluders_cd42a0; i++) {
         CActiveOccluder_73b* o = &gActiveOccluders_cd8bd8[i];
-        float* box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
+        float* box = (*(float**)&gModelInfos[m_modelIndex]->m_pColModel);
         if (!(o->dist < s.z - box[9]))
             continue;
         if (o->ScreenPointInside(s.x, s.y, r) && o->PointBehind(c, box[9]))
@@ -475,46 +465,46 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
             continue;
         bool vis = false;
         CVector q;
-        if (!matrix) {
+        if (!m_matrix) {
             AllocateMatrix();
-            ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
+            m_placement.UpdateMatrix(m_matrix);
         }
-        MultiplyMatrixWithVector(&p, matrix, (CVector*)box);
+        MultiplyMatrixWithVector(&p, m_matrix, (CVector*)box);
         if (!CornerHidden_73d(o, &p))
             vis = true;
-        box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
-        if (!matrix) {
+        box = (*(float**)&gModelInfos[m_modelIndex]->m_pColModel);
+        if (!m_matrix) {
             AllocateMatrix();
-            ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
+            m_placement.UpdateMatrix(m_matrix);
         }
-        p = *MultiplyMatrixWithVector(&q, matrix, (CVector*)(box + 3));
+        p = *MultiplyMatrixWithVector(&q, m_matrix, (CVector*)(box + 3));
         if (vis || !CornerHidden_73d(o, &p))
             vis = true;
-        box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
+        box = (*(float**)&gModelInfos[m_modelIndex]->m_pColModel);
         CVector k1;
         k1.x = box[0];
         k1.y = box[4];
         k1.z = box[5];
-        if (!matrix) {
+        if (!m_matrix) {
             AllocateMatrix();
-            ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
+            m_placement.UpdateMatrix(m_matrix);
         }
-        p = *MultiplyMatrixWithVector(&q, matrix, &k1);
+        p = *MultiplyMatrixWithVector(&q, m_matrix, &k1);
         if (vis || !CornerHidden_73d(o, &p))
             vis = true;
-        box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
+        box = (*(float**)&gModelInfos[m_modelIndex]->m_pColModel);
         CVector k2;
         k2.x = box[3];
         k2.y = box[1];
         k2.z = box[2];
-        if (!matrix) {
+        if (!m_matrix) {
             AllocateMatrix();
-            ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
+            m_placement.UpdateMatrix(m_matrix);
         }
-        p = *MultiplyMatrixWithVector(&q, matrix, &k2);
+        p = *MultiplyMatrixWithVector(&q, m_matrix, &k2);
         if (vis || !CornerHidden_73d(o, &p))
             continue;
-        box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
+        box = (*(float**)&gModelInfos[m_modelIndex]->m_pColModel);
         if ((box[3] - box[0] <= 60.0 && box[4] - box[1] <= 60.0) || box[5] - box[2] <= 30.0)
             return true;
         CVector k3;
@@ -524,7 +514,7 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         p = *MultiplyMatrixWithVector(&q, GetMatrix(), &k3);
         if (!CornerHidden_73d(o, &p))
             vis = true;
-        box = (*(float**)&gModelInfos[modelIndex]->m_pColModel);
+        box = (*(float**)&gModelInfos[m_modelIndex]->m_pColModel);
         CVector k4;
         k4.x = box[3];
         k4.y = box[1];

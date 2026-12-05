@@ -16,6 +16,8 @@
 #include "Vehicle.h"
 #include "EventGroup.h"
 #include "Camera.h"
+#include "Entity.h"
+#include "Timer.h"
 #include "Vector.h"
 #include <math.h>
 #include <windows.h>
@@ -437,15 +439,12 @@ int AddColSlot_41bed0(const char* name) {
     return (int)(d - gColPool_9e055c->objects);
 }
 
-struct CQuadTreeNode_41c {
-    CQuadTreeNode_41c(const CRect& r, int depth); // 0x568320
-};
 // quad tree node pool allocation (operator new in the original)
-void* QuadTreeNodeAlloc_568860(size_t size);   // 0x568860
-extern char g_9e0554;                          // 0x9e0554
-extern CQuadTreeNode_41c* gColQuadTree_9e0558; // 0x9e0558
-bool ColAccelIsCached();                       // 0x5cd100
-void ColAccelLoad_5cd300();                    // 0x5cd300
+void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
+extern char g_9e0554;                        // 0x9e0554
+extern CQuadTreeNode* gColQuadTree_9e0558;   // 0x9e0558
+bool ColAccelIsCached();                     // 0x5cd100
+void ColAccelLoad_5cd300();                  // 0x5cd300
 // collision: from the cache when there is one, else every col file
 // 0x41c160
 void Func_41c160() {
@@ -467,9 +466,9 @@ void Func_41c180() {
     if (!gColPool_9e055c)
         gColPool_9e055c = new CColPool_41bd30(0xff, "CollisionFiles");
     AddColSlot_41bed0("generic");
-    CQuadTreeNode_41c* n = (CQuadTreeNode_41c*)QuadTreeNodeAlloc_568860(0x28);
+    CQuadTreeNode* n = (CQuadTreeNode*)QuadTreeNodeAlloc_568860(0x28);
     if (n)
-        n->CQuadTreeNode_41c::CQuadTreeNode_41c(r, 3);
+        n->CQuadTreeNode::CQuadTreeNode(r, 3);
     gColQuadTree_9e0558 = n;
 }
 
@@ -697,14 +696,6 @@ float GetATanOfXY(float x, float y);  // 0x54cbd0
 struct CTaskQ_41e {
     char Func_41cdd0(int id); // 0x41cdd0
 };
-struct CTaskSeq_41e {
-    CTaskSeq_41e* Ctor();  // 0x654f40 (CTaskComplexSequence)
-    bool AddTask(void* t); // 0x6550a0
-};
-struct CTaskMem_41e {
-    void* Ctor_664120(char* vehicle);                                  // 0x664120 (0x50 bytes)
-    void* Ctor_641740(char* ped, int a, float r, int b, int c, int d); // 0x641740 (0x44 bytes)
-};
 #define B_41E(o) (*(unsigned char*)(v + (o)))
 #define C_41E(o) (*(char*)(v + (o)))
 #define I_41E(o) (*(int*)(v + (o)))
@@ -832,13 +823,10 @@ void Func_41d4b0_41b(char* v) {
     ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
     ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
 }
-struct CPlaceable_41d {
-    CVector* GetForward(CVector* out); // 0x41dbf0
-};
 // the matrix's forward (up row) or (-sin, cos, 0) of the placement heading
 // 0x41dbf0
-CVector* CPlaceable_41d::GetForward(CVector* out) {
-    CPlaceable* p = (CPlaceable*)this;
+CVector* CPlaceable::GetForward(CVector* out) {
+    CPlaceable* p = this;
     if (p->m_matrix) {
         float* m = (float*)p->m_matrix;
         out->x = m[4];
@@ -952,7 +940,7 @@ char Func_41dc50_41e(char* e, char* v) {
     if (dot > 0.0f)
         return 0;
     CVector fv;
-    ((CPlaceable_41d*)v)->GetForward(&fv);
+    ((CPlaceable*)v)->GetForward(&fv);
     float dot2 = fv.x * d.x + fv.y * d.y + fv.z * d.z;
     return dot2 >= 0.0f; // thresholds at 0x8a1f68 / 0x8a1f60 assumed 0.0
 }
@@ -1485,12 +1473,9 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         if (veh->m_modelIndex == 0x20b && drv) {
                             char* task = *(char**)(*(char**)(drv + 0x47c) + 0x10);
                             if (!task || ((int(__thiscall*)(char*))(*(void***)task)[4])(task) != 0xf4 || (!((CTaskQ_41e*)task)->Func_41cdd0(0x2bd) && !((CTaskQ_41e*)task)->Func_41cdd0(0x3fe))) {
-                                void* m = CTask::operator new(0x40);
-                                CTaskSeq_41e* seq = m ? ((CTaskSeq_41e*)m)->Ctor() : 0;
-                                m = CTask::operator new(0x50);
-                                seq->AddTask(m ? ((CTaskMem_41e*)m)->Ctor_664120(v) : 0);
-                                m = CTask::operator new(0x44);
-                                seq->AddTask(m ? ((CTaskMem_41e*)m)->Ctor_641740(FindPlayerPed_41e(-1), 0, 50.0f, 0x32, 8, 0) : 0);
+                                CTaskComplexSequence* seq = new CTaskComplexSequence();
+                                seq->AddTask(new CTaskComplexEnterCarAsDriver((CReferenced*)v));
+                                seq->AddTask(new CTaskSimpleGangDriveBy((CReferenced*)FindPlayerPed_41e(-1), 0, 50.0f, 0x32, 8, 0));
                                 CEventScriptCommand ev(3, (CTask*)seq, false);
                                 ((CEventGroup*)(*(char**)((*(char**)&veh->m_driver) + 0x47c) + 0x68))->Add(&ev, false);
                                 ((CPed*)(*(char**)&veh->m_driver))->SetCurrentWeapon(0x16);
@@ -1937,21 +1922,16 @@ bool CCamera_421::IsSphereVisibleEither(const CVector* c, float r) {
 }
 
 // a timer (start +0, duration +4, running +8, restart pending +9): started now when pending; true once over
-struct CTimer_422 {
-    bool IsOutOfTime(); // 0x422000
-    unsigned start, duration;
-    char running, restart;
-};
 extern unsigned gTimeInMs_422; // 0xc0fd74
 // 0x422000
-bool CTimer_422::IsOutOfTime() {
-    if (!running)
+bool CTimer::IsOutOfTime() {
+    if (!set)
         return false;
-    if (restart) {
+    if (reset) {
         start = gTimeInMs_422;
-        restart = 0;
+        reset = 0;
     }
-    return start + duration <= gTimeInMs_422;
+    return start + length <= gTimeInMs_422;
 }
 
 // Eight global collision models (used by CModelInfo::Initialise 0x4d0a90 for the generic models).
@@ -2447,11 +2427,6 @@ void Func_41da40(int param_1) {
     return;
 }
 
-class CLayoutBulkCall_4b2b30 {
-public:
-    int* Call(int*, bool); // 0x4b2b30
-};
-
 // Field offsets follow the original object layout.
 class CLayoutBulkView_41b0e0 {
 public:
@@ -2461,7 +2436,7 @@ public:
 // 0x41cda0
 void CLayoutBulkView_41b0e0::Func_41cda0(void* param_2, bool param_3) {
     int param_1 = (intptr_t)this;
-    ((CLayoutBulkCall_4b2b30*)((void*)(param_1 + 0x68)))->Call((int*)(param_2), (bool)(param_3));
+    ((CEventGroup*)((void*)(param_1 + 0x68)))->Add((CEvent*)(param_2), (bool)(param_3));
     return;
 }
 
@@ -2587,9 +2562,6 @@ char CTaskQ_41e::Func_41cdd0(int id) {
     return 0;
 }
 
-struct CVehicleRef_41d {
-    void RegisterReference(char** ref); // 0x568e60
-};
 void Func_4314d0(void* veh); // 0x4314d0
 
 // 0x41d740
@@ -2597,7 +2569,7 @@ void Func_4314d0(void* veh); // 0x4314d0
 // +0x3d0 is clamped to at least 6
 void Func_41d740(char* v, char* ref) {
     *(char**)(v + 0x41c) = ref;
-    ((CVehicleRef_41d*)ref)->RegisterReference((char**)(v + 0x41c));
+    ((CEntity*)ref)->RegisterReference((void**)(v + 0x41c));
     Func_4314d0(v);
     *(unsigned char*)(v + 0x3ba) = 0xf;
     if (!(*(unsigned char*)(v + 0x42d) & 2))
@@ -2613,7 +2585,7 @@ void Func_41d740(char* v, char* ref) {
 // same as Func_41d740 but sets +0x3ba to 0x11
 void Func_41d7a0(char* v, char* ref) {
     *(char**)(v + 0x41c) = ref;
-    ((CVehicleRef_41d*)ref)->RegisterReference((char**)(v + 0x41c));
+    ((CEntity*)ref)->RegisterReference((void**)(v + 0x41c));
     Func_4314d0(v);
     *(unsigned char*)(v + 0x3ba) = 0x11;
     if (!(*(unsigned char*)(v + 0x42d) & 2))
@@ -2629,7 +2601,7 @@ void Func_41d7a0(char* v, char* ref) {
 // same as Func_41d7a0 with +0x3ba = 0x34, plus a float stored truncated to a byte at +0x3de
 void Func_41d800(char* v, char* ref, float f) {
     *(char**)(v + 0x41c) = ref;
-    ((CVehicleRef_41d*)ref)->RegisterReference((char**)(v + 0x41c));
+    ((CEntity*)ref)->RegisterReference((void**)(v + 0x41c));
     Func_4314d0(v);
     *(unsigned char*)(v + 0x3ba) = 0x34;
     if (!(*(unsigned char*)(v + 0x42d) & 2))

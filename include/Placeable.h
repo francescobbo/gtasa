@@ -58,6 +58,7 @@ public:
     CVector* GetPosition();                                                               // 0x404b30
     CMatrixLink* GetMatrix();                                                             // 0x410120 allocated (from the placement) on first use the matrix's position, else the placement's
     CMatrixLink* Func_41cc30();                                                           // 0x41cc30 the raw m_matrix field, no allocation (out-of-line copy used by 0x6d2c90)
+    CVector* GetUp(CVector* out);                                                         // 0x51adb0 reads the matrix at +0x14 (from unit_640540.cpp; defined in unit_516ff4.cpp)
     float GetHeading();                                                                   // 0x444b40 from the matrix (atan2(-up.x, up.y)) or the placement
     float Func_421ca0();                                                                  // 0x421ca0 pitch of the matrix (0 without one)
     CVector GetRight();                                                                   // 0x41db90 matrix right, or (cos, sin, 0) of the heading

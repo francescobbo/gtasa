@@ -8,6 +8,7 @@
 #include "DriveTarget.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "DamageMgr.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedGroup.h"
 #include "AEAudioEntity.h"
@@ -41,13 +42,9 @@ void* CTaskComplexDragPedFromCar::ControlSubTask(void* p) {
 
 extern "C" int __cdecl printf(const char*, ...);
 // subtask constructors called on raw task memory (placeholder views; their classes are in tasks/TaskSimpleClasses.h)
+// the header declares CTaskComplexLeaveCar::Func_65f2d0(int) but the asm passes the ped: kept for that one method
 struct CLeaveCarV_665 {
     void Func_65f2d0(CPed* ped); // 0x65f2d0
-    void Func_65f300(CPed* ped); // 0x65f300
-};
-struct CDoorsV_665 {                   // vehicle +0x5a0
-    int Func_6f5550(int door);         // 0x6f5550
-    void Func_6f54e0(int door, int s); // 0x6f54e0
 };
 void Func_66bd80(void* veh, int door, char* a, char* b); // 0x66bd80
 bool Func_676ba0(void* veh, int door, int a);            // 0x676ba0
@@ -293,7 +290,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
                 if ((*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) & 0x8000) && veh->m_nVehicleType == 0 && *(int*)((char*)veh + 0x648 + door * 4) == 0) {
                     Func_65f210(ped);
                     ped->SetPedState(0);
-                    ((CLeaveCarV_665*)this)->Func_65f300(ped);
+                    ((CTaskComplexLeaveCar*)this)->Func_65f300(ped);
                     void* m = CTask::operator new(0x10);
                     return m ? ((CTaskInit*)m)->Func_66c800((void*)field_c, field_10) : 0;
                 }
@@ -305,13 +302,13 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
                 void* m = CTask::operator new(0x1c);
                 return m ? ((CTaskInit*)m)->Func_66d570((void*)field_c, field_10, 1) : 0;
             }
-            ((CLeaveCarV_665*)this)->Func_65f300(ped);
+            ((CTaskComplexLeaveCar*)this)->Func_65f300(ped);
             void* m = CTask::operator new(0x20);
             return m ? ((CTaskInit*)m)->Func_66c290((void*)field_c, field_10, field_1c) : 0;
         force:
             Func_65f210(ped);
             ped->SetPedState(0);
-            ((CLeaveCarV_665*)this)->Func_65f300(ped);
+            ((CTaskComplexLeaveCar*)this)->Func_65f300(ped);
             void* m2 = CTask::operator new(0x10);
             return m2 ? ((CTaskInit*)m2)->Func_66c800((void*)field_c, field_10) : 0;
         }
@@ -322,9 +319,9 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
                 return m ? ((CTaskInit*)m)->Func_66b500((void*)field_c, field_10, field_1c) : 0;
             }
             if (*(int*)((char*)field_c + 0x590) == 0 && Func_675530((CVehicle*)field_c, field_10)) {
-                CDoorsV_665* d = (CDoorsV_665*)((char*)field_c + 0x5a0);
-                if (d->Func_6f5550(field_10) == 0 || ((CDoorsV_665*)((char*)field_c + 0x5a0))->Func_6f5550(field_10) == 2)
-                    ((CDoorsV_665*)((char*)field_c + 0x5a0))->Func_6f54e0(field_10, ((CDoorsV_665*)((char*)field_c + 0x5a0))->Func_6f5550(field_10) + 1);
+                CDamageManager* d = (CDamageManager*)((char*)field_c + 0x5a0);
+                if (d->Func_6f5550(field_10) == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_10) == 2)
+                    ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f54e0(field_10, ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_10) + 1);
             }
             return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
         }

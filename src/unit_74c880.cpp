@@ -1274,29 +1274,14 @@ void SetDir(const char* dir);                        // 0x5486c0
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 void RequestModel(int id, int flags);                // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority);      // 0x40fc00
-struct CModelInfo_751 {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual char* CreateInstance(); // +0x2c
-    void AddRef();                  // 0x4ceb90
-};
-char* RpClumpCreate();                            // 0x77ea80
-void RwFrameSetIdentity(void* frame);             // 0x8258c0
-void RpClumpAddAtomic(void* clump, void* atomic); // 0x77ec80
+char* RpClumpCreate();                               // 0x77ea80
+void RwFrameSetIdentity(void* frame);                // 0x8258c0
+void RpClumpAddAtomic(void* clump, void* atomic);    // 0x77ec80
 // a marker clump: the model's atomic (cloned instance) in a new clump sharing its frame
 // 0x74ec00
 void* MakeMarkerClump_751(const char* model) {
     int id;
-    CModelInfo_751* mi = (CModelInfo_751*)GetModelInfoByName(model, &id);
+    CBaseModelInfo* mi = (CBaseModelInfo*)GetModelInfoByName(model, &id);
     RequestModel(id, 2);
     LoadAllRequestedModels(false);
     char* atomic = mi->CreateInstance();
@@ -1832,7 +1817,6 @@ C3dMarker_751* PlaceMarker_751860(int id, unsigned short type, CVector* pos, flo
 }
 
 struct CMatScale_74e {
-    void Func_45db80(float s);                   // 0x45db80
     void Func_5ba060(float x, float y, float z); // 0x5ba060
 }; // (scaling)
 void Func_762a80(float brightness);           // 0x762a80 (marker light colours)
@@ -1880,7 +1864,7 @@ void C3dMarker_751::Render() {
         prod.Func_5b1130();
         rot.Func_5b1130();
     }
-    ((CMatScale_74e*)&m)->Func_45db80(this->size);
+    m.ScaleRotation_45db80(this->size);
     if ((*(short*)&this->type) == 2)
         ((CMatScale_74e*)&m)->Func_5ba060(1.0f, 1.0f, 20.0f);
     m.UpdateRW();
@@ -2265,16 +2249,12 @@ void Func_7531a0() {
     (*(void (**)(int, int))&gRwEngine_753->dOpenDevice.fpRenderStateSet)(0x14, 2);
 }
 
-extern int gMirrorsOn;        // 0xce9500
-extern void* gMirrorRaster;   // 0xce94f8
-extern void* gMirrorZRaster;  // 0xce94fc
-extern char gRenderingMirror; // 0xce9504
-extern RwCamera* gRwCamera;   // 0xca3da8
-struct CCamMirror_753 {
-    void Func_527bf0(); // 0x527bf0
-    void Func_527c30(); // 0x527c30
-};
-extern CCamMirror_753 gCameraM_753;                      // 0xbfc448
+extern int gMirrorsOn;                                   // 0xce9500
+extern void* gMirrorRaster;                              // 0xce94f8
+extern void* gMirrorZRaster;                             // 0xce94fc
+extern char gRenderingMirror;                            // 0xce9504
+extern RwCamera* gRwCamera;                              // 0xca3da8
+extern CCamera gCameraM_753;                             // 0xbfc448
 bool Func_7587a0();                                      // 0x7587a0
 void* RwCameraClear(void* cam, unsigned* col, int mode); // 0x822b50
 void* RsCameraBeginUpdate(void* cam);                    // 0x6372a0
@@ -2404,13 +2384,6 @@ extern CVector gMirrorNormal_ced1a0;                     // 0xced1a0
 void RasterDestroy_753(void* r);                         // 0x82f870
 void CreateMirrorRasters_74f480();                       // 0x74f480
 void Func_752dd0(CMatrix* m);                            // 0x752dd0 the mirror matrix
-struct CMatrixL_753 : CMatrix {
-    CMatrixL_753() {
-        m_attached = 0;
-        m_ownsAttached = 0;
-    }
-    ~CMatrixL_753(); // 0x5b1130
-};
 static void FreeMirrorRasters_753() {
     gMirrorsOn = 0;
     if (gMirrorRaster) {
@@ -2478,7 +2451,9 @@ set:
                                    gMirrorDist_ce9404, 0);
         return;
     }
-    CMatrixL_753 m;
+    CMatrix m;
+    m.m_attached = 0;
+    m.m_ownsAttached = 0;
     Func_752dd0(&m);
     gCameraMir_753.Func_517c50(visible, gMirrorNormal_ced1a0.x, gMirrorNormal_ced1a0.y, gMirrorNormal_ced1a0.z,
                                gMirrorDist_ce9404, &m);

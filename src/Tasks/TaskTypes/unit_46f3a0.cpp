@@ -25,6 +25,9 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Unk_unit_46f3a0.h"
+#include "Quaternion.h"
+#include "PedIntelligence.h"
+#include <new>
 extern int g_abc2b0;   // 0xabc2b0
 extern int g_abc2b4;   // 0xabc2b4
 extern int g_abc2b8;   // 0xabc2b8
@@ -449,12 +452,9 @@ bool VectorsDiffer(const CVector* a, const CVector* b) {
 }
 
 // the go-to target (+0x10), radius +0x1c / +0x20; flag 4 of +0x24 marks it new (unless unchanged and not forced)
-struct CGoToTarget_46f {
-    void SetTarget(CVector* p, float r, float r2, char force); // 0x46fdd0
-    char b[0x28];
-};
 // 0x46fdd0
-void CGoToTarget_46f::SetTarget(CVector* p, float r, float r2, char force) {
+void CTaskComplexGoToPointAndStandStill::SetTarget(CVector* p, float r, float r2, char force) {
+    char* b = (char*)this;
     // the self-compare of +0x1c is in the original (a NaN-aware test); kept for the match
     if (!force && *(float*)(b + 0x10) == p->x && *(float*)(b + 0x14) == p->y && *(float*)(b + 0x18) == p->z && *(float*)(b + 0x1c) == *(float*)(b + 0x1c) && *(float*)(b + 0x20) == r2)
         return;
@@ -627,16 +627,7 @@ static char* AtHandle_4703(CPoolT_4703* p, int h, int size) {
     return p->flags[h >> 8] == (char)h ? p->objects + (h >> 8) * size : 0;
 }
 void* TaskNew_4703(unsigned size); // 0x639c00
-struct CTaskHold_4703 {
-    void Ctor(void* e, CVector* offset, char bone, char flags, int animId, int animGroup, bool b); // 0x6bf5a0 CTaskSimpleHoldEntity
-};
-struct CTaskPickUp_4703 {
-    void Ctor(void* e, CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags); // 0x6bf670
-};
-struct CTaskAffect_4703 {
-    void Ctor(char a0, int a1, int a2); // 0x6bf460 CTaskSimpleAffectSecondaryBehaviour
-};
-int GetScriptedTaskSlot(); // 0x624ec0
+int GetScriptedTaskSlot();         // 0x624ec0
 struct CScriptedTasks_4703 {
     void Func_624d60(char* ped, int command, void* task); // 0x624d60
 };
@@ -671,9 +662,9 @@ void CRunningScript::Func_470360(int command) {
     void* t = TaskNew_4703(0x3c);
     if (t) {
         if (hold)
-            ((CTaskHold_4703*)t)->Ctor(obj, &off, bone, flags, 0xbf, 0, 0);
+            ::new (t) CTaskSimpleHoldEntity((CEntity*)obj, &off, bone, flags, 0xbf, 0, 0);
         else
-            ((CTaskPickUp_4703*)t)->Ctor(obj, &off, bone, flags, anim, block, animFlags);
+            ::new (t) CTaskSimpleHoldEntity((CEntity*)obj, &off, bone, flags, anim, block, animFlags);
     }
     if (pedHandle != -1) {
         char* ped = AtHandle_4703(gPedPoolT_4703, pedHandle, 0x7c4);
@@ -685,7 +676,7 @@ void CRunningScript::Func_470360(int command) {
         return;
     void* s = TaskNew_4703(0x14);
     if (s)
-        ((CTaskAffect_4703*)s)->Ctor(1, 4, (intptr_t)t);
+        ::new (s) CTaskSimpleAffectSecondaryBehaviour(1, 4, (intptr_t)t);
     ((CSequence*)gSequences[gOpenSequence])->AddTask(s);
 }
 
@@ -845,16 +836,8 @@ extern char gOnscreenTimers[8][0x30];        // 0xca7340
 int FindIplSlot(const char* name);           // 0x404ba0
 void RequestIplAndIgnore(int slot);          // 0x405950
 extern CPedPool* gPedPool_470_h;             // 0xc018a8
-struct CAcquaintance_470 {
-    void SetAsAcquaintance(int how, unsigned bits); // 0x625800
-    void Func_625330(int how, unsigned bits);       // 0x625330 clears the bits
-    int Func_625350(int how);                       // 0x625350 resets
-};
 int GetPedTypeBit(int a0); // 0x6251d0
 extern int gCurrArea;      // 0xbffbe4
-struct CPedIntelligence_470 {
-    void Func_61da30(bool setDefault); // 0x61da30
-};
 void Func_4a1190();                         // 0x4a1190
 extern char gString_b12020_470[];           // 0xb12020
 void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in place)
@@ -882,9 +865,6 @@ extern char gPlayerInfos_lb9[][0x190];                    // 0xc100d0
 char* Func_4a0d20_lb9(int i);                             // 0x4a0d20
 void Func_4a1fe0_lb9(int a, int b);                       // 0x4a1fe0
 void Func_4a11d0_lb9();                                   // 0x4a11d0
-struct CObjectF_lb9 {
-    float Func_5b6260(); // 0x5b6260
-};
 extern int gChainControl;         // 0xc09ad8
 extern char g_94bd45;             // 0x94bd45
 extern int g_945740;              // 0x945740
@@ -920,20 +900,12 @@ void Func_706070(char* p);                                                      
 void Func_7060b0(int param_1);                                                                   // 0x7060b0
 void Func_707480(int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4); // 0x707480
 void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
-struct CIntel_p2 {
-    void SetDecisionMaker(int dm); // 0x61ce70
-};
 typedef void(__thiscall* VoidThis_p2)(char*);
-struct CQuat_p2 { // CQuaternion (4 floats)
-    float q[4];
-    void Set(float* rwMatrix); // 0x5b2b10
-    void Get(float* rwMatrix); // 0x5b27a0
-};
 // 0x7c4 / 0x7c6: the entity (object / vehicle) turned to the quaternion in params 1..4, position kept
 static void SetEntityQuat_p2(char* e, int* p) {
-    CQuat_p2 q;
+    CQuaternion q;
     for (int i = 0; i < 4; i++)
-        q.q[i] = *(float*)&p[i + 1];
+        (&q.x)[i] = *(float*)&p[i + 1];
     float rw[18];
     q.Get(rw);
     CPlaceable* pl = (CPlaceable*)e;
@@ -947,11 +919,11 @@ static void SetEntityQuat_p2(char* e, int* p) {
 }
 // 0x7c3: the quaternion of the entity's frame matrix into params 0..3
 static void GetEntityQuat_p2(char* e, int* p) {
-    CQuat_p2 q;
+    CQuaternion q;
     char* rwobj = *(char**)(e + 0x18);
-    q.Set(rwobj ? (float*)(*(char**)(rwobj + 4) + 0x10) : 0);
+    q.Func_5b2b10(rwobj ? (float*)(*(char**)(rwobj + 4) + 0x10) : 0);
     for (int i = 0; i < 4; i++)
-        p[i] = ((int*)q.q)[i];
+        p[i] = ((int*)&q.x)[i];
 }
 // 0x4708b0
 char CRunningScript::ProcessCommands1900To1999(int command) {
@@ -1132,7 +1104,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                 dm = GetScriptThingIndex(gScriptParams[1], 7);
             if (ped != -1) {
                 char* p = gPedPool_470_h->AtHandle(ped);
-                (*(CIntel_p2**)(p + 0x47c))->SetDecisionMaker(dm);
+                (*(CPedIntelligence**)(p + 0x47c))->Func_61ce70(dm);
             } else {
                 CTask* t = new CTaskSimpleSetCharDecisionMaker(dm);
                 Func_46ad60(-1, t, command);
@@ -1242,12 +1214,12 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(3);
             int how = gScriptParams[1], type = gScriptParams[2];
             char* ped = gPedPool_470_h->AtHandle(gScriptParams[0]);
-            ((CAcquaintance_470*)(ped + 0x4e0))->Func_625330(how, GetPedTypeBit(type));
+            ((CPedAcquaintance*)(ped + 0x4e0))->Func_625330(how, GetPedTypeBit(type));
             return 0;
         }
         case 0x77c: // ped (handle) acquaintance (how) reset
             CollectParameters(2);
-            ((CAcquaintance_470*)(gPedPool_470_h->AtHandle(gScriptParams[0]) + 0x4e0))->Func_625350(gScriptParams[1]);
+            ((CPedAcquaintance*)(gPedPool_470_h->AtHandle(gScriptParams[0]) + 0x4e0))->Func_625350(gScriptParams[1]);
             return 0;
         case 0x77d: { // vehicle (handle) pitch in degrees (0..360)
             CollectParameters(1);
@@ -1443,7 +1415,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x796: // object (handle) 0x5b6260 -> float
             CollectParameters(1);
-            *(float*)&gScriptParams[0] = ((CObjectF_lb9*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->Func_5b6260();
+            *(float*)&gScriptParams[0] = ((CObject*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->Func_5b6260();
             StoreParameters(1);
             return 0;
         case 0x79d:
@@ -1574,7 +1546,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(3);
             int how = gScriptParams[1], type = gScriptParams[2];
             char* ped = gPedPool_470_h->AtHandle(gScriptParams[0]);
-            ((CAcquaintance_470*)(ped + 0x4e0))->SetAsAcquaintance(how, GetPedTypeBit(type));
+            ((CPedAcquaintance*)(ped + 0x4e0))->SetAsAcquaintance(how, GetPedTypeBit(type));
             return 0;
         }
         case 0x77e: // -> current area
@@ -1583,7 +1555,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x792: // ped (handle) intelligence reset (0x61da30 with true)
             CollectParameters(1);
-            (*(CPedIntelligence_470**)(gPedPool_470_h->AtHandle(gScriptParams[0]) + 0x47c))->Func_61da30(true);
+            (*(CPedIntelligence**)(gPedPool_470_h->AtHandle(gScriptParams[0]) + 0x47c))->Func_61da30(true);
             return 0;
         case 0x793: // 0x4a1190
             Func_4a1190();
@@ -1659,10 +1631,6 @@ void CBulkView_46f3a0::Func_470250(char* param_2) {
     } while (cVar1 != '\0');
 }
 
-class CMoreBulkCall_46fa90 {
-public:
-    short Call(char*, char); // 0x46fa90
-};
 extern unsigned char gMoreDraft_abf4d4; // 0xabf4d4
 
 // Field offsets follow the original object layout.
@@ -1677,7 +1645,7 @@ void CMoreBulkView_46f3a0::Func_46fb40(unsigned int param_2) {
     unsigned short uVar1;
     int iVar2;
 
-    uVar1 = ((CMoreBulkCall_46fa90*)(param_1))->Call((char*)((char*)param_2), (char)('\x05'));
+    uVar1 = ((CScriptsForBrains_472*)(param_1))->FindBrainByName((char*)param_2, (char)('\x05'));
     short sIdx = (short)uVar1;
     if (sIdx >= 0) {
         iVar2 = *(short*)(param_1 + sIdx * 0x14) * 0x20;

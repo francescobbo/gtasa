@@ -13,6 +13,8 @@
 #include "PedIntelligence.h"
 #include "Wanted.h"
 #include "Weapon.h"
+#include "PedGroup.h"
+#include "Cam.h"
 #include <math.h>
 #include "BaseModelInfo.h"
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
@@ -52,12 +54,8 @@ struct CSprintParams_626 {
 }; // 0x20 bytes per move type
 extern CSprintParams_626 g_945b20_626[]; // 0x945b20
 CPad* GetPad_626(int player);            // 0x550530
-struct CCam_626 {
-    bool Func_516ee0(); // 0x516ee0
-    char data[0x238];
-};
-extern CCam_626 gCams_bfc5bc[];  // 0xbfc5bc the camera's cams (0x238 each)
-extern unsigned char gActiveCam; // 0xbfc4a1
+extern CCam gCams_bfc5bc[];              // 0xbfc5bc the camera's cams (0x238 each)
+extern unsigned char gActiveCam;         // 0xbfc4a1
 struct CAnimAssoc_626 {
     virtual void V0();
     virtual void V1();
@@ -411,28 +409,18 @@ void CPlayerPed::Func_626cd0() {
     }
 }
 
-extern char gPedGroups[8][0x2d4];     // 0xc96780
 extern unsigned char g_c98f8c_627[8]; // 0xc98f8c (one byte per group member slot)
-// group record views (PedGroup.h CPedGroupMembership at +0x8, CPedGroupIntelligence at +0x30)
-struct CMembership_626 {
-    int CountFollowers();                          // 0x6121a0
-    void RemoveFollowers_616c90(bool keepMission); // 0x616c90
-    CPed* GetMember(int i);                        // 0x6120c0
-};
-struct CIntel_626 {
-    int AddEvent(CEvent* e); // 0x612ef0
-};
 
 // 0x626d00
 void CPlayerPed::Func_626d00() {
-    int n = ((CMembership_626*)(gPedGroups[m_playerData->m_nPlayerGroup] + 8))->CountFollowers();
+    int n = gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers();
     if (n > 0) {
         if (n <= 1)
             Say(0x96, 0, 1.0f, 0, 0, 0);
         else
             Say(0x95, 0, 1.0f, 0, 0, 0);
     }
-    ((CMembership_626*)(gPedGroups[m_playerData->m_nPlayerGroup] + 8))->RemoveFollowers_616c90(true);
+    gPedGroups[m_playerData->m_nPlayerGroup].membership.RemoveFollowers_616c90(true);
 }
 
 // 0x626d70
@@ -440,11 +428,11 @@ void CPlayerPed::Func_626d70(CEventDamage* e) {
     CReferenced* by = e->field_14;
     if (!by)
         return;
-    if (((CMembership_626*)(gPedGroups[m_playerData->m_nPlayerGroup] + 8))->CountFollowers() < 1)
+    if (gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers() < 1)
         return;
-    if (!gPedGroups[m_playerData->m_nPlayerGroup][4])
+    if (!gPedGroups[m_playerData->m_nPlayerGroup].field_4)
         return;
-    CIntel_626* intel = (CIntel_626*)(gPedGroups[m_playerData->m_nPlayerGroup] + 0x30);
+    CPedGroupIntelligence* intel = &gPedGroups[m_playerData->m_nPlayerGroup].intel;
     CEventGroupEvent ev((CReferenced*)this, (COwned*)((CEvent*)e)->Clone());
     intel->AddEvent(&ev);
 }
@@ -452,7 +440,7 @@ void CPlayerPed::Func_626d70(CEventDamage* e) {
 // 0x6270d0
 void CPlayerPed::Func_6270d0() {
     for (int i = 0; i < 7; i++) { // the leader (7) is not visited
-        CMembership_626* g = (CMembership_626*)(gPedGroups[m_playerData->m_nPlayerGroup] + 8);
+        CPedGroupMembership* g = &gPedGroups[m_playerData->m_nPlayerGroup].membership;
         CPed* m = g->GetMember(i);
         if (m && m->m_createdBy != 2) {
             m->m_flags &= ~0x81u;
@@ -467,7 +455,7 @@ void CPlayerPed::Func_6270d0() {
 // 0x627140
 void CPed::Func_627140() {
     for (int i = 0; i < 8; i++) {
-        CPed* m = ((CPedGroupMembers*)(gPedGroups[m_playerData->m_nPlayerGroup] + 8))->GetMember(i);
+        CPed* m = ((CPedGroupMembers*)&gPedGroups[m_playerData->m_nPlayerGroup].membership)->GetMember(i);
         if (m && m->m_createdBy != 2) {
             m->m_flags |= 0x80;
             if (!(m->field_46c & 0x100))
@@ -478,20 +466,18 @@ void CPed::Func_627140() {
 }
 
 // Draft (Ghidra + asm). The original's SEH frame and local event lifetimes are simplified here.
-// Callees are thiscall on objects of unknown class: placeholder class, casts on the object address.
+// Callees left on a copy: the event constructors / destructors on the stack buffers (0x4b9dc0, 0x4b5800,
+// 0x4b9e60, 0x4b58a0), the event's query 0x4b3c90 and 0x4bd620 on the group record itself (receiver at +0x0,
+// not the membership at +0x8). Their owners in the headers are not views of these objects.
 class SUnkCalls_626e40 { // placeholder: thiscall callees, class unknown
 public:
-    int Func_6121a0();                                                 // 0x6121a0
-    void Func_617720(int t);                                           // 0x617720 (SetDefaultTaskAllocatorType)
-    void Func_4b9dc0(int cmd, void* target);                           // 0x4b9dc0
-    void Func_4bd620(void* group);                                     // 0x4bd620
-    bool Func_4b3c90();                                                // 0x4b3c90
-    void Func_4b9e60();                                                // 0x4b9e60
-    void Func_4b5800(void* ped, void* ev);                             // 0x4b5800
-    void Func_612ef0(void* ev);                                        // 0x612ef0
-    void Func_4b58a0();                                                // 0x4b58a0
-    float Func_616a20();                                               // 0x616a20
-    int Func_60bd00(int id, int a, float vol, char b, char c, char d); // 0x60bd00
+    void Func_4b9dc0(int cmd, void* target); // 0x4b9dc0
+    void Func_4bd620(void* group);           // 0x4bd620
+    bool Func_4b3c90();                      // 0x4b3c90
+    void Func_4b9e60();                      // 0x4b9e60
+    void Func_4b5800(void* ped, void* ev);   // 0x4b5800
+    void Func_4b58a0();                      // 0x4b58a0
+    float Func_616a20();                     // 0x616a20 (receiver: the group record at +0x0)
 };
 extern float g_8a1d44; // 0x8a1d44
 extern float g_8a1f80; // 0x8a1f80
@@ -503,10 +489,10 @@ void CPlayerPed::Func_626e40(bool a1, bool a2, bool a3) {
     if ((pd->m_nPlayerFlags & 0x400) && a1)
         return;
     int idx = pd->m_nPlayerGroup;
-    if (!a3 && !((SUnkCalls_626e40*)(0xc96788u + idx * 0x2d4))->Func_6121a0())
+    if (!a3 && !gPedGroups[idx].membership.CountFollowers())
         return;
     *(char*)(0xc96784u + idx * 0x2d4) = a1;
-    ((SUnkCalls_626e40*)(0xc967b0u + idx * 0x2d4))->Func_617720(5);
+    gPedGroups[idx].intel.SetDefaultTaskAllocatorType(5);
     if (a1) {
         char localA[0x1c];
         char localB[0x14];
@@ -518,14 +504,14 @@ void CPlayerPed::Func_626e40(bool a1, bool a2, bool a3) {
             CEventPlayerCommandToGroupGather* ev = new CEventPlayerCommandToGroupGather(0);
             ev->field_e = local32;
             ((SUnkCalls_626e40*)localB)->Func_4b5800(this, ev);
-            ((SUnkCalls_626e40*)(0xc967b0u + idx * 0x2d4))->Func_612ef0(localB);
+            gPedGroups[idx].intel.AddEvent((CEvent*)localB);
             ((SUnkCalls_626e40*)localB)->Func_4b58a0();
         }
         oa->Func_4b9e60();
     }
-    if (a2 && ((SUnkCalls_626e40*)(0xc96788u + idx * 0x2d4))->Func_6121a0() > 0) {
+    if (a2 && gPedGroups[idx].membership.CountFollowers() > 0) {
         float f = ((SUnkCalls_626e40*)(0xc96780u + idx * 0x2d4))->Func_616a20();
-        int n = ((SUnkCalls_626e40*)(0xc96788u + idx * 0x2d4))->Func_6121a0();
+        int n = gPedGroups[idx].membership.CountFollowers();
         int id;
         if (!a1) {
             id = n < 2 ? 0xa0 : 0x9f;
@@ -534,7 +520,7 @@ void CPlayerPed::Func_626e40(bool a1, bool a2, bool a3) {
         } else {
             id = f < g_8a1d44 ? 0x9b : (g_8a1f80 <= f ? 0x97 : 0x99);
         }
-        ((SUnkCalls_626e40*)this)->Func_60bd00(id, 0, 1.0f, 0, 0, 0);
+        Say(id, 0, 1.0f, 0, 0, 0);
     }
 }
 
@@ -733,10 +719,6 @@ void CTypedBulkCall_625f30::Call() {
         RemoveGroup(*(int*)(this->field_480 + 0x38));
     ((CPed*)this)->CPed::~CPed();
 }
-class CTypedBulkCall_771290 {
-public:
-    bool Call(); // 0x771290
-};
 void TypedBulkCall_600a00(int); // 0x600a00
 
 // Field offsets follow the original object layout.
@@ -750,7 +732,7 @@ void CPlayerPed::Func_626390() {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
-    uVar1 = ((CTypedBulkCall_771290*)((unsigned int*)(param_1 + 0x5a0 + *(char*)((*(int*)&this->m_playerData) + 0x20) * 0x1c)))->Call();
+    uVar1 = this->m_weapons[*(char*)((*(int*)&this->m_playerData) + 0x20)].Func_771290();
     if ((char)uVar1 == '\0') {
         *(unsigned char*)((*(int*)&this->m_playerData) + 0x20) = 0;
     }

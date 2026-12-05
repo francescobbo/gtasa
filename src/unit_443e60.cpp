@@ -13,6 +13,7 @@
 #include "Garage.h"
 #include "AEAudioEntity.h"
 #include "Camera.h"
+#include "PedIntelligence.h"
 #include "events/EventClasses.h"
 #include <math.h>
 #include <string.h>
@@ -137,10 +138,7 @@ int IsPointInPolygon_444360(const float* v, int n, float x, float y, float) {
     return hits & 1;
 }
 
-extern unsigned gFrameCounter; // 0xc0fd40
-struct CPedIntelligence_4444 {
-    int GetTaskSwim(); // 0x61d410
-};
+extern unsigned gFrameCounter;           // 0xc0fd40
 float GetStatValue(unsigned short stat); // 0x56f540
 char* FindPlayerPed_4444(int player);    // 0x560ee0
 char* FindPlayerWanted(int player);      // 0x560f00
@@ -155,7 +153,7 @@ void CheckRestrictedAreas(char force) {
     CVector t;
     if (!(FindPlayerCoors_4449(&t, -1)->z <= 950.0))
         return;
-    if (((CPedIntelligence_4444*)*(char**)(FindPlayerPed_4444(-1) + 0x47c))->GetTaskSwim())
+    if (((CPedIntelligence*)*(char**)(FindPlayerPed_4444(-1) + 0x47c))->GetTaskSwim())
         return;
     char* pd = FindPlayerPed_4444(-1);
     char* w = *(char***)(pd + 0x480) ? **(char***)(pd + 0x480) : 0;
@@ -327,13 +325,12 @@ void Func_444e10_445(char* ped, CVector pos, float heading);           // 0x444e
 void Func_4440c0_445(CVector* pos, float heading);                     // 0x4440c0
 void Func_443ef0_445(int player, CVector dir);                         // 0x443ef0
 void Func_568dc0_445();                                                // 0x568dc0
-struct CRefEntity_445 {
-    void CleanUpOldReference(void** slot); // 0x568cf0
-};
+extern CCamera gCamera_445;                                            // 0xbfc448
+// Kept as a copy for this one call: CPlaceable::GetHeading (defined in this unit) would be inlined
+// through the real class, and that changes UpdateGameLogic (0x445920).
 struct CHeading_445 {
     float GetHeading(); // 0x444b40 (declared apart from the definition below so it stays a call)
 };
-extern CCamera gCamera_445; // 0xbfc448
 
 static CVector* PosOf_445(char* e) {
     char* m = *(char**)(e + 0x14);
@@ -347,12 +344,9 @@ static CVector* PosOfD_445(char* e) {
 // whether the ped may move in dir under the two-player distance limit 0x9146a2 (from the asm): not the
 // follow-player and off screen / out of sight -> false; within the limit -> true; else only when dir
 // points towards the other player
-extern float g_8a23c4_444;              // 0x8a23c4
-extern float g_9146a4_444;              // 0x9146a4 two-player max distance
-extern CPlayerInfo gPlayerInfo_444b[2]; // 0xc100d0
-struct CCamPos_444b {
-    CVector* GetPosition(); // 0x517570
-};
+extern float g_8a23c4_444;                                                                               // 0x8a23c4
+extern float g_9146a4_444;                                                                               // 0x9146a4 two-player max distance
+extern CPlayerInfo gPlayerInfo_444b[2];                                                                  // 0xc100d0
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 // 0x444bb0
 bool Func_444bb0(CPed* ped, CVector dir, float f) {
@@ -368,7 +362,7 @@ bool Func_444bb0(CPed* ped, CVector dir, float f) {
         ped->GetTransformedBonePosition(&head, 5, false);
         if (!((CEntity*)ped)->IsOnScreen())
             return false;
-        if (!IsLineOfSightClear(((CCamPos_444b*)&gCamera_445)->GetPosition(), &head, 1, 0, 0, 0, 0, 1, 0))
+        if (!IsLineOfSightClear(gCamera_445.Func_517570(), &head, 1, 0, 0, 0, 0, 1, 0))
             return false;
     }
     char* p1 = (char*)gPlayerInfo_444b[0].m_ped;
@@ -524,7 +518,7 @@ sw:
 // the respawn: out of the vehicle, help cleared (kind 1/2), the restart point (0x465160 for kind 1, else
 // 0x465390; the two-player restart point when both play), placed, camera and pads reset
 // a reference slot released: the old target cleans it up
-static __forceinline void ClearRef_445(CRefEntity_445** ref) {
+static __forceinline void ClearRef_445(CEntity** ref) {
     if (*ref)
         (*ref)->CleanUpOldReference((void**)ref);
 }
@@ -534,7 +528,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)) {
         CVehicle* veh = ((CVehicle*)(*(char**)(ped + 0x58c)));
         if ((*(char**)&veh->m_driver) == ped) {
-            ClearRef_445((CRefEntity_445**)((char*)veh + 0x460));
+            ClearRef_445((CEntity**)((char*)veh + 0x460));
             *(char**)(*(char**)((char*)gPlayers + 0x58c) + 0x460) = 0;
             CEntity* ve = (CEntity*)*(char**)((char*)gPlayers + 0x58c);
             if (ve->m_status != 5)
@@ -1316,18 +1310,9 @@ int CBulkView_443e60::Func_4471f0(int param_2) {
 
 extern unsigned int gMoreDraft_c100d0; // 0xc100d0
 
-class CGlobalBulkCall_5172f0 {
-public:
-    void Call(float, short); // 0x5172f0
-};
-class CGlobalBulkCall_518690 {
-public:
-    void Call(char, char, char); // 0x518690
-};
 extern double gGlobalDraft_8a1dc0;         // 0x8a1dc0
 extern float gGlobalDraft_8a24b8;          // 0x8a24b8
 extern float gGlobalDraft_9e25fc;          // 0x9e25fc
-extern char gBulkAddress_bfc448;           // 0xbfc448
 extern unsigned char gGlobalDraft_9e2307;  // 0x9e2307
 extern unsigned char gGlobalDraft_9e2633;  // 0x9e2633
 extern unsigned char gGlobalDraft_c100bc;  // 0xc100bc
@@ -1346,16 +1331,12 @@ void Func_443e90() {
     (&gGlobalDraft_c101ac)[(unsigned int)gGlobalDraft_c100bc * 400] = 1;
     gGlobalDraft_9e2307 = 1;
     gGlobalDraft_9e2360 = iVar1 + -0xbb9;
-    ((CGlobalBulkCall_518690*)(((uintptr_t)&gBulkAddress_bfc448)))->Call((char)('\0'), (char)('\0'), (char)('\0'));
-    ((CGlobalBulkCall_5172f0*)(((uintptr_t)&gBulkAddress_bfc448)))->Call((float)(gGlobalDraft_8a24b8), (short)(0));
+    gCamera_445.RestoreWithJumpCut((char)('\0'), (char)('\0'), (char)('\0'));
+    gCamera_445.Fade((float)(gGlobalDraft_8a24b8), (short)(0));
     return;
 }
 
-bool NextBulkCall_469de0(); // 0x469de0
-class CNextBulkCall_61d4b0 {
-public:
-    int* Call(); // 0x61d4b0
-};
+bool NextBulkCall_469de0();               // 0x469de0
 extern double gNextDraft_8a1dc0;          // 0x8a1dc0
 extern float gNextDraft_9e25fc;           // 0x9e25fc
 extern unsigned char gNextDraft_9e2633;   // 0x9e2633
@@ -1377,7 +1358,7 @@ void Func_443ef0(int param_1, float param_2, float param_3, float param_4) {
     if (((((*(unsigned int*)(iVar1 + 0x46c) & 0x100) != 0) &&
           (iVar4 = *(int*)(iVar1 + 0x58c), *(int*)(iVar1 + 0x58c) != 0)) ||
          (iVar4 = iVar1, (*(unsigned char*)(iVar1 + 0x46c) & 1) != 0)) ||
-        (pvVar3 = ((CNextBulkCall_61d4b0*)(*(void**)(iVar1 + 0x47c)))->Call(), pvVar3 != (void*)0x0)) {
+        (pvVar3 = ((CPedIntelligence*)(*(void**)(iVar1 + 0x47c)))->GetTaskJetPack(), pvVar3 != (void*)0x0)) {
         if (param_4 < 0.0f) {
             param_4 = 0.0;
         }
@@ -1424,14 +1405,6 @@ void Func_4467b0(int param_1) {
     return;
 }
 
-class CLayoutBulkCall_602450 {
-public:
-    int Call(int, int, int); // 0x602450
-};
-class CLayoutBulkCall_626390 {
-public:
-    void Call(); // 0x626390
-};
 extern float gLayoutAddress_9e25c4;      // 0x9e25c4
 extern unsigned int gLayoutDraft_9e2458; // 0x9e2458
 void* LayoutBulkCall_560ee0(int);        // 0x560ee0
@@ -1483,12 +1456,12 @@ void Func_4456e0(char param_1) {
                 pvVar1 = LayoutBulkCall_560ee0((int)(0));
                 iVar7 = *(int*)((intptr_t)pvVar1 + iVar3 + 0x5a0);
                 pvVar1 = LayoutBulkCall_560ee0((int)(1));
-                ((CLayoutBulkCall_602450*)(pvVar1))->Call((int)(iVar9), (int)(iVar7), (int)(iVar8));
+                ((CPed*)(pvVar1))->GiveWeapon((int)(iVar9), (int)(iVar7), (int)(iVar8));
             }
             iVar3 = iVar3 + 0x1c;
         } while (iVar3 < 0x16c);
         pvVar1 = LayoutBulkCall_560ee0((int)(0));
-        ((CLayoutBulkCall_626390*)(pvVar1))->Call();
+        ((CPlayerPed*)(pvVar1))->Func_626390();
         pvVar1 = LayoutBulkCall_560ee0((int)(0));
         iVar3 = *(int*)((intptr_t)pvVar1 + 0x480);
         pvVar1 = LayoutBulkCall_560ee0((int)(1));
@@ -1652,34 +1625,27 @@ struct CPathFind_443e60 {
 extern CPathFind_443e60 gPaths_443e60;                                                                                 // 0x9e6a90
 void Call_408b00_d(int, int);                                                                                          // 0x408b00
 char Call_425a60_d(float, float, float, float, float, float, int, float, float, void*, void*, void*, void*, int, int); // 0x425a60
-struct CCameraSphere_443e60 {
-    char Func_421f00(void* centre, float radius); // 0x421f00 (the camera, 0xbfc448)
-};
-extern CCameraSphere_443e60 gCamera_443e60;                                       // 0xbfc448
-float Call_582a50_d(float, float, float, int, int);                               // 0x582a50
-void* Call_600990_d(int);                                                         // 0x600990
-float Call_41cc40_d(float, float);                                                // 0x41cc40
-int Call_5a0b70_d(int, int, unsigned int, int, const char*);                      // 0x5a0b70
-void Call_5a0ea0_d(int, int);                                                     // 0x5a0ea0
-void Call_5a0c80_d(int, unsigned int);                                            // 0x5a0c80
-void Call_45b650_d(float, float, float, unsigned short, int, int, int, int, int); // 0x45b650
-int Call_632290_d(int);                                                           // 0x632290
-int Call_42d630_d(int, float, float, float);                                      // 0x42d630
-char Func_4317b0_41e(char*, CVector*, int, int);                                  // 0x4317b0
-void Call_422980_d(int, int, int, int, int, int);                                 // 0x422980
-void* Call_6251d0_d(int);                                                         // 0x6251d0
-int Call_434170_d(int, float, float, float, int);                                 // 0x434170
-unsigned char* Call_585e90_d(CVector*, char**);                                   // 0x585e90
+float Call_582a50_d(float, float, float, int, int);                                                                    // 0x582a50
+void* Call_600990_d(int);                                                                                              // 0x600990
+float Call_41cc40_d(float, float);                                                                                     // 0x41cc40
+int Call_5a0b70_d(int, int, unsigned int, int, const char*);                                                           // 0x5a0b70
+void Call_5a0ea0_d(int, int);                                                                                          // 0x5a0ea0
+void Call_5a0c80_d(int, unsigned int);                                                                                 // 0x5a0c80
+void Call_45b650_d(float, float, float, unsigned short, int, int, int, int, int);                                      // 0x45b650
+int Call_632290_d(int);                                                                                                // 0x632290
+int Call_42d630_d(int, float, float, float);                                                                           // 0x42d630
+char Func_4317b0_41e(char*, CVector*, int, int);                                                                       // 0x4317b0
+void Call_422980_d(int, int, int, int, int, int);                                                                      // 0x422980
+void* Call_6251d0_d(int);                                                                                              // 0x6251d0
+int Call_434170_d(int, float, float, float, int);                                                                      // 0x434170
+unsigned char* Call_585e90_d(CVector*, char**);                                                                        // 0x585e90
 
 // local views of the 0x6260e0 / 0x550510 thiscalls: the first returns the object the second is called on
-struct CThis_444030_550510_0 {
-    void Call(int); // 0x550510
-};
 
 // 0x444030
 void Func_444030() {
     if (g_c10260 != 0) {
-        ((CThis_444030_550510_0*)((CThis_444030_6260e0*)g_c10260)->Call())->Call(1); // one expression: the 1 is pushed before the first call
+        ((CPad*)((CThis_444030_6260e0*)g_c10260)->Call())->Func_550510(1); // one expression: the 1 is pushed before the first call
         Call_57c480_d((void*)g_c10260);
         if (g_c10260 != 0) {
             ((void(__thiscall*)(void*, int))(*(void***)g_c10260)[0])((void*)g_c10260, 1);
@@ -2247,7 +2213,7 @@ bool Func_4476d0(int difficulty, int wave) {
             CVector cand;
             if (Call_425a60_d(playerPos.x, playerPos.y, playerPos.z, 1.0f, 0, -1.0f, 1,
                               5e+01f, 5e+01f, &cand, nodeA, nodeB, &tmpNode, 0, 1)) {
-                if (!gCamera_443e60.Func_421f00(&cand, 7.0f)) {
+                if (!gCamera_445.IsSphereVisible(&cand, 7.0f)) {
                     spawnPos = cand;
                     foundNode = true;
                     float dx = prevSpawn.x - cand.x;

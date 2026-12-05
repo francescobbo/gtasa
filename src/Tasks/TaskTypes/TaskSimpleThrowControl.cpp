@@ -7,9 +7,6 @@
 #include "PedIntelligence.h"
 #include <math.h>
 
-struct CIntelView_61d350 {
-    CTask* Func_61d350(); // 0x61d350 the primary task if it is a CTaskSimpleThrowProjectile
-};
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
@@ -45,7 +42,7 @@ CTaskSimpleThrowControl::~CTaskSimpleThrowControl() {
 // 0x63f5d0
 bool CTaskSimpleThrowControl::MakeAbortable(void* p, int a, void* b) {
     CPed* ped = (CPed*)p;
-    if (((CIntelView_61d350*)ped->m_intelligence)->Func_61d350()) {
+    if (((CPedIntelligence*)ped->m_intelligence)->Func_61d350()) {
         CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
         return ((CTask*)tm->GetTaskSecondary(0))->MakeAbortable(ped, a, b);
     }
@@ -70,7 +67,7 @@ bool CTaskSimpleThrowControl::ProcessPed(void* p) {
         tm->SetTaskSecondary(new CTaskSimpleThrowProjectile(field_c, *(CVector*)&field_10), 0);
         field_9 = 1;
     }
-    CTaskSimpleThrowProjectile* thrown = (CTaskSimpleThrowProjectile*)((CIntelView_61d350*)ped->m_intelligence)->Func_61d350();
+    CTaskSimpleThrowProjectile* thrown = (CTaskSimpleThrowProjectile*)((CPedIntelligence*)ped->m_intelligence)->Func_61d350();
     CVector zero = {0.0f, 0.0f, 0.0f};
     CVector* pos = VectorsDiffer((CVector*)&field_10, &zero) ? (CVector*)&field_10 : 0;
     if (field_c || pos) {

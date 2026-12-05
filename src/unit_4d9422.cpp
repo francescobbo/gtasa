@@ -3,6 +3,9 @@
 #include "Pad.h"
 #include "Unk_unit_4d9422.h"
 #include "AnimBlendAssoc.h"
+#include "PlayerPed.h"
+#include "Directory.h"
+#include "Quaternion.h"
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
@@ -88,15 +91,10 @@ public:
 // 0x1c bytes (plugin 0x253f2fb frame data, the descriptor's size1; Func_4e0270 is its constructor):
 // the quaternion at +0x0, the translation at +0x10 (the old per-unit placeholder was this class; a CQuaternion
 // verdict was wrong: the object is 0x1c bytes).
-// CQuat_4db and CInterpFrame_4db are defined here so that the methods below can use them.
-struct CQuat_4db {
-    float x, y, z, w;
-    void Normalise();                                                                       // 0x4dbc80
-    void Slerp(const CQuat_4db* a, const CQuat_4db* b, float theta, float invSin, float t); // 0x5b2ff0
-};
+// CInterpFrame_4db is defined here so that the methods below can use it.
 // an interpolated hierarchy frame (frame data +0x10): rotation, then translation
 struct CInterpFrame_4db {
-    CQuat_4db q;
+    CQuaternion q;
     float pos[3];
     CInterpFrame_4db* Func_4d9e60(CInterpFrame_4db* p0);
     CInterpFrame_4db* Func_4d9eb0(CInterpFrame_4db* p0);
@@ -477,13 +475,8 @@ void Func_5bc2b0(char* ped);                    // 0x5bc2b0 rebuilds the player 
 void Func_5bc170(char* ped, int model);         // 0x5bc170
 void RequestModel(int id, int flags);           // 0x408b00
 void LoadAllRequestedModels(bool priorityOnly); // 0x40fc00
-struct CDirectory_4e0 {
-    void ReadDirFile(const char* name); // 0x541c70
-    int pad[2];
-    int numEntries;
-};
-extern CDirectory_4e0* gCutDir_4e0; // 0xbd62b4
-void Func_5cc3e0(const char* name); // 0x5cc3e0 starts loading the cutscene
+extern CDirectory* gCutDir_4e0;                 // 0xbd62b4
+void Func_5cc3e0(const char* name);             // 0x5cc3e0 starts loading the cutscene
 // the player rebuilt and loaded for the cutscene name, the cutscene directory read once
 // 0x4e0010
 void Func_4e0010(const char* name) {
@@ -492,7 +485,7 @@ void Func_4e0010(const char* name) {
     RequestModel(1, 0x1c);
     LoadAllRequestedModels(true);
     Func_5bc170(p, 1);
-    if (gCutDir_4e0->numEntries == 0)
+    if (gCutDir_4e0->count == 0)
         gCutDir_4e0->ReadDirFile("ANIM\\CUTS.IMG");
     Func_5cc3e0(name);
 }
@@ -1454,11 +1447,6 @@ void CreateAnimAssocGroups() {
 }
 void* RwStreamOpen(int type, int access, const void* data); // 0x821700
 void RwStreamClose(void* s, void* data);                    // 0x821630
-struct CAssocGroupCtor_4df {
-    CAssocGroupCtor_4df(); // 0x4d7f70
-    void Destroy();        // 0x4d8330
-    int d[5];
-};
 // 0x4df660
 void LoadAnimFileByName(const char* path) {
     char name[260];
@@ -1485,7 +1473,7 @@ void LoadAnimFiles() {
         *p = n;
         g = (CAssocGroup_4dd*)(p + 1);
         for (int i = 0; i < n; i++)
-            ((CAssocGroupCtor_4df*)&g[i])->CAssocGroupCtor_4df::CAssocGroupCtor_4df();
+            ((CStatic_4d7f70*)&g[i])->CStatic_4d7f70::CStatic_4d7f70();
     }
     gAnimAssocGroups_bc612c = g;
     CreateAnimAssocGroups();
@@ -1904,14 +1892,14 @@ struct CAnimBlendNode_4da {
     __declspec(noinline) bool FindKeyFrame(float t);
     void CalcDeltasCompressed();
     bool SetupKeyFrameCompressed();
-    void GetCurrentTranslation(float* out, float weight);                     // 0x4da100
-    void GetEndTranslation(float* out, float weight);                         // 0x4da260
-    bool NextKeyFrame();                                                      // 0x4daa50
-    bool Update(float* trans, struct CQuat_4db* rot, float weight);           // 0x4dac80
-    void GetCurrentTranslationCompressed(float* out, float weight);           // 0x4da320
-    void GetEndTranslationCompressed(float* out, float weight);               // 0x4da500
-    bool NextKeyFrameCompressed();                                            // 0x4dab10
-    bool UpdateCompressed(float* trans, struct CQuat_4db* rot, float weight); // 0x4dae90
+    void GetCurrentTranslation(float* out, float weight);                // 0x4da100
+    void GetEndTranslation(float* out, float weight);                    // 0x4da260
+    bool NextKeyFrame();                                                 // 0x4daa50
+    bool Update(float* trans, CQuaternion* rot, float weight);           // 0x4dac80
+    void GetCurrentTranslationCompressed(float* out, float weight);      // 0x4da320
+    void GetEndTranslationCompressed(float* out, float weight);          // 0x4da500
+    bool NextKeyFrameCompressed();                                       // 0x4dab10
+    bool UpdateCompressed(float* trans, CQuaternion* rot, float weight); // 0x4dae90
 };
 extern void* const gVtbl_CAnimBlendAssociation[];       // 0x8a6280
 void* RwMallocAlign_4da(int size, int align, int hint); // 0x778710
@@ -2178,7 +2166,7 @@ bool CAnimBlendNode_4da::NextKeyFrame() {
 // advances the node by the association's time step (while playing) and returns the blended
 // translation and rotation; true when the anim looped
 // 0x4dac80
-bool CAnimBlendNode_4da::Update(float* trans, CQuat_4db* rot, float weight) {
+bool CAnimBlendNode_4da::Update(float* trans, CQuaternion* rot, float weight) {
     trans[0] = trans[1] = trans[2] = 0.0f;
     rot->x = rot->y = rot->z = rot->w = 0.0f;
     bool looped = false;
@@ -2204,8 +2192,8 @@ bool CAnimBlendNode_4da::Update(float* trans, CQuat_4db* rot, float weight) {
         trans[2] *= b;
     }
     if (seq->flags & 1) {
-        CQuat_4db qc = {c[0], c[1], c[2], c[3]};
-        CQuat_4db qa = {a[0], a[1], a[2], a[3]};
+        CQuaternion qc = {c[0], c[1], c[2], c[3]};
+        CQuaternion qa = {a[0], a[1], a[2], a[3]};
         rot->Slerp(&qa, &qc, theta, invSin, t);
         rot->x *= b;
         rot->y *= b;
@@ -2217,7 +2205,7 @@ bool CAnimBlendNode_4da::Update(float* trans, CQuat_4db* rot, float weight) {
 
 // to unit length (identity w when zero)
 // 0x4dbc80
-void CQuat_4db::Normalise() {
+void CQuaternion::Normalise() {
     float l2 = y * y + x * x + z * z + w * w;
     if (l2 == 0.0f) {
         w = 1.0f;
@@ -2240,7 +2228,7 @@ __forceinline static float PartialBlend_4db(CAnimBlendNode_4da** nodes, bool ski
         }
     return sum;
 }
-static void AddQuat_4db(CQuat_4db* acc, const CQuat_4db* q) {
+static void AddQuat_4db(CQuaternion* acc, const CQuaternion* q) {
     if (q->x * acc->x + q->y * acc->y + q->z * acc->z + q->w * acc->w < 0.0f) {
         acc->x -= q->x;
         acc->y -= q->y;
@@ -2267,7 +2255,7 @@ static void FrameUpdateRoot_4dbd20(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* f
     float curX = 0.0f, curY = 0.0f;     // their translation after the update
     float endX = 0.0f, endY = 0.0f;     // their end translation (looped ones)
     float tr[3] = {0.0f, 0.0f, 0.0f};
-    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
     bool looped = false;
     CAnimBlendNode_4da** p = nodes + 1;
     do {
@@ -2285,7 +2273,7 @@ static void FrameUpdateRoot_4dbd20(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* f
         CAnimBlendNode_4da* n = *p;
         if (n->seq) {
             float t[3];
-            CQuat_4db q;
+            CQuaternion q;
             float w = 1.0f - partial;
             bool l = n->Update(t, &q, w);
             AddQuat_4db(&acc, &q);
@@ -2425,7 +2413,7 @@ bool CAnimBlendNode_4da::NextKeyFrameCompressed() {
 
 // 0x4dac80 for compressed sequences
 // 0x4dae90
-bool CAnimBlendNode_4da::UpdateCompressed(float* trans, CQuat_4db* rot, float weight) {
+bool CAnimBlendNode_4da::UpdateCompressed(float* trans, CQuaternion* rot, float weight) {
     trans[0] = trans[1] = trans[2] = 0.0f;
     rot->x = rot->y = rot->z = rot->w = 0.0f;
     bool looped = false;
@@ -2453,8 +2441,8 @@ bool CAnimBlendNode_4da::UpdateCompressed(float* trans, CQuat_4db* rot, float we
     }
     if (seq->flags & 1) {
         float k = (float)kCompRot_4da;
-        CQuat_4db qa = {a[0] * k, a[1] * k, a[2] * k, a[3] * k};
-        CQuat_4db qc = {c[0] * k, c[1] * k, c[2] * k, c[3] * k};
+        CQuaternion qa = {a[0] * k, a[1] * k, a[2] * k, a[3] * k};
+        CQuaternion qc = {c[0] * k, c[1] * k, c[2] * k, c[3] * k};
         rot->Slerp(&qa, &qc, theta, invSin, t);
         rot->x *= b;
         rot->y *= b;
@@ -2476,7 +2464,7 @@ static void FrameUpdateRootCompressed_4dc310(CAnimBlendNode_4da** nodes, CAnimFr
     bool looped = false;
     float end[3] = {0.0f, 0.0f, 0.0f};
     float tr[3] = {0.0f, 0.0f, 0.0f};
-    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
     if (nodes[0])
         for (CAnimBlendNode_4da** s = nodes + 1; *s; s++) {
             CAnimBlendNode_4da* n = *s;
@@ -2485,7 +2473,7 @@ static void FrameUpdateRootCompressed_4dc310(CAnimBlendNode_4da** nodes, CAnimFr
         }
     CInterpFrame_4db* out = (CInterpFrame_4db*)frame->frame;
     float t[3];
-    CQuat_4db q;
+    CQuaternion q;
     float w;
     CAnimBlendNode_4da** p = nodes + 1;
     do {
@@ -2558,13 +2546,13 @@ void FrameUpdateCompressedCB_4dd0a0(CAnimFrame_4e0* frame, CAnimBlendNode_4da** 
     float partial = PartialBlend_4db(nodes, false);
     float tr[3] = {0.0f, 0.0f, 0.0f};
     float transBlend = 0.0f;
-    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
     CAnimBlendNode_4da** p = nodes + 1;
     do {
         CAnimBlendNode_4da* n = *p;
         if (n->seq) {
             float t[3];
-            CQuat_4db q;
+            CQuaternion q;
             n->UpdateCompressed(t, &q, 1.0f - partial);
             if (n->seq->flags & 2) {
                 tr[0] += t[0];
@@ -2609,13 +2597,13 @@ void FrameUpdateCB_4dce50(CAnimFrame_4e0* frame, CAnimBlendNode_4da** nodes) {
     float partial = PartialBlend_4db(nodes, false);
     float tr[3] = {0.0f, 0.0f, 0.0f};
     float transBlend = 0.0f;
-    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
     CAnimBlendNode_4da** p = nodes + 1;
     do {
         CAnimBlendNode_4da* n = *p;
         if (n->seq) {
             float t[3];
-            CQuat_4db q;
+            CQuaternion q;
             n->Update(t, &q, 1.0f - partial);
             if (n->seq->flags & 2) {
                 tr[0] += t[0];
@@ -2816,15 +2804,12 @@ void UpdateClumpAnim(void* clump, float ts, bool onScreen) {
     RwFrameUpdateObjects(*(void**)((char*)clump + 4));
 }
 
-struct CQuatGet_4dd {
-    void Get(float* rwMatrix); // 0x5b27a0 (CQuaternion: rotation into the matrix)
-};
 void RwMatrixUpdate_8260c0(float* m); // 0x8260c0
 // ---- root-motion variants (0x4dc060, 0x4dc5c0, 0x4dc890; they take the node list in eax in the
 // original, static here) sharing one blending core
 struct CRootSums_4dc {
     float start[3], cur[3], end[3], tr[3];
-    CQuat_4db acc;
+    CQuaternion acc;
     bool looped;
 };
 // xyOnly: only x / y move the root (x only with assoc flag 0x80, none with 0x2000); else all axes
@@ -2857,7 +2842,7 @@ static void RootSums_4dc(CAnimBlendNode_4da** nodes, CRootSums_4dc* s, bool xyOn
         CAnimBlendNode_4da* n = *p;
         if (n->seq) {
             float t[3];
-            CQuat_4db q;
+            CQuaternion q;
             float w = 1.0f - partial;
             bool l = compressed ? n->UpdateCompressed(t, &q, w) : n->Update(t, &q, w);
             s->acc.x += q.x;
@@ -2904,13 +2889,13 @@ static void RootDelta_4dc(CRootSums_4dc* s, int axes) {
     }
 }
 // the non-skinned frame's matrix: identity, then the rotation from the quaternion
-static void SetMatrixRotation_4dc(float* m, CQuat_4db* q) {
+static void SetMatrixRotation_4dc(float* m, CQuaternion* q) {
     *(unsigned*)&m[3] |= 0x20003;
     m[10] = m[5] = m[0] = 1.0f;
     m[4] = m[2] = m[1] = m[9] = m[8] = m[6] = 0.0f;
     m[14] = m[13] = m[12] = 0.0f;
     q->Normalise();
-    ((CQuatGet_4dd*)q)->Get(m);
+    ((CQuaternion*)q)->Get(m);
 }
 
 // 0x4dbd20 with all three axes moving the root (frames flag 0x10; partial ones flagged 0x400 not
@@ -2986,12 +2971,12 @@ void FrameUpdateCB_4dd2a0(CAnimFrame_4e0* frame, void* list) {
                 partial += (*p)->assoc->blendAmount;
     float tr[3] = {0.0f, 0.0f, 0.0f};
     float transBlend = 0.0f;
-    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
     for (CAnimBlendNode_4da** p = nodes + 1; *p; p++) {
         CAnimBlendNode_4da* n = *p;
         if (n->seq) {
             float t[3];
-            CQuat_4db q;
+            CQuaternion q;
             n->Update(t, &q, 1.0f - partial);
             if (n->seq->flags & 2) {
                 tr[0] += t[0];
@@ -3012,7 +2997,7 @@ void FrameUpdateCB_4dd2a0(CAnimFrame_4e0* frame, void* list) {
         m[4] = m[2] = m[1] = m[9] = m[8] = m[6] = 0.0f;
         m[14] = m[13] = m[12] = 0.0f;
         acc.Normalise();
-        ((CQuatGet_4dd*)&acc)->Get(m);
+        ((CQuaternion*)&acc)->Get(m);
     }
     if (!(frame->flags & 4)) {
         float r = 1.0f - transBlend;
@@ -3054,12 +3039,12 @@ void FrameUpdateCompressedCB_4dd470(CAnimFrame_4e0* frame, void* list) {
     float partial = PartialBlend_4db(nodes, false);
     float tr[3] = {0.0f, 0.0f, 0.0f};
     float transBlend = 0.0f;
-    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    CQuaternion acc = {0.0f, 0.0f, 0.0f, 0.0f};
     for (CAnimBlendNode_4da** p = nodes + 1; *p; p++) {
         CAnimBlendNode_4da* n = *p;
         if (n->seq) {
             float t[3];
-            CQuat_4db q;
+            CQuaternion q;
             n->UpdateCompressed(t, &q, 1.0f - partial);
             if (n->seq->flags & 2) {
                 tr[0] += t[0];
@@ -3496,23 +3481,15 @@ bool Func_40d220();                                    // 0x40d220
 void Func_5a1eb0();                                    // 0x5a1eb0
 void Func_40a060(int modelId);                         // 0x40a060
 void Func_40a0c0(int modelId);                         // 0x40a0c0
-// the player ped is the this pointer of these (ecx = ped in the original)
-struct CPedCall_4df {
-    void Func_60bf60(int a0, float a1); // 0x60bf60
-    void Func_602710();                 // 0x602710
-};
-extern float g_8a30c8;                        // 0x8a30c8
-extern float g_8a2478;                        // 0x8a2478
-extern int g_bd6248;                          // 0xbd6248
-extern int g_bd6280[];                        // 0xbd6280
-extern int g_bd624c[];                        // 0xbd624c
-void Func_40e580();                           // 0x40e580
-void Func_40a5b0();                           // 0x40a5b0
-char* Func_7771e0(int weaponType, int skill); // 0x7771e0
-extern unsigned char g_95c8a6[];              // 0x95c8a6
-struct CPedWeapon_4d9 {
-    int GiveWeapon(int type, int ammo, int unused); // 0x602450: CPed::GiveWeapon, this = ped
-};
+extern float g_8a30c8;                                 // 0x8a30c8
+extern float g_8a2478;                                 // 0x8a2478
+extern int g_bd6248;                                   // 0xbd6248
+extern int g_bd6280[];                                 // 0xbd6280
+extern int g_bd624c[];                                 // 0xbd624c
+void Func_40e580();                                    // 0x40e580
+void Func_40a5b0();                                    // 0x40a5b0
+char* Func_7771e0(int weaponType, int skill);          // 0x7771e0
+extern unsigned char g_95c8a6[];                       // 0x95c8a6
 
 // 0x4d9540
 void* CAnimSeq_4de::GetUncompressedFrame_4d9540(int i) {
@@ -3732,7 +3709,7 @@ void Func_4dfc70() {
     Func_40a060(0x159);
     Func_40a0c0(0x159);
     char* ped = FindPlayerPed(-1);
-    ((CPedCall_4df*)ped)->Func_60bf60(0, g_8a2478);
+    ((CPlayerPed*)ped)->Func_60bf60(0, g_8a2478);
     int n = 0;
     g_bd6248 = n;
     int* slot = (int*)(ped + 0x5a0);
@@ -3744,7 +3721,7 @@ void Func_4dfc70() {
         }
     }
     g_bd6248 = n;
-    ((CPedCall_4df*)ped)->Func_602710();
+    ((CPed*)ped)->RemoveAllWeapons();
     g_bd6f42 = 1;
     Func_54c670(1);
 }
@@ -3768,7 +3745,7 @@ void Func_4dfda0() {
         }
         if (!(flags & 2))
             Func_40a060(modelId);
-        ((CPedWeapon_4d9*)ped)->GiveWeapon(g_bd6280[i], g_bd624c[i], 1);
+        ((CPed*)ped)->GiveWeapon(g_bd6280[i], g_bd624c[i], 1);
     }
     g_bd6248 = 0;
 }

@@ -31,6 +31,7 @@ public:
     void LoadEventMap(int* map, const char* name);                                                                                   // 0x5d8ea0
     int Func_61ae00(int a0);                                                                                                         // 0x61ae00 eventMap[a0]
     void Func_61cb60();                                                                                                              // 0x61cb60
+    bool HasResponse(class CPed* ped, int* events, int n); // 0x6207d0
     void Remove(int i);                                                                                                              // 0x6208d0
     int Add(const CDecision_5dcab0* src, unsigned char type, unsigned char group);                                                   // 0x6235b0  (from unit_622500.cpp)
     int Func_623650(int a0, int a1, int a2);                                                                                         // 0x623650  (from unit_4756df.cpp)

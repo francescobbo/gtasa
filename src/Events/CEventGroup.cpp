@@ -1,12 +1,13 @@
 #include "EventEditableResponse.h"
 #include "EventHandler.h"
 #include "events/EventClasses.h"
+#include "PedIntelligence.h"
 // units.txt row 0x4b2a30-0x4b31b9: CEventGroup (RTTI, vtable 0x8a4500).
 class CEventGroup {
 public:
     CEventGroup(void* ped);
     void Flush(bool keepScriptCommand);
-    CEvent* Add(CEvent* e, bool unused);           // 0x4b2b30 a clone of the event, if the ped accepts it
+    __declspec(noinline) CEvent* Add(CEvent* e, bool unused); // 0x4b2b30 a clone of the event, if the ped accepts it
     void Remove(CEvent* e);                        // 0x4b2cb0
     bool Func_4b2d00(CEvent* e);                   // 0x4b2d00
     bool Func_4b2db0(CEvent* e);                   // 0x4b2db0
@@ -71,9 +72,6 @@ void CEventGroup::Flush(bool keep) {
     }
 }
 
-struct CPedIntelligence_4b2 {
-    void Func_61e440(int type, int priority); // 0x61e440
-};
 // a clone of e joins the group (16 at most); with a ped, editable responses are worked out first
 // (decision makers, group / vehicle copies) and the ped must accept the event (Vfunc5)
 // 0x4b2b30
@@ -102,7 +100,7 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
                 r->Func_4b3db0(field_4);
             r->Func_4b3ca0(field_4);
         }
-        CPedIntelligence_4b2* pi = *(CPedIntelligence_4b2**)((char*)field_4 + 0x47c);
+        CPedIntelligence* pi = *(CPedIntelligence**)((char*)field_4 + 0x47c);
         pi->Func_61e440(e->GetEventType(), e->GetEventPriority());
         if (!keep)
             goto reject;
@@ -257,13 +255,10 @@ float CEventGroup::Func_4b3030(void* entity, CVector* pos) {
 // 0x4b30c0 target: ??1CEventGroup@@UAE@XZ
 CEventGroup::~CEventGroup() { Flush(false); }
 
-struct CEventGroupAlias_4b3 {
-    CEvent* Add(CEvent* e, bool unused); // 0x4b2b30 (alias: called, not inlined)
-};
 // 0x4b3130
 void CEventGroup::CopyToPed(char* ped) {
     ped = *(char**)(ped + 0x47c) + 0x68;
-    CEventGroupAlias_4b3* g = (CEventGroupAlias_4b3*)ped;
+    CEventGroup* g = (CEventGroup*)ped;
     for (int i = 0; i < field_8; i++) {
         CEvent* c = ((CEvent*)field_c[i])->Clone();
         g->Add(c, false);

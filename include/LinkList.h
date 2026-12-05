@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CLinkList {
 public:
+    void Init(int n); // 0x414800 (CLinkList_414800::Init, src/Collision/unit_40ff50.cpp: n nodes, all on the free list)
 };

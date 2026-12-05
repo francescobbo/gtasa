@@ -11,13 +11,6 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::MakeAbortable(void* a, in
 
 extern float g_8badf0_66f; // 0x8badf0
 extern float g_8a251c_66f; // 0x8a251c
-// a CTaskSimpleStandStill on the stack (ctor, slot 7 and dtor called directly)
-struct CStandStillLocal_670 {
-    CStandStillLocal_670(int time, char looped, char a2, float blend); // 0x651550
-    ~CStandStillLocal_670();                                           // 0x6515a0
-    bool ProcessPed(void* ped);                                        // 0x6515b0
-    char b[0x20];
-};
 struct CGoToTarget_670 {
     char pad[0xc];
     CVector pos;
@@ -43,7 +36,7 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(void* ped) {
     v.r = g_8badf0_66f;
     ((CGoToTarget_670*)field_8)->Set(v.p, v.r);
     if (((bool(__thiscall*)(CTask*, void*))(*(void***)field_8)[7])(field_8, ped)) {
-        CStandStillLocal_670 s(-1, 0, 0, g_8a251c_66f);
+        CTaskSimpleStandStill s(-1, false, false, g_8a251c_66f);
         s.ProcessPed(ped);
         return true;
     }

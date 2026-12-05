@@ -12,7 +12,7 @@ struct CProcObjInfo_5ba {
               float f1c, float f20, float f24, float f28, float f2c, float f30, unsigned char b34,
               unsigned char b38);                                                                      // 0x5ba0c0
     CObject* Func_5ba580(float x, float y, float z, float nx, float ny, float nz, unsigned char kind); // 0x5ba580 draft
-    int Func_5bab40(const float* tri);                                                                 // 0x5bab40 draft (tri: 3 vertices, 9 floats)
+    __declspec(noinline) int Func_5bab40(const float* tri);                                                                 // 0x5bab40 draft (tri: 3 vertices, 9 floats)
     unsigned char surface;                                                                             // +0x0
     int model;                                                                                         // +0x4
     float spacing;                                                                                     // +0x8

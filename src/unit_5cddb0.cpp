@@ -1,5 +1,8 @@
 #include "Entity.h"
 #include "PathFind.h"
+#include "UpgradeLinks.h"
+#include "StreamingInfo_407.h"
+#include "LinkList.h"
 #include "DraftArg.h"
 #include "AudioZones.h"
 #include "HandlingMgr.h"
@@ -1207,12 +1210,9 @@ void Func_5cfec0() {
     GetModelId_4cfa50("imy_bbox", &gModelD);
 }
 
-bool FileReadLine(FILE* f, char* buf, int size); // 0x548950
-extern unsigned char gCarColours[][4];           // 0xbc5bc0: palette (r g b 255)
-struct CUpgradeLinks_5d0 {
-    void Add(short a, short b); // 0x4d16d0
-};
-extern CUpgradeLinks_5d0 gUpgradeLinks;            // 0xbc5e00
+bool FileReadLine(FILE* f, char* buf, int size);   // 0x548950
+extern unsigned char gCarColours[][4];             // 0xbc5bc0: palette (r g b 255)
+extern CUpgradeLinks gUpgradeLinks;                // 0xbc5e00
 void AddWheelUpgrade_4d29e0(int cls, short model); // 0x4d29e0
 extern int gWheelUpgradeCount[2];                  // 0xbc5bb0: 4 shorts, cleared as 2 ints (declcheck-ok)
 static CModelInfoSlot* ModelByName_5d0(const char* name, int* id) {
@@ -1765,16 +1765,7 @@ void Load2dEffect_5d2050(const char* l) {
     PopCurrentTxd();
 }
 
-struct CStreamingInfo_5d2 {
-    bool GetCdPosnAndSize(int* pos, int* size); // 0x407780
-    void SetCdPosnAndSize(int pos, int size);   // 0x4077c0
-    short next, prev, nextOnCd;
-    unsigned char flags, img;
-    int cdOffset, cdSize;
-    unsigned char loadState;
-    char pad[3];
-};
-extern CStreamingInfo_5d2 gStreamingInfo[26316]; // 0x95c8a0
+extern CStreamingInfo_407 gStreamingInfo[26316]; // 0x95c8a0
 struct CImgSlot_5d2 {
     char name[0x28];
     char notPlayer;
@@ -2426,11 +2417,6 @@ void Func_5cdf10(unsigned int param_1, unsigned int param_2) {
     return;
 }
 
-class CSharedCode_414800 {
-public:
-    void CallShared_414800(int); // 0x414800
-};
-
 // Field offsets follow the original object layout.
 class CSharedBulkView_5cddb0 {
 public:
@@ -2440,7 +2426,7 @@ public:
 // 0x5d2ff0
 void CSharedBulkView_5cddb0::Func_5d2ff0(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x414800.
-    ((CSharedCode_414800*)this)->CallShared_414800(arg0);
+    ((CLinkList*)this)->Init(arg0);
 }
 
 // 0x5cdeb0
@@ -2616,7 +2602,7 @@ void Func_5d0880(const char* path, int img) {
             if (ok && gStreamingInfo[id].GetCdPosnAndSize(&pos, &size))
                 ok = false;
             if (ok) {
-                CStreamingInfo_5d2* info = &gStreamingInfo[id];
+                CStreamingInfo_407* info = &gStreamingInfo[id];
                 info->img = (unsigned char)img;
                 if (rec.sizeInArchive != 0)
                     rec.streamingSize = rec.sizeInArchive;

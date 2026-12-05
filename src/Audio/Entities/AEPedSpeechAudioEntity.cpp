@@ -163,12 +163,6 @@ void CAEPedSpeechAudioEntity::EnablePedSpeechForScriptSpeech() {
     }
 }
 
-struct CSlot_4eee {
-    void Func_4ee170(); // 0x4ee170
-};
-struct CAESound_4eee {
-    void Func_4fb700(); // 0x4fb700
-};
 // stops what the ped is saying: its talk task (secondary task 3) ends, a playing slot (state 5)
 // loses its sound, the slot is released (0x4ee170) or reset
 // 0x4eee40
@@ -181,8 +175,8 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
             ((CTaskComplexFacial*)((CTask*)((CTaskManager*)(*(char**)((*(char**)&this->m_Entity) + 0x47c) + 4))->GetTaskSecondary(3)))->StopAll();
     }
     if (*(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) == 5) {
-        if (((CAESound_4eee*)this->field_a0))
-            (((CAESound_4eee*)this->field_a0))->Func_4fb700();
+        if (((CAESound*)this->field_a0))
+            (((CAESound*)this->field_a0))->StopSoundAndForget();
         this->field_a0 = 0;
     }
     char* s = ((char*)gSpeechSlots) + this->m_speechSlot * 0x1c;
@@ -201,11 +195,11 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
         *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 4;
     } else {
         if (s[0x1a]) {
-            ((CSlot_4eee*)s)->Func_4ee170();
+            ((CAEPedSpeechSlot*)s)->Reset();
             (((char*)gSpeechSlots) + this->m_speechSlot * 0x1c)[0x1a] = 1;
             *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 4;
         } else
-            ((CSlot_4eee*)s)->Func_4ee170();
+            ((CAEPedSpeechSlot*)s)->Reset();
     }
     this->m_IsPlayingSpeech = 0;
     if (this->m_PedAudioType == 2)
@@ -775,9 +769,6 @@ CPed* FindPlayerPed_4ps(int player);         // 0x560ee0
 float GetStatValue_4ps(unsigned short stat); // 0x56f540
 int GetCollectableArea_4448b0(CVector v);    // 0x4448b0 (1: gang territory)
 int GetTextureKey_54d090(const char* name);  // 0x54d090 (a texture name's hash)
-struct CPedModelInfo_4ps {
-    void Func_4d1510(); // 0x4d1510
-};
 
 // a speech sound's update: playing (state 5) it follows the ped (stopped while the ped is in water,
 // +0x46c bit 0x8000 / +0x754 2); ended, the slot is freed (or handed back to a conversation, state 4)
@@ -1261,7 +1252,7 @@ bool CAEPedSpeechAudioEntity::Func_4f08f0(int model) {
     this->m_VoiceID = voice;
     if (voice < 0)
         return false;
-    ((CPedModelInfo_4ps*)mi)->Func_4d1510();
+    ((CPedModelInfo*)mi)->Func_4d1510();
     return true;
 }
 

@@ -98,14 +98,6 @@ int CTaskSimpleGoToPoint::GetTaskType() { return 900; }
 // a second out-of-line copy of the CTaskSimpleGoTo dtor
 // 0x691400 target: ??1CTaskSimpleGoTo@@UAE@XZ
 
-// a CTaskSimpleStandStill on the stack (ctor, slot 7 and dtor called directly)
-struct CStandStillLocal_691 {
-    CStandStillLocal_691(int time, char looped, char a2, float blend); // 0x651550
-    ~CStandStillLocal_691();                                           // 0x6515a0
-    bool ProcessPed(CPed* ped);                                        // 0x6515b0
-    char b[0x20];
-};
-
 // 0x691410
 bool CTaskSimpleGoToPoint::MakeAbortable(void* a, int b, void* c) {
     CPed* ped = (CPed*)a;
@@ -115,7 +107,7 @@ bool CTaskSimpleGoToPoint::MakeAbortable(void* a, int b, void* c) {
             bit1 = 1;
             return false;
         }
-        CStandStillLocal_691 s(0, 0, 0, 8.0f);
+        CTaskSimpleStandStill s(0, 0, 0, 8.0f);
         s.ProcessPed(ped);
     }
     return true;

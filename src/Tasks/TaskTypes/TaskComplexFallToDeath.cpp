@@ -7,10 +7,6 @@
 // 0x6a4840
 int CTaskComplexFallToDeath::GetTaskType() { return 277; }
 
-class CVtBulkCall_639a30 {
-public:
-    void Call(); // 0x639a30
-};
 extern void* gDraftVtable_8bb754[]; // 0x8bb754
 
 // Field offsets follow the original object layout.
@@ -25,7 +21,7 @@ public:
 // 0x6a47e0
 unsigned int* CVtBulkView_6a47e0::Func_6a47e0(unsigned char param_2, unsigned int* param_3, unsigned char param_4, unsigned char param_5) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a30*)(param_1))->Call();
+    ((CTaskComplex*)(param_1))->Func_639a30();
     *param_1 = (uintptr_t)gDraftVtable_8bb754;
     param_1[3] = *param_3;
     param_1[4] = param_3[1];

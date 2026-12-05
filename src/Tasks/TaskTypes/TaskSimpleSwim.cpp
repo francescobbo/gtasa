@@ -6,6 +6,9 @@
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
 #include "Fx.h"
+#include "FxManager.h"
+#include "PlayerPed.h"
+#include "AEAudioEntity.h"
 #include "PedIntelligence.h"
 #include "EventGroup.h"
 #include "DamageCalc.h"
@@ -18,9 +21,6 @@ extern float g_949224;            // 0x949224 (15.0)
 extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
 unsigned DrivingStatFrameTime();  // 0x41cbe0 the frame time in ms (name from unit_560fe0.cpp)
 float GetStatModifier(int which); // 0x570260
-struct CPlayerView_6b8 {
-    void Func_627620(char flag, float f); // 0x627620 (the player ped)
-};
 
 extern float g_8a1dc8;          // 0x8a1dc8
 extern char* g_bc612c;          // 0xbc612c (a pointer; its +0x58c word is read)
@@ -142,76 +142,59 @@ void CTaskSimpleSwim::Func_6b6900(void* ped) {
 }
 
 // Callees of 0x6b7190 / 0x6b7940 / 0x6b7ae0 (placeholders; __thiscall callees get no object here).
-static char* Anim6b7(void* clump, int id) { return (char*)Func_4e07c0(clump, id); } // 0x4e07c0 (anim by id)
-static inline float Func_854350(float x) { return (float)cos((double)x); }          // 0x854350 _CIcos (x87: the argument is in st0)
-static inline float Func_854480(float x) { return (float)sin((double)x); }          // 0x854480 _CIsin (x87: the argument is in st0)
-float Func_854b20();                                                                // 0x854b20 (x87 result, blend factor)
-char Func_725b30(float x, float y, float z, float* level, bool waves, int normal);  // 0x725b30 water level
-float Func_404350(float a, float b);                                                // 0x404350 Min
-struct CPedAudio_swim {
-    void Func_4ed9e0(int ev, float a, float b, void* c, int d, int e, int f); // 0x4ed9e0 (this = ped + 0x138, the ped's audio entity; ret 0x1c)
-};
+static char* Anim6b7(void* clump, int id) { return (char*)Func_4e07c0(clump, id); }                                       // 0x4e07c0 (anim by id)
+static inline float Func_854350(float x) { return (float)cos((double)x); }                                                // 0x854350 _CIcos (x87: the argument is in st0)
+static inline float Func_854480(float x) { return (float)sin((double)x); }                                                // 0x854480 _CIsin (x87: the argument is in st0)
+float Func_854b20();                                                                                                      // 0x854b20 (x87 result, blend factor)
+char Func_725b30(float x, float y, float z, float* level, bool waves, int normal);                                        // 0x725b30 water level
+float Func_404350(float a, float b);                                                                                      // 0x404350 Min
 void __fastcall Ctor_4b2990(void* self, int, float r, float g, float b, float a, float size, float rotation, float life); // 0x4b2990 CFxPrtMult::CFxPrtMult (ret 0x1c)
-struct CFxSys_swim {
-    void AddParticle(float* pos, float* vel, float time, void* mult, float rotation, float brightness, float maxBrightness, int local); // 0x4b1a90 (CFxSystem::AddParticle, ret 0x20)
-};
-extern CFxSys_swim* gFxSys_b125e8;                   // 0xb125e8
-extern CFxSys_swim* gFxSys_b12614;                   // 0xb12614
-float Func_54ced0(float a, float b, DArg c, DArg d); // 0x54ced0 (x87 result)
-float Func_54c9d0(float a);                          // 0x54c9d0 (x87 result)
-void* Func_761890(void* a);                          // 0x761890 (ped's clump root)
-int Func_7f99a0(void* root, int id);                 // 0x7f99a0 bone index by id
-char* Func_7f9920(void* root);                       // 0x7f9920 bone array base
-void __fastcall Func_4b19f0(void* fx, int);          // 0x4b19f0 (ECX = fx)
-struct CFxSysCall_swim {
-    void Func_4b1c70(void* m); // 0x4b1c70
-    void Func_4b1fc0(int a);   // 0x4b1fc0
-}; // (this = the ripple fx at +0x5c)
-void* Func_827290();       // 0x827290 RwMatrixCreate
-int Func_8260c0(void* m);  // 0x8260c0 RwMatrixUpdate
-void Func_827260(void* m); // 0x827260 RwMatrixDestroy
-struct CFx_swim {
-    void Func_4a7890(float* pos); // 0x4a7890 (this = the particle front end at 0xb125e0)
-};
-extern CFx_swim gFx_b125e0; // 0xb125e0
-struct CPedCall_swim {
-    char Func_5fb9a0(); // 0x5fb9a0 (CPed::IsPlayer)
-};
-int Func_853e30();               // 0x853e30
-int Func_407320(int lo, int hi); // 0x407320 random in range
-extern double g_8a2238;          // 0x8a2238
-extern double g_8a1fc0;          // 0x8a1fc0
-extern double g_8b1508;          // 0x8b1508
-extern double g_8a8cc8;          // 0x8a8cc8
-extern double g_8a1ef0;          // 0x8a1ef0
-extern double g_8bbc38;          // 0x8bbc38
-extern double g_8add88;          // 0x8add88
-extern double g_8a32e8;          // 0x8a32e8
-extern float g_8a3954;           // 0x8a3954
-extern double g_8a2300;          // 0x8a2300
-extern double g_8b7f88;          // 0x8b7f88
-extern double g_8a2258;          // 0x8a2258
-extern float g_8bbb70;           // 0x8bbb70
-extern float g_8bbba0;           // 0x8bbba0
-extern double g_8a1e28;          // 0x8a1e28
-extern double g_8bbc30;          // 0x8bbc30
-extern double g_8a30c0;          // 0x8a30c0
-extern double g_8a1d10;          // 0x8a1d10
-extern double g_8a2490;          // 0x8a2490
-extern double g_8ade08;          // 0x8ade08
-extern double g_8a1dd8;          // 0x8a1dd8
-extern float g_8bbc28;           // 0x8bbc28
-extern double g_8a2b68;          // 0x8a2b68
-extern float g_8a23c4;           // 0x8a23c4
-extern float g_8bbb80;           // 0x8bbb80
-extern float g_8a2550;           // 0x8a2550
-extern float g_8a1fc8;           // 0x8a1fc8
-extern float g_8a1e20;           // 0x8a1e20
-extern float g_8a1f3c;           // 0x8a1f3c
-extern float g_8bbb98;           // 0x8bbb98
-extern float g_8a1f38;           // 0x8a1f38
-extern float g_ca6d68[];         // 0xca6d68 (a 3-float vector)
-extern unsigned char g_ca6d84;   // 0xca6d84 (bit 0: the one-time init of 0x6b7ae0 is done)
+extern CFxSystem* gFxSys_b125e8;                                                                                          // 0xb125e8
+extern CFxSystem* gFxSys_b12614;                                                                                          // 0xb12614
+float Func_54ced0(float a, float b, DArg c, DArg d);                                                                      // 0x54ced0 (x87 result)
+float Func_54c9d0(float a);                                                                                               // 0x54c9d0 (x87 result)
+void* Func_761890(void* a);                                                                                               // 0x761890 (ped's clump root)
+int Func_7f99a0(void* root, int id);                                                                                      // 0x7f99a0 bone index by id
+char* Func_7f9920(void* root);                                                                                            // 0x7f9920 bone array base
+void __fastcall Func_4b19f0(void* fx, int);                                                                               // 0x4b19f0 (ECX = fx)
+void* Func_827290();                                                                                                      // 0x827290 RwMatrixCreate
+int Func_8260c0(void* m);                                                                                                 // 0x8260c0 RwMatrixUpdate
+void Func_827260(void* m);                                                                                                // 0x827260 RwMatrixDestroy
+int Func_853e30();                                                                                                        // 0x853e30
+int Func_407320(int lo, int hi);                                                                                          // 0x407320 random in range
+extern double g_8a2238;                                                                                                   // 0x8a2238
+extern double g_8a1fc0;                                                                                                   // 0x8a1fc0
+extern double g_8b1508;                                                                                                   // 0x8b1508
+extern double g_8a8cc8;                                                                                                   // 0x8a8cc8
+extern double g_8a1ef0;                                                                                                   // 0x8a1ef0
+extern double g_8bbc38;                                                                                                   // 0x8bbc38
+extern double g_8add88;                                                                                                   // 0x8add88
+extern double g_8a32e8;                                                                                                   // 0x8a32e8
+extern float g_8a3954;                                                                                                    // 0x8a3954
+extern double g_8a2300;                                                                                                   // 0x8a2300
+extern double g_8b7f88;                                                                                                   // 0x8b7f88
+extern double g_8a2258;                                                                                                   // 0x8a2258
+extern float g_8bbb70;                                                                                                    // 0x8bbb70
+extern float g_8bbba0;                                                                                                    // 0x8bbba0
+extern double g_8a1e28;                                                                                                   // 0x8a1e28
+extern double g_8bbc30;                                                                                                   // 0x8bbc30
+extern double g_8a30c0;                                                                                                   // 0x8a30c0
+extern double g_8a1d10;                                                                                                   // 0x8a1d10
+extern double g_8a2490;                                                                                                   // 0x8a2490
+extern double g_8ade08;                                                                                                   // 0x8ade08
+extern double g_8a1dd8;                                                                                                   // 0x8a1dd8
+extern float g_8bbc28;                                                                                                    // 0x8bbc28
+extern double g_8a2b68;                                                                                                   // 0x8a2b68
+extern float g_8a23c4;                                                                                                    // 0x8a23c4
+extern float g_8bbb80;                                                                                                    // 0x8bbb80
+extern float g_8a2550;                                                                                                    // 0x8a2550
+extern float g_8a1fc8;                                                                                                    // 0x8a1fc8
+extern float g_8a1e20;                                                                                                    // 0x8a1e20
+extern float g_8a1f3c;                                                                                                    // 0x8a1f3c
+extern float g_8bbb98;                                                                                                    // 0x8bbb98
+extern float g_8a1f38;                                                                                                    // 0x8a1f38
+extern float g_ca6d68[];                                                                                                  // 0xca6d68 (a 3-float vector)
+extern unsigned char g_ca6d84;                                                                                            // 0xca6d84 (bit 0: the one-time init of 0x6b7ae0 is done)
 static float Abs6b(float f) { return f < 0.0f ? -f : f; }
 
 // 0x6b7190
@@ -436,8 +419,8 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             }
         }
         if ((*(void**)&this->field_5c) != 0) {
-            ((CFxSysCall_swim*)(*(void**)&this->field_5c))->Func_4b1c70(fx);
-            ((CFxSysCall_swim*)(*(void**)&this->field_5c))->Func_4b1fc0(1);
+            this->field_5c->Func_4b1c70((unsigned int*)fx);
+            this->field_5c->Func_4b1fc0(1);
         }
         Func_827260(fx);
     } else if ((*(void**)&this->field_5c) != 0) {
@@ -457,8 +440,8 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         Ctor_4b2990(buf74, 0, 1.0f, 1.0f, 1.0f, (float)g_8a23c4, (float)g_8bbb80, 0.0f, (float)g_8a1e20);
         float v58[3] = {0.0f, 0.0f, 0.0f};
         float v34[3] = {0.0f, 0.0f, 0.0f};
-        gFxSys_b12614->AddParticle(v34, v58, 0.0f, buf74, b + (float)g_8a2b68, (float)g_8a2550, (float)g_8a1fc8, 0);
-        ((CPedAudio_swim*)(p + 0x138))->Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
+        gFxSys_b12614->AddParticle((CVector*)v34, (CVector*)v58, 0.0f, (CFxPrtMult*)buf74, b + (float)g_8a2b68, (float)g_8a2550, (float)g_8a1fc8, false);
+        ((CAEPedAudioEntity*)(p + 0x138))->Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
         if (state != 2)
             return;
         char* root = (char*)Func_761890(*(void**)(p + 0x18));
@@ -476,7 +459,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
                 CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", (CVector*)near[i], 0, false);
                 if (fx) {
                     Func_4b19f0(fx, 0);
-                    ((CPedAudio_swim*)(p + 0x138))->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
+                    ((CAEPedAudioEntity*)(p + 0x138))->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
                 }
             }
         }
@@ -492,7 +475,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             if (state != 4)
                 return;
             int chance = 5;
-            if (((CPedCall_swim*)p)->Func_5fb9a0()) {
+            if (((CPed*)p)->IsPlayer()) {
                 GetStatModifier(8);
                 chance = Func_853e30();
             }
@@ -507,17 +490,17 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
                 Ctor_4b2990(g_ca6d68, 0, 1.0f, 1.0f, 1.0f, (float)g_8a1f3c, (float)g_8bbb98, 0.0f, (float)g_8a1e20);
             }
             float v40[3] = {0.0f, 0.0f, (float)g_8a1f38};
-            gFxSys_b125e8->AddParticle(bone, v40, 0.0f, g_ca6d68, (float)g_8a1dc8, (float)g_8a2550, (float)g_8a1fc8, 0);
+            gFxSys_b125e8->AddParticle((CVector*)bone, (CVector*)v40, 0.0f, (CFxPrtMult*)g_ca6d68, (float)g_8a1dc8, (float)g_8a2550, (float)g_8a1fc8, false);
             return;
         }
         if (this->pad_60[0] != 0)
             return;
         float sp[3] = {local_34, local_30, local_2c};
-        gFx_b125e0.Func_4a7890(sp);
+        gFx.Func_4a7890((CVector*)sp);
         this->pad_60[0] = 1;
         ev = 0x4b;
     }
-    ((CPedAudio_swim*)(p + 0x138))->Func_4ed9e0((int)ev, 0.0f, 1.0f, 0, 0, 0, 0);
+    ((CAEPedAudioEntity*)(p + 0x138))->Func_4ed9e0((int)ev, 0.0f, 1.0f, 0, 0, 0, 0);
 }
 
 // 0x6b7a70
@@ -559,10 +542,6 @@ extern float g_94937c;            // 0x94937c
 // 0x89c290 target: ??__Eg_ca6d8c@@YAXXZ
 float g_ca6d8c = g_94937c * 10.0; // 0xca6d8c
 
-class CTypedBulkCall_6b5760 {
-public:
-    void Call(); // 0x6b5760
-};
 void TypedBulkCall_639c10(int); // 0x639c10
 
 // Field offsets follow the original object layout.
@@ -574,7 +553,7 @@ public:
 // 0x6b82a0
 unsigned int CTypedBulkView_6b5690::Func_6b82a0(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_6b5760*)((unsigned int*)param_1))->Call();
+    ((CTaskSimpleSwim*)param_1)->CTaskSimpleSwim::~CTaskSimpleSwim();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_639c10((int)(param_1));
     }
@@ -689,7 +668,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
                 if (a)
                     v = (float)(a->speed * a->blendAmount + 1.0);
             }
-            ((CPlayerView_6b8*)ped)->Func_627620(flag, v);
+            ((CPlayerPed*)ped)->Func_627620(flag, v);
             if (field_8 && field_a != 4) {
                 double breath = ped->m_playerData->m_fBreath;
                 if (GetStatModifier(8) * 0.5 > breath)

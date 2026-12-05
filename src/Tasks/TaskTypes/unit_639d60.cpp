@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include "Object.h"
 #include "Ped.h"
+#include "BaseModelInfo.h"
 #include "Event.h"
 #include "tasks/TaskPlaceholders.h"
 #include "events/EventClasses.h"
@@ -257,9 +258,6 @@ struct CHandSignalIK_63a {
     bool HasChain(int chain, CPed* ped); // 0x636060
 };
 extern CHandSignalIK_63a gIkMgr; // 0xca21e0
-struct CHandSignalHeld_63a {
-    void* GetHeldObject(); // 0x5fc010
-};
 struct CHandSignalObject_63a {
     CEntity* Construct(int model, CPed* ped, char left); // 0x5b5d60
 };
@@ -282,7 +280,7 @@ static CEntity* CreateAnimatedHand_63a(int model, CPed* ped, char left, int anim
 void CHandSignalAnimRaw_63a::Start(CPed* ped) {
     float random = (float)((rand() & 0xffff) * 0.000030517578125);
     int animation = 0x140 - (int)(random * -5.0);
-    bool both = !((CHandSignalHeld_63a*)ped)->GetHeldObject() && !gIkMgr.HasChain(0, ped) && *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 0;
+    bool both = !ped->GetHeldEntity() && !gIkMgr.HasChain(0, ped) && *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 0;
     anim = Func_4de870(ped->m_rwObject, both ? 0x4d : 0x4e, animation, blend);
     anim->SetFinishCallback((AnimCallback)Func_639f60, this);
     if (group == -1)
@@ -333,9 +331,6 @@ bool CHandSignalSelection_63a::AlternateModels(CPed* ped) {
     }
 }
 
-struct CHandSignalStandStill_63a {
-    char* Construct(int time, char looped, char endOnIdle, float blend); // 0x651550
-};
 
 // Stand still while the animation and hand models stream in.
 // 0x63ac00
@@ -354,37 +349,31 @@ void* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(void* actor) {
     else
         field_14 &= ~8;
     void* memory = CTask::operator new(0x20);
-    return memory ? ((CHandSignalStandStill_63a*)memory)->Construct(0, 1, 0, 8.0f) : 0;
+    return memory ? ((CTaskSimpleStandStill*)memory)->Func_651550(0, 1, 0, 8.0f) : 0;
 }
 
 // 0x63acc0
 void* CTaskComplexPlayHandSignalAnim::CreateNextSubTask(void* p) { return 0; }
 
-struct CHandSignalModels_63a {
-    void AddRef();    // 0x4ceb90
-    void RemoveRef(); // 0x4ceba0
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    unsigned short field_8; // +0x8
-};
-extern CHandSignalModels_63a* gModelInfos[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[];        // 0xb12818
 extern CStreamingInfo_407 gStreamingInfo[];  // 0x95c8a0
 extern int gHandSignalAnimBlock_946644;      // 0x946644
 void RequestModel(int model, int flags);     // 0x408b00
 int GetAnimBlockIndex(const char* name);     // 0x4ddac0
 void AddAnimBlockRef(int block);             // 0x4de140
-struct CBuildHandSignalTask_63a {
-    CTask* Create(int type);
-};
+// kept: the real constructor (void Ctor_654f40) costs 0x63a9d0 its match; the original uses the returned this
 struct CSignalSequenceCtor_63a {
     CTaskComplexSequence* Construct(); // 0x654f40
+};
+struct CBuildHandSignalTask_63a {
+    CTask* Create(int type);
 };
 
 // 0x63a9d0
 CTask* CBuildHandSignalTask_63a::Create(int type) {
     if (type == 203) {
         void* memory = CTask::operator new(0x20);
-        return memory ? (CTask*)((CHandSignalStandStill_63a*)memory)->Construct(0, 1, 0, 8.0f) : 0;
+        return memory ? (CTask*)((CTaskSimpleStandStill*)memory)->Func_651550(0, 1, 0, 8.0f) : 0;
     }
     if (type != 425)
         return 0;
@@ -395,7 +384,7 @@ CTask* CBuildHandSignalTask_63a::Create(int type) {
     CTask* pause = 0;
     if (memory) {
         float random = (float)((rand() & 0xffff) * 0.000030517578125);
-        pause = (CTask*)((CHandSignalStandStill_63a*)memory)->Construct((int)(random * 1500.0), 0, 0, 8.0f);
+        pause = (CTask*)((CTaskSimpleStandStill*)memory)->Func_651550((int)(random * 1500.0), 0, 0, 8.0f);
     }
     sequence->AddTask(pause);
     memory = CTask::operator new(0x24);
@@ -485,8 +474,8 @@ void RemoveModel(int model);        // 0x408cd0
 // 0x63b620
 CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
     int firstModel = field_14 & 8 ? 0x18c : 0x18a;
-    CHandSignalModels_63a* left = gModelInfos[firstModel];
-    CHandSignalModels_63a* right = gModelInfos[firstModel + 1];
+    CBaseModelInfo* left = gModelInfos[firstModel];
+    CBaseModelInfo* right = gModelInfos[firstModel + 1];
     if (field_14 & 1)
         left->RemoveRef();
     if (field_14 & 2)
@@ -494,7 +483,7 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
     int block = gHandSignalAnimBlock_946644;
     if (field_14 & 4) {
         RemoveAnimBlockRef(block);
-    } else if ((left->field_8 == 0 || right->field_8 == 0) && block != -1 && *(unsigned short*)(gAnimBlocks[block] + 0x12) == 0) {
+    } else if ((left->m_nRefCount == 0 || right->m_nRefCount == 0) && block != -1 && *(unsigned short*)(gAnimBlocks[block] + 0x12) == 0) {
         RemoveModel(block + 0x63e7);
     }
 }
@@ -663,14 +652,6 @@ class CTypedBulkCall_4d8d70 {
 public:
     int Call(int); // 0x4d8d70
 };
-class CTypedBulkCall_4d8df0 {
-public:
-    void Call(unsigned int, unsigned int); // 0x4d8df0
-};
-class CTypedBulkCall_4d8e10 {
-public:
-    void Call(unsigned int, unsigned int); // 0x4d8e10
-};
 class CTypedBulkCall_4da100 {
 public:
     void Call(float*, float); // 0x4da100
@@ -709,7 +690,7 @@ void CTypedBulkView_639d60::Func_63a020(int param_2) {
 
     piVar1 = TypedBulkCall_4de870((int)(*(int*)(param_2 + 0x18)), (int)(this->field_10), (int)(this->field_14), (float)(this->field_18));
     this->field_8 = piVar1;
-    ((CTypedBulkCall_4d8e10*)((intptr_t)piVar1))->Call((unsigned int)(0x639f60), (unsigned int)(param_1));
+    ((CAnimBlendAssociation*)((intptr_t)piVar1))->Func_4d8e10((int)0x639f60, (int)(param_1));
     return;
 }
 
@@ -722,7 +703,7 @@ void Func_63a180(int param_1, int param_2) {
     *(unsigned char*)(param_2 + 0xc) = *(unsigned char*)(param_2 + 0xc) | 0x40;
     *(unsigned short*)(param_1 + 0x2e) = *(unsigned short*)(param_1 + 0x2e) | 0x2000;
     if (((*(unsigned char*)(param_1 + 0x2e) >> 3 & 1) == 0) && (*(int*)(param_1 + 0x30) != 2)) {
-        ((CTypedBulkCall_4d8df0*)(param_1))->Call((unsigned int)(0x639f60), (unsigned int)(param_2));
+        ((CAnimBlendAssociation*)(param_1))->Func_4d8df0((int)0x639f60, (int)(param_2));
         return;
     }
     *(unsigned char*)(param_2 + 0xc) = *(unsigned char*)(param_2 + 0xc) | 1;
@@ -737,7 +718,7 @@ void CTypedBulkView_639d60::Func_63a330(int param_2) {
 
     piVar1 = TypedBulkCall_4de870((int)(*(int*)(param_2 + 0x18)), (int)(this->field_10), (int)(this->field_14), (float)(this->field_18));
     this->field_8 = piVar1;
-    ((CTypedBulkCall_4d8df0*)((intptr_t)piVar1))->Call((unsigned int)(0x639f60), (unsigned int)(param_1));
+    ((CAnimBlendAssociation*)((intptr_t)piVar1))->Func_4d8df0((int)0x639f60, (int)(param_1));
     return;
 }
 
@@ -752,7 +733,7 @@ void CTypedBulkView_639d60::Func_63a4e0(int param_2) {
         piVar1 = TypedBulkCall_4de620((int)(*(int*)(param_2 + 0x18)), (int)(this->field_44), (unsigned int)((*(unsigned int*)&this->field_18)), (float)(this->field_48));
     }
     this->field_8 = piVar1;
-    ((CTypedBulkCall_4d8e10*)((intptr_t)piVar1))->Call((unsigned int)(0x639f60), (unsigned int)(param_1));
+    ((CAnimBlendAssociation*)((intptr_t)piVar1))->Func_4d8e10((int)0x639f60, (int)(param_1));
     return;
 }
 

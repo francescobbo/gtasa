@@ -10,16 +10,16 @@
 #include "PlayerPed.h"
 #include "PedIntelligence.h"
 #include "Vehicle.h"
+#include "Vector2D.h"
+#include "Buoyancy.h"
+#include "FxManager.h"
+#include "Intel.h"
+#include "Pad.h"
+#include "Placeable.h"
 
 extern char g_abaa48;               // 0xabaa48
 extern float gTimeStep;             // 0xc0fd50
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
-struct CVector2D_5fd {
-    float x, y;
-    void Normalise();  // 0x451f20
-    float Magnitude(); // 0x4219e0
-};
-
 static inline CVector* PosOf_5fd(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
@@ -52,7 +52,7 @@ void CPed::UpdateMoveSpeed() {
     else
         m_placement.heading = field_558;
     float* want = (float*)(self + 0x550);
-    CVector2D_5fd d;
+    CVector2D d;
     CPhysical* on = (CPhysical*)field_568;
     if (!on) {
         float* nrm = (float*)(self + 0x578);
@@ -60,7 +60,9 @@ void CPed::UpdateMoveSpeed() {
             d.x = want[0] - m_moveSpeed[0];
             d.y = want[1] - m_moveSpeed[1];
         } else {
-            CVector2D_5fd n = {nrm[0], nrm[1]};
+            CVector2D n;
+            n.x = nrm[0];
+            n.y = nrm[1];
             n.Normalise();
             m_moveSpeed[0] = 0.0f;
             m_moveSpeed[1] = 0.0f;
@@ -132,24 +134,14 @@ apply:
     m_moveSpeed[1] = m_moveSpeed[1] + d.y;
 }
 
-struct CBuoyancy_5fd {
-    bool Func_6f8240(CPhysical* e, float f, CVector* centre, CVector* force); // 0x6f8240
-};
-extern CBuoyancy_5fd gBuoyancy; // 0xcac938
-extern float gWaterLevel_5fd;   // 0xcac99c (set by 0x6f8240)
+extern CBuoyancy gBuoyancy;   // 0xcac938
+extern float gWaterLevel_5fd; // 0xcac99c (set by 0x6f8240)
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                          bool b3, bool b4, bool b5, int* b6); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
-struct CPlaceable_410 {
-    CMatrix* GetMatrix(); // 0x410120
-};
 float Func_578d80();                                                                      // 0x578d80
 float Func_578da0();                                                                      // 0x578da0
 float Func_578dc0();                                                                      // 0x578dc0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-struct CFx_5fd {
-    void Func_4a7890(CVector* pos); // 0x4a7890 (splash)
-};
-extern CFx_5fd gFx;         // 0xb125e0
 extern CAudioEngine gAudio; // 0x93c998
 // CEventInWater (EventClasses.h) is abstract there; built and destroyed by hand in a local buffer
 struct CEventInWater_5fd {
@@ -195,7 +187,7 @@ void CPed::ProcessBuoyancy() {
         CVector pos = *PosOf_5fd(this);
         char colPoint[0x2c];
         CEntity* hit;
-        if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), colPoint, &hit, false, true, false, false, false, false, false) && (hit->m_typeStatus & 7) == 2 && ((CVehicle*)hit)->m_nVehicleType == 5 && !(((CPhysical*)hit)->m_physicalFlags & 0x20000000) && 0.0f < ((CPlaceable_410*)hit)->GetMatrix()->at.z) {
+        if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), colPoint, &hit, false, true, false, false, false, false, false) && (hit->m_typeStatus & 7) == 2 && ((CVehicle*)hit)->m_nVehicleType == 5 && !(((CPhysical*)hit)->m_physicalFlags & 0x20000000) && 0.0f < ((CPlaceable*)hit)->GetMatrix()->at.z) {
             m_physicalFlags &= ~0x100u;
             return;
         }
@@ -270,23 +262,19 @@ void CPed::ProcessBuoyancy() {
         m_moveSpeed[2] = f * m_moveSpeed[2];
 }
 
-class CTypedBulkCall_61ce70 {
-public:
-    void Call(int); // 0x61ce70
-};
 
 // 0x5fc410
 void CPed::Func_5fc410() {
     int param_1 = (intptr_t)this;
     if ((this->m_pedType != 0) && (this->m_pedType != 1)) {
         if (this->m_createdBy != '\x02') {
-            ((CTypedBulkCall_61ce70*)((*(int*)&this->m_intelligence)))->Call((int)((int)*(char*)((*(int*)&this->m_pedStats) + 0x32)));
+            ((CIntel*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)((int)*(char*)((*(int*)&this->m_pedStats) + 0x32)));
             return;
         }
-        ((CTypedBulkCall_61ce70*)((*(int*)&this->m_intelligence)))->Call((int)(-1));
+        ((CIntel*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)(-1));
         return;
     }
-    ((CTypedBulkCall_61ce70*)((*(int*)&this->m_intelligence)))->Call((int)(-2));
+    ((CIntel*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)(-2));
     return;
 }
 
@@ -549,14 +537,6 @@ void CPed::MoveToNearbyFreeSpot() {
     *PosOf_5fd(this) = c2;
 }
 
-class CNextBulkCall_550650 {
-public:
-    short Call(); // 0x550650
-};
-class CNextBulkCall_550700 {
-public:
-    short Call(); // 0x550700
-};
 extern float gNextDraft_8a3410;                        // 0x8a3410
 extern float gNextDraft_8b6f00;                        // 0x8b6f00
 float NextBulkCall_54ca40(float);                      // 0x54ca40
@@ -646,10 +626,10 @@ long double CPed::Func_5fd6a0(float param_2) {
     if (((this->m_pedType == 0) || (this->m_pedType == 1)) &&
         ((*(int*)&this->m_playerData) != 0)) {
         pvVar4 = NextBulkCall_550530((int)(0));
-        sVar3 = ((CNextBulkCall_550650*)(pvVar4))->Call();
+        sVar3 = ((CPad*)(pvVar4))->Func_550650();
         fVar2 = (float)(int)sVar3;
         pvVar4 = NextBulkCall_550530((int)(0));
-        sVar3 = ((CNextBulkCall_550700*)(pvVar4))->Call();
+        sVar3 = ((CPad*)(pvVar4))->Func_550700();
         if ((float)(int)sVar3 == 0.0) {
             if (fVar2 <= 0.0) {
                 if (fVar2 < 0.0) {

@@ -2,27 +2,14 @@
 #include <stddef.h> // intptr_t
 #include "Task.h"
 #include "Referenced.h"
+#include "IKChain.h"
 #include "tasks/TaskSimpleClasses.h"
 
-class CBranchBulkCall_568cf0 {
-public:
-    void Call(void*); // 0x568cf0
-};
-class CBranchBulkCall_635b80 {
-public:
-    void Call(int); // 0x635b80
-};
-class CBranchBulkCall_568e60 {
-public:
-    void Call(void*); // 0x568e60 RegisterReference (ecx = the entity)
-};
+// kept: 0x635ba0 takes the three dwords as scalars here; IKChain_c::Func_635ba0(int, CVector) copies the vector
+// and 0x656830 loses match
 class CBranchBulkCall_635ba0 {
 public:
     void Call(unsigned int, unsigned int, unsigned int, unsigned int); // 0x635ba0 (+0x2c, then the three dwords at +0x30..+0x38)
-};
-class CBranchBulkCall_635bc0 {
-public:
-    void Call(char); // 0x635bc0
 };
 extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
 
@@ -35,13 +22,13 @@ void CTaskSimpleIKPointArm::Func_656830(unsigned int param_2, int param_3, unsig
 
     piVar1 = (int*)(param_1 + 0x28);
     if ((*(void**)&this->field_28) != (void*)0x0) {
-        ((CBranchBulkCall_568cf0*)((*(void**)&this->field_28)))->Call((void*)(piVar1));
+        this->field_28->RemoveReference((CReferenced**)piVar1);
     }
     *piVar1 = param_3;
     if (param_3 == 0) {
         (*(unsigned char*)&this->field_40) = 0;
     } else {
-        ((CBranchBulkCall_568e60*)param_3)->Call((void*)(piVar1));
+        ((CReferenced*)param_3)->AddReference((CReferenced**)piVar1);
         (*(unsigned char*)&this->field_40) = 1;
     }
     (*(unsigned int*)&this->field_3c) = *(unsigned int*)&param_8;
@@ -56,9 +43,9 @@ void CTaskSimpleIKPointArm::Func_656830(unsigned int param_2, int param_3, unsig
     this->field_50 = iVar2 + param_9;
     (*(unsigned int*)&this->field_54) = 0;
     if (((intptr_t)this->field_10) != 0) {
-        ((CBranchBulkCall_635b80*)(this->field_10))->Call((int)(*piVar1));
+        ((IKChain_c*)(this->field_10))->Func_635b80((int)(*piVar1));
         ((CBranchBulkCall_635ba0*)((this->field_10)))->Call((*(unsigned int*)&this->field_2c), (*(unsigned int*)&this->field_30.x), (*(unsigned int*)&this->field_30.y), (*(unsigned int*)&this->field_30.z));
-        ((CBranchBulkCall_635bc0*)((this->field_10)))->Call((char)('\x01'));
+        ((IKChain_c*)(this->field_10))->Func_635bc0(1);
     }
     return;
 }

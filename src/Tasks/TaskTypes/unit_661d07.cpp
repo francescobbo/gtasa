@@ -7,6 +7,7 @@
 #include "Text.h"
 #include "EventGroup.h"
 #include "Pad.h"
+#include "DamageMgr.h"
 #include <stdlib.h>
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
@@ -213,10 +214,6 @@ int Func_675820(CVehicle* veh, CPed* ped);             // 0x675820 the ped's sea
 int Func_675900_6627(CVehicle* veh, int door);         // 0x675900 seat index for the door
 void Func_675c90(void* veh, void* exclude, CPed* ped); // 0x675c90 tells the passengers
 bool PedsInSameGroup_6627(void* a, void* b);           // 0x613ac0
-struct CDamage_6627 {
-    int Func_6f5550(int door);             // 0x6f5550 door state
-    void Func_6f54e0(int door, int state); // 0x6f54e0
-};
 extern CPad gPad0Stick;     // 0xc007e8 pad 0
 extern int gGameLogicState; // 0x9e2358
 
@@ -416,10 +413,10 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             if (flag_10_2) {
                 char* v = (char*)field_c;
                 if (*(int*)(v + 0x590) == 0) {
-                    CDamage_6627* dm = (CDamage_6627*)(v + 0x5a0);
+                    CDamageManager* dm = (CDamageManager*)(v + 0x5a0);
                     int s = dm->Func_6f5550(field_14);
-                    if (s == 0 || ((CDamage_6627*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) == 2)
-                        ((CDamage_6627*)((char*)field_c + 0x5a0))->Func_6f54e0(field_14, ((CDamage_6627*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) + 1);
+                    if (s == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) == 2)
+                        ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f54e0(field_14, ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) + 1);
                 }
                 return CreateSubTask(0x516, ped);
             }
@@ -438,9 +435,9 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             bool pushed = false;
             veh = (char*)field_c;
             if (flag_10_0 && ped->IsPlayer() && *(int*)(veh + 0x590) == 0 && *(int*)(veh + 0x594) != 4 && *(int*)(veh + 0x594) != 3 && (!((double)gPad0Stick.GetAccelerate() < 255.0) || !((double)gPad0Stick.GetBrake() < 255.0))) {
-                CDamage_6627* dm = (CDamage_6627*)((char*)field_c + 0x5a0);
-                if ((dm->Func_6f5550(field_14) == 0 || ((CDamage_6627*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) == 2) && Func_675530_6627(field_c, field_14))
-                    ((CDamage_6627*)((char*)field_c + 0x5a0))->Func_6f54e0(field_14, ((CDamage_6627*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) + 1);
+                CDamageManager* dm = (CDamageManager*)((char*)field_c + 0x5a0);
+                if ((dm->Func_6f5550(field_14) == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) == 2) && Func_675530_6627(field_c, field_14))
+                    ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f54e0(field_14, ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_14) + 1);
                 pushed = true;
             }
             if (Func_675530_6627(field_c, field_14) && !pushed)

@@ -7,6 +7,7 @@ public:
     void AddItem(void* item, const void* rect);                 // 0x5688b0  (from IplStore.cpp)
     void DeleteItem(void* item);                                // 0x568630  (from unit_440b90.cpp)
     void ForAllMatching(float* pos, void (*cb)(float*, void*)); // 0x5685e0  (from IplStore.cpp)
+    CQuadTreeNode(const struct CRect& r, int depth);            // 0x568320
     ~CQuadTreeNode();                                           // 0x567fe0 frees the 4 children, then the item list at +0x10
     static void operator delete(void* p);                       // 0x568870 (pool)
     CQuadTreeNode* DeletingDtor_4045c0(unsigned char flags);    // 0x4045c0 the compiler's ??_G, written out

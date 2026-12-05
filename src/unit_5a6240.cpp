@@ -11,6 +11,7 @@
 #include "FurnGroup.h"
 #include "Unk_5a74b0.h"
 #include "Interior.h"
+#include "Ped.h"
 
 // Unit 0x5a6240-0x5a74b0 (split from unit_56061a.cpp; start: high objmap boundary).
 // 0x5a6520
@@ -219,17 +220,13 @@ public:
     char* field_14; // +0x14
 };
 
-class CBranchBulkCall_4b03d0 {
-public:
-    int Call(); // 0x4b03d0
-};
 unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 
 // 0x5a6440
 int CTypedBulkCall_5a6440::Call(unsigned char c) {
     char* head = this->field_c;
     if (c == 0xff) {
-        int n = ((CBranchBulkCall_4b03d0*)((char*)this + 0xc))->Call();
+        int n = ((CList_4b0300*)((char*)this + 0xc))->Func_4b03d0();
         float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
         int k = (int)((float)n * t);
         CListNode_4b0300* node = ((CList_4b0300*)((char*)this + 0xc))->GetAt(true, k);
@@ -408,10 +405,6 @@ void CTypedBulkView_5a6240::Func_5a6c70(int param_2, int param_3, unsigned int p
     return;
 }
 
-class CMoreBulkCall_5aa800 {
-public:
-    unsigned int Call(); // 0x5aa800
-};
 extern double gMoreDraft_8a1dd0;                                                          // 0x8a1dd0
 unsigned int* MoreBulkCall_8260d0(unsigned int*, unsigned int*, unsigned int*);           // 0x8260d0
 unsigned int MoreBulkCall_8225a0(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
@@ -494,7 +487,7 @@ void Interior_c::Func_5a6970(unsigned int param_2) {
     (*(unsigned int*)&this->pad_18[48]) = 0;
     MoreBulkCall_8267f0((uintptr_t)(puVar1), (float*)(&local_10), (float)(*(unsigned int*)((*(int*)&this->m_box) + 0x20)), (unsigned int)(0));
     MoreBulkCall_826c70((float*)(puVar1), (float*)(param_2), (int)(2));
-    uVar2 = ((CMoreBulkCall_5aa800*)((*(int*)&this->m_pGroup)))->Call();
+    uVar2 = (uintptr_t)((CNode_5ae1b0*)(intptr_t)(*(int*)&this->m_pGroup))->Func_5aa800();
     if (*(int*)(uVar2 + 0x18) != 0) {
         MoreBulkCall_8260d0((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)(*(int*)(*(int*)(uVar2 + 0x18) + 4) + 0x10));
         return;
@@ -641,11 +634,6 @@ unsigned int CTypedBulkCall_5a7330::Call(unsigned char c, float x, float y, int 
 // 0x5a62d0
 FurnitureSubGroup_c::~FurnitureSubGroup_c() {}
 
-class CLayoutBulkCall_4b03c0 {
-public:
-    void Call(); // 0x4b03c0
-};
-
 // Field offsets follow the original object layout.
 class CLayoutBulkView_5a6240 {
 public:
@@ -658,16 +646,12 @@ void CLayoutBulkView_5a6240::Func_5a6530() {
     int iVar1;
 
     for (iVar1 = *param_1; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
-        ((CLayoutBulkCall_4b03c0*)((void*)(iVar1 + 0xc)))->Call();
+        ((CList_4b0300*)((void*)(iVar1 + 0xc)))->Func_4b03c0();
     }
-    ((CLayoutBulkCall_4b03c0*)(param_1))->Call();
+    ((CList_4b0300*)(param_1))->Func_4b03c0();
     return;
 }
 
-class CBranchBulkCall_4b0520 {
-public:
-    unsigned int* Call(bool, int); // 0x4b0520
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 
@@ -691,10 +675,10 @@ int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
 
     if (param_2 < 0) {
         if (param_3 == 0xffffffff) {
-            ((CBranchBulkCall_4b03d0*)((void*)(param_1 + 0xc)))->Call();
+            ((CList_4b0300*)((void*)(param_1 + 0xc)))->Func_4b03d0();
             BranchBulkCall_853e0c();
             iVar1 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
-            pvVar2 = ((CBranchBulkCall_4b0520*)((void*)(param_1 + 0xc)))->Call((bool)(true), (int)(iVar1));
+            pvVar2 = ((CList_4b0300*)((void*)(param_1 + 0xc)))->GetAt((bool)(true), (int)(iVar1));
             return (intptr_t)pvVar2;
         }
         for (iVar1 = this->field_c; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
@@ -747,12 +731,12 @@ public:
 void CFurnitureDtor_5adf70::Func_5a6630() {
     int* param_1 = (int*)this;
     int iVar2 = 9;
-    ((CLayoutBulkCall_4b03c0*)((char*)this + 0x206c))->Call();
+    ((CList_4b0300*)((char*)this + 0x206c))->Func_4b03c0();
     do {
         for (int iVar1 = *param_1; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
-            ((CLayoutBulkCall_4b03c0*)((char*)iVar1 + 0xc))->Call();
+            ((CList_4b0300*)((char*)iVar1 + 0xc))->Func_4b03c0();
         }
-        ((CLayoutBulkCall_4b03c0*)(param_1))->Call();
+        ((CList_4b0300*)(param_1))->Func_4b03c0();
         param_1 += 3;
         iVar2--;
     } while (iVar2 != 0);
@@ -767,10 +751,6 @@ void WorldRemove(char* e);           // 0x57c480
 extern unsigned short gCount_c41b10; // 0xc41b10
 extern unsigned gTimeMs;             // 0xc0fd74
 extern CList_4b0300 gList_c3a564;    // 0xc3a564
-class CPedBulkCall_5fc010 {
-public:
-    char* Call(); // 0x5fc010 the ped's held entity
-};
 struct CDeletable_5a6a60 {
     virtual void Delete(int flags); // slot 0 (the deleting dtor)
 };
@@ -789,7 +769,7 @@ void CTypedBulkCall_5a6a60::Call() {
         CListNode_4b0300* next = node->next;
         char* ped = FindPlayerPed(-1);
         char* held = 0;
-        if (ped) held = ((CPedBulkCall_5fc010*)ped)->Call();
+        if (ped) held = (char*)((CPed*)ped)->GetHeldEntity();
         if (held && held == *(char**)((char*)node + 8) && (held[0x36] & 7) == 4 && (*(unsigned*)(held + 0x140) & 0x2000)) {
             gCount_c41b10++;
             held[0x13c] = 3;                                  // m_objectType

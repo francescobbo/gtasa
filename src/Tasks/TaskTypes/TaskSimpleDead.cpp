@@ -6,6 +6,7 @@
 #include "Ped.h"
 #include "Weapon.h"
 #include "Vector.h"
+#include "Unk_515960.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include <math.h>
@@ -22,14 +23,10 @@ bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, fl
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
 void AddParticle_652(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e,
                      int f, int g, float h, int life, float i); // 0x746680
-struct CListView_652 {
-    void Func_515a10(CPed* ped); // 0x515a10
-};
-CListView_652* Func_515ab0_652(); // 0x515ab0 the list at 0xbfc040, created on first use
+// Left as a copy: these two are not CPed methods (0x60bf60 is defined on CPlayerPed, 0x6e28b0 on
+// CAutomobile), and the receiver here is a non-player CPed.
 struct CPedView_652 {
     void Func_60bf60(int slot, float f); // 0x60bf60
-    void Func_45d9e0();                  // 0x45d9e0 drops the weapons
-    void Func_45d8f0();                  // 0x45d8f0
     void Func_6e28b0();                  // 0x6e28b0
 };
 
@@ -77,12 +74,12 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         ped->m_currentWeaponSlot = 0;
         if (!ped->IsPlayer()) {
             ((CPedView_652*)ped)->Func_60bf60(0, -1000.0f);
-            ((CPedView_652*)ped)->Func_45d9e0();
-            ((CPedView_652*)ped)->Func_45d8f0();
+            ped->DropWeapons_45d9e0();
+            ped->Func_45d8f0();
         }
         CEventDeadPed ev((CReferenced*)ped, (field_c >> 1) & 1, field_8);
         GetEventGlobalGroup()->Add(&ev, false);
-        Func_515ab0_652()->Func_515a10(ped);
+        Func_515ab0()->Func_515a10(ped);
     }
     bool lean = false;
     if (!(field_c & 1) && (field_c & 2) && (ped->field_46c & 1)) {

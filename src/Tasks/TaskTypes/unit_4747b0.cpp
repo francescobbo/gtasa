@@ -2,6 +2,8 @@
 // slots 8-10 (the template is in include/tasks/TaskComplexSeekEntity.h; the ctor, dtor, slots 4 and 6
 // and CreateSubTask are in src/Tasks/TaskTypes/unit_46f3a0.cpp).
 #include "tasks/TaskComplexSeekEntity.h"
+#include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "PedGroup.h"
 #include "Matrix.h"
 #include "Vehicle.h"
@@ -14,20 +16,8 @@ bool Func_624a40(CVector* pos);                                                 
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 
-// the subtasks' calls these slots make (views)
-struct CStandStillLocal_474 {                                            // CTaskSimpleStandStill (0x20) on the stack
-    CStandStillLocal_474(int time, bool looped, bool idle, float blend); // 0x651550
-    ~CStandStillLocal_474();                                             // 0x6515a0
-    bool ProcessPed(CPed* ped);                                          // 0x6515b0
-    char pad[0x20];
-};
-struct CGoToSetTarget_475 {
-    void SetTarget(CVector* p, float r, float r2, char force); // 0x46fdd0 CTaskComplexGoToPointAndStandStill
-};
-struct CFollowSetTarget_475 {
-    void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool force); // 0x69bf60 CTaskComplexFollowNodeRoute
-};
-struct CSeekMatrix_475 : CMatrix { // a CMatrix with the attached rw matrix cleared, destroyed at the end
+// kept as a copy of CMatrix: a plain CMatrix local with the two stores changes ControlSubTask's frame (0x94 vs 0x98)
+struct CSeekMatrix_475 : CMatrix {
     CSeekMatrix_475() {
         m_attached = 0;
         m_ownsAttached = 0;
@@ -103,7 +93,7 @@ void* CTaskComplexSeekEntity<T>::CreateNextSubTask(void* p) {
         case 0x398:
             return r;
         case 0xdb: {
-            CStandStillLocal_474 still(-1, false, false, 8.0f);
+            CTaskSimpleStandStill still(-1, false, false, 8.0f);
             still.ProcessPed(ped);
             return r;
         }
@@ -243,7 +233,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
                         goto done;
                     }
                 }
-                ((CFollowSetTarget_475*)m_pSubTask)->SetTarget(ped, &pos, radius, radius2, field_24, false);
+                ((CTaskComplexFollowNodeRoute*)m_pSubTask)->SetTarget(ped, &pos, radius, radius2, field_24, false);
             } else if (!(*((unsigned char*)m_pSubTask + 0x24) & 0x10)) {
                 if (radius3 != 0.0f) {
                     float lim = (radius3 + 1.0) * (radius3 + 1.0);
@@ -253,7 +243,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
                         goto done;
                     }
                 }
-                ((CGoToSetTarget_475*)m_pSubTask)->SetTarget(&pos, radius, radius2, 0);
+                ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&pos, radius, radius2, 0);
             }
         done:
             result = m_pSubTask;

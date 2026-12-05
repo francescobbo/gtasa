@@ -41,14 +41,6 @@ public:
 };
 
 // the task ctors this unit calls (classes in tasks/TaskComplexClasses.h are abstract there)
-struct CTaskMgrF_4cb {
-    CTask* FindActiveTaskByType(int t); // 0x6ad8f0
-};
-struct CIntelF_4cb {
-    char pad[4];
-    CTaskMgrF_4cb taskMgr;
-    int Func_61e170(); // 0x61e170
-};
 struct CTaskCtors2_4cb {
     void Ctor_6939c0(void* ped, CVector* pos, int moveState);                        // 0x6939c0 (a 0x60-byte task)
     void Ctor_6b0e00(const char* name, void* ped, int a, float b, int c, CVector v); // 0x6b0e00 (a 0x74-byte task)
@@ -66,9 +58,6 @@ extern void* gVtbl[];                                                           
 extern void* gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca[];                         // 0x8a54c0
 extern int g_ca5118_4ca[];                                                             // 0xca5118 (64-byte records, +0 in use)
 bool Func_4c5680(void* ped, void* other, CEvent* e);                                   // 0x4c5680
-struct CTaskMgr2_4ca {
-    CTask* FindActiveTaskByType(int t); // 0x6ad8f0
-};
 struct CWeaponInfo_4ca {
     int fireType;
     float range;
@@ -101,17 +90,8 @@ struct CObj_ca21e0_4c6 {
     void Func_636750(const char* name, void* ped, void* target, int time, int b, CVector* pos, int c, float r,
                      int d, int e, int f); // 0x636750
 };
-extern CObj_ca21e0_4c6 gObj_ca21e0_4c6; // 0xca21e0
-void* FindPedGroupOf(void* ped);        // 0x6139f0
-struct CIntel_4c6 {
-    CTask* Func_61d280(int type); // 0x61d280
-    int Func_61e170();            // 0x61e170
-    void Func_422240(int a);      // 0x422240
-};
-struct CTaskMgrF_4c6 {
-    CTask* FindActiveTaskByType(int t); // 0x6ad8f0
-    CTask* GetSimplestActiveTask();     // 0x6adb90
-};
+extern CObj_ca21e0_4c6 gObj_ca21e0_4c6;                                       // 0xca21e0
+void* FindPedGroupOf(void* ped);                                              // 0x6139f0
 float RandomFloat(float lo, float hi);                                        // 0x41cc40
 bool Func_6399d0_4c6(CTask* t);                                               // 0x6399d0
 unsigned char BuildObjectDetour(void* a, void* b, void* c, void* pts, int d); // 0x611710
@@ -173,7 +153,7 @@ void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simple
     if (!other)
         return;
     char* me = ped;
-    ((CTaskMgrF_4c6*)((*(char**)&other->m_intelligence) + 4))->GetSimplestActiveTask(); // sic: result unused
+    ((CTaskManager*)((*(char**)&other->m_intelligence) + 4))->GetSimplestActiveTask(); // sic: result unused
     CVector* pm = Pos_4c6(me);
     CVector* po = Pos_4c6((char*)other);
     CVector d = {po->x - pm->x, po->y - pm->y, po->z - pm->z};
@@ -186,8 +166,8 @@ void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simple
     int cs = e->field_30;
     int os = e->field_32;
     CTask* result = 0;
-    CIntel_4c6* intel = *(CIntel_4c6**)(me + 0x47c);
-    CTaskMgrF_4c6* tm = (CTaskMgrF_4c6*)((char*)intel + 4);
+    CPedIntelligence* intel = *(CPedIntelligence**)(me + 0x47c);
+    CTaskManager* tm = (CTaskManager*)((char*)intel + 4);
     void* myGroup = FindPedGroupOf(me);
     if (myGroup) {
         char* myLeader = (char*)((CMembership*)((char*)myGroup + 8))->GetLeader();
@@ -229,7 +209,7 @@ void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simple
                     field_2c = Say_4c6();
             }
         } else if ((char*)other != otherLeader) {
-            if (!myLeader || (*(CIntel_4c6**)(myLeader + 0x47c))->Func_61e170() != 1)
+            if (!myLeader || (*(CPedIntelligence**)(myLeader + 0x47c))->Func_61e170() != 1)
                 goto done;
         }
         {
@@ -334,12 +314,9 @@ rest:
 done:
     field_24 = result;
     if (result && ((CPed*)other)->IsPlayer())
-        (*(CIntel_4c6**)(me + 0x47c))->Func_422240(1);
+        (*(CPedIntelligence**)(me + 0x47c))->Func_422240(1);
 }
 
-struct CBuildingCollision_4c8 {
-    bool Func_4b49d0(void* ped); // 0x4b49d0 (on the event) head-on for ped?
-};
 struct CTaskCtors_4c8 {
     void WalkRoundObject_67b6f0(int mode, void* target, void* building); // 0x67b6f0 CTaskComplexWalkRoundObject
     void HitHead_679530();                                               // 0x679530 CTaskSimpleHitHead
@@ -378,13 +355,13 @@ void CEventHandler_4cd::Response_4c86a0(CEvent* ev, CTask* active, CTask* simple
         return;
     CVector* a = (CVector*)(e + 0x18);
     CVector* b = (CVector*)(e + 0x24);
-    bool headOn = ((CBuildingCollision_4c8*)e)->Func_4b49d0(ped);
+    bool headOn = ((CEventBuildingCollision*)e)->IsHeadOnFor(ped);
     int mode = ((CEventBuildingCollision*)ev)->field_e;
     if (mode == 1)
         return;
-    CTask* tA = (*(CIntel_4c6**)(ped + 0x47c))->Func_61d280(1000);
-    CTask* tB = (*(CIntel_4c6**)(ped + 0x47c))->Func_61d280(0x38b);
-    CTask* tC = (*(CIntel_4c6**)(ped + 0x47c))->Func_61d280(0x2ce);
+    CTask* tA = (*(CPedIntelligence**)(ped + 0x47c))->Func_61d280(1000);
+    CTask* tB = (*(CPedIntelligence**)(ped + 0x47c))->Func_61d280(0x38b);
+    CTask* tC = (*(CPedIntelligence**)(ped + 0x47c))->Func_61d280(0x2ce);
     active->GetTaskType(); // sic: both results unused
     Func_6c7c70(active);
     if (Func_4bacc0(building)) {
@@ -678,7 +655,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
         case 0x3fe: {
             if (!(*(unsigned*)(ped + 0x46c) & 0x100) || !veh || ped == (*(char**)&veh->m_driver))
                 return;
-            if (!((CTaskMgr2_4ca*)((char*)intel + 4))->FindActiveTaskByType(0x2c5))
+            if (!((CTaskManager*)((char*)intel + 4))->FindActiveTaskByType(0x2c5))
                 return;
             int w = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
             if (GetWeaponInfo_4ca(w, 1)->fireType != 1)
@@ -772,15 +749,15 @@ void CEventHandler_4cd::Response_4cbd30(CEvent* ev, CTask* active, CTask* simple
             field_24 = 0;
             return;
         case 0x395: {
-            CIntelF_4cb* intel = *(CIntelF_4cb**)(ped + 0x47c);
-            CTask* t = intel->taskMgr.FindActiveTaskByType(0x4b7);
+            CPedIntelligence* intel = *(CPedIntelligence**)(ped + 0x47c);
+            CTask* t = intel->m_taskManager.FindActiveTaskByType(0x4b7);
             bool inGroupTask = t != 0;
             if (moveState > 4) {
                 char* leader = t ? (char*)((CTaskComplexGangFollower*)t)->field_10 : 0;
                 if (t && leader) {
                     int rank = *(int*)(leader + 0x480) ? *(int*)(leader + 0x534)
-                                                       : (*(CIntelF_4cb**)(leader + 0x47c))->Func_61e170();
-                    CTask* t2 = (*(CIntelF_4cb**)(ped + 0x47c))->taskMgr.FindActiveTaskByType(0x38b);
+                                                       : (*(CPedIntelligence**)(leader + 0x47c))->Func_61e170();
+                    CTask* t2 = (*(CPedIntelligence**)(ped + 0x47c))->m_taskManager.FindActiveTaskByType(0x38b);
                     if (t2 && rank < 6) {
                         CVector* a = EntityPos_4cb(ped);
                         CVector* b = EntityPos_4cb(leader);
@@ -828,9 +805,6 @@ float LimitAngle(float angle);                                                  
 float GetRadianAngleBetweenPoints_54cae0(float a, float b, float c, float d);              // 0x54cae0
 int RandomInt_4ca0(int low, int high);                                                     // 0x407320
 
-struct CPedCollisionResponse_4ca0 {
-    void Func_626ca0(bool value); // 0x626ca0
-};
 extern CIkMgr gCollisionLook_4ca0; // 0xca21e0
 
 struct CCollisionResponseTask_4ca0 {
@@ -896,7 +870,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
     if (pedestrian->IsPlayer()) {
         if (longitudinal >= 3.0f || longitudinal <= fabs(forwardSpeed * 50.0f) || pedestrian->m_playerData->m_fMoveBlendRatio >= 1.0f || gCollisionLook_4ca0.Func_635f30(pedestrian))
             return;
-        ((CPedCollisionResponse_4ca0*)ped)->Func_626ca0(false);
+        ((CPed*)ped)->Func_626ca0(false);
         gCollisionLook_4ca0.Func_636750((intptr_t)"CompVhclPotCollResp", pedestrian, (intptr_t)vehicle, 1500,
                                         -1, 0, true, g_8a1f3c, 500, 3, 0);
         int weapon = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
@@ -1830,7 +1804,7 @@ void CEventHandler_4cd::Response_4c6a70(CEvent* ev, CTask* active, CTask* simple
     }
 done:
     if (field_24 && field_24->GetTaskType() == 0x1f9 && ((CVehicle*)veh)->m_driver && ((CVehicle*)veh)->m_driver->IsPlayer())
-        (*(CIntel_4c6**)(ped + 0x47c))->Func_422240(2);
+        (*(CPedIntelligence**)(ped + 0x47c))->Func_422240(2);
 }
 
 // half the time a pause of 0.5..1.5 s, else face the other entity and shake a fist (0x4c5fe0)
@@ -2020,12 +1994,12 @@ void CEventHandler_4cd::Response_4c7bd0(CEvent* ev, CTask* active, CTask* simple
     CTask* result = 0;
     bool keep = false;
     bool groupTask = false;
-    CIntel_4c6* intel = (*(CIntel_4c6**)&me->m_intelligence);
+    CPedIntelligence* intel = (*(CPedIntelligence**)&me->m_intelligence);
     CTask* follow = intel->Func_61d280(0x4b7);
-    CTask* walk = ((CTaskMgrF_4c6*)((*(char**)&me->m_intelligence) + 4))->FindActiveTaskByType(0x395);
-    CTask* t384 = ((*(CIntel_4c6**)&me->m_intelligence))->Func_61d280(0x384);
-    CTask* t38b = ((*(CIntel_4c6**)&me->m_intelligence))->Func_61d280(0x38b);
-    CTask* tf3 = ((*(CIntel_4c6**)&me->m_intelligence))->Func_61d280(0xf3);
+    CTask* walk = ((CTaskManager*)((*(char**)&me->m_intelligence) + 4))->FindActiveTaskByType(0x395);
+    CTask* t384 = ((*(CPedIntelligence**)&me->m_intelligence))->Func_61d280(0x384);
+    CTask* t38b = ((*(CPedIntelligence**)&me->m_intelligence))->Func_61d280(0x38b);
+    CTask* tf3 = ((*(CPedIntelligence**)&me->m_intelligence))->Func_61d280(0xf3);
     if (tf3 && !((CTaskComplexBeInGroup*)tf3)->field_c) {
         groupTask = true;
         if (gPedGroups[0].membership.CountMembers() <= 2)
@@ -2079,7 +2053,7 @@ void CEventHandler_4cd::Response_4c7bd0(CEvent* ev, CTask* active, CTask* simple
     if (((CPed*)other)->IsPlayer()) {
         field_2c = Say_4c6();
     } else {
-        CTaskMgrF_4c6* otm = (CTaskMgrF_4c6*)((*(char**)&other->m_intelligence) + 4);
+        CTaskManager* otm = (CTaskManager*)((*(char**)&other->m_intelligence) + 4);
         if (((CTaskMgr_4cd*)otm)->GetActiveTask() && ((CTaskMgr_4cd*)otm)->GetActiveTask()->GetTaskType() == 0x391 && RandomFloat(0.0f, 1.0f) < 0.25f) {
             float r = RandomFloat(0.0f, 1.0f);
             if (r < 0.33f)
@@ -2260,7 +2234,7 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
     int weapon = e->field_1c;
     if (!e->field_c) {
         bool repeated = DamageRepeated_4c95(this, e);
-        if (((CTaskMgrF_4c6*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x3ee) || me->IsPlayer() || repeated)
+        if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x3ee) || me->IsPlayer() || repeated)
             return;
         goto toward;
     }
@@ -2426,7 +2400,7 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
             }
         }
     repeat:
-        if (((CTaskMgrF_4c6*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x3ee) || me->IsPlayer() || DamageRepeated_4c95(this, e))
+        if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x3ee) || me->IsPlayer() || DamageRepeated_4c95(this, e))
             return;
         if (!ev->GetSourceEntity() || (((CEntity*)ev->GetSourceEntity())->m_typeStatus & 7) != 3)
             return;

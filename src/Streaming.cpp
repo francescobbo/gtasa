@@ -5,6 +5,8 @@
 #include "Directory.h"
 #include "StreamedScripts.h"
 #include "IdList.h"
+#include "MenuMgr.h"
+#include "AEAudioGameState.h"
 #include "PathFind.h"
 #include "Ped.h"
 #include "Vector.h"
@@ -275,12 +277,9 @@ bool ProcessLoadingChannel_40f330(int ch);                   // 0x40f330
 void Func_552b40();                                          // 0x552b40
 void Func_59cbe0();                                          // 0x59cbe0
 void CdStreamRead();                                         // 0x59cbf0
-struct CMenuMgr_407 {
-    void ShowMessage(const char* key, int a, int b); // 0x58cfd0 (thiscall on 0xc33938)
-};
-extern CMenuMgr_407 gMenu; // 0xc33938
-extern char g_c07783;      // 0xc07783
-extern int gNumRequests;   // 0x95c89c
+extern CMenuMgr gMenu;                                       // 0xc33938
+extern char g_c07783;                                        // 0xc07783
+extern int gNumRequests;                                     // 0x95c89c
 // 0x4078a0
 int IsStreamingBusy() {
     if (!g_c07783 && gNumRequests <= 5)
@@ -892,10 +891,7 @@ void RemoveCol_41b4c0(int slot);        // 0x41b4c0
 void RemoveIpl_404c00(int slot);        // 0x404c00
 extern CPathFind gPaths_408;            // 0x9e6a90
 void RemoveAnimBlock_4de0d0(int block); // 0x4de0d0
-struct CStreamedScriptRemoval_407 {
-    void Remove(int index); // 0x4760e0
-};
-extern CStreamedScriptRemoval_407 gStreamedScriptRemoval_407; // 0xabf4d0
+extern CStreamedScripts gStreamedScriptRemoval_407; // 0xabf4d0
 void Func_761230();                                           // 0x761230
 // unloads a model id (whatever it is), takes it off the lists and channels
 // 0x408cd0 target: ?RemoveModel_408cd0@@YAXH@Z
@@ -2601,13 +2597,9 @@ void FlushChannels_40f660() {
 }
 
 extern char gLoadingAll_9dd100; // 0x9dd100
-struct CCamera_40f8 : CPlaceable {
-    float Func_521af0(int a); // 0x521af0
-};
-extern CCamera_40f8 gCamera; // 0xbfc448
 // CPlaceable::GetPosition (0x404b30) as the original inlines it
 static __forceinline CVector* PosOf_40f8(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
-static __forceinline CVector* CamPos_40f8() { return PosOf_40f8(&gCamera); }
+static __forceinline CVector* CamPos_40f8() { return PosOf_40f8(&gAudioCamera); }
 extern CPathFind gPaths_40f8;                                    // 0x9e6a90
 extern int gNumRequests_40f8_copy;                               // 0xbffc6c
 extern char gUserPause, gCodePause;                              // 0xc0fd3a, 0xc0fd39
@@ -2646,7 +2638,7 @@ void Update_40f870() {
     gNumRequests_40f8_copy = gNumRequests;
     if (gUserPause || gCodePause)
         return;
-    float h = gCamera.Func_521af0(0);
+    float h = gAudioCamera.Func_521af0(0);
     h = CamPos_40f8()->z - h;
     if (!gIplLoadingDisabled && !g_c07783) {
         if (h < 50.0f) {
@@ -2974,7 +2966,7 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
             return true;
         }
     }
-    if (CamPos_40f8()->z - gCamera.Func_521af0(0) > 50.0) {
+    if (CamPos_40f8()->z - gAudioCamera.Func_521af0(0) > 50.0) {
         if (gNumPedModels >= 5 && RemoveLoadedPed_40c1c0())
             return true;
         if (gLoadedVehicles_95c80c.CountMembers() >= 5 && RemoveLoadedVehicle_40d220())

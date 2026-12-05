@@ -4,15 +4,9 @@
 #include "Referenced.h"
 #include "Entity.h"
 #include "IkMgr.h"
+#include "IKChain.h"
 extern CIkMgr gIkMgr; // 0xca21e0
 
-struct CIKChain_656 {                                                // the chain behind CTaskSimpleIKChain::field_10 (unit_6355d0.cpp)
-    void Func_635990(float f);                                       // 0x635990
-    void Func_635bc0(char c);                                        // 0x635bc0
-    void Func_635b80(int entity);                                    // 0x635b80 the target entity
-    void Func_635ba0(int boneId, CVector offset);                    // 0x635ba0 the target's bone and offset
-    void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0
-};
 struct CTaskSimpleCtor_656 {
     void Construct(); // 0x639a10 CTaskSimple::CTaskSimple
 };
@@ -101,7 +95,7 @@ bool CTaskSimpleIKChain::ProcessPed(void* ped) {
         }
         if (field_40 && !field_28) {
             field_40 = 0;
-            ((CIKChain_656*)field_10)->Func_635bc0(0);
+            ((IKChain_c*)field_10)->Func_635bc0(0);
             if (!field_54) {
                 if (field_8 == -1)
                     field_8 = 0;
@@ -122,7 +116,7 @@ bool CTaskSimpleIKChain::ProcessPed(void* ped) {
             field_44 = (field_4c - field_44) * t + field_44;
         }
     }
-    ((CIKChain_656*)field_10)->Func_635990(field_44);
+    ((IKChain_c*)field_10)->Func_635990(field_44);
     return false;
 }
 
@@ -185,7 +179,7 @@ bool CTaskSimpleIKLookAt::CreateIKChain(void* ped) {
                                   field_2c, field_30, field_3c, field_59);
     if (!field_10)
         return false;
-    ((CIKChain_656*)field_10)->Func_6362c0(5, false, true, false, 1);
+    ((IKChain_c*)field_10)->Func_6362c0(5, false, true, false, 1);
     return true;
 }
 
@@ -282,7 +276,7 @@ void CTaskSimpleIKLookAt::Func_6564b0(int unused0, CPed* ped, CEntity* entity, i
     field_50 = gTimeMs + blendTime;
     field_54 = 0;
     if (field_10) {
-        CIKChain_656* chain = (CIKChain_656*)field_10;
+        IKChain_c* chain = (IKChain_c*)field_10;
         chain->Func_635b80((int)field_28);
         chain->Func_635ba0(field_2c, field_30);
         chain->Func_635bc0(1);

@@ -420,6 +420,7 @@ void CBulkView_4b02b2::Func_4b0480(int* param_2, int* param_3) {
     return;
 }
 
+// kept: the real CFxListItem ctor through placement new adds a null check (0x4b0620 would not match)
 class CTypedBulkCall_4b02c0 {
 public:
     void Call(); // 0x4b02c0
@@ -463,14 +464,6 @@ void CMoreBulkView_4b02b2::Func_4b03e0(int* param_2) {
     return;
 }
 
-class CLayoutBulkCall_4b03c0 {
-public:
-    void Call(); // 0x4b03c0
-};
-class CLayoutBulkCall_4b0e40 {
-public:
-    void Call(); // 0x4b0e40
-};
 class CLayoutBulkCall_4b12c0 {
 public:
     void Call(); // 0x4b12c0
@@ -484,10 +477,10 @@ void CFxManager::Func_4b1020() {
     int iVar1;
     unsigned int* puVar2;
 
-    ((CLayoutBulkCall_4b0e40*)((intptr_t)param_1))->Call();
-    ((CLayoutBulkCall_4b03c0*)(param_1))->Call();
+    ((CFxManager*)param_1)->Func_4b0e40();
+    ((CList_4b0300*)(param_1))->Func_4b03c0();
     *(unsigned int*)((intptr_t)param_1 + 0x18) = 0;
-    ((CLayoutBulkCall_4b03c0*)((void*)((intptr_t)param_1 + 0x1c)))->Call();
+    ((CList_4b0300*)((void*)((intptr_t)param_1 + 0x1c)))->Func_4b03c0();
     LayoutBulkCall_766310((int)(*(int*)((intptr_t)param_1 + 0x28)));
     puVar2 = (unsigned int*)((intptr_t)param_1 + 0x8c);
     iVar1 = 8;
@@ -500,10 +493,6 @@ void CFxManager::Func_4b1020() {
     return;
 }
 
-class CBranchBulkCall_4b1880 {
-public:
-    void Call(); // 0x4b1880
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // Field offsets follow the original object layout.
@@ -517,7 +506,7 @@ public:
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned int CBranchBulkView_4b02b2::Func_4b08d0(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CBranchBulkCall_4b1880*)((void*)param_1))->Call();
+    ((CFxSystem*)((void*)param_1))->~CFxSystem();
     if ((param_2 & 1) != 0) {
         (gta_missing_at(0x4b08e2, "unwritten call in bulk reconstruction"));
     }
@@ -607,7 +596,7 @@ CFxSystem* CFxManager::Func_4b0b50(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix
 
 // 0x4b0e40
 // the systems' particles of each prim that belong to a dying system go back to the free list
-void CLayoutBulkCall_4b0e40::Call() {
+void CFxManager::Func_4b0e40() {
     CList_4b0300* systems = (CList_4b0300*)((char*)this + 0xc);
     CFxSystem* sys = (CFxSystem*)systems->head;
     while (sys) {

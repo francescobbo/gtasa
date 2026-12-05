@@ -14,6 +14,7 @@
 #include "CurrentVehicle.h"
 #include "Zone.h"
 #include "BaseModelInfo.h"
+#include "AEAudioEntity.h"
 
 // Unit 0x57abf0-0x57c2e0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): wanted level.
 extern CPlaceName g_c0fed8;      // 0xc0fed8
@@ -719,10 +720,6 @@ int Func_57bce0(int param_1, int param_2) {
     return local_c;
 }
 
-class CNextBulkCall_57adf0 {
-public:
-    void Call(); // 0x57adf0
-};
 extern unsigned char gNextDraft_9e0c99; // 0x9e0c99
 extern unsigned int gNextDraft_940880;  // 0x940880
 
@@ -755,38 +752,34 @@ void CNextBulkView_57abf0::Func_57b580(int param_2) {
                 break;
             case 1:
                 *param_1 = 0x46;
-                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                ((CWanted*)(param_1))->Func_57adf0();
                 return;
             case 2:
                 *param_1 = 200;
-                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                ((CWanted*)(param_1))->Func_57adf0();
                 return;
             case 3:
                 *param_1 = 0x23a;
-                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                ((CWanted*)(param_1))->Func_57adf0();
                 return;
             case 4:
                 *param_1 = 0x4c4;
-                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                ((CWanted*)(param_1))->Func_57adf0();
                 return;
             case 5:
                 *param_1 = 0x974;
-                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                ((CWanted*)(param_1))->Func_57adf0();
                 return;
             case 6:
                 *param_1 = 0x120c;
-                ((CNextBulkCall_57adf0*)(param_1))->Call();
+                ((CWanted*)(param_1))->Func_57adf0();
                 return;
         }
-        ((CNextBulkCall_57adf0*)(param_1))->Call();
+        ((CWanted*)(param_1))->Func_57adf0();
     }
     return;
 }
 
-class CBranchBulkCall_57adf0 {
-public:
-    void Call(); // 0x57adf0
-};
 class CBranchBulkCall_57b160 {
 public:
     unsigned int Call(int, int, int*, char, unsigned char); // 0x57b160
@@ -839,10 +832,6 @@ unsigned int CBranchBulkCall_57b160::Call(int a2, int a3, int* a4, char a5, unsi
 }
 
 extern short gBranchDraft_9e21f4; // 0x9e21f4 (1: crimes count 0.3 of the base)
-class CBranchBulkCall_4f2460 {
-public:
-    void Call(int ev, int crime, void* pos); // 0x4f2460 the police scanner's crime report
-};
 // a crime of type crime: the chaos (+0) rises by the base (+0x14, scaled 0.3 while 0x9e21f4 == 1, none at
 // 0 or below or while 0x446950) times the crime's weight (a third when seenOnly), at least to +0x4; the
 // level is recomputed (0x57adf0) and a level rise is reported to the police scanner (+0x21c)
@@ -892,9 +881,9 @@ void CBranchBulkView_57abf0::Func_57b240(unsigned int crime, unsigned int pos, i
 clamp:
     if (w[0] <= w[1])
         w[0] = w[1];
-    ((CBranchBulkCall_57adf0*)w)->Call();
+    ((CWanted*)w)->Func_57adf0();
     if (w[0xb] > oldLevel)
-        ((CBranchBulkCall_4f2460*)(w + 0x87))->Call(0xa4, crime, (void*)pos);
+        ((CAEPoliceScannerAudioEntity*)(w + 0x87))->AddAudioEvent_4f2460(0xa4, crime, (CVector*)(uintptr_t)pos);
 }
 
 // 0x57b540

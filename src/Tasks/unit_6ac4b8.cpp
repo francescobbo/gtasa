@@ -7,6 +7,7 @@
 #include "Matrix.h"
 #include "Entity.h"
 #include "Physical.h"
+#include "Ped.h"
 #include "Vehicle.h"
 #include "EventGroup.h"
 #include <math.h>
@@ -34,26 +35,6 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity_6ac*
                          bool peds, bool objects, bool dummies, bool a9, int* a10);    // 0x5807f0
 unsigned DrivingStatFrameTime();                                                       // 0x41cbe0 the time step in ms
 CReferenced* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
-struct CPed_6ac {
-    bool IsPlayer();                                                // 0x5fb9a0
-    int Say(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00
-    void Func_4b32e0(float x, float y, float z);                    // 0x4b32e0 0x5539e0 with a built vector
-    void ApplyMoveForce(CVector f);                                 // 0x5539e0 (a move impulse)
-    char pad_0[0x14];
-    CMatrix* matrix; // +0x14
-    void* clump;     // +0x18
-    char pad_1c[0x28];
-    CVector moveSpeed; // +0x44
-    char pad_50[0x3c];
-    float mass; // +0x8c
-    char pad_90[0x6c];
-    void* field_fc; // +0xfc
-    char pad_100[0x36c];
-    unsigned field_46c; // +0x46c flags
-    char pad_470[0xc0];
-    int state; // +0x530
-};
-
 CReferenced* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
 extern float g_ca66b0_6ac;             // 0xca66b0
@@ -120,20 +101,20 @@ bool __stdcall Func_6ac6c0(void* ped, CVector* pos, float heading) {
 
 // 0x6ac750
 bool CTaskSimpleInAir::ProcessPed(void* p) {
-    CPed_6ac* ped = (CPed_6ac*)p;
+    CPed* ped = (CPed*)p;
     CVector pos;
-    float y = ped->matrix->pos.y;
-    float z = ped->matrix->pos.z;
-    pos.x = ped->matrix->pos.x;
+    float y = ped->m_matrix->pos.y;
+    float z = ped->m_matrix->pos.z;
+    pos.x = ped->m_matrix->pos.x;
     pos.y = y;
     pos.z = z;
-    float zStop = ped->matrix->pos.z - 4.0;
+    float zStop = ped->m_matrix->pos.z - 4.0;
     if (field_34) {
         if (field_35) {
             field_2c = gTimeMs;
             field_35 = 0;
         }
-        if ((unsigned)(field_30 + field_2c) <= gTimeMs && ped->state != 0x27 && ped->moveSpeed.z * 50.0 <= -20.0) {
+        if ((unsigned)(field_30 + field_2c) <= gTimeMs && ped->m_pedState != 0x27 && ped->m_vecMoveSpeed.z * 50.0 <= -20.0) {
             ped->Say(ped->IsPlayer() ? 0x166 : 0x15a, 0, 1.0f, 0, 0, 0);
             field_34 = 0;
         }
@@ -141,37 +122,37 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
     if (!field_1c) {
         ped->field_46c |= 0x200;
         if (field_24_b0) {
-            field_1c = Func_4e07c0(ped->clump, 0x76);
+            field_1c = Func_4e07c0(ped->m_rwObject, 0x76);
             if (!field_1c)
-                field_1c = Func_4e07c0(ped->clump, 0x80);
+                field_1c = Func_4e07c0(ped->m_rwObject, 0x80);
             if (!field_1c || (field_1c->blendAmount < 1.0f && field_1c->blendDelta <= 0.0f))
-                Func_4de870(ped->clump, 0, 0x76, 4.0f); // sic: not stored
+                Func_4de870(ped->m_rwObject, 0, 0x76, 4.0f); // sic: not stored
         } else if (field_24_b1) {
-            if (ped->moveSpeed.z <= 0.0f) {
-                field_1c = Func_4de870(ped->clump, 0, 0x79, 4.0f);
+            if (ped->m_vecMoveSpeed.z <= 0.0f) {
+                field_1c = Func_4de870(ped->m_rwObject, 0, 0x79, 4.0f);
                 field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
                 field_1c->blendDelta = 0.5f;
                 field_1c->blendAmount = 1.0f;
             }
         } else {
             if (!field_1c)
-                field_1c = Func_4e07c0(ped->clump, 0x80);
+                field_1c = Func_4e07c0(ped->m_rwObject, 0x80);
             if (!field_1c || (field_1c->blendAmount < 1.0f && field_1c->blendDelta <= 0.0f))
-                field_1c = Func_4de870(ped->clump, 0, 0x79, 4.0f);
+                field_1c = Func_4de870(ped->m_rwObject, 0, 0x79, 4.0f);
         }
         if (field_1c)
             field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
     }
     CAnimBlendAssociation* a = field_1c;
     if (a && a->animId == 0x80 && !(ped->field_46c & 1) && a->currentTime < ((CAnimHierLength_4da*)a->hier)->totalLength && (a->blendAmount >= 1.0f || a->blendDelta > 0.0f)) {
-        float f = ped->mass * 0.0028 * gTimeStep;
-        ped->Func_4b32e0(0.0f, 0.0f, f);
-    } else if ((ped->moveSpeed.z > 0.0f && (ped->moveSpeed.x != 0.0f || ped->moveSpeed.y != 0.0f || ped->moveSpeed.z != 0.0f)) || (!field_24_b1 && (ped->state == 0x36 || ped->state == 0x37))) {
+        float f = ped->m_mass * 0.0028 * gTimeStep;
+        ped->ApplyMoveForceXYZ(0.0f, 0.0f, f);
+    } else if ((ped->m_vecMoveSpeed.z > 0.0f && (ped->m_vecMoveSpeed.x != 0.0f || ped->m_vecMoveSpeed.y != 0.0f || ped->m_vecMoveSpeed.z != 0.0f)) || (!field_24_b1 && (ped->m_pedState == 0x36 || ped->m_pedState == 0x37))) {
         if (!field_24_b1 && m_Parent && m_Parent->m_Parent && m_Parent->m_Parent->GetTaskType() == 0xd3) {
-            CMatrix* m = ped->matrix;
-            float d = m->up.y * ped->moveSpeed.y + m->up.x * ped->moveSpeed.x + m->up.z * ped->moveSpeed.z;
+            CMatrix* m = ped->m_matrix;
+            float d = m->up.y * ped->m_vecMoveSpeed.y + m->up.x * ped->m_vecMoveSpeed.x + m->up.z * ped->m_vecMoveSpeed.z;
             if (d < 0.05 && field_28 < 1000) {
-                float f = (0.05 - d) * ped->mass;
+                float f = (0.05 - d) * ped->m_mass;
                 CVector v;
                 v.x = m->up.x * f;
                 v.y = m->up.y * f;
@@ -181,15 +162,15 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
             }
         }
     } else {
-        if (field_20 > ped->moveSpeed.z)
-            field_20 = ped->moveSpeed.z;
+        if (field_20 > ped->m_vecMoveSpeed.z)
+            field_20 = ped->m_vecMoveSpeed.z;
         CColPoint_6ac col;
         CEntity_6ac* hitEnt;
         bool hit = ped->field_46c & 1;
         if (!hit)
             hit = ProcessVerticalLine(&pos, zStop, &col, &hitEnt, true, true, false, true, false, false, 0);
         if (field_24_b1) {
-            if (ped->moveSpeed.z <= 0.0f && ped->moveSpeed.z > g_948de4) {
+            if (ped->m_vecMoveSpeed.z <= 0.0f && ped->m_vecMoveSpeed.z > g_948de4) {
                 if (++field_28 > g_948de0) {
                     ped->field_46c |= 1;
                     goto landed;
@@ -199,7 +180,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
         }
         if (hit) {
         landed:
-            if (ped->matrix->pos.z - col.pos.z < 1.3 || (ped->field_46c & 1) || ped->field_fc) {
+            if (ped->m_matrix->pos.z - col.pos.z < 1.3 || (ped->field_46c & 1) || ped->m_attachedTo) {
                 if (field_1c && field_24_b1) {
                     field_1c->blendDelta = -1000.0f;
                     field_1c->flags |= 4;
@@ -209,13 +190,13 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
                 ped->field_46c &= ~0x200;
                 return true;
             }
-        } else if (ped->state != 0x27 && ped->moveSpeed.z < -0.1 && field_1c && field_1c->animId != 0x78 && field_1c) {
+        } else if (ped->m_pedState != 0x27 && ped->m_vecMoveSpeed.z < -0.1 && field_1c && field_1c->animId != 0x78 && field_1c) {
             field_1c->SetDeleteCallback(AssocDeleteCB, 0);
-            field_1c = Func_4de870(ped->clump, 0, 0x78, 4.0f);
+            field_1c = Func_4de870(ped->m_rwObject, 0, 0x78, 4.0f);
             field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
         }
     }
-    if (field_24_b0 && !field_38 && ped->state != 0x36 && ped->state != 0x37 && ped->IsPlayer() && !gCurrArea && ped->moveSpeed.z > -0.2 && ped->moveSpeed.Magnitude2D() > 0.05) {
+    if (field_24_b0 && !field_38 && ped->m_pedState != 0x36 && ped->m_pedState != 0x37 && ped->IsPlayer() && !gCurrArea && ped->m_vecMoveSpeed.z > -0.2 && ped->m_vecMoveSpeed.Magnitude2D() > 0.05) {
         CTaskComplexInAirAndLand* t = 0;
         if (m_Parent && m_Parent->GetTaskType() == 0xf0) {
             t = (CTaskComplexInAirAndLand*)m_Parent;
@@ -255,7 +236,7 @@ CVector* Func_4102e0(CVector* out, CVector* in, float d); // 0x4102e0
 
 // 0x6acd70
 bool CTaskSimpleJump_6ac::Func_6acd70(void* p) {
-    CPed_6ac* ped = (CPed_6ac*)p;
+    CPed* ped = (CPed*)p;
     if (!field_20) {
         if (!field_28) {
             if (!Func_6a94c0(p)) {
@@ -293,7 +274,7 @@ bool CTaskSimpleJump_6ac::Func_6acd70(void* p) {
 bool CTaskSimpleClimb::ProcessPed(void* p) {
     unsigned char* self = (unsigned char*)this;
     unsigned char* pedBytes = (unsigned char*)p;
-    CPed_6ac* ped = (CPed_6ac*)p;
+    CPed* ped = (CPed*)p;
     CPhysical_6ac* phys = (CPhysical_6ac*)p;
     CTaskSimpleClimb* climb = this;
 
@@ -388,7 +369,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         targetPos.y += cosf(heading) * offHoriz;
         targetPos.z += offZ;
 
-        CVector* pedPos = ped->matrix ? &ped->matrix->pos : (CVector*)(pedBytes + 4);
+        CVector* pedPos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)(pedBytes + 4);
         CVector diff;
         diff.x = targetPos.x - pedPos->x;
         diff.y = targetPos.y - pedPos->y;
@@ -412,7 +393,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
 
         if (blendDone) {
             phys->Func_4259e0(&targetPos);
-            ped->moveSpeed = targetVel;
+            ped->m_vecMoveSpeed = targetVel;
             goto check_finish;
         }
 
@@ -423,17 +404,17 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             scaled.y = diff.y * g_8a23f8_6ac;
             scaled.z = diff.z * g_8a23f8_6ac;
             CVector vel;
-            ped->moveSpeed = *Func_4102e0(&vel, &scaled, gTimeStep);
-            float mag = ped->moveSpeed.Magnitude();
+            ped->m_vecMoveSpeed = *Func_4102e0(&vel, &scaled, gTimeStep);
+            float mag = ped->m_vecMoveSpeed.Magnitude();
             if (mag > g_8a1fc0_6ac) {
                 float s = g_8a1fc0_6ac / mag;
-                ped->moveSpeed.x *= s;
-                ped->moveSpeed.y *= s;
-                ped->moveSpeed.z *= s;
+                ped->m_vecMoveSpeed.x *= s;
+                ped->m_vecMoveSpeed.y *= s;
+                ped->m_vecMoveSpeed.z *= s;
             }
-            ped->moveSpeed.x += targetVel.x;
-            ped->moveSpeed.y += targetVel.y;
-            ped->moveSpeed.z += targetVel.z;
+            ped->m_vecMoveSpeed.x += targetVel.x;
+            ped->m_vecMoveSpeed.y += targetVel.y;
+            ped->m_vecMoveSpeed.z += targetVel.z;
 
             if ((anim->flags & 1) == 0 || anim->animId == 0x81) {
                 short& timer = (*(short*)&this->pad_28[0]);
@@ -441,20 +422,20 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
                 if (timer > 1000 || (anim->animId == 0x81 && timer > 500)) {
                     self[0xc] = 1;
                     MakeAbortable(p, 1, 0);
-                    float f = ped->mass * g_8a8cc8_6ac;
+                    float f = ped->m_mass * g_8a8cc8_6ac;
                     CVector impulse;
-                    impulse.x = ped->matrix->up.x * f;
-                    impulse.y = ped->matrix->up.y * f;
-                    impulse.z = ped->matrix->up.z * f;
+                    impulse.x = ped->m_matrix->up.x * f;
+                    impulse.y = ped->m_matrix->up.y * f;
+                    impulse.z = ped->m_matrix->up.z * f;
                     ped->ApplyMoveForce(impulse);
                 }
             }
         } else {
             CVector vel;
-            ped->moveSpeed = *Func_4102e0(&vel, &diff, gTimeStep);
-            ped->moveSpeed.x += targetVel.x;
-            ped->moveSpeed.y += targetVel.y;
-            ped->moveSpeed.z += targetVel.z;
+            ped->m_vecMoveSpeed = *Func_4102e0(&vel, &diff, gTimeStep);
+            ped->m_vecMoveSpeed.x += targetVel.x;
+            ped->m_vecMoveSpeed.y += targetVel.y;
+            ped->m_vecMoveSpeed.z += targetVel.z;
 
             if ((anim->flags & 1) == 0 && self[0xd] == 3) {
                 if (!climb->Func_6ac610(p, &climbPos, heading)) {
@@ -471,17 +452,17 @@ check_finish:
     if (blendDone && (self[0xe] == 4 || self[0xe] == 6)) {
         self[8] = 1;
         ped->field_46c &= ~0x600u;
-        CMatrix* m = ped->matrix;
+        CMatrix* m = ped->m_matrix;
         if (self[0xe] == 6) {
             ped->field_46c = (ped->field_46c & ~1u) | 2u;
-            ped->moveSpeed.x = m->up.x * g_94906c_6ac;
-            ped->moveSpeed.y = m->up.y * g_94906c_6ac;
-            ped->moveSpeed.z = m->up.z * g_94906c_6ac + g_949068_6ac;
+            ped->m_vecMoveSpeed.x = m->up.x * g_94906c_6ac;
+            ped->m_vecMoveSpeed.y = m->up.y * g_94906c_6ac;
+            ped->m_vecMoveSpeed.z = m->up.z * g_94906c_6ac + g_949068_6ac;
         } else {
             ped->field_46c |= 3u;
-            ped->moveSpeed.x = m->up.x * g_8a1e28_6ac;
-            ped->moveSpeed.y = m->up.y * g_8a1e28_6ac;
-            ped->moveSpeed.z = m->up.z * g_8a1e28_6ac - g_8a1ef0_6ac;
+            ped->m_vecMoveSpeed.x = m->up.x * g_8a1e28_6ac;
+            ped->m_vecMoveSpeed.y = m->up.y * g_8a1e28_6ac;
+            ped->m_vecMoveSpeed.z = m->up.z * g_8a1e28_6ac - g_8a1ef0_6ac;
         }
         if (ped->IsPlayer()) {
             CVector zero = {0.0f, 0.0f, 0.0f};

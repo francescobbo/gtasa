@@ -26,14 +26,9 @@ float DotProduct(const CVector& a, const CVector& b); // 0x410150
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers; use `new X` once they declare their slots
 extern unsigned gTimeMs;     // 0xc0fd74
 char Func_4c5610(CEvent* e); // 0x4c5610 event types that are stored separately (temporary)
-struct CStandStillInit_691 {
-    CStandStillInit_691(int time, char a, char b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
-};
+// Kept: the placement new of 0x65f0d0 (the real ctor takes int veh; the caller passes a CEntity*), see the report.
 struct CLeaveCarInit_691 {
     CLeaveCarInit_691(CEntity* veh, int a, int b, char c, char d); // 0x65f0d0 CTaskComplexLeaveCar (0x34)
-};
-struct CPauseInit_691 {
-    CPauseInit_691(int duration); // 0x494050 CTaskSimplePause (0x18)
 };
 
 // 0x6914d0
@@ -194,14 +189,14 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, void* p) {
                     t = 16.0f;
             }
             void* m = CTask::operator new(0x20);
-            return m ? (CTask*)new (m) CStandStillInit_691(2000, 0, 1, t) : 0;
+            return m ? (CTask*)::new (m) CTaskSimpleStandStill(2000, false, true, t) : 0;
         }
         void* m = CTask::operator new(0x20);
-        return m ? (CTask*)new (m) CStandStillInit_691(1, 0, 0, 8.0f) : 0;
+        return m ? (CTask*)::new (m) CTaskSimpleStandStill(1, false, false, 8.0f) : 0;
     }
     if (type == 0xca) {
         void* m = CTask::operator new(0x18);
-        return m ? (CTask*)new (m) CPauseInit_691(1) : 0;
+        return m ? (CTask*)::new (m) CTaskSimplePause(1) : 0;
     }
     if (type == 0x2c0) {
         void* m = CTask::operator new(0x34);

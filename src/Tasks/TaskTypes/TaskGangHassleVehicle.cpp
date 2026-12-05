@@ -28,9 +28,6 @@ CTaskGangHassleVehicle::CTaskGangHassleVehicle(CReferenced* veh, int unused, cha
 // 0x688360
 int CTaskGangHassleVehicle::GetTaskType() { return 1205; }
 
-struct CVehicleSeat_688 {
-    void Func_70dd60(int seat, bool taken); // 0x70dd60 bit `seat` of +0x51b set (else toggled)
-};
 extern const char g_8baa88_688[];        // 0x8baa88 "gangs"
 int GetAnimBlockIndex(const char* name); // 0x4ddac0
 void RemoveAnimBlockRef(int i);          // 0x4de160
@@ -38,7 +35,7 @@ void RemoveAnimBlockRef(int i);          // 0x4de160
 CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
     if (field_10) {
         if (field_14 > -1)
-            ((CVehicleSeat_688*)field_10)->Func_70dd60(field_14, false);
+            ((CVehicle*)field_10)->Func_70dd60(field_14, false);
         if (field_10)
             field_10->RemoveReference(&field_10);
     }
@@ -75,12 +72,10 @@ void* CTaskGangHassleVehicle::CreateNextSubTask(void* p) {
     return m ? (void*)::new (m) CTrackEntityInit_688(field_10, field_24, 1, -1, 10.0f, 40.0f, 1) : 0;
 }
 
-struct CVehicleSeatFree_688 {
-    int Func_70dd10(); // 0x70dd10 a free seat (-1: none)
-};
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 int RandomRange(int lo, int hi);      // 0x407320
 extern unsigned gTimeMs;              // 0xc0fd74 game time (ms)
+// Kept: the placement new of the real ctor (0x65f0d0 takes int veh; the caller passes a pointer), see the report.
 struct CLeaveCarInit_688 {
     CLeaveCarInit_688(void* veh, int a, int b, char c, char d); // 0x65f0d0 CTaskComplexLeaveCar (0x34)
 };
@@ -101,10 +96,10 @@ void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
         return 0;
     if (bmax.y - bmin.y > 8.0)
         return 0;
-    field_14 = ((CVehicleSeatFree_688*)field_10)->Func_70dd10();
+    field_14 = ((CVehicle*)field_10)->FindFreeSeat_70dd10();
     if (field_14 == -1)
         return 0;
-    ((CVehicleSeat_688*)field_10)->Func_70dd60(field_14, true);
+    ((CVehicle*)field_10)->Func_70dd60(field_14, true);
     Func_68cdc0();
     field_31 = 0;
     ((CPed*)ped)->ReleaseHeldEntity(1);

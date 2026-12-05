@@ -988,22 +988,6 @@ void FxInfoGroundCollide_c::GetValue(float time, float sysTime, float dt, float 
 
 // 0x4aefe0 target: ??_GFxInfoSmoke_c@@UAEPAXI@Z
 
-class CEhBulkCall_4af930 {
-public:
-    void Call(); // 0x4af930
-};
-class CEhBulkCall_4afcf0 {
-public:
-    void Call(); // 0x4afcf0
-};
-class CEhBulkCall_4afe90 {
-public:
-    void Call(); // 0x4afe90
-};
-class CEhBulkCall_4b0040 {
-public:
-    void Call(); // 0x4b0040
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8a4180[]; // 0x8a4180
 
@@ -1048,7 +1032,7 @@ public:
 void CEhBulkView_4ab5d0::Func_4ab940() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1060,7 +1044,7 @@ void CEhBulkView_4ab5d0::Func_4ab940() {
 void CEhBulkView_4ab5d0::Func_4aba70() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1072,7 +1056,7 @@ void CEhBulkView_4ab5d0::Func_4aba70() {
 void CEhBulkView_4ab5d0::Func_4abb80() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1084,7 +1068,7 @@ void CEhBulkView_4ab5d0::Func_4abb80() {
 void CEhBulkView_4ab5d0::Func_4abca0() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
+        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1096,7 +1080,7 @@ void CEhBulkView_4ab5d0::Func_4abca0() {
 void CEhBulkView_4ab5d0::Func_4abdb0() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
+        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1108,7 +1092,7 @@ void CEhBulkView_4ab5d0::Func_4abdb0() {
 void CEhBulkView_4ab5d0::Func_4abec0() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
+        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1120,7 +1104,7 @@ void CEhBulkView_4ab5d0::Func_4abec0() {
 void CEhBulkView_4ab5d0::Func_4abfe0() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
+        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1132,7 +1116,7 @@ void CEhBulkView_4ab5d0::Func_4abfe0() {
 void CEhBulkView_4ab5d0::Func_4ac100() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
+        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1144,7 +1128,7 @@ void CEhBulkView_4ab5d0::Func_4ac100() {
 void CEhBulkView_4ab5d0::Func_4ac210() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1156,7 +1140,7 @@ void CEhBulkView_4ab5d0::Func_4ac210() {
 void CEhBulkView_4ab5d0::Func_4ac420() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1168,7 +1152,7 @@ void CEhBulkView_4ab5d0::Func_4ac420() {
 void CEhBulkView_4ab5d0::Func_4ac560() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1180,7 +1164,7 @@ void CEhBulkView_4ab5d0::Func_4ac560() {
 void CEhBulkView_4ab5d0::Func_4ac6c0() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1192,7 +1176,7 @@ void CEhBulkView_4ab5d0::Func_4ac6c0() {
 void CEhBulkView_4ab5d0::Func_4ac870() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1204,7 +1188,7 @@ void CEhBulkView_4ab5d0::Func_4ac870() {
 void CEhBulkView_4ab5d0::Func_4aca50() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1216,7 +1200,7 @@ void CEhBulkView_4ab5d0::Func_4aca50() {
 void CEhBulkView_4ab5d0::Func_4acb30() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1228,7 +1212,7 @@ void CEhBulkView_4ab5d0::Func_4acb30() {
 void CEhBulkView_4ab5d0::Func_4acc90() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1240,7 +1224,7 @@ void CEhBulkView_4ab5d0::Func_4acc90() {
 void CEhBulkView_4ab5d0::Func_4ace60() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
+        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1252,7 +1236,7 @@ void CEhBulkView_4ab5d0::Func_4ace60() {
 void CEhBulkView_4ab5d0::Func_4acf80() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
+        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1264,7 +1248,7 @@ void CEhBulkView_4ab5d0::Func_4acf80() {
 void CEhBulkView_4ab5d0::Func_4ad060() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
+        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1276,7 +1260,7 @@ void CEhBulkView_4ab5d0::Func_4ad060() {
 void CEhBulkView_4ab5d0::Func_4ad150() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
+        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1288,7 +1272,7 @@ void CEhBulkView_4ab5d0::Func_4ad150() {
 void CEhBulkView_4ab5d0::Func_4ad2f0() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1300,7 +1284,7 @@ void CEhBulkView_4ab5d0::Func_4ad2f0() {
 void CEhBulkView_4ab5d0::Func_4ad440() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4b0040*)(param_1 + 2))->Call();
+        ((FxInterpInfo255_c*)(param_1 + 2))->FxInterpInfo255_c::~FxInterpInfo255_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1312,7 +1296,7 @@ void CEhBulkView_4ab5d0::Func_4ad440() {
 void CEhBulkView_4ab5d0::Func_4ad560() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4b0040*)(param_1 + 2))->Call();
+        ((FxInterpInfo255_c*)(param_1 + 2))->FxInterpInfo255_c::~FxInterpInfo255_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1324,7 +1308,7 @@ void CEhBulkView_4ab5d0::Func_4ad560() {
 void CEhBulkView_4ab5d0::Func_4ad650() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
+        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1336,7 +1320,7 @@ void CEhBulkView_4ab5d0::Func_4ad650() {
 void CEhBulkView_4ab5d0::Func_4ad790() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
+        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1348,7 +1332,7 @@ void CEhBulkView_4ab5d0::Func_4ad790() {
 void CEhBulkView_4ab5d0::Func_4ad8f0() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
+        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1360,7 +1344,7 @@ void CEhBulkView_4ab5d0::Func_4ad8f0() {
 void CEhBulkView_4ab5d0::Func_4ada50() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
+        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1372,7 +1356,7 @@ void CEhBulkView_4ab5d0::Func_4ada50() {
 void CEhBulkView_4ab5d0::Func_4adb80() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
+        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1384,7 +1368,7 @@ void CEhBulkView_4ab5d0::Func_4adb80() {
 void CEhBulkView_4ab5d0::Func_4add80() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
+        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1396,7 +1380,7 @@ void CEhBulkView_4ab5d0::Func_4add80() {
 void CEhBulkView_4ab5d0::Func_4ade60() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
+        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1408,7 +1392,7 @@ void CEhBulkView_4ab5d0::Func_4ade60() {
 void CEhBulkView_4ab5d0::Func_4ae040() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
+        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
@@ -1420,7 +1404,7 @@ void CEhBulkView_4ab5d0::Func_4ae040() {
 void CEhBulkView_4ab5d0::Func_4ae1a0() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
-        ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
+        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
         *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {

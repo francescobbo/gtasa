@@ -22,6 +22,8 @@ public:
     bool Func_5ef730();                      // 0x5ef730 save (0x28-byte record, 0x5edf70)
     bool Func_5ef770();                      // 0x5ef770 load (0x5ee030)
     void Func_5617d0(int a);                 // 0x5617d0
+    void Clear();                            // 0x562170 (from unit_5d7270.cpp)
+    void LoadPlayerSkin();                   // 0x5625d0 (from unit_5d7270.cpp)
     void Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best); // 0x5607a0
     CEntity* Func_5608f0(CPed* ped);                                                           // 0x5608f0 object to pick up in front of the ped
     class CPlayerPed* m_ped;                 // +0x0 (0x5ee890 stores the loaded player ped here)

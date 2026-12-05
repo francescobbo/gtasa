@@ -21,6 +21,11 @@
 #include <math.h>
 #include "RwCamera.h"
 #include "BaseModelInfo.h"
+#include "AEAudioGameState.h"
+#include "FxQuality.h"
+#include "Unk_548b80.h"
+#include "List.h"
+#include "Placeable.h"
 extern float g_943ff0;                                  // 0x943ff0
 extern char g_cdb1e8;                                   // 0xcdb1e8
 extern char g_cdb1eb;                                   // 0xcdb1eb
@@ -1515,9 +1520,6 @@ extern int g_ce94f0;                       // 0xce94f0
 extern char g_bfe9b0[];                    // 0xbfe9b0
 extern RwCamera* gRwCamera_bfcd9c;         // 0xbfcd9c
 char* FindPlayerPed_pfx(int player);       // 0x560ee0
-struct CPedPfx_743 {
-    float GetLighting(int a); // 0x5556a0
-};
 CVehicle* FindPlayerVehicle_pfx(int player, bool remote); // 0x560da0
 float DotProduct_pfx(const CVector* a, const CVector* b); // 0x410150
 bool WheelEffectsInterior();                              // 0x7608d0
@@ -1526,13 +1528,10 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
 void HeatHaze_740920(float intensity, bool mask);
 void SpeedFx_742390(float speed);
 void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq);
-void SuspendCounter();   // 0x57a7e0
-void ResumeCounter();    // 0x57a810
-void RenderPedWeapons(); // 0x7676a0
-struct CList_d1421c_pfx {
-    void Func_54ec70(); // 0x54ec70
-};
-extern CList_d1421c_pfx gList;              // 0xd1421c
+void SuspendCounter();                      // 0x57a7e0
+void ResumeCounter();                       // 0x57a810
+void RenderPedWeapons();                    // 0x7676a0
+extern CList gList;                         // 0xd1421c
 void SetUserFilesWorkDir();                 // 0x548800
 void SetWorkDir(const char* dir);           // 0x548760
 void SaveScreenJpeg(void* cam, char* path); // 0x5ec1a0
@@ -1583,12 +1582,12 @@ void RenderPostEffects() {
         s1[i] = (float)(unsigned char)(int)(c1[i] * g_93f8ac);
     if (FindPlayerPed_pfx(-1)) {
         float step = gTimeStep * g_94d290;
-        float v = ((CPedPfx_743*)FindPlayerPed_pfx(-1))->GetLighting(0);
+        float v = ((CPhysical*)FindPlayerPed_pfx(-1))->GetLighting(0);
         if (!(step > fabsf(v - gPfxPedValue_cdb24c))) {
-            v = ((CPedPfx_743*)FindPlayerPed_pfx(-1))->GetLighting(0);
+            v = ((CPhysical*)FindPlayerPed_pfx(-1))->GetLighting(0);
             gPfxPedValue_cdb24c = v > gPfxPedValue_cdb24c ? gPfxPedValue_cdb24c + step : gPfxPedValue_cdb24c - step;
         } else
-            gPfxPedValue_cdb24c = ((CPedPfx_743*)FindPlayerPed_pfx(-1))->GetLighting(0);
+            gPfxPedValue_cdb24c = ((CPhysical*)FindPlayerPed_pfx(-1))->GetLighting(0);
         if (gPfxPedMax < gPfxPedValue_cdb24c)
             gPfxPedValue_cdb24c = gPfxPedMax;
         tint = g_94d298 * (1.0f - gPfxPedValue_cdb24c / gPfxPedMax) + 1.0f;
@@ -2805,10 +2804,6 @@ struct CShadowEntity_749 {
     virtual void v7();
     virtual void v8();
     virtual void GetBoundRect(float* rect); // +0x24: left, bottom, right, top
-    void AllocateMatrix();                  // 0x560570
-};
-struct CSimpleTransform_749 {
-    void UpdateMatrix(void* m); // 0x5600f0
 };
 struct CPtrNode_749 {
     char* item;
@@ -2835,8 +2830,8 @@ static char* NextShadowEntity_749(CPtrNode_749*& n, float minX, float minY, floa
             continue;
         if (upright) {
             if (!*(char**)(e + 0x14)) {
-                ((CShadowEntity_749*)e)->AllocateMatrix();
-                ((CSimpleTransform_749*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+                ((CEntity*)e)->AllocateMatrix();
+                ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
             }
             if (!(*(float*)(*(char**)(e + 0x14) + 0x28) > 0.97))
                 continue;
@@ -3031,8 +3026,8 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     CRtShadowInfo_749 info;
     info.dir = *(CVector*)&camM[8];
     if (!*(void**)(e + 0x14)) {
-        ((CShadowEntity_749*)e)->AllocateMatrix();
-        ((CSimpleTransform_749*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+        ((CEntity*)e)->AllocateMatrix();
+        ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
     }
     ((CMatrix*)*(char**)(e + 0x14))->Func_5b23e0(info.world);
     RwMatrixInvert(info.proj, camM);
@@ -3050,8 +3045,8 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     info.fade = 0;
     info.alpha = (unsigned char)alpha;
     if (!*(void**)(e + 0x14)) {
-        ((CShadowEntity_749*)e)->AllocateMatrix();
-        ((CSimpleTransform_749*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+        ((CEntity*)e)->AllocateMatrix();
+        ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
     }
     float rw[16], inv[16];
     ((CMatrix*)*(char**)(e + 0x14))->Func_5b23e0(rw);
@@ -3375,12 +3370,6 @@ extern float gSunDirs_c0fc58[][3];       // 0xc0fc58
 extern float gTc_c0d128[];               // 0xc0d128
 extern float gTc_c0d0e8[];               // 0xc0d0e8
 extern void* gPoleShadowTex_cdb31c;      // 0xcdb31c
-struct CPoleEntity_74c {
-    void AllocateMatrix(); // 0x560570
-};
-struct CPoleTransform_74c {
-    void UpdateMatrix(void* m); // 0x5600f0
-};
 // a static shadow for a pole of the entity at offset (x y z) in its space, cast away from the sun
 // (name and parameters: re3 CShadows::StoreShadowForPole)
 // 0x74c090
@@ -3394,8 +3383,8 @@ void StoreShadowForPole_74c090(char* e, float x, float y, float z, float height,
     if (m && !(0.5f <= m[10]))
         return;
     if (!m) {
-        ((CPoleEntity_74c*)e)->AllocateMatrix();
-        ((CPoleTransform_74c*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+        ((CEntity*)e)->AllocateMatrix();
+        ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
     }
     m = *(float**)(e + 0x14);
     int a = (int)((m[10] - 0.5) * s + (m[10] - 0.5) * s);
@@ -3673,8 +3662,8 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
         return;
     ColModelGetTrianglePlanes(colModel);
     if (!*(void**)(e + 0x14)) {
-        ((CShadowEntity_749*)e)->AllocateMatrix();
-        ((CSimpleTransform_749*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+        ((CEntity*)e)->AllocateMatrix();
+        ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
     }
     float* m = *(float**)(e + 0x14);
     float fr = m[0] * fx + m[1] * fy, ff = m[4] * fx + m[5] * fy;
@@ -3800,10 +3789,7 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
     }
 }
 
-struct CFxSettings_746 {
-    int GetQuality(); // 0x4a4ff0
-};
-extern CFxSettings_746 gFx_b125e0_746; // 0xb125e0
+extern CFxQuality gFx_b125e0_746; // 0xb125e0
 // with shadow quality 3 (or 2 for the player ped): marks the entity's real-time shadow (+0x134)
 // for this frame, or gets it one
 // 0x7462e0
@@ -3811,7 +3797,7 @@ void CRealTimeShadowManager::DoShadowThisFrame(char* e) {
     bool player = false;
     if ((e[0x36] & 7) == 3)
         player = *(int*)(e + 0x598) == 0;
-    if (gFx_b125e0_746.GetQuality() == 3 || (gFx_b125e0_746.GetQuality() == 2 && player)) {
+    if (gFx_b125e0_746.GetFxQuality() == 3 || (gFx_b125e0_746.GetFxQuality() == 2 && player)) {
         char* sh = *(char**)(e + 0x134);
         if (sh) {
             sh[4] = 1;
@@ -4302,16 +4288,11 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* textu
 
 extern float gSunDir_c0fc58[][3]; // 0xc0fc58 (time cycle)
 char* FindPlayerPed_747(int n);   // 0x560ee0
-extern CPlaceable gCameraP_747;   // 0xbfc448
-struct CCamVis_747 {
-    bool IsSphereVisible(CVector* c, float r); // 0x421f00
-};
-
 // 0x747290
 void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY) {
     CVector pos;
     ((CPed*)entity)->GetBonePosition_600510(&pos, 0, false);
-    const CVector* camera = gCameraP_747.m_matrix ? &gCameraP_747.m_matrix->pos : (CVector*)&gCameraP_747.m_placement;
+    const CVector* camera = gAudioCamera.m_matrix ? &gAudioCamera.m_matrix->pos : (CVector*)&gAudioCamera.m_placement;
     const float distanceSquared = (pos.y - camera->y) * (pos.y - camera->y) +
                                   (pos.x - camera->x) * (pos.x - camera->x);
     if (!(distanceSquared < gRtShadowRange2))
@@ -4320,7 +4301,7 @@ void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, fl
     const bool isPlayer = (char*)entity == FindPlayerPed_747(-1);
     if (!isPlayer) {
         CVector* center = entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement;
-        if (!((CCamVis_747*)&gCameraP_747)->IsSphereVisible(center, 2.0f))
+        if (!gAudioCamera.IsSphereVisible(center, 2.0f))
             return;
     }
 
@@ -4349,11 +4330,11 @@ void StoreRealTimeShadow_747400(void* ent, float a2, float a3, float a4, float a
     CVector pos = *((*(char**)&e->m_matrix) ? (CVector*)((*(char**)&e->m_matrix) + 0x30) : (CVector*)(((char*)e) + 4));
     if ((((char*)e)[0x36] & 7) == 3)
         ((CPed*)((char*)e))->GetBonePosition_600510(&pos, 0, 0);
-    CVector* c = gCameraP_747.m_matrix ? &gCameraP_747.m_matrix->pos : (CVector*)&gCameraP_747.m_placement;
+    CVector* c = gAudioCamera.m_matrix ? &gAudioCamera.m_matrix->pos : (CVector*)&gAudioCamera.m_placement;
     float d2 = (pos.x - c->x) * (pos.x - c->x) + (pos.y - c->y) * (pos.y - c->y);
     if (!(gRtShadowRange2 > d2))
         return;
-    if (((char*)e) != FindPlayerPed_747(-1) && !((CCamVis_747*)&gCameraP_747)->IsSphereVisible(&pos, 2.0f))
+    if (((char*)e) != FindPlayerPed_747(-1) && !gAudioCamera.IsSphereVisible(&pos, 2.0f))
         return;
     float d = sqrtf(d2);
     float half = (float)(gRtShadowFade_94d39c * 0.5);
@@ -4402,10 +4383,6 @@ typedef char CPermShadow_74c_size_check[sizeof(CPermShadow_74c) == 0x38 || sizeo
 extern CPermShadow_74c gPermShadows_ce5b30[48]; // 0xce5b30
 extern unsigned gTimeMs_74c2;                   // 0xc0fd74
 extern unsigned gFrameCounter;                  // 0xc0fd40
-struct CFireManager_74c {
-    void StartFire(CVector p, float size, int a, int b, int time, int c, int d); // 0x549c30
-};
-extern CFireManager_74c gFireManager; // 0xbff250
 // a permanent shadow: the first free slot, else the oldest small one (front and side under 0.5)
 // 0x746680
 void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
@@ -4483,7 +4460,7 @@ void Func_746ca0(CVector* a, CVector* b) {
     }
     if (found >= 0) {
         gPermShadows_ce5b30[found].type = 5;
-        gFireManager.StartFire(gPermShadows_ce5b30[found].pos, 1.8f, 0, 0, 2000, 0, 1);
+        g_bff250.StartFireAt(gPermShadows_ce5b30[found].pos, 1.8f, 0, 0, 2000, 0, 1);
     }
 }
 
@@ -4545,7 +4522,7 @@ void UpdatePermanentShadows_74c2a0() {
             continue;
         CPermShadow_74c* f = &gPermShadows_ce5b30[best];
         f->type = 7;
-        gFireManager.StartFire(f->pos, 1.8f, 0, 0, 2000, 0, 1);
+        g_bff250.StartFireAt(f->pos, 1.8f, 0, 0, 2000, 0, 1);
         float ox = f->pos.x - s->pos.x;
         float oy = f->pos.y - s->pos.y;
         best = -1;
@@ -4566,7 +4543,7 @@ void UpdatePermanentShadows_74c2a0() {
         }
         if (best >= 0) {
             gPermShadows_ce5b30[best].type = 7;
-            gFireManager.StartFire(gPermShadows_ce5b30[best].pos, 1.8f, 0, 0, 2000, 0, 1);
+            g_bff250.StartFireAt(gPermShadows_ce5b30[best].pos, 1.8f, 0, 0, 2000, 0, 1);
         }
     }
     for (int i = 0; i < 48; i++)

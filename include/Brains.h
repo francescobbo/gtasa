@@ -36,6 +36,7 @@ public:
     void AddNewScriptBrain(short id, short a, short b, char c, char d, float t);  // 0x46f9a0
     bool IsWithinActivationRange(char* entity, CVector* playerPos);               // 0x470800 (defined in unit_46f3a0.cpp as CScriptsForBrains_472's method)
     void AddNewStreamedScriptBrainForCodeUse(short id, const char* name, char c); // 0x46fa20
+    void Func_4756e0(char* e, char type, int unused);                             // 0x4756e0 (third argument not read)
     tScriptForBrains m_aScriptForBrains[70];                                      // +0x0: 70 records, 0x14 each
 };
 typedef char CBrains_size_check[sizeof(CBrains) == 0x578 || sizeof(void*) != 4 ? 1 : -1];

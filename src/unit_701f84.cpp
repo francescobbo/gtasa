@@ -7,37 +7,36 @@
 #include "Vector.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "Plane.h"
+#include "Heli.h"
+#include "ColSphere.h"
+#include "PedGroup.h"
+#include "VehPool.h"
+#include "Placeable.h"
+#include "Physical.h"
 
-extern unsigned gFrameCounter;                 // 0xc0fd40
-extern unsigned gTimeMs;                       // 0xc0fd74
-extern char g_94b3e8;                          // 0x94b3e8 (generation enabled)
-extern int gPlaneState;                        // 0xcb9188 (1: a model is chosen, create when loaded)
-extern int gPlaneModel_cb9184;                 // 0xcb9184
-extern unsigned gLastPlaneTime;                // 0xcb918c
-extern int gCurrArea;                          // 0xbffbe4
-extern char g_bd6f3e;                          // 0xbd6f3e
-extern char g_c98fcc;                          // 0xc98fcc
-extern short gWeatherRegion;                   // 0xd0d064
-extern short gOldWeather;                      // 0xd0d070
-extern short gNewWeather;                      // 0xd0d06c
-extern unsigned char gStreamingLoaded[][0x14]; // 0x95c8b0 (+0 == 1: loaded)
-struct CVehPool_702 {
-    char* GetAt(int i); // 0x41dae0, size +0x8
-    int pad[2];
-    int size;
-};
-extern CVehPool_702* gVehiclePool; // 0xc018ac
-struct CVehT_702 {
-    int Func_70b040(); // 0x70b040
-};
-CPed* FindPlayerPed(int n);                         // 0x560ee0
-CVehT_702* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
-int CountAircraft_7018c0();                         // 0x7018c0
-bool Func_701910();                                 // 0x701910
-bool Func_701a30();                                 // 0x701a30
-bool Func_469de0();                                 // 0x469de0
-bool IsPlayerInSpecialArea();                       // 0x4449a0
-void RequestModel(int id, int flags);               // 0x408b00
+extern unsigned gFrameCounter;                     // 0xc0fd40
+extern unsigned gTimeMs;                           // 0xc0fd74
+extern char g_94b3e8;                              // 0x94b3e8 (generation enabled)
+extern int gPlaneState;                            // 0xcb9188 (1: a model is chosen, create when loaded)
+extern int gPlaneModel_cb9184;                     // 0xcb9184
+extern unsigned gLastPlaneTime;                    // 0xcb918c
+extern int gCurrArea;                              // 0xbffbe4
+extern char g_bd6f3e;                              // 0xbd6f3e
+extern char g_c98fcc;                              // 0xc98fcc
+extern short gWeatherRegion;                       // 0xd0d064
+extern short gOldWeather;                          // 0xd0d070
+extern short gNewWeather;                          // 0xd0d06c
+extern unsigned char gStreamingLoaded[][0x14];     // 0x95c8b0 (+0 == 1: loaded)
+extern CVehPool* gVehiclePool;                     // 0xc018ac
+CPed* FindPlayerPed(int n);                        // 0x560ee0
+CVehicle* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
+int CountAircraft_7018c0();                        // 0x7018c0
+bool Func_701910();                                // 0x701910
+bool Func_701a30();                                // 0x701a30
+bool Func_469de0();                                // 0x469de0
+bool IsPlayerInSpecialArea();                      // 0x4449a0
+void RequestModel(int id, int flags);              // 0x408b00
 
 // creation callees
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military); // 0x701f90
@@ -47,11 +46,7 @@ struct CAircraftCtor_702 {
     char* CtorPlane(int model, int createdBy); // 0x6fdb00
 };
 struct CAircraft_702 {
-    void SetPosn(CVector* p);                     // 0x4259e0
-    void Func_6f8990(float angle);                // 0x6f8990
-    void SetMoveSpeed(float x, float y, float z); // 0x443d90
-    void Func_41cc90(int a);                      // 0x41cc90
-    void Func_6ff9d0();                           // 0x6ff9d0
+    void Func_6f8990(float angle); // 0x6f8990
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x14];
     float* field_14; // +0x14
@@ -66,9 +61,6 @@ struct CEvent_702 {
     void Ctor(char* veh, float r); // 0x4ba010
     void Dtor();                   // 0x4ba0b0
     char d[0x1c];
-};
-struct CGroupEvents_702 {
-    void Func_612ef0(CEvent_702* e); // 0x612ef0
 };
 void SetModelIsDeletable(int id);    // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
@@ -91,12 +83,6 @@ void ClearScanCodes();                                                          
 float GetATanOfXY(float x, float y);                                                                     // 0x54cbd0
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 char Func_419230(int x, int y, void* buf, void* a, void* b, void* c);                                    // 0x419230 cdecl (the asm pushes the sphere three times)
-struct CColSphere_701 {
-    float c[3];
-    float r;
-    char pad[4];
-    void Set(float r, CVector* c, char a, char b, unsigned char l); // 0x41aa80
-};
 
 // 0x701f90
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military) {
@@ -140,8 +126,8 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
             ClearScanCodes();
             gScanCode = 1;
         }
-        CColSphere_701 sphere;
-        sphere.Set(g_8a250c, pos, 0, 0, 0xff);
+        CColSphere sphere;
+        sphere.Set_41aa80(g_8a250c, *pos, 0, 0, 0xff);
         if (IsLineOfSightClear(pos, (CVector*)far, 1, 0, 0, 0, 0, 0, 0)) {
             char b1[28];
             if (!Func_419230((int)pos->x, (int)pos->y, b1, &sphere, &sphere, &sphere)) // 0x853e30 = _ftol
@@ -160,7 +146,7 @@ static void CreateAircraft_702() {
         FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, false);
         char* mem = (char*)VehicleNew(0xa18);
         char* h = mem ? ((CAircraftCtor_702*)mem)->CtorHeli(gPlaneModel_cb9184, 1) : 0;
-        ((CAircraft_702*)h)->SetPosn(&pos);
+        ((CPlaceable*)h)->SetPosnV(&pos);
         ((CAircraft_702*)h)->Func_6f8990(angle);
         JoinCarWithRoadSystem(h);
         *(float*)(h + 0x84c) = 0.22f;
@@ -172,11 +158,11 @@ static void CreateAircraft_702() {
         *(float*)(h + 0x9b0) = speed;
         float sy = (float)(sinf(angle) * 0.6666666865348816);
         float sx = (float)(cosf(angle) * 0.6666666865348816);
-        ((CAircraft_702*)h)->SetMoveSpeed(sx, sy, 0.0f);
+        ((CPhysical*)h)->SetMoveSpeed(sx, sy, 0.0f);
         h[0x42c] |= 0x40;
         *(short*)(h + 0x4a6) = 0xff;
         h[0x3d0] = 0x32;
-        ((CAircraft_702*)h)->Func_41cc90(1);
+        ((CVehicle*)h)->Func_41cc90(1);
         int r = rand() % 2;
         if (r == 0) {
             float pp[3];
@@ -212,7 +198,7 @@ static void CreateAircraft_702() {
                     CEvent_702 ev;
                     ev.Ctor(h, 200.0f);
                     *(short*)(ev.d + 0xe) = 0x5e1;
-                    ((CGroupEvents_702*)(g + 0x30))->Func_612ef0(&ev);
+                    ((CPedGroupIntelligence*)(g + 0x30))->AddEvent((CEvent*)&ev);
                     ev.Dtor();
                 } else if (!((CPed*)((char*)t))->IsPlayer() && ((char*)t)[0x484] != 2 && *(int*)(((char*)t) + 0x598) != 6) {
                     CEvent_702 ev;
@@ -228,7 +214,7 @@ static void CreateAircraft_702() {
         FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, mil);
         char* mem = (char*)VehicleNew(0xa04);
         char* pl = mem ? ((CAircraftCtor_702*)mem)->CtorPlane(gPlaneModel_cb9184, 1) : 0;
-        ((CAircraft_702*)pl)->SetPosn(&pos);
+        ((CPlaceable*)pl)->SetPosnV(&pos);
         *(float*)(pl + 0x9a4) = angle;
         ((CAircraft_702*)pl)->Func_6f8990(angle);
         JoinCarWithRoadSystem(pl);
@@ -241,7 +227,7 @@ static void CreateAircraft_702() {
         *(float*)(pl + 0x9b0) = speed;
         float sy = (float)(sinf(angle) * 0.6666666865348816);
         float sx = (float)(cosf(angle) * 0.6666666865348816);
-        ((CAircraft_702*)pl)->SetMoveSpeed(sx, sy, 0.0f);
+        ((CPhysical*)pl)->SetMoveSpeed(sx, sy, 0.0f);
         pl[0x42c] |= 0x40;
         if (!mil && gPlaneModel_cb9184 != 0x208)
             *(short*)(pl + 0x4a6) = 0x96;
@@ -254,8 +240,8 @@ static void CreateAircraft_702() {
             pl[0x3ba] = 0x3b;
             *(short*)(pl + 0x86c) = 0;
         }
-        ((CAircraft_702*)pl)->Func_6ff9d0();
-        ((CAircraft_702*)pl)->Func_41cc90(1);
+        ((CPlane*)pl)->Func_6ff9d0();
+        ((CVehicle*)pl)->Func_41cc90(1);
         SetModelIsDeletable(gPlaneModel_cb9184);
         SetModelTxdIsDeletable(gPlaneModel_cb9184);
     }

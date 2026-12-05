@@ -115,10 +115,6 @@ CPed* Func_687150(CPed* ped, CPedGroup* g) {
     return 0;
 }
 
-class CNextBulkCall_60bd00 {
-public:
-    int Call(short, int, float, char, char, char); // 0x60bd00
-};
 void* NextBulkCall_560ee0(int); // 0x560ee0
 
 // 0x687090
@@ -132,15 +128,15 @@ void Func_687090(int param_1, int param_2) {
             (pvVar2 = NextBulkCall_560ee0((int)(0)), (void*)param_2 == pvVar2)))))) {
         iVar1 = *(int*)(param_2 + 0x598);
         if (iVar1 == 7) {
-            ((CNextBulkCall_60bd00*)((void*)param_1))->Call((short)(0x11), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            ((CPed*)((void*)param_1))->Say((short)(0x11), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
             return;
         }
         if (iVar1 == 9) {
-            ((CNextBulkCall_60bd00*)((void*)param_1))->Call((short)(0x12), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            ((CPed*)((void*)param_1))->Say((short)(0x12), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
             return;
         }
         if (iVar1 == 0xe) {
-            ((CNextBulkCall_60bd00*)((void*)param_1))->Call((short)(0x13), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            ((CPed*)((void*)param_1))->Say((short)(0x13), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
         }
     }
     return;

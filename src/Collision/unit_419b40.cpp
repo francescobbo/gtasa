@@ -9,6 +9,8 @@
 #include "Pool.h"
 #include "ColModel_41a.h"
 #include "ColDisk.h"
+#include "ColSphere.h"
+#include "ModelInfo.h"
 #include "StreamingInfo_407.h"
 
 // Unit 0x419b40-0x41b0e0 (split from unit_40418d.cpp; start: medium objmap boundary): collision RW plugin,
@@ -49,9 +51,6 @@ struct CColModelNew_419 {
     char b[0x30];
 };
 void* ColModelNew_419(size_t n); // 0x41a9b0
-struct CModelInfoCol_419 {
-    void SetColModel(void* col, bool owns); // 0x4cebb0
-};
 struct CColModelMA_419 {
     void MakeMultipleAlloc(); // 0x41a4c0
 };
@@ -73,7 +72,7 @@ void* ReadColPlugin_419b70(void* s, int len) {
         default: LoadCollisionModel(gColPluginBuf, col, 0); break;
     }
     ((CColModelMA_419*)col)->MakeMultipleAlloc();
-    ((CModelInfoCol_419*)gColPluginModelInfo_419)->SetColModel(col, true);
+    ((CModelInfo*)gColPluginModelInfo_419)->SetColModel(col, true);
     *(unsigned short*)(gColPluginModelInfo_419 + 0x12) |= 0x800;
     Func_778700();
     return s;
@@ -400,19 +399,6 @@ void CColModel_41a600::AllocateData(int spheres, int lines, int boxes, int verts
     data->flags = (data->flags & ~1) | (disks & 1);
 }
 
-struct CColSphere_41aa60 {
-    void Set(float r, const CVector& c);
-    void Set(float r, const CVector& c, unsigned char material, unsigned char flag, unsigned char light);
-    bool IntersectRay(const CVector* from, const CVector* dir, CVector* in, CVector* out); // 0x41aba0
-    bool IsPointWithin(const CVector* p);                                                  // 0x41acf0
-    bool IntersectSphere(const CColSphere_41aa60* o);                                      // 0x41ad60
-    bool IntersectLine(const CVector* a, const CVector* b, CVector* in, CVector* out);     // 0x41add0
-    CVector center;                                                                        // +0x0
-    float radius;                                                                          // +0xc
-    unsigned char material;                                                                // +0x10
-    unsigned char flag;                                                                    // +0x11
-    unsigned char light;                                                                   // +0x12
-};
 void ColDataFreePlanes_41a(void* d); // 0x414ab0
 // frees the collision data (+0x2c): one block, or the separate arrays
 // 0x41a750
@@ -532,19 +518,19 @@ CColPoint_41a& CColPoint_41a::operator=(const CColPoint_41a& o) {
     return *this;
 }
 
-// 0x41aa60 target: ?Set@CColSphere_41aa60@@QAEXMABUCVector@@@Z
-void CColSphere_41aa60::Set(float r, const CVector& c) {
-    radius = r;
-    center = c;
+// 0x41aa60 target: ?Set@CColSphere@@QAEXMABUCVector@@@Z
+void CColSphere::Set(float r, const CVector& c) {
+    m_radius = r;
+    m_center = c;
 }
 
-// 0x41aa80 target: ?Set@CColSphere_41aa60@@QAEXMABUCVector@@EEE@Z
-void CColSphere_41aa60::Set(float r, const CVector& c, unsigned char m, unsigned char f, unsigned char l) {
-    radius = r;
-    center = c;
-    material = m;
-    flag = f;
-    light = l;
+// 0x41aa80 target: ?Set_41aa80@CColSphere@@QAEXMABUCVector@@EEE@Z
+void CColSphere::Set_41aa80(float r, const CVector& c, unsigned char m, unsigned char f, unsigned char l) {
+    m_radius = r;
+    m_center = c;
+    m_Surface.m_nMaterial = m;
+    m_Surface.m_nPiece = f;
+    m_Surface.m_nLighting = l;
 }
 
 bool SolveQuadratic(float a, float b, float c, float* t1, float* t2); // 0x54ce50
@@ -564,11 +550,11 @@ void CVector::Func_41ab40(CVector* p0, CVector* p1) {
 }
 
 // 0x41aba0
-bool CColSphere_41aa60::IntersectRay(const CVector* from, const CVector* dir, CVector* in, CVector* out) {
-    float dx = from->x - center.x, dy = from->y - center.y, dz = from->z - center.z;
+bool CColSphere::IntersectRay(const CVector* from, const CVector* dir, CVector* in, CVector* out) {
+    float dx = from->x - m_center.x, dy = from->y - m_center.y, dz = from->z - m_center.z;
     float b = dy * dir->y + dx * dir->x + dz * dir->z;
     float bb = b + b;
-    float c = (dz * dz + dx * dx + dy * dy) - radius * radius;
+    float c = (dz * dz + dx * dx + dy * dy) - m_radius * m_radius;
     float t1, t2;
     if (!SolveQuadratic(1.0f, bb, c, &t1, &t2))
         return false;
@@ -582,24 +568,24 @@ bool CColSphere_41aa60::IntersectRay(const CVector* from, const CVector* dir, CV
 }
 
 // 0x41acf0
-bool CColSphere_41aa60::IsPointWithin(const CVector* p) {
-    if ((center.z - p->z) * (center.z - p->z) + (center.y - p->y) * (center.y - p->y) + (center.x - p->x) * (center.x - p->x) < radius * radius)
+bool CColSphere::IsPointWithin(const CVector* p) {
+    if ((m_center.z - p->z) * (m_center.z - p->z) + (m_center.y - p->y) * (m_center.y - p->y) + (m_center.x - p->x) * (m_center.x - p->x) < m_radius * m_radius)
         return true;
     return false;
 }
 
 // 0x41ad60
-bool CColSphere_41aa60::IntersectSphere(const CColSphere_41aa60* o) {
-    float d = (center.z - o->center.z) * (center.z - o->center.z) + (center.y - o->center.y) * (center.y - o->center.y) + (center.x - o->center.x) * (center.x - o->center.x);
-    float r = (o->radius + radius) * (o->radius + radius);
+bool CColSphere::IntersectSphere(const CColSphere* o) {
+    float d = (m_center.z - o->m_center.z) * (m_center.z - o->m_center.z) + (m_center.y - o->m_center.y) * (m_center.y - o->m_center.y) + (m_center.x - o->m_center.x) * (m_center.x - o->m_center.x);
+    float r = (o->m_radius + m_radius) * (o->m_radius + m_radius);
     return r > d;
 }
 
 // where the segment a-b enters (in) and leaves (out) the sphere, clipped to the segment
 // 0x41add0
-bool CColSphere_41aa60::IntersectLine(const CVector* a, const CVector* b, CVector* in, CVector* out) {
-    float r = radius;
-    float rx = a->x - center.x, ry = a->y - center.y, rz = a->z - center.z;
+bool CColSphere::IntersectLine(const CVector* a, const CVector* b, CVector* in, CVector* out) {
+    float r = m_radius;
+    float rx = a->x - m_center.x, ry = a->y - m_center.y, rz = a->z - m_center.z;
     CVector d;
     d.x = b->x - a->x;
     d.y = b->y - a->y;

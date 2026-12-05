@@ -5,6 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
+#include "InterestingEvents.h"
 #include "Weapon.h"
 #include "Timer.h"
 #include <math.h>
@@ -19,11 +20,7 @@ void AssocDeleteCB(void*, void*);                                  // 0x4db9e0, 
 // Drafts for the Melee/Armed KillPedOnFoot virtuals (Ghidra-based, not matched yet).
 // Callees: prototypes guessed from the call sites; placeholders where the asm builds objects.
 
-void* Func_639c00(unsigned size); // 0x639c00 operator new
-struct CSpeech_64d {
-    void Func_61e970(int what, void* ped); // 0x61e970 (same object as the other units' g_c97e88)
-};
-extern CSpeech_64d g_c97e88;                                                        // 0xc97e88
+void* Func_639c00(unsigned size);                                                   // 0x639c00 operator new
 void* __fastcall Func_651550_on(void* obj, int, int time, bool a, bool b, float r); // 0x651550 call on obj (placeholder)
 char __fastcall Func_76dcb0(void* weapon, int);                                     // 0x76dcb0 (the weapon slot's info: GetWeaponInfo(type, 1)->field_0 == 0)
 static inline void* CurWeapon_64d340(void* ped) { return (char*)ped + 0x5a0 + *(char*)((char*)ped + 0x718) * 0x1c; }
@@ -99,7 +96,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
 // 0x64d5b0
 void* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    g_c97e88.Func_61e970(0x13, ped);
+    g_c97e88.Add(0x13, ped);
     field_31 = 0;
     GetWeaponInfo_7771e0(*(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c), 1);
     if (field_c != 0) {
@@ -361,9 +358,6 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
 extern double g_8a23c8;                                                // 0x8a23c8
 void __fastcall Func_639a10(void* self, int);                          // 0x639a10 (CTask ctor base)
 void* __fastcall Func_649c20_on(void* self, int, int type, void* ped); // 0x649c20 (CTaskComplexDestroyCarArmed member, ret 8)
-struct CPedSkill_64d340 {
-    unsigned char Func_602970(); // 0x602970 (ecx = ped)
-};
 
 // Entity position: the matrix's +0x30 row, or the entity's own +4 when it has no matrix.
 static float* EntityPos_64d340(char* e) {
@@ -508,7 +502,7 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
     }
     if (*(unsigned*)(ped + 0x46c) & 0x200000) {
         int wtype = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
-        unsigned char skill = ((CPedSkill_64d340*)ped)->Func_602970();
+        unsigned char skill = ((CPed*)ped)->GetCurrentWeaponSkill();
         CWeaponInfo* info = GetWeaponInfo_7771e0(wtype, (char)skill);
         float range = (*(float*)&info->pad_4);
         float d2 = DistSq_64d340(ped, veh);
@@ -540,7 +534,7 @@ void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
     }
     self[0xc] = 0;
     int wtype = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
-    unsigned char skill = ((CPedSkill_64d340*)ped)->Func_602970();
+    unsigned char skill = ((CPed*)ped)->GetCurrentWeaponSkill();
     GetWeaponInfo_7771e0(wtype, (char)skill); // asm calls it, result unused
     Func_649b00(ped);
     if (this->field_40 < this->field_48) {
@@ -596,7 +590,7 @@ void* CTaskComplexRoadRage::CreateFirstSubTask(void* p) {
     if (!skipAnim) {
         ((CPed*)ped)->SetCurrentWeapon(cVar3);
     }
-    g_c97e88.Func_61e970(0x12, ped);
+    g_c97e88.Add(0x12, (CPed*)ped);
     if ((*(unsigned*)(tgt + 0x46c) & 0x100) == 0) {
         return Func_649fe0(this, 0, 1000, (CPed*)ped);
     }

@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Intel.h"
+#include "PedIntelligence.h"
+#include "ScriptedEventLink.h"
 #include "Vehicle.h"
 #include "TaskMgr.h"
 #include "EventGroup.h"
@@ -156,21 +158,7 @@ int CEventHandler_4cd::GetCurrentEventType() {
     return event ? event->GetEventType() : -1;
 }
 
-// placeholders for the ped intelligence (ped +0x47c) and its task manager (+0x4)
-struct CIntel_4c {
-    char pad_0[4];
-    CTaskMgr taskMgr; // +0x4 (0x30 bytes: primary[5] at +0x4, secondary[6] at +0x18, ped at +0x30)
-    char pad_34[0x68 - 0x34];
-    CEventGroup events;                // +0x68
-    void Func_61d160(CTask* t, int b); // 0x61d160
-    void Func_61d180(CTask* t, int b); // 0x61d180
-    void Func_61d1a0(CTask* t, int b); // 0x61d1a0
-};
-struct CScriptedEventLink_4c {   // found for a script event by 0x624ef0
-    void Func_624e80(CEvent* e); // 0x624e80
-    void Func_624ea0(CTask* t);  // 0x624ea0
-};
-CScriptedEventLink_4c* Func_624ef0(CEvent* e); // 0x624ef0
+CScriptedEventLink* Func_624ef0(CEvent* e); // 0x624ef0
 // placeholder for the event handler (its ped at +0x0, response tasks +0x20..+0x30)
 class CEventHandler_4c {
 public:
@@ -184,7 +172,7 @@ public:
     CTask* field_2c; // +0x2c
     CTask* field_30; // +0x30
 };
-#define INTEL_4C(p) (*(CIntel_4c**)((p) + 0x47c))
+#define INTEL_4C(p) (*(CPedIntelligence**)((p) + 0x47c))
 struct CAttractorMgr_4c2 {
     bool HasSpace(void* fx, void* entity); // 0x607dd0
 };
@@ -255,21 +243,21 @@ void CEventHandler_4cd::Response_4c2cb0(CEvent* ev, CTask* active, CTask* simple
 // task there can be aborted, else the event is queued in the ped's event group
 // 0x4c3890
 void CEventHandler_4c::Func_4c3890(CEventScriptCommand* e, int a, int b) {
-    CIntel_4c* intel = INTEL_4C(ped);
+    CPedIntelligence* intel = INTEL_4C(ped);
     CTask* t;
     int slot;
     if (e->field_c == 3) {
-        t = intel->taskMgr.primary[3];
+        t = intel->m_taskManager.primary[3];
         if (t && !t->MakeAbortable(ped, 1, e))
             goto queue;
         slot = 3;
     } else {
-        t = intel->taskMgr.primary[4];
+        t = intel->m_taskManager.primary[4];
         if (t && !t->MakeAbortable(ped, 1, e)) {
         queue:
             t->MakeAbortable(ped, 0, e);
-            CEvent* added = INTEL_4C(ped)->events.Add(e, 0);
-            CScriptedEventLink_4c* l = Func_624ef0(e);
+            CEvent* added = INTEL_4C(ped)->GetEventGroup()->Add(e, 0);
+            CScriptedEventLink* l = Func_624ef0(e);
             if (l)
                 l->Func_624e80(added);
             return;
@@ -277,9 +265,9 @@ void CEventHandler_4c::Func_4c3890(CEventScriptCommand* e, int a, int b) {
         slot = 4;
     }
     CTask* task = e->CloneScriptTask();
-    INTEL_4C(ped)->taskMgr.Func_6ade20();
-    INTEL_4C(ped)->taskMgr.SetTask(task, slot, 1);
-    CScriptedEventLink_4c* l = Func_624ef0(e);
+    INTEL_4C(ped)->m_taskManager.Func_6ade20();
+    INTEL_4C(ped)->m_taskManager.SetTask(task, slot, 1);
+    CScriptedEventLink* l = Func_624ef0(e);
     if (l)
         l->Func_624ea0(task);
 }
@@ -434,7 +422,7 @@ bool CEventHistory_4c::Func_4c5880(CEvent* e) {
 // starts the response tasks (+0x20..+0x30) the handler chose for the event
 // 0x4c5910
 void CEventHandler_4c::Func_4c5910(CEventEditableResponse* e) {
-    CIntel_4c* intel = INTEL_4C(ped);
+    CPedIntelligence* intel = INTEL_4C(ped);
     if (field_20)
         intel->Func_61d160(field_20, 1);
     if (field_24) {
@@ -446,16 +434,16 @@ void CEventHandler_4c::Func_4c5910(CEventEditableResponse* e) {
         }
     }
     if (field_28) {
-        if (intel->taskMgr.GetTaskPrimary(0))
-            intel->taskMgr.GetTaskPrimary(0)->MakeAbortable(ped, 1, 0);
-        intel->taskMgr.SetTaskSecondary(field_28, 0);
+        if (intel->m_taskManager.GetTaskPrimary(0))
+            intel->m_taskManager.GetTaskPrimary(0)->MakeAbortable(ped, 1, 0);
+        intel->m_taskManager.SetTaskSecondary(field_28, 0);
     }
     if (field_2c)
-        intel->taskMgr.SetTaskSecondary(field_2c, 2);
+        intel->m_taskManager.SetTaskSecondary(field_2c, 2);
     if (field_30)
-        intel->taskMgr.SetTaskSecondary(field_30, 4);
-    if (e->HasEditableResponse() && INTEL_4C(ped)->taskMgr.GetTaskPrimary(3) && e->field_10 != -1)
-        ((CTaskComplexFacial*)((CTask*)INTEL_4C(ped)->taskMgr.GetTaskPrimary(3)))->SetRequest(e->field_10, 10000, -1, 0);
+        intel->m_taskManager.SetTaskSecondary(field_30, 4);
+    if (e->HasEditableResponse() && INTEL_4C(ped)->m_taskManager.GetTaskPrimary(3) && e->field_10 != -1)
+        ((CTaskComplexFacial*)((CTask*)INTEL_4C(ped)->m_taskManager.GetTaskPrimary(3)))->SetRequest(e->field_10, 10000, -1, 0);
 }
 
 // 0x4c12b0 target: ??0CEventLeaderExitedCarAsDriver@@QAE@XZ

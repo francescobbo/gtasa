@@ -896,10 +896,6 @@ void Func_57fea0() {
 }
 
 // a collision line (0x20 bytes) between two points
-struct CLine_580 {
-    CLine_580(const CVector& start, const CVector& end); // 0x4100f0
-    char data[0x20];
-};
 // the collision model / data locals of 0x5801d0 (layouts in include/ColModel_41a.h; ctors by address)
 struct CColModelTmp_580 {
     CColModelTmp_580();  // 0x41a8c0
@@ -916,11 +912,6 @@ struct CColDataTmp_580 {
     char pad_7;
     void* spheres; // +0x8
     char rest[0x30 - 0xc];
-};
-struct CColPointTmp_580 {
-    void Assign(CColPointTmp_580* o); // 0x41aa00
-    float point[4];
-    char rest[0x2c - 0x10];
 };
 bool ProcessLineOfSightColModel2(void* line, CMatrix* m, void* col, void* colPoint, float* dist, bool a5, bool a6); // 0x416040
 extern char* gModelInfos_580[];                                                                                     // 0xb12818
@@ -1024,12 +1015,12 @@ bool Func_5801d0(CPtrNode_57c** list, void* line, void* colPoint, float* dist, C
         }
         if (wheels && ((bool(__thiscall*)(CEntity*, void*))(*(void***)e)[43])(e, &tmpModel)) {
             EnsureMatrix_580(e);
-            CColPointTmp_580 cp;
+            CColPoint cp;
             if (ProcessLineOfSightColModel2(line, e->m_matrix, &tmpModel, &cp, &d2, false, a7)) {
                 gLineTests += gNumLineSphereTests;
                 if (!(best <= d2)) {
                     best = d2;
-                    ((CColPointTmp_580*)colPoint)->Assign(&cp);
+                    ((CColPoint*)colPoint)->Assign(&cp);
                     *hit = e;
                 } else {
                     EnsureMatrix_580(e);
@@ -1039,14 +1030,14 @@ bool Func_5801d0(CPtrNode_57c** list, void* line, void* colPoint, float* dist, C
                     EnsureMatrix_580(e);
                     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                     m = e->m_matrix;
-                    float b = (cp.point[0] - p->x) * m->right.x + (cp.point[1] - p->y) * m->right.y + (cp.point[2] - p->z) * m->right.z;
+                    float b = (cp.point.x - p->x) * m->right.x + (cp.point.y - p->y) * m->right.y + (cp.point.z - p->z) * m->right.z;
                     if ((a < 0.0f && 0.0f < b) || (0.0f < a && b < 0.0f)) {
                         double fa = fabsf(a);
                         float lx = ls[4] - ls[0], ly = ls[5] - ls[1], lz = ls[6] - ls[2];
                         float len = sqrtf(lx * lx + ly * ly + lz * lz);
                         if (fa / len > 0.5) {
                             best = d2;
-                            ((CColPointTmp_580*)colPoint)->Assign(&cp);
+                            ((CColPoint*)colPoint)->Assign(&cp);
                             *hit = e;
                         }
                     }
@@ -1759,10 +1750,7 @@ bool IsKeptCar(char* v);                                   // 0x425660
 void Func_44d740_583(char* v);                             // 0x44d740
 void RemoveKeptCar(char* v);                               // 0x425690
 void Func_5b8ae0(float x, float y, float z, float radius); // 0x5b8ae0
-struct CRadius_583 {
-    void Func_549280(float x, float y, float z, float r); // 0x549280
-};
-extern CRadius_583 gFireManager;                           // 0xbff250
+extern CFireMgr gFireManager;                              // 0xbff250
 void Func_57fba0(float x, float y, float z, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
 void Func_76cc60();                                        // 0x76cc60
@@ -1923,7 +1911,7 @@ struct LosClear_583 {
     bool b, v, p, o, d, a10;
     bool a9;
     bool operator()(CPtrNode_57c** sec, CPtrNode_57c** rep) {
-        CLine_580 line(*s, *e);
+        CColLine line(*s, *e);
         return Func_581df0(sec, rep, &line, b, v, p, o, d, a9, a10);
     }
 };
@@ -1985,7 +1973,7 @@ struct ProcessLos_584 {
     CEntity** hit;
     bool b, v, p, o, d, a11, a12, a13;
     bool operator()(CPtrNode_57c** sec, CPtrNode_57c** rep) {
-        CLine_580 line(*s, *e);
+        CColLine line(*s, *e);
         Func_584640(sec, rep, &line, colPoint, dist, hit, b, v, p, o, d, a11, a12, a13);
         return true;
     }

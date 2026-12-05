@@ -11,16 +11,16 @@
 #include "Pool.h"
 #include "BaseModelInfo.h"
 #include "PedSlots.h"
+#include "ModelInfo.h"
+#include "PtrList.h"
+#include "PtrListDouble.h"
 #include "Rec_ca3e08.h"
 
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
-struct CPtrListDouble_638 {
-    void Flush(); // 0x567f20
-};
-extern int g_ca3df4_638;                    // 0xca3df4
-extern CPtrListDouble_638 gList_ca3e04_638; // 0xca3e04
-extern CRec_ca3e08 gRecs_ca3e08[100];       // 0xca3e08
+extern int g_ca3df4_638;                // 0xca3df4
+extern CPtrListDouble gList_ca3e04_638; // 0xca3e04
+extern CRec_ca3e08 gRecs_ca3e08[100];   // 0xca3e08
 class CTask;
 struct CVehicleSlot_638 {
     char data[0xa18];
@@ -45,9 +45,6 @@ struct CPtrNodeDouble_638 {
     static void* operator new(size_t size); // 0x567e70
     static void operator delete(void* p);   // 0x567e80
 };
-struct CPtrListDoubleHead_638 {
-    bool IsMemberOfList(CEntity* e); // 0x567cb0
-};
 extern CPtrNodeDouble_638* gListHead_ca3e04_638;           // 0xca3e04 (gList_ca3e04_638's head) declcheck-ok: the list object is its head pointer
 extern char g_abaa48;                                      // 0xabaa48 (1: scripts not processed)
 extern CBaseModelInfo* gModelInfos[20000];                 // 0xb12818
@@ -55,9 +52,6 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 void* FindPlayerVehicle_560da0(int player, int a);         // 0x560da0: player's vehicle?
 void Func_6c7bc0(CTask* t, char* a, char* b);              // 0x6c7bc0
 char* Func_6c7bf0(int a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
-struct CModelInfo2d_638 {
-    char* Get2dEffect(int i); // 0x4cec80
-};
 
 class CUnk_638000 { // placeholder: class unknown (row 0x638000)
 public:
@@ -149,7 +143,7 @@ void Func_638aa0(CEntity* e) {
     char* mi = ((char*)gModelInfos[e->m_modelIndex]);
     int n = (unsigned char)mi[0xd];
     for (int i = 0; i < n; i++) {
-        char* fx = ((CModelInfo2d_638*)mi)->Get2dEffect(i);
+        char* fx = ((CModelInfo*)mi)->Get2dEffect(i);
         if (fx[0xc] != 9)
             continue;
         CVector dir;
@@ -490,7 +484,7 @@ void Func_6391f0() {
                     if (e->m_ScanCode == code)
                         continue;
                     e->m_ScanCode = code;
-                    if (Func_638bc0(e) && !((CPtrListDoubleHead_638*)&gListHead_ca3e04_638)->IsMemberOfList(e)) {
+                    if (Func_638bc0(e) && !((CPtrList*)&gListHead_ca3e04_638)->IsMember(e)) {
                         Func_638aa0(e);
                         AddToListHead_639(e);
                         return;
@@ -729,10 +723,6 @@ unsigned char CBulkView_638000::Func_639810(int param_2) {
     return 0;
 }
 
-class CTypedBulkCall_568cf0 {
-public:
-    void Call(int); // 0x568cf0
-};
 
 // Field offsets follow the original object layout.
 class CTypedBulkView_638000 {
@@ -753,7 +743,7 @@ void CTypedBulkView_638000::Func_638830(int param_2) {
         iVar1 = *piVar2;
         if (iVar1 == param_2) {
             if (iVar1 != 0) {
-                ((CTypedBulkCall_568cf0*)(iVar1))->Call((int)((intptr_t)piVar2));
+                ((CEntity*)(iVar1))->CleanUpOldReference((void**)piVar2);
             }
             *piVar2 = 0;
         }

@@ -8,6 +8,12 @@
 #include "Ped.h"
 
 #include "Pad.h"
+#include "AEAudioEntity.h"
+#include "HandlingMgr.h"
+#include "ModelInfo.h"
+#include "Transmission.h"
+#include "Camera.h"
+#include "EventGroup.h"
 
 #include "Matrix.h"
 #include "ColModel.h"
@@ -282,25 +288,14 @@ extern unsigned gBikeFrameTime_c0fd74;         // 0xc0fd74
 int BikeClumpNodes(void* clump, void* out);    // 0x4cf4a0
 void* RwMalloc(unsigned size, int hint);       // 0x778660
 
-struct BikeHandlingManager_6ee {
-    void* FindBikeHandling(unsigned char id); // 0x6f88f0
-};
-extern BikeHandlingManager_6ee gHandlingMgr; // 0xcaca10
+extern CHandlingMgr gHandlingMgr; // 0xcaca10
 
-struct BikeModelInfo_6ee {
-    void ChooseColours(char*, char*, char*, char*, int); // 0x4d2800
-};
-struct BikeAudio_6ee {
-    void Initialise(void* vehicle); // 0x503200
-};
 struct BikeAnimationInit_6ee {
     void Reset(); // 0x70a970
 };
 
 struct BikeCtor_6ee {
-    void VehicleCtor(unsigned char createdBy); // 0x710170
-    void VehicleSetModelIndex(int model);      // 0x710b50
-    void SetUpSuspension();                    // 0x6e7210
+    void VehicleCtor(unsigned char createdBy); // 0x710170 (a ctor: CVehicle(createdBy) cannot be called on an existing object)
 };
 
 #define BIKE_AT(type, offset) (*(type*)(bike + (offset)))
@@ -324,7 +319,7 @@ CBike* CBike::Construct(int model, unsigned char createdBy) {
     this->m_nVehicleSubType = this->m_nVehicleType = 9;
     this->m_nBrakesOn = 0;
     (*(char*)&this->m_bikeFlags) = 0;
-    ((BikeCtor_6ee*)this)->VehicleSetModelIndex(model);
+    this->CVehicle::SetModelIndex(model);
     for (int i = 0; i < 10; ++i)
         BIKE_AT(void*, 0x5a0 + i * 4) = 0;
     BikeClumpNodes(this->m_rwObject, bike + 0x5a0);
@@ -332,9 +327,9 @@ CBike* CBike::Construct(int model, unsigned char createdBy) {
     (*(char**)&this->m_pHandlingData) = handling;
     (*(char**)&this->m_bikeHandling) = gBikeHandling_cb5964[handlingId];
     this->m_nHandlingFlags = *(unsigned*)(handling + 0xd0);
-    this->m_pFlyingHandlingData = gHandlingMgr.FindBikeHandling(handlingId);
+    this->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0(handlingId);
     (*(float*)&this->pad_740) = 20.0f;
-    ((BikeModelInfo_6ee*)modelInfo)->ChooseColours(bike + 0x434, bike + 0x435, bike + 0x436, bike + 0x437, 1);
+    ((CModelInfo*)modelInfo)->ChooseVehicleColour(bike + 0x434, bike + 0x435, bike + 0x436, bike + 0x437, 1);
     this->m_fSwingArmLength = this->m_fForkYOffset = this->m_fForkZOffset = 0.0f;
     float steeringAngle = (float)(*(float*)(modelInfo + 0x58) * 3.1415927410125732 / 180.0);
     this->m_fSteerAngleTan = tanf(steeringAngle);
@@ -379,7 +374,7 @@ CBike* CBike::Construct(int model, unsigned char createdBy) {
         *(float*)(lines + 0x28) = uninitialisedLine;
     }
     *(float*)(lines + 8) = uninitialisedLine;
-    ((BikeCtor_6ee*)this)->SetUpSuspension();
+    this->CBike::SetupSuspensionLines();
     (*(short*)&this->m_autoPilot.m_nCarMission) = 0;
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfb;
     (*(char*)&this->m_vehicleFlagBytes[1]) &= 0xf0;
@@ -388,7 +383,7 @@ CBike* CBike::Construct(int model, unsigned char createdBy) {
     (*(char*)&this->m_nNumPassengers) = (*(char*)&this->m_bLeanMatrixCalculated) = 0;
     ((CMatrix*)(bike + 0x5cc))->Func_5b1e10((*(CMatrix**)&this->m_matrix));
     this->m_previousMoveSpeed.x = this->m_previousMoveSpeed.y = this->m_previousMoveSpeed.z = 0.0f;
-    ((BikeAudio_6ee*)(bike + 0x138))->Initialise(this);
+    ((CAEVehicleAudioEntity*)(bike + 0x138))->Initialise((CVehicle*)this);
     return this;
 }
 
@@ -400,12 +395,6 @@ void MoveSimpleBike(CVehicle* vehicle);     // 0x438c50
 void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
 extern char g_9f50c0[16];                   // 0x9f50c0
 extern float gTimeStep;                     // 0xc0fd50
-struct BikeTransmission_6eb {
-    void CalcGear(float speed, unsigned char& gear); // 0x70a320
-};
-struct BikeVehicle_6eb {
-    float WheelRotation(int type, CVector* forward, CVector* speed, float radius); // 0x70b200
-};
 
 // 0x6eb3b0
 bool CBike::ProcessAI(int* flags) {
@@ -436,12 +425,12 @@ bool CBike::ProcessAI(int* flags) {
             MoveSimpleBike(vehicle);
             (*(char*)&this->m_previousRearWheelContact) = (*(char*)&this->m_rearWheelContact);
             (*(short*)&this->m_nNoOfContactWheels) = 0x202;
-            BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)(((char*)m_pHandlingData) + 0x2c);
+            CTransmission* transmission = (CTransmission*)(((char*)m_pHandlingData) + 0x2c);
             transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
             for (int i = 0; i < 2; ++i) {
                 float step = gTimeStep;
                 float radius = (float)(*(float*)(model + 0x40 + i * 4) * 0.5);
-                float rotation = ((BikeVehicle_6eb*)this)->WheelRotation(0, &vehicle->m_matrix->up, &m_vecMoveSpeed, radius);
+                float rotation = this->Func_70b200(0, &vehicle->m_matrix->up, &m_vecMoveSpeed, radius);
                 m_wheelRotation[i] += rotation * step;
             }
             if (this->m_autoPilot.m_nCarCtrlFlags & 3)
@@ -515,22 +504,19 @@ bool CBike::ProcessAI(int* flags) {
 }
 
 // the rider's pad (0x550530, unit_5483f0.cpp): stick, pedal and button readers
-CPad* GetPad(int i); // 0x550530
-struct BikePlayer_6ec {
-    void Func_6290b0(); // 0x6290b0
-};
-BikePlayer_6ec* FindPlayerPed(int player); // 0x560ee0
-extern char g_bfc063;                      // 0xbfc063
-extern char g_cb92d2;                      // 0xcb92d2
-extern int gBikeMouseSteer_cb92d4;         // 0xcb92d4 2 while the mouse steers
-extern float g_c007c4;                     // 0xc007c4 (mouse x)
-extern float g_c007c8;                     // 0xc007c8 (mouse y)
-extern float gBikeSteerSquared_ca8894;     // 0xca8894
-extern int gGameLogicState;                // 0x9e2358
-extern unsigned gTimeInMs_6ec;             // 0xc0fd74
-extern float gBikeSpeedLimit_8bc5e0;       // 0x8bc5e0
-extern double gBikeSpeedLimit_8bc5d8;      // 0x8bc5d8
-extern double gBikeMouseScale_8bc5f0;      // 0x8bc5f0
+CPad* GetPad(int i);                   // 0x550530
+char* FindPlayerPed(int player);       // 0x560ee0
+extern char g_bfc063;                  // 0xbfc063
+extern char g_cb92d2;                  // 0xcb92d2
+extern int gBikeMouseSteer_cb92d4;     // 0xcb92d4 2 while the mouse steers
+extern float g_c007c4;                 // 0xc007c4 (mouse x)
+extern float g_c007c8;                 // 0xc007c8 (mouse y)
+extern float gBikeSteerSquared_ca8894; // 0xca8894
+extern int gGameLogicState;            // 0x9e2358
+extern unsigned gTimeInMs_6ec;         // 0xc0fd74
+extern float gBikeSpeedLimit_8bc5e0;   // 0x8bc5e0
+extern double gBikeSpeedLimit_8bc5d8;  // 0x8bc5d8
+extern double gBikeMouseScale_8bc5f0;  // 0x8bc5f0
 
 #define PAD_SHORT(pad, offset) (*(short*)((char*)(pad) + (offset)))
 
@@ -634,7 +620,7 @@ clamp:
         input |= 0x20;
         brake = 1.0f;
         gas = 0.0f;
-        FindPlayerPed(-1)->Func_6290b0();
+        ((CPed*)FindPlayerPed(-1))->Func_6290b0();
         float magnitude = sqrtf(speed.MagnitudeSqrInline());
         if (magnitude > gBikeSpeedLimit_8bc5e0) {
             float scale = (float)(gBikeSpeedLimit_8bc5d8 / magnitude);
@@ -647,10 +633,6 @@ clamp:
 
 #undef PAD_SHORT
 
-class CTypedBulkCall_43bee0 {
-public:
-    void Call(float, float, float); // 0x43bee0
-};
 void TypedBulkCall_57c410(int*); // 0x57c410
 void TypedBulkCall_57c480(int*); // 0x57c480
 
@@ -672,7 +654,7 @@ void CBike::Teleport(float x, float y, float z, char param_5) {
         *(unsigned int*)((*(int*)&this->m_matrix) + 0x38) = param_4;
     }
     if (param_5 != '\0') {
-        ((CTypedBulkCall_43bee0*)(param_1))->Call(0.0f, 0.0f, 0.0f);
+        this->SetOrientation(0.0f, 0.0f, 0.0f);
     }
     (*(unsigned int*)&this->m_moveSpeed[0]) = 0;
     (*(unsigned int*)&this->m_moveSpeed[1]) = 0;
@@ -724,22 +706,13 @@ extern float g_8a1dc8;                    // 0x8a1dc8
 extern float g_94a558;                    // 0x94a558
 extern char g_bfc448[];                   // 0xbfc448
 void Func_766980(void* clump, int flags); // 0x766980
-struct CCamShake_6eb {
-    void CamShake(float strength, float x, float y, float z); // 0x517080 (the camera object at 0xbfc448; ret 0x10)
-};
-void Func_4408d0(void* v, int a); // 0x4408d0
-void Func_425790(void* v);        // 0x425790
-struct CBikeAudio_6eb {
-    void AddAudioEvent(int ev, float a); // 0x501ec0 (the audio entity at +0x138; ret 8)
-};
-struct CEventKnockOff_6eb { // CEventKnockOffBike (0x4b7600) as raw storage
+void Func_4408d0(void* v, int a);         // 0x4408d0
+void Func_425790(void* v);                // 0x425790
+struct CEventKnockOff_6eb {               // CEventKnockOffBike (0x4b7600) as raw storage
     void Ctor_4b7600(void* by, CVector* speed, CVector* dir, float a, float b, int weapon, int c, int d, int e,
                      int f, int g); // 0x4b7600 (ret 0x2c)
     void Dtor_4b7760();             // 0x4b7760
     char data[0x3c];
-};
-struct CEventGroup_6eb {
-    void Add(void* ev, bool unused); // 0x4b2b30 (ret 8)
 };
 float Func_854350();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
@@ -749,12 +722,6 @@ void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int 
 void Func_74b5d0(void* b, int a);                                                                   // 0x74b5d0 (unverified)
 
 // thiscall helpers of other classes, called on the bike (this is passed in ecx)
-struct CBikeCalls_6eb {
-    void Func_70bd20();                                                           // 0x70bd20
-    void Func_70c480(int a);                                                      // 0x70c480
-    void Func_5539e0(float x, float y, float z);                                  // 0x5539e0 (ApplyMoveForce)
-    void Func_553a40(float fx, float fy, float fz, float px, float py, float pz); // 0x553a40 (ApplyTurnForce)
-};
 
 // 0x6ed600
 void CBike::BlowUpCar(int a0, int a1) {
@@ -768,11 +735,11 @@ void CBike::BlowUpCar(int a0, int a1) {
     At_6eb<unsigned>(b, 0x4c0) = 0;
     At_6eb<unsigned short>(b, 0x4de) = 0;
     char* p = iVar3 != 0 ? (char*)(iVar3 + 0x30) : b + 4;
-    ((CCamShake_6eb*)g_bfc448)->CamShake(g_8a2290, At_6eb<float>(p, 0), At_6eb<float>(p, 4), At_6eb<float>(p, 8));
-    ((CBikeCalls_6eb*)this)->Func_70bd20();
+    ((CCamera*)g_bfc448)->CamShake(g_8a2290, At_6eb<float>(p, 0), At_6eb<float>(p, 4), At_6eb<float>(p, 8));
+    this->Func_70bd20();
     At_6eb<unsigned char>(b, 0x4a8) &= 0xe7;
     At_6eb<unsigned char>(b, 0x428) &= 0xaf;
-    ((CBikeCalls_6eb*)this)->Func_70c480(0);
+    this->Func_70c480(0);
     p = At_6eb<int>(b, 0x14) != 0 ? (char*)(At_6eb<int>(b, 0x14) + 0x30) : b + 4;
     AddExplosion(a0, a1, 4, At_6eb<float>(p, 0), At_6eb<float>(p, 4), At_6eb<float>(p, 8), 0, 1, g_8a1dc8, a1);
     Func_4408d0(this, 0);
@@ -790,16 +757,23 @@ bool CBike::BurstTyre(int a0, int a1) {
     bool result = false;
     if (At_6eb<char>(b, 0x65c + wheel) == 0) {
         At_6eb<char>(b, 0x65c + wheel) = 1;
-        ((CBikeAudio_6eb*)(b + 0x138))->AddAudioEvent(0x5a, 0.0f);
+        ((CAEVehicleAudioEntity*)(b + 0x138))->AddAudioEvent(0x5a, 0.0f);
         if ((At_6eb<unsigned char>(b, 0x36) & 0xf8) == 0x10) Func_425790(this);
         if (a1 != 0) {
             float* m = At_6eb<float*>(b, 0x14);
             float f = RandomFloat(-g_94a558, g_94a558);
             float fx = f * At_6eb<float>(b, 0x8c);
-            ((CBikeCalls_6eb*)this)->Func_5539e0(fx * m[0], m[1] * fx, fx * m[2]);
+            {
+                CVector force = {fx * m[0], m[1] * fx, fx * m[2]};
+                this->ApplyMoveForce(force);
+            }
             f = RandomFloat(-g_94a558, g_94a558);
             fx = f * At_6eb<float>(b, 0x90);
-            ((CBikeCalls_6eb*)this)->Func_553a40(fx * m[0], m[1] * fx, fx * m[2], m[4], m[5], m[6]);
+            {
+                CVector force = {fx * m[0], m[1] * fx, fx * m[2]};
+                CVector point = {m[4], m[5], m[6]};
+                this->ApplyTurnForce(force, point);
+            }
         }
         result = true;
     }
@@ -813,11 +787,11 @@ bool CBike::BurstTyre(int a0, int a1) {
         if (wheel == 0) {
             CEventKnockOff_6eb ev;
             ev.Ctor_4b7600(this, (CVector*)(b + 0x44), (CVector*)(b + 0xe0), 0.0f, 0.0f, 0x31, 0, 0, 0, 1, 0);
-            ((CEventGroup_6eb*)(*(char**)(At_6eb<char*>(b, 0x460) + 0x47c) + 0x68))->Add(&ev, false);
+            ((CEventGroup*)(*(char**)(At_6eb<char*>(b, 0x460) + 0x47c) + 0x68))->Add((CEvent*)&ev, false);
             if (At_6eb<int>(b, 0x464) != 0) {
                 CEventKnockOff_6eb ev2;
                 ev2.Ctor_4b7600(this, (CVector*)(b + 0x44), (CVector*)(b + 0xe0), 0.0f, 0.0f, 0x31, 0, 0, 0, 0, 0);
-                ((CEventGroup_6eb*)(*(char**)(At_6eb<char*>(b, 0x464) + 0x47c) + 0x68))->Add(&ev2, false);
+                ((CEventGroup*)(*(char**)(At_6eb<char*>(b, 0x464) + 0x47c) + 0x68))->Add((CEvent*)&ev2, false);
                 ev2.Dtor_4b7760();
             }
             ev.Dtor_4b7760();
@@ -825,7 +799,11 @@ bool CBike::BurstTyre(int a0, int a1) {
         }
         float* m = At_6eb<float*>(b, 0x14);
         float f = (g_94a558 + g_94a558) * At_6eb<float>(b, 0x90);
-        ((CBikeCalls_6eb*)this)->Func_553a40(f * m[0], m[1] * f, f * m[2], m[4], m[5], m[6]);
+        {
+            CVector force = {f * m[0], m[1] * f, f * m[2]};
+            CVector point = {m[4], m[5], m[6]};
+            this->ApplyTurnForce(force, point);
+        }
     }
     return result;
 }

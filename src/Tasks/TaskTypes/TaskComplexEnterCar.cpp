@@ -7,6 +7,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
+#include "Entity.h"
 #include "Vehicle.h"
 #include "PedGroup.h"
 #include "events/EventClasses.h"
@@ -47,13 +48,7 @@ CVector CTaskComplexEnterCar::Func_65db50() {
     return r;
 }
 
-CPad* GetPad(int i); // 0x550530
-struct CColModel_65d {
-    CVector min;
-}; // bounding box min at +0
-struct CEntity_65d {
-    CColModel_65d* GetColModel(); // 0x545010
-};
+CPad* GetPad(int i);                     // 0x550530
 extern float gEnterCarCamStep_8b9644[3]; // 0x8b9644 per +0x29 mode
 extern float gEnterCarCamMax_8b9650[3];  // 0x8b9650 per +0x29 mode
 extern float gEnterCarCamAngle_8b9660;   // 0x8b9660 (0.1396 = 8 degrees)
@@ -97,7 +92,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     float side = d.y * right[1] + d.x * right[0] + d.z * right[2];
     a = atan2(side, dist);
     a *= 0.7f;
-    if (-((CEntity_65d*)veh)->GetColModel()->min.y > dist) {
+    if (-((CVector*)((CEntity*)veh)->GetColModel())->y > dist) {
         if (a > 0.0f)
             a = gEnterCarCamAngle_8b96f0;
         else

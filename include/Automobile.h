@@ -104,6 +104,7 @@ public:
     void Func_6de070();                   // 0x6de070
     void Func_6de170();                   // 0x6de170
     void Func_6deb10(float a0, float a1); // 0x6deb10
+    void Func_6df8c0(int a0, char a1);    // 0x6df8c0
     void Func_6df9f0(int a0, char a1);    // 0x6df9f0
     void Func_6dfb70(int a0, char a1);    // 0x6dfb70
     void Func_6e28b0();                   // 0x6e28b0

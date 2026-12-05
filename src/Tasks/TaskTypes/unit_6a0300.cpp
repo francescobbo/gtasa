@@ -11,6 +11,8 @@
 #include "InteriorMgr.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Unk_unit_61bb76.h"
+#include "Unk_5a74b0.h"
+#include <new>
 #include <math.h>
 #include <stdlib.h>
 #include "Timer.h"
@@ -579,14 +581,6 @@ class CVtBulkCall_639a10 {
 public:
     void Call(); // 0x639a10
 };
-class CVtBulkCall_639a30 {
-public:
-    void Call(); // 0x639a30
-};
-class CVtBulkCall_639a50 {
-public:
-    void Call(); // 0x639a50
-};
 extern void* gDraftVtable_8bb484[]; // 0x8bb484
 extern void* gDraftVtable_8bb4e4[]; // 0x8bb4e4
 extern void* gDraftVtable_8bb514[]; // 0x8bb514
@@ -621,7 +615,7 @@ public:
 // 0x6a0e00
 unsigned int* CVtBulkView_6a0300::Func_6a0e00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned char param_5) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a30*)(param_1))->Call();
+    ((CTaskComplex*)(param_1))->Func_639a30();
     param_1[3] = param_2;
     this->field_18 = param_5;
     *param_1 = (uintptr_t)gDraftVtable_8bb4e4;
@@ -695,7 +689,7 @@ unsigned int* CVtBulkView_6a0300::Func_6a18f0(unsigned char param_2) {
     if (param_1[6] != 0) {
         *(unsigned char*)(param_1[6] + 1) = 0;
     }
-    ((CVtBulkCall_639a50*)(param_1))->Call();
+    ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
     if ((param_2 & 1) != 0) {
         VtBulkCall_639c10((int)((intptr_t)param_1));
     }
@@ -709,17 +703,13 @@ unsigned int* CVtBulkView_6a0300::Func_6a1d10(unsigned char param_2) {
     if (param_1[3] != 0) {
         *(unsigned char*)(param_1[3] + 1) = 0;
     }
-    ((CVtBulkCall_639a50*)(param_1))->Call();
+    ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
     if ((param_2 & 1) != 0) {
         VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
 
-class CLayoutBulkCall_4d8df0 {
-public:
-    void Call(int, int); // 0x4d8df0
-};
 extern float gLayoutDraft_8a2478; // 0x8a2478
 
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
@@ -741,9 +731,6 @@ bool CTaskInteriorSitAtDesk::MakeAbortable(void* ped, int priority, void* event)
 // ---- 0x6a2850 CTaskInteriorLieInBed::ProcessPed (process)
 extern unsigned gTimeMs;                 // 0xc0fd74
 extern CInteriorMgr gInteriorMgr_c3c788; // 0xc3c788
-struct CInteriorMgrCall_5ae050 {
-    bool Func_5ae050(int a); // 0x5ae050
-};
 extern float gAnimOffsets_ca6430[4][3];                                           // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
 extern float g_8a3ed4;                                                            // 0x8a3ed4
 extern float g_8a1d44;                                                            // 0x8a1d44 3.0f
@@ -871,18 +858,11 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
 
 // 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAXPAX@Z
 // Draft: each TaskNew'd object is the receiver of its ctor; the callee structs are placeholders.
-struct CTaskStandStill_6a1d50 {
-    void* Ctor(int time, char a, char b, float r); // 0x651550
-};
 struct CTaskRunAnim_6a1d50 {
     void* Ctor(int a, int b, DArg c, DArg d, int e, char f); // 0x63a250
 };
 struct CTaskCtor_6a1d50 {
     void* Ctor(int group, int id, float blend, char flag); // 0x639f80
-};
-struct CInteriorMgrCall_6a1d50 {
-    bool Func_5ae050(int a); // 0x5ae050
-    int Func_5aa7c0(int a);  // 0x5aa7c0
 };
 extern float g_8a251c;                                    // 0x8a251c
 void __fastcall Func_654f40(void* self, int);             // 0x654f40 sequence ctor
@@ -909,10 +889,10 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
         if (kind == 2) {
             void* o = TaskNew_6a14f0(0x20);
             if (!o) return 0;
-            return ((CTaskStandStill_6a1d50*)o)->Ctor(0x98967f, 0, 0, g_8a251c);
+            return ((CTaskSimpleStandStill*)o)->Func_651550(0x98967f, 0, 0, g_8a251c);
         }
         if (kind == 5) {
-            if (((CInteriorMgrCall_6a1d50*)&gInteriorMgr_c3c788)->Func_5ae050(0)) {
+            if (gInteriorMgr_c3c788.Func_5ae050(0)) {
                 float blend = field_18 ? g_8a2444 : g_8a24b8;
                 void* o = TaskNew_6a14f0(0x34);
                 if (!o) return 0;
@@ -923,21 +903,21 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
             if (!o) return 0;
             return ((CVtBulkView_6a0300*)o)->Func_6a1420(field_14, field_c, field_18);
         } else if (kind == 7) {
-            if (((CInteriorMgrCall_6a1d50*)&gInteriorMgr_c3c788)->Func_5ae050(2)) {
+            if (gInteriorMgr_c3c788.Func_5ae050(2)) {
                 void* o = TaskNew_6a14f0(0x20);
                 if (!o) return 0;
-                return ((CTaskStandStill_6a1d50*)o)->Ctor(5000, 0, 0, g_8a251c);
+                return ((CTaskSimpleStandStill*)o)->Func_651550(5000, 0, 0, g_8a251c);
             }
         } else if (kind == 8) {
-            if (((CInteriorMgrCall_6a1d50*)&gInteriorMgr_c3c788)->Func_5ae050(1)) {
+            if (gInteriorMgr_c3c788.Func_5ae050(1)) {
                 ((CPed*)p)->Say(0xbc, 0, 1.0f, 0, 0, 0);
                 void* o = TaskNew_6a14f0(0x20);
                 if (!o) return 0;
                 return ((CTaskCtor_6a1d50*)o)->Ctor(0x56, 0x145, g_8a24b8, 0);
             }
         } else if (kind == 9) {
-            if (((CInteriorMgrCall_6a1d50*)&gInteriorMgr_c3c788)->Func_5ae050(1)) {
-                int mgr = ((CInteriorMgrCall_6a1d50*)&gInteriorMgr_c3c788)->Func_5aa7c0(0);
+            if (gInteriorMgr_c3c788.Func_5ae050(1)) {
+                int mgr = ((CNode_5ae1b0*)&gInteriorMgr_c3c788)->Func_5aa7c0(0);
                 int* task = *(int**)(*(int*)(mgr + 0x47c) + 0x14);
                 if (((CTask*)task)->GetTaskType() == 0x57d) {
                     ((char*)task)[0xc] = 1;
@@ -957,7 +937,7 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
         } else if (kind == 10) {
             void* o = TaskNew_6a14f0(0x20);
             if (!o) return 0;
-            return ((CTaskStandStill_6a1d50*)o)->Ctor(0, 1, 0, g_8a251c);
+            return ((CTaskSimpleStandStill*)o)->Func_651550(0, 1, 0, g_8a251c);
         }
     }
     if (*(int*)(field_c + 0x1c) != 0)
@@ -981,7 +961,7 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
         return true;
     }
     if (t->field_2a) {
-        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(0))
+        if (!gInteriorMgr_c3c788.Func_5ae050(0))
             goto done;
         if (cur == t->field_2c) {
             t->field_14->blendDelta = g_8a3ed4;
@@ -998,7 +978,7 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
         }
     }
     if (!t->field_14) {
-        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(0))
+        if (!gInteriorMgr_c3c788.Func_5ae050(0))
             return false;
         if (t->field_18 == -1) {
             CIntelView_6a2850* in = (CIntelView_6a2850*)ped->m_intelligence;
@@ -1163,7 +1143,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
         return true;
     }
     if (t->field_36) {
-        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(2))
+        if (!gInteriorMgr_c3c788.Func_5ae050(2))
             return true;
         if (cur == 0x148) {
             t->field_14->blendDelta = g_8a3ed4;
@@ -1180,7 +1160,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
         }
     }
     if (!t->field_14) {
-        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(2))
+        if (!gInteriorMgr_c3c788.Func_5ae050(2))
             return false;
         if (t->field_18 == -1) {
             if (t->field_10) {
@@ -1287,7 +1267,7 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
     if (t->field_29 && !Func_4e07c0(ped->m_rwObject, 0x158))
         return true;
     if (t->field_2a) {
-        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(0))
+        if (!gInteriorMgr_c3c788.Func_5ae050(0))
             return true;
         if (cur == 0x157) {
             t->field_14->blendDelta = g_8a3ed4;
@@ -1304,7 +1284,7 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
         }
     }
     if (!t->field_14) {
-        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(0))
+        if (!gInteriorMgr_c3c788.Func_5ae050(0))
             goto tail;
         if (t->field_18 == -1) {
             if (!t->field_10) {

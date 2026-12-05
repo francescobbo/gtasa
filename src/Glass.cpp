@@ -17,6 +17,7 @@
 #include "SurfaceInfos.h"
 #include "ObjectPoolSlot.h"
 #include "Sphere.h"
+#include "FxManager.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -79,10 +80,6 @@ extern unsigned gTimeMs;                                                     // 
 extern float gTimeStep;                                                      // 0xc0fd50
 CVector* CrossProduct_738(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 extern CAudioEngine gAudio;                                                  // 0x93c998
-struct CFx_738 {
-    void Func_4a6020(CVector* pos, unsigned* color, float size, int a); // 0x4a6020
-};
-extern CFx_738 gFx; // 0xb125e0
 #define PF_738(p, o) (*(float*)((p) + (o)))
 // one piece: moved (gravity; slowed when +0x6f), the rows spun; on reaching the ground a sound and,
 // unless slowed, four small particles

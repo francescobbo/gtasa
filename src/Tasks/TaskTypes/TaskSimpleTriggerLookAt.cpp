@@ -3,6 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Referenced.h"
+#include "Entity.h"
 
 // 0x656900
 CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(void* target, int time, int b, CVector pos, unsigned char flag, float r, int d, int e) {
@@ -39,14 +40,6 @@ CTask* CTaskSimpleTriggerLookAt::Clone() {
 // 0x656ac0
 bool CTaskSimpleTriggerLookAt::MakeAbortable(void* a, int b, void* c) { return true; }
 
-class CEhBulkCall_568cf0 {
-public:
-    void Call(int); // 0x568cf0
-};
-class CEhBulkCall_639a20 {
-public:
-    void Call(); // 0x639a20
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8b935c[]; // 0x8b935c
 
@@ -62,9 +55,9 @@ void CEhBulkView_656900::Func_6569b0() {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b935c;
         if (param_1[2] != 0) {
-            ((CEhBulkCall_568cf0*)(param_1[2]))->Call((int)((intptr_t)(param_1 + 2)));
+            ((CEntity*)(param_1[2]))->CleanUpOldReference((void**)(param_1 + 2));
         }
-        ((CEhBulkCall_639a20*)(param_1))->Call();
+        ((CTaskSimple*)(param_1))->CTaskSimple::~CTaskSimple();
         return;
     } catch (...) {
         gta_missing_at(0x88dfa8, "unwritten exception cleanup for 0x6569b0");

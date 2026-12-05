@@ -5,6 +5,7 @@
 // cd image directory: entries (0x20: offset +0, size +4 (u16), name +8)
 class CDirectory {
 public:
+    bool FindItem_541de0(unsigned key, int* offset, int* size);        // 0x541de0 by name key (the other one takes the name)
     char* Find(const char* name);                                      // 0x541d60
     bool FindItem(const char* name, unsigned* offset, unsigned* size); // 0x541db0
     char* entries;                                                     // +0x0

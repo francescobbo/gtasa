@@ -7,6 +7,9 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Referenced.h"
+#include "IkMgr.h"
+#include "InterestingEvents.h"
+#include "events/EventClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "TaskMgr.h"
@@ -18,28 +21,11 @@ extern float g_8a251c;                                           // 0x8a251c
 extern float g_8a1f3c;                                           // 0x8a1f3c
 extern float g_8a2564;                                           // 0x8a2564
 unsigned char GetNodeHeadingFromVector_54cd90(float x, float y); // 0x54cd90
-struct CObj_ca21e0_682 {
-    bool Func_635f30(void* ped);                                                                                              // 0x635f30
-    void Func_636020(void* ped, int a);                                                                                       // 0x636020
-    void Func_636750(const char* name, void* ped, int a, int time, int b, CVector* pos, int c, float r, int d, int e, int f); // 0x636750
-};
-extern CObj_ca21e0_682 gIkMgr; // 0xca21e0
-struct CObj_c97e88_682 {
-    void Func_61e970(int a, void* ped); // 0x61e970
-};
-extern CObj_c97e88_682 g_c97e88;   // 0xc97e88
-struct CEventSeenPanickedPed_682 { // CEventSeenPanickedPed (0x14 local)
-    void Construct(void* ped);     // 0x4b9a70
-    void Destruct();               // 0x4b9b20
-    char b[0x14];
-};
-CEventGroup* GetEventGlobalGroup();                      // 0x4b31c0
-struct CTaskStandStillCtor_682 {                         // CTaskSimpleStandStill (0x20)
-    CTask* Construct(int time, bool a, bool b, float r); // 0x651550
-};
+extern CIkMgr gIkMgr;                                            // 0xca21e0
+CEventGroup* GetEventGlobalGroup();                              // 0x4b31c0
 static CTask* NewStandStill_682(int time) {
     void* m = CTask::operator new(0x20);
-    return m ? ((CTaskStandStillCtor_682*)m)->Construct(time, 0, 0, g_8a251c) : 0;
+    return m ? (CTask*)((CTaskSimpleStandStill*)m)->Func_651550(time, 0, 0, g_8a251c) : 0;
 }
 // rand() / 32768 * range, as the inlined random-number helper
 static int RandomUpTo_682(double range) {
@@ -119,10 +105,10 @@ CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 // 0x6836a0
 void* CTaskComplexFleeEntity::CreateFirstSubTask(void* ped) {
     char* self = (char*)this;
-    g_c97e88.Func_61e970(0xd, ped);
-    if (!gIkMgr.Func_635f30(ped)) {
+    g_c97e88.Add(0xd, (CPed*)ped);
+    if (!gIkMgr.Func_635f30((CPed*)ped)) {
         int prio = (*(unsigned char*)((((char*)this->field_c)) + 0x36) & 7) == 3 ? 5 : -1;
-        gIkMgr.Func_636750("TaskFleeEntity", ped, ((intptr_t)this->field_c), 3000, prio, 0, 1, g_8a1f3c, 500, 3, 0);
+        gIkMgr.Func_636750((intptr_t)"TaskFleeEntity", (CPed*)ped, ((intptr_t)this->field_c), 3000, prio, 0, 1, g_8a1f3c, 500, 3, 0);
     }
     (*(unsigned int*)&this->field_20) = gTimeMs;
     (*(unsigned int*)&this->field_24) = (*(unsigned int*)&this->field_34);
@@ -178,10 +164,8 @@ void* CTaskComplexFleeEntity::ControlSubTask(void* p) {
                 this->field_10[1] = pos[1];
                 this->field_10[2] = pos[2];
                 Func_683380_682(m_pSubTask, 0, (float*)(s + 0x10), this->field_2c, this->field_30);
-                CEventSeenPanickedPed_682 ev;
-                ev.Construct(p);
+                CEventSeenPanickedPed ev((CReferenced*)p);
                 GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
-                ev.Destruct();
             }
         }
     }
@@ -280,8 +264,8 @@ void* CTaskComplexSmartFleePoint::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CTask* r;
     if (m_pSubTask->GetTaskType() != 912) {
-        if (gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 250);
+        if (gIkMgr.Func_635f30((CPed*)ped))
+            gIkMgr.Func_636020((CPed*)ped, 250);
         return m_pSubTask;
     }
     if (field_24)
@@ -334,8 +318,8 @@ void* CTaskComplexSmartFleePoint::ControlSubTask(void* p) {
         }
     }
 done:
-    if (field_30 == 6 && !gIkMgr.Func_635f30(ped) && RandomUpTo_682(100.0) <= 5)
-        gIkMgr.Func_636750("TaskSmartFleePoint", ped, 0, 2000, -1, &field_18, 0, g_8a1f3c, 500, 3, 0);
+    if (field_30 == 6 && !gIkMgr.Func_635f30((CPed*)ped) && RandomUpTo_682(100.0) <= 5)
+        gIkMgr.Func_636750((intptr_t)"TaskSmartFleePoint", (CPed*)ped, 0, 2000, -1, &field_18, 0, g_8a1f3c, 500, 3, 0);
     return r;
 }
 
@@ -404,10 +388,10 @@ void* CTaskComplexSmartFleeEntity::CreateFirstSubTask(void* p) {
     if (!field_c)
         return 0;
     CPed* ped = (CPed*)p;
-    g_c97e88.Func_61e970(13, ped);
-    if (!(ped->field_46c & 0x100) && !gIkMgr.Func_635f30(ped)) {
+    g_c97e88.Add(13, (CPed*)ped);
+    if (!(ped->field_46c & 0x100) && !gIkMgr.Func_635f30((CPed*)ped)) {
         CEntity* e = (CEntity*)field_c;
-        gIkMgr.Func_636750("TaskSmartFleeEntity", ped, (intptr_t)e, 3000, (e->m_typeStatus & 7) == 3 ? 5 : -1,
+        gIkMgr.Func_636750((intptr_t)"TaskSmartFleeEntity", (CPed*)ped, (intptr_t)e, 3000, (e->m_typeStatus & 7) == 3 ? 5 : -1,
                            0, 1, g_8a1f3c, 500, 3, 0);
     }
     return CreateSubTask(910);
@@ -426,20 +410,11 @@ void* CTaskComplexFleeShooting::CreateFirstSubTask(void* p) {
 
 // 0x684980 target: ?ControlSubTask@CTaskComplexFleeShooting@@UAEPAXPAX@Z
 // Draft. Two slot tables on the ped (+0x47c + 4) are called as methods; the slot pointer goes in eax in the original.
-struct CPedTaskSlots_682 {
-    void* GetTaskSecondary(int slot);       // 0x6ad9d0
-    void Func_6adda0(void* task, int slot); // 0x6adda0
-};
 unsigned int* Func_7771e0_682(int weapon, char r); // 0x7771e0
-struct CTaskSimpleUseGunNew_682 {
-    char b[0x3c];
-    static void* operator new(size_t size);                                // 0x639c00
-    CTaskSimpleUseGunNew_682(void* e, CVector v, char a, short b, char c); // 0x63d9a0
-};
 void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
     char* self = (char*)this;
     CPed* ped = (CPed*)p0;
-    CPedTaskSlots_682* slots = (CPedTaskSlots_682*)((*(char**)&ped->m_intelligence) + 4);
+    CTaskManager* slots = (CTaskManager*)((*(char**)&ped->m_intelligence) + 4);
     void* sec = slots->GetTaskSecondary(0);
     if (sec == 0) {
         this->field_30 = 7;
@@ -458,8 +433,8 @@ void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
                     this->field_4c = this->field_40;
                     this->field_50 = 1;
                     CVector zero = {0.0f, 0.0f, 0.0f};
-                    void* task = new CTaskSimpleUseGunNew_682((*(void**)&this->field_c), zero, 3, 3, 0);
-                    slots->Func_6adda0(task, 0);
+                    void* task = new CTaskSimpleUseGun((CEntity*)(*(void**)&this->field_c), zero, 3, 3, 0);
+                    slots->SetTaskSecondary((CTask*)task, 0);
                 }
             }
         }
@@ -512,10 +487,8 @@ void* CTaskComplexSmartFleeEntity::ControlSubTask(void* ped) {
                     field_10 = e->m_matrix ? e->m_matrix->pos : *(CVector*)&e->m_placement;
                     sub->Func_684240(&field_10, field_20, field_24);
                     if (field_30 > 4) {
-                        CEventSeenPanickedPed_682 ev;
-                        ev.Construct(ped);
+                        CEventSeenPanickedPed ev((CReferenced*)ped);
                         GetEventGlobalGroup()->Add((CEvent*)(&ev), 0);
-                        ev.Destruct();
                     }
                 }
             }
@@ -530,9 +503,6 @@ extern char vt_8ba8c8_682[]; // 0x8ba8c8 CTaskComplexSmartFleeEntity
 extern char vt_8ba90c_682[]; // 0x8ba90c CTaskComplexFleeShooting
 extern char vt_8ba93c_682[]; // 0x8ba93c CTaskComplexFleeAnyMeans
 extern char vt_8ba844_682[]; // 0x8ba844 CTaskComplexFleeEntity
-struct CTaskComplexCtorBase_682 {
-    void Func_639a30(); // 0x639a30 target: ??0CTaskComplex@@QAE@XZ
-};
 
 struct CTaskComplexFleeShootingCtor_682 {
     CTask* Construct(void* e, bool a, float b, int c, int d, int g, int i, float j); // 0x6847a0
@@ -542,7 +512,7 @@ struct CTaskComplexFleeShootingCtor_682 {
 CTask* CTaskComplexFleeShootingCtor_682::Construct(void* e, bool a, float b, int c, int d, int g, int i, float j) {
     CTask* self = (CTask*)this;
     char* t = (char*)self;
-    ((CTaskComplexCtorBase_682*)self)->Func_639a30();
+    ((CTaskComplex*)self)->Func_639a30();
     CTaskComplexFleeShooting* fs = (CTaskComplexFleeShooting*)self; // the vtable stores below are this class's
     fs->field_20 = b;
     fs->field_1c = c;
@@ -591,7 +561,7 @@ bool CTaskComplexFleeShooting::MakeAbortable(void* ped, int a, void* b) {
 // CTaskComplexFleeAnyMeans ctor: SmartFleeEntity fields, then the FleeAnyMeans vtable.
 void* CTaskComplexFleeAnyMeans::Ctor_684b40(void* e, bool a, float b, int c, int d, int g, float h, int i, float j) {
     char* t = (char*)this;
-    ((CTaskComplexCtorBase_682*)this)->Func_639a30();
+    ((CTaskComplex*)this)->Func_639a30();
     this->field_20 = b;
     this->field_1c = c;
     this->field_2c = j;
@@ -632,12 +602,9 @@ CTask* CTaskComplexWanderFlee::Clone() { return new CTaskComplexWanderFlee(field
 // 0x682f40 target: ?Ctor_682f40@CTaskComplexFleePoint@@QAEPAXPAUCVector@@_NMH@Z
 // Draft: CTaskComplex ctor (0x639a30) then the CTaskComplexFleePoint fields, raw offsets.
 extern char gVtbl_CTaskComplexFleePoint[]; // 0x8ba804
-struct CTaskComplexInit_682f40 {
-    void Func_639a30(); // 0x639a30 CTaskComplex ctor
-};
 void* CTaskComplexFleePoint::Ctor_682f40(CVector* pos, bool a, float r, int b) {
     char* self = (char*)this;
-    ((CTaskComplexInit_682f40*)this)->Func_639a30();
+    ((CTaskComplex*)this)->Func_639a30();
     *(void**)self = gVtbl_CTaskComplexFleePoint;
     (*(CVector*)&this->field_c) = *pos;
     unsigned zero = 0;
@@ -722,8 +689,8 @@ void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
     void* sub = (*(void**)&this->m_pSubTask);
     int t = ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub);
     if (t != 900 && ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) != 0x387) {
-        if (gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 0xfa);
+        if (gIkMgr.Func_635f30((CPed*)ped))
+            gIkMgr.Func_636020((CPed*)ped, 0xfa);
         return (*(void**)&this->m_pSubTask);
     }
     void* r = 0;
@@ -746,9 +713,9 @@ void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
         void*(__thiscall * vf)(void*, void*) = (void*(__thiscall*)(void*, void*))(*(void***)this)[9];
         r = vf(this, ped);
     }
-    if (!gIkMgr.Func_635f30(ped)) {
+    if (!gIkMgr.Func_635f30((CPed*)ped)) {
         if ((int)((float)((rand() & 0xffff) * g_8a1cf8) * g_8a2228_682) < 6)
-            gIkMgr.Func_636750("TaskFleePoint", ped, 0, 2000, -1, (CVector*)(self + 0xc), 0, g_8a1f3c, 500, 3, 0);
+            gIkMgr.Func_636750((intptr_t)"TaskFleePoint", (CPed*)ped, 0, 2000, -1, (CVector*)(self + 0xc), 0, g_8a1f3c, 500, 3, 0);
     }
     return r;
 }
@@ -808,7 +775,7 @@ extern char gVtbl_CTaskComplexFleeEntity[]; // 0x8ba844
 // 0x683500
 void CTaskComplexFleeEntity::Ctor_683500(void* e, bool a, float b, int c, int d, float f) {
     char* self = (char*)this;
-    ((CTaskComplexInit_682f40*)this)->Func_639a30();
+    ((CTaskComplex*)this)->Func_639a30();
     *(void**)self = gVtbl_CTaskComplexFleeEntity;
     (this->field_c) = e;
     this->field_1c = c;
@@ -853,15 +820,12 @@ void* CTaskComplexSmartFleeEntity::CreateNextSubTask(void* p) {
 }
 
 // 0x684c10 target: ??1CTaskComplexFleeAnyMeans@@UAE@XZ
-struct CTaskComplexDtorBase_682 {
-    void Func_639a50(); // 0x639a50 target: ??1CTaskComplex@@UAE@XZ
-};
 CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans() {
     CReferenced* e = this->field_c;
     if (e) e->RemoveReference((CReferenced**)((char*)this + 0xc));
     e = this->field_c;
     if (e) e->RemoveReference((CReferenced**)((char*)this + 0xc));
-    ((CTaskComplexDtorBase_682*)this)->Func_639a50();
+    ((CTaskComplex*)this)->CTaskComplex::~CTaskComplex();
 }
 
 inline void* operator new(size_t, void* p) { return p; } // placement new for Clone below
@@ -896,7 +860,7 @@ CTask* CTaskComplexFleeEntity::Clone() {
     int i34 = this->field_34;
     char* u = (char*)t;
     CTaskComplexFleeEntity* fe = (CTaskComplexFleeEntity*)t;
-    ((CTaskComplexCtorBase_682*)t)->Func_639a30();
+    ((CTaskComplex*)t)->Func_639a30();
     fe->field_c = (void*)(e);
     fe->field_1c = c1c;
     *(void**)u = vt_8ba844_682;
@@ -928,7 +892,7 @@ struct CSmartFleeEntityCopyNew_684ec0 {
         unsigned char a24 = src->field_24;
         int i28 = src->field_28;
         float f2c = src->field_2c;
-        ((CTaskComplexCtorBase_682*)t)->Func_639a30();
+        ((CTaskComplex*)t)->Func_639a30();
         (*(float*)&this->pad_10[16]) = f20;
         this->field_c = e;
         (*(int*)&this->pad_10[12]) = c1c;
@@ -965,12 +929,12 @@ CTask* CTaskComplexFleeShooting::Clone() {
 }
 
 // 0x685020 target: ?Clone@CTaskComplexFleeAnyMeans@@UAEPAVCTask@@XZ
-// CTaskComplexFleeAnyMeans::Clone: new-expression; the ctor 0x684b40 takes this's fields as arguments.
 struct CTaskComplexFleeAnyMeansNew_682 {
     char b[0x54];
     static void* operator new(size_t size);                                                                  // 0x639c00
     CTaskComplexFleeAnyMeansNew_682(void* e, bool a, float b, int c, int d, int g, float h, int i, float j); // 0x684b40
 };
+// CTaskComplexFleeAnyMeans::Clone: new-expression; the ctor 0x684b40 takes this's fields as arguments.
 CTask* CTaskComplexFleeAnyMeans::Clone() {
     return (CTask*)new CTaskComplexFleeAnyMeansNew_682(field_c, *((char*)this + 0x40), this->field_20,
                                                        field_1c, this->field_44,
@@ -981,17 +945,13 @@ CTask* CTaskComplexFleeAnyMeans::Clone() {
 // 0x685110 target: ?CreateFirstSubTask@CTaskComplexFleePoint@@UAEPAXPAX@Z
 // The original inlines the CTaskComplexLeaveAnyCar ctor here, so bytes may differ.
 // CTaskSimpleGoToPoint built by a new-expression (0x30 bytes, ctor 0x691390); the header copy has no ctor.
-struct CTaskSimpleGoToPointNew_682 {
-    static void* operator new(size_t size);                                                      // 0x639c00
-    CTaskSimpleGoToPointNew_682(int moveState, CVector* target, float radius, bool a3, bool a4); // 0x691390
-};
 extern float g_8badf0; // 0x8badf0
 void* CTaskComplexFleePoint::CreateFirstSubTask(void* p0) {
     CPed* ped = (CPed*)p0;
     if ((ped->field_46c & 0x100) && ped->field_58c)
         return new CTaskComplexLeaveAnyCar(0, false, true);
     this->Func_683400((char*)p0); // 0x683400 (same unit, above)
-    return (CTask*)new CTaskSimpleGoToPointNew_682(7, (CVector*)((char*)this + 0x18), g_8badf0, false, false);
+    return (CTask*)new CTaskSimpleGoToPoint(7, (CVector*)((char*)this + 0x18), g_8badf0, false, false);
 }
 
 // 0x6851f0

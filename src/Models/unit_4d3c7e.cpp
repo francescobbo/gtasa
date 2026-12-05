@@ -6,6 +6,7 @@
 #include <d3d9.h>
 #include "RwGlobals.h"
 #include "StaticObjects.h"
+#include "BaseModelInfo.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 extern int g_bc6110;                 // 0xbc6110
 int Func_8361d0(int, int, int, int); // 0x8361d0
@@ -130,7 +131,6 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
 
 struct CWeaponModelInfo_4d3 {
     void Init();
-    void ClumpInit(); // 0x4cee70
     void SetClump(void* clump);
     void ClumpSetClump(void* clump); // 0x4cefb0
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
@@ -140,7 +140,7 @@ struct CWeaponModelInfo_4d3 {
 // CWeaponModelInfo init: clump init, then no weapon info (+0x24)
 // 0x4d3c80
 void CWeaponModelInfo_4d3::Init() {
-    ClumpInit();
+    ((CClumpModelInfo*)this)->CClumpModelInfo::Init(); // 0x4cee70: the base's Init, called directly
     this->field_24 = 0;
 }
 

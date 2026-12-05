@@ -10,6 +10,8 @@
 #include "PedIntelligence.h"
 #include "tasks/TaskPlaceholders.h"
 #include "PedGroup.h"
+#include "InterestingEvents.h"
+#include <new>
 #include <string.h>
 #include "events/EventClasses.h"
 #include "EventHandler.h"
@@ -60,32 +62,19 @@ void* CTaskComplexUseClosestFreeScriptedAttractor::CreateNextSubTask(void* p) { 
 // 0x656d40
 void* CTaskComplexUseClosestFreeScriptedAttractor::ControlSubTask(void* p) { return m_pSubTask; }
 
-// CTaskComplexUseMobilePhone as a raw view (the class declares no slots yet; the original vtable is
-// stored by hand)
-struct CTaskComplexCtor_656 {
-    void Ctor_639a30(); // 0x639a30 CTaskComplex ctor
-};
 extern char gVtbl_CTaskComplexUseMobilePhone_656[]; // 0x8b93f0
-struct CUseMobilePhoneRaw_656 {
-    CUseMobilePhoneRaw_656* Ctor_656d50(int time); // 0x656d50
-    void Func_656ee0(void* ped);                   // 0x656ee0 hangs up once (+0x1d): its own slot 6
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x18];
-    short field_18; // +0x18
-    char pad_1a[0x2];
-    short field_1c; // +0x1c
-};
 // 0x656d50
-CUseMobilePhoneRaw_656* CUseMobilePhoneRaw_656::Ctor_656d50(int time) {
+void* CTaskComplexUseMobilePhone::Func_656d50(int time) {
     char* q = (char*)this;
-    CTaskComplexUseMobilePhone* t = (CTaskComplexUseMobilePhone*)this;
-    ((CTaskComplexCtor_656*)q)->Ctor_639a30();
-    t->field_c = time;
+    ((CTaskComplex*)q)->Func_639a30();
+    field_c = time;
     *(char**)q = gVtbl_CTaskComplexUseMobilePhone_656;
-    t->field_10 = 0;
-    t->field_14 = 0;
-    this->field_18 = 0;
-    this->field_1c = 0;
+    field_10 = 0;
+    field_14 = 0;
+    field_18 = 0;
+    field_19 = 0;
+    field_1c = 0;
+    field_1d = 0;
     return this;
 }
 
@@ -93,12 +82,11 @@ CUseMobilePhoneRaw_656* CUseMobilePhoneRaw_656::Ctor_656d50(int time) {
 int CTaskComplexUseMobilePhone::GetTaskType() { return 1600; }
 
 // 0x656ee0
-void CUseMobilePhoneRaw_656::Func_656ee0(void* ped) {
-    char* q = (char*)this;
-    if (q[0x1d])
+void CTaskComplexUseMobilePhone::Func_656ee0(char* ped) {
+    if (field_1d)
         return;
-    q[0x1d] = 1;
-    ((CTask*)this)->MakeAbortable(ped, 0, 0);
+    field_1d = 1;
+    MakeAbortable(ped, 0, 0);
 }
 
 // 0x6573f0
@@ -227,10 +215,6 @@ struct CPedAttractorV_65b {
     virtual int GetType();
 };
 CAttrMgr* GetPedAttractorManager(); // 0x608cd0
-struct CRemarks_65b {
-    void Func_61e970(int what, void* ped); // 0x61e970
-};
-extern CRemarks_65b g_c97e88; // 0xc97e88
 struct CBrains_65b {
     bool Func_46fb80(char* brain);                    // 0x46fb80 the brain's script is loaded
     void Func_4707c0(char* brain, void* ped, bool b); // 0x4707c0 starts it for the ped
@@ -241,6 +225,7 @@ int RandomRange(int lo, int hi);                        // 0x407320 random int i
 extern char gTaskSimpleUseAtmVtbl_8a39d4[];             // 0x8a39d4
 extern char gTaskComplexWaitForDryWeatherVtbl_8b90ac[]; // 0x8b90ac
 // ---- 0x65ab80 CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask (class in unit_6533a0.cpp)
+// placement ctor of CTaskSimpleSitIdle: kept as a copy, because the new(m) form drops 0x65ab80 from 27.3% to 19.4%
 struct CTaskSitIdleInit_65a {
     void* Ctor_653210(int time, bool flag); // 0x653210 CTaskSimpleSitIdle (0x20)
 };
@@ -274,7 +259,7 @@ void* CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask(void* ped) {
 // ped's +0x474 bit 21 is cleared
 // 0x65b640
 void* CTaskComplexUseAttractor::CreateFirstSubTask(void* ped) {
-    g_c97e88.Func_61e970(3, ped);
+    g_c97e88.Add(3, (CPed*)ped);
     void* t = 0;
     CPedAttractorV_65b* a = (CPedAttractorV_65b*)field_c;
     switch (a->GetType()) {
@@ -393,9 +378,6 @@ bool CTaskSimpleIKChain::MakeAbortable(void* p0, int a1, void* p2) {
 // CTaskSimpleIKLookAt's deleting dtor with CTaskSimpleIKChain's dtor (0x655ec0) inlined
 extern CIkMgr gIkMgr;                       // 0xca21e0
 extern char gVtbl_CTaskSimpleIKChain_65c[]; // 0x8b89ec
-struct CTaskSimpleDtor_65c {
-    void Destruct(); // 0x639a20
-};
 struct CIKLookAtRaw_65c {
     void* DeletingDtor_65c670(unsigned flags);
 };
@@ -408,7 +390,7 @@ void* CIKLookAtRaw_65c::DeletingDtor_65c670(unsigned flags) {
         gIkMgr.Func_635ed0((void*)t->field_10);
     if (t->field_28)
         t->field_28->RemoveReference(&t->field_28);
-    ((CTaskSimpleDtor_65c*)b)->Destruct();
+    ((CTaskSimple*)b)->CTaskSimple::~CTaskSimple();
     if (flags & 1)
         CTask::operator delete(this);
     return this;
@@ -1348,7 +1330,7 @@ void* CTaskComplexWaitForBus::CreateFirstSubTask(void* p) { return new CTaskSimp
 void* CTaskComplexSunbathe::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (ped->m_pedType == 0x16 || ped->m_pedType == 5)
-        g_c97e88.Func_61e970(2, ped);
+        g_c97e88.Add(2, (CPed*)ped);
     void* r = 0;
     int now = gTimeMs;
     switch (m_pSubTask->GetTaskType()) {
@@ -1751,7 +1733,7 @@ void* CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(void* ped)
     char* fx = FindClosestScriptAttractor_656bf0((CPed*)ped);
     if (!fx)
         return 0;
-    g_c97e88.Func_61e970(3, ped);
+    g_c97e88.Add(3, (CPed*)ped);
     switch (field_c) {
         case 4:
             return new CTaskComplexUseEffect(fx, 0);

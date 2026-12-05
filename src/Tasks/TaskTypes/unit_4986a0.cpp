@@ -191,18 +191,14 @@ void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetMoveS
 template <>
 void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetRadius3(float a0) { radius3 = a0; }
 
-struct CVec_499 {
-    float x, y, z;
-    void Normalise(); // 0x5b3380
-};
-static CVec_499* EntityPos_499(char* e) {
-    return *(char**)(e + 0x14) ? (CVec_499*)(*(char**)(e + 0x14) + 0x30) : (CVec_499*)(e + 4);
+static CVector* EntityPos_499(char* e) {
+    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
 }
 // turns an entity to face dir (heading about z, pitch about x) at position p
-static void Face_499(char* e, float pitch, float heading, CVec_499 p) {
+static void Face_499(char* e, float pitch, float heading, CVector p) {
     (*(CMatrix**)(e + 0x14))->SetRotateX(pitch);
     (*(CMatrix**)(e + 0x14))->RotateZ(heading);
-    CVec_499* q = (CVec_499*)(*(char**)(e + 0x14) + 0x30);
+    CVector* q = (CVector*)(*(char**)(e + 0x14) + 0x30);
     q->x += p.x;
     q->y += p.y;
     q->z += p.z;
@@ -225,16 +221,16 @@ void ProcessScriptLookAts() {
         char* E = gLookAts_b0c6c0[i];
         if (!E[0] || !((signed char)E[3] < 0))
             continue;
-        CVec_499* pos = (CVec_499*)(E + 0x14);
-        CVec_499* A = (CVec_499*)(E + 0x28);
-        CVec_499* B = (CVec_499*)(E + 0x34);
+        CVector* pos = (CVector*)(E + 0x14);
+        CVector* A = (CVector*)(E + 0x28);
+        CVector* B = (CVector*)(E + 0x34);
         float& speed = *(float*)(E + 0x40);
-        CVec_499 t;
+        CVector t;
         int st = E[3] & 0x7f;
         if (st >= 1 && st <= 4) {
-            CVec_499* tgt = st == 2 ? B : st == 3 ? EntityPos_499(*(char**)(E + 0x48))
-                                                  : A;
-            CVec_499 d = {tgt->x - pos->x, tgt->y - pos->y, tgt->z - pos->z};
+            CVector* tgt = st == 2 ? B : st == 3 ? EntityPos_499(*(char**)(E + 0x48))
+                                                 : A;
+            CVector d = {tgt->x - pos->x, tgt->y - pos->y, tgt->z - pos->z};
             if (speed < (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z)) {
                 d.Normalise();
                 pos->x += speed * d.x;
@@ -256,14 +252,14 @@ void ProcessScriptLookAts() {
         char* ea = *(char**)(E + 0x54);
         if (!ea)
             continue;
-        CVec_499* p = EntityPos_499(ea);
+        CVector* p = EntityPos_499(ea);
         t.x = pos->x - p->x;
         t.y = pos->y - p->y;
         t.z = pos->z - p->z;
         t.Normalise();
         float heading = (float)atan2(-t.x, t.y);
         float pitch = (float)atan2(t.z, (float)sqrt(t.x * t.x + t.y * t.y));
-        CVec_499 at = *(CVec_499*)(*(char**)(ea + 0x14) + 0x30);
+        CVector at = *(CVector*)(*(char**)(ea + 0x14) + 0x30);
         Face_499(ea, pitch, heading, at);
         Face_499(*(char**)(E + 0x50), pitch, heading, at); // the original reuses the first entity's position
     }
@@ -310,7 +306,6 @@ float FindGroundZFor2DCoord(float x, float y);                                  
 struct CTaskCtor_1600 {                                                                                      // constructors of tasks that no shared header declares as callable
     void Ctor_656b20();                                                                                      // 0x656b20 CTaskSimpleClearLookAt
     void Ctor_63f4d0(void* e, int* pos);                                                                     // 0x63f4d0 CTaskSimpleThrowControl
-    void Ctor_656900(void* target, int time, int b, CVector pos, unsigned char flag, float r, int d, int e); // 0x656900 CTaskSimpleTriggerLookAt
     void Ctor_679c40(void* e, int side, CVector* dir, bool getUp);                                           // 0x679c40 CTaskComplexEvasiveDiveAndGetUp
 };
 // ---- commands 0x67b.. (part 2): callees and globals ----
@@ -686,7 +681,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 CVector zero = {0.0f, 0.0f, 0.0f};
                 void* t = TaskNew(0x30);
                 if (t)
-                    ((CTaskCtor_1600*)t)->Ctor_656900(o, time, -1, zero, 1, 0.25f, 1000, 3);
+                    ((CTaskSimpleTriggerLookAt*)t)->Ctor_656900(o, time, -1, zero, 1, 0.25f, 1000, 3);
                 ((CSequence*)gSequences[gOpenSequence])->AddTask(t);
             }
             return 0;
@@ -1609,10 +1604,6 @@ class CCastBulkCall_5600f0 {
 public:
     void Call(void*); // 0x5600f0
 };
-class CCastBulkCall_560570 {
-public:
-    void Call(); // 0x560570
-};
 extern float gCastDraft_8a3c44;                                                                                                                                      // 0x8a3c44
 extern int gCastDraft_b0c704;                                                                                                                                        // 0xb0c704
 extern unsigned char gCastDraft_abba00;                                                                                                                              // 0xabba00
@@ -1710,7 +1701,7 @@ void Func_499910() {
                 local_10 = (float)piVar4[-0xe];
                 local_c = (float)piVar4[-0xd];
                 if (*(int*)((intptr_t)pvVar5 + 0x14) == 0) {
-                    ((CCastBulkCall_560570*)(pvVar5))->Call();
+                    ((CEntity*)(pvVar5))->AllocateMatrix();
                     ((CCastBulkCall_5600f0*)((void*)((intptr_t)pvVar5 + 4)))->Call((void*)(*(void**)((intptr_t)pvVar5 + 0x14)));
                 }
                 pfVar1 = reinterpret_cast<float*>(CastBulkCall_5b3260((float*)(local_20), (float*)(*(void**)((intptr_t)pvVar5 + 0x14)), (float*)(&local_14)));

@@ -21,6 +21,7 @@
 #include <math.h>
 #include "Chain.h"
 #include "ColPoint.h"
+#include "SurfaceInfos.h"
 #include "Unk_unit_568ca0.h"
 #include "PedGroup.h"
 #include "RwGlobals.h"
@@ -264,9 +265,6 @@ void Func_762650(void* world, float a);                                         
 void Func_5f1930(float a);                                                        // 0x5f1930
 float GenerateLightsAffectingObject_73eb90(CVector* pos, float* out, CEntity* e); // 0x73eb90
 extern void* gWorld;                                                              // 0xca3da4
-struct CPhysView_569 {
-    float GetLighting(bool b); // 0x5556a0
-};
 // placeholder view of CCutsceneObject (RTTI) for its slots 19 / 20
 struct CCutsceneObjectView_569 {
     bool Func_56a040();
@@ -443,7 +441,7 @@ bool Func_569f30(CEntity* e) {
     CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
     ((CPhysical*)e)->m_dynamicLighting = 0;
     float l = GenerateLightsAffectingObject_73eb90(&p, &((CPhysical*)e)->m_dynamicLighting, e);
-    float k = ((CPhysView_569*)e)->GetLighting(true) * 0.95f;
+    float k = ((CPhysical*)e)->GetLighting(true) * 0.95f;
     k = k + 0.05f;
     l = k * l;
     Func_5f1930(l);
@@ -1720,13 +1718,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
 }
 
 // what 0x56da80 calls (thiscall helpers declared on local views; names unknown)
-CPad* GetPad_56d(int i); // 0x550530 (+0x1c / +0x20 shorts: two analogue values)
-struct CPhysView_56d {
-    CVector GetSpeedAtPoint(CVector offset); // 0x553ca0 the speed at a point (offset from the centre)
-};
-struct CMatView_56d {
-    void Func_5b1ab0(CVector dir); // 0x5b1ab0
-};
+CPad* GetPad_56d(int i);                                              // 0x550530 (+0x1c / +0x20 shorts: two analogue values)
 extern CAudioEngine gAudio_56d;                                       // 0x93c998
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 struct CCameraView_56d {
@@ -1898,7 +1890,7 @@ void CChain::Func_56da80() {
                 off.x = c->pos[0].x - ap->x;
                 off.y = c->pos[0].y - ap->y;
                 off.z = c->pos[0].z - ap->z;
-                CVector base = ((CPhysView_56d*)c->attached)->GetSpeedAtPoint(off);
+                CVector base = ((CPhysical*)c->attached)->GetSpeedAtPointV(off);
                 if (t >= 4 && t <= 7) {
                     base.x = 0;
                     base.y = 0;
@@ -1939,7 +1931,7 @@ void CChain::Func_56da80() {
                 if (c->held) {
                     CMatrix before;
                     before.Func_5b2440(e->m_matrix);
-                    ((CMatView_56d*)e->m_matrix)->Func_5b1ab0(back);
+                    e->m_matrix->Func_5b1ab0(back);
                     CMatrix after;
                     after.Func_5b2440(e->m_matrix);
                     CMatrix* m = e->m_matrix;
@@ -1955,7 +1947,7 @@ void CChain::Func_56da80() {
                     after.Func_5b1130();
                     before.Func_5b1130();
                 } else {
-                    ((CMatView_56d*)e->m_matrix)->Func_5b1ab0(back);
+                    e->m_matrix->Func_5b1ab0(back);
                 }
             }
             if (c->held) {
@@ -2251,67 +2243,6 @@ bool Func_56fd40(short a0) {
 // ---- Surface data (data\surface.dat, data\surfinfo.dat, data\surfaud.dat), object at 0xc0c750.
 // Layout: 6x6 float adhesion table, then 179 surface entries of 12 bytes
 // {tyre grip byte, wet grip byte, flags (+4), audio/other flags (+8)}. Field names follow the files.
-struct CSurfaceEntry_c0c750 {
-    unsigned char grip;    // +0x0: value * 10
-    unsigned char wetGrip; // +0x1: value * 100
-    char pad_2[2];
-    unsigned int flags;  // +0x4
-    unsigned int flags2; // +0x8
-};
-struct CSurfaceInfos_c0c750 {
-    void LoadAdhesionTable();                   // 0x573f40
-    int GetSurfaceIdFromName(const char* name); // 0x574070
-    float Func_576d60(int surface);
-    float GetWetMultiplier(int surface);
-    void LoadSurfaceInfos();               // 0x577330
-    void LoadSurfaceAudioInfos();          // 0x577a90
-    void Func_577bb0();                    // 0x577bb0: loads all three
-    float GetAdhesiveLimit(CColPoint* p0); // 0x5772f0
-    int GetAdhesionGroup(int a0);          // 0x576d40
-    int GetSkidmarkType(int a0);           // 0x576dd0
-    int Func_576df0(int a0);               // 0x576df0
-    int Func_576e10(int a0);               // 0x576e10
-    int Func_576e30(int a0);               // 0x576e30
-    int Func_576e50(int a0);               // 0x576e50
-    int Func_576e70(int a0);               // 0x576e70
-    bool Func_576e90(int a0);              // 0x576e90
-    int Func_576eb0(int a0);               // 0x576eb0
-    int Func_576ed0(int a0);               // 0x576ed0
-    int Func_576ef0(int a0);               // 0x576ef0
-    int Func_576f10(int a0);               // 0x576f10
-    int Func_576f30(int a0);               // 0x576f30
-    int Func_576f50(int a0);               // 0x576f50
-    int Func_576f70(int a0);               // 0x576f70
-    int Func_576f90(int a0);               // 0x576f90
-    int GetRoughness(int a0);              // 0x576fb0
-    int Func_576fd0(int a0);               // 0x576fd0
-    int Func_576ff0(int a0);               // 0x576ff0
-    int Func_577010(int a0);               // 0x577010
-    int Func_577030(int a0);               // 0x577030
-    int Func_577050(int a0);               // 0x577050
-    int Func_577070(int a0);               // 0x577070
-    int Func_577090(int a0);               // 0x577090
-    bool Func_5770b0(int a0);              // 0x5770b0
-    bool Func_5770d0(int a0);              // 0x5770d0
-    bool Func_5770f0(int a0);              // 0x5770f0
-    bool Func_577110(int a0);              // 0x577110
-    bool Func_577130(int a0);              // 0x577130
-    bool Func_577150(int a0);              // 0x577150
-    bool Func_577170(int a0);              // 0x577170
-    bool Func_577190(int a0);              // 0x577190
-    int Func_5771b0(int a0);               // 0x5771b0
-    int IsAudioConcrete(int a0);           // 0x5771d0
-    int IsAudioGrass(int a0);              // 0x5771f0
-    int IsAudioSand(int a0);               // 0x577210
-    int IsAudioGravel(int a0);             // 0x577230
-    int IsAudioWater(int a0);              // 0x577250
-    int Func_577270(int a0);               // 0x577270
-    int IsAudioWood(int a0);               // 0x577290
-    int IsAudioLongGrass(int a0);          // 0x5772b0
-    int IsAudioTile(int a0);               // 0x5772d0
-    float adhesion[6][6];                  // +0x0
-    CSurfaceEntry_c0c750 entries[179];     // +0x90
-};
 char* LoadLine(FILE* f); // 0x547000
 
 extern float g_94083c;                                                                        // 0x94083c
@@ -3103,7 +3034,7 @@ void AddSignedStatDelta(int stat, float value) {
 }
 
 // 0x573f40
-void CSurfaceInfos_c0c750::LoadAdhesionTable() {
+void CSurfaceInfos::LoadAdhesionTable() {
     char name[0x100];
     SetWorkDir("");
     FILE* f = FileOpen("data\\surface.dat", "rb");
@@ -3311,7 +3242,7 @@ static const char* const sSurfaceNames_574070[179] = {
     "GORE",
     "RAILTRACK"};
 // 0x574070
-int CSurfaceInfos_c0c750::GetSurfaceIdFromName(const char* name) {
+int CSurfaceInfos::GetSurfaceIdFromName(const char* name) {
     if (!strcmp(name, "DEFAULT")) return 0;
     if (!strcmp(name, "TARMAC")) return 1;
     if (!strcmp(name, "TARMAC_FUCKED")) return 2;
@@ -3495,151 +3426,152 @@ int CSurfaceInfos_c0c750::GetSurfaceIdFromName(const char* name) {
 }
 
 // 0x576d40
-int CSurfaceInfos_c0c750::GetAdhesionGroup(int a0) { return entries[a0].flags & 7; }
+int CSurfaceInfos::GetAdhesionGroup(int a0) { return entries[a0].flags & 7; }
 
 extern float g_d0d058; // 0xd0d058
 
 // 0x576d60
-float CSurfaceInfos_c0c750::Func_576d60(int surface) {
+float CSurfaceInfos::Func_576d60(int surface) {
     return (float)((signed char)entries[surface].grip / 10.0);
 }
 
 // 0x576d90
-float CSurfaceInfos_c0c750::GetWetMultiplier(int surface) {
+float CSurfaceInfos::GetWetMultiplier(int surface) {
     float wetGrip = (float)((signed char)entries[surface].wetGrip / 100.0);
     return (float)(wetGrip * g_d0d058 + 1.0);
 }
 
 // 0x576dd0
-int CSurfaceInfos_c0c750::GetSkidmarkType(int a0) { return (unsigned)entries[a0].flags >> 3 & 3; }
+int CSurfaceInfos::GetSkidmarkType(int a0) { return (unsigned)entries[a0].flags >> 3 & 3; }
 
 // 0x576df0
-int CSurfaceInfos_c0c750::Func_576df0(int a0) { return (unsigned)entries[a0].flags >> 5 & 7; }
+int CSurfaceInfos::Func_576df0(int a0) { return (unsigned)entries[a0].flags >> 5 & 7; }
 
 // 0x576e10
-int CSurfaceInfos_c0c750::Func_576e10(int a0) { return (unsigned)entries[a0].flags >> 8 & 7; }
+int CSurfaceInfos::GetFxKind(int a0) { return (unsigned)entries[a0].flags >> 8 & 7; }
 
 // 0x576e30
-int CSurfaceInfos_c0c750::Func_576e30(int a0) { return (unsigned)entries[a0].flags >> 11 & 1; }
+bool CSurfaceInfos::Func_576e30(int a0) { return (unsigned)entries[a0].flags >> 11 & 1; }
 
 // 0x576e50
-int CSurfaceInfos_c0c750::Func_576e50(int a0) { return (unsigned)entries[a0].flags >> 12 & 1; }
+int CSurfaceInfos::IsSeeThrough(int a0) { return (unsigned)entries[a0].flags >> 12 & 1; }
 
 // 0x576e70
-int CSurfaceInfos_c0c750::Func_576e70(int a0) { return (unsigned)entries[a0].flags >> 13 & 1; }
+int CSurfaceInfos::IsShootThrough(int a0) { return (unsigned)entries[a0].flags >> 13 & 1; }
 
 // 0x576e90
-bool CSurfaceInfos_c0c750::Func_576e90(int a0) { return (unsigned)entries[a0].flags >> 14 & 1; }
+bool CSurfaceInfos::Func_576e90(int a0) { return (unsigned)entries[a0].flags >> 14 & 1; }
 
 // 0x576eb0
-int CSurfaceInfos_c0c750::Func_576eb0(int a0) { return (unsigned)entries[a0].flags >> 15 & 1; }
+bool CSurfaceInfos::Func_576eb0(int a0) { return (unsigned)entries[a0].flags >> 15 & 1; }
 
 // 0x576ed0
-int CSurfaceInfos_c0c750::Func_576ed0(int a0) { return (unsigned)entries[a0].flags >> 16 & 1; }
+bool CSurfaceInfos::Func_576ed0(int a0) { return (unsigned)entries[a0].flags >> 16 & 1; }
 
 // 0x576ef0
-int CSurfaceInfos_c0c750::Func_576ef0(int a0) { return (unsigned)entries[a0].flags >> 17 & 1; }
+int CSurfaceInfos::Func_576ef0(int a0) { return (unsigned)entries[a0].flags >> 17 & 1; }
 
 // 0x576f10
-int CSurfaceInfos_c0c750::Func_576f10(int a0) { return (unsigned)entries[a0].flags >> 18 & 1; }
+bool CSurfaceInfos::Func_576f10(int a0) { return (unsigned)entries[a0].flags >> 18 & 1; }
 
 // 0x576f30
-int CSurfaceInfos_c0c750::Func_576f30(int a0) { return (unsigned)entries[a0].flags >> 19 & 1; }
+bool CSurfaceInfos::Func_576f30(int a0) { return (unsigned)entries[a0].flags >> 19 & 1; }
 
 // 0x576f50
-int CSurfaceInfos_c0c750::Func_576f50(int a0) { return (unsigned)entries[a0].flags >> 20 & 1; }
+bool CSurfaceInfos::Func_576f50(int a0) { return (unsigned)entries[a0].flags >> 20 & 1; }
 
 // 0x576f70
-int CSurfaceInfos_c0c750::Func_576f70(int a0) { return (unsigned)entries[a0].flags >> 21 & 1; }
+int CSurfaceInfos::Func_576f70(int a0) { return (unsigned)entries[a0].flags >> 21 & 1; }
 
 // 0x576f90
-int CSurfaceInfos_c0c750::Func_576f90(int a0) { return (unsigned)entries[a0].flags >> 22 & 1; }
+int CSurfaceInfos::Func_576f90(int a0) { return (unsigned)entries[a0].flags >> 22 & 1; }
 
 // 0x576fb0
-int CSurfaceInfos_c0c750::GetRoughness(int a0) { return (unsigned)entries[a0].flags >> 23 & 3; }
+int CSurfaceInfos::GetRoughness(int a0) { return (unsigned)entries[a0].flags >> 23 & 3; }
 
 // 0x576fd0
-int CSurfaceInfos_c0c750::Func_576fd0(int a0) { return (unsigned)entries[a0].flags >> 25 & 3; }
+int CSurfaceInfos::Func_576fd0(int a0) { return (unsigned)entries[a0].flags >> 25 & 3; }
 
 // 0x576ff0
-int CSurfaceInfos_c0c750::Func_576ff0(int a0) { return (unsigned)entries[a0].flags >> 27 & 1; }
+int CSurfaceInfos::Func_576ff0(int a0) { return (unsigned)entries[a0].flags >> 27 & 1; }
 
 // 0x577010
-int CSurfaceInfos_c0c750::Func_577010(int a0) { return (unsigned)entries[a0].flags >> 28 & 1; }
+bool CSurfaceInfos::Func_577010(int a0) { return (unsigned)entries[a0].flags >> 28 & 1; }
 
 // 0x577030
-int CSurfaceInfos_c0c750::Func_577030(int a0) { return (unsigned)entries[a0].flags >> 29 & 1; }
+bool CSurfaceInfos::Func_577030(int a0) { return (unsigned)entries[a0].flags >> 29 & 1; }
 
 // 0x577050
-int CSurfaceInfos_c0c750::Func_577050(int a0) { return (unsigned)entries[a0].flags >> 30 & 1; }
+bool CSurfaceInfos::Func_577050(int a0) { return (unsigned)entries[a0].flags >> 30 & 1; }
 
 // 0x577070
-int CSurfaceInfos_c0c750::Func_577070(int a0) { return (unsigned)entries[a0].flags >> 31; }
+int CSurfaceInfos::Func_577070(int a0) { return (unsigned)entries[a0].flags >> 31; }
 
 // 0x577090
-int CSurfaceInfos_c0c750::Func_577090(int a0) { return entries[a0].flags2 & 1; }
+int CSurfaceInfos::Func_577090(int a0) { return entries[a0].flags2 & 1; }
 
 // 0x5770b0
-bool CSurfaceInfos_c0c750::Func_5770b0(int a0) { return (unsigned)entries[a0].flags2 >> 1 & 1; }
+bool CSurfaceInfos::Func_5770b0(int a0) { return (unsigned)entries[a0].flags2 >> 1 & 1; }
 
 // 0x5770d0
-bool CSurfaceInfos_c0c750::Func_5770d0(int a0) { return (unsigned)entries[a0].flags2 >> 2 & 1; }
+bool CSurfaceInfos::Func_5770d0(int a0) { return (unsigned)entries[a0].flags2 >> 2 & 1; }
 
 // 0x5770f0
-bool CSurfaceInfos_c0c750::Func_5770f0(int a0) { return (unsigned)entries[a0].flags2 >> 3 & 1; }
+bool CSurfaceInfos::Func_5770f0(int a0) { return (unsigned)entries[a0].flags2 >> 3 & 1; }
 
 // 0x577110
-bool CSurfaceInfos_c0c750::Func_577110(int a0) { return (unsigned)entries[a0].flags2 >> 4 & 1; }
+bool CSurfaceInfos::Func_577110(int a0) { return (unsigned)entries[a0].flags2 >> 4 & 1; }
 
 // 0x577130
-bool CSurfaceInfos_c0c750::Func_577130(int a0) { return (unsigned)entries[a0].flags2 >> 5 & 1; }
+bool CSurfaceInfos::Func_577130(int a0) { return (unsigned)entries[a0].flags2 >> 5 & 1; }
 
 // 0x577150
-bool CSurfaceInfos_c0c750::Func_577150(int a0) { return (unsigned)entries[a0].flags2 >> 6 & 1; }
+bool CSurfaceInfos::Func_577150(int a0) { return (unsigned)entries[a0].flags2 >> 6 & 1; }
 
 // 0x577170
-bool CSurfaceInfos_c0c750::Func_577170(int a0) { return (unsigned)entries[a0].flags2 >> 7 & 1; }
+bool CSurfaceInfos::IsProcObjSurface1(int a0) { return (unsigned)entries[a0].flags2 >> 7 & 1; }
 
 // 0x577190
-bool CSurfaceInfos_c0c750::Func_577190(int a0) { return (unsigned)entries[a0].flags2 >> 8 & 1; }
+bool CSurfaceInfos::IsProcObjSurface2(int a0) { return (unsigned)entries[a0].flags2 >> 8 & 1; }
 
 // 0x5771b0
-int CSurfaceInfos_c0c750::Func_5771b0(int a0) { return (unsigned)entries[a0].flags2 >> 9 & 1; }
+int CSurfaceInfos::Func_5771b0(int a0) { return (unsigned)entries[a0].flags2 >> 9 & 1; }
 
 // 0x5771d0
-int CSurfaceInfos_c0c750::IsAudioConcrete(int a0) { return (unsigned)entries[a0].flags2 >> 10 & 1; }
+int CSurfaceInfos::IsAudioConcrete(int a0) { return (unsigned)entries[a0].flags2 >> 10 & 1; }
 
 // 0x5771f0
-int CSurfaceInfos_c0c750::IsAudioGrass(int a0) { return (unsigned)entries[a0].flags2 >> 11 & 1; }
+int CSurfaceInfos::IsAudioGrass(int a0) { return (unsigned)entries[a0].flags2 >> 11 & 1; }
 
 // 0x577210
-int CSurfaceInfos_c0c750::IsAudioSand(int a0) { return (unsigned)entries[a0].flags2 >> 12 & 1; }
+int CSurfaceInfos::IsAudioSand(int a0) { return (unsigned)entries[a0].flags2 >> 12 & 1; }
 
 // 0x577230
-int CSurfaceInfos_c0c750::IsAudioGravel(int a0) { return (unsigned)entries[a0].flags2 >> 13 & 1; }
+int CSurfaceInfos::IsAudioGravel(int a0) { return (unsigned)entries[a0].flags2 >> 13 & 1; }
 
 // 0x577250
-int CSurfaceInfos_c0c750::IsAudioWater(int a0) { return (unsigned)entries[a0].flags2 >> 14 & 1; }
+int CSurfaceInfos::IsAudioWater(int a0) { return (unsigned)entries[a0].flags2 >> 14 & 1; }
 
 // 0x577270
-int CSurfaceInfos_c0c750::Func_577270(int a0) { return (unsigned)entries[a0].flags2 >> 15 & 1; }
+int CSurfaceInfos::Func_577270(int a0) { return (unsigned)entries[a0].flags2 >> 15 & 1; }
 
 // 0x577290
-int CSurfaceInfos_c0c750::IsAudioWood(int a0) { return (unsigned short)(entries[a0].flags2 >> 16) & 1; }
+int CSurfaceInfos::IsAudioWood(int a0) { return (unsigned short)(entries[a0].flags2 >> 16) & 1; }
 
 // 0x5772b0
-int CSurfaceInfos_c0c750::IsAudioLongGrass(int a0) { return (unsigned)entries[a0].flags2 >> 17 & 1; }
+int CSurfaceInfos::IsAudioLongGrass(int a0) { return (unsigned)entries[a0].flags2 >> 17 & 1; }
 
 // 0x5772d0
-int CSurfaceInfos_c0c750::IsAudioTile(int a0) { return (unsigned)entries[a0].flags2 >> 18 & 1; }
+int CSurfaceInfos::IsAudioTile(int a0) { return (unsigned)entries[a0].flags2 >> 18 & 1; }
 
 // 0x5772f0
-float CSurfaceInfos_c0c750::GetAdhesiveLimit(CColPoint* p0) {
+float CSurfaceInfos::GetAdhesiveLimit(void* colPoint) {
+    CColPoint* p0 = (CColPoint*)colPoint;
     return adhesion[entries[p0->surfaceB].flags & 7][entries[p0->surfaceA].flags & 7];
 }
 
 // 0x577330
-void CSurfaceInfos_c0c750::LoadSurfaceInfos() {
+void CSurfaceInfos::LoadSurfaceInfos() {
     char name[0x40], tyre[0x40], skid[0x20], frict[0x20], fx[0x40];
     float grip, wet;
     int b[29];
@@ -3694,7 +3626,7 @@ void CSurfaceInfos_c0c750::LoadSurfaceInfos() {
 }
 
 // 0x577a90
-void CSurfaceInfos_c0c750::LoadSurfaceAudioInfos() {
+void CSurfaceInfos::LoadSurfaceAudioInfos() {
     char name[0x40];
     int b[9];
     FILE* f = FileOpen("data\\surfaud.dat", "r");
@@ -3720,7 +3652,7 @@ void CSurfaceInfos_c0c750::LoadSurfaceAudioInfos() {
 }
 
 // 0x577bb0
-void CSurfaceInfos_c0c750::Func_577bb0() {
+void CSurfaceInfos::Func_577bb0() {
     LoadAdhesionTable();
     LoadSurfaceInfos();
     LoadSurfaceAudioInfos();

@@ -35,7 +35,7 @@ public:
     CPed* GetLeader();                                                  // 0x6120b0 (+0x20)
     void SetMember(CPed* p, int i);                                     // 0x6121e0
     void AddFollower(CPed* p);                                          // 0x613c10
-    void Flush();                                                       // 0x616bd0
+    __declspec(noinline) void Flush();                                  // 0x616bd0
     void PromoteFollower();                                             // 0x616e00 the first follower becomes leader when there is none
     void SetLeader(CPed* p);                                            // 0x617570
     void Process();                                                     // 0x617600 drops dead / far followers
@@ -111,6 +111,8 @@ public:
     void Func_616820(CPed* p);                 // 0x616820 the members spread over points around p (or its vehicle)
     void Flush_617390();                       // 0x617390 membership and intelligence flushed
     void Teleport_613630(struct CVector* pos); // 0x613630 the group teleported (unless its event is 0x4d)
+    CPed* Func_616970(CPed* ped, float* dist); // 0x616970 the nearest member (not ped), its squared distance in *dist
+    float Func_616ae0(CPed** out);             // 0x616ae0 the distance from the leader to its nearest follower
     int field_0;                               // +0x0
     char field_4;                              // +0x4
     char pad_5[3];

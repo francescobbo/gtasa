@@ -15,18 +15,21 @@
 #include "Acquaintance.h"
 #include "ScriptedEventLink.h"
 #include "LoadMonitor.h"
+#include "EventGroup.h"
+#include "IntelScan.h"
+#include "PedIntelligence.h"
+#include "DecisionMakers.h"
+#include "TaskManager.h"
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 struct CIntelSlot_623 {
     char data[0x294];
 };
 extern ObjectPool<CIntelSlot_623>* gIntelPool_623; // 0xc018d8
 struct CIntelSub_623 {
-    void Func_621bd0();                             // 0x621bd0 (on the intelligence)
     bool Func_61f030(CPed* ped, void* events);      // 0x61f030 (on +0x264)
     void Func_620a50(CPed* ped, void* events);      // 0x620a50 (on +0x260)
     void Func_61c0a0(CPed* ped);                    // 0x61c0a0 (vehicle scanner +0xd4)
     void Func_61bc40(int a, CPed* ped);             // 0x61bc40 (ped scanner +0x124)
-    void Func_4cdf00();                             // 0x4cdf00 (event handler +0x34)
     void Func_61fc70(CPed* ped, void* list, int n); // 0x61fc70 (+0x18c +0x4)
     void Func_622b40(CPed* ped, int a);             // 0x622b40 (a stateless object)
     void Func_622e30(CPed* ped);                    // 0x622e30 (+0x18c +0x10)
@@ -34,9 +37,6 @@ struct CIntelSub_623 {
     void Func_620380(CPed* ped);                    // 0x620380 (+0x18c +0xc8)
     void Func_61cbc0(CPed* ped);                    // 0x61cbc0 (intelligence +0x174)
     void Func_620120(CPed* ped, void* list, int n); // 0x620120 (+0x18c +0xbc)
-    float Func_621a80(CPed* other, int a);          // 0x621a80 (on the intelligence)
-    void ManageTasks();                             // 0x6ade70 (task manager +0x4)
-    void Func_61e4c0();                             // 0x61e4c0 (on the intelligence)
 };
 struct CIntel18c_623 {
     void Func_624510(CPed* ped);
@@ -49,20 +49,6 @@ struct CIntelTimer_623 {
 }; // 0x624470 (+0x18c +0xac)
 class CTask;
 struct CIntelSub2_623;
-struct CEventGroup_623b {
-    void Add(void* ev, int b);  // 0x4b2b30
-    bool Func_4b2d00(void* ev); // 0x4b2d00
-    bool Func_4b2db0(void* ev); // 0x4b2db0
-};
-struct CTaskMgrRaw_623 {
-    CTask* Func_6adb90();            // 0x6adb90
-    char* Func_6ad990(int a, int b); // 0x6ad990
-    int Func_6ad8d0();               // 0x6ad8d0 the first non-null primary task
-    bool Func_6ad9e0(int task);      // 0x6ad9e0
-};
-struct CGroupIntelRaw_623 {
-    int Func_6142f0(CPed* ped); // 0x6142f0
-};
 struct CStaticRaw_623 {
     __declspec(noinline) void Func_624cd0();
     void Func_624d10(CEntity* ped, int a1, int a2);
@@ -81,22 +67,13 @@ char* FindPlayerPed(int player);                                        // 0x560
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 void GenerateDamageEvent(CPed* ped, int a, int b, int c, int d, int e); // 0x76d6f0
 extern int g_94571c_623;                                                // 0x94571c scan interval (ms)
-struct CIntelScan_623 {
-    bool Func_61ff50(CPed* ped);                                                       // 0x61ff50
-    void Func_6240a0(CPed* ped, int type, void* list, int n, int* found, int* idx);    // 0x6240a0
-    int Func_623b80(CPed* ped, int type, int prev, CPed* other, int* found, int* idx); // 0x623b80
-    bool Func_623150(CPed* ped, int type, CPed* other);                                // 0x623150
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x4];
-    int field_4; // +0x4
-};
-extern int g_945720_623;                              // 0x945720
-extern int g_945724_623;                              // 0x945724
-extern float g_c97e7c_623;                            // 0xc97e7c
-bool IsPlayerInSpecialArea();                         // 0x4449a0
-bool Func_620010(CPed* ped, CPed* other);             // 0x620010
-bool Func_60da60(CEntity* e, CPed* ped, char facing); // 0x60da60
-__declspec(noinline) int GetPedTypeBit(int a0);       // 0x6251d0
+extern int g_945720_623;                                                // 0x945720
+extern int g_945724_623;                                                // 0x945724
+extern float g_c97e7c_623;                                              // 0xc97e7c
+bool IsPlayerInSpecialArea();                                           // 0x4449a0
+bool Func_620010(CPed* ped, CPed* other);                               // 0x620010
+bool Func_60da60(CEntity* e, CPed* ped, char facing);                   // 0x60da60
+__declspec(noinline) int GetPedTypeBit(int a0);                         // 0x6251d0
 struct CPedSlots_623 {
     void Update(CPed* ped); // 0x639840
 };
@@ -119,7 +96,7 @@ public:
 void CIntel::Func_623990() {
     char* intel = (char*)this;
     g_bffc28.StartTimer(0);
-    ((CIntelSub_623*)intel)->Func_621bd0();
+    ((CPedIntelligence*)intel)->Func_621bd0();
     if (!((CIntelSub_623*)(intel + 0x264))->Func_61f030(*(CPed**)intel, intel + 0x68))
         ((CIntelSub_623*)(intel + 0x260))->Func_620a50(*(CPed**)intel, intel + 0x68);
     char* ped = *(char**)intel;
@@ -174,35 +151,7 @@ int Func_623aa0(int unused, int handle) {
 }
 
 // ---- decision files (data\\decision\\allowed\\*.ped / *.grp)
-struct CDecision_5dcab0 { // 0x3c bytes: 6 responses
-    CDecision_5dcab0();
-    void Reset();
-    void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
-    void Set(const CDecision_5dcab0* src);
-    int types[6];              // +0x0
-    unsigned char probs[6][4]; // +0x18
-    unsigned char flags[6][2]; // +0x30
-};
-struct CDecisionMaker_46a130 {
-    CDecisionMaker_46a130();
-    ~CDecisionMaker_46a130();
-    CDecision_5dcab0 decisions[41];
-};
-void* operator_new_8535ae(unsigned size); // 0x8535ae
-struct CDecisionMakers_5dcab0 {
-    static void* operator new(size_t size) { return operator_new_8535ae(size); }
-    CDecisionMakers_5dcab0();
-    void LoadEventMap(int* map, const char* name);                        // 0x5d8ea0
-    void Func_61cb60();                                                   // 0x61cb60
-    void Remove(int i);                                                   // 0x6208d0
-    int Add(const CDecision_5dcab0* src, unsigned char type, bool group); // 0x6235b0
-    bool HasResponse(class CPed* ped, int* events, int n);                // 0x6207d0
-    int field_0;                                                          // +0x0: count
-    CDecisionMaker_46a130 makers[20];                                     // +0x4
-    int eventMap[96];                                                     // +0xc034: event -> decision index (PedEvent.txt)
-    CDecisionMaker_46a130 defaults[5];                                    // +0xc1b4
-};
-extern CDecisionMakers_5dcab0* gDecisionMakers;     // 0xc97e78
+void* operator_new_8535ae(unsigned size);           // 0x8535ae
 extern unsigned char g_c97e28[20];                  // 0xc97e28: type of each maker
 extern unsigned char g_c97e64[20];                  // 0xc97e64: slot used
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
@@ -210,9 +159,9 @@ int FileClose(FILE* f);                             // 0x548970
 void SetWorkDir(const char* dir);                   // 0x548760
 bool FileReadLine(FILE* f, char* buf, int size);    // 0x548950
 
-static CDecisionMakers_5dcab0* GetDecisionMakers_623cd0() {
+static CDecisionMakers* GetDecisionMakers_623cd0() {
     if (!gDecisionMakers)
-        gDecisionMakers = new CDecisionMakers_5dcab0;
+        gDecisionMakers = new CDecisionMakers;
     return gDecisionMakers;
 }
 
@@ -222,9 +171,9 @@ static CDecisionMakers_5dcab0* GetDecisionMakers_623cd0() {
 void Func_623b40(void* p) { gIntelPool_623->Delete((CIntelSlot_623*)p); }
 
 // 0x623b80
-int CIntelScan_623::Func_623b80(CPed* ped, int type, int prev, CPed* other, int* found, int* idx) {
+int CIntelScan::Func_623b80(CPed* ped, int type, int prev, CPed* other, int* found, int* idx) {
     char* t = (char*)this;
-    float f = ((CIntelSub_623*)ped->m_intelligence)->Func_621a80(other, 0);
+    float f = ped->GetIntelligence()->Func_621a80(other, 0);
     for (int i = 4; i >= 0; i--) {
         if (i == prev)
             return -1;
@@ -245,7 +194,7 @@ int CIntelScan_623::Func_623b80(CPed* ped, int type, int prev, CPed* other, int*
             if (type != -1)
                 return type;
             if (*found) {
-                bool r = ((CIntelScan_623*)this)->Func_623150(ped, i, (CPed*)*found);
+                bool r = ((CIntelScan*)this)->Func_623150(ped, i, (CPed*)*found);
                 int interval = *idx == 4 && 0.0f > f ? g_945724_623 : g_945720_623;
                 t[8] = 1;
                 this->field_4 = interval;
@@ -296,7 +245,7 @@ void RemoveDecisionMaker(int i) { GetDecisionMakers_623cd0()->Remove(i); }
 // collects the peds of list (alive, ahead of the ped or either in a vehicle) the ped relates to
 // (by type, or any when -1), then raises the first one in sight through 0x623b80
 // 0x6240a0
-void CIntelScan_623::Func_6240a0(CPed* ped, int type, void* list, int n, int* found, int* idx) {
+void CIntelScan::Func_6240a0(CPed* ped, int type, void* list, int n, int* found, int* idx) {
     CPed* hits[16];
     int count = 0;
     *found = 0;
@@ -362,7 +311,7 @@ void Func_624350() {
     int i = 10, n = 10;
     do {
         if (!gDecisionMakers)
-            gDecisionMakers = new CDecisionMakers_5dcab0;
+            gDecisionMakers = new CDecisionMakers;
         gDecisionMakers->Remove(i);
         i++;
         n--;
@@ -397,10 +346,10 @@ void CIntelTimer_623::Func_624470(CPed* ped, void* list, int n) {
         *(unsigned*)t = gTimeMs;
         this->field_4 = g_94571c_623;
         t[8] = on;
-        if (((CIntelScan_623*)this)->Func_61ff50(ped)) {
+        if (((CPedIntelScan_61ff*)this)->Func_61ff50(ped)) {
             int found = 0;
             int idx = -1;
-            ((CIntelScan_623*)this)->Func_6240a0(ped, -1, list, n, &found, &idx);
+            ((CIntelScan*)this)->Func_6240a0(ped, -1, list, n, &found, &idx);
         }
     }
 }
@@ -426,7 +375,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
     if (!(*f46c & 1) && ((*f46c & 0x200) || Func_60dae0(pped))) {
         char ev[0x14];
         ((CEvent*)ev)->Ctor_4b85a0();
-        ((CEventGroup_623b*)(intel + 0x68))->Add(ev, 0);
+        ((CEventGroup*)(intel + 0x68))->Add((CEvent*)ev, 0);
         ((CEvent*)ev)->Dtor_4b85f0();
     } else if (*f46c & 0x200) {
         CEvent* cur = ((CEventHandler*)(intel + 0x38))->Func_4c1cf0();
@@ -438,17 +387,17 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         ((CEvent*)ev)->CEventCtor_4b3720();
         *(void**)ev = gVtblCEventOnFire_8b79c4;
         CTask* t;
-        if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskMgrRaw_623*)(intel + 4))->Func_6adb90()) || t->MakeAbortable(pped, 1, ev))
-            ((CEventGroup_623b*)(intel + 0x68))->Add(ev, 0);
+        if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskManager*)(intel + 4))->GetSimplestActiveTask()) || t->MakeAbortable(pped, 1, ev))
+            ((CEventGroup*)(intel + 0x68))->Add((CEvent*)ev, 0);
         else
             GenerateDamageEvent(pped, *(int*)((((char*)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
         *(void**)ev = gVtblCEventOnFire_8b79c4;
         ((CEvent*)ev)->CEventDtor_4b3770();
     }
     ((CIntelSub_623*)(self + 0xbc))->Func_620120(pped, list130, 16);
-    CTaskMgrRaw_623* tm = (CTaskMgrRaw_623*)((*(char**)&pped->m_intelligence) + 4);
+    CTaskManager* tm = (CTaskManager*)((*(char**)&pped->m_intelligence) + 4);
     char* t;
-    if ((t = tm->Func_6ad990(4, 1000)) || (t = tm->Func_6ad990(3, 1000)) || (t = tm->Func_6ad990(1, 1000)) || (t = tm->Func_6ad990(2, 1000))) {
+    if ((t = (char*)tm->FindTaskByTypeInSlot(4, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(3, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(1, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(2, 1000))) {
         char* other = *(char**)(t + 0x10);
         if (other) {
             char* oe = *(char**)(other + 0x584);
@@ -456,7 +405,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             if (oe && me && oe[0x2f] != me[0x2f]) {
                 char ev[0x18];
                 ((CEvent*)ev)->Ctor_4b9b80(other);
-                ((CEventGroup_623b*)((*(char**)&pped->m_intelligence) + 0x68))->Add(ev, 0);
+                ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add((CEvent*)ev, 0);
                 ((CEvent*)ev)->Dtor_4b9c00();
             }
         }
@@ -468,7 +417,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             char ev[0x10];
             ((CEvent*)ev)->CEventCtor_4b3720();
             *(void**)ev = gVtblCEventEscalator_8b7a0c;
-            ((CEventGroup_623b*)((*(char**)&pped->m_intelligence) + 0x68))->Add(ev, 0);
+            ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add((CEvent*)ev, 0);
             ((CEvent*)ev)->CEventDtor_4b3770();
         }
     }
@@ -478,14 +427,14 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             char ev[0x14];
             ((CEvent*)ev)->Ctor_4b6320(FindPlayerPed(-1), veh, 10);
             *(short*)(ev + 0xe) = 0x2c2;
-            ((CEventGroup_623b*)((*(char**)&pped->m_intelligence) + 0x68))->Add(ev, 0);
+            ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add((CEvent*)ev, 0);
             ((CEvent*)ev)->Dtor_4b63f0();
         }
     }
     if (0.0f >= pped->field_540 && ((CPed*)ped)->IsAlive() && gTimeMs > g_c97e80_623) {
         char ev[0x44];
         ((CEvent*)ev)->Ctor_4b5070(0, 0, 0x37, 3, 0, 0, 0);
-        if (!((CEventGroup_623b*)((*(char**)&pped->m_intelligence) + 0x68))->Func_4b2d00(ev)) {
+        if (!((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Func_4b2d00((CEvent*)ev)) {
             GenerateDamageEvent(pped, 0, 0x36, 10, 3, 0);
             g_c97e80_623 = gTimeMs + 2000;
         }
@@ -502,10 +451,10 @@ void CIntel::Func_624900() {
     if (((CPed*)ped)->IsAlive())
         ((CIntelSub_623*)(intel + 0x124))->Func_61bc40(1, ped);
     ((CIntel18c_623*)(intel + 0x18c))->Func_624510(*(CPed**)intel);
-    ((CIntelSub_623*)(intel + 0x34))->Func_4cdf00();
-    ((CIntelSub_623*)(intel + 4))->ManageTasks();
+    ((CEventHandler*)(intel + 0x34))->HandleEvents();
+    ((CTaskManager*)(intel + 4))->ManageTasks();
     GetPedSlots()->Update(*(CPed**)intel);
-    ((CIntelSub_623*)intel)->Func_61e4c0();
+    ((CPedIntelligence*)intel)->Func_61e4c0();
     g_bffc28.EndTimer(0);
 }
 
@@ -720,7 +669,7 @@ void Func_624f50() {
         if (((char*)ped)) {
             if (r->field_4) {
                 r->field_10 = 0;
-                if (((CEventGroup_623b*)((*(char**)&ped->m_intelligence) + 0x68))->Func_4b2db0((void*)r->field_4))
+                if (((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Func_4b2db0((CEvent*)(intptr_t)r->field_4))
                     continue;
                 if (r->field_c)
                     ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
@@ -732,11 +681,11 @@ void Func_624f50() {
                         continue;
                 } else if (r->field_10 == 4) {
                     CPedGroup* g = FindPedGroupOf((CPed*)((char*)ped));
-                    if (g && ((CGroupIntelRaw_623*)&g->intel)->Func_6142f0((CPed*)r->field_c) == r->field_8)
+                    if (g && (intptr_t)((CPedGroupIntelligence*)&g->intel)->GetTaskScriptCommand((CPed*)r->field_c) == r->field_8)
                         continue;
                 } else {
                     char* intel = (*(char**)&ped->m_intelligence);
-                    if (((CTaskMgrRaw_623*)(intel + 4))->Func_6ad8d0() == r->field_8) {
+                    if (((CTaskManager*)(intel + 4))->Func_6ad8d0() == (CTask*)(intptr_t)r->field_8) {
                         r->field_10 = 1;
                         continue;
                     }
@@ -747,7 +696,7 @@ void Func_624f50() {
                         r->field_10 = 2;
                         continue;
                     }
-                    if (((CTaskMgrRaw_623*)(intel + 4))->Func_6ad9e0(r->field_8)) {
+                    if (((CTaskManager*)(intel + 4))->Func_6ad9e0((CTask*)(intptr_t)r->field_8)) {
                         r->field_10 = 6;
                         continue;
                     }
@@ -1106,15 +1055,6 @@ unsigned int Func_625390(int param_1, int param_2) {
     return *(unsigned int*)(gGlobalDraft_c98f80 + param_1 * 4 + param_2 * 0x14);
 }
 
-class CLayoutBulkCall_4b2db0 {
-public:
-    bool Call(int); // 0x4b2db0
-};
-class CLayoutBulkCall_6ad9e0 {
-public:
-    bool Call(void*); // 0x6ad9e0
-};
-
 // Field offsets follow the original object layout.
 class CLayoutBulkView_623985 {
 public:
@@ -1125,14 +1065,14 @@ public:
 // 0x624c90
 void CLayoutBulkView_623985::Func_624c90(void* param_2) {
     int param_1 = (intptr_t)this;
-    ((CLayoutBulkCall_6ad9e0*)((void*)(param_1 + 4)))->Call((void*)(param_2));
+    ((CTaskManager*)((void*)(param_1 + 4)))->Func_6ad9e0((CTask*)(intptr_t)(param_2));
     return;
 }
 
 // 0x624ca0
 void CLayoutBulkView_623985::Func_624ca0(int param_2) {
     int param_1 = (intptr_t)this;
-    ((CLayoutBulkCall_4b2db0*)((void*)(param_1 + 0x68)))->Call((int)(param_2));
+    ((CEventGroup*)((void*)(param_1 + 0x68)))->Func_4b2db0((CEvent*)(intptr_t)(param_2));
     return;
 }
 

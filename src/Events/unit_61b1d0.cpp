@@ -170,22 +170,6 @@ int CEventHealthLow::GetEventPriority() { return 68; }
 // 0x61bb70
 int CEventLowAngerAtPlayer::GetEventPriority() { return 33; }
 
-class CVtBulkCall_4b3720 {
-public:
-    void Call(); // 0x4b3720
-};
-class CVtBulkCall_4b3770 {
-public:
-    void Call(); // 0x4b3770
-};
-class CVtBulkCall_4b7090 {
-public:
-    unsigned int* Call(int); // 0x4b7090
-};
-class CVtBulkCall_4b7100 {
-public:
-    void Call(); // 0x4b7100
-};
 extern unsigned int gVtDraft_c0fd74; // 0xc0fd74
 extern void* gDraftVtable_8b773c[];  // 0x8b773c
 extern void* gDraftVtable_8b7784[];  // 0x8b7784
@@ -214,7 +198,7 @@ public:
 // 0x61b1d0
 unsigned int* CVtBulkView_61b1d0::Func_61b1d0(unsigned int param_2) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_4b7090*)(param_1))->Call((int)(param_2));
+    ((CEvent*)(param_1))->Func_4b7090((CPed*)(uintptr_t)(param_2));
     *param_1 = (uintptr_t)gDraftVtable_8b773c;
     return param_1;
 }
@@ -222,7 +206,7 @@ unsigned int* CVtBulkView_61b1d0::Func_61b1d0(unsigned int param_2) {
 // 0x61b2a0
 unsigned int* CVtBulkView_61b1d0::Func_61b2a0(unsigned int param_2) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_4b7090*)(param_1))->Call((int)(param_2));
+    ((CEvent*)(param_1))->Func_4b7090((CPed*)(uintptr_t)(param_2));
     *param_1 = (uintptr_t)gDraftVtable_8b7784;
     return param_1;
 }
@@ -230,7 +214,7 @@ unsigned int* CVtBulkView_61b1d0::Func_61b2a0(unsigned int param_2) {
 // 0x61b370
 unsigned int* CVtBulkView_61b1d0::Func_61b370(unsigned int param_2) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_4b7090*)(param_1))->Call((int)(param_2));
+    ((CEvent*)(param_1))->Func_4b7090((CPed*)(uintptr_t)(param_2));
     *param_1 = (uintptr_t)gDraftVtable_8b77cc;
     return param_1;
 }
@@ -240,7 +224,7 @@ unsigned int* CVtBulkView_61b1d0::Func_61b440(int param_2, int param_3, unsigned
     unsigned int* param_1 = (unsigned int*)this;
     unsigned int* puVar1;
 
-    ((CVtBulkCall_4b7090*)(param_1))->Call((int)(param_2));
+    ((CEvent*)(param_1))->Func_4b7090((CPed*)(uintptr_t)(param_2));
     *param_1 = (uintptr_t)gDraftVtable_8b7814;
     param_1[6] = param_3;
     param_1[7] = *param_4;
@@ -264,7 +248,7 @@ unsigned int* CVtBulkView_61b1d0::Func_61b440(int param_2, int param_3, unsigned
 unsigned int* CVtBulkView_61b1d0::Func_61b550(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b7814;
-    ((CVtBulkCall_4b7100*)(param_1))->Call();
+    ((CEvent*)(param_1))->Func_4b7100();
     if ((param_2 & 1) != 0) {
         VtBulkCall_4bd3e0((int)((intptr_t)param_1));
     }
@@ -274,7 +258,7 @@ unsigned int* CVtBulkView_61b1d0::Func_61b550(unsigned char param_2) {
 // 0x61b580
 unsigned int* CVtBulkView_61b1d0::Func_61b580(unsigned int param_2) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_4b7090*)(param_1))->Call((int)(param_2));
+    ((CEvent*)(param_1))->Func_4b7090((CPed*)(uintptr_t)(param_2));
     *param_1 = (uintptr_t)gDraftVtable_8b785c;
     return param_1;
 }
@@ -282,7 +266,7 @@ unsigned int* CVtBulkView_61b1d0::Func_61b580(unsigned int param_2) {
 // 0x61b990
 unsigned int* CVtBulkView_61b1d0::Func_61b990() {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_4b3720*)(param_1))->Call();
+    ((CEvent*)(param_1))->CEventCtor_4b3720();
     *param_1 = (uintptr_t)gDraftVtable_8b79c4;
     return param_1;
 }
@@ -291,7 +275,7 @@ unsigned int* CVtBulkView_61b1d0::Func_61b990() {
 void CVtBulkView_61b1d0::Func_61b9b0() {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b79c4;
-    ((CVtBulkCall_4b3770*)(param_1))->Call();
+    ((CEvent*)(param_1))->CEventDtor_4b3770();
 }
 
 void* Func_4bd3d0(unsigned int size); // 0x4bd3d0
@@ -301,7 +285,7 @@ unsigned int* Func_61b9e0() {
     unsigned int* puVar1 = (unsigned int*)Func_4bd3d0(0xc);
     unsigned int* puVar2 = 0;
     if (puVar1 != 0) {
-        ((CVtBulkCall_4b3720*)(puVar1))->Call();
+        ((CEvent*)(puVar1))->CEventCtor_4b3720();
         *puVar1 = (uintptr_t)gDraftVtable_8b79c4;
         puVar2 = puVar1;
     }
@@ -312,7 +296,7 @@ unsigned int* Func_61b9e0() {
 unsigned int* CVtBulkView_61b1d0::Func_61ba40(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8b79c4;
-    ((CVtBulkCall_4b3770*)(param_1))->Call();
+    ((CEvent*)(param_1))->CEventDtor_4b3770();
     if ((param_2 & 1) != 0) {
         VtBulkCall_4bd3e0((int)((intptr_t)param_1));
     }
@@ -322,15 +306,10 @@ unsigned int* CVtBulkView_61b1d0::Func_61ba40(unsigned char param_2) {
 // 0x61ba80
 unsigned int* CVtBulkView_61b1d0::Func_61ba80() {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_4b3720*)(param_1))->Call();
+    ((CEvent*)(param_1))->CEventCtor_4b3720();
     *param_1 = (uintptr_t)gDraftVtable_8b7a0c;
     return param_1;
 }
-
-class CLayoutBulkCall_4b3770 {
-public:
-    void Call(); // 0x4b3770
-};
 
 // Field offsets follow the original object layout.
 class CLayoutBulkView_61b1d0 {
@@ -341,6 +320,6 @@ public:
 // 0x61bac0
 void CLayoutBulkView_61b1d0::Func_61bac0() {
     void* param_1 = (void*)this;
-    ((CLayoutBulkCall_4b3770*)(param_1))->Call();
+    ((CEvent*)(param_1))->CEventDtor_4b3770();
     return;
 }

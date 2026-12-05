@@ -1,4 +1,8 @@
 #include "Ped.h"
+#include "Fx.h"
+#include "Task.h"
+#include "TaskManager.h"
+#include "Camera.h"
 #include "DraftArg.h"
 #include "FxQuality.h"
 #include "AEAudioEntity.h"
@@ -472,15 +476,11 @@ struct CColModelS_75 {
     char pad_28[4];
     char* shadowData;
 }; // +0x18 +0x24 +0x2c
-struct CEntityS_75 {
-    CColModelS_75* GetColModel();       // 0x545010
-    void RegisterReference(char** ref); // 0x568e60
-};
 CVector* MulMatVec_75(CVector* out, void* m, CVector* v);   // 0x5b3320
 void TransformSimple_75(CVector* out, void* t, CVector* v); // 0x55fe30
 // signed squared distance from p to the entity's bounding sphere (negative inside)
 static float SphereDist_75(char* e, CVector* p) {
-    CColModelS_75* col = ((CEntityS_75*)e)->GetColModel();
+    CColModelS_75* col = ((CColModelS_75*)((CEntity*)e)->GetColModel());
     CVector c;
     if (*(void**)(e + 0x14)) {
         CVector l = col->centre;
@@ -524,7 +524,7 @@ void* RwMalloc(unsigned size, int hint); // 0x778660
 CListRec_759* CListRec_759::Init_759f90(int id, unsigned char kind) {
     if (kind == 0 || kind > 2)
         return 0;
-    char* sd = ((CEntityS_75*)id)->GetColModel()->shadowData;
+    char* sd = ((CColModelS_75*)((CEntity*)id)->GetColModel())->shadowData;
     if (!sd || !(sd[7] & 4))
         return 0;
     int n = *(int*)(sd + 0x20);
@@ -536,7 +536,7 @@ CListRec_759* CListRec_759::Init_759f90(int id, unsigned char kind) {
     this->kind = (char)kind;
     fc = 0;
     data = (char*)RwMalloc(f8 * 12, 0);
-    ((CEntityS_75*)this->id)->RegisterReference((char**)this);
+    ((CEntity*)this->id)->RegisterReference((void**)this);
     MoveRec_759870(&gFreeRecs_d0bba0, &gRecList_d0bba4, this);
     return this;
 }
@@ -633,7 +633,7 @@ static inline bool EntityGone_75a(char* e) {
 // a free record for the entity (kind 1 world object, 2 vehicle) with room for its shadow triangles
 static void TakeRec_75a(char* e, char kind) {
     CListRec_759* r = gFreeRecs_d0bba0;
-    char* sd = ((CEntityS_75*)e)->GetColModel()->shadowData;
+    char* sd = ((CColModelS_75*)((CEntity*)e)->GetColModel())->shadowData;
     if (sd && (sd[7] & 4)) {
         int n = *(int*)(sd + 0x20);
         if (n > 0) {
@@ -643,13 +643,13 @@ static void TakeRec_75a(char* e, char kind) {
             r->fc = 0;
             r->f8 = n * 9;
             r->data = (char*)RwMalloc(n * 9 * 12, 0);
-            ((CEntityS_75*)r->id)->RegisterReference((char**)&r->id);
+            ((CEntity*)r->id)->RegisterReference((void**)&r->id);
             MoveRec_759870(&gFreeRecs_d0bba0, &gRecList_d0bba4, r);
         }
     }
 }
 static inline bool HasShadow_75a(char* e) {
-    CColModelS_75* col = ((CEntityS_75*)e)->GetColModel();
+    CColModelS_75* col = ((CColModelS_75*)((CEntity*)e)->GetColModel());
     return col && col->shadowData && (col->shadowData[7] & 4);
 }
 // 0x75a4c0
@@ -1379,9 +1379,6 @@ struct CTask_75d {
     virtual void v3();
     virtual int GetTaskType();
 };
-struct CTaskMgr_75d {
-    CTask_75d* Func_6adb90(); // 0x6adb90
-};
 void SetWeatherRegion_75cc60(CVector* p);             // 0x75cc60
 signed char* Func_75cb80();                           // 0x75cb80 the weather cycle of the current region
 void Func_75ce50();                                   // 0x75ce50
@@ -1418,19 +1415,13 @@ void SetWeatherRegion_75cc60(CVector* p) {
     gWeatherRegion = 0;
 }
 
-struct CFxPrt_75d {
-    void Set(float r, float g, float b, float a, float size, float f5, float life); // 0x4b2990
-};
-struct CFxSystem_75d {
-    void AddParticle(CVector* p, CVector* vel, float t, void* prt, float f4, float f5, float f6, int f7); // 0x4b1a90
-};
-extern CFxSystem_75d* gFxSys; // 0xb12610
+extern CFxSystem* gFxSys; // 0xb12610
 // 0x75ce50 draft: one fx particle at a point near the camera's weather-region target, drifting with the wind.
 // The prt object is set up on the stack; which fx system (gFxSys) gets the particle is a guess (ecx not recovered).
 // 0x75ce50
 void Func_75ce50() {
     char prt[0x1c];
-    ((CFxPrt_75d*)prt)->Set(c_8a403c, c_8a2318, c_8affd0, c_8a1f3c, 1.0f, 0.0f, c_8a23c4);
+    ((CFxPrtMult*)prt)->SetUp_4b29d0(c_8a403c, c_8a2318, c_8affd0, c_8a1f3c, 1.0f, 0.0f, c_8a23c4);
     float* pf = g_bfc45c == 0 ? g_bfc44c : (float*)(g_bfc45c + 0x30);
     float px = pf[0] + g_bfcdcc * c_8a17c8;
     float py = c_8a17c8 * g_bfcdd0 + pf[1];
@@ -1441,7 +1432,7 @@ void Func_75ce50() {
     pos.z = pz + ((float)Func_853e0c() / c_8a1f20 * c_8a2308 - c_8a1f70);
     float s = c_8a2458;
     CVector vel = {gWindX_d0d098 * s, gWindY_d0d09c * s, gWindZ_d0d0a0 * s};
-    gFxSys->AddParticle(&pos, &vel, 0.0f, prt, c_8a1dc8, c_8a2550, c_8a1fc8, false);
+    gFxSys->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)prt, c_8a1dc8, c_8a2550, c_8a1fc8, false);
 }
 float RandomFloat(float lo, float hi); // 0x41cc40
 bool ProcessVerticalLine(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
@@ -1450,8 +1441,8 @@ extern float g_bfc598;                                       // 0xbfc598
 extern float gCamFront_bfcdcc;                               // 0xbfcdcc
 extern float gCamFrontY;                                     // 0xbfcdd0
 extern float gWindScale_94d76c;                              // 0x94d76c
-extern CFxSystem_75d* gFxSys;                                // 0xb12610
-extern CFxSystem_75d* gFxRain_b125fc;                        // 0xb125fc
+extern CFxSystem* gFxSys;                                    // 0xb12610
+extern CFxSystem* gFxRain_b125fc;                            // 0xb125fc
 // rain splashes and lightning around the camera when it rains outdoors (state part; the particle
 // part is not written yet)
 // 0x75d000
@@ -1492,7 +1483,7 @@ void Func_75d000() {
         float top = (float)(40.0 + 0.0);
         for (int i = n; i != 0; i--) {
             char prt[0x2c];
-            ((CFxPrt_75d*)prt)->Set(1.0f, 1.0f, 1.0f, 0.25f, 0.02f, 0.0f, 0.03f);
+            ((CFxPrtMult*)prt)->SetUp_4b29d0(1.0f, 1.0f, 1.0f, 0.25f, 0.02f, 0.0f, 0.03f);
             CVector vel;
             vel.x = vel.y = vel.z = 0.0f;
             float d = RandomFloat(0.0f, half);
@@ -1525,7 +1516,7 @@ void Func_75d000() {
                 o = (float)(o * 30.0 - 15.0);
                 p.y = o + p.y;
                 rand(); // sic: its result is not used
-                gFxSys->AddParticle(&p, &vel, 0.0f, prt, -1.0f, 1.2f, 0.6f, 0);
+                gFxSys->AddParticle(&p, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, 0);
             }
         }
     }
@@ -1539,7 +1530,7 @@ void Func_75d000() {
     float m = g_d0d0c8 * gWindScale_94d76c;
     g_d0d0c8 = 1.0f < m ? 1.0f : m;
     char prt[0x2c];
-    ((CFxPrt_75d*)prt)->Set(0.9f, 0.9f, 1.0f, g_d0d0c8, 1.0f, 0.0f, 0.2f);
+    ((CFxPrtMult*)prt)->SetUp_4b29d0(0.9f, 0.9f, 1.0f, g_d0d0c8, 1.0f, 0.0f, 0.2f);
     CVector c = *CamPos_75d();
     CVector p;
     p.x = (float)(gCamFront_bfcdcc * 10.0 + c.x);
@@ -1552,7 +1543,7 @@ void Func_75d000() {
     vel.x = (float)(gWindX_d0d098 * 15.0);
     vel.y = (float)(gWindY_d0d09c * 15.0);
     vel.z = (float)(gWindZ_d0d0a0 * 15.0);
-    gFxRain_b125fc->AddParticle(&p, &vel, 0.0f, prt, -1.0f, 1.2f, 0.6f, 0);
+    gFxRain_b125fc->AddParticle(&p, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, 0);
 }
 
 extern char gCodePause;                // 0xc0fd39
@@ -2015,8 +2006,8 @@ heatDone:
 
     Func_75d000();
     bool sheltered = false;
-    if (((CTaskMgr_75d*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->Func_6adb90() &&
-        ((CTaskMgr_75d*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->Func_6adb90()->GetTaskType() == 0xfe)
+    if (((CTaskManager*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->Func_6adb90() &&
+        ((CTaskManager*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->Func_6adb90()->GetTaskType() == 0xfe)
         sheltered = true;
     if (IsSunnyish_75d(gNewWeather_d0d06c) && gCurrArea_75d == 0 && g_bd6f3d == 0 && !(gFrameCounter_75d & 7) && sheltered)
         FindPlayerPed_75d(-1); // sic: result unused
@@ -2530,12 +2521,9 @@ bool Func_760900(float p1, float p2, float p3, float p4, float p5, float p6, flo
     v = (p4 - p10) * (p1 - p9) - (p3 - p9) * (p2 - p10);
     return v >= 0.0f;
 }
-int Func_760130(CVector p); // 0x760130 the cull-zone attribute bits at p
-extern char g_d13785;       // 0xd13785
-struct CCamCull_760 {
-    CVector* GetPosition(); // 0x517570
-};
-extern CCamCull_760 gCamera_760;                    // 0xbfc448
+int Func_760130(CVector p);                         // 0x760130 the cull-zone attribute bits at p
+extern char g_d13785;                               // 0xd13785
+extern CCamera gCamera_760;                         // 0xbfc448
 float* FindPlayerCoors_760(float* out, int player); // 0x560ce0
 CPed* FindPlayerPed_760(int player);                // 0x560ee0
 // every 8 frames: camera bits (frame 2) and player bits (frame 6, bit 12 makes the player do 5)
@@ -2544,7 +2532,7 @@ void Func_7609e0() {
     float tmp[3];
     switch (gFrameCounter_75c & 7) {
         case 2:
-            *(int*)&gCullBitsB_760 = Func_760130(*gCamera_760.GetPosition());
+            *(int*)&gCullBitsB_760 = Func_760130(*gCamera_760.Func_517570());
             break;
         case 6:
             *(int*)&gCullBitsA_760 = Func_760130(*(CVector*)FindPlayerCoors_760(tmp, -1));

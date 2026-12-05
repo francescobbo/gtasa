@@ -22,6 +22,8 @@
 #include "RwGlobals.h"
 #include "RwCamera.h"
 #include "StaticObjects.h"
+#include "FxManager.h"
+#include "ModelInfo.h"
 
 // Unit 0x7296c0-0x734240 (split from platform/unit_70a21d.cpp; start: low objmap boundary, after the water code):
 // script effects, clouds, coronas, number plates; likely several objects.
@@ -816,13 +818,6 @@ void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, 
     gNumTempVerts += 4;
 }
 
-struct CBirdMatrix_72a : CMatrix {
-    CBirdMatrix_72a() {
-        m_attached = 0;
-        m_ownsAttached = 0;
-    }
-    ~CBirdMatrix_72a(); // 0x5b1130
-};
 extern float gBirdWingY_94bf50[8];                                                                  // 0x94bf50
 extern float gBirdU_94bf30[8];                                                                      // 0x94bf30
 extern float gBirdV_94bf10[8];                                                                      // 0x94bf10
@@ -846,7 +841,7 @@ void RenderBirds() {
         unsigned char* col = (unsigned char*)b + 0x39;
         if (!b->active)
             continue;
-        CBirdMatrix_72a m;
+        CCamMatrix m;
         m.SetTranslate(b->pos.x, b->pos.y, b->pos.z);
         unsigned period = (*(unsigned int*)&b->wingPeriod);
         float size = b->size;
@@ -1775,10 +1770,6 @@ void RenderLowFog() {
     FogBallsStep_72eda0();
 }
 
-struct CFx_72e6 {
-    int Func_4a4ff0(); // 0x4a4ff0 (fx quality: 0 low, 1 medium)
-};
-extern CFx_72e6 gFx;                                    // 0xb125e0
 extern float gCloudAmount_94c000;                       // 0x94c000
 extern float gCloudWindScale_94c004;                    // 0x94c004
 extern float gCloudHeightFade_ccdf90;                   // 0xccdf90
@@ -1800,7 +1791,7 @@ void RenderVolumetricClouds() {
         return;
     if (FindPlayerPed(-1)[0x2f])
         return;
-    int q = gFx.Func_4a4ff0();
+    int q = gFx.GetFxQuality();
     gCloudAmount_94c000 = 1.0f;
     if (q == 1)
         gCloudAmount_94c000 = 0.66f;
@@ -2043,9 +2034,6 @@ struct CCorona_731 {
 };
 typedef char CCorona_731_size_check[sizeof(CCorona_731) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
 extern int gNumCoronas; // 0xccdfd0
-struct CSimpleTransform_730 {
-    void UpdateMatrix(void* m); // 0x5600f0
-};
 CVector* MulMatVec_730(CVector* out, void* m, CVector* v); // 0x5b3320
 extern CCorona_731 gCoronas_ccdfd8[64];                    // 0xccdfd8
 extern CPlaceable gCamera_731;                             // 0xbfc448
@@ -2104,7 +2092,7 @@ void RenderCoronas() {
         else {
             if (!*(void**)(e + 0x14)) {
                 ((CEntity*)e)->AllocateMatrix();
-                ((CSimpleTransform_730*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+                ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
             }
             pos = *MulMatVec_730(&pos, *(void**)(e + 0x14), &c->pos);
         }
@@ -2336,7 +2324,7 @@ void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned 
     if (((char*)e)) {
         if ((*(void**)&e->m_matrix) == 0) {
             ((CEntity*)((char*)e))->AllocateMatrix();
-            ((CSimpleTransform_730*)(((char*)e) + 4))->UpdateMatrix((*(void**)&e->m_matrix));
+            ((CSimpleTransform*)(((char*)e) + 4))->UpdateMatrix((CMatrix*)(*(void**)&e->m_matrix));
         }
         at = MulMatVec_730(&tmp, (*(void**)&e->m_matrix), pos);
     }
@@ -2505,10 +2493,7 @@ struct CLightFx_731 {
     void* coronaTex; // +0x30
     void* shadowTex; // +0x34
 };
-struct CModelInfo2d_731 {
-    CLightFx_731* Get2dEffect(int i); // 0x4cec80
-};
-extern CModelInfo2d_731* gModelInfos[];     // 0xb12818
+extern CModelInfo* gModelInfos[];           // 0xb12818
 extern unsigned short gLightKeys_94cbf4[8]; // 0x94cbf4
 extern float gSunGlare;                     // 0xd0d030
 extern float g_d0d058;                      // 0xd0d058
@@ -2554,7 +2539,7 @@ void RenderCoronaReflections() {
         if (((char*)e)) {
             if (!(*(void**)&e->m_matrix)) {
                 ((CEntity*)((char*)e))->AllocateMatrix();
-                ((CSimpleTransform_730*)(((char*)e) + 4))->UpdateMatrix((*(void**)&e->m_matrix));
+                ((CSimpleTransform*)(((char*)e) + 4))->UpdateMatrix((CMatrix*)(*(void**)&e->m_matrix));
             }
             CVector tmp;
             pos = *MulMatVec_730(&tmp, (*(void**)&e->m_matrix), &c->pos);
@@ -2754,9 +2739,9 @@ void CEntity::Func_731390() {
         return;
     if (et == 2 && (((CPhysical*)this)->m_physicalFlags & 0x20000000))
         return;
-    CModelInfo2d_731* mi = gModelInfos[this->m_modelIndex];
+    CModelInfo* mi = gModelInfos[this->m_modelIndex];
     for (int u = 0; u < ((unsigned char*)mi)[0xd]; u++) {
-        CLightFx_731* fx = mi->Get2dEffect(u);
+        CLightFx_731* fx = (CLightFx_731*)mi->Get2dEffect(u);
         float intensity = 1.0f;
         unsigned key = (unsigned short)(gLightKeys_94cbf4[u & 7] ^ (*(unsigned short*)&this->m_randomSeed));
         CVector pos;

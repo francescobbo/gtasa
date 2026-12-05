@@ -18,13 +18,13 @@
 #include "BaseModelInfo.h"
 #include "tasks/TaskPlaceholders.h"
 #include "LineUp.h"
+#include "VehicleAnimGroup.h"
+#include "DriveTarget.h"
+#include <new>
 void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0 first anim association with the flags
 void* NextAssocWithFlag(void* assoc, int flags);  // 0x4e0a00 next one
 extern float g_8a2478;                            // 0x8a2478
 unsigned GetPedTypeBit(int pedType);              // 0x6251d0
-struct CPedIntelligence_677 {
-    bool Func_61dfb0(CPed* p); // 0x61dfb0
-};
 extern float g_8a24d4;                                            // 0x8a24d4
 struct CTaskCarDriveCtor_676 {                                    // CTaskComplexCarDrive / ...Wander ctors (0x24)
     CTask* Construct_660310(CVehicle* v, int style, float speed); // 0x660310 CTaskComplexCarDriveWander
@@ -71,16 +71,11 @@ void* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(void* p0) {
     return CreateSubTask_674(this, 0x387);
 }
 
-// placeholder: the first argument's class (a ped; only its Call() is used here)
-class CNextBulkCall_5fb9a0 {
-public:
-    bool Call(); // 0x5fb9a0
-};
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub); // 0x675960
 extern float g_8add80;                                                          // 0x8add80
 // 0x674b00
 void* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(void* p0) {
-    if (((CNextBulkCall_5fb9a0*)p0)->Call() && field_18 != 0) {
+    if (((CPed*)p0)->IsPlayer() && field_18 != 0) {
         if (Func_675960((CPed*)p0, (CVehicle*)field_18, field_20, m_pSubTask)) {
             return new CTaskSimpleStandStill(-1, false, false, g_8a251c_674);
         }
@@ -128,13 +123,6 @@ int Func_674d30(CVehicle* veh, int door, bool b) {
     return 0;
 }
 
-struct CVehicleAnimGroup_6749 {
-    CVector GetEntryPoint_71e460(int index); // 0x71e460
-    int Func_71e250(int animation);          // 0x71e250 the anim's group
-    float GetAnimTime_71e3d0(int animation); // 0x71e3d0
-    char d[0x94];
-};
-extern CVehicleAnimGroup_6749 gVehicleAnimGroups[];         // 0xcb9468 (index: handling +0xde)
 bool PedsInSameGroup_6749(void* a, void* b);                // 0x613ac0
 bool TestLineSphere(const float* line, const char* sphere); // 0x415ae0
 
@@ -747,7 +735,7 @@ CVector CLineUp_6749::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
         index = 0;
     unsigned char g = *(unsigned char*)((*(char**)&veh->m_pHandlingData) + 0xde);
     CVector e;
-    if (assoc && (*(short*)(assoc + 0x2c) == 0x185 || *(short*)(assoc + 0x2c) == 0x186) && ((*(unsigned*)(gVehicleAnimGroups[g].d + 8) >> 5) & 1)) {
+    if (assoc && (*(short*)(assoc + 0x2c) == 0x185 || *(short*)(assoc + 0x2c) == 0x186) && ((gVehicleAnimGroups[g].flags >> 5) & 1)) {
         CVector a = gVehicleAnimGroups[g].GetEntryPoint_71e460(index);
         float k = 1.0f - *(float*)(assoc + 0x18);
         CVector b = gVehicleAnimGroups[0].GetEntryPoint_71e460(index); // sic: group 0
@@ -1049,7 +1037,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
         return false;
     CPed* drv = veh->m_driver;
     if (drv) {
-        if (drv->m_createdBy == 2 || drv->IsPlayer() || ((CPedIntelligence_677*)ped->m_intelligence)->Func_61dfb0(veh->m_driver) || PedsInSameGroup(ped, veh->m_driver))
+        if (drv->m_createdBy == 2 || drv->IsPlayer() || ((CPedIntelligence*)ped->m_intelligence)->Func_61dfb0(veh->m_driver) || PedsInSameGroup(ped, veh->m_driver))
             return false;
     }
     CPedGroup* g = FindPedGroupOf(ped);
@@ -1269,7 +1257,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
                 blend = a <= r ? 0.0f : 1.0f - r / a;
         } else if (id == 0x185 || id == 0x186) {
             progress = 1.0f;
-            blend = (*(unsigned*)(gVehicleAnimGroups[g].d + 8) >> 5) & 1 ? 1.0f : 0.0f;
+            blend = (gVehicleAnimGroups[g].flags >> 5) & 1 ? 1.0f : 0.0f;
         }
     }
 
@@ -1566,10 +1554,6 @@ void CBulkView_6749a5::Func_674cf0(unsigned int param_2, unsigned int param_3, u
     return;
 }
 
-class CTypedBulkCall_673110 {
-public:
-    void Call(); // 0x673110
-};
 void TypedBulkCall_639c10(int); // 0x639c10
 
 // Field offsets follow the original object layout.
@@ -1581,7 +1565,7 @@ public:
 // 0x674c60
 unsigned int CTypedBulkView_6749a5::Func_674c60(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_673110*)((unsigned int*)param_1))->Call();
+    ((CTaskSimpleCreateCarAndGetIn*)param_1)->CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_639c10((int)(param_1));
     }

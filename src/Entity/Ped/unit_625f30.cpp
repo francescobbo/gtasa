@@ -1,6 +1,7 @@
 // Unit 0x625f30–0x627771: reconstructed game code.
 #include <stddef.h> // intptr_t
 #include "PlayerPed.h"
+#include "Wanted.h"
 
 extern float gNextDraft_8a2478;                // 0x8a2478
 unsigned int* NextBulkCall_4e07c0(void*, int); // 0x4e07c0
@@ -39,15 +40,6 @@ void CPlayerPed::Func_6261d0() {
     return;
 }
 
-class CLayoutBulkCall_57b580 {
-public:
-    void Call(int); // 0x57b580
-};
-class CLayoutBulkCall_57b690 {
-public:
-    void Call(int); // 0x57b690
-};
-
 // Field offsets follow the original object layout.
 class CLayoutBulkView_625f30 {
 public:
@@ -61,10 +53,10 @@ public:
 void CPed::SetWantedLevel(int param_2) {
     int param_1 = (intptr_t)this;
     if ((*(unsigned int**)&this->m_playerData) != (unsigned int*)0x0) {
-        ((CLayoutBulkCall_57b580*)((unsigned int*)*(*(unsigned int**)&this->m_playerData)))->Call((int)(param_2));
+        ((CWanted*)((unsigned int*)*(*(unsigned int**)&this->m_playerData)))->Func_57b580((int)(param_2));
         return;
     }
-    ((CLayoutBulkCall_57b580*)((unsigned int*)0x0))->Call((int)(param_2));
+    ((CWanted*)((unsigned int*)0x0))->Func_57b580((int)(param_2));
     return;
 }
 
@@ -72,10 +64,10 @@ void CPed::SetWantedLevel(int param_2) {
 void CLayoutBulkView_625f30::Func_626b60(int param_2) {
     int param_1 = (intptr_t)this;
     if (this->field_480 != (unsigned int*)0x0) {
-        ((CLayoutBulkCall_57b690*)((void*)*this->field_480))->Call((int)(param_2));
+        ((CWanted*)((void*)*this->field_480))->Func_57b690((int)(param_2));
         return;
     }
-    ((CLayoutBulkCall_57b690*)((void*)0x0))->Call((int)(param_2));
+    ((CWanted*)((void*)0x0))->Func_57b690((int)(param_2));
     return;
 }
 
@@ -132,10 +124,6 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     return;
 }
 
-class CCastBulkCall_602970 {
-public:
-    unsigned char Call(); // 0x602970
-};
 extern double gCastDraft_8a1dd0;              // 0x8a1dd0
 extern double gCastDraft_8a1fc0;              // 0x8a1fc0
 extern float gCastDraft_8a23c4;               // 0x8a23c4
@@ -154,7 +142,7 @@ float CPed::GetCrosshairScale() {
     float local_8;
 
     iVar1 = *(int*)((intptr_t)param_1 + *(char*)((intptr_t)param_1 + 0x718) * 0x1c + 0x5a0);
-    bVar3 = ((CCastBulkCall_602970*)(param_1))->Call();
+    bVar3 = ((CPed*)(param_1))->GetCurrentWeaponSkill();
     piVar4 = reinterpret_cast<int*>(CastBulkCall_7771e0((int)(iVar1), (char)(bVar3)));
     local_8 = (float)gCastDraft_8a1dd0 / (float)piVar4[0xe];
     if (*piVar4 != 0) {

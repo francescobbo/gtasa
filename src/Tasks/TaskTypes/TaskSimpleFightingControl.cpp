@@ -13,9 +13,6 @@ extern unsigned gTimeMs;                  // 0xc0fd74
 extern int gMeleeCombos_ca4908[13][0x22]; // 0xca4908 (unit_5d7270.cpp)
 unsigned Func_41cbe0();                   // 0x41cbe0 the time step in ms
 int RandomRange(int lo, int hi);          // 0x407320
-struct CPedBulkView_604fc0 {
-    void Func_604fc0(); // 0x604fc0
-};
 
 // 0x63d6f0
 CTaskSimpleFightingControl::CTaskSimpleFightingControl(CReferenced* target, float a, float b) {
@@ -108,7 +105,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
     float skill = (float)(unsigned char)ped->field_719;
     if (ped->m_createdBy != 2 && ped->m_pedType != 6 && (unsigned char)ped->field_719 == 0x28)
         skill = (float)*(unsigned short*)(ped->m_pedStats + 0x30);
-    ((CPedBulkView_604fc0*)ped)->Func_604fc0();
+    ped->Func_604fc0();
     CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
     if (!tm->GetTaskSecondary(0)) {
         tm->SetTaskSecondary(new CTaskSimpleFight(field_c, 0, 60000), 0);

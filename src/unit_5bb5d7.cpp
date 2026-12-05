@@ -476,12 +476,9 @@ int Func_5bc8b0(CClothes* p0, int a1) {
     return RwImageDestroy(r0);
 }
 
-int GetClothesTxdSlot(int i);                    // 0x765d00
-unsigned AppendKey(unsigned key, const char* s); // 0x54d0d0 key of name + s
-struct CDirectory_5bc {
-    bool FindItem(unsigned key, int* offset, int* size); // 0x541de0
-};
-extern CDirectory_5bc gPlayerImgDir;                                // 0xc4ed14
+int GetClothesTxdSlot(int i);                                       // 0x765d00
+unsigned AppendKey(unsigned key, const char* s);                    // 0x54d0d0 key of name + s
+extern CDirectory gPlayerImgDir;                                    // 0xc4ed14
 void RequestFile(int id, int offset, int size, int img, int flags); // 0x40a520
 extern int gPlayerImg;                                              // 0xc49938
 extern int gNextClothesTxd_c4ed24;                                  // 0xc4ed24 (cycles 0-3)
@@ -492,7 +489,7 @@ void Func_5bc920(int id, unsigned key) {
     int first = id;
     gModelInfos[first]->m_nFlags |= 0x200;
     int offset;
-    gPlayerImgDir.FindItem(AppendKey(key, ".DFF"), &offset, &id);
+    gPlayerImgDir.FindItem_541de0(AppendKey(key, ".DFF"), &offset, &id);
     RequestFile(first, offset, id, gPlayerImg, 0x12);
 }
 
@@ -506,7 +503,7 @@ int Func_5bc980(unsigned key) {
     if (++gNextClothesTxd_c4ed24 > 3)
         gNextClothesTxd_c4ed24 = 0;
     int offset, size;
-    gPlayerImgDir.FindItem(AppendKey(key, ".TXD"), &offset, &size);
+    gPlayerImgDir.FindItem_541de0(AppendKey(key, ".TXD"), &offset, &size);
     RequestFile(slot + 20000, offset, size, gPlayerImg, 0x12);
     return slot;
 }
@@ -864,13 +861,13 @@ void Func_5be000(void** out, unsigned* keys, float wNormal, float wFat, float wM
         }
         gModelInfosPtr_5be[id]->m_nFlags |= 0x200;
         int offset, size;
-        gPlayerImgDir.FindItem(AppendKey(keys[i], ".DFF"), &offset, &size);
+        gPlayerImgDir.FindItem_541de0(AppendKey(keys[i], ".DFF"), &offset, &size);
         RequestFile(id, offset, size, gPlayerImg, 0x12);
         LoadAllRequestedModels_5be(true);
         if (id + 1 - 0x180 < 10 && keys[i + 1]) {
             gModelInfosPtr_5be[id + 1]->m_nFlags |= 0x200;
             int offset2, size2;
-            gPlayerImgDir.FindItem(AppendKey(keys[i + 1], ".DFF"), &offset2, &size2);
+            gPlayerImgDir.FindItem_541de0(AppendKey(keys[i + 1], ".DFF"), &offset2, &size2);
             RequestFile(id + 1, offset2, size2, gPlayerImg, 0x12);
             LoadRequestedModels();
         }
@@ -1512,8 +1509,8 @@ void Func_5bf5e0(int* param_1, int param_2) {
 // 0x5bf730
 void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothes* old, int a4) {
     CClothes local;
-    ((CDirectory*)&gPlayerImgDir)->Init(0x226, gPlayerImgEntries_c4a820);
-    ((CDirectory*)&gPlayerImgDir)->ReadDirFile("MODELS\\PLAYER.IMG");
+    gPlayerImgDir.Init(0x226, gPlayerImgEntries_c4a820);
+    gPlayerImgDir.ReadDirFile("MODELS\\PLAYER.IMG");
     for (int s = 0; s < 5; s++)
         if (!desc->field_0[s])
             ((CClothes*)desc)->Func_5bb660(gDefaultClothes_943634[s], s);
