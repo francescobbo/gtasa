@@ -37,6 +37,13 @@ Rules:
   one-owner      a function address (`// 0x...` on a declaration in a class body) is declared in one class
                  only. Every further class that declares it is a per-unit copy of the owner, or a derived
                  class that redeclares what it inherits. Counted: the declarations beyond the first.
+  one-function-name  a function has one name in the whole tree: every declaration with an address comment
+                 (`Ret Name(args); // 0x...`) uses the name of the definition (the function under the
+                 `// 0x...` annotation line; `target:` names count; not written yet: the name in a header,
+                 else the most used one). `BulkCall_560f00` for `FindPlayerWanted` is an alias, and its
+                 guessed prototype hides the real one. Compared: the unqualified name (the class is
+                 one-owner's job); operators and compiler-generated functions are skipped.
+                 Counted: the declarations with another name. Fix: tools/dealias.py, tools/unifydecl.py.
 
 A rule without a fix is a ratchet: tools/lint-baseline.txt holds the accepted count per rule, the lint fails
 when a count goes up, and `--update-baseline` lowers it after a cleanup. The violations of a rule are listed
@@ -350,6 +357,85 @@ def check_one_owner(files):
 
 
 # per file: name -> (check(path, lines), fix or None); whole tree: name -> check(files)
+# ---------------------------------------------------------------- rule: one-function-name (whole tree)
+
+FN_ANNOT = re.compile(r"^// 0x([0-9a-f]+)(?: target: (\S+))?\s*$")
+FN_DECL = re.compile(r"^(?P<code>[^/]*\([^/]*[;}])\s*//\s*0x(?P<addr>[0-9a-f]{6})\b")
+FN_NOT_A_NAME = {"return", "if", "else", "while", "for", "switch", "delete", "new", "case", "goto", "throw", "sizeof",
+                 "void", "int", "char", "short", "long", "float", "double", "bool", "unsigned", "signed", "extern"}
+
+
+def _fn_name(code, header):
+    """The function name a declaration/definition line gives (unqualified), or None if the line is not one."""
+    code = re.sub(r"__declspec\(\w+\)|\b(?:__cdecl|__stdcall|__fastcall|__thiscall)\b", " ", code)
+    head = code.split("(")[0]
+    if "=" in head or "operator" in code or "(*" in code.replace(" ", "") or head.lstrip().startswith(("#", "typedef")):
+        return None
+    toks = head.replace("*", " ").replace("&", " ").split()
+    if not toks or toks[0] in ("return", "delete", "throw", "goto", "case", "else", "new"):
+        return None
+    name = toks[-1].split("::")[-1]
+    if not re.match(r"~?[A-Za-z_]\w*$", name) or name in FN_NOT_A_NAME:
+        return None
+    if len(toks) == 1 and not (header or name.startswith("~") or "::" in toks[0]):
+        return None  # `Foo(x); // 0x...` in a .cpp is a call, not a constructor declaration
+    return name
+
+
+def _fn_target_name(t):
+    m = re.match(r"\?\?([01])(\w+?)@@", t)
+    if m:
+        return ("~" if m.group(1) == "1" else "") + m.group(2)
+    m = re.match(r"\?([A-Za-z_]\w*?)@", t)
+    return m.group(1) if m else None  # other ?? forms (operators, ??_G, templates): not compared
+
+
+def check_one_function_name(files):
+    """-> [(file, line, message)]: declarations that give a function another name than its definition has (the
+    definition is the annotated `// 0x...` one; no definition yet: the name in a header, else the most used)."""
+    defs, decls = {}, {}
+    for f in files:
+        lines = open(os.path.join(ROOT, f), errors="replace").read().split("\n")
+        header = f.startswith("include/")
+        for i, l in enumerate(lines):
+            m = FN_ANNOT.match(l)
+            if m:
+                addr = m.group(1).lstrip("0")
+                nxt = next((x for x in lines[i + 1:i + 4] if x.strip()), "")
+                name = None
+                if "(" in nxt and not nxt.lstrip().startswith("//"):
+                    name = _fn_name(nxt, True)
+                    if name is None and "operator" in nxt:
+                        name = "<operator>"
+                elif m.group(2):
+                    name = _fn_target_name(m.group(2)) or "<special>"
+                if name:
+                    defs.setdefault(addr, (name, f, i + 1))
+                continue
+            m = FN_DECL.match(l)
+            if m:
+                name = _fn_name(m.group("code"), header)
+                if name:
+                    decls.setdefault(m.group("addr").lstrip("0"), []).append((name, f, i + 1))
+    out = []
+    for addr, ds in decls.items():
+        if addr in defs:
+            owner, where = defs[addr][0], "%s:%d" % defs[addr][1:]
+            if owner.startswith("<"):
+                continue
+        else:
+            names = [n for n, _, _ in ds]
+            if len(set(names)) < 2:
+                continue
+            owner = min(set(names), key=lambda n: (not any(f.startswith("include/") for n2, f, _ in ds if n2 == n),
+                                                   -names.count(n), n))
+            where = "not written yet"
+        for n, f, ln in ds:
+            if n != owner:
+                out.append((f, ln, "0x%s is declared `%s`, its name is `%s` (%s)" % (addr, n, owner, where)))
+    return sorted(out)
+
+
 RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-cunk": (check_no_cunk, None),
          "virtual-is-rtti": (check_virtual_is_rtti, None),
@@ -357,7 +443,8 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-address-class-names": (check_no_address_class_names, None),
          "class-in-header": (check_class_in_header, None),
          "no-global-view": (check_no_global_view, None)}
-TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_type}
+TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_type,
+              "one-function-name": check_one_function_name}
 BASELINE = os.path.join(HERE, "lint-baseline.txt")
 
 
