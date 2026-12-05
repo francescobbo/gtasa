@@ -35,7 +35,7 @@
 #include "StaticObjects.h"
 #include "CarGenerator.h"
 #include "TrainNode.h"
-#include "IdNameList_6f3.h"
+#include "SpecialPlateHandler.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"
 #include "Zone.h"
@@ -53,7 +53,7 @@
 float CCarGenerator::Func_6f3e60() { return field_a * 0.02454369328916073; }
 
 // 0x6f3ec0
-float CTrainNode::GetZ() { return field_4 * 0.125; }
+float CTrainNode::Func_6f3ec0() { return z * 0.125; }
 
 // 0x6f3ee0
 float CCarGenerator::Func_6f3ee0() { return field_6 * 0.125; }
@@ -62,7 +62,7 @@ float CCarGenerator::Func_6f3ee0() { return field_6 * 0.125; }
 float CCarGenerator::Func_6f3f00() { return field_8 * 0.125; }
 
 // 0x6f3f20
-void CTrainNode::SetZ(float a0) { field_4 = (int)(a0 * 8.0); }
+void CTrainNode::Func_6f3f20(float a0) { z = (int)(a0 * 8.0); }
 
 // 0x6f3f40
 void CCarGenerator::Func_6f3f40(float a0) { field_6 = (int)(a0 * 8.0); }
@@ -75,25 +75,25 @@ void CCarGenerator::Func_6f3e80(float a0) { field_a = (unsigned char)(int)(a0 * 
 
 // the name stored for `id` copied to `out` ("" if none); its index or -1
 // 0x6f3fa0
-int CIdNameList_6f3::Find(int id, char* out) {
+int CSpecialPlateHandler::Find(int id, char* out) {
     out[0] = 0;
-    if (count == 0)
+    if (m_nCount == 0)
         return -1;
     for (int i = 0; i < 15; i++)
-        if (entries[i].id == id) {
-            strcpy(out, entries[i].name);
+        if (m_plateTextEntries[i].m_nCarGenId == id) {
+            strcpy(out, m_plateTextEntries[i].m_szPlateText);
             return i;
         }
     return -1;
 }
 
 // 0x6f4000
-void CIdNameList_6f3::Add(int id, const char* name) {
-    if (count == 15)
+void CSpecialPlateHandler::Add(int id, const char* name) {
+    if (m_nCount == 15)
         return;
-    entries[count].id = id;
-    strcpy(entries[count].name, name);
-    count++;
+    m_plateTextEntries[m_nCount].m_nCarGenId = id;
+    strcpy(m_plateTextEntries[m_nCount].m_szPlateText, name);
+    m_nCount++;
 }
 
 // 0x6f40a0
@@ -214,10 +214,10 @@ void Func_6f45e0() {
     gNumCarGenerators = 0;
     g_ca8971_6f4 = 0;
     gGeneratorsForced = 0;
-    gRecs_ca8978.count = 0; // 0xca8a68
+    gSpecialPlateHandler.m_nCount = 0;
     for (int i = 0; i < 15; i++) {
-        gRecs_ca8978.entries[i].id = -1;
-        gRecs_ca8978.entries[i].name[0] = 0;
+        gSpecialPlateHandler.m_plateTextEntries[i].m_nCarGenId = -1;
+        gSpecialPlateHandler.m_plateTextEntries[i].m_szPlateText[0] = 0;
     }
     for (int i = 0; i < 500; i++)
         gCarGenerators[i].field_1d = 0; // 0xca8a70 + 0x1d = 0xca8a8d
@@ -372,7 +372,7 @@ void CCarGenerator::Func_6f4810() {
             return;
         z = *(float*)(cp + 8);
         char name[12];
-        gRecs_ca8978.Find(this - gCarGenerators, name);
+        gSpecialPlateHandler.Find(this - gCarGenerators, name);
         if (name[0] && ((CVehicleModelInfo*)gModelInfos[mi])->m_pPlateMaterial)
             ((CVehicleModelInfo*)gModelInfos[mi])->SetCustomCarPlateText(name);
         char* mem;
@@ -1037,27 +1037,14 @@ float g_cac930 = g_94a7b8 * 10.0; // 0xcac930
 CMatrix g_cac944; // 0xcac944
 
 // 0x6f4040
-void CIdNameList_6f3::Func_6f4040(int param_2) {
-    int param_1 = (int)this;
-    int iVar1;
-    int iVar2;
-    unsigned int* puVar3;
-
-    if ((-1 < param_2) && (this->count != 0)) {
-        puVar3 = (unsigned int*)(param_2 * 0x10 + param_1);
-        *puVar3 = 0xffffffff;
-        *(unsigned char*)(puVar3 + 1) = 0;
-        iVar2 = this->count;
-        if (param_2 < iVar2 + -1) {
-            iVar1 = param_1 + -0x10 + iVar2 * 0x10;
-            *puVar3 = *(unsigned int*)(param_1 + -0x10 + iVar2 * 0x10);
-            puVar3[1] = *(unsigned int*)(iVar1 + 4);
-            puVar3[2] = *(unsigned int*)(iVar1 + 8);
-            puVar3[3] = *(unsigned int*)(iVar1 + 0xc);
-        }
-        this->count = this->count + -1;
+void CSpecialPlateHandler::Remove(int index) {
+    if (index >= 0 && m_nCount != 0) {
+        m_plateTextEntries[index].m_nCarGenId = -1;
+        m_plateTextEntries[index].m_szPlateText[0] = 0;
+        if (index < m_nCount + -1)
+            m_plateTextEntries[index] = m_plateTextEntries[m_nCount - 1];
+        m_nCount = m_nCount + -1;
     }
-    return;
 }
 
 // 0x6f53f0

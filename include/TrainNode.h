@@ -1,12 +1,27 @@
 #pragma once
-// CTrainNode: the 10-byte train track node; copies of the 0x70556b accessors live at 0x6f3ec0 / 0x6f3f20
-// (src/unit_6f3e47.cpp). NOTE: rewritten by the agent of include/TrainNode_705.h (w4_00), who overwrote this
-// name by mistake; the owner of unit_6f3e47.cpp should check it. The class of the units 0x70556b / 0x41b0e0 is CTrainNode_705.
+// A train track node (10 bytes): position * 8 (shorts), distance along the track * 3 (+6), lighting and its flag.
+// Layout from the accessors at 0x705580.. and the track code of src/Entity/Vehicle/Train.cpp (10-byte records indexed by
+// 5 shorts). The name is gta-reversed's (CTrainNode, the same accessors by behaviour). This was two headers and two
+// names (CTrainNode here, CTrainNode_705 in TrainNode_705.h): one class.
 struct CTrainNode {
-    float GetZ();       // 0x6f3ec0
-    void SetZ(float v); // 0x6f3f20
-    short field_0;      // +0x0
-    short field_2;      // +0x2
-    short field_4;      // +0x4
-    unsigned short field_6; // +0x6
+    unsigned char Func_706260();        // 0x706260 lighting below the node (cached)
+    void SetX(float v);                 // 0x705580
+    void SetY(float v);                 // 0x7055a0
+    void SetZ(float v);                 // 0x7055c0
+    float GetX();                       // 0x7055e0
+    float GetY();                       // 0x705600
+    float GetZ();                       // 0x705620
+    void Func_705640(float* out);       // 0x705640 the position (x, y, z) / 8
+    void SetDistanceFromStart(float v); // 0x705680
+    float GetDistanceFromStart();       // 0x7056c0
+    float Func_41c710();                // 0x41c710 a second out-of-line copy of GetX (unit_41b0e0)
+    float Func_41c730();                // 0x41c730 a second out-of-line copy of GetY (unit_41b0e0)
+    float Func_6f3ec0();                // 0x6f3ec0 a third out-of-line copy of GetZ (unit_6f3e47)
+    void Func_6f3f20(float v);          // 0x6f3f20 a second out-of-line copy of SetZ (unit_6f3e47)
+    short x, y, z;                      // +0x0 * 8
+    unsigned short dist;                // +0x6 * 3
+    unsigned char light;                // +0x8
+    char flags;                         // +0x9
 };
+typedef char CTrainNode_size_check[sizeof(CTrainNode) == 10 || sizeof(void*) != 4 ? 1 : -1];
+extern CTrainNode* gTrackNodes_cb91d8[4]; // 0xcb91d8

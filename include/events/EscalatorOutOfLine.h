@@ -5,4 +5,5 @@ extern char gDraftVtable_8b7a0c[]; // 0x8b7a0c
 class CEscalatorOutOfLine {
 public:
     CEscalatorOutOfLine* Func_61ba80(); // 0x61ba80 the CEvent ctor, then the CEventEscalator vtable store
+    void Func_61bac0();                 // 0x61bac0 the CEventEscalator dtor: a jump to the CEvent dtor (0x4b3770)
 };

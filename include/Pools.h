@@ -12,11 +12,7 @@
 // has that size (0x7c4 ped, 0xa18 vehicle, 0x19c object). The pool has no vtable; its handle functions
 // (GetAtRef/GetRef) are in Pool.h.
 
-// A vehicle pool slot: 0xa18 bytes (the pool's stride at 0x4049b0, 0x71cf20, ...); no vehicle class
-// of that size is declared (CVehicle is 0x5a0).
-struct CVehiclePoolSlot : CVehicle {
-    char slotEnd[0xa18 - 0x5a0];
-};
+#include "VehiclePoolSlot.h" // CVehiclePoolSlot: the vehicle pool's 0xa18-byte slot
 
 #ifdef GetObject
 #undef GetObject // the Win32 macro (GetObjectA); the name is gta-reversed's

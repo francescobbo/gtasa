@@ -7,6 +7,8 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
+#include "PlayerPed.h"
+#include "PlayerInfo.h"
 #include "InterestingEvents.h"
 #include "Weapon.h"
 #include "Timer.h"
@@ -14,7 +16,6 @@
 extern float g_8a2478;                                             // 0x8a2478
 extern float g_8a3ed4;                                             // 0x8a3ed4
 bool __fastcall IsPlayer(void* self, int /* unused edx */);     // 0x5fb9a0 (thiscall, placeholder signature)
-char* __fastcall Func_626c50(void* self, int /* unused edx */);    // 0x626c50 (thiscall, placeholder signature)
 void AssocDeleteCB(CAnimBlendAssociation*, void*);                                // 0x4db9e0, an empty function used as a callback
 
 // Drafts for the Melee/Armed KillPedOnFoot virtuals (Ghidra-based, not matched yet).
@@ -231,7 +232,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(void* a, int b, void* c) {
         *(unsigned*)(veh + 0x34) |= 8;
     }
     if (IsPlayer(a, 0)) {                     // placeholder signature (thiscall)
-        *(char*)(Func_626c50(a, 0) + 0x153) = 1; // placeholder signature (thiscall)
+        ((CPlayerPed*)a)->Func_626c50()->m_bCanDoDriveBy = 1;
     }
     char* sub = (*(char**)&this->field_2c);
     if (sub != 0) {

@@ -22,7 +22,7 @@
 #include "RwGlobals.h"
 #include "RwCamera.h"
 #include "StaticObjects.h"
-#include "Pool_763530.h"
+#include "MemoryHeap.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "Vector2D.h"
@@ -787,11 +787,11 @@ extern float g_94db70;            // 0x94db70
 float g_d1dc7c = g_94db70 * 10.0; // 0xd1dc7c
 
 // 0x89d0e0 target: ??__EgPool_d189a8@@YAXXZ
-CPool_763530 gPool_d189a8; // 0xd189a8
+CMemoryHeap gPool_d189a8; // 0xd189a8
 // 0x89d0f0 target: ??__EgPool_d189f0@@YAXXZ
-CPool_763530 gPool_d189f0; // 0xd189f0
+CMemoryHeap gPool_d189f0; // 0xd189f0
 // 0x89d100 target: ??__EgPool_d18a38@@YAXXZ
-CPool_763530 gPool_d18a38; // 0xd18a38
+CMemoryHeap gPool_d18a38; // 0xd18a38
 // the object is not identifiable: its dtor is empty
 // 0x89d130 target: ??__EgStatic_89d130@@YAXXZ
 // 0x89e160 target: ??__FgStatic_89d130@@YAXXZ

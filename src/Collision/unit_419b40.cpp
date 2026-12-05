@@ -45,9 +45,7 @@ int RwStreamRead(void* s, void* buf, int len);                                  
 // 0x419b70
 void* ReadColPlugin(void* s, int len) {
     Func_7786f0();
-    // gColPluginBuf is a scratch buffer shared by units that use it as int, void* and palette bytes: this
-    // unit reads its chunk header as two ints, through one typed pointer
-    int* buf = (int*)gColPluginBuf;
+    int* buf = gColPluginBuf.ints;
     RwStreamRead(s, buf, len);
     CColModel* col = new CColModel;
     char* body = (char*)buf + 0x20;
@@ -57,7 +55,7 @@ void* ReadColPlugin(void* s, int len) {
         case 0x324c4f43: LoadCollisionModelVer2(body, size, col, 0); break; // "COL2"
         case 0x334c4f43: LoadCollisionModelVer3(body, size, col, 0); break; // "COL3"
         case 0x344c4f43: LoadCollisionModelVer4(body, size, col, 0); break; // "COL4"
-        default: LoadCollisionModel((const char*)gColPluginBuf, col, 0); break;
+        default: LoadCollisionModel(gColPluginBuf.bytes, col, 0); break;
     }
     col->MakeMultipleAlloc();
     ((CBaseModelInfo*)gColPluginModelInfo_419)->SetColModel(col, true);
@@ -414,8 +412,8 @@ CColPoint* CColPoint::Assign(const CColPoint* o) {
     return this;
 }
 
-// 0x41aa60 target: ?Set@CColSphere@@QAEXMABUCVector@@@Z
-void CColSphere::Set(float r, const CVector& c) {
+// 0x41aa60 target: ?Set@CSphere@@QAEXMABUCVector@@@Z
+void CSphere::Set(float r, const CVector& c) {
     m_radius = r;
     m_center = c;
 }

@@ -39,6 +39,7 @@ struct COnscreenTimer {
     void Process();                                                                    // 0x4504d0
     void AddClock(int varId, const char* gxt, bool countDown);                         // 0x4505c0
     void AddCounter(int varId, int type, const char* gxt, int counterIndex);           // 0x450610
+    void AddCounterCounter(unsigned varId, unsigned maxValue, char* gxt, unsigned short counterIndex); // 0x450670 (gta-reversed name; type 2 "value / max")
     void ClearClock(int varId);                                                        // 0x4506e0
     void ClearCounter(int varId);                                                      // 0x450700
     void SetCounterFlashWhenFirstDisplayed(int varId, char flash);                     // 0x450740

@@ -30,12 +30,6 @@ extern const CVector g_8b9c00_667;                                              
 extern const CVector g_8b9c0c_667;                                                      // 0x8b9c0c (1, 0, 0)
 extern const CVector g_8b9c18_667;                                                      // 0x8b9c18 (0, 0, 1)
 
-// shortcut: placement stand-in for the ctor of CTaskComplexEnterCar, still abstract in the task headers
-struct CEnterCarInit_667 {
-    void* Func_65da60(CVehicle* veh, bool driver, bool a, bool b, bool c); // 0x65da60 CTaskComplexEnterCar
-};
-extern char gVtbl_CTaskComplexEnterCarAsDriver_8b9acc[];    // 0x8b9acc
-extern char gVtbl_CTaskComplexEnterCarAsPassenger_8b9b00[]; // 0x8b9b00
 extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[];        // 0x8b9a2c
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
 
@@ -280,18 +274,13 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
             void* m = CTask::operator new(0x50);
             if (!m)
                 return 0;
-            ((CEnterCarInit_667*)m)->Func_65da60(veh, 0, 0, 0, 0);
-            *(void**)m = gVtbl_CTaskComplexEnterCarAsPassenger_8b9b00;
-            *(int*)((char*)m + 0x1c) = 0;
-            return (CTask*)m;
+            return ::new (m) CTaskComplexEnterCarAsPassenger(veh, 0, false);
         }
         case 0x2bd: {
             void* m = CTask::operator new(0x50);
             if (!m)
                 return 0;
-            ((CEnterCarInit_667*)m)->Func_65da60(veh, 1, 0, 0, 0);
-            *(void**)m = gVtbl_CTaskComplexEnterCarAsDriver_8b9acc;
-            return (CTask*)m;
+            return ::new (m) CTaskComplexEnterCarAsDriver(veh);
         }
         case 0x2c5: {
             SetUpCar();

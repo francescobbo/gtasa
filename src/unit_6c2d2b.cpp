@@ -11,7 +11,7 @@ void Func_611320(CPed* ped, CVector* target, CVector* out);                     
 
 // the entity's position plus the offset, moved clear of the entities near the ped
 // 0x6c2d40
-void CEntitySeekPosCalculatorXYOffset_68a::Compute(CPed* ped, CEntity* e, CVector* out) {
+void CEntitySeekPosCalculatorXYOffset::Compute(CPed* ped, CEntity* e, CVector* out) {
     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     CVector t;
     t.x = p->x + offset.x;

@@ -1,11 +1,11 @@
 # accepted violation count per rule (tools/lint.py --update-baseline); it may only go down
 includes-top 2
 no-cunk 0
-virtual-is-rtti 2
+virtual-is-rtti 0
 no-ctor-names 2
-no-address-class-names 78
-class-in-header 72
-no-global-view 36
-one-owner 28
-one-global-type 32
-one-function-name 1298
+no-address-class-names 16
+class-in-header 18
+no-global-view 0
+one-owner 3
+one-global-type 8
+one-function-name 1284

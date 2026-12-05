@@ -7,7 +7,7 @@ void* operator_new_8535ae(unsigned size); // 0x8535ae
 // cd image directory: entries (0x20: offset +0, size +4 (u16), name +8)
 class CDirectory {
 public:
-    static void* operator new(size_t size) { return operator_new_8535ae((unsigned)size); } // 0x8535ae (the 0x10-byte object of 0x765bc0, was CArray32's)
+    static void* operator new(size_t size) { return operator_new_8535ae((unsigned)size); } // (the 0x10-byte object of 0x765bc0, was CArray32's; calls the allocator operator_new_8535ae above)
     bool FindItem_541de0(unsigned key, int* offset, int* size);        // 0x541de0 by name key (the other one takes the name)
     void Add(const class CDirEntry* e);                                // 0x541c30 (from unit_5cddb0.cpp)
     char* Find(const char* name);                                   // 0x541d60

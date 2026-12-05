@@ -10,6 +10,7 @@ struct CVector;
 class CPlayerInfo {
 public:
     CVector* GetPos(CVector* out);           // 0x560c80  (from unit_443e60.cpp)
+    void Func_560c30(unsigned int* out);     // 0x560c30 out = the +0x44 vector of the player's vehicle (ped driving) or of the ped (no caller; m_ped is read at +0)
     void Func_561280();                      // 0x561280  (from unit_443e60.cpp)
     void Func_5612d0();                      // 0x5612d0  (from unit_443e60.cpp)
     void Func_561580(char* v);               // 0x561580  (from unit_44a000.cpp)
@@ -46,7 +47,9 @@ public:
     int field_bc; // +0xbc saved (0x5edf70)
     int field_c0; // +0xc0 saved (0x5edf70)
     int field_c4; // +0xc4 saved (0x5edf70)
-    char pad_c8[0xd8 - 0xc8];
+    char pad_c8[0xd0 - 0xc8];
+    unsigned m_nVehicleTimeCounter; // +0xd0 gta-reversed (CAutomobile stores the game time here; the layout +0xd8/+0xdc below matches gta-reversed)
+    char pad_d4[4];
     CVehicle* field_d8; // +0xd8 a registered reference (0x560750 replaces it: CleanUpOldReference, RegisterReference)
     unsigned char m_nPlayerState; // +0xdc gta-reversed ePlayerState (0 playing; the script condition on it, see TheScripts.cpp)
     unsigned char field_dd; // +0xdd tested by 0x560780
@@ -55,7 +58,8 @@ public:
     unsigned field_e0;   // +0xe0 game time (0x45f3e0)
     int field_e4; // +0xe4 game time of the last damage taken (0x4bdb30)
     int field_e8; // +0xe8 game time (0x4b4d60)
-    char pad_ec[0x104 - 0xec];
+    char pad_ec[0x100 - 0xec];
+    unsigned m_nCarLess3WheelCounter; // +0x100 gta-reversed (CAutomobile reads it as the time in the air; layout +0x104..0x118 below match)
     unsigned field_104; // +0x104 scripts 0x7f1 (compared > 0)
     char pad_108[4];
     unsigned field_10c; // +0x10c scripts 0x7f2 (compared > 0)
@@ -72,7 +76,8 @@ public:
     char pad_138[0x140 - 0x138];
     int field_140; // +0x140 a count of peds hurt by the player (0x4bdb30)
     short field_144; // +0x144 saved: 0x5edf70 reads the low byte, 0x5ee030 stores a zero-extended byte as a word
-    char pad_146[2];
+    char field_146; // +0x146 tested by TaskComplexDie (event 0x36, player: nonzero returns)
+    char pad_147;
     float m_fCurrentChaseValue; // +0x148 gta-reversed (AddExplosion 0x769940 adds 7 for the player's)
     bool m_bDoesNotGetTired;    // +0x14c gta-reversed
     bool m_bFastReload;         // +0x14d gta-reversed

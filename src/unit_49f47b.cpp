@@ -28,7 +28,7 @@
 #include "StaticObjects.h"
 #include "List_4b0300.h"
 #include "DamageMgr.h"
-#include "PedInit.h"
+#include "CopPed.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Clothes.h"
 #include "Placeable.h"
@@ -101,7 +101,6 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hi
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0 entities around a point
-void* PedPoolNew(unsigned size);                                                               // 0x600990 (CPed::operator new)
 void WorldAdd(void* e);                                                                        // 0x57c410
 void WorldRemove(void* e);                                                                     // 0x57c480
 int GetLoadedCopCar(int noFifth);                                                              // 0x407ef0
@@ -124,8 +123,7 @@ void* CSetPiece::TryToGenerateCopPed(float x, float y) {
     FindObjectsInRange(&p, 0.6f, false, &count, 16, 0, false, true, true, false, false);
     if (count != 0)
         return 0;
-    void* mem = PedPoolNew(0x7c4);
-    char* ped = mem ? (char*)((CPedInit*)mem)->Func_5f9c50(0) : 0;
+    char* ped = (char*)new CCopPed(0);
     float* m = *(float**)(ped + 0x14);
     m[12] = p.x;
     m[13] = p.y;
@@ -1545,7 +1543,7 @@ int CFx::GetFxQuality() { return field_54; }
 bool CFx::Func_4a5030() {
     gFxManager.Init();
     gFxManager.LoadFxProject("models\\effects.fxp");
-    gFxManager.SetWindData(&gWindX, &gWind); // gWindX, Y, Z are the wind direction
+    gFxManager.SetWindData(&gWindDir.x, &gWind); // gWindDir is the wind direction
     Func_4a4c10();
     field_50 = 0;
     return true;

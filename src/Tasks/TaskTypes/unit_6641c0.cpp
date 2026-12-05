@@ -10,3 +10,5 @@ CTaskComplexOpenDriverDoor::CTaskComplexOpenDriverDoor(CVehicle* veh) : CTaskCom
 
 // 0x6641f0
 int CTaskComplexOpenDriverDoor::GetTaskType() { return 722; }
+
+// 0x6685f0 target: ??_GCTaskComplexOpenDriverDoor@@UAEPAXI@Z

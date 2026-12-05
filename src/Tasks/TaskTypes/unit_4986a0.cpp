@@ -950,27 +950,16 @@ CEntitySeekPosCalculatorRadiusAngleOffset* CTaskComplexSeekEntity<CEntitySeekPos
     return p0;
 }
 
-// Field offsets follow the original object layout.
-class CBulkView_4986a0 {
-public:
-    void Func_49b9b0(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x4];
-    unsigned int field_4; // +0x4
-    unsigned int field_8; // +0x8
-};
-
 // 0x499200
 unsigned int Func_499200() {
     return 0x38b;
 }
 
 // 0x49b9b0
-void CBulkView_4986a0::Func_49b9b0(int param_2) {
-    int param_1 = (intptr_t)this;
-    this->field_4 = *(unsigned int*)(param_2 + 4);
-    this->field_8 = *(unsigned int*)(param_2 + 8);
-    return;
+CEntitySeekPosCalculatorRadiusAngleOffset* CEntitySeekPosCalculatorRadiusAngleOffset::Func_49b9b0(CEntitySeekPosCalculatorRadiusAngleOffset* p0) {
+    radius = p0->radius;
+    angle = p0->angle;
+    return this; // eax = this in the asm (0x49b9b3)
 }
 
 // Draft (0x49ba80 and 0x49be20): one object with a sub-object at +0x40 (vtable slot 0 called with the

@@ -1720,8 +1720,9 @@ CVehicleAnimGroup::CVehicleAnimGroup() {
 }
 
 // 0x5dab00 is an operator= of CVehicleAnimGroup by behaviour (calls 0x5d7270, returns this), but as a member of
-// that class MSVC sees the callee's body and keeps this in ecx (55.6%): the call has to stay opaque, so it is a
-// method of the placeholder (declared there with the address only).
+// that class MSVC sees the callee's body and keeps this in ecx (55.6%, also with the definition placed above
+// CopyAnimGroup): the call has to stay opaque, so it is a method of the placeholder (declared there with the
+// address only).
 // 0x5dab00
 CAnimGroupSlotWrapper* CAnimGroupSlotWrapper::Func_5dab00(int a0) {
     Func_5d7270(a0);
@@ -2559,7 +2560,7 @@ bool FurnitureSubGroup_c::AddFurniture(unsigned short modelId, short id, unsigne
     if (g_currFurnitureId >= 0x100)
         return false;
     Furniture_c* it = &gFurnItems_c3b370[g_currFurnitureId++];
-    it->m_pair.field_8 = modelId | ((unsigned int)(unsigned short)id << 16); // m_nModelId (+0x8) and m_nId (+0xa), see Furniture_c
+    it->field_8 = modelId | ((unsigned int)(unsigned short)id << 16); // m_nModelId (+0x8) and m_nId (+0xa), see Furniture_c
     float* box = (float*)gModelInfos[modelId]->m_pColModel;
     float w, d;
     if (m_canSteal) {
@@ -2593,8 +2594,8 @@ bool FurnitureSubGroup_c::AddFurniture(unsigned short modelId, short id, unsigne
 // units (rounded up past 0.02) from the model's bounding box, plus 0.5 when the record's +0x1a is 0
 // 0x5de170
 bool FurnitureGroup_c::AddFurniture(int sub, short model, short a2, char a3, char a4, char a5) {
-    for (FurnitureSubGroup_c* r = (FurnitureSubGroup_c*)m_list.head; r; r = (FurnitureSubGroup_c*)r->m_pair.field_4) {
-        if (r->m_pair.field_8 != sub)
+    for (FurnitureSubGroup_c* r = (FurnitureSubGroup_c*)m_list.head; r; r = (FurnitureSubGroup_c*)r->m_pair.next) {
+        if (r->field_8 != sub)
             continue;
         r->AddFurniture(model, a2, a3, a4, a5);
     }

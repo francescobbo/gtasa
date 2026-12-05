@@ -15,6 +15,7 @@
 #include "Object.h"
 #include "BaseModelInfo.h"
 #include "PtrList.h"
+#include "Sector.h"
 #include "Im3DVertex.h"
 #include "SurfaceInfos.h"
 #include "Pools.h"
@@ -678,7 +679,6 @@ void Func_739f50(CPhysical* veh) {
     }
 }
 
-extern CPtrList gRepeatSectors_738[16 * 16][3]; // 0xc2c5f8
 void ClearScanCodes();                          // 0x57c660
 static inline int SectorIndex_73a(float f) { return (int)floor(f / 50.0 + 60.0); }
 // whether the nearest glass object within 20 of (x, y, z) (repeat sectors and sector dummies around it)
@@ -716,7 +716,7 @@ bool Func_73a6d0(float x, float y, float z) {
             int cy = sy < 1 ? 0 : sy;
             if (cy > 0x76)
                 cy = 0x77;
-            Func_738a60(&gRepeatSectors_738[(sy & 0xf) * 16 + (sx & 0xf)][0], &dist, &found, pos);
+            Func_738a60(gRepeatSectors[(sy & 0xf) * 16 + (sx & 0xf)].lists[2].AsPtrList(),&dist, &found, pos);
             Func_738a60(&((CPtrList(*)[120][2])&gSectors)[cy][cx][1], &dist, &found, pos);
         }
     }
@@ -736,7 +736,7 @@ void Func_73aa80(float x, float y, float z, float r) {
     if (gTimeMs < gLastGlassHit_cd3528 + 1000 && gTimeMs >= gLastGlassHit_cd3528)
         return;
     CSphere sphere;
-    sphere.radius = r;
+    sphere.m_radius = r;
     while (i != 0) {
         i--;
         if (pool->flags[i].free)
@@ -758,12 +758,12 @@ void Func_73aa80(float x, float y, float z, float r) {
         bool hit = false;
         CVector* p = m ? &m->pos : (CVector*)&o->m_placement;
         float dx = x - p->x, dy = y - p->y, dz = z - p->z;
-        sphere.center.x = dy * m->right.y + dx * m->right.x + dz * m->right.z;
-        sphere.center.y = o->m_matrix->up.z * dz + o->m_matrix->up.x * dx + o->m_matrix->up.y * dy;
-        sphere.center.z = dz * o->m_matrix->at.z + o->m_matrix->at.y * dy + o->m_matrix->at.x * dx;
+        sphere.m_center.x = dy * m->right.y + dx * m->right.x + dz * m->right.z;
+        sphere.m_center.y =o->m_matrix->up.z * dz + o->m_matrix->up.x * dx + o->m_matrix->up.y * dy;
+        sphere.m_center.z =dz * o->m_matrix->at.z + o->m_matrix->at.y * dy + o->m_matrix->at.x * dx;
         ColModelGetTrianglePlanes((char*)gModelInfos[o->m_modelIndex]->m_pColModel);
         for (int t = 0; t < *(short*)(data + 4); t++)
-            if (TestSphereTriangle(&sphere.center.x, *(char**)(data + 0x14), *(char**)(data + 0x18) + t * 8,
+            if (TestSphereTriangle(&sphere.m_center.x, *(char**)(data + 0x14), *(char**)(data + 0x18) + t * 8,
                                    *(char**)(data + 0x1c) + t * 10))
                 hit = true;
         if (!hit)

@@ -77,11 +77,6 @@ void RemoveScriptCheckpoint(int handle);                                        
 void Func_706e20();                                                                                                                       // 0x706e20
 void Func_706d60();                                                                                                                       // 0x706d60
 char* Func_706150(char* train);                                                                                                           // 0x706150 end of the +0x5d4 chain (the definition says void, eax holds it)
-// 0x71d740 as the script (0x6e7) sees it: the result is the eax the callee leaves. CVehicle::Func_71d740 is void
-// (Vehicle.cpp), and an int definition without a return is error C4716 here, so this view stays.
-struct CVehModel_71d740_1700 {
-    int Func_71d740(int model); // 0x71d740 (declcheck-ok: the original script code reads the eax the callee leaves, so the caller reads an int the definition never sets)
-};
 float FindGroundZFor2DCoord(float x, float y);                    // 0x5829f0
 void Func_45de70(int vehicle, float value);                       // 0x45de70
 void StartPlaybackRecordedCar(char* veh, int path, int a, int b); // 0x45ef80
@@ -348,7 +343,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6e7: { // vehicle (handle) 0x71d740 (model; < 0: script model), its eax result stored
             CollectParameters(2);
             char* veh = gVehiclePool->AtHandle(gScriptParams[0].iParam);
-            gScriptParams[0].iParam = ((CVehModel_71d740_1700*)veh)->Func_71d740(ScriptModel_lb7(gScriptParams[1].iParam));
+            gScriptParams[0].iParam = ((CVehicle*)veh)->Func_71d740(ScriptModel_lb7(gScriptParams[1].iParam));
             StoreParameters(1);
             return 0;
         }

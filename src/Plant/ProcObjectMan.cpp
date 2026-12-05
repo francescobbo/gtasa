@@ -175,14 +175,14 @@ void CProcObjectMan::Func_5bb340() {
     for (int i = 0; i < numInfos; i++) {
         CProcObjectListItem* node = (CProcObjectListItem*)infos[i].m_list.head;
         while (node) {
-            CProcObjectListItem* next = (CProcObjectListItem*)node->m_node.field_4;
+            CProcObjectListItem* next = (CProcObjectListItem*)node->m_node.next;
             infos[i].m_list.Remove((CListLink*)node);
             g_c49928.AddToFront((CListLink*)node);
-            CObject* obj = (CObject*)node->m_node.field_8;
+            CObject* obj = (CObject*)node->field_8;
             obj->DeleteRwObject();
             WorldRemove(obj);
             delete obj;
-            node->m_node.field_8 = 0;
+            node->field_8 = 0;
             node = next;
         }
     }

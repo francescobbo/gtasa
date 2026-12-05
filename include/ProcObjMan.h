@@ -32,7 +32,8 @@ typedef char CProcSurfaceInfo_size_check[sizeof(CProcSurfaceInfo) == 0x48 || siz
 // 0x14-byte nodes of the placed objects (a list node first); name: gta-reversed ProcObjectListItem
 struct CProcObjectListItem {
     CProcObjectListItem();  // 0x5ba280
-    CPair_4b02c0 m_node; // +0x0
+    CFxListItem m_node; // +0x0
+    int field_8;        // +0x8 the CObject*
     char pad_c[0x8];
 };
 

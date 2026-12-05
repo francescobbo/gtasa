@@ -66,7 +66,8 @@ public:
     unsigned int PlaceObject(char, int, float, float, float, float);                                                                                         // 0x5a8c20 ret 0x18
     int Shop_PlaceEdgeUnits(int, int, int, int);                                                                                                                     // 0x5b0050 ret 0x10
 
-    CPair_4b02c0 m_pair;     // +0x0 list node {prev, next}; field_8 a sort key (see 0x5aef60)
+    CFxListItem m_pair;      // +0x0 list node {prev, next}
+    int field_8;             // +0x8 a sort key (see 0x5aef60)
     InteriorGroup_c* m_pGroup;  // +0xc (named m_node in the former CRec_5a7770 copy)
     int m_areaCode;            // +0x10
     tEffectInterior* m_box;  // +0x14 the interior effect's data (C2dEffectInterior + 0x10)

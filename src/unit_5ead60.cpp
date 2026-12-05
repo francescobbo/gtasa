@@ -69,7 +69,7 @@
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
 #include "C3dMarker.h"
-#include "IdNameList_6f3.h"
+#include "SpecialPlateHandler.h"
 #include "PedPool.h"
 #include "VehPool.h"
 #include "ObjectPool.h"
@@ -1017,10 +1017,8 @@ extern unsigned char* g_9e262c;                                                 
 extern CZone* g_9e2628;                                                                    // 0x9e2628 a navigation zone (0x20 bytes each at 0xc309a0) or 0
 extern int g_9e2648, g_9e264c, g_9e2650, g_9e2624, g_9e25f0, g_9e25f8, g_9e25f4, g_9e25ec; // 0x9e2648..
 extern float g_9e25e8;                                                                     // 0x9e25e8
-extern int g_9e2654;                                                                       // 0x9e2654
-extern float g_9e2658;                                                                     // 0x9e2658
-extern int g_9e265c;                                                                       // 0x9e265c
-extern int g_9e25e4;                                                                       // 0x9e25e4
+extern CVector gAttackPos_9e2654;                                                          // 0x9e2654 the gang war attack target (x, y, z)
+extern int g_9e25e4;                                                                     // 0x9e25e4
 extern int g_9e2638;                                                                       // 0x9e2638
 extern float g_9e263c;                                                                     // 0x9e263c
 extern float g_9e2620;                                                                     // 0x9e2620
@@ -1057,10 +1055,8 @@ void CGangWarsSaveStructure::Construct() {
     field_14[6] = g_9e25f4;
     field_14[7] = g_9e25ec;
     field_14[8] = g_9e25e8;
-    field_14[9] = g_9e2654;
-    field_14[10] = g_9e2658;
-    field_14[11] = g_9e265c;
-    field_14[12] = g_9e25e4;
+    field_38 = gAttackPos_9e2654;
+    field_44 = g_9e25e4;
     field_48 = g_9e2638;
     field_4c = g_9e2632;
     field_50 = g_9e263c;
@@ -1083,10 +1079,8 @@ void CGangWarsSaveStructure::Extract() {
     g_9e25f4 = field_14[6];
     g_9e25ec = field_14[7];
     g_9e25e8 = field_14[8];
-    g_9e2654 = field_14[9];
-    g_9e2658 = field_14[10];
-    g_9e265c = field_14[11];
-    g_9e25e4 = field_14[12];
+    gAttackPos_9e2654 = field_38;
+    g_9e25e4 = field_44;
     g_9e2638 = field_48;
     g_9e2632 = field_4c;
     g_9e263c = field_50;
@@ -1147,7 +1141,7 @@ bool CAutomobile::Load() {
 // the streaming flags of every loaded model
 // 0x5ee4d0
 bool Func_5ee4d0() {
-    for (CStreamingInfo_407* s = gStreamingInfo; s < gStreamingInfo + 26316; s++) {
+    for (CStreamingInfo* s = gStreamingInfo; s < gStreamingInfo + 26316; s++) {
         unsigned char f = 0xff;
         if (s->loadState == 1)
             f = s->flags & ~1;
@@ -1158,7 +1152,7 @@ bool Func_5ee4d0() {
 
 // 0x5ee520
 bool Func_5ee520() {
-    for (CStreamingInfo_407* s = gStreamingInfo; s < gStreamingInfo + 26316; s++) {
+    for (CStreamingInfo* s = gStreamingInfo; s < gStreamingInfo + 26316; s++) {
         unsigned char f;
         Func_5ecd30(&f, 1);
         if (s->loadState == 1 && f != 0xff && f != 0xfe)
@@ -1545,8 +1539,7 @@ bool Func_5ef3d0() {
 }
 
 extern int gNumCarGenerators;             // 0xca8974
-extern int g_ca8a68;                      // 0xca8a68
-void Func_6f45e0();                       // 0x6f45e0
+void Func_6f45e0();                     // 0x6f45e0
 
 // 0x5ef520
 bool Func_5ef520() {
@@ -1566,10 +1559,10 @@ bool Func_5ef520() {
         }
         i++;
     } while (i < 500);
-    Func_5eccb0(&g_ca8a68, 4);
+    Func_5eccb0(&gSpecialPlateHandler.m_nCount, 4);
     i = 0;
     do {
-        Func_5eccb0(((int(*)[4])&gRecs_ca8978)[i], 0x10);
+        Func_5eccb0(&gSpecialPlateHandler.m_plateTextEntries[i], 0x10);
         i++;
     } while (i < 15);
     return true;
@@ -1587,9 +1580,9 @@ bool Func_5ef610() {
         if (index < 500)
             Func_5ecd30(&gCarGenerators[index], 0x20);
     }
-    Func_5ecd30(&g_ca8a68, 4);
+    Func_5ecd30(&gSpecialPlateHandler.m_nCount, 4);
     for (int i = 0; i < 15; i++)
-        Func_5ecd30(((int(*)[4])&gRecs_ca8978)[i], 0x10);
+        Func_5ecd30(&gSpecialPlateHandler.m_plateTextEntries[i], 0x10);
     return true;
 }
 

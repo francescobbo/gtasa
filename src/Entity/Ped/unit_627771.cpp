@@ -37,7 +37,6 @@
 
 // Unit 0x627771-0x62d160 (no RTTI): player ped move anims and player setup. objmap puts 0x624f50-0x62d160
 // in one object with CPlayerPed, so this may be part of Entity/Ped/PlayerPed.cpp.
-char* PedPoolNew();                 // 0x600990 (CPed::operator new: a ped pool slot)
 void WorldAdd(void* e);             // 0x57c410
 extern int gPlayerIdleAnimBlock_c98f94;                                                       // 0xc98f94
 int GetAnimBlockIndex(const char* name);                                                      // 0x4ddac0
@@ -796,10 +795,7 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
 // player ped idx created (index 1: the second player's ped type) and added to the world
 // 0x62aca0
 void SetupPlayerPed(int idx) {
-    void* m = PedPoolNew();
-    CPlayerPed* p = 0;
-    if (m)
-        p = ::new (m) CPlayerPed(idx, false);
+    CPlayerPed* p = new CPlayerPed(idx, false); // CPed::operator new (0x600990)
     gPlayerInfos[idx].m_ped = p;
     if (idx == 1)
         p->m_pedType = 1;
@@ -1167,8 +1163,7 @@ extern double gNextDraft_8a1e18;                                                
 
 // draft: nearest eligible ped to the player's point, scanning gPedPool from the last slot down.
 // Constants are the original's float/double literals (names unproven).
-extern float gProbeDX_bfcdcc;                                     // 0xbfcdcc
-extern float gProbeDY_bfcdd0;                                     // 0xbfcdd0
+extern CVector gCamFront_bfcdcc;                                  // 0xbfcdcc (camera front: x, y read here)
 extern float gDistThresh_8a1f7c;                                  // 0x8a1f7c
 float* FindPlayerCoors_560ce0(float*, int);                       // 0x560ce0
 char __fastcall Func_5fb9a0_629(void* ped, int /* unused edx */); // 0x5fb9a0
@@ -1180,8 +1175,8 @@ int CPed::Func_629540() {
     CPlayerPedData* pd = this->m_playerData;
     float origin[3];
     FindPlayerCoors_560ce0(origin, -1);
-    float probe[3] = {origin[0] + gProbeDX_bfcdcc * (float)g_8a2228,
-                      origin[1] + gProbeDY_bfcdd0 * (float)g_8a2228,
+    float probe[3] = {origin[0] + gCamFront_bfcdcc.x * (float)g_8a2228,
+                      origin[1] + gCamFront_bfcdcc.y * (float)g_8a2228,
                       0.0f};
     float best = g_8a2488;
     CPedPool* pool = gPedPool;
@@ -1477,8 +1472,7 @@ void CPed::AcquireTarget() {
 // Partial draft of 0x62bc00 (1434 bytes; Ped.h calls it SwitchTarget). Drafted: the setup and the
 // commit of the chosen target. NOT drafted yet: the three pool scans (0xc018a8, 0xc018b4, 0xc018ac) that
 // call 0x62a330, and the task-creation branch with its EH frame (0x4b7f60, 0x4b2b30, 0x612ef0, ...).
-extern float gC_bfcdcc; // 0xbfcdcc (the no-object fallback offset)
-extern float gC_bfcdd0; // 0xbfcdd0
+extern CVector gCamFront_bfcdcc; // 0xbfcdcc (x, y: the no-object fallback offset)
 // (redeclaration of Func_602970 dropped: stubbed above)
 // 0x62bc00
 void CPed::SwitchTarget(CEntity* arg2, int arg3) {
@@ -1492,8 +1486,8 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     float range = *(float*)(wp + 4);
     int chosen = 0;
     float bestScore = gC_8a3910;
-    float dx = gC_bfcdcc;
-    float dy = gC_bfcdd0;
+    float dx = gCamFront_bfcdcc.x;
+    float dy = gCamFront_bfcdcc.y;
     (void)b;
     (void)bestScore;
     if (target != 0) {

@@ -18,30 +18,9 @@ int CTaskSimplePlayerOnFire::GetTaskType() { return 255; }
 // 0x6559f0
 bool CTaskSimplePlayerOnFire::MakeAbortable(void* a, int b, void* c) { return false; }
 
-extern void* gDraftVtable_8b92b4[]; // 0x8b92b4
-
-// Field offsets follow the original object layout.
-class CVtBulkView_6559b0 {
-public:
-    unsigned int* Func_6559b0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x10];
-    unsigned short field_10; // +0x10
-    char pad_12[0x2];
-    unsigned char field_14; // +0x14
-};
-
 // 0x6559b0
-unsigned int* CVtBulkView_6559b0::Func_6559b0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CTaskSimple*)(param_1))->Func_639a10();
-    *param_1 = (uintptr_t)gDraftVtable_8b92b4;
-    param_1[2] = 0;
-    param_1[3] = 0;
-    this->field_10 = 0;
-    this->field_14 = 0;
-    return param_1;
-}
+// not a MATCH yet: the original stores the vtable right after the base ctor call (before the members); ours last
+CTaskSimplePlayerOnFire::CTaskSimplePlayerOnFire() : field_8(0), field_c(0), field_10(0), field_11(0), field_14(0) {}
 
 // burns for 5 s (or until the intelligence has its 0x518 task); the player's ped hurt by the fire
 // gets one CEventDamage (weapon 0x25) at the spot 0x655800 finds; done = true puts the fire out

@@ -32,21 +32,22 @@ int CTaskComplexPartnerGreet::GetTaskType() { return 1203; }
 // 0x6ae140
 int CTaskComplexPartnerChat::GetTaskType() { return 1204; }
 
-// Emits the out-of-line copy of the abstract CTaskComplexPartner ctor (header inline, used by the
-// derived ctors): a concrete wrapper calls it with inlining off; the wrapper itself is never matched.
-struct gta_emit_CTaskComplexPartner : CTaskComplexPartner {
-    gta_emit_CTaskComplexPartner(const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b5d, CVector pt)
-        : CTaskComplexPartner(name, partner, b58, f3c, b5b, b5d, pt) {}
-    void* GetPartnerSequence() { return 0; }
-    CTask* Clone() { return 0; }
-};
-#pragma inline_depth(0)
-void gta_emit_CTaskComplexPartner_ctor(void* p, const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b5d, CVector pt) {
-    ::new (p) gta_emit_CTaskComplexPartner(name, partner, b58, f3c, b5b, b5d, pt);
+// 0x6ae1a0 target: ??0CTaskComplexPartner@@QAE@PBDPAVCPed@@_NM2DUCVector@@@Z
+CTaskComplexPartner::CTaskComplexPartner(const char* name, CPed* partner, bool b58, float f3c, bool b5d, char b5b, CVector pt) {
+    field_3c = f3c;
+    field_40 = pt;
+    field_58 = b58;
+    field_5d = b5d;
+    field_38 = partner;
+    field_5b = b5b;
+    field_5c = 0;
+    field_59 = 1;
+    field_5a = -1;
+    field_6e = 0;
+    field_5e[0] = 0;
+    if (partner)
+        partner->RegisterReference((CEntity**)&field_38);
 }
-#pragma inline_depth()
-
-// 0x6ae1a0 target: ??0CTaskComplexPartner@@QAE@PBDPAVCPed@@_NMD2UCVector@@@Z
 
 // 0x6af070
 bool CTaskComplexPartnerChat::MakeAbortable(void* ped, int priority, void* event) {
@@ -776,7 +777,7 @@ extern const char g_partnerDealAnimBlock[]; // 0x8baa88 "gangs"
 // 0x6b0740 target: ??0CTaskComplexPartnerDeal@@QAE@PBDPAVCPed@@_NMUCVector@@@Z
 __declspec(noinline) CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(const char* name, CPed* partner,
                                                                       bool lead, float distance, CVector point)
-    : CTaskComplexPartner(name, partner, lead, distance, 1, true, point) {
+    : CTaskComplexPartner(name, partner, lead, distance, true, 1, point) {
     field_34 = 1202;
     memcpy(field_5e, g_partnerDealAnimBlock, 6);
 }
@@ -797,7 +798,7 @@ CTaskComplexPartnerGreet::~CTaskComplexPartnerGreet() {}
 
 // 0x6b08c0
 CTaskComplexPartnerChat::CTaskComplexPartnerChat(const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b74, bool b75, CVector pt)
-    : CTaskComplexPartner(name, partner, b58, f3c, b5b, 0, pt) {
+    : CTaskComplexPartner(name, partner, b58, f3c, false, b5b, pt) {
     field_34 = 0x4b4;
     field_76 = 0;
     field_74 = b74;
@@ -857,7 +858,7 @@ void* CTaskComplexPartnerChat::GetPartnerSequence() {
 // 0x6b0e00
 // The base ctor is inlined here without its b5d argument (the original stores 0 at +0x5d).
 CTaskComplexPartnerShove::CTaskComplexPartnerShove(const char* name, CPed* partner, bool b58, float f3c, int b5b, CVector pt)
-    : CTaskComplexPartner(name, partner, b58, f3c, b5b, false, pt) {
+    : CTaskComplexPartner(name, partner, b58, f3c, false, b5b, pt) {
     field_34 = 1209;
 }
 

@@ -24,4 +24,4 @@ public:
     CSeekEntityTimer timer; // +0x18
     T calc;                 // +0x24
 };
-typedef char CTaskComplexSeekEntityAnyMeans_size_check[sizeof(CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset_68a>) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CTaskComplexSeekEntityAnyMeans_size_check[sizeof(CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset>) == 0x34 || sizeof(void*) != 4 ? 1 : -1];

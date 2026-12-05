@@ -5,8 +5,6 @@ class CFollowRouteTaskData {
 public:
     CFollowRouteTaskData* Func_698ae0(CFollowRouteTaskData* p0);
     void Func_69dd20(CFollowRouteTaskData* p0);
-    void Assign(int); // 0x697070 sic: CPatrolRoute::Assign(const CPatrolRoute*); a call through this declaration keeps the register shape (the in-unit definition of Assign changes it)
-    CFollowRouteTaskData* Func_69bc70(int a0);
     void Func_69db40(int a0);
     int field_0; // +0x0
     int field_4; // +0x4

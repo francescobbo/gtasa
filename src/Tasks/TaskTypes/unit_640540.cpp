@@ -10,6 +10,7 @@
 #include "Event.h"
 #include "Weapon.h"
 #include "PlayerPed.h"
+#include "PlayerInfo.h"
 #include "Pad.h"
 #include "Vehicle.h"
 #include "Bike.h"
@@ -766,7 +767,7 @@ void CTaskSimpleGangDriveBy::Func_6418c0(CPed* ped) {
     if (ped->m_playerData)
         ped->m_playerData->m_nPlayerFlags |= 8;
     if (ped->IsPlayer())
-        ((CPlayerPed*)ped)->Func_626c50()[0x153] = 0;
+        ((CPlayerPed*)ped)->Func_626c50()->m_bCanDoDriveBy = 0;
 }
 
 // 0x641aa0

@@ -228,11 +228,6 @@ void CVehicle::UpdateFromWheels() {
 #undef TF
 
 void RestoreVehicleMaterials(void*);  // 0x4d2780
-// kept: 0x6d0b80 is CAutomobile::RestoreRemap(CAutomobile*) (a different parameter type); the call passes a
-// model info pointer, and a typed cast would hide that conflict.
-struct CAutomobileRendering_70ac {
-    void RestoreRemap(void* model); // 0x6d0b80
-};
 
 // 0x70acd0
 void CVehicle::Func_70acd0() {
@@ -241,7 +236,7 @@ void CVehicle::Func_70acd0() {
     CVehicle* vehicle = this;
     RestoreVehicleMaterials(vehicle->m_rwObject);
     if (vehicle->m_nVehicleType == 0)
-        ((CAutomobileRendering_70ac*)vehicle)->RestoreRemap(((char*)gModelInfos[vehicle->m_modelIndex]));
+        ((CAutomobile*)vehicle)->CustomCarPlate_AfterRenderingStop((CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex]);
 }
 
 void SetVehicleDirtLevel_5f1b40(void* model, int level); // 0x5f1b40
@@ -310,31 +305,10 @@ unsigned int Func_70a810(int param_1) {
     return gVehicleAnimGroups[param_1].flags >> 2 & 0xffffff01;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8a3170[]; // 0x8a3170
-extern char gDraftVtable_8ad618[]; // 0x8ad618 (CAEVehicleAudioEntity vtable, see AEAudioEntity.h)
-
-// Field offsets follow the original object layout.
-class CEhBulkView_70a21d {
-public:
-    void Func_70a840();
-};
-
 // 0x70a840
-void CEhBulkView_70a21d::Func_70a840() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        *param_1 = (uintptr_t)gDraftVtable_8ad618;
-        if ((char)param_1[0x29] != '\0') {
-            ((CAEVehicleAudioEntity*)param_1)->Terminate();
-        }
-        ((CAETwinLoopSoundEntity*)(param_1 + 0x61))->~CAETwinLoopSoundEntity();
-        *param_1 = (uintptr_t)gDraftVtable_8a3170;
-        ((CAESound*)(param_1 + 2))->~CAESound();
-        return;
-    } catch (...) {
-        gta_missing_at(0x898966, "unwritten exception cleanup for 0x70a840");
-    }
+CAEVehicleAudioEntity::~CAEVehicleAudioEntity() {
+    if (m_IsInitialised)
+        Terminate();
 }
 
 // 0x70a8b0

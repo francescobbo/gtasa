@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include "Physical.h"
 #include "PlayerPedData.h"
-#include "Rec_ca3e08.h"
+#include "CoverPoint.h"
 #include "Acquaintance.h"
 #include "PedIK.h" // CPedIK: the CPed member at +0x50c (m_member50c)
 class CObject;
@@ -16,7 +16,8 @@ public:
     void Func_4b3340(unsigned char a0);                                                                       // 0x4b3340 sets bit 1
     void Func_475850(unsigned char a0);                                                                       // 0x475850 sets bit 22 of the flags at +0x46c
     void Func_486520(unsigned char a0);                                                                     // 0x486520 sets bit 21 of the flags at +0x46c
-    static void* operator new(size_t size, int handle);                                                       // 0x6009a0 the ped pool slot of a handle
+    static void* operator new(size_t size);                                                                   // 0x600990 the ped pool, next free slot (size ignored)
+    static void* operator new(size_t size, int handle);                                                     // 0x6009a0 the ped pool slot of a handle
     bool Func_5fa440(CEntity* e);                                                                             // 0x5fa440 e within 30 of the vehicle (+0x58c), or no vehicle
     void Func_5faca0(int a0);                                                                                 // 0x5faca0
     void Func_5fabf0(float a0);                                                                               // 0x5fabf0 m_vecTurnSpeed.y = a0 (no caller)
@@ -38,7 +39,8 @@ public:
     bool Func_5fb420(int a0, char a1);                                                                      // 0x5fb420 (ret 8)
     void Func_5fbfa0();                                                                                       // 0x5fbfa0 drops the record at +0x788
     void Func_43a800(void* a0);                                                                               // 0x43a800 field_4f8 = a0 (no caller; receiver inferred from the offset)
-    CPlayerPedData* Func_43a810();                                                                            // 0x43a810 returns m_playerData (no caller; receiver inferred from the offset)
+    void Func_5606d0(unsigned char v);                                                                        // 0x5606d0 sets bit 4 (0x10) of m_playerData->m_nPlayerFlags to v (no caller; receiver: +0x480 is m_playerData)
+    CPlayerPedData* Func_43a810();                                                                        // 0x43a810 returns m_playerData (no caller; receiver inferred from the offset)
     void Func_6b8790(char a0);                                                                                // 0x6b8790 field_7c0 = a0 (no caller)
     int Func_6b87c0(int a0);                                                                                  // 0x6b87c0 returns field_7ac[a0] (no caller)
     void AttachHeadClump_5ff7b0(int model, char* visible);                                                    // 0x5ff7b0
@@ -300,7 +302,7 @@ public:
     float m_attachHeadingRange; // +0x77c
     char pad_780[4];
     int field_784;   // +0x784
-    CRec_ca3e08* field_788; // +0x788 a record of the table at 0xca3e08 (0x638830 on death)
+    CCoverPoint* field_788; // +0x788 a record of the table at 0xca3e08 (0x638830 on death)
     void* field_78c; // +0x78c
     float field_790; // +0x790 1 in the ctor
     short field_794; // +0x794 -1 in the ctor

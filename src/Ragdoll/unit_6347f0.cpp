@@ -94,7 +94,7 @@ void CIKBone::Func_634990(void* parent) {
     m.at.y = yz - wx;
     m.at.z = 1.0f - (xx + yy);
     RwMatrixMultiply(q + 0x3c, &m, parent);
-    for (CIKBone* c = (CIKBone*)field_30.head; c; c = (((CIKBone*)c->field_0.field_4)))
+    for (CIKBone* c = (CIKBone*)field_30.head; c; c = (((CIKBone*)c->field_0.next)))
         c->Func_634990(q + 0x3c);
 }
 
@@ -197,7 +197,7 @@ void CIKBone::Func_6350a0() {
     int i;
     CIKBoneRec* r = g_945e60;
     for (i = 0; r < g_945e60 + 32; r++, i++)
-        if (this->field_0.field_8 == r->id)
+        if (this->field_8 == r->id)
             break;
     if (r >= g_945e60 + 32)
         i = -1;
@@ -260,7 +260,7 @@ void Func_635230(CVector* angles, float* quat) {
 // 0x6353c0
 bool CIKBone::Func_6353c0(int id, int* src) {
     char* q = (char*)this;
-    this->field_0.field_8 = id;
+    this->field_8 = id;
     this->field_c = (RtQuat*)src;
     for (int i = 0; i < 7; i++)
         ((int*)(q + 0x10))[i] = src[i];
@@ -285,7 +285,7 @@ void CIKBone::Func_635420(float unused) {
     if (lo[1] > v.y) v.y = lo[1];
     if (v.y > hi[1]) v.y = hi[1];
     float zlo = lo[2], zhi = hi[2];
-    if (this->field_0.field_8 == 5) {
+    if (this->field_8 == 5) {
         int i = 0;
         CIKBoneRec* r;
         for (r = g_945e60; r < g_945e60 + 32; r++, i++)
@@ -344,7 +344,7 @@ void CIKBone::Func_635130(bool param_2, bool param_3, bool param_4) {
         iVar2 = 0;
         psVar1 = g_945e60;
         do {
-            if (this->field_0.field_8 == (int)psVar1->id) goto LAB_00635165;
+            if (this->field_8 == (int)psVar1->id) goto LAB_00635165;
             psVar1 = psVar1 + 1;
             iVar2 = iVar2 + 1;
         } while ((intptr_t)psVar1 < ((uintptr_t)&gLayoutDraft_946360));

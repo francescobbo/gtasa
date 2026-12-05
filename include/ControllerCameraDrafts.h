@@ -1,6 +1,7 @@
 #pragma once
 #include "Common.h"
 #include "Vector.h"
+#include "ColPoint.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
@@ -140,10 +141,10 @@ extern unsigned int gDraft_DAT_00bfc068;    // 0xbfc068
 extern unsigned char gDraft_DAT_00bfc070;   // 0xbfc070
 extern char gDraft_DAT_00bfc072;            // 0xbfc072
 extern float gDraft_DAT_00bfc074;           // 0xbfc074
-extern unsigned int gDraft_DAT_00bfc078;    // 0xbfc078
+extern float gDraft_DAT_00bfc078;           // 0xbfc078 (a float: 0x516050 writes it through a float*)
 extern unsigned int gDraft_DAT_00bfc080;    // 0xbfc080
 extern unsigned int gDraft_DAT_00bfc08c;    // 0xbfc08c
-extern unsigned int gDraft_DAT_00bfc090;    // 0xbfc090
+extern CEntity* gDraft_DAT_00bfc090;        // 0xbfc090 a registered reference (RegisterReference is called on it)
 extern char gDraft_DAT_00bfc099;            // 0xbfc099
 extern char gDraft_DAT_00bfc0a4;            // 0xbfc0a4
 extern char gDraft_DAT_00bfc0a5;            // 0xbfc0a5
@@ -154,8 +155,6 @@ extern unsigned int gDraft_DAT_00bfc0ab;    // 0xbfc0ab
 extern unsigned int gDraft_DAT_00bfc0ac;    // 0xbfc0ac
 extern CMatrix gDraft_DAT_00bfc0fc;         // 0xbfc0fc
 extern CVector g_bfc438;                    // 0xbfc438: the target of the last call (0xbfc438..0xbfc440)
-extern char gDraft_DAT_00bfc462;            // 0xbfc462
-extern char gDraft_DAT_00bfc463;            // 0xbfc463
 extern char gDraft_DAT_00bfc474;            // 0xbfc474
 extern unsigned int gDraft_DAT_00bfc475;    // 0xbfc475
 extern unsigned char gDraft_DAT_00bfc479;   // 0xbfc479
@@ -166,7 +165,6 @@ extern char gDraft_DAT_00bfc499;            // 0xbfc499
 extern char gDraft_DAT_00bfc4a0;            // 0xbfc4a0
 extern unsigned int gDraft_DAT_00bfc4d8;    // 0xbfc4d8
 extern unsigned int gDraft_DAT_00bfc510;    // 0xbfc510
-extern unsigned int gDraft_DAT_00bfc758;    // 0xbfc758
 extern CVector gDraft_DAT_00bfcd80;         // 0xbfcd80
 extern CVector gDraft_DAT_00bfcd8c;         // 0xbfcd8c
 extern unsigned int gDraft_DAT_00bfcda4;    // 0xbfcda4
@@ -520,9 +518,7 @@ extern float gDraft__DAT_00bfd484;          // 0xbfd484
 extern float gDraft__DAT_00c0f708[4];       // 0xc0f708 (water colour r, g, b, a: gWaterCol in WaterLevel.cpp)
 extern float gDraft__DAT_00c0f70c;          // 0xc0f70c
 extern float gDraft__DAT_00c0f710;          // 0xc0f710
-extern float gDraft__DAT_00c2e588;          // 0xc2e588
-extern float gDraft__DAT_00c2e58c;          // 0xc2e58c
-extern float gDraft__DAT_00c2e590;          // 0xc2e590
+extern CColPoint gColPoints_c2e588[];       // 0xc2e588 (32 contact points, ColPoint.h; also declared in World.cpp)
 extern float gDraft__DAT_00ccef30;          // 0xccef30
 extern unsigned short gDraft__DAT_00d1628c; // 0xd1628c
 extern float gDraft__DAT_00d1629c;          // 0xd1629c

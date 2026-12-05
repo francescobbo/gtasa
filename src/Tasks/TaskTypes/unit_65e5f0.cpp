@@ -20,16 +20,9 @@
 #include "Timer.h"
 // the IK chain manager at 0xca21e0 (unit_6355d0.cpp)
 int RandomRange(int lo, int hi); // 0x407320
-class CFreedObject_660870;
-void Func_4680f0(CFreedObject_660870*); // 0x4680f0
+void Func_4680f0(int route); // 0x4680f0 (CPointRoute pool delete)
 int Func_675820(CVehicle*, CPed*); // 0x675820
 class CPed;
-
-// name inferred: 0x660870 is a deleting-dtor-shaped thunk (frees this through 0x4680f0 when bit 0 of the flag is set), no vtable slot or caller
-class CFreedObject_660870 {
-public:
-    CFreedObject_660870* Func_660870(char a0); // ecx = this, frees it through 0x4680f0
-};
 
 // 0x65e660
 int CTaskComplexEnterCarAsDriverTimed::GetTaskType() { return 713; }
@@ -577,9 +570,9 @@ void CTaskComplexDriveToPoint::SetUpCar() {
 }
 
 // 0x660870
-CFreedObject_660870* CFreedObject_660870::Func_660870(char a0) {
+CPointRoute* CPointRoute::Func_660870(char a0) {
     if ((a0 & 1)) {
-        Func_4680f0(this);
+        Func_4680f0((int)(intptr_t)this);
     }
     return this;
 }
@@ -1200,6 +1193,8 @@ CTask* CTaskComplexCarDriveMission::Clone() {
 
 // 0x661c10
 CTask* CTaskComplexShuffleSeats::Clone() { return new CTaskComplexShuffleSeats(field_c); }
+
+// 0x668060 target: ??_GCTaskSimpleCarSetTempAction@@UAEPAXI@Z
 
 // 0x661ca0
 CTask* CTaskSimpleCarSetTempAction::Clone() { return new CTaskSimpleCarSetTempAction(field_8, field_60, field_64); }

@@ -67,6 +67,8 @@ CTaskComplexDrivePointRoute::~CTaskComplexDrivePointRoute() {
     }
 }
 
+// 0x66a1e0 target: ??_GCTaskComplexDrivePointRoute@@UAEPAXI@Z
+
 bool Func_6755e0(void* veh); // 0x6755e0
 int Func_675600(void* ped);  // 0x675600
 
@@ -712,123 +714,6 @@ bool CTaskComplexDriveToPoint::Func_66a130(void* p) {
     return Func_667a90(ped, (CEntity**)(in + 0xe0), 16) != 0;
 }
 
-extern void* gDraftVtable_8b9a8c[]; // 0x8b9a8c
-extern char gDraftVtable_8b9acc[]; // 0x8b9acc (CTaskComplexEnterCarAsDriver vtable, see unit_66668a.cpp)
-extern char gDraftVtable_8b9b00[]; // 0x8b9b00 (CTaskComplexEnterCarAsPassenger vtable, see unit_66668a.cpp)
-extern void* gDraftVtable_8b9b34[]; // 0x8b9b34
-extern void* gDraftVtable_8b9b68[]; // 0x8b9b68
-void VtBulkCall_639c10(int);        // 0x639c10
+// the deleting dtors 0x668060, 0x668590, 0x6685c0, 0x6685f0, 0x668620, 0x668650 are annotated in their classes'
+// units (ctor units; the deleting dtor inlines the class's own dtor, so the dtor's unit has the annotation)
 
-// Field offsets follow the original object layout.
-class CVtBulkView_667c00 {
-public:
-    unsigned int* Func_668060(unsigned char param_2);
-    unsigned int* Func_668590(unsigned char param_2);
-    unsigned int* Func_6685c0(unsigned char param_2);
-    unsigned int* Func_6685f0(unsigned char param_2);
-    unsigned int* Func_668620(unsigned char param_2);
-};
-
-// 0x668060
-unsigned int* CVtBulkView_667c00::Func_668060(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8b9a8c;
-    ((CTaskSimpleCarDrive*)(param_1))->CTaskSimpleCarDrive::~CTaskSimpleCarDrive(); // base dtor, direct call
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
-
-// 0x668590
-unsigned int* CVtBulkView_667c00::Func_668590(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8b9acc;
-    ((CTaskComplexEnterCar*)(param_1))->CTaskComplexEnterCar::~CTaskComplexEnterCar(); // base dtor, direct call
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
-
-// 0x6685c0
-unsigned int* CVtBulkView_667c00::Func_6685c0(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8b9b00;
-    ((CTaskComplexEnterCar*)(param_1))->CTaskComplexEnterCar::~CTaskComplexEnterCar(); // base dtor, direct call
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
-
-// 0x6685f0
-unsigned int* CVtBulkView_667c00::Func_6685f0(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8b9b34;
-    ((CTaskComplexEnterCar*)(param_1))->CTaskComplexEnterCar::~CTaskComplexEnterCar(); // base dtor, direct call
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
-
-// 0x668620
-unsigned int* CVtBulkView_667c00::Func_668620(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8b9b68;
-    ((CTaskComplexEnterCar*)(param_1))->CTaskComplexEnterCar::~CTaskComplexEnterCar(); // base dtor, direct call
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
-
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8b9b9c[]; // 0x8b9b9c
-extern void* gDraftVtable_8b9c44[]; // 0x8b9c44
-void EhBulkCall_4680f0(int);        // 0x4680f0
-void EhBulkCall_639c10(int);        // 0x639c10
-
-// Field offsets follow the original object layout.
-class CEhBulkView_667c00 {
-public:
-    unsigned int* Func_668650(unsigned char param_2);
-    unsigned int* Func_66a1e0(unsigned char param_2);
-};
-
-// 0x668650
-unsigned int* CEhBulkView_667c00::Func_668650(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        *param_1 = (uintptr_t)gDraftVtable_8b9b9c;
-        if (param_1[0x14] != 0) {
-            ((CEntity*)(intptr_t)(param_1[0x14]))->CleanUpOldReference((CEntity**)(param_1 + 0x14));
-        }
-        ((CTaskComplexEnterCar*)(param_1))->~CTaskComplexEnterCar();
-        if ((param_2 & 1) != 0) {
-            EhBulkCall_639c10((int)((intptr_t)param_1));
-        }
-        return param_1;
-    } catch (...) {
-        gta_missing_at(0x890278, "unwritten exception cleanup for 0x668650");
-    }
-}
-
-// 0x66a1e0
-unsigned int* CEhBulkView_667c00::Func_66a1e0(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        *param_1 = (uintptr_t)gDraftVtable_8b9c44;
-        if (param_1[4] != 0) {
-            EhBulkCall_4680f0((int)(param_1[4]));
-        }
-        ((CTaskComplex*)(param_1))->~CTaskComplex();
-        if ((param_2 & 1) != 0) {
-            EhBulkCall_639c10((int)((intptr_t)param_1));
-        }
-        return param_1;
-    } catch (...) {
-        gta_missing_at(0x890458, "unwritten exception cleanup for 0x66a1e0");
-    }
-}

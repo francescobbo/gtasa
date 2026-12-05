@@ -495,7 +495,7 @@ __declspec(noinline) void SetCurrentSector_569590(int x, int y) {
     if (x >= 0 && y >= 0 && x < 120 && y < 120) {
         char* sector = (char*)GetSector(x, y);
         gCurRepA_d19c30 = rep;
-        ((void**)gColPluginBuf)[0] = sector;
+        gColPluginBuf.ptrs[0] = sector;
         gCurRepB_d19c34 = rep + 4;
         gCurRepC_d19c2c = rep + 8;
         gCurSectorB_d19c38 = sector + 4;
@@ -503,7 +503,7 @@ __declspec(noinline) void SetCurrentSector_569590(int x, int y) {
     }
     gCurRepA_d19c30 = rep;
     gCurRepB_d19c34 = rep + 4;
-    ((void**)gColPluginBuf)[0] = 0;
+    gColPluginBuf.ptrs[0] = 0;
     gCurRepC_d19c2c = rep + 8;
     gCurSectorB_d19c38 = 0;
 }
@@ -1054,7 +1054,7 @@ void Func_56a9b0(int x, int y) {
         inView = true;
     SetCurrentSector_56a(x, y);
     for (int k = 0; k < 5; k++) {
-        CPtrNode** l = (CPtrNode**)((void**)gColPluginBuf)[k];
+        CPtrNode** l = (CPtrNode**)gColPluginBuf.ptrs[k];
         if (!l)
             continue;
         for (CPtrNode* n = *l; n;) {
@@ -1467,13 +1467,13 @@ void CChain::Func_56c140() {
 // 0x56c090
 bool Func_56c090(CEntity* entity) {
     if (entity) {
-        // the original walks a pointer to the held field (a typed CChain* walk loses the MATCH: 0x56c090)
-        char* held = (char*)&gChains_c09ae0[0].held;
+        // the original walks a pointer to the held field and compares it signed
+        CChain* c = gChains_c09ae0;
         do {
-            if (held[0xd] && *(CEntity**)held == entity)
+            if (c->type && c->held == entity)
                 return true;
-            held += sizeof(CChain);
-        } while ((intptr_t)held < (intptr_t)((char*)&gChains_c09ae0[0].held + sizeof(gChains_c09ae0)));
+            c++;
+        } while ((intptr_t)&c->held < (intptr_t)&gChains_c09ae0[8].held); // sic: the original compares signed
     }
     return false;
 }
@@ -2587,7 +2587,7 @@ extern float gStat_c0c608;                                 // 0xc0c608
 extern int gIntStats_c0c228[0xdf];                         // 0xc0c228
 extern int gStatsA_c0bef0[100];                            // 0xc0bef0
 extern int gStatsB_c0c0b8[32];                             // 0xc0c0b8 (to 0xc0c138)
-extern int gStatsC_c0bc28[2];                              // 0xc0bc28
+extern char gStatsC_c0bc28[8];                             // 0xc0bc28 (a mission pack name, or empty)
 extern int gRadioStats_c0c080[14];                         // 0xc0c080 (to 0xc0c0b8)
 extern int gStatsD_c0c700[11];                             // 0xc0c700 (to 0xc0c72c; +8 / +0x10 kept)
 extern CAudioEngine gAudioEngine_572;                      // 0x93c998
@@ -2661,8 +2661,7 @@ void InitStats() {
         gStatsA_c0bef0[i] = 0;
     for (int i = 0; i < 32; i++)
         gStatsB_c0c0b8[i] = 0;
-    gStatsC_c0bc28[0] = 0;
-    gStatsC_c0bc28[1] = 0;
+    memset(gStatsC_c0bc28, 0, 8);
     int* r = gAudioEngine_572.GetRadioStationListenTimes();
     for (int i = 0; i < 14; i++)
         gRadioStats_c0c080[i] = r[i];
@@ -4202,7 +4201,7 @@ void Func_569620(int x, int y) {
     int i = 5;
     SetCurrentSector_569590(x, y);
     CEntity** out = gEntityOut_c09aa4;
-    void** lp = (void**)gColPluginBuf;
+    void** lp = gColPluginBuf.ptrs;
     for (; i; lp++) {
         i--;
         CPtrNode** list = (CPtrNode**)*lp;
@@ -4227,7 +4226,7 @@ void Func_569620(int x, int y) {
 void Func_5696b0(int x, int y) {
     int i = 5;
     SetCurrentSector_569590(x, y);
-    void** lp = (void**)gColPluginBuf;
+    void** lp = gColPluginBuf.ptrs;
     for (; i;) {
         i--;
         CPtrNode** list = (CPtrNode**)*lp;

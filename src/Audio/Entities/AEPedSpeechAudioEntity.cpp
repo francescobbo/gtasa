@@ -29,6 +29,7 @@
 #include "PedModelInfo.h"
 #include "Timer.h"
 #include "Common.h"
+#include "SpecialPedVoice.h"
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 
@@ -213,12 +214,7 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
 short CAEPedSpeechAudioEntity::GetAllocatedVoice() { return this->m_VoiceID; }
 
 unsigned HashKeyUpper(const char* s); // 0x54d090
-struct CSpeechModelVoice_4ef {
-    unsigned short voice, type;
-    unsigned char b;
-    char pad;
-};
-CSpeechModelVoice_4ef gSpeechModelVoices_936b28[0x2d] = {{5, 4, 1, 0}, {5, 4, 1, 0}, {5, 4, 1, 0}, {8, 4, 1, 0}, {8, 4, 1, 0}, {8, 4, 1, 0}, {6, 4, 1, 0}, {6, 4, 1, 0}, {6, 4, 1, 0}, {0, 4, 1, 0}, {0, 4, 1, 0}, {0, 4, 1, 0}, {7, 4, 1, 0}, {7, 4, 1, 0}, {7, 4, 1, 0}, {9, 4, 1, 0}, {9, 4, 1, 0}, {9, 4, 1, 0}, {65535, 65535, 0, 0}, {65535, 65535, 0, 0}, {65535, 65535, 0, 0}, {23, 3, 0, 0}, {65535, 65535, 0, 0}, {32, 1, 0, 0}, {65535, 65535, 0, 0}, {32, 3, 0, 0}, {25, 3, 0, 0}, {26, 3, 0, 0}, {26, 3, 0, 0}, {6, 3, 0, 0}, {40, 3, 0, 0}, {38, 3, 0, 0}, {65535, 65535, 0, 0}, {32, 3, 0, 0}, {65535, 65535, 0, 0}, {65535, 65535, 0, 0}, {11, 3, 0, 0}, {65535, 65535, 0, 0}, {37, 3, 0, 0}, {4, 4, 1, 0}, {5, 3, 0, 0}, {5, 3, 0, 0}, {17, 3, 0, 0}, {39, 3, 0, 0}, {51, 3, 0, 0}}; // 0x936b28
+SpecialPedVoice gSpeechModelVoices_936b28[0x2d] = {{5, 4, 1, 0}, {5, 4, 1, 0}, {5, 4, 1, 0}, {8, 4, 1, 0}, {8, 4, 1, 0}, {8, 4, 1, 0}, {6, 4, 1, 0}, {6, 4, 1, 0}, {6, 4, 1, 0}, {0, 4, 1, 0}, {0, 4, 1, 0}, {0, 4, 1, 0}, {7, 4, 1, 0}, {7, 4, 1, 0}, {7, 4, 1, 0}, {9, 4, 1, 0}, {9, 4, 1, 0}, {9, 4, 1, 0}, {65535, 65535, 0, 0}, {65535, 65535, 0, 0}, {65535, 65535, 0, 0}, {23, 3, 0, 0}, {65535, 65535, 0, 0}, {32, 1, 0, 0}, {65535, 65535, 0, 0}, {32, 3, 0, 0}, {25, 3, 0, 0}, {26, 3, 0, 0}, {26, 3, 0, 0}, {6, 3, 0, 0}, {40, 3, 0, 0}, {38, 3, 0, 0}, {65535, 65535, 0, 0}, {32, 3, 0, 0}, {65535, 65535, 0, 0}, {65535, 65535, 0, 0}, {11, 3, 0, 0}, {65535, 65535, 0, 0}, {37, 3, 0, 0}, {4, 4, 1, 0}, {5, 3, 0, 0}, {5, 3, 0, 0}, {17, 3, 0, 0}, {39, 3, 0, 0}, {51, 3, 0, 0}}; // 0x936b28
 // the model's fixed voice (by name hash): voice type +0x92, voice +0x94, +0x96
 // 0x4ef030
 bool CAEPedSpeechAudioEntity::Func_4ef030(int modelKey) {
@@ -228,10 +224,10 @@ bool CAEPedSpeechAudioEntity::Func_4ef030(int modelKey) {
             break;
     if (i == 0x2d)
         return false;
-    CSpeechModelVoice_4ef& v = gSpeechModelVoices_936b28[i];
-    short voice = v.voice;
-    short type = v.type;
-    unsigned char b = gSpeechModelVoices_936b28[i].b;
+    SpecialPedVoice& v = gSpeechModelVoices_936b28[i];
+    short voice = v.m_VoiceID;
+    short type = v.m_PedAudioType;
+    unsigned char b = gSpeechModelVoices_936b28[i].m_IsFemale;
     if (voice == -1 || type == -1)
         return false;
     this->m_PedAudioType = type;

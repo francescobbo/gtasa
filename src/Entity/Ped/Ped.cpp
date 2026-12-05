@@ -9,6 +9,7 @@
 #include "RealTimeShadowManager.h"
 #include "BaseModelInfo.h"
 #include "Pool.h"
+#include "LinkList.h"
 #include <stdlib.h>
 #include "FxQuality.h"
 #include "BaseModelInfo.h"
@@ -23,6 +24,7 @@
 #include "Task.h"
 #include "Object.h"
 #include "PlayerPed.h"
+#include "PlayerInfo.h"
 #include "Vehicle.h"
 #include "Camera.h"
 #include "events/EventClasses.h"
@@ -68,8 +70,8 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
     float dist[2] = {1.0f, 1.0f};
     CVector slide = {0.0f, 0.0f, 1.0f};
     char boat = 0, ground = 0;
-    char* colModel = (char*)gModelInfos[m_modelIndex]->m_pColModel;
-    char* colData = *(char**)(colModel + 0x2c);
+    CColModel* colModel = gModelInfos[m_modelIndex]->m_pColModel;
+    char* colData = (char*)colModel->m_pColData;
     float drop = gTimeStep * -0.15f;
     float top = 0.94f;
     float aimHeading = -1001.0f;
@@ -82,7 +84,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                 float fy = gCamera.m_cams[gActiveCam].m_vecFront.y;
                 SetHeading(atan2f(fx, fy));
             }
-            colModel = (char*)&gColModel_9e09a0; // a col model used while aiming
+            colModel = &gColModel_9e09a0; // a col model used while aiming
             colData = gPlayerColData;
         } else if (!(m_physicalFlags & 0x10000))
             return 0;
@@ -110,21 +112,21 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
             *(float*)(lines + 0x38) = top;
             *(float*)(lines + 0x38) = f + *(float*)(lines + 0x38);
             colData[6] = 2;
-            *(float*)(colModel + 0x24) = *(float*)(lines + 0x38);
-            *(float*)(colModel + 0x14) = *(float*)(lines + 0x38);
+            colModel->m_boundSphereRadius = *(float*)(lines + 0x38);
+            colModel->m_vecMax.z = *(float*)(lines + 0x38);
         } else {
             colData[6] = 1;
-            *(float*)(colModel + 0x24) = fabsf(*(float*)(lines + 0x18));
-            *(float*)(colModel + 0x14) = 0.95f;
+            colModel->m_boundSphereRadius = fabsf(*(float*)(lines + 0x18));
+            colModel->m_vecMax.z = 0.95f;
         }
         minZ = *(float*)(lines + 0x18);
     } else {
         colData[6] = 0;
-        *(float*)(colModel + 0x24) = 1.0f;
-        *(float*)(colModel + 0x14) = 0.95f;
+        colModel->m_boundSphereRadius = 1.0f;
+        colModel->m_vecMax.z = 0.95f;
         minZ = -1.0f;
     }
-    *(float*)(colModel + 8) = minZ;
+    colModel->m_vecMin.z = minZ;
     bool seaBed = ((m_flags >> 4) & 1) && (et == 1 || (e->m_physicalFlags & 4));
     if (!e->m_matrix) {
         e->AllocateMatrix();
@@ -138,9 +140,9 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
     if (!ground)
         goto points;
     colData[6] = 0;
-    *(float*)(colModel + 0x24) = 1.0f;
-    *(float*)(colModel + 8) = -1.0f;
-    *(float*)(colModel + 0x14) = 0.95f;
+    colModel->m_boundSphereRadius = 1.0f;
+    colModel->m_vecMin.z = -1.0f;
+    colModel->m_vecMax.z = 0.95f;
     if (!(1.0f > dist[0])) {
         if ((field_478 & 0x100) && 1.0f > dist[1] && *(float*)(lineCp[1] + 8) < field_588 && (!e->IsPhysical() || (e->m_physicalFlags & 8))) {
             field_588 = *(float*)(lineCp[1] + 8);
@@ -706,8 +708,11 @@ void Func_600940(CPed* ped) {
     l.usedHead.InsertAfter(n);
 }
 
-// 0x600990
-char* PedPoolNew() { return (char*)((ObjectPool<CPed>*)gPedPool)->New(); }
+// 0x600990 target: ??2CPed@@SAPAXI@Z
+void* CPed::operator new(size_t size) {
+    (void)size;
+    return ((ObjectPool<CPed>*)gPedPool)->New();
+}
 
 // 0x6009a0 target: ??2CPed@@SAPAXIH@Z
 void* CPed::operator new(size_t size, int handle) {
@@ -1652,7 +1657,7 @@ void CPed::SelectWeaponForVehicle(int a0) {
     if (field_70c != 0x37)
         return;
     int slot;
-    if ((m_pedType == 0 || m_pedType == 1) && ((CPlayerPed*)this)->Func_626c50()[0x153]) {
+    if ((m_pedType == 0 || m_pedType == 1) && ((CPlayerPed*)this)->Func_626c50()->m_bCanDoDriveBy) {
         int t = m_weapons[4].type;
         if (t == 0x1c || t == 0x20 || (a0 != 1 && t == 0x1d)) {
             if (m_weapons[4].total > 0) {
@@ -2664,37 +2669,10 @@ void CPed::Func_6016a0() {
     m_ignoredCollisionEntity = 0;
 }
 
-// Field offsets follow the original object layout.
-class CBulkView_5fe210 {
-public:
-    unsigned int* Func_6007c0(unsigned int* param_2);
-    int field_0;                   // +0x0
-    PoolFlags* field_4;            // +0x4
-    unsigned int* field_8;         // +0x8 (list head: entries link through [1]/[2])
-    int field_c;                   // +0xc
-    char pad_10[0x20 - 0x10];
-    unsigned int* field_20; // +0x20
-    char field_24;          // +0x24 (the address is the "none" sentinel)
-};
-
-// 0x6007c0
-unsigned int* CBulkView_5fe210::Func_6007c0(unsigned int* param_2) {
-    int param_1 = (intptr_t)this;
-    unsigned int* puVar1;
-
-    puVar1 = this->field_20;
-    if (puVar1 != (unsigned int*)(param_1 + 0x24)) {
-        *puVar1 = *param_2;
-        *(unsigned int*)(puVar1[2] + 4) = puVar1[1];
-        *(unsigned int*)(puVar1[1] + 8) = puVar1[2];
-        puVar1[2] = (unsigned int)(intptr_t)this->field_8;
-        *(unsigned int**)((intptr_t)this->field_8 + 4) = puVar1;
-        puVar1[1] = param_1;
-        this->field_8 = puVar1;
-        return puVar1;
-    }
-    return (unsigned int*)0x0;
-}
+// CLinkList<T>::Insert(const T&) of a list of 4-byte items (the used head's next at +0x8, the free head's next
+// at +0x20, the free tail at +0x24: LinkList.h's layout); the item type is not known, no caller.
+// 0x6007c0 target: ?Insert@?$CLinkList@I@@QAEPAU?$CLinkNode@I@@ABI@Z
+template CLinkNode<unsigned int>* CLinkList<unsigned int>::Insert(const unsigned int&);
 
 // 0x600810 target: ?NewAt@?$ObjectPool@VCPed@@@@QAEPAVCPed@@H@Z
 template CPed* ObjectPool<CPed>::NewAt(int);

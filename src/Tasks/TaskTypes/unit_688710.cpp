@@ -16,6 +16,7 @@
 #include "Ped.h"
 #include "Vehicle.h"
 #include "PlayerPed.h"
+#include "PlayerInfo.h"
 #include "Text.h"
 #include <new>
 #include <math.h>
@@ -1141,7 +1142,7 @@ CVector CTaskGoToVehicleAndLean::Func_68d5b0(void* p) {
 // the subtask of a type: stand still (0xcb), pause (0xdb), a look-at-and-stand sequence (0xf4),
 // leave car (0x2c0), go to the entity's point (0x387 / 0x38a), look at it (0x398)
 // 0x68da50
-void CEntitySeekPosCalculatorXYOffset_68a::Func_68da50(CEntitySeekPosCalculatorXYOffset_68a* p0) { offset = p0->offset; }
+void CEntitySeekPosCalculatorXYOffset::Func_68da50(CEntitySeekPosCalculatorXYOffset* p0) { offset = p0->offset; }
 
 // 0x68da70
 CTask* CTaskComplexSeekEntityXYOffset::Clone() {
@@ -1285,7 +1286,7 @@ void* CTaskGoToVehicleAndLean::ControlSubTask(void* p) {
 }
 
 // 0x68e380
-void CTaskComplexSeekEntityXYOffset::Func_68e380(CEntitySeekPosCalculatorXYOffset_68a* p0) { calc.offset = p0->offset; }
+void CTaskComplexSeekEntityXYOffset::Func_68e380(CEntitySeekPosCalculatorXYOffset* p0) { calc.offset = p0->offset; }
 
 // the next subtask after the current one ends
 // 0x68e3a0
@@ -1874,7 +1875,7 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
             if (id == 0xcb) {
                 if (this->field_2c & 0x400) {
                     if (g_9e0cb2_688 == 0) {
-                        if (*(int*)(((CPlayerPed*)FindPlayerPed(-1))->Func_626c50() + 0xb8) < 0x14) {
+                        if (((CPlayerPed*)FindPlayerPed(-1))->Func_626c50()->field_b8 < 0x14) {
                             ClearPrints(0);
                             PrintMessageNow(gText_688.Get("PROS_06"), 2000, 1, 1);
                             PrintMessageNow(gText_688.Get("PROS_09"), 3000, 1, 1);
@@ -1941,7 +1942,6 @@ short __fastcall Func_550a90_68ff(unsigned pad, int /* unused edx */);          
 void* __fastcall GetPosition(int ent, int);                                                       // 0x404b30 (thiscall, a position)
 bool IsLineOfSightClear(CVector* a, CVector* b, bool c, bool d, bool e, bool f, bool g, bool h, bool i); // 0x583820
 void Func_572cd0_68ff(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
-void __fastcall Func_561860_68ff(void* obj, int, int a);                                               // 0x561860 (thiscall)
 
 // 0x68ff70
 // Draft, partial: the top-level flow (timer, slot dispatch, the 0x2d5 and 0x38b/0x2bc branches) follows the asm.
@@ -2120,22 +2120,22 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     }
     if ((unsigned)(now - this->field_24) <= 0x3e8) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
     this->field_24 = now;
-    char* b = ((CPlayerPed*)(intptr_t)ped)->Func_626c50();
+    CPlayerInfo* b = ((CPlayerPed*)(intptr_t)ped)->Func_626c50();
     if (g_9e0cb2_688) {
-        *(int*)(b + 0xb8) += 2;
-    } else if (*(int*)(b + 0xb8) >= 2) {
-        *(int*)(b + 0xb8) -= 2;
+        b->field_b8 += 2;
+    } else if (b->field_b8 >= 2) {
+        b->field_b8 -= 2;
         Func_572cd0_68ff(0x21, 1.0f);
         *(unsigned short*)((char*)param_2 + 0x756) += 1;
     } else {
-        *(int*)(b + 0xb8) = 0;
+        b->field_b8 = 0;
         F = (F & 0xfffd) | 4;
         TM = 0;
         ClearPrints(0);
         PrintMessageNow(gText_688.Get(reinterpret_cast<const char*>(0x8badbc)), 0x7d0, 1, 1);
         PrintMessageNow(gText_688.Get(reinterpret_cast<const char*>(0x8badb4)), 0xbb8, 1, 1);
     }
-    if (!(F & 0x800)) Func_561860_68ff(b, 0, 2);
+    if (!(F & 0x800)) b->Func_561860(2);
     return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
 }
 

@@ -119,7 +119,6 @@ extern float g_d0d058;                                          // 0xd0d058
 extern float g_94a3f0;                                          // 0x94a3f0
 extern float g_94b9ec;                                          // 0x94b9ec
 extern unsigned char gPlayerIndex;                              // 0xc100bc
-extern char gStreamingFocus[];                                  // 0xc10180 (+0x190 per player: +0 vehicle, +0x50 a time)
 CVector* FindPlayerSpeed(int player);                           // 0x560d60
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);      // 0x560ce0
 float GetStatModifier(int which);                               // 0x570260
@@ -391,9 +390,9 @@ void CAutomobile::Func_6d0b50(CAutomobile* p0) {
 }
 
 // 0x6d0b80
-void CAutomobile::RestoreRemap(CAutomobile* p0) {
-    if (p0->m_references) {
-        RpMaterialSetTexture_7823b0((intptr_t)p0->m_references, g_ca8080);
+void CAutomobile::CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* model) {
+    if (model->m_pPlateMaterial) {
+        RpMaterialSetTexture_7823b0((intptr_t)model->m_pPlateMaterial, g_ca8080);
         RwTextureDestroy(g_ca8080);
         g_ca8080 = 0;
         return;
@@ -1519,7 +1518,7 @@ notBuilding:
         for (int i = 0; i < 4; i++)
             wheels[i] = dm->GetLightStatus(i);
         if (!(m_typeStatus & 0xf8))
-            *(unsigned*)(gStreamingFocus + gPlayerIndex * 0x190 + 0x20) = gTimeMs;
+            gPlayerInfos[gPlayerIndex].m_nVehicleTimeCounter = gTimeMs;
         float sq = ((CVector*)m_moveSpeed)->MagnitudeSqrInline();
         if (sq > 0.00039999998989515007)
             dmgDrawCarCollidingParticles(pos, scale * imp, weapon);
@@ -4408,7 +4407,7 @@ flagsDone:
                     BlowUpCar((intptr_t)FindPlayerPed(-1), 0);
                 }
             }
-            if (*(CAutomobile**)(gStreamingFocus + gPlayerIndex * 0x190) == this) {
+            if (gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == this) {
                 remote = true;
                 goto control;
             }
@@ -4442,7 +4441,7 @@ flagsDone:
                 if ((m_typeStatus & 0xf8) == 0 && type != 3 && (m == 0x21b || type != 4) && m != 0x259 && m != 0x1b0)
                     this->Func_775260();
                 // centre of mass height: shifted by the pad after a while in the air
-                unsigned airTime = *(unsigned*)(gStreamingFocus + gPlayerIndex * 0x190 + 0x50);
+                unsigned airTime = gPlayerInfos[gPlayerIndex].m_nCarLess3WheelCounter;
                 char* hd = (*(char**)&this->m_pHandlingData);
                 if (airTime > 500 && this->m_nVehicleSubType != 3 && this->m_nVehicleSubType != 4) {
                     unsigned u = airTime - 500;
@@ -5191,7 +5190,7 @@ void CAutomobile::SetTotalDamage(char param_2) {
 void CAutomobile::Func_6d0bd0() {
     char* mi = ((char*)gModelInfos[this->m_modelIndex]);
     void* pv = FindPlayerVehicle(-1, false);
-    if ((pv == (void*)this && *(int*)(gStreamingFocus + (unsigned int)gPlayerIndex * 0x190) == 0) || *(int*)(gStreamingFocus + (unsigned int)gPlayerIndex * 0x190) == (intptr_t)this) {
+    if ((pv == (void*)this && gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == 0) || gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == (CVehicle*)this) {
         int hIdx = (unsigned char)mi[0x4a];
         char* h = gHandling_caca24[hIdx];
         this->m_mass = *(float*)(h + 0x04);

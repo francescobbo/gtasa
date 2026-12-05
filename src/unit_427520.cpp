@@ -135,7 +135,6 @@ void Func_42d290(char* v) {
 extern char g_bd6f3d;                             // 0xbd6f3d
 extern char g_9e0c00;                             // 0x9e0c00: frames until the initial burst of cars
 extern float g_9e0bfc;                            // 0x9e0bfc: a countdown in seconds
-extern int gNumRandomCars_9e0bd4;                 // 0x9e0bd4
 extern float gTimeStep;                           // 0xc0fd50
 extern unsigned gPrevTimeInMs_436, gTimeInMs_436; // 0xc0fd6c, 0xc0fd74
 char DontCreateCivilians();                               // 0x446840
@@ -2037,7 +2036,7 @@ void GenerateRandomCars() {
     if (IsPlayerInSpecialArea() && g_9e0bfc > 480.0)
         g_9e0bfc = RandomFloat(240.0f, 480.0f);
     g_9e0bfc = g_9e0bfc - (float)(gTimeStep / 50.0);
-    if (gNumRandomCars_9e0bd4 < 0x2d) {
+    if (gCarCounts[0] < 0x2d) {
         if (!g_9e0c00) {
             GenerateOneRandomCar_431fb0();
             GenerateOneRandomCar_431fb0();

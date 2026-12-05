@@ -8,3 +8,5 @@ CTaskComplexEnterCarAsDriver::CTaskComplexEnterCarAsDriver(CVehicle* veh) : CTas
 
 // 0x664150
 int CTaskComplexEnterCarAsDriver::GetTaskType() { return 701; }
+
+// 0x668590 target: ??_GCTaskComplexEnterCarAsDriver@@UAEPAXI@Z

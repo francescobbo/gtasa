@@ -47,7 +47,7 @@ def tree_lock():
 
 CODE_DIRS = ["src", "include"]
 TEXT_FILES = ["units.txt", "handoff.md", "AGENTS.md"]
-UNIQUE = re.compile(r"^[A-Za-z_]\w*_[0-9a-f]{6,8}$")  # address-tagged: one symbol per spelling
+UNIQUE = re.compile(r"^[A-Za-z_]\w*_[0-9a-f]{3,8}$")  # address-tagged (3 digits: unit-name tags like CStreamingInfo_407): one symbol per spelling
 BASE = os.path.join(ROOT, "build", "rename", "match_base.txt")
 
 

@@ -28,29 +28,13 @@ int Func_66bcf0(int a0) {
     return 1;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8b9e34[]; // 0x8b9e34
-
-// Field offsets follow the original object layout.
-class CEhBulkView_66bc00 {
-public:
-    void Func_66bc90();
-};
-
 // 0x66bc90
-void CEhBulkView_66bc00::Func_66bc90() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        *param_1 = (uintptr_t)gDraftVtable_8b9e34;
-        if (param_1[2] != 0) {
-            ((CEntity*)(param_1[2]))->CleanUpOldReference((CEntity**)(param_1 + 2));
-        }
-        ((CTaskSimple*)(param_1))->CTaskSimple::~CTaskSimple();
-        return;
-    } catch (...) {
-        gta_missing_at(0x8906f8, "unwritten exception cleanup for 0x66bc90");
-    }
+CTaskSimpleCarWaitForDoorNotToBeInUse::~CTaskSimpleCarWaitForDoorNotToBeInUse() {
+    if (field_8)
+        ((CEntity*)field_8)->CleanUpOldReference((CEntity**)&field_8);
 }
+
+// 0x670ed0 target: ??_GCTaskSimpleCarWaitForDoorNotToBeInUse@@UAEPAXI@Z
 
 bool LayoutBulkCall_6753b0(void*, int, int); // 0x6753b0
 

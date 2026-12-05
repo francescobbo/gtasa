@@ -36,8 +36,7 @@ extern float g_8a2b70;                               // 0x8a2b70
 extern float g_914680;                               // 0x914680
 extern float g_914684;                               // 0x914684
 extern float g_914688;                               // 0x914688
-extern char* g_9e21f8[];                             // 0x9e21f8
-extern char* g_9e21fc[];                             // 0x9e21fc
+extern CEntryExit* gEntryExitStack_9e2200[];         // 0x9e2200 (the entry/exit stack, defined in unit_5ead60.cpp)
 extern char g_9e2210;                                // 0x9e2210
 extern char g_9e2211;                                // 0x9e2211
 extern int g_9e2298;                                 // 0x9e2298
@@ -571,8 +570,9 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
         if (*(char*)((char*)g_9e229c + 0x32) == 0 || *self == 0) {
             return false;
         }
-        if (self[0x32] != 0 && g_9e22a0 > 1 && g_9e21fc[g_9e22a0] == (char*)g_9e229c) {
-            textKey = g_9e21f8[g_9e22a0];
+        // the original indexes the entry/exit stack at 0x9e2200 as [n + 0x9e21fc] / [n + 0x9e21f8] (= [n-1] / [n-2])
+        if (self[0x32] != 0 && g_9e22a0 > 1 && gEntryExitStack_9e2200[g_9e22a0 - 1] == g_9e229c) {
+            textKey = (char*)gEntryExitStack_9e2200[g_9e22a0 - 2];
         }
     }
     if (textKey != 0) {

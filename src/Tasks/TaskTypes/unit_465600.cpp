@@ -183,7 +183,6 @@ void Func_5b1130();                                                             
 int Func_545010();                                                                                            // 0x545010
 int Func_407ef0(int);                                                                                         // 0x407ef0
 unsigned int* MultiplyMatrixWithVector(unsigned char*, unsigned int, float*);                                 // 0x5b3320
-void* PedPoolNew(int);                                                                                       // 0x600990
 void SetCurrentWeapon(int);                                                                                        // 0x602660
 void Func_624a40(unsigned int*);                                                                              // 0x624a40
 void* Func_639c00(int);                                                                                       // 0x639c00
@@ -326,31 +325,16 @@ LAB_00465da0:
                 int obj;
                 if (param_3 == 6) {
                     if (local_28 != 0 && gStreamingInfo[local_24].loadState != '\x01') {
-                        void* p = PedPoolNew(0x7c4);
-                        if (p == 0) {
-                            obj = 0;
-                        } else {
-                            obj = (int)(intptr_t)::new (p) CCopPed(0);
-                        }
+                        obj = (int)(intptr_t)new CCopPed(0); // CPed::operator new (0x600990)
                         ((CPed*)obj)->SetCurrentWeapon(0x16);
                     } else {
-                        void* p = PedPoolNew(0x7c4);
-                        if (p == 0) {
-                            obj = 0;
-                        } else {
-                            obj = (int)(intptr_t)::new (p) CCopPed(local_28);
-                        }
+                        obj = (int)(intptr_t)new CCopPed(local_28); // CPed::operator new (0x600990)
                         if (local_28 == 0) {
                             ((CPed*)obj)->SetCurrentWeapon(0x16);
                         }
                     }
                 } else {
-                    void* p = PedPoolNew(0x79c);
-                    if (p == 0) {
-                        obj = 0;
-                    } else {
-                        obj = (int)(intptr_t)::new (p) CCivilianPed(param_3, local_24);
-                    }
+                    obj = (int)(intptr_t)new CCivilianPed(param_3, local_24); // CPed::operator new (0x600990)
                     ((CPed*)obj)->SetCurrentWeapon(0x16);
                 }
                 Func_624a40(&local_3c);

@@ -25,6 +25,7 @@ public:
     static void* operator new(size_t size); // 0x468130 the pool at 0xc018cc
     static void operator delete(void* p);   // 0x468140
     void Assign(const CPatrolRoute* o);     // 0x697070 count, then points and names up to it
+    CPatrolRoute& operator=(const CPatrolRoute& o); // 0x69bc70 Assign(&o), returns this (name from behaviour: the assignment operator)
     bool Add(const CVector* pos, const PointInfo* names); // 0x470290 appends a point and its names (false when 8 are there)
     void Reverse();                         // 0x697100
     bool Equals(CPatrolRoute* o);           // 0x690e30 count, points and names up to it

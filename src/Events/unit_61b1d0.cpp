@@ -213,15 +213,7 @@ CEscalatorOutOfLine* CEscalatorOutOfLine::Func_61ba80() {
     return this;
 }
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_61b1d0 {
-public:
-    void Func_61bac0();
-};
-
 // 0x61bac0
-void CLayoutBulkView_61b1d0::Func_61bac0() {
-    void* param_1 = (void*)this;
-    ((CEvent*)(param_1))->CEvent::~CEvent();
-    return;
+void CEscalatorOutOfLine::Func_61bac0() {
+    ((CEvent*)this)->CEvent::~CEvent();
 }

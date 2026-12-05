@@ -6,11 +6,12 @@
 #include "Entity.h"
 #include "Cam.h"
 
-// 4-byte element of the camera's array at +0x960 (cleared by its ctor 0x515d10)
-struct CCamElem4_960 {
-    CCamElem4_960() { field_0 = 0; } // 0x515d10
-    ~CCamElem4_960() {}              // 0x515d20
-    int field_0;
+// 4-byte element of the camera's array at +0x960 (cleared by its ctor 0x515d10). Name and member from
+// gta-reversed (CCamPathSplines::m_pArrPathData): 0x5ca030 reads the cutscene splines into a new[] block here.
+struct CCamPathSplines {
+    CCamPathSplines() { m_pArrPathData = 0; } // 0x515d10
+    ~CCamPathSplines() {}                     // 0x515d20
+    float* m_pArrPathData;
 };
 // a CMatrix whose ctor clears the attached rw matrix. Its copy and destructor are CMatrix's (0x5b2440, 0x5b1130):
 // the implicit ones of this class call them, so they are not declared here.
@@ -22,17 +23,19 @@ struct CCamMatrix : CMatrix {
 };
 // Func_5b2590 (Matrix.h) by value, as the original declared it (its result a temporary with a dtor)
 CCamMatrix MatrixMul(const CMatrix& a, const CMatrix& b); // 0x5b2590
-// 0x10-byte element of the camera's array at +0xcf4 (defaults from its ctor 0x51adf0)
-struct CCamElem16_cf4 {
-    CCamElem16_cf4() { // 0x51adf0
-        field_0 = -1;
-        field_4 = 1.0f;
-        field_8 = 1.0f;
-        field_c = 0.0f;
+// 0x10-byte element of the camera's array at +0xcf4 (defaults from its ctor 0x51adf0). Name and members from
+// gta-reversed (CamTweak, CCamera::m_aCamTweak[5]; the flag after the array is its
+// m_bCameraVehicleTweaksInitialized, filled per model by 0x516990).
+struct CamTweak {
+    CamTweak() { // 0x51adf0
+        ModelID = -1;
+        Dist = 1.0f;
+        Alt = 1.0f;
+        Angle = 0.0f;
     }
-    ~CCamElem16_cf4(); // 0x515d60
-    int field_0;
-    float field_4, field_8, field_c;
+    ~CamTweak(); // 0x515d60
+    int ModelID;
+    float Dist, Alt, Angle;
 };
 // 0xbfc448, the camera object. Methods by address; most camera functions still use local
 // placeholder structs with raw offsets (B/W/D/F in src/unit_516ff4.cpp).
@@ -247,7 +250,7 @@ public:
     void* field_954; // +0x954 the RenderWare camera (0x518880)
     char* field_958; // +0x958 the followed entity (a registered reference)
     char* field_95c; // +0x95c a registered reference (0x5190d0: the vehicle, or the player's ped)
-    CCamElem4_960 field_960[4]; // +0x960
+    CCamPathSplines field_960[4]; // +0x960 (gta-reversed m_aPathArray)
     char pad_970;
     unsigned char field_971; // +0x971
     char pad_972[2];
@@ -305,7 +308,7 @@ public:
     unsigned char field_cef; // +0xcef
     unsigned char field_cf0; // +0xcf0
     char pad_cf1[3];
-    CCamElem16_cf4 field_cf4[5]; // +0xcf4 (the object is at least 0xd58 bytes)
+    CamTweak field_cf4[5]; // +0xcf4 (gta-reversed m_aCamTweak; the object is at least 0xd58 bytes)
     unsigned char field_d44;     // +0xd44 per-model vehicle settings filled (0x516990)
     float field_d48;             // +0xd48 current entry (0x516a80)
     float field_d4c;             // +0xd4c

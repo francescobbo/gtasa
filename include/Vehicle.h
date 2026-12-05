@@ -11,7 +11,12 @@ void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
-    static void* operator new(size_t size);                                                         // 0x71d270 the vehicle pool, next free slot
+    // the slots that hold a registered vehicle (CPlayerInfo::m_pRemoteVehicle ...) are CVehicle*: the same calls as CEntity's, through the slot's address
+    using CEntity::RegisterReference;
+    using CEntity::CleanUpOldReference;
+    void RegisterReference(CVehicle** slot) { CEntity::RegisterReference((CEntity**)slot); }
+    void CleanUpOldReference(CVehicle** slot) { CEntity::CleanUpOldReference((CEntity**)slot); }
+    static void* operator new(size_t size);                                                       // 0x71d270 the vehicle pool, next free slot
     static void* operator new(size_t size, int handle);                                             // 0x71d280 the vehicle pool slot of a handle
     static void operator delete(void* p) { VehicleDelete_71d2e0(p); }                               // vehicle pool (also reached by every deleting dtor of the vehicle classes)
     void ClearVehicleTexture_70b120();                                                              // 0x70b120
@@ -128,7 +133,7 @@ public:
     void RemovePassenger(char* ped);                                                            // 0x70b630  (from TheScripts.cpp)
     void RemoveDriver(int a);                                                                    // 0x70b9a0  (from TheScripts.cpp)
     void ChangeLawEnforcerState(int a);                                                                    // 0x70c480  (from TheScripts.cpp)
-    void Func_71d740(int a);                                                                    // 0x71d740  (from unit_427520.cpp)
+    int Func_71d740(int a);                                                                     // 0x71d740  (from unit_427520.cpp) returns the replaced upgrade (the eax it leaves; the script 0x6e7 stores it)
     int GetRemapIndex();                                                                        // 0x70a9c0  (from unit_44a000.cpp)
     void Func_70aa60(int a);                                                                    // 0x70aa60  (from unit_44a000.cpp)
     void Func_70aa10(int a);                                                                    // 0x70aa10  (from unit_70a21d.cpp)
@@ -189,13 +194,17 @@ public:
     void Func_7712e0();                                                       // 0x7712e0 (fires the vehicle's weapon: from unit_768cb0.cpp)
     void Func_772770();                                                       // 0x772770 the fire button while the camera is in mode 3 (from unit_768cb0.cpp)
     unsigned char Func_711c40(float x, float y);                                                // 0x711c40 the wheel nearest (x, y)
-    unsigned int Func_715180(unsigned int* sectorList, int colModel, float* a, float b, float c); // 0x715180 collides this with the entities of one sector list (body: Vehicle.cpp; the caller 0x71d3a0 passes the scratch col model 0xcb93f8)
+    unsigned int Func_715180(class CPtrList* sectorList, int colModel, float* a, float b, float c); // 0x715180 collides this with the entities of one sector list (body: Vehicle.cpp; the caller 0x71d3a0 passes the scratch col model 0xcb93f8)
     void Func_719ba0(int a0);                                                                   // 0x719ba0
     bool Func_719630();                                                                                 // 0x719630
     int Func_71a660(unsigned int a0);                                                           // 0x71a660
     void Func_71a820(unsigned int a0, int a1, char a2);                                         // 0x71a820
     void Func_71cd90(char a0);                                                                  // 0x71cd90
     void Func_41cc90(char a0);                                                                  // 0x41cc90 engine on/off (bit 0x10 of +0x428 unless +0x42d&2)
+    void Func_41cc80(float v);                                                                  // 0x41cc80 m_steerAngle = v (out-of-line copy of an inline setter)
+    void Func_421fc0(float v);                                                                  // 0x421fc0 m_gasPedal = v
+    void Func_421fd0(float v);                                                                  // 0x421fd0 m_brakePedal = v
+    void Func_421f90(char v);                                                                   // 0x421f90 bit 5 of the flag byte at +0x428 = v
     float* Func_70e4d0(float* a0, int a1);                                                      // 0x70e4d0
     float* Func_70e8c0(float* a0, int a1);                                                      // 0x70e8c0
     void Func_70eb20(char a0, int a1);                                                          // 0x70eb20
@@ -250,7 +259,7 @@ public:
     unsigned char m_nTertiaryColor;   // +0x436
     unsigned char m_nQuaternaryColor; // +0x437
     char pad_438[0x45c - 0x438];
-    short m_nAlarmState; // +0x45c
+    unsigned short m_nAlarmState; // +0x45c
     char pad_45e[2];
     CPed* m_driver;                 // +0x460 (0x65a070: compared with the ped dying in it)
     CPed* m_passengers[8];          // +0x464 (0x65a070: 0x488 of them)

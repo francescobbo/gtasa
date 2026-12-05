@@ -20,6 +20,7 @@ class CPedSlots {
 public:
     void Remove(CPed* ped); // 0x6397c0
     void Update(CPed* ped); // 0x639840
+    unsigned char GetState(CPed* ped); // 0x639810 the state of the slot that holds ped, 0 if none (name from behaviour)
     CPedSlot slots[16];
 };
 typedef char CPedSlots_size_check[sizeof(CPedSlots) == 0x80 || sizeof(void*) != 4 ? 1 : -1];

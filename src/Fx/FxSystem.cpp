@@ -123,8 +123,7 @@ CFxSystem::~CFxSystem() {
         RwFree_fx1(m_sphere);
     if (m_ownsParent)
         RwMatrixDestroy(m_parent);
-    // the sound entity's inline dtor (base CAEAudioEntity): its sound member
-    ((CAESound*)m_audio.m_sound)->~CAESound();
+    // the sound entity's inline dtor (base CAEAudioEntity) destroys its sound member
 }
 
 // starts (again) with a random loop interval between the blueprint's min and max

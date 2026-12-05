@@ -5,46 +5,32 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Timer.h"
 
-// kept: 0x635ba0 takes the three dwords as scalars here; IKChain_c::Func_635ba0(int, CVector) copies the vector
-// and 0x656830 loses match
-class CBranchBulkCall_635ba0 {
-public:
-    void Call(unsigned int, unsigned int, unsigned int, unsigned int); // 0x635ba0 (+0x2c, then the three dwords at +0x30..+0x38)
-};
-
 // 0x656830
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CTaskSimpleIKPointArm::Func_656830(unsigned int param_2, int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, float param_8, int param_9) {
-    int param_1 = (intptr_t)this;
-    int* piVar1;
-    int iVar2;
-
-    piVar1 = (int*)(param_1 + 0x28);
-    if ((*(void**)&this->field_28) != (void*)0x0) {
-        this->field_28->CleanUpOldReference((CEntity**)piVar1);
-    }
-    *piVar1 = param_3;
-    if (param_3 == 0) {
-        (*(unsigned char*)&this->field_40) = 0;
+// a new target for the point-arm task: entity (referenced, +0x40 set when there is one), bone and offset, the
+// move speed and the blend time; a running chain takes the target over (0x635b80, 0x635ba0, 0x635bc0). Same
+// shape as CTaskSimpleIKLookAt::Func_6564b0 (unit_655e00.cpp).
+void CTaskSimpleIKPointArm::Func_656830(const char* name, CEntity* entity, int boneId, CVector offset, float speed, int blendTime) {
+    if (field_28)
+        field_28->CleanUpOldReference(&field_28);
+    field_28 = entity;
+    if (entity) {
+        entity->RegisterReference(&field_28);
+        field_40 = 1;
     } else {
-        ((CEntity*)param_3)->RegisterReference((CEntity**)piVar1);
-        (*(unsigned char*)&this->field_40) = 1;
+        field_40 = 0;
     }
-    (*(unsigned int*)&this->field_3c) = *(unsigned int*)&param_8;
-    (*(unsigned int*)&this->field_30.x) = param_5;
-    (*(unsigned int*)&this->field_2c) = param_4;
-    (*(unsigned int*)&this->field_30.y) = param_6;
-    (*(unsigned int*)&this->field_30.z) = param_7;
-    this->field_c = param_9;
-    iVar2 = gTimeMs;
-    (*(unsigned int*)&this->field_4c) = 0x3f800000;
-    this->field_48 = iVar2 + 999999;
-    this->field_50 = iVar2 + param_9;
-    (*(unsigned int*)&this->field_54) = 0;
-    if (((intptr_t)this->field_10) != 0) {
-        ((IKChain_c*)(this->field_10))->Func_635b80((int)(*piVar1));
-        ((CBranchBulkCall_635ba0*)((this->field_10)))->Call((*(unsigned int*)&this->field_2c), (*(unsigned int*)&this->field_30.x), (*(unsigned int*)&this->field_30.y), (*(unsigned int*)&this->field_30.z));
-        ((IKChain_c*)(this->field_10))->Func_635bc0(1);
+    field_3c = speed;
+    field_2c = boneId;
+    field_30 = offset;
+    field_c = blendTime;
+    int now = gTimeMs;
+    field_4c = 1.0f;
+    field_48 = now + 999999;
+    field_50 = now + blendTime;
+    field_54 = 0;
+    if (field_10) {
+        ((IKChain_c*)field_10)->Func_635b80((int)field_28);
+        ((IKChain_c*)field_10)->Func_635ba0(field_2c, field_30);
+        ((IKChain_c*)field_10)->Func_635bc0(1);
     }
-    return;
 }

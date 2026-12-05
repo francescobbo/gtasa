@@ -28,11 +28,11 @@ struct CList {
     int count;                                     // +0x8
 };
 
-// a {0, 0} pair built by the out-of-line 0x4b02c0 (placeholder name; 0xc bytes in every use)
-struct CPair_4b02c0 {
-    CPair_4b02c0();  // 0x4b02c0
-    ~CPair_4b02c0(); // 0x4b02d0 (empty)
-    int field_0;     // +0x0
-    void* field_4;   // +0x4
-    int field_8;     // +0x8
+// {prev, next}: the node base of everything kept in a CList (ctor 0x4b02c0, dtor 0x4b02d0 out of line). gta-reversed
+// ListItem_c. The classes that were 0xc-byte "pairs" are this node followed by their own int at +0x8.
+struct CFxListItem {
+    CFxListItem();     // 0x4b02c0
+    ~CFxListItem();    // 0x4b02d0
+    CFxListItem* prev; // +0x0
+    CFxListItem* next; // +0x4
 };

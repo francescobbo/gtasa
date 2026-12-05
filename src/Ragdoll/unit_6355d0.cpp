@@ -17,8 +17,8 @@
 // Unit 0x6355d0-0x636ad0 (split from unit_627771.cpp; start: high objmap boundary).
 
 // 0x6355d0
-CEntry_6355d0::CEntry_6355d0() {}
-// 0x6355e0 target: ??1CEntry_6355d0@@QAE@XZ
+IKChain_c::IKChain_c() {}
+// 0x6355e0 target: ??1IKChain_c@@QAE@XZ
 
 class CPed;
 int Func_634d50(int id);                          // 0x634d50 the record of a bone id
@@ -179,10 +179,10 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
         ((*(CIKBone***)&this->m_Bones))[i] = tmp[i];
     for (i = 0; i < this->m_BonesCount; i++) {
         CIKBone** bs = (*(CIKBone***)&this->m_Bones);
-        int parent = g_945e60[Func_634d50(bs[i]->field_0.field_8)].parent;
+        int parent = g_945e60[Func_634d50(bs[i]->field_8)].parent;
         if (parent > -1) {
             for (int j = 0; j < this->m_BonesCount; j++) {
-                if (bs[j]->field_0.field_8 == parent) {
+                if (bs[j]->field_8 == parent) {
                     if (bs[j])
                         bs[j]->Func_634890(bs[i]);
                     break;
@@ -335,7 +335,7 @@ void IKChain_c::Func_6362c0(int boneId, bool x, bool y, bool z, int which) {
     char* q = (char*)this;
     CIKBone* b = 0;
     for (int i = 0; i < this->m_BonesCount; i++) {
-        if ((((*(CIKBone***)&this->m_Bones))[i])->field_0.field_8 == boneId) {
+        if ((((*(CIKBone***)&this->m_Bones))[i])->field_8 == boneId) {
             b = ((*(CIKBone***)&this->m_Bones))[i];
             break;
         }
@@ -495,7 +495,7 @@ void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, int a4, int a5,
     int i = chain + 1;
     CTaskSimpleIKPointArm* s = (CTaskSimpleIKPointArm*)t->GetTaskAtSlot(i);
     if (s) {
-        s->Func_656830((unsigned)(intptr_t)name, a4, a5, *(unsigned*)&v.x, *(unsigned*)&v.y, *(unsigned*)&v.z, a7, a8);
+        s->Func_656830(name, (CEntity*)(intptr_t)a4, a5, v, a7, a8);
         return;
     }
     CTaskSimpleIKPointArm* nt = new CTaskSimpleIKPointArm(name, chain, (CEntity*)(intptr_t)a4, a5, v, a7, a8);
@@ -517,7 +517,7 @@ CIKBone* IKChain_c::Func_6359e0(int param_2) {
     if (0 < m_BonesCount) {
         piVar2 = m_Bones;
         do {
-            if (((CIKBone*)*piVar2)->field_0.field_8 == param_2) {
+            if (((CIKBone*)*piVar2)->field_8 == param_2) {
                 return (CIKBone*)m_Bones[iVar1];
             }
             iVar1 = iVar1 + 1;
@@ -544,7 +544,7 @@ void IKChain_c::Func_636320(int param_2, int param_3, float* param_4, float* par
     if (0 < m_BonesCount) {
         piVar2 = m_Bones;
         do {
-            if (((CIKBone*)*piVar2)->field_0.field_8 == param_2) {
+            if (((CIKBone*)*piVar2)->field_8 == param_2) {
                 iVar1 = (intptr_t)m_Bones[iVar1];
                 goto LAB_00636348;
             }
@@ -566,7 +566,7 @@ void IKChain_c::Func_636370(int param_2, int param_3, float param_4, float param
     if (0 < m_BonesCount) {
         piVar2 = m_Bones;
         do {
-            if (((CIKBone*)*piVar2)->field_0.field_8 == param_2) {
+            if (((CIKBone*)*piVar2)->field_8 == param_2) {
                 iVar1 = (intptr_t)m_Bones[iVar1];
                 goto LAB_00636398;
             }
@@ -588,7 +588,7 @@ void IKChain_c::Func_636410(int param_2, float param_3) {
     if (0 < m_BonesCount) {
         piVar2 = m_Bones;
         do {
-            if (((CIKBone*)*piVar2)->field_0.field_8 == param_2) {
+            if (((CIKBone*)*piVar2)->field_8 == param_2) {
                 iVar1 = (intptr_t)m_Bones[iVar1];
                 goto LAB_00636438;
             }
@@ -650,7 +650,7 @@ float IKChain_c::Func_6363c0(int id) {
     int i = 0;
     if (m_BonesCount > 0) {
         do {
-            if (((CIKBone*)m_Bones[i])->field_0.field_8 == id)
+            if (((CIKBone*)m_Bones[i])->field_8 == id)
                 return ((CIKBone*)m_Bones[i])->Func_634970();
             i++;
         } while (i < m_BonesCount);

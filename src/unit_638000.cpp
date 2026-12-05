@@ -16,7 +16,7 @@
 #include "PedSlots.h"
 #include "PtrList.h"
 #include "PtrListDouble.h"
-#include "Rec_ca3e08.h"
+#include "CoverPoint.h"
 #include "Timer.h"
 #include "Sector.h"
 #include "DataGlobalsC.h"
@@ -26,7 +26,7 @@
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
 extern CPtrListDouble gList_ca3e04_638; // 0xca3e04
-extern CRec_ca3e08 gRecs_ca3e08[100];   // 0xca3e08
+extern CCoverPoint gCoverPoints[100];   // 0xca3e08
 class CTask;
 extern unsigned short gScanCode;                   // 0xc100c0
 void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)
@@ -40,13 +40,13 @@ void Func_638000() {
     g_ca3df4_638 = 0;
     gList_ca3e04_638.Flush();
     for (int i = 0; i < 100; i++)
-        gRecs_ca3e08[i].used = 0;
+        gCoverPoints[i].used = 0;
 }
 
 // 0x638030
 void Func_638030(CEntity* e) {
     for (int i = 0; i < 100; i++) {
-        CRec_ca3e08* r = &gRecs_ca3e08[i];
+        CCoverPoint* r = &gCoverPoints[i];
         if (r->used && e == r->entity) {
             if (r->entity)
                 r->entity->CleanUpOldReference((CEntity**)&r->entity);
@@ -63,7 +63,7 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
     if (g_ca3df4_638 >= 100)
         return;
     for (int i = 0; i < 100; i++) {
-        CRec_ca3e08* r = &gRecs_ca3e08[i];
+        CCoverPoint* r = &gCoverPoints[i];
         char t = r->used;
         if (t == type) {
             switch (type) {
@@ -96,10 +96,10 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
         }
     }
     int i = 0;
-    while (gRecs_ca3e08[i].used)
+    while (gCoverPoints[i].used)
         i++;
     g_ca3df4_638++;
-    CRec_ca3e08* r = &gRecs_ca3e08[i];
+    CCoverPoint* r = &gCoverPoints[i];
     r->used = (char)type;
     r->field_2 = b;
     r->field_1 = a;
@@ -166,7 +166,7 @@ static void AddToListHead_639(CEntity* e) {
 
 extern const double g_8a3468;                           // 0x8a3468
 // 0x638c60
-// draft: walks gRecs_ca3e08 (100 records) and keeps the one with the smallest distance that passes
+// draft: walks gCoverPoints (100 records) and keeps the one with the smallest distance that passes
 // the type tests, then registers param_1 in its slot list. The sin/cos inputs (x87 argument), the
 // 1d/2d distance split and the 0x568e60 slot call are simplified placeholders, not traced yet.
 unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
@@ -174,7 +174,7 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
     int bestIdx = -1;
     int slot = 0;
     for (int i = 0; i < 100; i++) {
-        CRec_ca3e08* r = &gRecs_ca3e08[i];
+        CCoverPoint* r = &gCoverPoints[i];
         if ((unsigned char)(r->used - 1) < 3 && r->entity == 0) {
             g_ca3df4_638--;
             r->used = 0;
@@ -225,7 +225,7 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
         slot++;
     }
     if (bestIdx < 0) return 0;
-    CRec_ca3e08* out = &gRecs_ca3e08[bestIdx];
+    CCoverPoint* out = &gCoverPoints[bestIdx];
     int* s = &out->field_14;
     if (out->field_14 == param_1) return (unsigned char*)out;
     if (out->field_14 == 0) {
@@ -246,7 +246,7 @@ float Func_853d40(float x); // 0x853d40 sqrt-like (x87 argument in the original)
 // 0x638f60
 // draft: for record r (owner `who`), writes the point of its entity (type 1), the nearest of two
 // candidate points (type 2) or its own position (type 3) to out. Returns false when no point fits.
-bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
+bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
     if (r->field_18 != (intptr_t)who && r->field_14 != (intptr_t)who) return false;
     switch (r->used) {
         case 1: {
@@ -309,7 +309,7 @@ void Func_6391f0() {
     if (gReplayMode == 1)
         return;
     for (int i = 0; i < 100; i++) {
-        CRec_ca3e08* r = &gRecs_ca3e08[i];
+        CCoverPoint* r = &gCoverPoints[i];
         switch (r->used) {
             case 1: {
                 CEntity* e = r->entity;
@@ -531,12 +531,6 @@ CPedSlots* GetPedSlots() {
 void CTask::Func_639990(CTask* a0) { m_Parent = a0; }
 
 
-// Field offsets follow the original object layout.
-class CBulkView_638000 {
-public:
-    unsigned char Func_639810(int param_2);
-};
-
 // 0x638080
 void Func_638080(float* param_1, unsigned short* param_2, unsigned int* param_3, int param_4) {
     float* pfVar1;
@@ -662,23 +656,20 @@ void Func_638710(char* param_1) {
 }
 
 // 0x639810
-unsigned char CBulkView_638000::Func_639810(int param_2) {
-    int param_1 = (intptr_t)this;
-    int iVar1;
-
-    iVar1 = 0;
-    do {
-        if (*(int*)(param_1 + iVar1 * 8) == param_2) {
-            return *(unsigned char*)(param_1 + 4 + iVar1 * 8);
+unsigned char CPedSlots::GetState(CPed* ped) {
+    unsigned char state = 0;
+    for (int i = 0; i < 16; i++) {
+        if (slots[i].ped == ped) {
+            state = slots[i].state;
+            break;
         }
-        iVar1 = iVar1 + 1;
-    } while (iVar1 < 0x10);
-    return 0;
+    }
+    return state;
 }
 
 
 // 0x638830
-void CRec_ca3e08::Func_638830(CPed* ped) {
+void CCoverPoint::Func_638830(CPed* ped) {
     int param_2 = (intptr_t)ped;
     int param_1 = (intptr_t)this;
     int iVar1;
@@ -705,7 +696,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 
 // 0x6387f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CRec_ca3e08::Func_6387f0(CPed* ped) {
+void CCoverPoint::Func_6387f0(CPed* ped) {
     int param_2 = (intptr_t)ped;
     int param_1 = (intptr_t)this;
     int iVar1;
@@ -753,7 +744,7 @@ float* Func_6386c0(float* p, unsigned char a) {
 // 0x638730
 // Record test: frees a type 1-3 record whose entity is gone, then returns 1 unless the point
 // lies on the back side (dot with the record's direction <= threshold) of a type-3 record.
-unsigned char Func_638730(CRec_ca3e08* rec, float x, float y, float z) {
+unsigned char Func_638730(CCoverPoint* rec, float x, float y, float z) {
     float dx, dy, dz;
     float buf[3];
     float* dir;

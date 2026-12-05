@@ -29,7 +29,7 @@ public:
     virtual ~CTask();                  // 0x6399c0
     virtual CTask* Clone() = 0;        // overrides build a new task of their own class from their fields
     virtual CTask* GetSubTask() = 0;   // CTaskComplex: m_pSubTask, CTaskSimple: NULL
-    virtual bool IsSimple() = 0;       // CTaskSimple: true, CTaskComplex: false (0x440cf0, 0x422390)
+    virtual bool IsSimple() = 0;       // CTaskSimple: true, CTaskComplex: false (see CTaskSimple::IsSimple and CTaskComplex::IsSimple)
     virtual int GetTaskType() = 0;     // a per-class constant
     virtual void StopTimer(void* p) {} // 0x422370
     virtual bool MakeAbortable(void* a, int b, void* c) = 0;

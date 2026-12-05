@@ -1020,7 +1020,11 @@ public:
 class CEventVehicleDamageWeapon : public CEventVehicleDamage { // vtable 0x8b8444
 public:
     ~CEventVehicleDamageWeapon();           // 0x63bb50 vtable store, then a jump to ~CEventVehicleDamage (0x4b92b0)
+#ifdef CEVENT_VEHDMGWEAPON_INLINE // units whose original inlines the ctor (0x4b91f0 call, then the derived vtable store); the out-of-line copy is in unit_63bb20.cpp
     CEventVehicleDamageWeapon(CVehicle* veh, CEntity* by, int weapon) : CEventVehicleDamage(veh, by, weapon) {}
+#else
+    CEventVehicleDamageWeapon(CVehicle* veh, CEntity* by, int weapon); // 0x63bb20
+#endif
     CEvent* CloneEditable(); // 0x63bb70
     int GetEventType();
 };

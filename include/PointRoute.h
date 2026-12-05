@@ -15,6 +15,7 @@ struct CPointRoute {
     bool Equals_690d20(const CPointRoute* o);                // 0x690d20 same count and points
     bool Func_690d90(const CPointRoute* o);                  // 0x690d90 not equal (Equals_690d20, negated)
     void Reverse_690db0();                                   // 0x690db0
+    CPointRoute* Func_660870(char a0);                       // 0x660870 (deleting dtor shape, as CNodeRoute::Func_692d60: returns this; frees it to the pool at 0xc018c8 through 0x4680f0 when bit 0 of a0 is set; no caller)
     int count;
     CVector points[8];
 };

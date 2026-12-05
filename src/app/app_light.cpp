@@ -10,7 +10,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "Pool_763530.h"
+#include "MemoryHeap.h"
 #include "StaticObjects.h"
 #include "Timer.h"
 #include "Zone.h"
@@ -117,7 +117,7 @@ void SetDirectionalColour(const float* rgba) { RpLightSetColor_786280(gDirLight,
 // heap init over mem: one free block spanning it, an end marker block, the free list between the
 // sentinel nodes at +0x8 / +0x20; with lists, 0x40 size-class lists of 0x3c-byte heads (+0x38)
 // 0x763960
-void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
+void CMemoryHeap::Init(void* mem, unsigned size, int lists) {
     int* h = (int*)this;
     h[0] = (intptr_t)mem;
     char* last = (char*)mem + size - 0x10;
@@ -142,7 +142,7 @@ void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
     h[6] = first;
     if ((char)lists) {
         h[0xe] = 0;
-        h[0xe] = (intptr_t)Func_763530(0xf00);
+        h[0xe] = (intptr_t)Malloc(0xf00);
         for (int i = 0, sz = 0x10; i < 0x40; i++, sz += 0x10) {
             char* l = (char*)h[0xe] + i * 0x3c;
             *(char**)(l + 0x2c) = l;
@@ -228,62 +228,41 @@ char* Func_762e80(char* p) { return p + 0x10; }
 // 0x762e90
 char* Func_762e90(char* p) { return p - 0x10; }
 
-struct CNode_762 {
-    unsigned size;     // +0x0
-    char field_4;      // +0x4
-    char pad_5;        // +0x5
-    short field_6;     // +0x6
-    char pad_8[4];     // +0x8
-    char* field_c;     // +0xc
-    CNode_762* next;   // +0x10
-    CNode_762* prev;   // +0x14
-    char pad_18[0x14]; // +0x18
-    CNode_762* head;   // +0x2c
-    unsigned blockSz;  // +0x30
-    int field_34;      // +0x34
-    int count;         // +0x38
-    void Init_762ea0(unsigned sz);
-    void Insert_762ef0(CNode_762* n);
-    CNode_762* Find_762f10(unsigned sz);
-    void Replace_762f90(CNode_762* n);
-    void InsertSorted_762f30(CNode_762* n);
-    void InsertCount_7633c0(CNode_762* n);
-};
-
+// gta-reversed HeapBlockDesc::_GetNextLocatedBlock (as an int)
 // 0x762e60
-int Func_762e60(CNode_762* p0) { return p0->size + (intptr_t)p0 + 16; }
+int Func_762e60(HeapBlockDesc* p0) { return p0->m_nSize + (intptr_t)p0 + 16; }
 
 // 0x762ea0
-void CNode_762::Init_762ea0(unsigned sz) {
-    next = (CNode_762*)((char*)this + 0x18);
-    head = this;
-    blockSz = sz;
-    field_34 = 0;
-    count = 0;
+void CommonSize::Init(unsigned sz) {
+    m_ListStart.m_Next = (HeapFreeBlockDesc*)((char*)this + 0x18);
+    m_ListEnd.m_Prev = (HeapFreeBlockDesc*)this;
+    m_BlockSize = sz;
+    m_NumFails = 0;
+    m_NumFreeBlocks = 0;
 }
 
 // 0x762ef0
-void CNode_762::Insert_762ef0(CNode_762* n) {
-    n->next = next;
-    next->prev = n;
-    n->prev = this;
-    next = n;
+void HeapFreeBlockDesc::InsertHeapFreeBlock(HeapFreeBlockDesc* n) {
+    n->m_Next = m_Next;
+    m_Next->m_Prev = n;
+    n->m_Prev = this;
+    m_Next = n;
 }
 
 // 0x762f10
-CNode_762* CNode_762::Find_762f10(unsigned sz) {
-    CNode_762* p = next;
-    while (p->size < sz)
-        p = p->next;
+HeapFreeBlockDesc* HeapFreeBlockDesc::FindSmallestFreeBlock(unsigned sz) {
+    HeapFreeBlockDesc* p = m_Next;
+    while (p->m_nSize < sz)
+        p = p->m_Next;
     return p;
 }
 
 // 0x762f90
-void CNode_762::Replace_762f90(CNode_762* n) {
-    n->next = next;
-    next->prev = n;
-    n->prev = prev;
-    prev->next = n;
+void HeapFreeBlockDesc::ReplaceHeapFreeBlock(HeapFreeBlockDesc* n) {
+    n->m_Next = m_Next;
+    m_Next->m_Prev = n;
+    n->m_Prev = m_Prev;
+    m_Prev->m_Next = n;
 }
 
 // 0x7632b0
@@ -293,44 +272,28 @@ void Func_7632b0(char* p, int v) { *(int*)(p - 8) = v; }
 int Func_7632c0(char* p) { return *(int*)(p - 8); }
 
 // 0x7633c0
-void CNode_762::InsertCount_7633c0(CNode_762* n) {
-    n->next = next;
-    next->prev = n;
-    n->prev = this;
-    count++;
-    next = n;
+void CommonSize::Free(HeapFreeBlockDesc* n) {
+    n->m_Next = m_ListStart.m_Next;
+    m_ListStart.m_Next->m_Prev = n;
+    n->m_Prev = &m_ListStart;
+    m_NumFreeBlocks++;
+    m_ListStart.m_Next = n;
 }
 
 extern unsigned g_d13c68; // 0xd13c68
-struct CHeap_7637e0 {
-    char pad_0[0x18];
-    CNode_762* field_18; // +0x18
-    char pad_1c[0x24];
-    int field_40;                                             // +0x40 (the heap's counter, see Func_763270)
-    int field_44;                                             // +0x44
-    void Func_763270(CNode_762* p0);                          // 0x763270
-    void Func_763290(CNode_762* p0);                          // 0x763290
-    void Func_763400(CNode_762* dst, char* end, unsigned sz); // 0x763400
-    void Func_763040();                                       // 0x763040
-    void Func_763610(void* p);                                // 0x763610
-    void* MoveBlock_7637e0(CNode_762* dst, CNode_762* src);
-    void* Find_7632e0(void* p);                                 // 0x7632e0 (thiscall: this in ecx)
-    int Func_763860(int p);                                     // 0x763860 (thiscall: this in ecx, passed on)
-    void* Func_763890(void* p, unsigned* pOld, unsigned align); // 0x763890
-};
 
 // 0x763270
-void CHeap_7637e0::Func_763270(CNode_762* p0) {
-    p0->field_4 = 1;
-    p0->field_6 = field_44;
-    field_40 += p0->size + 16;
+void CMemoryHeap::RegisterMalloc(HeapFreeBlockDesc* p0) {
+    p0->m_bInUse = 1;
+    p0->m_nMemId = m_nMemId;
+    m_nMemUsed += p0->m_nSize + 16;
 }
 
 // 0x763290
-void CHeap_7637e0::Func_763290(CNode_762* p0) { field_40 += -16 - p0->size; }
+void CMemoryHeap::RegisterFree(HeapFreeBlockDesc* p0) { m_nMemUsed += -16 - p0->m_nSize; }
 
 // 0x763040
-void CHeap_7637e0::Func_763040() {
+void CMemoryHeap::IntegrityCheck() {
     int* h = (int*)this;
     int* p;
     for (p = (int*)h[6]; p != h + 8; p = (int*)p[4]) {
@@ -385,7 +348,8 @@ extern char g_8be2ec[];                              // 0x8be2ec "heap.txt"
 
 // heap dump to heap.txt: a marker per block, '*' for free ones, a "%5dK:" line header every 64 chars
 // 0x763160
-void __fastcall Func_763160(unsigned* h) {
+void CMemoryHeap::ParseHeap() {
+    unsigned* h = (unsigned*)this;
     unsigned count = 0;
     char label[16];
     int fd = FileOpenWrite(g_8be2ec);
@@ -423,70 +387,71 @@ void __fastcall Func_763160(unsigned* h) {
 // split the free block dst to sz bytes (end = the block after it); the rest is merged with
 // free neighbours and put back in the size lists or the sorted list. Thiscall, ret 0xc.
 // 0x763400
-void CHeap_7637e0::Func_763400(CNode_762* dst, char* end, unsigned sz) {
+void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBlock, unsigned sz) {
+    char* end = (char*)endBlock;
     int* h = (int*)this;
     char* d = (char*)dst;
-    CNode_762* nb = (CNode_762*)(d + sz + 0x10);
+    HeapFreeBlockDesc* nb = (HeapFreeBlockDesc*)(d + sz + 0x10);
     *(unsigned*)d = sz;
     if ((uintptr_t)nb < (uintptr_t)(end - 0x10)) {
         d[4] = 1;
-        dst->field_6 = (*(short*)&this->field_44);
+        dst->m_nMemId = (short)m_nMemId;
         h[0x10] += (int)sz + 0x10;
         *(unsigned*)nb = (unsigned)(end - (char*)nb - 0x10);
-        nb->field_c = d;
+        nb->m_PrevBlock = (HeapBlockDesc*)d;
         ((char*)nb)[4] = 0;
         *(char**)(end + 0xc) = (char*)nb;
-        CNode_762* e = (CNode_762*)nb;
-        CNode_762* nbEnd = (CNode_762*)((char*)nb + e->size + 0x10);
+        HeapFreeBlockDesc* e = nb;
+        HeapFreeBlockDesc* nbEnd = (HeapFreeBlockDesc*)((char*)nb + e->m_nSize + 0x10);
         if (((char*)nbEnd)[4] == 0) {
-            CNode_762* nx = (CNode_762*)nbEnd;
-            nx->next->prev = nx->prev;
-            nx->prev->next = nx->next;
-            nbEnd = (CNode_762*)((char*)nbEnd + nx->size + 0x10);
+            HeapFreeBlockDesc* nx = nbEnd;
+            nx->m_Next->m_Prev = nx->m_Prev;
+            nx->m_Prev->m_Next = nx->m_Next;
+            nbEnd = (HeapFreeBlockDesc*)((char*)nbEnd + nx->m_nSize + 0x10);
         }
         char* fb = (char*)nb;
-        char* pv = nb->field_c;
+        char* pv = (char*)nb->m_PrevBlock;
         if (pv != 0 && pv[4] == 0) {
-            CNode_762* pn = (CNode_762*)pv;
-            pn->next->prev = pn->prev;
-            pn->prev->next = pn->next;
+            HeapFreeBlockDesc* pn = (HeapFreeBlockDesc*)pv;
+            pn->m_Next->m_Prev = pn->m_Prev;
+            pn->m_Prev->m_Next = pn->m_Next;
             fb = pv;
         }
-        CNode_762* f = (CNode_762*)fb;
-        f->size = (unsigned)((char*)nbEnd - fb - 0x10);
-        nbEnd->field_c = fb;
-        if (h[0xe] != 0 && f->size <= 0x400) {
-            unsigned idx = f->size >> 4;
-            CNode_762* base = (CNode_762*)((char*)h[0xe] + (idx * 15) * 4 - 0x3c);
-            f->next = base->next;
-            base->next->prev = f;
-            f->prev = base;
-            base->count++;
-            base->next = f;
+        HeapFreeBlockDesc* f = (HeapFreeBlockDesc*)fb;
+        f->m_nSize = (unsigned)((char*)nbEnd - fb - 0x10);
+        nbEnd->m_PrevBlock = (HeapBlockDesc*)fb;
+        if (m_paCommonSizes != 0 && f->m_nSize <= 0x400) {
+            unsigned idx = f->m_nSize >> 4;
+            CommonSize* base = (CommonSize*)((char*)m_paCommonSizes + (idx * 15) * 4 - 0x3c);
+            f->m_Next = base->m_ListStart.m_Next;
+            base->m_ListStart.m_Next->m_Prev = f;
+            f->m_Prev = &base->m_ListStart;
+            base->m_NumFreeBlocks++;
+            base->m_ListStart.m_Next = f;
             return;
         }
-        CNode_762* p = this->field_18;
-        if (p->size < f->size) {
+        HeapFreeBlockDesc* p = this->m_FreeListBegin.m_Next;
+        if (p->m_nSize < f->m_nSize) {
             do
-                p = p->next;
-            while (p->size < f->size);
+                p = p->m_Next;
+            while (p->m_nSize < f->m_nSize);
         }
-        p = p->prev;
-        f->next = p->next;
-        p->next->prev = f;
-        f->prev = p;
-        p->next = f;
+        p = p->m_Prev;
+        f->m_Next = p->m_Next;
+        p->m_Next->m_Prev = f;
+        f->m_Prev = p;
+        p->m_Next = f;
         return;
     }
     *(unsigned*)d = (unsigned)(end - d - 0x10);
     *(char**)(end + 0xc) = d;
     d[4] = 1;
-    dst->field_6 = (*(short*)&this->field_44);
+    dst->m_nMemId = (short)m_nMemId;
     h[0x10] += *(int*)d + 0x10;
 }
 
 // 0x763530
-void* CPool_763530::Func_763530(unsigned size) {
+void* CMemoryHeap::Malloc(unsigned size) {
     int* h = (int*)this;
     if (size & 0xf)
         size = (size & ~0xfu) + 0x10;
@@ -511,12 +476,12 @@ void* CPool_763530::Func_763530(unsigned size) {
             } while (off < 0xf00);
         }
     }
-    CNode_762* p;
-    for (p = (CNode_762*)h[6]; (char*)p != (char*)(h + 8); p = p->next) {
+    HeapFreeBlockDesc* p;
+    for (p = (HeapFreeBlockDesc*)h[6]; (char*)p != (char*)(h + 8); p = p->m_Next) {
         if (*(unsigned*)p >= size) {
-            *(char**)((*(char**)&p->next) + 0x14) = (*(char**)&p->prev);
-            *(char**)((*(char**)&p->prev) + 0x10) = (*(char**)&p->next);
-            ((CHeap_7637e0*)this)->Func_763400((CNode_762*)p, (char*)p + 0x10 + *(unsigned*)p, size);
+            *(char**)((*(char**)&p->m_Next) + 0x14) = (*(char**)&p->m_Prev);
+            *(char**)((*(char**)&p->m_Prev) + 0x10) = (*(char**)&p->m_Next);
+            FillInBlockData(p, (HeapBlockDesc*)((char*)p + 0x10 + *(unsigned*)p), size);
             return (char*)p + 0x10;
         }
     }
@@ -524,7 +489,7 @@ void* CPool_763530::Func_763530(unsigned size) {
 }
 
 // 0x763610
-void CHeap_7637e0::Func_763610(void* p) {
+void CMemoryHeap::Free(void* p) {
     if (!p)
         return;
     int* h = (int*)this;
@@ -568,9 +533,9 @@ void CHeap_7637e0::Func_763610(void* p) {
 }
 
 // 0x763700
-void* CPool_763530::Func_763700(void* p, unsigned size) {
+void* CMemoryHeap::Realloc(void* p, unsigned size) {
     if (!p)
-        return ((CPool_763530*)this)->Func_763530(size);
+        return Malloc(size);
     int* h = (int*)this;
     char* node = (char*)p - 0x10;
     if (size & 0xf)
@@ -578,7 +543,7 @@ void* CPool_763530::Func_763700(void* p, unsigned size) {
     unsigned sA = *(unsigned*)node;
     if (size <= sA) {
         h[0x10] += -16 - (int)sA;
-        ((CHeap_7637e0*)this)->Func_763400((CNode_762*)node, node + sA + 0x10, size);
+        FillInBlockData((HeapFreeBlockDesc*)node, (HeapBlockDesc*)(node + sA + 0x10), size);
         return p;
     }
     char* nb = node + sA + 0x10;
@@ -589,56 +554,56 @@ void* CPool_763530::Func_763700(void* p, unsigned size) {
             *(char**)(*(char**)(nb + 0x10) + 0x14) = *(char**)(nb + 0x14);
             *(char**)(*(char**)(nb + 0x14) + 0x10) = *(char**)(nb + 0x10);
             h[0x10] += -16 - (int)sA;
-            ((CHeap_7637e0*)this)->Func_763400((CNode_762*)node, nbEnd, size);
+            FillInBlockData((HeapFreeBlockDesc*)node, (HeapBlockDesc*)nbEnd, size);
             return p;
         }
     }
-    void* r = ((CPool_763530*)this)->Func_763530(size);
+    void* r = Malloc(size);
     if (r == 0)
         return 0;
     memmove(r, p, sA);
-    ((CHeap_7637e0*)this)->Func_763610(p);
+    Free(p);
     return r;
 }
 
 // 0x763890
-void* CHeap_7637e0::Func_763890(void* p, unsigned* pOld, unsigned align) {
+void* CMemoryHeap::Func_763890(void* p, unsigned* pOld, unsigned align) {
     unsigned old = *pOld;
-    CNode_762* N = (CNode_762*)(char*)Find_7632e0(p);
+    HeapFreeBlockDesc* N = (HeapFreeBlockDesc*)(char*)WhereShouldMemoryMove(p);
     if (!N)
         return p;
     unsigned mask = ~(align - 1);
     unsigned sA = *(unsigned*)((char*)p - 0x10);
     unsigned mid = ((uintptr_t)p + sA - old) & mask;
-    int saved = field_44;
-    field_44 = *(short*)((char*)p - 0xa);
+    int saved = m_nMemId;
+    m_nMemId = *(short*)((char*)p - 0xa);
     char* newp = (char*)N + 0x10;
-    *(char**)((*(char**)&N->next) + 0x14) = (*(char**)&N->prev);
-    *(char**)((*(char**)&N->prev) + 0x10) = (*(char**)&N->next);
-    Func_763400((CNode_762*)N, (char*)N + *(unsigned*)(char*)N + 0x10, sA);
-    field_44 = saved;
+    *(char**)((*(char**)&N->m_Next) + 0x14) = (*(char**)&N->m_Prev);
+    *(char**)((*(char**)&N->m_Prev) + 0x10) = (*(char**)&N->m_Next);
+    FillInBlockData(N, (HeapBlockDesc*)((char*)N + *(unsigned*)(char*)N + 0x10), sA);
+    m_nMemId = saved;
     memmove(newp, p, old - (uintptr_t)p);
     unsigned dst = (sA - mid + (uintptr_t)newp) & mask;
     memmove((void*)dst, (void*)*pOld, mid);
     *pOld = dst;
     g_d13c68 += sA;
-    Func_763610(p);
+    Free(p);
     return newp;
 }
 
 // 0x7637e0
-void* CHeap_7637e0::MoveBlock_7637e0(CNode_762* dst, CNode_762* src) {
-    int saved = field_44;
-    field_44 = src->field_6;
-    dst->next->prev = dst->prev;
-    dst->prev->next = dst->next;
+void* CMemoryHeap::MoveHeapBlock(HeapFreeBlockDesc* dst, HeapFreeBlockDesc* src) {
+    int saved = m_nMemId;
+    m_nMemId = src->m_nMemId;
+    dst->m_Next->m_Prev = dst->m_Prev;
+    dst->m_Prev->m_Next = dst->m_Next;
     void* dstData = (char*)dst + 0x10;
-    Func_763400(dst, (char*)dst + dst->size + 0x10, src->size);
-    field_44 = saved;
+    FillInBlockData(dst, (HeapBlockDesc*)((char*)dst + dst->m_nSize + 0x10), src->m_nSize);
+    m_nMemId = saved;
     void* srcData = (char*)src + 0x10;
-    memcpy(dstData, srcData, src->size);
-    g_d13c68 += src->size;
-    Func_763610(srcData);
+    memcpy(dstData, srcData, src->m_nSize);
+    g_d13c68 += src->m_nSize;
+    Free(srcData);
     return dstData;
 }
 
@@ -697,7 +662,7 @@ void Func_762db0() {
 }
 
 // 0x762fc0
-CPool_763530::CPool_763530() { field_0 = 0; }
+CMemoryHeap::CMemoryHeap() { m_FirstBlock = 0; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -731,15 +696,15 @@ void Func_762e20() {
 }
 
 // 0x762f30
-void CNode_762::InsertSorted_762f30(CNode_762* n) {
-    CNode_762* p = next;
-    while (p->size < n->size)
-        p = p->next;
-    CNode_762* q = p->prev;
-    n->next = q->next;
-    q->next->prev = n;
-    n->prev = q;
-    q->next = n;
+void HeapFreeBlockDesc::InsertOrderedHeapFreeBlock(HeapFreeBlockDesc* n) {
+    HeapFreeBlockDesc* p = m_Next;
+    while (p->m_nSize < n->m_nSize)
+        p = p->m_Next;
+    HeapFreeBlockDesc* q = p->m_Prev;
+    n->m_Next = q->m_Next;
+    q->m_Next->m_Prev = n;
+    n->m_Prev = q;
+    q->m_Next = n;
 }
 
 // 0x762fd0
@@ -773,12 +738,12 @@ void __fastcall Func_7633e0(void** p) {
     *p = 0;
 }
 
-// 0x7637e0 (free function here; the member MoveBlock_7637e0 above is thiscall) (declcheck-ok: the original calls it with the ecx Find_7632e0 leaves behind, no mov ecx before the call at 0x763876)
+// 0x7637e0 (free function here; the member MoveHeapBlock above is thiscall) (declcheck-ok: the original calls it with the ecx WhereShouldMemoryMove leaves behind, no mov ecx before the call at 0x763876)
 void* __stdcall Func_7637e0(void* dst, void* src);
 
 // 0x7632e0
 // Find in the size-sorted list at this+0x18; float test against this+0x3c. Thiscall, ret 4.
-void* CHeap_7637e0::Find_7632e0(void* p) {
+void* CMemoryHeap::WhereShouldMemoryMove(void* p) {
     char* base = (char*)p;
     unsigned a = *(unsigned*)(base - 0x10);
     unsigned esi = a;
@@ -789,7 +754,7 @@ void* CHeap_7637e0::Find_7632e0(void* p) {
         esi += *(unsigned*)q + 0x10;
     if (esi == a)
         return 0;
-    char* node = ((char*)this->field_18);
+    char* node = ((char*)this->m_FreeListBegin.m_Next);
     while (*(unsigned*)node < a)
         node = *(char**)(node + 0x10);
     unsigned size = *(unsigned*)node;
@@ -805,8 +770,8 @@ void* CHeap_7637e0::Find_7632e0(void* p) {
 }
 
 // 0x763860
-int CHeap_7637e0::Func_763860(int p) {
-    void* r = Find_7632e0((void*)p);
+int CMemoryHeap::MoveMemory(int p) {
+    void* r = WhereShouldMemoryMove((void*)p);
     if (r != 0)
         return (intptr_t)Func_7637e0(r, (void*)(p - 0x10));
     return p;

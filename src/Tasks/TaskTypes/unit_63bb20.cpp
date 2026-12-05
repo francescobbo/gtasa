@@ -18,6 +18,10 @@
 #include "AnimBlock.h"
 #include "AnimBlendAssocGroup.h"
 
+// 0x63bb20
+CEventVehicleDamageWeapon::CEventVehicleDamageWeapon(CVehicle* veh, CEntity* by, int weapon)
+    : CEventVehicleDamage(veh, by, weapon) {}
+
 // 0x63bb50
 CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
 
@@ -87,42 +91,7 @@ extern double gMoreDraft_8a22b0;        // 0x8a22b0
 extern float gMoreDraft_8a1f30;         // 0x8a1f30
 extern unsigned char gMoreDraft_ca495d; // 0xca495d
 
-// Field offsets follow the original object layout.
-
-// kept: this is the out-of-line CEventVehicleDamageWeapon ctor; a real ::new of the class (or of the abstract base) makes
-// it 16% (the base ctor is called on an object that is not constructed here), so the bare 0x4b91f0 call stays on a view
-class CVtBulkCall_4b91f0 {
-public:
-    unsigned int* Call(CVehicle* veh, CEntity* by, int weapon); // 0x4b91f0
-};
-extern void* gDraftVtable_8b8444[]; // 0x8b8444
-void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
-
-// Field offsets follow the original object layout.
-class CVtBulkView_63bb20 {
-public:
-    unsigned int* Func_63bb20(CVehicle* veh, CEntity* by, int weapon);
-    unsigned int* Func_63bbd0(unsigned char param_2);
-};
-
-// 0x63bb20
-unsigned int* CVtBulkView_63bb20::Func_63bb20(CVehicle* veh, CEntity* by, int weapon) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_4b91f0*)(param_1))->Call(veh, by, weapon);
-    *param_1 = (uintptr_t)gDraftVtable_8b8444;
-    return param_1;
-}
-
-// 0x63bbd0
-unsigned int* CVtBulkView_63bb20::Func_63bbd0(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8b8444;
-    ((CEventVehicleDamage*)(param_1))->CEventVehicleDamage::~CEventVehicleDamage();
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_4bd3e0((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
+// 0x63bbd0 target: ??_GCEventVehicleDamageWeapon@@UAEPAXI@Z
 
 unsigned char* GetAnimationBlock(char*);    // 0x4dda70
 unsigned char* GetAnimBlockName(int);      // 0x4ddb90

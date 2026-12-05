@@ -101,7 +101,7 @@ char* LoadLine(FILE* f) {
 // 0x547070
 char* ReadLineFromBuffer_547070(char** buf, int* size) {
     unsigned char* p = (unsigned char*)*buf;
-    char* out = gColPluginBuf;
+    char* out = gColPluginBuf.bytes;
     if (*size < 1 || !*p)
         return 0;
     while (*p != '\n' && *p) {
@@ -114,7 +114,7 @@ char* ReadLineFromBuffer_547070(char** buf, int* size) {
     }
     *buf = (char*)p + 1;
     *out = 0;
-    char* l = gColPluginBuf;
+    char* l = gColPluginBuf.bytes;
     if ((unsigned char)*l <= 0x20)
         while (*l) {
             l++;

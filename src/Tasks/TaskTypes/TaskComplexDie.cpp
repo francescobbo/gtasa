@@ -7,6 +7,7 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "PlayerPed.h"
+#include "PlayerInfo.h"
 #include "AEAudioEntity.h"
 #include "AEAudioPlatform.h"
 
@@ -72,8 +73,7 @@ void CTaskComplexDie::Func_6523d0(unsigned int param_2) {
             bVar1 = ((CPed*)((void*)param_2))->IsPlayer();
             if (bVar1) {
                 pvVar2 = FindPlayerPed(-1);
-                pvVar2 = ((CPlayerPed*)(pvVar2))->Func_626c50();
-                if (*(char*)((intptr_t)pvVar2 + 0x146) != '\0') {
+                if (((CPlayerPed*)(pvVar2))->Func_626c50()->field_146 != '\0') {
                     return;
                 }
             }

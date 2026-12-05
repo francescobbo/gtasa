@@ -3529,9 +3529,9 @@ void Func_5c9e50(float* out, float* spl, float t, unsigned* idx) {
 // 0x5ca000
 void CCamera::Func_5ca000() {
     for (int i = 0; i < 4; i++) {
-        if (field_960[i].field_0) {
-            operator delete((void*)field_960[i].field_0);
-            field_960[i].field_0 = 0;
+        if (field_960[i].m_pArrPathData) {
+            operator delete((void*)field_960[i].m_pArrPathData);
+            field_960[i].m_pArrPathData = 0;
         }
     }
 }
@@ -3542,15 +3542,15 @@ char* LoadLine(FILE* f); // 0x547000
 // 0x5ca030
 void CCamera::Func_5ca030(FILE* f) {
     for (int i = 0; i < 4; i++)
-        if (field_960[i].field_0) {
-            operator delete((void*)field_960[i].field_0);
-            field_960[i].field_0 = 0;
+        if (field_960[i].m_pArrPathData) {
+            operator delete((void*)field_960[i].m_pArrPathData);
+            field_960[i].m_pArrPathData = 0;
         }
     int block = -1;
     int left = 0;
     bool wantCount = true;
     float* out;
-    CCamElem4_960* slot = &field_960[-1];
+    CCamPathSplines* slot = &field_960[-1];
     for (char* line = LoadLine(f); line; line = LoadLine(f)) {
         if (*line == '#' || !*line)
             continue;
@@ -3566,9 +3566,9 @@ void CCamera::Func_5ca030(FILE* f) {
             sscanf(line, "%d", &left);
             unsigned n = (block == 0 || block == 1 ? left * 4 : left * 10) + 1;
             float* a = (float*)operator new(n > 0x3fffffff ? 0xffffffff : n * 4); // new[]-style saturating size (0x5ca0f7)
-            slot->field_0 = (intptr_t)a;
+            slot->m_pArrPathData = a;
             a[0] = (float)left;
-            out = (float*)(slot->field_0 + 4);
+            out = (float*)((intptr_t)slot->m_pArrPathData + 4); // byte arithmetic on the reloaded pointer: the typed +1 scores lower
             wantCount = false;
         } else if (*line == ';')
             wantCount = true;
@@ -4039,7 +4039,7 @@ void Func_5cb4b0() {
     g_c4edd8 = g_9141a4;
     g_c51074 = g_c0f694 != 0;
     g_c51070 = g_c0d05c;
-    g_c51090_la[0] = g_c51090_la[1] = g_c51090_la[2] = 0.0f;
+    g_c51090_la.x = g_c51090_la.y = g_c51090_la.z = 0.0f;
     memset(gCutModelIds_c50230, 0, sizeof(gCutModelIds_c50230));
     gNumCutText_c5105c = 0;
     gNextCutText_c51060 = 0;
@@ -4112,10 +4112,10 @@ void Func_5cb4b0() {
                         t.field_11 = 1;
                         t.ProcessPed(pl);
                     }
-                    g_c51090_la[0] = x;
-                    g_c51090_la[1] = y;
-                    g_c51090_la[2] = z;
-                    SetIplExtraPos((CVector*)g_c51090_la);
+                    g_c51090_la.x = x;
+                    g_c51090_la.y = y;
+                    g_c51090_la.z = z;
+                    SetIplExtraPos(&g_c51090_la);
                     SetPopulationEnabled(0);
                     float v[3] = {x, y, z};
                     LoadScene_40fd60(v);
@@ -4355,7 +4355,7 @@ void Func_5cc460() {
     g_c51050 = 1;
     if (!gCutCamLoaded)
         return;
-    gCamera.Func_518450((CVector*)g_c51090_la);
+    gCamera.Func_518450(&g_c51090_la);
     gCamera.Func_519280(2);
     gCamera.Func_5188c0();
     SetHelpMessage(0, 1, 0, 0);
@@ -4369,19 +4369,19 @@ void StreamingEnableTimer();         // 0x57a920
 // starts the cutscene: every object to the offset (plus its animation's first translation), into the world
 // 0x5cc4e0
 void Func_5cc4e0() {
-    g_c51090_la[2] = (float)(g_c51090_la[2] + 1.0);
+    g_c51090_la.z = (float)(g_c51090_la.z + 1.0);
     for (int i = gNumCutObjects_c51054; i;) {
         char* assoc = GetAnimHierarchy(((CCutsceneObject*)g_c50f88[i - 1])->m_rwObject);
         i--;
         CCutsceneObject* o = (CCutsceneObject*)g_c50f88[i];
         if (!assoc) {
             CVector* p = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-            p->x = g_c51090_la[0];
-            p->y = g_c51090_la[1];
-            p->z = g_c51090_la[2];
-            o->m_offset.x = g_c51090_la[0];
-            o->m_offset.y = g_c51090_la[1];
-            o->m_offset.z = g_c51090_la[2];
+            p->x = g_c51090_la.x;
+            p->y = g_c51090_la.y;
+            p->z = g_c51090_la.z;
+            o->m_offset.x = g_c51090_la.x;
+            o->m_offset.y = g_c51090_la.y;
+            o->m_offset.z = g_c51090_la.z;
         } else if (o->m_attachBone) {
             *(unsigned short*)(assoc + 0x2e) &= 0xffbf;
             *(unsigned short*)(assoc + 0x2e) |= 1;
@@ -4399,12 +4399,12 @@ void Func_5cc4e0() {
                 tz = (float)(*(short*)(frame + 0xe) * (1.0 / 1024));
             }
             CVector* p = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-            p->x = tx + g_c51090_la[0];
-            p->y = ty + g_c51090_la[1];
-            p->z = tz + g_c51090_la[2];
-            o->m_offset.x = g_c51090_la[0] + tx;
-            o->m_offset.y = ty + g_c51090_la[1];
-            o->m_offset.z = tz + g_c51090_la[2];
+            p->x = tx + g_c51090_la.x;
+            p->y = ty + g_c51090_la.y;
+            p->z = tz + g_c51090_la.z;
+            o->m_offset.x = g_c51090_la.x + tx;
+            o->m_offset.y = ty + g_c51090_la.y;
+            o->m_offset.z = tz + g_c51090_la.z;
             *(unsigned short*)(assoc + 0x2e) |= 1;
         }
         WorldAdd((CCutsceneObject*)g_c50f88[i]);
@@ -4437,7 +4437,7 @@ bool IsSkipPressed();                                                          /
 // effects, subtitles, special model animations, the skip check
 // 0x5cc740
 void Func_5cc740() {
-    SetIplExtraPos((CVector*)g_c51090_la);
+    SetIplExtraPos(&g_c51090_la);
     if (g_bd6f38 == 1) {
         SuspendCounter();
         Func_5cc1d0();

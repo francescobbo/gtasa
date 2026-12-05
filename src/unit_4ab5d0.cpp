@@ -988,426 +988,68 @@ void FxInfoGroundCollide_c::GetValue(float time, float sysTime, float dt, float 
 
 // 0x4aefe0 target: ??_GFxInfoSmoke_c@@UAEPAXI@Z
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8a4180[]; // 0x8a4180
+// The out-of-line dtors below are the implicit ones (emitted next to each class's ctor; unreferenced in the original:
+// only the scalar deleting dtors above run).
+// 0x4ab940 target: ??1FxInfoEmSize_c@@UAE@XZ
 
-// Field offsets follow the original object layout.
-class CEhBulkView_4ab5d0 {
-public:
-    void Func_4ab940();
-    void Func_4aba70();
-    void Func_4abb80();
-    void Func_4abca0();
-    void Func_4abdb0();
-    void Func_4abec0();
-    void Func_4abfe0();
-    void Func_4ac100();
-    void Func_4ac210();
-    void Func_4ac420();
-    void Func_4ac560();
-    void Func_4ac6c0();
-    void Func_4ac870();
-    void Func_4aca50();
-    void Func_4acb30();
-    void Func_4acc90();
-    void Func_4ace60();
-    void Func_4acf80();
-    void Func_4ad060();
-    void Func_4ad150();
-    void Func_4ad2f0();
-    void Func_4ad440();
-    void Func_4ad560();
-    void Func_4ad650();
-    void Func_4ad790();
-    void Func_4ad8f0();
-    void Func_4ada50();
-    void Func_4adb80();
-    void Func_4add80();
-    void Func_4ade60();
-    void Func_4ae040();
-    void Func_4ae1a0();
-};
+// 0x4aba70 target: ??1FxInfoEmSpeed_c@@UAE@XZ
 
-// 0x4ab940
-void CEhBulkView_4ab5d0::Func_4ab940() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x8850c8, "unwritten exception cleanup for 0x4ab940");
-    }
-}
+// 0x4abb80 target: ??1FxInfoEmDir_c@@UAE@XZ
 
-// 0x4aba70
-void CEhBulkView_4ab5d0::Func_4aba70() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885108, "unwritten exception cleanup for 0x4aba70");
-    }
-}
+// 0x4abca0 target: ??1FxInfoEmAngle_c@@UAE@XZ
 
-// 0x4abb80
-void CEhBulkView_4ab5d0::Func_4abb80() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885148, "unwritten exception cleanup for 0x4abb80");
-    }
-}
+// 0x4abdb0 target: ??1FxInfoEmLife_c@@UAE@XZ
 
-// 0x4abca0
-void CEhBulkView_4ab5d0::Func_4abca0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885188, "unwritten exception cleanup for 0x4abca0");
-    }
-}
+// 0x4abec0 target: ??1FxInfoEmPos_c@@UAE@XZ
 
-// 0x4abdb0
-void CEhBulkView_4ab5d0::Func_4abdb0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x8851c8, "unwritten exception cleanup for 0x4abdb0");
-    }
-}
+// 0x4abfe0 target: ??1FxInfoEmWeather_c@@UAE@XZ
 
-// 0x4abec0
-void CEhBulkView_4ab5d0::Func_4abec0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885208, "unwritten exception cleanup for 0x4abec0");
-    }
-}
+// 0x4ac100 target: ??1FxInfoEmRotation_c@@UAE@XZ
 
-// 0x4abfe0
-void CEhBulkView_4ab5d0::Func_4abfe0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885248, "unwritten exception cleanup for 0x4abfe0");
-    }
-}
+// 0x4ac210 target: ??1FxInfoNoise_c@@UAE@XZ
 
-// 0x4ac100
-void CEhBulkView_4ab5d0::Func_4ac100() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885288, "unwritten exception cleanup for 0x4ac100");
-    }
-}
+// 0x4ac420 target: ??1FxInfoForce_c@@UAE@XZ
 
-// 0x4ac210
-void CEhBulkView_4ab5d0::Func_4ac210() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x8852c8, "unwritten exception cleanup for 0x4ac210");
-    }
-}
+// 0x4ac560 target: ??1FxInfoFriction_c@@UAE@XZ
 
-// 0x4ac420
-void CEhBulkView_4ab5d0::Func_4ac420() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885308, "unwritten exception cleanup for 0x4ac420");
-    }
-}
+// 0x4ac6c0 target: ??1FxInfoAttractPt_c@@UAE@XZ
 
-// 0x4ac560
-void CEhBulkView_4ab5d0::Func_4ac560() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885348, "unwritten exception cleanup for 0x4ac560");
-    }
-}
+// 0x4ac870 target: ??1FxInfoAttractLine_c@@UAE@XZ
 
-// 0x4ac6c0
-void CEhBulkView_4ab5d0::Func_4ac6c0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885388, "unwritten exception cleanup for 0x4ac6c0");
-    }
-}
+// 0x4aca50 target: ??1FxInfoGroundCollide_c@@UAE@XZ
 
-// 0x4ac870
-void CEhBulkView_4ab5d0::Func_4ac870() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x8853c8, "unwritten exception cleanup for 0x4ac870");
-    }
-}
+// 0x4acb30 target: ??1FxInfoWind_c@@UAE@XZ
 
-// 0x4aca50
-void CEhBulkView_4ab5d0::Func_4aca50() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885408, "unwritten exception cleanup for 0x4aca50");
-    }
-}
+// 0x4acc90 target: ??1FxInfoJitter_c@@UAE@XZ
 
-// 0x4acb30
-void CEhBulkView_4ab5d0::Func_4acb30() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885448, "unwritten exception cleanup for 0x4acb30");
-    }
-}
+// 0x4ace60 target: ??1FxInfoRotSpeed_c@@UAE@XZ
 
-// 0x4acc90
-void CEhBulkView_4ab5d0::Func_4acc90() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885488, "unwritten exception cleanup for 0x4acc90");
-    }
-}
+// 0x4acf80 target: ??1FxInfoFloat_c@@UAE@XZ
 
-// 0x4ace60
-void CEhBulkView_4ab5d0::Func_4ace60() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x8854c8, "unwritten exception cleanup for 0x4ace60");
-    }
-}
+// 0x4ad060 target: ??1FxInfoUnderwater_c@@UAE@XZ
 
-// 0x4acf80
-void CEhBulkView_4ab5d0::Func_4acf80() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885508, "unwritten exception cleanup for 0x4acf80");
-    }
-}
+// 0x4ad150 target: ??1FxInfoColour_c@@UAE@XZ
 
-// 0x4ad060
-void CEhBulkView_4ab5d0::Func_4ad060() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885548, "unwritten exception cleanup for 0x4ad060");
-    }
-}
+// 0x4ad2f0 target: ??1FxInfoSize_c@@UAE@XZ
 
-// 0x4ad150
-void CEhBulkView_4ab5d0::Func_4ad150() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885588, "unwritten exception cleanup for 0x4ad150");
-    }
-}
+// 0x4ad440 target: ??1FxInfoSpriteRect_c@@UAE@XZ
 
-// 0x4ad2f0
-void CEhBulkView_4ab5d0::Func_4ad2f0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x8855c8, "unwritten exception cleanup for 0x4ad2f0");
-    }
-}
+// 0x4ad560 target: ??1FxInfoHeatHaze_c@@UAE@XZ
 
-// 0x4ad440
-void CEhBulkView_4ab5d0::Func_4ad440() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo255_c*)(param_1 + 2))->FxInterpInfo255_c::~FxInterpInfo255_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885608, "unwritten exception cleanup for 0x4ad440");
-    }
-}
+// 0x4ad650 target: ??1FxInfoTrail_c@@UAE@XZ
 
-// 0x4ad560
-void CEhBulkView_4ab5d0::Func_4ad560() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo255_c*)(param_1 + 2))->FxInterpInfo255_c::~FxInterpInfo255_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885648, "unwritten exception cleanup for 0x4ad560");
-    }
-}
+// 0x4ad790 target: ??1FxInfoFlat_c@@UAE@XZ
 
-// 0x4ad650
-void CEhBulkView_4ab5d0::Func_4ad650() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885688, "unwritten exception cleanup for 0x4ad650");
-    }
-}
+// 0x4ad8f0 target: ??1FxInfoDir_c@@UAE@XZ
 
-// 0x4ad790
-void CEhBulkView_4ab5d0::Func_4ad790() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x8856c8, "unwritten exception cleanup for 0x4ad790");
-    }
-}
+// 0x4ada50 target: ??1FxInfoAnimTexture_c@@UAE@XZ
 
-// 0x4ad8f0
-void CEhBulkView_4ab5d0::Func_4ad8f0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885708, "unwritten exception cleanup for 0x4ad8f0");
-    }
-}
+// 0x4adb80 target: ??1FxInfoColourRange_c@@UAE@XZ
 
-// 0x4ada50
-void CEhBulkView_4ab5d0::Func_4ada50() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfo32_c*)(param_1 + 2))->FxInterpInfo32_c::~FxInterpInfo32_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885748, "unwritten exception cleanup for 0x4ada50");
-    }
-}
+// 0x4add80 target: ??1FxInfoSelfLit_c@@UAE@XZ
 
-// 0x4adb80
-void CEhBulkView_4ab5d0::Func_4adb80() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885788, "unwritten exception cleanup for 0x4adb80");
-    }
-}
+// 0x4ade60 target: ??1FxInfoColourBright_c@@UAE@XZ
 
-// 0x4add80
-void CEhBulkView_4ab5d0::Func_4add80() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x8857c8, "unwritten exception cleanup for 0x4add80");
-    }
-}
+// 0x4ae040 target: ??1FxInfoSmoke_c@@UAE@XZ
 
-// 0x4ade60
-void CEhBulkView_4ab5d0::Func_4ade60() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885808, "unwritten exception cleanup for 0x4ade60");
-    }
-}
-
-// 0x4ae040
-void CEhBulkView_4ab5d0::Func_4ae040() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoU255_c*)(param_1 + 2))->FxInterpInfoU255_c::~FxInterpInfoU255_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885848, "unwritten exception cleanup for 0x4ae040");
-    }
-}
-
-// 0x4ae1a0
-void CEhBulkView_4ab5d0::Func_4ae1a0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        ((FxInterpInfoFloat_c*)(param_1 + 2))->FxInterpInfoFloat_c::~FxInterpInfoFloat_c();
-        *param_1 = (uintptr_t)gDraftVtable_8a4180;
-        return;
-    } catch (...) {
-        gta_missing_at(0x885888, "unwritten exception cleanup for 0x4ae1a0");
-    }
-}
+// 0x4ae1a0 target: ??1FxInfoEmRate_c@@UAE@XZ

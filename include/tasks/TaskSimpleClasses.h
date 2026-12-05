@@ -266,6 +266,8 @@ public:
 };
 typedef char CTaskSimpleBeHit_size_check[sizeof(CTaskSimpleBeHit) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
+extern float g_8a2590;                                 // 0x8a2590 (-4.0f)
+void AssocDeleteCB(CAnimBlendAssociation*, void*);     // 0x4db9e0, an empty function used as a callback
 class CTaskSimpleBeHitWhileMoving : public CTaskSimple { // vtable 0x8b8624
 public:
     CTaskSimpleBeHitWhileMoving(int a0, int a1) {
@@ -274,6 +276,14 @@ public:
         field_c = a0;
         field_14 = (void*)(intptr_t)(0);
     } // inline: rebuilt from the copy in Vfunc1
+    // inline too (the deleting destructor 0x6461a0 holds its body; 0x63faa0 is the out-of-line copy):
+    // the playing animation is faded out and left to delete itself
+    ~CTaskSimpleBeHitWhileMoving() {
+        if (field_14) {
+            ((CAnimBlendAssociation*)field_14)->blendDelta = g_8a2590;
+            ((CAnimBlendAssociation*)field_14)->SetFinishCallback(AssocDeleteCB, 0);
+        }
+    }
     int GetTaskType();
     void Func_63fb90(void*); // 0x63fb90
     bool ProcessPed(void*);
@@ -692,6 +702,7 @@ public:
 class CTaskSimpleCarSetTempAction : public CTaskSimpleCarDrive { // vtable 0x8b9a8c
 public:
     CTaskSimpleCarSetTempAction(CVehicle* veh, int action, int time); // 0x661110 (0x68)
+    ~CTaskSimpleCarSetTempAction() {}                                 // inlined into the deleting dtor 0x668060
     CTask* Clone();                                                      // 0x661ca0
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c); // 0x6611e0
@@ -1306,6 +1317,7 @@ public:
     CTaskSimpleGunControl(CEntity* e, CVector* a, CVector* b, unsigned char c, short d, int time); // 0x63eff0 the arguments as the asm reads them
     bool ProcessPed(void* p);                                                                      // 0x6456d0
     bool MakeAbortable(void* a, int b, void* c);                                                   // 0x63f120
+    void Func_63f1e0(char command, CEntity* target, CVector* pos, CVector* moveTarget);            // 0x63f1e0 sets +0x2e (clears the burst time +0x34 on change), re-registers the target entity (+0xc), copies pos (+0x10) and moveTarget (+0x1c)
     CTask* Clone();                                                                                // 0x642fc0
     ~CTaskSimpleGunControl();
     int GetTaskType();
@@ -1549,7 +1561,7 @@ public:
     CTask* Clone();                                                                                                                                                          // 0x656710
     bool CreateIKChain(void* ped);                                                                                                                                           // 0x6567b0
     int field_58;                                                                                                                                                            // +0x58 the arm (gta-reversed m_Arm, eIKArm; CreateIKChain passes it != 0, plus 1)
-    void Func_656830(unsigned int param_2, int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, float param_8, int param_9); // 0x656830 a new target (called by the IK manager 0x636940 on the slot's task)
+    void Func_656830(const char* name, CEntity* entity, int boneId, CVector offset, float speed, int blendTime); // 0x656830 a new target (called by the IK manager 0x636940 on the slot's task)
 };
 typedef char CTaskSimpleIKPointArm_size_check[sizeof(CTaskSimpleIKPointArm) == 0x5c || sizeof(void*) != 4 ? 1 : -1]; // Clone 0x656710
 
@@ -1765,7 +1777,11 @@ typedef char CTaskSimplePlayHandSignalAnim_size_check[sizeof(CTaskSimplePlayHand
 
 class CTaskSimplePlayerOnFire : public CTaskSimple { // vtable 0x8b92b4 (0x18)
 public:
-    CTaskSimplePlayerOnFire() : field_8(0), field_c(0), field_10(0), field_11(0), field_14(0) {} // inlined in Clone 0x659720
+#ifdef CTASK_PLAYERONFIRE_INLINE // units whose original inlines the ctor (Clone 0x659720, CPedIntelligence's new); the out-of-line copy is in TaskSimplePlayerOnFire.cpp
+    CTaskSimplePlayerOnFire() : field_8(0), field_c(0), field_10(0), field_11(0), field_14(0) {}
+#else
+    CTaskSimplePlayerOnFire(); // 0x6559b0
+#endif
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c);
     CTask* Clone();             // 0x659720

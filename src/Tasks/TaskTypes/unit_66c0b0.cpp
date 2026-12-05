@@ -754,7 +754,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(void* p) {
     ped->SetMoveState(0);
     ped->Vfunc23();
     ped->m_flags &= ~1u;
-    if (((CVehicle*)field_10)->m_nAlarmState == -1)
+    if (((CVehicle*)field_10)->m_nAlarmState == 0xffff)
         ((CVehicle*)field_10)->m_nAlarmState = 15000;
     ped->SetPedState(50);
     if (field_1d)
@@ -827,7 +827,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     ped->SetMoveState(0);
     ped->Vfunc23();
     ped->m_flags &= ~1u;
-    if (((CVehicle*)field_10)->m_nAlarmState == -1)
+    if (((CVehicle*)field_10)->m_nAlarmState == 0xffff)
         ((CVehicle*)field_10)->m_nAlarmState = 15000;
     v = (char*)field_10;
     if (!(v[0x42d] & 2))
@@ -2328,7 +2328,7 @@ void CTaskSimpleCarShuffle::StartAnim_670e00(CPed* ped) {
     ((CAnimBlendAssociation*)field_c)->SetFinishCallback((AnimCallback)ShuffleAnimFinished, this);
 }
 
-// 0x670ed0 target: ??_GCTaskSimpleCarWaitForDoorNotToBeInUse@@UAEPAXI@Z
+// 0x670ed0 (CTaskSimpleCarWaitForDoorNotToBeInUse's deleting dtor inlines its dtor: annotated in TaskSimpleCarWaitForDoorNotToBeInUse.cpp)
 
 // 0x671990 target: ??_GCTaskSimpleCarGetOut@@UAEPAXI@Z
 

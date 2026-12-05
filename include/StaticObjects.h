@@ -5,7 +5,7 @@
 // Identified and moved out: CWeapon (gSavedWeapons), CSprite2d (gFontSprites, gButtonSprites), CList,
 // CDelayedEvent / CDelayedGroupEvent, CAEPedSpeechSlot, CMatrix, CSector / CPtrList / CPtrListDouble (World),
 // CBreakObject, CPlantLocTri / CPlantColEntEntry, CGangInfo, CBrainEntry_657, tUserList,
-// CFallingGlassPane, CStencilShadowObject, CWeaponEffects, CWeaponInfo, CPool_763530.
+// CFallingGlassPane, CStencilShadowObject, CWeaponEffects, CWeaponInfo, CMemoryHeap.
 #pragma once
 
 struct CStatic_4582c0 { // 0x34 bytes

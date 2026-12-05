@@ -20,7 +20,7 @@ public:
     void Func_68a6a0(int a0);                                                                                                           // 0x68a6a0 moveState
     void Func_68a6b0(float a0);                                                                                                         // 0x68a6b0 radius3
     CVector Func_68a8e0(CPed* ped);                                                                                                     // 0x68a8e0 the calculator's position for ped
-    void Func_68e380(CEntitySeekPosCalculatorXYOffset_68a* p0);                                                                         // 0x68e380 calc.offset = p0->offset
+    void Func_68e380(CEntitySeekPosCalculatorXYOffset* p0);                                                                         // 0x68e380 calc.offset = p0->offset
     CEntity* entity;                                                                                                                    // +0xc (referenced)
     int time;                                                                                                                           // +0x10 -1: no limit
     int retargetTime;                                                                                                                   // +0x14
@@ -38,7 +38,7 @@ public:
     bool limitSet;       // +0x3c
     bool field_3d;
     char pad_3e[2];
-    CEntitySeekPosCalculatorXYOffset_68a calc; // +0x40
+    CEntitySeekPosCalculatorXYOffset calc; // +0x40
     int moveState;                             // +0x50 6 in the ctor
     unsigned char flags;                       // +0x54 bit0, bit1 from the ctor; 4 near; 8 for the go-to subtask
     char pad_55[3];

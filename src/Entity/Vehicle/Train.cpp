@@ -23,7 +23,7 @@
 #include "Camera.h"
 #include "Sector.h"
 #include "DataGlobalsC.h"
-#include "TrainNode_705.h"
+#include "TrainNode.h"
 #include "AEAudioGameState.h"
 #include "PedPool.h"
 #include "VehPool.h"
@@ -82,7 +82,7 @@ extern CVector gTrainStations_94b940[6];                               // 0x94b9
 // reads a track file ("processed" header optional, node count, then "x y z station" lines) once,
 // then sets every node's distance along the track and the track length
 // 0x705840
-void ReadTrackFile_705840(const char* file, CTrainNode_705** nodes, int* count, float* length, int track) {
+void ReadTrackFile_705840(const char* file, CTrainNode** nodes, int* count, float* length, int track) {
     if (!*nodes) {
         char* buf = (char*)operator new[](0xb530);
         FileLoad(file, buf, 0xb530, "rb");
@@ -100,7 +100,7 @@ void ReadTrackFile_705840(const char* file, CTrainNode_705** nodes, int* count, 
         }
         sscanf(g_bfe9b0, "%d", count);
         int n = *count;
-        CTrainNode_705* a = (CTrainNode_705*)operator new[](n * 10);
+        CTrainNode* a = (CTrainNode*)operator new[](n * 10);
         if (a)
             for (int k = n - 1; k >= 0; k--)
                 a[k].flags = 0;
@@ -131,11 +131,11 @@ void ReadTrackFile_705840(const char* file, CTrainNode_705** nodes, int* count, 
         *length = 0.0f;
         return;
     }
-    CTrainNode_705* a = *nodes;
+    CTrainNode* a = *nodes;
     for (int k = 1; k <= *count; k++) {
         a[k - 1].dist = (unsigned short)(int)(total * 3.0);
         a = *nodes;
-        CTrainNode_705* nx = &a[k % *count];
+        CTrainNode* nx = &a[k % *count];
         float dy = a[k - 1].y * 0.125f - nx->y * 0.125f;
         float dx = a[k - 1].x * 0.125f - nx->x * 0.125f;
         total = sqrtf(dy * dy + dx * dx) + total;
@@ -213,7 +213,7 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hi
 // the collision lighting byte of the ground below the node (0x48 when nothing is hit), cached in +8
 // with +9 set
 // 0x706260
-unsigned char CTrainNode_705::Func_706260() {
+unsigned char CTrainNode::Func_706260() {
     if (flags)
         return light;
     CVector p;
@@ -503,7 +503,7 @@ int FindClosestTrackNode_706e90(CVector p, int* track) {
     int node;
     for (int t = 0; t < 4; t++)
         for (int i = 0; i < gNumTrackNodes_cb91c8[t]; i++) {
-            CTrainNode_705* n = &gTrackNodes_cb91d8[t][i];
+            CTrainNode* n = &gTrackNodes_cb91d8[t][i];
             float dx = p.x - n->x * 0.125f, dy = p.y - n->y * 0.125f, dz = p.z - n->z * 0.125f;
             float d = sqrtf(dy * dy + dx * dx + dz * dz);
             if (d < best) {
@@ -529,8 +529,8 @@ void CTrain::Func_706f90() {
         int next = i + 1;
         track = (unsigned char)this->m_nTrackId;
         int j = next % gNumTrackNodes_cb91c8[track];
-        CTrainNode_705* n1 = &gTrackNodes_cb91d8[track][i];
-        CTrainNode_705* n2 = &gTrackNodes_cb91d8[track][j];
+        CTrainNode* n1 = &gTrackNodes_cb91d8[track][i];
+        CTrainNode* n2 = &gTrackNodes_cb91d8[track][j];
         float x1 = (float)(n1->x * 0.125), y1 = (float)(n1->y * 0.125);
         float x2 = (float)(n2->x * 0.125), y2 = (float)(n2->y * 0.125);
         CVector pos = *((CPlaceable*)t)->GetPosition();
@@ -758,7 +758,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
         c[0x5b9] = c[0x5b9] & ~4 | has << 2;
 }
 static inline CVector* CamPos_707() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
-static inline CTrainNode_705* TrainNode_707(int t, int i) { return &gTrackNodes_cb91d8[t][i]; }
+static inline CTrainNode* TrainNode_707(int t, int i) { return &gTrackNodes_cb91d8[t][i]; }
 static inline float NodeDist2D_707(int t, int i, const CVector& p) {
     float nx = TrainNode_707(t, i)->x * 0.125;
     float ny = TrainNode_707(t, i)->y * 0.125;
@@ -855,7 +855,7 @@ void TrainGeneration() {
             int n;
             if (gTrainTrack_cb91b0 == 0) {
                 n = rand() % 30 + 15;
-                CTrainNode_705* t = TrainNode_707(gTrainTrack_cb91b0, gTrainNode_cb91bc);
+                CTrainNode* t = TrainNode_707(gTrainTrack_cb91b0, gTrainNode_cb91bc);
                 float dx = (float)(t->x * 0.125) - 2222.0;
                 float dy = (float)(t->y * 0.125) - -1750.0;
                 if (sqrtf(dx * dx + dy * dy) < 300.0f)
@@ -882,7 +882,7 @@ void TrainGeneration() {
     CVector pl = *CamPos_707();
     gTrainTrack_cb91b0 = 0;
     gTrainNode_cb91bc = rand() % gNumTrackNodes_cb91c8[gTrainTrack_cb91b0];
-    CTrainNode_705* t = TrainNode_707(gTrainTrack_cb91b0, gTrainNode_cb91bc);
+    CTrainNode* t = TrainNode_707(gTrainTrack_cb91b0, gTrainNode_cb91bc);
     CVector np;
     np.x = t->x * 0.125;
     np.y = t->y * 0.125;
@@ -1080,14 +1080,14 @@ static void AdvanceTrainEngine_708(char* train) {
     distance += speed * gTimeStep;
 }
 
-static float TrainNodeDistance_708(const CTrainNode_705& node) {
+static float TrainNodeDistance_708(const CTrainNode& node) {
     return (float)(node.dist / 3.0);
 }
 
-static CVector TrainInterpolateNode_708(CTrainNode_705* nodes, int count, int node, float distance,
+static CVector TrainInterpolateNode_708(CTrainNode* nodes, int count, int node, float distance,
                                         float length, float* fraction) {
-    const CTrainNode_705& start = nodes[node];
-    const CTrainNode_705& end = nodes[(node + 1) % count];
+    const CTrainNode& start = nodes[node];
+    const CTrainNode& end = nodes[(node + 1) % count];
     float startDistance = TrainNodeDistance_708(start);
     float segment = TrainNodeDistance_708(end) - startDistance;
     if (segment < 0.0f)
@@ -1279,7 +1279,7 @@ void CTrain::ProcessControl() {
     unsigned char track = (unsigned char)((char*)train)[0x5c0];
     int count = (unsigned short)gNumTrackNodes_cb91c8[track];
     float length = gTrackLengths[track];
-    CTrainNode_705* nodes = gTrackNodes_cb91d8[track];
+    CTrainNode* nodes = gTrackNodes_cb91d8[track];
     if (((char*)train)[0x5b9] & 1) {
         gta_missing_at(0x709ead, "derailed train control");
         return;

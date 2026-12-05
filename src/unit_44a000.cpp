@@ -58,6 +58,7 @@
 #include "VehPool.h"
 #include "ObjectPool.h"
 #include "OnscreenTimer.h"
+#include "SearchGridCell.h"
 #include "CIntList8.h"
 extern int gScreenW, gScreenH;                                                                              // 0xca3db0, 0xca3db4
 // Unit 0x44a000-0x458e20 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): garages
@@ -4156,17 +4157,9 @@ void Func_456dc0(int param_1, short param_2, int param_3) {
     return;
 }
 
-struct Node_456e00 {
-    char kind; // +0
-    char pad1[3];
-    short index; // +4
-    short pad6;
-    Node_456e00* next; // +8
-    Node_456e00* prev; // +0xc
-};
 // 0x456e00
 // target: ?Func_456e00@@YAXPAUNode_456e00@@FH@Z
-void Func_456e00(Node_456e00* n, short idx, int table) {
+void Func_456e00(SearchGridCell* n, short idx, int table) {
     if (n->kind != 0) return;
     short cur = n->index;
     if (idx < cur) {
@@ -4174,7 +4167,7 @@ void Func_456e00(Node_456e00* n, short idx, int table) {
             n->prev->next = n->next;
             if (n->next) n->next->prev = n->prev;
         }
-        Node_456e00* h = (Node_456e00*)((char*)(table + idx * 16));
+        SearchGridCell* h = (SearchGridCell*)((char*)(table + idx * 16));
         n->next = h->next;
         n->prev = h;
         if (h->next != 0) h->next->prev = n;
@@ -4345,29 +4338,19 @@ void Func_458160(int param_1, int param_2) {
     return;
 }
 
-class CMathBulkView_44a000 {
-public:
-    void Func_450670(unsigned int param_2, unsigned int param_3, char* param_4, unsigned short param_5);
-};
-
 // 0x450670
-void CMathBulkView_44a000::Func_450670(unsigned int param_2, unsigned int param_3, char* param_4, unsigned short param_5) {
-    int param_1 = (intptr_t)this;
-    unsigned int* puVar1;
-
-    puVar1 = (unsigned int*)(param_1 + 0x40 + (unsigned int)param_5 * 0x44);
-    if (*(int*)(param_1 + 0x40 + (unsigned int)param_5 * 0x44) == 0) {
-        *puVar1 = param_2;
-        puVar1[1] = param_3;
-        if (param_4 != (char*)0x0) {
-            strncpy((char*)((char*)(puVar1 + 2)), (const char*)(param_4), (size_t)(10));
-        } else {
-            *(unsigned char*)(puVar1 + 2) = 0;
-        }
-        *(unsigned short*)((intptr_t)puVar1 + 0x12) = 2;
-        *(unsigned char*)((intptr_t)puVar1 + 0x3f) = 1;
+void COnscreenTimer::AddCounterCounter(unsigned varId, unsigned maxValue, char* gxt, unsigned short counterIndex) {
+    COnscreenCounterEntry* c = &m_aCounters[counterIndex];
+    if (c->m_nVarId == 0) {
+        c->m_nVarId = varId;
+        c->m_nMaxVarValue = maxValue;
+        if (gxt)
+            strncpy(c->m_szDescriptionTextKey, gxt, 10);
+        else
+            c->m_szDescriptionTextKey[0] = 0;
+        c->m_nType = 2;
+        c->m_bFlashWhenFirstDisplayed = 1;
     }
-    return;
 }
 
 extern float gNextDraft_8a2450; // 0x8a2450

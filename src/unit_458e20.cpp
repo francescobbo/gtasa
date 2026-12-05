@@ -2589,7 +2589,7 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
         curVeh[0x36] = (curVeh[0x36] & 7) | 0x48;
     unsigned int pIdx = gCurrentPlayer_45b;
     gPlayerInfos[pIdx].m_pRemoteVehicle = (CVehicle*)veh;
-    veh->RegisterReference((CEntity**)&gPlayerInfos[pIdx].m_pRemoteVehicle);
+    veh->RegisterReference(&gPlayerInfos[pIdx].m_pRemoteVehicle);
     gCamera.Func_518f70(veh, 0x12, 1, 1);
     gCamera.Func_518960(1);
 }
@@ -2622,9 +2622,9 @@ void Func_45f2b0(void* vehicle) {
         curVeh[0x36] = (curVeh[0x36] & 7) | 0x48;
     }
     if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle)
-        ((CEntity*)gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle)->CleanUpOldReference((CEntity**)&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
+        gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle->CleanUpOldReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
     gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle = (CVehicle*)vehicle;
-    ((CEntity*)vehicle)->RegisterReference((CEntity**)&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
+    ((CVehicle*)vehicle)->RegisterReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
     gCamera.Func_518f70(vehicle, 0x12, hadOther ? 2 : 1, 1);
     gCamera.Func_518960(1);
 }

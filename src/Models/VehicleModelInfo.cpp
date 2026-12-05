@@ -513,9 +513,10 @@ void* SetEditableMaterial_4d2550(void* material, void* data) {
         }
         RecordMaterialRestore_4d27(next, rgba);
         unsigned char* channels = (unsigned char*)&rgba;
-        channels[0] = ((unsigned char*)gCarColours)[colour * 4 + 0];
-        channels[1] = ((unsigned char*)gCarColours)[colour * 4 + 1];
-        channels[2] = ((unsigned char*)gCarColours)[colour * 4 + 2];
+        unsigned palette = gCarColours[colour]; // r in the low byte
+        channels[0] = (unsigned char)palette;
+        channels[1] = (unsigned char)(palette >> 8);
+        channels[2] = (unsigned char)(palette >> 16);
     }
     return material;
 }

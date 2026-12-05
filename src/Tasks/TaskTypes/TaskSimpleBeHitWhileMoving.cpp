@@ -153,31 +153,14 @@ bool CTaskSimpleBeHitWhileMoving::ProcessPed(void* p0) {
     return false;
 }
 
-extern void* gDraftVtable_8b8624[]; // 0x8b8624
-
-// Field offsets follow the original object layout.
-class CVtBulkView_63fa60 {
-public:
-    unsigned int* Func_63fa60(unsigned int param_2, unsigned int param_3);
-    void Func_63faa0(); // 0x63faa0
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    unsigned char field_8; // +0x8
-};
-
-// 0x63fa60
-unsigned int* CVtBulkView_63fa60::Func_63fa60(unsigned int param_2, unsigned int param_3) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CTaskSimple*)(param_1))->Func_639a10();
-    this->field_8 = 0;
-    param_1[5] = 0;
-    *param_1 = (uintptr_t)gDraftVtable_8b8624;
-    param_1[3] = param_2;
-    param_1[4] = param_3;
-    return param_1;
-}
-
-extern float gLayoutDraft_8a2590; // 0x8a2590
+// The constructor and the destructor are inline in the class (TaskSimpleClasses.h); the original has an
+// out-of-line copy of each here, which these two emit (inline_depth(0): no inlining into them).
+#pragma inline_depth(0)
+// 0x63fa60 target: ??0CTaskSimpleBeHitWhileMoving@@QAE@HH@Z
+CTask* gta_emit_CTaskSimpleBeHitWhileMoving_ctor(int a, int b) { return new CTaskSimpleBeHitWhileMoving(a, b); }
+// 0x63faa0 target: ??1CTaskSimpleBeHitWhileMoving@@UAE@XZ
+void gta_emit_CTaskSimpleBeHitWhileMoving_dtor(CTaskSimpleBeHitWhileMoving* t) { t->~CTaskSimpleBeHitWhileMoving(); }
+#pragma inline_depth()
 
 // Field offsets follow the original object layout.
 // 0x63fb10
@@ -200,13 +183,3 @@ bool CTaskSimpleBeHitWhileMoving::MakeAbortable(void* param_2, int param_3, void
     return 1;
 }
 
-// 0x63faa0
-void CVtBulkView_63fa60::Func_63faa0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8b8624;
-    if (param_1[5] != 0) {
-        *(float*)(param_1[5] + 0x1c) = gLayoutDraft_8a2590;
-        ((CAnimBlendAssociation*)(param_1[5]))->SetFinishCallback(AssocDeleteCB, 0);
-    }
-    ((CTaskSimple*)(param_1))->CTaskSimple::~CTaskSimple();
-}

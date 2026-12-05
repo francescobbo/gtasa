@@ -1,5 +1,6 @@
 #include "Fx.h"
 #include "FxInterpInfo.h"
+#include "FxInfoBase.h"
 // Grouped by class ownership/behaviour; original object boundaries remain provisional.
 #include "Placeable.h"
 #include "Vector.h"
@@ -25,15 +26,6 @@ void* RwTextureRead(const char* name, const char* mask); // 0x828300
 unsigned HashKeyUpper(const char* s);                    // 0x54d090
 
 extern CFxMemoryPool gFxMemoryPool; // 0xb126fc
-
-// view of FxInfo_c (vtable 0x8a4180): kept because FxInfo.h declares its own CFxInfoList and cannot be included with Fx.h
-class FxInfo_c_5d4 {
-public:
-    virtual void Vfunc0(int a0) = 0;
-    virtual void Load(FILE* f, int version) = 0; // slot 1
-    unsigned short m_type;                       // +0x4
-    unsigned char field_6;                       // +0x6
-};
 
 // 0x5d4d60
 bool CFxSystemBP::Load(char* name, FILE* f, int version) {
@@ -189,12 +181,12 @@ void CFxInfoList::Load(FILE* f, int version) {
                 sscanf(line, "%s %d", word, &flag);
             }
             m_infos[i] = CreateInfo(type);
-            ((FxInfo_c_5d4*)m_infos[i])->Load(f, version);
+            m_infos[i]->Load(f, version);
             Func_4b2950(f, line, 256);
             break;
         }
-        ((FxInfo_c_5d4*)m_infos[i])->field_6 = (unsigned char)flag; // sic: also when no keyword matched
-        unsigned short t = ((FxInfo_c_5d4*)m_infos[i])->m_type;
+        m_infos[i]->m_flag = (unsigned char)flag; // sic: also when no keyword matched
+        unsigned short t = m_infos[i]->m_type;
         if (t & 0x1000) {
         } else if (t & 0x2000) {
             if (field_8 == -1)

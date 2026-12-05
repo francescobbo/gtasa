@@ -21,12 +21,12 @@ public:
 // CEntitySeekPosCalculatorXYOffset (RTTI, vtable 0x8baa50): an offset from the entity
 class CPed;
 class CEntity;
-class CEntitySeekPosCalculatorXYOffset_68a {
+class CEntitySeekPosCalculatorXYOffset {
 public:
-    CEntitySeekPosCalculatorXYOffset_68a() {} // the implicit default constructor, inlined by the callers
-    CEntitySeekPosCalculatorXYOffset_68a(const CVector* v); // 0x686480 (vtable store, then the offset copied from *v)
+    CEntitySeekPosCalculatorXYOffset() {} // the implicit default constructor, inlined by the callers
+    CEntitySeekPosCalculatorXYOffset(const CVector* v); // 0x686480 (vtable store, then the offset copied from *v)
     virtual void Compute(CPed* ped, CEntity* e, CVector* out); // 0x6c2d40
-    void Func_68da50(CEntitySeekPosCalculatorXYOffset_68a* p0); // 0x68da50
+    void Func_68da50(CEntitySeekPosCalculatorXYOffset* p0); // 0x68da50
     CVector offset;                                            // +0x4
 };
 
@@ -49,6 +49,7 @@ class CEntitySeekPosCalculatorRadiusAngleOffset : public CEntitySeekPosCalculato
 public:
     void Compute(CPed* ped, CEntity* e, CVector* out); // 0x6c2d90
     void Func_4988f0(float radius, float angle);       // 0x4988f0 the constructor's body, out of line: both fields, then the vtable
+    CEntitySeekPosCalculatorRadiusAngleOffset* Func_49b9b0(CEntitySeekPosCalculatorRadiusAngleOffset* p0); // 0x49b9b0 copies radius and angle (+0x4, +0x8), returns this (like XYOffset's 0x68da50)
     float radius;                                      // +0x4
     float angle;                                       // +0x8
 };

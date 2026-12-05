@@ -259,9 +259,7 @@ extern float g_94bbd0; // 0x94bbd0
 extern float g_94bbd4; // 0x94bbd4
 extern float g_94bbd8; // 0x94bbd8
 extern float g_c09de8[]; // 0xc09de8 float table of 0x328-byte records: fields at +0x0, +0x4 and +0x14 (0xc09dfc, was g_c09dfc)
-extern unsigned int g_c0f6d0; // 0xc0f6d0
-extern unsigned int g_c0f6d2; // 0xc0f6d2
-extern unsigned int g_c0f6d4; // 0xc0f6d4
+extern unsigned short gSunCore_c0f6d0[3]; // 0xc0f6d0 (rgb; read as words by the sun corona code, unit_7296c0)
 extern float gSunDirs[16][3]; // 0xc0fc58 sun direction per time-cycle index (TimeCycle.cpp's table; was g_c0fc58/5c/60)
 extern float g_c0fd50; // 0xc0fd50
 extern unsigned char g_c100bc; // 0xc100bc

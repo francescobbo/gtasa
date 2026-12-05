@@ -262,10 +262,10 @@ void CCamera::Func_516990() {
         F(0xcfc + i * 0x10) = 1.0f;
         F(0xd00 + i * 0x10) = 0.0f;
     }
-    this->field_cf4[0].field_0 = 0x1f5;
-    this->field_cf4[0].field_4 = 1.0f;
-    this->field_cf4[0].field_8 = 1.0f;
-    this->field_cf4[0].field_c = 0.17899699509143829f;
+    this->field_cf4[0].ModelID = 0x1f5;
+    this->field_cf4[0].Dist = 1.0f;
+    this->field_cf4[0].Alt = 1.0f;
+    this->field_cf4[0].Angle = 0.17899699509143829f;
     this->field_d44 = 1;
 }
 

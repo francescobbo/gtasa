@@ -2,6 +2,7 @@
 #include "Messages.h" // gOnscreenTimers (0xca7340)
 #include "Shadows.h"  // CStaticShadow
 #include "Zone.h"     // CZone
+#include "Vector.h"   // CVector
 #include "PedStats.h" // CPedStat
 #include "ObjectInfo.h" // CObjectInfo
 #include "PlantSurfProp.h" // CPlantSurfProp
@@ -49,11 +50,10 @@ extern CObjectInfo gObjectData[]; // 0xc41b18
 extern class CClothes gClothesModels_c4a2a8; // 0xc4a2a8 the saved clothes description (Clothes.h); its field_0[0..9] are the model ids
 extern char g_c4fd30[][0x20]; // 0xc4fd30
 extern class CEntity* g_c50f88[50]; // 0xc50f88 the cutscene objects (CCutsceneObject*)
-extern float g_c51090_la[3]; // 0xc51090
+extern CVector g_c51090_la; // 0xc51090 (0xc51094 and 0xc51098 are its y and z; 0x483740 copies a vector into it)
 extern int* g_c510c4_5cd; // 0xc510c4 (ints: one count per IPL file)
 extern char* gDirtTextures_c8fb38[16]; // 0xc8fb38
 extern D3DLIGHT9 gLight_c8fc10; // 0xc8fc10 (the vehicle pipeline's directional light)
-extern int gDefaultEnvMat_5f4[3]; // 0xc8fc78
 extern int gPipeVehicle_c8fc84; // 0xc8fc84
 extern unsigned int* g_c8fc90_5f; // 0xc8fc90
 extern void* g_c8fd20; // 0xc8fd20
@@ -140,7 +140,7 @@ extern unsigned char gLightningFlash; // 0xd0d001
 extern int g_d0d014; // 0xd0d014
 extern short g_d0d06c; // 0xd0d06c
 extern short g_d0d070; // 0xd0d070
-extern float gWindX; // 0xd0d098
+extern CVector gWindDir; // 0xd0d098 the wind direction (gta-reversed CWeather::WindDir; the effects manager takes it with the strength 0xd0d040)
 extern int g_d13770; // 0xd13770
 extern int gUnderWaterFlags_75d; // 0xd13774
 extern float gDirCol_d13c0c[3]; // 0xd13c0c
@@ -151,7 +151,13 @@ extern char* gDirLight; // 0xd13c44
 extern char* gExtraLights[6]; // 0xd13c48
 extern struct CVector* g_d14058; // 0xd14058 (the camera position: the translation row of the camera frame's matrix)
 extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
-extern char gColPluginBuf[]; // 0xd19c28
+// the 0x4000-byte scratch buffer (size: the pool it is handed to, 0x7786d0): one object read as bytes (text lines,
+// palette), dwords (a collision chunk header) and pointers (the five lists of a sector scan)
+extern union CScratchBuf_ColPlugin {
+    char bytes[0x4000];
+    int ints[0x1000];
+    void* ptrs[0x1000];
+} gColPluginBuf; // 0xd19c28
 extern struct IMediaControl* gPtr_d1dc38; // 0xd1dc38 the movie's IMediaControl (DirectShow; slots Run/Pause/Stop/GetState)
 extern int gPluginMatFx_d266ac; // 0xd266ac
 extern void* gCoronaTextures[10]; // 0xccdf98

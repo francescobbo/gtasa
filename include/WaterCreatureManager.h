@@ -10,10 +10,11 @@
 
 // A creature: the list item {0, 0} pair of 0x4b02c0 with the CObject* at +0x8 (field_8, gta-reversed
 // m_pObject), then the creature's own fields (not named: the ctor leaves them alone).
-struct WaterCreature_c : CPair_4b02c0 {
+struct WaterCreature_c : CFxListItem {
     WaterCreature_c();
-    ~WaterCreature_c();                                                  // 0x71e590 (jmp to ~CPair_4b02c0)
-    char pad_c[0x10];                                                    // +0xc, rest of the 0x34 entry
+    ~WaterCreature_c();                                                  // 0x71e590 (jmp to ~CFxListItem)
+    int field_8;                                                         // +0x8 the CObject*
+    char pad_c[0x10];                                                   // +0xc, rest of the 0x34 entry
     int field_1c;                                                        // +0x1c (0x71e840 tests it)
     char pad_20[0x14];                                                   // +0x20
     bool Init(int type, CVector* p, void* leader, float a, float b);    // 0x71e8c0

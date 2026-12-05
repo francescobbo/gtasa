@@ -343,10 +343,10 @@ bool CPlayerPed::Func_626bd0(float x, float y, float z, int* p, int a5) {
 }
 
 // 0x626c50
-char* CPlayerPed::Func_626c50() {
+CPlayerInfo* CPlayerPed::Func_626c50() {
     for (int i = 0; i < 2; i++)
         if (gPlayerInfos[i].m_ped == this)
-            return (char*)&gPlayerInfos[i];
+            return &gPlayerInfos[i];
     return 0;
 }
 

@@ -711,6 +711,7 @@ public:
 class CTaskComplexEnterCarAsDriver : public CTaskComplexEnterCar { // vtable 0x8b9acc
 public:
     CTaskComplexEnterCarAsDriver(CVehicle* veh);    // 0x664120
+    ~CTaskComplexEnterCarAsDriver() {}              // inlined into the deleting dtor 0x668590
     CTask* Clone();                                 // 0x668090
     int GetTaskType();
 };
@@ -735,6 +736,7 @@ public:
 class CTaskComplexEnterCarAsPassenger : public CTaskComplexEnterCar { // vtable 0x8b9b00
 public:
     CTaskComplexEnterCarAsPassenger(CVehicle* veh, int a1, bool a2); // 0x664170 a1 at +0x1c
+    ~CTaskComplexEnterCarAsPassenger() {}                            // inlined into the deleting dtor 0x6685c0
     CTask* Clone();                                                     // 0x668100
     int GetTaskType();
 };
@@ -1454,6 +1456,7 @@ public:
     void* CreateNextSubTask(void*);  // 0x69d3f0
     void* CreateFirstSubTask(void*); // 0x69d650
     void* ControlSubTask(void*);     // 0x69d800
+    CTask* CreateSubTask(int type, CPed* ped); // 0x69a6a0 the sub-task for a task type (the original's three callers inline it)
     int field_c;                     // +0xc target (a CVector)
     float field_10;                  // +0x10
     float field_14;                  // +0x14
@@ -1973,6 +1976,7 @@ public:
 class CTaskComplexOpenDriverDoor : public CTaskComplexEnterCar { // vtable 0x8b9b34
 public:
     CTaskComplexOpenDriverDoor(CVehicle* veh); // 0x6641c0
+    ~CTaskComplexOpenDriverDoor() {}           // inlined into the deleting dtor 0x6685f0
     int GetTaskType();
     CTask* Clone(); // 0x668180
 };
@@ -1980,6 +1984,7 @@ public:
 class CTaskComplexOpenPassengerDoor : public CTaskComplexEnterCar { // vtable 0x8b9b68
 public:
     CTaskComplexOpenPassengerDoor(CVehicle* veh, int door); // 0x664210 door at +0x1c
+    ~CTaskComplexOpenPassengerDoor() {}                     // inlined into the deleting dtor 0x668620
     int GetTaskType();
     CTask* Clone(); // 0x6681f0
 };
@@ -2001,22 +2006,8 @@ public:
     void Func_6ae660(unsigned char p0);                        // 0x6ae660 stores p0 into field_5a while it is -1 (no owner proof beyond field_5a)
     void Func_6ae160(CIntTriple* out);                         // 0x6ae160 copies the three ints at +0x14 (the name area) to *out
     void Func_6ae180(int a0, int a1, int a2);                  // 0x6ae180 stores the three ints at +0x14..+0x1c (no caller proven)
-    // inline in the derived ctors (0x6b0800, 0x6b08c0); the name is not stored here
-    CTaskComplexPartner(const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b5d, CVector pt) {
-        field_3c = f3c;
-        field_58 = b58;
-        field_5b = b5b;
-        field_40 = pt;
-        field_38 = partner;
-        field_5c = 0;
-        field_59 = 1;
-        field_5a = -1;
-        field_5d = b5d;
-        field_6e = 0;
-        field_5e[0] = 0;
-        if (partner)
-            partner->RegisterReference((CEntity**)&field_38);
-    }
+    // 0x6ae1a0, defined in its own unit: that unit's derived ctors (0x6b0740, 0x6b0800, 0x6b08c0, 0x6b0e00) inline it; the name is not stored here
+    CTaskComplexPartner(const char* name, CPed* partner, bool b58, float f3c, bool b5d, char b5b, CVector pt); // the 5th argument is stored at +0x5d, the 6th at +0x5b (asm 0x6ae1e9, 0x6ae1fd)
     char pad_c[0x8];
     char field_14[0x20];   // +0x14 (CTaskComplexPartnerChat copies its name argument here)
     int field_34;          // +0x34 the partner's task type

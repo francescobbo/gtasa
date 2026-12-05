@@ -392,7 +392,7 @@ void CPedModelInfo::Func_5cdd60(short a0) { m_nLastVoice = a0; }
 void CPedModelInfo::Func_5cdd70(short a0) { m_nNextVoice = a0; }
 
 // 0x5cdd80
-void Func_5cdd80(int a0) { gStreamingInfoBase = (CStreamingInfo_407*)(intptr_t)a0; }
+void Func_5cdd80(int a0) { gStreamingInfoBase = (CStreamingInfo*)(intptr_t)a0; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

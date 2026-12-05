@@ -11,7 +11,9 @@
 #include "Automobile.h"
 #include <windows.h>
 #include "DraftArg.h"
-#include "PedInit.h"
+#include "CivilianPed.h"
+#include "EmergencyPed.h"
+#include "CopPed.h"
 #include "PedAttractorManager.h"
 #include "TaskInit.h"
 #include "SurfaceInfos.h"
@@ -53,6 +55,7 @@
 #include "VehPool.h"
 #include "ObjectPool.h"
 #include "Common.h"
+#include "CarCounts.h"                                                                                                                    // 0x9e0bd4
 extern float g_c98fb0_62d4, g_c98fb4_62d4, g_c98fb8, g_c9bce8;                                                                 // 0xc98fb0 0xc98fb4 0xc98fb8 0xc9bce8 quotas
 extern float g_c98fb0_62e1, g_c98fb4_62e1, g_c98fb8, g_c9bce8;             // 0xc98fb0 0xc98fb4 0xc98fb8 0xc9bce8
 extern char g_c9d00b, g_c9d00c; // 0xc9d00b 0xc9d00c
@@ -1018,7 +1021,6 @@ remove:
 
 class CEvent;
 // ---- 0x6301e0: a new ped of the type at pos (in the world; with its default tasks when asked)
-char* PedPoolNew(unsigned size);                             // 0x600990 CPed::operator new (a ped pool slot)
 CTask* GetWanderTaskByPedType(CPed* ped);         // 0x69ece0
 CWeaponInfo* GetWeaponInfo(int type, char skill); // 0x7771e0
 int RandomRange(int lo, int hi);                  // 0x407320
@@ -1103,8 +1105,7 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks) {
     switch (type) {
         case 4:
         case 5: {
-            char* m = PedPoolNew(0x79c);
-            ped = m ? (CPed*)((CPedInit*)m)->Func_5f9b50(type, model) : 0;
+            ped = new CCivilianPed(type, model);
             if (g_9e0c68_630 || g_9e0c66_630) {
                 int w;
                 switch (rand() % 5) {
@@ -1123,8 +1124,7 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks) {
             break;
         }
         case 6: {
-            char* m = PedPoolNew(0x7c4);
-            ped = m ? (CPed*)((CPedInit*)m)->Func_5f9c50(model) : 0; // sic: a null ped is placed below
+            ped = new CCopPed(model); // sic: a null ped is placed below
             break;
         }
         case 7:
@@ -1137,8 +1137,7 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks) {
         case 14:
         case 15:
         case 16: {
-            char* m = PedPoolNew(0x79c);
-            ped = m ? (CPed*)((CPedInit*)m)->Func_5f9b50(type, model) : 0;
+            ped = new CCivilianPed(type, model);
             int w;
             if (g_9e0c84 && type == 0xd) {
                 w = type - 5;
@@ -1166,8 +1165,7 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks) {
         }
         case 0x12:
         case 0x13: {
-            char* m = PedPoolNew(0x79c);
-            ped = m ? (CPed*)((CPedInit*)m)->Func_5fa300(type, model) : 0;
+            ped = new CEmergencyPed(type, model);
             break;
         }
         case 0x11:
@@ -1182,8 +1180,7 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks) {
         case 0x1d:
         case 0x1e:
         case 0x1f: {
-            char* m = PedPoolNew(0x79c);
-            ped = m ? (CPed*)((CPedInit*)m)->Func_5f9b50(type, model) : 0;
+            ped = new CCivilianPed(type, model);
             break;
         }
         default:
@@ -1606,8 +1603,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                     float gz = (float)(GroundZ(tgt[0], tgt[1], tgt[2], (bool*)&onGround, 0) + g_8a1dc0);
                     tgt[2] = gz;
                     if (onGround) {
-                        char* np = PedPoolNew(0x7c4);
-                        CPed* p = np ? (CPed*)((CPedInit*)np)->Func_5f9c50(0) : 0;
+                        CPed* p = new CCopPed(0);
                         if (p->m_matrix == 0) {
                             p->m_placement.x = tgt[0];
                             p->m_placement.y = tgt[1];
@@ -2037,12 +2033,11 @@ bool Func_7608b0();                                                             
 extern CSurfaceInfos gSurfaceInfos_632;                                                                                                     // 0xc0c750
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);                                                                                    // 0x7771e0
 extern char g_9e0ca2;                                                                                                                       // 0x9e0ca2
-extern int g_9e0bd4_632;                                                                                                                    // 0x9e0bd4
-extern int g_9e0bd8_632;                                                                                                                    // 0x9e0bd8
-extern int g_9e0bdc_632;                                                                                                                    // 0x9e0bdc
-extern int g_9e0be0_632;                                                                                                                    // 0x9e0be0
-extern int g_9e0be8_632;                                                                                                                    // 0x9e0be8
-extern int g_9e0bec_632;                                                                                                                    // 0x9e0bec
+/* gCarCounts[1] */                                                                                                                    // 0x9e0bd8
+/* gCarCounts[2] */                                                                                                                    // 0x9e0bdc
+/* gCarCounts[3] */                                                                                                                    // 0x9e0be0
+/* gCarCounts[5] */                                                                                                                    // 0x9e0be8
+/* gCarCounts[6] */                                                                                                                    // 0x9e0bec
 extern float g_9141a4;                                                                                                                      // 0x9141a4
 extern int g_9141a8;                                                                                                                        // 0x9141a8
 extern int g_c9bf80_632;                                                                                                                    // 0xc9bf80 peds in the world
@@ -2097,11 +2092,11 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         if (g_c9bfc0_632 < *(unsigned char*)(((char*)w + 0x19)) && !GangWarFightingGoingOn() && !(((CPed*)rec->m_ped)->field_46c & 0x100)) {
             char* w2 = ((CPed*)rec->m_ped)->m_playerData ? *(char**)((CPed*)rec->m_ped)->m_playerData : 0;
             bool go = false;
-            if (g_9e0bd8_632 >= *(unsigned char*)(((char*)w2 + 0x1a)))
+            if (gCarCounts[1] >= *(unsigned char*)(((char*)w2 + 0x1a)))
                 go = true;
-            else if ((float)*(unsigned short*)((char*)rec + 0x130) * g_9141a4 <= (float)g_9e0bd4_632)
+            else if ((float)*(unsigned short*)((char*)rec + 0x130) * g_9141a4 <= (float)gCarCounts[0])
                 go = true;
-            else if (g_9e0bec_632 + g_9e0be8_632 + g_9e0be0_632 + g_9e0bdc_632 + g_9e0bd4_632 + g_9e0bd8_632 >= g_9141a8)
+            else if (gCarCounts[6] + gCarCounts[5] + gCarCounts[3] + gCarCounts[2] + gCarCounts[0] + gCarCounts[1] >= g_9141a8)
                 go = true;
             if (go) {
                 force = true;

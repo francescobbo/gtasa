@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "StoredCollPoly.h"
 #include "Box.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "DataGlobals.h"
@@ -725,7 +726,7 @@ bool TestLineTriangle_412580(const float* l, const char* verts, const char* tri_
 // light +7; plane: normal 3 shorts of 1/4096, distance short of 1/128, projection axis byte +8): a hit nearer
 // than *minT fills the col point and, when given, the stored triangle (vertices, +0x24 set, light +0x28)
 // 0x412b10
-bool ProcessLineTriangle_412b10(const float* l, const char* verts, const char* tri_, const char* plane_, char* cp, float* minT, int* stored) {
+bool ProcessLineTriangle_412b10(const float* l, const char* verts, const char* tri_, const char* plane_, char* cp, float* minT, CStoredCollPoly* stored) {
     const unsigned short* tri = (const unsigned short*)tri_;
     const short* pl = (const short*)plane_;
     float nx = pl[0] * 0.000244140625, ny = pl[1] * 0.000244140625, nz = pl[2] * 0.000244140625;
@@ -815,11 +816,11 @@ bool ProcessLineTriangle_412b10(const float* l, const char* verts, const char* t
     cp[0x25] = tri_[7];
     *(short*)(cp + 0x20) = 0;
     if (stored) {
-        UncompressVector_4101a0((CVector*)stored, (const short*)(verts + tri[0] * 6));
-        UncompressVector_4101a0((CVector*)(stored + 3), (const short*)(verts + tri[1] * 6));
-        UncompressVector_4101a0((CVector*)(stored + 6), (const short*)(verts + tri[2] * 6));
-        ((char*)stored)[0x24] = 1;
-        stored[10] = (unsigned char)tri_[7];
+        UncompressVector_4101a0(&stored->verts[0], (const short*)(verts + tri[0] * 6));
+        UncompressVector_4101a0(&stored->verts[1], (const short*)(verts + tri[1] * 6));
+        UncompressVector_4101a0(&stored->verts[2], (const short*)(verts + tri[2] * 6));
+        stored->valid = 1;
+        stored->lighting = (unsigned char)tri_[7];
     }
     *minT = t;
     return true;
@@ -1382,11 +1383,11 @@ bool ProcessSphereTriangle_415290(const float* s, const char* verts, const char*
 
 extern CSurfaceInfos gSurfaceInfos_4162;                                                                                                       // 0xc0c750
 extern unsigned gStoredTriGuard_9dd590;                                                                                                        // 0x9dd590: init guard of the function static below
-extern int gStoredTri_9dd564[11];                                                                                                              // 0x9dd564
-#define gStoredTriSet_9dd588 (((char*)gStoredTri_9dd564)[0x24])                                                                                // 0x9dd588 (set by 0x412b10): one name with the array (no alias assumption)
+extern CStoredCollPoly gStoredTri_9dd564;                                                                                                              // 0x9dd564
+#define gStoredTriSet_9dd588 (gStoredTri_9dd564.valid)                                                                               // 0x9dd588 (set by 0x412b10): one name with the array (no alias assumption)
 bool ProcessLineSphere(const float* line, const char* sphere, char* cp, float* minT);                                                     // 0x411500 (alias)
 bool ProcessLineBox_411bd0(const float* line, const char* box, char* cp, float* minT);                                                         // 0x411bd0
-bool ProcessLineTriangle_412b10(const float* line, const char* verts, const char* tri, const char* plane, char* cp, float* minT, int* stored); // 0x412b10
+bool ProcessLineTriangle_412b10(const float* line, const char* verts, const char* tri, const char* plane, char* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
 CVector* Multiply3x3_MV(CVector* out, const CMatrix* m, const CVector* v);                                                                   // 0x5b3260 rotation only
 CVector* MultiplyMatrixWithVector(CVector* out, const CMatrix* m, const CVector* v);                                                                   // 0x5b3320
 extern CSurfaceInfos gSurfaceInfos_415;                                                                                                        // 0xc0c750
@@ -1553,7 +1554,7 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const char*
     for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
         char* tri = (char*)data->m_pTriangles + i * 8;
         if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough((unsigned char)tri[6]))
-            ProcessLineTriangle_412b10(l, (char*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10, cp, &t, gStoredTri_9dd564);
+            ProcessLineTriangle_412b10(l, (char*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10, cp, &t, &gStoredTri_9dd564);
     }
     if (!(t < *minT))
         return false;
@@ -1561,10 +1562,11 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const char*
     *(CVector*)cp = *MultiplyMatrixWithVector(&tmp, m, (CVector*)cp);
     *(CVector*)(cp + 0x10) = *Multiply3x3_MV(&tmp, m, (CVector*)(cp + 0x10));
     if (gStoredTriSet_9dd588 && stored) {
-        memcpy(stored, gStoredTri_9dd564, 0x2c);
-        *(CVector*)stored = *MultiplyMatrixWithVector(&tmp, m, (CVector*)stored);
-        *(CVector*)(stored + 3) = *MultiplyMatrixWithVector(&tmp, m, (CVector*)(stored + 3));
-        *(CVector*)(stored + 6) = *MultiplyMatrixWithVector(&tmp, m, (CVector*)(stored + 6));
+        CStoredCollPoly* out = (CStoredCollPoly*)stored; // the caller chain (World.cpp) still passes int*
+        *out = gStoredTri_9dd564;
+        out->verts[0] = *MultiplyMatrixWithVector(&tmp, m, &out->verts[0]);
+        out->verts[1] = *MultiplyMatrixWithVector(&tmp, m, &out->verts[1]);
+        out->verts[2] = *MultiplyMatrixWithVector(&tmp, m, &out->verts[2]);
     }
     *minT = t;
     return true;
@@ -2548,7 +2550,7 @@ bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t
     if (hit) {
         CVector dir;
         dir.x = p[0] - sphere[0];
-        CColSphere s = {};
+        CColSphere s = CColSphere();
         s.m_center.x = sphere[0];
         s.m_center.y = sphere[1];
         int n = g_9dd150_4196;
@@ -2727,7 +2729,7 @@ bool TestVerticalLineBox_411b40(const float* l, const float* box) {
 
 // 0x412b10 for a vertical line (x / y of the start): quick x / y rejection first
 // 0x413180
-bool ProcessVerticalLineTriangle_413180(const float* l, const char* verts, const char* tri_, const char* plane_, char* cp, float* minT, int* stored) {
+bool ProcessVerticalLineTriangle_413180(const float* l, const char* verts, const char* tri_, const char* plane_, char* cp, float* minT, CStoredCollPoly* stored) {
     const unsigned short* tri = (const unsigned short*)tri_;
     const short* va = (const short*)(verts + tri[0] * 6);
     const short* vb = (const short*)(verts + tri[1] * 6);
@@ -2836,18 +2838,17 @@ bool ProcessVerticalLineTriangle_413180(const float* l, const char* verts, const
     cp[0x25] = tri_[7];
     *(short*)(cp + 0x20) = 0;
     if (stored) {
-        float* s = (float*)stored;
-        s[0] = ax;
-        s[1] = ay;
-        s[2] = az;
-        s[3] = bx;
-        s[4] = by;
-        s[5] = bz;
-        s[6] = cx;
-        s[7] = cy;
-        s[8] = cz;
-        ((char*)stored)[0x24] = 1;
-        s[10] = (float)(unsigned char)tri_[7];
+        stored->verts[0].x = ax;
+        stored->verts[0].y = ay;
+        stored->verts[0].z = az;
+        stored->verts[1].x = bx;
+        stored->verts[1].y = by;
+        stored->verts[1].z = bz;
+        stored->verts[2].x = cx;
+        stored->verts[2].y = cy;
+        stored->verts[2].z = cz;
+        stored->valid = 1;
+        stored->lighting = (unsigned char)tri_[7];
     }
     *minT = t;
     return true;

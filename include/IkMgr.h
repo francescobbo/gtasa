@@ -1,17 +1,12 @@
 #pragma once
 #include "List_4b0300.h"
+#include "IKChain.h"
 struct CVector;
 class CPed;
 class CEntity;
 // CIkMgr: shared class of the units' copies CIkMgr_61e, CIkMgr_669, CIkMgr_687, CIkMgr_691, CIkMgr_697, CIkMgr_6b0, CIkMgr_6b26 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
-// an entry of the 32 x 0x58 array at 0xca21e0 (built by the vector ctor iterator; unit_6355d0.cpp)
-struct CEntry_6355d0 {
-    CEntry_6355d0();
-    CPair_4b02c0 field_0; // +0x0
-    char pad_c[0x58 - 0xc];
-};
 class CIkMgr {
 public:
     CIkMgr();                                                            // 0x635d20 (the chain array, then the two lists)
@@ -33,7 +28,7 @@ public:
     bool Func_635e00();                                                                                                        // 0x635e00  (from unit_5d7270.cpp)
     void Func_635ed0(void* chain);                                                                                             // 0x635ed0 releases an IK chain  (from unit_656b20.cpp)
     void* Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2, float f, int a10); // 0x6364f0 a chain from the free list (from unit_655e00.cpp; CVectors by value, the asm pushes them)
-    CEntry_6355d0 entries[32]; // +0x0
+    IKChain_c entries[32]; // +0x0 the 32 x 0x58 chains (built by the vector ctor iterator; unit_6355d0.cpp)
     CList list_b00;     // +0xb00 chains in use
     CList list_b0c;     // +0xb0c free chains
 };

@@ -333,10 +333,12 @@ bool CQuadBike::Vfunc66(int* flags) {
                             param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(drv, 0x8) * (float)t;
                         }
                         float fVar3 = -param_2 * g_c0fd50;
-                        Func_553a40(fVar3 * At<float>(frame, 0x20), At<float>(frame, 0x24) * fVar3,
-                                    fVar3 * At<float>(frame, 0x28), At<float>(frame, 0x10) + At<float>(this, 0xa4),
-                                    At<float>(this, 0xa8) + At<float>(frame, 0x14),
-                                    At<float>(this, 0xac) + At<float>(frame, 0x18));
+                        CVector force = {fVar3 * At<float>(frame, 0x20), At<float>(frame, 0x24) * fVar3,
+                                         fVar3 * At<float>(frame, 0x28)};
+                        CVector point = {At<float>(frame, 0x10) + At<float>(this, 0xa4),
+                                         At<float>(this, 0xa8) + At<float>(frame, 0x14),
+                                         At<float>(this, 0xac) + At<float>(frame, 0x18)};
+                        ApplyTurnForce(force, point);
                     }
                 } else {
                     if (At<unsigned char>(this, 0x960) == 0)
@@ -347,10 +349,12 @@ bool CQuadBike::Vfunc66(int* flags) {
                         param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(drv, 0x10) * (float)t;
                     }
                     float fVar3 = -param_2 * g_c0fd50;
-                    Func_553a40(fVar3 * At<float>(frame, 0x20), At<float>(frame, 0x24) * fVar3,
-                                fVar3 * At<float>(frame, 0x28), At<float>(frame, 0x10) + At<float>(this, 0xa4),
-                                At<float>(this, 0xa8) + At<float>(frame, 0x14),
-                                At<float>(this, 0xac) + At<float>(frame, 0x18));
+                    CVector force = {fVar3 * At<float>(frame, 0x20), At<float>(frame, 0x24) * fVar3,
+                                     fVar3 * At<float>(frame, 0x28)};
+                    CVector point = {At<float>(frame, 0x10) + At<float>(this, 0xa4),
+                                     At<float>(this, 0xa8) + At<float>(frame, 0x14),
+                                     At<float>(this, 0xac) + At<float>(frame, 0x18)};
+                    ApplyTurnForce(force, point);
                 }
                 if (At<float>(this, 0x7d4) == 1.0f && At<float>(this, 0x7d8) == 1.0f &&
                     At<float>(this, 0x7dc) == 1.0f && At<float>(this, 0x7e0) == 1.0f && local != 0) {
@@ -371,10 +375,12 @@ bool CQuadBike::Vfunc66(int* flags) {
                     float dot2 = DotProduct((char*)this + 0x50, (char*)frame + probe);
                     if ((dot2 < g_8a1cf0 && param_2 < 0.0f) || (g_8ae870 < dot2 && 0.0f < param_2)) {
                         float fVar3 = param_2 * g_c0fd50 * g_8aea70 * At<float>(this, 0x90);
-                        Func_553a40(fVar3 * At<float>(frame, 0x0), At<float>(frame, 0x4) * fVar3,
-                                    fVar3 * At<float>(frame, 0x8), At<float>(this, 0xa4) + At<float>(frame, probe),
-                                    At<float>(this, 0xa8) + At<float>(frame, probe + 4),
-                                    At<float>(this, 0xac) + At<float>(frame, probe + 8));
+                        CVector force = {fVar3 * At<float>(frame, 0x0), At<float>(frame, 0x4) * fVar3,
+                                         fVar3 * At<float>(frame, 0x8)};
+                        CVector point = {At<float>(this, 0xa4) + At<float>(frame, probe),
+                                         At<float>(this, 0xa8) + At<float>(frame, probe + 4),
+                                         At<float>(this, 0xac) + At<float>(frame, probe + 8)};
+                        ApplyTurnForce(force, point);
                     }
                 }
                 double k = Func_854b20();

@@ -13,7 +13,6 @@ extern int g_abadd0;  // 0xabadd0
 extern int g_abadd4;  // 0xabadd4
 
 extern float g_abac0c_464;        // 0xabac0c
-extern int g_abac14_464;          // 0xabac14
 extern float gFloat;              // 0xabac08
 extern float gFloat_abac00;       // 0xabac00
 extern char g_ababfb;             // 0xababfb
@@ -24,7 +23,7 @@ extern char g_ababfa;             // 0xababfa
 extern char g_ababf9;             // 0xababf9
 extern char g_ababf8;             // 0xababf8
 
-extern unsigned short gNumListA_abac14, gNumListB_abac10; // 0xabac14, 0xabac10 (declcheck-ok: Func_464ef0 clears 0xabac14 as an int, 0x465030 counts it as a word)
+extern unsigned short gNumListA_abac14, gNumListB_abac10; // 0xabac14, 0xabac10 (both counted and cleared as words: 0x464fdc, 0x464fe2)
 extern CVector gListAPos_abacb8[];                        // 0xabacb8
 extern float gListARadius_abac90[];                       // 0xabac90 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
 extern int gListAValue_abac68[];                          // 0xabac68
@@ -49,7 +48,7 @@ void Func_464ef0() {
         gListBPos_abad30[i].z = 0.0f;
     }
     g_abac0c_464 = 0;
-    g_abac14_464 = 0;
+    gNumListA_abac14 = 0;
     g_abac10_464 = 0;
     gFloat = 0;
     gFloat_abac00 = 0;

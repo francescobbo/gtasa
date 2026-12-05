@@ -444,7 +444,7 @@ void SetPipelineId(void* atomic, int id);                                       
 int RpMatFXMaterialGetEffects(void* mat);                                            // 0x846970
 void RpGeometryForAllMaterials_5f(void* geo, void* (*cb)(char*, void*), void* data); // 0x780f80
 void RpGeometryLockUnlock_5f(void* geo, int flags);                                  // 0x78d0b0
-void* DuplicateEnvMat(int** slot);
+void* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot);
 void SetEnvMapTexture_5f5d90(char* mat, int tex);
 
 void* RwMalloc(int size, int hint);       // 0x778660
@@ -568,7 +568,7 @@ int Func_5f2bd0() {
 static void SetupEnvMaterial_5f2(char* mat) {
     *(int*)(mat + 0x10) = 0;
     if (RpMatFXMaterialGetEffects(mat) == 2) {
-        int* e = (int*)DuplicateEnvMat((int**)(gPlugin_943ff8 + mat));
+        int* e = (int*)DuplicateEnvMat((CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + mat));
         if (e) {
             int tex = *(int*)(*(char**)(gPluginMatFx_d266ac + mat) + 4);
             e[2] = tex;
@@ -1013,7 +1013,7 @@ CustomEnvMapPipeMaterialData* Func_5f4760(CustomEnvMapPipeMaterialData* p0) {
 
 // 0x5f4780
 void* Func_5f4780(void* obj, int offset, int) {
-    *(char**)((char*)obj + offset) = (char*)gDefaultEnvMat_5f4;
+    *(CustomEnvMapPipeMaterialData**)((char*)obj + offset) = &gDefaultEnvMat_5f4;
     return obj;
 }
 // env-map data from the file form: scales * 8, shininess * 255, the texture
@@ -1189,16 +1189,16 @@ template CustomSpecMapPipeMaterialData* ObjectPool<CustomSpecMapPipeMaterialData
 
 // a private copy of the default env-map data for the material
 // 0x5f50e0
-void* DuplicateEnvMat(int** slot) {
-    int* e = *slot;
-    if (e == gDefaultEnvMat_5f4) {
-        e = (int*)gEnvMatPool_5f4->New();
+void* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot) {
+    CustomEnvMapPipeMaterialData* e = *slot;
+    if (e == &gDefaultEnvMat_5f4) {
+        e = gEnvMatPool_5f4->New();
         *slot = e;
         if (!e)
             return 0;
-        e[0] = gDefaultEnvMat_5f4[0];
-        e[1] = gDefaultEnvMat_5f4[1];
-        e[2] = gDefaultEnvMat_5f4[2];
+        e->dword[0] = gDefaultEnvMat_5f4.dword[0];
+        e->dword[1] = gDefaultEnvMat_5f4.dword[1];
+        e->dword[2] = gDefaultEnvMat_5f4.dword[2];
     }
     return e;
 }
@@ -1206,10 +1206,10 @@ void* DuplicateEnvMat(int** slot) {
 // env-map material plugin destructor (the shared default stays)
 // 0x5f5130
 void* EnvMatPluginFree(char* mat, int offset, int) {
-    int* e = *(int**)(mat + offset);
-    if (e != gDefaultEnvMat_5f4 && e) {
-        gEnvMatPool_5f4->Delete((CustomEnvMapPipeMaterialData*)e);
-        *(int**)(mat + offset) = 0;
+    CustomEnvMapPipeMaterialData* e = *(CustomEnvMapPipeMaterialData**)(mat + offset);
+    if (e != &gDefaultEnvMat_5f4 && e) {
+        gEnvMatPool_5f4->Delete(e);
+        *(CustomEnvMapPipeMaterialData**)(mat + offset) = 0;
     }
     return mat;
 }
@@ -1223,7 +1223,7 @@ void* EnvMatCopy(char* dst, const char* src, int offset, int size) {
             d = gEnvMatPool_5f4->New();
             *(void**)(dst + offset) = d;
             if (!d) {
-                *(int**)(dst + offset) = gDefaultEnvMat_5f4;
+                *(CustomEnvMapPipeMaterialData**)(dst + offset) = &gDefaultEnvMat_5f4;
                 return dst;
             }
         }
@@ -1240,18 +1240,18 @@ void* ReadEnvMat(void* s, int len, char* mat, int offset) {
     RwStreamRead(s, &f, len);
     PackEnvMat_5f47a0(&f, (unsigned char*)e);
     for (int i = 0; i < 3; i++)
-        if (e[i] != gDefaultEnvMat_5f4[i]) {
-            int* p = (int*)gEnvMatPool_5f4->New();
-            *(int**)(mat + offset) = p;
+        if (e[i] != gDefaultEnvMat_5f4.dword[i]) {
+            CustomEnvMapPipeMaterialData* p = gEnvMatPool_5f4->New();
+            *(CustomEnvMapPipeMaterialData**)(mat + offset) = p;
             if (p) {
-                p[0] = e[0];
-                p[1] = e[1];
-                p[2] = e[2];
+                p->dword[0] = e[0];
+                p->dword[1] = e[1];
+                p->dword[2] = e[2];
                 return s;
             }
             break;
         }
-    *(int**)(mat + offset) = gDefaultEnvMat_5f4;
+    *(CustomEnvMapPipeMaterialData**)(mat + offset) = &gDefaultEnvMat_5f4;
     return s;
 }
 
@@ -1543,33 +1543,33 @@ unsigned char* Func_82f570(); // 0x82f570 (RenderWare): the device's D3DCAPS9
 // back to the default
 // 0x5f5d90
 void SetEnvMapTexture_5f5d90(char* mat, int tex) {
-    int** slot = (int**)(gPlugin_943ff8 + mat);
-    int* e = *slot;
-    if (e == gDefaultEnvMat_5f4) {
-        e = (int*)gEnvMatPool_5f4->New();
+    CustomEnvMapPipeMaterialData** slot = (CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + mat);
+    CustomEnvMapPipeMaterialData* e = *slot;
+    if (e == &gDefaultEnvMat_5f4) {
+        e = gEnvMatPool_5f4->New();
         *slot = e;
         if (!e)
             return;
-        e[0] = gDefaultEnvMat_5f4[0];
-        e[1] = gDefaultEnvMat_5f4[1];
-        e[2] = gDefaultEnvMat_5f4[2];
+        e->dword[0] = gDefaultEnvMat_5f4.dword[0];
+        e->dword[1] = gDefaultEnvMat_5f4.dword[1];
+        e->dword[2] = gDefaultEnvMat_5f4.dword[2];
     }
     if (!e)
         return;
     if (!tex) {
         int t = mat ? *(int*)(*(char**)(gPluginMatFx_d266ac + mat) + 4) : 0;
-        e[2] = t;
+        e->field_8 = t;
         CustomEnvMapPipeMaterialDataPool* p = gEnvMatPool_5f4;
-        float coef = *(unsigned char*)(e + 1) * 0.003921568859368563;
+        float coef = e->shininess * 0.003921568859368563;
         if (!t || coef == 0.0f) {
-            p->Delete((CustomEnvMapPipeMaterialData*)e);
-            *slot = gDefaultEnvMat_5f4;
-            e = gDefaultEnvMat_5f4;
+            p->Delete(e);
+            *slot = &gDefaultEnvMat_5f4;
+            e = &gDefaultEnvMat_5f4;
         }
     } else
-        e[2] = tex;
-    if (e[2])
-        *(short*)(e[2] + 0x50) = 0x1102;
+        e->field_8 = tex;
+    if (e->field_8)
+        *(short*)(e->field_8 + 0x50) = 0x1102;
 }
 
 // Plugins 0x253f2fc, 0x253f2f4, 0x253f2f6.
@@ -1582,10 +1582,10 @@ int Func_5f5ff0() {
         gPlugin_943ff8 = -1;
         return 0;
     }
-    (*(CustomEnvMapPipeMaterialDataRaw*)&gDefaultEnvMat_5f4).scaleBits = 0x08080808;
-    (*(CustomEnvMapPipeMaterialDataRaw*)&gDefaultEnvMat_5f4).shininess = 0xff;
-    (*(CustomEnvMapPipeMaterialDataRaw*)&gDefaultEnvMat_5f4).texture = 0;
-    (*(CustomEnvMapPipeMaterialDataRaw*)&gDefaultEnvMat_5f4).renderFrameCount = 0;
+    gDefaultEnvMat_5f4.dword[0] = 0x08080808;
+    gDefaultEnvMat_5f4.shininess = 0xff;
+    gDefaultEnvMat_5f4.field_8 = 0;
+    gDefaultEnvMat_5f4.renderFrameCount = 0;
     gPlugin_943ffc = Func_780590(4, 0x253f2f4, Func_5f4910, EnvAtmPluginFree, EnvAtmCopy);
     if (gPlugin_943ffc < 0)
         return 0;
@@ -3132,11 +3132,11 @@ unsigned int Func_5f4950(unsigned int param_1, unsigned int param_2, int param_3
     return param_1;
 }
 
-void* DuplicateEnvMat(unsigned int*); // 0x5f50e0
+void* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot); // 0x5f50e0
 
 // 0x5f29a0
 void Func_5f29a0(int param_1, int param_2) {
-    CustomEnvMapPipeMaterialData* e = (CustomEnvMapPipeMaterialData*)DuplicateEnvMat((unsigned int*)(gPlugin_943ff8 + param_1));
+    CustomEnvMapPipeMaterialData* e = (CustomEnvMapPipeMaterialData*)DuplicateEnvMat((CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + param_1));
     if (e) {
         char* o = (char*)param_2; // the RwTexture
         if (!o && param_1) {
@@ -3151,7 +3151,7 @@ void Func_5f29a0(int param_1, int param_2) {
 
 // 0x5f3620
 void Func_5f3620(int param_1, int param_2) {
-    int* dst = (int*)DuplicateEnvMat((unsigned int*)((void*)(gPlugin_943ff8 + param_1)));
+    int* dst = (int*)DuplicateEnvMat((CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + param_1));
     if (dst) {
         if (param_2 == 0 && param_1 != 0)
             param_2 = *(int*)(*(int*)((unsigned int)gPluginMatFx_d266ac + param_1) + 4);
@@ -3185,7 +3185,7 @@ unsigned int Func_5f3b90(int param_1) {
     int* piVar1;
     unsigned int uVar2;
 
-    piVar1 = gDefaultEnvMat_5f4;
+    piVar1 = gDefaultEnvMat_5f4.dword;
     uVar2 = 0xc;
     int delta = param_1 - (intptr_t)piVar1; // hoisted: the original keeps param - &g in a register
     do {
@@ -3199,14 +3199,14 @@ unsigned int Func_5f3b90(int param_1) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-void* DuplicateEnvMat(unsigned int*); // 0x5f50e0
+void* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot); // 0x5f50e0
 
 // Field offsets follow the original object layout.
 void CrtFree(void* p); // 0x8534bd
 // 0x5f2ab0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void Func_5f2ab0(int param_1, float a, float b) {
-    char* p = (char*)DuplicateEnvMat((unsigned int*)(gPlugin_943ff8 + param_1));
+    char* p = (char*)DuplicateEnvMat((CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + param_1));
     if (p) {
         int x = (int)(a * 8.0);
         p[2] = x;
@@ -3217,7 +3217,7 @@ void Func_5f2ab0(int param_1, float a, float b) {
 
 // 0x5f3730
 void Func_5f3730(int offset, float a, float b) {
-    CustomEnvMapPipeMaterialDataBits* p = (CustomEnvMapPipeMaterialDataBits*)DuplicateEnvMat((unsigned int*)(gPlugin_943ff8 + offset));
+    CustomEnvMapPipeMaterialDataBits* p = (CustomEnvMapPipeMaterialDataBits*)DuplicateEnvMat((CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + offset));
     if (p) {
         p->transScaleX = (int)(a * 8.0);
         p->transScaleY = (int)(8.0 * b);
@@ -3441,10 +3441,10 @@ void Func_5f2190(char* atomic) {
     SetRenderState(0x8b, 0);
 }
 
-__declspec(noinline) void* DuplicateEnvMat(int** slot);
+__declspec(noinline) void* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot);
 // 0x5f2a10
 void Func_5f2a10(char* material, float scaleX, float scaleY) {
-    signed char* env = (signed char*)DuplicateEnvMat((int**)(gPlugin_943ff8 + material));
+    signed char* env = (signed char*)DuplicateEnvMat((CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + material));
     if (env != 0) {
         env[0] = (signed char)(int)(scaleX * 8.0f);
         env[1] = (signed char)(int)(scaleY * 8.0f);
@@ -3453,7 +3453,7 @@ void Func_5f2a10(char* material, float scaleX, float scaleY) {
 
 // 0x5f2b50
 void Func_5f2b50(char* material, float shininess) {
-    unsigned char* env = (unsigned char*)DuplicateEnvMat((int**)(gPlugin_943ff8 + material));
+    unsigned char* env = (unsigned char*)DuplicateEnvMat((CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + material));
     if (env != 0) {
         env[4] = (unsigned char)(int)(shininess * 255.0f);
     }
@@ -3671,10 +3671,10 @@ void Func_5f3290(char* repEntry, void* object, unsigned char type, unsigned flag
     Func_830b90(1, 0x18, 0);
 }
 
-__declspec(noinline) void* DuplicateEnvMat(int** slot);
+__declspec(noinline) void* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot);
 // 0x5f3690
 void Func_5f3690(char* material, float scaleX, float scaleY) {
-    signed char* env = (signed char*)DuplicateEnvMat((int**)(gPlugin_943ff8 + material));
+    signed char* env = (signed char*)DuplicateEnvMat((CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + material));
     if (env != 0) {
         env[0] = (signed char)(int)(scaleX * 8.0f);
         env[1] = (signed char)(int)(scaleY * 8.0f);
@@ -3683,7 +3683,7 @@ void Func_5f3690(char* material, float scaleX, float scaleY) {
 
 // 0x5f37d0
 void Func_5f37d0(char* material, float shininess) {
-    unsigned char* env = (unsigned char*)DuplicateEnvMat((int**)(gPlugin_943ff8 + material));
+    unsigned char* env = (unsigned char*)DuplicateEnvMat((CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + material));
     if (env != 0) {
         env[4] = (unsigned char)(int)(shininess * 255.0f);
     }
@@ -3883,57 +3883,57 @@ void Func_5f5ca0() {
 
 // 0x5f5e70
 void Func_5f5e70(char* material, float scaleX, float scaleY) {
-    int** slot = (int**)(gPlugin_943ff8 + material);
-    int* env = *slot;
-    if (env == gDefaultEnvMat_5f4) {
-        env = (int*)gEnvMatPool_5f4->New();
+    CustomEnvMapPipeMaterialData** slot = (CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + material);
+    CustomEnvMapPipeMaterialData* env = *slot;
+    if (env == &gDefaultEnvMat_5f4) {
+        env = gEnvMatPool_5f4->New();
         *slot = env;
         if (!env)
             return;
-        env[0] = gDefaultEnvMat_5f4[0];
-        env[1] = gDefaultEnvMat_5f4[1];
-        env[2] = gDefaultEnvMat_5f4[2];
+        env->dword[0] = gDefaultEnvMat_5f4.dword[0];
+        env->dword[1] = gDefaultEnvMat_5f4.dword[1];
+        env->dword[2] = gDefaultEnvMat_5f4.dword[2];
     }
     if (env != 0) {
-        ((signed char*)env)[0] = (signed char)(int)(scaleX * 8.0f);
-        ((signed char*)env)[1] = (signed char)(int)(scaleY * 8.0f);
+        env->scaleX = (signed char)(int)(scaleX * 8.0f);
+        env->scaleY = (signed char)(int)(scaleY * 8.0f);
     }
 }
 
 // 0x5f5ee0
 void Func_5f5ee0(char* material, float transX, float transY) {
-    int** slot = (int**)(gPlugin_943ff8 + material);
-    int* env = *slot;
-    if (env == gDefaultEnvMat_5f4) {
-        env = (int*)gEnvMatPool_5f4->New();
+    CustomEnvMapPipeMaterialData** slot = (CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + material);
+    CustomEnvMapPipeMaterialData* env = *slot;
+    if (env == &gDefaultEnvMat_5f4) {
+        env = gEnvMatPool_5f4->New();
         *slot = env;
         if (!env)
             return;
-        env[0] = gDefaultEnvMat_5f4[0];
-        env[1] = gDefaultEnvMat_5f4[1];
-        env[2] = gDefaultEnvMat_5f4[2];
+        env->dword[0] = gDefaultEnvMat_5f4.dword[0];
+        env->dword[1] = gDefaultEnvMat_5f4.dword[1];
+        env->dword[2] = gDefaultEnvMat_5f4.dword[2];
     }
     if (env != 0) {
-        ((signed char*)env)[2] = (signed char)(int)(transX * 8.0f);
-        ((signed char*)env)[3] = (signed char)(int)(transY * 8.0f);
+        env->transScaleX = (signed char)(int)(transX * 8.0f);
+        env->transScaleY = (signed char)(int)(transY * 8.0f);
     }
 }
 
 // 0x5f5f50
 void Func_5f5f50(char* material, float shininess) {
-    int** slot = (int**)(gPlugin_943ff8 + material);
-    int* env = *slot;
-    if (env == gDefaultEnvMat_5f4) {
-        env = (int*)gEnvMatPool_5f4->New();
+    CustomEnvMapPipeMaterialData** slot = (CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + material);
+    CustomEnvMapPipeMaterialData* env = *slot;
+    if (env == &gDefaultEnvMat_5f4) {
+        env = gEnvMatPool_5f4->New();
         *slot = env;
         if (!env)
             return;
-        env[0] = gDefaultEnvMat_5f4[0];
-        env[1] = gDefaultEnvMat_5f4[1];
-        env[2] = gDefaultEnvMat_5f4[2];
+        env->dword[0] = gDefaultEnvMat_5f4.dword[0];
+        env->dword[1] = gDefaultEnvMat_5f4.dword[1];
+        env->dword[2] = gDefaultEnvMat_5f4.dword[2];
     }
     if (env != 0) {
-        ((unsigned char*)env)[4] = (unsigned char)(int)(shininess * 255.0f);
+        env->shininess = (unsigned char)(int)(shininess * 255.0f);
     }
 }
 

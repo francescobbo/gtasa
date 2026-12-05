@@ -6,7 +6,7 @@
 #include "RdataConsts.h"
 #include "Matrix.h"
 #include "Placeable.h"
-#include "TrainNode_705.h"
+#include "TrainNode.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
@@ -40,6 +40,7 @@
 #include "DataGlobalsC.h"
 #include "PedPool.h"
 #include "VehPool.h"
+#include "PathFind.h"
 extern float gFarClip, gNearClip;                                                  // 0xccef28, 0xccef2c: y range of the view
 void Func_853dfa(int); // 0x853dfa
 
@@ -496,10 +497,10 @@ extern CCarPathLink* gCarPathLinks[];                                           
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 
 // 0x41c710
-float CTrainNode_705::Func_41c710() { return x * 0.125; }
+float CTrainNode::Func_41c710() { return x * 0.125; }
 
 // 0x41c730
-float CTrainNode_705::Func_41c730() { return y * 0.125; }
+float CTrainNode::Func_41c730() { return y * 0.125; }
 
 // 0x41c7a0
 void CAutoPilot::AdvanceRoute() {
@@ -1932,50 +1933,18 @@ extern float gDraft_8a1f30;  // 0x8a1f30
 extern float gDraft_c0fd50;  // 0xc0fd50
 
 // Field offsets follow the original object layout.
+// What is left of the old view: four out-of-line copies of inline accessors whose class is not proved (none has
+// a caller, a vtable slot or a RTTI owner): 0x41cd40, 0x4219c0, 0x421fe0, 0x422030. The layout is from them only.
 class CBulkView_41b0e0 {
 public:
-    unsigned int Func_41cb90();
     unsigned int Func_41cd40(int param_2);
     void Func_422030(unsigned short param_2);
-    unsigned char Func_41b330(int param_2);
-    void Func_41cc80(unsigned int param_2);
     void Func_4219c0(unsigned int param_2, unsigned int param_3);
-    void Func_421a50(unsigned short param_2, unsigned short param_3);
-    bool Func_421c10(unsigned short param_2);
-    void Func_421fc0(unsigned int param_2);
-    void Func_421fd0(unsigned int param_2);
     void Func_421fe0(unsigned int param_2, unsigned int param_3);
-    int Func_41b2d0(int param_2);
-    int Func_41b2f0(int param_2);
-    void Func_41b380(int param_2, unsigned char param_3);
-    bool Func_41c750(unsigned short param_2);
-    void Func_41cbb0(char param_2);
-    void Func_421f70(unsigned int* param_2);
-    void Func_421f90(char param_2);
-    void Func_41b350(int param_2, char param_3);
-    int GetAt(int param_2);
-    int Func_421c30(unsigned int param_2);
-    void Func_41be30(int param_2);
-    int Func_41c770(unsigned short param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x4];
-    int field_4;           // +0x4
+    char pad_0[0x8];
     unsigned char field_8; // +0x8
     char pad_9[0x5];
     unsigned short field_e; // +0xe
-    char pad_10[0x26];
-    unsigned char field_36; // +0x36
-    char pad_37[0xd];
-    unsigned int field_44; // +0x44
-    unsigned int field_48; // +0x48
-    unsigned int field_4c; // +0x4c
-    char pad_50[0x3d8];
-    unsigned char field_428; // +0x428
-    char pad_429[0x6b];
-    unsigned int field_494; // +0x494
-    char pad_498[0x4];
-    unsigned int field_49c; // +0x49c
-    unsigned int field_4a0; // +0x4a0
 };
 
 // 0x41b180
@@ -1988,75 +1957,33 @@ void Func_41b180(float* param_1, float* param_2) {
     return;
 }
 
-// 0x41b2d0
-int CBulkView_41b0e0::Func_41b2d0(int param_2) {
-    int* param_1 = (int*)this;
-    return (param_2 - *param_1) / 0x2c;
-}
+// the collision pool's accessors, out of line (the same code as the other pools')
+// 0x41b2d0 target: ?GetIndex@?$ObjectPool@UCColDef@@@@QAEHPAUCColDef@@@Z
+template int ObjectPool<CColDef>::GetIndex(CColDef* p);
 
-// 0x41b2f0
-int CBulkView_41b0e0::Func_41b2f0(int param_2) {
-    int* param_1 = (int*)this;
-    if ((*(unsigned char*)(param_2 + param_1[1]) & 0x80) != 0) {
-        return 0;
-    }
-    return param_2 * 0x2c + *param_1;
-}
+// 0x41b2f0 target: ?GetAt@?$ObjectPool@UCColDef@@@@QAEPAUCColDef@@H@Z
+template CColDef* ObjectPool<CColDef>::GetAt(int i);
 
-// 0x41b330
-unsigned char CBulkView_41b0e0::Func_41b330(int param_2) {
-    int param_1 = (intptr_t)this;
-    return *(unsigned char*)(this->field_4 + param_2) & 0x7f;
-}
+// 0x41b330 target: ?GetId@?$ObjectPool@UCColDef@@@@QAEHH@Z
+template int ObjectPool<CColDef>::GetId(int i);
 
-// 0x41b350
-void CBulkView_41b0e0::Func_41b350(int param_2, char param_3) {
-    int param_1 = (intptr_t)this;
-    unsigned char* pbVar1;
+// 0x41b350 target: ?SetFreeAt@?$ObjectPool@UCColDef@@@@QAEXH_N@Z
+template void ObjectPool<CColDef>::SetFreeAt(int i, bool v);
 
-    if (param_3 != '\0') {
-        pbVar1 = (unsigned char*)(this->field_4 + param_2);
-        *pbVar1 = *pbVar1 | 0x80;
-        return;
-    }
-    pbVar1 = (unsigned char*)(param_2 + this->field_4);
-    *pbVar1 = *pbVar1 & 0x7f;
-    return;
-}
+// 0x41b380 target: ?SetIdAt@?$ObjectPool@UCColDef@@@@QAEXHE@Z
+template void ObjectPool<CColDef>::SetIdAt(int i, unsigned char id);
 
-// 0x41b380
-void CBulkView_41b0e0::Func_41b380(int param_2, unsigned char param_3) {
-    int param_1 = (intptr_t)this;
-    unsigned char* pbVar1;
-
-    pbVar1 = (unsigned char*)(this->field_4 + param_2);
-    *pbVar1 = *pbVar1 ^ (*(unsigned char*)(this->field_4 + param_2) ^ param_3) & 0x7f;
-    return;
-}
-
-// 0x41be30
-void CBulkView_41b0e0::Func_41be30(int param_2) {
-    int* param_1 = (int*)this;
-    int iVar1;
-
-    iVar1 = (param_2 - *param_1) / 0x2c;
-    *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
-    if (iVar1 < param_1[3]) {
-        param_1[3] = iVar1;
-    }
-    return;
-}
+// 0x41be30 target: ?Delete@?$ObjectPool@UCColDef@@@@QAEXPAUCColDef@@@Z
+template void ObjectPool<CColDef>::Delete(CColDef* p);
 
 // 0x41c750
-bool CBulkView_41b0e0::Func_41c750(unsigned short param_2) {
-    int param_1 = (intptr_t)this;
-    return *(int*)(param_1 + 0x804 + (unsigned int)(param_2 >> 10) * 4) != 0;
+bool CPathFind::Func_41c750(unsigned short link) {
+    return m_pPathNodes[link >> 10] != 0;
 }
 
 // 0x41c770
-int CBulkView_41b0e0::Func_41c770(unsigned short param_2) {
-    int param_1 = (intptr_t)this;
-    return *(int*)(param_1 + 0x924 + (unsigned int)(param_2 >> 10) * 4) + (param_2 & 0x3ff) * 0xe;
+CCarPathLink* CPathFind::Func_41c770(unsigned short link) {
+    return (CCarPathLink*)(m_pNaviNodes[link >> 10] + (link & 0x3ff) * 0xe);
 }
 
 // 0x41cae0
@@ -2065,24 +1992,13 @@ unsigned char Func_41cae0() {
 }
 
 // 0x41cb90
-unsigned int CBulkView_41b0e0::Func_41cb90() {
-    unsigned int param_1 = (uintptr_t)this;
-    return param_1;
-}
+CVector* CMatrix::Func_41cb90() { return &right; }
 
 // 0x41cbb0
-void CBulkView_41b0e0::Func_41cbb0(char param_2) {
-    int param_1 = (intptr_t)this;
-    this->field_36 = param_2 * '\b' | this->field_36 & 7;
-    return;
-}
+void CEntity::Func_41cbb0(char status) { m_typeStatus = status * '\b' | m_typeStatus & 7; }
 
 // 0x41cc80
-void CBulkView_41b0e0::Func_41cc80(unsigned int param_2) {
-    int param_1 = (intptr_t)this;
-    this->field_494 = param_2;
-    return;
-}
+void CVehicle::Func_41cc80(float v) { m_steerAngle = v; }
 
 // 0x41cc90
 void CVehicle::Func_41cc90(char param_2) {
@@ -2121,12 +2037,11 @@ unsigned char Func_41d8f0() {
 }
 
 // 0x41dae0
-int CBulkView_41b0e0::GetAt(int param_2) {
-    int* param_1 = (int*)this;
-    if ((*(unsigned char*)(param_2 + param_1[1]) & 0x80) != 0) {
+char* CVehPool::GetAt(int i) {
+    if ((flags[i] & 0x80) != 0) {
         return 0;
     }
-    return param_2 * 0xa18 + *param_1;
+    return i * 0xa18 + objects;
 }
 
 // 0x421990
@@ -2146,23 +2061,19 @@ void CBulkView_41b0e0::Func_4219c0(unsigned int param_2, unsigned int param_3) {
 }
 
 // 0x421a50
-void CBulkView_41b0e0::Func_421a50(unsigned short param_2, unsigned short param_3) {
-    unsigned short* param_1 = (unsigned short*)this;
-    *param_1 = param_2;
-    param_1[1] = param_3;
-    return;
+void CNodeAddress::Func_421a50(unsigned short area, unsigned short node) {
+    m_wAreaId = area;
+    m_wNodeId = node;
 }
 
 // 0x421c10
-bool CBulkView_41b0e0::Func_421c10(unsigned short param_2) {
-    int param_1 = (intptr_t)this;
-    return *(int*)(param_1 + 0x804 + (unsigned int)param_2 * 4) != 0;
+bool CPathFind::IsAreaNodesAvailable(CNodeAddress node) {
+    return m_pPathNodes[node.m_wAreaId] != 0;
 }
 
 // 0x421c30
-int CBulkView_41b0e0::Func_421c30(unsigned int param_2) {
-    int param_1 = (intptr_t)this;
-    return *(int*)(param_1 + 0x804 + (param_2 & 0xffff) * 4) + (param_2 >> 0x10) * 0x1c;
+char* CPathFind::GetPathNode(CNodeAddress address) {
+    return m_pPathNodes[address.m_wAreaId] + address.m_wNodeId * 0x1c;
 }
 
 // 0x421d50
@@ -2171,35 +2082,18 @@ long double Func_421d50() {
 }
 
 // 0x421f70
-void CBulkView_41b0e0::Func_421f70(unsigned int* param_2) {
-    int param_1 = (intptr_t)this;
-    this->field_44 = *param_2;
-    this->field_48 = param_2[1];
-    this->field_4c = param_2[2];
-    return;
-}
+void CPhysical::Func_421f70(const CVector* v) { m_vecMoveSpeed = *v; }
 
 // 0x421f90
-void CBulkView_41b0e0::Func_421f90(char param_2) {
-    int param_1 = (intptr_t)this;
-    this->field_428 =
-        this->field_428 ^ (param_2 << 5 ^ this->field_428) & 0x20;
-    return;
+void CVehicle::Func_421f90(char v) {
+    m_vehicleFlagBytes[0] = m_vehicleFlagBytes[0] ^ (v << 5 ^ m_vehicleFlagBytes[0]) & 0x20;
 }
 
 // 0x421fc0
-void CBulkView_41b0e0::Func_421fc0(unsigned int param_2) {
-    int param_1 = (intptr_t)this;
-    this->field_49c = param_2;
-    return;
-}
+void CVehicle::Func_421fc0(float v) { m_gasPedal = v; }
 
 // 0x421fd0
-void CBulkView_41b0e0::Func_421fd0(unsigned int param_2) {
-    int param_1 = (intptr_t)this;
-    this->field_4a0 = param_2;
-    return;
-}
+void CVehicle::Func_421fd0(float v) { m_brakePedal = v; }
 
 // 0x421fe0
 void CBulkView_41b0e0::Func_421fe0(unsigned int param_2, unsigned int param_3) {

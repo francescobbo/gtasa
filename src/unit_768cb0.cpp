@@ -1555,9 +1555,7 @@ extern int g_ca3db4_76f190;                          // 0xca3db4
 extern double g_8a1e08_76f190;                       // 0x8a1e08
 extern double g_8bc5c8_76f190;                       // 0x8bc5c8
 extern double g_8a22b0_76f190;                       // 0x8a22b0
-extern float g_bfcdcc_76f190;                        // 0xbfcdcc
-extern float g_bfcdd0_76f190;                        // 0xbfcdd0
-extern float g_bfcdd4_76f190;                        // 0xbfcdd4
+extern CVector gCamFront_bfcdcc;                     // 0xbfcdcc (camera front vector, x y z)
 
 // the camera position the 0x76f190 scans measure from (the player's position when no camera target is set)
 static CVector* CamPos_76f190() {
@@ -1567,8 +1565,8 @@ static CVector* CamPos_76f190() {
 // the point the line of sight starts from: the camera plus a fixed offset along the camera basis
 static CVector CamOffset_76f190() {
     CVector* c = CamPos_76f190();
-    CVector o = {c->x + g_bfcdcc_76f190 * g_8a1f70, c->y + g_bfcdd0_76f190 * g_8a1f70,
-                 c->z + g_bfcdd4_76f190 * g_8a1f70};
+    CVector o = {c->x + gCamFront_bfcdcc.x * g_8a1f70, c->y + gCamFront_bfcdcc.y * g_8a1f70,
+                 c->z + gCamFront_bfcdcc.z * g_8a1f70};
     return o;
 }
 // does the line of sight from `from` to `to` reach nothing but `self`
@@ -1935,8 +1933,8 @@ void CVehicle::Func_775260() {
     CPlayerPed* ped = (CPlayerPed*)vehicle->m_driver;
     if (!ped)
         return;
-    char* info = ped->Func_626c50();
-    if (!info || !info[0x153])
+    CPlayerInfo* info = ped->Func_626c50();
+    if (!info || !info->m_bCanDoDriveBy)
         return;
     CPad* pad = ped->GetPad();
     if (!pad)

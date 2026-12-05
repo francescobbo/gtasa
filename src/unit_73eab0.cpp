@@ -617,7 +617,12 @@ extern int gD_94d218;      // 0x94d218
 extern int gD_94d21c;      // 0x94d21c: lower bound of the third random value
 extern int gD_94d220;      // 0x94d220: upper bound
 extern int gD_cdb1f0;      // 0xcdb1f0
-extern int gD_cdb220[4];   // 0xcdb220: sizes scaled to the window (640x448 reference)
+// 0xcdb220..0xcdb22c: four ints with one dynamic initializer each (defined at the end of this file): sizes scaled
+// to the window (640x448 reference)
+extern int g_cdb220;       // 0xcdb220
+extern int g_cdb224;       // 0xcdb224
+extern int g_cdb228;       // 0xcdb228
+extern int g_cdb22c;       // 0xcdb22c
 extern int gD_cdad38[180]; // 0xcdad38
 extern int gD_cdaa68[180]; // 0xcdaa68
 extern int gD_cda798[180]; // 0xcda798
@@ -679,30 +684,30 @@ void Func_740610() {
             gD_cdb1f0 = 0;
             gD_94d21c = 0xc;
             gD_94d220 = 0x12;
-            gD_cdb220[0] = (int)(sx * 47.0);
-            gD_cdb220[1] = (int)(47.0 * sy);
-            gD_cdb220[2] = (int)(sx * 50.0);
-            gD_cdb220[3] = (int)(50.0 * sy);
+            g_cdb220 = (int)(sx * 47.0);
+            g_cdb224 = (int)(47.0 * sy);
+            g_cdb228 = (int)(sx * 50.0);
+            g_cdb22c = (int)(50.0 * sy);
             break;
         case 1:
             gD_94d218 = 0x20;
             gD_cdb1f0 = 0;
             gD_94d21c = 6;
             gD_94d220 = 0xa;
-            gD_cdb220[0] = (int)(sx * 100.0);
-            gD_cdb220[1] = (int)(52.0 * sy);
-            gD_cdb220[2] = gD_cdb220[0];
-            gD_cdb220[3] = (int)(sy * 60.0);
+            g_cdb220 = (int)(sx * 100.0);
+            g_cdb224 = (int)(52.0 * sy);
+            g_cdb228 = g_cdb220;
+            g_cdb22c = (int)(sy * 60.0);
             break;
         case 2:
             gD_94d218 = 0x20;
             gD_cdb1f0 = 0;
             gD_94d21c = 4;
             gD_94d220 = 8;
-            gD_cdb220[0] = (int)(sx * 70.0);
-            gD_cdb220[1] = (int)(70.0 * sy);
-            gD_cdb220[2] = (int)(sx * 80.0);
-            gD_cdb220[3] = (int)(80.0 * sy);
+            g_cdb220 = (int)(sx * 70.0);
+            g_cdb224 = (int)(70.0 * sy);
+            g_cdb228 = (int)(sx * 80.0);
+            g_cdb22c = (int)(80.0 * sy);
             break;
         case 3:
         case 4:
@@ -710,16 +715,16 @@ void Func_740610() {
             gD_94d220 = 8;
             gD_94d21c = 5;
             gD_94d218 = 0x96;
-            gD_cdb220[0] = (int)(60.0 * sx);
-            gD_cdb220[1] = (int)(sy * 24.0);
-            gD_cdb220[2] = (int)(sx * 62.0);
-            gD_cdb220[3] = gD_cdb220[1];
+            g_cdb220 = (int)(60.0 * sx);
+            g_cdb224 = (int)(sy * 24.0);
+            g_cdb228 = (int)(sx * 62.0);
+            g_cdb22c = g_cdb224;
             break;
     }
     gD_94d214 = mode;
     for (int i = 0; i < 180; i++) {
-        gD_cdad38[i] = RandPos(RD(g_cdb208, 0xc) - gD_cdb220[0]);
-        gD_cdaa68[i] = RandPos(RD(g_cdb208, 0x10) - gD_cdb220[1]);
+        gD_cdad38[i] = RandPos(RD(g_cdb208, 0xc) - g_cdb220);
+        gD_cdaa68[i] = RandPos(RD(g_cdb208, 0x10) - g_cdb224);
         int lo = gD_94d21c;
         gD_cda798[i] = RandPos(gD_94d220 - lo) + lo;
     }
@@ -792,7 +797,7 @@ void HeatHaze_740920(float intensity, bool mask) {
     CIm2DVertex* verts = gQuadVerts;
     float z = gRwEngineInstance->dOpenDevice.zBufferNear;
     if (!gAlphaMaskMode_cdb1e9_740) {
-        int bw = gD_cdb220[2], bh = gD_cdb220[3], tw = gD_cdb220[0], th = gD_cdb220[1];
+        int bw = g_cdb228, bh = g_cdb22c, tw = g_cdb220, th = g_cdb224;
         int hx = (bw - tw) / 2, hy = (bh - th) / 2;
         unsigned col = (unsigned)a << 24 | 0xffffff;
         for (int i = 0; i < 180; i++) {

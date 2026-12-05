@@ -636,8 +636,8 @@ void Func_72b260(const CVector& start, const CVector& end) {
         if (bird.active) {
             CColLine line(start, end);
             CSphere sphere;
-            sphere.center = bird.pos;
-            sphere.radius = g_8a1e20;
+            sphere.m_center = bird.pos;
+            sphere.m_radius =g_8a1e20;
             if (TestLineSphere(&line, &sphere)) {
                 gBirdKilledPos_cca078 = bird.pos;
                 gNumBirds_cc9edc--;
@@ -1636,7 +1636,6 @@ extern float gCloudHeightFade_ccdf90;                   // 0xccdf90
 extern char gCloudsFadeHigh_94bfee;                     // 0x94bfee
 extern CVector gLastCamPos_ccdf84;                      // 0xccdf84
 extern CVector gLastPlayerPos_ccdf78;                   // 0xccdf78
-extern float gWindY;                                    // 0xd0d09c
 float* FindPlayerCoors_560ce0(float* out, int n);       // 0x560ce0
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 float RandomFloat(float lo, float hi);                  // 0x41cc40
@@ -1722,8 +1721,8 @@ void RenderVolumetricClouds() {
         CVector* cp = &gCloudPos_cca238[i];
         float dx = cp->x - cam.x, dy = cp->y - cam.y, dz = cp->z - cam.z;
         float dist = sqrtf(dz * dz + dx * dx + dy * dy);
-        cp->x = gCloudWindScale_94c004 * gWindX + cp->x;
-        cp->y = gCloudWindScale_94c004 * gWindY + cp->y;
+        cp->x = gCloudWindScale_94c004 * gWindDir.x + cp->x;
+        cp->y = gCloudWindScale_94c004 * gWindDir.y + cp->y;
         float R = gCloudRange_cca088;
         if (!gCloudFlagsB_cca184[i] && R < dist) {
             ClearCloud_72b8e0(i);

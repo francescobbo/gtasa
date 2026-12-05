@@ -1452,7 +1452,7 @@ void Func_5bf5e0(int* param_1, int param_2) {
         } while (iVar6 < *(int*)(iVar2 + 0x10) * *(int*)(iVar2 + 0x18));
     }
     g_c4ece4.Func_5c05c0(0x100 - param_2);
-    g_c4ece4.FillPalette((intptr_t)gColPluginBuf);
+    g_c4ece4.FillPalette((intptr_t)gColPluginBuf.bytes);
     iVar6 = 0;
     if (0 < *(int*)(iVar2 + 0x10) * *(int*)(iVar2 + 0x18)) {
         do {
@@ -1468,7 +1468,7 @@ void Func_5bf5e0(int* param_1, int param_2) {
             iVar6 = iVar6 + 1;
         } while (iVar6 < *(int*)(iVar2 + 0x10) * *(int*)(iVar2 + 0x18));
     }
-    iVar6 = (intptr_t)gColPluginBuf - (intptr_t)puVar4;
+    iVar6 = (intptr_t)gColPluginBuf.bytes -(intptr_t)puVar4;
     iVar5 = 0x100;
     do {
         *puVar4 = *(int*)((char*)puVar4 + iVar6);

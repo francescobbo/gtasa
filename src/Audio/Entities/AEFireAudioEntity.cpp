@@ -66,17 +66,17 @@ void CAEFireAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosi
 }
 
 // 0x4e7c20
-void CAEFireAudioEntity::PlayFireSounds(int ev, int p) {
+void CAEFireAudioEntity::PlayFireSounds(int ev, CVector* p) {
     CAESound sound;
     gFireSpeedIndex_bf0968 = (char)((gFireSpeedIndex_bf0968 + 1) % 5);
     int base = gFrontendVolumes[ev];
     float v = (float)base;
     int i = gFireSpeedIndex_bf0968;
-    sound.Initialise(4, 0, this, *(CVector*)p, v, 2.0f, gFireSpeeds_91e740[i], 1.0f, false, 4, 0.0f, 0);
+    sound.Initialise(4, 0, this, *p, v, 2.0f, gFireSpeeds_91e740[i], 1.0f, false, 4, 0.0f, 0);
     m_SoundLeft = AESoundManager.RequestNewSound(&sound);
     if (AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13)) {
         double dv = v + 3.0;
-        sound.Initialise(0x13, 0x1a, this, *(CVector*)p, (float)(dv - 20.0), 2.0f,
+        sound.Initialise(0x13, 0x1a, this, *p,(float)(dv - 20.0), 2.0f,
                          (float)(gFireSpeeds_91e740[i] * (double)0.6f), 1.0f, false, 4, 0.0f, 0);
         sound.m_ClientVariable = (float)(dv + 0.0);
         sound.m_Event = 1;
@@ -87,10 +87,10 @@ void CAEFireAudioEntity::PlayFireSounds(int ev, int p) {
 }
 
 // 0x4e7dd0
-void CAEFireAudioEntity::PlayWaterSounds(int ev, int p) {
+void CAEFireAudioEntity::PlayWaterSounds(int ev, CVector* p) {
     CAESound sound;
     int base = gFrontendVolumes[ev];
-    CVector* pos = (CVector*)p;
+    CVector* pos = p;
     float v = (float)base;
     sound.Initialise(2, 3, this, *pos, (float)(v + 0.0), 2.0f, 0.75f, 0.6f, false, 4, 0.0f, 0);
     sound.m_SpeedVariance = 0.060000002f; // one unit above 0.06f (0x3d75c290): the original computed it from other constants
@@ -103,7 +103,7 @@ void CAEFireAudioEntity::PlayWaterSounds(int ev, int p) {
 }
 
 // 0x4e7f50
-void CAEFireAudioEntity::AddAudioEvent(int a0, int a1) {
+void CAEFireAudioEntity::AddAudioEvent(int a0, CVector* a1) {
     if (a0 != 137) {
         if (a0 > 137) {
             if (a0 > 140) {

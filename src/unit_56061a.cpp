@@ -327,30 +327,18 @@ float Func_561100(int player) {
     return subject->m_placement.heading;
 }
 
-// Field offsets follow the original object layout.
-class CBulkView_56061a {
-public:
-    void Func_5606d0(unsigned char param_2);
-    void Func_560c30(unsigned int* param_2);
-    CVector* GetPos(CVector* out);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x480];
-    int field_480; // +0x480
-};
-
 // 0x5606d0
-void CBulkView_56061a::Func_5606d0(unsigned char param_2) {
-    int param_1 = (intptr_t)this;
+void CPed::Func_5606d0(unsigned char param_2) {
     unsigned int* puVar1;
 
-    puVar1 = (unsigned int*)(this->field_480 + 0x34);
-    *puVar1 = *puVar1 ^ ((unsigned int)param_2 << 4 ^ *(unsigned int*)(this->field_480 + 0x34)) & 0x10;
+    puVar1 = &this->m_playerData->m_nPlayerFlags;
+    *puVar1 = *puVar1 ^ ((unsigned int)param_2 << 4 ^ this->m_playerData->m_nPlayerFlags) & 0x10;
     return;
 }
 
 // 0x560c30
-void CBulkView_56061a::Func_560c30(unsigned int* param_2) {
-    char* ped = *(char**)this;
+void CPlayerInfo::Func_560c30(unsigned int* param_2) {
+    char* ped = (char*)m_ped;
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0) {
         char* veh = *(char**)(ped + 0x58c);
         if (veh) {
@@ -370,8 +358,8 @@ void CBulkView_56061a::Func_560c30(unsigned int* param_2) {
 }
 
 // 0x560c80
-CVector* CBulkView_56061a::GetPos(CVector* out) {
-    char* ped = *(char**)this;
+CVector* CPlayerInfo::GetPos(CVector* out) {
+    char* ped = (char*)m_ped;
     char* veh = 0;
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0)
         veh = *(char**)(ped + 0x58c);

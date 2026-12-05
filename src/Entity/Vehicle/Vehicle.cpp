@@ -1,9 +1,10 @@
+#define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store)
 #include "PosWithFixedPoint.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "DamageMgr.h"
-#include "PedClothesDesc.h"
+#include "Clothes.h"
 
 #include "Automobile.h"
 #include "Heli.h"
@@ -76,6 +77,7 @@
 #include "DataGlobalsC.h"
 #include "PedPool.h"
 #include "VehPool.h"
+#include "VehiclePoolSlot.h"
 #include "ObjectPool.h"
 #include "Common.h"
 
@@ -623,28 +625,19 @@ char CVehicle::CanPedOpenLocks(CPed* ped) {
 
 // models 427 430 432 433 490 523 528 596-599 601 (0x70c4c0's jump table)
 // counts the +0x45c timer (0xffff: none) down by the frame time; at 0 also clears +0x514
-// Kept as a view: with the CVehicle members (short m_nAlarmState, any cast) 0x70c310 stops matching (extra esi/edi
-// saves, the original has none); the view's unsigned short at +0x45c matches.
-struct CVehicle_70b3 {
-    void ProcessCarAlarm();
-    char pad_0[0x45c];
-    unsigned short field_45c; // +0x45c (CVehicle::m_nAlarmState)
-    char pad_45e[0xb6];
-    int field_514; // +0x514 (CVehicle::m_hornTimer)
-};
 // 0x70c310
-void CVehicle_70b3::ProcessCarAlarm() {
-    unsigned short t = this->field_45c;
+void CVehicle::ProcessCarAlarm() {
+    unsigned short t = this->m_nAlarmState;
     if (t == 0 || t == 0xffff)
         return;
     double d = gTimeStep / 50.0 * 1000.0;
     if (t < (unsigned)d) {
         t = 0;
-        this->field_45c = t;
-        this->field_514 = t;
+        this->m_nAlarmState = t;
+        this->m_hornTimer = t;
         return;
     }
-    this->field_45c = t - (short)d;
+    this->m_nAlarmState = t - (short)d;
 }
 
 extern int gCount_9e0bd8_70c; // 0x9e0bd8 vehicles with +0x428 bit 0
@@ -2941,25 +2934,30 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
         *(float*)(a3n + 0x1c) = -4.0f;
 }
 
-struct CVehicleSlot_71c {
-    char d[0xa18];
-};
-// 0x710020 target: ?GetId@?$ObjectPool@UCVehicleSlot_71c@@@@QAEHH@Z
-template int ObjectPool<CVehicleSlot_71c>::GetId(int);
+// 0x710020 target: ?GetId@?$ObjectPool@UCVehiclePoolSlot@@@@QAEHH@Z
+template int ObjectPool<CVehiclePoolSlot>::GetId(int);
 
-// 0x71cf80 target: ?Delete@?$ObjectPool@UCVehicleSlot_71c@@@@QAEXPAUCVehicleSlot_71c@@@Z
-template void ObjectPool<CVehicleSlot_71c>::Delete(CVehicleSlot_71c*);
+// 0x71cf80 target: ?Delete@?$ObjectPool@UCVehiclePoolSlot@@@@QAEXPAUCVehiclePoolSlot@@@Z
+template void ObjectPool<CVehiclePoolSlot>::Delete(CVehiclePoolSlot*);
 
 // Out-of-line ObjectPool<0xa18>::New (Pool.h) for the vehicle pool.
-// 0x71cf20 target: ?New@?$ObjectPool@UCVehicleSlot_71c@@@@QAEPAUCVehicleSlot_71c@@XZ
-template CVehicleSlot_71c* ObjectPool<CVehicleSlot_71c>::New();
+// 0x71cf20 target: ?New@?$ObjectPool@UCVehiclePoolSlot@@@@QAEPAUCVehiclePoolSlot@@XZ
+template CVehiclePoolSlot* ObjectPool<CVehiclePoolSlot>::New();
 
-// the vehicle pool as the template instance this unit's operators use (the shared declaration is CVehPool, VehPool.h)
-// The element is 0xa18 bytes: the real class is CVehiclePoolSlot (Pools.h), not included here (its pool globals clash with VehPool.h).
-extern ObjectPool<CVehicleSlot_71c>* gVehiclePool_71c; // 0xc018ac
+// the slot of a handle becomes used with the handle's id; firstFree back to the first free slot (Pool.h)
+// 0x710040 target: ?SetUsedAt@?$ObjectPool@UCVehiclePoolSlot@@@@QAEXH@Z
+template void ObjectPool<CVehiclePoolSlot>::SetUsedAt(int);
+
+// the same, returning the slot (Pool.h)
+// 0x71cec0 target: ?NewAt@?$ObjectPool@UCVehiclePoolSlot@@@@QAEPAUCVehiclePoolSlot@@H@Z
+template CVehiclePoolSlot* ObjectPool<CVehiclePoolSlot>::NewAt(int);
+
+// The pool global 0xc018ac is declared once, as CVehPool* (VehPool.h: the layout view the other units use);
+// its real type is ObjectPool<CVehiclePoolSlot>* (Pools.h, which this unit cannot include: its pool globals
+// clash with VehPool.h's / PedPool.h's), so this unit's pool members are called through that type.
 // 0x71d360
-bool IsVehiclePoolPointerValid_71d360(CVehicleSlot_71c* vehicle) {
-    return gVehiclePool_71c->IsValidPointer(vehicle);
+bool IsVehiclePoolPointerValid_71d360(CVehiclePoolSlot* vehicle) {
+    return ((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->IsValidPointer(vehicle);
 }
 
 // ---- CVehicle dtor (callees by address, layout by offset)
@@ -3007,8 +3005,8 @@ CVehicle::~CVehicle() {
     }
     this->Func_70dcb0();
     ((CEntity*)this)->CEntity::DeleteRwObject(); // 0x543910
-    int idx = (char (*)[0xa18])(char*)v - (char (*)[0xa18])gVehiclePool_71c->objects;
-    ClearBlip(1, *(unsigned char*)&gVehiclePool_71c->flags[idx] + (idx << 8));
+    int idx = (char (*)[0xa18])(char*)v - (char (*)[0xa18])((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->objects;
+    ClearBlip(1, *(unsigned char*)&((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->flags[idx] + (idx << 8));
     typedef void(__thiscall * VF)(void*);
     char* drv = (*(char**)&this->m_driver);
     if (drv)
@@ -3060,17 +3058,17 @@ CVehicle::~CVehicle() {
 }
 // CVehicle's operator new: a vehicle pool slot
 // 0x71d270
-void* VehicleNew(unsigned size) { return gVehiclePool_71c->New(); }
+void* VehicleNew(unsigned size) { return ((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->New(); }
 
 
 // whether p is a live vehicle of the pool that is a train (type 8) or has +0xb0 set
 extern CUpgradeLinks gUpgradeLinks;    // 0xbc5e00
 
 // 0x71d320
-void VehicleDelete_71d320(void* p) { gVehiclePool_71c->Delete((CVehicleSlot_71c*)p); }
+void VehicleDelete_71d320(void* p) { ((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->Delete((CVehiclePoolSlot*)p); }
 
 // 0x71d740
-void CVehicle::Func_71d740(int model) {
+int CVehicle::Func_71d740(int model) {
     CVehicle* vehicle = this;
     char* modelInfo = ((char*)gModelInfos[model]);
     int replaced = -1;
@@ -3116,12 +3114,13 @@ void CVehicle::Func_71d740(int model) {
             model = -1;
         }
     }
+    return replaced; // sic: the original has no return value; the eax it leaves is `replaced` (the script 0x6e7 stores it)
 }
 
 // 0x71df70
 bool IsVehiclePointerValid(char* p) {
-    int i = (char (*)[0xa18])p - (char (*)[0xa18])gVehiclePool_71c->objects;
-    if (i >= 0 && i < gVehiclePool_71c->size && !gVehiclePool_71c->flags[i].free) {
+    int i = (char (*)[0xa18])p - (char (*)[0xa18])((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->objects;
+    if (i >= 0 && i < ((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->size && !((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->flags[i].free) {
         if (*(int*)(p + 0x590) == 8 || *(int*)(p + 0xb0) != 0)
             return true;
         return false;
@@ -3131,7 +3130,7 @@ bool IsVehiclePointerValid(char* p) {
 
 // CVehicle's operator delete: back into the vehicle pool
 // 0x71d2e0
-void VehicleDelete_71d2e0(void* p) { gVehiclePool_71c->Delete((CVehicleSlot_71c*)p); }
+void VehicleDelete_71d2e0(void* p) { ((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->Delete((CVehiclePoolSlot*)p); }
 // names from gta-reversed (WaterCreatureManager_c, WaterCreature_c): see include/WaterCreatureManager.h
 // 0x71e570
 WaterCreature_c::WaterCreature_c() { field_8 = 0; }
@@ -3906,22 +3905,6 @@ float CPosWithFixedPoint::Func_71fc00() {
 
 extern double gDraft_8a32d0; // 0x8a32d0
 
-// Field offsets follow the original object layout.
-struct BulkByte_70ad60 {
-    unsigned char low : 7;
-    unsigned char hi : 1;
-};
-
-class CBulkView_70ad60 {
-public:
-    int field_0;
-    BulkByte_70ad60* buf; // +0x4
-    int field_8;
-    int cur; // +0xc
-    void Func_710040(int param_2);
-    int Func_71cec0(int param_2);
-};
-
 // 0x70e300
 long double CVehicle::Func_70e300() {
     int param_1 = (intptr_t)this;
@@ -3932,18 +3915,6 @@ long double CVehicle::Func_70e300() {
         return (long double)((float)*(unsigned char*)&((CHeli*)param_1)->m_nFiringMultiplier * (float)gDraft_8a32d0);
     }
     return (long double)1;
-}
-
-// 0x710040
-void CBulkView_70ad60::Func_710040(int param_2) {
-    int idx = param_2 >> 8;
-
-    buf[idx].hi = 0;
-    buf[idx].low = param_2;
-    int i = 0;
-    cur = 0;
-    while (!(i[(unsigned char*)buf] & 0x80))
-        cur = ++i;
 }
 
 // 0x711c40
@@ -3967,34 +3938,6 @@ unsigned char CVehicle::Func_711c40(float param_2, float param_3) {
     if (0.0 < fVar3)
         return 0.0 < fVar4 ? 1 : 0;
     return 0.0 < fVar4 ? 3 : 2;
-}
-
-// 0x71cec0
-int CBulkView_70ad60::Func_71cec0(int param_2) {
-    int* param_1 = (int*)this;
-    unsigned char bVar1;
-    int iVar2;
-    int iVar3;
-    int iVar4;
-    unsigned char* pbVar5;
-
-    iVar4 = param_2 >> 8;
-    iVar2 = iVar4 * 0xa18;
-    int result = iVar2 + *param_1;
-    *(unsigned char*)(param_1[1] + iVar4) = *(unsigned char*)(param_1[1] + iVar4) & 0x7f;
-    pbVar5 = (unsigned char*)(param_1[1] + iVar4);
-    bVar1 = *pbVar5;
-    bVar1 = (bVar1 ^ (unsigned char)param_2) & 0x7f;
-    *pbVar5 ^= bVar1;
-    iVar3 = 0;
-    param_1[3] = 0;
-    bVar1 = *(unsigned char*)param_1[1];
-    while ((bVar1 & 0x80) == 0) {
-        iVar3 = iVar3 + 1;
-        param_1[3] = iVar3;
-        bVar1 = *(unsigned char*)(param_1[1] + iVar3);
-    }
-    return result;
 }
 
 // 0x71fac0
@@ -6062,7 +6005,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     local_34 = 0.0;
     if (*(char*)(((int)(intptr_t)param_1) + 0x4a4) != '\x02') {
         local_5c = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x38);
-        local_64 = local_5c * gWindX;
+        local_64 = local_5c * gWindDir.x;
         local_60 = local_5c * g_d0d09c;
         local_5c = local_5c * g_d0d0a0;
         local_3c = 0.0 - local_64;
@@ -6702,7 +6645,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_1c, local_18, local_14), MakeVector(local_10, local_c, local_8));
             } else {
                 local_8 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x38);
-                local_10 = local_8 * gWindX;
+                local_10 = local_8 * gWindDir.x;
                 local_c = local_8 * g_d0d09c;
                 local_8 = local_8 * g_d0d0a0;
                 local_28 = local_10 + 0.0;
@@ -7023,8 +6966,9 @@ LAB_00714c95:
 }
 
 // 0x715180
-unsigned int CVehicle::Func_715180(unsigned int* param_2, int param_3, float* param_4, float param_5, float param_6) {
+unsigned int CVehicle::Func_715180(CPtrList* sectorList, int param_3, float* param_4, float param_5, float param_6) {
     int param_1 = (intptr_t)this;
+    unsigned int* param_2; // the draft reuses the sector list's argument slot as a scratch value below
     void* ExceptionList = 0;
     int* piVar1;
     float fVar2;
@@ -7118,7 +7062,7 @@ unsigned int CVehicle::Func_715180(unsigned int* param_2, int param_3, float* pa
     puStack_c = &EhHandler_898a26;
     local_10 = ExceptionList;
     local_58 = 0;
-    piVar1 = (int*)*param_2;
+    piVar1 = (int*)sectorList->head;
     local_54 = 0;
     local_50 = 0;
     switch ((*(unsigned short*)((char*)&(param_5) + 0))) {
@@ -8345,12 +8289,12 @@ void __fastcall DraftFunc_70ad60_7179b0(int param_1) {
         local_10 = local_10 * (float)g_8a1f60;
         fVar4 = g_d0d030 * local_10;
         fVar5 = (float)g_8a2220;
-        (*(unsigned char*)((char*)&(local_c) + 4)) = (unsigned char)(int)RoundDraft(((float)(g_c0f6d0 + 0x1fe) * fVar4) / fVar5);
+        (*(unsigned char*)((char*)&(local_c) + 4)) = (unsigned char)(int)RoundDraft(((float)(gSunCore_c0f6d0[0] + 0x1fe) * fVar4) / fVar5);
         local_14 = (float)CONCAT31((*(unsigned int*)((char*)&(local_14) + 1)), (*(unsigned char*)((char*)&(local_c) + 4)));
-        (*(unsigned char*)((char*)&(local_c) + 4)) = (unsigned char)(int)RoundDraft(((float)(g_c0f6d2 + 0x1fe) * fVar4) / fVar5);
+        (*(unsigned char*)((char*)&(local_c) + 4)) = (unsigned char)(int)RoundDraft(((float)(gSunCore_c0f6d0[1] + 0x1fe) * fVar4) / fVar5);
         local_3c = (float)CONCAT31((*(unsigned int*)((char*)&(local_3c) + 1)), (*(unsigned char*)((char*)&(local_c) + 4)));
         local_10 = (float)CONCAT22(in_FPUControlWord, SUB42(local_10, 0));
-        iVar11 = (int)RoundDraft(((float)(g_c0f6d4 + 0x1fe) * fVar4) / fVar5);
+        iVar11 = (int)RoundDraft(((float)(gSunCore_c0f6d0[2] + 0x1fe) * fVar4) / fVar5);
         local_c = (double)CONCAT44(iVar11, (unsigned int)local_c);
         uVar19 = local_c;
         (*(unsigned char*)((char*)&(local_c) + 4)) = (unsigned char)iVar11;
@@ -8940,7 +8884,7 @@ void CVehicle::Func_71cd90(char param_2) {
     if (param_2 != '\0') {
         param_2 = 0;
         SetStatValue(0x15, g_8a2444);
-        ((CPedClothesDesc*)(*(char**)(*(char**)(iVar2 + 0x480) + 4)))->Func_5bb660(g_8b1f44, 1);
+        ((CClothes*)(*(char**)(*(char**)(iVar2 + 0x480) + 4)))->Func_5bb660(g_8b1f44, 1);
         Func_5bc1d0(iVar2, 0);
     } else {
         param_2 = 0x5f;
@@ -9115,19 +9059,19 @@ unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float par
                         uVar6 = 0x77;
                     }
                     iVar5 = (x & 0xf) + rowOff;
-                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)&gSectors[uVar4 + uVar6 * 0x78], (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
+                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180(&gSectors[uVar4 + uVar6 * 0x78].buildings, (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }
-                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)&gRepeatSectors[iVar5], (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
+                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180(gRepeatSectors[iVar5].lists[0].AsPtrList(), (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }
-                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)&gRepeatSectors[iVar5].lists[1], (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), 0.0f);
+                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180(gRepeatSectors[iVar5].lists[1].AsPtrList(), (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), 0.0f);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }
-                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)&gRepeatSectors[iVar5].lists[2], (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
+                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180(gRepeatSectors[iVar5].lists[2].AsPtrList(), (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }

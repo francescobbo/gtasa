@@ -23,7 +23,9 @@
 #include "tasks/TaskComplexSeekEntity.h"
 #include "PointRoute.h"
 #include "PathFind.h"
-#include "PedInit.h"
+#include "CivilianPed.h"
+#include "EmergencyPed.h"
+#include "CopPed.h"
 #include "TaskManager.h"
 #include "FxManager.h"
 #include <string.h>
@@ -895,7 +897,6 @@ void Func_61cb80_15(int index, char* out);                    // 0x61cb80 sprint
 int Func_6243d0_15(char* name, int a, int b);                 // 0x6243d0 -> index
 int Func_729fb0_15(float radius);                             // 0x729fb0 a free script effect slot (-1 when none)
 extern int gScriptFxSeq_cc5f10_15[0x40];                      // 0xcc5f10
-char* PedPoolNew_15(unsigned size);                           // 0x600990 CPed::operator new
 void Func_607180_15(void* fx, void* e, char* ped, float f);   // 0x607180
 void ClearSpaceForMissionEntity_15(float* pos, void* entity); // 0x48bfe0
 
@@ -1194,16 +1195,12 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             }
             GetCorrectPedModelIndexForEmergencyServiceType(gScriptParams[0].iParam, &gScriptParams[1].iParam);
             char* ped;
-            char* m;
             if (gScriptParams[0].iParam == 6) {
-                m = PedPoolNew_15(0x7c4);
-                ped = m ? (char*)((CPedInit*)m)->Func_5f9c50(gScriptParams[1].iParam) : 0;
+                ped = (char*)new CCopPed(gScriptParams[1].iParam);
             } else if (gScriptParams[0].iParam == 0x12 || gScriptParams[0].iParam == 0x13) {
-                m = PedPoolNew_15(0x79c);
-                ped = m ? (char*)((CPedInit*)m)->Func_5fa300(gScriptParams[0].iParam, gScriptParams[1].iParam) : 0;
+                ped = (char*)new CEmergencyPed(gScriptParams[0].iParam, gScriptParams[1].iParam);
             } else {
-                m = PedPoolNew_15(0x79c);
-                ped = m ? (char*)((CPedInit*)m)->Func_5f9b50(gScriptParams[0].iParam, gScriptParams[1].iParam) : 0;
+                ped = (char*)new CCivilianPed(gScriptParams[0].iParam, gScriptParams[1].iParam);
             }
             ((CPed*)ped)->SetCharCreatedBy(2);
             *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
@@ -1655,8 +1652,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             int g = GetActualScriptThingIndex(h, 8);
             if ((unsigned)g <= 7) {
                 if (gPedGroupActive[g]) {
-                    CPedGroup* grp = (CPedGroup*)gPedGroups_c96788[g];
-                    if (grp->GetLeader() && ((CPed*)grp->GetLeader())->IsPlayer()) {
+                    CPedGroupMembership* grp = (CPedGroupMembership*)gPedGroups_c96788[g]; // group + 8
+                    if (grp->GetLeader() && grp->GetLeader()->IsPlayer()) {
                         RemoveAllFollowers(g);
                         return 0;
                     }

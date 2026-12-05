@@ -2449,11 +2449,11 @@ bool Func_620010(int param_1, int param_2) {
     void* pvVar2 = FindPedGroupOf((void*)param_2);
     if (pvVar2 != (void*)0x0) {
         pvVar2 = (void*)((intptr_t)pvVar2 + 8);
-        if (((CPedGroup*)(pvVar2))->GetLeader()) {
-            int iVar4 = (intptr_t)((CPedGroup*)(pvVar2))->GetLeader();
+        if (((CPedGroupMembership*)(pvVar2))->GetLeader()) {
+            int iVar4 = (intptr_t)((CPedGroupMembership*)(pvVar2))->GetLeader();
             if (((CPed*)(iVar4))->IsPlayer()) {
                 void* pvVar5 = *(void**)(param_1 + 0x47c);
-                int iVar5 = (intptr_t)((CPedGroup*)(pvVar2))->GetLeader();
+                int iVar5 = (intptr_t)((CPedGroupMembership*)(pvVar2))->GetLeader();
                 bool bVar1 = ((CPedIntelligence*)(pvVar5))->Respects((CPed*)iVar5);
                 return !bVar1;
             }

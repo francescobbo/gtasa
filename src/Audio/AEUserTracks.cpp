@@ -33,7 +33,7 @@
 
 // Helpers emitted with user-track pointer vectors. Names describe operations, not recovered template spellings.
 typedef char CUserTracks_size_check[sizeof(CUserTracks) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
-typedef char CUserTrackEntryVector_size_check[sizeof(CUserTrackEntryVector) == 0xc || sizeof(void*) != 4 ? 1 : -1];
+typedef char CUserTrackEntryVector_size_check[sizeof(CUserTrackEntryVector) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x4ffc80
 unsigned CUserTrackEntryVector::GrowCapacity(unsigned count) {
@@ -543,19 +543,8 @@ DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
     CUserTracks* scan = (CUserTracks*)param;
     long offset = 0;
     CoInitialize(0);
-    // the original's frame has a dead dword after the vector (matching: slot at ebp-0x14, never referenced)
-    // Open (relocs.py): the original's unwind funclet calls the vector's destructor 0x4ffeb0 directly; ours
-    // calls L's destructor, which calls it. The wrapper L is only here for that dead dword.
-    struct L {
-        CUserTrackEntryVector e;
-        int pad;
-        L() {
-            e.first = 0;
-            e.last = 0;
-            e.end = 0;
-        }
-    } ent;
-    CUserTrackEntryVector& entries = ent.e;
+    // the original's frame has a dead dword after the vector (slot at ebp-0x14, never referenced): CUserTrackEntryVector::field_c
+    CUserTrackEntryVector entries;
     SetUserFilesWorkDir();
     FILE* paths = FileOpen("sa-ufiles.dat", "wb");
     if (!paths) {

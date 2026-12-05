@@ -24,7 +24,6 @@
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-extern float gWindX, gWindY; // 0xd0d098 0xd0d09c wind direction
 void* RwFrameUpdateObjects(int); // 0x825120
 
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
@@ -172,7 +171,7 @@ void CEntity::Add() {
 // turns the matrix to lean against the wind: up = -(wind + 0.01) with z 0.1, normalised
 // 0x542730
 void CEntity::Func_542730() {
-    CVector up = *(CVector*)&gWindX;
+    CVector up = gWindDir;
     up.x += 0.01f;
     up.y += 0.01f;
     CVector t = {-up.x, -up.y, 0.1f};
@@ -1074,8 +1073,8 @@ void CEntity::ApplyWindSway() {
     if ((gModelInfos[m_modelIndex]->m_nFlags & 0x7800) == 0x1000)
         m[8] = gWind * 0.03f + m[8];
     m[9] = m[8];
-    m[8] = gWindX * m[8];
-    m[9] = m[9] * gWindY;
+    m[8] = gWindDir.x * m[8];
+    m[9] = m[9] * gWindDir.y;
     CVector* p = &m_matrix->pos;
     if (!m_matrix)
         p = (CVector*)&m_placement;

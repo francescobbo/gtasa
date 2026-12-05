@@ -13,7 +13,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "Pool_763530.h"
+#include "MemoryHeap.h"
 #include "DataGlobalsC.h"
 extern char g_d189e4;  // 0xd189e4
 extern char g_d18a2c;  // 0xd18a2c
@@ -28,16 +28,16 @@ extern short g_c00798; // 0xc00798
 
 // Unit 0x778630-0x778f60 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): memory
 // allocation wrappers.
-extern CPool_763530 gPool_d189f0; // 0xd189f0: small blocks (<= 0x800)
-extern CPool_763530 gPool_d189a8; // 0xd189a8
-extern CPool_763530 gPool_d18a38; // 0xd18a38
+extern CMemoryHeap gPool_d189f0; // 0xd189f0: small blocks (<= 0x800)
+extern CMemoryHeap gPool_d189a8; // 0xd189a8
+extern CMemoryHeap gPool_d18a38; // 0xd18a38
 
 // Small sizes from the first pool, falling back to the second.
 // 0x778630
 void* PoolAlloc(unsigned size) {
     void* p;
-    if (size > 0x800 || !(p = gPool_d189f0.Func_763530(size)))
-        p = gPool_d189a8.Func_763530(size);
+    if (size > 0x800 || !(p = gPool_d189f0.Malloc(size)))
+        p = gPool_d189a8.Malloc(size);
     return p;
 }
 
@@ -55,7 +55,7 @@ void* RwRealloc_fx1(void* p, size_t size, int hint) { return realloc(p, size); }
 void* MemCalloc(size_t n, size_t size, int hint) { return calloc(n, size); }
 
 // 0x7786d0
-void Func_7786d0() { gPool_d18a38.Func_763960(gColPluginBuf, 0x4000, 0); }
+void Func_7786d0() { gPool_d18a38.Init(gColPluginBuf.bytes,0x4000, 0); }
 
 // Empty.
 // 0x7786f0
@@ -127,24 +127,24 @@ void Func_778970(char* p); // 0x778970
 
 // 0x778a50
 void* Func_778a50(void* p, unsigned size) {
-    CPool_763530& r18a38 = gPool_d18a38;
-    CPool_763530& r189f0 = gPool_d189f0;
-    CPool_763530& r189a8 = gPool_d189a8;
+    CMemoryHeap& r18a38 = gPool_d18a38;
+    CMemoryHeap& r189f0 = gPool_d189f0;
+    CMemoryHeap& r189a8 = gPool_d189a8;
     char* cp = (char*)p;
     void* nv;
 
-    if (cp >= r18a38.field_0 && cp < r18a38.field_4)
-        return r18a38.Func_763700(p, size);
-    if (cp >= r189f0.field_0 && cp < r189f0.field_4) {
+    if (cp >= (char*)r18a38.m_FirstBlock && cp < (char*)r18a38.m_LastBlock)
+        return r18a38.Realloc(p, size);
+    if (cp >= (char*)r189f0.m_FirstBlock && cp < (char*)r189f0.m_LastBlock) {
         if (size <= 0x800)
-            return r189f0.Func_763700(p, size);
-        nv = gPool_d189a8.Func_763530(size);
+            return r189f0.Realloc(p, size);
+        nv = gPool_d189a8.Malloc(size);
     } else {
         if (size > 0x800)
-            return r189a8.Func_763700(p, size);
-        nv = gPool_d189f0.Func_763530(size);
+            return r189a8.Realloc(p, size);
+        nv = gPool_d189f0.Malloc(size);
         if (!nv)
-            nv = gPool_d189a8.Func_763530(size);
+            nv = gPool_d189a8.Malloc(size);
     }
     if (!nv)
         return 0;
@@ -255,7 +255,7 @@ void Func_7789f0(int a0) {
 
 // 0x778bd0
 void Func_778bd0(char* p) {
-    char* q = (char*)gPool_d18a38.Func_763530((uintptr_t)p);
+    char* q = (char*)gPool_d18a38.Malloc((uintptr_t)p);
     int bytes = *(int*)(q - 0x10) + 0x10;
     int idx = *(short*)(q - 0xa);
     g_d189a0++;
@@ -268,7 +268,7 @@ void Func_778bd0(char* p) {
 
 // 0x778c20
 void* Func_778c20(char* p, int align) {
-    char* q = (char*)gPool_d18a38.Func_763530((uintptr_t)(p + align));
+    char* q = (char*)gPool_d18a38.Malloc((uintptr_t)(p + align));
     int bytes = *(int*)(q - 0x10) + 0x10;
     int idx = *(short*)(q - 0xa);
     g_d189a0++;

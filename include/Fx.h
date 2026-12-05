@@ -7,6 +7,7 @@
 #include "Vector.h"
 #include "List_4b0300.h"
 #include "FxMemoryPool.h"
+#include "AEFireAudioEntity.h"
 
 class CPed;
 class FxPrim_c;
@@ -128,14 +129,6 @@ public:
     CFxParticle* CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* m, CVector* vel, float time, CFxPrtMult* mult, float brightness, bool local); // 0x4a8e60
     void CreateParticles(float time, float dt);                                                                                                  // 0x4aae50
     float m_emitted;                                                                                                                             // +0x10 emission accumulator
-};
-
-// {prev, next}: the node base of everything kept in a CList (ctor 0x4b02c0, dtor 0x4b02d0 out of line)
-struct CFxListItem {
-    CFxListItem();     // 0x4b02c0
-    ~CFxListItem();    // 0x4b02d0
-    CFxListItem* prev; // +0x0
-    CFxListItem* next; // +0x4
 };
 
 // CFxMemoryPool: FxMemoryPool.h
@@ -272,20 +265,6 @@ struct CFxSystemBP : CFxListItem {
     CFxSphere* m_sphere;                                     // +0x20
 };
 
-// the fire/effect sound entity inside a system (+0x7c; vtable 0x8a44e0 = CAEFireAudioEntity, base
-// CAEAudioEntity 0x8a3170 whose sound member at +0x8 is destroyed by ~CAESound)
-struct CFxSystemAudio {
-    void Initialise(CFxSystem* sys);             // 0x4e7a50
-    void Terminate();                            // 0x4e7a70
-    void AddAudioEvent(int event, CVector* pos); // 0x4e7f50
-    const void* m_vtable;                        // +0x0
-    int field_4;                                 // +0x4
-    char m_sound[8];                             // +0x8
-    int field_10;                                // +0x10
-    char pad_14[0x70];
-    CFxSystem* m_system; // +0x84
-};
-
 // a running effect (0x104 bytes)
 struct CFxSystem : CFxListItem {
     CFxSystem();                                                                                                                                        // 0x4b25f0
@@ -342,7 +321,7 @@ struct CFxSystem : CFxListItem {
     CVector m_velocity;     // +0x68
     CFxSphere* m_sphere;    // +0x74
     FxPrim_c** m_prims;     // +0x78
-    CFxSystemAudio m_audio; // +0x7c
+    CAEFireAudioEntity m_audio; // +0x7c (vtable 0x8a44e0)
 };
 typedef char CFxSystem_size_check[sizeof(CFxSystem) == 0x104 || sizeof(void*) != 4 ? 1 : -1];
 

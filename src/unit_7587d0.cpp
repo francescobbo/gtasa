@@ -50,7 +50,6 @@
 #include "DataGlobalsC.h"
 #include "Pools.h"
 #include "StencilShadowObject.h"
-extern float gWindX_d0d098, gWindY_d0d09c, gWindZ_d0d0a0;      // 0xd0d098 / 0xd0d09c / 0xd0d0a0
 
 // Unit 0x7587d0-0x760c90 (split from platform/unit_70a21d.cpp; start: low objmap boundary): script sounds, cull /
 // attribute / mirror zones and more; likely several objects.
@@ -906,8 +905,7 @@ extern float c_8a2550;                                   // 0x8a2550
 extern float c_8a1fc8;                                   // 0x8a1fc8
 extern unsigned char g_bfc4a1;                                 // 0xbfc4a1 (index byte)
 extern float g_bfc74c[];                                       // 0xbfc74c (stride 0x8e floats)
-extern float g_bfcdcc;                                         // 0xbfcdcc
-extern float g_bfcdd0;                                         // 0xbfcdd0
+extern CVector gCamFront_bfcdcc;                               // 0xbfcdcc (camera front: x, y read here)
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
 float Func_8547ea();                                           // 0x8547ea
@@ -1222,7 +1220,6 @@ extern float g_d0d088, g_d0d0c8, g_d0d0fc, g_d0d100;
 extern char g_d0d0f8;
 extern int g_d0d078; // 0xd0d078
 extern int g_94d56c; // 0x94d56c
-extern float gWindX_d0d098, gWindY_d0d09c, gWindZ_d0d0a0;
 extern float gWindPerType_94d510[];                // 0x94d510
 extern float gWindTable_94d7b0[16];                // 0x94d7b0
 extern float gWindScaleTable_94d770[16];           // 0x94d770
@@ -1280,23 +1277,21 @@ void Func_75ce50() {
     char prt[0x1c];
     ((CFxPrtMult*)prt)->SetUp_4b29d0(g_8a403c, c_8a2318, c_8affd0, g_8a1f3c, 1.0f, 0.0f, c_8a23c4);
     float* pf = ((char*)gCamera.m_matrix) == 0 ? (&gCamera.m_placement.x) : (float*)(((char*)gCamera.m_matrix) + 0x30);
-    float px = pf[0] + g_bfcdcc * g_8a17c8;
-    float py = g_8a17c8 * g_bfcdd0 + pf[1];
+    float px = pf[0] + gCamFront_bfcdcc.x * g_8a17c8;
+    float py = g_8a17c8 * gCamFront_bfcdcc.y + pf[1];
     float pz = pf[2];
     CVector pos;
     pos.x = px + ((float)Func_853e0c() / g_8a1f20 * g_8a1bc8 - g_8a1d50);
     pos.y = py + ((float)Func_853e0c() / g_8a1f20 * g_8a1bc8 - g_8a1d50);
     pos.z = pz + ((float)Func_853e0c() / g_8a1f20 * g_8a2308 - g_8a1f70);
     float s = g_8a2458;
-    CVector vel = {gWindX_d0d098 * s, gWindY_d0d09c * s, gWindZ_d0d0a0 * s};
+    CVector vel = {gWindDir.x * s, gWindDir.y * s, gWindDir.z * s};
     gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)prt, g_8a1dc8, c_8a2550, c_8a1fc8, false);
 }
 float RandomFloat(float lo, float hi); // 0x41cc40
 bool ProcessVerticalLine(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
                          bool o, bool d, bool a9, int* a10); // 0x5807f0
 extern float g_bfc598;                                       // 0xbfc598
-extern CVector gCamFront_bfcdcc;                             // 0xbfcdcc (camera front: x read here, see unit_49f47b.cpp)
-extern float gCamFrontY;                                     // 0xbfcdd0
 extern float gWindScale_94d76c;                              // 0x94d76c
 extern CFxSystem* gFxRain_b125fc;                            // 0xb125fc
 // rain splashes and lightning around the camera when it rains outdoors (state part; the particle
@@ -1390,15 +1385,15 @@ void Func_75d000() {
     CVector c = *CamPos_75d();
     CVector p;
     p.x = (float)(gCamFront_bfcdcc.x * 10.0 + c.x);
-    p.y = (float)(gCamFrontY * 10.0) + c.y;
+    p.y = (float)(gCamFront_bfcdcc.y * 10.0) + c.y;
     p.z = c.z;
     p.x = RandomFloat(-20.0f, 20.0f) + p.x;
     p.y = RandomFloat(-20.0f, 20.0f) + p.y;
     p.z = RandomFloat(-2.0f, 5.0f) + p.z;
     CVector vel;
-    vel.x = (float)(gWindX_d0d098 * 15.0);
-    vel.y = (float)(gWindY_d0d09c * 15.0);
-    vel.z = (float)(gWindZ_d0d0a0 * 15.0);
+    vel.x = (float)(gWindDir.x * 15.0);
+    vel.y = (float)(gWindDir.y * 15.0);
+    vel.z = (float)(gWindDir.z * 15.0);
     gFxRain_b125fc->AddParticle(&p, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, 0);
 }
 
@@ -1459,7 +1454,7 @@ void RenderRainStreaks() {
             gStreakX_d0d0d8[i] = (int)(gCamFront_bfcdcc.x * 6.0 + c->x + r);
             c = CamPos_75d();
             r = Rnd_75d();
-            double b = gCamFrontY * 6.0 + c->y;
+            double b = gCamFront_bfcdcc.y * 6.0 + c->y;
             r = (float)(r * 5.0 - 2.5);
             gStreakY_d0d0d4[i] = (int)(b + r);
             c = CamPos_75d();
@@ -1470,9 +1465,9 @@ void RenderRainStreaks() {
             gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks * 0.6000000238418579);
         }
         float f = (i & 1) ? (float)(g_d0d040 * 0.10000000149011612) : (float)(g_d0d074 * 0.10000000149011612 * g_d0d040);
-        float bx = (float)gStreakX_d0d0d8[i] - gWindX_d0d098 * f;
-        float by = (float)gStreakY_d0d0d4[i] - gWindY_d0d09c * f;
-        float bz = (float)gStreakZ_d0d0d0[i] - f * gWindZ_d0d0a0;
+        float bx = (float)gStreakX_d0d0d8[i] - gWindDir.x * f;
+        float by = (float)gStreakY_d0d0d4[i] - gWindDir.y * f;
+        float bz = (float)gStreakZ_d0d0d0[i] - f * gWindDir.z;
         float r0 = Rnd_75d();
         gTempIndices[gNumTempIndices] = (unsigned short)gNumTempVerts;
         gTempIndices[gNumTempIndices + 1] = (unsigned short)(gNumTempVerts + 1);
@@ -1790,8 +1785,8 @@ heatDone:
     if (1.0f < g_d0d040)
         g_d0d03c = 1.0f;
     unsigned time = gTimeMs;
-    gWindX_d0d098 = (float)(g_d0d03c * 0.7);
-    gWindY_d0d09c = gWindX_d0d098;
+    gWindDir.x = (float)(g_d0d03c * 0.7);
+    gWindDir.y = gWindDir.x;
     {
         unsigned i = time >> 10 & 0xf;
         float x = (float)((time & 0x3ff) * 0.0009765625);
@@ -1800,17 +1795,17 @@ heatDone:
         float f = (float)(0.5 - c * 0.5);
         float g = 1.0f - f;
         float s = (float)(g_d0d03c * 0.4);
-        gWindX_d0d098 = (gWindTable_94d7b0[i] * g + gWindTable_94d7b0[(i + 1) & 0xf] * f) * s + gWindX_d0d098;
-        gWindY_d0d09c = gWindY_d0d09c + (gWindTable_94d7b0[(i + 3) & 0xf] * g + gWindTable_94d7b0[(i + 4) & 0xf] * f) * s;
-        gWindZ_d0d0a0 = (float)(0.2 * g_d0d03c * (gWindTable_94d7b0[(i + 7) & 0xf] * f + gWindTable_94d7b0[(i + 6) & 0xf] * g) + 0.0);
+        gWindDir.x = (gWindTable_94d7b0[i] * g + gWindTable_94d7b0[(i + 1) & 0xf] * f) * s + gWindDir.x;
+        gWindDir.y = gWindDir.y + (gWindTable_94d7b0[(i + 3) & 0xf] * g + gWindTable_94d7b0[(i + 4) & 0xf] * f) * s;
+        gWindDir.z = (float)(0.2 * g_d0d03c * (gWindTable_94d7b0[(i + 7) & 0xf] * f + gWindTable_94d7b0[(i + 6) & 0xf] * g) + 0.0);
         float strong = (float)(0.4 * (g_d0d03c - 0.5));
         if (0.0f < strong) {
             unsigned j = time >> 8 & 0xf;
             float a = (float)((time & 0xff) * 0.00390625);
             float b = 1.0f - a;
-            gWindX_d0d098 = (gWindTable_94d7b0[j] * b + gWindTable_94d7b0[(j + 1) & 0xf] * a) * strong + gWindX_d0d098;
-            gWindY_d0d09c = (gWindTable_94d7b0[(j + 3) & 0xf] * b + gWindTable_94d7b0[(j + 4) & 0xf] * a) * strong + gWindY_d0d09c;
-            gWindZ_d0d0a0 = (b * gWindTable_94d7b0[(j + 6) & 0xf] + gWindTable_94d7b0[(j + 7) & 0xf] * a) * strong + gWindZ_d0d0a0;
+            gWindDir.x = (gWindTable_94d7b0[j] * b + gWindTable_94d7b0[(j + 1) & 0xf] * a) * strong + gWindDir.x;
+            gWindDir.y = (gWindTable_94d7b0[(j + 3) & 0xf] * b + gWindTable_94d7b0[(j + 4) & 0xf] * a) * strong + gWindDir.y;
+            gWindDir.z = (b * gWindTable_94d7b0[(j + 6) & 0xf] + gWindTable_94d7b0[(j + 7) & 0xf] * a) * strong + gWindDir.z;
         }
         unsigned k = time >> 11 & 0xf;
         float y = (float)((time & 0x7ff) * 0.00048828125);
@@ -1818,9 +1813,9 @@ heatDone:
         float c2 = cosf(y);
         float f2 = (float)(0.5 - c2 * 0.5);
         float m = (1.0f - f2) * gWindScaleTable_94d770[k] + gWindScaleTable_94d770[(k + 1) & 0xf] * f2;
-        gWindX_d0d098 = m * gWindX_d0d098;
-        gWindY_d0d09c = m * gWindY_d0d09c;
-        gWindZ_d0d0a0 = m * gWindZ_d0d0a0;
+        gWindDir.x = m * gWindDir.x;
+        gWindDir.y = m * gWindDir.y;
+        gWindDir.z = m * gWindDir.z;
     }
     g_d0d038 = (float)(g_d0d03c + 0.3);
     if (1.0f < g_d0d038)

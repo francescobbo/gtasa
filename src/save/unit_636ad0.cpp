@@ -134,58 +134,46 @@ extern float g_946394; // 0x946394
 // 0x89be50 target: ??__Eg_ca3c94@@YAXXZ
 float g_ca3c94 = g_946394 * 10.0; // 0xca3c94
 
-// Field offsets follow the original object layout.
-class CBulkView_636ad0 {
-public:
-    void Func_636c10(unsigned char* param_2, unsigned char* param_3, unsigned char* param_4, unsigned char* param_5, unsigned char* param_6, short param_7);
-    unsigned int Func_636b10(unsigned int* param_2);
-    unsigned int Func_636b70(unsigned int* param_2);
-};
-
 // 0x636b10
-unsigned int CBulkView_636ad0::Func_636b10(unsigned int* param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    if ((param_1[5] <= param_2[5]) &&
-        ((param_1[5] != param_2[5] ||
-          ((param_1[4] <= param_2[4] &&
-            ((param_1[4] != param_2[4] ||
-              ((param_1[3] <= param_2[3] &&
-                ((param_1[3] != param_2[3] ||
-                  ((param_1[2] <= param_2[2] &&
-                    ((param_1[2] != param_2[2] ||
-                      ((param_1[1] <= param_2[1] && ((param_1[1] != param_2[1] || (*param_1 <= *param_2)))))))))))))))))))) {
+unsigned int CGameTimeStamp::Func_636b10(CGameTimeStamp* p) {
+    if ((field_14 <= p->field_14) &&
+        ((field_14 != p->field_14 ||
+          ((field_10 <= p->field_10 &&
+            ((field_10 != p->field_10 ||
+              ((field_c <= p->field_c &&
+                ((field_c != p->field_c ||
+                  ((field_8 <= p->field_8 &&
+                    ((field_8 != p->field_8 ||
+                      ((field_4 <= p->field_4 && ((field_4 != p->field_4 || (field_0 <= p->field_0)))))))))))))))))))) {
         return 0;
     }
     return 1;
 }
 
 // 0x636b70
-unsigned int CBulkView_636ad0::Func_636b70(unsigned int* param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    if ((param_2[5] <= param_1[5]) &&
-        ((param_1[5] != param_2[5] ||
-          ((param_2[4] <= param_1[4] &&
-            ((param_1[4] != param_2[4] ||
-              ((param_2[3] <= param_1[3] &&
-                ((param_1[3] != param_2[3] ||
-                  ((param_2[2] <= param_1[2] &&
-                    ((param_1[2] != param_2[2] ||
-                      ((param_2[1] <= param_1[1] && ((param_1[1] != param_2[1] || (*param_2 <= *param_1)))))))))))))))))))) {
+unsigned int CGameTimeStamp::Func_636b70(CGameTimeStamp* p) {
+    if ((p->field_14 <= field_14) &&
+        ((field_14 != p->field_14 ||
+          ((p->field_10 <= field_10 &&
+            ((field_10 != p->field_10 ||
+              ((p->field_c <= field_c &&
+                ((field_c != p->field_c ||
+                  ((p->field_8 <= field_8 &&
+                    ((field_8 != p->field_8 ||
+                      ((p->field_4 <= field_4 && ((field_4 != p->field_4 || (p->field_0 <= field_0)))))))))))))))))))) {
         return 0;
     }
     return 1;
 }
 
 // 0x636c10
-void CBulkView_636ad0::Func_636c10(unsigned char* param_2, unsigned char* param_3, unsigned char* param_4, unsigned char* param_5, unsigned char* param_6, short param_7) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (unsigned int)*param_2;
-    param_1[1] = (unsigned int)*param_3;
-    param_1[2] = (unsigned int)*param_4;
-    param_1[3] = (unsigned int)*param_5;
-    param_1[4] = (unsigned int)*param_6;
-    param_1[5] = (int)param_7;
-    return;
+void CGameTimeStamp::Func_636c10(unsigned char* a0, unsigned char* a1, unsigned char* a2, unsigned char* a3, unsigned char* a4, short a5) {
+    field_0 = (unsigned int)*a0;
+    field_4 = (unsigned int)*a1;
+    field_8 = (unsigned int)*a2;
+    field_c = (unsigned int)*a3;
+    field_10 = (unsigned int)*a4;
+    field_14 = (int)a5;
 }
 
 // ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----

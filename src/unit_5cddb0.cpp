@@ -1761,8 +1761,8 @@ extern ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc: 50 x 0x31
 extern CStreamedScripts gStreamedScripts2_abf4d0; // 0xabf4d0
 extern CIdList gLoadedVehicles;                   // 0x95c80c
 // the four list sentinels at 0x9dd040 are gStreamingInfo[26312..26315]: one name (no alias assumption)
-extern CStreamingInfo_407* gLoadedList; // 0x95c848
-extern CStreamingInfo_407* g_95c844;    // 0x95c844
+extern CStreamingInfo* gLoadedList; // 0x95c848
+extern CStreamingInfo* g_95c844;    // 0x95c844
 extern int g_95c788_5d3;           // 0x95c788
 extern int g_95c784_5d3;           // 0x95c784
 extern char gIplLoadingDisabled;   // 0x95c796
@@ -2276,7 +2276,7 @@ void Func_5d0880(const char* path, int img) {
             if (ok && gStreamingInfo[id].GetCdPosnAndSize(&pos, &size))
                 ok = false;
             if (ok) {
-                CStreamingInfo_407* info = &gStreamingInfo[id];
+                CStreamingInfo* info = &gStreamingInfo[id];
                 info->img = (unsigned char)img;
                 if (rec.sizeInArchive != 0)
                     rec.streamingSize = rec.sizeInArchive;

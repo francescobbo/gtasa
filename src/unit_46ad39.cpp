@@ -30,7 +30,9 @@
 #include "DecisionMakers.h"
 #include "PedGroup.h"
 #include "Fx.h"
-#include "PedInit.h"
+#include "CivilianPed.h"
+#include "EmergencyPed.h"
+#include "CopPed.h"
 #include "PathFind.h"
 #include "events/EventClasses.h"
 #include "Vector.h"
@@ -71,7 +73,7 @@ extern int gScriptLocals_ac02d0[0x400];   // 0xac02d0
 extern char gScripts_b02da0[0x5400];      // 0xb02da0: 0x60 running scripts of 0xe0
 extern tUsedObject gScrE_abc4e0[0x2b34 / 0x1c]; // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
 extern int gMissionOffsets[200];          // 0xabbe48
-extern char gScrG[0x180];                 // 0xb08bc0 (0x18 each)
+extern tScriptSphere gScrG[16];           // 0xb08bc0 (0x18 each)
 extern tScriptText gScriptText[0x66];     // 0xb08d40 (0x44 each, to 0xb0a6ca)
 extern tScriptRectangle gScrI[0x80];      // 0xb0a6c0 (0x3c each, to 0xb0c4de)
 extern unsigned int gScrJ_abc3a0[25][3];  // 0xabc3a0 building swaps: building, model, old model
@@ -538,20 +540,15 @@ void WorldAdd(char* e);                                         // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                  // 0x5829f0
 void ClearSpaceForMissionEntity_46e2(float* pos, void* entity); // 0x48bfe0
 static bool PedInVehicle_46e2(char* ped) { return (*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c); }
-char* PedPoolNew(unsigned size);            // 0x600990 CPed::operator new
 void* TaskNew(unsigned size);               // 0x639c00
 // a new ped of the script's type and model (the model resolved by 0x469fd0), as created by 0x9a / 0x129
 static char* NewScriptPed_46e2(CRunningScript* s, int type, int* model) {
     s->GetCorrectPedModelIndexForEmergencyServiceType(type, model);
-    char* m;
-    if (type == 6) {
-        m = PedPoolNew(0x7c4);
-        return m ? (char*)((CPedInit*)m)->Func_5f9c50(*model) : 0;
-    }
-    m = PedPoolNew(0x79c);
+    if (type == 6)
+        return (char*)new CCopPed(*model);
     if (type == 0x12 || type == 0x13)
-        return m ? (char*)((CPedInit*)m)->Func_5fa300(type, *model) : 0;
-    return m ? (char*)((CPedInit*)m)->Func_5f9b50(type, *model) : 0;
+        return (char*)new CEmergencyPed(type, *model);
+    return (char*)new CCivilianPed(type, *model);
 }
 static int PedHandle_46e2(char* ped) {
     int i = (ped - *(char**)gPedPool) / 0x7c4;
@@ -1501,14 +1498,14 @@ loaded:
     M_(0xabb8f7) = 0;
     M_(0xabb8f6) = 1;
     M_(0xabb8eb) = 1;
-    for (char* e = gScrG; e + 2 < gScrG + 0x182; e += 0x18) {
-        *(float*)(e + 8) = 0.0f;
-        *(float*)(e + 0x14) = 0.0f;
-        *(float*)(e + 0xc) = 0.0f;
-        e[0] = 0;
-        *(short*)(e + 2) = 1;
-        *(int*)(e + 4) = 0;
-        *(float*)(e + 0x10) = 0.0f;
+    for (tScriptSphere* e = gScrG; (char*)e + 2 < (char*)gScrG + 0x182; e++) {
+        e->m_vCoords.x = 0.0f;
+        e->m_fRadius = 0.0f;
+        e->m_vCoords.y = 0.0f;
+        e->m_bUsed = 0;
+        e->m_nUniqueId = 1;
+        e->m_nId = 0;
+        e->m_vCoords.z = 0.0f;
     }
     for (tScriptText* e = gScriptText; e < gScriptText + 0x66; e++) {
         char* s = (char*)e + 0xa;

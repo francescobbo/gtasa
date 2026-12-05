@@ -529,7 +529,7 @@ CEventGroup* GetEventGlobalGroup();                                             
 extern float g_abbe1c_4762;                                                                                    // 0xabbe1c
 extern float g_abbe18_4762;                                                                                    // 0xabbe18
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
-void Func_449450(char param_1);                                                                                // 0x449450
+void Func_449450(unsigned char param_1);                                                                             // 0x449450
 int Func_446930();                                                                                             // 0x446930
 extern float gFlt_8a1efc;                                                                                      // 0x8a1efc
 extern double gBranchDraft_8a1ee0;                                                                             // 0x8a1ee0

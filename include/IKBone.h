@@ -28,7 +28,8 @@ extern CIKBoneRec g_945e60[32]; // 0x945e60 the bone table
 struct CIKBone {
     CIKBone();
     ~CIKBone();
-    CPair_4b02c0 field_0;                           // +0x0 (field_0.field_8: the bone id; field_4: the next bone)
+    CFxListItem field_0;                            // +0x0 (field_0.next: the next bone)
+    int field_8;                                    // +0x8 the bone id
     RtQuat* field_c;                                // +0xc points at the quaternion (+0x10) or another one
     RtQuat quat;                                    // +0x10
     float pos[3];                                   // +0x20

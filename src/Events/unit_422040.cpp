@@ -48,37 +48,6 @@ CEvent* CEventAcquaintancePedHate::CloneEditable() { return new CEventAcquaintan
 // 0x4221c0
 int CEventAcquaintancePedHate::GetEventPriority() { return 26; }
 
-// Kept: 0x4b7090 is the abstract CEventAcquaintancePed ctor (no placement new possible); the
-// concrete derived ctor changes the bytes of CVtBulkView_422040::Func_422040.
-class CVtBulkCall_4b7090 {
-public:
-    unsigned int* Call(CPed* ped); // 0x4b7090
-};
-extern char gVtbl_CEventAcquaintancePedHate[]; // 0x8a2194 (the vtable of CEventAcquaintancePedHate; declared as in unit_61bb76.cpp)
-void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
+// 0x422040 target: ??0CEventAcquaintancePedHate@@QAE@PAVCPed@@@Z
 
-// Field offsets follow the original object layout.
-class CVtBulkView_422040 {
-public:
-    unsigned int* Func_422040(CPed* param_2);
-    unsigned int* Func_422190(unsigned char param_2);
-};
-
-// 0x422040
-unsigned int* CVtBulkView_422040::Func_422040(CPed* param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_4b7090*)(param_1))->Call(param_2);
-    *param_1 = (uintptr_t)gVtbl_CEventAcquaintancePedHate;
-    return param_1;
-}
-
-// 0x422190
-unsigned int* CVtBulkView_422040::Func_422190(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gVtbl_CEventAcquaintancePedHate;
-    ((CEventAcquaintancePed*)param_1)->CEventAcquaintancePed::~CEventAcquaintancePed(); // 0x4b7100
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_4bd3e0((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
+// 0x422190 target: ??_GCEventAcquaintancePedHate@@UAEPAXI@Z

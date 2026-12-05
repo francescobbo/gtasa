@@ -127,11 +127,11 @@ extern bool gPad0HasDevice;        // 0xd1dc94
 extern DWORD gPad0VendorId;        // 0xd1dc98
 extern DWORD gPad0ProductId;       // 0xd1dc9c
 
-// 0x515d10 target: ??0CCamElem4_960@@QAE@XZ
-// 0x515d20 target: ??1CCamElem4_960@@QAE@XZ
+// 0x515d10 target: ??0CCamPathSplines@@QAE@XZ
+// 0x515d20 target: ??1CCamPathSplines@@QAE@XZ
 // 0x515d30 target: ??1CCam@@QAE@XZ
 // 0x515d60
-CCamElem16_cf4::~CCamElem16_cf4() {}
+CamTweak::~CamTweak() {}
 // 0x516f00
 CCamera::~CCamera() { m_matrix = 0; }
 
@@ -1272,7 +1272,7 @@ void CCam::Func_51ad90(CVector* p0) {
     p0->z = 1.0f;
 }
 
-// 0x51adf0 target: ??0CCamElem16_cf4@@QAE@XZ
+// 0x51adf0 target: ??0CamTweak@@QAE@XZ
 
 // Sub-camera defaults (three of them in the camera object).
 // 0x51ae10
@@ -8377,11 +8377,11 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, struct C
 // 0x517f90
 bool Draft_517f90() {
     float local_8;
-    char* p = (char*)&gDraft_DAT_00bfc758 + gActiveCam * 0x238;
+    CVector* p = &gCamera.m_cams[gActiveCam].m_vecSource; // 0xbfc758 = gCamera (0xbfc448) + 0x174 + 0x19c
 
-    if (!GetWaterLevel(*(float*)p, *(float*)(p + 4), *(float*)(p + 8), &local_8, true, 0))
+    if (!GetWaterLevel(p->x, p->y, p->z, &local_8, true, 0))
         return false;
-    if (local_8 < *(float*)(p + 8))
+    if (local_8 < p->z)
         return false;
     return true;
 }
@@ -9408,10 +9408,10 @@ LAB_0051c752:
     if (gDraft_DAT_00bfc47f == '\x01') {
         (*(unsigned int*)&this->m_fHorizontalAngle) = (*(unsigned int*)&this->m_fTransitionBeta);
     }
-    if (gDraft_DAT_00bfc462 == '\x01') {
+    if (gCamera.m_bCamDirectlyBehind == '\x01') {
         *_to_fptr(param_1 + 0xbc) = gDraft__DAT_00bfc568 + (float)g_8a1fa8;
     }
-    if (gDraft_DAT_00bfc463 == '\x01') {
+    if (gCamera.m_bCamDirectlyInFront == '\x01') {
         *_to_fptr(param_1 + 0xbc) = gDraft__DAT_00bfc568;
     }
     if (local_15 != '\0') {
@@ -9503,9 +9503,9 @@ LAB_0051c752:
     iVar10 = TestSphereAgainstWorld(local_14, local_10, local_c, local_34 * fVar3, 0, 1, 1, 0, 1, 0, 0);
     do {
         if (iVar10 == 0) break;
-        local_40 = gDraft__DAT_00c2e588 - *pfVar1;
-        local_3c = gDraft__DAT_00c2e58c - *_to_fptr(param_1 + 0x1a0);
-        local_38 = gDraft__DAT_00c2e590 - *_to_fptr(param_1 + 0x1a4);
+        local_40 = gColPoints_c2e588[0].point.x - *pfVar1;
+        local_3c = gColPoints_c2e588[0].point.y - *_to_fptr(param_1 + 0x1a0);
+        local_38 = gColPoints_c2e588[0].point.z - *_to_fptr(param_1 + 0x1a4);
         local_50 = local_38 * *_to_fptr(param_1 + 0x198) +
                    local_3c * *_to_fptr(param_1 + 0x194) + local_40 * *_to_fptr(param_1 + 400);
         local_58 = local_50 * *_to_fptr(param_1 + 400);
@@ -9589,7 +9589,8 @@ LAB_0051c752:
     } else {
         *_to_fptr(param_1 + 0xc4) = fVar3;
     }
-    *(unsigned short*)&gDraft_DAT_00bfc462 = 0; // the original stores a word (flags at +0x1a, +0x1b)
+    gCamera.m_bCamDirectlyBehind = 0; // the original stores one word over both flags
+    gCamera.m_bCamDirectlyInFront = 0;
     ((CCam*)(param_1))->Func_516290();
     if (((gDraft_DAT_00bfc499 != '\0') && (gDraft_DAT_00bfd078 == 1)) && (0x80 < g_ccef37_517)) {
         fVar11 = (double)DraftCall_008547ea();
@@ -11734,13 +11735,13 @@ LAB_00520a85:
     param_2 = (float*)0x0;
     iVar3 = TestSphereAgainstWorld(local_24, _to_flt(local_20), (*(unsigned int*)((char*)&(local_20) + 4)), fVar1, 0, 1, 0, 0, 1, 0, 1);
     if (iVar3 == 0) goto LAB_005216c9;
-    local_3c = gDraft__DAT_00c2e588 - local_24;
-    local_38 = gDraft__DAT_00c2e58c - _to_flt(local_20);
-    local_34 = gDraft__DAT_00c2e590 - (*(unsigned int*)((char*)&(local_20) + 4));
-    local_24 = gDraft__DAT_00c2e588 - *param_4;
-    local_20 = (double)CONCAT44(gDraft__DAT_00c2e590 - param_4[2], gDraft__DAT_00c2e58c - param_4[1]);
-    fVar7 = (gDraft__DAT_00c2e590 - param_4[2]) * local_28 +
-            local_24 * local_30 + (gDraft__DAT_00c2e58c - param_4[1]) * local_2c;
+    local_3c = gColPoints_c2e588[0].point.x - local_24;
+    local_38 = gColPoints_c2e588[0].point.y - _to_flt(local_20);
+    local_34 = gColPoints_c2e588[0].point.z - (*(unsigned int*)((char*)&(local_20) + 4));
+    local_24 = gColPoints_c2e588[0].point.x - *param_4;
+    local_20 = (double)CONCAT44(gColPoints_c2e588[0].point.z - param_4[2], gColPoints_c2e588[0].point.y - param_4[1]);
+    fVar7 = (gColPoints_c2e588[0].point.z - param_4[2]) * local_28 +
+            local_24 * local_30 + (gColPoints_c2e588[0].point.y - param_4[1]) * local_2c;
     if ((fVar7 <= gDraft__DAT_0093ea20) || ((float)g_8a1e08 <= fVar7)) {
         if (fVar7 < gDraft__DAT_0093ea20) {
             DraftCall_008229e0(gRwCamera, gDraft__DAT_0093ea20);
@@ -11823,7 +11824,7 @@ LAB_00520a85:
 LAB_005216c9:
     fVar5 = (double)DraftCall_00854b20();
     *_to_fptr(param_1 + 0x164) = (float)fVar5 * *_to_fptr(param_1 + 0x164);
-    DraftCall_00516050(*(float*)&param_2, &gDraft_DAT_00bfc074, (float*)&gDraft_DAT_00bfc078, g_8a23c4, gDraft__DAT_008a3244, false);
+    DraftCall_00516050(*(float*)&param_2, &gDraft_DAT_00bfc074, &gDraft_DAT_00bfc078, g_8a23c4, gDraft__DAT_008a3244, false);
     fVar1 = *_to_fptr(param_1 + 0x900) * gDraft__DAT_00bfc074;
     fVar7 = gDraft__DAT_00bfc074 * *_to_fptr(param_1 + 0x904);
     *_to_fptr(param_1 + 0x8fc) = gDraft__DAT_00bfc074 * *_to_fptr(param_1 + 0x8fc);
@@ -12273,7 +12274,7 @@ unsigned int CCam::Func_524430(int param_1, float* param_2, float* param_3, unsi
     char* self = (char*)this;
 
     uVar4 = param_1 - 0x14;
-    if (*(char*)((intptr_t)&gDraft_DAT_00bfc090 + param_1) != '\0')
+    if ((&gDraft_DAT_00bfc0a4)[param_1 - 0x14] != '\0') // the flag table at 0xbfc0a4 (0xbfc090 + param_1, param_1 from 0x14)
         return 1;
     d[0] = param_3[0] - param_2[0];
     d[1] = param_3[1] - param_2[1];
@@ -12958,7 +12959,7 @@ LAB_00525746:
         }
         if (gDraft_DAT_00bfc08c == 2) {
             if (gDraft_DAT_00bfc090 != 0) {
-                cVar1 = Func_522d20(gBranchDraft_bfcda0, gDraft_DAT_00bfc090, &local_44, &local_2c);
+                cVar1 = Func_522d20(gBranchDraft_bfcda0, (int)(intptr_t)gDraft_DAT_00bfc090, &local_44, &local_2c);
                 fVar6 = g_c0fd50 * gDraft__DAT_0093ee70 + *_to_fptr(param_1 + 0x1a4);
                 if (fVar6 < local_24) {
                     local_24 = fVar6;
@@ -13217,7 +13218,7 @@ LAB_00525971:
             return true;
         }
         gDraft_DAT_00bfc090 = 0;
-        iVar2 = gDraft_DAT_00bfc090;
+        iVar2 = (int)(intptr_t)gDraft_DAT_00bfc090;
         switch (local_74[(int)local_20]) {
             case 1:
                 gDraft__DAT_00bfc094 = (float)gTimeMs;
@@ -13227,7 +13228,7 @@ LAB_00525971:
                 iVar2 = DraftCall_00853e0c();
                 uVar4 = gDraft__DAT_008a24c8;
                 local_18 = ((float)iVar2 / (float)g_8a1f20) * 1.0 + 0.0;
-                iVar2 = gDraft_DAT_00bfc090;
+                iVar2 = (int)(intptr_t)gDraft_DAT_00bfc090;
                 if (((local_18 <= gDraft__DAT_008a2318) && ((*(unsigned char*)(gBranchDraft_bfcda0 + 0x36) & 7) == 3)) &&
                     (iVar11 != 0)) {
                     fVar6 = (float)gTimeMs;
@@ -13313,7 +13314,7 @@ LAB_00525971:
                     iVar10 = local_74[6];
                     param_1 = local_74[6];
                     iVar11 = local_48;
-                    iVar2 = gDraft_DAT_00bfc090;
+                    iVar2 = (int)(intptr_t)gDraft_DAT_00bfc090;
                     if (cVar1 != '\0') {
                         pfVar3 = _to_fptr(local_74[6] + 0x19c);
                         cVar1 = (int)(IsLineOfSightClear((CVector*)(pfVar3), (CVector*)(&local_54), 1, 0, 0, 1, 0, 0, 0));
@@ -13335,7 +13336,7 @@ LAB_00525971:
                     local_5 = Func_522d20(gBranchDraft_bfcda0, iVar11, &local_44, &local_2c);
                     iVar2 = 0;
                     local_48 = 0;
-                    gDraft_DAT_00bfc090 = iVar11;
+                    gDraft_DAT_00bfc090 = (CEntity*)(intptr_t)iVar11;
                     goto LAB_00525e2a;
                 }
                 if (local_58 != 0) {
@@ -13354,7 +13355,7 @@ LAB_00525971:
                         }
                         iVar10 = iVar10 + 1;
                         iVar11 = local_48;
-                        iVar2 = gDraft_DAT_00bfc090;
+                        iVar2 = (int)(intptr_t)gDraft_DAT_00bfc090;
                     } while (iVar10 < 0x10);
                 }
                 break;
@@ -13363,7 +13364,7 @@ LAB_00525971:
                     local_5 = Func_522f90(gBranchDraft_bfcda0, iVar11, &local_44, &local_2c);
                     iVar2 = 0;
                     local_48 = 0;
-                    gDraft_DAT_00bfc090 = iVar11;
+                    gDraft_DAT_00bfc090 = (CEntity*)(intptr_t)iVar11;
                     goto LAB_00525e2a;
                 }
                 if (local_58 != 0) {
@@ -13382,7 +13383,7 @@ LAB_00525971:
                         }
                         iVar10 = iVar10 + 1;
                         iVar11 = local_48;
-                        iVar2 = gDraft_DAT_00bfc090;
+                        iVar2 = (int)(intptr_t)gDraft_DAT_00bfc090;
                     } while (iVar10 < 0x10);
                 }
                 break;
@@ -13391,12 +13392,12 @@ LAB_00525971:
                 iVar2 = iVar11;
             LAB_00525e2a:
                 iVar11 = iVar2;
-                iVar2 = gDraft_DAT_00bfc090;
+                iVar2 = (int)(intptr_t)gDraft_DAT_00bfc090;
         }
-        gDraft_DAT_00bfc090 = iVar2;
+        gDraft_DAT_00bfc090 = (CEntity*)(intptr_t)iVar2;
         if (local_5 != '\0') {
             if (gDraft_DAT_00bfc090 != 0) {
-                ((CEntity*)(*(int*)&gDraft_DAT_00bfc090))->RegisterReference((CEntity**)(&gDraft_DAT_00bfc090));
+                gDraft_DAT_00bfc090->RegisterReference(&gDraft_DAT_00bfc090);
             }
             fVar6 = local_20;
             gDraft_DAT_00bfc08c = local_74[(int)local_20];
@@ -18240,7 +18241,8 @@ LAB_0052ff57:
         gCamera.Func_52d7c0((CVector*)((void*)(param_1 + 0x19c)), (CVector*)(&local_4c));
         gCamera.ImproveNearClip((char*)((void*)0), (char*)((void*)iVar3), (CVector*)((void*)(param_1 + 0x19c)), (CVector*)(&local_4c));
     }
-    *(unsigned short*)&gDraft_DAT_00bfc462 = 0; // the original stores a word (flags at +0x1a, +0x1b)
+    gCamera.m_bCamDirectlyBehind = 0; // the original stores one word over both flags
+    gCamera.m_bCamDirectlyInFront = 0;
     if ((0.0 < gDraft__DAT_00bfd46c) && (*(int*)(iVar3 + 0x71c) != 0)) {
         fVar1 = gDraft__DAT_00bfd46c * (float)g_8a1dd0;
         local_40 = fVar1 * gDraft__DAT_00bfd47c;

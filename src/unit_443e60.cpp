@@ -45,7 +45,6 @@
 #include "RwCamera.h"
 #include "PedPool.h"
 #include "VehPool.h"
-extern char gChar_9e2630; // 0x9e2630: local view kept, char: MATCH of 0x449450/0x4494b0 needs it (shared type is unsigned char)
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
@@ -266,6 +265,14 @@ float CPlaceable::GetHeading() {
     return m_placement.heading;
 }
 
+// CPlaceable::GetHeading is noinline in Placeable.h (0x445920 calls 0x444b40 three times); 0x4457c0 has it
+// inlined, so that one site spells the same body out
+static __forceinline float HeadingInline_445(CPlaceable* p) {
+    if (p->m_matrix)
+        return atan2(-p->m_matrix->up.x, p->m_matrix->up.y);
+    return p->m_placement.heading;
+}
+
 // 0x444b70
 CWeapon* CWeapon::Func_444b70(CWeapon* p0) {
     type = p0->type;
@@ -325,12 +332,6 @@ void Func_444e10_445(char* ped, CVector pos, float heading);           // 0x444e
 void Func_4440c0_445(CVector* pos, float heading);                     // 0x4440c0
 void Func_443ef0_445(int player, CVector dir);                         // 0x443ef0
 void Func_568dc0_445();                                                // 0x568dc0
-// Kept as a copy for this one call: CPlaceable::GetHeading (defined in this unit) would be inlined
-// through the real class, and that changes UpdateGameLogic (0x445920). noinline on the shared declaration
-// is not the answer: 0x4457c0 in this unit needs the inlined form (70.9% -> 70.2% with noinline).
-struct CHeading_445 {
-    float GetHeading(); // 0x444b40 (declared apart from the definition below so it stays a call)
-};
 
 static CVector* PosOf_445(char* e) {
     char* m = *(char**)(e + 0x14);
@@ -562,7 +563,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     Func_444e10_445((char*)gPlayerInfos[0].m_ped, rp, heading);
     ped = (char*)gPlayerInfos[0].m_ped;
     CVector* p = PosOf_445(ped);
-    Func_4440c0_445(p, ((CHeading_445*)ped)->GetHeading());
+    Func_4440c0_445(p, ((CPlaceable*)ped)->GetHeading());
     g_bfc574 = 0.0f;
     gCamera.Func_5186d0(0, 0, 0, 0, 0);
     ((CPad*)(char*)CPad::GetPad(0))->Func_550510(0);
@@ -788,7 +789,7 @@ void CPed::Func_446770(float a0) { field_558 = a0; }
 // 0x446780
 void Func_446780() {
     g_9e25fc = 0.0f;
-    gChar_9e2630 = 0;
+    g_9e2630 = 0;
     g_9e2604 = 0;
     g_9e25ec = 0;
     g_9e2634 = 0;
@@ -1053,7 +1054,7 @@ void UpdateGangWars() {
         return;
     if ((char)gFrameCounter == 0x38)
         UpdateTerritoryUnderControlPercentage();
-    if (!gChar_9e2630 || CGameLogic_IsCoopGameGoingOn())
+    if (!g_9e2630 || CGameLogic_IsCoopGameGoingOn())
         return;
     double f = g_9e25fc - gTimeStep * 0.0005000000237487257;
     g_9e25fc = (float)(0.0 <= f ? f : 0.0);
@@ -1426,25 +1427,25 @@ unsigned int BranchBulkCall_446c80();     // 0x446c80
 void BranchBulkCall_4493d0(char);         // 0x4493d0
 
 // 0x449450
-void Func_449450(char param_1) {
-    if (param_1 != gChar_9e2630) {
+void Func_449450(unsigned char param_1) {
+    if (param_1 != g_9e2630) {
         Func_585ee0_449(param_1 == 0);
         g_9e25e8_449 = (float)Func_446c80_449();
         if (param_1 == 0) EndGangWar(0);
     }
-    gChar_9e2630 = param_1;
+    g_9e2630 = param_1;
 }
 
 // 0x4494b0
 void Func_4494b0() {
-    char b = gChar_9e2630 == 0;
-    if (b != gChar_9e2630) {
+    unsigned char b = g_9e2630 == 0;
+    if (b != g_9e2630) {
         unsigned char n = !b;
         Func_585ee0_449(n);
         g_9e25e8_449 = (float)Func_446c80_449();
         if (!b) EndGangWar(0);
     }
-    gChar_9e2630 = b;
+    g_9e2630 = b;
 }
 
 // ============================================================================
@@ -1538,7 +1539,6 @@ void* Call_639c00_d(int);                                                    // 
 void Call_408b00_d(int, int);                                                                                          // 0x408b00
 char FindSpawnPoint(float, float, float, float, float, float, int, float, float, void*, void*, void*, void*, int, int); // 0x425a60
 float GroundZ(float, float, float, int, int);                                                                    // 0x582a50
-void* PedPoolNew(int);                                                                                              // 0x600990
 float RandomFloat(float, float);                                                                                     // 0x41cc40
 int Call_5a0b70_d(int, int, unsigned int, int, const char*);                                                           // 0x5a0b70
 void Call_5a0ea0_d(int, int);                                                                                          // 0x5a0ea0
@@ -1638,8 +1638,8 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
     if (*(float*)&ped[0x150] <= 0.0f) {
         Call_573df0_d();
     }
-    char* info = ((CPlayerPed*)ped)->Func_626c50();
-    unsigned char maxHealth = *(unsigned char*)(info + 0x14f);
+    CPlayerInfo* info = ((CPlayerPed*)ped)->Func_626c50();
+    unsigned char maxHealth = info->m_nMaxHealth;
     ped[7] |= 0x80;
     ped[0x11b] &= 0xefffffff;
     ped[0x10] &= 0xdfffffff;
@@ -1764,7 +1764,7 @@ void ResetStuffUponResurrection() {
     CVector pos = *p;
     Func_444e10_445((char*)ped, pos, headingDeg);
     int ped2 = (int)(intptr_t)me->m_ped;
-    float h = ((CPlaceable*)ped2)->GetHeading();
+    float h = HeadingInline_445((CPlaceable*)ped2);
     CVector* p2 = PosOf_445((char*)ped2);
     SortOutStreamingAndMemory(p2, h);
     g_bfc574 = 0.0f;
@@ -2157,8 +2157,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                     unsigned int pedModel = 0;
                     if (PickStreamedInPedForThisGang(curGang, &pedModel)) {
                         pos.z = GroundZ(pos.x, pos.y, pos.z + (float)2.0, 0, 0) + (float)1.2999999523162842;
-                        void* mem = PedPoolNew(0x79c);
-                        char* newPed = (char*)(mem ? ::new (mem) CCivilianPed(g_9e2624_446 + 7, pedModel) : 0); // PedPoolNew = CPed::operator new (0x600990)
+                        char* newPed = (char*)new CCivilianPed(g_9e2624_446 + 7, pedModel); // CPed::operator new (0x600990)
                         ((CPed*)newPed)->SetPosnV(&pos);
                         ((CPed*)newPed)->SetCharCreatedBy(2);
                         WorldAdd(newPed);
@@ -2295,8 +2294,7 @@ bool CreateDefendingGroup() {
             pos.x = rx * (float)sin((double)angle) + nodePos.x;
             pos.y = ry * (float)cos((double)angle) + nodePos.y;
             pos.z = GroundZ(pos.x, pos.y, nodePos.z + (float)2.0, 0, 0) + (float)1.0;
-            void* mem = PedPoolNew(0x79c);
-            char* newPed = (char*)(mem ? ::new (mem) CCivilianPed(g_9e2624_446 + 7, pedModel) : 0); // PedPoolNew = CPed::operator new (0x600990)
+            char* newPed = (char*)new CCivilianPed(g_9e2624_446 + 7, pedModel); // CPed::operator new (0x600990)
             ((CPed*)newPed)->SetPosnV(&pos);
             *(float*)(newPed + 0x55c) = angle;
             *(float*)(newPed + 0x558) = angle;

@@ -6,7 +6,7 @@
 #include "DraftArg.h"
 #include "AudioZones.h"
 #include "CarGenerator.h"
-#include "IdNameList_6f3.h"
+#include "SpecialPlateHandler.h"
 #include "RGBA.h"
 #include "Cam.h"
 #include "PlayerPed.h"
@@ -18,6 +18,8 @@
 #include "VecMag.h"
 #include "HudColours.h"
 #include "Pools.h"
+#include "BuildingSwaps.h"
+#include "CarCounts.h"
 #include "StreamedScripts.h"
 #include "Wanted.h"
 #include "PathFind.h"
@@ -59,7 +61,9 @@
 #include "StuckCarCheck.h"
 #include "UpsideDownCarCheck.h"
 #include "AEAudioEntity.h"
-#include "PedInit.h"
+#include "CivilianPed.h"
+#include "EmergencyPed.h"
+#include "CopPed.h"
 #include "Brains.h"
 #include "Weapon.h"
 #include "Pad.h"
@@ -103,8 +107,6 @@
 #include "IdVector.h"
 #include "IntTriple.h"
 extern char gCheat_9e0cb3; // 0x9e0cb3
-extern int g_c51094;                 // 0xc51094
-extern int g_c51098;                 // 0xc51098
 extern char g_9e0c58[];              // 0x9e0c58
 
 
@@ -2463,7 +2465,7 @@ void CCarGenerator::Func_47f400(char a0) { m_nFlags = (m_nFlags & ~8) | ((a0 & 1
 int Func_47f420(unsigned short a0) { return (intptr_t)&gCarGenerators[a0]; }
 
 // 0x47f440
-void Func_47f440(int a0, const char* a1) { gRecs_ca8978.Add(a0, a1); }
+void Func_47f440(int a0, const char* a1) { gSpecialPlateHandler.Add(a0, a1); }
 
 // 0x47f460
 int Func_47f460(int a0) {
@@ -3502,7 +3504,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
                 if (plate[i] == '_' || plate[i] == 0)
                     plate[i] = ' ';
             plate[8] = 0;
-            gRecs_ca8978.Add(g, plate);
+            gSpecialPlateHandler.Add(g, plate);
             gScriptParams[0].iParam = g;
             StoreParameters(1);
             return 0;
@@ -3673,7 +3675,6 @@ void Func_57fb50(bool on);                                                      
 void Func_57fba0(float x, float y, float z, float radius);                                                // 0x57fba0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                // 0x560ce0
 int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char a6, char a7, char* name); // 0x630b50
-void* PedPoolNew(unsigned size);                                                                          // 0x600990 (CPed::operator new)
 void* TaskNew_376(unsigned size);                                                                         // 0x639c00
 // commands 300-399; written lazily: a command not written yet stops at its original case label
 // 0x481870
@@ -4147,7 +4148,6 @@ char CRunningScript::ProcessCommands300To399(int command) {
 }
 
 void SetMaxWantedLevel(int level);       // 0x57afc0
-char* PedPoolNew_b3(unsigned size);      // 0x600990 CPed::operator new
 int Func_6758b0_b3(char* veh, int seat); // 0x6758b0
 extern float g_9141a4;                   // 0x9141a4
 extern CText gText_b3;                   // 0x949960
@@ -4437,17 +4437,13 @@ char CRunningScript::ProcessCommands400To499(int command) {
             CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             GetCorrectPedModelIndexForEmergencyServiceType(gScriptParams[1].iParam, &gScriptParams[2].iParam);
             int type = gScriptParams[1].iParam;
-            char* m;
             CPed* ped;
             if (type == 6) {
-                m = PedPoolNew_b3(0x7c4);
-                ped = (CPed*)(m ? (char*)((CPedInit*)m)->Func_5f9c50(gScriptParams[2].iParam) : 0);
+                ped = new CCopPed(gScriptParams[2].iParam);
             } else if (type == 0x12 || type == 0x13) {
-                m = PedPoolNew_b3(0x79c);
-                ped = (CPed*)(m ? (char*)((CPedInit*)m)->Func_5fa300(type, gScriptParams[2].iParam) : 0);
+                ped = new CEmergencyPed(type, gScriptParams[2].iParam);
             } else {
-                m = PedPoolNew_b3(0x79c);
-                ped = (CPed*)(m ? (char*)((CPedInit*)m)->Func_5f9b50(type, gScriptParams[2].iParam) : 0);
+                ped = new CCivilianPed(type, gScriptParams[2].iParam);
             }
             ((CPed*)ped)->SetCharCreatedBy(2);
             ped->field_46c &= 0x7fffffff;
@@ -4558,10 +4554,8 @@ char CRunningScript::ProcessCommands400To499(int command) {
 char CColPoint::Func_483720() { return surfaceB; }
 
 // 0x483740
-void Func_483740(CIntTriple* p0) {
-    (*(int*)&g_c51090_la) = p0->field_0;
-    g_c51094 = p0->field_4;
-    g_c51098 = p0->field_8;
+void Func_483740(CVector* p0) {
+    g_c51090_la = *p0;
 }
 
 extern tUsedObject gUsedObjects_abc4e0[];      // 0xabc4e0
@@ -4994,9 +4988,9 @@ char CRunningScript::ProcessCommands500To599(int command) {
         }
         case 0x244: // 0xc51090 = (x, y, z)
             CollectParameters(3);
-            g_c51090_la[0] = gScriptParams[0].fParam;
-            g_c51090_la[1] = gScriptParams[1].fParam;
-            g_c51090_la[2] = gScriptParams[2].fParam;
+            g_c51090_la.x = gScriptParams[0].fParam;
+            g_c51090_la.y = gScriptParams[1].fParam;
+            g_c51090_la.z = gScriptParams[2].fParam;
             return 0;
         case 0x253: // 0x53b130
             StoreClock();
@@ -6401,8 +6395,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
                 type = ((CPedModelInfo*)gModelInfos[7])->m_nPedType;
                 model = 7;
             }
-            void* m = PedPoolNew(0x79c);
-            CEntity* ped = (CEntity*)(m ? (char*)((CPedInit*)m)->Func_5f9b50(type, model) : 0);
+            CEntity* ped = new CCivilianPed(type, model);
             CTask* t = new CTaskSimpleStandStill(999999, true, false, 8.0f);
             ((CTaskManager*)((CPed*)ped)->GetIntelligence()->GetTaskManager())->SetTask(t, 4, 0);
             ((CPed*)ped)->SetCharCreatedBy(2);
@@ -6779,13 +6772,12 @@ void Func_6cc390(char* text, int time, short flags, const char* str, char brief)
 void Func_5825a0(CVector* lo, CVector* hi, short* count, int maxEntities, int a5, int a6, int a7, int a8); // 0x5825a0
 extern char g_c0fed1;                                                                                      // 0xc0fed1
 extern char g_95c796;                                                                                      // 0x95c796
-extern int gNumCars_9e0bd4;                                                                                // 0x9e0bd4 (count of cars, 0x2d at most for a script car)
 float GetATanOfXY(float x, float y);                                                                       // 0x54cbd0
 void SlowVehicleAtPathNode(char* v);                                                                                 // 0x425790 (cdecl)
 bool IsField4dZero(short i);                                                                                 // 0x44ac20 garage record byte +0x4d is zero
 void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2);                              // 0x57f890 vehicles inside the box removed
 void AddToBuildingSwapArray(int param_1, unsigned int param_2, int param_3);                                          // 0x4865d0
-int AddScriptSphere(int id, float x, float y, float z, float radius);                                          // 0x488ea0 script sphere
+int AddScriptSphere(int id, CVector coords, float radius);                                       // 0x488ea0 script sphere
 void JoinCarWithRoadSystem(char* v);                                                                       // 0x4314d0
 void WorldAdd(CEntity* e);                                                                                 // 0x57c410
 void Func_6cc5e0(char* text);                                                                              // 0x6cc5e0 big message of this text removed
@@ -7100,7 +7092,11 @@ char CRunningScript::ProcessCommands900To999(int command) {
                 z = FindGroundZFor2DCoord(x, y);
             float radius = gScriptParams[3].fParam;
             GetActualScriptThingIndex(PeekIntParam(), 0);
-            gScriptParams[0].iParam = AddScriptSphere((intptr_t)this + (intptr_t)ip, x, y, z, radius);
+            CVector coords;
+            coords.x = x;
+            coords.y = y;
+            coords.z = z;
+            gScriptParams[0].iParam = AddScriptSphere((intptr_t)this + (intptr_t)ip, coords, radius);
             StoreParameters(1);
             return 0;
         }
@@ -7110,7 +7106,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
             return 0;
         case 0x3c5: { // random car at (x, y, z) facing heading (degrees), unless 0x2d cars exist
             CollectParameters(4);
-            if (gNumCars_9e0bd4 >= 0x2d)
+            if (gCarCounts[0] >= 0x2d) // count of cars, 0x2d at most for a script car
                 return 0;
             int model = gAppropriateCars.ChooseModel(0, 1);
             if (model == -1)
@@ -10806,9 +10802,6 @@ void Func_48be80(float x1, float y1, float x2, float y2, float x3, float y3, flo
     ProcessVerticalLine(p4, gDraft_8a2444, out, &x1, true, false, false, false, true, false, nullptr);
 }
 
-extern unsigned int gIndexedDraft_abc3a0; // 0xabc3a0
-extern unsigned int gIndexedDraft_abc3a4; // 0xabc3a4
-extern unsigned int gIndexedDraft_abc3a8; // 0xabc3a8
 
 // 0x4865d0
 void AddToBuildingSwapArray(int param_1, unsigned int param_2, int param_3) {
@@ -10821,7 +10814,7 @@ void AddToBuildingSwapArray(int param_1, unsigned int param_2, int param_3) {
         bVar1 = false;
         do {
             if (bVar1) goto LAB_00486607;
-            if ((&gIndexedDraft_abc3a0)[(unsigned int)uVar3 * 3] == param_1) {
+            if (gScrJ_abc3a0[uVar3][0] == param_1) {
                 bVar1 = true;
             } else {
                 uVar3 = uVar3 + 1;
@@ -10830,17 +10823,17 @@ void AddToBuildingSwapArray(int param_1, unsigned int param_2, int param_3) {
         if (bVar1) {
         LAB_00486607:
             uVar2 = (unsigned int)uVar3;
-            if (param_3 == (&gIndexedDraft_abc3a8)[uVar2 * 3]) {
-                (&gIndexedDraft_abc3a0)[uVar2 * 3] = 0;
-                (&gIndexedDraft_abc3a8)[uVar2 * 3] = 0xffffffff;
-                (&gIndexedDraft_abc3a4)[uVar2 * 3] = 0xffffffff;
+            if (param_3 == gScrJ_abc3a0[uVar2][2]) {
+                gScrJ_abc3a0[uVar2][0] = 0;
+                gScrJ_abc3a0[uVar2][2] = 0xffffffff;
+                gScrJ_abc3a0[uVar2][1] = 0xffffffff;
                 return;
             }
         } else {
             uVar3 = 0;
             do {
                 if (bVar1) goto LAB_00486663;
-                if ((&gIndexedDraft_abc3a0)[(unsigned int)uVar3 * 3] == 0) {
+                if (gScrJ_abc3a0[uVar3][0] == 0) {
                     bVar1 = true;
                 } else {
                     uVar3 = uVar3 + 1;
@@ -10851,10 +10844,10 @@ void AddToBuildingSwapArray(int param_1, unsigned int param_2, int param_3) {
             }
         LAB_00486663:
             uVar2 = (unsigned int)uVar3;
-            (&gIndexedDraft_abc3a0)[uVar2 * 3] = param_1;
-            (&gIndexedDraft_abc3a8)[uVar2 * 3] = param_2;
+            gScrJ_abc3a0[uVar2][0] = param_1;
+            gScrJ_abc3a0[uVar2][2] = param_2;
         }
-        (&gIndexedDraft_abc3a4)[uVar2 * 3] = param_3;
+        gScrJ_abc3a0[uVar2][1] = param_3;
     }
     return;
 }
@@ -10926,14 +10919,12 @@ void HighlightImportantAngledArea(unsigned int param_1, float param_2, float par
     return;
 }
 
-extern unsigned int gLayoutDraft_abc3a0; // 0xabc3a0
-
 // 0x486710
 void UndoBuildingSwaps() {
     unsigned int* puVar1;
     int iVar2;
 
-    puVar1 = &gLayoutDraft_abc3a0;
+    puVar1 = gScrJ_abc3a0[0];
     iVar2 = 0x19;
     do {
         if ((void*)*puVar1 != (void*)0x0) {
@@ -11005,7 +10996,7 @@ bool Func_47d7f0(float* pos, float x1, float y1, float z1, float x2, float y2, f
 }
 
 // 0x488ea0
-int AddScriptSphere(int id, float x, float y, float z, float radius) {
+int AddScriptSphere(int id, CVector coords, float radius) {
     int i = 0;
     if (gScriptSpheres_b08bc0[0].m_bUsed != 0) {
         unsigned off = 0;
@@ -11016,14 +11007,11 @@ int AddScriptSphere(int id, float x, float y, float z, float radius) {
             i++;
         } while (SphereAt_486570(off)->m_bUsed != 0);
     }
-    // coordinates are copied as bits (integer moves in the original)
-    // (the bit copies address the global's field directly: a local pointer to the sphere loses the MATCH of 0x488ea0)
+    // the CVector copy is three integer moves in the original (the coords are an argument passed by value)
     gScriptSpheres_b08bc0[i].m_nId = id + i;
     gScriptSpheres_b08bc0[i].m_fRadius = radius;
-    *(int*)&gScriptSpheres_b08bc0[i].m_vCoords.x = *(int*)&x;
-    *(int*)&gScriptSpheres_b08bc0[i].m_vCoords.y = *(int*)&y;
     gScriptSpheres_b08bc0[i].m_bUsed = 1;
-    *(int*)&gScriptSpheres_b08bc0[i].m_vCoords.z = *(int*)&z;
+    gScriptSpheres_b08bc0[i].m_vCoords = coords;
     return GetScriptThingHandle_488ad0(i, 0);
 }
 

@@ -5,7 +5,8 @@
 // 0x10-byte list node, 0x200 of them at +0x6c of the furniture manager
 struct FurnitureItem {
     FurnitureItem();
-    CPair_4b02c0 m_pair;
+    CFxListItem m_pair;
+    int field_8;
     int pad_c;
 };
 // 0x1c bytes, 0x80 of them at 0xc3a570: list node (+0x8 the subgroup id), the subgroup's furniture list at +0xc
@@ -15,7 +16,8 @@ struct FurnitureSubGroup_c {
     int GetFurniture(short model, unsigned char flag);  // 0x5a6340 a record of m_list: the one with +0xa == model, or a random one in the flag's range
     int GetRandomId(unsigned char flag);               // 0x5a6440 a random model among the records of m_list whose range holds flag
     bool AddFurniture(unsigned short modelId, short id, unsigned char wealthMin, unsigned char wealthMax, unsigned char maxAng); // 0x5de020 (gta-reversed 0x5C00C0)
-    CPair_4b02c0 m_pair;
+    CFxListItem m_pair;
+    int field_8;                      // +0x8 the subgroup id
     CList m_list;                     // +0xc
     unsigned char m_canPlaceInFrontOfWindow; // +0x18
     unsigned char m_isTall;                  // +0x19
@@ -26,11 +28,12 @@ struct FurnitureSubGroup_c {
 // and the reads of 0x5a6340 / 0x5a6440 (+0xa the id, +0xe / +0xf the wealth range).
 struct Furniture_c {
     Furniture_c();
-    // +0x0 the list node built by 0x4b02c0 (CPair_4b02c0 is 0xc bytes here: its field_8 holds gta-reversed's two shorts
+    // +0x0 the list node built by 0x4b02c0 (field_8 holds gta-reversed's two shorts
     // m_nModelId (+0x8) and m_nId (+0xa); the original constructor calls 0x4b02c0 on the record)
-    CPair_4b02c0 m_pair;
-    short ModelId() const { return (short)m_pair.field_8; }
-    short Id() const { return (short)((unsigned int)m_pair.field_8 >> 16); }
+    CFxListItem m_pair;
+    int field_8;
+    short ModelId() const { return (short)field_8; }
+    short Id() const { return (short)((unsigned int)field_8 >> 16); }
     char m_nWidthX;                   // +0xc
     char m_nWidthY;                   // +0xd
     char m_nWealthMin;                // +0xe

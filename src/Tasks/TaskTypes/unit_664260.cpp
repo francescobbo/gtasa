@@ -32,6 +32,8 @@ CTaskComplexDragPedFromCar::~CTaskComplexDragPedFromCar() {
         field_50->CleanUpOldReference((CEntity**)&field_50);
 }
 
+// 0x668650 target: ??_GCTaskComplexDragPedFromCar@@UAEPAXI@Z
+
 // while the dragged ped is still out of a car (+0x46c bit 0x100 clear) and the subtask aborts,
 // a 200 (0xc8) subtask; else the base
 // 0x664390

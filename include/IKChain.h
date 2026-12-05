@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector.h"
+#include "List_4b0300.h"
 
 class CPed;
 class CEntity;
@@ -9,7 +10,8 @@ struct CIKBone;
 // field offsets match every read in unit_6355d0.cpp).
 class IKChain_c {
 public:
-    __declspec(noinline) void Func_636250(float t);                  // 0x636250 Update (not inlined into 0x636460)
+    IKChain_c(); // 0x6355d0 (empty here: the list link's constructor is inline); the implicit destructor is 0x6355e0 (the list link's, 0x4b02d0)
+    __declspec(noinline) void Func_636250(float t);                 // 0x636250 Update (not inlined into 0x636460)
     void Func_6355f0();                                              // 0x6355f0 Exit: frees the bones (back to the bone pool)
     void Func_635990(float f);                                       // 0x635990 SetBlend
     void Func_6359a0(int a0);                                        // 0x6359a0 sets the target bone (field_34)
@@ -30,7 +32,7 @@ public:
     bool Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2, float f,
                      int a10); // 0x636130 Init
 
-    char pad_0[8];
+    CFxListItem field_0; // +0x0 the list link (the manager's two lists chain the entries through it; gta-reversed ListItem_c)
     CPed* m_Ped;      // +0x8
     int m_BonesCount; // +0xc
     void** m_Bones;   // +0x10 (0x98 bone entries)

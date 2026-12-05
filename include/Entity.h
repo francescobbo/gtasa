@@ -113,6 +113,7 @@ public:
     void PruneReferences();                                                          // 0x568d80 drops references whose pointer no longer points here
     void RegisterReference(CEntity** ptr);                                              // 0x568e60 registers ptr as a reference to this entity
     int GetStatus();                                                                 // 0x4043f0 m_status
+    void Func_41cbb0(char status);                                                   // 0x41cbb0 m_status = status (out-of-line copy of an inline setter)
     int GetModelIndex();                                                             // 0x404430 m_modelIndex (sign-extended)
     void Func_404410(char a0);                                                       // 0x404410 sets m_IplIndex (+0x2e)
     void Func_404450(CEntity* a0);                                                   // 0x404450 sets m_lod (+0x30)

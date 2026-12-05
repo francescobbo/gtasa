@@ -1,6 +1,7 @@
 // units.txt rows 0x693530-0x693738 (CTaskComplexWander and trivial overrides) and 0x6939c0-0x69fea9: one original object
 // (0x69d210 inlines ~CTaskComplexWander 0x693530). Class names from RTTI; slot names are placeholders.
 #include "Ped.h"
+#include "tasks/TaskComplexUseEntryExit.h"
 #include "WanderView.h"
 #include "Pad.h"
 #include "DataGlobals.h"
@@ -750,25 +751,16 @@ float CTaskComplexTurnToFaceEntityOrCoord::Func_695250(void* p) {
 // 0x695420
 int CTaskComplexGotoDoorAndOpen::GetTaskType() { return 932; }
 
-// the owner's area at +0xc (owner class not named yet): x0 +8, y0 +0xc, x1 +0x10, y1 +0x14, z +0x18
-struct CArea_695bb0 {
-    char pad_0[8];
-    float x0, y0, x1, y1, z;
-};
+// the entry/exit's entrance rect at +0x8 and z at +0x18 (CEntryExit)
 extern char gGoToPointVtbl_8baedc[]; // 0x8baedc CTaskSimpleGoToPoint vtable
-struct CAreaOwner_695bb0 {
-    char pad_0[0xc];
-    CArea_695bb0* area;
-    CTaskSimpleGoToPoint* Func_695bb0(void* unused);
-}; // +0xc, one stack arg (ret 4) never read
 
-// the GoToPoint task to the middle of the area (radius 0.5f)
+// the GoToPoint task to the middle of the entrance (radius 0.5f)
 // 0x695bb0
-CTaskSimpleGoToPoint* CAreaOwner_695bb0::Func_695bb0(void* unused) {
-    CArea_695bb0* a = area;
-    float cx = (a->x1 + a->x0) * 0.5f;
-    float cy = (a->y1 + a->y0) * 0.5f;
-    float cz = a->z;
+CTaskSimpleGoToPoint* CTaskComplexUseEntryExit::Func_695bb0(void* unused) {
+    CEntryExit* a = entryExit;
+    float cx = (a->m_entranceRect.right + a->m_entranceRect.left) * 0.5f;
+    float cy = (a->m_entranceRect.top + a->m_entranceRect.bottom) * 0.5f;
+    float cz = a->m_entranceZ;
     CTaskSimpleGoToPoint* t = (CTaskSimpleGoToPoint*)CTask::operator new(0x30);
     if (t) {
         ((CTaskSimple*)t)->CTaskSimple::CTaskSimple();
@@ -784,44 +776,23 @@ CTaskSimpleGoToPoint* CAreaOwner_695bb0::Func_695bb0(void* unused) {
     return t;
 }
 
-// the delegate's sub-task at +8 (CTaskComplex-like); class not named yet
-struct CDelegate_695c70 {
-    char pad_0[8];
-    CTask* field_8;
-    bool Func_695c70(void* a, int b, void* c);
-};
 // 0x695c70
-bool CDelegate_695c70::Func_695c70(void* a, int b, void* c) {
+bool CTaskComplexUseEntryExit::Func_695c70(void* a, int b, void* c) {
     if (b == 2)
-        return field_8->MakeAbortable(a, 2, c);
+        return m_pSubTask->MakeAbortable(a, 2, c);
     return false;
 }
 
 void WorldRemove(CPed* e);  // 0x57c480
 void WorldAdd(CPed* e);     // 0x57c410
-// the object at +0x10 (class not named yet): floats +0x20, +0x24, +0x28, +0x2c, byte +0x32
-struct CSource_695ca0 {
-    char pad_0[0x20];
-    float field_20, field_24, field_28, field_2c;
-    char pad_30[2];
-    unsigned char field_32;
-};
-// this task: +0xc value copied to ped+0x78c, +0x10 the source
-struct CSetupTask_695ca0 {
-    char pad_0[0xc];
-    int field_c;
-    CSource_695ca0* field_10;
-    void Func_695ca0(CPed* ped);
-    CTask* Func_69b5c0(CPed* ped);
-};
 // 0x695ca0
-void CSetupTask_695ca0::Func_695ca0(CPed* ped) {
-    CSource_695ca0* s = field_10;
-    float x = s->field_20, y = s->field_24, z = s->field_28;
-    ped->m_areaCode = s->field_32;
-    ped->field_78c = (void*)(intptr_t)(field_c);
-    ped->Teleport(x, y, z, 0);                                                         // slot 14: put at the source point
-    float heading = (float)((double)field_10->field_2c * g_8a1fa8 / g_8a2b68); // the heading from the source's +0x2c
+void CTaskComplexUseEntryExit::Func_695ca0(CPed* ped) {
+    CEntryExit* s = exit;
+    float x = s->m_ExitPos[0], y = s->m_ExitPos[1], z = s->m_ExitPos[2];
+    ped->m_areaCode = (unsigned char)s->field_32;
+    ped->field_78c = entryExit;
+    ped->Teleport(x, y, z, 0);                                                         // slot 14: put at the exit point
+    float heading = (float)((double)exit->m_ExitAngle * g_8a1fa8 / g_8a2b68); // the heading from the exit's angle (degrees)
     ped->field_558 = heading;
     ped->field_55c = heading;
     WorldRemove(ped);
@@ -1835,28 +1806,20 @@ void* CTaskComplexGoToAttractor::CreateFirstSubTask(void* p) {
 // sub-task picked by type. Placeholder ctor shapes for the callees.
 extern float g_8a1f38_69a; // 0x8a1f38
 extern float g_8a1d44_69a; // 0x8a1d44
-struct CSubTaskOwner_69a {
-    char pad_0[0xc];
-    CVector field_c;                           // +0xc
-    void* field_18;                            // +0x18
-    void* field_1c;                            // +0x1c
-    void* field_20;                            // +0x20
-    void* field_24;                            // +0x24
-    CTask* CreateSubTask(int type, CPed* ped); // 0x69a6a0
-};
+// (the layout is CTaskComplexGoToPointAnyMeans': +0xc target, +0x18 move state, +0x1c radius, +0x20 vehicle,
+// +0x24 car model; the original's callers 0x69d3f0 / 0x69d650 inline this, this copy has no caller)
 // 0x69a6a0
-CTask* CSubTaskOwner_69a::CreateSubTask(int type, CPed* ped) {
+CTask* CTaskComplexGoToPointAnyMeans::CreateSubTask(int type, CPed* ped) {
     if (type < 0x341) {
         if (type == 0x340) {
             void* m = CTask::operator new(0x34);
             if (!m) return 0;
-            char* node = (*(char**)&ped->m_matrix);
-            CVector* pos = node ? (CVector*)(node + 0x30) : (CVector*)((char*)ped + 4);
-            return (CTask*)::new (m) CTaskSimpleCreateCarAndGetIn(pos, (int)(intptr_t)field_24);
+            CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            return (CTask*)::new (m) CTaskSimpleCreateCarAndGetIn(pos, field_24);
         }
         if (type == 0x2bd) {
             void* m = CTask::operator new(0x50);
-            return m ? (CTask*)::new (m) CTaskComplexEnterCarAsDriver((CVehicle*)field_20) : 0;
+            return m ? (CTask*)::new (m) CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)field_20) : 0;
         }
         if (type == 0x2c0) {
             void* m = CTask::operator new(0x34);
@@ -1864,17 +1827,17 @@ CTask* CSubTaskOwner_69a::CreateSubTask(int type, CPed* ped) {
         }
         if (type == 0x2c6) {
             void* m = CTask::operator new(0x3c);
-            return m ? (CTask*)::new (m) CTaskComplexDriveToPoint((CVehicle*)field_20, &field_c, g_8a1dc8, 0, -1, g_8a1dc8, 0) : 0;
+            return m ? (CTask*)::new (m) CTaskComplexDriveToPoint((CVehicle*)(intptr_t)field_20, (CVector*)&field_c, g_8a1dc8, 0, -1, g_8a1dc8, 0) : 0;
         }
         return 0;
     }
     if (type == 0x387) {
         void* m = CTask::operator new(0x28);
-        return m ? (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(*(int*)&field_18, (CVector*)&field_c, *(float*)&field_1c, g_8a1f38_69a, 0, 0) : 0;
+        return m ? (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(field_18, (CVector*)&field_c, field_1c, g_8a1f38_69a, 0, 0) : 0;
     }
     if (type == 0x38a) {
         void* m = CTask::operator new(0x60);
-        return m ? (CTask*)::new (m) CTaskComplexFollowNodeRoute(*(int*)&field_18, &field_c, *(float*)&field_1c, g_8a1d44_69a, g_8a1f38_69a, 0, -1, 1) : 0;
+        return m ? (CTask*)::new (m) CTaskComplexFollowNodeRoute(field_18, (CVector*)&field_c, field_1c, g_8a1d44_69a, g_8a1f38_69a, 0, -1, 1) : 0;
     }
     return 0;
 }
@@ -1923,10 +1886,10 @@ CTask* CTaskComplexWanderGang::Clone() {
                                       field_24 & 1, 0.5f);
 }
 
-// 0x69bc70
-CFollowRouteTaskData* CFollowRouteTaskData::Func_69bc70(int a0) {
-    Assign(a0);
-    return this;
+// 0x69bc70 target: ??4CPatrolRoute@@QAEAAV0@ABV0@@Z
+CPatrolRoute& CPatrolRoute::operator=(const CPatrolRoute& o) {
+    Assign(&o);
+    return *this;
 }
 
 // the node's point (raised 1) is within 3 of the ped and taken by the closest ped or vehicle
@@ -3075,8 +3038,10 @@ void CPatrolRoute::Assign(const CPatrolRoute* o) {
     count = o->count;
     for (int i = 0; i < count; i++) {
         points[i] = o->points[i];
-        strcpy(pairs[i].name, o->pairs[i].name);
-        strcpy(pairs[i].name2, o->pairs[i].name2);
+        PointInfo* d = &pairs[i];
+        const PointInfo* s = &o->pairs[i];
+        strcpy(d->name, s->name);
+        strcpy(d->name2, s->name2);
     }
 }
 
@@ -3754,16 +3719,16 @@ abort:
 int Func_442170(char* entryExit, float radius); // defined in unit_4b9d80.cpp
 extern float g_8a1f80;                          // 0x8a1f80
 // 0x69b5c0
-CTask* CSetupTask_695ca0::Func_69b5c0(CPed* ped) {
-    if (!(*((char*)this + 0x14) & 1)) { // +0x14 flag, set once
-        *((char*)this + 0x14) |= 1;
-        char* p = (char*)field_c;
-        int sub = *(int*)(p + 0x38);
+CTask* CTaskComplexUseEntryExit::Func_69b5c0(CPed* ped) {
+    if (!(flags & 1)) { // +0x14 flag, set once
+        flags |= 1;
+        CEntryExit* p = entryExit;
+        CEntryExit* sub = p->m_link;
         if (sub)
-            field_10 = (CSource_695ca0*)sub;
+            exit = sub;
         else
-            field_10 = (CSource_695ca0*)p;
-        int door = Func_442170(p, g_8a1f80);
+            exit = p;
+        int door = Func_442170((char*)p, g_8a1f80);
         if (door)
             return new CTaskComplexGotoDoorAndOpen((CEntity*)door);
         Func_695ca0(ped);

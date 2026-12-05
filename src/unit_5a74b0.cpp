@@ -268,7 +268,7 @@ bool InteriorManager_c::Update() {
             Interior_c* r = (Interior_c*)m_InteriorPool.RemoveHead();
             if (r) {
                 CVector* pos = ent->m_matrix ? &ent->m_matrix->pos : (CVector*)&ent->m_placement;
-                r->m_pair.field_8 = (int)(pos->y * pos->x * pos->z) + e[i].vals[j];
+                r->field_8 = (int)(pos->y * pos->x * pos->z) + e[i].vals[j];
                 r->m_box = e[i].points[j];
                 r->m_pGroup = node;
                 r->m_areaCode = ((unsigned char*)ent)[0x2f];
@@ -323,7 +323,7 @@ void InteriorGroup_c::Init(CEntity* p_param_2, int p_param_3) {
         puVar1 = puVar1 + 1;
         iVar2 = iVar2 + -1;
     } while (iVar2 != 0);
-    m_pair.field_8 = (int)(intptr_t)param_2;
+    field_8 = (int)(intptr_t)param_2;
     m_groupId = param_3;
     this->m_numInteriors = 0;
     this->m_pathSetupComplete = 0;
@@ -2834,7 +2834,7 @@ unsigned int Interior_c::PlaceObject(char param_2, int param_3, float param_4, f
             if (g_interiorMan.HasInteriorHadStealDataSetup((void*)param_1) == 0) {
                 *(int*)(0x00c40b34 + *(int*)0x00c40b30 * 0x1c) = *(int*)(iVar5b + 8);
                 *(unsigned int*)(0x00c40b38 + *(int*)0x00c40b30 * 0x1c) = (unsigned int)*(unsigned short*)(param_3 + 8);
-                *(int*)(0x00c40b3c + *(int*)0x00c40b30 * 0x1c) = param_1->m_pair.field_8;
+                *(int*)(0x00c40b3c + *(int*)0x00c40b30 * 0x1c) = param_1->field_8;
                 int iVar7 = *(int*)0x00c40b30 * 0x1c;
                 *(float*)(0x00c40b40 + iVar7) = local_20;
                 *(float*)(0x00c40b44 + iVar7) = local_1c;
@@ -2845,9 +2845,9 @@ unsigned int Interior_c::PlaceObject(char param_2, int param_3, float param_4, f
                 DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
                 return uVar;
             }
-            int iVar8 = g_interiorMan.FindStealableObjectIdAt(param_1->m_pair.field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
+            int iVar8 = g_interiorMan.FindStealableObjectIdAt(param_1->field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
             if (iVar8 < 0 || ((unsigned char*)0x00c40b4c)[iVar8 * 0x1c] == 0) {
-                iVar8 = g_interiorMan.FindStealableObjectIdAt(param_1->m_pair.field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
+                iVar8 = g_interiorMan.FindStealableObjectIdAt(param_1->field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
                 if (iVar8 >= 0) {
                     *(int*)(0x00c40b34 + iVar8 * 0x1c) = *(int*)(iVar5b + 8);
                 }
@@ -3478,7 +3478,7 @@ void Interior_c::Init(C2dEffectInterior* p) {
     else if (k == 4) this->FurnishKitchen();
     CalcExitPts();
     if (g_interiorMan.HasInteriorHadStealDataSetup(this) == 0 && gDraft_c40a2c < 0x40) {
-        gDraft_c40a30[gDraft_c40a2c] = this->m_pair.field_8;
+        gDraft_c40a30[gDraft_c40a2c] = this->field_8;
         gDraft_c40a2c++;
     }
     if (m_box->m_type == 2 || m_box->m_type == 3) AddPickups();

@@ -10,3 +10,5 @@ CTaskComplexOpenPassengerDoor::CTaskComplexOpenPassengerDoor(CVehicle* veh, int 
 
 // 0x664240
 int CTaskComplexOpenPassengerDoor::GetTaskType() { return 728; }
+
+// 0x668620 target: ??_GCTaskComplexOpenPassengerDoor@@UAEPAXI@Z

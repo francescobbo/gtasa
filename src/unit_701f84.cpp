@@ -55,9 +55,7 @@ extern float g_8a8c68;                                                          
 extern float g_8a36c8;                                                                                   // 0x8a36c8
 extern float g_8b0050;                                                                                   // 0x8b0050
 extern float g_8a2454;                                                                                   // 0x8a2454
-extern float g_bfcdcc;                                                                                   // 0xbfcdcc
-extern float g_bfcdd0;                                                                                   // 0xbfcdd0
-extern float g_bfcdd4;                                                                                   // 0xbfcdd4
+extern CVector gCamFront_bfcdcc;                                                                         // 0xbfcdcc (camera front vector)
 extern float g_8a250c;                                                                                   // 0x8a250c
 extern unsigned short gScanCode;                                                                         // 0xc100c0
 void ClearScanCodes();                                                                                   // 0x57c660
@@ -89,9 +87,9 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
         q[1] = src[1];
         q[2] = src[2];
         float t3 = (float)((double)(rand() & 0x1f) + g_8a1d50);
-        float o0 = t3 * g_bfcdcc;
-        float o1 = g_bfcdd0 * t3;
-        float o2 = t3 * g_bfcdd4;
+        float o0 = t3 * gCamFront_bfcdcc.x;
+        float o1 = gCamFront_bfcdcc.y * t3;
+        float o2 = t3 * gCamFront_bfcdcc.z;
         q[0] = q[0] + o0;
         q[1] = q[1] + o1;
         q[2] = q[2] + o2 + *speed;

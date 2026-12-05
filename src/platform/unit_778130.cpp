@@ -12,7 +12,7 @@
 #include <math.h>
 #include "RGBA.h"
 #include "RwGlobals.h"
-#include "RGBA.h"
+#include "PtrRange.h"
 
 // Unit 0x778130-0x778630 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
 void GxtStrcpy(const char* src, char* dst);        // (unit_734240.cpp)
@@ -89,14 +89,9 @@ void Func_7785f0() {}
 // 0x778600
 void Func_778600() {}
 
-struct CRange_778610 {
-    void* lo;
-    void* hi;
-};
-
 // lo <= p < hi.
 // 0x778610
-int PtrInRange(void* p, CRange_778610* r) { return p >= r->lo && p < r->hi; }
+int PtrInRange(void* p, CPtrRange* r) { return p >= r->lo && p < r->hi; }
 
 // 0x778280
 void Func_778280() {

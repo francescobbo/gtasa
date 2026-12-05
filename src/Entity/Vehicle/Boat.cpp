@@ -108,86 +108,86 @@ extern float gD_008a1e10;                                     // 0x008a1e10
 extern float gD_008a301c;                                     // 0x008a301c
 extern float gD_008a35e4;                                     // 0x008a35e4
 extern float gD_008a4078;                                     // 0x008a4078
-extern unsigned int gD_008ae8f8;                              // 0x008ae8f8
+extern float gD_008ae8f8;                                     // 0x008ae8f8
 extern float gD_008bb810;                              // 0x008bb810 (1.15f)
-extern unsigned int gD_008bcbbc;                              // 0x008bcbbc
-extern unsigned int gD_008bcbc0;                              // 0x008bcbc0
-extern unsigned int gD_008bcbc4;                              // 0x008bcbc4
-extern unsigned int gD_008bcbc8;                              // 0x008bcbc8
-extern unsigned int gD_008bcbcc;                              // 0x008bcbcc
-extern unsigned int gD_008bcbd0;                              // 0x008bcbd0
-extern unsigned int gD_008bcbd4;                              // 0x008bcbd4
-extern unsigned int gD_008bcbd8;                              // 0x008bcbd8
-extern unsigned int gD_008bcbdc;                              // 0x008bcbdc
-extern unsigned int gD_008bcbe0;                              // 0x008bcbe0
-extern unsigned int gD_008bcbe4;                              // 0x008bcbe4
-extern unsigned int gD_008bcbe8;                              // 0x008bcbe8
-extern unsigned int gD_008bcbec;                              // 0x008bcbec
-extern unsigned int gD_008bcbf0;                              // 0x008bcbf0
-extern unsigned int gD_008bcbf4;                              // 0x008bcbf4
-extern unsigned int gD_008bcbf8;                              // 0x008bcbf8
-extern unsigned int gD_008bcbfc;                              // 0x008bcbfc
-extern unsigned int gD_008bcc00;                              // 0x008bcc00
-extern unsigned int gD_008bcc04;                              // 0x008bcc04
-extern unsigned int gD_008bcc08;                              // 0x008bcc08
-extern unsigned int gD_008bcc0c;                              // 0x008bcc0c
-extern unsigned int gD_008bcc10;                              // 0x008bcc10
-extern unsigned int gD_008bcc14;                              // 0x008bcc14
-extern unsigned int gD_008bcc18;                              // 0x008bcc18
-extern unsigned int gD_008bcc1c;                              // 0x008bcc1c
-extern unsigned int gD_008bcc20;                              // 0x008bcc20
-extern unsigned int gD_008bcc24;                              // 0x008bcc24
-extern unsigned int gD_008bcc28;                              // 0x008bcc28
-extern unsigned int gD_008bcc2c;                              // 0x008bcc2c
-extern unsigned int gD_008bcc30;                              // 0x008bcc30
-extern unsigned int gD_008bcc34;                              // 0x008bcc34
-extern unsigned int gD_008bcc38;                              // 0x008bcc38
-extern unsigned int gD_008bcc3c;                              // 0x008bcc3c
-extern unsigned int gD_008bcc40;                              // 0x008bcc40
-extern unsigned int gD_008bcc44;                              // 0x008bcc44
-extern unsigned int gD_008bcc48;                              // 0x008bcc48
-extern unsigned int gD_008bcc4c;                              // 0x008bcc4c
-extern unsigned int gD_008bcc50;                              // 0x008bcc50
-extern unsigned int gD_008bcc54;                              // 0x008bcc54
-extern unsigned int gD_008bcc58;                              // 0x008bcc58
-extern unsigned int gD_008bcc5c;                              // 0x008bcc5c
-extern unsigned int gD_008bcc60;                              // 0x008bcc60
-extern unsigned int gD_008bcc64;                              // 0x008bcc64
-extern unsigned int gD_008bcc68;                              // 0x008bcc68
-extern unsigned int gD_008bcc6c;                              // 0x008bcc6c
-extern unsigned int gD_008bcc70;                              // 0x008bcc70
-extern unsigned int gD_008bcc74;                              // 0x008bcc74
-extern unsigned int gD_008bcc78;                              // 0x008bcc78
-extern unsigned int gD_008bcc7c;                              // 0x008bcc7c
-extern unsigned int gD_008bcc80;                              // 0x008bcc80
-extern unsigned int gD_008bcc84;                              // 0x008bcc84
-extern unsigned int gD_008bcc88;                              // 0x008bcc88
+extern float gD_008bcbbc;                                     // 0x008bcbbc
+extern float gD_008bcbc0;                                     // 0x008bcbc0
+extern float gD_008bcbc4;                                     // 0x008bcbc4
+extern float gD_008bcbc8;                                     // 0x008bcbc8
+extern float gD_008bcbcc;                                     // 0x008bcbcc
+extern float gD_008bcbd0;                                     // 0x008bcbd0
+extern float gD_008bcbd4;                                     // 0x008bcbd4
+extern float gD_008bcbd8;                                     // 0x008bcbd8
+extern float gD_008bcbdc;                                     // 0x008bcbdc
+extern float gD_008bcbe0;                                     // 0x008bcbe0
+extern float gD_008bcbe4;                                     // 0x008bcbe4
+extern float gD_008bcbe8;                                     // 0x008bcbe8
+extern float gD_008bcbec;                                     // 0x008bcbec
+extern float gD_008bcbf0;                                     // 0x008bcbf0
+extern float gD_008bcbf4;                                     // 0x008bcbf4
+extern float gD_008bcbf8;                                     // 0x008bcbf8
+extern float gD_008bcbfc;                                     // 0x008bcbfc
+extern float gD_008bcc00;                                     // 0x008bcc00
+extern float gD_008bcc04;                                     // 0x008bcc04
+extern float gD_008bcc08;                                     // 0x008bcc08
+extern float gD_008bcc0c;                                     // 0x008bcc0c
+extern float gD_008bcc10;                                     // 0x008bcc10
+extern float gD_008bcc14;                                     // 0x008bcc14
+extern float gD_008bcc18;                                     // 0x008bcc18
+extern float gD_008bcc1c;                                     // 0x008bcc1c
+extern float gD_008bcc20;                                     // 0x008bcc20
+extern float gD_008bcc24;                                     // 0x008bcc24
+extern float gD_008bcc28;                                     // 0x008bcc28
+extern float gD_008bcc2c;                                     // 0x008bcc2c
+extern float gD_008bcc30;                                     // 0x008bcc30
+extern float gD_008bcc34;                                     // 0x008bcc34
+extern float gD_008bcc38;                                     // 0x008bcc38
+extern float gD_008bcc3c;                                     // 0x008bcc3c
+extern float gD_008bcc40;                                     // 0x008bcc40
+extern float gD_008bcc44;                                     // 0x008bcc44
+extern float gD_008bcc48;                                     // 0x008bcc48
+extern float gD_008bcc4c;                                     // 0x008bcc4c
+extern float gD_008bcc50;                                     // 0x008bcc50
+extern float gD_008bcc54;                                     // 0x008bcc54
+extern float gD_008bcc58;                                     // 0x008bcc58
+extern float gD_008bcc5c;                                     // 0x008bcc5c
+extern float gD_008bcc60;                                     // 0x008bcc60
+extern float gD_008bcc64;                                     // 0x008bcc64
+extern float gD_008bcc68;                                     // 0x008bcc68
+extern float gD_008bcc6c;                                     // 0x008bcc6c
+extern float gD_008bcc70;                                     // 0x008bcc70
+extern float gD_008bcc74;                                     // 0x008bcc74
+extern float gD_008bcc78;                                     // 0x008bcc78
+extern float gD_008bcc7c;                                     // 0x008bcc7c
+extern float gD_008bcc80;                                     // 0x008bcc80
+extern float gD_008bcc84;                                     // 0x008bcc84
+extern float gD_008bcc88;                                     // 0x008bcc88
 extern char gD_009e0c73;                                      // 0x009e0c73
 extern unsigned int gD_00c0fd74;                              // 0x00c0fd74
-extern unsigned int gD_00ca88a8;                              // 0x00ca88a8
-extern unsigned int gD_00ca88ac;                              // 0x00ca88ac
-extern unsigned int gD_00ca88b0;                              // 0x00ca88b0
+extern float gD_00ca88a8;                                     // 0x00ca88a8
+extern float gD_00ca88ac;                                     // 0x00ca88ac
+extern float gD_00ca88b0;                                     // 0x00ca88b0
 extern unsigned int gD_00ca88c0;                              // 0x00ca88c0
 extern unsigned int gD_00ca88c4;                              // 0x00ca88c4
 extern unsigned int gD_00ca88c8;                              // 0x00ca88c8
-extern unsigned int gD_00ca88cc;                              // 0x00ca88cc
-extern unsigned int gD_00ca88d0;                              // 0x00ca88d0
-extern unsigned int gD_00ca88d4;                              // 0x00ca88d4
+extern float gD_00ca88cc;                                     // 0x00ca88cc
+extern float gD_00ca88d0;                                     // 0x00ca88d0
+extern float gD_00ca88d4;                                     // 0x00ca88d4
 extern unsigned int gD_00ca88e4;                              // 0x00ca88e4
-extern unsigned int gD_00ca88e8;                              // 0x00ca88e8
+extern float gD_00ca88e8;                                     // 0x00ca88e8
 extern unsigned int gD_00ca88ec;                              // 0x00ca88ec
-extern unsigned int gD_00ca88f0;                              // 0x00ca88f0
-extern unsigned int gD_00ca88f4;                              // 0x00ca88f4
-extern unsigned int gD_00ca88f8;                              // 0x00ca88f8
+extern float gD_00ca88f0;                                     // 0x00ca88f0
+extern float gD_00ca88f4;                                     // 0x00ca88f4
+extern float gD_00ca88f8;                                     // 0x00ca88f8
 extern unsigned int gD_00ca8908;                              // 0x00ca8908
 extern unsigned int gD_00ca890c;                              // 0x00ca890c
-extern unsigned int gD_00ca8910;                              // 0x00ca8910
-extern unsigned int gD_00ca8914;                              // 0x00ca8914
-extern unsigned int gD_00ca8918;                              // 0x00ca8918
-extern unsigned int gD_00ca891c;                              // 0x00ca891c
+extern float gD_00ca8910;                                     // 0x00ca8910
+extern float gD_00ca8914;                                     // 0x00ca8914
+extern float gD_00ca8918;                                     // 0x00ca8918
+extern float gD_00ca891c;                                     // 0x00ca891c
 extern unsigned int gD_00ca892c;                              // 0x00ca892c
-extern unsigned int gD_00ca8930;                              // 0x00ca8930
-extern unsigned int gD_00ca8934;                              // 0x00ca8934
+extern float gD_00ca8930;                                     // 0x00ca8930
+extern float gD_00ca8934;                                     // 0x00ca8934
 extern unsigned int gD_00ca8938;                              // 0x00ca8938
 extern unsigned int gD_00ca893c;                              // 0x00ca893c
 extern unsigned int gD_00ca8940;                              // 0x00ca8940
@@ -419,19 +419,19 @@ void CBoat::Render()
                 break;
             case 0x1c4:
                 gD_00ca88a8 = gD_008bcc80;
-                gD_00ca88cc = *(unsigned int*)&gD_008bb810; // draft: copies the float constant's bits (the destination is a float too: retype both)
+                gD_00ca88cc = gD_008bb810;
                 gD_00ca88d0 = gD_008bcc7c;
                 gD_00ca88d4 = gD_008bcc78;
                 gD_00ca88f0 = gD_008bcc80;
                 gD_00ca8918 = gD_008a4078;
                 gD_00ca891c = gD_008bcc78;
-                gD_00ca8914 = *(unsigned int*)&gD_008bb810;
+                gD_00ca8914 = gD_008bb810;
                 break;
             case 0x1c5:
                 gD_00ca88f0 = gD_008bcc74;
                 gD_00ca8914 = gD_008a35e4;
                 gD_00ca8918 = gD_008bcc70;
-                gD_00ca891c = 0x3f800000;
+                gD_00ca891c = 1.0f;
                 gD_00ca88a8 = gD_008bcc6c;
                 gD_00ca88cc = gD_008bcc60;
                 gD_00ca88d0 = gD_008bcc68;
@@ -480,12 +480,12 @@ void CBoat::Render()
             case 0x253:
                 gD_00ca88a8 = gD_008a1dc8;
                 gD_00ca88d4 = gD_008a1e10;
-                gD_00ca88cc = 0x3f800000;
+                gD_00ca88cc = 1.0f;
                 gD_00ca88d0 = gD_008a301c;
                 gD_00ca88f0 = gD_008a1dc8;
                 gD_00ca8918 = gD_008bcbc8;
                 gD_00ca891c = gD_008a1e10;
-                gD_00ca8914 = 0x3f800000;
+                gD_00ca8914 = 1.0f;
                 break;
             default:
                 gD_00ca8940 = 0x30002;
@@ -501,10 +501,10 @@ void CBoat::Render()
         gD_00ca88c8 = 0;
         gD_00ca88ec = 0;
         gD_00ca890c = 0;
-        gD_00ca88e8 = 0x3f800000;
-        gD_00ca8910 = 0x3f800000;
-        gD_00ca8930 = 0x3f800000;
-        gD_00ca8934 = 0x3f800000;
+        gD_00ca88e8 = 1.0f;
+        gD_00ca8910 = 1.0f;
+        gD_00ca8930 = 1.0f;
+        gD_00ca8934 = 1.0f;
         gD_00ca88ac = gD_00ca88d0;
         gD_00ca88b0 = gD_00ca88d4;
         gD_00ca88f4 = gD_00ca8918;
@@ -537,10 +537,10 @@ void CBoat::Render()
             gD_00ca891c = gD_008bcc84;
             gD_00ca88c4 = 0;
             gD_00ca88c8 = 0;
-            gD_00ca88e8 = 0x3f800000;
-            gD_00ca8910 = 0x3f800000;
-            gD_00ca8930 = 0x3f800000;
-            gD_00ca8934 = 0x3f800000;
+            gD_00ca88e8 = 1.0f;
+            gD_00ca8910 = 1.0f;
+            gD_00ca8930 = 1.0f;
+            gD_00ca8934 = 1.0f;
             gD_00ca88ec = 0;
             gD_00ca890c = 0;
             if (gD_009e0c73 == '\0') {

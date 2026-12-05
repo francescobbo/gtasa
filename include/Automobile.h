@@ -119,7 +119,7 @@ public:
     void SetHeliOrientation(float a0);              // 0x6d0050
     void ClearHeliOrientation();                      // 0x6d0060
     void Func_6d0b50(CAutomobile* p0);       // 0x6d0b50 sic: p0's m_references (+0x24) is read as an RW object
-    void RestoreRemap(CAutomobile* p0);       // 0x6d0b80
+    void CustomCarPlate_AfterRenderingStop(class CVehicleModelInfo* model); // 0x6d0b80 (name from gta-reversed by behaviour: puts the saved texture back on the plate material (+0x24) and destroys it; ecx unused)
     void SetTaxiLight(char a0);               // 0x6d14b0 sets m_autoFlags bit 0
     void SetBusDoorTimer(int a0, char a1);       // 0x6d15e0 bus door timers (+0x870, +0x874)
     void StopNitroEffect();                      // 0x6d1be0 nitro effects (m_exhaustNitroFxSystem) killed

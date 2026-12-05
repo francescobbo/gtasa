@@ -91,6 +91,10 @@ public:
     float* Func_4542d0(float* param_2, unsigned int param_3, unsigned int param_4, float* param_5, unsigned char* param_6);                                                                                                                                             // 0x4542d0 param_4: a node address (area | index << 16)
     void Func_454fc0(unsigned short* param_2, unsigned int param_3, unsigned int param_4);                                                                                                                                                                              // 0x454fc0
     void Func_455ff0(unsigned short* param_2);                                                                                                                                                                                                                          // 0x455ff0 (pedestrian node loader)
+    bool IsAreaNodesAvailable(CNodeAddress node);          // 0x421c10 the area's node table is loaded (gta-reversed name: same behaviour)
+    char* GetPathNode(CNodeAddress address);               // 0x421c30 m_pPathNodes[area] + nodeId * 0x1c (gta-reversed name: same behaviour)
+    bool Func_41c750(unsigned short link);                 // 0x41c750 the node table of a car path link address's area (bits 10..15) is loaded
+    class CCarPathLink* Func_41c770(unsigned short link);  // 0x41c770 m_pNaviNodes[link >> 10] + (link & 0x3ff) * 0xe (a car path link address: 6 bit area, 10 bit index)
     char* NodesOf(int area) { return *(char**)((char*)this + 0x804 + area * 4); }
     int& Count(int off, int area) { return *(int*)((char*)this + off + area * 4); }
 
