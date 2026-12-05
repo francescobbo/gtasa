@@ -114,7 +114,7 @@ public:
     unsigned char m_nSecondaryColor;                     // +0x2d3
     unsigned char m_nTertiaryColor;                      // +0x2d4
     unsigned char m_nQuaternaryColor;                    // +0x2d5
-    short field_2d6[18];                                 // +0x2d6 element set by 0x5cdc80 (18 shorts up to the remaps)
+    short m_anUpgrades[18];                                 // +0x2d6 element set by 0x5cdc80 (18 shorts up to the remaps) (gta-reversed, by use)
     short m_anRemapTxds[4];                              // +0x2fa (AddRemap 0x4d29b0 fills the first -1)
     char pad_302[2];
     int field_304;                                       // +0x304 the anim block index (SetAnimFile keeps a copy of the name here until ConvertAnimFileIndex)

@@ -13,7 +13,7 @@
 CAnimBlendAssociation* GetAssociation(char* clump, int id);         // 0x4e07c0
 
 // 0x651410
-CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie((CVehicle*)(intptr_t)field_c, field_10, field_14); }
+CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie((CVehicle*)(intptr_t)field_c, m_nTargetDoor, m_nDelayTime); }
 
 // 0x651480
 int CTaskComplexLeaveCarAndDie::GetTaskType() { return 705; }
@@ -106,7 +106,7 @@ bool CTaskSimpleSetStayInSamePlace::MakeAbortable(void* a, int b, void* c) { ret
 // 0x651800 target: ??1CTaskSimpleSetStayInSamePlace@@UAE@XZ
 
 // 0x651840
-CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(char a0) { field_8 = a0; }
+CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(char a0) { m_bKindaStayInSamePlace = a0; }
 
 // 0x651860
 int CTaskSimpleSetKindaStayInSamePlace::GetTaskType() { return 276; }
@@ -209,11 +209,11 @@ CTaskSimpleDieInCar::CTaskSimpleDieInCar(int group, int id) : CTaskSimpleDie(gro
 
 // 0x651f00
 CTaskComplexDieInCar::CTaskComplexDieInCar(int weapon) {
-    field_c = weapon;
-    field_10 = 0;
-    field_14 = 0;
-    field_18 = 0;
-    field_19 = 0;
+    m_nWeaponType = weapon;
+    m_nTimeMS = 0;
+    m_nOffset = 0;
+    m_bPreparedForDeath = 0;
+    m_bUpdateTime = 0;
 }
 
 // 0x652150
@@ -268,7 +268,7 @@ bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
 // 0x651890
 bool CTaskSimpleSetKindaStayInSamePlace::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    ped->field_46c = (ped->field_46c & ~0x400000u) | ((unsigned)(unsigned char)field_8 << 22 & 0x400000u);
+    ped->field_46c = (ped->field_46c & ~0x400000u) | ((unsigned)(unsigned char)m_bKindaStayInSamePlace << 22 & 0x400000u);
     return true;
 }
 

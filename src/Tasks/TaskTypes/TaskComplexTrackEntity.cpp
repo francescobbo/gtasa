@@ -12,16 +12,16 @@ CTaskComplexTrackEntity::CTaskComplexTrackEntity(CEntity* e, CVector offset, uns
     field_30 = 0;
     field_34 = 0;
     field_38 = 0;
-    field_24 = a7;
+    m_rangeMin = a7;
     field_10 = *(int*)&offset.x;
-    field_28 = a8;
+    m_rangeMax = a8;
     field_14 = *(int*)&offset.y;
     field_18 = *(int*)&offset.z;
     field_1c = a5;
     field_20 = a6;
-    field_c = e;
+    m_toTrack = e;
     field_2c = a9;
-    e->RegisterReference(&field_c); // no null check in the original
+    e->RegisterReference(&m_toTrack); // no null check in the original
     field_3c = g_8a1dc8;
 }
 
@@ -30,8 +30,8 @@ int CTaskComplexTrackEntity::GetTaskType() { return 925; }
 
 // 0x687bd0
 CTaskComplexTrackEntity::~CTaskComplexTrackEntity() {
-    if (field_c) {
-        field_c->CleanUpOldReference(&field_c);
+    if (m_toTrack) {
+        m_toTrack->CleanUpOldReference(&m_toTrack);
         return;
     }
 }
@@ -50,7 +50,7 @@ CTask* CTaskComplexTrackEntity::Clone() {
         offset = field_34 - gTimeMs + field_30;
     else
         offset = field_20;
-    CTaskComplexTrackEntity* copy = new CTaskComplexTrackEntity(field_c, *(CVector*)&field_10, field_1c, offset, field_24, field_28, field_2c);
+    CTaskComplexTrackEntity* copy = new CTaskComplexTrackEntity(m_toTrack, *(CVector*)&field_10, field_1c, offset, m_rangeMin, m_rangeMax, field_2c);
     copy->field_3c = field_3c; // sic: no null check, as in the original
     return copy;
 }
@@ -62,11 +62,11 @@ extern float gTrackEntityF_8bae20; // 0x8bae20
 // shortcut: the original's SEH frame (fs:0 push, state in [ebp-4]) is not reproduced, it only matters for unwinding.
 // 0x687d10
 void* CTaskComplexTrackEntity::CreateNextSubTask(void* p) {
-    if (field_c == 0)
+    if (m_toTrack == 0)
         return 0;
     CTask* sub = m_pSubTask;
     if (sub != 0 && ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) == 0xcb) {
-        if ((*(float*)&this->field_40[16]) < field_24 * field_24) {
+        if ((*(float*)&this->field_40[16]) < m_rangeMin * m_rangeMin) {
             // the target is nearer than the fine radius: a GoToPointFine task
             CVector vec;
             *(int*)&vec.x = (*(int*)&this->field_40[4]);
@@ -74,7 +74,7 @@ void* CTaskComplexTrackEntity::CreateNextSubTask(void* p) {
             *(int*)&vec.z = (*(int*)&this->field_40[12]);
             return new CTaskSimpleGoToPointFine(this->field_3c, vec, g_8a1f3c, 0);
         }
-        CEntity* e = field_c;
+        CEntity* e = m_toTrack;
         int r14 = (*(int*)&e->m_matrix);
         int target = r14 != 0 ? r14 + 0x30 : (intptr_t)(((char*)e) + 4);
         return new CTaskComplexFollowNodeRoute(6, (CVector*)target, g_8a1e20, gTrackEntityF_8a23c4, gTrackEntityF_8bae20, false, -1, true);

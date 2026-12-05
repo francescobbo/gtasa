@@ -19,7 +19,7 @@ int CEventDanger::GetEventPriority() { return 20; }
 CEventDanger::CEventDanger(CEntity* entity, float f) : field_14(entity) {
     if (field_14)
         field_14->RegisterReference((CEntity**)&field_14);
-    field_18 = f;
+    m_dangerRadius = f;
 }
 
 // 0x4ba0b0

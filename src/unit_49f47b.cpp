@@ -933,7 +933,7 @@ void Func_4a2820() {
                 gUSJDone_b120d0++;
                 IncrementStat_572cd0(0x91, 1.0f);
                 int reward = gUSJDone_b120d0 == gUSJCount ? 10000 : gUSJCurrent_b120bc->reward;
-                info.field_b8 += reward;
+                info.m_nMoney += reward;
                 AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
                 char* t = gText.Get("USJ");
                 if (t)

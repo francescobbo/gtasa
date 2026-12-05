@@ -18,13 +18,13 @@ int RandomRange(int lo, int hi);          // 0x407320
 CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity* target, float a, float b) {
     field_a = 0;
     field_8 = 0;
-    field_c = target;
+    m_target = target;
     if (target) {
-        target->RegisterReference(&field_c);
+        target->RegisterReference(&m_target);
     }
-    field_10 = a;
+    m_angleRad = a;
     field_1c = 0;
-    field_14 = b;
+    m_maxAttackRange = b;
     field_20 = 0;
     field_18 = 1.0f;
 }
@@ -34,8 +34,8 @@ int CTaskSimpleFightingControl::GetTaskType() { return 1019; }
 
 // 0x63d780
 CTaskSimpleFightingControl::~CTaskSimpleFightingControl() {
-    if (field_c) {
-        field_c->CleanUpOldReference(&field_c);
+    if (m_target) {
+        m_target->CleanUpOldReference(&m_target);
         return;
     }
 }
@@ -72,7 +72,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(void* a, int b, void* c) {
             return false;
         if (VCallInt_63d7e0(c, 1) != 1 && VCallInt_63d7e0(c, 1) != 5 && VCallInt_63d7e0(c, 1) != 6)
             goto tail;
-        CEntity* target = field_c;
+        CEntity* target = m_target;
         if (!target)
             return true;
         CVector d;
@@ -97,7 +97,7 @@ tail:
 // 0x64b320
 bool CTaskSimpleFightingControl::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (!field_c)
+    if (!m_target)
         return true;
     int move = 0;
     if (field_8)
@@ -108,7 +108,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
     ped->Func_604fc0();
     CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
     if (!tm->GetTaskSecondary(0)) {
-        tm->SetTaskSecondary(new CTaskSimpleFight(field_c, 0, 60000), 0);
+        tm->SetTaskSecondary(new CTaskSimpleFight(m_target, 0, 60000), 0);
         field_1c = 0;
     } else if (((CTask*)tm->GetTaskSecondary(0))->GetTaskType() != 0x3f8) {
         ((CTask*)tm->GetTaskSecondary(0))->MakeAbortable(ped, 1, 0);
@@ -120,7 +120,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
             if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0)
                 move = 0xc;
         }
-    } else if (((CEntity*)field_c)->m_type == 3 && field_20 == 0 && RandomFloat(0.0f, 100.0f) < (float)(2.0f * skill / 50.0)) {
+    } else if (((CEntity*)m_target)->m_type == 3 && field_20 == 0 && RandomFloat(0.0f, 100.0f) < (float)(2.0f * skill / 50.0)) {
         field_20 = RandomRange(500, 2000);
         move = 2;
     } else if (field_20) {
@@ -135,7 +135,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
     int combo = fight->field_24 - 4;
     if (combo < 0)
         combo = 0;
-    field_14 = *(float*)&((int(*)[0x22])&gMeleeCombos)[combo][1];
+    m_maxAttackRange = *(float*)&((int(*)[0x22])&gMeleeCombos)[combo][1];
     if (field_1c == 0) {
         field_1c = 2000;
         float t = (float)((float)rand() / 32767.0 + 0.25) / (float)((double)(field_18 * skill / 50.0) * (double)0.7f + (double)0.3f);
@@ -146,7 +146,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
         if (m > -1)
             move = m;
     }
-    ((CTaskSimpleFight*)fight)->Func_63be20((CEntity*)field_c, move);
+    ((CTaskSimpleFight*)fight)->Func_63be20((CEntity*)m_target, move);
     return false;
 }
 

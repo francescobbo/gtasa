@@ -1869,11 +1869,11 @@ char CRunningScript::ProcessCommands200To299(int command) {
         }
         case 0x109: // add score (player, money)
             CollectParameters(2);
-            gPlayerInfos[gScriptParams[0].iParam].field_b8 += gScriptParams[1].iParam;
+            gPlayerInfos[gScriptParams[0].iParam].m_nMoney += gScriptParams[1].iParam;
             return 0;
         case 0x10a: // is score greater (player, money)
             CollectParameters(2);
-            UpdateCompareFlag(gPlayerInfos[gScriptParams[0].iParam].field_b8 > gScriptParams[1].iParam);
+            UpdateCompareFlag(gPlayerInfos[gScriptParams[0].iParam].m_nMoney > gScriptParams[1].iParam);
             return 0;
         case 0x10e: // set player wanted level... (player, n): 0x626b60 on the player's ped
             CollectParameters(2);
@@ -1918,7 +1918,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             return 0;
         case 0x10b: // player (index) money (+0xb8)
             CollectParameters(1);
-            gScriptParams[0].iParam = gPlayerInfos[gScriptParams[0].iParam].field_b8;
+            gScriptParams[0].iParam = gPlayerInfos[gScriptParams[0].iParam].m_nMoney;
             StoreParameters(1);
             return 0;
     }

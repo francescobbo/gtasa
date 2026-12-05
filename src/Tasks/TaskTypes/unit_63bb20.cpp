@@ -41,12 +41,12 @@ CTaskSimpleFight::CTaskSimpleFight(CEntity* target, int a, unsigned time) {
     *(short*)&field_8 = 0x100;
     field_a = 0;
     field_c = 0x21;
-    field_18 = target;
+    m_pTargetEntity = target;
     field_1c = 0;
     field_20 = 0;
     field_26 = (char)a;
     field_27 = 0;
-    if (target) target->RegisterReference((CEntity**)&field_18);
+    if (target) target->RegisterReference((CEntity**)&m_pTargetEntity);
     field_10 = time > 60000 ? 60000 : time;
 }
 
@@ -57,7 +57,7 @@ void RemoveAnimBlockRef(int b);   // 0x4de160
 
 // 0x63bd70 target: ??1CTaskSimpleFight@@UAE@XZ
 CTaskSimpleFight::~CTaskSimpleFight() {
-    if (field_18) field_18->CleanUpOldReference(&field_18);
+    if (m_pTargetEntity) m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
     if (field_1c) field_1c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     if (field_20) field_20->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     if (field_a != 0 && field_c != 0x21) {
@@ -215,13 +215,13 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // 0x63be20
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
-    CEntity* old = this->field_18;
+    CEntity* old = this->m_pTargetEntity;
     this->field_9 = 1;
     if (target != old) {
         if (old != 0) {
-            old->CleanUpOldReference(&this->field_18);
+            old->CleanUpOldReference(&this->m_pTargetEntity);
         }
-        this->field_18 = target;
+        this->m_pTargetEntity = target;
         if (target != 0) {
             (gta_missing_at(0x63be4c, "unwritten call in bulk reconstruction"));
         }
@@ -498,8 +498,8 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
     }
     if (((CVehicle*)veh)->m_fHealth < before) {
         *((unsigned char*)veh + 0x508) = (unsigned char)slot;
-        ((CVehicle*)veh)->field_50c = ped;
-        RegisterReference(ped, 0, (void**)&((CVehicle*)veh)->field_50c);
+        ((CVehicle*)veh)->m_pLastDamageEntity = ped;
+        RegisterReference(ped, 0, (void**)&((CVehicle*)veh)->m_pLastDamageEntity);
     }
     if (*(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
     ped->m_audio.Func_4ed9e0(gSounds_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22], 0.0f, 1.0f, veh, b, 0, 0);

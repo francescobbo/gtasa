@@ -573,7 +573,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
 
 // wasted / busted cost: money (+0xb8) down by fine, not below 0 (skipped once when +0x151/+0x152 is set)
 static __forceinline void TakeMoney_445(int fine) {
-    int* money = &gPlayerInfos[0].field_b8;
+    int* money = &gPlayerInfos[0].m_nMoney;
     if (*money > 0) {
         int m = *money - fine;
         *money = m < 0 ? 0 : m;
@@ -706,12 +706,12 @@ void UpdateGameLogic() {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(2.0f, 0);
             }
-            if (!Func_469de0() && !pi->field_154) {
+            if (!Func_469de0() && !pi->m_nBustedAudioStatus) {
                 if (RandomRange(0, 4) == 0) {
-                    pi->field_154 = 1;
+                    pi->m_nBustedAudioStatus = 1;
                     *(unsigned short*)&pi->field_156 = *(unsigned short*)&pi->field_156 % 28 + 1;
                 } else
-                    pi->field_154 = 2;
+                    pi->m_nBustedAudioStatus = 2;
             }
             if (el < 4000 || g_bfc499_445)
                 break;

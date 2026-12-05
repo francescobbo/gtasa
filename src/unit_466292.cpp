@@ -303,22 +303,22 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         WorldAdd((CEntity*)veh);
                         veh->m_vehicleFlagBytes[2] |= 0x10;
                         (*(unsigned int*)&veh->m_nTimeTillWeNeedThisCar) = gTimeMs + 7000;
-                        veh->field_4ae = (numVehs < 4) ? 2 : 1;
+                        veh->m_nNumPedsForRoadBlock = (numVehs < 4) ? 2 : 1;
 
                         if (!orientedPerp[i]) {
                             CVector* vPos = vMat ? &vMat->pos : (CVector*)((char*)veh + 4);
                             CVector pTmp;
                             CVector* pp = FindPlayerCoors_560ce0(&pTmp, -1);
                             float sideDot = vMat->right.x * (vPos->x - pp->x) + vMat->right.y * (vPos->y - pp->y) + vMat->right.z * (vPos->z - pp->z);
-                            veh->field_4ad = (sideDot >= 0.0f) ? 1 : 0;
+                            veh->m_nPedsPositionForRoadBlock = (sideDot >= 0.0f) ? 1 : 0;
                         } else {
-                            veh->field_4ad = 2;
+                            veh->m_nPedsPositionForRoadBlock = 2;
                             typedef void(__thiscall * OpenDoorFn)(void*, int, int, int, float, int);
                             int node2 = CDamageManager::GetCarNodeIndexFromDoor(2);
                             if (*(int*)((char*)veh + (node2 + 0x192) * 4) != 0) {
                                 ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node2, 2, 1.0f, 1);
                             }
-                            if (veh->field_4ae > 1) {
+                            if (veh->m_nNumPedsForRoadBlock > 1) {
                                 int node3 = CDamageManager::GetCarNodeIndexFromDoor(3);
                                 if (*(int*)((char*)veh + (node3 + 0x192) * 4) != 0) {
                                     ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node3, 3, 1.0f, 1);
@@ -328,7 +328,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                         if (onFire) {
                             gFireMgr_bc9770.StartFire((char*)veh, 0, g_8a35f8, 1, 60000, 2);
-                            char* fire = (char*)veh->field_490;
+                            char* fire = (char*)veh->m_pFire;
                             if (fire) {
                                 *(unsigned char*)(fire + 0x21) = 0x5c;
                             }

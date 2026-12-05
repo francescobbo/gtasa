@@ -73,7 +73,7 @@ void CPositionTargetSetter::Func_560710(CPositionTargetSetter* p0, int a1) {
 
 // 0x560750
 void CPlayerInfo::Func_560750(CVehicle* e) {
-    CVehicle** slot = &field_d8;
+    CVehicle** slot = &m_pLastTargetVehicle;
     if (*slot)
         (*slot)->CleanUpOldReference((CEntity**)slot);
     *slot = e;

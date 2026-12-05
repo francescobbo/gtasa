@@ -20,10 +20,10 @@ public:
     virtual void PreRender();                                                     // 0x703b50 (slot 17)
     // m_aCarNodes: CAutomobile (Automobile.h); the fields below follow the base (0x988)
     int field_988;           // +0x988
-    CRideAnimData field_98c; // +0x98c (0x1c bytes, see RideAnimData.h)
+    CRideAnimData m_RideAnimData; // +0x98c (0x1c bytes, see RideAnimData.h) (gta-reversed, by use)
     float field_9a8;         // +0x9a8
     float field_9ac;         // +0x9ac
     float field_9b0;         // +0x9b0
     float field_9b4;         // +0x9b4
-    unsigned char field_9b8; // +0x9b8 flags, bit 0 cleared by the ctor
+    unsigned char m_QuadFlags; // +0x9b8 flags, bit 0 cleared by the ctor (gta-reversed, by use)
 };

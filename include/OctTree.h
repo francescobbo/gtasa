@@ -19,13 +19,13 @@ public:
     virtual void FillPalette(int a0);                // 0x5bfe60 slot 1: a0 is the palette (4 bytes per entry)
     static void* operator new(size_t);               // the pool's New (0x5c00d0), defined below
     static void operator delete(void* p);            // 0x5c0180 (the pool's Delete)
-    int field_4;                                     // +0x4 the number of colours
-    unsigned char field_8;                           // +0x8 1 = leaf
+    int m_nLevel;                                     // +0x4 the number of colours (gta-reversed, by use)
+    unsigned char m_bLastStep;                           // +0x8 1 = leaf (gta-reversed, by use)
     char pad_9;
-    short field_a[8]; // +0xa (-1)
-    int field_1c;     // +0x1c
-    int field_20;     // +0x20
-    int field_24;     // +0x24
+    short m_aChildrens[8]; // +0xa (-1) (gta-reversed, by use)
+    int m_nRedComponent;     // +0x1c (gta-reversed, by use)
+    int m_nGreenComponent;     // +0x20 (gta-reversed, by use)
+    int m_nBlueComponent;     // +0x24 (gta-reversed, by use)
 };
 typedef char COctTree_size_check[sizeof(COctTree) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -37,8 +37,8 @@ public:
     void Func_5c05c0(int a0);                            // 0x5c05c0
     bool InsertTree(int a0, int a1, int a2);             // 0x5c04a0
     void FillPalette(int a0);                            // 0x5c0020 (returns nothing: ret 4 after a call, eax not set)
-    int field_28;                                        // +0x28
-    int field_2c;                                        // +0x2c
+    int m_nNumBranches;                                        // +0x28 (gta-reversed, by use)
+    int m_bHasTransparentPixels;                                        // +0x2c (gta-reversed, by use)
 };
 typedef char COctTreeBase_size_check[sizeof(COctTreeBase) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 

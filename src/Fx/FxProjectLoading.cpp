@@ -50,11 +50,11 @@ bool CFxSystemBP::Load(char* name, FILE* f, int version) {
     sscanf(line, "%s %f", word, &field_c);
     if (version >= 106) {
         Func_4b2950(f, line, 256);
-        sscanf(line, "%s %f", word, &field_10);
+        sscanf(line, "%s %f", word, &m_fLoopIntervalMin);
         Func_4b2950(f, line, 256);
-        sscanf(line, "%s %f", word, &field_14);
+        sscanf(line, "%s %f", word, &m_fLoopLength);
     } else {
-        field_10 = field_14 = 0.0f;
+        m_fLoopIntervalMin = m_fLoopLength = 0.0f;
     }
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &n);

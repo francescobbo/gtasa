@@ -46,7 +46,7 @@ CVehicleModelInfo::CVehicleModelInfo() {
     field_4e = 0;
     field_304 = -1;
     for (int i = 0; i < 18; i++)
-        field_2d6[i] = -1;
+        m_anUpgrades[i] = -1;
     for (int i = 0; i < 4; i++)
         m_anRemapTxds[i] = -1;
 }

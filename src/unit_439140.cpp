@@ -603,7 +603,7 @@ void MoreBulkCall_43b160();                     // 0x43b160
 void Func_43b230() {
     int uVar1;
 
-    gPlayerInfos[(unsigned int)gPlayerIndex].field_b8 = gPlayerInfos[(unsigned int)gPlayerIndex].field_b8 + 250000;
+    gPlayerInfos[(unsigned int)gPlayerIndex].m_nMoney = gPlayerInfos[(unsigned int)gPlayerIndex].m_nMoney + 250000;
     uVar1 = (int)gPlayerInfos[0].m_nMaxArmour;
     *(float*)((char*)FindPlayerPed(-1) + 0x548) = (float)uVar1;
     MoreBulkCall_43b160();

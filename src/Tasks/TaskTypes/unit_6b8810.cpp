@@ -26,11 +26,11 @@
 
 // 0x6b8810
 CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
-    field_8 = ped;
+    m_Ped = ped;
     field_c = 0;
-    field_10 = 0;
+    m_Assoc = 0;
     if (ped)
-        ((CEntity*)ped)->RegisterReference((CEntity**)&field_8);
+        ((CEntity*)ped)->RegisterReference((CEntity**)&m_Ped);
 }
 
 // 0x6b8870
@@ -41,21 +41,21 @@ extern float g_8a2478;            // 0x8a2478
 
 // 0x6b8880
 CTaskSimpleArrestPed::~CTaskSimpleArrestPed() {
-    if (field_10)
-        field_10->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-    if (field_8)
-        ((CEntity*)field_8)->CleanUpOldReference((CEntity**)&field_8);
-    if (field_10 && field_8 && !field_8->IsPlayer() && (field_8->field_46c & 0x100) && field_8->m_pedState == 0x3f)
-        field_8->SetPedState(0x32);
+    if (m_Assoc)
+        m_Assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_Ped)
+        ((CEntity*)m_Ped)->CleanUpOldReference((CEntity**)&m_Ped);
+    if (m_Assoc && m_Ped && !m_Ped->IsPlayer() && (m_Ped->field_46c & 0x100) && m_Ped->m_pedState == 0x3f)
+        m_Ped->SetPedState(0x32);
 }
 
 // 0x6b8930
 bool CTaskSimpleArrestPed::MakeAbortable(void* a, int b, void* c) {
     if (b == 2) {
-        if (field_10) {
-            field_10->blendDelta = g_8a2478;
-            field_10->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            field_10 = 0;
+        if (m_Assoc) {
+            m_Assoc->blendDelta = g_8a2478;
+            m_Assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_Assoc = 0;
         }
         return true;
     }
@@ -63,11 +63,11 @@ bool CTaskSimpleArrestPed::MakeAbortable(void* a, int b, void* c) {
         CEvent* e = (CEvent*)c;
         if (e->GetEventType() == 9) {
             if (((char*)e)[0x40] && ((char*)e)[0xc]) {
-                if (field_8->field_46c & 0x100)
-                    field_8->SetPedState(0x32);
+                if (m_Ped->field_46c & 0x100)
+                    m_Ped->SetPedState(0x32);
                 else
-                    field_8->SetPedState(0);
-                field_8->field_474 &= ~0x40;
+                    m_Ped->SetPedState(0);
+                m_Ped->field_474 &= ~0x40;
             }
             return true;
         }
@@ -78,7 +78,7 @@ bool CTaskSimpleArrestPed::MakeAbortable(void* a, int b, void* c) {
 // 0x6b89c0
 CTaskSimpleArrestPed* Func_6b89c0(int a0, CTaskSimpleArrestPed* p1) {
     p1->field_c = 1;
-    p1->field_10 = 0;
+    p1->m_Assoc = 0;
     return p1;
 }
 
@@ -141,7 +141,7 @@ CTaskComplexCopInCar::~CTaskComplexCopInCar() {
 }
 
 // 0x6b9d60
-CTask* CTaskSimpleArrestPed::Clone() { return new CTaskSimpleArrestPed(field_8); }
+CTask* CTaskSimpleArrestPed::Clone() { return new CTaskSimpleArrestPed(m_Ped); }
 
 // 0x6b9df0
 CTask* CTaskComplexArrestPed::Clone() { return new CTaskComplexArrestPed((CPed*)field_10); }
@@ -706,27 +706,27 @@ void CTaskSimpleArrestPed::Func_6b89e0(int param_2) {
     int* piVar5;
 
     pvVar4 = CAnimManager::BlendAnimation((void*)(*(void**)(param_2 + 0x18)), (int)(0), (int)(0x8b), (float)(gBranchDraft_8a24b8));
-    (*(void**)&this->field_10) = pvVar4;
+    (*(void**)&this->m_Assoc) = pvVar4;
     *(unsigned short*)((intptr_t)pvVar4 + 0x2e) = *(unsigned short*)((intptr_t)pvVar4 + 0x2e) | 1;
-    ((CAnimBlendAssociation*)((*(void**)&this->field_10)))->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))0x6b89c0, (void*)(intptr_t)param_1);
-    bVar3 = ((CPed*)((*(void**)&this->field_8)))->IsPlayer();
+    ((CAnimBlendAssociation*)((*(void**)&this->m_Assoc)))->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))0x6b89c0, (void*)(intptr_t)param_1);
+    bVar3 = ((CPed*)((*(void**)&this->m_Ped)))->IsPlayer();
     if (bVar3) {
         ((CPed*)((void*)param_2))->Say((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
     }
-    bVar3 = ((CPed*)((*(void**)&this->field_8)))->Func_5fb100();
+    bVar3 = ((CPed*)((*(void**)&this->m_Ped)))->Func_5fb100();
     if (bVar3) {
-        ((CPed*)((*(void**)&this->field_8)))->SetPedState((int)(0x3f));
+        ((CPed*)((*(void**)&this->m_Ped)))->SetPedState((int)(0x3f));
     }
     if (*(int*)(param_2 + 0x598) == 6) {
-        iVar2 = *(int*)((*(int*)&this->field_8) + 0x598);
+        iVar2 = *(int*)((*(int*)&this->m_Ped) + 0x598);
         if (((iVar2 == 0) || (iVar2 == 1)) &&
-            (iVar2 = *(int*)((*(int*)&this->field_8) + 0x480), *(int*)(iVar2 + 8) == 0)) {
+            (iVar2 = *(int*)((*(int*)&this->m_Ped) + 0x480), *(int*)(iVar2 + 8) == 0)) {
             piVar5 = (int*)(iVar2 + 8);
             *piVar5 = param_2;
             (gta_missing_at(0x6b8a85, "unwritten call in bulk reconstruction"));
         }
     }
-    puVar1 = (unsigned int*)((*(int*)&this->field_8) + 0x474);
+    puVar1 = (unsigned int*)((*(int*)&this->m_Ped) + 0x474);
     *puVar1 = *puVar1 | 0x40;
     ((CPed*)((void*)param_2))->SetPedState((int)(0x31));
     return;
@@ -739,7 +739,7 @@ bool CTaskSimpleArrestPed::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_c)
         return false;
-    if (!field_10) {
+    if (!m_Assoc) {
         if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
             ((CPed*)ped)->GiveWeapon(0x16, 10, 0);
             ped->SetCurrentWeapon(0x16);
@@ -748,14 +748,14 @@ bool CTaskSimpleArrestPed::ProcessPed(void* p) {
         return false;
     }
     CVector pos;
-    if (field_8)
-        field_8->GetBonePosition_600510(&pos, 3, false);
+    if (m_Ped)
+        m_Ped->GetBonePosition_600510(&pos, 3, false);
     float h = GetRadianAngleBetweenPoints_54cae0(pos.x, pos.y, (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->x,
                                                  (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->y);
     ped->field_55c = h;
     ped->field_558 = h;
     ped->SetOrientation(0.0f, 0.0f, h);
-    ped->m_member50c.Func_619de0(&pos, field_10->blendAmount);
+    ped->m_member50c.Func_619de0(&pos, m_Assoc->blendAmount);
     return false;
 }
 

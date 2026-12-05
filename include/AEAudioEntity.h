@@ -243,9 +243,9 @@ public:
 
     CAEPedAudioEntity() { // inlined in the CPed ctor
         field_7c = 0;
-        field_94 = 0;
-        field_9c = 0;
-        field_a0 = 0;
+        m_pPed = 0;
+        m_JetPackSound0 = 0;
+        m_JetPackSound1 = 0;
         field_a4 = 0;
     }
     int Initialise(CPed* ped);                                     // 0x4ebb80 (sets m_ped at +0x94)
@@ -271,15 +271,15 @@ public:
     char pad_7d; // +0x7d
     short m_nSfxId; // +0x7e the sfx counter of the five sounds, 0..4 (name: gta-reversed m_nSfxId, by use in 0x4ed480)
     unsigned field_80; // +0x80 time (the 0x4c sound's fade, 0x4ebea0)
-    float field_84;    // +0x84 (0x4ebbe0: the three loop volumes / the speed eased per frame)
-    float field_88;    // +0x88
+    float m_fVolume1;    // +0x84 (0x4ebbe0: the three loop volumes / the speed eased per frame) (gta-reversed, by use)
+    float m_fVolume2;    // +0x88 (gta-reversed, by use)
     float field_8c;    // +0x8c
     float field_90;    // +0x90
-    CPed* field_94;    // +0x94 the ped (0x4ebb80)
+    CPed* m_pPed;    // +0x94 the ped (0x4ebb80) (gta-reversed, by use)
     char field_98;     // +0x98 (0x4ebbe0 runs only when set)
     char pad_99[3];
-    CAESound* field_9c;                // +0x9c
-    CAESound* field_a0;                // +0xa0
+    CAESound* m_JetPackSound0;                // +0x9c (gta-reversed, by use)
+    CAESound* m_JetPackSound1;                // +0xa0 (gta-reversed, by use)
     CAESound* field_a4;                // +0xa4
     CAETwinLoopSoundEntity m_twinLoop; // +0xa8
     CAESound* field_150;               // +0x150 a sound (the manager's copy)
@@ -589,12 +589,12 @@ public:
     short field_7c;                                                                                     // +0x7c
     char field_7e;                                                                                      // +0x7e
     char pad_7f;
-    int field_80;                                // +0x80
+    int m_LastMiniGameLoopTriggerTimeMs;                                // +0x80 (gta-reversed, by use)
     int field_84;                                // +0x84
-    float field_88;                              // +0x88
+    float m_CraneFrequencyScaling;                              // +0x88 (gta-reversed, by use)
     int field_8c;                                // +0x8c
     CAEMissionAudioSlot m_aMissionAudioSlots[4]; // +0x90
-    void* field_110;                             // +0x110
+    void* m_Crane;                             // +0x110 (gta-reversed, by use)
     CAEDoorAudioEntity m_door;                   // +0x114
     CAEExplosionAudioEntity m_explosion;         // +0x19c
 };

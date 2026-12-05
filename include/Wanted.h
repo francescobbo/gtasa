@@ -47,20 +47,20 @@ public:
         char pad_4[0x14]; // other units still index it
         struct {
             int field_4;        // +0x4 (0x57beb0 clears it 20 s after +0x10)
-            unsigned field_8;   // +0x8 time of the last decrement of the chaos value (0x57beb0)
-            unsigned field_c;   // +0xc time the wanted level last changed (0x57adf0)
-            unsigned field_10;  // +0x10 (0x57beb0)
+            unsigned m_LastTimeWantedDecreased;   // +0x8 time of the last decrement of the chaos value (0x57beb0) (gta-reversed, by use)
+            unsigned m_LastTimeWantedLevelChanged;   // +0xc time the wanted level last changed (0x57adf0) (gta-reversed, by use)
+            unsigned m_TimeOfParole;  // +0x10 (0x57beb0) (gta-reversed, by use)
             float m_Multiplier; // +0x14 gta-reversed m_Multiplier (new crimes' contribution is multiplied by it; scripts 0x3c7)
         };
     };
-    unsigned char field_18; // +0x18 (0x647ae0: > 1 picks another line)
+    unsigned char m_NumCopsInPursuit; // +0x18 (0x647ae0: > 1 picks another line) (gta-reversed, by use)
     unsigned char m_MaxCopsInPursuit; // +0x19 (gta-reversed m_MaxCopsInPursuit, by use in 0x57be60: cops are dropped while field_18 > this)
     char pad_1a[0x2]; // +0x1a a word is stored over +0x19..+0x1a by 0x57adf0
     short field_1c;         // +0x1c (0x646b90: 0 = no chase)
-    unsigned char field_1e; // +0x1e flags (4 tested by 0x646b90)
+    unsigned char m_Flags; // +0x1e flags (4 tested by 0x646b90) (gta-reversed, by use)
     char pad_1f;
-    unsigned field_20; // +0x20 seconds spent at level 5 or more (0x57beb0)
-    unsigned field_24; // +0x24 time of the last second counted (0x57beb0)
+    unsigned m_CurrentChaseTime; // +0x20 seconds spent at level 5 or more (0x57beb0) (gta-reversed, by use)
+    unsigned m_CurrentChaseTimeCounter; // +0x24 time of the last second counted (0x57beb0) (gta-reversed, by use)
     char field_28;     // +0x28 set while at level 5 or more (0x57beb0)
     char pad_29[0x3];
     int field_2c; // +0x2c wanted level (signed compares in 0x57b690; saved as a byte, 0x5edef0)

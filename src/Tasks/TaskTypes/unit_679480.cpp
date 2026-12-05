@@ -92,9 +92,9 @@ bool CTaskSimpleHitHead::MakeAbortable(void*, int priority, void*) {
 
 // 0x679640
 CTaskSimpleEvasiveStep::CTaskSimpleEvasiveStep(CEntity* e)
-    : field_8(e), field_c(0), field_10(0) {
-    if (field_8)
-        field_8->RegisterReference(&field_8);
+    : m_Entity(e), field_c(0), field_10(0) {
+    if (m_Entity)
+        m_Entity->RegisterReference(&m_Entity);
 }
 
 // 0x6796a0
@@ -105,8 +105,8 @@ CTaskSimpleEvasiveStep::~CTaskSimpleEvasiveStep() {
     if (field_10) {
         field_10->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
     }
-    if (field_8) {
-        field_8->CleanUpOldReference(&field_8);
+    if (m_Entity) {
+        m_Entity->CleanUpOldReference(&m_Entity);
         return;
     }
 }
@@ -135,9 +135,9 @@ void Func_679770(CAnimBlendAssociation* assoc, void* data) {
 }
 
 // 0x6797b0
-CTaskComplexEvasiveStep::CTaskComplexEvasiveStep(CEntity* e, CVector* pos) : field_c(*pos), field_18(e) {
-    if (field_18)
-        field_18->RegisterReference(&field_18);
+CTaskComplexEvasiveStep::CTaskComplexEvasiveStep(CEntity* e, CVector* pos) : m_MoveDir(*pos), m_Entity(e) {
+    if (m_Entity)
+        m_Entity->RegisterReference(&m_Entity);
 }
 
 // 0x679820
@@ -145,8 +145,8 @@ int CTaskComplexEvasiveStep::GetTaskType() { return 502; }
 
 // 0x679830
 CTaskComplexEvasiveStep::~CTaskComplexEvasiveStep() {
-    if (field_18) {
-        field_18->CleanUpOldReference(&field_18);
+    if (m_Entity) {
+        m_Entity->CleanUpOldReference(&m_Entity);
         return;
     }
 }
@@ -156,10 +156,10 @@ CTask* CTaskComplexEvasiveStep::CreateSubTask(int type) {
     CTask* result = 0;
     switch (type) {
         case 902:
-            result = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_54cae0(-field_c.x, -field_c.y, 0.0f, 0.0f)), g_8a1f38, g_8badf8);
+            result = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_54cae0(-m_MoveDir.x, -m_MoveDir.y, 0.0f, 0.0f)), g_8a1f38, g_8badf8);
             break;
         case 501:
-            result = new CTaskSimpleEvasiveStep(field_18);
+            result = new CTaskSimpleEvasiveStep(m_Entity);
             break;
         case 1302:
             return 0;
@@ -235,7 +235,7 @@ CTaskSimpleEvasiveDive* Func_679c20(int a0, CTaskSimpleEvasiveDive* p1) {
 
 // 0x679c40
 CTaskComplexEvasiveDiveAndGetUp::CTaskComplexEvasiveDiveAndGetUp(CEntity* e, int side, CVector* dir, bool getUp)
-    : field_c(e), field_10(side), field_14(*dir), field_20(getUp), field_21(false) {
+    : field_c(e), m_UnconsciousTime(side), m_DiveDir(*dir), field_20(getUp), field_21(false) {
     if (field_c)
         field_c->RegisterReference(&field_c);
 }
@@ -289,13 +289,13 @@ CTask* CTaskComplexEvasiveDiveAndGetUp::CreateSubTask(int type) {
     CTask* task = 0;
     switch (type) {
         case 902:
-            task = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_54cae0(field_14.x, field_14.y, 0.0f, 0.0f)), g_8a1f38, g_8badf8);
+            task = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_54cae0(m_DiveDir.x, m_DiveDir.y, 0.0f, 0.0f)), g_8a1f38, g_8badf8);
             break;
         case 503:
             task = new CTaskSimpleEvasiveDive(field_c);
             break;
         case 202:
-            task = new CTaskSimplePause(field_10);
+            task = new CTaskSimplePause(m_UnconsciousTime);
             break;
         case 205:
             task = new CTaskSimpleGetUp();
@@ -308,7 +308,7 @@ CTask* CTaskComplexEvasiveDiveAndGetUp::CreateSubTask(int type) {
 
 // 0x67a000
 CTaskComplexHitPedWithCar::CTaskComplexHitPedWithCar(CEntity* e, float f) : field_c(e), field_10(f) {
-    field_18 = 1000;
+    m_DownTime = 1000;
     if (field_c)
         field_c->RegisterReference(&field_c);
 }
@@ -378,7 +378,7 @@ CVector* Func_67a1a0(CVector* out, CPed* ped, CEntity* vehicle) {
 
 // 0x67a250
 CTaskSimpleKillPedWithCar::CTaskSimpleKillPedWithCar(CVehicle* vehicle, float speed)
-    : field_8(vehicle), field_c(speed) {
+    : field_8(vehicle), m_ImpulseMag(speed) {
     if (field_8)
         field_8->RegisterReference((CEntity**)&field_8);
 }
@@ -634,9 +634,9 @@ bool ProcessLineOfSight(CVector* start, CVector* end, void* point, CEntity** hit
 // 0x67b1c0
 void CTaskComplexWalkRoundBuildingAttempt::Func_67b1c0(CPed* ped, CVector* out) {
     const CVector* position = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    const CVector delta = {field_14.x - position->x, field_14.y - position->y, 0.0f};
-    *out = field_2c;
-    float projection = DotProductInline(delta, field_2c);
+    const CVector delta = {m_targetPos.x - position->x, m_targetPos.y - position->y, 0.0f};
+    *out = m_normal;
+    float projection = DotProductInline(delta, m_normal);
     float x = delta.x - (float)(projection * out->x);
     out->x = x;
     float y = delta.y - (float)(out->y * projection);
@@ -653,20 +653,20 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67b1c0(CPed* ped, CVector* out) 
 // 0x67ad30 target: ??0CTaskComplexWalkRoundBuildingAttempt@@QAE@DPAUCVector@@00_N@Z
 CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(char moveState, CVector* target, CVector* a,
                                                                            CVector* b, bool headOn) {
-    field_14 = *target;
-    field_20 = *a;
-    field_2c = *b;
-    field_2c.z = 0.0f;
-    field_38 = 0;
-    field_48 = moveState;
-    field_49_0 = headOn;
+    m_targetPos = *target;
+    m_pos = *a;
+    m_normal = *b;
+    m_normal.z = 0.0f;
+    m_targetEntity = 0;
+    m_moveState = moveState;
+    m_bIsHeadOnCollision = headOn;
     field_49_1 = 0;
-    field_49_2 = 0;
+    m_isWalkingAroundEntity = 0;
     field_49_3 = 0;
     field_49_4 = 0;
     field_49_5 = 0;
     field_4a = 0;
-    field_2c.Normalise();
+    m_normal.Normalise();
     field_c = (intptr_t)new CPointRoute;
     field_10 = (intptr_t)new CPointRoute;
 }
@@ -678,23 +678,23 @@ int CTaskComplexWalkRoundBuildingAttempt::GetTaskType() { return 509; }
 CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(char moveState, CEntity* entity,
                                                                            CVector* offset, CVector* a, CVector* b,
                                                                            bool headOn) {
-    field_20 = *a;
-    field_2c = *b;
-    field_38 = entity;
-    field_3c = *offset;
-    field_2c.z = 0.0f;
-    field_48 = moveState;
-    field_49_0 = headOn;
+    m_pos = *a;
+    m_normal = *b;
+    m_targetEntity = entity;
+    m_offset = *offset;
+    m_normal.z = 0.0f;
+    m_moveState = moveState;
+    m_bIsHeadOnCollision = headOn;
     field_49_1 = 0;
     field_49_3 = 0;
     field_49_4 = 0;
     field_49_5 = 0;
-    field_49_2 = 1;
+    m_isWalkingAroundEntity = 1;
     field_4a = 0;
-    field_2c.Normalise();
+    m_normal.Normalise();
     field_c = (intptr_t)new CPointRoute;
     field_10 = (intptr_t)new CPointRoute;
-    field_38->RegisterReference(&field_38);
+    m_targetEntity->RegisterReference(&m_targetEntity);
 }
 
 // 0x67af30
@@ -705,8 +705,8 @@ CTaskComplexWalkRoundBuildingAttempt::~CTaskComplexWalkRoundBuildingAttempt() {
     if (field_10) {
         Func_4680f0(field_10);
     }
-    if (field_38) {
-        field_38->CleanUpOldReference(&field_38);
+    if (m_targetEntity) {
+        m_targetEntity->CleanUpOldReference(&m_targetEntity);
         return;
     }
 }
@@ -727,8 +727,8 @@ bool CTaskComplexWalkRoundBuildingAttempt::MakeAbortable(void* ped, int b, void*
 // 0x67afe0
 void* CTaskComplexWalkRoundBuildingAttempt::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    if (field_49_2) {
-        CPlaceable* e = field_38;
+    if (m_isWalkingAroundEntity) {
+        CPlaceable* e = m_targetEntity;
         if (!e) {
             ped->field_478 &= ~0x40;
             return 0;
@@ -738,11 +738,11 @@ void* CTaskComplexWalkRoundBuildingAttempt::CreateFirstSubTask(void* p) {
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CMatrixLink* m = e->m_matrix; // a local: the matrix reuses e's register (edi), not edx
-        field_14.Func_5b3160(m, &field_3c);
+        m_targetPos.Func_5b3160(m, &m_offset);
     }
     ped->field_478 |= 0x40;
     CTask* t = 0;
-    switch (field_48) {
+    switch (m_moveState) {
         case 4:
             t = new CTaskSimpleScratchHead();
             break;
@@ -764,7 +764,7 @@ void* CTaskComplexWalkRoundBuildingAttempt::CreateFirstSubTask(void* p) {
 
 // 0x67b6f0
 CTaskComplexWalkRoundObject::CTaskComplexWalkRoundObject(int moveState, int* destination, int object) {
-    field_c = moveState;
+    m_moveState = moveState;
     field_10 = destination[0];
     field_14 = destination[1];
     field_18 = destination[2];
@@ -812,9 +812,9 @@ extern double g_8a1e18; // 0x8a1e18
 // 0x67b2b0
 void CTaskComplexWalkRoundBuildingAttempt::OffsetAlongDetourDirection(CVector* point) {
     const CVector offset = {
-        (float)(field_2c.x * g_8a1e18),
-        (float)(field_2c.y * g_8a1e18),
-        (float)(field_2c.z * g_8a1e18)};
+        (float)(m_normal.x * g_8a1e18),
+        (float)(m_normal.y * g_8a1e18),
+        (float)(m_normal.z * g_8a1e18)};
     point->x += offset.x;
     point->y = offset.y + point->y;
     point->z += offset.z;
@@ -826,7 +826,7 @@ __declspec(noinline) CTask* CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(
     CTask* result = 0;
     switch (type) {
         case 0x389:
-            result = new CTaskComplexFollowPointRoute(field_48, (void*)field_c, 0,
+            result = new CTaskComplexFollowPointRoute(m_moveState, (void*)field_c, 0,
                                                       g_8bae10, g_8bae10, false, false, true);
             break;
         case 0x1a5:
@@ -836,7 +836,7 @@ __declspec(noinline) CTask* CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(
             result = new CTaskSimpleHitWall();
             break;
         case 0x384:
-            result = new CTaskSimpleGoToPoint(field_48, &field_14, g_8badf0, false, false);
+            result = new CTaskSimpleGoToPoint(m_moveState, &m_targetPos, g_8badf0, false, false);
             break;
         case 0x1a6:
             result = (CTask*)new CTaskSimpleLookAbout(1000);
@@ -867,7 +867,7 @@ void* CTaskComplexWalkRoundObject::FollowRoute(void*) {
     CPointRoute* route = (CPointRoute*)field_20;
     if (!route->count)
         return 0;
-    return new CTaskComplexFollowPointRoute(field_c, route, 0, g_8bae10,
+    return new CTaskComplexFollowPointRoute(m_moveState, route, 0, g_8bae10,
                                             0.0f, true, false, false);
 }
 
@@ -998,24 +998,24 @@ void* CTaskComplexWalkRoundFire::CreateNextSubTask(void* p) { return 0; }
 CTask* CTaskSimpleHitHead::Clone() { return new CTaskSimpleHitHead(); }
 
 // 0x67bf90
-CTask* CTaskSimpleEvasiveStep::Clone() { return new CTaskSimpleEvasiveStep(field_8); }
+CTask* CTaskSimpleEvasiveStep::Clone() { return new CTaskSimpleEvasiveStep(m_Entity); }
 
 // 0x67c020
-CTask* CTaskComplexEvasiveStep::Clone() { return new CTaskComplexEvasiveStep(field_18, &field_c); }
+CTask* CTaskComplexEvasiveStep::Clone() { return new CTaskComplexEvasiveStep(m_Entity, &m_MoveDir); }
 
 // 0x67c0a0
 CTask* CTaskSimpleEvasiveDive::Clone() { return new CTaskSimpleEvasiveDive(field_8); }
 
 // 0x67c130
 CTask* CTaskComplexEvasiveDiveAndGetUp::Clone() {
-    return new CTaskComplexEvasiveDiveAndGetUp(field_c, field_10, &field_14, field_20);
+    return new CTaskComplexEvasiveDiveAndGetUp(field_c, m_UnconsciousTime, &m_DiveDir, field_20);
 }
 
 // 0x67c1d0
 CTask* CTaskComplexHitPedWithCar::Clone() { return new CTaskComplexHitPedWithCar(field_c, field_10); }
 
 // 0x67c270
-CTask* CTaskSimpleKillPedWithCar::Clone() { return new CTaskSimpleKillPedWithCar(field_8, field_c); }
+CTask* CTaskSimpleKillPedWithCar::Clone() { return new CTaskSimpleKillPedWithCar(field_8, m_ImpulseMag); }
 
 // 0x67c300
 CTask* CTaskSimpleHurtPedWithCar::Clone() { return new CTaskSimpleHurtPedWithCar(field_8, field_c); }
@@ -1028,11 +1028,11 @@ CTask* CTaskComplexWalkRoundCar::Clone() {
 
 // 0x67c430
 CTask* CTaskComplexWalkRoundBuildingAttempt::Clone() {
-    return new CTaskComplexWalkRoundBuildingAttempt(field_48, &field_14, &field_20, &field_2c, field_49_0);
+    return new CTaskComplexWalkRoundBuildingAttempt(m_moveState, &m_targetPos, &m_pos, &m_normal, m_bIsHeadOnCollision);
 }
 
 // 0x67c4b0
-CTask* CTaskComplexWalkRoundObject::Clone() { return new CTaskComplexWalkRoundObject(field_c, &field_10, field_1c); }
+CTask* CTaskComplexWalkRoundObject::Clone() { return new CTaskComplexWalkRoundObject(m_moveState, &field_10, field_1c); }
 
 // 0x67c520
 CTask* CTaskComplexMoveBackAndJump::Clone() { return new CTaskComplexMoveBackAndJump(); }
@@ -1101,7 +1101,7 @@ CTask* CTaskComplexHitPedWithCar::CreateSubTask(int type) {
         case 0xd0: {
             static const int animations[] = {0x1a, 0x19, 0x18, 0x1b};
             int animation = (unsigned)field_14 < 4 ? animations[field_14] : 0xd0;
-            return new CTaskComplexFallAndGetUp(animation, 0, field_18);
+            return new CTaskComplexFallAndGetUp(animation, 0, m_DownTime);
         }
         case 0x19e:
             return new CTaskSimpleHitFromBehind();
@@ -1149,7 +1149,7 @@ void* CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(void* p) {
             return new CTaskSimpleGetUp();
         }
         case 0x1f7:
-            return new CTaskSimplePause(field_10);
+            return new CTaskSimplePause(m_UnconsciousTime);
         case 0x386:
             if (field_21)
                 return 0;
@@ -1430,7 +1430,7 @@ void* CTaskComplexWalkRoundBuildingAttempt::CreateNextSubTask(void* p) {
             case 0x384:
                 goto prepare;
             case 0x386:
-                task = new CTaskComplexFollowPointRoute(field_48, (void*)field_c, 0, g_8bae10,
+                task = new CTaskComplexFollowPointRoute(m_moveState, (void*)field_c, 0, g_8bae10,
                                                         g_8bae10, false, false, true);
                 break;
             case 0x389:
@@ -1474,11 +1474,11 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67de80(CPed* ped) {
     float lo = 0.0f, hi = 1.0f;
     r = lo + (hi - lo) * r;
     float distance = 1.0f + r;
-    CVector forward = Scale_67d(field_2c, distance);
+    CVector forward = Scale_67d(m_normal, distance);
     CVector displacement = forward;
     CVector up = {0.0f, 0.0f, 1.0f};
     CVector cross;
-    CVector side = *CrossProduct(&cross, &field_2c, &up);
+    CVector side = *CrossProduct(&cross, &m_normal, &up);
     float randomSide = (float)(rand() / g_8a1f20);
     randomSide = (float)(randomSide + randomSide - 1.0);
     side.x = side.x * randomSide;
@@ -1554,7 +1554,7 @@ void* CTaskComplexWalkRoundObject::CreateFirstSubTask(void* p) {
     if (!((CPointRoute*)field_20)->count)
         return 0;
 
-    unsigned duration = field_c == 4 ? 8000 : 4000;
+    unsigned duration = m_moveState == 4 ? 8000 : 4000;
     timerStart = gTimeMs;
     timerDuration = duration;
     timerStarted = 1;
@@ -1580,7 +1580,7 @@ void* CTaskComplexWalkRoundObject::CreateFirstSubTask(void* p) {
     float distance = direction.NormaliseAndMag();
     matrix = ped->m_matrix;
     float forward = DotProductInline(matrix->up, direction);
-    float threshold = field_c == 4 ? g_8a1f38 : field_c == 6 ? g_8a24b8
+    float threshold = m_moveState == 4 ? g_8a1f38 : m_moveState == 6 ? g_8a24b8
                                                              : g_8ba1fc;
     if (threshold < distance && threshold < planeDistance && 0.0f < forward)
         return FollowRoute(p);
@@ -1643,11 +1643,11 @@ abort:
 
 // 0x67eb00
 bool CTaskSimpleEvasiveStep::ProcessPed(void* p) {
-    if (field_c || !field_8)
+    if (field_c || !m_Entity)
         return true;
     if (!field_10) {
         CPed* ped = (CPed*)p;
-        if ((((CEntity*)field_8)->m_typeStatus & 7) == 2)
+        if ((((CEntity*)m_Entity)->m_typeStatus & 7) == 2)
             ped->Say(0x4a, 0, 1.0f, 0, 0, 0);
         field_10 = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x7e, g_8a251c);
         field_10->flags &= ~4;
@@ -1697,7 +1697,7 @@ void* CTaskComplexHitPedWithCar::CreateNextSubTask(void* p) {
                         anim = 0x1b;
                         break;
                 }
-                t = new CTaskComplexFallAndGetUp(anim, 0, field_18);
+                t = new CTaskComplexFallAndGetUp(anim, 0, m_DownTime);
             }
             break;
     }
@@ -1716,11 +1716,11 @@ static inline void AddPoint_67e(CPointRoute* route, const CVector& point) {
 // 0x67ed50
 void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(void* p) {
     int blocked = 0;
-    int sides = field_49_0 ? 2 : 1;
+    int sides = m_bIsHeadOnCollision ? 2 : 1;
     ((CPointRoute*)field_c)->count = 0;
     if (++field_4a < 20) {
         int side = 1;
-        CVector forwardOffset = {field_2c.x * 2.0f, field_2c.y * 2.0f, field_2c.z * 2.0f};
+        CVector forwardOffset = {m_normal.x * 2.0f, m_normal.y * 2.0f, m_normal.z * 2.0f};
         do {
             CPed* ped = (CPed*)p;
             CVector out;
@@ -1735,7 +1735,7 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(void* p) {
             lateral.x *= sign;
             lateral.y *= sign;
             lateral.z *= sign;
-            CVector ahead = {field_2c.x * 0.35f, field_2c.y * 0.35f, field_2c.z * 0.35f};
+            CVector ahead = {m_normal.x * 0.35f, m_normal.y * 0.35f, m_normal.z * 0.35f};
             lateral.x = ahead.x + lateral.x;
             lateral.y = ahead.y + lateral.y;
             lateral.z = ahead.z + lateral.z;
@@ -1744,19 +1744,19 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(void* p) {
             setback.x *= 0.7f;
             setback.y *= 0.7f;
             setback.z *= 0.7f;
-            if (field_49_0)
+            if (m_bIsHeadOnCollision)
                 side -= 2;
             else
                 side -= 3;
-            CVector candidate = {field_20.x + lateral.x, field_20.y + lateral.y,
-                                 (float)((float)(field_20.z + lateral.z) - 0.5)};
+            CVector candidate = {m_pos.x + lateral.x, m_pos.y + lateral.y,
+                                 (float)((float)(m_pos.z + lateral.z) - 0.5)};
             CVector rear = {candidate.x - setback.x, candidate.y - setback.y, candidate.z - setback.z};
             const CVector& pos = *ped->GetPosition();
             float startY = pos.y - 0.0f;
             float startZ = (float)(pos.z - 0.5);
             CVector start = {pos.x - 0.0f, startY, startZ};
             if (IsLineOfSightClear(&start, &candidate, true, false, false, false, false, false, false)) {
-                if (IsLineOfSightClear(&candidate, &field_14, true, false, false, false, false, false, false)) {
+                if (IsLineOfSightClear(&candidate, &m_targetPos, true, false, false, false, false, false, false)) {
                     AddPoint_67e((CPointRoute*)field_c, candidate);
                     field_49_1 = 1;
                     return;
@@ -1771,7 +1771,7 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(void* p) {
                         AddPoint_67e((CPointRoute*)field_10, forward);
                         field_49_3 = 1;
                     }
-                    if (IsLineOfSightClear(&forward, &field_14, true, false, false, false, false, false, false)) {
+                    if (IsLineOfSightClear(&forward, &m_targetPos, true, false, false, false, false, false, false)) {
                         AddPoint_67e((CPointRoute*)field_c, candidate);
                         AddPoint_67e((CPointRoute*)field_c, forward);
                         field_49_1 = 1;
@@ -1801,8 +1801,8 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(void* p) {
 void* CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(void* p) {
     if (field_49_4)
         return m_pSubTask;
-    if (field_49_2) {
-        CPlaceable* e = (CPlaceable*)field_38;
+    if (m_isWalkingAroundEntity) {
+        CPlaceable* e = (CPlaceable*)m_targetEntity;
         if (!e) {
             field_49_4 = 1;
             return CreateSubTask(0xcb, 0);
@@ -1812,11 +1812,11 @@ void* CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(void* p) {
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CVector pos;
-        pos.Func_5b3160(e->m_matrix, &field_3c);
+        pos.Func_5b3160(e->m_matrix, &m_offset);
         CVector d;
-        d.x = pos.x - field_14.x;
-        d.y = pos.y - field_14.y;
-        d.z = pos.z - field_14.z;
+        d.x = pos.x - m_targetPos.x;
+        d.y = pos.y - m_targetPos.y;
+        d.z = pos.z - m_targetPos.z;
         if (d.MagnitudeSqrInline() > 16.0f) {
             field_49_4 = 1;
             return CreateSubTask(0xcb, 0);
@@ -1828,7 +1828,7 @@ void* CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(void* p) {
     } else if (!field_49_5 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
         field_49_5 = 1;
         if (*(int*)field_c)
-            return new CTaskComplexFollowPointRoute(field_48, (void*)field_c, 0, 0.5f, 0.5f, false, false, true);
+            return new CTaskComplexFollowPointRoute(m_moveState, (void*)field_c, 0, 0.5f, 0.5f, false, false, true);
         field_49_4 = 1;
         return CreateSubTask(0x19b, 0);
     }
@@ -1878,11 +1878,11 @@ void* CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(void* p) {
     if (ped->m_attachedTo) {
         int side = FindAttachedEntitySide_67e(ped, (CPhysical*)ped->m_attachedTo);
         GetAttachedEntitySideDirections_67e((CPhysical*)ped->m_attachedTo, directions);
-        field_14 = directions[side];
+        m_DiveDir = directions[side];
         CPhysical* attached = (CPhysical*)ped->m_attachedTo;
         if ((attached->m_typeStatus & 7) == 2 && (side == 2 || side == 0)) {
             const float* speed = attached->m_moveSpeed;
-            float outwardSpeed = speed[0] * field_14.x + speed[1] * field_14.y + speed[2] * field_14.z;
+            float outwardSpeed = speed[0] * m_DiveDir.x + speed[1] * m_DiveDir.y + speed[2] * m_DiveDir.z;
             if (outwardSpeed > 0.0f) {
                 const CVector* position = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 GetObjectOutlinePlanes(position->z, attached, normals, distances);
@@ -1896,13 +1896,13 @@ void* CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(void* p) {
                 rightDistance += distances[3];
                 float right = (float)fabs(rightDistance);
                 if (left < right)
-                    field_14 = directions[1];
+                    m_DiveDir = directions[1];
                 else
-                    field_14 = directions[3];
+                    m_DiveDir = directions[3];
             }
         }
     } else {
-        field_14 = ped->m_matrix->up;
+        m_DiveDir = ped->m_matrix->up;
     }
     if (ped->m_attachedTo)
         ped->m_attachHeadingRange = 6.2831855f;

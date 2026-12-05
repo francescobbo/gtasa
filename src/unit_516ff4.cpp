@@ -1934,7 +1934,7 @@ void CCamera::ImproveNearClip(char* veh, char* ped, CVector* a, CVector* b) {
             }
             goto done;
         }
-        bool type4 = t->field_a == 4;
+        bool type4 = t->m_nSwimState == 4;
         float level = 0.0f;
         bool water = GetWaterLevel(a->x, a->y, a->z, &level, false, 0);
         bool close = (float)fabs(level - a->z) < g_93f434_523;
@@ -2376,7 +2376,7 @@ void CCam::Process_FollowPed_SA(CVector* target, float a2, float a3, float a4, b
     float headScale = 0.0f;
     if (intel->GetTaskSwim()) {
         headScale = 1.0f;
-        if (((CTaskSimpleSwim*)intel->GetTaskSwim())->field_a != 4)
+        if (((CTaskSimpleSwim*)intel->GetTaskSwim())->m_nSwimState != 4)
             pitchScale = 0.5f;
     } else if (intel->GetTaskJetPack()) {
         headScale = 0.5f;
@@ -2474,7 +2474,7 @@ void CCam::Process_FollowPed_SA(CVector* target, float a2, float a3, float a4, b
         m_nCurrentHistoryPoints = 0;
         if (!g_bfc470_530 && !a5)
             m_fVerticalAngle = -pitchOfs;
-        if (intel->GetTaskSwim() && ((CTaskSimpleSwim*)intel->GetTaskSwim())->field_a != 4)
+        if (intel->GetTaskSwim() && ((CTaskSimpleSwim*)intel->GetTaskSwim())->m_nSwimState != 4)
             m_fVerticalAngle = (float)(m_fVerticalAngle - 0.2617993950843811);
         else if (intel->GetTaskJetPack())
             m_fVerticalAngle = (float)(m_fVerticalAngle - 0.3490658700466156);
@@ -7197,7 +7197,7 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
                 if (state == 0x36 || state == 0x37)
                     return;
                 PrintBig(gText_53d.Get("GOODBOY"), 5000, 0);
-                gPlayerInfos[gPlayerIndex_541].field_b8 += 50;
+                gPlayerInfos[gPlayerIndex_541].m_nMoney += 50;
                 return;
             }
         }

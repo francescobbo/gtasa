@@ -19,230 +19,230 @@ struct PoolFreesScalar<PoolSlot_5c0050> {
 
 // 0x5bfb40
 int COctTree::Func_5bfb40() {
-    if (field_a[7] >= 0) {
-        return (field_a[6] >= 0   ? (field_a[5] >= 0   ? (field_a[4] >= 0   ? (field_a[3] >= 0   ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+    if (m_aChildrens[7] >= 0) {
+        return (m_aChildrens[6] >= 0   ? (m_aChildrens[5] >= 0   ? (m_aChildrens[4] >= 0   ? (m_aChildrens[3] >= 0   ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                                                            : 0) +
                                                                                                                             1
-                                                                                                    : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                                                                    : field_a[0] >= 0 ? 1
+                                                                                                    : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                                                                    : m_aChildrens[0] >= 0 ? 1
                                                                                                                       : 0) +
                                                                                                        1
-                                                                               : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                                                               : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                                       : 0) +
                                                                                                        1
-                                                                               : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                                               : field_a[0] >= 0 ? 1
+                                                                               : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                                               : m_aChildrens[0] >= 0 ? 1
                                                                                                  : 0) +
                                                                                   1
-                                                          : field_a[3] >= 0 ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                                          : m_aChildrens[3] >= 0 ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                                       : 0) +
                                                                                                        1
-                                                                               : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                                               : field_a[0] >= 0 ? 1
+                                                                               : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                                               : m_aChildrens[0] >= 0 ? 1
                                                                                                  : 0) +
                                                                                   1
-                                                          : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                                          : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                  : 0) +
                                                                                   1
-                                                          : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                          : field_a[0] >= 0 ? 1
+                                                          : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                          : m_aChildrens[0] >= 0 ? 1
                                                                             : 0) +
                                                              1
-                                     : field_a[4] >= 0 ? (field_a[3] >= 0   ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                     : m_aChildrens[4] >= 0 ? (m_aChildrens[3] >= 0   ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                                       : 0) +
                                                                                                        1
-                                                                               : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                                               : field_a[0] >= 0 ? 1
+                                                                               : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                                               : m_aChildrens[0] >= 0 ? 1
                                                                                                  : 0) +
                                                                                   1
-                                                          : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                                          : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                  : 0) +
                                                                                   1
-                                                          : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                          : field_a[0] >= 0 ? 1
+                                                          : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                          : m_aChildrens[0] >= 0 ? 1
                                                                             : 0) +
                                                              1
-                                     : field_a[3] >= 0 ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                     : m_aChildrens[3] >= 0 ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                  : 0) +
                                                                                   1
-                                                          : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                          : field_a[0] >= 0 ? 1
+                                                          : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                          : m_aChildrens[0] >= 0 ? 1
                                                                             : 0) +
                                                              1
-                                     : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                     : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                             : 0) +
                                                              1
-                                     : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                     : field_a[0] >= 0 ? 1
+                                     : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                     : m_aChildrens[0] >= 0 ? 1
                                                        : 0) +
                                         1
-                : field_a[5] >= 0 ? (field_a[4] >= 0   ? (field_a[3] >= 0   ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                : m_aChildrens[5] >= 0 ? (m_aChildrens[4] >= 0   ? (m_aChildrens[3] >= 0   ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                                       : 0) +
                                                                                                        1
-                                                                               : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                                               : field_a[0] >= 0 ? 1
+                                                                               : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                                               : m_aChildrens[0] >= 0 ? 1
                                                                                                  : 0) +
                                                                                   1
-                                                          : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                                          : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                  : 0) +
                                                                                   1
-                                                          : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                          : field_a[0] >= 0 ? 1
+                                                          : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                          : m_aChildrens[0] >= 0 ? 1
                                                                             : 0) +
                                                              1
-                                     : field_a[3] >= 0 ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                     : m_aChildrens[3] >= 0 ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                  : 0) +
                                                                                   1
-                                                          : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                          : field_a[0] >= 0 ? 1
+                                                          : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                          : m_aChildrens[0] >= 0 ? 1
                                                                             : 0) +
                                                              1
-                                     : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                     : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                             : 0) +
                                                              1
-                                     : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                     : field_a[0] >= 0 ? 1
+                                     : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                     : m_aChildrens[0] >= 0 ? 1
                                                        : 0) +
                                         1
-                : field_a[4] >= 0 ? (field_a[3] >= 0   ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                : m_aChildrens[4] >= 0 ? (m_aChildrens[3] >= 0   ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                  : 0) +
                                                                                   1
-                                                          : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                          : field_a[0] >= 0 ? 1
+                                                          : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                          : m_aChildrens[0] >= 0 ? 1
                                                                             : 0) +
                                                              1
-                                     : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                     : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                             : 0) +
                                                              1
-                                     : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                     : field_a[0] >= 0 ? 1
+                                     : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                     : m_aChildrens[0] >= 0 ? 1
                                                        : 0) +
                                         1
-                : field_a[3] >= 0 ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                : m_aChildrens[3] >= 0 ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                             : 0) +
                                                              1
-                                     : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                     : field_a[0] >= 0 ? 1
+                                     : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                     : m_aChildrens[0] >= 0 ? 1
                                                        : 0) +
                                         1
-                : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                        : 0) +
                                         1
-                : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                : field_a[0] >= 0 ? 1
+                : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                : m_aChildrens[0] >= 0 ? 1
                                   : 0) +
                1;
     }
-    return field_a[6] >= 0   ? (field_a[5] >= 0   ? (field_a[4] >= 0   ? (field_a[3] >= 0   ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+    return m_aChildrens[6] >= 0   ? (m_aChildrens[5] >= 0   ? (m_aChildrens[4] >= 0   ? (m_aChildrens[3] >= 0   ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                                                       : 0) +
                                                                                                                        1
-                                                                                               : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                                                               : field_a[0] >= 0 ? 1
+                                                                                               : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                                                               : m_aChildrens[0] >= 0 ? 1
                                                                                                                  : 0) +
                                                                                                   1
-                                                                          : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                                                          : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                                  : 0) +
                                                                                                   1
-                                                                          : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                                          : field_a[0] >= 0 ? 1
+                                                                          : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                                          : m_aChildrens[0] >= 0 ? 1
                                                                                             : 0) +
                                                                              1
-                                                     : field_a[3] >= 0 ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                                     : m_aChildrens[3] >= 0 ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                                  : 0) +
                                                                                                   1
-                                                                          : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                                          : field_a[0] >= 0 ? 1
+                                                                          : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                                          : m_aChildrens[0] >= 0 ? 1
                                                                                             : 0) +
                                                                              1
-                                                     : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                                     : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                             : 0) +
                                                                              1
-                                                     : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                     : field_a[0] >= 0 ? 1
+                                                     : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                     : m_aChildrens[0] >= 0 ? 1
                                                                        : 0) +
                                                         1
-                                : field_a[4] >= 0 ? (field_a[3] >= 0   ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                : m_aChildrens[4] >= 0 ? (m_aChildrens[3] >= 0   ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                                  : 0) +
                                                                                                   1
-                                                                          : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                                          : field_a[0] >= 0 ? 1
+                                                                          : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                                          : m_aChildrens[0] >= 0 ? 1
                                                                                             : 0) +
                                                                              1
-                                                     : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                                     : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                             : 0) +
                                                                              1
-                                                     : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                     : field_a[0] >= 0 ? 1
+                                                     : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                     : m_aChildrens[0] >= 0 ? 1
                                                                        : 0) +
                                                         1
-                                : field_a[3] >= 0 ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                : m_aChildrens[3] >= 0 ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                             : 0) +
                                                                              1
-                                                     : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                     : field_a[0] >= 0 ? 1
+                                                     : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                     : m_aChildrens[0] >= 0 ? 1
                                                                        : 0) +
                                                         1
-                                : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                        : 0) +
                                                         1
-                                : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                : field_a[0] >= 0 ? 1
+                                : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                : m_aChildrens[0] >= 0 ? 1
                                                   : 0) +
                                    1
-           : field_a[5] >= 0 ? (field_a[4] >= 0   ? (field_a[3] >= 0   ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+           : m_aChildrens[5] >= 0 ? (m_aChildrens[4] >= 0   ? (m_aChildrens[3] >= 0   ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                                  : 0) +
                                                                                                   1
-                                                                          : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                                          : field_a[0] >= 0 ? 1
+                                                                          : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                                          : m_aChildrens[0] >= 0 ? 1
                                                                                             : 0) +
                                                                              1
-                                                     : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                                     : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                             : 0) +
                                                                              1
-                                                     : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                     : field_a[0] >= 0 ? 1
+                                                     : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                     : m_aChildrens[0] >= 0 ? 1
                                                                        : 0) +
                                                         1
-                                : field_a[3] >= 0 ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                : m_aChildrens[3] >= 0 ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                             : 0) +
                                                                              1
-                                                     : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                     : field_a[0] >= 0 ? 1
+                                                     : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                     : m_aChildrens[0] >= 0 ? 1
                                                                        : 0) +
                                                         1
-                                : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                        : 0) +
                                                         1
-                                : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                : field_a[0] >= 0 ? 1
+                                : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                : m_aChildrens[0] >= 0 ? 1
                                                   : 0) +
                                    1
-           : field_a[4] >= 0 ? (field_a[3] >= 0   ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+           : m_aChildrens[4] >= 0 ? (m_aChildrens[3] >= 0   ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                             : 0) +
                                                                              1
-                                                     : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                                     : field_a[0] >= 0 ? 1
+                                                     : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                                     : m_aChildrens[0] >= 0 ? 1
                                                                        : 0) +
                                                         1
-                                : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+                                : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                        : 0) +
                                                         1
-                                : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                : field_a[0] >= 0 ? 1
+                                : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                : m_aChildrens[0] >= 0 ? 1
                                                   : 0) +
                                    1
-           : field_a[3] >= 0 ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+           : m_aChildrens[3] >= 0 ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                        : 0) +
                                                         1
-                                : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-                                : field_a[0] >= 0 ? 1
+                                : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+                                : m_aChildrens[0] >= 0 ? 1
                                                   : 0) +
                                    1
-           : field_a[2] >= 0 ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
+           : m_aChildrens[2] >= 0 ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                   : 0) +
                                    1
-           : field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1
-           : field_a[0] >= 0 ? 1
+           : m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1
+           : m_aChildrens[0] >= 0 ? 1
                              : 0;
 }
 
@@ -276,8 +276,8 @@ void Func_5bfce0() { gOctTreePool.Flush(); }
 // 0x5c0000
 int COctTreeBase::Func_5c0000(int a0) {
     g_c4ed34 = 0;
-    field_28 = a0;
-    field_2c = 0;
+    m_nNumBranches = a0;
+    m_bHasTransparentPixels = 0;
     return Func_5bfd30();
 }
 
@@ -286,7 +286,7 @@ template void ObjectPool<PoolSlot_5c0050>::Flush();
 
 // 0x5c0280
 void COctTree::Func_5c0280() {
-    short* psVar5 = field_a;
+    short* psVar5 = m_aChildrens;
     int iVar4 = 8;
     do {
         short sVar2 = *psVar5;
@@ -301,13 +301,13 @@ void COctTree::Func_5c0280() {
 
 // 0x5bfb00
 COctTree::COctTree() {
-    field_4 = 0;
-    field_1c = 0;
-    field_20 = 0;
-    field_24 = 0;
+    m_nLevel = 0;
+    m_nRedComponent = 0;
+    m_nGreenComponent = 0;
+    m_nBlueComponent = 0;
     for (int i = 0; i < 8; i++)
-        field_a[i] = -1;
-    field_8 = 0;
+        m_aChildrens[i] = -1;
+    m_bLastStep = 0;
 }
 
 // 0x5c0300
@@ -317,7 +317,7 @@ COctTreeBase::COctTreeBase() {}
 bool COctTreeBase::InsertTree(int a0, int a1, int a2) {
     g_c4ed34 = 0;
     if (COctTree::InsertTree(a0, a1, a2)) {
-        field_28--;
+        m_nNumBranches--;
         return true;
     }
     return false;
@@ -354,9 +354,9 @@ void COctTree::Func_5bfdb0() {
 
     iVar2 = 0;
     local_8 = 0;
-    if (this->field_8 != '\x01') {
+    if (this->m_bLastStep != '\x01') {
         g_c4ed34 = g_c4ed34 + 1;
-        psVar4 = field_a;
+        psVar4 = m_aChildrens;
         local_c = 8;
         do {
             sVar1 = *psVar4;
@@ -364,7 +364,7 @@ void COctTree::Func_5bfdb0() {
                 iVar2 = iVar2 + 1;
                 node = gOctTreePool.GetAt(sVar1);
                 node->Func_5bfdb0(); // sic: a null node (a free slot) is dereferenced
-                local_8 = local_8 + node->field_4;
+                local_8 = local_8 + node->m_nLevel;
             }
             psVar4 = psVar4 + 1;
             local_c = local_c + -1;
@@ -382,7 +382,7 @@ void COctTree::Func_5bfdb0() {
 void COctTreeBase::FillPalette(int a0) {
     bool bVar1;
 
-    bVar1 = this->field_2c != 0;
+    bVar1 = this->m_bHasTransparentPixels != 0;
     if (bVar1) {
         *(unsigned int*)(intptr_t)a0 = 0;
     }
@@ -393,11 +393,11 @@ void COctTreeBase::FillPalette(int a0) {
 
 // 0x5bfd30
 int COctTree::Func_5bfd30() {
-    field_4 = 0;
-    field_1c = 0;
-    field_20 = 0;
-    field_24 = 0;
-    short* slot = field_a;
+    m_nLevel = 0;
+    m_nRedComponent = 0;
+    m_nGreenComponent = 0;
+    m_nBlueComponent = 0;
+    short* slot = m_aChildrens;
     for (int n = 8; n != 0; n--, slot++) {
         if (*slot < 0) {
             continue;
@@ -411,29 +411,29 @@ int COctTree::Func_5bfd30() {
         gOctTreePool.Delete(child);
         *slot = -1;
     }
-    field_8 = 0;
-    return field_a[0]; // sic: the original returns whatever eax holds here
+    m_bLastStep = 0;
+    return m_aChildrens[0]; // sic: the original returns whatever eax holds here
 }
 
 // 0x5bfe60
 void COctTree::FillPalette(int palette) {
     unsigned char* a0 = (unsigned char*)(intptr_t)palette;
-    if (field_8 == 1) {
-        float f = (float)field_1c;
-        if (field_1c < 0) f += 4294967296.0f;
-        a0[g_c4ed34 * 4] = (unsigned char)(int)(f / (float)field_4);
-        f = (float)field_20;
-        if (field_20 < 0) f += 4294967296.0f;
-        a0[g_c4ed34 * 4 + 1] = (unsigned char)(int)(f / (float)field_4);
-        f = (float)field_24;
-        if (field_24 < 0) f += 4294967296.0f;
-        a0[g_c4ed34 * 4 + 2] = (unsigned char)(int)(f / (float)field_4);
+    if (m_bLastStep == 1) {
+        float f = (float)m_nRedComponent;
+        if (m_nRedComponent < 0) f += 4294967296.0f;
+        a0[g_c4ed34 * 4] = (unsigned char)(int)(f / (float)m_nLevel);
+        f = (float)m_nGreenComponent;
+        if (m_nGreenComponent < 0) f += 4294967296.0f;
+        a0[g_c4ed34 * 4 + 1] = (unsigned char)(int)(f / (float)m_nLevel);
+        f = (float)m_nBlueComponent;
+        if (m_nBlueComponent < 0) f += 4294967296.0f;
+        a0[g_c4ed34 * 4 + 2] = (unsigned char)(int)(f / (float)m_nLevel);
         a0[g_c4ed34 * 4 + 3] = 0x80;
-        field_4 = g_c4ed34;
+        m_nLevel = g_c4ed34;
         g_c4ed34++;
         return;
     }
-    short* psVar4 = field_a;
+    short* psVar4 = m_aChildrens;
     for (int iVar5 = 8; iVar5 != 0; iVar5--, psVar4++) {
         short sVar1 = *psVar4;
         if (sVar1 >= 0) {
@@ -449,31 +449,31 @@ bool COctTree::InsertTree(int p0, int p1, int p2) {
     int cnt = g_c4ed34;
     int idx = (((int)((unsigned int)a2 << (cnt & 0x1f)) >> 7) & 1) + (((int)((unsigned int)a1 << (cnt & 0x1f)) >> 6) & 2) + (((int)((unsigned int)a0 << (cnt & 0x1f)) >> 5) & 4);
     g_c4ed34 = cnt + 1;
-    field_1c += a0;
-    field_20 += a1;
-    field_24 += a2;
-    field_4 += 1;
-    if (g_c4ed34 == 8 || field_8 == 1) {
+    m_nRedComponent += a0;
+    m_nGreenComponent += a1;
+    m_nBlueComponent += a2;
+    m_nLevel += 1;
+    if (g_c4ed34 == 8 || m_bLastStep == 1) {
         g_c4ed34 = 0;
-        field_8 = 1;
+        m_bLastStep = 1;
         Func_5c0280();
-        return field_4 == 1;
+        return m_nLevel == 1;
     }
     COctTree* obj;
-    if (field_a[idx] < 0) {
+    if (m_aChildrens[idx] < 0) {
         obj = new COctTree;
         if (obj == 0) {
             g_c4ed30 = 1;
             return false;
         }
-        field_a[idx] = (short)gOctTreePool.GetIndex(obj);
+        m_aChildrens[idx] = (short)gOctTreePool.GetIndex(obj);
     } else {
-        obj = gOctTreePool.GetAt(field_a[idx]);
+        obj = gOctTreePool.GetAt(m_aChildrens[idx]);
     }
     bool r = obj->InsertTree(a0, a1, a2);
-    if (g_c4ed30 != 0 && obj->field_4 < 2) {
+    if (g_c4ed30 != 0 && obj->m_nLevel < 2) {
         obj->Func_5c0230(1);
-        field_a[idx] = -1;
+        m_aChildrens[idx] = -1;
         return false;
     }
     return r;
@@ -482,15 +482,15 @@ bool COctTree::InsertTree(int p0, int p1, int p2) {
 // 0x5bff90
 int COctTree::Func_5bff90(unsigned char a0, unsigned char a1, unsigned char a2) {
     COctTree* node = this;
-    while (node->field_8 == 0) {
+    while (node->m_bLastStep == 0) {
         int i = ((a0 >> 5) & 4) + ((a1 >> 6) & 2) + (a2 >> 7);
-        short child = node->field_a[i];
+        short child = node->m_aChildrens[i];
         node = gOctTreePool.GetAt(child);
         a0 += a0;
         a1 += a1;
         a2 <<= 1;
     }
-    return node->field_4;
+    return node->m_nLevel;
 }
 
 // 0x5c01c0

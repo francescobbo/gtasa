@@ -18,15 +18,15 @@ int CTaskComplexEnterCar::Func_65e410() { return flag_10_0 && field_14 == 8 ? 10
 // 0x65e430
 void CTaskComplexEnterCar::Func_65e430(CPed* ped) {
     char* t = (char*)this;
-    unsigned char f = (unsigned char)Func_674d30(field_c, field_14, true);
-    ((CVehicle*)field_c)->SetGettingInFlags(f);
+    unsigned char f = (unsigned char)Func_674d30(m_Car, field_14, true);
+    ((CVehicle*)m_Car)->SetGettingInFlags(f);
     field_44 = f;
     t[0x28] = 1;
-    ((unsigned char*)field_c)[0x485]++;
+    ((unsigned char*)m_Car)[0x485]++;
     if (field_18) {
-        unsigned char g = (unsigned char)Func_674d30(field_c, field_18, true);
+        unsigned char g = (unsigned char)Func_674d30(m_Car, field_18, true);
         if (g != f) {
-            ((CVehicle*)field_c)->SetGettingInFlags(g);
+            ((CVehicle*)m_Car)->SetGettingInFlags(g);
             field_44 |= g;
         }
     }
@@ -34,11 +34,11 @@ void CTaskComplexEnterCar::Func_65e430(CPed* ped) {
 
 // 0x65e4a0
 void CTaskComplexEnterCar::Func_65e4a0(CPed* ped) {
-    unsigned char v = ((unsigned char*)field_c)[0x3d0];
+    unsigned char v = ((unsigned char*)m_Car)[0x3d0];
     if (v)
         field_48 = (float)v;
-    if (!ped->IsPlayer() || !Func_6754f0((CVehicle*)field_c, field_14) || Func_675570(field_c, field_14, ped))
-        ((unsigned char*)field_c)[0x3d0] = 0;
+    if (!ped->IsPlayer() || !Func_6754f0((CVehicle*)m_Car, field_14) || Func_675570(m_Car, field_14, ped))
+        ((unsigned char*)m_Car)[0x3d0] = 0;
 }
 
 // 0x65e510
@@ -52,7 +52,7 @@ void CTaskComplexEnterCar::Func_65e510(CPed* ped) {
 // 0x65e550
 void CTaskComplexEnterCar::Func_65e550(CPed* ped) {
     CVector* p = ped->GetPosition();
-    CVector door = Func_674f20((CVehicle*)field_c, field_14);
+    CVector door = Func_674f20((CVehicle*)m_Car, field_14);
     CVector d;
     d.x = door.x - p->x;
     d.y = door.y - p->y;

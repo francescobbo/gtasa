@@ -85,11 +85,11 @@ int SaveSlotName(int a0) { return a0 * 260 + (intptr_t)gSaveSlotNames[0]; }
 
 // 0x5edf70
 void CPlayerInfoSaveStructure::Construct(CPlayerInfo* p0) {
-    field_0 = p0->field_b8;
+    field_0 = p0->m_nMoney;
     field_4 = p0->field_130;
     field_6 = p0->m_nPlayerState;
-    field_8 = p0->field_134;
-    field_c = p0->field_bc;
+    field_8 = p0->m_fRoadDensityAroundPlayer;
+    field_c = p0->m_nDisplayMoney;
     field_10 = p0->field_144;
     field_14 = p0->field_c0;
     field_18 = p0->field_c4;
@@ -101,18 +101,18 @@ void CPlayerInfoSaveStructure::Construct(CPlayerInfo* p0) {
     field_21 = p0->m_bGetOutOfJailFree;
     field_22 = p0->m_bFreeHealthCare;
     field_23 = p0->m_bCanDoDriveBy;
-    field_24 = p0->field_154;
+    field_24 = p0->m_nBustedAudioStatus;
     field_26 = p0->field_156;
 }
 
 // 0x5ee030
 void CPlayerInfoSaveStructure::Extract(CPlayerInfo* p0) {
-    p0->field_b8 = field_0;
+    p0->m_nMoney = field_0;
     p0->field_130 = field_4;
     p0->m_nPlayerState = field_6;
     p0->field_130 = field_4; // sic: stored twice
-    p0->field_134 = field_8;
-    p0->field_bc = field_c;
+    p0->m_fRoadDensityAroundPlayer = field_8;
+    p0->m_nDisplayMoney = field_c;
     p0->field_144 = field_10;
     p0->field_c0 = field_14;
     p0->field_c4 = field_18;
@@ -124,7 +124,7 @@ void CPlayerInfoSaveStructure::Extract(CPlayerInfo* p0) {
     p0->m_bGetOutOfJailFree = field_21;
     p0->m_bFreeHealthCare = field_22;
     p0->m_bCanDoDriveBy = field_23;
-    p0->field_154 = field_24;
+    p0->m_nBustedAudioStatus = field_24;
     p0->field_156 = field_26;
 }
 
@@ -1024,7 +1024,7 @@ extern float g_9e2620;                                                          
 // 0x5ee100
 void CGangWarsSaveStructure::Construct() {
     field_0 = g_9e2630;
-    field_4 = g_9e2604;
+    State = g_9e2604;
     field_8 = g_9e2600;
     field_c = -1;
     if (g_9e262c) {
@@ -1053,9 +1053,9 @@ void CGangWarsSaveStructure::Construct() {
     field_14[6] = g_9e25f4;
     field_14[7] = g_9e25ec;
     field_14[8] = g_9e25e8;
-    field_38 = gAttackPos_9e2654;
+    PointOfAttack = gAttackPos_9e2654;
     field_44 = g_9e25e4;
-    field_48 = g_9e2638;
+    RadarBlip = g_9e2638;
     field_4c = g_9e2632;
     field_50 = g_9e263c;
     field_54 = g_9e2620;
@@ -1064,7 +1064,7 @@ void CGangWarsSaveStructure::Construct() {
 // 0x5ee220
 void CGangWarsSaveStructure::Extract() {
     g_9e2630 = field_0;
-    g_9e2604 = field_4;
+    g_9e2604 = State;
     g_9e2600 = field_8;
     g_9e262c = field_c == -1 ? 0 : (unsigned char*)((unsigned char(*)[0x11])&gZoneInfos)[field_c];
     g_9e2628 = field_10 == -1 ? 0 : &gNavigZones_c309a0[field_10];
@@ -1077,9 +1077,9 @@ void CGangWarsSaveStructure::Extract() {
     g_9e25f4 = field_14[6];
     g_9e25ec = field_14[7];
     g_9e25e8 = field_14[8];
-    gAttackPos_9e2654 = field_38;
+    gAttackPos_9e2654 = PointOfAttack;
     g_9e25e4 = field_44;
-    g_9e2638 = field_48;
+    g_9e2638 = RadarBlip;
     g_9e2632 = field_4c;
     g_9e263c = field_50;
     g_9e2620 = field_54;
@@ -2298,7 +2298,7 @@ bool Func_5f1150() {
     for (int i = 1; i < 0x100; i++) {
         char on;
         CIplDef* d = gIplPool->flags[i].free ? 0 : &gIplPool->objects[i];
-        if (d && d->field_2d && d->field_2f)
+        if (d && d->loaded && d->disableDynamicStreaming)
             on = 1;
         else
             on = 0;
@@ -2318,7 +2318,7 @@ bool Func_5f11d0() {
         if (d) {
             if (on)
                 RequestIplAndIgnore(i);
-            else if (d->field_2d && d->field_2f)
+            else if (d->loaded && d->disableDynamicStreaming)
                 RemoveIplAndIgnore(i);
         }
     }

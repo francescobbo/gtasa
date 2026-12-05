@@ -4,11 +4,11 @@
 
 // 0x655da0
 void CTaskSimpleIKManager::Func_655da0(int a0) {
-    CTask* p = field_8[a0];
+    CTask* p = m_IKChainTasks[a0];
     if (p) {
         delete p;
     }
-    field_8[a0] = 0;
+    m_IKChainTasks[a0] = 0;
 }
 
 // 0x655d70
@@ -16,19 +16,19 @@ int CTaskSimpleIKManager::AddIKChainTask(CTaskSimpleIKChain* a0, int a1) {
     if (a1 < 0) {
         int i;
         for (i = 0; i < 4; i++) {
-            if (!field_8[i]) {
-                field_8[i] = a0;
+            if (!m_IKChainTasks[i]) {
+                m_IKChainTasks[i] = a0;
                 return i;
             }
         }
         return 0;
     }
-    field_8[a1] = a0;
+    m_IKChainTasks[a1] = a0;
     return a1;
 }
 
 // 0x655dd0
-char CTaskSimpleIKManager::Func_655dd0(int a0) { return field_8[a0] == 0; }
+char CTaskSimpleIKManager::Func_655dd0(int a0) { return m_IKChainTasks[a0] == 0; }
 
 // 0x655df0
-CTaskSimpleIKChain* CTaskSimpleIKManager::GetTaskAtSlot(int a0) { return (CTaskSimpleIKChain*)field_8[a0]; }
+CTaskSimpleIKChain* CTaskSimpleIKManager::GetTaskAtSlot(int a0) { return (CTaskSimpleIKChain*)m_IKChainTasks[a0]; }

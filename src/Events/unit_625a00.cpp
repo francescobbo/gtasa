@@ -9,9 +9,9 @@
 #include "Entity.h"
 
 // 0x625a00
-CEventNewGangMember::CEventNewGangMember(CEntity* ref) : field_c(ref) {
-    if (field_c)
-        field_c->RegisterReference(&field_c);
+CEventNewGangMember::CEventNewGangMember(CEntity* ref) : m_member(ref) {
+    if (m_member)
+        m_member->RegisterReference(&m_member);
 }
 
 // 0x625ac0
@@ -21,19 +21,19 @@ int CEventNewGangMember::GetEventType() { return 90; }
 int CEventNewGangMember::GetLifeTime() { return 0; }
 
 // 0x625ae0
-CEvent* CEventNewGangMember::Clone() { return new CEventNewGangMember(field_c); }
+CEvent* CEventNewGangMember::Clone() { return new CEventNewGangMember(m_member); }
 
 // 0x625b60
 bool CEventNewGangMember::AffectsPed(void* p) { return true; }
 
 // 0x625be0
-CEventDontJoinPlayerGroup::CEventDontJoinPlayerGroup(CEntity* ref) : field_c(ref) {
-    if (field_c)
-        field_c->RegisterReference(&field_c);
+CEventDontJoinPlayerGroup::CEventDontJoinPlayerGroup(CEntity* ref) : m_player(ref) {
+    if (m_player)
+        m_player->RegisterReference(&m_player);
 }
 
 // 0x625cc0
-CEvent* CEventDontJoinPlayerGroup::Clone() { return new CEventDontJoinPlayerGroup(field_c); }
+CEvent* CEventDontJoinPlayerGroup::Clone() { return new CEventDontJoinPlayerGroup(m_player); }
 
 // 0x625ca0
 int CEventDontJoinPlayerGroup::GetEventType() { return 94; }
@@ -73,8 +73,8 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // 0x625a60
 CEventNewGangMember::~CEventNewGangMember() {
     try {
-        if (field_c) {
-            field_c->CleanUpOldReference(&field_c);
+        if (m_member) {
+            m_member->CleanUpOldReference(&m_member);
         }
     } catch (...) {
         gta_missing_at(0x88b928, "unwritten exception cleanup for 0x625a60");
@@ -86,8 +86,8 @@ CEventNewGangMember::~CEventNewGangMember() {
 // 0x625c40
 CEventDontJoinPlayerGroup::~CEventDontJoinPlayerGroup() {
     try {
-        if (field_c) {
-            field_c->CleanUpOldReference(&field_c);
+        if (m_player) {
+            m_player->CleanUpOldReference(&m_player);
         }
     } catch (...) {
         gta_missing_at(0x88b9a8, "unwritten exception cleanup for 0x625c40");

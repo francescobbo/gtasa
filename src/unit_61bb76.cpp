@@ -962,8 +962,8 @@ busy:
 
 // 0x61e7b0
 CInterestingEvents::CInterestingEvents() {
-    field_138 = 30.0f;
-    field_154 = (char)0xff;
+    m_fRadius = 30.0f;
+    m_nInterestingEvent = (char)0xff;
     field_134 = 0;
     field_12c = (field_12c & 0xfe) | 0xe;
     field_130 = gFrameCounter - 1;
@@ -1060,7 +1060,7 @@ void CInterestingEvents::Add(int what, CPed* ped) {
             CMatrixLink* m = pl->m_matrix;
             field_148 = m->up;
         }
-        float r = field_138;
+        float r = m_fRadius;
         CVector o;
         o.x = field_148.x * r;
         o.y = field_148.y * r;
@@ -1070,7 +1070,7 @@ void CInterestingEvents::Add(int what, CPed* ped) {
         field_13c.y = pp->y + o.y;
         field_13c.z = pp->z + o.z;
     }
-    float r2 = field_138 * field_138;
+    float r2 = m_fRadius * m_fRadius;
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float dx = field_13c.x - q->x;
     float dy = field_13c.y - q->y;
@@ -1094,7 +1094,7 @@ void CInterestingEvents::Add(int what, CPed* ped) {
     int i;
     for (i = 0; i < 8; i++, e++) {
         int t = e->field_0;
-        bool fixed = field_154 == i;
+        bool fixed = m_nInterestingEvent == i;
         bool stale = now > times[t] + (unsigned)e->field_4;
         if (!e->entity) {
             e->field_0 = 0;
@@ -1698,11 +1698,11 @@ void CPedIntelligence::FlushIntelligence() {
     char* b = (char*)this;
     ((CTaskManager*)(b + 4))->Flush();
     int zero = 0;
-    GetEventHandler()->field_20 = (CTask*)(intptr_t)zero;
-    GetEventHandler()->field_24 = (CTask*)(intptr_t)zero;
-    GetEventHandler()->field_28 = (CTask*)(intptr_t)zero;
-    GetEventHandler()->field_2c = (CTask*)(intptr_t)zero;
-    GetEventHandler()->field_30 = (CTask*)(intptr_t)zero;
+    GetEventHandler()->m_PhysicalResponseTask = (CTask*)(intptr_t)zero;
+    GetEventHandler()->m_EventResponseTask = (CTask*)(intptr_t)zero;
+    GetEventHandler()->m_AttackTask = (CTask*)(intptr_t)zero;
+    GetEventHandler()->m_SayTask = (CTask*)(intptr_t)zero;
+    GetEventHandler()->m_PartialAnimTask = (CTask*)(intptr_t)zero;
     GetEventHandler()->history.Flush();
     ((CEventGroup*)(b + 0x68))->Flush(zero);
     m_vehicleScanner.Clear();
@@ -2327,8 +2327,8 @@ void CInterestingEvents::InvalidateEvent(TInterestingEvent* e) {
                 p->entity->CleanUpOldReference((CEntity**)&p->entity);
                 p->entity = 0;
             }
-            if (field_154 == iVar2) {
-                (*(unsigned char*)&field_154) = 0xff;
+            if (m_nInterestingEvent == iVar2) {
+                (*(unsigned char*)&m_nInterestingEvent) = 0xff;
             }
             return;
         }
@@ -2347,7 +2347,7 @@ TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
     TInterestingEvent* slots = refs;
     unsigned int now = gTimeMs;
     signed char cur;
-    if ((field_12c & 4) && (cur = (signed char)field_154) != -1) {
+    if ((field_12c & 4) && (cur = (signed char)m_nInterestingEvent) != -1) {
         TInterestingEvent* s = &slots[cur];
         if (s->entity != 0 && now < (unsigned int)times[s->field_0] + s->field_4)
             return s;
@@ -2367,7 +2367,7 @@ TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
         i++;
         s++;
     } while (i < 8);
-    field_154 = (char)best;
+    m_nInterestingEvent = (char)best;
     if (best != -1)
         return &slots[best];
     return 0;
@@ -2542,7 +2542,7 @@ void CPedIntelligence::SetTaskDuckSecondary(int param_2) {
         CTask* t = (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f)
                        ? (CTask*)tm->GetTaskSecondary(1)
                        : 0;
-        if (((CTaskSimpleDuck*)t)->field_24 == 4)
+        if (((CTaskSimpleDuck*)t)->m_DuckControlType == 4)
             return;
     }
     CTask* task = (CTask*)new CTaskSimpleDuck(2, param_2, -1);
@@ -2581,10 +2581,10 @@ int CPedIntelligence::Func_61e0c0() {
     CTaskManager* tm = &m_TaskMgr;
     CTask* t = tm->FindActiveTaskByType(0x2bd);
     if (t)
-        return (int)((CTaskComplexEnterCar*)t)->field_c; // 0x2bd: as driver
+        return (int)((CTaskComplexEnterCar*)t)->m_Car; // 0x2bd: as driver
     t = tm->FindActiveTaskByType(700);
     if (t)
-        return (int)((CTaskComplexEnterCar*)t)->field_c; // as passenger
+        return (int)((CTaskComplexEnterCar*)t)->m_Car; // as passenger
     t = tm->FindActiveTaskByType(0x2c5);
     if (t)
         return (int)((CTaskSimpleCarDrive*)t)->field_8; // car drive
@@ -2722,8 +2722,8 @@ void CInterestingEvents::InvalidateNonVisibleEvents() {
                 if (self->refs[i].entity)
                     self->refs[i].entity->CleanUpOldReference((CEntity**)&self->refs[i].entity);
                 self->refs[i].entity = 0;
-                if (self->field_154 == i)
-                    self->field_154 = (char)0xff;
+                if (self->m_nInterestingEvent == i)
+                    self->m_nInterestingEvent = (char)0xff;
             }
         }
     }
@@ -2861,19 +2861,19 @@ void CInterestingEvents::ScanForNearbyEntities() {
         if (self->field_148.NormaliseAndMag() == 0.0f) {
             self->field_148 = pl->m_matrix->up;
         }
-        float r = self->field_138;
+        float r = self->m_fRadius;
         pp = pl->m_matrix ? &pl->m_matrix->pos : (CVector*)&pl->m_placement;
         self->field_13c.x = pp->x + r * self->field_148.x;
         self->field_13c.y = pp->y + r * self->field_148.y;
         self->field_13c.z = pp->z + r * self->field_148.z;
     }
-    int x0 = (int)floor((double)((self->field_13c.x - self->field_138) / 50.0f + 60.0f));
+    int x0 = (int)floor((double)((self->field_13c.x - self->m_fRadius) / 50.0f + 60.0f));
     if (x0 < 0) x0 = 0;
-    int y0 = (int)floor((double)((self->field_13c.y - self->field_138) / 50.0f + 60.0f));
+    int y0 = (int)floor((double)((self->field_13c.y - self->m_fRadius) / 50.0f + 60.0f));
     if (y0 < 0) y0 = 0;
-    int x1 = (int)floor((double)((self->field_13c.x + self->field_138) / 50.0f + 60.0f));
+    int x1 = (int)floor((double)((self->field_13c.x + self->m_fRadius) / 50.0f + 60.0f));
     if (x1 > 0x77) x1 = 0x77;
-    int y1 = (int)floor((double)((self->field_13c.y + self->field_138) / 50.0f + 60.0f));
+    int y1 = (int)floor((double)((self->field_13c.y + self->m_fRadius) / 50.0f + 60.0f));
     if (y1 > 0x77) y1 = 0x77;
     if (gScanCode < 0xffff) {
         gScanCode++;

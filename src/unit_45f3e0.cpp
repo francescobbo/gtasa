@@ -1135,7 +1135,7 @@ void Func_45f3e0(unsigned char param_1) {
     }
     veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
     *(unsigned char*)(veh + 0x428) &= 0xf7;
-    gPlayerInfos[gPlayerIndex].field_e0 = gTimeMs;
+    gPlayerInfos[gPlayerIndex].m_nTimeOfRemoteVehicleExplosion = gTimeMs;
     gPlayerInfos[gPlayerIndex].field_dd = 1;
     gPlayerInfos[gPlayerIndex].field_de = (char)param_1;
     gPlayerInfos[gPlayerIndex].field_df = 1;

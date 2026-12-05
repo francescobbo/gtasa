@@ -45,7 +45,7 @@ bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
 void* CTaskComplexDriveToPoint::Drive(void* ped) {
     char* q = (char*)this;
     void* ret = m_pSubTask;
-    CEntity* veh = field_c;
+    CEntity* veh = m_Veh;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement.x;
     CVector* target = (CVector*)(q + 0x24);
     float x = target->x - vp->x;
@@ -62,16 +62,16 @@ void* CTaskComplexDriveToPoint::Drive(void* ped) {
         return 0;
     }
     if (!((char*)veh)[0x3d0])
-        ((char*)veh)[0x3d0] = (char)(int)field_10;
+        ((char*)veh)[0x3d0] = (char)(int)m_CruiseSpeed;
     if (Func_66a130(ped)) {
         q[0x38] = 1;
         return 0;
     }
     switch (this->field_30) {
-        case 0: Func_41dd60(((char*)veh), target, field_18, 0); break;
-        case 1: Func_41df00(((char*)veh), target, field_18, 0); break;
-        case 2: Func_41e040(((char*)veh), target, field_18, 0); break;
-        case 3: Func_41e180(((char*)veh), target, field_18, 0); break;
+        case 0: Func_41dd60(((char*)veh), target, m_CarDrivingStyle, 0); break;
+        case 1: Func_41df00(((char*)veh), target, m_CarDrivingStyle, 0); break;
+        case 2: Func_41e040(((char*)veh), target, m_CarDrivingStyle, 0); break;
+        case 3: Func_41e180(((char*)veh), target, m_CarDrivingStyle, 0); break;
     }
     return ret;
 }

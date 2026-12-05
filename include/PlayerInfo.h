@@ -43,19 +43,19 @@ public:
     CPlayerPedData m_PlayerData;             // +0x4 (0xac bytes; gta-reversed CPlayerInfo::m_PlayerData: the layout up to m_nPlayerState and from m_fCurrentChaseValue on matches 0x190)
     CVehicle* m_pRemoteVehicle;              // +0xb0 gta-reversed (the vehicle the player drives remotely; scripts 0x484 read it)
     char pad_b4[4];
-    int field_b8; // +0xb8 saved (Construct 0x5edf70 / Extract 0x5ee030)
-    int field_bc; // +0xbc saved (0x5edf70)
+    int m_nMoney; // +0xb8 saved (Construct 0x5edf70 / Extract 0x5ee030) (gta-reversed, by use)
+    int m_nDisplayMoney; // +0xbc saved (0x5edf70) (gta-reversed, by use)
     int field_c0; // +0xc0 saved (0x5edf70)
     int field_c4; // +0xc4 saved (0x5edf70)
     char pad_c8[0xd0 - 0xc8];
     unsigned m_nVehicleTimeCounter; // +0xd0 gta-reversed (CAutomobile stores the game time here; the layout +0xd8/+0xdc below matches gta-reversed)
     char pad_d4[4];
-    CVehicle* field_d8; // +0xd8 a registered reference (0x560750 replaces it: CleanUpOldReference, RegisterReference)
+    CVehicle* m_pLastTargetVehicle; // +0xd8 a registered reference (0x560750 replaces it: CleanUpOldReference, RegisterReference) (gta-reversed, by use)
     unsigned char m_nPlayerState; // +0xdc gta-reversed ePlayerState (0 playing; the script condition on it, see TheScripts.cpp)
     unsigned char field_dd; // +0xdd tested by 0x560780
     char field_de;       // +0xde set from 0x45f3e0's argument
     char field_df;       // +0xdf set to 1 by 0x45f3e0
-    unsigned field_e0;   // +0xe0 game time (0x45f3e0)
+    unsigned m_nTimeOfRemoteVehicleExplosion;   // +0xe0 game time (0x45f3e0) (gta-reversed, by use)
     int field_e4; // +0xe4 game time of the last damage taken (0x4bdb30)
     int field_e8; // +0xe8 game time (0x4b4d60)
     char pad_ec[0x100 - 0xec];
@@ -72,7 +72,7 @@ public:
     float m_fBestBikeStoppieDistM;  // +0x12c
     short field_130; // +0x130 saved (0x5edf70 reads a word)
     char pad_132[2];
-    float field_134; // +0x134 saved (0x5edf70 fld dword)
+    float m_fRoadDensityAroundPlayer; // +0x134 saved (0x5edf70 fld dword) (gta-reversed, by use)
     char pad_138[0x140 - 0x138];
     int field_140; // +0x140 a count of peds hurt by the player (0x4bdb30)
     short field_144; // +0x144 saved: 0x5edf70 reads the low byte, 0x5ee030 stores a zero-extended byte as a word
@@ -87,7 +87,7 @@ public:
     bool m_bGetOutOfJailFree;   // +0x151 gta-reversed
     bool m_bFreeHealthCare;     // +0x152 gta-reversed
     bool m_bCanDoDriveBy;       // +0x153 gta-reversed
-    unsigned char field_154; // +0x154 saved (0x5edf70)
+    unsigned char m_nBustedAudioStatus; // +0x154 saved (0x5edf70) (gta-reversed, by use)
     char pad_155;
     short field_156; // +0x156 saved (0x5edf70)
     char pad_158[0x164 - 0x158];

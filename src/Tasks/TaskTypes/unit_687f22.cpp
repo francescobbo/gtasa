@@ -184,7 +184,7 @@ void CTaskComplexTrackEntity::Func_687f50(int param_2) {
     float* pfVar11;
     unsigned char bVar12;
 
-    pvVar2 = (*(void**)&this->field_c);
+    pvVar2 = (*(void**)&this->m_toTrack);
     if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
         puVar10 = (unsigned int*)((intptr_t)pvVar2 + 4);
     } else {
@@ -203,7 +203,7 @@ void CTaskComplexTrackEntity::Func_687f50(int param_2) {
         }
         pfVar11 = *(float**)((intptr_t)pvVar2 + 0x14);
         fVar3 = *pfVar11;
-        pvVar2 = (*(void**)&this->field_c);
+        pvVar2 = (*(void**)&this->m_toTrack);
         fVar4 = pfVar11[1];
         fVar5 = pfVar11[2];
         if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
@@ -223,7 +223,7 @@ void CTaskComplexTrackEntity::Func_687f50(int param_2) {
         (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar8 * fVar3;
         (*(float*)&this->field_40[12]) = (*(float*)&this->field_40[12]) + fVar3 * fVar9;
     }
-    iVar6 = (*(int*)&this->field_c);
+    iVar6 = (*(int*)&this->m_toTrack);
     bVar12 = *(unsigned char*)(iVar6 + 0x36) & 7;
     if (bVar12 == 2) {
         fVar4 = *(float*)(iVar6 + 0x48) * gNextDraft_c0fd50;

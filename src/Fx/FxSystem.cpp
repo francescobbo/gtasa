@@ -137,7 +137,7 @@ void CFxSystem::Play() {
     CFxSystemBP* bp = m_bp;
     m_playStatus = 0;
     m_killStatus = 0;
-    m_loopInterval = ((rand() % 10000) * 0.0001f + 0.0f) * (bp->field_14 - bp->field_10) + bp->field_10;
+    m_loopInterval = ((rand() % 10000) * 0.0001f + 0.0f) * (bp->m_fLoopLength - bp->m_fLoopIntervalMin) + bp->m_fLoopIntervalMin;
     field_62_b3 = 0;
     field_62_b4 = 0;
 }

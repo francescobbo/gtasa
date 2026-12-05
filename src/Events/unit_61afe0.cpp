@@ -15,6 +15,6 @@ int CEventPlayerCollisionWithPed::GetEventType() { return 4; }
 CEventPlayerCollisionWithPed::~CEventPlayerCollisionWithPed() {}
 
 // 0x61b040
-CEvent* CEventPlayerCollisionWithPed::Clone() { return new CEventPlayerCollisionWithPed(field_c, field_10, field_14, &field_18, &field_24, field_30, field_32); }
+CEvent* CEventPlayerCollisionWithPed::Clone() { return new CEventPlayerCollisionWithPed(m_pieceType, m_damageIntensity, m_victim, &m_collisionImpactVelocity, &m_collisionPos, m_movestate, m_victimMoveState); }
 
 // 0x61b0c0 target: ??_GCEventPlayerCollisionWithPed@@UAEPAXI@Z

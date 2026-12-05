@@ -139,7 +139,7 @@ public:
 #pragma pack(push, 2) // the union keeps the 0xaa bytes (a dword member would round it up to 0xac)
         struct {
             char pad_60a[0x74 - 0x60];
-            int field_74; // +0x74 (0x550470 stores its argument here)
+            int DrunkDrivingBufferUsed; // +0x74 (0x550470 stores its argument here) (gta-reversed, by use)
             char pad_78[0xa0 - 0x78];
             short field_a0; // +0xa0 (stored 0 by 0x540600 under the key test)
             char pad_a2[0x2];

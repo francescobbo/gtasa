@@ -1640,7 +1640,7 @@ void SlowCarDownForPeds(CPtrNode** list, char* veh, float x1, float y1, float x2
         vm = *(char**)(veh + 0x14);
         float fwd = d.x * *(float*)(vm + 0x10) + d.y * *(float*)(vm + 0x14) + d.z * *(float*)(vm + 0x18);
         char ap = veh[0x3b9];
-        if ((ap == 0 || ap == 4 || ap == 1 || ap == 6) && (ped != (char*)FindPlayerPed(-1) || (char*)gPlayerInfos[gPlayerIndex].field_d8 != veh) && length < fwd) {
+        if ((ap == 0 || ap == 4 || ap == 1 || ap == 6) && (ped != (char*)FindPlayerPed(-1) || (char*)gPlayerInfos[gPlayerIndex].m_pLastTargetVehicle != veh) && length < fwd) {
             double gap = fwd - length;
             if (gap < look) {
                 float side = fabs(DotProduct((CVector*)*(char**)(veh + 0x14), &d));

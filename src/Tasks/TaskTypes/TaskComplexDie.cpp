@@ -13,13 +13,13 @@
 
 // 0x652310
 CTaskComplexDie::CTaskComplexDie(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8) {
-    field_18 = a3;
-    field_1c = a4;
-    field_c = a0;
-    field_10 = a1;
-    field_14 = a2;
-    field_20 = ((a8 & 1) + (a8 & 1) | a6 & 1) + ((a8 & 1) + (a8 & 1) | a6 & 1) | a5 & 1 | field_20 & -8;
-    field_24 = a7;
+    m_fBlendDelta = a3;
+    m_fAnimSpeed = a4;
+    m_nWeaponType = a0;
+    m_nAnimGroup = a1;
+    m_nAnimID = a2;
+    m_nFlags = ((a8 & 1) + (a8 & 1) | a6 & 1) + ((a8 & 1) + (a8 & 1) | a6 & 1) | a5 & 1 | m_nFlags & -8;
+    m_nFallToDeathDir = a7;
 }
 
 // 0x652380
@@ -56,7 +56,7 @@ void CTaskComplexDie::Func_6523d0(unsigned int param_2) {
     bool bVar1;
     void* pvVar2;
 
-    switch (field_c) {
+    switch (m_nWeaponType) {
         case 0x35:
             ((CPed*)((void*)param_2))->Say((short)(0x155), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
             return;
@@ -92,7 +92,7 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)((char*)p);
     // draft: the original runs an SEH frame around this (not modelled here)
     Func_6523d0((uintptr_t)p);
-    if (field_c == 0x35 && (ped->field_46c & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
+    if (m_nWeaponType == 0x35 && (ped->field_46c & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
         void* veh = (*(void**)&ped->field_58c);
         if (!veh || (*(int*)((char*)veh + 0x594) != 4 && *(int*)((char*)veh + 0x594) != 3)) {
             return new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 0, 1);
@@ -102,18 +102,18 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
     ((CPedIntelligence*)ped->m_intelligence)->ClearTasks(false, true);
     if (ped->field_46c & 0x100) {
         // draft: the original inlines the ctor body (vtable 0x8b8ce4); 0x651f00 is the real ctor
-        return new CTaskComplexDieInCar(field_c);
+        return new CTaskComplexDieInCar(m_nWeaponType);
     }
-    if (field_c == 0x35) {
+    if (m_nWeaponType == 0x35) {
         return new CTaskSimpleDrown();
     }
-    if (!(field_20 & 2)) {
-        return new CTaskSimpleDie(field_10, field_14, field_18, field_1c);
+    if (!(m_nFlags & 2)) {
+        return new CTaskSimpleDie(m_nAnimGroup, m_nAnimID, m_fBlendDelta, m_fAnimSpeed);
     }
     float v[3] = {0.0f, 0.0f, 0.0f};
     float* src = (*(float**)&ped->m_matrix);
     char* sb = (char*)src;
-    switch (field_24) {
+    switch (m_nFallToDeathDir) {
         case 0:
             for (int i = 0; i < 3; i++) v[i] = *(float*)(sb + 0x10 + 4 * i);
             break;
@@ -127,7 +127,7 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
             for (int i = 0; i < 3; i++) v[i] = *(float*)(sb + 4 * i);
             break;
     }
-    return new CTaskComplexFallToDeath((unsigned char)field_24, (int*)v, (unsigned char)((field_20 >> 2) & 1), 0);
+    return new CTaskComplexFallToDeath((unsigned char)m_nFallToDeathDir, (int*)v, (unsigned char)((m_nFlags >> 2) & 1), 0);
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

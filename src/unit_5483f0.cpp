@@ -2417,7 +2417,7 @@ CControllerState* CPad::Reconcile(CControllerState* out, CControllerState* a, CC
 }
 
 // 0x550470
-void CPad::Func_550470(int a) { field_74 = a; }
+void CPad::Func_550470(int a) { DrunkDrivingBufferUsed = a; }
 
 extern char gVibration_c33958_5504; // 0xc33958 (menu: vibration on)
 extern char g_bd6f3d;               // 0xbd6f3d

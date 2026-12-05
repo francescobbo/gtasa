@@ -16,14 +16,14 @@ CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* veh, int unused, char a
     field_40 = 0;
     field_41 = 0;
     field_1c = r1;
-    field_20 = r2;
-    field_10 = veh;
-    field_14 = -1;
+    m_fOffsetX = r2;
+    m_Vehicle = veh;
+    m_nHasslePosId = -1;
     field_18 = a;
     field_30 = 0;
     field_34 = 0;
     if (veh)
-        veh->RegisterReference((CEntity**)&field_10);
+        veh->RegisterReference((CEntity**)&m_Vehicle);
 }
 
 // 0x688360
@@ -32,11 +32,11 @@ int CTaskGangHassleVehicle::GetTaskType() { return 1205; }
 extern const char g_8baa88_688[];        // 0x8baa88 "gangs"
 // 0x688370
 CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
-    if (field_10) {
-        if (field_14 > -1)
-            field_10->Func_70dd60(field_14, false);
-        if (field_10)
-            field_10->CleanUpOldReference((CEntity**)&field_10);
+    if (m_Vehicle) {
+        if (m_nHasslePosId > -1)
+            m_Vehicle->Func_70dd60(m_nHasslePosId, false);
+        if (m_Vehicle)
+            m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
     }
     if (field_34)
         field_34->CleanUpOldReference((CEntity**)&field_34);
@@ -47,7 +47,7 @@ CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
 }
 
 // 0x688410
-CTask* CTaskGangHassleVehicle::Clone() { return new CTaskGangHassleVehicle(field_10, 0, field_18, field_1c, field_20); }
+CTask* CTaskGangHassleVehicle::Clone() { return new CTaskGangHassleVehicle(m_Vehicle, 0, field_18, field_1c, m_fOffsetX); }
 
 extern float g_9484d4; // 0x9484d4 1.0
 extern int g_8ba7a4;   // 0x8ba7a4 (999999)
@@ -56,16 +56,16 @@ extern int g_8ba7a8;   // 0x8ba7a8 (1000)
 // flee it; else track it at +0x24 unless already at 0x4bc / 0x39d
 // 0x6884c0
 void* CTaskGangHassleVehicle::CreateNextSubTask(void* p) {
-    if (!field_10)
+    if (!m_Vehicle)
         return 0;
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x38f)
         return 0;
-    if (field_10->m_fHealth < 250.0)
-        return new CTaskComplexSmartFleeEntity(field_10, 0, 30.0f, g_8ba7a4, g_8ba7a8, g_9484d4);
+    if (m_Vehicle->m_fHealth < 250.0)
+        return new CTaskComplexSmartFleeEntity(m_Vehicle, 0, 30.0f, g_8ba7a4, g_8ba7a8, g_9484d4);
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x4bc || m_pSubTask && m_pSubTask->GetTaskType() == 0x39d)
         return 0;
     void* m = CTask::operator new(0x58);
-    return m ? (void*)::new (m) CTaskComplexTrackEntity(field_10, field_24, 1, -1, 10.0f, 40.0f, 1) : 0;
+    return m ? (void*)::new (m) CTaskComplexTrackEntity(m_Vehicle, field_24, 1, -1, 10.0f, 40.0f, 1) : 0;
 }
 
 int RandomRange(int lo, int hi);      // 0x407320
@@ -74,22 +74,22 @@ int RandomRange(int lo, int hi);      // 0x407320
 // 0x68dea0
 void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    if (!field_10)
+    if (!m_Vehicle)
         return 0;
-    field_34 = field_10->m_driver;
+    field_34 = m_Vehicle->m_driver;
     if (field_34)
         field_34->RegisterReference((CEntity**)&field_34);
-    char* col = (char*)gModelInfos[field_10->m_modelIndex]->m_pColModel;
+    char* col = (char*)gModelInfos[m_Vehicle->m_modelIndex]->m_pColModel;
     CVector bmin = *(CVector*)col;
     CVector bmax = *(CVector*)(col + 0xc);
     if (bmax.x - bmin.x > 4.0)
         return 0;
     if (bmax.y - bmin.y > 8.0)
         return 0;
-    field_14 = field_10->FindFreeSeat_70dd10();
-    if (field_14 == -1)
+    m_nHasslePosId = m_Vehicle->FindFreeSeat_70dd10();
+    if (m_nHasslePosId == -1)
         return 0;
-    field_10->Func_70dd60(field_14, true);
+    m_Vehicle->Func_70dd60(m_nHasslePosId, true);
     Func_68cdc0();
     field_31 = 0;
     ((CPed*)ped)->ReleaseHeldEntity(1);

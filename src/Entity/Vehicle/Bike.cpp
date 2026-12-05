@@ -508,7 +508,7 @@ void CBike::ProcessControlInputs(int a0) {
     unsigned char padIndex = (unsigned char)a0;
     CVector& speed = m_vecMoveSpeed;
     unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);
-    float& steer = this->field_58c;
+    float& steer = this->m_fRawSteerAngle;
     float& lean = this->m_leanFwd;
     float& gas = this->m_gasPedal;
     float& brake = this->m_brakePedal;

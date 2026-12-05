@@ -2100,7 +2100,7 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
         CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(1000);
         CEntity* target1 = t ? ((CTaskComplexKillPedOnFoot*)t)->field_10 : 0;
         t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x3eb);
-        CEntity* target2 = t ? (CEntity*)((CTaskComplexDestroyCar*)t)->field_10 : 0;
+        CEntity* target2 = t ? (CEntity*)((CTaskComplexDestroyCar*)t)->m_VehicleToDestroy : 0;
         if (target1 != (CEntity*)FindPlayerPed(-1) && !(target2 && target2 == FindPlayerVehicle(-1, false)))
             continue;
         if (!ped->IsAlive())
@@ -2381,7 +2381,7 @@ void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
         if (pool->flags[i].free)
             continue;
         CVehicle* v = &pool->objects[i];
-        if (!v || (v->m_typeStatus & 0xf8) == 0x28 || v->field_490 || (v->m_physicalFlags & 0x80000))
+        if (!v || (v->m_typeStatus & 0xf8) == 0x28 || v->m_pFire || (v->m_physicalFlags & 0x80000))
             continue;
         // |d| as a branch (the original has no fabs), NaN fails every test
         if (!((Pos_57e(v)->z - z < 0.0 ? -(Pos_57e(v)->z - z) : Pos_57e(v)->z - z) < 5.0))

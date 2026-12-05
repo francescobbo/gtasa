@@ -592,7 +592,7 @@ void CBoat::ProcessControlInputs(int a0) {
         sVar4 = CPad::GetPad(bVar3)->GetSteeringLeftRight();
     } else {
         if (gDf_c007c4 == 0.0f) {
-            if (0.0f < fabsf(field_58c) && (*(unsigned int*)&d6c_cb92d4) == 2) {
+            if (0.0f < fabsf(m_fRawSteerAngle) && (*(unsigned int*)&d6c_cb92d4) == 2) {
                 if (CPad::GetPad(bVar3)->GetSteeringLeftRight() == 0) {
                     goto LAB_stick_zero;
                 }
@@ -606,28 +606,28 @@ void CBoat::ProcessControlInputs(int a0) {
         } else {
         LAB_stick_zero:
             if (CPad::GetPad(bVar3)->field_2c == 0) {
-                field_58c = field_58c - gDf_c007c4 * (float)gDf_8bc5f0;
+                m_fRawSteerAngle = m_fRawSteerAngle - gDf_c007c4 * (float)gDf_8bc5f0;
             }
             (*(unsigned int*)&d6c_cb92d4) = 2;
-            if (fabsf(field_58c) < gDf_8bcaa4 || CPad::GetPad(bVar3)->field_2c != 0) {
-                field_58c = (float)__CIpow() * field_58c;
+            if (fabsf(m_fRawSteerAngle) < gDf_8bcaa4 || CPad::GetPad(bVar3)->field_2c != 0) {
+                m_fRawSteerAngle = (float)__CIpow() * m_fRawSteerAngle;
             }
             goto LAB_6f1c65;
         }
     }
-    field_58c =
-        ((float)-(int)sVar4 * (float)gDf_8a1db0 - field_58c) * (float)gDf_8a1fc0 * local_8 +
-        field_58c;
+    m_fRawSteerAngle =
+        ((float)-(int)sVar4 * (float)gDf_8a1db0 - m_fRawSteerAngle) * (float)gDf_8a1fc0 * local_8 +
+        m_fRawSteerAngle;
     (*(unsigned int*)&d6c_cb92d4) = 0;
 LAB_6f1c65:
-    fVal = field_58c;
+    fVal = m_fRawSteerAngle;
     if ((float)gDf_8a1dc0 < fVal) {
         fVal = 1.0f;
     }
     if (fVal < (float)gDf_8a1df8) {
         fVal = gD_008a1dc8;
     }
-    field_58c = fVal;
+    m_fRawSteerAngle = fVal;
     float fAbs = fVal;
     if (fVal < 0.0f) {
         fAbs = -fVal;
@@ -1238,7 +1238,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_steerAngle = 0.0f;
     this->m_gasPedal = 0.0f;
     this->m_brakePedal = 0.0f;
-    this->field_58c = 0.0f;
+    this->m_fRawSteerAngle = 0.0f;
     this->m_CurrentField = 0;
     this->m_NumWakeCoords = 0;
     this->m_PrevVolume = g_8a30e4;
@@ -1247,7 +1247,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_LockedHeading = g_8bc5bc;
     this->m_BlowUpTimer = 0.0f;
     for (int off = 0x748; off <= 0x7c4; off += 4) *(int*)((char*)p + off) = 0;
-    this->field_4ab = 0x14;
+    this->m_nAmmoInClip = 0x14;
     this->m_BoatDoor.m_axis = 2;
 
     float pending;

@@ -1001,14 +1001,14 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                 break;
             case 8:
             case 0x13:
-                gPlayerInfos[0].field_b8 += m_nAmmo;
+                gPlayerInfos[0].m_nMoney += m_nAmmo;
                 collected = true;
                 Remove();
                 AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
                 pedp->Say(0xac, 0, 1.0f, 0, 0, 0);
                 break;
             case 0x10: {
-                int& money = gPlayerInfos[player].field_b8;
+                int& money = gPlayerInfos[player].m_nMoney;
                 money = (int)((float)money + revenue);
                 revenue = 0.0f;
                 AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
@@ -1034,7 +1034,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                 if (Func_469de0())
                     key = "PROP_2";
                 else {
-                    int& money = gPlayerInfos[gCurrentPlayer_45b].field_b8;
+                    int& money = gPlayerInfos[gCurrentPlayer_45b].m_nMoney;
                     if (money >= m_nAmmo) {
                         money -= m_nAmmo;
                         SetHelpMessage(0, 1, 0, 0);
@@ -1992,11 +1992,11 @@ void CPickups::DoMoneyEffects(CEntity* entity) {
 void CPickups::PickedUpOyster() {
     AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
     IncrementStat_572cd0(0xf3, 1.0f);
-    gPlayerInfos[0].field_b8 += 100;
+    gPlayerInfos[0].m_nMoney += 100;
     double cur = Func_56f540(0xf3);
     if (cur == (double)Func_56f540(0xf4)) {
         ShowGarageMessage_44aa80("OY_ALL", -1, 5000, -1);
-        gPlayerInfos[0].field_b8 += 100000;
+        gPlayerInfos[0].m_nMoney += 100000;
         return;
     }
     int totI = (int)Func_56f540(0xf4);
@@ -2010,12 +2010,12 @@ void CPickups::PickedUpHorseShoe() {
     IncrementStat_572cd0(0xf1, 1.0f);
     float ratio = 1000.0 / Func_56f540(0xf2);
     IncrementStat_572cd0(0xe9, ratio);
-    gPlayerInfos[0].field_b8 += 100;
+    gPlayerInfos[0].m_nMoney += 100;
     double cur = Func_56f540(0xf1);
     float tot2 = Func_56f540(0xf2);
     if (cur == (double)tot2) {
         ShowGarageMessage_44aa80("HO_ALL", -1, 5000, -1);
-        gPlayerInfos[0].field_b8 += 100000;
+        gPlayerInfos[0].m_nMoney += 100000;
         return;
     }
     int totI = (int)Func_56f540(0xf2);
@@ -2260,14 +2260,14 @@ void CPickups::PictureTaken() {
     if (bestIdx >= 0) {
         CPickup* p = &gPickups[bestIdx];
         p->Remove();
-        gPlayerInfos[0].field_b8 += 100;
+        gPlayerInfos[0].m_nMoney += 100;
         AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
         IncrementStat_572cd0(0xe7, 1.0f);
         float cur = Func_56f540(0xe7);
         float total = Func_56f540(0xe8);
         if ((double)cur == (double)total) {
             ShowGarageMessage_44aa80("SN_ALL", -1, 5000, -1);
-            gPlayerInfos[gCurrentPlayer_45b].field_b8 += 100000;
+            gPlayerInfos[gCurrentPlayer_45b].m_nMoney += 100000;
             return;
         }
         int totI = (int)Func_56f540(0xe8);

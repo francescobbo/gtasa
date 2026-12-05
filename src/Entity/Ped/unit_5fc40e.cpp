@@ -161,7 +161,7 @@ void CPed::ProcessBuoyancy() {
     if (!gBuoyancy.ProcessBuoyancy(this, k, &centre, &force)) {
         m_physicalFlags &= ~0x8000000u;
         if (Intel_5fd(this)->GetTaskSwim())
-            ((CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask())->field_54 = 1000.0f;
+            ((CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask())->m_fSwimStopTime = 1000.0f;
         return;
     }
     if ((field_46c & 1) && field_584) {
@@ -171,7 +171,7 @@ void CPed::ProcessBuoyancy() {
             if (Intel_5fd(this)->GetTaskSwim()) {
                 float ts = gTimeStep;
                 CTaskSimpleSwim* t = (CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask();
-                t->field_54 = ts + t->field_54;
+                t->m_fSwimStopTime = ts + t->m_fSwimStopTime;
             }
             return;
         }
@@ -211,7 +211,7 @@ void CPed::ProcessBuoyancy() {
         if ((field_46c & 1) && Intel_5fd(this)->GetTaskSwim()) {
             float ts = gTimeStep;
             CTaskSimpleSwim* t = (CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask();
-            t->field_54 = ts + t->field_54;
+            t->m_fSwimStopTime = ts + t->m_fSwimStopTime;
             return;
         }
         if (!m_playerData)
@@ -231,7 +231,7 @@ void CPed::ProcessBuoyancy() {
         ((CEventGroup*)((char*)m_intelligence + 0x68))->Add(&ev, false);
     } else {
         if (Intel_5fd(this)->GetTaskSwim()) {
-            ((CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask())->field_54 = 0.0f;
+            ((CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask())->m_fSwimStopTime = 0.0f;
             stop = true;
         } else if (Tasks_5fd(this)->GetSimplestActiveTask() && Tasks_5fd(this)->GetSimplestActiveTask()->GetTaskType() == 0xfe)
             stop = true;

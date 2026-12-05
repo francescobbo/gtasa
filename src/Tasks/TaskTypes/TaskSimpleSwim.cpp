@@ -87,7 +87,7 @@ void CTaskSimpleSwim::Func_6b57f0(void* ped) {
         *(float*)(*(char**)(p + 0x480) + 0x14) = 0.0f;
         return;
     }
-    short& state = this->field_a;
+    short& state = this->m_nSwimState;
     CPad* pad = ((CPed*)ped)->GetPad();
     if (state < 2) {
         if (pad->Func_5511a0()) {
@@ -111,7 +111,7 @@ extern double g_8a22b0;     // 0x8a22b0
 void CTaskSimpleSwim::Func_6b64c0(void* ped) {
     char* t = (char*)this;
     char* p = (char*)ped;
-    this->field_a = 0;
+    this->m_nSwimState = 0;
     char* ent = (this->field_20);
     if (!ent)
         return;
@@ -186,7 +186,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
     char* p = (char*)ped;
     float vx = 0.0f, vy = 0.0f, vz = 0.0f;
     float k = (float)g_8a1dc8;
-    switch (this->field_a) {
+    switch (this->m_nSwimState) {
         case 0:
         case 1:
         case 2: {
@@ -266,7 +266,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
                                pos[2], &surface, true, 0) != 0;
     if (inWater) {
         float fVar7 = 0.0f;
-        if (this->field_a == 4 && 0.0f <= (this->m_fStateChanger)) {
+        if (this->m_nSwimState == 4 && 0.0f <= (this->m_fStateChanger)) {
             if ((pos[2] + (float)g_8add88 <= surface) || ((this->m_fRotationX) <= (float)g_8a32e8)) {
                 if (0.0f <= (this->m_fRotationX)) {
                     if (pos[2] + (float)g_8add88 <= surface) {
@@ -299,7 +299,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
                 }
             } else {
                 *(int*)&this->m_fStateChanger = 0; // int store of 0 (the field is a float elsewhere)
-                this->field_a = 0;
+                this->m_nSwimState = 0;
             }
         }
         if (0.0f < k) {
@@ -377,7 +377,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
     else
         local_2c = *(float*)(*(char**)(p + 0x480) + 0x90);
     local_14 = local_30;
-    if (this->field_a == 0) {
+    if (this->m_nSwimState == 0) {
         void* fx = RwMatrixCreate();
         *(float*)((char*)fx + 0x30) = local_34;
         *(float*)((char*)fx + 0x34) = local_30;
@@ -401,7 +401,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         (this->field_5c)->Kill();
         (*(void**)&this->field_5c) = 0;
     }
-    short state = this->field_a;
+    short state = this->m_nSwimState;
     if (state != 3)
         this->m_bTriggerWaterSplash = 0;
     unsigned ev = 0;
@@ -526,8 +526,8 @@ bool CTaskSimpleSwim::MakeAbortable(void* p, int priority, void* event) {
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
         ped->field_534 = 1;
         ped->field_538 = 1;
-        if (field_c != 0xbf) {
-            CAnimBlendAssociation* anim = GetAssociation((char*)ped->m_rwObject,field_c);
+        if (m_AnimID != 0xbf) {
+            CAnimBlendAssociation* anim = GetAssociation((char*)ped->m_rwObject,m_AnimID);
             if (anim)
                 anim->blendDelta = -4.0f;
         }
@@ -562,10 +562,10 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
         ped->field_534 = 1;
         ped->field_538 = 1;
-    } else if (field_54 > g_949224 || (ped->field_46c & 0x100)) {
+    } else if (m_fSwimStopTime > g_949224 || (ped->field_46c & 0x100)) {
         CAnimBlendAssociation* anim = 0;
-        if (field_c != 0xbf)
-            anim = GetAssociation((char*)ped->m_rwObject,field_c);
+        if (m_AnimID != 0xbf)
+            anim = GetAssociation((char*)ped->m_rwObject,m_AnimID);
         ped->field_538 = 1;
         ped->field_534 = 1;
         int id = 3;
@@ -574,11 +574,11 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
                 anim->flags |= 8;
             else
                 anim->blendDelta = -4.0f;
-            if (field_c == 0x137) {
+            if (m_AnimID == 0x137) {
                 id = 0;
                 ped->field_534 = 4;
                 ped->field_538 = 4;
-            } else if (field_c == 0x138) {
+            } else if (m_AnimID == 0x138) {
                 id = 1;
                 ped->field_534 = 6;
                 ped->field_538 = 6;
@@ -590,13 +590,13 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
         ped->field_46c &= ~0x200u;
         if (ped->IsPlayer()) {
             float v;
-            if (field_58 > 0 && field_a != 4) {
+            if (m_nTimeStep > 0 && m_nSwimState != 4) {
                 Func_6b64c0(ped);
                 unsigned t = Func_41cbe0();
-                if (field_58 > t)
-                    field_58 -= t;
+                if (m_nTimeStep > t)
+                    m_nTimeStep -= t;
                 else
-                    field_58 = 0;
+                    m_nTimeStep = 0;
                 float* pos = ped->m_matrix ? (float*)((char*)ped->m_matrix + 0x30) : (float*)((char*)ped + 4);
                 CVector d;
                 float* tp = (float*)&field_14; // the target position (+0x14..+0x1c)
@@ -615,18 +615,18 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
                     ped->m_playerData->m_fMoveBlendRatio = 1.0f;
             } else {
                 Func_6b57f0(ped);
-                field_58 = 0;
+                m_nTimeStep = 0;
             }
             v = 1.0f;
             char flag = 0;
-            if (field_a == 4) {
+            if (m_nSwimState == 4) {
                 flag = 1;
                 CAnimBlendAssociation* a = GetAssociation((char*)ped->m_rwObject,0x13a);
                 if (a)
                     v = (float)(a->speed * a->blendAmount + 1.0);
             }
             ((CPlayerPed*)ped)->Func_627620(flag, v);
-            if (field_8 && field_a != 4) {
+            if (field_8 && m_nSwimState != 4) {
                 double breath = ped->m_playerData->m_fBreath;
                 if (GetStatModifier(8) * 0.5 > breath)
                     ped->Say(0x164, 0, 1.0f, 0, 0, 0);
@@ -634,7 +634,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
             ped->SetMoveState(0);
         } else {
             Func_6b64c0(ped);
-            if (field_a == 4) {
+            if (m_nSwimState == 4) {
                 CDamageCalc dc(0, gTimeStep, 0x35, 3, false);
                 CEventDamage ev(0, gTimeMs, 0x35, 3, 0, 0, (ped->field_46c >> 8) & 1);
                 if (ev.AffectsPed(ped))

@@ -14,41 +14,41 @@ extern float gTimeStep; // 0xc0fd50 time step
 CTaskSimpleIKChain::CTaskSimpleIKChain(const char* name, int a2, CVector a3, int a6, CEntity* a7, int a8, CVector a9,
                                        float a12, int a13, int a14) {
     field_3c = a12;
-    field_8 = a13;
-    field_c = a14;
-    field_18 = a2;
-    field_1c = a3;
-    field_16 = a6;
-    field_10 = 0;
-    field_28 = a7;
+    m_Duration = a13;
+    m_BlendDuration = a14;
+    m_EffectorBone = a2;
+    m_EffectorOffset = a3;
+    m_PivotBone = a6;
+    m_IKChain = 0;
+    m_TargetEntity = a7;
     field_2c = a8;
     field_30 = a9;
     if (a7) {
-        a7->RegisterReference(&field_28);
-        field_40 = 1;
+        a7->RegisterReference(&m_TargetEntity);
+        m_TargetEntityExisted = 1;
     } else
-        field_40 = 0;
-    field_54 = 0;
+        m_TargetEntityExisted = 0;
+    m_IsBlendingOut = 0;
 }
 
 // 0x655ec0
 CTaskSimpleIKChain::~CTaskSimpleIKChain() {
-    if (field_10) {
-        gIkMgr.Func_635ed0(field_10);
+    if (m_IKChain) {
+        gIkMgr.Func_635ed0(m_IKChain);
     }
-    if (field_28) {
-        field_28->CleanUpOldReference(&field_28);
+    if (m_TargetEntity) {
+        m_TargetEntity->CleanUpOldReference(&m_TargetEntity);
         return;
     }
 }
 
 // 0x655f30
 CTask* CTaskSimpleIKChain::Clone() {
-    CTaskSimpleIKChain* n = new CTaskSimpleIKChain(g_8a1d6c, field_18, field_1c, field_16, field_28, field_2c, field_30,
-                                                   field_3c, field_8, field_c);
-    if (((intptr_t)field_10) != 0) {
+    CTaskSimpleIKChain* n = new CTaskSimpleIKChain(g_8a1d6c, m_EffectorBone, m_EffectorOffset, m_PivotBone, m_TargetEntity, field_2c, field_30,
+                                                   field_3c, m_Duration, m_BlendDuration);
+    if (((intptr_t)m_IKChain) != 0) {
         n->field_44 = field_44; // sic: a failed allocation writes through null here too
-        n->field_48 = field_48;
+        n->m_EndTime = m_EndTime;
         n->field_4c = field_4c;
         n->field_50 = field_50;
     }
@@ -57,17 +57,17 @@ CTask* CTaskSimpleIKChain::Clone() {
 
 // 0x656060
 void CTaskSimpleIKChain::StartBlendOut(int time) {
-    if (!field_54) {
-        if (field_8 == -1)
-            field_8 = 0;
+    if (!m_IsBlendingOut) {
+        if (m_Duration == -1)
+            m_Duration = 0;
         int end = time + gTimeMs;
-        field_54 = 1;
-        field_48 = end;
+        m_IsBlendingOut = 1;
+        m_EndTime = end;
     }
 }
 
 // 0x656090
-int CTaskSimpleIKChain::Func_656090() { return (intptr_t)field_10; }
+int CTaskSimpleIKChain::Func_656090() { return (intptr_t)m_IKChain; }
 
 // the chain's blend: started through slot 9 when there is none; blends field_44 towards field_4c
 // over the blend time, lets go after the time (-1: never) or when the entity (+0x28) is gone
@@ -76,38 +76,38 @@ bool CTaskSimpleIKChain::ProcessPed(void* ped) {
     float dt = gTimeStep / 50.0;
     int now = gTimeMs;
     int step = (int)(dt * 1000.0);
-    if (!field_10) {
-        if (field_40 && !field_28)
+    if (!m_IKChain) {
+        if (m_TargetEntityExisted && !m_TargetEntity)
             return true;
         if (!CreateIKChain(ped))
             return true;
-        if (field_8 == -1) {
-            field_48 = -1;
+        if (m_Duration == -1) {
+            m_EndTime = -1;
             field_4c = 1.0f;
-            field_50 = field_c + gTimeMs;
+            field_50 = m_BlendDuration + gTimeMs;
         } else {
-            field_48 = field_8 + gTimeMs;
+            m_EndTime = m_Duration + gTimeMs;
             field_4c = 1.0f;
-            field_50 = field_c + gTimeMs;
+            field_50 = m_BlendDuration + gTimeMs;
         }
     } else {
-        if (field_8 != -1 && now > field_48) {
-            gIkMgr.Func_635ed0(field_10);
-            field_10 = (void*)(intptr_t)(0);
+        if (m_Duration != -1 && now > m_EndTime) {
+            gIkMgr.Func_635ed0(m_IKChain);
+            m_IKChain = (void*)(intptr_t)(0);
             return true;
         }
-        if (field_40 && !field_28) {
-            field_40 = 0;
-            ((IKChain_c*)field_10)->Func_635bc0(0);
-            if (!field_54) {
-                if (field_8 == -1)
-                    field_8 = 0;
-                field_48 = gTimeMs + 250;
-                field_54 = 1;
+        if (m_TargetEntityExisted && !m_TargetEntity) {
+            m_TargetEntityExisted = 0;
+            ((IKChain_c*)m_IKChain)->Func_635bc0(0);
+            if (!m_IsBlendingOut) {
+                if (m_Duration == -1)
+                    m_Duration = 0;
+                m_EndTime = gTimeMs + 250;
+                m_IsBlendingOut = 1;
             }
         }
-        if (field_8 != -1 && now >= field_48 - field_c) {
-            field_50 = field_48;
+        if (m_Duration != -1 && now >= m_EndTime - m_BlendDuration) {
+            field_50 = m_EndTime;
             field_4c = 0.0f;
         }
         if (now > field_50)
@@ -119,7 +119,7 @@ bool CTaskSimpleIKChain::ProcessPed(void* ped) {
             field_44 = (field_4c - field_44) * t + field_44;
         }
     }
-    ((IKChain_c*)field_10)->Func_635990(field_44);
+    ((IKChain_c*)m_IKChain)->Func_635990(field_44);
     return false;
 }
 
@@ -127,28 +127,28 @@ bool CTaskSimpleIKChain::ProcessPed(void* ped) {
 // 0x656210
 CTaskSimpleIKLookAt::CTaskSimpleIKLookAt(const char* name, CEntity* ent, int time, int bone, CVector offset, bool b,
                                          float f, int blend, char c) {
-    field_8 = time;
-    field_c = blend;
+    m_Duration = time;
+    m_BlendDuration = blend;
     field_3c = f;
     field_2c = bone;
     field_44 = 0.0f;
-    field_1c.x = 0.0f;
-    field_18 = 5;
+    m_EffectorOffset.x = 0.0f;
+    m_EffectorBone = 5;
     field_30.x = offset.x;
-    field_1c.y = 0.05f;
-    field_1c.z = 0.0f;
+    m_EffectorOffset.y = 0.05f;
+    m_EffectorOffset.z = 0.0f;
     field_30.y = offset.y;
     field_58 = b;
-    field_10 = (void*)(intptr_t)(0);
-    field_28 = ent;
+    m_IKChain = (void*)(intptr_t)(0);
+    m_TargetEntity = ent;
     field_30.z = offset.z;
     field_59 = c;
-    field_54 = 0;
+    m_IsBlendingOut = 0;
     if (ent) {
-        ent->RegisterReference(&field_28);
-        field_40 = 1;
+        ent->RegisterReference(&m_TargetEntity);
+        m_TargetEntityExisted = 1;
     } else
-        field_40 = 0;
+        m_TargetEntityExisted = 0;
 }
 
 // 0x6562e0
@@ -157,14 +157,14 @@ int CTaskSimpleIKLookAt::GetTaskType() { return 266; }
 // CTaskSimpleIKLookAt's Clone: the LookAt ctor (0x656210, 11 arguments) on the new 0x5c object
 // 0x656360
 CTask* CTaskSimpleIKLookAt::Clone() {
-    CTaskSimpleIKLookAt* n = new CTaskSimpleIKLookAt(g_8a1d6c, field_28, field_8, field_2c, field_30, field_58, field_3c,
-                                                     field_c, field_59);
-    if (((intptr_t)field_10) != 0) {
+    CTaskSimpleIKLookAt* n = new CTaskSimpleIKLookAt(g_8a1d6c, m_TargetEntity, m_Duration, field_2c, field_30, field_58, field_3c,
+                                                     m_BlendDuration, field_59);
+    if (((intptr_t)m_IKChain) != 0) {
         n->field_44 = field_44;
-        n->field_48 = field_48;
+        n->m_EndTime = m_EndTime;
         n->field_4c = field_4c;
         n->field_50 = field_50;
-        n->field_16 = field_16;
+        n->m_PivotBone = m_PivotBone;
     }
     return n;
 }
@@ -172,17 +172,17 @@ CTask* CTaskSimpleIKLookAt::Clone() {
 // slot 9: a look-at chain from 0xca21e0 (type 4), bone 5 limits
 // 0x656410
 bool CTaskSimpleIKLookAt::CreateIKChain(void* ped) {
-    field_16 = 4;
-    field_10 = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 0, (intptr_t)ped, field_18, field_1c, 4, (intptr_t)field_28,
+    m_PivotBone = 4;
+    m_IKChain = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 0, (intptr_t)ped, m_EffectorBone, m_EffectorOffset, 4, (intptr_t)m_TargetEntity,
                                   field_2c, field_30, field_3c, field_59);
-    if (!field_10)
+    if (!m_IKChain)
         return false;
-    ((IKChain_c*)field_10)->Func_6362c0(5, false, true, false, 1);
+    ((IKChain_c*)m_IKChain)->Func_6362c0(5, false, true, false, 1);
     return true;
 }
 
 // 0x656570
-int CTaskSimpleIKChain::Func_656570() { return (intptr_t)field_28; }
+int CTaskSimpleIKChain::Func_656570() { return (intptr_t)m_TargetEntity; }
 
 // 0x656580
 CVector* CTaskSimpleIKChain::Func_656580(CVector* p0) {
@@ -202,24 +202,24 @@ extern float g_8a3244; // 0x8a3244
 CTaskSimpleIKPointArm::CTaskSimpleIKPointArm(const char* name, int chain, CEntity* a4, int a5, CVector pos, float a7,
                                              int a8) {
     this->field_58 = chain;
-    field_c = a8;
-    field_10 = (void*)(intptr_t)(0);
-    field_18 = (short)(chain == 0 ? 0x18 : 0x22);
-    field_1c.x = g_8a3244;
-    field_1c.y = 0.0f;
-    field_1c.z = 0.0f;
+    m_BlendDuration = a8;
+    m_IKChain = (void*)(intptr_t)(0);
+    m_EffectorBone = (short)(chain == 0 ? 0x18 : 0x22);
+    m_EffectorOffset.x = g_8a3244;
+    m_EffectorOffset.y = 0.0f;
+    m_EffectorOffset.z = 0.0f;
     field_3c = a7;
     field_44 = 0.0f;
     field_2c = a5;
     field_30 = pos;
-    field_8 = 999999;
-    field_54 = 0;
-    field_28 = a4;
+    m_Duration = 999999;
+    m_IsBlendingOut = 0;
+    m_TargetEntity = a4;
     if (a4 != 0) {
-        a4->RegisterReference(&field_28);
-        field_40 = 1;
+        a4->RegisterReference(&m_TargetEntity);
+        m_TargetEntityExisted = 1;
     } else {
-        field_40 = 0;
+        m_TargetEntityExisted = 0;
     }
 }
 
@@ -228,11 +228,11 @@ int CTaskSimpleIKPointArm::GetTaskType() { return 272; }
 
 // 0x656710
 CTask* CTaskSimpleIKPointArm::Clone() {
-    CTaskSimpleIKPointArm* n = new CTaskSimpleIKPointArm(g_8a1d6c, this->field_58, field_28, field_2c, field_30,
-                                                         field_3c, field_c);
-    if (((intptr_t)field_10) != 0) {
+    CTaskSimpleIKPointArm* n = new CTaskSimpleIKPointArm(g_8a1d6c, this->field_58, m_TargetEntity, field_2c, field_30,
+                                                         field_3c, m_BlendDuration);
+    if (((intptr_t)m_IKChain) != 0) {
         n->field_44 = field_44; // sic: a failed allocation writes through null here too
-        n->field_48 = field_48;
+        n->m_EndTime = m_EndTime;
         n->field_4c = field_4c;
         n->field_50 = field_50;
     }
@@ -244,28 +244,28 @@ CTask* CTaskSimpleIKPointArm::Clone() {
 // how long (time ms) and the blend time; a running chain takes the target over (0x635b80, 0x635ba0, 0x635bc0)
 void CTaskSimpleIKLookAt::Func_6564b0(int unused0, CPed* ped, CEntity* entity, int time, int boneId, CVector offset,
                                       bool useTorso, float speed, int blendTime, int priority) {
-    if (field_28)
-        field_28->CleanUpOldReference(&field_28);
-    field_28 = entity;
+    if (m_TargetEntity)
+        m_TargetEntity->CleanUpOldReference(&m_TargetEntity);
+    m_TargetEntity = entity;
     if (entity) {
-        entity->RegisterReference(&field_28);
-        field_40 = 1;
+        entity->RegisterReference(&m_TargetEntity);
+        m_TargetEntityExisted = 1;
     } else {
-        field_40 = 0;
+        m_TargetEntityExisted = 0;
     }
     field_3c = speed;
     field_30 = offset;
     field_58 = useTorso;
     field_2c = boneId;
-    field_8 = time;
-    field_c = blendTime;
+    m_Duration = time;
+    m_BlendDuration = blendTime;
     field_4c = 1.0f;
-    field_48 = time + gTimeMs;
+    m_EndTime = time + gTimeMs;
     field_50 = gTimeMs + blendTime;
-    field_54 = 0;
-    if (field_10) {
-        IKChain_c* chain = (IKChain_c*)field_10;
-        chain->Func_635b80((int)field_28);
+    m_IsBlendingOut = 0;
+    if (m_IKChain) {
+        IKChain_c* chain = (IKChain_c*)m_IKChain;
+        chain->Func_635b80((int)m_TargetEntity);
         chain->Func_635ba0(field_2c, field_30);
         chain->Func_635bc0(1);
     }
@@ -281,9 +281,9 @@ CTaskSimpleIKLookAt::~CTaskSimpleIKLookAt() {}
 // slot 9 of CTaskSimpleIKChain: the base chain (bone 3, no blend limits), the LookAt override sets field_16 first
 // 0x655ff0
 bool CTaskSimpleIKChain::CreateIKChain(void* ped) {
-    void* chain = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 3, (intptr_t)ped, field_18, field_1c, field_16, (intptr_t)field_28,
+    void* chain = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 3, (intptr_t)ped, m_EffectorBone, m_EffectorOffset, m_PivotBone, (intptr_t)m_TargetEntity,
                                      field_2c, field_30, field_3c, 3);
-    field_10 = chain;
+    m_IKChain = chain;
     if (chain)
         return true;
     return false;
@@ -299,9 +299,9 @@ CTaskSimpleIKPointArm::~CTaskSimpleIKPointArm() {}
 // the point-arm chain: bone 3 with the blend (field_58 selects the second arg), field_16 = 4 before the call
 // 0x6567b0
 bool CTaskSimpleIKPointArm::CreateIKChain(void* ped) {
-    field_16 = 4;
-    void* chain = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, (this->field_58 != 0) + 1, (intptr_t)ped, field_18,
-                                     field_1c, 4, (intptr_t)field_28, field_2c, field_30, field_3c, 3);
-    field_10 = chain;
+    m_PivotBone = 4;
+    void* chain = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, (this->field_58 != 0) + 1, (intptr_t)ped, m_EffectorBone,
+                                     m_EffectorOffset, 4, (intptr_t)m_TargetEntity, field_2c, field_30, field_3c, 3);
+    m_IKChain = chain;
     return chain != 0;
 }

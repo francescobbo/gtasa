@@ -34,7 +34,7 @@ CTask* CTaskSimpleUseAtm::Clone() { return new CTaskSimpleUseAtm(); }
 int CTaskSimpleRunTimedAnim::GetTaskType() { return (*(unsigned short*)&this->field_30); }
 
 // 0x493930
-CTask* CTaskSimpleLookAbout::Clone() { return new CTaskSimpleLookAbout(field_20); }
+CTask* CTaskSimpleLookAbout::Clone() { return new CTaskSimpleLookAbout(m_durationMs); }
 typedef char CTaskSimpleLookAbout_size_check[sizeof(CTaskSimpleLookAbout) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x4939b0
@@ -90,7 +90,7 @@ CTask* CTaskComplexWanderStandard::Clone() {
     if (!storage)
         return 0;
     const char* bytes = (const char*)this;
-    return ::new (storage) CTaskComplexWanderStandard((*(const int*)&this->field_c),
+    return ::new (storage) CTaskComplexWanderStandard((*(const int*)&this->m_nMoveState),
                                                       bytes[0x10], bytes[0x24] & 1);
 }
 
@@ -114,7 +114,7 @@ CTask* CTaskComplexWanderCriminal::Clone() {
     if (!storage)
         return 0;
     const char* bytes = (const char*)this;
-    return ::new (storage) CTaskComplexWanderCriminal((*(const int*)&this->field_c), bytes[0x10], bytes[0x24] & 1);
+    return ::new (storage) CTaskComplexWanderCriminal((*(const int*)&this->m_nMoveState), bytes[0x10], bytes[0x24] & 1);
 }
 
 // 0x494000 target: ??_GCTaskComplexWanderCriminal@@UAEPAXI@Z
@@ -167,7 +167,7 @@ void CTaskIntFieldSetters::Func_4941c0(int a0) { field_14 = a0; }
 void CTaskIntFieldSetters::Func_4941d0(int a0) { field_1c = a0; }
 
 // 0x4942e0
-CTask* CTaskSimpleHandsUp::Clone() { return new CTaskSimpleHandsUp(field_20); }
+CTask* CTaskSimpleHandsUp::Clone() { return new CTaskSimpleHandsUp(m_durationMs); }
 
 // 0x494390 target: ??_GCTaskSimpleLookAbout@@UAEPAXI@Z
 

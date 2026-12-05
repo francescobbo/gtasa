@@ -94,8 +94,8 @@ public:
     CPedTaskPair pairs_14c[8];                                                           // +0x14c
     CPedTaskPair pairs_1ec[8];                                                           // +0x1ec default tasks
     CPedGroupDefaultTaskAllocator* defaultAllocator;                                     // +0x28c
-    class CTaskAllocator* field_290;                                                     // +0x290 owned
-    class CTaskAllocator* field_294;                                                     // +0x294 owned (made by 0x618090 for the event)
+    class CTaskAllocator* m_PrimaryTaskAllocator;                                                     // +0x290 owned (gta-reversed, by use)
+    class CTaskAllocator* m_EventResponseTaskAllocator;                                                     // +0x294 owned (made by 0x618090 for the event) (gta-reversed, by use)
     int field_298;                                                                       // +0x298
     int field_29c;                                                                       // +0x29c
 };

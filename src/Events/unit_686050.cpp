@@ -38,7 +38,7 @@ CEventPassObject::CEventPassObject(CEntity* e, bool b) {
     field_c = e;
     if (e)
         e->RegisterReference((CEntity**)&field_c);
-    field_10 = b;
+    m_dontPassObject = b;
 }
 
 // 0x6862b0
@@ -54,7 +54,7 @@ int CEventPassObject::GetEventType() { return 89; }
 int CEventPassObject::GetLifeTime() { return 0; }
 
 // 0x686330
-CEvent* CEventPassObject::Clone() { return new CEventPassObject(field_c, field_10); }
+CEvent* CEventPassObject::Clone() { return new CEventPassObject(field_c, m_dontPassObject); }
 
 // 0x6863b0
 bool CEventPassObject::AffectsPed(void* p) { return true; }

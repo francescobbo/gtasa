@@ -39,10 +39,10 @@ public:
     char pad_12d[3];
     int field_130;     // +0x130 frame counter of the last scan
     int field_134;     // +0x134 time of the last scan
-    float field_138;   // +0x138 how far ahead of the player the area's centre lies (gta-reversed m_fRadius, 30.0)
+    float m_fRadius;   // +0x138 how far ahead of the player the area's centre lies (gta-reversed m_fRadius, 30.0)
     CVector field_13c; // +0x13c the area's centre (updated once a frame)
     CVector field_148; // +0x148 the camera-to-player direction in 2d (or the player's forward)
-    char field_154;    // +0x154 (gta-reversed m_nInterestingEvent, -1)
+    char m_nInterestingEvent;    // +0x154 (gta-reversed m_nInterestingEvent, -1)
     char pad_155[3];
 };
 typedef char CInterestingEvents_size_check[sizeof(CInterestingEvents) == 0x158 || sizeof(void*) != 4 ? 1 : -1];

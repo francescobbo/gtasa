@@ -1968,7 +1968,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         case 0x966: { // ped (handle): intelligence 0x61d410 record +0xa -> value
             CollectParameters(1);
             CPed* p = (CPed*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            gScriptParams[0].iParam = ((CTaskSimpleSwim*)((CPedIntelligence*)(*(char**)&p->m_intelligence))->GetTaskSwim())->field_a;
+            gScriptParams[0].iParam = ((CTaskSimpleSwim*)((CPedIntelligence*)(*(char**)&p->m_intelligence))->GetTaskSwim())->m_nSwimState;
             StoreParameters(1);
             return 0;
         }
@@ -4690,10 +4690,10 @@ char CRunningScript::ProcessCommands500To599(int command) {
             CPlayerPedData* q = gPlayers_b3[gScriptParams[0].iParam].m_ped->m_playerData;
             CWanted* e = q ? q->m_pWanted : 0; // a null deref in the original when there is none
             if (gScriptParams[1].iParam) {
-                e->field_1e |= 1;
+                e->m_Flags |= 1;
                 Func_57fea0();
             } else {
-                e->field_1e &= 0xfe;
+                e->m_Flags &= 0xfe;
             }
             return 0;
         }
@@ -7403,10 +7403,10 @@ char CRunningScript::ProcessCommands900To999(int command) {
             CPlayerPedData* q = gPlayers_c7[gScriptParams[0].iParam].m_ped->m_playerData;
             CWanted* e = q ? q->m_pWanted : 0; // a null deref in the original when there is none
             if (gScriptParams[1].iParam) {
-                e->field_1e |= 4;
+                e->m_Flags |= 4;
                 Func_57fea0();
             } else {
-                e->field_1e &= 0xfb;
+                e->m_Flags &= 0xfb;
             }
             return 0;
         }
@@ -9243,7 +9243,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
             CollectParameters(1);
             CVehicle* veh = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             char r = 0;
-            if (veh->field_490)
+            if (veh->m_pFire)
                 r = 1;
             if (veh->m_nVehicleType == 0 && (unsigned)((CAutomobile*)veh)->m_damageManager.GetEngineStatus() >= 0xe1)
                 r = 1;
@@ -10282,7 +10282,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             CPed* ped = (CPed*)(h != -1 ? (char*)gPedPool->GetAtRef(h) : (char*)command); // sic: the original leaves the parameter slot as is
             char r = 0;
             if (veh) {
-                CEntity* e = veh->field_50c;
+                CEntity* e = veh->m_pLastDamageEntity;
                 if (e) {
                     if (h != -1) {
                         if (e == (CEntity*)ped)
@@ -10302,7 +10302,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             CVehicle* other = (CVehicle*)(gScriptParams[1].iParam != -1 ? (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam) : (char*)command);
             char r = 0;
             if (veh) {
-                CEntity* e = veh->field_50c;
+                CEntity* e = veh->m_pLastDamageEntity;
                 if (e) {
                     if (gScriptParams[1].iParam != -1) {
                         if (e == (CEntity*)other)
@@ -10647,7 +10647,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             CollectParameters(1);
             CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             if (v)
-                v->field_50c = 0;
+                v->m_pLastDamageEntity = 0;
             return 0;
         }
         case 0x555: // char (handle) 0x602690 (param 1)

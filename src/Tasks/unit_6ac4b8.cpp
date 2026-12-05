@@ -118,13 +118,13 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
     }
     if (!field_1c) {
         ped->field_46c |= 0x200;
-        if (field_24_b0) {
+        if (m_bUsingJumpGlide) {
             field_1c = GetAssociation(ped->m_rwObject, 0x76);
             if (!field_1c)
                 field_1c = GetAssociation(ped->m_rwObject, 0x80);
             if (!field_1c || (field_1c->blendAmount < 1.0f && field_1c->blendDelta <= 0.0f))
                 CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x76, 4.0f); // sic: not stored
-        } else if (field_24_b1) {
+        } else if (m_bUsingFallGlide) {
             if (ped->m_vecMoveSpeed.z <= 0.0f) {
                 field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x79, 4.0f);
                 field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
@@ -144,8 +144,8 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
     if (a && a->animId == 0x80 && !(ped->field_46c & 1) && a->currentTime < a->hier->totalTime && (a->blendAmount >= 1.0f || a->blendDelta > 0.0f)) {
         float f = ped->m_mass * 0.0028 * gTimeStep;
         ped->ApplyMoveForceXYZ(0.0f, 0.0f, f);
-    } else if ((ped->m_vecMoveSpeed.z > 0.0f && (ped->m_vecMoveSpeed.x != 0.0f || ped->m_vecMoveSpeed.y != 0.0f || ped->m_vecMoveSpeed.z != 0.0f)) || (!field_24_b1 && (ped->m_pedState == 0x36 || ped->m_pedState == 0x37))) {
-        if (!field_24_b1 && m_Parent && m_Parent->m_Parent && m_Parent->m_Parent->GetTaskType() == 0xd3) {
+    } else if ((ped->m_vecMoveSpeed.z > 0.0f && (ped->m_vecMoveSpeed.x != 0.0f || ped->m_vecMoveSpeed.y != 0.0f || ped->m_vecMoveSpeed.z != 0.0f)) || (!m_bUsingFallGlide && (ped->m_pedState == 0x36 || ped->m_pedState == 0x37))) {
+        if (!m_bUsingFallGlide && m_Parent && m_Parent->m_Parent && m_Parent->m_Parent->GetTaskType() == 0xd3) {
             CMatrix* m = ped->m_matrix;
             float d = m->up.y * ped->m_vecMoveSpeed.y + m->up.x * ped->m_vecMoveSpeed.x + m->up.z * ped->m_vecMoveSpeed.z;
             if (d < 0.05 && field_28 < 1000) {
@@ -166,7 +166,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
         bool hit = ped->field_46c & 1;
         if (!hit)
             hit = ProcessVerticalLine(&pos, zStop, &col, &hitEnt, true, true, false, true, false, false, 0);
-        if (field_24_b1) {
+        if (m_bUsingFallGlide) {
             if (ped->m_vecMoveSpeed.z <= 0.0f && ped->m_vecMoveSpeed.z > g_948de4) {
                 if (++field_28 > g_948de0) {
                     ped->field_46c |= 1;
@@ -178,7 +178,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
         if (hit) {
         landed:
             if (ped->m_matrix->pos.z - col.point.z < 1.3 || (ped->field_46c & 1) || ped->m_attachedTo) {
-                if (field_1c && field_24_b1) {
+                if (field_1c && m_bUsingFallGlide) {
                     field_1c->blendDelta = -1000.0f;
                     field_1c->flags |= 4;
                     field_1c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
@@ -193,7 +193,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
             field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
         }
     }
-    if (field_24_b0 && !field_38 && ped->m_pedState != 0x36 && ped->m_pedState != 0x37 && ped->IsPlayer() && !gCurrArea && ped->m_vecMoveSpeed.z > -0.2 && ped->m_vecMoveSpeed.Magnitude2D() > 0.05) {
+    if (m_bUsingJumpGlide && !field_38 && ped->m_pedState != 0x36 && ped->m_pedState != 0x37 && ped->IsPlayer() && !gCurrArea && ped->m_vecMoveSpeed.z > -0.2 && ped->m_vecMoveSpeed.Magnitude2D() > 0.05) {
         CTaskComplexInAirAndLand* t = 0;
         if (m_Parent && m_Parent->GetTaskType() == 0xf0) {
             t = (CTaskComplexInAirAndLand*)m_Parent;
@@ -326,7 +326,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         self[0xe] = self[0xd];
     }
 
-    signed char state = this->field_e;
+    signed char state = this->m_HeightForPos;
     if (state >= 1) {
         float offHoriz = 0.0f;
         float offZ = 0.0f;
@@ -519,7 +519,7 @@ check_finish:
     if (pad && pad->GetExitVehicle()) {
         MakeAbortable(p, 1, 0);
     } else {
-        signed char curState = this->field_e;
+        signed char curState = this->m_HeightForPos;
         if ((curState == 3 || curState == 5) && anim && (anim->flags & 1)) {
             if (!Func_6ac6c0(p, &climbPos, heading)) {
                 MakeAbortable(p, 1, 0);

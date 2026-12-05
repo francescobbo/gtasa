@@ -10,9 +10,9 @@
 // 0x6a4440
 CTaskSimpleInAir::CTaskSimpleInAir(unsigned char a0, unsigned char a1, unsigned char a2) {
     field_20 = 0.0f;
-    field_24_b0 = a0;
-    field_24_b1 = a1;
-    field_24_b2 = a2;
+    m_bUsingJumpGlide = a0;
+    m_bUsingFallGlide = a1;
+    m_bUsingClimbJump = a2;
     field_1c = 0;
     field_28 = 0;
     field_2c = 0;

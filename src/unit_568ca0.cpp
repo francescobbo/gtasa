@@ -3608,21 +3608,21 @@ extern unsigned char gTimeCyc_c0d2a0[8][23]; // 0xc0d2a0
 extern unsigned char gTimeCyc_c0d1e8[8][23]; // 0xc0d1e8
 // 0x577c50
 CColourSet::CColourSet(int hour, int weather) {
-    field_0 = gTimeCyc_c0f5d8[hour][weather];
-    field_4 = gTimeCyc_c0f520[hour][weather];
-    field_8 = gTimeCyc_c0f468[hour][weather];
-    field_c = gTimeCyc_c0f3b0[hour][weather];
-    field_10 = gTimeCyc_c0f2f8[hour][weather];
-    field_14 = gTimeCyc_c0f240[hour][weather];
+    m_fAmbientRed = gTimeCyc_c0f5d8[hour][weather];
+    m_fAmbientGreen = gTimeCyc_c0f520[hour][weather];
+    m_fAmbientBlue = gTimeCyc_c0f468[hour][weather];
+    m_fAmbientRed_Obj = gTimeCyc_c0f3b0[hour][weather];
+    m_fAmbientGreen_Obj = gTimeCyc_c0f2f8[hour][weather];
+    m_fAmbientBlue_Obj = gTimeCyc_c0f240[hour][weather];
     field_24 = gTimeCyc[hour][weather];
-    field_26 = gTimeCyc_c0f0d0[hour][weather];
+    m_nSkyTopGreen = gTimeCyc_c0f0d0[hour][weather];
     field_28 = gTimeCyc_c0f018[hour][weather];
-    field_2a = gTimeCyc_c0ef60[hour][weather];
+    m_nSkyBottomRed = gTimeCyc_c0ef60[hour][weather];
     field_2c = gTimeCyc_c0eea8[hour][weather];
-    field_2e = gTimeCyc_c0edf0[hour][weather];
-    field_30 = gTimeCyc_c0ed38[hour][weather];
-    field_32 = gTimeCyc_c0ec80[hour][weather];
-    field_34 = gTimeCyc_c0ebc8[hour][weather];
+    m_nSkyBottomBlue = gTimeCyc_c0edf0[hour][weather];
+    m_nSunCoreRed = gTimeCyc_c0ed38[hour][weather];
+    m_nSunCoreGreen = gTimeCyc_c0ec80[hour][weather];
+    m_nSunCoreBlue = gTimeCyc_c0ebc8[hour][weather];
     field_36 = gTimeCyc_c0eb10[hour][weather];
     field_38 = gTimeCyc_c0ea58[hour][weather];
     field_3a = gTimeCyc_c0e9a0[hour][weather];
@@ -3637,17 +3637,17 @@ CColourSet::CColourSet(int hour, int weather) {
     field_58 = gTimeCyc_c0e1b8[hour][weather];
     field_5c = gTimeCyc_c0e100[hour][weather];
     field_5e = gTimeCyc_c0e048[hour][weather];
-    field_60 = gTimeCyc_c0df90[hour][weather];
-    field_62 = gTimeCyc_c0ded8[hour][weather];
-    field_64 = gTimeCyc_c0de20[hour][weather];
-    field_66 = gTimeCyc_c0dd68[hour][weather];
-    field_68 = gTimeCyc_c0dcb0[hour][weather];
-    field_6c = gTimeCyc_c0dbf8[hour][weather];
-    field_70 = gTimeCyc_c0db40[hour][weather];
-    field_74 = gTimeCyc_c0da88[hour][weather];
-    field_78 = gTimeCyc_c0d9d0[hour][weather];
-    field_7c = gTimeCyc_c0d918[hour][weather];
-    field_80 = gTimeCyc_c0d860[hour][weather];
+    m_nLowCloudsBlue = gTimeCyc_c0df90[hour][weather];
+    m_nFluffyCloudsBottomRed = gTimeCyc_c0ded8[hour][weather];
+    m_nFluffyCloudsBottomGreen = gTimeCyc_c0de20[hour][weather];
+    m_nFluffyCloudsBottomBlue = gTimeCyc_c0dd68[hour][weather];
+    m_fWaterRed = gTimeCyc_c0dcb0[hour][weather];
+    m_fWaterGreen = gTimeCyc_c0dbf8[hour][weather];
+    m_fWaterBlue = gTimeCyc_c0db40[hour][weather];
+    m_fWaterAlpha = gTimeCyc_c0da88[hour][weather];
+    m_fPostFx1Red = gTimeCyc_c0d9d0[hour][weather];
+    m_fPostFx1Green = gTimeCyc_c0d918[hour][weather];
+    m_fPostFx1Blue = gTimeCyc_c0d860[hour][weather];
     field_84 = gTimeCyc_c0d7a8[hour][weather];
     field_88 = gTimeCyc_c0d6f0[hour][weather];
     field_8c = gTimeCyc_c0d638[hour][weather];
@@ -3685,31 +3685,31 @@ int Func_577fe0(int a, float fa, int b, float fb) {
 void CColourSet::Interpolate(CColourSet* a, CColourSet* b, float fa, float fb, bool skipSome) {
     if (!skipSome) {
         field_24 = (unsigned short)((float)(a->field_24 * fa) + (float)(b->field_24 * fb));
-        field_26 = (unsigned short)((float)(a->field_26 * fa) + (float)(b->field_26 * fb));
+        m_nSkyTopGreen = (unsigned short)((float)(a->m_nSkyTopGreen * fa) + (float)(b->m_nSkyTopGreen * fb));
         field_28 = (unsigned short)((float)(a->field_28 * fa) + (float)(b->field_28 * fb));
-        field_2a = (unsigned short)((float)(a->field_2a * fa) + (float)(b->field_2a * fb));
+        m_nSkyBottomRed = (unsigned short)((float)(a->m_nSkyBottomRed * fa) + (float)(b->m_nSkyBottomRed * fb));
         field_2c = (unsigned short)((float)(a->field_2c * fa) + (float)(b->field_2c * fb));
-        field_2e = (unsigned short)((float)(a->field_2e * fa) + (float)(b->field_2e * fb));
-        field_30 = (unsigned short)((float)(a->field_30 * fa) + (float)(b->field_30 * fb));
-        field_32 = (unsigned short)((float)(a->field_32 * fa) + (float)(b->field_32 * fb));
-        field_34 = (unsigned short)((float)(a->field_34 * fa) + (float)(b->field_34 * fb));
+        m_nSkyBottomBlue = (unsigned short)((float)(a->m_nSkyBottomBlue * fa) + (float)(b->m_nSkyBottomBlue * fb));
+        m_nSunCoreRed = (unsigned short)((float)(a->m_nSunCoreRed * fa) + (float)(b->m_nSunCoreRed * fb));
+        m_nSunCoreGreen = (unsigned short)((float)(a->m_nSunCoreGreen * fa) + (float)(b->m_nSunCoreGreen * fb));
+        m_nSunCoreBlue = (unsigned short)((float)(a->m_nSunCoreBlue * fa) + (float)(b->m_nSunCoreBlue * fb));
         field_36 = (unsigned short)((float)(a->field_36 * fa) + (float)(b->field_36 * fb));
         field_38 = (unsigned short)((float)(a->field_38 * fa) + (float)(b->field_38 * fb));
         field_3a = (unsigned short)((float)(a->field_3a * fa) + (float)(b->field_3a * fb));
         field_3c = (float)(a->field_3c * fa) + (float)(b->field_3c * fb);
         field_5c = (unsigned short)((float)(a->field_5c * fa) + (float)(b->field_5c * fb));
         field_5e = (unsigned short)((float)(a->field_5e * fa) + (float)(b->field_5e * fb));
-        field_60 = (unsigned short)((float)(a->field_60 * fa) + (float)(b->field_60 * fb));
-        field_62 = (unsigned short)((float)(a->field_62 * fa) + (float)(b->field_62 * fb));
-        field_64 = (unsigned short)((float)(a->field_64 * fa) + (float)(b->field_64 * fb));
-        field_66 = (unsigned short)((float)(a->field_66 * fa) + (float)(b->field_66 * fb));
+        m_nLowCloudsBlue = (unsigned short)((float)(a->m_nLowCloudsBlue * fa) + (float)(b->m_nLowCloudsBlue * fb));
+        m_nFluffyCloudsBottomRed = (unsigned short)((float)(a->m_nFluffyCloudsBottomRed * fa) + (float)(b->m_nFluffyCloudsBottomRed * fb));
+        m_nFluffyCloudsBottomGreen = (unsigned short)((float)(a->m_nFluffyCloudsBottomGreen * fa) + (float)(b->m_nFluffyCloudsBottomGreen * fb));
+        m_nFluffyCloudsBottomBlue = (unsigned short)((float)(a->m_nFluffyCloudsBottomBlue * fa) + (float)(b->m_nFluffyCloudsBottomBlue * fb));
     }
-    field_0 = (float)(a->field_0 * fa) + (float)(b->field_0 * fb);
-    field_4 = (float)(a->field_4 * fa) + (float)(b->field_4 * fb);
-    field_8 = (float)(a->field_8 * fa) + (float)(b->field_8 * fb);
-    field_c = (float)(a->field_c * fa) + (float)(b->field_c * fb);
-    field_10 = (float)(a->field_10 * fa) + (float)(b->field_10 * fb);
-    field_14 = (float)(a->field_14 * fa) + (float)(b->field_14 * fb);
+    m_fAmbientRed = (float)(a->m_fAmbientRed * fa) + (float)(b->m_fAmbientRed * fb);
+    m_fAmbientGreen = (float)(a->m_fAmbientGreen * fa) + (float)(b->m_fAmbientGreen * fb);
+    m_fAmbientBlue = (float)(a->m_fAmbientBlue * fa) + (float)(b->m_fAmbientBlue * fb);
+    m_fAmbientRed_Obj = (float)(a->m_fAmbientRed_Obj * fa) + (float)(b->m_fAmbientRed_Obj * fb);
+    m_fAmbientGreen_Obj = (float)(a->m_fAmbientGreen_Obj * fa) + (float)(b->m_fAmbientGreen_Obj * fb);
+    m_fAmbientBlue_Obj = (float)(a->m_fAmbientBlue_Obj * fa) + (float)(b->m_fAmbientBlue_Obj * fb);
     field_40 = (float)(a->field_40 * fa) + (float)(b->field_40 * fb);
     field_44 = (float)(a->field_44 * fa) + (float)(b->field_44 * fb);
     field_48 = (short)((float)(a->field_48 * fa) + (float)(b->field_48 * fb));
@@ -3717,9 +3717,9 @@ void CColourSet::Interpolate(CColourSet* a, CColourSet* b, float fa, float fb, b
     field_4c = (short)((float)(a->field_4c * fa) + (float)(b->field_4c * fb));
     field_50 = (float)(a->field_50 * fa) + (float)(b->field_50 * fb);
     field_54 = (float)(a->field_54 * fa) + (float)(b->field_54 * fb);
-    field_78 = (float)(a->field_78 * fa) + (float)(b->field_78 * fb);
-    field_7c = (float)(a->field_7c * fa) + (float)(b->field_7c * fb);
-    field_80 = (float)(a->field_80 * fa) + (float)(b->field_80 * fb);
+    m_fPostFx1Red = (float)(a->m_fPostFx1Red * fa) + (float)(b->m_fPostFx1Red * fb);
+    m_fPostFx1Green = (float)(a->m_fPostFx1Green * fa) + (float)(b->m_fPostFx1Green * fb);
+    m_fPostFx1Blue = (float)(a->m_fPostFx1Blue * fa) + (float)(b->m_fPostFx1Blue * fb);
     field_84 = (float)(a->field_84 * fa) + (float)(b->field_84 * fb);
     field_88 = (float)(a->field_88 * fa) + (float)(b->field_88 * fb);
     field_8c = (float)(a->field_8c * fa) + (float)(b->field_8c * fb);
@@ -3731,10 +3731,10 @@ void CColourSet::Interpolate(CColourSet* a, CColourSet* b, float fa, float fb, b
     field_a0 = (unsigned short)((float)(a->field_a0 * fa) + (float)(b->field_a0 * fb));
     field_a4 = (float)(a->field_a4 * fa) + (float)(b->field_a4 * fb);
     field_a8 = (float)(a->field_a8 * fa) + (float)(b->field_a8 * fb);
-    field_68 = (float)(a->field_68 * fa) + (float)(b->field_68 * fb);
-    field_6c = (float)(a->field_6c * fa) + (float)(b->field_6c * fb);
-    field_70 = (float)(a->field_70 * fa) + (float)(b->field_70 * fb);
-    field_74 = (float)(a->field_74 * fa) + (float)(b->field_74 * fb);
+    m_fWaterRed = (float)(a->m_fWaterRed * fa) + (float)(b->m_fWaterRed * fb);
+    m_fWaterGreen = (float)(a->m_fWaterGreen * fa) + (float)(b->m_fWaterGreen * fb);
+    m_fWaterBlue = (float)(a->m_fWaterBlue * fa) + (float)(b->m_fWaterBlue * fb);
+    m_fWaterAlpha = (float)(a->m_fWaterAlpha * fa) + (float)(b->m_fWaterAlpha * fb);
 }
 
 extern int g_c0d05c; // 0xc0d05c

@@ -138,25 +138,25 @@ bool CPedAttractor::Func_606980(CPed* ped) {
 // direction from the effect, jittered by +0x54 across (not for the head)
 // 0x6069e0
 void CPedAttractor::ComputeAttractPos(int a0, int a1) {
-    if (!field_4)
+    if (!m_Fx)
         return;
     CVector* out = (CVector*)a1;
     float s = (float)a0;
     CVector d;
-    d.x = field_68.x * s;
-    d.y = field_68.y * s;
-    d.z = s * field_68.z;
-    float g = field_40;
+    d.x = m_QueueDir.x * s;
+    d.y = m_QueueDir.y * s;
+    d.z = s * m_QueueDir.z;
+    float g = m_Spacing;
     CVector o;
     o.x = d.x * g;
     o.y = d.y * g;
     o.z = g * d.z;
-    out->x = field_5c.x - o.x;
-    out->y = field_5c.y - o.y;
-    out->z = field_5c.z - o.z;
+    out->x = m_Pos.x - o.x;
+    out->y = m_Pos.y - o.y;
+    out->z = m_Pos.z - o.z;
     if (a0) {
-        out->x += RandRange_606(-field_54, field_54);
-        out->y += RandRange_606(-field_54, field_54);
+        out->x += RandRange_606(-m_DeltaPos, m_DeltaPos);
+        out->y += RandRange_606(-m_DeltaPos, m_DeltaPos);
     }
 }
 
@@ -165,17 +165,17 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 // along the queue direction (+0x68) jittered by +0x58
 // 0x606b00
 void CPedAttractor::ComputeAttractHeading(int a0, int a1) {
-    if (!field_4)
+    if (!m_Fx)
         return;
     CVector v;
     if (!a0)
-        v = field_74;
+        v = m_UseDir;
     else
-        v = field_68;
+        v = m_QueueDir;
     float* out = (float*)a1;
     *out = GetRadianAngleBetweenPoints_54cae0(v.x, v.y, 0.0f, 0.0f);
     if (a0)
-        *out += RandRange_606(-field_58, field_58);
+        *out += RandRange_606(-m_DeltaHeading, m_DeltaHeading);
 }
 
 // 0x606bb0
@@ -221,7 +221,7 @@ bool CPedAttractorManager::Func_606cc0(C2dEffectAttractor* fx, std::vector<CPedA
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
-        if ((C2dEffectAttractor*)a->field_4 == fx)
+        if ((C2dEffectAttractor*)a->m_Fx == fx)
             a->Func_606c50();
     }
     return false;
@@ -251,7 +251,7 @@ bool CPedAttractorManager::Func_606e00(CPed* ped, C2dEffectAttractor* fx, CEntit
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
-        if (a->field_4 != fx || a->field_8 != e)
+        if (a->m_Fx != fx || a->field_8 != e)
             continue;
         int m = a->field_10 - a->field_c;
         for (int k = 0; k < m; k++)
@@ -270,7 +270,7 @@ CPedAttractor* CPedAttractorManager::FindAttractor(C2dEffectAttractor* fx, CEnti
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
-        if (a->field_4 == fx && a->field_8 == e)
+        if (a->m_Fx == fx && a->field_8 == e)
             return a;
     }
     return 0;
@@ -281,7 +281,7 @@ CPed* CPedAttractorManager::Func_606ef0(C2dEffectAttractor* fx, CEntity* e, std:
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
-        if (a->field_4 == fx && a->field_8 == e)
+        if (a->m_Fx == fx && a->field_8 == e)
             return a->Func_606c10();
     }
     return 0;
@@ -293,7 +293,7 @@ CPedAttractor* CPedAttractorManager::Func_606f50(CPed* ped, C2dEffectAttractor* 
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
-        if (a->field_4 != fx || a->field_8 != e)
+        if (a->m_Fx != fx || a->field_8 != e)
             continue;
         int m = a->field_10 - a->field_c;
         for (int k = 0; k < m; k++)
@@ -508,7 +508,7 @@ bool CPedAttractorManager::HasSpace(C2dEffectAttractor* fx, CEntity* e) {
     CPedAttractor* a = FindAttractor(fx, e, list);
     if (!a)
         return true;
-    return (a->field_10 - a->field_c) + (a->field_20 - a->field_1c) < a->field_3c;
+    return (a->field_10 - a->field_c) + (a->field_20 - a->field_1c) < a->m_MaxNumPeds;
 }
 
 // whether the attractor for (fx, e) may take another ped: none yet, an empty queue, or its last
@@ -542,7 +542,7 @@ bool CPedAttractorManager::Func_607e90(C2dEffectAttractor* fx, CEntity* e) {
     if (last == a->field_1c[0])
         return tm->FindActiveTaskByType(0xeb) != 0;
     CTask* t = tm->FindActiveTaskByType(0xea);
-    return t && ((CTaskComplexWaitAtAttractor*)t)->field_10 == n - 1;
+    return t && ((CTaskComplexWaitAtAttractor*)t)->m_slot == n - 1;
 }
 
 // whether ped is in a ped list of any attractor
@@ -893,7 +893,7 @@ CPedAttractor::~CPedAttractor() {
 
 // 0x609920
 CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f40, float f44, float f48, float f4c, float f50, float f54, float f58) {
-    field_4 = fx;
+    m_Fx = fx;
     field_8 = e;
     field_c = 0;
     field_10 = 0;
@@ -904,15 +904,15 @@ CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f4
     field_2c = 0;
     field_30 = 0;
     field_34 = 0;
-    field_40 = f40;
-    field_44 = f44;
-    field_80 = a3;
-    field_48 = f48;
-    field_3c = maxPeds;
-    field_4c = f4c;
-    field_50 = f50;
-    field_54 = f54;
-    field_58 = f58;
+    m_Spacing = f40;
+    m_AchieveQueueTime = f44;
+    m_MoveState = a3;
+    m_AchieveQueueShuffleTime = f48;
+    m_MaxNumPeds = maxPeds;
+    m_ArriveRange = f4c;
+    m_HeadingRange = f50;
+    m_DeltaPos = f54;
+    m_DeltaHeading = f58;
     if (field_8)
         field_8->RegisterReference((CEntity**)&field_8);
     CMatrix m;
@@ -927,12 +927,12 @@ CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f4
         m.Func_5b1e10(ent->m_matrix);
     } else
         m.Func_5b1320(1.0f);
-    field_5c.Func_5b3160(&m, (CVector*)fx);
+    m_Pos.Func_5b3160(&m, (CVector*)fx);
     CVector v, tmp;
     v = *(CVector*)((char*)fx + 0x10);
-    field_68 = *Multiply3x3_MV(&tmp, &m, &v);
+    m_QueueDir = *Multiply3x3_MV(&tmp, &m, &v);
     v = *(CVector*)((char*)fx + 0x1c);
-    field_74 = *Multiply3x3_MV(&tmp, &m, &v);
+    m_UseDir = *Multiply3x3_MV(&tmp, &m, &v);
     sprintf(field_84, (char*)fx + 0x38);
 }
 
@@ -1158,7 +1158,7 @@ bool CPedAttractor::Func_60abb0(CPed* ped) {
             return false;
         }
     }
-    if ((field_10 - field_c) + (field_20 - field_1c) >= field_3c)
+    if ((field_10 - field_c) + (field_20 - field_1c) >= m_MaxNumPeds)
         return false;
     ((PedPtrVectorCalls*)&Vec_0c(this))->push_back(&ped);
     int slot = field_20 - field_1c;
@@ -1166,8 +1166,8 @@ bool CPedAttractor::Func_60abb0(CPed* ped) {
     ComputeAttractPos(slot, (intptr_t)&pos);
     float heading;
     ComputeAttractHeading(slot, (intptr_t)&heading);
-    float f = field_44;
-    CTask* t = new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, field_80);
+    float f = m_AchieveQueueTime;
+    CTask* t = new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, m_MoveState);
     Func_60a8b0(ped, t);
     return true;
 }
@@ -1197,7 +1197,7 @@ bool CPedAttractor::Func_60ace0(CPed* ped) {
         ComputeAttractPos(slot, (intptr_t)&pos);
         float heading;
         ComputeAttractHeading(slot, (intptr_t)&heading);
-        float f = field_44;
+        float f = m_AchieveQueueTime;
         Func_60a8b0(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
     }
 queued:
@@ -1232,7 +1232,7 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
         ComputeAttractPos(k - 1, (intptr_t)&pos);
         float heading;
         ComputeAttractHeading(k - 1, (intptr_t)&heading);
-        float f = field_48;
+        float f = m_AchieveQueueShuffleTime;
         CTaskComplexSequence* seq = new CTaskComplexSequence();
         seq->AddTask(new CTaskSimpleStandStill(k * 2000, false, false, g_8a251c));
         seq->AddTask(new CTaskComplexGoToAttractor(this, &pos, heading, f, k - 1, 4));
@@ -1258,7 +1258,7 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
         ComputeAttractPos(slot, (intptr_t)&pos);
         float heading;
         ComputeAttractHeading(slot, (intptr_t)&heading);
-        float f = field_44;
+        float f = m_AchieveQueueTime;
         CTask* t = new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4);
         Func_60a8b0(p, t);
     }
@@ -1332,7 +1332,7 @@ bool CPedShelterAttractor::BroadcastDeparture(int a0) {
         ComputeAttractPos(slot, (intptr_t)&pos);
         float heading;
         ComputeAttractHeading(slot, (intptr_t)&heading);
-        float f = field_44;
+        float f = m_AchieveQueueTime;
         Func_60a8b0(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
     }
     return true;
@@ -1375,7 +1375,7 @@ matched:
             found->ComputeAttractPos(slot, (intptr_t)&pos);
             float heading;
             found->ComputeAttractHeading(slot, (intptr_t)&heading);
-            float f = found->field_44;
+            float f = found->m_AchieveQueueTime;
             CTask* t = new CTaskComplexGoToAttractor(found, &pos, heading, f, slot, 4);
             found->Func_60a8b0(p, t);
         }
@@ -1409,7 +1409,7 @@ CPedAttractor* CPedAttractorManager::Func_60b760(CPed* ped, C2dEffectAttractor* 
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* p = (*list)[i];
-        if (p->field_4 == fx && p->field_8 == e) {
+        if (p->m_Fx == fx && p->field_8 == e) {
             a = p;
             break;
         }
@@ -1443,13 +1443,13 @@ extern float g_94522c; // 0x94522c
 // place a0: the shelter's point a0 (0x60b1c0) around the effect
 // 0x60ba00
 void CPedShelterAttractor::ComputeAttractPos(int a0, int a1) {
-    if (!field_4)
+    if (!m_Fx)
         return;
     CVector* d = Func_60b1c0(a0);
     CVector v;
-    v.x = d->x + field_5c.x;
-    v.y = d->y + field_5c.y;
-    v.z = d->z + field_5c.z;
+    v.x = d->x + m_Pos.x;
+    v.y = d->y + m_Pos.y;
+    v.z = d->z + m_Pos.z;
     *(CVector*)a1 = v;
 }
 

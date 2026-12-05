@@ -636,7 +636,7 @@ CTaskAllocator* Func_617930(CEvent* e, CPedGroup* g, CPed* p) {
 // the event's ped (+0x14): 0x5de attack, 0x5e1 flee, 0x5e6 each alone
 // 0x617a20
 CTaskAllocator* Func_617a20(CEvent* e, CPedGroup* g, CPed* p) {
-    CEntity* src = (CEntity*)((CEventGunShot*)e)->field_14;
+    CEntity* src = (CEntity*)((CEventGunShot*)e)->m_firedBy;
     if (!src || (src->m_type & 7) != 3)
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
@@ -671,7 +671,7 @@ CTaskAllocator* Func_617aa0(CEvent* e, CPedGroup* g, CPed* p) {
 // 0x617ba0
 CTaskAllocator* Func_617ba0(CEvent* e, CPedGroup* g, CPed* p) {
     int resp = ((CEventEditableResponse*)e)->field_e;
-    CPed* src = (CPed*)((CEventDamage*)e)->field_14;
+    CPed* src = (CPed*)((CEventDamage*)e)->m_pSourceEntity;
     CTaskAllocator* r = 0;
     if (!src || (src->m_type & 7) != 3)
         return r;
@@ -727,14 +727,14 @@ CTaskAllocator* CPedGroupIntelligence::Func_618090() {
 void CPedGroupIntelligence::Process() {
     Func_6144b0();
     CPedGroup* g = group;
-    if (field_4 && !field_290) {
+    if (field_4 && !m_PrimaryTaskAllocator) {
         if (!Func_613240() || !Func_613280()) {
             if (field_4)
                 delete field_4;
             field_4 = 0;
-            if (field_294)
-                delete field_294;
-            field_294 = 0;
+            if (m_EventResponseTaskAllocator)
+                delete m_EventResponseTaskAllocator;
+            m_EventResponseTaskAllocator = 0;
         }
     }
     bool changed = false;
@@ -748,8 +748,8 @@ void CPedGroupIntelligence::Process() {
         }
     }
     if (changed) {
-        if (field_290) {
-            field_290->AllocateTasks((intptr_t)this);
+        if (m_PrimaryTaskAllocator) {
+            m_PrimaryTaskAllocator->AllocateTasks((intptr_t)this);
         } else {
             for (int i = 0; i < 8; i++) {
                 if (pairs_1ec[i].task)
@@ -759,15 +759,15 @@ void CPedGroupIntelligence::Process() {
             defaultAllocator->AllocateDefaultTasks((intptr_t)group, 0);
             Func_6132f0();
             if (field_4) {
-                if (field_294) {
+                if (m_EventResponseTaskAllocator) {
                     for (int i = 0; i < 8; i++) {
                         if (pairs_c[i].task)
                             delete pairs_c[i].task;
                         pairs_c[i].task = 0;
                     }
-                    field_294->AllocateTasks((intptr_t)this);
+                    m_EventResponseTaskAllocator->AllocateTasks((intptr_t)this);
                 } else {
-                    field_294 = Func_618090();
+                    m_EventResponseTaskAllocator = Func_618090();
                 }
             }
         }
@@ -776,8 +776,8 @@ void CPedGroupIntelligence::Process() {
     if (field_8) {
         bool replace = !field_4;
         if (!replace) {
-            CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->field_10;
-            CEvent* in4 = (CEvent*)((CEventGroupEvent*)field_4)->field_10;
+            CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->m_GroupEvent;
+            CEvent* in4 = (CEvent*)((CEventGroupEvent*)field_4)->m_GroupEvent;
             int t8 = in8->GetEventType();
             if ((t8 != in4->GetEventType() || in8->CanBeInterruptedBySameEvent()) && ((CEventGroupEvent*)field_8)->Func_4b5930(field_4))
                 replace = true;
@@ -787,29 +787,29 @@ void CPedGroupIntelligence::Process() {
                 delete field_4;
             field_4 = field_8;
             field_8 = 0;
-            if (field_294)
-                delete field_294;
-            field_294 = 0;
-            field_294 = Func_618090();
+            if (m_EventResponseTaskAllocator)
+                delete m_EventResponseTaskAllocator;
+            m_EventResponseTaskAllocator = 0;
+            m_EventResponseTaskAllocator = Func_618090();
         } else {
-            CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->field_10;
-            CEvent* in4 = (CEvent*)((CEventGroupEvent*)field_4)->field_10;
+            CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->m_GroupEvent;
+            CEvent* in4 = (CEvent*)((CEventGroupEvent*)field_4)->m_GroupEvent;
             int t8 = in8->GetEventType();
-            if (t8 == in4->GetEventType() && ((CEvent*)((CEventGroupEvent*)field_8)->field_10)->CanBeInterruptedBySameEvent())
+            if (t8 == in4->GetEventType() && ((CEvent*)((CEventGroupEvent*)field_8)->m_GroupEvent)->CanBeInterruptedBySameEvent())
                 repeat = field_8->Clone();
         }
     }
-    if (field_290 && !field_290->ProcessGroup((intptr_t)this)) {
-        if (field_290)
-            delete field_290;
-        field_290 = 0;
+    if (m_PrimaryTaskAllocator && !m_PrimaryTaskAllocator->ProcessGroup((intptr_t)this)) {
+        if (m_PrimaryTaskAllocator)
+            delete m_PrimaryTaskAllocator;
+        m_PrimaryTaskAllocator = 0;
     }
     if (field_8 && field_4 != field_8) {
         delete field_8;
         field_8 = 0;
     }
-    if (!field_290 && field_4 && field_294)
-        field_294->ProcessGroup((intptr_t)this);
+    if (!m_PrimaryTaskAllocator && field_4 && m_EventResponseTaskAllocator)
+        m_EventResponseTaskAllocator->ProcessGroup((intptr_t)this);
     if (repeat) {
         AddEvent(repeat);
         delete repeat;
@@ -1474,7 +1474,7 @@ CPedGroup::~CPedGroup() {
 // 0x617e50
 class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
     CPed* p = (CPed*)((CEventGroupEvent*)ge)->field_c;
-    CEvent* e = (CEvent*)((CEventGroupEvent*)ge)->field_10;
+    CEvent* e = (CEvent*)((CEventGroupEvent*)ge)->m_GroupEvent;
     switch (e->GetEventType()) {
         case 0x07: return Func_617aa0(e, g, p);
         case 0x09: return Func_617ba0(e, g, p);

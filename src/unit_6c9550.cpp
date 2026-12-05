@@ -126,15 +126,15 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
 }
 
 // 0x6c9be0
-CTaskAllocatorAttack::CTaskAllocatorAttack(CPed* t, int group, CPed* ped) : target(t), field_8(group), field_c(ped) {
+CTaskAllocatorAttack::CTaskAllocatorAttack(CPed* t, int group, CPed* ped) : target(t), m_GroupTargetID(group), m_Originator(ped) {
     timer.start = 0;
     timer.length = 0;
     timer.set = false;
     timer.reset = false;
     if (target)
         ((CEntity*)target)->RegisterReference((CEntity**)&target);
-    if (field_c)
-        ((CEntity*)field_c)->RegisterReference((CEntity**)&field_c);
+    if (m_Originator)
+        ((CEntity*)m_Originator)->RegisterReference((CEntity**)&m_Originator);
 }
 
 // 0x6c9c60
@@ -144,8 +144,8 @@ int CTaskAllocatorAttack::GetType() { return 1; }
 CTaskAllocatorAttack::~CTaskAllocatorAttack() {
     if (target)
         ((CEntity*)target)->CleanUpOldReference((CEntity**)&target);
-    if (field_c)
-        ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
+    if (m_Originator)
+        ((CEntity*)m_Originator)->CleanUpOldReference((CEntity**)&m_Originator);
 }
 
 // 0x6c9d70
@@ -162,7 +162,7 @@ void CTaskAllocatorAttack::AllocateTasks(int a0) {
     timer.start = gTimeMs;
     timer.length = 3000;
     timer.set = true;
-    CTaskAllocatorKillOnFoot kill(target, field_8);
+    CTaskAllocatorKillOnFoot kill(target, m_GroupTargetID);
     kill.CTaskAllocatorKillOnFoot::AllocateTasks(a0);
 }
 

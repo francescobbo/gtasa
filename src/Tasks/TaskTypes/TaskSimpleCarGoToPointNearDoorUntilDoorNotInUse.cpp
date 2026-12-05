@@ -22,24 +22,24 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(void* ped) {
     Func_66c000(&v.p);
     v.r = g_8badf0_66f;
     // inlined target setter of the go-to-point task: only touches it when the target changed
-    CTaskSimpleGoToPoint* g = (CTaskSimpleGoToPoint*)field_8;
+    CTaskSimpleGoToPoint* g = (CTaskSimpleGoToPoint*)m_TaskGoToPoint;
     if (g->field_c.x != v.p.x || g->field_c.y != v.p.y || g->field_c.z != v.p.z || g->field_18 != v.r) {
         g->field_18 = v.r;
         g->field_c = v.p;
         g->field_1c = (g->field_1c & 0xf0) | 0x20;
     }
-    if (((bool(__thiscall*)(CTask*, void*))(*(void***)field_8)[7])(field_8, ped)) {
+    if (((bool(__thiscall*)(CTask*, void*))(*(void***)m_TaskGoToPoint)[7])(m_TaskGoToPoint, ped)) {
         CTaskSimpleStandStill s(-1, false, false, g_8a251c);
         s.ProcessPed(ped);
         return true;
     }
-    return ((bool(__thiscall*)(void*, void*))(*(void***)field_c)[7])(field_c, ped) != 0;
+    return ((bool(__thiscall*)(void*, void*))(*(void***)m_TaskWaitForDoor)[7])(m_TaskWaitForDoor, ped) != 0;
 }
 
 // 0x66bf10
 CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::~CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse() {
-    if (field_8) delete field_8;
-    if (field_c) delete field_c;
+    if (m_TaskGoToPoint) delete m_TaskGoToPoint;
+    if (m_TaskWaitForDoor) delete m_TaskWaitForDoor;
 }
 
 void* TaskNew(unsigned size); // 0x639c00
@@ -48,7 +48,7 @@ void* TaskNew(unsigned size); // 0x639c00
 CTask* CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone() {
     void* t = TaskNew(0x10);
     if (t) {
-        return (CTask*)::new (t) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse((CVehicle*)field_c->field_8, field_c->field_c, (CVector*)((char*)field_8 + 0xc), ((CTaskSimpleGoTo*)field_8)->field_8 /* the owned go-to-point task's move state */);
+        return (CTask*)::new (t) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse((CVehicle*)m_TaskWaitForDoor->field_8, m_TaskWaitForDoor->field_c, (CVector*)((char*)m_TaskGoToPoint + 0xc), ((CTaskSimpleGoTo*)m_TaskGoToPoint)->field_8 /* the owned go-to-point task's move state */);
     }
     return 0;
 }

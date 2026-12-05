@@ -48,7 +48,7 @@ struct CProcObjectMan {
     void Func_5ba340(CListLink* node); // 0x5ba340 (freeNodes.AddToFront(node))
     char Func_5bb3e0(CPlantLocTri* r); // 0x5bb3e0 (sum of Func_5bab40 over the types of the record's surface)
     void Func_5bb430(CPlantLocTri* r); // 0x5bb430 (removes the record's placed objects)
-    int field_0;                          // +0x0
+    int m_numAllocatedMatrices;                          // +0x0 (gta-reversed, by use)
     int numInfos;                         // +0x4
     CProcSurfaceInfo infos[0x80];         // +0x8
     CProcObjectListItem nodes[0x200];     // +0x2408

@@ -24,7 +24,7 @@ void* CTaskComplexEnterCarAsDriverTimed::CreateFirstSubTask(void* p) {
         field_18.set = true;
     }
     CTaskComplexEnterCarAsDriver* t = new CTaskComplexEnterCarAsDriver(field_c);
-    t->field_24 = field_14; // sic: no null check
+    t->m_MoveState = field_14; // sic: no null check
     return t;
 }
 
@@ -38,7 +38,7 @@ void* CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(void* p) {
         field_20.set = true;
     }
     CTaskComplexEnterCarAsPassenger* t = new CTaskComplexEnterCarAsPassenger(field_c, field_14, field_18);
-    t->field_24 = field_1c; // sic: no null check
+    t->m_MoveState = field_1c; // sic: no null check
     return t;
 }
 

@@ -44,7 +44,7 @@ public:
     short m_PivotBone; // +0x2c
     char pad_2e[2];
     CEntity* m_Target; // +0x30
-    int field_34;  // +0x34 target bone (Func_636130 stores its a8; 0x6359a0 stores its argument)
+    int m_OffsetBone;  // +0x34 target bone (Func_636130 stores its a8; 0x6359a0 stores its argument) (gta-reversed, by use)
     int field_38;  // +0x38 target position x (Func_636130 stores its CVector v2 here; 0x6359b0)
     int field_3c;  // +0x3c target position y (0x6359b0)
     int field_40;  // +0x40 target position z (0x6359b0)

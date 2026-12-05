@@ -43,8 +43,8 @@ public:
     virtual int ProcessGroup(int a0);                         // 0x6cab20
     virtual int GetType();                                    // 0x6c9c60
     CPed* target;                                             // +0x4 (referenced)
-    int field_8;                                              // +0x8 a ped group index
-    CPed* field_c;                                            // +0xc (referenced)
+    int m_GroupTargetID;                                              // +0x8 a ped group index (gta-reversed, by use)
+    CPed* m_Originator;                                            // +0xc (referenced) (gta-reversed, by use)
     CTimer timer;                                             // +0x10
 };
 

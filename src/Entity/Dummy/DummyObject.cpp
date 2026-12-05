@@ -31,7 +31,7 @@ CObject* CDummyObject::Func_5b59b0() {
 unsigned char Func_5b5a00(int index) {
     CIplPool* p = gIplPool;
     CIplDef* d = p->flags[index].free ? 0 : &p->objects[index];
-    return d->field_2f;
+    return d->disableDynamicStreaming;
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);

@@ -5,8 +5,8 @@
 
 // 0x6a43f0
 CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) {
-    field_c = a0;
-    field_d = a1;
+    m_bUsingJumpGlide = a0;
+    m_bUsingFallGlide = a1;
     field_e = 0;
 }
 

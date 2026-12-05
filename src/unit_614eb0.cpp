@@ -42,7 +42,7 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
                 t = m->GetIntelligence()->Func_61d280(0x2bc);
                 if (!t)
                     continue;
-                v = (CVehicle*)((CTaskComplexEnterCar*)t)->field_c; // 0x2bc: as passenger
+                v = (CVehicle*)((CTaskComplexEnterCar*)t)->m_Car; // 0x2bc: as passenger
             }
         }
         if (!v)
@@ -97,7 +97,7 @@ CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* group, CPed*) {
         int v;
         if (!t || !(v = (int)((CTaskComplexEnterCarAsPassengerWait*)t)->field_c)) {
             t = m->GetIntelligence()->Func_61d280(0x2bc);
-            if (!t || !(v = (int)((CTaskComplexEnterCar*)t)->field_c))
+            if (!t || !(v = (int)((CTaskComplexEnterCar*)t)->m_Car))
                 continue;
         }
         float f = (float)((unsigned short)rand() * 3.0517578125e-05);
@@ -136,7 +136,7 @@ CTaskAllocator* Func_615490(CEvent* e, CPedGroup* group, CPed*) {
 // 0x6155a0
 CTaskAllocator* Func_6155a0(CEvent* e, CPedGroup* group, CPed*) {
     CPedGroupIntelligence* intel = &group->intel;
-    CPed* p = (CPed*)((CEventNewGangMember*)e)->field_c;
+    CPed* p = (CPed*)((CEventNewGangMember*)e)->m_member;
     if (!p)
         return 0;
     int i;

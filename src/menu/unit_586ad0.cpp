@@ -5375,7 +5375,7 @@ void Func_59b2f0() {
     }
 
     float alpha = 255.0f;
-    int money = gPlayerInfos[gPlayerIndex].field_bc;
+    int money = gPlayerInfos[gPlayerIndex].m_nDisplayMoney;
     state = g_c35554, fade = g_c35558, time = g_c3555c;
     if (g_c35560 != money) {
         FADERESET_59B(state, fade, time)
@@ -5398,12 +5398,12 @@ void Func_59b2f0() {
         if (money >= 0) {
             a = (unsigned char)alpha;
             FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 1, a));
-            int m = gPlayerInfos[gPlayerIndex].field_bc;
+            int m = gPlayerInfos[gPlayerIndex].m_nDisplayMoney;
             sprintf(str, "$%08d", m < 0 ? -m : m);
         } else {
             a = (unsigned char)alpha;
             FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 0, a));
-            int m = gPlayerInfos[gPlayerIndex].field_bc;
+            int m = gPlayerInfos[gPlayerIndex].m_nDisplayMoney;
             sprintf(str, "-$%07d", m < 0 ? -m : m);
         }
         GxtStrcpy(str, (char*)gxt);

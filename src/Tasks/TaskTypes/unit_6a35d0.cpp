@@ -200,7 +200,7 @@ CTask* CTaskSimpleGetUp::Clone() {
 CTask* CTaskComplexGetUpAndStandStill::Clone() { return new CTaskComplexGetUpAndStandStill(); }
 
 // 0x6a7de0
-CTask* CTaskComplexFallAndGetUp::Clone() { return new CTaskComplexFallAndGetUp(field_c, field_10, field_14); }
+CTask* CTaskComplexFallAndGetUp::Clone() { return new CTaskComplexFallAndGetUp(field_c, field_10, m_nFallDownTime); }
 
 // 0x6a7e50
 CTask* CTaskComplexFallAndStayDown::Clone() { return new CTaskComplexFallAndStayDown(field_c, field_10); }
@@ -208,7 +208,7 @@ CTask* CTaskComplexFallAndStayDown::Clone() { return new CTaskComplexFallAndStay
 // 0x6a7ec0
 CTask* CTaskComplexInAirAndLand::Clone() {
     CTaskComplexInAirAndLand* p = (CTaskComplexInAirAndLand*)CTask::operator new(0x10);
-    if (p) ::new (p) CTaskComplexInAirAndLand(field_c != 0, field_d != 0);
+    if (p) ::new (p) CTaskComplexInAirAndLand(m_bUsingJumpGlide != 0, m_bUsingFallGlide != 0);
     return p;
 }
 

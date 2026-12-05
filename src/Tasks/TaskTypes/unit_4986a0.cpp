@@ -1308,7 +1308,7 @@ LAB_cc15:
 CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::Clone() {
     CVector zero = {0.0f, 0.0f, 0.0f};
     CTaskComplexDiveFromAttachedEntityAndGetUp* t = new CTaskComplexDiveFromAttachedEntityAndGetUp(&zero);
-    if (t) t->field_10 = field_10;
+    if (t) t->m_UnconsciousTime = m_UnconsciousTime;
     return t;
 }
 

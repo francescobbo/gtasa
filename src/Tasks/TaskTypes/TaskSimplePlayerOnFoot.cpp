@@ -32,8 +32,8 @@
 // 0x6b23a0
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
     field_14 = 0.0f;
-    field_8 = CAnimManager::GetAnimationBlockIndex("playidles");
-    field_c = gFrameCounter;
+    m_PlayerIdlesAnimBlockId = CAnimManager::GetAnimationBlockIndex("playidles");
+    m_FrameCounter = gFrameCounter;
     field_10 = 0;
     field_18 = 0;
 }
@@ -159,7 +159,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
     if (pad->Func_550c60(ped) && (ped->field_71c || (g_bfc063 && ped->field_79c)))
         ((CPed*)ped)->Func_62aac0();
     if (!ped->field_730 && ((info->flags >> 2) & 1)) {
-        if (pad->Func_5510e0() || g_bfc468 || (pad->Func_5510a0() && field_c < gFrameCounter - 1)) {
+        if (pad->Func_5510e0() || g_bfc468 || (pad->Func_5510a0() && m_FrameCounter < gFrameCounter - 1)) {
             short mode;
             int t = ped->m_weapons[ped->m_currentWeaponSlot].type;
             if (t == 0x23)
@@ -411,7 +411,7 @@ tail:
         if (aimFlag && !(((char*)pdat)[0x34] & 8)) {
             if (!ped->field_71c) {
                 if (!g_bfc063) {
-                    if (pad->Func_5510e0() || g_bfc468 || field_c < gFrameCounter - 1)
+                    if (pad->Func_5510e0() || g_bfc468 || m_FrameCounter < gFrameCounter - 1)
                         ((CPed*)ped)->AcquireTarget();
                 } else {
                     ((CPed*)ped)->ClearWeaponTarget();
@@ -597,7 +597,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
         return;
     if (gCameraWideScreenOn || (ped->field_46c & 0x4000000) || (ped->field_478 & 2) || ped->GetIntelligence()->GetTaskHold(0) || pad->field_10e || ped->field_534 > 1 || (ped->m_animGroup != 0x36 && ped->m_animGroup != 0x37 && ped->m_animGroup != 0x38))
         pad->Func_54fce0();
-    CAnimBlock* block = &gAnimBlocks[field_8];
+    CAnimBlock* block = &gAnimBlocks[m_PlayerIdlesAnimBlockId];
     int anims[8];
     anims[0] = 0x105;
     anims[1] = 0x31;
@@ -610,7 +610,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     int idle = pad->Func_54fcf0();
     if (idle <= 10000) {
         if (block->isLoaded) {
-            SetModelIsDeletable_40a060(field_8 + 0x63e7);
+            SetModelIsDeletable_40a060(m_PlayerIdlesAnimBlockId + 0x63e7);
             for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); a; a = GetNextAnim(a))
                 if ((a->flags >> 9) & 1)
                     a->blendDelta = g_8a3ed4;
@@ -618,7 +618,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
         g_ca6d64 = 0;
         return;
     }
-    RequestModel_408b00(field_8 + 0x63e7, 2);
+    RequestModel_408b00(m_PlayerIdlesAnimBlockId + 0x63e7, 2);
     if (!block->isLoaded)
         return;
     for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); a; a = GetNextAnim(a)) {
@@ -873,7 +873,7 @@ idle:
 bool CTaskSimplePlayerOnFoot::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!((CPed*)ped)->GetPad()) {
-        field_c = gFrameCounter;
+        m_FrameCounter = gFrameCounter;
         return false;
     }
     bool b = ped->field_534 >= 4;
@@ -893,7 +893,7 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(void* p) {
     else
         Func_6b50f0(ped, 0);
     Func_6b2610(ped);
-    field_c = gFrameCounter;
+    m_FrameCounter = gFrameCounter;
     return false;
 }
 

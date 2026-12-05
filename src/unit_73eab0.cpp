@@ -2328,7 +2328,7 @@ void CRealTimeShadow::Destroy() {
     cam.Destroy();
     blurCam.Destroy();
     owner = 0;
-    field_24 = -1;
+    m_nRwObjectType = -1;
     if (light) {
         void* frame = *(void**)(light + 4);
         RwObjectSetFrame(light, 0);
@@ -2524,19 +2524,19 @@ bool CRealTimeShadow::SetShadowedObject(char* e) {
     char* obj = *(char**)(e + 0x18);
     if (!obj)
         return false;
-    field_24 = (unsigned char)obj[0];
-    if ((unsigned)(field_24 - 1) > 1) {
+    m_nRwObjectType = (unsigned char)obj[0];
+    if ((unsigned)(m_nRwObjectType - 1) > 1) {
         Destroy();
         return false;
     }
-    if (field_24 == 1) {
+    if (m_nRwObjectType == 1) {
         if (obj[0x4c] & 2)
             RpAtomicResyncSphere(obj);
         centre = *(CVector*)(obj + 0x1c);
         radius = *(float*)(obj + 0x28);
         worldRadius = radius;
         RwV3dTransformPoints(&worldCentre, &centre, 1, *(char**)(obj + 4) + 0x10);
-    } else if (field_24 == 2) {
+    } else if (m_nRwObjectType == 2) {
         CalcClumpBoundingSphere_761e80(obj, &centre.x, 1);
         worldRadius = radius;
         RwV3dTransformPoints(&worldCentre, &centre, 1, *(char**)(obj + 4) + 0x10);
@@ -2552,13 +2552,13 @@ extern CShadowCamera gShadowCamB_cdb2ac; // 0xcdb2ac
 // 0x745ce0
 void* CRealTimeShadow::Update() {
     char* obj = *(char**)((char*)owner + 0x18);
-    if (field_24 == 1 || field_24 == 2)
+    if (m_nRwObjectType == 1 || m_nRwObjectType == 2)
         RwV3dTransformPoints(&worldCentre, &centre, 1, *(char**)(obj + 4) + 0x10);
     cam.SetCenter(&worldCentre);
     obj = *(char**)((char*)owner + 0x18);
-    if (field_24 == 1)
+    if (m_nRwObjectType == 1)
         cam.RenderAtomic(obj);
-    else if (field_24 == 2)
+    else if (m_nRwObjectType == 2)
         cam.RenderClump(obj);
     void* r = *(void**)(cam.camera + 0x60);
     if (blur)
@@ -2670,9 +2670,9 @@ void CRealTimeShadowManager::Shutdown() {
 // renders and stores the rest; then clears the per-frame marks
 // 0x7461d0
 void CRealTimeShadowManager::Update() {
-    if (initialised && field_1) {
+    if (initialised && m_bNeedsReinit) {
         Func_745f70();
-        field_1 = 0;
+        m_bNeedsReinit = 0;
     }
     for (int i = 0; i < 16; i++) {
         CRealTimeShadow* sh = shadows[i];

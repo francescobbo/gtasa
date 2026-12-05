@@ -532,7 +532,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
                 heading = (float)(heading + 6.2831854820251465);
         }
     }
-    if (vehicle->field_490)
+    if (vehicle->m_pFire)
         return true;
     if (pad->field_10e)
         return false;
@@ -996,7 +996,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->Func_613910(veh))
         return false;
-    if (veh->field_490 == 0 && veh->m_fHealth > 6e+02f && !veh->IsUpsideDown() && !veh->IsOnItsSide() && Func_677030(veh))
+    if (veh->m_pFire == 0 && veh->m_fHealth > 6e+02f && !veh->IsUpsideDown() && !veh->IsOnItsSide() && Func_677030(veh))
         return true;
     return false;
 }

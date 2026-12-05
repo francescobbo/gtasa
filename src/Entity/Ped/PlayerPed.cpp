@@ -386,7 +386,7 @@ void CPlayerPed::Func_626d00() {
 
 // 0x626d70
 void CPlayerPed::Func_626d70(CEventDamage* e) {
-    CEntity* by = e->field_14;
+    CEntity* by = e->m_pSourceEntity;
     if (!by)
         return;
     if (gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers() < 1)

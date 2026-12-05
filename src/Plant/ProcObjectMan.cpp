@@ -164,7 +164,7 @@ bool CProcObjectMan::Init() {
         numInfos++;
     }
     FileClose(f);
-    field_0 = 0;
+    m_numAllocatedMatrices = 0;
     return true;
 }
 

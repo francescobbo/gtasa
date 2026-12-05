@@ -10,9 +10,9 @@ void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty 
 
 // 0x6533a0
 CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) {
-    field_8 = a0;
-    field_9 = 0;
-    field_c = 0;
+    m_sitAfterStep = a0;
+    m_hasAnimFinished = 0;
+    m_anim = 0;
 }
 
 // 0x6533d0
@@ -20,8 +20,8 @@ int CTaskSimpleStandUp::GetTaskType() { return 222; }
 
 // 0x6533e0
 CTaskSimpleStandUp::~CTaskSimpleStandUp() {
-    if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+    if (m_anim) {
+        ((CAnimBlendAssociation*)m_anim)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -30,46 +30,46 @@ CTaskSimpleStandUp::~CTaskSimpleStandUp() {
 // 0x653440
 bool CTaskSimpleStandUp::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2) {
-        if (field_c) {
-            ((CAnimBlendAssociation*)field_c)->blendDelta = -1000.0f;
-            ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
-            field_c = 0;
+        if (m_anim) {
+            ((CAnimBlendAssociation*)m_anim)->blendDelta = -1000.0f;
+            ((CAnimBlendAssociation*)m_anim)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+            m_anim = 0;
         }
         return true;
     }
     if (prio == 1) {
-        if (field_c) {
-            ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
-            field_c = 0;
+        if (m_anim) {
+            ((CAnimBlendAssociation*)m_anim)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+            m_anim = 0;
         }
         return true;
     }
-    if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->flags |= 4;
-        ((CAnimBlendAssociation*)field_c)->blendDelta = -4.0f;
+    if (m_anim) {
+        ((CAnimBlendAssociation*)m_anim)->flags |= 4;
+        ((CAnimBlendAssociation*)m_anim)->blendDelta = -4.0f;
     }
     return false;
 }
 
 // 0x6534c0
 CTaskSimpleStandUp* Func_6534c0(int a0, CTaskSimpleStandUp* p1) {
-    p1->field_c = 0;
-    p1->field_9 = 1;
+    p1->m_anim = 0;
+    p1->m_hasAnimFinished = 1;
     return p1;
 }
 
 // the stand-up anim (0x35/0x135 with the flag, else 0/0x95) blended in at 4, 0x6534c0 when done
 // 0x6534e0
 void CTaskSimpleStandUp::Func_6534e0(void* ped) {
-    CAnimBlendAssociation* anim = field_8 ? CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0x35, 0x135, 4.0f)
+    CAnimBlendAssociation* anim = m_sitAfterStep ? CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0x35, 0x135, 4.0f)
                                           : CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0, 0x95, 4.0f);
-    field_c = (intptr_t)anim;
+    m_anim = (intptr_t)anim;
     anim->SetFinishCallback((AnimCallback)Func_6534c0, this);
 }
 
 // 0x653540
 CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(int a0, char a1, char a2) {
-    field_c = a0;
+    m_durationMs = a0;
     field_10 = a1;
     field_11 = a2;
     field_12 = 0;
@@ -92,7 +92,7 @@ CTaskComplexSitDownThenIdleThenStandUp::~CTaskComplexSitDownThenIdleThenStandUp(
 bool CTaskComplexSitDownThenIdleThenStandUp::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2)
         return m_pSubTask->MakeAbortable(ped, 2, e);
-    field_c = 0;
+    m_durationMs = 0;
     m_pSubTask->MakeAbortable(ped, 0, e);
     return false;
 }
@@ -108,7 +108,7 @@ void* Func_653640(CTaskComplexSitDownThenIdleThenStandUp* self, int id) {
     }
     if (id == 0xdd) {
         void* m = CTask::operator new(0x20);
-        return m ? ::new (m) CTaskSimpleSitIdle(self->field_c, self->field_10 != 0) : 0;
+        return m ? ::new (m) CTaskSimpleSitIdle(self->m_durationMs, self->field_10 != 0) : 0;
     }
     if (id == 0xde) {
         void* m = CTask::operator new(0x10);

@@ -132,7 +132,7 @@ extern double g_8a38c0;        // 0x8a38c0
 
 // count of the eight shorts (+0xa..+0x18) that are >= 0, less one, is the counter step
 static int NonNeg8(const COctTreeBase* e) {
-    return (e->field_a[0] >= 0) + (e->field_a[1] >= 0) + (e->field_a[2] >= 0) + (e->field_a[3] >= 0) + (e->field_a[4] >= 0) + (e->field_a[5] >= 0) + (e->field_a[6] >= 0) + (e->field_a[7] >= 0);
+    return (e->m_aChildrens[0] >= 0) + (e->m_aChildrens[1] >= 0) + (e->m_aChildrens[2] >= 0) + (e->m_aChildrens[3] >= 0) + (e->m_aChildrens[4] >= 0) + (e->m_aChildrens[5] >= 0) + (e->m_aChildrens[6] >= 0) + (e->m_aChildrens[7] >= 0);
 }
 
 // 0x5c04e0
@@ -140,11 +140,11 @@ bool COctTreeBase::Func_5c04e0(int a0, int a1, int a2) {
     for (;;) {
         g_c4ed30 = 0;
         if (InsertTree(a0, a1, a2)) {
-            if (field_28 <= 0) {
+            if (m_nNumBranches <= 0) {
                 g_c4ed2c = 0;
                 Func_5bfdb0();
-                field_28 += g_c4ed2c->Func_5bfb40() - 1;
-                g_c4ed2c->field_8 = 1;
+                m_nNumBranches += g_c4ed2c->Func_5bfb40() - 1;
+                g_c4ed2c->m_bLastStep = 1;
                 g_c4ed2c->Func_5c0280();
             }
             return true;
@@ -154,8 +154,8 @@ bool COctTreeBase::Func_5c04e0(int a0, int a1, int a2) {
         g_c4ed2c = 0;
         Func_5bfdb0();
         COctTreeBase* e = g_c4ed2c;
-        field_28 += NonNeg8(e) - 1;
-        e->field_8 = 1;
+        m_nNumBranches += NonNeg8(e) - 1;
+        e->m_bLastStep = 1;
         e->Func_5c0280();
         if (g_c4ed30 == 0)
             return false;
@@ -164,14 +164,14 @@ bool COctTreeBase::Func_5c04e0(int a0, int a1, int a2) {
 
 // 0x5c05c0
 void COctTreeBase::Func_5c05c0(int a0) {
-    if (field_2c != 0)
+    if (m_bHasTransparentPixels != 0)
         a0++;
-    while (field_28 < a0) {
+    while (m_nNumBranches < a0) {
         g_c4ed2c = 0;
         Func_5bfdb0();
         COctTreeBase* e = g_c4ed2c;
-        field_28 += NonNeg8(e) - 1;
-        e->field_8 = 1;
+        m_nNumBranches += NonNeg8(e) - 1;
+        e->m_bLastStep = 1;
         e->Func_5c0280();
     }
 }

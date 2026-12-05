@@ -52,8 +52,8 @@ void* CTaskComplexObserveTrafficLights::ControlSubTask(void* p0) {
 
 // 0x653a20
 CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLightsAndAchieveHeading(int a0, float a1) {
-    field_10 = a1;
-    field_c = a0;
+    m_fTargetHeading = a1;
+    m_nDurationInMs = a0;
 }
 
 // 0x653a50
@@ -69,7 +69,7 @@ bool CTaskComplexObserveTrafficLightsAndAchieveHeading::MakeAbortable(void* a, i
 // 0x653aa0
 CTask* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateSubTask(int type) {
     if (type == 0x386)
-        return new CTaskSimpleAchieveHeading(field_10, g_8badf4, g_8badf8);
+        return new CTaskSimpleAchieveHeading(m_fTargetHeading, g_8badf4, g_8badf8);
     if (type == 0xe0)
         return new CTaskComplexObserveTrafficLights();
     return 0;
@@ -89,7 +89,7 @@ void* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateNextSubTask(void*
 // with a null action (0x653c10's table has 2 entries). Case order = state order.
 static CTask* CreateSubTask_653c10(CTaskComplexObserveTrafficLightsAndAchieveHeading* t, int type) {
     if (type == 0x386)
-        return new CTaskSimpleAchieveHeading(t->field_10, g_8badf4, g_8badf8);
+        return new CTaskSimpleAchieveHeading(t->m_fTargetHeading, g_8badf4, g_8badf8);
     if (type == 0xe0)
         return new CTaskComplexObserveTrafficLights();
     return 0;

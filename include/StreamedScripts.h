@@ -8,9 +8,9 @@ struct CStreamedScriptInfo {
     int field_0;     // +0x0
     char field_4;    // +0x4
     char pad_5[0x1]; // +0x5
-    short field_6;   // +0x6
+    short m_IndexUsedByScriptFile;   // +0x6 (gta-reversed, by use)
     char name[0x14]; // +0x8
-    int field_1c;    // +0x1c
+    int m_SizeInBytes;    // +0x1c (gta-reversed, by use)
 };
 typedef char CStreamedScriptInfo_size_check[sizeof(CStreamedScriptInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 

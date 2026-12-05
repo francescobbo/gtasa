@@ -7,7 +7,7 @@
 // 0x654920
 CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(int a0, int a1) {
     field_c = a0;
-    field_10 = a1;
+    m_slot = a1;
 }
 
 // 0x654950

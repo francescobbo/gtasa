@@ -36,7 +36,7 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
     CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject, 0x7d);
     if (!anim) anim = GetAssociation(ped->m_rwObject, 0x7c);
     if (b == 2) {
-        CAnimBlendAssociation* other = GetAssociation(ped->m_rwObject, field_c);
+        CAnimBlendAssociation* other = GetAssociation(ped->m_rwObject, m_nAnimId);
         if (other) other->blendDelta = Data_8a2478;
         if (anim) anim->blendDelta = Data_8a2478;
         field_8 = 1;
@@ -111,7 +111,7 @@ CTaskSimpleFall* Func_6a3de0(int a0, CTaskSimpleFall* p1) {
 CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) {
     field_c = a0;
     field_10 = a1;
-    field_14 = a2;
+    m_nFallDownTime = a2;
 }
 
 // 0x6a3e30
@@ -119,10 +119,10 @@ int CTaskComplexFallAndGetUp::GetTaskType() { return 208; }
 
 // 0x6a3ee0
 void CTaskComplexFallAndGetUp::Func_6a3ee0(int a) {
-    field_14 = a;
+    m_nFallDownTime = a;
     if (m_pSubTask->GetTaskType() == 207) {
-        ((CTaskSimpleFall*)m_pSubTask)->field_1c = field_14;
-        ((CTaskSimpleFall*)m_pSubTask)->field_18 = field_14;
+        ((CTaskSimpleFall*)m_pSubTask)->field_1c = m_nFallDownTime;
+        ((CTaskSimpleFall*)m_pSubTask)->m_nTotalDownTime = m_nFallDownTime;
     }
 }
 
@@ -143,7 +143,7 @@ bool CTaskComplexFallAndGetUp::MakeAbortable(void* a, int b, void* c) {
     if (ped->m_pedState != 0x3f && !(ped->field_474 & 0x40)) {
         if (b == 1) return m_pSubTask->MakeAbortable(a, 1, c);
         if (m_pSubTask->GetTaskType() != 0xcf) {
-            field_14 = 0;
+            m_nFallDownTime = 0;
             m_pSubTask->MakeAbortable(a, b, c);
         }
     }
@@ -151,7 +151,7 @@ bool CTaskComplexFallAndGetUp::MakeAbortable(void* a, int b, void* c) {
 }
 
 // 0x6a3fc0
-void* CTaskComplexFallAndGetUp::CreateFirstSubTask(void* p) { return new CTaskSimpleFall(field_c, field_10, field_14); }
+void* CTaskComplexFallAndGetUp::CreateFirstSubTask(void* p) { return new CTaskSimpleFall(field_c, field_10, m_nFallDownTime); }
 
 // 0x6a4050
 CTask* CTaskComplexFallAndGetUp::Func_6a4050(int type) {
@@ -159,7 +159,7 @@ CTask* CTaskComplexFallAndGetUp::Func_6a4050(int type) {
         case 0xcd:
             return new CTaskSimpleGetUp();
         case 0xcf:
-            return new CTaskSimpleFall(field_c, field_10, field_14);
+            return new CTaskSimpleFall(field_c, field_10, m_nFallDownTime);
         default: // 0x516 returns 0 too
             return 0;
     }

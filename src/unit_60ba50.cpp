@@ -462,13 +462,13 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 animSpeed = (float)(vs.Magnitude() * 16.0 + 1.0);
             }
             calc.Func_4bdb30(this, &ev.response, true);
-            ev.field_30 = delta;
-            ev.field_28 = 0;
-            ev.field_34 = animSpeed;
-            ev.field_2c = animId;
+            ev.m_fAnimBlend = delta;
+            ev.m_nAnimGroup = 0;
+            ev.m_fAnimSpeed = animSpeed;
+            ev.m_nAnimID = animId;
             if (blend) {
                 CAnimManager::BlendAnimation(m_rwObject, 0, animId, delta)->speed = animSpeed;
-                ev.field_25_b2 = 1;
+                ev.m_bAnimAdded = 1;
             }
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
             if (!m_ignoredCollisionEntity)
@@ -500,13 +500,13 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         quadrant += 0x18;
         if (ev.AffectsPed(this)) {
             calc.Func_4bdb30(this, &ev.response, true);
-            ev.field_30 = 8.0f;
-            ev.field_28 = 0;
-            ev.field_34 = 1.0f;
-            ev.field_2c = quadrant;
+            ev.m_fAnimBlend = 8.0f;
+            ev.m_nAnimGroup = 0;
+            ev.m_fAnimSpeed = 1.0f;
+            ev.m_nAnimID = quadrant;
             if (blend) {
                 CAnimManager::BlendAnimation(m_rwObject, 0, quadrant, 8.0f)->speed = 1.0f;
-                ev.field_25_b2 = 1;
+                ev.m_bAnimAdded = 1;
             }
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
             if (!IsPlayer() || (m_flags & 0x1000) || veh->m_nVehicleSubType == 6 || m_collisionNormal[2] < -0.8)

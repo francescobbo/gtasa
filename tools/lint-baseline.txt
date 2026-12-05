@@ -8,7 +8,7 @@ class-in-header 0
 no-global-view 0
 no-pad-access 0
 no-field-pun 3063
-no-offset-field-names 3031
+no-offset-field-names 2552
 one-owner 0
 one-global-type 0
 one-function-name 8

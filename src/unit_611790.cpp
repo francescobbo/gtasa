@@ -38,10 +38,10 @@ extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; 
 
 // 0x611790
 CEventCreatePartnerTask::CEventCreatePartnerTask(int type, CPed* partner, bool leader, float dist) {
-    field_18 = dist;
-    field_c = type;
+    m_MeetDist = dist;
+    m_PartnerType = type;
     field_10 = partner;
-    field_14 = leader;
+    m_IsLeadSpeaker = leader;
     if (partner)
         ((CEntity*)partner)->RegisterReference((CEntity**)&field_10);
 }
@@ -62,7 +62,7 @@ int CEventCreatePartnerTask::GetLifeTime() { return 0; }
 bool CEventCreatePartnerTask::AffectsPed(void* p) { return true; }
 
 // 0x611880
-CEvent* CEventCreatePartnerTask::Clone() { return new CEventCreatePartnerTask(field_c, field_10, field_14, field_18); }
+CEvent* CEventCreatePartnerTask::Clone() { return new CEventCreatePartnerTask(m_PartnerType, field_10, m_IsLeadSpeaker, m_MeetDist); }
 
 // 0x6119b0
 CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target)
@@ -115,7 +115,7 @@ void CTaskAllocatorIntSlot::Func_611bf0(int a0) { field_0 = a0; }
 // 0x611c20 target: ??0CTaskSimpleChat@@QAE@H@Z
 
 // 0x611c70
-CTask* CTaskSimpleChat::Clone() { return new CTaskSimpleChat(field_20); }
+CTask* CTaskSimpleChat::Clone() { return new CTaskSimpleChat(m_durationMs); }
 
 // 0x611cf0
 bool CTaskSimpleChat::IsInterruptable(int a0) { return false; }
@@ -181,16 +181,16 @@ void* Func_612990(int type) {
 
 // 0x612e70
 void CPedGroupIntelligence::SetAllocator290(CTaskAllocator* a) {
-    if (field_290)
-        delete field_290;
-    field_290 = a;
+    if (m_PrimaryTaskAllocator)
+        delete m_PrimaryTaskAllocator;
+    m_PrimaryTaskAllocator = a;
 }
 
 // 0x612eb0
 void CPedGroupIntelligence::SetAllocator294(CTaskAllocator* a) {
-    if (field_294)
-        delete field_294;
-    field_294 = a;
+    if (m_EventResponseTaskAllocator)
+        delete m_EventResponseTaskAllocator;
+    m_EventResponseTaskAllocator = a;
 }
 
 // 0x613080
@@ -284,10 +284,10 @@ bool CPedGroup::Func_613910(CVehicle* v) {
         if (m->field_58c && (m->field_46c & 0x100) && ((intptr_t)m->field_58c) == (intptr_t)v)
             return true;
         CTask* t = m->GetIntelligence()->Func_61d280(0x2bd);
-        if (t && (CVehicle*)((CTaskComplexEnterCar*)t)->field_c == v)
+        if (t && (CVehicle*)((CTaskComplexEnterCar*)t)->m_Car == v)
             return true;
         t = m->GetIntelligence()->Func_61d280(0x2bc);
-        if (t && (CVehicle*)((CTaskComplexEnterCar*)t)->field_c == v)
+        if (t && (CVehicle*)((CTaskComplexEnterCar*)t)->m_Car == v)
             return true;
     }
     return false;
@@ -601,8 +601,8 @@ CPedGroupIntelligence::CPedGroupIntelligence() {
         pairs_1ec[i].task = 0;
     }
     defaultAllocator = &gPedGroupAllocStandStill_945654;
-    field_290 = 0;
-    field_294 = 0;
+    m_PrimaryTaskAllocator = 0;
+    m_EventResponseTaskAllocator = 0;
 }
 
 // 0x612d90
@@ -628,12 +628,12 @@ void CPedGroupIntelligence::Flush() {
             delete field_8;
     }
     field_8 = 0;
-    if (field_290)
-        delete field_290;
-    field_290 = 0;
-    if (field_294)
-        delete field_294;
-    field_294 = 0;
+    if (m_PrimaryTaskAllocator)
+        delete m_PrimaryTaskAllocator;
+    m_PrimaryTaskAllocator = 0;
+    if (m_EventResponseTaskAllocator)
+        delete m_EventResponseTaskAllocator;
+    m_EventResponseTaskAllocator = 0;
     field_298 = -1;
     field_29c = -1;
 }
@@ -645,13 +645,13 @@ int CPedGroupIntelligence::AddEvent(CEvent* e) {
         return false;
     if (!e->AffectsPedGroup(group))
         return false;
-    CEvent* inner = (CEvent*)((CEventGroupEvent*)e)->field_10;
+    CEvent* inner = (CEvent*)((CEventGroupEvent*)e)->m_GroupEvent;
     if (!inner->AffectsPedGroup(group))
         return false;
     CEntity* src = (CEntity*)inner->GetSourceEntity();
     if (src && src->m_type == 3 && group->membership.IsMember((CPed*)src))
         return false;
-    CEvent* in = (CEvent*)((CEventGroupEvent*)e)->field_10;
+    CEvent* in = (CEvent*)((CEventGroupEvent*)e)->m_GroupEvent;
     if (in->HasEditableResponse()) {
         ((CEventEditableResponse*)in)->Func_4bd620(group);
         if (!((CEventEditableResponse*)in)->Func_4b3c90())
@@ -720,8 +720,8 @@ bool CPedGroupIntelligence::Func_613240() {
 // false when the group event (type 0x47) comes from one of the group's own members
 // 0x613280
 bool CPedGroupIntelligence::Func_613280() {
-    if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->field_10)->GetEventType() == 0x47) {
-        CEvent* in = (CEvent*)((CEventGroupEvent*)field_4)->field_10;
+    if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->m_GroupEvent)->GetEventType() == 0x47) {
+        CEvent* in = (CEvent*)((CEventGroupEvent*)field_4)->m_GroupEvent;
         if (in->GetSourceEntity() && ((CEntity*)in->GetSourceEntity())->m_type == 3 && group->membership.IsMember((CPed*)in->GetSourceEntity()))
             return false;
     }
@@ -780,7 +780,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
     CPed* l = membership.leader;
     if (l && l->IsAlive())
         l->Teleport(pos->x, pos->y, pos->z, 0);
-    if (intel.field_4 && ((CEvent*)((CEventGroupEvent*)intel.field_4)->field_10)->GetEventType() == 0x4d)
+    if (intel.field_4 && ((CEvent*)((CEventGroupEvent*)intel.field_4)->m_GroupEvent)->GetEventType() == 0x4d)
         return;
     if (l && !(l->field_46c & 0x100)) {
         CPed** m = membership.members;

@@ -414,7 +414,7 @@ void CVehicle::SetDriver(CPed* pedp) {
                 break;
             case 0x1a4:
             case 0x1b6:
-                gPlayerInfos[gPlayerIndex].field_b8 += 12;
+                gPlayerInfos[gPlayerIndex].m_nMoney += 12;
                 break;
             case 0x1a0:
                 gPlayerInfos[0].Func_561860(20);
@@ -677,7 +677,7 @@ void CVehicle::ExtinguishCarFire() {
         float& health = this->m_fHealth;
         health = health > 300.0f ? health : 300.0f;
     }
-    CFire*& fire = this->field_490;
+    CFire*& fire = this->m_pFire;
     if (fire) {
         fire->field_0 &= 0xfd;
         fire->Func_549220();
@@ -733,7 +733,7 @@ void CVehicle::AddDamagedVehicleParticles() {
     char* v = (char*)this;
     if (this->m_nVehicleSubType == 4)
         return;
-    CFxSystem*& effect = this->field_578;
+    CFxSystem*& effect = this->m_pOverheatParticle;
     if (this->m_fHealth >= 650.0f || this->m_fHealth < 250.0 || (vehicle->m_physicalFlags & 0x100)) {
         if (effect) {
             effect->Kill();
@@ -1754,7 +1754,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     CVehicle* v = this;
     new ((char*)this + 0x138) CAEVehicleAudioEntity;
     new (&m_autoPilot) CAutoPilot;
-    this->field_58c = 0.0f;
+    this->m_fRawSteerAngle = 0.0f;
     this->m_steerAngle = 0.0f;
     v->m_flags |= 0x200000;
     this->m_f2ndSteerAngle = 0.0f;
@@ -1789,7 +1789,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     (*(int*)&this->m_pWhoDetonatedMe) = 0;
     ((char*)v)[0x4ac] = 0;
     (*(int*)&this->m_nTimeWhenBlowedUp) = 0;
-    this->field_490 = 0;
+    this->m_pFire = 0;
     (*(int*)&this->m_nGunFiringTime) = 0;
     ((char*)v)[0x4aa] = 0;
     this->m_hornTimer = (0);
@@ -1803,7 +1803,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     this->m_nProjectileWeaponFiringTime = 0;
     this->m_nAdditionalProjectileWeaponFiringTime = 0;
     this->m_nTimeForMinigunFiring = 0;
-    this->field_50c = 0;
+    this->m_pLastDamageEntity = 0;
     this->field_48c = 0;
     (*(short*)&this->field_511) = 0; // one short store over field_511 and field_512
     ((char*)v)[0x51a] = 0;
@@ -1818,10 +1818,10 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     ((char*)v)[0x42c] &= 0x9f;
     ((char*)v)[0x3db] &= 0xfb;
     (*(int*)&this->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
-    this->field_59a = -1;
-    this->field_598 = -1;
+    this->m_nRemapTxd = -1;
+    this->m_nPreviousRemapTxd = -1;
     this->field_59c = 0;
-    this->field_578 = 0;
+    this->m_pOverheatParticle = 0;
     (*(int*)&this->m_pFireParticle) = 0;
     this->field_580 = 0;
     this->field_588 = 0;
@@ -1866,8 +1866,8 @@ void CVehicle::Func_710560() {
     ((*(RenderStateSet*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x14, 1);
     if (this->m_nVehicleType == 0)
         ((CAutomobile*)this)->Func_6d0b50((CAutomobile*)model);
-    short& currentTxd = this->field_598;
-    short& pendingTxd = this->field_59a;
+    short& currentTxd = this->m_nPreviousRemapTxd;
+    short& pendingTxd = this->m_nRemapTxd;
     void*& texture = this->field_59c;
     if (pendingTxd >= 0) {
         if (gVehicleTxdStreamingStatus_710[pendingTxd][0] == 1) {
@@ -2985,11 +2985,11 @@ CVehicle::~CVehicle() {
     CVehicle* v = this;
     RecordVehicleDeleted(this);
     this->m_nAlarmState = 0;
-    if (this->field_598 != -1) {
+    if (this->m_nPreviousRemapTxd != -1) {
         this->field_59c = 0;
-        RemoveTxdRef_766090(this->field_598);
-        this->field_598 = -1;
-        this->field_59a = -1;
+        RemoveTxdRef_766090(this->m_nPreviousRemapTxd);
+        this->m_nPreviousRemapTxd = -1;
+        this->m_nRemapTxd = -1;
     }
     this->Func_70dcb0();
     ((CEntity*)this)->CEntity::DeleteRwObject(); // 0x543910
@@ -3004,9 +3004,9 @@ CVehicle::~CVehicle() {
         if (p)
             (*(VF*)(*(char**)p + 0x54))(p);
     }
-    if (this->field_490) {
-        ((CFire*)this->field_490)->Func_549220();
-        this->field_490 = 0;
+    if (this->m_pFire) {
+        ((CFire*)this->m_pFire)->Func_549220();
+        this->m_pFire = 0;
     }
     UpdateCarCount(this, 1);
     if (((char*)v)[0x428] & 2) {
@@ -4734,7 +4734,7 @@ void CVehicle::Func_71dfd0() {
 
 // 0x7104a0
 void CVehicle::DeleteRwObject() {
-    unsigned short* idx = (unsigned short*)&this->field_598;
+    unsigned short* idx = (unsigned short*)&this->m_nPreviousRemapTxd;
     unsigned short id = idx[0];
     short m1 = -1;
     if (m1 != (short)id) {

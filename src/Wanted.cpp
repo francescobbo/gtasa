@@ -161,7 +161,7 @@ void CWanted::Func_57adf0() {
         this->field_1c = 0;
     }
     if (old != this->field_2c)
-        this->field_c = gTimeMs;
+        this->m_LastTimeWantedLevelChanged = gTimeMs;
     if (((char*)b)[0x1e] & 7) {
         *(short*)((char*)b + 0x19) = 0;
         this->field_1c = 0;
@@ -180,7 +180,7 @@ void SetMaxWantedLevel(int level) {
 
 // 0x57b0a0
 int CWanted::Func_57b0a0() {
-    if (field_2c != 4 && !(field_1e & 8)) {
+    if (field_2c != 4 && !(m_Flags & 8)) {
         return 0;
     }
     return 1;
@@ -188,7 +188,7 @@ int CWanted::Func_57b0a0() {
 
 // 0x57b0c0
 int CWanted::Func_57b0c0() {
-    if (field_2c != 5 && !(field_1e & 16)) {
+    if (field_2c != 5 && !(m_Flags & 16)) {
         return 0;
     }
     return 1;
@@ -196,7 +196,7 @@ int CWanted::Func_57b0c0() {
 
 // 0x57b0e0
 int CWanted::Func_57b0e0() {
-    if (field_2c != 6 && !(field_1e & 32)) {
+    if (field_2c != 6 && !(m_Flags & 32)) {
         return 0;
     }
     return 1;
@@ -205,7 +205,7 @@ int CWanted::Func_57b0e0() {
 // 0 when flag bits 0-2 of +0x1e are set, 1 at level 3, 2 at levels 4-6, else 0
 // 0x57b100
 int CWanted::Func_57b100() {
-    if (field_1e & 7)
+    if (m_Flags & 7)
         return 0;
     int lvl = this->field_2c;
     if (lvl != 3)
@@ -250,7 +250,7 @@ void CWanted::Func_57b490() {
     this->m_Multiplier = 1.0f;
     for (int o = 0; o <= 0x10; o += 4)
         *(int*)(b + o) = 0;
-    *(short*)&this->field_18 = 0; // +0x18..+0x19 (a word store)
+    *(short*)&this->m_NumCopsInPursuit = 0; // +0x18..+0x19 (a word store)
     this->field_28 = 0;
     this->field_298 = 0;
     this->field_2c = 0;
@@ -416,33 +416,33 @@ void CWanted::Func_57beb0() {
     char* b = (char*)this;
     if (this->field_2c >= 5) {
         if (!this->field_28) {
-            this->field_20 = 0;
+            this->m_CurrentChaseTime = 0;
             this->field_28 = 1;
-            this->field_24 = gTimeMs;
+            this->m_CurrentChaseTimeCounter = gTimeMs;
         }
-        if (this->field_28 && gTimeMs - this->field_24 > 1000) {
-            this->field_20 += 1;
-            this->field_24 = gTimeMs;
+        if (this->field_28 && gTimeMs - this->m_CurrentChaseTimeCounter > 1000) {
+            this->m_CurrentChaseTime += 1;
+            this->m_CurrentChaseTimeCounter = gTimeMs;
         }
     } else if (this->field_28) {
-        Func_572f40(0x33, (float)this->field_20);
-        SetStatValue(0x34, (float)this->field_20);
+        Func_572f40(0x33, (float)this->m_CurrentChaseTime);
+        SetStatValue(0x34, (float)this->m_CurrentChaseTime);
         this->field_28 = 0;
     }
-    if (gTimeMs > this->field_10 + 20000) {
+    if (gTimeMs > this->m_TimeOfParole + 20000) {
         this->field_4 = 0;
         this->field_30 = 0;
     }
-    if (gTimeMs - this->field_8 > 1000) {
+    if (gTimeMs - this->m_LastTimeWantedDecreased > 1000) {
         bool calm = gWeatherRegion == 0 || gWeatherRegion == 4;
         if (this->field_2c <= 1 || calm && !gCurrArea) {
             if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->IsLawEnforcementVehicle() || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 4 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 3)) {
-                this->field_8 = gTimeMs;
+                this->m_LastTimeWantedDecreased = gTimeMs;
             } else {
                 float tmp[3];
                 float* p = FindPlayerCoors_560ce0(tmp, -1);
                 if (!Func_57b710(p[0], p[1], p[2], 18.0f)) {
-                    this->field_8 = gTimeMs;
+                    this->m_LastTimeWantedDecreased = gTimeMs;
                     if (calm)
                         *(int*)b -= 2;
                     else
@@ -453,7 +453,7 @@ void CWanted::Func_57beb0() {
                 }
             }
         } else {
-            this->field_8 = gTimeMs;
+            this->m_LastTimeWantedDecreased = gTimeMs;
         }
         Func_57b8c0();
         unsigned char count = 0;
@@ -548,7 +548,7 @@ void CWanted::Func_57be60() {
     int iVar2;
     int iVar3;
 
-    if (this->m_MaxCopsInPursuit < this->field_18) {
+    if (this->m_MaxCopsInPursuit < this->m_NumCopsInPursuit) {
         iVar1 = param_1 + 500;
         do {
             iVar2 = Func_57bce0((int)(0), (int)(iVar1));
@@ -556,12 +556,12 @@ void CWanted::Func_57be60() {
             do {
                 if (*(int*)(iVar1 + iVar3 * 4) == iVar2) {
                     *(unsigned int*)(iVar1 + iVar3 * 4) = 0;
-                    (*(char*)&this->field_18) = (*(char*)&this->field_18) + -1;
+                    (*(char*)&this->m_NumCopsInPursuit) = (*(char*)&this->m_NumCopsInPursuit) + -1;
                     break;
                 }
                 iVar3 = iVar3 + 1;
             } while (iVar3 < 10);
-        } while (this->m_MaxCopsInPursuit < this->field_18);
+        } while (this->m_MaxCopsInPursuit < this->m_NumCopsInPursuit);
     }
     return;
 }

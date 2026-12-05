@@ -23,13 +23,13 @@ void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty 
 CTask* CTaskSimpleAbseil::Clone() { return new CTaskSimpleAbseil(); }
 
 // 0x67f980
-void CTaskSimpleGiveCPR::Func_67f980(int a0) { field_c = a0; }
+void CTaskSimpleGiveCPR::Func_67f980(int a0) { m_pAccident = a0; }
 
 // 0x67faa0
 CTaskSimpleGiveCPR::CTaskSimpleGiveCPR(int a0) {
     field_8 = field_8 & 253 | 1;
-    field_c = a0;
-    field_10 = 0;
+    m_pAccident = a0;
+    m_pAnim = 0;
 }
 
 // 0x67fad0
@@ -37,15 +37,15 @@ int CTaskSimpleGiveCPR::GetTaskType() { return 102; }
 
 // 0x67fae0
 CTaskSimpleGiveCPR::~CTaskSimpleGiveCPR() {
-    if (field_10) {
-        ((CAnimBlendAssociation*)field_10)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+    if (m_pAnim) {
+        ((CAnimBlendAssociation*)m_pAnim)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
     }
 }
 
 // 0x67fbd0
 CTaskSimpleGiveCPR* Func_67fbd0(int a0, CTaskSimpleGiveCPR* p1) {
     p1->field_8 |= 2;
-    p1->field_10 = 0;
+    p1->m_pAnim = 0;
     return p1;
 }
 
@@ -77,11 +77,11 @@ int CTaskComplexDriveFireTruck::GetTaskType() { return 107; }
 
 // 0x680600
 CTaskComplexDriveFireTruck::~CTaskComplexDriveFireTruck() {
-    if (field_c) {
-        field_c->CleanUpOldReference((CEntity**)&field_c);
+    if (m_pVehicle) {
+        m_pVehicle->CleanUpOldReference((CEntity**)&m_pVehicle);
     }
-    if (field_14) {
-        field_14->CleanUpOldReference((CEntity**)&field_14);
+    if (m_pPartnerFireman) {
+        m_pPartnerFireman->CleanUpOldReference((CEntity**)&m_pPartnerFireman);
         return;
     }
 }
@@ -90,7 +90,7 @@ CTaskComplexDriveFireTruck::~CTaskComplexDriveFireTruck() {
 CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(int a0) {
     field_10 = 0.0f;
     field_14 &= 254;
-    field_c = a0;
+    m_nRopeId = a0;
     field_18 = 0;
 }
 
@@ -153,7 +153,7 @@ bool CTaskSimpleAbseil::IsInterruptable(int a0) { return false; }
 // 0x67f9a0 target: ??0CTaskComplexWanderMedic@@QAE@HEE@Z
 
 // 0x67f9e0
-CTask* CTaskComplexWanderMedic::Clone() { return new CTaskComplexWanderMedic(field_c, field_10, field_24 & 1); }
+CTask* CTaskComplexWanderMedic::Clone() { return new CTaskComplexWanderMedic(m_nMoveState, m_nDir, m_nFlags & 1); }
 
 // 0x67fa50
 int CTaskComplexWanderMedic::GetWanderType() { return 2; }
@@ -166,7 +166,7 @@ void CTaskComplexWanderMedic::ScanForStuff(void* ped) {}
 // the accident's ped revived
 // 0x67fb40
 void CTaskSimpleGiveCPR::Func_67fb40(void* ped) {
-    CAccident* acc = (CAccident*)field_c;
+    CAccident* acc = (CAccident*)m_pAccident;
     CPed* victim = acc->m_pPed;
     if (victim) {
         acc->m_bIsRevived = 1;
@@ -182,11 +182,11 @@ void CTaskSimpleGiveCPR::Func_67fb40(void* ped) {
 bool CTaskSimpleGiveCPR::MakeAbortable(void* a, int b, void* c) {
     CPed* ped = (CPed*)a;
     CEvent* ev = (CEvent*)c;
-    if (b == 2 || ev->GetEventType() == 10 || ev->GetEventType() == 0x34 || ev->GetEventType() == 0x3a || ev->GetEventType() == 0x42 || ev->GetEventType() == 0x40 || ev->GetEventType() == 0x29 || ev->GetEventType() == 0x49 || (ev->GetEventType() == 9 && (!(10.0f < ped->field_540) || !(field_14 - ped->field_540 < 40.0))) || !(0.0f < ped->field_540)) {
-        if (field_10) {
-            ((CAnimBlendAssociation*)field_10)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
-            ((CAnimBlendAssociation*)field_10)->blendDelta = -1000.0f;
-            field_10 = 0;
+    if (b == 2 || ev->GetEventType() == 10 || ev->GetEventType() == 0x34 || ev->GetEventType() == 0x3a || ev->GetEventType() == 0x42 || ev->GetEventType() == 0x40 || ev->GetEventType() == 0x29 || ev->GetEventType() == 0x49 || (ev->GetEventType() == 9 && (!(10.0f < ped->field_540) || !(m_fInitialHealth - ped->field_540 < 40.0))) || !(0.0f < ped->field_540)) {
+        if (m_pAnim) {
+            ((CAnimBlendAssociation*)m_pAnim)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+            ((CAnimBlendAssociation*)m_pAnim)->blendDelta = -1000.0f;
+            m_pAnim = 0;
         }
         return true;
     }
@@ -208,37 +208,37 @@ float CTaskComplexTreatAccident::Func_67fd40(void* p) {
 
 // 0x67fe00
 CTaskComplexMedicTreatInjuredPed::CTaskComplexMedicTreatInjuredPed(CVehicle* veh, CPed* a1, char a2) {
-    field_c = veh;
-    field_10 = a1;
-    field_14 = a2;
-    field_18 = 0;
+    m_pVehicle = veh;
+    m_pPartnerMedic = a1;
+    m_bIsDriver = a2;
+    m_pAccident = 0;
     field_28 = 0;
-    if (field_c)
-        field_c->RegisterReference((CEntity**)&field_c);
-    if (field_10)
-        field_10->RegisterReference((CEntity**)&field_10);
+    if (m_pVehicle)
+        m_pVehicle->RegisterReference((CEntity**)&m_pVehicle);
+    if (m_pPartnerMedic)
+        m_pPartnerMedic->RegisterReference((CEntity**)&m_pPartnerMedic);
 }
 
 // 0x67fe90
 CTaskComplexMedicTreatInjuredPed::~CTaskComplexMedicTreatInjuredPed() {
-    if (field_18 && field_18->m_pPed && !field_18->m_bIsRevived)
-        field_18->m_bIsTreated = 0;
-    if (field_c)
-        field_c->CleanUpOldReference((CEntity**)&field_c);
-    if (field_10)
-        field_10->CleanUpOldReference((CEntity**)&field_10);
+    if (m_pAccident && m_pAccident->m_pPed && !m_pAccident->m_bIsRevived)
+        m_pAccident->m_bIsTreated = 0;
+    if (m_pVehicle)
+        m_pVehicle->CleanUpOldReference((CEntity**)&m_pVehicle);
+    if (m_pPartnerMedic)
+        m_pPartnerMedic->CleanUpOldReference((CEntity**)&m_pPartnerMedic);
 }
 
 // 0x67ff10
 void CTaskComplexMedicTreatInjuredPed::Func_67ff10(CVector* pos) {
-    field_18 = 0;
-    field_18 = CAccidentManager::GetInstance()->GetNearestFreeAccident(pos, true);
+    m_pAccident = 0;
+    m_pAccident = CAccidentManager::GetInstance()->GetNearestFreeAccident(pos, true);
 }
 
 // 0x67ff40
 void CTaskComplexMedicTreatInjuredPed::Func_67ff40(CVector* pos, CAccident* except) {
-    field_18 = 0;
-    field_18 = CAccidentManager::GetInstance()->GetNearestFreeAccidentExceptThisOne(pos, except, true);
+    m_pAccident = 0;
+    m_pAccident = CAccidentManager::GetInstance()->GetNearestFreeAccidentExceptThisOne(pos, except, true);
 }
 
 // 0x67ff70
@@ -262,20 +262,20 @@ CTask* CTaskComplexMedicTreatInjuredPed::CreateSubTask(int type) {
         case 0xcb:
             return new CTaskSimpleStandStill(10000, false, false, 8.0f);
         case 0x65:
-            return new CTaskComplexTreatAccident((intptr_t)field_18);
+            return new CTaskComplexTreatAccident((intptr_t)m_pAccident);
         case 0x2bc:
-            return new CTaskComplexEnterCarAsPassenger(field_c, 0xb, false);
+            return new CTaskComplexEnterCarAsPassenger(m_pVehicle, 0xb, false);
         case 0x2bd:
-            return new CTaskComplexEnterCarAsDriver(field_c);
+            return new CTaskComplexEnterCarAsDriver(m_pVehicle);
         case 0x2c0:
             field_28 = 1;
-            return new CTaskComplexLeaveCar((CVehicle*)field_c, 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar((CVehicle*)m_pVehicle, 0, 0, 1, 0);
         case 0x2c5:
-            return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
+            return new CTaskSimpleCarDrive((CVehicle*)m_pVehicle, 0, 0);
         case 0x2c6:
-            return new CTaskComplexDriveToPoint(field_c, &field_1c, 30.0f, 0, -1, -1.0f, 2);
+            return new CTaskComplexDriveToPoint(m_pVehicle, &field_1c, 30.0f, 0, -1, -1.0f, 2);
         case 0x2c7:
-            return new CTaskComplexCarDriveWander(field_c, 2, 30.0f);
+            return new CTaskComplexCarDriveWander(m_pVehicle, 2, 30.0f);
         case 0x387:
             return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_1c, 0.125f, 2.0f, 0, 0);
         case 0x390:
@@ -299,14 +299,14 @@ float CTaskComplexPresentIDToCop::Func_680500(void* ped) {
 
 // 0x680570
 CTaskComplexDriveFireTruck::CTaskComplexDriveFireTruck(CVehicle* veh, CPed* partner, char a2) {
-    field_c = veh;
-    field_10 = a2;
-    field_14 = partner;
+    m_pVehicle = veh;
+    m_bIsDriver = a2;
+    m_pPartnerFireman = partner;
     field_18 = 0;
-    if (field_c)
-        field_c->RegisterReference((CEntity**)&field_c);
-    if (field_14)
-        field_14->RegisterReference((CEntity**)&field_14);
+    if (m_pVehicle)
+        m_pVehicle->RegisterReference((CEntity**)&m_pVehicle);
+    if (m_pPartnerFireman)
+        m_pPartnerFireman->RegisterReference((CEntity**)&m_pPartnerFireman);
 }
 
 // 0x6806b0
@@ -319,7 +319,7 @@ bool CTaskComplexUseSwatRope::AbortUrgently(void* ped) { return false; }
 CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(int a0, CVehicle* heli) {
     field_10 = 0.0f;
     field_14 |= 1;
-    field_c = a0;
+    m_nRopeId = a0;
     field_18 = heli;
     heli->RegisterReference((CEntity**)&field_18);
 }
@@ -417,22 +417,22 @@ CFire* CTaskComplexExtinguishFireOnFoot::Func_680c10(void* ped) {
 }
 
 // 0x680cb0
-CTask* CTaskSimpleGiveCPR::Clone() { return new CTaskSimpleGiveCPR(field_c); }
+CTask* CTaskSimpleGiveCPR::Clone() { return new CTaskSimpleGiveCPR(m_pAccident); }
 
 // 0x680d90
-CTask* CTaskComplexMedicTreatInjuredPed::Clone() { return new CTaskComplexMedicTreatInjuredPed(field_c, field_10, field_14); }
+CTask* CTaskComplexMedicTreatInjuredPed::Clone() { return new CTaskComplexMedicTreatInjuredPed(m_pVehicle, m_pPartnerMedic, m_bIsDriver); }
 
 // 0x680e40
 CTask* CTaskComplexPresentIDToCop::Clone() { return new CTaskComplexPresentIDToCop(field_c); }
 
 // 0x680eb0
-CTask* CTaskComplexDriveFireTruck::Clone() { return new CTaskComplexDriveFireTruck(field_c, field_14, field_10); }
+CTask* CTaskComplexDriveFireTruck::Clone() { return new CTaskComplexDriveFireTruck(m_pVehicle, m_pPartnerFireman, m_bIsDriver); }
 
 // 0x680f50
 CTask* CTaskComplexUseSwatRope::Clone() {
     if (field_14 & 1)
-        return new CTaskComplexUseSwatRope(field_c, field_18);
-    return new CTaskComplexUseSwatRope(field_c);
+        return new CTaskComplexUseSwatRope(m_nRopeId, field_18);
+    return new CTaskComplexUseSwatRope(m_nRopeId);
 }
 
 // 0x6810a0
@@ -444,8 +444,8 @@ CTask* CTaskComplexExtinguishFireOnFoot::Clone() { return new CTaskComplexExting
 
 // 0x6811b0
 void CTaskSimpleGiveCPR::Func_6811b0(void* ped) {
-    field_10 = (intptr_t)CAnimManager::BlendAnimation(((CPed*)ped)->m_rwObject, 0x2e, 0x104, 4.0f);
-    ((CAnimBlendAssociation*)field_10)->SetFinishCallback((AnimCallback)Func_67fbd0, this); // the finish callback
+    m_pAnim = (intptr_t)CAnimManager::BlendAnimation(((CPed*)ped)->m_rwObject, 0x2e, 0x104, 4.0f);
+    ((CAnimBlendAssociation*)m_pAnim)->SetFinishCallback((AnimCallback)Func_67fbd0, this); // the finish callback
 }
 
 // 0x681220
@@ -467,10 +467,10 @@ CTask* CTaskComplexTreatAccident::CreateSubTask(int type, void* ped) {
 
 // 0x6813f0
 void* CTaskComplexMedicTreatInjuredPed::CreateFirstSubTask(void* ped) {
-    if (!field_c)
+    if (!m_pVehicle)
         return CreateSubTask(0x390);
-    if (!field_14)
-        return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
+    if (!m_bIsDriver)
+        return new CTaskSimpleCarDrive((CVehicle*)m_pVehicle, 0, 0);
     return CreateSubTask(0x2c7);
 }
 
@@ -478,9 +478,9 @@ void* CTaskComplexMedicTreatInjuredPed::CreateFirstSubTask(void* ped) {
 CTask* CTaskComplexMedicTreatInjuredPed::Func_681490(void* p, CAccident* except) {
     CPed* ped = (CPed*)p;
     Func_67ff40(PosOf(ped), except);
-    if (field_18 && field_18->m_pPed) {
-        field_18->m_bIsTreated = 1;
-        Func_67ff70(ped, field_18->m_pPed);
+    if (m_pAccident && m_pAccident->m_pPed) {
+        m_pAccident->m_bIsTreated = 1;
+        Func_67ff70(ped, m_pAccident->m_pPed);
         if (m_pSubTask && m_pSubTask->GetTaskType() == 0x387) {
             CTaskComplexGoToPointAndStandStill* sub = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
             sub->SetTarget(&field_1c, 0.5f, 2.0f, 0);
@@ -490,9 +490,9 @@ CTask* CTaskComplexMedicTreatInjuredPed::Func_681490(void* p, CAccident* except)
         CreateSubTask(0x387);
         return (CTask*)ped; // sic: the new task is dropped and the ped returned
     }
-    if (field_14)
-        return new CTaskComplexEnterCarAsDriver(field_c);
-    return new CTaskComplexEnterCarAsPassenger(field_c, 0xb, false);
+    if (m_bIsDriver)
+        return new CTaskComplexEnterCarAsDriver(m_pVehicle);
+    return new CTaskComplexEnterCarAsPassenger(m_pVehicle, 0xb, false);
 }
 
 // 0x681670
@@ -514,13 +514,13 @@ CTask* CTaskComplexPresentIDToCop::CreateSubTask(int type, void* ped) {
 __declspec(noinline) CTask* CTaskComplexDriveFireTruck::CreateSubTask(int type, void* ped) {
     switch (type) {
         case 0x2c6:
-            return new CTaskComplexDriveToPoint(field_c, &field_18->pos, 30.0f, 0, -1, 25.0f, 2);
+            return new CTaskComplexDriveToPoint(m_pVehicle, &field_18->pos, 30.0f, 0, -1, 25.0f, 2);
         case 0x6d:
             return new CTaskComplexUseWaterCannon((intptr_t)field_18);
         case 0x2c5:
-            return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
+            return new CTaskSimpleCarDrive((CVehicle*)m_pVehicle, 0, 0);
         case 0x2c7:
-            return new CTaskComplexCarDriveWander(field_c, 0, 10.0f);
+            return new CTaskComplexCarDriveWander(m_pVehicle, 0, 10.0f);
     }
     return 0;
 }
@@ -572,7 +572,7 @@ void* CTaskComplexUseSwatRope::ControlSubTask(void* p) {
     }
     field_10 = gTimeStep * 0.003 + field_10;
     CVector point;
-    if (Func_56bf50(field_c, field_10, &point, 0)) {
+    if (Func_56bf50(m_nRopeId, field_10, &point, 0)) {
         ped->SetPosnV(&point);
         ped->field_55c = ped->field_558 - gTimeStep * 0.05;
         ped->m_moveSpeed[2] = -0.03f;
@@ -616,14 +616,14 @@ void* CTaskComplexExtinguishFireOnFoot::CreateFirstSubTask(void* ped) {
 bool CTaskSimpleGiveCPR::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_8 & 1) {
-        field_14 = ped->field_540;
+        m_fInitialHealth = ped->field_540;
         field_8 &= ~1;
     }
     if (field_8 & 2) {
         Func_67fb40(ped);
         return true;
     }
-    if (!field_10)
+    if (!m_pAnim)
         Func_6811b0(ped);
     return false;
 }
@@ -671,19 +671,19 @@ void* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(void* p) {
         case 0x2bc:
         case 0x2bd:
             if (ped->field_46c & 0x100)
-                return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
+                return new CTaskSimpleCarDrive((CVehicle*)m_pVehicle, 0, 0);
             return CreateSubTask(0x390);
         case 0xcb:
-            if (field_14)
-                return new CTaskComplexEnterCarAsDriver(field_c);
-            return new CTaskComplexEnterCarAsPassenger(field_c, 0xb, false);
+            if (m_bIsDriver)
+                return new CTaskComplexEnterCarAsDriver(m_pVehicle);
+            return new CTaskComplexEnterCarAsPassenger(m_pVehicle, 0xb, false);
         case 0x65:
             Func_67ff10(PosOf(ped));
-            if (field_18)
+            if (m_pAccident)
                 goto found;
-            if (field_14)
-                return new CTaskComplexEnterCarAsDriver(field_c);
-            return new CTaskComplexEnterCarAsPassenger(field_c, 0xb, false);
+            if (m_bIsDriver)
+                return new CTaskComplexEnterCarAsDriver(m_pVehicle);
+            return new CTaskComplexEnterCarAsPassenger(m_pVehicle, 0xb, false);
         case 0x387: {
             CVector* pos = PosOf(ped);
             float dx = pos->x - field_1c.x;
@@ -691,30 +691,30 @@ void* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(void* p) {
             float dz = pos->z - field_1c.z;
             float dist = (float)sqrt(dy * dy + dx * dx);
             if (!(1.0f < dist) && fabs(dz) <= 2.0f)
-                return new CTaskComplexTreatAccident((intptr_t)field_18);
-            return Func_681490(ped, field_18);
+                return new CTaskComplexTreatAccident((intptr_t)m_pAccident);
+            return Func_681490(ped, m_pAccident);
         }
         case 0x2c0:
             g_c97e88.Add(0xc, (CPed*)ped);
-            if (field_14) {
-                if (field_18->m_pPed && field_18->m_bIsTreated) {
-                    Func_67ff70(ped, field_18->m_pPed);
+            if (m_bIsDriver) {
+                if (m_pAccident->m_pPed && m_pAccident->m_bIsTreated) {
+                    Func_67ff70(ped, m_pAccident->m_pPed);
                     return CreateSubTask(0x387);
                 }
                 Func_67ff10(PosOf(ped));
-                if (field_18)
+                if (m_pAccident)
                     goto found;
-                return new CTaskComplexEnterCarAsDriver(field_c);
+                return new CTaskComplexEnterCarAsDriver(m_pVehicle);
             }
             Func_67ff10(PosOf(ped));
-            if (field_18)
+            if (m_pAccident)
                 goto found;
             return new CTaskSimpleStandStill(10000, false, false, 8.0f);
     }
     return 0;
 found:
-    field_18->m_bIsTreated = 1;
-    Func_67ff70(ped, field_18->m_pPed);
+    m_pAccident->m_bIsTreated = 1;
+    Func_67ff70(ped, m_pAccident->m_pPed);
     return CreateSubTask(0x387);
 }
 
@@ -726,34 +726,34 @@ void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(void* p) {
         case 0x2c7:
             if (ped->field_46c & 0x100) {
                 Func_67ff10(PosOf(ped));
-                if (field_18) {
-                    field_18->m_bIsTreated = 1;
-                    Func_67ff70(ped, field_18->m_pPed);
+                if (m_pAccident) {
+                    m_pAccident->m_bIsTreated = 1;
+                    Func_67ff70(ped, m_pAccident->m_pPed);
                     return CreateSubTask(0x2c6);
                 }
             }
             break;
         case 0x2c6:
             if (ped->field_46c & 0x100) {
-                if (field_18 && field_18->m_pPed) {
+                if (m_pAccident && m_pAccident->m_pPed) {
                     CVector d;
-                    CVector* vpos = PosOf((CEntity*)field_c);
+                    CVector* vpos = PosOf((CEntity*)m_pVehicle);
                     d.x = vpos->x - field_1c.x;
                     d.y = vpos->y - field_1c.y;
                     d.z = vpos->z - field_1c.z;
                     if (d.MagnitudeSqr() < 100.0) {
                         ped->Say(0xe7, 0, 1.0f, 0, 0, 0);
                         field_28 = 1;
-                        return new CTaskComplexLeaveCar((CVehicle*)field_c, 0, 0, 1, 0);
+                        return new CTaskComplexLeaveCar((CVehicle*)m_pVehicle, 0, 0, 1, 0);
                     }
                 } else {
-                    field_18 = 0;
+                    m_pAccident = 0;
                     return CreateSubTask(0x2c7);
                 }
             }
             break;
         case 0x387:
-            if (field_18 && field_18->m_pPed) {
+            if (m_pAccident && m_pAccident->m_pPed) {
                 CTaskComplexGoToPointAndStandStill* go = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
                 if (go->field_c == 4)
                     break;
@@ -769,7 +769,7 @@ void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(void* p) {
                     if (other && Func_60f820(other, &field_1c, 0.125f))
                         return Func_681490(ped, 0);
                 }
-                Func_67ff70(ped, field_18->m_pPed);
+                Func_67ff70(ped, m_pAccident->m_pPed);
                 go->field_c = 4;
                 go->SetTarget(&field_1c, 0.5f, 2.0f, 0);
                 break;
@@ -777,24 +777,24 @@ void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(void* p) {
             return Func_681490(ped, 0);
         case 0x2c5:
             if (ped->field_46c & 0x100) {
-                if (field_14) {
-                    if (((CVehicle*)field_c)->Func_70bc60((CPed*)field_10))
+                if (m_bIsDriver) {
+                    if (((CVehicle*)m_pVehicle)->Func_70bc60((CPed*)m_pPartnerMedic))
                         return CreateSubTask(0x2c7);
-                } else if (!field_28 && field_10) {
-                    CTaskComplexMedicTreatInjuredPed* t = (CTaskComplexMedicTreatInjuredPed*)((CPed*)field_10)->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
-                    if (t && t->GetTaskType() == 100 && t->field_18 && t->field_18->m_pPed) {
+                } else if (!field_28 && m_pPartnerMedic) {
+                    CTaskComplexMedicTreatInjuredPed* t = (CTaskComplexMedicTreatInjuredPed*)((CPed*)m_pPartnerMedic)->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
+                    if (t && t->GetTaskType() == 100 && t->m_pAccident && t->m_pAccident->m_pPed) {
                         field_1c.x = t->field_1c.x;
                         field_1c.y = t->field_1c.y;
                         field_1c.z = t->field_1c.z;
                         CVector d;
-                        CVector* vpos = PosOf((CEntity*)field_c);
+                        CVector* vpos = PosOf((CEntity*)m_pVehicle);
                         d.x = vpos->x - field_1c.x;
                         d.y = vpos->y - field_1c.y;
                         d.z = vpos->z - field_1c.z;
                         if (d.MagnitudeSqr() < 100.0) {
                             ped->Say(0xe7, 0, 1.0f, 0, 0, 0);
                             field_28 = 1;
-                            return new CTaskComplexLeaveCar((CVehicle*)field_c, 0, 0, 1, 0);
+                            return new CTaskComplexLeaveCar((CVehicle*)m_pVehicle, 0, 0, 1, 0);
                         }
                     }
                 }
@@ -846,13 +846,13 @@ void* CTaskComplexDriveFireTruck::CreateNextSubTask(void* p) {
 void* CTaskComplexDriveFireTruck::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if ((ped->field_46c & 0x100) && ped->field_58c) {
-        if (field_10) {
-            field_18 = g_bff250.Func_548eb0(PosOf((CEntity*)field_c), true, true);
+        if (m_bIsDriver) {
+            field_18 = g_bff250.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true);
             if (field_18)
                 return CreateSubTask(0x2c6, ped);
-            return new CTaskComplexCarDriveWander(field_c, 0, 10.0f);
+            return new CTaskComplexCarDriveWander(m_pVehicle, 0, 10.0f);
         }
-        return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
+        return new CTaskSimpleCarDrive((CVehicle*)m_pVehicle, 0, 0);
     }
     return 0;
 }
@@ -864,10 +864,10 @@ void* CTaskComplexDriveFireTruck::ControlSubTask(void* p) {
     if (!(ped->field_46c & 0x100) || !ped->field_58c)
         return CreateFirstSubTask(ped);
     if (sub->GetTaskType() == 0x2c6) {
-        if (field_10 && (field_18->field_0 & 8)) {
-            CFire* fire = g_bff250.Func_548eb0(PosOf((CEntity*)field_c), true, true);
+        if (m_bIsDriver && (field_18->field_0 & 8)) {
+            CFire* fire = g_bff250.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true);
             if (!fire)
-                return new CTaskComplexCarDriveWander(field_c, 0, 10.0f);
+                return new CTaskComplexCarDriveWander(m_pVehicle, 0, 10.0f);
             if (fire != field_18) {
                 field_18 = fire;
                 CTaskComplexDriveToPoint* drive = (CTaskComplexDriveToPoint*)m_pSubTask;
@@ -876,8 +876,8 @@ void* CTaskComplexDriveFireTruck::ControlSubTask(void* p) {
                 drive->field_24.z = fire->pos.z;
             }
         }
-    } else if (m_pSubTask->GetTaskType() == 0x2c7 && field_10) {
-        if (g_bff250.Func_548eb0(PosOf((CEntity*)field_c), true, true))
+    } else if (m_pSubTask->GetTaskType() == 0x2c7 && m_bIsDriver) {
+        if (g_bff250.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true))
             return CreateFirstSubTask(ped);
     }
     return sub;

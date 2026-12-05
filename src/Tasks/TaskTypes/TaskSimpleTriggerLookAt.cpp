@@ -16,7 +16,7 @@ CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(void* target, int time, int b
     field_20 = flag;
     field_8 = target;
     field_28 = d;
-    field_2d = e;
+    m_Priority = e;
     if (target) {
         ((CEntity*)target)->RegisterReference((CEntity**)&field_8);
         field_2c = 1;
@@ -36,7 +36,7 @@ CTask* CTaskSimpleTriggerLookAt::Clone() {
         b = -1;
         time = 100;
     }
-    return new CTaskSimpleTriggerLookAt(field_8, time, b, field_14, field_20, field_24, field_28, field_2d);
+    return new CTaskSimpleTriggerLookAt(field_8, time, b, field_14, field_20, field_24, field_28, m_Priority);
 }
 
 // 0x656ac0
@@ -60,6 +60,6 @@ CTaskSimpleTriggerLookAt::~CTaskSimpleTriggerLookAt() {
 bool CTaskSimpleTriggerLookAt::ProcessPed(void* ped) {
     if (!field_2c || field_8)
         gIkMgr.Func_636750("TaskTriggerLookAt", (CPed*)ped, (CEntity*)field_8, field_c, field_10, &field_14, field_20, field_24,
-                               field_28, field_2d, 0);
+                               field_28, m_Priority, 0);
     return true;
 }

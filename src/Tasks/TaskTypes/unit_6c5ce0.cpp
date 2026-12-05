@@ -16,8 +16,8 @@ int CTaskComplexInvestigateDeadPed::GetTaskType() { return 600; }
 
 // 0x6c5d70
 CTaskComplexInvestigateDeadPed::~CTaskComplexInvestigateDeadPed() {
-    if (field_c) {
-        field_c->CleanUpOldReference((CEntity**)&field_c);
+    if (m_deadPed) {
+        m_deadPed->CleanUpOldReference((CEntity**)&m_deadPed);
         return;
     }
 }
@@ -27,8 +27,8 @@ int CTaskComplexReactToGunAimedAt::GetTaskType() { return 601; }
 
 // 0x6c6160
 CTaskComplexReactToGunAimedAt::~CTaskComplexReactToGunAimedAt() {
-    if (field_c) {
-        field_c->CleanUpOldReference((CEntity**)&field_c);
+    if (m_aimedBy) {
+        m_aimedBy->CleanUpOldReference((CEntity**)&m_aimedBy);
         return;
     }
 }
@@ -38,11 +38,11 @@ int CTaskComplexWaitForBackup::GetTaskType() { return 602; }
 
 // 0x6c6250
 CTaskComplexWaitForBackup::~CTaskComplexWaitForBackup() {
-    if (field_10) {
-        field_10->CleanUpOldReference(&field_10);
+    if (m_aggressor) {
+        m_aggressor->CleanUpOldReference(&m_aggressor);
     }
-    if (field_14) {
-        field_14->CleanUpOldReference((CEntity**)&field_14);
+    if (m_backup) {
+        m_backup->CleanUpOldReference((CEntity**)&m_backup);
         return;
     }
 }
@@ -92,26 +92,26 @@ static inline CVector* Pos_6c5ce0(CEntity* e) { return e->m_matrix ? &e->m_matri
 
 // 0x6c5ce0
 CTaskComplexInvestigateDeadPed::CTaskComplexInvestigateDeadPed(CPed* ped) {
-    field_c = ped;
+    m_deadPed = ped;
     field_10.start = 0;
     field_10.length = 0;
     field_10.set = false;
     field_10.reset = false;
-    field_1c.x = 0.0f;
-    field_1c.y = 0.0f;
-    field_1c.z = 0.0f;
-    field_28 = 0.0f;
-    field_2c.x = 0.0f;
-    field_2c.y = 0.0f;
-    field_2c.z = 0.0f;
-    field_38 = 0;
-    if (field_c)
-        field_c->RegisterReference((CEntity**)&field_c);
+    m_targetPos.x = 0.0f;
+    m_targetPos.y = 0.0f;
+    m_targetPos.z = 0.0f;
+    m_targetHeading = 0.0f;
+    m_pedInitalPos.x = 0.0f;
+    m_pedInitalPos.y = 0.0f;
+    m_pedInitalPos.z = 0.0f;
+    m_lookDurMs = 0;
+    if (m_deadPed)
+        m_deadPed->RegisterReference((CEntity**)&m_deadPed);
 }
 
 // 0x6c5dd0
 void CTaskComplexInvestigateDeadPed::Func_6c5dd0(CPed* ped, CVector* out) {
-    CVector* d = Pos_6c5ce0((CEntity*)field_c);
+    CVector* d = Pos_6c5ce0((CEntity*)m_deadPed);
     CVector* p = Pos_6c5ce0(ped);
     CVector dir;
     dir.x = p->x - d->x;
@@ -119,7 +119,7 @@ void CTaskComplexInvestigateDeadPed::Func_6c5dd0(CPed* ped, CVector* out) {
     dir.z = 0.0f;
     dir.Normalise();
     float f = g_8a1f70;
-    d = Pos_6c5ce0((CEntity*)field_c);
+    d = Pos_6c5ce0((CEntity*)m_deadPed);
     out->x = d->x + dir.x * f;
     out->y = d->y + dir.y * f;
     out->z = d->z + f * dir.z;
@@ -129,51 +129,51 @@ void CTaskComplexInvestigateDeadPed::Func_6c5dd0(CPed* ped, CVector* out) {
 CTask* CTaskComplexInvestigateDeadPed::CreateSubTask(int type, CPed* ped) {
     if (type < 903) {
         if (type == 902)
-            return new CTaskSimpleAchieveHeading(field_28, g_8a1e20, g_8a23c4);
+            return new CTaskSimpleAchieveHeading(m_targetHeading, g_8a1e20, g_8a23c4);
         if (type == 203) {
             CTask* t = new CTaskSimpleStandStill(1000, false, false, g_8a251c);
-            gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)field_c, 1000, 5, 0, 0, g_8a1f3c, 500, 3, 0);
+            gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, 1000, 5, 0, 0, g_8a1f3c, 500, 3, 0);
             return t;
         }
         if (type == 400)
             return new CTaskSimpleRunAnim(ped->m_animGroup, 4, g_8a24b8, 0);
         if (type != 900)
             return 0;
-        return new CTaskSimpleGoToPoint(4, &field_2c, g_8badf0, false, false);
+        return new CTaskSimpleGoToPoint(4, &m_pedInitalPos, g_8badf0, false, false);
     }
     if (type == 903) {
-        Func_6c5dd0(ped, &field_1c);
-        return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_1c, g_8badfc, g_8bae00, 0, 0);
+        Func_6c5dd0(ped, &m_targetPos);
+        return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&m_targetPos, g_8badfc, g_8bae00, 0, 0);
     }
     if (type != 1210)
         return 0;
-    return new CTaskComplexSignalAtPed(field_c, -1, false);
+    return new CTaskComplexSignalAtPed(m_deadPed, -1, false);
 }
 
 // 0x6c60f0
 CTaskComplexReactToGunAimedAt::CTaskComplexReactToGunAimedAt(CPed* ped) {
-    field_c = ped;
+    m_aimedBy = ped;
     field_10.start = 0;
     field_10.length = 0;
     field_10.set = false;
     field_10.reset = false;
-    if (field_c)
-        field_c->RegisterReference((CEntity**)&field_c);
+    if (m_aimedBy)
+        m_aimedBy->RegisterReference((CEntity**)&m_aimedBy);
 }
 
 // 0x6c61c0
 CTaskComplexWaitForBackup::CTaskComplexWaitForBackup(CEntity* a, CPed* b, float r) {
-    field_c = r;
-    field_10 = a;
-    field_14 = b;
+    m_waitDistance = r;
+    m_aggressor = a;
+    m_backup = b;
     field_18.start = 0;
     field_18.length = 0;
     field_18.set = false;
     field_18.reset = false;
-    if (field_10)
-        field_10->RegisterReference(&field_10);
-    if (field_14)
-        field_14->RegisterReference((CEntity**)&field_14);
+    if (m_aggressor)
+        m_aggressor->RegisterReference(&m_aggressor);
+    if (m_backup)
+        m_backup->RegisterReference((CEntity**)&m_backup);
 }
 
 // 0x6c62d0
@@ -188,7 +188,7 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
     if (type < 903) {
         if (type == 902) {
             CVector* p = Pos_6c5ce0(ped);
-            CVector* b = Pos_6c5ce0(field_10);
+            CVector* b = Pos_6c5ce0(m_aggressor);
             float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(b->x - p->x, b->y - p->y, 0.0f, 0.0f));
             ped->field_55c = h;
             return new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
@@ -196,7 +196,7 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
         if (type == 704)
             return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
     } else if (type == 1020) {
-        return new CTaskSimpleGunControl(field_10, 0, 0, 1, 100, 2000);
+        return new CTaskSimpleGunControl(m_aggressor, 0, 0, 1, 100, 2000);
     }
     return 0;
 }
@@ -216,13 +216,13 @@ CFire* __stdcall Func_6c6530(CPed* ped) {
 }
 
 // 0x6c65d0
-CTask* CTaskComplexInvestigateDeadPed::Clone() { return new CTaskComplexInvestigateDeadPed(field_c); }
+CTask* CTaskComplexInvestigateDeadPed::Clone() { return new CTaskComplexInvestigateDeadPed(m_deadPed); }
 
 // 0x6c6680
-CTask* CTaskComplexReactToGunAimedAt::Clone() { return new CTaskComplexReactToGunAimedAt(field_c); }
+CTask* CTaskComplexReactToGunAimedAt::Clone() { return new CTaskComplexReactToGunAimedAt(m_aimedBy); }
 
 // 0x6c6710
-CTask* CTaskComplexWaitForBackup::Clone() { return new CTaskComplexWaitForBackup(field_10, field_14, field_c); }
+CTask* CTaskComplexWaitForBackup::Clone() { return new CTaskComplexWaitForBackup(m_aggressor, m_backup, m_waitDistance); }
 
 // 0x6c68b0
 void* CTaskComplexInvestigateDeadPed::CreateNextSubTask(void* p) {
@@ -230,22 +230,22 @@ void* CTaskComplexInvestigateDeadPed::CreateNextSubTask(void* p) {
     int type = m_pSubTask->GetTaskType();
     if (type < 903) {
         if (type == 902) {
-            gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)field_c, field_38, 5, 0, 0, g_8a1f3c, 500, 3, 0);
-            return new CTaskComplexSignalAtPed(field_c, -1, false);
+            gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, m_lookDurMs, 5, 0, 0, g_8a1f3c, 500, 3, 0);
+            return new CTaskComplexSignalAtPed(m_deadPed, -1, false);
         }
         if (type == 203) {
-            Func_6c5dd0(ped, &field_1c);
-            return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_1c, g_8badfc, g_8bae00, 0, 0);
+            Func_6c5dd0(ped, &m_targetPos);
+            return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&m_targetPos, g_8badfc, g_8bae00, 0, 0);
         }
         if (type == 400)
-            return new CTaskSimpleGoToPoint(4, &field_2c, g_8badf0, false, false);
+            return new CTaskSimpleGoToPoint(4, &m_pedInitalPos, g_8badf0, false, false);
         return 0;
     }
     if (type == 903) {
         CVector* pp = Pos_6c5ce0(ped);
-        CVector* d = Pos_6c5ce0((CEntity*)field_c);
-        field_28 = GetRadianAngleBetweenPoints_54cae0(d->x, d->y, pp->x, pp->y);
-        return new CTaskSimpleAchieveHeading(field_28, g_8a1e20, g_8a23c4);
+        CVector* d = Pos_6c5ce0((CEntity*)m_deadPed);
+        m_targetHeading = GetRadianAngleBetweenPoints_54cae0(d->x, d->y, pp->x, pp->y);
+        return new CTaskSimpleAchieveHeading(m_targetHeading, g_8a1e20, g_8a23c4);
     }
     if (type != 1210)
         return 0;
@@ -255,17 +255,17 @@ void* CTaskComplexInvestigateDeadPed::CreateNextSubTask(void* p) {
 // 0x6c6b60
 void* CTaskComplexInvestigateDeadPed::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    field_2c = *Pos_6c5ce0(ped);
-    field_38 = 5000 - (int)((float)(rand() & 0xffff) * g_8a1cf8 * g_8b8ee0);
+    m_pedInitalPos = *Pos_6c5ce0(ped);
+    m_lookDurMs = 5000 - (int)((float)(rand() & 0xffff) * g_8a1cf8 * g_8b8ee0);
     CTask* t = new CTaskSimpleStandStill(1000, false, false, g_8a251c);
-    gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)field_c, 1000, 5, 0, 0, g_8a1f3c, 500, 3, 0);
+    gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, 1000, 5, 0, 0, g_8a1f3c, 500, 3, 0);
     return t;
 }
 
 // 0x6c6c50
 void* CTaskComplexInvestigateDeadPed::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    if (!field_c)
+    if (!m_deadPed)
         return 0;
     if (m_pSubTask->GetTaskType() == 903) {
         if (field_10.set) {
@@ -276,15 +276,15 @@ void* CTaskComplexInvestigateDeadPed::ControlSubTask(void* p) {
             if (field_10.length + field_10.start <= (unsigned)gTimeMs)
                 return 0;
         }
-        CVector old = field_1c;
+        CVector old = m_targetPos;
         CVector np;
         Func_6c5dd0(ped, &np);
         float dx = np.x - old.x;
         float dy = np.y - old.y;
         float dz = np.z - old.z;
         if (g_8a1dcc < dz * dz + dx * dx + dy * dy) {
-            field_1c = np;
-            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&field_1c, g_8badfc, g_8bae00, 0);
+            m_targetPos = np;
+            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&m_targetPos, g_8badfc, g_8bae00, 0);
             return m_pSubTask;
         }
     } else if (m_pSubTask->GetTaskType() == 400) {
@@ -305,7 +305,7 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
     if (type < 903) {
         if (type == 902) {
             CVector* p = Pos_6c5ce0(ped);
-            CVector* a = Pos_6c5ce0((CEntity*)field_c);
+            CVector* a = Pos_6c5ce0((CEntity*)m_aimedBy);
             float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(a->x - p->x, a->y - p->y, 0.0f, 0.0f));
             ped->field_55c = h;
             return new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
@@ -319,10 +319,10 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
             return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
         }
     } else if (type == 911) {
-        return new CTaskComplexSmartFleeEntity(field_c, false, g_9484d0, g_8ba7a4, g_8ba7a8, g_9484d4);
+        return new CTaskComplexSmartFleeEntity(m_aimedBy, false, g_9484d0, g_8ba7a4, g_8ba7a8, g_9484d4);
     } else if (type == 912) {
         CVector* p = Pos_6c5ce0(ped);
-        CVector* a = Pos_6c5ce0((CEntity*)field_c);
+        CVector* a = Pos_6c5ce0((CEntity*)m_aimedBy);
         unsigned char dir = GetNodeHeadingFromVector(p->x - a->x, p->y - a->y);
         CTask* t = new CTaskComplexWanderStandard(4, dir, 1);
         field_10.start = gTimeMs;
@@ -341,7 +341,7 @@ void* CTaskComplexWaitForBackup::CreateNextSubTask(void* p) {
         if (type == 902) {
             CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
             if (GetWeaponInfo_7771e0(w->type, 1)->fireType == 1)
-                return new CTaskSimpleGunControl((CEntity*)field_10, 0, 0, 1, 100, 2000);
+                return new CTaskSimpleGunControl((CEntity*)m_aggressor, 0, 0, 1, 100, 2000);
         } else {
             if (type == 202) {
                 if (ped->field_58c && (ped->field_46c & 0x100))
@@ -351,12 +351,12 @@ void* CTaskComplexWaitForBackup::CreateNextSubTask(void* p) {
             if (type == 704)
                 return CreateSubTask(902, ped);
         }
-    } else if (type == 1020 && field_14 && ((CPed*)field_14)->IsAlive() && !field_18.IsOutOfTime()) {
-        CVector* b = Pos_6c5ce0((CEntity*)field_14);
+    } else if (type == 1020 && m_backup && ((CPed*)m_backup)->IsAlive() && !field_18.IsOutOfTime()) {
+        CVector* b = Pos_6c5ce0((CEntity*)m_backup);
         CVector* pp = Pos_6c5ce0(ped);
         float dx = pp->x - b->x;
         float dy = pp->y - b->y;
-        if (field_c * field_c <= dx * dx + dy * dy + 0.0f * 0.0f)
+        if (m_waitDistance * m_waitDistance <= dx * dx + dy * dy + 0.0f * 0.0f)
             return CreateSubTask(902, ped);
     }
     return 0;
@@ -446,7 +446,7 @@ void* CTaskComplexReactToGunAimedAt::CreateNextSubTask(void* p) {
             return CreateSubTask(912, ped);
         }
         ped->Say(0x73, 0, 1.0f, 0, 0, 0);
-        return new CTaskComplexSmartFleeEntity(field_c, false, g_9484d0, g_8ba7a4, g_8ba7a8, g_9484d4);
+        return new CTaskComplexSmartFleeEntity(m_aimedBy, false, g_9484d0, g_8ba7a4, g_8ba7a8, g_9484d4);
     }
     if (type != 902) {
         if (type != 911 && type != 912)
@@ -466,7 +466,7 @@ void* CTaskComplexReactToGunAimedAt::CreateFirstSubTask(void* p) {
 
 // 0x6c7b30
 void* CTaskComplexReactToGunAimedAt::ControlSubTask(void* p) {
-    if (!field_c)
+    if (!m_aimedBy)
         return 0;
     CTask* sub = m_pSubTask;
     if (sub->GetTaskType() == 912 && field_10.set) {

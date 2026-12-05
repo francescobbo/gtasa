@@ -34,7 +34,7 @@ public:
     bool Func_609ac0(class CPed* ped);                    // 0x609ac0 the ped leaves (+0x2c entry, +0xc or the queue)
     void Func_60a8b0(class CPed* ped, class CTask* task); // 0x60a8b0 the ped's task (+0x2c entry, 0xc9671c)
     bool Func_60abb0(class CPed* ped);                    // 0x60abb0 the ped joins +0xc and goes to its place
-    void* field_4;                                        // +0x4 the 2d effect (0x606eb0)
+    void* m_Fx;                                        // +0x4 the 2d effect (0x606eb0) (gta-reversed, by use)
     class CEntity* field_8;                               // +0x8 its entity
     class CPed** field_c;                                 // +0xc a ped list (first, last, end, allocator)
     class CPed** field_10;                                // +0x10
@@ -48,18 +48,18 @@ public:
     char* field_30;                                       // +0x30
     char* field_34;                                       // +0x34
     int field_38;                                         // +0x38
-    int field_3c;                                         // +0x3c compared with both lists' sizes (0x607dd0)
-    float field_40;                                       // +0x40 ctor args 5-11
-    float field_44;                                       // +0x44
-    float field_48;                                       // +0x48
-    float field_4c;                                       // +0x4c
-    float field_50;                                       // +0x50
-    float field_54;                                       // +0x54
-    float field_58;                                       // +0x58
-    CVector field_5c;                                     // +0x5c the effect's world position
-    CVector field_68;                                     // +0x68 the effect's +0x10 direction, rotated
-    CVector field_74;                                     // +0x74 the effect's +0x1c direction, rotated
-    int field_80;                                         // +0x80 ctor arg 3
+    int m_MaxNumPeds;                                         // +0x3c compared with both lists' sizes (0x607dd0) (gta-reversed, by use)
+    float m_Spacing;                                       // +0x40 ctor args 5-11 (gta-reversed, by use)
+    float m_AchieveQueueTime;                                       // +0x44 (gta-reversed, by use)
+    float m_AchieveQueueShuffleTime;                                       // +0x48 (gta-reversed, by use)
+    float m_ArriveRange;                                       // +0x4c (gta-reversed, by use)
+    float m_HeadingRange;                                       // +0x50 (gta-reversed, by use)
+    float m_DeltaPos;                                       // +0x54 (gta-reversed, by use)
+    float m_DeltaHeading;                                       // +0x58 (gta-reversed, by use)
+    CVector m_Pos;                                     // +0x5c the effect's world position (gta-reversed, by use)
+    CVector m_QueueDir;                                     // +0x68 the effect's +0x10 direction, rotated (gta-reversed, by use)
+    CVector m_UseDir;                                     // +0x74 the effect's +0x1c direction, rotated (gta-reversed, by use)
+    int m_MoveState;                                         // +0x80 ctor arg 3 (gta-reversed, by use)
     char field_84[0x40];                                  // +0x84 sprintf of the effect's +0x38 string
 };
 typedef char CPedAttractor_size_check[sizeof(CPedAttractor) == 0xc4 || sizeof(void*) != 4 ? 1 : -1];

@@ -39,20 +39,20 @@ void CPedTaskPair::Flush() {
 // 0x605af0
 void CPedAttractor::Func_605af0(int a0, char a1, float* out) {
     if (a1) {
-        *out = field_48;
+        *out = m_AchieveQueueShuffleTime;
         return;
     }
-    *out = field_44;
+    *out = m_AchieveQueueTime;
 }
 
 // 0x605b20
 float CPedAttractor::Func_605b20() {
-    return (float)((float)(-field_54) + (field_54 - (float)(-field_54)) * (float)(rand() / 32767.0));
+    return (float)((float)(-m_DeltaPos) + (m_DeltaPos - (float)(-m_DeltaPos)) * (float)(rand() / 32767.0));
 }
 
 // 0x605b70
 float CPedAttractor::Func_605b70() {
-    return (float)((float)(-field_58) + (field_58 - (float)(-field_58)) * (float)(rand() / 32767.0));
+    return (float)((float)(-m_DeltaHeading) + (m_DeltaHeading - (float)(-m_DeltaHeading)) * (float)(rand() / 32767.0));
 }
 
 // 0x605bc0

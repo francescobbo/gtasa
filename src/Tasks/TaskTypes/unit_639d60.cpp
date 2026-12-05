@@ -151,11 +151,11 @@ CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(int group, int id, float blend,
                                                  const char* name, char flag)
     : CTaskSimpleAnim(flag) {
     char* q = (char*)this;
-    this->field_18 = blend;
-    this->field_1c = delta;
-    this->field_10 = group;
-    this->field_14 = id;
-    this->field_20 = time;
+    this->m_blendDelta = blend;
+    this->m_unused1 = delta;
+    this->m_animGrpId = group;
+    this->m_animId = id;
+    this->m_durationMs = time;
     (*(int*)&this->field_24.start) = 0;
     (*(int*)&this->field_24.length) = 0;
     (*(short*)&this->field_24.set) = 0;
@@ -449,11 +449,11 @@ bool CTaskSimpleRunTimedAnim::ProcessPed(void* p) {
         if (this->field_24.length + this->field_24.start <= gTimeMs)
             MakeAbortable(ped, 0, 0);
     }
-    if (!field_8 && !GetAssociation(ped->m_rwObject, this->field_14)) {
+    if (!field_8 && !GetAssociation(ped->m_rwObject, this->m_animId)) {
         this->field_24.start = gTimeMs;
-        (*(int*)&this->field_24.length) = this->field_20;
+        (*(int*)&this->field_24.length) = this->m_durationMs;
         q[0x2c] = 1;
-        CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, this->field_10, this->field_14, this->field_18);
+        CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, this->m_animGrpId, this->m_animId, this->m_blendDelta);
         field_8 = (intptr_t)a;
         a->SetDeleteCallback((AnimCallback)Func_639f60, this);
     }
@@ -542,7 +542,7 @@ void Func_63a180(int param_1, int param_2) {
 
 // 0x63a330
 void CTaskSimpleRunTimedAnim::Func_63a330(CPed* ped) {
-    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, field_10, field_14, field_18);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, m_animGrpId, m_animId, m_blendDelta);
     field_8 = (intptr_t)a;
     a->SetDeleteCallback((AnimCallback)Func_639f60, this);
 }
@@ -563,11 +563,11 @@ void CTaskSimpleRunAnimLoopedMiddle::Func_63a4e0(CPed* ped) {
 // 0x63a250 target: ??0CTaskSimpleRunTimedAnim@@QAE@HHMMHD@Z
 CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(int group, int id, float blend, float delta, int time, char flag)
     : CTaskSimpleAnim(flag) {
-    field_18 = blend;
-    field_1c = delta;
-    field_10 = group;
-    field_14 = id;
-    field_20 = time;
+    m_blendDelta = blend;
+    m_unused1 = delta;
+    m_animGrpId = group;
+    m_animId = id;
+    m_durationMs = time;
     field_24.start = 0;
     field_24.length = 0;
     field_24.set = false;
@@ -658,8 +658,8 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name,
 // 0x63af90
 CTask* CTaskSimpleRunTimedAnim::Clone() {
     char* q = (char*)this;
-    return new CTaskSimpleRunTimedAnim(this->field_10, this->field_14, this->field_18, this->field_1c,
-                                       this->field_20, (field_c & 4) >> 2);
+    return new CTaskSimpleRunTimedAnim(this->m_animGrpId, this->m_animId, this->m_blendDelta, this->m_unused1,
+                                       this->m_durationMs, (field_c & 4) >> 2);
 }
 
 // 0x63b020

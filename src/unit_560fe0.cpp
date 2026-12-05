@@ -706,7 +706,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
                     passenger = ov;
             }
             if (type10 == 0x2bc)
-                passenger = (char*)((CTaskComplexEnterCarAsPassenger*)t10)->field_c; // task type 700
+                passenger = (char*)((CTaskComplexEnterCarAsPassenger*)t10)->m_Car; // task type 700
             if (driving == (char*)veh) {
                 t = new CTaskComplexEnterCarAsPassenger((CVehicle*)veh, 0, 0);
             } else {
@@ -1222,7 +1222,7 @@ void EndGangWar(char);                           // 0x4493d0
 void CPlayerInfo::Func_5612d0() {
     if (m_nPlayerState == 0) {
         m_nPlayerState = 2;
-        field_154 = 0;
+        m_nBustedAudioStatus = 0;
         CDarkel::ResetOnPlayerDeath();
         IncrementStat_572cd0((unsigned short)(0x85), (float)(1.0));
         EndGangWar((char)('\0'));

@@ -52,8 +52,8 @@ void IKChain_c::Func_635630() {
             *target = (*(CVector*)&this->field_38);
         } else {
             void* m = ent->m_rwObject ? *(char**)((char*)ent->m_rwObject + 4) + 0x10 : 0;
-            if (this->field_34 != -1) {
-                ((CPed*)ent)->GetBonePosition_600510(target, this->field_34, false);
+            if (this->m_OffsetBone != -1) {
+                ((CPed*)ent)->GetBonePosition_600510(target, this->m_OffsetBone, false);
                 if (m) {
                     CVector v;
                     RwV3dTransformVector(&v, (CVector*)(q + 0x38), m);
@@ -116,7 +116,7 @@ void IKChain_c::Func_635630() {
 
 // puts the 32 entries (0x58 bytes) on the free list at +0xb0c
 // 0x6359a0
-void IKChain_c::Func_6359a0(int a0) { field_34 = a0; }
+void IKChain_c::Func_6359a0(int a0) { m_OffsetBone = a0; }
 
 // 0x6359b0
 void IKChain_c::Func_6359b0(int a0, int a1, int a2) {
@@ -307,7 +307,7 @@ bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, 
     (*(int*)&this->m_Target) = a7;
     if (a7)
         ((CEntity*)a7)->RegisterReference((CEntity**)(q + 0x30));
-    this->field_34 = a8;
+    this->m_OffsetBone = a8;
     (*(CVector*)&this->field_38) = v2;
     this->m_Speed = f;
     q[0x54] = 1;
@@ -530,7 +530,7 @@ CIKBone* IKChain_c::Func_6359e0(int param_2) {
 // 0x635ba0
 void IKChain_c::Func_635ba0(int boneId, CVector offset) {
     field_38 = *(int*)&offset.x;
-    field_34 = boneId;
+    m_OffsetBone = boneId;
     field_3c = *(int*)&offset.y;
     field_40 = *(int*)&offset.z;
 }

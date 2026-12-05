@@ -26,7 +26,7 @@ void AddParticle_652(int type, void* tex, CVector* pos, float a, float b, float 
 
 // 0x6528a0
 CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) {
-    field_8 = a0;
+    m_TimeOfDeathMs = a0;
     field_c = (a1 & 1) + (a1 & 1) | field_c & 249 | 1;
 }
 
@@ -71,7 +71,7 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
             ped->DropWeapons_45d9e0();
             ped->Func_45d8f0();
         }
-        CEventDeadPed ev((CEntity*)ped, (field_c >> 1) & 1, field_8);
+        CEventDeadPed ev((CEntity*)ped, (field_c >> 1) & 1, m_TimeOfDeathMs);
         GetEventGlobalGroup()->Add(&ev, false);
         CAccidentManager::GetInstance()->ReportAccident(ped);
     }
@@ -109,7 +109,7 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
     // sic: 0x6e28b0 is CAutomobile's method (Automobile.cpp), and the original calls it with this = the ped
     ((CAutomobile*)ped)->Func_6e28b0();
     if (BloodOn() && !(field_c & 2)) {
-        unsigned dt = gTimeMs - field_8;
+        unsigned dt = gTimeMs - m_TimeOfDeathMs;
         float t;
         if (dt < 2000)
             t = 0.0f;

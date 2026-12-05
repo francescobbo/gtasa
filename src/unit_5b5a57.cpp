@@ -20,7 +20,7 @@ void CDummyObject::Func_5b5a60(CEntity* object) {
     unsigned char ipl = ((unsigned char*)object)[0x2e];
     if (ipl) {
         CIplDef* slot = gIplPool->flags[ipl].free ? 0 : &gIplPool->objects[ipl];
-        if (slot->field_2f) {
+        if (slot->disableDynamicStreaming) {
             m_flags ^= (object->m_flags ^ m_flags) & 0x200;
             m_flags ^= (object->m_flags ^ m_flags) & 0x80;
             m_flags ^= (object->m_flags ^ m_flags) & 1;

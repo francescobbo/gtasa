@@ -306,9 +306,9 @@ int CStreamedScripts::Init() {
     for (int i = 0; i < 82; i++) {
         entries[i].field_0 = 0;
         entries[i].field_4 = 0;
-        entries[i].field_6 = -1;
+        entries[i].m_IndexUsedByScriptFile = -1;
         entries[i].name[0] = 0;
-        entries[i].field_1c = 0;
+        entries[i].m_SizeInBytes = 0;
     }
     field_a40 = 0;
     m_count = 0;
@@ -378,8 +378,8 @@ void CStreamedScripts::ReadStreamedScriptData() {
         }
         i = -1;
     found:
-        entries[i].field_1c = *(int*)(p + 4);
-        entries[i].field_6 = (short)k;
+        entries[i].m_SizeInBytes = *(int*)(p + 4);
+        entries[i].m_IndexUsedByScriptFile = (short)k;
         p += 8;
     }
 }

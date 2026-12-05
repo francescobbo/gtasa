@@ -25,8 +25,8 @@ void InitInteriorAnimOffsets(); // 0x675fc0
 
 // 0x5faa00
 CEventSoundQuiet::~CEventSoundQuiet() {
-    if (field_14)
-        field_14->CleanUpOldReference(&field_14);
+    if (m_entity)
+        m_entity->CleanUpOldReference(&m_entity);
 }
 
 // 0x5faab0 target: ??_GCEventSoundQuiet@@UAEPAXI@Z
@@ -38,10 +38,10 @@ int CEventSoundQuiet::GetEventType() { return 62; }
 int CEventSoundQuiet::GetLifeTime() { return 0; }
 
 // 0x5faa80
-void* CEventSoundQuiet::GetSourceEntity() { return field_14; }
+void* CEventSoundQuiet::GetSourceEntity() { return m_entity; }
 
 // 0x5faa90
-float CEventSoundQuiet::GetLocalSoundLevel() { return field_18; }
+float CEventSoundQuiet::GetLocalSoundLevel() { return m_fLocalSoundLevel; }
 
 // 0x5faaa0
 bool CEventSoundQuiet::CanBeInterruptedBySameEvent() { return true; }
@@ -468,22 +468,22 @@ template int ObjectPool<CPed>::GetId(int i);
 // position from the entity (its matrix, else the placement) when time is -1, time then now
 // 0x5fc2f0
 CEventSoundQuiet::CEventSoundQuiet(CEntity* entity, float level, int time, CVector* pos) {
-    field_18 = level;
-    field_1c = time;
-    field_14 = entity;
-    field_20 = *pos;
+    m_fLocalSoundLevel = level;
+    m_startTimeInMs = time;
+    m_entity = entity;
+    m_position = *pos;
     if (entity)
-        field_14->RegisterReference(&field_14);
-    if (field_1c == -1) {
-        field_1c = gTimeMs;
-        CPlaceable* e = (CPlaceable*)field_14;
+        m_entity->RegisterReference(&m_entity);
+    if (m_startTimeInMs == -1) {
+        m_startTimeInMs = gTimeMs;
+        CPlaceable* e = (CPlaceable*)m_entity;
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        field_20 = *p;
+        m_position = *p;
     }
 }
 
 // 0x5fc3a0
-CEvent* CEventSoundQuiet::CloneEditable() { return new CEventSoundQuiet(field_14, field_18, field_1c, &field_20); }
+CEvent* CEventSoundQuiet::CloneEditable() { return new CEventSoundQuiet(m_entity, m_fLocalSoundLevel, m_startTimeInMs, &m_position); }
 
 // 0x5fc190
 bool CPed::IsPlayingHandSignalAnim() {

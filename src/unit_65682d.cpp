@@ -10,27 +10,27 @@
 // move speed and the blend time; a running chain takes the target over (0x635b80, 0x635ba0, 0x635bc0). Same
 // shape as CTaskSimpleIKLookAt::Func_6564b0 (unit_655e00.cpp).
 void CTaskSimpleIKPointArm::Func_656830(const char* name, CEntity* entity, int boneId, CVector offset, float speed, int blendTime) {
-    if (field_28)
-        field_28->CleanUpOldReference(&field_28);
-    field_28 = entity;
+    if (m_TargetEntity)
+        m_TargetEntity->CleanUpOldReference(&m_TargetEntity);
+    m_TargetEntity = entity;
     if (entity) {
-        entity->RegisterReference(&field_28);
-        field_40 = 1;
+        entity->RegisterReference(&m_TargetEntity);
+        m_TargetEntityExisted = 1;
     } else {
-        field_40 = 0;
+        m_TargetEntityExisted = 0;
     }
     field_3c = speed;
     field_2c = boneId;
     field_30 = offset;
-    field_c = blendTime;
+    m_BlendDuration = blendTime;
     int now = gTimeMs;
     field_4c = 1.0f;
-    field_48 = now + 999999;
+    m_EndTime = now + 999999;
     field_50 = now + blendTime;
-    field_54 = 0;
-    if (field_10) {
-        ((IKChain_c*)field_10)->Func_635b80((int)field_28);
-        ((IKChain_c*)field_10)->Func_635ba0(field_2c, field_30);
-        ((IKChain_c*)field_10)->Func_635bc0(1);
+    m_IsBlendingOut = 0;
+    if (m_IKChain) {
+        ((IKChain_c*)m_IKChain)->Func_635b80((int)m_TargetEntity);
+        ((IKChain_c*)m_IKChain)->Func_635ba0(field_2c, field_30);
+        ((IKChain_c*)m_IKChain)->Func_635bc0(1);
     }
 }

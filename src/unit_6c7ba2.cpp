@@ -91,13 +91,13 @@ void Func_6c7c10(CTask* t, bool* a, bool* b) {
     int type = t->GetTaskType();
     CPed* target;
     if (type == 909) {
-        target = (CPed*)((CTaskComplexFleeEntity*)t)->field_c; // the task's target
+        target = (CPed*)((CTaskComplexFleeEntity*)t)->m_entity; // the task's target
         if (!target)
             return;
     } else {
         if (type != 911)
             return;
-        target = (CPed*)((CTaskComplexSmartFleeEntity*)t)->field_c; // 911
+        target = (CPed*)((CTaskComplexSmartFleeEntity*)t)->m_fleeFrom; // 911
         if (!target)
             return;
     }

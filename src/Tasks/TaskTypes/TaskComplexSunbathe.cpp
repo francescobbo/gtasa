@@ -24,10 +24,10 @@ CTaskComplexSunbathe::CTaskComplexSunbathe(CEntity* t, unsigned char b) {
         t->RegisterReference(&field_34);
         ((char*)field_34)[0x13c] = 5;
     }
-    field_24 = CAnimManager::GetAnimationBlock("beach");
-    field_2c = CAnimManager::GetAnimationBlockIndex("beach");
-    field_28 = CAnimManager::GetAnimationBlock("sunbathe");
-    field_30 = CAnimManager::GetAnimationBlockIndex("sunbathe");
+    m_pBeachAnimBlock = CAnimManager::GetAnimationBlock("beach");
+    m_BeachAnimBlockIndex = CAnimManager::GetAnimationBlockIndex("beach");
+    m_pSunbatheAnimBlock = CAnimManager::GetAnimationBlock("sunbathe");
+    m_SunbatheAnimBlockIndex = CAnimManager::GetAnimationBlockIndex("sunbathe");
 }
 
 // 0x654350

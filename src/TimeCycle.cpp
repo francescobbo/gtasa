@@ -96,32 +96,32 @@ void Func_578ca0() {
     if (!PickupSpecialCoronaZone())
         return;
     if (g_cdb1e6) {
-        gCurColours_c0f6a0.field_0 = 0;
-        gCurColours_c0f6a0.field_4 = 0.4f;
+        gCurColours_c0f6a0.m_fAmbientRed = 0;
+        gCurColours_c0f6a0.m_fAmbientGreen = 0.4f;
         gCurColours_c0f6a0.field_48_32 =0;
-        gCurColours_c0f6a0.field_10 = 0.4f;
+        gCurColours_c0f6a0.m_fAmbientGreen_Obj = 0.4f;
         gCurColours_c0f6a0.field_4c = 0;
         gCurColours_c0f6a0.field_24_32 =0x800000;
-        gCurColours_c0f6a0.field_8 = 0;
+        gCurColours_c0f6a0.m_fAmbientBlue = 0;
         gCurColours_c0f6a0.field_28_32 =0;
-        gCurColours_c0f6a0.field_c = 0;
+        gCurColours_c0f6a0.m_fAmbientRed_Obj = 0;
         gCurColours_c0f6a0.field_2c_32 =0x80;
-        gCurColours_c0f6a0.field_14 = 0;
+        gCurColours_c0f6a0.m_fAmbientBlue_Obj = 0;
     }
     if (g_cdb1e7) {
         gCurColours_c0f6a0.field_58 = 0;
-        gCurColours_c0f6a0.field_0 = 0;
-        gCurColours_c0f6a0.field_4 = 0;
+        gCurColours_c0f6a0.m_fAmbientRed = 0;
+        gCurColours_c0f6a0.m_fAmbientGreen = 0;
         gCurColours_c0f6a0.field_48_32 =0;
-        gCurColours_c0f6a0.field_8 = 1.0f;
+        gCurColours_c0f6a0.m_fAmbientBlue = 1.0f;
         gCurColours_c0f6a0.field_4c = 0;
-        gCurColours_c0f6a0.field_14 = 1.0f;
+        gCurColours_c0f6a0.m_fAmbientBlue_Obj = 1.0f;
         gCurColours_c0f6a0.field_9c = 0;
         gCurColours_c0f6a0.field_a0 = 0;
         gCurColours_c0f6a0.field_24_32 =0;
-        gCurColours_c0f6a0.field_c = 0;
+        gCurColours_c0f6a0.m_fAmbientRed_Obj = 0;
         gCurColours_c0f6a0.field_28_32 =0x80;
-        gCurColours_c0f6a0.field_10 = 0;
+        gCurColours_c0f6a0.m_fAmbientGreen_Obj = 0;
         gCurColours_c0f6a0.field_2c_32 =0x800000;
     }
 }
@@ -136,7 +136,7 @@ void Func_578c80() {
 }
 
 // 0x578d80
-float Func_578d80() { return gCurColours_c0f6a0.field_0 * g_93f8ac; }
+float Func_578d80() { return gCurColours_c0f6a0.m_fAmbientRed * g_93f8ac; }
 
 // 0x578da0
 float Func_578da0() { return g_c0f6a4 * g_93f8ac; }
@@ -291,22 +291,22 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
     float bright = (float)((1.0f / gLightMult + 3.0) * 0.25);
     unsigned short a24 = (unsigned short)(int)(out->field_24 * bright);
     out->field_24 = a24;
-    unsigned short a26 = (unsigned short)(int)(out->field_26 * bright);
-    out->field_26 = a26;
+    unsigned short a26 = (unsigned short)(int)(out->m_nSkyTopGreen * bright);
+    out->m_nSkyTopGreen = a26;
     unsigned short a28 = (unsigned short)(int)(out->field_28 * bright);
     out->field_28 = a28;
-    unsigned short a2a = (unsigned short)(int)(out->field_2a * bright);
-    out->field_2a = a2a;
+    unsigned short a2a = (unsigned short)(int)(out->m_nSkyBottomRed * bright);
+    out->m_nSkyBottomRed = a2a;
     unsigned short a2c = (unsigned short)(int)(out->field_2c * bright);
     out->field_2c = a2c;
-    unsigned short a2e = (unsigned short)(int)(out->field_2e * bright);
-    out->field_2e = a2e;
+    unsigned short a2e = (unsigned short)(int)(out->m_nSkyBottomBlue * bright);
+    out->m_nSkyBottomBlue = a2e;
     out->field_24 = a24 < 0xff ? a24 : 0xff;
-    out->field_26 = a26 < 0xff ? a26 : 0xff;
+    out->m_nSkyTopGreen = a26 < 0xff ? a26 : 0xff;
     out->field_28 = a28 < 0xff ? a28 : 0xff;
-    out->field_2a = a2a < 0xff ? a2a : 0xff;
+    out->m_nSkyBottomRed = a2a < 0xff ? a2a : 0xff;
     out->field_2c = a2c < 0xff ? a2c : 0xff;
-    out->field_2e = a2e < 0xff ? a2e : 0xff;
+    out->m_nSkyBottomBlue = a2e < 0xff ? a2e : 0xff;
     if (g_c0d060) {
         float f50 = out->field_50;
         float v = (float)(g_c0d060 * 10.15625);
@@ -332,29 +332,29 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         // sic: the bytes are compared with -1 after zero extension, so every block below always runs
         if ((int)gTcTable_c0f188[i] != -1) {
             out->field_24 = Mix16_578e(gTcTable_c0f188[i], s, out->field_24, inv);
-            out->field_26 = Mix16_578e(gTcTable_c0f0d0[i], s, out->field_26, inv);
+            out->m_nSkyTopGreen = Mix16_578e(gTcTable_c0f0d0[i], s, out->m_nSkyTopGreen, inv);
             out->field_28 = Mix16_578e(gTcTable_c0f018[i], s, out->field_28, inv);
         }
         if ((int)gTcTable_c0ef60[i] != -1) {
-            out->field_2a = Mix16_578e(gTcTable_c0ef60[i], s, out->field_2a, inv);
+            out->m_nSkyBottomRed = Mix16_578e(gTcTable_c0ef60[i], s, out->m_nSkyBottomRed, inv);
             out->field_2c = Mix16_578e(gTcTable_c0eea8[i], s, out->field_2c, inv);
-            out->field_2e = Mix16_578e(gTcTable_c0edf0[i], s, out->field_2e, inv);
+            out->m_nSkyBottomBlue = Mix16_578e(gTcTable_c0edf0[i], s, out->m_nSkyBottomBlue, inv);
         }
         if ((int)gTcTable_c0dcb0[i] != -1) {
-            out->field_68 = (float)(out->field_68 * inv) + (float)(gTcTable_c0dcb0[i] * s);
-            out->field_6c = (float)(gTcTable_c0dbf8[i] * s) + (float)(out->field_6c * inv);
-            out->field_70 = (float)(gTcTable_c0db40[i] * s) + (float)(inv * out->field_70);
-            out->field_74 = (float)(gTcTable_c0da88[i] * s) + (float)(out->field_74 * inv);
+            out->m_fWaterRed = (float)(out->m_fWaterRed * inv) + (float)(gTcTable_c0dcb0[i] * s);
+            out->m_fWaterGreen = (float)(gTcTable_c0dbf8[i] * s) + (float)(out->m_fWaterGreen * inv);
+            out->m_fWaterBlue = (float)(gTcTable_c0db40[i] * s) + (float)(inv * out->m_fWaterBlue);
+            out->m_fWaterAlpha = (float)(gTcTable_c0da88[i] * s) + (float)(out->m_fWaterAlpha * inv);
         }
         if ((int)gTcTable_c0f5d8[i] != -1) {
-            out->field_0 = (float)(gTcTable_c0f5d8[i] * s) + (float)(inv * out->field_0);
-            out->field_4 = (float)(gTcTable_c0f520[i] * s) + (float)(out->field_4 * inv);
-            out->field_8 = (float)(gTcTable_c0f468[i] * s) + (float)(inv * out->field_8);
+            out->m_fAmbientRed = (float)(gTcTable_c0f5d8[i] * s) + (float)(inv * out->m_fAmbientRed);
+            out->m_fAmbientGreen = (float)(gTcTable_c0f520[i] * s) + (float)(out->m_fAmbientGreen * inv);
+            out->m_fAmbientBlue = (float)(gTcTable_c0f468[i] * s) + (float)(inv * out->m_fAmbientBlue);
         }
         if ((int)gTcTable_c0f3b0[i] != -1) {
-            out->field_c = (float)(gTcTable_c0f3b0[i] * s) + (float)(inv * out->field_c);
-            out->field_10 = (float)(gTcTable_c0f2f8[i] * s) + (float)(out->field_10 * inv);
-            out->field_14 = (float)(gTcTable_c0f240[i] * s) + (float)(out->field_14 * inv);
+            out->m_fAmbientRed_Obj = (float)(gTcTable_c0f3b0[i] * s) + (float)(inv * out->m_fAmbientRed_Obj);
+            out->m_fAmbientGreen_Obj = (float)(gTcTable_c0f2f8[i] * s) + (float)(out->m_fAmbientGreen_Obj * inv);
+            out->m_fAmbientBlue_Obj = (float)(gTcTable_c0f240[i] * s) + (float)(out->m_fAmbientBlue_Obj * inv);
         }
         short fc = gTimeCyc_c0e3e0[i];
         if (fc != -1) {
@@ -365,9 +365,9 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         if (fs != -1)
             out->field_54 = (float)(fs * s) + (float)(out->field_54 * inv);
         if ((int)gTcTable_c0d9d0[i] != -1) {
-            out->field_78 = (float)(gTcTable_c0d9d0[i] * s) + (float)(out->field_78 * inv);
-            out->field_7c = (float)(gTcTable_c0d918[i] * s) + (float)(out->field_7c * inv);
-            out->field_80 = (float)(gTcTable_c0d860[i] * s) + (float)(out->field_80 * inv);
+            out->m_fPostFx1Red = (float)(gTcTable_c0d9d0[i] * s) + (float)(out->m_fPostFx1Red * inv);
+            out->m_fPostFx1Green = (float)(gTcTable_c0d918[i] * s) + (float)(out->m_fPostFx1Green * inv);
+            out->m_fPostFx1Blue = (float)(gTcTable_c0d860[i] * s) + (float)(out->m_fPostFx1Blue * inv);
             out->field_84 = (float)(gTcTable_c0d7a8[i] * s) + (float)(inv * out->field_84);
         }
         if ((int)gTcTable_c0d6f0[i] != -1) {
@@ -431,12 +431,12 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         bool flag = NoAmbient_578e(h * 23 + w);
         out->Interpolate(out, &c, inv, g_d0d084, flag);
     }
-    out->field_0 = (int)out->field_0 * 0.003921568859368563;
-    out->field_4 = (int)out->field_4 * 0.003921568859368563;
-    out->field_8 = (int)out->field_8 * 0.003921568859368563;
-    out->field_c = (int)out->field_c * 0.003921568859368563;
-    out->field_10 = (int)out->field_10 * 0.003921568859368563;
-    out->field_14 = (int)out->field_14 * 0.003921568859368563;
+    out->m_fAmbientRed = (int)out->m_fAmbientRed * 0.003921568859368563;
+    out->m_fAmbientGreen = (int)out->m_fAmbientGreen * 0.003921568859368563;
+    out->m_fAmbientBlue = (int)out->m_fAmbientBlue * 0.003921568859368563;
+    out->m_fAmbientRed_Obj = (int)out->m_fAmbientRed_Obj * 0.003921568859368563;
+    out->m_fAmbientGreen_Obj = (int)out->m_fAmbientGreen_Obj * 0.003921568859368563;
+    out->m_fAmbientBlue_Obj = (int)out->m_fAmbientBlue_Obj * 0.003921568859368563;
     {
         int i = gTimeCycleIndex;
         Func_746e20(gSunDirs[i][0], gSunDirs[i][1], gSunDirs[i][2], &gTc[i], &gTc_c0d168[i],
@@ -463,54 +463,54 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         unsigned char b = (unsigned char)(int)((float)(gTable_940860[cur] * ha) + (float)(gTable_940860[next] * hb));
         float inv = one - gUnderWaterness;
         float a = b * inv;
-        gFogCol = (unsigned char)(int)((float)(gCurColours_c0f6a0.field_2a * gUnderWaterness) + a);
+        gFogCol = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomRed * gUnderWaterness) + a);
         g_c0f69d = (unsigned char)(int)((float)(gCurColours_c0f6a0.field_2c * gUnderWaterness) + a);
-        g_c0f69e = (unsigned char)(int)(a + (float)(gCurColours_c0f6a0.field_2e * gUnderWaterness));
+        g_c0f69e = (unsigned char)(int)(a + (float)(gCurColours_c0f6a0.m_nSkyBottomBlue * gUnderWaterness));
     }
-    out->field_18[0] = out->field_0;
-    out->field_18[1] = out->field_4;
-    out->field_18[2] = out->field_8;
+    out->field_18[0] = out->m_fAmbientRed;
+    out->field_18[1] = out->m_fAmbientGreen;
+    out->field_18[2] = out->m_fAmbientBlue;
     {
         float g = (float)g_c33974;
         float t;
         if (g < 256.0f) {
             t = (float)(g * 0.00390625 * 0.8 + 0.2);
-            out->field_0 *= t;
-            out->field_4 *= t;
-            out->field_8 *= t;
+            out->m_fAmbientRed *= t;
+            out->m_fAmbientGreen *= t;
+            out->m_fAmbientBlue *= t;
         } else {
             t = (float)((g - 256.0) * 2.0 * 0.00390625 + one);
-            float m = out->field_0;
-            if (m < out->field_4)
-                m = out->field_4;
-            if (m < out->field_8)
-                m = out->field_8;
+            float m = out->m_fAmbientRed;
+            if (m < out->m_fAmbientGreen)
+                m = out->m_fAmbientGreen;
+            if (m < out->m_fAmbientBlue)
+                m = out->m_fAmbientBlue;
             float add = m * t - m;
-            out->field_0 += add;
-            out->field_4 += add;
-            out->field_8 += add;
+            out->m_fAmbientRed += add;
+            out->m_fAmbientGreen += add;
+            out->m_fAmbientBlue += add;
         }
         if (1.0f < t) {
             float lim = (float)((t - one) * 0.12 * 0.5);
-            float m = out->field_0;
-            if (m < out->field_4)
-                m = out->field_4;
-            if (m < out->field_8)
-                m = out->field_8;
-            float o0 = out->field_0, o4 = out->field_4, o8 = out->field_8;
+            float m = out->m_fAmbientRed;
+            if (m < out->m_fAmbientGreen)
+                m = out->m_fAmbientGreen;
+            if (m < out->m_fAmbientBlue)
+                m = out->m_fAmbientBlue;
+            float o0 = out->m_fAmbientRed, o4 = out->m_fAmbientGreen, o8 = out->m_fAmbientBlue;
             if (m == 0.0f) {
-                out->field_8 = out->field_4 = out->field_0 = 0.001f;
+                out->m_fAmbientBlue = out->m_fAmbientGreen = out->m_fAmbientRed = 0.001f;
                 m = 0.001f;
             }
             if (m < lim) {
                 float k = lim / m;
-                out->field_0 *= k;
-                out->field_4 *= k;
-                out->field_8 *= k;
+                out->m_fAmbientRed *= k;
+                out->m_fAmbientGreen *= k;
+                out->m_fAmbientBlue *= k;
             }
-            g_c0d050 = out->field_0 - o0;
-            g_c0d04c = out->field_4 - o4;
-            gTcAmbBase = out->field_8 - o8;
+            g_c0d050 = out->m_fAmbientRed - o0;
+            g_c0d04c = out->m_fAmbientGreen - o4;
+            gTcAmbBase = out->m_fAmbientBlue - o8;
         }
     }
     {

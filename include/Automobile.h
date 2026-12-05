@@ -158,7 +158,7 @@ public:
     float m_fRearHeightAboveRoad;             // +0x89c
     float m_fCarTraction;                     // +0x8a0
     float m_fTireTemperature;                 // +0x8a4
-    float field_8a8; // +0x8a8 heading saved by TellHeli/TellPlaneToGoToCoors (0 = not set yet); name unknown
+    float m_fAircraftGoToHeading; // +0x8a8 heading saved by TellHeli/TellPlaneToGoToCoors (0 = not set yet); name unknown (gta-reversed, by use)
     float field_8ac; // +0x8ac float, cleared with field_8a8 in the ctor path; read by Heli.cpp at 0x8ac
     float m_PrevSpeed; // +0x8b0, audio speed history; reference name
     CVector m_moveForce;   // +0x8b4 (gta-reversed m_moveForce, same offset; ProcessControl stores move speed + turn speed here)

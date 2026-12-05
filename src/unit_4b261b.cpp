@@ -60,13 +60,13 @@ bool CFxSystem::Update(RwCamera_fx* cam, float dt) {
             m_time = m_time + dt;
         CFxSystemBP* bp = m_bp;
         char mode = bp->field_1a;
-        if (mode == 2 && 0.0f < bp->field_10) {
+        if (mode == 2 && 0.0f < bp->m_fLoopIntervalMin) {
             if (bp->field_c < m_time)
                 field_62_b3 = 1;
             float end = m_loopInterval + bp->field_c;
             if (m_time > end) {
                 m_time = m_time - end;
-                m_loopInterval = ((rand() % 10000) * 0.0001f + 0.0f) * (bp->field_14 - bp->field_10) + bp->field_10;
+                m_loopInterval = ((rand() % 10000) * 0.0001f + 0.0f) * (bp->m_fLoopLength - bp->m_fLoopIntervalMin) + bp->m_fLoopIntervalMin;
                 field_62_b3 = 0;
             }
         } else if (bp->field_c < m_time) {

@@ -2147,16 +2147,16 @@ L832:
         evt.Func_4bbb40(ped, true);
     else
         evt.Func_4bb600(ped, true);
-    type = evt.field_2c;
+    type = evt.m_nAnimID;
     if ((unsigned)(type - 0x1c) <= 3) {
         clump = (*(char**)&ped->m_rwObject);
         assoc = (char*)GetAssociation((char*)clump, type);
-        if (!assoc) assoc = (char*)CAnimManager::AddAnimation(clump, evt.field_28, type);
+        if (!assoc) assoc = (char*)CAnimManager::AddAnimation(clump, evt.m_nAnimGroup, type);
         *(float*)(assoc + 0x18) = 0.0f;
-        *(float*)(assoc + 0x1c) = evt.field_30;
-        *(float*)(assoc + 0x24) = evt.field_34;
+        *(float*)(assoc + 0x1c) = evt.m_fAnimBlend;
+        *(float*)(assoc + 0x24) = evt.m_fAnimSpeed;
         ((CAnimAssoc*)assoc)->SetCurrentTime(0.0f);
-        evt.field_25_b2 = 1;
+        evt.m_bAnimAdded = 1;
         goto L98e;
     }
     if (type == 0xbf) goto L98e;
@@ -2165,9 +2165,9 @@ L832:
         goto L98e;
     }
     clump = (*(char**)&ped->m_rwObject);
-    anim = CAnimManager::BlendAnimation(clump, evt.field_28, type, evt.field_30);
-    anim->speed = evt.field_34;
-    evt.field_25_b2 = 1;
+    anim = CAnimManager::BlendAnimation(clump, evt.m_nAnimGroup, type, evt.m_fAnimBlend);
+    anim->speed = evt.m_fAnimSpeed;
+    evt.m_bAnimAdded = 1;
 
 L98e:
     if (by && (by[0x36] & 7) == 3) {
@@ -2178,7 +2178,7 @@ L98e:
         else if (weapon == 0x17)
             bl = true;
     }
-    evt.field_25_b4 = bl;
+    evt.m_bStealthMode = bl;
     if (ped->field_46c & 0x100) {
         if (!(0.0f < ped->field_540)) goto La22;
         {
@@ -2769,7 +2769,7 @@ void CVehicle::Func_7712e0() {
             Func_770fe0(&from, &to, 0xf);
         }
         AudioEngine.ReportWeaponEvent(0x95, 0x1f, (int)(intptr_t)ped); // 0x5130c0
-        unsigned char* cnt = (unsigned char*)&this->field_4ab;
+        unsigned char* cnt = (unsigned char*)&this->m_nAmmoInClip;
         *cnt = *cnt - 1;
         if (*cnt == 0) {
             *cnt = 0x14;
@@ -2794,7 +2794,7 @@ void CVehicle::Func_772770() {
         return;
     }
     if (gTimeMs > this->m_nGunFiringTime + 0x578)
-        this->field_4ab = 0x14;
+        this->m_nAmmoInClip = 0x14;
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                      // 0x761890

@@ -36,7 +36,7 @@ CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)
 // 0x465660 target: ??1CTaskComplexWanderCop@@UAE@XZ
 
 // 0x4656c0
-CTask* CTaskComplexWanderCop::Clone() { return new CTaskComplexWanderCop(field_c, (unsigned char)field_10); }
+CTask* CTaskComplexWanderCop::Clone() { return new CTaskComplexWanderCop(m_nMoveState, (unsigned char)m_nDir); }
 
 // 0x465650
 int CTaskComplexWander::GetTaskType() { return 912; }

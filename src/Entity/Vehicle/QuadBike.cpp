@@ -65,7 +65,7 @@ unsigned __fastcall FindActiveTaskByType(void* mgr, int, int type);    // 0x6ad8
 CQuadBike::~CQuadBike() {}
 
 // 0x702bc0
-void* CQuadBike::GetRideAnimData() { return &field_98c; }
+void* CQuadBike::GetRideAnimData() { return &m_RideAnimData; }
 
 // 0x702bd0
 void CQuadBike::SetupSuspensionLines() {
@@ -233,7 +233,7 @@ void CQuadBike::Vfunc70() { CAutomobile::Vfunc70(); }
 // 0x7031d0
 void CQuadBike::ProcessDrivingAnims(int a0, int a1) {
     if (!(m_flags & 0x20000)) {
-        Func_6e5ab0(a0, this, (int*)&field_98c, field_988, 0);
+        Func_6e5ab0(a0, this, (int*)&m_RideAnimData, field_988, 0);
         return;
     }
 }
@@ -268,14 +268,14 @@ void CQuadBike::SetupDamageAfterLoad() {
 // 0x7032e0
 CQuadBike::CQuadBike(int model, int createdBy) : CAutomobile(model, createdBy, false) {
     char* mi = ((char*)gModelInfos[model]);
-    field_98c.animGroup = 10;
+    m_RideAnimData.animGroup = 10;
     field_9b4 = field_9b0 = field_9ac = 0.0f;
     int idx = (unsigned char)mi[0x4a];
     field_988 = (intptr_t)gBikeHandling_cb5964[idx];
     field_9a8 = 1.0f;
     m_nVehicleSubType = 2;
     CAutomobile::SetupSuspensionLines();
-    field_9b8 &= 0xfe;
+    m_QuadFlags &= 0xfe;
     m_steerAngle = 0.0f;
 }
 

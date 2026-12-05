@@ -12,7 +12,7 @@
 #include "events/EventClasses.h"
 
 // 0x65da60
-CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c, bool d) : field_c(veh) {
+CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c, bool d) : m_Car(veh) {
     flag_10_0 = a;
     flag_10_1 = b;
     flag_10_2 = c;
@@ -21,15 +21,15 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c
     field_18 = 0;
     field_1c = 0;
     field_20 = 0;
-    field_24 = 6;
+    m_MoveState = 6;
     field_28 = 0;
     field_38 = 0;
     field_3c = 0;
     field_40 = (CPed*)(intptr_t)(0);
     field_44 = 0;
     field_48 = -1.0f;
-    if (field_c)
-        field_c->RegisterReference((CEntity**)&field_c);
+    if (m_Car)
+        m_Car->RegisterReference((CEntity**)&m_Car);
 }
 
 // 0x65db50
@@ -59,7 +59,7 @@ extern float gEnterCarCamPitch_9475fc;   // 0x9475fc (-0.1745 = -10 degrees)
 // 0x65dbc0
 void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, float* heading, float* ud, float* lr) {
     char* this_ = (char*)this;
-    if (!field_c || ((CVehicle*)field_c)->m_nVehicleSubType == 3)
+    if (!m_Car || ((CVehicle*)m_Car)->m_nVehicleSubType == 3)
         return;
     CPad* pad = CPad::GetPad(0);
     if (ped->m_pedType == 1)
@@ -76,7 +76,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
         this_[0x29] = 1;
     if (this_[0x29] == 3)
         return;
-    CPlaceable* veh = (CPlaceable*)field_c;
+    CPlaceable* veh = (CPlaceable*)m_Car;
     float a;
     float h = veh->GetHeading() - 1.5707964f;
     float* right = (float*)veh->m_matrix;
@@ -137,13 +137,13 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
 // types 0x331, 0x334, 0xcb, 0x2cb, 0x2cf; else 0
 // 0x65df20
 CVehicle* CTaskComplexEnterCar::Func_65df20() {
-    if (!field_c)
+    if (!m_Car)
         return 0;
     if (!GetSubTask())
         return 0;
     int type = GetSubTask()->GetTaskType();
     if (type == 0x2c0 || type == 0x322 || type == 0x323 || type == 0x324 || type == 0xcb || type == 0x331 || type == 0x334 || type == 0x330 || type == 0x2cb || type == 0x2cf || type == 0x327 || type == 0x325 || type == 0x328 || type == 0x321 || type == 0x32c || type == 0x32b)
-        return field_c;
+        return m_Car;
     return 0;
 }
 
@@ -153,18 +153,18 @@ bool Func_675530(void* veh, int door); // 0x675530 the door is usable
 // 0x66c9a0 set out, the door closed when usable); otherwise only a 0x320 subtask decides
 // 0x65dfd0
 bool CTaskComplexEnterCar::MakeAbortable(void* ped, int priority, void* event) {
-    if (!field_c)
+    if (!m_Car)
         return true;
     if (priority == 2) {
         m_pSubTask->MakeAbortable(ped, 2, event);
         CTaskSimpleStandStill still(-1, false, false, 8.0f);
         still.ProcessPed(ped);
         if (field_14) {
-            CTaskSimpleCarSetPedOut out(field_c, field_14, false);
+            CTaskSimpleCarSetPedOut out(m_Car, field_14, false);
             out.ProcessPed(ped);
         }
-        if (field_14 && Func_675530(field_c, field_14)) {
-            CTaskSimpleCarCloseDoorFromOutside close(field_c, field_14, 0);
+        if (field_14 && Func_675530(m_Car, field_14)) {
+            CTaskSimpleCarCloseDoorFromOutside close(m_Car, field_14, 0);
             close.MakeAbortable(ped, 2, event);
         }
         return true;
@@ -195,21 +195,21 @@ static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
 void* CTaskComplexEnterCar::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CTask* result = m_pSubTask;
-    if (ped->IsPlayer() && !flag_10_2 && field_c && Func_675960(ped, field_c, this->field_4c, m_pSubTask)) {
+    if (ped->IsPlayer() && !flag_10_2 && m_Car && Func_675960(ped, m_Car, this->field_4c, m_pSubTask)) {
         if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped) && m_pSubTask->GetTaskType() != 0x327)
             TellGroupLeaderQuit_65e(ped);
         CPed* occupant;
-        if (field_14 > 0 && (occupant = Func_675780(field_c, field_14)) != 0 && (occupant->field_46c & 0x20000000))
+        if (field_14 > 0 && (occupant = Func_675780(m_Car, field_14)) != 0 && (occupant->field_46c & 0x20000000))
             flag_10_1 = 1;
         else
             flag_10_2 = 1;
     }
-    if (!field_c || !Func_6755e0(field_c) || !Func_675600(ped)) {
+    if (!m_Car || !Func_6755e0(m_Car) || !Func_675600(ped)) {
         field_3c = 1;
         m_pSubTask->MakeAbortable(ped, 0, 0);
     } else if (flag_10_0 || ped->IsPlayer()) {
         int type = m_pSubTask->GetTaskType();
-        if ((type == 0x320 || type == 0xc8 || type == 0x2cb || type == 0x32a) && ped->IsPlayer() && Func_675960(ped, field_c, this->field_4c, m_pSubTask)) {
+        if ((type == 0x320 || type == 0xc8 || type == 0x2cb || type == 0x32a) && ped->IsPlayer() && Func_675960(ped, m_Car, this->field_4c, m_pSubTask)) {
             if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped))
                 TellGroupLeaderQuit_65e(ped);
             result = 0;

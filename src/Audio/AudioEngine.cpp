@@ -321,10 +321,10 @@ void CAudioEngine::ResumeAllSounds() { AEAudioHardware.ResumeAllSounds(); }
 // 0x513710
 CAEScriptAudioEntity::CAEScriptAudioEntity() {
     *(float*)&field_84 = 0.0f;
-    field_80 = 0;
-    field_88 = 1.0f;
+    m_LastMiniGameLoopTriggerTimeMs = 0;
+    m_CraneFrequencyScaling = 1.0f;
     field_7e = 0;
-    field_110 = (void*)(intptr_t)(0);
+    m_Crane = (void*)(intptr_t)(0);
     field_7c = 0;
     *(float*)&field_8c = 0.0f;
 }

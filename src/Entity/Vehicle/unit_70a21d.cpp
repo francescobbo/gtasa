@@ -262,13 +262,13 @@ void RemoveTxdRef_766090(int slot); // 0x766090
 
 // 0x70aa10
 void CVehicle::Func_70aa10(int param_2) {
-    if (param_2 != this->field_598) {
+    if (param_2 != this->m_nPreviousRemapTxd) {
         if (param_2 == -1) {
             this->field_59c = 0;
-            RemoveTxdRef_766090((int)this->field_598);
-            this->field_598 = (short)0xffff;
+            RemoveTxdRef_766090((int)this->m_nPreviousRemapTxd);
+            this->m_nPreviousRemapTxd = (short)0xffff;
         }
-        this->field_59a = (short)param_2;
+        this->m_nRemapTxd = (short)param_2;
     }
     return;
 }
@@ -277,26 +277,26 @@ void CVehicle::Func_70aa10(int param_2) {
 void CVehicle::Func_70aa60(int a) {
     char* self = (char*)this;
     if (a == -1) {
-        short cur = this->field_598;
+        short cur = this->m_nPreviousRemapTxd;
         if ((short)-1 == cur)
             return;
         this->field_59c = 0;
         RemoveTxdRef_766090(cur);
-        this->field_598 = -1;
-        this->field_59a = -1;
+        this->m_nPreviousRemapTxd = -1;
+        this->m_nRemapTxd = -1;
         return;
     }
     char* info = ((char*)gModelInfos[this->m_modelIndex]);
     int want = ((short*)info)[0x17d + (short)a];
-    int cur = this->field_598;
+    int cur = this->m_nPreviousRemapTxd;
     if (want == cur)
         return;
     if (want == -1) {
         this->field_59c = 0;
         RemoveTxdRef_766090(cur);
-        this->field_598 = (short)(this->m_modelIndex | want);
+        this->m_nPreviousRemapTxd = (short)(this->m_modelIndex | want);
     }
-    this->field_59a = (short)want;
+    this->m_nRemapTxd = (short)want;
 }
 
 

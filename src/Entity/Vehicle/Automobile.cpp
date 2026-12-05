@@ -1509,7 +1509,7 @@ notBuilding:
         }
         if (by && (by->m_typeStatus & 7) == 2) {
             this->m_nLastWeaponDamageType = 0x31;
-            this->field_50c = by;
+            this->m_pLastDamageEntity = by;
             by->RegisterReference((CEntity**)((char*)this + 0x50c));
         }
         CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
@@ -1824,7 +1824,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     component->m_objectFlags = (component->m_objectFlags & ~1u) | 0x80;
     component->field_14c[0] = this->m_nPrimaryColor;
     component->field_14c[1] = this->m_nSecondaryColor;
-    component->Func_5b6230((int)(intptr_t)this->field_59c, this->field_598);
+    component->Func_5b6230((int)(intptr_t)this->field_59c, this->m_nPreviousRemapTxd);
 
     ++gNumTempObjects;
     if (gNumTempObjects > 20)
@@ -3545,7 +3545,7 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     (*(int*)&this->m_wMiscComponentAngle) = 0;
     this->field_8ac = 0.0f;
     (*(int*)&this->m_nBusDoorTimerEnd) = 0;
-    this->field_8a8 = 0.0f;
+    this->m_fAircraftGoToHeading = 0.0f;
     (*(int*)&this->m_nBusDoorTimerStart) = 0;
     this->m_steerAngle = 0.0f;
     this->field_928 = 0;
@@ -4829,9 +4829,9 @@ void CAutomobile::TellHeliToGoToCoors(float param_2, float param_3, float param_
     this->m_autoPilot.m_nCruiseSpeed = 100;
     ((CHeli*)this)->m_fMinAltitude = param_5;
     ((CHeli*)this)->m_fMaxAltitude = param_6;
-    if (this->field_8a8 == 0.0) {
+    if (this->m_fAircraftGoToHeading == 0.0) {
         float fVar1 = (float)(GetATanOfXY(*(float*)((*(int*)&this->m_matrix) + 0x10), *(float*)((*(int*)&this->m_matrix) + 0x14)) + g_8a1fa8);
-        this->field_8a8 = fVar1;
+        this->m_fAircraftGoToHeading = fVar1;
         if (g_8a1fb0 < fVar1) {
             float* p = (float*)(((int)(intptr_t)param_1) + 0x8a8);
             double v;
@@ -4855,8 +4855,8 @@ void CAutomobile::TellPlaneToGoToCoors(float param_2, float param_3, float param
     ((CPlane*)this)->m_minAltitude = param_5;
     ((CPlane*)this)->m_maxAltitude = (param_4 < param_6) ? param_6 : param_4;
     *(unsigned char*)(((int)(intptr_t)param_1) + 0x36) = *(unsigned char*)(((int)(intptr_t)param_1) + 0x36) & 7 | 0x18;
-    if (this->field_8a8 == 0.0) {
-        this->field_8a8 = GetATanOfXY(*(float*)((*(int*)&this->m_matrix) + 0x10), *(float*)((*(int*)&this->m_matrix) + 0x14));
+    if (this->m_fAircraftGoToHeading == 0.0) {
+        this->m_fAircraftGoToHeading = GetATanOfXY(*(float*)((*(int*)&this->m_matrix) + 0x10), *(float*)((*(int*)&this->m_matrix) + 0x14));
     }
     (*(unsigned char*)&this->m_nVehicleUpperFlags) = (*(unsigned char*)&this->m_nVehicleUpperFlags) | 0x10;
     return;
@@ -5732,34 +5732,34 @@ void CAutomobile::ProcessControlInputs(int a0) {
 
     if (g_bfc063 == 0 || d6c_cb92d2 == 0) {
         short steer = CPad::GetPad(padIdx)->GetSteeringLeftRight();
-        this->field_58c = ((float)-(int)steer * (float)0.0078125 - this->field_58c) * (float)0.20000000298023224 * gTimeStep + this->field_58c;
+        this->m_fRawSteerAngle = ((float)-(int)steer * (float)0.0078125 - this->m_fRawSteerAngle) * (float)0.20000000298023224 * gTimeStep + this->m_fRawSteerAngle;
         d6c_cb92d4 = 0;
     } else {
         bool mouseSteer = false;
         if (g_c007c4 != 0.0f) {
             mouseSteer = true;
-        } else if (fabs(this->field_58c) > 0.0 && d6c_cb92d4 == 2 && CPad::GetPad(padIdx)->GetSteeringLeftRight() == 0) {
+        } else if (fabs(this->m_fRawSteerAngle) > 0.0 && d6c_cb92d4 == 2 && CPad::GetPad(padIdx)->GetSteeringLeftRight() == 0) {
             mouseSteer = true;
         }
         if (mouseSteer) {
             CPad* padRaw = CPad::GetPad(padIdx);
             if (padRaw->field_2c == 0) {
-                this->field_58c -= g_c007c4 * (float)0.0035000001080334187;
+                this->m_fRawSteerAngle -= g_c007c4 * (float)0.0035000001080334187;
             }
             d6c_cb92d4 = 2;
-            if ((float)fabs(this->field_58c) < 0.7f || CPad::GetPad(padIdx)->field_2c != 0) {
-                this->field_58c *= (float)pow(0.85, (double)gTimeStep);
+            if ((float)fabs(this->m_fRawSteerAngle) < 0.7f || CPad::GetPad(padIdx)->field_2c != 0) {
+                this->m_fRawSteerAngle *= (float)pow(0.85, (double)gTimeStep);
             }
         } else if (CPad::GetPad(padIdx)->GetSteeringLeftRight() != 0 || d6c_cb92d4 != 2) {
             short steer = CPad::GetPad(padIdx)->GetSteeringLeftRight();
-            this->field_58c = ((float)-(int)steer * (float)0.0078125 - this->field_58c) * (float)0.20000000298023224 * gTimeStep + this->field_58c;
+            this->m_fRawSteerAngle = ((float)-(int)steer * (float)0.0078125 - this->m_fRawSteerAngle) * (float)0.20000000298023224 * gTimeStep + this->m_fRawSteerAngle;
             d6c_cb92d4 = 0;
         }
     }
-    float stVal = this->field_58c;
+    float stVal = this->m_fRawSteerAngle;
     if (stVal > (float)1.0) stVal = 1.0f;
     if (stVal < (float)-1.0) stVal = -1.0f;
-    this->field_58c = stVal;
+    this->m_fRawSteerAngle = stVal;
 
     short accel = CPad::GetPad(padIdx)->GetAccelerate();
     short brake = CPad::GetPad(padIdx)->GetBrake();
@@ -5828,7 +5828,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
         }
     }
 
-    float st = this->field_58c;
+    float st = this->m_fRawSteerAngle;
     d6c_ca82a8 = (st > 0.0f) ? (st * st) : (-st * st);
     float steerAngle = ((*(float*)((*(int*)&this->m_pHandlingData) + 0xa0) * (float)3.1415927410125732) / (float)180.0) * d6c_ca82a8;
     this->m_steerAngle = steerAngle;

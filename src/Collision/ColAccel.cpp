@@ -350,7 +350,7 @@ void CVehicleModelInfo::Func_5cdc60(char a0) { field_4e = a0; }
 void CVehicleModelInfo::Func_5cdc70(int a0) { field_54 = a0; }
 
 // 0x5cdc80
-void CVehicleModelInfo::Func_5cdc80(int a0, short a1) { field_2d6[a0] = a1; }
+void CVehicleModelInfo::Func_5cdc80(int a0, short a1) { m_anUpgrades[a0] = a1; }
 
 // 0x5cdca0
 void CVehicleModelInfo::Func_5cdca0(char a0) { field_4f = a0; }

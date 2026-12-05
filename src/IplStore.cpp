@@ -136,7 +136,7 @@ bool IplSlotExists_404b00(int slot) { return GetIplDef_404d80(slot) != 0; }
 char* GetIplName_404b40(int slot) { return GetIplDef_404d80(slot)->name; }
 
 // 0x404b70
-void SetIplInterior_404b70(int slot, char interior) { GetIplDef_404d80(slot)->field_2c = interior; }
+void SetIplInterior_404b70(int slot, char interior) { GetIplDef_404d80(slot)->isInterior = interior; }
 
 // 0x404b30
 CVector* CPlaceable::GetPosition() { return m_matrix ? &m_matrix->pos : (CVector*)&m_placement; }
@@ -218,7 +218,7 @@ void AddEntityToIplRange(int slot, CEntity* e) {
 }
 
 // 0x404e50
-void SetIplEnabled_404e50(int slot, char enabled) { GetIplDef_404d80(slot)->field_2f = enabled == 0; }
+void SetIplEnabled_404e50(int slot, char enabled) { GetIplDef_404d80(slot)->disableDynamicStreaming = enabled == 0; }
 
 // IPL slot of a streamed file: path "...\<name>.ipl" -> slot "<name>_stream" (-1 if none)
 // 0x404e90
@@ -272,8 +272,8 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
             CIplDef* d = &gIplPool->objects[i];
             if (!_strnicmp(name, d->name, strlen(name))) {
                 d->field_2a = (short)lodArray;
-                d->field_2c = interior;
-                d->field_2f = 0;
+                d->isInterior = interior;
+                d->disableDynamicStreaming = 0;
                 RequestModel_408b00(i + 0x62a7, 8);
             }
             p = gIplPool;
@@ -288,7 +288,7 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
                 CIplDef c;
                 *d = *GetCachedIplDef(&c, i);
                 d->field_2a = (short)lodArray;
-                d->field_2c = interior;
+                d->isInterior = interior;
                 *((char*)d + 0x2d) = 0;
                 gIplQuadTree->AddItem(d, d);
             }
@@ -443,7 +443,7 @@ bool HasIplLoaded(float* pos, int area) {
             continue;
         if (d->left + 190.0 <= pos[0] && pos[0] <= d->right - 190.0 &&
             d->top + 190.0 <= pos[1] && pos[1] <= d->bottom - 190.0 &&
-            !((char*)d)[0x2d] && !d->field_2f) {
+            !((char*)d)[0x2d] && !d->disableDynamicStreaming) {
             for (; i < 0x100; ++i) {
                 pool = gIplPool;
                 if (!pool->flags[i].free && &pool->objects[i])
@@ -494,23 +494,23 @@ void LoadMissingIplBounds() {
 void RequestIplAndIgnore(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
     RequestModel_408b00(slot + 0x62a7, 8);
-    d->field_2f = 1;
-    d->field_30 = 0;
+    d->disableDynamicStreaming = 1;
+    d->ignoreWhenDeleted = 0;
 }
 
 // 0x405990
 void RemoveIplAndIgnore(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
     RemoveModel_408cd0(slot + 0x62a7);
-    d->field_2f = 1;
-    d->field_30 = 0;
+    d->disableDynamicStreaming = 1;
+    d->ignoreWhenDeleted = 0;
 }
 
 // 0x4059d0
 void IgnoreIplWhenDeleted_4059d0(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
-    d->field_2f = 0;
-    d->field_30 = 1;
+    d->disableDynamicStreaming = 0;
+    d->ignoreWhenDeleted = 1;
 }
 
 // 0x405a00
@@ -547,16 +547,16 @@ int AddIplSlot_405b90(const char* name) {
     d->field_2a = -1;
     d->right = -1000000.0f;
     d->bottom = -1000000.0f;
-    d->field_2d = 0;
+    d->loaded = 0;
     d->minBuilding = 0x7fff;
     d->maxBuilding = -0x8000;
     d->minDummy = 0x7fff;
     d->maxDummy = -0x8000;
-    d->field_2c = 0;
-    d->field_31 = 0;
+    d->isInterior = 0;
+    d->isLarge = 0;
     strcpy(d->name, name);
-    d->field_30 = 0;
-    d->field_2f = 1;
+    d->ignoreWhenDeleted = 0;
+    d->disableDynamicStreaming = 1;
     return (int)(d - gIplPool->objects);
 }
 
@@ -604,7 +604,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                 ((char*)e)[0x2e] = (char)slot;
                 LinkLod_405((char*)e, lods);
                 if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
-                    d->field_31 = 1;
+                    d->isLarge = 1;
                 ((CEntity*)e)->Add();
                 AddEntityToIplRange(slot, e);
                 CRect r;
@@ -632,7 +632,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                     ((char*)e)[0x2e] = (char)slot;
                     LinkLod_405((char*)e, lods);
                     if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
-                        d->field_31 = 1;
+                        d->isLarge = 1;
                     ((CEntity*)e)->Add();
                     AddEntityToIplRange(slot, e);
                     CRect r;
@@ -692,7 +692,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
     if (!(d->left <= d->right && d->top <= d->bottom)) {
         bool ok = LoadIplAndBounds_405cc0(slot, data, size);
         if (ok) {
-            float m = d->field_31 ? 350.0f : 200.0f;
+            float m = d->isLarge ? 350.0f : 200.0f;
             d->left -= m;
             d->right += m;
             d->top -= m;

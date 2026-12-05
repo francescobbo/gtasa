@@ -107,11 +107,11 @@ struct CEventHandler {
     void ComputeDamageResponse(CEvent* e, CTask* active, CTask* simplest, CTask* task); // 0x4c95e0
     char* ped;                                                                    // +0x0
     CEventHistory history;                                                        // +0x4 (to +0x20)
-    CTask* field_20;                                                              // +0x20 response tasks (+0x20..+0x30, set by the responses)
-    CTask* field_24;                                                              // +0x24
-    CTask* field_28;                                                              // +0x28
-    CTask* field_2c;                                                              // +0x2c
-    CTask* field_30;                                                              // +0x30
+    CTask* m_PhysicalResponseTask;                                                              // +0x20 response tasks (+0x20..+0x30, set by the responses) (gta-reversed, by use)
+    CTask* m_EventResponseTask;                                                              // +0x24 (gta-reversed, by use)
+    CTask* m_AttackTask;                                                              // +0x28 (gta-reversed, by use)
+    CTask* m_SayTask;                                                              // +0x2c (gta-reversed, by use)
+    CTask* m_PartialAnimTask;                                                              // +0x30 (gta-reversed, by use)
 };
 typedef char CEventHistory_size_check[sizeof(CEventHistory) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 typedef char CEventHandler_size_check[sizeof(CEventHandler) == 0x34 || sizeof(void*) != 4 ? 1 : -1];

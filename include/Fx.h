@@ -256,8 +256,8 @@ struct CFxSystemBP : CFxListItem {
     bool FreePrtFromPrims(CFxSystem* sys);                   // 0x4b17d0 one particle of sys freed
     unsigned m_nameKey;                                      // +0x8
     float field_c;                                           // +0xc
-    float field_10;                                          // +0x10 loop interval min
-    float field_14;                                          // +0x14 loop interval max
+    float m_fLoopIntervalMin;                                          // +0x10 loop interval min (gta-reversed, by use)
+    float m_fLoopLength;                                          // +0x14 loop interval max (gta-reversed, by use)
     short field_18;                                          // +0x18 (x 256)
     char field_1a;                                           // +0x1a
     signed char m_numPrims;                                  // +0x1b

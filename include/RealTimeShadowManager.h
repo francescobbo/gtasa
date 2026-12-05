@@ -33,7 +33,7 @@ struct CRealTimeShadow {
     bool Create(bool blur, int blurPasses, bool extraBlur);
     CRealTimeShadow() {
         owner = 0;
-        field_24 = -1;
+        m_nRwObjectType = -1;
         light = 0;
         blurPasses = 0;
         blur = 0;
@@ -47,7 +47,7 @@ struct CRealTimeShadow {
     CShadowCamera blurCam; // +0x14
     int blurPasses;            // +0x1c
     char extraBlur;            // +0x20
-    int field_24;              // +0x24
+    int m_nRwObjectType;              // +0x24 (gta-reversed, by use)
     char* light;               // +0x28 RpLight
     CVector centre;            // +0x2c bounding sphere (object space)
     float radius;              // +0x38
@@ -73,7 +73,7 @@ public:
     void Shutdown();                  // 0x746170
     void Destroy();                   // 0x745e80 (the two cameras' 0x744ae0)
     char initialised;                 // +0x0
-    char field_1;                     // +0x1
+    char m_bNeedsReinit;                     // +0x1 (gta-reversed, by use)
     CRealTimeShadow* shadows[16]; // +0x4
     CShadowCamera camA;           // +0x44
     CShadowCamera camB;           // +0x4c

@@ -51,6 +51,6 @@ extern float g_8badf0_66f; // 0x8badf0
 
 // 0x66be00
 CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(CVehicle* veh, int door, CVector* target, int moveState) {
-    field_8 = new CTaskSimpleGoToPoint(moveState, target, g_8badf0_66f, false, false);
-    field_c = new CTaskSimpleCarWaitForDoorNotToBeInUse(veh, door, 0);
+    m_TaskGoToPoint = new CTaskSimpleGoToPoint(moveState, target, g_8badf0_66f, false, false);
+    m_TaskWaitForDoor = new CTaskSimpleCarWaitForDoorNotToBeInUse(veh, door, 0);
 }

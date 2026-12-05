@@ -470,23 +470,23 @@ int Func_6a5ff0() {
 // 0x6a6d70
 CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, int handle) {
     char* t = (char*)this;
-    (*(int*)&this->field_8) = 0;
+    (*(int*)&this->m_bIsFinished) = 0;
     t[0xc] = 0;
     (*(float*)&this->field_30) = 0.0f;
     (*(float*)&this->field_34) = 0.0f;
     (*(float*)&this->field_38) = 0.0f;
-    (*(int*)&this->field_40) = 0;
+    (*(int*)&this->m_JetPackClump) = 0;
     (*(float*)&this->field_3c) = 0.0f;
     this->field_44 = 0;
     (*(float*)&this->field_48) = 0.0f;
     this->field_4c = 0.0f;
     this->field_50 = 0.0f;
-    field_58 = a;
-    field_54 = f;
+    m_HoverTime = a;
+    m_CruiseHeight = f;
     this->field_5c = 0;
-    field_60 = handle;
+    m_TargetEntity = handle;
     (*(float*)&this->field_10) = 0.0f;
-    (*(short*)&this->field_d) = 0;
+    (*(short*)&this->m_ThrustStop) = 0;
     (*(float*)&this->field_14) = 0.0f;
     (*(float*)&this->field_18) = 0.0f;
     (*(float*)&this->field_1c) = 0.0f;
@@ -494,7 +494,7 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, int handle) {
     (*(float*)&this->field_24) = 0.0f;
     (*(float*)&this->field_28) = 0.0f;
     (*(float*)&this->field_2c) = 0.0f;
-    if (handle) ((CEntity*)handle)->RegisterReference((CEntity**)&field_60);
+    if (handle) ((CEntity*)handle)->RegisterReference((CEntity**)&m_TargetEntity);
     if (pos) {
         field_48 = pos[0];
         (*(int*)&this->field_4c) = pos[1];
@@ -521,7 +521,7 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
     }
     MakeAbortable(ped, 1, 0);
     (*(float*)&this->field_10) = 0.0f;
-    (*(short*)&this->field_d) = 0;
+    (*(short*)&this->m_ThrustStop) = 0;
 }
 
 // names: globals and callees of 0x6a6e50 / 0x6a6fd0 (no evidence beyond the asm)
@@ -538,12 +538,12 @@ bool CTaskSimpleJetPack::Func_6a6e50(CPed* ped) {
     char* t = (char*)this;
     if (g_95e598 != 1) {
         RequestModel_408b00(0x172, 8);
-    } else if (!this->field_40) {
+    } else if (!this->m_JetPackClump) {
         CBaseModelInfo* obj = g_b12de0;
-        this->field_40 = obj->CreateInstance();
+        this->m_JetPackClump = obj->CreateInstance();
         obj->AddRef();
     }
-    if (!this->field_40)
+    if (!this->m_JetPackClump)
         return false;
     if (ped->field_46c & 1) {
         if (ped->IsPlayer())
@@ -614,14 +614,14 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
         gJetballPos_ca6d00.z = d6c_8b58a4;
     }
     if (this->field_64 != 0) {
-        ((CFxSystem*)this->field_64)->Func_4b1c70(RwFrameGetLTM(GetFrameFromName(this->field_40, "jetball1")));
+        ((CFxSystem*)this->field_64)->Func_4b1c70(RwFrameGetLTM(GetFrameFromName(this->m_JetPackClump, "jetball1")));
         this->field_64->Func_4b1ca0(&gJetballPos_ca6d00);
     }
     if (this->field_68 != 0) {
-        ((CFxSystem*)this->field_68)->Func_4b1c70(RwFrameGetLTM(GetFrameFromName(this->field_40, "jetball2")));
+        ((CFxSystem*)this->field_68)->Func_4b1c70(RwFrameGetLTM(GetFrameFromName(this->m_JetPackClump, "jetball2")));
         this->field_68->Func_4b1ca0(&gJetballPos_ca6d00);
     }
-    char c = (this->field_e == 0 && (*(float*)&this->field_10) == 0.0f) ? 0 : 1;
+    char c = (this->m_ThrustFwd == 0 && (*(float*)&this->field_10) == 0.0f) ? 0 : 1;
     float* lean = (float*)(t + 0x6c);
     if ((float)c <= *lean) {
         if ((float)c < *lean) {
@@ -789,7 +789,7 @@ void* CTaskComplexStuckInAir::ControlSubTask(void* p) {
 }
 
 // 0x6a7d60
-CTask* CTaskSimpleFall::Clone() { return new CTaskSimpleFall(field_c, field_10, field_18); }
+CTask* CTaskSimpleFall::Clone() { return new CTaskSimpleFall(m_nAnimId, m_nAnimGroup, m_nTotalDownTime); }
 
 extern float gTimeStep;          // 0xc0fd50 time step
 extern int g_948ddc;             // 0x948ddc 500
@@ -826,8 +826,8 @@ static inline float LerpF_6ac2f0(float lo, float hi, float t) { return lo + (hi 
 bool CTaskSimpleJetPack::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     CTaskSimpleJetPack* t = this;
-    if (t->field_8) {
-        if (t->field_c && ped->IsPlayer())
+    if (t->m_bIsFinished) {
+        if (t->m_bSwitchedWeapons && ped->IsPlayer())
             ped->RestoreSavedWeapon();
         if (t->field_64) {
             t->field_64->Kill();
@@ -839,15 +839,15 @@ bool CTaskSimpleJetPack::ProcessPed(void* p) {
         }
         return true;
     }
-    if (!t->field_c) {
+    if (!t->m_bSwitchedWeapons) {
         if (ped->IsPlayer())
             ped->SelectWeaponForVehicle(1);
-        t->field_c = 1;
+        t->m_bSwitchedWeapons = 1;
     }
     ped->field_478 |= 0x100;
     if (Func_6a6e50(ped)) {
         if (ped->field_540 < 1.0f) {
-            *(short*)&t->field_d = 0;
+            *(short*)&t->m_ThrustStop = 0;
             t->field_14 = 0.0f;
             if (rand() & 1)
                 t->field_10 = (float)(t->field_10 + 1.0);
@@ -868,14 +868,14 @@ bool CTaskSimpleJetPack::ProcessPed(void* p) {
             Func_6aa5a0(ped);
         }
         Func_6aadd0(ped);
-        if (t->field_e > 0 || (float)fabs(t->field_10) > 0.1)
+        if (t->m_ThrustFwd > 0 || (float)fabs(t->field_10) > 0.1)
             ped->field_46c &= ~1u;
     }
     return false;
 }
 
 // 0x6a7f40
-CTask* CTaskSimpleInAir::Clone() { return new CTaskSimpleInAir(field_24_b0, field_24_b1, field_24_b2); }
+CTask* CTaskSimpleInAir::Clone() { return new CTaskSimpleInAir(m_bUsingJumpGlide, m_bUsingFallGlide, m_bUsingClimbJump); }
 
 // 0x6a7fc0
 CTask* CTaskSimpleLand::Clone() { return new CTaskSimpleLand(field_c); }
@@ -887,7 +887,7 @@ CTask* CTaskComplexFallToDeath::Clone() { return new CTaskComplexFallToDeath(fie
 CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(((intptr_t)field_24), &field_18, field_14, field_f, field_d, field_b); }
 
 // 0x6a8240
-CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack(&field_48, field_54, field_58, field_60); }
+CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack(&field_48, m_CruiseHeight, m_HoverTime, m_TargetEntity); }
 
 // 0x6a82b0
 CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
@@ -1004,14 +1004,14 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
     void* clump = ped->m_rwObject;
     if (ped->m_attachedTo) return;
     CAnimBlendAssociation* a;
-    if (field_c == 0xbf) {
+    if (m_nAnimId == 0xbf) {
         field_14 = (intptr_t)GetAssociation((char*)clump, 0x69);
         if (!field_14) field_14 = (intptr_t)GetAssociation((char*)clump, 0x6a);
         a = (CAnimBlendAssociation*)field_14;
         if (a) a->SetFinishCallback((AnimCallback)Func_6a3de0, this);
         return;
     }
-    field_14 = (intptr_t)GetAssociation((char*)clump, field_c);
+    field_14 = (intptr_t)GetAssociation((char*)clump, m_nAnimId);
     a = (CAnimBlendAssociation*)field_14;
     if (a) {
         a->SetCurrentTime(0.0f);
@@ -1022,12 +1022,12 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
         a->SetFinishCallback((AnimCallback)Func_6a3de0, this);
         return;
     }
-    CAnimBlendAssociation* b = CAnimManager::BlendAnimation(clump, field_10, field_c, g_8a251c);
+    CAnimBlendAssociation* b = CAnimManager::BlendAnimation(clump, m_nAnimGroup, m_nAnimId, g_8a251c);
     field_14 = (intptr_t)b;
     b->flags |= 4;
     b->flags &= 0xfff7;
     b->SetFinishCallback((AnimCallback)Func_6a3de0, this);
-    if (field_c == 0x6a) b->SetCurrentTime(g_8a2290);
+    if (m_nAnimId == 0x6a) b->SetCurrentTime(g_8a2290);
 }
 
 // 0x6a87f0
@@ -1060,7 +1060,7 @@ void* CTaskComplexInAirAndLand::CreateNextSubTask(void* p) {
             break;
         case 241: {
             CTaskSimpleInAir* air = (CTaskSimpleInAir*)m_pSubTask;
-            if (field_d) {
+            if (m_bUsingFallGlide) {
                 if (air->field_1c) {
                     air->field_1c->flags |= 4;
                     air->field_1c->blendDelta = g_8a3ed4;
@@ -1124,13 +1124,13 @@ void* CTaskComplexInAirAndLand::CreateNextSubTask(void* p) {
 
 // 0x6a88f0
 void* CTaskComplexInAirAndLand::CreateFirstSubTask(void* ped) {
-    return new CTaskSimpleInAir(field_c != 0, field_d != 0, 0);
+    return new CTaskSimpleInAir(m_bUsingJumpGlide != 0, m_bUsingFallGlide != 0, 0);
 }
 
 // 0x6a8e70
 void* CTaskComplexInAirAndLand::ControlSubTask(void* p) {
     CTask* sub = m_pSubTask;
-    if (field_d || !sub || sub->GetTaskType() != 241)
+    if (m_bUsingFallGlide || !sub || sub->GetTaskType() != 241)
         return sub;
     CTaskSimpleInAir* air = (CTaskSimpleInAir*)m_pSubTask;
     if (field_e || !air->field_38)
@@ -1427,7 +1427,7 @@ static void JetBall_6ab(char* t, void* clump, const char* name, float lean, bool
 // 0x6ab620
 void CTaskSimpleJetPack::Func_6ab620(CPed* ped) {
     char* t = (char*)this;
-    void* clump = this->field_40;
+    void* clump = this->m_JetPackClump;
     if (!clump || t[8]) {
         if (((CFxSystem*)this->field_64)) {
             (((CFxSystem*)this->field_64))->Kill();
@@ -1460,9 +1460,9 @@ void CTaskSimpleJetPack::Func_6ab620(CPed* ped) {
         d = -lim;
     float lean = (float)(d * 180.0 / 3.1415927410125732 * g_949060_6ab);
     JetBall_6ab(t, clump, g_str_jetball1_8bb860, lean, false);
-    JetBall_6ab(t, this->field_40, g_str_jetball2_8bb854, lean, true);
+    JetBall_6ab(t, this->m_JetPackClump, g_str_jetball2_8bb854, lean, true);
     RwFrameUpdateObjects(frame);
-    RpClumpRender(this->field_40);
+    RpClumpRender(this->m_JetPackClump);
     Func_6a70c0(ped);
     (*(float*)&this->field_3c) = ped->field_558;
 }
@@ -1547,16 +1547,16 @@ void* RpSkinGeometryGetSkin(void* geo);                                        /
 // 0x6aa3f0
 CTaskSimpleJetPack::~CTaskSimpleJetPack() {
     CTaskSimpleJetPack* t = this;
-    if (this->field_40) {
-        ((CBaseModelInfo*)GetAtomicHierarchyId(this->field_40))->RemoveRef();
-        void* atomic = GetFirstAtomic(this->field_40);
+    if (this->m_JetPackClump) {
+        ((CBaseModelInfo*)GetAtomicHierarchyId(this->m_JetPackClump))->RemoveRef();
+        void* atomic = GetFirstAtomic(this->m_JetPackClump);
         if (atomic) {
             bool skinned = RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18));
             if (skinned)
-                RpClumpForAllAtomics(this->field_40, AtomicRemoveAnimFromSkin, 0);
+                RpClumpForAllAtomics(this->m_JetPackClump, AtomicRemoveAnimFromSkin, 0);
         }
-        RpClumpDestroy(this->field_40);
-        this->field_40 = 0;
+        RpClumpDestroy(this->m_JetPackClump);
+        this->m_JetPackClump = 0;
     }
     if (t->field_64) {
         t->field_64->Kill();
@@ -1566,8 +1566,8 @@ CTaskSimpleJetPack::~CTaskSimpleJetPack() {
         t->field_68->Kill();
         t->field_68 = 0;
     }
-    if (field_60)
-        ((CEntity*)field_60)->CleanUpOldReference((CEntity**)&field_60);
+    if (m_TargetEntity)
+        ((CEntity*)m_TargetEntity)->CleanUpOldReference((CEntity**)&m_TargetEntity);
 }
 
 // Vfunc6 (slot 6): ev is an event; the checks decide whether the jet pack task yields to it
@@ -1587,11 +1587,11 @@ bool CTaskSimpleJetPack::MakeAbortable(void* p, int, void* ev) {
         if (c->GetEventPriority() < 0x3f)
             return false;
     }
-    if (t->field_c && ped->IsPlayer()) {
+    if (t->m_bSwitchedWeapons && ped->IsPlayer()) {
         ped->RestoreSavedWeapon();
-        t->field_c = 0;
+        t->m_bSwitchedWeapons = 0;
     }
-    t->field_8 = 1;
+    t->m_bIsFinished = 1;
     if (t->field_64) {
         t->field_64->Kill();
         t->field_64 = 0;
@@ -1951,9 +1951,9 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
     char* self = (char*)this;
     float px = ped->m_moveSpeed[0], py = ped->m_moveSpeed[1], pz = ped->m_moveSpeed[2];
     float fVar14, fVar15, fVar16;
-    if (this->field_d == 0) {
+    if (this->m_ThrustStop == 0) {
         float thrust = g_948e20;
-        if (this->field_e < 0) thrust = g_948e20 * g_8a1dd0;
+        if (this->m_ThrustFwd < 0) thrust = g_948e20 * g_8a1dd0;
         char* pm = (*(char**)&ped->m_matrix);
         float fVar1 = g_8ae520;
         float fVar16x = ped->m_mass;
@@ -2014,7 +2014,7 @@ void* CTaskComplexJump::CreateNextSubTask(void* ped) {
             ((CTaskComplex*)mem)->CTaskComplex::CTaskComplex();
             t = (CTaskComplexInAirAndLand*)mem;
             *(void**)t = (void*)gVtbl_8bb6d4; // vtable CTaskComplexInAirAndLand
-            (*(short*)&t->field_c) = 1;
+            (*(short*)&t->m_bUsingJumpGlide) = 1;
             *((char*)t + 0xe) = 0;
         }
         if (sub && sub->GetTaskType() == 0xfe && *((char*)sub + 0xc) != 0) *((char*)t + 0xe) = 1;
@@ -2039,7 +2039,7 @@ void* CTaskComplexJump::CreateNextSubTask(void* ped) {
                 ((CTaskComplex*)mem)->CTaskComplex::CTaskComplex();
                 t = (CTaskComplexInAirAndLand*)mem;
                 *(void**)t = (void*)gVtbl_8bb6d4;
-                (*(short*)&t->field_c) = 1;
+                (*(short*)&t->m_bUsingJumpGlide) = 1;
                 *((char*)t + 0xe) = 0;
             }
             if (sub && sub->GetTaskType() == 0xfe && *((char*)sub + 0xc) != 0) *((char*)t + 0xe) = 1;

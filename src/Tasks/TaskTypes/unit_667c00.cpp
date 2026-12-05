@@ -125,15 +125,15 @@ CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointR
 
 // 0x668090
 CTask* CTaskComplexEnterCarAsDriver::Clone() {
-    CTaskComplexEnterCarAsDriver* t = new CTaskComplexEnterCarAsDriver(field_c);
-    t->field_24 = field_24; // sic: written even when the allocation failed
+    CTaskComplexEnterCarAsDriver* t = new CTaskComplexEnterCarAsDriver(m_Car);
+    t->m_MoveState = m_MoveState; // sic: written even when the allocation failed
     return t;
 }
 
 // 0x668100
 CTask* CTaskComplexEnterCarAsPassenger::Clone() {
-    CTaskComplexEnterCarAsPassenger* t = new CTaskComplexEnterCarAsPassenger(field_c, field_1c, flag_10_3);
-    t->field_24 = field_24; // sic: written even when the allocation failed
+    CTaskComplexEnterCarAsPassenger* t = new CTaskComplexEnterCarAsPassenger(m_Car, field_1c, flag_10_3);
+    t->m_MoveState = m_MoveState; // sic: written even when the allocation failed
     return t;
 }
 // ---- 0x669290 CTaskSimpleCarDrive::ProcessPed (process)
@@ -169,27 +169,27 @@ void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     char* t = (char*)this;
     (*(unsigned int*)&this->field_4c) = gTimeMs;
-    char* veh = (char*)field_c;
+    char* veh = (char*)m_Car;
     if (!veh || *(int*)(veh + 0x490) || !Func_6755e0(veh) || !Func_675600(ped) || (!flag_10_0 && !veh[0x488]))
         return CreateSubTask(0x516, ped);
-    veh = (char*)field_c;
+    veh = (char*)m_Car;
     if (*(int*)(veh + 0x590) == 6 && (veh[0x5b9] & 1))
         return CreateSubTask(0x516, ped);
     CPedGroup* g = FindPedGroupOf(ped);
     if (flag_10_0 && !flag_10_1 && !flag_10_2 && g && g->membership.Func_6120d0(ped)) {
         void* m = EventNew(0x18);
-        CEvent* lev = m ? ::new (m) CEventLeaderEnteredCarAsDriver((CVehicle*)field_c) : 0;
+        CEvent* lev = m ? ::new (m) CEventLeaderEnteredCarAsDriver((CVehicle*)m_Car) : 0;
         CEventGroupEvent ge(ped, lev);
         g->intel.AddEvent((CEvent*)&ge);
     }
     if (ped->field_46c & 0x100)
-        return CreateSubTask((char*)ped->field_58c == (char*)field_c ? 0x2cf : 0x2c0, ped);
-    if (((CVehicle*)field_c)->m_nVehicleType == 5)
+        return CreateSubTask((char*)ped->field_58c == (char*)m_Car ? 0x2cf : 0x2c0, ped);
+    if (((CVehicle*)m_Car)->m_nVehicleType == 5)
         return CreateSubTask(0x2cb, ped);
     char* st = (char*)CreateSubTask(0x320, ped);
     if (st && (ped->m_physicalFlags & 0x100) && !(ped->field_46c & 1)) {
-        short model = ((CEntity*)field_c)->m_modelIndex;
-        if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) && Func_678d90(ped, (CVehicle*)field_c, (CVector*)(t + 0x2c), &field_14)) {
+        short model = ((CEntity*)m_Car)->m_modelIndex;
+        if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) && Func_678d90(ped, (CVehicle*)m_Car, (CVector*)(t + 0x2c), &field_14)) {
             *(int*)(st + 0x34) = field_14;
             *(CVector*)(st + 0x38) = this->field_2c;
             *(st + 0x48) = 1;
@@ -630,7 +630,7 @@ void* CTaskComplexCarDrive::CreateNextSubTask(void* p) {
                 (*veh)->RegisterReference((CEntity**)veh);
                 return Func_667710(0x2c5, ped);
             }
-            if (this->field_14 >= 0)
+            if (this->m_DesiredCarModel >= 0)
                 return Func_667710(0x340, ped);
             return CreateSubTaskCannotGetInCar(p);
         case 0x340:

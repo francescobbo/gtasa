@@ -196,10 +196,10 @@ CTask* CTaskSimpleHitFromFront::Clone() { return new CTaskSimpleHitFromFront(); 
 
 // 0x65aad0
 bool CTaskSimpleStandUp::ProcessPed(void* p0) {
-    if (field_9) {
+    if (m_hasAnimFinished) {
         return true;
     }
-    if (!field_c) {
+    if (!m_anim) {
         Func_6534e0(p0);
     }
     return false;
@@ -223,9 +223,9 @@ void* CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask(void* ped) {
             }
             if (!field_11)
                 return new CTaskSimpleSitDown(field_10);
-            return new CTaskSimpleSitIdle(field_c, field_10);
+            return new CTaskSimpleSitIdle(m_durationMs, field_10);
         case 0xdc:
-            return new CTaskSimpleSitIdle(field_c, field_10);
+            return new CTaskSimpleSitIdle(m_durationMs, field_10);
         case 0xdd:
             return new CTaskSimpleStandUp(field_10);
     }
@@ -331,12 +331,12 @@ bool CTaskSimpleIKChain::MakeAbortable(void* p0, int a1, void* p2) {
     if (a1 == 2) {
         return true;
     }
-    if (!field_54) {
-        if (field_8 == -1) {
-            field_8 = 0;
+    if (!m_IsBlendingOut) {
+        if (m_Duration == -1) {
+            m_Duration = 0;
         }
-        field_48 = gTimeMs + 250;
-        field_54 = 1;
+        m_EndTime = gTimeMs + 250;
+        m_IsBlendingOut = 1;
     }
     return false;
 }
@@ -859,7 +859,7 @@ void Func_653fe0(void* anim, void* task);                                       
 CTask* CTaskSimpleSetStayInSamePlace::Clone() { return new CTaskSimpleSetStayInSamePlace(field_8); }
 
 // 0x6581b0
-CTask* CTaskSimpleSetKindaStayInSamePlace::Clone() { return new CTaskSimpleSetKindaStayInSamePlace(field_8); }
+CTask* CTaskSimpleSetKindaStayInSamePlace::Clone() { return new CTaskSimpleSetKindaStayInSamePlace(m_bKindaStayInSamePlace); }
 
 // 0x658210
 CTask* CTaskSimpleDuckToggle::Clone() { return new CTaskSimpleDuckToggle(field_8); }
@@ -878,19 +878,19 @@ CTask* CTaskSimpleDrown::Clone() { return new CTaskSimpleDrown(); }
 CTask* CTaskSimpleDieInCar::Clone() { return new CTaskSimpleDieInCar(field_8, field_c); }
 
 // 0x658540
-CTask* CTaskComplexDieInCar::Clone() { return new CTaskComplexDieInCar(field_c); }
+CTask* CTaskComplexDieInCar::Clone() { return new CTaskComplexDieInCar(m_nWeaponType); }
 
 // 0x6585c0
 CTask* CTaskSimpleDrownInCar::Clone() { return new CTaskSimpleDrownInCar(); }
 
 // 0x658610
 CTask* CTaskComplexDie::Clone() {
-    return new CTaskComplexDie(field_c, field_10, field_14, field_18, field_1c, field_20 & 1, (field_20 >> 1) & 1,
-                               field_24, (field_20 >> 2) & 1);
+    return new CTaskComplexDie(m_nWeaponType, m_nAnimGroup, m_nAnimID, m_fBlendDelta, m_fAnimSpeed, m_nFlags & 1, (m_nFlags >> 1) & 1,
+                               m_nFallToDeathDir, (m_nFlags >> 2) & 1);
 }
 
 // 0x6586f0
-CTask* CTaskSimpleDead::Clone() { return new CTaskSimpleDead(field_8, (field_c >> 1) & 1); }
+CTask* CTaskSimpleDead::Clone() { return new CTaskSimpleDead(m_TimeOfDeathMs, (field_c >> 1) & 1); }
 
 // 0x658770
 CTask* CTaskSimpleTired::Clone() { return new CTaskSimpleTired(field_8); }
@@ -902,11 +902,11 @@ CTask* CTaskSimpleSitDown::Clone() { return new CTaskSimpleSitDown(field_8); }
 CTask* CTaskSimpleSitIdle::Clone() { return new CTaskSimpleSitIdle(field_c, field_8); }
 
 // 0x658900
-CTask* CTaskSimpleStandUp::Clone() { return new CTaskSimpleStandUp(field_8); }
+CTask* CTaskSimpleStandUp::Clone() { return new CTaskSimpleStandUp(m_sitAfterStep); }
 
 // 0x658980
 CTask* CTaskComplexSitDownThenIdleThenStandUp::Clone() {
-    return new CTaskComplexSitDownThenIdleThenStandUp(field_c, field_10, field_11);
+    return new CTaskComplexSitDownThenIdleThenStandUp(m_durationMs, field_10, field_11);
 }
 
 // 0x658a00
@@ -914,7 +914,7 @@ CTask* CTaskComplexObserveTrafficLights::Clone() { return new CTaskComplexObserv
 
 // 0x658a70
 CTask* CTaskComplexObserveTrafficLightsAndAchieveHeading::Clone() {
-    return new CTaskComplexObserveTrafficLightsAndAchieveHeading(field_c, field_10);
+    return new CTaskComplexObserveTrafficLightsAndAchieveHeading(m_nDurationInMs, m_fTargetHeading);
 }
 
 // 0x658ae0
@@ -954,7 +954,7 @@ CTask* CTaskComplexUseEffectSprinting::Clone() { return new CTaskComplexUseEffec
 // 0x659170 target: ??_GCTaskComplexUseEffectSprinting@@UAEPAXI@Z
 
 // 0x659200
-CTask* CTaskComplexWaitAtAttractor::Clone() { return new CTaskComplexWaitAtAttractor(field_c, field_10); }
+CTask* CTaskComplexWaitAtAttractor::Clone() { return new CTaskComplexWaitAtAttractor(field_c, m_slot); }
 
 // 0x659270
 CTask* CTaskComplexUseAttractor::Clone() { return new CTaskComplexUseAttractor(field_c); }
@@ -1077,15 +1077,15 @@ void* CTaskComplexDieInCar::CreateFirstSubTask(void* p) {
     }
     CVehicle* veh = (CVehicle*)ped->field_58c;
     int vtype = veh->m_nVehicleSubType; // the vehicle type
-    if (!(ped->field_478 & 0x80) && field_c != 0x33 && vtype != 4 && vtype != 3) {
+    if (!(ped->field_478 & 0x80) && m_nWeaponType != 0x33 && vtype != 4 && vtype != 3) {
         if (veh->CanPedStepOutCar(0))
             return new CTaskComplexLeaveCarAndDie(ped->field_58c, 0, 0);
         if (((CVehicle*)ped->field_58c)->Func_70b040() != 1 || ((CVehicle*)ped->field_58c)->m_driver != ped)
             return Func_651fd0(0xd6, ped);
         Func_651f80((void*)ped->field_58c);
-        field_10 = gTimeMs;
-        field_14 = 2000;
-        field_18 = 1;
+        m_nTimeMS = gTimeMs;
+        m_nOffset = 2000;
+        m_bPreparedForDeath = 1;
         return new CTaskSimpleCarDrive((CVehicle*)ped->field_58c, 0, 0);
     }
     if (veh->Func_70bcd0(ped))
@@ -1098,12 +1098,12 @@ void* CTaskComplexDieInCar::CreateFirstSubTask(void* p) {
 void* CTaskComplexDieInCar::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CTask* t = m_pSubTask;
-    if (t->GetTaskType() == 0x2c5 && field_18) {
-        if (field_19) {
-            field_10 = gTimeMs;
-            field_19 = 0;
+    if (t->GetTaskType() == 0x2c5 && m_bPreparedForDeath) {
+        if (m_bUpdateTime) {
+            m_nTimeMS = gTimeMs;
+            m_bUpdateTime = 0;
         }
-        if ((unsigned)(field_14 + field_10) <= (unsigned)gTimeMs) {
+        if ((unsigned)(m_nOffset + m_nTimeMS) <= (unsigned)gTimeMs) {
             if (ped->m_createdBy != 2 && !((CVehicle*)ped->field_58c)->CanPedStepOutCar(0))
                 return Func_651fd0(0xd6, ped);
             return new CTaskComplexLeaveCarAndDie(ped->field_58c, 0, 0);
@@ -1190,18 +1190,18 @@ void* CTaskComplexSunbathe::ControlSubTask(void* p) {
     if (field_10)
         return 0;
     if (!field_e) {
-        if (!field_24->isLoaded)
-            RequestModel_408b00(field_2c + 0x63e7, 8);
+        if (!m_pBeachAnimBlock->isLoaded)
+            RequestModel_408b00(m_BeachAnimBlockIndex + 0x63e7, 8);
         else {
-            CAnimManager::AddAnimBlockRef(field_2c);
+            CAnimManager::AddAnimBlockRef(m_BeachAnimBlockIndex);
             field_e = 1;
         }
     }
     if (!field_f && Func_6544a0()) {
-        if (!field_28->isLoaded)
-            RequestModel_408b00(field_30 + 0x63e7, 8);
+        if (!m_pSunbatheAnimBlock->isLoaded)
+            RequestModel_408b00(m_SunbatheAnimBlockIndex + 0x63e7, 8);
         else {
-            CAnimManager::AddAnimBlockRef(field_30);
+            CAnimManager::AddAnimBlockRef(m_SunbatheAnimBlockIndex);
             field_f = 1;
         }
     }
@@ -1236,13 +1236,13 @@ void* CTaskComplexSunbathe::Func_65b270(int type, void* p) {
             return new CTaskSimpleRunAnim(0x30, anim, 4.0f, 0x1ad, "idle sunbathing", 1);
         }
         case 0xca:
-            if ((!field_28->isLoaded && Func_6544a0()) || !field_24->isLoaded)
+            if ((!m_pSunbatheAnimBlock->isLoaded && Func_6544a0()) || !m_pBeachAnimBlock->isLoaded)
                 return new CTaskSimplePause(10000);
             return new CTaskSimplePause(RandomRange(1000, 5000));
         case 0x1a2: {
             int v = field_20;
             int time;
-            if (!field_28->isLoaded || (v != 0 && v != 2))
+            if (!m_pSunbatheAnimBlock->isLoaded || (v != 0 && v != 2))
                 time = field_14.GetTimeLeft() + 1000;
             else {
                 int hi = field_14.GetTimeLeft() + 1000 < 12001 ? field_14.GetTimeLeft() + 1000 : 12000;
@@ -1275,26 +1275,26 @@ void* CTaskComplexSunbathe::CreateNextSubTask(void* p) {
     switch (m_pSubTask->GetTaskType()) {
         case 0xca:
             if (!field_d) {
-                if (field_28->isLoaded && field_24->isLoaded) {
+                if (m_pSunbatheAnimBlock->isLoaded && m_pBeachAnimBlock->isLoaded) {
                     if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x1ac)
                         return new CTaskSimpleRunAnim(0x30, field_20 + 0xf4, 4.0f, 0x1ac, "start sunbathing", 1);
                     return m_pSubTask;
                 }
                 goto keepGetUp;
             }
-            if (!Func_6544a0() || !field_28->isLoaded)
+            if (!Func_6544a0() || !m_pSunbatheAnimBlock->isLoaded)
                 goto keepGetUp2;
             break;
         default:
             return r;
         case 0x1a2:
-            if (!field_28->isLoaded)
+            if (!m_pSunbatheAnimBlock->isLoaded)
                 return Func_65b270(0xca, p);
             if (Func_654450() && !field_14.IsOutOfTime() && (field_20 == 0 || field_20 == 2))
                 return Func_65b270(0x1ad, p);
             break;
         case 0x1ac:
-            if (field_24->isLoaded) {
+            if (m_pBeachAnimBlock->isLoaded) {
                 int len = RandomRange(20000, 100000);
                 field_14.start = now;
                 field_14.length = len;
@@ -1310,7 +1310,7 @@ void* CTaskComplexSunbathe::CreateNextSubTask(void* p) {
                 return 0;
             return m_pSubTask;
         case 0x1ad:
-            if (field_24->isLoaded)
+            if (m_pBeachAnimBlock->isLoaded)
                 return Func_65b270(0x1a2, p);
         keepGetUp:
             if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x516)
@@ -1340,17 +1340,17 @@ void* CTaskComplexSunbathe::CreateFirstSubTask(void* p) {
         field_20 = 1;
     else
         field_20 = rand() < 0x3fff;
-    if (!field_24->isLoaded)
-        RequestModel_408b00(field_2c + 0x63e7, 8);
-    if (!field_28->isLoaded)
-        RequestModel_408b00(field_30 + 0x63e7, 8);
+    if (!m_pBeachAnimBlock->isLoaded)
+        RequestModel_408b00(m_BeachAnimBlockIndex + 0x63e7, 8);
+    if (!m_pSunbatheAnimBlock->isLoaded)
+        RequestModel_408b00(m_SunbatheAnimBlockIndex + 0x63e7, 8);
     field_d = 0;
     bool sun = Func_6544a0();
     if (!field_c) {
         if (!sun)
             goto checkA;
     startNow:
-        if (field_24->isLoaded) {
+        if (m_pBeachAnimBlock->isLoaded) {
             field_14.start = gTimeMs;
             float r = (float)((rand() & 0xffff) * (1.0 / 32768.0));
             field_14.length = 20000 - (int)(r * -80000.0);
@@ -1364,11 +1364,11 @@ void* CTaskComplexSunbathe::CreateFirstSubTask(void* p) {
     } else {
         if (!sun) {
         checkA:
-            if (!field_24->isLoaded)
+            if (!m_pBeachAnimBlock->isLoaded)
                 return 0;
             goto startNow;
         }
-        if (!field_34 && field_28->isLoaded) {
+        if (!field_34 && m_pSunbatheAnimBlock->isLoaded) {
             if (m_pSubTask && m_pSubTask->GetTaskType() == 0x1ac)
                 return m_pSubTask;
             return new CTaskSimpleRunAnim(0x30, field_20 + 0xf4, 4.0f, 0x1ac, "start sunbathing", 1);
@@ -1387,7 +1387,7 @@ static CTaskManager* TaskMgrOf(CPed* ped) { return &((CPedIntelligence*)ped->m_i
 
 // 0x65bc10
 void CTaskComplexUsePairedAttractor::Func_65bc10(void* ped) {
-    int* recs = Func_72a030((char*)((CPedAttractor*)field_c)->field_4);
+    int* recs = Func_72a030((char*)((CPedAttractor*)field_c)->m_Fx);
     if (*recs > 0) {
         int i = 0;
         do {
@@ -1503,7 +1503,7 @@ void* CTaskComplexUseAttractorPartner::CreateFirstSubTask(void* ped) {
 // 0x65c220
 void* CTaskComplexUseScriptedAttractor::CreateFirstSubTask(void* ped) {
     for (int i = 0; i < 0x40; i++) {
-        if (gScriptAttractors[i] == ((CPedAttractor*)field_c)->field_4)
+        if (gScriptAttractors[i] == ((CPedAttractor*)field_c)->m_Fx)
             return new CTaskComplexUseSequence(gScrIds_cc5f10[i]);
     }
     return 0;
@@ -1531,7 +1531,7 @@ void* CTaskComplexUsePairedAttractor::CreateNextSubTask(void* ped) {
                     TaskMgrOf(field_10)->FindActiveTaskByType(0xf6);
                 return new CTaskComplexAttractorPartnerWait(field_14, field_18);
             }
-            if (!gScrFlags_cc5ed0[Func_7297f0((char*)((CPedAttractor*)field_c)->field_4)]) {
+            if (!gScrFlags_cc5ed0[Func_7297f0((char*)((CPedAttractor*)field_c)->m_Fx)]) {
                 GetPedAttractorManager()->Func_608fa0((CPed*)ped, (CPedAttractor*)field_c);
                 return 0;
             }
@@ -1635,17 +1635,17 @@ void* CTaskComplexOnFire::ControlSubTask(void* p) {
 CTask* CTaskSimpleIKManager::Clone() {
     CTaskSimpleIKManager* m = new CTaskSimpleIKManager();
     for (int i = 0; i < 4; i++) {
-        if (field_8[i]) {
-            CTask* t = field_8[i]->Clone();
+        if (m_IKChainTasks[i]) {
+            CTask* t = m_IKChainTasks[i]->Clone();
             if (i < 0) { // the inlined add-chain's "any free slot" path (never taken here)
                 for (int j = 0; j < 4; j++) {
-                    if (!m->field_8[j]) {
-                        m->field_8[j] = t;
+                    if (!m->m_IKChainTasks[j]) {
+                        m->m_IKChainTasks[j] = t;
                         break;
                     }
                 }
             } else
-                m->field_8[i] = t;
+                m->m_IKChainTasks[i] = t;
         }
     }
     return m;
@@ -1653,12 +1653,12 @@ CTask* CTaskSimpleIKManager::Clone() {
 
 // 0x65c5f0
 void CTaskSimpleIKManager::Func_65c5f0(int slot, int time) {
-    CTaskSimpleIKChain* c = (CTaskSimpleIKChain*)field_8[slot];
-    if (!c->field_54) {
-        if (c->field_8 == -1)
-            c->field_8 = 0;
-        c->field_54 = 1;
-        c->field_48 = gTimeMs + time;
+    CTaskSimpleIKChain* c = (CTaskSimpleIKChain*)m_IKChainTasks[slot];
+    if (!c->m_IsBlendingOut) {
+        if (c->m_Duration == -1)
+            c->m_Duration = 0;
+        c->m_IsBlendingOut = 1;
+        c->m_EndTime = gTimeMs + time;
     }
 }
 

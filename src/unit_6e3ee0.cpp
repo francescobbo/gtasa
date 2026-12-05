@@ -545,7 +545,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
     hit = (CEntity*)m_collisionEntity;
     if (hit && (hit->m_typeStatus & 7) == 2) {
         ((char*)bike)[0x508] = 0x31;
-        this->field_50c = hit;
+        this->m_pLastDamageEntity = hit;
         hit->RegisterReference((CEntity**)((char*)bike + 0x50c));
     }
     if ((m_physicalFlags & 0x100000) ||

@@ -18,7 +18,7 @@ int CTaskSimpleIKManager::GetTaskType() { return 265; }
 // deletes the four chain tasks (the dtor; raw like the ctor)
 // 0x655c60
 CTaskSimpleIKManager::~CTaskSimpleIKManager() {
-    CTask** t = field_8;
+    CTask** t = m_IKChainTasks;
     for (int i = 4; i; i--, t++) {
         if (*t)
             delete *t;
@@ -28,10 +28,10 @@ CTaskSimpleIKManager::~CTaskSimpleIKManager() {
 // every chain processed, the finished ones deleted; true once all are done (or when flagged)
 // 0x655d10
 bool CTaskSimpleIKManager::ProcessPed(void* ped) {
-    if (field_18)
+    if (m_IsAborting)
         return true;
     bool all = true;
-    CTask** t = field_8;
+    CTask** t = m_IKChainTasks;
     for (int i = 4; i; i--, t++) {
         if (!*t)
             continue;
@@ -48,7 +48,7 @@ bool CTaskSimpleIKManager::ProcessPed(void* ped) {
 // 0x655cd0
 bool CTaskSimpleIKManager::MakeAbortable(void* ped, int b, void* ev) {
     if (b == 2) {
-        CTask** t = field_8;
+        CTask** t = m_IKChainTasks;
         for (int i = 4; i; i--, t++) {
             if (*t) {
                 delete *t;
@@ -57,6 +57,6 @@ bool CTaskSimpleIKManager::MakeAbortable(void* ped, int b, void* ev) {
         }
         return true;
     }
-    field_18 = true;
+    m_IsAborting = true;
     return false;
 }

@@ -267,7 +267,7 @@ void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
 
 // 0x667710
 CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
-    CVehicle* veh = this->field_c;
+    CVehicle* veh = this->m_Veh;
     switch (type) {
         case 0x2bc: {
             void* m = CTask::operator new(0x50);
@@ -286,7 +286,7 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
             void* m = CTask::operator new(0x60);
             if (!m)
                 return 0;
-            return ::new (m) CTaskSimpleCarDrive((CVehicle*)this->field_c, 0, 0);
+            return ::new (m) CTaskSimpleCarDrive((CVehicle*)this->m_Veh, 0, 0);
         }
         case 0x2ca: {
             void* m = CTask::operator new(0x14);
@@ -302,7 +302,7 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
             if (!m)
                 return 0;
             CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-            return (CTask*)::new (m) CTaskSimpleCreateCarAndGetIn(p, this->field_14);
+            return (CTask*)::new (m) CTaskSimpleCreateCarAndGetIn(p, this->m_DesiredCarModel);
         }
         case 0x65d:
             return GetWanderTaskByPedType(ped);
@@ -386,7 +386,7 @@ void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(void* p) {
 // 0x666870
 void* CTaskComplexLeaveCarAndWander::CreateFirstSubTask(void* p) {
     if (((CPed*)p)->field_46c & 0x100)
-        return new CTaskComplexLeaveCar((CVehicle*)field_c, field_10, field_14, field_18, 0);
+        return new CTaskComplexLeaveCar((CVehicle*)field_c, field_10, m_leaveDelayMs, m_bSensibleLeaveCar, 0);
     return new CTaskSimpleNone();
 }
 
@@ -412,10 +412,10 @@ void* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(void* p) {
             up.y *= r;
             up.z *= r;
             CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
-            field_14.x = pos->x + up.x;
-            field_14.y = pos->y + up.y;
-            field_14.z = pos->z + up.z;
-            return new CTaskSimpleGoToPoint(6, &field_14, 0.5f, false, false);
+            m_fleePoint.x = pos->x + up.x;
+            m_fleePoint.y = pos->y + up.y;
+            m_fleePoint.z = pos->z + up.z;
+            return new CTaskSimpleGoToPoint(6, &m_fleePoint, 0.5f, false, false);
         }
     }
     return 0;
@@ -429,16 +429,16 @@ extern int g_8ba79c;   // 0x8ba79c
 static CTask* CreateSubTask_666b40(CTaskComplexLeaveCarAndFlee* t, int type) {
     switch (type) {
         case 0x2c0:
-            return new CTaskComplexLeaveCar((CVehicle*)t->field_c, t->field_10, t->field_20, t->field_24, 1);
+            return new CTaskComplexLeaveCar((CVehicle*)t->field_c, t->m_door, t->m_fleeDelayMs, t->m_waitForCarToSlowDown, 1);
         case 0x384:
-            return new CTaskSimpleGoToPoint(6, &t->field_14, 0.5f, false, false);
+            return new CTaskSimpleGoToPoint(6, &t->m_fleePoint, 0.5f, false, false);
         case 0x38e:
-            if (t->field_24) {
+            if (t->m_waitForCarToSlowDown) {
                 CEntity* veh = (CEntity*)t->field_c;
                 CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
                 return new CTaskComplexSmartFleePoint(pos, false, g_9484cc, g_8ba79c);
             }
-            return new CTaskComplexSmartFleePoint(&t->field_14, false, g_9484cc, g_8ba79c);
+            return new CTaskComplexSmartFleePoint(&t->m_fleePoint, false, g_9484cc, g_8ba79c);
     }
     return 0;
 }
