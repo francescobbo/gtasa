@@ -312,7 +312,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 if (((CPed*)ped)->GetIntelligence()->GetTaskHold(0)) {
                     CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)((CPed*)ped)->GetIntelligence()->GetTaskHold(0);
                     if (t->SetPedPosition(ped))
-                        target = (intptr_t)((CTaskSimpleHoldEntity*)((CPed*)ped)->GetIntelligence()->GetTaskHold(0))->field_8;
+                        target = (intptr_t)((CTaskSimpleHoldEntity*)((CPed*)ped)->GetIntelligence()->GetTaskHold(0))->m_pEntityToHold;
                 }
                 if (obj) {
                     if ((intptr_t)obj == target)
@@ -329,7 +329,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                     if (((CPed*)p)->GetIntelligence()->GetTaskHold(0)) {
                         CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)((CPed*)p)->GetIntelligence()->GetTaskHold(0);
                         if (t->SetPedPosition(p))
-                            target = (intptr_t)((CTaskSimpleHoldEntity*)((CPed*)p)->GetIntelligence()->GetTaskHold(0))->field_8;
+                            target = (intptr_t)((CTaskSimpleHoldEntity*)((CPed*)p)->GetIntelligence()->GetTaskHold(0))->m_pEntityToHold;
                     }
                     if (obj) {
                         if ((intptr_t)obj == target)
@@ -566,7 +566,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             char name[8];
             ReadTextLabel(name, 8);
             short z = (short)Func_586840(name, 2);
-            char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigZones_c309a0[z].field_1c];
+            char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigZones_c309a0[z].m_ZoneInfoIndex];
             gScriptParams[0].iParam = (unsigned char)info[0xa];
             StoreParameters(1);
             return 0;
@@ -645,7 +645,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             if (h != -1) {
                 char* me = (char*)gPedPool->GetAtRef(h);
                 CTask* cur = *(CTask**)(*(char**)(me + 0x47c) + 0x10);
-                if (cur && cur->GetTaskType() == 0x3fe && (char*)((CTaskSimpleGangDriveBy*)cur)->field_34 == ped)
+                if (cur && cur->GetTaskType() == 0x3fe && (char*)((CTaskSimpleGangDriveBy*)cur)->m_pTargetEntity == ped)
                     return 0; // already doing it
             }
             void* t = new CTaskSimpleGangDriveBy((CEntity*)ent, &pos, rad, (char)p9, c7, c8);
@@ -968,7 +968,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             short z = (short)Func_586840(name, 2);
             if (z < 0)
                 return 0;
-            char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigZones_c309a0[z].field_1c];
+            char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigZones_c309a0[z].m_ZoneInfoIndex];
             if (command == 0x767)
                 info[0xf] ^= (info[0xf] ^ (char)gScriptParams[0].iParam) & 0x1f;
             else

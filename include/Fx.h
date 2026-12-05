@@ -72,9 +72,9 @@ public:
     bool Func_5d6ba0(FILE* f, int version, char* textures); // 0x5d6ba0 the part of Load that all prim blueprints share
     void GetRwMatrix(RwMatrix_fx* out); // 0x4b1400 the prim's own matrix
     unsigned char m_type;               // +0x4 (0: emitter)
-    unsigned char field_5;              // +0x5
-    unsigned char field_6;              // +0x6
-    unsigned char field_7;              // +0x7
+    unsigned char m_nSrcBlendId;              // +0x5 (gta-reversed, by use)
+    unsigned char m_nDstBlendId;              // +0x6 (gta-reversed, by use)
+    unsigned char m_bAlphaOn;              // +0x7 (gta-reversed, by use)
     short* m_matrix;                    // +0x8 3x4 in 1/32767, 0 when identity
     void* m_textures[4];                // +0xc RwTexture*
     char pad_1c[4];
@@ -255,7 +255,7 @@ struct CFxSystemBP : CFxListItem {
     void SetBoundingSphere(CVector* centre, float radius);   // 0x4b1820
     bool FreePrtFromPrims(CFxSystem* sys);                   // 0x4b17d0 one particle of sys freed
     unsigned m_nameKey;                                      // +0x8
-    float field_c;                                           // +0xc
+    float m_fLength;                                           // +0xc (gta-reversed, by use)
     float m_fLoopIntervalMin;                                          // +0x10 loop interval min (gta-reversed, by use)
     float m_fLoopLength;                                          // +0x14 loop interval max (gta-reversed, by use)
     short field_18;                                          // +0x18 (x 256)

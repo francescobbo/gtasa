@@ -46,9 +46,9 @@ extern void* gEnteredCarDriverVtbl_8a3a44[]; // 0x8a3a44
 // with it when it is not null.
 // 0x493a30
 CEventLeaderEnteredCarAsDriver::CEventLeaderEnteredCarAsDriver(CVehicle* v) {
-    field_14 = v;
+    m_vehicle = v;
     if (v)
-        v->RegisterReference(&field_14);
+        v->RegisterReference(&m_vehicle);
 }
 
 // 0x493af0
@@ -124,7 +124,7 @@ CTaskSimplePause::CTaskSimplePause(int duration) {
     field_8 = 0;
     field_c = 0;
     *(short*)&field_10 = 0;
-    field_14 = duration;
+    m_PauseIntervalMs = duration;
 }
 
 // 0x494110
@@ -146,7 +146,7 @@ bool CTaskSimplePause::ProcessPed(void*) {
     char* b = (char*)this;
     if (!b[0x10]) {
         (*(unsigned int*)&this->field_8) = gTimeMs;
-        this->field_c = this->field_14;
+        this->field_c = this->m_PauseIntervalMs;
         b[0x10] = 1;
         if (!b[0x10])
             return false;
@@ -317,7 +317,7 @@ CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
     if (p == 0) return 0;
     ((CEventEditableResponse*)p)->CEventEditableResponse::CEventEditableResponse();
     p[0] = (uintptr_t)gDraftVtable_8a3a44;
-    p[5] = (uintptr_t)field_14;
+    p[5] = (uintptr_t)m_vehicle;
     if (p[5] != 0) {
         ((CEntity*)(uintptr_t)p[5])->RegisterReference((CEntity**)(p + 5));
     }
@@ -327,7 +327,7 @@ CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
 // 0x494090 target: ?Clone@CTaskSimplePause@@UAEPAVCTask@@XZ
 extern char gTaskVtbl_8a3b34[]; // 0x8a3b34
 CTask* CTaskSimplePause::Clone() {
-    int vehicleOrDuration = field_14;
+    int vehicleOrDuration = m_PauseIntervalMs;
     unsigned int* p = (unsigned int*)CTaskSimplePause::operator new(0x18);
     if (p == 0) return 0;
     ((CTaskSimple*)p)->CTaskSimple::CTaskSimple();

@@ -7,7 +7,7 @@ struct CZone {
     char label[8];     // +0x8 text key
     short x1, y1, z1;  // +0x10 box
     short x2, y2, z2;  // +0x16
-    short field_1c;    // +0x1c index of the zone's CZoneInfo (shared by zones of the same name)
+    short m_ZoneInfoIndex;    // +0x1c index of the zone's CZoneInfo (shared by zones of the same name) (gta-reversed, by use)
     char type;         // +0x1e
     char level;        // +0x1f
 };

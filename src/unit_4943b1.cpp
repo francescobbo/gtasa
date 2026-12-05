@@ -208,7 +208,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             void* t = TaskNew(0x14);
             if (t)
                 ::new (t) CTaskComplexJump(0);
-            ((CTaskComplexJump*)t)->field_10 = flag != 0;
+            ((CTaskComplexJump*)t)->m_UsePlayerLaunchForce = flag != 0;
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -397,7 +397,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x597: { // ped (handle) flag +0x46c bit 26
             CollectParameters(1);
             CPed* p = (CPed*)(char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            UpdateCompareFlag((char)((p->field_46c >> 26) & 1));
+            UpdateCompareFlag((char)((p->m_nPedFlags >> 26) & 1));
             return 0;
         }
         case 0x59c: { // 0xc0fd80 .Func_450740(the next global variable's offset, param 0 != 0)
@@ -1276,8 +1276,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             if (!leader)
                 return 0;
             char* veh = 0;
-            if (leader->field_46c & 0x100)
-                veh = (((char*)leader->field_58c));
+            if (leader->m_nPedFlags & 0x100)
+                veh = (((char*)leader->m_pVehicle));
             if (!veh) {
                 char* tk = (char*)((CPedIntelligence*)(*(char**)&leader->m_intelligence))->Func_61d280(0x2bd);
                 if (!tk)
@@ -1533,11 +1533,11 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             if (i <= 0x3f) {
                 CTaskComplexSequence* s = &gSequences[i];
                 gSequenceInUse[i] = 0;
-                if (!s->field_3c) {
-                    s->field_38 = 0;
+                if (!s->m_RefCnt) {
+                    s->m_bFlushTasks = 0;
                     s->Func_654f90();
                 } else {
-                    s->field_38 = 1;
+                    s->m_bFlushTasks = 1;
                 }
                 ScriptSequenceTaskArray[i].m_bUsed = 0;
             }
@@ -1562,8 +1562,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CollectParameters(1);
             CPed* ped = (CPed*)(char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
             char r = 0;
-            if ((ped->field_46c & 0x100) && (((char*)ped->field_58c))) {
-                short m = ped->field_58c->m_modelIndex;
+            if ((ped->m_nPedFlags & 0x100) && (((char*)ped->m_pVehicle))) {
+                short m = ped->m_pVehicle->m_modelIndex;
                 if (m == 0x1a4 || m == 0x1b6)
                     r = 1;
             }

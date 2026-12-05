@@ -6,6 +6,6 @@
 
 // 0x4b9b20
 CEventSeenPanickedPed::~CEventSeenPanickedPed() {
-    if (field_14)
-        field_14->CleanUpOldReference(&field_14);
+    if (m_ped)
+        m_ped->CleanUpOldReference(&m_ped);
 }

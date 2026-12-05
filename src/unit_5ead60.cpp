@@ -85,47 +85,47 @@ int SaveSlotName(int a0) { return a0 * 260 + (intptr_t)gSaveSlotNames[0]; }
 
 // 0x5edf70
 void CPlayerInfoSaveStructure::Construct(CPlayerInfo* p0) {
-    field_0 = p0->m_nMoney;
-    field_4 = p0->field_130;
-    field_6 = p0->m_nPlayerState;
-    field_8 = p0->m_fRoadDensityAroundPlayer;
-    field_c = p0->m_nDisplayMoney;
-    field_10 = p0->field_144;
-    field_14 = p0->field_c0;
-    field_18 = p0->field_c4;
-    field_1c = p0->m_bDoesNotGetTired;
-    field_1d = p0->m_bFastReload;
-    field_1e = p0->field_14e;
-    field_1f = p0->m_nMaxHealth;
-    field_20 = p0->m_nMaxArmour;
-    field_21 = p0->m_bGetOutOfJailFree;
-    field_22 = p0->m_bFreeHealthCare;
-    field_23 = p0->m_bCanDoDriveBy;
-    field_24 = p0->m_nBustedAudioStatus;
-    field_26 = p0->field_156;
+    m_nMoney = p0->m_nMoney;
+    m_nCarDensityForCurrentZone = p0->m_nCarDensityForCurrentZone;
+    m_nPlayerState = p0->m_nPlayerState;
+    m_fRoadDensityAroundPlayer = p0->m_fRoadDensityAroundPlayer;
+    m_nDisplayMoney = p0->m_nDisplayMoney;
+    m_nNumHoursDidntEat = p0->m_nNumHoursDidntEat;
+    m_nCollectablesPickedUp = p0->m_nCollectablesPickedUp;
+    m_nTotalNumCollectables = p0->m_nTotalNumCollectables;
+    m_bDoesNotGetTired = p0->m_bDoesNotGetTired;
+    m_bFastReload = p0->m_bFastReload;
+    m_bFireProof = p0->m_bFireProof;
+    m_nMaxHealth = p0->m_nMaxHealth;
+    m_nMaxArmour = p0->m_nMaxArmour;
+    m_bGetOutOfJailFree = p0->m_bGetOutOfJailFree;
+    m_bFreeHealthCare = p0->m_bFreeHealthCare;
+    m_bCanDoDriveBy = p0->m_bCanDoDriveBy;
+    m_nBustedAudioStatus = p0->m_nBustedAudioStatus;
+    m_nLastBustMessageNumber = p0->m_nLastBustMessageNumber;
 }
 
 // 0x5ee030
 void CPlayerInfoSaveStructure::Extract(CPlayerInfo* p0) {
-    p0->m_nMoney = field_0;
-    p0->field_130 = field_4;
-    p0->m_nPlayerState = field_6;
-    p0->field_130 = field_4; // sic: stored twice
-    p0->m_fRoadDensityAroundPlayer = field_8;
-    p0->m_nDisplayMoney = field_c;
-    p0->field_144 = field_10;
-    p0->field_c0 = field_14;
-    p0->field_c4 = field_18;
-    p0->m_bDoesNotGetTired = field_1c;
-    p0->m_bFastReload = field_1d;
-    p0->field_14e = field_1e;
-    p0->m_nMaxHealth = field_1f;
-    p0->m_nMaxArmour = field_20;
-    p0->m_bGetOutOfJailFree = field_21;
-    p0->m_bFreeHealthCare = field_22;
-    p0->m_bCanDoDriveBy = field_23;
-    p0->m_nBustedAudioStatus = field_24;
-    p0->field_156 = field_26;
+    p0->m_nMoney = m_nMoney;
+    p0->m_nCarDensityForCurrentZone = m_nCarDensityForCurrentZone;
+    p0->m_nPlayerState = m_nPlayerState;
+    p0->m_nCarDensityForCurrentZone = m_nCarDensityForCurrentZone; // sic: stored twice
+    p0->m_fRoadDensityAroundPlayer = m_fRoadDensityAroundPlayer;
+    p0->m_nDisplayMoney = m_nDisplayMoney;
+    p0->m_nNumHoursDidntEat = m_nNumHoursDidntEat;
+    p0->m_nCollectablesPickedUp = m_nCollectablesPickedUp;
+    p0->m_nTotalNumCollectables = m_nTotalNumCollectables;
+    p0->m_bDoesNotGetTired = m_bDoesNotGetTired;
+    p0->m_bFastReload = m_bFastReload;
+    p0->m_bFireProof = m_bFireProof;
+    p0->m_nMaxHealth = m_nMaxHealth;
+    p0->m_nMaxArmour = m_nMaxArmour;
+    p0->m_bGetOutOfJailFree = m_bGetOutOfJailFree;
+    p0->m_bFreeHealthCare = m_bFreeHealthCare;
+    p0->m_bCanDoDriveBy = m_bCanDoDriveBy;
+    p0->m_nBustedAudioStatus = m_nBustedAudioStatus;
+    p0->m_nLastBustMessageNumber = m_nLastBustMessageNumber;
 }
 
 // 0x5ef8e0
@@ -773,37 +773,37 @@ void CSimpleVariablesSaveStructure::Construct() {
     memcpy(dots, "...'", 5);
     GxtStrcpy(dots, gxtDots);
     gxtDots[3] = 0;
-    GxtCopy(field_4, name);
-    int len = GxtStrlen_735ce0(field_4);
-    field_4[len] = 0;
+    GxtCopy(m_szSaveName, name);
+    int len = GxtStrlen_735ce0(m_szSaveName);
+    m_szSaveName[len] = 0;
     if (len > 0x16)
-        GxtCopy(field_4 + 0x12, gxtDots);
-    field_4[0x17] = 0;
-    field_0 = Func_5ec960();
+        GxtCopy(m_szSaveName + 0x12, gxtDots);
+    m_szSaveName[0x17] = 0;
+    m_nVersionId = Func_5ec960();
     field_68 = g_bffbe0;
     field_6c = g_bffbdc_5dd;
     field_70 = gCamPos_bfcdec.x;
     field_74 = gCamPos_bfcdec.y;
     field_78 = gCamPos_bfcdec.z;
     field_7c = g_bfd4d0;
-    field_80 = g_bfd4cc;
-    field_84 = gClockMonth;
-    field_85 = gClockDay;
-    field_86 = gClockHours;
-    field_87 = gClockMinutes;
-    field_88 = gClockDayOfWeek;
+    m_nLastClockTick = g_bfd4cc;
+    m_nGameMonth = gClockMonth;
+    m_nGameDays = gClockDay;
+    m_nGameHours = gClockHours;
+    m_nGameMinutes = gClockMinutes;
+    m_nGameDayOfWeek = gClockDayOfWeek;
     field_89 = g_bfd4c2;
     field_8a = g_bfd4bf;
     field_8b = g_bfd4be;
     field_8c = g_bfd4bd;
     field_8d = g_bfd4bc;
-    field_8e = CPad::GetPad(0)->field_10a;
+    m_nPadMode = CPad::GetPad(0)->Mode;
     field_90 = g_9e0cb4 != 0;
-    field_94 = gTimeMs;
-    field_98 = gTimeScale;
+    m_nTimeInMilliseconds = gTimeMs;
+    m_fTimeScale = gTimeScale;
     field_9c = g_c0fd50;
     field_a0 = gTimeStep_c0fd4c;
-    field_a4 = gFrameCounter;
+    m_nFrameCounter = gFrameCounter;
     field_a8 = g_d0d070;
     field_aa = g_d0d06c;
     field_ac = g_d0d068;
@@ -827,7 +827,7 @@ void CSimpleVariablesSaveStructure::Construct() {
     field_ed = gFlag_bffed9;
     field_ec = gFlag_bffeda;
     field_ee = gFlag_bffed8;
-    GetLocalTime(&field_11e);
+    GetLocalTime(&m_systemTime);
     field_130 = g_c33964;
     field_134 = gJackHelpShown_661;
     field_135 = gCheat_9e0cb3 != 0;
@@ -836,33 +836,33 @@ void CSimpleVariablesSaveStructure::Construct() {
 
 // 0x5ed920
 void CSimpleVariablesSaveStructure::Extract(int* version) {
-    *version = field_0;
+    *version = m_nVersionId;
     g_bffbe0 = field_68;
     g_bffbdc_5dd = field_6c;
     gCamMatrix_bfcdbc.SetTranslate(field_70, field_74, field_78);
     g_bfd4d0 = field_7c;
-    g_bfd4cc = field_80;
-    gClockMonth = field_84;
-    gClockDay = field_85;
-    gClockHours = field_86;
-    gClockMinutes = field_87;
-    gClockDayOfWeek = field_88;
+    g_bfd4cc = m_nLastClockTick;
+    gClockMonth = m_nGameMonth;
+    gClockDay = m_nGameDays;
+    gClockHours = m_nGameHours;
+    gClockMinutes = m_nGameMinutes;
+    gClockDayOfWeek = m_nGameDayOfWeek;
     g_bfd4c2 = field_89;
     g_bfd4bf = field_8a;
     g_bfd4be = field_8b;
     g_bfd4bd = field_8c;
     g_bfd4bc = field_8d != 0;
-    CPad::GetPad(0)->field_10a = field_8e;
+    CPad::GetPad(0)->Mode = m_nPadMode;
     g_9e0cb4 = field_90;
-    gTimeMs = field_94;
-    if (field_94 > 4140000000u) {
+    gTimeMs = m_nTimeInMilliseconds;
+    if (m_nTimeInMilliseconds > 4140000000u) {
         g_bfd4cc = 1;
         gTimeMs = 1;
     }
-    gTimeScale = field_98;
+    gTimeScale = m_fTimeScale;
     g_c0fd50 = field_9c;
     gTimeStep_c0fd4c = field_a0;
-    gFrameCounter = field_a4;
+    gFrameCounter = m_nFrameCounter;
     g_d0d070 = field_a8;
     g_d0d06c = field_aa;
     g_d0d068 = field_ac;
@@ -906,56 +906,56 @@ void CSimpleVariablesSaveStructure::Extract(int* version) {
 // 0x5edc00
 void CObjectSaveStructure::Construct(CObject* o) {
     m_matrix.Compress(o->m_matrix);
-    field_18 = o->m_pickupAmmo;
-    field_1a = o->field_13e;
-    field_1c = o->m_removalTime;
+    m_nBonusValue = o->m_pickupAmmo;
+    m_nCostValue = o->m_wCostValue;
+    m_nRemovalTime = o->m_removalTime;
     field_24 = 0;
-    field_20 = o->m_flags;
-    field_28 = o->m_objectFlags;
-    field_2c = o->m_objectType;
-    field_2d = o->m_damageEffect;
-    field_2f = 0;
-    field_2e = o->field_145;
+    m_nEntityFlags = o->m_flags;
+    m_nObjectFlags = o->m_objectFlags;
+    m_nObjectType = o->m_objectType;
+    m_nColDamageEffect = o->m_damageEffect;
+    m_nPhysicalFlags = 0;
+    m_nSpecialColResponseCase = o->m_nSpecialColResponseCase;
     if (o->m_physicalFlags & 4)
-        field_2f = 1;
+        m_nPhysicalFlags = 1;
     if (o->m_physicalFlags & 0x2000)
-        field_2f |= 2;
+        m_nPhysicalFlags |= 2;
     if (o->m_physicalFlags & 0x40000)
-        field_2f |= 4;
+        m_nPhysicalFlags |= 4;
     if (o->m_physicalFlags & 0x80000)
-        field_2f |= 8;
+        m_nPhysicalFlags |= 8;
     if (o->m_physicalFlags & 0x100000)
-        field_2f |= 0x10;
+        m_nPhysicalFlags |= 0x10;
     if (o->m_physicalFlags & 0x200000)
-        field_2f |= 0x20;
+        m_nPhysicalFlags |= 0x20;
     if (o->m_physicalFlags & 0x800000)
-        field_2f |= 0x40;
+        m_nPhysicalFlags |= 0x40;
 }
 
 // 0x5edcd0
 void CObjectSaveStructure::Extract(CObject* o) {
     m_matrix.Decompress(o->m_matrix);
-    o->m_pickupAmmo = field_18;
-    o->field_13e = field_1a;
-    o->m_removalTime = field_1c;
-    o->m_flags = field_20;
-    o->m_objectFlags = field_28;
-    o->m_objectType = field_2c;
-    o->m_damageEffect = field_2d;
-    o->field_145 = field_2e;
-    if (field_2f & 1) o->m_physicalFlags |= 4;
+    o->m_pickupAmmo = m_nBonusValue;
+    o->m_wCostValue = m_nCostValue;
+    o->m_removalTime = m_nRemovalTime;
+    o->m_flags = m_nEntityFlags;
+    o->m_objectFlags = m_nObjectFlags;
+    o->m_objectType = m_nObjectType;
+    o->m_damageEffect = m_nColDamageEffect;
+    o->m_nSpecialColResponseCase = m_nSpecialColResponseCase;
+    if (m_nPhysicalFlags & 1) o->m_physicalFlags |= 4;
     else o->m_physicalFlags &= ~4u;
-    if (field_2f & 2) o->m_physicalFlags |= 0x2000;
+    if (m_nPhysicalFlags & 2) o->m_physicalFlags |= 0x2000;
     else o->m_physicalFlags &= ~0x2000u;
-    if (field_2f & 4) o->m_physicalFlags |= 0x40000;
+    if (m_nPhysicalFlags & 4) o->m_physicalFlags |= 0x40000;
     else o->m_physicalFlags &= ~0x40000u;
-    if (field_2f & 8) o->m_physicalFlags |= 0x80000;
+    if (m_nPhysicalFlags & 8) o->m_physicalFlags |= 0x80000;
     else o->m_physicalFlags &= ~0x80000u;
-    if (field_2f & 0x10) o->m_physicalFlags |= 0x100000;
+    if (m_nPhysicalFlags & 0x10) o->m_physicalFlags |= 0x100000;
     else o->m_physicalFlags &= ~0x100000u;
-    if (field_2f & 0x20) o->m_physicalFlags |= 0x200000;
+    if (m_nPhysicalFlags & 0x20) o->m_physicalFlags |= 0x200000;
     else o->m_physicalFlags &= ~0x200000u;
-    if (field_2f & 0x40) {
+    if (m_nPhysicalFlags & 0x40) {
         o->m_physicalFlags |= 0x800000;
         return;
     }
@@ -965,47 +965,47 @@ void CObjectSaveStructure::Extract(CObject* o) {
 // 0x5eddd0
 void CVehicleSaveStructure::Construct(CVehicle* v) {
     m_matrix.Func_5b1e10(v->m_matrix);
-    field_49 = v->m_nPrimaryColor;
-    field_4a = v->m_nSecondaryColor;
-    field_4b = v->m_nTertiaryColor;
-    field_4c = v->m_nQuaternaryColor;
-    field_4e = v->m_nAlarmState;
-    field_50 = v->m_nMaxPassengers;
+    m_nPrimaryColor = v->m_nPrimaryColor;
+    m_nSecondaryColor = v->m_nSecondaryColor;
+    m_nTertiaryColor = v->m_nTertiaryColor;
+    m_nQuaternaryColor = v->m_nQuaternaryColor;
+    m_nAlarmState = v->m_nAlarmState;
+    m_nMaxPassengers = v->m_nMaxPassengers;
     field_54 = *(int*)&v->m_steerAngle;
     field_58 = *(int*)&v->m_gasPedal;
     field_5c = *(int*)&v->m_brakePedal;
-    field_60 = v->m_nVehicleUpperFlags;
-    field_64 = v->m_nVehicleLowerFlags;
+    m_nVehicleUpperFlags = v->m_nVehicleUpperFlags;
+    m_nVehicleLowerFlags = v->m_nVehicleLowerFlags;
 }
 
 // 0x5ede60
 void CVehicleSaveStructure::Extract(CVehicle* v) {
     v->SetMatrix_560620(&m_matrix);
-    v->m_nPrimaryColor = field_49;
-    v->m_nSecondaryColor = field_4a;
-    v->m_nTertiaryColor = field_4b;
-    v->m_nQuaternaryColor = field_4c;
-    v->m_nAlarmState = field_4e;
-    v->m_nMaxPassengers = field_50;
+    v->m_nPrimaryColor = m_nPrimaryColor;
+    v->m_nSecondaryColor = m_nSecondaryColor;
+    v->m_nTertiaryColor = m_nTertiaryColor;
+    v->m_nQuaternaryColor = m_nQuaternaryColor;
+    v->m_nAlarmState = m_nAlarmState;
+    v->m_nMaxPassengers = m_nMaxPassengers;
     *(int*)&v->m_steerAngle = field_54;
     *(int*)&v->m_gasPedal = field_58;
     *(int*)&v->m_brakePedal = field_5c;
-    v->m_nVehicleUpperFlags = field_60;
-    v->m_nVehicleLowerFlags = field_64;
+    v->m_nVehicleUpperFlags = m_nVehicleUpperFlags;
+    v->m_nVehicleLowerFlags = m_nVehicleLowerFlags;
 }
 
 // 0x5edef0
 void CPlayerPedDataSaveStructure::Construct(CPlayerData* d) {
-    field_0 = d->m_wanted->field_0;
-    field_4 = (unsigned char)d->m_wanted->field_2c;
+    field_0 = d->m_wanted->m_ChaosLevel;
+    field_4 = (unsigned char)d->m_wanted->m_WantedLevel;
     m_clothes = *d->m_clothes;
     field_80 = d->field_20;
 }
 
 // 0x5edf30
 void CPlayerPedDataSaveStructure::Extract(CPlayerData* d) {
-    d->m_wanted->field_0 = field_0;
-    d->m_wanted->field_2c = field_4;
+    d->m_wanted->m_ChaosLevel = field_0;
+    d->m_wanted->m_WantedLevel = field_4;
     *d->m_clothes = m_clothes;
     d->field_20 = field_80;
 }
@@ -1233,7 +1233,7 @@ bool Func_5ee890() {
         Func_5ecd30(&type, 4);
         if (type == 0) {
             p = new (handle) CPlayerPed(0, 0);
-            p->field_71a = 100;
+            p->m_nWeaponAccuracy = 100;
             gPlayers[0].m_ped = p;
         }
         p->Vfunc25(); // sic: the last player ped again for other types
@@ -1283,26 +1283,26 @@ bool Func_5eea50() {
 // 0x5eeb40
 void CSaveGarage::Func_5eeb40(CGarage* g) {
     m_type = g->m_nType;
-    field_1 = g->m_nDoorState;
-    field_2 = g->m_nFlags;
+    m_nDoorState = g->m_nDoorState;
+    m_nFlags = g->m_nFlags;
     for (int i = 0; i < 15; i++)
         field_4[i] = (&g->m_vPosn.x)[i]; // the first 15 floats of the garage are saved as a block
-    field_40 = g->m_nTimeToOpen;
+    m_nTimeToOpen = g->m_nTimeToOpen;
     strcpy(m_name, g->m_anName);
-    field_4c = g->m_nOriginalType;
+    m_nOriginalType = g->m_nOriginalType;
 }
 
 // 0x5eebe0
 void CSaveGarage::Func_5eebe0(CGarage* g) {
     g->m_nType = m_type;
-    g->m_nDoorState = field_1;
-    g->m_nFlags = field_2;
+    g->m_nDoorState = m_nDoorState;
+    g->m_nFlags = m_nFlags;
     for (int i = 0; i < 15; i++)
         (&g->m_vPosn.x)[i] = field_4[i];
-    g->m_nTimeToOpen = field_40;
+    g->m_nTimeToOpen = m_nTimeToOpen;
     g->m_pTargetCar = 0;
     strcpy(g->m_anName, m_name);
-    g->m_nOriginalType = field_4c;
+    g->m_nOriginalType = m_nOriginalType;
 }
 
 void Func_44d3c0();                                  // 0x44d3c0
@@ -1543,7 +1543,7 @@ void Func_6f45e0();                     // 0x6f45e0
 bool Func_5ef520() {
     int count = 0;
     for (int i = 0; i < 500; i++) {
-        if (gCarGenerators[i].field_1c == 0 && gCarGenerators[i].field_1d != 0)
+        if (gCarGenerators[i].m_nIplId == 0 && gCarGenerators[i].field_1d != 0)
             count++;
     }
     Func_5eccb0(&count, 4);
@@ -1551,7 +1551,7 @@ bool Func_5ef520() {
     Func_5eccb0(&g_ca8970, 1);
     unsigned short i = 0;
     do {
-        if (gCarGenerators[i].field_1c == 0 && gCarGenerators[i].field_1d != 0) {
+        if (gCarGenerators[i].m_nIplId == 0 && gCarGenerators[i].field_1d != 0) {
             Func_5eccb0(&i, 2);
             Func_5eccb0(&gCarGenerators[i], 0x20);
         }
@@ -1812,21 +1812,21 @@ void CPedSaveStructure::Construct(CPed* ped) {
     m_pos[0] = p->x;
     m_pos[1] = p->y;
     m_pos[2] = p->z;
-    field_c = ped->field_540;
-    field_10 = ped->field_548;
-    field_180 = ped->m_createdBy;
-    field_181 = ped->m_currentWeaponSlot;
-    field_182 = ped->m_areaCode;
-    field_188 = ped->field_72d;
-    field_189 = ped->field_72e;
-    field_184 = -1;
+    m_Health = ped->m_fHealth;
+    m_Armour = ped->m_fArmour;
+    m_CreatedBy = ped->m_createdBy;
+    m_ActiveWeaponSlot = ped->m_currentWeaponSlot;
+    m_AreaCode = ped->m_areaCode;
+    m_FightingStyle = ped->field_72d;
+    m_AllowedAttackMoves = ped->field_72e;
+    m_EnexIndex = -1;
     CEntryExit* e = (CEntryExit*)ped->field_78c;
     if (e) {
         CEntryExit* t = e;
         if (e->m_link)
             t = e->m_link;
         if (t->field_32)
-            field_184 = e - gEntryExits->objects;
+            m_EnexIndex = e - gEntryExits->objects;
     }
     for (int i = 0; i < 13; i++)
         m_weapons[i] = ped->m_weapons[i];
@@ -1845,12 +1845,12 @@ void CPedSaveStructure::Extract(CPed* ped) {
         ped->m_matrix->pos.y = m_pos[1];
         ped->m_matrix->pos.z = m_pos[2];
     }
-    ped->field_540 = field_c;
-    ped->field_548 = field_10;
-    ped->m_currentWeaponSlot = field_181;
-    ped->SetCharCreatedBy(field_180);
-    ped->field_72d = field_188;
-    ped->field_72e = field_189;
+    ped->m_fHealth = m_Health;
+    ped->m_fArmour = m_Armour;
+    ped->m_currentWeaponSlot = m_ActiveWeaponSlot;
+    ped->SetCharCreatedBy(m_CreatedBy);
+    ped->field_72d = m_FightingStyle;
+    ped->field_72e = m_AllowedAttackMoves;
     for (int i = 0; i < 13; i++) {
         CWeapon* w = &m_weapons[i];
         if (w->type) {
@@ -1868,14 +1868,14 @@ void CPedSaveStructure::Extract(CPed* ped) {
             ped->m_weapons[i].inClip = w->inClip;
         }
     }
-    ped->SetCurrentWeaponSlot(field_181);
-    ped->m_areaCode = field_182;
-    if (field_184 != -1) {
-        if (gEntryExits->flags[field_184].free) {
+    ped->SetCurrentWeaponSlot(m_ActiveWeaponSlot);
+    ped->m_areaCode = m_AreaCode;
+    if (m_EnexIndex != -1) {
+        if (gEntryExits->flags[m_EnexIndex].free) {
             ped->field_78c = (void*)(intptr_t)(0);
             return;
         }
-        ped->field_78c = (void*)(intptr_t)((intptr_t)&gEntryExits->objects[field_184]);
+        ped->field_78c = (void*)(intptr_t)((intptr_t)&gEntryExits->objects[m_EnexIndex]);
         return;
     }
     ped->field_78c = (void*)(intptr_t)(0);
@@ -2026,7 +2026,7 @@ bool Func_5f0880() {
         if ((((unsigned char*)gPedPool->flags)[i] & 0x80))
             continue;
         CPed* p = (CPed*)(((char*)gPedPool->objects) + i * 0x7c4);
-        if (p && !(p->field_46c & 0x100) && p->m_pedType == 0)
+        if (p && !(p->m_nPedFlags & 0x100) && p->m_pedType == 0)
             count++;
     }
     Func_5eccb0(&count, 4);
@@ -2034,7 +2034,7 @@ bool Func_5f0880() {
         if ((((unsigned char*)gPedPool->flags)[i] & 0x80))
             continue;
         CPed* p = (CPed*)(((char*)gPedPool->objects) + i * 0x7c4);
-        if (p && !(p->field_46c & 0x100) && p->m_pedType == 0) {
+        if (p && !(p->m_nPedFlags & 0x100) && p->m_pedType == 0) {
             int handle = GetPedRef(p);
             int model = p->m_modelIndex;
             int type = p->m_pedType;
@@ -2363,7 +2363,7 @@ bool Func_5f12e0() {
         Func_5ecd30(&a, 2);
         Func_5ecd30(&link, 2);
         if (e) {
-            e->field_30 = a;
+            e->m_Flags = a;
             if (link == -1)
                 e->m_link = 0;
             else
@@ -2461,7 +2461,7 @@ bool Func_5f16e0() {
                 link &= 0xffff;
         }
         Func_5eccb0(&index, 2);
-        Func_5eccb0(&e->field_30, 2);
+        Func_5eccb0(&e->m_Flags, 2);
         Func_5eccb0(&link, 2);
     }
     int end = -1;

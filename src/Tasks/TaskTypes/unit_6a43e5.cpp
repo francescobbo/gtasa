@@ -7,7 +7,7 @@
 CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) {
     m_bUsingJumpGlide = a0;
     m_bUsingFallGlide = a1;
-    field_e = 0;
+    m_bInvalidClimb = 0;
 }
 
 // 0x6a4420

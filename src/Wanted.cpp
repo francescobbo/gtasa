@@ -119,52 +119,52 @@ void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 // 0x57adf0
 void CWanted::Func_57adf0() {
     CWanted* b = this;
-    int old = this->field_2c;
+    int old = this->m_WantedLevel;
     if (*(int*)b > gMaxChaos)
         *(int*)b = gMaxChaos;
     int chaos = *(int*)b;
     if (chaos >= 4600) {
         IncrementStat_572cd0(0x83, (float)(6 - old));
-        this->field_2c = 6;
+        this->m_WantedLevel = 6;
         *(short*)((char*)b + 0x19) = 0x30a;
-        this->field_1c = 30;
+        this->m_ChanceOnRoadBlock = 30;
     } else if (chaos >= 2400) {
         IncrementStat_572cd0(0x83, (float)(5 - old));
-        this->field_2c = 5;
+        this->m_WantedLevel = 5;
         *(short*)((char*)b + 0x19) = 0x308;
-        this->field_1c = 24;
+        this->m_ChanceOnRoadBlock = 24;
     } else if (chaos >= 1200) {
         IncrementStat_572cd0(0x83, (float)(4 - old));
-        this->field_2c = 4;
+        this->m_WantedLevel = 4;
         *(short*)((char*)b + 0x19) = 0x206;
-        this->field_1c = 18;
+        this->m_ChanceOnRoadBlock = 18;
     } else if (chaos >= 550) {
         IncrementStat_572cd0(0x83, (float)(3 - old));
-        this->field_2c = 3;
+        this->m_WantedLevel = 3;
         *(short*)((char*)b + 0x19) = 0x204;
-        this->field_1c = 12;
+        this->m_ChanceOnRoadBlock = 12;
     } else if (chaos >= 180) {
         IncrementStat_572cd0(0x83, (float)(2 - old));
-        this->field_2c = 2;
+        this->m_WantedLevel = 2;
         *(short*)((char*)b + 0x19) = 0x203;
-        this->field_1c = 0;
+        this->m_ChanceOnRoadBlock = 0;
     } else if (chaos >= 50) {
         IncrementStat_572cd0(0x83, (float)(1 - old));
-        this->field_2c = 1;
+        this->m_WantedLevel = 1;
         *(short*)((char*)b + 0x19) = 0x101;
-        this->field_1c = 0;
+        this->m_ChanceOnRoadBlock = 0;
     } else {
         if (old == 1)
             IncrementStat_572cd0(0x84, 1.0f);
-        this->field_2c = 0;
+        this->m_WantedLevel = 0;
         *(short*)((char*)b + 0x19) = 0;
-        this->field_1c = 0;
+        this->m_ChanceOnRoadBlock = 0;
     }
-    if (old != this->field_2c)
+    if (old != this->m_WantedLevel)
         this->m_LastTimeWantedLevelChanged = gTimeMs;
     if (((char*)b)[0x1e] & 7) {
         *(short*)((char*)b + 0x19) = 0;
-        this->field_1c = 0;
+        this->m_ChanceOnRoadBlock = 0;
     }
 }
 
@@ -180,7 +180,7 @@ void SetMaxWantedLevel(int level) {
 
 // 0x57b0a0
 int CWanted::Func_57b0a0() {
-    if (field_2c != 4 && !(m_Flags & 8)) {
+    if (m_WantedLevel != 4 && !(m_Flags & 8)) {
         return 0;
     }
     return 1;
@@ -188,7 +188,7 @@ int CWanted::Func_57b0a0() {
 
 // 0x57b0c0
 int CWanted::Func_57b0c0() {
-    if (field_2c != 5 && !(m_Flags & 16)) {
+    if (m_WantedLevel != 5 && !(m_Flags & 16)) {
         return 0;
     }
     return 1;
@@ -196,7 +196,7 @@ int CWanted::Func_57b0c0() {
 
 // 0x57b0e0
 int CWanted::Func_57b0e0() {
-    if (field_2c != 6 && !(m_Flags & 32)) {
+    if (m_WantedLevel != 6 && !(m_Flags & 32)) {
         return 0;
     }
     return 1;
@@ -207,7 +207,7 @@ int CWanted::Func_57b0e0() {
 int CWanted::Func_57b100() {
     if (m_Flags & 7)
         return 0;
-    int lvl = this->field_2c;
+    int lvl = this->m_WantedLevel;
     if (lvl != 3)
         return (unsigned)(lvl - 4) <= 2 ? 2 : 0;
     return 1;
@@ -227,7 +227,7 @@ extern char g_c0fee4;          // 0xc0fee4
 // 0x57b430
 bool CWanted::Func_57b430(CPed* cop) {
     for (int i = 0; i < 10; i++) {
-        if (field_1f4[i] == cop) {
+        if (m_CopsInPursuit[i] == cop) {
             return true;
         }
     }
@@ -251,10 +251,10 @@ void CWanted::Func_57b490() {
     for (int o = 0; o <= 0x10; o += 4)
         *(int*)(b + o) = 0;
     *(short*)&this->m_NumCopsInPursuit = 0; // +0x18..+0x19 (a word store)
-    this->field_28 = 0;
-    this->field_298 = 0;
-    this->field_2c = 0;
-    this->field_30 = 0;
+    this->m_TimeCounting = 0;
+    this->m_StoredPoliceBackOff = 0;
+    this->m_WantedLevel = 0;
+    this->m_WantedLevelBeforeParole = 0;
     *(int*)((char*)b + 0x1a) = 0;
     for (int o = 0x1f4; o <= 0x218; o += 4)
         *(int*)(b + o) = 0;
@@ -272,10 +272,10 @@ void CWanted::Func_57b520(int type, CVector* pos, CPed* victim, bool policeVicti
 // player's, status not 4/5) closer than radius to (x, y, z)
 // 0x57b690
 void CWanted::Func_57b690(int a0) {
-    if (field_2c < field_30) {
-        Func_57b580(field_30);
+    if (m_WantedLevel < m_WantedLevelBeforeParole) {
+        Func_57b580(m_WantedLevelBeforeParole);
     }
-    if (a0 > field_2c) {
+    if (a0 > m_WantedLevel) {
         Func_57b580(a0);
     }
 }
@@ -357,8 +357,8 @@ bool CWanted::Func_57b930(void* a0, int a1) {
     float dist[10];
     int n = 0;
     for (int i = 0; i < 10; i++) {
-        if (field_1f4[i])
-            list[n++] = field_1f4[i];
+        if (m_CopsInPursuit[i])
+            list[n++] = m_CopsInPursuit[i];
     }
     // the position: the matrix's +0x30 when there is one, else the entity's +4
     CPed* ref = (CPed*)(FindPlayerPed(-1));
@@ -414,28 +414,28 @@ void Func_572f40(unsigned short stat, float v);        // 0x572f40
 // 0x57beb0
 void CWanted::Func_57beb0() {
     char* b = (char*)this;
-    if (this->field_2c >= 5) {
-        if (!this->field_28) {
+    if (this->m_WantedLevel >= 5) {
+        if (!this->m_TimeCounting) {
             this->m_CurrentChaseTime = 0;
-            this->field_28 = 1;
+            this->m_TimeCounting = 1;
             this->m_CurrentChaseTimeCounter = gTimeMs;
         }
-        if (this->field_28 && gTimeMs - this->m_CurrentChaseTimeCounter > 1000) {
+        if (this->m_TimeCounting && gTimeMs - this->m_CurrentChaseTimeCounter > 1000) {
             this->m_CurrentChaseTime += 1;
             this->m_CurrentChaseTimeCounter = gTimeMs;
         }
-    } else if (this->field_28) {
+    } else if (this->m_TimeCounting) {
         Func_572f40(0x33, (float)this->m_CurrentChaseTime);
         SetStatValue(0x34, (float)this->m_CurrentChaseTime);
-        this->field_28 = 0;
+        this->m_TimeCounting = 0;
     }
     if (gTimeMs > this->m_TimeOfParole + 20000) {
-        this->field_4 = 0;
-        this->field_30 = 0;
+        this->m_ChaosLevelBeforeParole = 0;
+        this->m_WantedLevelBeforeParole = 0;
     }
     if (gTimeMs - this->m_LastTimeWantedDecreased > 1000) {
         bool calm = gWeatherRegion == 0 || gWeatherRegion == 4;
-        if (this->field_2c <= 1 || calm && !gCurrArea) {
+        if (this->m_WantedLevel <= 1 || calm && !gCurrArea) {
             if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->IsLawEnforcementVehicle() || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 4 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 3)) {
                 this->m_LastTimeWantedDecreased = gTimeMs;
             } else {
@@ -492,9 +492,9 @@ void CWanted::Func_57beb0() {
         }
     }
     char hasFlags = (b[0x1e] & 7) != 0;
-    if (this->field_298 != hasFlags) {
+    if (this->m_StoredPoliceBackOff != hasFlags) {
         Func_57adf0();
-        this->field_298 = (b[0x1e] & 7) != 0;
+        this->m_StoredPoliceBackOff = (b[0x1e] & 7) != 0;
     }
 }
 

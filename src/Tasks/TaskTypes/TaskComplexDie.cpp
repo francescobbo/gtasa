@@ -92,15 +92,15 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)((char*)p);
     // draft: the original runs an SEH frame around this (not modelled here)
     Func_6523d0((uintptr_t)p);
-    if (m_nWeaponType == 0x35 && (ped->field_46c & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
-        void* veh = (*(void**)&ped->field_58c);
+    if (m_nWeaponType == 0x35 && (ped->m_nPedFlags & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
+        void* veh = (*(void**)&ped->m_pVehicle);
         if (!veh || (*(int*)((char*)veh + 0x594) != 4 && *(int*)((char*)veh + 0x594) != 3)) {
             return new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 0, 1);
         }
     }
     ((CPed*)((char*)ped))->SetPedState(0x36);
     ((CPedIntelligence*)ped->m_intelligence)->ClearTasks(false, true);
-    if (ped->field_46c & 0x100) {
+    if (ped->m_nPedFlags & 0x100) {
         // draft: the original inlines the ctor body (vtable 0x8b8ce4); 0x651f00 is the real ctor
         return new CTaskComplexDieInCar(m_nWeaponType);
     }

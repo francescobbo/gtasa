@@ -201,7 +201,7 @@ public:
     CPed* field_464; // +0x464
     int field_468;   // +0x468
     union {
-        unsigned field_46c;              // +0x46c flags (0x100 in a vehicle, see FindPlayerCoors 0x560ce0)
+        unsigned m_nPedFlags;              // +0x46c flags (0x100 in a vehicle, see FindPlayerCoors 0x560ce0) (gta-reversed, by use)
         struct {
             unsigned m_pedFlagBit0 : 1; // 0x4b3320
             unsigned m_pedFlagBit1 : 1; // 0x4b3340
@@ -225,9 +225,9 @@ public:
     float field_4d8;                 // +0x4d8
     float field_4dc;                 // +0x4dc
     CAcquaintance m_acquaintance; // +0x4e0 from the ped type (0x625370); the ped type's acquaintance bits (Acquaintance.h)
-    void* field_4f4;                 // +0x4f4
-    void* field_4f8;                 // +0x4f8
-    void* field_4fc;                 // +0x4fc
+    void* m_pWeaponObject;                 // +0x4f4 (gta-reversed, by use)
+    void* m_pGunflashObject;                 // +0x4f8
+    void* m_pGogglesObject;                 // +0x4fc (gta-reversed, by use)
     char* field_500;                 // +0x500
     short field_504;                 // +0x504 (the code stores an int-slot-sized 0 there)
     short field_506; // +0x506 rate: field_504 counts down by rate * ms (ProcessControl; set with field_504 by 0x5fb420)
@@ -236,40 +236,40 @@ public:
     CPedIK m_member50c; // +0x50c
     int field_52c;              // +0x52c
     int m_pedState;             // +0x530
-    int field_534;              // +0x534 (1 in the ctor, like m_pedState)
+    int m_nMoveState;              // +0x534 (1 in the ctor, like m_pedState)
     int field_538;              // +0x538
     char pad_53c[4];
-    float field_540;       // +0x540 100 in the ctor
-    float field_544;       // +0x544 100 in the ctor
-    float field_548;       // +0x548
-    int field_54c;         // +0x54c
+    float m_fHealth;       // +0x540 100 in the ctor (gta-reversed, by use)
+    float m_fMaxHealth;       // +0x544 100 in the ctor (gta-reversed, by use)
+    float m_fArmour;       // +0x548 (gta-reversed, by use)
+    int m_nTimeTillWeNeedThisPed;         // +0x54c (gta-reversed, by use)
     int field_550;         // +0x550
     int field_554;         // +0x554
-    float field_558;       // +0x558 (heading, see 0x481890 command 0x173)
-    float field_55c;       // +0x55c (heading, likewise)
-    float field_560;       // +0x560 from the ped stats (+0x20); 15 in the ctor
+    float m_fCurrentRotation;       // +0x558 (heading, see 0x481890 command 0x173)
+    float m_fAimingRotation;       // +0x55c (heading, likewise)
+    float m_fHeadingChangeRate;       // +0x560 from the ped stats (+0x20); 15 in the ctor
     float field_564;       // +0x564 0.1 in the ctor
-    void* field_568;       // +0x568
+    void* m_standingOnEntity;       // +0x568 (gta-reversed, by use)
     int field_56c;         // +0x56c
     int field_570;         // +0x570
     int field_574;         // +0x574
     int field_578;         // +0x578
     int field_57c;         // +0x57c
     float field_580;       // +0x580 1 in the ctor
-    CEntity* field_584;    // +0x584
+    CEntity* m_pContactEntity;    // +0x584 (gta-reversed, by use)
     float field_588;       // +0x588 99999.99 in the ctor
-    CVehicle* field_58c;   // +0x58c (the vehicle while flag 0x100, see 0x481890)
+    CVehicle* m_pVehicle;   // +0x58c (the vehicle while flag 0x100, see 0x481890) (gta-reversed, by use)
     void* field_590;       // +0x590
     int field_594;         // +0x594
     int m_pedType;         // +0x598 0 and 1: players
     char* m_pedStats;      // +0x59c 0x34-byte record at 0xc98f84
     CWeapon m_weapons[13]; // +0x5a0
-    int field_70c;         // +0x70c
-    int field_710;         // +0x710
-    int field_714; // +0x714 the pending weapon's ammo (SetPendingWeapon 0x604eb0 stores it, GivePendingWeapon 0x604e10 gives it)
+    int m_nSavedWeapon;         // +0x70c (gta-reversed, by use)
+    int m_nDelayedWeapon;         // +0x710 (gta-reversed, by use)
+    int m_nDelayedWeaponAmmo; // +0x714 the pending weapon's ammo (SetPendingWeapon 0x604eb0 stores it, GivePendingWeapon 0x604e10 gives it) (gta-reversed, by use)
     char m_currentWeaponSlot; // +0x718
-    char field_719;           // +0x719 0x28 in the ctor
-    char field_71a;           // +0x71a 0x3c in the ctor
+    char m_nWeaponShootingRate;           // +0x719 0x28 in the ctor (gta-reversed, by use)
+    char m_nWeaponAccuracy;           // +0x71a 0x3c in the ctor
     char pad_71b;
     int field_71c;                // +0x71c
     CVector field_720;            // +0x720 where the last melee strike was tested (0x6442c0)

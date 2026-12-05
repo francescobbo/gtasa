@@ -251,7 +251,7 @@ bool CPedAttractorManager::Func_606e00(CPed* ped, C2dEffectAttractor* fx, CEntit
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
-        if (a->m_Fx != fx || a->field_8 != e)
+        if (a->m_Fx != fx || a->m_Entity != e)
             continue;
         int m = a->field_10 - a->field_c;
         for (int k = 0; k < m; k++)
@@ -270,7 +270,7 @@ CPedAttractor* CPedAttractorManager::FindAttractor(C2dEffectAttractor* fx, CEnti
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
-        if (a->m_Fx == fx && a->field_8 == e)
+        if (a->m_Fx == fx && a->m_Entity == e)
             return a;
     }
     return 0;
@@ -281,7 +281,7 @@ CPed* CPedAttractorManager::Func_606ef0(C2dEffectAttractor* fx, CEntity* e, std:
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
-        if (a->m_Fx == fx && a->field_8 == e)
+        if (a->m_Fx == fx && a->m_Entity == e)
             return a->Func_606c10();
     }
     return 0;
@@ -293,7 +293,7 @@ CPedAttractor* CPedAttractorManager::Func_606f50(CPed* ped, C2dEffectAttractor* 
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
-        if (a->m_Fx != fx || a->field_8 != e)
+        if (a->m_Fx != fx || a->m_Entity != e)
             continue;
         int m = a->field_10 - a->field_c;
         for (int k = 0; k < m; k++)
@@ -380,12 +380,12 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
     else
         *(CVector*)&ped->m_placement = pos;
     float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f));
-    ped->field_55c = h;
-    ped->field_558 = h;
+    ped->m_fAimingRotation = h;
+    ped->m_fCurrentRotation = h;
     ped->SetHeading(h);
     h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f));
-    ped->field_55c = h;
-    ped->field_558 = h;
+    ped->m_fAimingRotation = h;
+    ped->m_fCurrentRotation = h;
     m.~CMatrix();
 }
 
@@ -870,8 +870,8 @@ void CPedAttractorManager::Func_6092e0() {
 
 // 0x609830
 CPedAttractor::~CPedAttractor() {
-    if (field_8)
-        field_8->CleanUpOldReference((CEntity**)&field_8);
+    if (m_Entity)
+        m_Entity->CleanUpOldReference((CEntity**)&m_Entity);
     if (field_2c)
         operator delete(field_2c);
     field_2c = 0;
@@ -894,7 +894,7 @@ CPedAttractor::~CPedAttractor() {
 // 0x609920
 CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f40, float f44, float f48, float f4c, float f50, float f54, float f58) {
     m_Fx = fx;
-    field_8 = e;
+    m_Entity = e;
     field_c = 0;
     field_10 = 0;
     field_14 = 0;
@@ -913,12 +913,12 @@ CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f4
     m_HeadingRange = f50;
     m_DeltaPos = f54;
     m_DeltaHeading = f58;
-    if (field_8)
-        field_8->RegisterReference((CEntity**)&field_8);
+    if (m_Entity)
+        m_Entity->RegisterReference((CEntity**)&m_Entity);
     CMatrix m;
     m.m_attached = 0;
     m.m_ownsAttached = 0;
-    CEntity* ent = field_8;
+    CEntity* ent = m_Entity;
     if (ent) {
         if (!ent->m_matrix) {
             ent->AllocateMatrix();
@@ -1409,7 +1409,7 @@ CPedAttractor* CPedAttractorManager::Func_60b760(CPed* ped, C2dEffectAttractor* 
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* p = (*list)[i];
-        if (p->m_Fx == fx && p->field_8 == e) {
+        if (p->m_Fx == fx && p->m_Entity == e) {
             a = p;
             break;
         }

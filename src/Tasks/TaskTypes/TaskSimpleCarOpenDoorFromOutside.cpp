@@ -11,10 +11,10 @@
 // 0x66ade0
 CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* veh, int door, int a, bool b) {
     char* t = (char*)this;
-    this->field_20 = 0.0f;
+    this->m_doorOpenAngleRatio = 0.0f;
     this->m_door = door;
     t[8] = 0;
-    this->field_c = (void*)(intptr_t)(0);
+    this->m_anim = (void*)(intptr_t)(0);
     (this->m_veh) = veh;
     t[0x18] = b;
     t[0x19] = 0;
@@ -37,8 +37,8 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
     CVehicle*& veh = (this->m_veh);
     if (veh)
         veh->CleanUpOldReference((CEntity**)&veh);
-    if ((this->field_c))
-        ((CAnimBlendAssociation*)this->field_c)->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
+    if ((this->m_anim))
+        ((CAnimBlendAssociation*)this->m_anim)->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
     if (t[0x19]) {
         t[0x19] = 0;
         *(unsigned*)((char*)FindPlayerPed(-1) + 0x474) |= 0x4000000;
@@ -47,7 +47,7 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
 
 // 0x66af00
 bool CTaskSimpleCarOpenDoorFromOutside::SetPedPosition(void* p0) {
-    m_lineUpTask->Func_677940(p0, ((intptr_t)m_veh), ((intptr_t)field_c));
+    m_lineUpTask->Func_677940(p0, ((intptr_t)m_veh), ((intptr_t)m_anim));
     return true;
 }
 
@@ -56,7 +56,7 @@ typedef void(__thiscall* Vfunc28Float_673)(CVehicle*, CPed*, int, int, int, floa
 // 0x673d40
 bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (field_8)
+    if (m_finished)
         return true;
     CVehicle* veh = (CVehicle*)m_veh;
     if (!veh)
@@ -68,15 +68,15 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
         ((Vfunc28Float_673)(*(void***)m_veh)[28])(m_veh, ped, m_door, group, anim, 1.0f);
         return true;
     }
-    if (!field_c) {
-        field_20 = veh->GetDooorAngleOpenRatioU32(m_door);
+    if (!m_anim) {
+        m_doorOpenAngleRatio = veh->GetDooorAngleOpenRatioU32(m_door);
         StartAnim_6704b0(ped);
         if (m_veh && ((CVehicle*)m_veh)->m_driver && ((CVehicle*)m_veh)->m_driver->IsPlayer() && m_disallowPlayerDriverToExitCar && ped && ped->m_pedType == 6) {
             ((CVehicle*)m_veh)->m_driver->field_474 &= ~0x4000000u;
-            field_19 = 1;
+            m_hasSetPlayerCanExitCarFlag = 1;
         }
     }
-    CAnimBlendAssociation* a = (CAnimBlendAssociation*)field_c;
+    CAnimBlendAssociation* a = (CAnimBlendAssociation*)m_anim;
     veh = (CVehicle*)m_veh;
     float limit = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].field_20[0];
     float cur = a->currentTime;
@@ -89,7 +89,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
             case 11: arg = 4; break;
             default: arg = *(int*)&cur; break; // sic: the original passes an uninitialised slot (cur's bits)
         }
-        veh->OpenDoor((intptr_t)ped, m_door, arg, (1.0f - cur / limit) * field_20, 0);
+        veh->OpenDoor((intptr_t)ped, m_door, arg, (1.0f - cur / limit) * m_doorOpenAngleRatio, 0);
         return false;
     }
     int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(a->animId);

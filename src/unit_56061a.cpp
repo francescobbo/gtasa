@@ -86,7 +86,7 @@ char CPlayerInfo::Func_560780() {
     if (m_pRemoteVehicle) {
         return 1;
     }
-    return field_dd != 0;
+    return m_bAfterRemoteVehicleExplosion != 0;
 }
 
 float GetATanOfXY(float x, float y); // 0x54cbd0
@@ -314,7 +314,7 @@ float Func_561100(int player) {
     if (!subject) {
         int index = player < 0 ? gField_c100bc : player;
         CPed* ped = (CPed*)gPlayerInfos[index].m_ped;
-        subject = ped && (ped->field_46c & 0x100) ? (CEntity*)ped->field_58c : 0;
+        subject = ped && (ped->m_nPedFlags & 0x100) ? (CEntity*)ped->m_pVehicle : 0;
         if (!subject)
             subject = (CEntity*)gPlayerInfos[player].m_ped;
     }

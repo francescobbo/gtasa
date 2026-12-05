@@ -12,11 +12,11 @@
 CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, int a) {
     char* t = (char*)this;
     t[8] = 0;
-    (*(int*)&this->field_c) = 0;
-    field_10 = veh;
-    field_14 = *doorPos;
-    this->field_20 = door;
-    (*(int*)&this->field_24) = a;
+    (*(int*)&this->m_anim) = 0;
+    m_veh = veh;
+    m_doorPos = *doorPos;
+    this->m_door = door;
+    (*(int*)&this->m_lineUpTask) = a;
     if (veh)
         veh->RegisterReference((CEntity**)(t + 0x10));
 }
@@ -29,18 +29,18 @@ int CTaskSimpleCarAlign::GetTaskType() { return 801; }
 // 0x66ab50
 CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
     char* t = (char*)this;
-    CVehicle*& veh = field_10;
+    CVehicle*& veh = m_veh;
     if (veh)
         veh->CleanUpOldReference((CEntity**)&veh);
-    if ((*(void**)&this->field_c))
-        ((*(CAnimBlendAssociation**)&this->field_c))->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+    if ((*(void**)&this->m_anim))
+        ((*(CAnimBlendAssociation**)&this->m_anim))->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x66abc0
 bool CTaskSimpleCarAlign::MakeAbortable(void* p0, int a1, void* p2) {
     if (a1 == 2) {
-        if (field_c) {
-            field_c->blendDelta = -1000.0f;
+        if (m_anim) {
+            m_anim->blendDelta = -1000.0f;
         }
         return true;
     }
@@ -52,8 +52,8 @@ CVector Func_674f20(CVehicle* veh, int door); // 0x674f20 the door's world posit
 // 0x66abf0
 bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
     char* t = (char*)this;
-    Func_674f20(((CVehicle*)field_10), this->field_20);
-    ((*(CLineUp**)&this->field_24))->Func_677940((CPed*)p, field_10, (*(void**)&this->field_c));
+    Func_674f20(((CVehicle*)m_veh), this->m_door);
+    ((*(CLineUp**)&this->m_lineUpTask))->Func_677940((CPed*)p, m_veh, (*(void**)&this->m_anim));
     return true;
 }
 
@@ -65,10 +65,10 @@ float LimitAngle(float a);                                                      
 // 0x66ac30
 void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
     char* t = (char*)this;
-    char* veh = ((char*)field_10);
+    char* veh = ((char*)m_veh);
     if (!veh || *(int*)(veh + 0x590) != 0)
         return;
-    int door = this->field_20;
+    int door = this->m_door;
     bool flip = door == 10 || door == 0xb;
     CVector r = (*(CMatrix**)(veh + 0x14))->right;
     if (flip) {
@@ -90,8 +90,8 @@ void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
     fw = ((CPlaceable*)ped)->GetForward(&g);
     float nx = fw->x - v.x, ny = fw->y - v.y;
     float a = LimitAngle(GetRadianAngleBetweenPoints_54cae0(nx - v.x, ny - v.y, 0.0f, 0.0f));
-    ped->field_55c = a;
-    ped->field_558 = a;
+    ped->m_fAimingRotation = a;
+    ped->m_fCurrentRotation = a;
 }
 
 // emitted with the vtable (outside the row)

@@ -5,6 +5,6 @@
 // 0x6531f0
 CTaskSimpleSitDown* Func_6531f0(int a0, CTaskSimpleSitDown* p1) {
     p1->field_c = 0;
-    p1->field_9 = 1;
+    p1->m_animFinished = 1;
     return p1;
 }

@@ -39,13 +39,13 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
         CAnimBlendAssociation* other = GetAssociation(ped->m_rwObject, m_nAnimId);
         if (other) other->blendDelta = Data_8a2478;
         if (anim) anim->blendDelta = Data_8a2478;
-        field_8 = 1;
-        field_1c = 0;
+        m_bIsFinished = 1;
+        m_nCurrentDownTime = 0;
         return true;
     }
     if (b != 1 || c == 0) return false;
     CEvent* ev = (CEvent*)c;
-    if ((ev->GetEventType() != 9 || 1.0f <= ped->field_540) &&
+    if ((ev->GetEventType() != 9 || 1.0f <= ped->m_fHealth) &&
         ev->GetEventType() != 0x42 && ev->GetEventPriority() != 0x47 && ev->GetEventType() != 0x5d)
         return false;
     float v = Data_8a33e8;
@@ -56,8 +56,8 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
         ((CAnimBlendAssociation*)field_14)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
     field_14 = 0;
-    field_1c = 0;
-    field_8 = 1;
+    m_nCurrentDownTime = 0;
+    m_bIsFinished = 1;
     return true;
 }
 
@@ -65,7 +65,7 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
 void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
     unsigned t = ped->field_470;
     void* rw = ped->m_rwObject;
-    if (ped->IsPlayer() && ((t & 0x10) || (int)t < 0) && !(ped->field_46c & 1)) {
+    if (ped->IsPlayer() && ((t & 0x10) || (int)t < 0) && !(ped->m_nPedFlags & 1)) {
         CAnimBlendAssociation* a = FirstAssocWithFlag(rw, 0x10);
         CAnimBlendAssociation* e = 0;
         if (a && (a->animId == 0x7c || a->animId == 0x7d)) e = a;
@@ -87,7 +87,7 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
         else CAnimManager::BlendAnimation(rw, 0, 0x7c, g_8a251c);
         return;
     }
-    if (((t & 0x10) || (int)t < 0) && (ped->field_46c & 1) && !((ped->field_46c >> 1) & 1)) {
+    if (((t & 0x10) || (int)t < 0) && (ped->m_nPedFlags & 1) && !((ped->m_nPedFlags >> 1) & 1)) {
         CAnimBlendAssociation* anim = GetAssociation(rw, 0x7c);
         if (!anim) anim = GetAssociation(rw, 0x7d);
         if (anim) {
@@ -103,14 +103,14 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
 // 0x6a3de0
 CTaskSimpleFall* Func_6a3de0(int a0, CTaskSimpleFall* p1) {
     p1->field_14 = 0;
-    p1->field_8 = 1;
+    p1->m_bIsFinished = 1;
     return p1;
 }
 
 // 0x6a3e00
 CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) {
-    field_c = a0;
-    field_10 = a1;
+    m_nFallAnimId = a0;
+    m_nFallAnimGroup = a1;
     m_nFallDownTime = a2;
 }
 
@@ -121,7 +121,7 @@ int CTaskComplexFallAndGetUp::GetTaskType() { return 208; }
 void CTaskComplexFallAndGetUp::Func_6a3ee0(int a) {
     m_nFallDownTime = a;
     if (m_pSubTask->GetTaskType() == 207) {
-        ((CTaskSimpleFall*)m_pSubTask)->field_1c = m_nFallDownTime;
+        ((CTaskSimpleFall*)m_pSubTask)->m_nCurrentDownTime = m_nFallDownTime;
         ((CTaskSimpleFall*)m_pSubTask)->m_nTotalDownTime = m_nFallDownTime;
     }
 }
@@ -151,7 +151,7 @@ bool CTaskComplexFallAndGetUp::MakeAbortable(void* a, int b, void* c) {
 }
 
 // 0x6a3fc0
-void* CTaskComplexFallAndGetUp::CreateFirstSubTask(void* p) { return new CTaskSimpleFall(field_c, field_10, m_nFallDownTime); }
+void* CTaskComplexFallAndGetUp::CreateFirstSubTask(void* p) { return new CTaskSimpleFall(m_nFallAnimId, m_nFallAnimGroup, m_nFallDownTime); }
 
 // 0x6a4050
 CTask* CTaskComplexFallAndGetUp::Func_6a4050(int type) {
@@ -159,7 +159,7 @@ CTask* CTaskComplexFallAndGetUp::Func_6a4050(int type) {
         case 0xcd:
             return new CTaskSimpleGetUp();
         case 0xcf:
-            return new CTaskSimpleFall(field_c, field_10, m_nFallDownTime);
+            return new CTaskSimpleFall(m_nFallAnimId, m_nFallAnimGroup, m_nFallDownTime);
         default: // 0x516 returns 0 too
             return 0;
     }

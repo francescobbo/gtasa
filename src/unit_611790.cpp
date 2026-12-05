@@ -40,16 +40,16 @@ extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; 
 CEventCreatePartnerTask::CEventCreatePartnerTask(int type, CPed* partner, bool leader, float dist) {
     m_MeetDist = dist;
     m_PartnerType = type;
-    field_10 = partner;
+    m_Partner = partner;
     m_IsLeadSpeaker = leader;
     if (partner)
-        ((CEntity*)partner)->RegisterReference((CEntity**)&field_10);
+        ((CEntity*)partner)->RegisterReference((CEntity**)&m_Partner);
 }
 
 // 0x611800
 CEventCreatePartnerTask::~CEventCreatePartnerTask() {
-    if (field_10)
-        ((CEntity*)field_10)->CleanUpOldReference((CEntity**)&field_10);
+    if (m_Partner)
+        ((CEntity*)m_Partner)->CleanUpOldReference((CEntity**)&m_Partner);
 }
 
 // 0x611860
@@ -62,7 +62,7 @@ int CEventCreatePartnerTask::GetLifeTime() { return 0; }
 bool CEventCreatePartnerTask::AffectsPed(void* p) { return true; }
 
 // 0x611880
-CEvent* CEventCreatePartnerTask::Clone() { return new CEventCreatePartnerTask(m_PartnerType, field_10, m_IsLeadSpeaker, m_MeetDist); }
+CEvent* CEventCreatePartnerTask::Clone() { return new CEventCreatePartnerTask(m_PartnerType, m_Partner, m_IsLeadSpeaker, m_MeetDist); }
 
 // 0x6119b0
 CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target)
@@ -142,7 +142,7 @@ CTaskSimpleWaitUntilLeaderAreaCodesMatch::CTaskSimpleWaitUntilLeaderAreaCodesMat
 CTaskSimpleWaitUntilLeaderAreaCodesMatch::~CTaskSimpleWaitUntilLeaderAreaCodesMatch() {}
 
 // 0x611ec0
-CTask* CTaskSimpleWaitUntilLeaderAreaCodesMatch::Clone() { return new CTaskSimpleWaitUntilLeaderAreaCodesMatch(field_20); }
+CTask* CTaskSimpleWaitUntilLeaderAreaCodesMatch::Clone() { return new CTaskSimpleWaitUntilLeaderAreaCodesMatch(m_pedToWaitFor); }
 
 // 0x611f50 target: ??_GCTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAEPAXI@Z
 
@@ -281,7 +281,7 @@ bool CPedGroup::Func_613910(CVehicle* v) {
         CPed* m = membership.members[i];
         if (!m)
             continue;
-        if (m->field_58c && (m->field_46c & 0x100) && ((intptr_t)m->field_58c) == (intptr_t)v)
+        if (m->m_pVehicle && (m->m_nPedFlags & 0x100) && ((intptr_t)m->m_pVehicle) == (intptr_t)v)
             return true;
         CTask* t = m->GetIntelligence()->Func_61d280(0x2bd);
         if (t && (CVehicle*)((CTaskComplexEnterCar*)t)->m_Car == v)
@@ -312,7 +312,7 @@ void CPedGroupMembership::Assign_613b80(const CPedGroupMembership& o) {
             (*dst)->GetIntelligence()->SetPedDecisionMakerType(0);
     }
     group = o.group;
-    field_24 = o.field_24;
+    m_separationRange = o.m_separationRange;
 }
 
 // 0x613dc0
@@ -336,8 +336,8 @@ void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(int a0, int a1) {
         CPed* m = members[i];
         CVector* pos = m->m_matrix ? &m->m_matrix->pos : (CVector*)&m->m_placement;
         seqs[i].AddTask(new CTaskComplexGoToPointAndStandStill(4, pos, g_8badfc, g_8bae00, 0, 0));
-        seqs[i].AddTask(new CTaskSimpleAchieveHeading(m->field_558, g_8badf4, g_8badf8));
-        seqs[i].field_30 = 1;
+        seqs[i].AddTask(new CTaskSimpleAchieveHeading(m->m_fCurrentRotation, g_8badf4, g_8badf8));
+        seqs[i].m_RepeatMode = 1;
     }
     if (n > 0) {
         float fn = (float)n;
@@ -367,8 +367,8 @@ CTask* CTaskComplexSequence::Clone() {
     CTaskComplexSequence* s = new CTaskComplexSequence();
     for (int i = 0; i < 8; i++)
         s->tasks[i] = tasks[i] ? tasks[i]->Clone() : 0;
-    s->field_30 = field_30;
-    s->field_c = field_c;
+    s->m_RepeatMode = m_RepeatMode;
+    s->m_CurrTaskIdx = m_CurrTaskIdx;
     return s;
 }
 
@@ -539,7 +539,7 @@ void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(int a0, int a1) {
                 task = (CTask*)::new (t) CTaskComplexGangFollower(g, g->membership.leader, i, off, 10.0f);
             }
             pair->SetTask(task);
-            ((CTaskComplexGangFollower*)pair->task)->Func_687570(g->field_4 ? true : false);
+            ((CTaskComplexGangFollower*)pair->task)->Func_687570(g->m_bMembersEnterLeadersVehicle ? true : false);
         }
     }
     CPedTaskPair* lead = &g->intel.pairs_1ec[7];
@@ -558,7 +558,7 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(int a0, i
     CPed* leader = g->membership.leader;
     if (!leader)
         return;
-    CVehicle* veh = (CVehicle*)leader->field_58c;
+    CVehicle* veh = (CVehicle*)leader->m_pVehicle;
     if (!veh)
         return;
     CTaskComplexSequence* seq = new CTaskComplexSequence();
@@ -616,14 +616,14 @@ void CPedGroupIntelligence::Flush() {
         pairs_1ec[i].Flush();
         pairs_14c[i].Flush();
     }
-    if (field_8 == field_4) {
+    if (field_8 == m_CurrentEvent) {
         if (field_8)
             delete field_8;
-        field_4 = 0;
+        m_CurrentEvent = 0;
     } else {
-        if (field_4)
-            delete field_4;
-        field_4 = 0;
+        if (m_CurrentEvent)
+            delete m_CurrentEvent;
+        m_CurrentEvent = 0;
         if (field_8)
             delete field_8;
     }
@@ -720,8 +720,8 @@ bool CPedGroupIntelligence::Func_613240() {
 // false when the group event (type 0x47) comes from one of the group's own members
 // 0x613280
 bool CPedGroupIntelligence::Func_613280() {
-    if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->m_GroupEvent)->GetEventType() == 0x47) {
-        CEvent* in = (CEvent*)((CEventGroupEvent*)field_4)->m_GroupEvent;
+    if (m_CurrentEvent && ((CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x47) {
+        CEvent* in = (CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
         if (in->GetSourceEntity() && ((CEntity*)in->GetSourceEntity())->m_type == 3 && group->membership.IsMember((CPed*)in->GetSourceEntity()))
             return false;
     }
@@ -780,14 +780,14 @@ void CPedGroup::Teleport_613630(CVector* pos) {
     CPed* l = membership.leader;
     if (l && l->IsAlive())
         l->Teleport(pos->x, pos->y, pos->z, 0);
-    if (intel.field_4 && ((CEvent*)((CEventGroupEvent*)intel.field_4)->m_GroupEvent)->GetEventType() == 0x4d)
+    if (intel.m_CurrentEvent && ((CEvent*)((CEventGroupEvent*)intel.m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x4d)
         return;
-    if (l && !(l->field_46c & 0x100)) {
+    if (l && !(l->m_nPedFlags & 0x100)) {
         CPed** m = membership.members;
         for (int n = 7; n; n--, m++) {
             CPed* p = *m;
-            if (p && (p->field_46c & 0x100) && p->m_createdBy != 2 && p->IsAlive()) {
-                CTaskSimpleCarSetPedOut t((CVehicle*)p->field_58c, Func_675820((void*)p->field_58c, p), false);
+            if (p && (p->m_nPedFlags & 0x100) && p->m_createdBy != 2 && p->IsAlive()) {
+                CTaskSimpleCarSetPedOut t((CVehicle*)p->m_pVehicle, Func_675820((void*)p->m_pVehicle, p), false);
                 t.field_11 = 1;
                 t.ProcessPed(p);
             }

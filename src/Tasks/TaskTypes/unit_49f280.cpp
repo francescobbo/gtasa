@@ -7,7 +7,7 @@
 // 0x49f280
 CTaskComplexBeCop::CTaskComplexBeCop(int moveState, unsigned char dir, CTask* sub)
     : CTaskComplexWanderCop(moveState, dir) {
-    field_28 = sub;
+    m_pGoToPointAndStandStillTask = sub;
 }
 
 // 0x49f2e0 target: ??1CTaskComplexWanderCop@@UAE@XZ
@@ -18,7 +18,7 @@ int CTaskComplexBeCop::GetTaskType() { return 1104; }
 
 // 0x49f350
 CTask* CTaskComplexBeCop::Clone() {
-    return new CTaskComplexBeCop(m_nMoveState, (unsigned char)m_nDir, field_28 ? field_28->Clone() : 0);
+    return new CTaskComplexBeCop(m_nMoveState, (unsigned char)m_nDir, m_pGoToPointAndStandStillTask ? m_pGoToPointAndStandStillTask->Clone() : 0);
 }
 
 // 0x49f410 target: ??_GCTaskComplexBeCop@@UAEPAXI@Z

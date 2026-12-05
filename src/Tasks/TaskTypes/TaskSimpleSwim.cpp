@@ -71,10 +71,10 @@ int CTaskSimpleSwim::GetTaskType() { return 1304; }
 CTaskSimpleSwim::~CTaskSimpleSwim() {
     if (m_bAnimBlockRefAdded)
         RemoveAnimBlockRef((*(int*)((char*)gAnimAssocGroups + 0x58c) - (intptr_t)gAnimBlocks) >> 5);
-    if (field_38)
-        field_38->CleanUpOldReference((CEntity**)&field_38);
-    if (field_20)
-        ((CEntity*)field_20)->CleanUpOldReference((CEntity**)&field_20);
+    if (m_pEntity)
+        m_pEntity->CleanUpOldReference((CEntity**)&m_pEntity);
+    if (m_pPed)
+        ((CEntity*)m_pPed)->CleanUpOldReference((CEntity**)&m_pPed);
 }
 
 // 0x6b57f0
@@ -112,7 +112,7 @@ void CTaskSimpleSwim::Func_6b64c0(void* ped) {
     char* t = (char*)this;
     char* p = (char*)ped;
     this->m_nSwimState = 0;
-    char* ent = (this->field_20);
+    char* ent = (this->m_pPed);
     if (!ent)
         return;
     float* pedPos = *(char**)(p + 0x14) ? (float*)(*(char**)(p + 0x14) + 0x30) : (float*)(p + 4);
@@ -383,23 +383,23 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         *(float*)((char*)fx + 0x34) = local_30;
         *(float*)((char*)fx + 0x38) = local_2c;
         RwMatrixUpdate_8260c0(fx);
-        if ((*(void**)&this->field_5c) == 0) {
+        if ((*(void**)&this->m_pFxSystem) == 0) {
             float zero[3] = {0.0f, 0.0f, 0.0f};
             CFxSystem* ripple = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)zero, (RwMatrix_fx*)fx, false);
-            this->field_5c = ripple;
+            this->m_pFxSystem = ripple;
             if (ripple) {
                 ripple->Func_4b1f40();
                 ripple->Play();
             }
         }
-        if ((*(void**)&this->field_5c) != 0) {
-            this->field_5c->Func_4b1c70((float*)fx);
-            this->field_5c->SetLocalParticles(1);
+        if ((*(void**)&this->m_pFxSystem) != 0) {
+            this->m_pFxSystem->Func_4b1c70((float*)fx);
+            this->m_pFxSystem->SetLocalParticles(1);
         }
         RwMatrixDestroy(fx);
-    } else if ((*(void**)&this->field_5c) != 0) {
-        (this->field_5c)->Kill();
-        (*(void**)&this->field_5c) = 0;
+    } else if ((*(void**)&this->m_pFxSystem) != 0) {
+        (this->m_pFxSystem)->Kill();
+        (*(void**)&this->m_pFxSystem) = 0;
     }
     short state = this->m_nSwimState;
     if (state != 3)
@@ -479,18 +479,18 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
 // 0x6b7a70
 void CTaskSimpleSwim::Func_6b7a70(int unused, float* parent) {
     float pos[3] = {0.0f, 0.0f, 0.0f};
-    field_5c = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)pos, (RwMatrix_fx*)parent, false);
-    if (field_5c) {
-        field_5c->Func_4b1f40();
-        field_5c->Play();
+    m_pFxSystem = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)pos, (RwMatrix_fx*)parent, false);
+    if (m_pFxSystem) {
+        m_pFxSystem->Func_4b1f40();
+        m_pFxSystem->Play();
     }
 }
 
 // 0x6b7ac0
 void CTaskSimpleSwim::Func_6b7ac0() {
-    if (field_5c) {
-        field_5c->Kill();
-        field_5c = 0;
+    if (m_pFxSystem) {
+        m_pFxSystem->Kill();
+        m_pFxSystem = 0;
         return;
     }
 }
@@ -500,7 +500,7 @@ void CTaskSimpleSwim::Func_6b7ac0() {
 CTask* CTaskSimplePlayerOnFoot::Clone() { return new CTaskSimplePlayerOnFoot(); }
 
 // 0x6b8200
-CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim((CVector*)&field_14, (CPed*)field_20); }
+CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim((CVector*)&field_14, (CPed*)m_pPed); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -524,7 +524,7 @@ bool CTaskSimpleSwim::MakeAbortable(void* p, int priority, void* event) {
     if (priority == 2) {
         CPed* ped = (CPed*)p;
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
-        ped->field_534 = 1;
+        ped->m_nMoveState = 1;
         ped->field_538 = 1;
         if (m_AnimID != 0xbf) {
             CAnimBlendAssociation* anim = GetAssociation((char*)ped->m_rwObject,m_AnimID);
@@ -545,9 +545,9 @@ bool CTaskSimpleSwim::MakeAbortable(void* p, int priority, void* event) {
                 return false;
         }
     }
-    if (field_5c) {
-        field_5c->Kill();
-        field_5c = 0;
+    if (m_pFxSystem) {
+        m_pFxSystem->Kill();
+        m_pFxSystem = 0;
     }
     return true;
 }
@@ -558,16 +558,16 @@ bool CTaskSimpleSwim::MakeAbortable(void* p, int priority, void* event) {
 // 0x6b8390
 bool CTaskSimpleSwim::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (field_38) {
+    if (m_pEntity) {
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
-        ped->field_534 = 1;
+        ped->m_nMoveState = 1;
         ped->field_538 = 1;
-    } else if (m_fSwimStopTime > g_949224 || (ped->field_46c & 0x100)) {
+    } else if (m_fSwimStopTime > g_949224 || (ped->m_nPedFlags & 0x100)) {
         CAnimBlendAssociation* anim = 0;
         if (m_AnimID != 0xbf)
             anim = GetAssociation((char*)ped->m_rwObject,m_AnimID);
         ped->field_538 = 1;
-        ped->field_534 = 1;
+        ped->m_nMoveState = 1;
         int id = 3;
         if (anim) {
             if (anim->animId == 0x80)
@@ -576,18 +576,18 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
                 anim->blendDelta = -4.0f;
             if (m_AnimID == 0x137) {
                 id = 0;
-                ped->field_534 = 4;
+                ped->m_nMoveState = 4;
                 ped->field_538 = 4;
             } else if (m_AnimID == 0x138) {
                 id = 1;
-                ped->field_534 = 6;
+                ped->m_nMoveState = 6;
                 ped->field_538 = 6;
             }
         }
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, id, 4.0f);
         ped->ResetTurnSpeed();
     } else {
-        ped->field_46c &= ~0x200u;
+        ped->m_nPedFlags &= ~0x200u;
         if (ped->IsPlayer()) {
             float v;
             if (m_nTimeStep > 0 && m_nSwimState != 4) {
@@ -636,7 +636,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
             Func_6b64c0(ped);
             if (m_nSwimState == 4) {
                 CDamageCalc dc(0, gTimeStep, 0x35, 3, false);
-                CEventDamage ev(0, gTimeMs, 0x35, 3, 0, 0, (ped->field_46c >> 8) & 1);
+                CEventDamage ev(0, gTimeMs, 0x35, 3, 0, 0, (ped->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(ped))
                     dc.Func_4bdb30(ped, &ev.response, true);
                 else
@@ -649,9 +649,9 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
         Func_6b7ae0(ped);
         return false;
     }
-    if (field_5c) {
-        field_5c->Kill();
-        field_5c = 0;
+    if (m_pFxSystem) {
+        m_pFxSystem->Kill();
+        m_pFxSystem = 0;
     }
     return true;
 }

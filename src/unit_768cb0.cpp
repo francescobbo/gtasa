@@ -438,7 +438,7 @@ static CFxSystem* ExplosionFx_76a(const char* name, char* victim, float x, float
 bool AddExplosion(char* victim, char* creator, int type, float x, float y, float z, int time, unsigned char makeSound,
                   float camShake, char invisible) {
     if (creator == (char*)FindPlayerPed(-1)) {
-        gPlayerInfos[gPlayerIndex].field_140 += 5; // havoc
+        gPlayerInfos[gPlayerIndex].m_nHavocCaused += 5; // havoc
         gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue += 7.0;
     }
     int i = 0;
@@ -1277,7 +1277,7 @@ void Func_76d130() {
             do {
                 CPed* p = (CPed*)peds[k]; // sic: entries 16..1
                 k--;
-                if (!p || !((CPed*)(char*)p)->Func_600030() || (p->field_46c & 0x100))
+                if (!p || !((CPed*)(char*)p)->Func_600030() || (p->m_nPedFlags & 0x100))
                     continue;
                 CVector* pp = EntPos_76d((char*)p);
                 CVector d;
@@ -1840,11 +1840,11 @@ void CWeapon::Update(CPed* ped) {
     switch (state) {
         case 1:
             if (owner && (type == 0x1b || type == 0x19)) {
-                unsigned char b = (ped->field_46c >> 26) & 1;
+                unsigned char b = (ped->m_nPedFlags >> 26) & 1;
                 unsigned short t = info->Func_76d590(b);
                 if (t)
                     ReloadSound_770(owner, t + field_10, 0x92);
-                t = info->Func_76d5c0((ped->field_46c >> 26) & 1);
+                t = info->Func_76d5c0((ped->m_nPedFlags >> 26) & 1);
                 if (t)
                     ReloadSound_770(owner, field_10 + t, 0x93);
             }
@@ -1867,10 +1867,10 @@ void CWeapon::Update(CPed* ped) {
                             anim = (char*)GetAssociation((char*)ped->m_rwObject, info->Func_6b2350());
                         bool busy = ((CPedIntelligence*)(*(char**)&ped->m_intelligence))->GetTaskUseGun() != 0;
                         if (anim) {
-                            float t = (float)(info->Func_76d590((ped->field_46c >> 26) & 1) * 0.001f);
+                            float t = (float)(info->Func_76d590((ped->m_nPedFlags >> 26) & 1) * 0.001f);
                             if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
                                 ((CPed*)owner)->m_weaponAudio.Func_4f1c70(0x92);
-                            t = (float)(info->Func_76d5c0((ped->field_46c >> 26) & 1) * 0.001f);
+                            t = (float)(info->Func_76d5c0((ped->m_nPedFlags >> 26) & 1) * 0.001f);
                             if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
                                 ((CPed*)owner)->m_weaponAudio.Func_4f1c70(0x93);
                             if (gTimeMs > (unsigned)field_10 &&
@@ -1885,10 +1885,10 @@ void CWeapon::Update(CPed* ped) {
                 }
                 if (!viaAnim) {
                     unsigned d = field_10 - info->Func_777310();
-                    unsigned short t = info->Func_76d590((ped->field_46c >> 26) & 1);
+                    unsigned short t = info->Func_76d590((ped->m_nPedFlags >> 26) & 1);
                     if (t)
                         ReloadSound_770(owner, d + t, 0x92);
-                    t = info->Func_76d5c0((ped->field_46c >> 26) & 1);
+                    t = info->Func_76d5c0((ped->m_nPedFlags >> 26) & 1);
                     if (t)
                         ReloadSound_770(owner, t + d, 0x93);
                 }
@@ -2057,15 +2057,15 @@ extern unsigned short g_d162fe[]; // 0xd162fe
 // 0x76d590
 unsigned short CWeaponInfo::Func_76d590(unsigned char a) {
     if (a != 0)
-        return g_d162fc[field_6c * 12];
-    return g_d162f8[field_6c * 12];
+        return g_d162fc[m_nAimOffsetIndex * 12];
+    return g_d162f8[m_nAimOffsetIndex * 12];
 }
 
 // 0x76d5c0
 unsigned short CWeaponInfo::Func_76d5c0(unsigned char a) {
     if (a != 0)
-        return g_d162fe[field_6c * 12];
-    return g_d162fa[field_6c * 12];
+        return g_d162fe[m_nAimOffsetIndex * 12];
+    return g_d162fa[m_nAimOffsetIndex * 12];
 }
 
 // the flag byte at +0x25 of a weapon info record (inside m_vecFireOffset), bit 4 set from the argument
@@ -2104,10 +2104,10 @@ bool GenerateDamageEvent(char* ped_, char* by, int weapon, int damage, int piece
     char* clump;
     char* assoc;
     CAnimAssoc* anim;
-    CEventDamage evt((CEntity*)by, gTimeMs, weapon, piece, dir, 0, (ped->field_46c >> 8) & 1);
+    CEventDamage evt((CEntity*)by, gTimeMs, weapon, piece, dir, 0, (ped->m_nPedFlags >> 8) & 1);
 
     // 0x76d76a..0x76d7c7: an animation for the ped when it is in task 0xda
-    f540 = ped->field_540;
+    f540 = ped->m_fHealth;
     if (f540 > 0.0f) goto L832;
     if (!BloodOn()) goto L832;
     if (!Func_54d790()) goto L832;
@@ -2142,8 +2142,8 @@ L832:
         }
     }
     // (asm 0x76d8d5)
-    if (ped->field_46c & 0x100) goto L98e;
-    if (0.0f < ped->field_540)
+    if (ped->m_nPedFlags & 0x100) goto L98e;
+    if (0.0f < ped->m_fHealth)
         evt.Func_4bbb40(ped, true);
     else
         evt.Func_4bb600(ped, true);
@@ -2179,8 +2179,8 @@ L98e:
             bl = true;
     }
     evt.m_bStealthMode = bl;
-    if (ped->field_46c & 0x100) {
-        if (!(0.0f < ped->field_540)) goto La22;
+    if (ped->m_nPedFlags & 0x100) {
+        if (!(0.0f < ped->m_fHealth)) goto La22;
         {
             CTaskManager* intel = (CTaskManager*)((*(char**)&ped->m_intelligence) + 4);
             if (!intel->Func_6ad8d0()) goto La22;
@@ -3010,7 +3010,7 @@ char Func_774e80_768(int* weapon, int owner) {
         else if (weapon[0] == 0x1f)
             fp = k_8be4f4;
         CPed* pl = (CPed*)((char*)FindPlayerPed(-1));
-        if ((pl->field_46c & 0x4000000) != 0 || *(int*)((char*)FindPlayerPed(-1) + 0xfc) != 0)
+        if ((pl->m_nPedFlags & 0x4000000) != 0 || *(int*)((char*)FindPlayerPed(-1) + 0xfc) != 0)
             fp *= k_8a2248;
 
         int r = (DraftCall_00853e0c() & 0x7f) - 0x40;

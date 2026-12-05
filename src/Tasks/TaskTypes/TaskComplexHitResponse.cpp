@@ -4,7 +4,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x654000
-CTaskComplexHitResponse::CTaskComplexHitResponse(int a0) { field_c = a0; }
+CTaskComplexHitResponse::CTaskComplexHitResponse(int a0) { m_HitSide = a0; }
 
 // 0x654020
 int CTaskComplexHitResponse::GetTaskType() { return 230; }

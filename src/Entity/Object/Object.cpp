@@ -51,8 +51,8 @@ bool CObject::CanBeDeleted() {
 
 // 0x5b6040
 void CObject::SetDummy(CEntity* e) {
-    field_170 = e;
-    e->RegisterReference((CEntity**)&field_170);
+    m_pDummyObject = e;
+    e->RegisterReference((CEntity**)&m_pDummyObject);
 }
 
 extern int g_bc5bb8;                  // 0xbc5bb8
@@ -66,7 +66,7 @@ void CObject::Render() {
     if (m_vehicleModelIndex != -1 && m_objectType == 3 && (f & 0x80)) {
         CVehicleModelInfo* model = (CVehicleModelInfo*)gModelInfos[m_vehicleModelIndex];
         g_bc5bb8 = m_vehicleTexture;
-        model->SetColours(field_14c[0], field_14c[1], field_14c[2], field_14c[3]);
+        model->SetColours(m_nCarColor[0], m_nCarColor[1], m_nCarColor[2], m_nCarColor[3]);
     }
     CEntity::Render();
 }
@@ -252,7 +252,7 @@ CObject::~CObject() {
         gNumTempObjects--;
     Func_5b6330();
     if (m_modelIndex == g_93ff40) {
-        CEntity* e = field_170;
+        CEntity* e = m_pDummyObject;
         CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
         gPaths.Func_4512c0(p.x - 12.0, p.x + 12.0, p.y - 12.0, p.y + 12.0, 0);
     }
@@ -268,7 +268,7 @@ void CObject::Init() {
     m_typeStatus = (m_typeStatus & 0xfc) | 4;
     m_objectData = gObjectData;
     m_damageEffect = 0;
-    field_145 = 0;
+    m_nSpecialColResponseCase = 0;
     m_objectType = 1;
     SetIsStatic(1);
     m_objectFlags = (m_objectFlags & 0xfc040000) | 0x40000;
@@ -293,10 +293,10 @@ void CObject::Init() {
             *p = 0;
     }
     m_health = 1000.0f;
-    field_13e = 0;
+    m_wCostValue = 0;
     m_restHeading = -1001.0f;
     m_vehicleModelIndex = -1;
-    *(unsigned short*)field_14c = 0;
+    *(unsigned short*)m_nCarColor = 0;
     m_removalTime = 0;
     m_pickupAmmo = 0;
     *(unsigned short*)&m_garageIndex = 0xffff; // one word over +0x147/+0x148
@@ -335,8 +335,8 @@ void CObject::Init() {
         gListObjectsWithControlCode.first = n;
     }
     m_scale = 1.0f;
-    field_174 = 0;
-    field_149 = 0x48;
+    m_nBurnTime = 0;
+    m_nColLighting = 0x48;
     m_brainIndex = -1;
 }
 
@@ -358,7 +358,7 @@ void CObject::EmitParticles() {
     CVector min = *(CVector*)col;
     CVector max = *(CVector*)(col + 0xc);
     float vol = (max.x - min.x) * (max.y - min.y) * (max.z - min.z);
-    int n = (int)(vol * field_178 / 20.0);
+    int n = (int)(vol * m_fBurnDamage / 20.0);
     for (int i = 0; i < n; i++) {
         CVector pos, t;
         float r = (float)(rand() / 32767.0);
@@ -385,7 +385,7 @@ void CObject::Func_5b6c20() {
     char colPoint[0x2c];
     CEntity* hit;
     if (ProcessVerticalLine(p, -1000.0f, colPoint, &hit, true, false, false, false, true, false, false))
-        field_149 = colPoint[0x25];
+        m_nColLighting = colPoint[0x25];
 }
 
 // before rendering: the lighting below it (flag 0x800000), a timed update (0x5b6a70), field_12c from
@@ -394,10 +394,10 @@ void CObject::Func_5b6c20() {
 void CObject::PreRender() {
     if (m_objectFlags & 0x800000)
         Func_5b6c20();
-    if ((unsigned)field_174 > (unsigned)gTimeMs)
+    if ((unsigned)m_nBurnTime > (unsigned)gTimeMs)
         EmitParticles();
     if (!m_attachedTo)
-        m_fContactSurfaceBrightness = Func_5b5f80(field_149, 0.5f);
+        m_fContactSurfaceBrightness = Func_5b5f80(m_nColLighting, 0.5f);
     char* rw = (char*)m_rwObject;
     if (rw && *rw == 2 && (m_objectFlags & 0x400000)) {
         int a = GetClumpPluginInt(rw) - 0x10;
@@ -761,12 +761,12 @@ void CObject::ProcessTrainCrossing() {
         if (m_modelIndex == g_93ff40) {
             if (wasClosed) {
                 if (!(m_objectFlags & 0x800)) {
-                    CEntity* e = field_170;
+                    CEntity* e = m_pDummyObject;
                     CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
                     gPaths.Func_4512c0(p.x - 12.0, p.x + 12.0, p.y - 12.0, p.y + 12.0, 0);
                 }
             } else if (m_objectFlags & 0x800) {
-                CEntity* e = field_170;
+                CEntity* e = m_pDummyObject;
                 CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
                 gPaths.Func_4512c0(p.x - 12.0, p.x + 12.0, p.y - 12.0, p.y + 12.0, 1);
             }
@@ -819,9 +819,9 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
             return;
         CEntity* v;
         if (by->m_type == 3) {
-            if (!(((CPed*)by)->field_46c & 0x100))
+            if (!(((CPed*)by)->m_nPedFlags & 0x100))
                 return;
-            v = (CEntity*)((CPed*)by)->field_58c;
+            v = (CEntity*)((CPed*)by)->m_pVehicle;
             if (!v)
                 return;
         } else if (by->m_type == 2)
@@ -1015,11 +1015,11 @@ void CObject::Func_5b86b0(float damage, CEntity* creator) {
         creator != (CEntity*)FindPlayerVehicle(-1, false))
         return;
     if (m_modelIndex == gModelId_93ff80) {
-        field_174 = gTimeMs + 3000;
-        field_178 = 1.0 - m_health / 2000.0;
+        m_nBurnTime = gTimeMs + 3000;
+        m_fBurnDamage = 1.0 - m_health / 2000.0;
     }
     if (m_health == 0.0f) {
-        field_174 = 0;
+        m_nBurnTime = 0;
         switch ((unsigned char)m_damageEffect) {
             case 1:
                 if (!(m_flags & 0x200)) {
@@ -1205,14 +1205,14 @@ template struct ObjectPool<CCutsceneObject>;
 
 // 0x5b8ee0 target: ??0CObject@@QAE@XZ
 CObject::CObject() {
-    field_170 = 0;
+    m_pDummyObject = 0;
     Init();
     m_objectType = 0;
 }
 
 // 0x5b8f40 target: ??0CObject@@QAE@H_N@Z
 CObject::CObject(int model, bool create) {
-    field_170 = 0;
+    m_pDummyObject = 0;
     if (create)
         SetModelIndex(model);
     else

@@ -4,7 +4,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x422340
-CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : field_c(delay), field_10(a), field_11(b) {}
+CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : m_nDelayTime(delay), m_sensibleLeaveCar(a), m_forceGetOut(b) {}
 
 // 0x422370 target: ?StopTimer@CTask@@UAEXPAX@Z
 // 0x422380 target: ?GetSubTask@CTaskComplex@@UAEPAVCTask@@XZ
@@ -16,7 +16,7 @@ CTaskComplexLeaveAnyCar::~CTaskComplexLeaveAnyCar() {}
 
 // A copy built from the fields.
 // 0x4223c0
-CTask* CTaskComplexLeaveAnyCar::Clone() { return new CTaskComplexLeaveAnyCar(field_c, field_10, field_11); }
+CTask* CTaskComplexLeaveAnyCar::Clone() { return new CTaskComplexLeaveAnyCar(m_nDelayTime, m_sensibleLeaveCar, m_forceGetOut); }
 
 // 0x422430
 int CTaskComplexLeaveAnyCar::GetTaskType() { return 714; }

@@ -17,17 +17,17 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c
     flag_10_1 = b;
     flag_10_2 = c;
     flag_10_3 = d;
-    field_14 = 0;
+    m_TargetDoor = 0;
     field_18 = 0;
     field_1c = 0;
     field_20 = 0;
     m_MoveState = 6;
     field_28 = 0;
     field_38 = 0;
-    field_3c = 0;
+    m_bAborting = 0;
     field_40 = (CPed*)(intptr_t)(0);
-    field_44 = 0;
-    field_48 = -1.0f;
+    m_DoorFlagsSet = 0;
+    m_CruiseSpeed = -1.0f;
     if (m_Car)
         m_Car->RegisterReference((CEntity**)&m_Car);
 }
@@ -35,10 +35,10 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c
 // 0x65db50
 CVector CTaskComplexEnterCar::Func_65db50() {
     CVector r;
-    if (field_14)
-        r = field_2c;
+    if (m_TargetDoor)
+        r = m_TargetDoorPos;
     else if (m_pSubTask && m_pSubTask->GetTaskType() == 0x320)
-        r = ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->field_38;
+        r = ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->m_TargetPt;
     else {
         r.x = 0.0f;
         r.y = 0.0f;
@@ -159,12 +159,12 @@ bool CTaskComplexEnterCar::MakeAbortable(void* ped, int priority, void* event) {
         m_pSubTask->MakeAbortable(ped, 2, event);
         CTaskSimpleStandStill still(-1, false, false, 8.0f);
         still.ProcessPed(ped);
-        if (field_14) {
-            CTaskSimpleCarSetPedOut out(m_Car, field_14, false);
+        if (m_TargetDoor) {
+            CTaskSimpleCarSetPedOut out(m_Car, m_TargetDoor, false);
             out.ProcessPed(ped);
         }
-        if (field_14 && Func_675530(m_Car, field_14)) {
-            CTaskSimpleCarCloseDoorFromOutside close(m_Car, field_14, 0);
+        if (m_TargetDoor && Func_675530(m_Car, m_TargetDoor)) {
+            CTaskSimpleCarCloseDoorFromOutside close(m_Car, m_TargetDoor, 0);
             close.MakeAbortable(ped, 2, event);
         }
         return true;
@@ -195,27 +195,27 @@ static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
 void* CTaskComplexEnterCar::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CTask* result = m_pSubTask;
-    if (ped->IsPlayer() && !flag_10_2 && m_Car && Func_675960(ped, m_Car, this->field_4c, m_pSubTask)) {
+    if (ped->IsPlayer() && !flag_10_2 && m_Car && Func_675960(ped, m_Car, this->m_EnterCarStartTime, m_pSubTask)) {
         if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped) && m_pSubTask->GetTaskType() != 0x327)
             TellGroupLeaderQuit_65e(ped);
         CPed* occupant;
-        if (field_14 > 0 && (occupant = Func_675780(m_Car, field_14)) != 0 && (occupant->field_46c & 0x20000000))
+        if (m_TargetDoor > 0 && (occupant = Func_675780(m_Car, m_TargetDoor)) != 0 && (occupant->m_nPedFlags & 0x20000000))
             flag_10_1 = 1;
         else
             flag_10_2 = 1;
     }
     if (!m_Car || !Func_6755e0(m_Car) || !Func_675600(ped)) {
-        field_3c = 1;
+        m_bAborting = 1;
         m_pSubTask->MakeAbortable(ped, 0, 0);
     } else if (flag_10_0 || ped->IsPlayer()) {
         int type = m_pSubTask->GetTaskType();
-        if ((type == 0x320 || type == 0xc8 || type == 0x2cb || type == 0x32a) && ped->IsPlayer() && Func_675960(ped, m_Car, this->field_4c, m_pSubTask)) {
+        if ((type == 0x320 || type == 0xc8 || type == 0x2cb || type == 0x32a) && ped->IsPlayer() && Func_675960(ped, m_Car, this->m_EnterCarStartTime, m_pSubTask)) {
             if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped))
                 TellGroupLeaderQuit_65e(ped);
             result = 0;
         }
     }
-    if (m_pSubTask->GetTaskType() == 0x320 && ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->field_34)
-        field_2c = ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->field_38;
+    if (m_pSubTask->GetTaskType() == 0x320 && ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->m_TargetDoor)
+        m_TargetDoorPos = ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->m_TargetPt;
     return result;
 }

@@ -110,10 +110,10 @@ extern char g_94bd45;  // 0x94bd45
 
 
 // 0x46f3a0
-CTaskSimpleSetCharDecisionMaker::CTaskSimpleSetCharDecisionMaker(int a0) { field_8 = a0; }
+CTaskSimpleSetCharDecisionMaker::CTaskSimpleSetCharDecisionMaker(int a0) { m_decisionMaker = a0; }
 
 // 0x46f3c0
-CTask* CTaskSimpleSetCharDecisionMaker::Clone() { return new CTaskSimpleSetCharDecisionMaker(field_8); }
+CTask* CTaskSimpleSetCharDecisionMaker::Clone() { return new CTaskSimpleSetCharDecisionMaker(m_decisionMaker); }
 
 // 0x46f420
 int CTaskSimpleSetCharDecisionMaker::GetTaskType() { return 271; }
@@ -449,7 +449,7 @@ CTaskSimpleCarDriveTimed::~CTaskSimpleCarDriveTimed() {}
 
 // 0x46fed0
 CTask* CTaskSimpleCarDriveTimed::Clone() {
-    return new CTaskSimpleCarDriveTimed(field_8, duration);
+    return new CTaskSimpleCarDriveTimed(m_pVehicle, duration);
 }
 
 // 0x46ff60
@@ -1219,7 +1219,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             int ped = gScriptParams[0].iParam;
             bool flag = gScriptParams[1].iParam != 0;
             CTaskComplexClimb* t = new CTaskComplexClimb();
-            t->field_10 = flag;
+            t->m_UsePlayerLaunchForce = flag;
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

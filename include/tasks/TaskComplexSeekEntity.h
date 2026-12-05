@@ -99,14 +99,14 @@ CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPed* ped) {
     CTask* t = 0;
     switch (type) {
         case 0x2c0:
-            t = (CTask*)new CTaskComplexLeaveCar(ped->field_58c, 0, 0, true, false);
+            t = (CTask*)new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, true, false);
             break;
         case 0x38a:
             t = (CTask*)new CTaskComplexFollowNodeRoute(moveState, &GetSeekPos(ped), radius, radius2, field_24, false, -1, true);
             break;
         case 0x387: {
             CTaskComplexGoToPointAndStandStill* g = new CTaskComplexGoToPointAndStandStill(moveState, &GetSeekPos(ped), radius, radius2, false, false);
-            g->field_24_b3 = bit3;
+            g->m_bTrackingEntity = bit3;
             t = (CTask*)g;
             break;
         }
@@ -128,7 +128,7 @@ CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPed* ped) {
             t = (CTask*)new CTaskSimpleTired(1000);
             break;
         case 0x2cf:
-            t = new CTaskSimpleCarDriveTimed((CVehicle*)ped->field_58c, 2000);
+            t = new CTaskSimpleCarDriveTimed((CVehicle*)ped->m_pVehicle, 2000);
             break;
         case 0x516:
             t = 0;

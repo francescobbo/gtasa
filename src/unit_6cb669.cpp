@@ -325,18 +325,18 @@ void Func_6cbfa0(const char* text, int time, unsigned short style, int n1, int n
     ExpandKeyTokens(buf);
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
-    gOnscreenTimers[0].field_0 = (char*)text;
-    gOnscreenTimers[0].field_4 = style;
-    gOnscreenTimers[0].field_8 = time;
-    gOnscreenTimers[0].field_c = gTimeMs;
+    gOnscreenTimers[0].Text = (char*)text;
+    gOnscreenTimers[0].Flags = style;
+    gOnscreenTimers[0].VisibleTime = time;
+    gOnscreenTimers[0].CreatedAtMS = gTimeMs;
     gOnscreenTimers[0].num[0] = n1;
     gOnscreenTimers[0].num[1] = n2;
     gOnscreenTimers[0].num[2] = n3;
     gOnscreenTimers[0].num[3] = n4;
     gOnscreenTimers[0].num[4] = n5;
     gOnscreenTimers[0].num[5] = n6;
-    gOnscreenTimers[0].field_28 = 0;
-    gOnscreenTimers[0].field_2c = brief;
+    gOnscreenTimers[0].StringToInsert = 0;
+    gOnscreenTimers[0].PreviousBrief = brief;
     if (brief)
         AddToBrief(text, n1, n2, n3, n4, n5, n6, 0);
 }
@@ -349,17 +349,17 @@ void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n
     ExpandKeyTokens(buf);
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
-    gArr_ca74c0[style][0].field_0 = (char*)text;
-    gArr_ca74c0[style][0].field_4 = 0;
-    gArr_ca74c0[style][0].field_8 = time;
-    gArr_ca74c0[style][0].field_c = gTimeMs;
+    gArr_ca74c0[style][0].Text = (char*)text;
+    gArr_ca74c0[style][0].Flags = 0;
+    gArr_ca74c0[style][0].VisibleTime = time;
+    gArr_ca74c0[style][0].CreatedAtMS = gTimeMs;
     gArr_ca74c0[style][0].num[0] = n1;
     gArr_ca74c0[style][0].num[1] = n2;
     gArr_ca74c0[style][0].num[2] = n3;
     gArr_ca74c0[style][0].num[3] = n4;
     gArr_ca74c0[style][0].num[4] = n5;
     gArr_ca74c0[style][0].num[5] = n6;
-    gArr_ca74c0[style][0].field_28 = 0;
+    gArr_ca74c0[style][0].StringToInsert = 0;
 }
 
 // every queued message (0xca7340) with this text removed, the queue moved up; when it was the first,
@@ -371,8 +371,8 @@ void Func_6cc460(const char* text) {
         again = false;
         bool found = false;
         unsigned short i = 0;
-        while (gOnscreenTimers[i].field_0 && !found) {
-            const char* a = gOnscreenTimers[i].field_0;
+        while (gOnscreenTimers[i].Text && !found) {
+            const char* a = gOnscreenTimers[i].Text;
             const char* b = text;
             while (*a == *b) {
                 a++;
@@ -392,28 +392,28 @@ void Func_6cc460(const char* text) {
             continue;
         short j;
         if (i == 0) {
-            gOnscreenTimers[0].field_0 = 0;
-            for (j = 0; gOnscreenTimers[j + 1].field_0;) {
+            gOnscreenTimers[0].Text = 0;
+            for (j = 0; gOnscreenTimers[j + 1].Text;) {
                 gOnscreenTimers[j] = gOnscreenTimers[j + 1];
                 if (++j >= 7)
                     break;
             }
-            gOnscreenTimers[j].field_0 = 0;
-            gOnscreenTimers[0].field_c = gTimeMs;
+            gOnscreenTimers[j].Text = 0;
+            gOnscreenTimers[0].CreatedAtMS = gTimeMs;
             tMessage& m = gOnscreenTimers[0];
-            if (m.field_0 && m.field_2c)
-                AddToBrief(m.field_0, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], m.field_28);
+            if (m.Text && m.PreviousBrief)
+                AddToBrief(m.Text, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], m.StringToInsert);
         } else {
-            gOnscreenTimers[i].field_0 = 0;
+            gOnscreenTimers[i].Text = 0;
             j = i;
             if (i < 7) {
-                while (gOnscreenTimers[j + 1].field_0) {
+                while (gOnscreenTimers[j + 1].Text) {
                     gOnscreenTimers[j] = gOnscreenTimers[j + 1];
                     if (++j >= 7)
                         break;
                 }
             }
-            gOnscreenTimers[j].field_0 = 0;
+            gOnscreenTimers[j].Text = 0;
         }
     } while (again);
 }
@@ -421,8 +421,8 @@ void Func_6cc460(const char* text) {
 // clears message group g (its first text goes through 0x6cc5e0)
 // 0x6cc760
 void Func_6cc760(int g) {
-    if (gArr_ca74c0[g][0].field_0)
-        Func_6cc5e0(gArr_ca74c0[g][0].field_0);
+    if (gArr_ca74c0[g][0].Text)
+        Func_6cc5e0(gArr_ca74c0[g][0].Text);
     ((char(*)[0x80])&g_c35de8)[g][0] = 0;
     gArr_c3550c[g] = 0.0f;
 }
@@ -453,7 +453,7 @@ void Func_6cc7e0() {
     do {
         int i = 4;
         do {
-            ((tMessage*)(p - 0x28))->field_0 = 0;
+            ((tMessage*)(p - 0x28))->Text = 0;
             *(char**)p = 0;
             p += 0x30;
         } while (--i);
@@ -461,7 +461,7 @@ void Func_6cc7e0() {
     char* q = (char*)gOnscreenTimers + 0x28;
     int n = 8;
     do {
-        ((tMessage*)(q - 0x28))->field_0 = 0;
+        ((tMessage*)(q - 0x28))->Text = 0;
         *(char**)q = 0;
         q += 0x30;
     } while (--n);
@@ -484,31 +484,31 @@ void Func_6cc840() {
     short k = 0;
     for (int g = 0; g < 7; g++) {
         tMessage* head = &all[g * 4];
-        if (head->field_0 && gTimeMs > head->field_8 + head->field_c) {
-            head->field_0 = 0;
+        if (head->Text && gTimeMs > head->VisibleTime + head->CreatedAtMS) {
+            head->Text = 0;
             for (; k < 3; k++) {
-                if (!all[k + g * 4 + 1].field_0)
+                if (!all[k + g * 4 + 1].Text)
                     break;
                 all[k + g * 4] = all[k + g * 4 + 1];
             }
-            all[k + g * 4].field_0 = 0;
+            all[k + g * 4].Text = 0;
             k = 0;
-            head->field_c = gTimeMs;
+            head->CreatedAtMS = gTimeMs;
         }
     }
-    if (gOnscreenTimers[0].field_0 && gTimeMs > gOnscreenTimers[0].field_8 + gOnscreenTimers[0].field_c) {
+    if (gOnscreenTimers[0].Text && gTimeMs > gOnscreenTimers[0].VisibleTime + gOnscreenTimers[0].CreatedAtMS) {
         unsigned now = gTimeMs;
-        gOnscreenTimers[0].field_0 = 0;
+        gOnscreenTimers[0].Text = 0;
         for (; k < 7; k++) {
-            if (!gOnscreenTimers[k + 1].field_0)
+            if (!gOnscreenTimers[k + 1].Text)
                 break;
             gOnscreenTimers[k] = gOnscreenTimers[k + 1];
         }
-        gOnscreenTimers[k].field_0 = 0;
-        gOnscreenTimers[0].field_c = now;
-        if (gOnscreenTimers[0].field_0 && gOnscreenTimers[0].field_2c)
-            AddToBrief(gOnscreenTimers[0].field_0, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
-                       gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].field_28);
+        gOnscreenTimers[k].Text = 0;
+        gOnscreenTimers[0].CreatedAtMS = now;
+        if (gOnscreenTimers[0].Text && gOnscreenTimers[0].PreviousBrief)
+            AddToBrief(gOnscreenTimers[0].Text, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
+                       gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].StringToInsert);
     }
 }
 
@@ -519,8 +519,8 @@ void Func_6cc9a0(char all) {
         tMessage* m = gArr_ca74c0[0];
         unsigned short i = 0;
         do {
-            InsertNumbers(m->field_0, m->num[0], m->num[1], m->num[2], m->num[3], m->num[4], m->num[5], s);
-            InsertString(s, m->field_28);
+            InsertNumbers(m->Text, m->num[0], m->num[1], m->num[2], m->num[3], m->num[4], m->num[5], s);
+            InsertString(s, m->StringToInsert);
             ExpandKeyTokens(s);
             SetBigMessage(s, i);
             i++;
@@ -528,9 +528,9 @@ void Func_6cc9a0(char all) {
         } while (i < 7);
     }
     if (all == g_abb8eb) {
-        InsertNumbers(gOnscreenTimers[0].field_0, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
+        InsertNumbers(gOnscreenTimers[0].Text, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
                       gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], s);
-        InsertString(s, gOnscreenTimers[0].field_28);
+        InsertString(s, gOnscreenTimers[0].StringToInsert);
         ExpandKeyTokens(s);
         SetHelpMessage_595090(s);
     }
@@ -547,25 +547,25 @@ void PrintMessageNow(const char* text, int time, short style, char brief) {
         ;
     short i;
     for (i = 0; i < 8; i++)
-        if (!gOnscreenTimers[i].field_0)
+        if (!gOnscreenTimers[i].Text)
             break;
     if (i >= 8)
         return;
-    gOnscreenTimers[i].field_4 = style;
-    gOnscreenTimers[i].field_8 = time;
-    gOnscreenTimers[i].field_c = gTimeMs;
+    gOnscreenTimers[i].Flags = style;
+    gOnscreenTimers[i].VisibleTime = time;
+    gOnscreenTimers[i].CreatedAtMS = gTimeMs;
     gOnscreenTimers[i].num[0] = -1;
     gOnscreenTimers[i].num[1] = -1;
     gOnscreenTimers[i].num[2] = -1;
     gOnscreenTimers[i].num[3] = -1;
     gOnscreenTimers[i].num[4] = -1;
     gOnscreenTimers[i].num[5] = -1;
-    gOnscreenTimers[i].field_0 = (char*)text;
-    gOnscreenTimers[i].field_28 = 0;
-    gOnscreenTimers[i].field_2c = brief;
+    gOnscreenTimers[i].Text = (char*)text;
+    gOnscreenTimers[i].StringToInsert = 0;
+    gOnscreenTimers[i].PreviousBrief = brief;
     if (i == 0 && brief)
-        AddToBrief(gOnscreenTimers[0].field_0, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
-                   gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].field_28);
+        AddToBrief(gOnscreenTimers[0].Text, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
+                   gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].StringToInsert);
 }
 
 // Reads size bytes into a new array; with skipRead set nothing is read (sic: bytes stay garbage).
@@ -576,18 +576,18 @@ void PrintMessage(char* text, unsigned duration, short flag, char addToBrief) {
     GxtStrncpy(buf, text, 400);
     ExpandKeyTokens(buf);
     for (char* c = buf; *c; c++);
-    gOnscreenTimers[0].field_c = gTimeMs;
-    gOnscreenTimers[0].field_8 = duration;
-    gOnscreenTimers[0].field_0 = text;
-    gOnscreenTimers[0].field_4 = flag;
+    gOnscreenTimers[0].CreatedAtMS = gTimeMs;
+    gOnscreenTimers[0].VisibleTime = duration;
+    gOnscreenTimers[0].Text = text;
+    gOnscreenTimers[0].Flags = flag;
     gOnscreenTimers[0].num[0] = -1;
     gOnscreenTimers[0].num[1] = -1;
     gOnscreenTimers[0].num[2] = -1;
     gOnscreenTimers[0].num[3] = -1;
     gOnscreenTimers[0].num[4] = -1;
     gOnscreenTimers[0].num[5] = -1;
-    gOnscreenTimers[0].field_28 = 0;
-    gOnscreenTimers[0].field_2c = addToBrief;
+    gOnscreenTimers[0].StringToInsert = 0;
+    gOnscreenTimers[0].PreviousBrief = addToBrief;
     if (addToBrief)
         AddToBrief(text, -1, -1, -1, -1, -1, -1, 0);
 }
@@ -599,17 +599,17 @@ void PrintBig(char* text, unsigned time, unsigned short style) {
     GxtStrncpy(buf, text, 0x190);
     ExpandKeyTokens(buf);
     for (char* c = buf; *c; c++);
-    gArr_ca74c0[style][0].field_4 = 0;
-    gArr_ca74c0[style][0].field_8 = time;
-    gArr_ca74c0[style][0].field_0 = text;
-    gArr_ca74c0[style][0].field_c = gTimeMs;
+    gArr_ca74c0[style][0].Flags = 0;
+    gArr_ca74c0[style][0].VisibleTime = time;
+    gArr_ca74c0[style][0].Text = text;
+    gArr_ca74c0[style][0].CreatedAtMS = gTimeMs;
     gArr_ca74c0[style][0].num[0] = -1;
     gArr_ca74c0[style][0].num[1] = -1;
     gArr_ca74c0[style][0].num[2] = -1;
     gArr_ca74c0[style][0].num[3] = -1;
     gArr_ca74c0[style][0].num[4] = -1;
     gArr_ca74c0[style][0].num[5] = -1;
-    gArr_ca74c0[style][0].field_28 = 0;
+    gArr_ca74c0[style][0].StringToInsert = 0;
 }
 
 // 0x6cce50
@@ -1052,18 +1052,18 @@ void Func_6cb780(short width, char* text, char** lines) {
 }
 
 static inline void SetBig_6cb(int i, char* text, int time, short flags, int n1, int n2, int n3, int n4, int n5, int n6, const char* str, char brief) {
-    gOnscreenTimers[i].field_0 = text;
-    gOnscreenTimers[i].field_4 = flags;
-    gOnscreenTimers[i].field_8 = time;
-    gOnscreenTimers[i].field_c = gTimeMs;
+    gOnscreenTimers[i].Text = text;
+    gOnscreenTimers[i].Flags = flags;
+    gOnscreenTimers[i].VisibleTime = time;
+    gOnscreenTimers[i].CreatedAtMS = gTimeMs;
     gOnscreenTimers[i].num[0] = n1;
     gOnscreenTimers[i].num[1] = n2;
     gOnscreenTimers[i].num[2] = n3;
     gOnscreenTimers[i].num[3] = n4;
     gOnscreenTimers[i].num[4] = n5;
     gOnscreenTimers[i].num[5] = n6;
-    gOnscreenTimers[i].field_28 = (char*)str;
-    gOnscreenTimers[i].field_2c = brief;
+    gOnscreenTimers[i].StringToInsert = (char*)str;
+    gOnscreenTimers[i].PreviousBrief = brief;
 }
 
 // a message with numbers queued (8 entries), added to the brief when first
@@ -1075,12 +1075,12 @@ void Func_6cbe50(char* text, int time, short flags, int n1, int n2, int n3, int 
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
     for (short i = 0; i < 8; i++) {
-        if (!gOnscreenTimers[i].field_0) {
+        if (!gOnscreenTimers[i].Text) {
             if (i < 8) {
                 SetBig_6cb(i, text, time, flags, n1, n2, n3, n4, n5, n6, 0, brief);
                 if (i == 0 && brief)
-                    AddToBrief(gOnscreenTimers[0].field_0, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
-                               gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].field_28);
+                    AddToBrief(gOnscreenTimers[0].Text, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
+                               gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].StringToInsert);
             }
             return;
         }
@@ -1096,19 +1096,19 @@ void Func_6cc150(char* text, int time, unsigned short style, int n1, int n2, int
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
     for (short i = 0; i < 4; i++) {
-        if (!gArr_ca74c0[style][i].field_0) {
+        if (!gArr_ca74c0[style][i].Text) {
             if (i < 4) {
-                gArr_ca74c0[style][i].field_0 = text;
-                gArr_ca74c0[style][i].field_4 = 0;
-                gArr_ca74c0[style][i].field_8 = time;
-                gArr_ca74c0[style][i].field_c = gTimeMs;
+                gArr_ca74c0[style][i].Text = text;
+                gArr_ca74c0[style][i].Flags = 0;
+                gArr_ca74c0[style][i].VisibleTime = time;
+                gArr_ca74c0[style][i].CreatedAtMS = gTimeMs;
                 gArr_ca74c0[style][i].num[0] = n1;
                 gArr_ca74c0[style][i].num[1] = n2;
                 gArr_ca74c0[style][i].num[2] = n3;
                 gArr_ca74c0[style][i].num[3] = n4;
                 gArr_ca74c0[style][i].num[4] = n5;
                 gArr_ca74c0[style][i].num[5] = n6;
-                gArr_ca74c0[style][i].field_28 = 0;
+                gArr_ca74c0[style][i].StringToInsert = 0;
             }
             return;
         }
@@ -1125,12 +1125,12 @@ void Func_6cc250(char* text, int time, short flags, const char* str, char brief)
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
     for (short i = 0; i < 8; i++) {
-        if (!gOnscreenTimers[i].field_0) {
+        if (!gOnscreenTimers[i].Text) {
             if (i < 8) {
                 SetBig_6cb(i, text, time, flags, -1, -1, -1, -1, -1, -1, str, brief);
                 if (i == 0 && brief)
-                    AddToBrief(gOnscreenTimers[0].field_0, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
-                               gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].field_28);
+                    AddToBrief(gOnscreenTimers[0].Text, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
+                               gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].StringToInsert);
             }
             return;
         }
@@ -1165,7 +1165,7 @@ void Func_6cc5e0(char* text) {
                 break;
             if (found)
                 break;
-            char* t = gArr_ca74c0[style][i].field_0;
+            char* t = gArr_ca74c0[style][i].Text;
             if (t && *t == *text) {
                 const char* a = t;
                 ptrdiff_t d = text - t;
@@ -1191,16 +1191,16 @@ void Func_6cc5e0(char* text) {
         } while (style < 7);
         if (found) {
             if (i == 0) {
-                gArr_ca74c0[style][0].field_0 = 0;
-                for (i = 0; i < 3 && gArr_ca74c0[style][i + 1].field_0; i++)
+                gArr_ca74c0[style][0].Text = 0;
+                for (i = 0; i < 3 && gArr_ca74c0[style][i + 1].Text; i++)
                     gArr_ca74c0[style][i] = gArr_ca74c0[style][i + 1];
-                gArr_ca74c0[style][i].field_0 = 0;
-                gArr_ca74c0[style][0].field_c = gTimeMs;
+                gArr_ca74c0[style][i].Text = 0;
+                gArr_ca74c0[style][0].CreatedAtMS = gTimeMs;
             } else {
-                gArr_ca74c0[style][i].field_0 = 0;
-                for (; i < 3 && gArr_ca74c0[style][i + 1].field_0; i++)
+                gArr_ca74c0[style][i].Text = 0;
+                for (; i < 3 && gArr_ca74c0[style][i + 1].Text; i++)
                     gArr_ca74c0[style][i] = gArr_ca74c0[style][i + 1];
-                gArr_ca74c0[style][i].field_0 = 0;
+                gArr_ca74c0[style][i].Text = 0;
             }
         }
     } while (again);
@@ -1215,19 +1215,19 @@ void Func_6ccd40(char* text, int time, unsigned short style) {
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
     for (short i = 0; i < 4; i++) {
-        if (!gArr_ca74c0[style][i].field_0) {
+        if (!gArr_ca74c0[style][i].Text) {
             if (i < 4) {
-                gArr_ca74c0[style][i].field_0 = text;
-                gArr_ca74c0[style][i].field_4 = 0;
-                gArr_ca74c0[style][i].field_8 = time;
-                gArr_ca74c0[style][i].field_c = gTimeMs;
+                gArr_ca74c0[style][i].Text = text;
+                gArr_ca74c0[style][i].Flags = 0;
+                gArr_ca74c0[style][i].VisibleTime = time;
+                gArr_ca74c0[style][i].CreatedAtMS = gTimeMs;
                 gArr_ca74c0[style][i].num[0] = -1;
                 gArr_ca74c0[style][i].num[1] = -1;
                 gArr_ca74c0[style][i].num[2] = -1;
                 gArr_ca74c0[style][i].num[3] = -1;
                 gArr_ca74c0[style][i].num[4] = -1;
                 gArr_ca74c0[style][i].num[5] = -1;
-                gArr_ca74c0[style][i].field_28 = 0;
+                gArr_ca74c0[style][i].StringToInsert = 0;
             }
             return;
         }

@@ -993,7 +993,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
     char* p1 = (char*)FindPlayerPed(-1);
     if ((char*)a0 == p1 || (char*)a0 == (char*)FindPlayerVehicle(-1, false)) {
         CPlayerInfo& player = gPlayerInfos[g_c100bc];
-        player.field_140 += 0x14;
+        player.m_nHavocCaused += 0x14;
         player.m_fCurrentChaseValue = (float)(player.m_fCurrentChaseValue + g_8a17c8);
         int r = DraftCall_00853e0c();
         IncrementStat_572cd0(0x7d, (float)(r % 6000 + 4000));
@@ -1064,11 +1064,11 @@ void CHeli::ProcessControl() {
     CHeli* self = this;
     CAutomobile::ProcessControl();
     if (!(((char*)self)[0x428] & 0x10)) {
-        void* fx = this->field_580;
+        void* fx = this->m_pDustParticle;
         if (fx) {
             ((CFxSystem*)fx)->Kill();
             this->m_heliDustFxTimeConst = 0.0f;
-            this->field_580 = 0;
+            this->m_pDustParticle = 0;
         }
     }
     char* a460 = (*(char**)&this->m_driver);

@@ -5,6 +5,6 @@
 // 0x66b190
 CTaskSimpleCarOpenLockedDoorFromOutside* OpenLockedDoorAnimFinished(int a0, CTaskSimpleCarOpenLockedDoorFromOutside* p1) {
     p1->field_c = 0;
-    p1->field_8 = 1;
+    p1->m_hasAnimFinished = 1;
     return p1;
 }

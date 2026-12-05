@@ -7,16 +7,16 @@
 
 // 0x686050
 CEventLeanOnVehicle::CEventLeanOnVehicle(CEntity* veh, int time) {
-    field_c = veh;
-    field_10 = time;
+    m_vehicle = veh;
+    m_leanAnimDurationInMs = time;
     if (veh)
-        veh->RegisterReference((CEntity**)&field_c);
+        veh->RegisterReference((CEntity**)&m_vehicle);
 }
 
 // 0x6860b0
 CEventLeanOnVehicle::~CEventLeanOnVehicle() {
-    if (field_c)
-        field_c->CleanUpOldReference((CEntity**)&field_c);
+    if (m_vehicle)
+        m_vehicle->CleanUpOldReference((CEntity**)&m_vehicle);
 }
 
 // 0x686110
@@ -26,7 +26,7 @@ int CEventLeanOnVehicle::GetEventType() { return 92; }
 int CEventLeanOnVehicle::GetLifeTime() { return 0; }
 
 // 0x686130
-CEvent* CEventLeanOnVehicle::Clone() { return new CEventLeanOnVehicle(field_c, field_10); }
+CEvent* CEventLeanOnVehicle::Clone() { return new CEventLeanOnVehicle(m_vehicle, m_leanAnimDurationInMs); }
 
 // 0x6861b0
 bool CEventLeanOnVehicle::AffectsPed(void* p) { return true; }
@@ -35,16 +35,16 @@ bool CEventLeanOnVehicle::AffectsPed(void* p) { return true; }
 
 // 0x686230
 CEventPassObject::CEventPassObject(CEntity* e, bool b) {
-    field_c = e;
+    m_giver = e;
     if (e)
-        e->RegisterReference((CEntity**)&field_c);
+        e->RegisterReference((CEntity**)&m_giver);
     m_dontPassObject = b;
 }
 
 // 0x6862b0
 CEventPassObject::~CEventPassObject() {
-    if (field_c)
-        field_c->CleanUpOldReference((CEntity**)&field_c);
+    if (m_giver)
+        m_giver->CleanUpOldReference((CEntity**)&m_giver);
 }
 
 // 0x686310
@@ -54,7 +54,7 @@ int CEventPassObject::GetEventType() { return 89; }
 int CEventPassObject::GetLifeTime() { return 0; }
 
 // 0x686330
-CEvent* CEventPassObject::Clone() { return new CEventPassObject(field_c, m_dontPassObject); }
+CEvent* CEventPassObject::Clone() { return new CEventPassObject(m_giver, m_dontPassObject); }
 
 // 0x6863b0
 bool CEventPassObject::AffectsPed(void* p) { return true; }

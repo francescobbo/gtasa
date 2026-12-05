@@ -51,7 +51,7 @@ CTaskComplexEnterCar::~CTaskComplexEnterCar() {
     }
     if (m_Car) {
         *((char*)m_Car + 0x485) -= (char)field_28;
-        ((CVehicle*)m_Car)->ClearGettingInFlags(field_44);
+        ((CVehicle*)m_Car)->ClearGettingInFlags(m_DoorFlagsSet);
     }
 }
 
@@ -66,31 +66,31 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
     CTask* sub = 0;
     switch (type) {
         case 0xd0: { // fall out of the doorway
-            if (field_14 == 10 || field_14 == 0xb)
+            if (m_TargetDoor == 10 || m_TargetDoor == 0xb)
                 sub = new CTaskComplexFallAndGetUp(0x1b, 0, 2000);
             else
                 sub = new CTaskComplexFallAndGetUp(0x19, 0, 2000);
             if ((CPed*)FindPlayerPed(-1) == ped)
                 gPlayerInfos[gPlayerIndex_661].Func_560750((CVehicle*)m_Car);
-            if (ped && !(ped->field_46c & 0x100))
+            if (ped && !(ped->m_nPedFlags & 0x100))
                 ped->m_flags |= 1;
             if (m_Car)
-                Func_66ca90(ped, (CVehicle*)m_Car, field_14);
+                Func_66ca90(ped, (CVehicle*)m_Car, m_TargetDoor);
             char* veh = (char*)m_Car;
             if (!veh)
                 break;
             veh[0x485] -= (char)field_28;
             field_28 = 0;
-            ((CVehicle*)m_Car)->ClearGettingInFlags(field_44);
-            field_44 = 0;
-            if (((CVehicle*)m_Car)->IsDoorMissingU32(field_14) || ((CVehicle*)m_Car)->m_nVehicleType != 0)
+            ((CVehicle*)m_Car)->ClearGettingInFlags(m_DoorFlagsSet);
+            m_DoorFlagsSet = 0;
+            if (((CVehicle*)m_Car)->IsDoorMissingU32(m_TargetDoor) || ((CVehicle*)m_Car)->m_nVehicleType != 0)
                 break;
             CDamageManager* doors = (CDamageManager*)((char*)m_Car + 0x5a0);
-            int state = doors->GetDoorStatus_Component(field_14);
-            if (state && ((CDamageManager*)((char*)m_Car + 0x5a0))->GetDoorStatus_Component(field_14) != 2)
+            int state = doors->GetDoorStatus_Component(m_TargetDoor);
+            if (state && ((CDamageManager*)((char*)m_Car + 0x5a0))->GetDoorStatus_Component(m_TargetDoor) != 2)
                 break;
             doors = (CDamageManager*)((char*)m_Car + 0x5a0);
-            doors->SetDoorStatus_Component(field_14, doors->GetDoorStatus_Component(field_14) + 1);
+            doors->SetDoorStatus_Component(m_TargetDoor, doors->GetDoorStatus_Component(m_TargetDoor) + 1);
             break;
         }
         case 0xcb:
@@ -100,7 +100,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             sub = new CTaskSimpleNone;
             break;
         case 0x2c0:
-            sub = new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+            sub = new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
             break;
         case 0x2cf:
             sub = new CTaskSimpleCarDriveTimed(m_Car, -1);
@@ -110,51 +110,51 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
                                                            50.0f, 30000);
             break;
         case 0x32a:
-            sub = new CTaskSimpleCarWaitForDoorNotToBeInUse(m_Car, field_14, field_18);
+            sub = new CTaskSimpleCarWaitForDoorNotToBeInUse(m_Car, m_TargetDoor, field_18);
             break;
         case 0x321:
-            sub = new CTaskSimpleCarAlign(m_Car, (CVector*)(t + 0x2c), field_14, field_38);
+            sub = new CTaskSimpleCarAlign(m_Car, (CVector*)(t + 0x2c), m_TargetDoor, field_38);
             break;
         case 0x322:
-            sub = new CTaskSimpleCarOpenDoorFromOutside(m_Car, field_14, field_38, flag_10_1);
+            sub = new CTaskSimpleCarOpenDoorFromOutside(m_Car, m_TargetDoor, field_38, flag_10_1);
             break;
         case 0x323:
-            sub = new CTaskSimpleCarOpenLockedDoorFromOutside(m_Car, field_14, field_38);
+            sub = new CTaskSimpleCarOpenLockedDoorFromOutside(m_Car, m_TargetDoor, field_38);
             break;
         case 0x324:
-            sub = new CTaskSimplePickUpBike(m_Car, field_14, field_38);
+            sub = new CTaskSimplePickUpBike(m_Car, m_TargetDoor, field_38);
             break;
         case 0x334:
             if (ped && ped->IsPlayer() && !gJackHelpShown_661) {
                 gJackHelpShown_661 = 1;
                 SetHelpMessage(gText.Get("JCK_HLP"), 0, 0, 0);
             }
-            sub = new CTaskSimpleCarSlowDragPedOut(m_Car, field_14, field_38, flag_10_2);
+            sub = new CTaskSimpleCarSlowDragPedOut(m_Car, m_TargetDoor, field_38, flag_10_2);
             break;
         case 0x327:
-            sub = new CTaskSimpleCarGetIn(m_Car, field_14, field_38);
+            sub = new CTaskSimpleCarGetIn(m_Car, m_TargetDoor, field_38);
             break;
         case 0x325:
-            sub = new CTaskSimpleCarCloseDoorFromInside(m_Car, field_14, (CLineUp*)field_38);
+            sub = new CTaskSimpleCarCloseDoorFromInside(m_Car, m_TargetDoor, (CLineUp*)field_38);
             break;
         case 0x328:
-            sub = new CTaskSimpleCarShuffle(m_Car, field_14, field_38);
+            sub = new CTaskSimpleCarShuffle(m_Car, m_TargetDoor, field_38);
             break;
         case 0x32c:
             sub = new CTaskSimpleCarSetPedInAsDriver(m_Car, field_38);
             break;
         case 0x32b:
-            sub = new CTaskSimpleCarSetPedInAsPassenger(m_Car, field_14, field_38);
+            sub = new CTaskSimpleCarSetPedInAsPassenger(m_Car, m_TargetDoor, field_38);
             break;
         case 0x330:
-            sub = new CTaskSimpleCarSetPedOut(m_Car, field_14, true);
+            sub = new CTaskSimpleCarSetPedOut(m_Car, m_TargetDoor, true);
             break;
         case 0x2cb:
             sub = new CTaskComplexEnterBoatAsDriver(m_Car);
             break;
         case 0x33d: {
             CVector side = ((CVehicle*)m_Car)->m_matrix->right;
-            if ((unsigned)(field_14 - 10) <= 1) {
+            if ((unsigned)(m_TargetDoor - 10) <= 1) {
                 side.x = (float)(side.x * -1.0);
                 side.y = (float)(side.y * -1.0);
                 side.z = (float)(side.z * -1.0);
@@ -163,32 +163,32 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             break;
         }
         case 0x326:
-            sub = new CTaskSimpleCarCloseDoorFromOutside(m_Car, field_14, (CLineUp*)field_38);
+            sub = new CTaskSimpleCarCloseDoorFromOutside(m_Car, m_TargetDoor, (CLineUp*)field_38);
             break;
         case 0x516: {
             if (!ped)
                 break;
-            if (!(ped->field_46c & 0x100) && !(ped->m_flags & 1)) {
+            if (!(ped->m_nPedFlags & 0x100) && !(ped->m_flags & 1)) {
                 ped->m_flags |= 1;
-                if (m_Car && field_14)
-                    Func_66ca90(ped, (CVehicle*)m_Car, field_14);
+                if (m_Car && m_TargetDoor)
+                    Func_66ca90(ped, (CVehicle*)m_Car, m_TargetDoor);
             }
-            if (ped->IsPlayer() && m_Car && ((CVehicle*)m_Car)->IsLawEnforcementVehicle() && flag_10_0 && !flag_10_1 && !flag_10_2 && field_44) {
+            if (ped->IsPlayer() && m_Car && ((CVehicle*)m_Car)->IsLawEnforcementVehicle() && flag_10_0 && !flag_10_1 && !flag_10_2 && m_DoorFlagsSet) {
                 CEventCopCarBeingStolen ev(ped, (CVehicle*)m_Car);
                 GetEventGlobalGroup()->Add(&ev, 0);
             }
-            if (!(ped->field_46c & 0x100) && flag_10_0 && !flag_10_1 && !flag_10_2) {
+            if (!(ped->m_nPedFlags & 0x100) && flag_10_0 && !flag_10_1 && !flag_10_2) {
                 CPedGroup* g = FindPedGroupOf(ped);
                 if (g && g->membership.Func_6120d0(ped)) {
                     CEventGroupEvent ge(ped, new CEventLeaderQuitEnteringCarAsDriver);
                     g->intel.AddEvent(&ge);
                 }
             }
-            if (ped->IsPlayer() && !(ped->field_46c & 0x100) && m_Car && (int)((CVehicle*)m_Car)->m_driver && !flag_10_1) {
-                if (0.0f <= field_48)
-                    *((char*)m_Car + 0x3d0) = (char)(int)field_48;
-            } else if (!ped->IsPlayer() && (ped->field_46c & 0x100) && m_Car && 0.0f <= field_48)
-                *((char*)m_Car + 0x3d0) = (char)(int)field_48;
+            if (ped->IsPlayer() && !(ped->m_nPedFlags & 0x100) && m_Car && (int)((CVehicle*)m_Car)->m_driver && !flag_10_1) {
+                if (0.0f <= m_CruiseSpeed)
+                    *((char*)m_Car + 0x3d0) = (char)(int)m_CruiseSpeed;
+            } else if (!ped->IsPlayer() && (ped->m_nPedFlags & 0x100) && m_Car && 0.0f <= m_CruiseSpeed)
+                *((char*)m_Car + 0x3d0) = (char)(int)m_CruiseSpeed;
             break;
         }
     }
@@ -226,7 +226,7 @@ static inline CEventGroup* Events_6627(void* ped) {
 void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
     char* veh;
-    if (field_3c) {
+    if (m_bAborting) {
         int type = m_pSubTask->GetTaskType();
         switch (type) {
             case 0xc8:
@@ -272,7 +272,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             }
             return CreateSubTask(0x516, ped);
         case 0x2c0:
-            if (ped->field_46c & 0x100)
+            if (ped->m_nPedFlags & 0x100)
                 return CreateSubTask(0x516, ped);
             if (flag_10_0 && ((CVehicle*)m_Car)->m_nVehicleType == 5)
                 return CreateSubTask(0x2cb, ped);
@@ -288,10 +288,10 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             char* st = (char*)m_pSubTask;
             if (!st[0x49])
                 return CreateSubTask(0x516, ped);
-            field_14 = *(int*)(st + 0x34);
-            this->field_2c = *(CVector*)(st + 0x38);
+            m_TargetDoor = *(int*)(st + 0x34);
+            this->m_TargetDoorPos = *(CVector*)(st + 0x38);
             field_18 = Func_65e410();
-            if (Func_6753b0(m_Car, field_14, field_18)) {
+            if (Func_6753b0(m_Car, m_TargetDoor, field_18)) {
                 if (ped->IsPlayer()) {
                     ped->m_playerData->m_fMoveBlendRatio = 0.0f;
                     ped->SetMoveState(1);
@@ -302,7 +302,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                 }
                 return CreateSubTask(0x32a, ped);
             }
-            if (!Func_6754b0((CVehicle*)m_Car, field_14) && !Func_675590((CVehicle*)m_Car, field_14))
+            if (!Func_6754b0((CVehicle*)m_Car, m_TargetDoor) && !Func_675590((CVehicle*)m_Car, m_TargetDoor))
                 return CreateSubTask(0x516, ped);
             Func_65e430(ped);
             Func_65e4a0(ped);
@@ -316,7 +316,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
         case 0x321:
             return CreateNextSubTask_AfterSimpleCarAlign(ped);
         case 0x32a:
-            if (!Func_6754b0((CVehicle*)m_Car, field_14) && !Func_675590((CVehicle*)m_Car, field_14))
+            if (!Func_6754b0((CVehicle*)m_Car, m_TargetDoor) && !Func_675590((CVehicle*)m_Car, m_TargetDoor))
                 return 0;
             Func_65e430(ped);
             Func_65e4a0(ped);
@@ -327,8 +327,8 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                 return CreateNextSubTask_AfterSimpleCarAlign(ped);
             return CreateSubTask(0x321, ped);
         case 0x323:
-            if (m_Car && 0.0f <= field_48)
-                ((char*)m_Car)[0x3d0] = (char)(int)field_48;
+            if (m_Car && 0.0f <= m_CruiseSpeed)
+                ((char*)m_Car)[0x3d0] = (char)(int)m_CruiseSpeed;
             return CreateSubTask(0xcb, ped);
         case 0x331:
             Func_675c90(m_Car, (void*)field_40, ped);
@@ -351,25 +351,25 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                 flag_10_1 = 0;
                 return CreateSubTask(0x516, ped);
             }
-            if (!flag_10_2 && !Func_675680(m_Car, field_14, ped))
+            if (!flag_10_2 && !Func_675680(m_Car, m_TargetDoor, ped))
                 return CreateSubTask(0x327, ped);
             CPed** occupant = (CPed**)&field_40;
-            *occupant = Func_675780((CVehicle*)m_Car, field_14);
+            *occupant = Func_675780((CVehicle*)m_Car, m_TargetDoor);
             if (*occupant)
                 (*occupant)->RegisterReference((CEntity**)occupant);
             if (!flag_10_2) {
                 CPed* o = *occupant;
-                if (!o || PedsInSameGroup(o, ped) || (o->field_46c & 0x20000000)) {
+                if (!o || PedsInSameGroup(o, ped) || (o->m_nPedFlags & 0x20000000)) {
                     if (*occupant && flag_10_0 && ((CVehicle*)m_Car)->Func_70bcd0(*occupant)) {
-                        if (Func_675530((CVehicle*)m_Car, field_14))
+                        if (Func_675530((CVehicle*)m_Car, m_TargetDoor))
                             return CreateSubTask(0x326, ped);
                         return CreateSubTask(0x516, ped);
                     }
                     if (*occupant && !flag_10_0) {
                         char* v = (char*)m_Car;
-                        int i = Func_675900((CVehicle*)v, field_14);
+                        int i = Func_675900((CVehicle*)v, m_TargetDoor);
                         if (*occupant == ((CPed**)(v + 0x464))[i]) {
-                            if (Func_675530((CVehicle*)v, field_14))
+                            if (Func_675530((CVehicle*)v, m_TargetDoor))
                                 return CreateSubTask(0x326, ped);
                             return CreateSubTask(0x516, ped);
                         }
@@ -390,7 +390,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             }
             if (*occupant) {
                 CTask* t = CreateSubTask(0x334, ped);
-                CTask* st = new CTaskComplexCarSlowBeDraggedOutAndStandUp(m_Car, field_14);
+                CTask* st = new CTaskComplexCarSlowBeDraggedOutAndStandUp(m_Car, m_TargetDoor);
                 Intel_6627(*occupant)->AddTaskPrimaryMaybeInGroup(st, true);
                 char* v = (char*)m_Car;
                 CEventDraggedOutCar ev(m_Car, (CEntity*)ped, *(CPed**)(v + 0x460) == *occupant);
@@ -409,9 +409,9 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                 char* v = (char*)m_Car;
                 if (*(int*)(v + 0x590) == 0) {
                     CDamageManager* dm = (CDamageManager*)(v + 0x5a0);
-                    int s = dm->GetDoorStatus_Component(field_14);
-                    if (s == 0 || ((CDamageManager*)((char*)m_Car + 0x5a0))->GetDoorStatus_Component(field_14) == 2)
-                        ((CDamageManager*)((char*)m_Car + 0x5a0))->SetDoorStatus_Component(field_14, ((CDamageManager*)((char*)m_Car + 0x5a0))->GetDoorStatus_Component(field_14) + 1);
+                    int s = dm->GetDoorStatus_Component(m_TargetDoor);
+                    if (s == 0 || ((CDamageManager*)((char*)m_Car + 0x5a0))->GetDoorStatus_Component(m_TargetDoor) == 2)
+                        ((CDamageManager*)((char*)m_Car + 0x5a0))->SetDoorStatus_Component(m_TargetDoor, ((CDamageManager*)((char*)m_Car + 0x5a0))->GetDoorStatus_Component(m_TargetDoor) + 1);
                 }
                 return CreateSubTask(0x516, ped);
             }
@@ -431,16 +431,16 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             veh = (char*)m_Car;
             if (flag_10_0 && ped->IsPlayer() && *(int*)(veh + 0x590) == 0 && *(int*)(veh + 0x594) != 4 && *(int*)(veh + 0x594) != 3 && (!((double)gPads[0].GetAccelerate() < 255.0) || !((double)gPads[0].GetBrake() < 255.0))) {
                 CDamageManager* dm = (CDamageManager*)((char*)m_Car + 0x5a0);
-                if ((dm->GetDoorStatus_Component(field_14) == 0 || ((CDamageManager*)((char*)m_Car + 0x5a0))->GetDoorStatus_Component(field_14) == 2) && Func_675530((CVehicle*)m_Car, field_14))
-                    ((CDamageManager*)((char*)m_Car + 0x5a0))->SetDoorStatus_Component(field_14, ((CDamageManager*)((char*)m_Car + 0x5a0))->GetDoorStatus_Component(field_14) + 1);
+                if ((dm->GetDoorStatus_Component(m_TargetDoor) == 0 || ((CDamageManager*)((char*)m_Car + 0x5a0))->GetDoorStatus_Component(m_TargetDoor) == 2) && Func_675530((CVehicle*)m_Car, m_TargetDoor))
+                    ((CDamageManager*)((char*)m_Car + 0x5a0))->SetDoorStatus_Component(m_TargetDoor, ((CDamageManager*)((char*)m_Car + 0x5a0))->GetDoorStatus_Component(m_TargetDoor) + 1);
                 pushed = true;
             }
-            if (Func_675530((CVehicle*)m_Car, field_14) && !pushed)
+            if (Func_675530((CVehicle*)m_Car, m_TargetDoor) && !pushed)
                 return CreateSubTask(0x325, ped);
             if (!flag_10_0)
                 return CreateSubTask(0x32b, ped);
             veh = (char*)m_Car;
-            if (field_14 != 8 || *(int*)(veh + 0x590) != 0 || ((*(unsigned*)(*(char**)(veh + 0x384) + 0xcc) >> 9) & 1))
+            if (m_TargetDoor != 8 || *(int*)(veh + 0x590) != 0 || ((*(unsigned*)(*(char**)(veh + 0x384) + 0xcc) >> 9) & 1))
                 return CreateSubTask(0x32c, ped);
             CPed* driver = *(CPed**)(veh + 0x460);
             if (driver) {
@@ -459,14 +459,14 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
         case 0x325:
             if (!m_Car || !Func_6755e0(m_Car) || !Func_675600(ped))
                 return CreateSubTask(0x516, ped);
-            if (flag_10_0 && field_14 == 8) {
+            if (flag_10_0 && m_TargetDoor == 8) {
                 veh = (char*)m_Car;
                 if (*(int*)(veh + 0x460)) {
                     CEventDraggedOutCar ev(m_Car, (CEntity*)ped, true);
                     Events_6627(((CVehicle*)m_Car)->m_driver)->Add(&ev, 1);
                     CTask* t;
                     CPed* d = ((CVehicle*)m_Car)->m_driver;
-                    if (d->IsAlive() && 0.0f < (((CVehicle*)m_Car)->m_driver)->field_540)
+                    if (d->IsAlive() && 0.0f < (((CVehicle*)m_Car)->m_driver)->m_fHealth)
                         t = new CTaskComplexLeaveCar((CVehicle*)m_Car,
                                                      Func_675820((CVehicle*)m_Car, ((CVehicle*)m_Car)->m_driver),
                                                      0, 0, 1);
@@ -541,33 +541,33 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
         }
     }
     if (flag_10_1) {
-        if (Func_6754f0(m_Car, field_14))
-            res = CreateSubTask(Func_675570(m_Car, field_14, ped) ? 0x322 : 0x323, ped);
+        if (Func_6754f0(m_Car, m_TargetDoor))
+            res = CreateSubTask(Func_675570(m_Car, m_TargetDoor, ped) ? 0x322 : 0x323, ped);
         else {
             flag_10_1 = 0;
             res = CreateSubTask(0x516, ped);
         }
         goto tail;
     }
-    if (!flag_10_2 && Func_675620(m_Car, field_14, ped))
+    if (!flag_10_2 && Func_675620(m_Car, m_TargetDoor, ped))
         goto tail;
     veh = (char*)m_Car;
     if (*(int*)(veh + 0x590) != 9 && *(int*)(veh + 0x594) != 2) {
         // cars
-        if (Func_6754f0(veh, field_14)) {
-            if (!Func_675570(m_Car, field_14, ped))
+        if (Func_6754f0(veh, m_TargetDoor)) {
+            if (!Func_675570(m_Car, m_TargetDoor, ped))
                 res = CreateSubTask(0x323, ped);
-            else if (!flag_10_1 && !flag_10_2 && *(unsigned char*)((char*)((CVehicle*)m_Car)->m_pHandlingData + 0xde) + 0x58 == 0x6b && field_14 == 10 && !(int)((CVehicle*)m_Car)->m_driver)
+            else if (!flag_10_1 && !flag_10_2 && *(unsigned char*)((char*)((CVehicle*)m_Car)->m_pHandlingData + 0xde) + 0x58 == 0x6b && m_TargetDoor == 10 && !(int)((CVehicle*)m_Car)->m_driver)
                 res = CreateSubTask(0x327, ped);
             else
                 res = CreateSubTask(0x322, ped);
             goto tail;
         }
-        if (!Func_675680(m_Car, field_14, ped)) {
+        if (!Func_675680(m_Car, m_TargetDoor, ped)) {
             res = CreateSubTask(flag_10_2 ? 0x516 : 0x327, ped);
             goto tail;
         }
-        occupant = Func_675780((CVehicle*)m_Car, field_14);
+        occupant = Func_675780((CVehicle*)m_Car, m_TargetDoor);
         if (occupant)
             ((CEntity*)occupant)->RegisterReference((CEntity**)&occupant);
         if (occupant && occupant->IsPlayer() && gGameLogicState == 2) {
@@ -576,9 +576,9 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
             goto tail;
         }
         if (!flag_10_2) {
-            if (!occupant || PedsInSameGroup(occupant, ped) || (occupant->field_46c & 0x20000000)) {
+            if (!occupant || PedsInSameGroup(occupant, ped) || (occupant->m_nPedFlags & 0x20000000)) {
                 if (occupant && flag_10_0 && ((CVehicle*)m_Car)->Func_70bcd0(occupant)) {
-                    res = CreateSubTask(Func_675530((CVehicle*)m_Car, field_14) ? 0x326 : 0x516, ped);
+                    res = CreateSubTask(Func_675530((CVehicle*)m_Car, m_TargetDoor) ? 0x326 : 0x516, ped);
                     goto tail;
                 }
                 if (!occupant || flag_10_0) {
@@ -586,12 +586,12 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
                     goto tail;
                 }
                 veh = (char*)m_Car;
-                int seat = Func_675900((CVehicle*)veh, field_14);
+                int seat = Func_675900((CVehicle*)veh, m_TargetDoor);
                 if (occupant != *(CPed**)(veh + seat * 4 + 0x464)) {
                     res = CreateSubTask(0x327, ped);
                     goto tail;
                 }
-                res = CreateSubTask(Func_675530((CVehicle*)veh, field_14) ? 0x326 : 0x516, ped);
+                res = CreateSubTask(Func_675530((CVehicle*)veh, m_TargetDoor) ? 0x326 : 0x516, ped);
                 goto tail;
             }
         } else if (!occupant) {
@@ -601,7 +601,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
         // drag the occupant out
         res = CreateSubTask(0x334, ped);
         {
-            CTask* t = new CTaskComplexCarSlowBeDraggedOutAndStandUp(m_Car, field_14);
+            CTask* t = new CTaskComplexCarSlowBeDraggedOutAndStandUp(m_Car, m_TargetDoor);
             ((CPedIntelligence*)occupant->m_intelligence)->AddTaskPrimaryMaybeInGroup(t, true);
             CEventDraggedOutCar ev(m_Car, (CEntity*)ped, ((CVehicle*)m_Car)->m_driver == occupant);
             ((CEventGroup*)((char*)occupant->m_intelligence + 0x68))->Add(&ev, true);
@@ -611,8 +611,8 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
         goto tail;
     }
     // bikes and quads
-    if (Func_675680(veh, field_14, ped)) {
-        occupant = Func_675780((CVehicle*)m_Car, field_14);
+    if (Func_675680(veh, m_TargetDoor, ped)) {
+        occupant = Func_675780((CVehicle*)m_Car, m_TargetDoor);
         if (occupant)
             ((CEntity*)occupant)->RegisterReference((CEntity**)&occupant);
         if (occupant && occupant->IsPlayer() && gGameLogicState == 2) {
@@ -620,8 +620,8 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
             TellGroup_6637(occupant, true);
             return res; // sic: no look-at here
         }
-        res = CreateSubTask(!flag_10_2 && field_14 == 0x12 ? 0x327 : 0x334, ped);
-        int door = field_14 == 0x12 && !(int)((CVehicle*)m_Car)->m_passengers[0] ? 11 : 10;
+        res = CreateSubTask(!flag_10_2 && m_TargetDoor == 0x12 ? 0x327 : 0x334, ped);
+        int door = m_TargetDoor == 0x12 && !(int)((CVehicle*)m_Car)->m_passengers[0] ? 11 : 10;
         CTask* t = new CTaskSimpleBikeJacked(m_Car, door, field_20, (CPed*)ped, true);
         ((CPedIntelligence*)occupant->m_intelligence)->AddTaskPrimaryMaybeInGroup(t, true);
         veh = (char*)m_Car;

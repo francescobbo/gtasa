@@ -107,7 +107,7 @@ bool CPed::Func_626110() {
 
 // 0x6261a0
 bool CPlayerPed::Func_6261a0() {
-    return !(field_46c & 0x100) && GetTotalLighting() <= (double)0.05f;
+    return !(m_nPedFlags & 0x100) && GetTotalLighting() <= (double)0.05f;
 }
 
 // the anim block of group id: referenced into *slot once loaded, else requested
@@ -169,8 +169,8 @@ void CPlayerPed::Func_6264a0() {
         goto add;
     }
     group = 0;
-    if (field_4f4) {
-        CBaseModelInfo* a = GetAtomicHierarchyId((int)(intptr_t)field_4f4);
+    if (m_pWeaponObject) {
+        CBaseModelInfo* a = GetAtomicHierarchyId((int)(intptr_t)m_pWeaponObject);
         if (a && a->GetModelType() == 4) {
             group = ((CPedModelInfo*)a)->m_nAnimType;
             if (group == 0x23 || group == 0x24) {
@@ -219,7 +219,7 @@ set:
     int* wi = (int*)GetWeaponInfo_7771e0(weapon, GetCurrentWeaponSkill());
     bool drop48 = false;
     bool drop4c = false;
-    if (*wi == 0 && !(field_46c & 0x100)) {
+    if (*wi == 0 && !(m_nPedFlags & 0x100)) {
         char slot = ((char*)wi)[0x6e];
         if (slot == 4) {
             if (m_playerData->m_nMeleeWeaponAnimReferenced)
@@ -391,7 +391,7 @@ void CPlayerPed::Func_626d70(CEventDamage* e) {
         return;
     if (gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers() < 1)
         return;
-    if (!gPedGroups[m_playerData->m_nPlayerGroup].field_4)
+    if (!gPedGroups[m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle)
         return;
     CPedGroupIntelligence* intel = &gPedGroups[m_playerData->m_nPlayerGroup].intel;
     CEventGroupEvent ev(this, ((CEvent*)e)->Clone());
@@ -419,7 +419,7 @@ void CPed::Func_627140() {
         CPed* m = gPedGroups[m_playerData->m_nPlayerGroup].membership.GetMember(i);
         if (m && m->m_createdBy != 2) {
             m->m_flags |= 0x80;
-            if (!(m->field_46c & 0x100))
+            if (!(m->m_nPedFlags & 0x100))
                 m->m_flags |= 1;
             m->field_474 ^= ((unsigned)g_c98f8c_627[i] << 14 ^ m->field_474) & 0x4000;
         }

@@ -13,18 +13,18 @@ public:
     void Extract(CVehicle* v);   // 0x5ede60 into the vehicle
     CMatrix m_matrix;            // +0x0
     char pad_48;
-    unsigned char field_49; // +0x49 vehicle +0x434
-    unsigned char field_4a; // +0x4a vehicle +0x435
-    unsigned char field_4b; // +0x4b vehicle +0x436
-    unsigned char field_4c; // +0x4c vehicle +0x437
+    unsigned char m_nPrimaryColor; // +0x49 vehicle +0x434 (gta-reversed, by use)
+    unsigned char m_nSecondaryColor; // +0x4a vehicle +0x435 (gta-reversed, by use)
+    unsigned char m_nTertiaryColor; // +0x4b vehicle +0x436 (gta-reversed, by use)
+    unsigned char m_nQuaternaryColor; // +0x4c vehicle +0x437 (gta-reversed, by use)
     char pad_4d;
-    short field_4e;         // +0x4e vehicle +0x45c
-    unsigned char field_50; // +0x50 vehicle +0x488
+    short m_nAlarmState;         // +0x4e vehicle +0x45c (gta-reversed, by use)
+    unsigned char m_nMaxPassengers; // +0x50 vehicle +0x488 (gta-reversed, by use)
     char pad_51[3];
     int field_54; // +0x54 vehicle +0x494
     int field_58; // +0x58 vehicle +0x49c
     int field_5c; // +0x5c vehicle +0x4a0
-    int field_60; // +0x60 vehicle +0x428
-    int field_64; // +0x64 vehicle +0x42c
+    int m_nVehicleUpperFlags; // +0x60 vehicle +0x428 (gta-reversed, by use)
+    int m_nVehicleLowerFlags; // +0x64 vehicle +0x42c (gta-reversed, by use)
 };
 typedef char CVehicleSaveStructure_size_check[sizeof(CVehicleSaveStructure) == 0x68 || sizeof(void*) != 4 ? 1 : -1];

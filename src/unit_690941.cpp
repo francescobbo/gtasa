@@ -69,7 +69,7 @@ void CPositionRecord_690941::Func_690f80(int a0) {
 // ---- bulk pass (agent 10): the rest of the row on the real classes
 
 // 0x6909e0
-void CPed::Func_6909e0(float v) { field_560 = v; }
+void CPed::Func_6909e0(float v) { m_fHeadingChangeRate = v; }
 
 // 0x690a00
 bool CPatrolRoute::PointInfo::Equals(const PointInfo* o) {
@@ -84,24 +84,24 @@ bool CPatrolRoute::PointInfo::IsEmpty() { return strcmp(name, "") == 0; }
 // same as the ctor's check (0x691f50): a new target unless unchanged and not forced
 // 0x690be0
 void CTaskComplexGoToPointAiming::SetTarget(CVector* p, float r, float r2, bool force) {
-    if (force || p->x != field_20.x || p->y != field_20.y || p->z != field_20.z || r != field_2c || r2 != field_30) {
-        field_20 = *p;
-        field_2c = r;
-        field_34 |= 1;
-        field_30 = r2;
+    if (force || p->x != m_movePos.x || p->y != m_movePos.y || p->z != m_movePos.z || r != m_moveTargetRadius || r2 != m_slowDownDistance) {
+        m_movePos = *p;
+        m_moveTargetRadius = r;
+        m_newTargetSet |= 1;
+        m_slowDownDistance = r2;
     }
 }
 
 // 0x690c70
 void CTaskComplexGoToPointAndStandStillAndAchieveHeading::SetTarget(CVector* p, float radius, float heading,
                                                                     float a, float b, bool force) {
-    if (force || p->x != field_10.x || p->y != field_10.y || p->z != field_10.z || radius != field_1c || heading != field_20 || a != field_24 || b != field_28) {
-        field_10 = *p;
-        field_1c = radius;
-        field_2c |= 1;
-        field_20 = heading;
-        field_24 = a;
-        field_28 = b;
+    if (force || p->x != m_TargetPos.x || p->y != m_TargetPos.y || p->z != m_TargetPos.z || radius != m_Radius || heading != m_Angle || a != m_ChangeRateMult || b != m_MaxHeading) {
+        m_TargetPos = *p;
+        m_Radius = radius;
+        m_HasNewTarget |= 1;
+        m_Angle = heading;
+        m_ChangeRateMult = a;
+        m_MaxHeading = b;
     }
 }
 

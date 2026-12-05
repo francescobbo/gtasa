@@ -88,7 +88,7 @@ public:
     int m_nVehicleType;                                  // +0x3c gta-reversed eVehicleType (index of the frame table 0x917730); 6 / 8 tested by SetClumpModelInfo 0x767fb0
     float m_fWheelSizeFront;                             // +0x40 gta-reversed
     float m_fWheelSizeRear;                              // +0x44 gta-reversed
-    short field_48;                                      // +0x48 set by 0x5cdbf0 together with the wheel sizes (gta-reversed: wheel model index)
+    short m_nWheelModelIndex;                                      // +0x48 set by 0x5cdbf0 together with the wheel sizes (gta-reversed: wheel model index)
     unsigned short m_nHandlingId;                        // +0x4a gta-reversed; scripts read its low byte
     char m_nNumDoors;                                    // +0x4c gta-reversed (SetupComponents counts the door frames)
     signed char m_nVehicleClass;                         // +0x4d gta-reversed eVehicleClass (read as a signed char)

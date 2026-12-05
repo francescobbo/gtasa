@@ -5,11 +5,11 @@
 
 // 0x654f40
 CTaskComplexSequence::CTaskComplexSequence() {
-    field_c = 0;
-    field_30 = 0;
-    field_34 = 0;
-    field_38 = 0;
-    field_3c = 0;
+    m_CurrTaskIdx = 0;
+    m_RepeatMode = 0;
+    m_RepeatedCnt = 0;
+    m_bFlushTasks = 0;
+    m_RefCnt = 0;
     for (int i = 0; i < 8; i++)
         tasks[i] = 0;
 }
@@ -24,9 +24,9 @@ void CTaskComplexSequence::Func_654f90() {
             delete tasks[i];
         tasks[i] = 0;
     }
-    field_c = 0;
-    field_30 = 0;
-    field_34 = 0;
+    m_CurrTaskIdx = 0;
+    m_RepeatMode = 0;
+    m_RepeatedCnt = 0;
 }
 
 // 0x654fd0
@@ -35,7 +35,7 @@ int CTaskComplexSequence::GetTaskType() { return 244; }
 // 0x654fe0
 void* CTaskComplexSequence::Func_654fe0(void* ped, int* progress, int* repeats) {
     ++*progress;
-    if (field_30 == 0) {
+    if (m_RepeatMode == 0) {
         if (*progress == 8 || !tasks[*progress])
             return 0;
         return tasks[*progress]->Clone();
@@ -44,9 +44,9 @@ void* CTaskComplexSequence::Func_654fe0(void* ped, int* progress, int* repeats) 
         *progress = 0;
         ++*repeats;
     }
-    if (field_30 == 1)
+    if (m_RepeatMode == 1)
         return tasks[*progress]->Clone();
-    if (*repeats == field_30)
+    if (*repeats == m_RepeatMode)
         return 0;
     return tasks[*progress]->Clone();
 }

@@ -20,8 +20,8 @@ struct tScriptForBrains {
     union {
         char m_ScriptName[8]; // 0x46fa20
         struct {
-            short field_c; // +0xc: 0x46f9a0 (its a argument)
-            short field_e; // +0xe: 0x46f9a0 (its b argument)
+            short m_PedModelOrPedGeneratorIndex; // +0xc: 0x46f9a0 (its a argument) (gta-reversed, by use)
+            short m_PercentageChance; // +0xe: 0x46f9a0 (its b argument) (gta-reversed, by use)
         };
     };
 };

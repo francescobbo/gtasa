@@ -17,7 +17,7 @@ public:
     unsigned short field_2;  // +0x2 script reference index (gta-reversed m_ScriptReferenceIndex); the ctor stores 1
     CVector pos;             // +0x4 position (gta-reversed m_Position, paired by offset)
     class CEntity* field_10; // +0x10 entity on fire (gta-reversed m_EntityOnFire)
-    class CEntity* field_14; // +0x14 its creator (0x65c3c0 reports the damage to it)
+    class CEntity* m_EntityStartedFire; // +0x14 its creator (0x65c3c0 reports the damage to it) (gta-reversed, by use)
     int field_18;            // +0x18 time to burn (gta-reversed m_TimeToBurn)
     float field_1c;          // +0x1c strength (gta-reversed m_Strength); the ctor stores 1.0
     unsigned char field_20;  // +0x20 generations allowed (gta-reversed m_NumGenerationsAllowed); the ctor stores 0x64

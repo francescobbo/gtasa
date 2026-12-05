@@ -6,7 +6,7 @@
 
 // 0x6a01d0
 CEventInteriorUseInfo::CEventInteriorUseInfo(void* a, void* b, void* c, bool d)
-    : field_c(a), field_10(b), field_14(c), field_18(d) {}
+    : m_InteriorInfo(a), m_Interior(b), field_14(c), m_LoopAction(d) {}
 
 // 0x6a0200
 CEventInteriorUseInfo::~CEventInteriorUseInfo() {}
@@ -18,7 +18,7 @@ int CEventInteriorUseInfo::GetEventType() { return 81; }
 int CEventInteriorUseInfo::GetLifeTime() { return 0; }
 
 // 0x6a0230
-CEvent* CEventInteriorUseInfo::Clone() { return new CEventInteriorUseInfo(field_c, field_10, field_14, field_18); }
+CEvent* CEventInteriorUseInfo::Clone() { return new CEventInteriorUseInfo(m_InteriorInfo, m_Interior, field_14, m_LoopAction); }
 
 // 0x6a02b0
 bool CEventInteriorUseInfo::AffectsPed(void* p) { return true; }

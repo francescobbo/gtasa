@@ -283,7 +283,7 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
         if ((char*)FindPlayerWanted(p) + 0x21c == (char*)this)
             ped = (CPed*)FindPlayerPed(p);
     if (ped) {
-        if (!(ped->field_46c & 0x100)) {
+        if (!(ped->m_nPedFlags & 0x100)) {
             CPedIntelligence* in = (CPedIntelligence*)ped->m_intelligence;
             if (in->GetTaskSwim()) {
                 b[4][0] = 0x96;
@@ -297,7 +297,7 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
             b[0][0] = 0x96;
             b[0][1] = 7;
         } else {
-            CVehicle* v = (ped->field_58c);
+            CVehicle* v = (ped->m_pVehicle);
             unsigned k;
             if (v && (k = (unsigned)*((char*)v + 0x1d4)) < 0x2e && gScannerVehSfx_938c40[k] >= 0) {
                 b[0][0] = 0x96;

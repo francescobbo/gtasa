@@ -70,9 +70,9 @@ void CTaskSimpleStandUp::Func_6534e0(void* ped) {
 // 0x653540
 CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(int a0, char a1, char a2) {
     m_durationMs = a0;
-    field_10 = a1;
-    field_11 = a2;
-    field_12 = 0;
+    m_sitOnStep = a1;
+    m_doInstantly = a2;
+    m_animBlockRefAdded = 0;
 }
 
 // 0x653570
@@ -80,10 +80,10 @@ int CTaskComplexSitDownThenIdleThenStandUp::GetTaskType() { return 223; }
 
 // 0x653580
 CTaskComplexSitDownThenIdleThenStandUp::~CTaskComplexSitDownThenIdleThenStandUp() {
-    if (field_12) {
+    if (m_animBlockRefAdded) {
         int r0 = CAnimManager::GetAnimationBlockIndex("attractors");
         CAnimManager::RemoveAnimBlockRef(r0);
-        field_12 = 0;
+        m_animBlockRefAdded = 0;
     }
 }
 
@@ -104,15 +104,15 @@ bool CTaskComplexSitDownThenIdleThenStandUp::MakeAbortable(void* ped, int prio, 
 void* Func_653640(CTaskComplexSitDownThenIdleThenStandUp* self, int id) {
     if (id == 0xdc) {
         void* m = CTask::operator new(0x10);
-        return m ? ::new (m) CTaskSimpleSitDown(self->field_10) : 0;
+        return m ? ::new (m) CTaskSimpleSitDown(self->m_sitOnStep) : 0;
     }
     if (id == 0xdd) {
         void* m = CTask::operator new(0x20);
-        return m ? ::new (m) CTaskSimpleSitIdle(self->m_durationMs, self->field_10 != 0) : 0;
+        return m ? ::new (m) CTaskSimpleSitIdle(self->m_durationMs, self->m_sitOnStep != 0) : 0;
     }
     if (id == 0xde) {
         void* m = CTask::operator new(0x10);
-        return m ? ::new (m) CTaskSimpleStandUp(self->field_10) : 0;
+        return m ? ::new (m) CTaskSimpleStandUp(self->m_sitOnStep) : 0;
     }
     return 0;
 }
@@ -128,11 +128,11 @@ void* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(void* ped) {
 void RequestModel_408b00(int id, int flags);        // 0x408b00
 // 0x653800
 void* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(void* ped) {
-    if (!field_12 && field_10) {
+    if (!m_animBlockRefAdded && m_sitOnStep) {
         int i = CAnimManager::GetAnimationBlockIndex("attractors");
         if (gAnimBlocks[i].isLoaded == 1) {
             CAnimManager::AddAnimBlockRef(i);
-            field_12 = 1;
+            m_animBlockRefAdded = 1;
         } else
             RequestModel_408b00(i + 0x63e7, 8);
     }

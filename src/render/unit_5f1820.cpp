@@ -2786,7 +2786,7 @@ __declspec(noinline) bool Func_5f9370(const char* name) {
                     e = &surf->m_e[k];
                     break;
                 }
-                case 2: surf->field_0 = (short)atoi(tok); break;
+                case 2: surf->m_SlotId = (short)atoi(tok); break;
                 case 3: e->field_0 = (unsigned short)atoi(tok); break;
                 case 4: e->field_2 = (unsigned short)atoi(tok); break;
                 case 5: e->m_colour.r = (unsigned char)atoi(tok); break;
@@ -2820,7 +2820,7 @@ __declspec(noinline) bool Func_5f96a0() { // kept out of line: Func_5f9750 calls
     gNumPlantSurfs_cc5dcc = 0;
     // the loop ends at the count's address (0xcc5dcc) = the table's start (0xcc4230) + 0x1b9c
     for (CPlantSurfProp* s = g_cc4230_5f; s < (CPlantSurfProp*)((char*)g_cc4230_5f + 0x1b9c); s++) {
-        s->field_0 = 0;
+        s->m_SlotId = 0;
         for (int k = 0; k < 3; k++) {
             CPlantSurfPropPlantData* e = &s->m_e[k];
             e->field_0 = 0xffff;

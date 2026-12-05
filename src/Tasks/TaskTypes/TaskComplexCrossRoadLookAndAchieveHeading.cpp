@@ -7,8 +7,8 @@
 
 // 0x653ca0
 CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(int a0, float a1) {
-    field_10 = a1;
-    field_c = a0;
+    m_fTargetHeading = a1;
+    m_nDuration = a0;
 }
 
 // 0x653cd0
@@ -30,7 +30,7 @@ extern float g_8badf8; // 0x8badf8
 // 0x653d20
 void* CTaskComplexCrossRoadLookAndAchieveHeading::Func_653d20(int type, void* ped) {
     if (type == 0x190) return new CTaskSimpleRunAnim(*(int*)((char*)ped + 0x4d4), 4, g_8a24b8, 0);
-    if (type == 0x386) return new CTaskSimpleAchieveHeading(field_10, g_8badf4, g_8badf8);
+    if (type == 0x386) return new CTaskSimpleAchieveHeading(m_fTargetHeading, g_8badf4, g_8badf8);
     return 0;
 }
 
@@ -50,7 +50,7 @@ void* TaskNew(unsigned size); // 0x639c00
 void* CTaskComplexCrossRoadLookAndAchieveHeading::CreateFirstSubTask(void* p) {
     void* mem = TaskNew(0x18);
     if (!mem) return 0;
-    return ::new (mem) CTaskSimpleAchieveHeading(field_10, g_8badf4, g_8badf8);
+    return ::new (mem) CTaskSimpleAchieveHeading(m_fTargetHeading, g_8badf4, g_8badf8);
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

@@ -39,7 +39,7 @@ Furniture_c::Furniture_c() {}
 bool FurnitureGroup_c::AddSubGroup(int a0, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7) {
     if (g_currSubGroupId < 0x80) {
         FurnitureSubGroup_c* r = &g_subGroupStore[g_currSubGroupId++];
-        r->field_8 = a0;
+        r->m_SubGroupId = a0;
         r->m_canPlaceInFrontOfWindow = a5;
         r->m_isTall = a6;
         r->m_canSteal = a7;

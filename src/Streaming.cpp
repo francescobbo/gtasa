@@ -1100,7 +1100,7 @@ bool RemoveUnusedSectorModels_409db0(CPtrList* list, int limit) {
                     scanned = code;
                 } else if ((scanned = code, entity->m_rwObject)) {
                     int model = entity->m_modelIndex;
-                    if (gStreamingInfo[model].next != -1 && ((intptr_t)((CPed*)FindPlayerPed(-1))->field_584) != (intptr_t)entity) {
+                    if (gStreamingInfo[model].next != -1 && ((intptr_t)((CPed*)FindPlayerPed(-1))->m_pContactEntity) != (intptr_t)entity) {
                         entity->DeleteRwObject();
                         if (!gModelInfos[model]->m_nRefCount) {
                             RemoveModel_408cd0(model);
@@ -2593,7 +2593,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         CStreamingInfo& info = gStreamingInfo[id];
         if (info.next == -1 || (info.flags & flags))
             continue;
-        if (player && !(player->field_46c & 0x100) && (player->field_584) == entity)
+        if (player && !(player->m_nPedFlags & 0x100) && (player->m_pContactEntity) == entity)
             continue;
         entity->DeleteRwObject();
         if (!StreamedModelReferences_40e(id)) {

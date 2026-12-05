@@ -320,7 +320,7 @@ void CFallingGlassPane::Render() {
     idx[5] = base + 1;
     gNumIndices_cd20c4 += 6;
     gNumVerts_cd20c0 += 3;
-    if (field_6e) {
+    if (m_bRenderShatter) {
         if (gNumIndices_cd20bc > 0xbf8 || gNumVerts_cd20b8 > 0x5fb)
             Func_7388d0();
         unsigned char b = 0x8c;
@@ -333,12 +333,12 @@ void CFallingGlassPane::Render() {
         w[2].color = col;
         int n0 = gNumIndices_cd20bc;
         gNumIndices_cd20bc = n0 + 6;
-        w[0].u = gLightShapes_94d078[shape][0] * 4.0f * field_68;
-        w[0].v = gLightShapes_94d078[shape][1] * 4.0f * field_68;
-        w[1].u = gLightShapes_94d078[shape][2] * 4.0f * field_68;
-        w[1].v = gLightShapes_94d078[shape][3] * 4.0f * field_68;
-        w[2].u = gLightShapes_94d078[shape][4] * 4.0f * field_68;
-        w[2].v = 4.0f * gLightShapes_94d078[shape][5] * field_68;
+        w[0].u = gLightShapes_94d078[shape][0] * 4.0f * m_fSize;
+        w[0].v = gLightShapes_94d078[shape][1] * 4.0f * m_fSize;
+        w[1].u = gLightShapes_94d078[shape][2] * 4.0f * m_fSize;
+        w[1].v = gLightShapes_94d078[shape][3] * 4.0f * m_fSize;
+        w[2].u = gLightShapes_94d078[shape][4] * 4.0f * m_fSize;
+        w[2].v = 4.0f * gLightShapes_94d078[shape][5] * m_fSize;
         w[0].pos = corner[0];
         w[1].pos = corner[1];
         w[2].pos = corner[2];
@@ -445,8 +445,8 @@ void Func_739380(int mode, CVector pos, CVector s1, CVector s2, CVector speed, C
                     p->startTime = gTimeMs;
                 }
                 p->groundZ = groundZ;
-                p->field_68 = step1;
-                p->field_6e = flag6e;
+                p->m_fSize = step1;
+                p->m_bRenderShatter = flag6e;
                 p->slow = slow;
                 p->active = 1;
             }

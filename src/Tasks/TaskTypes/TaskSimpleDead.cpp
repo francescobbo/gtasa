@@ -46,8 +46,8 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
     bool isPlayer = false;
     bool fallen = false;
     if (field_c & 1) {
-        if (ped->field_46c & 0x100) {
-            int door = Func_675820((void*)ped->field_58c, ped);
+        if (ped->m_nPedFlags & 0x100) {
+            int door = Func_675820((void*)ped->m_pVehicle, ped);
             if (door == 10 || door == 11)
                 CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0xbb, 4.0f);
             else
@@ -55,15 +55,15 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         }
         ped->SetPedState(0x37);
         field_c &= ~1;
-        if ((ped->field_46c & 1) || ((ped->field_46c >> 1) & 1))
+        if ((ped->m_nPedFlags & 1) || ((ped->m_nPedFlags >> 1) & 1))
             fallen = true;
         if (((CPed*)FindPlayerPed(0))->field_71c == (intptr_t)ped)
             isPlayer = true;
         else if (FindPlayerPed(1) && ((CPed*)FindPlayerPed(1))->field_71c == (intptr_t)ped)
             isPlayer = true;
-        if (!(field_c & 2) && !ped->field_568 && !isPlayer)
+        if (!(field_c & 2) && !ped->m_standingOnEntity && !isPlayer)
             ped->m_flags &= ~1u;
-        ped->field_540 = 0.0f;
+        ped->m_fHealth = 0.0f;
         ped->RemoveWeaponModel(GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model);
         ped->m_currentWeaponSlot = 0;
         if (!ped->IsPlayer()) {
@@ -76,13 +76,13 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         CAccidentManager::GetInstance()->ReportAccident(ped);
     }
     bool lean = false;
-    if (!(field_c & 1) && (field_c & 2) && (ped->field_46c & 1)) {
+    if (!(field_c & 1) && (field_c & 2) && (ped->m_nPedFlags & 1)) {
         ped->m_flags &= ~1u;
         field_c &= ~2;
         CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x27, 8.0f);
         a->flags &= 0xfff7;
         lean = true;
-    } else if ((ped->m_flags & 1) && !(field_c & 2) && (ped->field_46c & 1) && !ped->field_568 &&
+    } else if ((ped->m_flags & 1) && !(field_c & 2) && (ped->m_nPedFlags & 1) && !ped->m_standingOnEntity &&
                ((CPed*)FindPlayerPed(0))->field_71c != (intptr_t)ped &&
                (!FindPlayerPed(1) || ((CPed*)FindPlayerPed(1))->field_71c != (intptr_t)ped) && !isPlayer) {
         ped->m_flags &= ~1u;
@@ -99,12 +99,12 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
             b = -1.0f;
         else if (b > 1.0)
             b = 1.0f;
-        ped->m_member50c.field_14 = (float)acos(b);
+        ped->m_member50c.m_fSlopeRoll = (float)acos(b);
         if (a < -1.0)
             a = -1.0f;
         else if (a > 1.0)
             a = 1.0f;
-        ped->m_member50c.field_c = (float)acos(a);
+        ped->m_member50c.m_fSlopePitch = (float)acos(a);
     }
     // sic: 0x6e28b0 is CAutomobile's method (Automobile.cpp), and the original calls it with this = the ped
     ((CAutomobile*)ped)->Func_6e28b0();
@@ -129,7 +129,7 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
                 d.z = op[2] - mp[2];
                 float d2 = d.y * d.y + d.x * d.x + d.z * d.z;
                 if (d2 < t * t) {
-                    o->field_46c |= 0x10000000;
+                    o->m_nPedFlags |= 0x10000000;
                     o->field_750 = 200;
                 }
             }
@@ -163,7 +163,7 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         }
     }
     if (field_c & 2) {
-        ped->field_46c &= ~3u;
+        ped->m_nPedFlags &= ~3u;
     } else {
         ped->m_member50c.m_flags |= 8;
         CVector z;

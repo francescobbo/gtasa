@@ -898,7 +898,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                 gNumTempEntities_9dd154++;
                 CTaskSimpleHoldEntity* o = (CTaskSimpleHoldEntity*)((CPed*)e)->GetIntelligence()->GetTaskHold(0);
                 if (o) {
-                    CEntity* e2 = o->field_8;
+                    CEntity* e2 = o->m_pEntityToHold;
                     if (e2 && (e2->m_flags >> 7 & 1)) {
                         e2->m_flags &= ~0x80u;
                         gTempEntities_9dd118[gNumTempEntities_9dd154] = e2;
@@ -2895,7 +2895,7 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVec
         gNumTempEntities_9dd154++;
         CTaskSimpleHoldEntity* o = (CTaskSimpleHoldEntity*)((CPed*)e)->GetIntelligence()->GetTaskHold(0);
         if (o) {
-            CEntity* e2 = o->field_8;
+            CEntity* e2 = o->m_pEntityToHold;
             if (e2 && (e2->m_flags >> 7 & 1)) {
                 e2->m_flags &= ~0x80u;
                 gTempEntities_9dd118[gNumTempEntities_9dd154] = e2;

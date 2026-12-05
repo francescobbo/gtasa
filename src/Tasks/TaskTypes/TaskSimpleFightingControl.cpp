@@ -102,8 +102,8 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
     int move = 0;
     if (field_8)
         return true;
-    float skill = (float)(unsigned char)ped->field_719;
-    if (ped->m_createdBy != 2 && ped->m_pedType != 6 && (unsigned char)ped->field_719 == 0x28)
+    float skill = (float)(unsigned char)ped->m_nWeaponShootingRate;
+    if (ped->m_createdBy != 2 && ped->m_pedType != 6 && (unsigned char)ped->m_nWeaponShootingRate == 0x28)
         skill = (float)*(unsigned short*)(ped->m_pedStats + 0x30);
     ped->Func_604fc0();
     CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
@@ -132,7 +132,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
         move = 2;
     }
     CTaskSimpleFight* fight = (CTaskSimpleFight*)tm->GetTaskSecondary(0);
-    int combo = fight->field_24 - 4;
+    int combo = fight->m_nComboSet - 4;
     if (combo < 0)
         combo = 0;
     m_maxAttackRange = *(float*)&((int(*)[0x22])&gMeleeCombos)[combo][1];
@@ -141,7 +141,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
         float t = (float)((float)rand() / 32767.0 + 0.25) / (float)((double)(field_18 * skill / 50.0) * (double)0.7f + (double)0.3f);
         field_1c = (int)(t * (float)(unsigned)field_1c) + gTimeMs;
     }
-    if (fight->field_24 <= 1) {
+    if (fight->m_nComboSet <= 1) {
         short m = Func_644e20(ped);
         if (m > -1)
             move = m;

@@ -127,8 +127,8 @@ void* CTaskComplexGetUpAndStandStill::ControlSubTask(void* p) { return m_pSubTas
 
 // 0x6a5740
 CTaskSimpleJump* Func_6a5740(int a0, CTaskSimpleJump* p1) {
-    p1->field_28 = 0;
-    p1->field_20 = 1;
+    p1->m_pAnim = 0;
+    p1->m_bIsFinished = 1;
     return p1;
 }
 
@@ -138,11 +138,11 @@ CTaskSimpleJump* Func_6a5740(int a0, CTaskSimpleJump* p1) {
 
 // 0x6a5220
 CTaskSimpleJump::~CTaskSimpleJump() {
-    void* assoc = (*(void**)&this->field_28);
+    void* assoc = (*(void**)&this->m_pAnim);
     if (assoc) {
         ((CAnimBlendAssociation*)assoc)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
-    CEntity* ref = this->field_1c;
+    CEntity* ref = this->m_pClimbEntity;
     if (ref) {
         ref->CleanUpOldReference((CEntity**)((char*)this + 0x1c));
     }
@@ -172,7 +172,7 @@ ok:
 
 // 0x6a58f0
 CTaskSimpleClimb::~CTaskSimpleClimb() {
-    if (field_24) field_24->CleanUpOldReference(&field_24);
+    if (m_ClimbEntity) m_ClimbEntity->CleanUpOldReference(&m_ClimbEntity);
     void** f2c = (void**)((char*)this + 0x2c);
     if (*f2c) {
         ((CAnimBlendAssociation*)*f2c)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
@@ -183,7 +183,7 @@ CTaskSimpleClimb::~CTaskSimpleClimb() {
 // 0x6a5a30
 void CTaskSimpleClimb::Func_6a5a30(void* ped) {
     if (((CPed*)ped)->IsPlayer()) {
-        int t = (signed char)field_d;
+        int t = (signed char)m_HeightForAnim;
         if (t == 3) ((CPed*)ped)->Say((short)0x163, 0, 1.0f, 0, 0, 0);
         else if (t == 2) ((CPed*)ped)->Say((short)0x162, 0, 1.0f, 0, 0, 0);
     }
@@ -200,7 +200,7 @@ CTask* CTaskSimpleGetUp::Clone() {
 CTask* CTaskComplexGetUpAndStandStill::Clone() { return new CTaskComplexGetUpAndStandStill(); }
 
 // 0x6a7de0
-CTask* CTaskComplexFallAndGetUp::Clone() { return new CTaskComplexFallAndGetUp(field_c, field_10, m_nFallDownTime); }
+CTask* CTaskComplexFallAndGetUp::Clone() { return new CTaskComplexFallAndGetUp(m_nFallAnimId, m_nFallAnimGroup, m_nFallDownTime); }
 
 // 0x6a7e50
 CTask* CTaskComplexFallAndStayDown::Clone() { return new CTaskComplexFallAndStayDown(field_c, field_10); }
@@ -217,8 +217,8 @@ CTask* CTaskComplexJump::Clone() {
     CTaskComplexJump* p = 0;
     void* m = CTask::operator new(0x14);
     if (m)
-        p = ::new (m) CTaskComplexJump(field_c);
-    p->field_10 = field_10; // sic: when the allocation fails the original stores to address 0x10
+        p = ::new (m) CTaskComplexJump(m_ForceClimb);
+    p->m_UsePlayerLaunchForce = m_UsePlayerLaunchForce; // sic: when the allocation fails the original stores to address 0x10
     return p;
 }
 
@@ -235,7 +235,7 @@ CTaskSimpleFall::~CTaskSimpleFall() {
 void* CTaskComplexJump::CreateFirstSubTask(void* p) {
     CTaskSimpleJump* r = 0;
     void* m = CTask::operator new(0x2c);
-    if (m) r = ::new (m) CTaskSimpleJump(field_c == 1);
+    if (m) r = ::new (m) CTaskSimpleJump(m_ForceClimb == 1);
     if (((char*)this)[0x10] != 0 || IsInPedGroup((CPed*)p)) ((char*)r)[0x25] = 1;
     return r;
 }

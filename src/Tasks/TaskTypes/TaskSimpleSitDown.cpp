@@ -7,8 +7,8 @@ void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty 
 
 // 0x6530d0
 CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) {
-    field_8 = a0;
-    field_9 = 0;
+    m_sitOnStep = a0;
+    m_animFinished = 0;
     field_c = 0;
 }
 

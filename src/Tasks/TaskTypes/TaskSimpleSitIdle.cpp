@@ -14,9 +14,9 @@
 // time, +0x10 the anim, +0x14 start, +0x18 duration, +0x1c started
 // 0x653210
 CTaskSimpleSitIdle::CTaskSimpleSitIdle(int time, bool flag) {
-    field_8 = flag;
-    field_10 = (CAnimBlendAssociation*)(intptr_t)(0);
-    field_c = time;
+    m_bSitAfterStep = flag;
+    m_anim = (CAnimBlendAssociation*)(intptr_t)(0);
+    m_durationMs = time;
     field_14 = 0;
     field_18 = 0;
     field_1c = 0;
@@ -28,7 +28,7 @@ int CTaskSimpleSitIdle::GetTaskType() { return 221; }
 
 // 0x653270
 void CTaskSimpleSitIdle::Func_653270(int a0) {
-    field_c = a0;
+    m_durationMs = a0;
     field_14 = gTimeMs;
     field_18 = a0;
     field_1c = 1;
@@ -40,17 +40,17 @@ void CTaskSimpleSitIdle::Func_653270(int a0) {
 bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
     CTaskSimpleSitIdle* t = this;
     if (prio == 2) {
-        CAnimBlendAssociation* anim = (CAnimBlendAssociation*)t->field_10;
+        CAnimBlendAssociation* anim = (CAnimBlendAssociation*)t->m_anim;
         if (anim) {
             anim->blendDelta = -1000.0f;
-            t->field_10->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            t->field_10 = (CAnimBlendAssociation*)(intptr_t)(0);
+            t->m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            t->m_anim = (CAnimBlendAssociation*)(intptr_t)(0);
         }
         if (gIkMgr.Func_635f30((CPed*)(ped)))
             gIkMgr.Func_636020((CPed*)(ped), 0x2ee);
         return true;
     }
-    t->field_c = -1;
+    t->m_durationMs = -1;
     t->field_18 = -1;
     t->field_14 = gTimeMs;
     ((char*)t)[0x1c] = 1; // a byte store (the header has a short at +0x1c)
@@ -67,7 +67,7 @@ int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 bool CTaskSimpleSitIdle::ProcessPed(void* p) {
     char* b = (char*)this;
     CPed* ped = (CPed*)p;
-    if (!this->field_10)
+    if (!this->m_anim)
         this->Func_653310((char*)ped);
     if (!gIkMgr.Func_635f30(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);

@@ -57,7 +57,7 @@ extern double gDraft_8a1e08; // 0x8a1e08, a double (fcomp QWORD)
 // 0x66b980
 bool CTaskSimpleCarShuffle::SetPedPosition(CPed* ped) {
     CAnimAssoc* assoc = (CAnimAssoc*)m_Anim;
-    if (ped->field_46c & 0x100) {
+    if (ped->m_nPedFlags & 0x100) {
         // negated form: the original branches on ah&0x41 == 0 (ordered >), NaN falls through
         if (!assoc || !((double)assoc->blendAmount > gDraft_8a1e08)) {
             ped->SetPositionInVehicle();

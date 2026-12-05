@@ -18,21 +18,21 @@ struct CColourSet {
     unsigned short m_nSunCoreRed;                                                                   // +0x30 table 0xc0ed38 (gta-reversed, by use)
     unsigned short m_nSunCoreGreen;                                                                   // +0x32 table 0xc0ec80 (gta-reversed, by use)
     unsigned short m_nSunCoreBlue;                                                                   // +0x34 table 0xc0ebc8 (gta-reversed, by use)
-    unsigned short field_36;                                                                   // +0x36 table 0xc0eb10
-    unsigned short field_38;                                                                   // +0x38 table 0xc0ea58
-    unsigned short field_3a;                                                                   // +0x3a table 0xc0e9a0
-    float field_3c;                                                                            // +0x3c table 0xc0e8e8
-    float field_40;                                                                            // +0x40 table 0xc0e830
-    float field_44;                                                                            // +0x44 table 0xc0e778
+    unsigned short m_nSunCoronaRed;                                                                   // +0x36 table 0xc0eb10 (gta-reversed, by use)
+    unsigned short m_nSunCoronaGreen;                                                                   // +0x38 table 0xc0ea58 (gta-reversed, by use)
+    unsigned short m_nSunCoronaBlue;                                                                   // +0x3a table 0xc0e9a0 (gta-reversed, by use)
+    float m_fSunSize;                                                                            // +0x3c table 0xc0e8e8 (gta-reversed, by use)
+    float m_fSpriteSize;                                                                            // +0x40 table 0xc0e830 (gta-reversed, by use)
+    float m_fSpriteBrightness;                                                                            // +0x44 table 0xc0e778 (gta-reversed, by use)
     union { struct { short field_48;                                                                            // +0x48 table 0xc0e6c0
-    short field_4a; }; int field_48_32; };                                                                            // +0x4a table 0xc0e608
-    short field_4c;                                                                            // +0x4c table 0xc0e550
+    short m_nLightShadowStrength; }; int field_48_32; };                                                                            // +0x4a table 0xc0e608 (gta-reversed, by use)
+    short m_nPoleShadowStrength;                                                                            // +0x4c table 0xc0e550 (gta-reversed, by use)
     short field_4e;                                                                            // +0x4e
-    float field_50;                                                                            // +0x50 table 0xc0e3e0
-    float field_54;                                                                            // +0x54 table 0xc0e270
-    float field_58;                                                                            // +0x58 table 0xc0e1b8
-    unsigned short field_5c;                                                                   // +0x5c table 0xc0e100
-    unsigned short field_5e;                                                                   // +0x5e table 0xc0e048
+    float m_fFarClip;                                                                            // +0x50 table 0xc0e3e0 (gta-reversed, by use)
+    float m_fFogStart;                                                                            // +0x54 table 0xc0e270 (gta-reversed, by use)
+    float m_fLightsOnGroundBrightness;                                                                            // +0x58 table 0xc0e1b8 (gta-reversed, by use)
+    unsigned short m_nLowCloudsRed;                                                                   // +0x5c table 0xc0e100 (gta-reversed, by use)
+    unsigned short m_nLowCloudsGreen;                                                                   // +0x5e table 0xc0e048 (gta-reversed, by use)
     unsigned short m_nLowCloudsBlue;                                                                   // +0x60 table 0xc0df90 (gta-reversed, by use)
     unsigned short m_nFluffyCloudsBottomRed;                                                                   // +0x62 table 0xc0ded8 (gta-reversed, by use)
     unsigned short m_nFluffyCloudsBottomGreen;                                                                   // +0x64 table 0xc0de20 (gta-reversed, by use)
@@ -44,17 +44,17 @@ struct CColourSet {
     float m_fPostFx1Red;                                                                            // +0x78 table 0xc0d9d0 (gta-reversed, by use)
     float m_fPostFx1Green;                                                                            // +0x7c table 0xc0d918 (gta-reversed, by use)
     float m_fPostFx1Blue;                                                                            // +0x80 table 0xc0d860 (gta-reversed, by use)
-    float field_84;                                                                            // +0x84 table 0xc0d7a8
-    float field_88;                                                                            // +0x88 table 0xc0d6f0
-    float field_8c;                                                                            // +0x8c table 0xc0d638
-    float field_90;                                                                            // +0x90 table 0xc0d580
-    float field_94;                                                                            // +0x94 table 0xc0d4c8
-    float field_98;                                                                            // +0x98 table 0xc0d410
-    int field_9c;                                                                              // +0x9c table 0xc0d358
-    unsigned short field_a0;                                                                   // +0xa0 table 0xc0d2a0
+    float m_fPostFx1Alpha;                                                                            // +0x84 table 0xc0d7a8 (gta-reversed, by use)
+    float m_fPostFx2Red;                                                                            // +0x88 table 0xc0d6f0 (gta-reversed, by use)
+    float m_fPostFx2Green;                                                                            // +0x8c table 0xc0d638 (gta-reversed, by use)
+    float m_fPostFx2Blue;                                                                            // +0x90 table 0xc0d580 (gta-reversed, by use)
+    float m_fPostFx2Alpha;                                                                            // +0x94 table 0xc0d4c8 (gta-reversed, by use)
+    float m_fCloudAlpha;                                                                            // +0x98 table 0xc0d410 (gta-reversed, by use)
+    int m_nHighLightMinIntensity;                                                                              // +0x9c table 0xc0d358 (gta-reversed, by use)
+    unsigned short m_nWaterFogAlpha;                                                                   // +0xa0 table 0xc0d2a0 (gta-reversed, by use)
     short field_a2;                                                                            // +0xa2
-    float field_a4;                                                                            // +0xa4 table 0xc0d1e8
-    float field_a8;                                                                            // +0xa8 1.0
+    float m_fIllumination;                                                                            // +0xa4 table 0xc0d1e8 (gta-reversed, by use)
+    float m_fLodDistMult;                                                                            // +0xa8 1.0 (gta-reversed, by use)
     CColourSet(int hour, int weather);                                                     // 0x577c50
     void Interpolate(CColourSet* a, CColourSet* b, float fa, float fb, bool skipSome); // 0x578010
 };

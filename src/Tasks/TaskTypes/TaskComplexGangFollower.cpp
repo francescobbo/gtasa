@@ -232,7 +232,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         if (who)
             gIkMgr.Func_636750("TaskGangFollower", ped, who, (int)t, 5, 0, 1, 0.15f, 500, 3, 0);
     }
-    if (!bit0 || ped->field_534 >= 6)
+    if (!bit0 || ped->m_nMoveState >= 6)
         return m_pSubTask;
     CEntity* held = (CEntity*)(((CPed*)ped)->GetHeldEntity());
     if (held) {
@@ -295,9 +295,9 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         void* mm = CTask::operator new(0x20);
         CTask* t = mm ? (CTask*)::new (mm) CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0) : 0;
         tm->SetTaskSecondary(t, 4);
-        if (ped->field_534 == 1)
+        if (ped->m_nMoveState == 1)
             Chat_687(ped, RandomRange(0, 10));
-    } else if (r == 100 && ped->field_534 == 1) {
+    } else if (r == 100 && ped->m_nMoveState == 1) {
         void* mm = CTask::operator new(0x18);
         CTask* t = mm ? (CTask*)::new (mm) CTaskComplexPlayHandSignalAnim(-1, 4.0f) : 0;
         tm->SetTaskSecondary(t, 4);

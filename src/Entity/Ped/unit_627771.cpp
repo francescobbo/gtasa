@@ -74,7 +74,7 @@ void CPlayerPed::Func_627780() {
     CAnimBlendAssociation* a8a = GetAssociation(clump, 0x8a);
     CAnimBlendAssociation* a10 = GetAssociation(clump, 10);
     CPlayerPedData* pd = this->m_playerData;
-    int& moveState = this->field_534;
+    int& moveState = this->m_nMoveState;
     if (this->field_470 & 1) {
         if (walk) walk->SetCurrentTime(0.0f);
         if (run) run->SetCurrentTime(0.0f);
@@ -161,7 +161,7 @@ void CPlayerPed::Func_627780() {
                     CAnimBlendAssociation* stop = CAnimManager::AddAnimation(clump, 0, stopId);
                     stop->blendAmount = 1.0f;
                     stop->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_5fba50, this); // 0x4d8df0 is the delete-callback setter (the view called it SetFinishCallback)
-                    this->field_560 = 0.0f;
+                    this->m_fHeadingChangeRate = 0.0f;
                     sprint->flags |= 4;
                     sprint->blendDelta = -1000.0f;
                     walk->flags &= 0xfffe;
@@ -480,7 +480,7 @@ void CPed::Func_6290b0() {
         }
         // the flee task and the script-command event that hands it to the ped's event group
         CTaskComplexSmartFleeEntity* nt = new CTaskComplexSmartFleeEntity((CEntity*)this, false, g_8a2444, 100000, g_8ba7a8, g_9484d4);
-        nt->field_30 = 4; // sic: written whether or not the allocation succeeded
+        nt->m_moveState = 4; // sic: written whether or not the allocation succeeded
         CEventScriptCommand command(3, nt, false);
         ((CEventGroup*)(pedGroup + 0x68))->Add(&command, false);
     }
@@ -498,7 +498,7 @@ void CPlayerPed::Func_629410(CVector* target) {
         if (2.0f >= ped->m_playerData->m_fMoveBlendRatio)
             ped->m_playerData->m_fMoveBlendRatio = 2.0f;
     } else {
-        switch (ped->field_534) {
+        switch (ped->m_nMoveState) {
             case 4: ped->m_playerData->m_fMoveBlendRatio = 1.0f; break;
             case 6: ped->m_playerData->m_fMoveBlendRatio = 1.8f; break;
             case 7: ped->m_playerData->m_fMoveBlendRatio = 2.5f; break;
@@ -561,7 +561,7 @@ bool IsGlassBreakable(void* e); // 0x4a3130
 void CPed::Func_629d70() {
     if (gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers() < 1)
         return;
-    if (!gPedGroups[m_playerData->m_nPlayerGroup].field_4)
+    if (!gPedGroups[m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle)
         return;
     gPedGroups[m_playerData->m_nPlayerGroup].intel.FlushTasks_614450();
     int t = field_71c;
@@ -596,19 +596,19 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     this->m_physicalFlags |= 2;
     p->Func_5fafd0();
     p->Func_5fd600();
-    this->field_46c |= 0x2000;
+    this->m_nPedFlags |= 0x2000;
     if ((this->field_730))
         ((CFire*)this->field_730)->Func_549220();
     p->SetPedState(1);
     p->SetMoveState(1);
-    this->field_46c &= 0xfbffffff;
+    this->m_nPedFlags &= 0xfbffffff;
     this->field_474 = (this->field_474 & 0xffffffbd) | 0x4000000;
     ((*(CPedIntelligence**)&this->m_intelligence))->FlushIntelligence();
     RemoveAllAssociations(this->m_rwObject);
     CTask* t = new CTaskSimplePlayerOnFoot;
     ((CTaskManager*)((*(char**)&this->m_intelligence) + 4))->SetTask(t, 4, 0);
     CPlayerPedData* data = this->m_playerData;
-    this->field_46c &= 0xffefffff;
+    this->m_nPedFlags &= 0xffefffff;
     this->m_animGroup = 0x36;
     if (data)
         data->m_nPlayerFlags &= ~2u;
@@ -779,8 +779,8 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
         m_playerData->m_nPlayerFlags &= 0xfffffbff;
     }
     float h = GetStatModifier(9);
-    field_544 = h;
-    field_540 = h;
+    m_fMaxHealth = h;
+    m_fHealth = h;
     field_72d = 0xf; // the original stores the short 0xf0f over +0x72d / +0x72e
     field_72e = 0xf;
     field_79c = 0;
@@ -812,7 +812,7 @@ void SetupPlayerPed(int idx) {
         *(float*)(m2 + 0x38) = z + *(float*)(m2 + 0x38);
     }
     WorldAdd(gPlayerInfos[idx].m_ped);
-    gPlayerInfos[idx].m_ped->field_71a = 100;
+    gPlayerInfos[idx].m_ped->m_nWeaponAccuracy = 100;
     gPlayerInfos[idx].m_nPlayerState = 0;
 }
 
@@ -995,16 +995,16 @@ void CPlayerPed::ProcessControl() {
                 m_playerData->m_fGunSpinSpeed = 0.0f;
         }
     }
-    if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(field_46c & 0x100))
+    if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(m_nPedFlags & 0x100))
         ((CPedIntelligence*)m_intelligence)->GetTaskSwim();
     if (field_71c)
         gta_missing_at(0x62c49e, "player control: a locked-on target");
     {
-        int s = field_534;
+        int s = m_nMoveState;
         if (s == 6) {
             self->Func_6271e0(0, 0.3f);
         } else if (s == 0) {
-            if ((field_46c & 0x100) && field_58c && field_58c->m_nVehicleSubType != 0xa)
+            if ((m_nPedFlags & 0x100) && m_pVehicle && m_pVehicle->m_nVehicleSubType != 0xa)
                 self->Func_6271e0(0, 1.0f);
         } else if (s != 7) {
             self->Func_6271e0(0, 1.0f);
@@ -1038,7 +1038,7 @@ void CPlayerPed::ProcessControl() {
             float x = cam->m_vecFront.y;
             float h = (float)atan2(y, x);
             float want = LimitAngle(h);
-            float diff = fabsf(want - field_558);
+            float diff = fabsf(want - m_fCurrentRotation);
             if (m_pedState == 0x10) {
                 self->Func_5fd600();
             } else if (!(diff > 0.5235987901687622f) || !(5.759586811065674f > diff)) {
@@ -1046,9 +1046,9 @@ void CPlayerPed::ProcessControl() {
             } else {
                 float h2 = want;
                 if (2.6179940700531006f < diff && diff < 3.665191650390625) {
-                    float a = LimitAngle((float)(field_558 - 2.6179940700531006));
-                    float b = LimitAngle((float)(field_558 + 2.6179940700531006));
-                    if (field_73c != 999999.0 && !(field_46c & 0x4000000)) {
+                    float a = LimitAngle((float)(m_fCurrentRotation - 2.6179940700531006));
+                    float b = LimitAngle((float)(m_fCurrentRotation + 2.6179940700531006));
+                    if (field_73c != 999999.0 && !(m_nPedFlags & 0x4000000)) {
                         float da = fabsf(a - field_73c);
                         float db = fabsf(b - field_73c);
                         h2 = da > db ? b : a;
@@ -1062,7 +1062,7 @@ void CPlayerPed::ProcessControl() {
             }
         }
     }
-    if (field_534 == 7 && (field_46c & 4)) {
+    if (m_nMoveState == 7 && (m_nPedFlags & 4)) {
         self->Func_5fd600();
         self->Func_5fb980(0xfa);
     }
@@ -1087,11 +1087,11 @@ void CPlayerPed::ProcessControl() {
     if (m_pedState != 0xc && m_weapons[m_currentWeaponSlot].state == 1)
         m_playerData->m_nLastTimeFiring = gTimeMs;
     self->Func_62a550(pad);
-    if (field_46c & 0x100)
-        Func_4255a0(((intptr_t)field_58c));
+    if (m_nPedFlags & 0x100)
+        Func_4255a0(((intptr_t)m_pVehicle));
     if (!(m_flags & 0x80))
         self->UpdateRpHAnim();
-    if (field_46c & 0x100) {
+    if (m_nPedFlags & 0x100) {
         CPad* p0 = CPad::GetPad(0);
         if (p0->field_12 && !p0->field_42)
             ((char*)m_playerData)[0x8d] = 0;
@@ -1142,7 +1142,7 @@ void CPlayerPed::ProcessControl() {
             }
         }
     }
-    if (!(field_46c & 0x100) && self->GetTotalLighting() <= 0.05 && !Func_440df0())
+    if (!(m_nPedFlags & 0x100) && self->GetTotalLighting() <= 0.05 && !Func_440df0())
         Say(0x152, 0, 1.0f, 0, 0, 0);
 }
 
@@ -1280,7 +1280,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     ChangeBlipColour(snd, rgb);
     Func_5a10a0(snd, 1);
     ped->field_474 |= 0x2000;
-    gPedGroups[this->m_playerData->m_nPlayerGroup].membership.field_24 = gGroupDist_8b7344;
+    gPedGroups[this->m_playerData->m_nPlayerGroup].membership.m_separationRange = gGroupDist_8b7344;
     ped->Say(0x7e, 0x9c4, 1.0f, 1, 0, 0);
 }
 

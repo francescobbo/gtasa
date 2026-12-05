@@ -100,7 +100,7 @@ static inline bool InGroup_617(CPedGroup* g, CPed* o) {
 class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
     CPed* leader = g->membership.leader;
     if (leader) {
-        CTaskGoToVehicleAndLean task((CVehicle*)((CEventLeanOnVehicle*)e)->field_c, ((CEventLeanOnVehicle*)e)->field_10);
+        CTaskGoToVehicleAndLean task((CVehicle*)((CEventLeanOnVehicle*)e)->m_vehicle, ((CEventLeanOnVehicle*)e)->m_leanAnimDurationInMs);
         {
             CTaskSimpleNone none; // unused, the original builds one here too (sic)
             g->intel.SetTask_612fe0(leader, (CTask*)&task, g->intel.pairs_c, -1, false);
@@ -132,12 +132,12 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
     if (d2 > g_8b74dc_615)
         return 0;
     CPed** m = g->membership.members;
-    if ((o->field_46c & 0x100) && o->field_58c && !o->field_58c->m_nVehicleSubType) {
+    if ((o->m_nPedFlags & 0x100) && o->m_pVehicle && !o->m_pVehicle->m_nVehicleSubType) {
         if (b)
             return 0;
         for (int n = 8; n; n--, m++) {
-            if (*m && o->field_58c->FindFreeSeat_70dd10() != -1) {
-                CTaskGangHassleVehicle task((CVehicle*)o->field_58c, -1, 0, 0.25f, g_8a2318_615);
+            if (*m && o->m_pVehicle->FindFreeSeat_70dd10() != -1) {
+                CTaskGangHassleVehicle task((CVehicle*)o->m_pVehicle, -1, 0, 0.25f, g_8a2318_615);
                 {
                     CTaskSimpleNone none; // unused, sic
                     g->intel.SetTask_612fe0(*m, (CTask*)&task, g->intel.pairs_c, -1, false);
@@ -183,7 +183,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !((CTaskManager*)((char*)o->m_intelligence + 4))->FindActiveTaskByType(0x390))
         return 0;
     CPed* leader = g->membership.leader;
-    if (!leader || leader->field_534 != 1)
+    if (!leader || leader->m_nMoveState != 1)
         return 0;
     int type = o->m_pedType;
     if (!type || type == 1)
@@ -236,7 +236,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !((CTaskManager*)((char*)o->m_intelligence + 4))->FindActiveTaskByType(0x390))
         return 0;
     CPed* leader = g->membership.leader;
-    if (!leader || leader->field_534 != 1)
+    if (!leader || leader->m_nMoveState != 1)
         return 0;
     int type = o->m_pedType;
     if (!type || type == 1)
@@ -426,7 +426,7 @@ void CPedGroupMembership::PromoteFollower() {
 // 0x616ee0
 class CTaskAllocator* Func_616ee0(CEvent* e, CPedGroup* g, CPed* p) {
     int task = ((CEventAcquaintancePed*)e)->field_e;
-    CPed* o = (CPed*)((CEventAcquaintancePed*)e)->field_14;
+    CPed* o = (CPed*)((CEventAcquaintancePed*)e)->m_AcquaintancePed;
     if (!o)
         return 0;
     if (g == PlayerGroup_617())
@@ -576,7 +576,7 @@ void CPedGroupMembership::Process() {
         d.y = pp->y - lp->y;
         d.z = pp->z - lp->z;
         float d2 = d.y * d.y + d.x * d.x + d.z * d.z;
-        float r2 = field_24 * field_24;
+        float r2 = m_separationRange * m_separationRange;
         if (r2 < d2 && ((char*)p)[0x2f] == ((char*)l)[0x2f])
             RemoveMember(i);
     }
@@ -585,7 +585,7 @@ void CPedGroupMembership::Process() {
 // a hate/dislike event (0x24/0x25): about a ped outside the group
 // 0x6177b0
 class CTaskAllocator* Func_6177b0(CEvent* e, CPedGroup* g, CPed* p) {
-    CPed* o = (CPed*)((CEventAcquaintancePed*)e)->field_14;
+    CPed* o = (CPed*)((CEventAcquaintancePed*)e)->m_AcquaintancePed;
     if (!o || InGroup_617(g, o))
         return 0;
     switch (((CEventAcquaintancePed*)e)->field_e) {
@@ -603,7 +603,7 @@ class CTaskAllocator* Func_6177b0(CEvent* e, CPedGroup* g, CPed* p) {
 // event 0x48
 // 0x6178d0
 class CTaskAllocator* Func_6178d0(CEvent* e, CPedGroup* g, CPed* p) {
-    CPed* o = (CPed*)((CEventSeenCop*)e)->field_14;
+    CPed* o = (CPed*)((CEventSeenCop*)e)->m_AcquaintancePed;
     switch (((CEventSeenCop*)e)->field_e) {
         case 0x5de: return Func_6171a0(g, o, p, 0);
         case 0x5e1: return Func_615e70(g, o, p, 0);
@@ -651,7 +651,7 @@ CTaskAllocator* Func_617a20(CEvent* e, CPedGroup* g, CPed* p) {
 // attack (+0x2d0); 0x5e7 leaves the vehicles (0x614eb0)
 // 0x617aa0
 CTaskAllocator* Func_617aa0(CEvent* e, CPedGroup* g, CPed* p) {
-    CPed* src = (CPed*)((CEventDraggedOutCar*)e)->field_14;
+    CPed* src = (CPed*)((CEventDraggedOutCar*)e)->m_CarJacker;
     if (!src || (src->m_type & 7) != 3)
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
@@ -718,7 +718,7 @@ CTaskAllocator* CPedGroupIntelligence::Func_618090() {
             delete pairs_ac[i].task;
         pairs_ac[i].task = 0;
     }
-    return Func_617e50(field_4, group);
+    return Func_617e50(m_CurrentEvent, group);
 }
 
 // members mirrored into the pair lists; default tasks reallocated when they changed; the group
@@ -727,11 +727,11 @@ CTaskAllocator* CPedGroupIntelligence::Func_618090() {
 void CPedGroupIntelligence::Process() {
     Func_6144b0();
     CPedGroup* g = group;
-    if (field_4 && !m_PrimaryTaskAllocator) {
+    if (m_CurrentEvent && !m_PrimaryTaskAllocator) {
         if (!Func_613240() || !Func_613280()) {
-            if (field_4)
-                delete field_4;
-            field_4 = 0;
+            if (m_CurrentEvent)
+                delete m_CurrentEvent;
+            m_CurrentEvent = 0;
             if (m_EventResponseTaskAllocator)
                 delete m_EventResponseTaskAllocator;
             m_EventResponseTaskAllocator = 0;
@@ -758,7 +758,7 @@ void CPedGroupIntelligence::Process() {
             }
             defaultAllocator->AllocateDefaultTasks((intptr_t)group, 0);
             Func_6132f0();
-            if (field_4) {
+            if (m_CurrentEvent) {
                 if (m_EventResponseTaskAllocator) {
                     for (int i = 0; i < 8; i++) {
                         if (pairs_c[i].task)
@@ -774,18 +774,18 @@ void CPedGroupIntelligence::Process() {
     }
     CEvent* repeat = 0;
     if (field_8) {
-        bool replace = !field_4;
+        bool replace = !m_CurrentEvent;
         if (!replace) {
             CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->m_GroupEvent;
-            CEvent* in4 = (CEvent*)((CEventGroupEvent*)field_4)->m_GroupEvent;
+            CEvent* in4 = (CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
             int t8 = in8->GetEventType();
-            if ((t8 != in4->GetEventType() || in8->CanBeInterruptedBySameEvent()) && ((CEventGroupEvent*)field_8)->Func_4b5930(field_4))
+            if ((t8 != in4->GetEventType() || in8->CanBeInterruptedBySameEvent()) && ((CEventGroupEvent*)field_8)->Func_4b5930(m_CurrentEvent))
                 replace = true;
         }
         if (replace) {
-            if (field_4)
-                delete field_4;
-            field_4 = field_8;
+            if (m_CurrentEvent)
+                delete m_CurrentEvent;
+            m_CurrentEvent = field_8;
             field_8 = 0;
             if (m_EventResponseTaskAllocator)
                 delete m_EventResponseTaskAllocator;
@@ -793,7 +793,7 @@ void CPedGroupIntelligence::Process() {
             m_EventResponseTaskAllocator = Func_618090();
         } else {
             CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->m_GroupEvent;
-            CEvent* in4 = (CEvent*)((CEventGroupEvent*)field_4)->m_GroupEvent;
+            CEvent* in4 = (CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
             int t8 = in8->GetEventType();
             if (t8 == in4->GetEventType() && ((CEvent*)((CEventGroupEvent*)field_8)->m_GroupEvent)->CanBeInterruptedBySameEvent())
                 repeat = field_8->Clone();
@@ -804,11 +804,11 @@ void CPedGroupIntelligence::Process() {
             delete m_PrimaryTaskAllocator;
         m_PrimaryTaskAllocator = 0;
     }
-    if (field_8 && field_4 != field_8) {
+    if (field_8 && m_CurrentEvent != field_8) {
         delete field_8;
         field_8 = 0;
     }
-    if (!m_PrimaryTaskAllocator && field_4 && m_EventResponseTaskAllocator)
+    if (!m_PrimaryTaskAllocator && m_CurrentEvent && m_EventResponseTaskAllocator)
         m_EventResponseTaskAllocator->ProcessGroup((intptr_t)this);
     if (repeat) {
         AddEvent(repeat);
@@ -949,8 +949,8 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
         }
         peds[made++] = p;
         float h = GetRadianAngleBetweenPoints_54cae0(pos->x, pos->y, at.x, at.y);
-        p->field_558 = h;
-        p->field_55c = h;
+        p->m_fCurrentRotation = h;
+        p->m_fAimingRotation = h;
         SetClumpPluginInt(p->m_rwObject, 0);
     }
     if (made < 1) {
@@ -994,15 +994,15 @@ char __stdcall Func_6196d0(int a0, int a1, unsigned a2, int type) {
 // 0x619750
 float CWeaponInfo::Func_619750(bool duck) {
     if (duck)
-        return *(float*)(gWeaponEffects_d162e8[field_6c] + 8);
-    return *(float*)(gWeaponEffects_d162e8[field_6c] + 0);
+        return *(float*)(gWeaponEffects_d162e8[m_nAimOffsetIndex] + 8);
+    return *(float*)(gWeaponEffects_d162e8[m_nAimOffsetIndex] + 0);
 }
 
 // 0x619790
 float CWeaponInfo::Func_619790(bool duck) {
     if (duck)
-        return *(float*)(gWeaponEffects_d162e8[field_6c] + 0xc);
-    return *(float*)(gWeaponEffects_d162e8[field_6c] + 4);
+        return *(float*)(gWeaponEffects_d162e8[m_nAimOffsetIndex] + 0xc);
+    return *(float*)(gWeaponEffects_d162e8[m_nAimOffsetIndex] + 4);
 }
 
 // 0x6197d0
@@ -1010,11 +1010,11 @@ CPedIK::CPedIK(CPed* a0) {
     field_4 = 0.0f;
     field_8 = 0.0f;
     m_ped = a0;
-    field_c = 0.0f;
+    m_fSlopePitch = 0.0f;
     m_flags = 0;
-    field_10 = 0.0f;
-    field_14 = 0.0f;
-    field_18 = 0.0f;
+    m_fSlopePitchLimitMult = 0.0f;
+    m_fSlopeRoll = 0.0f;
+    m_fBodyRoll = 0.0f;
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890
@@ -1139,7 +1139,7 @@ extern CVector g_9456dc;                                                        
 // 0x619b30
 char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     bool ok = true;
-    yaw = LimitAngle(yaw - m_ped->field_558);
+    yaw = LimitAngle(yaw - m_ped->m_fCurrentRotation);
     m_flags = (m_flags & ~1) | 2;
     void* h = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     int i = RpHAnimIDGetIndex(h, *(int*)(((char*)m_ped->field_488[16]) + 0x14));
@@ -1161,7 +1161,7 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
         m_flags |= 1;
     float* mats = (float*)RpHAnimHierarchyGetMatrixArray(GetAnimHierarchyFromSkinClump(m_ped->m_rwObject));
     float ang = (float)atan2(-mats[0x29], -mats[0x28]);
-    ang = -LimitAngle(ang - m_ped->field_558);
+    ang = -LimitAngle(ang - m_ped->m_fCurrentRotation);
     CVector axis;
     axis.x = 0.0f;
     if (b) {
@@ -1195,12 +1195,12 @@ void CPedIK::Func_619de0(CVector* target, float s) {
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
     CVector o = *pos;
     CMatrix* m = p->m_matrix; // sic: used even when there is none
-    bool duck = (p->field_46c >> 26) & 1;
-    float k = duck ? *(float*)(gWeaponEffects_d162e8[wi->field_6c] + 8) : *(float*)(gWeaponEffects_d162e8[wi->field_6c] + 0);
+    bool duck = (p->m_nPedFlags >> 26) & 1;
+    float k = duck ? *(float*)(gWeaponEffects_d162e8[wi->m_nAimOffsetIndex] + 8) : *(float*)(gWeaponEffects_d162e8[wi->m_nAimOffsetIndex] + 0);
     o.x += m->right.x * k;
     o.y += m->right.y * k;
     o.z += m->right.z * k;
-    k = duck ? *(float*)(gWeaponEffects_d162e8[wi->field_6c] + 0xc) : *(float*)(gWeaponEffects_d162e8[wi->field_6c] + 4);
+    k = duck ? *(float*)(gWeaponEffects_d162e8[wi->m_nAimOffsetIndex] + 0xc) : *(float*)(gWeaponEffects_d162e8[wi->m_nAimOffsetIndex] + 4);
     o.x += m->at.x * k;
     o.y += m->at.y * k;
     o.z += m->at.z * k;
@@ -1222,11 +1222,11 @@ void CPedIK::Func_619f90(CVector* target) {
     CPed* p = m_ped;
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
     float a = (float)atan2(-(target->x - pos->x), target->y - pos->y);
-    if (p->field_558 + 3.1415927410125732 < a)
+    if (p->m_fCurrentRotation + 3.1415927410125732 < a)
         a = (float)(a - 6.2831854820251465);
-    else if (p->field_558 - 3.1415927410125732 > a)
+    else if (p->m_fCurrentRotation - 3.1415927410125732 > a)
         a = (float)(a + 6.2831854820251465);
-    a = a - p->field_558;
+    a = a - p->m_fCurrentRotation;
     if (0.78539819f < a) {
         a = (float)(a - 0.78539819f);
         if (a > 0.78539819f)
@@ -1259,36 +1259,36 @@ void CPedIK::Func_61a140() {
     bool whole = false;
     if (st == 0x36 || st == 0x37 || (ped->field_474 & 0x100000))
         whole = true;
-    if ((field_c > 0.01f || field_c < -0.01f) && st != 0x36 && st != 0x37) {
+    if ((m_fSlopePitch > 0.01f || m_fSlopePitch < -0.01f) && st != 0x36 && st != 0x37) {
         float k = 1.0f;
-        if (ped->field_534 == 4)
+        if (ped->m_nMoveState == 4)
             k = 0.85f;
-        k = field_10 * 0.9 + k * 0.1;
-        field_10 = k;
-        if (field_c > k * 0.5235987901687622)
-            field_c = 0.5235987901687622 * k;
-        else if (field_c < k * -0.6108652949333191)
-            field_c = k * -0.6108652949333191;
+        k = m_fSlopePitchLimitMult * 0.9 + k * 0.1;
+        m_fSlopePitchLimitMult = k;
+        if (m_fSlopePitch > k * 0.5235987901687622)
+            m_fSlopePitch = 0.5235987901687622 * k;
+        else if (m_fSlopePitch < k * -0.6108652949333191)
+            m_fSlopePitch = k * -0.6108652949333191;
     }
-    if ((field_14 > 0.01f || field_14 < -0.01f) && ped->m_pedState != 0x36 && ped->m_pedState != 0x37) {
-        if (field_14 > 0.7853981852531433)
-            field_14 = 0.7853982f;
-        if (field_14 < -0.7853981852531433)
-            field_14 = -0.7853982f;
+    if ((m_fSlopeRoll > 0.01f || m_fSlopeRoll < -0.01f) && ped->m_pedState != 0x36 && ped->m_pedState != 0x37) {
+        if (m_fSlopeRoll > 0.7853981852531433)
+            m_fSlopeRoll = 0.7853982f;
+        if (m_fSlopeRoll < -0.7853981852531433)
+            m_fSlopeRoll = -0.7853982f;
     }
-    if (field_18 > 0.01f || field_18 < -0.01f) {
-        if (0.5235988f < field_18)
-            field_18 = 0.5235988f;
-        if (-0.5235988f > field_18)
-            field_18 = -0.5235988f;
+    if (m_fBodyRoll > 0.01f || m_fBodyRoll < -0.01f) {
+        if (0.5235988f < m_fBodyRoll)
+            m_fBodyRoll = 0.5235988f;
+        if (-0.5235988f > m_fBodyRoll)
+            m_fBodyRoll = -0.5235988f;
     }
     if (whole) {
         void* clump = ped->m_rwObject;
         CMatrix m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
         CCamMatrix r;
         r.SetTranslate(0.0f, 0.0f, 1.0f);
-        r.Func_5b13f0(-field_c);
-        r.Func_5b14e0(field_14);
+        r.Func_5b13f0(-m_fSlopePitch);
+        r.Func_5b14e0(m_fSlopeRoll);
         m = m * r;
         m.pos.x += 0.0f;
         m.pos.y += 0.0f;
@@ -1296,14 +1296,14 @@ void CPedIK::Func_61a140() {
         m.UpdateRW();
         m_ped->UpdateRwFrame();
     } else {
-        if (field_c > 0.01f || field_c < -0.01f) {
+        if (m_fSlopePitch > 0.01f || m_fSlopePitch < -0.01f) {
             void* frame = BONE_FRAME_61A(data, hier, 2);
             CTask* task = (CTask*)((CTaskManager*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0();
             if (task && ((CTask*)((CTaskManager*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0())->GetTaskType() == 0x403) {
-                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(field_c * 180.0 / 3.1415927410125732), 1);
+                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(m_fSlopePitch * 180.0 / 3.1415927410125732), 1);
                 m_ped->field_470 |= 0x4000;
             } else {
-                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(-field_c * 180.0 / 3.1415927410125732 * 0.75), 1);
+                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(-m_fSlopePitch * 180.0 / 3.1415927410125732 * 0.75), 1);
                 m_ped->field_470 |= 0x4000;
                 for (int side = 0; side < 2; side++) {
                     int b = side ? 0x29 : 0x33;
@@ -1312,29 +1312,29 @@ void CPedIK::Func_61a140() {
                     float v = a;
                     if (g_c97e20)
                         v = (float)fabs(a);
-                    RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b), &g_9456f4, (float)(v * 30.0 * field_c), 2);
-                    float t = -field_c * a;
+                    RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b), &g_9456f4, (float)(v * 30.0 * m_fSlopePitch), 2);
+                    float t = -m_fSlopePitch * a;
                     if (t < 0.0)
                         t = 0.0f;
                     RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b + 1), &g_9456f4, (float)(t * -30.0), 2);
                     t = a;
                     if (t < 0.0)
                         t = 0.0f;
-                    RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b + 2), &g_9456f4, (float)(t * -30.0 * field_c), 2);
+                    RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b + 2), &g_9456f4, (float)(t * -30.0 * m_fSlopePitch), 2);
                 }
                 void* clump = m_ped->m_rwObject;
                 CMatrix m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
                 CCamMatrix r;
                 r.SetTranslate(0.0f, 0.0f, 0.0f);
-                r.Func_5b13f0((float)(-field_c * 0.5));
+                r.Func_5b13f0((float)(-m_fSlopePitch * 0.5));
                 m = m * r;
-                float s = (float)((float)sin(field_c) * 0.75);
+                float s = (float)((float)sin(m_fSlopePitch) * 0.75);
                 CMatrixLink* pm = m_ped->m_matrix;
                 float x = pm->up.x * s, y = pm->up.y * s, z = pm->up.z * s;
                 m.pos.x += x;
                 m.pos.y += y;
                 m.pos.z += z;
-                float dz = (float)(0.30000001192092896 / (float)cos(field_14) - 0.30000001192092896);
+                float dz = (float)(0.30000001192092896 / (float)cos(m_fSlopeRoll) - 0.30000001192092896);
                 m.pos.x += 0.0f;
                 m.pos.y += 0.0f;
                 m.pos.z += dz;
@@ -1342,8 +1342,8 @@ void CPedIK::Func_61a140() {
                 m_ped->UpdateRwFrame();
             }
         } else
-            field_c = 0.0f;
-        if (field_14 > 0.01f || field_14 < -0.01f) {
+            m_fSlopePitch = 0.0f;
+        if (m_fSlopeRoll > 0.01f || m_fSlopeRoll < -0.01f) {
             CVector axis;
             axis.x = 0.0f;
             for (int k = 0; k < 2; k++) {
@@ -1351,14 +1351,14 @@ void CPedIK::Func_61a140() {
                 int i = RpHAnimIDGetIndex(hier, b);
                 void* frame = *(void**)(*(char**)(data + 0x10) + i * 0x18 + 0x10);
                 float* mt = (float*)(RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40);
-                float h = LimitAngle((float)atan2(mt[9], mt[8]) - m_ped->field_558);
+                float h = LimitAngle((float)atan2(mt[9], mt[8]) - m_ped->m_fCurrentRotation);
                 axis.y = (float)cos(h);
                 axis.z = (float)sin(h);
-                RwFrameRotate_81ffd0(frame, &axis, (float)(field_14 * 180.0 / 3.1415927410125732), 1);
+                RwFrameRotate_81ffd0(frame, &axis, (float)(m_fSlopeRoll * 180.0 / 3.1415927410125732), 1);
             }
             m_ped->field_470 |= 0x4000;
         } else
-            field_14 = 0.0f;
+            m_fSlopeRoll = 0.0f;
     }
     m_flags &= ~8u;
 }
@@ -1453,7 +1453,7 @@ void CPedGroupIntelligence::SetDefaultTaskAllocatorType(int t) {
 extern float gPedGroupFollowRange_8b7340; // 0x8b7340 (60.0)
 // 0x617db0
 CPedGroup::CPedGroup() {
-    membership.field_24 = gPedGroupFollowRange_8b7340;
+    membership.m_separationRange = gPedGroupFollowRange_8b7340;
     for (int i = 0; i < 7; i++)
         membership.members[i] = 0;
     membership.leader = 0;
@@ -1461,7 +1461,7 @@ CPedGroup::CPedGroup() {
     field_0 = 0;
     membership.group = this;
     intel.group = this;
-    field_4 = 1;
+    m_bMembersEnterLeadersVehicle = 1;
 }
 
 // 0x617e00

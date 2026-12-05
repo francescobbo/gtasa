@@ -370,7 +370,7 @@ void CBugstarInterface::Func_5158e0() {
 
 // 0x515a10
 void CAccidentManager::ReportAccident(CPed* ped) {
-    if (ped->m_createdBy != 2 && (ped->field_46c & 0x80000000)) {
+    if (ped->m_createdBy != 2 && (ped->m_nPedFlags & 0x80000000)) {
         int freeSlot = -1;
         for (int i = 0; i < 16; i++) {
             if (m_Accidents[i].m_pPed == ped)
@@ -396,7 +396,7 @@ CAccident* CAccidentManager::GetNearestFreeAccidentExceptThisOne(CVector* pos, C
     for (int i = 0; i < 16; i++) {
         CAccident* en = &m_Accidents[i];
         CPed* ped = en->m_pPed;
-        if (ped && !en->m_bIsTreated && !en->m_bIsRevived && !(ped->m_physicalFlags & 0x100) && (!notFlag8000 || !(ped->field_46c & 0x8000)) && (!exclude || exclude != en)) {
+        if (ped && !en->m_bIsTreated && !en->m_bIsRevived && !(ped->m_physicalFlags & 0x100) && (!notFlag8000 || !(ped->m_nPedFlags & 0x8000)) && (!exclude || exclude != en)) {
             CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             float dx = pos->x - p->x, dy = pos->y - p->y, dz = pos->z - p->z;
             float d = dz * dz + dy * dy + dx * dx;

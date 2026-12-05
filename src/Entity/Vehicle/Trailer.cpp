@@ -437,7 +437,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
                 }
                 *((unsigned char*)this + 0xba) = src[0x1b];
                 if ((*((unsigned char*)other + 0x36) & 7) == 1) {
-                    this->field_48c = (CEntity*)other;
+                    this->m_pEntityWeAreOn = (CEntity*)other;
                     unsigned int* f1c = (unsigned int*)((char*)this + 0x1c);
                     unsigned int o1c = other->m_flags;
                     *f1c = *f1c ^ ((*f1c ^ o1c) & 0x40000000);

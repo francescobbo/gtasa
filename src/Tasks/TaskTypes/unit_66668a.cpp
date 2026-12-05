@@ -36,7 +36,7 @@ typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs 
 void Func_660030(CAnimBlendAssociation* assoc, void* data);     // 0x660030
 // 0x666e40
 void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
-    CVehicle* veh = (CVehicle*)((char*)ped->field_58c);
+    CVehicle* veh = (CVehicle*)((char*)ped->m_pVehicle);
     int group = gVehicleAnimGroups[*(unsigned char*)((*(char**)&veh->m_pHandlingData) + 0xde)].Func_71e250(0x182);
     CAnimBlendAssociation* a = CAnimManager::AddAnimation(ped->m_rwObject, group, 0x182);
     field_c = (intptr_t)a;
@@ -49,22 +49,22 @@ void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
 void CTaskSimpleCarDrive::Func_666ea0(CPed* ped) {
     int start = -1;
     int period;
-    CPed* d = ped->field_58c->m_driver;
+    CPed* d = ped->m_pVehicle->m_driver;
     if (d && d != ped) {
         CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)((CTaskManager*)((char*)d->m_intelligence + 4))->FindActiveTaskByType(0x2c5);
         if (t) {
-            start = t->field_20;
-            period = t->field_28;
+            start = t->m_nBoppingStartTime;
+            period = t->m_nBoppingEndTime;
         }
     }
     if (start == -1) {
         for (int i = 0x464; i < 0x470; i += 4) {
-            CPed* o = *(CPed**)((char*)ped->field_58c + i);
+            CPed* o = *(CPed**)((char*)ped->m_pVehicle + i);
             if (o && o != ped) {
                 CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)((CTaskManager*)((char*)o->m_intelligence + 4))->FindActiveTaskByType(0x2c5);
                 if (t) {
-                    period = t->field_28;
-                    start = t->field_20;
+                    period = t->m_nBoppingEndTime;
+                    start = t->m_nBoppingStartTime;
                 }
                 if (start != -1)
                     break;
@@ -72,17 +72,17 @@ void CTaskSimpleCarDrive::Func_666ea0(CPed* ped) {
         }
     }
     if (start != -1) {
-        field_28 = period;
-        field_20 = start;
+        m_nBoppingEndTime = period;
+        m_nBoppingStartTime = start;
         int t = (int)(gTimeMs - start);
-        field_2c = (float)(t % period) / period;
-        field_30 = t / period % 2;
+        m_fBoppingProgress = (float)(t % period) / period;
+        m_nBoppingCompletedTimes = t / period % 2;
         return;
     }
-    field_20 = gTimeMs;
+    m_nBoppingStartTime = gTimeMs;
     float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
-    field_28 = (int)(1.0 / ((60 - (int)(r * -60.0)) / 60.0) * 1000.0);
-    field_2c = 0.0f;
+    m_nBoppingEndTime = (int)(1.0 / ((60 - (int)(r * -60.0)) / 60.0) * 1000.0);
+    m_fBoppingProgress = 0.0f;
 }
 
 // the head turn: now and then (0.4%) started for 3..8 degrees about one or both axes, eased in
@@ -92,25 +92,25 @@ void CTaskSimpleCarDrive::Func_666fe0(CPed* ped, bool a, float distSq) {
     float target = 0.0f;
     if (a) {
         if (!(field_5c & 1)) {
-            if (field_44 == 0.0f) {
+            if (m_fHeadBoppingFactor == 0.0f) {
                 float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
                 if ((int)(r * 1000.0) > 995) {
-                    if (field_20 == -1) {
+                    if (m_nBoppingStartTime == -1) {
                         Func_666ea0(ped);
-                        field_34 = field_20;
+                        field_34 = m_nBoppingStartTime;
                     } else
                         field_34 = gTimeMs;
                     field_38 = RandomRange(1, 3);
-                    field_40 = RandomFloat(3.0f, 8.0f);
-                    field_44 = 0.0f;
-                    field_3c = 0.0f;
+                    m_fRandomHeadBoppingMultiplier = RandomFloat(3.0f, 8.0f);
+                    m_fHeadBoppingFactor = 0.0f;
+                    m_fHeadBoppingOrientation = 0.0f;
                     target = 0.0f;
                 } else
                     a = false;
             } else
                 a = false;
         } else {
-            target = (float)sin(field_2c * (double)3.1415927f);
+            target = (float)sin(m_fBoppingProgress * (double)3.1415927f);
             if (gTimeMs - field_34 > 5000) {
                 float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
                 if ((int)(r * 1000.0) > 995)
@@ -121,24 +121,24 @@ void CTaskSimpleCarDrive::Func_666fe0(CPed* ped, bool a, float distSq) {
     field_5c = (field_5c & ~1) | (a & 1);
     float x;
     if (field_5c & 1) {
-        if (1.0f > field_44)
-            field_44 = (float)(field_44 + (double)0.05f);
-        if (1.0f < field_44)
-            field_44 = 1.0f;
-        x = (target - field_3c) * field_44;
+        if (1.0f > m_fHeadBoppingFactor)
+            m_fHeadBoppingFactor = (float)(m_fHeadBoppingFactor + (double)0.05f);
+        if (1.0f < m_fHeadBoppingFactor)
+            m_fHeadBoppingFactor = 1.0f;
+        x = (target - m_fHeadBoppingOrientation) * m_fHeadBoppingFactor;
     } else {
-        if (0.0f < field_44)
-            field_44 = (float)(field_44 - (double)0.05f);
-        if (0.0f > field_44)
-            field_44 = 0.0f;
-        x = (target - field_3c) * (1.0f - field_44);
+        if (0.0f < m_fHeadBoppingFactor)
+            m_fHeadBoppingFactor = (float)(m_fHeadBoppingFactor - (double)0.05f);
+        if (0.0f > m_fHeadBoppingFactor)
+            m_fHeadBoppingFactor = 0.0f;
+        x = (target - m_fHeadBoppingOrientation) * (1.0f - m_fHeadBoppingFactor);
     }
-    field_3c += x;
-    if (64.0f > distSq && 0.0f < field_3c) {
-        float ang = field_40 * field_3c;
+    m_fHeadBoppingOrientation += x;
+    if (64.0f > distSq && 0.0f < m_fHeadBoppingOrientation) {
+        float ang = m_fRandomHeadBoppingMultiplier * m_fHeadBoppingOrientation;
         void* frame = *(void**)(((char*)ped->field_488[2]) + 0x10); // +0x490 the head bone
         if (field_38 >= 1)
-            RwFrameRotate_81ffd0(frame, &g_8b9c0c_667, field_30 ? -ang : ang, 1);
+            RwFrameRotate_81ffd0(frame, &g_8b9c0c_667, m_nBoppingCompletedTimes ? -ang : ang, 1);
         RwFrameRotate_81ffd0(frame, &g_8b9c00_667, field_38 == 2 ? ang : -ang, 1);
         ped->field_470 |= 0x4000;
     }
@@ -151,12 +151,12 @@ void CTaskSimpleCarDrive::Func_666fe0(CPed* ped, bool a, float distSq) {
 void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
     if (ped->IsPlayer())
         return;
-    char* v = (char*)ped->field_58c;
+    char* v = (char*)ped->m_pVehicle;
     if (0.0f < g_d0d074) {
         ((CVehicle*)v)->ClearWindowOpenFlag(10);
-        ((CVehicle*)ped->field_58c)->ClearWindowOpenFlag(8);
-        ((CVehicle*)ped->field_58c)->ClearWindowOpenFlag(11);
-        ((CVehicle*)ped->field_58c)->ClearWindowOpenFlag(9);
+        ((CVehicle*)ped->m_pVehicle)->ClearWindowOpenFlag(8);
+        ((CVehicle*)ped->m_pVehicle)->ClearWindowOpenFlag(11);
+        ((CVehicle*)ped->m_pVehicle)->ClearWindowOpenFlag(9);
         a = false;
     } else if (*(CPed**)(v + 0x460) == ped)
         ((CVehicle*)v)->SetWindowOpenFlag(10);
@@ -167,7 +167,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
     else if (*(CPed**)(v + 0x46c) == ped)
         ((CVehicle*)v)->SetWindowOpenFlag(9);
     int anim = 0xa2;
-    v = (char*)ped->field_58c;
+    v = (char*)ped->m_pVehicle;
     if (*(CPed**)(v + 0x464) == ped || *(CPed**)(v + 0x46c) == ped)
         anim = 0xa3;
     CAnimBlendAssociation* assoc = GetAssociation(ped->m_rwObject, anim);
@@ -181,13 +181,13 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
         if ((int)(r * 1000.0) <= 995)
             return;
-        char* veh = (char*)field_8;
+        char* veh = (char*)m_pVehicle;
         bool ok = true;
         if (*(int*)(veh + 0x594) == 0) {
             int door = Func_675820(veh, ped);
-            if (((CDamageManager*)((char*)field_8 + 0x5a0))->GetDoorStatus_Component(door) || Func_675530(field_8, door) || !((CVehicle*)field_8)->Func_70ff60(ped))
+            if (((CDamageManager*)((char*)m_pVehicle + 0x5a0))->GetDoorStatus_Component(door) || Func_675530(m_pVehicle, door) || !((CVehicle*)m_pVehicle)->Func_70ff60(ped))
                 ok = false;
-            veh = (char*)field_8;
+            veh = (char*)m_pVehicle;
             char* seats = *(char**)(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x5c);
             CVector seat = *(CVector*)(seats + 0x78);
             if (seat.x == 0.0f && seat.y == 0.0f && seat.z == 0.0f)
@@ -208,10 +208,10 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
                 return;
         }
         CAnimManager::BlendAnimation(ped->m_rwObject, 0, anim, 4.0f);
-        if (field_20 == -1) {
+        if (m_nBoppingStartTime == -1) {
             Func_666ea0(ped);
             field_5c |= 2;
-            field_48 = field_20;
+            field_48 = m_nBoppingStartTime;
         } else {
             field_5c |= 2;
             field_48 = gTimeMs;
@@ -224,8 +224,8 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
     }
     if (64.0f > distSq) {
         float ang = 0.0f;
-        if (!(0.75f > field_2c))
-            ang = (float)((field_2c - 0.75) * 45.0);
+        if (!(0.75f > m_fBoppingProgress))
+            ang = (float)((m_fBoppingProgress - 0.75) * 45.0);
         char* bone = anim == 0xa2 ? ((char*)ped->field_488[5]) : ((char*)ped->field_488[6]); // +0x49c / +0x4a0
         RwFrameRotate_81ffd0(*(void**)(bone + 0x10), &g_8b9c18_667, -ang, 1);
         ped->field_470 |= 0x4000;
@@ -241,16 +241,16 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
 // 0x6675d0
 void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
     CPed* player = (CPed*)FindPlayerPed(0);
-    if (ped->field_58c->m_driver == player)
+    if (ped->m_pVehicle->m_driver == player)
         return;
     if (ped->m_pedType == 6)
         return;
     if (((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x338))
         return;
-    CVehicle* v = (CVehicle*)((char*)ped->field_58c);
+    CVehicle* v = (CVehicle*)((char*)ped->m_pVehicle);
     if (v->m_nVehicleType != 0 || v->m_nVehicleSubType == 2 || ped->m_createdBy == 2)
         return;
-    if (field_20 != -1)
+    if (m_nBoppingStartTime != -1)
         Func_660110();
     CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -261,8 +261,8 @@ void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
     float distSq = d.MagnitudeSqr();
     Func_666fe0(ped, a, distSq);
     Func_667220(ped, a, distSq);
-    if (field_20 != -1 && !(field_5c & 3))
-        field_20 = -1;
+    if (m_nBoppingStartTime != -1 && !(field_5c & 3))
+        m_nBoppingStartTime = -1;
 }
 
 // 0x667710
@@ -313,23 +313,23 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
 bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
     CPed* ped = (CPed*)p;
     char* q = (char*)this;
-    CEntity* veh = (CEntity*)ped->field_58c;
+    CEntity* veh = (CEntity*)ped->m_pVehicle;
     if (!veh)
         return false;
     float myR = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24);
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
-    float x = vp->x - this->field_24.x;
-    float y = vp->y - this->field_24.y;
-    float z = vp->z - this->field_24.z;
+    float x = vp->x - this->m_Point.x;
+    float y = vp->y - this->m_Point.y;
+    float z = vp->z - this->m_Point.z;
     float myD2 = y * y + x * x + z * z;
     for (int i = 0; i < count; i++) {
         CEntity* e = list[i];
         if (!e || e == veh)
             continue;
         CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        float ex = ep->x - this->field_24.x;
-        float ey = ep->y - this->field_24.y;
-        float ez = ep->z - this->field_24.z;
+        float ex = ep->x - this->m_Point.x;
+        float ey = ep->y - this->m_Point.y;
+        float ez = ep->z - this->m_Point.z;
         float r = *(float*)(((char*)gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
         float e2 = ey * ey + ex * ex + ez * ez;
         float r2 = r * r;
@@ -385,8 +385,8 @@ void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(void* p) {
 
 // 0x666870
 void* CTaskComplexLeaveCarAndWander::CreateFirstSubTask(void* p) {
-    if (((CPed*)p)->field_46c & 0x100)
-        return new CTaskComplexLeaveCar((CVehicle*)field_c, field_10, m_leaveDelayMs, m_bSensibleLeaveCar, 0);
+    if (((CPed*)p)->m_nPedFlags & 0x100)
+        return new CTaskComplexLeaveCar((CVehicle*)field_c, m_door, m_leaveDelayMs, m_bSensibleLeaveCar, 0);
     return new CTaskSimpleNone();
 }
 
@@ -401,11 +401,11 @@ void* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(void* p) {
         case 0x384:
             return CreateSubTask(0x38e);
         case 0x2c0: {
-            CEntity* veh = (CEntity*)ped->field_58c;
+            CEntity* veh = (CEntity*)ped->m_pVehicle;
             if (!veh || ((CVehicle*)veh)->m_nVehicleType != 5)
                 return CreateSubTask(0x38e);
             CVector up = ((CMatrix*)veh->m_matrix)->up; // sic: no null check
-            veh = (CEntity*)ped->field_58c;
+            veh = (CEntity*)ped->m_pVehicle;
             float r = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24);
             r *= -2.0;
             up.x *= r;
@@ -445,7 +445,7 @@ static CTask* CreateSubTask_666b40(CTaskComplexLeaveCarAndFlee* t, int type) {
 
 // 0x666b40
 void* CTaskComplexLeaveCarAndFlee::CreateFirstSubTask(void* p) {
-    if (((CPed*)p)->field_46c & 0x100)
+    if (((CPed*)p)->m_nPedFlags & 0x100)
         return CreateSubTask_666b40(this, 0x2c0);
     return CreateSubTask(0x38e);
 }

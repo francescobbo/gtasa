@@ -73,19 +73,19 @@ public:
     void* m_listNode;                                                                                                                                                         // +0x138 node {object, next, prev} in the list at 0xc2e000 (some models)
     unsigned char m_objectType;                                                                                                                                               // +0x13c 1 after init (3: counted in 0xc41b10)
     unsigned char m_pickupAmmo;                                                                                                                                               // +0x13d (name from behaviour)
-    unsigned short field_13e;                                                                                                                                                 // +0x13e
+    unsigned short m_wCostValue;                                                                                                                                                 // +0x13e (gta-reversed, by use)
     union {
         unsigned m_objectFlags;        // +0x140 flags (name from behaviour)
         CObjectFlags m_objectFlagBits; // +0x140 (single-bit accessors compile to bitfield code)
     };
     unsigned char m_damageEffect; // +0x144 (name from behaviour)
-    unsigned char field_145;      // +0x145 (cleared with +0x144 as one word in Init)
+    unsigned char m_nSpecialColResponseCase;      // +0x145 (cleared with +0x144 as one word in Init) (gta-reversed, by use)
     char pad_146;
     unsigned char m_garageIndex;    // +0x147 (0xff, set with +0x148 as one word) (name from behaviour)
     unsigned char m_lastDamageType; // +0x148 (name from behaviour)
-    unsigned char field_149;        // +0x149 0x48 after init
+    unsigned char m_nColLighting;        // +0x149 0x48 after init
     short m_vehicleModelIndex;      // +0x14a a model index (-1: none) (name from behaviour)
-    unsigned char field_14c[4];     // +0x14c
+    unsigned char m_nCarColor[4];     // +0x14c (gta-reversed, by use)
     int m_removalTime;              // +0x150 (name from behaviour)
     float m_health;                 // +0x154 1000.0 after init (name from behaviour)
     float m_restHeading;            // +0x158 -1001.0 after init (name from behaviour)
@@ -95,9 +95,9 @@ public:
     short m_brainIndex;             // +0x168 script brain index (-1: none) (name from behaviour)
     short m_vehicleTxd;             // +0x16a (-1: none) (name from behaviour)
     int m_vehicleTexture;           // +0x16c (name from behaviour)
-    CEntity* field_170;             // +0x170
-    int field_174;                  // +0x174
-    float field_178;                // +0x178 (1 - health / 2000 on damage, 0x5b86b0) (size 0x17c: new CObject in 0x56c180)
+    CEntity* m_pDummyObject;             // +0x170
+    int m_nBurnTime;                  // +0x174
+    float m_fBurnDamage;                // +0x178 (1 - health / 2000 on damage, 0x5b86b0) (size 0x17c: new CObject in 0x56c180) (gta-reversed, by use)
 };
 void Func_5b8980(int n);                                   // 0x5b8980
 void Func_5b8a00();                                        // 0x5b8a00

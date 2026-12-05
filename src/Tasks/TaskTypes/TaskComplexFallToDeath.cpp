@@ -17,9 +17,9 @@ CTaskComplexFallToDeath::CTaskComplexFallToDeath(unsigned char param_2, int* par
     field_c = param_3[0];
     field_10 = param_3[1];
     field_14 = param_3[2];
-    field_18 = -1;
-    field_1c = -1;
-    field_20 = param_2;
+    m_nAnimId = -1;
+    m_nAnimId1 = -1;
+    m_nFallToDeathDir = param_2;
     *(unsigned char*)((intptr_t)this + 0x21) =
         ((param_5 & 1) * '\x02' | param_4 & 1) * '\b' | *(unsigned char*)((intptr_t)this + 0x21) & 0xe0;
 }
@@ -33,14 +33,14 @@ bool CTaskComplexFallToDeath::MakeAbortable(void* param_2_, int param_3, void* u
     void* pvVar1;
 
     if (param_3 == 2) {
-        if (this->field_18 != -1) {
-            pvVar1 = GetAssociation((char*)(*(void**)(param_2 + 0x18)), (int)(this->field_18));
+        if (this->m_nAnimId != -1) {
+            pvVar1 = GetAssociation((char*)(*(void**)(param_2 + 0x18)), (int)(this->m_nAnimId));
             if (pvVar1 != (void*)0x0) {
                 *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
             }
         }
-        if (this->field_1c != -1) {
-            pvVar1 = GetAssociation((char*)(*(void**)(param_2 + 0x18)), (int)(this->field_1c));
+        if (this->m_nAnimId1 != -1) {
+            pvVar1 = GetAssociation((char*)(*(void**)(param_2 + 0x18)), (int)(this->m_nAnimId1));
             if (pvVar1 != (void*)0x0) {
                 *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
             }
@@ -72,13 +72,13 @@ void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
     *(unsigned int*)(edi + 0x46c) &= ~1u;
     ApplyMoveForce(edi, 0, x, y, z);
     switch (self[0x20]) {
-        case 0: this->field_18 = 0x18; break;
-        case 1: this->field_18 = 0x19; break;
-        case 2: this->field_18 = 0x1a; break;
-        case 3: this->field_18 = 0x1b; break;
+        case 0: this->m_nAnimId = 0x18; break;
+        case 1: this->m_nAnimId = 0x19; break;
+        case 2: this->m_nAnimId = 0x1a; break;
+        case 3: this->m_nAnimId = 0x1b; break;
         default: break;
     }
-    int idx = this->field_18;
+    int idx = this->m_nAnimId;
     if (idx >= 0 && idx < 4) {
         CAnimManager::BlendAnimation(*(void**)(edi + 0x18), 0, idx, gFallDelta_8a2444);
     }

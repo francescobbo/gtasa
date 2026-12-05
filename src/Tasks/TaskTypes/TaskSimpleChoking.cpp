@@ -19,12 +19,12 @@ static inline CVector* EntityPos(CPlaceable* e) { return e->m_matrix ? &e->m_mat
 CTaskSimpleChoking::CTaskSimpleChoking(int attacker, unsigned char b) {
     field_8 = attacker;
     field_c = 0;
-    field_18 = b;
+    m_IsTeargas = b;
     field_19 = 0;
     if (attacker)
         ((CEntity*)attacker)->RegisterReference((CEntity**)&field_8);
-    field_10 = (unsigned)((float)(rand() & 0xffff) * 3.0517578125e-05 * 1000.0) + 1000;
-    field_14 = gTimeMs;
+    m_TimeRemaining = (unsigned)((float)(rand() & 0xffff) * 3.0517578125e-05 * 1000.0) + 1000;
+    m_TimeStarted = gTimeMs;
 }
 
 // 0x640040
@@ -75,7 +75,7 @@ bool CTaskSimpleChoking::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_19)
         return true;
-    if (field_8 && !ped->IsPlayer() && !field_18) {
+    if (field_8 && !ped->IsPlayer() && !m_IsTeargas) {
         CMatrixLink* m = ped->m_matrix;
         CVector* mine = EntityPos(ped);
         CVector* his = EntityPos((CPlaceable*)field_8);
@@ -85,29 +85,29 @@ bool CTaskSimpleChoking::ProcessPed(void* p) {
         d.z = his->z - mine->z;
         float dot = m->up.y * d.y + m->up.x * d.x + m->up.z * d.z;
         if (dot > 0.0f)
-            ped->field_55c = (float)atan2(-d.x, d.y);
+            ped->m_fAimingRotation = (float)atan2(-d.x, d.y);
     }
     unsigned step = (unsigned)(gTimeStep / 50.0 * 1000.0);
-    if (field_10 > step)
-        field_10 -= step;
+    if (m_TimeRemaining > step)
+        m_TimeRemaining -= step;
     else
-        field_10 = 0;
+        m_TimeRemaining = 0;
     if (!field_c) {
         field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x15, 4.0f);
         field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_640180, this);
         float r = rand() / 32767.0;
         field_c->speed = r * 0.25 + 0.75;
-    } else if (field_10 == 0) {
+    } else if (m_TimeRemaining == 0) {
         if (field_c->animId == 0x15) {
             field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 10, 4.0f);
             field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_640180, this);
-            unsigned t = gTimeMs - field_14;
-            field_10 = t;
+            unsigned t = gTimeMs - m_TimeStarted;
+            m_TimeRemaining = t;
             if (t < (unsigned)RandomRange(8000, 12000))
-                field_10 = t;
+                m_TimeRemaining = t;
             else
-                field_10 = RandomRange(8000, 12000);
+                m_TimeRemaining = RandomRange(8000, 12000);
         } else {
             field_c->blendDelta = -4.0f;
             field_c->flags |= 4;

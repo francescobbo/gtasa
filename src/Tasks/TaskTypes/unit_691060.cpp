@@ -24,18 +24,18 @@ bool CTaskSimpleGoTo::HasCircledTarget(CPed* ped) {
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector p = *q;
     if (!(ped->field_478 & 0x40)) {
-        if (!(fabsf(p.z - field_c.z) < 2.0f))
+        if (!(fabsf(p.z - m_vecTargetPoint.z) < 2.0f))
             return false;
     }
-    if (field_c.x > p.x)
-        field_1c |= 1;
-    else if (field_c.x < p.x)
-        field_1c |= 2;
-    if (field_c.y > p.y)
-        field_1c |= 4;
-    else if (field_c.y < p.y)
-        field_1c |= 8;
-    if ((field_1c & 0xf) == 0xf)
+    if (m_vecTargetPoint.x > p.x)
+        m_GoToFlags |= 1;
+    else if (m_vecTargetPoint.x < p.x)
+        m_GoToFlags |= 2;
+    if (m_vecTargetPoint.y > p.y)
+        m_GoToFlags |= 4;
+    else if (m_vecTargetPoint.y < p.y)
+        m_GoToFlags |= 8;
+    if ((m_GoToFlags & 0xf) == 0xf)
         return true;
     return false;
 }
@@ -43,7 +43,7 @@ bool CTaskSimpleGoTo::HasCircledTarget(CPed* ped) {
 // 0x691170
 void CTaskSimpleGoTo::Func_691170(CPed* ped) {
     CPad* pad = CPad::GetPad(0);
-    if (!((CEntity*)ped)->IsOnScreen() || (field_1c & 0x10) || gIkMgr.Func_635f70(ped))
+    if (!((CEntity*)ped)->IsOnScreen() || (m_GoToFlags & 0x10) || gIkMgr.Func_635f70(ped))
         return;
     if (((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(5))
         return;
@@ -53,9 +53,9 @@ void CTaskSimpleGoTo::Func_691170(CPed* ped) {
         return;
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector d;
-    float dy = field_c.y - q->y;
-    float dz = field_c.z - q->z;
-    d.x = field_c.x - q->x;
+    float dy = m_vecTargetPoint.y - q->y;
+    float dz = m_vecTargetPoint.z - q->z;
+    d.x = m_vecTargetPoint.x - q->x;
     d.y = dy;
     d.z = dz;
     if (!(d.MagnitudeSqr() > 9.0f))
@@ -66,17 +66,17 @@ void CTaskSimpleGoTo::Func_691170(CPed* ped) {
         return;
     q = m ? &m->pos : (CVector*)&ped->m_placement;
     CVector at;
-    at.x = d.x * 2.0 + field_c.x;
-    at.y = field_c.y + d.y * 2.0;
+    at.x = d.x * 2.0 + m_vecTargetPoint.x;
+    at.y = m_vecTargetPoint.y + d.y * 2.0;
     float z = (float)(2.0 * d.z + q->z);
     at.z = (float)(z + 0.6100000143051147);
     gIkMgr.Func_636750("TaskGoTo", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
-    field_1c |= 0x10;
+    m_GoToFlags |= 0x10;
 }
 
 // 0x691350
 void CTaskSimpleGoTo::Func_691350(CPed* ped) {
-    if ((field_1c & 0x10) && gIkMgr.Func_635f30(ped))
+    if ((m_GoToFlags & 0x10) && gIkMgr.Func_635f30(ped))
         gIkMgr.Func_636020(ped, 0xfa);
 }
 

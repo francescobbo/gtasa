@@ -31,12 +31,12 @@ CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
 int CEventVehicleDamageWeapon::GetEventType() { return 41; }
 
 // 0x63bb70
-CEvent* CEventVehicleDamageWeapon::CloneEditable() { return new CEventVehicleDamageWeapon(field_14, field_18, field_1c); }
+CEvent* CEventVehicleDamageWeapon::CloneEditable() { return new CEventVehicleDamageWeapon(field_14, field_18, m_weaponType); }
 
 // 0x63bcc0
 CTaskSimpleFight::CTaskSimpleFight(CEntity* target, int a, unsigned time) {
     *(int*)&field_12 = 0;
-    field_24 = -1;
+    m_nComboSet = -1;
     field_25 = -1;
     *(short*)&field_8 = 0x100;
     field_a = 0;
@@ -45,9 +45,9 @@ CTaskSimpleFight::CTaskSimpleFight(CEntity* target, int a, unsigned time) {
     field_1c = 0;
     field_20 = 0;
     field_26 = (char)a;
-    field_27 = 0;
+    m_nLastCommand = 0;
     if (target) target->RegisterReference((CEntity**)&m_pTargetEntity);
-    field_10 = time > 60000 ? 60000 : time;
+    m_nIdlePeriod = time > 60000 ? 60000 : time;
 }
 
 // 0x63bd60
@@ -72,7 +72,7 @@ CTaskSimpleFight::~CTaskSimpleFight() {
 bool CTaskSimpleDuck::Func_63bc20() {
     if ((((this->field_1c == 0.0) && (this->field_20 == 0.0)) &&
          (this->field_10 != 0)) &&
-        (((1.0 <= *(float*)(this->field_10 + 0x18) && (this->field_18[1] == '\0')) && (this->field_e < 1)))) {
+        (((1.0 <= *(float*)(this->field_10 + 0x18) && (this->field_18[1] == '\0')) && (this->m_ShotWhizzingCounter < 1)))) {
         return 0;
     }
     return 1;
@@ -82,7 +82,7 @@ bool CTaskSimpleDuck::Func_63bc20() {
 bool CTaskSimpleDuck::Func_63bc70() {
     if ((((this->field_1c == 0.0) && (this->field_10 != 0)) &&
          (1.0 <= *(float*)(this->field_10 + 0x18))) &&
-        ((this->field_18[1] == '\0' && (this->field_e < 1)))) {
+        ((this->field_18[1] == '\0' && (this->m_ShotWhizzingCounter < 1)))) {
         return 0;
     }
     return 1;
@@ -190,7 +190,7 @@ long double CTaskSimpleFight::Func_63bfa0(void* param_2) {
     long double fVar4;
     float local_8;
 
-    bVar1 = gMeleeCombos[this->field_24 - 4].damage[this->field_25];
+    bVar1 = gMeleeCombos[this->m_nComboSet - 4].damage[this->field_25];
     local_8 = (float)bVar1;
     bVar3 = ((CPed*)(param_2))->IsPlayer();
     if (!bVar3) {
@@ -297,7 +297,7 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
     int iVar6 = (int)(intptr_t)GetAssociation((char*)(intptr_t)(*(int*)&arg2->m_rwObject),0x2a);
     int local_8 = (int)(intptr_t)GetAssociation((char*)(intptr_t)(*(int*)&arg2->m_rwObject),0x2b);
     int iVar7 = (int)(intptr_t)GetAssociation((char*)(intptr_t)(*(int*)&arg2->m_rwObject),0x2c);
-    if ((this->field_26 != 0 || this->field_24 != 0) &&
+    if ((this->field_26 != 0 || this->m_nComboSet != 0) &&
         g_8a1d10 <= Func_CIsqrt()) {
         int iVar1 = (*(int*)&arg2->m_playerData);
         float a10 = *(float*)(iVar1 + 0x10), a0c = *(float*)(iVar1 + 0xc);
@@ -326,8 +326,8 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
             if (iVar5 == 0) iVar5 = AddAnimation((*(int*)&arg2->m_rwObject), 0, 0x29);
             *(float*)(iVar5 + 0x18) = -fVar2;
         }
-        (*(unsigned char*)&this->field_24) = 1;
-        (*(unsigned char*)&this->field_27) = (*(unsigned char*)&this->field_26);
+        (*(unsigned char*)&this->m_nComboSet) = 1;
+        (*(unsigned char*)&this->m_nLastCommand) = (*(unsigned char*)&this->field_26);
         (*(unsigned char*)&this->field_26) = 0;
         return;
     }
@@ -336,7 +336,7 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
     if (iVar6 != 0) *(unsigned int*)(iVar6 + 0x1c) = uVar4;
     if (local_8 != 0) *(unsigned int*)(local_8 + 0x1c) = uVar4;
     if (iVar7 != 0) *(unsigned int*)(iVar7 + 0x1c) = uVar4;
-    (*(unsigned char*)&this->field_24) = 0;
+    (*(unsigned char*)&this->m_nComboSet) = 0;
     (*(unsigned short*)&this->field_26) = 0;
 }
 // 0x63c450
@@ -357,12 +357,12 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     }
     if (((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->GetTaskFighting() != 0) {
         unsigned int uVar10 = (*(unsigned char*)&this->field_25);
-        unsigned int uVar5 = (*(unsigned char*)&this->field_24);
+        unsigned int uVar5 = (*(unsigned char*)&this->m_nComboSet);
         void* fightTask = ((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->GetTaskFighting();
         if (Func_63be90((int)(intptr_t)fightTask, param_3, param_2, uVar5, uVar10)) {
-            int idx = this->field_24 - 4;
+            int idx = this->m_nComboSet - 4;
             arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], gDraft_8a8e58, 1.0f, arg3, 0, 0, 0);
-            if (this->field_24 != 5) return 0;
+            if (this->m_nComboSet != 5) return 0;
             char cv = this->field_25;
             if (cv < 0 || cv > 2) return 0;
             arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + cv], gDraft_8a8e58, 1.0f, arg3, 0, 0, gDraft_946710[cv]);
@@ -370,7 +370,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         }
     }
     GetWeaponInfo_7771e0((int)*(unsigned int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
-    int iVar4 = this->field_24 - 4;
+    int iVar4 = this->m_nComboSet - 4;
     Func_63bfa0((void*)param_2);
     unsigned int uVar6 = _ftol2_sse();
     (*(unsigned char*)&this->field_14) = 0xff;
@@ -384,11 +384,11 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
 
     if ((unsigned int)((unsigned long long)local_18 >> 32) == 0) {
         cVar2 = this->field_25;
-        if (this->field_24 == 5 && cVar2 >= 0 && cVar2 < 3) {
+        if (this->m_nComboSet == 5 && cVar2 >= 0 && cVar2 < 3) {
             arg2->m_audio.Func_4ed9e0(gDraft_ca4964[iVar4 * 0x22 + cVar2], 0.0f, 1.0f, arg3, 0, 0, 0);
             uVar6 = gDraft_946710[this->field_25];
             uVar8 = gDraft_ca4964[iVar4 * 0x22 + this->field_25];
-        } else if (this->field_24 == 7 && this->field_25 == 1) {
+        } else if (this->m_nComboSet == 7 && this->field_25 == 1) {
             arg2->m_audio.Func_4ed9e0(gDraft_ca4968[iVar4 * 0x22], 0.0f, 1.0f, arg3, 0, 0, gDraft_946714);
             int i7 = this->field_25;
             float fVar1 = (float)(int)gDraft_946710[i7];
@@ -404,7 +404,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     } else {
         arg2->m_audio.Func_4ed9e0(gDraft_ca4978[iVar4 * 0x22 + this->field_25], 0.0f, 1.0f, arg3, 0, 0, 0);
         cVar2 = this->field_25;
-        if (this->field_24 != 5 || cVar2 < 0 || cVar2 > 2) goto skip_final;
+        if (this->m_nComboSet != 5 || cVar2 < 0 || cVar2 > 2) goto skip_final;
         uVar6 = gDraft_946710[cVar2];
         uVar8 = gDraft_ca4978[iVar4 * 0x22 + cVar2];
     }
@@ -417,7 +417,7 @@ skip_final:
     CEventSoundQuiet local_60((CEntity*)arg2, gDraft_8a4850, -1, (CVector*)quietPos); // the stack event (0x5fc2f0); its dtor does the reference cleanup + 0x4b3c80
     uVar6 = 0;
     GetEventGlobalGroup()->Add((CEvent*)&local_60, uVar6 != 0);
-    cVar2 = this->field_24;
+    cVar2 = this->m_nComboSet;
     int limit;
     if (cVar2 >= 8 && cVar2 <= 12) {
         limit = 100;
@@ -443,7 +443,7 @@ skip_final:
             local_28.y = 0.0f;
             local_28.z = gDraft_8a1f38;
         }
-        cVar2 = this->field_24;
+        cVar2 = this->m_nComboSet;
         uVar6 = 8;
         if (cVar2 >= 8 && cVar2 <= 12) {
             uVar6 = 0x10;
@@ -502,6 +502,6 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         RegisterReference(ped, 0, (void**)&((CVehicle*)veh)->m_pLastDamageEntity);
     }
     if (*(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
-    ped->m_audio.Func_4ed9e0(gSounds_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22], 0.0f, 1.0f, veh, b, 0, 0);
+    ped->m_audio.Func_4ed9e0(gSounds_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->m_nComboSet) * 0x22], 0.0f, 1.0f, veh, b, 0, 0);
     gFx.Func_4a5cc0(pos, normal, 4);
 }

@@ -24,14 +24,14 @@ extern float g_8a2590; // 0x8a2590
 
 // 0x63f260
 CTaskSimpleThrowProjectile::CTaskSimpleThrowProjectile(CEntity* target, CVector pos) : CTaskSimple() {
-    *(short*)&field_8 = 0;
-    field_a = 0;
-    field_c = 0;
-    field_14 = pos;
-    field_10 = target;
+    *(short*)&m_bIsFinished = 0;
+    m_bButtonReleased = 0;
+    m_Anim = 0;
+    m_TargetPos = pos;
+    m_TargetEntity = target;
     if (target)
-        target->RegisterReference(&field_10);
-    field_20 = gTimeMs;
+        target->RegisterReference(&m_TargetEntity);
+    m_ButtonCounter = gTimeMs;
 }
 
 // 0x63f300
@@ -39,12 +39,12 @@ int CTaskSimpleThrowProjectile::GetTaskType() { return 1018; }
 
 // 0x63f310
 CTaskSimpleThrowProjectile::~CTaskSimpleThrowProjectile() {
-    if (field_c) {
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-        field_c = 0;
+    if (m_Anim) {
+        m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Anim = 0;
     }
-    if (field_10) {
-        field_10->CleanUpOldReference(&field_10);
+    if (m_TargetEntity) {
+        m_TargetEntity->CleanUpOldReference(&m_TargetEntity);
         return;
     }
 }
@@ -52,10 +52,10 @@ CTaskSimpleThrowProjectile::~CTaskSimpleThrowProjectile() {
 // 0x63f390
 bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
     if (b == 2) {
-        if (field_c) {
-            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            field_c->blendDelta = g_8a2478;
-            field_c = 0;
+        if (m_Anim) {
+            m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_Anim->blendDelta = g_8a2478;
+            m_Anim = 0;
         }
         return true;
     }
@@ -63,12 +63,12 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
         unsigned char* o = (unsigned char*)c;
         int r = ((int(__thiscall*)(void*))(*(void***)c)[1])(c);
         if (r == 9 && ((o[0x40] && o[0xc]) || (o[0x25] & 2))) {
-            if (field_c) {
-                field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-                field_c->blendDelta = g_8a2590;
-                field_c = 0;
+            if (m_Anim) {
+                m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                m_Anim->blendDelta = g_8a2590;
+                m_Anim = 0;
             }
-            field_8 = 1;
+            m_bIsFinished = 1;
         }
     }
     return true;
@@ -78,32 +78,32 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
 bool CTaskSimpleThrowProjectile::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
-    if (field_8 || !((wi->flags >> 8) & 1))
+    if (m_bIsFinished || !((wi->flags >> 8) & 1))
         return true;
-    if (!field_c) {
+    if (!m_Anim) {
         Func_645ee0(ped);
         return false;
     }
-    int id = field_c->animId;
+    int id = m_Anim->animId;
     if (id != 0xe5 && id != 0xe6)
         return false;
     float release = wi->field_48;
     if (id == 0xe6)
         release = wi->field_54;
     // the release point lies in the frame this step covers
-    if (!(release < field_c->currentTime) || !(field_c->currentTime - field_c->timeStep <= release))
+    if (!(release < m_Anim->currentTime) || !(m_Anim->currentTime - m_Anim->timeStep <= release))
         return false;
-    if (!(field_c->flags & 1))
+    if (!(m_Anim->flags & 1))
         return false;
     if (ped->IsPlayer()) {
-        if (!field_a)
-            field_20 = gTimeMs - field_20;
-        if (field_20 > 0x215)
-            field_20 = 0x215;
-        ped->m_playerData->m_fAttackButtonCounter = (float)(field_20 * 50.0 / 1000.0);
+        if (!m_bButtonReleased)
+            m_ButtonCounter = gTimeMs - m_ButtonCounter;
+        if (m_ButtonCounter > 0x215)
+            m_ButtonCounter = 0x215;
+        ped->m_playerData->m_fAttackButtonCounter = (float)(m_ButtonCounter * 50.0 / 1000.0);
     }
-    if (field_10)
-        field_14 = *EntityPos(field_10);
+    if (m_TargetEntity)
+        m_TargetPos = *EntityPos(m_TargetEntity);
     CVector v;
     v.x = wi->m_vecFireOffset.x;
     v.y = wi->m_vecFireOffset.y;
@@ -113,7 +113,7 @@ bool CTaskSimpleThrowProjectile::ProcessPed(void* p) {
     RwV3dTransformPoints(&v, &v, 1, (RwMatrix_fx*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
     CVector zero = {0.0f, 0.0f, 0.0f};
     CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
-    w->Func_775590(ped, &v, &v, 0, VectorsDiffer(&field_14, &zero) ? &field_14 : 0, 0);
+    w->Func_775590(ped, &v, &v, 0, VectorsDiffer(&m_TargetPos, &zero) ? &m_TargetPos : 0, 0);
     return false;
 }
 

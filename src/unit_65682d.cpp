@@ -19,18 +19,18 @@ void CTaskSimpleIKPointArm::Func_656830(const char* name, CEntity* entity, int b
     } else {
         m_TargetEntityExisted = 0;
     }
-    field_3c = speed;
+    m_Speed = speed;
     field_2c = boneId;
-    field_30 = offset;
+    m_OffsetPos = offset;
     m_BlendDuration = blendTime;
     int now = gTimeMs;
-    field_4c = 1.0f;
+    m_TargetBlend = 1.0f;
     m_EndTime = now + 999999;
-    field_50 = now + blendTime;
+    m_TargetTime = now + blendTime;
     m_IsBlendingOut = 0;
     if (m_IKChain) {
         ((IKChain_c*)m_IKChain)->Func_635b80((int)m_TargetEntity);
-        ((IKChain_c*)m_IKChain)->Func_635ba0(field_2c, field_30);
+        ((IKChain_c*)m_IKChain)->Func_635ba0(field_2c, m_OffsetPos);
         ((IKChain_c*)m_IKChain)->Func_635bc0(1);
     }
 }

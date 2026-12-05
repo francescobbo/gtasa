@@ -227,19 +227,19 @@ char* CreatePlateTexture(const char* text, char type); // 0x732c10
 // 0x70b0a0
 bool CVehicle::Func_70b0a0(char* mi) {
     char* v = (char*)this;
-    this->field_588 = 0;
+    this->m_pCustomCarPlate = 0;
     if (*(void**)(mi + 0x24) != 0) {
         char* text = ((CVehicleModelInfo*)mi)->GetCustomCarPlateText();
         if (text) {
             char type = mi[0x31];
-            this->field_588 = CreatePlateTexture(text, type);
+            this->m_pCustomCarPlate = CreatePlateTexture(text, type);
             ((CVehicleModelInfo*)mi)->SetCustomCarPlateText(0);
             mi[0x31] = (char)0xff;
             return true;
         }
         char* t = **(char***)(mi + 0x24);
         (*(int*)(t + 0x54))++;
-        this->field_588 = t;
+        this->m_pCustomCarPlate = t;
         return true;
     }
     return false;
@@ -248,7 +248,7 @@ bool CVehicle::Func_70b0a0(char* mi) {
 void RwTextureDestroy(void* texture); // 0x828060
 // 0x70b120
 void CVehicle::ClearVehicleTexture_70b120() {
-    void*& texture = this->field_588;
+    void*& texture = this->m_pCustomCarPlate;
     if (texture) {
         RwTextureDestroy(texture);
         texture = 0;
@@ -1804,7 +1804,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     this->m_nAdditionalProjectileWeaponFiringTime = 0;
     this->m_nTimeForMinigunFiring = 0;
     this->m_pLastDamageEntity = 0;
-    this->field_48c = 0;
+    this->m_pEntityWeAreOn = 0;
     (*(short*)&this->field_511) = 0; // one short store over field_511 and field_512
     ((char*)v)[0x51a] = 0;
     ((char*)v)[0x540] = 0;
@@ -1820,16 +1820,16 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     (*(int*)&this->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
     this->m_nRemapTxd = -1;
     this->m_nPreviousRemapTxd = -1;
-    this->field_59c = 0;
+    this->m_pRemapTexture = 0;
     this->m_pOverheatParticle = 0;
     (*(int*)&this->m_pFireParticle) = 0;
-    this->field_580 = 0;
-    this->field_588 = 0;
+    this->m_pDustParticle = 0;
+    this->m_pCustomCarPlate = 0;
     for (int i = 0; i < 15; i++)
         ((short*)((char*)v + 0x43a))[i] = -1;
     ((char*)v)[0x4a8] &= 0x9f;
     this->m_fWheelScale = 1.0f;
-    (*(short*)&this->field_489) = 0;
+    (*(short*)&this->m_nWindowsOpenFlags) = 0;
     ((char*)v)[0x51b] = 0;
     ((char*)v)[0x513] = 0;
     this->m_fDirtLevel = (float)(rand() % 15);
@@ -1868,7 +1868,7 @@ void CVehicle::Func_710560() {
         ((CAutomobile*)this)->Func_6d0b50((CAutomobile*)model);
     short& currentTxd = this->m_nPreviousRemapTxd;
     short& pendingTxd = this->m_nRemapTxd;
-    void*& texture = this->field_59c;
+    void*& texture = this->m_pRemapTexture;
     if (pendingTxd >= 0) {
         if (gVehicleTxdStreamingStatus_710[pendingTxd][0] == 1) {
             if (texture) {
@@ -2986,7 +2986,7 @@ CVehicle::~CVehicle() {
     RecordVehicleDeleted(this);
     this->m_nAlarmState = 0;
     if (this->m_nPreviousRemapTxd != -1) {
-        this->field_59c = 0;
+        this->m_pRemapTexture = 0;
         RemoveTxdRef_766090(this->m_nPreviousRemapTxd);
         this->m_nPreviousRemapTxd = -1;
         this->m_nRemapTxd = -1;
@@ -3026,9 +3026,9 @@ CVehicle::~CVehicle() {
             gFxManager.DestroyFxSystem((CFxSystem*)(((void**)((char*)v + 0x578))[k]));
             ((void**)((char*)v + 0x578))[k] = 0;
         }
-    if (this->field_588) {
-        RwTextureDestroy(this->field_588);
-        this->field_588 = 0;
+    if (this->m_pCustomCarPlate) {
+        RwTextureDestroy(this->m_pCustomCarPlate);
+        this->m_pCustomCarPlate = 0;
     }
     int r = FindRecord((intptr_t)(char*)v + 0x1d);
     if (r >= 0)
@@ -4738,7 +4738,7 @@ void CVehicle::DeleteRwObject() {
     unsigned short id = idx[0];
     short m1 = -1;
     if (m1 != (short)id) {
-        this->field_59c = 0;
+        this->m_pRemapTexture = 0;
         RemoveTxdRef_766090((short)id);
         int r = -1; // sic: the original ORs the (void) result with -1
         idx[0] = (unsigned short)r;

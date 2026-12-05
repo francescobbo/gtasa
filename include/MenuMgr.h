@@ -77,7 +77,7 @@ public:
     unsigned char field_8;                 // +0x8 (briefs page: the index of the first brief shown; up to 0x13, down to 4)
     char pad_9[0x17];                      // +0x9
     unsigned char field_20;                // +0x20 (set to 1 in the same init that sets +0x4 to 150; no read seen yet)
-    char field_21; // +0x21
+    char m_bHudOn; // +0x21 (gta-reversed, by use)
     char pad_22[0x2];
     int field_24; // +0x24
     char pad_28[4]; // +0x28 (gta-reversed field_28, no use seen)
@@ -92,29 +92,29 @@ public:
     int m_KeyPressedCode; // +0x38 RsKeyCodes in gta-reversed, -1 = no key (the pressed key of the rebind page)
     int field_3c;   // +0x3c
     float field_40; // +0x40
-    char field_44;  // +0x44
-    char field_45;  // +0x45
-    char field_46;  // +0x46
-    char field_47;  // +0x47
-    char field_48;  // +0x48
-    char field_49;  // +0x49
-    char field_4a;  // +0x4a
-    char field_4b;  // +0x4b
-    char field_4c;  // +0x4c
-    char field_4d;  // +0x4d
-    char field_4e;  // +0x4e
-    char field_4f;  // +0x4f
-    char field_50;  // +0x50
-    char field_51;  // +0x51
-    char field_52;  // +0x52
+    char m_bShowSubtitles;  // +0x44 (gta-reversed, by use)
+    char m_ShowLocationsBlips;  // +0x45 (gta-reversed, by use)
+    char m_ShowContactsBlips;  // +0x46 (gta-reversed, by use)
+    char m_ShowMissionBlips;  // +0x47 (gta-reversed, by use)
+    char m_ShowOtherBlips;  // +0x48 (gta-reversed, by use)
+    char m_ShowGangAreaBlips;  // +0x49 (gta-reversed, by use)
+    char m_bMapLegend;  // +0x4a (gta-reversed, by use)
+    char m_bWidescreenOn;  // +0x4b (gta-reversed, by use)
+    char m_bPrefsFrameLimiter;  // +0x4c (gta-reversed, by use)
+    char m_bRadioAutoSelect;  // +0x4d (gta-reversed, by use)
+    char m_PrefsAudioOutputMode;  // +0x4e (gta-reversed, by use)
+    char m_nSfxVolume;  // +0x4f (gta-reversed, by use)
+    char m_nRadioVolume;  // +0x50 (gta-reversed, by use)
+    char m_bRadioEq;  // +0x51 (gta-reversed, by use)
+    char m_nRadioStation;  // +0x52 (gta-reversed, by use)
     char pad_53; // +0x53
     int m_nCurrentScreenItem; // +0x54 (gta-reversed m_nCurrentScreenItem, by use: the option index into gMenuPages_940a32)
     unsigned char field_58; // +0x58
-    unsigned char field_59; // +0x59 (set at the start of the map page's draw 0x588dc0, cleared at its end)
+    unsigned char m_bDrawingMap; // +0x59 (set at the start of the map page's draw 0x588dc0, cleared at its end) (gta-reversed, by use)
     unsigned char field_5a; // +0x5a (cleared as a short together with +0x5b)
-    unsigned char field_5b; // +0x5b
+    unsigned char m_bAllStreamingStuffLoaded; // +0x5b (gta-reversed, by use)
     unsigned char field_5c; // +0x5c (flag; read by Func_58f1f0)
-    unsigned char field_5d; // +0x5d (0xc33995; cleared together with +0x5e as one word)
+    unsigned char m_bStartGameLoading; // +0x5d (0xc33995; cleared together with +0x5e as one word) (gta-reversed, by use)
     unsigned char field_5e; // +0x5e
     unsigned char field_5f; // +0x5f (cleared as a short together with +0x60)
     unsigned char field_60; // +0x60

@@ -35,7 +35,7 @@ public:
     void Func_60a8b0(class CPed* ped, class CTask* task); // 0x60a8b0 the ped's task (+0x2c entry, 0xc9671c)
     bool Func_60abb0(class CPed* ped);                    // 0x60abb0 the ped joins +0xc and goes to its place
     void* m_Fx;                                        // +0x4 the 2d effect (0x606eb0) (gta-reversed, by use)
-    class CEntity* field_8;                               // +0x8 its entity
+    class CEntity* m_Entity;                               // +0x8 its entity (gta-reversed, by use)
     class CPed** field_c;                                 // +0xc a ped list (first, last, end, allocator)
     class CPed** field_10;                                // +0x10
     class CPed** field_14;                                // +0x14

@@ -23,8 +23,8 @@ int CTaskSimpleCarCloseDoorFromOutside::GetTaskType() { return 806; }
 
 // 0x66b580
 CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside() {
-    if (field_10) {
-        field_10->CleanUpOldReference((CEntity**)&field_10);
+    if (m_veh) {
+        m_veh->CleanUpOldReference((CEntity**)&m_veh);
     }
     if (field_c) {
         ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
@@ -34,7 +34,7 @@ CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside() {
 
 // 0x66b5f0
 bool CTaskSimpleCarCloseDoorFromOutside::SetPedPosition(void* p0) {
-    field_18->Func_677940((CPed*)p0, field_10, (void*)(intptr_t)field_c);
+    m_lineUpTask->Func_677940((CPed*)p0, m_veh, (void*)(intptr_t)field_c);
     return true;
 }
 
@@ -42,23 +42,23 @@ bool CTaskSimpleCarCloseDoorFromOutside::SetPedPosition(void* p0) {
 // and its group from the vehicle's anim group (handling +0xde)
 // 0x66b610
 void CTaskSimpleCarCloseDoorFromOutside::GetAnimIds_66b610(int* group, int* anim) {
-    switch (field_14) {
+    switch (m_door) {
         case 8: *anim = 0x17d; break;
         case 9: *anim = 0x17f; break;
         case 10: *anim = 0x17c; break;
         case 11: *anim = 0x17e; break;
     }
-    char* handling = (char*)((CVehicle*)field_10)->m_pHandlingData;
+    char* handling = (char*)((CVehicle*)m_veh)->m_pHandlingData;
     *group = gVehicleAnimGroups[*(unsigned char*)(handling + 0xde)].Func_71e250(*anim);
 }
 
 // 0x6740e0
 bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(void* ped) {
-    if (field_8)
+    if (m_animHasFinished)
         return true;
-    if (!field_10)
+    if (!m_veh)
         return true;
-    unsigned char f = (unsigned char)gVehicleAnimGroups[((CVehicle*)field_10)->m_pHandlingData[0xde]].flags;
+    unsigned char f = (unsigned char)gVehicleAnimGroups[((CVehicle*)m_veh)->m_pHandlingData[0xde]].flags;
     unsigned char n = ~f;
     if (!(n & 1))
         return true;
@@ -72,6 +72,6 @@ bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(void* ped) {
     GetAnimIds_66b610(&group, (int*)&ped); // the anim id lands in the argument's slot
     // slot 28's last argument is a float; Vehicle.h declares it int
     typedef void(__thiscall * Vfunc28Float)(CVehicle*, CPed*, int, int, int, float);
-    ((Vfunc28Float)(*(void***)field_10)[28])(field_10, p, field_14, group, (intptr_t)ped, ((CAnimBlendAssociation*)field_c)->currentTime);
+    ((Vfunc28Float)(*(void***)m_veh)[28])(m_veh, p, m_door, group, (intptr_t)ped, ((CAnimBlendAssociation*)field_c)->currentTime);
     return false;
 }

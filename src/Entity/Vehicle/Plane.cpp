@@ -365,7 +365,7 @@ void CPlane::Render() {
 }
 
 // 0x6ff930
-void CPlane::Func_6ff930() { field_9c0 = gTimeMs + -20000; }
+void CPlane::Func_6ff930() { m_nStartedFlyingTime = gTimeMs + -20000; }
 
 // 0x6ff9c0
 void CPlane::SetupDamageAfterLoad() { m_vehicleFlagBytes[2] &= 0xfe; }
@@ -1046,7 +1046,7 @@ void CPlane::BlowUpCar(int param_2, int) {
     int iVar4 = param_2;
     if (param_2 == iVar5 || (iVar5 = (intptr_t)FindPlayerVehicle(-1, false), iVar4 == iVar5)) {
         CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
-        info.field_140 += 0x14;
+        info.m_nHavocCaused += 0x14;
         info.m_fCurrentChaseValue = (float)(info.m_fCurrentChaseValue + g_8a17c8);
         int r = DraftCall_00853e0c();
         param_2 = r % 6000 + 4000;

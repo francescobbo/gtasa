@@ -63,7 +63,7 @@ void CBike::PlaceOnRoadProperly() {
     if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         fz = *(float*)(col + 8);
         this->m_FrontCollPoly.lighting = *(unsigned char*)(col + 0x25);
-        this->field_48c = hit;
+        this->m_pEntityWeAreOn = hit;
         unsigned hf = hit->m_flags;
         b->m_flags ^= (b->m_flags ^ hf) & 0x40000000;
         b->m_flags = (hf ^ b->m_flags) & 0x7fffffff ^ hf;
@@ -76,7 +76,7 @@ void CBike::PlaceOnRoadProperly() {
     if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         rz = *(float*)(col + 8);
         this->m_RearCollPoly.lighting = *(unsigned char*)(col + 0x25);
-        this->field_48c = hit;
+        this->m_pEntityWeAreOn = hit;
         unsigned hf = hit->m_flags;
         b->m_flags ^= (b->m_flags ^ hf) & 0x40000000;
         b->m_flags = (hf ^ b->m_flags) & 0x7fffffff ^ hf;
@@ -266,7 +266,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
             }
             bike[0xba] = point[0x23];
             if (otherType == 1) {
-                this->field_48c = other;
+                this->m_pEntityWeAreOn = other;
                 m_flags = (m_flags & ~0xc0000000) | (other->m_flags & 0xc0000000);
             }
         }

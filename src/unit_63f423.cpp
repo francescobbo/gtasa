@@ -7,11 +7,11 @@
 
 // 0x63f4b0
 void ThrowAnimFinishCB(int a0, CTaskSimpleThrowProjectile* p1) {
-    p1->field_c = 0;
+    p1->m_Anim = 0;
     if (!p1->field_9) {
         p1->field_9 = 1;
     } else {
-        p1->field_8 = 1;
+        p1->m_bIsFinished = 1;
     }
 }
 
@@ -23,7 +23,7 @@ void CTaskSimpleThrowProjectile::Func_63f430(char a, int b, int c) {
         return;
     }
     if (a && !*(self + 0xa)) {
-        this->field_20 = gTimeMs - this->field_20;
+        this->m_ButtonCounter = gTimeMs - this->m_ButtonCounter;
         *(self + 0xa) = 1;
     }
     if (b) {
@@ -38,8 +38,8 @@ void CTaskSimpleThrowProjectile::Func_63f430(char a, int b, int c) {
     }
     if (c) {
         int* v = (int*)c;
-        (*(int*)&this->field_14.x) = v[0];
-        (*(int*)&this->field_14.y) = v[1];
-        (*(int*)&this->field_14.z) = v[2];
+        (*(int*)&this->m_TargetPos.x) = v[0];
+        (*(int*)&this->m_TargetPos.y) = v[1];
+        (*(int*)&this->m_TargetPos.z) = v[2];
     }
 }

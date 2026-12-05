@@ -19,10 +19,10 @@ public:
     CPed* m_ped;                                                        // +0x0
     float field_4;                                                      // +0x4
     float field_8;                                                      // +0x8
-    float field_c;                                                      // +0xc
-    float field_10;                                                     // +0x10
-    float field_14;                                                     // +0x14
-    float field_18;                                                     // +0x18
+    float m_fSlopePitch;                                                      // +0xc (gta-reversed, by use)
+    float m_fSlopePitchLimitMult;                                                     // +0x10 (gta-reversed, by use)
+    float m_fSlopeRoll;                                                     // +0x14 (gta-reversed, by use)
+    float m_fBodyRoll;                                                     // +0x18 (gta-reversed, by use)
     unsigned m_flags;                                                   // +0x1c (bits 1 and 2 cleared / set in Ped.cpp)
 };
 typedef char CPedIK_size_check[sizeof(CPedIK) == 0x20 || sizeof(void*) != 4 ? 1 : -1];

@@ -13,16 +13,16 @@ extern float g_8add80; // 0x8add80
 
 // 0x6542a0
 CTaskComplexSunbathe::CTaskComplexSunbathe(CEntity* t, unsigned char b) {
-    field_c = b;
-    field_d = field_e = field_f = field_10 = 0;
+    m_bStartStanding = b;
+    field_d = m_bBeachAnimsReferenced = m_bSunbatheAnimsReferenced = m_bAborted = 0;
     field_14.start = 0;
     field_14.length = 0;
     field_14.set = false;
     field_14.reset = false;
-    field_34 = t;
+    m_pTowel = t;
     if (t) {
-        t->RegisterReference(&field_34);
-        ((char*)field_34)[0x13c] = 5;
+        t->RegisterReference(&m_pTowel);
+        ((char*)m_pTowel)[0x13c] = 5;
     }
     m_pBeachAnimBlock = CAnimManager::GetAnimationBlock("beach");
     m_BeachAnimBlockIndex = CAnimManager::GetAnimationBlockIndex("beach");
@@ -40,7 +40,7 @@ bool CTaskComplexSunbathe::MakeAbortable(void* a, int b, void* c) {
         if (((CEvent*)c)->GetEventType() == 3) return false;
     }
     if (m_pSubTask->MakeAbortable(a, b, c)) {
-        field_10 = 1;
+        m_bAborted = 1;
         return true;
     }
     return false;
@@ -63,8 +63,8 @@ int Func_654450() {
 // True unless the player is in a vehicle moving faster than the threshold (sum of squared move speed).
 bool CTaskComplexSunbathe::Func_6544a0() {
     CPlayerPed* p = gPlayerInfos[gPlayerIndex].m_ped;
-    CVehicle* v = (CVehicle*)p->field_58c;
-    if (!(p->field_46c & 0x100) || !v) return true;
+    CVehicle* v = (CVehicle*)p->m_pVehicle;
+    if (!(p->m_nPedFlags & 0x100) || !v) return true;
     float s = v->m_moveSpeed[1] * v->m_moveSpeed[1] + v->m_moveSpeed[0] * v->m_moveSpeed[0] +
               v->m_moveSpeed[2] * v->m_moveSpeed[2];
     if (s <= g_8add80) return true;

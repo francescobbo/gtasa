@@ -6,7 +6,7 @@
 // (RegisterScript, FindByName), the offset at +0x1c; field_0, field_4, field_6 are not named yet
 struct CStreamedScriptInfo {
     int field_0;     // +0x0
-    char field_4;    // +0x4
+    char m_NumberOfUsers;    // +0x4 (gta-reversed, by use)
     char pad_5[0x1]; // +0x5
     short m_IndexUsedByScriptFile;   // +0x6 (gta-reversed, by use)
     char name[0x14]; // +0x8
@@ -30,7 +30,7 @@ public:
     void Remove(int index);                       // 0x4760e0 (the entry's buffer freed)
     short Find(short id);                          // 0x476010  (from TheScripts.cpp)
     CStreamedScriptInfo entries[82];               // +0x0
-    int field_a40;                                 // +0xa40 "largest" (unit_4756df.cpp comment)
+    int m_nLargestExternalSize;                                 // +0xa40 "largest" (unit_4756df.cpp comment) (gta-reversed, by use)
     unsigned short m_count;                        // +0xa44 number of registered scripts
     char pad_a46[2];
 };

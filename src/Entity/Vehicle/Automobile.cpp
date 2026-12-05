@@ -382,7 +382,7 @@ void CAutomobile::Func_6d0b50(CAutomobile* p0) {
     if (a) {
         int* tex = (int*)*a;
         ++tex[0x54 / 4];
-        int m = (intptr_t)this->field_588;
+        int m = (intptr_t)this->m_pCustomCarPlate;
         g_ca8080 = (intptr_t)tex;
         RpMaterialSetTexture_7823b0((intptr_t)a, m);
     }
@@ -1455,7 +1455,7 @@ void CAutomobile::VehicleDamage(float imp, unsigned short piece, CEntity* by, CV
         }
         if (!by)
             goto notBuilding;
-        if ((by->m_typeStatus & 7) == 3 && (((CPed*)by)->field_46c & 1)) {
+        if ((by->m_typeStatus & 7) == 3 && (((CPed*)by)->m_nPedFlags & 1)) {
             // a ped pushing: its own push along its forward axis
             CMatrix* bm = ((CPlaceable*)by)->m_matrix;
             float k = ((CPed*)by)->field_4dc;
@@ -1822,9 +1822,9 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     component->m_buoyancyConstant = 0.1066666767001152f;
     component->SetIsStatic(0);
     component->m_objectFlags = (component->m_objectFlags & ~1u) | 0x80;
-    component->field_14c[0] = this->m_nPrimaryColor;
-    component->field_14c[1] = this->m_nSecondaryColor;
-    component->Func_5b6230((int)(intptr_t)this->field_59c, this->m_nPreviousRemapTxd);
+    component->m_nCarColor[0] = this->m_nPrimaryColor;
+    component->m_nCarColor[1] = this->m_nSecondaryColor;
+    component->Func_5b6230((int)(intptr_t)this->m_pRemapTexture, this->m_nPreviousRemapTxd);
 
     ++gNumTempObjects;
     if (gNumTempObjects > 20)
@@ -2999,7 +2999,7 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
                 }
                 (*(char*)&this->m_nContactSurface) = cp->surfaceB;
                 if ((other->m_typeStatus & 7) == 1) {
-                    this->field_48c = other;
+                    this->m_pEntityWeAreOn = other;
                     m_flags = (m_flags & ~0x40000000) | (other->m_flags & 0x40000000);
                     m_flags = (m_flags & 0x7fffffff) | (other->m_flags & 0x80000000);
                 }
@@ -3146,7 +3146,7 @@ void CAutomobile::AutomobileSetup() {
     bool found = false;
     if (ProcessVerticalLine(&fp, fp.z + 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         z = *(float*)(cp + 8);
-        this->field_48c = hit;
+        this->m_pEntityWeAreOn = hit;
         found = true;
         m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
         m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
@@ -3154,7 +3154,7 @@ void CAutomobile::AutomobileSetup() {
     if (ProcessVerticalLine(&fp, fp.z - 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         if (!found || fabs(fp.z - *(float*)(cp + 8)) < fabs(fp.z - z)) {
             z = *(float*)(cp + 8);
-            this->field_48c = hit;
+            this->m_pEntityWeAreOn = hit;
             m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
             m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
         }
@@ -3168,7 +3168,7 @@ void CAutomobile::AutomobileSetup() {
     found = false;
     if (ProcessVerticalLine(&rp, rp.z + 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         z = *(float*)(cp + 8);
-        this->field_48c = hit;
+        this->m_pEntityWeAreOn = hit;
         found = true;
         m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
         m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
@@ -3176,7 +3176,7 @@ void CAutomobile::AutomobileSetup() {
     if (ProcessVerticalLine(&rp, rp.z - 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         if (!found || fabs(rp.z - *(float*)(cp + 8)) < fabs(rp.z - z)) {
             z = *(float*)(cp + 8);
-            this->field_48c = hit;
+            this->m_pEntityWeAreOn = hit;
             m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
             m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
         }
@@ -3543,7 +3543,7 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     else
         this->m_airResistance = *(float*)(hd + 0x10);
     (*(int*)&this->m_wMiscComponentAngle) = 0;
-    this->field_8ac = 0.0f;
+    this->m_fRotationBalance = 0.0f;
     (*(int*)&this->m_nBusDoorTimerEnd) = 0;
     this->m_fAircraftGoToHeading = 0.0f;
     (*(int*)&this->m_nBusDoorTimerStart) = 0;
@@ -3586,8 +3586,8 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     this->m_fDoomHorizontalRotation = 0.05f;
     this->m_fPropRotate = 0.0f;
     this->m_fForcedOrientation = -1.0f;
-    this->field_948 = 0.0f;
-    this->field_944 = 0.0f;
+    this->RightDoorOpenForDriveBys = 0.0f;
+    this->LeftDoorOpenForDriveBys = 0.0f;
     if ((unsigned short)m == 0xfffe) {
         // the frames at +0x650 / +0x65c: the second hidden, the first moved next to it
         ((char*)GetFirstObject(this->m_aCarNodes[5]))[2] = 0;
@@ -6267,10 +6267,10 @@ void CAutomobile::CloseBoot() {
 // 0x6deb10
 void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
     if ((this->m_nVehicleSubType != 3 || this->m_wheelSpeed[1] <= (float)d6c_8bc628) && this->m_nVehicleSubType != 4) {
-        if (this->field_580 != 0) {
-            ((CFxSystem*)this->field_580)->Kill();
+        if (this->m_pDustParticle != 0) {
+            ((CFxSystem*)this->m_pDustParticle)->Kill();
             this->m_heliDustFxTimeConst = 0.0f;
-            this->field_580 = 0;
+            this->m_pDustParticle = 0;
         }
         return;
     }
@@ -6296,10 +6296,10 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
     float dy = pos[1] - camPos[1];
     float dz = pos[2] - camPos[2];
     if (dx * dx + dy * dy + dz * dz >= d6c_8a1fdc || (pos[2] - groundZ) >= maxH) {
-        if (this->field_580 != 0) {
-            ((CFxSystem*)this->field_580)->Kill();
+        if (this->m_pDustParticle != 0) {
+            ((CFxSystem*)this->m_pDustParticle)->Kill();
             this->m_heliDustFxTimeConst = 0.0f;
-            this->field_580 = 0;
+            this->m_pDustParticle = 0;
         }
         return;
     }
@@ -6310,19 +6310,19 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
             ((CEventGroup*)GetEventGlobalGroup())->Add(&ev, false);
         }
     }
-    if (this->field_580 == 0) {
+    if (this->m_pDustParticle == 0) {
         CVector zero;
         zero.x = 0.0f;
         zero.y = 0.0f;
         zero.z = 0.0f;
         CFxSystem* fx = gFxManager.CreateFxSystemByName("heli_dust", &zero, (RwMatrix_fx*)0, 1);
-        this->field_580 = fx;
+        this->m_pDustParticle = fx;
         if (fx != 0) {
             fx->SetLocalParticles(1);
             fx->Play();
         }
     }
-    CFxSystem* fx = ((CFxSystem*)this->field_580);
+    CFxSystem* fx = ((CFxSystem*)this->m_pDustParticle);
     if (fx == 0) return;
     pos = (*(int*)&this->m_matrix) ? (float*)((*(int*)&this->m_matrix) + 0x30) : (float*)((char*)this + 4);
     float intensity = ((maxH - (pos[2] - groundZ)) / maxH) * param_2;

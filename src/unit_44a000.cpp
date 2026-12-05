@@ -649,8 +649,8 @@ void GiveDetonator_44b530() {
     ped->GiveWeapon(0x28, 1, 1);
     *(int*)((char*)ped + 0x5a4 + slot * 0x1c) = 0;
     ((char*)ped->m_playerData)[0x20] = (char)slot;
-    if (ped->field_70c != 0x37)
-        ped->field_70c = 0x28;
+    if (ped->m_nSavedWeapon != 0x37)
+        ped->m_nSavedWeapon = 0x28;
 }
 
 // p inside the garage box: base +0..+8, z up to +0x1c, edge directions +0xc / +0x14 with lengths +0x20 / +0x24
@@ -1364,7 +1364,7 @@ void CObject::Func_44d860() {
     signed char idx = ((char*)obj)[0x147];
     if (idx < 0)
         return;
-    char* base = (*(char**)&this->field_170);
+    char* base = (*(char**)&this->m_pDummyObject);
     CVector bpv = *(*(char**)(base + 0x14) ? (CVector*)(*(char**)(base + 0x14) + 0x30) : (CVector*)(base + 4));
     CGarage* g = &gGarages[idx];
     char* bbox = *(char**)(((char*)gModelInfos[this->m_modelIndex]) + 0x14);
@@ -1582,8 +1582,8 @@ void CGarage::Update(int index) {
     if (m_nType != 0xd &&state < 6 && ((char*)FindPlayerPed(-1)) && !(flags & 0x20)) {
         CVehicle* veh = (CVehicle*)((char*)FindPlayerVehicle(-1, false));
         char* e = (char*)((char*)FindPlayerPed(-1));
-        if ((((CPed*)((char*)FindPlayerPed(-1)))->field_46c & 0x100) && ((char*)((CPed*)((char*)FindPlayerPed(-1)))->field_58c) && (((CPed*)((char*)FindPlayerPed(-1)))->field_58c)->m_modelIndex == 0x23b)
-            e = ((char*)((CPed*)((char*)FindPlayerPed(-1)))->field_58c);
+        if ((((CPed*)((char*)FindPlayerPed(-1)))->m_nPedFlags & 0x100) && ((char*)((CPed*)((char*)FindPlayerPed(-1)))->m_pVehicle) && (((CPed*)((char*)FindPlayerPed(-1)))->m_pVehicle)->m_modelIndex == 0x23b)
+            e = ((char*)((CPed*)((char*)FindPlayerPed(-1)))->m_pVehicle);
         if (IsEntityEntirelyInside3D((CEntity*)e, 0.25f) == true) {
             g_9e3a74 = 1;
             gGarageInside = this;

@@ -68,7 +68,7 @@ void* CTaskComplexWanderCop::ControlSubTask(void* p) {
     }
     if (m_pSubTask->GetTaskType() == 0x44f)
         return m_pSubTask;
-    if (!field_28)
+    if (!m_pGoToPointAndStandStillTask)
         return CTaskComplexWander::ControlSubTask(ped);
     return sub;
 }

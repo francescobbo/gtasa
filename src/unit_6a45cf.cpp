@@ -10,8 +10,8 @@ void Func_6a45d0(CAnimBlendAssociation* anim, void* data) {
     CTaskSimpleInAir* task = (CTaskSimpleInAir*)data;
     if (task) {
         if (anim) {
-            if (task->field_1c == anim) {
-                task->field_1c = 0;
+            if (task->m_pAnim == anim) {
+                task->m_pAnim = 0;
             }
         }
     }

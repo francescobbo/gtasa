@@ -17,8 +17,8 @@ void Func_6a4720(CAnimBlendAssociation* anim, char* data) {
 
 // 0x6a4760
 bool CTaskSimpleLand::Func_6a4760() {
-    if (field_8 && field_8->currentTime >= 0.1f) {
-        if (field_8->currentTime - field_8->timeStep < 0.1f)
+    if (m_pAnim && m_pAnim->currentTime >= 0.1f) {
+        if (m_pAnim->currentTime - m_pAnim->timeStep < 0.1f)
             return true;
     }
     return false;
@@ -26,8 +26,8 @@ bool CTaskSimpleLand::Func_6a4760() {
 
 // 0x6a47a0
 bool CTaskSimpleLand::Func_6a47a0() {
-    if (field_8 && field_8->currentTime >= 0.2f) {
-        if (field_8->currentTime - field_8->timeStep < 0.2f)
+    if (m_pAnim && m_pAnim->currentTime >= 0.2f) {
+        if (m_pAnim->currentTime - m_pAnim->timeStep < 0.2f)
             return true;
     }
     return false;

@@ -9,16 +9,16 @@ public:
     void Construct(CPed* ped); // 0x5f00b0 from the ped
     void Extract(CPed* ped);   // 0x5f0190 into the ped
     float m_pos[3];            // +0x0
-    float field_c;             // +0xc ped +0x540
-    float field_10;            // +0x10 ped +0x548
+    float m_Health;             // +0xc ped +0x540 (gta-reversed, by use)
+    float m_Armour;            // +0x10 ped +0x548 (gta-reversed, by use)
     CWeapon m_weapons[13];     // +0x14
-    char field_180;            // +0x180 ped +0x484 (created by)
-    char field_181;            // +0x181 ped +0x718 (current weapon slot)
-    unsigned char field_182;   // +0x182 ped area (+0x2f)
+    char m_CreatedBy;            // +0x180 ped +0x484 (created by) (gta-reversed, by use)
+    char m_ActiveWeaponSlot;            // +0x181 ped +0x718 (current weapon slot) (gta-reversed, by use)
+    unsigned char m_AreaCode;   // +0x182 ped area (+0x2f) (gta-reversed, by use)
     char pad_183;
-    int field_184;  // +0x184 entry exit pool index of ped +0x78c, or -1
-    char field_188; // +0x188 ped +0x72d
-    char field_189; // +0x189 ped +0x72e
+    int m_EnexIndex;  // +0x184 entry exit pool index of ped +0x78c, or -1 (gta-reversed, by use)
+    char m_FightingStyle; // +0x188 ped +0x72d (gta-reversed, by use)
+    char m_AllowedAttackMoves; // +0x189 ped +0x72e (gta-reversed, by use)
     char pad_18a[2];
 };
 typedef char CPedSaveStructure_size_check[sizeof(CPedSaveStructure) == 0x18c || sizeof(void*) != 4 ? 1 : -1];

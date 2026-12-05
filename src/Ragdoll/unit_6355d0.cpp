@@ -462,12 +462,12 @@ void CIkMgr::Func_636750(const char* a1, CPed* ped, CEntity* a3, int a4, int a5,
         t->AddIKChainTask(nt, 0);
         return;
     }
-    if (a10 < s->field_59)
+    if (a10 < s->m_nPriority)
         return;
     if (a7) {
-        if (!s->field_58)
+        if (!s->m_bUseTorso)
             a7 = false;
-    } else if (s->field_58) {
+    } else if (s->m_bUseTorso) {
         Func_636020(ped, 250);
         return;
     }

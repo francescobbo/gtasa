@@ -47,7 +47,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(void* p) {
         ((CFire*)ped->field_730)->Func_549220();
         return true;
     }
-    if ((CPed*)gPlayerInfos[0].m_ped == ped && gPlayerInfos[0].field_14e != r)
+    if ((CPed*)gPlayerInfos[0].m_ped == ped && gPlayerInfos[0].m_bFireProof != r)
         return r;
     float out[3];
     out[0] = 0.0f;
@@ -59,7 +59,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(void* p) {
             return true;
         if (Func_54d7f0())
             ped->Say(0x15a, r, 0.1f, r, r, r);
-        CEventDamage ev(0, gTimeMs, 0x25, 3, r, r, (ped->field_46c >> 8) & 1);
+        CEventDamage ev(0, gTimeMs, 0x25, 3, r, r, (ped->m_nPedFlags >> 8) & 1);
         ev.response = *(CDamageResponse*)out;
         ped->GetIntelligence()->GetEventGroup()->Add(&ev, false);
         field_14 = 1;

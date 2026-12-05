@@ -564,7 +564,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 return 0;
             }
             ped->RestoreSavedWeaponSlot_602940();
-            if (ped->field_46c & 0x100)
+            if (ped->m_nPedFlags & 0x100)
                 ped->SelectWeaponForVehicle(0);
             return 0;
         }
@@ -572,8 +572,8 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CollectParameters(1);
             CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
             char* e = (char*)ped;
-            if ((ped->field_46c & 0x100) && (((char*)ped->field_58c)))
-                e = (((char*)ped->field_58c));
+            if ((ped->m_nPedFlags & 0x100) && (((char*)ped->m_pVehicle)))
+                e = (((char*)ped->m_pVehicle));
             float m = ((CVector*)(e + 0x44))->Magnitude();
             gScriptParams[0].fParam = (float)(m * 50.0);
             StoreParameters(1);

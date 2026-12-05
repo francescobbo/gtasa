@@ -13,7 +13,7 @@
 CAnimBlendAssociation* GetAssociation(char* clump, int id);         // 0x4e07c0
 
 // 0x651410
-CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie((CVehicle*)(intptr_t)field_c, m_nTargetDoor, m_nDelayTime); }
+CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie((CVehicle*)(intptr_t)m_pTargetVehicle, m_nTargetDoor, m_nDelayTime); }
 
 // 0x651480
 int CTaskComplexLeaveCarAndDie::GetTaskType() { return 705; }
@@ -62,11 +62,11 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
         field_c = gTimeMs;
         field_10 = field_8;
         field_14 = 1;
-        if (!(ped->field_46c & 0x100)) {
+        if (!(ped->m_nPedFlags & 0x100)) {
             ped->SetMoveState(1);
             ped->field_538 = 1;
             CPedIntelligence* in = (CPedIntelligence*)ped->m_intelligence;
-            if ((ped->field_46c & 0x4000000) && in->GetTaskDuck(0))
+            if ((ped->m_nPedFlags & 0x4000000) && in->GetTaskDuck(0))
                 ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))->Func_6c06f0(0.0f, 0.0f);
             else
                 CAnimManager::BlendAnimation(ped->m_rwObject,ped->m_animGroup, 3, field_1c);
@@ -74,7 +74,7 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
                 ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         }
     }
-    if ((ped->field_46c & 0x4000000) && ((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))
+    if ((ped->m_nPedFlags & 0x4000000) && ((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))
         ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))->Func_6c06f0(0.0f, 0.0f);
     else
         ped->SetMoveState(1);
@@ -95,7 +95,7 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
 }
 
 // 0x6517c0
-CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(char a0) { field_8 = a0; }
+CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(char a0) { m_StayInSamePlace = a0; }
 
 // 0x6517e0
 int CTaskSimpleSetStayInSamePlace::GetTaskType() { return 204; }
@@ -134,48 +134,48 @@ int CTaskSimpleDie::GetTaskType() { return 212; }
 
 // 0x651c20 target: ??0CTaskSimpleDie@@QAE@HHMM@Z
 CTaskSimpleDie::CTaskSimpleDie(int group, int id, float blend, float speed) {
-    field_18 = blend;
+    m_blendDelta = blend;
     int i = id;
-    field_8 = group;
-    field_1c = speed;
-    field_10 = 0;
-    field_14 = 0;
-    field_20 &= 0xfc;
-    field_24 = 0;
-    field_c = i;
+    m_animGroupId = group;
+    m_animSpeed = speed;
+    m_animHierarchy = 0;
+    m_animFlags = 0;
+    m_nFlags &= 0xfc;
+    m_animAssociation = 0;
+    m_animId = i;
 }
 
 // 0x651d00 target: ??0CTaskSimpleDie@@QAE@PAXHMM@Z
 CTaskSimpleDie::CTaskSimpleDie(void* hier, int flags, float blend, float speed) {
-    field_18 = blend;
+    m_blendDelta = blend;
     void* h = hier;
     int f = flags;
-    field_1c = speed;
-    field_8 = 0;
-    field_24 = 0;
-    field_20 &= 0xfc;
-    field_c = 0xf;
-    field_10 = h;
-    field_14 = f;
+    m_animSpeed = speed;
+    m_animGroupId = 0;
+    m_animAssociation = 0;
+    m_nFlags &= 0xfc;
+    m_animId = 0xf;
+    m_animHierarchy = h;
+    m_animFlags = f;
 }
 
 // 0x651c70 target: ??0CTaskSimpleDie@@QAE@PBD0HMM@Z
 CTaskSimpleDie::CTaskSimpleDie(const char* anim, const char* block, int flags, float blend, float speed) {
-    field_18 = blend;
-    field_1c = speed;
-    field_20 &= 0xfc;
-    field_8 = 0;
-    field_c = 0xf;
-    field_10 = 0;
-    field_14 = flags;
-    field_24 = 0;
-    field_10 = CAnimManager::GetAnimation(anim, CAnimManager::GetAnimationBlock(block));
+    m_blendDelta = blend;
+    m_animSpeed = speed;
+    m_nFlags &= 0xfc;
+    m_animGroupId = 0;
+    m_animId = 0xf;
+    m_animHierarchy = 0;
+    m_animFlags = flags;
+    m_animAssociation = 0;
+    m_animHierarchy = CAnimManager::GetAnimation(anim, CAnimManager::GetAnimationBlock(block));
 }
 
 // 0x651e20
 CTaskSimpleDie* Func_651e20(int a0, CTaskSimpleDie* p1) {
-    p1->field_20 |= 1;
-    p1->field_24 = 0;
+    p1->m_nFlags |= 1;
+    p1->m_animAssociation = 0;
     return p1;
 }
 
@@ -194,7 +194,7 @@ bool CTaskSimpleSetStayInSamePlace::ProcessPed(void* p_param_2) {
     int param_1 = (intptr_t)this;
     *(unsigned int*)(param_2 + 0x46c) =
         *(unsigned int*)(param_2 + 0x46c) ^
-        ((unsigned int)(*(unsigned char*)&this->field_8) << 0x15 ^ *(unsigned int*)(param_2 + 0x46c)) & 0x200000;
+        ((unsigned int)(*(unsigned char*)&this->m_StayInSamePlace) << 0x15 ^ *(unsigned int*)(param_2 + 0x46c)) & 0x200000;
     return 1;
 }
 
@@ -218,7 +218,7 @@ CTaskComplexDieInCar::CTaskComplexDieInCar(int weapon) {
 
 // 0x652150
 CTaskSimpleDrown::CTaskSimpleDrown() : CTaskSimpleDie(0, 0x8c, 4.0f, 0.0f) {
-    field_28 = 1;
+    m_bShouldExecute = 1;
 }
 
 // the duck task's methods used by the toggle
@@ -268,7 +268,7 @@ bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
 // 0x651890
 bool CTaskSimpleSetKindaStayInSamePlace::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    ped->field_46c = (ped->field_46c & ~0x400000u) | ((unsigned)(unsigned char)m_bKindaStayInSamePlace << 22 & 0x400000u);
+    ped->m_nPedFlags = (ped->m_nPedFlags & ~0x400000u) | ((unsigned)(unsigned char)m_bKindaStayInSamePlace << 22 & 0x400000u);
     return true;
 }
 
@@ -293,14 +293,14 @@ void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);            // 0x4db9e0
 
 // 0x651d50
 CTaskSimpleDie::~CTaskSimpleDie() {
-    if (field_24) field_24->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_animAssociation) m_animAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x651db0
 bool CTaskSimpleDie::MakeAbortable(void* ped, int b, void* ev) {
     CPed* p = (CPed*)ped;
     if (b == 2) {
-        if (field_24) field_24->blendDelta = gDieAnimSpeed_8a2478;
+        if (m_animAssociation) m_animAssociation->blendDelta = gDieAnimSpeed_8a2478;
         p->SetPedState(1);
         p->SetMoveState(1);
         void* vt = *(void**)ped;
@@ -321,7 +321,7 @@ void SlowVehicleAtPathNode(void* v);              // 0x425790
 // 0x651ea0
 void __fastcall Func_651ea0(CTaskSimpleDie* self) {
     *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
-    if (self->field_24) self->field_24->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (self->m_animAssociation) self->m_animAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     self->CTaskSimple::~CTaskSimple();
 }
 
@@ -367,7 +367,7 @@ void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {
 // 0x6521a0
 void __fastcall Func_6521a0(CTaskSimpleDie* self) {
     *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
-    if (self->field_24) self->field_24->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (self->m_animAssociation) self->m_animAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     self->CTaskSimple::~CTaskSimple();
 }
 

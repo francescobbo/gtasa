@@ -75,10 +75,10 @@ void CBrains::CheckIfNewEntityNeedsScript(char* e, char type, int) { // the thir
         if (started)
             return;
         tScriptForBrains* r = &m_aScriptForBrains[i];
-        if (r->m_TypeOfBrain != type || r->field_c != *(short*)(e + 0x22))
+        if (r->m_TypeOfBrain != type || r->m_PedModelOrPedGeneratorIndex != *(short*)(e + 0x22))
             continue;
         float f = (rand() & 0xffff) * 3.0517578125e-05;
-        if ((int)(f * 100.0) < (unsigned short)r->field_e) {
+        if ((int)(f * 100.0) < (unsigned short)r->m_PercentageChance) {
             started = true;
             StartOrRequestNewStreamedScriptBrain(i, e, type, 1);
         }
@@ -305,12 +305,12 @@ bool CScriptModelList::Has(int model, int id) {
 int CStreamedScripts::Init() {
     for (int i = 0; i < 82; i++) {
         entries[i].field_0 = 0;
-        entries[i].field_4 = 0;
+        entries[i].m_NumberOfUsers = 0;
         entries[i].m_IndexUsedByScriptFile = -1;
         entries[i].name[0] = 0;
         entries[i].m_SizeInBytes = 0;
     }
-    field_a40 = 0;
+    m_nLargestExternalSize = 0;
     m_count = 0;
     return 0;
 }
@@ -322,7 +322,7 @@ int CStreamedScripts::Init() {
 void CStreamedScripts::Func_475e90() {
     int i;
     for (i = 0; i < 82; i++) {
-        entries[i].field_4 = 0;
+        entries[i].m_NumberOfUsers = 0;
     }
 }
 
@@ -362,7 +362,7 @@ void CStreamedScripts::ReadStreamedScriptData() {
     int j2 = *(int*)(gScriptSpace_475 + 3 + j1);
     int j3 = *(int*)(gScriptSpace_475 + 3 + j2);
     char* p = gScriptSpace_475 + 8 + j3;
-    field_a40 = *(int*)p;
+    m_nLargestExternalSize = *(int*)p;
     p += 8;
     for (unsigned short k = 0; k < m_count; k++) {
         char name[0x14];
@@ -420,7 +420,7 @@ char* CStreamedScripts::StartNewStreamedScript(int index) { // the header declar
         s = StartNewScript_469cb0((intptr_t)code);
         ((char*)s)[199] = 1;
         s->base = code;
-        e->field_4++;
+        e->m_NumberOfUsers++;
         ClearModelFlag4(index + 0x6676);
     }
     return (char*)s;
@@ -846,20 +846,20 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
             float f = (float)gScriptParams[1].iParam;
             if (gScriptParams[2].iParam) {
-                float armour = ped->field_548;
+                float armour = ped->m_fArmour;
                 if (armour >= f) {
-                    ped->field_548 = armour - f;
+                    ped->m_fArmour = armour - f;
                     f = 0.0f;
                 } else {
                     f = f - armour;
-                    ped->field_548 = 0.0f;
+                    ped->m_fArmour = 0.0f;
                 }
             }
-            float h = ped->field_540 - f;
-            ped->field_540 = h;
+            float h = ped->m_fHealth - f;
+            ped->m_fHealth = h;
             if (h > 0.0f)
                 return 0;
-            ped->field_540 = 0.0f;
+            ped->m_fHealth = 0.0f;
             void* m = TaskNew_859(0x28);
             void* t = m ? (void*)::new (m) CTaskComplexDie(0, 0, 0xf, g_8a24b8_4762, 0.0f, 0, 0, 0, 0) : 0;
             CEventScriptCommand ev(3, (CTask*)t, false);
@@ -988,8 +988,8 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CollectParameters(1);
             CPed* p = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
             CVector pos;
-            CVehicle* v = (CVehicle*)((((char*)p->field_58c)));
-            if ((p->field_46c & 0x100) && ((char*)v))
+            CVehicle* v = (CVehicle*)((((char*)p->m_pVehicle)));
+            if ((p->m_nPedFlags & 0x100) && ((char*)v))
                 pos = *((*(char**)&v->m_matrix) ? (CVector*)((*(char**)&v->m_matrix) + 0x30) : (CVector*)(((char*)v) + 4));
             else
                 p->GetBonePosition_600510(&pos, 1, false);
@@ -1847,9 +1847,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(1);
             CPed* p = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
             bool r = false;
-            if (p->field_46c & 0x200) {
+            if (p->m_nPedFlags & 0x200) {
                 r = true;
-            } else if (!((*(unsigned char*)&p->field_46c) & 1)) {
+            } else if (!((*(unsigned char*)&p->m_nPedFlags) & 1)) {
                 int f = (*(int*)&p->field_470);
                 if ((f & 0x10) || f < 0) {
                     CTaskManager* tm = (CTaskManager*)((*(char**)&p->m_intelligence) + 4);
@@ -1966,8 +1966,8 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(1);
             CPed* p = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
             char* v = 0;
-            if (p->field_46c & 0x100) {
-                v = (((char*)p->field_58c));
+            if (p->m_nPedFlags & 0x100) {
+                v = (((char*)p->m_pVehicle));
             } else {
                 CTaskManager* tm = (CTaskManager*)((*(char**)&p->m_intelligence) + 4);
                 CTask* t = tm->FindActiveTaskByType(0x2bd);
@@ -2104,13 +2104,13 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
 float Func_479dd0(CVector2D* p0, CVector2D* p1) { return p0->y * p1->y + p0->x * p1->x; }
 
 // 0x479df0
-void CCamera::Func_479df0(char a0) { field_cef = a0; }
+void CCamera::Func_479df0(char a0) { m_bCameraPersistTrack = a0; }
 
 // 0x479e00
-void CCamera::Func_479e00(char a0) { field_cee = a0; }
+void CCamera::Func_479e00(char a0) { m_bCameraPersistPosition = a0; }
 
 // 0x479e10
-void CCamera::Func_479e10(char a0) { field_ced = a0; }
+void CCamera::Func_479e10(char a0) { m_bBlockZoom = a0; }
 
 // 0x479e20
 int CCameraFieldAccessors::Func_479e20(int a0) { return field_28[a0]; }

@@ -1136,9 +1136,9 @@ void Func_45f3e0(unsigned char param_1) {
     veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
     *(unsigned char*)(veh + 0x428) &= 0xf7;
     gPlayerInfos[gPlayerIndex].m_nTimeOfRemoteVehicleExplosion = gTimeMs;
-    gPlayerInfos[gPlayerIndex].field_dd = 1;
-    gPlayerInfos[gPlayerIndex].field_de = (char)param_1;
-    gPlayerInfos[gPlayerIndex].field_df = 1;
+    gPlayerInfos[gPlayerIndex].m_bAfterRemoteVehicleExplosion = 1;
+    gPlayerInfos[gPlayerIndex].m_bCreateRemoteVehicleExplosion = (char)param_1;
+    gPlayerInfos[gPlayerIndex].m_bFadeAfterRemoteVehicleExplosion = 1;
 }
 
 // 0x45f500
@@ -1830,7 +1830,7 @@ void Func_463580() {
     g_abaa60_45f.m_PlayerData.m_pWanted = 0;
     g_abaa60_45f.m_PlayerData.m_pPedClothesDesc = 0;
     g_abaa60_45f.m_PlayerData.m_pArrestingCop = 0;
-    g_abaa60_45f.field_184 = 0;
+    g_abaa60_45f.m_pSkinTexture = 0;
     gFrameCounter = g_9f7508_45f;
     SetTimeOfDay(g_9f74af_45f, g_9f74ae_45f, 0);
     gInterp = g_9f74b0_45f;
@@ -1929,7 +1929,7 @@ void Func_463a40() {
     gPlayerInfos[0].m_PlayerData.m_pPedClothesDesc = 0;
     g_9f74fc_45f = g_c0fd50_45f;
     gPlayerInfos[0].m_PlayerData.m_pArrestingCop = 0;
-    gPlayerInfos[0].field_184 = 0;
+    gPlayerInfos[0].m_pSkinTexture = 0;
     g_9f74f8_45f = g_c0fd4c_45f;
     gPlayerInfos[0].m_PlayerData.m_nMeleeWeaponAnimReferenced = 0;
     gPlayerInfos[0].m_PlayerData.m_nMeleeWeaponAnimReferencedExtra = 0;

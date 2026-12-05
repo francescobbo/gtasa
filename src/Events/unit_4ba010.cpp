@@ -16,21 +16,21 @@ int CEventDanger::GetLifeTime() { return 0; }
 int CEventDanger::GetEventPriority() { return 20; }
 
 // 0x4ba010
-CEventDanger::CEventDanger(CEntity* entity, float f) : field_14(entity) {
-    if (field_14)
-        field_14->RegisterReference((CEntity**)&field_14);
+CEventDanger::CEventDanger(CEntity* entity, float f) : m_dangerFrom(entity) {
+    if (m_dangerFrom)
+        m_dangerFrom->RegisterReference((CEntity**)&m_dangerFrom);
     m_dangerRadius = f;
 }
 
 // 0x4ba0b0
 CEventDanger::~CEventDanger() {
-    if (field_14)
-        field_14->CleanUpOldReference((CEntity**)&field_14);
+    if (m_dangerFrom)
+        m_dangerFrom->CleanUpOldReference((CEntity**)&m_dangerFrom);
 }
 
 // 0x4ba110
 void* CEventDanger::GetSourceEntity() {
-    CEntity* e = (CEntity*)field_14;
+    CEntity* e = (CEntity*)m_dangerFrom;
     if (!e)
         return e;
     unsigned char t = e->m_typeStatus & 7;

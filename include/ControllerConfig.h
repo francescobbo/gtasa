@@ -12,7 +12,7 @@ struct CControllerBinding {                           // 8 bytes; priority 1..4,
 class CControllerConfig {
 public:
     CControllerConfig() {
-        field_0 = 0;
+        m_bJoyJustInitialised = 0;
         field_12e8 = 0;
         Func_53eb60();
         Func_53ed00();
@@ -70,10 +70,10 @@ public:
     char GetNumOfSettingsForAction(int action);                       // 0x53d740 how many of the action's four bindings are in use (name from gta-reversed)
     void SetMouseButtonAssociatedWithAction(int action, int button);  // 0x53d870 binding slot 2, priority = bindings in use + 1 (name from gta-reversed)
     char GetIsKeyboardKeyJustDown(int key);       // 0x53c6a0 (name ours: behaviour)
-    char field_0;                                 // +0x0
+    char m_bJoyJustInitialised;                                 // +0x0 (gta-reversed, by use)
     char pad_1[3];
-    unsigned char field_4[0x110];   // +0x4 the previous joystick state (a DIJOYSTATE2: unit_77c230.cpp reads it there)
-    unsigned char field_114[0x110]; // +0x114 the current joystick state (rgbButtons from +0x30: 0x53d7b0)
+    unsigned char m_OldJoyState[0x110];   // +0x4 the previous joystick state (a DIJOYSTATE2: unit_77c230.cpp reads it there) (gta-reversed, by use)
+    unsigned char m_NewJoyState[0x110]; // +0x114 the current joystick state (rgbButtons from +0x30: 0x53d7b0) (gta-reversed, by use)
     unsigned field_224;             // +0x224 button bits, the earlier state (0x53b320 tests `field_228 & m && !(field_224 & m)`)
     unsigned field_228;             // +0x228 button bits, the later state
     char field_22c;                 // +0x22c zero: the buttons come from the joystick states (+0x4 / +0x114); nonzero: from the bits at +0x224 / +0x228

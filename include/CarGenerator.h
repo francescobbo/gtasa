@@ -21,23 +21,23 @@ public:
     void Func_6f3f40(float a0);                                                                                                                                                                                                 // 0x6f3f40 field_6 from a0 * 8
     void Func_6f3f60(float a0);                                                                                                                                                                                                 // 0x6f3f60 field_8 from a0 * 8
     void Func_6f40c0(float a0, float a1, float a2, float a3, short a4, short a5, short a6, unsigned char a7, unsigned char a8, unsigned char a9, unsigned short a10, unsigned short a11, unsigned char a12, unsigned char a13); // 0x6f40c0 initialiser
-    short field_0;                                                                                                                                                                                                              // +0x0 model
-    unsigned char field_2;                                                                                                                                                                                                      // +0x2 colour 1
-    unsigned char field_3;                                                                                                                                                                                                      // +0x3 colour 2
+    short m_nModelId;                                                                                                                                                                                                              // +0x0 model (gta-reversed, by use)
+    unsigned char m_nPrimaryColor;                                                                                                                                                                                                      // +0x2 colour 1 (gta-reversed, by use)
+    unsigned char m_nSecondaryColor;                                                                                                                                                                                                      // +0x3 colour 2 (gta-reversed, by use)
     short field_4;                                                                                                                                                                                                              // +0x4 x (position * 8)
     short field_6;                                                                                                                                                                                                              // +0x6 y (position * 8)
     short field_8;                                                                                                                                                                                                              // +0x8 z (position * 8)
-    unsigned char field_a;                                                                                                                                                                                                      // +0xa angle
-    unsigned char field_b;                                                                                                                                                                                                      // +0xb alarm
-    unsigned char field_c;                                                                                                                                                                                                      // +0xc door lock
+    unsigned char m_nAngle;                                                                                                                                                                                                      // +0xa angle (gta-reversed, by use)
+    unsigned char m_nAlarmChance;                                                                                                                                                                                                      // +0xb alarm (gta-reversed, by use)
+    unsigned char m_nDoorLockChance;                                                                                                                                                                                                      // +0xc door lock (gta-reversed, by use)
     unsigned char m_nFlags;                                                                                                                                                                                                     // +0xd gta-reversed (paired by offset and size: bit 3 bPlayerHasAlreadyOwnedCar; scripts 0xa17)
-    unsigned short field_e;                                                                                                                                                                                                     // +0xe min delay
-    unsigned short field_10;                                                                                                                                                                                                    // +0x10 max delay
+    unsigned short m_nMinDelay;                                                                                                                                                                                                     // +0xe min delay (gta-reversed, by use)
+    unsigned short m_nMaxDelay;                                                                                                                                                                                                    // +0x10 max delay (gta-reversed, by use)
     char pad_12[0x2];
-    int field_14;           // +0x14 timer
-    short field_18;         // +0x18 vehicle
+    int m_nNextGenTime;           // +0x14 timer (gta-reversed, by use)
+    short m_nVehicleHandle;         // +0x18 vehicle (gta-reversed, by use)
     unsigned short count;   // +0x1a
-    unsigned char field_1c; // +0x1c (saved only when 0 with +0x1d set, 0x5ef520)
+    unsigned char m_nIplId; // +0x1c (saved only when 0 with +0x1d set, 0x5ef520) (gta-reversed, by use)
     unsigned char field_1d; // +0x1d
     char pad_1e[2];
 };

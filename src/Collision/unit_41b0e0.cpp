@@ -704,7 +704,7 @@ void Func_41cf20_41b(char* v, bool flag) {
                 offset.y = gDat_8a1d44_41b;
                 offset.z = gDat_8a1f38_41b;
                 driver->Func_6040f0((CEntity*)v, offset, 0, gDat_8a1f34_41b, 0x16);
-                driver->field_46c |= 0x200000;
+                driver->m_nPedFlags |= 0x200000;
                 CTask* kill = new CTaskComplexKillPedFromBoat((CPed*)FindPlayerPed(-1));
                 ((CTaskManager*)((char*)driver->m_intelligence + 4))->SetTask(kill, 3, 0);
             }

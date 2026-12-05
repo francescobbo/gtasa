@@ -16,10 +16,10 @@ public:
     float spin[3];       // +0x54
     unsigned startTime;  // +0x60
     float groundZ;       // +0x64
-    float field_68;      // +0x68 size
+    float m_fSize;      // +0x68 size (gta-reversed, by use)
     unsigned char shape; // +0x6c one of the 5 light shapes (0x94d078, 0x18 each)
     char active;         // +0x6d
-    char field_6e;       // +0x6e
+    char m_bRenderShatter;       // +0x6e (gta-reversed, by use)
     char slow;           // +0x6f slowed fall, no particles on landing
 };
 typedef char CFallingGlassPane_size_check[sizeof(CFallingGlassPane) == 0x70 || sizeof(void*) != 4 ? 1 : -1];

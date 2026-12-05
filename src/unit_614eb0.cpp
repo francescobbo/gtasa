@@ -35,8 +35,8 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
         CPed* m = *slot;
         if (!m)
             continue;
-        CVehicle* v = (CVehicle*)m->field_58c;
-        if (!v || !(m->field_46c & 0x100) || v != (CVehicle*)group->membership.leader->field_58c) {
+        CVehicle* v = (CVehicle*)m->m_pVehicle;
+        if (!v || !(m->m_nPedFlags & 0x100) || v != (CVehicle*)group->membership.leader->m_pVehicle) {
             CTask* t = m->GetIntelligence()->Func_61d280(0x2ce);
             if (!t || !(v = (CVehicle*)((CTaskComplexEnterCarAsPassengerWait*)t)->field_c) /* 0x2ce */) {
                 t = m->GetIntelligence()->Func_61d280(0x2bc);
@@ -87,8 +87,8 @@ CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* group, CPed*) {
         CPed* m = *slot;
         if (!m)
             continue;
-        if ((m->field_46c & 0x100) && m->field_58c) {
-            CTaskComplexLeaveCar task(m->field_58c, 0, delay, 1, 0);
+        if ((m->m_nPedFlags & 0x100) && m->m_pVehicle) {
+            CTaskComplexLeaveCar task(m->m_pVehicle, 0, delay, 1, 0);
             CTaskSimpleNone unused;
             intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
             continue;
@@ -117,7 +117,7 @@ CTaskAllocator* Func_615490(CEvent* e, CPedGroup* group, CPed*) {
         return 0;
     for (int i = 0; i < 7; i++) {
         CPed* m = group->membership.members[i];
-        if (!m || (m->field_46c & 0x100))
+        if (!m || (m->m_nPedFlags & 0x100))
             continue;
         CTaskSimpleWaitUntilLeaderAreaCodesMatch task(leader);
         if (task.ProcessPed(m)) {
@@ -303,8 +303,8 @@ void CPedGroup::Func_616820(CPed* p) {
     CPedList list;
     list.Empty();
     list.Func_6c8230(m);
-    if (p->GetIntelligence()->Func_61e0c0() && p->field_58c)
-        CFormation::GenerateGatherDestinations_AroundCar(&list, (CEntity*)(intptr_t)p->field_58c);
+    if (p->GetIntelligence()->Func_61e0c0() && p->m_pVehicle)
+        CFormation::GenerateGatherDestinations_AroundCar(&list, (CEntity*)(intptr_t)p->m_pVehicle);
     else
         CFormation::GenerateGatherDestinations(&list, p);
     CFormation::DistributeDestinations(&list);

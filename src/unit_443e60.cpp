@@ -557,7 +557,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     if (kind != 3)
         CGameLogic_PassTime(0x2d0);
     if (kind == 1)
-        gPlayerInfos[gPlayerIndex].field_144 = 0;
+        gPlayerInfos[gPlayerIndex].m_nNumHoursDidntEat = 0;
     RestorePlayerStuffDuringResurrection((int*)gPlayerInfos[0].m_ped, rp.x, rp.y, rp.z, heading);
     ped = (char*)gPlayerInfos[0].m_ped;
     CVector* p = PosOf_445(ped);
@@ -709,7 +709,7 @@ void UpdateGameLogic() {
             if (!Func_469de0() && !pi->m_nBustedAudioStatus) {
                 if (RandomRange(0, 4) == 0) {
                     pi->m_nBustedAudioStatus = 1;
-                    *(unsigned short*)&pi->field_156 = *(unsigned short*)&pi->field_156 % 28 + 1;
+                    *(unsigned short*)&pi->m_nLastBustMessageNumber = *(unsigned short*)&pi->m_nLastBustMessageNumber % 28 + 1;
                 } else
                     pi->m_nBustedAudioStatus = 2;
             }
@@ -776,13 +776,13 @@ void UpdateGameLogic() {
 }
 
 // 0x446750
-void CPed::Func_446750(char a0) { field_71a = a0; }
+void CPed::Func_446750(char a0) { m_nWeaponAccuracy = a0; }
 
 // 0x446760
-void CPed::Func_446760(float a0) { field_55c = a0; }
+void CPed::Func_446760(float a0) { m_fAimingRotation = a0; }
 
 // 0x446770
-void CPed::Func_446770(float a0) { field_558 = a0; }
+void CPed::Func_446770(float a0) { m_fCurrentRotation = a0; }
 
 // 0x446780
 void Func_446780() {

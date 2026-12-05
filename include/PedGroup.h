@@ -49,7 +49,7 @@ public:
     CPedGroup* group;                                                   // +0x0
     CPed* members[7];                                                   // +0x4 followers
     CPed* leader;                                                       // +0x20
-    float field_24;                                                     // +0x24 followers farther than this from the leader are dropped (0x617600)
+    float m_separationRange;                                                     // +0x24 followers farther than this from the leader are dropped (0x617600) (gta-reversed, by use)
 };
 
 class CPedGroupIntelligence { // group + 0x30
@@ -87,7 +87,7 @@ public:
     CTask* GetDefaultTask(CPed* p);                                                      // 0x614330 p's default (+0x1ec) task (0)
     void FlushTasks_614450();                                                            // 0x614450 the +0xc and +0xac pair tasks deleted
     CPedGroup* group;                                                                    // +0x0
-    CEvent* field_4;                                                                     // +0x4 owned
+    CEvent* m_CurrentEvent;                                                                     // +0x4 owned (gta-reversed, by use)
     CEvent* field_8;                                                                     // +0x8 owned
     CPedTaskPair pairs_c[8];                                                             // +0xc
     CPedTaskPair pairs_ac[8];                                                            // +0xac
@@ -114,7 +114,7 @@ public:
     float Func_616a20();                       // 0x616a20 the largest distance of a follower from the leader (asm: ecx = the group record)
     float Func_616ae0(CPed** out);             // 0x616ae0 the distance from the leader to its nearest follower
     int field_0;                               // +0x0
-    char field_4;                              // +0x4
+    char m_bMembersEnterLeadersVehicle;                              // +0x4 (gta-reversed, by use)
     char pad_5[3];
     CPedGroupMembership membership; // +0x8
     CPedGroupIntelligence intel;    // +0x30

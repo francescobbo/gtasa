@@ -77,13 +77,13 @@ bool CTaskSimpleThrowControl::ProcessPed(void* p) {
         d.x = to->x - me->x;
         d.y = to->y - me->y;
         d.z = to->z - me->z;
-        ped->field_55c = atan2f(-d.x, d.y);
+        ped->m_fAimingRotation = atan2f(-d.x, d.y);
     }
     if (field_9) {
-        if (thrown->field_8)
+        if (thrown->m_bIsFinished)
             return true;
         if (pos)
-            thrown->field_14 = *pos;
+            thrown->m_TargetPos = *pos;
     }
     return false;
 }

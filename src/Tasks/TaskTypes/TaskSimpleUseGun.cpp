@@ -20,7 +20,7 @@ extern float g_c0fd50;            // 0xc0fd50
 // 0x63d9a0
 CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b, char c) {
     field_f = a;
-    (*(int*)&this->field_8) = 0x100;
+    (*(int*)&this->m_IsFinished) = 0x100;
     (*(short*)&this->field_c) = 0;
     field_e = 0;
     field_10 = -1;
@@ -55,7 +55,7 @@ CTaskSimpleUseGun::~CTaskSimpleUseGun() {
 
 // 0x63db60
 bool CTaskSimpleUseGun::Func_63db60(CPed* ped, CEntity* target, char mode) {
-    field_9 = 1;
+    m_IsInControl = 1;
     if (target != field_1c) {
         if (field_1c) {
             field_1c->CleanUpOldReference(&field_1c);
@@ -93,7 +93,7 @@ void CTaskSimpleUseGun::Func_63dad0(CPed* ped) {
 
 // 0x63dbc0
 bool CTaskSimpleUseGun::Func_63dbc0() {
-    field_9 = 1;
+    m_IsInControl = 1;
     if (field_10 < 2) {
         if (field_f < 2) {
             field_f = 6;
@@ -111,15 +111,15 @@ bool CTaskSimpleUseGun::Func_63dbe0(CVector2D* p0) {
     field_18 = (float)(p0->y - field_18) > (float)(g_c0fd50 * 0.07000000029802322) ? field_18 + (float)(g_c0fd50 * 0.07000000029802322) : (float)(p0->y - field_18) < -(float)(g_c0fd50 * 0.07000000029802322) ? field_18 - (float)(g_c0fd50 * 0.07000000029802322)
                                                                                                                                                                                                                : p0->y;
     if ((float)(g_c0fd50 * 0.07000000029802322) < (float)(p0->x - field_14)) {
-        field_a = 1;
+        m_HasMoveControl = 1;
         field_14 = (float)(g_c0fd50 * 0.07000000029802322) + field_14;
         return true;
     }
     if ((float)(p0->x - field_14) < -(float)(g_c0fd50 * 0.07000000029802322)) {
-        field_a = 1;
+        m_HasMoveControl = 1;
         field_14 = field_14 - (float)(g_c0fd50 * 0.07000000029802322);
     } else {
-        field_a = 1;
+        m_HasMoveControl = 1;
         field_14 = p0->x;
     }
     return true;
@@ -129,15 +129,15 @@ bool CTaskSimpleUseGun::Func_63dbe0(CVector2D* p0) {
 void CTaskSimpleUseGun::Func_63dc90(char a0, char a1) {
     if (a1) {
         if ((unsigned)field_38 >= a0) {
-            field_b = 0;
+            m_HasFiredGun = 0;
             field_38 = a0;
         } else {
-            field_b = 0;
+            m_HasFiredGun = 0;
             field_38 = field_38;
         }
         return;
     }
-    field_b = 0;
+    m_HasFiredGun = 0;
     field_38 = a0;
 }
 
@@ -284,17 +284,17 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     char* h33 = (char*)GetAssociation((char*)clump, 0x33);
     char* h34 = (char*)GetAssociation((char*)clump, 0x34);
     char* h35 = (char*)GetAssociation((char*)clump, 0x35);
-    if (ped->field_46c & 0x4000000) {
+    if (ped->m_nPedFlags & 0x4000000) {
         char* intel = (char*)GetTaskDuck(ped->m_intelligence, 0, 1);
         char kind = this->field_10;
         if (intel && (kind == 2 || kind == 3 || kind == 4)) ::Func_6c07e0(intel, 0);
         field_14 = 0.0f;
         field_18 = 0.0f;
-        field_a = 0;
+        m_HasMoveControl = 0;
         return;
     }
     float local_18, local_14 = 1.0f, local_c;
-    if (this->field_a == 0 ||
+    if (this->m_HasMoveControl == 0 ||
         (this->field_10 == 2 && (*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 5 & 1) == 0)) {
         local_18 = 0.0f;
         local_c = 0.0f;
@@ -373,11 +373,11 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                 if (*(float*)(n + 0x18) > 0.0f && *(float*)(n + 0x1c) > 0.0f &&
                     (*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 4 & 1) == 0) {
                     *(unsigned int*)(n + 0x1c) = g_8a2590;
-                    this->field_a = 0;
+                    this->m_HasMoveControl = 0;
                     return;
                 }
             }
-            this->field_a = 0;
+            this->m_HasMoveControl = 0;
             return;
         }
         // blended branch: the LAB_0063e232 path is not transcribed yet (see ./decomp 0x63df70)
@@ -407,7 +407,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     }
     field_14 = 0.0f;
     field_18 = 0.0f;
-    this->field_a = 0;
+    this->m_HasMoveControl = 0;
 }
 // 0x63e4a0
 void CTaskSimpleUseGun::Func_63e4a0(CPed* ped, float unused0_f) {
@@ -587,7 +587,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         this->field_3b = 0;
     }
     float dflt_f = *(float*)&dflt;
-    if (!(ped->field_46c & 0x4000000) &&
+    if (!(ped->m_nPedFlags & 0x4000000) &&
         ((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 1) & 1)) {
         ped->m_member50c.m_flags |= 4;
         ped->m_member50c.m_flags &= 0xffffffef;
@@ -646,7 +646,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             if (!IsPlayer(p, 0))
                 ped->m_member50c.Func_619b30(*(float*)(p + 0x73c), 0.0f, false, *(float*)((*(char**)&this->field_2c) + 0x18));
             else
-                ped->m_member50c.Func_619b30(ped->field_558, ped->m_playerData->m_fLookPitch, false,
+                ped->m_member50c.Func_619b30(ped->m_fCurrentRotation, ped->m_playerData->m_fLookPitch, false,
                                              *(float*)((*(char**)&this->field_2c) + 0x18));
         } else {
             ped->m_member50c.Func_619de0((CVector*)(self + 0x20), *(float*)((*(char**)&this->field_2c) + 0x18));

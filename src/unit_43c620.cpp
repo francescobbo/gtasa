@@ -146,7 +146,7 @@ void* SpawnVehicleCheat_43c620(int model) {
         pos.z += *(float*)(pMat + 0x18) * dist;
 
         ((CVehicle*)veh)->SetPosnV(&pos);
-        float heading = (((CPed*)FindPlayerPed(-1)))->field_558 + g_8a2448;
+        float heading = (((CPed*)FindPlayerPed(-1)))->m_fCurrentRotation + g_8a2448;
         ((CVehicle*)veh)->SetOrientation(0.0f, 0.0f, heading);
         *((unsigned char*)veh + 0x36) = (*((unsigned char*)veh + 0x36) & 7) | 0x20;
         *(int*)((char*)veh + 0x4f8) = 1;
@@ -346,7 +346,7 @@ void EndConversation_43d110() {
 // 0x43d1a0
 bool CPed::CanTalkToPlayer(char checkWanted) {
     char* p = (char*)this;
-    if (this->field_46c & 0x100)
+    if (this->m_nPedFlags & 0x100)
         return false;
     if (((CPedIntelligence*)(*(char**)&this->m_intelligence))->GetTaskFighting())
         return false;
@@ -355,7 +355,7 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
         if (*(int*)((d ? *d : 0) + 0x2c))
             return false;
     }
-    int t = this->field_534;
+    int t = this->m_nMoveState;
     if (t == 5 || t == 6 || t == 7)
         return false;
     if (p[0x484] != 2) {

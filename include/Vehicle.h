@@ -281,10 +281,10 @@ public:
     unsigned char m_nGettingInFlags;  // +0x486 door bits of the peds getting in (0x70d1b0 SetGettingInFlags, 0x70d1d0 clear; gta-reversed m_nGettingInFlags, same name by use)
     unsigned char m_nGettingOutFlags; // +0x487 door bits of the peds getting out (0x70d1c0 SetGettingOutFlags, 0x70d1f0 clear; gta-reversed m_nGettingOutFlags, same name by use)
     unsigned char m_nMaxPassengers; // +0x488 the number of passenger seats
-    char field_489; // +0x489 (Vehicle.cpp: a short store at +0x489 zeroes this byte and m_nNitroBoosts)
+    char m_nWindowsOpenFlags; // +0x489 (Vehicle.cpp: a short store at +0x489 zeroes this byte and m_nNitroBoosts) (gta-reversed, by use)
     unsigned char m_nNitroBoosts;         // +0x48a gta-reversed (ProcessControl sets 0x65)
     signed char m_vehicleSpecialColIndex; // +0x48b gta-reversed (an index, ProcessControl)
-    CEntity* field_48c;     // +0x48c an entity (set on a collision, Automobile/Bike ProcessEntityCollision)
+    CEntity* m_pEntityWeAreOn;     // +0x48c an entity (set on a collision, Automobile/Bike ProcessEntityCollision) (gta-reversed, by use)
     class CFire* m_pFire; // +0x490 a fire burning the vehicle (Func_549220 on it when the vehicle is removed) (gta-reversed, by use)
     float m_steerAngle;         // +0x494
     float m_f2ndSteerAngle;     // +0x498 gta-reversed
@@ -347,17 +347,17 @@ public:
     int field_574;                   // +0x574 the four lighting bytes (gta-reversed m_anCollisionLighting[4]; written as one int)
     class CFxSystem* m_pOverheatParticle; // +0x578 the overheat fx (0x70cc20: "overheat_car", created below 650 health, killed above) (gta-reversed, by use)
     class CFxSystem* m_pFireParticle; // +0x57c an fx system (0x614eb0: still playing = flee)
-    void* field_580; // +0x580 an fx system (CAutomobile Kill)
+    void* m_pDustParticle; // +0x580 an fx system (CAutomobile Kill) (gta-reversed, by use)
     // +0x584: bit 0 right front, bit 1 left front, bit 2 right rear, bit 3 left rear light visible
     // (gta-reversed m_nRenderLightsFlags, same offset and bit order; by use: CVehicle::DoVehicleLights in Vehicle.cpp sets 1, 2, 4, 8)
     unsigned char m_nRenderLightsFlags; // +0x584
     char pad_585[3];                    // +0x585
-    void* field_588; // +0x588 a texture (RwTextureDestroy; the plate texture)
+    void* m_pCustomCarPlate; // +0x588 a texture (RwTextureDestroy; the plate texture) (gta-reversed, by use)
     float m_fRawSteerAngle; // +0x58c steering value, a float (Boat 0x6f1b.. and Automobile/Bike steer code; name not proved) (gta-reversed, by use)
     int m_nVehicleType;    // +0x590 the vehicle type (9: a bike, 0x4b7850)
     int m_nVehicleSubType; // +0x594 a vehicle kind (-1, 3, 4, 7, 8 tested; see Plane.cpp)
     short m_nPreviousRemapTxd; // +0x598 the current plate txd slot (0x710560) (gta-reversed, by use)
     short m_nRemapTxd; // +0x59a the pending plate txd slot (-1 none) (gta-reversed, by use)
-    void* field_59c; // +0x59c the plate texture (first texture of the txd)
+    void* m_pRemapTexture; // +0x59c the plate texture (first texture of the txd) (gta-reversed, by use)
 };
 typedef char CVehicle_size_check[sizeof(CVehicle) == 0x5a0 || sizeof(void*) != 4 ? 1 : -1]; // CAutomobile's own fields start at +0x5a0

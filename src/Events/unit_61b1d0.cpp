@@ -16,7 +16,7 @@
 int CEventAcquaintancePedRespect::GetEventType() { return 39; }
 
 // 0x61b210
-CEvent* CEventAcquaintancePedRespect::CloneEditable() { return new CEventAcquaintancePedRespect(field_14); }
+CEvent* CEventAcquaintancePedRespect::CloneEditable() { return new CEventAcquaintancePedRespect(m_AcquaintancePed); }
 
 // 0x61b270 target: ??_GCEventAcquaintancePedRespect@@UAEPAXI@Z
 
@@ -26,7 +26,7 @@ CEvent* CEventAcquaintancePedRespect::CloneEditable() { return new CEventAcquain
 int CEventAcquaintancePedLike::GetEventType() { return 38; }
 
 // 0x61b2e0
-CEvent* CEventAcquaintancePedLike::CloneEditable() { return new CEventAcquaintancePedLike(field_14); }
+CEvent* CEventAcquaintancePedLike::CloneEditable() { return new CEventAcquaintancePedLike(m_AcquaintancePed); }
 
 // 0x61b340 target: ??_GCEventAcquaintancePedLike@@UAEPAXI@Z
 
@@ -36,7 +36,7 @@ CEvent* CEventAcquaintancePedLike::CloneEditable() { return new CEventAcquaintan
 int CEventAcquaintancePedDislike::GetEventType() { return 37; }
 
 // 0x61b3b0
-CEvent* CEventAcquaintancePedDislike::CloneEditable() { return new CEventAcquaintancePedDislike(field_14); }
+CEvent* CEventAcquaintancePedDislike::CloneEditable() { return new CEventAcquaintancePedDislike(m_AcquaintancePed); }
 
 // 0x61b410 target: ??_GCEventAcquaintancePedDislike@@UAEPAXI@Z
 
@@ -47,7 +47,7 @@ CEventAcquaintancePedHateBadlyLit::~CEventAcquaintancePedHateBadlyLit() {}
 int CEventAcquaintancePedHateBadlyLit::GetEventType() { return 63; }
 
 // 0x61b4d0
-CEvent* CEventAcquaintancePedHateBadlyLit::CloneEditable() { return new CEventAcquaintancePedHateBadlyLit(field_14, field_18, &field_1c); }
+CEvent* CEventAcquaintancePedHateBadlyLit::CloneEditable() { return new CEventAcquaintancePedHateBadlyLit(m_AcquaintancePed, m_startTimeInMs, &m_point); }
 
 // 0x61b540
 bool CEventAcquaintancePedHateBadlyLit::CanBeInterruptedBySameEvent() { return true; }
@@ -58,7 +58,7 @@ bool CEventAcquaintancePedHateBadlyLit::CanBeInterruptedBySameEvent() { return t
 int CEventSeenCop::GetEventType() { return 72; }
 
 // 0x61b5c0
-CEvent* CEventSeenCop::CloneEditable() { return new CEventSeenCop(field_14); }
+CEvent* CEventSeenCop::CloneEditable() { return new CEventSeenCop(m_AcquaintancePed); }
 
 // 0x61b620 target: ??_GCEventSeenCop@@UAEPAXI@Z
 
@@ -184,11 +184,11 @@ int CEventLowAngerAtPlayer::GetEventPriority() { return 33; }
 
 // 0x61b440
 CEventAcquaintancePedHateBadlyLit::CEventAcquaintancePedHateBadlyLit(CPed* ped, int time, CVector* pos) : CEventAcquaintancePed(ped) {
-    field_18 = time;
-    field_1c = *pos;
+    m_startTimeInMs = time;
+    m_point = *pos;
     if (time == -1) {
-        field_18 = gTimeMs;
-        field_1c = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+        m_startTimeInMs = gTimeMs;
+        m_point = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
     }
 }
 

@@ -419,7 +419,7 @@ int CWeaponInfo::Func_777310() {
         return 1000 + ((f >> 11) & 1) * 1000;
     if ((f >> 15) & 1)
         return 1000;
-    char* rec = gWeaponEffects_d162e8[field_6c];
+    char* rec = gWeaponEffects_d162e8[m_nAimOffsetIndex];
     int v = *(unsigned short*)(rec + 0x10);
     if (v + 100 > 400)
         return v + 100;

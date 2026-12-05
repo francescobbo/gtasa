@@ -320,7 +320,7 @@ int FindPlayerByPedVehicle(CVehicle* vehicle) {
     int i = 0;
     for (CPlayerInfo* r = gPlayerInfos; (intptr_t)r < (intptr_t)(gPlayerInfos + 2); r++, ++i) {
         CPed* ped = (CPed*)r->m_ped;
-        if (ped && ((intptr_t)ped->field_58c) == (intptr_t)vehicle)
+        if (ped && ((intptr_t)ped->m_pVehicle) == (intptr_t)vehicle)
             return i;
     }
     return 0;
@@ -1075,7 +1075,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
         if (((((CPhysical*)e)->m_physicalFlags >> 23) & 1) != 0)
             continue;
         type = e->m_typeStatus & 7;
-        if (type == 3 && (((CPed*)e)->field_46c & 0x100) != 0)
+        if (type == 3 && (((CPed*)e)->m_nPedFlags & 0x100) != 0)
             continue;
 
         if ((e->m_flags & 4) != 0 || (e->m_flags & 0x40000) != 0) {
@@ -1244,7 +1244,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             CEntity* attached = (CEntity*)((CPhysical*)e)->m_attachedTo;
             if (attached != 0 && (attached->m_typeStatus & 7) == 2 && (attached->m_typeStatus & 0xf8) == 0x28) {
                 CDamageCalc calc(creator, 1e+03f, 0x33, 3, false);
-                CEventDamage ev((CEntity*)creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
+                CEventDamage ev((CEntity*)creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(e))
                     calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
                 char* intel = (char*)((CPed*)e)->m_intelligence;
@@ -1261,10 +1261,10 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                             impulse = 0.0f;
                     }
                     float lift;
-                    if ((*(unsigned char*)&((CPed*)e)->field_46c & 1) == 0 || (e->m_flags & 1) == 0) {
+                    if ((*(unsigned char*)&((CPed*)e)->m_nPedFlags & 1) == 0 || (e->m_flags & 1) == 0) {
                         lift = mass * -3.689349e+19f * gTimeStep_c0fd50;
                     } else {
-                        ((CPed*)e)->field_46c &= ~1u;
+                        ((CPed*)e)->m_nPedFlags &= ~1u;
                         lift = 0.0f;
                     }
                     CVector moveF;
@@ -1274,7 +1274,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                     ((CPhysical*)e)->ApplyMoveForce(moveF);
                 }
                 CDamageCalc calc(creator, scale * 0.0f, 0x33, 3, false);
-                CEventDamage ev((CEntity*)creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
+                CEventDamage ev((CEntity*)creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(e))
                     calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
                 char* intel = (char*)((CPed*)e)->m_intelligence;
@@ -1679,7 +1679,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         }
         if (keep)
             continue;
-        if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->field_584 && v->m_nVehicleType == 5)
+        if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->m_pContactEntity && v->m_nVehicleType == 5)
             continue;
         CVector p = *EntPos_583((char*)v);
         if (!((p.y - centre->y) * (p.y - centre->y) + (p.x - centre->x) * (p.x - centre->x) < radius * radius) || (((char*)v)[0x428] & 8) || !v->CanBeDeleted() || IsPointInsideAnyGarage(EntPos_583((char*)v)))
@@ -2098,7 +2098,7 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
         if (!(x1 < p->x && p->x < x2 && y1 < p->y && p->y < y2))
             continue;
         CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(1000);
-        CEntity* target1 = t ? ((CTaskComplexKillPedOnFoot*)t)->field_10 : 0;
+        CEntity* target1 = t ? ((CTaskComplexKillPedOnFoot*)t)->m_PedToKill : 0;
         t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x3eb);
         CEntity* target2 = t ? (CEntity*)((CTaskComplexDestroyCar*)t)->m_VehicleToDestroy : 0;
         if (target1 != (CEntity*)FindPlayerPed(-1) && !(target2 && target2 == FindPlayerVehicle(-1, false)))
@@ -2337,7 +2337,7 @@ void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator) {
         if (pool->flags[i].free)
             continue;
         CPed* p = &pool->objects[i];
-        if (!p || p->m_pedState == 0x37 || (p->field_46c & 0x100) || p->field_730 || (p->m_physicalFlags & 0x80000))
+        if (!p || p->m_pedState == 0x37 || (p->m_nPedFlags & 0x100) || p->field_730 || (p->m_physicalFlags & 0x80000))
             continue;
         if (fabsf(Pos_57e(p)->z - z) >= 5.0)
             continue;
@@ -2359,7 +2359,7 @@ void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
         if (pool->flags[i].free)
             continue;
         CPed* p = &pool->objects[i];
-        if (!p || p->m_pedState == 0x37 || (p->field_46c & 0x100) || p->field_730 || (p->m_physicalFlags & 0x80000) || p->m_createdBy == 2)
+        if (!p || p->m_pedState == 0x37 || (p->m_nPedFlags & 0x100) || p->field_730 || (p->m_physicalFlags & 0x80000) || p->m_createdBy == 2)
             continue;
         if (fabsf(Pos_57e(p)->z - z) >= 5.0)
             continue;
@@ -2493,7 +2493,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
         CVehicle* v = &vehs->objects[i];
         if (!v)
             continue;
-        if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->field_584 && v->m_nVehicleType == 5)
+        if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->m_pContactEntity && v->m_nVehicleType == 5)
             continue;
         CVector pos = *EntPos_583((char*)v);
         if (!(pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2))

@@ -2298,7 +2298,7 @@ static inline float EffMass_559(CPhysical* e, CVector d, void* cp, float mf) {
     return 1.0f / (CrossProduct(&c, &d, CpNormal_559(cp))->MagnitudeSqrInline() / (e->m_turnMass * mf) + 1.0f / (e->m_mass * mf));
 }
 static inline void StatHit_559() {
-    gPlayerInfos[gScanIdx_559()].field_140 += 2;
+    gPlayerInfos[gScanIdx_559()].m_nHavocCaused += 2;
     IncrementStat_572cd0(0x7d,(float)(rand() % 30 + 30));
 }
 
@@ -2312,7 +2312,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
     unsigned of40 = other->m_physicalFlags;
     if ((of40 & 0x10) && !(m_physicalFlags & 0x20)) {
         mfThis = 10.0f;
-        if ((other->m_typeStatus & 7) == 3 && ((CPhysical*)((CPed*)other)->field_568) == this)
+        if ((other->m_typeStatus & 7) == 3 && ((CPhysical*)((CPed*)other)->m_standingOnEntity) == this)
             f3d = 1;
     } else
         mfThis = (m_physicalFlags & 1) ? 2.0f : 1.0f;
@@ -2321,7 +2321,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
             mfOther = 1.0f / ((other->m_mass - 2000.0 < 0.0f ? 0.0f : other->m_mass - 2000.0) * 0.0002f + 1.0f);
         } else if (!(other->m_physicalFlags & 0x20))
             mfOther = 10.0f;
-        if ((m_typeStatus & 7) == 3 && ((CPhysical*)((CPed*)this)->field_568) == other) {
+        if ((m_typeStatus & 7) == 3 && ((CPhysical*)((CPed*)this)->m_standingOnEntity) == other) {
             lockOther = 1;
             mfOther = 10.0f;
         }
@@ -2696,13 +2696,13 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
     bool onA = false, onB = false;
     if (linearB && !(m_physicalFlags & 0x60)) {
         factorA = 10.0f;
-        onA = ((intptr_t)reinterpret_cast<CPed*>(other)->field_568) == (intptr_t)this;
+        onA = ((intptr_t)reinterpret_cast<CPed*>(other)->m_standingOnEntity) == (intptr_t)this;
     }
     if (linearA && !(other->m_physicalFlags & 0x60)) {
         factorB = 10.0f;
         if ((m_typeStatus & 7) == 3) {
             CPed* ped = reinterpret_cast<CPed*>(this);
-            onB = ((intptr_t)ped->field_568) == (intptr_t)other;
+            onB = ((intptr_t)ped->m_standingOnEntity) == (intptr_t)other;
             if (ped->IsPlayer() && (other->m_typeStatus & 7) == 2 &&
                 (other->m_status == 4 || other->m_status == 5 || (m_flags & 0x1000))) {
                 double excess = other->m_mass - 2000.0;
@@ -3401,9 +3401,9 @@ bool CPhysical::ProcessCollisionSectors() {
     if ((m_typeStatus & 7) == 3) {
         CPed* ped = (CPed*)this;
         if (((intptr_t)m_attachedTo) == 0 && !(m_physicalFlags & 0x19000)) {
-            ped->field_568 = (void*)(intptr_t)(0);
-            if (*(unsigned char*)&ped->field_46c & 1)
-                ped->field_46c = ped->field_46c & ~1u | 2;
+            ped->m_standingOnEntity = (void*)(intptr_t)(0);
+            if (*(unsigned char*)&ped->m_nPedFlags & 1)
+                ped->m_nPedFlags = ped->m_nPedFlags & ~1u | 2;
         }
     }
     if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && ((CPedIntelligence*)((CPed*)this)->m_intelligence)->GetTaskClimb()) {
@@ -3462,7 +3462,7 @@ void CPhysical::ProcessShift() {
     }
     if ((bool)((m_flags >> 12) & 1)) {
         char* v;
-        if (((m_typeStatus & 7) == 3 && (!(v = (char*)((CPed*)this)->field_568) || !(*(unsigned*)(v + 0x40) & 4) || (*(unsigned*)(v + 0x40) & 8))) || g_c100b4) {
+        if (((m_typeStatus & 7) == 3 && (!(v = (char*)((CPed*)this)->m_standingOnEntity) || !(*(unsigned*)(v + 0x40) & 4) || (*(unsigned*)(v + 0x40) & 8))) || g_c100b4) {
             float f = pow(gF_940030, gTimeStep);
             m_moveSpeed[0] *= f;
             m_moveSpeed[1] *= f;
@@ -3656,12 +3656,12 @@ void CPhysical::ProcessCollision() {
         gTimeStep = t;
         ApplySpeed();
         if (!ProcessCollisionSectors()) {
-            if (m_type == 3 && m_moveSpeed[2] == 0.0f && !(bool)((((CPed*)this)->field_46c >> 1) & 1) && (((CPed*)this)->field_46c & 1))
+            if (m_type == 3 && m_moveSpeed[2] == 0.0f && !(bool)((((CPed*)this)->m_nPedFlags >> 1) & 1) && (((CPed*)this)->m_nPedFlags & 1))
                 saved.pos.z = m_matrix->pos.z;
             SetMatrix_55(m_matrix, saved);
             Func_552fc0(step);
         } else {
-            if (m_type == 3 && m_moveSpeed[2] == 0.0f && !(bool)((((CPed*)this)->field_46c >> 1) & 1) && (((CPed*)this)->field_46c & 1))
+            if (m_type == 3 && m_moveSpeed[2] == 0.0f && !(bool)((((CPed*)this)->m_nPedFlags >> 1) & 1) && (((CPed*)this)->m_nPedFlags & 1))
                 saved.pos.z = m_matrix->pos.z;
             SetMatrix_55(m_matrix, saved);
             Func_552fc0(step);
@@ -3690,9 +3690,9 @@ void CPhysical::ProcessCollision() {
     ApplySpeed();
     m_matrix->Func_5b1920();
     m_physicalFlags &= ~0x9000u;
-    if (m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f && m_turnSpeed[0] == 0.0f && m_turnSpeed[1] == 0.0f && m_turnSpeed[2] == 0.0f && !(m_physicalFlags & 0x800) && m_status != 0 && !(m_type == 2 && (self[0x42c] & 2)) && !(m_type == 3 && (((CPed*)this)->IsPlayer() || (((CPed*)this)->field_474 & 0x8000) || !(((CPed*)this)->field_46c & 1)))) {
+    if (m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f && m_turnSpeed[0] == 0.0f && m_turnSpeed[1] == 0.0f && m_turnSpeed[2] == 0.0f && !(m_physicalFlags & 0x800) && m_status != 0 && !(m_type == 2 && (self[0x42c] & 2)) && !(m_type == 3 && (((CPed*)this)->IsPlayer() || (((CPed*)this)->field_474 & 0x8000) || !(((CPed*)this)->m_nPedFlags & 1)))) {
         if (m_type == 3)
-            ((CPed*)this)->field_46c |= 1;
+            ((CPed*)this)->m_nPedFlags |= 1;
     } else {
         if (m_type == 2)
             self[0x42b] |= 1;

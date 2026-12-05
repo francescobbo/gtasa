@@ -257,7 +257,7 @@ void CRect::GetCenter(float* p0, float* p1) {
 
 // 0x440a40
 unsigned short CEntryExit::Func_440a40(unsigned short a0) {
-    field_30 |= a0;
+    m_Flags |= a0;
     return a0;
 }
 

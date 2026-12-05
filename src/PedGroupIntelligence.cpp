@@ -119,14 +119,14 @@ void CPedGroupIntelligence::Func_6144b0() {
     if (!(((char*)FindPlayerWanted(-1))[0x1e] & 4)) // +0x1e flags
         return;
     CPedGroup* g = group;
-    if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->m_GroupEvent)->GetEventType() == 0x4d)
+    if (m_CurrentEvent && ((CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x4d)
         return;
-    if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->m_GroupEvent)->GetEventType() == 0x36)
+    if (m_CurrentEvent && ((CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x36)
         return;
     if ((char*)g->membership.leader != (char*)FindPlayerPed(-1)) {
-        if (!field_4)
+        if (!m_CurrentEvent)
             return;
-        CEntity* src = (CEntity*)((CEvent*)((CEventGroupEvent*)field_4)->m_GroupEvent)->GetSourceEntity();
+        CEntity* src = (CEntity*)((CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetSourceEntity();
         if (!src || src->m_type != 3)
             return;
         CPedGroup* other = FindPedGroupOf((CPed*)src);
@@ -135,10 +135,10 @@ void CPedGroupIntelligence::Func_6144b0() {
         if ((char*)other->membership.leader != (char*)FindPlayerPed(-1))
             return;
     }
-    if (!field_4)
+    if (!m_CurrentEvent)
         return;
-    delete field_4;
-    field_4 = 0;
+    delete m_CurrentEvent;
+    m_CurrentEvent = 0;
     if (m_EventResponseTaskAllocator)
         delete m_EventResponseTaskAllocator;
     m_EventResponseTaskAllocator = 0;
@@ -180,7 +180,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
     CPedGroupMembership* m = &g->membership;
     CPedGroupIntelligence* in = &g->intel;
     int evType = ((CEventEditableResponse*)e)->field_e;
-    CPed* src = (CPed*)((CEventLeaderEnteredCarAsDriver*)e)->field_14;
+    CPed* src = (CPed*)((CEventLeaderEnteredCarAsDriver*)e)->m_vehicle;
     CPed* leader = m->leader;
     if (!leader || !src)
         return 0;
@@ -218,7 +218,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                                 found = true;
                                 break;
                             }
-                        if (found || m->leader == pc || (pc->field_46c & 0x20000000))
+                        if (found || m->leader == pc || (pc->m_nPedFlags & 0x20000000))
                             flag = 0;
                     }
                 }
@@ -241,7 +241,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                                 found = true;
                                 break;
                             }
-                        if (found || m->leader == pc || (pc->field_46c & 0x20000000))
+                        if (found || m->leader == pc || (pc->m_nPedFlags & 0x20000000))
                             flag = 0;
                     }
                 }

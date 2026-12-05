@@ -304,7 +304,7 @@ void CPedList::Func_6c83b0(int pedType) {
     int n = count;
     for (int i = 0; i < n; i++) {
         CTask* t = ((CPedIntelligence*)peds[i]->m_intelligence)->Func_61d280(1000);
-        if (!t || !((CTaskComplexKillPedOnFoot*)t)->field_10 || ((CTaskComplexKillPedOnFoot*)t)->field_10->m_pedType != pedType) {
+        if (!t || !((CTaskComplexKillPedOnFoot*)t)->m_PedToKill || ((CTaskComplexKillPedOnFoot*)t)->m_PedToKill->m_pedType != pedType) {
             peds[i] = 0;
             count--;
         }
@@ -365,7 +365,7 @@ static inline void ClearPoints_6c7() {
 // 0x6c85e0
 void CFormation::GenerateGatherDestinations(CPedList* list, CPed* ped) {
     ClearPoints_6c7();
-    float heading = ped->field_558;
+    float heading = ped->m_fCurrentRotation;
     int n = list->count;
     float r;
     switch (n) {

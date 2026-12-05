@@ -6,7 +6,7 @@
 
 // 0x66b7f0
 float CTaskSimpleCarGetIn::Func_66b7f0() {
-    if (field_8) {
+    if (m_finished) {
         return 1.0f;
     }
     if (field_c) {
@@ -22,7 +22,7 @@ extern float g_8a2478; // 0x8a2478
 // 0x66b830
 void GetInAnimFinished(void* assoc, void* data) {
     CTaskSimpleCarGetIn* task = (CTaskSimpleCarGetIn*)data;
-    task->field_8 = 1;
+    task->m_finished = 1;
     if (task->field_c)
         ((CAnimBlendAssociation*)(intptr_t)task->field_c)->blendDelta = g_8a2478;
     task->field_c = 0;

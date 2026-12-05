@@ -35,7 +35,7 @@ public:
     float field_9ac;              // +0x9ac
     float m_minAltitude;          // +0x9b0 gta-reversed; set by 0x6d0070
     char pad_9b4[0x9c0 - 0x9b4];
-    int field_9c0;                     // +0x9c0 (0x6ff930 writes it)
+    int m_nStartedFlyingTime;                     // +0x9c0 (0x6ff930 writes it)
     float m_fPropSpeed;                // +0x9c4 (audio: ProcessPlayerProp, ProcessDummyJet ...)
     float field_9c8;                   // +0x9c8
     float m_LandingGearAngle;          // +0x9cc 1.0 = fully up

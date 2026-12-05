@@ -166,10 +166,10 @@ CTaskComplexWaitForBackup::CTaskComplexWaitForBackup(CEntity* a, CPed* b, float 
     m_waitDistance = r;
     m_aggressor = a;
     m_backup = b;
-    field_18.start = 0;
-    field_18.length = 0;
-    field_18.set = false;
-    field_18.reset = false;
+    m_timer.start = 0;
+    m_timer.length = 0;
+    m_timer.set = false;
+    m_timer.reset = false;
     if (m_aggressor)
         m_aggressor->RegisterReference(&m_aggressor);
     if (m_backup)
@@ -181,7 +181,7 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
     // Pause first: the original's EH state 0 (the copy inlined in Vfunc9 keeps only that `new`)
     if (type == 202) {
         int time = 0;
-        if (ped->field_58c && (ped->field_46c & 0x100))
+        if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
             time = RandomRange(1000, 2000);
         return new CTaskSimplePause(time);
     }
@@ -190,11 +190,11 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
             CVector* p = Pos_6c5ce0(ped);
             CVector* b = Pos_6c5ce0(m_aggressor);
             float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(b->x - p->x, b->y - p->y, 0.0f, 0.0f));
-            ped->field_55c = h;
+            ped->m_fAimingRotation = h;
             return new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
         }
         if (type == 704)
-            return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     } else if (type == 1020) {
         return new CTaskSimpleGunControl(m_aggressor, 0, 0, 1, 100, 2000);
     }
@@ -298,7 +298,7 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
     // Pause first: the original's EH state 0 (the copy inlined in Vfunc9 keeps only that `new`)
     if (type == 202) {
         int time = 0;
-        if (ped->field_58c && (ped->field_46c & 0x100))
+        if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
             time = RandomRange(1000, 2000);
         return new CTaskSimplePause(time);
     }
@@ -307,7 +307,7 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
             CVector* p = Pos_6c5ce0(ped);
             CVector* a = Pos_6c5ce0((CEntity*)m_aimedBy);
             float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(a->x - p->x, a->y - p->y, 0.0f, 0.0f));
-            ped->field_55c = h;
+            ped->m_fAimingRotation = h;
             return new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
         }
         if (type < 414) {
@@ -316,7 +316,7 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
             if (type == 412)
                 return new CTaskSimpleCower();
         } else if (type == 704) {
-            return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
         }
     } else if (type == 911) {
         return new CTaskComplexSmartFleeEntity(m_aimedBy, false, g_9484d0, g_8ba7a4, g_8ba7a8, g_9484d4);
@@ -344,14 +344,14 @@ void* CTaskComplexWaitForBackup::CreateNextSubTask(void* p) {
                 return new CTaskSimpleGunControl((CEntity*)m_aggressor, 0, 0, 1, 100, 2000);
         } else {
             if (type == 202) {
-                if (ped->field_58c && (ped->field_46c & 0x100))
-                    return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+                if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
+                    return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
                 return CreateSubTask(902, ped);
             }
             if (type == 704)
                 return CreateSubTask(902, ped);
         }
-    } else if (type == 1020 && m_backup && ((CPed*)m_backup)->IsAlive() && !field_18.IsOutOfTime()) {
+    } else if (type == 1020 && m_backup && ((CPed*)m_backup)->IsAlive() && !m_timer.IsOutOfTime()) {
         CVector* b = Pos_6c5ce0((CEntity*)m_backup);
         CVector* pp = Pos_6c5ce0(ped);
         float dx = pp->x - b->x;
@@ -365,9 +365,9 @@ void* CTaskComplexWaitForBackup::CreateNextSubTask(void* p) {
 // 0x6c74d0
 void* CTaskComplexWaitForBackup::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    field_18.start = gTimeMs;
-    field_18.length = 20000;
-    field_18.set = true;
+    m_timer.start = gTimeMs;
+    m_timer.length = 20000;
+    m_timer.set = true;
     return CreateSubTask(202, ped); // inlined: the other cases' EH states stay with null actions
 }
 
@@ -436,9 +436,9 @@ void* CTaskComplexReactToGunAimedAt::CreateNextSubTask(void* p) {
         if (type == 704)
             return CreateSubTask(902, ped);
         if (type == 202) {
-            if (!ped->field_58c || !(ped->field_46c & 0x100))
+            if (!ped->m_pVehicle || !(ped->m_nPedFlags & 0x100))
                 return CreateSubTask(902, ped);
-            return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
         }
         if (type != 412) {
             if (type != 413)

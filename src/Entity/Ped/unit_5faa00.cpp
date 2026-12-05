@@ -80,13 +80,13 @@ void CPed::Func_5fac60(int a0) { m_pedStats = (char*)(gPedStats_c98f84 + a0); } 
 void CPed::DeleteRwObject() { CPhysical::DeleteRwObject(); }
 
 // 0x5faca0
-void CPed::SetMoveState(int a0) { field_534 = a0; }
+void CPed::SetMoveState(int a0) { m_nMoveState = a0; }
 
 // out+0x24 = field_518 clamped to -0.3..0.3, plus 1.0 for mission peds (created by 2), else plus 1.2
 // less 0.4 x the random seed / 32767
 // 0x5facb0
 void CPed::SetMoveAnimSpeed(char* out) {
-    float v = this->m_member50c.field_c;
+    float v = this->m_member50c.m_fSlopePitch;
     float c = v <= 0.3 ? v : 0.3f;
     if (c >= -0.3)
         c = v <= 0.3 ? v : 0.3f;
@@ -124,13 +124,13 @@ void CPed::Func_5fae60(float a0, int a1, char a2) {
         return;
     }
     field_73c = a0;
-    field_46c = field_46c & -9 | 4;
+    m_nPedFlags = m_nPedFlags & -9 | 4;
     if (field_738) {
         field_738->CleanUpOldReference(&field_738);
     }
     field_738 = 0;
     field_748 = 0;
-    if (m_pedState != 50 && m_pedState != 58 && !(field_46c & 0x4000000)) {
+    if (m_pedState != 50 && m_pedState != 58 && !(m_nPedFlags & 0x4000000)) {
         m_member50c.m_flags &= 0xfffffffd;
     }
 }
@@ -139,7 +139,7 @@ void CPed::Func_5fae60(float a0, int a1, char a2) {
 // 0x5fb010
 int CPed::GetDirectionQuadrant(float* dir) {
     float a = atan2f(-dir[0], dir[1]);
-    a = a - field_558;
+    a = a - m_fCurrentRotation;
     a = (float)(a + 0.7853981852531433);
     while (a < 0.0f)
         a = (float)(a + 6.2831854820251465);
@@ -171,7 +171,7 @@ bool CPed::Func_5fb160() {
 // false in a vehicle (flag 0x100), for a follower of the player's group and for peds created by 2 or 3
 // 0x5fb1d0
 bool CPed::CanBeRemoved() {
-    if (field_46c & 0x100)
+    if (m_nPedFlags & 0x100)
         return false;
     CPed* player = (CPed*)FindPlayerPed(-1);
     if (((CPedGroupMembership*)gPedGroups_c96788[player->m_playerData->m_nPlayerGroup])->IsFollower(this))
@@ -208,15 +208,15 @@ bool CPed::CanBeDeleted() {
 
 // 0x5fb240
 void CPed::RemoveHeadClump() {
-    void* clump = (void*)field_4fc;
+    void* clump = (void*)m_pGogglesObject;
     if (!clump)
         return;
     GetAtomicHierarchyId(clump)->RemoveRef();
-    void* a = GetFirstAtomic((void*)field_4fc);
+    void* a = GetFirstAtomic((void*)m_pGogglesObject);
     if (a && RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)) != 0)
-        RpClumpForAllAtomics((void*)field_4fc, AtomicRemoveAnimFromSkin, 0);
-    RpClumpDestroy((void*)field_4fc);
-    field_4fc = 0;
+        RpClumpForAllAtomics((void*)m_pGogglesObject, AtomicRemoveAnimFromSkin, 0);
+    RpClumpDestroy((void*)m_pGogglesObject);
+    m_pGogglesObject = 0;
     if (field_500) {
         *(char*)field_500 = 0;
         field_500 = 0;
@@ -235,7 +235,7 @@ extern int g_94507c_5fb4;                     // 0x94507c flash alpha scale
 // 0x5fb4e0
 void CPed::Func_5fb4e0(char left) {
     short t = left ? this->field_508 : this->field_504;
-    void* fr = this->field_4f8;
+    void* fr = this->m_pGunflashObject;
     if (!fr)
         return;
     if (this->field_504 < 0 && this->field_508 < 0)
@@ -262,7 +262,7 @@ void CPed::Func_5fb4e0(char left) {
 // the muzzle flash atomic hidden again (render flags 0, alpha 0)
 // 0x5fb5d0
 void CPed::Func_5fb5d0() {
-    void* fr = this->field_4f8;
+    void* fr = this->m_pGunflashObject;
     if (!fr)
         return;
     char* a = GetFirstObject(fr);
@@ -351,11 +351,11 @@ bool CPed::IsPlayer() {
 }
 
 // 0x5fba40
-void CPed::ResetTurnSpeed() { field_560 = *(float*)(m_pedStats + 0x20); }
+void CPed::ResetTurnSpeed() { m_fHeadingChangeRate = *(float*)(m_pedStats + 0x20); }
 
 // 0x5fba50
 CPed* Func_5fba50(int a0, CPed* p1) {
-    p1->field_560 = *(float*)(p1->m_pedStats + 0x20);
+    p1->m_fHeadingChangeRate = *(float*)(p1->m_pedStats + 0x20);
     return p1;
 }
 
@@ -369,7 +369,7 @@ void CPed::ReloadModel() {
     if (m_pedState != 0x32)
         m_pedState = 1;
     WorldAdd(this);
-    field_560 = *(float*)(m_pedStats + 0x20);
+    m_fHeadingChangeRate = *(float*)(m_pedStats + 0x20);
 }
 
 // a task's target: +8 of task 0x133/0x134/0x135, else +0xc of task 0x136 (0 without)
@@ -422,7 +422,7 @@ void CPed::ReleaseHeldEntity(int remove) {
         task = static_cast<CTaskSimpleHoldEntity*>(reinterpret_cast<CTaskManager*>(static_cast<char*>(m_intelligence) + 4)->FindActiveTaskByType(0x135));
     if (!task)
         return;
-    CEntity* entity = task->field_8;
+    CEntity* entity = task->m_pEntityToHold;
     task->Func_6c16e0(this, true);
     if (entity && static_cast<unsigned char>(remove) &&
         (entity->m_type != 4 || reinterpret_cast<unsigned char*>(entity)[0x13c] != 2)) {
@@ -587,14 +587,14 @@ void CPed::Func_5fba70() {
 
     iVar1 = ((unsigned)(intptr_t)gModelInfos[this->m_modelIndex]);
     if ((((this->m_pedType != 0) && (this->m_pedType != 1)) &&
-         (this->field_58c != 0)) &&
-        (*(int*)((char*)this->field_58c + 0x460) == param_1)) {
+         (this->m_pVehicle != 0)) &&
+        (*(int*)((char*)this->m_pVehicle + 0x460) == param_1)) {
         iVar2 = DraftCall_00853e0c();
         if (iVar2 < 0x3fff) {
-            *(unsigned char*)((char*)this->field_58c + 0x1d2) = *(unsigned char*)(iVar1 + 0x38);
+            *(unsigned char*)((char*)this->m_pVehicle + 0x1d2) = *(unsigned char*)(iVar1 + 0x38);
             return;
         }
-        *(unsigned char*)((char*)this->field_58c + 0x1d2) = *(unsigned char*)(iVar1 + 0x39);
+        *(unsigned char*)((char*)this->m_pVehicle + 0x1d2) = *(unsigned char*)(iVar1 + 0x39);
     }
     return;
 }
@@ -637,7 +637,7 @@ void CPed::Func_5faef0(int param_2, unsigned int param_3, char param_4) {
 
     if ((this->field_748 < gTimeMs) || (param_4 != '\0')) {
         piVar1 = (int*)&this->field_738;
-        this->field_46c = this->field_46c & 0xfffffff7 | 4;
+        this->m_nPedFlags = this->m_nPedFlags & 0xfffffff7 | 4;
         if ((void*)*piVar1 != (void*)0x0) {
             ((CEntity*)((void*)*piVar1))->CleanUpOldReference((CEntity**)(piVar1));
         }
@@ -646,7 +646,7 @@ void CPed::Func_5faef0(int param_2, unsigned int param_3, char param_4) {
         this->field_73c = gBranchDraft_8a4448;
         this->field_748 = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&
-            ((this->field_46c & 0x4000000) == 0)) {
+            ((this->m_nPedFlags & 0x4000000) == 0)) {
             this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffd;
         }
     }
@@ -659,7 +659,7 @@ void CPed::Func_5faf80(int param_2) {
     int param_1 = (intptr_t)this;
     int* piVar1;
 
-    this->field_46c = this->field_46c & 0xffffffdf | 0x10;
+    this->m_nPedFlags = this->m_nPedFlags & 0xffffffdf | 0x10;
     piVar1 = (int*)&this->field_738;
     if (*piVar1 != 0) {
         ((CEntity*)((void*)*piVar1))->CleanUpOldReference((CEntity**)(piVar1));
@@ -687,7 +687,7 @@ extern CVector gAxisX;                                                       // 
 void RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 0x8267f0
 bool CPed::Func_5fb420(int a0, char a1) {
     CPed* ped = (CPed*)this;
-    if (ped->field_4f4 == 0 || ped->field_4f8 == 0)
+    if (ped->m_pWeaponObject == 0 || ped->m_pGunflashObject == 0)
         return false;
     if (a1) {
         (ped->field_508) = g_944198;
@@ -698,7 +698,7 @@ bool CPed::Func_5fb420(int a0, char a1) {
     }
     float t = (float)((int)DraftCall_00853e0c() / 32767.0);
     float angle = (float)(t * 720.0 - 360.0);
-    RwMatrixRotate((char*)ped->field_4f8 + 0x10, &gAxisX, angle, 1);
+    RwMatrixRotate((char*)ped->m_pGunflashObject + 0x10, &gAxisX, angle, 1);
     return true;
 }
 
@@ -760,9 +760,9 @@ void CPed::PositionOnAttachedEntity() {
                 tgt = x - (float)g_8a2448;
         }
         h = x;
-        float cur = (float)LimitAngle(field_558);
+        float cur = (float)LimitAngle(m_fCurrentRotation);
         tgt = (float)LimitAngle(tgt);
-        field_558 = cur;
+        m_fCurrentRotation = cur;
         float diff = tgt - cur;
         if (diff <= (float)g_8a1fa8) {
             if (diff < (float)g_8a1fb8)
@@ -772,15 +772,15 @@ void CPed::PositionOnAttachedEntity() {
         }
         if (diff <= m_attachHeadingRange) {
             if (diff < -m_attachHeadingRange)
-                field_558 = cur - m_attachHeadingRange;
+                m_fCurrentRotation = cur - m_attachHeadingRange;
         } else {
-            field_558 = cur + m_attachHeadingRange;
+            m_fCurrentRotation = cur + m_attachHeadingRange;
         }
-        field_558 = (float)LimitAngle(field_558);
+        m_fCurrentRotation = (float)LimitAngle(m_fCurrentRotation);
     }
     (void)mf;
     (void)acc;
-    ((CMatrix*)seg)->SetRotateZ(field_558 - h);
+    ((CMatrix*)seg)->SetRotateZ(m_fCurrentRotation - h);
     *(CMatrix*)mat = *(CMatrix*)mat * *(CMatrix*)seg;
     this->SetMatrix_560620((CMatrix*)mat);
     CEntity* a2 = (CEntity*)((((char*)this->m_attachedTo)));
@@ -792,8 +792,8 @@ void CPed::PositionOnAttachedEntity() {
         for (int i = 0; i < 6; i++)
             dst[i] = src[i];
     }
-    field_46c |= 1;
-    field_568 = (void*)(intptr_t)(0);
+    m_nPedFlags |= 1;
+    m_standingOnEntity = (void*)(intptr_t)(0);
     ((CMatrix*)seg)->~CMatrix();
     ((CMatrix*)mat)->~CMatrix();
 }

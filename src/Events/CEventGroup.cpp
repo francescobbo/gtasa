@@ -7,9 +7,9 @@
 // units.txt row 0x4b2a30-0x4b31b9: CEventGroup (RTTI, vtable 0x8a4500).
 
 // 0x4b2a30
-CEventGroup::CEventGroup(void* ped) : field_4(ped), field_8(0) {
+CEventGroup::CEventGroup(void* ped) : m_pPed(ped), m_count(0) {
     for (int i = 0; i < 16; i++)
-        field_c[i] = 0;
+        m_events[i] = 0;
 }
 
 // deletes every event; optionally keeps the first type 0x20 event whose task is of type 0xf3
@@ -17,27 +17,27 @@ CEventGroup::CEventGroup(void* ped) : field_4(ped), field_8(0) {
 void CEventGroup::Flush(bool keep) {
     CEvent* kept = 0;
     if (keep)
-        for (int i = 0; i < field_8; i++) {
-            CEvent* e = field_c[i];
+        for (int i = 0; i < m_count; i++) {
+            CEvent* e = m_events[i];
             if (e->GetEventType() == 0x20) {
-                CTask* t = (CTask*)((CEventScriptCommand*)e)->field_10; // type 0x20 is CEventScriptCommand
+                CTask* t = (CTask*)((CEventScriptCommand*)e)->m_task; // type 0x20 is CEventScriptCommand
                 if (t && t->GetTaskType() == 0xf3) {
-                    kept = field_c[i];
-                    field_c[i] = 0;
+                    kept = m_events[i];
+                    m_events[i] = 0;
                     break;
                 }
             }
         }
-    for (int i = 0; i < field_8; i++) {
-        if (field_c[i]) {
-            delete field_c[i];
-            field_c[i] = 0;
+    for (int i = 0; i < m_count; i++) {
+        if (m_events[i]) {
+            delete m_events[i];
+            m_events[i] = 0;
         }
     }
-    field_8 = 0;
+    m_count = 0;
     if (kept) {
-        field_c[0] = kept;
-        field_8 = 1;
+        m_events[0] = kept;
+        m_count = 1;
     }
 }
 
@@ -45,42 +45,42 @@ void CEventGroup::Flush(bool keep) {
 // (decision makers, group / vehicle copies) and the ped must accept the event (Vfunc5)
 // 0x4b2b30
 CEvent* CEventGroup::Add(CEvent* e, bool flag) {
-    if (field_4) {
+    if (m_pPed) {
         bool keep = true;
         bool a = false, b = false, c = false;
         if (e->HasEditableResponse()) {
             CEventEditableResponse* r = (CEventEditableResponse*)e;
-            a = r->Func_4bd550(field_4, 0x4b0);
-            b = r->Func_4bd550(field_4, 0x6a4);
-            c = r->Func_4bd550(field_4, 0x12c);
-            r->Func_4bd470(field_4, 0);
+            a = r->Func_4bd550(m_pPed, 0x4b0);
+            b = r->Func_4bd550(m_pPed, 0x6a4);
+            c = r->Func_4bd550(m_pPed, 0x12c);
+            r->Func_4bd470(m_pPed, 0);
             if (!r->Func_4b3c90() && !(e->GetEventType() == 9 && ((char*)e)[0xc]))
                 keep = false;
         }
-        if (!e->AffectsPed(field_4))
+        if (!e->AffectsPed(m_pPed))
             goto reject;
         if (e->HasEditableResponse()) {
             CEventEditableResponse* r = (CEventEditableResponse*)e;
             if (a)
-                r->Func_4c0d40(field_4);
+                r->Func_4c0d40(m_pPed);
             if (b && !(e->GetEventType() == 9 && (((unsigned char*)e)[0x25] & 0x10)))
-                r->Func_4ba6b0(field_4);
+                r->Func_4ba6b0(m_pPed);
             if (c)
-                r->Func_4b3db0(field_4);
-            r->Func_4b3ca0(field_4);
+                r->Func_4b3db0(m_pPed);
+            r->Func_4b3ca0(m_pPed);
         }
-        CPedIntelligence* pi = *(CPedIntelligence**)((char*)field_4 + 0x47c);
+        CPedIntelligence* pi = *(CPedIntelligence**)((char*)m_pPed + 0x47c);
         pi->RecordEventForScript(e->GetEventType(), e->GetEventPriority());
         if (!keep)
             goto reject;
     }
-    if (field_8 < 16) {
+    if (m_count < 16) {
         CEvent* n = e->Clone();
         n->field_8 = flag;
-        if (field_4)
-            n->ReportCriminalEvent(field_4);
-        field_c[field_8] = n;
-        field_8++;
+        if (m_pPed)
+            n->ReportCriminalEvent(m_pPed);
+        m_events[m_count] = n;
+        m_count++;
         return n;
     }
 reject:
@@ -92,9 +92,9 @@ reject:
 void CEventGroup::Remove(CEvent* e) {
     if (!e)
         return;
-    for (int i = 0; i < field_8; i++)
-        if (field_c[i] == e) {
-            field_c[i] = 0;
+    for (int i = 0; i < m_count; i++)
+        if (m_events[i] == e) {
+            m_events[i] = 0;
             delete e;
             return;
         }
@@ -104,8 +104,8 @@ void CEventGroup::Remove(CEvent* e) {
 bool CEventGroup::Func_4b2d00(CEvent* e) {
     if (!e)
         return true;
-    for (int i = 0; i < field_8; i++) {
-        CEvent* c = (CEvent*)field_c[i];
+    for (int i = 0; i < m_count; i++) {
+        CEvent* c = (CEvent*)m_events[i];
         if (e->GetEventType() == c->GetEventType())
             return true;
     }
@@ -115,9 +115,9 @@ bool CEventGroup::Func_4b2d00(CEvent* e) {
 // 0x4b2d70
 CEvent* CEventGroup::GetEventOfType(int type) {
     CEvent* r = 0;
-    for (int i = 0; i < field_8; i++) {
-        if (type == ((CEvent*)field_c[i])->GetEventType()) {
-            r = (CEvent*)field_c[i];
+    for (int i = 0; i < m_count; i++) {
+        if (type == ((CEvent*)m_events[i])->GetEventType()) {
+            r = (CEvent*)m_events[i];
             break;
         }
     }
@@ -126,32 +126,32 @@ CEvent* CEventGroup::GetEventOfType(int type) {
 
 // 0x4b2de0
 void CEventGroup::TickEvents() {
-    for (int i = 0; i < field_8; i++)
-        ((CEvent*)field_c[i])->field_4++;
+    for (int i = 0; i < m_count; i++)
+        ((CEvent*)m_events[i])->field_4++;
 }
 
 // 0x4b2e00
 void CEventGroup::Compact() {
     CEvent* kept[16];
     int n = 0;
-    for (int i = 0; i < field_8; i++)
-        if (field_c[i]) {
-            kept[n++] = field_c[i];
-            field_c[i] = 0;
+    for (int i = 0; i < m_count; i++)
+        if (m_events[i]) {
+            kept[n++] = m_events[i];
+            m_events[i] = 0;
         }
-    field_8 = n;
-    for (int i = 0; i < field_8; i++)
-        field_c[i] = kept[i];
+    m_count = n;
+    for (int i = 0; i < m_count; i++)
+        m_events[i] = kept[i];
 }
 
 // deletes events no longer valid for the ped (IsValid), with onlyScript also every non-0x20 event
 // 0x4b2e60
 void CEventGroup::RemoveInvalidEvents(bool onlyScript) {
-    for (int i = 0; i < field_8; i++) {
-        CEvent* e = (CEvent*)field_c[i];
-        if (e && (!(char)e->IsValid(field_4) || (onlyScript && e->GetEventType() != 0x20))) {
+    for (int i = 0; i < m_count; i++) {
+        CEvent* e = (CEvent*)m_events[i];
+        if (e && (!(char)e->IsValid(m_pPed) || (onlyScript && e->GetEventType() != 0x20))) {
             delete e;
-            field_c[i] = 0;
+            m_events[i] = 0;
         }
     }
 }
@@ -161,15 +161,15 @@ void CEventGroup::RemoveInvalidEvents(bool onlyScript) {
 CEvent* CEventGroup::GetHighestPriorityEvent() {
     CEvent* best = 0;
     int bestPri = -1;
-    for (int i = 0; i < field_8; i++) {
-        CEvent* e = (CEvent*)field_c[i];
+    for (int i = 0; i < m_count; i++) {
+        CEvent* e = (CEvent*)m_events[i];
         int pri = e->GetEventPriority();
         if (e->GetEventType() == 0x20) {
-            if (pri > bestPri && ((CEvent*)field_c[i])->AffectsPed(field_4)) {
+            if (pri > bestPri && ((CEvent*)m_events[i])->AffectsPed(m_pPed)) {
                 best = e;
                 bestPri = pri;
             }
-        } else if (pri >= bestPri && ((CEvent*)field_c[i])->AffectsPed(field_4)) {
+        } else if (pri >= bestPri && ((CEvent*)m_events[i])->AffectsPed(m_pPed)) {
             bestPri = pri;
             best = e;
         }
@@ -181,9 +181,9 @@ CEvent* CEventGroup::GetHighestPriorityEvent() {
 // 0x4b2f70
 bool CEventGroup::HasScriptCommandOfTaskType(int taskType) {
     bool found = false;
-    for (int i = 0; i < field_8; i++) {
-        if (field_c[i] && ((CEvent*)field_c[i])->GetEventType() == 0x20) {
-            CTask* t = (CTask*)((CEventScriptCommand*)field_c[i])->field_10;
+    for (int i = 0; i < m_count; i++) {
+        if (m_events[i] && ((CEvent*)m_events[i])->GetEventType() == 0x20) {
+            CTask* t = (CTask*)((CEventScriptCommand*)m_events[i])->m_task;
             if (t && t->GetTaskType() == taskType) {
                 found = true;
                 break;
@@ -196,8 +196,8 @@ bool CEventGroup::HasScriptCommandOfTaskType(int taskType) {
 // 0x4b2fd0
 void CEventGroup::AddToEventHandler(char* group) {
     CPedGroupIntelligence* h = (CPedGroupIntelligence*)(group + 0x30);
-    for (int i = 0; i < field_8; i++) {
-        CEvent* c = ((CEvent*)field_c[i])->Clone();
+    for (int i = 0; i < m_count; i++) {
+        CEvent* c = ((CEvent*)m_events[i])->Clone();
         h->AddEvent(c);
         if (c)
             delete c;
@@ -209,8 +209,8 @@ extern float Func_4b37b0(float a, float b); // 0x4b37b0
 // 0x4b3030
 float CEventGroup::Func_4b3030(void* entity, CVector* pos) {
     float total = 0.0f;
-    for (int i = 0; i < field_8; i++) {
-        CEvent* e = (CEvent*)field_c[i];
+    for (int i = 0; i < m_count; i++) {
+        CEvent* e = (CEvent*)m_events[i];
         if (e->GetSourceEntity() == entity || entity == 0) {
             float level = ((CEventEditableResponse*)e)->Func_4ba280(entity, pos);
             if (level > 0.0f) {
@@ -228,8 +228,8 @@ CEventGroup::~CEventGroup() { Flush(false); }
 void CEventGroup::CopyToPed(char* ped) {
     ped = *(char**)(ped + 0x47c) + 0x68;
     CEventGroup* g = (CEventGroup*)ped;
-    for (int i = 0; i < field_8; i++) {
-        CEvent* c = ((CEvent*)field_c[i])->Clone();
+    for (int i = 0; i < m_count; i++) {
+        CEvent* c = ((CEvent*)m_events[i])->Clone();
         g->Add(c, false);
         if (c)
             delete c;
@@ -240,9 +240,9 @@ void CEventGroup::CopyToPed(char* ped) {
 
 // 0x4b2db0
 bool CEventGroup::Func_4b2db0(CEvent* e) {
-    int n = field_8;
+    int n = m_count;
     for (int i = 0; i < n; i++) {
-        if (field_c[i] == e) {
+        if (m_events[i] == e) {
             return true;
         }
     }

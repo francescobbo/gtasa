@@ -39,7 +39,7 @@ bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, CEntity** hit, b
 void* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(void* p0) {
     int r0 = m_pSubTask->GetTaskType();
     if (r0 != 203 && r0 == 903) {
-        field_1c = 1;
+        m_bAchievedPoint = 1;
     }
     return 0;
 }
@@ -52,13 +52,13 @@ static inline void* CreateSubTask_674(CTaskComplexGoToBoatSteeringWheel* t, int 
         return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
     if (type == 0x387) {
         t->Func_66e320();
-        return new CTaskComplexGoToPointAndStandStill(4, &t->field_c, g_8badfc, g_8bae00, 0, 0);
+        return new CTaskComplexGoToPointAndStandStill(4, &t->m_TargetPos, g_8badfc, g_8bae00, 0, 0);
     }
     return 0;
 }
 // 0x674a70
 void* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(void* p0) {
-    field_20 = gTimeMs;
+    m_FirstSubTaskStartTime = gTimeMs;
     return CreateSubTask_674(this, 0x387);
 }
 
@@ -66,18 +66,18 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub); 
 extern float g_8add80;                                                          // 0x8add80
 // 0x674b00
 void* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(void* p0) {
-    if (((CPed*)p0)->IsPlayer() && field_18 != 0) {
-        if (Func_675960((CPed*)p0, (CVehicle*)field_18, field_20, m_pSubTask)) {
+    if (((CPed*)p0)->IsPlayer() && m_Vehicle != 0) {
+        if (Func_675960((CPed*)p0, (CVehicle*)m_Vehicle, m_FirstSubTaskStartTime, m_pSubTask)) {
             return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
         }
     }
     if (m_pSubTask->GetSubTask() != 0 && m_pSubTask->GetSubTask()->GetTaskType() != 0xcb) {
         Func_66e320();
-        float dx = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_10.x - field_c.x;
-        float dy = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_10.y - field_c.y;
-        float dz = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_10.z - field_c.z;
+        float dx = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->m_vecTargetPoint.x - m_TargetPos.x;
+        float dy = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->m_vecTargetPoint.y - m_TargetPos.y;
+        float dz = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->m_vecTargetPoint.z - m_TargetPos.z;
         if (g_8add80 < dx * dx + dy * dy + dz * dz) {
-            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&field_c, g_8badfc, g_8bae00, 0);
+            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&m_TargetPos, g_8badfc, g_8bae00, 0);
         }
     }
     return m_pSubTask;
@@ -299,7 +299,7 @@ bool Func_6755e0(CEntity* veh) { return (veh->m_typeStatus & 248) != 40; }
 
 // 0x675600
 int Func_675600(CPed* ped) {
-    if (ped->field_540 > 0.0f) {
+    if (ped->m_fHealth > 0.0f) {
         return 1;
     }
     return 0;
@@ -480,7 +480,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
     char* v = (char*)vehicle;
     CPad* pad = (CPad*)((CPlayerPed*)ped)->GetPad();
-    float heading = ped->field_558;
+    float heading = ped->m_fCurrentRotation;
     bool instant = false;
     if (sub) {
         int type = sub->GetTaskType();
@@ -811,7 +811,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
     if (driver) {
         CTaskSimpleCarSetPedInAsDriver t((CVehicle*)veh, 0);
-        t.field_18 = 1;
+        t.m_bWarpingInToCar = 1;
         t.ProcessPed(ped);
         CTask* d = new CTaskComplexCarDriveWander(veh, v[0x3b9], (float)veh->m_autoPilot.m_nCruiseSpeed);
         ((char*)d)[0x1c] = 1;
@@ -820,7 +820,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     }
     int n = Func_675900(veh, door);
     CTaskSimpleCarSetPedInAsPassenger t((CVehicle*)veh, door, 0);
-    t.field_1c = 1;
+    t.m_WarpingInToCar = 1;
     t.ProcessPed(ped);
     if (veh->m_nVehicleType == 9) {
         CTask* d = new CTaskComplexCarDrive(veh);
@@ -984,7 +984,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     if (k != 0 && k != 9)
         return false;
     char st = v[0x4a4];
-    if (st != 1 && st != 3 && (CVehicle*)ped->field_58c != veh)
+    if (st != 1 && st != 3 && (CVehicle*)ped->m_pVehicle != veh)
         return false;
     if (CUpsideDownCarCheck::IsCarUpsideDown((char*)veh) || !veh->Func_70f710() || veh->IsLawEnforcementVehicle())
         return false;
@@ -1133,12 +1133,12 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
         vh = vm ? atan2f(-vm->up.x, vm->up.y) : vehicle->m_placement.heading;
         if (door == 8 || door == 9)
             vh = (float)(vh - 3.1415927410125732);
-        ped->field_55c = vh;
+        ped->m_fAimingRotation = vh;
     } else if (door == 0x12) {
         vh = vm ? atan2f(-vm->up.x, vm->up.y) : vehicle->m_placement.heading;
-        ped->field_55c = (float)(vh + 3.1415927410125732);
+        ped->m_fAimingRotation = (float)(vh + 3.1415927410125732);
     } else if (mode != 2) {
-        ped->field_55c = vm ? atan2f(-vm->up.x, vm->up.y) : vehicle->m_placement.heading;
+        ped->m_fAimingRotation = vm ? atan2f(-vm->up.x, vm->up.y) : vehicle->m_placement.heading;
     }
 
     float progress = 0.0f, blend = 0.0f;
@@ -1262,8 +1262,8 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
         pos.z = (pos.z - baseZ) * blend + baseZ;
 
     if (gTimeMs < until) {
-        float h = LimitAngle(ped->field_55c);
-        float cur = ped->field_558;
+        float h = LimitAngle(ped->m_fAimingRotation);
+        float cur = ped->m_fCurrentRotation;
         float f = (float)(double)(unsigned)(until - gTimeMs);
         f = (float)(f / 600.0);
         if (f <= 0.0f) {
@@ -1279,9 +1279,9 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
             h = (float)(h - 6.2831854820251465);
         else if (h < cur - 3.1415927410125732)
             h = (float)(h + 6.2831854820251465);
-        ped->field_558 = cur - (cur - h) * (1.0f - f);
+        ped->m_fCurrentRotation = cur - (cur - h) * (1.0f - f);
     } else
-        ped->field_558 = ped->field_55c;
+        ped->m_fCurrentRotation = ped->m_fAimingRotation;
 
     if (assoc) {
         short id = *(short*)(assoc + 0x2c);
@@ -1316,7 +1316,7 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
             vmat.Func_5b23e0(rw1);
             RtQuatConvertFromMatrix(&qv, rw1);
             CMatrix pmat(*ped->m_matrix);
-            pmat.SetRotateZOnly(ped->field_558);
+            pmat.SetRotateZOnly(ped->m_fCurrentRotation);
             pmat.Func_5b23e0(rw2);
             RtQuatConvertFromMatrix(&qp, rw2);
             float t = AnimRatio_6749(assoc);
@@ -1329,7 +1329,7 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
     }
     if (progress > 0.2 || upsideDown || vehicle->m_nVehicleType == 9 || vehicle->m_nVehicleSubType == 2) {
         ((CPlaceable*)ped)->SetPosnV(&pos);
-        ((CPlaceable*)ped)->SetOrientation(0.0f, 0.0f, ped->field_558);
+        ((CPlaceable*)ped)->SetOrientation(0.0f, 0.0f, ped->m_fCurrentRotation);
     } else {
         CMatrix m(*vehicle->m_matrix);
         CVector off = Func_676350(vehicle, 0.0f, assoc);
@@ -1375,7 +1375,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
                 bool rear = false;
                 if (ped->IsPlayer() && 1.5f < ped->m_playerData->m_fMoveBlendRatio && *outDoor == 0)
                     rear = true;
-                else if (!ped->IsPlayer() && ped->m_pedType != 6 && ped->field_534 == 6 && *(signed char*)(ped->m_pedStats + 0x25) > 0x41 && *outDoor == 0)
+                else if (!ped->IsPlayer() && ped->m_pedType != 6 && ped->m_nMoveState == 6 && *(signed char*)(ped->m_pedStats + 0x25) > 0x41 && *outDoor == 0)
                     rear = true;
                 else if (*outDoor == 0x12)
                     rear = true;

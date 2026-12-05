@@ -47,13 +47,13 @@ typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekR
 
 // 0x4986a0
 CTaskSimpleTogglePedThreatScanner::CTaskSimpleTogglePedThreatScanner(char a0, char a1, char a2) {
-    field_8 = a0;
-    field_9 = a1;
-    field_a = a2;
+    m_bScanAllowedScriptPed = a0;
+    m_bScanAllowedInVehicle = a1;
+    m_bScanAllowedScriptedTask = a2;
 }
 
 // 0x4986e0
-CTask* CTaskSimpleTogglePedThreatScanner::Clone() { return new CTaskSimpleTogglePedThreatScanner(field_8, field_9, field_a); }
+CTask* CTaskSimpleTogglePedThreatScanner::Clone() { return new CTaskSimpleTogglePedThreatScanner(m_bScanAllowedScriptPed, m_bScanAllowedInVehicle, m_bScanAllowedScriptedTask); }
 
 // 0x498760
 int CTaskSimpleTogglePedThreatScanner::GetTaskType() { return 1301; }
@@ -1536,10 +1536,10 @@ bool CSeekRadiusAngle_4986::MakeAbortable(void* ped, int b, void* c) {
 // 0x655bd0
 bool CTaskSimpleTogglePedThreatScanner::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    char c = field_a;
+    char c = m_bScanAllowedScriptedTask;
     char* intel = (char*)ped->m_intelligence;
-    char a = field_8;
-    intel[0x245] = field_9;
+    char a = m_bScanAllowedScriptPed;
+    intel[0x245] = m_bScanAllowedInVehicle;
     intel[0x244] = a;
     intel[0x246] = c;
     return true;

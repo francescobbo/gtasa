@@ -25,7 +25,7 @@ bool CEventEscalator::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!ped->IsAlive() || ped->IsPlayer())
         return false;
-    CEntity* e = (CEntity*)ped->field_584;
+    CEntity* e = (CEntity*)ped->m_pContactEntity;
     if (e) {
         int mi = e->m_modelIndex;
         if (mi == gModelId_93fefc || mi == gModelId_93ff00)

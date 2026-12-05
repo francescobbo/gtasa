@@ -19,8 +19,8 @@ void CTaskSimpleCarOpenDoorFromOutside::GetAnimIds_66af20(int* group, int* anim)
 // 0x66afb0
 void CTaskSimpleCarOpenDoorFromOutside::FinishAnimCB_66afb0(void* assoc, void* data) {
     CTaskSimpleCarOpenDoorFromOutside* task = (CTaskSimpleCarOpenDoorFromOutside*)data;
-    task->field_c = (void*)(intptr_t)(0);
-    task->field_8 = 1;
+    task->m_anim = (void*)(intptr_t)(0);
+    task->m_finished = 1;
     int anim; // sic: left unset for other doors
     switch (task->m_door) {
         case 8: anim = 0x164; break;

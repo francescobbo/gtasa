@@ -75,7 +75,7 @@ bool CTaskSimpleClimb::Func_6ac610(void* ped, CVector* pos, float heading) {
     p.x = p.x - sinf(heading) * g_948e0c_6ac;
     p.y = cosf(heading) * g_948e0c_6ac + p.y;
     p.z = g_ca66b0_6ac + p.z;
-    if ((field_24->m_type & 7) != 2) {
+    if ((m_ClimbEntity->m_type & 7) != 2) {
         CVector out;
         float f2;
         unsigned char b2;
@@ -116,97 +116,97 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
             field_34 = 0;
         }
     }
-    if (!field_1c) {
-        ped->field_46c |= 0x200;
+    if (!m_pAnim) {
+        ped->m_nPedFlags |= 0x200;
         if (m_bUsingJumpGlide) {
-            field_1c = GetAssociation(ped->m_rwObject, 0x76);
-            if (!field_1c)
-                field_1c = GetAssociation(ped->m_rwObject, 0x80);
-            if (!field_1c || (field_1c->blendAmount < 1.0f && field_1c->blendDelta <= 0.0f))
+            m_pAnim = GetAssociation(ped->m_rwObject, 0x76);
+            if (!m_pAnim)
+                m_pAnim = GetAssociation(ped->m_rwObject, 0x80);
+            if (!m_pAnim || (m_pAnim->blendAmount < 1.0f && m_pAnim->blendDelta <= 0.0f))
                 CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x76, 4.0f); // sic: not stored
         } else if (m_bUsingFallGlide) {
             if (ped->m_vecMoveSpeed.z <= 0.0f) {
-                field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x79, 4.0f);
-                field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
-                field_1c->blendDelta = 0.5f;
-                field_1c->blendAmount = 1.0f;
+                m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x79, 4.0f);
+                m_pAnim->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
+                m_pAnim->blendDelta = 0.5f;
+                m_pAnim->blendAmount = 1.0f;
             }
         } else {
-            if (!field_1c)
-                field_1c = GetAssociation(ped->m_rwObject, 0x80);
-            if (!field_1c || (field_1c->blendAmount < 1.0f && field_1c->blendDelta <= 0.0f))
-                field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x79, 4.0f);
+            if (!m_pAnim)
+                m_pAnim = GetAssociation(ped->m_rwObject, 0x80);
+            if (!m_pAnim || (m_pAnim->blendAmount < 1.0f && m_pAnim->blendDelta <= 0.0f))
+                m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x79, 4.0f);
         }
-        if (field_1c)
-            field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
+        if (m_pAnim)
+            m_pAnim->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
     }
-    CAnimBlendAssociation* a = field_1c;
-    if (a && a->animId == 0x80 && !(ped->field_46c & 1) && a->currentTime < a->hier->totalTime && (a->blendAmount >= 1.0f || a->blendDelta > 0.0f)) {
+    CAnimBlendAssociation* a = m_pAnim;
+    if (a && a->animId == 0x80 && !(ped->m_nPedFlags & 1) && a->currentTime < a->hier->totalTime && (a->blendAmount >= 1.0f || a->blendDelta > 0.0f)) {
         float f = ped->m_mass * 0.0028 * gTimeStep;
         ped->ApplyMoveForceXYZ(0.0f, 0.0f, f);
     } else if ((ped->m_vecMoveSpeed.z > 0.0f && (ped->m_vecMoveSpeed.x != 0.0f || ped->m_vecMoveSpeed.y != 0.0f || ped->m_vecMoveSpeed.z != 0.0f)) || (!m_bUsingFallGlide && (ped->m_pedState == 0x36 || ped->m_pedState == 0x37))) {
         if (!m_bUsingFallGlide && m_Parent && m_Parent->m_Parent && m_Parent->m_Parent->GetTaskType() == 0xd3) {
             CMatrix* m = ped->m_matrix;
             float d = m->up.y * ped->m_vecMoveSpeed.y + m->up.x * ped->m_vecMoveSpeed.x + m->up.z * ped->m_vecMoveSpeed.z;
-            if (d < 0.05 && field_28 < 1000) {
+            if (d < 0.05 && m_nProcessCounter < 1000) {
                 float f = (0.05 - d) * ped->m_mass;
                 CVector v;
                 v.x = m->up.x * f;
                 v.y = m->up.y * f;
                 v.z = f * m->up.z;
                 ped->ApplyMoveForce(v);
-                field_28 += Func_41cbe0();
+                m_nProcessCounter += Func_41cbe0();
             }
         }
     } else {
-        if (field_20 > ped->m_vecMoveSpeed.z)
-            field_20 = ped->m_vecMoveSpeed.z;
+        if (m_fMinZSpeed > ped->m_vecMoveSpeed.z)
+            m_fMinZSpeed = ped->m_vecMoveSpeed.z;
         CColPoint col;
         CEntity_6ac* hitEnt;
-        bool hit = ped->field_46c & 1;
+        bool hit = ped->m_nPedFlags & 1;
         if (!hit)
             hit = ProcessVerticalLine(&pos, zStop, &col, &hitEnt, true, true, false, true, false, false, 0);
         if (m_bUsingFallGlide) {
             if (ped->m_vecMoveSpeed.z <= 0.0f && ped->m_vecMoveSpeed.z > g_948de4) {
-                if (++field_28 > g_948de0) {
-                    ped->field_46c |= 1;
+                if (++m_nProcessCounter > g_948de0) {
+                    ped->m_nPedFlags |= 1;
                     goto landed;
                 }
             } else
-                field_28 = 0;
+                m_nProcessCounter = 0;
         }
         if (hit) {
         landed:
-            if (ped->m_matrix->pos.z - col.point.z < 1.3 || (ped->field_46c & 1) || ped->m_attachedTo) {
-                if (field_1c && m_bUsingFallGlide) {
-                    field_1c->blendDelta = -1000.0f;
-                    field_1c->flags |= 4;
-                    field_1c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-                    field_1c = 0;
+            if (ped->m_matrix->pos.z - col.point.z < 1.3 || (ped->m_nPedFlags & 1) || ped->m_attachedTo) {
+                if (m_pAnim && m_bUsingFallGlide) {
+                    m_pAnim->blendDelta = -1000.0f;
+                    m_pAnim->flags |= 4;
+                    m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                    m_pAnim = 0;
                 }
-                ped->field_46c &= ~0x200;
+                ped->m_nPedFlags &= ~0x200;
                 return true;
             }
-        } else if (ped->m_pedState != 0x27 && ped->m_vecMoveSpeed.z < -0.1 && field_1c && field_1c->animId != 0x78 && field_1c) {
-            field_1c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x78, 4.0f);
-            field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
+        } else if (ped->m_pedState != 0x27 && ped->m_vecMoveSpeed.z < -0.1 && m_pAnim && m_pAnim->animId != 0x78 && m_pAnim) {
+            m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x78, 4.0f);
+            m_pAnim->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
         }
     }
-    if (m_bUsingJumpGlide && !field_38 && ped->m_pedState != 0x36 && ped->m_pedState != 0x37 && ped->IsPlayer() && !gCurrArea && ped->m_vecMoveSpeed.z > -0.2 && ped->m_vecMoveSpeed.Magnitude2D() > 0.05) {
+    if (m_bUsingJumpGlide && !m_pClimbEntity && ped->m_pedState != 0x36 && ped->m_pedState != 0x37 && ped->IsPlayer() && !gCurrArea && ped->m_vecMoveSpeed.z > -0.2 && ped->m_vecMoveSpeed.Magnitude2D() > 0.05) {
         CTaskComplexInAirAndLand* t = 0;
         if (m_Parent && m_Parent->GetTaskType() == 0xf0) {
             t = (CTaskComplexInAirAndLand*)m_Parent;
-            if (t && t->field_e)
+            if (t && t->m_bInvalidClimb)
                 return false;
         }
-        field_38 = Func_6ac4c0(ped, (CVector*)&field_8, &field_14, &field_18, 0);
-        if (field_38) {
-            field_38->RegisterReference(&field_38);
+        m_pClimbEntity = Func_6ac4c0(ped, (CVector*)&field_8, &m_fAngle, &m_nSurfaceType, 0);
+        if (m_pClimbEntity) {
+            m_pClimbEntity->RegisterReference(&m_pClimbEntity);
             return false;
         }
-        if (field_14 < -1000.0 && t)
-            t->field_e = 1;
+        if (m_fAngle < -1000.0 && t)
+            t->m_bInvalidClimb = 1;
     }
     return false;
 }
@@ -229,20 +229,20 @@ CVector* DivideVector(CVector* out, CVector* in, float d); // 0x4102e0
 // 0x6acd70
 bool CTaskSimpleJump::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (!field_20) {
-        if (!field_28) {
+    if (!m_bIsFinished) {
+        if (!m_pAnim) {
             if (!StartLaunchAnim(p)) {
                 field_23 = 0;
                 return true;
             }
             field_23 = 1;
         }
-        return field_20 != 0;
+        return m_bIsFinished != 0;
     }
-    if ((ped->IsPlayer() || field_24) && !gCurrArea) {
-        field_1c = Func_6ac4c0(p, &field_8, &field_14, (unsigned char*)&field_18, 1);
+    if ((ped->IsPlayer() || m_bCanClimb) && !gCurrArea) {
+        m_pClimbEntity = Func_6ac4c0(p, &field_8, &field_14, (unsigned char*)&field_18, 1);
     }
-    if (!field_1c) {
+    if (!m_pClimbEntity) {
         CheckIfJumpBlocked(p);
     }
     if (!field_21) {
@@ -266,13 +266,13 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
     CTaskSimpleClimb* climb = this;
 
     if (self[8] != 0) {
-        if (*(void**)(pedBytes + 0x128) == (((void*)this->field_24))) {
+        if (*(void**)(pedBytes + 0x128) == (((void*)this->m_ClimbEntity))) {
             *(void**)(pedBytes + 0x128) = 0;
         }
         return true;
     }
 
-    CEntity* target = (this->field_24);
+    CEntity* target = (this->m_ClimbEntity);
     unsigned char targetType = 0;
     if (!target ||
         ((targetType = target->m_type & 7) == 4 &&
@@ -292,19 +292,19 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         *(CEntity**)(pedBytes + 0x128) = target;
     }
 
-    CAnimBlendAssociation*& anim = *(CAnimBlendAssociation**)&this->field_2c;
+    CAnimBlendAssociation*& anim = *(CAnimBlendAssociation**)&this->m_Anim;
     if (!anim || self[9] != 0) {
         climb->Func_6a99f0(p);
         climb->Func_6a5a30(p);
     }
 
-    float heading = this->field_14;
+    float heading = this->m_HandholdHeading;
     CVector climbPos;
     climbPos.x = (*(float*)&this->field_18);
     climbPos.y = this->field_1c;
     climbPos.z = this->field_20;
 
-    target = (this->field_24);
+    target = (this->m_ClimbEntity);
     unsigned char t = target->m_type & 7;
     if (t > 1 && t < 5) {
         if (!target->m_matrix) {
@@ -313,7 +313,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         }
         CVector tmp;
         climbPos = *MultiplyMatrixWithVector(&tmp, target->m_matrix, &climbPos);
-        target = (this->field_24);
+        target = (this->m_ClimbEntity);
         float h = target->m_matrix ? (float)atan2(-target->m_matrix->up.x, target->m_matrix->up.y)
                                    : target->m_placement.heading;
         heading += h;
@@ -384,7 +384,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             goto check_finish;
         }
 
-        ped->field_46c &= ~1u;
+        ped->m_nPedFlags &= ~1u;
         if (distSq >= g_8a1d10) {
             CVector scaled;
             scaled.x = diff.x * g_8a23f8;
@@ -404,7 +404,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             ped->m_vecMoveSpeed.z += targetVel.z;
 
             if ((anim->flags & 1) == 0 || anim->animId == 0x81) {
-                short& timer = this->field_28;
+                short& timer = this->m_GetToPosCounter;
                 timer = (short)(timer + (short)Func_41cbe0());
                 if (timer > 1000 || (anim->animId == 0x81 && timer > 500)) {
                     self[0xc] = 1;
@@ -438,15 +438,15 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
 check_finish:
     if (blendDone && (self[0xe] == 4 || self[0xe] == 6)) {
         self[8] = 1;
-        ped->field_46c &= ~0x600u;
+        ped->m_nPedFlags &= ~0x600u;
         CMatrix* m = ped->m_matrix;
         if (self[0xe] == 6) {
-            ped->field_46c = (ped->field_46c & ~1u) | 2u;
+            ped->m_nPedFlags = (ped->m_nPedFlags & ~1u) | 2u;
             ped->m_vecMoveSpeed.x = m->up.x * g_94906c_6ac;
             ped->m_vecMoveSpeed.y = m->up.y * g_94906c_6ac;
             ped->m_vecMoveSpeed.z = m->up.z * g_94906c_6ac + g_949068_6ac;
         } else {
-            ped->field_46c |= 3u;
+            ped->m_nPedFlags |= 3u;
             ped->m_vecMoveSpeed.x = m->up.x * g_8a1e28;
             ped->m_vecMoveSpeed.y = m->up.y * g_8a1e28;
             ped->m_vecMoveSpeed.z = m->up.z * g_8a1e28 - g_8a1ef0;
@@ -459,7 +459,7 @@ check_finish:
         if (anim) {
             anim->blendDelta = g_8a3ed4_6ac;
         }
-        if (*(void**)(pedBytes + 0x128) == (((void*)this->field_24))) {
+        if (*(void**)(pedBytes + 0x128) == (((void*)this->m_ClimbEntity))) {
             *(void**)(pedBytes + 0x128) = 0;
         }
         return true;

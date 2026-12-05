@@ -14,7 +14,7 @@ extern float g_8ba984;                  // 0x8ba984
 // 0x687420
 CVector CTaskComplexGangFollower::Func_687420() {
     CPed* leader = (CPed*)field_10;
-    bool inCar = leader->field_534 == 4 || leader->field_534 == 6 || leader->field_534 == 7;
+    bool inCar = leader->m_nMoveState == 4 || leader->m_nMoveState == 6 || leader->m_nMoveState == 7;
     CVector* pos = leader->m_matrix ? &leader->m_matrix->pos : (CVector*)&leader->m_placement;
     CVector d;
     d.x = pos->x - field_14.x;
@@ -48,7 +48,7 @@ void CTaskComplexGangFollower::Func_687570(char a0) { bit2 = a0; }
 // 0x687590
 CTaskSimpleGoToPointFine::CTaskSimpleGoToPointFine(float moveSpeed, CVector target, float radius, int)
     : CTaskSimpleGoTo(4, &target, radius) {
-    field_20 = moveSpeed;
+    m_fMoveRatio = moveSpeed;
 }
 #pragma inline_depth()
 
@@ -99,8 +99,8 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
     CAnimBlendAssociation* a1 = GetAssociation(ped->m_rwObject, 1);
     CAnimBlendAssociation* a2 = GetAssociation(ped->m_rwObject, 2);
     CAnimBlendAssociation* a10 = GetAssociation(ped->m_rwObject, 10);
-    if ((ped->field_46c & 0x4000000) && ped->GetIntelligence()->GetTaskDuck(0)) {
-        float v = (float)(field_20 * g_8a1dd0);
+    if ((ped->m_nPedFlags & 0x4000000) && ped->GetIntelligence()->GetTaskDuck(0)) {
+        float v = (float)(m_fMoveRatio * g_8a1dd0);
         if (v > 1.0f)
             v = 1.0f;
         v = -v;
@@ -113,13 +113,13 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         if (a2) a2->SetCurrentTime(0.0f);
         ped->field_470 &= ~1;
     }
-    if (field_20 == 0.0f) {
+    if (m_fMoveRatio == 0.0f) {
         if (!a3)
             CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, g_8a24b8);
         if (a0) delete a0;
         if (a1) delete a1;
         if (a2) delete a2;
-        ped->field_534 = 1;
+        ped->m_nMoveState = 1;
         field_8 = 1;
         return;
     }
@@ -132,7 +132,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         a10->blendDelta = g_8a2590;
         delete a10;
     }
-    if (field_20 <= 1.0f) {
+    if (m_fMoveRatio <= 1.0f) {
         if (!a0) {
             a0 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 0);
             a0->blendAmount = 0.0f;
@@ -148,14 +148,14 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         field_8 = 4;
         return;
     }
-    if (!(g_8a1f38 < field_20)) {
+    if (!(g_8a1f38 < m_fMoveRatio)) {
         if (!a0) {
             a0 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 0);
             a0->blendAmount = 0.0f;
             a0->speed = 1.0f;
         }
         a0->flags |= 1;
-        a0->blendAmount = (float)(g_8a1f70 - field_20);
+        a0->blendAmount = (float)(g_8a1f70 - m_fMoveRatio);
         a0->blendDelta = 0.0f;
         if (!a1) {
             a1 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 1);
@@ -163,7 +163,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
             a1->speed = 1.0f;
         }
         a1->flags |= 1;
-        a1->blendAmount = (float)(field_20 - g_8a1dc0);
+        a1->blendAmount = (float)(m_fMoveRatio - g_8a1dc0);
         a1->blendDelta = 0.0f;
         if (a2) delete a2;
         ped->SetMoveState(6);
@@ -171,7 +171,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         field_8 = 6;
         return;
     }
-    if (!(field_20 <= g_8a1d44))
+    if (!(m_fMoveRatio <= g_8a1d44))
         return;
     if (a0) delete a0;
     if (!a1) {
@@ -180,7 +180,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         a1->speed = 1.0f;
     }
     a1->flags |= 1;
-    a1->blendAmount = (float)(g_8a2220 - field_20);
+    a1->blendAmount = (float)(g_8a2220 - m_fMoveRatio);
     a1->blendDelta = 0.0f;
     if (!a2) {
         a2 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 2);
@@ -188,7 +188,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         a2->speed = 1.0f;
     }
     a2->flags |= 1;
-    a2->blendAmount = (float)(field_20 - g_8a1f70);
+    a2->blendAmount = (float)(m_fMoveRatio - g_8a1f70);
     a2->blendDelta = 0.0f;
     ped->SetMoveState(7);
     ped->field_538 = 7;
@@ -196,7 +196,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
 }
 
 // 0x687b10
-void CTaskSimpleGoToPointFine::Func_687b10(float a0) { field_20 = a0; }
+void CTaskSimpleGoToPointFine::Func_687b10(float a0) { m_fMoveRatio = a0; }
 
 extern float gDraft_8badf0; // 0x8badf0
 
@@ -205,14 +205,14 @@ extern float gDraft_8badf0; // 0x8badf0
 // 0x687a90
 void CTaskSimpleGoTo::Func_687a90(float param_2, float param_3, float param_4) {
     int param_1 = (intptr_t)this;
-    if ((((param_2 != this->field_c.x) || (param_3 != this->field_c.y)) ||
-         (param_4 != this->field_c.z)) ||
+    if ((((param_2 != this->m_vecTargetPoint.x) || (param_3 != this->m_vecTargetPoint.y)) ||
+         (param_4 != this->m_vecTargetPoint.z)) ||
         (this->field_18 != gDraft_8badf0)) {
         this->field_18 = gDraft_8badf0;
-        this->field_c.x = param_2;
-        this->field_c.y = param_3;
-        this->field_c.z = param_4;
-        this->field_1c = this->field_1c & 0xf0 | 0x20;
+        this->m_vecTargetPoint.x = param_2;
+        this->m_vecTargetPoint.y = param_3;
+        this->m_vecTargetPoint.z = param_4;
+        this->m_GoToFlags = this->m_GoToFlags & 0xf0 | 0x20;
     }
     return;
 }
@@ -226,8 +226,8 @@ bool CTaskSimpleGoToPointFine::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector d;
-    d.x = field_c.x - pos->x;
-    d.y = field_c.y - pos->y;
+    d.x = m_vecTargetPoint.x - pos->x;
+    d.y = m_vecTargetPoint.y - pos->y;
     d.z = 0.0f;
     float r = field_18;
     float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
@@ -248,7 +248,7 @@ bool CTaskSimpleGoToPointFine::ProcessPed(void* p) {
         return true;
     }
     Func_687670(ped);
-    ped->field_55c = LimitAngle(GetRadianAngleBetweenPoints_54cae0(d.x, d.y, 0.0f, 0.0f));
+    ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(d.x, d.y, 0.0f, 0.0f));
     Func_691170(ped);
     return false;
 }

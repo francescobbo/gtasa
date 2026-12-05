@@ -16,8 +16,8 @@ int CTaskSimpleLand::GetTaskType() { return 242; }
 
 // 0x6a4650
 CTaskSimpleLand::~CTaskSimpleLand() {
-    if (field_8) {
-        field_8->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_pAnim) {
+        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -26,12 +26,12 @@ CTaskSimpleLand::~CTaskSimpleLand() {
 // 0x6a46b0
 bool CTaskSimpleLand::MakeAbortable(void* ped, int priority, void* event) {
     if (priority == 2) {
-        if (field_8) {
-            field_8->blendDelta = -1000.0f;
-            field_8->flags |= 4;
-            field_8->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            field_8->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            field_8 = 0;
+        if (m_pAnim) {
+            m_pAnim->blendDelta = -1000.0f;
+            m_pAnim->flags |= 4;
+            m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_pAnim = 0;
         }
         *(unsigned*)((char*)ped + 0x46c) &= ~0x400u;
         return true;

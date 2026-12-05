@@ -20,7 +20,7 @@ void* CTaskComplexWaitForBus::CreateNextSubTask(void* p) {
         field_c = (intptr_t)((CTaskComplex*)m_pSubTask)->m_pSubTask;
         return new CTaskComplexEnterCarAsPassenger((CVehicle*)field_c, 0, false);
     } else if (type == 700) {
-        ((CPed*)p)->field_46c |= 0x20000000;
+        ((CPed*)p)->m_nPedFlags |= 0x20000000;
         ((CPed*)p)->m_flags |= 0x800;
         player = (char*)FindPlayerPed(-1);
         if ((player && ((CVehicle*)field_c)->Func_70bc60((CPed*)player)) || ((CVehicle*)field_c)->Func_70bcd0((CPed*)player)) {

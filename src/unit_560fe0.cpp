@@ -111,7 +111,7 @@ void CPlayerInfo::Func_561310() {
     CPed* ped = (CPed*)d[0];
     if (!ped || ped->m_attachedTo)
         return;
-    short& n = field_144;
+    short& n = m_nNumHoursDidntEat;
     if (gClockHours != lastHour) {
         if (n == 0)
             g_c017fd = 0;
@@ -141,7 +141,7 @@ void CPlayerInfo::Func_561310() {
                 DecrementStat(0x17, 25.0f);
                 DisplayStatUpdate(0, 0x17, 25.0f);
             } else if (!burnt)
-                ped->field_540 = (float)(ped->field_540 - 2.0);
+                ped->m_fHealth = (float)(ped->m_fHealth - 2.0);
         }
     }
     if (gClockHours != lastHour)
@@ -163,8 +163,8 @@ void Func_45f6c0();                                        // 0x45f6c0
 // the player's (vehicle's) position
 static inline CVector* PlayerPos_561(CPed* p) {
     CEntity* e = p;
-    if ((p->field_46c & 0x100) && p->field_58c)
-        e = (CEntity*)p->field_58c;
+    if ((p->m_nPedFlags & 0x100) && p->m_pVehicle)
+        e = (CEntity*)p->m_pVehicle;
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
 // switches the player's control mode on (clears the area around the player within radius) or off;
@@ -230,7 +230,7 @@ void RwTextureDestroy(void* tex); // 0x828060
 
 // 0x561830
 void CPlayerInfo::DestroyTexture() {
-    void*& texture = this->field_184;
+    void*& texture = this->m_pSkinTexture;
     if (texture) {
         RwTextureDestroy(texture);
         texture = 0;
@@ -246,18 +246,18 @@ void CPlayerInfo::Func_5618d0(int a) {
             char* v;
             if (p && (*(unsigned*)(p + 0x46c) & 0x100) && (v = *(char**)(p + 0x58c)) != 0 && (*(int*)(v + 0x594) == 4 || *(int*)(v + 0x594) == 3)) {
                 unsigned dt = Func_41cbe0();
-                if (dt < (unsigned)field_18c)
-                    field_18c -= dt;
+                if (dt < (unsigned)m_nRequireParachuteTimer)
+                    m_nRequireParachuteTimer -= dt;
                 else {
                     float* pos = *(char**)(v + 0x14) ? (float*)(*(char**)(v + 0x14) + 0x30) : (float*)(v + 4);
                     double z = pos[2];
                     if (z - gCamera.Func_521af0(0) <= 50.0)
-                        field_18c = 0;
+                        m_nRequireParachuteTimer = 0;
                     else
-                        field_18c = 5000;
+                        m_nRequireParachuteTimer = 5000;
                 }
             }
-            if (field_18c) {
+            if (m_nRequireParachuteTimer) {
                 RequestModel_408b00(0x173, 4);
                 *((char*)this + 0x188) = 1;
                 return;
@@ -268,7 +268,7 @@ void CPlayerInfo::Func_5618d0(int a) {
     if (*((char*)this + 0x188)) {
         SetModelIsDeletable_40a060(0x173);
         *((char*)this + 0x188) = 0;
-        field_18c = 0;
+        m_nRequireParachuteTimer = 0;
     }
 }
 
@@ -277,10 +277,10 @@ extern char g_95e5ac_561; // 0x95e5ac
 // 0x5619e0
 void CPlayerInfo::Func_5619e0() {
     int* d = (int*)this;
-    if ((unsigned)field_18c > 0 && g_95e5ac_561 == 1) {
+    if ((unsigned)m_nRequireParachuteTimer > 0 && g_95e5ac_561 == 1) {
         CPed* ped = (CPed*)d[0];
         ped->GiveWeapon(0x2e, 1, 1);
-        ((CPed*)d[0])->field_70c = 0x2e;
+        ((CPed*)d[0])->m_nSavedWeapon = 0x2e;
     }
 }
 
@@ -418,18 +418,18 @@ void CPlayerInfo::Clear() {
     d[0x4e] = 0;
     d[0x4f] = 0;
     d[0x50] = 0;
-    gPlayerInfos[(unsigned char)gPlayerIndex].field_144 = 0;
+    gPlayerInfos[(unsigned char)gPlayerIndex].m_nNumHoursDidntEat = 0;
     d[0x52] = 0;
     *(short*)((char*)this + 0x156) = 1;
     *(char*)&d[0x55] = 0;
     *(char*)&d[0x56] = 0;
-    field_18c = 0;
+    m_nRequireParachuteTimer = 0;
     if (*(char*)&d[0x62]) {
         CGameLogic_IsCoopGameGoingOn();
         if (*(char*)&d[0x62]) {
             SetModelIsDeletable_40a060(0x173);
             *(char*)&d[0x62] = 0;
-            field_18c = 0;
+            m_nRequireParachuteTimer = 0;
         }
     }
 }
@@ -492,7 +492,7 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
                 continue;
             double cz = centre.z;
             if (!(ped->GetPosition()->z > cz && ped->GetPosition()->z - 4.0 < cz)) {
-                if (type != 5 || (((char*)ped->field_584)) != v)
+                if (type != 5 || (((char*)ped->m_pContactEntity)) != v)
                     continue;
             }
         }
@@ -525,7 +525,7 @@ void* GetPlayerSkinTexture(const char* name); // 0x73e970
 // the player skin texture from the skin name (+0x164)
 // 0x5625d0
 void CPlayerInfo::LoadPlayerSkin() {
-    void*& t = this->field_184;
+    void*& t = this->m_pSkinTexture;
     if (t) {
         RwTextureDestroy(t);
         t = 0;
@@ -561,15 +561,15 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
     int* d = (int*)this;
     char* b = (char*)this;
     b[0xd5] = 0;
-    if (ped->field_46c & 0x100) {
+    if (ped->m_nPedFlags & 0x100) {
         // 0x56325e: get out
         if (d[0x2c])
             return;
-        char* veh = (char*)ped->field_58c;
+        char* veh = (char*)ped->m_pVehicle;
         char* other = *(char**)(veh + 0x48c);
         if (other && Func_41cb00(*(short*)(other + 0x22)))
             return;
-        veh = (char*)((CPed*)d[0])->field_58c;
+        veh = (char*)((CPed*)d[0])->m_pVehicle;
         unsigned char status = (unsigned char)veh[0x36] >> 3;
         if (status == 5 || status == 6 || *(int*)(veh + 0x4f8) == 4)
             return;
@@ -578,22 +578,22 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
             b[0xd5] = 1;
             return;
         }
-        CVehicle* car = (CVehicle*)((CPed*)d[0])->field_58c;
+        CVehicle* car = (CVehicle*)((CPed*)d[0])->m_pVehicle;
         if (car->m_nVehicleType == 5) {
-            CTask* t = new CTaskComplexLeaveCar(((CPed*)d[0])->field_58c, 0, 0, 1, 0);
+            CTask* t = new CTaskComplexLeaveCar(((CPed*)d[0])->m_pVehicle, 0, 0, 1, 0);
             TaskMgr_562((CPed*)d[0])->SetTask(t, 3, 0);
             ((CPed*)d[0])->field_470 |= 0x80;
             return;
         }
         if (!((VehIntTest_562)(*(void***)car)[0xe4 / 4])(car, 0)) {
-            car = (CVehicle*)((CPed*)d[0])->field_58c;
+            car = (CVehicle*)((CPed*)d[0])->m_pVehicle;
             if (!((VehPedTest_562)(*(void***)car)[0xe8 / 4])(car, (CPed*)d[0])) {
-                if (!(*((unsigned char*)((CPed*)d[0])->field_58c + 0x36) & 0xf8))
+                if (!(*((unsigned char*)((CPed*)d[0])->m_pVehicle + 0x36) & 0xf8))
                     b[0xd5] = 1;
                 return;
             }
         }
-        CTask* t = new CTaskComplexLeaveCar(((CPed*)d[0])->field_58c, 0, 0, 1, 0);
+        CTask* t = new CTaskComplexLeaveCar(((CPed*)d[0])->m_pVehicle, 0, 0, 1, 0);
         TaskMgr_562((CPed*)d[0])->SetTask(t, 3, 0);
         b[0xd5] = 1;
         Func_5619e0();
@@ -729,7 +729,7 @@ void CPlayerInfo::Func_5626e0(int player) {
     CPad* pad = CPad::GetPad(player);
     CPed* ped = (CPed*)d[0];
     CVehicle* veh;
-    if (b[0xd4] && (ped->field_46c & 0x100) && (veh = ped->field_58c, veh->m_modelIndex == 0x1a4 || veh->m_modelIndex == 0x1b6) && veh->m_driver == ped && veh->m_nNumPassengers > 0) {
+    if (b[0xd4] && (ped->m_nPedFlags & 0x100) && (veh = ped->m_pVehicle, veh->m_modelIndex == 0x1a4 || veh->m_modelIndex == 0x1b6) && veh->m_driver == ped && veh->m_nNumPassengers > 0) {
         unsigned dt = gTimeMs - d[0x33];
         if (dt >= 1000) {
             d[0x2e] += dt / 1000;
@@ -739,7 +739,7 @@ void CPlayerInfo::Func_5626e0(int player) {
         d[0x33] = gTimeMs;
 
     ped = (CPed*)d[0];
-    veh = (ped->field_46c & 0x100) ? ped->field_58c : 0;
+    veh = (ped->m_nPedFlags & 0x100) ? ped->m_pVehicle : 0;
     if (veh && veh->m_nVehicleType == 0) {
         if ((unsigned char)((char*)veh)[0x960] < 3)
             d[0x40] += Func_41cbe0();
@@ -852,9 +852,9 @@ void CPlayerInfo::Func_5626e0(int player) {
             step = a <= 50 ? 1 : 42;
         d[0x2f] = diff < 0 ? d[0x2f] - step : d[0x2f] + step;
     }
-    ((CPed*)d[0])->field_544 = GetStatModifier(9);
-    b[0x14f] = (char)(int)((CPed*)d[0])->field_544;
-    if ((((CPed*)d[0])->field_46c & 0x100) && !(Func_56f540(0xdf) < 400.0))
+    ((CPed*)d[0])->m_fMaxHealth = GetStatModifier(9);
+    b[0x14f] = (char)(int)((CPed*)d[0])->m_fMaxHealth;
+    if ((((CPed*)d[0])->m_nPedFlags & 0x100) && !(Func_56f540(0xdf) < 400.0))
         Func_5618d0(1);
     else if (b[0x188]) {
         CGameLogic_IsCoopGameGoingOn();
@@ -884,7 +884,7 @@ void CPlayerInfo::Func_5626e0(int player) {
 
     CPad* padB = (CPad*)pad;
     ped = (CPed*)d[0];
-    if (!padB->Func_5510a0() && (ped->field_474 & 0x4000000) && !(*(unsigned char*)&ped->field_478 & 2) && (padB->Func_550b30() || (b[0xd5] && padB->GetExitVehicle() && (((CPed*)d[0])->field_46c & 0x100))))
+    if (!padB->Func_5510a0() && (ped->field_474 & 0x4000000) && !(*(unsigned char*)&ped->field_478 & 2) && (padB->Func_550b30() || (b[0xd5] && padB->GetExitVehicle() && (((CPed*)d[0])->m_nPedFlags & 0x100))))
         EnterExitButton_562((CPed*)d[0], player);
     else
         b[0xd5] = 0;
@@ -898,7 +898,7 @@ void CPlayerInfo::Func_5626e0(int player) {
                                    : 0;
     char* currentCarData = (char*)currentVehicle;
     if (!(gFrameCounter & 0x1f)) {
-        if (currentVehicle && (((CPed*)d[0])->field_46c & 0x100) &&
+        if (currentVehicle && (((CPed*)d[0])->m_nPedFlags & 0x100) &&
             currentVehicle->m_matrix->at.z < 0.0f &&
             ((CVector*)currentVehicle->m_moveSpeed)->Magnitude() < (double)0.05f &&
             (currentVehicle->m_nVehicleType == 0 || currentVehicle->m_nVehicleType == 5) &&
@@ -1016,9 +1016,9 @@ void CPlayerPedData::Func_564830() {
 // the player info ctor: its ped data (+4, the CPlayerPedData ctor 0x562610, inlined in the original) then a few own fields
 // 0x5648d0
 CPlayerInfo::CPlayerInfo() {
-    field_184 = 0;
-    field_188 = 0;
-    field_18c = 0;
+    m_pSkinTexture = 0;
+    m_bParachuteReferenced = 0;
+    m_nRequireParachuteTimer = 0;
 }
 
 // Flag accessors of the pools whose element type is not identified (nothing calls them); one ObjectPool<T>
@@ -1174,21 +1174,21 @@ template void ObjectPool<PoolSlot_565840>::Flush();
 // 0x561860
 void CPlayerInfo::Func_561860(int a) {
     CPed* ped = (CPed*)m_ped;
-    float health = (float)a + ped->field_540;
+    float health = (float)a + ped->m_fHealth;
     float max = (float)m_nMaxHealth;
     float lo = max;
     if (health < max) {
         lo = health;
     }
-    if (ped->field_540 <= lo) {
+    if (ped->m_fHealth <= lo) {
         if (max <= health) {
-            ped->field_540 = max;
+            ped->m_fHealth = max;
             return;
         }
-        ped->field_540 = health;
+        ped->m_fHealth = health;
         return;
     }
-    ped->field_540 = ped->field_540;
+    ped->m_fHealth = ped->m_fHealth;
 }
 
 // 0x562610
@@ -1209,11 +1209,11 @@ int GetPlayerSkinTexture(unsigned char*); // 0x73e970
 // 0x5647a0
 void CPlayerInfo::SetPlayerSkin(char* name) {
     strncpy(m_skinName, name, 0x20);
-    if (field_184 != 0) {
-        RwTextureDestroy((int*)field_184);
-        field_184 = 0;
+    if (m_pSkinTexture != 0) {
+        RwTextureDestroy((int*)m_pSkinTexture);
+        m_pSkinTexture = 0;
     }
-    field_184 = (void*)(intptr_t)GetPlayerSkinTexture((unsigned char*)m_skinName);
+    m_pSkinTexture = (void*)(intptr_t)GetPlayerSkinTexture((unsigned char*)m_skinName);
 }
 
 void EndGangWar(char);                           // 0x4493d0

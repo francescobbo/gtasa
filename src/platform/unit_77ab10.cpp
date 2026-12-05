@@ -580,10 +580,10 @@ static const unsigned kPadFlag[14] = {0x2, 0x1, 0x4, 0x8, 0x800, 0x100, 0x10, 0x
 // values. Returns 1. The pad index is unused.
 // 0x77bf30
 int Func_77bf30(int, XINPUT_STATE* st) {
-    if (gControls.field_0 == 1) { // the first byte of gControls (0xbfd4e0): 1 until the first poll
+    if (gControls.m_bJoyJustInitialised == 1) { // the first byte of gControls (0xbfd4e0): 1 until the first poll
         gPadPrev_bfd704 = 0;
         gPadCur_bfd708 = 0;
-        gControls.field_0 = 0;
+        gControls.m_bJoyJustInitialised = 0;
     } else
         gPadPrev_bfd704 = gPadCur_bfd708;
     gPadValid_bfd70c = 1;

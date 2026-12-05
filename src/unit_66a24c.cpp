@@ -18,24 +18,24 @@ float Func_41e180(void* veh, CVector* target, int style, int a3); // 0x41e180
 // 0x66a250
 bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (!field_8) {
-        field_8 = (CVehicle*)ped->field_58c;
-        if (field_8)
-            field_8->RegisterReference((CEntity**)&field_8);
+    if (!m_pVehicle) {
+        m_pVehicle = (CVehicle*)ped->m_pVehicle;
+        if (m_pVehicle)
+            m_pVehicle->RegisterReference((CEntity**)&m_pVehicle);
     }
-    if (CTaskSimpleCarDrive::ProcessPed(ped) && field_8) {
-        ((CVehicle*)field_8)->m_autoPilot.m_nTempAction = 0;
-        ((CVehicle*)field_8)->m_autoPilot.m_nTempActionTime = gTimeMs;
+    if (CTaskSimpleCarDrive::ProcessPed(ped) && m_pVehicle) {
+        ((CVehicle*)m_pVehicle)->m_autoPilot.m_nTempAction = 0;
+        ((CVehicle*)m_pVehicle)->m_autoPilot.m_nTempActionTime = gTimeMs;
         return true;
     }
-    if (field_8) {
-        if (field_60) {
-            ((CVehicle*)field_8)->m_autoPilot.m_nTempAction = (unsigned char)field_60;
-            ((CVehicle*)field_8)->m_autoPilot.m_nTempActionTime = field_64 + gTimeMs;
-            field_60 = 0;
+    if (m_pVehicle) {
+        if (m_TempAct) {
+            ((CVehicle*)m_pVehicle)->m_autoPilot.m_nTempAction = (unsigned char)m_TempAct;
+            ((CVehicle*)m_pVehicle)->m_autoPilot.m_nTempActionTime = m_DurMs + gTimeMs;
+            m_TempAct = 0;
             return false;
         }
-        if (field_8 && !((CVehicle*)field_8)->m_autoPilot.m_nTempAction)
+        if (m_pVehicle && !((CVehicle*)m_pVehicle)->m_autoPilot.m_nTempAction)
             return true;
     }
     return false;
@@ -111,9 +111,9 @@ void CVehicleAnimGroup::Func_66a5f0(char a0) { ((char*)generalTiming)[9] = a0; }
 // sets the point and radius when forced or changed
 // 0x66a600
 void CTaskSimpleGoTo::Func_66a600(CVector* p, float r, bool force) {
-    if (force || field_c.x != p->x || field_c.y != p->y || field_c.z != p->z || field_18 != r) {
-        field_c = *p;
+    if (force || m_vecTargetPoint.x != p->x || m_vecTargetPoint.y != p->y || m_vecTargetPoint.z != p->z || field_18 != r) {
+        m_vecTargetPoint = *p;
         field_18 = r;
-        field_1c = (field_1c & 0xf0) | 0x20;
+        m_GoToFlags = (m_GoToFlags & 0xf0) | 0x20;
     }
 }

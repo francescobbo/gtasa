@@ -20,8 +20,8 @@ bool CEvent::DoInformVehicleOccupants(void* p0) { return false; }
 CEvent* CEventEditableResponse::Clone() {
     CEventEditableResponse* e = (CEventEditableResponse*)CloneEditable();
     e->field_e = field_e;
-    e->field_10 = field_10;
-    e->field_c = field_c;
+    e->m_FacialExpressionType = m_FacialExpressionType;
+    e->m_bAddToEventGroup = m_bAddToEventGroup;
     return e;
 }
 
@@ -32,7 +32,7 @@ bool CEventEditableResponse::HasEditableResponse() { return true; }
 int CEventAcquaintancePed::GetLifeTime() { return 0; }
 
 // 0x4220f0
-void* CEventAcquaintancePed::GetSourceEntity() { return field_14; }
+void* CEventAcquaintancePed::GetSourceEntity() { return m_AcquaintancePed; }
 
 // 0x422100
 bool CEventAcquaintancePed::CanBeInterruptedBySameEvent() { return true; }
@@ -43,7 +43,7 @@ bool CEventAcquaintancePed::CanBeInterruptedBySameEvent() { return true; }
 int CEventAcquaintancePedHate::GetEventType() { return 36; }
 
 // 0x422130
-CEvent* CEventAcquaintancePedHate::CloneEditable() { return new CEventAcquaintancePedHate(field_14); }
+CEvent* CEventAcquaintancePedHate::CloneEditable() { return new CEventAcquaintancePedHate(m_AcquaintancePed); }
 
 // 0x4221c0
 int CEventAcquaintancePedHate::GetEventPriority() { return 26; }

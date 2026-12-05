@@ -264,7 +264,7 @@ void RemoveTxdRef_766090(int slot); // 0x766090
 void CVehicle::Func_70aa10(int param_2) {
     if (param_2 != this->m_nPreviousRemapTxd) {
         if (param_2 == -1) {
-            this->field_59c = 0;
+            this->m_pRemapTexture = 0;
             RemoveTxdRef_766090((int)this->m_nPreviousRemapTxd);
             this->m_nPreviousRemapTxd = (short)0xffff;
         }
@@ -280,7 +280,7 @@ void CVehicle::Func_70aa60(int a) {
         short cur = this->m_nPreviousRemapTxd;
         if ((short)-1 == cur)
             return;
-        this->field_59c = 0;
+        this->m_pRemapTexture = 0;
         RemoveTxdRef_766090(cur);
         this->m_nPreviousRemapTxd = -1;
         this->m_nRemapTxd = -1;
@@ -292,7 +292,7 @@ void CVehicle::Func_70aa60(int a) {
     if (want == cur)
         return;
     if (want == -1) {
-        this->field_59c = 0;
+        this->m_pRemapTexture = 0;
         RemoveTxdRef_766090(cur);
         this->m_nPreviousRemapTxd = (short)(this->m_modelIndex | want);
     }

@@ -22,7 +22,7 @@ public:
     bool Func_4b2d00(CEvent* e);                   // 0x4b2d00  (from unit_623985.cpp)
     bool Func_4b2db0(CEvent* e);                   // 0x4b2db0  (true if e is in the group; CEventGroup.cpp)
     virtual ~CEventGroup();                        // 0x4b3190  (scalar deleting dtor in the vtable; CEventGroup.cpp)
-    void* field_4;                                 // +0x4: the owning ped (CEventGroup.cpp)
-    int field_8;                                   // +0x8: event count (CEventGroup.cpp)
-    CEvent* field_c[16];                           // +0xc: the events (CEventGroup.cpp)
+    void* m_pPed;                                 // +0x4: the owning ped (CEventGroup.cpp) (gta-reversed, by use)
+    int m_count;                                   // +0x8: event count (CEventGroup.cpp) (gta-reversed, by use)
+    CEvent* m_events[16];                           // +0xc: the events (CEventGroup.cpp) (gta-reversed, by use)
 };

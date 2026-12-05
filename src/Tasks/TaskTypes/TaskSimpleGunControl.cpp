@@ -10,25 +10,25 @@
 // 0x63eff0
 CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity* e, CVector* a, CVector* b, unsigned char c, short d, int time)
     : CTaskSimple() {
-    field_10.x = 0.0f;
-    field_10.y = 0.0f;
-    field_10.z = 0.0f;
-    field_1c.x = 0.0f;
-    field_1c.y = 0.0f;
-    field_1c.z = 0.0f;
+    m_targetPos.x = 0.0f;
+    m_targetPos.y = 0.0f;
+    m_targetPos.z = 0.0f;
+    m_moveTarget.x = 0.0f;
+    m_moveTarget.y = 0.0f;
+    m_moveTarget.z = 0.0f;
     field_8 = 0;
-    field_c = e;
+    m_targetEntity = e;
     if (e)
-        e->RegisterReference(&field_c);
+        e->RegisterReference(&m_targetEntity);
     if (a)
-        field_10 = *a;
+        m_targetPos = *a;
     if (b)
-        field_1c = *b;
-    field_30 = 1.0f;
-    field_2e = c;
-    field_2c = d;
-    field_28 = time;
-    field_34 = 0;
+        m_moveTarget = *b;
+    m_attackIntervalMult = 1.0f;
+    m_firingTask = c;
+    m_burstAmmoCnt = d;
+    m_leisureDurMs = time;
+    m_nextAtkTimeMs = 0;
     field_38 = 1;
     field_39 = 0;
 }
@@ -38,8 +38,8 @@ int CTaskSimpleGunControl::GetTaskType() { return 1020; }
 
 // 0x63f0c0
 CTaskSimpleGunControl::~CTaskSimpleGunControl() {
-    if (field_c) {
-        field_c->CleanUpOldReference(&field_c);
+    if (m_targetEntity) {
+        m_targetEntity->CleanUpOldReference(&m_targetEntity);
         return;
     }
 }
@@ -60,7 +60,7 @@ bool CTaskSimpleGunControl::MakeAbortable(void* a, int b, void* c) {
         ((CTaskSimpleGunControl*)t)->field_38 = bl;
         ((CTaskSimpleGunControl*)t)->field_b = 0;
     }
-    if (ped->field_46c & 0x4000000) {
+    if (ped->m_nPedFlags & 0x4000000) {
         if (intel->GetTaskDuck(1))
             ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->Func_6c07e0();
     }

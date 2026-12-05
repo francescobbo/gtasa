@@ -50,11 +50,11 @@ void AssignZoneInfo_585ae0(unsigned short z) {
             continue;
         if (*(int*)gNavigZones_c309a0[i].name == *(int*)gNavigZones_c309a0[z].name &&
             *(int*)(gNavigZones_c309a0[i].name + 4) == *(int*)(gNavigZones_c309a0[z].name + 4)) {
-            gNavigZones_c309a0[z].field_1c = gNavigZones_c309a0[i].field_1c;
+            gNavigZones_c309a0[z].m_ZoneInfoIndex = gNavigZones_c309a0[i].m_ZoneInfoIndex;
             return;
         }
     }
-    gNavigZones_c309a0[z].field_1c = g_c2eff0++;
+    gNavigZones_c309a0[z].m_ZoneInfoIndex = g_c2eff0++;
 }
 
 // 0x585b90
@@ -123,7 +123,7 @@ char* GetZoneInfo(float* pos, char** zone) {
     if (z) {
         if (zone)
             *zone = (char*)z;
-        info = &gZoneInfos[(unsigned short)z->field_1c];
+        info = &gZoneInfos[(unsigned short)z->m_ZoneInfoIndex];
         return (char*)info;
     }
     if (zone) {
@@ -182,7 +182,7 @@ static void ClearZone_586(CZone& z, char type) {
     memset(z.name, 0, 16);
     z.x1 = z.y1 = z.z1 = z.x2 = z.y2 = z.z2 = 0;
     z.type = type;
-    z.field_1c = 0;
+    z.m_ZoneInfoIndex = 0;
 }
 static void SetWholeMap_586(CZone& z, const char* name) {
     strcpy(z.name, name);
@@ -397,7 +397,7 @@ bool Func_586790(CVector* pos, int nameLo, int nameHi, int type) {
 // the zone's info: colour (r +0xb, g +0xc, b +0xd) and bits 5-6 of +0xf
 // 0x5868c0
 void Func_5868c0(unsigned short zone, char bits, unsigned char r, unsigned char g, unsigned char b) {
-    CZoneInfo* info = &gZoneInfos[(unsigned short)gNavigZones_c309a0[zone].field_1c];
+    CZoneInfo* info = &gZoneInfos[(unsigned short)gNavigZones_c309a0[zone].m_ZoneInfoIndex];
     info->ZoneColor[0] = r;
     info->m_popFlags ^= ((bits << 5) ^ info->m_popFlags) & 0x60;
     info->ZoneColor[1] = g;

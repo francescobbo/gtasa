@@ -158,7 +158,7 @@ CGangInfo::~CGangInfo() {}
 
 // 0x5fa440
 bool CPed::Func_5fa440(CEntity* e) {
-    CEntity* v = (CEntity*)field_58c;
+    CEntity* v = (CEntity*)m_pVehicle;
     if (v) {
         CVector* a = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         CVector* b = v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement;

@@ -71,7 +71,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
     idx = (*(signed char*)&ped->m_currentWeaponSlot);
     if (*(int*)((char*)ped + 0x5a0 + idx * 28) == 9) Func_4f1c70((char*)ped + 0x394, 0x9b);
-    int sound = g_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22];
+    int sound = g_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->m_nComboSet) * 0x22];
     Func_4ed9e0((char*)ped + 0x138, sound, 0.0f, 1.0f, obj, b, 0, 0);
     gFx.Func_4a5cc0((CVector*)pos, (CVector*)&n, 4);
     (void)a;
@@ -102,20 +102,20 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     char* self = (char*)this;
     char* ped_c = (char*)ped;
     CVector origin = {0.0f, 0.0f, 0.0f};
-    float row = *(float*)(0xca4944 + ((*(signed char*)&this->field_24) - 4) * 0x88);
+    float row = *(float*)(0xca4944 + ((*(signed char*)&this->m_nComboSet) - 4) * 0x88);
     float reachLo = (float)(g_8a1fc0 + (row + g_ca5024)); // [ebp-0x18]
     float reachHi = (float)((row + g_ca5024) + g_8a2238); // [ebp-0x10]
     CEntity* target = this->m_pTargetEntity;
 
     if (target) {
         if ((*((unsigned char*)target + 0x36) & 7) != 3) { // 3: a ped; the rest of the use is CPed fields
-            return target == (((CEntity*)ped->field_568));
+            return target == (((CEntity*)ped->m_standingOnEntity));
         }
         GetBonePosition(target, &origin, 3, 0);
         if (Func_5fbea0(target)) {
             char* p = (*(char**)&ped->m_matrix) ? (*(char**)&ped->m_matrix) + 0x30 : ped_c + 0x4;
             if (((float*)p)[2] - (float)g_8a1fc0 > 0.0f) { // unsure: sign test on the ped's z
-                if (!(((CPed*)target)->field_46c & 0x4000000)) return false;
+                if (!(((CPed*)target)->m_nPedFlags & 0x4000000)) return false;
                 reachHi = (float)(reachHi - g_8a2238);
             }
         }
@@ -145,10 +145,10 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
         }
     }
     if (best) {
-        ped->field_55c = bestDist; // asm 63d47a: store the chosen distance
+        ped->m_fAimingRotation = bestDist; // asm 63d47a: store the chosen distance
         return true;
     }
-    char* t2 = (((char*)ped->field_568));
+    char* t2 = (((char*)ped->m_standingOnEntity));
     if (t2 && (*((unsigned char*)t2 + 0x36) & 7) == 2 && ((CVehicle*)t2)->m_nVehicleType == 0) return true;
     return false;
 }
@@ -163,7 +163,7 @@ void CTaskSimpleFight::Func_63d4c0(void* assoc, void* task) {
     }
     if (*(short*)((char*)assoc + 0x2c) == 0x2f) t->field_8 = 1;
     if (t->field_20 == 0) {
-        char m = t->field_27;
+        char m = t->m_nLastCommand;
         if (m == 0x10 || m == 0x11 || m == 0xf || m == 1) t->field_8 = 1;
     }
 }

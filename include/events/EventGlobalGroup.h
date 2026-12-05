@@ -4,9 +4,9 @@
 class CEventGlobalGroup : public CEventGroup {
 public:
     CEventGlobalGroup() {
-        field_4 = 0;
-        field_8 = 0;
+        m_pPed = 0;
+        m_count = 0;
         for (int i = 0; i < 16; i++)
-            field_c[i] = 0;
+            m_events[i] = 0;
     }
 };

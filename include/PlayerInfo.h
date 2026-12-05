@@ -45,19 +45,19 @@ public:
     char pad_b4[4];
     int m_nMoney; // +0xb8 saved (Construct 0x5edf70 / Extract 0x5ee030) (gta-reversed, by use)
     int m_nDisplayMoney; // +0xbc saved (0x5edf70) (gta-reversed, by use)
-    int field_c0; // +0xc0 saved (0x5edf70)
-    int field_c4; // +0xc4 saved (0x5edf70)
+    int m_nCollectablesPickedUp; // +0xc0 saved (0x5edf70) (gta-reversed, by use)
+    int m_nTotalNumCollectables; // +0xc4 saved (0x5edf70) (gta-reversed, by use)
     char pad_c8[0xd0 - 0xc8];
     unsigned m_nVehicleTimeCounter; // +0xd0 gta-reversed (CAutomobile stores the game time here; the layout +0xd8/+0xdc below matches gta-reversed)
     char pad_d4[4];
     CVehicle* m_pLastTargetVehicle; // +0xd8 a registered reference (0x560750 replaces it: CleanUpOldReference, RegisterReference) (gta-reversed, by use)
     unsigned char m_nPlayerState; // +0xdc gta-reversed ePlayerState (0 playing; the script condition on it, see TheScripts.cpp)
-    unsigned char field_dd; // +0xdd tested by 0x560780
-    char field_de;       // +0xde set from 0x45f3e0's argument
-    char field_df;       // +0xdf set to 1 by 0x45f3e0
+    unsigned char m_bAfterRemoteVehicleExplosion; // +0xdd tested by 0x560780 (gta-reversed, by use)
+    char m_bCreateRemoteVehicleExplosion;       // +0xde set from 0x45f3e0's argument (gta-reversed, by use)
+    char m_bFadeAfterRemoteVehicleExplosion;       // +0xdf set to 1 by 0x45f3e0 (gta-reversed, by use)
     unsigned m_nTimeOfRemoteVehicleExplosion;   // +0xe0 game time (0x45f3e0) (gta-reversed, by use)
-    int field_e4; // +0xe4 game time of the last damage taken (0x4bdb30)
-    int field_e8; // +0xe8 game time (0x4b4d60)
+    int m_nLastTimeEnergyLost; // +0xe4 game time of the last damage taken (0x4bdb30) (gta-reversed, by use)
+    int m_nLastTimeArmourLost; // +0xe8 game time (0x4b4d60) (gta-reversed, by use)
     char pad_ec[0x100 - 0xec];
     unsigned m_nCarLess3WheelCounter; // +0x100 gta-reversed (CAutomobile reads it as the time in the air; layout +0x104..0x118 below match)
     unsigned field_104; // +0x104 scripts 0x7f1 (compared > 0)
@@ -70,18 +70,18 @@ public:
     float m_fBestBikeWheelieDistM;  // +0x124
     int m_nBestBikeStoppieTimeMs;   // +0x128
     float m_fBestBikeStoppieDistM;  // +0x12c
-    short field_130; // +0x130 saved (0x5edf70 reads a word)
+    short m_nCarDensityForCurrentZone; // +0x130 saved (0x5edf70 reads a word) (gta-reversed, by use)
     char pad_132[2];
     float m_fRoadDensityAroundPlayer; // +0x134 saved (0x5edf70 fld dword) (gta-reversed, by use)
     char pad_138[0x140 - 0x138];
-    int field_140; // +0x140 a count of peds hurt by the player (0x4bdb30)
-    short field_144; // +0x144 saved: 0x5edf70 reads the low byte, 0x5ee030 stores a zero-extended byte as a word
+    int m_nHavocCaused; // +0x140 a count of peds hurt by the player (0x4bdb30) (gta-reversed, by use)
+    short m_nNumHoursDidntEat; // +0x144 saved: 0x5edf70 reads the low byte, 0x5ee030 stores a zero-extended byte as a word (gta-reversed, by use)
     char field_146; // +0x146 tested by TaskComplexDie (event 0x36, player: nonzero returns)
     char pad_147;
     float m_fCurrentChaseValue; // +0x148 gta-reversed (AddExplosion 0x769940 adds 7 for the player's)
     bool m_bDoesNotGetTired;    // +0x14c gta-reversed
     bool m_bFastReload;         // +0x14d gta-reversed
-    unsigned char field_14e;    // +0x14e (0x4bb140: weapons 0x12 / 0x25 don't hurt the player while set)
+    unsigned char m_bFireProof;    // +0x14e (0x4bb140: weapons 0x12 / 0x25 don't hurt the player while set) (gta-reversed, by use)
     unsigned char m_nMaxHealth; // +0x14f gta-reversed
     unsigned char m_nMaxArmour; // +0x150 gta-reversed
     bool m_bGetOutOfJailFree;   // +0x151 gta-reversed
@@ -89,13 +89,13 @@ public:
     bool m_bCanDoDriveBy;       // +0x153 gta-reversed
     unsigned char m_nBustedAudioStatus; // +0x154 saved (0x5edf70) (gta-reversed, by use)
     char pad_155;
-    short field_156; // +0x156 saved (0x5edf70)
+    short m_nLastBustMessageNumber; // +0x156 saved (0x5edf70) (gta-reversed, by use)
     char pad_158[0x164 - 0x158];
     char m_skinName[0x20]; // +0x164 gta-reversed m_szSkinName (0x5647a0 strncpy 0x20 into it)
-    void* field_184; // +0x184 skin texture (DestroyPlayerSkinTexture / RwTextureDestroy)
-    char field_188;  // +0x188 (0x5618d0)
+    void* m_pSkinTexture; // +0x184 skin texture (DestroyPlayerSkinTexture / RwTextureDestroy) (gta-reversed, by use)
+    char m_bParachuteReferenced;  // +0x188 (0x5618d0) (gta-reversed, by use)
     char pad_189[3];
-    int field_18c; // +0x18c hold timer in ms (0x5618d0)
+    int m_nRequireParachuteTimer; // +0x18c hold timer in ms (0x5618d0) (gta-reversed, by use)
 };
 typedef char CPlayerInfo_size_check[sizeof(CPlayerInfo) == 0x190 || sizeof(void*) != 4 ? 1 : -1];
 extern CPlayerInfo gPlayerInfos[2]; // 0xc100d0

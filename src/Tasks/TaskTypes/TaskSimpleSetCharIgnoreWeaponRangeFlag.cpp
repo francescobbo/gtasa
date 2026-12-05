@@ -77,7 +77,7 @@ void SwapScriptFloats(float* left, float* right) {
 
 // 0x47a110
 int CCamera::Func_47a110() {
-    if ((float)(unsigned)gTimeMs <= field_c60) {
+    if ((float)(unsigned)gTimeMs <= m_fTrackLinearEndTime) {
         return 1;
     }
     return 0;
@@ -85,7 +85,7 @@ int CCamera::Func_47a110() {
 
 // 0x47a150
 int CCamera::Func_47a150() {
-    if ((float)(unsigned)gTimeMs <= field_cc0) {
+    if ((float)(unsigned)gTimeMs <= m_fMoveLinearEndTime) {
         return 1;
     }
     return 0;

@@ -56,7 +56,7 @@ void CVehicleModelInfo::Init() {
     CClumpModelInfo::Init(); // 0x4cee70
     m_fBikeSteerAngle = 999.989990234375f;
     m_nVehicleType = -1;
-    field_48 = -1;
+    m_nWheelModelIndex = -1;
 }
 
 // 0x4d18d0

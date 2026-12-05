@@ -24,7 +24,7 @@ public:
     void Func_4b3db0(void* ped);                   // 0x4b3db0 (from CEventGroup::Add 0x4b2b30)
     bool Func_4bd090(void* ped);                   // 0x4bd090 ped is not a player, alive, and hears this event (Vfunc10 set) above the threshold 0x8a1ff0
 
-    bool field_c;   // +0xc, 1 in ctor
+    bool m_bAddToEventGroup;   // +0xc, 1 in ctor (gta-reversed, by use)
     short field_e;  // +0xe, 200 in ctor
-    short field_10; // +0x10, -1 in ctor
+    short m_FacialExpressionType; // +0x10, -1 in ctor (gta-reversed, by use)
 };

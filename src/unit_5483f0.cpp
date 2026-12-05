@@ -377,7 +377,7 @@ void CFireMgr::Init() {
         r->pos.z = 0.0f;
         r->field_18 = 0;
         r->field_10 = 0;
-        r->field_14 = 0;
+        r->m_EntityStartedFire = 0;
         r->field_24 = 0;
         r->field_20 = 0x64; // two byte stores: the compiler merges them into the original's single imm16 store
         r->field_21 = 0x3c;
@@ -522,7 +522,7 @@ CFire::CFire() {
     int z = 0;
     this->field_18 = z;
     this->field_10 = (CEntity*)(intptr_t)z;
-    this->field_14 = (CEntity*)(intptr_t)z;
+    this->m_EntityStartedFire = (CEntity*)(intptr_t)z;
     this->field_0 = f;
     this->field_24 = z;
     this->field_20 = 0x64; // two byte stores: the compiler merges them into the original's single imm16 store
@@ -539,7 +539,7 @@ void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g
 static CVector* EntityPos_54a2(char* e) { return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4); }
 static void SetOnFireFromPlayerNear_54a2(CFire* f) {
     ((CPed*)(char*)FindPlayerPed(-1))->Func_626c80();
-    g_bff250.StartFire((char*)FindPlayerPed(-1), (char*)f->field_14, 0.8f, 1, 7000, 100);
+    g_bff250.StartFire((char*)FindPlayerPed(-1), (char*)f->m_EntityStartedFire, 0.8f, 1, 7000, 100);
 }
 // burns on: follows its entity (and sets it alight), spreads to the player, vehicles and objects
 // near it, now and then starts new fires around it or merges with a weak one, keeps its fx
@@ -565,7 +565,7 @@ void CFire::Func_54a290() {
             if (st == 0x36 || st == 0x37)
                 pos.z = (float)(pos.z - 1.0);
             char* v;
-            if ((e->field_46c & 0x100) && (v = (*(char**)&e->field_58c)) != 0) {
+            if ((e->m_nPedFlags & 0x100) && (v = (*(char**)&e->m_pVehicle)) != 0) {
                 if (*(short*)(v + 0x22) != 0x197 && !*(int*)(v + 0x590))
                     *(float*)(v + 0x4c0) = 75.0f;
             } else if (!((CPed*)((char*)e))->IsPlayer() && !((CPed*)((char*)e))->IsAlive())
@@ -577,7 +577,7 @@ void CFire::Func_54a290() {
             }
             if (!(field_0 & 2)) {
                 CVector z = {0.0f, 0.0f, 0.0f};
-                ((CVehicle*)e)->Func_711d10(field_14, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
+                ((CVehicle*)e)->Func_711d10(m_EntityStartedFire, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
             }
             char* v = (char*)field_10;
             if (!*(int*)(v + 0x590)) {
@@ -619,7 +619,7 @@ void CFire::Func_54a290() {
                     typedef void(__thiscall * BurstFn)(void*, int, int);
                     (*(BurstFn*)(*(char**)v + 0xb0))(v, (unsigned char)(w + 13), 0);
                 } else
-                    g_bff250.StartFire(v, (char*)field_14, 0.8f, 1, 7000, 0);
+                    g_bff250.StartFire(v, (char*)m_EntityStartedFire, 0.8f, 1, 7000, 0);
             }
         }
     }
@@ -635,7 +635,7 @@ void CFire::Func_54a290() {
             CVector* op = EntityPos_54a2(o);
             float dx = op->x - pos.x, dy = op->y - pos.y, dz = op->z - pos.z;
             if (sqrtf(dz * dz + dy * dy + dx * dx) < 3.0f)
-                ((CObject*)o)->Func_5b86b0((float)(gTimeStep * 8.0), (CEntity*)field_14);
+                ((CObject*)o)->Func_5b86b0((float)(gTimeStep * 8.0), (CEntity*)m_EntityStartedFire);
         }
     }
     if ((signed char)b[0x20] > 0 && !(rand() & 0x7f)) {
@@ -3031,7 +3031,7 @@ bool CPad::Func_551510() {
     unsigned char* data = (unsigned char*)this;
     if (this->field_10e)
         return false;
-    switch ((unsigned short)this->field_10a) {
+    switch ((unsigned short)this->Mode) {
         case 0:
         case 1:
             if (PW(0x8))
@@ -3451,7 +3451,7 @@ void CFire::Func_548b00() {
     int z = 0;
     this->field_18 = z;
     this->field_10 = (CEntity*)(intptr_t)z;
-    this->field_14 = (CEntity*)(intptr_t)z;
+    this->m_EntityStartedFire = (CEntity*)(intptr_t)z;
     *param_1 = flags;
     this->field_24 = z;
     // two byte stores: matches the original's single imm16 store
@@ -3534,7 +3534,7 @@ float Func_54c9d0(float param_1) {
 short CPad::GetCarGunUpDown() {
     int param_1 = (intptr_t)this;
     if (this->field_10e == 0) {
-        int m = (*(unsigned short*)&this->field_10a);
+        int m = (*(unsigned short*)&this->Mode);
         if (m > 2) {
             if (m == 3)
                 return ((int)this->field_10 - (int)this->field_12) / 2;
@@ -3549,7 +3549,7 @@ short CPad::GetCarGunUpDown() {
 short CPad::GetCarGunLeftRight() {
     int param_1 = (intptr_t)this;
     if (this->field_10e == 0) {
-        int m = (*(unsigned short*)&this->field_10a);
+        int m = (*(unsigned short*)&this->Mode);
         if (m > 2) {
             if (m == 3)
                 return ((int)this->field_16 - (int)this->field_14) / 2;
@@ -4224,9 +4224,9 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, int creatorRef, in
                 ((CEntity*)((*(int*)&p->field_10)))->CleanUpOldReference((CEntity**)((char*)p + 0x10));
             *(unsigned char*)p &= 0xf7;
             (*(int*)&p->field_10) = 0;
-            if ((*(int*)&p->field_14) != 0)
-                ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((CEntity**)((char*)p + 0x14));
-            (*(void**)&p->field_14) = creator;
+            if ((*(int*)&p->m_EntityStartedFire) != 0)
+                ((CEntity*)((*(int*)&p->m_EntityStartedFire)))->CleanUpOldReference((CEntity**)((char*)p + 0x14));
+            (*(void**)&p->m_EntityStartedFire) = creator;
             int g = (int)gen;
             if (gDraft_bffbb0 <= gen)
                 g = gDraft_bffbb0;
@@ -4306,9 +4306,9 @@ CFire* CFireMgr::StartFire(char* entityP, char* creatorP, float size, int a4, in
         ((CEntity*)((*(int*)&p->field_10)))->CleanUpOldReference((CEntity**)((char*)p + 0x10));
     (*(int*)&p->field_10) = entity;
     ((CEntity*)entity)->RegisterReference((CEntity**)((char*)p + 0x10));
-    if ((*(int*)&p->field_14) != 0)
-        ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((CEntity**)((char*)p + 0x14));
-    (*(int*)&p->field_14) = creator;
+    if ((*(int*)&p->m_EntityStartedFire) != 0)
+        ((CEntity*)((*(int*)&p->m_EntityStartedFire)))->CleanUpOldReference((CEntity**)((char*)p + 0x14));
+    (*(int*)&p->m_EntityStartedFire) = creator;
     if (creator != 0)
         ((CEntity*)creator)->RegisterReference((CEntity**)((char*)p + 0x14));
     *(unsigned char*)p |= 4;
@@ -4359,9 +4359,9 @@ int CFireMgr::StartScriptFire(CVector* posV, char* entityP, DArg a3, int a4, uns
     (*(int*)&p->field_10) = entity;
     if (entity != 0)
         ((CEntity*)entity)->RegisterReference((CEntity**)((char*)p + 0x10));
-    if ((*(int*)&p->field_14) != 0)
-        ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((CEntity**)((char*)p + 0x14));
-    (*(int*)&p->field_14) = 0;
+    if ((*(int*)&p->m_EntityStartedFire) != 0)
+        ((CEntity*)((*(int*)&p->m_EntityStartedFire)))->CleanUpOldReference((CEntity**)((char*)p + 0x14));
+    (*(int*)&p->m_EntityStartedFire) = 0;
     p->field_1c = (float)size;
     float localPos[3] = {0.0f, 0.0f, 0.0f};
     float* fxPos = pos;
@@ -5017,7 +5017,7 @@ bool CPad::Func_550910() {
     char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
-    switch ((*(unsigned short*)&this->field_10a)) {
+    switch ((*(unsigned short*)&this->Mode)) {
         case 0:
         case 3:
             return (this->field_24 != 0) && (this->field_54 == 0);
@@ -5034,7 +5034,7 @@ bool CPad::Func_550910() {
 short CPad::Func_5509a0() {
     char* self = (char*)this;
     if (this->field_10e == 0) {
-        int mode = (*(unsigned short*)&this->field_10a);
+        int mode = (*(unsigned short*)&this->Mode);
         if (mode >= 0) {
             if (mode > 2) {
                 if (mode == 3 && this->m_NewRightShoulder1 != 0)
@@ -5075,7 +5075,7 @@ int CPad::Func_550b90(CPed* ped_) {
     if (this->m_bDisablePlayerFireWeaponWithL1 != 0)
         useAlt = false;
     int r = 0;
-    switch ((*(unsigned short*)&this->field_10a)) {
+    switch ((*(unsigned short*)&this->Mode)) {
         case 0:
         case 1:
             r = (int)this->field_22;
@@ -5096,7 +5096,7 @@ bool CPad::Func_5510e0() {
     char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
-    int mode = (*(unsigned short*)&this->field_10a);
+    int mode = (*(unsigned short*)&this->Mode);
     if (mode >= 0) {
         if (mode > 2) {
             if (mode == 3)
@@ -5113,7 +5113,7 @@ bool CPad::Func_551560() {
     char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
-    switch ((*(unsigned short*)&this->field_10a)) {
+    switch ((*(unsigned short*)&this->Mode)) {
         case 0:
         case 1:
         case 3:
@@ -5130,7 +5130,7 @@ bool CPad::Func_5515b0() {
     char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
-    switch ((*(unsigned short*)&this->field_10a)) {
+    switch ((*(unsigned short*)&this->Mode)) {
         case 0:
         case 1:
         case 3:

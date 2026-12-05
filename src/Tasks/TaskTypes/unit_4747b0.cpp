@@ -89,7 +89,7 @@ void* CTaskComplexSeekEntity<T>::CreateNextSubTask(void* p) {
             return r;
         }
         case 0x2c0:
-            if (ped->field_46c & 0x100)
+            if (ped->m_nPedFlags & 0x100)
                 return r;
             return CreateSubTask(0x2cf, ped);
         case 0x2cf:
@@ -121,7 +121,7 @@ void* CTaskComplexSeekEntity<T>::CreateFirstSubTask(void* p) {
     }
     if (!entity)
         return CreateSubTask(0xdb, ped);
-    if ((ped->field_46c & 0x100) && ped->field_58c)
+    if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
         return CreateSubTask(0x2c0, ped);
     CVector pos = GetSeekPos(ped);
     float d2 = DistSqr2D_475(EntityPos_475(ped), pos);
@@ -151,13 +151,13 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
     if (e && e->m_type == 3 && PedsInSameGroup(ped, (CPed*)e)) {
         CEntity* veh = 0;
         if (!(((CPed*)e)->m_physicalFlags & 0x100)) { // e is a ped (m_type 3)
-            CEntity* v = ((CEntity*)((CPed*)e)->field_568);
-            if (v && v->m_type == 2 && ((((CEntity*)ped->field_568)) == v || (ped->field_584) == v)) {
+            CEntity* v = ((CEntity*)((CPed*)e)->m_standingOnEntity);
+            if (v && v->m_type == 2 && ((((CEntity*)ped->m_standingOnEntity)) == v || (ped->m_pContactEntity) == v)) {
                 if (((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             } else {
-                v = ((CPed*)e)->field_584;
-                if (v && v->m_type == 2 && ((((CEntity*)ped->field_568)) == v || (ped->field_584) == v) && ((CVehicle*)v)->m_nVehicleType == 5)
+                v = ((CPed*)e)->m_pContactEntity;
+                if (v && v->m_type == 2 && ((((CEntity*)ped->m_standingOnEntity)) == v || (ped->m_pContactEntity) == v) && ((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             }
         }
@@ -245,7 +245,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
         CPed* pl = (CPed*)FindPlayerPed(-1);
         int g = pl->m_playerData->m_nPlayerGroup;
         if (gPedGroups[g].membership.IsMember(ped)) {
-            int st = ped->field_534;
+            int st = ped->m_nMoveState;
             if ((st == 5 || st == 6 || st == 7) && !(((*(unsigned short*)&ped->m_randomSeed) + gFrameCounter) & 0x3fff))
                 ped->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }

@@ -9,8 +9,8 @@
 
 // 0x687b20
 CTaskComplexTrackEntity::CTaskComplexTrackEntity(CEntity* e, CVector offset, unsigned char a5, int a6, float a7, float a8, unsigned char a9) : CTaskComplex() {
-    field_30 = 0;
-    field_34 = 0;
+    m_someStartTimeMs = 0;
+    m_expirationInterval = 0;
     field_38 = 0;
     m_rangeMin = a7;
     field_10 = *(int*)&offset.x;
@@ -22,7 +22,7 @@ CTaskComplexTrackEntity::CTaskComplexTrackEntity(CEntity* e, CVector offset, uns
     m_toTrack = e;
     field_2c = a9;
     e->RegisterReference(&m_toTrack); // no null check in the original
-    field_3c = g_8a1dc8;
+    m_fMoveRatio = g_8a1dc8;
 }
 
 // 0x687bc0
@@ -47,11 +47,11 @@ bool CTaskComplexTrackEntity::MakeAbortable(void* arg0, int arg1, void* arg2) {
 CTask* CTaskComplexTrackEntity::Clone() {
     int offset;
     if ((field_38 & 0xff) != 0)
-        offset = field_34 - gTimeMs + field_30;
+        offset = m_expirationInterval - gTimeMs + m_someStartTimeMs;
     else
         offset = field_20;
     CTaskComplexTrackEntity* copy = new CTaskComplexTrackEntity(m_toTrack, *(CVector*)&field_10, field_1c, offset, m_rangeMin, m_rangeMax, field_2c);
-    copy->field_3c = field_3c; // sic: no null check, as in the original
+    copy->m_fMoveRatio = m_fMoveRatio; // sic: no null check, as in the original
     return copy;
 }
 
@@ -72,7 +72,7 @@ void* CTaskComplexTrackEntity::CreateNextSubTask(void* p) {
             *(int*)&vec.x = (*(int*)&this->field_40[4]);
             *(int*)&vec.y = (*(int*)&this->field_40[8]);
             *(int*)&vec.z = (*(int*)&this->field_40[12]);
-            return new CTaskSimpleGoToPointFine(this->field_3c, vec, g_8a1f3c, 0);
+            return new CTaskSimpleGoToPointFine(this->m_fMoveRatio, vec, g_8a1f3c, 0);
         }
         CEntity* e = m_toTrack;
         int r14 = (*(int*)&e->m_matrix);

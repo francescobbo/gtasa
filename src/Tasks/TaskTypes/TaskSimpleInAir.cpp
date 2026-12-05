@@ -9,17 +9,17 @@
 
 // 0x6a4440
 CTaskSimpleInAir::CTaskSimpleInAir(unsigned char a0, unsigned char a1, unsigned char a2) {
-    field_20 = 0.0f;
+    m_fMinZSpeed = 0.0f;
     m_bUsingJumpGlide = a0;
     m_bUsingFallGlide = a1;
     m_bUsingClimbJump = a2;
-    field_1c = 0;
-    field_28 = 0;
+    m_pAnim = 0;
+    m_nProcessCounter = 0;
     field_2c = 0;
     field_30 = 0;
     field_34 = 0;
     field_35 = 0;
-    field_38 = 0;
+    m_pClimbEntity = 0;
     field_2c = gTimeMs;
     field_30 = 500;
     field_34 = 1;
@@ -30,11 +30,11 @@ int CTaskSimpleInAir::GetTaskType() { return 241; }
 
 // 0x6a44c0
 CTaskSimpleInAir::~CTaskSimpleInAir() {
-    if (field_1c) {
-        field_1c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_pAnim) {
+        m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
-    if (field_38) {
-        field_38->CleanUpOldReference(&field_38);
+    if (m_pClimbEntity) {
+        m_pClimbEntity->CleanUpOldReference(&m_pClimbEntity);
         return;
     }
 }
@@ -52,14 +52,14 @@ bool CTaskSimpleInAir::MakeAbortable(void* p, int priority, void* cause) {
         return false;
     }
 
-    if (field_1c) {
-        CAnimBlendAssociation* association = (CAnimBlendAssociation*)(reinterpret_cast<char*>(field_1c));
+    if (m_pAnim) {
+        CAnimBlendAssociation* association = (CAnimBlendAssociation*)(reinterpret_cast<char*>(m_pAnim));
         association->blendDelta = -8.0f;
         association->flags |= 4;
-        field_1c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-        field_1c = 0;
+        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_pAnim = 0;
     }
-    ped->field_46c &= ~0x200u;
+    ped->m_nPedFlags &= ~0x200u;
     return true;
 }
 

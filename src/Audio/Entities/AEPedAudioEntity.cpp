@@ -39,7 +39,7 @@ static float Clamp01_4ed(float x) {
 
 // 0x4ec0d0
 void CAEPedAudioEntity::Terminate() {
-    field_7c = 0;
+    m_bCanAddEvent = 0;
     m_pPed = 0;
     if (m_JetPackSound0) {
         (m_JetPackSound0)->StopSoundAndForget();
@@ -49,9 +49,9 @@ void CAEPedAudioEntity::Terminate() {
         (m_JetPackSound1)->StopSoundAndForget();
         m_JetPackSound1 = 0;
     }
-    if (field_a4) {
-        (field_a4)->StopSoundAndForget();
-        field_a4 = 0;
+    if (m_JetPackSound2) {
+        (m_JetPackSound2)->StopSoundAndForget();
+        m_JetPackSound2 = 0;
     }
     AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
     if (m_twinLoop.m_IsInUse)
@@ -61,7 +61,7 @@ void CAEPedAudioEntity::Terminate() {
 // 0x4ec150
 void CAEPedAudioEntity::Func_4ec150(int ev, float vol, float speed, unsigned char surface) {
     short a12 = 0;
-    if (PED->field_46c & 0x200)
+    if (PED->m_nPedFlags & 0x200)
         return;
     vol = (float)gFrontendVolumes[ev] + vol;
     vol = (float)RandomTrackIndex(-3, 3) + vol;
@@ -129,7 +129,7 @@ play:
 
 // 0x4ec590
 void CAEPedAudioEntity::Func_4ec590(int ev, float vol, float speed) {
-    if (PED->field_46c & 0x200)
+    if (PED->m_nPedFlags & 0x200)
         return;
     vol = (float)gFrontendVolumes[ev] + vol;
     vol = (float)RandomTrackIndex(-3, 3) + vol;
@@ -147,7 +147,7 @@ void CAEPedAudioEntity::Func_4ec590(int ev, float vol, float speed) {
 // 0x4ec6a0
 void CAEPedAudioEntity::Func_4ec6a0(int ev) {
     short a12 = 0;
-    if (PED->field_46c & 0x200)
+    if (PED->m_nPedFlags & 0x200)
         return;
     float vol = (float)gFrontendVolumes[ev];
     short sfx, slot;
@@ -398,7 +398,7 @@ void CAEPedAudioEntity::Func_4ed570(int ev) {
         m_Sound.RegisterWithPhysicalEntity(PED);
         AESoundManager.RequestNewSound(&m_Sound);
     }
-    this->field_80 = gTimeMs;
+    this->m_LastSwimWakeTriggerTimeMs = gTimeMs;
 }
 
 // a melee hit by the ped (events 0x3d..0x44): the weapon's swing sound (bank 0x8f slot 5) and, on a ped,
@@ -608,13 +608,13 @@ check2:
 // the three loops (+0x9c..+0xa4) started at the ped (bank slots 0x13, 5, 0) at their lower limits
 // 0x4ed690
 void CAEPedAudioEntity::Func_4ed690() {
-    if (!PED || field_98 || m_JetPackSound1 || m_JetPackSound0 || field_a4)
+    if (!PED || m_bJetPackPlaying || m_JetPackSound1 || m_JetPackSound0 || m_JetPackSound2)
         return;
     m_fVolume2 = g_91e7c0; // sits before the field_98 store: the original loads it first
-    field_98 = 1;
+    m_bJetPackPlaying = 1;
     m_fVolume1 = g_91e7d0;
-    field_8c = g_91e7e0;
-    field_90 = g_91e7e8;
+    m_fVolume3 = g_91e7e0;
+    m_JetPackSoundSpeedMult = g_91e7e8;
     CVector* p = PedPos_4ec(PED);
     m_Sound.Initialise(0x13, 0x1a, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     m_Sound.m_Speed = 1.0f;
@@ -629,7 +629,7 @@ void CAEPedAudioEntity::Func_4ed690() {
     m_Sound.Initialise(0, 0, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     m_Sound.m_Speed = 1.0f;
     m_Sound.m_Flags = 4;
-    field_a4 = AESoundManager.RequestNewSound(&m_Sound);
+    m_JetPackSound2 = AESoundManager.RequestNewSound(&m_Sound);
 }
 
 // 0x4ed880
@@ -642,11 +642,11 @@ void CAEPedAudioEntity::TurnOffJetPack() {
         (m_JetPackSound1)->StopSoundAndForget();
         m_JetPackSound1 = 0;
     }
-    if (field_a4) {
-        (field_a4)->StopSoundAndForget();
-        field_a4 = 0;
+    if (m_JetPackSound2) {
+        (m_JetPackSound2)->StopSoundAndForget();
+        m_JetPackSound2 = 0;
     }
-    field_98 = 0;
+    m_bJetPackPlaying = 0;
 }
 
 // 0x4ed8d0
@@ -664,7 +664,7 @@ void CAEPedAudioEntity::PlayShirtFlap(float vol, float speed) {
 // 0x4ed9e0
 void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, CEntity* c, int d, int f, int g) {
     CAESound sound;
-    if (!field_7c || !m_pPed)
+    if (!m_bCanAddEvent || !m_pPed)
         return;
     switch (ev) {
         case 54:
@@ -746,12 +746,12 @@ void CAEPedAudioEntity::Func_4edce0() {
         return;
     CPed* ped = PED;
     char* fc = (((char*)ped->m_attachedTo));
-    if (fc && (fc[0x36] & 7) == 2 || ped->field_46c & 0x100)
+    if (fc && (fc[0x36] & 7) == 2 || ped->m_nPedFlags & 0x100)
         onFoot = false;
-    if (ped->m_pedState == 0x32 && ped->field_58c) {
-        int type = ped->field_58c->m_nVehicleType;
-        if (type == 9 || type == 0 && ((CVehicle*)ped->field_58c)->IsOpenTopCar()) {
-            char* veh = (char*)PED->field_58c;
+    if (ped->m_pedState == 0x32 && ped->m_pVehicle) {
+        int type = ped->m_pVehicle->m_nVehicleType;
+        if (type == 9 || type == 0 && ((CVehicle*)ped->m_pVehicle)->IsOpenTopCar()) {
+            char* veh = (char*)PED->m_pVehicle;
             float* v = (float*)(veh + 0x44);
             float s = sqrtf(v[1] * v[1] + v[0] * v[0] + v[2] * v[2]);
             if (s < 0.0f)
@@ -836,9 +836,9 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
             m_JetPackSound0 = 0;
             return;
         }
-    } else if (s == field_a4) {
+    } else if (s == m_JetPackSound2) {
         if ((short)playPos == -1) {
-            field_a4 = 0;
+            m_JetPackSound2 = 0;
             return;
         }
     } else {
@@ -873,11 +873,11 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
             case 0x4c: {
                 float level = (float)gFrontendVolumes[0x4c];
                 float v;
-                if (field_80 + 100 < gTimeMs) {
+                if (m_LastSwimWakeTriggerTimeMs + 100 < gTimeMs) {
                     level = (float)(level - 20.0);
                     if (sound->m_Volume <= level) {
                         sound->StopSoundAndForget();
-                        field_80 = 0;
+                        m_LastSwimWakeTriggerTimeMs = 0;
                         return;
                     }
                     v = (float)(sound->m_Volume - (double)0.6f);
@@ -915,12 +915,12 @@ int CAEPedAudioEntity::Initialise(CPed* ped) {
     this->field_154 = -100.0f;
     this->m_windVolume = -100.0f;
     this->m_nSfxId = 0;
-    field_80 = 0;
-    field_98 = 0;
+    m_LastSwimWakeTriggerTimeMs = 0;
+    m_bJetPackPlaying = 0;
     m_JetPackSound0 = 0;
     m_JetPackSound1 = 0;
     field_150 = 0;
-    field_7c = 1;
+    m_bCanAddEvent = 1;
     return 0;
 }
 
@@ -928,21 +928,21 @@ int CAEPedAudioEntity::Initialise(CPed* ped) {
 // from |sin(angle)|
 // 0x4ebbe0
 void CAEPedAudioEntity::Func_4ebbe0(float a, float angle) {
-    if (!field_98 || !m_JetPackSound1)
+    if (!m_bJetPackPlaying || !m_JetPackSound1)
         return;
     CAESound_4fb* s0 = (CAESound_4fb*)m_JetPackSound0;
-    if (!s0 || !field_a4)
+    if (!s0 || !m_JetPackSound2)
         return;
     if (a > 0.5f) {
         m_fVolume1 = g_91e7d4 > m_fVolume1 + g_91e810 ? m_fVolume1 + g_91e810 : g_91e7d4;
         m_fVolume2 = g_91e7c0 < m_fVolume2 - g_91e804 ? m_fVolume2 - g_91e804 : g_91e7c0;
-        field_8c = g_91e7e4 > g_91e7f8 + field_8c ? g_91e7f8 + field_8c : g_91e7e4;
-        field_90 = g_91e7ec > field_90 + g_91e7fc ? field_90 + g_91e7fc : g_91e7ec;
+        m_fVolume3 = g_91e7e4 > g_91e7f8 + m_fVolume3 ? g_91e7f8 + m_fVolume3 : g_91e7e4;
+        m_JetPackSoundSpeedMult = g_91e7ec > m_JetPackSoundSpeedMult + g_91e7fc ? m_JetPackSoundSpeedMult + g_91e7fc : g_91e7ec;
     } else {
         m_fVolume1 = g_91e7d0 < m_fVolume1 - g_91e80c ? m_fVolume1 - g_91e80c : g_91e7d0;
         m_fVolume2 = g_91e7c4 > m_fVolume2 + g_91e808 ? m_fVolume2 + g_91e808 : g_91e7c4;
-        field_8c = g_91e7e0 < field_8c - g_91e7f4 ? field_8c - g_91e7f4 : g_91e7e0;
-        field_90 = g_91e7e8 < field_90 - g_91e800 ? field_90 - g_91e800 : g_91e7e8;
+        m_fVolume3 = g_91e7e0 < m_fVolume3 - g_91e7f4 ? m_fVolume3 - g_91e7f4 : g_91e7e0;
+        m_JetPackSoundSpeedMult = g_91e7e8 < m_JetPackSoundSpeedMult - g_91e800 ? m_JetPackSoundSpeedMult - g_91e800 : g_91e7e8;
     }
     float sn = sinf(angle);
     float abs = 0.0f > sn ? -sn : sn;
@@ -951,8 +951,8 @@ void CAEPedAudioEntity::Func_4ebbe0(float a, float angle) {
     ((CAESound_4fb*)m_JetPackSound0)->field_1c = speed;
     ((CAESound_4fb*)m_JetPackSound1)->field_14 = g_bf09d8 + m_fVolume2;
     ((CAESound_4fb*)m_JetPackSound1)->field_1c = g_91e7c8;
-    ((CAESound_4fb*)field_a4)->field_14 = g_bf09d8 + field_8c;
-    ((CAESound_4fb*)field_a4)->field_1c = (float)((abs * g_91e7f0 + 1.0) * field_90);
+    ((CAESound_4fb*)m_JetPackSound2)->field_14 = g_bf09d8 + m_fVolume3;
+    ((CAESound_4fb*)m_JetPackSound2)->field_1c = (float)((abs * g_91e7f0 + 1.0) * m_JetPackSoundSpeedMult);
 }
 
 // 0x4ebe40
@@ -965,9 +965,9 @@ void CAEPedAudioEntity::Func_4ebe40() {
         ((CAESound_4fb*)m_JetPackSound1)->StopSoundAndForget();
         m_JetPackSound1 = 0;
     }
-    if (field_a4) {
-        ((CAESound_4fb*)field_a4)->StopSoundAndForget();
-        field_a4 = 0;
+    if (m_JetPackSound2) {
+        ((CAESound_4fb*)m_JetPackSound2)->StopSoundAndForget();
+        m_JetPackSound2 = 0;
     }
 }
 

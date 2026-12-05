@@ -13,21 +13,21 @@ char Func_675570(void* veh, int door, CPed* ped); // 0x675570
 CVector Func_674f20(CVehicle* veh, int door);     // 0x674f20 door position
 
 // 0x65e410
-int CTaskComplexEnterCar::Func_65e410() { return flag_10_0 && field_14 == 8 ? 10 : 0; }
+int CTaskComplexEnterCar::Func_65e410() { return flag_10_0 && m_TargetDoor == 8 ? 10 : 0; }
 
 // 0x65e430
 void CTaskComplexEnterCar::Func_65e430(CPed* ped) {
     char* t = (char*)this;
-    unsigned char f = (unsigned char)Func_674d30(m_Car, field_14, true);
+    unsigned char f = (unsigned char)Func_674d30(m_Car, m_TargetDoor, true);
     ((CVehicle*)m_Car)->SetGettingInFlags(f);
-    field_44 = f;
+    m_DoorFlagsSet = f;
     t[0x28] = 1;
     ((unsigned char*)m_Car)[0x485]++;
     if (field_18) {
         unsigned char g = (unsigned char)Func_674d30(m_Car, field_18, true);
         if (g != f) {
             ((CVehicle*)m_Car)->SetGettingInFlags(g);
-            field_44 |= g;
+            m_DoorFlagsSet |= g;
         }
     }
 }
@@ -36,8 +36,8 @@ void CTaskComplexEnterCar::Func_65e430(CPed* ped) {
 void CTaskComplexEnterCar::Func_65e4a0(CPed* ped) {
     unsigned char v = ((unsigned char*)m_Car)[0x3d0];
     if (v)
-        field_48 = (float)v;
-    if (!ped->IsPlayer() || !Func_6754f0((CVehicle*)m_Car, field_14) || Func_675570(m_Car, field_14, ped))
+        m_CruiseSpeed = (float)v;
+    if (!ped->IsPlayer() || !Func_6754f0((CVehicle*)m_Car, m_TargetDoor) || Func_675570(m_Car, m_TargetDoor, ped))
         ((unsigned char*)m_Car)[0x3d0] = 0;
 }
 
@@ -52,10 +52,10 @@ void CTaskComplexEnterCar::Func_65e510(CPed* ped) {
 // 0x65e550
 void CTaskComplexEnterCar::Func_65e550(CPed* ped) {
     CVector* p = ped->GetPosition();
-    CVector door = Func_674f20((CVehicle*)m_Car, field_14);
+    CVector door = Func_674f20((CVehicle*)m_Car, m_TargetDoor);
     CVector d;
     d.x = door.x - p->x;
     d.y = door.y - p->y;
     d.z = door.z - p->z;
-    field_38 = (intptr_t) new CDriveTarget(&d, 600, 0, field_14);
+    field_38 = (intptr_t) new CDriveTarget(&d, 600, 0, m_TargetDoor);
 }

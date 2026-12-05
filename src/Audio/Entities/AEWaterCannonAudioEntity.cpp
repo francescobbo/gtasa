@@ -31,7 +31,7 @@ void CAEWaterCannonAudioEntity::SetSplashInfo(CVector position, float magnitude)
 void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx, short bank, short sfx, float speed, float volume, CVector pos,
                                                               float a8) {
     if (on) {
-        CAESound** slot = field_90 + idx;
+        CAESound** slot = m_Sounds + idx;
         if (!*slot) {
             CAESound* tmp = &m_Sound;
             tmp->Initialise(bank, sfx, this, pos, volume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
@@ -47,8 +47,8 @@ void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx
         (*slot)->SetPosition(pos);
         return;
     }
-    if (field_90[idx])
-        field_90[idx]->StopSound();
+    if (m_Sounds[idx])
+        m_Sounds[idx]->StopSound();
 }
 
 // the four water-cannon sounds (banks 0x3b / 0x27 loaded): spray at the owner's current nozzle point while
@@ -87,15 +87,15 @@ void CAEWaterCannonAudioEntity::Initialise(void* owner) {
 // 0x50e5c0
 void CAEWaterCannonAudioEntity::Func_50e5c0() {
     for (int i = 0; i < 4; i++) {
-        if (field_90[i])
-            field_90[i]->StopSound();
+        if (m_Sounds[i])
+            m_Sounds[i]->StopSound();
     }
 }
 
 // 0x50e3e0
 void CAEWaterCannonAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     if ((short)playPos == -1) {
-        CAESound** p = field_90;
+        CAESound** p = m_Sounds;
         for (int i = 4; i != 0; i--, p++) {
             if (*p == sound)
                 *p = 0;

@@ -4,7 +4,7 @@
 
 // 0x66adc0
 CTaskSimpleCarAlign* AlignAnimFinished(int a0, CTaskSimpleCarAlign* p1) {
-    p1->field_c = 0;
+    p1->m_anim = 0;
     p1->field_8 = 1;
     return p1;
 }

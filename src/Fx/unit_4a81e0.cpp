@@ -70,7 +70,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
             pos = p->m_pos;
         float ratio = p->m_time / p->m_life;
         CFxRenderValues rv;
-        m_infos.ProcessRender(p->m_system->m_time, ratio, 0.0f, p->m_system->m_bp->field_c, 0, &rv);
+        m_infos.ProcessRender(p->m_system->m_time, ratio, 0.0f, p->m_system->m_bp->m_fLength, 0, &rv);
         float* m = *gFxManager.FxRwMatrixCreate();
         m[10] = 1.0f;
         *(unsigned*)&m[3] |= 0x20003;
@@ -188,7 +188,7 @@ bool FxEmitterBP_c::UpdateParticle(float dt, CFxParticle* p) {
     mv.m_pos = p->m_pos;
     mv.m_vel = p->m_vel;
     float ratio = t / p->m_life;
-    m_infos.ProcessMovement(sys->m_time, ratio, dt, sys->m_bp->field_c, 0, &mv);
+    m_infos.ProcessMovement(sys->m_time, ratio, dt, sys->m_bp->m_fLength, 0, &mv);
     p->m_pos = mv.m_pos;
     p->m_vel = mv.m_vel;
     if (mv.m_onWater || mv.m_underwater) {
@@ -386,11 +386,11 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
     void* curRaster = *(void**)m_textures[0];
     if (m_particles.count == 0)
         return;
-    RS_4a9(0xc, field_7);
+    RS_4a9(0xc, m_bAlphaOn);
     int dst;
-    if (field_7) {
-        RS_4a9(10, gFxBlendModes_9157dc[(signed char)field_5]);
-        dst = gFxBlendModes_9157dc[(signed char)field_6];
+    if (m_bAlphaOn) {
+        RS_4a9(10, gFxBlendModes_9157dc[(signed char)m_nSrcBlendId]);
+        dst = gFxBlendModes_9157dc[(signed char)m_nDstBlendId];
     } else {
         RS_4a9(10, gFxBlendModes_9157dc[1]);
         dst = gFxBlendModes_9157dc[0];
@@ -410,7 +410,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
             pos = p->m_pos;
         CFxRenderValues rv;
         float ratio = p->m_time / p->m_life;
-        m_infos.ProcessRender(p->m_system->m_time, ratio, 0.0f, p->m_system->m_bp->field_c, 0, &rv);
+        m_infos.ProcessRender(p->m_system->m_time, ratio, 0.0f, p->m_system->m_bp->m_fLength, 0, &rv);
         if (rv.m_smoke >= 0) {
             float range = rv.m_smokeBrightRange;
             float lo = -range;
@@ -631,7 +631,7 @@ void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x82
 // 0x4aab10
 void FxEmitter_c::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local) {
     CFxEmitterValues ev;
-    m_bp->m_infos.ProcessEmission(0.0f, 0.0f, m_system->m_bp->field_c, m_system->field_52, &ev);
+    m_bp->m_infos.ProcessEmission(0.0f, 0.0f, m_system->m_bp->m_fLength, m_system->field_52, &ev);
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* sysMat = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* posMat = gFxManager.FxRwMatrixCreate();
@@ -665,7 +665,7 @@ void FxEmitter_c::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult
 // 0x4aacb0
 void FxEmitter_c::AddParticleMat(RwMatrix_fx* mat, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local) {
     CFxEmitterValues ev;
-    m_bp->m_infos.ProcessEmission(0.0f, 0.0f, m_system->m_bp->field_c, m_system->field_52, &ev);
+    m_bp->m_infos.ProcessEmission(0.0f, 0.0f, m_system->m_bp->m_fLength, m_system->field_52, &ev);
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* sysMat = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* posMat = gFxManager.FxRwMatrixCreate();
@@ -700,7 +700,7 @@ extern float g_d0d074; // 0xd0d074
 // 0x4aae50
 void FxEmitter_c::CreateParticles(float time, float dt) {
     CFxEmitterValues ev;
-    m_bp->m_infos.ProcessEmission(time, dt, m_system->m_bp->field_c, m_system->field_52, &ev);
+    m_bp->m_infos.ProcessEmission(time, dt, m_system->m_bp->m_fLength, m_system->field_52, &ev);
     float rateMult = m_system->m_rateMult / 1000.0;
     float nearDist = (unsigned short)m_bp->field_38 * 0.015625;
     float farDist = (unsigned short)m_bp->field_3a * 0.015625;

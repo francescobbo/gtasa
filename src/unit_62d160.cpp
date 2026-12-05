@@ -321,8 +321,8 @@ int Func_62dcf0() {
     f = (float)(1.0 - f * g_8b7fa0_62d);
     if (Func_469de0()) {
         CPed* p = (CPed*)(FindPlayerPed(-1));
-        if (p && (p->field_46c & 0x100) && (((char*)p->field_58c))) {
-            int m = p->field_58c->m_modelIndex;
+        if (p && (p->m_nPedFlags & 0x100) && (((char*)p->m_pVehicle))) {
+            int m = p->m_pVehicle->m_modelIndex;
             if (m == 0x1a4 || m == 0x1b6)
                 f = 1.0f;
         }
@@ -963,7 +963,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
         return;
     if (!((CPed*)ped)->CanBeRemoved())
         return;
-    if (ped->field_46c & 0x100)
+    if (ped->m_nPedFlags & 0x100)
         return;
     CEntity* gr = (ped->m_attachedTo);
     if (gr && gr->m_type == 2)
@@ -991,12 +991,12 @@ void Func_62fa50(CPed* ped, CVector* centre) {
         if (!(ped->field_470 & 0x40) && Func_62f090() * 54.5 * g_bfc53c < (double)d)
             goto offscreen;
         if (!(Func_62f090() * 25.0 < (double)d)) {
-            ped->field_54c = gTimeMs + (t == 6 ? 10000 : 4000);
+            ped->m_nTimeTillWeNeedThisPed = gTimeMs + (t == 6 ? 10000 : 4000);
             return;
         }
         bool seen = ped->IsOnScreen();
         unsigned now = gTimeMs;
-        if (now > (unsigned)ped->field_54c) {
+        if (now > (unsigned)ped->m_nTimeTillWeNeedThisPed) {
             if (!seen) {
                 CCam& cam = gCamera.m_cams[gActiveCam];
                 short mode = cam.GetMode();
@@ -1006,7 +1006,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
             }
         } else if (!seen)
             return;
-        ped->field_54c = now + (ped->m_pedType == 6 ? 10000 : 4000);
+        ped->m_nTimeTillWeNeedThisPed = now + (ped->m_pedType == 6 ? 10000 : 4000);
         return;
     }
 offscreen:
@@ -1045,7 +1045,7 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
 bool Func_62fde0(CEntity* obj) {
     CVector c;
     CVector tmp;
-    c = *((CObject*)obj)->field_170->GetBoundCentre(&tmp);
+    c = *((CObject*)obj)->m_pDummyObject->GetBoundCentre(&tmp);
     short n;
     FindObjectsInRange(&c, *(float*)(*(char**)(((char*)gModelInfos[obj->m_modelIndex]) + 0x14) + 0x24), false, &n, 2, 0,
                        false, true, true, false, false);
@@ -1608,8 +1608,8 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                         CVector rel = {param_1 - tgt[0], param_2 - tgt[1], param_3 - gz};
                         rel.Normalise();
                         float yaw = (float)atan2(-rel.x, rel.y);
-                        p->field_55c = yaw;
-                        p->field_558 = yaw;
+                        p->m_fAimingRotation = yaw;
+                        p->m_fCurrentRotation = yaw;
                         if (p->m_matrix == 0) p->m_placement.heading = yaw;
                         else p->m_matrix->SetRotateZOnly(yaw);
                         WorldAdd((CEntity*)((char*)p));
@@ -2043,7 +2043,7 @@ bool IsGlassModel(CEntity* obj); // 0x46f6c0
 // (flag 0x80 at +0x1c cleared again unless 0x46f6c0 or the model's +0x12 bits 0x7800 are 0x2800)
 // 0x632470
 void Func_632470(CEntity* obj) {
-    CDummyObject* dummy = (CDummyObject*)((char*)((CObject*)obj)->field_170);
+    CDummyObject* dummy = (CDummyObject*)((char*)((CObject*)obj)->m_pDummyObject);
     if (((char*)dummy)) {
         if (!Func_62fde0(obj))
             return;
@@ -2078,7 +2078,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
     char* wanted = pp->m_playerData ? *(char**)pp->m_playerData : 0;
     if (*(int*)(wanted + 0x2c) > 2) {
         char* w = ((CPed*)rec->m_ped)->m_playerData ? *(char**)((CPed*)rec->m_ped)->m_playerData : 0;
-        if (g_c9bfc0_632 < *(unsigned char*)(((char*)w + 0x19)) && !GangWarFightingGoingOn() && !(((CPed*)rec->m_ped)->field_46c & 0x100)) {
+        if (g_c9bfc0_632 < *(unsigned char*)(((char*)w + 0x19)) && !GangWarFightingGoingOn() && !(((CPed*)rec->m_ped)->m_nPedFlags & 0x100)) {
             char* w2 = ((CPed*)rec->m_ped)->m_playerData ? *(char**)((CPed*)rec->m_ped)->m_playerData : 0;
             bool go = false;
             if (gCarCounts[1] >= *(unsigned char*)(((char*)w2 + 0x1a)))
@@ -2370,8 +2370,8 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                             up.z = 1.0f;
                             if (DotProduct(*(CVector*)(cp2 + 0x10), up) > (double)0.95f) {
                                 float h = (float)(RandomFloat(0.0f, 1.0f) * (double)6.2831855f);
-                                ped->field_55c = h;
-                                ped->field_558 = h;
+                                ped->m_fAimingRotation = h;
+                                ped->m_fCurrentRotation = h;
                                 ped->SetHeading(h);
                                 CEntity* obj = 0;
                                 if (towel) {
@@ -2556,7 +2556,7 @@ void Func_633c40(CEntity* e, CVector* player) {
     float dist = sqrtf(d.y * d.y + d.x * d.x + d.z * d.z);
     unsigned mi = (unsigned)e->m_modelIndex;
     if (b[0x13c] != 3) {
-        CEntity* dummy = ((CObject*)b)->field_170;
+        CEntity* dummy = ((CObject*)b)->m_pDummyObject;
         float dd;
         if (dummy) {
             CVector* q = dummy->m_matrix ? &dummy->m_matrix->pos : (CVector*)&dummy->m_placement;
@@ -2627,7 +2627,7 @@ void CreatePopulationAround() {
     CEntity* held = 0;
     CTask* t = (*(CPedIntelligence**)((char*)FindPlayerPed(0) + 0x47c))->GetTaskHold(0);
     if (t && t->GetTaskType() == 0x133) {
-        CEntity* e = ((CTaskSimpleHoldEntity*)t)->field_8;
+        CEntity* e = ((CTaskSimpleHoldEntity*)t)->m_pEntityToHold;
         if ((*((unsigned char*)e + 0x36) & 7) == 4)
             held = e;
     }

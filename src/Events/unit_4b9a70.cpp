@@ -6,9 +6,9 @@
 #include "Entity.h"
 
 // 0x4b9a70
-CEventSeenPanickedPed::CEventSeenPanickedPed(CEntity* ped) : field_14(ped) {
-    if (field_14)
-        field_14->RegisterReference(&field_14);
+CEventSeenPanickedPed::CEventSeenPanickedPed(CEntity* ped) : m_ped(ped) {
+    if (m_ped)
+        m_ped->RegisterReference(&m_ped);
 }
 
 // 0x4b9ae0
@@ -18,7 +18,7 @@ int CEventSeenPanickedPed::GetEventType() { return 65; }
 int CEventSeenPanickedPed::GetLifeTime() { return 0; }
 
 // 0x4b9b00
-void* CEventSeenPanickedPed::GetSourceEntity() { return field_14; }
+void* CEventSeenPanickedPed::GetSourceEntity() { return m_ped; }
 
 // 0x4b9b10
 int CEventSeenPanickedPed::GetEventPriority() { return 13; }

@@ -28,9 +28,9 @@ char Func_4c5610(CEvent* e); // 0x4c5610 event types that are stored separately 
 // 0x6914d0
 CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(float a0, float a1, float a2) {
     field_14 &= 254;
-    field_8 = a0;
-    field_c = a1;
-    field_10 = a2;
+    m_DesiredHeadingRad = a0;
+    m_HeadingChangeRate = a1;
+    m_HeadingToleranceRad = a2;
 }
 
 // 0x691500
@@ -51,12 +51,12 @@ bool CTaskSimpleAchieveHeading::MakeAbortable(void* p, int priority, void* ev) {
     if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
         gIkMgr.Func_636020(ped, 250);
     if (priority == 2) {
-        ped->field_55c = ped->field_558;
+        ped->m_fAimingRotation = ped->m_fCurrentRotation;
         ped->ResetTurnSpeed();
         return true;
     }
-    field_10 = 6.2831855f;
-    ped->field_55c = ped->field_558;
+    m_HeadingToleranceRad = 6.2831855f;
+    ped->m_fAimingRotation = ped->m_fCurrentRotation;
     return false;
 }
 
@@ -76,9 +76,9 @@ void CTaskSimpleAchieveHeading::Func_6915d0(void* p) {
         return;
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector pt;
-    float sn = sinf(field_8);
+    float sn = sinf(m_DesiredHeadingRad);
     pt.x = sn + sn + q->x;
-    float cs = cosf(field_8);
+    float cs = cosf(m_DesiredHeadingRad);
     pt.y = cs + cs + q->y;
     pt.z = (float)(q->z + 0.61);
     gIkMgr.Func_636750("TaskAchvHeading", ped, 0, 5000, -1, &pt, 0, 0.25f, 500, 3, 0);
@@ -89,19 +89,19 @@ void CTaskSimpleAchieveHeading::Func_6915d0(void* p) {
 // 0x691740
 bool CTaskSimpleAchieveHeading::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (ped->field_46c & 0x100)
+    if (ped->m_nPedFlags & 0x100)
         return true;
     ped->ResetTurnSpeed();
-    ped->field_560 = field_c * ped->field_560;
+    ped->m_fHeadingChangeRate = m_HeadingChangeRate * ped->m_fHeadingChangeRate;
     ped->SetMoveState(1);
     ped->Vfunc23();
-    ped->field_55c = field_8;
-    float diff = fabsf(LimitAngle(fabsf(field_8 - ped->field_558)));
-    if (!(field_10 > diff)) {
+    ped->m_fAimingRotation = m_DesiredHeadingRad;
+    float diff = fabsf(LimitAngle(fabsf(m_DesiredHeadingRad - ped->m_fCurrentRotation)));
+    if (!(m_HeadingToleranceRad > diff)) {
         Func_6915d0(ped);
         return false;
     }
-    ped->field_55c = ped->field_558;
+    ped->m_fAimingRotation = ped->m_fCurrentRotation;
     ped->ResetTurnSpeed();
     if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
         gIkMgr.Func_636020(ped, 250);
@@ -114,23 +114,23 @@ CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(int moveS
     CVector* target = (CVector*)(q + 0x10);
     unsigned char& fl = *(unsigned char*)(q + 0x24);
     CVector* np = p;
-    field_c = moveState;
+    m_moveState = moveState;
     fl = (fl & 0xe4) | ((b & 1) << 1) | (a & 1);
-    if (target->x != np->x || target->y != np->y || target->z != np->z || field_1c != r || field_20 != r2) {
+    if (target->x != np->x || target->y != np->y || target->z != np->z || m_fRadius != r || m_fMoveStateRadius != r2) {
         *target = *np;
-        field_1c = r;
-        field_20 = r2;
+        m_fRadius = r;
+        m_fMoveStateRadius = r2;
         fl |= 4;
     }
     if (fl & 2) {
         fl &= ~1;
         float rr;
         if (moveState > 4)
-            rr = field_1c < 1.0 ? 1.0f : field_1c;
+            rr = m_fRadius < 1.0 ? 1.0f : m_fRadius;
         else
-            rr = field_1c < 0.5 ? g_8a1e20 : field_1c;
-        field_1c = rr;
-        field_20 = 0.0f;
+            rr = m_fRadius < 0.5 ? g_8a1e20 : m_fRadius;
+        m_fRadius = rr;
+        m_fMoveStateRadius = 0.0f;
     }
 }
 
@@ -142,8 +142,8 @@ int CTaskComplexGoToPointAndStandStill::GetTaskType() { return 903; }
 void CTaskComplexGoToPointAndStandStill::Func_691970(CTaskSimpleGoToPoint* t, void* p, float r, float r2) {
     CPed* ped = (CPed*)p;
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    float dx = q->x - t->field_c.x;
-    float dy = q->y - t->field_c.y;
+    float dx = q->x - t->m_vecTargetPoint.x;
+    float dy = q->y - t->m_vecTargetPoint.y;
     float d2 = dy * dy + dx * dx + 0.0f;
     if (d2 < r * r) {
         t->field_8 = 4;
@@ -194,16 +194,16 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, void* p) {
     }
     if (type == 0x2c0) {
         void* m = CTask::operator new(0x34);
-        return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0) : 0;
+        return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0) : 0;
     }
     if (type == 0x384) {
-        CTaskSimpleGoToPoint* t = new CTaskSimpleGoToPoint(field_c, (CVector*)((char*)this + 0x10), field_1c, 0, fl & 1);
+        CTaskSimpleGoToPoint* t = new CTaskSimpleGoToPoint(m_moveState, (CVector*)((char*)this + 0x10), m_fRadius, 0, fl & 1);
         if (fl & 8)
             *((unsigned char*)t + 0x20) |= 0x10;
-        if (field_c == 6)
-            Func_691970(t, ped, field_20, g_8b1bd8_691);
-        else if (field_c == 7)
-            Func_691970(t, ped, field_20, g_8a1f80_691);
+        if (m_moveState == 6)
+            Func_691970(t, ped, m_fMoveStateRadius, g_8b1bd8_691);
+        else if (m_moveState == 7)
+            Func_691970(t, ped, m_fMoveStateRadius, g_8a1f80_691);
         return t;
     }
     return 0;
@@ -219,10 +219,10 @@ void* CTaskComplexGoToPointAndStandStill::ControlSubTask(void* ped) {
         return m_pSubTask;
     }
     if (m_pSubTask->GetTaskType() == 0x384) {
-        if (field_c == 6)
-            Func_691970((CTaskSimpleGoToPoint*)m_pSubTask, ped, field_20, g_8b1bd8_691);
-        else if (field_c == 7)
-            Func_691970((CTaskSimpleGoToPoint*)m_pSubTask, ped, field_20, g_8a1f80_691);
+        if (m_moveState == 6)
+            Func_691970((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, g_8b1bd8_691);
+        else if (m_moveState == 7)
+            Func_691970((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, g_8a1f80_691);
     }
     return m_pSubTask;
 }
@@ -266,15 +266,15 @@ bool CTaskComplexGoToPointAiming::Func_691ea0(void* ped, int priority, void* ev)
 // 0x691f50
 CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(int moveState, CVector* target, CEntity* aimAt,
                                                          CVector aimPos, float radius, float radius2)
-    : field_c(moveState), field_10(aimAt), field_14(aimPos) {
-    if (field_10)
-        field_10->RegisterReference(&field_10);
+    : m_moveState(moveState), m_aimAtEntity(aimAt), m_aimPos(aimPos) {
+    if (m_aimAtEntity)
+        m_aimAtEntity->RegisterReference(&m_aimAtEntity);
     // field_20 / field_2c / field_30 are compared before they were ever set (sic)
-    if (target->x != field_20.x || target->y != field_20.y || target->z != field_20.z || radius != field_2c || radius2 != field_30) {
-        field_20 = *target;
-        field_2c = radius;
-        field_34 |= 1;
-        field_30 = radius2;
+    if (target->x != m_movePos.x || target->y != m_movePos.y || target->z != m_movePos.z || radius != m_moveTargetRadius || radius2 != m_slowDownDistance) {
+        m_movePos = *target;
+        m_moveTargetRadius = radius;
+        m_newTargetSet |= 1;
+        m_slowDownDistance = radius2;
     }
 }
 
@@ -283,8 +283,8 @@ int CTaskComplexGoToPointAiming::GetTaskType() { return 924; }
 
 // 0x692060
 CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming() {
-    if (field_10) {
-        field_10->CleanUpOldReference(&field_10);
+    if (m_aimAtEntity) {
+        m_aimAtEntity->CleanUpOldReference(&m_aimAtEntity);
         return;
     }
 }
@@ -293,11 +293,11 @@ CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming() {
 CTask* CTaskComplexGoToPointAiming::CreateSubTask(int type) {
     switch (type) {
         case 0x387:
-            return new CTaskComplexGoToPointAndStandStill(field_c, (CVector*)&field_20, field_2c, field_30, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(m_moveState, (CVector*)&m_movePos, m_moveTargetRadius, m_slowDownDistance, 0, 0);
         case 0x3fc:
             if (GetTaskType() == 0x385)
-                return new CTaskSimpleGunControl((CEntity*)field_10, &field_14, 0, 3, 1, 600000);
-            return new CTaskSimpleGunControl((CEntity*)field_10, &field_14, 0, 0, 1, 600000);
+                return new CTaskSimpleGunControl((CEntity*)m_aimAtEntity, &m_aimPos, 0, 3, 1, 600000);
+            return new CTaskSimpleGunControl((CEntity*)m_aimAtEntity, &m_aimPos, 0, 0, 1, 600000);
     }
     return 0;
 }
@@ -310,7 +310,7 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
     CTask* sub = m_pSubTask;
     CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type,
                                              ped->GetCurrentWeaponSkill());
-    if (field_34 & 1)
+    if (m_newTargetSet & 1)
         return CreateFirstSubTask(ped);
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
     CTaskManager* mgr = (CTaskManager*)((char*)ped->m_intelligence + 4);
@@ -319,16 +319,16 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
             if (intel->GetTaskUseGun()) {
                 CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 CVector d;
-                d.x = field_20.x - pos->x;
-                d.y = field_20.y - pos->y;
-                d.z = field_20.z - pos->z;
+                d.x = m_movePos.x - pos->x;
+                d.y = m_movePos.y - pos->y;
+                d.z = m_movePos.z - pos->z;
                 CMatrixLink* m = ped->m_matrix;
                 CVector2D v;
                 v.x = d.y * m->right.y + d.x * m->right.x + d.z * m->right.z;
                 float f = d.y * m->up.y + d.x * m->up.x + d.z * m->up.z;
                 v.y = (float)(f * -1.0);
                 float len2 = v.x * v.x + v.y * v.y;
-                if (len2 > field_2c * field_2c) {
+                if (len2 > m_moveTargetRadius * m_moveTargetRadius) {
                     float inv = 1.0f / (float)sqrt(len2);
                     v.x = inv * v.x;
                     v.y = inv * v.y;
@@ -340,15 +340,15 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
             }
             break;
         case 0x387:
-            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&field_20, 0.5f, 2.0f, 0);
+            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&m_movePos, 0.5f, 2.0f, 0);
             if ((info->flags >> 1) & 1) {
                 if (!mgr->GetTaskSecondary(0)) {
-                    mgr->SetTaskSecondary(new CTaskSimpleUseGun((CEntity*)field_10, field_14, 1, 1, 0), 0);
+                    mgr->SetTaskSecondary(new CTaskSimpleUseGun((CEntity*)m_aimAtEntity, m_aimPos, 1, 1, 0), 0);
                 } else if (intel->GetTaskUseGun()) {
                     if (GetTaskType() == 0x385 && (rand() & 0x3f) == 0)
-                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, (CEntity*)field_10, 2);
+                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, (CEntity*)m_aimAtEntity, 2);
                     else
-                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, (CEntity*)field_10, 1);
+                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, (CEntity*)m_aimAtEntity, 1);
                 } else {
                     mgr->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
                 }
@@ -368,8 +368,8 @@ int CTaskComplexGoToPointShooting::GetTaskType() { return 901; }
 // 0x692560
 CTaskComplexGoToPointAndStandStillAndAchieveHeading::CTaskComplexGoToPointAndStandStillAndAchieveHeading(
     int moveState, CVector* target, float heading, float radius, float a, float b)
-    : field_c(moveState), field_10(*target), field_1c(radius), field_20(heading), field_24(a), field_28(b) {
-    field_2c |= 1;
+    : m_MoveState(moveState), m_TargetPos(*target), m_Radius(radius), m_Angle(heading), m_ChangeRateMult(a), m_MaxHeading(b) {
+    m_HasNewTarget |= 1;
 }
 
 // 0x6925b0
@@ -379,11 +379,11 @@ int CTaskComplexGoToPointAndStandStillAndAchieveHeading::GetTaskType() { return 
 CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateSubTask(int type) {
     switch (type) {
         case 0x384:
-            return new CTaskSimpleGoToPoint(field_c, &field_10, field_1c, 0, 0);
+            return new CTaskSimpleGoToPoint(m_MoveState, &m_TargetPos, m_Radius, 0, 0);
         case 0xcb:
             return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
         case 0x386:
-            return new CTaskSimpleAchieveHeading(field_20, field_24, field_28);
+            return new CTaskSimpleAchieveHeading(m_Angle, m_ChangeRateMult, m_MaxHeading);
         case 0x516:
             return 0;
     }

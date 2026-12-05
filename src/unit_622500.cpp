@@ -48,7 +48,7 @@ static inline int SectorIndex_622(float v) {
 // 0x622610
 void CAttractorScanner::Func_622610(CPed* ped) {
     CAttractorScanner* b = this;
-    if (!b->m_bActive || (ped->field_46c & 0x100))
+    if (!b->m_bActive || (ped->m_nPedFlags & 0x100))
         return;
     CTask* t = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->Func_6ad8d0();
     if (t && t->GetTaskType() == 0xe9) {

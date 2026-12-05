@@ -9,13 +9,13 @@ bool IsInTaskPool(void* p); // 0x639b30
 
 // 0x655250
 CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {
-    field_c = a0;
-    field_14 = 0;
-    field_18 = 0;
-    field_20 = 0;
-    field_10 = a1;
-    field_1c = 200;
-    field_24 = -1;
+    m_nGroupId = a0;
+    m_Ped = 0;
+    m_MainTask = 0;
+    m_SecondaryTask = 0;
+    m_bIsLeader = a1;
+    m_nMainTaskId = 200;
+    m_nSecondaryTaskSlot = -1;
 }
 
 // 0x655290
@@ -26,16 +26,16 @@ int CTaskComplexBeInGroup::GetTaskType() { return 243; }
 // 0x6552b0
 bool CTaskComplexBeInGroup::MakeAbortable(void* ped, int priority, void* ev) {
     if (priority == 2) {
-        CPedGroupIntelligence* intel = &gPedGroups[field_c].intel;
-        if (field_18) {
-            if (IsInTaskPool((void*)field_18))
-                intel->Func_614370((CPed*)ped, (CTask*)field_18);
-            field_18 = 0;
+        CPedGroupIntelligence* intel = &gPedGroups[m_nGroupId].intel;
+        if (m_MainTask) {
+            if (IsInTaskPool((void*)m_MainTask))
+                intel->Func_614370((CPed*)ped, (CTask*)m_MainTask);
+            m_MainTask = 0;
         }
-        if (field_20) {
-            if (IsInTaskPool((void*)field_20))
-                intel->Func_614370((CPed*)ped, (CTask*)field_20);
-            field_20 = 0;
+        if (m_SecondaryTask) {
+            if (IsInTaskPool((void*)m_SecondaryTask))
+                intel->Func_614370((CPed*)ped, (CTask*)m_SecondaryTask);
+            m_SecondaryTask = 0;
         }
     }
     return m_pSubTask->MakeAbortable(ped, priority, ev);
@@ -45,16 +45,16 @@ bool CTaskComplexBeInGroup::MakeAbortable(void* ped, int priority, void* ev) {
 // 0x655340
 void* CTaskComplexBeInGroup::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    CPedGroupIntelligence* intel = &gPedGroups[field_c].intel;
+    CPedGroupIntelligence* intel = &gPedGroups[m_nGroupId].intel;
     intel->Func_614370(ped, m_pSubTask);
     CTask* t = intel->Func_6141e0(ped);
     if (t) {
-        field_18 = (intptr_t)t;
-        field_1c = t->GetTaskType();
+        m_MainTask = (intptr_t)t;
+        m_nMainTaskId = t->GetTaskType();
         return t->Clone();
     }
-    field_18 = 0;
-    field_1c = 200;
+    m_MainTask = 0;
+    m_nMainTaskId = 200;
     return 0;
 }
 
@@ -62,16 +62,16 @@ void* CTaskComplexBeInGroup::CreateNextSubTask(void* p) {
 // 0x6553b0
 void* CTaskComplexBeInGroup::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    field_14 = (intptr_t)ped;
-    ped->RegisterReference((CEntity**)&field_14);
-    CTask* t = gPedGroups[field_c].intel.Func_6141e0(ped);
+    m_Ped = (intptr_t)ped;
+    ped->RegisterReference((CEntity**)&m_Ped);
+    CTask* t = gPedGroups[m_nGroupId].intel.Func_6141e0(ped);
     if (t) {
-        field_18 = (intptr_t)t;
-        field_1c = t->GetTaskType();
+        m_MainTask = (intptr_t)t;
+        m_nMainTaskId = t->GetTaskType();
         return t->Clone();
     }
-    field_18 = 0;
-    field_1c = 200;
+    m_MainTask = 0;
+    m_nMainTaskId = 200;
     return 0;
 }
 
@@ -80,26 +80,26 @@ void* CTaskComplexBeInGroup::CreateFirstSubTask(void* p) {
 // 0x6554d0
 void CTaskComplexBeInGroup::Func_6554d0(void* p) {
     CPed* ped = (CPed*)p;
-    CPedGroupIntelligence* intel = &gPedGroups[field_c].intel;
+    CPedGroupIntelligence* intel = &gPedGroups[m_nGroupId].intel;
     CTask* t = intel->Func_614270(ped);
     int slot = intel->Func_6142b0(ped);
     CTask* cur = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(slot);
-    if (field_20) {
-        if (t == (CTask*)field_20 && !cur) {
-            intel->Func_614370(ped, (CTask*)field_20);
-            field_20 = 0;
-            field_24 = -1;
+    if (m_SecondaryTask) {
+        if (t == (CTask*)m_SecondaryTask && !cur) {
+            intel->Func_614370(ped, (CTask*)m_SecondaryTask);
+            m_SecondaryTask = 0;
+            m_nSecondaryTaskSlot = -1;
             return;
         }
     }
-    if (t == (CTask*)field_20)
+    if (t == (CTask*)m_SecondaryTask)
         return;
-    if (((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(field_24))
-        ((CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(field_24))->MakeAbortable(ped, 0, 0);
+    if (((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(m_nSecondaryTaskSlot))
+        ((CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(m_nSecondaryTaskSlot))->MakeAbortable(ped, 0, 0);
     if (cur && !cur->MakeAbortable(ped, 1, 0))
         return;
-    field_20 = (intptr_t)t;
-    field_24 = slot;
+    m_SecondaryTask = (intptr_t)t;
+    m_nSecondaryTaskSlot = slot;
     if (t)
         ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t->Clone(), slot);
 }
@@ -110,21 +110,21 @@ void CTaskComplexBeInGroup::Func_6554d0(void* p) {
 void* CTaskComplexBeInGroup::Func_655420(void* p) {
     CPed* ped = (CPed*)p;
     CTask* old = m_pSubTask;
-    CTask* t = gPedGroups[field_c].intel.Func_6141e0(ped);
+    CTask* t = gPedGroups[m_nGroupId].intel.Func_6141e0(ped);
     if (!t) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
-            field_18 = 0;
-            field_1c = 200;
+            m_MainTask = 0;
+            m_nMainTaskId = 200;
             return 0;
         }
         return old;
     }
-    if (t == (CTask*)field_18 && t->GetTaskType() == field_1c)
+    if (t == (CTask*)m_MainTask && t->GetTaskType() == m_nMainTaskId)
         return old;
     if (!m_pSubTask->MakeAbortable(ped, 1, 0))
         return old;
-    field_18 = (intptr_t)t;
-    field_1c = t->GetTaskType();
+    m_MainTask = (intptr_t)t;
+    m_nMainTaskId = t->GetTaskType();
     return t->Clone();
 }
 

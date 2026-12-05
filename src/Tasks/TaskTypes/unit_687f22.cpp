@@ -137,25 +137,25 @@ void CTaskComplexTrackEntity::Func_688140(int a0) {
     if (!field_1c) {
         if ((float)(sqrt(field_40) * 3.0) > 2.0f) {
             field_40 = 2.0f;
-            if ((float)(field_40 - field_3c) > 0.20000000298023224) {
-                field_3c = 0.20000000298023224 + field_3c;
+            if ((float)(field_40 - m_fMoveRatio) > 0.20000000298023224) {
+                m_fMoveRatio = 0.20000000298023224 + m_fMoveRatio;
             } else {
-                field_3c = field_40;
+                m_fMoveRatio = field_40;
             }
             return;
         } else {
-            if ((float)(field_40 - field_3c) > 0.20000000298023224) {
-                field_3c = 0.20000000298023224 + field_3c;
+            if ((float)(field_40 - m_fMoveRatio) > 0.20000000298023224) {
+                m_fMoveRatio = 0.20000000298023224 + m_fMoveRatio;
             } else {
-                field_3c = field_40;
+                m_fMoveRatio = field_40;
             }
             return;
         }
     }
-    if ((float)(field_40 - field_3c) > 0.20000000298023224) {
-        field_3c = 0.20000000298023224 + field_3c;
+    if ((float)(field_40 - m_fMoveRatio) > 0.20000000298023224) {
+        m_fMoveRatio = 0.20000000298023224 + m_fMoveRatio;
     } else {
-        field_3c = field_40;
+        m_fMoveRatio = field_40;
     }
 }
 

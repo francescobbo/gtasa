@@ -330,7 +330,7 @@ void CVehicleModelInfo::Func_5cdbe0(int a0) { m_nVehicleType = a0; }
 // 0x5cdbf0
 void CVehicleModelInfo::Func_5cdbf0(short a0, float a1, float a2) {
     m_fWheelSizeFront = a1;
-    field_48 = a0;
+    m_nWheelModelIndex = a0;
     m_fWheelSizeRear = a2;
 }
 

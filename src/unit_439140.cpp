@@ -428,7 +428,7 @@ void Func_43a7f0(float a0) { gTimeScale = a0; }
 extern char g_9e0c58[0x5c]; // 0x9e0c58
 // no caller; the receiver is inferred from the offset and from the neighbour 0x43a810, which reads +0x480: both are CPed members
 // 0x43a800
-void CPed::Func_43a800(void* a0) { field_4f8 = a0; }
+void CPed::Func_43a800(void* a0) { m_pGunflashObject = a0; }
 
 // a getter Ghidra missed (no caller; the receiver is inferred from the offset)
 // 0x43a810

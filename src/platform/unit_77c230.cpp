@@ -340,13 +340,13 @@ HRESULT Func_77c950(int pad) {
         hr = (*dev)->GetDeviceState(sizeof(DIJOYSTATE2), &js);
         if (FAILED(hr))
             return hr;
-        if (gControls.field_0 == 1) {
-            memcpy(gControls.field_4, &js, sizeof js);
-            memcpy(gControls.field_114, &js, sizeof js);
-            gControls.field_0 = 0;
+        if (gControls.m_bJoyJustInitialised == 1) {
+            memcpy(gControls.m_OldJoyState, &js, sizeof js);
+            memcpy(gControls.m_NewJoyState, &js, sizeof js);
+            gControls.m_bJoyJustInitialised = 0;
         } else {
-            memcpy(gControls.field_4, gControls.field_114, sizeof gControls.field_4);
-            memcpy(gControls.field_114, &js, sizeof js);
+            memcpy(gControls.m_OldJoyState, gControls.m_NewJoyState, sizeof gControls.m_OldJoyState);
+            memcpy(gControls.m_NewJoyState, &js, sizeof js);
         }
     }
     SendKeyboardEvent_637400(0x20, &pad);
@@ -556,7 +556,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             gField_d1dc80 = 0;
         // (one mismatch above: the original stores gField_d1dc48 after the first fmul, not before)
 
-        while (!g_ca3dbc && !gMenu.field_5d) {
+        while (!g_ca3dbc && !gMenu.m_bStartGameLoading) {
             if (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE | PM_NOYIELD)) {
                 if (msg.message == WM_QUIT)
                     break;
@@ -645,7 +645,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         }
         gField_d1dc48 = 0;
         gMenu.Func_5882f0();
-        if (!gMenu.field_5d)
+        if (!gMenu.m_bStartGameLoading)
             break;
         Func_43a850();
         Func_552b40();
@@ -664,7 +664,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             Draft_54c4d0();
         }
         bFirst = 0;
-        gMenu.field_5d = 0;
+        gMenu.m_bStartGameLoading = 0;
         gMenu.field_5e = 0;
     }
 

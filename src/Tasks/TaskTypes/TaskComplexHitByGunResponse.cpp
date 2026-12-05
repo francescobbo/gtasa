@@ -5,7 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x654060
-CTaskComplexHitByGunResponse::CTaskComplexHitByGunResponse(int a0) { field_c = a0; }
+CTaskComplexHitByGunResponse::CTaskComplexHitByGunResponse(int a0) { m_HitSide = a0; }
 
 // 0x654080
 int CTaskComplexHitByGunResponse::GetTaskType() { return 231; }
@@ -24,7 +24,7 @@ void* CTaskComplexHitByGunResponse::ControlSubTask(void* p) { return m_pSubTask;
 
 // 0x6540e0
 void* CTaskComplexHitByGunResponse::CreateFirstSubTask(void* p) {
-    switch (field_c) {
+    switch (m_HitSide) {
         case 0: return new CTaskSimpleHitByGunFromFront();
         case 1: return new CTaskSimpleHitByGunFromLeft();
         case 2: return new CTaskSimpleHitByGunFromRear();

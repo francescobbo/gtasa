@@ -42,11 +42,11 @@ public:
     void Func_57be20(int cop);                                                        // 0x57be20 a cop taken off the pursuit list (+0x1f4)
     bool Func_57c1b0(void* ped);                                                      // 0x57c1b0 (from Wanted.cpp)
     bool Func_57c250(void* ped);                                                      // 0x57c250 (from Wanted.cpp)
-    int field_0;                                                                      // +0x0 (saved with the player, 0x5edef0)
+    int m_ChaosLevel;                                                                      // +0x0 (saved with the player, 0x5edef0) (gta-reversed, by use)
     union {
         char pad_4[0x14]; // other units still index it
         struct {
-            int field_4;        // +0x4 (0x57beb0 clears it 20 s after +0x10)
+            int m_ChaosLevelBeforeParole;        // +0x4 (0x57beb0 clears it 20 s after +0x10) (gta-reversed, by use)
             unsigned m_LastTimeWantedDecreased;   // +0x8 time of the last decrement of the chaos value (0x57beb0) (gta-reversed, by use)
             unsigned m_LastTimeWantedLevelChanged;   // +0xc time the wanted level last changed (0x57adf0) (gta-reversed, by use)
             unsigned m_TimeOfParole;  // +0x10 (0x57beb0) (gta-reversed, by use)
@@ -56,19 +56,19 @@ public:
     unsigned char m_NumCopsInPursuit; // +0x18 (0x647ae0: > 1 picks another line) (gta-reversed, by use)
     unsigned char m_MaxCopsInPursuit; // +0x19 (gta-reversed m_MaxCopsInPursuit, by use in 0x57be60: cops are dropped while field_18 > this)
     char pad_1a[0x2]; // +0x1a a word is stored over +0x19..+0x1a by 0x57adf0
-    short field_1c;         // +0x1c (0x646b90: 0 = no chase)
+    short m_ChanceOnRoadBlock;         // +0x1c (0x646b90: 0 = no chase) (gta-reversed, by use)
     unsigned char m_Flags; // +0x1e flags (4 tested by 0x646b90) (gta-reversed, by use)
     char pad_1f;
     unsigned m_CurrentChaseTime; // +0x20 seconds spent at level 5 or more (0x57beb0) (gta-reversed, by use)
     unsigned m_CurrentChaseTimeCounter; // +0x24 time of the last second counted (0x57beb0) (gta-reversed, by use)
-    char field_28;     // +0x28 set while at level 5 or more (0x57beb0)
+    char m_TimeCounting;     // +0x28 set while at level 5 or more (0x57beb0) (gta-reversed, by use)
     char pad_29[0x3];
-    int field_2c; // +0x2c wanted level (signed compares in 0x57b690; saved as a byte, 0x5edef0)
-    int field_30; // +0x30 (0x57b690 compares it with +0x2c)
+    int m_WantedLevel; // +0x2c wanted level (signed compares in 0x57b690; saved as a byte, 0x5edef0) (gta-reversed, by use)
+    int m_WantedLevelBeforeParole; // +0x30 (0x57b690 compares it with +0x2c) (gta-reversed, by use)
     CCrimeBeingQd m_crimes[16]; // +0x34 reported after 500 ms (0x57b8c0), forgotten after 10 s
-    CPed* field_1f4[10]; // +0x1f4 pursuit cops, 0 = free slot (the "CopPursuit pointer list" of Wanted.cpp)
+    CPed* m_CopsInPursuit[10]; // +0x1f4 pursuit cops, 0 = free slot (the "CopPursuit pointer list" of Wanted.cpp) (gta-reversed, by use)
     char pad_21c[0x298 - 0x21c]; // the police scanner audio entity (0x560fe0)
-    char field_298;              // +0x298 the last value of (flags & 7) != 0 seen by 0x57beb0
+    char m_StoredPoliceBackOff;              // +0x298 the last value of (flags & 7) != 0 seen by 0x57beb0 (gta-reversed, by use)
     char pad_299[0x3];
 };
 typedef char CWanted_size_check[sizeof(CWanted) == 0x29c || sizeof(void*) != 4 ? 1 : -1]; // 0x560fe0 allocates 0x29c bytes

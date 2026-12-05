@@ -162,7 +162,7 @@ void UpdateEntryExits() {
     bool inside = false;
     for (CPtrNode* n = list.head; n; n = n->next) {
         CEntryExit* e = (CEntryExit*)n->item;
-        if (!e->IsInArea(&pos) || !((*(unsigned short*)&e->field_30) & 0x4000))
+        if (!e->IsInArea(&pos) || !((*(unsigned short*)&e->m_Flags) & 0x4000))
             continue;
         inside = true;
         if (!busy && e->TransitionStarted(((char*)player))) {

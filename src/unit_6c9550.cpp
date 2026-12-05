@@ -37,7 +37,7 @@ CTaskAllocator::~CTaskAllocator() {}
 int CTaskAllocator::ProcessGroup(int a0) { return 0; }
 
 // 0x6c9590
-CTaskAllocatorKillOnFoot::CTaskAllocatorKillOnFoot(CPed* t, int group) : target(t), field_8(group) {
+CTaskAllocatorKillOnFoot::CTaskAllocatorKillOnFoot(CPed* t, int group) : target(t), m_GroupTargetID(group) {
     if (t)
         ((CEntity*)t)->RegisterReference((CEntity**)&target);
 }
@@ -93,14 +93,14 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
             if (t && Func_6c9660(t->GetTaskType()))
                 continue;
             CTaskComplexSequence seq;
-            if ((ped->field_46c & 0x100) && ped->field_58c)
-                seq.AddTask(new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0));
+            if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
+                seq.AddTask(new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0));
             CTask* kill;
-            if (field_8 == -1) {
+            if (m_GroupTargetID == -1) {
                 seq.AddTask(new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 2));
                 kill = NewLookAbout_6c9();
             } else {
-                kill = new CTaskComplexKillPedGroupOnFoot(field_8, (CPed*)target);
+                kill = new CTaskComplexKillPedGroupOnFoot(m_GroupTargetID, (CPed*)target);
             }
             seq.AddTask(kill);
             CTaskSimpleNone none;
@@ -113,13 +113,13 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
         if (t && Func_6c9660(t->GetTaskType()))
             continue;
         CTaskComplexSequence seq;
-        if ((ped->field_46c & 0x100) && ped->field_58c)
-            seq.AddTask(new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0));
+        if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
+            seq.AddTask(new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0));
         CTask* kill;
-        if (field_8 == -1)
+        if (m_GroupTargetID == -1)
             kill = new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1);
         else
-            kill = new CTaskComplexKillPedGroupOnFoot(field_8, (CPed*)target);
+            kill = new CTaskComplexKillPedGroupOnFoot(m_GroupTargetID, (CPed*)target);
         seq.AddTask(kill);
         intel->SetTask_612fe0(ped, &seq, intel->pairs_c, -1, false);
     }
@@ -169,7 +169,7 @@ void CTaskAllocatorAttack::AllocateTasks(int a0) {
 // 0x6c9e50
 CTaskAllocatorPlayerCommandAttack::CTaskAllocatorPlayerCommandAttack(CPed* t, int group, int pedType)
     : CTaskAllocatorAttack(t, group, (CPed*)FindPlayerPed(-1)) {
-    field_1c = pedType;
+    m_PedTypeToAttack = pedType;
 }
 
 // 0x6c9ee0
@@ -181,7 +181,7 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(int a0) {
     CPedGroupIntelligence* intel = (CPedGroupIntelligence*)a0;
     CPedList members;
     members.Empty();
-    if (field_1c < 0) {
+    if (m_PedTypeToAttack < 0) {
         if (target)
             CTaskAllocatorAttack::AllocateTasks(a0);
         return;
@@ -192,14 +192,14 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(int a0) {
     members.Func_6c7d40(&intel->group->membership);
     if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
         members.Func_6c8310();
-    members.Func_6c83b0(field_1c);
-    CFormation::m_DestinationPeds.BuildListOfPedsOfPedType(field_1c);
+    members.Func_6c83b0(m_PedTypeToAttack);
+    CFormation::m_DestinationPeds.BuildListOfPedsOfPedType(m_PedTypeToAttack);
     CFormation::DistributeDestinations_PedsToAttack(&members);
     for (int i = 0; i < members.count; i++) {
         CPed* ped = members.peds[i];
         CTaskComplexSequence seq;
-        if ((ped->field_46c & 0x100) && ped->field_58c)
-            seq.AddTask(new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0));
+        if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
+            seq.AddTask(new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0));
         CPed* victim;
         CFormation::ReturnTargetPedForPed(ped, &victim);
         seq.AddTask(new CTaskComplexKillPedOnFoot(victim, -1, 0, 0, 0, 2));

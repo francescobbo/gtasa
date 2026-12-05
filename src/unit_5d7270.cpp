@@ -1194,7 +1194,7 @@ void Func_5d95f0() {
 void CCamera::Func_5d99d0() {
     char* this_ = (char*)this;
     memset(this_ + 0x18, 0, 0xd60);
-    (*(int*)&this->field_954) = 0;
+    (*(int*)&this->m_pRwCamera) = 0;
     gCamera.Func_519b00();
     this->m_fPositionAlongSpline = 0.0f;
     this->field_27 = 0;
@@ -1260,7 +1260,7 @@ void CCamera::Func_5d99d0() {
     (*(int*)&this->m_nModeForTwoPlayersSameCarShootingNotAllowed) = 0x300003;
     this->field_3d = 0;
     (*(short*)&this->field_30) = 0;
-    this->field_b4 = 0x2;
+    this->m_nCarZoom = 0x2;
     this->field_c8 = 0x2;
     (*(int*)&this->field_958) = 0;
     if (!FindPlayerVehicle(-1, false))
@@ -1281,7 +1281,7 @@ void CCamera::Func_5d99d0() {
         g_ccef37_517 = 0;
         this->m_fFadeAlpha = 0.0f;
         this->m_fTimeToFadeMusic = 0.0f;
-        this->field_52 = 0;
+        this->m_bMusicFading = 0;
         this->m_fEffectsFaderScalingFactor = 0.0f;
         g_bfc05c = 0.0024999999441206455f;
         gF_bfc058 = 0.001500000013038516f;
@@ -1292,8 +1292,8 @@ void CCamera::Func_5d99d0() {
     this->m_fCarZoomValueScript = 0.0f;
     this->m_fFovForTrain = 70.0f;
     this->field_33 = 0;
-    this->field_c3c = 0x1;
-    this->field_c38 = 0x4;
+    this->m_nTypeOfSwitch = 0x1;
+    this->m_nModeToGoTo = 0x4;
     this->m_bJust_Switched = 0;
     (*(int*)&this->m_bUseSpecialFovTrain) = 0;
     ((CMatrix*)(this_ + 0x974))->Func_5b1320(1.0f);
@@ -1323,13 +1323,13 @@ void CCamera::Func_5d99d0() {
     this->field_29 = 0x1;
     this->m_bTransitionState = 0;
     this->m_nTimeTransitionStart = 0;
-    (*(short*)&this->field_2b) = 0x1;
+    (*(short*)&this->m_bLookingAtPlayer) = 0x1;
     g_bfc054 = 0.5299999713897705f;
     g_bfc050 = 0.4000000059604645f;
-    (*(float*)&this->field_164) = 0.0f;
+    (*(float*)&this->m_fAvoidTheGeometryProbsTimer) = 0.0f;
     this->field_168 = 0;
     g_93ea10 = 0x1;
-    field_971 = 0x1;
+    m_bResetOldMatrix = 0x1;
 }
 
 void* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, int count, void* defs); // 0x4ddd20
@@ -2560,7 +2560,7 @@ bool FurnitureSubGroup_c::AddFurniture(unsigned short modelId, short id, unsigne
 // 0x5de170
 bool FurnitureGroup_c::AddFurniture(int sub, short model, short a2, char a3, char a4, char a5) {
     for (FurnitureSubGroup_c* r = (FurnitureSubGroup_c*)m_list.head; r; r = (FurnitureSubGroup_c*)r->m_pair.next) {
-        if (r->field_8 != sub)
+        if (r->m_SubGroupId != sub)
             continue;
         r->AddFurniture(model, a2, a3, a4, a5);
     }

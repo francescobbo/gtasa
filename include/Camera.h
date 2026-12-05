@@ -175,14 +175,14 @@ public:
     unsigned char m_bJustCameOutOfGarage; // +0x28
     unsigned char field_29; // +0x29
     unsigned char m_bJust_Switched; // +0x2a set on a cut (heading jump, mode change), cleared each frame
-    unsigned char field_2b; // +0x2b (a short write here also clears +0x2c)
-    unsigned char field_2c; // +0x2c
+    unsigned char m_bLookingAtPlayer; // +0x2b (a short write here also clears +0x2c) (gta-reversed, by use)
+    unsigned char m_bLookingAtVector; // +0x2c (gta-reversed, by use)
     unsigned char field_2d; // +0x2d
     unsigned char field_2e; // +0x2e (a short write here also clears +0x2f)
     unsigned char field_2f; // +0x2f
     unsigned char field_30; // +0x30 (a short write here also sets +0x31)
     unsigned char m_bUseNearClipScript; // +0x31
-    unsigned char field_32; // +0x32
+    unsigned char m_bStartInterScript; // +0x32 (gta-reversed, by use)
     unsigned char field_33; // +0x33
     unsigned char field_34; // +0x34
     unsigned char field_35; // +0x35
@@ -210,7 +210,7 @@ public:
     unsigned char m_bDoingSpecialInterp; // +0x4f
     unsigned char field_50; // +0x50
     unsigned char m_bFading; // +0x51
-    unsigned char field_52; // +0x52
+    unsigned char m_bMusicFading; // +0x52 (gta-reversed, by use)
     unsigned char m_bMusicFadedOut; // +0x53
     unsigned char field_54; // +0x54 flag (set from Func_760840() when field_1e == 1, read by the zoom code in 0x536010; no name proved)
     unsigned char m_bFadeTargetIsSplashScreen; // +0x55
@@ -240,8 +240,8 @@ public:
     int m_nMotionBlurAddAlpha; // +0xa4
     int field_a8; // +0xa8 (0x536010 compares field_ac with it and wraps field_ac to 1; reset to 6 by 0x5d99d0)
     int field_ac; // +0xac (the counter of 0x536010)
-    int field_b0; // +0xb0 the mode argument of 0x5190d0 (TakeControlAttachToEntity: skipped when it is 2 and this is already 1)
-    int field_b4; // +0xb4 car zoom level (0..5, cycled by the zoom keys in 0x5397c0)
+    int m_nWhoIsInControlOfTheCamera; // +0xb0 the mode argument of 0x5190d0 (TakeControlAttachToEntity: skipped when it is 2 and this is already 1) (gta-reversed, by use)
+    int m_nCarZoom; // +0xb4 car zoom level (0..5, cycled by the zoom keys in 0x5397c0)
     float field_b8; // +0xb8 car zoom table value (0x5397c0 picks it by field_b4)
     float field_bc; // +0xbc car zoom total (starts at field_b8)
     float field_c0; // +0xc0 car zoom smoothed (Approach to m_fCarZoomValueScript)
@@ -278,7 +278,7 @@ public:
     float field_150; // +0x150 (0x5397c0 keeps it plus pi as a heading; not named)
     float field_154; // +0x154 (the reset 0x5d99d0 sets 1.0)
     char pad_158[0x164 - 0x158];                 // +0x158
-    unsigned int field_164; // +0x164 (reset to 0 by 0x520050)
+    unsigned int m_fAvoidTheGeometryProbsTimer; // +0x164 (reset to 0 by 0x520050) (gta-reversed, by use)
     unsigned short field_168; // +0x168 (set to 1 or 0xffff by 0x520050: a sign)
     char pad_16a[2];                             // +0x16a
     float m_fWideScreenReductionAmount; // +0x16c (gta-reversed name; 1.0 while widescreen)
@@ -296,7 +296,7 @@ public:
     CVector field_83c; // +0x83c the camera position of the previous frame (0x5397c0 speed average)
     CVector field_848; // +0x848 the camera position at the start of 0x5397c0 (matrix pos or +0x4)
     CVector field_854; // +0x854 (0x5192b0)
-    CVector field_860; // +0x860
+    CVector m_vecFixedModeVector; // +0x860 (gta-reversed, by use)
     CVector field_86c; // +0x86c (0x518640)
     CVector field_878; // +0x878 (0x518640)
     CVector field_884; // +0x884 (0x518450)
@@ -314,19 +314,19 @@ public:
     CVector field_914; // +0x914 the position stored by 0x518a40
     CVector field_920; // +0x920 the target stored by 0x518a40
     CVector field_92c; // +0x92c the up vector stored by 0x518a40
-    CVector field_938; // +0x938 TakeControlAttachToEntity (0x5190d0): the offset argument
+    CVector m_vecAttachedCamOffset; // +0x938 TakeControlAttachToEntity (0x5190d0): the offset argument (gta-reversed, by use)
     CVector field_944; // +0x944 the look-at argument
-    float field_950;   // +0x950 the float argument
-    void* field_954; // +0x954 the RenderWare camera (0x518880)
+    float m_fAttachedCamAngle;   // +0x950 the float argument (gta-reversed, by use)
+    void* m_pRwCamera; // +0x954 the RenderWare camera (0x518880) (gta-reversed, by use)
     char* field_958; // +0x958 the followed entity (a registered reference)
-    char* field_95c; // +0x95c a registered reference (0x5190d0: the vehicle, or the player's ped)
+    char* m_pAttachedEntity; // +0x95c a registered reference (0x5190d0: the vehicle, or the player's ped) (gta-reversed, by use)
     CCamPathSplines field_960[4]; // +0x960 (gta-reversed m_aPathArray)
     char pad_970;
-    unsigned char field_971; // +0x971
+    unsigned char m_bResetOldMatrix; // +0x971 (gta-reversed, by use)
     char pad_972[2];
     CCamMatrix field_974; // +0x974 (the placeable's matrix; written each frame by 0x5397c0)
     CCamMatrix field_9bc; // +0x9bc (six separate members: the ctors are unrolled)
-    CCamMatrix field_a04; // +0xa04 (attached to the rw camera's frame, 0x518880)
+    CCamMatrix m_mViewMatrix; // +0xa04 (attached to the rw camera's frame, 0x518880) (gta-reversed, by use)
     CCamMatrix field_a4c; // +0xa4c the inverse of +0x974 (0x521f00)
     CCamMatrix field_a94; // +0xa94
     CCamMatrix field_adc; // +0xadc
@@ -348,49 +348,49 @@ public:
     short field_c30; // +0xc30 (gta-reversed m_nFadeInOutFlag; by use in 0x516ff4)
     char pad_c32[2]; // +0xc32
     int m_nModeObbeCamIsInForCar; // +0xc34 (gta-reversed, same default: 30, set in 0x516ff4)
-    unsigned short field_c38; // +0xc38 0x5190d0 sets 0x2f
+    unsigned short m_nModeToGoTo; // +0xc38 0x5190d0 sets 0x2f (gta-reversed, by use)
     short m_nMusicFadingDirection; // +0xc3a (gta-reversed, same offset; by use in 0x516ff4)
-    unsigned short field_c3c; // +0xc3c the unsigned short argument of 0x5190d0
+    unsigned short m_nTypeOfSwitch; // +0xc3c the unsigned short argument of 0x5190d0 (gta-reversed, by use)
     char pad_c3e[2]; // +0xc3e
     int m_nFadeStartTime; // +0xc40 (gta-reversed, same offset; gTimeMs when a fade starts)
     int m_nFadeTimeStartedMusic; // +0xc44 (gta-reversed, same offset; gTimeMs when the music fade starts)
-    int field_c48;      // +0xc48 the number of entries in the list at +0xc4c
-    void* field_c4c[2]; // +0xc4c entity list: two slots before field_c54, indexed by field_c48
-    float field_c54;    // +0xc54
-    float field_c58;    // +0xc58
-    float field_c5c; // +0xc5c start time of the vector blend 0x5199e0 (0x519b00 sets -1)
-    float field_c60; // +0xc60 end time of that blend: now + dur (0x5199e0), compared with the time by 0x47a110
+    int m_nExtraEntitiesCount;      // +0xc48 the number of entries in the list at +0xc4c
+    void* m_pExtraEntity[2]; // +0xc4c entity list: two slots before field_c54, indexed by field_c48 (gta-reversed, by use)
+    float m_fDuckCamMotionFactor;    // +0xc54
+    float m_fDuckAimCamMotionFactor;    // +0xc58 (gta-reversed, by use)
+    float m_fTrackLinearStartTime; // +0xc5c start time of the vector blend 0x5199e0 (0x519b00 sets -1) (gta-reversed, by use)
+    float m_fTrackLinearEndTime; // +0xc60 end time of that blend: now + dur (0x5199e0), compared with the time by 0x47a110
     CVector field_c64; // +0xc64 blend start (0x5199e0)
     CVector field_c70; // +0xc70 blend end
-    unsigned char field_c7c; // +0xc7c eased blend (sine) when set
+    unsigned char m_bTrackLinearWithEase; // +0xc7c eased blend (sine) when set (gta-reversed, by use)
     char pad_c7d[3];
-    CVector field_c80; // +0xc80 the blended vector (0x519b80)
-    unsigned char field_c8c; // +0xc8c blend 0x519b80 has run
+    CVector m_vecTrackLinear; // +0xc80 the blended vector (0x519b80) (gta-reversed, by use)
+    unsigned char m_bVecTrackLinearProcessed; // +0xc8c blend 0x519b80 has run (gta-reversed, by use)
     char pad_c8d[3];
-    float field_c90; // +0xc90 (0x519a60 target)
-    float field_c94; // +0xc94 start time (0x519a60)
-    float field_c98; // +0xc98 end time (0x519a60)
+    float m_fShakeIntensity; // +0xc90 (0x519a60 target) (gta-reversed, by use)
+    float m_fStartShakeTime; // +0xc94 start time (0x519a60) (gta-reversed, by use)
+    float m_fEndShakeTime; // +0xc98 end time (0x519a60) (gta-reversed, by use)
     char pad_c9c[4];
-    int field_ca0; // +0xca0
+    int m_nShakeType; // +0xca0 (gta-reversed, by use)
     float field_ca4; // +0xca4 start time of the blend 0x519da0 (0x519b00 sets -1)
-    float field_ca8; // +0xca8 its end time
-    float field_cac; // +0xcac
-    float field_cb0; // +0xcb0
-    unsigned char field_cb4; // +0xcb4
-    unsigned char field_cb5; // +0xcb5
+    float m_fEndZoomTime; // +0xca8 its end time (gta-reversed, by use)
+    float m_fZoomInFactor; // +0xcac (gta-reversed, by use)
+    float m_fZoomOutFactor; // +0xcb0 (gta-reversed, by use)
+    unsigned char m_nZoomMode; // +0xcb4 (gta-reversed, by use)
+    unsigned char m_bFOVLerpProcessed; // +0xcb5 (gta-reversed, by use)
     char pad_cb6[6];
-    float field_cbc; // +0xcbc start time of the vector blend 0x519960
-    float field_cc0; // +0xcc0 end time of that blend: now + dur (0x519960), compared with the time by 0x47a150
+    float m_fMoveLinearStartTime; // +0xcbc start time of the vector blend 0x519960 (gta-reversed, by use)
+    float m_fMoveLinearEndTime; // +0xcc0 end time of that blend: now + dur (0x519960), compared with the time by 0x47a150
     CVector field_cc4; // +0xcc4 blend start (0x519960)
     CVector field_cd0; // +0xcd0 blend end
-    unsigned char field_cdc; // +0xcdc eased blend (sine) when set
+    unsigned char m_bMoveLinearWithEase; // +0xcdc eased blend (sine) when set (gta-reversed, by use)
     char pad_cdd[3];
     CVector field_ce0; // +0xce0 the blended vector (0x519c90)
-    unsigned char field_cec; // +0xcec blend 0x519c90 has run
-    unsigned char field_ced; // +0xced
-    unsigned char field_cee; // +0xcee
-    unsigned char field_cef; // +0xcef
-    unsigned char field_cf0; // +0xcf0
+    unsigned char m_bVecMoveLinearProcessed; // +0xcec blend 0x519c90 has run (gta-reversed, by use)
+    unsigned char m_bBlockZoom; // +0xced
+    unsigned char m_bCameraPersistPosition; // +0xcee
+    unsigned char m_bCameraPersistTrack; // +0xcef
+    unsigned char m_bCinemaCamera; // +0xcf0
     char pad_cf1[3];
     CamTweak field_cf4[5]; // +0xcf4 (gta-reversed m_aCamTweak; the object is at least 0xd58 bytes)
     unsigned char field_d44;     // +0xd44 per-model vehicle settings filled (0x516990)

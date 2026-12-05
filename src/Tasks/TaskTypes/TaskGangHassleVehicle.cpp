@@ -11,7 +11,7 @@
 
 // 0x6882d0
 CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* veh, int unused, char a, float r1, float r2) {
-    field_38 = 0;
+    m_nTime = 0;
     field_3c = 0;
     field_40 = 0;
     field_41 = 0;
@@ -20,7 +20,7 @@ CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* veh, int unused, char a
     m_Vehicle = veh;
     m_nHasslePosId = -1;
     field_18 = a;
-    field_30 = 0;
+    m_bRemoveAnim = 0;
     field_34 = 0;
     if (veh)
         veh->RegisterReference((CEntity**)&m_Vehicle);
@@ -40,9 +40,9 @@ CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
     }
     if (field_34)
         field_34->CleanUpOldReference((CEntity**)&field_34);
-    if (field_30) {
+    if (m_bRemoveAnim) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(g_8baa88_688));
-        field_30 = 0;
+        m_bRemoveAnim = 0;
     }
 }
 
@@ -95,12 +95,12 @@ void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
     ((CPed*)ped)->ReleaseHeldEntity(1);
     unsigned now = gTimeMs;
     int t = RandomRange(150000, 250000);
-    field_38 = now;
+    m_nTime = now;
     field_3c = t;
     field_40 = 1;
-    if ((ped->field_46c & 0x100) && ped->field_58c) {
+    if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
         void* m = CTask::operator new(0x34);
-        return m ? (void*)::new (m) CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0) : 0;
+        return m ? (void*)::new (m) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0) : 0;
     }
     return CreateNextSubTask(ped);
 }

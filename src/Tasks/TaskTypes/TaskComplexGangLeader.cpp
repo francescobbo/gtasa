@@ -36,8 +36,8 @@ CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup* g) {
     field_2c = 0;
     field_30 = 0;
     field_31 = 0;
-    field_34 = 0;
-    field_c = g;
+    m_AnimsReferenced = 0;
+    m_Gang = g;
 }
 
 // 0x686540
@@ -45,10 +45,10 @@ int CTaskComplexGangLeader::GetTaskType() { return 1201; }
 
 // 0x686550
 CTaskComplexGangLeader::~CTaskComplexGangLeader() {
-    if (field_34) {
+    if (m_AnimsReferenced) {
         int r0 = CAnimManager::GetAnimationBlockIndex("gangs");
         CAnimManager::RemoveAnimBlockRef(r0);
-        field_34 = 0;
+        m_AnimsReferenced = 0;
         return;
     }
 }
@@ -68,10 +68,10 @@ bool CTaskComplexGangLeader::MakeAbortable(void* ped, int priority, void* ev) {
 
 // 0x686610
 void* CTaskComplexGangLeader::CreateNextSubTask(void* p) {
-    int n = field_c->membership.CountMembers();
+    int n = m_Gang->membership.CountMembers();
     if (m_pSubTask && (m_pSubTask->GetTaskType() == 203 || m_pSubTask->GetTaskType() == 426)) {
         float f = Rand01_686();
-        CPed* m = field_c->membership.GetMember((int)(n * f));
+        CPed* m = m_Gang->membership.GetMember((int)(n * f));
         if (m) {
             void* t = CTask::operator new(0x28);
             if (t)
@@ -138,7 +138,7 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
             int time = RandomRange(10000, 25000);
             CEventLeanOnVehicle* lean = new CEventLeanOnVehicle(ve, time);
             CEventGroupEvent ge(ped, lean);
-            field_c->intel.AddEvent(&ge);
+            m_Gang->intel.AddEvent(&ge);
             field_1c = gTimeMs;
             field_20 = 60000;
             field_24 = 1;
@@ -153,7 +153,7 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
         if (!o || o->m_createdBy != 1 || ped->m_pedType != o->m_pedType)
             continue;
         CPedGroup* og = FindPedGroupOf(o);
-        if (og == field_c || (o->field_46c & 0x100))
+        if (og == m_Gang || (o->m_nPedFlags & 0x100))
             continue;
         int pg = (FindPlayerPed(-1)->m_playerData)->m_nPlayerGroup;
         if (gPedGroups[pg].membership.IsMember(o))
@@ -162,19 +162,19 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
         if (w && ((CTaskComplexWander*)w)->GetWanderType() == 4 && !((CWanderView*)w)->Func_6937d0())
             continue;
         if (!og) {
-            int gi = GetPedGroupIndex(field_c);
-            if (field_c->membership.CountFollowers() < 7) {
+            int gi = GetPedGroupIndex(m_Gang);
+            if (m_Gang->membership.CountFollowers() < 7) {
                 CTask* t = new CTaskComplexBeInGroup(gi, 0);
                 CEventScriptCommand ev(3, t, false);
                 ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&ev, 0);
-                field_c->membership.AddFollower(o);
-                field_c->Process();
+                m_Gang->membership.AddFollower(o);
+                m_Gang->Process();
             }
         }
         float best = 1e9f;
         CPed* closest = 0;
         for (int k = 0; k < 8; k++) {
-            CPed* m = field_c->membership.GetMember(k);
+            CPed* m = m_Gang->membership.GetMember(k);
             if (!m || m == o)
                 continue;
             CVector* mp = m->m_matrix ? &m->m_matrix->pos : (CVector*)&m->m_placement;

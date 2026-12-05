@@ -51,7 +51,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x6f3e60
-float CCarGenerator::Func_6f3e60() { return field_a * 0.02454369328916073; }
+float CCarGenerator::Func_6f3e60() { return m_nAngle * 0.02454369328916073; }
 
 // 0x6f3ec0
 float CTrainNode::Func_6f3ec0() { return z * 0.125; }
@@ -72,7 +72,7 @@ void CCarGenerator::Func_6f3f40(float a0) { field_6 = (int)(a0 * 8.0); }
 void CCarGenerator::Func_6f3f60(float a0) { field_8 = (int)(a0 * 8.0); }
 
 // 0x6f3e80
-void CCarGenerator::Func_6f3e80(float a0) { field_a = (unsigned char)(int)(a0 * 40.7436637878418); }
+void CCarGenerator::Func_6f3e80(float a0) { m_nAngle = (unsigned char)(int)(a0 * 40.7436637878418); }
 
 // the name stored for `id` copied to `out` ("" if none); its index or -1
 // 0x6f3fa0
@@ -127,7 +127,7 @@ bool CCarGenerator::Func_6f41c0() {
     if (dz > 50.0)
         return false;
     float dist = sqrtf(dx * dx + dy * dy);
-    if (field_0 > 0 && ((CVehicleModelInfo*)gModelInfos[field_0])->m_nVehicleType == 5 && g_bfc53c * 240.0 > dist) {
+    if (m_nModelId > 0 && ((CVehicleModelInfo*)gModelInfos[m_nModelId])->m_nVehicleType == 5 && g_bfc53c * 240.0 > dist) {
         CVector c;
         c.x = gx;
         c.y = gy;
@@ -179,20 +179,20 @@ int AddCarGenerator(float x, float y, float z, float angle, int model, short c1,
         g->field_4 = (short)(x * 8.0);
         g->field_6 = (short)(y * 8.0);
         g->field_8 = (short)(z * 8.0);
-        g->field_0 = (short)model;
-        g->field_a = (unsigned char)(int)(angle * 0.017453292384743690 * 40.743663787841797);
-        g->field_2 = c1 == -1 ? 0xff : (unsigned char)c1;
-        g->field_3 = c2 == -1 ? 0xff : (unsigned char)c2;
-        g->field_c = lock;
-        g->field_18 = -1;
-        g->field_e = minDelay;
-        g->field_b = alarm;
-        g->field_10 = maxDelay;
-        g->field_14 = gTimeMs + 1;
+        g->m_nModelId = (short)model;
+        g->m_nAngle = (unsigned char)(int)(angle * 0.017453292384743690 * 40.743663787841797);
+        g->m_nPrimaryColor = c1 == -1 ? 0xff : (unsigned char)c1;
+        g->m_nSecondaryColor = c2 == -1 ? 0xff : (unsigned char)c2;
+        g->m_nDoorLockChance = lock;
+        g->m_nVehicleHandle = -1;
+        g->m_nMinDelay = minDelay;
+        g->m_nAlarmChance = alarm;
+        g->m_nMaxDelay = maxDelay;
+        g->m_nNextGenTime = gTimeMs + 1;
         g->count = 0;
         gNumCarGenerators++;
         g->m_nFlags = (unsigned char)((((flag2 & 1) * 8) | (force & 1)) * 2) | (g->m_nFlags & 0xe4);
-        g->field_1c = ipl;
+        g->m_nIplId = ipl;
         g->field_1d = 1;
         return i;
     }
@@ -203,9 +203,9 @@ int AddCarGenerator(float x, float y, float z, float angle, int model, short c1,
 // 0x6f4570
 void RemoveCarGeneratorsForIpl(unsigned char ipl) {
     for (int i = 0; i < 500; i++)
-        if (gCarGenerators[i].field_1c == ipl) {
+        if (gCarGenerators[i].m_nIplId == ipl) {
             gCarGenerators[i].field_1d = 0;
-            gCarGenerators[i].field_1c = 0;
+            gCarGenerators[i].m_nIplId = 0;
             gNumCarGenerators--;
         }
 }
@@ -227,7 +227,7 @@ void Func_6f45e0() {
 // 0x6f4630
 void CCarGenerator::SwitchOn() {
     count = -1;
-    field_14 = gTimeMs + 4;
+    m_nNextGenTime = gTimeMs + 4;
 }
 
 void FindObjectsInRange(CVector* pos, float radius, bool a2, short* count, short max, char** out,
@@ -301,9 +301,9 @@ void CCarGenerator::Func_6f4810() {
     if (!(m_nFlags & 0x10) && (night ? gNumParkedCars_9e0be0 >= 10 : gNumParkedCars_9e0be0 >= 5))
         return;
     int mi;
-    if (field_0 < 0) {
-        if (field_0 != -1 && gStreamingInfo[-field_0].loadState == 1) {
-            mi = -field_0;
+    if (m_nModelId < 0) {
+        if (m_nModelId != -1 && gStreamingInfo[-m_nModelId].loadState == 1) {
+            mi = -m_nModelId;
         } else {
             CVector pp;
             FindPlayerCoors_560ce0(&pp.x, -1);
@@ -319,26 +319,26 @@ void CCarGenerator::Func_6f4810() {
                 if (8.0f < len)
                     return;
             }
-            field_0 = (short)-mi;
-            field_2 = field_3 = 0xff;
+            m_nModelId = (short)-mi;
+            m_nPrimaryColor = m_nSecondaryColor = 0xff;
         }
         if (Func_6f4650(mi)) {
-            field_14 += 4;
+            m_nNextGenTime += 4;
             return;
         }
     } else {
-        if (Func_6f4650(field_0)) {
-            field_14 += 4;
+        if (Func_6f4650(m_nModelId)) {
+            m_nNextGenTime += 4;
             return;
         }
-        RequestModel_408b00(field_0, 8);
-        mi = field_0;
-        if (field_0 == 0x24c)
+        RequestModel_408b00(m_nModelId, 8);
+        mi = m_nModelId;
+        if (m_nModelId == 0x24c)
             RequestModel_408b00(0xa8, 8);
     }
     if (gStreamingInfo[mi].loadState != 1)
         return;
-    if (mi == 0x24c && field_0 == 0x24c && g_95d5d0_6f4 != 1)
+    if (mi == 0x24c && m_nModelId == 0x24c && g_95d5d0_6f4 != 1)
         return;
     char* v;
     float z;
@@ -419,7 +419,7 @@ void CCarGenerator::Func_6f4810() {
     float h = (vh)->GetDistanceFromCentreOfMassToBase();
     h = h + z;
     (vh)->SetPosn((float)(field_4 * 0.125), (float)(field_6 * 0.125), h);
-    (vh)->SetOrientation(0.0f, 0.0f, (float)(field_a * 0.02454369328916073));
+    (vh)->SetOrientation(0.0f, 0.0f, (float)(m_nAngle * 0.02454369328916073));
     ((char*)vh)[0x36] = (((char*)vh)[0x36] & 7) | 0x20;
     vh->m_nDoorLock = 1;
     ((char*)vh)[0x42a] ^= ((m_nFlags >> 2) ^ ((char*)vh)[0x42a]) & 2;
@@ -452,7 +452,7 @@ void CCarGenerator::Func_6f4810() {
     WorldAdd(((char*)vh));
     if (join != -1)
         SetUpCarOccupants(((char*)vh), join, 0, 0, 0, 99);
-    if (mi == 0x24c && field_0 == 0x24c && g_95d5d0_6f4 == 1) {
+    if (mi == 0x24c && m_nModelId == 0x24c && g_95d5d0_6f4 == 1) {
         float* m = (*(float**)&vh->m_matrix);
         CVector r;
         r.x = m[0] * 3.0;
@@ -475,23 +475,23 @@ void CCarGenerator::Func_6f4810() {
             gBrains.CheckIfNewEntityNeedsScript(ped, 0, 0);
         }
     }
-    if (RandomRange(0, 100) < field_b)
+    if (RandomRange(0, 100) < m_nAlarmChance)
         vh->m_nAlarmState = -1;
-    if (RandomRange(0, 100) < field_c)
+    if (RandomRange(0, 100) < m_nDoorLockChance)
         vh->m_nDoorLock = 2;
-    if (field_2 != 0xff && field_3 != 0xff) {
-        ((char*)vh)[0x434] = field_2;
-        ((char*)vh)[0x435] = field_3;
-    } else if (field_0 < -1) {
-        field_2 = ((char*)vh)[0x434];
-        field_3 = ((char*)vh)[0x435];
+    if (m_nPrimaryColor != 0xff && m_nSecondaryColor != 0xff) {
+        ((char*)vh)[0x434] = m_nPrimaryColor;
+        ((char*)vh)[0x435] = m_nSecondaryColor;
+    } else if (m_nModelId < -1) {
+        m_nPrimaryColor = ((char*)vh)[0x434];
+        m_nSecondaryColor = ((char*)vh)[0x435];
     }
     SetClumpPluginInt(vh->m_rwObject, 0);
     int idx = ((char*)vh - ((char*)gVehiclePool->objects)) / 0xa18;
-    field_18 = (short)(*(unsigned char*)&((unsigned char*)gVehiclePool->flags)[idx] + (idx << 8));
+    m_nVehicleHandle = (short)(*(unsigned char*)&((unsigned char*)gVehiclePool->flags)[idx] + (idx << 8));
     if (count < -1) // sic: count is unsigned, never true
         count--;
-    field_14 = gTimeMs + 4;
+    m_nNextGenTime = gTimeMs + 4;
 }
 
 extern char g_bd6f3e;                         // 0xbd6f3e
@@ -499,25 +499,25 @@ extern char g_bd6f3e;                         // 0xbd6f3e
 // attempt is a minute later
 // 0x6f51a0
 void CCarGenerator::Process() {
-    if (field_18 == -1 && (gGeneratorsForced > 0 || (unsigned)gTimeMs >= (unsigned)field_14) && count != 0 &&
+    if (m_nVehicleHandle == -1 && (gGeneratorsForced > 0 || (unsigned)gTimeMs >= (unsigned)m_nNextGenTime) && count != 0 &&
         Func_6f41c0())
         Func_6f4810();
-    if (field_18 == -1)
+    if (m_nVehicleHandle == -1)
         return;
-    int idx = field_18 >> 8;
-    char* v = *(char*)&((unsigned char*)gVehiclePool->flags)[idx] == (char)field_18 ? ((char*)gVehiclePool->objects) + idx * 0xa18 : 0;
+    int idx = m_nVehicleHandle >> 8;
+    char* v = *(char*)&((unsigned char*)gVehiclePool->flags)[idx] == (char)m_nVehicleHandle ? ((char*)gVehiclePool->objects) + idx * 0xa18 : 0;
     if (v == 0) {
-        field_18 = -1;
+        m_nVehicleHandle = -1;
         return;
     }
     if (*(unsigned char*)(v + 0x36) & 0xf8) // entity status bits
         return;
-    field_14 += 60000;
+    m_nNextGenTime += 60000;
     m_nFlags |= 1;
-    field_18 = -1;
+    m_nVehicleHandle = -1;
     *(short*)(v + 0x4a6) = 0;
-    if (field_0 < 0)
-        field_0 = -1;
+    if (m_nModelId < 0)
+        m_nModelId = -1;
 }
 
 // a quarter of the generators per frame, unless the player is in a vehicle or scripts are off
@@ -1740,20 +1740,20 @@ void CCarGenerator::Func_6f40c0(float a0, float a1, float a2, float a3, short a4
     field_6 = (short)(int)(a1 * g_8a24b0_6f3);
     field_8 = (short)(int)(a2 * g_8a24b0_6f3);
     float f = (float)(a3 * g_8adc20_6f3);
-    field_a = (char)(int)(f * g_8b8248_6f3);
-    field_0 = a4;
-    field_2 = (unsigned short)a5 == 0xffff ? (char)0xff : (char)a5;
-    field_3 = (unsigned short)a6 == 0xffff ? (char)0xff : (char)a6;
-    field_b = (char)a8;
-    field_c = (char)a9;
-    field_e = a10;
-    field_10 = a11;
+    m_nAngle = (char)(int)(f * g_8b8248_6f3);
+    m_nModelId = a4;
+    m_nPrimaryColor = (unsigned short)a5 == 0xffff ? (char)0xff : (char)a5;
+    m_nSecondaryColor = (unsigned short)a6 == 0xffff ? (char)0xff : (char)a6;
+    m_nAlarmChance = (char)a8;
+    m_nDoorLockChance = (char)a9;
+    m_nMinDelay = a10;
+    m_nMaxDelay = a11;
     // flag bits: bit4 from a13, bit1 from a7, the rest kept (bit0 always cleared)
     m_nFlags = (char)((((a13 & 1) << 4) | ((a7 & 1) << 1) | (m_nFlags & 0xe4)));
-    field_14 = gTimeMs + 1;
-    field_18 = -1;
+    m_nNextGenTime = gTimeMs + 1;
+    m_nVehicleHandle = -1;
     count = 0;
-    field_1c = (char)a12;
+    m_nIplId = (char)a12;
     field_1d = 1;
 }
 

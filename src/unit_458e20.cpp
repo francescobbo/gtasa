@@ -533,7 +533,7 @@ have:
             break;
         case 0x12:
             ((CObject*)*obj)->m_objectFlags |= 4;
-            ((CObject*)*obj)->field_13e = (short)(m_nAmmo / 5);
+            ((CObject*)*obj)->m_wCostValue = (short)(m_nAmmo / 5);
             break;
     }
 }
@@ -897,7 +897,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                             touch = false;
                         else if (!CPad::GetPad(0)->Func_5510a0() && g_914870_458 && !(m_nFlags & 4)) {
                             const char* key = 0;
-                            switch ((*(unsigned short*)&(CPad::GetPad(0))->field_10a)) {
+                            switch ((*(unsigned short*)&(CPad::GetPad(0))->Mode)) {
                                 case 0:
                                 case 1: key = "PU_CF1"; break;
                                 case 2: key = "PU_CF3"; break;
@@ -920,9 +920,9 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
         if (!touch)
             goto done;
         m = ((CEntity*)m_pObject)->m_modelIndex;
-        if (m == gPickupModel_93fe48 && pedp->field_548 > gPlayerInfos[player].m_nMaxArmour - 0.2)
+        if (m == gPickupModel_93fe48 && pedp->m_fArmour > gPlayerInfos[player].m_nMaxArmour - 0.2)
             goto done;
-        if (m == gPickupModel_93fe50 && pedp->field_540 > gPlayerInfos[player].m_nMaxHealth - 0.2)
+        if (m == gPickupModel_93fe50 && pedp->m_fHealth > gPlayerInfos[player].m_nMaxHealth - 0.2)
             goto done;
         if (m == gPickupModel_93fe58) {
             char* p0 = (char*)FindPlayerPed(0);
@@ -1601,7 +1601,7 @@ void CPed::Func_45d8f0() {
         return;
     if (this->m_createdBy == 2 && (this->field_470 & 0x20000) == 0)
         return;
-    if (this->field_46c & 0x100)
+    if (this->m_nPedFlags & 0x100)
         return;
     unsigned int n = (*(unsigned short*)&this->field_756);
     if (n < 10)
@@ -2176,7 +2176,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
         return 1;
     }
     if (model == (short)gPickupModel_93fe48) {
-        ped->field_548 = (float)gPlayerInfos[player].m_nMaxArmour;
+        ped->m_fArmour = (float)gPlayerInfos[player].m_nMaxArmour;
         AudioEngine.ReportFrontendAudioEvent(10, 0.0f, 1.0f);
         return 1;
     }
@@ -2185,9 +2185,9 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
         return 1;
     }
     if (model == (short)gPickupModel_93fe50) {
-        unsigned delta = (unsigned)((float)gPlayerInfos[player].m_nMaxHealth - ped->field_540);
+        unsigned delta = (unsigned)((float)gPlayerInfos[player].m_nMaxHealth - ped->m_fHealth);
         Func_573e70(delta);
-        ped->field_540 = (float)gPlayerInfos[player].m_nMaxHealth;
+        ped->m_fHealth = (float)gPlayerInfos[player].m_nMaxHealth;
         AudioEngine.ReportFrontendAudioEvent(8, 0.0f, 1.0f);
         return 1;
     }
@@ -2364,7 +2364,7 @@ void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* o
 // 0x45d9e0
 void CPed::DropWeapons_45d9e0() {
     char* ped = (char*)this;
-    if ((this->field_46c & 0x100) != 0 || (this->field_474 & 0x200) != 0)
+    if ((this->m_nPedFlags & 0x100) != 0 || (this->field_474 & 0x200) != 0)
         return;
     int* slot = (int*)(ped + 0x5a0);
     for (int i = 0; i < 13; i++, slot += 7) {

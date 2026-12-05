@@ -21,8 +21,8 @@ int CTaskSimpleCarGetIn::GetTaskType() { return 807; }
 // drops the vehicle reference; a running anim (+0xc) gets the delete callback
 // 0x66b730
 CTaskSimpleCarGetIn::~CTaskSimpleCarGetIn() {
-    if (field_18)
-        field_18->CleanUpOldReference((CEntity**)&field_18);
+    if (m_veh)
+        m_veh->CleanUpOldReference((CEntity**)&m_veh);
     if (field_c)
         ((CAnimBlendAssociation*)(intptr_t)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
@@ -41,7 +41,7 @@ bool CTaskSimpleCarGetIn::MakeAbortable(void* p0, int a1, void* p2) {
 // the line-up helper (+0x20) moves the ped with the vehicle
 // 0x66b7d0
 bool CTaskSimpleCarGetIn::SetPedPosition(void* p) {
-    ((CLineUp*)field_20)->Func_677940((CPed*)p, field_18, (void*)field_c);
+    ((CLineUp*)field_20)->Func_677940((CPed*)p, m_veh, (void*)field_c);
     return true;
 }
 

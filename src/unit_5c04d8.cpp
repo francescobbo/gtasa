@@ -4105,8 +4105,8 @@ void Func_5cb4b0() {
                     float x, y, z;
                     sscanf(line + 7, "%f %f %f", &x, &y, &z);
                     CPed* pl = (CPed*)FindPlayerPed(-1);
-                    if ((pl->field_46c & 0x100) && pl->field_58c) {
-                        CTaskSimpleCarSetPedOut t((CVehicle*)pl->field_58c, 0, true);
+                    if ((pl->m_nPedFlags & 0x100) && pl->m_pVehicle) {
+                        CTaskSimpleCarSetPedOut t((CVehicle*)pl->m_pVehicle, 0, true);
                         t.field_11 = 1;
                         t.ProcessPed(pl);
                     }

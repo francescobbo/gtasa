@@ -47,7 +47,7 @@ bool CFxSystemBP::Load(char* name, FILE* f, int version) {
     sscanf(line, "%s %s", word, hashName);
     m_nameKey = HashKeyUpper(hashName);
     Func_4b2950(f, line, 256);
-    sscanf(line, "%s %f", word, &field_c);
+    sscanf(line, "%s %f", word, &m_fLength);
     if (version >= 106) {
         Func_4b2950(f, line, 256);
         sscanf(line, "%s %f", word, &m_fLoopIntervalMin);
@@ -368,13 +368,13 @@ bool FxPrimBP_c::Func_5d6ba0(FILE* f, int version, char* textures) {
     }
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &n);
-    field_7 = (unsigned char)n;
+    m_bAlphaOn = (unsigned char)n;
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &n);
-    field_5 = (unsigned char)n;
+    m_nSrcBlendId = (unsigned char)n;
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &n);
-    field_6 = (unsigned char)n;
+    m_nDstBlendId = (unsigned char)n;
     m_infos.Load(f, version);
     return true;
 }

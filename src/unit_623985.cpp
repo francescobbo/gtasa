@@ -222,7 +222,7 @@ void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n
         d.Normalise();
         CMatrix* m = ped->m_matrix;
         float dot = m->up.y * d.y + m->up.x * d.x + m->up.z * d.z;
-        if (!(g_c97e7c_623 < dot) && !(ped->field_46c & 0x100) && !(other->field_46c & 0x100))
+        if (!(g_c97e7c_623 < dot) && !(ped->m_nPedFlags & 0x100) && !(other->m_nPedFlags & 0x100))
             continue;
         bool ok = false;
         if (type == -1 && other->m_pedType == 6)
@@ -255,7 +255,7 @@ void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n
         if (last == 4)
             continue;
         CPed* other = hits[k];
-        bool facing = !(ped->field_46c & 0x100) && !(other->field_46c & 0x100);
+        bool facing = !(ped->m_nPedFlags & 0x100) && !(other->m_nPedFlags & 0x100);
         if (Func_60da60(ped, other, facing))
             last = Func_623b80(ped, type, last, other, found, idx);
     }
@@ -350,14 +350,14 @@ void CEventScanner::ScanForEvents(CPed* pped) {
         char* other = *(char**)(t + 0x10);
         if (other) {
             char* oe = *(char**)(other + 0x584);
-            char* me = (((char*)pped->field_584));
+            char* me = (((char*)pped->m_pContactEntity));
             if (oe && me && oe[0x2f] != me[0x2f]) {
                 CEventAreaCodes ev((CPed*)other);
                 ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add(&ev, 0);
             }
         }
     }
-    CEntity* standing = (CEntity*)((((char*)pped->field_584)));
+    CEntity* standing = (CEntity*)((((char*)pped->m_pContactEntity)));
     if (((char*)standing)) {
         int mi = standing->m_modelIndex;
         if (gModelId_93fefc == mi || gModelId_93ff00 == mi) {
@@ -365,15 +365,15 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add(&ev, 0);
         }
     }
-    if ((*f46c & 0x100) && (((char*)pped->field_58c)) && pped->field_58c->m_nVehicleType == 5 && !((CPed*)ped)->IsPlayer()) {
-        char* veh = (((char*)pped->field_58c));
+    if ((*f46c & 0x100) && (((char*)pped->m_pVehicle)) && pped->m_pVehicle->m_nVehicleType == 5 && !((CPed*)ped)->IsPlayer()) {
+        char* veh = (((char*)pped->m_pVehicle));
         if (*(char**)((char*)FindPlayerPed(-1) + 0x584) == veh) {
             CEventPedEnteredMyVehicle ev((CEntity*)FindPlayerPed(-1), (CEntity*)veh, 10);
             ev.field_e = 0x2c2;
             ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add(&ev, 0);
         }
     }
-    if (0.0f >= pped->field_540 && ((CPed*)ped)->IsAlive() && gTimeMs > (unsigned)g_c97e80_623) {
+    if (0.0f >= pped->m_fHealth && ((CPed*)ped)->IsAlive() && gTimeMs > (unsigned)g_c97e80_623) {
         CEventDamage ev(0, 0, 0x37, 3, 0, false, false);
         if (!((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Func_4b2d00(&ev)) {
             GenerateDamageEvent((char*)pped, 0, 0x36, 10, 3, 0);
@@ -831,7 +831,7 @@ void InitPedRelations() {
 void CPed::Func_6259e0(int a0) { m_pedType = a0; }
 
 // 0x6259f0
-void CPed::Func_6259f0(float a0) { field_560 = a0; }
+void CPed::Func_6259f0(float a0) { m_fHeadingChangeRate = a0; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

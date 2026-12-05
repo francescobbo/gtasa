@@ -70,8 +70,8 @@ int ChooseStareGesture(CPed* ped, CEntity* held) {
 // 0x686ed0
 bool Func_686ed0() {
     CPed* ped = gPlayers[gPlayerIndex].m_ped;
-    char* veh = (char*)ped->field_58c;
-    if ((ped->field_46c & 0x100) && veh) {
+    char* veh = (char*)ped->m_pVehicle;
+    if ((ped->m_nPedFlags & 0x100) && veh) {
         float sx = *(float*)(veh + 0x44), sy = *(float*)(veh + 0x48), sz = *(float*)(veh + 0x4c);
         float s2 = sy * sy + sx * sx + sz * sz;
         if (s2 > g_8add80)

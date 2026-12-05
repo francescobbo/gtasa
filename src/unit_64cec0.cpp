@@ -12,8 +12,8 @@
 void* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(void* p) {
     if (m_pSubTask && (m_pSubTask->GetTaskType() == 0xf4 || m_pSubTask->GetTaskType() == 0x3a7) && field_44 == -1)
         return CTaskComplexKillPedOnFoot::CreateFirstSubTask(p);
-    if (field_10)
-        (void)(1.0f > field_10->field_540); // sic: the compare result is dropped (fld1/fcomp/fnstsw only)
+    if (m_PedToKill)
+        (void)(1.0f > m_PedToKill->m_fHealth); // sic: the compare result is dropped (fld1/fcomp/fnstsw only)
     ((CPed*)p)->field_474 &= 0xffbfffff;
     return 0;
 }

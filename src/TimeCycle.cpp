@@ -100,7 +100,7 @@ void Func_578ca0() {
         gCurColours_c0f6a0.m_fAmbientGreen = 0.4f;
         gCurColours_c0f6a0.field_48_32 =0;
         gCurColours_c0f6a0.m_fAmbientGreen_Obj = 0.4f;
-        gCurColours_c0f6a0.field_4c = 0;
+        gCurColours_c0f6a0.m_nPoleShadowStrength = 0;
         gCurColours_c0f6a0.field_24_32 =0x800000;
         gCurColours_c0f6a0.m_fAmbientBlue = 0;
         gCurColours_c0f6a0.field_28_32 =0;
@@ -109,15 +109,15 @@ void Func_578ca0() {
         gCurColours_c0f6a0.m_fAmbientBlue_Obj = 0;
     }
     if (g_cdb1e7) {
-        gCurColours_c0f6a0.field_58 = 0;
+        gCurColours_c0f6a0.m_fLightsOnGroundBrightness = 0;
         gCurColours_c0f6a0.m_fAmbientRed = 0;
         gCurColours_c0f6a0.m_fAmbientGreen = 0;
         gCurColours_c0f6a0.field_48_32 =0;
         gCurColours_c0f6a0.m_fAmbientBlue = 1.0f;
-        gCurColours_c0f6a0.field_4c = 0;
+        gCurColours_c0f6a0.m_nPoleShadowStrength = 0;
         gCurColours_c0f6a0.m_fAmbientBlue_Obj = 1.0f;
-        gCurColours_c0f6a0.field_9c = 0;
-        gCurColours_c0f6a0.field_a0 = 0;
+        gCurColours_c0f6a0.m_nHighLightMinIntensity = 0;
+        gCurColours_c0f6a0.m_nWaterFogAlpha = 0;
         gCurColours_c0f6a0.field_24_32 =0;
         gCurColours_c0f6a0.m_fAmbientRed_Obj = 0;
         gCurColours_c0f6a0.field_28_32 =0x80;
@@ -308,9 +308,9 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
     out->field_2c = a2c < 0xff ? a2c : 0xff;
     out->m_nSkyBottomBlue = a2e < 0xff ? a2e : 0xff;
     if (g_c0d060) {
-        float f50 = out->field_50;
+        float f50 = out->m_fFarClip;
         float v = (float)(g_c0d060 * 10.15625);
-        out->field_50 = v < f50 ? f50 : v;
+        out->m_fFarClip = v < f50 ? f50 : v;
     }
 
     gTimeCycleIndex = (gTimeCycleIndex + 1) & 15;
@@ -358,36 +358,36 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         }
         short fc = gTimeCyc_c0e3e0[i];
         if (fc != -1) {
-            float v = out->field_50 <= (float)fc ? out->field_50 : (float)fc;
-            out->field_50 = (float)(v * s) + (float)(out->field_50 * inv);
+            float v = out->m_fFarClip <= (float)fc ? out->m_fFarClip : (float)fc;
+            out->m_fFarClip = (float)(v * s) + (float)(out->m_fFarClip * inv);
         }
         short fs = gTimeCyc_c0e270[i];
         if (fs != -1)
-            out->field_54 = (float)(fs * s) + (float)(out->field_54 * inv);
+            out->m_fFogStart = (float)(fs * s) + (float)(out->m_fFogStart * inv);
         if ((int)gTcTable_c0d9d0[i] != -1) {
             out->m_fPostFx1Red = (float)(gTcTable_c0d9d0[i] * s) + (float)(out->m_fPostFx1Red * inv);
             out->m_fPostFx1Green = (float)(gTcTable_c0d918[i] * s) + (float)(out->m_fPostFx1Green * inv);
             out->m_fPostFx1Blue = (float)(gTcTable_c0d860[i] * s) + (float)(out->m_fPostFx1Blue * inv);
-            out->field_84 = (float)(gTcTable_c0d7a8[i] * s) + (float)(inv * out->field_84);
+            out->m_fPostFx1Alpha = (float)(gTcTable_c0d7a8[i] * s) + (float)(inv * out->m_fPostFx1Alpha);
         }
         if ((int)gTcTable_c0d6f0[i] != -1) {
-            out->field_88 = (float)(inv * out->field_88) + (float)(gTcTable_c0d6f0[i] * s);
-            out->field_8c = (float)(gTcTable_c0d638[i] * s) + (float)(out->field_8c * inv);
-            out->field_90 = (float)(gTcTable_c0d580[i] * s) + (float)(out->field_90 * inv);
-            out->field_94 = (float)(gTimeCyc[i] * s) + (float)(out->field_94 * inv);
+            out->m_fPostFx2Red = (float)(inv * out->m_fPostFx2Red) + (float)(gTcTable_c0d6f0[i] * s);
+            out->m_fPostFx2Green = (float)(gTcTable_c0d638[i] * s) + (float)(out->m_fPostFx2Green * inv);
+            out->m_fPostFx2Blue = (float)(gTcTable_c0d580[i] * s) + (float)(out->m_fPostFx2Blue * inv);
+            out->m_fPostFx2Alpha = (float)(gTimeCyc[i] * s) + (float)(out->m_fPostFx2Alpha * inv);
         }
     }
     if (lodBox) {
         float k = (float)(lodBox->lodDistMult * 0.03125);
-        out->field_a8 = (float)(k * lodStr) + (float)((one - lodStr) * out->field_a8);
+        out->m_fLodDistMult = (float)(k * lodStr) + (float)((one - lodStr) * out->m_fLodDistMult);
     }
     if (fc1) {
-        float v = out->field_50 <= (float)fc1->farClip ? out->field_50 : (float)fc1->farClip;
-        out->field_50 = (float)((one - fcStr1) * out->field_50) + (float)(v * fcStr1);
+        float v = out->m_fFarClip <= (float)fc1->farClip ? out->m_fFarClip : (float)fc1->farClip;
+        out->m_fFarClip = (float)((one - fcStr1) * out->m_fFarClip) + (float)(v * fcStr1);
     }
     if (fc2) {
-        float v = out->field_50 <= (float)fc2->farClip ? out->field_50 : (float)fc2->farClip;
-        out->field_50 = (float)((one - fcStr2) * out->field_50) + (float)(v * fcStr2);
+        float v = out->m_fFarClip <= (float)fc2->farClip ? out->m_fFarClip : (float)fc2->farClip;
+        out->m_fFarClip = (float)((one - fcStr2) * out->m_fFarClip) + (float)(v * fcStr2);
     }
 
     bool fade;
@@ -451,11 +451,11 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         float cz = PlaceablePos_578e(&gCamera)->z;
         if (cz >= 200.0) {
             if (cz > 500.0) {
-                if (!(out->field_50 < 1000.0))
-                    out->field_50 = 1000.0f;
-            } else if (out->field_50 > 1000.0) {
+                if (!(out->m_fFarClip < 1000.0))
+                    out->m_fFarClip = 1000.0f;
+            } else if (out->m_fFarClip > 1000.0) {
                 float t = (float)((cz - 200.0) / 300.0);
-                out->field_50 = out->field_50 * (one - t) + t * 1000.0;
+                out->m_fFarClip = out->m_fFarClip * (one - t) + t * 1000.0;
             }
         }
     }
@@ -524,9 +524,9 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         else if (3000.0f < y)
             u = (float)(y - 3000.0 + u);
         if (u >= 1000.0)
-            out->field_a8 *= 2.0;
+            out->m_fLodDistMult *= 2.0;
         else if (!(u < 0.0f))
-            out->field_a8 *= one + u / 1000.0;
+            out->m_fLodDistMult *= one + u / 1000.0;
     }
     Func_578ca0();
 }

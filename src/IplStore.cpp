@@ -178,8 +178,8 @@ void RemoveIpl_404c00(int slot) {
     for (int i = 0; i < op->size; i++) {
         CCutsceneObject* e = op->GetAt(i);
         if (e && (unsigned char)e->m_IplIndex == (unsigned)slot) {
-            if (e->field_170)
-                WorldAdd(e->field_170);
+            if (e->m_pDummyObject)
+                WorldAdd(e->m_pDummyObject);
             WorldRemove(e);
             delete e;
         }

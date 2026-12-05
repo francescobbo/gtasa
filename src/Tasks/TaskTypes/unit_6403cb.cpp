@@ -9,7 +9,7 @@ CTaskSimpleChoking* Func_640180(int a0, CTaskSimpleChoking* p1); // 0x640180 the
 
 // 0x6403d0
 void CTaskSimpleChoking::Func_6403d0(CPed* ped, int attacker, unsigned char b) {
-    field_18 = b;
+    m_IsTeargas = b;
     if (attacker != field_8) {
         if (field_8)
             ((CEntity*)field_8)->CleanUpOldReference((CEntity**)&field_8);
@@ -25,7 +25,7 @@ void CTaskSimpleChoking::Func_6403d0(CPed* ped, int attacker, unsigned char b) {
         field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_640180, this);
         float r = rand() / 32767.0;
         field_c->speed = r * 0.30000001192092896 + 0.800000011920929;
-        field_14 = gTimeMs - field_10;
+        m_TimeStarted = gTimeMs - m_TimeRemaining;
     }
-    field_10 = (unsigned)((float)(rand() & 0xffff) * 3.0517578125e-05 * 1000.0) + 1000;
+    m_TimeRemaining = (unsigned)((float)(rand() & 0xffff) * 3.0517578125e-05 * 1000.0) + 1000;
 }

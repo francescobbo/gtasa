@@ -23,10 +23,10 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(void* ped) {
     v.r = g_8badf0_66f;
     // inlined target setter of the go-to-point task: only touches it when the target changed
     CTaskSimpleGoToPoint* g = (CTaskSimpleGoToPoint*)m_TaskGoToPoint;
-    if (g->field_c.x != v.p.x || g->field_c.y != v.p.y || g->field_c.z != v.p.z || g->field_18 != v.r) {
+    if (g->m_vecTargetPoint.x != v.p.x || g->m_vecTargetPoint.y != v.p.y || g->m_vecTargetPoint.z != v.p.z || g->field_18 != v.r) {
         g->field_18 = v.r;
-        g->field_c = v.p;
-        g->field_1c = (g->field_1c & 0xf0) | 0x20;
+        g->m_vecTargetPoint = v.p;
+        g->m_GoToFlags = (g->m_GoToFlags & 0xf0) | 0x20;
     }
     if (((bool(__thiscall*)(CTask*, void*))(*(void***)m_TaskGoToPoint)[7])(m_TaskGoToPoint, ped)) {
         CTaskSimpleStandStill s(-1, false, false, g_8a251c);

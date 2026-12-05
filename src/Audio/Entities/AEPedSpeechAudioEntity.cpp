@@ -800,7 +800,7 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
     }
     gSpeechSlots[this->m_speechSlot].Status = 5;
     CPed* ped = (CPed*)((char*)m_Entity);
-    if ((ped->field_46c & 0x8000) && ((char*)ped)[0x754] == 2)
+    if ((ped->m_nPedFlags & 0x8000) && ((char*)ped)[0x754] == 2)
         (s)->StopSound();
     else if (!this->m_IsFrontend && (char*)ped) {
         CPlaceable* p = (CPlaceable*)ped;
@@ -1136,7 +1136,7 @@ void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int f
     this->m_IsForcedAudible = (char)flag;
     this->m_EventVolume = (float)force;
     // m_Entity is re-read at each use (no ped local: it would take edi from the slot)
-    if ((((CEntity*)((CPed*)m_Entity)->field_58c)) && (((CPed*)m_Entity)->field_46c & 0x100) && (((CEntity*)((CPed*)m_Entity)->field_58c)) == FindVehicleOfPlayer())
+    if ((((CEntity*)((CPed*)m_Entity)->m_pVehicle)) && (((CPed*)m_Entity)->m_nPedFlags & 0x100) && (((CEntity*)((CPed*)m_Entity)->m_pVehicle)) == FindVehicleOfPlayer())
         this->m_IsFrontend = 1;
     if (this->m_PedAudioType == 2)
         this->m_EventVolume += gSpeech_9382b8;

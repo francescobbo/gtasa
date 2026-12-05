@@ -192,7 +192,7 @@ void CPed::Func_60be60(int a0, int a1) {
         return;
     }
     if (GetIsOnScreenComplex()) {
-        field_46c |= 0x8000;
+        m_nPedFlags |= 0x8000;
         field_754 = (char)a0;
     }
 }
@@ -269,20 +269,20 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         if (type == 0xda)
             return;
     }
-    CEntity* e584 = (CEntity*)field_584;
+    CEntity* e584 = (CEntity*)m_pContactEntity;
     if (e584 && (e584->m_typeStatus & 7) == 2) {
         if (((CVehicle*)e584)->m_nVehicleType == 5)
             return;
         if (IsPlayer())
             return;
-    } else if (field_58c && (CVehicle*)field_58c == veh) {
+    } else if (m_pVehicle && (CVehicle*)m_pVehicle == veh) {
         if (veh->m_nVehicleType == 5)
             return;
         if (veh->m_nVehicleSubType == 4)
             return;
     }
     CTask* t = GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x3ec);
-    if (t && (CVehicle*)((CTaskComplexDestroyCarMelee*)t)->field_10 == veh) {
+    if (t && (CVehicle*)((CTaskComplexDestroyCarMelee*)t)->m_VehToDestroy == veh) {
         CVector s;
         s.x = veh->m_moveSpeed[0];
         s.y = veh->m_moveSpeed[1];
@@ -311,7 +311,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             unsigned char freq = (unsigned char)(int)f;
             CPad::GetPad(0)->StartShake((unsigned short)(40000 / freq), freq, 0);
         }
-        field_46c &= ~1u;
+        m_nPedFlags &= ~1u;
         float dir[2];
         dir[0] = -veh->m_moveSpeed[0];
         dir[1] = -veh->m_moveSpeed[1];
@@ -427,7 +427,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         if (veh->m_driver)
             ReportCrime(m_pedType == 6 ? 0xb : 0xa, this, veh->m_driver);
         CDamageCalc calc(veh, 1000.0f, weapon, 3, false);
-        CEventDamage ev((CEntity*)veh, gTimeMs, weapon, 3, quadrant, false, (field_46c >> 8) & 1);
+        CEventDamage ev((CEntity*)veh, gTimeMs, weapon, 3, quadrant, false, (m_nPedFlags >> 8) & 1);
         unsigned char r3 = DraftCall_00853e0c() & 3;
         switch (quadrant) {
             case 0:
@@ -487,7 +487,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
     } else {
         if ((m_collisionNormal[2] >= -0.8 || impulse <= 3.0f) && (impulse <= 6.0f || IsPlayer() && impulse <= 10.0f))
             return;
-        field_46c &= ~1u;
+        m_nPedFlags &= ~1u;
         float dir[2];
         dir[0] = -veh->m_moveSpeed[0];
         dir[1] = -veh->m_moveSpeed[1];
@@ -496,7 +496,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         if (IsPlayer() && veh->m_nVehicleSubType == 6)
             dmg = 150.0f;
         CDamageCalc calc(veh, dmg, 0x31, 3, false);
-        CEventDamage ev((CEntity*)veh, gTimeMs, 0x31, 3, quadrant, false, (field_46c >> 8) & 1);
+        CEventDamage ev((CEntity*)veh, gTimeMs, 0x31, 3, quadrant, false, (m_nPedFlags >> 8) & 1);
         quadrant += 0x18;
         if (ev.AffectsPed(this)) {
             calc.Func_4bdb30(this, &ev.response, true);
@@ -593,7 +593,7 @@ int Func_60d170(CPed* ped, CVector* target) {
     float dx = target->x - pos->x;
     float dy = target->y - pos->y;
     float a = (float)atan2(-dx, dy);
-    a = a - ped->field_558;
+    a = a - ped->m_fCurrentRotation;
     a = (float)(a + 0.78539819f);
     if (a < 0.0f)
         a = (float)(a + 6.2831855f);
@@ -747,7 +747,7 @@ bool Func_60da60(CEntity* e, CPed* ped, char facing) {
 // and during some tasks
 // 0x60dae0
 bool Func_60dae0(CPed* ped) {
-    if (ped->field_46c & 0x100)
+    if (ped->m_nPedFlags & 0x100)
         return false;
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
     if (((CTaskManager*)((char*)intel + 4))->Func_6ad8d0()) {
@@ -1501,7 +1501,7 @@ static CEntity* CheckDetour_60fd(CEntity* ped, CEntity* obstacle, CVector* path,
         }
         if (hit == ped || hit == obstacle)
             continue;
-        if (hit->m_type == 3 && reinterpret_cast<CPed*>(hit)->field_534 != 1) {
+        if (hit->m_type == 3 && reinterpret_cast<CPed*>(hit)->m_nMoveState != 1) {
             if (!hit->m_matrix) {
                 hit->AllocateMatrix();
                 hit->m_placement.UpdateMatrix(hit->m_matrix);

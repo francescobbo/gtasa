@@ -18,13 +18,13 @@ int Func_6758b0(CVehicle* veh, int i);                                          
 // the timer started when there is a time limit; the enter task gets +0x14 as its +0x24
 // 0x664460
 void* CTaskComplexEnterCarAsDriverTimed::CreateFirstSubTask(void* p) {
-    if (field_10 >= 0) {
+    if (m_enterMaxInterval >= 0) {
         field_18.start = gTimeMs;
-        field_18.length = field_10;
+        field_18.length = m_enterMaxInterval;
         field_18.set = true;
     }
     CTaskComplexEnterCarAsDriver* t = new CTaskComplexEnterCarAsDriver(field_c);
-    t->m_MoveState = field_14; // sic: no null check
+    t->m_MoveState = m_moveState; // sic: no null check
     return t;
 }
 
@@ -32,13 +32,13 @@ void* CTaskComplexEnterCarAsDriverTimed::CreateFirstSubTask(void* p) {
 void* CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(void* p) {
     if (!field_c)
         return 0;
-    if (field_10 >= 0) {
-        field_20.start = gTimeMs;
-        field_20.length = field_10;
-        field_20.set = true;
+    if (m_Time >= 0) {
+        m_Timer.start = gTimeMs;
+        m_Timer.length = m_Time;
+        m_Timer.set = true;
     }
-    CTaskComplexEnterCarAsPassenger* t = new CTaskComplexEnterCarAsPassenger(field_c, field_14, field_18);
-    t->m_MoveState = field_1c; // sic: no null check
+    CTaskComplexEnterCarAsPassenger* t = new CTaskComplexEnterCarAsPassenger(field_c, field_14, m_ShouldCarryOnAfterFallingOff);
+    t->m_MoveState = m_MoveState; // sic: no null check
     return t;
 }
 
@@ -97,7 +97,7 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
                 t = new CTaskComplexEnterCarAsPassengerTimed(field_c, Func_6758b0((CVehicle*)field_c, 0), -1, true);
             else
                 t = new CTaskComplexEnterCarAsPassengerTimed(field_c, 0, -1, true);
-            t->field_1c = field_1c; // sic: no null check
+            t->m_MoveState = field_1c; // sic: no null check
             return t;
         }
         case 0xf4: {
@@ -172,7 +172,7 @@ void* CTaskComplexEnterBoatAsDriver::CreateNextSubTask(void* p) {
         case 0x32c:
             return 0;
         case 0x33e:
-            if (((CTaskComplexGoToBoatSteeringWheel*)m_pSubTask)->field_1c)
+            if (((CTaskComplexGoToBoatSteeringWheel*)m_pSubTask)->m_bAchievedPoint)
                 return CreateSubTask(0x33f);
             return 0;
         case 0x33f:
@@ -185,7 +185,7 @@ void* CTaskComplexEnterBoatAsDriver::CreateNextSubTask(void* p) {
 // 0x664fb0
 void* CTaskComplexEnterBoatAsDriver::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    if (((intptr_t)ped->field_584) == (intptr_t)field_c || ((intptr_t)ped->field_568) == (intptr_t)field_c)
+    if (((intptr_t)ped->m_pContactEntity) == (intptr_t)m_EnterInto || ((intptr_t)ped->m_standingOnEntity) == (intptr_t)m_EnterInto)
         return CreateSubTask(0x33e);
     return 0;
 }
@@ -210,7 +210,7 @@ CTask* CTaskComplexStealCar::CreateSubTask(int type, CPed* ped) {
         case 0x33b:
             return new CTaskSimpleSetPedAsAutoDriver(field_c);
         case 0x516:
-            if (ped && !(ped->field_46c & 0x100))
+            if (ped && !(ped->m_nPedFlags & 0x100))
                 ped->m_flags |= 1;
             return 0;
     }

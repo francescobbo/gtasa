@@ -49,7 +49,7 @@ struct CWeaponInfo {
     float m_fAnimLoop2End;   // +0x50 (gta-reversed, by use: 0x6259a0 duck case)
     float field_54; // +0x54
     char pad_58[0x6c - 0x58];
-    short field_6c; // +0x6c the aim offset record (0x18 bytes at 0xd162e8)
+    short m_nAimOffsetIndex; // +0x6c the aim offset record (0x18 bytes at 0xd162e8) (gta-reversed, by use)
     char field_6e;  // +0x6e the melee combo (4: the ped's own, CPed +0x72d; see 0x643cd0)
     char pad_6f;
 };

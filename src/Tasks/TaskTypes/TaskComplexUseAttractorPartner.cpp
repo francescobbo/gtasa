@@ -5,7 +5,7 @@
 
 // 0x6556f0
 CTaskComplexUseAttractorPartner::CTaskComplexUseAttractorPartner(char a0, int a1) {
-    field_c = a0;
+    m_IsLeader = a0;
     field_10 = a1;
 }
 

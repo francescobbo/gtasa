@@ -222,7 +222,7 @@ public:
     char pad_7e[2];
     CVector m_SplashPosition; // +0x80
     float m_SplashMagnitude;  // +0x8c
-    CAESound* field_90[4];    // +0x90 the four sounds (the manager's copies)
+    CAESound* m_Sounds[4];    // +0x90 the four sounds (the manager's copies) (gta-reversed, by use)
 };
 
 class CAEWeatherAudioEntity : public CAEAudioEntity { // vtable 0x8be278
@@ -242,11 +242,11 @@ public:
     void TurnOffJetPack(); // 0x4ed880
 
     CAEPedAudioEntity() { // inlined in the CPed ctor
-        field_7c = 0;
+        m_bCanAddEvent = 0;
         m_pPed = 0;
         m_JetPackSound0 = 0;
         m_JetPackSound1 = 0;
-        field_a4 = 0;
+        m_JetPackSound2 = 0;
     }
     int Initialise(CPed* ped);                                     // 0x4ebb80 (sets m_ped at +0x94)
     ~CAEPedAudioEntity();                                          // 0x5fa920 (the twin loop at +0xa8, then the base's)
@@ -267,20 +267,20 @@ public:
     void PlayShirtFlap(float vol, float speed);                              // 0x4ed8d0 (the wind loop)
     void Func_4ed9e0(int ev, float a, float b, CEntity* c, int d, int f, int g); // 0x4ed9e0 (event dispatch)
     void Func_4edce0();                                                      // 0x4edce0 (wind loop volume, per frame)
-    char field_7c;                                                           // +0x7c
+    char m_bCanAddEvent;                                                           // +0x7c (gta-reversed, by use)
     char pad_7d; // +0x7d
     short m_nSfxId; // +0x7e the sfx counter of the five sounds, 0..4 (name: gta-reversed m_nSfxId, by use in 0x4ed480)
-    unsigned field_80; // +0x80 time (the 0x4c sound's fade, 0x4ebea0)
+    unsigned m_LastSwimWakeTriggerTimeMs; // +0x80 time (the 0x4c sound's fade, 0x4ebea0) (gta-reversed, by use)
     float m_fVolume1;    // +0x84 (0x4ebbe0: the three loop volumes / the speed eased per frame) (gta-reversed, by use)
     float m_fVolume2;    // +0x88 (gta-reversed, by use)
-    float field_8c;    // +0x8c
-    float field_90;    // +0x90
+    float m_fVolume3;    // +0x8c (gta-reversed, by use)
+    float m_JetPackSoundSpeedMult;    // +0x90 (gta-reversed, by use)
     CPed* m_pPed;    // +0x94 the ped (0x4ebb80) (gta-reversed, by use)
-    char field_98;     // +0x98 (0x4ebbe0 runs only when set)
+    char m_bJetPackPlaying;     // +0x98 (0x4ebbe0 runs only when set) (gta-reversed, by use)
     char pad_99[3];
     CAESound* m_JetPackSound0;                // +0x9c (gta-reversed, by use)
     CAESound* m_JetPackSound1;                // +0xa0 (gta-reversed, by use)
-    CAESound* field_a4;                // +0xa4
+    CAESound* m_JetPackSound2;                // +0xa4 (gta-reversed, by use)
     CAETwinLoopSoundEntity m_twinLoop; // +0xa8
     CAESound* field_150;               // +0x150 a sound (the manager's copy)
     float field_154;    // +0x154 (Initialise sets it to -100.0f, with m_windVolume)

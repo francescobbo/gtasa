@@ -33,21 +33,21 @@ CCopPed::CCopPed(int copType) : CPed(6) {
             SetPendingWeapon(0x1c, 1000);
             SetCurrentWeapon(0x1c);
             sight = 50.0f;
-            (*(short*)&this->field_719) = 0x4446;
+            (*(short*)&this->m_nWeaponShootingRate) = 0x4446;
             break;
         case 4:
             CPed::SetModelIndex(0x11e);
             SetPendingWeapon(0x1d, 1000);
             SetCurrentWeapon(0x1d);
             sight = 100.0f;
-            (*(short*)&this->field_719) = 0x4c3c;
+            (*(short*)&this->m_nWeaponShootingRate) = 0x4c3c;
             break;
         case 5:
             CPed::SetModelIndex(0x11f);
             SetPendingWeapon(0x1f, 1000);
             SetCurrentWeapon(0x1f);
             sight = 100.0f;
-            (*(short*)&this->field_719) = 0x5450;
+            (*(short*)&this->m_nWeaponShootingRate) = 0x5450;
             break;
         case 0:
             CPed::SetModelIndex(GetLoadedCopPed());
@@ -62,7 +62,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
             (*(short*)&this->m_currentWeaponSlot) = 0x1e00;
             break;
     }
-    field_548 = sight;
+    m_fArmour = sight;
     field_74c = 0;
     (*(short*)&this->field_79c) = 0;
     this->field_7a4 = 0;
@@ -116,7 +116,7 @@ bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, b
 // frame) when the line from the camera to 0.7 above the cop is blocked
 // 0x5fa110
 void CCopPed::ProcessControl() {
-    if ((FindPlayerWanted(-1))->field_2c && *(int*)((char*)m_intelligence + 0xb4) == 7)
+    if ((FindPlayerWanted(-1))->m_WantedLevel && *(int*)((char*)m_intelligence + 0xb4) == 7)
         ((CPedIntelligence*)m_intelligence)->SetPedDecisionMakerType(1);
     CPed::ProcessControl();
     if (m_flags >> 6 & 1)
@@ -171,12 +171,12 @@ int CCopPed::Func_5f9e80(CPed* ped) {
         return -1;
     CPed** c = Criminals_5f9(this);
     for (int i = 5; i != 0; i--, c++) {
-        if (*c && (*c)->field_540 <= 0.0f) {
+        if (*c && (*c)->m_fHealth <= 0.0f) {
             (*c)->CleanUpOldReference((CEntity**)c);
             *c = 0;
         }
     }
-    if (!(ped->field_540 > 0.0f))
+    if (!(ped->m_fHealth > 0.0f))
         return -1;
     c = Criminals_5f9(this);
     for (int i = 0; i < 5; i++) {
@@ -191,10 +191,10 @@ int CCopPed::Func_5f9e80(CPed* ped) {
         ped->RegisterReference((CEntity**)s);
         ped->field_478 |= 0x800;
         ped->field_790 = g_8a1e10_68f;
-        ped->field_54c = gTimeMs + 300000;
+        ped->m_nTimeTillWeNeedThisPed = gTimeMs + 300000;
         ped->field_470 |= 0x40;
-        if (ped->field_58c) {
-            CVehicle* v = (CVehicle*)ped->field_58c;
+        if (ped->m_pVehicle) {
+            CVehicle* v = (CVehicle*)ped->m_pVehicle;
             v->m_nExtendedRemovalRange = 0xff;
             v->m_nVehicleLowerFlags |= 0x40;
         }

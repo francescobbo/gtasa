@@ -32,7 +32,7 @@ public:
     void AllocateTasks(int a0);                        // 0x6c96c0 (a0: CPedGroupIntelligence*)
     int GetType();                                     // 0x6c95f0
     CPed* target;                                      // +0x4 (referenced)
-    int field_8;                                       // +0x8 a ped group index (-1: none)
+    int m_GroupTargetID;                                       // +0x8 a ped group index (-1: none) (gta-reversed, by use)
 };
 
 class CTaskAllocatorAttack : public CTaskAllocator { // vtable 0x8bc1b8
@@ -54,7 +54,7 @@ public:
     void AllocateTasks(int a0);                                              // 0x6c9ef0
     int ProcessGroup(int a0);                                                // 0x6cab70
     int GetType();                                                           // 0x6c9ee0
-    int field_1c;                                                            // +0x1c a ped type (-1: attack target instead)
+    int m_PedTypeToAttack;                                                            // +0x1c a ped type (-1: attack target instead) (gta-reversed, by use)
 };
 typedef char CTaskAllocatorPlayerCommandAttack_size_check[sizeof(CTaskAllocatorPlayerCommandAttack) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 

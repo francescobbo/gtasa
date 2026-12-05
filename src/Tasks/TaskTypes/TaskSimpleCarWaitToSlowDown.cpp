@@ -11,8 +11,8 @@ int CTaskSimpleCarWaitToSlowDown::GetTaskType() { return 809; }
 
 // 0x66ba70
 CTaskSimpleCarWaitToSlowDown::~CTaskSimpleCarWaitToSlowDown() {
-    if (field_8) {
-        field_8->CleanUpOldReference((CEntity**)&field_8);
+    if (m_TargetVehicle) {
+        m_TargetVehicle->CleanUpOldReference((CEntity**)&m_TargetVehicle);
         return;
     }
 }
@@ -24,34 +24,34 @@ bool CTaskSimpleCarWaitToSlowDown::MakeAbortable(void* ped, int prio, void* ev) 
         return true;
     if (prio == 1 && ev && ((CEvent*)ev)->GetEventType() == 9 && ((char*)ev)[0x40] && ((char*)ev)[0xc])
         return true;
-    field_10 = 2;
+    m_SlowType = 2;
     return false;
 }
 
 // 0x66bb30
 bool CTaskSimpleCarWaitToSlowDown::SetPedPosition(void* ped) {
-    if (field_8)
+    if (m_TargetVehicle)
         ((CPed*)ped)->SetPositionInVehicle();
     return true;
 }
 
 // 0x66bb50
 bool CTaskSimpleCarWaitToSlowDown::ProcessPed(void* ped) {
-    char* v = (char*)field_8;
-    if (!v || field_10 == 2)
+    char* v = (char*)m_TargetVehicle;
+    if (!v || m_SlowType == 2)
         return true;
     CPed* driver = *(CPed**)(v + 0x460);
-    if (driver && !driver->IsPlayer() && ped == ((CVehicle*)field_8)->m_driver) {
-        ((char*)field_8)[0x3d0] = 0;
-        ((char*)field_8)[0x3ba] = 0;
+    if (driver && !driver->IsPlayer() && ped == ((CVehicle*)m_TargetVehicle)->m_driver) {
+        ((char*)m_TargetVehicle)[0x3d0] = 0;
+        ((char*)m_TargetVehicle)[0x3ba] = 0;
     }
-    switch (field_10) {
+    switch (m_SlowType) {
         case 0:
-            if (((CVehicle*)field_8)->CanPedStepOutCar(0))
+            if (((CVehicle*)m_TargetVehicle)->CanPedStepOutCar(0))
                 return true;
-            return ((CVehicle*)field_8)->CanPedJumpOutCar((intptr_t)ped);
+            return ((CVehicle*)m_TargetVehicle)->CanPedJumpOutCar((intptr_t)ped);
         case 1:
-            return ((CVehicle*)field_8)->CanPedStepOutCar(0);
+            return ((CVehicle*)m_TargetVehicle)->CanPedStepOutCar(0);
     }
     return false;
 }

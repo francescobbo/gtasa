@@ -159,7 +159,7 @@ public:
     float m_fCarTraction;                     // +0x8a0
     float m_fTireTemperature;                 // +0x8a4
     float m_fAircraftGoToHeading; // +0x8a8 heading saved by TellHeli/TellPlaneToGoToCoors (0 = not set yet); name unknown (gta-reversed, by use)
-    float field_8ac; // +0x8ac float, cleared with field_8a8 in the ctor path; read by Heli.cpp at 0x8ac
+    float m_fRotationBalance; // +0x8ac float, cleared with field_8a8 in the ctor path; read by Heli.cpp at 0x8ac (gta-reversed, by use)
     float m_PrevSpeed; // +0x8b0, audio speed history; reference name
     CVector m_moveForce;   // +0x8b4 (gta-reversed m_moveForce, same offset; ProcessControl stores move speed + turn speed here)
     CVector m_turnForce;   // +0x8c0 (gta-reversed m_turnForce, same offset)
@@ -169,8 +169,8 @@ public:
     CVector m_vWheelCollisionPos[4];      // +0x8f8
     CEntity* field_928;                   // +0x928 an entity (BlowUpCar/AddExplosion owner)
     char pad_92c[0x18]; // +0x92c
-    float field_944;    // +0x944 zeroed by the CAutomobile ctor (no name proved)
-    float field_948;    // +0x948 zeroed by the CAutomobile ctor (no name proved)
+    float LeftDoorOpenForDriveBys;    // +0x944 zeroed by the CAutomobile ctor (no name proved) (gta-reversed, by use)
+    float RightDoorOpenForDriveBys;    // +0x948 zeroed by the CAutomobile ctor (no name proved) (gta-reversed, by use)
     float m_fDoomVerticalRotation; // +0x94c
     float m_fDoomHorizontalRotation; // +0x950 gta-reversed (same offset and name; by use: the ctor sets 0.05f)
     float m_fForcedOrientation;      // +0x954 (gta-reversed m_fForcedOrientation; by use: the ctor sets -1.0f, the cancel value)

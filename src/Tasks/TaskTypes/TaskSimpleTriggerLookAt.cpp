@@ -9,19 +9,19 @@
 
 // 0x656900
 CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(void* target, int time, int b, CVector pos, bool flag, float r, int d, int e) {
-    field_24 = r;
-    field_c = time;
-    field_10 = b;
-    field_14 = pos;
-    field_20 = flag;
-    field_8 = target;
-    field_28 = d;
+    m_Speed = r;
+    m_Time = time;
+    m_OffsetBoneTag = b;
+    m_OffsetPos = pos;
+    m_UseTorso = flag;
+    m_Entity = target;
+    m_BlendTime = d;
     m_Priority = e;
     if (target) {
-        ((CEntity*)target)->RegisterReference((CEntity**)&field_8);
-        field_2c = 1;
+        ((CEntity*)target)->RegisterReference((CEntity**)&m_Entity);
+        m_NonNullEntity = 1;
     } else {
-        field_2c = 0;
+        m_NonNullEntity = 0;
     }
 }
 
@@ -30,13 +30,13 @@ int CTaskSimpleTriggerLookAt::GetTaskType() { return 269; }
 
 // 0x656a10
 CTask* CTaskSimpleTriggerLookAt::Clone() {
-    int time = field_c;
-    int b = field_10;
-    if (b > -1 && field_8 == 0) {
+    int time = m_Time;
+    int b = m_OffsetBoneTag;
+    if (b > -1 && m_Entity == 0) {
         b = -1;
         time = 100;
     }
-    return new CTaskSimpleTriggerLookAt(field_8, time, b, field_14, field_20, field_24, field_28, m_Priority);
+    return new CTaskSimpleTriggerLookAt(m_Entity, time, b, m_OffsetPos, m_UseTorso, m_Speed, m_BlendTime, m_Priority);
 }
 
 // 0x656ac0
@@ -47,8 +47,8 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // 0x6569b0
 CTaskSimpleTriggerLookAt::~CTaskSimpleTriggerLookAt() {
     try {
-        if (field_8 != 0) {
-            ((CEntity*)field_8)->CleanUpOldReference((CEntity**)&field_8);
+        if (m_Entity != 0) {
+            ((CEntity*)m_Entity)->CleanUpOldReference((CEntity**)&m_Entity);
         }
     } catch (...) {
         gta_missing_at(0x88dfa8, "unwritten exception cleanup for 0x6569b0");
@@ -58,8 +58,8 @@ CTaskSimpleTriggerLookAt::~CTaskSimpleTriggerLookAt() {
 // starts the IK look unless it is flagged (+0x2c) and has no target; always done
 // 0x656ad0
 bool CTaskSimpleTriggerLookAt::ProcessPed(void* ped) {
-    if (!field_2c || field_8)
-        gIkMgr.Func_636750("TaskTriggerLookAt", (CPed*)ped, (CEntity*)field_8, field_c, field_10, &field_14, field_20, field_24,
-                               field_28, m_Priority, 0);
+    if (!m_NonNullEntity || m_Entity)
+        gIkMgr.Func_636750("TaskTriggerLookAt", (CPed*)ped, (CEntity*)m_Entity, m_Time, m_OffsetBoneTag, &m_OffsetPos, m_UseTorso, m_Speed,
+                               m_BlendTime, m_Priority, 0);
     return true;
 }

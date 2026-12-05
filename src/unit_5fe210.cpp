@@ -13,13 +13,13 @@ void CPed::Func_604ce0(float param_2) {
     unsigned int* pvVar2;
 
     this->field_73c = param_2;
-    this->field_46c = this->field_46c & 0xffffffdf | 0x10;
+    this->m_nPedFlags = this->m_nPedFlags & 0xffffffdf | 0x10;
     (*(unsigned int*)&this->field_748) = 0;
     if ((*(void**)&this->field_738) != (void*)0x0) {
         this->field_738->CleanUpOldReference(&this->field_738);
     }
     (*(unsigned int*)&this->field_738) = 0;
-    if ((this->field_46c & 0x4000000) != 0) {
+    if ((this->m_nPedFlags & 0x4000000) != 0) {
         this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffb;
     }
     bVar1 = this->GetWeaponSkill((int)(*(int*)(param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c)));
@@ -44,12 +44,12 @@ void CPed::Func_604fc0() {
             case 0x11:
             case 0x14:
             case 0x16:
-                if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 200) && (this->field_710 == 0x37)) {
+                if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 200) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(4, 0x32);
                     pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(4), (char)('\x01'));
                     this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
                 }
-                if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 400) && (this->field_710 == 0x37)) {
+                if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
                     pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
                     this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
@@ -66,7 +66,7 @@ void CPed::Func_604fc0() {
             case 0xe:
             case 0xf:
             case 0x10:
-                if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 400) && (this->field_710 == 0x37)) {
+                if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
                     pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
                     this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
@@ -91,12 +91,12 @@ void CPed::Func_603eb0(unsigned int param_2) {
     unsigned int* puVar1;
     int iVar2;
 
-    if (((((this->field_46c & 0x600) == 0) &&
+    if (((((this->m_nPedFlags & 0x600) == 0) &&
           (iVar2 = this->m_pedState, iVar2 != 0x36)) &&
          (iVar2 != 0x37)) &&
         ((iVar2 != 0x3f &&
           ((*(unsigned int*)&this->m_pedState) = 2, (*(unsigned int*)&this->field_748) < gTimeMs)))) {
-        this->field_46c = this->field_46c & 0xfffffff7 | 4;
+        this->m_nPedFlags = this->m_nPedFlags & 0xfffffff7 | 4;
         puVar1 = (unsigned int*)(param_1 + 0x738);
         if ((*(void**)&this->field_738) != (void*)0x0) {
             this->field_738->CleanUpOldReference(&this->field_738);
@@ -106,7 +106,7 @@ void CPed::Func_603eb0(unsigned int param_2) {
         this->field_73c = gBranchDraft_8a4448;
         (*(unsigned int*)&this->field_748) = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&
-            ((this->field_46c & 0x4000000) == 0)) {
+            ((this->m_nPedFlags & 0x4000000) == 0)) {
             this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffd;
         }
     }
@@ -134,20 +134,20 @@ void CPed::DetachFromEntity() {
         iVar1 = *(int*)((intptr_t)pvVar4 + 0x14);
         fVar3 = (float)gBranchDraft_8a3520;
         (gta_missing_at(0x6043c3, "unwritten call in bulk reconstruction"));
-        this->field_46c = this->field_46c & 0xfffffffe;
+        this->m_nPedFlags = this->m_nPedFlags & 0xfffffffe;
         return;
     }
     if (this->m_pedState != 0x37) {
         CAnimManager::BlendAnimation((void*)(this->m_rwObject),(int)(this->m_animGroup), (int)(3), (float)(gBranchDraft_8b6e88));
         *(unsigned int*)(((int)(intptr_t)param_1) + 0x1c) = *(unsigned int*)(((int)(intptr_t)param_1) + 0x1c) | 1;
-        if (this->field_70c != 0x37) {
+        if (this->m_nSavedWeapon != 0x37) {
             *(unsigned int*)(((int)(intptr_t)param_1) + 0x5a8 + this->m_currentWeaponSlot * 0x1c) = 0;
             *(unsigned int*)(((int)(intptr_t)param_1) + 0x5ac + this->m_currentWeaponSlot * 0x1c) = 0;
-            pvVar4 = (unsigned int*)GetWeaponInfo_7771e0((int)(this->field_70c), (char)('\x01'));
+            pvVar4 = (unsigned int*)GetWeaponInfo_7771e0((int)(this->m_nSavedWeapon), (char)('\x01'));
             this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar4 + 0x14));
             *(unsigned int*)(((int)(intptr_t)param_1) + 0x5ac + this->m_currentWeaponSlot * 0x1c) =
                 (*(unsigned int*)&this->field_784);
-            (*(unsigned int*)&this->field_70c) = 0x37;
+            (*(unsigned int*)&this->m_nSavedWeapon) = 0x37;
         }
         if ((this->m_pedType == 0) || (this->m_pedType == 1)) {
             this->ClearWeaponTarget();

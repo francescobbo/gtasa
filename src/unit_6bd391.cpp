@@ -73,14 +73,14 @@ void* CTaskComplexPolicePursuit::ControlSubTask(void* p) {
     CWanted* wanted = FindPlayerWanted(-1);
     if (!Func_6b8f70(ped)) {
         CWeapon* w;
-        if ((field_c & 1) && (!(ped->field_46c & 0x200000) || !(w = &ped->m_weapons[ped->m_currentWeaponSlot]) || w->type != 0x16)) {
+        if ((field_c & 1) && (!(ped->m_nPedFlags & 0x200000) || !(w = &ped->m_weapons[ped->m_currentWeaponSlot]) || w->type != 0x16)) {
             ped->SetCurrentWeapon(0x16);
-            ped->field_46c |= 0x200000;
+            ped->m_nPedFlags |= 0x200000;
             type = 0x44d;
         } else if (m_pSubTask->GetTaskType() == 0x44d) {
-            if (!(ped->field_46c & 0x100)) {
-                CPed* veh = (CPed*)ped->field_58c;
-                if (veh && !wanted->field_2c) {
+            if (!(ped->m_nPedFlags & 0x100)) {
+                CPed* veh = (CPed*)ped->m_pVehicle;
+                if (veh && !wanted->m_WantedLevel) {
                     type = 0x2bd;
                 } else {
                     if (veh) {
@@ -111,7 +111,7 @@ chosen:
     if (!m_pSubTask->MakeAbortable(ped, 1, 0))
         return sub;
     if (type == 0x2bd) {
-        CEventVehicleToSteal ev((CVehicle*)ped->field_58c);
+        CEventVehicleToSteal ev((CVehicle*)ped->m_pVehicle);
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
         return new CTaskSimpleScratchHead();
     }
@@ -154,8 +154,8 @@ void* CTaskComplexCopInCar::CreateFirstSubTask(void* ped) {
     try {
         ((CPedIntelligence*)((CPed*)ped)->m_intelligence)->SetPedDecisionMakerType(6);
         if (field_10 == 0)
-            field_30_b0 = 1;
-        if (field_30_b0 == 0) {
+            m_IsDriver = 1;
+        if (m_IsDriver == 0) {
             return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
         }
         return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
@@ -245,7 +245,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
     if (ev != 0x44f)
         return 0;
     CWanted* w = FindPlayerWanted(-1);
-    if (w->field_2c == 0)
+    if (w->m_WantedLevel == 0)
         return 0;
     if (((CWanted*)w)->Func_57c1b0((CPed*)(intptr_t)P) == 0 || (*(unsigned char*)(T[2] + 0xc) & 4) == 0) {
         HoldSub_6bd510(T, TB);

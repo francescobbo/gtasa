@@ -648,7 +648,7 @@ void CVector::Func_4681d0(float a0, float a1, float a2) {
 extern float gTimeStep_c0fd4c; // 0xc0fd4c
 
 // 0x4681f0
-void CCamera::Func_4681f0(char a0) { field_cf0 = a0; }
+void CCamera::Func_4681f0(char a0) { m_bCinemaCamera = a0; }
 
 // 0x468240
 int CEntity::IsStaticOrWaitingForCollision() {
@@ -760,12 +760,12 @@ bool CTaskSimpleNone::ProcessPed(void* p) { return true; }
 
 // 0x468520
 void CTaskComplexSequence::SetClosed(char closed) {
-    if (!field_3c && closed == 1) {
-        field_38 = 0;
+    if (!m_RefCnt && closed == 1) {
+        m_bFlushTasks = 0;
         Func_654f90();
         return;
     }
-    field_38 = closed;
+    m_bFlushTasks = closed;
 }
 
 // 0x468550
