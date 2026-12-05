@@ -46,11 +46,13 @@
 #include "DirEntry.h"
 #include "Wanted.h"
 #include "ColSphere.h"
+#include "ColData.h"
 #include "Garage.h"
 #include "CullZone.h"
 #include "TaskManager.h"
 #include "PlayerPed.h"
 #include "ControllerConfig.h"
+#include "MouseState.h"
 #include "Timer.h"
 #include "Zone.h"
 #include "InterestingEvents.h"
@@ -70,13 +72,6 @@ extern float gNextDraft_93ea70; // 0x93ea70
 extern unsigned char gIndexedDraft_93f66b; // 0x93f66b
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-extern char gMouseNew;         // 0xc007a4
-extern char g_c007a5;          // 0xc007a5
-extern char g_c007a6;          // 0xc007a6
-extern char g_c007a7;          // 0xc007a7
-extern char g_c007a8;          // 0xc007a8
-extern char g_c007a9;          // 0xc007a9
-extern char g_c007aa;          // 0xc007aa
 extern char g_ccef35;          // 0xccef35
 extern char g_ccef36;          // 0xccef36
 extern CText g_949960;         // 0x949960
@@ -111,11 +106,6 @@ extern int gD_bfc068;           // 0xbfc068
 
 void Func_73b7c0(void* cam); // 0x73b7c0
 
-struct CStruct_54fd90 {
-    unsigned char b[8];
-    float f8, fc, f10;
-}; // mouse caps, see 0x54fd90
-
 // Mouse binding in slot 2 with priority = (bindings used) + 1; no renumbering (inlined in the original).
 static void SetMouseBinding(CControllerConfig* c, int action, int button) {
     int n = 0;
@@ -142,10 +132,6 @@ bool FileSeek(FILE* f, long offset, int origin); // 0x548930
 
 extern int gKeyboardLanguage; // 0xc339b8: 1 French, 2 German (see 0x77a670)
 
-class CClass_c33930 {
-public:
-    CStruct_54fd90 Func_54fd90(); // 0x54fd90
-};
 extern bool gPad0HasDevice;        // 0xd1dc94
 extern DWORD gPad0VendorId;        // 0xd1dc98
 extern DWORD gPad0ProductId;       // 0xd1dc9c
@@ -908,10 +894,10 @@ void CCamera::Func_5192b0(CVector* p0) {
 }
 
 // 0x5192e0
-void CCamera::Func_5192e0(float a0, float a1) {
-    m_fStartingBetaForInterPol = a0;
-    m_fStartingAlphaForInterPol = a1;
-    m_fPedOrientForBehindOrInFront = gTimeMs;
+void CCam::Func_5192e0(float horz, float vert) {
+    m_fCamBumpedHorz = horz;
+    m_fCamBumpedVert = vert;
+    m_nCamBumpedTime = gTimeMs;
 }
 
 extern unsigned char g_93eb11;         // 0x93eb11
@@ -1863,13 +1849,6 @@ extern float g_93f44c_523;       // 0x93f44c
 extern float g_93f450_523;       // 0x93f450
 extern float g_bfc0a0;           // 0xbfc0a0
 extern unsigned char gActiveCam; // 0xbfc4a1: the camera's active sub-camera (0xbfc448 + 0x59)
-// 0x14-byte plane (normal, d, a type byte at +0x11)
-struct CPlane_523 {
-    CVector n;
-    float d;
-    unsigned char f10, type;
-    char pad[2];
-};
 // 0x523a00
 float CCamera::GetSourceHeightAboveGround_523a00() {
     float groundZ = Func_521af0(0);
@@ -1926,14 +1905,14 @@ void CCamera::ImproveNearClip(char* veh, char* ped, CVector* a, CVector* b) {
             CCam& ac = m_cams[m_nActiveCam];
             CVector& front = ac.m_vecFront;
             CVector& src = *ac.GetSource();
-            CPlane_523* pl = *(CPlane_523**)((char*)mi->m_pHitColModel->m_pColData + 8);
+            CColSphere* pl = mi->m_pHitColModel->m_pColData->m_pSpheres; // the ped's 12 hit spheres (the 0x14-byte records at +0x8)
             float base = src.x * front.x + src.y * front.y + src.z * front.z;
             for (int i = 0; i < 12; i++) {
-                float t = pl[i].n.x * front.x + pl[i].n.y * front.y + front.z * pl[i].n.z;
+                float t = pl[i].m_center.x * front.x + pl[i].m_center.y * front.y + front.z * pl[i].m_center.z;
                 t = t - base;
-                t = t - pl[i].d;
-                if (pl[i].type == 9)
-                    t = t - g_93f420_523 * pl[i].d;
+                t = t - pl[i].m_radius;
+                if (pl[i].m_Surface.m_nPiece == 9)
+                    t = t - g_93f420_523 * pl[i].m_radius;
                 if (m > t)
                     m = t;
             }
@@ -1986,21 +1965,20 @@ extern float g_8adac0_516; // 0x8adac0
 extern float g_8a1e10_516; // 0x8a1e10
 extern float g_8a1fe0_516; // 0x8a1fe0
 
-struct V3_524370 {
-    float x, y, z;
-    V3_524370(float a, float b, float c) : x(a), y(b), z(c) {}
-};
-
 // 0x524370
 void CCamShakeEntry_94::Func_524370() {
     char* this_ = (char*)this;
     this->field_8c = 20;
-    V3_524370 v(0.02f, 0.02f, 0.01f);
-    *(V3_524370*)&this->field_c = v;
-    v = V3_524370(0.0002f, 0.0002f, 0.0001f);
-    *(V3_524370*)&this->field_18 = v;
-    v = V3_524370(1.3f, 1.3f, 1.4f);
-    *(V3_524370*)&this->field_30 = v;
+    CVector v = {0.02f, 0.02f, 0.01f};
+    *(CVector*)&this->field_c = v;
+    v.x = 0.0002f;
+    v.y = 0.0002f;
+    v.z = 0.0001f;
+    *(CVector*)&this->field_18 = v;
+    v.x = 1.3f;
+    v.y = 1.3f;
+    v.z = 1.4f;
+    *(CVector*)&this->field_30 = v;
     this->field_84 = 0.3f;
     this->field_88 = 1.0f;
     this->field_90 = 0.001f;
@@ -2018,10 +1996,7 @@ CCamShakeEntry_94* CCamShakeEntry_94::Func_5247a0() {
 }
 
 // 0x5247c0
-CCamera* CCamera::Func_5247c0() {
-    Func_51b090();
-    return this;
-}
+CIdleCam::CIdleCam() { Init(); }
 
 // 0x527ae0
 CCamera::CCamera() {
@@ -5422,14 +5397,13 @@ void StoreClock() {
 // writes the bindings: for each slot 0..3, every action's index then its 8-byte binding
 // 0x53b320
 int CControllerConfig::Func_53b320() {
-    const unsigned char* state = (const unsigned char*)this;
     for (int i = 0; i < 16; ++i) {
-        if (!state[0x22c]) {
-            if ((state[0x144 + i] & 0x80) && !(state[0x34 + i] & 0x80))
+        if (!field_22c) {
+            if ((field_114[0x30 + i] & 0x80) && !(field_4[0x30 + i] & 0x80))
                 return i + 1;
         } else {
             unsigned mask = 1u << i;
-            if (((*(const unsigned int*)&this->pad_1[551]) & mask) && !((*(const unsigned int*)&this->pad_1[547]) & mask))
+            if ((field_228 & mask) && !(field_224 & mask))
                 return i + 1;
         }
     }
@@ -5570,31 +5544,31 @@ void CControllerConfig::Func_53b3d0() {
 // 0x53bb30
 void CControllerConfig::Func_53bb30(int a0, char a1) {
     if (a0 == 1) {
-        gMouseNew = a1;
+        gMouseNew.lmb = a1;
         return;
     }
     if (a0 == 2) {
-        g_c007a6 = a1;
+        gMouseNew.mmb = a1;
         return;
     }
     if (a0 == 3) {
-        g_c007a5 = a1;
+        gMouseNew.rmb = a1;
         return;
     }
     if (a0 == 4) {
-        g_c007a7 = a1;
+        gMouseNew.wheelUp = a1;
         return;
     }
     if (a0 == 5) {
-        g_c007a8 = a1;
+        gMouseNew.wheelDown = a1;
         return;
     }
     if (a0 == 6) {
-        g_c007a9 = a1;
+        gMouseNew.x1 = a1;
         return;
     }
     if (a0 == 7) {
-        g_c007aa = a1;
+        gMouseNew.x2 = a1;
         return;
     }
 }
@@ -6145,38 +6119,37 @@ char CControllerConfig::GetIsKeyboardKeyJustDown(int key) {
     return 0;
 }
 
-extern unsigned char gMouseCur[7]; // 0xc007b8: current mouse buttons (l, r, m, wheel up/down, x1, x2)
-// mouse binding 1..7 = left, middle, right, wheel up, wheel down, x1, x2 -> byte in the mouse state
+// mouse binding 1..7 = left, middle, right, wheel up, wheel down, x1, x2 -> byte in the mouse state (gMouseCur, 0xc007b8)
 // 0x53d1b0
 bool CControllerConfig::Func_53d1b0(int key) {
     switch (key) {
         case 1:
             CPad::GetPad(0);
-            if (gMouseCur[0] != 0) return true;
+            if (gMouseCur.lmb != 0) return true;
             break;
         case 2:
             CPad::GetPad(0);
-            if (gMouseCur[2] != 0) return true;
+            if (gMouseCur.mmb != 0) return true;
             break;
         case 3:
             CPad::GetPad(0);
-            if (gMouseCur[1] != 0) return true;
+            if (gMouseCur.rmb != 0) return true;
             break;
         case 4:
             CPad::GetPad(0);
-            if (gMouseCur[3] != 0) return true;
+            if (gMouseCur.wheelUp != 0) return true;
             break;
         case 5:
             CPad::GetPad(0);
-            if (gMouseCur[4] != 0) return true;
+            if (gMouseCur.wheelDown != 0) return true;
             break;
         case 6:
             CPad::GetPad(0);
-            if (gMouseCur[5] != 0) return true;
+            if (gMouseCur.x1 != 0) return true;
             break;
         case 7:
             CPad::GetPad(0);
-            if (gMouseCur[6] != 0) return true;
+            if (gMouseCur.x2 != 0) return true;
             break;
     }
     return false;
@@ -6187,31 +6160,31 @@ bool CControllerConfig::Func_53d2a0(int key) {
     switch (key) {
         case 1:
             CPad::GetPad(0);
-            if (gMouseCur[0] == 0) return true;
+            if (gMouseCur.lmb == 0) return true;
             break;
         case 2:
             CPad::GetPad(0);
-            if (gMouseCur[2] == 0) return true;
+            if (gMouseCur.mmb == 0) return true;
             break;
         case 3:
             CPad::GetPad(0);
-            if (gMouseCur[1] == 0) return true;
+            if (gMouseCur.rmb == 0) return true;
             break;
         case 4:
             CPad::GetPad(0);
-            if (gMouseCur[3] == 0) return true;
+            if (gMouseCur.wheelUp == 0) return true;
             break;
         case 5:
             CPad::GetPad(0);
-            if (gMouseCur[4] == 0) return true;
+            if (gMouseCur.wheelDown == 0) return true;
             break;
         case 6:
             CPad::GetPad(0);
-            if (gMouseCur[5] == 0) return true;
+            if (gMouseCur.x1 == 0) return true;
             break;
         case 7:
             CPad::GetPad(0);
-            if (gMouseCur[6] == 0) return true;
+            if (gMouseCur.x2 == 0) return true;
             break;
     }
     return false;
@@ -6295,21 +6268,21 @@ void CControllerConfig::Func_53d8d0(int action) {
 
 // Default mouse bindings for the buttons / wheel the mouse has (codes 1..5).
 // 0x53d9f0
-void CControllerConfig::Func_53d9f0(const CStruct_54fd90& mouse, bool unused) {
-    if (mouse.b[0]) {
+void CControllerConfig::Func_53d9f0(const CMouseControllerState& mouse, bool unused) {
+    if (mouse.lmb) {
         field_12e8 = 1;
         SetMouseBinding(this, 0x0, 1);
         SetMouseBindingLast(this, 0x12, 1);
     }
-    if (mouse.b[1]) {
+    if (mouse.rmb) {
         SetMouseBinding(this, 0x2d, 3);
         SetMouseBindingLast(this, 0x25, 3);
     }
-    if (mouse.b[2]) {
+    if (mouse.mmb) {
         SetMouseBinding(this, 0x24, 2);
         SetMouseBindingLast(this, 0xe, 2);
     }
-    if (mouse.b[3] || mouse.b[4]) {
+    if (mouse.wheelUp || mouse.wheelDown) {
         SetMouseBinding(this, 0x3, 4);
         SetMouseBinding(this, 0x2, 5);
         SetMouseBinding(this, 0x1a, 4);
@@ -7122,8 +7095,8 @@ char* CControllerConfig::BindingLabel(int action, int rank) {
 void CControllerConfig::Func_541470() {
     gControls.Func_53eb60();
     gControls.Func_53ed00();
-    gControls.Func_53d9f0((*(CClass_c33930*)&gMouseInvert).Func_54fd90(), g_c33a04_a4b == 0);
-    if (!pad_1[0x22b] && gPad0HasDevice) {
+    gControls.Func_53d9f0(gMouseSettings.Func_54fd90(), g_c33a04_a4b == 0);
+    if (!field_22c && gPad0HasDevice) {
         DIDEVCAPS caps;
         caps.dwSize = sizeof(caps);
         gp_ca3dc0->field_20->GetCapabilities(&caps);
@@ -7269,30 +7242,18 @@ void Func_541b60() {}
 // 0x541b70
 void Func_541b70() {}
 
-// 0x541ba0
-CStatic_541ba0::CStatic_541ba0() {
-    field_8 = 0;
-    field_4 = 0;
-    field_0 = 0;
+// 0x541ba0 target: ??0CDirectory@@QAE@XZ
+CDirectory::CDirectory() {
+    count = 0;
+    capacity = 0;
+    entries = 0;
 }
 
-// growable array of 0x20-byte records: data, capacity, count, owns
-struct Rec32_541bb0 {
-    int d[8];
-    static void* operator new[](size_t size); // 0x8535ae
-};
-struct CArray32_541bb0 {
-    CArray32_541bb0(int capacity);
-    void* data;
-    int capacity;
-    int count;
-    bool owns;
-};
-// 0x541bb0
-CArray32_541bb0::CArray32_541bb0(int cap) {
+// 0x541bb0 target: ??0CDirectory@@QAE@H@Z
+CDirectory::CDirectory(int cap) {
     capacity = cap;
     count = 0;
-    data = new Rec32_541bb0[cap];
+    entries = (char*)new CDirEntry[cap];
     owns = true;
 }
 
@@ -7372,7 +7333,7 @@ float g_bfeb14 = g_93f6c0 * 10.0; // 0xbfeb14
 
 // 0x89a960 target: ??__Eg_bfd1c0@@YAXXZ
 // 0x89d640 target: ??__Fg_bfd1c0@@YAXXZ
-CStatic_d5b1130 g_bfd1c0; // 0xbfd1c0
+CMatrix g_bfd1c0; // 0xbfd1c0 (a saved camera matrix: 0x527bf0 copies field_974 into it, 0x527c30 sets it)
 
 // static initializer: pointer to element [g_93eb11] of a 0x18-byte table
 // 0x89a8e0 target: ??__EgCamera@@YAXXZ
@@ -7384,14 +7345,14 @@ CCamera gCamera; // 0xbfc448
 CCamZoomRecord* g_bfc444 =&g_93ef60[g_93eb11]; // 0xbfc444
 
 // 0x541bf0
-CStatic_541ba0::~CStatic_541ba0() {
-    if (field_0 && ownsMemory)
-        operator delete((void*)field_0);
+CDirectory::~CDirectory() {
+    if (entries && owns)
+        operator delete((void*)entries);
 }
 
 // 0x527bf0
 void CCamera::Func_527bf0() {
-    ((CMatrix*)&g_bfd1c0)->Func_5b1e10(&field_974);
+    g_bfd1c0.Func_5b1e10(&field_974);
     field_974.Func_5b1e10(&field_adc);
     Func_5176c0(1);
     CalculateDerivedValues(1, 0);
@@ -7399,82 +7360,54 @@ void CCamera::Func_527bf0() {
 
 // 0x527c30
 void CCamera::Func_527c30() {
-    SetMatrix_560620((CMatrix*)&g_bfd1c0);
+    SetMatrix_560620(&g_bfd1c0);
     Func_5176c0(1);
     CalculateDerivedValues(0, 0);
 }
 
 extern float gDraft_8a1ef8;        // 0x8a1ef8
 
-// Field offsets follow the original object layout.
-class CBulkView_516ff4 {
-public:
-    void LerpFOV(float param_2, float param_3, float param_4, unsigned char param_5);
-    char Func_53d740(int param_2);
-    void Func_53d870(int param_2, unsigned int param_3);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xca4];
-    float field_ca4;         // +0xca4
-    float field_ca8;         // +0xca8
-    float field_cac;         // +0xcac
-    float field_cb0;         // +0xcb0
-    unsigned char field_cb4; // +0xcb4
-};
-
 // 0x519ab0
-void CBulkView_516ff4::LerpFOV(float param_2, float param_3, float param_4, unsigned char param_5) {
-    int param_1 = (intptr_t)this;
-    float fVar1;
+void CCamera::LerpFOV(float a, float b, float c, unsigned char d) {
+    float now;
 
-    fVar1 = (float)gTimeMs;
+    now = (float)gTimeMs;
     if (gTimeMs < 0) {
-        fVar1 = fVar1 + gDraft_8a1ef8;
+        now = now + gDraft_8a1ef8;
     }
-    this->field_cb4 = param_5;
-    this->field_ca4 = fVar1;
-    this->field_ca8 = fVar1 + param_4;
-    this->field_cac = param_2;
-    this->field_cb0 = param_3;
+    this->field_cb4 = d;
+    this->field_ca4 = now;
+    this->field_ca8 = now + c;
+    this->field_cac = a;
+    this->field_cb0 = b;
     return;
 }
 
 // 0x53d740
-char CBulkView_516ff4::Func_53d740(int param_2) {
-    int param_1 = (intptr_t)this;
-    int iVar1;
-    char cVar2;
-
+char CControllerConfig::GetNumOfSettingsForAction(int action) {
     int n = 0;
-    iVar1 = param_2 * 0x20;
-    if (*(int*)(iVar1 + 0xb78 + param_1) != 0x420) n = 1;
-    if (*(int*)((param_2 + 0x5c) * 0x20 + param_1) != 0x420) n++;
-    if (*(int*)(iVar1 + 0xb88 + param_1) != 0) n++;
-    if (*(int*)(iVar1 + 0xb90 + param_1) != 0) n++;
-    cVar2 = (char)n;
-    return cVar2;
+    if (field_b78[action][0].key != 0x420) n = 1;
+    if (field_b78[action][1].key != 0x420) n++;
+    if (field_b78[action][2].key != 0) n++;
+    if (field_b78[action][3].key != 0) n++;
+    return (char)n;
 }
 
 // 0x53d870
-void CBulkView_516ff4::Func_53d870(int param_2, unsigned int param_3) {
-    int param_1 = (intptr_t)this;
-    int iVar1;
-    unsigned int uVar2;
-
-    iVar1 = param_2 * 0x20 + param_1;
-    uVar2 = 0;
-    if (*(int*)(iVar1 + 0xb78) != 0x420) uVar2 = 1;
-    if (*(int*)((param_2 + 0x5c) * 0x20 + param_1) != 0x420) {
-        uVar2 = uVar2 + 1;
+void CControllerConfig::SetMouseButtonAssociatedWithAction(int action, int button) {
+    unsigned int n = 0;
+    if (field_b78[action][0].key != 0x420) n = 1;
+    if (field_b78[action][1].key != 0x420) {
+        n = n + 1;
     }
-    if (*(int*)(iVar1 + 0xb88) != 0) {
-        uVar2 = uVar2 + 1;
+    if (field_b78[action][2].key != 0) {
+        n = n + 1;
     }
-    if (*(int*)(iVar1 + 0xb90) != 0) {
-        uVar2 = uVar2 + 1;
+    if (field_b78[action][3].key != 0) {
+        n = n + 1;
     }
-    *(unsigned int*)(iVar1 + 0xb88) = param_3;
-    *(unsigned int*)(iVar1 + 0xb8c) = uVar2 + 1;
-    return;
+    field_b78[action][2].key = button;
+    field_b78[action][2].priority = n + 1;
 }
 
 extern float gIndexedDraft_8a1ef8;         // 0x8a1ef8
@@ -7482,37 +7415,16 @@ extern unsigned char gIndexedDraft_bfd4c3; // 0xbfd4c3
 extern unsigned char gIndexedDraft_bfd4c8; // 0xbfd4c8
 extern unsigned char gIndexedDraft_bfd4c9; // 0xbfd4c9
 
-// Field offsets follow the original object layout.
-class CBulkIndexedView_516ff4 {
-public:
-    void Func_523380(float param_2, int unused0, int unused1, int unused2, int unused3);
-    void Func_53d7b0(int unused0);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x228];
-    unsigned int field_228; // +0x228
-    char pad_22c[0x939];
-    unsigned int field_b65; // +0xb65
-    unsigned int field_b69; // +0xb69
-    unsigned int field_b6d; // +0xb6d
-    unsigned int field_b71; // +0xb71
-    char pad_b75[0x11b];
-    float field_c90; // +0xc90
-    float field_c94; // +0xc94
-    float field_c98; // +0xc98
-    char pad_c9c[0x4];
-    unsigned int field_ca0; // +0xca0
-};
-
+// asm: +0xca0 = 1, +0xc90 = 1.0, +0xc94 = now, +0xc98 = now + the first argument; the four ints are unused
 // 0x523380
-void CBulkIndexedView_516ff4::Func_523380(float param_2, int unused0, int unused1, int unused2, int unused3) {
-    int param_1 = (intptr_t)this;
-    float fVar1;
+void CCamera::Func_523380(float duration, int unused0, int unused1, int unused2, int unused3) {
+    float now;
 
-    (*(unsigned int*)&this->pad_c9c) = 1;
-    (*(float*)&this->pad_b75[280]) = 1.0f;
-    fVar1 = (float)(unsigned int)gTimeMs;
-    this->field_c90 = fVar1;
-    this->field_c94 = fVar1 + param_2;
+    this->field_ca0 = 1;
+    this->field_c90 = 1.0f;
+    now = (float)(unsigned int)gTimeMs;
+    this->field_c94 = now;
+    this->field_c98 = now + duration;
     return;
 }
 
@@ -7550,25 +7462,24 @@ void Func_53b1c0(int param_1) {
 }
 
 // 0x53d7b0
-void CBulkIndexedView_516ff4::Func_53d7b0(int unused0) {
-    unsigned char* p = (unsigned char*)this;
-    *(unsigned int*)(p + 0xb65) = 0;
-    *(unsigned int*)(p + 0xb69) = 0;
-    *(unsigned int*)(p + 0xb6d) = 0;
-    *(unsigned int*)(p + 0xb71) = 0;
-    p[0xb75] = 0;
+void CControllerConfig::Func_53d7b0(int unused0) {
+    *(unsigned int*)&field_b65[0] = 0;
+    *(unsigned int*)&field_b65[4] = 0;
+    *(unsigned int*)&field_b65[8] = 0;
+    *(unsigned int*)&field_b65[12] = 0;
+    field_b65[16] = 0;
     int i = 0;
     unsigned int mask = 1;
     do {
-        if (p[0x22c] == 0) {
-            if (p[0x144 + i] & 0x80) goto set;
+        if (field_22c == 0) {
+            if (field_114[0x30 + i] & 0x80) goto set;
         } else {
             if (this->field_228 & mask) goto set;
         }
-        p[0xb65 + i] = 0;
+        field_b65[i] = 0;
         goto next;
     set:
-        p[0xb65 + i] = 1;
+        field_b65[i] = 1;
     next:
         mask = (mask << 1) | (mask >> 31);
         i++;
@@ -7586,126 +7497,68 @@ extern float gTypedDraft_8a5750; // 0x8a5750
 extern float gTypedDraft_8adb20; // 0x8adb20
 extern float gTypedDraft_8adb24; // 0x8adb24
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_516ff4 {
-public:
-    unsigned char* Func_541430();
-    unsigned int Func_5413e0(int param_2);
-    void Func_51b090();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    float field_14; // +0x14
-    char pad_18[0x10];
-    float field_28; // +0x28
-    char pad_2c[0xc];
-    float field_38; // +0x38
-    char pad_3c[0x4];
-    float field_40; // +0x40
-    float field_44; // +0x44
-    float field_48; // +0x48
-    float field_4c; // +0x4c
-    int field_50;   // +0x50
-    char pad_54[0x14];
-    float field_68; // +0x68
-    float field_6c; // +0x6c
-    char pad_70[0x4];
-    float field_74; // +0x74
-    char pad_78[0x4];
-    float field_7c; // +0x7c
-    char pad_80[0x4];
-    float field_84; // +0x84
-    float field_88; // +0x88
-    float field_8c; // +0x8c
-    int field_90;   // +0x90
-    int field_94;   // +0x94
-};
-
 // 0x51b090
-void CTypedBulkView_516ff4::Func_51b090() {
-    int param_1 = (intptr_t)this;
-    this->field_14 = 2e+03f;
-    this->field_28 = 9e+04f;
+void CIdleCam::Init() {
+    this->m_SlerpDuration = 2e+03f;
+    this->m_TimeControlsIdleForIdleToKickIn = 9e+04f;
     this->field_50 = 0xe;
-    this->field_90 = 0;
-    this->field_94 = 0;
-    this->field_40 = 3e+03f;
-    this->field_44 = 4.0f;
-    this->field_48 = 15.0f;
-    this->field_4c = 8e+01f;
-    this->field_88 = 1.0f;
-    this->field_8c = this->field_40;
-    this->field_68 = this->field_48;
-    this->field_6c = 7e+01f;
-    this->field_74 = 1e+03f;
-    this->field_7c = 1.2e+04f;
-    this->field_38 = 5e+03f;
-    this->field_84 = 2.0f;
-    ((CIdleCam*)((unsigned int*)param_1))->Func_516700(0);
+    this->m_LastTimePadTouched = 0;
+    this->m_IdleTickerFrames = 0;
+    this->m_TimeToConsiderNonVisibleEntityAsOccluded = 3e+03f;
+    this->m_DistTooClose = 4.0f;
+    this->m_DistStartFOVZoom = 15.0f;
+    this->m_DistTooFar = 8e+01f;
+    this->m_DegreeShakeIdleCam = 1.0f;
+    this->field_8c = this->m_TimeToConsiderNonVisibleEntityAsOccluded;
+    this->m_ZoomNearest = this->m_DistStartFOVZoom;
+    this->m_ZoomFarthest = 7e+01f;
+    this->m_DurationFOVZoom = 1e+03f;
+    this->m_TimeBeforeNewZoomIn = 1.2e+04f;
+    this->m_TimeMinimumToLookAtSomething = 5e+03f;
+    this->m_IncreaseMinimumTimeFactorForZoomedIn = 2.0f;
+    Func_516700(0);
 }
 
 // 0x5413e0
-unsigned int CTypedBulkView_516ff4::Func_5413e0(int param_2) {
-    int param_1 = (intptr_t)this;
-    int* piVar1;
-    unsigned char* pbVar2;
-    int iVar3;
-
-    iVar3 = 0;
-    ((CControllerConfig*)(param_1))->Func_53d8d0((int)(param_2));
-    piVar1 = (int*)(param_2 * 0x20 + 0xb7c + param_1);
+char* CControllerConfig::Func_5413e0(int action) {
+    int i = 0;
+    Func_53d8d0(action);
     do {
-        if (*piVar1 != 0) {
-            pbVar2 = (unsigned char*)((CControllerConfig*)(param_1))->Func_53e440((int)(param_2), (int)(iVar3));
-            return (uintptr_t)pbVar2;
+        if (field_b78[action][i].priority != 0) {
+            return Func_53e440(action, i);
         }
-        iVar3 = iVar3 + 1;
-        piVar1 = piVar1 + 2;
-    } while (iVar3 < 2);
+        i = i + 1;
+    } while (i < 2);
     return 0;
 }
 
+// the constructor out of line: the bindings cleared, the mouse flag, then the three default fills
 // 0x541430
-unsigned char* CTypedBulkView_516ff4::Func_541430() {
-    unsigned char* param_1 = (unsigned char*)this;
-    unsigned char* pbVar1;
-    int iVar2;
-
-    pbVar1 = param_1 + 0xb78;
-    iVar2 = 0xeb;
+CControllerConfig* CControllerConfig::Func_541430() {
+    CControllerBinding* b = &field_b78[0][0];
+    int n = 0xeb;
     do {
-        *(unsigned int*)pbVar1 = 0;
-        *(unsigned int*)(pbVar1 + 4) = 0;
-        pbVar1 = pbVar1 + 8;
-        iVar2 = iVar2 - 1;
-    } while (iVar2 >= 0);
-    *param_1 = 0;
-    param_1[0x12e8] = 0;
-    ((CControllerConfig*)((intptr_t)param_1))->Func_53eb60();
-    ((CControllerConfig*)((intptr_t)param_1))->Func_53ed00();
-    ((CControllerConfig*)((intptr_t)param_1))->Func_53b3d0();
-    return param_1;
+        b->key = 0;
+        b->priority = 0;
+        b = b + 1;
+        n = n - 1;
+    } while (n >= 0);
+    field_0 = 0;
+    field_12e8 = 0;
+    Func_53eb60();
+    Func_53ed00();
+    Func_53b3d0();
+    return this;
 }
 
 extern double gMoreDraft_8a22b0;    // 0x8a22b0
 extern double gMoreDraft_8adb10;    // 0x8adb10
 unsigned int MoreBulkCall_853e0c(); // 0x853e0c
 
-// Field offsets follow the original object layout.
-class CMoreBulkView_516ff4 {
-public:
-    __declspec(noinline) void Func_51a9c0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x18];
-    float field_18; // +0x18
-    float field_1c; // +0x1c
-    float field_20; // +0x20
-    float field_24; // +0x24
-    float field_28; // +0x28
-};
-
+// the receiver is the 0x9c-byte settings record at 0xbfd238 (its defaults are 0x51aaf0; not identified: declared in CCamera like 0x51aaf0)
 // 0x51a9c0
-void CMoreBulkView_516ff4::Func_51a9c0() {
-    int param_1 = (intptr_t)this;
+void CCamera::Func_51a9c0() {
+    char* this_ = (char*)this;
     int iVar1;
     float t;
 
@@ -7713,23 +7566,23 @@ void CMoreBulkView_516ff4::Func_51a9c0() {
     iVar1 = MoreBulkCall_853e0c();
     t = (float)((double)iVar1 / g_8a1f20);
     t = (float)((double)t * gMoreDraft_8adb10 + g_8a1d10);
-    this->field_18 = t * this->field_18;
+    F(0x18) = t * F(0x18);
     iVar1 = MoreBulkCall_853e0c();
     t = (float)((double)iVar1 / g_8a1f20);
     t = (float)(g_8a1dd0 + (double)t * g_8a1dd0);
-    this->field_1c = t * this->field_1c;
+    F(0x1c) = t * F(0x1c);
     iVar1 = MoreBulkCall_853e0c();
     t = (float)((double)iVar1 / g_8a1f20);
     t = (float)(g_8a1dd0 + (double)t * g_8a1dd0);
-    this->field_20 = t * this->field_20;
+    F(0x20) = t * F(0x20);
     iVar1 = MoreBulkCall_853e0c();
     t = (float)((double)iVar1 / g_8a1f20);
     t = (float)(g_8a1dd0 + (double)t * g_8a1dd0);
-    this->field_24 = t * this->field_24;
+    F(0x24) = t * F(0x24);
     iVar1 = MoreBulkCall_853e0c();
     t = (float)((double)iVar1 / g_8a1f20);
     t = (float)((double)t * gMoreDraft_8a22b0 + g_8a1dd0);
-    this->field_28 = t * this->field_28;
+    F(0x28) = t * F(0x28);
     return;
 }
 
@@ -7749,15 +7602,6 @@ extern unsigned int gGlobalDraft_bfd22c;            // 0xbfd22c
 extern unsigned int gGlobalDraft_bfd230;            // 0xbfd230
 extern unsigned int gGlobalDraft_bfd234;            // 0xbfd234
 void CrossProduct(float*, float*, float*); // 0x5b3220
-
-// Field offsets follow the original object layout.
-class CGlobalBulkView_516ff4 {
-public:
-    void Func_524900();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x78];
-    unsigned char field_78; // +0x78
-};
 
 // 0x51a0c0
 void CCam::Func_51a0c0() {
@@ -7783,76 +7627,71 @@ void CCam::Func_51a0c0() {
     return;
 }
 
+// name from gta-reversed (CIdleCam::ProcessTarget: picks the interesting event's entity, else the player)
 // 0x524900
-void CGlobalBulkView_516ff4::Func_524900() {
-    int* param_1 = (int*)this;
+void CIdleCam::ProcessTarget() {
     int iVar1;
     unsigned short uVar2;
-    unsigned int uVar3;
-    int* piVar4;
-    unsigned int uVar5;
+    CEntity* player;
+    TInterestingEvent* ev;
+    CEntity* evEntity;
     float local_8;
 
-    uVar3 = (unsigned int)(intptr_t)((char*)FindPlayerPed(-1));
+    player = (CEntity*)FindPlayerPed(-1);
     local_8 = (float)gTimeMs;
     if (gTimeMs < 0) {
         local_8 = local_8 + gGlobalDraft_8a1ef8;
     }
-    local_8 = local_8 - *(float*)&param_1[0xd];
-    if ((param_1[0x16] != 3) && !(param_1[0x15] > 0)) {
-        local_8 = local_8 / *(float*)&param_1[0x21];
+    local_8 = local_8 - this->m_TimeLastTargetSelected;
+    if ((this->m_ZoomState != 3) && !(this->field_54 > 0)) {
+        local_8 = local_8 / this->m_IncreaseMinimumTimeFactorForZoomedIn;
     }
-    if (!(local_8 <= *(float*)&param_1[0xe])) goto LAB_005249ad;
+    if (!(local_8 <= this->m_TimeMinimumToLookAtSomething)) goto LAB_005249ad;
     g_c97e88.InvalidateNonVisibleEvents();
-    piVar4 = (int*)g_c97e88.GetInterestingEvent();
-    if (piVar4 == (int*)0x0) {
-        if (((*param_1 != 0) && (uVar2 = ((CIdleCam*)((intptr_t)param_1))->Func_5247d0((int)(*param_1)), (char)uVar2 != '\0')) ||
-            (*param_1 == uVar3)) goto LAB_005249ad;
-        if (param_1[0x16] == 3) {
-            uVar5 = (unsigned int)(intptr_t)((char*)FindPlayerPed(-1));
-            ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(uVar5));
+    ev = g_c97e88.GetInterestingEvent();
+    if (ev == 0) {
+        if (((this->m_Target != 0) && (uVar2 = Func_5247d0((int)(intptr_t)this->m_Target), (char)uVar2 != '\0')) ||
+            (this->m_Target == player)) goto LAB_005249ad;
+        if (this->m_ZoomState == 3) {
+            Func_516850((CEntity*)FindPlayerPed(-1));
         }
     } else {
-        iVar1 = piVar4[2];
-        if (*param_1 == iVar1) {
-            uVar2 = ((CIdleCam*)((intptr_t)param_1))->Func_5247d0((int)(iVar1));
+        evEntity = ev->entity;
+        if (this->m_Target == evEntity) {
+            uVar2 = Func_5247d0((int)(intptr_t)evEntity);
             if ((char)uVar2 == '\0') {
-                g_c97e88.InvalidateEvent((TInterestingEvent*)piVar4);
+                g_c97e88.InvalidateEvent(ev);
             }
             goto LAB_005249ad;
         }
-        uVar2 = ((CIdleCam*)((intptr_t)param_1))->Func_5247d0((int)(iVar1));
+        uVar2 = Func_5247d0((int)(intptr_t)evEntity);
         if ((char)uVar2 == '\0') goto LAB_005249ad;
-        if (param_1[0x16] == 3) {
-            ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(iVar1));
+        if (this->m_ZoomState == 3) {
+            Func_516850(evEntity);
             goto LAB_005249ad;
         }
     }
     this->field_78 = 1;
 LAB_005249ad:
-    if (*param_1 == 0) {
+    if (this->m_Target == 0) {
         this->field_78 = 1;
-        *param_1 = uVar3;
-        uVar3 = (unsigned int)(intptr_t)((char*)FindPlayerPed(-1));
-        ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(uVar3));
+        this->m_Target = player;
+        Func_516850((CEntity*)FindPlayerPed(-1));
         this->field_78 = 1;
     }
-    uVar2 = ((CIdleCam*)((intptr_t)param_1))->Func_5247d0((int)(*param_1));
-    if (((char)uVar2 == '\0') && ((float)param_1[0xe] < local_8)) {
-        if (param_1[0x16] == 3) {
-            uVar3 = (unsigned int)(intptr_t)((char*)FindPlayerPed(-1));
-            ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(uVar3));
+    uVar2 = Func_5247d0((int)(intptr_t)this->m_Target);
+    if (((char)uVar2 == '\0') && (this->m_TimeMinimumToLookAtSomething < local_8)) {
+        if (this->m_ZoomState == 3) {
+            Func_516850((CEntity*)FindPlayerPed(-1));
         }
         this->field_78 = 1;
-        if (0 < param_1[0x15]) {
-            uVar3 = (unsigned int)(intptr_t)((char*)FindPlayerPed(-1));
-            ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(uVar3));
+        if (0 < this->field_54) {
+            Func_516850((CEntity*)FindPlayerPed(-1));
             this->field_78 = 1;
         }
     }
-    if (param_1[0x15] > param_1[0x14]) {
-        uVar3 = (unsigned int)(intptr_t)((char*)FindPlayerPed(-1));
-        ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(uVar3));
+    if (this->field_54 > this->field_50) {
+        Func_516850((CEntity*)FindPlayerPed(-1));
         this->field_78 = 1;
     }
     return;
@@ -7863,58 +7702,30 @@ extern float gNextDraft_8adafc;         // 0x8adafc
 extern float gNextDraft_c0fd50;         // 0xc0fd50
 void NextBulkCall_519310(int);          // 0x519310
 
-// Field offsets follow the original object layout.
-class CNextBulkView_516ff4 {
-public:
-    void Func_518960(unsigned int param_2);
-    void Func_5198a0(void* param_2, int param_3, int param_4, char param_5);
-    void Func_540b70(unsigned int param_2, int param_3, int param_4);
-    void Func_540c30(int param_2, int param_3, int param_4);
-    void Func_540db0(int param_2, int param_3, int param_4);
-    void Func_540ec0(unsigned int param_2, int param_3, int param_4);
-    void Func_5410b0(unsigned int param_2, int param_3, int param_4);
-    void Func_541110(unsigned int param_2, int param_3, int param_4);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    unsigned int* field_14; // +0x14
-    char pad_18[0x21];
-    unsigned char field_39; // +0x39
-    char pad_3a[0x8a];
-    float field_c4; // +0xc4
-    char pad_c8[0x2c8];
-    void* field_390; // +0x390
-    char pad_394[0x8c4];
-    float field_c58; // +0xc58
-};
-
 // 0x518960
-void CNextBulkView_516ff4::Func_518960(unsigned int param_2) {
-    int param_1 = (intptr_t)this;
-    unsigned int uVar1;
-    int iVar2;
-    int* piVar4;
+void CCamera::Func_518960(unsigned int param_2) {
     int local_8;
 
-    if ((*(unsigned char*)((intptr_t)this->field_390 + 0x36) & 7) != 2) {
-        ((CCamera*)this)->Func_518900((short)param_2);
+    if (m_cams[0].m_pCamTargetEntity->m_type != 2) {
+        Func_518900((short)param_2);
         return;
     }
     local_8 = 0;
-    ((CCamera*)this)->Func_517620(((CVehicle*)(this->field_390))->Func_70b040(), &local_8);
+    Func_517620(((CVehicle*)(m_cams[0].m_pCamTargetEntity))->Func_70b040(), &local_8);
     if ((short)param_2 == 0) {
-        this->field_c4 = *(&gNextDraft_93ea70 + local_8);
-        this->field_39 = 1;
+        this->m_fCarZoomValueScript = *(&gNextDraft_93ea70 + local_8);
+        this->m_bUseScriptZoomValueCar = 1;
         return;
     }
     if ((short)param_2 == 1) {
-        this->field_c4 = *(&gNextDraft_93ea84 + local_8);
-        this->field_39 = (unsigned char)param_2;
+        this->m_fCarZoomValueScript = *(&gNextDraft_93ea84 + local_8);
+        this->m_bUseScriptZoomValueCar = (unsigned char)param_2;
         return;
     }
     if ((short)param_2 == 2) {
-        this->field_c4 = *(&gNextDraft_93ea98 + local_8);
+        this->m_fCarZoomValueScript = *(&gNextDraft_93ea98 + local_8);
     }
-    this->field_39 = 1;
+    this->m_bUseScriptZoomValueCar = 1;
 }
 
 // 0x5193c0
@@ -7936,26 +7747,24 @@ void Func_5193c0(unsigned int param_1) {
 }
 
 // 0x5198a0
-void CNextBulkView_516ff4::Func_5198a0(void* param_2, int param_3, int param_4, char param_5) {
-    char* this_ = (char*)this;
-    char* obj = (char*)param_2;
+void CCamera::HandleCameraMotionForDucking(CPed* ped, CVector* source, CVector* target, char flag) {
     float fv;
     void* pv;
 
-    ((CPedIntelligence*)(*(void**)(obj + 0x47c)))->GetTaskDuck(1);
+    ped->GetIntelligence()->GetTaskDuck(1);
     fv = 0.0f;
-    pv = ((CPedIntelligence*)(*(void**)(obj + 0x47c)))->GetTaskDuck(1);
-    if (pv != 0 && (*(unsigned int*)(obj + 0x46c) & 0x4000000) != 0 && *((char*)pv + 0x19) == 0) {
+    pv = ped->GetIntelligence()->GetTaskDuck(1);
+    if (pv != 0 && (ped->field_46c & 0x4000000) != 0 && *((char*)pv + 0x19) == 0) {
         fv = gNextDraft_8adafc;
     }
-    if (param_5 == 0) {
+    if (flag == 0) {
         this->field_c58 = (fv - this->field_c58) * gNextDraft_c0fd50 * (float)gNextDraft_8a2558 + this->field_c58;
     }
-    if (param_3 != 0) {
-        *(float*)(param_3 + 8) = this->field_c58 + *(float*)(param_3 + 8);
+    if (source != 0) {
+        source->z = this->field_c58 + source->z;
     }
-    if (param_4 != 0) {
-        *(float*)(param_4 + 8) = this->field_c58 + *(float*)(param_4 + 8);
+    if (target != 0) {
+        target->z = this->field_c58 + target->z;
     }
 }
 
@@ -7975,7 +7784,7 @@ CVector* CPlaceable::GetUp(CVector* param_2) {
 }
 
 // 0x540b70
-void CNextBulkView_516ff4::Func_540b70(unsigned int param_2, int param_3, int param_4) {
+void CControllerConfig::Func_540b70(int param_2, int param_3, int param_4) {
     int param_1 = (intptr_t)this;
     switch (param_4) {
         case 0:
@@ -8014,7 +7823,7 @@ switchD_00540b84_default:
 }
 
 // 0x540c30
-void CNextBulkView_516ff4::Func_540c30(int param_2, int param_3, int param_4) {
+void CControllerConfig::Func_540c30(int param_2, int param_3, int param_4) {
     int param_1 = (intptr_t)this;
 
     switch (param_4) {
@@ -8082,7 +7891,7 @@ switchD_00540c44_default:
 }
 
 // 0x540db0
-void CNextBulkView_516ff4::Func_540db0(int param_2, int param_3, int param_4) {
+void CControllerConfig::Func_540db0(int param_2, int param_3, int param_4) {
     int param_1 = (intptr_t)this;
 
     switch (param_4) {
@@ -8136,7 +7945,7 @@ switchD_00540dc4_default:
 }
 
 // 0x540ec0
-void CNextBulkView_516ff4::Func_540ec0(unsigned int param_2, int param_3, int param_4) {
+void CControllerConfig::Func_540ec0(int param_2, int param_3, int param_4) {
     int param_1 = (intptr_t)this;
 
     switch (param_4) {
@@ -8224,7 +8033,7 @@ switchD_00540ed4_default:
 }
 
 // 0x5410b0
-void CNextBulkView_516ff4::Func_5410b0(unsigned int param_2, int param_3, int param_4) {
+void CControllerConfig::Func_5410b0(int param_2, int param_3, int param_4) {
     int param_1 = (intptr_t)this;
     switch (param_4) {
         case 0:
@@ -8249,7 +8058,7 @@ void CNextBulkView_516ff4::Func_5410b0(unsigned int param_2, int param_3, int pa
 }
 
 // 0x541110
-void CNextBulkView_516ff4::Func_541110(unsigned int param_2, int param_3, int param_4) {
+void CControllerConfig::Func_541110(int param_2, int param_3, int param_4) {
     int param_1 = (intptr_t)this;
 
     switch (param_4) {
@@ -8275,7 +8084,7 @@ void CNextBulkView_516ff4::Func_541110(unsigned int param_2, int param_3, int pa
 // 0x541180
 // The helpers above (shared/8-9/foot/movement/vehicle/10 checks) are called per action group.
 void CControllerConfig::RemoveBindingConflicts(int action, int key, int slot) {
-    CNextBulkView_516ff4* v = (CNextBulkView_516ff4*)this;
+    CControllerConfig* v = this;
     switch (slot) {
         case 0:
         case 1:
@@ -8385,91 +8194,45 @@ extern unsigned int gBranchDraft_bfcda0;   // 0xbfcda0
 extern unsigned int gBranchDraft_c100d0;   // 0xc100d0
 float GetATanOfXY(float, float); // 0x54cbd0
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_516ff4 {
-public:
-    void Func_518500(int param_2);
-    void Func_5185a0(int param_2);
-    void TakeControlAttachToEntity(int param_2, int param_3, float* param_4, unsigned int* param_5, float param_6, unsigned short param_7, int param_8);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x2b];
-    unsigned char field_2b; // +0x2b
-    unsigned char field_2c; // +0x2c
-    char pad_2d[0x5];
-    unsigned char field_32; // +0x32
-    char pad_33[0x7d];
-    int field_b0; // +0xb0
-    char pad_b4[0x6c];
-    float field_120; // +0x120
-    char pad_124[0x814];
-    unsigned int field_938; // +0x938
-    unsigned int field_93c; // +0x93c
-    float field_940;        // +0x940
-    unsigned int field_944; // +0x944
-    unsigned int field_948; // +0x948
-    unsigned int field_94c; // +0x94c
-    float field_950;        // +0x950
-    char pad_954[0x4];
-    void* field_958; // +0x958
-    char pad_95c[0x2dc];
-    unsigned short field_c38; // +0xc38
-    char pad_c3a[0x2];
-    unsigned short field_c3c; // +0xc3c
-};
-
-// The active-cam index (0xbfc4a1) and the CCam array (0xbfc7d8, 0x238 each) belong to one object
-// (TheCamera), so stores to a slot force the index to be reloaded.
-#pragma pack(push, 1)
-struct CBranchCamSlots_bfc4a1 {
-    unsigned char active; // 0xbfc4a1
-    char pad[0x336];
-    struct { // 0xbfc7d8
-        void* target;
-        char pad[0x234];
-    } cams[2];
-    char pad2[0x158];
-    unsigned int f_bfcda0; // 0xbfcda0 (gBranchDraft_bfcda0)
-};
-#pragma pack(pop)
-extern CBranchCamSlots_bfc4a1 gBranchCamSlots_bfc4a1; // 0xbfc4a1
+// The active-cam index (0xbfc4a1) and the CCam array belong to one object (TheCamera): the original reads the
+// index and the slot through the global, so stores to a slot force the index to be reloaded.
 // 0x518500
-void CBranchBulkView_516ff4::Func_518500(int param_2) {
-#define SLOT_518500 (gBranchCamSlots_bfc4a1.cams[gBranchCamSlots_bfc4a1.active])
-    if (param_2 != 0) {
-        *((unsigned char*)this + 0x1a) = 1;
-        *((unsigned char*)this + 0x2b) = 0;
-        gBranchCamSlots_bfc4a1.f_bfcda0 = param_2;
-        if (SLOT_518500.target != 0)
-            ((CEntity*)SLOT_518500.target)->CleanUpOldReference((CEntity**)&SLOT_518500);
-        SLOT_518500.target = (void*)param_2;
-        ((CEntity*)SLOT_518500.target)->RegisterReference((CEntity**)&SLOT_518500);
-        int p = *(int*)(param_2 + 0x14);
-        this->field_120 = GetATanOfXY(*(float*)(p + 0x10), *(float*)(p + 0x14));
+void CCamera::Func_518500(char* entity) {
+#define SLOT_518500 (gCamera.m_cams[gCamera.m_nActiveCam].m_pCamTargetEntity)
+    if (entity != 0) {
+        this->m_bCamDirectlyBehind = 1;
+        (*(unsigned char*)&this->pad_2b[0]) = 0;
+        gCamera.field_958 = entity;
+        if (SLOT_518500 != 0)
+            SLOT_518500->CleanUpOldReference(&SLOT_518500);
+        SLOT_518500 = (CEntity*)entity;
+        SLOT_518500->RegisterReference(&SLOT_518500);
+        int p = *(int*)(entity + 0x14);
+        *(float*)&this->m_fPedOrientForBehindOrInFront = GetATanOfXY(*(float*)(p + 0x10), *(float*)(p + 0x14));
     }
 #undef SLOT_518500
 }
 
 // 0x5185a0
-void CBranchBulkView_516ff4::Func_5185a0(int param_2) {
-#define SLOT_5185a0 (gBranchCamSlots_bfc4a1.cams[gBranchCamSlots_bfc4a1.active])
-    if (param_2 != 0) {
-        *((unsigned char*)this + 0x2b) = 0;
-        gBranchCamSlots_bfc4a1.f_bfcda0 = param_2;
-        if (SLOT_5185a0.target != 0)
-            ((CEntity*)SLOT_5185a0.target)->CleanUpOldReference((CEntity**)&SLOT_5185a0);
-        SLOT_5185a0.target = (void*)param_2;
-        ((CEntity*)SLOT_5185a0.target)->RegisterReference((CEntity**)&SLOT_5185a0);
-        *((unsigned char*)this + 0x1b) = 1;
-        int p = *(int*)(param_2 + 0x14);
-        this->field_120 = GetATanOfXY(*(float*)(p + 0x10), *(float*)(p + 0x14));
+void CCamera::Func_5185a0(char* entity) {
+#define SLOT_5185a0 (gCamera.m_cams[gCamera.m_nActiveCam].m_pCamTargetEntity)
+    if (entity != 0) {
+        (*(unsigned char*)&this->pad_2b[0]) = 0;
+        gCamera.field_958 = entity;
+        if (SLOT_5185a0 != 0)
+            SLOT_5185a0->CleanUpOldReference(&SLOT_5185a0);
+        SLOT_5185a0 = (CEntity*)entity;
+        SLOT_5185a0->RegisterReference(&SLOT_5185a0);
+        this->m_bCamDirectlyInFront = 1;
+        int p = *(int*)(entity + 0x14);
+        *(float*)&this->m_fPedOrientForBehindOrInFront = GetATanOfXY(*(float*)(p + 0x10), *(float*)(p + 0x14));
     }
 #undef SLOT_5185a0
 }
 
 // 0x5190d0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_516ff4::TakeControlAttachToEntity(int param_2, int param_3, float* param_4, unsigned int* param_5, float param_6, unsigned short param_7, int param_8) {
-    int param_1 = (intptr_t)this;
+void CCamera::TakeControlAttachToEntity(int param_2, int param_3, float* param_4, float* param_5, float param_6, unsigned short param_7, int param_8) {
     int* piVar1;
     bool bVar2;
     void* pvVar3;
@@ -8481,44 +8244,44 @@ void CBranchBulkView_516ff4::TakeControlAttachToEntity(int param_2, int param_3,
         if (param_3 == 0) {
             pvVar3 = ((void*)FindPlayerVehicle((int)(-1), (bool)(false)));
             if (pvVar3 == (void*)0x0) {
-                param_3 = (&gBranchDraft_c100d0)[(unsigned int)gBranchDraft_c100bc * 100];
+                param_3 = (int)(intptr_t)gPlayerInfos[gPlayerIndex].m_ped;
             } else {
                 param_3 = (intptr_t)((void*)FindPlayerVehicle((int)(-1), (bool)(false)));
             }
         }
         if (param_2 == 0) {
-            this->field_2c = 1;
+            (*(unsigned char*)&this->pad_2b[1]) = 1;
             bVar2 = VectorsDiffer((float*)(param_5), (float*)(param_4));
             if (bVar2) {
-                this->field_944 = *param_5;
-                this->field_948 = param_5[1];
-                uVar4 = param_5[2];
+                this->field_944.x = param_5[0];
+                this->field_944.y = param_5[1];
+                fVar5 = param_5[2];
             } else {
-                uVar4 = 0;
-                this->field_944 = 0;
-                this->field_948 = 0;
+                fVar5 = 0;
+                this->field_944.x = 0;
+                this->field_944.y = 0;
             }
-            this->field_94c = uVar4;
+            this->field_944.z = fVar5;
         } else {
-            piVar1 = (int*)(param_1 + 0x958);
-            if (this->field_958 != (void*)0x0) {
+            piVar1 = (int*)&this->field_958;
+            if (this->field_958 != 0) {
                 ((CEntity*)(this->field_958))->CleanUpOldReference((CEntity**)(void*)(piVar1));
             }
             *piVar1 = param_2;
             ((CEntity*)param_2)->RegisterReference((CEntity**)piVar1);
-            this->field_2c = 0;
+            (*(unsigned char*)&this->pad_2b[1]) = 0;
         }
         fVar5 = gBranchDraft_8a1f38;
         if (((*param_4 == 0.0) && (param_4[1] == 0.0)) && (param_4[2] == 0.0)) {
-            this->field_938 = 0;
-            this->field_93c = 0;
+            this->field_938.x = 0;
+            this->field_938.y = 0;
         } else {
-            (*(float*)&this->field_938) = *param_4;
-            (*(float*)&this->field_93c) = param_4[1];
+            this->field_938.x = *param_4;
+            this->field_938.y = param_4[1];
             fVar5 = param_4[2];
         }
-        piVar1 = (int*)(param_1 + 0x95c);
-        this->field_940 = fVar5;
+        piVar1 = (int*)&this->field_95c;
+        this->field_938.z = fVar5;
         this->field_950 = param_6;
         if ((void*)*piVar1 != (void*)0x0) {
             ((CEntity*)((void*)*piVar1))->CleanUpOldReference((CEntity**)(void*)(piVar1));
@@ -8527,8 +8290,8 @@ void CBranchBulkView_516ff4::TakeControlAttachToEntity(int param_2, int param_3,
         (gta_missing_at(0x519245, "unwritten call in bulk reconstruction"));
         this->field_c38 = 0x2f;
         this->field_c3c = param_7;
-        this->field_2b = 0;
-        this->field_32 = 1;
+        (*(unsigned char*)&this->pad_2b[0]) = 0;
+        (*(unsigned char*)&this->pad_2b[7]) = 1;
         ((char*)FindPlayerPed((int)(-1)));
     }
     return;
@@ -14371,7 +14134,7 @@ LAB_00525971:
         *(unsigned short*)(iVar7 + 0xbfd2b8) = 0;
         *(unsigned int*)(iVar7 + 0xbfd29c) = *(unsigned int*)(iVar7 + 0xbfd298);
         *(unsigned char*)(iVar7 + 0xbfd2c0) = 0;
-        ((CMoreBulkView_516ff4*)(intptr_t)(iVar7 + 0xbfd238))->Func_51a9c0();
+        ((CCamera*)(intptr_t)(iVar7 + 0xbfd238))->Func_51a9c0();
         ((CCamShakeEntry_94*)gCamTable_bfc0c0_5235)->Func_51a180();
         local_4c = 0.0;
         if (0 < *(int*)(iVar7 + 0xbfd290)) {
@@ -15769,7 +15532,7 @@ void CIdleCam::Func_52aa20() {
     float t = (float)gTimeMs;
     if (gTimeMs < 0)
         t = t + g_8a1ef8;
-    ((CGlobalBulkView_516ff4*)this)->Func_524900();
+    ProcessTarget();
     scale = 1.0f;
     t = t - this->field_2c;
     if (t < this->field_8c)
@@ -18478,7 +18241,7 @@ LAB_0052ff57:
     *_to_fptr(param_1 + 0x1a0) = local_48 - local_54;
     local_3c = (double)CONCAT44(local_44 - local_50, local_48 - local_54);
     *_to_fptr(param_1 + 0x1a4) = local_44 - local_50;
-    ((CNextBulkView_516ff4*)((intptr_t)&gCamera))->Func_5198a0((void*)((void*)iVar3), (intptr_t)((void*)(_to_fptr(param_1 + 0x19c))), (intptr_t)(&local_4c), 0);
+    gCamera.HandleCameraMotionForDucking((CPed*)iVar3, (CVector*)(_to_fptr(param_1 + 0x19c)), (CVector*)(&local_4c), 0);
     *_to_fptr(param_1 + 0x148) = local_4c;
     *_to_fptr(param_1 + 0x14c) = local_48;
     *_to_fptr(param_1 + 0x150) = local_44;

@@ -14,6 +14,7 @@ struct CRect {
     bool Func_567f90(CRect* p0);                    // 0x567f90 true when the two rectangles overlap (Pools.cpp)
     bool Func_568a40(float x, float y);                            // 0x568a40 point strictly inside (left < x < right, bottom < y < top)
     CRect* Func_568a90(float l, float b, float r, float t);        // 0x568a90 sets the four sides (returns this)
+    float* Func_568ab0(float* out);                                // 0x568ab0 random point inside the rect via rand() % int size
     float left, bottom, right, top;
 };
 typedef char CRect_size_check[sizeof(CRect) == 0x10 || sizeof(void*) != 4 ? 1 : -1];

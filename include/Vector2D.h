@@ -11,6 +11,7 @@ public:
     void Normalise();                           // 0x451f20
     float Magnitude();                          // 0x4219e0
     float MagnitudeSqr();                       // 0x60d070 x*x + y*y (name from behaviour; CVector::MagnitudeSqr is the 3D one)
+    void Func_4508c0(float f);                  // 0x4508c0 x *= f, y *= f (name ours)
     float Func_4508a0();                        // 0x4508a0 (from unit_44a000.cpp: x*x + y*y, layout by its float reads at +0/+4)
     float x;                                    // +0x0
     float y;                                    // +0x4

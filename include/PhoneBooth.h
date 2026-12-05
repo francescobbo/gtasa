@@ -29,6 +29,7 @@ public:
     bool Func_4582f0(float x, float y, float unused);                         // 0x4582f0 ret 0xc: third arg never read
     int Func_458340(float x, float y);                                        // 0x458340
     int Func_458620(const float* pos);                                        // 0x458620 nearest free record to pos (2d)
+    void Func_458560();                                                       // 0x458560 fills the table from the building pool
     char Func_458500(int a0);                                                 // 0x458500 record a0 is the current one (0x9ef5f0)
     void Func_4586d0();                                                       // 0x4586d0
     int count;                                                                // +0x0 number of records (0x458560 sets it; the loops of 0x4582f0 / 0x458340 / 0x458620 run to it)

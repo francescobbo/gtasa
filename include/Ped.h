@@ -43,7 +43,8 @@ class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
     void Func_4b3320(unsigned char a0);                                                                       // 0x4b3320 sets bit 0 of the flags at +0x46c
     void Func_4b3340(unsigned char a0);                                                                       // 0x4b3340 sets bit 1
-    void Func_486520(unsigned char a0);                                                                       // 0x486520 sets bit 21 of the flags at +0x46c
+    void Func_475850(unsigned char a0);                                                                       // 0x475850 sets bit 22 of the flags at +0x46c
+    void Func_486520(unsigned char a0);                                                                     // 0x486520 sets bit 21 of the flags at +0x46c
     static void* operator new(size_t size, int handle);                                                       // 0x6009a0 the ped pool slot of a handle
     bool Func_5fa440(CEntity* e);                                                                             // 0x5fa440 e within 30 of the vehicle (+0x58c), or no vehicle
     void Func_5faca0(int a0);                                                                                 // 0x5faca0
@@ -238,7 +239,8 @@ public:
             unsigned m_pedFlagBit1 : 1; // 0x4b3340
             unsigned : 19;
             unsigned m_pedFlagBit21 : 1; // 0x486520
-            unsigned : 10;
+            unsigned m_pedFlagBit22 : 1; // 0x475850
+            unsigned : 9;
         };
         unsigned char m_pedFlagBytes[4]; // +0x46c as bytes (gta-reversed's pedFlags bitfield: +0x46e bit 0 bFiringWeapon, scripts 0x2d6 / 0x2e0)
     };

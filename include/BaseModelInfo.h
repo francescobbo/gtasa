@@ -108,6 +108,7 @@ public:
     virtual int GetAnimFileIndex();          // 0x4cf7a0
     virtual int GetBoundingBox();            // 0x4cf770
     virtual void SetClump(int a0);           // 0x4cefb0
+    void SetFrameIds(void* table);           // 0x4cf4c0 gives the named frames of the clump their ids (table: name, id, flags entries; flag 1 skipped); the vehicle SetClump passes gVehicleFrameIds_917730[type], the ped one 0x916250
     union {
         int m_nAnimFileIndex; // +0x20 (Init -1)
         char* m_animFileName; // SetAnimFile keeps a copy of the name here

@@ -50,22 +50,23 @@ public:
     void Func_519530(void* ped);                                                                    // 0x519530
     void Func_5195a0(CPed* p0);                                                                     // 0x5195a0
     void Func_5239e0();                                                                             // 0x5239e0
-    CCamera* Func_5247c0();                                                                         // 0x5247c0
     bool Func_527c60(CVector* a, CVector* b, CVector* out, float r, float p, float* frac);          // 0x527c60
-    void Func_51b090();                                                                             // 0x51b090 (defined in unit_516ff4.cpp under CTypedBulkView_516ff4)
     void TakeControlAttachToEntity(int a, int veh, float* off, float* look, float f, unsigned short s, int mode); // 0x5190d0
     void Func_527c30();                                                                             // 0x527c30
     void Func_527bf0();                                                                             // 0x527bf0
     void Func_5184c0();                                                                             // 0x5184c0
-    void LerpFOV(float a, float b, float c, unsigned char d);                                   // 0x519ab0
-    void Func_5185a0(char* ped);                                                                    // 0x5185a0
+    void Func_523380(float duration, int unused0, int unused1, int unused2, int unused3); // 0x523380 starts the blend 0x519a60 runs (ca0 = 1, c90 = 1.0, c94 = now, c98 = now + duration)
+    void LerpFOV(float a, float b, float c, unsigned char d);                                  // 0x519ab0
+    void Func_518500(char* entity);                                                                 // 0x518500 gta-reversed SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString; 0x5185a0 is its ...InFront_... twin
+    void Func_5185a0(char* ped);                                                                  // 0x5185a0
     float GetSourceHeightAboveGround_523a00();                                                      // 0x523a00
     CCamera();                                                                                      // 0x527ae0
     void CamShake(float strength, float x, float y, float z);                                       // 0x517080 gta-reversed name
     ~CCamera();                                                                                     // 0x516f00
     void Func_519b00();
     void Func_518880(void* rwCamera);
-    void Func_518960(unsigned int mode);                                      // 0x518960 (defined in unit_516ff4.cpp under CNextBulkView_516ff4)
+    void HandleCameraMotionForDucking(CPed* ped, CVector* source, CVector* target, char flag); // 0x5198a0 raises both z by the ducking offset it eases towards (name from gta-reversed: same behaviour)
+    void Func_518960(unsigned int mode);                                     // 0x518960 gta-reversed SetZoomValueCamStringScript (the camera's first sub-camera target)
     void Fade(float time, short dir);                                         // 0x5172f0: start a screen fade (dir 1 = to clear)
     void GetScreenRect_517220(struct CRect* r);                               // 0x517220 the picture area (without the widescreen borders)
     void DrawBorders_521770();                                                // 0x521770 the black widescreen borders
@@ -144,8 +145,8 @@ public:
     __declspec(noinline) void Func_518900(short a0);                           // 0x518900
     __declspec(noinline) void Func_518a10();                                   // 0x518a10
     __declspec(noinline) char Func_518a30(char a0);                            // 0x518a30
-    __declspec(noinline) void Func_5192e0(float a0, float a1);                 // 0x5192e0
-    __declspec(noinline) void Func_51aaf0();                                   // 0x51aaf0 the defaults of the camera settings
+    __declspec(noinline) void Func_51a9c0();                                   // 0x51a9c0 scales the five settings at +0x18..+0x28 by random factors (the receiver is the 0x9c-byte settings record at 0xbfd238 that 0x51aaf0 fills)
+    __declspec(noinline) void Func_51aaf0();                                // 0x51aaf0 the defaults of the camera settings
     __declspec(noinline) void Func_522b20(int a0);                             // 0x522b20
     __declspec(noinline) void Func_518720(float a0);                           // 0x518720  (from unit_5c04d8.cpp)
     __declspec(noinline) void Func_521860();                                   // 0x521860  (from unit_5c04d8.cpp)
@@ -184,7 +185,7 @@ public:
     unsigned char m_bUseSpecialFovTrain; // +0x36 the fov override flag (field_130 is that fov)
     char pad_37;
     unsigned char m_bUseScriptZoomValuePed; // +0x38
-    char pad_39;
+    unsigned char m_bUseScriptZoomValueCar; // +0x39 (0x518960 sets it; gta-reversed name)
     unsigned char m_bWaitForInterpolToFinish; // +0x3a
     char pad_3b[0x43 - 0x3b];
     unsigned char m_bCooperativeCamMode; // +0x43
@@ -209,7 +210,11 @@ public:
     char pad_94[0xa0 - 0x94];
     int m_nMotionBlur; // +0xa0
     int m_nMotionBlurAddAlpha; // +0xa4
-    char pad_a8[0xd8 - 0xa8];
+    char pad_a8[0xb0 - 0xa8];
+    int field_b0; // +0xb0 the mode argument of 0x5190d0 (TakeControlAttachToEntity: skipped when it is 2 and this is already 1)
+    char pad_b4[0xc4 - 0xb4];
+    float m_fCarZoomValueScript; // +0xc4 (0x518960 stores a table value; gta-reversed name)
+    char pad_c8[0xd8 - 0xc8];
     float m_fPedZoomValueScript; // +0xd8
     char pad_dc[0x118 - 0xdc];
     float m_fStartingBetaForInterPol; // +0x118
@@ -240,10 +245,13 @@ public:
     CVector field_884; // +0x884 (0x518450)
     char pad_890[0x908 - 0x890];
     CVector field_908; // +0x908 (0x517570)
-    char pad_914[0x954 - 0x914];
+    char pad_914[0x938 - 0x914];
+    CVector field_938; // +0x938 TakeControlAttachToEntity (0x5190d0): the offset argument
+    CVector field_944; // +0x944 the look-at argument
+    float field_950;   // +0x950 the float argument
     void* field_954; // +0x954 the RenderWare camera (0x518880)
     char* field_958; // +0x958 the followed entity (a registered reference)
-    char pad_95c[0x960 - 0x95c];
+    char* field_95c; // +0x95c a registered reference (0x5190d0: the vehicle, or the player's ped)
     CCamElem4_960 field_960[4]; // +0x960
     char pad_970;
     unsigned char field_971; // +0x971
@@ -259,7 +267,11 @@ public:
         CVector m_avecFrustumNormals[4]; // +0xb24 gta-reversed (paired by offset: then the world normals +0xb54, mirror +0xb84, offsets +0xbb4 / +0xbc4, as 0x521d00 lays them out)
     };
     short field_c30; // +0xc30
-    char pad_c32[0xc48 - 0xc32];
+    char pad_c32[0xc38 - 0xc32];
+    unsigned short field_c38; // +0xc38 0x5190d0 sets 0x2f
+    char pad_c3a[2];
+    unsigned short field_c3c; // +0xc3c the unsigned short argument of 0x5190d0
+    char pad_c3e[0xc48 - 0xc3e];
     int field_c48;      // +0xc48 the number of entries in the list at +0xc4c
     void* field_c4c[2]; // +0xc4c entity list: two slots before field_c54, indexed by field_c48
     float field_c54;    // +0xc54

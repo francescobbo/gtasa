@@ -26,24 +26,12 @@
 #include "Timer.h"
 #include "DamageCalc.h"
 #include "ColSphere.h"
+#include "TaskSimpleHitData.h"
+#include "Wanted.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
 void Func_4680f0(int); // 0x4680f0
 
-class CTaskSimpleHitData { // name inferred: int setter at +0x20 between the hit-wall and hit-head tasks, no caller in the exe
-public:
-    void Func_679510(int a0);
-    char pad_0[0x8];
-    char field_8; // +0x8
-    char pad_9[0x3];
-    int field_c;    // +0xc
-    float field_10; // +0x10
-    char pad_14[0x8];
-    CTaskSimpleHitData* field_1c; // +0x1c
-    int field_20;          // +0x20
-    char pad_24[0x405];
-    char field_429; // +0x429
-};
 
 extern float g_8a2590;                                                         // 0x8a2590
 extern float g_8a1f38;                                                         // 0x8a1f38
@@ -458,15 +446,6 @@ extern double g_8a30c0;                       // 0x8a30c0
 extern double g_8b9bf8;                       // 0x8b9bf8
 int Func_60f510(CPed* ped, CEntity* veh); // 0x60f510
 
-// a point route from the pool at 0xc018c8 (CPointRoute); 0x4680e0 is its operator new
-// kept as a copy of CPointRoute: its inline constructor (count = 0) changes the callers when moved to a helper
-struct CPointRoute_67a {
-    static void* operator new(size_t size); // 0x4680e0
-    CPointRoute_67a() { count = 0; }
-    int count;
-    CVector points[8];
-};
-
 // 0x67a5f0
 bool CTaskSimpleHurtPedWithCar::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
@@ -513,7 +492,7 @@ CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar(char moveState, CVector* targ
     field_e = (field_e & 0xf0) | (side & 0xf);
     if (field_1c)
         field_1c->RegisterReference((CEntity**)&field_1c);
-    field_20 = (intptr_t)new CPointRoute_67a;
+    field_20 = (intptr_t)new CPointRoute;
 }
 
 // 0x67a8b0
@@ -688,8 +667,8 @@ CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(char 
     field_49_5 = 0;
     field_4a = 0;
     field_2c.Normalise();
-    field_c = (intptr_t)new CPointRoute_67a;
-    field_10 = (intptr_t)new CPointRoute_67a;
+    field_c = (intptr_t)new CPointRoute;
+    field_10 = (intptr_t)new CPointRoute;
 }
 
 // 0x67ae20
@@ -713,8 +692,8 @@ CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(char 
     field_49_2 = 1;
     field_4a = 0;
     field_2c.Normalise();
-    field_c = (intptr_t)new CPointRoute_67a;
-    field_10 = (intptr_t)new CPointRoute_67a;
+    field_c = (intptr_t)new CPointRoute;
+    field_10 = (intptr_t)new CPointRoute;
     field_38->RegisterReference(&field_38);
 }
 
@@ -1092,10 +1071,6 @@ void CTaskSimpleEvasiveStep::Func_67c860(CPed* ped) {
 
 // 0x67c920 target: ??_GCTaskSimpleEvasiveDive@@UAEPAXI@Z
 
-struct CWanted_67c {
-    void ReportCrime(int crime, CVector* pos, CEntity* victim, unsigned int police); // 0x57b540
-};
-
 // 0x67c9a0
 void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
     CPed* ped = (CPed*)p;
@@ -1106,8 +1081,8 @@ void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
     if (field_8 && ped->m_pedType == 6) {
         CPed* driver = ((CVehicle*)field_8)->m_driver;
         if (driver && driver->IsPlayer()) {
-            ((CWanted_67c*)FindPlayerWanted(-1))->ReportCrime(8, ped->GetPosition(), ped, false);
-            ((CWanted_67c*)FindPlayerWanted(-1))->ReportCrime(9, ped->GetPosition(), ped, false);
+            FindPlayerWanted(-1)->Func_57b540(8, (int*)ped->GetPosition(), (int)(intptr_t)ped, false);
+            FindPlayerWanted(-1)->Func_57b540(9, (int*)ped->GetPosition(), (int)(intptr_t)ped, false);
         }
     }
 }
@@ -1117,20 +1092,6 @@ void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
 // 0x67c7e0 target: ??_GCTaskSimpleEvasiveStep@@UAEPAXI@Z
 
 // 0x67c8b0 target: ??_GCTaskComplexEvasiveStep@@UAEPAXI@Z
-
-// the out-of-line constructor calls (0x67a250 / 0x67a510): the real classes' constructors are inline in the Clone functions
-struct CKillPedWithCarInit_67d {                            // CTaskSimpleKillPedWithCar (0x10)
-    static void* operator new(size_t size);                 // 0x639c00
-    static void operator delete(void* p);                   // 0x639c10
-    CKillPedWithCarInit_67d(CVehicle* veh, float speed);    // 0x67a250
-    char pad[0x10];
-};
-struct CHurtPedWithCarInit_67d {                            // CTaskSimpleHurtPedWithCar (0x14)
-    static void* operator new(size_t size);                 // 0x639c00
-    static void operator delete(void* p);                   // 0x639c10
-    CHurtPedWithCarInit_67d(CVehicle* veh, float speed);    // 0x67a510
-    char pad[0x14];
-};
 
 // 0x67cd80
 CTask* CTaskComplexHitPedWithCar::CreateSubTask(int type) {
@@ -1147,9 +1108,9 @@ CTask* CTaskComplexHitPedWithCar::CreateSubTask(int type) {
         case 0x1f6:
             return new CTaskComplexEvasiveStep(field_c, &field_1c);
         case 0x1fa:
-            return (CTask*)new CKillPedWithCarInit_67d((CVehicle*)field_c, field_10);
+            return new CTaskSimpleKillPedWithCar((CVehicle*)field_c, field_10);
         case 0x1fb:
-            return (CTask*)new CHurtPedWithCarInit_67d((CVehicle*)field_c, field_10);
+            return new CTaskSimpleHurtPedWithCar((CVehicle*)field_c, field_10);
         default:
             return 0;
     }
@@ -1162,9 +1123,9 @@ void* CTaskComplexHitPedWithCar::CreateFirstSubTask(void* p) {
     field_14 = Func_60f510(ped, field_c);
     float lim = ped->IsPlayer() ? 20.0f : 12.0f;
     if (field_10 > lim)
-        return new CKillPedWithCarInit_67d((CVehicle*)field_c, field_10);
+        return new CTaskSimpleKillPedWithCar((CVehicle*)field_c, field_10);
     if (Func_67a130(ped))
-        return new CHurtPedWithCarInit_67d((CVehicle*)field_c, field_10);
+        return new CTaskSimpleHurtPedWithCar((CVehicle*)field_c, field_10);
     CVector direction;
     field_1c = *Func_67a1a0(&direction, ped, field_c);
     return new CTaskComplexEvasiveStep(field_c, &field_1c);

@@ -584,9 +584,6 @@ bool Func_7587a0() {
     return true;
 }
 
-// 0x7586d0
-CStatic_7586c0::~CStatic_7586c0() {}
-
 // 0x758050
 void CSprite2d::Func_758050(const CRect& rc, const CRGBA& bl, const CRGBA& br,
                                  const CRGBA& tl, const CRGBA& tr) {

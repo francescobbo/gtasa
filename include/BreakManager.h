@@ -6,7 +6,9 @@ class CObject;
 struct CBreakPiece;
 // A group of pieces (the 0x20-byte records of the manager, viewed with the fields these functions use)
 struct CBreakGroup_5b5 {
-    void Func_5b4850();                                                 // 0x5b4850 (all pieces done)
+    CBreakGroup_5b5();                                                  // 0x5b3c50 clears active and the pieces
+    ~CBreakGroup_5b5();                                                 // 0x5b3c60 empty
+    void Func_5b4850();                                               // 0x5b4850 (all pieces done)
     void Func_5b3f40(unsigned int* m, unsigned int* v, float f);        // 0x5b3f40 (called by Func_5b5660 on this; +0x4 / +0x8 are numPieces / pieces)
     bool Func_5b5660(CObject* o, CVector* v, float f, int a);           // 0x5b5660 (set up for o)
     void Func_5b48c0(CBreakPiece* p, float t, CVector* n, float z); // 0x5b48c0 (piece below z)

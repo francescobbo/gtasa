@@ -14,7 +14,14 @@
 #include "Pool.h"
 #include <new>
 #include <stdlib.h>
-#include "CustomEnvMapPipeMaterialData.h"
+#include "CustomCarEnvMapPipeline.h"
+#include "PipeObjectKind.h"
+#include "D3D9DrawRecord.h"
+#include "MaterialPipeParam.h"
+#include "RGBAEmptyDtor.h"
+#include "Sphere.h"
+#include "PlantLocTri.h"
+#include "PlantColEntEntry.h"
 #include "PPTriPlantBuffer.h"
 #include "d3d9_min.h"
 #include "BaseModelInfo.h"
@@ -63,27 +70,6 @@ extern float g_944064;                           // 0x944064
 extern float g_c8fd1c;                           // 0xc8fd1c
 extern CVector gPlantCam_c8fd28;                 // 0xc8fd28 (+4, +8: the next two floats)
 
-// 0x5f3b70 reads a char at +0x10 of an unidentified object (no caller)
-// name inferred: only a test of the char at +0x10 against 120 (0x5f3b70)
-class CPipeObjectKind_5f3b70 {
-public:
-    char pad_0[0x10];
-    char field_10; // +0x10
-};
-
-// name inferred: p0/p1 of the draw helpers 0x5f6200 / 0x5f6260 (header: indexed flag +0x8, primitive type +0xc;
-// mesh: draw arguments +0x10..+0x20), a view of the D3D9 instanced resource entry and mesh
-class CD3D9DrawRecord_5f6200 {
-public:
-    char pad_0[0x8];
-    int field_8;  // +0x8
-    int field_c;  // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
-    int field_1c; // +0x1c
-    int field_20; // +0x20
-};
 int Func_5f5b90();            // 0x5f5b90
 int Func_5f5ff0();            // 0x5f5ff0
 unsigned char* Func_82f570(); // 0x82f570 (RenderWare): the device's D3DCAPS9
@@ -119,43 +105,11 @@ void Func_5f4950();                                                             
 void Func_5f49c0();                                                                  // 0x5f49c0
 extern int gPlugin;                                                                  // 0x943fec
 extern int gPlugin_944000;                                                           // 0x944000
-struct CStruct_c8fc78 {
-    unsigned rgba;
-    unsigned char b4;
-    char pad5;
-    short s6;
-    int i8;
-};
 
 // (pool names from the strings). RenderWare pipeline calls are library code; their shapes match
 // RxPipelineCreate / Lock / AddFragment / Unlock / FindNodeByName and the D3D9 all-in-one node
 // callbacks (from memory, unverified), so they keep placeholder names.
 
-struct CPoolFlagStorage_8535ae {
-    PoolFlags flag;
-    static void* operator new[](size_t size); // 0x8535ae
-};
-struct CEnvMatDataAlloc_8535ae {
-    char b[12];
-    static void* operator new[](size_t size); // 0x8535ae
-};
-struct CEnvAtmDataAlloc_8535ae {
-    char b[12];
-    static void* operator new[](size_t size); // 0x8535ae
-};
-struct CSpecMatDataAlloc_8535ae {
-    char b[8];
-    static void* operator new[](size_t size); // 0x8535ae
-};
-struct CPool_5f4c40 : ObjectPool<CEnvMatDataAlloc_8535ae> {
-    CPool_5f4c40(int n, const char* name);
-};
-struct CPool_5f4d70 : ObjectPool<CEnvAtmDataAlloc_8535ae> {
-    CPool_5f4d70(int n, const char* name);
-};
-struct CPool_5f4ea0 : ObjectPool<CSpecMatDataAlloc_8535ae> {
-    CPool_5f4ea0(int n, const char* name);
-};
 int FindTxdSlot(const char* name);                              // 0x765ea0
 void* RwTextureRead(const char* name, const char* mask); // 0x828300 (RenderWare)
 
@@ -263,19 +217,12 @@ signed char EncodeEnvMapComponent_5f1b80(float component) {
 // 0x5f1ba0
 float Func_5f1ba0(char a0) { return a0 * 0.125; }
 
-// 0x5f1bc0 / 0x5f1bd0 / 0x5f3b50 / 0x5f3b60: get / set of an int at +0x10 of an unidentified object (no caller)
-// name inferred: only an int get/set at +0x10, next to the custom pipeline material accessors
-class CMaterialPipeParam_5f1bc0 {
-public:
-    char pad_0[0x10];
-    int field_10; // +0x10
-};
 
 // 0x5f1bc0
-int Func_5f1bc0(CMaterialPipeParam_5f1bc0* p0) { return p0->field_10; }
+int Func_5f1bc0(CMaterialPipeParam* p0) { return p0->field_10; }
 
 // 0x5f1bd0
-void Func_5f1bd0(CMaterialPipeParam_5f1bc0* p0, int a1) { p0->field_10 = a1; }
+void Func_5f1bd0(CMaterialPipeParam* p0, int a1) { p0->field_10 = a1; }
 
 // 0x5f1be0
 float CustomEnvMapPipeMaterialData::Func_5f1be0() { return scaleX * 0.125; }
@@ -333,9 +280,8 @@ void Func_5f3290(char* repEntry, void* object, unsigned char type, unsigned flag
 extern int gField_c8fb84;                                                           // 0xc8fb84
 
 void Func_78b580(void* object, unsigned char type); // 0x78b580
-struct CD3D9DrawRecord_5f6200;
-__declspec(noinline) int Func_5f6200(CD3D9DrawRecord_5f6200* p0, CD3D9DrawRecord_5f6200* p1); // 0x5f6200
-int Func_5f6260(CD3D9DrawRecord_5f6200* p0, CD3D9DrawRecord_5f6200* p1, char a2, int a3);     // 0x5f6260
+__declspec(noinline) int Func_5f6200(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1); // 0x5f6200
+int Func_5f6260(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1, char a2, int a3);     // 0x5f6260
 void GetRenderState_830b70(int state, int* value);                          // 0x830b70 (RwD3D9GetRenderState)
 void SetRenderState(int state, unsigned value);                             // 0x830b20 (RwD3D9SetRenderState)
 void Func_82ea10(int decl);                                                 // 0x82ea10
@@ -406,11 +352,11 @@ void Func_5f2200(char* repEntry, void* object, unsigned char type, unsigned flag
         }
         SetAlpha(*(int*)(mesh + 0xc) == 0 && (unsigned char)(*(char**)(mesh + 8))[7] == 0xff ? 0 : 1);
         if (plain)
-            Func_5f6200((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh);
+            Func_5f6200((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh);
         else {
             if (lighting)
                 Func_830d20((intptr_t)(*(char**)(mesh + 8) + 0xc), (intptr_t)(*(char**)(mesh + 8) + 4), flags);
-            Func_5f6260((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh, (char)flags, **(int**)(mesh + 8));
+            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, **(int**)(mesh + 8));
         }
     }
     Func_830b90(1, 1, 1);
@@ -490,7 +436,7 @@ void* Func_5f27a0(void* obj, int, int) {
 // ---- custom pipelines (exe bring-up): pipeline ids 0x53f20098 (vertex colours), 0x53f2009a
 // (vehicle), 0x53f2009c (building); per-material env-map data (plugin 0x943ff8, 0xc-byte pool
 // entries, default 0xc8fc78), per-geometry extra colours (0x943fec), specular data (0x944000).
-extern CPool_5f4c40* gEnvMatPool_5f4;                                            // 0xc8fc88
+extern CustomEnvMapPipeMaterialDataPool* gEnvMatPool_5f4;                                            // 0xc8fc88
 extern int g_c8fb80;                                                                 // 0xc8fb80
 extern int gPipeBuilding;                                                            // 0xc8fbc8
 int GetPipelineId_5f(void* atomic);                                                  // 0x763d10
@@ -815,13 +761,13 @@ void Func_5f3b40() {
 }
 
 // 0x5f3b50
-int Func_5f3b50(CMaterialPipeParam_5f1bc0* p0) { return p0->field_10; }
+int Func_5f3b50(CMaterialPipeParam* p0) { return p0->field_10; }
 
 // 0x5f3b60
-void Func_5f3b60(CMaterialPipeParam_5f1bc0* p0, int a1) { p0->field_10 = a1; }
+void Func_5f3b60(CMaterialPipeParam* p0, int a1) { p0->field_10 = a1; }
 
 // 0x5f3b70
-bool Func_5f3b70(CPipeObjectKind_5f3b70* p0) { return p0->field_10 == 120; }
+bool Func_5f3b70(CPipeObjectKind* p0) { return p0->field_10 == 120; }
 
 void* RwFrameGetLTM(void* frame); // 0x8251a0
 static inline float* AtomicLTM_5f4(char* atomic) {
@@ -841,9 +787,7 @@ static int Func_5f3fd0(signed char* env, char* atomic, float* out) {
         m = (float*)RwFrameGetLTM(*(void**)(clump + 4));
     else
         m = (float*)RwFrameGetLTM(*(void**)(atomic + 4));
-    struct V3 {
-        float x, y, z;
-    } pos = *(V3*)(m + 12); // the original copies the 3 floats
+    CVector pos = *(CVector*)(m + 12); // the original copies the 3 floats
     float px = pos.x, py = pos.y;
     out[0] = -((px - (float)((int)(px / sx) * sx)) / sx);
     out[1] = -((py - (float)((int)(py / sy) * sy)) / sy);
@@ -963,25 +907,25 @@ float GetEnvMapShininess_5f3820(const char* material) {
 // the directional light 0xc8fc10 from the RW directional light's frame "at" (normalised), fixed colours
 // 0x5f4440
 void Func_5f4440() {
-    memset(gLight_c8fc10, 0, 0x68);
+    memset(&gLight_c8fc10, 0, 0x68);
     char* frame = *(char**)(gDirLight + 4);
     CVector d = *(CVector*)(frame + 0x30);
     d.Normalise();
-    gLight_c8fc10[16] = d.x;      // +0x40 Direction
-    *(int*)&gLight_c8fc10[0] = 3; // D3DLIGHT_DIRECTIONAL
-    gLight_c8fc10[17] = d.y;
-    gLight_c8fc10[18] = d.z;
-    gLight_c8fc10[3] = gLight_c8fc10[2] = gLight_c8fc10[1] = 0.25f; // +0x4 Diffuse
-    gLight_c8fc10[4] = 1.0f;
-    gLight_c8fc10[11] = gLight_c8fc10[10] = gLight_c8fc10[9] = 0.75f; // +0x24 Ambient
-    gLight_c8fc10[12] = 1.0f;
-    gLight_c8fc10[7] = gLight_c8fc10[6] = gLight_c8fc10[5] = 0.65f; // +0x14 Specular
-    gLight_c8fc10[8] = 1.0f;
-    gLight_c8fc10[19] = 1000.0f; // +0x4c Range
-    gLight_c8fc10[20] = 0.0f;
-    gLight_c8fc10[22] = 0.0f;
-    gLight_c8fc10[23] = 0.0f;
-    gLight_c8fc10[21] = 1.0f;
+    gLight_c8fc10.Direction.x = d.x;
+    gLight_c8fc10.Type = 3; // D3DLIGHT_DIRECTIONAL
+    gLight_c8fc10.Direction.y = d.y;
+    gLight_c8fc10.Direction.z = d.z;
+    gLight_c8fc10.Diffuse.b = gLight_c8fc10.Diffuse.g = gLight_c8fc10.Diffuse.r = 0.25f;
+    gLight_c8fc10.Diffuse.a = 1.0f;
+    gLight_c8fc10.Ambient.b = gLight_c8fc10.Ambient.g = gLight_c8fc10.Ambient.r = 0.75f;
+    gLight_c8fc10.Ambient.a = 1.0f;
+    gLight_c8fc10.Specular.b = gLight_c8fc10.Specular.g = gLight_c8fc10.Specular.r = 0.65f;
+    gLight_c8fc10.Specular.a = 1.0f;
+    gLight_c8fc10.Range = 1000.0f;
+    gLight_c8fc10.Falloff = 0.0f;
+    gLight_c8fc10.Attenuation1 = 0.0f;
+    gLight_c8fc10.Attenuation2 = 0.0f;
+    gLight_c8fc10.Attenuation0 = 1.0f;
 }
 
 // Device caps check for the effect: D3DCAPS9 +0x94 > 1, +0x98 >= 2, bits 13 and 24 of +0x90, then
@@ -1072,17 +1016,13 @@ void* Func_5f4780(void* obj, int offset, int) {
     *(char**)((char*)obj + offset) = (char*)gDefaultEnvMat_5f4;
     return obj;
 }
-struct CEnvMatFile_5f4 {
-    float scaleX, scaleY, transX, transY, shininess;
-    int texture;
-};
 // env-map data from the file form: scales * 8, shininess * 255, the texture
 // 0x5f47a0
-void PackEnvMat_5f47a0(const CEnvMatFile_5f4* f, unsigned char* out) {
+void PackEnvMat_5f47a0(const EnvMapPipeMaterialDataBuffer* f, unsigned char* out) {
     out[0] = (unsigned char)(int)(f->scaleX * 8.0);
     out[1] = (unsigned char)(int)(f->scaleY * 8.0);
-    out[2] = (unsigned char)(int)(f->transX * 8.0);
-    out[3] = (unsigned char)(int)(f->transY * 8.0);
+    out[2] = (unsigned char)(int)(f->transScaleX * 8.0);
+    out[3] = (unsigned char)(int)(f->transScaleY * 8.0);
     out[4] = (unsigned char)(int)(f->shininess * 255.0);
     *(int*)(out + 8) = f->texture;
     *(short*)(out + 6) = 0;
@@ -1113,32 +1053,32 @@ CVector* Func_5f48f0(CVector* p0) {
 // The flag accessors of the three pools (env map material, env map atmosphere, spec map material), as explicit
 // instantiations (see unit_5bfb00.cpp). Which triplet belongs to which pool is assumed (the bodies are identical):
 // the pools' order of construction (0x5f4c40, 0x5f4d70, 0x5f4ea0).
-// 0x5f49f0 target: ?GetId@?$ObjectPool@UCEnvMatDataAlloc_8535ae@@@@QAEHH@Z
-template int ObjectPool<CEnvMatDataAlloc_8535ae>::GetId(int i);
+// 0x5f49f0 target: ?GetId@?$ObjectPool@VCustomEnvMapPipeMaterialData@@@@QAEHH@Z
+template int ObjectPool<CustomEnvMapPipeMaterialData>::GetId(int i);
 
-// 0x5f4a10 target: ?SetFreeAt@?$ObjectPool@UCEnvMatDataAlloc_8535ae@@@@QAEXH_N@Z
-template void ObjectPool<CEnvMatDataAlloc_8535ae>::SetFreeAt(int i, bool v);
+// 0x5f4a10 target: ?SetFreeAt@?$ObjectPool@VCustomEnvMapPipeMaterialData@@@@QAEXH_N@Z
+template void ObjectPool<CustomEnvMapPipeMaterialData>::SetFreeAt(int i, bool v);
 
-// 0x5f4a40 target: ?SetIdAt@?$ObjectPool@UCEnvMatDataAlloc_8535ae@@@@QAEXHE@Z
-template void ObjectPool<CEnvMatDataAlloc_8535ae>::SetIdAt(int i, unsigned char id);
+// 0x5f4a40 target: ?SetIdAt@?$ObjectPool@VCustomEnvMapPipeMaterialData@@@@QAEXHE@Z
+template void ObjectPool<CustomEnvMapPipeMaterialData>::SetIdAt(int i, unsigned char id);
 
-// 0x5f4a80 target: ?GetId@?$ObjectPool@UCEnvAtmDataAlloc_8535ae@@@@QAEHH@Z
-template int ObjectPool<CEnvAtmDataAlloc_8535ae>::GetId(int i);
+// 0x5f4a80 target: ?GetId@?$ObjectPool@UCustomEnvMapPipeAtomicData@@@@QAEHH@Z
+template int ObjectPool<CustomEnvMapPipeAtomicData>::GetId(int i);
 
-// 0x5f4aa0 target: ?SetFreeAt@?$ObjectPool@UCEnvAtmDataAlloc_8535ae@@@@QAEXH_N@Z
-template void ObjectPool<CEnvAtmDataAlloc_8535ae>::SetFreeAt(int i, bool v);
+// 0x5f4aa0 target: ?SetFreeAt@?$ObjectPool@UCustomEnvMapPipeAtomicData@@@@QAEXH_N@Z
+template void ObjectPool<CustomEnvMapPipeAtomicData>::SetFreeAt(int i, bool v);
 
-// 0x5f4ad0 target: ?SetIdAt@?$ObjectPool@UCEnvAtmDataAlloc_8535ae@@@@QAEXHE@Z
-template void ObjectPool<CEnvAtmDataAlloc_8535ae>::SetIdAt(int i, unsigned char id);
+// 0x5f4ad0 target: ?SetIdAt@?$ObjectPool@UCustomEnvMapPipeAtomicData@@@@QAEXHE@Z
+template void ObjectPool<CustomEnvMapPipeAtomicData>::SetIdAt(int i, unsigned char id);
 
-// 0x5f4b10 target: ?GetId@?$ObjectPool@UCSpecMatDataAlloc_8535ae@@@@QAEHH@Z
-template int ObjectPool<CSpecMatDataAlloc_8535ae>::GetId(int i);
+// 0x5f4b10 target: ?GetId@?$ObjectPool@UCustomSpecMapPipeMaterialData@@@@QAEHH@Z
+template int ObjectPool<CustomSpecMapPipeMaterialData>::GetId(int i);
 
-// 0x5f4b30 target: ?SetFreeAt@?$ObjectPool@UCSpecMatDataAlloc_8535ae@@@@QAEXH_N@Z
-template void ObjectPool<CSpecMatDataAlloc_8535ae>::SetFreeAt(int i, bool v);
+// 0x5f4b30 target: ?SetFreeAt@?$ObjectPool@UCustomSpecMapPipeMaterialData@@@@QAEXH_N@Z
+template void ObjectPool<CustomSpecMapPipeMaterialData>::SetFreeAt(int i, bool v);
 
-// 0x5f4b60 target: ?SetIdAt@?$ObjectPool@UCSpecMatDataAlloc_8535ae@@@@QAEXHE@Z
-template void ObjectPool<CSpecMatDataAlloc_8535ae>::SetIdAt(int i, unsigned char id);
+// 0x5f4b60 target: ?SetIdAt@?$ObjectPool@UCustomSpecMapPipeMaterialData@@@@QAEXHE@Z
+template void ObjectPool<CustomSpecMapPipeMaterialData>::SetIdAt(int i, unsigned char id);
 
 // These six pools free their arrays with the scalar operator delete (0x8534bd) where the generic
 // ObjectPool::Flush (Pool.h) calls the array one (0x8533b5): same body, other callee.
@@ -1163,9 +1103,9 @@ struct PoolSlot_5f4c00;
 FLUSH_SCALAR_DELETE(PoolSlot_5f4c00)
 
 // 0x5f4c40
-CPool_5f4c40::CPool_5f4c40(int n, const char* name) {
-    objects = new CEnvMatDataAlloc_8535ae[n];
-    flags = reinterpret_cast<PoolFlags*>(new CPoolFlagStorage_8535ae[n]);
+CustomEnvMapPipeMaterialDataPool::CustomEnvMapPipeMaterialDataPool(int n, const char* name) {
+    objects = new CustomEnvMapPipeMaterialData[n];
+    flags = reinterpret_cast<PoolFlags*>(new PoolFlagsArray[n]);
     ownsArrays = true;
     size = n;
     firstFree = -1;
@@ -1180,16 +1120,16 @@ CPool_5f4c40::CPool_5f4c40(int n, const char* name) {
 struct PoolSlot_5f4ca0;
 FLUSH_SCALAR_DELETE(PoolSlot_5f4ca0)
 
-// 0x5f4ce0 target: ?New@?$ObjectPool@UCEnvMatDataAlloc_8535ae@@@@QAEPAUCEnvMatDataAlloc_8535ae@@XZ
-template CEnvMatDataAlloc_8535ae* ObjectPool<CEnvMatDataAlloc_8535ae>::New();
+// 0x5f4ce0 target: ?New@?$ObjectPool@VCustomEnvMapPipeMaterialData@@@@QAEPAVCustomEnvMapPipeMaterialData@@XZ
+template CustomEnvMapPipeMaterialData* ObjectPool<CustomEnvMapPipeMaterialData>::New();
 
-// 0x5f4d40 target: ?Delete@?$ObjectPool@UCEnvMatDataAlloc_8535ae@@@@QAEXPAUCEnvMatDataAlloc_8535ae@@@Z
-template void ObjectPool<CEnvMatDataAlloc_8535ae>::Delete(CEnvMatDataAlloc_8535ae* p);
+// 0x5f4d40 target: ?Delete@?$ObjectPool@VCustomEnvMapPipeMaterialData@@@@QAEXPAVCustomEnvMapPipeMaterialData@@@Z
+template void ObjectPool<CustomEnvMapPipeMaterialData>::Delete(CustomEnvMapPipeMaterialData* p);
 
 // 0x5f4d70
-CPool_5f4d70::CPool_5f4d70(int n, const char* name) {
-    objects = new CEnvAtmDataAlloc_8535ae[n];
-    flags = reinterpret_cast<PoolFlags*>(new CPoolFlagStorage_8535ae[n]);
+CustomEnvMapPipeAtomicDataPool::CustomEnvMapPipeAtomicDataPool(int n, const char* name) {
+    objects = new CustomEnvMapPipeAtomicData[n];
+    flags = reinterpret_cast<PoolFlags*>(new PoolFlagsArray[n]);
     ownsArrays = true;
     size = n;
     firstFree = -1;
@@ -1199,22 +1139,22 @@ CPool_5f4d70::CPool_5f4d70(int n, const char* name) {
     }
 }
 
-extern CPool_5f4d70* gEnvAtmPool_5f4; // 0xc8fc8c
+extern CustomEnvMapPipeAtomicDataPool* gEnvAtmPool_5f4; // 0xc8fc8c
 // pool New (see include/Pool.h)
 // 0x5f4dd0 target: ?Flush@?$ObjectPool@UPoolSlot_5f4dd0@@@@QAEXXZ
 struct PoolSlot_5f4dd0;
 FLUSH_SCALAR_DELETE(PoolSlot_5f4dd0)
 
-// 0x5f4e10 target: ?New@?$ObjectPool@UCEnvAtmDataAlloc_8535ae@@@@QAEPAUCEnvAtmDataAlloc_8535ae@@XZ
-template CEnvAtmDataAlloc_8535ae* ObjectPool<CEnvAtmDataAlloc_8535ae>::New();
+// 0x5f4e10 target: ?New@?$ObjectPool@UCustomEnvMapPipeAtomicData@@@@QAEPAUCustomEnvMapPipeAtomicData@@XZ
+template CustomEnvMapPipeAtomicData* ObjectPool<CustomEnvMapPipeAtomicData>::New();
 
-// 0x5f4e70 target: ?Delete@?$ObjectPool@UCEnvAtmDataAlloc_8535ae@@@@QAEXPAUCEnvAtmDataAlloc_8535ae@@@Z
-template void ObjectPool<CEnvAtmDataAlloc_8535ae>::Delete(CEnvAtmDataAlloc_8535ae* p);
+// 0x5f4e70 target: ?Delete@?$ObjectPool@UCustomEnvMapPipeAtomicData@@@@QAEXPAUCustomEnvMapPipeAtomicData@@@Z
+template void ObjectPool<CustomEnvMapPipeAtomicData>::Delete(CustomEnvMapPipeAtomicData* p);
 
 // 0x5f4ea0
-CPool_5f4ea0::CPool_5f4ea0(int n, const char* name) {
-    objects = new CSpecMatDataAlloc_8535ae[n];
-    flags = reinterpret_cast<PoolFlags*>(new CPoolFlagStorage_8535ae[n]);
+CustomSpecMapPipeMaterialDataPool::CustomSpecMapPipeMaterialDataPool(int n, const char* name) {
+    objects = new CustomSpecMapPipeMaterialData[n];
+    flags = reinterpret_cast<PoolFlags*>(new PoolFlagsArray[n]);
     ownsArrays = true;
     size = n;
     firstFree = -1;
@@ -1244,8 +1184,8 @@ int Func_5f4530();                                                              
 struct PoolSlot_5f4f00;
 FLUSH_SCALAR_DELETE(PoolSlot_5f4f00)
 
-// 0x5f4f40 target: ?New@?$ObjectPool@UCSpecMatDataAlloc_8535ae@@@@QAEPAUCSpecMatDataAlloc_8535ae@@XZ
-template CSpecMatDataAlloc_8535ae* ObjectPool<CSpecMatDataAlloc_8535ae>::New();
+// 0x5f4f40 target: ?New@?$ObjectPool@UCustomSpecMapPipeMaterialData@@@@QAEPAUCustomSpecMapPipeMaterialData@@XZ
+template CustomSpecMapPipeMaterialData* ObjectPool<CustomSpecMapPipeMaterialData>::New();
 
 // a private copy of the default env-map data for the material
 // 0x5f50e0
@@ -1268,7 +1208,7 @@ void* DuplicateEnvMat(int** slot) {
 void* EnvMatPluginFree(char* mat, int offset, int) {
     int* e = *(int**)(mat + offset);
     if (e != gDefaultEnvMat_5f4 && e) {
-        gEnvMatPool_5f4->Delete((CEnvMatDataAlloc_8535ae*)e);
+        gEnvMatPool_5f4->Delete((CustomEnvMapPipeMaterialData*)e);
         *(int**)(mat + offset) = 0;
     }
     return mat;
@@ -1295,7 +1235,7 @@ void* EnvMatCopy(char* dst, const char* src, int offset, int size) {
 // env-map material read: the default data is shared, anything else gets a pool entry
 // 0x5f51f0
 void* ReadEnvMat(void* s, int len, char* mat, int offset) {
-    CEnvMatFile_5f4 f;
+    EnvMapPipeMaterialDataBuffer f;
     int e[3];
     RwStreamRead(s, &f, len);
     PackEnvMat_5f47a0(&f, (unsigned char*)e);
@@ -1320,7 +1260,7 @@ void* ReadEnvMat(void* s, int len, char* mat, int offset) {
 void* EnvAtmPluginFree(char* atomic, int offset, int) {
     char* e = *(char**)(atomic + offset);
     if (e) {
-        gEnvAtmPool_5f4->Delete((CEnvAtmDataAlloc_8535ae*)e);
+        gEnvAtmPool_5f4->Delete((CustomEnvMapPipeAtomicData*)e);
         *(void**)(atomic + offset) = 0;
     }
     return atomic;
@@ -1351,7 +1291,7 @@ void* SpecMatPluginFree(char* mat, int, int) {
             RwTextureDestroy(*(void**)(e + 4));
             *(void**)(e + 4) = 0;
         }
-        ((CPool_5f4ea0*)g_c8fc90_5f)->Delete((CSpecMatDataAlloc_8535ae*)e);
+        ((CustomSpecMapPipeMaterialDataPool*)g_c8fc90_5f)->Delete((CustomSpecMapPipeMaterialData*)e);
         *(void**)(off + mat) = 0;
     }
     return mat;
@@ -1363,7 +1303,7 @@ void* SpecMatCopy(char* dst, const char* src, int, int) {
     int* d = *pd;
     if (s) {
         if (!d) {
-            d = (int*)((CPool_5f4ea0*)g_c8fc90_5f)->New();
+            d = (int*)((CustomSpecMapPipeMaterialDataPool*)g_c8fc90_5f)->New();
             *pd = d;
             if (!d)
                 return dst;
@@ -1386,14 +1326,11 @@ void* ReadSpecMat(void* s, int len, char* mat) {
         char name[24];
     } f;
     void* t;
-    struct SpecEntry {
-        float level;
-        void* texture;
-    }* e; // pool entry: level, texture (+4)
+    CustomSpecMapPipeMaterialData* e; // pool entry: level, texture (+4)
     RwStreamRead(s, &f, len);
-    if (f.level != 0.0f && (t = RwTextureRead(f.name, 0)) != 0 && (*p = (float*)(e = (SpecEntry*)((CPool_5f4ea0*)g_c8fc90_5f)->New())) != 0) {
-        e->texture = t;
-        e->level = f.level;
+    if (f.level != 0.0f && (t = RwTextureRead(f.name, 0)) != 0 && (*p = (float*)(e = ((CustomSpecMapPipeMaterialDataPool*)g_c8fc90_5f)->New())) != 0) {
+        e->Texture = t;
+        e->Specularity = f.level;
     }
     return s;
 }
@@ -1451,7 +1388,7 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
             specOn = (mflags & 4) && !noEnv;
         if (specOn && lighting && !lightOff) {
             float* sp = *(float**)(mat + gPlugin_944000);
-            Func_82eeb0(1, gLight_c8fc10);
+            Func_82eeb0(1, &gLight_c8fc10);
             Func_82f0b0(1, 1);
             spec = (sp[0] + sp[0]) * k;
             if (!(spec < 1.0f))
@@ -1550,9 +1487,9 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
                 }
                 Func_5f6350((float*)(*(char**)(mesh + 8) + 0xc), (unsigned char*)&c, flags, spec, power);
             }
-            Func_5f6260((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh, (char)flags, **(int**)(mesh + 8));
+            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, **(int**)(mesh + 8));
         } else
-            Func_5f6200((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh);
+            Func_5f6200((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh);
         if (specOn && lighting) {
             SetRenderState(0x1d, 0);
             Func_82f0b0(1, 0);
@@ -1593,10 +1530,10 @@ int Func_5f5b90() {
     gPipeVehicle_c8fc84 = (int)(intptr_t)CreateEnvMapPipeline();
     if (!gPipeVehicle_c8fc84 || !Func_5f4530())
         return 0;
-    memset(gLight_c8fc10, 0, 0x68);
-    gEnvMatPool_5f4 = new CPool_5f4c40(0x1000, "CustomEnvMapPipeMatDataPool");
-    gEnvAtmPool_5f4 = new CPool_5f4d70(0x400, "CustomEnvMapPipeAtmDataPool");
-    g_c8fc90_5f = (unsigned int*)new CPool_5f4ea0(0x1000, "CustomSpecMapPipeMaterialDataPool");
+    memset(&gLight_c8fc10, 0, 0x68);
+    gEnvMatPool_5f4 = new CustomEnvMapPipeMaterialDataPool(0x1000, "CustomEnvMapPipeMatDataPool");
+    gEnvAtmPool_5f4 = new CustomEnvMapPipeAtomicDataPool(0x400, "CustomEnvMapPipeAtmDataPool");
+    g_c8fc90_5f = (unsigned int*)new CustomSpecMapPipeMaterialDataPool(0x1000, "CustomSpecMapPipeMaterialDataPool");
     return 1;
 }
 
@@ -1622,10 +1559,10 @@ void SetEnvMapTexture_5f5d90(char* mat, int tex) {
     if (!tex) {
         int t = mat ? *(int*)(*(char**)(gPluginMatFx_d266ac + mat) + 4) : 0;
         e[2] = t;
-        CPool_5f4c40* p = gEnvMatPool_5f4;
+        CustomEnvMapPipeMaterialDataPool* p = gEnvMatPool_5f4;
         float coef = *(unsigned char*)(e + 1) * 0.003921568859368563;
         if (!t || coef == 0.0f) {
-            p->Delete((CEnvMatDataAlloc_8535ae*)e);
+            p->Delete((CustomEnvMapPipeMaterialData*)e);
             *slot = gDefaultEnvMat_5f4;
             e = gDefaultEnvMat_5f4;
         }
@@ -1645,10 +1582,10 @@ int Func_5f5ff0() {
         gPlugin_943ff8 = -1;
         return 0;
     }
-    (*(CStruct_c8fc78*)&gDefaultEnvMat_5f4).rgba = 0x08080808;
-    (*(CStruct_c8fc78*)&gDefaultEnvMat_5f4).b4 = 0xff;
-    (*(CStruct_c8fc78*)&gDefaultEnvMat_5f4).i8 = 0;
-    (*(CStruct_c8fc78*)&gDefaultEnvMat_5f4).s6 = 0;
+    (*(CustomEnvMapPipeMaterialDataRaw*)&gDefaultEnvMat_5f4).scaleBits = 0x08080808;
+    (*(CustomEnvMapPipeMaterialDataRaw*)&gDefaultEnvMat_5f4).shininess = 0xff;
+    (*(CustomEnvMapPipeMaterialDataRaw*)&gDefaultEnvMat_5f4).texture = 0;
+    (*(CustomEnvMapPipeMaterialDataRaw*)&gDefaultEnvMat_5f4).renderFrameCount = 0;
     gPlugin_943ffc = Func_780590(4, 0x253f2f4, Func_5f4910, EnvAtmPluginFree, EnvAtmCopy);
     if (gPlugin_943ffc < 0)
         return 0;
@@ -1700,7 +1637,7 @@ char* SetVehiclePipeline_5f61c0(char* atomic) {
 }
 
 // 0x5f6200
-int Func_5f6200(CD3D9DrawRecord_5f6200* p0, CD3D9DrawRecord_5f6200* p1) {
+int Func_5f6200(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1) {
     Func_82e840(0);
     Func_82e800(p1->field_10);
     if (p0->field_8) {
@@ -1710,7 +1647,7 @@ int Func_5f6200(CD3D9DrawRecord_5f6200* p0, CD3D9DrawRecord_5f6200* p1) {
 }
 
 // 0x5f6260
-int Func_5f6260(CD3D9DrawRecord_5f6200* p0, CD3D9DrawRecord_5f6200* p1, char a2, int a3) {
+int Func_5f6260(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1, char a2, int a3) {
     if ((a2 & 132)) {
         Func_8326c0(a3, 0);
         Func_830b90(0, 1, 4);
@@ -2052,51 +1989,22 @@ extern CSurfaceInfos gSurfaceInfos_c0c750; // 0xc0c750
 // ---- Procedural plants, per-frame part. Two kinds of records, each in free/used lists linked by
 // next/prev: 0x54-byte triangle records (free list 0xc908d4, used lists per plant type 0xc908d8) and
 // 0x14-byte entity records (free 0xc908e8, used 0xc908ec) holding one triangle record per col triangle.
-struct CPlantRec54_5f9 {
-    float field_0[12];       // +0x0 corners, then the centre (+0x24)
-    float m_radius;          // +0x30
-    float field_34;          // +0x34 random 0..1
-    float field_38;          // +0x38 random 0..1
-    float field_3c;          // +0x3c random 0..1
-    short field_40;          // +0x40
-    short field_42;          // +0x42
-    short field_44;          // +0x44
-    unsigned char m_surface; // +0x46 (0xfe / 0xff when released)
-    unsigned char pad_47;    // +0x47 (lighting byte)
-    unsigned char m_flags;   // +0x48 bits 0-2
-    char pad_49[3];
-    CPlantRec54_5f9* m_next;                                                                                                                                      // +0x4c
-    CPlantRec54_5f9* m_prev;                                                                                                                                      // +0x50
-    void Func_5f7440();                                                                                                                                           // 0x5f7440 back to the free list
-    CPlantRec54_5f9* Func_5f80e0(CVector* v0, CVector* v1, CVector* v2, unsigned char surface, unsigned char lighting, unsigned char flag0, unsigned char flag1); // 0x5f80e0
-};
-typedef char CPlantRec54_5f9_size_check[sizeof(CPlantRec54_5f9) == 0x54 || sizeof(void*) != 4 ? 1 : -1];
-struct CPlantRec14_5f9 {
-    CEntity* m_entity;        // +0x0 (registered reference)
-    CPlantRec54_5f9** m_tris; // +0x4
-    unsigned short m_numTris; // +0x8
-    char pad_a[2];
-    CPlantRec14_5f9* m_next;                                       // +0xc
-    CPlantRec14_5f9* m_prev;                                       // +0x10
-    __declspec(noinline) CPlantRec14_5f9* Func_5f7540(CEntity* e); // 0x5f7540 takes it for e (0 without col triangles)
-    void Func_5f7610();                                            // 0x5f7610 back to the free list
-};
-extern CPlantRec54_5f9* gPlantFree54_c908d4;     // 0xc908d4
-extern CPlantRec54_5f9* gPlantLists_c908d8[4];   // 0xc908d8
-extern CPlantRec54_5f9 gPlantRecs54_c90998[256]; // 0xc90998
-extern CPlantRec14_5f9 gPlantRecs14_c95d98[40];  // 0xc95d98
+extern CPlantLocTri* gPlantFree54_c908d4;     // 0xc908d4
+extern CPlantLocTri* gPlantLists_c908d8[4];   // 0xc908d8
+extern CPlantLocTri g_c90998[256];            // 0xc90998 (defined below)
+extern CPlantColEntEntry g_c95d98[40];        // 0xc95d98 (defined below)
 
 // 0x5f7270
-CPlantRec14_5f9* FindPlantRecordForEntity(CEntity* entity) {
-    for (CPlantRec14_5f9* record = (CPlantRec14_5f9*)g_c908ec_5f; record; record = record->m_next) {
+CPlantColEntEntry* FindPlantRecordForEntity(CEntity* entity) {
+    for (CPlantColEntEntry* record = (CPlantColEntEntry*)g_c908ec_5f; record; record = record->m_next) {
         if (record->m_entity == entity)
             return record;
     }
     return 0;
 }
 
-struct CPlantSurf_5f9;
-CPlantSurf_5f9* GetSurfaceEntry(unsigned short surface); // 0x729660
+struct CPlantSurfProp;
+CPlantSurfProp* GetSurfaceEntry(unsigned short surface); // 0x729660
 void RwFree(void* p);                                // 0x778680
 void* RwMalloc(int size, int hint);                  // 0x778660
 
@@ -2167,12 +2075,12 @@ float Func_5f70c0() {
 }
 
 // 0x5f72d0
-void Func_5f72d0(CPlantRec54_5f9** from, CPlantRec54_5f9** to, CPlantRec54_5f9* r) {
+void Func_5f72d0(CPlantLocTri** from, CPlantLocTri** to, CPlantLocTri* r) {
     MoveRec_5f7(*from, *to, r);
 }
 
 // 0x5f7440
-void CPlantRec54_5f9::Func_5f7440() {
+void CPlantLocTri::Func_5f7440() {
     field_40 = 0;
     field_42 = 0;
     field_44 = 0;
@@ -2191,7 +2099,7 @@ void CPlantRec54_5f9::Func_5f7440() {
 }
 
 // 0x5f7540
-CPlantRec14_5f9* CPlantRec14_5f9::Func_5f7540(CEntity* e) {
+CPlantColEntEntry* CPlantColEntEntry::Func_5f7540(CEntity* e) {
     m_entity = e;
     e->RegisterReference((CEntity**)this);
     char* tris = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
@@ -2202,18 +2110,18 @@ CPlantRec14_5f9* CPlantRec14_5f9::Func_5f7540(CEntity* e) {
         return 0;
     int count = n;
     m_numTris = n;
-    m_tris = (CPlantRec54_5f9**)RwMalloc(count * 4, 0);
+    m_tris = (CPlantLocTri**)RwMalloc(count * 4, 0);
     for (int i = 0; i < count; i++)
         m_tris[i] = 0;
-    MoveRec_5f7(*(CPlantRec14_5f9**)&g_c908e8_5f, *(CPlantRec14_5f9**)&g_c908ec_5f, this);
+    MoveRec_5f7(g_c908e8_5f, g_c908ec_5f, this);
     return this;
 }
 
 // 0x5f7610
-void CPlantRec14_5f9::Func_5f7610() {
+void CPlantColEntEntry::Func_5f7610() {
     if (m_tris) {
         for (int i = 0; i < m_numTris; i++) {
-            CPlantRec54_5f9* t = m_tris[i];
+            CPlantLocTri* t = m_tris[i];
             if (t)
                 t->Func_5f7440();
         }
@@ -2225,7 +2133,7 @@ void CPlantRec14_5f9::Func_5f7610() {
         m_entity->CleanUpOldReference((CEntity**)this);
         m_entity = 0;
     }
-    MoveRec_5f7(*(CPlantRec14_5f9**)&g_c908ec_5f, *(CPlantRec14_5f9**)&g_c908e8_5f, this);
+    MoveRec_5f7(g_c908ec_5f, g_c908e8_5f, this);
 }
 
 // flag 0x200 (+0x12) when a collision face has a surface with procedural objects
@@ -2289,27 +2197,6 @@ char* LoadLine(FILE* f);                                                        
 int FileClose(FILE* f);                                                                  // 0x548970
 extern CSurfaceInfos gSurfaceInfos2_c0c750;                                              // 0xc0c750
 
-// one plant kind of a surface (0x28 bytes); PLANTS.DAT columns 3-17
-struct CPlantSurfEntry_5f9 {
-    unsigned short field_0; // +0x0 (col 3)
-    unsigned short field_2; // +0x2 (col 4)
-    CRGBA m_colour;  // +0x4 (cols 5, 6, 7, 10)
-    unsigned char field_8;  // +0x8 (col 8)
-    unsigned char field_9;  // +0x9 (col 9)
-    float field_c;          // +0xc (col 11)
-    float field_10;         // +0x10 (col 12)
-    float field_14;         // +0x14 (col 13)
-    float field_18;         // +0x18 (col 14)
-    float field_1c;         // +0x1c (col 17)
-    float field_20;         // +0x20 (col 15)
-    float field_24;         // +0x24 (col 16)
-};
-struct CPlantSurf_5f9 {
-    short field_0; // +0x0 (col 2)
-    char pad_2[2];
-    CPlantSurfEntry_5f9 m_e[3]; // +0x4 (col 1 picks one)
-};
-typedef char CPlantSurf_5f9_size_check[sizeof(CPlantSurf_5f9) == 0x7c || sizeof(void*) != 4 ? 1 : -1];
 extern int gNumPlantSurfs_cc5dcc;                          // 0xcc5dcc
 extern void** gGrassTexSets_c90930[4];                     // 0xc90930
 extern void* gGrassAtomics1_c90950[4];                     // 0xc90950
@@ -2317,7 +2204,7 @@ extern void** gGrassAtomicSets_c90980[4];                  // 0xc90980
 extern void* gGrassShadowTex_c960c4;                       // 0xc960c4 gras07Si
 __declspec(noinline) bool Func_5f6890(int a0, int a1);     // 0x5f6890
 __declspec(noinline) void Func_5f67a0(float a0, float a1); // 0x5f67a0
-CPlantSurf_5f9* GetSurfaceEntry(unsigned short surface);   // 0x729660 (0 past 0xb2)
+CPlantSurfProp* GetSurfaceEntry(unsigned short surface);   // 0x729660 (0 past 0xb2)
 
 extern char gCamMat[], gCamMatrix2[];                        // 0xbfce94 0xbfcedc
 extern char g_bfcdb8;                                        // 0xbfcdb8 (the second frustum is tested too)
@@ -2430,10 +2317,10 @@ static __forceinline float DistSqr_5f7(const CVector* a, float x, float y, float
 // releases the triangle records of first..last (in frame slot a2, or all for 0xfafafafa) whose corners,
 // centre and edge midpoints are all at least 100 from cam; flags pending object records first
 // 0x5f7d40
-void Func_5f7d40(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last) {
+void Func_5f7d40(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last) {
     ((CEntity*)r->m_entity)->GetColModel();
     for (int i = first; i <= last; i++) {
-        CPlantRec54_5f9* t = r->m_tris[i];
+        CPlantLocTri* t = r->m_tris[i];
         if (t && (t->m_flags & 2) && !(t->m_flags & 4) && g_c44d20.Func_5bb3e0(t))
             t->m_flags |= 4;
         if ((a2 != 0xfafafafa && a2 != (i & 7)) || !r->m_tris[i])
@@ -2471,7 +2358,7 @@ void Func_5f7d40(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last) 
 
 // triangle area; the original passes the record in eax
 // 0x5f8050
-float Func_5f8050(CPlantRec54_5f9* r) {
+float Func_5f8050(CPlantLocTri* r) {
     CVector a, b, n;
     a.x = r->field_0[3] - r->field_0[0];
     a.y = r->field_0[4] - r->field_0[1];
@@ -2486,7 +2373,7 @@ float Func_5f8050(CPlantRec54_5f9* r) {
 // fills a triangle record (corners, centre, radius, plant counts from area x density per kind) and moves
 // it from the free list to its type's list (or list 3); 0 when no plant would grow there
 // 0x5f80e0
-CPlantRec54_5f9* CPlantRec54_5f9::Func_5f80e0(CVector* v0, CVector* v1, CVector* v2, unsigned char surface, unsigned char lighting, unsigned char flag0, unsigned char flag1) {
+CPlantLocTri* CPlantLocTri::Func_5f80e0(CVector* v0, CVector* v1, CVector* v2, unsigned char surface, unsigned char lighting, unsigned char flag0, unsigned char flag1) {
     CVector a = *v0, b = *v1, e = *v2;
     *(CVector*)&field_0[0] = a;
     *(CVector*)&field_0[3] = b;
@@ -2507,7 +2394,7 @@ CPlantRec54_5f9* CPlantRec54_5f9::Func_5f80e0(CVector* v0, CVector* v1, CVector*
     d.z = c->z - field_0[2];
     m_radius = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z) * 1.75;
     if (!(m_flags & 2) || (m_flags & 1)) {
-        CPlantSurf_5f9* s = GetSurfaceEntry(surface);
+        CPlantSurfProp* s = GetSurfaceEntry(surface);
         float area = Func_5f8050(this);
         unsigned short n0 = (unsigned short)(area * s->m_e[0].field_1c);
         unsigned short n1 = (unsigned short)(area * s->m_e[1].field_1c);
@@ -2539,22 +2426,22 @@ void ClearScanCodes();           // 0x57c660
 // 0x5f83d0
 bool Func_5f83d0(CVector* cam, char unloadAll) {
     if (unloadAll) {
-        for (CPlantRec14_5f9* r = (CPlantRec14_5f9*)g_c908ec_5f; r;) {
-            CPlantRec14_5f9* next = r->m_next;
+        for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r;) {
+            CPlantColEntEntry* next = r->m_next;
             if (!r->m_entity)
                 r->Func_5f7610();
             r = next;
         }
         return true;
     }
-    for (CPlantRec14_5f9* r = (CPlantRec14_5f9*)g_c908ec_5f; r;) {
-        CPlantRec14_5f9* next = r->m_next;
+    for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r;) {
+        CPlantColEntEntry* next = r->m_next;
         if (!r->m_entity || Func_5f7be0(r->m_entity, cam) > 115600.0 ||
             (r->m_entity->m_areaCode != gCurrArea && r->m_entity->m_areaCode != 13))
             r->Func_5f7610();
         r = next;
     }
-    if (!(CPlantRec14_5f9*)g_c908e8_5f)
+    if (!(CPlantColEntEntry*)g_c908e8_5f)
         return true;
     float x = cam->x, y = cam->y;
     int x0 = (int)(float)floor((float)((x - 340.0) / 50.0 + 60.0));
@@ -2597,17 +2484,17 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
                 CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
                 if (mi->GetModelType() != 1 || !(mi->m_nFlags & 0x200))
                     continue;
-                CPlantRec14_5f9* r;
-                for (r = (CPlantRec14_5f9*)g_c908ec_5f; r; r = r->m_next)
+                CPlantColEntEntry* r;
+                for (r = (CPlantColEntEntry*)g_c908ec_5f; r; r = r->m_next)
                     if (r->m_entity == e)
                         break;
                 if (r)
                     continue;
                 if (Func_5f7be0(e, cam) <= 115600.0) {
-                    if (!(CPlantRec14_5f9*)g_c908e8_5f)
+                    if (!(CPlantColEntEntry*)g_c908e8_5f)
                         return false;
-                    ((CPlantRec14_5f9*)g_c908e8_5f)->Func_5f7540(e);
-                    if (!(CPlantRec14_5f9*)g_c908e8_5f)
+                    ((CPlantColEntEntry*)g_c908e8_5f)->Func_5f7540(e);
+                    if (!(CPlantColEntEntry*)g_c908e8_5f)
                         return false;
                 }
             }
@@ -2617,19 +2504,13 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
 }
 
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20 n points through m
-// kept: the shared CColSphere is 0x14 bytes (surface part); the original's local is 0x10, so 0x5f8d20 loses match
-struct CSphere_5f8 {
-    void Set(float r, const CVector& c); // 0x41aa60
-    CVector c;
-    float r;
-};
-bool TestSphereBox(CSphere_5f8* s, CBox* b);                                // 0x4109f0
-void Func_5f7d40(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last); // 0x5f7d40
-void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last); // 0x5f86e0
+bool TestSphereBox(CSphere* s, CBox* b);                               // 0x4109f0
+void Func_5f7d40(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last); // 0x5f7d40
+void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last); // 0x5f86e0
 // takes triangle records for first..last (frame slot a2, or all for 0xfafafafa) that have none, when a
 // corner, the centre or an edge midpoint is within 100 of cam and the surface grows plants or objects
 // 0x5f86e0
-void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last) {
+void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last) {
     CEntity* e = r->m_entity;
     char* data = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
     if (!data)
@@ -2683,7 +2564,7 @@ void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last) 
         unsigned char surface = ((unsigned char*)tri)[6];
         unsigned char plants = (unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface1(surface);
         unsigned char objects = (unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface2(surface);
-        CPlantRec54_5f9* t = gPlantFree54_c908d4;
+        CPlantLocTri* t = gPlantFree54_c908d4;
         if (!plants && !objects)
             continue;
         if (!t->Func_5f80e0(&v[0], &v[1], &v[2], surface, ((unsigned char*)tri)[7], plants, objects))
@@ -2704,7 +2585,7 @@ void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last) 
 // (flag 2 of +7) only the ranges whose box is within 100 of cam
 // 0x5f8d20
 bool Func_5f8d20(CVector* cam, int a2) {
-    for (CPlantRec14_5f9* r = (CPlantRec14_5f9*)g_c908ec_5f; r; r = r->m_next) {
+    for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r; r = r->m_next) {
         CEntity* e = r->m_entity;
         char* data = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
         if (!data || *(short*)(data + 4) != r->m_numTris)
@@ -2727,7 +2608,7 @@ bool Func_5f8d20(CVector* cam, int a2) {
                     CBox box;
                     box.Set(out[0], out[1]);
                     box.Recalc();
-                    CSphere_5f8 s;
+                    CSphere s;
                     s.Set(100.0f, *cam);
                     if (TestSphereBox(&s, &box))
                         Func_5f86e0(r, cam, a2, *(short*)(g - 8), *(short*)(g - 6));
@@ -2771,8 +2652,8 @@ bool Func_5f8f00(CVector* cam) {
     if ((++g_c960c1 & 0x1f) == 0) {
         Func_5f83d0(cam, 0);
     } else {
-        for (CPlantRec14_5f9* r = (CPlantRec14_5f9*)g_c908ec_5f; r;) {
-            CPlantRec14_5f9* next = r->m_next;
+        for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r;) {
+            CPlantColEntEntry* next = r->m_next;
             if (!r->m_entity)
                 r->Func_5f7610();
             r = next;
@@ -2875,7 +2756,7 @@ __declspec(noinline) bool Func_5f9370(const char* name) {
     SetWorkDir("");
     int lineNo = 0;
     for (char* line = LoadLine(f); line; line = LoadLine(f)) {
-        CPlantSurfEntry_5f9* e = 0;
+        CPlantSurfPropPlantData* e = 0;
         lineNo++;
         if (strcmp(line, ";the end") == 0)
             break;
@@ -2884,7 +2765,7 @@ __declspec(noinline) bool Func_5f9370(const char* name) {
         unsigned col = 0;
         char delims[3] = " \t";
         char* tok = strtok(line, delims);
-        CPlantSurf_5f9* surf = 0;
+        CPlantSurfProp* surf = 0;
         do {
             switch (col) {
                 case 0: {
@@ -2897,7 +2778,7 @@ __declspec(noinline) bool Func_5f9370(const char* name) {
                     if (!surf) {
                         if ((unsigned)gNumPlantSurfs_cc5dcc > 0x38)
                             return false;
-                        surf = &((CPlantSurf_5f9*)g_cc4230_5f)[gNumPlantSurfs_cc5dcc++];
+                        surf = &g_cc4230_5f[gNumPlantSurfs_cc5dcc++];
                         gPlantSurfBySurface[id] = surf;
                         if (!surf)
                             return false;
@@ -2943,10 +2824,10 @@ __declspec(noinline) bool Func_5f96a0() { // kept out of line: Func_5f9750 calls
     for (int i = 0; i < 0xb2; i++)
         gPlantSurfBySurface[i] = 0;
     gNumPlantSurfs_cc5dcc = 0;
-    for (CPlantSurf_5f9* s = (CPlantSurf_5f9*)g_cc4230_5f; s < (CPlantSurf_5f9*)&gNumPlantSurfs_cc5dcc; s++) {
+    for (CPlantSurfProp* s = g_cc4230_5f; s < (CPlantSurfProp*)&gNumPlantSurfs_cc5dcc; s++) {
         s->field_0 = 0;
         for (int k = 0; k < 3; k++) {
-            CPlantSurfEntry_5f9* e = &s->m_e[k];
+            CPlantSurfPropPlantData* e = &s->m_e[k];
             e->field_0 = 0xffff;
             e->field_2 = 0;
             e->m_colour = CRGBA(0xff, 0xff, 0xff, 0xff);
@@ -2972,27 +2853,27 @@ bool Func_5f9750() {
     gPlantLists_c908d8[1] = 0;
     gPlantLists_c908d8[2] = 0;
     gPlantLists_c908d8[3] = 0;
-    gPlantFree54_c908d4 = gPlantRecs54_c90998;
+    gPlantFree54_c908d4 = g_c90998;
     for (int i = 0; i < 256; i++) {
-        CPlantRec54_5f9* r = &gPlantRecs54_c90998[i];
+        CPlantLocTri* r = &g_c90998[i];
         for (int k = 0; k < 12; k++)
             r->field_0[k] = 0.0f;
         r->m_surface = 0;
         r->field_40 = 0;
         r->field_42 = 0;
         r->field_44 = 0;
-        r->m_prev = i == 0 ? 0 : &gPlantRecs54_c90998[i - 1];
-        r->m_next = i == 255 ? 0 : &gPlantRecs54_c90998[i + 1];
+        r->m_prev = i == 0 ? 0 : &g_c90998[i - 1];
+        r->m_next = i == 255 ? 0 : &g_c90998[i + 1];
     }
     g_c908ec_5f = 0;
-    g_c908e8_5f = (int*)gPlantRecs14_c95d98;
+    g_c908e8_5f = g_c95d98;
     for (int i = 0; i < 40; i++) {
-        CPlantRec14_5f9* r = &gPlantRecs14_c95d98[i];
+        CPlantColEntEntry* r = &g_c95d98[i];
         r->m_entity = 0;
         r->m_tris = 0;
         r->m_numTris = 0;
-        r->m_prev = i == 0 ? 0 : &gPlantRecs14_c95d98[i - 1];
-        r->m_next = i == 39 ? 0 : &gPlantRecs14_c95d98[i + 1];
+        r->m_prev = i == 0 ? 0 : &g_c95d98[i - 1];
+        r->m_next = i == 39 ? 0 : &g_c95d98[i + 1];
     }
     return true;
 }
@@ -3097,31 +2978,25 @@ float g_c960cc = g_9440e8 * 10.0; // 0xc960cc
 // 0x89daa0 target: ??__FgStatic_89b900@@YAXXZ
 CStaticE_89b900 gStatic_89b900;
 // 0x5f6f70
-CStatic_5f6f70::CStatic_5f6f70() {}
+CPlantLocTri::CPlantLocTri() {}
 // 0x89b940 target: ??__Eg_c90998@@YAXXZ
 // 0x89dac0 target: ??__Fg_c90998@@YAXXZ
-CStatic_5f6f70 g_c90998[256]; // 0xc90998
+CPlantLocTri g_c90998[256]; // 0xc90998
 // 0x5f6f50
-CStatic_5f6f50::CStatic_5f6f50() {}
+CPlantColEntEntry::CPlantColEntEntry() {}
 // 0x89b970 target: ??__Eg_c95d98@@YAXXZ
 // 0x89dae0 target: ??__Fg_c95d98@@YAXXZ
-CStatic_5f6f50 g_c95d98[40]; // 0xc95d98
+CPlantColEntEntry g_c95d98[40]; // 0xc95d98
 
-// the colour object's class has an empty dtor (atexit of a `ret`, 0x89dab0), which the shared CRGBA
-// does not declare: a derived placeholder gives the same code (unidiomatic, only to match)
-struct CRGBA_c90990 : CRGBA {
-    CRGBA_c90990(unsigned char r, unsigned char g, unsigned char b, unsigned char a) : CRGBA(r, g, b, a) {}
-    ~CRGBA_c90990() {}
-};
 // 0x89b910 target: ??__Eg_c90990@@YAXXZ
 // 0x89dab0 target: ??__Fg_c90990@@YAXXZ
-CRGBA_c90990 g_c90990(255, 255, 255, 255); // 0xc90990
+CRGBAEmptyDtor g_c90990(255, 255, 255, 255); // 0xc90990
 
 // 0x5f6f80
-CStatic_5f6f70::~CStatic_5f6f70() {}
+CPlantLocTri::~CPlantLocTri() {}
 
 // 0x5f6f60
-CStatic_5f6f50::~CStatic_5f6f50() {}
+CPlantColEntEntry::~CPlantColEntEntry() {}
 
 extern double gDraft_8a1ed8;       // 0x8a1ed8
 extern double gDraft_8afa50;       // 0x8afa50
@@ -3170,8 +3045,8 @@ void Func_5f4820(char* param_1, float* param_2) {
     return;
 }
 
-// 0x5f4fa0 target: ?Delete@?$ObjectPool@UCSpecMatDataAlloc_8535ae@@@@QAEXPAUCSpecMatDataAlloc_8535ae@@@Z
-template void ObjectPool<CSpecMatDataAlloc_8535ae>::Delete(CSpecMatDataAlloc_8535ae* p);
+// 0x5f4fa0 target: ?Delete@?$ObjectPool@UCustomSpecMapPipeMaterialData@@@@QAEXPAUCustomSpecMapPipeMaterialData@@@Z
+template void ObjectPool<CustomSpecMapPipeMaterialData>::Delete(CustomSpecMapPipeMaterialData* p);
 
 // 0x5f5290
 // returns the slot's pointer (eax is live at every exit in the original)
@@ -3234,15 +3109,11 @@ unsigned int* RwStreamWrite(unsigned int*, unsigned int*, unsigned int); // 0x82
 void* CrtMemcpy_854880(void* dst, const void* src, unsigned int n); // 0x854880
 // 0x5f4950
 unsigned int Func_5f4950(unsigned int param_1, unsigned int param_2, int param_3) {
-    struct In {
-        float f;
-        char* p;
-    };
     struct {
         float f;
         unsigned int b[6];
     } s;
-    In* puVar1 = *(In**)(gPlugin_944000 + param_3);
+    CustomSpecMapPipeMaterialData* puVar1 = *(CustomSpecMapPipeMaterialData**)(gPlugin_944000 + param_3);
     s.f = 0.0f;
     s.b[0] = 0;
     s.b[1] = 0;
@@ -3251,9 +3122,9 @@ unsigned int Func_5f4950(unsigned int param_1, unsigned int param_2, int param_3
     s.b[4] = 0;
     s.b[5] = 0;
     if (puVar1) {
-        s.f = puVar1->f;
-        if (puVar1->p) {
-            CrtMemcpy_854880(s.b, puVar1->p + 0x10, 0x18);
+        s.f = puVar1->Specularity;
+        if (puVar1->Texture) {
+            CrtMemcpy_854880(s.b, (char*)puVar1->Texture + 0x10, 0x18); // the texture's name
         }
     }
     RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(&s), (unsigned int)(param_2));
@@ -3262,24 +3133,17 @@ unsigned int Func_5f4950(unsigned int param_1, unsigned int param_2, int param_3
 
 void* DuplicateEnvMat(unsigned int*); // 0x5f50e0
 
-struct Fld5f29a0 {
-    int pad[2];
-    Fld5f29a0* f8;
-    char pad2[0x44];
-    unsigned short w50;
-};
-
 // 0x5f29a0
 void Func_5f29a0(int param_1, int param_2) {
-    Fld5f29a0* e = (Fld5f29a0*)DuplicateEnvMat((unsigned int*)(gPlugin_943ff8 + param_1));
+    CustomEnvMapPipeMaterialData* e = (CustomEnvMapPipeMaterialData*)DuplicateEnvMat((unsigned int*)(gPlugin_943ff8 + param_1));
     if (e) {
-        Fld5f29a0* o = (Fld5f29a0*)param_2;
+        char* o = (char*)param_2; // the RwTexture
         if (!o && param_1) {
-            o = (Fld5f29a0*)*(int*)(*(int*)((unsigned int)gPluginMatFx_d266ac + param_1) + 4);
+            o = (char*)*(int*)(*(int*)((unsigned int)gPluginMatFx_d266ac + param_1) + 4);
         }
-        e->f8 = o;
+        e->field_8 = (int)(intptr_t)o;
         if (o) {
-            (*(short*)&o->w50) = 0x1102;
+            (*(short*)(o + 0x50)) = 0x1102; // the texture's filter / addressing
         }
     }
 }
@@ -3320,7 +3184,7 @@ unsigned int Func_5f3b90(int param_1) {
     int* piVar1;
     unsigned int uVar2;
 
-    piVar1 = &(*(int*)&gDefaultEnvMat_5f4);
+    piVar1 = gDefaultEnvMat_5f4;
     uVar2 = 0xc;
     int delta = param_1 - (intptr_t)piVar1; // hoisted: the original keeps param - &g in a register
     do {
@@ -3350,43 +3214,35 @@ void Func_5f2ab0(int param_1, float a, float b) {
     }
 }
 
-// +2/+3 are int 8-bit bitfields: only these make the float conversion call _ftol2_sse (see FxInfo.h)
-struct Bulk5f3730 {
-    int f0 : 8;
-    int f1 : 8;
-    int f2 : 8;
-    int f3 : 8;
-};
-
 // 0x5f3730
 void Func_5f3730(int offset, float a, float b) {
-    Bulk5f3730* p = (Bulk5f3730*)DuplicateEnvMat((unsigned int*)(gPlugin_943ff8 + offset));
+    CustomEnvMapPipeMaterialDataBits* p = (CustomEnvMapPipeMaterialDataBits*)DuplicateEnvMat((unsigned int*)(gPlugin_943ff8 + offset));
     if (p) {
-        p->f2 = (int)(a * 8.0);
-        p->f3 = (int)(8.0 * b);
+        p->transScaleX = (int)(a * 8.0);
+        p->transScaleY = (int)(8.0 * b);
     }
 }
 
-// 0x5f4fc0 target: ?ScalarDeleting@?$ObjectPool@UCEnvMatDataAlloc_8535ae@@@@QAEPAU1@D@Z
+// 0x5f4fc0 target: ?ScalarDeleting@?$ObjectPool@VCustomEnvMapPipeMaterialData@@@@QAEPAU1@D@Z
 template <>
-struct PoolFreesScalar<CEnvMatDataAlloc_8535ae> {
+struct PoolFreesScalar<CustomEnvMapPipeMaterialData> {
     enum { value = 1 };
 };
-template ObjectPool<CEnvMatDataAlloc_8535ae>* ObjectPool<CEnvMatDataAlloc_8535ae>::ScalarDeleting(char flags);
+template ObjectPool<CustomEnvMapPipeMaterialData>* ObjectPool<CustomEnvMapPipeMaterialData>::ScalarDeleting(char flags);
 
-// 0x5f5020 target: ?ScalarDeleting@?$ObjectPool@UCEnvAtmDataAlloc_8535ae@@@@QAEPAU1@D@Z
+// 0x5f5020 target: ?ScalarDeleting@?$ObjectPool@UCustomEnvMapPipeAtomicData@@@@QAEPAU1@D@Z
 template <>
-struct PoolFreesScalar<CEnvAtmDataAlloc_8535ae> {
+struct PoolFreesScalar<CustomEnvMapPipeAtomicData> {
     enum { value = 1 };
 };
-template ObjectPool<CEnvAtmDataAlloc_8535ae>* ObjectPool<CEnvAtmDataAlloc_8535ae>::ScalarDeleting(char flags);
+template ObjectPool<CustomEnvMapPipeAtomicData>* ObjectPool<CustomEnvMapPipeAtomicData>::ScalarDeleting(char flags);
 
-// 0x5f5080 target: ?ScalarDeleting@?$ObjectPool@UCSpecMatDataAlloc_8535ae@@@@QAEPAU1@D@Z
+// 0x5f5080 target: ?ScalarDeleting@?$ObjectPool@UCustomSpecMapPipeMaterialData@@@@QAEPAU1@D@Z
 template <>
-struct PoolFreesScalar<CSpecMatDataAlloc_8535ae> {
+struct PoolFreesScalar<CustomSpecMapPipeMaterialData> {
     enum { value = 1 };
 };
-template ObjectPool<CSpecMatDataAlloc_8535ae>* ObjectPool<CSpecMatDataAlloc_8535ae>::ScalarDeleting(char flags);
+template ObjectPool<CustomSpecMapPipeMaterialData>* ObjectPool<CustomSpecMapPipeMaterialData>::ScalarDeleting(char flags);
 
 // 0x5f49d0 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_5f49d0@@@@QAE_NH@Z
 struct PoolSlot_5f49d0;
@@ -3801,11 +3657,11 @@ void Func_5f3290(char* repEntry, void* object, unsigned char type, unsigned flag
         }
         SetAlpha(*(int*)(mesh + 0xc) == 0 && (unsigned char)(*(char**)(mesh + 8))[7] == 0xff ? 0 : 1);
         if (plain)
-            Func_5f6200((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh);
+            Func_5f6200((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh);
         else {
             if (lighting)
                 Func_830d20((intptr_t)(*(char**)(mesh + 8) + 0xc), (intptr_t)(*(char**)(mesh + 8) + 4), flags);
-            Func_5f6260((CD3D9DrawRecord_5f6200*)header, (CD3D9DrawRecord_5f6200*)mesh, (char)flags, **(int**)(mesh + 8));
+            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, **(int**)(mesh + 8));
         }
     }
     Func_830b90(1, 1, 1);
@@ -4130,9 +3986,9 @@ void RemoveTxdSlot(int);      // 0x766310
 
 // 0x5f76c0
 void Func_5f76c0() {
-    CPlantRec14_5f9* node = (CPlantRec14_5f9*)g_c908ec_5f;
+    CPlantColEntEntry* node = (CPlantColEntEntry*)g_c908ec_5f;
     while (node != 0) {
-        CPlantRec14_5f9* next = node->m_next;
+        CPlantColEntEntry* next = node->m_next;
         node->Func_5f7610();
         node = next;
     }
@@ -4167,23 +4023,23 @@ void Func_5f76c0() {
 // 0x5f7cc0
 int* Func_5f7cc0(int id, char searchActive) {
     if (searchActive != 0) {
-        for (int* active = g_c908ec_5f; active != 0; active = (int*)active[3]) {
-            if (*active == id)
-                return active;
+        for (CPlantColEntEntry* active = g_c908ec_5f; active != 0; active = active->m_next) {
+            if ((int)(intptr_t)active->m_entity == id)
+                return (int*)active;
         }
     }
-    int* freeHead = g_c908e8_5f;
-    // the id is passed to CPlantRec14_5f9::Func_5f7540 as the entity pointer (same bits)
-    if (freeHead != 0 && ((CPlantRec14_5f9*)freeHead)->Func_5f7540((CEntity*)id) != 0)
-        return freeHead;
+    CPlantColEntEntry* freeHead = g_c908e8_5f;
+    // the id is passed to CPlantColEntEntry::Func_5f7540 as the entity pointer (same bits)
+    if (freeHead != 0 && freeHead->Func_5f7540((CEntity*)id) != 0)
+        return (int*)freeHead;
     return 0;
 }
 
-void __fastcall Func_5f7610_node(CPlantRec14_5f9* r); // 0x5f7610
+void __fastcall Func_5f7610_node(CPlantColEntEntry* r); // 0x5f7610
 
 // 0x5f7d10
 void Func_5f7d10(CEntity* e) {
-    for (CPlantRec14_5f9* r = (CPlantRec14_5f9*)g_c908ec_5f; r != 0; r = r->m_next) {
+    for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r != 0; r = r->m_next) {
         if (r->m_entity == e) {
             Func_5f7610_node(r);
             return;
@@ -4223,7 +4079,7 @@ int Func_5f8bc0(int* param_1, int param_2, int param_3) {
                             entity->m_placement.UpdateMatrix(entity->m_matrix);
                         }
                         CVector vec2[2]; // the two transformed corners (vecA, vecB)
-                        CSphere_5f8 sphere;
+                        CSphere sphere;
                         CBox boxOut;
                         TransformPoints(vec2, 2, entity->m_matrix, (CVector*)boxData);
                         boxOut.Set(vec2[0], vec2[1]);

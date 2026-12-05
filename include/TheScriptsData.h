@@ -10,11 +10,12 @@ struct tUsedObject { // 0xabc4e0: models the mission script requested by name
     int nModelIndex; // +0x18
 };
 typedef char tUsedObject_size_check[sizeof(tUsedObject) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
+extern tUsedObject gUsedObjects[]; // 0xabc4e0
 
 struct tScriptSphere { // 0xb08bc0 [16]
     bool m_bUsed;      // +0x0
     char m_f1;         // +0x1
-    short m_nUniqueId; // +0x2 the reference counter of the script handle
+    unsigned short m_nUniqueId; // +0x2 the reference counter of the script handle (1..0xfffe)
     unsigned m_nId;    // +0x4
     CVector m_vCoords; // +0x8
     float m_fRadius;   // +0x14
@@ -73,7 +74,7 @@ extern tScriptRectangle IntroRectangles[128]; // 0xb0a6c0 (name from gta-reverse
 // one per thing type of gta-reversed's eScriptThingType: 0 sphere, 1 effect system, 2 search light, 3 checkpoint, 4 sequence task, 5 fire
 struct tScriptEffectSystem { // 0xabbaa0 [..]
     bool m_bUsed;            // +0x0
-    short m_nId;             // +0x2 the reference counter of the script handle
+    unsigned short m_nId;    // +0x2 the reference counter of the script handle
     void* m_pFxSystem;       // +0x4 (FxSystem_c*)
 };
 typedef char tScriptEffectSystem_size_check[sizeof(tScriptEffectSystem) == 0x8 || sizeof(void*) != 4 ? 1 : -1];
@@ -85,7 +86,7 @@ struct tScriptSearchlight { // 0xb0c6c0 [8]; names from gta-reversed (tScriptSea
     bool m_bClipIfColliding; // +0x1
     bool m_bEnableShadow;   // +0x2
     unsigned char m_nCurrentState; // +0x3 low 7 bits eScriptSearchLightState, top bit a flag (gta-reversed: bit-fields; a byte here keeps the codegen)
-    short m_nId;            // +0x4 the reference counter of the script handle
+    unsigned short m_nId;   // +0x4 the reference counter of the script handle
     CVector m_Origin;       // +0x8
     CVector m_Target;       // +0x14
     float m_fTargetRadius;  // +0x20
@@ -109,7 +110,7 @@ extern short NumberOfScriptSearchLights;             // 0xb02d9c the search ligh
 struct tScriptCheckpoint {     // 0xabba00 [..]
     bool m_bUsed;              // +0x0
     char m_field_1;            // +0x1
-    short m_nId;               // +0x2
+    unsigned short m_nId;      // +0x2
     CCheckpoint* m_Checkpoint; // +0x4
 };
 typedef char tScriptCheckpoint_size_check[sizeof(tScriptCheckpoint) == 0x8 || sizeof(void*) != 4 ? 1 : -1];
@@ -118,7 +119,7 @@ extern tScriptCheckpoint gScrN[0x14]; // 0xabba00
 struct tScriptSequence { // 0xabb8f8 [..]
     bool m_bUsed;        // +0x0
     char pad_1;
-    short m_nId; // +0x2
+    unsigned short m_nId; // +0x2
 };
 typedef char tScriptSequence_size_check[sizeof(tScriptSequence) == 0x4 || sizeof(void*) != 4 ? 1 : -1];
 extern tScriptSequence ScriptSequenceTaskArray[0x40]; // 0xabb8f8

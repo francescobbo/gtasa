@@ -49,24 +49,24 @@ void Func_5b9ef0(int model, CObject* o) {
     if (idx == -1) {
         o->m_mass = 99999.0f;
         o->m_turnMass = 99999.0f;
-        o->m_objectData = ((CObjectInfo*)gObjectData);
+        o->m_objectData = gObjectData;
         o->m_physicalFlags = (o->m_physicalFlags & ~2) | 0x80000c;
         return;
     }
-    CObjectInfo* r = &((CObjectInfo*)gObjectData)[idx];
+    CObjectInfo* r = &gObjectData[idx];
     o->m_objectData = r;
     o->m_mass = r->mass;
     o->m_turnMass = r->turnMass;
-    *(float*)&o->m_airResistance = r->field_8;
-    o->m_elasticity = r->field_c;
-    o->m_buoyancyConstant = r->field_10;
-    *(unsigned char*)&o->m_damageEffect = r->field_1c;
+    *(float*)&o->m_airResistance = r->airResistance;
+    o->m_elasticity = r->elasticity;
+    o->m_buoyancyConstant = r->buoyancy;
+    *(unsigned char*)&o->m_damageEffect = r->colDamageEffect;
     if (r->mass >= 99998.0f) {
         o->m_physicalFlags = (o->m_physicalFlags & ~2) | 0xc;
-        if (!r->field_1c)
+        if (!r->colDamageEffect)
             o->m_physicalFlags |= 0x800000;
     }
-    switch (r->kind) {
+    switch (r->specialColResponse) {
         case 6:
             o->m_physicalFlags |= 0x20;
             o->m_objectFlags &= ~0xc000;
@@ -206,14 +206,8 @@ extern float g_9435d0;            // 0x9435d0
 // 0x89b5e0 target: ??__Eg_c41b14@@YAXXZ
 float g_c41b14 = g_9435d0 * 10.0; // 0xc41b14
 
-// Field offsets follow the original object layout.
-class CBulkView_5b9e0b {
-public:
-    void Func_5ba060(float param_2, float param_3, float param_4);
-};
-
 // 0x5ba060
-void CBulkView_5b9e0b::Func_5ba060(float param_2, float param_3, float param_4) {
+void CMatrix::ScaleXYZ(float param_2, float param_3, float param_4) {
     int param_1 = (intptr_t)this;
     float* pfVar1;
     int iVar2;
@@ -231,7 +225,7 @@ void CBulkView_5b9e0b::Func_5ba060(float param_2, float param_3, float param_4) 
 }
 
 // 0x5bb3e0
-char CProcObjMan_5bb::Func_5bb3e0(CPlantRec54_5f9* r) {
+char CProcObjMan_5bb::Func_5bb3e0(CPlantLocTri* r) {
     char cVar1 = '\0';
     int i = 0;
     int local_8 = 0;
@@ -250,7 +244,7 @@ char CProcObjMan_5bb::Func_5bb3e0(CPlantRec54_5f9* r) {
 
 
 // 0x5bb430
-void CProcObjMan_5bb::Func_5bb430(CPlantRec54_5f9* r) {
+void CProcObjMan_5bb::Func_5bb430(CPlantLocTri* r) {
     // shape of the original: a walk over the table with a pointer at each entry's list head (+0x44) and an int count
     int* param_1 = (int*)this;
     int local_8 = 0;

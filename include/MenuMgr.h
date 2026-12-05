@@ -1,5 +1,6 @@
 #pragma once
 #include "StaticObjects.h"
+#include "Sprite2d.h"
 #include "RGBA.h"
 // CMenuMgr: shared class of the units' copies CMenuMgr_4054, CMenuMgr_407, CMenuMgr_41b8, CMenuMgr_46d, CMenuMgr_48f (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
@@ -92,7 +93,10 @@ public:
     char field_50;  // +0x50
     char field_51;  // +0x51
     char field_52;  // +0x52
-    char pad_53[0x11];
+    char pad_53[0xa];
+    unsigned char field_5d; // +0x5d (0xc33995; cleared together with +0x5e as one word)
+    unsigned char field_5e; // +0x5e
+    char pad_5f[5];
     float field_64; // +0x64
     float field_68; // +0x68
     float field_6c; // +0x6c
@@ -125,7 +129,7 @@ public:
     char pad_e5[0x2];
     char field_e7; // +0xe7
     char pad_e8[0xc];
-    CStatic_756970 sprites[25]; // +0xf4 the front-end sprites (CSprite2d via SPR)
+    CSprite2d sprites[25]; // +0xf4 the front-end sprites (CSprite2d via SPR)
     char pad_158[0x1982];
     char field_1ada; // +0x1ada
     char pad_1adb[1];

@@ -1873,7 +1873,7 @@ bool CTaskSimpleCarSlowBeDraggedOut::ProcessPed(void* p) {
     }
     if (((CPed*)p)->field_46c & 0x100) {
         if (field_c->currentTime > g_8a33c8_674)
-            field_1c->field_14 = 2;
+            field_1c->mode = 2;
         if (field_18) {
             int group;
             GetAnimIds_66d400(&group, (int*)&p);

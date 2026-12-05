@@ -8,7 +8,7 @@
 #include "AEAudioHardware.h"
 #include "AESoundManager.h"
 #include "AudioEngine.h"
-#include "StaticObjects.h"
+#include "AEPedSpeechSlot.h"
 #include "SurfaceInfos.h"
 #include <math.h>
 #include "Ped.h"
@@ -815,7 +815,7 @@ float g_bf09d4 = g_91e7b8 * 10.0; // 0xbf09d4
 // a speech slot reset (+0xc, +0xe, +0x14, +0x16 to -1, the rest cleared)
 
 // 0x4ee160
-CStatic_4ee150::~CStatic_4ee150() {}
+CAEPedSpeechSlot::~CAEPedSpeechSlot() {}
 
 // the base audio entity's destructor body (vtable, then its sound at +0x8); unreferenced copy
 

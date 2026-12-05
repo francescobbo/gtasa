@@ -8,6 +8,7 @@
 #include "Vector.h"
 #include "Timer.h"
 #include "LineUp.h"
+#include "InteriorInfo.h"
 class CPed;
 class CVehicle;
 struct CFxSystem;
@@ -50,23 +51,18 @@ public:
     void Func_6a2eb0(CPed* ped);              // 0x6a2eb0
     int GetTaskType();
     bool MakeAbortable(void* ped, int priority, void* event); // 0x6a15a0 (vtable slot; 2 = urgent: drops the anim)
-    // layout from Clone 0x6a14f0 (allocates 0x38, ctor stores) and MakeAbortable
-    int field_8;            // +0x8
-    int field_c;            // +0xc
-    unsigned char field_10; // +0x10
+    // layout from Clone 0x6a14f0 (allocates 0x38, ctor stores), MakeAbortable and ProcessPed 0x6a2f50
+    int field_8;                     // +0x8 time to sit (-1: until told to stop)
+    InteriorInfo_t* field_c;         // +0xc
+    unsigned char field_10;          // +0x10 play the sit-down anim first
     char pad_11[3];
     CAnimBlendAssociation* field_14; // +0x14 anim
-    int field_18;                    // +0x18 -1
-    int field_1c;                    // +0x1c
-    int field_20;                    // +0x20
-    short field_24;                  // +0x24
-    char pad_26[2];
-    int field_28;   // +0x28
-    int field_2c;   // +0x2c
-    short field_30; // +0x30
-    char pad_32[2];
-    short field_34; // +0x34
-    char field_36;  // +0x36 abort requested
+    int field_18;                    // +0x18 id of the anim that ended (-1: none)
+    CTimer field_1c;                 // +0x1c sit timer
+    CTimer field_28;                 // +0x28 idle fidget timer (0x6a2d90)
+    char field_34;                   // +0x34 the follow-up anim runs
+    char field_35;                   // +0x35 done
+    char field_36;                   // +0x36 abort requested
     char pad_37;
 };
 typedef char CTaskInteriorSitAtDesk_size_check[sizeof(CTaskInteriorSitAtDesk) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
@@ -79,7 +75,20 @@ public:
     CTaskInteriorSitInChair(int, int, unsigned char);
     CTask* Clone();
     bool MakeAbortable(void*, int, void*); // 0x6a1170
+    // layout from the ctor 0x6a1000 (Clone allocates 0x2c), the dtor and ProcessPed 0x6a2250
+    int field_8;                     // +0x8 time to sit (-1: until told to stop)
+    InteriorInfo_t* field_c;         // +0xc
+    unsigned char field_10;          // +0x10 play the sit anim first
+    char pad_11[3];
+    CAnimBlendAssociation* field_14; // +0x14 anim
+    int field_18;                    // +0x18 id of the anim that ended (-1: none)
+    CTimer field_1c;                 // +0x1c sit timer
+    char field_28;                   // +0x28 the follow-up anim runs
+    char field_29;                   // +0x29 done
+    char field_2a;                   // +0x2a leaving
+    char pad_2b;
 };
+typedef char CTaskInteriorSitInChair_size_check[sizeof(CTaskInteriorSitInChair) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskLeanOnVehicle : public CTaskSimple { // vtable 0x8bac5c
 public:
@@ -1579,7 +1588,24 @@ public:
     bool Func_6a6e50(CPed* ped); // 0x6a6e50
     void Func_6aa5a0(CPed* ped); // 0x6aa5a0
     void Func_6aadd0(CPed* ped); // 0x6aadd0
-    char pad_8[0x38];
+    char field_8; // +0x8 aborted (set by MakeAbortable 0x6aa4d0)
+    char pad_9[3];
+    char field_c;        // +0xc weapon put away
+    char field_d;        // +0xd
+    signed char field_e; // +0xe
+    char pad_f;
+    float field_10; // +0x10 sideways lean
+    float field_14; // +0x14
+    float field_18; // +0x18 (0x6a6fd0 rotates the ped's frames by it)
+    float field_1c; // +0x1c
+    float field_20; // +0x20
+    float field_24; // +0x24
+    float field_28; // +0x28
+    float field_2c; // +0x2c
+    float field_30; // +0x30
+    float field_34; // +0x34
+    float field_38; // +0x38
+    float field_3c; // +0x3c
     void* field_40; // +0x40 (a clump/frame holder: GetFrameFromName(.., "jetball1"))
     char pad_44[0x4];
     int field_48; // +0x48

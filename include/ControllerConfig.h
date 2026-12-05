@@ -27,7 +27,7 @@ public:
     void Func_53ea30(unsigned short action, char* out, int size); // 0x53ea30
     void Func_53eaf0(int action, int key, int slot);
     void Func_53ed00();
-    void Func_53d9f0(const struct CStruct_54fd90& mouse, bool unused);
+    void Func_53d9f0(const struct CMouseControllerState& mouse, bool unused); // 0x53d9f0 default mouse bindings for the buttons the mouse has (MouseState.h)
     void Func_541470();
     void Func_53ff90(int buttons); // 0x53ff90
     void Func_53eb60();
@@ -57,10 +57,29 @@ public:
     void Func_540990();
     void Func_540360(int key, unsigned int slot); // 0x540360
     void Func_540520(int key, unsigned int slot); // 0x540520
-    void Func_53d7b0(int); // 0x53d7b0 (called from unit_777f30.cpp; defined as a view in unit_516ff4.cpp)
+    void Func_53d7b0(int); // 0x53d7b0 (called from unit_777f30.cpp)
+    // the per-group checks of RemoveBindingConflicts (0x541180): each compares key against the bindings of the actions of one group in the slot and calls Func_53e3c0 on a hit
+    void Func_540b70(int action, int key, int slot); // 0x540b70
+    void Func_540c30(int action, int key, int slot); // 0x540c30
+    void Func_540db0(int action, int key, int slot); // 0x540db0
+    void Func_540ec0(int action, int key, int slot); // 0x540ec0
+    void Func_5410b0(int action, int key, int slot); // 0x5410b0
+    void Func_541110(int action, int key, int slot); // 0x541110
+    char* Func_5413e0(int action);             // 0x5413e0 the label of the action's first binding in use among the first two (Func_53e440), 0 when none
+    CControllerConfig* Func_541430();           // 0x541430 the constructor out of line (the inline one above runs in the static initializer)
+    char GetNumOfSettingsForAction(int action);                       // 0x53d740 how many of the action's four bindings are in use (name from gta-reversed)
+    void SetMouseButtonAssociatedWithAction(int action, int button);  // 0x53d870 binding slot 2, priority = bindings in use + 1 (name from gta-reversed)
     char GetIsKeyboardKeyJustDown(int key);       // 0x53c6a0 (name ours: behaviour)
     char field_0;                                 // +0x0
-    char pad_1[0xb78 - 1];
+    char pad_1[3];
+    unsigned char field_4[0x110];   // +0x4 the previous joystick state (a DIJOYSTATE2: unit_77c230.cpp reads it there)
+    unsigned char field_114[0x110]; // +0x114 the current joystick state (rgbButtons from +0x30: 0x53d7b0)
+    unsigned field_224;             // +0x224 button bits, the earlier state (0x53b320 tests `field_228 & m && !(field_224 & m)`)
+    unsigned field_228;             // +0x228 button bits, the later state
+    char field_22c;                 // +0x22c zero: the buttons come from the joystick states (+0x4 / +0x114); nonzero: from the bits at +0x224 / +0x228
+    char pad_22d[0xb65 - 0x22d];
+    unsigned char field_b65[0x11];  // +0xb65 one flag per pad button (0x53d7b0)
+    char pad_b76[0xb78 - 0xb76];
     CControllerBinding field_b78[0x3b][4]; // +0xb78
     char field_12d8[4][4];                 // +0x12d8, cleared by 0x53ed00
     char field_12e8;                       // +0x12e8: mouse has button 1

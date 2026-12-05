@@ -24,6 +24,7 @@ public:
     void Func_62a550(void* pad);                                 // 0x62a550 the group recruit / disband buttons
     void Func_62adb0(void* pad);                                 // 0x62adb0 weapon switching
     void Func_628270(int type);                                  // 0x628270 the change to a new weapon type
+    void Func_62a0f0(int slot);                                  // 0x62a0f0 Func_628270 for the type of weapon slot (-1: none)
     void Func_627620(char a, float f);                           // 0x627620  (from Automobile.cpp)
     void UpdatePlayerInfo();                                          // 0x6261d0 (unit_45f3e0.cpp calls it on the player ped after its anim group changed)
     float Func_627570(int a);                                    // 0x627570  (from unit_627771.cpp)

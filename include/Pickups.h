@@ -47,3 +47,18 @@ public:
     static void ReInit();                                                         // 0x45b5d0
 };
 void ModifyStringLabelForControlSetting(char* label); // 0x458f90 (name from gta-reversed)
+
+// queued pickup texts (0x24 each at 0x9f0098, count ms_NumMessages 0x9f0090): position, scale, colour, flags (bit 1:
+// text is a key with numbers), a money value or a text
+// names from gta-reversed (tPickupMessage; its Pos is x, y here; Flags bit 0 IsOutOfStock, bit 1 IsPropertyForSale)
+struct tPickupMessage {
+    float x, y;                // +0x0
+    int WeaponType;            // +0x8
+    float Width, Height;       // +0xc
+    unsigned char r, g, b, a;  // +0x14
+    unsigned char Flags, Bonus, pad[2]; // +0x18
+    int Price;                 // +0x1c
+    const char* Text;          // +0x20
+};
+typedef char tPickupMessage_size_check[sizeof(tPickupMessage) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
+extern tPickupMessage ms_Messages[]; // 0x9f0098

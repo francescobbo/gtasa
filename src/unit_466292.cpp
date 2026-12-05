@@ -22,53 +22,26 @@
 #include "DecisionMakers.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"
-struct CRoute100_467;
-struct CRoute420_468;
-struct CRoute24_468;
-class CFlagByteEntry;
-class CCameraCutFlags;
-extern ObjectPool<CRoute100_467>* g_c018c8; // 0xc018c8
-extern ObjectPool<CRoute420_468>* g_c018cc; // 0xc018cc
-extern ObjectPool<CRoute24_468>* g_c018d0;  // 0xc018d0
-
-// name inferred: 0x20-byte element, only its first byte is written (by 0x4682d0)
-class CFlagByteEntry { // size 0x20
-public:
-    char field_0; // +0x0
-    char pad_1[0x1f];
-};
-
-// name inferred: same layout as CCamera (Camera.h +0x24 is inside its unnamed bytes): the one camera field
-// setter (0x4683b0) whose field has no name in Camera.h yet; 0x4682f0 copies its first int
-class CCameraCutFlags {
-public:
-    void Func_4683b0(float a0);
-    int field_0; // +0x0
-    char pad_4[0x20];
-    float field_24; // +0x24
-};
-
-// name inferred: array of CFlagByteEntry at +4; Func_4682d0 sets the byte of entry a0
-class CFlagByteTable {
-public:
-    void Func_4682d0(int a0, char a1);
-    char pad_0[0x4];
-    CFlagByteEntry field_4[1]; // +0x4
-};
+#include "PointRoute.h"
+#include "PatrolRoute.h"
+#include "FlagByteTable.h"
+#include "CameraCutFlags.h"
+#include "QueuedRoadBlock.h"
+#include "NodeAddress.h"
+#include "RGBA.h"
+extern ObjectPool<CPointRoute>* g_c018c8;   // 0xc018c8
+extern ObjectPool<CPatrolRoute>* g_c018cc;  // 0xc018cc
+extern ObjectPool<CNodeRoute>* g_c018d0;    // 0xc018d0
 
 // road blocks while wanted in a vehicle: a 16th of the road block nodes (0xabaf30, count 0xabaf20, done
 // flags 0xabadd8) per frame within 90 m get a block across the road (two around a median, or one spanning
 // to a matching node within 30 m with no line-of-sight hit); then one of the 16 queued blocks (0xabb448,
 // 0x1c each) is placed once the player is back within 90 m
 extern int gNumRoadBlockNodes_abaf20; // 0xabaf20
-extern unsigned gRoadBlockNodes[];    // 0xabaf30 (area | index << 16)
+extern CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed RoadBlockNodes)
 extern char gRoadBlockDone[0x145];    // 0xabadd8
 extern char gRoadBlocksActive;        // 0xabaf24
-struct CQueuedRoadBlock_467 {
-    CVector a, b;
-    char used, armed, flag, pad;
-};
-extern CQueuedRoadBlock_467 gQueuedRoadBlocks_abb448[16];                 // 0xabb448
+extern CQueuedRoadBlock gQueuedRoadBlocks_abb448[16];                // 0xabb448
 extern char* gPathNodes[];                                                // 0x9e7294 (ThePaths +0x804)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                // 0x560ce0
 bool GetRoadBlockNodeInfo(unsigned node, float* width, CVector* dir); // 0x4658c0
@@ -477,7 +450,7 @@ void GenerateRoadBlocks() {
         int hi = (int)((gFrameCounter & 0xf) * 0x145 + 0x145) / 16;
         gRoadBlocksActive = 1;
         for (int i = lo; i < (gNumRoadBlockNodes_abaf20 < hi ? gNumRoadBlockNodes_abaf20 : hi); i++) {
-            unsigned addr = gRoadBlockNodes[i];
+            unsigned addr = gRoadBlockNodes[i].m_wAreaId | (gRoadBlockNodes[i].m_wNodeId << 16);
             char* base = gPathNodes[addr & 0xffff];
             if (!base)
                 continue;
@@ -520,7 +493,7 @@ void GenerateRoadBlocks() {
                 }
                 int j;
                 for (j = 0; j < gNumRoadBlockNodes_abaf20; j++) {
-                    unsigned addr2 = gRoadBlockNodes[j];
+                    unsigned addr2 = gRoadBlockNodes[j].m_wAreaId | (gRoadBlockNodes[j].m_wNodeId << 16);
                     if (i == j || gRoadBlockDone[j] || !gPathNodes[addr2 & 0xffff])
                         continue;
                     CPathNode* other = (CPathNode*)(gPathNodes[addr2 & 0xffff] + (addr2 >> 16) * 0x1c);
@@ -575,7 +548,7 @@ void GenerateRoadBlocks() {
             gRoadBlockDone[i] = 0;
         }
     }
-    CQueuedRoadBlock_467* q = &gQueuedRoadBlocks_abb448[gFrameCounter & 0xf];
+    CQueuedRoadBlock* q = &gQueuedRoadBlocks_abb448[gFrameCounter & 0xf];
     if (!q->used)
         return;
     CVector t;
@@ -594,77 +567,68 @@ void GenerateRoadBlocks() {
     }
 }
 
-// 0x467d80 target: ?IsFreeAt@?$ObjectPool@UCRoute100_467@@@@QAE_NH@Z
-template bool ObjectPool<CRoute100_467>::IsFreeAt(int i);
+// 0x467d80 target: ?IsFreeAt@?$ObjectPool@UCPointRoute@@@@QAE_NH@Z
+template bool ObjectPool<CPointRoute>::IsFreeAt(int i);
 
-struct CRoute100_467 {
-    char d[100];
-};
-struct CRoute24_468 {
-    char d[0x24];
-};
-struct CRoute420_468 {
-    char d[0x1a4];
-};
 // the route pools' flag accessors, out of line (pools 0xc018c8 / 0xc018cc / 0xc018d0)
-// 0x467da0 target: ?GetId@?$ObjectPool@UCRoute100_467@@@@QAEHH@Z
-template int ObjectPool<CRoute100_467>::GetId(int i);
-// 0x467dc0 target: ?SetFreeAt@?$ObjectPool@UCRoute100_467@@@@QAEXH_N@Z
-template void ObjectPool<CRoute100_467>::SetFreeAt(int i, bool v);
+// 0x467da0 target: ?GetId@?$ObjectPool@UCPointRoute@@@@QAEHH@Z
+template int ObjectPool<CPointRoute>::GetId(int i);
+// 0x467dc0 target: ?SetFreeAt@?$ObjectPool@UCPointRoute@@@@QAEXH_N@Z
+template void ObjectPool<CPointRoute>::SetFreeAt(int i, bool v);
 
-// 0x467df0 target: ?SetIdAt@?$ObjectPool@UCRoute100_467@@@@QAEXHE@Z
-template void ObjectPool<CRoute100_467>::SetIdAt(int i, unsigned char id);
+// 0x467df0 target: ?SetIdAt@?$ObjectPool@UCPointRoute@@@@QAEXHE@Z
+template void ObjectPool<CPointRoute>::SetIdAt(int i, unsigned char id);
 
-// 0x467e10 target: ?IsFreeAt@?$ObjectPool@UCRoute420_468@@@@QAE_NH@Z
-template bool ObjectPool<CRoute420_468>::IsFreeAt(int i);
+// 0x467e10 target: ?IsFreeAt@?$ObjectPool@VCPatrolRoute@@@@QAE_NH@Z
+template bool ObjectPool<CPatrolRoute>::IsFreeAt(int i);
 
-// 0x467e30 target: ?GetId@?$ObjectPool@UCRoute420_468@@@@QAEHH@Z
-template int ObjectPool<CRoute420_468>::GetId(int i);
-// 0x467e50 target: ?SetFreeAt@?$ObjectPool@UCRoute420_468@@@@QAEXH_N@Z
-template void ObjectPool<CRoute420_468>::SetFreeAt(int i, bool v);
+// 0x467e30 target: ?GetId@?$ObjectPool@VCPatrolRoute@@@@QAEHH@Z
+template int ObjectPool<CPatrolRoute>::GetId(int i);
+// 0x467e50 target: ?SetFreeAt@?$ObjectPool@VCPatrolRoute@@@@QAEXH_N@Z
+template void ObjectPool<CPatrolRoute>::SetFreeAt(int i, bool v);
 
-// 0x467e80 target: ?SetIdAt@?$ObjectPool@UCRoute420_468@@@@QAEXHE@Z
-template void ObjectPool<CRoute420_468>::SetIdAt(int i, unsigned char id);
+// 0x467e80 target: ?SetIdAt@?$ObjectPool@VCPatrolRoute@@@@QAEXHE@Z
+template void ObjectPool<CPatrolRoute>::SetIdAt(int i, unsigned char id);
 
-// 0x467ea0 target: ?IsFreeAt@?$ObjectPool@UCRoute24_468@@@@QAE_NH@Z
-template bool ObjectPool<CRoute24_468>::IsFreeAt(int i);
+// 0x467ea0 target: ?IsFreeAt@?$ObjectPool@UCNodeRoute@@@@QAE_NH@Z
+template bool ObjectPool<CNodeRoute>::IsFreeAt(int i);
 
-// 0x467ec0 target: ?GetId@?$ObjectPool@UCRoute24_468@@@@QAEHH@Z
-template int ObjectPool<CRoute24_468>::GetId(int i);
-// 0x467ee0 target: ?SetFreeAt@?$ObjectPool@UCRoute24_468@@@@QAEXH_N@Z
-template void ObjectPool<CRoute24_468>::SetFreeAt(int i, bool v);
+// 0x467ec0 target: ?GetId@?$ObjectPool@UCNodeRoute@@@@QAEHH@Z
+template int ObjectPool<CNodeRoute>::GetId(int i);
+// 0x467ee0 target: ?SetFreeAt@?$ObjectPool@UCNodeRoute@@@@QAEXH_N@Z
+template void ObjectPool<CNodeRoute>::SetFreeAt(int i, bool v);
 
-// 0x467f10 target: ?SetIdAt@?$ObjectPool@UCRoute24_468@@@@QAEXHE@Z
-template void ObjectPool<CRoute24_468>::SetIdAt(int i, unsigned char id);
+// 0x467f10 target: ?SetIdAt@?$ObjectPool@UCNodeRoute@@@@QAEXHE@Z
+template void ObjectPool<CNodeRoute>::SetIdAt(int i, unsigned char id);
 
-// 0x467f30 target: ?New@?$ObjectPool@UCRoute100_467@@@@QAEPAUCRoute100_467@@XZ
+// 0x467f30 target: ?New@?$ObjectPool@UCPointRoute@@@@QAEPAUCPointRoute@@XZ
 
-// 0x467f90 target: ?Delete@?$ObjectPool@UCRoute100_467@@@@QAEXPAUCRoute100_467@@@Z
-template void ObjectPool<CRoute100_467>::Delete(CRoute100_467* p);
+// 0x467f90 target: ?Delete@?$ObjectPool@UCPointRoute@@@@QAEXPAUCPointRoute@@@Z
+template void ObjectPool<CPointRoute>::Delete(CPointRoute* p);
 
-// 0x467fc0 target: ?New@?$ObjectPool@UCRoute420_468@@@@QAEPAUCRoute420_468@@XZ
+// 0x467fc0 target: ?New@?$ObjectPool@VCPatrolRoute@@@@QAEPAVCPatrolRoute@@XZ
 
-// 0x468020 target: ?Delete@?$ObjectPool@UCRoute420_468@@@@QAEXPAUCRoute420_468@@@Z
-template void ObjectPool<CRoute420_468>::Delete(CRoute420_468* p);
+// 0x468020 target: ?Delete@?$ObjectPool@VCPatrolRoute@@@@QAEXPAVCPatrolRoute@@@Z
+template void ObjectPool<CPatrolRoute>::Delete(CPatrolRoute* p);
 
-// 0x468050 target: ?New@?$ObjectPool@UCRoute24_468@@@@QAEPAUCRoute24_468@@XZ
+// 0x468050 target: ?New@?$ObjectPool@UCNodeRoute@@@@QAEPAUCNodeRoute@@XZ
 
-// 0x4680b0 target: ?Delete@?$ObjectPool@UCRoute24_468@@@@QAEXPAUCRoute24_468@@@Z
-template void ObjectPool<CRoute24_468>::Delete(CRoute24_468* p);
+// 0x4680b0 target: ?Delete@?$ObjectPool@UCNodeRoute@@@@QAEXPAUCNodeRoute@@@Z
+template void ObjectPool<CNodeRoute>::Delete(CNodeRoute* p);
 
 // 0x4680e0
 void* AllocateObjectDetourRoute() { return g_c018c8->New(); }
 
 // frees a route (pool 0xc018c8, 100 bytes)
 // 0x4680f0
-void Func_4680f0(int route) { g_c018c8->Delete((CRoute100_467*)route); }
+void Func_4680f0(int route) { g_c018c8->Delete((CPointRoute*)route); }
 
 // 0x468130
 void* Func_468130() { return g_c018cc->New(); }
 
 // 0x468140
 void FreeRoute420(void* route) {
-    g_c018cc->Delete((CRoute420_468*)route);
+    g_c018cc->Delete((CPatrolRoute*)route);
 }
 
 // 0x468180
@@ -672,7 +636,7 @@ void* Func_468180() { return g_c018d0->New(); }
 
 // frees a point route (pool 0xc018d0, 0x24 bytes)
 // 0x468190
-void Func_468190(int route) { g_c018d0->Delete((CRoute24_468*)route); }
+void Func_468190(int route) { g_c018d0->Delete((CNodeRoute*)route); }
 
 // 0x4681d0
 void CVector::Func_4681d0(float a0, float a1, float a2) {
@@ -819,17 +783,10 @@ int CTaskSimpleFinishBrain::GetTaskType() { return 1801; }
 // 0x4685e0 target: ??_GCTaskSimpleFinishBrain@@UAEPAXI@Z
 
 // Field offsets follow the original object layout.
-class CBulkView_466292 {
-public:
-    void Func_468210(unsigned char* param_2);
-};
-
 // 0x468210
-void CBulkView_466292::Func_468210(unsigned char* param_2) {
-    unsigned char* param_1 = (unsigned char*)this;
-    param_1[0] = param_2[0];
-    param_1[1] = param_2[1];
-    param_1[2] = param_2[2];
-    param_1[3] = param_2[3];
-    return;
+void CRGBA::Func_468210(CRGBA* param_2) {
+    r = param_2->r;
+    g = param_2->g;
+    b = param_2->b;
+    a = param_2->a;
 }

@@ -38,6 +38,7 @@
 #include "PedGroup.h"
 #include "BaseModelInfo.h"
 #include "PatrolRoute.h"
+#include "Pool.h"
 #include "TaskManager.h"
 #include "Physical.h"
 #include "events/EventClasses.h"
@@ -126,14 +127,12 @@ static inline CPathNode* NodeOf_699(int addr) {
 }
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820 line of sight
 float Func_54cae0_695(float x1, float y1, float x2, float y2);                                           // 0x54cae0
-// the route pools (0x4680e0 / 0x468180 forward to these; called directly here because their definitions
-// in unit_466292.cpp are declared without the returned pointer)
-struct CRoutePool_698 {
-    void* Func_467f30(); // 0x467f30
-    void* Func_468050(); // 0x468050
-};
-extern CRoutePool_698* g_c018c8;                                    // 0xc018c8 (0x64: count, 8 points)
-extern CRoutePool_698* g_c018d0;                                    // 0xc018d0 (0x24: count, 8 node addresses)
+// the route pools (0x4680e0 / 0x468180 forward to these; called directly here: 0x467f30 / 0x468050 are
+// the pools' New, defined in unit_466292.cpp)
+extern template CPointRoute* ObjectPool<CPointRoute>::New(); // 0x467f30
+extern template CNodeRoute* ObjectPool<CNodeRoute>::New();   // 0x468050
+extern ObjectPool<CPointRoute>* g_c018c8;                    // 0xc018c8 (0x64: count, 8 points)
+extern ObjectPool<CNodeRoute>* g_c018d0;                     // 0xc018d0 (0x24: count, 8 node addresses)
 int Func_60edf0(CVector* a, CVector* b, float maxDz, int maxSteps); // 0x60edf0 walkability
 bool Func_60f820(CEntity* e, CVector* p, float r);                  // 0x60f820
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers
@@ -1040,11 +1039,9 @@ void* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(void* p) {
     return new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_18, g_8a1d44_6961, g_8a23c4_6961);
 }
 
-struct CStrBuf_699 {
-    void Func_6966f0(char* src);
-}; // copies the string at src into this, then the one at src+0x18 into this+0x18
+// copies the string at src into this, then the one at src+0x18 into this+0x18
 // 0x6966f0
-void CStrBuf_699::Func_6966f0(char* src) {
+void CNamePair_697::Func_6966f0(char* src) {
     char* p = src;
     char* base = (char*)this - (intptr_t)src;
     char c;
@@ -1314,7 +1311,7 @@ CTaskComplexFollowPointRoute::CTaskComplexFollowPointRoute(int moveState, const 
         for (int i = 0; i < 4; ++i)
             field_2c[i] = 0.0f;
     }
-    CPointRoute* route = (CPointRoute*)g_c018c8->Func_467f30();
+    CPointRoute* route = g_c018c8->New();
     const CPointRoute* source = (const CPointRoute*)points;
     route->count = source->count;
     for (int i = 0; i < route->count; ++i)
@@ -1356,17 +1353,17 @@ CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(int moveState, CVector*
         (*(float*)&this->pad_4a[14]) = 0.0f;
         (*(float*)&this->pad_4a[18]) = 0.0f;
     }
-    int* pr = (int*)g_c018c8->Func_467f30();
+    CPointRoute* pr = g_c018c8->New();
     if (pr)
-        *pr = 0;
+        pr->count = 0;
     this->field_30 = (void*)pr;
-    int* nr = (int*)g_c018d0->Func_468050();
+    CNodeRoute* nr = g_c018d0->New();
     if (nr) {
-        nr[0] = 0;
+        nr->count = 0;
         for (int i = 0; i < 8; i++)
-            *(unsigned short*)(nr + 1 + i) = 0xffff;
+            *(unsigned short*)&nr->nodes[i] = 0xffff;
     }
-    (this->field_2c) = nr;
+    (this->field_2c) = (int*)nr;
     (*(unsigned short*)&this->pad_34[0]) = 0xffff;
     (*(int*)&this->pad_c[28]) = gForbiddenNode;
 }
@@ -2387,14 +2384,7 @@ void CTaskComplexWanderStandard::UpdateWander(CPed* ped) {
 }
 
 // CTaskComplexWanderProstitute (vtable stored by hand: the class is still abstract in the header)
-extern void* gVtbl_CEventAcquaintancePedRespect[];     // 0x8b773c
 bool Func_68a4a0(CPed* ped, CPed* other);              // 0x68a4a0
-// kept: CEventAcquaintancePed (events/EventClasses.h) is abstract here (no CloneEditable etc.), so it cannot be a local
-struct CEventAcqPed_69d {        // CEventAcquaintancePed (Events/unit_4b3370.cpp) built on the stack
-    CEventAcqPed_69d(CPed* ped); // 0x4b7090
-    ~CEventAcqPed_69d();         // 0x4b7100
-    char data[0x18];
-};
 // 0x69d180
 CTaskComplexWanderProstitute::CTaskComplexWanderProstitute(int moveState, unsigned char d, bool b) : CTaskComplexWanderStandard(moveState, d, b) {
     field_38 = 0;
@@ -2445,11 +2435,9 @@ void CTaskComplexWanderProstitute::ScanForStuff(void* p) {
             continue;
         if (!Func_68a4a0(ped, p))
             continue;
-        CEventAcqPed_69d ev(p);
-        *(void**)&ev = gVtbl_CEventAcquaintancePedRespect;
-        *(short*)(ev.data + 0xe) = 0x51d;
-        ((CEventGroup*)(in + 0x68))->Add((CEvent*)&ev, 0);
-        *(void**)&ev = gVtbl_CEventAcquaintancePedRespect;
+        CEventAcquaintancePedRespect ev(p);
+        ev.field_e = 0x51d;
+        ((CEventGroup*)(in + 0x68))->Add(&ev, 0);
     }
 }
 

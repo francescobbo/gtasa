@@ -49,6 +49,7 @@
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
 #include "Pools.h"
+#include "StencilShadowObject.h"
 extern float gWindX_d0d098, gWindY_d0d09c, gWindZ_d0d0a0;      // 0xd0d098 / 0xd0d09c / 0xd0d0a0
 
 // Unit 0x7587d0-0x760c90 (split from platform/unit_70a21d.cpp; start: low objmap boundary): script sounds, cull /
@@ -69,25 +70,7 @@ extern short g_d0d068;         // 0xd0d068
 extern char gScriptSounds_d0c498[3][0x3cc]; // 0xd0c498
 extern int gSoundIdx_d0c470[9];             // 0xd0c470
 void Rw_82e580(int a);                      // 0x82e580 (RenderWare)
-// a stencil-shadow record (0x1c, lists 0xd0bba4 in use / 0xd0bba0 free): entity +0 (referenced),
-// triangle count +4, kind +6 (1 vehicle, 2 object/other), +8 = 9 * triangles, +0xc, edge / vertex
-// data +0x10 (0x6c per triangle), links next +0x14 / prev +0x18. Names are placeholders.
-struct CListRec_759 {
-    int id;        // +0x0 the entity
-    short numTris; // +0x4
-    char kind;     // +0x6
-    char pad_7;
-    int f8;             // +0x8
-    int fc;             // +0xc
-    char* data;         // +0x10
-    CListRec_759* next; // +0x14
-    CListRec_759* prev; // +0x18
-    void Release();
-    CListRec_759* Init_759f90(int id, unsigned char kind); // 0x759f90
-};
-typedef char CListRec_759_size_check[sizeof(CListRec_759) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
-extern CListRec_759* gFreeRecs_d0bba0; // 0xd0bba0
-extern CListRec_759 gRecs_d0bbb8[64]; // 0xd0bbb8
+extern CStencilShadowObject* gFreeRecs_d0bba0; // 0xd0bba0
 void Func_75a4c0(char kind);      // 0x75a4c0
 
 // 0x75a5f0
@@ -113,10 +96,10 @@ int Func_75cab0(short a) { return a == 9; }
 // 0x7587d0
 bool Func_7587d0() {
     Rw_82e580(0);
-    gFreeRecs_d0bba0 = gRecs_d0bbb8;
+    gFreeRecs_d0bba0 = gStencilShadowObjects;
     gRecUsed_d0bba4 = 0;
     for (int i = 0; i < 64; i++) {
-        CListRec_759& r = gRecs_d0bbb8[i];
+        CStencilShadowObject& r = gStencilShadowObjects[i];
         r.id = 0;
         r.numTris = 0;
         r.kind = 0;
@@ -126,8 +109,8 @@ bool Func_7587d0() {
         if (i == 0)
             r.prev = 0;
         else
-            r.prev = &gRecs_d0bbb8[i - 1];
-        r.next = i == 63 ? 0 : &gRecs_d0bbb8[i + 1];
+            r.prev = &gStencilShadowObjects[i - 1];
+        r.next = i == 63 ? 0 : &gStencilShadowObjects[i + 1];
     }
     return true;
 }
@@ -163,7 +146,7 @@ extern CVector* gShadowWorld_d0bbb0;                                // 0xd0bbb0
 // the shadow volume of the record's entity (`vehicle`: bikes use their lean matrix) as triangles
 // into rec->data: lit triangles (and their silhouette edges, by toggling) at the mesh, the others
 // pushed len along the light; then each silhouette edge as a quad
-static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
+static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool vehicle) {
     CBike* e = ((CBike*)((char*)rec->id));
     CColData* sd = ((CColModel*)((CEntity*)(char*)e)->GetColModel())->m_pColData;
     if (!sd || sd->m_nNumShadowTriangles != rec->numTris)
@@ -266,8 +249,8 @@ static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
     return true;
 }
 // a vehicle's shadow volume (5 units long, 40 for helicopters and planes)
-// 0x7588e0 target: ?BuildVehicleShadow_7588e0@@YA_NPAUCListRec_759@@PAUCVector@@@Z
-__declspec(noinline) bool BuildVehicleShadow_7588e0(CListRec_759* rec, CVector*) {
+// 0x7588e0 target: ?BuildVehicleShadow_7588e0@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z
+__declspec(noinline) bool BuildVehicleShadow_7588e0(CStencilShadowObject* rec, CVector*) {
     char* e = (char*)rec->id;
     float len = 5.0f;
     if ((e[0x36] & 7) == 2 && (*(int*)(e + 0x594) == 4 || *(int*)(e + 0x594) == 3))
@@ -275,8 +258,8 @@ __declspec(noinline) bool BuildVehicleShadow_7588e0(CListRec_759* rec, CVector*)
     return BuildShadowVolume_758(rec, len, true);
 }
 // a world object's shadow volume (60 units long)
-// 0x759070 target: ?BuildObjectShadow_759070@@YA_NPAUCListRec_759@@PAUCVector@@@Z
-__declspec(noinline) bool BuildObjectShadow_759070(CListRec_759* rec, CVector*) { return BuildShadowVolume_758(rec, 60.0f, false); }
+// 0x759070 target: ?BuildObjectShadow_759070@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z
+__declspec(noinline) bool BuildObjectShadow_759070(CStencilShadowObject* rec, CVector*) { return BuildShadowVolume_758(rec, 60.0f, false); }
 
 extern CVector gDir; // 0x94d4c8
 // 0x759800
@@ -288,19 +271,19 @@ bool SetNormalisedDir(CVector* v) {
 }
 
 // the record with that id in the 0xd0bba4 list, else 0
-// 0x759850 target: ?FindRec_759850@@YAPAUCListRec_759@@H@Z
-__declspec(noinline) CListRec_759* FindRec_759850(int id) {
-    for (CListRec_759* r = gRecUsed_d0bba4; r; r = r->next)
+// 0x759850 target: ?FindRec_759850@@YAPAUCStencilShadowObject@@H@Z
+__declspec(noinline) CStencilShadowObject* FindRec_759850(int id) {
+    for (CStencilShadowObject* r = gRecUsed_d0bba4; r; r = r->next)
         if (r->id == id)
             return r;
     return 0;
 }
 
 // moves rec from the list *from to the front of *to (links next +0x14, prev +0x18)
-// 0x759870 target: ?MoveRec_759870@@YAXPAPAUCListRec_759@@0PAU1@@Z
-__declspec(noinline) void MoveRec_759870(CListRec_759** from, CListRec_759** to, CListRec_759* rec) {
-    CListRec_759** prevOf = (CListRec_759**)((char*)rec + 0x18);
-    CListRec_759* prev = *prevOf;
+// 0x759870 target: ?MoveRec_759870@@YAXPAPAUCStencilShadowObject@@0PAU1@@Z
+__declspec(noinline) void MoveRec_759870(CStencilShadowObject** from, CStencilShadowObject** to, CStencilShadowObject* rec) {
+    CStencilShadowObject** prevOf = (CStencilShadowObject**)((char*)rec + 0x18);
+    CStencilShadowObject* prev = *prevOf;
     if (prev == 0) {
         *from = rec->next;
         if (rec->next)
@@ -373,11 +356,11 @@ bool DrawShadowVolumes_759a00(unsigned char* rgba) {
     unsigned color = ((rgba[3] << 8 | rgba[0]) << 8 | rgba[1]) << 8 | rgba[2];
     gNumTempIndices = 0;
     gNumTempVerts = 0;
-    CListRec_759* r = gRecUsed_d0bba4;
+    CStencilShadowObject* r = gRecUsed_d0bba4;
     if (!r)
         return true;
     do {
-        CListRec_759* next = r->next;
+        CStencilShadowObject* next = r->next;
         CVector* v = (CVector*)r->data;
         int groups = r->fc / 6;
         for (int g = 0; g < groups; g++)
@@ -393,9 +376,9 @@ bool DrawShadowVolumes_759a00(unsigned char* rgba) {
 
 void MemFree_75a(void* p);             // 0x778680
 // releases the record (entity reference, data at +0x10) and moves it to the free list
-// 0x75a020 target: ?Release@CListRec_759@@QAEXXZ
-__declspec(noinline) void CListRec_759::Release() {
-    CListRec_759* r = this;
+// 0x75a020 target: ?Release@CStencilShadowObject@@QAEXXZ
+__declspec(noinline) void CStencilShadowObject::Release() {
+    CStencilShadowObject* r = this;
     int* f = (int*)r;
     if (f[0])
         ((CEntity*)f[0])->CleanUpOldReference((CEntity**)((char**)r));
@@ -413,9 +396,9 @@ __declspec(noinline) void CListRec_759::Release() {
 // releases every record on the active list (entity reference, data) and moves it to the free list
 // 0x75a0a0
 void ReleaseAllRecs_75a0a0() {
-    CListRec_759* r = gRecUsed_d0bba4;
+    CStencilShadowObject* r = gRecUsed_d0bba4;
     while (r) {
-        CListRec_759* next = r->next;
+        CStencilShadowObject* next = r->next;
         if (r->id)
             ((CEntity*)r->id)->CleanUpOldReference((CEntity**)r);
         r->id = 0;
@@ -427,7 +410,7 @@ void ReleaseAllRecs_75a0a0() {
             r->data = 0;
         }
         // MoveRec_759870(&gRecList_d0bba4, &gFreeRecs_d0bba0, r), inlined in the original
-        CListRec_759* prev = r->prev;
+        CStencilShadowObject* prev = r->prev;
         if (!prev) {
             gRecUsed_d0bba4 = r->next;
             if (r->next)
@@ -489,7 +472,7 @@ void* RwMalloc(unsigned size, int hint); // 0x778660
 // claims a free record for entity id (kind 1 vehicle, 2 object) and gives it a triangle buffer; the
 // shadow data of the entity supplies the triangle count. Returns this, or 0 when it cannot.
 // 0x759f90
-CListRec_759* CListRec_759::Init_759f90(int id, unsigned char kind) {
+CStencilShadowObject* CStencilShadowObject::Init_759f90(int id, unsigned char kind) {
     if (kind == 0 || kind > 2)
         return 0;
     CColData* sd = ((CColModel*)((CEntity*)id)->GetColModel())->m_pColData;
@@ -584,7 +567,7 @@ static inline bool EntityGone_75a(char* e) {
 }
 // a free record for the entity (kind 1 world object, 2 vehicle) with room for its shadow triangles
 static void TakeRec_75a(char* e, char kind) {
-    CListRec_759* r = gFreeRecs_d0bba0;
+    CStencilShadowObject* r = gFreeRecs_d0bba0;
     CColData* sd = ((CColModel*)((CEntity*)e)->GetColModel())->m_pColData;
     if (sd && (sd->field_7 & 4)) {
         int n = sd->m_nNumShadowTriangles;
@@ -608,9 +591,9 @@ static inline bool HasShadow_75a(char* e) {
 // releases the records of one kind (char kind at +6) that hold an entity, and the records without one
 // (their data freed); both kinds go to the free list
 void Func_75a4c0(char kind) {
-    CListRec_759* r = gRecUsed_d0bba4;
+    CStencilShadowObject* r = gRecUsed_d0bba4;
     while (r) {
-        CListRec_759* next = r->next;
+        CStencilShadowObject* next = r->next;
         if (!r->id) {
             r->id = 0;
             r->kind = 0;
@@ -621,7 +604,7 @@ void Func_75a4c0(char kind) {
                 r->data = 0;
             }
             // MoveRec_759870(&gRecList_d0bba4, &gFreeRecs_d0bba0, r), inlined in the original
-            CListRec_759* prev = r->prev;
+            CStencilShadowObject* prev = r->prev;
             if (!prev) {
                 gRecUsed_d0bba4 = r->next;
                 if (r->next)
@@ -650,8 +633,8 @@ void Func_75a4c0(char kind) {
 // 0x75a600
 bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
     if (purge) {
-        for (CListRec_759* r = gRecUsed_d0bba4; r;) {
-            CListRec_759* next = r->next;
+        for (CStencilShadowObject* r = gRecUsed_d0bba4; r;) {
+            CStencilShadowObject* next = r->next;
             char* e = (char*)r->id;
             if (!e || EntityGone_75a(e))
                 r->Release();
@@ -659,8 +642,8 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
         }
         return true;
     }
-    for (CListRec_759* r = gRecUsed_d0bba4; r;) {
-        CListRec_759* next = r->next;
+    for (CStencilShadowObject* r = gRecUsed_d0bba4; r;) {
+        CStencilShadowObject* next = r->next;
         char* e = (char*)r->id;
         if (!e || EntityGone_75a(e))
             r->Release();
@@ -728,7 +711,7 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
                     if (((unsigned char)e[0x2f] != gCurrArea && e[0x2f] != 0xd) ||
                         gModelInfos[*(short*)(e + 0x22)]->GetModelType() != 1)
                         continue;
-                    CListRec_759* r;
+                    CStencilShadowObject* r;
                     for (r = gRecUsed_d0bba4; r; r = r->next)
                         if ((char*)r->id == e)
                             break;
@@ -762,8 +745,8 @@ bool UpdateStencilShadows(CVector* p) {
     gShadowLocal_d0bbac = (CVector*)RwMalloc(0x6000, 0);
     gShadowWorld_d0bbb0 = (CVector*)RwMalloc(0x6000, 0);
     unsigned char k = 0;
-    for (CListRec_759* r = gRecUsed_d0bba4; r;) {
-        CListRec_759* next = r->next;
+    for (CStencilShadowObject* r = gRecUsed_d0bba4; r;) {
+        CStencilShadowObject* next = r->next;
         if (r->kind == 1) {
             if ((k & 3) == gShadowObjTurn_d0c2b8)
                 BuildObjectShadow_759070(r, p);
@@ -2380,10 +2363,13 @@ extern float g_94d6bc;            // 0x94d6bc
 float g_d0d094 = g_94d6bc * 10.0; // 0xd0d094
 
 // 0x7586c0
-CStatic_7586c0::CStatic_7586c0() {}
-// 0x89ce40 target: ??__Eg_d0bbb8@@YAXXZ
-// 0x89e090 target: ??__Fg_d0bbb8@@YAXXZ
-CStatic_7586c0 g_d0bbb8[64]; // 0xd0bbb8
+CStencilShadowObject::CStencilShadowObject() {}
+// 0x89ce40 target: ??__EgStencilShadowObjects@@YAXXZ
+// 0x89e090 target: ??__FgStencilShadowObjects@@YAXXZ
+CStencilShadowObject gStencilShadowObjects[64]; // 0xd0bbb8
+
+// 0x7586d0
+CStencilShadowObject::~CStencilShadowObject() {}
 
 // 0x7597b0
 bool SetNormalisedDir_7597b0(int* a) {
@@ -2396,12 +2382,12 @@ bool SetNormalisedDir_7597b0(int* a) {
 }
 
 // 0x75a570
-CListRec_759* FindOrTakeRec_75a570(int id, int kind, bool search) {
+CStencilShadowObject* FindOrTakeRec_75a570(int id, int kind, bool search) {
     if (search)
-        for (CListRec_759* r = gRecUsed_d0bba4; r; r = r->next)
+        for (CStencilShadowObject* r = gRecUsed_d0bba4; r; r = r->next)
             if (r->id == id)
                 return r;
-    CListRec_759* f = gFreeRecs_d0bba0;
+    CStencilShadowObject* f = gFreeRecs_d0bba0;
     if (!f)
         return 0;
     if (!f->Init_759f90(id, kind))
@@ -2411,7 +2397,7 @@ CListRec_759* FindOrTakeRec_75a570(int id, int kind, bool search) {
 
 // 0x75a5c0
 void ReleaseRec_75a5c0(int id) {
-    for (CListRec_759* r = gRecUsed_d0bba4; r; r = r->next)
+    for (CStencilShadowObject* r = gRecUsed_d0bba4; r; r = r->next)
         if (r->id == id) {
             r->Release();
             return;

@@ -42,6 +42,7 @@
 #include "PopulationCounts.h"
 #include "AnimManager.h"
 #include "DataGlobalsC.h"
+#include "BulletTrace.h"
 #include "AEAudioGameState.h"
 extern int gScreenW, gScreenH;                               // 0xca3db0, 0xca3db4
 extern char g_ccef37, g_914ac4;                         // 0xccef37, 0x914ac4 (debug replay keys)
@@ -83,7 +84,7 @@ void Func_45f6b0() { g_914ac4 = 0; }
 // 0x45f6c0
 void Func_45f6c0() { g_914ac4 = 1; }
 
-extern char g_bfc060;                                    // 0xbfc060
+extern unsigned char g_bfc060;                           // 0xbfc060
 static float Clamp4_45f(float v) {
     if (4.0 < v)
         return 4.0f;
@@ -300,33 +301,28 @@ int CVehPool::GetIndex(const char* vehicle) { return (vehicle - objects) / 0xa18
 // 0x460f90
 int CPedPool::GetIndex(const char* ped) { return (ped - objects) / 0x7c4; }
 
-struct PedRecFlags_460 {
-    unsigned char a : 1, b : 1, c : 1;
-}; // bit-field stores give the original's xor/and/xor
 // 0x460fb0
 void RecordPed_460fb0(char* p, int index) {
-    char* b = g_9f7538_462 + g_9f7534_462;
-    unsigned char* u = (unsigned char*)b;
-    b[1] = (char)index;
-    b[0] = 4;
-    b[2] = (char)(int)(*(float*)(p + 0x558) * 40.764328002929688);
-    ((CCompressedMatrix*)(b + 0x18))->Compress((CMatrix*)*(void**)(p + 0x14));
-    *(short*)(b + 0x2e) = *(short*)(p + 0x4d4);
-    u[0x30] = (unsigned char)(*(float*)(p + 0x12c) * 100.0);
-    PedRecFlags_460* fl = (PedRecFlags_460*)(b + 0x31);
-    fl->a = *(unsigned*)(p + 0x1c) >> 7;
-    fl->b = *(unsigned*)(p + 0x1c) >> 30;
-    fl->c = *(unsigned*)(p + 0x1c) >> 31;
+    tReplayPedUpdateBlock* b = (tReplayPedUpdateBlock*)(g_9f7538_462 + g_9f7534_462);
+    b->poolRef = (char)index;
+    b->type = 4;
+    b->heading = (char)(int)(*(float*)(p + 0x558) * 40.764328002929688);
+    ((CCompressedMatrix*)b->matrix)->Compress((CMatrix*)*(void**)(p + 0x14));
+    b->animGroup = *(short*)(p + 0x4d4);
+    b->contactSurfaceBrightness = (unsigned char)(*(float*)(p + 0x12c) * 100.0);
+    b->flags.isTalking = *(unsigned*)(p + 0x1c) >> 7;
+    b->flags.stillOnValidPoly = *(unsigned*)(p + 0x1c) >> 30;
+    b->flags.usesCollision = *(unsigned*)(p + 0x1c) >> 31;
     if (p == (char*)FindPlayerPed(-1) && g_bfc060)
-        b[0x31] &= 0xfe;
+        *(unsigned char*)&b->flags &= 0xfe;
     if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c)) {
         char* v = *(char**)(p + 0x58c);
         int i = (int)(v - gVehiclePool->objects) / 0xa18;
-        b[3] = (char)(((unsigned char)gVehiclePool->flags[i] + (i << 8)) >> 8) + 1;
+        b->vehicleIndex = (char)(((unsigned char)gVehiclePool->flags[i] + (i << 8)) >> 8) + 1;
     } else
-        b[3] = 0;
-    *(short*)(b + 0x2c) = *(short*)(p + 0x740);
-    StorePedAnimation_45f6d0(p, b + 4);
+        b->vehicleIndex = 0;
+    b->weaponModel = *(short*)(p + 0x740);
+    StorePedAnimation_45f6d0(p, b->animState);
     g_9f7534_462 += 0x34;
 }
 
@@ -485,7 +481,7 @@ void RecordThisFrame_462de0() {
         size += 0x34;
     }
     for (int i = 0; i < 16; i++)
-        if (gRecords16[i][0x18])
+        if (gBulletTraces[i].m_bExists)
             size += 0x1c;
     if ((unsigned)(g_9f7534_462 + 0x14 + size) > 100000) {
         g_9f7538_462[g_9f7534_462] = 0;
@@ -586,14 +582,14 @@ void RecordThisFrame_462de0() {
         RecordPed_460fb0((char*)p, i);
     }
     for (int i = 0; i < 16; i++) {
-        char* s = gRecords16[i];
-        if (!s[0x18])
+        CBulletTrace* s = &gBulletTraces[i];
+        if (!s->m_bExists)
             continue;
         char* b = g_9f7538_462 + g_9f7534_462;
         b[0] = 10;
         b[3] = (char)i;
-        for (int k = 0; k < 6; k++)
-            ((float*)(b + 4))[k] = ((float*)s)[k];
+        ((CVector*)(b + 4))[0] = s->m_vecStart;
+        ((CVector*)(b + 4))[1] = s->m_vecEnd;
         g_9f7534_462 += 0x1c;
     }
     char* b = g_9f7538_462 + g_9f7534_462;
@@ -673,27 +669,8 @@ void UpdateReplay() {
 // 0x899540 target: ??__Eg_9f7038@@YAXXZ
 float g_9f7038 = g_914abc * 10.0; // 0x9f7038
 
-// Field offsets follow the original object layout.
-class CBulkView_45f3e0 {
-public:
-    void Func_45f4a0(float param_2);
-    void SetTurnSpeed(float param_2, float param_3, float param_4);
-    void Func_460b10(unsigned int* param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x20];
-    unsigned char field_20; // +0x20
-    char pad_21[0x1f];
-    unsigned char field_40; // +0x40
-    char pad_41[0x43];
-    unsigned char field_84; // +0x84
-    char pad_85[0x3];
-    unsigned short field_88; // +0x88
-    char pad_8a[0x2];
-    unsigned char field_8c; // +0x8c
-};
-
 // 0x45f4a0
-void CBulkView_45f3e0::Func_45f4a0(float param_2) {
+void CMatrix::Func_45f4a0(float param_2) {
     float* pfVar1 = (float*)((intptr_t)this + 8);
     int iVar2 = 4;
     do {
@@ -707,15 +684,16 @@ void CBulkView_45f3e0::Func_45f4a0(float param_2) {
 }
 
 // 0x45f520
-void CBulkView_45f3e0::SetTurnSpeed(float param_2, float param_3, float param_4) {
-    struct V {
-        float x, y, z;
-    } v = {param_2, param_3, param_4};
-    (*(V*)&this->pad_41[15]) = v;
+void CPhysical::SetTurnSpeed(float param_2, float param_3, float param_4) {
+    CVector v;
+    v.x = param_2;
+    v.y = param_3;
+    v.z = param_4;
+    m_vecTurnSpeed = v;
 }
 
 // 0x460b10
-void CBulkView_45f3e0::Func_460b10(unsigned int* param_2) {
+void CPlayerPedData::Func_460b10(const unsigned int* param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     unsigned int uVar1;
 
@@ -727,7 +705,7 @@ void CBulkView_45f3e0::Func_460b10(unsigned int* param_2) {
     param_1[5] = param_2[5];
     param_1[6] = param_2[6];
     param_1[7] = param_2[7];
-    this->field_20 = *(unsigned char*)(param_2 + 8);
+    *(unsigned char*)((intptr_t)param_1 + 0x20) = *(unsigned char*)(param_2 + 8);
     *(unsigned char*)((intptr_t)param_1 + 0x21) = *(unsigned char*)((intptr_t)param_2 + 0x21);
     param_1[9] = param_2[9];
     param_1[10] = param_2[10];
@@ -759,7 +737,7 @@ void CBulkView_45f3e0::Func_460b10(unsigned int* param_2) {
     param_1[0xd] = (param_2[0xd] ^ uVar1) & 0x1000 ^ uVar1;
     param_1[0xe] = param_2[0xe];
     param_1[0xf] = param_2[0xf];
-    this->field_40 = *(unsigned char*)(param_2 + 0x10);
+    *(unsigned char*)((intptr_t)param_1 + 0x40) = *(unsigned char*)(param_2 + 0x10);
     *(unsigned char*)((intptr_t)param_1 + 0x41) = *(unsigned char*)((intptr_t)param_2 + 0x41);
     *(unsigned char*)((intptr_t)param_1 + 0x42) = *(unsigned char*)((intptr_t)param_2 + 0x42);
     *(unsigned char*)((intptr_t)param_1 + 0x43) = *(unsigned char*)((intptr_t)param_2 + 0x43);
@@ -779,12 +757,12 @@ void CBulkView_45f3e0::Func_460b10(unsigned int* param_2) {
     param_1[0x1e] = param_2[0x1e];
     param_1[0x1f] = param_2[0x1f];
     param_1[0x20] = param_2[0x20];
-    this->field_84 = *(unsigned char*)(param_2 + 0x21);
+    *(unsigned char*)((intptr_t)param_1 + 0x84) = *(unsigned char*)(param_2 + 0x21);
     *(unsigned char*)((intptr_t)param_1 + 0x85) = *(unsigned char*)((intptr_t)param_2 + 0x85);
     *(unsigned char*)((intptr_t)param_1 + 0x86) = *(unsigned char*)((intptr_t)param_2 + 0x86);
-    this->field_88 = *(unsigned short*)(param_2 + 0x22);
+    *(unsigned short*)((intptr_t)param_1 + 0x88) = *(unsigned short*)(param_2 + 0x22);
     *(unsigned short*)((intptr_t)param_1 + 0x8a) = *(unsigned short*)((intptr_t)param_2 + 0x8a);
-    this->field_8c = *(unsigned char*)(param_2 + 0x23);
+    *(unsigned char*)((intptr_t)param_1 + 0x8c) = *(unsigned char*)(param_2 + 0x23);
     *(unsigned char*)((intptr_t)param_1 + 0x8d) = *(unsigned char*)((intptr_t)param_2 + 0x8d);
     *(unsigned char*)((intptr_t)param_1 + 0x8e) = *(unsigned char*)((intptr_t)param_2 + 0x8e);
     param_1[0x24] = param_2[0x24];
@@ -826,39 +804,12 @@ void Func_460e30(unsigned int* param_1, int param_2) {
     return;
 }
 
-class CTypedBulkCall_460b10 {
-public:
-    void Call(unsigned int*); // 0x460b10
-};
 extern double gTypedDraft_8a34f0;                // 0x8a34f0
 extern double gTypedDraft_8a34f8;                // 0x8a34f8
 extern double gTypedDraft_8a3500;                // 0x8a3500
 extern float gTypedDraft_8a2444;                 // 0x8a2444
 extern float gTypedDraft_8a24c8;                 // 0x8a24c8
 void DeleteClumpAssociationsByFlags(int, unsigned int);    // 0x4e0730
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_45f3e0 {
-public:
-    unsigned int* Func_462910(unsigned int* param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xd4];
-    char field_d4; // +0xd4
-    char pad_d5[0x7];
-    char field_dc; // +0xdc
-    char pad_dd[0x53];
-    short field_130; // +0x130
-    char pad_132[0x12];
-    short field_144; // +0x144
-    char pad_146[0x6];
-    char field_14c; // +0x14c
-    char pad_14d[0x3];
-    char field_150; // +0x150
-    char pad_151[0x3];
-    char field_154; // +0x154
-    char pad_155[0x33];
-    char field_188; // +0x188
-};
 
 // 0x45fb50
 void Func_45fb50(int param_1, unsigned short* param_2) {
@@ -927,13 +878,14 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
 }
 
 // 0x462910
-unsigned int* CTypedBulkView_45f3e0::Func_462910(unsigned int* param_2) {
+unsigned int* CPlayerInfo::Func_462910(const CPlayerInfo* src) {
     unsigned int* param_1 = (unsigned int*)this;
+    const unsigned int* param_2 = (const unsigned int*)src;
     unsigned int* puVar1;
     int iVar2;
 
     *param_1 = *param_2;
-    ((CTypedBulkCall_460b10*)(param_1 + 1))->Call((unsigned int*)(param_2 + 1));
+    m_PlayerData.Func_460b10(param_2 + 1);
     param_1[0x2c] = param_2[0x2c];
     param_1[0x2d] = param_2[0x2d];
     param_1[0x2e] = param_2[0x2e];
@@ -943,10 +895,10 @@ unsigned int* CTypedBulkView_45f3e0::Func_462910(unsigned int* param_2) {
     param_1[0x32] = param_2[0x32];
     param_1[0x33] = param_2[0x33];
     param_1[0x34] = param_2[0x34];
-    this->field_d4 = (char)param_2[0x35];
+    *(char*)((intptr_t)param_1 + 0xd4) = (char)param_2[0x35];
     *(unsigned char*)((intptr_t)param_1 + 0xd5) = *(unsigned char*)((intptr_t)param_2 + 0xd5);
     param_1[0x36] = param_2[0x36];
-    this->field_dc = (char)param_2[0x37];
+    *(char*)((intptr_t)param_1 + 0xdc) = (char)param_2[0x37];
     *(unsigned char*)((intptr_t)param_1 + 0xdd) = *(unsigned char*)((intptr_t)param_2 + 0xdd);
     *(unsigned char*)((intptr_t)param_1 + 0xde) = *(unsigned char*)((intptr_t)param_2 + 0xde);
     *(unsigned char*)((intptr_t)param_1 + 0xdf) = *(unsigned char*)((intptr_t)param_2 + 0xdf);
@@ -970,23 +922,23 @@ unsigned int* CTypedBulkView_45f3e0::Func_462910(unsigned int* param_2) {
     param_1[0x49] = param_2[0x49];
     param_1[0x4a] = param_2[0x4a];
     param_1[0x4b] = param_2[0x4b];
-    this->field_130 = (short)param_2[0x4c];
+    *(short*)((intptr_t)param_1 + 0x130) = (short)param_2[0x4c];
     param_1[0x4d] = param_2[0x4d];
     param_1[0x4e] = param_2[0x4e];
     param_1[0x4f] = param_2[0x4f];
     param_1[0x50] = param_2[0x50];
-    this->field_144 = (short)param_2[0x51];
+    *(short*)((intptr_t)param_1 + 0x144) = (short)param_2[0x51];
     *(unsigned char*)((intptr_t)param_1 + 0x146) = *(unsigned char*)((intptr_t)param_2 + 0x146);
     param_1[0x52] = param_2[0x52];
-    this->field_14c = (char)param_2[0x53];
+    *(char*)((intptr_t)param_1 + 0x14c) = (char)param_2[0x53];
     *(unsigned char*)((intptr_t)param_1 + 0x14d) = *(unsigned char*)((intptr_t)param_2 + 0x14d);
     *(unsigned char*)((intptr_t)param_1 + 0x14e) = *(unsigned char*)((intptr_t)param_2 + 0x14e);
     *(unsigned char*)((intptr_t)param_1 + 0x14f) = *(unsigned char*)((intptr_t)param_2 + 0x14f);
-    this->field_150 = (char)param_2[0x54];
+    *(char*)((intptr_t)param_1 + 0x150) = (char)param_2[0x54];
     *(unsigned char*)((intptr_t)param_1 + 0x151) = *(unsigned char*)((intptr_t)param_2 + 0x151);
     *(unsigned char*)((intptr_t)param_1 + 0x152) = *(unsigned char*)((intptr_t)param_2 + 0x152);
     *(unsigned char*)((intptr_t)param_1 + 0x153) = *(unsigned char*)((intptr_t)param_2 + 0x153);
-    this->field_154 = (char)param_2[0x55];
+    *(char*)((intptr_t)param_1 + 0x154) = (char)param_2[0x55];
     *(unsigned short*)((intptr_t)param_1 + 0x156) = *(unsigned short*)((intptr_t)param_2 + 0x156);
     param_1[0x56] = param_2[0x56];
     param_1[0x57] = param_2[0x57];
@@ -999,7 +951,7 @@ unsigned int* CTypedBulkView_45f3e0::Func_462910(unsigned int* param_2) {
         iVar2 = iVar2 + -1;
     } while (iVar2 != 0);
     param_1[0x61] = param_2[0x61];
-    this->field_188 = (char)param_2[0x62];
+    *(char*)((intptr_t)param_1 + 0x188) = (char)param_2[0x62];
     param_1[99] = param_2[99];
     return param_1;
 }
@@ -1036,20 +988,15 @@ unsigned int Func_460eb0(unsigned char param_1) {
     return ReplaySize_460eb0(param_1);
 }
 
-extern char gLayoutDraft_9f7548;            // 0x9f7548
-extern unsigned char gLayoutFlags_9f7540[]; // 0x9f7540
-
 // 0x461eb0
 void Func_461eb0(unsigned int* param_1) {
-    struct V3 {
-        float x, y, z;
-    }* out = (V3*)param_1;
-    V3 v = {0.0f, 0.0f, 0.0f};
+    CVector* out = (CVector*)param_1;
+    CVector v = {0.0f, 0.0f, 0.0f};
     *out = v;
-    char* p = &gLayoutDraft_9f7548;
+    char* p = g_9f7548_462;
     int i = 0;
     do {
-        if (gLayoutFlags_9f7540[i]) {
+        if (g_9f7540_462[i]) {
             int off = 0;
             unsigned char t = *p;
             while (t != 0) {
@@ -1065,7 +1012,7 @@ void Func_461eb0(unsigned int* param_1) {
         }
         p += 100000;
         i++;
-    } while (p < (char*)&gReplayMode);
+    } while (p < g_9f7548_462 + 8 * 100000); // the buffer ends at gReplayMode (0xabaa48)
 }
 
 // ---- Drafted functions (29) ----
@@ -1086,7 +1033,7 @@ extern float g_9f74f4_45f;          // 0x9f74f4
 extern float g_9f74f0_45f;          // 0x9f74f0
 extern float g_9f74ec_45f;          // 0x9f74ec
 extern float g_bfcd50_45f[3];       // 0xbfcd50
-extern float g_bfcdbc_45f[16];      // 0xbfcdbc
+extern CMatrix gCamMatrix_bfcdbc;   // 0xbfcdbc
 extern char g_9f74ac_45f;           // 0x9f74ac
 extern char g_9f7045_45f;           // 0x9f7045
 extern char g_9f7046_45f;           // 0x9f7046
@@ -1094,15 +1041,14 @@ extern float g_9f74a0_45f;          // 0x9f74a0
 extern float g_9f74a4_45f;          // 0x9f74a4
 extern float g_9f74a8_45f;          // 0x9f74a8
 extern unsigned int* g_9f74c4_45f;  // 0x9f74c4
-extern unsigned int g_bfc448_45f[]; // 0xbfc448
-extern unsigned int g_abaa60_45f[]; // 0xabaa60
+extern CPlayerInfo g_abaa60_45f; // 0xabaa60 the replay's saved copy of gPlayerInfos[0]
 extern float g_c0fd58_45f;          // 0xc0fd58
 extern float g_c0fd50_45f;          // 0xc0fd50
-extern unsigned int g_c0fd60_45f;   // 0xc0fd60
+extern int g_c0fd60_45f;            // 0xc0fd60
 extern float g_c0fd4c_45f;          // 0xc0fd4c
-extern unsigned int g_c0fd68_45f;   // 0xc0fd68
-extern unsigned int g_c0fd70_45f;   // 0xc0fd70
-extern unsigned int g_c0fd64_45f;   // 0xc0fd64
+extern int g_c0fd68_45f;            // 0xc0fd68
+extern int g_c0fd70_45f;            // 0xc0fd70
+extern int g_c0fd64_45f;            // 0xc0fd64
 extern float g_9f7500_45f;          // 0x9f7500
 extern unsigned int g_9f751c_45f;   // 0x9f751c
 extern float g_9f74fc_45f;          // 0x9f74fc
@@ -1210,8 +1156,8 @@ void tReplayVehicleBlock::Func_460120(CAutomobile* v, float a1) {
     CMatrix m1, m2;
     ((CCompressedMatrix*)matrix)->Decompress(&m1);
     m2.Func_5b2440(v->m_matrix);
-    ((CBulkView_45f3e0*)&m2)->Func_45f4a0(1.0f - a1);
-    ((CBulkView_45f3e0*)&m1)->Func_45f4a0(a1);
+    m2.Func_45f4a0(1.0f - a1);
+    m1.Func_45f4a0(a1);
     m2.Func_5b1250(&m1);
     v->m_matrix->Func_5b1e10(&m2);
 
@@ -1348,8 +1294,8 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
         CMatrix m1, m2;
         ((CCompressedMatrix*)(rec + 0x18))->Decompress(&m1);
         m2.Func_5b2440((CMatrix*)*(void**)(p + 0x14));
-        ((CBulkView_45f3e0*)&m2)->Func_45f4a0(1.0f - param_2);
-        ((CBulkView_45f3e0*)&m1)->Func_45f4a0(param_2);
+        m2.Func_45f4a0(1.0f - param_2);
+        m1.Func_45f4a0(param_2);
         m2.Func_5b1250(&m1);
         ((CMatrix*)*(void**)(p + 0x14))->Func_5b1e10(&m2);
 
@@ -1475,22 +1421,22 @@ int Func_461500(int param_1, char param_2, int param_3) {
 void Func_4616c0() {
     int frame = *(int*)(((int)(intptr_t)g_bfcd9c) + 4);
     if (g_9f74b7_45f == 1) {
-        g_bfcdbc_45f[12] = g_9f7050_45f;
-        g_bfcdbc_45f[13] = g_9f704c_45f;
-        g_bfcdbc_45f[14] = g_9f7048_45f + 15.0f;
-        g_bfcdbc_45f[4] = 0.0f;
-        g_bfcdbc_45f[5] = 0.0f;
-        g_bfcdbc_45f[6] = -1.0f;
-        g_bfcdbc_45f[8] = 0.0f;
-        g_bfcdbc_45f[9] = 1.0f;
-        g_bfcdbc_45f[10] = 0.0f;
-        g_bfcdbc_45f[0] = 1.0f;
-        g_bfcdbc_45f[1] = 0.0f;
-        g_bfcdbc_45f[2] = 0.0f;
+        gCamMatrix_bfcdbc.pos.x = g_9f7050_45f;
+        gCamMatrix_bfcdbc.pos.y = g_9f704c_45f;
+        gCamMatrix_bfcdbc.pos.z = g_9f7048_45f + 15.0f;
+        gCamMatrix_bfcdbc.up.x = 0.0f;
+        gCamMatrix_bfcdbc.up.y = 0.0f;
+        gCamMatrix_bfcdbc.up.z = -1.0f;
+        gCamMatrix_bfcdbc.at.x = 0.0f;
+        gCamMatrix_bfcdbc.at.y = 1.0f;
+        gCamMatrix_bfcdbc.at.z = 0.0f;
+        gCamMatrix_bfcdbc.right.x = 1.0f;
+        gCamMatrix_bfcdbc.right.y = 0.0f;
+        gCamMatrix_bfcdbc.right.z = 0.0f;
     } else if (g_9f74b7_45f == 2) {
-        g_bfcdbc_45f[12] = g_9f74f4_45f;
-        g_bfcdbc_45f[13] = g_9f74f0_45f;
-        g_bfcdbc_45f[14] = g_9f74ec_45f;
+        gCamMatrix_bfcdbc.pos.x = g_9f74f4_45f;
+        gCamMatrix_bfcdbc.pos.y = g_9f74f0_45f;
+        gCamMatrix_bfcdbc.pos.z = g_9f74ec_45f;
         CVector fwd;
         fwd.x = g_9f7050_45f - g_9f74f4_45f;
         fwd.y = g_9f704c_45f - g_9f74f0_45f;
@@ -1508,29 +1454,29 @@ void Func_4616c0() {
         up.y = u[1];
         up.z = u[2];
         up.Normalise();
-        g_bfcdbc_45f[4] = fwd.x;
-        g_bfcdbc_45f[5] = fwd.y;
-        g_bfcdbc_45f[6] = fwd.z;
-        g_bfcdbc_45f[8] = up.x;
-        g_bfcdbc_45f[9] = up.y;
-        g_bfcdbc_45f[10] = up.z;
-        g_bfcdbc_45f[0] = right.x;
-        g_bfcdbc_45f[1] = right.y;
-        g_bfcdbc_45f[2] = right.z;
+        gCamMatrix_bfcdbc.up.x = fwd.x;
+        gCamMatrix_bfcdbc.up.y = fwd.y;
+        gCamMatrix_bfcdbc.up.z = fwd.z;
+        gCamMatrix_bfcdbc.at.x = up.x;
+        gCamMatrix_bfcdbc.at.y = up.y;
+        gCamMatrix_bfcdbc.at.z = up.z;
+        gCamMatrix_bfcdbc.right.x = right.x;
+        gCamMatrix_bfcdbc.right.y = right.y;
+        gCamMatrix_bfcdbc.right.z = right.z;
     }
     if (g_9f74b7_45f == 1 || g_9f74b7_45f == 2) {
-        *(float*)(frame + 0x40) = g_bfcdbc_45f[12];
-        *(float*)(frame + 0x44) = g_bfcdbc_45f[13];
-        *(float*)(frame + 0x48) = g_bfcdbc_45f[14];
-        *(float*)(frame + 0x30) = g_bfcdbc_45f[4];
-        *(float*)(frame + 0x34) = g_bfcdbc_45f[5];
-        *(float*)(frame + 0x38) = g_bfcdbc_45f[6];
-        *(float*)(frame + 0x20) = g_bfcdbc_45f[8];
-        *(float*)(frame + 0x24) = g_bfcdbc_45f[9];
-        *(float*)(frame + 0x28) = g_bfcdbc_45f[10];
-        *(float*)(frame + 0x10) = g_bfcdbc_45f[0];
-        *(float*)(frame + 0x14) = g_bfcdbc_45f[1];
-        *(float*)(frame + 0x18) = g_bfcdbc_45f[2];
+        *(float*)(frame + 0x40) = gCamMatrix_bfcdbc.pos.x;
+        *(float*)(frame + 0x44) = gCamMatrix_bfcdbc.pos.y;
+        *(float*)(frame + 0x48) = gCamMatrix_bfcdbc.pos.z;
+        *(float*)(frame + 0x30) = gCamMatrix_bfcdbc.up.x;
+        *(float*)(frame + 0x34) = gCamMatrix_bfcdbc.up.y;
+        *(float*)(frame + 0x38) = gCamMatrix_bfcdbc.up.z;
+        *(float*)(frame + 0x20) = gCamMatrix_bfcdbc.at.x;
+        *(float*)(frame + 0x24) = gCamMatrix_bfcdbc.at.y;
+        *(float*)(frame + 0x28) = gCamMatrix_bfcdbc.at.z;
+        *(float*)(frame + 0x10) = gCamMatrix_bfcdbc.right.x;
+        *(float*)(frame + 0x14) = gCamMatrix_bfcdbc.right.y;
+        *(float*)(frame + 0x18) = gCamMatrix_bfcdbc.right.z;
     }
     float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : ((float*)gCamera.m_placement.GetPos());
     g_bfcd50_45f[0] = camPos[0];
@@ -1704,30 +1650,30 @@ void Func_461ff0() {
                 up.y = u[1];
                 up.z = u[2];
                 up.Normalise();
-                g_bfcdbc_45f[12] = cam.x;
-                g_bfcdbc_45f[13] = cam.y;
-                g_bfcdbc_45f[14] = cam.z;
-                g_bfcdbc_45f[4] = fwd.x;
-                g_bfcdbc_45f[5] = fwd.y;
-                g_bfcdbc_45f[6] = fwd.z;
-                g_bfcdbc_45f[8] = up.x;
-                g_bfcdbc_45f[9] = up.y;
-                g_bfcdbc_45f[10] = up.z;
-                g_bfcdbc_45f[0] = right.x;
-                g_bfcdbc_45f[1] = right.y;
-                g_bfcdbc_45f[2] = right.z;
-                *(float*)(frame + 0x40) = g_bfcdbc_45f[12];
-                *(float*)(frame + 0x44) = g_bfcdbc_45f[13];
-                *(float*)(frame + 0x48) = g_bfcdbc_45f[14];
-                *(float*)(frame + 0x30) = g_bfcdbc_45f[4];
-                *(float*)(frame + 0x34) = g_bfcdbc_45f[5];
-                *(float*)(frame + 0x38) = g_bfcdbc_45f[6];
-                *(float*)(frame + 0x20) = g_bfcdbc_45f[8];
-                *(float*)(frame + 0x24) = g_bfcdbc_45f[9];
-                *(float*)(frame + 0x28) = g_bfcdbc_45f[10];
-                *(float*)(frame + 0x10) = g_bfcdbc_45f[0];
-                *(float*)(frame + 0x14) = g_bfcdbc_45f[1];
-                *(float*)(frame + 0x18) = g_bfcdbc_45f[2];
+                gCamMatrix_bfcdbc.pos.x = cam.x;
+                gCamMatrix_bfcdbc.pos.y = cam.y;
+                gCamMatrix_bfcdbc.pos.z = cam.z;
+                gCamMatrix_bfcdbc.up.x = fwd.x;
+                gCamMatrix_bfcdbc.up.y = fwd.y;
+                gCamMatrix_bfcdbc.up.z = fwd.z;
+                gCamMatrix_bfcdbc.at.x = up.x;
+                gCamMatrix_bfcdbc.at.y = up.y;
+                gCamMatrix_bfcdbc.at.z = up.z;
+                gCamMatrix_bfcdbc.right.x = right.x;
+                gCamMatrix_bfcdbc.right.y = right.y;
+                gCamMatrix_bfcdbc.right.z = right.z;
+                *(float*)(frame + 0x40) = gCamMatrix_bfcdbc.pos.x;
+                *(float*)(frame + 0x44) = gCamMatrix_bfcdbc.pos.y;
+                *(float*)(frame + 0x48) = gCamMatrix_bfcdbc.pos.z;
+                *(float*)(frame + 0x30) = gCamMatrix_bfcdbc.up.x;
+                *(float*)(frame + 0x34) = gCamMatrix_bfcdbc.up.y;
+                *(float*)(frame + 0x38) = gCamMatrix_bfcdbc.up.z;
+                *(float*)(frame + 0x20) = gCamMatrix_bfcdbc.at.x;
+                *(float*)(frame + 0x24) = gCamMatrix_bfcdbc.at.y;
+                *(float*)(frame + 0x28) = gCamMatrix_bfcdbc.at.z;
+                *(float*)(frame + 0x10) = gCamMatrix_bfcdbc.right.x;
+                *(float*)(frame + 0x14) = gCamMatrix_bfcdbc.right.y;
+                *(float*)(frame + 0x18) = gCamMatrix_bfcdbc.right.z;
                 gCamera.CalculateDerivedValues(false, true);
                 RwMatrixUpdate((void*)(frame + 0x10));
                 RwFrameUpdateObjects(frame);
@@ -1867,10 +1813,10 @@ void Func_463580() {
             }
         }
     }
-    memcpy(g_bfc448_45f, g_9f74c4_45f, 0x35e * 4);
+    memcpy(&gCamera, g_9f74c4_45f, 0x35e * 4);
     CrtFree(g_9f74c4_45f);
     g_9f74c4_45f = 0;
-    ((CTypedBulkView_45f3e0*)gPlayerInfos)->Func_462910(g_abaa60_45f);
+    gPlayerInfos[0].Func_462910(&g_abaa60_45f);
     g_c0fd58_45f = g_9f7500_45f;
     gPrevTimeInMs = g_9f751c_45f;
     g_c0fd50_45f = g_9f74fc_45f;
@@ -1882,20 +1828,20 @@ void Func_463580() {
     g_c0fd70_45f = g_9f7520_45f;
     gTime2 = g_9f750c_45f;
     g_c0fd64_45f = g_9f7514_45f;
-    g_abaa60_45f[1] = 0;
-    g_abaa60_45f[2] = 0;
-    g_abaa60_45f[3] = 0;
-    g_abaa60_45f[0x61] = 0;
+    g_abaa60_45f.m_PlayerData.m_pWanted = 0;
+    g_abaa60_45f.m_PlayerData.m_pPedClothesDesc = 0;
+    g_abaa60_45f.m_PlayerData.m_pArrestingCop = 0;
+    g_abaa60_45f.field_184 = 0;
     gFrameCounter = g_9f7508_45f;
     SetTimeOfDay(g_9f74af_45f, g_9f74ae_45f, 0);
     gInterp = g_9f74b0_45f;
     gOldWeather = g_9f74b8_45f;
     gNewWeather = g_9f74b4_45f;
     gCurrArea = (unsigned char)g_9f7046_45f;
-    ((unsigned int*)gPopulationCounts)[0] = (unsigned int)g_9f7054_45f[0];
+    gPopulationCounts[0] = (unsigned int)g_9f7054_45f[0];
     for (int k = 0; k < 4; k++) {
-        ((unsigned int*)gPopulationCounts)[1 + k] = g_9f7440_45f[k];
-        ((unsigned int*)gPopulationCounts)[16 + k] = g_9f7440_45f[15 + k];
+        gPopulationCounts[1 + k] = g_9f7440_45f[k];
+        gPopulationCounts[16 + k] = g_9f7440_45f[15 + k];
     }
 }
 
@@ -1977,8 +1923,8 @@ void Func_463900() {
 // 0x463a40
 void Func_463a40() {
     g_9f74c4_45f = (unsigned int*)Func_852ef2(0xd78);
-    memcpy(g_9f74c4_45f, g_bfc448_45f, 0x35e * 4);
-    ((CTypedBulkView_45f3e0*)g_abaa60_45f)->Func_462910((unsigned int*)gPlayerInfos);
+    memcpy(g_9f74c4_45f, &gCamera, 0x35e * 4);
+    g_abaa60_45f.Func_462910(&gPlayerInfos[0]);
     g_9f7500_45f = g_c0fd58_45f;
     gPlayerInfos[0].m_PlayerData.m_pWanted = 0;
     gPlayerInfos[0].m_PlayerData.m_pPedClothesDesc = 0;
@@ -2002,26 +1948,26 @@ void Func_463a40() {
     g_9f74b8_45f = gOldWeather;
     g_9f74b4_45f = gNewWeather;
     // copied in the original's order (high end, middle, low end)
-    g_9f7440_45f[18] = ((unsigned int*)gPopulationCounts)[19];
-    g_9f7440_45f[17] = ((unsigned int*)gPopulationCounts)[18];
-    g_9f7440_45f[16] = ((unsigned int*)gPopulationCounts)[17];
-    g_9f7440_45f[15] = ((unsigned int*)gPopulationCounts)[16];
-    g_9f7440_45f[4] = ((unsigned int*)gPopulationCounts)[5];
-    g_9f7440_45f[5] = ((unsigned int*)gPopulationCounts)[6];
-    g_9f7440_45f[6] = ((unsigned int*)gPopulationCounts)[7];
-    g_9f7440_45f[7] = ((unsigned int*)gPopulationCounts)[8];
-    g_9f7440_45f[8] = ((unsigned int*)gPopulationCounts)[9];
-    g_9f7440_45f[9] = ((unsigned int*)gPopulationCounts)[10];
-    g_9f7440_45f[10] = ((unsigned int*)gPopulationCounts)[11];
-    g_9f7440_45f[11] = ((unsigned int*)gPopulationCounts)[12];
-    g_9f7440_45f[12] = ((unsigned int*)gPopulationCounts)[13];
-    g_9f7440_45f[13] = ((unsigned int*)gPopulationCounts)[14];
-    g_9f7440_45f[14] = ((unsigned int*)gPopulationCounts)[15];
-    g_9f7440_45f[3] = ((unsigned int*)gPopulationCounts)[4];
-    g_9f7440_45f[2] = ((unsigned int*)gPopulationCounts)[3];
-    g_9f7440_45f[1] = ((unsigned int*)gPopulationCounts)[2];
-    g_9f7440_45f[0] = ((unsigned int*)gPopulationCounts)[1];
-    g_9f7054_45f[0] = (int)((unsigned int*)gPopulationCounts)[0];
+    g_9f7440_45f[18] = gPopulationCounts[19];
+    g_9f7440_45f[17] = gPopulationCounts[18];
+    g_9f7440_45f[16] = gPopulationCounts[17];
+    g_9f7440_45f[15] = gPopulationCounts[16];
+    g_9f7440_45f[4] = gPopulationCounts[5];
+    g_9f7440_45f[5] = gPopulationCounts[6];
+    g_9f7440_45f[6] = gPopulationCounts[7];
+    g_9f7440_45f[7] = gPopulationCounts[8];
+    g_9f7440_45f[8] = gPopulationCounts[9];
+    g_9f7440_45f[9] = gPopulationCounts[10];
+    g_9f7440_45f[10] = gPopulationCounts[11];
+    g_9f7440_45f[11] = gPopulationCounts[12];
+    g_9f7440_45f[12] = gPopulationCounts[13];
+    g_9f7440_45f[13] = gPopulationCounts[14];
+    g_9f7440_45f[14] = gPopulationCounts[15];
+    g_9f7440_45f[3] = gPopulationCounts[4];
+    g_9f7440_45f[2] = gPopulationCounts[3];
+    g_9f7440_45f[1] = gPopulationCounts[2];
+    g_9f7440_45f[0] = gPopulationCounts[1];
+    g_9f7054_45f[0] = (int)gPopulationCounts[0];
 }
 
 // 0x463c50
@@ -2146,10 +2092,11 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             }
             case 5: {
                 float inv = 1.0f - param_2;
+                float* camRows = &gCamMatrix_bfcdbc.right.x;
                 for (int k = 0; k < 4; k++) {
-                    g_bfcdbc_45f[k * 4 + 0] *= inv;
-                    g_bfcdbc_45f[k * 4 + 1] *= inv;
-                    g_bfcdbc_45f[k * 4 + 2] *= inv;
+                    camRows[k * 4 + 0] *= inv;
+                    camRows[k * 4 + 1] *= inv;
+                    camRows[k * 4 + 2] *= inv;
                 }
                 CMatrix m;
                 m.Func_5b2440((CMatrix*)(((char*)rec) + 4));
@@ -2158,20 +2105,20 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     ((float*)&m)[k * 4 + 1] *= param_2;
                     ((float*)&m)[k * 4 + 2] *= param_2;
                 }
-                ((CMatrix*)g_bfcdbc_45f)->Func_5b1250(&m);
+                gCamMatrix_bfcdbc.Func_5b1250(&m);
                 int frame = *(int*)(((int)(intptr_t)g_bfcd9c) + 4);
-                *(float*)(frame + 0x40) = g_bfcdbc_45f[12];
-                *(float*)(frame + 0x44) = g_bfcdbc_45f[13];
-                *(float*)(frame + 0x48) = g_bfcdbc_45f[14];
-                *(float*)(frame + 0x30) = g_bfcdbc_45f[4];
-                *(float*)(frame + 0x34) = g_bfcdbc_45f[5];
-                *(float*)(frame + 0x38) = g_bfcdbc_45f[6];
-                *(float*)(frame + 0x20) = g_bfcdbc_45f[8];
-                *(float*)(frame + 0x24) = g_bfcdbc_45f[9];
-                *(float*)(frame + 0x28) = g_bfcdbc_45f[10];
-                *(float*)(frame + 0x10) = g_bfcdbc_45f[0];
-                *(float*)(frame + 0x14) = g_bfcdbc_45f[1];
-                *(float*)(frame + 0x18) = g_bfcdbc_45f[2];
+                *(float*)(frame + 0x40) = gCamMatrix_bfcdbc.pos.x;
+                *(float*)(frame + 0x44) = gCamMatrix_bfcdbc.pos.y;
+                *(float*)(frame + 0x48) = gCamMatrix_bfcdbc.pos.z;
+                *(float*)(frame + 0x30) = gCamMatrix_bfcdbc.up.x;
+                *(float*)(frame + 0x34) = gCamMatrix_bfcdbc.up.y;
+                *(float*)(frame + 0x38) = gCamMatrix_bfcdbc.up.z;
+                *(float*)(frame + 0x20) = gCamMatrix_bfcdbc.at.x;
+                *(float*)(frame + 0x24) = gCamMatrix_bfcdbc.at.y;
+                *(float*)(frame + 0x28) = gCamMatrix_bfcdbc.at.z;
+                *(float*)(frame + 0x10) = gCamMatrix_bfcdbc.right.x;
+                *(float*)(frame + 0x14) = gCamMatrix_bfcdbc.right.y;
+                *(float*)(frame + 0x18) = gCamMatrix_bfcdbc.right.z;
                 g_9f7050_45f = g_9f7050_45f * inv + *(float*)(((char*)rec) + 0x4c) * param_2;
                 g_9f704c_45f = g_9f704c_45f * inv + *(float*)(((char*)rec) + 0x50) * param_2;
                 g_9f7048_45f = g_9f7048_45f * inv + *(float*)(((char*)rec) + 0x54) * param_2;
@@ -2198,9 +2145,9 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 break;
             case 10: {
                 unsigned int idx = (unsigned char)((char*)rec)[3];
-                gRecords16[idx][0x18] = 1;
-                for (int k = 0; k < 6; k++)
-                    ((unsigned int*)gRecords16[idx])[k] = ((unsigned int*)(((char*)rec) + 4))[k];
+                gBulletTraces[idx].m_bExists = true;
+                gBulletTraces[idx].m_vecStart = ((CVector*)(((char*)rec) + 4))[0];
+                gBulletTraces[idx].m_vecEnd = ((CVector*)(((char*)rec) + 4))[1];
                 param_1[0] += 0x1c;
                 break;
             }

@@ -2,6 +2,8 @@
 #include "Object.h"
 #include "rw_min.h"
 #include "Pickups.h"
+#include "VehicleRecording.h"
+#include "ColLine.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
@@ -171,19 +173,6 @@ bool CPickup::PickUpShouldBeInvisible() {
     return false;
 }
 
-// queued pickup texts (0x24 each at 0x9f0098, count 0x9f0090): position, scale, colour, flags (bit 1:
-// text is a key with numbers), a money value or a text
-// names from gta-reversed (tPickupMessage; its Pos is x, y here; Flags bit 0 IsOutOfStock, bit 1 IsPropertyForSale)
-struct tPickupMessage {
-    float x, y;
-    int WeaponType;
-    float Width, Height;
-    unsigned char r, g, b, a;
-    unsigned char Flags, Bonus, pad[2];
-    int Price;
-    const char* Text;
-};
-extern tPickupMessage ms_Messages[];                                                                 // 0x9f0098
 extern char g_bfe9b0[];                                                                                       // 0xbfe9b0
 void InsertNumbersInString_459(const char* s, int a, int b, int c, int d, int e, int f, unsigned short* out); // 0x6cb9c0
 void GxtStrcpy(const char* s, unsigned short* out);                                                           // 0x735c40
@@ -208,14 +197,14 @@ void CPickups::RenderPickUpText() {
             if (t->Text == 0)
                 continue;
             if (t->Flags & 2) {
-                InsertNumbersInString_459(t->Text, 0, 0, 0, 0, 0, 0, ((unsigned short*)&gGxtBuf));
-                s = ((unsigned short*)&gGxtBuf);
+                InsertNumbersInString_459(t->Text, 0, 0, 0, 0, 0, 0, (unsigned short*)gGxtBuf);
+                s = (unsigned short*)gGxtBuf;
             } else
                 s = (const unsigned short*)t->Text;
         } else {
             sprintf(g_bfe9b0, "$%d", t->Price);
-            GxtStrcpy(g_bfe9b0, ((unsigned short*)&gGxtBuf));
-            s = ((unsigned short*)&gGxtBuf);
+            GxtStrcpy(g_bfe9b0, (unsigned short*)gGxtBuf);
+            s = (unsigned short*)gGxtBuf;
         }
         {
             Font_736e80(1);
@@ -484,11 +473,6 @@ void CPickups::RemoveUnnecessaryPickups(const CVector* pos, float r) {
 
 // creates the pickup's object (in pool slot `slot` when not negative): placed at the pickup, turned by
 // -pi/2, flagged as a pickup object (type 5) and registered in *obj
-// the object's flag word at +0x140 (bitfield stores in the original)
-struct CObjBits_45a {
-    char pad[0x140];
-    unsigned b0 : 1, b1 : 1, pad2 : 23, b25 : 1;
-};
 // 0x45af10
 void CPickup::GiveUsAPickUpObject(void** obj_, int slot) {
     CEntity** obj = (CEntity**)obj_;
@@ -533,9 +517,9 @@ have:
     ((CObject*)*obj)->m_physicalFlags |= 0x800000;
     (*obj)->m_flags &= ~1u;
     ((CObject*)*obj)->m_objectFlags |= 1;
-    ((CObjBits_45a*)*obj)->b1 = m_nFlags >> 1;
+    ((CObject*)*obj)->m_objectFlagBits.bit1 = m_nFlags >> 1;
     (*obj)->m_flags |= 0x200000;
-    ((CObjBits_45a*)*obj)->b25 = PickUpShouldBeInvisible();
+    ((CObject*)*obj)->m_objectFlagBits.bit25 = PickUpShouldBeInvisible();
     (*obj)->m_flags |= 0x80000000;
     (*obj)->RegisterReference((CEntity**)obj);
     if (m_nModelIndex == gModel_93fe54_45a)
@@ -1161,16 +1145,6 @@ void CPickups::Update() {
 // 0x45db60
 float CPackedFieldView::Func_45db60() { return field_8 / 16383.5; }
 
-extern int g_9f50d0[4];      // 0x9f50d0
-extern int gPlaybackGoingOnInts[4];  // 0x9f50f0: gPlaybackGoingOn as dwords, for the wipe loop (a char loop does not match)
-extern int g_9f5200_45d[32]; // 0x9f5200
-struct CRec_9f5284 {
-    int a;
-    int pad;
-    char b;
-    char pad2[7];
-};
-extern CRec_9f5284 gRecs_9f5284[475]; // 0x9f5284
 // the rotation rows (not the translation) scaled by s
 // 0x45db80
 void CMatrix::ScaleRotation_45db80(float s) {
@@ -1186,24 +1160,18 @@ void CMatrix::ScaleRotation_45db80(float s) {
 
 // 0x45dbd0
 void Func_45dbd0() {
-    for (int i = 0; i < 4; i++)
-        g_9f50d0[i] = 0;
-    for (int i = 0; i < 4; i++)
-        gPlaybackGoingOnInts[i] = 0;
-    for (int i = 0; i < 32; i++)
-        g_9f5200_45d[i] = 0;
+    memset(gPlaybackPaused, 0, sizeof(gPlaybackPaused));
+    memset(gPlaybackGoingOn, 0, sizeof(gPlaybackGoingOn));
+    for (int i = 0; i < 16; i++)
+        gPlaybackBuffer[i] = 0;
+    for (int i = 0; i < 16; i++)
+        gVehicleForPlayback[i] = 0;
     for (int i = 0; i < 475; i++) {
-        gRecs_9f5284[i].a = 0;
-        gRecs_9f5284[i].b = 0;
+        gStreamingArray[i].m_pData = 0;
+        gStreamingArray[i].m_nRefCount = 0;
     }
 }
 
-// names from gta-reversed's CVehicleRecording (bPlaybackGoingOn, pVehicleForPlayback, pPlaybackBuffer, bUseCarAI)
-extern char gPlaybackGoingOn[16];   // 0x9f50f0
-extern char* gVehicleForPlayback[16]; // 0x9f5240
-extern char* gPlaybackBuffer[16];  // 0x9f5200
-extern int gRecSize_45dd[16];      // 0x9f5180
-extern int gRecIndex[16];          // 0x9f5070
 void RemoveModel_45dd(int id);     // 0x408cd0
 // the playback slot ends: its vehicle (+0x424 = -1, +0x40 bit 2 cleared) released; the recording's
 // user count drops, at 0 its data is freed and its streaming entry (index + 0x649b) removed
@@ -1213,14 +1181,14 @@ void StopPlayback_45dd00(int slot) {
         *(unsigned char*)(gVehicleForPlayback[slot] + 0x424) = 0xff;
         *(unsigned*)(gVehicleForPlayback[slot] + 0x40) &= ~4u;
     }
-    int rec = gRecIndex[slot];
+    int rec = gPlayBackStreamingIndex[slot];
     gVehicleForPlayback[slot] = 0;
     gPlaybackBuffer[slot] = 0;
-    gRecSize_45dd[slot] = 0;
+    gPlaybackBufferSize[slot] = 0;
     gPlaybackGoingOn[slot] = 0;
-    if (!--gRecs_9f5284[rec].b) {
-        RwFree((void*)gRecs_9f5284[rec].a);
-        gRecs_9f5284[rec].a = 0;
+    if (!--gStreamingArray[rec].m_nRefCount) {
+        RwFree(gStreamingArray[rec].m_pData);
+        gStreamingArray[rec].m_pData = 0;
         RemoveModel_45dd(rec + 0x649b);
     }
 }
@@ -1254,64 +1222,38 @@ bool IsPlaybackGoingOnForCar(char* veh) {
 // 0x45e5a0
 void Func_45e5a0() {}
 
-struct CCarRecStream_45e7 {
-    void* data;
-    int pad_4;
-    unsigned char locked;
-    char pad_9[7];
-};
-extern CCarRecStream_45e7 gCarRecStreams_45e7[475]; // 0x9f5284
 void Free_45e7(void* p);                            // 0x778680
 void RemoveModel_45e7(int id);                      // 0x408cd0
 // every loaded car recording not in use (+8) freed and its streaming id (0x649b + n) removed
 // 0x45e7a0
 void Func_45e7a0() {
     for (int i = 0; i < 475; i++) {
-        CCarRecStream_45e7* r = &gCarRecStreams_45e7[i];
-        if (r->data && !r->locked) {
-            Free_45e7(r->data);
-            r->data = 0;
+        CPath* r = &gStreamingArray[i];
+        if (r->m_pData && !(unsigned char)r->m_nRefCount) {
+            Free_45e7(r->m_pData);
+            r->m_pData = 0;
             RemoveModel_45e7(i + 0x649b);
         }
     }
 }
 
-// Clears tables at 0x9f50d0..0x9f703c.
-struct CEntry_45e7f0 { // 0x10 bytes, 475 entries at 0x9f5284
-    int field_0;
-    int field_4;
-    unsigned char field_8;
-    char pad_9[7];
-};
-extern CEntry_45e7f0 gEntries_9f5284[475]; // 0x9f5284
-extern int g_9f50d0[4];                    // 0x9f50d0
-extern int gPlaybackGoingOnInts[4];                    // 0x9f50f0
-extern int g_9f5200[32];                   // 0x9f5200
-
-struct CCarRec_9f5280 {
-    int number;
-    int data;
-    int pad[2];
-};
-extern CCarRec_9f5280 gCarRecs_9f5280[]; // 0x9f5280
-extern int gNumCarRecs_9f7030;           // 0x9f7030
 // registers carrec<n>.rrr; returns its index
 // 0x45e5b0
 int RegisterCarRecording_45e5b0(const char* name) {
     int n = 0x352;
     if (!sscanf(name, "carrec%d", &n))
         sscanf(name, "CARREC%d", &n);
-    gCarRecs_9f5280[gNumCarRecs_9f7030].number = n;
-    gCarRecs_9f5280[gNumCarRecs_9f7030++].data = 0;
-    return gNumCarRecs_9f7030 - 1;
+    gStreamingArray[gNumPlayBackFiles].m_nNumber = n;
+    gStreamingArray[gNumPlayBackFiles++].m_pData = 0;
+    return gNumPlayBackFiles - 1;
 }
 
 void RequestModel(int id, int flags); // 0x408b00
 // index of car recording number n (0 when not registered)
 // 0x45e620
 int FindCarRecording_45e(int n) {
-    for (int i = 0; i < gNumCarRecs_9f7030; i++)
-        if (gCarRecs_9f5280[i].number == n)
+    for (int i = 0; i < gNumPlayBackFiles; i++)
+        if (gStreamingArray[i].m_nNumber == n)
             return i;
     return 0;
 }
@@ -1321,30 +1263,29 @@ int FindCarRecording_45e(int n) {
 void RequestCarRecording(int n) { RequestModel(FindCarRecording_45e(n) + 0x649b, 0xc); }
 
 // 0x45e690
-bool HasCarRecordingBeenLoaded(int n) { return gCarRecs_9f5280[FindCarRecording_45e(n)].data != 0; }
+bool HasCarRecordingBeenLoaded(int n) { return gStreamingArray[FindCarRecording_45e(n)].m_pData != 0; }
 
 // 0x45e7f0
 void Func_45e7f0() {
     for (int i = 0; i < 475; i++)
-        gEntries_9f5284[i].field_0 = 0;
-    for (int i = 0; i < 4; i++)
-        g_9f50d0[i] = 0;
-    for (int i = 0; i < 4; i++)
-        gPlaybackGoingOnInts[i] = 0;
-    for (int i = 0; i < 32; i++)
-        g_9f5200[i] = 0;
+        gStreamingArray[i].m_pData = 0;
+    memset(gPlaybackPaused, 0, sizeof(gPlaybackPaused));
+    memset(gPlaybackGoingOn, 0, sizeof(gPlaybackGoingOn));
+    for (int i = 0; i < 16; i++)
+        gPlaybackBuffer[i] = 0;
+    for (int i = 0; i < 16; i++)
+        gVehicleForPlayback[i] = 0;
     for (int i = 0; i < 475; i++) {
-        gEntries_9f5284[i].field_0 = 0;
-        gEntries_9f5284[i].field_8 = 0;
+        gStreamingArray[i].m_pData = 0;
+        gStreamingArray[i].m_nRefCount = 0;
     }
 }
 
-extern int gRecOffset_45e9[16]; // 0x9f51c0
 // the playback position of the slot: the frame (0x20 bytes, position at +0x14) nearest pos
 // 0x45e900
 void Func_45e900(int slot, CVector pos) {
     float best = 999999.875f;
-    int size = gRecSize_45dd[slot];
+    int size = gPlaybackBufferSize[slot];
     if (size > 0) {
         char* p0 = gPlaybackBuffer[slot] + 0x18;
         int off = 0;
@@ -1362,7 +1303,7 @@ void Func_45e900(int slot, CVector pos) {
             float d = (float)sqrt(sum);
             if (d < best) {
                 best = d;
-                gRecOffset_45e9[slot] = off;
+                gPlaybackIndex[slot] = off;
             }
             off += 0x20;
             p0 += 0x20;
@@ -1403,14 +1344,7 @@ stop:
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_914864; // 0x914864
-// car recording playback (16 slots): active 0x9f50f0, paused 0x9f50c0, time frozen 0x9f50d0, looped 0x9f50e0,
-// speed 0x9f5100, time 0x9f5140, buffer 0x9f5200 / size 0x9f5180 / offset 0x9f51c0, vehicle 0x9f5240;
-// frames are 0x20 bytes with the time (ms) at +0
-extern char gPlaybackGoingOn[16], gUseCarAI[16], gRecTimeFrozen_9f50d0[16], gRecLooped_9f50e0[16];
-extern float gRecSpeed_9f5100[16], gRecTime_9f5140[16];
-extern char* gPlaybackBuffer[16];
-extern int gRecSize_9f5180[16], gRecOffset_9f51c0[16];
-extern char* gVehicleForPlayback[16];
+// car recording playback: 16 slots (VehicleRecording.h); frames are 0x20 bytes with the time (ms) at +0
 extern unsigned gPrevTimeInMs_c0fd60, gTimeInMs_45e;         // 0xc0fd60 (the previous frame's), 0xc0fd74
 void StopPlayback_45dd00(int slot);                          // 0x45dd00
 void StopPlaybackOfVehicle(char* v);                         // 0x45e9c0
@@ -1430,42 +1364,42 @@ void UpdateCarRecordings() {
         }
         if (gUseCarAI[i])
             continue;
-        if (!gRecTimeFrozen_9f50d0[i]) {
+        if (!gPlaybackPaused[i]) {
             float dt = (float)(gTimeInMs_45e - gPrevTimeInMs_c0fd60);
-            if (500.0 < dt * gRecSpeed_9f5100[i] * 0.25)
+            if (500.0 < dt * gPlaybackSpeed[i] * 0.25)
                 printf("That's a really big step\n");
             dt = (float)(gTimeInMs_45e - gPrevTimeInMs_c0fd60);
-            gRecTime_9f5140[i] = dt * gRecSpeed_9f5100[i] * 0.25 + gRecTime_9f5140[i];
+            gPlaybackRunningTime[i] = dt * gPlaybackSpeed[i] * 0.25 + gPlaybackRunningTime[i];
         }
         char* base = gPlaybackBuffer[i];
-        char* f = base + gRecOffset_9f51c0[i];
+        char* f = base + gPlaybackIndex[i];
         char* next = f + 0x20;
-        if (gRecTime_9f5140[i] > (float)*(unsigned*)next)
+        if (gPlaybackRunningTime[i] > (float)*(unsigned*)next)
             do {
-                if (next >= base + gRecSize_9f5180[i])
+                if (next >= base + gPlaybackBufferSize[i])
                     break;
-                gRecOffset_9f51c0[i] += 0x20;
+                gPlaybackIndex[i] += 0x20;
                 next += 0x20;
                 f += 0x20;
-            } while (gRecTime_9f5140[i] > (float)*(unsigned*)next);
-        if (gRecTime_9f5140[i] < (float)*(unsigned*)f)
+            } while (gPlaybackRunningTime[i] > (float)*(unsigned*)next);
+        if (gPlaybackRunningTime[i] < (float)*(unsigned*)f)
             do {
                 if (f <= base)
                     break;
-                gRecOffset_9f51c0[i] -= 0x20;
+                gPlaybackIndex[i] -= 0x20;
                 f -= 0x20;
                 next -= 0x20;
-            } while (gRecTime_9f5140[i] < (float)*(unsigned*)f);
-        if (next >= base + gRecSize_9f5180[i]) {
-            if (gRecLooped_9f50e0[i]) {
-                gRecOffset_9f51c0[i] = 0;
-                gRecTime_9f5140[i] = 0.0f;
+            } while (gPlaybackRunningTime[i] < (float)*(unsigned*)f);
+        if (next >= base + gPlaybackBufferSize[i]) {
+            if (gPlaybackLooped[i]) {
+                gPlaybackIndex[i] = 0;
+                gPlaybackRunningTime[i] = 0.0f;
             } else
                 StopPlaybackOfVehicle(gVehicleForPlayback[i]);
         } else {
             RestoreFrame_45e0c0(gVehicleForPlayback[i], f, 0);
             unsigned t0 = *(unsigned*)f;
-            float num = gRecTime_9f5140[i] - (float)t0;
+            float num = gPlaybackRunningTime[i] - (float)t0;
             float t = num / (float)(*(unsigned*)next - t0);
             InterpolateFrame_45e1b0(gVehicleForPlayback[i], next, t);
             if (*(int*)(gVehicleForPlayback[i] + 0x594) == 6)
@@ -1481,7 +1415,6 @@ void UpdateCarRecordings() {
     }
 }
 
-extern int gRecIndex[16];                    // 0x9f5070: car recording index per slot
 void Func_45e900_45f(int slot, CVector pos); // 0x45e900
 // starts playing car recording `path` on veh in the first free slot; useCarAI (stored at 0x9f50c0) keeps
 // the vehicle's AI driving (mission 0x22) instead of the physics flags
@@ -1489,8 +1422,8 @@ void Func_45e900_45f(int slot, CVector pos); // 0x45e900
 void StartPlaybackRecordedCar(char* veh, int path, int useCarAI, int looped) {
     // unidiomatic: the original keeps one register for the index and resets it unconditionally when the scan falls through
     int idx;
-    for (idx = 0; idx < gNumCarRecs_9f7030; idx++)
-        if (gCarRecs_9f5280[idx].number == path)
+    for (idx = 0; idx < gNumPlayBackFiles; idx++)
+        if (gStreamingArray[idx].m_nNumber == path)
             goto found_rec;
     idx = 0;
 found_rec:
@@ -1500,21 +1433,21 @@ found_rec:
     char** slot = &gVehicleForPlayback[s];
     *slot = veh;
     ((CEntity*)veh)->RegisterReference((CEntity**)slot);
-    gRecTime_9f5140[s] = 0.0f;
-    gRecLooped_9f50e0[s] = (char)looped;
-    gRecIndex[s] = idx;
-    gRecSpeed_9f5100[s] = 1.0f;
-    CCarRec_9f5280* r = &gCarRecs_9f5280[idx];
-    char* buf = (char*)r->data;
-    int size = r->pad[0];
-    ((char*)r)[0xc]++; // users
+    gPlaybackRunningTime[s] = 0.0f;
+    gPlaybackLooped[s] = (char)looped;
+    gPlayBackStreamingIndex[s] = idx;
+    gPlaybackSpeed[s] = 1.0f;
+    CPath* r = &gStreamingArray[idx];
+    char* buf = (char*)r->m_pData;
+    int size = r->m_nSize;
+    r->m_nRefCount++;
     gUseCarAI[s] = (char)useCarAI;
     char* v = *slot;
-    gRecOffset_9f51c0[s] = 0;
+    gPlaybackIndex[s] = 0;
     gPlaybackBuffer[s] = buf;
-    gRecSize_9f5180[s] = size;
+    gPlaybackBufferSize[s] = size;
     gPlaybackGoingOn[s] = 1;
-    gRecTimeFrozen_9f50d0[s] = 0;
+    gPlaybackPaused[s] = 0;
     if ((char)useCarAI) {
         v[0x3ba] = 0x22;
         char* m = *(char**)(veh + 0x14);
@@ -1543,15 +1476,6 @@ CStatic_4582c0::CStatic_4582c0() {}
 // 0x89d2a0 target: ??__Fg_9ef608@@YAXXZ
 CStatic_4582c0 g_9ef608[50]; // 0x9ef608
 
-struct CarRecordingFrame_45e {
-    unsigned time;
-    short velocity[3];
-    signed char right[3], forward[3];
-    signed char steer, accelerator, brake;
-    unsigned char handbrake;
-    CVector pos;
-};
-typedef char CarRecordingFrame_size_check[sizeof(CarRecordingFrame_45e) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 void* RwMalloc(unsigned size, int hint);                                            // 0x778660
 unsigned RwStreamRead(void* stream, void* buffer, unsigned size);                   // 0x8211e0
@@ -1562,8 +1486,8 @@ extern float g_8a1ef8_45e; // 0x8a1ef8 (2^32 as float, unsigned fix-up)
 
 // 0x45e720 target: ?SmoothCarRecordingTimes_45e720@@YAXH@Z
 __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
-    if ((unsigned)gCarRecs_9f5280[index].pad[0] - 0x20 > 0x20) {
-        int* base = (int*)gCarRecs_9f5280[index].data;
+    if ((unsigned)gStreamingArray[index].m_nSize - 0x20 > 0x20) {
+        int* base = (int*)gStreamingArray[index].m_pData;
         int* p = base + 0x10;
         int negBase = -0x20 - (intptr_t)base;
         do {
@@ -1573,26 +1497,26 @@ __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
                 d += g_8a1ef8_45e;
             p[-8] = (int)(d * 0.5);
             p += 8;
-        } while ((unsigned)((intptr_t)p + negBase) < (unsigned)gCarRecs_9f5280[index].pad[0] - 0x20);
+        } while ((unsigned)((intptr_t)p + negBase) < (unsigned)gStreamingArray[index].m_nSize - 0x20);
     }
 }
 
 // 0x45ef00
 void LoadCarRecording_45ef00(void* stream, int index, int size) {
     void* buffer = RwMalloc(size, 0);
-    gCarRecs_9f5280[index].data = (intptr_t)buffer;
-    gCarRecs_9f5280[index].pad[0] = RwStreamRead(stream, buffer, 9999999);
+    gStreamingArray[index].m_pData = buffer;
+    gStreamingArray[index].m_nSize = RwStreamRead(stream, buffer, 9999999);
     RwStreamClose(stream, 0);
-    for (int offset = 0; offset < gCarRecs_9f5280[index].pad[0]; offset += sizeof(CarRecordingFrame_45e)) {
-        CarRecordingFrame_45e* frames = (CarRecordingFrame_45e*)gCarRecs_9f5280[index].data;
+    for (int offset = 0; offset < gStreamingArray[index].m_nSize; offset += sizeof(CVehicleStateEachFrame)) {
+        CVehicleStateEachFrame* frames = (CVehicleStateEachFrame*)gStreamingArray[index].m_pData;
         if (!frames[offset / sizeof(*frames)].time && offset != 0)
-            gCarRecs_9f5280[index].pad[0] = offset;
+            gStreamingArray[index].m_nSize = offset;
     }
     SmoothCarRecordingTimes_45e720(index);
 }
 
 // 0x45e000
-void DecodeRecordingMatrix_45e000(CMatrix* matrix, const CarRecordingFrame_45e* frame) {
+void DecodeRecordingMatrix_45e000(CMatrix* matrix, const CVehicleStateEachFrame* frame) {
     matrix->right.x = (float)(frame->right[0] / 127.0);
     matrix->right.y = (float)(frame->right[1] / 127.0);
     matrix->right.z = (float)(frame->right[2] / 127.0);
@@ -1611,7 +1535,7 @@ void DecodeRecordingMatrix_45e000(CMatrix* matrix, const CarRecordingFrame_45e* 
 
 // 0x45e0c0
 void RestoreFrame_45e0c0(char* v, char* bytes, bool stop) {
-    const CarRecordingFrame_45e* frame = (const CarRecordingFrame_45e*)bytes;
+    const CVehicleStateEachFrame* frame = (const CVehicleStateEachFrame*)bytes;
     DecodeRecordingMatrix_45e000(*(CMatrix**)(v + 0x14), frame);
     float* velocity = (float*)(v + 0x44);
     for (int i = 0; i < 3; ++i)
@@ -1642,7 +1566,7 @@ CMatrix* AddMatrices_5b26e0(CMatrix* out, const CMatrix* left, const CMatrix* ri
 
 // 0x45e1b0
 void InterpolateFrame_45e1b0(char* v, char* bytes, float t) {
-    const CarRecordingFrame_45e* frame = (const CarRecordingFrame_45e*)bytes;
+    const CVehicleStateEachFrame* frame = (const CVehicleStateEachFrame*)bytes;
     CMatrix to;
     CMatrix from(*(CMatrix*)*(char**)(v + 0x14));
     DecodeRecordingMatrix_45e000(&to, frame);
@@ -1718,15 +1642,6 @@ void CPed::Func_45d980(float* param_2, float* param_3, float* param_4) {
     return;
 }
 
-extern float gIndexedDraft_9f5100;          // 0x9f5100
-extern unsigned char gIndexedDraft_9f50f0;  // 0x9f50f0
-extern unsigned char gIndexedDraft_9f50f1;  // 0x9f50f1
-extern unsigned char gIndexedDraft_9f50f2;  // 0x9f50f2
-extern unsigned char gIndexedDraft_9f50f3;  // 0x9f50f3
-extern unsigned int gIndexedDraft_9f5240;   // 0x9f5240
-extern unsigned int gIndexedDraft_9f5244;   // 0x9f5244
-extern unsigned int gIndexedDraft_9f5248;   // 0x9f5248
-extern unsigned int gIndexedDraft_9f524c;   // 0x9f524c
 
 // 0x459640
 void CPickups::AddToCollectedPickupsArray(unsigned int param_1) {
@@ -1776,7 +1691,7 @@ void Func_45de70(int param_1, float param_2) {
     return;
 store:
     if (i < 16) {
-        gRecSpeed_9f5100[i] = param_2;
+        gPlaybackSpeed[i] = param_2;
     }
 }
 
@@ -1786,62 +1701,35 @@ extern float gMoreDraft_8a24b8;                                                 
 
 // Field offsets follow the original object layout.
 
-extern unsigned char gBulkAddress_9f50d3; // 0x9f50d3
-extern unsigned char gGlobalDraft_9f50d0; // 0x9f50d0
-extern unsigned char gGlobalDraft_9f50d1; // 0x9f50d1
-extern unsigned char gGlobalDraft_9f50d2; // 0x9f50d2
-extern unsigned char gGlobalDraft_9f50f0; // 0x9f50f0
-extern unsigned char gGlobalDraft_9f50f1; // 0x9f50f1
-extern unsigned char gGlobalDraft_9f50f2; // 0x9f50f2
-extern unsigned char gGlobalDraft_9f50f3; // 0x9f50f3
-extern unsigned int gGlobalDraft_9f5240;  // 0x9f5240
-extern unsigned int gGlobalDraft_9f5244;  // 0x9f5244
-extern unsigned int gGlobalDraft_9f5248;  // 0x9f5248
-extern unsigned int gGlobalDraft_9f524c;  // 0x9f524c
-
+// the playback of this vehicle no longer stands still (sic: when it has none, the store lands one past the
+// slots, in gPlaybackLooped[0])
 // 0x45df80
 void Func_45df80(int param_1) {
     int iVar1;
 
     iVar1 = 0;
     do {
-        if (((&gGlobalDraft_9f50f0)[iVar1] != '\0') && ((&gGlobalDraft_9f5240)[iVar1] == param_1)) break;
-        if (((&gGlobalDraft_9f50f1)[iVar1] != '\0') && ((&gGlobalDraft_9f5244)[iVar1] == param_1)) {
-            (&gGlobalDraft_9f50d1)[iVar1] = 0;
+        if (gPlaybackGoingOn[iVar1] && (intptr_t)gVehicleForPlayback[iVar1] == param_1) break;
+        if (gPlaybackGoingOn[iVar1 + 1] && (intptr_t)gVehicleForPlayback[iVar1 + 1] == param_1) {
+            gPlaybackPaused[iVar1 + 1] = 0;
             return;
         }
-        if (((&gGlobalDraft_9f50f2)[iVar1] != '\0') && ((&gGlobalDraft_9f5248)[iVar1] == param_1)) {
-            (&gGlobalDraft_9f50d2)[iVar1] = 0;
+        if (gPlaybackGoingOn[iVar1 + 2] && (intptr_t)gVehicleForPlayback[iVar1 + 2] == param_1) {
+            gPlaybackPaused[iVar1 + 2] = 0;
             return;
         }
-        if (((&gGlobalDraft_9f50f3)[iVar1] != '\0') && ((&gGlobalDraft_9f524c)[iVar1] == param_1)) {
-            *(unsigned char*)(iVar1 + ((uintptr_t)&gBulkAddress_9f50d3)) = 0;
+        if (gPlaybackGoingOn[iVar1 + 3] && (intptr_t)gVehicleForPlayback[iVar1 + 3] == param_1) {
+            gPlaybackPaused[iVar1 + 3] = 0;
             return;
         }
         iVar1 = iVar1 + 4;
     } while (iVar1 < 0x10);
-    (&gGlobalDraft_9f50d0)[iVar1] = 0;
+    gPlaybackPaused[iVar1] = 0;
     return;
 }
 
 bool TestLineSphere(const float* line, const char* sphere); // 0x415ae0
-// kept: the real CColLine ctor (ColLine.h) is inlined here and costs the match of 0x45d000 / 0x45d810
-class CNextBulkCall_4100f0 {
-public:
-    void* Call(unsigned int*, unsigned int*); // 0x4100f0
-};
 extern float gNextDraft_8a24b8;                                                                                            // 0x8a24b8
-extern unsigned char gNextDraft_9f50d0;                                                                                    // 0x9f50d0
-extern unsigned char gNextDraft_9f50d1;                                                                                    // 0x9f50d1
-extern unsigned char gNextDraft_9f50d2;                                                                                    // 0x9f50d2
-extern unsigned char gNextDraft_9f50f0;                                                                                    // 0x9f50f0
-extern unsigned char gNextDraft_9f50f1;                                                                                    // 0x9f50f1
-extern unsigned char gNextDraft_9f50f2;                                                                                    // 0x9f50f2
-extern unsigned char gNextDraft_9f50f3;                                                                                    // 0x9f50f3
-extern unsigned int gNextDraft_9f5240;                                                                                     // 0x9f5240
-extern unsigned int gNextDraft_9f5244;                                                                                     // 0x9f5244
-extern unsigned int gNextDraft_9f5248;                                                                                     // 0x9f5248
-extern unsigned int gNextDraft_9f524c;                                                                                     // 0x9f524c
 unsigned int* NextBulkCall_7771e0(int, char);                                                                              // 0x7771e0
 bool NextBulkCall_769940(int, int, int, CVector, int, unsigned char, float, char);                                         // 0x769940 (CVector by value)
 
@@ -1892,10 +1780,8 @@ void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
     bool bVar2;
     unsigned int* puVar3;
     float* pfVar4;
-    unsigned char local_38[32];
     float vec[5]; // only 4 are used; the 5th reproduces the original's 0x34 frame (layout, not behaviour)
-
-    ((CNextBulkCall_4100f0*)(local_38))->Call((unsigned int*)&param_2, (unsigned int*)&param_3);
+    CColLine line(param_2, param_3);
     iVar1 = (int)(intptr_t)m_pObject;
     if (iVar1 != 0) {
         if (*(int*)(iVar1 + 0x14) != 0) {
@@ -1907,7 +1793,7 @@ void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
         ((unsigned int*)vec)[1] = puVar3[1];
         ((unsigned int*)vec)[2] = puVar3[2];
         vec[3] = gNextDraft_8a24b8;
-        bVar2 = TestLineSphere((const float*)(local_38), (const char*)vec);
+        bVar2 = TestLineSphere((const float*)&line, (const char*)vec);
         if (bVar2) {
             iVar1 = *(int*)((int)(intptr_t)m_pObject + 0x14);
             if (iVar1 != 0) {
@@ -1928,92 +1814,63 @@ void Func_45def0(int param_1) {
 
     iVar1 = 0;
     do {
-        if (((&gNextDraft_9f50f0)[iVar1] != '\0') && ((&gNextDraft_9f5240)[iVar1] == param_1)) break;
-        if (((&gNextDraft_9f50f1)[iVar1] != '\0') && ((&gNextDraft_9f5244)[iVar1] == param_1)) {
-            (&gNextDraft_9f50d1)[iVar1] = 1;
+        if (gPlaybackGoingOn[iVar1] && (intptr_t)gVehicleForPlayback[iVar1] == param_1) break;
+        if (gPlaybackGoingOn[iVar1 + 1] && (intptr_t)gVehicleForPlayback[iVar1 + 1] == param_1) {
+            gPlaybackPaused[iVar1 + 1] = 1;
             return;
         }
-        if (((&gNextDraft_9f50f2)[iVar1] != '\0') && ((&gNextDraft_9f5248)[iVar1] == param_1)) {
-            (&gNextDraft_9f50d2)[iVar1] = 1;
+        if (gPlaybackGoingOn[iVar1 + 2] && (intptr_t)gVehicleForPlayback[iVar1 + 2] == param_1) {
+            gPlaybackPaused[iVar1 + 2] = 1;
             return;
         }
-        if (((&gNextDraft_9f50f3)[iVar1] != '\0') && ((&gNextDraft_9f524c)[iVar1] == param_1)) {
-            (&gNextDraft_9f50d0)[iVar1 + 3] = 1;
+        if (gPlaybackGoingOn[iVar1 + 3] && (intptr_t)gVehicleForPlayback[iVar1 + 3] == param_1) {
+            gPlaybackPaused[iVar1 + 3] = 1;
             return;
         }
         iVar1 = iVar1 + 4;
     } while (iVar1 < 0x10);
-    (&gNextDraft_9f50d0)[iVar1] = 1;
+    gPlaybackPaused[iVar1] = 1;
     return;
 }
 
-// kept: the real CColLine ctor (ColLine.h) is inlined here and costs the match
-// kept: CPickup::Remove is defined in this unit and would be inlined here
-class CLayoutBulkCall_459b20 {
-public:
-    void Call(); // 0x459b20
-};
-class CLayoutBulkCall_4100f0 {
-public:
-    void* Call(unsigned int*, unsigned int*); // 0x4100f0
-};
 extern double gLayoutDraft_8a1ed8;                                                               // 0x8a1ed8
 extern float gLayoutDraft_8a24b8;                                                                // 0x8a24b8
-extern int gLayoutDraft_9f02dc;                                                                  // 0x9f02dc
-extern short gLayoutDraft_9f02e8;                                                                // 0x9f02e8
-extern unsigned int gLayoutAddress_9f505c;                                                       // 0x9f505c
-extern unsigned char gLayoutAddress_9f5064;                                                      // 0x9f5064
-extern unsigned char gLayoutAddress_9f5068;                                                      // 0x9f5068
-extern unsigned int gLayoutDraft_9f02e4;                                                         // 0x9f02e4
 
 // 0x459580
 void CPickups::PassTime(unsigned int param_1) {
-    // Each draft entry is 0x20 bytes: a time at +0 and a type byte at +0x10; five per 0xa0-byte slot.
-    struct Entry {
-        unsigned int time;
-        unsigned char pad[0xc];
-        unsigned char type;
-        unsigned char pad2[0xf];
-    };
-    Entry* e = (Entry*)&gLayoutDraft_9f02e4;
+    // the regeneration time of every pickup that is not empty or an asset revenue, five per round
+    CPickup* e = gPickups;
     do {
         for (int i = 0; i < 5; i++) {
-            if (e[i].type != '\0' && e[i].type != '\x10') {
-                if (e[i].time > param_1) e[i].time = e[i].time - param_1;
-                else e[i].time = 0;
+            if (e[i].m_nPickupType != '\0' && e[i].m_nPickupType != '\x10') {
+                if ((unsigned int)e[i].m_nRegenerationTime > param_1) e[i].m_nRegenerationTime = e[i].m_nRegenerationTime - param_1;
+                else e[i].m_nRegenerationTime = 0;
             }
         }
         e += 5;
-    } while ((intptr_t)e < (intptr_t)&gLayoutAddress_9f5064);
+    } while (&e->m_nRegenerationTime < &gPickups[620].m_nRegenerationTime);
 }
 
 // 0x45b480
 void CPickups::RemovePickUpsInArea(float param_1, float param_2, float param_3, float param_4, float param_5, float param_6) {
     double scale = gLayoutDraft_8a1ed8; // kept as double: the original multiplies in double
-    struct E {
-        short v[3];
-        char pad[6];
-        char on;
-        char pad2[0x13];
-    };
-    E* p = (E*)&gLayoutDraft_9f02e8;
-    E* end = (E*)&gLayoutAddress_9f5068;
+    CPickup* p = gPickups;
     do {
-        if (p->on != 0) {
-            float v = (float)((double)(int)p->v[0] * scale);
+        if (p->m_nPickupType != 0) {
+            float v = (float)((double)(int)p->m_vecPos.x * scale);
             if (v >= param_1 && v <= param_2) {
-                v = (float)((double)(int)p->v[1] * scale);
+                v = (float)((double)(int)p->m_vecPos.y * scale);
                 if (v >= param_3 && v <= param_4) {
-                    v = (float)((double)(int)p->v[2] * scale);
+                    v = (float)((double)(int)p->m_vecPos.z * scale);
                     if (v >= param_5 && v <= param_6) {
-                        ((CPickup*)((char*)&p->v[0] - 0x10))->Remove();
+                        p->Remove();
                         scale = gLayoutDraft_8a1ed8;
                     }
                 }
             }
         }
         p++;
-    } while (p < end);
+    } while (&p->m_vecPos < &gPickups[620].m_vecPos);
 }
 
 // 0x45d810
@@ -2022,19 +1879,18 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
     bool bVar2;
     unsigned int* puVar3;
     float* pdVar4;
-    int* piVar5;
-    unsigned char local_38[32];
+    CPickup* piVar5;
     struct {
         unsigned int v[3];
         float r;          // 0x8a24b8 (+0xc)
         unsigned int pad; // frame size only
     } local_18;
 
-    piVar5 = &gLayoutDraft_9f02dc;
+    piVar5 = gPickups;
     do {
-        if ((char)piVar5[6] == '\f') {
-            ((CLayoutBulkCall_4100f0*)(local_38))->Call((unsigned int*)&param_1, (unsigned int*)&param_2);
-            iVar1 = *piVar5;
+        if (piVar5->m_nPickupType == '\f') {
+            CColLine line(param_1, param_2);
+            iVar1 = (int)(intptr_t)piVar5->m_pObject;
             if (iVar1 != 0) {
                 if (*(int*)(iVar1 + 0x14) == 0) {
                     puVar3 = (unsigned int*)(iVar1 + 4);
@@ -2045,36 +1901,34 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
                 local_18.v[1] = puVar3[1];
                 local_18.r = gLayoutDraft_8a24b8;
                 local_18.v[2] = puVar3[2];
-                bVar2 = TestLineSphere((const float*)(local_38), (const char*)(&local_18));
+                bVar2 = TestLineSphere((const float*)&line, (const char*)(&local_18));
                 if (bVar2) {
-                    iVar1 = *(int*)(*piVar5 + 0x14);
+                    iVar1 = *(int*)((int)(intptr_t)piVar5->m_pObject + 0x14);
                     if (iVar1 == 0) {
-                        pdVar4 = (float*)(*piVar5 + 4);
+                        pdVar4 = (float*)((int)(intptr_t)piVar5->m_pObject + 4);
                     } else {
                         pdVar4 = (float*)(iVar1 + 0x30);
                     }
                     AddExplosion((int)(0), (int)(0), (int)(8), pdVar4[0], pdVar4[1], pdVar4[2], (int)(0), (unsigned char)(1), (float)(g_8a1dc8), (char)('\0'));
-                    ((CLayoutBulkCall_459b20*)(piVar5 + -1))->Call();
+                    piVar5->Remove();
                 }
             }
         }
-        piVar5 = piVar5 + 8;
-    } while ((intptr_t)piVar5 < ((intptr_t)&gLayoutAddress_9f505c));
+        piVar5 = piVar5 + 1;
+    } while (&piVar5->m_pObject < &gPickups[620].m_pObject);
     return;
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned char gBranchAddress_9f7034; // 0x9f7034
-extern unsigned int gBranchDraft_9f5284;    // 0x9f5284
 void BranchBulkCall_408cd0(int);            // 0x408cd0
 
 // 0x45dcc0
 // frees every car recording slot still holding data and removes its streaming entry
 void Func_45dcc0() {
     for (int i = 0; i < 475; i++) {
-        if (gRecs_9f5284[i].a) {
-            RwFree((void*)gRecs_9f5284[i].a);
-            gRecs_9f5284[i].a = 0;
+        if (gStreamingArray[i].m_pData) {
+            RwFree(gStreamingArray[i].m_pData);
+            gStreamingArray[i].m_pData = 0;
             RemoveModel_45dd(i + 0x649b);
         }
     }
@@ -2083,21 +1937,14 @@ void Func_45dcc0() {
 // 0x45e6d0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void Func_45e6d0(int param_1) {
-    unsigned int* puVar1;
-    unsigned int iVar2;
-
-    iVar2 = 0;
-    puVar1 = &gBranchDraft_9f5284;
-    do {
-        if (((puVar1[-1] == (unsigned int)param_1) && (*puVar1 != 0)) &&
-            (*(char*)(puVar1 + 2) == '\0')) {
-            RwFree((void*)*puVar1);
-            *puVar1 = 0;
-            BranchBulkCall_408cd0((int)(iVar2 + 0x649b));
+    for (int i = 0; i < 475; i++) {
+        CPath* p = &gStreamingArray[i];
+        if (p->m_nNumber == param_1 && p->m_pData != 0 && p->m_nRefCount == 0) {
+            RwFree(p->m_pData);
+            p->m_pData = 0;
+            BranchBulkCall_408cd0(i + 0x649b);
         }
-        puVar1 = puVar1 + 4;
-        iVar2 = iVar2 + 1;
-    } while ((intptr_t)puVar1 < (intptr_t)&gBranchAddress_9f7034);
+    }
     return;
 }
 
@@ -2106,7 +1953,6 @@ void Func_45e6d0(int param_1) {
 extern char g_bfcdb8;             // 0xbfcdb8
 extern char gCamMat[];                 // 0xbfce94
 extern char gCamMatrix2[];                 // 0xbfcedc
-extern char gRecEntries_9f5280[];               // 0x9f5280
 
 void IncrementStat(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
 float GetStatValue(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
@@ -2595,11 +2441,11 @@ void Func_45e380(void* vehicle, float dist) {
         }
     }
     char* base = gPlaybackBuffer[idx];
-    unsigned int* offp = (unsigned int*)&gRecOffset_9f51c0[idx]; // the original reads it as unsigned
+    unsigned int* offp = &gPlaybackIndex[idx];
     int* curFrame = (int*)(base + *offp);
     while (true) {
         if (dist > 0.0f) {
-            if (*offp >= (unsigned int)gRecSize_9f5180[idx] - 0x20)
+            if (*offp >= (unsigned int)gPlaybackBufferSize[idx] - 0x20)
                 break;
             float* p0 = (float*)(base + *offp + 0x14);
             *offp += 0x20;
@@ -2622,7 +2468,7 @@ void Func_45e380(void* vehicle, float dist) {
                 break;
         }
     }
-    gRecTime_9f5140[idx] = (float)(unsigned int)*curFrame;
+    gPlaybackRunningTime[idx] = (float)(unsigned int)*curFrame;
     if (gUseCarAI[idx] != 0) {
         RestoreFrame_45e0c0((char*)gVehicleForPlayback[idx], base + *offp, false);
         ((CVehicle*)gVehicleForPlayback[idx])->ProcessControlCollisionCheck(0); // vtable slot 23
@@ -2633,11 +2479,11 @@ void Func_45e380(void* vehicle, float dist) {
 void Func_45e520(int* count) {
     if (*count > 1) {
         for (int i = 0; i < *count - 1; i++) {
-            ((short*)&gTempIndices)[i * 2] = (short)i;
-            ((short*)&gTempIndices)[i * 2 + 1] = (short)(i + 1);
+            gTempIndices[i * 2] = (short)i;
+            gTempIndices[i * 2 + 1] = (short)(i + 1);
         }
-        if (RwIm3DTransform(((char*)&gTempVerts), (unsigned)*count, 0, 0) != 0) {
-            RwIm3DRenderIndexedPrimitive(1, ((short*)&gTempIndices), *count * 2 - 2);
+        if (RwIm3DTransform(((char*)gTempVerts), (unsigned)*count, 0, 0) != 0) {
+            RwIm3DRenderIndexedPrimitive(1, ((short*)gTempIndices), *count * 2 - 2);
             RwIm3DEnd();
         }
     }
@@ -2682,19 +2528,19 @@ void Func_45eb10(void* vehicle) {
     if (idx < 16) {
         char* v = (char*)gVehicleForPlayback[idx];
         *(unsigned int*)(v + 0x40) &= ~4u;
-        RestoreFrame_45e0c0(v, gPlaybackBuffer[idx] + gRecSize_9f5180[idx] - 0x20, false);
+        RestoreFrame_45e0c0(v, gPlaybackBuffer[idx] + gPlaybackBufferSize[idx] - 0x20, false);
         ((CVehicle*)v)->ProcessControlCollisionCheck(0); // vtable slot 23
         gVehicleForPlayback[idx] = 0;
         gPlaybackBuffer[idx] = 0;
-        gRecSize_9f5180[idx] = 0;
+        gPlaybackBufferSize[idx] = 0;
         gPlaybackGoingOn[idx] = 0;
         ((char*)vehicle)[0x424] = (char)0xff;
-        int recSlot = gRecIndex[idx];
-        char* entry = gRecEntries_9f5280 + recSlot * 0x10;
-        entry[0xc] -= 1;
-        if (entry[0xc] == 0) {
-            RwFree(*(void**)(entry + 4));
-            *(void**)(entry + 4) = 0;
+        int recSlot = gPlayBackStreamingIndex[idx];
+        CPath* entry = &gStreamingArray[recSlot];
+        entry->m_nRefCount -= 1;
+        if (entry->m_nRefCount == 0) {
+            RwFree(entry->m_pData);
+            entry->m_pData = 0;
             BranchBulkCall_408cd0(recSlot + 0x649b);
         }
     }

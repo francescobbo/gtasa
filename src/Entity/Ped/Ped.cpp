@@ -976,7 +976,7 @@ void CPed::SetModelIndex(int id) {
     InitClumpAnimData(m_rwObject);
     GetPedNodeFrames(m_rwObject, (void*)field_488);
     char* mi = ((char*)gModelInfos[m_modelIndex]);
-    char* stats = gPedStats_c98f84 + *(int*)(mi + 0x2c) * 0x34;
+    char* stats = (char*)&gPedStats_c98f84[*(int*)(mi + 0x2c)];
     m_pedStats = stats;
     field_560 = *(float*)(stats + 0x20);
     int type = m_pedType;
@@ -1366,7 +1366,7 @@ void CPed::ProcessFootsteps() {
     int id0 = *(short*)(a + 0x2c);
     if (id0 == 0 || id0 == 1 || id0 == 2)
         idleId = 1;
-    bool fat = m_pedStats == gPedStats_c98f84 + 0x820;
+    bool fat = m_pedStats == (char*)&gPedStats_c98f84[0x820 / 0x34]; // 0x820 = 40 * 0x34
     if ((field_46c & 0x10000000) && field_750 && (unsigned)field_750 < 300) {
         if (--field_750 == 0)
             field_46c &= ~0x10000000u;

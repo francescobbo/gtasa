@@ -643,7 +643,7 @@ void RwFreeAlign(void* buffer); // 0x778740
 void ShutdownStreaming_408850() {
     RwFreeAlign(gStreamingBuffers[0]);
     gMaxEntrySize = 0;
-    delete reinterpret_cast<CStatic_541ba0*>(g_95c4c8);
+    delete g_95c4c8;
 }
 
 // rw objects for the loaded entities of this area in the streaming square around pos
@@ -2706,7 +2706,7 @@ void RemoveCarModel_4083f0(int id) {
 // 0x407560
 bool CVehicleModelInfo::IsBitSet_407560(int bit) { return ((1 << bit) & field_4e) ? true : false; }
 
-// 0x407860 target: ??_GCStatic_541ba0@@QAEPAXI@Z
+// 0x407860 target: ??_GCDirectory@@QAEPAXI@Z
 
 extern int gImgLastPos_95c84c;           // 0x95c84c: index of the image last read from
 extern unsigned gImgSize_95c850;         // 0x95c850

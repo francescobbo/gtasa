@@ -34,6 +34,11 @@
 #include "Skidmark.h"
 #include <stdint.h>
 #include "Im2DVertex.h"
+#include "Checkpoint.h"
+#include "BulletTrace.h"
+#include "MotionBlurStreak.h"
+#include "QueuedMarker.h"
+#include "C3dMarker.h"
 
 // Unit 0x74c880-0x753ae0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): skidmarks, marker
 // records, 3d markers, checkpoints.
@@ -116,7 +121,6 @@ void UpdateSkidmarks() {
 }
 extern float gTimeStep;                   // 0xc0fd50
 extern float gMarkerPhase;                // 0xce94e4 (gMarkerPhase)
-extern char gMarkerObjs_ceab20[32][0xa0]; // 0xceab20 (matrix +0, rw object +0x48, visible +0x52, updated +0x53)
 void* RwFrameUpdateObjects(void* frame);  // 0x825120
 void RegisterWheelSkidmark_718(void* key, CVector* point, float dirX, float dirY, int type, char* flags,
                                float size); // 0x74cd20
@@ -156,7 +160,7 @@ void Func_74e180() {
 // 0x74e1a0
 void Func_74e1a0() {
     for (int i = 0; i < 16; i++)
-        gCheckpoints_ce9528[i][0] = 0;
+        gBulletTraces[i].m_bExists = false;
 }
 
 // advances the marker phase; the visible markers' frames from their matrices
@@ -164,12 +168,12 @@ void Func_74e1a0() {
 void Func_74ebb0() {
     gMarkerPhase = gTimeStep * 5.0 + gMarkerPhase;
     for (int i = 0; i < 32; i++) {
-        char* m = gMarkerObjs_ceab20[i];
-        if (!m[0x52])
+        C3dMarker* m = &gMarkerArray[i];
+        if (!m->placed)
             continue;
-        ((CMatrix*)m)->UpdateRW();
-        RwFrameUpdateObjects(*(void**)(*(char**)(m + 0x48) + 4));
-        m[0x53] = 1;
+        m->mat.UpdateRW();
+        RwFrameUpdateObjects(*(void**)(m->atomic + 4));
+        m->pad_53 = 1; // the byte after `placed`: set once the frame is updated (0x751780 tests it)
     }
 }
 
@@ -182,63 +186,47 @@ extern int g_ce94b8_74e;                  // 0xce94b8
 // 0x74ec80
 void InitMarkerRecs_74ec80() {
     for (int i = 0; i < 32; i++) {
-        char* r = gMarkerRecs_cebf20[i];
-        *(int*)(r + 0x10) = 0;
-        *(short*)r = 0x101;
-        *(int*)(r + 0x14) = 0;
-        *(int*)(r + 0x18) = 0;
-        *(short*)(r + 0xc) = 0x400;
-        *(int*)(r + 0x1c) = 0;
-        *(int*)(r + 0x20) = 0;
-        *(int*)(r + 4) = 0;
-        *(int*)(r + 0x24) = 0;
-        r[8] = (char)0xff;
-        *(int*)(r + 0x30) = 0;
-        r[9] = (char)0xff;
-        *(int*)(r + 0x34) = 0;
-        r[0xa] = (char)0xff;
-        r[0xb] = (char)0xff;
-        *(float*)(r + 0x28) = 0.25f;
-        *(short*)(r + 0xe) = 5;
-        *(short*)(r + 2) = 0x100;
-        *(float*)(r + 0x2c) = 1.0f;
+        CCheckpoint* r = &gCheckPtArray[i];
+        r->m_Pos.x = 0;
+        r->m_Type = 0x101;
+        r->m_Pos.y = 0;
+        r->m_Pos.z = 0;
+        r->m_PulsePeriod = 0x400;
+        r->m_Fwd.x = 0;
+        r->m_Fwd.y = 0;
+        r->m_ID = 0;
+        r->m_Fwd.z = 0;
+        r->m_Colour.r = 0xff;
+        r->m_DistToCam2D = 0;
+        r->m_Colour.g = 0xff;
+        r->m_MultiSize = 0;
+        r->m_Colour.b = 0xff;
+        r->m_Colour.a = 0xff;
+        r->m_PulseFraction = 0.25f;
+        r->m_RotateRate = 5;
+        r->m_IsUsed = false;
+        r->m_RotFlag = true;
+        r->m_Size = 1.0f;
     }
     g_ce94b8_74e = 0;
 }
-// 32 moving markers (0x38 from 0xcebf20): type short +0, direction flag +3, position +0x10, vector
-// +0x1c (normalised), radius +0x2c, speed +0x34. Types 5/6 bob, 7 bobs near the player and turns into
+// the 32 checkpoints (CCheckpoint, include/Checkpoint.h). Types 5/6 bob, 7 bobs near the player and turns into
 // 8 when the player gets inside, 8 sinks / returns to 7 when the player leaves
-struct CMovingMarker_74e {
-    short type;
-    char active;
-    char up;
-    int id;
-    unsigned char r, g, b, a;
-    short pulse;
-    short rot;
-    CVector pos;
-    CVector dir;
-    float field_28;
-    float radius;
-    float dist;
-    float speed;
-};
-typedef char CMovingMarker_74e_size_check[sizeof(CMovingMarker_74e) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 // the moving marker id's position (type 7 keeps its height offset +0x34, type 8 its z)
 // 0x74ed20
 void Func_74ed20(int id, CVector* p) {
     for (int i = 0; i < 32; i++) {
-        CMovingMarker_74e* m = &((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i];
-        if (m->id == id) {
-            short type = m->type;
-            m->pos.x = p->x;
-            m->pos.y = p->y;
+        CCheckpoint* m = &gCheckPtArray[i];
+        if (m->m_ID == id) {
+            short type = m->m_Type;
+            m->m_Pos.x = p->x;
+            m->m_Pos.y = p->y;
             if (type == 7) {
-                m->pos.z = m->speed + p->z;
+                m->m_Pos.z = m->m_MultiSize + p->z;
                 return;
             }
             if (type != 8)
-                m->pos.z = p->z;
+                m->m_Pos.z = p->z;
             return;
         }
     }
@@ -249,12 +237,12 @@ float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 // 0x74eda0
 void Func_74eda0(int id, float heading) {
     for (int i = 0; i < 32; i++) {
-        CMovingMarker_74e* m = &((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i];
-        if (m->id == id) {
+        CCheckpoint* m = &gCheckPtArray[i];
+        if (m->m_ID == id) {
             float a = (float)(heading * 3.141592653589793 / 180.0);
-            m->dir.x = (float)cos(a);
-            m->dir.y = (float)sin(a);
-            m->dir.Normalise();
+            m->m_Fwd.x = (float)cos(a);
+            m->m_Fwd.y = (float)sin(a);
+            m->m_Fwd.Normalise();
             return;
         }
     }
@@ -264,15 +252,15 @@ CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 // registers / refreshes the moving marker id (types 3 / 5 / 7 become 6 / 8 within 2 of the player): its own
 // slot, else a free one, else the farthest one farther than this; 0 when none
 // 0x74f0c0
-CMovingMarker_74e* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r,
+CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r,
                                unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot) {
     CVector pp = *FindPlayerCoors_560f20(0);
     float dx = pos->x - pp.x, dy = pos->y - pp.y, dz = pos->z - pp.z;
     float dist = sqrt(dz * dz + dx * dx + dy * dy);
-    CMovingMarker_74e* m = 0;
+    CCheckpoint* m = 0;
     for (int i = 0; i < 32; i++) {
-        if (((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i].active && ((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i].id == id) {
-            m = &((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i];
+        if (gCheckPtArray[i].m_IsUsed && gCheckPtArray[i].m_ID == id) {
+            m = &gCheckPtArray[i];
             if (type == 3 || type == 5 || type == 7) {
                 CVector t;
                 float ry = pos->y - FindPlayerCoors_560ce0(&t.x, -1)[1];
@@ -287,40 +275,40 @@ CMovingMarker_74e* Func_74f0c0(int id, short type, CVector* pos, CVector* to, fl
     }
     if (!m) {
         for (int i = 0; i < 32; i++) {
-            if (((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i].type == 0x101) {
-                m = &((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i];
+            if (gCheckPtArray[i].m_Type == 0x101) {
+                m = &gCheckPtArray[i];
                 break;
             }
         }
         if (!m) {
             for (int i = 0; i < 32; i++)
-                if (dist < ((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i].dist && (!m || m->dist < ((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i].dist))
-                    m = &((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i];
+                if (dist < gCheckPtArray[i].m_DistToCam2D && (!m || m->m_DistToCam2D < gCheckPtArray[i].m_DistToCam2D))
+                    m = &gCheckPtArray[i];
             if (!m)
                 return 0;
-            m->type = 0x101;
+            m->m_Type = 0x101;
         }
     }
-    m->dist = dist;
-    m->radius = radius;
-    m->r = r;
-    m->g = g;
-    m->b = b;
-    m->a = a;
-    m->rot = rot;
-    m->pos = *pos;
-    m->dir.x = to->x;
-    m->dir.y = to->y;
-    m->field_28 = size;
-    m->dir.z = to->z;
-    m->active = 1;
-    m->id = id;
-    m->type = type;
-    m->pulse = pulse;
-    m->dir.x = m->dir.x - m->pos.x;
-    m->dir.y = m->dir.y - m->pos.y;
-    m->dir.z = m->dir.z - m->pos.z;
-    m->dir.Normalise();
+    m->m_DistToCam2D = dist;
+    m->m_Size = radius;
+    m->m_Colour.r = r;
+    m->m_Colour.g = g;
+    m->m_Colour.b = b;
+    m->m_Colour.a = a;
+    m->m_RotateRate = rot;
+    m->m_Pos = *pos;
+    m->m_Fwd.x = to->x;
+    m->m_Fwd.y = to->y;
+    m->m_PulseFraction = size;
+    m->m_Fwd.z = to->z;
+    m->m_IsUsed = 1;
+    m->m_ID = id;
+    m->m_Type = type;
+    m->m_PulsePeriod = pulse;
+    m->m_Fwd.x = m->m_Fwd.x - m->m_Pos.x;
+    m->m_Fwd.y = m->m_Fwd.y - m->m_Pos.y;
+    m->m_Fwd.z = m->m_Fwd.z - m->m_Pos.z;
+    m->m_Fwd.Normalise();
     return m;
 }
 
@@ -328,11 +316,11 @@ CMovingMarker_74e* Func_74f0c0(int id, short type, CVector* pos, CVector* to, fl
 // 0x74f3a0
 void Func_74f3a0(int id, short type) {
     for (int i = 0; i < 32; i++) {
-        CMovingMarker_74e* m = &((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i];
-        if (m->active && m->id == id && m->type == type) {
-            m->active = 0;
-            m->type = 0x101;
-            m->id = 0;
+        CCheckpoint* m = &gCheckPtArray[i];
+        if (m->m_IsUsed && m->m_ID == id && m->m_Type == type) {
+            m->m_IsUsed = 0;
+            m->m_Type = 0x101;
+            m->m_ID = 0;
         }
     }
 }
@@ -343,60 +331,60 @@ void UpdateMovingMarkers_74ee20() {
     CVector pp;
     FindPlayerCoors_560ce0(&pp.x, -1);
     for (int i = 0; i < 32; i++) {
-        CMovingMarker_74e* m = &((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i];
-        if (m->type == 5) {
-            if (0.5f < m->speed && m->up)
-                m->up = 0;
-            if (-0.5f > m->speed && !m->up)
-                m->up = 1;
-            m->speed = m->up ? 0.1f : -0.1f;
-            m->dir.x = m->dir.x + m->speed;
-            m->dir.y = m->dir.y + m->speed;
-            m->dir.z = m->dir.z + m->speed;
-            m->dir.Normalise();
+        CCheckpoint* m = &gCheckPtArray[i];
+        if (m->m_Type == 5) {
+            if (0.5f < m->m_MultiSize && m->m_RotFlag)
+                m->m_RotFlag = 0;
+            if (-0.5f > m->m_MultiSize && !m->m_RotFlag)
+                m->m_RotFlag = 1;
+            m->m_MultiSize = m->m_RotFlag ? 0.1f : -0.1f;
+            m->m_Fwd.x = m->m_Fwd.x + m->m_MultiSize;
+            m->m_Fwd.y = m->m_Fwd.y + m->m_MultiSize;
+            m->m_Fwd.z = m->m_Fwd.z + m->m_MultiSize;
+            m->m_Fwd.Normalise();
         }
-        if (m->type == 6) {
-            if (0.75f < m->speed && m->up)
-                m->up = 0;
-            if (0.0f > m->speed && !m->up)
-                m->up = 1;
-            m->speed = m->up ? m->speed + 0.01 : m->speed - 0.01;
-            if (0.0f > m->speed)
-                m->type = 0x101;
+        if (m->m_Type == 6) {
+            if (0.75f < m->m_MultiSize && m->m_RotFlag)
+                m->m_RotFlag = 0;
+            if (0.0f > m->m_MultiSize && !m->m_RotFlag)
+                m->m_RotFlag = 1;
+            m->m_MultiSize = m->m_RotFlag ? m->m_MultiSize + 0.01 : m->m_MultiSize - 0.01;
+            if (0.0f > m->m_MultiSize)
+                m->m_Type = 0x101;
         }
-        if (m->type == 7) {
-            float dx = pp.x - m->pos.x;
-            float dy = pp.y - m->pos.y;
+        if (m->m_Type == 7) {
+            float dx = pp.x - m->m_Pos.x;
+            float dy = pp.y - m->m_Pos.y;
             if (dx < 0.0f)
                 dx = dx * -1.0;
             if (dy < 0.0f)
                 dy = dy * -1.0;
-            if (m->radius * m->radius < dx * dx + dy * dy) {
-                if (m->speed > 0.2 && m->up)
-                    m->up = 0;
-                if (m->speed < -0.2 && !m->up)
-                    m->up = 1;
-                m->speed = m->up ? m->speed + 0.02 : m->speed - 0.02;
-                m->pos.z = m->speed + m->pos.z;
+            if (m->m_Size * m->m_Size < dx * dx + dy * dy) {
+                if (m->m_MultiSize > 0.2 && m->m_RotFlag)
+                    m->m_RotFlag = 0;
+                if (m->m_MultiSize < -0.2 && !m->m_RotFlag)
+                    m->m_RotFlag = 1;
+                m->m_MultiSize = m->m_RotFlag ? m->m_MultiSize + 0.02 : m->m_MultiSize - 0.02;
+                m->m_Pos.z = m->m_MultiSize + m->m_Pos.z;
             } else {
-                m->speed = -0.1f;
-                m->type = 8;
+                m->m_MultiSize = -0.1f;
+                m->m_Type = 8;
             }
         }
-        if (m->type == 8) {
-            float dx = pp.x - m->pos.x;
-            float dy = pp.y - m->pos.y;
+        if (m->m_Type == 8) {
+            float dx = pp.x - m->m_Pos.x;
+            float dy = pp.y - m->m_Pos.y;
             if (dx < 0.0f)
                 dx = dx * -1.0;
             if (dy < 0.0f)
                 dy = dy * -1.0;
-            if (m->radius * m->radius < dx * dx + dy * dy) {
-                m->speed = 0.02f;
-                m->type = 7;
-                m->up = 1;
+            if (m->m_Size * m->m_Size < dx * dx + dy * dy) {
+                m->m_MultiSize = 0.02f;
+                m->m_Type = 7;
+                m->m_RotFlag = 1;
             }
-            if (pp.z - 0.75 < m->pos.z)
-                m->pos.z = m->speed + m->pos.z;
+            if (pp.z - 0.75 < m->m_Pos.z)
+                m->m_Pos.z = m->m_MultiSize + m->m_Pos.z;
             else
                 printf("Done");
         }
@@ -476,7 +464,7 @@ void RenderScreenEffects() {
         }
     }
     if (g_ce94eb) {
-        unsigned n = ++(*(unsigned int*)&g_ce94f0);
+        unsigned n = ++g_ce94f0;
         *(float*)(gCamField_bfc66c + gActiveCam * 0x238) = 0.0f;
         *(float*)(gCamField_bfc67c + gActiveCam * 0x238) = 0.0f;
         if (n > 0x14) {
@@ -528,13 +516,6 @@ void FlushMarkerBuffer_74e5f0() {
     gNumTempIndices = 0;
 }
 
-struct CTimedFlag_750 {
-    char active;
-    char pad[3];
-    unsigned start;
-    unsigned duration;
-    char pad_c[0x20];
-}; // 0x2c
 extern void* gMirrorRaster;                                   // 0xce94f8
 extern void* gMirrorZRaster;                                  // 0xce94fc
 void* RwRasterCreate(int w, int h, int depth, int flags); // 0x82fa80
@@ -652,37 +633,28 @@ void Func_74f7e0(int weaponType) {
 void Func_750390() {
     unsigned t = gTimeMs;
     for (int i = 0; i < 16; i++)
-        if (((CTimedFlag_750*)&gCheckpoints_ce9528)[i].active && t - ((CTimedFlag_750*)&gCheckpoints_ce9528)[i].start >= ((CTimedFlag_750*)&gCheckpoints_ce9528)[i].duration)
-            ((CTimedFlag_750*)&gCheckpoints_ce9528)[i].active = 0;
+        if (gBulletTraces[i].m_bExists && t - gBulletTraces[i].m_nCreationTime >= gBulletTraces[i].m_nLifeTime)
+            gBulletTraces[i].m_bExists = false;
 }
 
 // four 0x54 records at 0xce97d0 keeping this / last / previous frame's two vectors and flags; a record
 // not set (+0x50) this frame or the last one is dropped
-struct CFrameRec_750 {
-    void Render();
-    int used;
-    unsigned char r, g, b, a;
-    CVector a0, a1, a2;
-    CVector b0, b1, b2;
-    char set, set1, set2, pad_53;
-}; // Render 0x74e3a0
-typedef char CFrameRec_750_size_check[sizeof(CFrameRec_750) == 0x54 || sizeof(void*) != 4 ? 1 : -1];
 // 0x750400
 void Func_750400() {
     for (int i = 0; i < 4; i++) {
-        CFrameRec_750* r = &((CFrameRec_750*)&g_ce97d0_752)[i];
-        if (r->used == 0)
+        CRegisteredMotionBlurStreak* r = &gMotionBlurStreaks[i];
+        if (r->m_nId == 0)
             continue;
-        r->a2 = r->a1;
-        r->b2 = r->b1;
-        r->set2 = r->set1;
-        r->a1 = r->a0;
-        r->b1 = r->b0;
-        r->set1 = r->set;
-        bool keep = r->set2 != 0 || r->set1 != 0;
-        r->set = 0;
+        r->m_avecLeftPoints[2] = r->m_avecLeftPoints[1];
+        r->m_avecRightPoints[2] = r->m_avecRightPoints[1];
+        r->m_acRenderHistory[2] = r->m_acRenderHistory[1];
+        r->m_avecLeftPoints[1] = r->m_avecLeftPoints[0];
+        r->m_avecRightPoints[1] = r->m_avecRightPoints[0];
+        r->m_acRenderHistory[1] = r->m_acRenderHistory[0];
+        bool keep = r->m_acRenderHistory[2] != 0 || r->m_acRenderHistory[1] != 0;
+        r->m_acRenderHistory[0] = 0;
         if (!keep)
-            r->used = 0;
+            r->m_nId = 0;
     }
 }
 
@@ -693,39 +665,39 @@ extern short gFrameQuadIdx_ce94a0[12];       // 0xce94a0 (12 indices; 0x752ff0 s
 void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az,
                  float bx, float by, float bz) {
     for (int i = 0; i < 4; i++) {
-        CFrameRec_750* f = &((CFrameRec_750*)&g_ce97d0_752)[i];
-        if (f->used == id) {
-            f->r = r;
-            f->g = g;
-            f->b = b;
-            f->a = a;
-            f->a0.x = ax;
-            f->a0.y = ay;
-            f->a0.z = az;
-            f->b0.x = bx;
-            f->b0.y = by;
-            f->b0.z = bz;
-            f->set = 1;
+        CRegisteredMotionBlurStreak* f = &gMotionBlurStreaks[i];
+        if (f->m_nId == id) {
+            f->m_color.r = r;
+            f->m_color.g = g;
+            f->m_color.b = b;
+            f->m_color.a = a;
+            f->m_avecLeftPoints[0].x = ax;
+            f->m_avecLeftPoints[0].y = ay;
+            f->m_avecLeftPoints[0].z = az;
+            f->m_avecRightPoints[0].x = bx;
+            f->m_avecRightPoints[0].y = by;
+            f->m_avecRightPoints[0].z = bz;
+            f->m_acRenderHistory[0] = 1;
             return;
         }
     }
     for (int i = 0; i < 4; i++) {
-        CFrameRec_750* f = &((CFrameRec_750*)&g_ce97d0_752)[i];
-        if (f->used == 0) {
-            f->r = r;
-            f->g = g;
-            f->b = b;
-            f->a = a;
-            f->a0.x = ax;
-            f->a0.y = ay;
-            f->a0.z = az;
-            f->b0.x = bx;
-            f->b0.y = by;
-            f->set = 1;
-            f->used = id;
-            f->b0.z = bz;
-            f->set1 = 0;
-            f->set2 = 0;
+        CRegisteredMotionBlurStreak* f = &gMotionBlurStreaks[i];
+        if (f->m_nId == 0) {
+            f->m_color.r = r;
+            f->m_color.g = g;
+            f->m_color.b = b;
+            f->m_color.a = a;
+            f->m_avecLeftPoints[0].x = ax;
+            f->m_avecLeftPoints[0].y = ay;
+            f->m_avecLeftPoints[0].z = az;
+            f->m_avecRightPoints[0].x = bx;
+            f->m_avecRightPoints[0].y = by;
+            f->m_acRenderHistory[0] = 1;
+            f->m_nId = id;
+            f->m_avecRightPoints[0].z = bz;
+            f->m_acRenderHistory[1] = 0;
+            f->m_acRenderHistory[2] = 0;
             return;
         }
     }
@@ -734,17 +706,17 @@ void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsi
 void Func_551d80();                                                  // 0x551d80
 // the trail between this, last and previous frame's pairs as two quads fading out (alpha 2/3, 1/3)
 // 0x74e3a0
-void CFrameRec_750::Render() {
-    CVector* av = &a0;
-    CVector* bv = &b0;
+void CRegisteredMotionBlurStreak::Render() {
+    CVector* av = m_avecLeftPoints;
+    CVector* bv = m_avecRightPoints;
     for (int k = 0, c = 0xaa; c > 0; k++, c -= 0x55) {
-        if ((&set)[k] && (&set)[k + 1]) {
-            int a1 = (int)((c + 0x55) / 3 * a / 255.0);
-            int a2 = (int)(c / 3 * a / 255.0);
-            gFrameQuad_ce9410[0].color = ((r | a1 << 8) << 8 | g) << 8 | b;
-            gFrameQuad_ce9410[1].color = ((r | a1 << 8) << 8 | g) << 8 | b;
-            gFrameQuad_ce9410[2].color = ((r | a2 << 8) << 8 | g) << 8 | b;
-            gFrameQuad_ce9410[3].color = ((r | a2 << 8) << 8 | g) << 8 | b;
+        if (m_acRenderHistory[k] && m_acRenderHistory[k + 1]) {
+            int a1 = (int)((c + 0x55) / 3 * m_color.a / 255.0);
+            int a2 = (int)(c / 3 * m_color.a / 255.0);
+            gFrameQuad_ce9410[0].color = ((m_color.r | a1 << 8) << 8 | m_color.g) << 8 | m_color.b;
+            gFrameQuad_ce9410[1].color = ((m_color.r | a1 << 8) << 8 | m_color.g) << 8 | m_color.b;
+            gFrameQuad_ce9410[2].color = ((m_color.r | a2 << 8) << 8 | m_color.g) << 8 | m_color.b;
+            gFrameQuad_ce9410[3].color = ((m_color.r | a2 << 8) << 8 | m_color.g) << 8 | m_color.b;
             gFrameQuad_ce9410[0].pos = av[k];
             gFrameQuad_ce9410[1].pos = bv[k];
             gFrameQuad_ce9410[2].pos = av[k + 1];
@@ -768,9 +740,9 @@ void Func_551d80();                                                  // 0x551d80
 void RenderFrameRecs() {
         bool states = false;
     for (int r = 0; r < 4; r++) {
-        CFrameRec_750* f = &((CFrameRec_750*)&g_ce97d0_752)[r];
-        unsigned char* c = (unsigned char*)f + 4;
-        if (!f->used)
+        CRegisteredMotionBlurStreak* f = &gMotionBlurStreaks[r];
+        unsigned char* c = &f->m_color.r;
+        if (!f->m_nId)
             continue;
         if (!states) {
             RwRenderStateSet(8, 0);
@@ -783,9 +755,9 @@ void RenderFrameRecs() {
             RwRenderStateSet(1, 0);
             states = true;
         }
-        CVector* a = &f->a0;
-        CVector* b = &f->b0;
-        char* set = &f->set;
+        CVector* a = f->m_avecLeftPoints;
+        CVector* b = f->m_avecRightPoints;
+        bool* set = f->m_acRenderHistory;
         for (int i = 0, lc = 0xaa; lc > 0; i++, lc -= 0x55) {
             if (!set[i] || !set[i + 1])
                 continue;
@@ -814,18 +786,6 @@ void RenderFrameRecs() {
     }
 }
 
-// the full 0x2c records behind gTimedFlags_ce9528 (which views them from +0x18)
-struct CTimedLine_750 {
-    CVector start, end; // +0x0, +0xc
-    char active;        // +0x18
-    char pad_19[3];
-    unsigned startTime;  // +0x1c
-    unsigned duration;   // +0x20
-    float width;         // +0x24
-    unsigned char alpha; // +0x28
-    char pad_29[3];
-};
-typedef char CTimedLine_750_size_check[sizeof(CTimedLine_750) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 extern CAudioEngine gAudio_74f;       // 0x93c998
 extern CMatrix gCamRows_bfcdbc;       // 0xbfcdbc the camera's rows (right, front, up)
 // a bullet line (start, end, width, duration ms, alpha) in a free slot (the duration halved with more
@@ -834,7 +794,7 @@ extern CMatrix gCamRows_bfcdbc;       // 0xbfcdbc the camera's rows (right, fron
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha) {
     int n = 0;
     for (int i = 0; i < 16; i++)
-        if (((CTimedLine_750*)&gRecords16)[i].active)
+        if (gBulletTraces[i].m_bExists)
             n++;
     unsigned dur = duration;
     if (n < 10) {
@@ -844,15 +804,15 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
         dur = (unsigned)((float)duration * 0.25f);
     }
     for (int i = 0; i < 16; i++) {
-        if (!((CTimedLine_750*)&gRecords16)[i].active) {
-            CTimedLine_750* l = &((CTimedLine_750*)&gRecords16)[i];
-            l->start = *start;
-            l->end = *end;
-            l->width = width;
-            l->startTime = gTimeMs;
-            l->active = 1;
-            l->alpha = alpha;
-            l->duration = dur;
+        if (!gBulletTraces[i].m_bExists) {
+            CBulletTrace* l = &gBulletTraces[i];
+            l->m_vecStart = *start;
+            l->m_vecEnd = *end;
+            l->m_fRadius = width;
+            l->m_nCreationTime = gTimeMs;
+            l->m_bExists = 1;
+            l->m_nTransparency = alpha;
+            l->m_nLifeTime = dur;
             break;
         }
     }
@@ -900,30 +860,30 @@ void RenderTimedLines() {
     RwRenderStateSet(0xc, 1);
     RwRenderStateSet(1, 0);
     for (int i = 0; i < 16; i++) {
-        CTimedLine_750* l = &((CTimedLine_750*)&gRecords16)[i];
-        if (!l->active)
+        CBulletTrace* l = &gBulletTraces[i];
+        if (!l->m_bExists)
             continue;
         CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         CVector toCam;
-        toCam.x = l->start.x - c->x;
-        toCam.y = l->start.y - c->y;
-        toCam.z = l->start.z - c->z;
+        toCam.x = l->m_vecStart.x - c->x;
+        toCam.y = l->m_vecStart.y - c->y;
+        toCam.z = l->m_vecStart.z - c->z;
         toCam.Normalise();
         CVector dir;
-        dir.x = l->end.x - l->start.x;
-        dir.y = l->end.y - l->start.y;
-        dir.z = l->end.z - l->start.z;
+        dir.x = l->m_vecEnd.x - l->m_vecStart.x;
+        dir.y = l->m_vecEnd.y - l->m_vecStart.y;
+        dir.z = l->m_vecEnd.z - l->m_vecStart.z;
         float len = sqrtf(dir.z * dir.z + dir.x * dir.x + dir.y * dir.y);
         dir.Normalise();
         CVector side;
         CrossProduct_5b3220(&side, &toCam, &dir);
         side.Normalise();
-        float f = 1.0f - (float)(gTimeMs - l->startTime) / (float)l->duration;
+        float f = 1.0f - (float)(gTimeMs - l->m_nCreationTime) / (float)l->m_nLifeTime;
         CIm3DVertex v[6];
         for (int k = 0; k < 6; k++)
             v[k].color = 0xffff80;
-        v[3].color = (int)(f * l->alpha) << 24 | 0xffff80;
-        float w = l->width * f;
+        v[3].color = (int)(f * l->m_nTransparency) << 24 | 0xffff80;
+        float w = l->m_fRadius * f;
         CVector s, back;
         s.x = w * side.x;
         s.y = side.y * w;
@@ -931,22 +891,22 @@ void RenderTimedLines() {
         back.x = len * dir.x * f;
         back.y = dir.y * len * f;
         back.z = len * dir.z * f;
-        v[0].pos.x = l->end.x - back.x;
-        v[0].pos.y = l->end.y - back.y;
-        v[0].pos.z = l->end.z - back.z;
+        v[0].pos.x = l->m_vecEnd.x - back.x;
+        v[0].pos.y = l->m_vecEnd.y - back.y;
+        v[0].pos.z = l->m_vecEnd.z - back.z;
         v[1].pos.x = s.x + v[0].pos.x;
         v[1].pos.y = s.y + v[0].pos.y;
         v[1].pos.z = s.z + v[0].pos.z;
         v[2].pos.x = v[0].pos.x - s.x;
         v[2].pos.y = v[0].pos.y - s.y;
         v[2].pos.z = v[0].pos.z - s.z;
-        v[3].pos = l->end;
-        v[4].pos.x = l->end.x + s.x;
-        v[4].pos.y = l->end.y + s.y;
-        v[4].pos.z = l->end.z + s.z;
-        v[5].pos.x = l->end.x - s.x;
-        v[5].pos.y = l->end.y - s.y;
-        v[5].pos.z = l->end.z - s.z;
+        v[3].pos = l->m_vecEnd;
+        v[4].pos.x = l->m_vecEnd.x + s.x;
+        v[4].pos.y = l->m_vecEnd.y + s.y;
+        v[4].pos.z = l->m_vecEnd.z + s.z;
+        v[5].pos.x = l->m_vecEnd.x - s.x;
+        v[5].pos.y = l->m_vecEnd.y - s.y;
+        v[5].pos.z = l->m_vecEnd.z - s.z;
         if (RwIm3DTransform(v, 6, 0, 0x10)) {
             RwIm3DRenderIndexedPrimitive(3, idx, 0xc);
             RwIm3DEnd();
@@ -960,18 +920,6 @@ void RenderTimedLines() {
 
 extern int g_ce94e0_752; // 0xce94e0
 extern int g_ce94dc_752; // 0xce94dc
-// up to 32 small markers queued per frame (0x38 each at 0xce9920, count 0xce94e0 = g_ce94e0_752)
-struct CQueuedMarker_750 {
-    CVector pos;        // +0x0
-    CVector right;      // +0xc
-    CVector up;         // +0x18
-    CVector unused;     // +0x24
-    float dist;         // +0x30 camera distance / fov scale
-    unsigned char type; // +0x34 1..3 arrow, 0xd..0xf disc (green, orange, red)
-    unsigned char b35, b36, b37;
-};
-typedef char CQueuedMarker_750_size_check[sizeof(CQueuedMarker_750) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
-extern CQueuedMarker_750 gQueuedMarkers_ce9920[32]; // 0xce9920
 extern float gArrowV_94d3dc[6];                     // 0x94d3dc
 extern float gArrowU_94d3f4[6];                     // 0x94d3f4
 extern short gArrowIdx_94d40c[12];                  // 0x94d40c
@@ -987,7 +935,7 @@ void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz,
         return;
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float dx = x - c->x, dy = y - c->y, dz = z - c->z;
-    CQueuedMarker_750* m = &gQueuedMarkers_ce9920[g_ce94e0_752];
+    CQueuedMarker* m = &gQueuedMarkers_ce9920[g_ce94e0_752];
     m->dist = sqrtf(dy * dy + dx * dx + dz * dz) / g_bfc538;
     if (!(m->dist <= 60.0))
         return;
@@ -1033,7 +981,7 @@ void RenderQueuedMarkers() {
     gNumTempIndices = 0;
     gNumTempVerts = 0;
     for (int i = 0; i < g_ce94e0_752; i++) {
-        CQueuedMarker_750* m = &gQueuedMarkers_ce9920[i];
+        CQueuedMarker* m = &gQueuedMarkers_ce9920[i];
         if ((gNumTempIndices > 0xfd8 || gNumTempVerts > 0x7d8) && gNumTempIndices)
             FlushMarkerBatch_750();
         float rf = (float)((rand_750() & 0xff) * 0.2);
@@ -1113,16 +1061,6 @@ void RenderQueuedMarkers() {
     g_ce94e0_752 = 0;
 }
 
-// queued textured quads (0x58 each at 0xcea020, count 0xce94dc = g_ce94dc_752), additive
-struct CQueuedQuad_750 {
-    CVector p[4];          // +0x0
-    float uv[4][2];        // +0x30
-    float dist;            // +0x50 from the camera to p[0]
-    unsigned char type;    // +0x54 1: drawn with the texture at 0xcdb314
-    unsigned char r, g, b; // +0x55
-};
-typedef char CQueuedQuad_750_size_check[sizeof(CQueuedQuad_750) == 0x58 || sizeof(void*) != 4 ? 1 : -1];
-extern CQueuedQuad_750 gQueuedQuads_cea020[]; // 0xcea020
 extern int* gQuadTex_cdb314;                  // 0xcdb314
 // draws and clears the queued quads of type 1
 // 0x750ec0
@@ -1139,7 +1077,7 @@ void RenderQueuedQuads() {
     for (int i = 0; i < g_ce94dc_752; i++) {
         if ((gNumTempIndices > 0xfc0 || gNumTempVerts > 0x7c0) && gNumTempIndices)
             FlushMarkerBatch_750();
-        CQueuedQuad_750* q = &gQueuedQuads_cea020[i];
+        CQueuedQuad* q = &gQueuedQuads_cea020[i];
         if (q->type != 1)
             continue;
         if (tex != gQuadTex_cdb314) {
@@ -1186,7 +1124,7 @@ void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, 
         return;
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float dx = p0.x - c->x, dy = p0.y - c->y, dz = p0.z - c->z;
-    CQueuedQuad_750* q = &gQueuedQuads_cea020[n];
+    CQueuedQuad* q = &gQueuedQuads_cea020[n];
     q->dist = sqrtf(dy * dy + dx * dx + dz * dz);
     if (maxDist < q->dist)
         return;
@@ -1216,12 +1154,6 @@ void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, 
     g_ce94dc_752 = n + 1;
 }
 
-extern char gMarkers3d_ceab68[32][0xa0];             // 0xceab68
-extern void* gMarkerCylinder_ce94c4;                 // 0xce94c4
-extern void* gMarkerHoop_ce94d0;                     // 0xce94d0
-extern void* gMarkerDiamond2_ce94d4;                 // 0xce94d4
-extern void* gMarkerDiamond3_ce94d8;                 // 0xce94d8
-extern int gMarkerMisc_ce94c8[3];                    // 0xce94c8
 extern int gNumActiveMarkers;                        // 0xce94bc
 extern float gMarkerPhase;                           // 0xce94e4
 void SetDir(const char* dir);                        // 0x5486c0
@@ -1251,56 +1183,49 @@ void* MakeMarkerClump_751(const char* model) {
 // 0x751540
 void InitMarkers3d_751540() {
     for (int i = 0; i < 32; i++) {
-        int* p = (int*)(gMarkers3d_ceab68[i] + 8);
-        ((float*)p)[5] = 0.25f;
-        *(short*)(p + 3) = 0x400;
-        ((float*)p)[6] = 1.0f;
-        *(short*)((char*)p + 0xe) = 5;
-        ((float*)p)[7] = 1.0f;
-        ((float*)p)[8] = 1.0f;
-        *(short*)(p + 0xd) = 30000;
-        ((float*)p)[0xc] = 1.0f;
-        p[0x10] = 0;
-        p[9] = 0;
-        p[0x11] = 0;
-        p[10] = 0;
-        p[-2] = 0;
-        p[0xb] = 0;
-        p[0] = 0x101;
-        p[1] = 0;
-        ((float*)p)[0xf] = 65535.0f;
-        ((char*)p)[8] = (char)0xff;
-        ((char*)p)[9] = (char)0xff;
-        ((char*)p)[10] = (char)0xff;
-        ((char*)p)[0xb] = (char)0xff;
-        p[4] = 0;
-        p[0x12] = 0;
+        C3dMarker* p = &gMarkerArray[i];
+        p->pulseFrac = 0.25f;
+        p->pulse = 0x400;
+        p->stdSize = 1.0f;
+        p->rotRate = 5;
+        p->size = 1.0f;
+        p->brightness = 1.0f;
+        p->groundX = 30000;
+        p->normal.z = 1.0f;
+        p->roofTestPos.x = 0;
+        p->dist = 0;
+        p->roofTestPos.y = 0;
+        p->normal.x = 0;
+        p->atomic = 0;
+        p->normal.y = 0;
+        *(unsigned*)&p->type = 0x101;
+        p->id = 0;
+        p->roofZ = 65535.0f;
+        p->r = 0xff;
+        p->g = 0xff;
+        p->b = 0xff;
+        p->a = 0xff;
+        p->startTime = 0;
+        p->roofTestPos.z = 0;
     }
-    gMarkerDiamond_ce94c0 = 0;
-    gMarkerCylinder_ce94c4 = 0;
+    gMarkerClumps[0] = 0;
+    gMarkerClumps[1] = 0;
     gMarkerPhase = 0;
-    gMarkerMisc_ce94c8[0] = gMarkerMisc_ce94c8[1] = 0;
-    gMarkerHoop_ce94d0 = 0;
-    gMarkerDiamond2_ce94d4 = gMarkerDiamond3_ce94d8 = 0;
+    gMarkerClumps[2] = gMarkerClumps[3] = 0;
+    gMarkerClumps[4] = 0;
+    gMarkerClumps[5] = gMarkerClumps[6] = 0;
     gNumActiveMarkers = 0;
     int slot = FindTxdSlot("particle");
     PushCurrentTxd();
     SetCurrentTxd(slot);
     SetDir("\\");
-    gMarkerCylinder_ce94c4 = MakeMarkerClump_751("cylinder");
-    gMarkerHoop_ce94d0 = MakeMarkerClump_751("hoop");
-    gMarkerDiamond_ce94c0 = gMarkerDiamond2_ce94d4 = gMarkerDiamond3_ce94d8 = MakeMarkerClump_751("diamond_3");
+    gMarkerClumps[1] = MakeMarkerClump_751("cylinder");
+    gMarkerClumps[4] = MakeMarkerClump_751("hoop");
+    gMarkerClumps[0] = gMarkerClumps[5] = gMarkerClumps[6] = MakeMarkerClump_751("diamond_3");
     PopCurrentTxd();
 }
 
-// five bobbing diamond markers (0x1c each at 0xced020 = gMarkerFlags_ced020): active, position, colour
-struct CDiamond_74f {
-    char active;
-    char pad_1[3];
-    CVector pos;
-    int r, g, b;
-};
-typedef char CDiamond_74f_size_check[sizeof(CDiamond_74f) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
+// five bobbing user diamond markers (tUser3dMarker, include/C3dMarker.h)
 extern unsigned char gMarkerColour_ce9408[4];                 // 0xce9408 (used by 0x74d490)
 extern int gSavedRs_cdb1bc;                                   // 0xcdb1bc
 extern int gSavedRs_cdb1c0;                                   // 0xcdb1c0
@@ -1312,25 +1237,25 @@ void* SetAtomicColour_74d490(void* atomic, void* data);       // 0x74d490
 int AddDiamond(float x, float y, float z, int colour) {
     int i;
     for (i = 0; i < 5; i++)
-        if (!((CDiamond_74f*)&g_ced020)[i].active)
+        if (!gUser3dMarkers[i].m_bIsUsed)
             break;
     if (i == 5)
         return -1;
-    ((CDiamond_74f*)&g_ced020)[i].pos.x = x;
-    ((CDiamond_74f*)&g_ced020)[i].pos.y = y;
-    ((CDiamond_74f*)&g_ced020)[i].pos.z = z;
+    gUser3dMarkers[i].m_vecPosition.x = x;
+    gUser3dMarkers[i].m_vecPosition.y = y;
+    gUser3dMarkers[i].m_vecPosition.z = z;
     unsigned char c[4];
-    ((CDiamond_74f*)&g_ced020)[i].r = gHudColours.GetRGBA((CRGBA*)c, (unsigned char)colour)->r;
-    ((CDiamond_74f*)&g_ced020)[i].g = gHudColours.GetRGBA((CRGBA*)c, (unsigned char)colour)->g;
-    ((CDiamond_74f*)&g_ced020)[i].b = gHudColours.GetRGBA((CRGBA*)c, (unsigned char)colour)->b;
-    ((CDiamond_74f*)&g_ced020)[i].active = 1;
+    gUser3dMarkers[i].m_nRed = gHudColours.GetRGBA((CRGBA*)c, (unsigned char)colour)->r;
+    gUser3dMarkers[i].m_nGreen = gHudColours.GetRGBA((CRGBA*)c, (unsigned char)colour)->g;
+    gUser3dMarkers[i].m_nBlue = gHudColours.GetRGBA((CRGBA*)c, (unsigned char)colour)->b;
+    gUser3dMarkers[i].m_bIsUsed = 1;
     return i;
 }
 
 // 0x74d450
 void RemoveDiamond(int i) {
     if ((unsigned)i <= 4)
-        ((CDiamond_74f*)&g_ced020)[i].active = 0;
+        gUser3dMarkers[i].m_bIsUsed = 0;
 }
 
 // the atomic's first material gets the colour at 0xce9408; returns 0 (so only the first atomic)
@@ -1347,8 +1272,8 @@ void* RpClumpRender(void* clump);                                               
 void RenderDiamonds_74f600() {
             bool states = false;
     for (int i = 0; i < 5; i++) {
-        CDiamond_74f* d = &((CDiamond_74f*)&g_ced020)[i];
-        if (!d->active)
+        tUser3dMarker* d = &gUser3dMarkers[i];
+        if (!d->m_bIsUsed)
             continue;
         if (!states) {
             RwRenderStateGet(0x14, &gSavedRs_cdb1bc);
@@ -1359,15 +1284,15 @@ void RenderDiamonds_74f600() {
             RwRenderStateSet(8, 0);
             states = true;
         }
-        char* clump = (char*)gMarkerDiamond2_ce94d4;
-        CVector p = d->pos;
+        char* clump = (char*)gMarkerClumps[5];
+        CVector p = d->m_vecPosition;
         void* frame = *(void**)(clump + 4);
         p.z = (float)(sinf((float)(gMarkerPhase * 3.1415927410125732 / 180.0)) * 0.25 + p.z);
         RwFrameSetIdentity(frame);
         RwFrameTranslate(frame, &p, 0);
-        gMarkerColour_ce9408[0] = (unsigned char)d->r;
-        gMarkerColour_ce9408[1] = (unsigned char)d->g;
-        gMarkerColour_ce9408[2] = (unsigned char)d->b;
+        gMarkerColour_ce9408[0] = (unsigned char)d->m_nRed;
+        gMarkerColour_ce9408[1] = (unsigned char)d->m_nGreen;
+        gMarkerColour_ce9408[2] = (unsigned char)d->m_nBlue;
         gMarkerColour_ce9408[3] = 0xff;
         RpClumpForAllAtomics_77e360(clump, SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
@@ -1383,7 +1308,6 @@ extern int gNumActiveMarkers;                 // 0xce94bc
 extern float gMarkerAmbient_ced20c[4];        // 0xced20c
 extern float gMarkerDirectional_ced1fc[4];    // 0xced1fc
 extern char g_ce94e8;                         // 0xce94e8
-extern char gMarkers_ceab20[32][0xa0];        // 0xceab20: the 3D markers (matrix first, pos +0x30)
 void Func_762b20();                           // 0x762b20 (directional light on)
 void SetAmbientColour(const float* rgba);     // 0x762c00
 void SetDirectionalColour(const float* rgba); // 0x762c20
@@ -1433,7 +1357,7 @@ void RpClumpDestroy(void* clump); // 0x77eb00
 // 0x74eb10
 void ShutdownMarkers3d_74eb10() {
     for (int i = 0; i < 32; i++) {
-        C3dMarker* m = (C3dMarker*)gMarkers_ceab20[i];
+        C3dMarker* m = &gMarkerArray[i];
         if (m->atomic) {
             m->id = 0;
             m->startTime = 0;
@@ -1445,13 +1369,13 @@ void ShutdownMarkers3d_74eb10() {
         }
     }
     for (int i = 0; i < 7; i++) {
-        if (((void**)&gMarkerDiamond_ce94c0)[i]) {
-            RpClumpForAllAtomics_74e(((void**)&gMarkerDiamond_ce94c0)[i], Func_74ead0, 0);
-            RpClumpDestroy(((void**)&gMarkerDiamond_ce94c0)[i]);
+        if (gMarkerClumps[i]) {
+            RpClumpForAllAtomics_74e(gMarkerClumps[i], Func_74ead0, 0);
+            RpClumpDestroy(gMarkerClumps[i]);
             for (int k = 0; k < 7; k++)
-                if (i != k && ((void**)&gMarkerDiamond_ce94c0)[k] == ((void**)&gMarkerDiamond_ce94c0)[i])
-                    ((void**)&gMarkerDiamond_ce94c0)[k] = 0;
-            ((void**)&gMarkerDiamond_ce94c0)[i] = 0;
+                if (i != k && gMarkerClumps[k] == gMarkerClumps[i])
+                    gMarkerClumps[k] = 0;
+            gMarkerClumps[i] = 0;
         }
     }
 }
@@ -1474,11 +1398,11 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
     mat.SetUnity();
     void* src = 0;
     if (type == 2)
-        RpClumpForAllAtomics_77e360(gMarkerCylinder_ce94c4, GetAtomic_74e650, &src);
+        RpClumpForAllAtomics_77e360(gMarkerClumps[1], GetAtomic_74e650, &src);
     else if (type == 3)
-        RpClumpForAllAtomics_77e360(((void**)&gMarkerDiamond_ce94c0)[0], GetAtomic_74e650, &src);
+        RpClumpForAllAtomics_77e360(gMarkerClumps[0], GetAtomic_74e650, &src);
     else
-        RpClumpForAllAtomics_77e360(((void**)&gMarkerDiamond_ce94c0)[type], GetAtomic_74e650, &src);
+        RpClumpForAllAtomics_77e360(gMarkerClumps[type], GetAtomic_74e650, &src);
     char* at = (char*)RpAtomicClone(src);
     RpAtomicSetFrame_780710(at, RwFrameCreate_824c20());
     SetAtomicRenderCB(at, 0);
@@ -1516,22 +1440,22 @@ void Render3dMarkers() {
     SetAmbientColour(gMarkerAmbient_ced20c);
     SetDirectionalColour(gMarkerDirectional_ced1fc);
     RenderDiamonds_74f600();
-    for (char* p = gMarkers_ceab20[0] + 0x30; p < gMarkers_ceab20[32] + 0x30; p += 0xa0) {
-        if (p[0x23]) {
-            if (*(float*)(p + 0x44) < 150.0f || g_ce94e8 || *(short*)(p + 0x20) == 4)
-                if (gCamera.IsSphereVisibleM((CVector*)p, 2.0f, gCamMatInv_751))
-                    ((C3dMarker*)(p - 0x30))->Render();
+    for (C3dMarker* mk = gMarkerArray; mk < gMarkerArray + 32; mk++) {
+        if (mk->pad_53) { // +0x53 (not `placed` at +0x52: sic, the original tests the byte after it)
+            if (mk->dist < 150.0f || g_ce94e8 || mk->type == 4)
+                if (gCamera.IsSphereVisibleM(&mk->mat.pos, 2.0f, gCamMatInv_751))
+                    mk->Render();
             gNumActiveMarkers++;
-            *(short*)(p + 0x22) = 0;
-        } else if (*(void**)(p + 0x18)) {
-            void* a = *(void**)(p + 0x18);
-            *(int*)(p + 0x24) = 0;
-            *(int*)(p + 0x30) = 0;
-            *(int*)(p + 0x20) = 0x101;
-            void* f = *(void**)((char*)a + 4);
+            *(short*)&mk->placed = 0;
+        } else if (mk->atomic) {
+            char* a = mk->atomic;
+            mk->startTime = 0;
+            mk->id = 0;
+            *(int*)&mk->type = 0x101;
+            void* f = *(void**)(a + 4);
             RpAtomicDestroy(a);
             RwFrameDestroy(f);
-            *(void**)(p + 0x18) = 0;
+            mk->atomic = 0;
         }
     }
     DirectionArrowsDraw_74d5a0();
@@ -1592,7 +1516,7 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
                                   unsigned char g, unsigned char b, unsigned char a, unsigned short pulse,
                                   float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck) {
     CVector player = *FindPlayerCoors_560f20(0);
-    C3dMarker* const markers = (C3dMarker*)gMarkers_ceab20;
+    C3dMarker* const markers = gMarkerArray;
     C3dMarker* m = 0;
     float dist = sqrtf((pos->x - player.x) * (pos->x - player.x) + (pos->y - player.y) * (pos->y - player.y));
     if (type == 2)
@@ -1728,9 +1652,6 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
     return m;
 }
 
-struct CMatScale_74e {
-    void Func_5ba060(float x, float y, float z); // 0x5ba060
-}; // (scaling)
 void Func_762a80(float brightness);           // 0x762a80 (marker light colours)
 void Func_762ae0();                           // 0x762ae0 (lights back)
 extern unsigned char gLastMarkerAlpha_94d4a4; // 0x94d4a4
@@ -1777,7 +1698,7 @@ void C3dMarker::Render() {
     }
     m.ScaleRotation_45db80(this->size);
     if ((*(short*)&this->type) == 2)
-        ((CMatScale_74e*)&m)->Func_5ba060(1.0f, 1.0f, 20.0f);
+        m.ScaleXYZ(1.0f, 1.0f, 20.0f);
     m.UpdateRW();
     RwFrameUpdateObjects(*(void**)(atomic + 4));
     type = (*(short*)&this->type);
@@ -1800,34 +1721,24 @@ void C3dMarker::Render() {
 }
 
 // a direction arrow (5 of 0x30 at 0xced0b0)
-struct CDirArrow_74d {
-    char active;
-    char pad_1[3];
-    CVector pos;
-    float size;
-    CVector dir;
-    int r, g, b, a;
-};
-typedef char CDirArrow_74d_size_check[sizeof(CDirArrow_74d) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
-extern CDirArrow_74d gDirArrows_ced0b0[5]; // 0xced0b0
 // a direction arrow 3 above (x, y, z) in a free slot
 // 0x74d500
 void Func_74d500(float x, float y, float z, float size, int r, int g, int b, int a, float dx, float dy, float dz) {
     for (int i = 0; i < 5; i++) {
-        CDirArrow_74d* d = &gDirArrows_ced0b0[i];
-        if (!d->active) {
-            d->pos.x = x;
-            d->r = r;
-            d->pos.y = y;
-            d->g = g;
-            d->b = b;
-            d->a = a;
-            d->active = 1;
-            d->pos.z = z + 3.0;
-            d->size = size;
-            d->dir.x = dx;
-            d->dir.y = dy;
-            d->dir.z = dz;
+        tDirectionArrow* d = &gDirectionArrows[i];
+        if (!d->m_bIsUsed) {
+            d->m_vecPosition.x = x;
+            d->m_nRed = r;
+            d->m_vecPosition.y = y;
+            d->m_nGreen = g;
+            d->m_nBlue = b;
+            d->m_nAlpha = a;
+            d->m_bIsUsed = 1;
+            d->m_vecPosition.z = z + 3.0;
+            d->m_fSize = size;
+            d->m_normal.x = dx;
+            d->m_normal.y = dy;
+            d->m_normal.z = dz;
             return;
         }
     }
@@ -1840,8 +1751,8 @@ extern int gSavedRs_cdb1cc; // 0xcdb1cc
 void DirectionArrowsDraw_74d5a0() {
             bool states = false;
     for (int i = 0; i < 5; i++) {
-        CDirArrow_74d* d = &gDirArrows_ced0b0[i];
-        if (!d->active)
+        tDirectionArrow* d = &gDirectionArrows[i];
+        if (!d->m_bIsUsed)
             continue;
         if (!states) {
             RwRenderStateGet(0x14, &gSavedRs_cdb1bc);
@@ -1854,12 +1765,12 @@ void DirectionArrowsDraw_74d5a0() {
             RwRenderStateSet(0xc, 0);
             states = true;
         }
-        char* clump = (char*)gMarkerDiamond2_ce94d4;
-        CVector p = d->pos;
+        char* clump = (char*)gMarkerClumps[5];
+        CVector p = d->m_vecPosition;
         char* frame = *(char**)(clump + 4);
         RwFrameSetIdentity(frame);
         RwFrameTranslate(frame, &p, 0);
-        CVector dir = d->dir;
+        CVector dir = d->m_normal;
         CMatrix fm((float*)(frame + 0x10), false);
         fm.UpdateRW();
         CMatrix m;
@@ -1887,7 +1798,7 @@ void DirectionArrowsDraw_74d5a0() {
         CMatrix prod;
         m.Func_5b1e10(Func_5b2590(&prod, &m, &rot));
         prod.Func_5b1130();
-        float s = d->size;
+        float s = d->m_fSize;
         CVector* rows[3] = {&m.right, &m.up, &m.at};
         for (int k = 0; k < 3; k++) {
             rows[k]->x *= s;
@@ -1906,13 +1817,13 @@ void DirectionArrowsDraw_74d5a0() {
         }
         m.UpdateRW();
         RwFrameUpdateObjects(frame);
-        gMarkerColour_ce9408[0] = (unsigned char)d->r;
-        gMarkerColour_ce9408[1] = (unsigned char)d->g;
-        gMarkerColour_ce9408[2] = (unsigned char)d->b;
-        gMarkerColour_ce9408[3] = (unsigned char)d->a;
+        gMarkerColour_ce9408[0] = (unsigned char)d->m_nRed;
+        gMarkerColour_ce9408[1] = (unsigned char)d->m_nGreen;
+        gMarkerColour_ce9408[2] = (unsigned char)d->m_nBlue;
+        gMarkerColour_ce9408[3] = (unsigned char)d->m_nAlpha;
         RpClumpForAllAtomics_77e360(clump, SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
-        d->active = 0;
+        d->m_bIsUsed = 0;
         rot.Func_5b1130();
         m.Func_5b1130();
         fm.Func_5b1130();
@@ -1989,10 +1900,11 @@ void Func_752dd0(CMatrix* m) {
 // 0x752ff0
 void InitCheckpoints() {
     for (int i = 0; i < 16; i++)
-        gCheckpoints_ce9528[i][0] = 0;
-    static const unsigned short f[] = {0, 0x1c, 0x38, 0x54, 0x70, 0x90, 0xc0, 0xf0, 0x120, 0x150};
-    for (int k = 0; k < 10; k++)
-        ((char*)&g_ced020)[f[k]] = 0;
+        gBulletTraces[i].m_bExists = false;
+    for (int k = 0; k < 5; k++)
+        gUser3dMarkers[k].m_bIsUsed = false;
+    for (int k = 0; k < 5; k++)
+        gDirectionArrows[k].m_bIsUsed = false;
     g_ce942c_752 = 0.0f;
     g_ce9430_752 = 0.0f;
     g_ce9450_752 = 1.0f;
@@ -2001,16 +1913,20 @@ void InitCheckpoints() {
     g_ce9474_752 = 0.0f;
     g_ce9478_752 = 0.0f;
     g_ce949c_752 = 0.0f;
-    ((int*)gFrameQuadIdx_ce94a0)[0] = 0x10000;
-    ((int*)gFrameQuadIdx_ce94a0)[1] = 0x10002;
-    ((int*)gFrameQuadIdx_ce94a0)[2] = 0x20003;
-    ((int*)gFrameQuadIdx_ce94a0)[3] = 0x20000;
-    ((int*)gFrameQuadIdx_ce94a0)[4] = 0x10001;
-    ((int*)gFrameQuadIdx_ce94a0)[5] = 0x30002;
-    g_ce97d0_752[0] = 0;
-    g_ce97d0_752[0x15] = 0;
-    g_ce97d0_752[0x2a] = 0;
-    g_ce97d0_752[0x3f] = 0;
+    gFrameQuadIdx_ce94a0[0] = 0;
+    gFrameQuadIdx_ce94a0[1] = 1;
+    gFrameQuadIdx_ce94a0[2] = 2;
+    gFrameQuadIdx_ce94a0[3] = 1;
+    gFrameQuadIdx_ce94a0[4] = 3;
+    gFrameQuadIdx_ce94a0[5] = 2;
+    gFrameQuadIdx_ce94a0[6] = 0;
+    gFrameQuadIdx_ce94a0[7] = 2;
+    gFrameQuadIdx_ce94a0[8] = 1;
+    gFrameQuadIdx_ce94a0[9] = 1;
+    gFrameQuadIdx_ce94a0[10] = 2;
+    gFrameQuadIdx_ce94a0[11] = 3;
+    for (int i = 0; i < 4; i++)
+        gMotionBlurStreaks[i].m_nId = 0;
     g_ce94e0_752 = 0;
     g_ce94dc_752 = 0;
     InitMarkers3d_751540();
@@ -2050,9 +1966,6 @@ void RenderTimedLines(); // 0x74fff0
 void RenderQueuedMarkers(); // 0x750700
 void RenderQueuedQuads(); // 0x750ec0
 void Render3dMarkers(); // 0x751780
-struct CMovingMarkerR_753 {
-    void Func_7522c0(); // 0x7522c0
-};
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void DrawSprite_752(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
@@ -2061,27 +1974,27 @@ CVector* FindPlayerCoors(CVector* out, int player);                             
 // sprite, type 0 with an arrow), type 3 only beyond twice its radius, type 6 with three more rings along
 // its direction, 4 / 5 / 7 / 8 as markers of type 4
 // 0x7522c0
-void CMovingMarkerR_753::Func_7522c0() {
-    CMovingMarker_74e* m = (CMovingMarker_74e*)this;
-    switch (m->type) {
+void CCheckpoint::Render() {
+    CCheckpoint* m = this;
+    switch (m->m_Type) {
         case 0:
         case 1:
         case 2: {
             bool zCheck = true;
             float level;
-            if (GetWaterLevelNoWaves_722bc0(m->pos.x, m->pos.y, m->pos.z, &level, 0, 0) && m->pos.z <= level) {
-                m->pos.z = level;
+            if (GetWaterLevelNoWaves_722bc0(m->m_Pos.x, m->m_Pos.y, m->m_Pos.z, &level, 0, 0) && m->m_Pos.z <= level) {
+                m->m_Pos.z = level;
                 zCheck = false;
             }
-            unsigned b = m->b;
-            float r = (float)m->r;
-            unsigned g = m->g;
+            unsigned b = m->m_Colour.b;
+            float r = (float)m->m_Colour.r;
+            unsigned g = m->m_Colour.g;
             CVector top;
-            top.x = m->pos.x;
-            top.y = m->pos.y;
-            top.z = m->pos.z + 3.0;
+            top.x = m->m_Pos.x;
+            top.y = m->m_Pos.y;
+            top.z = m->m_Pos.z + 3.0;
             bool arrow = false;
-            if (m->type == 1) {
+            if (m->m_Type == 1) {
                 RwRenderStateSet(1, *(int*)gFinishFlagTex_ce94f4);
                 RwRenderStateSet(8, 0);
                 RwRenderStateSet(6, 1);
@@ -2090,8 +2003,8 @@ void CMovingMarkerR_753::Func_7522c0() {
                 CVector s;
                 float w, h;
                 if (CalcScreenCoors(&top, &s, &w, &h, false, true))
-                    DrawSprite_752(s.x, s.y, s.z, w * m->radius * 0.5, h * m->radius * 0.5, m->r, m->g, m->b, 0xff,
-                                   1.0f / s.z, m->a, 0, 0);
+                    DrawSprite_752(s.x, s.y, s.z, w * m->m_Size * 0.5, h * m->m_Size * 0.5, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, 0xff,
+                                   1.0f / s.z, m->m_Colour.a, 0, 0);
                 RwRenderStateSet(1, 0);
                 RwRenderStateSet(8, 1);
                 RwRenderStateSet(6, 1);
@@ -2099,40 +2012,40 @@ void CMovingMarkerR_753::Func_7522c0() {
             } else {
                 arrow = true;
             }
-            PlaceMarker_751860(m->id, 2, &m->pos, m->radius * 1.5, (unsigned char)(int)r, (unsigned char)g, (unsigned char)b,
-                               0x80, m->pulse, m->field_28, 1, 0.0f, 0.0f, 0.0f, zCheck);
-            if (arrow && m->type == 0)
-                Func_74d500(m->pos.x, m->pos.y, m->pos.z, m->radius / 1.6, 0xff, 0x40, 0x40, 0xff, -m->dir.x, -m->dir.y,
-                            -m->dir.z);
+            PlaceMarker_751860(m->m_ID, 2, &m->m_Pos, m->m_Size * 1.5, (unsigned char)(int)r, (unsigned char)g, (unsigned char)b,
+                               0x80, m->m_PulsePeriod, m->m_PulseFraction, 1, 0.0f, 0.0f, 0.0f, zCheck);
+            if (arrow && m->m_Type == 0)
+                Func_74d500(m->m_Pos.x, m->m_Pos.y, m->m_Pos.z, m->m_Size / 1.6, 0xff, 0x40, 0x40, 0xff, -m->m_Fwd.x, -m->m_Fwd.y,
+                            -m->m_Fwd.z);
             break;
         }
         case 3: {
             CVector t;
             CVector* pp = FindPlayerCoors(&t, -1);
-            float dx = pp->x - m->pos.x, dy = pp->y - m->pos.y, dz = pp->z - m->pos.z;
+            float dx = pp->x - m->m_Pos.x, dy = pp->y - m->m_Pos.y, dz = pp->z - m->m_Pos.z;
             float d = sqrt(dz * dz + dx * dx + dy * dy);
-            if (m->radius + m->radius <= d)
-                PlaceMarker_751860(m->id, 4, &m->pos, m->radius, m->r, m->g, m->b, m->a, m->pulse, m->field_28, m->rot,
-                                   m->dir.x, m->dir.y, m->dir.z, false);
+            if (m->m_Size + m->m_Size <= d)
+                PlaceMarker_751860(m->m_ID, 4, &m->m_Pos, m->m_Size, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, m->m_Colour.a, m->m_PulsePeriod, m->m_PulseFraction, m->m_RotateRate,
+                                   m->m_Fwd.x, m->m_Fwd.y, m->m_Fwd.z, false);
             break;
         }
         case 6:
             for (int k = 1; k < 4; k++) {
                 float f = (float)k;
                 CVector p;
-                p.x = m->pos.x + m->speed * (f * m->dir.x);
-                p.y = m->pos.y + m->speed * (m->dir.y * f);
-                p.z = m->pos.z + m->speed * (f * m->dir.z);
-                PlaceMarker_751860(m->id, 4, &p, m->radius, m->r, m->g, m->b, (unsigned char)(m->a - k * 0x10), m->pulse,
-                                   m->field_28, m->rot, m->dir.x, m->dir.y, m->dir.z, false);
+                p.x = m->m_Pos.x + m->m_MultiSize * (f * m->m_Fwd.x);
+                p.y = m->m_Pos.y + m->m_MultiSize * (m->m_Fwd.y * f);
+                p.z = m->m_Pos.z + m->m_MultiSize * (f * m->m_Fwd.z);
+                PlaceMarker_751860(m->m_ID, 4, &p, m->m_Size, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, (unsigned char)(m->m_Colour.a - k * 0x10), m->m_PulsePeriod,
+                                   m->m_PulseFraction, m->m_RotateRate, m->m_Fwd.x, m->m_Fwd.y, m->m_Fwd.z, false);
             }
             // fall through
         case 4:
         case 5:
         case 7:
         case 8:
-            PlaceMarker_751860(m->id, 4, &m->pos, m->radius, m->r, m->g, m->b, m->a, m->pulse, m->field_28, m->rot,
-                               m->dir.x, m->dir.y, m->dir.z, false);
+            PlaceMarker_751860(m->m_ID, 4, &m->m_Pos, m->m_Size, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, m->m_Colour.a, m->m_PulsePeriod, m->m_PulseFraction, m->m_RotateRate,
+                               m->m_Fwd.x, m->m_Fwd.y, m->m_Fwd.z, false);
             break;
     }
 }
@@ -2146,8 +2059,8 @@ void Func_7531a0() {
     RenderQueuedQuads();
     Render3dMarkers();
     for (int i = 0; i < 32; i++)
-        if (((char*)&((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i])[2])
-            ((CMovingMarkerR_753*)&((CMovingMarker_74e*)&gMarkerRecs_cebf20)[i])->Func_7522c0();
+        if (gCheckPtArray[i].m_IsUsed)
+            gCheckPtArray[i].Render();
     RwRenderStateSet(0x14, 2);
 }
 
@@ -2286,8 +2199,8 @@ static void FreeMirrorRasters_753() {
 // 0x753560
 void SetupMirrors() {
     bool visible = false;
-    if ((*(char*)&gMirrorsInit)) {
-        (*(char*)&gMirrorsInit) = 0;
+    if (gMirrorsInit) {
+        gMirrorsInit = false;
         FreeMirrorRasters_753();
     }
     CVehicle* veh = (CVehicle*)(FindPlayerVehicle(-1, false));
@@ -2663,15 +2576,14 @@ extern float g_94d49c;            // 0x94d49c
 float g_ce9508 = g_94d49c * 10.0; // 0xce9508
 
 // 0x74d320
-CStatic_74d320::CStatic_74d320() {
-    field_40 = 0;
-    field_44 = 0;
+C3dMarker::C3dMarker() {
+    mat.m_attached = 0;
+    mat.m_ownsAttached = 0;
 }
-// 0x89cdf0 target: ??__Eg_ceab20@@YAXXZ
-// 0x89e070 target: ??__Fg_ceab20@@YAXXZ
-CStatic_74d320 g_ceab20[32]; // 0xceab20
+// 0x89cdf0 target: ??__EgMarkerArray@@YAXXZ
+// 0x89e070 target: ??__FgMarkerArray@@YAXXZ
+C3dMarker gMarkerArray[32]; // 0xceab20
 
 // 0x74d330
-CStatic_74d320::~CStatic_74d320() {
-    ((CMatrix*)this)->Func_5b1130();
+C3dMarker::~C3dMarker() {
 }

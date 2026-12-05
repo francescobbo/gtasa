@@ -2,6 +2,11 @@
 #include "Box.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "DataGlobals.h"
+#include "ColVariant.h"
+#include "ColPackedData.h"
+#include "ColShortTag.h"
+#include "SphereTriFrame.h"
+#include "SphereSweepCandidate.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "TaskManager.h"
@@ -35,69 +40,6 @@ void ColDataFreePlanes(CColData*);               // 0x414ab0
 // collision helpers (box, line, plane link lists); most of the range is unwritten.
 // ---- Collision model helpers (layout from the code below; names from behaviour).
 
-// name inferred: tag byte at +0 set to 0..3 by the setters (0 int +4, 1/2 short, 3 short +0xc) next to the collision helpers; no caller
-class CColVariant {
-public:
-    void Func_410490(char a0);
-    void Func_4104e0(char a0);
-    void Func_4104f0(char a0);
-    void Func_410500(char a0);
-    void Func_410510(float a0);
-    int Func_410320(int a0);
-    bool Func_410530(int a0);
-    bool Func_410590(short a0);
-    int Func_410380(int a0);
-    void Func_410640(unsigned char a0);
-    void Func_419b10(int a0);
-    char field_0; // +0x0
-    char pad_1[0x3];
-    int field_4;   // +0x4
-    int field_8;   // +0x8
-    short field_c; // +0xc
-    char pad_e[0x4];
-    unsigned short field_12; // +0x12
-    char pad_14[0x4];
-    int field_18; // +0x18
-    unsigned int : 7;
-    unsigned int field_1c_b7 : 1; // +0x1c
-    unsigned int : 24;
-    char pad_20[0x1];
-    char field_21; // +0x21
-    char pad_22[0x1];
-    char field_23; // +0x23
-    char field_24; // +0x24
-    char field_25; // +0x25
-    char pad_26[0x2];
-    float field_28; // +0x28
-    int field_2c;   // +0x2c
-};
-
-// name inferred: shorts scaled by 1/4096 and 1/128 (packed collision data); no caller
-class CColPackedData {
-public:
-    void Func_410440(CColPackedData* p0);
-    float Func_410680();
-    float Func_4106a0();
-    short field_0; // +0x0
-    char field_2;  // +0x2
-    char pad_3[0x1];
-    short field_4; // +0x4
-    short field_6; // +0x6
-    char pad_8[0x18];
-    short field_20; // +0x20
-    char field_22;  // +0x22
-};
-
-// name inferred: tag byte 1 or 2 with a short at +8 / +0xa; no caller
-class CColShortTag {
-public:
-    bool Func_410550(short a0);
-    bool Func_410570(short a0);
-    char field_0; // +0x0
-    char pad_1[0x7];
-    short field_8; // +0x8
-    short field_a; // +0xa
-};
 
 // 0x40ffa0
 void CBox::Set(const CVector& mn, const CVector& mx) {
@@ -914,10 +856,6 @@ extern int gNumTempEntities_9dd154;                                    // 0x9dd1
 extern CEntity* gTempEntities_9dd118[];                                // 0x9dd118
 extern float gPedRadius_93f208;                                        // 0x93f208
 extern int g_9dd108_4139, g_9dd10c_4139, g_9dd110_4139, g_9dd114_4139; // 0x9dd108, 0x9dd10c, 0x9dd110, 0x9dd114
-struct CPtrNode_4139 {
-    CEntity* item;
-    CPtrNode_4139* next;
-};
 extern unsigned short gCurrentScanCode_4139;           // 0xc100c0
 extern CEntity* gIgnoredEntity_4139;                   // 0xc100b0
 float Func_519e30_4139(CEntity* ped); // 0x519e30
@@ -932,7 +870,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
     for (int y = g_9dd110_4139; y <= g_9dd108_4139; y++)
         for (int x = g_9dd114_4139; x <= g_9dd10c_4139; x++) {
             float r2 = gPedRadius_93f208 * gPedRadius_93f208;
-            CPtrNode_4139* n = ((CPtrNode_4139*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][1];
+            CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[1].first;
             CVector d2 = *dir;
             d2.z = 0.0f;
             bool hit = false;
@@ -940,7 +878,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
             if (!n)
                 continue;
             for (; n; n = n->next) {
-                CEntity* e = n->item;
+                CEntity* e = (CEntity*)n->item;
                 if (e->m_ScanCode == gCurrentScanCode_4139)
                     continue;
                 e->m_ScanCode = gCurrentScanCode_4139;
@@ -954,7 +892,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                 if (!(r2 > dd) || !(Func_519e30_4139(e) <= 0.0f))
                     continue;
                 gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
-                e->RegisterReference((CEntity**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+                e->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);
                 hit = true;
                 gNumTempEntities_9dd154++;
                 CTaskSimpleHoldEntity* o = (CTaskSimpleHoldEntity*)((CPed*)e)->GetIntelligence()->GetTaskHold(0);
@@ -963,7 +901,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                     if (e2 && (e2->m_flags >> 7 & 1)) {
                         e2->m_flags &= ~0x80u;
                         gTempEntities_9dd118[gNumTempEntities_9dd154] = e2;
-                        e2->RegisterReference((CEntity**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+                        e2->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);
                         gNumTempEntities_9dd154++;
                     }
                 }
@@ -981,7 +919,7 @@ void ClearTempEntities() {
         if (gTempEntities_9dd118[i]) {
             gTempEntities_9dd118[i]->m_flags |= 0x80;
             if (gTempEntities_9dd118[i])
-                gTempEntities_9dd118[i]->CleanUpOldReference((CEntity**)&gTempEntities_9dd118[i]);
+                gTempEntities_9dd118[i]->CleanUpOldReference(&gTempEntities_9dd118[i]);
             gTempEntities_9dd118[i] = 0;
         }
     gNumTempEntities_9dd154 = 0;
@@ -1207,10 +1145,6 @@ void ColDataFreePlanes(CColData* d) {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_914130; // 0x914130
-struct CPtrNode_4192 {
-    char* item;
-    CPtrNode_4192* next;
-};
 extern unsigned short gCurrentScanCode_4192;             // 0xc100c0
 bool TestSphereEntity_418950(void* a, void* b, char* e); // 0x418950
 // sphere a against sphere b, if nearer than *minDistSq: col point on a towards b, normal from b, depth
@@ -1243,24 +1177,14 @@ bool ProcessSphereSphere_414b00(const float* a, const float* b, char* cp, float*
     return true;
 }
 
-// The sphere (centre, radius) in a triangle's frame, as 0x414c50 and 0x415290 both compute it inline
-// (triangle layout as 0x412b10): A at (0, 0), B at (0, len) along the normalised AB, C at (cx, cy), the
-// centre at (sx, sy); pd is the centre's signed plane distance.
-struct SphereTriFrame_414c {
-    CVector n, va, vb, vc, ab, ac, as; // ab, ac not normalised
-    float pd, len, sx, sy, cx, cy;
-    double crossAB, crossAC, crossBC; // crossAC is C x S (>= 0: inside AC); 0x414c50 uses -crossAC for the distance
-    double bsx, bsy, bcx, bcy;        // S - B, C - B
-    bool inAB, inAC, inBC;
-};
-static void PlaneDist_414c(SphereTriFrame_414c& f, const float* s, const char* plane_) {
+static void PlaneDist_414c(SphereTriFrame& f, const float* s, const char* plane_) {
     const short* pl = (const short*)plane_;
     f.n.x = pl[0] * 0.000244140625;
     f.n.y = pl[1] * 0.000244140625;
     f.n.z = pl[2] * 0.000244140625;
     f.pd = s[0] * f.n.x + s[1] * f.n.y + s[2] * f.n.z - pl[3] * 0.0078125;
 }
-static void TriFrame_414c(SphereTriFrame_414c& f, const float* s, const char* verts, const char* tri_) {
+static void TriFrame_414c(SphereTriFrame& f, const float* s, const char* verts, const char* tri_) {
     const unsigned short* tri = (const unsigned short*)tri_;
     const short* sa = (const short*)(verts + tri[0] * 6);
     const short* sb = (const short*)(verts + tri[1] * 6);
@@ -1324,7 +1248,7 @@ static int EdgeDist_414c(double qx, double qy, double dx, double dy, double cros
 // the nearest edge or the nearest vertex, below the radius
 // 0x414c50
 bool TestSphereTriangle(const float* s, const char* verts, const char* tri, const char* plane) {
-    SphereTriFrame_414c f;
+    SphereTriFrame f;
     PlaneDist_414c(f, s, plane);
     float apd = fabs(f.pd);
     if (s[3] < apd)
@@ -1376,7 +1300,7 @@ bool TestSphereTriangle(const float* s, const char* verts, const char* tri, cons
 // surface/piece/light and the triangle's surface (+0x23; +0x24 = 0, +0x25 untouched) and the depth
 // 0x415290
 bool ProcessSphereTriangle_415290(const float* s, const char* verts, const char* tri, const char* plane, char* cp, float* minDistSq) {
-    SphereTriFrame_414c f;
+    SphereTriFrame f;
     PlaneDist_414c(f, s, plane);
     float apd = fabs(f.pd);
     if (s[3] < apd)
@@ -1791,20 +1715,6 @@ void ProjectPointOntoTriangleEdges_416d10(const void*, const CVector* corners, C
     SelectClosestOfThree(closest, point);
 }
 
-// The candidate list is grouped by entity. Continuation records carry a null entity;
-// the triangle index is complemented for a test in the reverse direction.
-struct CSphereSweepCandidate {
-    enum Type { End = 0,
-                Triangle = 1,
-                Sphere = 2,
-                Box = 3 };
-    unsigned char type;      // +0
-    CEntity* entity;         // +4
-    unsigned short triangle; // +8
-    unsigned short sphere;   // +0xa
-    unsigned short box;      // +0xc
-};
-typedef char CSphereSweepCandidate_size_check[sizeof(CSphereSweepCandidate) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x416d60
 bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
@@ -2436,7 +2346,7 @@ bool TestSphereSectorBuildings(int x, int y, int unused, const float* sphere, vo
     y = y > 0 ? y : 0;
     if (y >= 119)
         y = 119;
-    CPtrNode_4192* n = ((CPtrNode_4192*(*)[2])&gSectors)[y * 120 + x][0];
+    CPtrNode* n = gSectors[y * 120 + x].buildings.head;
     bool hit = false;
     char* v = (char*)FindPlayerVehicle(-1, false);
     bool skipFlagged = v && (v[0x43] & 1);
@@ -2469,8 +2379,8 @@ bool IsObjectIgnored(char* e);                         // 0x57d140
 // 0x419350
 bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphere, void* a, void* b, const float* pos) {
     bool hit = false;
-    for (CPtrNode_4192* n = ((CPtrNode_4192*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][0]; n; n = n->next) {
-        char* e = n->item;
+    for (CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[0].first; n; n = n->next) {
+        char* e = (char*)n->item;
         if (*(unsigned short*)(e + 0x2c) == gCurrentScanCode_4192)
             continue;
         *(unsigned short*)(e + 0x2c) = gCurrentScanCode_4192;
@@ -2521,7 +2431,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphe
 // 0x419550
 bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* sphere, void* a, void* b) {
     bool hit = false;
-    for (CPtrNode_4192* n = ((CPtrNode_4192*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][2]; n; n = n->next) {
+    for (CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[2].first; n; n = n->next) {
         CEntity* e = ((CEntity*)(n->item));
         if (e->m_ScanCode == gCurrentScanCode_4192)
             continue;
@@ -2541,7 +2451,7 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
 extern int g_9dd108_4196, g_9dd10c_4196, g_9dd110_4196, g_9dd114_4196; // 0x9dd108, 0x9dd10c, 0x9dd110, 0x9dd114
 extern int g_9dd150_4196;                                              // 0x9dd150
 extern char g_9dd15c_4196;                                             // 0x9dd15c
-extern char gTestBuildings_91411d; // 0x91411c, 0x91411d, 0x914117
+extern char gTestBuildings_91411d;                                     // 0x91411d
 CVector* FindPlayerSpeed(int player);                                  // 0x560d60
 void ClearScanCodes();                                                 // 0x57c660
 // the sphere moving from its centre to p against buildings, vehicles and objects of every sector its swept
@@ -2965,13 +2875,13 @@ bool IsWheelEntity_413790(CEntity* e, CVehicle* v) {
 // 0x4137f0
 bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVector* dir) {
     float r2 = gPedRadius_93f208 * gPedRadius_93f208;
-    CPtrNode_4139* n = ((CPtrNode_4139*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][1];
+    CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[1].first;
     CVector d2 = *dir;
     d2.z = 0.0f;
     bool hit = false;
     d2.Normalise();
     for (; n; n = n->next) {
-        CEntity* e = n->item;
+        CEntity* e = (CEntity*)n->item;
         if (e->m_ScanCode == gCurrentScanCode_4139)
             continue;
         e->m_ScanCode = gCurrentScanCode_4139;
@@ -2984,7 +2894,7 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVec
         if (!(dx * dx + dy * dy < r2) || !(Func_519e30_4139(e) <= 0.0f))
             continue;
         gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
-        e->RegisterReference((CEntity**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+        e->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);
         hit = true;
         gNumTempEntities_9dd154++;
         CTaskSimpleHoldEntity* o = (CTaskSimpleHoldEntity*)((CPed*)e)->GetIntelligence()->GetTaskHold(0);
@@ -2993,7 +2903,7 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVec
             if (e2 && (e2->m_flags >> 7 & 1)) {
                 e2->m_flags &= ~0x80u;
                 gTempEntities_9dd118[gNumTempEntities_9dd154] = e2;
-                e2->RegisterReference((CEntity**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+                e2->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);
                 gNumTempEntities_9dd154++;
             }
         }

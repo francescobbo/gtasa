@@ -40,3 +40,20 @@ public:
     char pad_a11[3];
     float field_a14; // +0xa14 (read by 0x425020)
 };
+
+// One queued search light (0x6f8e90 adds one, 0x6fc590 hands each to 0x6fa220); names from gta-reversed tHeliLight
+// (same size and field order; its m_vecUseless is the three 12-byte blocks +0x28/+0x34/+0x40 that 0x6fc590 passes on).
+struct tHeliLight {
+    CVector m_vecOrigin;    // +0x00
+    CVector m_vecTarget;    // +0x0c
+    float m_fTargetRadius;  // +0x18
+    float m_fPower;         // +0x1c
+    unsigned m_nCoronaIndex; // +0x20
+    unsigned char field_24; // +0x24
+    unsigned char m_bDrawShadow; // +0x25
+    char pad_26[2];
+    CVector m_vecUseless[3]; // +0x28
+};
+typedef char tHeliLight_size_check[sizeof(tHeliLight) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
+extern tHeliLight gHeliSearchLights[4]; // 0xcb9050 (1 + 3 entries up to 0xcb9180; the count is g_cb9044)
+extern CHeli* gHelis[2];                // 0xcb903c the police / news helicopter that follows the player

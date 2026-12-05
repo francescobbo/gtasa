@@ -492,7 +492,7 @@ void CColTrianglePlane::Set(const char* verts, const char* tri_) {
 }
 
 extern char* gPathNodes[];                                                                        // 0x9e7294
-extern char* gCarPathLinks[];                                                                     // 0x9e73b4 (0xe each: x, y shorts (1/8), direction chars +8 / +9 (1/100))
+extern CCarPathLink* gCarPathLinks[];                                                                // 0x9e73b4 (0xe each: x, y shorts (1/8), direction chars +8 / +9 (1/100))
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 
 // 0x41c710
@@ -526,8 +526,8 @@ void CAutoPilot::ModifySpeed(float s) {
     unsigned short n2a = this->m_nNextPathNodeInfo;
     if (!gPathNodes[n2a >> 10])
         return;
-    char* n1 = gCarPathLinks[n1a >> 10] + (n1a & 0x3ff) * 0xe;
-    char* n2 = gCarPathLinks[n2a >> 10] + (n2a & 0x3ff) * 0xe;
+    char* n1 = (char*)(gCarPathLinks[n1a >> 10] + (n1a & 0x3ff));
+    char* n2 = (char*)(gCarPathLinks[n2a >> 10] + (n2a & 0x3ff));
     float k = (float)0.009999999776482582;
     float d1x = (signed char)n1[8] * k * (signed char)a[0x25], d1y = (signed char)n1[9] * k * (signed char)a[0x25];
     float d2x = (signed char)n2[8] * k * (signed char)a[0x26], d2y = (signed char)a[0x26] * (signed char)n2[9] * k;

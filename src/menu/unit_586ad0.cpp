@@ -42,6 +42,8 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "Sprite2d.h"
+#include "MouseState.h"
+#include "TheScriptsData.h"
 #include "RGBA.h"
 #include "PsGlobal.h"
 #include "PlayerInfo.h"
@@ -51,7 +53,7 @@
 #include "GammaControl.h"
 #include "KeyboardState.h"
 #include "OnscreenTimer.h"
-extern char g_9e3aa4_594; // 0x9e3aa4
+extern char g_9e3aa4_594[]; // 0x9e3aa4
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
@@ -95,8 +97,6 @@ float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText_949960;      // 0x949960
 extern int gSaveSlots_ca3c50[]; // 0xca3c50
 #define gTime2 gTime2
-extern unsigned char gMouseCur[0x14];            // 0xc007b8: current mouse (bytes)
-extern unsigned char gMouseOld[0x14];            // 0xc007cc: previous mouse
 extern CAudioEngine gAudio_93c998_593;           // 0x93c998
 extern unsigned char gPlayerIndex;               // 0xc100bc: current player index
 extern float gTimeScale;                         // 0xc0fd58
@@ -120,14 +120,14 @@ void SetUserFilesWorkDir();                      // 0x548800
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern unsigned char gB_c354ba;    // 0xc354ba
 extern int gD_c354c0;              // 0xc354c0
-extern int gD_c354c4;              // 0xc354c4
+extern unsigned char gCounterOn_c354c4[4]; // 0xc354c4
 extern float g_c35510;             // 0xc35510
 extern float g_c35514;             // 0xc35514
 extern int gD_c35518;              // 0xc35518
 extern int gD_c3551c;              // 0xc3551c
 extern int gD_c35520;              // 0xc35520
 extern int gD_c35524;              // 0xc35524
-extern int gD_c3552c;              // 0xc3552c
+extern unsigned g_c3552c_59b;      // 0xc3552c (last time the breath bar was due)
 extern int gD_c35530;              // 0xc35530
 extern int g_c35534;               // 0xc35534
 extern int g_c35538;               // 0xc35538
@@ -148,13 +148,13 @@ extern int g_c35570;               // 0xc35570
 extern int gVehNameState;          // 0xc35578
 extern int gVehNameFade;           // 0xc3557c
 extern int gVehNameTime;           // 0xc35580
-extern int gD_c35584;              // 0xc35584
+extern const char* gVehNameLast_c35584; // 0xc35584
 extern int gHelpState;             // 0xc3559c
 extern int gHelpFade;              // 0xc355a0
 extern int gHelpTime;              // 0xc355a4
 extern int g_c35a58;               // 0xc35a58
 extern int g_c35a60;               // 0xc35a60
-extern int gD_c362f8;              // 0xc362f8
+extern const char* g_c362f8_596;   // 0xc362f8: last one
 extern float g_9409e8;             // 0x9409e8
 extern float gHelpYOff;            // 0x9409ec
 extern float g_c354c8;             // 0xc354c8
@@ -178,7 +178,8 @@ extern int gVehNameFade;          // 0xc3557c
 extern int gVehNameState;         // 0xc35578
 
 void Sprite2dInitPerFrame();                           // 0x756aa0
-extern CSprite2d gLoadingSprites[7];              // 0xc36454
+extern CSprite2d gLoadingSprites[7];                   // 0xc36454
+extern CSprite2d gFistSprite[6];                       // 0xc3630c
 extern int gScreenH;                                   // 0xca3db4
 extern int gLoadingScreenIndex;                        // 0x940a04
 extern bool gLoadingFading;                            // 0xc3642c
@@ -240,14 +241,10 @@ int AddTxdSlot(const char* name);         // 0x7662c0
 bool LoadTxd(int slot, const char* file); // 0x7666f0
 void AddTxdRef(int slot);                 // 0x766060
 void SetCurrentTxd(int slot);             // 0x766020
-struct CSpriteName_586ad0 {
-    const char* name;
-    const char* mask;
-};
-extern CSpriteName_586ad0 gFrontendSprites1_9408e0[13]; // 0x9408e0: "arrow", ... (FRONTEN1.TXD)
-extern CSpriteName_586ad0 gFrontendSpritesPc_940998[2]; // 0x940998: "mouse", ... (FRONTEN_pc.TXD)
-extern CSpriteName_586ad0 gFrontendSprites2_940948[8];  // 0x940948: "back2", ... (FRONTEN2.TXD)
-__forceinline static void LoadSprites_586ad0(const char* slotName, const char* file, CSpriteName_586ad0* names, int n, CSprite2d* sprites) {
+extern tSpriteNameMask gFrontendSprites1_9408e0[13]; // 0x9408e0: "arrow", ... (FRONTEN1.TXD)
+extern tSpriteNameMask gFrontendSpritesPc_940998[2]; // 0x940998: "mouse", ... (FRONTEN_pc.TXD)
+extern tSpriteNameMask gFrontendSprites2_940948[8];  // 0x940948: "back2", ... (FRONTEN2.TXD)
+__forceinline static void LoadSprites_586ad0(const char* slotName, const char* file, tSpriteNameMask* names, int n, CSprite2d* sprites) {
     PushCurrentTxd();
     int slot = FindTxdSlot(slotName);
     if (slot == -1)
@@ -294,7 +291,7 @@ __declspec(noinline) void Func_594c80(int a, int b);   // 0x594c80
 extern CAudioEngine gAudio_93c998_586;                 // 0x93c998
 void RemoveTxd(int slot);                              // 0x7664d0
 extern char g_c35454;                                  // 0xc35454: background set in use (0 = frontend2)
-extern CSpriteName_586ad0 gFrontendSprites3_940988[2]; // 0x940988: "back8_top", "back8_right" (FRONTEN3.TXD)
+extern tSpriteNameMask gFrontendSprites3_940988[2]; // 0x940988: "back8_top", "back8_right" (FRONTEN3.TXD)
 // swaps the background textures: frontend2 (8 at +0x128) or frontend3 (2 at +0x148)
 // 0x586cb0
 void CMenuMgr::Func_586cb0(char second) {
@@ -1039,7 +1036,7 @@ void CMenuMgr::Func_588dc0() {
 
         if (gMapTilesVisible) {
             if (g_c2eff4 >= 80 || (Func_585a70((*(float*)&this->pad_53[29]), (*(float*)&this->pad_53[33])) &&
-                                          (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gMouseCur[0]))) {
+                                          (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gMouseCur.lmb))) {
                 Font_736d30(3);
                 Font_736d70(640.0f);
                 Font_736db0(black);
@@ -2187,7 +2184,7 @@ void CMenuMgr::Func_58f510() {
         int y1 = (int)Func_587080(80.0f);
         int x0 = (int)Func_587040(60.0f);
         int x1 = (int)((float)gScreenW - Func_587040(60.0f));
-        bool drag = (*(unsigned char*)&this->pad_158[1]) == 5 && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), gMouseCur[0]) &&
+        bool drag = (*(unsigned char*)&this->pad_158[1]) == 5 && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), gMouseCur.lmb) &&
                     y0 < (*(int*)&this->pad_b3[9]) && (*(int*)&this->pad_b3[9]) < (int)((float)gScreenH - y1 + 0) && x0 < (*(int*)&this->pad_b3[5]) && (*(int*)&this->pad_b3[5]) < x1;
         int spr = drag ? 0x154 : 0x150;
         float mx = (float)(*(int*)&this->pad_b3[5]), my = (float)(*(int*)&this->pad_b3[9]);
@@ -2533,7 +2530,7 @@ void CMenuMgr::MapPageInput_58b040() {
         gta_missing_at(0x58c505, "map blip filter menu");
 
     gMapDrawing = 1;
-    if (((PW(pad, 0x22) && !PW(pad, 0x52)) || (Func_586a90() && !gMouseCur[0]) ||
+    if (((PW(pad, 0x22) && !PW(pad, 0x52)) || (Func_586a90() && !gMouseCur.lmb) ||
          (gNewKeyState.standardKeys[84] && !gOldKeyState.standardKeys[84]) || (gNewKeyState.standardKeys[116] && !gOldKeyState.standardKeys[116])) &&
         !g_abbe21 && !g_abbe24) {
         if (!(*(int*)&this->pad_28[4])) {
@@ -2550,8 +2547,8 @@ void CMenuMgr::MapPageInput_58b040() {
 
     const unsigned now = gTime2;
     const bool tick = now - gMapLastInput > 20;
-    const bool zoomIn = (PW(pad, 0xa) && !PW(pad, 0xe)) || gMouseCur[3] || gNewKeyState.extended[5];
-    const bool zoomOut = (PW(pad, 0xe) && !PW(pad, 0xa)) || gMouseCur[4] || gNewKeyState.extended[6];
+    const bool zoomIn = (PW(pad, 0xa) && !PW(pad, 0xe)) || gMouseCur.wheelUp || gNewKeyState.extended[5];
+    const bool zoomOut = (PW(pad, 0xe) && !PW(pad, 0xa)) || gMouseCur.wheelDown || gNewKeyState.extended[6];
     float& zoom = (*(float*)&this->pad_53[17]);
     float& centreX = (*(float*)&this->pad_53[21]);
     float& centreY = (*(float*)&this->pad_53[25]);
@@ -2563,7 +2560,7 @@ void CMenuMgr::MapPageInput_58b040() {
             zoom = 1100.0f;
         } else {
             const float oldZoom = zoom;
-            zoom += gMouseCur[3] ? 28.0f : 7.0f;
+            zoom += gMouseCur.wheelUp ? 28.0f : 7.0f;
             centreX = 320.0f - (320.0f - centreX) * (zoom / oldZoom);
             centreY = 224.0f - (224.0f - centreY) * (zoom / oldZoom);
         }
@@ -2594,7 +2591,7 @@ void CMenuMgr::MapPageInput_58b040() {
             zoom = 300.0f;
         } else {
             const float oldZoom = zoom;
-            zoom -= gMouseCur[4] ? 28.0f : 7.0f;
+            zoom -= gMouseCur.wheelDown ? 28.0f : 7.0f;
             centreX = 320.0f - (320.0f - centreX) * (zoom / oldZoom);
             centreY = 224.0f - (224.0f - centreY) * (zoom / oldZoom);
         }
@@ -2617,7 +2614,7 @@ void CMenuMgr::MapPageInput_58b040() {
     const int mouseX = (*(int*)&this->pad_b3[5]), mouseY = (*(int*)&this->pad_b3[9]);
     if ((*(unsigned char*)&this->pad_b3[1]) && mouseX > Func_587040(60.0f) && mouseX < Func_587040(580.0f) &&
         mouseY > Func_587080(40.0f) && mouseY < Func_587080(368.0f)) {
-        if (gMouseCur[0]) {
+        if (gMouseCur.lmb) {
             canPan = true;
             if (mouseX != gScreenW / 2)
                 horizontal = (int)(mouseX - Func_587040(320.0f));
@@ -3136,11 +3133,11 @@ bool CMenuMgr::Func_592560() {
             this->field_1adc = 0;
             this->field_1ae0 = 0;
             CPad::GetPad(0);
-            if (gMouseCur[0] && !gMouseOld[0])
+            if (gMouseCur.lmb && !gMouseOld.lmb)
                 this->field_1adc = 1;
-            else if (CPad::GetPad(0), gMouseCur[1] && !gMouseOld[1])
+            else if (CPad::GetPad(0), gMouseCur.rmb && !gMouseOld.rmb)
                 this->field_1adc = 3;
-            else if (CPad::GetPad(0), gMouseCur[2] && !gMouseOld[2])
+            else if (CPad::GetPad(0), gMouseCur.mmb && !gMouseOld.mmb)
                 this->field_1adc = 2;
             else if (CPad::GetPad(0)->Func_590230())
                 this->field_1adc = 4;
@@ -3306,8 +3303,8 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
     }
     bool up = gNewKeyState.extended[7] || pad->Func_551380() || PADJUST(pad, 0x10);
     bool down = gNewKeyState.extended[8] || pad->Func_5513b0() || PADJUST(pad, 0x12);
-    bool wheelUp = gMouseCur[3] && !gMouseOld[3];
-    bool wheelDown = gMouseCur[4] && !gMouseOld[4];
+    bool wheelUp = gMouseCur.wheelUp && !gMouseOld.wheelUp;
+    bool wheelDown = gMouseCur.wheelDown && !gMouseOld.wheelDown;
     if (up || wheelUp) {
         (*(unsigned char*)&this->pad_b3[1]) = !up;
         if (!MB(0x1aee)) {
@@ -3332,7 +3329,7 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
         (*(unsigned char*)&this->pad_b3[1]) = 0;
         *back = 1;
     }
-    if (gMouseCur[0] && !gMouseOld[0]) {
+    if (gMouseCur.lmb && !gMouseOld.lmb) {
         if (this->field_1afc == 3)
             *back = 1;
         else if (this->field_1afc == 4) {
@@ -3517,7 +3514,7 @@ void CMenuMgr::Func_593ec0() {
                 enter = 1, (*(unsigned char*)&this->pad_b3[1]) = 0;
         }
         CPad::GetPad(0);
-        if (!gMouseCur[0] && gMouseOld[0] && this->field_1afc == 2) {
+        if (!gMouseCur.lmb && gMouseOld.lmb && this->field_1afc == 2) {
             if ((*(unsigned char*)&this->pad_158[1]) == 5) {
                 if (Func_587080(g_flt_8b1340) < (double)(*(int*)&this->pad_b3[9]))
                     enter = 1;
@@ -3525,7 +3522,7 @@ void CMenuMgr::Func_593ec0() {
                 enter = 1;
         }
         CPad::GetPad(0);
-        if (gMouseCur[0]) {
+        if (gMouseCur.lmb) {
             int t = this->field_1afc;
             if (t == 6 || t == 8 || t == 10 || t == 12 || t == 14)
                 Func_5870c0(1);
@@ -3534,7 +3531,7 @@ void CMenuMgr::Func_593ec0() {
         }
         CPad::GetPad(0);
         bool sound = false;
-        if ((gMouseCur[0] && !gMouseOld[0]) ||
+        if ((gMouseCur.lmb && !gMouseOld.lmb) ||
             (CPad::GetPad(0), gNewKeyState.extended[9] && !gOldKeyState.extended[9]) ||
             (CPad::GetPad(0), gNewKeyState.extended[10] && !gOldKeyState.extended[10]))
             sound = true;
@@ -3600,9 +3597,9 @@ void CMenuMgr::Func_593ec0() {
     }
     CPad::GetPad(0);
     char wheel = 0;
-    if (!gMouseCur[3] || gMouseOld[3]) {
+    if (!gMouseCur.wheelUp || gMouseOld.wheelUp) {
         CPad::GetPad(0);
-        if (gMouseCur[4] && !gMouseOld[4] && (*(unsigned char*)&this->pad_158[1]) != 5)
+        if (gMouseCur.wheelDown && !gMouseOld.wheelDown && (*(unsigned char*)&this->pad_158[1]) != 5)
             wheel = -1, lr = -1;
     } else if ((*(unsigned char*)&this->pad_158[1]) != 5)
         wheel = 1, lr = 1;
@@ -3642,13 +3639,12 @@ done:
 
 // Resets the block of globals around 0xc35500 (the same family as 0x594b00) and copies two fields
 // of the current player record (+0xe4, +0xbc).
-extern CSprite2d gHudSpritesForShutdown[6]; // 0xc3630c
 void RemoveTxdSlot(int slot);                    // 0x766310
 
 // 0x5948b0
 void FreeHudSprites_54b() {
     for (int i = 0; i < 6; ++i)
-        gHudSpritesForShutdown[i].DeleteTexture();
+        gFistSprite[i].DeleteTexture();
     RemoveTxdSlot(FindTxdSlot("hud"));
 }
 
@@ -3659,7 +3655,7 @@ void Func_5948e0() {
     gB_c35529 = 0x1;
     g_c35a60 = 0;
     gField_c362fc = 0;
-    gD_c362f8 = 0;
+    g_c362f8_596 = 0;
     g_c35a58 = 0;
     memset(gArr_c355a8, 0, 0x190);
     memset(gArr_c35738, 0, 0x190);
@@ -3675,7 +3671,7 @@ void Func_5948e0() {
     gW_c35594 = 0x3e8;
     gField_c3552b = 0;
     g_c35588 = 0;
-    gD_c35584 = 0;
+    gVehNameLast_c35584 = 0;
     gField_c35574 = 0;
     gVehNameTime = 0;
     gVehNameFade = 0;
@@ -3683,7 +3679,7 @@ void Func_5948e0() {
     memset(gArr_c36168, 0, 0x190);
     memset(((char(*)[0x80])&g_c35de8), 0, 0x380); // all 7 entries
     gHelpYOff = 150.0f;
-    (*(int*)&gArr_c3550c) = 0;
+    gArr_c3550c[0] = 0.0f;
     gF_c354cc = 0.0f;
     g_c35510 = 0.0f;
     g_c35514 = 0.0f;
@@ -3691,9 +3687,13 @@ void Func_5948e0() {
     gD_c3551c = 0;
     gD_c35520 = 0;
     gD_c35524 = 0;
-    (*(int*)&gTimerFlash_c354bc) = 0;
+    gTimerFlash_c354bc[0] = 0;
+    gTimerFlash_c354bc[1] = 0;
     gD_c354c0 = 0;
-    gD_c354c4 = 0;
+    gCounterOn_c354c4[0] = 0;
+    gCounterOn_c354c4[1] = 0;
+    gCounterOn_c354c4[2] = 0;
+    gCounterOn_c354c4[3] = 0;
     gB_c354ba = 0;
     gW_c354b8 = 0;
     g_c35528 = 0;
@@ -3716,7 +3716,7 @@ void Func_5948e0() {
     g_c35540 = 0;
     g_c3553c = 0;
     g_c35538 = 0;
-    gD_c3552c = 0;
+    g_c3552c_59b = 0;
     g_c35564 = 0x5;
     g_c35560 = *(int*)(rec + 0xbc);
     g_c35554 = 0x5;
@@ -3790,7 +3790,7 @@ int Func_594860(int value) { return (unsigned)value - 10 <= 5; }
 
 // 0x594cb0
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief) {
-    if (gBigMsg3_c35fe8[0] || g_9e3aa4_594 || gReplayMode == 1 || g_bd6f3d)
+    if (gBigMsg3_c35fe8[0] || g_9e3aa4_594[0] || gReplayMode == 1 || g_bd6f3d)
         return;
     memset(gArr_c355a8, 0, 400);
     memset(gArr_c35738, 0, 400);
@@ -3968,7 +3968,6 @@ void Func_5985a0(int a);                // 0x5985a0
 void Func_598790();                     // 0x598790
 void Func_5998d0();                     // 0x5998d0
 void Func_5992a0(int a);                // 0x5992a0
-extern const char* g_c362f8_596;        // 0xc362f8: last one
 extern const char* g_c35a64_596;        // 0xc35a64: name being shown
 extern int g_c35a58;                    // 0xc35a58: state 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
 extern int g_c35a5c_596;                // 0xc35a5c: fade (0..1000)
@@ -4195,8 +4194,7 @@ draw:
 extern int gVehNameState;               // 0xc35578: 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
 extern int gVehNameFade;                // 0xc3557c (0..1000)
 extern int gVehNameTime;                // 0xc35580: time shown (ms)
-extern const char* gVehNameLast_c35584; // 0xc35584
-extern float gTimeStep;                 // 0xc0fd50
+extern float gTimeStep;                // 0xc0fd50
 // the vehicle name on the HUD (bottom right): fades in, holds 3 s, fades out (or into the next name)
 // 0x597240
 void Func_597240() {
@@ -4286,7 +4284,6 @@ void Func_597240() {
 }
 
 extern unsigned char g_c103af_597;                           // 0xc103af
-extern unsigned char gCounterOn_c354c4[4];                   // 0xc354c4
 float HudOffsetY_597(unsigned char player, float y, char a); // 0x594c20
 void AsciiToGxt_597(const char* s, unsigned short* out);     // 0x735c40
 void DrawBarChart_597(float x, float y, unsigned short width, unsigned char height, float progress,
@@ -4299,7 +4296,7 @@ void Func_597560() {
     COnscreenTimer* t = &gOnscreenTimer;
     if (gBigMsg3_c35fe8[0] && !g_c354d3)
         return;
-    if (g_9e3aa4_594)
+    if (g_9e3aa4_594[0])
         return;
     double h448 = gScreenH / 448.0;
     unsigned char pl = gPlayerIndex;
@@ -4498,7 +4495,7 @@ void Func_597b40() {
     unsigned short stat = (unsigned short)gW_c35598;
     CRGBA c(0, 0, 0, 0);
     if (!stat) {
-        if (g_c35de8 || gBigMsg3_c35fe8[0] || g_9e3aa4_594)
+        if (g_c35de8 || gBigMsg3_c35fe8[0] || g_9e3aa4_594[0])
             goto done;
         Font_736ef0(1);
         FontSetBackground(0);
@@ -4577,37 +4574,36 @@ done:
 // after the fade): scale +0, colour +8, justify +0xc, centre +0xd, background +0xe, wrap +0x10, centre size
 // +0x14, background colour +0x18, proportional +0x1c, drop colour +0x1d, shadow +0x21, edge +0x22, pass +0x23,
 // right +0x24, font +0x28, x / y (640x448) +0x2c, key +0x34, numbers +0x3c / +0x40
-extern char gScriptText[0x60][0x44]; // 0xb08d40
 // 0x5985a0
 void Func_5985a0(int beforeFade) {
     DrawScriptSprites((char)beforeFade);
-    char* p = gScriptText[0] + 4;
-    for (int n = 0x60; n != 0; n--, p += 0x44) {
-        char* l = p - 4;
-        if (!l[0x34] || l[0x23] != (char)beforeFade)
+    tScriptText* p = &IntroTextLines[0];
+    for (int n = 0x60; n != 0; n--, p++) {
+        tScriptText* l = p;
+        if (!l->GXTKey[0] || (char)l->IsDrawBeforeFade != (char)beforeFade)
             continue;
-        FontSetScale((float)(*(float*)(l + 0) * (gScreenW / 640.0)), (float)(gScreenH / 448.0 * *(float*)(l + 4) * 0.5));
-        FontSetColor(*(CRGBA*)(l + 8));
-        FontSetBackground(l[0xc]);
-        Font_736ef0(l[0x24] ? 2 : l[0xd] ? 0
-                                         : 1);
-        Font_736d70((float)(gScreenW / 640.0 * *(float*)(l + 0x10)));
-        Font_736d80((float)(gScreenW / 640.0 * *(float*)(l + 0x14)));
-        Font_736e90(l[0xe], 0);
-        Func_736eb0(*(CRGBA*)(l + 0x18));
-        Font_736e80(l[0x1c]);
-        Font_736db0(*(CRGBA*)(l + 0x1d));
-        if (l[0x22])
-            Font_736e60(l[0x22]);
+        FontSetScale((float)(l->Scale[0] * (gScreenW / 640.0)), (float)(gScreenH / 448.0 * l->Scale[1] * 0.5));
+        FontSetColor(*(CRGBA*)l->Color);
+        FontSetBackground(l->Justify);
+        Font_736ef0(l->HasRightJustify ? 2 : l->IsCentered ? 0
+                                                           : 1);
+        Font_736d70((float)(gScreenW / 640.0 * l->WrapX));
+        Font_736d80((float)(gScreenW / 640.0 * l->CentreSize));
+        Font_736e90(l->HasBg, 0);
+        Func_736eb0(*(CRGBA*)l->BgColor);
+        Font_736e80(l->IsProportional);
+        Font_736db0(*(CRGBA*)l->DropShadowColor);
+        if (l->TextEdge)
+            Font_736e60(l->TextEdge);
         else
-            Func_736e40(l[0x21]);
-        Font_736d30(l[0x28]);
-        const char* t = gText_949960.Get(l + 0x34);
+            Func_736e40(l->DropShadow);
+        Font_736d30(l->FontStyle);
+        const char* t = gText_949960.Get(l->GXTKey);
         char buf[0x190];
-        InsertNumbers(t, *(int*)(l + 0x3c), *(int*)(l + 0x40), -1, -1, -1, -1, buf);
+        InsertNumbers(t, l->NumberToInsert1, l->NumberToInsert2, -1, -1, -1, -1, buf);
         ExpandKeyTokens(buf);
-        float y = (float)(gScreenH - (448.0 - *(float*)(l + 0x30)) * (gScreenH / 448.0));
-        float x = (float)(gScreenW - (640.0 - *(float*)(l + 0x2c)) * (gScreenW / 640.0));
+        float y = (float)(gScreenH - (448.0 - l->Pos[1]) * (gScreenH / 448.0));
+        float x = (float)(gScreenW - (640.0 - l->Pos[0]) * (gScreenW / 640.0));
         PrintString(x, y, buf);
         Font_736e60(0);
     }
@@ -4948,7 +4944,6 @@ void* FindTextureByKey(void* dict, unsigned key); // 0x761cc0
 void DrawSprite_599(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 extern float gNearClip;                                                                                       // 0xccef2c (sprite near z)
-extern CSprite2d gFistSprite_c3630c_599;                                                                 // 0xc3630c
 // the weapon icon (top right): the weapon model's "ICON" texture, or the fist sprite (with the given alpha)
 // 0x599ee0
 void Func_599ee0(char* ped, int x, int y, float alpha) {
@@ -4978,7 +4973,7 @@ void Func_599ee0(char* ped, int x, int y, float alpha) {
         rc.top = fy;
         rc.right = SW / 640.0 * 47.0 + fx;
         rc.bottom = SH / 448.0 * 58.0 + fy;
-        gFistSprite_c3630c_599.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, (unsigned char)alpha));
+        gFistSprite[0].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, (unsigned char)alpha));
     }
 }
 
@@ -5246,7 +5241,6 @@ done:
 
 extern unsigned char gClockMinutes; // 0xbfd4c6
 extern unsigned char gClockHours;   // 0xbfd4c7
-extern unsigned g_c3552c_59b;       // 0xc3552c (last time the breath bar was due)
 // fade records (state 0 hidden, 1 shown, 2 fading in, 3 fading out, 5 off; fade 0-1000; shown time)
 extern int g_c35534;                                           // 0xc35534 weapon
 extern int g_c35538;                                           // 0xc35538
@@ -6082,12 +6076,12 @@ extern float g_940a1c;            // 0x940a1c
 // 0x89b260 target: ??__Eg_c36450@@YAXXZ
 float g_c36450 = g_940a1c * 10.0; // 0xc36450
 
-// 0x89b170 target: ??__Eg_c3630c@@YAXXZ
-// 0x89d830 target: ??__Fg_c3630c@@YAXXZ
-CStatic_756970 g_c3630c[6]; // 0xc3630c
-// 0x89b280 target: ??__Eg_c36454@@YAXXZ
-// 0x89d870 target: ??__Fg_c36454@@YAXXZ
-CStatic_756970 g_c36454[7]; // 0xc36454
+// 0x89b170 target: ??__EgFistSprite@@YAXXZ
+// 0x89d830 target: ??__FgFistSprite@@YAXXZ
+CSprite2d gFistSprite[6]; // 0xc3630c
+// 0x89b280 target: ??__EgLoadingSprites@@YAXXZ
+// 0x89d870 target: ??__FgLoadingSprites@@YAXXZ
+CSprite2d gLoadingSprites[7]; // 0xc36454
 
 // ---- bulk pass (agent 5): the rest of the unit, address order ----
 extern char g_bfe9b0[]; // 0xbfe9b0 scratch string buffer
@@ -6264,7 +6258,7 @@ bool CMenuMgr::CheckMissionPackValidMenu() {
 // a help message (text key) shown for time ms (sign '+'/'-' in front), unless the same one is up
 // 0x594e20
 void Func_594e20(char plus, short a, float b, float time) {
-    if (gBigMsg3_c35fe8[0] || g_9e3aa4_594 || gReplayMode == 1 || g_bd6f3e)
+    if (gBigMsg3_c35fe8[0] || g_9e3aa4_594[0] || gReplayMode == 1 || g_bd6f3e)
         return;
     memset(gArr_c355a8, 0, 400);
     memset(gArr_c35738, 0, 400);
@@ -6291,7 +6285,7 @@ int GxtStrlen(const char* s); // 0x6cb670
 // 0x594f60
 void Func_594f60(const char* text, int number, unsigned char a, char quick) {
     char buf[0x320];
-    if (gBigMsg3_c35fe8[0] || g_9e3aa4_594 || gReplayMode == 1 || g_bd6f3e)
+    if (gBigMsg3_c35fe8[0] || g_9e3aa4_594[0] || gReplayMode == 1 || g_bd6f3e)
         return;
     InsertNumbers(text, number, -1, -1, -1, -1, -1, buf);
     GxtStrlen(buf);
@@ -6995,7 +6989,8 @@ void Func_59e7c0(unsigned char menu, char active) {
 }
 
 static inline CRGBA HudColourFaded_59e(int i, unsigned char fade) {
-    unsigned char* c = (unsigned char*)&gHudColours.m_colours[i];
+    unsigned* colours = gHudColours.m_colours;
+    unsigned char* c = (unsigned char*)&colours[i];
     return CRGBA(c[0] - fade, c[1] - fade, c[2] - fade, 0xff);
 }
 // x of a list menu column's text by its alignment (0 centred, 2 right, else left)

@@ -10,6 +10,7 @@ struct CNamePair_697 {
     CNamePair_697(const char* first, const char* second); // 0x46f270 both names set (strcpy)
     void CopyFrom(const CNamePair_697* source);           // 0x46f2d0 both names copied (strcpy)
     ~CNamePair_697();                    // 0x46f2b0 (empty)
+    void Func_6966f0(char* source);       // 0x6966f0 both names copied (another out-of-line copy of CopyFrom)
     bool Equals(const CNamePair_697* o); // 0x690a00 both names equal
     bool IsEmpty();                      // 0x690aa0 no anim name
     bool Func_690a80(const CNamePair_697* o); // 0x690a80 not equal (Equals, negated)

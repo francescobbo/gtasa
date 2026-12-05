@@ -6,6 +6,8 @@ class CPad {
 public:
     bool IsCutsceneSkipKeyPressed();                                                    // 0x4dfb00 tests two keyboard edge transitions
     bool IsStdKeyJustDown(unsigned char key);                                    // 0x4dfb30 down now (0xc00548), up before (0xc002d8)
+    bool Func_778d50();                                                          // 0x778d50 reads globals only (this unused)
+    bool Func_778d90();                                                          // 0x778d90 reads globals only (this unused)
     short GetSteeringLeftRight();                                                                // 0x550550 the steering stick (names of 0x550550, 0x550a50, 0x5509f0, 0x5505d0, 0x550610 from gta-reversed's CPad)
     short Func_550590();                                                                // 0x550590 the lean stick  (from Bike.cpp)
     short GetHandBrake();                                                                // 0x550a50 (the handbrake bit 0x20 of +0x428 follows it)  (from Bike.cpp)
@@ -55,6 +57,7 @@ public:
     short Func_551700(void* ped);                                                       // 0x551700
     void Func_552810(float x, float y);                                                 // 0x552810 StartShake variant by distance
     bool Func_551180();                                                                 // 0x551180
+    bool Func_551130();                                                                 // 0x551130 the duck button (not while disabled)
     bool Func_5869a0();                                                                 // 0x5869a0  (from unit_586ad0.cpp)
     bool Func_590230();                                                                 // 0x590230  (from unit_586ad0.cpp)
     bool Func_590250();                                                                 // 0x590250  (from unit_586ad0.cpp)
@@ -90,7 +93,7 @@ public:
     bool Func_5513b0();                                                                 // 0x5513b0 stick down just pushed
     bool Func_5513e0();                                                                 // 0x5513e0 stick left just pushed
     bool Func_551410();                                                                 // 0x551410 stick right just pushed
-    struct CControllerState_550010* Reconcile(struct CControllerState_550010* out, struct CControllerState_550010* a, struct CControllerState_550010* b); // 0x550010
+    struct CControllerState* Reconcile(struct CControllerState* out, struct CControllerState* a, struct CControllerState* b); // 0x550010
     int IsRadioTrackSkipPressed();                                                      // 0x4f3260, new button set and old button clear
     bool NextStationJustUp();                                                           // 0x550fe0  (from AERadioTrackManager.cpp)
     bool LastStationJustUp();                                                           // 0x551010  (from AERadioTrackManager.cpp)
@@ -115,7 +118,20 @@ public:
     short field_50; // +0x50 (0x4dfb60: the same button in the old state, +0x30 after +0x20)
     char pad_52[0xc];
     short m_OldRadioTrackSkip; // +0x5e
-    char pad_60[0xaa];
+    union {
+        char pad_60[0xaa]; // other units still index it
+#pragma pack(push, 2) // the union keeps the 0xaa bytes (a dword member would round it up to 0xac)
+        struct {
+            char pad_60a[0x74 - 0x60];
+            int field_74; // +0x74 (0x550470 stores its argument here)
+            char pad_78[0xa8 - 0x78];
+            short field_a8; // +0xa8 written from the pad's axes in 0x77c950
+            short field_aa; // +0xaa
+            short field_ac; // +0xac
+            short field_ae; // +0xae
+        };
+#pragma pack(pop)
+    };
     short field_10a; // +0x10a (saved with the simple variables, 0x5ed5f0)
     char pad_10c[2];
     short field_10e; // +0x10e (from TaskSimplePlayerOnFoot.cpp)
@@ -136,3 +152,4 @@ public:
     };
 };
 typedef char CPad_size_check[sizeof(CPad) == 0x134 || sizeof(void*) != 4 ? 1 : -1];
+extern CPad gPads[2]; // 0xc007e8 the two pads (GetPad 0x550530 indexes it)

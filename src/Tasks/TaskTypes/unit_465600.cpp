@@ -21,6 +21,13 @@
 #include "BaseModelInfo.h"
 #include "ZoneInfo.h"
 #include "NodeAddress.h"
+#include "QueuedRoadBlock.h"
+#include "CarPathLink.h"
+#include "CopPed.h"
+#include "CivilianPed.h"
+#include "events/EventClasses.h"
+#include "tasks/TaskSimpleClasses.h"
+#include <new>
 
 // 0x465600
 CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)
@@ -45,18 +52,16 @@ int FileClose(FILE* f);                             // 0x548970
 extern char gRoadBlocksActive;                      // 0xabaf24 (byte: road blocks active)
 extern char gRoadBlockDone[0x145];                  // 0xabadd8
 extern int gNumRoadBlockNodes_abaf20;               // 0xabaf20
-extern char gRoadBlockNodes_abaf30[0x514];          // 0xabaf30
-extern char gRoadBlockCars_abb460[16][0x1c];        // 0xabb460
+extern CNodeAddress gS_abaf30[325];                 // 0xabaf30 (defined below)
 // every road block car record's first byte cleared
 // 0x4658a0
 void Func_4658a0() {
-    for (char* r = gRoadBlockCars_abb460[0]; (intptr_t)r < (intptr_t)gRoadBlockCars_abb460[16]; r += 0x1c)
-        r[0] = 0;
+    for (int i = 0; i < 16; i++)
+        gQueuedRoadBlocks_abb448[i].used = 0;
 }
 
 extern char* gPathNodes_9e7294[];              // 0x9e7294
 extern unsigned short* gPathCarLinks_9e7834[]; // 0x9e7834
-extern char* gCarPathLinks_9e73b4[];           // 0x9e73b4
 extern double g_8a1ed8;                        // 0x8a1ed8
 
 // 0x4658c0
@@ -70,17 +75,17 @@ bool GetRoadBlockNodeInfo(unsigned int nodeAddr, float* outWidth, CVector* outDi
     if (gPathNodes_9e7294[area1] != 0) {
         unsigned short area2 = link2 >> 10;
         if (gPathNodes_9e7294[area2] != 0) {
-            short* p1 = (short*)(gCarPathLinks_9e73b4[area1] + (link1 & 0x3ff) * 0xe);
-            short* p2 = (short*)(gCarPathLinks_9e73b4[area2] + (link2 & 0x3ff) * 0xe);
-            unsigned char b1 = *((unsigned char*)p1 + 0xb);
-            unsigned char b2 = *((unsigned char*)p2 + 0xb);
+            CCarPathLink* p1 = &gCarPathLinks[area1][link1 & 0x3ff];
+            CCarPathLink* p2 = &gCarPathLinks[area2][link2 & 0x3ff];
+            unsigned char b1 = p1->field_b;
+            unsigned char b2 = p2->field_b;
             unsigned char lanes1 = (unsigned char)(((b1 >> 3) & 7) + (b1 & 7));
             unsigned char lanes2 = (unsigned char)(((b2 >> 3) & 7) + (b2 & 7));
             unsigned char b = (lanes2 < lanes1) ? b1 : b2;
             *outWidth = (float)(g_8a1f28 + (double)(int)(((b >> 3) & 7) + (b & 7)) * g_8a1f28);
             double scale = g_8a1ed8;
-            outDir->x = (float)((double)(float)((double)p2[1] * scale) - (double)(float)((double)p1[1] * scale));
-            outDir->y = -(float)((double)(float)((double)p2[0] * scale) - (double)(float)((double)p1[0] * scale));
+            outDir->x = (float)((double)(float)((double)p2->y * scale) - (double)(float)((double)p1->y * scale));
+            outDir->y = -(float)((double)(float)((double)p2->x * scale) - (double)(float)((double)p1->x * scale));
             outDir->z = 0.0f;
             outDir->Normalise();
             return true;
@@ -125,10 +130,10 @@ void InitRoadBlocks() {
     memset(gRoadBlockDone, 1, 0x145);
     FILE* f = FileOpen("data\\paths\\roadblox.dat", "rb");
     FileRead(f, &gNumRoadBlockNodes_abaf20, 4);
-    FileRead(f, gRoadBlockNodes_abaf30, 0x514);
+    FileRead(f, gS_abaf30, 0x514);
     FileClose(f);
     for (int i = 0; i < 16; i++)
-        gRoadBlockCars_abb460[i][0] = 0;
+        gQueuedRoadBlocks_abb448[i].used = 0;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -142,56 +147,25 @@ float g_abaf28 = g_914b34 * 10.0; // 0xabaf28
 // 0x8995c0 target: ??__EgS_abaf30@@YAXXZ
 CNodeAddress gS_abaf30[325]; // 0xabaf30 (gta-reversed CRoadBlocks::RoadBlockNodes)
 
-extern char gLayoutDraft_abb47c;          // 0xabb47c
-extern unsigned char gLayoutDraft_abb460; // 0xabb460
-extern unsigned char gLayoutDraft_abb461; // 0xabb461
-extern unsigned char gLayoutDraft_abb462; // 0xabb462
-extern unsigned int gLayoutDraft_abb448;  // 0xabb448
-extern unsigned int gLayoutDraft_abb44c;  // 0xabb44c
-extern unsigned int gLayoutDraft_abb450;  // 0xabb450
-extern unsigned int gLayoutDraft_abb454;  // 0xabb454
-extern unsigned int gLayoutDraft_abb458;  // 0xabb458
-extern unsigned int gLayoutDraft_abb45c;  // 0xabb45c
-
+// the first free queued road block gets the six words and the flags
 // 0x4657f0
 void Func_4657f0(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned char param_7) {
-    char* pcVar1;
-    int iVar2;
-
-    iVar2 = 0;
-    pcVar1 = &gLayoutDraft_abb47c;
-    do {
-        if (pcVar1[-0x1c] == '\0') {
-        LAB_00465831:
-            if (iVar2 < 0x10) {
-                iVar2 = iVar2 * 0x1c;
-                *(unsigned int*)((char*)&gLayoutDraft_abb448 + iVar2) = param_1;
-                *(unsigned int*)((char*)&gLayoutDraft_abb44c + iVar2) = param_2;
-                *(unsigned int*)((char*)&gLayoutDraft_abb450 + iVar2) = param_3;
-                *(unsigned int*)((char*)&gLayoutDraft_abb454 + iVar2) = param_4;
-                *(unsigned int*)((char*)&gLayoutDraft_abb458 + iVar2) = param_5;
-                (&gLayoutDraft_abb460)[iVar2] = 1;
-                (&gLayoutDraft_abb461)[iVar2] = 1;
-                *(unsigned int*)((char*)&gLayoutDraft_abb45c + iVar2) = param_6;
-                (&gLayoutDraft_abb462)[iVar2] = param_7;
-            }
-            return;
-        }
-        if (*pcVar1 == '\0') {
-            iVar2 = iVar2 + 1;
-            goto LAB_00465831;
-        }
-        if (pcVar1[0x1c] == '\0') {
-            iVar2 = iVar2 + 2;
-            goto LAB_00465831;
-        }
-        if (pcVar1[0x38] == '\0') {
-            iVar2 = iVar2 + 3;
-            goto LAB_00465831;
-        }
-        pcVar1 = pcVar1 + 0x70;
-        iVar2 = iVar2 + 4;
-    } while ((intptr_t)pcVar1 < 0xabb63c);
+    int i;
+    for (i = 0; i < 16; i++)
+        if (!gQueuedRoadBlocks_abb448[i].used)
+            break;
+    if (i < 16) {
+        CQueuedRoadBlock* q = &gQueuedRoadBlocks_abb448[i];
+        *(unsigned int*)&q->a.x = param_1;
+        *(unsigned int*)&q->a.y = param_2;
+        *(unsigned int*)&q->a.z = param_3;
+        *(unsigned int*)&q->b.x = param_4;
+        *(unsigned int*)&q->b.y = param_5;
+        q->used = 1;
+        q->armed = 1;
+        *(unsigned int*)&q->b.z = param_6;
+        q->flag = param_7;
+    }
 }
 
 extern float gDraft_8a35e8;  // 0x8a35e8
@@ -210,37 +184,17 @@ int Func_545010();                                                              
 int Func_407ef0(int);                                                                                         // 0x407ef0
 unsigned int* MultiplyMatrixWithVector(unsigned char*, unsigned int, float*);                                 // 0x5b3320
 void* PedPoolNew(int);                                                                                       // 0x600990
-int Func_5f9c50(int);                                                                                         // 0x5f9c50
-int Func_5f9b50(int, int);                                                                                    // 0x5f9b50
 void SetCurrentWeapon(int);                                                                                        // 0x602660
 void Func_624a40(unsigned int*);                                                                              // 0x624a40
 void* Func_639c00(int);                                                                                       // 0x639c00
 unsigned short Func_853e0c();                                                                                 // 0x853e0c
 void SetTask(void*, int, int);                                                                            // 0x6add10
-void* CTaskSimpleStandStill(int, int, int, float);                                                                      // 0x651550
 void SetClumpPluginInt(unsigned int, int);                                                                          // 0x767200
 int Func_853e30();                                                                                            // 0x853e30
 void SetPendingWeapon(int, int);                                                                                   // 0x604eb0
 int Func_7771e0(int, int);                                                                                    // 0x7771e0
 void SetCurrentWeaponSlot(unsigned int);                                                                               // 0x6025c0
 void WorldAdd(int);                                                                                        // 0x57c410
-unsigned int Func_640c70(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int); // 0x640c70
-void Func_4b82d0(int, unsigned int, int);                                                                     // 0x4b82d0
-void Func_4b8320();                                                                                           // 0x4b8320
-
-// member callees: `this` goes in ecx (the classes are not reconstructed here)
-struct S325This {
-    int Init5f9c50(int a);                                                            // 0x5f9c50
-    int Init5f9b50(int a, int b);                                                     // 0x5f9b50
-    void* CTaskSimpleStandStill(int a, int b, int c, float d);                                   // 0x651550
-    unsigned int Call640c70(unsigned int target, int a, int b, int c, int d, char e); // 0x640c70 (the ctor of CTaskComplexKillPedOnFoot, ret 0x18)
-};
-// the local CEvent-like object (ctor 0x4b82d0, dtor 0x4b8320); layout unknown
-struct S325Ev {
-    char pad[0x18];
-    S325Ev(int a, unsigned int b, int c); // 0x4b82d0
-    ~S325Ev();                            // 0x4b8320
-};
 
 // 0x465b80
 bool Func_465b80(int param_1, int param_2, int param_3) {
@@ -325,7 +279,7 @@ bool Func_465b80(int param_1, int param_2, int param_3) {
     } else if ((unsigned int)(param_3 - 7) < 10) {
         int k = 0;
         do {
-            if (*(char*)((*(int*)&gCurrentZoneInfo) + k) != '\0') {
+            if (gCurrentZoneInfo->GangStrength[k] != '\0') {
                 local_24 = Func_5fa5a0(k);
                 if (local_24 != -1) {
                     goto LAB_00465da0;
@@ -376,7 +330,7 @@ LAB_00465da0:
                         if (p == 0) {
                             obj = 0;
                         } else {
-                            obj = ((S325This*)p)->Init5f9c50(0);
+                            obj = (int)(intptr_t)::new (p) CCopPed(0);
                         }
                         ((CPed*)obj)->SetCurrentWeapon(0x16);
                     } else {
@@ -384,7 +338,7 @@ LAB_00465da0:
                         if (p == 0) {
                             obj = 0;
                         } else {
-                            obj = ((S325This*)p)->Init5f9c50(local_28);
+                            obj = (int)(intptr_t)::new (p) CCopPed(local_28);
                         }
                         if (local_28 == 0) {
                             ((CPed*)obj)->SetCurrentWeapon(0x16);
@@ -395,7 +349,7 @@ LAB_00465da0:
                     if (p == 0) {
                         obj = 0;
                     } else {
-                        obj = ((S325This*)p)->Init5f9b50(param_3, local_24);
+                        obj = (int)(intptr_t)::new (p) CCivilianPed(param_3, local_24);
                     }
                     ((CPed*)obj)->SetCurrentWeapon(0x16);
                 }
@@ -435,7 +389,7 @@ LAB_00465da0:
                 if (p20 == 0) {
                     pvVar5 = 0;
                 } else {
-                    pvVar5 = ((S325This*)p20)->CTaskSimpleStandStill(0, 1, 0, g_8a251c);
+                    pvVar5 = ::new (p20) CTaskSimpleStandStill(0, true, false, g_8a251c);
                 }
                 ((CTaskManager*)(*(int*)(obj + 0x47c) + 4))->SetTask((CTask*)pvVar5, 4, 0);
                 *(unsigned int*)(obj + 0x46c) = *(unsigned int*)(obj + 0x46c) | 0x1200000;
@@ -479,9 +433,9 @@ LAB_00465da0:
                 if (p38 == 0) {
                     uVar5b = 0;
                 } else {
-                    uVar5b = ((S325This*)p38)->Call640c70((unsigned int)(intptr_t)FindPlayerPed(-1),0xffffffff, 0, 0, 0, 1);
+                    uVar5b = (unsigned int)(intptr_t)::new (p38) CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 1);
                 }
-                S325Ev ev(3, uVar5b, 0);
+                CEventScriptCommand ev(3, (CTask*)(intptr_t)uVar5b, false);
                 ((CEventGroup*)(*(int*)(obj + 0x47c) + 0x68))->Add((CEvent*)&ev, false);
                 local_30 = local_30 + 0xc;
                 local_2c_i = local_2c_i + 1;

@@ -38,6 +38,7 @@
 #include "PatrolRoute.h"
 #include "TaskAllocator.h"
 #include "PedAttractor.h"
+#include "PoolClasses.h"
 
 // Unit 0x560fe0-0x566000 (split from unit_56061a.cpp; start: low objmap boundary): player info (clear, skin, data).
 
@@ -1012,22 +1013,12 @@ CPlayerData::CPlayerData() {
     m_clothes->Init();
 }
 
-// the player info ctor: its ped data (+4) reset, then a few own fields
+// the player info ctor: its ped data (+4, the CPlayerPedData ctor 0x562610, inlined in the original) then a few own fields
 // 0x5648d0
 CPlayerInfo::CPlayerInfo() {
-    int* d = (int*)this;
-    d[1] = 0;
-    d[2] = 0;
-    d[0x13] = 0;
-    d[0x14] = 0;
-    ((CPlayerData*)&d[1])->Func_562070();
-    d[0x19] = 0;
-    d[0x26] = 0;
-    d[0x27] = 0;
-    d[0x29] = (int)0x80000000;
-    d[0x61] = 0;
-    *((char*)this + 0x188) = 0;
-    d[0x63] = 0;
+    field_184 = 0;
+    field_188 = 0;
+    field_18c = 0;
 }
 
 // Flag accessors of the pools whose element type is not identified (nothing calls them); one ObjectPool<T>
@@ -1180,106 +1171,59 @@ template void ObjectPool<PoolSlot_5656e0>::Flush();
 struct PoolSlot_565840;
 template void ObjectPool<PoolSlot_565840>::Flush();
 
-// Field offsets follow the original object layout.
-class CBulkView_560fe0 {
-public:
-    void Func_561860(int param_2);
-};
-
 // 0x561860
-void CBulkView_560fe0::Func_561860(int param_2) {
-    int* param_1 = (int*)this;
-    int iVar1;
-    float fVar2;
-    float fVar3;
-    float fVar4;
-
-    iVar1 = *param_1;
-    fVar2 = (float)param_2 + *(float*)(iVar1 + 0x540);
-    fVar4 = (float)*(unsigned char*)((intptr_t)param_1 + 0x14f);
-    fVar3 = fVar4;
-    if (fVar2 < fVar4) {
-        fVar3 = fVar2;
+void CPlayerInfo::Func_561860(int a) {
+    CPed* ped = (CPed*)m_ped;
+    float health = (float)a + ped->field_540;
+    float max = (float)m_nMaxHealth;
+    float lo = max;
+    if (health < max) {
+        lo = health;
     }
-    if (*(float*)(iVar1 + 0x540) <= fVar3) {
-        if (fVar4 <= fVar2) {
-            *(float*)(iVar1 + 0x540) = fVar4;
+    if (ped->field_540 <= lo) {
+        if (max <= health) {
+            ped->field_540 = max;
             return;
         }
-        *(float*)(iVar1 + 0x540) = fVar2;
+        ped->field_540 = health;
         return;
     }
-    *(unsigned int*)(iVar1 + 0x540) = *(unsigned int*)(iVar1 + 0x540);
-    return;
+    ped->field_540 = ped->field_540;
 }
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_560fe0 {
-public:
-    unsigned int* Func_562610();
-};
-
 // 0x562610
-unsigned int* CTypedBulkView_560fe0::Func_562610() {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = 0;
-    param_1[1] = 0;
-    param_1[0x12] = 0;
-    param_1[0x13] = 0;
-    ((CPlayerData*)(intptr_t)param_1)->Func_562070();
-    param_1[0x18] = 0;
-    param_1[0x25] = 0;
-    param_1[0x26] = 0;
-    param_1[0x28] = 0x80000000;
-    return param_1;
+CPlayerPedData::CPlayerPedData() {
+    m_pWanted = 0;
+    m_pPedClothesDesc = 0;
+    m_nMeleeWeaponAnimReferenced = 0;
+    m_nMeleeWeaponAnimReferencedExtra = 0;
+    ((CPlayerData*)this)->Func_562070();
+    m_pSpecialAtomic = 0;
+    m_nFireHSMissilePressedTime = 0;
+    m_LastHSMissileTarget = 0;
+    m_nLastHSMissileLOSBits = 0x80000000;
 }
 
 int GetPlayerSkinTexture(unsigned char*); // 0x73e970
 
-// Field offsets follow the original object layout.
-class CMathBulkView_560fe0 {
-public:
-    void Func_5647a0(char* param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x184];
-    int field_184; // +0x184
-};
-
 // 0x5647a0
-void CMathBulkView_560fe0::Func_5647a0(char* param_2) {
-    int param_1 = (intptr_t)this;
-    int iVar1;
-
-    strncpy((char*)((char*)(param_1 + 0x164)), (const char*)(param_2), (size_t)(0x20));
-    if (this->field_184 != 0) {
-        RwTextureDestroy((int*)(this->field_184));
-        (*(unsigned int*)&this->field_184) = 0;
+void CPlayerInfo::SetPlayerSkin(char* name) {
+    strncpy(m_skinName, name, 0x20);
+    if (field_184 != 0) {
+        RwTextureDestroy((int*)field_184);
+        field_184 = 0;
     }
-    iVar1 = GetPlayerSkinTexture((unsigned char*)((unsigned char*)(param_1 + 0x164)));
-    this->field_184 = iVar1;
-    return;
+    field_184 = (void*)(intptr_t)GetPlayerSkinTexture((unsigned char*)m_skinName);
 }
 
 void NextBulkCall_4493d0(char);                  // 0x4493d0
 void NextBulkCall_572cd0(unsigned short, float); // 0x572cd0
 
-// Field offsets follow the original object layout.
-class CNextBulkView_560fe0 {
-public:
-    void Func_5612d0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xdc];
-    char field_dc; // +0xdc
-    char pad_dd[0x77];
-    unsigned char field_154; // +0x154
-};
-
 // 0x5612d0
-void CNextBulkView_560fe0::Func_5612d0() {
-    int param_1 = (intptr_t)this;
-    if (this->field_dc == '\0') {
-        (*(unsigned char*)&this->field_dc) = 2;
-        this->field_154 = 0;
+void CPlayerInfo::Func_5612d0() {
+    if (m_nPlayerState == 0) {
+        m_nPlayerState = 2;
+        field_154 = 0;
         CDarkel::ResetOnPlayerDeath();
         NextBulkCall_572cd0((unsigned short)(0x85), (float)(1.0));
         NextBulkCall_4493d0((char)('\0'));
@@ -1291,404 +1235,170 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 
 extern unsigned int Func_852ef2(unsigned int size); // 0x852ef2
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_560fe0 {
-public:
-    unsigned int Func_562650(unsigned char param_2);
-    void ClearIntelligence();
-    void Func_5647f0();
-    void Func_5653e0();
-    CBranchBulkView_560fe0* Func_565440(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
-    void Func_5654a0();
-    CBranchBulkView_560fe0* Func_565500(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
-    CBranchBulkView_560fe0* Func_5655c0(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
-    CBranchBulkView_560fe0* Func_565680(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
-    void Func_565560();
-    void Func_565620();
-    void Func_565780();
-    void Func_5658e0();
-    void Func_5659a0();
-    void Func_565a60();
-    void Func_565b20();
-    void Func_565be0();
-    void Func_565ca0();
-    void Func_565d60();
-    void Func_565e20();
-    void Func_565ee0();
-    void Func_565fa0();
-    CBranchBulkView_560fe0* Func_565a00(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
-    CBranchBulkView_560fe0* Func_565ac0(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
-};
-
+// the scalar deleting destructor of CWanted (flag bit 0: delete); the first step destroys its police
+// scanner audio entity (+0x21c)
 // 0x562650
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-unsigned int CBranchBulkView_560fe0::Func_562650(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
-    ((CAEPoliceScannerAudioEntity*)(param_1 + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
-    if ((param_2 & 1) != 0) {
+CWanted* CWanted::Func_562650(unsigned char flags) {
+    ((CAEPoliceScannerAudioEntity*)((char*)this + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
+    if ((flags & 1) != 0) {
         (gta_missing_at(0x562668, "unwritten call in bulk reconstruction"));
     }
-    return param_1;
+    return this;
 }
 
 // 0x5626a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::ClearIntelligence() {
-    int* param_1 = (int*)this;
-    int iVar1;
-
-    iVar1 = *param_1;
-    if (iVar1 != 0) {
-        ((CAEPoliceScannerAudioEntity*)(iVar1 + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
+void CPlayerPedData::ClearIntelligence() {
+    if (m_pWanted != 0) {
+        ((CAEPoliceScannerAudioEntity*)((char*)m_pWanted + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
         (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
     }
-    *param_1 = 0;
-    if (param_1[1] != 0) {
+    m_pWanted = 0;
+    if (m_pPedClothesDesc != 0) {
         (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
     }
-    param_1[1] = 0;
-    return;
+    m_pPedClothesDesc = 0;
 }
 
 // 0x5647f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_5647f0() {
-    int* param_1 = (int*)this;
-    int iVar1;
-
-    iVar1 = *param_1;
-    if (iVar1 != 0) {
-        ((CAEPoliceScannerAudioEntity*)(iVar1 + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
+void CPlayerPedData::Func_5647f0() {
+    if (m_pWanted != 0) {
+        ((CAEPoliceScannerAudioEntity*)((char*)m_pWanted + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
         (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
-        *param_1 = 0;
+        m_pWanted = 0;
     }
-    if (param_1[1] != 0) {
+    if (m_pPedClothesDesc != 0) {
         (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
-        param_1[1] = 0;
+        m_pPedClothesDesc = 0;
     }
-    return;
 }
 
-// 0x5653e0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_5653e0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x5653fb, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x5653fb, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// Flush of the pool of 8-byte slots (CPtrNode); the slot type is a placeholder: the real ObjectPool<CPtrNode>
+// Flush shares its mangled name with no other address, so the instance gets its own type (as 0x565120 above)
+// 0x5653e0 target: ?Flush@?$ObjectPool@UPoolSlot_5653e0@@@@QAEXXZ
+struct PoolSlot_5653e0;
+template void ObjectPool<PoolSlot_5653e0>::Flush();
 
 // 0x565440
-// Draft: allocates a 12-byte-stride entry array and a flag array, all flag bytes set to 0x80.
-CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565440(unsigned int count, unsigned int unused) {
-    unsigned int bytes = (count > 0x15555555u) ? 0xffffffffu : count * 0xc; // mul overflow -> all ones
-    unsigned int* p = (unsigned int*)this;
-    p[0] = Func_852ef2(bytes);
-    p[1] = Func_852ef2(count);
-    *((unsigned char*)p + 0x10) = 1;
-    p[2] = count;
-    p[3] = 0xffffffffu;
-    for (unsigned int i = 0; (int)i < (int)count; i++) {
-        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+CPtrNodeDoublePool::CPtrNodeDoublePool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CPtrNodeDouble);
+    objects = (CPtrNodeDouble*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
+    for (int i = 0; i < (int)count; i++) {
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
-// 0x5654a0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_5654a0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x5654bb, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x5654bb, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// Flush of the pool of 0xc-byte slots (placeholder slot type, see 0x5653e0)
+// 0x5654a0 target: ?Flush@?$ObjectPool@UPoolSlot_5654a0@@@@QAEXXZ
+struct PoolSlot_5654a0;
+template void ObjectPool<PoolSlot_5654a0>::Flush();
 
 // 0x565500
-// Draft: same as 0x565440 with a 20-byte stride.
-CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565500(unsigned int count, unsigned int unused) {
-    unsigned int bytes = (count > 0x0cccccccu) ? 0xffffffffu : count * 0x14; // mul overflow -> all ones
-    unsigned int* p = (unsigned int*)this;
-    p[0] = Func_852ef2(bytes);
-    p[1] = Func_852ef2(count);
-    *((unsigned char*)p + 0x10) = 1;
-    p[2] = count;
-    p[3] = 0xffffffffu;
-    for (unsigned int i = 0; (int)i < (int)count; i++) {
-        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+CEntryInfoNodePool::CEntryInfoNodePool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CEntryInfoNode);
+    objects = (CEntryInfoNode*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
+    for (int i = 0; i < (int)count; i++) {
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
 // 0x5655c0
-// Draft: same as 0x565440 with a 0x7c4-byte stride.
-CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_5655c0(unsigned int count, unsigned int unused) {
-    unsigned long long wide = (unsigned long long)count * 0x7c4; // mul overflow -> all ones
-    unsigned int bytes = (wide >> 32) ? 0xffffffffu : (unsigned int)wide;
-    unsigned int* p = (unsigned int*)this;
-    p[0] = Func_852ef2(bytes);
-    p[1] = Func_852ef2(count);
-    *((unsigned char*)p + 0x10) = 1;
-    p[2] = count;
-    p[3] = 0xffffffffu;
-    for (unsigned int i = 0; (int)i < (int)count; i++) {
-        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+CPedEntityPool::CPedEntityPool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CPed);
+    objects = (CPed*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
+    for (int i = 0; i < (int)count; i++) {
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
 // 0x565680
-// Draft: same as 0x565440 with a 0xa18-byte stride.
-CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565680(unsigned int count, unsigned int unused) {
-    unsigned long long wide = (unsigned long long)count * 0xa18; // mul overflow -> all ones
-    unsigned int bytes = (wide >> 32) ? 0xffffffffu : (unsigned int)wide;
-    unsigned int* p = (unsigned int*)this;
-    p[0] = Func_852ef2(bytes);
-    p[1] = Func_852ef2(count);
-    *((unsigned char*)p + 0x10) = 1;
-    p[2] = count;
-    p[3] = 0xffffffffu;
-    for (unsigned int i = 0; (int)i < (int)count; i++) {
-        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+CVehiclePool::CVehiclePool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CVehiclePoolSlot);
+    objects = (CVehiclePoolSlot*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
+    for (int i = 0; i < (int)count; i++) {
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
-// 0x565560
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_565560() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x56557b, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x56557b, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// Flushes of the entity pools (placeholder slot types, see 0x5653e0): 0x565560 entry info nodes (0x14),
+// 0x565620 peds (0x7c4), 0x565780 buildings (0x38), 0x5658e0 dummies (0x38); each follows the constructor of its
+// pool (the vehicle and object pool flushes are 0x5656e0 / 0x565840 above)
+// 0x565560 target: ?Flush@?$ObjectPool@UPoolSlot_565560@@@@QAEXXZ
+struct PoolSlot_565560;
+template void ObjectPool<PoolSlot_565560>::Flush();
 
-// 0x565620
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_565620() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x56563b, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x56563b, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// 0x565620 target: ?Flush@?$ObjectPool@UPoolSlot_565620@@@@QAEXXZ
+struct PoolSlot_565620;
+template void ObjectPool<PoolSlot_565620>::Flush();
 
-// 0x565780
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_565780() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x56579b, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x56579b, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// 0x565780 target: ?Flush@?$ObjectPool@UPoolSlot_565780@@@@QAEXXZ
+struct PoolSlot_565780;
+template void ObjectPool<PoolSlot_565780>::Flush();
 
-// 0x5658e0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_5658e0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x5658fb, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x5658fb, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// 0x5658e0 target: ?Flush@?$ObjectPool@UPoolSlot_5658e0@@@@QAEXXZ
+struct PoolSlot_5658e0;
+template void ObjectPool<PoolSlot_5658e0>::Flush();
 
-// 0x5659a0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_5659a0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x5659bb, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x5659bb, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// Flushes of the pools of the collision models (0x5659a0), tasks (0x565a60), events (0x565b20), point routes
+// (0x565be0), patrol routes (0x565ca0) and node routes (0x565d60), each after the constructor of its pool
+// 0x5659a0 target: ?Flush@?$ObjectPool@UPoolSlot_5659a0@@@@QAEXXZ
+struct PoolSlot_5659a0;
+template void ObjectPool<PoolSlot_5659a0>::Flush();
 
-// 0x565a60
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_565a60() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x565a7b, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x565a7b, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// 0x565a60 target: ?Flush@?$ObjectPool@UPoolSlot_565a60@@@@QAEXXZ
+struct PoolSlot_565a60;
+template void ObjectPool<PoolSlot_565a60>::Flush();
 
-// 0x565b20
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_565b20() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x565b3b, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x565b3b, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// 0x565b20 target: ?Flush@?$ObjectPool@UPoolSlot_565b20@@@@QAEXXZ
+struct PoolSlot_565b20;
+template void ObjectPool<PoolSlot_565b20>::Flush();
 
-// 0x565be0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_565be0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x565bfb, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x565bfb, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// 0x565be0 target: ?Flush@?$ObjectPool@UPoolSlot_565be0@@@@QAEXXZ
+struct PoolSlot_565be0;
+template void ObjectPool<PoolSlot_565be0>::Flush();
 
-// 0x565ca0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_565ca0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x565cbb, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x565cbb, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// 0x565ca0 target: ?Flush@?$ObjectPool@UPoolSlot_565ca0@@@@QAEXXZ
+struct PoolSlot_565ca0;
+template void ObjectPool<PoolSlot_565ca0>::Flush();
 
-// 0x565d60
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_565d60() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x565d7b, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x565d7b, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// 0x565d60 target: ?Flush@?$ObjectPool@UPoolSlot_565d60@@@@QAEXXZ
+struct PoolSlot_565d60;
+template void ObjectPool<PoolSlot_565d60>::Flush();
 
-// 0x565e20
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_565e20() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x565e3b, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x565e3b, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// Flushes of the pools of the task allocators (0x565e20), ped intelligences (0x565ee0) and ped attractors (0x565fa0)
+// 0x565e20 target: ?Flush@?$ObjectPool@UPoolSlot_565e20@@@@QAEXXZ
+struct PoolSlot_565e20;
+template void ObjectPool<PoolSlot_565e20>::Flush();
 
-// 0x565ee0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_565ee0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x565efb, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x565efb, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// 0x565ee0 target: ?Flush@?$ObjectPool@UPoolSlot_565ee0@@@@QAEXXZ
+struct PoolSlot_565ee0;
+template void ObjectPool<PoolSlot_565ee0>::Flush();
 
-// 0x565fa0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_565fa0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x565fbb, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x565fbb, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// 0x565fa0 target: ?Flush@?$ObjectPool@UPoolSlot_565fa0@@@@QAEXXZ
+struct PoolSlot_565fa0;
+template void ObjectPool<PoolSlot_565fa0>::Flush();
 
 // Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
 extern char gStr_8ae8bc[];                               // 0x8ae8bc: text key for the message
@@ -1807,164 +1517,102 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     *(int*)((char*)dst + 0x24) = 0;
 }
 
-struct CBitView8_565380 {
-    CBitView8_565380* Func_565380(unsigned int count, unsigned int unused);
-};
-
 // 0x565380
-// Same shape as the 0x565440 view ctor with an 8-byte stride (count * 8, saturated on overflow).
-CBitView8_565380* CBitView8_565380::Func_565380(unsigned int count, unsigned int unused) {
-    unsigned int bytes = (count > 0x1fffffffu) ? 0xffffffffu : count * 8; // mul overflow -> all ones
-    unsigned int* p = (unsigned int*)this;
-    p[0] = Func_852ef2(bytes);
-    p[1] = Func_852ef2(count);
-    *((unsigned char*)p + 0x10) = 1;
-    p[2] = count;
-    p[3] = 0xffffffffu;
+CPtrNodePool::CPtrNodePool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CPtrNode);
+    objects = (CPtrNode*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)p[1])[i] = ((unsigned char*)p[1])[i] | 0x80;
-        ((unsigned char*)p[1])[i] = ((unsigned char*)p[1])[i] & 0x80;
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
-
-// Object pool init for 0x38-byte slots (layout of ObjectPool<T>: +0x0 objects, +0x4 flags, +0x8 size,
-// +0xc firstFree, +0x10 ownsArrays, +0x11 creating). First pass, name from the pool layout only.
-struct PoolInit38_565720 {
-    void* objects;
-    PoolFlags* flags;
-    int size;
-    int firstFree;
-    bool ownsArrays;
-    bool creating;
-    PoolInit38_565720* Func_565720(int n, int unused);
-};
 
 // 0x565720
-PoolInit38_565720* PoolInit38_565720::Func_565720(int n, int unused) {
-    unsigned long long bytes = (unsigned long long)(unsigned)n * 0x38;
-    objects = ::operator new((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
-    flags = (PoolFlags*)::operator new((unsigned)n);
+CBuildingPool::CBuildingPool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CBuilding);
+    objects = (CBuilding*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
     ownsArrays = true;
-    size = n;
+    size = count;
     firstFree = -1;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < (int)count; i++) {
         ((unsigned char*)flags)[i] |= 0x80;
         ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
-
-// Object pool init for 0x19c-byte slots (same layout as PoolInit38_565720). First pass.
-struct PoolInit19c_5657e0 {
-    void* objects;
-    PoolFlags* flags;
-    int size;
-    int firstFree;
-    bool ownsArrays;
-    bool creating;
-    PoolInit19c_5657e0* Func_5657e0(int n, int unused);
-};
 
 // 0x5657e0
-PoolInit19c_5657e0* PoolInit19c_5657e0::Func_5657e0(int n, int unused) {
-    unsigned long long bytes = (unsigned long long)(unsigned)n * 0x19c;
-    objects = ::operator new((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
-    flags = (PoolFlags*)::operator new((unsigned)n);
+CCutsceneObjectPool::CCutsceneObjectPool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CCutsceneObject);
+    objects = (CCutsceneObject*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
     ownsArrays = true;
-    size = n;
+    size = count;
     firstFree = -1;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < (int)count; i++) {
         ((unsigned char*)flags)[i] |= 0x80;
         ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
-
-// Object pool init for 0x38-byte slots at 0x565880 (same shape as PoolInit38_565720). First pass.
-struct PoolInit38_565880 {
-    void* objects;
-    PoolFlags* flags;
-    int size;
-    int firstFree;
-    bool ownsArrays;
-    bool creating;
-    PoolInit38_565880* Func_565880(int n, int unused);
-};
 
 // 0x565880
-PoolInit38_565880* PoolInit38_565880::Func_565880(int n, int unused) {
-    unsigned int bytes = ((unsigned)n > 0x1249249u) ? 0xffffffffu : (unsigned)n * 0x38; // mul overflow -> all ones
-    objects = ::operator new(bytes);
-    flags = (PoolFlags*)::operator new((unsigned)n);
+CDummyPool::CDummyPool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CDummy);
+    objects = (CDummy*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
     ownsArrays = true;
-    size = n;
+    size = count;
     firstFree = -1;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < (int)count; i++) {
         ((unsigned char*)flags)[i] |= 0x80;
         ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
-// Object pool init for 0x30-byte slots at 0x565940 (same shape as PoolInit38_565720). First pass.
-struct PoolInit30_565940 {
-    void* objects;
-    PoolFlags* flags;
-    int size;
-    int firstFree;
-    bool ownsArrays;
-    bool creating;
-    PoolInit30_565940* Func_565940(int n, int unused);
-};
-
 // 0x565940
-PoolInit30_565940* PoolInit30_565940::Func_565940(int n, int unused) {
-    unsigned int bytes = ((unsigned)n > 0x1555555u) ? 0xffffffffu : (unsigned)n * 0x30; // mul overflow -> all ones
-    objects = ::operator new(bytes);
-    flags = (PoolFlags*)::operator new((unsigned)n);
+CColModelPool::CColModelPool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CColModel);
+    objects = (CColModel*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
     ownsArrays = true;
-    size = n;
+    size = count;
     firstFree = -1;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < (int)count; i++) {
         ((unsigned char*)flags)[i] |= 0x80;
         ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
 // 0x565a00
-// Draft: same shape as Func_565440, entry stride 0x80. Byte count is a 64-bit product; overflow saturates to all ones.
-CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565a00(unsigned int count, unsigned int unused) {
-    unsigned long long wide = (unsigned long long)count * 0x80u;
-    unsigned int bytes = (wide >> 32) ? 0xffffffffu : (unsigned int)wide;
-    unsigned int* p = (unsigned int*)this;
-    p[0] = Func_852ef2(bytes);
-    p[1] = Func_852ef2(count);
-    *((unsigned char*)p + 0x10) = 1;
-    p[2] = count;
-    p[3] = 0xffffffffu;
-    for (unsigned int i = 0; (int)i < (int)count; i++) {
-        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+CTaskPool::CTaskPool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CTaskPoolSlot);
+    objects = (CTaskPoolSlot*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
+    for (int i = 0; i < (int)count; i++) {
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
 // 0x565ac0
-// Draft: same shape as Func_565440, entry stride 0x44. Byte count is a 64-bit product; overflow saturates to all ones.
-CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565ac0(unsigned int count, unsigned int unused) {
-    unsigned long long wide = (unsigned long long)count * 0x44u;
-    unsigned int bytes = (wide >> 32) ? 0xffffffffu : (unsigned int)wide;
-    unsigned int* p = (unsigned int*)this;
-    p[0] = Func_852ef2(bytes);
-    p[1] = Func_852ef2(count);
-    *((unsigned char*)p + 0x10) = 1;
-    p[2] = count;
-    p[3] = 0xffffffffu;
-    for (unsigned int i = 0; (int)i < (int)count; i++) {
-        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+CEventPool::CEventPool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CEventPoolSlot);
+    objects = (CEventPoolSlot*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    flags = (PoolFlags*)::operator new(count);
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
+    for (int i = 0; i < (int)count; i++) {
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 
 // Pool constructors (ObjectPool<T>, the derived struct only carries the out-of-line ctor, as in
@@ -1972,24 +1620,6 @@ CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565ac0(unsigned int count, 
 // takes a second stack argument it never reads (ret 0x8; gta-reversed CPool(size, name)).
 // Class names after gta-reversed's Pools/*.h (CPointRoutePool ... CPedAttractorPool); the element type
 // is the class whose size is the slot stride (gta-reversed names the largest class of each pool).
-struct CPointRoutePool : ObjectPool<CPointRoute> {
-    CPointRoutePool(unsigned int count, int unused); // 0x565b80
-};
-struct CPatrolRoutePool : ObjectPool<CPatrolRoute> {
-    CPatrolRoutePool(unsigned int count, int unused); // 0x565c40
-};
-struct CNodeRoutePool : ObjectPool<CNodeRoute> {
-    CNodeRoutePool(unsigned int count, int unused); // 0x565d00
-};
-struct CTaskAllocatorPool : ObjectPool<CTaskAllocatorPlayerCommandAttack> { // slot 0x20, gta-reversed: CPool<CTaskAllocator, char[32]>
-    CTaskAllocatorPool(unsigned int count, int unused); // 0x565dc0
-};
-struct CPedIntelligencePool : ObjectPool<CPedIntelligence> {
-    CPedIntelligencePool(unsigned int count, int unused); // 0x565e80
-};
-struct CPedAttractorPool : ObjectPool<CPedAttractor> {
-    CPedAttractorPool(unsigned int count, int unused); // 0x565f40
-};
 
 // 0x565b80
 CPointRoutePool::CPointRoutePool(unsigned int count, int) {

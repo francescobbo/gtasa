@@ -3,32 +3,22 @@
 #include <stddef.h> // intptr_t
 #include "Pool.h"
 #include "OctTree.h"
-extern int g_c4ed38;  // 0xc4ed38
-extern int g_c4ed3c;  // 0xc4ed3c
-extern int g_c4ed40;  // 0xc4ed40
-extern int g_c4ed44;  // 0xc4ed44
-extern char g_c4ed48; // 0xc4ed48
-extern int g_c4ed34;  // 0xc4ed34
-extern char g_c4ed30; // 0xc4ed30
+extern int g_c4ed34;                 // 0xc4ed34 the depth of the insertion in progress
+extern char g_c4ed30;                // 0xc4ed30
+extern int g_c4ed28;                 // 0xc4ed28 the smallest colour count of a merge candidate
+extern COctTreeBase* g_c4ed2c;       // 0xc4ed2c the merge candidate
 
-// the octree node pool (0x28-byte slots; a static pool object at 0xc4ed38 whose slots get the COctTree vtable
-// 0x8b20ac, see Func_5c0280), and a second Flush instance of another pool type. Both free their arrays with
-// the scalar operator delete (see Pool.h).
-struct COctTreeSlot_5bf {
-    char b[0x28];
-};
+// the octree node pool is gOctTreePool (OctTree.h; 0x28-byte slots whose objects get the COctTree vtable
+// 0x8b20ac, see Func_5c0280); a second Flush instance of another pool type also frees its arrays with the
+// scalar operator delete (see Pool.h).
 struct PoolSlot_5c0050;
-template <>
-struct PoolFreesScalar<COctTreeSlot_5bf> {
-    enum { value = 1 };
-};
 template <>
 struct PoolFreesScalar<PoolSlot_5c0050> {
     enum { value = 1 };
 };
 
 // 0x5bfb40
-int COctTreeBase::Func_5bfb40() {
+int COctTree::Func_5bfb40() {
     if (field_a[7] >= 0) {
         return (field_a[6] >= 0   ? (field_a[5] >= 0   ? (field_a[4] >= 0   ? (field_a[3] >= 0   ? (field_a[2] >= 0   ? (field_a[1] >= 0 ? (field_a[0] >= 0 ? 1 : 0) + 1 : field_a[0] >= 0 ? 1
                                                                                                                                                                                            : 0) +
@@ -256,41 +246,32 @@ int COctTreeBase::Func_5bfb40() {
                              : 0;
 }
 
-// 0x5bfb90 target: ?SetCreating@?$ObjectPool@UCOctTreeSlot_5bf@@@@QAEX_N@Z
-template void ObjectPool<COctTreeSlot_5bf>::SetCreating(bool v);
+// 0x5bfb90 target: ?SetCreating@?$ObjectPool@VCOctTree@@@@QAEX_N@Z
+template void ObjectPool<COctTree>::SetCreating(bool v);
 
-// 0x5bfbc0 target: ?Flush@?$ObjectPool@UCOctTreeSlot_5bf@@@@QAEXXZ
-template void ObjectPool<COctTreeSlot_5bf>::Flush();
+// 0x5bfbc0 target: ?Flush@?$ObjectPool@VCOctTree@@@@QAEXXZ
+template void ObjectPool<COctTree>::Flush();
 
-// 0x5bfc20 target: ?GetAt@?$ObjectPool@UCOctTreeSlot_5bf@@@@QAEPAUCOctTreeSlot_5bf@@H@Z
-template COctTreeSlot_5bf* ObjectPool<COctTreeSlot_5bf>::GetAt(int i);
+// 0x5bfc00 target: ?GetIndex@?$ObjectPool@VCOctTree@@@@QAEHPAVCOctTree@@@Z
+template int ObjectPool<COctTree>::GetIndex(COctTree* p);
 
-// 0x5bfc50 target: ?IsFreeAt@?$ObjectPool@UCOctTreeSlot_5bf@@@@QAE_NH@Z
-template bool ObjectPool<COctTreeSlot_5bf>::IsFreeAt(int i);
+// 0x5bfc20 target: ?GetAt@?$ObjectPool@VCOctTree@@@@QAEPAVCOctTree@@H@Z
+template COctTree* ObjectPool<COctTree>::GetAt(int i);
 
-// 0x5bfc70 target: ?GetId@?$ObjectPool@UCOctTreeSlot_5bf@@@@QAEHH@Z
-template int ObjectPool<COctTreeSlot_5bf>::GetId(int i);
+// 0x5bfc50 target: ?IsFreeAt@?$ObjectPool@VCOctTree@@@@QAE_NH@Z
+template bool ObjectPool<COctTree>::IsFreeAt(int i);
 
-// 0x5bfc90 target: ?SetFreeAt@?$ObjectPool@UCOctTreeSlot_5bf@@@@QAEXH_N@Z
-template void ObjectPool<COctTreeSlot_5bf>::SetFreeAt(int i, bool v);
+// 0x5bfc70 target: ?GetId@?$ObjectPool@VCOctTree@@@@QAEHH@Z
+template int ObjectPool<COctTree>::GetId(int i);
 
-// 0x5bfcc0 target: ?SetIdAt@?$ObjectPool@UCOctTreeSlot_5bf@@@@QAEXHE@Z
-template void ObjectPool<COctTreeSlot_5bf>::SetIdAt(int i, unsigned char id);
+// 0x5bfc90 target: ?SetFreeAt@?$ObjectPool@VCOctTree@@@@QAEXH_N@Z
+template void ObjectPool<COctTree>::SetFreeAt(int i, bool v);
+
+// 0x5bfcc0 target: ?SetIdAt@?$ObjectPool@VCOctTree@@@@QAEXHE@Z
+template void ObjectPool<COctTree>::SetIdAt(int i, unsigned char id);
 
 // 0x5bfce0
-void Func_5bfce0() {
-    if (g_c4ed40 > 0) {
-        if (g_c4ed48) {
-            operator delete((void*)g_c4ed38);
-            operator delete((void*)g_c4ed3c);
-        }
-        g_c4ed38 = 0;
-        g_c4ed3c = 0;
-        g_c4ed40 = 0;
-        g_c4ed44 = 0;
-        return;
-    }
-}
+void Func_5bfce0() { gOctTreePool.Flush(); }
 
 // 0x5c0000
 int COctTreeBase::Func_5c0000(int a0) {
@@ -304,23 +285,13 @@ int COctTreeBase::Func_5c0000(int a0) {
 template void ObjectPool<PoolSlot_5c0050>::Flush();
 
 // 0x5c0280
-void COctTreeBase::Func_5c0280() {
+void COctTree::Func_5c0280() {
     short* psVar5 = field_a;
     int iVar4 = 8;
     do {
         short sVar2 = *psVar5;
         if (sVar2 >= 0) {
-            if (!(((unsigned char*)g_c4ed3c)[sVar2] & 0x80)) {
-                int* puVar1 = (int*)(g_c4ed38 + sVar2 * 0x28);
-                if (puVar1 != 0) {
-                    *puVar1 = 0x8b20ac; // COctTree vtable
-                    ((COctTreeBase*)puVar1)->Func_5bfd30();
-                    int iVar3 = ((intptr_t)puVar1 - g_c4ed38) / 0x28;
-                    ((unsigned char*)g_c4ed3c)[iVar3] |= 0x80;
-                    if (iVar3 < g_c4ed44)
-                        g_c4ed44 = iVar3;
-                }
-            }
+            delete gOctTreePool.GetAt(sVar2);
             *psVar5 = -1;
         }
         psVar5++;
@@ -328,8 +299,8 @@ void COctTreeBase::Func_5c0280() {
     } while (iVar4 != 0);
 }
 
-// 0x5c0300
-COctTreeBase::COctTreeBase() {
+// 0x5bfb00
+COctTree::COctTree() {
     field_4 = 0;
     field_1c = 0;
     field_20 = 0;
@@ -339,194 +310,44 @@ COctTreeBase::COctTreeBase() {
     field_8 = 0;
 }
 
+// 0x5c0300
+COctTreeBase::COctTreeBase() {}
+
 // 0x5c04a0
 bool COctTreeBase::InsertTree(int a0, int a1, int a2) {
     g_c4ed34 = 0;
-    if (Func_5c0350(a0, a1, a2)) {
+    if (COctTree::InsertTree(a0, a1, a2)) {
         field_28--;
         return true;
     }
     return false;
 }
 
-extern unsigned int gDraft_c4ed38; // 0xc4ed38
-extern unsigned int gDraft_c4ed3c; // 0xc4ed3c
-extern unsigned int gDraft_c4ed44; // 0xc4ed44
+// 0x5c0090 target: ?Init@?$ObjectPool@VCOctTree@@@@QAEXHPAVCOctTree@@PAUPoolFlags@@@Z
+template void ObjectPool<COctTree>::Init(int n, COctTree* objs, PoolFlags* fl);
 
-// Field offsets follow the original object layout.
-class CBulkView_5bfb00 {
-public:
-    int Func_5bfc00(int param_2);
-    void Func_5c0130(int param_2);
-    void Func_5c0090(int param_2, unsigned int param_3, unsigned int param_4);
-    int Func_5c00d0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x10];
-    unsigned char field_10; // +0x10
-};
+// 0x5c00d0 target: ?New@?$ObjectPool@VCOctTree@@@@QAEPAVCOctTree@@XZ
+template COctTree* ObjectPool<COctTree>::New();
 
-// 0x5bfc00
-int CBulkView_5bfb00::Func_5bfc00(int param_2) {
-    int* param_1 = (int*)this;
-    return (param_2 - *param_1) / 0x28;
-}
+// 0x5c0130 target: ?Delete@?$ObjectPool@VCOctTree@@@@QAEXPAVCOctTree@@@Z
+template void ObjectPool<COctTree>::Delete(COctTree* p);
 
-// 0x5c0090
-void CBulkView_5bfb00::Func_5c0090(int param_2, unsigned int param_3, unsigned int param_4) {
-    unsigned int* param_1 = (unsigned int*)this;
-    int iVar1;
-
-    *param_1 = param_3;
-    iVar1 = 0;
-    param_1[1] = param_4;
-    this->field_10 = 0;
-    param_1[2] = param_2;
-    param_1[3] = 0xffffffff;
-    if (0 < param_2) {
-        do {
-            *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
-            *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) & 0x80;
-            iVar1 = iVar1 + 1;
-        } while (iVar1 < param_2);
-    }
-    return;
-}
-
-// 0x5c00d0
-int CBulkView_5bfb00::Func_5c00d0() {
-    int* param_1 = (int*)this;
-    bool bVar1;
-    unsigned char* pbVar2;
-
-    bVar1 = false;
-    do {
-        param_1[3] = param_1[3] + 1;
-        if (param_1[3] == param_1[2]) {
-            param_1[3] = 0;
-            if (bVar1) {
-                return 0;
-            }
-            bVar1 = true;
-        }
-    } while ((*(unsigned char*)(param_1[1] + param_1[3]) & 0x80) == 0);
-    pbVar2 = (unsigned char*)(param_1[3] + param_1[1]);
-    *pbVar2 = *pbVar2 & 0x7f;
-    pbVar2 = (unsigned char*)(param_1[1] + param_1[3]);
-    *pbVar2 = *pbVar2 ^ (*pbVar2 + 1 ^ *pbVar2) & 0x7f;
-    return *param_1 + param_1[3] * 0x28;
-}
-
-// 0x5c0130
-void CBulkView_5bfb00::Func_5c0130(int param_2) {
-    int* param_1 = (int*)this;
-    int iVar1;
-
-    iVar1 = (param_2 - *param_1) / 0x28;
-    *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
-    if (iVar1 < param_1[3]) {
-        param_1[3] = iVar1;
-    }
-    return;
-}
-
-// 0x5c0180
-void Func_5c0180(int param_1) {
-    int iVar1;
-
-    iVar1 = (param_1 - gDraft_c4ed38) / 0x28;
-    *(unsigned char*)(gDraft_c4ed3c + iVar1) = *(unsigned char*)(gDraft_c4ed3c + iVar1) | 0x80;
-    if (iVar1 < gDraft_c4ed44) {
-        gDraft_c4ed44 = iVar1;
-    }
-    return;
-}
-
-class CTypedBulkCall_5bfe60 {
-public:
-    void Call(int); // 0x5bfe60
-};
-extern unsigned int gTypedDraft_c4ed34; // 0xc4ed34
-
-// Field offsets follow the original object layout.
-
-class CVtBulkCall_5c0130 {
-public:
-    void Call(int); // 0x5c0130
-};
-extern unsigned int gVtDraft_c4ed38; // 0xc4ed38
-extern unsigned int gVtDraft_c4ed3c; // 0xc4ed3c
-extern unsigned int gVtDraft_c4ed44; // 0xc4ed44
-extern void* gDraftVtable_8b20ac[];  // 0x8b20ac
-
-// Field offsets follow the original object layout.
-class CVtBulkView_5bfb00 {
-public:
-    void Func_5bfb00();
-    unsigned int* Func_5c0230(unsigned char param_2);
-    void Func_5bfd30();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    unsigned char field_8; // +0x8
-};
-
-// 0x5bfb00
-void CVtBulkView_5bfb00::Func_5bfb00() {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8b20ac;
-    param_1[1] = 0;
-    param_1[7] = 0;
-    param_1[8] = 0;
-    param_1[9] = 0;
-    *(unsigned int*)((intptr_t)param_1 + 10) = 0xffffffff;
-    *(unsigned int*)((intptr_t)param_1 + 0xe) = 0xffffffff;
-    *(unsigned int*)((intptr_t)param_1 + 0x12) = 0xffffffff;
-    *(unsigned int*)((intptr_t)param_1 + 0x16) = 0xffffffff;
-    this->field_8 = 0;
-    return;
-}
+// 0x5c0180 target: ??3COctTree@@SAXPAX@Z
+void COctTree::operator delete(void* p) { gOctTreePool.Delete((COctTree*)p); }
 
 // 0x5c0230
-unsigned int* CVtBulkView_5bfb00::Func_5c0230(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    int iVar1;
-
-    *param_1 = (uintptr_t)gDraftVtable_8b20ac;
-    ((COctTreeBase*)((intptr_t)param_1))->Func_5bfd30();
-    if ((param_2 & 1) != 0) {
-        iVar1 = ((intptr_t)param_1 - gVtDraft_c4ed38) / 0x28;
-        *(unsigned char*)(gVtDraft_c4ed3c + iVar1) = *(unsigned char*)(gVtDraft_c4ed3c + iVar1) | 0x80;
-        if (iVar1 < gVtDraft_c4ed44) {
-            gVtDraft_c4ed44 = iVar1;
-        }
-    }
-    return param_1;
+COctTree* COctTree::Func_5c0230(unsigned char f) {
+    this->~COctTree();
+    if (f & 1)
+        operator delete(this);
+    return this;
 }
 
-class CGlobalBulkCall_5bfdb0 {
-public:
-    void Call(); // 0x5bfdb0
-};
-extern unsigned int gGlobalDraft_c4ed28; // 0xc4ed28
-extern unsigned int gGlobalDraft_c4ed2c; // 0xc4ed2c
-extern unsigned int gGlobalDraft_c4ed34; // 0xc4ed34
-extern unsigned int gGlobalDraft_c4ed38; // 0xc4ed38
-extern unsigned int gGlobalDraft_c4ed3c; // 0xc4ed3c
-
-// Field offsets follow the original object layout.
-class CGlobalBulkView_5bfb00 {
-public:
-    void Func_5bfdb0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    char field_8; // +0x8
-};
-
 // 0x5bfdb0
-void CGlobalBulkView_5bfb00::Func_5bfdb0() {
-    int param_1 = (intptr_t)this;
+void COctTree::Func_5bfdb0() {
     short sVar1;
     int iVar2;
-    int iVar3;
+    COctTree* node;
     short* psVar4;
     int local_c;
     int local_8;
@@ -534,64 +355,44 @@ void CGlobalBulkView_5bfb00::Func_5bfdb0() {
     iVar2 = 0;
     local_8 = 0;
     if (this->field_8 != '\x01') {
-        gGlobalDraft_c4ed34 = gGlobalDraft_c4ed34 + 1;
-        psVar4 = (short*)(param_1 + 10);
+        g_c4ed34 = g_c4ed34 + 1;
+        psVar4 = field_a;
         local_c = 8;
         do {
             sVar1 = *psVar4;
             if (-1 < sVar1) {
                 iVar2 = iVar2 + 1;
-                if ((*(unsigned char*)(gGlobalDraft_c4ed3c + sVar1) & 0x80) == 0) {
-                    iVar3 = gGlobalDraft_c4ed38 + sVar1 * 0x28;
-                } else {
-                    iVar3 = 0;
-                }
-                ((CGlobalBulkCall_5bfdb0*)(iVar3))->Call();
-                local_8 = local_8 + *(int*)(iVar3 + 4);
+                node = gOctTreePool.GetAt(sVar1);
+                node->Func_5bfdb0(); // sic: a null node (a free slot) is dereferenced
+                local_8 = local_8 + node->field_4;
             }
             psVar4 = psVar4 + 1;
             local_c = local_c + -1;
         } while (local_c != 0);
-        if ((1 < iVar2) && ((local_8 < gGlobalDraft_c4ed28 || (gGlobalDraft_c4ed2c == 0)))) {
-            gGlobalDraft_c4ed28 = local_8;
-            gGlobalDraft_c4ed2c = param_1;
+        if ((1 < iVar2) && ((local_8 < g_c4ed28 || (g_c4ed2c == 0)))) {
+            g_c4ed28 = local_8;
+            g_c4ed2c = (COctTreeBase*)this;
         }
-        gGlobalDraft_c4ed34 = gGlobalDraft_c4ed34 + -1;
+        g_c4ed34 = g_c4ed34 + -1;
     }
     return;
 }
 
-class CNextBulkCall_5bfe60 {
-public:
-    void Call(int); // 0x5bfe60
-};
-extern unsigned int gNextDraft_c4ed34; // 0xc4ed34
-
-// Field offsets follow the original object layout.
-class CNextBulkView_5bfb00 {
-public:
-    void FillPalette(unsigned int* param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x2c];
-    int field_2c; // +0x2c
-};
-
 // 0x5c0020
-void CNextBulkView_5bfb00::FillPalette(unsigned int* param_2) {
-    int param_1 = (intptr_t)this;
+void COctTreeBase::FillPalette(int a0) {
     bool bVar1;
 
     bVar1 = this->field_2c != 0;
     if (bVar1) {
-        *param_2 = 0;
+        *(unsigned int*)(intptr_t)a0 = 0;
     }
-    gNextDraft_c4ed34 = (unsigned int)bVar1;
-    ((CNextBulkCall_5bfe60*)(param_1))->Call((int)((intptr_t)param_2));
+    g_c4ed34 = (unsigned int)bVar1;
+    COctTree::FillPalette(a0);
     return;
 }
 
 // 0x5bfd30
-int COctTreeBase::Func_5bfd30() {
+int COctTree::Func_5bfd30() {
     field_4 = 0;
     field_1c = 0;
     field_20 = 0;
@@ -601,19 +402,13 @@ int COctTreeBase::Func_5bfd30() {
         if (*slot < 0) {
             continue;
         }
-        int idx = *slot;
-        if (((unsigned char*)g_c4ed3c)[idx] & 0x80) {
-            *slot = -1;
-            continue;
-        }
-        char* child = (char*)g_c4ed38 + idx * 40;
+        COctTree* child = gOctTreePool.GetAt(*slot);
         if (child == 0) {
             *slot = -1;
             continue;
         }
-        *(void**)child = gDraftVtable_8b20ac;
-        ((COctTreeBase*)child)->Func_5bfd30();
-        ((CBulkView_5bfb00*)&g_c4ed38)->Func_5c0130((intptr_t)child);
+        child->~COctTree();
+        gOctTreePool.Delete(child);
         *slot = -1;
     }
     field_8 = 0;
@@ -621,7 +416,8 @@ int COctTreeBase::Func_5bfd30() {
 }
 
 // 0x5bfe60
-void COctTreeBase::Func_5bfe60(unsigned char* a0) {
+void COctTree::FillPalette(int palette) {
+    unsigned char* a0 = (unsigned char*)(intptr_t)palette;
     if (field_8 == 1) {
         float f = (float)field_1c;
         if (field_1c < 0) f += 4294967296.0f;
@@ -641,16 +437,15 @@ void COctTreeBase::Func_5bfe60(unsigned char* a0) {
     for (int iVar5 = 8; iVar5 != 0; iVar5--, psVar4++) {
         short sVar1 = *psVar4;
         if (sVar1 >= 0) {
-            COctTreeBase* obj = ((unsigned char*)g_c4ed3c)[sVar1] & 0x80
-                                    ? 0
-                                    : (COctTreeBase*)(g_c4ed38 + sVar1 * 0x28);
-            obj->FillPalette((intptr_t)a0);
+            COctTree* obj = gOctTreePool.GetAt(sVar1);
+            obj->FillPalette(palette);
         }
     }
 }
 
 // 0x5c0350
-bool COctTreeBase::Func_5c0350(unsigned char a0, unsigned char a1, unsigned char a2) {
+bool COctTree::InsertTree(int p0, int p1, int p2) {
+    unsigned char a0 = (unsigned char)p0, a1 = (unsigned char)p1, a2 = (unsigned char)p2;
     int cnt = g_c4ed34;
     int idx = (((int)((unsigned int)a2 << (cnt & 0x1f)) >> 7) & 1) + (((int)((unsigned int)a1 << (cnt & 0x1f)) >> 6) & 2) + (((int)((unsigned int)a0 << (cnt & 0x1f)) >> 5) & 4);
     g_c4ed34 = cnt + 1;
@@ -664,28 +459,20 @@ bool COctTreeBase::Func_5c0350(unsigned char a0, unsigned char a1, unsigned char
         Func_5c0280();
         return field_4 == 1;
     }
-    COctTreeBase* obj;
+    COctTree* obj;
     if (field_a[idx] < 0) {
-        int p = ((CBulkView_5bfb00*)&g_c4ed38)->Func_5c00d0();
-        if (p != 0) {
-            ((CVtBulkView_5bfb00*)p)->Func_5bfb00();
-            obj = (COctTreeBase*)p;
-        } else {
-            obj = 0;
-        }
+        obj = new COctTree;
         if (obj == 0) {
             g_c4ed30 = 1;
             return false;
         }
-        field_a[idx] = (short)(((intptr_t)obj - g_c4ed38) / 40);
-    } else if (!(((unsigned char*)g_c4ed3c)[field_a[idx]] & 0x80)) {
-        obj = (COctTreeBase*)(g_c4ed38 + field_a[idx] * 0x28);
+        field_a[idx] = (short)gOctTreePool.GetIndex(obj);
     } else {
-        obj = 0;
+        obj = gOctTreePool.GetAt(field_a[idx]);
     }
     bool r = obj->InsertTree(a0, a1, a2);
     if (g_c4ed30 != 0 && obj->field_4 < 2) {
-        ((CVtBulkView_5bfb00*)obj)->Func_5c0230(1);
+        obj->Func_5c0230(1);
         field_a[idx] = -1;
         return false;
     }
@@ -693,17 +480,12 @@ bool COctTreeBase::Func_5c0350(unsigned char a0, unsigned char a1, unsigned char
 }
 
 // 0x5bff90
-int COctTreeBase::Func_5bff90(unsigned char a0, unsigned char a1, unsigned char a2) {
-    COctTreeBase* node = this;
-    unsigned char* flags = (unsigned char*)g_c4ed3c;
+int COctTree::Func_5bff90(unsigned char a0, unsigned char a1, unsigned char a2) {
+    COctTree* node = this;
     while (node->field_8 == 0) {
         int i = ((a0 >> 5) & 4) + ((a1 >> 6) & 2) + (a2 >> 7);
         short child = node->field_a[i];
-        if (flags[child] & 0x80) {
-            node = 0;
-        } else {
-            node = (COctTreeBase*)((char*)g_c4ed38 + child * 40);
-        }
+        node = gOctTreePool.GetAt(child);
         a0 += a0;
         a1 += a1;
         a2 <<= 1;
@@ -711,18 +493,9 @@ int COctTreeBase::Func_5bff90(unsigned char a0, unsigned char a1, unsigned char 
     return node->field_4;
 }
 
-extern char g_c4ed49; // 0xc4ed49
 // 0x5c01c0
 void Func_5c01c0(char* p, int n) {
-    int count = (unsigned int)n / 41;
-    g_c4ed38 = (intptr_t)p;
-    g_c4ed3c = (intptr_t)(p + count * 40);
-    g_c4ed48 = 0;
-    g_c4ed40 = count;
-    g_c4ed44 = -1;
-    for (int i = 0; i < count; i++) {
-        ((unsigned char*)g_c4ed3c)[i] |= 0x80;
-        ((unsigned char*)g_c4ed3c)[i] &= 0x80;
-    }
-    g_c4ed49 = 1;
+    int count = (unsigned int)n / 41; // 40 bytes of node and one flag byte per slot
+    gOctTreePool.Init(count, (COctTree*)p, (PoolFlags*)(p + count * 40));
+    gOctTreePool.SetCreating(true);
 }

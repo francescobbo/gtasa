@@ -6,6 +6,9 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "Vector.h"
+#include "RadarPoint.h"
+#include "RadarTrace.h"
+#include "RadarBlipTextureName.h"
 #include "Pickup.h"
 #include "HudColours.h"
 #include "PlayerInfo.h"
@@ -57,12 +60,8 @@ extern float g_c3399c;                        // 0xc3399c
 extern float g_c339a0;                        // 0xc339a0
 extern float g_c339a4;                        // 0xc339a4
 
-struct CRadarTexName_59f {
-    const char* name;
-    const char* mask;
-};
-extern CRadarTexName_59f gRadarBlipNames_943158[64]; // 0x943158
-extern CStatic_756970 g_c383b8[64];                // 0xc383b8: radar sprites
+extern RadarBlipTextureName gRadarBlipNames_943158[64]; // 0x943158
+extern CSprite2d g_c383b8[64];               // 0xc383b8: radar sprites
 int FindTxdSlot(const char* name);                   // 0x765ea0
 void PushCurrentTxd();                               // 0x765cd0
 void SetCurrentTxd(int slot);                        // 0x766020
@@ -74,7 +73,7 @@ void LoadRadarTextures() {
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("hud"));
     for (int i = 0; i < 64; i++)
-        ((CSprite2d*)&g_c383b8[i])->Func_7569b0(gRadarBlipNames_943158[i].name);
+        g_c383b8[i].Func_7569b0(gRadarBlipNames_943158[i].name);
     PopCurrentTxd();
 }
 
@@ -84,7 +83,7 @@ int GetActualBlipArrayIndex(int handle) {
     if (handle == -1)
         return -1;
     int i = handle & 0xffff;
-    if ((short)((unsigned)handle >> 16) != *(short*)(gBlips_c36858[i] + 0x14) || !(gBlips_c36858[i][0x25] & 2))
+    if ((short)((unsigned)handle >> 16) != (short)gBlips_c36858[i].m_nCounter || !(gBlips_c36858[i].m_flags & 2))
         return -1;
     return i;
 }
@@ -101,32 +100,32 @@ void Func_5a07b0(CVector2D* p0, CVector2D* p1, int a2, int a3) {
 // 0x5a09f0
 int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display) {
     unsigned i = 0;
-    if (gBlips_c36858[0][0x25] & 2) {
+    if (gBlips_c36858[0].m_flags & 2) {
         do {
             if (i * 0x28 >= 7000)
                 return -1;
             i++;
-        } while (gBlips_c36858[i][0x25] & 2);
+        } while (gBlips_c36858[i].m_flags & 2);
         if (i >= 175)
             return -1;
     }
-    char* b = gBlips_c36858[i];
-    *(float*)(b + 0x18) = 1.0f;
-    b[0x25] = b[0x25] & 0xf3 | 3;
-    *(CVector*)(b + 8) = pos;
-    b[0x25] &= 0xf;
-    *(short*)(b + 0x1c) = 1;
-    b[0x26] = (type & 0xf) * 4 | b[0x26] & 0xc0 | display & 3;
-    unsigned short gen = *(unsigned short*)(b + 0x14);
-    *(int*)(b + 4) = 0;
-    b[0x24] = 0;
-    *(int*)(b + 0x20) = 0;
-    *(int*)b = 8;
+    tRadarTrace& b = gBlips_c36858[i];
+    b.m_fSphereRadius = 1.0f;
+    b.m_flags = b.m_flags & 0xf3 | 3;
+    b.m_vPosition = pos;
+    b.m_flags &= 0xf;
+    b.m_nBlipSize = 1;
+    b.m_type = (type & 0xf) * 4 | b.m_type & 0xc0 | display & 3;
+    unsigned short gen = b.m_nCounter;
+    b.m_nEntityHandle = 0;
+    b.m_nBlipSprite = 0;
+    b.m_entryExit = 0;
+    b.m_nColour = 8;
     if (gen < 0xfffe)
         gen++;
     else
         gen = 1;
-    *(unsigned short*)(b + 0x14) = gen;
+    b.m_nCounter = gen;
     return gen << 16 | i;
 }
 
@@ -136,7 +135,7 @@ int SetShortRangeCoordBlip(unsigned char type, CVector pos, int unused, unsigned
     int h = SetCoordBlip(type, pos, unused, display);
     if (h == -1)
         return -1;
-    gBlips_c36858[GetActualBlipArrayIndex(h)][0x25] |= 4;
+    gBlips_c36858[GetActualBlipArrayIndex(h)].m_flags |= 4;
     return h;
 }
 
@@ -145,33 +144,33 @@ int SetShortRangeCoordBlip(unsigned char type, CVector pos, int unused, unsigned
 // 0x5a0b70
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName) {
     unsigned i = 0;
-    if (gBlips_c36858[0][0x25] & 2) {
+    if (gBlips_c36858[0].m_flags & 2) {
         do {
             if (i * 0x28 >= 7000)
                 return -1;
             i++;
-        } while (gBlips_c36858[i][0x25] & 2);
+        } while (gBlips_c36858[i].m_flags & 2);
         if (i >= 175)
             return -1;
     }
-    char* b = gBlips_c36858[i];
-    b[0x26] ^= (b[0x26] ^ (char)(type << 2)) & 0x3c;
-    char t = b[0x26];
-    *(int*)b = type == 2 || type == 1 ? 7 : 1;
-    *(float*)(b + 0x18) = 1.0f;
-    b[0x25] = b[0x25] & 0xf3 | 3;
-    *(int*)(b + 4) = entity;
-    b[0x25] &= 0xf;
-    *(short*)(b + 0x1c) = 1;
-    b[0x24] = 0;
-    b[0x26] = (t ^ (char)display) & 3 ^ t;
-    *(int*)(b + 0x20) = 0;
-    unsigned short gen = *(unsigned short*)(b + 0x14);
+    tRadarTrace& b = gBlips_c36858[i];
+    b.m_type ^= (b.m_type ^ (char)(type << 2)) & 0x3c;
+    char t = b.m_type;
+    b.m_nColour = type == 2 || type == 1 ? 7 : 1;
+    b.m_fSphereRadius = 1.0f;
+    b.m_flags = b.m_flags & 0xf3 | 3;
+    b.m_nEntityHandle = entity;
+    b.m_flags &= 0xf;
+    b.m_nBlipSize = 1;
+    b.m_nBlipSprite = 0;
+    b.m_type = (t ^ (char)display) & 3 ^ t;
+    b.m_entryExit = 0;
+    unsigned short gen = b.m_nCounter;
     if (gen < 0xfffe)
         gen++;
     else
         gen = 1;
-    *(unsigned short*)(b + 0x14) = gen;
+    b.m_nCounter = gen;
     return gen << 16 | i;
 }
 
@@ -182,21 +181,21 @@ void ChangeBlipScale(int handle, int scale) {
     if (g_c33991)
         scale = 1;
     if (i != -1)
-        *(short*)(gBlips_c36858[i] + 0x1c) = (short)scale;
+        gBlips_c36858[i].m_nBlipSize = (short)scale;
 }
 
 // 0x5a0f00
 void ChangeBlipDisplay(int handle, unsigned char display) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
-        gBlips_c36858[i][0x26] ^= (gBlips_c36858[i][0x26] ^ display) & 3;
+        gBlips_c36858[i].m_type ^= (gBlips_c36858[i].m_type ^ display) & 3;
 }
 
 // 0x5a0f50
 void SetBlipSprite(int handle, char v) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
-        gBlips_c36858[i][0x24] = v;
+        gBlips_c36858[i].m_nBlipSprite = v;
 }
 
 // blip flag +0x25 bit 3
@@ -204,7 +203,7 @@ void SetBlipSprite(int handle, char v) {
 void Func_5a10a0(int handle, char on) {
     int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
-        gBlips_c36858[i][0x25] ^= (gBlips_c36858[i][0x25] ^ on << 3) & 8;
+        gBlips_c36858[i].m_flags ^= (gBlips_c36858[i].m_flags ^ on << 3) & 8;
 }
 
 extern float g_8a1ef8;                                        // 0x8a1ef8: added to a negative z
@@ -349,19 +348,19 @@ static CVector* EntPos_5a2(char* e) {
 // 0x5a2f10
 void DrawBlipMarkers() {
     for (unsigned i = 0; i < 175; i++) {
-        char* b = gBlips_c36858[i];
-        unsigned char fl = b[0x25];
+        tRadarTrace* b = &gBlips_c36858[i];
+        unsigned char fl = b->m_flags;
         if (!(fl & 2))
             continue;
-        unsigned c = GetRadarTraceColour_5a19e0(*(int*)b, fl & 1, fl >> 3 & 1);
-        unsigned char d = b[0x26];
+        unsigned c = GetRadarTraceColour_5a19e0(b->m_nColour, fl & 1, fl >> 3 & 1);
+        unsigned char d = b->m_type;
         bool shown = (d & 3) == 3 || (d & 3) == 1;
-        int id = *(unsigned short*)(b + 0x14) << 16 | i;
+        int id = b->m_nCounter << 16 | i;
         CVector pos;
         float size;
         switch (d >> 2 & 0xf) {
             case 1: {
-                CEntity* v = ((CEntity*)(AtHandle_5a2(gVehiclePool, *(int*)(b + 4), 0xa18)));
+                CEntity* v = ((CEntity*)(AtHandle_5a2(gVehiclePool, b->m_nEntityHandle, 0xa18)));
                 if (!shown)
                     continue;
                 float h = *(float*)(((CEntity*)(char*)v)->GetColModel() + 0x14);
@@ -373,7 +372,7 @@ void DrawBlipMarkers() {
                 break;
             }
             case 2: {
-                char* p = AtHandle_5a2(gPedPool, *(int*)(b + 4), 0x7c4);
+                char* p = AtHandle_5a2(gPedPool, b->m_nEntityHandle, 0x7c4);
                 if (p && (*(unsigned*)(p + 0x46c) & 0x100))
                     p = *(char**)(p + 0x58c);
                 if (!shown)
@@ -392,12 +391,12 @@ void DrawBlipMarkers() {
                 pos.x = pos.y = pos.z = 0.0f;
                 float h;
                 if ((d & 0x3c) == 0xc) {
-                    char* o = AtHandle_5a2(gObjectPool, *(int*)(b + 4), 0x19c);
+                    char* o = AtHandle_5a2(gObjectPool, b->m_nEntityHandle, 0x19c);
                     h = *(float*)(((char*)gModelInfos[*(short*)(o + 0x22)]->m_pColModel) + 0x14);
                     pos = *EntPos_5a2(o);
                 } else {
                     h = 2.0f;
-                    int k = CPickups::GetActualPickupIndex(*(int*)(b + 4));
+                    int k = CPickups::GetActualPickupIndex(b->m_nEntityHandle);
                     if (k >= 0) {
                         CVector t;
                         pos = *gPickups[k].GetPosn(&t);
@@ -415,8 +414,8 @@ void DrawBlipMarkers() {
                 if (Func_469de0() || !shown || !FindPlayerPed(-1))
                     continue;
                 bool inside = ((char*)FindPlayerPed(-1))[0x2f] != 0;
-                if (*(int*)(b + 0x20) ? inside : !inside)
-                    PlaceMarkerSet(id, 1, (float*)(b + 8), 2.0f, 0xff, 0, 0, 0xe4, 0x800, 0.2f, 0);
+                if (b->m_entryExit ? inside : !inside)
+                    PlaceMarkerSet(id, 1, (float*)&b->m_vPosition, 2.0f, 0xff, 0, 0, 0xe4, 0x800, 0.2f, 0);
                 continue;
             }
             default:
@@ -496,13 +495,14 @@ void Func_5a3fb0() {
 // 0x5a52d0
 void ClearBlip(unsigned type, int entity) {
     for (int i = 0; i < 175; i++) {
-        char* b = gBlips_c36858[i];
-        if ((((unsigned char)b[0x26] >> 2 & 0xf) == type) && *(int*)(b + 4) == entity) {
-            *(float*)(b + 0x18) = 1.0f;
-            *(short*)(b + 0x1c) = 1;
-            *(int*)(b + 0x20) = 0;
-            *(short*)(b + 0x24) = 0x100;
-            b[0x26] &= 0xc0;
+        tRadarTrace* b = &gBlips_c36858[i];
+        if ((((unsigned char)b->m_type >> 2 & 0xf) == type) && b->m_nEntityHandle == entity) {
+            b->m_fSphereRadius = 1.0f;
+            b->m_nBlipSize = 1;
+            b->m_entryExit = 0;
+            b->m_nBlipSprite = 0;
+            b->m_flags = 1;
+            b->m_type &= 0xc0;
         }
     }
 }
@@ -513,13 +513,13 @@ void Func_5a5520(int handle) {
     int i = GetActualBlipArrayIndex(handle);
     if (i == -1 || i < 0 || i >= 175)
         return;
-    char* b = gBlips_c36858[i];
-    *(float*)(b + 0x18) = 1.0f;
-    b[0x26] &= 0xc0;
-    *(short*)(b + 0x1c) = 1;
-    *(int*)(b + 0x20) = 0;
-    b[0x24] = 0;
-    b[0x25] = 1;
+    tRadarTrace* b = &gBlips_c36858[i];
+    b->m_fSphereRadius = 1.0f;
+    b->m_type &= 0xc0;
+    b->m_nBlipSize = 1;
+    b->m_entryExit = 0;
+    b->m_nBlipSprite = 0;
+    b->m_flags = 1;
 }
 
 extern int g_c36480_5a5;                    // 0xc36480
@@ -531,13 +531,14 @@ void InitRadar() {
     g_c36484_5a5 = 0;
     g_c36480_5a5 = 0;
     for (int i = 0; i < 0xaf; i++) {
-        char* b = gRadarBlips_c3686c[i];
-        b[0x12] &= 0xc0;
-        *(float*)(b + 4) = 1.0f;
-        *(short*)(b + 8) = 1;
-        *(int*)(b + 0xc) = 0;
-        *(short*)(b + 0x10) = 0x100;
-        *(short*)b = 1;
+        tRadarTrace* b = &gBlips_c36858[i];
+        b->m_type &= 0xc0;
+        b->m_fSphereRadius = 1.0f;
+        b->m_nBlipSize = 1;
+        b->m_entryExit = 0;
+        b->m_nBlipSprite = 0;
+        b->m_flags = 1;
+        b->m_nCounter = 1;
     }
     gRadarRange_c36494 = 350.0f;
     char name[16];
@@ -556,7 +557,7 @@ void Func_5a44b0(int blip, char pass);                                          
 void Func_5a4220(int blip, char pass);                                                            // 0x5a4220: coordinate blip
 char Func_5a0d20(int sprite, char layer);                                                         // 0x5a0d20
 void Func_5a1bf0(float x, float y);                                                               // 0x5a1bf0
-void Func_5a1ac0(CStatic_756970* s, float x, float y, float angle, int w, int h, CRGBA c); // 0x5a1ac0
+void Func_5a1ac0(CSprite2d* s, float x, float y, float angle, int w, int h, CRGBA c); // 0x5a1ac0
 float Func_561100(int player);                                                                    // 0x561100: heading
 extern char g_c339b0_5a5;                                                                         // 0xc339b0
 extern char gMouseCur;                                                                            // 0xc007b8
@@ -572,9 +573,6 @@ extern float g_c36490_5a5;                                                      
 extern unsigned char gActiveCam;                                                                  // 0xbfc4a1
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
-struct RadarPoint {
-    float x, y;
-};
 extern CIm2DVertex gSpriteVerts[8];                                            // 0xd0bac0
 extern float gSpriteNearZ;                                                     // 0xd0bab8
 int Im2DRenderPrimitive(int type, void* verts, int count);                     // 0x761d00
@@ -906,7 +904,7 @@ void Func_5a3cd0() {
 }
 
 // 0x5a1ac0
-void Func_5a1ac0(CStatic_756970* sprite, float x, float y, float angle, int w, int h, CRGBA color) {
+void Func_5a1ac0(CSprite2d* sprite, float x, float y, float angle, int w, int h, CRGBA color) {
     if (g_c33991) {
         x = (float)(gScreenW / 640.0 * x);
         y = (float)(gScreenH / 448.0 * y);
@@ -1030,7 +1028,7 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
     rect.right = x + w;
     rect.top = y - h;
     rect.bottom = y + h;
-    ((CSprite2d*)&g_c383b8[sprite])->Func_757ee0(rect, CRGBA(255, 255, 255, alpha));
+    g_c383b8[sprite].Func_757ee0(rect, CRGBA(255, 255, 255, alpha));
     if (!g_c33991)
         return;
     short legendId = (signed char)sprite;
@@ -1044,9 +1042,9 @@ bool Func_585a70(float x, float y); // 0x585a70
 
 // 0x5a0cc0
 bool RadarBlipZoneVisible_5a0cc0(int index) {
-    char* blip = gBlips_c36858[index];
-    if (g_c33991 && (blip[0x25] & 4) && g_c2eff4 < 80)
-        return Func_585a70(*(float*)(blip + 8), *(float*)(blip + 0xc));
+    tRadarTrace* blip = &gBlips_c36858[index];
+    if (g_c33991 && (blip->m_flags & 4) && g_c2eff4 < 80)
+        return Func_585a70(blip->m_vPosition.x, blip->m_vPosition.y);
     return true;
 }
 
@@ -1241,7 +1239,7 @@ void DrawRadarLegendEntry(int x, int y, int sprite) {
     if (sprite >= 0) {
         const float size = (float)(sx * 16.0);
         const CRect icon = {(float)x, y + size, x + size, (float)y};
-        ((CSprite2d*)&g_c383b8[sprite])->Func_757ee0(icon, CRGBA(255, 255, 255, 255));
+        g_c383b8[sprite].Func_757ee0(icon, CRGBA(255, 255, 255, 255));
         return;
     }
 
@@ -1300,9 +1298,9 @@ void AddRadarLegendMarker_5a2d10(char marker, int index) {
         return;
     signed char id = (signed char)index;
     if (marker) {
-        switch ((unsigned char)gBlips_c36858[index][0x26] >> 2 & 0xf) {
+        switch ((unsigned char)gBlips_c36858[index].m_type >> 2 & 0xf) {
             case 1:
-            case 2: id = ((unsigned char)gBlips_c36858[index][0x25] >> 3 & 1) | 0xfc; break;
+            case 2: id = ((unsigned char)gBlips_c36858[index].m_flags >> 3 & 1) | 0xfc; break;
             case 4: id |= 0xff; break;
             case 3: id = -2; break;
             default: id = -5; break;
@@ -1318,35 +1316,35 @@ void AddRadarLegendMarker_5a2d10(char marker, int index) {
     gRadarLegendSprites_5a3[gRadarLegendCount_5a3++] = legend;
     if (!marker)
         return;
-    unsigned char flags = gBlips_c36858[index][0x25];
-    unsigned color = GetRadarTraceColour_5a19e0(*(int*)gBlips_c36858[index], flags & 1, flags >> 3 & 1);
+    unsigned char flags = gBlips_c36858[index].m_flags;
+    unsigned color = GetRadarTraceColour_5a19e0(gBlips_c36858[index].m_nColour, flags & 1, flags >> 3 & 1);
     CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
     *(CRGBA*)&g_c36840[-id] = c;
 }
 
 // 0x5a4220
 void Func_5a4220(int index, char pass) {
-    char* blip = gBlips_c36858[index];
-    if ((blip[0x26] & 0x3c) == 0x14 && Func_469de0())
+    tRadarTrace* blip = &gBlips_c36858[index];
+    if ((blip->m_type & 0x3c) == 0x14 && Func_469de0())
         return;
-    unsigned flags = (unsigned char)blip[0x25];
+    unsigned flags = (unsigned char)blip->m_flags;
     unsigned color = (flags >> 6) ? gHudColours.GetIntColour((flags >> 6) == 1 ? 13 : 0)
-                                  : GetRadarTraceColour_5a19e0(*(int*)blip, flags & 1, 0);
-    CVector position = *(CVector*)(blip + 8);
-    int display = blip[0x26] & 3;
+                                  : GetRadarTraceColour_5a19e0(blip->m_nColour, flags & 1, 0);
+    CVector position = blip->m_vPosition;
+    int display = blip->m_type & 3;
     if ((display == 3 || display == 1) && gDbgScriptAreas) {
-        float& scale = *(float*)(blip + 0x18);
+        float& scale = blip->m_fSphereRadius;
         DrawRadarMarker3D_5a16b0(position.x, position.y, position.z, color, scale);
         scale = (float)(scale - (double)0.1f);
         if (scale < 1.0f)
             scale = 5.0f;
     }
-    int sprite = (signed char)blip[0x24];
+    int sprite = (signed char)blip->m_nBlipSprite;
     if ((pass != 0) != (sprite != 0) || (display != 2 && display != 3))
         return;
-    char* entry = *(char**)(blip + 0x20);
+    CEntryExit* entry = blip->m_entryExit;
     if (entry)
-        reinterpret_cast<CEntryExit*>(entry)->Func_441440(&position);
+        entry->Func_441440(&position);
     RadarPoint radar, screen;
     Func_5a06c0(&radar.x, &position.x);
     float length = Func_5a0420(&radar.x);
@@ -1366,7 +1364,7 @@ void Func_5a4220(int index, char pass) {
     int height = player.z < position.z - 2.0 ? 0 : player.z <= position.z + 4.0 ? 2
                                                                                 : 1;
     if (!g_c33991 || gRadarHeightMarkersVisible_5a4) {
-        DrawRadarHeightMarker_5a1240(screen.x, screen.y, *(short*)(blip + 0x1c),
+        DrawRadarHeightMarker_5a1240(screen.x, screen.y, blip->m_nBlipSize,
                                      (unsigned char)(color >> 24), (unsigned char)(color >> 16),
                                      (unsigned char)(color >> 8), alpha, height);
         AddRadarLegendMarker_5a2d10(1, index);
@@ -1420,7 +1418,7 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& color, int
 // things), the runway markers (sprites 56, 57) or the height marker
 // 0x5a44b0
 void Func_5a44b0(int index, char pass) {
-    char* blip = gBlips_c36858[index];
+    tRadarTrace* blip = &gBlips_c36858[index];
     CEntity* entity = 0;
     tScriptSearchlight* thing = 0;
     char runway = 0;
@@ -1428,12 +1426,12 @@ void Func_5a44b0(int index, char pass) {
     RadarPoint radar, screen;
     float runwayDistance;
     unsigned char r = (unsigned char)g_c36480_5a5;
-    switch ((unsigned char)blip[0x26] >> 2 & 0xf) {
+    switch ((unsigned char)blip->m_type >> 2 & 0xf) {
         case 1:
-            entity = (CEntity*)AtHandle_5a2(gVehiclePool, *(int*)(blip + 4), 0xa18);
+            entity = (CEntity*)AtHandle_5a2(gVehiclePool, blip->m_nEntityHandle, 0xa18);
             goto entity_position;
         case 2: {
-            char* ped = AtHandle_5a2(gPedPool, *(int*)(blip + 4), 0x7c4);
+            char* ped = AtHandle_5a2(gPedPool, blip->m_nEntityHandle, 0x7c4);
             if (!ped)
                 return;
             entity = (CEntity*)ped;
@@ -1442,7 +1440,7 @@ void Func_5a44b0(int index, char pass) {
             goto entity_position;
         }
         case 3:
-            entity = (CEntity*)AtHandle_5a2(gObjectPool, *(int*)(blip + 4), 0x19c);
+            entity = (CEntity*)AtHandle_5a2(gObjectPool, blip->m_nEntityHandle, 0x19c);
         entity_position:
             if (!entity)
                 return;
@@ -1451,7 +1449,7 @@ void Func_5a44b0(int index, char pass) {
                 (((CEntryExit*)((CPed*)entity)->field_78c))->Func_441440(&position);
             break;
         case 6: {
-            int i = GetActualScriptThingIndex(*(int*)(blip + 4), 2);
+            int i = GetActualScriptThingIndex(blip->m_nEntityHandle, 2);
             if (i < 0)
                 return;
             thing = &ScriptSearchLightArray[i];
@@ -1461,7 +1459,7 @@ void Func_5a44b0(int index, char pass) {
             break;
         }
         case 7: {
-            int i = CPickups::GetActualPickupIndex(*(int*)(blip + 4));
+            int i = CPickups::GetActualPickupIndex(blip->m_nEntityHandle);
             if (i < 0)
                 return;
             CPickup* pickup = &gPickups[i];
@@ -1493,7 +1491,7 @@ void Func_5a44b0(int index, char pass) {
                 gRunwayApproachInit_5a4 |= 2;
                 gRunwayApproachMark_5a4 = (short)(int)-rw[3];
             }
-            position = *(CVector*)(blip + 8);
+            position = blip->m_vPosition;
             RadarPoint world = {position.x, position.y};
             Func_5a06c0(&radar.x, &world.x);
             float angle = (float)(rw[2] * 3.1415927410125732 / 180.0);
@@ -1527,31 +1525,31 @@ void Func_5a44b0(int index, char pass) {
         default:
             return;
     }
-    unsigned char flags = blip[0x25];
-    unsigned color = GetRadarTraceColour_5a19e0(*(int*)blip, flags & 1, flags >> 3 & 1);
-    if (((blip[0x26] & 3) == 3 || (blip[0x26] & 3) == 1) && gDbgScriptAreas) {
-        float& scale = *(float*)(blip + 0x18);
+    unsigned char flags = blip->m_flags;
+    unsigned color = GetRadarTraceColour_5a19e0(blip->m_nColour, flags & 1, flags >> 3 & 1);
+    if (((blip->m_type & 3) == 3 || (blip->m_type & 3) == 1) && gDbgScriptAreas) {
+        float& scale = blip->m_fSphereRadius;
         DrawRadarMarker3D_5a16b0(position.x, position.y, position.z, color, scale);
         scale = (float)(scale - (double)0.1f);
         if (scale < 1.0f)
             scale = 5.0f;
     }
-    char* entry = *(char**)(blip + 0x20);
+    CEntryExit* entry = blip->m_entryExit;
     if (entry)
-        reinterpret_cast<CEntryExit*>(entry)->Func_441440(&position);
-    if ((blip[0x26] & 3) != 3 && (blip[0x26] & 3) != 2)
+        entry->Func_441440(&position);
+    if ((blip->m_type & 3) != 3 && (blip->m_type & 3) != 2)
         return;
     RadarPoint world = {position.x, position.y};
     Func_5a06c0(&radar.x, &world.x);
     float length = Func_5a0420(&radar.x);
     Func_5a0620(&screen.x, &radar.x);
-    if ((blip[0x25] & 4) && length > 1.0f && !g_c33991)
+    if ((blip->m_flags & 4) && length > 1.0f && !g_c33991)
         return;
-    int type = (unsigned char)blip[0x26] >> 2 & 0xf;
+    int type = (unsigned char)blip->m_type >> 2 & 0xf;
     if (g_abbe23 && !FindPlayerVehicle(-1, false) && type != 3 && type != 7) {
         if (pass)
             return;
-        if (!(blip[0x25] & 0x10) && ((CVector2D*)&radar)->Magnitude() > 1.0f)
+        if (!(blip->m_flags & 0x10) &&((CVector2D*)&radar)->Magnitude() > 1.0f)
             return;
         float heading = 0.0f;
         if (entity)
@@ -1579,17 +1577,17 @@ void Func_5a44b0(int index, char pass) {
                         (int)(gScreenH / 448.0 * 8.0), c);
             return;
         }
-        DrawRadarHeightMarker_5a1240(screen.x, screen.y, *(short*)(blip + 0x1c), (unsigned char)(color >> 24),
+        DrawRadarHeightMarker_5a1240(screen.x, screen.y, blip->m_nBlipSize, (unsigned char)(color >> 24),
                                      (unsigned char)(color >> 16), (unsigned char)(color >> 8),
                                      (unsigned char)color, height);
         return;
     }
     if (pass) {
-        if (blip[0x24] && RadarBlipZoneVisible_5a0cc0(index))
-            Func_5a32f0((unsigned short)(signed char)blip[0x24], screen.x, screen.y, 255);
+        if (blip->m_nBlipSprite && RadarBlipZoneVisible_5a0cc0(index))
+            Func_5a32f0((unsigned short)(signed char)blip->m_nBlipSprite, screen.x, screen.y, 255);
         return;
     }
-    if (blip[0x24])
+    if (blip->m_nBlipSprite)
         return;
     if (g_c33991 && !gRadarHeightMarkersVisible_5a4)
         return;
@@ -1611,8 +1609,8 @@ void Func_5a44b0(int index, char pass) {
         if (!g_c33991 && ((CVector2D*)&radar)->Magnitude() < 0.8999999761581421 && runwayDistance < 500.0)
             Func_5a1ac0(&g_c383b8[56], screen.x, screen.y, 0.0f, (int)(gScreenW / 640.0 * 8.0),
                         (int)(gScreenH / 448.0 * 8.0), CRGBA(0xff, 0xff, 0xff, 0xff));
-        position = *(CVector*)(blip + 8);
-        RadarPoint at = {position.x, position.y};
+        position = blip->m_vPosition;
+        RadarPoint at ={position.x, position.y};
         Func_5a06c0(&radar.x, &at.x);
         Func_5a0420(&radar.x);
         Func_5a0620(&screen.x, &radar.x);
@@ -1647,7 +1645,7 @@ void Func_5a44b0(int index, char pass) {
     Func_5610d0(&player.x, 0);
     char height = z - 2.0 > player.z ? 0 : z + 4.0 < player.z ? 1
                                                               : 2;
-    DrawRadarHeightMarker_5a1240(screen.x, screen.y, *(short*)(blip + 0x1c), (unsigned char)(color >> 24),
+    DrawRadarHeightMarker_5a1240(screen.x, screen.y, blip->m_nBlipSize, (unsigned char)(color >> 24),
                                  (unsigned char)(color >> 16), (unsigned char)(color >> 8), (unsigned char)color,
                                  height);
     if (g_c33991)
@@ -1766,20 +1764,20 @@ void Func_5a59f0() {
     do {
         for (unsigned char layer = 1; layer <= 3; layer++) {
             for (int i = 0; i < 175; i++) {
-                char* b = gBlips_c36858[i];
-                if (!(b[0x25] & 2))
+                tRadarTrace* b = &gBlips_c36858[i];
+                if (!(b->m_flags & 2))
                     continue;
-                switch (b[0x26] >> 2 & 0xf) {
+                switch (b->m_type >> 2 & 0xf) {
                     case 4:
                     case 5:
-                        if (b[0x24] != 0x29 && Func_5a0d20(b[0x24], layer))
+                        if (b->m_nBlipSprite != 0x29 && Func_5a0d20(b->m_nBlipSprite, layer))
                             Func_5a4220(i, pass);
                         break;
                     case 1:
                     case 2:
                     case 3:
                     case 7: {
-                        int s = b[0x24];
+                        int s = b->m_nBlipSprite;
                         if (!gCurrArea && !((char*)FindPlayerPed(-1))[0x2f]) {
                             switch (s) {
                                 case 0:
@@ -1881,8 +1879,8 @@ void Func_5a59f0() {
         }
         // the waypoints (the original runs the same sprite switch on 0x29: drawn inside and outside)
         for (int i = 0; i < 175; i++) {
-            char* b = gBlips_c36858[i];
-            if ((b[0x25] & 2) && (unsigned char)((b[0x26] >> 2 & 0xf) - 4) <= 1 && b[0x24] == 0x29) {
+            tRadarTrace* b = &gBlips_c36858[i];
+            if ((b->m_flags & 2) && (unsigned char)((b->m_type >> 2 & 0xf) - 4) <= 1 && b->m_nBlipSprite == 0x29) {
                 if (!gCurrArea)
                     FindPlayerPed(-1);
                 Func_5a4220(i, pass);
@@ -1946,7 +1944,7 @@ CStatic_468200::CStatic_468200() {}
 CStatic_468200 g_c36840[6]; // 0xc36840
 // 0x89b320 target: ??__Eg_c383b8@@YAXXZ
 // 0x89d8b0 target: ??__Fg_c383b8@@YAXXZ
-CStatic_756970 g_c383b8[64]; // 0xc383b8
+CSprite2d g_c383b8[64]; // 0xc383b8
 
 extern float gDraft_c36488;  // 0xc36488
 extern float gDraft_c3648c;  // 0xc3648c
@@ -2059,34 +2057,28 @@ unsigned int Func_5a20c0(float* param_1, float* param_2, float* param_3) {
     return uVar5;
 }
 
-extern float gIndexedDraft_c36870;          // 0xc36870
-extern unsigned char gIndexedDraft_c3687c;  // 0xc3687c
-extern unsigned char gIndexedDraft_c3687e;  // 0xc3687e
-extern unsigned int gIndexedDraft_c36878;   // 0xc36878
-extern unsigned short gIndexedDraft_c36874; // 0xc36874
-
 // 0x59f900
 unsigned int Func_59f900(unsigned int param_1) {
     unsigned short uVar1;
 
-    if ((unsigned short)(&(*(unsigned short*)&gRadarBlips_c3686c))[param_1 * 0x14] < 0xfffe) {
-        uVar1 = (&(*(unsigned short*)&gRadarBlips_c3686c))[param_1 * 0x14] + 1;
+    if (gBlips_c36858[param_1].m_nCounter < 0xfffe) {
+        uVar1 = gBlips_c36858[param_1].m_nCounter + 1;
     } else {
         uVar1 = 1;
     }
-    (&(*(unsigned short*)&gRadarBlips_c3686c))[param_1 * 0x14] = uVar1;
+    gBlips_c36858[param_1].m_nCounter = uVar1;
     return (unsigned int)uVar1 << 0x10 | param_1;
 }
 
 // 0x5a5280
 void Func_5a5280(unsigned int param_1) {
     if (param_1 < 0xaf) {
-        (&gIndexedDraft_c36870)[param_1 * 10] = 0x3f800000;
-        (&gIndexedDraft_c36874)[param_1 * 0x14] = 1;
-        (&gIndexedDraft_c3687e)[param_1 * 0x28] = (&gIndexedDraft_c3687e)[param_1 * 0x28] & 0xc0;
-        (&gIndexedDraft_c36878)[param_1 * 10] = 0;
-        *(unsigned char*)(&gIndexedDraft_c3687c + param_1 * 0x14) = 0;
-        *(unsigned char*)((intptr_t)&gIndexedDraft_c3687c + param_1 * 0x28 + 1) = 1;
+        gBlips_c36858[param_1].m_fSphereRadius = 1.0f;
+        gBlips_c36858[param_1].m_nBlipSize = 1;
+        gBlips_c36858[param_1].m_type = gBlips_c36858[param_1].m_type & 0xc0;
+        gBlips_c36858[param_1].m_entryExit = 0;
+        gBlips_c36858[param_1].m_nBlipSprite = 0;
+        gBlips_c36858[param_1].m_flags = 1;
     }
     return;
 }
@@ -2134,42 +2126,40 @@ void Func_5a1eb0() {
 void ChangeBlipColour(unsigned handle, int colour) {
     if (handle == 0xffffffff) return;
     unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != *(short*)(gBlips_c36858[i] + 0x14)) return;
-    if (!(gBlips_c36858[i][0x25] & 2)) return;
-    *(int*)gBlips_c36858[i] = colour;
+    if ((short)(handle >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
+    if (!(gBlips_c36858[i].m_flags & 2)) return;
+    gBlips_c36858[i].m_nColour = colour;
 }
 
 // 0x5a0e40
 void Func_5a0e40(unsigned handle, int on) {
     if (handle == 0xffffffff) return;
     unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != *(short*)(gBlips_c36858[i] + 0x14)) return;
-    if (!(gBlips_c36858[i][0x25] & 2)) return;
-    if (on == 1) gBlips_c36858[i][0x25] &= ~1;
-    else gBlips_c36858[i][0x25] |= 1;
+    if ((short)(handle >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
+    if (!(gBlips_c36858[i].m_flags & 2)) return;
+    if (on == 1) gBlips_c36858[i].m_flags &= ~1;
+    else gBlips_c36858[i].m_flags |= 1;
 }
 
 // 0x5a0f90
 void Func_5a0f90(unsigned handle, char v) {
     if (handle == 0xffffffff) return;
     unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != *(short*)(gBlips_c36858[i] + 0x14)) return;
-    if (!(gBlips_c36858[i][0x25] & 2)) return;
-    unsigned char f = gBlips_c36858[i][0x25];
+    if ((short)(handle >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
+    if (!(gBlips_c36858[i].m_flags & 2)) return;
+    unsigned char f = gBlips_c36858[i].m_flags;
     f ^= (((unsigned char)(v << 4)) ^ f) & 0x10;
-    gBlips_c36858[i][0x25] = f;
+    gBlips_c36858[i].m_flags = f;
 }
-extern unsigned char DAT_00c3687c[]; // 0xc3687c: blip record flags at +1, stride 0x28
-extern int DAT_00c36878[];           // 0xc36878: 32-bit field at stride 0x28
 
 // 0x5a0fe0
 // Blip flag bit 5 (+0x25) is toggled to the low bit of the argument; owner of the flag is unknown.
 void Func_5a0fe0(unsigned handle, char v) {
     if (handle == 0xffffffff) return;
     unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != ((short*)&gRadarBlips_c3686c)[i * 0x14]) return;
-    if (!(DAT_00c3687c[i * 0x28 + 1] & 2)) return;
-    DAT_00c3687c[i * 0x28 + 1] ^= (unsigned char)((v << 5) ^ DAT_00c3687c[i * 0x28 + 1]) & 0x20;
+    if ((short)(handle >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
+    if (!(gBlips_c36858[i].m_flags & 2)) return;
+    gBlips_c36858[i].m_flags ^= (unsigned char)((v << 5) ^ gBlips_c36858[i].m_flags) & 0x20;
 }
 
 // 0x5a1030
@@ -2177,12 +2167,12 @@ void Func_5a0fe0(unsigned handle, char v) {
 void SetCoordBlipAppearance(unsigned handle, char v) {
     if (handle == 0xffffffff) return;
     unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != ((short*)&gRadarBlips_c3686c)[i * 0x14]) return;
-    if (!(DAT_00c3687c[i * 0x28 + 1] & 2)) return;
-    if ((DAT_00c3687c[i * 0x28 + 2] & 0x3c) != 0x10) return;
+    if ((short)(handle >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
+    if (!(gBlips_c36858[i].m_flags & 2)) return;
+    if ((gBlips_c36858[i].m_type & 0x3c) != 0x10) return;
     unsigned char c = (unsigned char)v;
     if (c > 2) return;
-    DAT_00c3687c[i * 0x28 + 1] = (DAT_00c3687c[i * 0x28 + 1] & 0x3f) | (unsigned char)(c << 6);
+    gBlips_c36858[i].m_flags = (gBlips_c36858[i].m_flags & 0x3f) | (unsigned char)(c << 6);
 }
 
 // 0x5a10f0
@@ -2191,10 +2181,10 @@ void SetBlipEntryExit(int handle, int value) { // name from gta-reversed (CRadar
     unsigned h = (unsigned)handle;
     if (h == 0xffffffff) return;
     unsigned i = h & 0xffff;
-    if ((short)(h >> 16) != ((short*)&gRadarBlips_c3686c)[i * 0x14]) return;
-    if (!(DAT_00c3687c[i * 0x28 + 1] & 2)) return;
+    if ((short)(h >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
+    if (!(gBlips_c36858[i].m_flags & 2)) return;
     if (i == 0xffffffff) return;
-    DAT_00c36878[i * 10] = value;
+    gBlips_c36858[i].m_entryExit = (CEntryExit*)(intptr_t)value;
 }
 
 // 0x5a2c00
@@ -2202,7 +2192,7 @@ void SetBlipEntryExit(int handle, int value) { // name from gta-reversed (CRadar
 // (-1 = empty). Loop shape kept close to the original's pointer walk.
 
 void Func_5a2c00() {
-    for (int i = 0; i < 64; i++) ((CSprite2d*)&g_c383b8[i])->DeleteTexture();
+    for (int i = 0; i < 64; i++) g_c383b8[i].DeleteTexture();
     int* piVar1 = gRadarTxds_c365f8;
     unsigned local = 0;
     do {

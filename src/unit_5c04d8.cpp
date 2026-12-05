@@ -27,6 +27,7 @@
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
 #include "OctTree.h"
+#include "Timer.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "CutsceneCamState.h"
@@ -124,13 +125,6 @@ void Func_5cb260(const char* anim, void* object);      // 0x5cb260
 
 extern float gSplineGap_9436e0;       // 0x9436e0 (32.0 ms)
 extern float gCutCamOffset_bfcccc[3]; // 0xbfcccc (the camera's cutscene offset)
-class CGlobalBulkView_5bfb00 {
-public:
-    void Func_5bfdb0(); // 0x5bfdb0
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    char field_8; // +0x8
-};
 extern COctTreeBase* g_c4ed2c; // 0xc4ed2c
 extern char g_c4ed30;          // 0xc4ed30
 extern double g_8a38c0;        // 0x8a38c0
@@ -147,7 +141,7 @@ bool COctTreeBase::Func_5c04e0(int a0, int a1, int a2) {
         if (InsertTree(a0, a1, a2)) {
             if (field_28 <= 0) {
                 g_c4ed2c = 0;
-                reinterpret_cast<CGlobalBulkView_5bfb00*>(this)->Func_5bfdb0();
+                Func_5bfdb0();
                 field_28 += g_c4ed2c->Func_5bfb40() - 1;
                 g_c4ed2c->field_8 = 1;
                 g_c4ed2c->Func_5c0280();
@@ -157,7 +151,7 @@ bool COctTreeBase::Func_5c04e0(int a0, int a1, int a2) {
         if (g_c4ed30 == 0)
             return false;
         g_c4ed2c = 0;
-        reinterpret_cast<CGlobalBulkView_5bfb00*>(this)->Func_5bfdb0();
+        Func_5bfdb0();
         COctTreeBase* e = g_c4ed2c;
         field_28 += NonNeg8(e) - 1;
         e->field_8 = 1;
@@ -173,7 +167,7 @@ void COctTreeBase::Func_5c05c0(int a0) {
         a0++;
     while (field_28 < a0) {
         g_c4ed2c = 0;
-        reinterpret_cast<CGlobalBulkView_5bfb00*>(this)->Func_5bfdb0();
+        Func_5bfdb0();
         COctTreeBase* e = g_c4ed2c;
         field_28 += NonNeg8(e) - 1;
         e->field_8 = 1;
@@ -240,7 +234,6 @@ extern double g_008adc30;                                                       
 extern float g_008b2b24;                                                                                 // 0x008b2b24
 extern double g_008b3388;                                                                                // 0x008b3388
 extern float g_008b3390;                                                                                 // 0x008b3390
-extern int g_00c0fd74;                                                                                   // 0x00c0fd74
 extern int g_00ca3db0;                                                                                   // 0x00ca3db0
 extern int g_00ca3db4;                                                                                   // 0x00ca3db4
 extern int g_00cceedc;                                                                                   // 0x00cceedc
@@ -270,8 +263,8 @@ void Func_5c0870() {
     int local_8;
     Func_007615a0();
     local_8 = 0;
-    fVar1 = (float)(g_00c0fd74 - g_00cceedc);
-    if (g_00c0fd74 - g_00cceedc < 0) {
+    fVar1 = (float)((int)gTimeMs - g_00cceedc);
+    if ((int)gTimeMs - g_00cceedc < 0) {
         fVar1 = fVar1 + g_008a1ef8;
     }
     fVar1 = fVar1 / (float)g_008a2350;
@@ -3837,10 +3830,10 @@ void Func_5cac20() {
     g_91c1f0 = 1;
     while (gNumCutObjects_c51054) {
         gNumCutObjects_c51054--;
-        WorldRemove(((CCutsceneObject**)g_c50f88)[gNumCutObjects_c51054]);
-        ((CCutsceneObject**)g_c50f88)[gNumCutObjects_c51054]->DeleteRwObject();
-        delete ((CCutsceneObject**)g_c50f88)[gNumCutObjects_c51054];
-        ((CCutsceneObject**)g_c50f88)[gNumCutObjects_c51054] = 0;
+        WorldRemove((CCutsceneObject*)g_c50f88[gNumCutObjects_c51054]);
+        ((CCutsceneObject*)g_c50f88[gNumCutObjects_c51054])->DeleteRwObject();
+        delete (CCutsceneObject*)g_c50f88[gNumCutObjects_c51054];
+        g_c50f88[gNumCutObjects_c51054] = 0;
     }
     gNumCutObjects_c51054 = 0;
     if (gCutAnimsLoaded)
@@ -3954,7 +3947,7 @@ void* Func_5cb180(int model) {
     }
     CCutsceneObject* o = new CCutsceneObject; // CObject::operator new (0x5b90b0), 0x19c
     o->SetModelIndex(model);
-    ((CCutsceneObject**)g_c50f88)[gNumCutObjects_c51054++] = o;
+    g_c50f88[gNumCutObjects_c51054++] = o;
     Func_407e90();
     return o;
 }
@@ -4305,7 +4298,7 @@ void Func_5cc1d0() {
         void* parent = 0;
         gFx.Func_4a4ef0(m, &pos, &dir);
         if (r->object > 0 && r->object < gNumCutObjects_c51054 + 1) {
-            void* clump = ((CCutsceneObject**)g_c50f88)[r->object - 1]->m_rwObject;
+            void* clump = ((CCutsceneObject*)g_c50f88[r->object - 1])->m_rwObject;
             void* atomic = GetFirstAtomic(clump);
             if (atomic && RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18))) {
                 int tag = atoi(r->bone);
@@ -4322,8 +4315,8 @@ void Func_5cc1d0() {
     }
     for (int i = 0; i < gNumCutAttach_c4faa0; i++) {
         CCutAttach* a = &gCutAttach_c4fad8[i];
-        CCutsceneObject* o = ((CCutsceneObject**)g_c50f88)[a->object];
-        CCutsceneObject* to = ((CCutsceneObject**)g_c50f88)[a->attachTo];
+        CCutsceneObject* o = (CCutsceneObject*)g_c50f88[a->object];
+        CCutsceneObject* to = (CCutsceneObject*)g_c50f88[a->attachTo];
         int bone = a->bone;
         to->m_attachBone = RpHAnimIDGetIndex(GetAnimHierarchyFromSkinClump(o->m_rwObject), bone);
         (*(char**)&to->m_attachTo) = (char*)o;
@@ -4366,7 +4359,7 @@ void Func_5cc460() {
     gCamera.Func_519280(2);
     gCamera.Func_5188c0();
     SetHelpMessage(0, 1, 0, 0);
-    Func_5f8ea0(gCamera.m_matrix ? (float*)&gCamera.m_matrix->pos : &gCamera.m_placement.x);
+    Func_5f8ea0(gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.x);
     Func_552b40();
 }
 
@@ -4378,9 +4371,9 @@ void StreamingEnableTimer();         // 0x57a920
 void Func_5cc4e0() {
     g_c51090_la[2] = (float)(g_c51090_la[2] + 1.0);
     for (int i = gNumCutObjects_c51054; i;) {
-        char* assoc = GetAnimHierarchy(((CCutsceneObject**)g_c50f88)[i - 1]->m_rwObject);
+        char* assoc = GetAnimHierarchy(((CCutsceneObject*)g_c50f88[i - 1])->m_rwObject);
         i--;
-        CCutsceneObject* o = ((CCutsceneObject**)g_c50f88)[i];
+        CCutsceneObject* o = (CCutsceneObject*)g_c50f88[i];
         if (!assoc) {
             CVector* p = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
             p->x = g_c51090_la[0];
@@ -4414,9 +4407,9 @@ void Func_5cc4e0() {
             o->m_offset.z = tz + g_c51090_la[2];
             *(unsigned short*)(assoc + 0x2e) |= 1;
         }
-        WorldAdd(((CCutsceneObject**)g_c50f88)[i]);
-        if (*(char*)((CCutsceneObject**)g_c50f88)[i]->m_rwObject == 2)
-            ((CCutsceneObject**)g_c50f88)[i]->UpdateRpHAnim();
+        WorldAdd((CCutsceneObject*)g_c50f88[i]);
+        if (*(char*)((CCutsceneObject*)g_c50f88[i])->m_rwObject == 2)
+            ((CCutsceneObject*)g_c50f88[i])->UpdateRpHAnim();
     }
     StreamingEnableTimer();
     StreamingEnableTimer();
@@ -4492,8 +4485,8 @@ void Func_5cc740() {
         gNextCutText_c51060++;
     }
     for (int i = 0; i < gNumCutObjects_c51054; i++) {
-        CCutsceneObject* o = ((CCutsceneObject**)g_c50f88)[i];
-        int mi = o->m_modelIndex;
+        CCutsceneObject* o = (CCutsceneObject*)g_c50f88[i];
+        int mi =o->m_modelIndex;
         if ((unsigned)(mi - 300) <= 0x13)
             Func_5cb0b0(o->m_rwObject, mi);
     }
@@ -4537,7 +4530,7 @@ float g_c51078 = g_943bb4 * 10.0; // 0xc51078
 
 // 0x89b750 target: ??__EgPlayerImgDir@@YAXXZ
 // 0x89da20 target: ??__FgPlayerImgDir@@YAXXZ
-CStatic_541ba0 gPlayerImgDir; // 0xc4ed14
+CDirectory gPlayerImgDir; // 0xc4ed14
 // 0x89b7a0 target: ??__EgCutsceneAssocGroup@@YAXXZ
 // 0x89da90 target: ??__FgCutsceneAssocGroup@@YAXXZ
 CAnimBlendAssocGroup gCutsceneAssocGroup; // 0xc5107c (name from its use: the association group of the cutscene's anims)

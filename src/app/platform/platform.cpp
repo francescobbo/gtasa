@@ -7,7 +7,7 @@
 #include <math.h>
 #include "Placeable.h"
 #include <new>
-#include "StaticObjects.h"
+#include "PtrListDouble.h"
 #include "PointList.h"
 #include "AEAudioGameState.h"
 #include "ViewPreset.h"
@@ -309,7 +309,7 @@ extern int gField_ca3de0;          // 0xca3de0
 extern InputHandler gField_ca3de4; // 0xca3de4
 // 0x89beb0 target: ??__EgListHead@@YAXXZ
 // 0x89dd30 target: ??__FgListHead@@YAXXZ
-CStatic_d567f20 gListHead; // 0xca3e04
+CPtrListDouble gListHead; // 0xca3e04 (src/unit_638000.cpp: the entities near the player, refreshed every 8 frames)
 
 extern unsigned int gGlobalDraft_946600; // 0x946600
 extern unsigned int gGlobalDraft_ca3dec; // 0xca3dec

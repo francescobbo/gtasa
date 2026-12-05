@@ -483,9 +483,9 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             field_4c += DrivingStatFrameTime();
             if ((unsigned)field_4c > 2000) {
                 char ev[0x20];
-                ((CEvent*)ev)->Func_4b9600((CEntity*)*veh);
+                ((CEventCarUpsideDown*)ev)->Func_4b9600((CEntity*)*veh);
                 ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
-                ((CEvent*)ev)->Func_4b9690();
+                ((CEventCarUpsideDown*)ev)->Func_4b9690();
             }
         }
     } else

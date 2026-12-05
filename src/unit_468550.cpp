@@ -50,7 +50,6 @@ extern char g_9e2212;  // 0x9e2212
 // 0x468620
 void Func_468620(char a0) { g_9e2212 = a0; }
 
-extern char g_lit_ac02d0[]; // 0xac02d0
 // first free entry
 // 0x468700
 void CMissionCleanup::Add(int handle, char type) {
@@ -680,22 +679,6 @@ void Func_46a080() {
 }
 
 // ---- decision makers singleton (0xc97e78, see 0x5dcab0)
-// CDecision_5dcab0 / CDecisionMaker_46a130 are DecisionMakers.h's; this layout differs only in the defaults,
-// which the original builds inline (no destructor, no unwinding)
-struct CDecisionMakerInline_46a {
-    CDecisionMakerInline_46a() {
-        for (int i = 0; i < 41; i++)
-            decisions[i].Reset();
-    }
-    CDecision_5dcab0 decisions[41];
-};
-struct CDecisionMakers_5dcab0 {
-    CDecisionMakers_5dcab0();
-    int field_0;                                                               // +0x0
-    CDecisionMaker_46a130 makers[20];                                          // +0x4
-    int eventMap[96];                                                          // +0xc034: event -> decision index (PedEvent.txt)
-    CDecisionMakerInline_46a default0, default1, default2, default3, default4; // +0xc1b4: RANDOM.ped, m_norm.ped, m_plyr.ped, RANDOM.grp, MISSION.grp
-};
 extern unsigned char g_c97e28[20]; // 0xc97e28
 
 // 0x46a0d0
@@ -718,7 +701,7 @@ CDecisionMaker_46a130::CDecisionMaker_46a130() {
 }
 
 // 0x46a180
-CDecisionMakers_5dcab0::CDecisionMakers_5dcab0()
+CDecisionMakers::CDecisionMakers()
     : field_0(0) {
     for (int i = 0; i < 20; i++) {
         g_c97e64[i] = 0;
@@ -849,15 +832,6 @@ void CUpsideDownCarCheck::UpdateTimers() {
 }
 
 extern CUpsideDownCarCheck gScrB; // 0xac029c
-struct CEntity_46a7 {
-    CVector* GetPosition(); // 0x404b30
-};
-struct CPathFind_46a7 {
-    CVector* NodeCoorsForCar(CVector* out, int a, int b, float* heading, bool* found);                      // 0x4542d0
-    int* FindNodeClosest(int* out, CVector pos, int type, float maxDist, int, int, int nth, int, int, int); // 0x4533f0
-    CVector* NodeCoors(CVector* out, int node, bool* ok);                                                   // 0x454110
-    float NodeHeading(int node);                                                                             // 0x453e30
-};
 // stuck car check, 16 slots (0x24): vehicle handle, last position / time, radius, interval, stuck,
 // warp flags (when stuck / upside down / in water) and path-node attempts; stuck cars off screen are
 // warped to a road node
@@ -902,7 +876,7 @@ void CStuckCarCheck::Process() {
                 float heading;
                 bool found;
                 CVector t;
-                pos = *((CPathFind_46a7*)&gPaths)->NodeCoorsForCar(&t, (*(int*)&v->m_autoPilot.m_currentAddress), (*(int*)&v->m_autoPilot.m_startingRouteNode), &heading, &found);
+                pos = *(CVector*)gPaths.Func_4542d0((float*)&t, (*(int*)&v->m_autoPilot.m_currentAddress), (*(int*)&v->m_autoPilot.m_startingRouteNode), &heading, (unsigned char*)&found);
                 if (found)
                     AttemptToWarpVehicle((char*)v, &pos, heading);
                 continue;
@@ -912,9 +886,9 @@ void CStuckCarCheck::Process() {
                 int node;
                 CVector t;
                 bool ok;
-                node = *((CPathFind_46a7*)&gPaths)->FindNodeClosest(&node, *((CEntity_46a7*)v)->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
-                pos = *((CPathFind_46a7*)&gPaths)->NodeCoors(&t, node, &ok);
-                if (ok && AttemptToWarpVehicle((char*)v, &pos, ((CPathFind_46a7*)&gPaths)->NodeHeading(node)))
+                node = *gPaths.Func_4533f0((unsigned int*)&node, *v->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
+                pos = *gPaths.NodeCoors_454110(&t, node, &ok);
+                if (ok && AttemptToWarpVehicle((char*)v, &pos, gPaths.NodeHeading(node)))
                     done = true;
             }
         } else {

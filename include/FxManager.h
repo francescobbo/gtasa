@@ -9,6 +9,7 @@ class CVehicle;
 // the particle effects front end at 0xb125e0: 17 named particle systems (prt_*), entity effects
 class CFx_b125e0 {
 public:
+    CFx_b125e0* Func_4a4bc0();                       // 0x4a4bc0 the out-of-line ctor: only m_entityFx has one (src/unit_49f47b.cpp)
     void Func_4a4be0(RwCamera_fx* camera, float dt); // 0x4a4be0 gFxManager.Update
     void Func_4a4c00(RwCamera_fx* camera, bool a1);
     void Func_4a4fe0(int quality); // 0x4a4fe0 sets field_54
@@ -61,7 +62,7 @@ public:
     CFxSystem* prt_watersplash;      // +0x38
     CFxSystem* prt_wheeldirt;        // +0x3c
     CFxSystem* prt_glass;            // +0x40
-    CList_4b0300 m_entityFx;         // +0x44 CFxEntityNode_49f
+    CList_4b0300 m_entityFx;         // +0x44 FxEntitySystem (FxEntitySystem.h)
     int field_50;                    // +0x50
     int field_54;                    // +0x54 FxQuality (setter 0x4a4fe0, getter 0x4a4ff0; gta-reversed Fx_c::m_FxQuality)
     char pad_58[4];

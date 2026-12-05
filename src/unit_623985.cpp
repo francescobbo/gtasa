@@ -693,7 +693,7 @@ void FreePedStats() {
 unsigned short FindPedStat_625270(const char* name) {
     unsigned short i = 0;
     for (;;) {
-        if (!strcmp(gPedStats_c98f84 + i * 0x34 + 4, name))
+        if (!strcmp(gPedStats_c98f84[i].m_acName, name))
             return i;
         if (++i > 0x2a)
             return 0x10;
@@ -873,7 +873,7 @@ int Func_625200(unsigned char* param_1) {
 
     uVar5 = 0;
     do {
-        pbVar2 = (unsigned char*)((unsigned int)uVar5 * 0x34 + 4 + (unsigned int)(intptr_t)gPedStats_c98f84);
+        pbVar2 = (unsigned char*)gPedStats_c98f84[uVar5].m_acName;
         pbVar4 = param_1;
         do {
             bVar1 = *pbVar2;
@@ -893,7 +893,7 @@ int Func_625200(unsigned char* param_1) {
         iVar3 = 0;
     LAB_00625245:
         if (iVar3 == 0) {
-            return (unsigned int)uVar5 * 0x34 + (unsigned int)(intptr_t)gPedStats_c98f84;
+            return (unsigned int)(intptr_t)&gPedStats_c98f84[uVar5];
         }
         uVar5 = uVar5 + 1;
         if (0x2a < uVar5) {

@@ -7,6 +7,10 @@
 #include <stdio.h>
 #include <string.h>
 #include "Pool.h"
+#include "AERadioData.h"
+#include "ModelAnimEntry.h"
+#include "StuntJump.h"
+#include "IplPool.h"
 #include <new>
 #include <stdlib.h>
 #include "AnimGroupSlotWrapper.h"
@@ -60,6 +64,7 @@
 #include "Brains.h"
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
+#include "C3dMarker.h"
 #include "IdNameList_6f3.h"
 #include "PedPool.h"
 #include "VehPool.h"
@@ -123,14 +128,14 @@ void CPlayerInfoSaveStructure::Extract(CPlayerInfo* p0) {
 
 // 0x5ef8e0
 bool Func_5ef8e0() {
-    Func_5eccb0((char*)&g_b0d05c, 4);
+    Func_5eccb0(&g_b0d05c, 4);
     Func_5eccb0((char*)g_b0d068, 6720);
     return true;
 }
 
 // 0x5ef910
 bool Func_5ef910() {
-    Func_5ecd30((char*)&g_b0d05c, 4);
+    Func_5ecd30(&g_b0d05c, 4);
     Func_5ecd30((char*)g_b0d068, 6720);
     return true;
 }
@@ -1005,7 +1010,7 @@ void CPlayerPedDataSaveStructure::Extract(CPlayerData* d) {
 
 extern int g_9e2604, g_9e2600;                                                             // 0x9e2604 0x9e2600
 extern char* g_9e262c;                                                                     // 0x9e262c a zone info (0x11 bytes each at 0xc2eff8) or 0
-extern char* g_9e2628;                                                                     // 0x9e2628 a navigation zone (0x20 bytes each at 0xc309a0) or 0
+extern CZone* g_9e2628;                                                                    // 0x9e2628 a navigation zone (0x20 bytes each at 0xc309a0) or 0
 extern int g_9e2648, g_9e264c, g_9e2650, g_9e2624, g_9e25f0, g_9e25f8, g_9e25f4, g_9e25ec; // 0x9e2648..
 extern float g_9e25e8;                                                                     // 0x9e25e8
 extern int g_9e2654;                                                                       // 0x9e2654
@@ -1033,7 +1038,7 @@ void CGangWarsSaveStructure::Construct() {
     field_10 = -1;
     if (g_9e2628) {
         for (int i = 0; i < (int)g_c30934; i++) {
-            if (g_9e2628 == gNavigZones_c309a0[i]) {
+            if (g_9e2628 == &gNavigZones_c309a0[i]) {
                 field_10 = i;
                 break;
             }
@@ -1064,7 +1069,7 @@ void CGangWarsSaveStructure::Extract() {
     g_9e2604 = field_4;
     g_9e2600 = field_8;
     g_9e262c = field_c == -1 ? 0 : (char*)((unsigned char(*)[0x11])&gZoneInfos)[field_c];
-    g_9e2628 = field_10 == -1 ? 0 : gNavigZones_c309a0[field_10];
+    g_9e2628 = field_10 == -1 ? 0 : &gNavigZones_c309a0[field_10];
     g_9e2648 = field_14[0];
     g_9e264c = field_14[1];
     g_9e2650 = field_14[2];
@@ -1252,7 +1257,7 @@ bool Func_5ee970() {
     Func_5eccb0(&g_c2eff0, 2);
     Func_5eccb0(&gNumLevelZones_c2eb08, 2);
     for (unsigned short i = 0; i < g_c30934; i++)
-        Func_5eccb0(gNavigZones_c309a0[i], 0x20);
+        Func_5eccb0(&gNavigZones_c309a0[i], 0x20);
     for (unsigned short i = 0; i < g_c2eff0; i++)
         Func_5eccb0(((unsigned char(*)[0x11])&gZoneInfos)[i], 0x11);
     for (unsigned short i = 0; i < gNumLevelZones_c2eb08; i++)
@@ -1270,7 +1275,7 @@ bool Func_5eea50() {
     Func_5ecd30(&g_c2eff0, 2);
     Func_5ecd30(&gNumLevelZones_c2eb08, 2);
     for (unsigned short i = 0; i < g_c30934; i++)
-        Func_5ecd30(gNavigZones_c309a0[i], 0x20);
+        Func_5ecd30(&gNavigZones_c309a0[i], 0x20);
     for (unsigned short i = 0; i < g_c2eff0; i++)
         Func_5ecd30(((unsigned char(*)[0x11])&gZoneInfos)[i], 0x11);
     for (unsigned short i = 0; i < gNumLevelZones_c2eb08; i++)
@@ -1625,11 +1630,11 @@ float GetStatValue(unsigned short stat);          // 0x56f540
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 void SetStatValue(int stat, float v);             // 0x570900
 bool Func_56f5c0();                               // 0x56f5c0
-extern char g_c0c5a8[0x148];                      // 0xc0c5a8
-extern char g_c0c228[0x37c];                      // 0xc0c228
-extern char g_c0c0b8[0x80];                       // 0xc0c0b8
-extern char g_c0c080[0x38];                       // 0xc0c080
-extern char g_c0bef0[400];                        // 0xc0bef0
+extern float g_c0c5a8[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
+extern int g_c0c228[0xdf];                        // 0xc0c228 (int stats, 0x37c bytes)
+extern int g_c0c0b8[32];                          // 0xc0c0b8 (0x80 bytes)
+extern int g_c0c080[14];                          // 0xc0c080 (0x38 bytes)
+extern int g_c0bef0[100];                         // 0xc0bef0 (400 bytes)
 extern char g_c0b42a[0x80][0x10];                 // 0xc0b42a (byte 0 of each)
 
 // 0x5ef7b0
@@ -1737,28 +1742,27 @@ bool Func_5efb30() {
     return true;
 }
 
-extern int g_bf1370[14][15]; // 0xbf1370
-extern int g_bf16b8[14][40]; // 0xbf16b8
-extern int g_bf1f78[14][8];  // 0xbf1f78
-extern int g_bf2138[14][5];  // 0xbf2138
-extern char g_bf2250[0x1c];  // 0xbf2250
-
 // 0x5efb60
 bool Func_5efb60() {
     for (int s = 0; s < 14; s++) {
         for (int i = 0; i < 0x14; i++)
-            Func_5eccb0((char*)g_bf2138[s] + i, 1);
+            Func_5eccb0(&gRadioMusicTrackHistory[s][i], 1);
         for (int i = 0; i < 8; i++)
-            Func_5eccb0(&g_bf1f78[s][i], 4);
+            Func_5eccb0(&gRadioIdentTrackHistory[s][i], 4);
         for (int i = 0; i < 40; i++)
-            Func_5eccb0(&g_bf16b8[s][i], 4);
+            Func_5eccb0(&gRadioAdvertTrackHistory[s][i], 4);
         for (int i = 0; i < 15; i++)
-            Func_5eccb0(&g_bf1370[s][i], 4);
+            Func_5eccb0(&gRadioDJBanterTrackHistory[s][i], 4);
     }
-    for (int i = 0x19; i >= 0; i--)
-        Func_5eccb0(&g_bf2250[i], 1);
-    Func_5eccb0(&g_bf2250[0x1b], 1);
-    Func_5eccb0(&g_bf2250[0x1a], 1);
+    // the statistics byte by byte, from +0x19 down to +0
+    Func_5eccb0(&gRadioStatistics.CitiesPassed, 1);
+    for (int i = 21; i >= 0; i--)
+        Func_5eccb0(&gRadioStatistics.MissionStats[i], 1);
+    Func_5eccb0(&gRadioStatistics.LastGameClockDays, 1);
+    Func_5eccb0(&gRadioStatistics.LastGameClockHours, 1);
+    Func_5eccb0(&gRadioStatistics.TimeoutHours, 1);
+    Func_5eccb0(&gRadioStatistics.SpecialDJBanterPending, 1);
+    Func_5eccb0(&gRadioStatistics.SpecialDJBanterIndex, 1);
     return true;
 }
 
@@ -1766,18 +1770,22 @@ bool Func_5efb60() {
 bool Func_5efd90() {
     for (int s = 0; s < 14; s++) {
         for (int i = 0; i < 0x14; i++)
-            Func_5ecd30((char*)g_bf2138[s] + i, 1);
+            Func_5ecd30(&gRadioMusicTrackHistory[s][i], 1);
         for (int i = 0; i < 8; i++)
-            Func_5ecd30(&g_bf1f78[s][i], 4);
+            Func_5ecd30(&gRadioIdentTrackHistory[s][i], 4);
         for (int i = 0; i < 40; i++)
-            Func_5ecd30(&g_bf16b8[s][i], 4);
+            Func_5ecd30(&gRadioAdvertTrackHistory[s][i], 4);
         for (int i = 0; i < 15; i++)
-            Func_5ecd30(&g_bf1370[s][i], 4);
+            Func_5ecd30(&gRadioDJBanterTrackHistory[s][i], 4);
     }
-    for (int i = 0x19; i >= 0; i--)
-        Func_5ecd30(&g_bf2250[i], 1);
-    Func_5ecd30(&g_bf2250[0x1b], 1);
-    Func_5ecd30(&g_bf2250[0x1a], 1);
+    Func_5ecd30(&gRadioStatistics.CitiesPassed, 1);
+    for (int i = 21; i >= 0; i--)
+        Func_5ecd30(&gRadioStatistics.MissionStats[i], 1);
+    Func_5ecd30(&gRadioStatistics.LastGameClockDays, 1);
+    Func_5ecd30(&gRadioStatistics.LastGameClockHours, 1);
+    Func_5ecd30(&gRadioStatistics.TimeoutHours, 1);
+    Func_5ecd30(&gRadioStatistics.SpecialDJBanterPending, 1);
+    Func_5ecd30(&gRadioStatistics.SpecialDJBanterIndex, 1);
     return true;
 }
 
@@ -1785,14 +1793,14 @@ bool Func_5efd90() {
 // 0x5effc0
 bool Func_5effc0() {
     for (int i = 0; i < 5; i++)
-        Func_5ecd30(g_ced020[i], 0x1c);
+        Func_5ecd30(&gUser3dMarkers[i], 0x1c);
     return true;
 }
 
 // 0x5effe0
 bool Func_5effe0() {
     for (int i = 0; i < 5; i++)
-        Func_5eccb0(g_ced020[i], 0x1c);
+        Func_5eccb0(&gUser3dMarkers[i], 0x1c);
     return true;
 }
 
@@ -2054,7 +2062,6 @@ extern int g_abf01c, g_abf018;                                         // 0xabf0
 extern int gScrJ_abc3a0[25][3];                                        // 0xabc3a0 building swaps: building, model, old model
 extern CEntity* gObjects[20];                                          // 0xabc350 invisible entities
 extern int gListB_abc260[0x14];                                        // 0xabc260
-extern char gScriptRecords_abc1c0[8][0x14];                            // 0xabc1c0 model + anim file name
 extern char g_abbe2b, g_abbe26;                                        // 0xabbe2b 0xabbe26
 extern int gMainScriptSize_abbe40;                                     // 0xabbe40
 extern int gLargestMission_abbe3c;                                     // 0xabbe3c
@@ -2130,7 +2137,7 @@ void Func_5f0980() {
     for (int i = 0; i < 10; i++)
         Func_5eccb0(&ScriptConnectLodsObjects[i], 8);
     for (int i = 0; i < 8; i++)
-        Func_5eccb0(gScriptRecords_abc1c0[i], 0x14);
+        Func_5eccb0(&gModelAnims_abc1c0[i], 0x14);
     Func_5eccb0(&g_abbe2b, 1);
     Func_5eccb0(&g_abbe26, 1);
     Func_5eccb0(&gMainScriptSize_abbe40, 4);
@@ -2240,9 +2247,9 @@ void Func_5f0d00() {
     for (int i = 0; i < 10; i++)
         Func_5ecd30(&ScriptConnectLodsObjects[i], 8);
     for (int i = 0; i < 8; i++) {
-        Func_5ecd30(gScriptRecords_abc1c0[i], 0x14);
-        if (*(int*)gScriptRecords_abc1c0[i] != -1)
-            SetModelAnimFile(*(int*)gScriptRecords_abc1c0[i], gScriptRecords_abc1c0[i] + 4);
+        Func_5ecd30(&gModelAnims_abc1c0[i], 0x14);
+        if (gModelAnims_abc1c0[i].model != -1)
+            SetModelAnimFile(gModelAnims_abc1c0[i].model, gModelAnims_abc1c0[i].name);
     }
     Func_5ecd30(&g_abbe2b, 1);
     Func_5ecd30(&g_abbe26, 1);
@@ -2282,7 +2289,7 @@ void InitRadar();                      // 0x5a5800
 bool Func_5f10f0() {
     InitRadar();
     for (int i = 0; i < 175; i++) {
-        tRadarTrace* blip = (tRadarTrace*)gBlips_c36858[i];
+        tRadarTrace* blip = &gBlips_c36858[i];
         Func_5ecd30(blip, sizeof(tRadarTrace));
         if (blip->m_entryExit) {
             int index = (intptr_t)blip->m_entryExit - 1;
@@ -2292,7 +2299,6 @@ bool Func_5f10f0() {
     return true;
 }
 
-extern ObjectPool<CIplDef>* gIplPool; // 0x95bbbc
 void RequestIplAndIgnore(int slot);   // 0x405950
 void RemoveIplAndIgnore(int slot);           // 0x405990
 
@@ -2340,14 +2346,12 @@ bool Func_5f1250() {
     return true;
 }
 
-extern ObjectPool<char[0x44]>* gPool_b120b8; // 0xb120b8 256 records of 0x44 bytes
-
 // 0x5f1290
 bool Func_5f1290() {
     Func_5eccb0(&gUSJCount, 4);
     for (int i = 0; i < 0x100; i++) {
         if (!gPool_b120b8->flags[i].free)
-            Func_5eccb0(gPool_b120b8->objects[i], 0x44);
+            Func_5eccb0(&gPool_b120b8->objects[i], 0x44);
     }
     return true;
 }
@@ -2408,7 +2412,7 @@ bool CPlayerPed::Vfunc24() {
 // 0x5f1580
 bool Func_5f1580() {
     for (int i = 0; i < 175; i++) {
-        tRadarTrace* b = (tRadarTrace*)gBlips_c36858[i];
+        tRadarTrace* b = &gBlips_c36858[i];
         CEntryExit* e = b->m_entryExit;
         CEntryExit* saved = 0;
         if (e) {

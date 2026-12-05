@@ -1,6 +1,7 @@
 #pragma once
 #include "Vector.h"
 #include "BaseModelInfo.h"
+#include "Pool.h"
 // The model's vehicle structure (pool at 0xbc5bbc, element size 0x314; gta-reversed CVehicleStructure):
 // 15 dummy positions, 18 upgrade slots (0x20 each, parent -1 at +0x1c), extra atomics +0x2f4.., counts.
 struct CVehicleStructure {
@@ -18,6 +19,11 @@ struct CVehicleStructure {
     int field_310;                                  // +0x310 flag word: bit N tested by CVehicleModelInfo::Func_6ce0f0 (asm 0x6ce0f0)
 };
 typedef char CVehicleStructure_size_check[sizeof(CVehicleStructure) == 0x314 || sizeof(void*) != 4 ? 1 : -1];
+
+// The pool of vehicle structures as 0x5d2f90 builds it (the second argument, the pool's name, is not used).
+struct CVehicleStructurePool : ObjectPool<CVehicleStructure> {
+    CVehicleStructurePool(int count, int unused); // 0x5d2f90
+};
 
 // CVehicleModelInfo (RTTI, vtable 0x8a6174, store element 0x308 bytes in unit_4ce300.cpp). Field names:
 // gta-reversed, paired by offset and checked against the code that uses them; field_<off> where open.

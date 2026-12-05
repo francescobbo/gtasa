@@ -293,10 +293,7 @@ extern float g_9145d8; // 0x9145d8
 // 0x8992b0 target: ??__Eg_9e152c@@YAXXZ
 float g_9e152c = g_9145d8 * 10.0; // 0x9e152c
 
-// 0x440b70
-CStatic_440de0::~CStatic_440de0() {
-    ((CStaticSingleList_57c*)this)->Flush();
-}
+// 0x440b70: ~CPtrList (include/PtrList.h; annotated in World.cpp, where the lod lists are an array)
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a2478;               // 0x8a2478

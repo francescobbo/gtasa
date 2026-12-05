@@ -33,7 +33,7 @@
 #include "Bird.h"
 #include "C2dEffect.h"
 #include "Corona.h"
-#include "ScriptRecs.h"
+#include "Scripted2dEffects.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 
@@ -336,10 +336,10 @@ void InitScriptEffects() {
     static const signed char m1[] = {-0xc, 0x18, -8, 0, 4, -4, 8, 0x10, 0x1c, 0x24, 0x28, 0x20, 0x2c, 0x34, 0x3c,
                                      0x40, 0x48, 0x4c, 0x44, 0x50, 0x58, 0x60, 0x64, 0x6c, 0x70, 0x68, 0x74, 0x7c};
     for (int r = 0; r < 0x40; r++) {
-        char* a = ((char(*)[0x24])&gScrRecA)[r];
+        tUserList* a = &gScriptedUserLists[r];
         for (int j = 0; j < 4; j++) {
-            *(int*)(a + j * 4) = -1;
-            *(int*)(a + 0x10 + j * 4) = -1;
+            a->m_UserTypes[j] = -1;
+            a->m_UserTypesByPedType[j] = -1;
         }
         char* s = gScrRecB_cc79d8[r] + 0x10;
         for (int k = 0; k < (int)sizeof m1; k++)
@@ -349,7 +349,7 @@ void InitScriptEffects() {
         s[0x5c] = 0;
         s[0x80] = 0;
         *(int*)(s - 0x10) = 0;
-        a[0x20] = 0;
+        a->m_bUseList = 0;
     }
 }
 
@@ -367,14 +367,14 @@ extern char gScrRecB_cc79d8[0x40][0x94];      // 0xcc79d8
 int Func_729fb0(float radius) {
     for (int i = 0; i < 0x40; i++) {
         if (!g_cc6090[i]) {
-            int* a = (int*)((char(*)[0x24])&gScrRecA)[i];
+            tUserList* a = &gScriptedUserLists[i];
             for (int j = 0; j < 4; j++) {
-                a[j] = -1;
-                a[4 + j] = -1;
+                a->m_UserTypes[j] = -1;
+                a->m_UserTypesByPedType[j] = -1;
             }
             gScrIds_cc5f10[i] = -1;
             g_cc6090[i] = 1;
-            ((char(*)[0x24])&gScrRecA)[i][0x20] = 0;
+            gScriptedUserLists[i].m_bUseList = 0;
             new (gScrRecB_cc79d8[i]) CRecB_729740;
             gScrFlags_cc5ed0[i] = 0;
             gScrPos[i] = radius;
@@ -3453,20 +3453,20 @@ unsigned int Func_729df0(unsigned short id) {
 }
 
 // 0x729e20
-CStatic_729e20::CStatic_729e20() {
-    field_0 = -1;
-    field_10 = -1;
-    field_4 = -1;
-    field_14 = -1;
-    field_8 = -1;
-    field_18 = -1;
-    field_c = -1;
-    field_1c = -1;
-    field_20 = 0;
+tUserList::tUserList() {
+    m_UserTypes[0] = -1;
+    m_UserTypesByPedType[0] = -1;
+    m_UserTypes[1] = -1;
+    m_UserTypesByPedType[1] = -1;
+    m_UserTypes[2] = -1;
+    m_UserTypesByPedType[2] = -1;
+    m_UserTypes[3] = -1;
+    m_UserTypesByPedType[3] = -1;
+    m_bUseList = 0;
 }
-// 0x89c9d0 target: ??__Eg_cc60d8@@YAXXZ
-// 0x89df40 target: ??__Fg_cc60d8@@YAXXZ
-CStatic_729e20 g_cc60d8[64]; // 0xcc60d8
+// 0x89c9d0 target: ??__EgScriptedUserLists@@YAXXZ
+// 0x89df40 target: ??__FgScriptedUserLists@@YAXXZ
+tUserList gScriptedUserLists[64]; // 0xcc60d8
 // the object is not identifiable: its dtor is empty
 // 0x89ca50 target: ??__EgStatic_89ca50@@YAXXZ
 // 0x89df80 target: ??__FgStatic_89ca50@@YAXXZ

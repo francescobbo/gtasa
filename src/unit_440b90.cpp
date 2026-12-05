@@ -1,3 +1,4 @@
+#define CEVENTLEADERENTRYEXIT_CTOR_OUT_OF_LINE // 0x440b90 is the out-of-line constructor (the header inlines it elsewhere)
 #include "Common.h"
 #include "Matrix.h"
 #include "DataGlobals.h"
@@ -16,18 +17,10 @@
 #include <new>
 #include "Zone.h"
 #include "DataGlobalsC.h"
-extern unsigned int gBranchDraft_9e229c; // 0x9e229c
-extern unsigned int gIndexedDraft_9e2200; // 0x9e2200
-extern unsigned int gIndexedDraft_9e21fc; // 0x9e21fc
+extern CEntryExit* gEntryExitStack_9e2200[]; // 0x9e2200 (0x9e21fc is the element before it)
 extern CEntryExit* g_9e229c;              // 0x9e229c
 extern int g_9e22a4;                      // 0x9e22a4
 
-// Only Func_440dd0 is left on this placeholder: returns this + index*8 on an unidentified class (no caller).
-// name inferred: 0x440dd0 returns this + index * 8 (address of an 8-byte element); no caller
-class CEightByteArray {
-public:
-    int Func_440dd0(int a0);
-};
 
 struct PoolSlot_4422e0;
 
@@ -76,7 +69,8 @@ bool CTaskSimpleUninterruptable::ProcessPed(void* p) { return false; }
 // 0x440da0 target: ??_GCTaskSimpleUninterruptable@@UAEPAXI@Z
 
 // 0x440dd0
-int CEightByteArray::Func_440dd0(int a0) { return (intptr_t)this + a0 * 8; }
+// (a thiscall member of an unidentified class: this + index * 8, the address of an 8-byte element; no caller)
+int __fastcall Func_440dd0(void* self, int, int a0) { return (intptr_t)self + a0 * 8; }
 
 // 0x440df0
 char Func_440df0() { return g_9e22a4 != 0; }
@@ -122,9 +116,9 @@ int CEntryExit::Func_441080() {
     int n = g_9e22a0;
     if (n <= 1)
         return (intptr_t)p;
-    if ((&gIndexedDraft_9e21fc)[n] != (uintptr_t)g_9e229c)
+    if (gEntryExitStack_9e2200[n - 1] != g_9e229c)
         return (intptr_t)p;
-    return (&gIndexedDraft_9e21fc)[n - 1];
+    return (intptr_t)gEntryExitStack_9e2200[n - 2];
 }
 
 // 0x441440
@@ -249,17 +243,14 @@ void LinkEntryExits() {
     }
 }
 
-extern char* gEntryExitStack_9e2200[]; // 0x9e2200
 // undoes the stacked entry exits' offsets on pos (newest first): +centre of the entrance rect and its z,
 // - the exit position (+0x20) of the linked one (+0x38, or itself) when it is enabled (+0x32)
 // 0x441c00
 void TransformEntryExitPosition(CVector* pos) {
     for (int i = g_9e22a0; i;) {
-        char* e = gEntryExitStack_9e2200[--i];
+        char* e = (char*)gEntryExitStack_9e2200[--i];
         float* f = (float*)e;
-        struct V3 {
-            float x, y, z;
-        } c; // CVector locals, as in the original frame
+        CVector c; // CVector locals, as in the original frame
         c.x = (f[4] + f[2]) * 0.5;
         c.y = (f[5] + f[3]) * 0.5;
         c.z = f[6];
@@ -271,7 +262,7 @@ void TransformEntryExitPosition(CVector* pos) {
             pos->y = ty;
             float tz = pos->z + c.z;
             pos->z = tz;
-            V3 d;
+            CVector d;
             d.x = *(float*)(l + 0x20);
             d.y = *(float*)(l + 0x24);
             d.z = *(float*)(l + 0x28);
@@ -287,11 +278,11 @@ void TransformEntryExitPosition(CVector* pos) {
 // 0x441ff0
 int FindNearestEntryExit(const float* pos, float r, int area) {
     char* best = 0;
-    CPtrListLocal list;
+    CPtrList list;
     CRect rect;
-    struct Pt2 {
+    struct {
         float x, y;
-    } p = *(const Pt2*)pos;
+    } p = {pos[0], pos[1]}; // the 2D position (an unnamed local struct)
     rect.left = p.x - r;
     rect.top = p.y - r;
     rect.right = r + p.x;
@@ -488,7 +479,7 @@ void Func_440e00(int param_1) {
         iVar1 = *(int*)(param_1 + 0x38);
     }
     int n = (int)g_9e22a0;
-    if (0 < n && (int)(&gIndexedDraft_9e21fc)[n] == iVar1) {
+    if (0 < n && (int)(intptr_t)gEntryExitStack_9e2200[n - 1] == iVar1) {
         g_9e22a0 = n - 1;
         return;
     }
@@ -496,46 +487,14 @@ void Func_440e00(int param_1) {
         g_9e22a0 = 0;
         return;
     }
-    (&gIndexedDraft_9e2200)[n] = param_1;
+    gEntryExitStack_9e2200[n] = (CEntryExit*)(intptr_t)param_1;
     g_9e22a0 = n + 1;
 }
 
-class CVtBulkCall_4b9b80 {
-public:
-    unsigned int* Call(int); // 0x4b9b80
-};
-class CVtBulkCall_4b9c00 {
-public:
-    void Call(); // 0x4b9c00
-};
-extern void* gDraftVtable_8a2ab4[]; // 0x8a2ab4
-void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
-
-// Field offsets follow the original object layout.
-class CVtBulkView_440b90 {
-public:
-    unsigned int* Func_440b90(unsigned int param_2);
-    unsigned int* Func_440c70(unsigned char param_2);
-};
-
 // 0x440b90
-unsigned int* CVtBulkView_440b90::Func_440b90(unsigned int param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_4b9b80*)(param_1))->Call((int)(param_2));
-    *param_1 = (uintptr_t)gDraftVtable_8a2ab4;
-    return param_1;
-}
+CEventLeaderEntryExit::CEventLeaderEntryExit(CPed* ped) : CEventAreaCodes(ped) {}
 
-// 0x440c70
-unsigned int* CVtBulkView_440b90::Func_440c70(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8a2ab4;
-    ((CVtBulkCall_4b9c00*)(param_1))->Call();
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_4bd3e0((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
+// 0x440c70 target: ??_GCEventLeaderEntryExit@@UAEPAXI@Z
 
 extern unsigned int gGlobalDraft_9e2214;              // 0x9e2214
 extern unsigned int gGlobalDraft_9e2218;              // 0x9e2218
@@ -543,7 +502,7 @@ void GlobalBulkCall_56be00(unsigned int, float, int); // 0x56be00 (the original 
 
 // 0x4410c0
 void CEntryExit::Func_4410c0() {
-    char* g = (char*)gBranchDraft_9e229c;
+    char* g = (char*)g_9e229c;
     float t1 = *(float*)(g + 0x24);
     float t2 = *(float*)(g + 0x28);
     float v[3];
@@ -640,7 +599,7 @@ void CEntryExit::Func_441110() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned int gBranchDraft_945cbc;        // 0x945cbc
+extern int gBranchDraft_945cbc;                 // 0x945cbc
 void BranchBulkCall_630f60(CVector v, float f); // 0x630f60 (the vector is copied as three dwords)
 void BranchBulkCall_6343d0(int c, CVector v);   // 0x6343d0
 
@@ -654,7 +613,7 @@ void CEntryExit::Func_4412c0(float* param_2) {
     g_c9d00e_d = 0;
     if (gCurrArea == 0) {
         gBranchDraft_945cbc = 0;
-        BranchBulkCall_630f60(*(CVector*)param_2, (float)(*(float*)(gBranchDraft_9e229c + 0x2c) * g_8a1fa8 / g_8a2b68));
+        BranchBulkCall_630f60(*(CVector*)param_2, (float)(g_9e229c->m_ExitAngle * g_8a1fa8 / g_8a2b68));
         return;
     }
     iVar2 = _stricmp((const char*)("POLICE1"), (const char*)(param_1));

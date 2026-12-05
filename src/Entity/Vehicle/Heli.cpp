@@ -108,8 +108,8 @@ void CHeli::SetupDamageAfterLoad() { m_vehicleFlagBytes[2] &= 0xfe; }
 
 // 0x6f8e10
 int Func_6f8e10() {
-    g_cb9050 = 0.0f;
-    gHelis = 0;
+    gHeliSearchLights[0].m_vecOrigin.x = 0.0f;
+    gHelis[0] = 0;
     g_cb9054 = 0.0f;
     g_cb9040 = 0;
     g_cb9058 = 0.0f;
@@ -204,7 +204,7 @@ void Func_6f8e90(unsigned int* param_1, unsigned int* param_2, unsigned int para
     uVar1 = param_1[1];
     iVar5 = g_cb9044 * 0x4c;
     uVar2 = param_1[2];
-    (&g_cb9050)[g_cb9044 * 0x13] = *param_1;
+    ((unsigned int*)&gHeliSearchLights[0])[g_cb9044 * 0x13] = *param_1;
     (&gIndexedDraft_cb9054)[g_cb9044 * 0x13] = uVar1;
     (&gIndexedDraft_cb9058)[g_cb9044 * 0x13] = uVar2;
     uVar1 = param_2[1];
@@ -810,7 +810,7 @@ char* Func_6fad60(char* ped, bool police) {
     heli[0x428] = (char)(heli[0x428] | 8);
     heli[0x36] = (char)((heli[0x36] & 7) | 0x18);
     for (int c = 0; c < 2; c++) {
-        if (((unsigned char*)&gHelis)[c] == 0) break;
+        if (((unsigned char*)gHelis)[c] == 0) break;
     }
 
     if (!police) {
@@ -880,7 +880,7 @@ unsigned char Func_6fb110(float* from, float* to) {
         return 0;
     }
     unsigned char hit = 0;
-    int* slots = &gHelis;
+    CHeli** slots = gHelis;
     for (int i = 0; i < 2; i++) {
         char* h = (char*)slots[i];
         if (h == 0 || (*(unsigned int*)(h + 0x40) & 0x40000) != 0) {

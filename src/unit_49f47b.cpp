@@ -40,11 +40,16 @@
 #include "PlayerInfo.h"
 #include "SurfaceInfos.h"
 #include "SetPiece.h"
-extern int g_b12638;                      // 0xb12638
+#include "FxEntitySystem.h"
+#include "StuntJump.h"
+#include "TagManager.h"
+#include "CarPathLink.h"
+#include "C2dEffect.h"
+extern int g_b12638;                     // 0xb12638
 extern int g_b1263c;                      // 0xb1263c
 extern int g_b12640;                      // 0xb12640
 extern int g_b12648;                      // 0xb12648
-extern int g_b1264c;                      // 0xb1264c
+extern CIm3DVertex* g_b1264c;             // 0xb1264c the next vertex of gTempVerts (gta-reversed Fx_c::m_pVerts)
 extern const char* gShopTypeNames_9151f0[11]; // 0x9151f0: None, CarMods, ... Property
 unsigned short Func_766a40(void* atomic); // 0x766a40
 extern float g_c0f6e0;                    // 0xc0f6e0
@@ -54,29 +59,7 @@ extern CFxMemoryPool g_b126fc;            // 0xb126fc (= gFxManager.m_pool)
 extern int g_b0eae4;                      // 0xb0eae4
 extern char g_b120c0;                     // 0xb120c0
 
-// The 0x4a4b90 / 0x4a4ba0 pair copies and reads three dwords of its argument (a list header?), 0x4a7a40 is the deleting dtor of a
-// CFxListItem-derived class: none of them belongs to the Fx object (CFx_b125e0 below, whose other methods were here).
-// name inferred: its 0x4a7a40 is the deleting dtor of a CFxListItem-derived class, 0x4a4b90 / 0x4a4ba0 copy three dwords
-class CFxListItemHelper_49f47b {
-public:
-    int Func_4a4b90(CFxListItemHelper_49f47b* p0);
-    CFxListItemHelper_49f47b* Func_4a4ba0(CFxListItemHelper_49f47b* p0);
-    CFxListItemHelper_49f47b* Func_4a7a40(char a0);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-};
-
 extern float gWind;    // 0xd0d040 wind strength
-
-// an entity's particle system (0x10 bytes), kept in CFx_b125e0's list; the inline ctor/dtor
-// call the base's out of line, which gives the original's register use
-struct CFxEntityNode_49f : CFxListItem {
-    CFxEntityNode_49f() {}
-    ~CFxEntityNode_49f() {}
-    CFxSystem* system; // +0x8
-    void* entity;      // +0xc
-};
 
 // 210 elements of 0x20 (0xb0d068, count at 0xb0d05c): a rectangle and three 2d points, x 4, as shorts
 
@@ -543,17 +526,14 @@ void Func_4a1180(int a0) { g_b0eae4 = a0; }
 extern char g_b0eac1_4a2;                 // 0xb0eac1
 extern int gShopItemIds_b0f5d8[0x230];    // 0xb0f5d8
 extern char gShopItemFlags_b0eae8[0x230]; // 0xb0eae8
-struct CBlock78_4a1 {
-    int v[30];
-};
 extern unsigned char gPlayerIndex; // 0xc100bc
-extern CBlock78_4a1 g_b12040;      // 0xb12040
+extern CClothes g_b12040;          // 0xb12040 (the player's clothes saved before the shop; 0x78 bytes, gta-reversed CPedClothesDesc)
 // saves a 0x78-byte block of the current player's ped (+0x480, its +0x4) and sets the flag 0xb0eac1
 // 0x4a1190
 void Func_4a1190() {
     char* ped = (char*)gPlayerInfos[gPlayerIndex].m_ped;
     char* p = *(char**)(ped + 0x480);
-    g_b12040 = **(CBlock78_4a1**)(p + 4);
+    g_b12040 = **(CClothes**)(p + 4);
     g_b0eac1_4a2 = 1;
 }
 
@@ -638,7 +618,8 @@ extern char g_b12020[32];                       // 0xb12020: current shop name
 extern int g_b12038;                            // 0xb12038: count of entries written to g_b11b60
 extern int g_b11b60[];                          // 0xb11b60: result list
 extern unsigned int gNextDraft_b12010;          // 0xb12010
-extern int gLayoutDraft_b0ff38;                 // 0xb0ff38: layout table, 6 ints per entry (id first)
+extern int g_b0ff38_ent[];                      // 0xb0ff38: layout table, 0x18-byte entries (6 ints: id first, value at +4)
+extern int g_b0fe98[][2];                       // 0xb0fe98: 8-byte entries (id, value)
 extern int g_c10188[];                          // 0xc10188: per-player money, 100 ints per player
 extern unsigned char g_c10220[];                // 0xc10220
 void AddSignedStatDelta(int stat, float value); // 0x573ee0
@@ -663,7 +644,7 @@ void Func_4a1b80(char* name) {
     g_b12038 = 0;
     if (_stricmp("bought", name) == 0) {
         for (int i = 0; i < g_b12014_4a2; i++) {
-            int* slot = &gLayoutDraft_b0ff38 + i * 6;
+            int* slot = g_b0ff38_ent + i * 6;
             if (gShopItemFlags_b0eae8[FindShopItem_4a1(*slot)])
                 g_b11b60[g_b12038++] = *slot;
         }
@@ -700,21 +681,21 @@ void Func_4a1b80(char* name) {
 void Func_4a1fe0(int id) {
     int slotIdx = 0;
     if (g_b12014_4a2 > 0) {
-        int* p = &gLayoutDraft_b0ff38;
+        int* p = g_b0ff38_ent;
         for (; slotIdx < g_b12014_4a2; slotIdx++, p += 6)
             if (*p == id)
                 break;
     }
     if (slotIdx >= g_b12014_4a2)
         slotIdx = -1;
-    int* slot = &gLayoutDraft_b0ff38 + slotIdx * 6;
+    int* slot = g_b0ff38_ent + slotIdx * 6;
     int shopIdx = FindShopItem_4a1(*slot);
 
     unsigned int player = gPlayerIndex;
     char* ped = (char*)gPlayerInfos[player].m_ped;
     int* block = *(int**)(*(int*)(ped + 0x480) + 4);
     if (g_b0eac1_4a2)
-        block = (int*)&g_b12040;
+        block = g_b12040.field_0;
 
     int price = Func_853e30();
     g_c10188[player * 100] -= price;
@@ -834,24 +815,8 @@ void LoadShopPrices() {
     FileClose(f);
 }
 
-// a stunt jump (0x44-byte slot of the 0xb120b8 pool, filled by 0x4a2f50): start and landing
-// boxes, camera position, reward, done / found flags (the "USJ" texts in 0x4a2820)
-struct CBox_4a2 {
-    bool IsPointInside(CVector* p); // 0x4a2670
-    CVector min, max;
-};
-struct CPoolSlot_4a2 {
-    int a[6]; // +0x0 start box
-    int b[6]; // +0x18 landing box
-    int c[3]; // +0x30 camera position
-    int d;    // +0x3c reward
-    char e;   // +0x40 done
-    char f;   // +0x41 found
-    char pad_42[2];
-};
-
 // 0x4a2670
-bool CBox_4a2::IsPointInside(CVector* p) {
+bool CBox::IsPointInside(CVector* p) {
     if (p->x >= min.x && p->y >= min.y && p->z >= min.z && p->x <= max.x && p->y <= max.y && p->z <= max.z)
         return true;
     return false;
@@ -860,25 +825,23 @@ bool CBox_4a2::IsPointInside(CVector* p) {
 // 0x4a26f0
 void Func_4a26f0(char a0) { g_b120c0 = a0; }
 
-// the pool's members, out of line (ObjectPool<CPoolSlot_4a2>, 0x44-byte slots, defined further down)
-// 0x4a2700 target: ?IsFreeAt@?$ObjectPool@UCPoolSlot_4a2@@@@QAE_NH@Z
-// 0x4a2740 target: ?GetAt@?$ObjectPool@UCPoolSlot_4a2@@@@QAEPAUCPoolSlot_4a2@@H@Z
-// 0x4a2770 target: ?GetId@?$ObjectPool@UCPoolSlot_4a2@@@@QAEHH@Z
-// 0x4a2790 target: ?SetFreeAt@?$ObjectPool@UCPoolSlot_4a2@@@@QAEXH_N@Z
-// 0x4a27c0 target: ?SetIdAt@?$ObjectPool@UCPoolSlot_4a2@@@@QAEXHE@Z
-// 0x4a27e0 target: ?Flush@?$ObjectPool@UCPoolSlot_4a2@@@@QAEXXZ
-template bool ObjectPool<CPoolSlot_4a2>::IsFreeAt(int i);
-template CPoolSlot_4a2* ObjectPool<CPoolSlot_4a2>::GetAt(int i);
-template int ObjectPool<CPoolSlot_4a2>::GetId(int i);
-template void ObjectPool<CPoolSlot_4a2>::SetFreeAt(int i, bool v);
-template void ObjectPool<CPoolSlot_4a2>::SetIdAt(int i, unsigned char id);
-template void ObjectPool<CPoolSlot_4a2>::Flush();
-template ObjectPool<CPoolSlot_4a2>* ObjectPool<CPoolSlot_4a2>::ScalarDeleting(char flags);
+// the pool's members, out of line (ObjectPool<CStuntJump>, 0x44-byte slots)
+// 0x4a2700 target: ?IsFreeAt@?$ObjectPool@UCStuntJump@@@@QAE_NH@Z
+// 0x4a2740 target: ?GetAt@?$ObjectPool@UCStuntJump@@@@QAEPAUCStuntJump@@H@Z
+// 0x4a2770 target: ?GetId@?$ObjectPool@UCStuntJump@@@@QAEHH@Z
+// 0x4a2790 target: ?SetFreeAt@?$ObjectPool@UCStuntJump@@@@QAEXH_N@Z
+// 0x4a27c0 target: ?SetIdAt@?$ObjectPool@UCStuntJump@@@@QAEXHE@Z
+// 0x4a27e0 target: ?Flush@?$ObjectPool@UCStuntJump@@@@QAEXXZ
+template bool ObjectPool<CStuntJump>::IsFreeAt(int i);
+template CStuntJump* ObjectPool<CStuntJump>::GetAt(int i);
+template int ObjectPool<CStuntJump>::GetId(int i);
+template void ObjectPool<CStuntJump>::SetFreeAt(int i, bool v);
+template void ObjectPool<CStuntJump>::SetIdAt(int i, unsigned char id);
+template void ObjectPool<CStuntJump>::Flush();
+template ObjectPool<CStuntJump>* ObjectPool<CStuntJump>::ScalarDeleting(char flags);
 
 extern char g_b120c0;                                                                                               // 0xb120c0
-extern CPoolSlot_4a2* gUSJCurrent_b120bc;                                                                           // 0xb120bc
 extern float gTimeScale;                                                                                            // 0xc0fd58
-extern ObjectPool<CPoolSlot_4a2>* gPool_b120b8_2;                                                                   // 0xb120b8
 unsigned DrivingStatFrameTime();                                                                                    // 0x41cbe0
 void IncrementStat(unsigned short stat, float v);                                                                   // 0x572cd0
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);                                 // 0x594cb0
@@ -890,7 +853,7 @@ extern CText gText;                                                             
 // jump camera; reward when it lands in the landing box
 // 0x4a2820
 void Func_4a2820() {
-    if (!gPool_b120b8_2 || gReplayMode == 1)
+    if (!gPool_b120b8 || gReplayMode == 1)
         return;
     char* ped = (char*)FindPlayerPed(-1);
     CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
@@ -906,26 +869,26 @@ void Func_4a2820() {
             float speed = ((CVecMag*)(((char*)veh) + 0x44))->Magnitude() * 50.0;
             if (speed < 20.0f)
                 return;
-            ObjectPool<CPoolSlot_4a2>* pool = gPool_b120b8_2;
+            ObjectPool<CStuntJump>* pool = gPool_b120b8;
             for (int i = 0; i < 0x100; i++) {
                 if (pool->flags[i].free)
                     continue;
-                CPoolSlot_4a2* j = pool->GetAt(i);
-                if (((CBox_4a2*)j->a)->IsPointInside(((CPlaceable*)((char*)veh))->GetPosition())) {
+                CStuntJump* j = pool->GetAt(i);
+                if (j->start.IsPointInside(((CPlaceable*)((char*)veh))->GetPosition())) {
                     gUSJState_b120c8 = 1;
                     gUSJCurrent_b120bc = j;
                     gUSJTimer_b120c4 = 0;
                     gUSJLanded_b120c1 = 0;
-                    if (!j->f) {
-                        j->f = 1;
+                    if (!j->found) {
+                        j->found = 1;
                         IncrementStat(0x90, 1.0f);
                     }
                     gTimeScale = 0.3f;
                     CVector zero;
                     zero.x = zero.y = zero.z = 0.0f;
-                    gCamera.Func_518640(gUSJCurrent_b120bc->c, &zero);
+                    gCamera.Func_518640(&gUSJCurrent_b120bc->camera, &zero);
                     gCamera.Func_518f70(((char*)veh), 0xf, 2, 1);
-                    pool = gPool_b120b8_2;
+                    pool = gPool_b120b8;
                 }
             }
             return;
@@ -947,7 +910,7 @@ void Func_4a2820() {
                     end = true;
                 if ((((char*)veh)[0x36] & 0xf8) == 0x28 || (((char*)veh)[0x42b] & 0x40) || (veh->m_physicalFlags & 0x100))
                     end = true;
-                if (((CBox_4a2*)gUSJCurrent_b120bc->b)->IsPointInside(((CPlaceable*)((char*)veh))->GetPosition()))
+                if (gUSJCurrent_b120bc->end.IsPointInside(((CPlaceable*)((char*)veh))->GetPosition()))
                     gUSJLanded_b120c1 = 1;
                 if (end) {
                     gUSJState_b120c8 = 2;
@@ -969,11 +932,11 @@ void Func_4a2820() {
                 return;
             gTimeScale = 1.0f;
             gCamera.Func_518230();
-            if (gUSJLanded_b120c1 && !gUSJCurrent_b120bc->e) {
-                gUSJCurrent_b120bc->e = 1;
+            if (gUSJLanded_b120c1 && !gUSJCurrent_b120bc->done) {
+                gUSJCurrent_b120bc->done = 1;
                 gUSJDone_b120d0++;
                 IncrementStat(0x91, 1.0f);
-                int reward = gUSJDone_b120d0 == gUSJCount ? 10000 : gUSJCurrent_b120bc->d;
+                int reward = gUSJDone_b120d0 == gUSJCount ? 10000 : gUSJCurrent_b120bc->reward;
                 info.field_b8 += reward;
                 AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
                 char* t = gText.Get("USJ");
@@ -992,77 +955,60 @@ void Func_4a2820() {
     }
 }
 
-struct CPoolRaw_4a2 {
-    void* objects;
-    unsigned char* flags;
-    int size;
-    int firstFree;
-    bool ownsArrays;
-    CPoolRaw_4a2* Func_4a2c50(unsigned count, int unused); // 0x4a2c50 (callers push a 2nd arg, ret 8)
-};
-extern CPoolRaw_4a2* gPool_b120b8; // 0xb120b8: 256 slots of 0x44 bytes
-extern char g_b120c0;              // 0xb120c0
-// 0x4a2c50
-CPoolRaw_4a2* CPoolRaw_4a2::Func_4a2c50(unsigned count, int unused) {
+// 0x4a2c50 target: ??0CStuntJumpPool@@QAE@IH@Z
+CStuntJumpPool::CStuntJumpPool(unsigned count, int unused) {
     unsigned long long prod = (unsigned long long)count * 0x44;
     unsigned bytes = (unsigned)(prod >> 32) != 0 ? 0xffffffffu : (unsigned)prod;
-    objects = new char[bytes];
-    flags = new unsigned char[count];
+    objects = (CStuntJump*)new char[bytes];
+    flags = (PoolFlags*)new unsigned char[count];
     ownsArrays = true;
     size = count;
     firstFree = -1;
     for (unsigned i = 0; i < count; i++) {
-        flags[i] |= 0x80;
-        flags[i] &= 0x80;
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
     }
-    return this;
 }
 // 0x4a2d80
 void Func_4a2d80() {
-    CPoolRaw_4a2* p = new CPoolRaw_4a2;
+    ObjectPool<CStuntJump>* p = new ObjectPool<CStuntJump>;
     if (p) {
-        p->objects = new char[0x100 * 0x44];
-        p->flags = new unsigned char[0x100];
+        p->objects = (CStuntJump*)new char[0x100 * 0x44];
+        p->flags = (PoolFlags*)new unsigned char[0x100];
         p->ownsArrays = true;
         p->size = 0x100;
         p->firstFree = -1;
         for (int i = 0; i < 0x100; i++) {
-            p->flags[i] |= 0x80;
-            p->flags[i] &= 0x80;
+            ((unsigned char*)p->flags)[i] |= 0x80;
+            ((unsigned char*)p->flags)[i] &= 0x80;
         }
     }
     gPool_b120b8 = p;
     g_b120c0 = 1;
 }
 
-// 0x4a2d20 target: ?New@?$ObjectPool@UCPoolSlot_4a2@@@@QAEPAUCPoolSlot_4a2@@XZ
-template CPoolSlot_4a2* ObjectPool<CPoolSlot_4a2>::New();
+// 0x4a2d20 target: ?New@?$ObjectPool@UCStuntJump@@@@QAEPAUCStuntJump@@XZ
+template CStuntJump* ObjectPool<CStuntJump>::New();
 
-struct CBlock18_4a2 {
-    int v[6];
-};
-struct CBlockC_4a2 {
-    int v[3];
-};
 // adds an entry to the 0xb120b8 pool; its index, -1 when there is no pool or it is full
 // 0x4a2f50
-int Func_4a2f50(CBlock18_4a2* a, CBlock18_4a2* b, CBlockC_4a2* c, int d) {
-    if (!gPool_b120b8_2)
+int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d) {
+    if (!gPool_b120b8)
         return -1;
-    CPoolSlot_4a2* p = gPool_b120b8_2->New();
+    CStuntJump* p = gPool_b120b8->New();
     if (!p)
         return -1;
-    *(CBlock18_4a2*)p->a = *a;
-    *(CBlock18_4a2*)p->b = *b;
-    *(CBlockC_4a2*)p->c = *c;
-    p->d = d;
-    p->e = 0;
-    p->f = 0;
+    p->start = *a;
+    p->end = *b;
+    p->camera = *c;
+    p->reward = d;
+    p->done = 0;
+    p->found = 0;
     gUSJCount++;
-    return p - gPool_b120b8_2->objects;
+    return p - gPool_b120b8->objects;
 }
 
-// 0x4a2ea0 target: ?ScalarDeleting@?$ObjectPool@UCPoolSlot_4a2@@@@QAEPAU1@D@Z
+// 0x4a2ea0 target: ?ScalarDeleting@?$ObjectPool@UCStuntJump@@@@QAEPAU1@D@Z
 
 // 0x4a3090
 void Func_4a3090() {
@@ -1070,21 +1016,16 @@ void Func_4a3090() {
     g_b1258c = 0;
 }
 
-struct CPreRenderEntry_4a3 {
-    void* entity;
-    unsigned char value;
-};
-extern CPreRenderEntry_4a3 gPreRenderList_b120d8[]; // 0xb120d8
 // 0x4a30d0
 void AddPreRenderEntity_4a30d0(void* e) {
-    gPreRenderList_b120d8[gPreRenderCount].entity = e;
-    gPreRenderList_b120d8[gPreRenderCount].value = 0;
+    gTagDesc[gPreRenderCount].Entity = (CEntity*)e;
+    gTagDesc[gPreRenderCount].Alpha = 0;
     gPreRenderCount++;
 }
 
 // 0x4a3000
 void Func_4a3000() {
-    CPoolRaw_4a2* p = gPool_b120b8;
+    ObjectPool<CStuntJump>* p = gPool_b120b8;
     if (p) {
         if (p->size > 0) {
             if (p->ownsArrays) {
@@ -1106,7 +1047,7 @@ void Func_4a30a0() {
     int i = gPreRenderCount;
     while (i != 0) {
         i--;
-        gPreRenderList_b120d8[i].value = 0;
+        gTagDesc[i].Alpha = 0;
     }
     g_b1258c = 0;
 }
@@ -1128,11 +1069,11 @@ bool IsGlassBreakable(void* e) {
 void Func_4a31b0(int a0) { Func_766a40((void*)a0); }
 
 void SetAtomicFlags(void* atomic, short flags); // 0x766a20
-static inline CPreRenderEntry_4a3* FindPreRender_4a31(void* e) {
+static inline tTagDesc* FindPreRender_4a31(void* e) {
     for (int i = gPreRenderCount; i;) {
         i--;
-        if (gPreRenderList_b120d8[i].entity == e)
-            return &gPreRenderList_b120d8[i];
+        if (gTagDesc[i].Entity == e)
+            return &gTagDesc[i];
     }
     return 0;
 }
@@ -1142,7 +1083,7 @@ void SetupBreakableGlass(void* e) {
     void* atomic = *(void**)((char*)e + 0x18);
     if (!atomic)
         return;
-    SetAtomicFlags(atomic, FindPreRender_4a31(e)->value); // sic: null when the entity isn't listed
+    SetAtomicFlags(atomic, FindPreRender_4a31(e)->Alpha); // sic: null when the entity isn't listed
 }
 
 // 0x4a3220
@@ -1268,22 +1209,6 @@ char Func_4a3860() {
 }
 
 extern char* gPathNodes[]; // 0x9e7294
-struct CNodeAddr_4a3 {
-    int IsEqual(const CNodeAddr_4a3* o);    // 0x421a90
-    int IsNotEqual(const CNodeAddr_4a3* o); // 0x421ac0
-    short area, node;
-};
-struct CCarPathLink_4a3 { // 0xe bytes
-    short x, y;           // +0x0 (x 8)
-    CNodeAddr_4a3 node;   // +0x4
-    signed char dirX;     // +0x8 (x 100)
-    signed char dirY;     // +0x9
-    char pad_a;
-    unsigned char field_b; // +0xb bit 6: the light faces the link's node
-    unsigned char flags;   // +0xc bits 0-1: light kind (1 / 2: which of 0x4a3790 / 0x4a37d0)
-    char pad_d;
-};
-extern CCarPathLink_4a3* gCarPathLinks[]; // 0x9e73b4
 // whether the vehicle's link at +0x3a6 has flag 4 and the one at +0x3a4 hasn't (not vehicle kinds 3/5)
 // 0x4a38e0
 char Func_4a38e0(char* v) {
@@ -1304,16 +1229,16 @@ char Func_4a38e0(char* v) {
 static inline int StopAtLink_4a3(char* v, unsigned short addr, int nodeOff, int dirOff, float limit, char force, bool needCar) {
     if (addr == 0xffff || !gPathNodes[addr >> 10])
         return needCar ? 2 : 0;
-    CCarPathLink_4a3* link = &gCarPathLinks[addr >> 10][addr & 0x3ff];
+    CCarPathLink* link = &gCarPathLinks[addr >> 10][addr & 0x3ff];
     if (needCar && (*(unsigned char*)(v + 0x36) & 0xf8) != 0x18)
         return 2;
     unsigned char kind = link->flags & 3;
     if (!kind)
         return needCar ? 2 : 0;
     unsigned char faces = link->field_b >> 6 & 1;
-    if (faces && !link->node.IsEqual((CNodeAddr_4a3*)(v + nodeOff)))
+    if (faces && !link->node.IsEqual(v + nodeOff))
         return needCar ? 2 : 0;
-    if (!faces && !link->node.IsNotEqual((CNodeAddr_4a3*)(v + nodeOff)))
+    if (!faces && !link->node.IsNotEqual(v + nodeOff))
         return needCar ? 2 : 0;
     if (!force && !(kind == 1 && Func_4a3790()) && !((link->flags & 3) == 2 && Func_4a37d0()))
         return 2;
@@ -1370,12 +1295,6 @@ bool IsTrafficLight(int a0) {
     return true;
 }
 
-struct C2dEffect_4a4 {  // a model's 2d effect (light)
-    CVector pos;        // +0x0
-    unsigned char type; // +0xc (0 light)
-    char pad_d[3];
-    unsigned char r, g; // +0x10, +0x11
-};
 extern CVector gCamFront_bfcdcc;                                // 0xbfcdcc
 extern float g_d0cffc;                                          // 0xd0cffc
 extern unsigned char gLightR_91526c[];                          // 0x91526c by light state (green, amber, red)
@@ -1427,7 +1346,7 @@ void Func_4a4050(CPlaceable* e) {
     sum.x = sum.y = sum.z = 0.0f;
     int n = mi->m_n2dfxCount;
     for (int i = 0; i < n; i++) {
-        C2dEffect_4a4* fx = (C2dEffect_4a4*)mi->Get2dEffect(i);
+        C2dEffect* fx = (C2dEffect*)mi->Get2dEffect(i);
         if (fx->type)
             continue;
         CVector lp;
@@ -1435,7 +1354,7 @@ void Func_4a4050(CPlaceable* e) {
         sum.x += lp.x;
         sum.y += lp.y;
         sum.z += lp.z;
-        unsigned c = fx->r > 200 ? (fx->g > 100 ? 1 : 2) : 0;
+        unsigned c = fx->u.light.r > 200 ? (fx->u.light.g > 100 ? 1 : 2) : 0;
         if ((0.0f < fx->pos.y) == facing || c != state)
             continue;
         float k = (float)(g_c0f6e4 / 10.0) * 0.7;
@@ -1510,13 +1429,13 @@ void Func_4a4050(CPlaceable* e) {
 }
 
 // 0x4a4b90
-int CFxListItemHelper_49f47b::Func_4a4b90(CFxListItemHelper_49f47b* p0) { return p0->field_4; }
+CListNode_4b0300* CList_4b0300::Func_4a4b90(CList_4b0300* p0) { return p0->tail; }
 
 // 0x4a4ba0
-CFxListItemHelper_49f47b* CFxListItemHelper_49f47b::Func_4a4ba0(CFxListItemHelper_49f47b* p0) {
-    field_0 = p0->field_0;
-    field_4 = p0->field_4;
-    field_8 = p0->field_8;
+CList_4b0300* CList_4b0300::Func_4a4ba0(CList_4b0300* p0) {
+    head = p0->head;
+    tail = p0->tail;
+    count = p0->count;
     return this;
 }
 
@@ -1618,7 +1537,7 @@ void CFx_b125e0::Func_4a4fe0(int a0) { field_54 = a0; }
 int CFx_b125e0::GetFxQuality() { return field_54; }
 
 // the out-of-line copy of the entity node's constructor (only the CFxListItem base is built; 0x4b02c0)
-// 0x4a5020 target: ??0CFxEntityNode_49f@@QAE@XZ
+// 0x4a5020 target: ??0FxEntitySystem@@QAE@XZ
 
 // loads models\\effects.fxp, then creates the named particle systems
 
@@ -1626,7 +1545,7 @@ int CFx_b125e0::GetFxQuality() { return field_54; }
 bool CFx_b125e0::Func_4a5030() {
     gFxManager.Init();
     gFxManager.LoadFxProject("models\\effects.fxp");
-    gFxManager.SetWindData(&(*(CVector*)&gWindX), &gWind);
+    gFxManager.SetWindData(&gWindX, &gWind); // gWindX, Y, Z are the wind direction
     Func_4a4c10();
     field_50 = 0;
     return true;
@@ -2190,9 +2109,9 @@ void CFx_b125e0::Func_4a79b0(CVector* param_1) {
 }
 
 // 0x4a7a40
-CFxListItemHelper_49f47b* CFxListItemHelper_49f47b::Func_4a7a40(char a0) {
-    ((CFxListItem*)this)->~CFxListItem();
-    if ((a0 & 1)) {
+FxEntitySystem* FxEntitySystem::DeleteSelf(char flags) {
+    this->~FxEntitySystem();
+    if ((flags & 1)) {
         operator delete(this);
     }
     return this;
@@ -2204,22 +2123,22 @@ void CFx_b125e0::Func_4a7a70(void* entity, const char* name, CVector* offset, Rw
     CFxSystem* sys = gFxManager.CreateFxSystemByName(name, offset, rwMatrix, true);
     if (!sys)
         return;
-    CFxEntityNode_49f* node = new CFxEntityNode_49f;
-    node->system = sys;
-    node->entity = entity;
+    FxEntitySystem* node = new FxEntitySystem;
+    node->m_System = sys;
+    node->m_Entity = entity;
     m_entityFx.AddToFront((CListNode_4b0300*)node);
-    node->system->Play();
+    node->m_System->Play();
 }
 
 // kills and frees every particle system of that entity
 // 0x4a7b10
 void CFx_b125e0::Func_4a7b10(void* entity) {
-    CFxEntityNode_49f* next;
-    for (CFxEntityNode_49f* n = (CFxEntityNode_49f*)m_entityFx.head; n; n = next) {
-        next = (CFxEntityNode_49f*)n->next;
-        if (n->entity == entity) {
+    FxEntitySystem* next;
+    for (FxEntitySystem* n = (FxEntitySystem*)m_entityFx.head; n; n = next) {
+        next = (FxEntitySystem*)n->next;
+        if (n->m_Entity == entity) {
             m_entityFx.Remove((CListNode_4b0300*)n);
-            n->system->Kill();
+            n->m_System->Kill();
             delete n;
         }
     }
@@ -2246,7 +2165,7 @@ void FxRenderBegin(int old, int a1, int a2) {
     g_b12638 = 0;
     g_b12644 = raster;
     g_b12640 = a2;
-    g_b1264c = (intptr_t)((char*)&gTempVerts);
+    g_b1264c = gTempVerts;
     ((RwRenderState_4a7)(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateGet))(1, &old);
     if (old != raster)
         ((RwRenderState_4a7)(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(1, (void*)raster);
@@ -2259,7 +2178,7 @@ static void AddVertex_4a7(float x, float y, float z, int r, int g, int b, int a)
     v[1] = y;
     v[2] = z;
     *(int*)(v + 6) = ((a << 8 | r) << 8 | g) << 8 | b;
-    g_b1264c += 0x24;
+    g_b1264c++;
     g_b12638++;
 }
 
@@ -2288,7 +2207,7 @@ void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, 
         }
         g_b1263c = 0;
         g_b12638 = 0;
-        g_b1264c = (intptr_t)((char*)&gTempVerts);
+        g_b1264c = gTempVerts;
     }
 }
 
@@ -2301,7 +2220,7 @@ void FxRenderEnd() {
         }
         g_b1263c = 0;
         g_b12638 = 0;
-        g_b1264c = (intptr_t)((char*)&gTempVerts);
+        g_b1264c = gTempVerts;
         return;
     }
 }
@@ -2385,7 +2304,7 @@ float g_b1270c = g_915838 * 10.0; // 0xb1270c
 
 // 0x899950 target: ??__Eg_b12624@@YAXXZ
 // 0x89d330 target: ??__Fg_b12624@@YAXXZ
-CStatic_4b02e0 g_b12624; // 0xb12624
+CList_4b0300 g_b12624; // 0xb12624
 
 // static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
 // 0x899880 target: ??__Eg_b0d068@@YAXXZ
@@ -2394,14 +2313,6 @@ CSetPiece g_b0d068[210]; // 0xb0d068
 extern double gDraft_8a1d30;        // 0x8a1d30
 extern float gDraft_8a1bf8;         // 0x8a1bf8
 extern float gDraft_8a3e7c;         // 0x8a3e7c
-extern unsigned int gDraft_b120b8;  // 0xb120b8
-extern unsigned int gDraft_b120bc;  // 0xb120bc
-
-// Field offsets follow the original object layout.
-class CBulkView_49f47b {
-public:
-    int Func_4a2720(int param_2);
-};
 
 // 0x4a0a30
 unsigned int Func_4a0a30(int param_1) {
@@ -2416,11 +2327,8 @@ unsigned int Func_4a0a30(int param_1) {
     return local_1c[param_1];
 }
 
-// 0x4a2720
-int CBulkView_49f47b::Func_4a2720(int param_2) {
-    int* param_1 = (int*)this;
-    return (param_2 - *param_1) / 0x44;
-}
+// 0x4a2720 target: ?GetIndex@?$ObjectPool@UCStuntJump@@@@QAEHPAUCStuntJump@@@Z
+template int ObjectPool<CStuntJump>::GetIndex(CStuntJump* p);
 
 // 0x4a2f00
 void Func_4a2f00() {
@@ -2429,10 +2337,10 @@ void Func_4a2f00() {
     unsigned char* pbVar3;
     int iVar4;
 
-    piVar1 = (int*)(gDraft_b120b8 + 8);
+    piVar1 = &gPool_b120b8->size;
     iVar4 = 0;
     if (0 < *piVar1) {
-        piVar2 = (int*)(gDraft_b120b8 + 4);
+        piVar2 = (int*)&gPool_b120b8->flags;
         do {
             pbVar3 = (unsigned char*)(*piVar2 + iVar4);
             *pbVar3 = *pbVar3 | 0x80;
@@ -2441,7 +2349,7 @@ void Func_4a2f00() {
             iVar4 = iVar4 + 1;
         } while (iVar4 < *piVar1);
     }
-    gDraft_b120bc = 0;
+    gUSJCurrent_b120bc = 0;
     gUSJLanded_b120c1 = 0;
     gUSJTimer_b120c4 = 0;
     gUSJState_b120c8 = 0;
@@ -2535,9 +2443,6 @@ void Func_4a3190(unsigned int param_1, unsigned char param_2) {
 }
 
 extern float gIndexedDraft_8a3e6c;        // 0x8a3e6c
-extern unsigned int gIndexedDraft_b0fe98; // 0xb0fe98
-extern unsigned int gIndexedDraft_b0fe9c; // 0xb0fe9c
-extern unsigned int gIndexedDraft_b120d8; // 0xb120d8
 
 // 0x4a0c50
 void Func_4a0c50(int param_1) {
@@ -2547,26 +2452,23 @@ void Func_4a0c50(int param_1) {
     iVar1 = 0;
     if (0 < g_b12018_4a2) {
         do {
-            if (param_1 == (&gIndexedDraft_b0fe98)[iVar1 * 2]) break;
+            if (param_1 == g_b0fe98[iVar1][0]) break;
             iVar1 = iVar1 + 1;
         } while (iVar1 < g_b12018_4a2);
     }
     if ((iVar1 != g_b12018_4a2) && (iVar2 = g_b12018_4a2 + -1, g_b12018_4a2 = iVar2, 0 < iVar2)) {
-        (&gIndexedDraft_b0fe98)[iVar1 * 2] = (&gIndexedDraft_b0fe98)[iVar2 * 2];
-        (&gIndexedDraft_b0fe9c)[iVar1 * 2] = (&gIndexedDraft_b0fe9c)[iVar2 * 2];
+        g_b0fe98[iVar1][0] = g_b0fe98[iVar2][0];
+        g_b0fe98[iVar1][1] = g_b0fe98[iVar2][1];
     }
     return;
 }
 
 // 0x4a3320
-int Func_4a3320(int param_1) {
-    int iVar1;
-
-    iVar1 = *(int*)(*(int*)(&gIndexedDraft_b120d8 + param_1 * 8) + 0x14);
-    if (iVar1 != 0) {
-        return iVar1 + 0x30;
-    }
-    return *(int*)(&gIndexedDraft_b120d8 + param_1 * 8) + 4;
+CVector* Func_4a3320(int param_1) { // CTagManager::GetTagPos
+    CEntity* e = gTagDesc[param_1].Entity;
+    if (e->m_matrix != 0)
+        return (CVector*)((char*)e->m_matrix + 0x30);
+    return (CVector*)((char*)e + 4);
 }
 
 // rect = {x0, y1, x1, y0} floats; counts the pre-render entities whose position is inside it
@@ -2579,13 +2481,13 @@ int Func_4a3530(float* rect) {
     if (i != 0) {
         do {
             i--;
-            CPreRenderEntry_4a3* ent = &gPreRenderList_b120d8[i];
-            char* e = (char*)ent->entity;
+            tTagDesc* ent = &gTagDesc[i];
+            char* e = (char*)ent->Entity;
             char* m = *(char**)(e + 0x14);
             float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
             if (rect[0] <= p[0] && p[0] <= rect[2] && rect[3] <= p[1] && p[1] <= rect[1]) {
                 inside++;
-                if (ent->value > 0xe4)
+                if (ent->Alpha > 0xe4)
                     bright++;
             }
         } while (i != 0);
@@ -2594,10 +2496,9 @@ int Func_4a3530(float* rect) {
 }
 
 // 0x4a35e0
-unsigned int Func_4a35e0(float* param_1) {
+CEntity* Func_4a35e0(float* param_1) { // CTagManager::GetNearestTag
     int iVar1;
     float fVar2;
-    int iVar3;
     int iVar4;
     float fVar5;
     float* pfVar6;
@@ -2607,11 +2508,11 @@ unsigned int Func_4a35e0(float* param_1) {
     fVar5 = gIndexedDraft_8a3e6c;
     iVar7 = gPreRenderCount;
     while (iVar7 != 0) {
-        iVar3 = iVar7 * 2;
-        iVar1 = *(int*)((&gUSJDone_b120d0)[iVar3] + 0x14);
+        CEntity* tag = gTagDesc[iVar7 - 1].Entity;
+        iVar1 = (int)(intptr_t)tag->m_matrix;
         iVar7 = iVar7 + -1;
         if (iVar1 == 0) {
-            pfVar6 = (float*)((&gUSJDone_b120d0)[iVar3] + 4);
+            pfVar6 = (float*)((char*)tag + 4);
         } else {
             pfVar6 = (float*)(iVar1 + 0x30);
         }
@@ -2622,71 +2523,60 @@ unsigned int Func_4a35e0(float* param_1) {
             fVar5 = fVar2;
         }
     }
-    return *(unsigned int*)(&gIndexedDraft_b120d8 + iVar4 * 8);
+    return gTagDesc[iVar4].Entity;
 }
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_49f47b {
-public:
-    unsigned int Func_4a4bc0();
-};
 
 // 0x4a4bc0
-unsigned int CTypedBulkView_49f47b::Func_4a4bc0() {
-    unsigned int param_1 = (uintptr_t)this;
-    // a CList_4b0300 member at +0x44 of a class not yet named; MSVC explicit constructor call (no null check of placement new)
-    ((CList_4b0300*)(uintptr_t)(param_1 + 0x44))->CList_4b0300::CList_4b0300();
-    return param_1;
+CFx_b125e0* CFx_b125e0::Func_4a4bc0() {
+    // the out-of-line copy of the ctor (the static initializer of g_b12624 inlines it); MSVC explicit constructor call
+    // (no null check of placement new)
+    m_entityFx.CList_4b0300::CList_4b0300();
+    return this;
 }
 
-extern unsigned char gMoreDraft_b0ed18;        // 0xb0ed18
-extern unsigned char gMoreDraft_b0ed19;        // 0xb0ed19
-extern unsigned char gMoreDraft_b0ed1a;        // 0xb0ed1a
-extern unsigned char gMoreDraft_b0ed1b;        // 0xb0ed1b
-extern unsigned char gMoreDraft_b120dc;        // 0xb120dc
 void MoreBulkCall_4a1ef0(int, int);            // 0x4a1ef0
 void SetAtomicFlags(int, unsigned short); // 0x766a20
 
 // 0x4a1f60
 void Func_4a1f60(int param_1, char param_2) {
     if (param_2 != '\0') {
-        MoreBulkCall_4a1ef0((int)((int)(char)(&gMoreDraft_b0ed18)[param_1 * 4]), (int)((int)(char)(&gMoreDraft_b0ed19)[param_1 * 4]));
-        MoreBulkCall_4a1ef0((int)((int)(char)(&gMoreDraft_b0ed1a)[param_1 * 4]), (int)((int)(char)(&gMoreDraft_b0ed1b)[param_1 * 4]));
+        MoreBulkCall_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][0]), (int)((int)(char)gShopItemStats_b0ed18[param_1][1]));
+        MoreBulkCall_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][2]), (int)((int)(char)gShopItemStats_b0ed18[param_1][3]));
         return;
     }
-    MoreBulkCall_4a1ef0((int)((int)(char)(&gMoreDraft_b0ed18)[param_1 * 4]), (int)(-(int)(char)(&gMoreDraft_b0ed19)[param_1 * 4]));
-    MoreBulkCall_4a1ef0((int)((int)(char)(&gMoreDraft_b0ed1a)[param_1 * 4]), (int)(-(int)(char)(&gMoreDraft_b0ed1b)[param_1 * 4]));
+    MoreBulkCall_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][0]), (int)(-(int)(char)gShopItemStats_b0ed18[param_1][1]));
+    MoreBulkCall_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][2]), (int)(-(int)(char)gShopItemStats_b0ed18[param_1][3]));
     return;
 }
 
 // 0x4a3460
-void Func_4a3460(float* param_1, unsigned char param_2) {
-    int iVar1;
+void Func_4a3460(float* param_1, unsigned char param_2) { // CTagManager::SetAlphaInArea (rect: x0, y1, x1, y0)
+    CEntity* tag;
     float* pfVar2;
     int iVar3;
 
     iVar3 = gPreRenderCount;
     while (iVar3 != 0) {
-        iVar1 = (&gUSJDone_b120d0)[iVar3 * 2];
+        tag = gTagDesc[iVar3 - 1].Entity;
         iVar3 = iVar3 + -1;
-        if (*(int*)(iVar1 + 0x14) == 0) {
-            pfVar2 = (float*)(iVar1 + 4);
+        if (tag->m_matrix == 0) {
+            pfVar2 = (float*)((char*)tag + 4);
         } else {
-            pfVar2 = (float*)(*(int*)(iVar1 + 0x14) + 0x30);
+            pfVar2 = (float*)((char*)tag->m_matrix + 0x30);
         }
         if ((((*param_1 <= *pfVar2) && (*pfVar2 <= param_1[2])) && (param_1[3] <= pfVar2[1])) &&
             (pfVar2[1] <= param_1[1])) {
-            if (*(int*)(iVar1 + 0x18) != 0) {
-                SetAtomicFlags((int)(*(int*)(iVar1 + 0x18)), (unsigned short)((unsigned short)param_2));
+            if (tag->m_rwObject != 0) {
+                SetAtomicFlags((int)(intptr_t)tag->m_rwObject, (unsigned short)((unsigned short)param_2));
             }
-            (&gMoreDraft_b120dc)[iVar3 * 8] = param_2;
+            gTagDesc[iVar3].Alpha = param_2;
         }
     }
     g_b1258c = 0;
     iVar3 = gPreRenderCount;
     while (iVar3 != 0) {
         iVar3 = iVar3 + -1;
-        if (0xe4 < (unsigned char)(&gMoreDraft_b120dc)[iVar3 * 8]) {
+        if (0xe4 < gTagDesc[iVar3].Alpha) {
             g_b1258c = g_b1258c + 1;
         }
     }
@@ -2711,7 +2601,6 @@ unsigned short Func_4a36e0(float param_1, float param_2, float param_3, float pa
     return uVar2;
 }
 
-extern unsigned char gGlobalDraft_b120dc; // 0xb120dc
 
 // 0x4a3260
 void Func_4a3260() {
@@ -2721,25 +2610,23 @@ void Func_4a3260() {
     iVar1 = gPreRenderCount;
     while (iVar1 != 0) {
         iVar1 = iVar1 + -1;
-        if (0xe4 < (unsigned char)(&gGlobalDraft_b120dc)[iVar1 * 8]) {
+        if (0xe4 < gTagDesc[iVar1].Alpha) {
             g_b1258c = g_b1258c + 1;
         }
     }
     return;
 }
 
-extern unsigned char gNextDraft_b12020; // 0xb12020
 extern unsigned int gNextDraft_b12010;  // 0xb12010
-extern void* gNextData_9151f0;          // 0x9151f0
 void SetModelIsDeletable(int);          // 0x40a060
 
 // 0x4a0db0
 void Func_4a0db0() {
     int iVar1;
 
-    gNextDraft_b12020 = 0;
-    void* p = (&gNextData_9151f0)[gNextDraft_b12010]; // local only to match the register
-    iVar1 = CAnimManager::GetAnimationBlockIndex((const char*)p);
+    g_b12020[0] = 0;
+    const char* p = gShopTypeNames_9151f0[gNextDraft_b12010]; // local only to match the register
+    iVar1 = CAnimManager::GetAnimationBlockIndex(p);
     if (iVar1 != -1) {
         SetModelIsDeletable((int)(iVar1 + 0x63e7));
     }
@@ -2747,16 +2634,6 @@ void Func_4a0db0() {
     return;
 }
 
-extern int gLayoutDraft_b0ff38;           // 0xb0ff38
-extern unsigned char gLayoutDraft_b0eac1; // 0xb0eac1
-extern unsigned char gLayoutDraft_c100bc; // 0xc100bc
-extern unsigned int gLayoutDraft_b0fe98;  // 0xb0fe98
-extern unsigned int gLayoutDraft_b0fe9c;  // 0xb0fe9c
-extern unsigned int gLayoutDraft_b0ff3c;  // 0xb0ff3c
-extern unsigned int gLayoutDraft_b0ff40;  // 0xb0ff40
-extern unsigned int gLayoutDraft_b0ff44;  // 0xb0ff44
-extern unsigned int gLayoutDraft_b12040;  // 0xb12040
-extern unsigned int gLayoutDraft_c100d0;  // 0xc100d0
 
 // 0x4a0ca0
 int Func_4a0ca0(int param_1) {
@@ -2765,7 +2642,7 @@ int Func_4a0ca0(int param_1) {
 
     iVar1 = 0;
     if (0 < g_b12014_4a2) {
-        piVar2 = &gLayoutDraft_b0ff38;
+        piVar2 = g_b0ff38_ent;
         do {
             if (*piVar2 == param_1) {
                 return iVar1;
@@ -2784,7 +2661,7 @@ unsigned int Func_4a0d60(int param_1, int param_2) {
 
     iVar1 = 0;
     if (0 < g_b12014_4a2) {
-        piVar2 = &gLayoutDraft_b0ff38;
+        piVar2 = g_b0ff38_ent;
         do {
             if (*piVar2 == param_1) goto LAB_004a0d87;
             iVar1 = iVar1 + 1;
@@ -2794,10 +2671,10 @@ unsigned int Func_4a0d60(int param_1, int param_2) {
     iVar1 = -1;
 LAB_004a0d87:
     if (param_2 == 0) {
-        return (&gLayoutDraft_b0ff40)[iVar1 * 6];
+        return g_b0ff38_ent[iVar1 * 6 + 2];
     }
     if (param_2 == 1) {
-        return (&gLayoutDraft_b0ff44)[iVar1 * 6];
+        return g_b0ff38_ent[iVar1 * 6 + 3];
     }
     return 0;
 }
@@ -2808,14 +2685,14 @@ void Func_4a11d0() {
     unsigned int* puVar2;
     unsigned int* puVar3;
 
-    puVar2 = &gLayoutDraft_b12040;
-    puVar3 = *(unsigned int**)(*(int*)((&gLayoutDraft_c100d0)[(unsigned int)gLayoutDraft_c100bc * 100] + 0x480) + 4);
+    puVar2 = (unsigned int*)g_b12040.field_0;
+    puVar3 = *(unsigned int**)(*(int*)((intptr_t)gPlayerInfos[(unsigned int)gPlayerIndex].m_ped + 0x480) + 4);
     for (iVar1 = 0x1e; iVar1 != 0; iVar1 = iVar1 + -1) {
         *puVar3 = *puVar2;
         puVar2 = puVar2 + 1;
         puVar3 = puVar3 + 1;
     }
-    gLayoutDraft_b0eac1 = 0;
+    g_b0eac1_4a2 = 0;
     return;
 }
 
@@ -2829,21 +2706,21 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
     iVar1 = 0;
     if (0 < g_b12018_4a2) {
         do {
-            if (param_1 == (&gLayoutDraft_b0fe98)[iVar1 * 2]) {
-                (&gLayoutDraft_b0fe9c)[iVar1 * 2] = param_2;
+            if (param_1 == g_b0fe98[iVar1][0]) {
+                g_b0fe98[iVar1][1] = param_2;
                 break;
             }
             iVar1 = iVar1 + 1;
         } while (iVar1 < g_b12018_4a2);
     }
     if (iVar1 == iVar2) {
-        (&gLayoutDraft_b0fe98)[iVar2 * 2] = param_1;
-        (&gLayoutDraft_b0fe9c)[iVar2 * 2] = param_2;
+        g_b0fe98[iVar2][0] = param_1;
+        g_b0fe98[iVar2][1] = param_2;
         g_b12018_4a2 = iVar2 + 1;
     }
     iVar2 = 0;
     if (0 < g_b12014_4a2) {
-        piVar3 = &gLayoutDraft_b0ff38;
+        piVar3 = g_b0ff38_ent;
         while (*piVar3 != param_1) {
             iVar2 = iVar2 + 1;
             piVar3 = piVar3 + 6;
@@ -2852,7 +2729,7 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
             }
         }
         if (iVar2 != -1) {
-            (&gLayoutDraft_b0ff3c)[iVar2 * 6] = param_2;
+            g_b0ff38_ent[iVar2 * 6 + 1] = param_2;
         }
     }
     return;
@@ -2869,20 +2746,10 @@ extern float gBranchDraft_8a24b8;              // 0x8a24b8
 extern float gBranchDraft_8a2564;              // 0x8a2564
 extern float gBranchDraft_8a4000;              // 0x8a4000
 extern unsigned char gBranchAddress_b0eae2;    // 0xb0eae2
-extern unsigned char gBranchDraft_b0eaa8;      // 0xb0eaa8
-extern unsigned short gBranchDraft_b0eac4;     // 0xb0eac4
-extern void* gNextData_9151f0;                 // 0x9151f0
 unsigned int BranchBulkCall_853e0c();          // 0x853e0c
 void* GetModelInfoByName(void*, int*);      // 0x4cf9a0
 void BranchBulkCall_4a0c50(int);               // 0x4a0c50
 void BranchBulkCall_4a1dc0(int, unsigned int); // 0x4a1dc0
-
-// Field offsets follow the original object layout.
-class CBranchBulkView_49f47b {
-public:
-    void Func_4a2cb0();
-    void Func_4a50a0(float* param_2, float* param_3, int param_4, float param_5);
-};
 
 // 0x4a1210
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -2897,7 +2764,7 @@ void Func_4a1210() {
     int local_8;
 
     pvVar2 = FindPlayerVehicle((int)(-1), (bool)(false));
-    puVar3 = &gBranchDraft_b0eac4;
+    puVar3 = (unsigned short*)g_b0eac4;
     puVar5 = (unsigned short*)((intptr_t)pvVar2 + 0x43a);
     do {
         *puVar3 = *puVar5;
@@ -2905,7 +2772,7 @@ void Func_4a1210() {
         puVar5 = puVar5 + 1;
     } while ((intptr_t)puVar3 < ((uintptr_t)&gBranchAddress_b0eae2));
     if (*(int*)((intptr_t)pvVar2 + 0x590) == 0) {
-        puVar7 = &gBranchDraft_b0eaa8;
+        puVar7 = (unsigned char*)g_b0eaa8;
         iVar6 = -2;
         local_8 = 0x19;
         do {
@@ -2962,7 +2829,7 @@ void Func_4a1e40(unsigned int param_1, char* param_2) {
 
     iVar2 = 0;
     do {
-        iVar1 = _stricmp((const char*)(param_2), (const char*)((&gNextData_9151f0)[iVar2]));
+        iVar1 = _stricmp((const char*)(param_2), gShopTypeNames_9151f0[iVar2]);
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
                 iVar2 = (gta_missing_at(0x4a1ece, "unwritten call in bulk reconstruction"), (int)0);
@@ -2995,7 +2862,7 @@ void Func_4a25b0(unsigned int param_1, char* param_2, unsigned int param_3) {
 
     iVar2 = 0;
     do {
-        iVar1 = _stricmp((const char*)(param_2), (const char*)((&gNextData_9151f0)[iVar2]));
+        iVar1 = _stricmp((const char*)(param_2), gShopTypeNames_9151f0[iVar2]);
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
                 iVar2 = (gta_missing_at(0x4a2646, "unwritten call in bulk reconstruction"), (int)0);
@@ -3019,26 +2886,14 @@ LAB_004a262c:
     return;
 }
 
-// 0x4a2cb0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_49f47b::Func_4a2cb0() {
-    unsigned int* param_1 = (unsigned int*)this;
-    if (0 < (int)param_1[2]) {
-        if ((char)param_1[4] != '\0') {
-            (gta_missing_at(0x4a2ccb, "unwritten call in bulk reconstruction"));
-            (gta_missing_at(0x4a2ccb, "unwritten call in bulk reconstruction"));
-        }
-        *param_1 = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-    }
-    return;
-}
+// 0x4a2cb0 target: ??1CStuntJumpPool@@QAE@XZ
+CStuntJumpPool::~CStuntJumpPool() { Flush(); }
 
 // 0x4a50a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_49f47b::Func_4a50a0(float* param_2, float* param_3, int param_4, float param_5) {
+void CFx_b125e0::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
+    float* param_2 = &pos->x;
+    float* param_3 = &dir->x;
     int param_1 = (intptr_t)this;
     float fVar1;
     bool bVar2;
@@ -3123,66 +2978,50 @@ void CBranchBulkView_49f47b::Func_4a50a0(float* param_2, float* param_3, int par
     return;
 }
 
-extern unsigned char gCastDraft_b120dc;                                 // 0xb120dc
-extern unsigned int gCastDraft_b120d8;                                  // 0xb120d8
 void ShowGarageMessage(unsigned char*, short, unsigned short, short); // 0x44aa80
 void SetAtomicFlags(void*, short);                                 // 0x766a20
 
 // 0x4a3100
-unsigned char* Func_4a3100(int param_1) {
+tTagDesc* Func_4a3100(CEntity* param_1) {
     int iVar1;
 
     iVar1 = gPreRenderCount;
-    do {
-        if (iVar1 == 0) {
-            return (unsigned char*)0x0;
-        }
-        iVar1 = iVar1 + -1;
-    } while (*(int*)(&gCastDraft_b120d8 + iVar1 * 8) != param_1);
-    return reinterpret_cast<unsigned char*>(&gCastDraft_b120d8 + iVar1 * 8);
+    if (iVar1 != 0) {
+        do {
+            iVar1 = iVar1 + -1;
+            if (gTagDesc[iVar1].Entity == param_1)
+                return &gTagDesc[iVar1];
+        } while (iVar1 != 0);
+    }
+    return (tTagDesc*)0x0;
 }
 
 // 0x4a3340
-void Func_4a3340(int param_1, unsigned char param_2) {
-    bool bVar1;
-    int iVar2;
-    int iVar3;
-    unsigned char* puVar4;
-
-    bVar1 = false;
-    iVar3 = gPreRenderCount;
-    if (*(void**)(param_1 + 0x18) != (void*)0x0) {
-        SetAtomicFlags((void*)(*(void**)(param_1 + 0x18)), (short)((unsigned short)param_2));
-        iVar3 = gPreRenderCount;
+void Func_4a3340(CEntity* param_1, unsigned char param_2) { // CTagManager::SetAlpha
+    bool justTagged = false;
+    if (param_1->m_rwObject != (void*)0x0) {
+        SetAtomicFlags((void*)(param_1->m_rwObject), (short)((unsigned short)param_2));
     }
-    do {
-        iVar2 = gPreRenderCount;
-        if (iVar3 == 0) {
-            puVar4 = (unsigned char*)0x0;
-            goto LAB_004a3381;
-        }
-        iVar3 = iVar3 + -1;
-    } while (*(int*)(&gCastDraft_b120d8 + iVar3 * 8) != param_1);
-    puVar4 = reinterpret_cast<unsigned char*>(&gCastDraft_b120d8 + iVar3 * 8);
-LAB_004a3381:
-    if ((0xe4 < param_2) && ((unsigned char)puVar4[4] < 0xe5)) {
-        bVar1 = true;
+    tTagDesc* tag = FindPreRender_4a31(param_1); // sic: null when the entity isn't listed
+    if ((0xe4 < param_2) && (tag->Alpha < 0xe5)) {
+        justTagged = true;
     }
-    puVar4[4] = param_2;
+    tag->Alpha = param_2;
+    int numTags = gPreRenderCount;
     g_b1258c = 0;
-    iVar3 = iVar2;
-    while (iVar3 != 0) {
-        iVar3 = iVar3 + -1;
-        if (0xe4 < (unsigned char)(&gCastDraft_b120dc)[iVar3 * 8]) {
+    int i = numTags;
+    while (i != 0) {
+        i = i + -1;
+        if (0xe4 < gTagDesc[i].Alpha) {
             g_b1258c = g_b1258c + 1;
         }
     }
-    if ((bVar1) && (gCameraWideScreenOn == '\0')) {
-        if (g_b1258c == iVar2) {
+    if ((justTagged) && (gCameraWideScreenOn == '\0')) {
+        if (g_b1258c == numTags) {
             ShowGarageMessage((unsigned char*)("TAG_ALL"), (short)(-1), (unsigned short)(5000), (short)(-1));
             return;
         }
-        ShowGarageMessage((unsigned char*)("TAG_ONE"), (short)((short)g_b1258c), (unsigned short)(5000), (short)((short)iVar2));
+        ShowGarageMessage((unsigned char*)("TAG_ONE"), (short)((short)g_b1258c), (unsigned short)(5000), (short)((short)numTags));
     }
     return;
 }
@@ -3195,7 +3034,6 @@ float Func_4a7bd0(float arg0) {
     return AudioFloatAbs(arg0);
 }
 
-extern int g_b0ff38_ent[];   // 0xb0ff38: 0x18-byte entries, key at +0, value at +4
 extern float g_91521c_tbl[]; // 0x91521c
 extern int g_c3099c;         // 0xc3099c
 
@@ -3261,7 +3099,7 @@ found:
 // 0x4a15d0
 void Func_4a15d0() {
     void* d = (void*)gShopTypeNames_9151f0[gNextDraft_b12010];
-    gNextDraft_b12020 = 0;
+    g_b12020[0] = 0;
     int r = CAnimManager::GetAnimationBlockIndex((const char*)d);
     if (r != -1)
         SetModelIsDeletable(r + 0x63e7);
@@ -3389,8 +3227,8 @@ void Func_4a1850_lb8(const char* name) {
             strtok(0, g_8a3de8);
         row[1] = atoi(strtok(0, g_8a3de8));
         for (int i = 0; i < g_b12018_4a2; i++)
-            if ((unsigned int)row[0] == (&gLayoutDraft_b0fe98)[i * 2])
-                row[1] = (int)(&gLayoutDraft_b0fe98)[i * 2 + 1];
+            if (row[0] == g_b0fe98[i][0])
+                row[1] = g_b0fe98[i][1];
         g_b12014_4a2++;
     }
     FileClose(f);
@@ -3410,20 +3248,20 @@ int Func_4a3410(CEntity* e) {
     int i = gPreRenderCount;
     while (i != 0) {
         i--;
-        if (gPreRenderList_b120d8[i].entity == e)
-            return gPreRenderList_b120d8[i].value;
+        if (gTagDesc[i].Entity == e)
+            return gTagDesc[i].Alpha;
     }
-    return gPreRenderList_b120d8[0].value; // sic: falls back to entry 0 when not found
+    return gTagDesc[0].Alpha; // sic: falls back to entry 0 when not found
 }
 
 // 0x4a7b60
 void CFx_b125e0::Func_4a7b60() {
-    CFxEntityNode_49f* next;
-    for (CFxEntityNode_49f* n = (CFxEntityNode_49f*)m_entityFx.head; n; n = next) {
-        next = (CFxEntityNode_49f*)n->next;
+    FxEntitySystem* next;
+    for (FxEntitySystem* n = (FxEntitySystem*)m_entityFx.head; n; n = next) {
+        next = (FxEntitySystem*)n->next;
         m_entityFx.Remove((CListNode_4b0300*)n);
-        gFxManager.DestroyFxSystem(n->system);
-        n->~CFxEntityNode_49f();
+        gFxManager.DestroyFxSystem(n->m_System);
+        n->~FxEntitySystem();
         operator delete(n);
     }
 }

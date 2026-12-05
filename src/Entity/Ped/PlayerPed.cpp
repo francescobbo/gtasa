@@ -457,7 +457,7 @@ void CPlayerPed::Func_626e40(bool a1, bool a2, bool a3) {
         }
     }
     if (a2 && gPedGroups[idx].membership.CountFollowers() > 0) {
-        float f = ((CPedGroupMembership*)&gPedGroups[idx])->Func_616a20(); // asm: ecx = the group record (0xc96780 + idx * 0x2d4), not its membership at +0x8
+        float f = gPedGroups[idx].Func_616a20();
         int n = gPedGroups[idx].membership.CountFollowers();
         int id;
         if (!a1) {

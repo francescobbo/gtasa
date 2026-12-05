@@ -90,7 +90,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(void* pp, int prio, void* ev) {
             return false;
         abort = true;
     } else
-        abort = (sub->GetTaskType() == 0x329 && e && e->GetEventType() == 9 && ((CEvent*)e)->Func_4b33e0()) || (sub->GetTaskType() == 0xce && e && e->GetEventType() == 9 && ((CEvent*)e)->Func_4b33e0());
+        abort = (sub->GetTaskType() == 0x329 && e && e->GetEventType() == 9 && ((CEventDamage*)e)->Func_4b33e0()) || (sub->GetTaskType() == 0xce && e && e->GetEventType() == 9 && ((CEventDamage*)e)->Func_4b33e0());
     if (abort) {
         bool r = sub->MakeAbortable(ped, 1, e);
         if (r) {

@@ -10,7 +10,7 @@ class CEntity;
 // Event classes derived from CEvent / CEventEditableResponse (RTTI names; vtable addresses in comments).
 // One declaration per class, unified from the per-unit declarations of the bulk lifters
 // (tools/lowhang). Members are only what matched code proves; slot names: see the base headers.
-class COwned;
+class CTask;
 // Three floats copied as a unit (ctor arguments by reference); placeholder name.
 struct Vec3 {
     float x, y, z;
@@ -20,6 +20,9 @@ class CEventAcquaintancePed : public CEventEditableResponse { // vtable 0x8a4d34
 public:
     CEventAcquaintancePed(CPed* ped); // 0x4b7090
     ~CEventAcquaintancePed();
+    // the original builds it in a stack buffer and calls ctor and dtor out of line (unit_61bb76.cpp)
+    void* Func_4b7090(CPed* ped);
+    void Func_4b7100();
     bool AffectsPed(void* ped);            // 0x4b72b0
     bool AffectsPedGroup(void* group);     // 0x4b71e0
     bool TakesPriorityOver(CEvent* other); // 0x4b7160
@@ -42,8 +45,8 @@ public:
 
 class CEventAcquaintancePedHate : public CEventAcquaintancePed { // vtable 0x8a2194
 public:
-    CEventAcquaintancePedHate(CPed* ped) : CEventAcquaintancePed(ped) {} // inlined: 0x4b7090 then the vtable store (0x43c1f0)
-    ~CEventAcquaintancePedHate() {}                                             // inlined: vtable store then 0x4b7100 (out-of-line copy 0x422110)
+    CEventAcquaintancePedHate(CPed* ped) : CEventAcquaintancePed(ped) {} // inlined: the base ctor, then the vtable store (0x43c1f0)
+    ~CEventAcquaintancePedHate() {}                                             // inlined: vtable store, then the base dtor (out-of-line copy 0x422110)
     static void* operator new(size_t size);                                     // 0x4bd3d0 the event pool
     static void operator delete(void* p);                                       // 0x4bd3e0 (out of line here)
     CEvent* CloneEditable();                                                    // 0x422130
@@ -120,6 +123,9 @@ class CEventBuildingCollision : public CEvent { // vtable 0x8a4754
 public:
     CEventBuildingCollision(short piece, float impulse, CEntity* building, float* a, float* b, short mode); // 0x4b4700
     ~CEventBuildingCollision();
+    // the original builds it in a stack buffer and calls ctor and dtor out of line (unit_61bb76.cpp)
+    void* Func_4b4700(short piece, float imp, CEntity* e, CVector* n, CVector* p, short mode);
+    void Func_4b47e0();
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -140,6 +146,9 @@ class CEventCarUpsideDown : public CEvent { // vtable 0x8a517c
 public:
     CEventCarUpsideDown(CEntity* veh); // 0x4b9600
     ~CEventCarUpsideDown();
+    // the original builds it in a stack buffer and calls ctor and dtor out of line (unit_667c00.cpp)
+    void Func_4b9600(CEntity* veh);
+    void Func_4b9690();
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -301,7 +310,8 @@ public:
 
 class CEventEscalator : public CEvent { // vtable 0x8b7a0c
 public:
-    CEventEscalator() {}                    // inlined into Clone (out-of-line CEvent ctor 0x4b3720, then the vtable store)
+    CEventEscalator() {}                    // inlined into Clone (out-of-line CEvent ctor, then the vtable store)
+    // 0x61f000: the implicit dtor's deleting form (out-of-line CEvent dtor 0x4b3770, then operator delete)
     CEvent* Clone();                        // 0x61efb0
     static void* operator new(size_t size); // 0x4bd3d0 the event pool (out of line, cdecl)
     static void operator delete(void* p);   // 0x4bd3e0
@@ -559,7 +569,12 @@ public:
 
 class CEventLeaderEntryExit : public CEventAreaCodes { // vtable 0x8a2ab4
 public:
-    CEventLeaderEntryExit(CPed* ped) : CEventAreaCodes(ped) {} // inlined: vtable store after call 0x4b9b80 (0x440c00)
+#ifdef CEVENTLEADERENTRYEXIT_CTOR_OUT_OF_LINE
+    CEventLeaderEntryExit(CPed* ped); // 0x440b90: the unit that has the out-of-line copy defines this macro
+#else
+    CEventLeaderEntryExit(CPed* ped) : CEventAreaCodes(ped) {} // inlined: vtable store after the base ctor call (0x440c00)
+#endif
+    ~CEventLeaderEntryExit() {} // ??_G 0x440c70 stores the vtable, then calls ~CEventAreaCodes
     static void* operator new(size_t size);                    // 0x4bd3d0 the event pool (out of line, cdecl)
     static void operator delete(void* p);                      // 0x4bd3e0
     int GetEventType();
@@ -661,7 +676,7 @@ typedef char CEventObjectCollision_size_check[sizeof(CEventObjectCollision) == 0
 
 class CEventOnFire : public CEvent { // vtable 0x8b79c4
 public:
-    CEventOnFire() {}                       // 0x61b990 (CEvent ctor 0x4b3720, then the vtable store)
+    CEventOnFire() {}                       // 0x61b990 (the out-of-line CEvent ctor, then the vtable store)
     ~CEventOnFire() {}                      // 0x61b9b0
     static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);   // 0x4bd3e0
@@ -677,6 +692,9 @@ class CEventPassObject : public CEvent { // vtable 0x8baa0c
 public:
     CEventPassObject(class CEntity* e, bool b); // 0x686230
     ~CEventPassObject();                        // 0x6862b0
+    // the original builds it in a stack buffer and calls ctor and dtor out of line (TaskComplexGangFollower.cpp)
+    void* Func_686230(CPed* ped, int a);
+    void Func_6862b0();
     static void* operator new(size_t size);     // 0x4bd3d0 the event pool
     static void operator delete(void* p);       // 0x4bd3e0
     CEvent* Clone();                            // 0x686330
@@ -898,7 +916,7 @@ public:
     bool IsValid(void* p);                  // 0x4b8390
     virtual CTask* CloneScriptTask();      // 0x4b8370 slot 16: a copy of the task (or 0)
     int field_c;                           // +0xc
-    COwned* field_10;                      // +0x10 the task, deleted in the dtor
+    CTask* field_10;                       // +0x10 the task, deleted in the dtor
     bool field_14;                         // +0x14
 };
 
@@ -990,6 +1008,9 @@ class CEventVehicleCollision : public CEvent { // vtable 0x8a4674
 public:
     CEventVehicleCollision(short piece, float impulse, CEntity* e, const CVector& normal, const CVector& point, char a, short b); // 0x4b4070
     ~CEventVehicleCollision();
+    // the original builds it in a stack buffer and calls ctor and dtor out of line (unit_61bb76.cpp)
+    void* Func_4b4070(short piece, float imp, CEntity* e, CVector* n, CVector* p, int a, short b);
+    void Func_4b4150();
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -1132,6 +1153,9 @@ class CEventSoundQuiet : public CEventEditableResponse { // vtable 0x8b6ea4
 public:
     CEventSoundQuiet(CEntity* entity, float level, int time, CVector* pos); // 0x5fc2f0
     ~CEventSoundQuiet();                                                 // 0x5faa00
+    // the original builds it in a stack buffer and calls ctor and dtor out of line (unit_61bb76.cpp)
+    void* Func_5fc2f0(CEntity* e, float level, int time, CVector* pos);
+    void Func_5faa00();
     static void* operator new(size_t size);                              // 0x4bd3d0 the event pool
     static void operator delete(void* p);                                // 0x4bd3e0 (out of line here)
     CEvent* CloneEditable();                                             // 0x5fc3a0

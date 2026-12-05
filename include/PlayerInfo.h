@@ -23,7 +23,9 @@ public:
     bool Func_5ef770();                      // 0x5ef770 load (0x5ee030)
     void Func_5617d0(int a);                 // 0x5617d0
     void Func_561860(int a);                 // 0x561860
+    void SetPlayerSkin(char* name);          // 0x5647a0 name from gta-reversed: copies the skin name, drops the old skin texture, loads the new
     void Clear();                            // 0x562170 (from unit_5d7270.cpp)
+    unsigned int* Func_462910(const CPlayerInfo* src); // 0x462910 member-wise copy of src (a CPlayerInfo) into this, written as a word copy (src.m_PlayerData: 0x460b10)
     void Func_5626e0(int player);            // 0x5626e0 (from unit_560fe0.cpp, World.cpp 0x57da00)
     CPlayerInfo();                           // 0x5648d0 (from unit_560fe0.cpp)
     void Func_561310();                      // 0x561310
@@ -53,7 +55,11 @@ public:
     unsigned field_e0;   // +0xe0 game time (0x45f3e0)
     int field_e4; // +0xe4 game time of the last damage taken (0x4bdb30)
     int field_e8; // +0xe8 game time (0x4b4d60)
-    char pad_ec[0x118 - 0xec];
+    char pad_ec[0x104 - 0xec];
+    unsigned field_104; // +0x104 scripts 0x7f1 (compared > 0)
+    char pad_108[4];
+    unsigned field_10c; // +0x10c scripts 0x7f2 (compared > 0)
+    char pad_110[0x118 - 0x110];
     int m_nBestCarTwoWheelsTimeMs;  // +0x118 gta-reversed (the six 4-byte statistics up to +0x130; scripts 0x4fc read them as an array)
     float m_fBestCarTwoWheelsDistM; // +0x11c
     int m_nBestBikeWheelieTimeMs;   // +0x120
@@ -79,7 +85,8 @@ public:
     unsigned char field_154; // +0x154 saved (0x5edf70)
     char pad_155;
     short field_156; // +0x156 saved (0x5edf70)
-    char pad_158[0x184 - 0x158];
+    char pad_158[0x164 - 0x158];
+    char m_skinName[0x20]; // +0x164 gta-reversed m_szSkinName (0x5647a0 strncpy 0x20 into it)
     void* field_184; // +0x184 skin texture (DestroyPlayerSkinTexture / RwTextureDestroy)
     char field_188;  // +0x188 (0x5618d0)
     char pad_189[3];

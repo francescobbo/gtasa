@@ -21,6 +21,8 @@ class CPtrVec {
 public:
     CPtrIter* Func_54c690(CPtrIter* p0); // 0x54c690 begin()
     CPtrIter* Func_54c6a0(CPtrIter* p0); // 0x54c6a0 end()
+    void Func_54c6f0(unsigned int* out, void* dst, void* src); // 0x54c6f0 moves [src, last) down to dst, *out = dst (an erase)
+    void Func_54c750();                                        // 0x54c750 last = first (a clear: the move of [last, last) is empty)
     void* first;                         // +0x0
     void* last;                          // +0x4
     void* end;                           // +0x8

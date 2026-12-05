@@ -14,7 +14,7 @@ public:
     void Draft_5491a0(void* pos, void* mat); // 0x5491a0 CreateFxSysForStrength: "fire"/"fire_med"/"fire_large" by +0x1c
     unsigned char field_0;                   // +0x0 flag bits (gta-reversed: active/script/noise/extinguished/firstgen); bits 2, 4 set by the ctor; 0, 1, 3 cleared
     char pad_1;
-    short field_2;           // +0x2 script reference index (gta-reversed m_ScriptReferenceIndex); the ctor stores 1
+    unsigned short field_2;  // +0x2 script reference index (gta-reversed m_ScriptReferenceIndex); the ctor stores 1
     CVector pos;             // +0x4 position (gta-reversed m_Position, paired by offset)
     class CEntity* field_10; // +0x10 entity on fire (gta-reversed m_EntityOnFire)
     class CEntity* field_14; // +0x14 its creator (0x65c3c0 reports the damage to it)

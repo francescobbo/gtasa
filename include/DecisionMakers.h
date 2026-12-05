@@ -12,6 +12,7 @@ struct CDecision_5dcab0 {
     void Reset();
     void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
     void Set(const CDecision_5dcab0* src);
+    CDecision_5dcab0& operator=(const CDecision_5dcab0& src); // 0x5d7430 Set(&src), returns this
     void Func_61c8f0(int task, const float* p, const int* f); // 0x61c8f0 the response into the first unused slot
     void Func_620600(int column, bool inVehicle, float ex1, float ex2, float ex3, int preferred, short* type, short* out2); // 0x620600
     int types[6];                                                                                                           // +0x0
@@ -29,15 +30,32 @@ struct CDecisionMaker_46a130 {
     void SetDecision(int event, const CDecision_5dcab0* source);                         // 0x61eee0
     void AddDecisionResponse(int event, int task, const float* probs, const int* flags); // 0x61ef40
     CDecision_5dcab0 decisions[41];
+    CDecisionMaker_46a130* Func_5dab40(const CDecisionMaker_46a130* src); // 0x5dab40 Set of every decision, returns this (an operator= by behaviour)
+};
+
+// A decision maker whose 41 decisions CDecisionMakers::CDecisionMakers builds inline (the original's constructor
+// has no destructor call and no unwinding for them, so they are not CDecisionMaker_46a130 members).
+struct CDecisionMakerDefaults {
+    CDecisionMakerDefaults() {
+        for (int i = 0; i < 41; i++)
+            decisions[i].Reset();
+    }
+    CDecision_5dcab0 decisions[41];
+    void Func_5d7450(const CDecisionMakerDefaults* src); // 0x5d7450 Set of every decision
 };
 
 class CDecisionMakers {
 public:
-    CDecisionMakers(); // 0x46a180 (unit_468550.cpp defines it as CDecisionMakers_5dcab0 with the defaults built inline)
+    CDecisionMakers(); // 0x46a180 (the defaults are built inline)
     void LoadEventMap(int* map, const char* name);                                                                                   // 0x5d8ea0
     int Func_61ae00(int a0);                                                                                                         // 0x61ae00 eventMap[a0]
     void Func_61cb60();                                                                                                              // 0x61cb60
     bool HasResponse(class CPed* ped, int* events, int n); // 0x6207d0
+    void Func_5dab80(const CDecisionMakerDefaults* src); // 0x5dab80 default0 = *src (Set of every decision)
+    void Func_5dabb0(const CDecisionMakerDefaults* src); // 0x5dabb0 default1 = *src
+    void Func_5dabe0(const CDecisionMakerDefaults* src); // 0x5dabe0 default2 = *src
+    void Func_5dac10(const CDecisionMakerDefaults* src); // 0x5dac10 default3 = *src
+    void Func_5dac40(const CDecisionMakerDefaults* src); // 0x5dac40 default4 = *src
     void Remove(int i);                                                                                                              // 0x6208d0
     int Add(const CDecision_5dcab0* src, unsigned char type, unsigned char group);                                                   // 0x6235b0  (from unit_622500.cpp)
     int Func_623650(int a0, int a1, int a2);                                                                                         // 0x623650  (from unit_4756df.cpp)
@@ -48,6 +66,9 @@ public:
     int field_0;                                                                                                                     // +0x0: count
     CDecisionMaker_46a130 makers[20];                                                                                                // +0x4
     int eventMap[96];                                                                                                                // +0xc034: event -> decision index (PedEvent.txt)
-    CDecisionMaker_46a130 defaults[5];                                                                                               // +0xc1b4
+    // +0xc1b4: RANDOM.ped, m_norm.ped, m_plyr.ped, RANDOM.grp, MISSION.grp; five members, not an array: the original
+    // expands the inline construction once per member (an array would be one loop)
+    CDecisionMakerDefaults default0, default1, default2, default3, default4;
+    CDecisionMakerDefaults& Default(int i) { return (&default0)[i]; }
 };
 extern CDecisionMakers* gDecisionMakers; // 0xc97e78

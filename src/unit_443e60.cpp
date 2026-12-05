@@ -811,7 +811,7 @@ int GangWarFightingGoingOn() {
     return 1;
 }
 
-extern float g_9e2654_446, g_9e2658;                    // 0x9e2654, 0x9e2658: a position (x, y)
+extern CVector gAttackPos_9e2654;                      // 0x9e2654: a position, the gang war attack target (x, y, z)
 extern int g_9e2624_446;                                // 0x9e2624: a gang index
 CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // with 0x9e25ec set and the player within 150 m (2D) of 0x9e2654, the gang 0x9e2624 joins the mask
@@ -821,8 +821,8 @@ void AddGangNearPosition(unsigned* mask) {
         return;
     CVector t;
     CVector* p = FindPlayerCoors(&t, -1);
-    float dx = p->x - g_9e2654_446;
-    float dy = p->y - g_9e2658;
+    float dx = p->x - gAttackPos_9e2654.x;
+    float dy = p->y - gAttackPos_9e2654.y;
     if (sqrt(dy * dy + dx * dx) < 150.0f)
         *mask |= 1 << g_9e2624_446;
 }
@@ -1008,12 +1008,10 @@ void EndGangWar(char b) {
 // gang wars (CGangWars::Update-like; name unproven): state 0x9e2604 (attack waves 1..6 against the zone
 // 0x9e2628), 0x9e25ec (the player's own attack: 1 driving there, 2 fighting), timers 0x9e2600 / 0x9e25f4 /
 // 0x9e25e4 / 0x9e25e8, the zone blip 0x9e2638
-extern float g_9e2654_4495;                                                                       // 0x9e2654 attack target x
-extern float g_9e2658;                                                                            // 0x9e2658 attack target y
 extern int g_9e25f8_4495;                                                                         // 0x9e25f8 wave base
 extern unsigned g_9e2600_4495;                                                                    // 0x9e2600
 extern unsigned g_9e25f4_4495;                                                                    // 0x9e25f4 last time the player was in the zone
-extern char* g_9e2628_4495;                                                                       // 0x9e2628 the zone
+extern CZone* g_9e2628_4495;                                                                      // 0x9e2628 the zone
 extern int g_9e2638_4495;                                                                         // 0x9e2638 blip
 extern int g_9e25e4_4495;                                                                         // 0x9e25e4
 extern short gWeatherRegion;                                                                      // 0xd0d064 weather region
@@ -1115,13 +1113,13 @@ void UpdateGangWars() {
     if (g_9e2604 != 0) {
         // the player stays within 50 m of the zone rectangle (or indoors)
         bool inside = true;
-        if ((double)*(short*)(g_9e2628_4495 + 0x10) - 50.0 > FindPlayerCoors(&c1, -1)->x)
+        if ((double)g_9e2628_4495->x1 - 50.0 > FindPlayerCoors(&c1, -1)->x)
             inside = false;
-        else if ((double)*(short*)(g_9e2628_4495 + 0x16) + 50.0 < FindPlayerCoors(&c2, -1)->x)
+        else if ((double)g_9e2628_4495->x2 + 50.0 < FindPlayerCoors(&c2, -1)->x)
             inside = false;
-        else if ((double)*(short*)(g_9e2628_4495 + 0x12) - 50.0 > FindPlayerCoors(&c3, -1)->y)
+        else if ((double)g_9e2628_4495->y1 - 50.0 > FindPlayerCoors(&c3, -1)->y)
             inside = false;
-        else if ((double)*(short*)(g_9e2628_4495 + 0x18) + 50.0 < FindPlayerCoors(&c4, -1)->y)
+        else if ((double)g_9e2628_4495->y2 + 50.0 < FindPlayerCoors(&c4, -1)->y)
             inside = false;
         if (gCurrArea != 0 || inside)
             g_9e25f4_4495 = gTimeMs;
@@ -1162,7 +1160,7 @@ void UpdateGangWars() {
             break;
         case 1: {
             CVector* p = FindPlayerCoors(&c4, -1);
-            float dx = p->x - g_9e2654_4495, dy = p->y - g_9e2658;
+            float dx = p->x - gAttackPos_9e2654.x, dy = p->y - gAttackPos_9e2654.y;
             if ((float)sqrt(dy * dy + dx * dx) < 70.0f) {
                 if (Func_448290_4495(0)) {
                     g_9e25e4_4495 += 30000;
@@ -1221,7 +1219,7 @@ void UpdateGangWars() {
     if (!g_9e25ec)
         return;
     CVector* p = FindPlayerCoors(&c4, -1);
-    float dx = p->x - g_9e2654_4495, dy = p->y - g_9e2658;
+    float dx = p->x - gAttackPos_9e2654.x, dy = p->y - gAttackPos_9e2654.y;
     if (!((float)sqrt(dx * dx + dy * dy) < 150.0f))
         g_9e2632 = 0;
     else if (!g_9e2632) {
@@ -1248,9 +1246,9 @@ tHandlingData* CHandlingMgr::Func_449ea0(unsigned char id) { return &m_aVehicleH
 // 0x449f40
 void CGarage::Func_449f40(unsigned char a0) { m_nDoorState = a0; }
 
-extern char gCarColours[]; // 0xbc5bc0
+extern unsigned gCarColours[]; // 0xbc5bc0 (RGBA)
 // 0x449f70
-int Func_449f70(int a0) { return a0 * 4 + (intptr_t)gCarColours; }
+int Func_449f70(int a0) { return (intptr_t)&gCarColours[a0]; }
 
 // 0x449f80
 void Func_449f80(char a0, char a1) {
@@ -1268,31 +1266,19 @@ extern float g_9146b8;            // 0x9146b8
 // 0x899310 target: ??__Eg_9e2370@@YAXXZ
 float g_9e2370 = g_9146b8 * 10.0; // 0x9e2370
 
-// 0x899330 target: ??__Eg_9e2458@@YAXXZ
-// 0x89d260 target: ??__Fg_9e2458@@YAXXZ
-CStatic_444ba0 g_9e2458[13]; // 0x9e2458
+// the stored weapons of the player ped (StorePedsWeapons 0x444a90, RestorePedsWeapons 0x444ac0); name from gta-reversed's CGameLogic::SavedWeapons
+// 0x899330 target: ??__EgSavedWeapons@@YAXXZ
+// 0x89d260 target: ??__FgSavedWeapons@@YAXXZ
+CWeapon gSavedWeapons[13]; // 0x9e2458
 
-// Field offsets follow the original object layout.
-class CBulkView_443e60 {
-public:
-    int Func_4471f0(int param_2);
-};
-
-// 0x4471f0
-int CBulkView_443e60::Func_4471f0(int param_2) {
-    int* param_1 = (int*)this;
-    int iVar1;
-
-    iVar1 = (param_2 - *param_1) / 0x7c4;
-    return (unsigned int)*(unsigned char*)(param_1[1] + iVar1) + iVar1 * 0x100;
-}
+// 0x4471f0 target: ?GetRef@?$ObjectPool@VCPed@@@@QAEHPAVCPed@@@Z
+template int ObjectPool<CPed>::GetRef(CPed* p);
 
 extern float gGlobalDraft_8a24b8;          // 0x8a24b8
 extern float gGlobalDraft_9e25fc;          // 0x9e25fc
-extern unsigned char gGlobalDraft_9e2633;  // 0x9e2633
+extern char gGlobalDraft_9e2633;           // 0x9e2633
 extern unsigned char gGlobalDraft_c100bc;  // 0xc100bc
-extern unsigned char gGlobalDraft_c101ac;  // 0xc101ac
-extern unsigned int gGlobalDraft_9e2608;   // 0x9e2608
+extern char gGlobalDraft_c101ac;           // 0xc101ac
 
 // 0x443e90
 void Func_443e90() {
@@ -1309,8 +1295,7 @@ void Func_443e90() {
 
 bool NextBulkCall_469de0();               // 0x469de0
 extern float gNextDraft_9e25fc;           // 0x9e25fc
-extern unsigned char gNextDraft_9e2633;   // 0x9e2633
-extern unsigned int gNextDraft_9e2608;    // 0x9e2608
+extern char gNextDraft_9e2633;            // 0x9e2633
 extern unsigned char gNextDraft_c2eff1[]; // 0xc2eff1
 
 // 0x443ef0
@@ -1357,7 +1342,7 @@ void Func_4467b0(int param_1) {
             iVar2 = 0;
             if (0 < count) {
                 do {
-                    if (gNextDraft_c2eff1[(unsigned int)(unsigned short)(&(*(unsigned short*)&gZones))[(&gNextDraft_9e2608)[iVar2] * 0x10] * 0x11 + param_1] > 0) {
+                    if (gNextDraft_c2eff1[(unsigned int)(unsigned short)*(unsigned short*)gZones[g_9e2608_446[iVar2]] * 0x11 + param_1] > 0) {
                         gNextDraft_9e25fc = gNextDraft_9e25fc + g_8a1dc0;
                         return;
                     }
@@ -1372,44 +1357,39 @@ void Func_4467b0(int param_1) {
     return;
 }
 
-extern float gLayoutAddress_9e25c4;      // 0x9e25c4
-
-struct Block7_444a90 {
-    unsigned int w[7];
-}; // 28-byte block copy (rep movsd)
 
 // 0x444a90
 void Func_444a90(int param_1) {
-    char* dst = (char*)&gLayoutDraft_9e2458;
-    char* src = (char*)(param_1 + 0x5a0);
+    CWeapon* dst = gSavedWeapons;
+    CWeapon* src = ((CPed*)(intptr_t)param_1)->m_weapons;
     do {
-        *(Block7_444a90*)dst = *(Block7_444a90*)src;
-        dst += 0x1c;
-        src += 0x1c;
-    } while ((intptr_t)dst < (intptr_t)&gLayoutAddress_9e25c4);
+        *dst = *src; // 28-byte block copy (rep movsd)
+        dst++;
+        src++;
+    } while ((intptr_t)dst < (intptr_t)(gSavedWeapons + 13)); // signed, as the original
 }
 
 // 0x4456e0
 void Func_4456e0(char param_1) {
     void* pvVar1;
-    unsigned int* puVar2;
+    CWeapon* puVar2;
     int iVar3;
-    unsigned int* puVar4;
-    unsigned int* puVar5;
+    CWeapon* puVar4;
+    CWeapon* puVar5;
     unsigned int* puVar6;
     int iVar7;
     int iVar8;
     int iVar9;
 
     pvVar1 = (char*)FindPlayerPed((int)(0));
-    puVar2 = (unsigned int*)((intptr_t)pvVar1 + 0x5a0);
-    puVar4 = &gLayoutDraft_9e2458;
+    puVar2 = ((CPed*)pvVar1)->m_weapons;
+    puVar4 = gSavedWeapons;
     do {
-        puVar5 = puVar4 + 7;
-        memcpy(puVar4, puVar2, 7 * sizeof(unsigned int));
-        puVar2 = puVar2 + 7;
+        puVar5 = puVar4 + 1;
+        memcpy(puVar4, puVar2, sizeof(CWeapon));
+        puVar2 = puVar2 + 1;
         puVar4 = puVar5;
-    } while ((intptr_t)puVar5 < ((uintptr_t)&gLayoutAddress_9e25c4));
+    } while ((intptr_t)puVar5 < (intptr_t)(gSavedWeapons + 13));
     if (param_1 != '\0') {
         iVar3 = 0;
         do {
@@ -1468,7 +1448,7 @@ void Func_4494b0() {
 // Drafted functions (25 functions)
 // ============================================================================
 
-extern int gPathFind_9e7294_d[];                // 0x9e7294
+extern char* gPathNodes[];                       // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern unsigned char gClockHours_bfd4c7_d;      // 0xbfd4c7
 extern unsigned char gClockMinutes_bfd4c6_d;    // 0xbfd4c6
 extern unsigned char gClockDay_bfd4c3_d;        // 0xbfd4c3
@@ -1478,7 +1458,6 @@ extern int g_945d98_d[];                        // 0x945d98
 extern short g_c9c018_d[];                      // 0xc9c018
 extern int g_9e2660_d;                          // 0x9e2660
 extern unsigned char* g_9e262c_d;               // 0x9e262c
-extern int g_9e265c_d;                          // 0x9e265c
 extern float g_9e2620_d;                        // 0x9e2620
 extern unsigned char g_944164_d[];              // 0x944164
 extern unsigned char g_944170_d[];              // 0x944170
@@ -1551,7 +1530,6 @@ int Call_853e0c_d();                                                         // 
 int Call_853e30_d();                                                         // 0x853e30
 int Call_5a09f0_d(int, float, float, float, unsigned int, int, const char*); // 0x5a09f0
 int Call_5a09f0_v(int, CVector, int, unsigned int, const char*);             // 0x5a09f0 (the position passed by value)
-extern CVector gAttackPos_9e2654;                                            // 0x9e2654: the x, y, z words of g_9e2654_4495, g_9e2658, g_9e265c_d
 void Call_5a0f50_d(int, int);                                                // 0x5a0f50
 void* Call_639c00_d(int);                                                    // 0x639c00
 void Call_408b00_d(int, int);                                                                                          // 0x408b00
@@ -1569,7 +1547,7 @@ char Func_4317b0_41e(char*, CVector*, int, int);                                
 void SetUpCarOccupants(int, int, int, int, int, int);                                                                      // 0x422980
 unsigned GetPedTypeBit(int);                                                                                           // 0x6251d0
 int CreateCar(int, float, float, float, int);                                                                      // 0x434170
-unsigned char* GetZoneInfo(CVector*, char**);                                                                        // 0x585e90
+unsigned char* GetZoneInfo(CVector*, CZone**);                                                                        // 0x585e90
 
 void Func_73b830(); // 0x73b830
 
@@ -1632,18 +1610,18 @@ void CGameLogic_PassTime(int minutes) {
 // 0x444ac0
 void RestorePedsWeapons(char* ped) {
     ((CPlayerPed*)ped)->RemoveAllWeapons();
-    unsigned int* slot = &gLayoutDraft_9e2458;
+    CWeapon* slot = gSavedWeapons;
     do {
-        int info1 = GetWeaponInfo(*slot, 1);
+        int info1 = GetWeaponInfo(slot->type, 1);
         int model1 = *(int*)(info1 + 0xc);
-        int info2 = GetWeaponInfo(*slot, 1);
+        int info2 = GetWeaponInfo(slot->type, 1);
         int model2 = *(int*)(info2 + 0x10);
         if ((model1 == -1 || gStreamingInfo[model1].loadState == 1) &&
             (model2 == -1 || gStreamingInfo[model1].loadState == 1)) {
-            ((CPed*)ped)->GiveWeapon((int)*slot, (int)slot[3], 1);
+            ((CPed*)ped)->GiveWeapon(slot->type, slot->total, 1);
         }
-        slot += 7;
-    } while ((intptr_t)slot < (intptr_t)&gLayoutAddress_9e25c4);
+        slot++;
+    } while ((intptr_t)slot < (intptr_t)(gSavedWeapons + 13));
 }
 
 // 0x444e10
@@ -1861,18 +1839,18 @@ bool PickZoneToAttack() {
                         if (outsideBox) {
                             unsigned char* targetInfo = (unsigned char*)((char(*)[0x11])&gZoneInfos)[(unsigned short)coords[6]];
                             if (targetInfo[1] > 15) {
-                                float distZones = Call_586140_d(gNavigZones_c309a0[zoneIdx], coords - 8);
+                                float distZones = Call_586140_d(&gNavigZones_c309a0[zoneIdx],coords - 8);
                                 if (distZones < 1e+01f) {
                                     g_9e262c_d = targetInfo;
                                     g_9e2624_446 = (info[2] < info[0]) ? 0 : 2;
-                                    g_9e2628_4495 = (char*)(coords - 8);
-                                    g_9e2654_4495 = (float)((int)coords[3] + (int)coords[0]) * (float)0.5;
-                                    g_9e2658 = (float)((int)coords[4] + (int)coords[1]) * (float)0.5;
-                                    g_9e265c_d = 1e+01f;
+                                    g_9e2628_4495 = (CZone*)(coords - 8);
+                                    gAttackPos_9e2654.x = (float)((int)coords[3] + (int)coords[0]) * (float)0.5;
+                                    gAttackPos_9e2654.y = (float)((int)coords[4] + (int)coords[1]) * (float)0.5;
+                                    gAttackPos_9e2654.z = 1e+01f;
                                     CVector tmp;
                                     CVector* p = FindPlayerCoors(&tmp, -1);
-                                    float dx = g_9e2654_4495 - p->x;
-                                    float dy = g_9e2658 - p->y;
+                                    float dx = gAttackPos_9e2654.x - p->x;
+                                    float dy = gAttackPos_9e2654.y - p->y;
                                     float d = (float)sqrt(dx * dx + dy * dy);
                                     if (d > (float)60.0) {
                                         return true;
@@ -1905,29 +1883,29 @@ void CheerVictory() {
     // the ped's group record (ped->m_playerData->group index) gives the out-param ped
     gPedGroups[ped->m_playerData->m_nPlayerGroup].Func_616ae0(&flag);
     if (flag != 0) {
-        if (_stricmp(g_9e2628_4495, "CHC") == 0) {
+        if (_stricmp(g_9e2628_4495->name, "CHC") == 0) {
             flag->Say(0xd0, 0, 1.0f, 0, 0, 0);
-        } else if (_stricmp(g_9e2628_4495, "LFL") == 0) {
+        } else if (_stricmp(g_9e2628_4495->name, "LFL") == 0) {
             flag->Say(0xd1, 0, 1.0f, 0, 0, 0);
-        } else if (_stricmp(g_9e2628_4495, "EBE") == 0) {
+        } else if (_stricmp(g_9e2628_4495->name, "EBE") == 0) {
             flag->Say(0xd2, 0, 1.0f, 0, 0, 0);
-        } else if (_stricmp(g_9e2628_4495, "ELS") == 0) {
+        } else if (_stricmp(g_9e2628_4495->name, "ELS") == 0) {
             flag->Say(0xd3, 0, 1.0f, 0, 0, 0);
-        } else if (_stricmp(g_9e2628_4495, "JEF") == 0) {
+        } else if (_stricmp(g_9e2628_4495->name, "JEF") == 0) {
             flag->Say(0xd4, 0, 1.0f, 0, 0, 0);
-        } else if (_stricmp(g_9e2628_4495, "GLN") == 0) {
+        } else if (_stricmp(g_9e2628_4495->name, "GLN") == 0) {
             flag->Say(0xd5, 0, 1.0f, 0, 0, 0);
-        } else if (_stricmp(g_9e2628_4495, "IWD") == 0) {
+        } else if (_stricmp(g_9e2628_4495->name, "IWD") == 0) {
             flag->Say(0xd6, 0, 1.0f, 0, 0, 0);
-        } else if (_stricmp(g_9e2628_4495, "GAN") == 0) {
+        } else if (_stricmp(g_9e2628_4495->name, "GAN") == 0) {
             flag->Say(0xd7, 0, 1.0f, 0, 0, 0);
-        } else if (_stricmp(g_9e2628_4495, "LMEX") == 0) {
+        } else if (_stricmp(g_9e2628_4495->name, "LMEX") == 0) {
             flag->Say(0xd8, 0, 1.0f, 0, 0, 0);
-        } else if (_stricmp(g_9e2628_4495, "LIND") == 0) {
+        } else if (_stricmp(g_9e2628_4495->name, "LIND") == 0) {
             flag->Say(0xd9, 0, 1.0f, 0, 0, 0);
-        } else if (_stricmp(g_9e2628_4495, "PLS") == 0) {
+        } else if (_stricmp(g_9e2628_4495->name, "PLS") == 0) {
             flag->Say(0xda, 0, 1.0f, 0, 0, 0);
-        } else if (_stricmp(g_9e2628_4495, "SUN") == 0) {
+        } else if (_stricmp(g_9e2628_4495->name, "SUN") == 0) {
             flag->Say(0xdb, 0, 1.0f, 0, 0, 0);
         }
     }
@@ -1942,8 +1920,8 @@ void StartDefensiveGangWar() {
         CVector tmp;
         CVector* p = FindPlayerCoors(&tmp, -1);
         CVector d; // 12 bytes in the original frame (z unused)
-        d.x = p->x - g_9e2654_4495;
-        d.y = p->y - g_9e2658;
+        d.x = p->x - gAttackPos_9e2654.x;
+        d.y = p->y - gAttackPos_9e2654.y;
         float dist = d.x * d.x + d.y * d.y;
         dist = (float)sqrt(dist);
         g_9e25e4_4495 = (int)(dist * g_8a1c20 + gConst_8a30a8_d);
@@ -2278,7 +2256,7 @@ bool CreateDefendingGroup() {
         Call_408b00_d(gPedGroupModels[g_945d98_d[gang * 3]][0], 8);
         return false;
     }
-    if (!gPaths.ArePathsLoaded(g_9e2654_4495, g_9e2654_4495, g_9e2658, g_9e2658)) {
+    if (!gPaths.ArePathsLoaded(gAttackPos_9e2654.x, gAttackPos_9e2654.x, gAttackPos_9e2654.y, gAttackPos_9e2654.y)) {
         return false;
     }
     unsigned int nodeAddr = 0;
@@ -2288,7 +2266,7 @@ bool CreateDefendingGroup() {
     if ((short)packed == -1) {
         return false;
     }
-    int nodePtr = gPathFind_9e7294_d[packed & 0xffff] + (int)(packed >> 16) * 0x1c;
+    int nodePtr = (int)(intptr_t)gPathNodes[packed & 0xffff] + (int)(packed >> 16) * 0x1c;
     float scale = (float)0.125;
     CVector nodePos;
     nodePos.x = (float)(int)*(short*)(nodePtr + 8) * scale;
@@ -2357,7 +2335,7 @@ bool CreateDefendingGroup() {
     for (int k = 1; k <= 3; k++) {
         unsigned int carNode = 0;
         gPaths.Func_4533f0(&carNode, gAttackPos_9e2654, 0, 1e+02f, 0, 0, k, 0, 1, 0); // this = gPaths (the view had 0x9e7294)
-        int cNodePtr = gPathFind_9e7294_d[carNode & 0xffff] + (int)(carNode >> 16) * 0x1c;
+        int cNodePtr = (int)(intptr_t)gPathNodes[carNode & 0xffff] + (int)(carNode >> 16) * 0x1c;
         CVector cPos;
         cPos.x = (float)(int)*(short*)(cNodePtr + 8) * scale;
         cPos.y = (float)(int)*(short*)(cNodePtr + 10) * scale;

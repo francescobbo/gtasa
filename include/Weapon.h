@@ -7,6 +7,8 @@ struct CVector;
 
 // weapon info record: 80 of 0x70 at 0xd164e8 (GetWeaponInfo_7771e0)
 struct CWeaponInfo {
+    CWeaponInfo();  // 0x7771b0 empty
+    ~CWeaponInfo(); // 0x7771c0 empty
     int fireType; // +0x0 (from TaskSimplePlayerOnFoot.cpp)
     char pad_4[0x4];
     float range;                                 // +0x8 (squared against the target distance, 0x6456d0)
@@ -47,6 +49,7 @@ struct CWeaponInfo {
     char pad_6f;
 };
 typedef char CWeaponInfo_size_check[sizeof(CWeaponInfo) == 0x70 || sizeof(void*) != 4 ? 1 : -1];
+extern CWeaponInfo gWeaponInfos[80]; // 0xd164e8 (CWeaponInfo::aWeaponInfo in gta-reversed)
 // skill 0..3 picks record type + 25 / type / type + 36 / type + 47
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
 
@@ -90,3 +93,4 @@ public:
     int field_18; // +0x18
 };
 typedef char CWeapon_size_check[sizeof(CWeapon) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
+extern CWeapon gSavedWeapons[13]; // 0x9e2458 a copy of the player's 13 weapon slots (0x444a90 saves them, 0x4456e0 / 0x444ac0 give them back); defined in unit_443e60.cpp

@@ -16,7 +16,10 @@ class CPathFind {
 public:
     bool ArePathsLoaded(float minX, float maxX, float minY, float maxY); // 0x451690 (from unit_439140.cpp)
     bool Func_450bf0(char* node, char* other);                           // 0x450bf0 (from CarCtrl.cpp)
-    void Func_4512c0(float x0, float x1, float y0, float y1, int a4);                                                                     // 0x4512c0 (from Object.cpp)
+    void Func_451aa0(unsigned int node, unsigned int other);                                                                              // 0x451aa0 adds a link from node to other (address: area | index << 16)
+    void Func_454f70(short* out, int interior, short node);                                                                               // 0x454f70 (area + 0x40, node) of an interior id, else (-1)
+    void Func_454f40(unsigned int a, unsigned int b);                                                                                     // 0x454f40 Func_451aa0 both ways
+    void Func_4512c0(float x0, float x1, float y0, float y1, int a4);                                                                    // 0x4512c0 (from Object.cpp)
     void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7);                                         // 0x456ce0  (from TheScripts.cpp)
     void UnLoadNodes(int area);                                                                                                           // 0x4509e0  (from Streaming.cpp)
     void LoadNodes(void* stream, int area);                                                                                               // 0x456780  (from Streaming.cpp)

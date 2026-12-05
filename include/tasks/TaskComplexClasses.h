@@ -18,6 +18,7 @@
     {}
 #endif
 class CPed;
+class CCopPed;
 class CVehicle;
 struct CAccident;
 class CEntity;
@@ -576,6 +577,7 @@ public:
 
 public:
     CTaskComplexDiveFromAttachedEntityAndGetUp(int side); // 0x4987d0 (0x24) with a zero direction
+    ~CTaskComplexDiveFromAttachedEntityAndGetUp();        // 0x4988a0 deleting
 };
 
 class CTaskComplexEnterCar : public CTaskComplex { // vtable 0x8b96c0 (abstract: Clone, GetTaskType)
@@ -1618,14 +1620,22 @@ public:
 class CTaskComplexKillCriminal : public CTaskComplex { // vtable 0x8bbcfc
 public:
     CTaskComplexKillCriminal(int, int); // 0x6b9020
+    ~CTaskComplexKillCriminal();        // 0x6b90e0
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(void*, int, void*);
     void* CreateNextSubTask(void*);
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
-    char* field_c; // +0xc
-    char pad_10[0xf];
+    int Func_6b9570(CPed* ped, char flag); // 0x6b9570 nearest of the cop's 5 criminals to ped
+    bool Func_6b96c0(CPed* ped);           // 0x6b96c0 makes ped the current target when it qualifies
+    char* field_c; // +0xc the criminal
+    CCopPed* field_10; // +0x10 the cop (0x7a8 partner, 0x7ac criminals)
+    float field_14;    // +0x14 3.0 in the ctor
+    char field_18;     // +0x18 ctor flag
+    char field_19;     // +0x19
+    char field_1a;     // +0x1a
+    char pad_1b[4];
     char field_1f; // +0x1f
 };
 
@@ -3113,7 +3123,8 @@ public:
     CTask* Clone();
     void* CreateNextSubTask(void*);  // 0x6a1670
     void* CreateFirstSubTask(void*); // 0x6a1700
-    int field_c;                     // +0xc
+    __declspec(noinline) void Func_6a03e0(void* ped, void* ppPed); // 0x6a03e0 picks an interior info (+0x14) and its slot (+0x10) from the group at +0xc
+    int field_c;                     // +0xc InteriorGroup_c*
     int field_10;                    // +0x10
     int field_14;                    // +0x14
 };
@@ -3195,6 +3206,7 @@ public:
     }
     int GetTaskType();
     CTask* Clone();
+    CTaskInteriorUseInfo* Func_6a0e00(unsigned int a, unsigned int b, unsigned int c, unsigned char d); // 0x6a0e00 the out-of-line constructor, on raw memory
     bool MakeAbortable(void*, int, void*); // 0x6a0ee0
     void* CreateNextSubTask(void*);        // 0x6a1d50
     void* CreateFirstSubTask(void*);       // 0x6a0f20

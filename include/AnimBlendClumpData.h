@@ -23,7 +23,7 @@ public:
     char Func_4dfaf0();                           // 0x4dfaf0
     void* link[2];                                // +0x0 the associations' list head: next, prev (the first association's link)
     int numFrames;                                // +0x8
-    void* pedPosition;                            // +0xc (gta-reversed m_PedPosition; only cleared here)
+    float* pedPosition;                           // +0xc (gta-reversed m_PedPosition, a CVector*: the root motion offset (x, y) the frame update callbacks add to, or 0)
     CAnimBlendFrameData* frames;                  // +0x10
 };
 typedef char CAnimBlendClumpData_size_check[sizeof(CAnimBlendClumpData) == 0x14 || sizeof(void*) != 4 ? 1 : -1];

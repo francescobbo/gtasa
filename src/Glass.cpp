@@ -11,7 +11,7 @@
 #include <d3d9.h>
 #include "Pool.h"
 #include "Matrix.h"
-#include "StaticObjects.h"
+#include "FallingGlassPane.h"
 #include "Object.h"
 #include "BaseModelInfo.h"
 #include "PtrList.h"
@@ -86,10 +86,10 @@ extern CAudioEngine gAudio;                                                  // 
 // one piece: moved (gravity; slowed when +0x6f), the rows spun; on reaching the ground a sound and,
 // unless slowed, four small particles
 // 0x738470
-void CStatic_738330::Update() {
+void CFallingGlassPane::Update() {
     if (gTimeMs < startTime)
         return;
-    CMatrix& m = *(CMatrix*)this;
+    CMatrix& m = m_Matrix;
     if (slow) {
         m.pos.x = m.pos.x + speed[0] * gTimeStep * 0.35;
         m.pos.y = speed[1] * gTimeStep * 0.35 + m.pos.y;
@@ -132,13 +132,12 @@ void CStatic_738330::Update() {
     }
 }
 
-extern CStatic_738330 g_cd2178[45]; // 0xcd2178
 // a free piece (none: 0)
 // 0x738710
-CStatic_738330* Func_738710() {
+CFallingGlassPane* Func_738710() {
     for (int i = 0; i < 45; i++)
-        if (!g_cd2178[i].active)
-            return &g_cd2178[i];
+        if (!gGlassPanes[i].active)
+            return &gGlassPanes[i];
     return 0;
 }
 
@@ -209,8 +208,8 @@ void Func_738a60(CPtrList* list, float* dist, CEntity** out, CVector pos) {
 // 0x738ba0
 void UpdatePieces() {
     for (int i = 0; i < 45; i++) {
-        char* p = (char*)&g_cd2178[i];
-        if (!g_cd2178[i].active || gTimeMs < g_cd2178[i].startTime)
+        char* p = (char*)&gGlassPanes[i];
+        if (!gGlassPanes[i].active || gTimeMs < gGlassPanes[i].startTime)
             continue;
         float ts = gTimeStep;
         if (p[0x6f]) {
@@ -270,7 +269,7 @@ CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b
 // the piece's triangle into the first batch (alpha from the view angle, fading in over 500 ms); with
 // +0x6e also into the second batch (alpha falling off from 30 to 40 away), uvs from the shape and size
 // 0x738e50
-void CStatic_738330::Render() {
+void CFallingGlassPane::Render() {
     CMatrix& m = *(CMatrix*)this;
     CVector pos = m.pos;
     CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -356,7 +355,7 @@ void CStatic_738330::Render() {
 }
 
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
-CStatic_738330* Func_738710();                                        // 0x738710
+CFallingGlassPane* Func_738710();                                        // 0x738710
 // breaks a pane (corner pos, sides s1 and s2) into pieces: a grid of up to 3x3 (1x1 when limit) cells of
 // five shapes each, thrown with speed plus a random part (and push away from centre); mode 1 delays each
 // piece by its distance from centre
@@ -396,7 +395,7 @@ void Func_739380(int mode, CVector pos, CVector s1, CVector s2, CVector speed, C
         for (unsigned j = 0; j < n2; j++) {
             float o2 = (float)j * len2 / fn2;
             for (unsigned k = 0; k < 5; k++) {
-                CStatic_738330* p = Func_738710();
+                CFallingGlassPane* p = Func_738710();
                 if (!p)
                     continue;
                 CMatrix& m = *(CMatrix*)p;
@@ -954,13 +953,13 @@ extern float g_94d0fc; // 0x94d0fc
 float g_cd2174 = g_94d0fc * 10.0; // 0xcd2174
 
 // 0x738330
-CStatic_738330::CStatic_738330() {
-    field_40 = 0;
-    field_44 = 0;
+CFallingGlassPane::CFallingGlassPane() {
+    m_Matrix.m_attached = 0;
+    m_Matrix.m_ownsAttached = 0;
 }
-// 0x89cb80 target: ??__Eg_cd2178@@YAXXZ
-// 0x89e020 target: ??__Fg_cd2178@@YAXXZ
-CStatic_738330 g_cd2178[45]; // 0xcd2178
+// 0x89cb80 target: ??__EgGlassPanes@@YAXXZ
+// 0x89e020 target: ??__FgGlassPanes@@YAXXZ
+CFallingGlassPane gGlassPanes[45]; // 0xcd2178
 
 extern unsigned short gSkyBot; // 0xc0f6ca
 extern unsigned short gSkyG;   // 0xc0f6cc
@@ -983,8 +982,8 @@ void Func_73a930() {
     RwRenderStateSet(0xb, 2);
     RwRenderStateSet(0xc, 1);
     for (int i = 0; i < 45; i++)
-        if (g_cd2178[i].active)
-            g_cd2178[i].Render();
+        if (gGlassPanes[i].active)
+            gGlassPanes[i].Render();
     Func_738840();
     Func_7388d0();
     Func_738970();

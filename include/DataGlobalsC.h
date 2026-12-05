@@ -1,13 +1,18 @@
 #pragma once
 #include "Messages.h" // gOnscreenTimers (0xca7340)
 #include "Shadows.h"  // CStaticShadow
+#include "Zone.h"     // CZone
+#include "PedStats.h" // CPedStat
+#include "ObjectInfo.h" // CObjectInfo
+#include "PlantSurfProp.h" // CPlantSurfProp
+#include "D3DLight9.h"     // D3DLIGHT9
 // Plain data globals at 0xc103f0..0xd266ac that no class owns yet: one declaration per address (the type the code proves).
 extern unsigned short gNumLevelZones_c2eb08; // 0xc2eb08
 extern unsigned short g_c2eff0; // 0xc2eff0
 extern unsigned int g_c2eff4; // 0xc2eff4
 extern unsigned short g_c30934; // 0xc30934
 extern char g_c30938_586[100]; // 0xc30938
-extern char gNavigZones_c309a0[][0x20]; // 0xc309a0
+extern CZone gNavigZones_c309a0[380]; // 0xc309a0
 extern char gZones[][0x20]; // 0xc309bc
 extern unsigned char gMouseInvert[2]; // 0xc33930
 extern unsigned char g_c33987_45f; // 0xc33987
@@ -39,24 +44,22 @@ extern char g_c36068_595[0x80]; // 0xc36068
 extern char gArr_c36168[0x190]; // 0xc36168
 extern int gField_c362fc; // 0xc362fc
 extern int gRadarTxds_c365f8[12*12]; // 0xc365f8
-extern char gBlips_c36858[175][0x28]; // 0xc36858
-extern char gRadarBlips_c3686c[0xaf][0x28]; // 0xc3686c
 extern int gPlugin_c41300; // 0xc41300
 extern char g_c41b12_p2; // 0xc41b12
-extern char gObjectData[]; // 0xc41b18
+extern CObjectInfo gObjectData[]; // 0xc41b18
 extern int gClothesModels_c4a2a8[10]; // 0xc4a2a8
 extern char g_c4fd30[][0x20]; // 0xc4fd30
-extern int g_c50f88[]; // 0xc50f88
+extern class CEntity* g_c50f88[50]; // 0xc50f88 the cutscene objects (CCutsceneObject*)
 extern float g_c51090_la[3]; // 0xc51090
 extern void* g_c510c4_5cd; // 0xc510c4
 extern char* gDirtTextures_c8fb38[16]; // 0xc8fb38
-extern float gLight_c8fc10[26]; // 0xc8fc10
+extern D3DLIGHT9 gLight_c8fc10; // 0xc8fc10 (the vehicle pipeline's directional light)
 extern int gDefaultEnvMat_5f4[3]; // 0xc8fc78
 extern int gPipeVehicle_c8fc84; // 0xc8fc84
 extern unsigned int* g_c8fc90_5f; // 0xc8fc90
 extern void* g_c8fd20; // 0xc8fd20
-extern int* g_c908e8_5f; // 0xc908e8
-extern int* g_c908ec_5f; // 0xc908ec
+extern class CPlantColEntEntry* g_c908e8_5f; // 0xc908e8 free list of the plant entity records
+extern class CPlantColEntEntry* g_c908ec_5f; // 0xc908ec used list
 extern void* gGrassTex_c908f0[8]; // 0xc908f0
 extern void* gGrassAtomics0_c90940[4]; // 0xc90940
 extern unsigned short gGroupIds_c96758[8]; // 0xc96758
@@ -64,7 +67,7 @@ extern char gPedGroups_c96788[][0x2d4]; // 0xc96788
 extern char gPedGroupIntel_p2[8][0x2d4]; // 0xc967b0
 extern unsigned short g_c97e3c[]; // 0xc97e3c
 extern unsigned char g_c97e64[20]; // 0xc97e64
-extern char* gPedStats_c98f84; // 0xc98f84
+extern CPedStat* gPedStats_c98f84; // 0xc98f84
 extern float g_c98fa0_426; // 0xc98fa0
 extern float g_c98fb0_62d; // 0xc98fb0
 extern int g_c98fd4; // 0xc98fd4
@@ -84,12 +87,10 @@ extern int g_ca5118_4ca[]; // 0xca5118
 extern char gRoute_ca64a0_s0[]; // 0xca64a0
 extern float g_ca6dc0_631; // 0xca6dc0
 extern char gGxtBuf[]; // 0xca7c48
-extern char gGeneratorsForced; // 0xca8970
-extern char g_ca8971_6f4; // 0xca8971
+extern unsigned char gGeneratorsForced; // 0xca8970
+extern unsigned char g_ca8971_6f4; // 0xca8971
 extern char gBikeHandling_cb5964[][0x40]; // 0xcb5964
-extern int gHelis; // 0xcb903c
 extern int g_cb9044; // 0xcb9044
-extern float g_cb9050; // 0xcb9050
 extern int gLastPlaneTime; // 0xcb918c
 extern int gNumTrackNodes_cb91c8[4]; // 0xcb91c8
 extern char g_cb92d0; // 0xcb92d0
@@ -99,7 +100,6 @@ extern int d6c_cb92d4; // 0xcb92d4
 extern unsigned char g_cbc000[]; // 0xcbc000
 extern unsigned char g_cbc800[]; // 0xcbc800
 extern unsigned char g_cbd000[]; // 0xcbd000
-extern unsigned int gWaterColour_723; // 0xcbd800
 extern float gWaterBlend_cbef20[2]; // 0xcbef20
 extern unsigned int gWaterWaveStart_721; // 0xcbef34
 extern int g_cbef3c; // 0xcbef3c
@@ -107,7 +107,7 @@ extern void* gSeabedRaster_cbef40; // 0xcbef40
 extern int g_cbef44; // 0xcbef44
 extern int g_cbef4c; // 0xcbef4c
 extern void* gPlantSurfBySurface[0xb2]; // 0xcc3f68
-extern unsigned short g_cc4230_5f[]; // 0xcc4230
+extern CPlantSurfProp g_cc4230_5f[]; // 0xcc4230 (the table of plant surface properties; the count is at 0xcc5dcc)
 extern float gScrPos[0x40]; // 0xcc5dd0
 extern int gScrPairs[]; // 0xcc6010
 extern char g_cc6090[]; // 0xcc6090
@@ -131,16 +131,10 @@ extern unsigned char g_cdb201_d; // 0xcdb201
 extern void* gTex_cdb308; // 0xcdb308
 extern void* gTex_cdb310; // 0xcdb310
 extern CStaticShadow gStaticShadows_ce4f30[48]; // 0xce4f30
-extern void* gMarkerDiamond_ce94c0; // 0xce94c0
 extern char g_ce94e9; // 0xce94e9
-extern int g_ce94f0; // 0xce94f0
+extern unsigned int g_ce94f0; // 0xce94f0
 extern bool gMirrorsInit; // 0xce9505
-extern char gRecords16[16][0x2c]; // 0xce9510
-extern char gCheckpoints_ce9528[16][0x2c]; // 0xce9528
-extern int g_ce97d0_752[0x55]; // 0xce97d0
-extern char gMarkerRecs_cebf20[32][0x38]; // 0xcebf20
-extern char g_ced020[5][0x1c]; // 0xced020
-extern struct CListRec_759* gRecUsed_d0bba4; // 0xd0bba4
+extern struct CStencilShadowObject* gRecUsed_d0bba4; // 0xd0bba4
 extern char g_d0d000; // 0xd0d000
 extern unsigned char gLightningFlash; // 0xd0d001
 extern int g_d0d014; // 0xd0d014
@@ -155,7 +149,7 @@ extern float gAmbientCol[4]; // 0xd13c2c
 extern char* gAmbientLight; // 0xd13c40
 extern char* gDirLight; // 0xd13c44
 extern char* gExtraLights[6]; // 0xd13c48
-extern char* g_d14058; // 0xd14058
+extern struct CVector* g_d14058; // 0xd14058 (the camera position: the translation row of the camera frame's matrix)
 extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
 extern char gColPluginBuf[]; // 0xd19c28
 extern struct IMediaControl* gPtr_d1dc38; // 0xd1dc38 the movie's IMediaControl (DirectShow; slots Run/Pause/Stop/GetState)

@@ -65,7 +65,7 @@ extern char g_c100b8;             // 0xc100b8
 extern char g_c100b9;             // 0xc100b9
 
 // 0x57c310
-int Func_57c310(int a0) { return g_c50f88[a0]; }
+int Func_57c310(int a0) { return (int)(intptr_t)g_c50f88[a0]; }
 
 // 0x57c3b0
 void Func_57c3b0() {
@@ -178,8 +178,8 @@ void MarkCollidableEntitiesScanned_57c580(CPtrNode** list) {
 }
 
 extern char gFlag_c0fd7d;             // 0xc0fd7d
-extern CPtrNode* gMovingList_57c; // 0xc100cc (declcheck-ok: the list head of g_c100cc below)
-extern CPtrNode* gObjectList_581; // 0xc2e000 (declcheck-ok: the list head of g_c2e000 below)
+extern CPtrNode* gMovingList_57c; // 0xc100cc (declcheck-ok: the list head of gListMovingEntityPtrs below)
+extern CPtrNode* gObjectList_581; // 0xc2e000 (declcheck-ok: the list head of gListObjectsWithControlCode below)
 // unless 0xc0fd7d is set: 0x61dd90 for every ped in the list at 0xc100cc
 // 0x57c620
 void Func_57c620() {
@@ -1346,7 +1346,7 @@ void Func_581770() {
     if (!(gFrameCounter & 0x3f))
         PruneAllReferences();
     if (g_c100b5 && g_bd6f3d) {
-        for (CEntity** p = (CEntity**)g_c50f88; (intptr_t)p < (intptr_t)((CEntity**)g_c50f88 + 50); p++) { // sic: signed compare in the original
+        for (CEntity** p = g_c50f88; (intptr_t)p < (intptr_t)(g_c50f88 + 50); p++) { // sic: signed compare in the original
             CEntity* e = *p;
             if (e && ((CCutsceneObject*)e)->m_pCollisionList.first) {
                 ((CEntity*)e)->UpdateAnim();
@@ -1877,27 +1877,27 @@ extern float g_9408b0;            // 0x9408b0
 float g_c100c8 = g_9408b0 * 10.0; // 0xc100c8
 
 // 0x57d240
-CStatic_57d240::CStatic_57d240() {
-    field_0.head = 0;
-    field_4.head = 0;
+CSector::CSector() {
+    dummies.first = 0; // buildings: the CPtrList constructor (0x440de0)
 }
-// 0x89ae90 target: ??__Eg_c103f0@@YAXXZ
-// 0x89d790 target: ??__Fg_c103f0@@YAXXZ
-CStatic_57d240 g_c103f0[14400]; // 0xc103f0
-// 0x440de0
-CStatic_440de0::CStatic_440de0() { field_0 = 0; }
-// 0x89aef0 target: ??__Eg_c2d1f0@@YAXXZ
-// 0x89d730 target: ??__Fg_c2d1f0@@YAXXZ
-CStatic_440de0 g_c2d1f0[900]; // 0xc2d1f0
-// 0x89af20 target: ??__Eg_c100cc@@YAXXZ
-// 0x89d750 target: ??__Fg_c100cc@@YAXXZ
-CStatic_d567f20 g_c100cc; // 0xc100cc
-// 0x89af30 target: ??__Eg_c2e000@@YAXXZ
-// 0x89d760 target: ??__Fg_c2e000@@YAXXZ
-CStatic_d567f20 g_c2e000; // 0xc2e000
+// 0x89ae90 target: ??__EgSectors@@YAXXZ
+// 0x89d790 target: ??__FgSectors@@YAXXZ
+CSector gSectors[14400]; // 0xc103f0
+// 0x440de0 target: ??0CPtrList@@QAE@XZ
+// 0x440b70 target: ??1CPtrList@@QAE@XZ
+// 0x89aef0 target: ??__EgLodLists@@YAXXZ
+// 0x89d730 target: ??__FgLodLists@@YAXXZ
+CPtrList gLodLists[900]; // 0xc2d1f0
+// names from gta-reversed's CWorld::ms_listMovingEntityPtrs and ms_listObjectsWithControlCode
+// 0x89af20 target: ??__EgListMovingEntityPtrs@@YAXXZ
+// 0x89d750 target: ??__FgListMovingEntityPtrs@@YAXXZ
+CPtrListDouble gListMovingEntityPtrs; // 0xc100cc
+// 0x89af30 target: ??__EgListObjectsWithControlCode@@YAXXZ
+// 0x89d760 target: ??__FgListObjectsWithControlCode@@YAXXZ
+CPtrListDouble gListObjectsWithControlCode; // 0xc2e000
 
 // 0x57c320
-CStatic_57d240::~CStatic_57d240() {} // the members' destructors flush the lists
+CSector::~CSector() {} // the members' destructors flush the lists
 
 // bulk pass (agent 5): the rest of the unit, address order
 
@@ -1997,8 +1997,8 @@ void Func_57ca50() {
     for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)gRepeatSectors; s += 2) {
         DeleteList_57c(s[0]);
         DeleteList_57c(s[1]);
-        ((CStaticSingleList_57c*)&s[0])->Flush();
-        ((CStaticDoubleList_57c*)&s[1])->Flush();
+        ((CPtrList*)&s[0])->Flush();
+        ((CPtrListDouble*)&s[1])->Flush();
     }
     for (CPtrNode** r = &RepeatHeads(0)[2]; (intptr_t)r < (intptr_t)&RepeatHeads(256)[2]; r += 3)
         DeleteList_57c(*r);
@@ -2119,7 +2119,7 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
 // 0x57d250
 void Func_57d250() {
     ShutdownIplStore();
-    for (CPtrNode** s = &gLodLists[0].head; (intptr_t)s < (intptr_t)&g_c2e000; s++)
+    for (CPtrNode** s = &gLodLists[0].head; (intptr_t)s < (intptr_t)&gListObjectsWithControlCode; s++)
         DeleteList_57c(*s);
     for (CPtrNode** r = RepeatHeads(0); (intptr_t)r < (intptr_t)gLodLists; r += 3) {
         DeleteList_57c(r[0]);
@@ -2129,37 +2129,37 @@ void Func_57d250() {
     for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)gRepeatSectors; s += 2) {
         DeleteList_57c(s[0]);
         DeleteList_57c(s[1]);
-        ((CStaticSingleList_57c*)&s[0])->Flush();
-        ((CStaticDoubleList_57c*)&s[1])->Flush();
+        ((CPtrList*)&s[0])->Flush();
+        ((CPtrListDouble*)&s[1])->Flush();
     }
     unsigned i = 0;
     for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)gRepeatSectors; s += 2, i++) {
         if (s[0]) {
             sprintf(g_bfe9b0, "Building overlap list %d,%d not empty\n", i % 120, i / 120);
-            ((CStaticSingleList_57c*)&s[0])->Flush();
+            ((CPtrList*)&s[0])->Flush();
         }
         if (s[1]) {
             sprintf(g_bfe9b0, "Dummy overlap list %d,%d not empty\n", i % 120, i / 120);
-            ((CStaticDoubleList_57c*)&s[1])->Flush();
+            ((CPtrListDouble*)&s[1])->Flush();
         }
     }
     i = 0;
     for (CPtrNode** r = &RepeatHeads(0)[2]; (intptr_t)r < (intptr_t)&RepeatHeads(256)[2]; r += 3, i++) {
         if (r[-2]) {
             sprintf(g_bfe9b0, "Vehicle overlap list %d,%d not empty\n", i % 120, i / 120);
-            ((CStaticDoubleList_57c*)&r[-2])->Flush();
+            ((CPtrListDouble*)&r[-2])->Flush();
         }
         if (r[-1]) {
             sprintf(g_bfe9b0, "Ped overlap list %d,%d not empty\n", i % 120, i / 120);
-            ((CStaticDoubleList_57c*)&r[-1])->Flush();
+            ((CPtrListDouble*)&r[-1])->Flush();
         }
         if (r[0]) {
             sprintf(g_bfe9b0, "Object overlap list %d,%d not empty\n", i % 120, i / 120);
-            ((CStaticDoubleList_57c*)&r[0])->Flush();
+            ((CPtrListDouble*)&r[0])->Flush();
         }
     }
-    ((CStaticDoubleList_57c*)&g_c100cc)->Flush();
-    ((CStaticDoubleList_57c*)&g_c2e000)->Flush();
+    gListMovingEntityPtrs.Flush();
+    gListObjectsWithControlCode.Flush();
     for (int p = 0; p < 2; p++)
         gPlayerInfos[p].m_PlayerData.ClearIntelligence();
 }

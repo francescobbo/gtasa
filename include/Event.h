@@ -54,26 +54,9 @@ public:
     virtual bool DoInformVehicleOccupants(void* p);                                                   // 0x422090
     virtual bool IsValid(void* p);                                                                     // 0x4b3780
     virtual bool CanBeInterruptedBySameEvent();                                                       // 0x4b3760
-    void* Func_4b6660(CPed* ped);                                                                     // 0x4b6660 CEventSexyPed ctor  (from unit_62d160.cpp)
-    void Func_4b6710();                                                                               // 0x4b6710 dtor  (from unit_62d160.cpp)
-    void* Func_4b7090(CPed* ped);                                                                     // 0x4b7090 CEventAcquaintancePed ctor  (from unit_62d160.cpp)
-    void Func_4b7100();                                                                               // 0x4b7100 dtor  (from unit_62d160.cpp)
-    void Func_4b9060(CPed* ped, CEntity* veh);                                                        // 0x4b9060 CEventCopCarBeingStolen  (from unit_667c00.cpp)
-    void Func_4b9110();                                                                               // 0x4b9110 its dtor  (from unit_667c00.cpp)
-    void Func_4b9600(CEntity* veh);                                                                   // 0x4b9600 CEventCarUpsideDown  (from unit_667c00.cpp)
-    void Func_4b9690();                                                                               // 0x4b9690 its dtor  (from unit_667c00.cpp)
-    void* Func_686230(CPed* ped, int a);                                                              // 0x686230  (from TaskComplexGangFollower.cpp)
-    void Func_6862b0();                                                                               // 0x6862b0  (from TaskComplexGangFollower.cpp)
-    bool Func_4b33e0();                                                                     // 0x4b33e0  (from unit_664260.cpp)
     int Func_4b8fa0(void* p);                                                                         // 0x4b8fa0 unreferenced; the same body as the IsValid overrides 0x4b8f60 / 0x4b8fe0
-    void* Func_4b4070(short piece, float imp, CEntity* e, CVector* n, CVector* p, int a, short b);    // 0x4b4070 CEventVehicleCollision  (from unit_61bb76.cpp)
-    void Func_4b4150();                                                                               // 0x4b4150  (from unit_61bb76.cpp)
     void* Func_4b4500(unsigned short piece, float imp, CEntity* e, CVector* n, CVector* p, int mode); // 0x4b4500 CEventObjectCollision  (from unit_61bb76.cpp)
     void Func_4b45d0();                                                                               // 0x4b45d0  (from unit_61bb76.cpp)
-    void* Func_4b4700(short piece, float imp, CEntity* e, CVector* n, CVector* p, short mode);        // 0x4b4700 CEventBuildingCollision  (from unit_61bb76.cpp)
-    void Func_4b47e0();                                                                               // 0x4b47e0  (from unit_61bb76.cpp)
-    void Func_5faa00();                                                                               // 0x5faa00  (from unit_61bb76.cpp)
-    void* Func_5fc2f0(CEntity* e, float level, int time, CVector* pos);                               // 0x5fc2f0 CEventSoundQuiet  (from unit_61bb76.cpp)
 
     int field_4;  // +0x4, zeroed in ctor
     bool field_8; // +0x8, zeroed in ctor (byte store)

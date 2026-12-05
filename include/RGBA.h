@@ -7,6 +7,7 @@ class CRGBA {
 public:
     CRGBA() {}
     CRGBA(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340 (name from the exe's use: it sets the four bytes)
+    void Func_468210(CRGBA* o); // 0x468210 copies the four bytes one by one (name ours)
     unsigned char r, g, b, a; // +0x0 .. +0x3
 };
 typedef char CRGBA_size_check[sizeof(CRGBA) == 4 ? 1 : -1];

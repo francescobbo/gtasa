@@ -1,6 +1,7 @@
 #pragma once
 #include "Vector.h"
 #include "List_4b0300.h"
+#include "RwCamera.h" // RwMatrix
 // The bones of the IK chains (src/Ragdoll/unit_6347f0.cpp, unit_6355d0.cpp): 128 bones of 0x98 bytes at
 // 0xc9d5c8 with their free list at +0x4c00, handed out to the chains (IKChain_c) of the manager at 0xca21e0.
 // Names from behaviour: IKChain_c (gta-reversed) owns them as m_Bones, and RenderWare's RtQuat / RwMatrix.
@@ -14,17 +15,6 @@ struct RtQuatSlerpCache {
     RtQuat from, to;
     float omega;
     int nearlyZeroOm;
-};
-// RenderWare's RwMatrix (0x40 bytes)
-struct RwMatrix {
-    float right[3];
-    unsigned flags;
-    float up[3];
-    int pad1;
-    float at[3];
-    int pad2;
-    float pos[3];
-    int pad3;
 };
 // a row of the bone table at 0x945e60 (32 of 0x28 bytes): the joint limits (centre -/+ range)
 struct CIKBoneRec {

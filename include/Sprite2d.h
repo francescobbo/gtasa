@@ -2,12 +2,13 @@
 #include "RGBA.h"
 #include "Rect.h"
 // CSprite2d: one RenderWare texture pointer (+0x0). The name and the Delete body (destroy the texture, clear
-// the pointer) follow gta-reversed's CSprite2d by behaviour only; the address 0x757d70 is also the
-// destructor of CStatic_756970 in StaticObjects.h (the same 4-byte sprite type). Copies (not replaced yet):
-// CSprite2d_469, CSprite2d_46d (derives CStatic_756970), CSprite2d_59f.
+// the pointer) follow gta-reversed's CSprite2d by behaviour only. Copies (not replaced yet):
+// CSprite2d_469, CSprite2d_46d, CSprite2d_59f.
 class CSprite2d {
 public:
     void* m_pTexture; // +0x0 RwTexture*
+    CSprite2d();      // 0x756970 clears the texture pointer (src/Scripts/TheScripts.cpp)
+    ~CSprite2d();     // 0x757d70 (the same function as Delete: not defined separately)
     void Delete();    // 0x757d70
     void SetRenderState(); // 0x757660 the sprite's raster as the current texture (none without a texture); name from gta-reversed
     void Func_7569f0(const char* name, const char* mask); // 0x7569f0 (loads the texture + mask by name; unit_5d7270.cpp)
@@ -27,5 +28,12 @@ public:
                      float x3, float y3, float x4, float y4); // 0x757fb0
 };
 typedef char CSprite2d_size_check[sizeof(CSprite2d) == 0x4 || sizeof(void*) != 4 ? 1 : -1];
+extern CSprite2d gFontSprites[2]; // 0xcd20a8 the two font sprites (font2 / font2m, font1 / font1m: 0x5d7ad0)
+extern CSprite2d gButtonSprites[15]; // 0xcd1ffc the button sprites (names from gta-reversed's CFont::ButtonSprite); 1..4 are up, down, left, right (0x5d7ad0)
+// a texture name and its mask name: the arguments of CSprite2d::Func_7569f0 as the front end's tables hold them
+struct tSpriteNameMask {
+    const char* name;
+    const char* mask;
+};
 // untextured filled rectangle in screen space (src/Sprite2d.cpp; a free function in the exe, name from gta-reversed's CSprite2d::DrawRect)
 void DrawRect(const CRect& rc, const CRGBA& c); // 0x757690

@@ -101,28 +101,13 @@
 #include "OnscreenTimer.h"
 #include "ScriptModelList.h"
 #include "Sprite2d.h"
+#include "IdVector.h"
+#include "IntTriple.h"
 extern char gCheat_9e0cb3; // 0x9e0cb3
 extern int g_c51094;                 // 0xc51094
 extern int g_c51098;                 // 0xc51098
 extern char g_9e0c58[];              // 0x9e0c58
 
-// name inferred: an int and three floats (an id with a vector), set in one call; no caller
-class CIdVector {
-public:
-    void Func_47f3b0(int a0, float a1, float a2, float a3);
-    int field_0;   // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-};
-
-// name inferred: three ints copied to the globals 0xc51090..0xc51098
-class CIntTriple {
-public:
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-};
 
 extern CStreamedScripts gStreamedScripts_47a;                                                      // 0xabf4d0
 extern char gStreamedScriptLoaded[][0x14];                                                         // 0x9dc9e8 (+0: load state)
@@ -131,14 +116,14 @@ void Func_585a10();                                                             
 extern char gByte;                                                                                 // 0x9146a0
 extern char gByte_9146a1;                                                                          // 0x9146a1
 extern char g_940296;                                                                              // 0x940296
-extern float gPos_abadb4_47a[3];                                                                   // 0xabadb4
-extern float gPos_abadc0_47a[3];                                                                   // 0xabadc0
+extern CVector gPos_abadb4_47a;                                                                    // 0xabadb4
+extern CVector gPos_abadc0_47a;                                                                    // 0xabadc0
 extern float gFloat;                                                                                 // 0xabac08
 extern float gFloat_abac04_47a;                                                                    // 0xabac04
 extern float gFloat_abac00;                                                                          // 0xabac00
 extern float gFloat_ababfc_47a;                                                                    // 0xababfc
 extern tUsedObject gUsedObjects_47a[];                                                             // 0xabc4e0
-extern CFire gFireManager[];                                                                       // 0xbff250
+extern CFireMgr gFireManager;                                                                      // 0xbff250
 bool SetModelAnimFile(int model, const char* name);                                                // 0x47a0a0
 void AddModelAnim(int model, const char* name);                                                    // 0x47a000
 void Func_59d750(unsigned char i);                                                                 // 0x59d750
@@ -872,17 +857,17 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             return 0;
         case 0x8df: // position (x, y, z) 0xabadb4 and floats 0xabac08 / 0xabac04
             CollectParameters(5);
-            gPos_abadb4_47a[0] = gScriptParams[0].fParam;
-            gPos_abadb4_47a[1] = gScriptParams[1].fParam;
-            gPos_abadb4_47a[2] = gScriptParams[2].fParam;
+            gPos_abadb4_47a.x = gScriptParams[0].fParam;
+            gPos_abadb4_47a.y = gScriptParams[1].fParam;
+            gPos_abadb4_47a.z = gScriptParams[2].fParam;
             gFloat = gScriptParams[3].fParam;
             gFloat_abac04_47a = gScriptParams[4].fParam;
             return 0;
         case 0x8e0: // position (x, y, z) 0xabadc0 and floats 0xabac00 / 0xababfc
             CollectParameters(5);
-            gPos_abadc0_47a[0] = gScriptParams[0].fParam;
-            gPos_abadc0_47a[1] = gScriptParams[1].fParam;
-            gPos_abadc0_47a[2] = gScriptParams[2].fParam;
+            gPos_abadc0_47a.x = gScriptParams[0].fParam;
+            gPos_abadc0_47a.y = gScriptParams[1].fParam;
+            gPos_abadc0_47a.z = gScriptParams[2].fParam;
             gFloat_abac00 = gScriptParams[3].fParam;
             gFloat_ababfc_47a = gScriptParams[4].fParam;
             return 0;
@@ -924,7 +909,6 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
 
 char Func_594c10();                                   // 0x594c10
 void ClearStreamedScriptFlag(int script);             // 0x4758c0
-extern char gStreamedScriptEntries_47b[][0x20];       // 0xabf4d0 (+4: users)
 extern char gByte_bfd137_47b;                         // 0xbfd137
 extern char gByte_bfd136_47b;                         // 0xbfd136
 short FindGarageIndex(const char* name);              // 0x44a550
@@ -1495,7 +1479,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
         case 0x913: { // start streamed script (id) with parameters
             CollectParameters(1);
             gScriptParams[0].iParam = (short)gStreamedScripts_47a.Find((short)gScriptParams[0].iParam);
-            ReadParametersForNewScript((CRunningScript*)(((CStreamedScripts*)&gStreamedScripts_47a)->StartNewStreamedScript(gScriptParams[0].iParam)));
+            ReadParametersForNewScript((CRunningScript*)(gStreamedScripts_47a.StartNewStreamedScript(gScriptParams[0].iParam)));
             return 0;
         }
         case 0x914: // (1 ignored)
@@ -1538,7 +1522,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             return 0;
         case 0x926: // streamed script (id) -> its users count (+4 of the entry)
             CollectParameters(1);
-            gScriptParams[0].iParam = gStreamedScriptEntries_47b[(short)gStreamedScripts_47a.Find((short)gScriptParams[0].iParam)][4];
+            gScriptParams[0].iParam = gStreamedScripts_47a.entries[(short)gStreamedScripts_47a.Find((short)gScriptParams[0].iParam)].field_4;
             StoreParameters(1);
             return 0;
         case 0x928: // streamed script (id) brain for ped model (param 2), priority (param 3)
@@ -1877,7 +1861,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             float pos[3] = {gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam};
             float dir[3] = {gScriptParams[3].fParam, gScriptParams[4].fParam, gScriptParams[5].fParam};
             CPed* p = (CPed*)gPedPool->GetAtRef(gScriptParams[7].iParam);
-            ((CFxQuality*)&gFx)->AddBlood((CVector*)pos, (CVector*)dir, gScriptParams[6].iParam, p->m_fContactSurfaceBrightness);
+            gFx.AddBlood((CVector*)pos, (CVector*)dir, gScriptParams[6].iParam, p->m_fContactSurfaceBrightness);
             return 0;
         }
         case 0x9b9: // flag 0xc354d2 = (param == 0)
@@ -2477,7 +2461,7 @@ void CColPoint::Func_47f3e0(float a0) { normal.x = a0; }
 void CCarGenerator::Func_47f400(char a0) { m_nFlags = (m_nFlags & ~8) | ((a0 & 1) << 3); }
 
 // 0x47f420
-int Func_47f420(unsigned short a0) { return (intptr_t)&((CCarGenerator*)&gCarGenerators)[a0]; }
+int Func_47f420(unsigned short a0) { return (intptr_t)&gCarGenerators[a0]; }
 
 // 0x47f440
 void Func_47f440(int a0, const char* a1) { gRecs_ca8978.Add(a0, a1); }
@@ -2495,7 +2479,7 @@ extern float g_8bae20_a2e;          // 0x8bae20
 extern int g_8bae24_a2e;            // 0x8bae24
 char Func_444340_a36();             // 0x444340
 extern char g_cb92e8_a37;           // 0xcb92e8
-extern char gRecs_abc4f8_a3a[][28]; // 0xabc4f8 (28-byte records, indexed backwards)
+extern char gRecs_abc4f8_a3a[];     // 0xabc4f8 (28-byte records, indexed backwards)
 void ToggleCheat(int a);        // 0x43a770
 extern char g_9e0cb2_a3d;           // 0x9e0cb2
 extern char g_9e2306_a3f;           // 0x9e2306
@@ -2678,7 +2662,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             CPlayerInfo* pl = &gPlayers_977[gScriptParams[0].iParam];
             int v = gScriptParams[1].iParam;
             if (v < 0)
-                v = *(int*)gRecs_abc4f8_a3a[-v];
+                v = *(int*)(gRecs_abc4f8_a3a + -v * 28);
             UpdateCompareFlag(pl->m_PlayerData.m_nModelIndexOfLastBuildingShot == v);
             return 0;
         }
@@ -2823,7 +2807,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
                 char buf[0x190];
                 GxtStrncpy(buf, t, 0x190);
                 ExpandKeyTokens(buf);
-                eq = GxtStrncmp(buf, ((char*)&gArr_c355a8), (unsigned short)GxtStrlen(buf));
+                eq = GxtStrncmp(buf, gArr_c355a8,(unsigned short)GxtStrlen(buf));
             }
             UpdateCompareFlag(eq);
             return 0;
@@ -3014,7 +2998,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             return 0;
         case 0x9f7: // audio 0x513550 (word param 1, vehicle (handle))
             CollectParameters(2);
-            ((CAudioEngine*)&gAudio_a26)->ReportMissionAudioEventAtVehicle((unsigned short)gScriptParams[1].iParam, gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            gAudio_a26.ReportMissionAudioEventAtVehicle((unsigned short)gScriptParams[1].iParam, gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             return 0;
         case 0x9fc: { // condition: virtual call +0x34 (arg 0) of the object (handle)
             CollectParameters(1);
@@ -3105,7 +3089,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         case 0xa16: { // audio 0x5134d0 (byte param 0 - 1, vehicle (param 1))
             CollectParameters(2);
             CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[1].iParam));
-            ((CAudioEngine*)&gAudio_a26)->AttachMissionAudioToObject((unsigned char)(gScriptParams[0].iParam - 1), ((char*)v));
+            gAudio_a26.AttachMissionAudioToObject((unsigned char)(gScriptParams[0].iParam - 1), ((char*)v));
             return 0;
         }
         case 0xa18: { // 0x43ce10 (three labels, three negated params)
@@ -3446,7 +3430,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             gAudio_a26.RetuneRadio(Func_56f630());
             return 0;
         case 0xa0f: // condition: menu 0x587940
-            UpdateCompareFlag((*(CMenu*)&gMenu).Func_587940());
+            UpdateCompareFlag(gMenu.Func_587940());
             return 0;
         case 0xa1e: // 0xd16229 = 1, flag 0xcdb1fe = param != 0
             CollectParameters(1);
@@ -4397,7 +4381,9 @@ char CRunningScript::ProcessCommands400To499(int command) {
         case 0x1bb: { // get object coordinates
             CollectParameters(1);
             CVector* v = EntityPos_b3((char*)gObjectPool->GetAtRef(gScriptParams[0].iParam));
-            *(CVector*)&gScriptParams[0].fParam = *v;
+            gScriptParams[0].fParam = v->x;
+            gScriptParams[1].fParam = v->y;
+            gScriptParams[2].fParam = v->z;
             StoreParameters(3);
             return 0;
         }
@@ -5329,7 +5315,7 @@ void PushCurrentTxd();                               // 0x765cd0
 void SetCurrentTxd(int slot);                        // 0x766020
 void PopCurrentTxd();                                // 0x765ce0
 void Func_46ab90();                                  // 0x46ab90 (the script txd released)
-extern CStatic_756970 gScriptSprites[128];           // 0xb0c4c0 (defined below)
+extern CSprite2d gScriptSprites[128];                // 0xb0c4c0 (defined below)
 void RemoveThisPed(char* ped);                        // 0x48b780
 char* FindPedGroupOf_c7(CPed* ped);                  // 0x6139f0
 void RemoveReferencesToDeletedObject_c7(CEntity* e); // 0x57e7e0
@@ -5982,7 +5968,7 @@ extern int gOnMissionFlag_abf01c;      // 0xabf01c: offset of $ONMISSION in the 
 extern char gScriptSpace_48a[];        // 0xac12d0
 void ClearScriptTimers();              // 0x6cb870
 
-extern char* gObjects[20];  // 0xabc350
+extern CEntity* gObjects[20]; // 0xabc350
 // adds (or with remove, takes out) an object (+0x2e clear) in the list
 // 0x486690
 void UpdateObjectList_486690(char* obj, char remove) {
@@ -5993,7 +5979,7 @@ void UpdateObjectList_486690(char* obj, char remove) {
     do {
         if (found)
             break;
-        if (gObjects[i] == obj)
+        if (gObjects[i] == (CEntity*)obj)
             found = true;
         else
             i++;
@@ -6015,16 +6001,16 @@ void UpdateObjectList_486690(char* obj, char remove) {
             i++;
     } while (i < 20);
     if (found)
-        gObjects[i] = obj;
+        gObjects[i] = (CEntity*)obj;
 }
 
 // 0x486750
 void RestoreScriptObjects() {
-    char** entry = gObjects;
+    CEntity** entry = gObjects;
     for (int i = 0; i < 20; ++i, ++entry) {
         if (*entry) {
-            ((CEntity*)*entry)->m_flags |= 0x80;
-            ((CEntity*)*entry)->m_flags |= 1;
+            (*entry)->m_flags |= 0x80;
+            (*entry)->m_flags |= 1;
             *entry = 0;
         }
     }
@@ -6684,15 +6670,15 @@ CDecisionMakers* GetDecisionMakers(); // 0x46d320
 // the reference counter of a script thing (and its in-use test)
 static unsigned short* ScrRef_488(int i, unsigned char type) {
     switch (type) {
-        case 0: return (unsigned short*)&gScriptSpheres_b08bc0[i].m_nUniqueId;
-        case 1: return (unsigned short*)&gScriptFx[i].m_nId;
+        case 0: return &gScriptSpheres_b08bc0[i].m_nUniqueId;
+        case 1: return &gScriptFx[i].m_nId;
         case 2: return (unsigned short*)&ScriptSearchLightArray[i].m_nId;
-        case 3: return (unsigned short*)&gScrN[i].m_nId;
+        case 3: return &gScrN[i].m_nId;
         case 4: return (unsigned short*)&ScriptSequenceTaskArray[i].m_nId;
-        case 5: return (unsigned short*)&gFireManager[i].field_2;
+        case 5: return &gFireManager.records[i].field_2;
         case 6: return (unsigned short*)gScrPairs + i;
         case 7: GetDecisionMakers(); return &g_c97e3c[i];
-        case 8: return &((unsigned short*)&gGroupIds_c96758)[i];
+        case 8: return &gGroupIds_c96758[i];
     }
     return 0;
 }
@@ -6705,19 +6691,19 @@ static __forceinline int BumpScriptRef_488(unsigned short* r, int index) {
 // 0x488ad0
 int GetScriptThingHandle_488ad0(int index, unsigned char type) {
     switch (type) {
-        case 0: return BumpScriptRef_488((unsigned short*)&gScriptSpheres_b08bc0[index].m_nUniqueId, index);
-        case 1: return BumpScriptRef_488((unsigned short*)&gScriptFx[index].m_nId, index);
+        case 0: return BumpScriptRef_488(&gScriptSpheres_b08bc0[index].m_nUniqueId, index);
+        case 1: return BumpScriptRef_488(&gScriptFx[index].m_nId, index);
         case 2: return BumpScriptRef_488((unsigned short*)&ScriptSearchLightArray[index].m_nId, index);
-        case 3: return BumpScriptRef_488((unsigned short*)&gScrN[index].m_nId, index);
+        case 3: return BumpScriptRef_488(&gScrN[index].m_nId, index);
         case 4: {
             int h = BumpScriptRef_488((unsigned short*)&ScriptSequenceTaskArray[index].m_nId, index);
             ScriptSequenceTaskArray[index].m_bUsed = 1;
             return h;
         }
-        case 5: return BumpScriptRef_488((unsigned short*)&gFireManager[index].field_2, index);
+        case 5: return BumpScriptRef_488(&gFireManager.records[index].field_2, index);
         case 6: return BumpScriptRef_488((unsigned short*)gScrPairs + index, index);
         case 7: GetDecisionMakers(); return BumpScriptRef_488(&g_c97e3c[index], index);
-        case 8: return BumpScriptRef_488(&((unsigned short*)&gGroupIds_c96758)[index], index);
+        case 8: return BumpScriptRef_488(&gGroupIds_c96758[index], index);
     }
     return -1;
 }
@@ -6752,7 +6738,7 @@ int GetActualScriptThingIndex(int handle, unsigned char type) {
                 return i;
             return -1;
         case 5:
-            if (ref == (unsigned short)gFireManager[i].field_2 && (gFireManager[i].field_0 & 2) != 0)
+            if (ref == (unsigned short)gFireManager.records[i].field_2 && (gFireManager.records[i].field_0 & 2) != 0)
                 return i;
             return -1;
         case 6:
@@ -6763,12 +6749,12 @@ int GetActualScriptThingIndex(int handle, unsigned char type) {
             GetDecisionMakers();
             if (ref == g_c97e3c[i]) {
                 GetDecisionMakers();
-                if (((unsigned char*)&g_c97e64)[i] != 0)
+                if (g_c97e64[i] != 0)
                     return i;
             }
             return -1;
         case 8:
-            if (ref == ((unsigned short*)&gGroupIds_c96758)[i] && ((char*)&gPedGroupActive)[i] != 0)
+            if (ref == gGroupIds_c96758[i] && gPedGroupActive[i] != 0)
                 return i;
             return -1;
         default:
@@ -7360,8 +7346,8 @@ char CRunningScript::ProcessCommands900To999(int command) {
             int slot = FindTxdSlot("script");
             PushCurrentTxd();
             SetCurrentTxd(slot);
-            // the sprite index is 1-based: 0xb0c4bc + 4 * index. gScriptSprites is defined as CStatic_756970 (the same 4 bytes).
-            ((CSprite2d*)gScriptSprites)[gScriptParams[0].iParam - 1].Func_7569b0(n);
+            // the sprite index is 1-based: 0xb0c4bc + 4 * index.
+            gScriptSprites[gScriptParams[0].iParam - 1].Func_7569b0(n);
             PopCurrentTxd();
             return 0;
         }
@@ -9498,9 +9484,9 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
             return 0;
         }
         case 0x454: // camera position (0xbfcbc8)
-            gScriptParams[0].iParam = *(int*)&gCamPos_bfcbc8_la[0];
-            gScriptParams[1].iParam = *(int*)&gCamPos_bfcbc8_la[1];
-            gScriptParams[2].iParam = *(int*)&gCamPos_bfcbc8_la[2];
+            gScriptParams[0].fParam = gCamPos_bfcbc8_la[0];
+            gScriptParams[1].fParam = gCamPos_bfcbc8_la[1];
+            gScriptParams[2].fParam = gCamPos_bfcbc8_la[2];
             StoreParameters(3);
             return 0;
         case 0x467: { // char (handle) +0x760 = 0xff (when it exists)
@@ -9944,7 +9930,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         }
         case 0x4d6: // byte 0xcb92d1 = (param == 0)
             CollectParameters(1);
-            (*(unsigned char*)&g_cb92d1) = gScriptParams[0].iParam == 0;
+            g_cb92d1 = gScriptParams[0].iParam == 0;
             return 0;
         case 0x4db: // 0x5617d0 of the current player's info
             gPlayers_977[gCurrentPlayer_977].Func_5617d0(0);
@@ -10006,7 +9992,8 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         }
         case 0x4fc: { // (player): the 6 dwords at player info +0x118, then cleared
             CollectParameters(1);
-            int* p = (int*)&gPlayers_d10[gScriptParams[0].iParam].m_nBestCarTwoWheelsTimeMs;
+            CPlayerInfo* info = &gPlayers_d10[gScriptParams[0].iParam];
+            int* p = &info->m_nBestCarTwoWheelsTimeMs;
             for (int i = 0; i < 6; i++)
                 gScriptParams[i].iParam = p[i];
             StoreParameters(6);
@@ -10775,10 +10762,10 @@ tScriptRectangle::tScriptRectangle() {}
 // 0x89d310 target: ??__FIntroRectangles@@YAXXZ
 tScriptRectangle IntroRectangles[128]; // 0xb0a6c0
 // 0x756970
-CStatic_756970::CStatic_756970() { field_0 = 0; }
+CSprite2d::CSprite2d() { m_pTexture = 0; }
 // 0x8996b0 target: ??__EgScriptSprites@@YAXXZ
 // 0x89d2d0 target: ??__FgScriptSprites@@YAXXZ
-CStatic_756970 gScriptSprites[128]; // 0xb0c4c0
+CSprite2d gScriptSprites[128]; // 0xb0c4c0
 
 // static initializer: 75 elements of 8 bytes, the inline ctor clears both fields
 // 0x899620 target: ??__EMissionCleanUp@@YAXXZ
@@ -11031,6 +11018,7 @@ int AddScriptSphere(int id, float x, float y, float z, float radius) {
         } while (SphereAt_486570(off)->m_bUsed != 0);
     }
     // coordinates are copied as bits (integer moves in the original)
+    // (the bit copies address the global's field directly: a local pointer to the sphere loses the MATCH of 0x488ea0)
     gScriptSpheres_b08bc0[i].m_nId = id + i;
     gScriptSpheres_b08bc0[i].m_fRadius = radius;
     *(int*)&gScriptSpheres_b08bc0[i].m_vCoords.x = *(int*)&x;

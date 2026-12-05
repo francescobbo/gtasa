@@ -2,6 +2,7 @@
 #include "RdataConsts.h"
 #include "PtrList.h"
 #include "QuadTreeNode.h"
+#include "QuadTreePool.h"
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
@@ -40,14 +41,8 @@ template void ObjectPool<CQuadTreeNode>::SetFreeAt(int i, bool v);
 // 0x568300 target: ?SetIdAt@?$ObjectPool@VCQuadTreeNode@@@@QAEXHE@Z
 template void ObjectPool<CQuadTreeNode>::SetIdAt(int i, unsigned char id);
 
-struct CQuadTreePool : ObjectPool<CQuadTreeNode> {
-    __declspec(noinline) CQuadTreePool(int n, const char* name); // 0x5686f0
-};
-
 // 0x568320
-CQuadTreeNode::CQuadTreeNode(const CRect& r, int d) {
-    rect = r;
-    items.head = 0;
+CQuadTreeNode::CQuadTreeNode(const CRect& r, int d) : rect(r) { // items: the CPtrList constructor
     depth = d;
     children[0] = 0;
     children[1] = 0;
@@ -196,7 +191,6 @@ CQuadTreePool::CQuadTreePool(int n, const char*) {
     }
 }
 
-extern CQuadTreePool* gQuadTreePool; // 0xc019b0
 // 0x568750 target: ?New@?$ObjectPool@VCQuadTreeNode@@@@QAEPAVCQuadTreeNode@@XZ
 template CQuadTreeNode* ObjectPool<CQuadTreeNode>::New();
 
@@ -249,25 +243,18 @@ void CQuadTreeNode::AddItem(void* item, const void* rectArg) {
 
 // random point inside the rect: x in [x0, x0+|x1-x0|), y in [y0, y0+|y1-y0|), via rand() % int size
 int Func_853e0c(); // 0x853e0c (rand)
-struct CRandRect_568ab0 {
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-    float* Func_568ab0(float* out);
-};
 // 0x568ab0
-float* CRandRect_568ab0::Func_568ab0(float* out) {
-    float fw = field_8 - field_0;
-    if (!(0 < fw))
+float* CRect::Func_568ab0(float* out) {
+    double fw = right - left;
+    if (fw < 0)
         fw = -fw;
     int w = (int)fw;
-    out[0] = (float)(Func_853e0c() % w) + field_0;
-    float fh = field_c - field_4;
-    if (!(0 < fh))
+    double fh = top - bottom;
+    if (fh < 0)
         fh = -fh;
+    out[0] = (float)(Func_853e0c() % w) + left;
     int h = (int)fh;
-    out[1] = (float)(Func_853e0c() % h) + field_4;
+    out[1] = (float)(Func_853e0c() % h) + bottom;
     return out;
 }
 
@@ -330,54 +317,36 @@ float* CBox::Func_568be0(float* out) {
 }
 
 
-// Field offsets follow the original object layout.
-class CBulkView_567fe0 {
-public:
-    void Func_568bb0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7);
-    unsigned int Func_568060(float* param_2);
-};
-
 // 0x568060
-unsigned int CBulkView_567fe0::Func_568060(float* param_2) {
-    float* param_1 = (float*)this;
-    float fVar1;
-    float fVar2;
-    bool bVar3;
-
-    fVar1 = (param_1[2] + *param_1) * (float)0.5;
-    fVar2 = (param_1[3] + param_1[1]) * (float)0.5;
-    if (param_1[9] != 0.0) {
-        if (fVar2 <= param_2[1]) {
-            if (param_2[3] <= fVar2) {
-                return 0xffffffff;
-            }
-            bVar3 = true;
+int CQuadTreeNode::Func_568060(const CRect* r) {
+    float midX = (rect.right + rect.left) * (float)0.5;
+    float midY = (rect.top + rect.bottom) * (float)0.5;
+    if (depth != 0) {
+        bool below;
+        if (r->bottom < midY) {
+            below = false;
         } else {
-            bVar3 = false;
+            if (!(midY < r->top)) {
+                return -1;
+            }
+            below = true;
         }
-        if (param_2[2] < fVar1) {
-            return bVar3 - 1 & 2;
+        if (r->right < midX) {
+            return ((below != 0) - 1) & 2;
         }
-        if (fVar1 < *param_2) {
-            return (unsigned int)!bVar3 * 2 + 1;
+        if (midX < r->left) {
+            return (!below) * 2 + 1;
         }
     }
-    return 0xffffffff;
+    return -1;
 }
 
 // 0x568bb0
-void CBulkView_567fe0::Func_568bb0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = param_2;
-    param_1[1] = param_3;
-    param_1[3] = param_5;
-    param_1[2] = param_4;
-    param_1[4] = param_6;
-    param_1[5] = param_7;
-    return;
+CBox* CBox::Func_568bb0(CVector mn, CVector mx) {
+    min = mn;
+    max = mx;
+    return this;
 }
-
-// Field offsets follow the original object layout.
 
 // 0x567fe0
 CQuadTreeNode::~CQuadTreeNode() {
@@ -386,106 +355,33 @@ CQuadTreeNode::~CQuadTreeNode() {
             children[i]->~CQuadTreeNode(); // the original calls the destructor itself and the pool's Delete 0x5687b0 here, no ??_G
             gQuadTreePool->Delete(children[i]);
         }
-    items.Flush();
-}
-
-class CNextBulkCall_568180 {
-public:
-    bool Call(float*, int); // 0x568180
-};
-class CNextBulkCall_568680 {
-public:
-    void Call(int, unsigned int); // 0x568680
-};
-
-// Field offsets follow the original object layout.
-class CNextBulkView_567fe0 {
-public:
-    void Func_568680(int param_2, unsigned int param_3);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x10];
-    int* field_10; // +0x10
-};
+} // items: the CPtrList destructor flushes the list
 
 // 0x568680
-void CNextBulkView_567fe0::Func_568680(int param_2, unsigned int param_3) {
-    int param_1 = (intptr_t)this;
-    bool bVar1;
-    int* piVar2;
-    int iVar3;
-
-    piVar2 = this->field_10;
-    if (piVar2 == (int*)0x0) {
-    LAB_005686b5:
-        iVar3 = 0;
-        piVar2 = (int*)(param_1 + 0x14);
-    } else {
-        do {
-            if (*piVar2 == param_2) {
-                ((CPtrList*)(param_1 + 0x10))->DeleteItem((void*)param_2);
-                goto LAB_005686b5;
-            }
-            piVar2 = (int*)piVar2[1];
-        } while (piVar2 != (int*)0x0);
-        iVar3 = 0;
-        piVar2 = (int*)(param_1 + 0x14);
-    }
-    do {
-        bVar1 = ((CNextBulkCall_568180*)((void*)param_1))->Call((float*)((void*)param_3), (int)(iVar3));
-        if (bVar1) {
-            ((CNextBulkCall_568680*)(*piVar2))->Call((int)(param_2), (unsigned int)(param_3));
+void CQuadTreeNode::Func_568680(void* item, const CRect* r) {
+    for (CPtrNode* l = items.head; l; l = l->next)
+        if (l->item == item) {
+            items.DeleteItem(item);
+            break;
         }
-        iVar3 = iVar3 + 1;
-        piVar2 = piVar2 + 1;
-    } while (iVar3 < 4);
-    return;
+    for (int i = 0; i < 4; i++)
+        if (InSector(*r, i))
+            children[i]->Func_568680(item, r); // sic: no null check on the child, as in the original
 }
 
-class CBranchBulkCall_568360 {
-public:
-    void Call(unsigned int*); // 0x568360
-};
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
-// Field offsets follow the original object layout.
-class CBranchBulkView_567fe0 {
-public:
-    void Func_568360(unsigned int* param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x10];
-    unsigned int* field_10; // +0x10
-};
-
 // 0x568360
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_567fe0::Func_568360(unsigned int* param_2) {
-    int param_1 = (intptr_t)this;
-    unsigned int* puVar1;
-    unsigned int uVar2;
-    unsigned int* puVar3;
-    int* piVar4;
-    int iVar5;
-
-    for (puVar1 = this->field_10; puVar1 != (unsigned int*)0x0;
-         puVar1 = (unsigned int*)puVar1[1]) {
-        uVar2 = *puVar1;
-        puVar3 = (unsigned int*)(gta_missing_at(0x568378, "unwritten call in bulk reconstruction"), (unsigned int*)0);
-        if (puVar3 == (unsigned int*)0x0) {
-            puVar3 = (unsigned int*)0x0;
-        } else {
-            *puVar3 = uVar2;
-        }
-        puVar3[1] = *param_2;
-        *param_2 = (uintptr_t)puVar3;
+void CQuadTreeNode::GetAll(CPtrList* out) {
+    for (CPtrNode* l = items.head; l; l = l->next) {
+        void* item = l->item;
+        CPtrNode* n = (CPtrNode*)PtrNodeSingleAlloc(8);
+        if (n)
+            n->item = item;
+        else
+            n = 0;
+        n->next = out->head;
+        out->head = n;
     }
-    piVar4 = (int*)(param_1 + 0x14);
-    iVar5 = 4;
-    do {
-        if (*piVar4 != 0) {
-            ((CBranchBulkCall_568360*)(*piVar4))->Call((unsigned int*)(param_2));
-        }
-        piVar4 = piVar4 + 1;
-        iVar5 = iVar5 + -1;
-    } while (iVar5 != 0);
-    return;
+    for (int i = 0; i < 4; i++)
+        if (children[i])
+            children[i]->GetAll(out);
 }

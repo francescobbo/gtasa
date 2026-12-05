@@ -15,7 +15,8 @@ public:
     short GetMode() { return (short)m_nMode; } // +0xc the camera mode (gta-reversed CCam::m_nMode)
     CVector* GetSource() { return &m_vecSource; } // +0x19c
     void Func_51a0c0();  // 0x51a0c0 (the view/clip globals from the up, front, source and fov)
-    void Func_516290();                                                                                                                                                                                                                                         // 0x516290  (from unit_516ff4.cpp)
+    __declspec(noinline) void Func_5192e0(float horz, float vert); // 0x5192e0 sets m_fCamBumpedHorz / Vert and the time (script 0x834: the call's ecx is the active CCam, 0x476316)
+    void Func_516290();                                                                                                                                                                                                                                        // 0x516290  (from unit_516ff4.cpp)
     void Process_Fixed(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x52aac0  (from unit_516ff4.cpp)
     void Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov);                                                                                                                                                      // 0x516380  (from unit_516ff4.cpp)
     bool Func_516ee0();                                                                                                                                                                                                                                         // 0x516ee0  (from unit_516ff4.cpp)

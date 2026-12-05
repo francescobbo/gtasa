@@ -84,6 +84,7 @@ public:
     void GetBoundCentreNoReturn(CVector* out);                                       // 0x543d50 (0x55de60: centre for the 0x544060 test) (name from behaviour)
     bool IsPointInBoundSphere(CVector* centre, float radius);                        // 0x544060 (name from behaviour)
     bool Func_5426b0();                                                              // 0x5426b0
+    bool Func_552ee0();                                                              // 0x552ee0 m_status is 0
     void Func_542730();                                                              // 0x542730 the matrix leans against the wind
     void Func_542a60();                                                              // 0x542a60 the rw frame turns about z with the time
     void Func_542b30();                                                              // 0x542b30 0x738740 unless the model kind is 5, clears bit7

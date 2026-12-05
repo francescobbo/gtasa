@@ -44,7 +44,8 @@ public:
     void Func_4105d0(CMatrix* m);                                   // 0x4105d0 this = this * m (through a temporary)
     void Func_5b1130();                                             // 0x5b1130 the dtor's body (frees an owned attached rw matrix), called by hand on locals built with Func_5b2440
     void ScaleRotation_45db80(float s);                             // 0x45db80 right, up, at scaled by s (unit_458e20.cpp)
-    void Func_5b1920();                                             // 0x5b1920 (two sqrt: re-orthonormalises the rows)
+    void ScaleXYZ(float x, float y, float z);                       // 0x5ba060 right, up, at: x, y, z scaled by the three factors (name from gta-reversed)
+    void Func_5b1920();                                          // 0x5b1920 (two sqrt: re-orthonormalises the rows)
     CVector* Func_41cba0();                                         // 0x41cba0 &up (this + 0x10), out-of-line copy used by 0x6d2c90
     CMatrix* Func_5b1e10(CMatrix* m);                               // 0x5b1e10 declaration only: the placeholder spelling of operator= that callers still use
     CMatrix& operator=(const CMatrix& m);                           // 0x5b1e10 the definition; the original declared it operator= (gta-reversed)
@@ -53,7 +54,8 @@ public:
     void Func_5b1230(CMatrix* m);                                   // 0x5b1230 copies the first 0x40 bytes
     void Func_5b1ab0(CVector v);                                    // 0x5b1ab0 (0x55ee80 passes (0, 0, 1))
     void Func_470200(const CVector& v);                             // 0x470200 pos += v
-    CMatrix* Func_5b2440(CMatrix* m);                               // 0x5b2440 the copy ctor (attached 0), called as a member on a local
+    void Func_45f4a0(float scale);                                  // 0x45f4a0 x, y and z of right, up, at and pos each times scale (the 0x45f3e0 replay blends)
+    CMatrix* Func_5b2440(CMatrix* m);                              // 0x5b2440 the copy ctor (attached 0), called as a member on a local
     CVector right;                                                  // +0x0
     unsigned field_c;                                               // +0xc
     CVector up;                                                     // +0x10

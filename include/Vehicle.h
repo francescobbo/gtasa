@@ -41,6 +41,7 @@ public:
     bool IsUpsideDown();                                                                             // 0x70be30
     void Func_70bf30();                                                                             // 0x70bf30
     void ProcessCarAlarm();                                                                         // 0x70c310
+    void ProcessSirenAndHorn(bool enabled);                                                         // 0x71ab90
     void Func_70bd20();                                                                             // 0x70bd20 (Boat's call on this; Bike, Heli, Plane declare it too)
     void KillPedsGettingInVehicle();                                                                // 0x712320 peds walking up to enter this vehicle (tasks 0x2bc / 0x2bd) get a damage event 0x33; name from gta-reversed CVehicle::KillPedsGettingInVehicle (same pool loop); defined as DraftFunc_70ad60_712320 in Vehicle.cpp
     void Func_715b80(void* frame, int axis, float angle, bool a3);                                  // 0x715b80 a component's rotation (Boat's call on this)

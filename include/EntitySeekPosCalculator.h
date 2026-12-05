@@ -10,6 +10,7 @@ struct CVector;
 class CEntitySeekPosCalculator { // vtable 0x8a3748
 public:
     void Func_6864b0(); // 0x6864b0 (only stores the vtable: the base constructor's body, without the this return)
+    void Func_498910(); // 0x498910 (the same, another copy)
     ~CEntitySeekPosCalculator() {} // 0x46f560 (stores the vtable: seen in the seek task dtors)
     // the position to seek for ped (name from behaviour: CEntitySeekPosCalculatorStandard 0x470330)
     virtual void Compute(CPed* ped, CEntity* e, CVector* out); // 0x46f530 (empty)
@@ -45,6 +46,7 @@ public:
 class CEntitySeekPosCalculatorRadiusAngleOffset : public CEntitySeekPosCalculator {
 public:
     void Compute(CPed* ped, CEntity* e, CVector* out); // 0x6c2d90
+    void Func_4988f0(float radius, float angle);       // 0x4988f0 the constructor's body, out of line: both fields, then the vtable
     float radius;                                      // +0x4
     float angle;                                       // +0x8
 };

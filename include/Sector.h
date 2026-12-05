@@ -6,6 +6,8 @@
 #include "PtrListDouble.h"
 class CSector {
 public:
+    CSector();                 // 0x57d240
+    ~CSector();                // 0x57c320 (the members' destructors)
     CPtrList buildings;        // +0x0
     CPtrListDouble dummies;    // +0x4
 };

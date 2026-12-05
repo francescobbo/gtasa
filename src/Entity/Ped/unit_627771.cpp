@@ -293,8 +293,6 @@ tail:
     }
 }
 
-struct CWeaponInfoView_62a5;
-CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
 void Func_775fa0(int pedType);                                  // 0x775fa0
 // the change to a new weapon type: the old one put away, the clip refilled up to its size, aiming
 // dropped for a weapon that cannot aim
@@ -308,7 +306,7 @@ void CPlayerPed::Func_628270(int type) {
     ((CPed*)this)->SetCurrentWeapon(type);
     ((char*)m_playerData)[0x20] = m_currentWeaponSlot;
     m_playerData->m_fAttackButtonCounter = 0.0f;
-    char* info = (char*)GetWeaponInfo_62a5(m_weapons[m_currentWeaponSlot].type, GetCurrentWeaponSkill());
+    char* info = (char*)GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, GetCurrentWeaponSkill());
     CWeapon* cw = &m_weapons[m_currentWeaponSlot];
     int clip = *(short*)(info + 0x20);
     cw->inClip = cw->total < clip ? cw->total : clip;
@@ -429,12 +427,6 @@ void CPlayerPed::RenderAimedAtPedMarker() {
 // move anim speed (player data +0x14): twice the 2d distance to target (at least 2), else by the
 // move state (+0x534: 4 -> 1, 6 -> 1.8, 7 -> 2.5, other 0); then 0x627780
 // Draft (0x628f80): is the aimed-at target out of reach or no longer valid. Approximate; not matched yet.
-struct CPedAim2_627 {
-    bool Func_5fbea0();
-    bool Func_544140();
-    unsigned char Func_5ff890(int w);
-    bool Func_626bd0(CVector v, void* w, int z);
-};
 float Func_76de70_627(void* target, void* w);     // 0x76de70
 int Func_4a3410_628(void* e);                     // 0x4a3410 the glass's alpha
 bool IsGlassBreakable(void* e);                        // 0x4a3130
@@ -449,7 +441,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     CVector* q = tp->m_matrix ? &tp->m_matrix->pos : (CVector*)&tp->m_placement;
     float d[3] = {q->x - p->x, q->y - p->y, q->z - p->z};
     int other = *(int*)w;
-    unsigned char skill = ((CPedAim2_627*)this)->Func_5ff890(other);
+    unsigned char skill = this->GetWeaponSkill(other);
     float range = *(float*)(Func_7771e0_628(other, skill) + 4);
     float dist = (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (dist > range * scale) return true;
@@ -457,13 +449,10 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
         Func_4a3410_628(target) == 0xff)
         return true;
     CVector at = *q;
-    return !((CPedAim2_627*)this)->Func_626bd0(at, (void*)other, 0);
+    return !((CPlayerPed*)this)->Func_626bd0(at.x, at.y, at.z, (int*)other, 0);
 }
 
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
-struct CGroupTask_6290 {
-    void* Func_61d280(int type); // 0x61d280 (group)
-};
 void* Func_639c00_6290(int size);                                    // 0x639c00 (TaskNew)
 void __fastcall Func_4b82d0_6290(void* e, int, int a, int b, int c); // 0x4b82d0 (sic: argument meaning unknown)
 
@@ -475,16 +464,16 @@ void CPed::Func_6290b0() {
         char* ped = *(char**)(group + 0x130 + i * 4);
         if (!ped || *(unsigned char*)(ped + 0x484) != 1) continue;
         if (*(unsigned*)(ped + 0x46c) & 0x100) continue;
-        if (!((CPedAim2_627*)ped)->Func_5fbea0()) continue;
+        if (!((CPed*)ped)->IsAlive()) continue;
         if (((CPedGroupMembership*)0xc96788)->IsMember((CPed*)ped)) continue;
-        if (!((CPedAim2_627*)ped)->Func_544140()) {
+        if (!((CPed*)ped)->IsOnScreen()) {
             void** vt = *(void***)ped;
             ((void(__thiscall*)(void*))vt[0x54 / 4])(ped);
             continue;
         }
         if (*(unsigned char*)(ped + 0x478) & 0x10) continue;
         char* pedGroup = *(char**)(ped + 0x47c);
-        char* task = (char*)((CGroupTask_6290*)pedGroup)->Func_61d280(0x38f);
+        char* task = (char*)((CPedIntelligence*)pedGroup)->Func_61d280(0x38f);
         if (task && *(char**)(task + 0xc) == (char*)self) continue;
         char* ev = (char*)((CEventGroup*)(pedGroup + 0x68))->GetEventOfType(0x20);
         if (ev) {
@@ -652,13 +641,6 @@ void CPlayerPed::SetInitialState(bool groupMember) {
 
 // ---- for 0x62a550 / 0x62adb0
 class CTask;
-struct CGroupView_62a5 {
-    float Func_616a20(); // 0x616a20
-};
-struct CWeaponInfoView_62a5 {
-    int fireType;
-};
-CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
 bool Func_625f00();                                             // 0x625f00
 unsigned GetRealFrameMilliseconds();                                         // 0x468270
 int CGameLogic_IsCoopGameGoingOn();                                              // 0x444000
@@ -705,7 +687,7 @@ if (pad->Func_551bf0()) {
                     }
                     int n = GroupMembers_62a5((char*)m_playerData)->CountFollowers();
                     if (n > 0) {
-                        float d = ((CGroupView_62a5*)((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup])->Func_616a20();
+                        float d = gPedGroups[m_playerData->m_nPlayerGroup].Func_616a20();
                         int id;
                         if (n <= 1)
                             id = d < 3.0f ? 0x9c : d < 10.0f ? 0x9a
@@ -739,7 +721,7 @@ if (pad->Func_551c10()) {
                     GroupIntel_62a5((char*)m_playerData)->SetDefaultTaskAllocatorType(5);
                     int n = GroupMembers_62a5((char*)m_playerData)->CountFollowers();
                     if (n > 0) {
-                        ((CGroupView_62a5*)((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup])->Func_616a20();
+                        gPedGroups[m_playerData->m_nPlayerGroup].Func_616a20();
                         Say(n <= 1 ? 0xa0 : 0x9f, 0, 1.0f, 0, 0, 0);
                     }
                 }
@@ -888,7 +870,7 @@ void CPlayerPed::Func_62adb0(void* p) {
         }
     }
 picked:
-    if (!GetWeaponInfo_62a5(m_weapons[m_currentWeaponSlot].type, 1)->fireType)
+    if (!GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->fireType)
         goto change;
     if (pad->Func_550b90(this) && m_weapons[m_currentWeaponSlot].type == 0x26)
         goto change;
@@ -936,9 +918,6 @@ change:
 }
 
 // ---- 0x62c1a0 the player's per-frame control
-struct CGroupView_62c {
-    float Func_616ae0(CPed** out); // 0x616ae0
-};
 void Func_73b830();                                                              // 0x73b830
 void Func_73b7e0(float f);                                                       // 0x73b7e0
 float GetStatModifier(int stat);                                                     // 0x570260
@@ -1152,9 +1131,9 @@ void CPlayerPed::ProcessControl() {
         if (((char(*)[0x2d4])&gPedGroups)[g][4]) {
             int n = ((CMembership*)(((char(*)[0x2d4])&gPedGroups)[g] + 8))->Func_6121a0();
             if (n > 0) {
-                float a = ((CGroupView_62c*)((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup])->Func_616ae0(0);
+                float a = gPedGroups[m_playerData->m_nPlayerGroup].Func_616ae0(0);
                 if (a > 20.0f) {
-                    float b = ((CGroupView_62c*)((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup])->Func_616ae0(0);
+                    float b = gPedGroups[m_playerData->m_nPlayerGroup].Func_616ae0(0);
                     if (b < 100.0 && !gCurrArea) {
                         Say(n == 1 ? 0x9e : 0x9d, 0, 1.0f, 0, 0, 0);
                         for (int i = 0; i < 7; i++) {
@@ -1173,14 +1152,8 @@ void CPlayerPed::ProcessControl() {
 
 extern double gTypedDraft_8a1e18; // 0x8a1e18
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_627771 {
-public:
-    void Func_62a0f0(int param_2);
-};
-
 // 0x62a0f0
-void CTypedBulkView_627771::Func_62a0f0(int param_2) {
+void CPlayerPed::Func_62a0f0(int param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != -1) {
         ((CPlayerPed*)(param_1))->Func_628270((int)(*(unsigned int*)(param_1 + 0x5a0 + param_2 * 0x1c)));

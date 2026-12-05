@@ -78,7 +78,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     }
     CAnimBlendAssociation* a = (CAnimBlendAssociation*)field_c;
     veh = (CVehicle*)field_10;
-    float limit = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].field_20;
+    float limit = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].field_20[0];
     float cur = a->currentTime;
     if (limit > cur && !veh->m_nVehicleType) {
         int arg;

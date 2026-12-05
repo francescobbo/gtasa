@@ -78,7 +78,7 @@ void* CTaskComplexDriveToPoint::Drive(void* ped) {
 
 // 0x66a4b0
 float* CVehicleAnimGroup::Func_66a4b0(int a0, float* p1, float* p2) {
-    *p1 = (&field_20)[a0]; // the original indexes field_20 as float[4]; the header declares its first element
+    *p1 = field_20[a0];
     *p2 = field_30[a0];
     return p2;
 }
@@ -89,7 +89,7 @@ CVector Func_66a500(int group, int index) { return gVehicleAnimGroups[group].Get
 
 // 0x66a530
 void Func_66a530(int group, int i, float* a, float* b) {
-    *a = (&gVehicleAnimGroups[group].field_20)[i];
+    *a = gVehicleAnimGroups[group].field_20[i];
     *b = gVehicleAnimGroups[group].field_30[i];
 }
 
@@ -103,10 +103,10 @@ int Func_66a5a0(int a0) { return ~(gVehicleAnimGroups[a0].flags >> 6) & 1; }
 int Func_66a580(int a0) { return ~(gVehicleAnimGroups[a0].flags >> 1) & 1; }
 
 // 0x66a5e0
-void CVehicleAnimGroup::Func_66a5e0(char a0) { field_14 = a0; }
+void CVehicleAnimGroup::Func_66a5e0(char a0) { ((char*)generalTiming)[8] = a0; } // sic: a byte of the float at +0x14
 
 // 0x66a5f0
-void CVehicleAnimGroup::Func_66a5f0(char a0) { field_15 = a0; }
+void CVehicleAnimGroup::Func_66a5f0(char a0) { ((char*)generalTiming)[9] = a0; } // sic: a byte of the float at +0x14
 
 // sets the point and radius when forced or changed
 // 0x66a600

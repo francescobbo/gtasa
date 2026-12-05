@@ -25,7 +25,7 @@
 #include "ObjectPoolSlot.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
-#include "StaticObjects.h"
+#include "FallingGlassPane.h"
 #include "Timer.h"
 #include "MenuMgr.h"
 #include "Im3DVertex.h"
@@ -612,8 +612,6 @@ void StrUpper(char* s) {
 // then the characters, 4-aligned; 0x737150 draws the queue as glyph quads (0xd012a8 vertices,
 // 0xced2a8 indices, flushed by 0x756b20). Fields by offset; names from behaviour.
 extern char* gFontBufferPtr;                           // 0xcd1c50
-extern CSprite2d gFontSprites_cd20a8[2];      // 0xcd20a8
-extern CSprite2d gButtonSprites_cd1ffc[];     // 0xcd1ffc: ~k~ style button icons
 extern unsigned char gFontToken;                       // 0xcd1c54: icon of the current token
 extern unsigned char gFontNewLine;                     // 0xcd1c55
 extern unsigned char gFontIsShadow_cd2056;             // 0xcd2056
@@ -723,7 +721,7 @@ void PrintChar_736170(float x, float y, unsigned char c) {
         rc.top = r.scaleY + r.scaleY + y;
         rc.right = (float)17.0 * r.scaleY + x;
         rc.bottom = r.scaleY * (float)19.0 + y;
-        gButtonSprites_cd1ffc[gFontToken].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, r.color[3]));
+        gButtonSprites[gFontToken].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, r.color[3]));
         return;
     }
     bool blank = false;
@@ -976,12 +974,6 @@ unsigned char ToGameChar(unsigned char c) {
     return c;
 }
 
-struct CFontSpriteShutdown {
-    void Delete(); // 0x756980
-    void* texture;
-};
-extern CFontSpriteShutdown gFontsForShutdown[2]; // 0xcd20a8
-extern CFontSpriteShutdown gSprites[4];          // 0xcd2000
 extern bool gFontsLoaded;                        // 0xcd1c56
 int FindTxdSlot(const char* name);               // 0x765ea0
 void RemoveTxdSlot(int slot);                    // 0x766310
@@ -990,15 +982,15 @@ void RemoveTxdSlot(int slot);                    // 0x766310
 void FreeFontSprites_54b(bool buttonsOnly) {
     if (!buttonsOnly) {
         if (gFontsLoaded) {
-            gFontsForShutdown[0].Delete();
-            gFontsForShutdown[1].Delete();
+            gFontSprites[0].DeleteTexture();
+            gFontSprites[1].DeleteTexture();
             RemoveTxdSlot(FindTxdSlot("fonts"));
         }
         if (!gFontsLoaded)
             return;
     }
     for (int i = 0; i < 4; ++i)
-        gSprites[i].Delete();
+        gButtonSprites[1 + i].DeleteTexture();
     RemoveTxdSlot(FindTxdSlot("ps2btns"));
     if (!buttonsOnly)
         gFontsLoaded = false;
@@ -1225,7 +1217,7 @@ void ExpandKeyTokens(char* s);              // 0x6cbc50
 void RenderFontBuffer() {
     if (gFontBufferPtr == gFontBuffer_cd1c58)
         return;
-    gFontSprites_cd20a8[g_cd20a4].SetRenderState();
+    gFontSprites[g_cd20a4].SetRenderState();
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
     CFontRun& r = gRunState_cd2078;
     gRunState_cd2078.Copy((const CFontRun*)gFontBuffer_cd1c58);
@@ -1285,13 +1277,13 @@ void RenderFontBuffer() {
         if (!*p) {
             if (gFontToken) {
                 gFontToken = 0;
-                gFontSprites_cd20a8[g_cd20a4].SetRenderState();
+                gFontSprites[g_cd20a4].SetRenderState();
             }
         } else if (!gFontToken)
             p++;
         else {
             gFontToken = 0;
-            gFontSprites_cd20a8[g_cd20a4].SetRenderState();
+            gFontSprites[g_cd20a4].SetRenderState();
         }
     }
     FlushSpriteBatch();
@@ -1691,14 +1683,12 @@ CStaticE_89cae0 gStatic_89cae0;
 // 0x89caf0 target: ??__EgStatic_89caf0@@YAXXZ
 // 0x89e010 target: ??__FgStatic_89caf0@@YAXXZ
 CStaticE_89caf0 gStatic_89caf0;
-// 0x89cb00 target: ??__Eg_cd20a8@@YAXXZ
-// 0x89dfc0 target: ??__Fg_cd20a8@@YAXXZ
-CStatic_756970 g_cd20a8[2]; // 0xcd20a8
-// 0x89cb30 target: ??__Eg_cd1ffc@@YAXXZ
-// 0x89dfe0 target: ??__Fg_cd1ffc@@YAXXZ
-CStatic_756970 g_cd1ffc[15]; // 0xcd1ffc
+// 0x89cb00 target: ??__EgFontSprites@@YAXXZ
+// 0x89dfc0 target: ??__FgFontSprites@@YAXXZ
+CSprite2d gFontSprites[2]; // 0xcd20a8 (CFont::Sprite in gta-reversed)
+// 0x89cb30 target: ??__EgButtonSprites@@YAXXZ
+// 0x89dfe0 target: ??__FgButtonSprites@@YAXXZ
+CSprite2d gButtonSprites[15]; // 0xcd1ffc (CFont::ButtonSprite in gta-reversed; 1..4 are up, down, left, right)
 
 // 0x738340
-CStatic_738330::~CStatic_738330() {
-    ((CMatrix*)this)->Func_5b1130();
-}
+CFallingGlassPane::~CFallingGlassPane() {}

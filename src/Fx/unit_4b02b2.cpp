@@ -6,6 +6,7 @@
 #include "Fx.h"
 #include "RwGlobals.h"
 #include "FxManager.h"
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // units.txt row 0x4b02b2-0x4b1330: the effects list helpers and the effects manager (include/Fx.h).
 // Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
 
@@ -90,6 +91,75 @@ void CList_4b0300::Func_4b03c0() {
 
 // 0x4b03d0
 int CList_4b0300::Func_4b03d0() { return count; }
+
+// 0x4b03e0
+void CList_4b0300::AppendItem(CListNode_4b0300* node) {
+    CListNode_4b0300* oldTail = tail;
+    tail = node;
+    node->prev = oldTail;
+    node->next = 0;
+    if (oldTail) {
+        oldTail->next = node;
+        count++;
+        return;
+    }
+    head = node;
+    count++;
+}
+
+// 0x4b0420
+void CList_4b0300::InsertAfterItem(CListNode_4b0300* node, CListNode_4b0300* existing) {
+    CListNode_4b0300* cur = head;
+    if (cur) {
+        while (existing != cur) {
+            cur = cur->next;
+            if (!cur) {
+                count++;
+                return;
+            }
+        }
+        if (cur) {
+            CListNode_4b0300* oldNext = cur->next;
+            cur->next = node;
+            node->prev = cur;
+            node->next = oldNext;
+            if (oldNext) {
+                oldNext->prev = node;
+                count++;
+                return;
+            }
+            tail = node;
+        }
+    }
+    count++;
+}
+
+// 0x4b0480
+void CList_4b0300::InsertBeforeItem(CListNode_4b0300* node, CListNode_4b0300* existing) {
+    CListNode_4b0300* cur = head;
+    if (cur) {
+        while (existing != cur) {
+            cur = cur->next;
+            if (!cur) {
+                count++;
+                return;
+            }
+        }
+        if (cur) {
+            CListNode_4b0300* oldPrev = cur->prev;
+            cur->prev = node;
+            node->prev = oldPrev;
+            node->next = cur;
+            if (oldPrev) {
+                oldPrev->next = node;
+                count++;
+                return;
+            }
+            head = node;
+        }
+    }
+    count++;
+}
 
 // 0x4b0510
 CListNode_4b0300* CList_4b0300::Func_4b0510(CList_4b0300* p0) { return p0->head; }
@@ -381,183 +451,59 @@ void CFxMemoryPool::Optimise() {
     m_size = m_used;
 }
 
-// Field offsets follow the original object layout.
-class CBulkView_4b02b2 {
-public:
-    void Func_4b0480(int* param_2, int* param_3);
-};
-
-// 0x4b0480
-void CBulkView_4b02b2::Func_4b0480(int* param_2, int* param_3) {
-    int* param_1 = (int*)this;
-    int iVar1;
-    int* piVar2;
-
-    piVar2 = (int*)*param_1;
-    if (piVar2 != (int*)0x0) {
-        while (param_3 != piVar2) {
-            piVar2 = (int*)piVar2[1];
-            if (piVar2 == (int*)0x0) {
-                param_1[2] = param_1[2] + 1;
-                return;
-            }
-        }
-        if (piVar2 != (int*)0x0) {
-            iVar1 = *piVar2;
-            *piVar2 = (intptr_t)param_2;
-            *param_2 = iVar1;
-            param_2[1] = (intptr_t)piVar2;
-            if (iVar1 != 0) {
-                *(int**)(iVar1 + 4) = param_2;
-                param_1[2] = param_1[2] + 1;
-                return;
-            }
-            *param_1 = (intptr_t)param_2;
-        }
-    }
-    param_1[2] = param_1[2] + 1;
-    return;
-}
-
-// kept: the real CFxListItem ctor through placement new adds a null check (0x4b0620 would not match)
-class CTypedBulkCall_4b02c0 {
-public:
+// kept as a view: 0x4b0620 (no callers) is the ctor of an unknown class whose only part is the CFxListItem base. The real
+// ctor of CFxListItem is visible in this unit (ecx kept in a register across the call: 0x4b0620 would not match), so
+// the out-of-line 0x4b02c0 is called through this declaration only.
+struct CFxListItemCtorCall {
     void Call(); // 0x4b02c0
 };
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_4b02b2 {
-public:
-    unsigned int Func_4b0620();
+struct CFxListItemWrapper {
+    CFxListItemWrapper* Func_4b0620();
 };
 
 // 0x4b0620
-unsigned int CTypedBulkView_4b02b2::Func_4b0620() {
-    unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_4b02c0*)((unsigned int*)param_1))->Call();
-    return param_1;
+CFxListItemWrapper* CFxListItemWrapper::Func_4b0620() {
+    ((CFxListItemCtorCall*)this)->Call();
+    return this;
 }
 
-// Field offsets follow the original object layout.
-class CMoreBulkView_4b02b2 {
-public:
-    void Func_4b03e0(int* param_2);
-};
-
-// 0x4b03e0
-void CMoreBulkView_4b02b2::Func_4b03e0(int* param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    unsigned int uVar1;
-
-    uVar1 = param_1[1];
-    param_1[1] = (uintptr_t)param_2;
-    *param_2 = uVar1;
-    param_2[1] = 0;
-    if (uVar1 != 0) {
-        *(int**)(uVar1 + 4) = param_2;
-        param_1[2] = param_1[2] + 1;
-        return;
-    }
-    *param_1 = (uintptr_t)param_2;
-    param_1[2] = param_1[2] + 1;
-    return;
-}
-
-class CLayoutBulkCall_4b12c0 {
-public:
-    void Call(); // 0x4b12c0
-};
 unsigned int RwMatrixDestroy(unsigned int); // 0x827260
 void RemoveTxdSlot(int);                  // 0x766310
 
 // 0x4b1020
 void CFxManager::Func_4b1020() {
-    void* param_1 = (void*)this;
-    int iVar1;
-    unsigned int* puVar2;
-
-    ((CFxManager*)param_1)->Func_4b0e40();
-    ((CList_4b0300*)(param_1))->Func_4b03c0();
-    *(unsigned int*)((intptr_t)param_1 + 0x18) = 0;
-    ((CList_4b0300*)((void*)((intptr_t)param_1 + 0x1c)))->Func_4b03c0();
-    RemoveTxdSlot((int)(*(int*)((intptr_t)param_1 + 0x28)));
-    puVar2 = (unsigned int*)((intptr_t)param_1 + 0x8c);
-    iVar1 = 8;
+    Func_4b0e40();
+    m_systemBPs.Func_4b03c0();
+    m_particles = 0;
+    m_freeParticles.Func_4b03c0();
+    RemoveTxdSlot(m_txdSlot);
+    RwMatrix_fx** matrix = m_matrices;
+    int n = 8;
     do {
-        RwMatrixDestroy((unsigned int)(*puVar2));
-        puVar2 = puVar2 + 1;
-        iVar1 = iVar1 + -1;
-    } while (iVar1 != 0);
-    ((CLayoutBulkCall_4b12c0*)((int*)((intptr_t)param_1 + 0xac)))->Call();
-    return;
+        RwMatrixDestroy((unsigned int)*matrix);
+        matrix = matrix + 1;
+        n = n + -1;
+    } while (n != 0);
+    m_pool.Exit();
 }
-
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
-// Field offsets follow the original object layout.
-class CBranchBulkView_4b02b2 {
-public:
-    unsigned int Func_4b08d0(unsigned char param_2);
-    void Func_4b12c0();
-};
 
 // 0x4b08d0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-unsigned int CBranchBulkView_4b02b2::Func_4b08d0(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
-    ((CFxSystem*)((void*)param_1))->~CFxSystem();
-    if ((param_2 & 1) != 0) {
-        (gta_missing_at(0x4b08e2, "unwritten call in bulk reconstruction"));
+// Partial reconstruction: the scalar deleting form of ~CFxSystem. The delete call (0x8534bd) is unwritten.
+void* CFxSystem::DeleteSelf(unsigned char flags) {
+    this->~CFxSystem();
+    if ((flags & 1) != 0) {
+        (gta_missing_at(0x4b08e2, "unwritten call"));
     }
-    return param_1;
+    return this;
 }
 
+// name from gta-reversed FxMemoryPool_c::Exit
 // 0x4b12c0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_4b02b2::Func_4b12c0() {
-    int* param_1 = (int*)this;
-    if ((void*)*param_1 != (void*)0x0) {
-        (gta_missing_at(0x4b12c7, "unwritten call in bulk reconstruction"));
+// Partial reconstruction: the free call (0x778680) is unwritten.
+void CFxMemoryPool::Exit() {
+    if ((void*)m_data != (void*)0x0) {
+        (gta_missing_at(0x4b12c7, "unwritten call"));
     }
-    return;
-}
-
-// Field offsets follow the original object layout.
-class CCastBulkView_4b02b2 {
-public:
-    void Func_4b0420(int* param_2, int param_3);
-};
-
-// 0x4b0420
-void CCastBulkView_4b02b2::Func_4b0420(int* param_2, int param_3) {
-    int* param_1 = (int*)this;
-    unsigned int* puVar1;
-    int iVar2;
-
-    iVar2 = *param_1;
-    if (iVar2 != 0) {
-        while (param_3 != iVar2) {
-            iVar2 = *(int*)(iVar2 + 4);
-            if (iVar2 == 0) {
-                param_1[2] = param_1[2] + 1;
-                return;
-            }
-        }
-        if (iVar2 != 0) {
-            puVar1 = *(unsigned int**)(iVar2 + 4);
-            *(int**)(iVar2 + 4) = param_2;
-            *param_2 = iVar2;
-            param_2[1] = (intptr_t)puVar1;
-            if (puVar1 != (unsigned int*)0x0) {
-                *puVar1 = reinterpret_cast<uintptr_t>(param_2);
-                param_1[2] = param_1[2] + 1;
-                return;
-            }
-            param_1[1] = (intptr_t)param_2;
-        }
-    }
-    param_1[2] = param_1[2] + 1;
-    return;
 }
 
 // 0x4b0a10
@@ -595,7 +541,7 @@ CFxSystem* CFxManager::Func_4b0b50(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix
 // 0x4b0e40
 // the systems' particles of each prim that belong to a dying system go back to the free list
 void CFxManager::Func_4b0e40() {
-    CList_4b0300* systems = (CList_4b0300*)((char*)this + 0xc);
+    CList_4b0300* systems = &m_systems;
     CFxSystem* sys = (CFxSystem*)systems->head;
     while (sys) {
         CFxSystem* next = (CFxSystem*)sys->next;

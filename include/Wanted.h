@@ -16,7 +16,8 @@ struct CCrimeBeingQd {
 typedef char CCrimeBeingQd_size_check[sizeof(CCrimeBeingQd) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 class CWanted {
 public:
-    void Func_57adf0();                                                               // 0x57adf0 wanted level from the chaos value
+    CWanted* Func_562650(unsigned char flags);                                        // 0x562650 scalar deleting destructor (flag bit 0: delete)
+    void Func_57adf0();                                                           // 0x57adf0 wanted level from the chaos value
     void Func_57b490();                                                               // 0x57b490 reset
     void Func_57b510();                                                               // 0x57b510 (same as 0x57b490)
     void Func_57b8c0();                                                               // 0x57b8c0 reports and forgets the crime records
@@ -24,7 +25,6 @@ public:
     int Func_57b160(int type, CPed* victim, struct CVector* pos, int seen, unsigned char policeVictim); // 0x57b160 (last arg read as a byte)
     void Func_57b240(int type, float* pos, int seen);                                 // 0x57b240
     void Func_57b540(int type, int* pos, int victim, unsigned seen);                  // 0x57b540
-    bool Func_5bb690();                                                               // 0x5bb690  (from unit_6a51e0.cpp)
     int Func_57b0a0();                                                                // 0x57b0a0 level 4 or flag 8  (from CarCtrl.cpp)
     int Func_57b0c0();                                                                // 0x57b0c0 level 5 or flag 0x10  (from CarCtrl.cpp)
     int Func_57b0e0();                                                                // 0x57b0e0 level 6 or flag 0x20  (from CarCtrl.cpp)

@@ -20,6 +20,7 @@
 #include "Zone.h"
 #include "DataGlobalsC.h"
 #include "List.h"
+#include "VisibilityPlugins.h"
 void TestClumpVisibility(int);                      // 0x767140
 void RpMaterialSetTexture_7823b0(int, int); // 0x7823b0
 
@@ -34,20 +35,8 @@ extern int gPlugin_94d884;                                                      
 
 // ---- Callbacks of plugins 0x253f200 (two shorts: -1, 0), 0x253f202 (an int), 0x253f201 (a
 // function pointer and 0xff).
-struct CNode_7674f0 {
-    char pad_0[0xc];
-    CNode_7674f0* prev; // +0xc
-    CNode_7674f0* next; // +0x10
-    void InsertAfter_7674f0(CNode_7674f0* n);
-};
-
-// 0x7674f0
-void CNode_7674f0::InsertAfter_7674f0(CNode_7674f0* n) {
-    n->next = next;
-    next->prev = n;
-    n->prev = this;
-    next = n;
-}
+// 0x7674f0 target: ?InsertAfter@?$CLinkNode@UAlphaObjectInfo@@@@QAEXPAU1@@Z
+template void CLinkNode<AlphaObjectInfo>::InsertAfter(CLinkNode<AlphaObjectInfo>* n);
 
 extern float g_d1404c; // 0xd1404c
 
@@ -336,7 +325,7 @@ void SetAtomicRenderCB(char* atomic, void (*cb)()) {
 void Func_766fe0(void* cam) {
     float a = g_bfc538, b = g_bfc53c;
     g_d14054 = cam;
-    g_d14058 = *(char**)((char*)cam + 4) + 0x40;
+    g_d14058 = (CVector*)(*(char**)((char*)cam + 4) + 0x40);
     g_d14034 = (float)((a * 20.0) * (a * 20.0));
     g_d14030 = (float)((a * 50.0) * (a * 50.0));
     g_d1404c = (float)((b * 45.0) * (b * 45.0));
@@ -420,17 +409,9 @@ int Func_7675a0() {
     return gPlugin_94d87c != -1 && gPlugin_94d884 != -1;
 }
 
-// Two instances of CLinkList: 12-byte data (0x768140, sorted by a float key: the sentinels' keys are set
-// to 0 and 1e8) and the peds that hold weapons (gWeaponPedsForPC, 0x768240).
-struct CData12_768140 {
-    int a, b;
-    float key;
-};
-struct CSortedList_d14068 {
-    CLinkList<CData12_768140> list;
-    int pad;
-}; // 0x58 bytes
-extern CSortedList_d14068 gSortedLists_d14068[5]; // 0xd14068
+// Two instances of CLinkList: AlphaObjectInfo data (0x768140, the five alpha lists of VisibilityPlugins.h,
+// sorted by the distance: the sentinels' distances are set to 0 and 1e8) and the peds that hold weapons
+// (gWeaponPedsForPC, 0x768240).
 
 void* RwFrameGetLTM(void* frame);                  // 0x8251a0
 extern float gVehicleElevationAngle_d14028;        // 0xd14028
@@ -541,14 +522,14 @@ static char* RenderVehicleHiDetailAlpha_768(char* atomic, float lodDistance, dou
     float depth = VehicleAtomicSortDepth_767(atomic, *(void**)(clump + 4), flags);
     float distance = gVehicleCameraDistanceSquared_d1402c;
     if (distance <= g_d14034 || (flags & 0x400) || 0.20000000298023224 <= gVehicleElevationAngle_d14028 || depth <= 0.0f || (!(flags & 0x80) && depth * depth <= distance * 0.10000000149011612)) {
-        CData12_768140 data;
-        data.a = (intptr_t)atomic;
-        data.b = (intptr_t)RenderQueuedVehicleAtomic_767240;
+        AlphaObjectInfo data;
+        data.obj = atomic;
+        data.callback = (void*)RenderQueuedVehicleAtomic_767240;
         if (flags & 0x40)
-            data.key = (float)(distance - sortOffset);
+            data.distance = (float)(distance - sortOffset);
         else
-            data.key = depth + distance;
-        if (!gSortedLists_d14068[0].list.InsertSorted(&data))
+            data.distance = depth + distance;
+        if (!gAlphaList.InsertSorted(&data))
             AtomicDefaultRenderCB(atomic);
     }
     return atomic;
@@ -674,38 +655,47 @@ void SetClumpModelInfo(char* clump, CBaseModelInfo* mi) {
     *(void (**)())(gPlugin_94d884 + clump) = VehicleRenderCB;
 }
 
-// 0x768140 target: ?Init@?$CLinkList@UCData12_768140@@@@QAEXH@Z
+// 0x768140 target: ?Init@?$CLinkList@UAlphaObjectInfo@@@@QAEXH@Z
 // 0x768240 target: ?Init@?$CLinkList@PAVCPed@@@@QAEXH@Z
-// 0x7681c0 target: ?InsertSorted@?$CLinkList@UCData12_768140@@@@QAEPAU?$CLinkNode@UCData12_768140@@@@PAUCData12_768140@@@Z
-// 0x7685a0 target: ?RemoveAll@?$CLinkList@UCData12_768140@@@@QAEXXZ
-template CLinkNode<CData12_768140>* CLinkList<CData12_768140>::InsertSorted(CData12_768140*);
+// 0x7681c0 target: ?InsertSorted@?$CLinkList@UAlphaObjectInfo@@@@QAEPAU?$CLinkNode@UAlphaObjectInfo@@@@PAUAlphaObjectInfo@@@Z
+// 0x7685a0 target: ?RemoveAll@?$CLinkList@UAlphaObjectInfo@@@@QAEXXZ
+template CLinkNode<AlphaObjectInfo>* CLinkList<AlphaObjectInfo>::InsertSorted(AlphaObjectInfo*);
 
-// Five sorted lists (20, 20, 200, 100, 50 nodes) with key range 0..1e8, one plain list (100).
+// The five alpha lists (20, 20, 200, 100, 50 nodes) with distance range 0..1e8, one plain list (100).
 // 0x768300
 void Func_768300() {
-    static const int sizes[5] = {20, 20, 200, 100, 50};
-    for (int i = 0; i < 5; i++) {
-        gSortedLists_d14068[i].list.Init(sizes[i]);
-        gSortedLists_d14068[i].list.usedHead.data.key = 0.0f;
-        gSortedLists_d14068[i].list.usedTail.data.key = 100000000.0f;
-    }
+    gAlphaList.Init(20);
+    gAlphaList.usedHead.data.distance = 0.0f;
+    gAlphaList.usedTail.data.distance = 100000000.0f;
+    gAlphaBoatAtomicList.Init(20);
+    gAlphaBoatAtomicList.usedHead.data.distance = 0.0f;
+    gAlphaBoatAtomicList.usedTail.data.distance = 100000000.0f;
+    gAlphaEntityList.Init(200);
+    gAlphaEntityList.usedHead.data.distance = 0.0f;
+    gAlphaEntityList.usedTail.data.distance = 100000000.0f;
+    gAlphaUnderwaterEntityList.Init(100);
+    gAlphaUnderwaterEntityList.usedHead.data.distance = 0.0f;
+    gAlphaUnderwaterEntityList.usedTail.data.distance = 100000000.0f;
+    gAlphaReallyDrawLastList.Init(50);
+    gAlphaReallyDrawLastList.usedHead.data.distance = 0.0f;
+    gAlphaReallyDrawLastList.usedTail.data.distance = 100000000.0f;
     gWeaponPedsForPC.Init(100);
 }
 
-// calls each entry's function (data.b) with its data.a and key, the largest key first, for sorted
-// list 3 / 2 (the latter then 0x768500)
+// calls each entry's function (data.callback) with its data.obj and distance, the largest distance first, for
+// the underwater entity list / the entity list (the latter then 0x768500)
 typedef void (*SortedCB_768)(int a, float key);
-static inline void CallAllBackwards_768(CLinkList<CData12_768140>& l) {
-    for (CLinkNode<CData12_768140>* n = l.usedTail.prev; n != &l.usedHead; n = n->prev)
-        ((SortedCB_768)n->data.b)(n->data.a, n->data.key);
+static inline void CallAllBackwards_768(CLinkList<AlphaObjectInfo>& l) {
+    for (CLinkNode<AlphaObjectInfo>* n = l.usedTail.prev; n != &l.usedHead; n = n->prev)
+        ((SortedCB_768)n->data.callback)((int)(intptr_t)n->data.obj, n->data.distance);
 }
 // 0x768040
-void Func_768040() { CallAllBackwards_768(gSortedLists_d14068[3].list); }
+void Func_768040() { CallAllBackwards_768(gAlphaUnderwaterEntityList); }
 
 // Render sorted vehicle atomics from far to near.
 // 0x7684d0
 void RenderQueuedVehicleAtomics() {
-    CallAllBackwards_768(gSortedLists_d14068[0].list);
+    CallAllBackwards_768(gAlphaList);
 }
 
 typedef int (*RenderStateSet_768)(int state, int value);
@@ -713,12 +703,12 @@ typedef int (*RenderStateSet_768)(int state, int value);
 // 0x768500
 void Func_768500() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(1));
-    CallAllBackwards_768(gSortedLists_d14068[1].list);
+    CallAllBackwards_768(gAlphaBoatAtomicList);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(2));
 }
 // 0x768560
 void Func_768560() {
-    CallAllBackwards_768(gSortedLists_d14068[2].list);
+    CallAllBackwards_768(gAlphaEntityList);
     Func_768500();
 }
 
@@ -739,7 +729,7 @@ void Func_768070() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(1));
     Func_762be0();
     Func_762b10();
-    CallAllBackwards_768(gSortedLists_d14068[4].list);
+    CallAllBackwards_768(gAlphaReallyDrawLastList);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)(0));
 }
 
@@ -748,10 +738,6 @@ int RpHAnimIDGetIndex(void* h, int id);                                  // 0x7f
 char* RpHAnimHierarchyGetMatrixArray(void* h);                           // 0x7f9920
 void* RwMatrixTranslate(void* m, const CVector* v, int op);              // 0x826c70
 void* RwMatrixRotate(void* m, const CVector* axis, float angle, int op); // 0x8267f0
-struct CPedWR_767 {                                                      // methods of the ped (thiscall, ecx = the ped in the original)
-    void Func_5fb4e0(char left);                                         // 0x5fb4e0
-    void Func_5fb5d0();                                                  // 0x5fb5d0
-};
 void* RwFrameUpdateObjects(void* f);                    // 0x825120
 void* RpClumpRender(void* clump);                       // 0x77e310
 char* GetWeaponInfo(int type, unsigned char skill); // 0x7771e0
@@ -808,7 +794,7 @@ void RenderPedWeapons() {
             RwMatrixTranslate(frame + 0x10, &gParachuteOffset_94d8b4, 1);
             RwMatrixRotate(frame + 0x10, &g_9456e8, 90.0f, 1);
         }
-        ((CPedWR_767*)ped)->Func_5fb4e0(0);
+        ((CPed*)ped)->Func_5fb4e0(0);
         RwFrameUpdateObjects(frame);
         RpClumpRender(*(void**)(ped + 0x4f4));
         int t = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
@@ -817,45 +803,45 @@ void RenderPedWeapons() {
             memcpy(frame + 0x10, l, 0x40);
             RwMatrixRotate(frame + 0x10, &gLeftGunAxis_94d8a8, 180.0f, 1);
             RwMatrixTranslate(frame + 0x10, &gLeftGunOffset_94d89c, 1);
-            ((CPedWR_767*)ped)->Func_5fb4e0(1);
+            ((CPed*)ped)->Func_5fb4e0(1);
             RwFrameUpdateObjects(frame);
             RpClumpRender(*(void**)(ped + 0x4f4));
         }
-        ((CPedWR_767*)ped)->Func_5fb5d0();
+        ((CPed*)ped)->Func_5fb5d0();
     }
 }
 
 // 0x768bd0
-void Func_768bd0() { gSortedLists_d14068[0].list.RemoveAll(); }
+void Func_768bd0() { gAlphaList.RemoveAll(); }
 
 // empties sorted lists 2, 1, 3 and 4
 // 0x768be0
 void Func_768be0() {
-    gSortedLists_d14068[2].list.RemoveAll();
-    gSortedLists_d14068[1].list.RemoveAll();
-    gSortedLists_d14068[3].list.RemoveAll();
-    gSortedLists_d14068[4].list.RemoveAll();
+    gAlphaEntityList.RemoveAll();
+    gAlphaBoatAtomicList.RemoveAll();
+    gAlphaUnderwaterEntityList.RemoveAll();
+    gAlphaReallyDrawLastList.RemoveAll();
 }
 
 // queues the entity (with the default render callback and its distance) on sorted list 4 if it
 // is model 0x93ff7c, else list 3 (entity flag 0x100000) or 2; whether queued
 // 0x768c10
 bool AddToRenderList(char* e, float dist) {
-    CData12_768140 d;
-    d.a = (intptr_t)e;
-    d.b = (intptr_t)Func_767260;
-    d.key = dist;
+    AlphaObjectInfo d;
+    d.obj = e;
+    d.callback = (void*)Func_767260;
+    d.distance = dist;
     if (*(short*)(e + 0x22) == gModelC) {
-        CData12_768140 d4;
-        d4.a = (intptr_t)e;
-        d4.b = (intptr_t)Func_767260;
-        d4.key = dist;
-        if (gSortedLists_d14068[4].list.InsertSorted(&d4))
+        AlphaObjectInfo d4;
+        d4.obj = e;
+        d4.callback = (void*)Func_767260;
+        d4.distance = dist;
+        if (gAlphaReallyDrawLastList.InsertSorted(&d4))
             return true;
     }
     if (*(unsigned*)(e + 0x1c) & 0x100000)
-        return gSortedLists_d14068[3].list.InsertSorted(&d) != 0;
-    return gSortedLists_d14068[2].list.InsertSorted(&d) != 0;
+        return gAlphaUnderwaterEntityList.InsertSorted(&d) != 0;
+    return gAlphaEntityList.InsertSorted(&d) != 0;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -906,7 +892,7 @@ void Func_7671e0(int a) { ((void (*)(int)) * (int*)(gPlugin_94d884 + a))(a); }
 // Draft: squared distance from the point at 0xd14058 (a pointer to a CVector).
 // 0x767400
 float Func_767400(CVector* a) {
-    CVector* p = (*(CVector**)&g_d14058);
+    CVector* p = g_d14058;
     float dy = a->y - p->y;
     float dx = a->x - p->x;
     float dz = a->z - p->z;
@@ -970,77 +956,52 @@ void Func_768010(char* obj) {
         (*(void (**)(void*, float))(n + 4))(*(void**)n, *(float*)(n + 8));
 }
 
-// Owner whose sentinel is at +0x28 (only its next/prev links are used here); +0x38 holds a node
-// pointer that the moved node takes as its next.
-struct CNodeOwner_7682c0 {
-    char pad_0[0x38];
-    char* field_38;                         // +0x38 a node pointer
-    void MoveAfterSentinel_7682c0(char* n); // ret 4
-};
-
-// Unlinks n and re-inserts it after the sentinel at this+0x28.
-// 0x7682c0
-void CNodeOwner_7682c0::MoveAfterSentinel_7682c0(char* n) {
-    char* nx = *(char**)(n + 0x10);
-    char* pv = *(char**)(n + 0xc);
-    *(char**)(nx + 0xc) = pv;
-    *(char**)(pv + 0x10) = nx;
-    *(char**)(n + 0x10) = this->field_38;
-    char* s = (char*)this + 0x28;
-    char* sn = *(char**)(s + 0x10);
-    *(char**)(sn + 0xc) = n;
-    *(char**)(n + 0xc) = s;
-    *(char**)(s + 0x10) = n;
-}
+// A node goes back to the free list: unlinked, then inserted after the free head (this+0x28, whose next is +0x38).
+// 0x7682c0 target: ?Remove@?$CLinkList@UAlphaObjectInfo@@@@QAEXPAU?$CLinkNode@UAlphaObjectInfo@@@@@Z
+template void CLinkList<AlphaObjectInfo>::Remove(CLinkNode<AlphaObjectInfo>* n);
 
 // Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the first sorted list (0xd14068).
 // 0x7683b0
 bool Func_7683b0(int a, float key) {
-    CData12_768140 d = {a, (intptr_t)RenderQueuedVehicleAtomic_767240, key};
-    void* r = gSortedLists_d14068[0].list.InsertSorted(&d);
+    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)RenderQueuedVehicleAtomic_767240, key};
+    void* r = gAlphaList.InsertSorted(&d);
     return r != 0;
 }
 
 // Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the second sorted list (0xd140c0).
 // 0x7683e0
 bool Func_7683e0(int a, float key) {
-    CData12_768140 d = {a, (intptr_t)RenderQueuedVehicleAtomic_767240, key};
-    return gSortedLists_d14068[1].list.InsertSorted(&d) ? true : false;
+    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)RenderQueuedVehicleAtomic_767240, key};
+    return gAlphaBoatAtomicList.InsertSorted(&d) ? true : false;
 }
 
 // Inserts {a, Func_767260, key} into the fourth sorted list (0xd14170).
 // 0x768410
 bool Func_768410(int a, float key) {
-    CData12_768140 d = {a, (intptr_t)Func_767260, key};
-    return gSortedLists_d14068[3].list.InsertSorted(&d) ? true : false;
+    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)Func_767260, key};
+    return gAlphaUnderwaterEntityList.InsertSorted(&d) ? true : false;
 }
 
 // Inserts {a, key, b} into the third sorted list (0xd14118). b is the caller's third argument.
 // 0x768440
 bool Func_768440(int a, float key, int b) {
-    CData12_768140 d = {a, b, key};
-    return gSortedLists_d14068[2].list.InsertSorted(&d) ? true : false;
+    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)(intptr_t)b, key};
+    return gAlphaEntityList.InsertSorted(&d) ? true : false;
 }
 
 // Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the fifth sorted list (0xd141c8).
 // 0x768470
 bool Func_768470(int a, float key) {
-    CData12_768140 d = {a, (intptr_t)RenderQueuedVehicleAtomic_767240, key};
-    return gSortedLists_d14068[4].list.InsertSorted(&d) ? true : false;
+    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)RenderQueuedVehicleAtomic_767240, key};
+    return gAlphaReallyDrawLastList.InsertSorted(&d) ? true : false;
 }
 
 // Inserts {a, Func_767260, key} into the fifth sorted list (0xd141c8).
 // 0x7684a0
 bool Func_7684a0(int a, float key) {
-    CData12_768140 d = {a, (intptr_t)Func_767260, key};
-    return gSortedLists_d14068[4].list.InsertSorted(&d) ? true : false;
+    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)Func_767260, key};
+    return gAlphaReallyDrawLastList.InsertSorted(&d) ? true : false;
 }
-
-// The sort entry followed by the offset vector (from the camera) in the same stack frame.
-struct CDataOffset_768720 {
-    CData12_768140 d;
-    float x, y, z;
-};
 
 // Sorts the atomic into list 0 by its frame's distance along the clump's at vector (key = 20 * dot + dist).
 // 0x768720
@@ -1050,16 +1011,17 @@ char* Func_768720(char* atomic) {
         char* clumpFrame = *(char**)(clump + 4);
         char* pos = (char*)RwFrameGetLTM(*(void**)(atomic + 4));
         char* m = (char*)RwFrameGetLTM(clumpFrame);
-        CVector* cam = (*(CVector**)&g_d14058);
-        CDataOffset_768720 t;
+        CVector* cam = g_d14058;
+        AlphaObjectInfo d;
+        CVector t;
         t.x = *(float*)(pos + 0x30) - cam->x;
         t.y = *(float*)(pos + 0x34) - cam->y;
         t.z = *(float*)(pos + 0x38) - cam->z;
         float dot = *(float*)(m + 0x20) * t.x + *(float*)(m + 0x24) * t.y + *(float*)(m + 0x28) * t.z;
-        t.d.a = (intptr_t)atomic;
-        t.d.b = (intptr_t)RenderQueuedVehicleAtomic_767240;
-        t.d.key = (float)(dot * 20.0 + gVehicleCameraDistanceSquared_d1402c);
-        if (!gSortedLists_d14068[0].list.InsertSorted(&t.d))
+        d.obj = atomic;
+        d.callback = (void*)RenderQueuedVehicleAtomic_767240;
+        d.distance = (float)(dot * 20.0 + gVehicleCameraDistanceSquared_d1402c);
+        if (!gAlphaList.InsertSorted(&d))
             AtomicDefaultRenderCB(atomic);
     }
     return atomic;
@@ -1073,16 +1035,17 @@ char* Func_7687e0(char* atomic) {
         char* clumpFrame = *(char**)(clump + 4);
         char* pos = (char*)RwFrameGetLTM(*(void**)(atomic + 4));
         char* m = (char*)RwFrameGetLTM(clumpFrame);
-        CVector* cam = (*(CVector**)&g_d14058);
-        CDataOffset_768720 t;
+        CVector* cam = g_d14058;
+        AlphaObjectInfo d;
+        CVector t;
         t.x = *(float*)(pos + 0x30) - cam->x;
         t.y = *(float*)(pos + 0x34) - cam->y;
         t.z = *(float*)(pos + 0x38) - cam->z;
         float r = -(*(float*)(m + 0x0) * t.x + *(float*)(m + 0x4) * t.y + *(float*)(m + 0x8) * t.z) - (*(float*)(m + 0x10) * t.x + *(float*)(m + 0x14) * t.y + *(float*)(m + 0x18) * t.z);
-        t.d.a = (intptr_t)atomic;
-        t.d.b = (intptr_t)RenderQueuedVehicleAtomic_767240;
-        t.d.key = (float)(r + gVehicleCameraDistanceSquared_d1402c);
-        if (!gSortedLists_d14068[0].list.InsertSorted(&t.d))
+        d.obj = atomic;
+        d.callback = (void*)RenderQueuedVehicleAtomic_767240;
+        d.distance = (float)(r + gVehicleCameraDistanceSquared_d1402c);
+        if (!gAlphaList.InsertSorted(&d))
             AtomicDefaultRenderCB(atomic);
     }
     return atomic;
@@ -1101,8 +1064,8 @@ char* RenderVehicleTrainHiAlpha_7689f0(char* atomic) {
     if (!queue && ((flags & 0x80) || distance * 0.10000000149011612 < depth * depth))
         return atomic;
     float key = (flags & 0x40) ? (float)(distance - 0.00009999999747378752) : depth + distance;
-    CData12_768140 d = {(intptr_t)atomic, (intptr_t)RenderQueuedVehicleAtomic_767240, key};
-    if (!gSortedLists_d14068[0].list.InsertSorted(&d))
+    AlphaObjectInfo d = {atomic, (void*)RenderQueuedVehicleAtomic_767240, key};
+    if (!gAlphaList.InsertSorted(&d))
         AtomicDefaultRenderCB(atomic);
     return atomic;
 }
@@ -1119,11 +1082,11 @@ char* RenderBoatHiAlpha(char* atomic) {
         else
             *flags |= 0x2000;
         if (*flags & 0x40) {
-            CData12_768140 d;
-            d.a = (intptr_t)atomic;
-            d.b = (intptr_t)RenderQueuedVehicleAtomic_767240;
-            d.key = dist;
-            if (!gSortedLists_d14068[1].list.InsertSorted(&d))
+            AlphaObjectInfo d;
+            d.obj = atomic;
+            d.callback = (void*)RenderQueuedVehicleAtomic_767240;
+            d.distance = dist;
+            if (!gAlphaBoatAtomicList.InsertSorted(&d))
                 AtomicDefaultRenderCB(atomic);
         } else {
             AtomicDefaultRenderCB(atomic);

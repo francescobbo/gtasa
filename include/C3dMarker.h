@@ -2,8 +2,10 @@
 #include "Matrix.h"
 #include "Vector.h"
 // C3dMarker: a 3D marker (0xa0 bytes, 32 at 0xceab20; the name is gta-reversed's, the members ours from what
-// 0x751860 / 0x74e660 / 0x74e7d0 do). Its ctor/dtor (0x74d320 / 0x74d330) are CStatic_74d320's in StaticObjects.h.
+// 0x751860 / 0x74e660 / 0x74e7d0 do).
 struct C3dMarker {
+    C3dMarker();  // 0x74d320 (the matrix's attached rw matrix cleared)
+    ~C3dMarker(); // 0x74d330 (the matrix's destructor)
     CMatrix mat;         // +0x0
     char* atomic;        // +0x48 (cloned from the type's clump)
     void* material;      // +0x4c its first material
@@ -35,3 +37,33 @@ struct C3dMarker {
     void SetZCoordinateIfNotUpToDate(float z);                                        // 0x751500
 };
 typedef char C3dMarker_size_check[sizeof(C3dMarker) == 0xa0 || sizeof(void*) != 4 ? 1 : -1];
+extern C3dMarker gMarkerArray[32]; // 0xceab20 (gta-reversed C3dMarkers::m_aMarkerArray)
+
+// tUser3dMarker and tDirectionArrow: names and field names from gta-reversed (3dMarkers.h), layouts proved by
+// 0x74d390 / 0x74d500 / 0x74f600 / 0x74d5a0. The clumps they are drawn with are the marker clumps.
+struct tUser3dMarker { // 5 at 0xced020 (gUser3dMarkers)
+    bool m_bIsUsed;         // +0x0
+    CVector m_vecPosition;  // +0x4
+    unsigned m_nRed;        // +0x10
+    unsigned m_nGreen;      // +0x14
+    unsigned m_nBlue;       // +0x18
+};
+typedef char tUser3dMarker_size_check[sizeof(tUser3dMarker) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
+extern tUser3dMarker gUser3dMarkers[5]; // 0xced020
+
+struct tDirectionArrow { // 5 at 0xced0b0 (gDirectionArrows)
+    bool m_bIsUsed;         // +0x0
+    CVector m_vecPosition;  // +0x4
+    float m_fSize;          // +0x10
+    CVector m_normal;       // +0x14 the direction it points to
+    unsigned m_nRed;        // +0x20
+    unsigned m_nGreen;      // +0x24
+    unsigned m_nBlue;       // +0x28
+    unsigned m_nAlpha;      // +0x2c
+};
+typedef char tDirectionArrow_size_check[sizeof(tDirectionArrow) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
+extern tDirectionArrow gDirectionArrows[5]; // 0xced0b0
+
+// the marker clumps (gta-reversed C3dMarkers::m_pRpClumpArray): 7 pointers at 0xce94c0; [0] / [5] / [6] share the
+// diamond_3 clump, [1] is the cylinder, [4] the hoop
+extern void* gMarkerClumps[7]; // 0xce94c0

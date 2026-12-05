@@ -758,10 +758,10 @@ float g_bf0a0c = 1.0f - g_91e86c; // 0xbf0a0c
 float g_bf1254 = g_938318 * 10.0; // 0xbf1254
 
 // 0x4ee150
-CStatic_4ee150::CStatic_4ee150() {}
-// 0x89a0e0 target: ??__Eg_bf1258@@YAXXZ
-// 0x89d580 target: ??__Fg_bf1258@@YAXXZ
-CStatic_4ee150 g_bf1258[6]; // 0xbf1258
+CAEPedSpeechSlot::CAEPedSpeechSlot() {}
+// 0x89a0e0 target: ??__EgSpeechSlots@@YAXXZ
+// 0x89d580 target: ??__FgSpeechSlots@@YAXXZ
+CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258
 
 // ---- the speech functions written in the bulk pass (fields by offset as above: +0x4 the ped, +0x90
 // initialised, +0x92 voice type, +0x94 voice, +0x96 gender, +0x98 speaking, +0x99 / +0x9a disabled,
@@ -1736,8 +1736,6 @@ void CAEPedSpeechSlot::SetReservedForPedConversation(char a0) { ReservedForPedCo
 
 // 0x4ee2d0
 void CAEPedSpeechSlot::SetReservedForPlayerConversation(char a0) { ReservedForPlayerConversation = a0; }
-
-CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258
 
 // Shared audio state storage.
 short g_bf0a10 = 0;                       // 0xbf0a10

@@ -11,6 +11,8 @@
 #include "RunningScript.h"
 #include "VehPool.h"
 #include "Clothes.h"
+#include "PlayerInfo.h"
+#include "TheScriptsData.h"
 #include "DecisionMakers.h"
 #include "ObjectPool.h"
 #include "StreamedScripts.h"
@@ -20,6 +22,9 @@
 #include "Fx.h"
 #include "Ped.h"
 #include "Vector.h"
+#include "PedGroup.h"
+#include "RGBA.h"
+#include "Box.h"
 #include "EventGroup.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -33,6 +38,7 @@
 #include "BaseModelInfo.h"
 #include "Brains.h"
 #include "Camera.h"
+#include "CameraFieldAccessors.h"
 #include "InteriorMgr.h"
 #include "events/EventClasses.h"
 #include "TaskManager.h"
@@ -49,48 +55,6 @@ extern char gSwitchFlag;   // 0xabb8ea
 extern int gSwitchDefault; // 0xabb8ec
 extern int gSwitchValue;   // 0xabb8f0
 
-// name inferred: object of at least 0xcf0 bytes whose +0xced..+0xcef are CCamera fields (Camera.h); the accessors below need fields Camera.h does not name yet (no caller in the exe)
-class CCameraFieldAccessors {
-public:
-    void Func_4757f0(CCameraFieldAccessors* p0);
-    void Func_475910(CCameraFieldAccessors* p0);
-    int Func_479e20(int a0);
-    char Func_479e90(int a0);
-    void Func_475850(unsigned char a0);
-    void Func_475880(int a0);
-    int Func_475890();
-    void Func_479e70(float a0);
-    float Func_479e80();
-    void Func_4758e0(int a0, int a1, int a2, int a3, int a4, int a5);
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    int field_8;  // +0x8
-    int field_c;  // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
-    int field_1c; // +0x1c
-    char pad_20[0x8];
-    int field_28[1]; // +0x28
-    char pad_2c[0x6];
-    unsigned short field_32; // +0x32
-    char pad_34[0x1c];
-    int field_50; // +0x50
-    int field_54; // +0x54
-    int field_58; // +0x58
-    char pad_5c[0x100];
-    float field_15c; // +0x15c
-    char pad_160[0x13c];
-    int field_29c; // +0x29c
-    char pad_2a0[0x1cc];
-    unsigned int : 22;
-    unsigned int field_46c_b22 : 1; // +0x46c
-    unsigned int : 9;
-    char pad_470[0x87d];
-    char field_ced; // +0xced
-    char field_cee; // +0xcee
-    char field_cef; // +0xcef
-};
 
 
 
@@ -140,7 +104,7 @@ void CCameraFieldAccessors::Func_4757f0(CCameraFieldAccessors* p0) {
 int CStreamedScripts::Func_475840(int a0) { return entries[a0].field_0; }
 
 // 0x475850
-void CCameraFieldAccessors::Func_475850(unsigned char a0) { field_46c_b22 = a0; }
+void CPed::Func_475850(unsigned char a0) { m_pedFlagBit22 = a0; }
 
 void ClearModelFlag4(int id); // 0x40a130
 // 0x475880
@@ -433,10 +397,6 @@ short CStreamedScripts::Find(short id) {
 }
 
 // the streamed scripts (0xabf4d0, 0x20 each: code +0, users +4, size +0x1c)
-// kept: 0x476090 returns CRunningScript*; the header's CStreamedScripts declares char*, which unit_46f3a0.cpp uses
-struct CStreamedScripts_476 {
-    CRunningScript* StartNewStreamedScript(int index); // 0x476090
-};
 bool FindChunk(void* stream, const char* name);      // 0x46a070
 void* operator_new(unsigned size);                   // 0x852ef2
 int RwStreamRead(void* stream, void* buf, int size); // 0x8211e0
@@ -454,18 +414,18 @@ bool CStreamedScripts::LoadStreamedScript(void* stream, int index) {
 
 // starts the loaded script (external) and counts a user; 0 when not loaded
 // 0x476090
-CRunningScript* CStreamedScripts_476::StartNewStreamedScript(int index) {
-    char* e = (char*)this + index * 0x20;
-    char* code = *(char**)e;
+char* CStreamedScripts::StartNewStreamedScript(int index) { // the header declares char* (unit_46f3a0.cpp); the value is a CRunningScript*
+    CStreamedScriptInfo* e = &entries[index];
+    char* code = *(char**)&e->field_0;
     CRunningScript* s = 0;
     if (code) {
         s = StartNewScript(code);
         ((char*)s)[199] = 1;
         s->base = code;
-        e[4]++;
+        e->field_4++;
         ClearModelFlag4(index + 0x6676);
     }
-    return s;
+    return (char*)s;
 }
 
 // 0x476110
@@ -535,7 +495,6 @@ void SetObjectLod(int a, int b) {
 
 extern CStreamedScripts gStreamedScripts;    // 0xabf4d0
 extern int g_c3099c;                         // 0xc3099c
-extern char gPlayers[2][0x190];              // 0xc100d0
 extern char g_8a1d6c[];                      // 0x8a1d6c
 extern char gZoneInfo[][0x11];               // 0xc2f008
 int Func_586840(const char* name, int type); // 0x586840 zone index by name
@@ -850,7 +809,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         }
         case 0x834: // the active cam: Func_5192e0(param 0, param 1) (floats)
             CollectParameters(2);
-            ((CCamera*)&gCamera.m_cams[gActiveCam])->Func_5192e0(gScriptParams[0].fParam, gScriptParams[1].fParam);
+            gCamera.m_cams[gActiveCam].Func_5192e0(gScriptParams[0].fParam, gScriptParams[1].fParam);
             return 0;
         case 0x83f: { // vehicle (handle) matrix word +0x28 -> param
             CollectParameters(1);
@@ -1230,12 +1189,12 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         }
         case 0x87b: { // player (index) clothes: texture, model, body part; the item marked as owned
             CollectParameters(1);
-            char* player = gPlayers[gScriptParams[0].iParam];
+            CPlayerInfo* player = &gPlayerInfos[gScriptParams[0].iParam];
             char tex[16], model[16];
             ReadTextLabel(tex, 0x10);
             ReadTextLabel(model, 0x10);
             CollectParameters(1);
-            (*(CClothes**)(player + 8))->Func_5bbef0(tex, model, gScriptParams[0].iParam);
+            ((CClothes*)player->m_PlayerData.m_pPedClothesDesc)->Func_5bbef0(tex, model, gScriptParams[0].iParam);
             Func_4a15a0(HashKeyUpper(tex));
             return 0;
         }
@@ -1262,22 +1221,10 @@ int GetActualScriptThingIndex(int handle, unsigned char type);    // 0x488d00
 int GetNewUniqueScriptThingIndex(int index, unsigned char type);    // 0x488ad0
 CDecisionMakers* GetDecisionMakers();                       // 0x46d320
 void SetEntryExitFlag4000ByName(const char* name, char on); // 0x4425a0
-struct CBlock18_477 {
-    int v[6];
-};
-struct CBlockC_477 {
-    int v[3];
-};
-int Func_4a2f50(CBlock18_477* a, CBlock18_477* b, CBlockC_477* c, int d); // 0x4a2f50
-// kept: CRGBA (RGBA.h) declares no constructor; Set is the colour temporary's ctor (0x72f340)
-struct CRGBAL_478 {
-    CRGBAL_478* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
-    unsigned char c[4];
-};
+int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d); // 0x4a2f50
 extern unsigned short gScriptTextIndex;               // 0xabc4d8 (current script text line)
 extern unsigned char gTextLineCol_b08d5d_478[][0x44]; // 0xb08d5d (script text lines: colour rgba, +5 a byte)
 extern float gVehVals[][10];                          // 0xcb9248
-extern char gUsedObjects[][0x1c];                     // 0xabc4e0: name (0x18), model id
 class CEntity;
 extern int gChainControl;                                                    // 0xc09ad8
 extern char g_94bd45;                                                        // 0x94bd45
@@ -1290,11 +1237,6 @@ float FindGroundZFor2DCoord(float x, float y);                               // 
 void MarkPlaybackArea(CVector pos, float r, char* e, int a);                 // 0x706960
 void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e);             // 0x48bfe0
 extern float gTimeStep;                                                      // 0xc0fd50
-// kept: the object is the group with the membership view at +8 (CountFollowers is CPedGroupMembership's)
-struct CGroupMembers_7f6 {
-    void* GetLeader(); // 0x6120b0
-    int CountFollowers(); // 0x6121a0 the follower count
-};
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
 static int VehHandle_478(char* v) {
     int i = (int)(v - gVehiclePool->objects) / 0xa18;
@@ -1437,7 +1379,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         }
         case 0x801: // the active camera's int at +0xb4
-            gScriptParams[0].iParam = *(int*)&gCamera.m_cams[gActiveCam].m_fFOV; // the fov bits
+            memcpy(&gScriptParams[0].iParam, &gCamera.m_cams[gActiveCam].m_fFOV, sizeof(int)); // the fov bits
             StoreParameters(1);
             return 0;
         case 0x804: { // ped (handle) task: go to a point and stand still, then slide to it playing a named anim
@@ -1491,7 +1433,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             }
             CVector out;
             CVector r = *gPaths.Func_455060(&out, x0, x1, y0, y1, z0, z1);
-            *(CVector*)&gScriptParams[0].fParam = r;
+            gScriptParams[0].fParam = r.x;
+            gScriptParams[1].fParam = r.y;
+            gScriptParams[2].fParam = r.z;
             StoreParameters(3);
             return 0;
         }
@@ -1642,7 +1586,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(1);
             int m = gScriptParams[0].iParam;
             if (m < 0)
-                m = *(int*)(gUsedObjects[-m] + 0x18);
+                m = gUsedObjects[-m].nModelIndex;
             bool r = false;
             if (HasModelCdSize(m))
                 r = true;
@@ -1736,7 +1680,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             float radius = PF_s0(3);
             int model = gScriptParams[4].iParam;
             if (model < 0)
-                model = *(int*)(gUsedObjects[-model] + 0x18);
+                model = gUsedObjects[-model].nModelIndex;
             bool found = false;
             int n = gObjectPool->size;
             while (n && !found) {
@@ -1755,12 +1699,12 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x7f1:   // condition: player (index) ped flagged 0x100 in a vehicle of kind 2 with +0x104 of its record non-zero
         case 0x7f2: { // same with +0x10c
             CollectParameters(1);
-            char* rec = gPlayers[gScriptParams[0].iParam];
-            char* ped = *(char**)rec;
+            CPlayerInfo* rec = &gPlayerInfos[gScriptParams[0].iParam];
+            char* ped = (char*)rec->m_ped;
             bool r = false;
             if (*(unsigned*)(ped + 0x46c) & 0x100) {
                 if (((CVehicle*)*(char**)(ped + 0x58c))->Func_70b040() == 2 &&
-                    *(unsigned*)(rec + (command == 0x7f1 ? 0x104 : 0x10c)) > 0)
+                    (command == 0x7f1 ? rec->field_104 : rec->field_10c) > 0)
                     r = true;
             }
             UpdateCompareFlag(r);
@@ -1926,7 +1870,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(1);
             unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 8);
             if (i <= 7) {
-                CGroupMembers_7f6* m = (CGroupMembers_7f6*)gPedGroups_c96788[i];
+                CPedGroupMembership* m = (CPedGroupMembership*)gPedGroups_c96788[i]; // the original calls with ecx = the group's address (0x4788e4)
                 gScriptParams[0].iParam = m->GetLeader() != 0;
                 gScriptParams[1].iParam = m->CountFollowers();
             } else {
@@ -1993,7 +1937,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(1);
             int m = gScriptParams[0].iParam;
             if (m < 0)
-                m = *(int*)(gUsedObjects[-m] + 0x18);
+                m = gUsedObjects[-m].nModelIndex;
             int* box = (*(int**)&gModelInfos[m]->m_pColModel);
             for (int i = 0; i < 6; i++)
                 gScriptParams[i].iParam = box[i];
@@ -2040,14 +1984,13 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         }
         case 0x81c: { // current script text line: colour (params 1..4), byte +5 = param 0
             CollectParameters(5);
-            CRGBAL_478 c;
-            CRGBAL_478* k = c.Set((unsigned char)gScriptParams[1].iParam, (unsigned char)gScriptParams[2].iParam,
-                                  (unsigned char)gScriptParams[3].iParam, (unsigned char)gScriptParams[4].iParam);
+            CRGBA k((unsigned char)gScriptParams[1].iParam, (unsigned char)gScriptParams[2].iParam,
+                     (unsigned char)gScriptParams[3].iParam, (unsigned char)gScriptParams[4].iParam);
             unsigned char* l = gTextLineCol_b08d5d_478[gScriptTextIndex];
-            l[0] = k->c[0];
-            l[2] = k->c[2];
-            l[1] = k->c[1];
-            l[3] = k->c[3];
+            l[0] = k.r;
+            l[2] = k.b;
+            l[1] = k.g;
+            l[3] = k.a;
             l[5] = (unsigned char)gScriptParams[0].iParam;
             return 0;
         }
@@ -2127,15 +2070,19 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x814: { // two boxes (centre, half size) and a point plus a value added to the 0xb120b8 pool
             CollectParameters(0x10);
             float* p = &gScriptParams[0].fParam;
-            float a[6], b[6], c[3];
+            CBox a, b;
+            CVector c;
+            float* af = &a.min.x; // min.xyz then max.xyz
+            float* bf = &b.min.x;
+            float* cf = &c.x;
             for (int i = 0; i < 3; i++) {
-                a[i] = p[i] - p[i + 3];
-                a[i + 3] = p[i] + p[i + 3];
-                b[i] = p[i + 6] - p[i + 9];
-                b[i + 3] = p[i + 6] + p[i + 9];
-                c[i] = p[i + 12];
+                af[i] = p[i] - p[i + 3];
+                af[i + 3] = p[i] + p[i + 3];
+                bf[i] = p[i + 6] - p[i + 9];
+                bf[i + 3] = p[i + 6] + p[i + 9];
+                cf[i] = p[i + 12];
             }
-            Func_4a2f50((CBlock18_477*)a, (CBlock18_477*)b, (CBlockC_477*)c, gScriptParams[15].iParam);
+            Func_4a2f50(&a, &b, &c, gScriptParams[15].iParam);
             return 0;
         }
         case 0x827: { // object b (handle) becomes the lod of object a

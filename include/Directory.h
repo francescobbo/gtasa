@@ -9,6 +9,9 @@ public:
     void Add(const class CDirEntry* e);                                // 0x541c30 (from unit_5cddb0.cpp)
     char* Find(const char* name);                                   // 0x541d60
     bool FindItem(const char* name, unsigned* offset, unsigned* size); // 0x541db0
+    CDirectory();                                                      // 0x541ba0
+    CDirectory(int capacity);                                          // 0x541bb0 owns an array of capacity 0x20-byte entries (the cutscene directory 0xbd62b4 is built with 0x200)
+    ~CDirectory();                                                     // 0x541bf0
     char* entries;                                                     // +0x0
     int capacity;                                                      // +0x4
     int count;                                                         // +0x8

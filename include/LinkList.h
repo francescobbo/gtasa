@@ -68,7 +68,7 @@ struct CLinkList {
     // a free node with a copy of d, before the first used node whose key is not below d's; 0 if none free
     __declspec(noinline) CLinkNode<T>* InsertSorted(T* d) {
         CLinkNode<T>* n = usedHead.next;
-        while (n != &usedTail && !(d->key <= n->data.key))
+        while (n != &usedTail && !(d->distance <= n->data.distance)) // T: AlphaObjectInfo (0x7681c0)
             n = n->next;
         CLinkNode<T>* f = freeHead.next;
         if (f == &freeTail)

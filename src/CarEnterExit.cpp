@@ -12,6 +12,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "PedGroup.h"
 #include "Matrix.h"
+#include "IKBone.h"
 #include <math.h>
 #include "Task.h"
 #include "PedIntelligence.h"
@@ -657,16 +658,6 @@ CDriveTarget::CDriveTarget(CVector* p, int time, int a, int b) {
 CDriveTarget::~CDriveTarget() {}
 
 // the line-up helper (CTaskUtilityLineUpPedWithCar by its callers; name inferred, placeholder layout)
-struct CLineUp_6749 {
-    CVector Func_676350(CVehicle* veh, float scale, char* assoc); // 0x676350
-    CVector Func_677100(CVehicle* veh, float scale, char* assoc); // 0x677100
-    void Func_677940(CPed* ped, CVehicle* veh, char* assoc);      // 0x677940
-    float x, y, z;                                                // +0x0 offset faded out over +0x10
-    float baseZ;                                                  // +0xc
-    unsigned until;                                               // +0x10 time (ms) the offset fades to
-    int mode;                                                     // +0x14 0, 1 or 2 (2: from the ped's position)
-    int door;                                                     // +0x18
-};
 CVector* TransposedRotate_6749(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 // the ped's position for the anim relative to the seat: the seat (model info +0x5c, +0x30 for
 // non-type-5 infos; rear doors 9 / 11 at +0x3c) moved out by handling +0xd4 times scale (not for rear
@@ -674,7 +665,7 @@ CVector* TransposedRotate_6749(CVector* out, CVector* v, CMatrix* m); // 0x5b32c
 // anim's blend for 0x185 / 0x186 with group flag 0x20); bikes (doors but 0x12) through 0x6ede90, back
 // in the bike's space
 // 0x676350
-CVector CLineUp_6749::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
+CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
     CBike* veh = (CBike*)(char*)vehicle;
     char* mi = ((char*)gModelInfos[vehicle->m_modelIndex]);
     CVector out;
@@ -972,7 +963,7 @@ bool Func_677030(CVehicle* veh) {
 
 // the offset of 0x676350 in the world: rotated by the vehicle's matrix, plus its position
 // 0x677100
-CVector CLineUp_6749::Func_677100(CVehicle* vehicle, float scale, char* assoc) {
+CVector CLineUp::Func_677100(CVehicle* vehicle, float scale, char* assoc) {
     char* veh = (char*)vehicle;
     CMatrix m;
     m.Func_5b2440((*(CMatrix**)&vehicle->m_matrix));
@@ -1058,16 +1049,8 @@ static inline bool Door_6749(CVehicle* veh, int door, CVector* pos, CVector* out
     return true;
 }
 
-struct RtQuat_6749 {
-    float x, y, z, w;
-};
-struct RtQuatSlerpCache_6749 {
-    RtQuat_6749 from, to;
-    float omega;
-    int nearlyZeroOm;
-};
-RtQuat_6749* RtQuatConvertFromMatrix(RtQuat_6749* q, const void* m);                          // 0x81fdd0 (RenderWare)
-void RtQuatSetupSlerpCache(RtQuat_6749* from, RtQuat_6749* to, RtQuatSlerpCache_6749* cache); // 0x820a30 (RenderWare)
+RtQuat* RtQuatConvertFromMatrix(RtQuat* q, const void* m);                          // 0x81fdd0 (RenderWare)
+void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
 bool Func_624a40(CVector* pos);                                                               // 0x624a40
 float LimitAngle(float a);                                                                    // 0x54ca40
 extern float gTimeStep;                                                                       // 0xc0fd50
@@ -1079,7 +1062,7 @@ static float SlerpSin_6749(float x) {
     return (float)(x + (t * x2 - 0.1666666716337204) * x3);
 }
 // RtQuatSlerp: from at t <= 0, to at t >= 1
-static void Slerp_6749(RtQuat_6749* out, RtQuat_6749* from, RtQuat_6749* to, RtQuatSlerpCache_6749* c, float t) {
+static void Slerp_6749(RtQuat* out, RtQuat* from, RtQuat* to, RtQuatSlerpCache* c, float t) {
     if (!(t > 0.0f)) {
         *out = *from;
         return;
@@ -1099,7 +1082,7 @@ static void Slerp_6749(RtQuat_6749* out, RtQuat_6749* from, RtQuat_6749* to, RtQ
     out->w = c->to.w * ts + c->from.w * fs;
 }
 // the ped's matrix from the quaternion (RtQuatConvertToMatrix's formula) at pos
-static void SetPedMatrixFromQuat_6749(CPed* ped, RtQuat_6749* q, CVector* pos) {
+static void SetPedMatrixFromQuat_6749(CPed* ped, RtQuat* q, CVector* pos) {
     CMatrix rot;
     rot.m_attached = 0;
     rot.m_ownsAttached = 0;
@@ -1137,7 +1120,8 @@ static inline float AnimRatio_6749(char* a) { return *(float*)(a + 0x20) / *(flo
 // get-out anims 0x175..0x179 back to the ped's heading; else position and heading (or for cars early in
 // the anim the matrix from 0x676350 in the vehicle's frame)
 // 0x677940
-void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
+void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
+    char* assoc = (char*)assocArg;
     char* p = (char*)ped;
     CPlaceable* veh = (CPlaceable*)(char*)vehicle;
     bool upsideDown = false;
@@ -1320,7 +1304,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
                 rz.Func_5b1130();
             }
             float rw1[16], rw2[16];
-            RtQuat_6749 qv, qp, q;
+            RtQuat qv, qp, q;
             vmat.Func_5b23e0(rw1);
             RtQuatConvertFromMatrix(&qv, rw1);
             CMatrix pmat;
@@ -1328,7 +1312,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
             pmat.Func_5b23e0(rw2);
             RtQuatConvertFromMatrix(&qp, rw2);
             float t = AnimRatio_6749(assoc);
-            RtQuatSlerpCache_6749 c;
+            RtQuatSlerpCache c;
             RtQuatSetupSlerpCache(&qp, &qv, &c);
             Slerp_6749(&q, &qp, &qv, &c, t);
             SetPedMatrixFromQuat_6749(ped, &q, &pos);
@@ -1340,7 +1324,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
             CMatrix vmat;
             vmat.Func_5b2440((*(CMatrix**)&vehicle->m_matrix));
             float rw1[16], rw2[16];
-            RtQuat_6749 qv, qp, q;
+            RtQuat qv, qp, q;
             vmat.Func_5b23e0(rw1);
             RtQuatConvertFromMatrix(&qv, rw1);
             CMatrix pmat;
@@ -1349,7 +1333,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
             pmat.Func_5b23e0(rw2);
             RtQuatConvertFromMatrix(&qp, rw2);
             float t = AnimRatio_6749(assoc);
-            RtQuatSlerpCache_6749 c;
+            RtQuatSlerpCache c;
             RtQuatSetupSlerpCache(&qv, &qp, &c);
             Slerp_6749(&q, &qv, &qp, &c, t);
             SetPedMatrixFromQuat_6749(ped, &q, &pos);
@@ -1540,26 +1524,16 @@ unsigned int CTypedBulkView_6749a5::Func_674c60(unsigned char param_2) {
 extern float gMoreDraft_8ba1e4;                // 0x8ba1e4
 float* MoreBulkCall_674f20(float*, int*, int); // 0x674f20
 
-class CEhBulkCall_4b4a40 {
-public:
-    unsigned int* Call(int, int, unsigned char); // 0x4b4a40
-};
-class CEhBulkCall_4b4b20 {
-public:
-    void Call(); // 0x4b4b20
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // 0x675d50
 void Func_675d50(unsigned int param_1, unsigned int param_2) {
     try {
         int iVar1;
-        unsigned int local_30[8];
 
         iVar1 = *(int*)(param_1 + 0x460);
-        ((CEhBulkCall_4b4a40*)(local_30))->Call((int)(param_1), (int)(param_2), (unsigned char)(1));
-        ((CEventGroup*)(*(int*)(iVar1 + 0x47c) + 0x68))->Add((CEvent*)local_30, false);
-        ((CEhBulkCall_4b4b20*)(local_30))->Call();
+        CEventDraggedOutCar ev((CEntity*)(intptr_t)param_1, (CEntity*)(intptr_t)param_2, true);
+        ((CEventGroup*)(*(int*)(iVar1 + 0x47c) + 0x68))->Add(&ev, false);
         return;
     } catch (...) {
         gta_missing_at(0x891818, "unwritten exception cleanup for 0x675d50");

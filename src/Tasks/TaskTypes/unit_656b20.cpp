@@ -27,7 +27,7 @@
 #include "Timer.h"
 #include "Brains.h"
 #include "tasks/TaskComplexClasses.h"
-#include "ScriptRecs.h"
+#include "Scripted2dEffects.h"
 #include "DataGlobalsC.h"
 #include "Common.h"
 // CTaskSimpleStandStill's ctor and dtor: the original defines them in the object that spans
@@ -124,6 +124,8 @@ bool CTaskSimpleWaitUntilAreaCodesMatch::MakeAbortable(void* p0, int a1, void* p
 // the ped's scripted brain task in the 48 x 0x10 table at 0xca6108 ({ped (referenced), .., task}):
 // replaces (deletes) the old one or takes a free entry; none free: the task is deleted, 0
 struct CBrainEntry_657 {
+    CBrainEntry_657();  // 0x650e00 clears the ped and the task
+    ~CBrainEntry_657(); // 0x650e10 empty
     CEntity* ped;
     int pad[2];
     CTask* task;
@@ -388,16 +390,16 @@ extern float g_94759c;            // 0x94759c
 float g_ca6408 = g_94759c * 10.0; // 0xca6408
 
 // 0x650e00
-CStatic_650e00::CStatic_650e00() {
-    field_0 = 0;
-    field_c = 0;
+CBrainEntry_657::CBrainEntry_657() {
+    ped = 0;
+    task = 0;
 }
-// 0x89bfc0 target: ??__Eg_ca6108@@YAXXZ
-// 0x89dd50 target: ??__Fg_ca6108@@YAXXZ
-CStatic_650e00 g_ca6108[48]; // 0xca6108
+// 0x89bfc0 target: ??__EgScriptedBrains_ca6108@@YAXXZ
+// 0x89dd50 target: ??__FgScriptedBrains_ca6108@@YAXXZ
+CBrainEntry_657 gScriptedBrains_ca6108[48]; // 0xca6108
 
 // 0x650e10
-CStatic_650e00::~CStatic_650e00() {}
+CBrainEntry_657::~CBrainEntry_657() {}
 
 // ---- bulk pass (agent 9): the rest of the row, written onto the real classes
 
@@ -419,16 +421,16 @@ char* __stdcall FindClosestScriptAttractor_656bf0(CPed* ped) {
     for (int i = 0; i < 64; i++) {
         if (!g_cc6090[i])
             continue;
-        int* rec = gScrRecA[i];
+        tUserList* rec = &gScriptedUserLists[i];
         char* fx = gScriptAttractors[i];
-        if (*(char*)&rec[8]) {
+        if (rec->m_bUseList) {
             int j;
             for (j = 0; j < 4; j++)
-                if (ped->m_modelIndex == rec[j])
+                if (ped->m_modelIndex == rec->m_UserTypes[j])
                     break;
             if (j == 4) {
                 for (j = 0; j < 4; j++)
-                    if (rec[j] == -2 && rec[j + 4] == ped->m_pedType)
+                    if (rec->m_UserTypes[j] == -2 && rec->m_UserTypesByPedType[j] == ped->m_pedType)
                         break;
                 if (j == 4)
                     continue;

@@ -1582,7 +1582,7 @@ void CVehicle::ProcessOpenDoor(int ped, int component, int group, int animation,
 
     if (timingIndex >= 0) {
         const int handlingGroup = (this->m_pHandlingData)[0xde];
-        const float* timing = &gVehicleAnimGroups[handlingGroup].field_20;
+        const float* timing = gVehicleAnimGroups[handlingGroup].field_20; // field_30 follows field_20: [4 + i] is its entry
         const float begin = timing[timingIndex];
         const float end = timing[4 + timingIndex];
         if (begin < progress && progress < end) {
@@ -3680,25 +3680,15 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     }
 }
 
-struct CVehicleHorn_71a {
-    void ProcessSirenAndHorn(bool enabled);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x22];
-    short field_22; // +0x22
-    char pad_24[0x438];
-    unsigned short field_45c; // +0x45c
-    char pad_45e[0xb6];
-    int field_514; // +0x514
-};
 extern CPad gPad0Stick;                         // 0xc007e8
 extern unsigned char gSirenInputHistory_71a[5]; // 0xc008f9
 extern unsigned char gSirenInputIndex_71a;      // 0xc008fe
 
 // 0x71ab90
-void CVehicleHorn_71a::ProcessSirenAndHorn(bool enabled) {
+void CVehicle::ProcessSirenAndHorn(bool enabled) {
     char* vehicle = (char*)this;
-    short model = this->field_22;
-    int& horn = this->field_514;
+    short model = this->m_modelIndex;
+    int& horn = this->m_hornTimer;
     switch (model) {
         case 407:
         case 416:
@@ -3731,7 +3721,7 @@ void CVehicleHorn_71a::ProcessSirenAndHorn(bool enabled) {
         }
     }
     if ((unsigned char)enabled) {
-        unsigned short value = this->field_45c;
+        unsigned short value = this->m_nAlarmState;
         if (value == 0 || value == 0xffff || (vehicle[0x36] & 0xf8) == 0x28)
             horn = gPad0Stick.Func_5508c0() ? 1 : 0;
     }
@@ -4897,24 +4887,11 @@ void CVehicle::Func_71dfd0() {
     return;
 }
 
-class CLayoutBulkCall_70dcb0 {
-public:
-    void Call(); // 0x70dcb0
-};
 void LayoutBulkCall_766090(int); // 0x766090 RemoveTxdRef
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_70ad60 {
-public:
-    void Func_7104a0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x59c];
-    unsigned int field_59c; // +0x59c
-};
-
 // 0x7104a0
-void CLayoutBulkView_70ad60::Func_7104a0() {
-    unsigned short* idx = (unsigned short*)((char*)this + 0x598);
+void CVehicle::DeleteRwObject() {
+    unsigned short* idx = (unsigned short*)&this->field_598;
     unsigned short id = idx[0];
     short m1 = -1;
     if (m1 != (short)id) {
@@ -4924,14 +4901,10 @@ void CLayoutBulkView_70ad60::Func_7104a0() {
         idx[0] = (unsigned short)r;
         idx[1] = (unsigned short)(m1 | r);
     }
-    ((CLayoutBulkCall_70dcb0*)this)->Call();
+    this->Func_70dcb0();
     ((CEntity*)this)->CEntity::DeleteRwObject();
 }
 
-class CBranchBulkCall_4b2990 {
-public:
-    void* Call(float, float, float, float, float, float, float); // 0x4b2990
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a1fc8;                    // 0x8a1fc8
 extern float gBranchDraft_8a2550;                    // 0x8a2550
@@ -5026,7 +4999,7 @@ void CBranchBulkView_70ad60::Func_7181a0() {
                 BranchBulkCall_5b3320((float*)(&local_68), (float*)(this->field_14), (float*)(local_b8));
                 ((CColData*)pvVar3)->GetVertex((CVector*)local_ac, (int)((unsigned int)*(unsigned short*)(*(int*)((intptr_t)pvVar3 + 0x18) + 4 + iVar6 * 8)));
                 BranchBulkCall_5b3320((float*)(&local_8c), (float*)(this->field_14), (float*)(local_ac));
-                ((CBranchBulkCall_4b2990*)(local_d4))->Call((float)(1.0), (float)(1.0), (float)(1.0), (float)(gBranchDraft_8a2b70), (float)(gBranchDraft_8a5624), (float)(0.0), (float)(gBranchDraft_8bd750));
+                new (local_d4) CFxPrtMult((float)(1.0),(float)(1.0), (float)(1.0), (float)(gBranchDraft_8a2b70), (float)(gBranchDraft_8a5624), (float)(0.0), (float)(gBranchDraft_8bd750));
                 local_34 = local_68 - local_18;
                 local_30 = local_64 - local_14;
                 local_2c = local_60 - local_10;
@@ -5750,14 +5723,6 @@ switchD_0070f017_caseD_1aa:
     return;
 }
 
-class CNextBulkCall_76df20 {
-public:
-    void Call(int, int); // 0x76df20
-};
-class CNextBulkCall_774610 {
-public:
-    unsigned char Call(int, CVector*, int, int, float); // 0x774610
-};
 // 0x70f430
 void CVehicle::Func_70f430(int param_2, char param_3) {
     char* self = (char*)this;
@@ -5770,7 +5735,7 @@ void CVehicle::Func_70f430(int param_2, char param_3) {
     if (param_3 == 0 || gTimeMs > (unsigned int)(((CVehicle*)this)->Func_70e790(param_2) + iVar5)) {
         short w = this->m_modelIndex;
         if (w == 0x1a9 || w == 0x208 || w == 0x240) {
-            ((CNextBulkCall_76df20*)tmp)->Call(0x23, 5000);
+            CWeapon* weapon = new (tmp) CWeapon(0x23, 5000); // the original never runs its dtor
             ((CVehicle*)this)->Func_70e8c0((float*)&v, param_2);
             char* m = (*(char**)&this->m_matrix);
             float d = *(float*)(m + 0x14) * this->m_moveSpeed[1] + this->m_moveSpeed[0] * *(float*)(m + 0x10) + *(float*)(m + 0x18) * this->m_moveSpeed[2];
@@ -5790,7 +5755,7 @@ void CVehicle::Func_70f430(int param_2, char param_3) {
             v.x = V[0] + p->x;
             v.y = p->y + V[1];
             v.z = p->z + V[2];
-            ((CNextBulkCall_774610*)tmp)->Call((intptr_t)this, &v, 0, 0, 0.0f);
+            weapon->Func_774610((intptr_t)this, &v, 0, 0, 0.0f);
             p = (CVector*)((CVehicle*)this)->Func_70e8c0((float*)&o, param_2);
             v.x = -p->x;
             v.y = p->y;
@@ -5808,7 +5773,7 @@ void CVehicle::Func_70f430(int param_2, char param_3) {
             v.x = V[0] + p->x;
             v.y = p->y + V[1];
             v.z = p->z + V[2];
-            ((CNextBulkCall_774610*)tmp)->Call((intptr_t)this, &v, 0, 0, 0.0f);
+            weapon->Func_774610((intptr_t)this, &v, 0, 0, 0.0f);
             if ((*(char**)&this->m_driver) != 0 && ((CPed*)(*(char**)&this->m_driver))->IsPlayer()) {
                 int type = *(int*)((*(char**)&this->m_driver) + 0x598);
                 if (type == 0 || type == 1) {

@@ -6,11 +6,15 @@ class CDummyObject;
 
 // the dword at CObject+0x140, as bits
 struct CObjectFlags {
-    unsigned : 9;
+    unsigned : 1;
+    unsigned bit1 : 1; // +0x140 bit 1 (set from the pickup's bit 1 by CPickup::GiveUsAPickUpObject 0x45af10)
+    unsigned : 7;
     unsigned bit9 : 1; // +0x140 bit 9 (0x5b61e0, 0x5b6200)
     unsigned : 6;
     unsigned bit16 : 1; // 0x10000: a col model reference is held (Init, ~CObject)
-    unsigned : 15;
+    unsigned : 8;
+    unsigned bit25 : 1; // +0x140 bit 25 (set when the pickup should be invisible, 0x45af10)
+    unsigned : 6;
 };
 // fields from 0x5b6740 (the ctors' common init) and ~CObject (0x5b6510); pool slots are 0x19c (larger subclasses)
 class CObject : public CPhysical { // vtable 0x8b1ddc

@@ -24,16 +24,15 @@ public:
     void GetAllMatchingPos(float* pos, CPtrList* out);                          // 0x568440 every item down the path of nodes containing pos, added to out
     void ForAllMatching(float* pos, void (*cb)(float*, void*));                 // 0x5685e0 cb(pos, item) for every item down the path containing pos
     CQuadTreeNode* DeletingDtor_4045c0(unsigned char flags);                    // 0x4045c0 the compiler's ??_G, written out
+    int Func_568060(const CRect* r);                                            // 0x568060 sector wholly containing r, -1 if none (gta-reversed FindSector(rect))
+    void Func_568680(void* item, const CRect* r);                               // 0x568680 removes item here, then from the children whose sectors overlap r (gta-reversed DeleteItem(item, rect))
+    void GetAll(CPtrList* out);                                                 // 0x568360 every item of this node and its children, added to out (name from gta-reversed)
     void Func_5684b0(float* pos, void (*cb)(float*, void*));                    // 0x5684b0 recursive, own items + children overlapping pos (a rect)
 };
 typedef char CQuadTreeNode_size_check[sizeof(CQuadTreeNode) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
-// A list on the caller's stack that the quad tree queries (GetAllMatching, GetAllMatchingPos) fill; its
-// nodes are freed at the end of the scope (the callers' destructor calls CPtrList::Flush, 0x567ec0).
-struct CPtrListLocal : CPtrList {
-    CPtrListLocal() { head = 0; }
-    ~CPtrListLocal() { Flush(); }
-};
+// A CPtrList on the caller's stack is what the quad tree queries (GetAllMatching, GetAllMatchingPos) fill; its
+// nodes are freed at the end of the scope (the CPtrList destructor calls Flush, 0x567ec0).
 
 extern CQuadTreeNode* gIplQuadTree;       // 0x95bbb8 the IPL files' bounds (3 levels over -3000 .. 3000, made by 0x405f90)
 extern CQuadTreeNode* gColQuadTree;       // 0x9e0558 the collision files' bounds (3 levels, 0x41c180)

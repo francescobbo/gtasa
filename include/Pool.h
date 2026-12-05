@@ -165,4 +165,16 @@ struct ObjectPool {
             return flags[i].free ? false : true;
         return false;
     }
+    // 0x5c0090 (octree pool): the pool over the caller's arrays, every slot free (name from behaviour)
+    void Init(int n, T* objs, PoolFlags* fl) {
+        objects = objs;
+        flags = fl;
+        ownsArrays = false;
+        size = n;
+        firstFree = -1;
+        for (int i = 0; i < n; i++) {
+            *(unsigned char*)&flags[i] |= 0x80;
+            *(unsigned char*)&flags[i] &= 0x80;
+        }
+    }
 };

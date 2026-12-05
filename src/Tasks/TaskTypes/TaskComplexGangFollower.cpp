@@ -6,6 +6,7 @@
 #include "GoToPointView.h"
 #include "IkMgr.h"
 #include "Event.h"
+#include "events/EventClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Fx.h"
@@ -274,11 +275,11 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
                     ped->Say(0xc8, 0x5dc, 1.0f, 0, 0, 0);
             }
             char ev[0x40];
-            ((CEvent*)ev)->Func_686230(ped, 0);
+            ((CEventPassObject*)ev)->Func_686230(ped, 0);
             partner->GetIntelligence()->GetEventGroup()->Add((CEvent*)ev, 0);
             void* mm = CTask::operator new(0x30);
             CTask* t = mm ? (CTask*)::new (mm) CTaskComplexPassObject(partner, 1) : 0;
-            ((CEvent*)ev)->Func_6862b0();
+            ((CEventPassObject*)ev)->Func_6862b0();
             return t;
         }
         if (RandomRange(0, 100) == 50) {

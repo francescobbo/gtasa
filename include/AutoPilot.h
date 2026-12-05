@@ -6,6 +6,7 @@
 struct CAutoPilotNodeAddress {
     unsigned short m_wAreaId, m_wNodeId;
     int IsEqual(const void* o);      // 0x421a90 same (area, node) shorts
+    int IsNotEqual(const void* o);   // 0x421ac0
     int IsLess(const void* o);       // 0x421af0
     CVector* ToVector(CVector* out); // 0x421bd0
 }; // the POD form of the path node address (NodeAddress.h has a ctor: that one is returned by hidden pointer); CAutoPilot holds arrays of it

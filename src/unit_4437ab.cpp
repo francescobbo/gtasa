@@ -107,7 +107,7 @@ void UpdateEntryExits() {
     if (g_bd6f3e || *(short*)((char*)CPad::GetPad(0) + 0x10e) || CGameLogic_IsCoopGameGoingOn() || gReplayMode == 1 || g_9e2212)
         busy = 1;
     if (!g_9e22a4) {
-        CPtrListLocal list;
+        CPtrList list;
         CVector* cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
         float cx = cam->x + gCamFront_bfcdcc * 30.0;
         float cy = cam->y + gCamFrontY * 30.0;
@@ -147,7 +147,7 @@ void UpdateEntryExits() {
             gEntryExitActive_9e22ac = 0;
         return;
     }
-    CPtrListLocal list;
+    CPtrList list;
     CVector pos;
     if (*(unsigned*)(((char*)player) + 0x46c) & 0x100) {
         char* v = *(char**)(((char*)player) + 0x58c);
@@ -204,4 +204,4 @@ void CWeapon::Func_443e00(char a0) { field_14b = a0; }
 int CPackedFieldView::Func_443e10(int a0) { return field_0[a0]; }
 
 // 0x443df0
-CWeapon::~CWeapon() {} // the same dtor as ~CStatic_444ba0 (the weapon slot array g_9e2458)
+CWeapon::~CWeapon() {} // also the element dtor of the stored weapons (gSavedWeapons, src/unit_443e60.cpp)

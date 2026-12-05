@@ -321,13 +321,13 @@ void CPedGroup::Func_616820(CPed* p) {
 
 // the largest distance of a follower from the leader
 // 0x616a20
-float CPedGroupMembership::Func_616a20() {
+float CPedGroup::Func_616a20() {
     float best = 0.0f;
-    CPed* l = leader;
+    CPed* l = membership.leader;
     if (!l)
         return best;
     for (int i = 0; i < 7; i++) {
-        CPed* m = members[i];
+        CPed* m = membership.members[i];
         if (!m)
             continue;
         CVector* pos = m->m_matrix ? &m->m_matrix->pos : (CVector*)&m->m_placement;

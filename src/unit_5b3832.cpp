@@ -205,13 +205,14 @@ extern float g_94356c;            // 0x94356c
 float g_c41b08 = g_94356c * 10.0; // 0xc41b08
 
 // 0x5b3c50
-CStatic_5b3c50::CStatic_5b3c50() {
-    field_0 = 0;
-    field_8 = 0;
+CBreakGroup_5b5::CBreakGroup_5b5() {
+    brightAlpha = 0;
+    active = 0;
+    pieces = 0;
 }
-// 0x89b570 target: ??__EgBreakMgr@@YAXXZ
-// 0x89d990 target: ??__FgBreakMgr@@YAXXZ
-CStatic_5b3c50 gBreakMgr[64]; // 0xc41308
+// 0x89b570 target: ??__EgBreakMgr_5b5110@@YAXXZ
+// 0x89d990 target: ??__FgBreakMgr_5b5110@@YAXXZ
+CBreakManager_5b5 gBreakMgr_5b5110; // 0xc41308
 
 // the piece is below the group's ground level: hand it to the bounce (0x5b48c0) with the group's normal
 // 0x5b4c80
@@ -330,7 +331,7 @@ void CBreakManager_5b5::Render(char pass) {
 }
 
 // 0x5b3c60
-CStatic_5b3c50::~CStatic_5b3c50() {}
+CBreakGroup_5b5::~CBreakGroup_5b5() {}
 
 // Draft: bounding box of the vertex records, recentred on their middle, then
 // the axis of the shortest extent goes to self+0x58 (0,1,2) with its size at +0x5c.

@@ -20,87 +20,13 @@
 #include "AEAudioGameState.h"
 #include "Vector2D.h"
 #include "PsGlobal.h"
+#include "ControllerConfig.h"
+#include "ControllerState.h"
+#include "MouseState.h"
+#include "MenuMgr.h"
+#include "JoyStruct.h"
 
 extern IMediaControl* gPtr_d1dc38; // 0xd1dc38 (DataGlobalsC.h; that header clashes with this unit's own globals)
-
-// ---- Placeholder types (layouts only as far as WinMain proves them) ----
-
-// Returned by value from CClass_c33930::Func_54fd90 (0x14 bytes; callee writes bytes 0-6 and floats 8-10).
-struct CStruct_54fd90 {
-    unsigned char b[8]; // +0x0
-    float f8, fc, f10;  // +0x8
-};
-
-// 0xbfd4e0 (global object; all calls thiscall)
-class CClass_bfd4e0 {
-public:
-    int Func_53b320();                                 // 0x53b320, returns eax
-    void Func_53d9f0(const CStruct_54fd90& s, bool b); // 0x53d9f0
-    void Func_53eb60();                                // 0x53eb60
-    bool Func_53ebf0(FILE* f);                         // 0x53ebf0, returns al
-    void Func_53ed00();                                // 0x53ed00
-    void Func_541470();                                // 0x541470
-    void Func_53ff90(int a);                           // 0x53ff90, ret 4
-
-    unsigned char field_0; // +0x0 1 until the first DirectInput read
-    DIJOYSTATE2 field_4;   // +0x4 previous joystick state
-    DIJOYSTATE2 field_114; // +0x114 current joystick state
-};
-
-// 0xc33930 (global object)
-class CClass_c33930 {
-public:
-    CStruct_54fd90 Func_54fd90(); // 0x54fd90, struct returned via hidden pointer (ret 4)
-};
-
-// 0xc33938 (global object)
-class CClass_c33938 {
-public:
-    void Func_590410(); // 0x590410
-    void Func_5882f0(); // 0x5882f0
-};
-
-// 0x93c998 (global object)
-
-extern unsigned char gMouseCur; // byte
-extern unsigned char gMouseOld; // byte
-
-// Element of the array at 0xc007e8 (stride 0x134) returned by GetPad.
-class CClass_c007e8 {
-public:
-    static bool __stdcall IsStdKeyJustDown(int a); // 0x4dfb30, al, ret 4 (a plain stdcall: it never reads ecx)
-    bool HasInput();                       // 0x54fb40, al
-    bool Func_778d50();                       // 0x778d50, al
-    bool Func_778d90();                       // 0x778d90, al
-    // Reads only globals; the call to GetPad before it stays (result unused).
-    bool Inline_c007b8() { return gMouseCur && !gMouseOld; }
-
-    unsigned char pad_0[0xa8];
-    short field_a8; // +0xa8 written from the axes in 0x77c950
-    short field_aa; // +0xaa
-    short field_ac; // +0xac
-    short field_ae; // +0xae
-};
-
-// Returned by Func_82f570 (0xd283c0).
-struct CStruct_82f570 {
-    unsigned char pad_0[0x24];
-    unsigned field_24_lo : 17; // +0x24
-    unsigned field_24_b17 : 1;
-    unsigned char pad_28[0xec - 0x28];
-    unsigned field_ec; // +0xec
-};
-
-// 0xd1dc90: per-pad state, indexed by pad (0x77c950, 0x77cd20).
-struct CPad_d1dc90 {
-    int field_0;           // +0x0
-    unsigned char field_4; // +0x4 set when the pad's DirectInput device exists
-    unsigned char field_5; // +0x5
-    unsigned char field_6; // +0x6
-    DWORD vendorId;        // +0x8 LOWORD of DIPROP_VIDPID
-    DWORD productId;       // +0xc HIWORD of DIPROP_VIDPID
-};
-extern CPad_d1dc90 gPads_d1dc90[2];
 
 // ---- Functions (all cdecl unless noted) ----
 void Func_421900(const char* s);                             // 0x421900 (gets "Active"/"Inactive")
@@ -131,7 +57,7 @@ void FileClose(FILE* f);                                          // 0x548970, j
 void SetWorkDir(const char* s);                                   // 0x548760
 void Func_6372f0(CVector2D* v);                             // 0x6372f0, jmp 0x7793e0
 IDirect3DDevice9* Func_82e5a0();                                  // 0x82e5a0; slot 7 + 0x130-byte arg + D3DCAPS2 bits = GetDeviceCaps
-CStruct_82f570* Func_82f570();                                    // 0x82f570
+D3DCAPS9* Func_82f570();                                          // 0x82f570 the RenderWare device caps (D3DCAPS9 at 0xd283c0, as unit_5f1820.cpp reads it)
 void Func_77b5d0(int nShow, const char* movie);                   // 0x77b5d0, plays a movie (strings)
 void ReleaseMovieObjects();                                       // 0x77a8c0
 void Func_552d70();                                               // 0x552d70
@@ -153,9 +79,6 @@ void FreeVideoModeNames();                                        // 0x779ad0
 void Func_778600();                                               // 0x778600 (empty)
 
 // ---- Globals ----
-extern CClass_bfd4e0 gControls;
-extern CClass_c33930 gMouseInvert;
-extern CClass_c33938 gMenu;
 extern CAudioEngine gAudio;
 extern int gScreenH;      // 0xca3db4 (height?)
 extern int gField_ca3db8; // 0xca3db8 (fild)
@@ -167,13 +90,6 @@ extern unsigned char gField_abaa48;
 extern unsigned char g_c3396b;
 extern unsigned char gField_c33984;
 extern unsigned char g_c33994;
-// Two adjacent flags; the original clears both with one word store, which MSVC only does for
-// adjacent members of one object, so they are members here (enclosing object unknown).
-struct CFlags_c33995 {
-    unsigned char field_0; // 0xc33995
-    unsigned char field_1; // 0xc33996
-};
-extern CFlags_c33995 gFlags_c33995;
 extern unsigned char gField_c33998;
 extern int gField_c339b4; // language? (7 and 12 pick GTAtitlesGER.mpg)
 extern unsigned char gField_c33a04;
@@ -254,8 +170,8 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                 Func_637a10(0x26, 1);
                 gField_94db20 = 1;
             }
-            ((CPad*)CPad::GetPad(0))->Clear(0, 1);
-            ((CPad*)CPad::GetPad(1))->Clear(0, 1);
+            CPad::GetPad(0)->Clear(0, 1);
+            CPad::GetPad(1)->Clear(0, 1);
             break;
         case WM_DESTROY:
         case WM_CLOSE:
@@ -310,8 +226,8 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                     break;
                 }
             }
-            ((CPad*)CPad::GetPad(0))->Clear(0, 1);
-            ((CPad*)CPad::GetPad(1))->Clear(0, 1);
+            CPad::GetPad(0)->Clear(0, 1);
+            CPad::GetPad(1)->Clear(0, 1);
             return 0;
         case WM_SETCURSOR:
             ShowCursor(FALSE);
@@ -425,12 +341,12 @@ HRESULT Func_77c950(int pad) {
         if (FAILED(hr))
             return hr;
         if (gControls.field_0 == 1) {
-            gControls.field_4 = js;
-            gControls.field_114 = js;
+            memcpy(gControls.field_4, &js, sizeof js);
+            memcpy(gControls.field_114, &js, sizeof js);
             gControls.field_0 = 0;
         } else {
-            gControls.field_4 = gControls.field_114;
-            gControls.field_114 = js;
+            memcpy(gControls.field_4, gControls.field_114, sizeof gControls.field_4);
+            memcpy(gControls.field_114, &js, sizeof js);
         }
     }
     SendKeyboardEvent_637400(0x20, &pad);
@@ -443,7 +359,7 @@ HRESULT Func_77c950(int pad) {
             gField_d18b18 = sin(a);
             gField_d18b1c = cos(a) * -1.0;
         }
-        if (gPads_d1dc90[pad].field_6 && gPads_d1dc90[pad].field_5) {
+        if (AllValidWinJoys.JoyStickNum[pad].bZRotPresent && AllValidWinJoys.JoyStickNum[pad].bZAxisPresent) {
             gField_d18b10 = js.lZ / 2000.0;
             gField_d18b14 = js.lRz / 2000.0;
         }
@@ -452,7 +368,7 @@ HRESULT Func_77c950(int pad) {
     SendKeyboardEvent_637400(0x20, &pad);
     SendKeyboardEvent_637400(0x1f, &pad);
     pad = g_c007a0 != 0;
-    CClass_c007e8* p = (CClass_c007e8*)CPad::GetPad(pad);
+    CPad* p = CPad::GetPad(pad);
     if (fabs(gField_d18b18) > 0.3f) {
         if (gField_c339e5)
             gField_d18b18 = -gField_d18b18;
@@ -490,18 +406,18 @@ HRESULT Func_77c950(int pad) {
 
 // 0x77cd20
 void Func_77cd20() {
-    gPads_d1dc90[0].field_0 = 0;
-    gPads_d1dc90[0].field_4 = 0;
-    gPads_d1dc90[0].field_5 = 0;
-    gPads_d1dc90[0].field_6 = 0;
-    gPads_d1dc90[1].field_0 = 0;
-    gPads_d1dc90[1].field_4 = 0;
-    gPads_d1dc90[1].field_5 = 0;
-    gPads_d1dc90[1].field_6 = 0;
+    AllValidWinJoys.JoyStickNum[0].wDeviceID = 0;
+    AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort = 0;
+    AllValidWinJoys.JoyStickNum[0].bZAxisPresent = 0;
+    AllValidWinJoys.JoyStickNum[0].bZRotPresent = 0;
+    AllValidWinJoys.JoyStickNum[1].wDeviceID = 0;
+    AllValidWinJoys.JoyStickNum[1].bJoyAttachedToPort = 0;
+    AllValidWinJoys.JoyStickNum[1].bZAxisPresent = 0;
+    AllValidWinJoys.JoyStickNum[1].bZRotPresent = 0;
     InitPads();
     DIPROPDWORD prop;
     if (gp_ca3dc0->field_20) {
-        gPads_d1dc90[0].field_4 = 1;
+        AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort = 1;
         DIDEVCAPS caps;
         caps.dwSize = sizeof(caps);
         gp_ca3dc0->field_20->GetCapabilities(&caps);
@@ -510,15 +426,15 @@ void Func_77cd20() {
         prop.diph.dwObj = 0;
         prop.diph.dwHow = DIPH_DEVICE;
         gp_ca3dc0->field_20->GetProperty(DIPROP_VIDPID, &prop.diph);
-        gPads_d1dc90[0].vendorId = LOWORD(prop.dwData);
-        gPads_d1dc90[0].productId = HIWORD(prop.dwData);
+        AllValidWinJoys.JoyStickNum[0].wVendorID = LOWORD(prop.dwData);
+        AllValidWinJoys.JoyStickNum[0].wProductID = HIWORD(prop.dwData);
         gControls.Func_53ff90(0x20);
     }
     if (gp_ca3dc0->field_24) {
         gp_ca3dc0->field_24->GetProperty(DIPROP_VIDPID, &prop.diph); // sic: header only set up if pad 0 exists
-        gPads_d1dc90[1].vendorId = LOWORD(prop.dwData);
-        gPads_d1dc90[1].productId = HIWORD(prop.dwData);
-        gPads_d1dc90[1].field_4 = 1;
+        AllValidWinJoys.JoyStickNum[1].wVendorID = LOWORD(prop.dwData);
+        AllValidWinJoys.JoyStickNum[1].wProductID = HIWORD(prop.dwData);
+        AllValidWinJoys.JoyStickNum[1].bJoyAttachedToPort = 1;
     }
 }
 
@@ -567,7 +483,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         Func_77cd20();
     }
     {
-        gControls.Func_53d9f0(gMouseInvert.Func_54fd90(), gField_c33a04 == 0);
+        gControls.Func_53d9f0(gMouseSettings.Func_54fd90(), gField_c33a04 == 0);
     }
     if (!Func_637a10(0x15, (intptr_t)gp_ca3dc0->hWnd)) {
         DestroyWindow(gp_ca3dc0->hWnd);
@@ -629,9 +545,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         IDirect3DDevice9* dev = Func_82e5a0();
         int n = 0;
         dev->GetDeviceCaps(&caps);
-        CStruct_82f570* p = Func_82f570();
-        if (p->field_ec & 0x80)
-            p->field_ec &= ~0x80;
+        D3DCAPS9* p = Func_82f570();
+        if (p->NumberOfAdaptersInGroup & 0x80)
+            p->NumberOfAdaptersInGroup &= ~0x80;
         if (caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA)
             n = 1;
         if (caps.Caps2 & D3DCAPS2_CANCALIBRATEGAMMA)
@@ -640,7 +556,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             gField_d1dc80 = 0;
         // (one mismatch above: the original stores gField_d1dc48 after the first fmul, not before)
 
-        while (!g_ca3dbc && !gFlags_c33995.field_0) {
+        while (!g_ca3dbc && !gMenu.field_5d) {
             if (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE | PM_NOYIELD)) {
                 if (msg.message == WM_QUIT)
                     break;
@@ -669,7 +585,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     case 2:
                     case 4:
                         Func_552d70();
-                        if (gField_d1dc2c || gControls.Func_53b320() || ((CClass_c007e8*)CPad::GetPad(0))->HasInput() || ((CClass_c007e8*)CPad::GetPad(0))->Inline_c007b8() || ((CPad*)CPad::GetPad(0))->IsCutsceneSkipKeyPressed() || ((CClass_c007e8*)CPad::GetPad(0))->IsStdKeyJustDown(0x20) || ((CClass_c007e8*)CPad::GetPad(0))->Func_778d50() || ((CClass_c007e8*)CPad::GetPad(0))->Func_778d90())
+                        if (gField_d1dc2c || gControls.Func_53b320() || ((CControllerState*)CPad::GetPad(0))->HasInput() || (CPad::GetPad(0), gMouseCur.lmb && !gMouseOld.lmb) || CPad::GetPad(0)->IsCutsceneSkipKeyPressed() || CPad::GetPad(0)->IsStdKeyJustDown(0x20) || CPad::GetPad(0)->Func_778d50() || CPad::GetPad(0)->Func_778d90())
                             gField_d19020++;
                         break;
                     case 5:
@@ -682,7 +598,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                             g_ca3dbc = 1;
                         Func_5dd290();
                         gField_d19020 = 6;
-                        gField_d1400c = Func_82f570()->field_24_b17;
+                        gField_d1400c = (Func_82f570()->RasterCaps >> 17) & 1; // D3DPRASTERCAPS_ANISOTROPY
                         break;
                     case 6:
                         g_c3396b = 1;
@@ -729,7 +645,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         }
         gField_d1dc48 = 0;
         gMenu.Func_5882f0();
-        if (!gFlags_c33995.field_0)
+        if (!gMenu.field_5d)
             break;
         Func_43a850();
         Func_552b40();
@@ -740,7 +656,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             gField_c33998 = 0;
         } else if (bFirst) {
             StreamingDisableTimer();
-            gField_d19020 = gFlags_c33995.field_1 == 1 ? 6 : 8;
+            gField_d19020 = gMenu.field_5e == 1 ? 6 : 8;
         } else {
             Func_43a850();
             Func_54c3a0();
@@ -748,8 +664,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             Func_54c4d0();
         }
         bFirst = 0;
-        gFlags_c33995.field_0 = 0;
-        gFlags_c33995.field_1 = 0;
+        gMenu.field_5d = 0;
+        gMenu.field_5e = 0;
     }
 
     if (gField_d19020 == 9)

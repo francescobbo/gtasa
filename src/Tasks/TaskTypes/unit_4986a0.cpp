@@ -36,7 +36,7 @@
 #include "BaseModelInfo.h"
 #include "Timer.h"
 #include "tasks/TaskComplexClasses.h"
-#include "ScriptRecs.h"
+#include "Scripted2dEffects.h"
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
 #include "ScriptModelList.h"
@@ -268,7 +268,6 @@ void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8
 void FreeScriptFx_lb6(int handle);        // 0x498980
 extern unsigned char gActiveCam;       // 0xbfc4a1
-extern char gCams_bfc74c_lb6[][0x238]; // 0xbfc74c (front +0, source +0xc)
 int GetScriptedTaskStatus(int ped, int a1);      // 0x625070
 void* TaskNew(unsigned size);          // 0x639c00
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
@@ -277,12 +276,6 @@ int Func_498940(unsigned int fx);                                               
 CAttrMgr* GetPedAttractorManager();                                                                          // 0x608cd0
 float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
 // ---- commands 0x67b.. (part 2): callees and globals ----
-struct CScrAttrRec_1600 {
-    void Func_498640(unsigned a); // 0x498640 stores a value in the first free slot
-};
-struct CAutomobile_1600 {
-    void PopPanel(int node, unsigned panel, char detach); // 0x6dc5f0
-};
 static int PedHandle_1600(char* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)
     int idx = (ped - gPedPool->objects) / 0x7c4;
     return gPedPool->flags[idx] + (idx << 8);
@@ -402,7 +395,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CVector a = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             CVector b = {0.0f, 0.0f, 0.0f}; // sic: the original passes an unwritten local
             if (command == 0x67c) {
-                b = *(CVector*)&gScriptParams[4].fParam;
+                b.x = gScriptParams[4].fParam;
+                b.y = gScriptParams[5].fParam;
+                b.z = gScriptParams[6].fParam;
                 int ped = (intptr_t)gPedPool->AtHandle(gScriptParams[0].iParam);
                 gCamera.TakeControlAttachToEntity(0, ped, (float*)&a, (float*)&b, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
             } else if (command == 0x67b) {
@@ -420,7 +415,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(2);
             unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 6);
             if (i <= 0x3f)
-                ((CScrAttrRec_1600*)((char(*)[0x24])&gScrRecA)[i])->Func_498640(gScriptParams[1].iParam);
+                gScriptedUserLists[i].Func_498640(gScriptParams[1].iParam);
             return 0;
         }
         case 0x681:
@@ -487,7 +482,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (command == 0x689)
                 veh->PopDoor(CDamageManager::GetCarNodeIndexFromDoor(i), i, f);
             else
-                ((CAutomobile_1600*)veh)->PopPanel(CDamageManager::GetCarNodeIndexFromPanel(i), i, f);
+                veh->PopPanel(CDamageManager::GetCarNodeIndexFromPanel(i), i, f);
             return 0;
         }
         case 0x68a:
@@ -805,7 +800,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 CVector t;
                 p = *gPickups[i].GetPosn(&t);
             }
-            *(CVector*)&gScriptParams[0].fParam = p;
+            gScriptParams[0].fParam = p.x;
+            gScriptParams[1].fParam = p.y;
+            gScriptParams[2].fParam = p.z;
             StoreParameters(3);
             return 0;
         }
@@ -850,11 +847,12 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x68d:
         case 0x68e: { // active camera source / source + front
-            char* c = gCams_bfc74c_lb6[gActiveCam];
-            float* s = (float*)(c + 0xc);
-            float* f = (float*)c;
+            float* s = &gCamera.m_cams[gActiveCam].m_vecSource.x;
+            float* f = &gCamera.m_cams[gActiveCam].m_vecFront.x;
             if (command == 0x68d) {
-                *(CVector*)&gScriptParams[0].fParam = *(CVector*)s;
+                gScriptParams[0].fParam = s[0];
+                gScriptParams[1].fParam = s[1];
+                gScriptParams[2].fParam = s[2];
             } else {
                 gScriptParams[0].fParam = f[0] + s[0];
                 gScriptParams[1].fParam = f[1] + s[1];
@@ -1395,76 +1393,30 @@ int Func_498940(unsigned int param_1) {
     return (int)MoreBulkCall_488ad0((unsigned int)(uVar2), (unsigned char)(1));
 }
 
-class CVtBulkCall_679c40 {
-public:
-    unsigned int* Call(int, unsigned int, unsigned int*, unsigned char); // 0x679c40
-};
-class CVtBulkCall_679cd0 {
-public:
-    void Call(); // 0x679cd0
-};
 extern void* gDraftVtable_8a3748[]; // 0x8a3748
-extern void* gDraftVtable_8a3c10[]; // 0x8a3c10
 extern void* gDraftVtable_8a3c40[]; // 0x8a3c40
-void VtBulkCall_639c10(int);        // 0x639c10
 
-// Field offsets follow the original object layout.
-class CVtBulkView_4986a0 {
-public:
-    void Func_498910();
-    void Func_4988f0(unsigned int param_2, unsigned int param_3);
-    unsigned int* Func_4988a0(unsigned char param_2);
-    unsigned int* Func_4987d0(unsigned int param_2);
-};
+static CVector gZeroDirection_4987d0 = {0.0f, 0.0f, 0.0f}; // the ctor's zero direction (a local in the original)
 
-// 0x4987d0
-unsigned int* CVtBulkView_4986a0::Func_4987d0(unsigned int param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    unsigned int local_10[3];
+// 0x4987d0 target: ??0CTaskComplexDiveFromAttachedEntityAndGetUp@@QAE@H@Z
+CTaskComplexDiveFromAttachedEntityAndGetUp::CTaskComplexDiveFromAttachedEntityAndGetUp(int side)
+    : CTaskComplexEvasiveDiveAndGetUp(0, side, &gZeroDirection_4987d0, true) {}
 
-    local_10[0] = 0;
-    local_10[1] = 0;
-    local_10[2] = 0;
-    ((CVtBulkCall_679c40*)(param_1))->Call((int)(0), (unsigned int)(param_2), (unsigned int*)(local_10), (unsigned char)(1));
-    *param_1 = (uintptr_t)gDraftVtable_8a3c10;
-    return param_1;
-}
-
-// 0x4988a0
-unsigned int* CVtBulkView_4986a0::Func_4988a0(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8a3c10;
-    ((CVtBulkCall_679cd0*)(param_1))->Call();
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
+// 0x4988a0 target: ??_GCTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAXI@Z
+CTaskComplexDiveFromAttachedEntityAndGetUp::~CTaskComplexDiveFromAttachedEntityAndGetUp() {}
 
 // 0x4988f0
-void CVtBulkView_4986a0::Func_4988f0(unsigned int param_2, unsigned int param_3) {
-    unsigned int* param_1 = (unsigned int*)this;
-    param_1[1] = param_2;
-    *param_1 = (uintptr_t)gDraftVtable_8a3c40;
-    param_1[2] = param_3;
-    return;
+void CEntitySeekPosCalculatorRadiusAngleOffset::Func_4988f0(float radius, float angle) {
+    this->radius = radius;
+    *(void***)this = gDraftVtable_8a3c40;
+    this->angle = angle;
 }
 
 // 0x498910
-void CVtBulkView_4986a0::Func_498910() {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8a3748;
-    return;
-}
+void CEntitySeekPosCalculator::Func_498910() { *(void***)this = gDraftVtable_8a3748; }
 
-class CCastBulkCall_5600f0 {
-public:
-    void Call(void*); // 0x5600f0
-};
 extern float gCastDraft_8a3c44;                                                                                                                                      // 0x8a3c44
 extern int gCastDraft_b0c704;                                                                                                                                        // 0xb0c704
-extern unsigned char gCastDraft_abba00;                                                                                                                              // 0xabba00
-extern unsigned int gCastDraft_abba04;                                                                                                                               // 0xabba04
 float* CastBulkCall_74f0c0(int, short, float*, float*, float, unsigned char, unsigned char, unsigned char, unsigned char, short, float, short);                      // 0x74f0c0
 int CastBulkCall_488ad0(int, unsigned char);                                                                                                                         // 0x488ad0
 void CastBulkCall_6fa220(unsigned int, CVector, CVector, float, float, unsigned char, unsigned char, char*, char*, char*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
@@ -1486,12 +1438,12 @@ unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned in
     unsigned int local_8;
 
     uVar4 = 0;
-    cVar1 = gCastDraft_abba00;
+    cVar1 = gScrN[0].m_bUsed;
     while ((cVar1 != '\0' && (uVar4 < 0x14))) {
         uVar4 = uVar4 + 1;
-        cVar1 = (&gCastDraft_abba00)[uVar4 * 8];
+        cVar1 = gScrN[uVar4].m_bUsed;
     }
-    (&gCastDraft_abba00)[uVar4 * 8] = 1;
+    gScrN[uVar4].m_bUsed = 1;
     fVar2 = CastBulkCall_488ad0((int)(uVar4), (unsigned char)(3));
     local_28 = (float)param_1;
     local_24 = param_2;
@@ -1525,7 +1477,7 @@ unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned in
 switchD_00499040_default:
     pfVar3 = CastBulkCall_74f0c0(fVar2, (short)((short)param_8), (float*)(&local_28), (float*)(&local_1c), (float)((float)param_7), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_3), (unsigned char)((unsigned char)param_2), (unsigned char)((unsigned char)param_1), (short)(0x400), (float)(gCastDraft_8a3c44), (short)(0));
     gNumScriptThings3_abb9f8_4990 = gNumScriptThings3_abb9f8_4990 + 1;
-    (&gCastDraft_abba04)[uVar4 * 2] = reinterpret_cast<uintptr_t>(pfVar3);
+    gScrN[uVar4].m_Checkpoint = (CCheckpoint*)pfVar3;
     return (unsigned int)fVar2;
 }
 
@@ -1557,7 +1509,7 @@ void Func_499910() {
                 local_c = (float)piVar4[-0xd];
                 if (*(int*)((intptr_t)pvVar5 + 0x14) == 0) {
                     ((CEntity*)(pvVar5))->AllocateMatrix();
-                    ((CCastBulkCall_5600f0*)((void*)((intptr_t)pvVar5 + 4)))->Call((void*)(*(void**)((intptr_t)pvVar5 + 0x14)));
+                    ((CSimpleTransform*)((void*)((intptr_t)pvVar5 + 4)))->UpdateMatrix((CMatrix*)(*(void**)((intptr_t)pvVar5 + 0x14)));
                 }
                 pfVar1 = reinterpret_cast<float*>(Multiply3x3_MV((CVector*)(local_20), (CMatrix*)(*(void**)((intptr_t)pvVar5 + 0x14)), (CVector*)(&local_14)));
                 if (*(int*)((intptr_t)pvVar5 + 0x14) == 0) {
@@ -1580,21 +1532,23 @@ void Func_499910() {
     return;
 }
 
-class CSharedCode_470070 {
-public:
-    bool CallShared_470070(void*, int, void*); // 0x470070
-};
-
-// Field offsets follow the original object layout.
-class CSharedBulkView_4986a0 {
-public:
-    bool Func_499270(void* arg0, int arg1, void* arg2);
-};
-
-// 0x499270
-bool CSharedBulkView_4986a0::Func_499270(void* arg0, int arg1, void* arg2) {
-    // The original instruction stream and referenced addresses are the same at 0x470070.
-    return ((CSharedCode_470070*)this)->CallShared_470070(arg0, arg1, arg2);
+// 0x499270 target: ?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAE_NPAXH0@Z
+// the same body as the template's (0x470070, Standard calculator; defined in unit_46f3a0.cpp)
+template <>
+bool CSeekRadiusAngle_4986::MakeAbortable(void* ped, int b, void* c) {
+    if (!b) {
+        time = -1;
+        limitTimer.start = gTimeMs;
+        limitTimer.length = (unsigned)-1;
+        limitTimer.set = true;
+    }
+    bool aborted = m_pSubTask->MakeAbortable(ped, b, c);
+    if (aborted) {
+        retargetTimer.start = gTimeMs;
+        retargetTimer.length = 0;
+        retargetTimer.set = true;
+    }
+    return aborted;
 }
 
 // 0x655bd0

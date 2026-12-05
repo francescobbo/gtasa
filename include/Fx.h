@@ -147,6 +147,7 @@ struct CFxMemoryPool {
     char* m_data;                      // +0x0
     int m_size;                        // +0x4
     int m_used;                        // +0x8
+    __declspec(noinline) void Exit();  // 0x4b12c0 frees m_data (name from gta-reversed FxMemoryPool_c::Exit)
 };
 
 // a sphere with the index of the frustum plane that rejected it last
@@ -302,6 +303,7 @@ struct CFxSystemAudio {
 struct CFxSystem : CFxListItem {
     CFxSystem();                                                                                                                                        // 0x4b25f0
     ~CFxSystem();                                                                                                                                       // 0x4b1880
+    void* DeleteSelf(unsigned char flags);                                                                                                              // 0x4b08d0 ~CFxSystem, then operator delete when bit 0 is set (the scalar deleting form)
     bool Init(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent);                                                                                // 0x4b1de0
     void Exit();                                                                                                                                        // 0x4b1ef0
     void Play();                                                                                                                                        // 0x4b1910

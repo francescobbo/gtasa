@@ -575,7 +575,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             char name[8];
             ReadTextLabel(name, 8);
             short z = (short)Func_586840(name, 2);
-            char* info = ((char(*)[0x11])&gZoneInfos)[*(unsigned short*)(gNavigZones_c309a0[z] + 0x1c)];
+            char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigZones_c309a0[z].field_1c];
             gScriptParams[0].iParam = (unsigned char)info[0xa];
             StoreParameters(1);
             return 0;
@@ -980,7 +980,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             short z = (short)Func_586840(name, 2);
             if (z < 0)
                 return 0;
-            char* info = ((char(*)[0x11])&gZoneInfos)[*(unsigned short*)(gNavigZones_c309a0[z] + 0x1c)];
+            char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigZones_c309a0[z].field_1c];
             if (command == 0x767)
                 info[0xf] ^= (info[0xf] ^ (char)gScriptParams[0].iParam) & 0x1f;
             else

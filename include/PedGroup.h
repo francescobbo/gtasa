@@ -41,7 +41,6 @@ public:
     void Process();                                                     // 0x617600 drops dead / far followers
     void RemoveMember(int i);                                           // 0x613d10
     void Assign_613b80(const CPedGroupMembership& o);                   // 0x613b80 a copy of o's members (referenced), group and +0x24
-    float Func_616a20();                                                // 0x616a20 the largest distance of a follower from the leader
     void Flush_617560();                                                // 0x617560 Flush (out-of-line copy)
     CPedGroupMembership* CopyFrom_616bb0(const CPedGroupMembership& o); // 0x616bb0 0x613b80
     void RemoveFollowers_616c90(bool keepMission);                      // 0x616c90 the followers removed (keepMission: not the mission peds)
@@ -112,6 +111,7 @@ public:
     void Flush_617390();                       // 0x617390 membership and intelligence flushed
     void Teleport_613630(struct CVector* pos); // 0x613630 the group teleported (unless its event is 0x4d)
     CPed* Func_616970(CPed* ped, float* dist); // 0x616970 the nearest member (not ped), its squared distance in *dist
+    float Func_616a20();                       // 0x616a20 the largest distance of a follower from the leader (asm: ecx = the group record)
     float Func_616ae0(CPed** out);             // 0x616ae0 the distance from the leader to its nearest follower
     int field_0;                               // +0x0
     char field_4;                              // +0x4

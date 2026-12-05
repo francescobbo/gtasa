@@ -225,8 +225,8 @@ void CIdleCam::Func_516700(bool a) {
     (*(int*)&this->pad_4[84]) = 0x3;
     (*(int*)&this->pad_4[80]) = 0;
     this->m_CurFOV = 70.0f;
-    (*(short*)&this->pad_74[4]) = 0;
-    (*(float*)&this->pad_74[12]) = -1.0f;
+    (*(short*)&this->field_78) = 0;
+    (*(float*)&this->pad_80[0]) = -1.0f;
     (*(float*)&this->pad_4[32]) = 1.0f;
     if (a)
         *(int*)((char*)CPad::GetPad(0) + 0x120) = gTimeMs;
@@ -482,7 +482,7 @@ void CIdleCam::Func_516850(CEntity* target) {
     (*(float*)&this->pad_4[12]) = now;
     (*(int*)&this->pad_4[80]) = 0;
     (*(float*)&this->pad_4[48]) = now;
-    (*(unsigned char*)&this->pad_74[5]) = 0;
+    (*(unsigned char*)&this->pad_79[0]) = 0;
 }
 
 float GetATanOfXY(float x, float y); // 0x54cbd0 (the angle of (x, y))

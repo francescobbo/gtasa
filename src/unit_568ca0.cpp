@@ -37,6 +37,11 @@
 #include "Timer.h"
 #include "Sector.h"
 #include "Zone.h"
+#include "AlphaObjectInfo.h"
+#include "PlayerInfo.h"
+#include "PlayerPed.h"
+#include "StatDisplayEntry.h"
+#include "RGBAEmptyDtor.h"
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
@@ -357,7 +362,6 @@ extern float g_bfc538;                                      // 0xbfc538
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 // an entity of this area (or area 13) visible now and within range of pos and its lod distance
 extern CEntity* gEntity_c07790; // 0xc07790
-extern char* gPlayerPed_569;    // 0xc100d0 (player 0's ped)
 // renders the entity at 0xc07790 with its own render states (state 30 = 80 while the player holds
 // weapon type 0x1c)
 
@@ -366,8 +370,8 @@ void Func_569dd0() {
     if (!gEntity_c07790)
         return;
     bool w = false;
-    char* ped = gPlayerPed_569;
-    if (*(int*)(ped + 0x5a0 + ped[0x718] * 0x1c) == 0x1c) {
+    CPed* ped = gPlayerInfos[0].m_ped;
+    if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0x1c) {
         w = true;
         RwRenderStateSet(0x1e, 0x50);
     }
@@ -510,7 +514,6 @@ void Func_742740();             // 0x742740
 
 // ---- lod parents (pairs at 0xd19c40 up to 0xc0778c) and the render passes (slice3 round 3)
 extern char gLodPairs_d19c40[];  // 0xd19c40
-extern char** gLodPairsEnd_5697; // 0xc0778c
 extern CEntity* gListA[];        // 0xc07b40
 extern int gNumListA;            // 0xc0779c
 extern CEntity* gListB[];        // 0xc08b00
@@ -519,16 +522,10 @@ extern CEntity* gListC_c07a40[]; // 0xc07a40
 extern int gNumListC_c07794;     // 0xc07794
 extern CEntity* gListD[];        // 0xc077c0
 extern int gNumListD_5697;       // 0xc07798
-struct CRenderNode_569 {
-    CEntity* e;
-    void* cb;
-    int pad[2];
-    CRenderNode_569* next;
-};
-extern CRenderNode_569* gRenderListA_d14128;   // 0xd14128 (head; sentinel 0xd1412c)
-extern CRenderNode_569 gRenderListAEnd_d1412c; // 0xd1412c
-extern CRenderNode_569* gRenderListB_d14180;   // 0xd14180 (head; sentinel 0xd14184)
-extern CRenderNode_569 gRenderListBEnd_d14184; // 0xd14184
+extern AlphaObjectNode* gRenderListA_d14128;   // 0xd14128 (head; sentinel 0xd1412c)
+extern AlphaObjectNode gRenderListAEnd_d1412c; // 0xd1412c
+extern AlphaObjectNode* gRenderListB_d14180;   // 0xd14180 (head; sentinel 0xd14184)
+extern AlphaObjectNode gRenderListBEnd_d14184; // 0xd14184
 void Func_767260(CEntity* e, float dist);      // 0x767260 (a render callback, compared by address)
 void Func_6f9070();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
@@ -557,7 +554,7 @@ void Func_5697b0(CEntity* entity, float distance) {
 // 0x5697e0
 void Func_5697e0() {
     char** p;
-    for (p = (char**)gLodPairs_d19c40; p != gLodPairsEnd_5697; p += 2) {
+    for (p = (char**)gLodPairs_d19c40; p != gLodPairs_c0778c; p += 2) {
         CEntity* e = (CEntity*)p[0];
         if (e && !(e->m_flags & 0x80)) {
             ((char*)e)[0x35] = 0;
@@ -568,9 +565,9 @@ void Func_5697e0() {
     do {
         again = false;
         p = (char**)gLodPairs_d19c40;
-        if (p == gLodPairsEnd_5697)
+        if (p == gLodPairs_c0778c)
             break;
-        for (; p != gLodPairsEnd_5697; p += 2) {
+        for (; p != gLodPairs_c0778c; p += 2) {
             CEntity* e = (CEntity*)p[0];
             if (!e)
                 continue;
@@ -594,7 +591,7 @@ void Func_5697e0() {
             }
         }
     } while (again);
-    for (p = (char**)gLodPairs_d19c40; p != gLodPairsEnd_5697; p += 2) {
+    for (p = (char**)gLodPairs_d19c40; p != gLodPairs_c0778c; p += 2) {
         CEntity* e = (CEntity*)p[0];
         if (e && ((char*)e)[0x35] > 0) {
             e->m_flags &= ~0x2000000u;
@@ -602,7 +599,7 @@ void Func_5697e0() {
             p[0] = 0;
         }
     }
-    for (p = (char**)gLodPairs_d19c40; p != gLodPairsEnd_5697; p += 2) {
+    for (p = (char**)gLodPairs_d19c40; p != gLodPairs_c0778c; p += 2) {
         CEntity* e = (CEntity*)p[0];
         if (!e)
             continue;
@@ -630,15 +627,15 @@ void Func_569980() {
         PreRender_5697(gListC_c07a40[i]);
     for (i = 0; i < gNumListD_5697; i++)
         PreRender_5697(gListD[i]);
-    for (CRenderNode_569* n = gRenderListA_d14128; n != &gRenderListAEnd_d1412c; n = n->next)
-        if (n->cb == (void*)Func_767260) {
-            n->e->m_flags &= 0xfffdffff;
-            PreRender_5697(n->e);
+    for (AlphaObjectNode* n = gRenderListA_d14128; n != &gRenderListAEnd_d1412c; n = n->next)
+        if (n->data.callback == (void*)Func_767260) {
+            ((CEntity*)n->data.obj)->m_flags &= 0xfffdffff;
+            PreRender_5697((CEntity*)n->data.obj);
         }
-    for (CRenderNode_569* n = gRenderListB_d14180; n != &gRenderListBEnd_d14184; n = n->next)
-        if (n->cb == (void*)Func_767260) {
-            n->e->m_flags &= 0xfffdffff;
-            PreRender_5697(n->e);
+    for (AlphaObjectNode* n = gRenderListB_d14180; n != &gRenderListBEnd_d14184; n = n->next)
+        if (n->data.callback == (void*)Func_767260) {
+            ((CEntity*)n->data.obj)->m_flags &= 0xfffdffff;
+            PreRender_5697((CEntity*)n->data.obj);
         }
     Func_6f9070();
     StoreCarLightShadows();
@@ -1162,7 +1159,6 @@ void RwV3dTransformPoints(float* out, const float* in, int n, const void* m); //
 void ScanPolygon(float* poly, int n, void (*cb)(int x, int y));               // 0x75f180 (calls cb for every grid cell the polygon covers)
 void Func_56a9b0(int x, int y);                                               // 0x56a9b0
 void Func_56acc0(int x, int y);                                               // 0x56acc0
-extern int g_c07790;                                                          // 0xc07790
 extern char g_c07782, g_c07783;                                               // 0xc07782 0xc07783
 extern CVector gPrevCamPos_c09ac4;                                            // 0xc09ac4
 extern CVector gPrevCamFwd_c09ab8;                                            // 0xc09ab8
@@ -1194,7 +1190,7 @@ void Func_56b1d0() {
     v[4][2] = farDist;
     memset(v[5], 0, 0x60);
     char* frame = (char*)g_bfcd9c->object.object.parent;
-    g_c07790 = 0;
+    gEntity_c07790 = 0;
     Func_768be0();
     if (gScanCode < 0xffff)
         gScanCode++;
@@ -1282,8 +1278,6 @@ extern char g_c07780, g_c07781, g_c09aa0;                           // 0xc07780 
 extern float gF_940134, gF_940138, gF_94013c, gF_940140, gF_c0f748; // 0x940134 0x940138 0x94013c 0x940140 0xc0f748
 extern int g_c07798, gNumListA, gNumListB;                          // 0xc07798 0xc0779c 0xc077a0
 extern float gCamHeading;                                           // 0xc077a8 (the camera heading)
-extern void* g_c0778c;                                              // 0xc0778c
-extern void* g_c07788;                                              // 0xc07788
 extern char gArr_d19c40[], gArr_d1bc28[];                           // 0xd19c40 0xd1bc28
 static inline CVector* CamPos_56b8() {
     CPlaceable* c = &gCamera;
@@ -1328,8 +1322,8 @@ void Func_56b890() {
     float heading = c->m_matrix ? atan2f(-c->m_matrix->up.x, c->m_matrix->up.y) : c->m_placement.heading;
     gCamHeading = heading;
     gStreamRange = g_bfcd9c->farPlane;
-    g_c0778c = gArr_d19c40;
-    g_c07788 = gArr_d1bc28;
+    gLodPairs_c0778c = (char**)gArr_d19c40;
+    gLodPairs_c07788 = (char**)gArr_d1bc28;
     Func_56b1d0();
     Func_5697e0();
     ResetRwObjectListCursor();
@@ -1473,6 +1467,7 @@ void CChain::Func_56c140() {
 // 0x56c090
 bool Func_56c090(CEntity* entity) {
     if (entity) {
+        // the original walks a pointer to the held field (a typed CChain* walk loses the MATCH: 0x56c090)
         char* held = (char*)&gChains_c09ae0[0].held;
         do {
             if (held[0xd] && *(CEntity**)held == entity)
@@ -2183,14 +2178,7 @@ extern char g_c3647b;                                                           
 extern unsigned gNumStatMessages_c0c6f8;                                                      // 0xc0c6f8
 extern char gStatMessageShown_c0c6fc;                                                         // 0xc0c6fc
 // STATDISP.DAT records (0x10): stat +0, shown +2, more-than +3, threshold +4, text key +8
-struct CStatMessage_56f {
-    unsigned short stat;
-    char shown;
-    char moreThan;
-    float threshold;
-    char key[8];
-};
-extern CStatMessage_56f gStatMessages_c0b428[0x80]; // 0xc0b428
+extern CStatDisplayEntry gStatMessages_c0b428[0x80]; // 0xc0b428
 // stat-threshold messages ("lessthan" / "morethan" in STATDISP.DAT), shown once each
 __declspec(noinline) void CheckStatMessages_56fed0();
 // 0x56fed0
@@ -2198,7 +2186,7 @@ void CheckStatMessages_56fed0() {
     if (((char*)CPad::GetPad(0))[0x117] || !g_940296 || gCameraWideScreenOn || g_bd6f3e || Func_594c10() || g_c3647b)
         return;
     for (unsigned i = 0; i < gNumStatMessages_c0c6f8 && i < 0x80; i++) {
-        CStatMessage_56f& m = gStatMessages_c0b428[i];
+        CStatDisplayEntry& m = gStatMessages_c0b428[i];
         if (m.shown)
             continue;
         // the original repeats the body in both branches (tail-duplicated by the compiler)
@@ -2227,7 +2215,7 @@ void LoadStatMessages_56ffc0() {
     FILE* f = FileOpen("DATA\\STATDISP.DAT", "rb");
     gNumStatMessages_c0c6f8 = 0;
     int n = 0;
-    CStatMessage_56f* m = gStatMessages_c0b428;
+    CStatDisplayEntry* m = gStatMessages_c0b428;
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || !*l)
             continue;
@@ -2615,7 +2603,7 @@ void Func_572980() {
     float veh = 0;
     if ((CEntity*)FindPlayerVehicle(-1, false)) {
         gLastVehicle_c0c744 = (CEntity*)FindPlayerVehicle(-1, false);
-        gLastVehicle_c0c744->RegisterReference((CEntity**)&gLastVehicle_c0c744);
+        gLastVehicle_c0c744->RegisterReference(&gLastVehicle_c0c744);
     }
     if (gLastVehicle_c0c744) {
         CEntity* e = gLastVehicle_c0c744;
@@ -2686,7 +2674,6 @@ void InitStats() {
 }
 
 extern unsigned char gPlayerIndex;      // 0xc100bc
-extern char gPlayerInfos_572[2][0x190]; // 0xc100d0 (+0 ped, +0x144 short, +0x14f max byte)
 void Func_573e70(int n);                // 0x573e70
 // adds v (> 0) to a stat (capped ones at 1000); 0xf5 / 0x14f go to the player's ped (+0x540) and
 // player info instead
@@ -2700,25 +2687,25 @@ void IncrementStat_572cd0(unsigned short stat, float v) {
         if (Func_56fd40(stat))
             gStats_c0c5a8_570[stat] = s < 1000.0 ? s : 1000.0f;
     } else {
-        char* pi = gPlayerInfos_572[gPlayerIndex];
+        CPlayerInfo* pi = &gPlayerInfos[gPlayerIndex];
         if (stat == 0xf5) {
-            int room = (int)((float)*(unsigned char*)(pi + 0x14f) - *(float*)(*(char**)pi + 0x540));
+            int room = (int)((float)pi->m_nMaxHealth - pi->m_ped->field_540);
             IncrementStat_572cd0(0x14f, v);
             if ((float)room < v)
                 IncrementStat_572cd0(0x15, (v - (float)room) * 0.5);
         } else if (stat == 0x14f) {
-            float t = (float)*(short*)(pi + 0x144) - v * 0.5;
+            float t = (float)pi->field_144 - v * 0.5;
             if (t < 0.0)
                 t = 0;
             else if (t > 36.0f)
                 t = 36.0f;
-            *(short*)(pi + 0x144) = (short)(int)t;
-            int room = (int)((float)*(unsigned char*)(pi + 0x14f) - *(float*)(*(char**)pi + 0x540));
+            pi->field_144 = (short)(int)t;
+            int room = (int)((float)pi->m_nMaxHealth - pi->m_ped->field_540);
             if ((float)room <= v) {
-                *(short*)(pi + 0x144) = 0;
+                pi->field_144 = 0;
                 v = (float)room;
             }
-            *(float*)(*(char**)pi + 0x540) += v;
+            pi->m_ped->field_540 += v;
             Func_573e70((int)v);
         } else {
             gIntStats[stat] += (short)(int)v;
@@ -3814,15 +3801,9 @@ short gNewWeather_c0fd1c = g_d0d06c; // 0xc0fd1c
 // 0x89d710 target: ??__FgStatic_89ad80@@YAXXZ
 CStaticE_89ad80 gStatic_89ad80;
 
-// the colour object's class has an empty dtor (atexit of a `ret`, 0x89d720), which the shared CRGBA
-// does not declare: a derived placeholder gives the same code (unidiomatic, only to match)
-struct CRGBA_c0f69c : CRGBA {
-    CRGBA_c0f69c(unsigned char r, unsigned char g, unsigned char b, unsigned char a) : CRGBA(r, g, b, a) {}
-    ~CRGBA_c0f69c() {}
-};
 // 0x89adb0 target: ??__EgFogCol@@YAXXZ
 // 0x89d720 target: ??__FgFogCol@@YAXXZ
-CRGBA_c0f69c gFogCol(70, 70, 70, 255); // 0xc0f69c
+CRGBAEmptyDtor gFogCol(70, 70, 70, 255); // 0xc0f69c
 
 // 0x569470
 void Func_569470(float* param_1, float* param_2, float param_3) {
@@ -3886,7 +3867,6 @@ unsigned char Func_56fd00(float* param_1, float param_2) {
 }
 
 extern int gLayoutDraft_c0c088;          // 0xc0c088
-extern unsigned int gLayoutDraft_c0c084; // 0xc0c084
 
 // 0x56f630
 int Func_56f630() {
@@ -3910,8 +3890,8 @@ int Func_56f630() {
 // 0x56f6a0
 int Func_56f6a0() {
     int best = 1;
-    int min = (int)gLayoutDraft_c0c084;
-    int* a = (int*)&gLayoutDraft_c0c084;
+    int min = gRadioStats_c0c080[1];
+    int* a = &gRadioStats_c0c080[1];
     int i = 1;
     do {
         if (a[i + -1] < min) {
@@ -3953,9 +3933,7 @@ extern float gBranchDraft_c0c19c;                               // 0xc0c19c
 extern float gBranchDraft_c0c1f0;                               // 0xc0c1f0
 extern float gBranchDraft_c0c21c;                               // 0xc0c21c
 extern float gBranchDraft_c0c220;                               // 0xc0c220
-extern float gBranchDraft_c0c5a8;                               // 0xc0c5a8
 extern float gBranchDraft_c0c608;                               // 0xc0c608
-extern unsigned int gBranchDraft_c0c048;                        // 0xc0c048
 extern unsigned int gBranchDraft_c0c72c;                        // 0xc0c72c
 extern unsigned int gBranchDraft_c0c730;                        // 0xc0c730
 extern unsigned int gBranchDraft_c0c738;                        // 0xc0c738
@@ -4005,23 +3983,23 @@ void Func_570a10(unsigned short param_1, int param_2) {
 
     uVar3 = (unsigned int)param_1;
     if (param_1 < 0x52) {
-        fVar1 = (float)(&gBranchDraft_c0c5a8)[uVar3];
+        fVar1 = gStats_c0c5a8_570[uVar3];
     } else {
-        fVar1 = (float)*(int*)(&gBranchDraft_c0c048 + uVar3 * 4);
+        fVar1 = (float)gIntStats[uVar3];
     }
     if (fVar1 == 0.0) {
         fVar2 = (float)param_2;
         if (0x51 < param_1) {
             sVar4 = (gta_missing_at(0x570ab9, "unwritten call in bulk reconstruction"), (short)0);
-            *(int*)(&gBranchDraft_c0c048 + uVar3 * 4) = (int)sVar4;
+            gIntStats[uVar3] = (int)sVar4;
             BranchBulkCall_56fed0();
             return;
         }
     } else {
         if (param_1 < 0x52) {
-            fVar1 = (float)(&gBranchDraft_c0c5a8)[uVar3];
+            fVar1 = gStats_c0c5a8_570[uVar3];
         } else {
-            fVar1 = (float)*(int*)(&gBranchDraft_c0c048 + uVar3 * 4);
+            fVar1 = (float)gIntStats[uVar3];
         }
         fVar2 = (float)param_2;
         if (fVar1 < fVar2) {
@@ -4029,12 +4007,12 @@ void Func_570a10(unsigned short param_1, int param_2) {
         }
         if (0x51 < param_1) {
             sVar4 = (gta_missing_at(0x570ab9, "unwritten call in bulk reconstruction"), (short)0);
-            *(int*)(&gBranchDraft_c0c048 + uVar3 * 4) = (int)sVar4;
+            gIntStats[uVar3] = (int)sVar4;
             BranchBulkCall_56fed0();
             return;
         }
     }
-    (&gBranchDraft_c0c5a8)[uVar3] = fVar2;
+    gStats_c0c5a8_570[uVar3] = fVar2;
     BranchBulkCall_56fed0();
     return;
 }
@@ -4051,9 +4029,9 @@ void Func_573cb0(unsigned int param_1) {
     iVar1 = uVar3 - 0x45;
     unsigned short us = (unsigned short)uVar3;
     if (us < 0x52) {
-        fVar2 = (float)(&gBranchDraft_c0c5a8)[us];
+        fVar2 = gStats_c0c5a8_570[us];
     } else {
-        fVar2 = (float)(int)(&gBranchDraft_c0c048)[us];
+        fVar2 = (float)gIntStats[us];
     }
     iVar4 = BranchBulkCall_444000();
     if (((char)iVar4 == '\0') && (fVar2 < gBranchDraft_8a1ee0)) {
@@ -4162,7 +4140,7 @@ extern float gStat_c0c248;                   // 0xc0c248
 extern float gStat_c0c5ac;                   // 0xc0c5ac
 extern int gStat_c0c2ec;                     // 0xc0c2ec
 extern char gGxtBuf2_ca7a20[];               // 0xca7a20
-extern unsigned short gCurrStatId_c0c6f4;    // 0xc0c6f4
+extern short gCurrStatId_c0c6f4;             // 0xc0c6f4
 extern CStatLineEntry gStatCat0_940200[]; // 0x940200
 extern CStatLineEntry gStatCat1_940298[]; // 0x940298
 extern CStatLineEntry gStatCat2_940310[]; // 0x940310

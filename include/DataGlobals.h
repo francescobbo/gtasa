@@ -208,7 +208,6 @@ extern unsigned char g_9e2307; // 0x9e2307
 extern int g_9e2360; // 0x9e2360
 extern unsigned int g_9e2368; // 0x9e2368
 extern unsigned int g_9e236c; // 0x9e236c
-extern unsigned int gLayoutDraft_9e2458; // 0x9e2458
 extern unsigned char g_9e2630; // 0x9e2630
 extern char g_9e2632; // 0x9e2632
 extern char g_9e2633_46d3; // 0x9e2633

@@ -698,7 +698,7 @@ void Func_762db0() {
 }
 
 // 0x762fc0
-CStatic_762fc0::CStatic_762fc0() { field_0 = 0; }
+CPool_763530::CPool_763530() { field_0 = 0; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

@@ -75,3 +75,21 @@ struct tReplayTrainBlock : tReplayVehicleBlock {
     char pad_49[3];
 };
 typedef char tReplayTrainBlock_size_check[sizeof(tReplayTrainBlock) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
+// A ped replay record (0x34 bytes, type 4), written by RecordPed_460fb0 (0x460fb0); name and field names from
+// gta-reversed's tReplayPedUpdateBlock, paired by offset and by the CPed fields the writer reads.
+struct tReplayPedUpdateBlock {
+    unsigned char type;                   // +0x0
+    unsigned char poolRef;                // +0x1
+    signed char heading;                  // +0x2
+    unsigned char vehicleIndex;           // +0x3 pool index + 1 of the ped's vehicle, 0 = none
+    char animState[0x14];                 // +0x4 (0x45f6d0)
+    char matrix[0x14];                    // +0x18 compressed matrix
+    short weaponModel;                    // +0x2c
+    unsigned short animGroup;             // +0x2e
+    unsigned char contactSurfaceBrightness; // +0x30
+    struct {
+        unsigned char isTalking : 1, stillOnValidPoly : 1, usesCollision : 1;
+    } flags;                              // +0x31 (bit-field stores give the original's xor/and/xor)
+    char pad_32[2];
+};
+typedef char tReplayPedUpdateBlock_size_check[sizeof(tReplayPedUpdateBlock) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
