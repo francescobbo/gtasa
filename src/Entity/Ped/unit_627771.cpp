@@ -31,7 +31,7 @@
 #include "Timer.h"
 #include "Zone.h"
 #include "AEAudioGameState.h"
-#include "PedPool.h"
+#include "Pools.h"
 #include "PlayerInfo.h"
 #include "Wanted.h"
 
@@ -731,12 +731,12 @@ if (pad->Func_551c10()) {
     }
     if ((gFrameCounter & 0x1f) != 6)
         return;
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (((unsigned char*)pool->flags)[i] & 0x80)
             continue;
-        CPed* ped = (CPed*)(pool->objects + i * 0x7c4);
+        CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
         if (!ped || ped->m_pedType != 8)
             continue;
         char* pp = (char*)FindPlayerPed(-1);
@@ -1179,14 +1179,14 @@ int CPed::Func_629540() {
                       origin[1] + gCamFront_bfcdcc.y * (float)g_8a2228,
                       0.0f};
     float best = g_8a2488;
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     int bestPed = 0;
     int count = pool->size;
     if (count == 0)
         return 0;
     for (int i = count - 1; i >= 0; i--) {
-        char* ped = pool->objects + i * 0x7c4;
-        if ((pool->flags[i] & 0x80) != 0 || *(int*)ped == 0)
+        char* ped = ((char*)pool->objects) + i * 0x7c4;
+        if ((((unsigned char*)pool->flags)[i] & 0x80) != 0 || *(int*)ped == 0)
             continue;
         if (Func_5fb9a0_629(ped, 0) || !Func_5fbea0_629(ped, 0) || ((CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[pd->m_nPlayerGroup] + 8))->IsMember((CPed*)ped))
             continue;
@@ -1274,9 +1274,9 @@ void CPlayerPed::Func_629930(CEntity* e) {
     ped->field_470 &= 0xffefffffu;
     Func_572cd0_629(0xee, 1.0f);
     DisplayStatUpdate(1, 0x150, 1.0f);
-    int idx = (int)((char*)ped - gPedPool->objects) / 0x7c4;
+    int idx = (int)((char*)ped - ((char*)gPedPool->objects)) / 0x7c4;
     unsigned rgb = (((unsigned)gCodeplrR_944165 << 24) | ((unsigned)gCodeplrG_944171 << 16) | ((unsigned)gCodeplrB_94417d << 8)) | 0xff;
-    int snd = Func_5a0b70_629(2, (unsigned)gPedPool->flags[idx] + idx * 0x100, rgb, 2, "CODEPLR");
+    int snd = Func_5a0b70_629(2, (unsigned)((unsigned char*)gPedPool->flags)[idx] + idx * 0x100, rgb, 2, "CODEPLR");
     Func_5a0ea0_629(snd, 2);
     Func_5a0c80_629(snd, rgb);
     Func_5a10a0_629(snd, 1);

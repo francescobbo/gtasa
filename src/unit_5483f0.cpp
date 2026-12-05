@@ -71,8 +71,7 @@
 #include "OnscreenTimer.h"
 #include "AEAudioGameState.h"
 #include "List.h"
-#include "VehPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 #include "PlayerInfo.h"
 #include "PsGlobal.h"
 #include "KeyboardState.h"
@@ -602,12 +601,12 @@ void CFire::Func_54a290() {
             SetOnFireFromPlayerNear_54a2(this);
     }
     if (!(rand() & 0x1f)) {
-        CVehPool* pool = gVehiclePool;
+        ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
         for (int i = pool->size; i != 0;) {
             i--;
-            if (pool->flags[i] & 0x80)
+            if (((unsigned char*)pool->flags)[i] & 0x80)
                 continue;
-            char* v = pool->objects + i * 0xa18;
+            char* v = ((char*)pool->objects) + i * 0xa18;
             if (!v || *(int*)(v + 0x490) || *(short*)(v + 0x22) == 0x197)
                 continue;
             CVector* vp = EntityPos_54a2(v);
@@ -624,12 +623,12 @@ void CFire::Func_54a290() {
         }
     }
     if (!(rand() & 3)) {
-        CObjectPool* pool = gObjectPool;
+        ObjectPool<CCutsceneObject>* pool = gObjectPool;
         for (int i = pool->size; i != 0;) {
             i--;
-            if (pool->flags[i] & 0x80)
+            if (((unsigned char*)pool->flags)[i] & 0x80)
                 continue;
-            char* o = pool->objects + i * 0x19c;
+            char* o = ((char*)pool->objects) + i * 0x19c;
             if (!o)
                 continue;
             CVector* op = EntityPos_54a2(o);

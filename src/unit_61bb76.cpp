@@ -43,7 +43,7 @@
 #include "Scripted2dEffects.h"
 #include "AnimBlock.h"
 #include "DataGlobalsC.h"
-#include "PedPool.h"
+#include "Pools.h"
 #include "DecisionChoice.h"
 #include "Camera.h"
 #include "Cam.h"
@@ -1666,11 +1666,11 @@ bool CDecisionMakers::HasResponse(CPed* ped, int* events, int n) {
 void CDecisionMakers::Remove(int i) {
     if (g_c97e64[i]) {
         if (!g_c97e28[i]) {
-            CPedPool* pool = gPedPool;
+            ObjectPool<CPed>* pool = gPedPool;
             for (int k = pool->size; k--;) {
-                if (pool->flags[k] & 0x80)
+                if (((unsigned char*)pool->flags)[k] & 0x80)
                     continue;
-                char* ped = pool->objects + k * 0x7c4;
+                char* ped = ((char*)pool->objects) + k * 0x7c4;
                 if (!ped)
                     continue;
                 CPedIntelligence* intel = *(CPedIntelligence**)(ped + 0x47c);
@@ -2742,13 +2742,13 @@ CEvent* CEventEscalator::Clone() {
 CPed* GetAttractorPed(char* fx) {
     float bestDist2 = g_8a3e6c;
     CPed* bestPed = 0;
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     int i = pool->size;
     while (i != 0) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (((unsigned char*)pool->flags)[i] & 0x80)
             continue;
-        CPed* ped = (CPed*)(pool->objects + i * 0x7c4);
+        CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
         if (!ped)
             continue;
         CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
@@ -2803,12 +2803,12 @@ CPed* GetAttractorPed(char* fx) {
 
 // 0x621da0
 void Func_621da0() {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     int size = pool->size;
     for (int i = 0; i < size; i++) {
-        if (pool->flags[i] & 0x80)
+        if (((unsigned char*)pool->flags)[i] & 0x80)
             continue;
-        CPed* ped = (CPed*)(pool->objects + i * 0x7c4);
+        CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
         if (!ped)
             continue;
         char* intel = (char*)ped->m_intelligence;

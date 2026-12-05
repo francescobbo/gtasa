@@ -2,7 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Common.h"
 #include "Task.h"
-#include "VehPool.h"
+#include "Pools.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "TaskManager.h"
@@ -1988,8 +1988,8 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(void* p) {
     if ((fl & 4) || (fl & 0x40000))
         return false;
     CleanUpThisVehicle((CVehicle*)field_18);
-    int idx = ((char*)field_18 - (char*)gVehiclePool->objects) / 0xa18;
-    MissionCleanUp.Remove((gVehiclePool->flags[idx] & 0x7f) + idx * 256, 1);
+    int idx = ((char*)field_18 - (char*)((char*)gVehiclePool->objects)) / 0xa18;
+    MissionCleanUp.Remove((((unsigned char*)gVehiclePool->flags)[idx] & 0x7f) + idx * 256, 1);
     field_18 = 0;
     return true;
 }
@@ -2523,9 +2523,9 @@ void* CTaskComplexGoToBoatSteeringWheel::CreateSubTask_672fb0(int type) {
 CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn() {
     if (field_18) {
         CleanUpThisVehicle((CVehicle*)field_18);
-        int idx = ((char*)field_18 - (char*)gVehiclePool->objects) / 0xa18;
+        int idx = ((char*)field_18 - (char*)((char*)gVehiclePool->objects)) / 0xa18;
         // the whole flag byte, not .id: the asm loads it unmasked
-        MissionCleanUp.Remove(gVehiclePool->flags[idx] + idx * 256, 1);
+        MissionCleanUp.Remove(((unsigned char*)gVehiclePool->flags)[idx] + idx * 256, 1);
     }
 }
 

@@ -70,9 +70,7 @@
 #include "DataGlobalsC.h"
 #include "C3dMarker.h"
 #include "SpecialPlateHandler.h"
-#include "PedPool.h"
-#include "VehPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 extern char g_ca8971, g_ca8970;           // 0xca8971 0xca8970
 
 // Unit 0x5ec2c7-0x5f1820 (0x5ead60-0x5ec2c7 is libjpeg: third_party/jpeg-6b) (split from unit_5cd0de.cpp; start: medium objmap boundary).
@@ -1940,9 +1938,9 @@ bool Func_5f0570() {
     int count = 0;
     int size = gVehiclePool->size;
     for (int i = 0; i < size; i++) {
-        if ((gVehiclePool->flags[i] & 0x80))
+        if ((((unsigned char*)gVehiclePool->flags)[i] & 0x80))
             continue;
-        CVehicle* v = (CVehicle*)&gVehiclePool->objects[i];
+        CVehicle* v = (CVehicle*)&((char*)gVehiclePool->objects)[i];
         if (v && v->m_nCreatedBy == 2) {
             bool occupied = false;
             for (int j = 0; j < 8 && !occupied; j++) {
@@ -1955,9 +1953,9 @@ bool Func_5f0570() {
     }
     Func_5eccb0(&count, 4);
     for (int i = 0; i < size; i++) {
-        if ((gVehiclePool->flags[i] & 0x80))
+        if ((((unsigned char*)gVehiclePool->flags)[i] & 0x80))
             continue;
-        CVehicle* v = (CVehicle*)&gVehiclePool->objects[i];
+        CVehicle* v = (CVehicle*)&((char*)gVehiclePool->objects)[i];
         if (v && v->m_nCreatedBy == 2) {
             bool occupied = false;
             for (int j = 0; j < 8 && !occupied; j++) {
@@ -1982,14 +1980,14 @@ bool Func_5f06a0() {
     int count = 0;
     int size = gObjectPool->size;
     for (int i = 0; i < size; i++) {
-        if (!(gObjectPool->flags[i] & 0x80) && &gObjectPool->objects[i] && ((CObject*)&gObjectPool->objects[i])->m_objectType == 2)
+        if (!(((unsigned char*)gObjectPool->flags)[i] & 0x80) && &((char*)gObjectPool->objects)[i] && ((CObject*)&((char*)gObjectPool->objects)[i])->m_objectType == 2)
             count++;
     }
     Func_5eccb0(&count, 4);
     for (int i = 0; i < size; i++) {
-        if ((gObjectPool->flags[i] & 0x80))
+        if ((((unsigned char*)gObjectPool->flags)[i] & 0x80))
             continue;
-        CObject* o = (CObject*)&gObjectPool->objects[i];
+        CObject* o = (CObject*)&((char*)gObjectPool->objects)[i];
         if (o && o->m_objectType == 2) {
             int handle = GetObjectRef(o);
             int model = o->m_modelIndex;
@@ -2010,8 +2008,8 @@ bool Func_5f0790() {
         Func_5ecd30(&handle, 4);
         Func_5ecd30(&model, 4);
         int slot = handle >> 8;
-        if (!(gObjectPool->flags[slot] & 0x80) && &gObjectPool->objects[slot])
-            Func_632470((gObjectPool->flags[slot] & 0x80) ? 0 : (CEntity*)&gObjectPool->objects[slot]);
+        if (!(((unsigned char*)gObjectPool->flags)[slot] & 0x80) && &((char*)gObjectPool->objects)[slot])
+            Func_632470((((unsigned char*)gObjectPool->flags)[slot] & 0x80) ? 0 : (CEntity*)&((char*)gObjectPool->objects)[slot]);
         CObject* o = new (handle) CObject(model, false);
         o->Func_5ee350(); // inlined in the original
         WorldAdd(o);
@@ -2025,17 +2023,17 @@ bool Func_5f0880() {
     int count = 0;
     int size = gPedPool->size;
     for (int i = 0; i < size; i++) {
-        if ((gPedPool->flags[i] & 0x80))
+        if ((((unsigned char*)gPedPool->flags)[i] & 0x80))
             continue;
-        CPed* p = (CPed*)(gPedPool->objects + i * 0x7c4);
+        CPed* p = (CPed*)(((char*)gPedPool->objects) + i * 0x7c4);
         if (p && !(p->field_46c & 0x100) && p->m_pedType == 0)
             count++;
     }
     Func_5eccb0(&count, 4);
     for (int i = 0; i < size; i++) {
-        if ((gPedPool->flags[i] & 0x80))
+        if ((((unsigned char*)gPedPool->flags)[i] & 0x80))
             continue;
-        CPed* p = (CPed*)(gPedPool->objects + i * 0x7c4);
+        CPed* p = (CPed*)(((char*)gPedPool->objects) + i * 0x7c4);
         if (p && !(p->field_46c & 0x100) && p->m_pedType == 0) {
             int handle = GetPedRef(p);
             int model = p->m_modelIndex;
@@ -2112,7 +2110,7 @@ void Func_5f0980() {
                     break;
                 case 4:
                     type = 3;
-                    index = ((char*)e - gObjectPool->objects) / 0x19c + 1;
+                    index = ((char*)e - ((char*)gObjectPool->objects)) / 0x19c + 1;
                     break;
                 case 5:
                     type = 4;
@@ -2221,7 +2219,7 @@ void Func_5f0d00() {
                 break;
             case 3:
                 index--;
-                gObjects[i] = (gObjectPool->flags[index] & 0x80) ? 0 : (CEntity*)&gObjectPool->objects[index];
+                gObjects[i] = (((unsigned char*)gObjectPool->flags)[index] & 0x80) ? 0 : (CEntity*)&((char*)gObjectPool->objects)[index];
                 break;
             case 4:
                 index--;

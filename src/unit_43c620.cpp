@@ -19,8 +19,7 @@
 #include <math.h>
 #include "Pool.h"
 #include "IkMgr.h"
-#include "PedPool.h"
-#include "VehPool.h"
+#include "Pools.h"
 #include "Conversations.h"
 #include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -63,7 +62,7 @@ void* SpawnVehicleCheat_43c620(int model) {
     int usedCount = 0;
     int poolSize = gVehiclePool->size;
     if (poolSize > 0) {
-        unsigned char* byteMap = gVehiclePool->flags;
+        unsigned char* byteMap = ((unsigned char*)gVehiclePool->flags);
         for (int i = 0; i < poolSize; ++i) {
             if ((byteMap[i] & 0x80) == 0)
                 ++usedCount;
@@ -557,7 +556,7 @@ void UpdatePedToPlayerConversations() {
             for (int n = 0; n < 8; n++) {
                 if (++g_9e1530_43d >= gPedPool->size)
                     g_9e1530_43d = 0;
-                CPed* ped = (CPed*)gPedPool->GetAt(g_9e1530_43d);
+                CPed* ped = (CPed*)(char*)gPedPool->GetAt(g_9e1530_43d);
                 if (!ped || ((char*)ped)[0x484] != 1)
                     continue;
                 if (!ped->CanTalkToPlayer(1) || (ped->field_474 & 0x800000) || !ped->IsOnScreen())

@@ -43,8 +43,7 @@
 #include "PopCycleGroups.h"
 #include "DataGlobalsC.h"
 #include "RwCamera.h"
-#include "PedPool.h"
-#include "VehPool.h"
+#include "Pools.h"
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
@@ -934,19 +933,19 @@ int GetPedDecisionMaker(int pedType);     // 0x625370 (address of 0x14 bytes)
 // decision maker); with blips, the blips of flagged (bit 13) peds go too; returns the count
 // 0x448b40
 int ReleasePedsInAttackWave(char blips, char wander) {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     int count = 0;
     for (int i = pool->size; i;) {
         i--;
         char* p = 0;
-        if (!(pool->flags[i] & 0x80)) {
-            p = pool->objects + i * 0x7c4;
+        if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
+            p = ((char*)pool->objects) + i * 0x7c4;
             if (p && (*(unsigned*)(p + 0x474) & 0x1000)) {
                 *(unsigned*)(p + 0x474) &= ~0x1000u;
                 ((CPed*)p)->SetCharCreatedBy(1);
                 count++;
-                int idx = (int)(p - gPedPool->objects) / 0x7c4;
-                ClearBlip(2, gPedPool->flags[idx] + (idx << 8));
+                int idx = (int)(p - ((char*)gPedPool->objects)) / 0x7c4;
+                ClearBlip(2, ((unsigned char*)gPedPool->flags)[idx] + (idx << 8));
                 *(unsigned*)(p + 0x474) &= ~0x2000u;
                 if (wander) {
                     CEventScriptCommand ev(3, GetWanderTaskByPedType(p), false);
@@ -957,8 +956,8 @@ int ReleasePedsInAttackWave(char blips, char wander) {
             }
         }
         if (blips && p && (*(unsigned*)(p + 0x474) & 0x2000)) {
-            int idx = (int)(p - gPedPool->objects) / 0x7c4;
-            ClearBlip(2, gPedPool->flags[idx] + (idx << 8));
+            int idx = (int)(p - ((char*)gPedPool->objects)) / 0x7c4;
+            ClearBlip(2, ((unsigned char*)gPedPool->flags)[idx] + (idx << 8));
             *(unsigned*)(p + 0x474) &= ~0x2000u;
         }
     }
@@ -968,15 +967,15 @@ int ReleasePedsInAttackWave(char blips, char wander) {
 // every vehicle with flag 8 of +0x42d loses it and gets 0x70ffe0(1)
 // 0x448d10
 void ReleaseCarsInAttackWave() {
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     int i = p->size;
     if (i) {
         int off = i * 0xa18;
         do {
             i--;
             off -= 0xa18;
-            if (!(p->flags[i] & 0x80)) {
-                char* v = p->objects + off;
+            if (!(((unsigned char*)p->flags)[i] & 0x80)) {
+                char* v = ((char*)p->objects) + off;
                 if (v && (v[0x42d] & 8)) {
                     v[0x42d] &= 0xf7;
                     ((CVehicle*)v)->Func_70ffe0(1);
@@ -1960,12 +1959,12 @@ void StartDefensiveGangWar() {
 
 // 0x4473c0
 void Func_4473c0() {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     int i = pool->size;
     while (i != 0) {
         i--;
-        if (!(pool->flags[i] & 0x80)) {
-            char* ped = pool->objects + i * 0x7c4;
+        if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
+            char* ped = ((char*)pool->objects) + i * 0x7c4;
             if (ped && !((CPed*)ped)->IsPlayer()) {
                 int pedType = *(int*)(ped + 0x598);
                 if (pedType == 4 || pedType == 5) {
@@ -1981,12 +1980,12 @@ void Func_4473c0() {
 
 // 0x447440
 void TellGangMembersTo(int mode) {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     int i = pool->size;
     while (i != 0) {
         i--;
-        if (!(pool->flags[i] & 0x80)) {
-            char* ped = pool->objects + i * 0x7c4;
+        if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
+            char* ped = ((char*)pool->objects) + i * 0x7c4;
             if (ped && !((CPed*)ped)->IsPlayer()) {
                 int pedType = *(int*)(ped + 0x598);
                 if (pedType < 7 || pedType > 0x10 || pedType == 8) {
@@ -2171,13 +2170,13 @@ bool CreateAttackWave(int difficulty, int wave) {
                         *(unsigned char*)(newPed + 0x71a) = (unsigned char)(int)(g_9e2620_d * (float)25.0 + (float)70.0);
                         *(float*)(newPed + 0x544) = 1.2e+02f;
                         *(float*)(newPed + 0x540) = 1.2e+02f;
-                        int poolIdx = (int)(newPed - gPedPool->objects) / 0x7c4;
+                        int poolIdx = (int)(newPed - ((char*)gPedPool->objects)) / 0x7c4;
                         unsigned int color =
                             (((unsigned int)g_944164_d[curGang] << 24) |
                              ((unsigned int)g_944170_d[curGang] << 16) |
                              ((unsigned int)g_94417c_d[curGang] << 8) |
                              0xffu);
-                        int blip = Call_5a0b70_d(2, (int)gPedPool->flags[poolIdx] + (poolIdx << 8), color, 2, "CODEGW2");
+                        int blip = Call_5a0b70_d(2, (int)((unsigned char*)gPedPool->flags)[poolIdx] + (poolIdx << 8), color, 2, "CODEGW2");
                         Call_5a0ea0_d(blip, 2);
                         Call_5a0c80_d(blip, color);
                         spawnedAny = true;
@@ -2233,13 +2232,13 @@ bool CreateAttackWave(int difficulty, int wave) {
                         }
                     }
                     char* driver = *(char**)((char*)g_9e25c8_d + 0x460);
-                    int poolIdx = (int)(driver - gPedPool->objects) / 0x7c4;
+                    int poolIdx = (int)(driver - ((char*)gPedPool->objects)) / 0x7c4;
                     unsigned int color =
                         (((unsigned int)g_944164_d[curGang] << 24) |
                          ((unsigned int)g_944170_d[curGang] << 16) |
                          ((unsigned int)g_94417c_d[curGang] << 8) |
                          0xffu);
-                    int blip = Call_5a0b70_d(2, (int)gPedPool->flags[poolIdx] + (poolIdx << 8), color, 2, "CODEGW3");
+                    int blip = Call_5a0b70_d(2, (int)((unsigned char*)gPedPool->flags)[poolIdx] + (poolIdx << 8), color, 2, "CODEGW3");
                     Call_5a0ea0_d(blip, 3);
                     Call_5a0c80_d(blip, color);
                     *(unsigned int*)(driver + 0x474) |= 0x2000u;
@@ -2321,13 +2320,13 @@ bool CreateDefendingGroup() {
             ((CPed*)newPed)->SetPendingWeapon(weap, 5000);
             ((CPed*)newPed)->SetCurrentWeapon(weap);
             *(unsigned int*)(newPed + 0x474) |= 0x3000u;
-            int poolIdx = (int)(newPed - gPedPool->objects) / 0x7c4;
+            int poolIdx = (int)(newPed - ((char*)gPedPool->objects)) / 0x7c4;
             unsigned int color =
                 (((unsigned int)g_944164_d[g_9e2624_446] << 24) |
                  ((unsigned int)g_944170_d[g_9e2624_446] << 16) |
                  ((unsigned int)g_94417c_d[g_9e2624_446] << 8) |
                  0xffu);
-            int blip = Call_5a0b70_d(2, (int)gPedPool->flags[poolIdx] + (poolIdx << 8), color, 2, "CODEGW3");
+            int blip = Call_5a0b70_d(2, (int)((unsigned char*)gPedPool->flags)[poolIdx] + (poolIdx << 8), color, 2, "CODEGW3");
             Call_5a0ea0_d(blip, 2);
             Call_5a0c80_d(blip, color);
         }
@@ -2377,14 +2376,14 @@ bool CreateDefendingGroup() {
 
 // 0x448a30
 bool AttackWaveOvercome() {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     int i = pool->size;
     int alive = 0;
     int nearCount = 0;
     while (i != 0) {
         i--;
-        if (!(pool->flags[i] & 0x80)) {
-            char* ped = pool->objects + i * 0x7c4;
+        if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
+            char* ped = ((char*)pool->objects) + i * 0x7c4;
             if (ped && (*(unsigned int*)(ped + 0x474) & 0x1000)) {
                 int state = *(int*)(ped + 0x530);
                 if (state == 0x37 || state == 0x36) {

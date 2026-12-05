@@ -75,10 +75,8 @@
 #include "Buoyancy.h"
 #include "World.h"
 #include "DataGlobalsC.h"
-#include "PedPool.h"
-#include "VehPool.h"
+#include "Pools.h"
 #include "VehiclePoolSlot.h"
-#include "ObjectPool.h"
 #include "Common.h"
 
 class CPad;
@@ -2952,12 +2950,9 @@ template void ObjectPool<CVehiclePoolSlot>::SetUsedAt(int);
 // 0x71cec0 target: ?NewAt@?$ObjectPool@UCVehiclePoolSlot@@@@QAEPAUCVehiclePoolSlot@@H@Z
 template CVehiclePoolSlot* ObjectPool<CVehiclePoolSlot>::NewAt(int);
 
-// The pool global 0xc018ac is declared once, as CVehPool* (VehPool.h: the layout view the other units use);
-// its real type is ObjectPool<CVehiclePoolSlot>* (Pools.h, which this unit cannot include: its pool globals
-// clash with VehPool.h's / PedPool.h's), so this unit's pool members are called through that type.
 // 0x71d360
 bool IsVehiclePoolPointerValid_71d360(CVehiclePoolSlot* vehicle) {
-    return ((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->IsValidPointer(vehicle);
+    return gVehiclePool->IsValidPointer(vehicle);
 }
 
 // ---- CVehicle dtor (callees by address, layout by offset)
@@ -3005,8 +3000,8 @@ CVehicle::~CVehicle() {
     }
     this->Func_70dcb0();
     ((CEntity*)this)->CEntity::DeleteRwObject(); // 0x543910
-    int idx = (char (*)[0xa18])(char*)v - (char (*)[0xa18])((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->objects;
-    ClearBlip(1, *(unsigned char*)&((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->flags[idx] + (idx << 8));
+    int idx = (char (*)[0xa18])(char*)v - (char (*)[0xa18])gVehiclePool->objects;
+    ClearBlip(1, *(unsigned char*)&gVehiclePool->flags[idx] + (idx << 8));
     typedef void(__thiscall * VF)(void*);
     char* drv = (*(char**)&this->m_driver);
     if (drv)
@@ -3058,14 +3053,14 @@ CVehicle::~CVehicle() {
 }
 // CVehicle's operator new: a vehicle pool slot
 // 0x71d270
-void* VehicleNew(unsigned size) { return ((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->New(); }
+void* VehicleNew(unsigned size) { return gVehiclePool->New(); }
 
 
 // whether p is a live vehicle of the pool that is a train (type 8) or has +0xb0 set
 extern CUpgradeLinks gUpgradeLinks;    // 0xbc5e00
 
 // 0x71d320
-void VehicleDelete_71d320(void* p) { ((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->Delete((CVehiclePoolSlot*)p); }
+void VehicleDelete_71d320(void* p) { gVehiclePool->Delete((CVehiclePoolSlot*)p); }
 
 // 0x71d740
 int CVehicle::Func_71d740(int model) {
@@ -3119,8 +3114,8 @@ int CVehicle::Func_71d740(int model) {
 
 // 0x71df70
 bool IsVehiclePointerValid(char* p) {
-    int i = (char (*)[0xa18])p - (char (*)[0xa18])((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->objects;
-    if (i >= 0 && i < ((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->size && !((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->flags[i].free) {
+    int i = (char (*)[0xa18])p - (char (*)[0xa18])gVehiclePool->objects;
+    if (i >= 0 && i < gVehiclePool->size && !gVehiclePool->flags[i].free) {
         if (*(int*)(p + 0x590) == 8 || *(int*)(p + 0xb0) != 0)
             return true;
         return false;
@@ -3130,7 +3125,7 @@ bool IsVehiclePointerValid(char* p) {
 
 // CVehicle's operator delete: back into the vehicle pool
 // 0x71d2e0
-void VehicleDelete_71d2e0(void* p) { ((ObjectPool<CVehiclePoolSlot>*)gVehiclePool)->Delete((CVehiclePoolSlot*)p); }
+void VehicleDelete_71d2e0(void* p) { gVehiclePool->Delete((CVehiclePoolSlot*)p); }
 // names from gta-reversed (WaterCreatureManager_c, WaterCreature_c): see include/WaterCreatureManager.h
 // 0x71e570
 WaterCreature_c::WaterCreature_c() { field_8 = 0; }
@@ -5877,7 +5872,7 @@ void __fastcall DraftFunc_70ad60_712320(int param_1) {
     void* ExceptionList = 0;
     char cVar1;
     int iVar2;
-    CPedPool* pool;
+    ObjectPool<CPed>* pool;
     int iVar4;
     int iVar5;
     int iVar6;
@@ -5902,7 +5897,7 @@ void __fastcall DraftFunc_70ad60_712320(int param_1) {
         do {
             iVar4 = iVar4 + -1;
             local_14 = local_14 + -0x7c4;
-            if (((((pool->flags[iVar4] & 0x80) == 0) && (iVar5 = (intptr_t)pool->objects + local_14, iVar5 != 0)) && ((*(unsigned int*)(iVar5 + 0x46c) & 0x100) == 0)) && ((*(unsigned char*)(iVar5 + 0x1c) & 1) == 0)) {
+            if (((((((unsigned char*)pool->flags)[iVar4] & 0x80) == 0) && (iVar5 = (intptr_t)((char*)pool->objects) + local_14, iVar5 != 0)) && ((*(unsigned int*)(iVar5 + 0x46c) & 0x100) == 0)) && ((*(unsigned char*)(iVar5 + 0x1c) & 1) == 0)) {
                 iVar6 = 0;
                 iVar2 = (intptr_t)((CTaskManager*)(*(int*)(iVar5 + 0x47c) + 4))->FindActiveTaskByType(0x2bd);
                 if ((iVar2 != 0) || (iVar2 = (intptr_t)((CTaskManager*)(*(int*)(iVar5 + 0x47c) + 4))->FindActiveTaskByType(700), iVar2 != 0)) {
@@ -8916,18 +8911,8 @@ void CVehicle::Func_71cd90(char param_2) {
     return;
 }
 
-// 0x71cfb0
-unsigned int CVehPool::Func_71cfb0(int param_2) {
-    int iVar1;
-    unsigned int uVar2;
-
-    iVar1 = (param_2 - (int)objects) / 0xa18;
-    uVar2 = (unsigned int)((unsigned int)iVar1 >> 8);
-    if ((-1 < iVar1) && (iVar1 < size)) {
-        return ((uVar2 << 8) | (unsigned char)~(flags[iVar1] >> 7)) & 0xffffff01;
-    }
-    return (unsigned int)uVar2 << 8;
-}
+// 0x71cfb0 target: ?IsValidPointer@?$ObjectPool@UCVehiclePoolSlot@@@@QAE_NPAUCVehiclePoolSlot@@@Z
+template bool ObjectPool<CVehiclePoolSlot>::IsValidPointer(CVehiclePoolSlot*);
 
 // 0x71d280
 int DraftFunc_70ad60_71d280(unsigned int param_1, int param_2) {
@@ -9186,10 +9171,10 @@ int CVehicle::Func_71df20(unsigned char param_2) {
 
     ((CVehicle*)this)->CVehicle::~CVehicle();
     if ((param_2 & 1) != 0) {
-        iVar1 = (param_1 - (intptr_t)gVehiclePool->objects) / 0xa18;
-        gVehiclePool->flags[iVar1] |= 0x80;
-        if (iVar1 < gVehiclePool->field_c) {
-            gVehiclePool->field_c = iVar1;
+        iVar1 = (param_1 - (intptr_t)((char*)gVehiclePool->objects)) / 0xa18;
+        ((unsigned char*)gVehiclePool->flags)[iVar1] |= 0x80;
+        if (iVar1 < gVehiclePool->firstFree) {
+            gVehiclePool->firstFree = iVar1;
         }
         return param_1;
     }

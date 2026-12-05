@@ -17,7 +17,7 @@
 #include "Heli.h"
 #include "ColSphere.h"
 #include "PedGroup.h"
-#include "VehPool.h"
+#include "Pools.h"
 #include "Placeable.h"
 #include "Physical.h"
 #include "Timer.h"
@@ -262,7 +262,7 @@ void PlaneGeneration() {
             int k = 0;
             for (int i = gVehiclePool->size; i != 0;) {
                 i--;
-                char* v = gVehiclePool->GetAt(i);
+                char* v = (char*)gVehiclePool->GetAt(i);
                 if (v && v[0x3ba] == 0x3b)
                     k++;
             }

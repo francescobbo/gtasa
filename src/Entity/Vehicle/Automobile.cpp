@@ -53,8 +53,7 @@
 #include "Vector.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-#include "PedPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 #include "ColLine.h"
 #include "PlayerInfo.h"
 bool BloodOn();                // 0x54d750 (no this: a plain function returning true)

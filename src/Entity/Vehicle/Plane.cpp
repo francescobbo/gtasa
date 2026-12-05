@@ -26,7 +26,7 @@
 #include "PlayerInfo.h"
 #include "FireMgr.h"
 #include "DataGlobalsC.h"
-#include "VehPool.h"
+#include "Pools.h"
 extern char g_94b3e8;      // 0x94b3e8
 extern int gPlaneState;    // 0xcb9188
 
@@ -656,7 +656,7 @@ int CountAircraft_7018c0() {
     int n = 0;
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        char* v = (gVehiclePool->flags[i] & 0x80) ? 0 : gVehiclePool->objects + i * 0xa18;
+        char* v = (((unsigned char*)gVehiclePool->flags)[i] & 0x80) ? 0 : ((char*)gVehiclePool->objects) + i * 0xa18;
         if (v) {
             int t = *(int*)(v + 0x594);
             if (t == 3 || t == 4)
@@ -1009,7 +1009,7 @@ void Func_701af0(char on) {
     if (g_94b3e8 && !on) {
         for (int i = gVehiclePool->size; i != 0;) {
             i--;
-            char* v = (char*)gVehiclePool->GetAt(i);
+            char* v = (char*)(char*)gVehiclePool->GetAt(i);
             if (!v)
                 continue;
             int k = *(int*)(v + 0x594);

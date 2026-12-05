@@ -25,8 +25,7 @@
 #include "DataGlobalsC.h"
 #include "TrainNode.h"
 #include "AEAudioGameState.h"
-#include "PedPool.h"
-#include "VehPool.h"
+#include "Pools.h"
 extern char gTrain; // 0xcb91b9
 
 // 0x705740
@@ -433,7 +432,7 @@ void __fastcall Func_706b10(char* train) {
 void Func_706ce0() {
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        char* v = (char*)gVehiclePool->GetAt(i);
+        char* v = (char*)(char*)gVehiclePool->GetAt(i);
         if (!v || *(int*)(v + 0x590) != 6)
             continue;
         if (v != (char*)FindPlayerVehicle(-1, false) && (v[0x5b8] & 0x20)) {
@@ -488,7 +487,7 @@ void Func_706d60() {
 void Func_706e20() {
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        char* v = (char*)gVehiclePool->GetAt(i);
+        char* v = (char*)(char*)gVehiclePool->GetAt(i);
         if (!v || *(int*)(v + 0x590) != 6)
             continue;
         if (v != (char*)FindPlayerVehicle(-1, false))
@@ -811,7 +810,7 @@ void TrainGeneration() {
     bool haveTrain = false;
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        char* v = (char*)gVehiclePool->GetAt(i);
+        char* v = (char*)(char*)gVehiclePool->GetAt(i);
         if (!v || *(int*)(v + 0x594) != 6 || !(v[0x5b8] & 8) || (v[0x5b8] & 0x20))
             continue;
         haveTrain = true;
@@ -1619,7 +1618,7 @@ CEntity* FindNearestTrain_7073a0(CVector pos, int a1) {
     float bestDist = gFlt_8a2530;
     int i = gVehiclePool->size;
     if (i != 0) {
-        char* flags = (char*)gVehiclePool->flags;
+        char* flags = (char*)((unsigned char*)gVehiclePool->flags);
         do {
             i--;
             if (!(flags[i] & 0x80)) {

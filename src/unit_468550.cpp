@@ -28,15 +28,13 @@
 #include "MenuMgr.h"
 #include "PathFind.h"
 #include "DataGlobalsC.h"
-#include "PedPool.h"
-#include "VehPool.h"
+#include "Pools.h"
 #include "DecisionMakers.h"
 #include "MissionCleanup.h"
 #include "RGBA.h"
 #include "Rect.h"
 #include "Sprite2d.h"
 #include "TheScriptsData.h"
-#include "ObjectPool.h"
 extern char gScriptSpace[];            // 0xac12d0
 extern int gMissionLocals[];           // 0xac02d0
 extern CRunningScript* gActiveScripts; // 0xb02d98
@@ -681,18 +679,11 @@ void Func_46a080() {
 // ---- decision makers singleton (0xc97e78, see 0x5dcab0)
 extern unsigned char g_c97e28[20]; // 0xc97e28
 
-// 0x46a0d0
-char* CObjectPool::AtHandle(int h) {
-    if ((char)flags[h >> 8] == (char)h)
-        return objects + (h >> 8) * 0x19c;
-    return 0;
-}
+// 0x46a0d0 target: ?GetAtRef@?$ObjectPool@VCCutsceneObject@@@@QAEPAVCCutsceneObject@@H@Z
+template CCutsceneObject* ObjectPool<CCutsceneObject>::GetAtRef(int);
 
-// 0x46a100
-int CObjectPool::GetHandle(char* object) {
-    int index = (object - objects) / 0x19c;
-    return (index << 8) + (unsigned char)flags[index];
-}
+// 0x46a100 target: ?GetRef@?$ObjectPool@VCCutsceneObject@@@@QAEHPAVCCutsceneObject@@@Z
+template int ObjectPool<CCutsceneObject>::GetRef(CCutsceneObject*);
 
 // 0x46a130
 CDecisionMaker::CDecisionMaker() {
@@ -713,9 +704,9 @@ CDecisionMakers::CDecisionMakers()
 // vehicle from a pool handle (index << 8 | generation), or 0
 static char* GetVehicle_46a(int h) {
     int i = h >> 8;
-    if ((char)gVehiclePool->flags[i] != (char)h)
+    if ((char)((unsigned char*)gVehiclePool->flags)[i] != (char)h)
         return 0;
-    return gVehiclePool->objects + i * 0xa18;
+    return ((char*)gVehiclePool->objects) + i * 0xa18;
 }
 static CVector* EntityPos_46a(char* e) {
     return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
@@ -725,9 +716,9 @@ bool HasIplLoaded(CVector* pos, int area);       // 0x4056f0
 template <class P>
 static char* PoolAt_46a3(P* p, int h, int size) {
     int i = h >> 8;
-    if ((char)p->flags[i] != (char)h)
+    if ((char)((unsigned char*)p->flags)[i] != (char)h)
         return 0;
-    return p->objects + i * size;
+    return ((char*)p->objects) + i * size;
 }
 // mission entities (0x4b slots {type, handle}) frozen until the collision / IPL around them is in:
 // then flag 0x40000 is cleared and they become dynamic again
@@ -785,14 +776,14 @@ void CMissionCleanup::Remove(int handle, char type) {
         CPhysical* ent = (CPhysical*)(0);
         int k = handle >> 8;
         if (type == 1) {
-            if ((char)gVehiclePool->flags[k] == (char)handle)
-                ent = (CPhysical*)(gVehiclePool->objects + k * 0xa18);
+            if ((char)((unsigned char*)gVehiclePool->flags)[k] == (char)handle)
+                ent = (CPhysical*)(((char*)gVehiclePool->objects) + k * 0xa18);
         } else if (type == 2) {
-            if ((char)gPedPool->flags[k] == (char)handle)
-                ent = (CPhysical*)(gPedPool->objects + k * 0x7c4);
+            if ((char)((unsigned char*)gPedPool->flags)[k] == (char)handle)
+                ent = (CPhysical*)(((char*)gPedPool->objects) + k * 0x7c4);
         } else if (type == 3) {
-            if ((char)gObjectPool->flags[k] == (char)handle)
-                ent = (CPhysical*)(gObjectPool->objects + k * 0x19c);
+            if ((char)((unsigned char*)gObjectPool->flags)[k] == (char)handle)
+                ent = (CPhysical*)(((char*)gObjectPool->objects) + k * 0x19c);
         }
         if (type && ent && (ent->m_flags & 0x40000)) {
             ent->m_flags &= ~0x40000u;
@@ -939,11 +930,11 @@ void CRunningScript::Shutdown() {
         case 2:
         case 3:
         case 5: {
-            CPedPool* peds = gPedPool;
+            ObjectPool<CPed>* peds = gPedPool;
             int i = h >> 8;
-            if ((char)peds->flags[i] != (char)h)
+            if ((char)((unsigned char*)peds->flags)[i] != (char)h)
                 break;
-            char* p = peds->objects + i * 0x7c4;
+            char* p = ((char*)peds->objects) + i * 0x7c4;
             if (!p)
                 break;
             *(unsigned*)(p + 0x474) &= 0xff7fffff;
@@ -960,9 +951,9 @@ void CRunningScript::Shutdown() {
         case 1:
         case 4: {
             int i = h >> 8;
-            if ((char)gObjectPool->flags[i] != (char)h)
+            if ((char)((unsigned char*)gObjectPool->flags)[i] != (char)h)
                 break;
-            char* o = gObjectPool->objects + i * 0x19c;
+            char* o = ((char*)gObjectPool->objects) + i * 0x19c;
             if (o)
                 *(unsigned*)(o + 0x140) = (*(unsigned*)(o + 0x140) & 0xffdfffff) | 0x100000;
             break;
@@ -1117,10 +1108,10 @@ CRunningScript* StartNewScriptAtIndex_469d10(int ip, unsigned short index) {
 bool __stdcall IsCarUpsideDown(char* v); // 0x468750
 // 0x46a650
 bool __stdcall IsCarUpsideDownByHandle_46a650(int handle) {
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     int i = handle >> 8;
-    if ((char)p->flags[i] == (char)handle)
-        return IsCarUpsideDown(p->objects + i * 0xa18);
+    if ((char)((unsigned char*)p->flags)[i] == (char)handle)
+        return IsCarUpsideDown(((char*)p->objects) + i * 0xa18);
     else
         return IsCarUpsideDown(0);
 }

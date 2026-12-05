@@ -7,5 +7,5 @@ no-address-class-names 16
 class-in-header 18
 no-global-view 0
 one-owner 3
-one-global-type 8
-one-function-name 1284
+one-global-type 5
+one-function-name 1281

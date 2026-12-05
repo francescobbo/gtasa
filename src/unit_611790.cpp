@@ -11,7 +11,7 @@
 #include "PedGroup.h"
 #include "PedIntelligence.h"
 #include "PedList.h"
-#include "PedPool.h"
+#include "Pools.h"
 #include "Ped.h"
 #include "Vehicle.h"
 #include <stdlib.h>
@@ -881,8 +881,8 @@ void CPedGroupMembership::RemoveMember(int i) {
         (*slot)->CleanUpOldReference((CEntity**)slot);
     if (!(*slot)->IsPlayer()) {
         if ((*slot)->field_474 & 0x2000) {
-            int idx = ((char*)*slot - gPedPool->objects) / 0x7c4;
-            ClearBlip(2, (idx << 8) + gPedPool->flags[idx]);
+            int idx = ((char*)*slot - ((char*)gPedPool->objects)) / 0x7c4;
+            ClearBlip(2, (idx << 8) + ((unsigned char*)gPedPool->flags)[idx]);
             (*slot)->field_474 &= ~0x2000u;
         }
         ((CPedIntelligence*)(*slot)->m_intelligence)->RestorePedDecisionMakerType();

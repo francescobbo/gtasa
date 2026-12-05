@@ -1,9 +1,8 @@
 #include "Common.h"
 #include "Pad.h"
 #include "MouseState.h"
-#include "VehPool.h"
+#include "Pools.h"
 #include "StreamingInfo_407.h"
-#include "PedPool.h"
 #include "Ped.h"
 #include "Automobile.h"
 #include "Plane.h"
@@ -296,11 +295,11 @@ void MakeRecord13_460db0(const int* src, char* out) {
 void StorePedAnimation_45f6d0(char* ped, char* out); // 0x45f6d0
 // a ped record (4): index, heading, its vehicle's pool index + 1 (when in one), animation (0x45f6d0 at
 // +4), compressed matrix +0x18, two shorts, health and flags
-// 0x460f70
-int CVehPool::GetIndex(const char* vehicle) { return (vehicle - objects) / 0xa18; }
+// 0x460f70 target: ?GetIndex@?$ObjectPool@UCVehiclePoolSlot@@@@QAEHPAUCVehiclePoolSlot@@@Z
+template int ObjectPool<CVehiclePoolSlot>::GetIndex(CVehiclePoolSlot*);
 
-// 0x460f90
-int CPedPool::GetIndex(const char* ped) { return (ped - objects) / 0x7c4; }
+// 0x460f90 target: ?GetIndex@?$ObjectPool@VCPed@@@@QAEHPAVCPed@@@Z
+template int ObjectPool<CPed>::GetIndex(CPed*);
 
 // 0x460fb0
 void RecordPed_460fb0(char* p, int index) {
@@ -318,8 +317,8 @@ void RecordPed_460fb0(char* p, int index) {
         *(unsigned char*)&b->flags &= 0xfe;
     if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c)) {
         char* v = *(char**)(p + 0x58c);
-        int i = (int)(v - gVehiclePool->objects) / 0xa18;
-        b->vehicleIndex = (char)(((unsigned char)gVehiclePool->flags[i] + (i << 8)) >> 8) + 1;
+        int i = (int)(v - ((char*)gVehiclePool->objects)) / 0xa18;
+        b->vehicleIndex = (char)(((unsigned char)((unsigned char*)gVehiclePool->flags)[i] + (i << 8)) >> 8) + 1;
     } else
         b->vehicleIndex = 0;
     b->weaponModel = *(short*)(p + 0x740);
@@ -341,28 +340,28 @@ void tReplayTrainBlock::StoreTrain(char* v, int index) {
     (*(int*)&this->prevCarriageRef) = 0;
     (*(int*)&this->nextCarriageRef) = 0;
     if (*(char**)(v + 0x5d0))
-        (*(int*)&this->prevCarriageRef) = (*(char**)(v + 0x5d0) - (char*)gVehiclePool->objects) / 0xa18 + 1;
+        (*(int*)&this->prevCarriageRef) = (*(char**)(v + 0x5d0) - (char*)((char*)gVehiclePool->objects)) / 0xa18 + 1;
     if (*(char**)(v + 0x5d4))
-        (*(int*)&this->nextCarriageRef) = (*(char**)(v + 0x5d4) - (char*)gVehiclePool->objects) / 0xa18 + 1;
+        (*(int*)&this->nextCarriageRef) = (*(char**)(v + 0x5d4) - (char*)((char*)gVehiclePool->objects)) / 0xa18 + 1;
 }
 
 // a replay buffer was started: every ped's flag 0x2000 (+0x470) and every vehicle's flag 4 (+0x42b) cleared
 // 0x4619f0
 void Func_4619f0() {
-    CPedPool* peds = gPedPool;
+    ObjectPool<CPed>* peds = gPedPool;
     for (int i = peds->size; i;) {
         i--;
-        if (!(peds->flags[i] & 0x80)) {
-            char* p = peds->objects + i * 0x7c4;
+        if (!(((unsigned char*)peds->flags)[i] & 0x80)) {
+            char* p = ((char*)peds->objects) + i * 0x7c4;
             if (p)
                 *(unsigned*)(p + 0x470) &= ~0x2000u;
         }
     }
-    CVehPool* vehicles = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* vehicles = gVehiclePool;
     for (int i = vehicles->size; i;) {
         i--;
-        if (!(vehicles->flags[i] & 0x80)) {
-            char* v = vehicles->objects + i * 0xa18;
+        if (!(((unsigned char*)vehicles->flags)[i] & 0x80)) {
+            char* v = ((char*)vehicles->objects) + i * 0xa18;
             if (v)
                 v[0x42b] &= ~4;
         }
@@ -372,7 +371,7 @@ void Func_4619f0() {
 // cutscene / replay-ish state reset; clears a ped flag (0x2000 at +0x470) and a vehicle flag (4 at +0x42b)
 // 0x462c70
 void Func_462c70() {
-    CPedPool* peds = gPedPool;
+    ObjectPool<CPed>* peds = gPedPool;
     memset(g_9f7540_462, 0, 8);
     g_9f7534_462 = 0;
     g_9f7528_462 = 0;
@@ -395,17 +394,17 @@ void Func_462c70() {
     g_914ac4 = 1;
     for (int i = peds->size; i;) {
         i--;
-        if (!(peds->flags[i] & 0x80)) {
-            char* p = peds->objects + i * 0x7c4;
+        if (!(((unsigned char*)peds->flags)[i] & 0x80)) {
+            char* p = ((char*)peds->objects) + i * 0x7c4;
             if (p)
                 *(unsigned*)(p + 0x470) &= ~0x2000u;
         }
     }
-    CVehPool* vehs = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* vehs = gVehiclePool;
     for (int i = vehs->size; i;) {
         i--;
-        if (!(vehs->flags[i] & 0x80)) {
-            char* v = vehs->objects + i * 0xa18;
+        if (!(((unsigned char*)vehs->flags)[i] & 0x80)) {
+            char* v = ((char*)vehs->objects) + i * 0xa18;
             if (v)
                 v[0x42b] &= ~4;
         }
@@ -442,15 +441,15 @@ void RecordPed_460fb0(char* ped, int index); // 0x460fb0
 // the end (8, 0)
 // 0x462de0
 void RecordThisFrame_462de0() {
-    CPedPool* peds = gPedPool;
-    CVehPool* vehs = gVehiclePool;
+    ObjectPool<CPed>* peds = gPedPool;
+    ObjectPool<CVehiclePoolSlot>* vehs = gVehiclePool;
     int size = 0x78;
     if (0 < vehs->size) {
         int off = 0;
         int i = 0;
         do {
-            if (!(vehs->flags[i] & 0x80)) {
-                char* v = vehs->objects + off;
+            if (!(((unsigned char*)vehs->flags)[i] & 0x80)) {
+                char* v = ((char*)vehs->objects) + off;
                 if (v && *(int*)(v + 0x18)) {
                     switch (*(int*)(v + 0x594)) {
                         case 0:
@@ -471,8 +470,8 @@ void RecordThisFrame_462de0() {
         } while (i < vehs->size);
     }
     for (int i = 0; i < peds->size; i++) {
-        CPed* p = (CPed*)(peds->objects + i * 0x7c4);
-        if ((peds->flags[i] & 0x80) || !p || !(*(int*)&p->m_rwObject))
+        CPed* p = (CPed*)(((char*)peds->objects) + i * 0x7c4);
+        if ((((unsigned char*)peds->flags)[i] & 0x80) || !p || !(*(int*)&p->m_rwObject))
             continue;
         if (!(p->field_470 & 0x2000)) {
             size += 8;
@@ -519,8 +518,8 @@ void RecordThisFrame_462de0() {
     *(unsigned*)(g_9f7538_462 + g_9f7534_462 + 4) = gTimeMs;
     g_9f7534_462 += 8;
     for (int i = 0; i < vehs->size; i++) {
-        char* v = vehs->objects + i * 0xa18;
-        if ((vehs->flags[i] & 0x80) || !v || !*(int*)(v + 0x18))
+        char* v = ((char*)vehs->objects) + i * 0xa18;
+        if ((((unsigned char*)vehs->flags)[i] & 0x80) || !v || !*(int*)(v + 0x18))
             continue;
         tReplayVehicleBlock* rec = (tReplayVehicleBlock*)(g_9f7538_462 + g_9f7534_462);
         char* b = (char*)rec;
@@ -562,8 +561,8 @@ void RecordThisFrame_462de0() {
         }
     }
     for (int i = 0; i < peds->size; i++) {
-        CPed* p = (CPed*)(peds->objects + i * 0x7c4);
-        if ((peds->flags[i] & 0x80) || !p || !(*(int*)&p->m_rwObject))
+        CPed* p = (CPed*)(((char*)peds->objects) + i * 0x7c4);
+        if ((((unsigned char*)peds->flags)[i] & 0x80) || !p || !(*(int*)&p->m_rwObject))
             continue;
         if (!(p->field_470 & 0x2000)) {
             char* b = g_9f7538_462 + g_9f7534_462;
@@ -616,7 +615,7 @@ void RecordVehicleDeleted(char* v) {
         Func_462d80();
     char* b = g_9f7538_462 + g_9f7534_462;
     b[0] = 0xd;
-    *(short*)(b + 2) = (short)((int)(v - gVehiclePool->objects) / 0xa18);
+    *(short*)(b + 2) = (short)((int)(v - ((char*)gVehiclePool->objects)) / 0xa18);
     g_9f7534_462 += 4;
     g_9f7538_462[g_9f7534_462] = 0;
 }
@@ -630,7 +629,7 @@ void RecordPedDeleted(char* p) {
         Func_462d80();
     char* b = g_9f7538_462 + g_9f7534_462;
     b[0] = 0xe;
-    *(short*)(b + 2) = (short)((int)(p - gPedPool->objects) / 0x7c4);
+    *(short*)(b + 2) = (short)((int)(p - ((char*)gPedPool->objects)) / 0x7c4);
     g_9f7534_462 += 4;
     g_9f7538_462[g_9f7534_462] = 0;
 }
@@ -1131,8 +1130,8 @@ void Func_45f3e0(unsigned char param_1) {
         ((CVehicle*)veh)->Func_70ffe0(1);
         // the original re-reads the player's vehicle after the call
         veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
-        int idx = (int)(veh - gVehiclePool->objects) / 0xa18;
-        MissionCleanUp.Remove((unsigned int)(unsigned char)gVehiclePool->flags[idx] + idx * 0x100, 1);
+        int idx = (int)(veh - ((char*)gVehiclePool->objects)) / 0xa18;
+        MissionCleanUp.Remove((unsigned int)(unsigned char)((unsigned char*)gVehiclePool->flags)[idx] + idx * 0x100, 1);
     }
     veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
     *(unsigned char*)(veh + 0x428) &= 0xf7;
@@ -1309,7 +1308,7 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
             if (*vehRef != 0)
                 ((CEntity*)(intptr_t)*vehRef)->CleanUpOldReference((CEntity**)vehRef);
             int slot = g_9f7054_45f[(unsigned char)rec[3]];
-            int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (intptr_t)(gVehiclePool->objects + slot * 0xa18) : 0;
+            int veh = (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80)) ? (intptr_t)(((char*)gVehiclePool->objects) + slot * 0xa18) : 0;
             *vehRef = veh;
             if (veh != 0) {
                 ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)vehRef);
@@ -1364,7 +1363,7 @@ void tReplayTrainBlock::Func_461410(int param_2, float param_3) {
         if (*ref != 0)
             ((CEntity*)(intptr_t)*ref)->CleanUpOldReference((CEntity**)ref);
         int slot = g_9f7054_45f[(*(int*)&this->prevCarriageRef)];
-        int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (intptr_t)(gVehiclePool->objects + slot * 0xa18) : 0;
+        int veh = (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80)) ? (intptr_t)(((char*)gVehiclePool->objects) + slot * 0xa18) : 0;
         *ref = veh;
         if (veh != 0)
             ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)ref);
@@ -1374,7 +1373,7 @@ void tReplayTrainBlock::Func_461410(int param_2, float param_3) {
         if (*ref != 0)
             ((CEntity*)(intptr_t)*ref)->CleanUpOldReference((CEntity**)ref);
         int slot = g_9f7054_45f[(*(int*)&this->nextCarriageRef)];
-        int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (intptr_t)(gVehiclePool->objects + slot * 0xa18) : 0;
+        int veh = (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80)) ? (intptr_t)(((char*)gVehiclePool->objects) + slot * 0xa18) : 0;
         *ref = veh;
         if (veh != 0)
             ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)ref);
@@ -1385,7 +1384,7 @@ void tReplayTrainBlock::Func_461410(int param_2, float param_3) {
 int Func_461500(int param_1, char param_2, int param_3) {
     char* rec = (char*)param_1;
     int slot = g_9f7210[(unsigned char)rec[1]];
-    if (slot < 0 || (!(gPedPool->flags[slot] & 0x80) && gPedPool->objects + slot * 0x7c4 != 0))
+    if (slot < 0 || (!(((unsigned char*)gPedPool->flags)[slot] & 0x80) && ((char*)gPedPool->objects) + slot * 0x7c4 != 0))
         return 0;
 
     if (rec[4] == 0 && param_2 != 0) {
@@ -1490,20 +1489,20 @@ void Func_4616c0() {
 
 // 0x461940
 void Func_461940() {
-    CPedPool* peds = gPedPool;
-    CVehPool* vehs = gVehiclePool;
+    ObjectPool<CPed>* peds = gPedPool;
+    ObjectPool<CVehiclePoolSlot>* vehs = gVehiclePool;
     for (int i = vehs->size; i;) {
         i--;
-        if (!(vehs->flags[i] & 0x80)) {
-            char* v = vehs->objects + i * 0xa18;
+        if (!(((unsigned char*)vehs->flags)[i] & 0x80)) {
+            char* v = ((char*)vehs->objects) + i * 0xa18;
             if (v)
                 WorldRemove(v);
         }
     }
     for (int i = peds->size; i;) {
         i--;
-        if (!(peds->flags[i] & 0x80)) {
-            char* p = peds->objects + i * 0x7c4;
+        if (!(((unsigned char*)peds->flags)[i] & 0x80)) {
+            char* p = ((char*)peds->objects) + i * 0x7c4;
             if (p) {
                 WorldRemove(p);
                 if (*(int*)(p + 0x134) != 0)
@@ -1556,7 +1555,7 @@ int Func_461bd0() {
                 } else if (type == 4 && playerPed != 0) {
                     int slot = g_9f7210[(unsigned char)buf[off + 1]];
                     if (slot >= 0) {
-                        int ped = (!(gPedPool->flags[slot] & 0x80)) ? (intptr_t)(gPedPool->objects + slot * 0x7c4) : 0;
+                        int ped = (!(((unsigned char*)gPedPool->flags)[slot] & 0x80)) ? (intptr_t)(((char*)gPedPool->objects) + slot * 0x7c4) : 0;
                         if (ped == playerPed) {
                             int cursor[2] = {off, (intptr_t)buf};
                             Func_4610f0(ped, 1.0f, cursor);
@@ -1756,7 +1755,7 @@ void Func_462d80() {
 void Func_4634c0() {
     if (gReplayMode == 1)
         return;
-    CPedPool* peds = gPedPool;
+    ObjectPool<CPed>* peds = gPedPool;
     memset(g_9f7540_462, 0, 8); // all 8 bytes, as in Func_462c70
     g_9f7534_462 = 0;
     g_9f753c_462 = 0;
@@ -1765,17 +1764,17 @@ void Func_4634c0() {
     g_9f7548_462[0] = 0;
     for (int i = peds->size; i;) {
         i--;
-        if (!(peds->flags[i] & 0x80)) {
-            char* p = peds->objects + i * 0x7c4;
+        if (!(((unsigned char*)peds->flags)[i] & 0x80)) {
+            char* p = ((char*)peds->objects) + i * 0x7c4;
             if (p)
                 *(unsigned int*)(p + 0x470) &= ~0x2000u;
         }
     }
-    CVehPool* vehs = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* vehs = gVehiclePool;
     for (int i = vehs->size; i;) {
         i--;
-        if (!(vehs->flags[i] & 0x80)) {
-            char* v = vehs->objects + i * 0xa18;
+        if (!(((unsigned char*)vehs->flags)[i] & 0x80)) {
+            char* v = ((char*)vehs->objects) + i * 0xa18;
             if (v)
                 v[0x42b] &= ~4;
         }
@@ -1785,8 +1784,8 @@ void Func_4634c0() {
 // 0x463580
 void Func_463580() {
     for (int i = 0; i < gPedPool->size; i++) {
-        if (!(gPedPool->flags[i] & 0x80)) {
-            char* p = gPedPool->objects + i * 0x7c4;
+        if (!(((unsigned char*)gPedPool->flags)[i] & 0x80)) {
+            char* p = ((char*)gPedPool->objects) + i * 0x7c4;
             if (p) {
                 if ((*(unsigned int*)(p + 0x478) & 0x200000u) != 0) {
                     void* intel = *(void**)(p + 0x480);
@@ -1801,8 +1800,8 @@ void Func_463580() {
         }
     }
     for (int i = 0; i < gVehiclePool->size; i++) {
-        if (!(gVehiclePool->flags[i] & 0x80)) {
-            char* v = gVehiclePool->objects + i * 0xa18;
+        if (!(((unsigned char*)gVehiclePool->flags)[i] & 0x80)) {
+            char* v = ((char*)gVehiclePool->objects) + i * 0xa18;
             if (v) {
                 if ((*(unsigned char*)(v + 0x42f) & 8) != 0) {
                     WorldRemove(v);
@@ -1852,7 +1851,7 @@ void Func_4637d0() {
     int dst = 0;
     int slot = 0;
     for (int off = 0; off < 0x43f30; off += 0x7c4, slot++) {
-        if ((gPedPool->flags[slot] & 0x80) || gPedPool->objects + off == 0) {
+        if ((((unsigned char*)gPedPool->flags)[slot] & 0x80) || ((char*)gPedPool->objects) + off == 0) {
             while (!Func_462670(dst)) {
                 dst++;
                 if (dst >= 0x8c)
@@ -1874,7 +1873,7 @@ void Func_463850() {
     int slot = 0;
     int off = 0;
     do {
-        if ((gVehiclePool->flags[slot] & 0x80) || (intptr_t)gVehiclePool->objects + off == 0) {
+        if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || (intptr_t)((char*)gVehiclePool->objects) + off == 0) {
             while (!Func_462780(dst)) {
                 dst++;
                 if (dst >= 0x6e)
@@ -1996,7 +1995,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             }
             case 1: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (gStreamingInfo[model].loadState != 1) {
                         Func_408b00(model, 0);
@@ -2042,8 +2041,8 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     }
                 }
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                    char* v = gVehiclePool->objects + slot * 0xa18;
+                if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
+                    char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
                     ((tReplayVehicleBlock*)((char*)rec))->Func_460120((CAutomobile*)v, param_2);
                 }
                 param_1[0] += 0x34;
@@ -2051,7 +2050,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             }
             case 2: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CBike(model, 2);
@@ -2069,8 +2068,8 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     }
                 }
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                    char* v = gVehiclePool->objects + slot * 0xa18;
+                if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
+                    char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
                     ((tReplayBmxBlock*)rec)->ExtractBmxUpdateData((CBike*)v, param_2);
                 }
                 param_1[0] += 0x38;
@@ -2085,7 +2084,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if (slot < 0) {
                     param_1[0] += 0x34;
                 } else {
-                    int ped = (!(gPedPool->flags[slot] & 0x80)) ? (intptr_t)(gPedPool->objects + slot * 0x7c4) : 0;
+                    int ped = (!(((unsigned char*)gPedPool->flags)[slot] & 0x80)) ? (intptr_t)(((char*)gPedPool->objects) + slot * 0x7c4) : 0;
                     Func_4610f0(ped, param_2, param_1);
                 }
                 break;
@@ -2161,8 +2160,8 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 break;
             case 0xd: {
                 int slot = g_9f7058[(*(short*)&rec->health)];
-                if (slot >= 0 && !(gVehiclePool->flags[slot] & 0x80)) {
-                    char* v = gVehiclePool->objects + slot * 0xa18;
+                if (slot >= 0 && !(((unsigned char*)gVehiclePool->flags)[slot] & 0x80)) {
+                    char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
                     if (v) {
                         WorldRemove(v);
                         ((void(__thiscall*)(void*, int))(*(void***)v)[0])(v, 1);
@@ -2173,8 +2172,8 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             }
             case 0xe: {
                 int slot = g_9f7210[(*(short*)&rec->health)];
-                if (slot >= 0 && !(gPedPool->flags[slot] & 0x80)) {
-                    char* p = gPedPool->objects + slot * 0x7c4;
+                if (slot >= 0 && !(((unsigned char*)gPedPool->flags)[slot] & 0x80)) {
+                    char* p = ((char*)gPedPool->objects) + slot * 0x7c4;
                     if (p) {
                         WorldRemove(p);
                         ((void(__thiscall*)(void*, int))(*(void***)p)[0])(p, 1);
@@ -2185,7 +2184,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             }
             case 0xf: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CBmx(model, 2);
@@ -2203,8 +2202,8 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     }
                 }
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                    char* v = gVehiclePool->objects + slot * 0xa18;
+                if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
+                    char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
                     ((tReplayBikeBlock*)rec)->ExtractBikeUpdateData((CBike*)v, param_2);
                 }
                 param_1[0] += 0x38;
@@ -2212,7 +2211,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             }
             case 0x10: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CHeli(model, 2);
@@ -2230,8 +2229,8 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     }
                 }
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                    CHeli* v = (CHeli*)(gVehiclePool->objects + slot * 0xa18);
+                if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
+                    CHeli* v = (CHeli*)(((char*)gVehiclePool->objects) + slot * 0xa18);
                     ((tReplayVehicleBlock*)((char*)rec))->Func_460120(v, param_2);
                     (*(unsigned int*)&v->m_wheelSpeed[1]) = (*(unsigned int*)&rec->trainSpeed);
                 }
@@ -2240,7 +2239,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             }
             case 0x11: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CPlane(model, 2);
@@ -2258,8 +2257,8 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     }
                 }
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                    CPlane* v = (CPlane*)(gVehiclePool->objects + slot * 0xa18);
+                if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
+                    CPlane* v = (CPlane*)(((char*)gVehiclePool->objects) + slot * 0xa18);
                     ((tReplayVehicleBlock*)((char*)rec))->Func_460120(v, param_2);
                     (*(unsigned int*)&v->field_9c8) = (*(unsigned int*)&rec->currentRailDistance);
                     (*(unsigned int*)&v->m_fPropSpeed) = (*(unsigned int*)&rec->trainSpeed);
@@ -2269,7 +2268,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             }
             case 0x12: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
+                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CTrain(model, 2);
@@ -2287,8 +2286,8 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     }
                 }
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
-                if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
-                    char* v = gVehiclePool->objects + slot * 0xa18;
+                if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
+                    char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
                     ((tReplayTrainBlock*)((char*)rec))->Func_461410((intptr_t)v, param_2);
                 }
                 param_1[0] += 0x4c;

@@ -41,7 +41,7 @@
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-#include "VehPool.h"
+#include "Pools.h"
 #include "PlayerInfo.h"
 #include "CWeaponModelInfo.h"
 
@@ -774,11 +774,11 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                 // fall through
             case 10: {
                 bool boom = gTimeMs > (unsigned)m_nRegenerationTime;
-                CVehPool* vp = gVehiclePool;
+                ObjectPool<CVehiclePoolSlot>* vp = gVehiclePool;
                 for (int i = vp->size; i;) {
                     i--;
-                    char* v = vp->objects + i * 0xa18;
-                    if (vp->flags[i] & 0x80 || !v)
+                    char* v = ((char*)vp->objects) + i * 0xa18;
+                    if (((unsigned char*)vp->flags)[i] & 0x80 || !v)
                         continue;
                     CVector* q = PosOf_45b(m_pObject);
                     if (((CVehicle*)v)->IsSphereTouchingVehicle(q->x, q->y, q->z, 1.5f))
@@ -797,11 +797,11 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                 obj->UpdateRW();
                 obj->UpdateRwFrame();
                 bool touching = false;
-                CVehPool* vp = gVehiclePool;
+                ObjectPool<CVehiclePoolSlot>* vp = gVehiclePool;
                 for (int i = vp->size; i;) {
                     i--;
-                    char* v = vp->objects + i * 0xa18;
-                    if (vp->flags[i] & 0x80 || !v)
+                    char* v = ((char*)vp->objects) + i * 0xa18;
+                    if (((unsigned char*)vp->flags)[i] & 0x80 || !v)
                         continue;
                     CVector* q = PosOf_45b(m_pObject);
                     if (((CVehicle*)v)->IsSphereTouchingVehicle(q->x, q->y, q->z, 2.0f))

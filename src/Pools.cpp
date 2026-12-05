@@ -4,7 +4,7 @@
 #include "Pool.h"
 #include "PtrList.h"
 #include "PtrListDouble.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 #include <stdio.h>
 #include <new>
 #include <string.h>
@@ -354,15 +354,15 @@ CUntypedPool* CUntypedPool::Func_5674f0(char a0) {
 // 0x567550
 // debug dump: prints every live object of type 5 that has a position, then "pools have been cleared"
 void Func_567550() {
-    CObjectPool* pool = gObjectPool;
+    ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int i = pool->size;
     if (i != 0) {
         int off = i * 0x19c;
         do {
             i--;
             off -= 0x19c;
-            if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
-                char* obj = (char*)pool->objects + off;
+            if (!(((unsigned char*)((unsigned char*)pool->flags))[i] & 0x80)) {
+                char* obj = (char*)((char*)pool->objects) + off;
                 if (obj != 0 && obj[0x13c] == 5) {
                     int base = *(int*)(obj + 0x14);
                     if (base == 0) {
@@ -389,8 +389,8 @@ void ShutdownPools_567600() {
         if (pool) {
             if (pool->size > 0) {
                 if (pool->ownsArrays) {
-                    delete[] (char*)pool->objects;
-                    delete[] pool->flags;
+                    delete[] (char*)((char*)pool->objects);
+                    delete[] ((unsigned char*)pool->flags);
                 }
                 pool->objects = 0;
                 pool->flags = 0;
@@ -441,8 +441,8 @@ void* PtrNodeSingleAlloc(size_t) { return ((ObjectPool<CPtrNode>*)gPools_c0189c[
 // 0x567e40
 void PtrNodeSingleFree(void* p) {
     CUntypedPool* pool = gPools_c0189c[0];
-    int i = (int)((char*)p - (char*)pool->objects) >> 3;
-    pool->flags[i] |= 0x80;
+    int i = (int)((char*)p - (char*)((char*)pool->objects)) >> 3;
+    ((unsigned char*)pool->flags)[i] |= 0x80;
     if (i < pool->firstFree)
         pool->firstFree = i;
 }
@@ -455,8 +455,8 @@ void* PtrNodeDoubleAlloc(size_t) { return ((ObjectPool<CPtrNodeDouble>*)gPools_c
 // 0x567e80
 void PtrNodeDoubleFree(void* p) {
     CUntypedPool* pool = gPools_c0189c[1];
-    int i = (int)((char*)p - (char*)pool->objects) / 12;
-    pool->flags[i] |= 0x80;
+    int i = (int)((char*)p - (char*)((char*)pool->objects)) / 12;
+    ((unsigned char*)pool->flags)[i] |= 0x80;
     if (i < pool->firstFree)
         pool->firstFree = i;
 }
@@ -475,8 +475,8 @@ void CPtrList::Flush() {
                     break;
                 }
         CUntypedPool* pool = gPools_c0189c[0];
-        int i = (int)((char*)n - (char*)pool->objects) >> 3;
-        pool->flags[i] |= 0x80;
+        int i = (int)((char*)n - (char*)((char*)pool->objects)) >> 3;
+        ((unsigned char*)pool->flags)[i] |= 0x80;
         if (i < pool->firstFree)
             pool->firstFree = i;
         n = next;
@@ -496,8 +496,8 @@ void CPtrListDouble::Flush() {
         if (n->next)
             n->next->prev = n->prev;
         CUntypedPool* pool = gPools_c0189c[1];
-        int i = (int)(n - (CPtrNodeDouble*)pool->objects);
-        pool->flags[i] |= 0x80;
+        int i = (int)(n - (CPtrNodeDouble*)((char*)pool->objects));
+        ((unsigned char*)pool->flags)[i] |= 0x80;
         if (i < pool->firstFree)
             pool->firstFree = i;
         n = next;

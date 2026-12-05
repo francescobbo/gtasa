@@ -38,8 +38,7 @@
 #include "Zone.h"
 #include "MissionCleanup.h"
 #include "DataGlobalsC.h"
-#include "PedPool.h"
-#include "VehPool.h"
+#include "Pools.h"
 #include "PathFind.h"
 extern float gFarClip, gNearClip;                                                  // 0xccef28, 0xccef2c: y range of the view
 void Func_853dfa(int); // 0x853dfa
@@ -204,15 +203,15 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
         int h = *(int*)(m + 4);
         char* e;
         if (m[0] == 1) {
-            if (gVehiclePool->flags[h >> 8] != (char)h)
+            if (((unsigned char*)gVehiclePool->flags)[h >> 8] != (char)h)
                 continue;
-            e = gVehiclePool->objects + (h >> 8) * 0xa18;
+            e = ((char*)gVehiclePool->objects) + (h >> 8) * 0xa18;
             if (!e || (e[0x36] & 0xf8) == 0x28)
                 continue;
         } else if (m[0] == 2) {
-            if (gPedPool->flags[h >> 8] != (char)h)
+            if (((unsigned char*)gPedPool->flags)[h >> 8] != (char)h)
                 continue; // the original goes on with a null entity, which the next test drops
-            e = gPedPool->objects + (h >> 8) * 0x7c4;
+            e = ((char*)gPedPool->objects) + (h >> 8) * 0x7c4;
             if (!e || *(int*)(e + 0x530) == 0x36 || *(int*)(e + 0x530) == 0x37)
                 continue;
         } else
@@ -1110,8 +1109,8 @@ void Func_41e650(CVehicle* veh) {
     float dirY = veh->m_moveSpeed[1] / speed;
     unsigned now = gTimeMs;
     for (int i = gVehiclePool->size - 1; i >= 0; i--) {
-        char* o = gVehiclePool->objects + i * 0xa18;
-        if (((unsigned char)gVehiclePool->flags[i] & 0x80) || o == 0) continue;
+        char* o = ((char*)gVehiclePool->objects) + i * 0xa18;
+        if (((unsigned char)((unsigned char*)gVehiclePool->flags)[i] & 0x80) || o == 0) continue;
         int type = *(int*)(o + 0x590);
         if (type != 0 && type != 9) continue;
         unsigned char kind = (unsigned char)o[0x36] >> 3;
@@ -1701,9 +1700,9 @@ common:
         int n = 0;
         for (int i = gPedPool->size; i;) {
             i--;
-            if (gPedPool->flags[i] & 0x80)
+            if (((unsigned char*)gPedPool->flags)[i] & 0x80)
                 continue;
-            char* p = gPedPool->objects + i * 0x7c4;
+            char* p = ((char*)gPedPool->objects) + i * 0x7c4;
             if (!p)
                 continue;
             int type = *(int*)(p + 0x598);
@@ -2036,13 +2035,8 @@ unsigned char Func_41d8f0() {
     return 0x2b;
 }
 
-// 0x41dae0
-char* CVehPool::GetAt(int i) {
-    if ((flags[i] & 0x80) != 0) {
-        return 0;
-    }
-    return i * 0xa18 + objects;
-}
+// 0x41dae0 target: ?GetAt@?$ObjectPool@UCVehiclePoolSlot@@@@QAEPAUCVehiclePoolSlot@@H@Z
+template CVehiclePoolSlot* ObjectPool<CVehiclePoolSlot>::GetAt(int);
 
 // 0x421990
 void Func_421990(float* param_1, float* param_2) {

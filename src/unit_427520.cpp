@@ -41,7 +41,7 @@
 #include "PtrNode.h"
 #include "Zone.h"
 #include "DataGlobalsC.h"
-#include "VehPool.h"
+#include "Pools.h"
 #include "ControllerCameraDrafts.h"
 #include "KeptCars.h"
 extern int g_c98fd4, g_c98fdc;                        // 0xc98fd4, 0xc98fdc
@@ -152,11 +152,11 @@ void Func_465b80_42e(char* v, int a, int b);      // 0x465b80
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 // 0x42eb80
 void RemoveDistantCars() {
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     for (int i = p->size; i;) {
         i--;
-        CVehicle* v = ((CVehicle*)(p->objects + i * 0xa18));
-        if (p->flags[i] & 0x80 || !(char*)v)
+        CVehicle* v = ((CVehicle*)(((char*)p->objects) + i * 0xa18));
+        if (((unsigned char*)p->flags)[i] & 0x80 || !(char*)v)
             continue;
         RemoveDistantCar((char*)v);
         if (!(((char*)v)[0x42a] & 0x10))
@@ -282,16 +282,16 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
 extern char* gPathNodes_42f[];  // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 // 0x42e090
 bool Func_42e090_42f() {
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     int index = pool->size;
     if (index) {
-        const signed char* flags = (const signed char*)pool->flags;
+        const signed char* flags = (const signed char*)((unsigned char*)pool->flags);
         int offset = index * 0xa18;
         do {
             --index;
             offset -= 0xa18;
             if (!(flags[index] & 0x80)) {
-                const char* vehicle = pool->objects + offset;
+                const char* vehicle = ((char*)pool->objects) + offset;
                 if (vehicle) {
                     const unsigned char mission = vehicle[0x3ba];
                     if (mission == 0x2d || mission == 0x2e || mission == 0x31 || mission == 0x32)
@@ -1670,8 +1670,8 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
         v[0x3dc] |= 1;
         WorldAdd((CEntity*)v);
         if (missionCleanup) {
-            int i = (v - gVehiclePool->objects) / 0xa18;
-            MissionCleanUp.Add((unsigned char)gVehiclePool->flags[i] + (i << 8), 1);
+            int i = (v - ((char*)gVehiclePool->objects)) / 0xa18;
+            MissionCleanUp.Add((unsigned char)((unsigned char*)gVehiclePool->flags)[i] + (i << 8), 1);
         }
         return v;
     }
@@ -1705,8 +1705,8 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
         *(unsigned*)(v + 0x1c) |= 0x40000;
     WorldAdd((CEntity*)v);
     if (missionCleanup) {
-        int i = (v - gVehiclePool->objects) / 0xa18;
-        MissionCleanUp.Add((unsigned char)gVehiclePool->flags[i] + (i << 8), 1);
+        int i = (v - ((char*)gVehiclePool->objects)) / 0xa18;
+        MissionCleanUp.Add((unsigned char)((unsigned char*)gVehiclePool->flags)[i] + (i << 8), 1);
     }
     int st = *(int*)(v + 0x594);
     if (st != 3 && st != 4 && st != 6)
@@ -1722,10 +1722,10 @@ void WorldRemove(void* e);      // 0x57c480
 void RemoveCarsIfThePoolGetsFull() {
     if ((gFrameCounter & 7) != 3)
         return;
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     int used = 0;
     for (int i = 0; i < p->size; i++)
-        if (!(p->flags[i] & 0x80))
+        if (!(((unsigned char*)p->flags)[i] & 0x80))
             used++;
     if (p->size - used >= 8)
         return;
@@ -1733,9 +1733,9 @@ void RemoveCarsIfThePoolGetsFull() {
     char* found = 0;
     for (int i = p->size; i;) {
         i--;
-        if (p->flags[i] & 0x80)
+        if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
-        CVehicle* v = ((CVehicle*)(p->objects + i * 0xa18));
+        CVehicle* v = ((CVehicle*)(((char*)p->objects) + i * 0xa18));
         if (!(char*)v)
             continue;
         short k = 0;
@@ -2057,9 +2057,9 @@ void Func_434e70_4367(char* v);         // 0x434e70
 // height): its upside-down check dropped, the space cleared, cars / bikes set on their wheels
 // 0x4367a0
 void SetCarCoordinates(char* veh, float x, float y, float z, int b, char addHeight) {
-    CVehPool* pool = gVehiclePool;
-    int i = (int)(veh - pool->objects) / 0xa18;
-    int handle = (i << 8) + (unsigned char)pool->flags[i];
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
+    int i = (int)(veh - ((char*)pool->objects)) / 0xa18;
+    int handle = (i << 8) + (unsigned char)((unsigned char*)pool->flags)[i];
     if (z <= -100.0)
         z = FindGroundZFor2DCoord(x, y);
     if (addHeight)
@@ -4384,12 +4384,12 @@ char Draft_42e580(char* veh, int a2) {
 
 // 0x42ea20
 bool Draft_42ea20(float maxDist) {
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     for (int i = pool->size; i > 0;) {
         --i;
-        if (pool->flags[i] & 0x80)
+        if (((unsigned char*)pool->flags)[i] & 0x80)
             continue;
-        char* v = pool->objects + i * 0xa18;
+        char* v = ((char*)pool->objects) + i * 0xa18;
         if (!v || !(v[0x428] & 1))
             continue;
         switch (v[0x3ba]) {

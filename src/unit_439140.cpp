@@ -17,7 +17,7 @@
 #include "PathFind.h"
 #include "PlayerInfo.h"
 #include "DataGlobalsC.h"
-#include "PedPool.h"
+#include "Pools.h"
 #include "KeyboardState.h"
 void Func_43b630();    // 0x43b630
 void Func_43bb10();    // 0x43bb10

@@ -58,7 +58,7 @@
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-#include "VehPool.h"
+#include "Pools.h"
 #include "World.h"
 #include "PsGlobal.h"
 extern unsigned int gDraft_DAT_00c100b0; // 0xc100b0 (the draft code below stores values of other types: kept as a local view)
@@ -16342,7 +16342,7 @@ switchD_0052ae58_caseD_9:
                     do {
                         fVar9 = (float)((int)fVar9 + -1);
                         local_14 = fVar9;
-                        iVar7 = (int)(intptr_t)((CVehPool*)(intptr_t)((gVehiclePool)))->GetAt((int)fVar9);
+                        iVar7 = (int)(intptr_t)(char*)gVehiclePool->GetAt((int)fVar9);
                         if ((((iVar7 != 0) && (*(int*)(iVar7 + 0x590) == 0)) &&
                              (iVar2 = (intptr_t)(((void*)FindPlayerVehicle(0xffffffff, 0))), iVar7 != iVar2)) &&
                             (((*(unsigned char*)(iVar7 + 0x428) & 1) != 0 && ((*(unsigned char*)(iVar7 + 0x36) & 0xf8) == 0x18)))) {
@@ -16416,7 +16416,7 @@ switchD_0052ae58_caseD_9:
                     (local_14 = fVar9, fVar9 != 0.0)) {
                     do {
                         local_14 = (float)((int)local_14 + -1);
-                        iVar7 = (int)(intptr_t)((CVehPool*)(intptr_t)((gVehiclePool)))->GetAt((int)local_14);
+                        iVar7 = (int)(intptr_t)(char*)gVehiclePool->GetAt((int)local_14);
                         if ((((iVar7 != 0) && (*(int*)(iVar7 + 0x590) == 0)) &&
                              (iVar2 = (intptr_t)(((void*)FindPlayerVehicle(0xffffffff, 0))), iVar7 != iVar2)) &&
                             ((*(unsigned char*)(iVar7 + 0x428) & 1) != 0)) {

@@ -32,7 +32,7 @@
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 // RenderWare: RwRenderStateSet(state, (void*)value), through the device
 
 // Unit 0x734240-0x738350 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): road signs, object
@@ -381,7 +381,7 @@ void CEscalator::Update() {
             int size = gObjectPool->size;
             int used = 0;
             for (int i = 0; i < size; i++)
-                if (!(gObjectPool->flags[i] & 0x80))
+                if (!(((unsigned char*)gObjectPool->flags)[i] & 0x80))
                     used++;
             if (size - used > count[0] + count[1] + count[2] + 10) {
                 phase = 0.0f;

@@ -54,9 +54,7 @@
 #include "AEAudioGameState.h"
 #include "Pool.h"
 #include "Building.h"
-#include "PedPool.h"
-#include "VehPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 #include "OnscreenTimer.h"
 #include "SearchGridCell.h"
 #include "CIntList8.h"
@@ -953,12 +951,12 @@ bool CGarage::EntityHasASphereWayOutsideGarage(char* v, float margin) {
 // another (not wrecked) vehicle than except has a col sphere inside the garage
 // 0x44c1b0
 bool CGarage::IsAnyOtherCarTouchingGarage(char* except) {
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     for (int i = p->size; i;) {
         i--;
-        if (p->flags[i] & 0x80)
+        if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
-        CEntity* v = (CEntity*)(p->objects + i * 0xa18);
+        CEntity* v = (CEntity*)(((char*)p->objects) + i * 0xa18);
         if (!v || (char*)v == except || (((char*)v)[0x36] & 0xf8) == 0x28 || !IsEntityTouching3D((char*)v))
             continue;
         char* data = *(char**)(v->GetColModel() + 0x2c);
@@ -979,12 +977,12 @@ extern float gTimeStep; // 0xc0fd50
 // centre (speed += dir * 0.02 * timestep)
 // 0x44c2d0
 void CGarage::ThrowCarsNearDoorOutOfGarage(char* except) {
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     for (int i = p->size; i;) {
         i--;
-        if (p->flags[i] & 0x80)
+        if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
-        char* v = p->objects + i * 0xa18;
+        char* v = ((char*)p->objects) + i * 0xa18;
         if (!v || v == except || !IsEntityTouching3D(v))
             continue;
         char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
@@ -1015,12 +1013,12 @@ void CGarage::ThrowCarsNearDoorOutOfGarage(char* except) {
 // a vehicle touching the garage has a col sphere outside it
 // 0x44c590
 bool CGarage::IsAnyCarBlockingDoor() {
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     for (int i = p->size; i;) {
         i--;
-        if (p->flags[i] & 0x80)
+        if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
-        CEntity* v = (CEntity*)(p->objects + i * 0xa18);
+        CEntity* v = (CEntity*)(((char*)p->objects) + i * 0xa18);
         if (!v || !IsEntityTouching3D((char*)v))
             continue;
         char* data = *(char**)(v->GetColModel() + 0x2c);
@@ -1038,12 +1036,12 @@ bool CGarage::IsAnyCarBlockingDoor() {
 // the number of other vehicles whose position is inside the garage
 // 0x44c690
 int CGarage::CountCarsWithCenterPointWithinGarage(char* v) {
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     int n = 0;
     for (int i = p->size; i;) {
         i--;
-        char* o = p->objects + i * 0xa18;
-        if (p->flags[i] & 0x80 || !o || o == v)
+        char* o = ((char*)p->objects) + i * 0xa18;
+        if (((unsigned char*)p->flags)[i] & 0x80 || !o || o == v)
             continue;
         if (IsPointInside(*PosOf_44b((CEntity*)o)))
             n++;
@@ -1054,12 +1052,12 @@ int CGarage::CountCarsWithCenterPointWithinGarage(char* v) {
 // the first deletable non-mission vehicle in the garage's way (touching, but its position outside) is removed
 // 0x44c720
 void CGarage::RemoveCarsBlockingDoorNotInside() {
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     for (int i = p->size; i;) {
         i--;
-        if (p->flags[i] & 0x80)
+        if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
-        CVehicle* v = (CVehicle*)(p->objects + i * 0xa18);
+        CVehicle* v = (CVehicle*)(((char*)p->objects) + i * 0xa18);
         if (!v || !IsEntityTouching3D((char*)v))
             continue;
         CVector* q = (*(char**)&v->m_matrix) ? (CVector*)((*(char**)&v->m_matrix) + 0x30) : (CVector*)((char*)v + 4);
@@ -1135,12 +1133,12 @@ void CGarage::StoreAndRemoveCarsForThisHideOut(char* sc, int max) {
         *(short*)(sc + k * 0x40 + 0x12) = 0;
     int n = 0;
     char* rec = sc;
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     for (int i = p->size; i;) {
         i--;
-        if (p->flags[i] & 0x80)
+        if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
-        char* v = p->objects + i * 0xa18;
+        char* v = ((char*)p->objects) + i * 0xa18;
         if (!v)
             continue;
         CVector* q = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
@@ -1166,12 +1164,12 @@ void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(char* sc, int max) {
         *(short*)(sc + k * 0x40 + 0x12) = 0;
     int n = 0;
     char* rec = sc;
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     for (int i = p->size; i;) {
         i--;
-        if (p->flags[i] & 0x80)
+        if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
-        char* v = p->objects + i * 0xa18;
+        char* v = ((char*)p->objects) + i * 0xa18;
         if (!v)
             continue;
         CVector* q = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
@@ -1230,11 +1228,11 @@ float GarageDoorTravel(int model) {
 // vehicles (types 0 / 9) inside the garage that are wrecked or tipped over (up.z below 0.5) are removed
 // 0x44cdf0
 void CGarage::TidyUpGarage() {
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     for (int i = p->size - 1; i; i--) {
-        if (p->flags[i] & 0x80)
+        if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
-        char* v = p->objects + i * 0xa18;
+        char* v = ((char*)p->objects) + i * 0xa18;
         if (!v || (*(int*)(v + 0x590) != 0 && *(int*)(v + 0x590) != 9))
             continue;
         char* m = *(char**)(v + 0x14);
@@ -1251,11 +1249,11 @@ void CGarage::TidyUpGarage() {
 // sticking out of the garage
 // 0x44cec0
 void CGarage::TidyUpGarageClose() {
-    CVehPool* p = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     for (int i = p->size - 1, off = i * 0xa18; i; i--, off -= 0xa18) {
-        if (p->flags[i] & 0x80)
+        if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
-        char* v = p->objects + off;
+        char* v = ((char*)p->objects) + off;
         if (!v || (*(int*)(v + 0x590) != 0 && *(int*)(v + 0x590) != 9))
             continue;
         if ((v[0x36] & 0xf8) != 0x28 || !IsEntityTouching3D(v))
@@ -1289,12 +1287,12 @@ void CGarage::FindDoorsWithGarage(char** door1, char** door2) {
     b = (float)(m_fHeight * 0.5);
     cx = m_vDirectionB.x * b + cx;
     cy = m_vDirectionB.y * b + cy;
-    CObjectPool* p = gObjectPool;
+    ObjectPool<CCutsceneObject>* p = gObjectPool;
     for (int i = p->size; i;) {
         i--;
-        if (p->flags[i] & 0x80)
+        if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
-        char* o = p->objects + i * 0x19c;
+        char* o = ((char*)p->objects) + i * 0x19c;
         if (!o || o[0x147] != index)
             continue;
         CVector* op = *(char**)(o + 0x14) ? (CVector*)(*(char**)(o + 0x14) + 0x30) : (CVector*)(o + 4);
@@ -3322,11 +3320,11 @@ void CPathFind::UpdateStreaming(char force) {
         MarkRegionsForCoors_4514f0(gPathExtraPos_9ef5b0[0], gPathExtraPos_9ef5b0[1], gPathExtraPos_9ef5b0[2], 300.0f);
         g_9e6a6f = 0;
     }
-    CVehPool* vp = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* vp = gVehiclePool;
     for (int i = vp->size; i;) {
         i--;
-        char* v = vp->objects + i * 0xa18;
-        if (vp->flags[i] & 0x80 || !v)
+        char* v = ((char*)vp->objects) + i * 0xa18;
+        if (((unsigned char*)vp->flags)[i] & 0x80 || !v)
             continue;
         int t = *(int*)(v + 0x594);
         if (t == 3 || t == 4 || t == 5 || t == 6 || t == 8 || v[0x4a4] != 2)

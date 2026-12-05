@@ -15,7 +15,7 @@
 #include "PathFind.h"
 #include "PlayerInfo.h"
 #include "PoolBase.h"
-#include "VehPool.h"
+#include "Pools.h"
 #include "PtrNode.h"
 #include "Pool.h"
 #include "Ped.h"
@@ -1697,13 +1697,8 @@ void SlowCarDownForPeds(CPtrNode** list, char* veh, float x1, float y1, float x2
 // 0x899250 target: ??__Eg_9e0bac@@YAXXZ
 float g_9e0bac = g_91419c * 10.0; // 0x9e0bac
 
-// 0x425970
-int CVehPool::GetHandle(int param_2) {
-    int iVar1;
-
-    iVar1 = (param_2 - (intptr_t)objects) / 0xa18;
-    return (unsigned int)flags[iVar1] + iVar1 * 0x100;
-}
+// 0x425970 target: ?GetRef@?$ObjectPool@UCVehiclePoolSlot@@@@QAEHPAUCVehiclePoolSlot@@@Z
+template int ObjectPool<CVehiclePoolSlot>::GetRef(CVehiclePoolSlot*);
 
 void BulkCall_424610(float); // 0x424610
 

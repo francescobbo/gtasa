@@ -22,7 +22,7 @@
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
 #include "DataGlobalsC.h"
-#include "VehPool.h"
+#include "Pools.h"
 
 // 0x6f1060
 void CVehicle::ProcessControlCollisionCheck(int a0) {}
@@ -692,7 +692,7 @@ void Func_6f3810() {
     }
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        CVehicle* v = (CVehicle*)gVehiclePool->GetAt(i);
+        CVehicle* v = (CVehicle*)(char*)gVehiclePool->GetAt(i);
         if (v == 0 || v->m_nVehicleType != 5 || ((CBoat*)v)->m_NumWakeCoords == 0)
             continue;
         float dx = PosOf_6f3(v)->x - camX;

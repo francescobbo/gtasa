@@ -17,7 +17,7 @@
 #include "DamageCalc.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
-#include "PedPool.h"
+#include "Pools.h"
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Vector2D.h"
@@ -1174,9 +1174,9 @@ CPed* Func_60f450(CVector* p) {
     CPed* found = 0;
     for (int i = gPedPool->size; i;) {
         i--;
-        if (gPedPool->flags[i] & 0x80)
+        if (((unsigned char*)gPedPool->flags)[i] & 0x80)
             continue;
-        CPed* ped = (CPed*)(gPedPool->objects + i * sizeof(CPed));
+        CPed* ped = (CPed*)(((char*)gPedPool->objects) + i * sizeof(CPed));
         if (!ped)
             continue;
         CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;

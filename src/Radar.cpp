@@ -37,9 +37,7 @@
 #include "TxdPool.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-#include "PedPool.h"
-#include "VehPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 
 // Unit 0x59f8b0-0x5a6240 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): radar.
 extern unsigned char gPlayerIndex; // 0xc100bc: current player index
@@ -337,10 +335,6 @@ void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 void PlaceMarkerSet(int id, short type, float* pos, float size, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
-template <class P>
-static char* AtHandle_5a2(P* p, int h, int size) {
-    return p->flags[h >> 8] == (char)h ? p->objects + (h >> 8) * size : 0;
-}
 static CVector* EntPos_5a2(char* e) {
     return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
 }
@@ -362,7 +356,7 @@ void DrawBlipMarkers() {
         float size;
         switch (d >> 2 & 0xf) {
             case 1: {
-                CEntity* v = ((CEntity*)(AtHandle_5a2(gVehiclePool, b->m_nEntityHandle, 0xa18)));
+                CEntity* v = ((CEntity*)((char*)gVehiclePool->GetAtRef(b->m_nEntityHandle)));
                 if (!shown)
                     continue;
                 float h = *(float*)(((CEntity*)(char*)v)->GetColModel() + 0x14);
@@ -374,7 +368,7 @@ void DrawBlipMarkers() {
                 break;
             }
             case 2: {
-                char* p = AtHandle_5a2(gPedPool, b->m_nEntityHandle, 0x7c4);
+                char* p = (char*)gPedPool->GetAtRef(b->m_nEntityHandle);
                 if (p && (*(unsigned*)(p + 0x46c) & 0x100))
                     p = *(char**)(p + 0x58c);
                 if (!shown)
@@ -393,7 +387,7 @@ void DrawBlipMarkers() {
                 pos.x = pos.y = pos.z = 0.0f;
                 float h;
                 if ((d & 0x3c) == 0xc) {
-                    char* o = AtHandle_5a2(gObjectPool, b->m_nEntityHandle, 0x19c);
+                    char* o = (char*)gObjectPool->GetAtRef(b->m_nEntityHandle);
                     h = *(float*)(((char*)gModelInfos[*(short*)(o + 0x22)]->m_pColModel) + 0x14);
                     pos = *EntPos_5a2(o);
                 } else {
@@ -1429,10 +1423,10 @@ void Func_5a44b0(int index, char pass) {
     unsigned char r = (unsigned char)g_c36480_5a5;
     switch ((unsigned char)blip->m_type >> 2 & 0xf) {
         case 1:
-            entity = (CEntity*)AtHandle_5a2(gVehiclePool, blip->m_nEntityHandle, 0xa18);
+            entity = (CEntity*)(char*)gVehiclePool->GetAtRef(blip->m_nEntityHandle);
             goto entity_position;
         case 2: {
-            char* ped = AtHandle_5a2(gPedPool, blip->m_nEntityHandle, 0x7c4);
+            char* ped = (char*)gPedPool->GetAtRef(blip->m_nEntityHandle);
             if (!ped)
                 return;
             entity = (CEntity*)ped;
@@ -1441,7 +1435,7 @@ void Func_5a44b0(int index, char pass) {
             goto entity_position;
         }
         case 3:
-            entity = (CEntity*)AtHandle_5a2(gObjectPool, blip->m_nEntityHandle, 0x19c);
+            entity = (CEntity*)(char*)gObjectPool->GetAtRef(blip->m_nEntityHandle);
         entity_position:
             if (!entity)
                 return;

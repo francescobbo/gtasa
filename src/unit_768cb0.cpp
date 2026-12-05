@@ -48,9 +48,7 @@
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
-#include "PedPool.h"
-#include "VehPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 #include "World.h"
 #include "Task.h"
 #include "BulletInfo.h"
@@ -751,8 +749,8 @@ bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int
             ((CFxSystem*)r->fx)->Kill();
             r->fx = 0;
         }
-        int idx = ((char*)obj - gObjectPool->objects) / 0x19c;
-        ClearBlip(3, gObjectPool->flags[idx] + (idx << 8));
+        int idx = ((char*)obj - ((char*)gObjectPool->objects)) / 0x19c;
+        ClearBlip(3, ((unsigned char*)gObjectPool->flags)[idx] + (idx << 8));
         WorldRemove(obj);
         delete (CEntity*)obj;
     }
@@ -771,8 +769,8 @@ void Func_76cc60() {
             gFxManager_b12650.DestroyFxSystem((CFxSystem*)(r->fx));
             r->fx = 0;
         }
-        int idx = ((char*)obj - gObjectPool->objects) / 0x19c;
-        ClearBlip(3, gObjectPool->flags[idx] + (idx << 8));
+        int idx = ((char*)obj - ((char*)gObjectPool->objects)) / 0x19c;
+        ClearBlip(3, ((unsigned char*)gObjectPool->flags)[idx] + (idx << 8));
         WorldRemove(obj);
         if (obj)
             delete (CEntity*)obj;
@@ -791,8 +789,8 @@ bool Func_76cd00(char* obj) {
             ((CFxSystem*)gFxRecords_d14c20[i].fx)->Kill();
             gFxRecords_d14c20[i].fx = 0;
         }
-        int idx = ((char*)gFxState_d14b98[i] - gObjectPool->objects) / 0x19c;
-        ClearBlip(3, gObjectPool->flags[idx] + (idx << 8));
+        int idx = ((char*)gFxState_d14b98[i] - ((char*)gObjectPool->objects)) / 0x19c;
+        ClearBlip(3, ((unsigned char*)gObjectPool->flags)[idx] + (idx << 8));
         WorldRemove(gFxState_d14b98[i]);
         if (gFxState_d14b98[i])
             delete (CEntity*)gFxState_d14b98[i];
@@ -988,8 +986,8 @@ void RemoveProjectile_76ba80(CProjectileInfo* r, char* obj) {
         ((CFxSystem*)r->fx)->Kill();
         r->fx = 0;
     }
-    int idx = ((char*)obj - gObjectPool->objects) / 0x19c;
-    ClearBlip(3, gObjectPool->flags[idx] + (idx << 8));
+    int idx = ((char*)obj - ((char*)gObjectPool->objects)) / 0x19c;
+    ClearBlip(3, ((unsigned char*)gObjectPool->flags)[idx] + (idx << 8));
     WorldRemove(obj);
     if (obj)
         delete (CEntity*)obj;
@@ -2448,7 +2446,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
 // draft: nearest entity of the two pools (0x7c4 and 0xa18 entries) within radius p3 of (p4, p5, p6) whose
 // screen position is nearer than the best so far; writes the normalised screen offset to p7 / p8
 int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, float* outX, float* outY) {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     float screenW = gF_ca3db0_770;
     float screenH = gF_ca3db4_770;
     float best = screenW / gF_8a1d60_770;
@@ -2457,13 +2455,13 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
     char* found = 0;
     int n = pool->size;
     if (n != 0) {
-        char* base = pool->objects;
+        char* base = ((char*)pool->objects);
         int i = n;
         char* e = 0;
         do {
             i--;
-            e = pool->objects + i * 0x7c4;
-            if (!(pool->flags[i] & 0x80) && e != 0 && *(int*)(e + 0x530) != 0x37 &&
+            e = ((char*)pool->objects) + i * 0x7c4;
+            if (!(((unsigned char*)pool->flags)[i] & 0x80) && e != 0 && *(int*)(e + 0x530) != 0x37 &&
                 (*(unsigned*)(e + 0x46c) & 0x100) == 0 && CDarkel::ThisPedShouldBeKilledForFrenzy((CPed*)e) != 0) {
                 float* pos = *(int*)(e + 0x14) == 0 ? (float*)(e + 4) : (float*)(*(int*)(e + 0x14) + 0x30);
                 float ox, oy;
@@ -2862,7 +2860,7 @@ void CheckForShootingVehicleOccupant_768(char** hit, CColPoint* cp, int weapon, 
 int Func_772c40(float x, float y, float z, float dx, float dy, float dz, float maxRatio, char* exclude,
                 int favourAir, char* preferred) {
     float best = g_8a2488;
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     float ax = (float)(g_8a1f28 * dx);
     float ay = (float)(dy * g_8a1f28);
     float az = (float)(g_8a1f28 * dz);
@@ -2876,8 +2874,8 @@ int Func_772c40(float x, float y, float z, float dx, float dy, float dz, float m
         do {
             --n;
             off -= 0xa18;
-            if (!(pool->flags[n] & 0x80)) {
-                char* e = pool->objects + off;
+            if (!(((unsigned char*)pool->flags)[n] & 0x80)) {
+                char* e = ((char*)pool->objects) + off;
                 if (e && e != exclude && (e[0x42d] & 0x40) && 0.0f < *(float*)(e + 0x4c0)) {
                     CVector pos = {x, y, z};
                     CVector dir = {dx, dy, dz};

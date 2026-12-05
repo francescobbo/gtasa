@@ -51,9 +51,7 @@
 #include "PopCycleGroups.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-#include "PedPool.h"
-#include "VehPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 #include "Common.h"
 #include "CarCounts.h"                                                                                                                    // 0x9e0bd4
 extern float g_c98fb0_62d4, g_c98fb4_62d4, g_c98fb8, g_c9bce8;                                                                 // 0xc98fb0 0xc98fb4 0xc98fb8 0xc9bce8 quotas
@@ -1242,14 +1240,14 @@ placed:
         ((CEventSexyPed*)ev)->Func_4b6710();
     }
     if (g_9e0c66_630) {
-        CPedPool* pool = gPedPool;
+        ObjectPool<CPed>* pool = gPedPool;
         CPed* best = 0;
         float bestD;
         for (int i = pool->size; i;) {
             i--;
-            if (pool->flags[i] & 0x80)
+            if (((unsigned char*)pool->flags)[i] & 0x80)
                 continue;
-            CPed* o = (CPed*)(gPedPool->objects + i * 0x7c4);
+            CPed* o = (CPed*)(((char*)gPedPool->objects) + i * 0x7c4);
             if (!o || o == ped)
                 continue;
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -1849,12 +1847,12 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
 // 0x631fc0
 bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     float best = 3.402823466e+38f;
-    CPedPool* pp = gPedPool;
+    ObjectPool<CPed>* pp = gPedPool;
     for (int i = pp->size; i;) {
         i--;
-        if (*(unsigned char*)&pp->flags[i] & 0x80)
+        if (*(unsigned char*)&((unsigned char*)pp->flags)[i] & 0x80)
             continue;
-        CEntity* o = (CEntity*)(pp->objects + i * 0x7c4);
+        CEntity* o = (CEntity*)(((char*)pp->objects) + i * 0x7c4);
         if (!o)
             continue;
         CVector* q = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -1920,12 +1918,12 @@ void Func_6319b0(unsigned param_1) {
 // 0x6321b0
 float Func_6321b0(int type, CVector pos) {
     float best = 10000000.0f;
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (((unsigned char*)pool->flags)[i] & 0x80)
             continue;
-        CPed* o = (CPed*)(gPedPool->objects + i * 0x7c4);
+        CPed* o = (CPed*)(((char*)gPedPool->objects) + i * 0x7c4);
         if (!o || o->m_pedType != type)
             continue;
         CVector* q = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -2642,12 +2640,12 @@ void CreatePopulationAround() {
         if ((*((unsigned char*)e + 0x36) & 7) == 4)
             held = e;
     }
-    CObjectPool* op = gObjectPool;
+    ObjectPool<CCutsceneObject>* op = gObjectPool;
     for (int i = op->size; i;) {
         i--;
-        if (*(unsigned char*)&op->flags[i] & 0x80)
+        if (*(unsigned char*)&((unsigned char*)op->flags)[i] & 0x80)
             continue;
-        CEntity* e = (CEntity*)&op->objects[i];
+        CEntity* e = (CEntity*)&((char*)op->objects)[i];
         if (e && e != held)
             Func_633c40(e, &player);
     }
@@ -2664,16 +2662,16 @@ void CreatePopulationAround() {
 
 // 0x6340c0
 void Func_6340c0() {
-    CPedPool* peds = gPedPool;
+    ObjectPool<CPed>* peds = gPedPool;
     ObjectPool<CDummy>* dummies = gDummyPool;
-    CObjectPool* objects = gObjectPool;
+    ObjectPool<CCutsceneObject>* objects = gObjectPool;
     short slice = gFrameCounter & 0x1f;
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     int first = slice * objects->size / 32;
     int last = (slice + 1) * objects->size / 32;
     for (int i = first; i < last; i++) {
-        if (!(objects->flags[i] & 0x80) && &objects->objects[i])
-            Func_633c40((CEntity*)&objects->objects[i], &player);
+        if (!(((unsigned char*)objects->flags)[i] & 0x80) && &((char*)objects->objects)[i])
+            Func_633c40((CEntity*)&((char*)objects->objects)[i], &player);
     }
     first = slice * dummies->size / 32;
     last = (slice + 1) * dummies->size / 32;
@@ -2683,8 +2681,8 @@ void Func_6340c0() {
     }
     for (int i = peds->size; i;) {
         i--;
-        if (!(peds->flags[i] & 0x80) && &peds->objects[i])
-            Func_62fa50((CPed*)&peds->objects[i], &player);
+        if (!(((unsigned char*)peds->flags)[i] & 0x80) && &((char*)peds->objects)[i])
+            Func_62fa50((CPed*)&((char*)peds->objects)[i], &player);
     }
 }
 
@@ -2694,11 +2692,11 @@ void Func_6340c0() {
 void Func_634220() {
     if ((gFrameCounter & 7) != 5)
         return;
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     int size = pool->size;
     int used = 0;
     for (int i = 0; i < size; i++)
-        if (!(pool->flags[i] & 0x80))
+        if (!(((unsigned char*)pool->flags)[i] & 0x80))
             used++;
     if (size - used >= 8)
         return;
@@ -2706,9 +2704,9 @@ void Func_634220() {
     CPed* found = 0;
     for (int i = size; i;) {
         i--;
-        if ((pool->flags[i] & 0x80))
+        if ((((unsigned char*)pool->flags)[i] & 0x80))
             continue;
-        CPed* p = (CPed*)&pool->objects[i];
+        CPed* p = (CPed*)&((char*)pool->objects)[i];
         if (!p || !((CPed*)p)->CanBeRemoved())
             continue;
         CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -2995,11 +2993,11 @@ int Func_62fcf0() {
 // Walks the ped pool from the last slot down; a live, removable ped is taken out of the world and
 // freed through its vtable's deleting destructor (slot 0, flag 1).
 void Func_62fd70() {
-    CPedPool* pp = gPedPool;
+    ObjectPool<CPed>* pp = gPedPool;
     for (int i = pp->size; i != 0;) {
         --i;
-        char* slot = (char*)pp->objects + i * 0x7c4;
-        if (((unsigned char*)pp->flags)[i] & 0x80) continue;
+        char* slot = (char*)((char*)pp->objects) + i * 0x7c4;
+        if (((unsigned char*)((unsigned char*)pp->flags))[i] & 0x80) continue;
         if (slot == 0) continue;
         CPed* ped = (CPed*)slot;
         if (ped->CanBeRemoved()) {
@@ -3012,15 +3010,15 @@ void Func_62fd70() {
 
 // 0x634370
 void Func_634370() {
-    CObjectPool* pool = gObjectPool;
+    ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int i = pool->size;
     if (!i)
         return;
     do {
         i--;
-        if (((unsigned char*)pool->flags)[i] & 0x80)
+        if (((unsigned char*)((unsigned char*)pool->flags))[i] & 0x80)
             continue;
-        char* obj = (char*)pool->objects + i * 0x19c;
+        char* obj = (char*)((char*)pool->objects) + i * 0x19c;
         if (!obj || obj[0x13c] != 1)
             continue;
         Func_632470((CEntity*)obj);
