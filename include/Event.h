@@ -27,10 +27,11 @@ public:
 #else
     virtual ~CEvent() {}
 #endif
-    // Class-specific delete into the event pool, inlined into every ??_G (0x4c0bb0).
-    static void operator delete(void* p) { g_eventPool->Delete((CEventPoolSlot*)p); }
+    // Class-specific new/delete on the event pool. Defined out of line in the event unit (0x4bd3d0, 0x4bd3e0): that
+    // unit's own functions inline them (every ??_G there, 0x4c0bb0), other units call them.
+    static void operator delete(void* p); // 0x4bd3e0 the slot goes back to the event pool
     // Clones allocate from the same pool (`mov ecx,[0xc018c4]; call 0x4bd340`, e.g. 0x4c0460).
-    static void* operator new(size_t size) { return g_eventPool->New(); }
+    static void* operator new(size_t size); // 0x4bd3d0 a slot of the event pool
     // Slots 1..15 in vtable order (0x8a4584). Vfunc<N> placeholders except these, named from
     // behaviour (all overrides in build/classes.tsv):
     //   1 GetEventType:      74 overrides, each returns a constant unique per class

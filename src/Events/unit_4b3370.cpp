@@ -2529,12 +2529,12 @@ CEvent* CEventGunShotWhizzedBy::CloneEditable() { return new CEventGunShotWhizze
 // 0x4c0a00
 CEvent* CEventSeenPanickedPed::CloneEditable() { return new CEventSeenPanickedPed(field_14); }
 
-// 0x4bd3d0
-void* EventNew(int /*size*/) { return g_eventPool->New(); } // event operator new (pool)
+// 0x4bd3d0 target: ??2CEvent@@SAPAXI@Z
+void* CEvent::operator new(size_t /*size*/) { return g_eventPool->New(); }
 
 // event operator delete (the slot back to the pool), out of line
-// 0x4bd3e0
-void Func_4bd3e0(void* p) { g_eventPool->Delete((CEventPoolSlot*)p); }
+// 0x4bd3e0 target: ??3CEvent@@SAXPAX@Z
+void CEvent::operator delete(void* p) { g_eventPool->Delete((CEventPoolSlot*)p); }
 
 // 0x4bd420 target: ??_GCEventEditableResponse@@UAEPAXI@Z
 

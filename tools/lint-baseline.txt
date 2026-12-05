@@ -6,6 +6,6 @@ no-ctor-names 27
 no-address-class-names 133
 class-in-header 125
 no-global-view 82
-one-owner 109
+one-owner 63
 one-global-type 54
-one-function-name 1319
+one-function-name 1314
