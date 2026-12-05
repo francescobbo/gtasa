@@ -1,3 +1,4 @@
+#include "Common.h"
 #include <stdio.h>
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -203,7 +204,6 @@ extern char gDraft_c960ec[]; // 0xc960ec
 extern char gDraft_c960f0[]; // 0xc960f0
 extern char gDraft_c960f4[]; // 0xc960f4
 
-int Func_560da0(unsigned int, int);                                                                           // 0x560da0
 int Func_5fa5a0(int);                                                                                         // 0x5fa5a0
 void Func_5b1130();                                                                                           // 0x5b1130
 int Func_545010();                                                                                            // 0x545010
@@ -293,8 +293,8 @@ bool Func_465b80(int param_1, int param_2, int param_3) {
     local_f4[16] = 0.0f;
     local_f4[17] = 0.0f;
 
-    if (Func_560da0(0xffffffff, 0) != 0) {
-        Func_560da0(0xffffffff, 0);
+    if (FindPlayerVehicle(-1, false) != 0) {
+        FindPlayerVehicle(-1, false);
     }
     if (param_3 == 6) {
         switch (*(short*)(param_1 + 0x22)) {
@@ -479,7 +479,7 @@ LAB_00465da0:
                 if (p38 == 0) {
                     uVar5b = 0;
                 } else {
-                    uVar5b = ((S325This*)p38)->Call640c70((unsigned int)FindPlayerPed(-1), 0xffffffff, 0, 0, 0, 1);
+                    uVar5b = ((S325This*)p38)->Call640c70((unsigned int)(intptr_t)FindPlayerPed(-1),0xffffffff, 0, 0, 0, 1);
                 }
                 S325Ev ev(3, uVar5b, 0);
                 ((CEventGroup*)(*(int*)(obj + 0x47c) + 0x68))->Add((CEvent*)&ev, false);

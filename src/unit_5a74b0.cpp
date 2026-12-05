@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Vector.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -218,7 +219,6 @@ void InteriorManager_c::PruneVisibleEffects(InteriorEffectInfo_t* e, int n, int 
     }
 }
 
-char* FindPlayerPed(int player); // 0x560ee0
 // rebuilds the active nodes from up to 0x20 candidates (none while field_4750 is set); true when a
 // record was handed out
 // 0x5aef60
@@ -228,7 +228,7 @@ bool InteriorManager_c::Update() {
         return false;
     int n = 0;
     bool added = false;
-    CPed* ped = (CPed*)(FindPlayerPed(-1));
+    CPed* ped = (CPed*)(char*)FindPlayerPed(-1);
     if (((char*)ped)[0x2f] && m_IsActive) {
         CTaskManager* tm = (CTaskManager*)(*(char**)(((char*)ped) + 0x47c) + 4);
         if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0x2c5)
@@ -3355,11 +3355,11 @@ bool InteriorManager_c::IsInteriorEffectVisible(C2dEffectInterior* effect, CEnti
     float* cam = ((char*)gCamera.m_matrix) ? (float*)(((char*)gCamera.m_matrix) + 0x30) : (float*)gCamera.m_placement.GetPos();
     bool inCam = !Draft_OutsideBox_5ae680(mn, mx, cam);
 
-    char* ped0 = FindPlayerPed(0);
+    char* ped0 = (char*)FindPlayerPed(0);
     bool inPed0 = !Draft_OutsideBox_5ae680(mn, mx, Draft_PedBoxPos_5ae680(ped0));
 
     bool inPed1 = false;
-    char* ped1 = FindPlayerPed(1);
+    char* ped1 = (char*)FindPlayerPed(1);
     if (ped1 != 0) inPed1 = !Draft_OutsideBox_5ae680(mn, mx, Draft_PedBoxPos_5ae680(ped1));
 
     // decomp: return bVar6 | param_2._3_1_ | local_5

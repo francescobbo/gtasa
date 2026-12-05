@@ -4,6 +4,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "DamageCalc.h"
+#include "Common.h"
 
 extern double g_8a1d70; // 0x8a1d70
 extern double g_8a1ee0; // 0x8a1ee0
@@ -28,7 +29,6 @@ void Func_655800(CPed* ped, float* out) {
 
 extern void* Func_639c00(unsigned size);                                                                   // 0x639c00 operator new (TaskNew)
 extern void __fastcall Func_639a30(void* self, int);                                                       // 0x639a30 CTaskComplex ctor
-extern char* FindPlayerPed(int player);                                                                    // 0x560ee0
 extern void __fastcall Func_6842c0(void* self, int, void* e, bool a1, float a2, int a3, int a4, float a5); // 0x6842c0 ctor CTaskComplexSmartFleeEntity (draft: asm also leaves 5 stack args, not modelled)
 extern float g_8a24b8;                                                                                     // 0x8a24b8
 extern float g_8b89dc;                                                                                     // 0x8b89dc
@@ -54,7 +54,7 @@ void* CTaskComplexOnFire::Func_6558a0(int type) {
     } else if (type == 0x38f) {
         void* mem = Func_639c00(0x40);
         if (mem) {
-            Func_6842c0(mem, 0, FindPlayerPed(-1), false, g_8b89dc, 100000, g_8ba7a8, g_9484d4);
+            Func_6842c0(mem, 0, (char*)FindPlayerPed(-1), false, g_8b89dc, 100000, g_8ba7a8, g_9484d4);
             return mem;
         }
     }

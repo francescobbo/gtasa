@@ -1,3 +1,4 @@
+#include "Common.h"
 #include <math.h>
 #include "AnimManager.h"
 #include "DataGlobals.h"
@@ -204,7 +205,6 @@ int ChooseCarModelFromGroup(int group) {
     return -1;
 }
 
-CWanted* FindPlayerWanted(int i);   // 0x560f00
 extern char g_95ea0c_422;           // 0x95ea0c
 extern char g_95eef8_422;           // 0x95eef8
 extern char g_95df08_422;           // 0x95df08
@@ -1587,8 +1587,6 @@ void RemoveDistantCar(char* v) {
 }
 
 extern unsigned short gScanCode;                                                   // 0xc100c0
-char* FindPlayerVehicle_560da0(int player, bool b);                                // 0x560da0
-char* FindPlayerPed(int player);                                                   // 0x560ee0
 float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x4114d0
 float DotProduct(const CVector* a, const CVector* b);                          // 0x410150
 
@@ -1606,7 +1604,7 @@ void SlowCarDownForPeds(CPtrNode** list, char* veh, float x1, float y1, float x2
     float warnDist = (float)(50.0 * absSpeed);
     bool warn;
     int t = *(int*)(veh + 0x590);
-    if (veh == FindPlayerVehicle_560da0(-1, false) || t == 6 || t == 4 || t == 3 || (veh[0x3b9] && veh[0x3b9] != 6))
+    if (veh == (char*)FindPlayerVehicle(-1, false) || t == 6 || t == 4 || t == 3 || (veh[0x3b9] && veh[0x3b9] != 6))
         warn = true;
     else
         warn = (veh[0x36] & 0xf8) == 0x18;
@@ -1645,7 +1643,7 @@ void SlowCarDownForPeds(CPtrNode** list, char* veh, float x1, float y1, float x2
         vm = *(char**)(veh + 0x14);
         float fwd = d.x * *(float*)(vm + 0x10) + d.y * *(float*)(vm + 0x14) + d.z * *(float*)(vm + 0x18);
         char ap = veh[0x3b9];
-        if ((ap == 0 || ap == 4 || ap == 1 || ap == 6) && (ped != FindPlayerPed(-1) || (char*)gPlayerInfos[gPlayerIndex].field_d8 != veh) && length < fwd) {
+        if ((ap == 0 || ap == 4 || ap == 1 || ap == 6) && (ped != (char*)FindPlayerPed(-1) || (char*)gPlayerInfos[gPlayerIndex].field_d8 != veh) && length < fwd) {
             double gap = fwd - length;
             if (gap < look) {
                 float side = fabs(DotProduct((CVector*)*(char**)(veh + 0x14), &d));
@@ -1671,7 +1669,7 @@ void SlowCarDownForPeds(CPtrNode** list, char* veh, float x1, float y1, float x2
         }
         if ((ped[0x36] & 7) != 3)
             continue;
-        if (veh == FindPlayerVehicle_560da0(-1, false) && *(int*)(veh + 0x514)) {
+        if (veh == (char*)FindPlayerVehicle(-1, false) && *(int*)(veh + 0x514)) {
             CVector* q = *(char**)(ped + 0x14) ? (CVector*)(*(char**)(ped + 0x14) + 0x30) : (CVector*)(ped + 4);
             vp = v->GetPosition();
             CVector e;

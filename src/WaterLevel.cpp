@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "StaticObjects.h"
 #include "WaterLevel.h"
 #include "WaterIm3DVertex.h"
@@ -1442,12 +1443,11 @@ void RenderWaterFog() {
 
 extern unsigned gStaticGuard_cc3f64;   // 0xcc3f64
 extern CVector gFirstPlayerPos_cc3f58; // 0xcc3f58
-char* FindPlayerPed(int player);       // 0x560ee0
 // a function-local static: the player position the first time this runs
 __declspec(noinline) void Func_7251b0(); // 0x7251b0
 // 0x7251b0
 void Func_7251b0() {
-    CPed* ped = (CPed*)(FindPlayerPed(-1));
+    CPed* ped = (CPed*)(char*)FindPlayerPed(-1);
     CVector* p = *(char**)(((char*)ped) + 0x14) ? (CVector*)(*(char**)(((char*)ped) + 0x14) + 0x30) : (CVector*)(((char*)ped) + 4);
     if (!(gStaticGuard_cc3f64 & 1)) {
         gStaticGuard_cc3f64 |= 1;

@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "AEPedAudioState.h"
 #include "AEAudioUtility.h"
 #include "AEAudioPlatform.h"
@@ -65,7 +66,7 @@ void CAEPedAudioEntity::Func_4ec150(int ev, float vol, float speed, unsigned cha
     vol = (float)gFrontendVolumes[ev] + vol;
     vol = (float)RandomTrackIndex(-3, 3) + vol;
     short slot, sfx;
-    if (FindPlayerPed(-1) == (char*)PED) {
+    if ((char*)FindPlayerPed(-1) == (char*)PED) {
         int bank;
         int hi = 4;
         unsigned char s = *((unsigned char*)PED + 0xba);

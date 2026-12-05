@@ -1,3 +1,4 @@
+#include "Common.h"
 #include <stdlib.h>
 #include "AnimManager.h"
 #include "DataGlobals.h"
@@ -351,7 +352,6 @@ void CVehicleModelInfo::GetWheelPosn(int i, CVector* out, bool local) {
 
 extern char gNoRandomColours_9e0c79;                      // 0x9e0c79
 extern char gAllBlack_9e0c78;                             // 0x9e0c78 (all colours 0x7e)
-char* FindPlayerVehicle_560da0(int i, bool b);            // 0x560da0
 int Func_4d22d0(unsigned rule, unsigned extras);          // 0x4d22d0
 int Func_4d2170(unsigned rules, int numExtras, int* out); // 0x4d2170
 int RandomRange(int lo, int hi);                          // 0x407320 random int
@@ -610,7 +610,7 @@ void CVehicleModelInfo::ChooseVehicleColour(char* c1, char* c2, char* c3, char* 
     *c3 = m_anTertiaryColours[m_nLastColorVariation];
     *c4 = m_anQuaternaryColours[m_nLastColorVariation];
     if (m_nNumColorVariations > 1) {
-        CVehicle* v = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
+        CVehicle* v = (CVehicle*)(FindPlayerVehicle(-1, false));
         if (v && ((char*)gModelInfos[v->m_modelIndex]) == (char*)this && ((char*)v)[0x434] == *c1 && ((char*)v)[0x435] == *c2 && ((char*)v)[0x436] == *c3 && ((char*)v)[0x437] == *c4) {
             m_nLastColorVariation = (unsigned char)((int)(m_nLastColorVariation + inc) % (int)m_nNumColorVariations);
             *c1 = m_anPrimaryColours[m_nLastColorVariation];

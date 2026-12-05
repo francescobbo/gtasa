@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Automobile.h"
 #include "tasks/TaskComplexClasses.h"
 #include "SteeringFootprint.h"
@@ -169,7 +170,6 @@ void RemoveDistantCars() {
     }
 }
 
-char* FindPlayerVehicle_42e(int player, bool remote); // 0x560da0
 extern unsigned short gScanCode;                      // 0xc100c0
 void ClearScanCodes();                                // 0x57c660
 extern char gRepeatSectorPeds_c2c5f4[];               // 0xc2c5f4 (+4 of the 16x16 repeat sectors, 0xc each)
@@ -180,7 +180,7 @@ void SlowCarDownForPeds(void* list, char* veh, float x1, float y1, float x2, flo
 // name: gta-reversed CCarCtrl::ScanForPedDanger(CVehicle*) (called from the vehicles' ProcessControl, sets m_scannedForPeds)
 // 0x42ecb0
 void ScanForPedDanger(char* v) {
-    float r = v == FindPlayerVehicle_42e(-1, false) ? 44.0f : 11.0f;
+    float r = v == (char*)FindPlayerVehicle(-1, false) ? 44.0f : 11.0f;
     unsigned char keep = (unsigned char)v[0x3db] >> 1 & 1;
 #define FUNC_42ECB0_POS(v) (*(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4))
     float x1 = FUNC_42ECB0_POS(v)->x - r;
@@ -909,7 +909,6 @@ extern int g_c3099c;                                           // 0xc3099c
 extern unsigned g_9e0bf0;                                      // 0x9e0bf0
 extern unsigned g_9e0bf4;                                      // 0x9e0bf4
 char GangWarFightingGoingOn();                                            // 0x446950
-char* FindPlayerPed(int player);                               // 0x560ee0
 bool StreamCopModels_40a780(char load);                        // 0x40a780
 bool StreamCopModels2_40ac30(char load);                       // 0x40ac30
 int Func_407fd0();                                             // 0x407fd0
@@ -1040,9 +1039,6 @@ CVector* FindPlayerCentreOfWorld_431(int player);     // 0x560f20
 CVector* FindPlayerSpeed(int player);                 // 0x560d60
 char Func_7608a0();                                   // 0x7608a0
 float Func_62f560();                                  // 0x62f560
-char* FindPlayerWanted(int player);                   // 0x560f00
-char* FindPlayerPed(int player);                      // 0x560ee0
-char* FindPlayerVehicle_431(int player, bool remote); // 0x560da0
 char GangWarFightingGoingOn();                                   // 0x446950
 int ChoosePoliceCarModel(int noFifth);                // 0x422b70
 int ChooseModel(int* type);                           // 0x4266d0
@@ -1106,15 +1102,15 @@ void GenerateOneRandomCar_431fb0() {
     if (((&g_c98fa0_426)[2] + (&g_c98fa0_426)[3] + (&g_c98fa0_426)[1] + (&g_c98fa0_426)[0]) * (Func_62f560() * density) <= ftotal)
         return;
     int model, type;
-    char* w = FindPlayerWanted(-1);
-    if (*(int*)(w + 0x2c) > 1 && gCarCounts_431[1] < (unsigned char)FindPlayerWanted(-1)[0x1a] && (unsigned char)FindPlayerWanted(-1)[0x18] < (unsigned char)FindPlayerWanted(-1)[0x19] && !gCurrArea && !GangWarFightingGoingOn() && (*(int*)(FindPlayerWanted(-1) + 0x2c) > 3 || (*(int*)(FindPlayerWanted(-1) + 0x2c) > 2 && gTimeMs > gLastCopCar_9e0bf8 + 5000) || gTimeMs > gLastCopCar_9e0bf8 + 8000)) {
+    char* w = (char*)FindPlayerWanted(-1);
+    if (*(int*)(w + 0x2c) > 1 && gCarCounts_431[1] < (unsigned char)((char*)FindPlayerWanted(-1))[0x1a] && (unsigned char)((char*)FindPlayerWanted(-1))[0x18] < (unsigned char)((char*)FindPlayerWanted(-1))[0x19] && !gCurrArea && !GangWarFightingGoingOn() && (*(int*)((char*)FindPlayerWanted(-1) + 0x2c) > 3 || (*(int*)((char*)FindPlayerWanted(-1) + 0x2c) > 2 && gTimeMs > gLastCopCar_9e0bf8 + 5000) || gTimeMs > gLastCopCar_9e0bf8 + 8000)) {
         model = ChoosePoliceCarModel(0);
         type = 0xd;
     } else {
         model = ChooseModel(&type);
         if (model == -1)
             return;
-        if ((type == 0xd || type == 0x18) && *(int*)(FindPlayerWanted(-1) + 0x2c) >= 1)
+        if ((type == 0xd || type == 0x18) && *(int*)((char*)FindPlayerWanted(-1) + 0x2c) >= 1)
             return;
     }
     if (IsPlayerInSpecialArea() && !g_bffc15_431 && (char)(rand() & 0x7f) < 0x37) {
@@ -1130,7 +1126,7 @@ void GenerateOneRandomCar_431fb0() {
         angle = -1.0f;
         flag = 1;
     } else {
-        char* v = FindPlayerVehicle_431(-1, false);
+        char* v = (char*)FindPlayerVehicle(-1, false);
         float sx = 0.0f, sy = 0.0f, len = 0.0f;
         if (v) {
             sx = *(float*)(v + 0x44);
@@ -1179,7 +1175,7 @@ void GenerateOneRandomCar_431fb0() {
             flag = (gFrameCounter & 1) ? 0 : 1;
         }
     }
-    bool notCopWanted = !(type == 0xd && *(int*)(FindPlayerWanted(-1) + 0x2c) >= 1);
+    bool notCopWanted = !(type == 0xd && *(int*)((char*)FindPlayerWanted(-1) + 0x2c) >= 1);
     CVector pos;
     float t = dy;
     if (!FindSpawnPoint(pc, dx, dy, angle, flag, (float)(g_bfc53c * 160.0), 38.0f, &pos, &nodeA, &nodeB, &t,
@@ -1247,7 +1243,7 @@ void GenerateOneRandomCar_431fb0() {
     unsigned char& cruise = v->m_autoPilot.m_nCruiseSpeed;
     if (type == 0xd) {
         ((char*)v)[0x3bb] = 0;
-        if (*(int*)(FindPlayerWanted(-1) + 0x2c) == 0) {
+        if (*(int*)((char*)FindPlayerWanted(-1) + 0x2c) == 0) {
             float r = RandomFloat(18.0f, 24.0f);
             (*(unsigned short*)&v->m_autoPilot.m_nCarDrivingStyle) = 0x100;
             cruise = (unsigned char)(int)r;
@@ -1771,7 +1767,6 @@ void RemoveCarsIfThePoolGetsFull() {
 }
 
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-char* FindPlayerVehicle_434(int player, bool remote);      // 0x560da0
 bool Func_4288a0_434(char* v, CVector target, char* e);    // 0x4288a0 (route to a target)
 CEntity* SlowVehicleAtPathNode(CEntity* vehicle);          // 0x425790
 
@@ -1930,7 +1925,7 @@ bool Func_434cd0(char* v) {
             CVector p;
             CVector t1;
             CVector* a = FindPlayerCoors_560ce0(&t1, -1);
-            char* e = FindPlayerVehicle_434(-1, false);
+            char* e = (char*)FindPlayerVehicle(-1, false);
             CVector t2;
             p.z = FindPlayerCoors_560ce0(&t2, -1)->z;
             CVector t3;
@@ -2308,7 +2303,7 @@ void Func_42ef00_434(char* other, char* vehicle, float* speed, float cruise) {
         return;
 
     float dot = car->m_matrix->up.y * obstacle->GetMatrix()->up.y + car->m_matrix->up.x * obstacle->GetMatrix()->up.x;
-    if (other != FindPlayerVehicle_42e(-1, false) && dot < -0.5f && (uintptr_t)vehicle < (uintptr_t)other) {
+    if (other != (char*)FindPlayerVehicle(-1, false) && dot < -0.5f && (uintptr_t)vehicle < (uintptr_t)other) {
         float minimum = (float)(cruise * 0.20000000298023224);
         if (minimum < *speed)
             minimum = *speed;
@@ -2350,7 +2345,7 @@ bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, c
 
 // 0x427d40
 void Func_427d40(char* obstacle, char* vehicle, float* left, float* right) {
-    if (vehicle[0x3ba] == 3 && obstacle == FindPlayerVehicle_42e(-1, false))
+    if (vehicle[0x3ba] == 3 && obstacle == (char*)FindPlayerVehicle(-1, false))
         return;
     char mission = vehicle[0x3ba];
     char* target = *(char**)(vehicle + 0x41c);
@@ -2412,7 +2407,7 @@ static void WidenObstacleAngles_428(float heading, float halfArc, float* left, f
 
 // 0x428310
 void Func_428310(char* obstacle, char* vehicle, float* left, float* right) {
-    if ((vehicle[0x3ba] == 3 && obstacle == FindPlayerPed(-1)) || (vehicle[0x3ba] == 0x37 && obstacle == *(char**)(vehicle + 0x41c)))
+    if ((vehicle[0x3ba] == 3 && obstacle == (char*)FindPlayerPed(-1)) || (vehicle[0x3ba] == 0x37 && obstacle == *(char**)(vehicle + 0x41c)))
         return;
     const CVector* origin = Pos_42f(vehicle);
     const CVector* position = Pos_42f(obstacle);
@@ -2939,17 +2934,15 @@ void MoveSimpleBike(char* v) {
     *(CVector*)(v + 0x44) = speed;
 }
 
-int BulkCall_560da0(unsigned int, char);    // 0x560da0
-unsigned int FindPlayerPed(unsigned int); // 0x560ee0
 void BulkCall_42b4a0(int);                  // 0x42b4a0
 
 // 0x431280
 void Func_431280(int param_1) {
     unsigned int v;
-    if (BulkCall_560da0(0xffffffff, 0) != 0)
-        v = BulkCall_560da0(0xffffffff, 0);
+    if ((unsigned int)(intptr_t)FindPlayerVehicle(-1, false) != 0)
+        v = (unsigned int)(intptr_t)FindPlayerVehicle(-1, false);
     else
-        v = FindPlayerPed(0xffffffff);
+        v = (unsigned int)(intptr_t)FindPlayerPed(-1);
     *(unsigned int*)(param_1 + 0x41c) = v;
     BulkCall_42b4a0(param_1);
 }
@@ -2958,7 +2951,6 @@ extern double gCastDraft_8a1d38;                   // 0x8a1d38
 extern float gCastDraft_8a2444;                    // 0x8a2444
 float GetATanOfXY(float, float);           // 0x54cbd0
 void* FindPlayerCoors(unsigned int*, int);     // 0x560ce0
-void* CastBulkCall_560da0(int, bool);              // 0x560da0
 void CastBulkCall_424610(int);                     // 0x424610
 void CastBulkCall_42aeb0(int, int);                // 0x42aeb0
 void CastBulkCall_42b0f0(int, int);                // 0x42b0f0
@@ -2983,17 +2975,17 @@ void Func_42b390(int param_1) {
     *(float*)(param_1 + 0x9b4) = GetATanOfXY(p.x - pos->x, p.y - pos->y);
     *(float*)(param_1 + 0x9a8) = p.z;
     CastBulkCall_424610(param_1);
-    void* pvVar3 = CastBulkCall_560da0(-1, false);
+    void* pvVar3 = FindPlayerVehicle(-1, false);
     if (pvVar3 != 0) {
-        pvVar3 = CastBulkCall_560da0(-1, false);
+        pvVar3 = FindPlayerVehicle(-1, false);
         if (((CVehicle*)(pvVar3))->Func_70b040() == 5) {
-            pvVar3 = CastBulkCall_560da0(-1, false);
+            pvVar3 = FindPlayerVehicle(-1, false);
             CastBulkCall_42aeb0(param_1, (intptr_t)pvVar3);
         }
     }
-    pvVar3 = CastBulkCall_560da0(-1, false);
+    pvVar3 = FindPlayerVehicle(-1, false);
     CastBulkCall_42b0f0(param_1, (intptr_t)pvVar3);
-    pvVar3 = CastBulkCall_560da0(-1, false);
+    pvVar3 = FindPlayerVehicle(-1, false);
     CastBulkCall_42b1d0(param_1, (intptr_t)pvVar3);
 }
 
@@ -3139,8 +3131,7 @@ void StopPlayback(int idx);                                                     
 char Ext_4a38e0(char* v);                                                                                                                                                                   // 0x4a38e0
 float GetATanOfXY(float x, float y);                                                                                                                                                         // 0x54cbd0
 float* Ext_560ce0(float* out, int player);                                                                                                                                                  // 0x560ce0
-char* Ext_560da0(int player, char remote);                                                                                                                                                  // 0x560da0
-char* Ext_560df0(int player);                                                                                                                                                               // 0x560df0
+char* Ext_560df0(int player);                                                                                                                                                              // 0x560df0
 float* Ext_560f20(int player);                                                                                                                                                              // 0x560f20
 void WorldAdd(void* ent);                                                                                                                                                                 // 0x57c410
 char ProcessVerticalLine(const float* pos, float zMin, void* cp, void* hit, char b, char v, char p, char o, char d, char a9, void* tri);                                                             // 0x5807f0
@@ -3480,7 +3471,7 @@ void Draft_42a420(char* veh, float tx, float ty, float vx, float vy,
         veh[0x3d0] = 0;
         return;
     }
-    char* pv = Ext_560da0(-1, 0);
+    char* pv = (char*)FindPlayerVehicle(-1, false);
     if (!pv) {
         *(unsigned short*)(veh + 0x4dc) = 0;
     } else {
@@ -3493,7 +3484,7 @@ void Draft_42a420(char* veh, float tx, float ty, float vx, float vy,
             *(unsigned short*)(veh + 0x4dc) = (unsigned short)(int)((float)*(unsigned short*)(veh + 0x4dc) + gTimeStep_427520 * (float)16.66666603088379);
         }
     }
-    pv = Ext_560da0(-1, 0);
+    pv = (char*)FindPlayerVehicle(-1, false);
     if (pv) {
         if (!((CVehicle*)pv)->IsUpsideDown()) {
             if (((CPhysical*)pv)->m_vecMoveSpeed.Magnitude() >= (float)0.05000000074505806)

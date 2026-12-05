@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Ped.h"
 #include "SurfaceInfos.h"
 #include "Matrix.h"
@@ -1473,8 +1474,6 @@ extern char gPhotoSaveOn_c33a1c;           // 0xc33a1c
 extern char g_c3396b;                      // 0xc3396b
 extern char g_ce94eb;                      // 0xce94eb
 extern char g_bfe9b0[];                    // 0xbfe9b0
-char* FindPlayerPed_pfx(int player);       // 0x560ee0
-CVehicle* FindPlayerVehicle_pfx(int player, bool remote); // 0x560da0
 float DotProduct_pfx(const CVector* a, const CVector* b); // 0x410150
 bool WheelEffectsInterior();                              // 0x7608d0
 bool PlayerNoRain();                                      // 0x7608e0
@@ -1533,14 +1532,14 @@ void RenderPostEffects() {
     float s1[3];
     for (int i = 0; i < 3; i++)
         s1[i] = (float)(unsigned char)(int)(c1[i] * g_93f8ac);
-    if (FindPlayerPed_pfx(-1)) {
+    if ((char*)FindPlayerPed(-1)) {
         float step = gTimeStep * g_94d290;
-        float v = ((CPhysical*)FindPlayerPed_pfx(-1))->GetLighting(0);
+        float v = ((CPhysical*)(char*)FindPlayerPed(-1))->GetLighting(0);
         if (!(step > fabsf(v - gPfxPedValue_cdb24c))) {
-            v = ((CPhysical*)FindPlayerPed_pfx(-1))->GetLighting(0);
+            v = ((CPhysical*)(char*)FindPlayerPed(-1))->GetLighting(0);
             gPfxPedValue_cdb24c = v > gPfxPedValue_cdb24c ? gPfxPedValue_cdb24c + step : gPfxPedValue_cdb24c - step;
         } else
-            gPfxPedValue_cdb24c = ((CPhysical*)FindPlayerPed_pfx(-1))->GetLighting(0);
+            gPfxPedValue_cdb24c = ((CPhysical*)(char*)FindPlayerPed(-1))->GetLighting(0);
         if (gPfxPedMax < gPfxPedValue_cdb24c)
             gPfxPedValue_cdb24c = gPfxPedMax;
         tint = g_94d298 * (1.0f - gPfxPedValue_cdb24c / gPfxPedMax) + 1.0f;
@@ -1565,7 +1564,7 @@ void RenderPostEffects() {
     if (gHeatHazeForce_cdb1f5)
         Func_73fcc0(1.0f);
     if (gHeatHaze1_94d1b9 && gHeatHaze2_94d1ba && g_94d1bb) {
-        CVehicle* v = FindPlayerVehicle_pfx(-1, false);
+        CVehicle* v = FindPlayerVehicle(-1, false);
         bool ok = true;
         float amount;
         if (gHeatHazeAmount_cdb1f8_pfx == 0.0f) {
@@ -3762,7 +3761,6 @@ void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float 
 }
 
 extern short gLightShadowIntensity_c0f6ea;                 // 0xc0f6ea
-CVehicle* FindPlayerVehicle_747(int player, bool remote);  // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 // shadows of the player's car cast by this frame's shadow-generating point lights (not for the rc
 // bandit, bikes, bmx or type 5 vehicles)
@@ -3770,7 +3768,7 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 void StoreCarLightShadows() {
     if (!gLightShadowIntensity_c0f6ea)
         return;
-    CVehicle* v = FindPlayerVehicle_747(-1, false);
+    CVehicle* v = FindPlayerVehicle(-1, false);
     if (!v || v->m_modelIndex == 0x1b9 || v->Func_70b040() == 2)
         return;
     int sub = v->m_nVehicleType;
@@ -3799,7 +3797,7 @@ void StoreCarLightShadows() {
         d.x *= inv;
         d.y *= inv;
         d.z *= inv;
-        CVehicle* pv = FindPlayerVehicle_747(-1, false);
+        CVehicle* pv = FindPlayerVehicle(-1, false);
         CVector* vp = pv->m_matrix ? (CVector*)((char*)pv->m_matrix + 0x30) : (CVector*)((char*)pv + 4);
         CVector pos;
         pos.z = vp->z;
@@ -4030,7 +4028,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     float center = (length * 0.5f - bounds[4]) * centerFactor;
     position.x -= center * matrix.up.x;
     position.y -= center * matrix.up.y;
-    CVehicle* playerVehicle = FindPlayerVehicle_747(-1, false);
+    CVehicle* playerVehicle = FindPlayerVehicle(-1, false);
     void* texture = gShadowTextures_cdb2f0[0];
     float height = 4.5f;
     switch (kind) {
@@ -4113,7 +4111,7 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* textu
             blue = (unsigned char)(int)(blue * fade);
         }
     }
-    bool playerVehicle = vehicle == FindPlayerVehicle_747(-1, false);
+    bool playerVehicle = vehicle == FindPlayerVehicle(-1, false);
     CVector& speed = *(CVector*)vehicle->m_moveSpeed;
     if (speed.Magnitude() * gTimeStep <= 0.4f && !playerVehicle) {
         StoreStaticShadow((char*)vehicle + idOffset, 2, texture, position, frontX, frontY, sideX, sideY,
@@ -4125,7 +4123,6 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* textu
 }
 
 extern float gSunDir_c0fc58[][3]; // 0xc0fc58 (time cycle)
-char* FindPlayerPed(int n);   // 0x560ee0
 // 0x747290
 void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY) {
     CVector pos;
@@ -4136,7 +4133,7 @@ void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, fl
     if (!(distanceSquared < gRtShadowRange2))
         return;
 
-    const bool isPlayer = (char*)entity == FindPlayerPed(-1);
+    const bool isPlayer = (char*)entity == (char*)FindPlayerPed(-1);
     if (!isPlayer) {
         CVector* center = entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement;
         if (!gCamera.IsSphereVisible(center, 2.0f))
@@ -4172,7 +4169,7 @@ void StoreRealTimeShadow_747400(void* ent, float a2, float a3, float a4, float a
     float d2 = (pos.x - c->x) * (pos.x - c->x) + (pos.y - c->y) * (pos.y - c->y);
     if (!(gRtShadowRange2 > d2))
         return;
-    if (((char*)e) != FindPlayerPed(-1) && !gCamera.IsSphereVisible(&pos, 2.0f))
+    if (((char*)e) != (char*)FindPlayerPed(-1) && !gCamera.IsSphereVisible(&pos, 2.0f))
         return;
     float d = sqrtf(d2);
     float half = (float)(gRtShadowFade_94d39c * 0.5);

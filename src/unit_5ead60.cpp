@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Pad.h"
 #include "DataGlobals.h"
 #include "Vector.h"
 #include <windows.h>
@@ -721,7 +722,6 @@ extern char g_bfd4bf;                            // 0xbfd4bf
 extern char g_bfd4be;                            // 0xbfd4be
 extern unsigned char g_bfd4bd;                   // 0xbfd4bd
 extern char g_bfd4bc;                            // 0xbfd4bc
-CPad* GetPad(int i);                             // 0x550530
 extern char g_9e0cb4;                            // 0x9e0cb4
 extern float gTimeScale;                         // 0xc0fd58
 extern float g_c0fd50;                           // 0xc0fd50
@@ -790,7 +790,7 @@ void CSimpleVariablesSaveStructure::Construct() {
     field_8b = g_bfd4be;
     field_8c = g_bfd4bd;
     field_8d = g_bfd4bc;
-    field_8e = GetPad(0)->field_10a;
+    field_8e = CPad::GetPad(0)->field_10a;
     field_90 = g_9e0cb4 != 0;
     field_94 = gTimeMs;
     field_98 = gTimeScale;
@@ -845,7 +845,7 @@ void CSimpleVariablesSaveStructure::Extract(int* version) {
     g_bfd4be = field_8b;
     g_bfd4bd = field_8c;
     g_bfd4bc = field_8d != 0;
-    GetPad(0)->field_10a = field_8e;
+    CPad::GetPad(0)->field_10a = field_8e;
     g_9e0cb4 = field_90;
     gTimeMs = field_94;
     if (field_94 > 4140000000u) {

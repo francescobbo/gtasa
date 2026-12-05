@@ -16,6 +16,7 @@
 #include "Text.h"
 #include "AEUserTracks.h"
 #include "Pad.h"
+#include "Common.h"
 #include "HudColours.h"
 #include "RGBA.h"
 #include <math.h>
@@ -660,7 +661,7 @@ void FontRender();                                  // 0x737b80
 void CAERadioTrackManager::DisplayRadioStationName() {
     if (gUserPause || gCodePause || gCameraWideScreenOn)
         return;
-    if (!FindPlayerVehicle_560da0(-1, false) || gReplayMode == 1)
+    if (!FindPlayerVehicle(-1, false) || gReplayMode == 1)
         return;
     if (m_DisplayStationName && IsVehicleRadioActive()) {
         m_TimeToDisplayRadioName = gTimeMs + 0x9c4;
@@ -1352,11 +1353,11 @@ void CAERadioTrackManager::CheckForStationRetune() {
                 m_StationsListed = m_RadioStationScriptRequest - m_RequestedSettings.StationID;
                 m_RadioStationScriptRequest = -1;
                 m_TimeRadioStationRetuned = gTimeMs;
-            } else if (((CPad*)GetPad(0))->NextStationJustUp()) {
+            } else if (((CPad*)CPad::GetPad(0))->NextStationJustUp()) {
                 m_StationsListDown = m_StationsListed;
                 m_StationsListed += 1;
                 m_TimeRadioStationRetuned = gTimeMs;
-            } else if (((CPad*)GetPad(0))->LastStationJustUp()) {
+            } else if (((CPad*)CPad::GetPad(0))->LastStationJustUp()) {
                 m_StationsListDown = m_StationsListed;
                 m_StationsListed -= 1;
                 m_TimeRadioStationRetuned = gTimeMs;
@@ -1518,7 +1519,7 @@ service:
                 m_ActiveSettings.CurrTrackIdx = m_ActiveSettings.PrevTrackIdx;
             }
             if (m_ActiveSettings.StationID == 0xc && (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER || !CUserTracks::GetPlayMode())) {
-                if (((CPad*)GetPad(0))->IsRadioTrackSkipPressed()) {
+                if (((CPad*)CPad::GetPad(0))->IsRadioTrackSkipPressed()) {
                     StopRadio(0, 1);
                     while (IsRadioOn()) {
                         Service(AEAudioHardware.GetTrackPlayTime());

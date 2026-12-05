@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Box.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "DataGlobals.h"
@@ -1211,7 +1212,6 @@ struct CPtrNode_4192 {
     CPtrNode_4192* next;
 };
 extern unsigned short gCurrentScanCode_4192;             // 0xc100c0
-char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 bool TestSphereEntity_418950(void* a, void* b, char* e); // 0x418950
 // sphere a against sphere b, if nearer than *minDistSq: col point on a towards b, normal from b, depth
 // 0x414b00
@@ -2438,7 +2438,7 @@ bool TestSphereSectorBuildings(int x, int y, int unused, const float* sphere, vo
         y = 119;
     CPtrNode_4192* n = ((CPtrNode_4192*(*)[2])&gSectors)[y * 120 + x][0];
     bool hit = false;
-    char* v = FindPlayerVehicle_560da0(-1, false);
+    char* v = (char*)FindPlayerVehicle(-1, false);
     bool skipFlagged = v && (v[0x43] & 1);
     for (; n; n = n->next) {
         CEntity* e = ((CEntity*)(n->item));
@@ -2542,7 +2542,6 @@ extern int g_9dd108_4196, g_9dd10c_4196, g_9dd110_4196, g_9dd114_4196; // 0x9dd1
 extern int g_9dd150_4196;                                              // 0x9dd150
 extern char g_9dd15c_4196;                                             // 0x9dd15c
 extern char gTestBuildings_91411d; // 0x91411c, 0x91411d, 0x914117
-char* FindPlayerPed(int player);                                       // 0x560ee0
 CVector* FindPlayerSpeed(int player);                                  // 0x560d60
 void ClearScanCodes();                                                 // 0x57c660
 // the sphere moving from its centre to p against buildings, vehicles and objects of every sector its swept
@@ -2603,7 +2602,7 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     }
     CVector v;
     CVector* pv = 0;
-    if (FindPlayerVehicle_560da0(0, false)) {
+    if (FindPlayerVehicle(0, false)) {
         v = *FindPlayerSpeed(0);
         pv = &v;
     }

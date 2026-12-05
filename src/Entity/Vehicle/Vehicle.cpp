@@ -76,10 +76,9 @@
 #include "PedPool.h"
 #include "VehPool.h"
 #include "ObjectPool.h"
+#include "Common.h"
 
 class CPad;
-char* FindPlayerPed(int player); // 0x560ee0
-CPad* GetPad(int i);             // 0x550530
 int CGameLogic_IsCoopGameGoingOn(); // 0x444000
 unsigned DrivingStatFrameTime();    // 0x41cbe0
 bool BloodOn();                     // 0x54d750
@@ -98,7 +97,6 @@ int ProcessColModels_417140(CMatrix*, char*, CMatrix*, char*, char*, char*, floa
 void ReportCrime(int, CEntity*, CPed*);                                                                        // 0x541920
 float LimitAngle(float);                                                                                       // 0x54ca40
 float GetRadianAngleBetweenPoints_54cae0(float, float, float, float);                                          // 0x54cae0
-char* FindPlayerVehicle_560da0(int, bool);                                                                     // 0x560da0
 float Func_56f8c0();                                                                                           // 0x56f8c0
 void IncrementStat_572cd0(unsigned short, float);                                                              // 0x572cd0
 void ClearScanCodes();                                                                                         // 0x57c660
@@ -406,7 +404,7 @@ void CVehicle::SetDriver(CPed* pedp) {
         ((CEntity*)*drv)->CleanUpOldReference((CEntity**)(drv));
     *drv = ped;
     ((CEntity*)ped)->RegisterReference((CEntity**)(drv));
-    if ((v[0x428] & 0x80) && ped == FindPlayerPed(-1)) {
+    if ((v[0x428] & 0x80) && ped == (char*)FindPlayerPed(-1)) {
         v[0x428] &= 0x7f;
         switch (this->m_modelIndex) {
             case 0x254:
@@ -471,7 +469,7 @@ void CVehicle::RemoveDriver(int keepEngine) {
     if (!(char)keepEngine && !(*drv && (*drv)->IsPlayer()))
         v[0x428] &= 0xef;
     CPed* p = *drv;
-    if ((char*)p == FindPlayerPed(-1)) {
+    if ((char*)p == (char*)FindPlayerPed(-1)) {
         int m = this->m_modelIndex;
         if (m == 0x1c9) {
             if (gStreamingInfo[0x14d].loadState == 1) {
@@ -715,7 +713,7 @@ void CVehicle::ActivateBomb() {
     if ((st & 7) == 1) {
         v[0x4a8] = (st & 0xfc) | 4;
         (*(unsigned short*)&this->m_wBombTimer) = 7000;
-        (*(char**)&this->m_pWhoDetonatedMe) = FindPlayerPed(-1);
+        (*(char**)&this->m_pWhoDetonatedMe) = (char*)FindPlayerPed(-1);
         ShowGarageMessage("GA_12", -1, 3000, -1);
     } else if ((st & 7) == 2) {
         v[0x4a8] = (st & 0xfd) | 5;
@@ -2519,7 +2517,6 @@ bool CVehicle::Func_719630() {
 extern CSurfaceInfos gSurfaceInfos;                                                       // 0xc0c750
 extern float g_d0d074;                                                                    // 0xd0d074
 extern float g_d0d058;                                                                    // 0xd0d058
-CVehicle* FindWheelEffectsPlayerVehicle_718(int player, bool remote);                     // 0x560da0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 float RandomFloat(float lo, float hi);                                                    // 0x41cc40
 bool WheelEffectsInterior();                                                              // 0x7608d0
@@ -2711,7 +2708,7 @@ int CVehicle::AddSurfaceParticles(void* point, int slow, int force, bool wet) {
 // 0x718b30
 int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, void* point,
                           CVector* position, float, int wheel, int state, char* flags, int effects) {
-    CVehicle* playerVehicle = FindWheelEffectsPlayerVehicle_718(-1, false);
+    CVehicle* playerVehicle = FindPlayerVehicle(-1, false);
     CVehicle* vehicle = (CVehicle*)this;
     CVehicle* bytes = (CVehicle*)((char*)vehicle);
     if (vehicle->m_flags & 0x20000)
@@ -3243,7 +3240,6 @@ extern unsigned char gActiveCam;                               // 0xbfc4a1
 extern float g_bfc538;                                         // 0xbfc538
 extern float gHeadlampCoronaScale_71ad;                        // 0x94bbe4
 extern float gTaillampCoronaScale_71ad;                        // 0x94bbe8
-CVehicle* FindLampPlayerVehicle_71ad(int player, bool remote); // 0x560da0
 void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b,
                     unsigned char alpha, CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
@@ -3255,7 +3251,7 @@ static CVector LampOffset_71ad(CVehicle* vehicle, int index, bool rear) {
 }
 
 static bool LampVisibleFromCamera_71ad(CVehicle* vehicle) {
-    return gCamera.m_cams[gActiveCam].GetMode() != 0x10 || FindLampPlayerVehicle_71ad(-1, false) != vehicle;
+    return gCamera.m_cams[gActiveCam].GetMode() != 0x10 || FindPlayerVehicle(-1, false) != vehicle;
 }
 
 static float LampCameraDirection_71ad(CVector* direction, CMatrix* matrix, CVector* offset) {
@@ -4384,7 +4380,6 @@ extern unsigned short gNextDraft_d1628c;                                        
 int FindPlayerByPedVehicle(CVehicle* vehicle);                                              // 0x57d200
 unsigned int NextBulkCall_76aeb0(int, int, float, float, float, float, unsigned int*, int); // 0x76aeb0
 unsigned char NextBulkCall_775f00(int);                                                     // 0x775f00
-void* NextBulkCall_560da0(int, bool);                                                       // 0x560da0
 void NextBulkCall_775fd0(int);                                                              // 0x775fd0
 
 struct V3_70e4d0 {
@@ -4643,7 +4638,7 @@ void CVehicle::Func_71aa30(int param_2, char param_3) {
             iVar9 = 0;
             bVar8 = 0xa0;
             iVar7 = 0xf0;
-            pvVar5 = GetPad((int)(iVar6));
+            pvVar5 = CPad::GetPad((int)(iVar6));
             ((CPad*)(pvVar5))->StartShake((int)(iVar7), (unsigned char)(bVar8), (int)(iVar9));
         }
         if (param_2 == 1) {
@@ -4670,7 +4665,7 @@ int CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
     float* pfVar10;
 
     iVar6 = FindPlayerByPedVehicle((CVehicle*)(intptr_t)param_1);
-    pvVar7 = GetPad((int)(iVar6));
+    pvVar7 = CPad::GetPad((int)(iVar6));
     switch (this->m_modelIndex) {
         case 0x1a9:
         case 0x240:
@@ -4804,7 +4799,7 @@ void CVehicle::Func_71dfd0() {
 
     pvVar3 = (void*)0x0;
     if (((this->m_nVehicleSubType == 4) &&
-         (pvVar1 = NextBulkCall_560da0((int)(-1), (bool)(false)), (void*)((int)(intptr_t)param_1) == pvVar1)) &&
+         (pvVar1 = FindPlayerVehicle((int)(-1), (bool)(false)), (void*)((int)(intptr_t)param_1) == pvVar1)) &&
         (*(int*)&((CPlane*)((int)(intptr_t)param_1))->m_FireMissilePressedTime == 0)) {
         NextBulkCall_775fd0((int)(0));
     }
@@ -4843,7 +4838,7 @@ void CVehicle::Func_71dfd0() {
                     if ((*(unsigned char*)(((int)(intptr_t)param_1) + 0x36) >> 3 != 0) && (*(unsigned char*)(((int)(intptr_t)param_1) + 0x36) >> 3 != 8)) {
                         cVar2 = (*(char*)&this->m_autoPilot.m_nCarMission);
                         if ((cVar2 == '#') || ((cVar2 == ';' || (cVar2 == '?')))) {
-                            pvVar3 = NextBulkCall_560da0((int)(-1), (bool)(false));
+                            pvVar3 = FindPlayerVehicle((int)(-1), (bool)(false));
                         } else {
                             pvVar3 = (*(void**)&this->m_autoPilot.m_TargetEntity);
                         }
@@ -5090,7 +5085,7 @@ bool CVehicle::Func_70b260(CEntity* by, int weapon, char* out) {
         return 0;
     }
     if (((((this->m_typeStatus & 0xf8) != 0) && ((this->m_physicalFlags & 0x400000) != 0)) && (iVar2 = (intptr_t)FindPlayerPed(0xffffffff), param_2 != iVar2)) &&
-        (iVar2 = (intptr_t)FindPlayerVehicle_560da0(0xffffffff, 0), param_2 != iVar2)) {
+        (iVar2 = (intptr_t)FindPlayerVehicle(0xffffffff, false), param_2 != iVar2)) {
         return 0;
     }
     iVar2 = (intptr_t)FindPlayerPed(0xffffffff);
@@ -5733,7 +5728,7 @@ void __fastcall DraftFunc_70ad60_70eff0(int param_1) {
         uVar11 = 0;
         uVar9 = 0xf0;
         uVar10 = local_8;
-        ((CPad*)GetPad(uVar8))->StartShake(uVar9, uVar10, uVar11);
+        ((CPad*)CPad::GetPad(uVar8))->StartShake(uVar9, uVar10, uVar11);
     } else if ((*(int*)(param_1 + 0x460) != 0) && (cVar5 = ((CPed*)*(int*)(param_1 + 0x460))->IsPlayer(), cVar5 != '\0')) {
         iVar2 = *(int*)(*(int*)(param_1 + 0x460) + 0x598);
         if (iVar2 == 0) {
@@ -5759,7 +5754,6 @@ class CNextBulkCall_76df20 {
 public:
     void Call(int, int); // 0x76df20
 };
-CPad* GetPad(int i); // 0x550530
 class CNextBulkCall_774610 {
 public:
     unsigned char Call(int, CVector*, int, int, float); // 0x774610
@@ -5818,7 +5812,7 @@ void CVehicle::Func_70f430(int param_2, char param_3) {
             if ((*(char**)&this->m_driver) != 0 && ((CPed*)(*(char**)&this->m_driver))->IsPlayer()) {
                 int type = *(int*)((*(char**)&this->m_driver) + 0x598);
                 if (type == 0 || type == 1) {
-                    ((CPad*)GetPad(type))->StartShake(0xf0, 0xa0, 0);
+                    ((CPad*)CPad::GetPad(type))->StartShake(0xf0, 0xa0, 0);
                 }
             }
             if (param_2 == 1) {
@@ -5905,7 +5899,7 @@ void CVehicle::Func_711d10(CEntity* damager, int param_3, float param_4, CVector
     }
     if ((g_8bd798 < param_4) &&
         (((iVar6 = (intptr_t)FindPlayerPed(0xffffffff), param_2 == iVar6 ||
-                                                            (iVar6 = (intptr_t)FindPlayerVehicle_560da0(0xffffffff, 0), param_2 == iVar6)) &&
+                                                            (iVar6 = (intptr_t)FindPlayerVehicle(0xffffffff, false), param_2 == iVar6)) &&
           ((*(unsigned char*)((intptr_t)param_1 + 0x36) & 0xf8) != 0x28)))) {
         iVar6 = (unsigned int)g_c100bc * 400;
         g_c10210[iVar6] = g_c10210[iVar6] + 2;
@@ -9070,7 +9064,7 @@ void CVehicle::Func_71a820(unsigned int param_2, int param_3, char param_4) {
         if ((*(int*)&this->m_driver) != 0 && ((CPed*)(*(char**)&this->m_driver))->IsPlayer()) {
             int type = *(int*)((*(char**)&this->m_driver) + 0x598);
             if (type == 0 || type == 1) {
-                ((CPad*)GetPad(type))->StartShake(0xf0, 0xa0, 0);
+                ((CPad*)CPad::GetPad(type))->StartShake(0xf0, 0xa0, 0);
             }
         }
         if (param_3 == 1) {

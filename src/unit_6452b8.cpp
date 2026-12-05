@@ -9,6 +9,7 @@
 #include "PedGroup.h"
 #include "Event.h"
 #include "Weapon.h"
+#include "Common.h"
 #include "Pad.h"
 #include "Vehicle.h"
 #include "Wanted.h"
@@ -55,8 +56,6 @@ int RandomRange(int lo, int hi);                   // 0x407320
 // melee combos: 0x88 each, the anim group at +0x0 (unit_5d7270.cpp)
 void UseGunAnimFinishCB(void* assoc, void* task);                                                 // 0x63efa0
 bool Func_63dd30(CPed* ped, CEntity* target);                                                            // 0x63dd30
-char* FindPlayerPed(int player);                                                                         // 0x560ee0 the player's ped (-1: the current player)
-CWanted* FindPlayerWanted(int player);                                                                   // 0x560f00
 int Func_675820(CVehicle* veh, CPed* ped);                                                               // 0x675820 the ped's door
 bool Func_676ba0(void* veh, int door, int a);                                                            // 0x676ba0
 bool Func_6755e0(void* veh);                                                                             // 0x6755e0
@@ -396,14 +395,13 @@ CTask* gta_emit_BeHitWhileMoving(int a, int b) { return new CTaskSimpleBeHitWhil
 
 // 0x6461a0 target: ??_GCTaskSimpleBeHitWhileMoving@@UAEPAXI@Z
 
-CPad* GetPad(int i); // 0x550530
 
 // 0x6463d0
 void* CTaskComplexReactToAttack::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     field_c = 0;
     if (ped->IsPlayer() && field_10 > 9) {
-        CPad* pad = GetPad(0);
+        CPad* pad = CPad::GetPad(0);
         if (pad->field_10e == 0 && (pad->Func_5510a0() || pad->field_0 || pad->field_2 || pad->field_10 || pad->field_12 || pad->field_14 || pad->field_16))
             return new CTaskSimpleNone;
     }
@@ -483,9 +481,9 @@ CTask* CTaskComplexKillPedOnFoot::Func_646740(int type, CPed* ped) {
             return new CTaskComplexDestroyCar((CVehicle*)field_10->field_58c, 0, 0, 0);
         case 0x4ba: {
             CPed* target = field_10;
-            if ((char*)target == FindPlayerPed(0)) {
+            if ((char*)target == (char*)FindPlayerPed(0)) {
                 ped->Say(0x103, 0, 1.0f, 0, 0, 0);
-            } else if (!FindPedGroupOf(target) || (char*)FindPedGroupOf(field_10)->membership.GetLeader() != FindPlayerPed(0)) {
+            } else if (!FindPedGroupOf(target) || (char*)FindPedGroupOf(field_10)->membership.GetLeader() != (char*)FindPlayerPed(0)) {
                 ped->Say(0x102, 0, 1.0f, 0, 0, 0);
             }
             int time = RandomRange(0, 1500);

@@ -23,6 +23,7 @@
 #include "EventGroup.h"
 #include "FireMgr.h"
 #include "Pad.h"
+#include "Common.h"
 #include "AEAudioPlatform.h"
 #include "Camera.h"
 #include "DecisionMakers.h"
@@ -560,7 +561,6 @@ static float* EntityPos_46e2(char* e) { return *(char**)(e + 0x14) ? (float*)(*(
 void WorldAdd(char* e);                                         // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                  // 0x5829f0
 void ClearSpaceForMissionEntity_46e2(float* pos, void* entity); // 0x48bfe0
-char* FindPlayerWanted(int player);                             // 0x560f00
 static bool PedInVehicle_46e2(char* ped) { return (*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c); }
 char* PedPoolNew(unsigned size);            // 0x600990 CPed::operator new
 void* TaskNew(unsigned size);               // 0x639c00
@@ -1092,7 +1092,6 @@ void Func_701af0(char on);                                  // 0x701af0
 void Func_585ee0(bool off);                                 // 0x585ee0
 void ClearSpecificZonesToTriggerGangWar();                                         // 0x446f00
 void Func_44bb30(char a0);                                  // 0x44bb30
-char* FindPlayerWanted(int i);                         // 0x560f00
 void Func_4658a0();                                         // 0x4658a0
 void Func_407fb0(char a0);                                  // 0x407fb0
 void Func_45e7a0();                                         // 0x45e7a0
@@ -1103,7 +1102,6 @@ void SetSpecialCharDeletable(int slot);                     // 0x40c440
 int Func_46f730_46d3();                                     // 0x46f730
 void Func_74ec70(char a0);                                  // 0x74ec70
 void ResetGameLogicState(char keep);                        // 0x4441f0
-char* FindPlayerPed(int player);                            // 0x560ee0
 void Func_465150();                                         // 0x465150
 void SetHelpMessage(const char* text, int a, int b, int c); // 0x594cb0
 void CleanUpThisVehicle(char* veh);                         // 0x48bba0
@@ -1189,7 +1187,7 @@ void CMissionCleanup::Process() {
         if (s != 2 && s != 1)
             gCamera.Fade(0.5f, 1);
     }
-    *(unsigned short*)((char*)GetPad(zero.v) + 0x10e) &= 0xffdf;
+    *(unsigned short*)((char*)CPad::GetPad(zero.v) + 0x10e) &= 0xffdf;
     Func_706060(zero.v);
     Func_706e20();
     Func_701af0(1);
@@ -1208,7 +1206,7 @@ void CMissionCleanup::Process() {
     g_9e3a75 = zero.v;
     Func_44bb30(1);
     g_d13785 = zero.v;
-    *(float*)(FindPlayerWanted(-1) + 0x14) = 1.0f;
+    *(float*)((char*)FindPlayerWanted(-1) + 0x14) = 1.0f;
     CPickups::RemoveMissionPickUps();
     Func_4658a0();
     Func_407fb0(zero.v);
@@ -1280,9 +1278,9 @@ void CMissionCleanup::Process() {
     g_c10115_46d3 = 1;
     ((CPed*)gPlayerInfos[0].m_ped)->EnableSpeech();
     ((CPed*)gPlayerInfos[0].m_ped)->EnableAllSpeech();
-    GetPad(0)->Func_550470(0);
+    CPad::GetPad(0)->Func_550470(0);
     for (int k = 0x118; k <= 0x11f; k++)
-        ((char*)GetPad(0))[k] = 0;
+        ((char*)CPad::GetPad(0))[k] = 0;
     g_c10223_46d3 = 1;
     CTask* t = ((CTaskManager*)(*(char**)(((char*)gPlayerInfos[0].m_ped) + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);
     if (t) {
@@ -1293,7 +1291,7 @@ void CMissionCleanup::Process() {
     g_cb92d1 = 0;
     ResetGameLogicState(1);
     char s2 = g_9e2307;
-    if (s2 != 2 && s2 != 1 && *(int*)(FindPlayerPed(-1) + 0x530) != 0x37 && *(int*)(FindPlayerPed(-1) + 0x530) != 0x36)
+    if (s2 != 2 && s2 != 1 && *(int*)((char*)FindPlayerPed(-1) + 0x530) != 0x37 && *(int*)((char*)FindPlayerPed(-1) + 0x530) != 0x36)
         Func_465150();
     g_abbe25_46d3 = 0;
     gFireManager.ClearAllScriptFireFlags();
@@ -1799,7 +1797,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             int p = gScriptParams[0].iParam;
             bool r = false;
             if (*(int*)((char*)gPlayerInfos[p].m_ped + 0x530) == 0x32)
-                r = GetPad(p)->Func_5508c0();
+                r = CPad::GetPad(p)->Func_5508c0();
             UpdateCompareFlag(r);
             return 0;
         }
@@ -1847,7 +1845,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         }
         case 0xe1: // is button pressed (pad, button), not while pad 0 is disabled (+0x117)
             CollectParameters(2);
-            UpdateCompareFlag(((CRunningScript*)this)->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam) != 0 && !((char*)GetPad(0))[0x117]);
+            UpdateCompareFlag(((CRunningScript*)this)->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam) != 0 && !((char*)CPad::GetPad(0))[0x117]);
             return 0;
         case 0x107: { // create object (model, x, y, z) -> handle; a negative model is a used object
             CollectParameters(4);
@@ -1921,7 +1919,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             return 0;
         case 0x10f: // is wanted level greater (player, n)
             CollectParameters(2);
-            UpdateCompareFlag(*(int*)(FindPlayerWanted(gScriptParams[0].iParam) + 0x2c) > gScriptParams[1].iParam);
+            UpdateCompareFlag(*(int*)((char*)FindPlayerWanted(gScriptParams[0].iParam) + 0x2c) > gScriptParams[1].iParam);
             return 0;
         case 0x118: { // is char dead (no ped, or ped state 54..56)
             CollectParameters(1);

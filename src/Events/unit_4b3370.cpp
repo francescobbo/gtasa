@@ -1,3 +1,5 @@
+#include "Common.h"
+#include "Pad.h"
 #include <math.h>
 #include "DataGlobals.h"
 #include "ColSphere.h"
@@ -56,8 +58,6 @@ struct CObj_ca21e0 {
 };
 void* FindPedGroupOf(void* ped);                                // 0x6139f0
 bool PedsInSameGroup(void* a, void* b);                         // 0x613ac0
-char* FindPlayerPed(int i);                                     // 0x560ee0
-char* FindPlayerWanted(int i);                                  // 0x560f00
 bool Func_6399d0(CTask* t);                                     // 0x6399d0
 bool Func_60dae0(void* ped);                                    // 0x60dae0
 bool Func_62eac0(int model, void* pos);                         // 0x62eac0
@@ -1119,7 +1119,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
     if (INTEL(ped)->Func_61d280(0x4bf))
         return false;
     if (*(int*)((char*)ped + 0x598) == 6 && GetEventType() == 27) {
-        if (*(int*)(FindPlayerWanted(-1) + 0x2c))
+        if (*(int*)((char*)FindPlayerWanted(-1) + 0x2c))
             return false;
         if (field_14[0x34] != 5 || !Func_62eac0(*(short*)((char*)ped + 0x22), field_14 + 0x38))
             return false;
@@ -1195,7 +1195,7 @@ bool CEventAcquaintancePed::AffectsPedGroup(void* group) {
     if (GetEventType() == 0x27 || GetEventType() == 0x26) {
         if (m->GetLeader() && m->GetLeader()->IsPlayer())
             return false;
-        int idx = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
+        int idx = *(int*)(*(char**)((char*)FindPlayerPed(-1) + 0x480) + 0x38);
         if (((CPedGroup_4b3*)&gPedGroups)[idx].membership.IsMember(field_14))
             return false;
     }
@@ -1753,7 +1753,7 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
         if (type == 6) {
             if (otherType != 6)
                 continue;
-            char* playerData = *(char**)(FindPlayerPed(0) + 0x480);
+            char* playerData = *(char**)((char*)FindPlayerPed(0) + 0x480);
             char* wanted = playerData ? *(char**)playerData : 0;
             if (*(int*)(wanted + 0x2c))
                 continue;
@@ -2870,7 +2870,7 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
     int delay = 0;
     if (ev->GetEventType() == 36 || ev->GetEventType() == 37) {
         ev->Func_4bd620(group);
-        int idx = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
+        int idx = *(int*)(*(char**)((char*)FindPlayerPed(-1) + 0x480) + 0x38);
         if (!((CPedGroup_4b3*)&gPedGroups)[idx].membership.IsMember(ped) && *((unsigned char*)ped + 0x484) != 2 && (((CPed*)((CEventAcquaintancePed*)ev)->field_14)->field_46c & 0x100)) {
             delay = 5000;
             if (ev->field_e == 200)
@@ -3333,7 +3333,6 @@ killed:
     ped->field_540 = 0.0f;
 }
 
-char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 
 // 0x4bdb30
 void CDamageCalc::Func_4bdb30(CEntity* target, CDamageResponse* response, bool speech) {
@@ -3349,7 +3348,7 @@ void CDamageCalc::Func_4bdb30(CEntity* target, CDamageResponse* response, bool s
     Func_4bada0(ped, resp, speech);
     if (field_0) {
         CEntity* src = field_0;
-        if (src == (CEntity*)FindPlayerPed(-1) || (src = field_0, src == (CEntity*)FindPlayerVehicle_560da0(-1, false))) {
+        if (src == (CEntity*)FindPlayerPed(-1) || (src = field_0, src == (CEntity*)FindPlayerVehicle(-1, false))) {
             if (src != target && resp->field_0 + resp->field_4 > 3.0)
                 gPlayerInfos[gPlayerIndex].field_140++;
         }
@@ -3443,7 +3442,7 @@ bool CEventDamage::IsCriminalEvent() {
     if (e) {
         if (e->m_type == 3 && ((CPed*)e)->IsPlayer())
             return true;
-        if (((CEntity*)field_14)->m_type == 2 && (char*)((CVehicle*)field_14)->m_driver == FindPlayerPed(-1))
+        if (((CEntity*)field_14)->m_type == 2 && (char*)((CVehicle*)field_14)->m_driver == (char*)FindPlayerPed(-1))
             return true;
     }
     return false;
@@ -3681,7 +3680,6 @@ bool CEventRevived::AffectsPed(void* p) {
 }
 
 bool Func_469de0();  // 0x469de0
-CPad* GetPad(int i); // 0x550530
 
 // 0x4b6880
 CEventSexyVehicle::CEventSexyVehicle(CVehicle* v) {
@@ -3715,7 +3713,7 @@ bool CEventVehicleToSteal::AffectsPed(void* p) {
     if ((intptr_t)field_c == ((intptr_t)((CPed*)FindPlayerPed(-1))->field_58c)) {
         if (Func_469de0())
             return false;
-        if (GetPad(0)->field_10e & 0x20)
+        if (CPad::GetPad(0)->field_10e & 0x20)
             return false;
     }
     if ((ped->m_pedType == 0x14 && ((intptr_t)ped->field_58c) != (intptr_t)field_c) || (ped->m_pedType == 6 && (intptr_t)field_c == ((intptr_t)ped->field_58c)))
@@ -4189,7 +4187,7 @@ bool CEventVehicleDamage::IsCriminalEvent() {
     if (e) {
         if (e->m_type == 3 && ((CPed*)e)->IsPlayer())
             return true;
-        if (((CEntity*)field_18)->m_type == 2 && (char*)((CVehicle*)field_18)->m_driver == FindPlayerPed(-1))
+        if (((CEntity*)field_18)->m_type == 2 && (char*)((CVehicle*)field_18)->m_driver == (char*)FindPlayerPed(-1))
             return true;
     }
     return false;
@@ -4299,7 +4297,7 @@ bool CEventGunShot::AffectsPed(void* p) {
         return false;
     if (ped->m_pedType == 6 && (int)((CWanted*)FindPlayerWanted(-1))->field_2c > 0) {
         if (((CWanted*)FindPlayerWanted(-1))->Func_57b430(ped) || ((CWanted*)FindPlayerWanted(-1))->Func_57c1b0(ped)) {
-            if ((char*)field_14 != FindPlayerPed(-1))
+            if ((char*)field_14 != (char*)FindPlayerPed(-1))
                 return false;
         }
     }

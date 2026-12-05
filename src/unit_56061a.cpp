@@ -12,6 +12,9 @@
 #include "PlayerInfo.h"
 #include "Camera.h"
 #include "Sector.h"
+#include "Common.h"
+#include "PlayerPed.h"
+#include "Wanted.h"
 
 // Unit 0x56061a-0x560fe0 (no RTTI; end: low objmap boundary): matrix link list, FindPlayer* helpers.
 extern unsigned char gField_c100bc; // 0xc100bc: current player index
@@ -215,15 +218,15 @@ CVector* FindPlayerSpeed(int player) {
 // give its +0x58c; with b set the record's +0xb0 is preferred. NULL otherwise. Names from behaviour
 // would need more evidence: placeholders.
 // 0x560da0
-void* FindPlayerVehicle_560da0(int i, bool b) {
+CVehicle* FindPlayerVehicle(int i, bool b) {
     if (i < 0)
         i = gField_c100bc;
     char* ped = (char*)gPlayerInfos[i].m_ped;
     if (!ped || !(*(unsigned*)(ped + 0x46c) & 0x100))
         return 0;
     if (b && gPlayerInfos[i].m_pRemoteVehicle)
-        return gPlayerInfos[i].m_pRemoteVehicle;
-    return *(void**)(ped + 0x58c);
+        return (CVehicle*)gPlayerInfos[i].m_pRemoteVehicle;
+    return *(CVehicle**)(ped + 0x58c);
 }
 
 // Returns the player's current vehicle when occupied, otherwise the player ped.
@@ -259,18 +262,18 @@ char* Func_560e30(int player) {
 
 // player's ped (player -1: the current player)
 // 0x560ee0
-char* FindPlayerPed(int player) {
+CPlayerPed* FindPlayerPed(int player) {
     if (player < 0)
         player = gField_c100bc;
-    return (char*)gPlayerInfos[player].m_ped;
+    return gPlayerInfos[player].m_ped;
 }
 
 // ped (+4) of player i (current if < 0)
 // 0x560f00
-char* FindPlayerWanted(int i) {
+CWanted* FindPlayerWanted(int i) {
     if (i < 0)
         i = gPlayerIndex;
-    return *(char**)((char*)(gPlayerInfos + i) + 4);
+    return gPlayerInfos[i].m_PlayerData.m_pWanted;
 }
 
 extern char g_9e0c01;      // 0x9e0c01

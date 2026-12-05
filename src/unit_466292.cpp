@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "PedIntelligence.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -69,8 +70,6 @@ struct CQueuedRoadBlock_467 {
 };
 extern CQueuedRoadBlock_467 gQueuedRoadBlocks_abb448[16];                 // 0xabb448
 extern char* gPathNodes[];                                                // 0x9e7294 (ThePaths +0x804)
-char* FindPlayerWanted(int player);                                       // 0x560f00
-char* FindPlayerVehicle_560da0(int player, bool b);                       // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                // 0x560ce0
 bool GetRoadBlockNodeInfo(unsigned node, float* width, CVector* dir); // 0x4658c0
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag);         // 0x466360
@@ -469,7 +468,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
 // 0x467280
 void GenerateRoadBlocks() {
-    if (!*(short*)(FindPlayerWanted(-1) + 0x1c) || !FindPlayerVehicle_560da0(-1, false))
+    if (!*(short*)((char*)FindPlayerWanted(-1) + 0x1c) || !FindPlayerVehicle(-1, false))
         gRoadBlocksActive = 0;
     else {
         if (!gRoadBlocksActive)
@@ -500,7 +499,7 @@ void GenerateRoadBlocks() {
             gRoadBlockDone[i] = 1;
             {
                 int r = rand() & 0x7f;
-                if (r >= *(unsigned short*)(FindPlayerWanted(-1) + 0x1c))
+                if (r >= *(unsigned short*)((char*)FindPlayerWanted(-1) + 0x1c))
                     continue;
                 float width;
                 CVector dir;

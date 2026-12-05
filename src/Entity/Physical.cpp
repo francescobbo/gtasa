@@ -1,4 +1,5 @@
 #include "PlayerInfo.h"
+#include "Common.h"
 #include <stdlib.h>
 #include "DataGlobals.h"
 #include "SurfaceInfos.h"
@@ -2246,7 +2247,6 @@ extern float gF_940058;                                                     // 0
 extern float gF_94005c;                                                     // 0x94005c (0.01, turn speed squared)
 float DotProduct(CVector* a, CVector* b);                               // 0x410150
 CVector* DivideVector(CVector* out, CVector* v, float f);                   // 0x4102e0 out = v / f
-char* FindPlayerPed(int player);                                            // 0x560ee0
 extern float gF_9400cc;                                                     // 0x9400cc (4.0)
 extern float gF_9400d0;                                                     // 0x9400d0 (0.2)
 extern char g_9e0c8e;                                                       // 0x9e0c8e
@@ -2255,7 +2255,6 @@ void Func_738a10(CEntity* e, float f);                                      // 0
 void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0x739910
 void CreateSomeMoney(CVector pos, int a);                                       // 0x45d0c0
 void IncrementStat(unsigned short stat, float v);                           // 0x572cd0
-void* FindPlayerVehicle_560da0(int i, bool b);                              // 0x560da0
 extern unsigned char gPlayerIndex;                                          // 0xc100bc current player
 static inline int gScanIdx_559() { return gPlayerIndex; }
 
@@ -2579,9 +2578,9 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
             }
         }
         if (g_9e0c8e) {
-            if ((CPhysical*)FindPlayerVehicle_560da0(-1, false) == this && (other->m_typeStatus & 7) == 2 && ((char*)other)[0x4a4] != 2)
+            if ((CPhysical*)FindPlayerVehicle(-1, false) == this &&(other->m_typeStatus & 7) == 2 && ((char*)other)[0x4a4] != 2)
                 other->m_physicalFlags &= ~2u;
-            if ((CPhysical*)FindPlayerVehicle_560da0(-1, false) == other && (m_typeStatus & 7) == 2 && ((char*)this)[0x4a4] != 2)
+            if ((CPhysical*)FindPlayerVehicle(-1, false) == other &&(m_typeStatus & 7) == 2 && ((char*)this)[0x4a4] != 2)
                 m_physicalFlags &= ~2u;
         }
         if (!(m_physicalFlags & 4))

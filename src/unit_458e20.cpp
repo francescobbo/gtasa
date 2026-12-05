@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Object.h"
 #include "rw_min.h"
 #include "Pickups.h"
@@ -668,7 +669,6 @@ void CPickups::RemovePickUp(int handle) {
 
 extern int g_9f505c_45d, g_9f5058_45d;                // 0x9f505c, 0x9f5058
 extern unsigned char gCurrentPlayer_45d;              // 0xc100bc
-char* FindPlayerVehicle_45d(int player, bool remote); // 0x560da0
 extern float gTimeStep;                               // 0xc0fd50
 extern unsigned short gPickupModel_93fe24, gPickupModel_93fe48, gPickupModel_93fe50, gPickupModel_93fe58,
     gPickupModel_93fe5c, gPickupModel_93fe60, gPickupModel_93fe6c, gPickupModel_93fe70, gPickupModel_93fe74,
@@ -692,7 +692,6 @@ char* GetWeaponInfo_45b(int wt, int skill);                                     
 char Func_458cd0(int slot);                                                                                 // 0x458cd0
 char Func_469de0_45b();                                                                                     // 0x469de0
 char Func_54d7c0();                                                                                         // 0x54d7c0
-char* FindPlayerVehicle_45b(int player, bool remote);                                                       // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                  // 0x560ce0
 static inline CVector* PosOf_45b(void* e) {
     CEntity* p = (CEntity*)e;
@@ -917,9 +916,9 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                         }
                         if (!CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(wt))
                             touch = false;
-                        else if (!GetPad(0)->Func_5510a0() && g_914870_458 && !(m_nFlags & 4)) {
+                        else if (!CPad::GetPad(0)->Func_5510a0() && g_914870_458 && !(m_nFlags & 4)) {
                             const char* key = 0;
-                            switch ((*(unsigned short*)&(GetPad(0))->field_10a)) {
+                            switch ((*(unsigned short*)&(CPad::GetPad(0))->field_10a)) {
                                 case 0:
                                 case 1: key = "PU_CF1"; break;
                                 case 2: key = "PU_CF3"; break;
@@ -947,7 +946,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
         if (m == gPickupModel_93fe50 && pedp->field_540 > gPlayerInfos[player].m_nMaxHealth - 0.2)
             goto done;
         if (m == gPickupModel_93fe58) {
-            char* p0 = FindPlayerPed(0);
+            char* p0 = (char*)FindPlayerPed(0);
             char* wanted = *(char***)(p0 + 0x480) ? **(char***)(p0 + 0x480) : 0;
             if (!*(int*)(wanted + 0x2c))
                 goto done;
@@ -962,7 +961,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
             goto done;
         m = ((CEntity*)m_pObject)->m_modelIndex;
         if (m != gPickupModel_93fe70 && m != gPickupModel_93fe74 && m_nPickupType != 0x15 && m != gPickupModel_93fe24)
-            GetPad(0)->StartShake(0x78, 100, 0);
+            CPad::GetPad(0)->StartShake(0x78, 100, 0);
         wt = CPickups::WeaponForModel(((CEntity*)m_pObject)->m_modelIndex);
         const char* key;
         int a1, a2, a3;
@@ -982,7 +981,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                     } else if (((CEntity*)m_pObject)->m_modelIndex == gPickupModel_93fe60 && vehicle) {
                         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
                         g_9f0038_45b = 1;
-                        g_9f0034_45b = FindPlayerVehicle_45b(-1, false);
+                        g_9f0034_45b = (char*)FindPlayerVehicle(-1, false);
                         g_9f5064_45b = *PosOf_45b(m_pObject);
                         g_9f0030_45b = gTimeMs;
                     }
@@ -1069,7 +1068,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                 goto message;
             }
             case 0x15:
-                if (GetPad(1)->Func_54fcf0() < 500) {
+                if (CPad::GetPad(1)->Func_54fcf0() < 500) {
                     gHudOn = 1;
                     AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
                     collected = true;
@@ -1125,13 +1124,13 @@ void CPickups::Update() {
             }
         }
     }
-    if (GetPad(0)->Func_5514a0())
+    if (CPad::GetPad(0)->Func_5514a0())
         g_9f505c_45d = 6;
     else
         g_9f505c_45d = g_9f505c_45d - 1 >= 0 ? g_9f505c_45d - 1 : 0;
     if (g_9f5058_45d)
         g_9f5058_45d = g_9f5058_45d - 1 >= 0 ? g_9f5058_45d - 1 : 0;
-    if (GetPad(0)->Func_5510a0())
+    if (CPad::GetPad(0)->Func_5510a0())
         g_9f505c_45d = 0;
     CPedIntelligence* tm = (CPedIntelligence*)gPlayerInfos[0].m_ped->m_intelligence;
     bool two = false;
@@ -1144,7 +1143,7 @@ void CPickups::Update() {
         if (!p->m_nPickupType || !(p->m_nFlags & 8))
             continue;
         if (one) {
-            if (p->Update(FindPlayerPed(-1), FindPlayerVehicle_45d(-1, false), gCurrentPlayer_45d)) {
+            if (p->Update((char*)FindPlayerPed(-1), (char*)FindPlayerVehicle(-1, false), gCurrentPlayer_45d)) {
                 int v = p->m_nReferenceIndex << 16 | i;
                 ms_PickUpsCollected[ms_CollectedPickUpIndex++] = v;
                 if (ms_CollectedPickUpIndex >= 20)
@@ -1153,7 +1152,7 @@ void CPickups::Update() {
             }
         }
         if (two && p->m_nPickupType && (p->m_nFlags & 8)) {
-            if (p->Update(FindPlayerPed(1), FindPlayerVehicle_45d(1, false), 1))
+            if (p->Update((char*)FindPlayerPed(1), (char*)FindPlayerVehicle(1, false), 1))
                 CPickups::AddToCollectedPickupsArray(i);
         }
     }
@@ -1861,7 +1860,7 @@ void ModifyStringLabelForControlSetting(char* param_1) {
     } while (cVar1 != '\0');
     iVar3 = (intptr_t)pcVar2 - (intptr_t)pcVar5;
     if ((2 < iVar3) && (param_1[iVar3 + -2] == '_')) {
-        pvVar4 = GetPad(0);
+        pvVar4 = CPad::GetPad(0);
         switch (*(unsigned short*)((intptr_t)pvVar4 + 0x10a)) {
             case 0:
             case 1:
@@ -2213,7 +2212,7 @@ char CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(int wt) {
     char* wi = GetWeaponInfo_45b(wt, 1);
     unsigned char flags = (unsigned char)(*(unsigned int*)(wi + 0x18) >> 1);
     if ((flags & 1) == 0) {
-        char* ped = FindPlayerPed(-1);
+        char* ped = (char*)FindPlayerPed(-1);
         if (((CPed*)ped)->GetIntelligence()->GetTaskJetPack() != 0)
             return 0;
     }
@@ -2745,7 +2744,7 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
     else
         v[0x428] &= ~0x10;
     WorldAdd((CEntity*)veh);
-    char* curVeh = FindPlayerVehicle_45b(-1, false);
+    char* curVeh = (char*)FindPlayerVehicle(-1, false);
     if (curVeh)
         curVeh[0x36] = (curVeh[0x36] & 7) | 0x48;
     unsigned int pIdx = gCurrentPlayer_45b;
@@ -2778,8 +2777,8 @@ void Func_45f2b0(void* vehicle) {
     else
         flags &= ~0x10;
     v[0x428] = flags;
-    if (FindPlayerVehicle_45b(-1, false)) {
-        char* curVeh = FindPlayerVehicle_45b(-1, false);
+    if ((char*)FindPlayerVehicle(-1, false)) {
+        char* curVeh = (char*)FindPlayerVehicle(-1, false);
         curVeh[0x36] = (curVeh[0x36] & 7) | 0x48;
     }
     if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle)

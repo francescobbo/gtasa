@@ -47,7 +47,6 @@ CVector CTaskComplexEnterCar::Func_65db50() {
     return r;
 }
 
-CPad* GetPad(int i);                     // 0x550530
 extern float gEnterCarCamStep_8b9644[3]; // 0x8b9644 per +0x29 mode
 extern float gEnterCarCamMax_8b9650[3];  // 0x8b9650 per +0x29 mode
 extern float gEnterCarCamAngle_8b9660;   // 0x8b9660 (0.1396 = 8 degrees)
@@ -62,9 +61,9 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     char* this_ = (char*)this;
     if (!field_c || ((CVehicle*)field_c)->m_nVehicleSubType == 3)
         return;
-    CPad* pad = GetPad(0);
+    CPad* pad = CPad::GetPad(0);
     if (ped->m_pedType == 1)
-        pad = GetPad(1);
+        pad = CPad::GetPad(1);
     if (!GetSubTask())
         return;
     if (GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x324 && GetSubTask()->GetTaskType() != 0x334 && GetSubTask()->GetTaskType() != 0x327 && GetSubTask()->GetTaskType() != 0x328)

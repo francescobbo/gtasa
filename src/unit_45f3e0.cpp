@@ -1,3 +1,5 @@
+#include "Common.h"
+#include "Pad.h"
 #include "VehPool.h"
 #include "StreamingInfo_407.h"
 #include "PedPool.h"
@@ -82,7 +84,6 @@ void Func_45f6b0() { g_914ac4 = 0; }
 void Func_45f6c0() { g_914ac4 = 1; }
 
 extern char g_bfc060;                                    // 0xbfc060
-char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 static float Clamp4_45f(float v) {
     if (4.0 < v)
         return 4.0f;
@@ -159,7 +160,7 @@ void tReplayVehicleBlock::StoreVehicle(char* v, int index) {
     b[0x2f] ^= ((char)(f >> 7) * 2 ^ b[0x2f]) & 2;
     b[0x2f] ^= ((char)(f >> 30) * 4 ^ b[0x2f]) & 4;
     b[0x2f] ^= ((char)(f >> 31) * 8 ^ b[0x2f]) & 8;
-    if (v == FindPlayerVehicle_560da0(-1, false) && g_bfc060)
+    if (v == (char*)FindPlayerVehicle(-1, false) && g_bfc060)
         b[0x2f] &= 0xfd;
     if (*(short*)(v + 0x22) == 0x1b0)
         b[0x23] = (char)(int)(*(float*)(v + 0x94c) * 40.764328002929688);
@@ -290,7 +291,6 @@ void MakeRecord13_460db0(const int* src, char* out) {
     *(short*)(out + 0x76) = (short)*(const float*)(src + 0x1d);
 }
 
-char* FindPlayerPed(int player);                     // 0x560ee0
 void StorePedAnimation_45f6d0(char* ped, char* out); // 0x45f6d0
 // a ped record (4): index, heading, its vehicle's pool index + 1 (when in one), animation (0x45f6d0 at
 // +4), compressed matrix +0x18, two shorts, health and flags
@@ -317,7 +317,7 @@ void RecordPed_460fb0(char* p, int index) {
     fl->a = *(unsigned*)(p + 0x1c) >> 7;
     fl->b = *(unsigned*)(p + 0x1c) >> 30;
     fl->c = *(unsigned*)(p + 0x1c) >> 31;
-    if (p == FindPlayerPed(-1) && g_bfc060)
+    if (p == (char*)FindPlayerPed(-1) && g_bfc060)
         b[0x31] &= 0xfe;
     if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c)) {
         char* v = *(char**)(p + 0x58c);
@@ -422,7 +422,6 @@ extern float g_914abc;                                  // 0x914abc
 extern char g_bd6f3e, g_c33994; // 0xbd6f3e, 0xc33994
 extern int g_9e22a4;                                    // 0x9e22a4
 extern unsigned gLastRecord_9f7504;                     // 0x9f7504
-char* GetPad(int i);                                    // 0x550530
 void Func_464d40();                                        // 0x464d40 playback step
 void RecordThisFrame_462de0();                             // 0x462de0
 void Func_464970(int a, float b, float c, float d, int e); // 0x464970
@@ -643,7 +642,7 @@ void RecordPedDeleted(char* p) {
 // stop a replay; in cutscenes, menus and the like playback ends and 0x462c70 runs
 // 0x464da0
 void UpdateReplay() {
-    if (g_bd6f3e || *(short*)(GetPad(0) + 0x10e) || g_c33994 || g_9e22a4) {
+    if (g_bd6f3e || *(short*)((char*)CPad::GetPad(0) + 0x10e) || g_c33994 || g_9e22a4) {
         if (gReplayMode == 1)
             Func_463900();
         Func_462c70();
@@ -1377,7 +1376,7 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
 
         if ((int)*(short*)(rec + 0x2e) != *(int*)(p + 0x4d4)) {
             *(int*)(p + 0x4d4) = (int)*(short*)(rec + 0x2e);
-            if (p == FindPlayerPed(-1))
+            if (p == (char*)FindPlayerPed(-1))
                 ((CPlayerPed*)p)->UpdatePlayerInfo();
         }
 
@@ -1632,9 +1631,9 @@ static __forceinline float ABS461(float x) { return x >= 0.0f ? x : -x; }
 // 0x461ff0
 void Func_461ff0() {
     if (g_9f74ac_45f != 0) {
-        GetPad(0);
+        CPad::GetPad(0);
         float dx = g_c007c4_45f * 0.005f;
-        GetPad(0);
+        CPad::GetPad(0);
         float dy = g_c007c8_45f * 0.005f;
         if (ABS461(dx) > 0.001f || ABS461(dy) > 0.001f) {
             if (g_9f749c_462 == 0) {
@@ -1657,8 +1656,8 @@ void Func_461ff0() {
             if (g_9f749c_462 != 0) {
                 g_9f74a8_45f += dx;
                 g_9f749c_462--;
-                GetPad(0);
-                if (g_c007b8_45f != 0 && (GetPad(0), g_c007b9_45f != 0)) {
+                CPad::GetPad(0);
+                if (g_c007b8_45f != 0 && (CPad::GetPad(0), g_c007b9_45f != 0)) {
                     g_9f74a0_45f += dy * 2.0f;
                     if (g_9f74a0_45f >= 15.0f)
                         g_9f74a0_45f = 15.0f;
@@ -1740,10 +1739,10 @@ void Func_461ff0() {
     }
     RwCameraSetNearClipPlane(gRwCamera, 70.0f);
     if (g_9f749c_462 != 0) {
-        CPed* p = (CPed*)(FindPlayerPed(-1));
+        CPed* p = (CPed*)((char*)FindPlayerPed(-1));
         if (((char*)p))
             p->m_flags |= 0x80u;
-        CVehicle* v = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
+        CVehicle* v = (CVehicle*)((char*)FindPlayerVehicle(-1, false));
         if (((char*)v))
             *(unsigned int*)(((char*)v) + 0x1c) |= 0x80u;
     }
@@ -1969,8 +1968,8 @@ void Func_463900() {
     g_bff250.CreateAllFxSystems();
     AudioEngine.SetEffectsMasterVolume(g_c33987_45f);
     AudioEngine.SetMusicMasterVolume(g_c33988_45f);
-    if (FindPlayerVehicle_560da0(-1, false) && ((*(unsigned char*)(FindPlayerVehicle_560da0(-1, false) + 0x36) & 0xf8) != 0x28)) {
-        ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->GetVehicleAudio().TurnOnRadioForVehicle();
+    if ((char*)FindPlayerVehicle(-1, false) && ((*(unsigned char*)((char*)FindPlayerVehicle(-1, false) + 0x36) & 0xf8) != 0x28)) {
+        ((CVehicle*)(char*)FindPlayerVehicle(-1, false))->GetVehicleAudio().TurnOnRadioForVehicle();
         AudioEngine.RetuneRadio((unsigned char)g_9f748c_45f);
     }
 }
@@ -2371,7 +2370,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     g_9f74ad_462 = 0;
     g_9f74ac_45f = 1;
     g_9f749c_462 = 0;
-    if (FindPlayerVehicle_560da0(-1, false) != 0) {
+    if ((char*)FindPlayerVehicle(-1, false) != 0) {
         g_9f748c_45f = AERadioTrackManager.GetCurrentRadioStationID();
         AudioEngine.StopRadio(0, 0);
     } else {

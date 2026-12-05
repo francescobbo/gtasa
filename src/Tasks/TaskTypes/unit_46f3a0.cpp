@@ -1,4 +1,6 @@
 #define TASK_DTOR_EXTERN // ~CTaskComplexJump / ~CTaskComplexUseClosestFreeScriptedAttractor are called, not inlined, here
+#include "Common.h"
+#include "Pad.h"
 #include "ScriptParam.h"
 #include "BaseModelInfo.h"
 #include "PedScriptedTaskRecord.h"
@@ -819,7 +821,6 @@ void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in plac
 void RequestCarRecording(int number);       // 0x45e650 car recording requested
 bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded
 extern CAudioEngine gAudio;                  // 0x93c998
-char* GetPad(int i);                         // 0x550530
 int Func_586840(const char* name, int type); // 0x586840 navigation zone index by name
 int Func_4a0d60_lb9(int a, int b);                        // 0x4a0d60
 char* Func_4a0d20_lb9(int i);                             // 0x4a0d20
@@ -1463,7 +1464,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x7cc: // pad (index) +0x119 = !param
             CollectParameters(2);
-            GetPad(gScriptParams[0].iParam)[0x119] = gScriptParams[1].iParam ? 0 : 1;
+            ((char*)CPad::GetPad(gScriptParams[0].iParam))[0x119] = gScriptParams[1].iParam ? 0 : 1;
             return 0;
         case 0x7af: // get player group (player) -> group handle
             CollectParameters(1);

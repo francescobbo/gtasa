@@ -90,7 +90,6 @@ extern char g_bd6f3d;                                 // 0xbd6f3d
 extern unsigned char gClockHours;                     // 0xbfd4c7 (the clock hour, judging by the once-per-change counter)
 extern char g_c017fc;                                 // 0xc017fc
 extern unsigned char g_c017fd;                        // 0xc017fd
-CPad* GetPad(int i);                                  // 0x550530
 extern CText gText;                                   // 0x949960
 void SetHelpMessage(const char* text, int, int, int); // 0x594cb0
 float GetStatValue(unsigned short a0);                // 0x56f540
@@ -106,7 +105,7 @@ void CPlayerInfo::Func_561310() {
     static unsigned char lastHour = gClockHours; // 0xc017fe
     char* b = (char*)this;
     b[0x146] = 0;
-    if ((GetPad(0))->field_10e || g_c3647b || gCameraWideScreenOn || g_bd6f3d || CGameLogic_IsCoopGameGoingOn() || d[0x2c])
+    if ((CPad::GetPad(0))->field_10e || g_c3647b || gCameraWideScreenOn || g_bd6f3d || CGameLogic_IsCoopGameGoingOn() || d[0x2c])
         return;
     CPed* ped = (CPed*)d[0];
     if (!ped || ped->m_attachedTo)
@@ -123,7 +122,7 @@ void CPlayerInfo::Func_561310() {
         if (gClockHours == lastHour)
             return;
         ped->Say(0x151, 0, 1.0f, 0, 0, 0);
-        GetPad(0)->StartShake(400, 0x6e, 0);
+        CPad::GetPad(0)->StartShake(400, 0x6e, 0);
         b[0x146] = 1;
         if (!g_c017fc) {
             SetHelpMessage(gText.Get("NOTEAT"), 1, 0, 1);
@@ -726,7 +725,7 @@ void CPlayerInfo::Func_5626e0(int player) {
     if (gReplayMode == 1)
         return;
     char* b = (char*)this;
-    CPad* pad = GetPad(player);
+    CPad* pad = CPad::GetPad(player);
     CPed* ped = (CPed*)d[0];
     CVehicle* veh;
     if (b[0xd4] && (ped->field_46c & 0x100) && (veh = ped->field_58c, veh->m_modelIndex == 0x1a4 || veh->m_modelIndex == 0x1b6) && veh->m_driver == ped && veh->m_nNumPassengers > 0) {
@@ -947,7 +946,7 @@ void CPlayerInfo::Func_5626e0(int player) {
     } else if (0.0f < *(float*)(cur + 0xd4)) {
         CPedIntelligence* in = (CPedIntelligence*)((CPed*)d[0])->m_intelligence;
         if (in->GetTaskSwim()) {
-            if (((CPad*)GetPad(0))->Func_550650() || ((CPad*)GetPad(0))->GetAccelerate())
+            if (((CPad*)CPad::GetPad(0))->Func_550650() || ((CPad*)CPad::GetPad(0))->GetAccelerate())
                 IncrementStat(0x1a, *(float*)((char*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped + 0xd4));
         } else if (((CPedIntelligence*)((CPed*)d[0])->m_intelligence)->GetTaskJetPack())
             IncrementStat(0xad, (float)(gTimeStep * 16.0));

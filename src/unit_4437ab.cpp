@@ -2,6 +2,7 @@
 #include "DataGlobals.h"
 #include "Weapon.h"
 #include "Pad.h"
+#include "Common.h"
 #include "EntryExit.h"
 #include "QuadTreeNode.h"
 #include "PtrList.h"
@@ -24,12 +25,10 @@ extern char g_9e2212;                                        // 0x9e2212
 extern char g_bfcdb8;                                        // 0xbfcdb8
 extern float gCamFront_bfcdcc, gCamFrontY;                   // 0xbfcdcc, 0xbfcdd0
 extern char gCamMat[], gCamMatrix2[];                        // 0xbfce94, 0xbfcedc
-char* GetPad(int i);                                         // 0x550530
 int CGameLogic_IsCoopGameGoingOn();                                           // 0x444000
 bool GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
 void PlaceMarkerCone(char* id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
-char* FindPlayerPed(int player);                                                                 // 0x560ee0
 void operator_delete_arr_443(void* p);                                                           // 0x8533b5
 void operator_delete_443(void* p);                                                               // 0x8534bd
 void Func_441cc0(char flag);                                                                     // 0x441cc0
@@ -105,7 +104,7 @@ void ShutdownEntryExitsLevel_443870() {
 // 0x443960
 void UpdateEntryExits() {
     char busy = 0;
-    if (g_bd6f3e || *(short*)(GetPad(0) + 0x10e) || CGameLogic_IsCoopGameGoingOn() || gReplayMode == 1 || g_9e2212)
+    if (g_bd6f3e || *(short*)((char*)CPad::GetPad(0) + 0x10e) || CGameLogic_IsCoopGameGoingOn() || gReplayMode == 1 || g_9e2212)
         busy = 1;
     if (!g_9e22a4) {
         CPtrListLocal list;

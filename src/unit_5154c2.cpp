@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Common.h"
 #include "DataGlobals.h"
 #include "Camera.h"
 #include "Cam.h"
@@ -28,7 +29,6 @@ extern char g_bfc472_516;       // 0xbfc472: camera +0x2a (a cut this frame)
 #define W(o) (*(short*)(this_ + (o)))
 #define D(o) (*(int*)(this_ + (o)))
 #define F(o) (*(float*)(this_ + (o)))
-char* GetPad(int i); // 0x550530 (unit_5483f0.cpp; returns the 0x134-byte pad record)
 
 // entries with a ped whose +0x40 flag 0x100 is clear and both bytes 0
 // 0x515a70
@@ -229,7 +229,7 @@ void CIdleCam::Func_516700(bool a) {
     (*(float*)&this->pad_74[12]) = -1.0f;
     (*(float*)&this->pad_4[32]) = 1.0f;
     if (a)
-        *(int*)(GetPad(0) + 0x120) = gTimeMs;
+        *(int*)((char*)CPad::GetPad(0) + 0x120) = gTimeMs;
 }
 
 extern float gTimeStep; // 0xc0fd50
@@ -237,11 +237,11 @@ extern float gTimeStep; // 0xc0fd50
 // 0x5167b0
 void CIdleCam::Func_5167b0() {
     char* this_ = (char*)this;
-    if (this->m_LastTimePadTouched == *(int*)(GetPad(0) + 0x120)) {
+    if (this->m_LastTimePadTouched == *(int*)((char*)CPad::GetPad(0) + 0x120)) {
         this->m_IdleTickerFrames += (int)(gTimeStep / 50.0 * 1000.0);
         return;
     }
-    this->m_LastTimePadTouched = *(int*)(GetPad(0) + 0x120);
+    this->m_LastTimePadTouched = *(int*)((char*)CPad::GetPad(0) + 0x120);
     this->m_IdleTickerFrames = 0;
 }
 
@@ -531,7 +531,7 @@ bool CCam::Func_516af0(CVector* pos, float heading) {
     if (fabs(diff) > 0.34906578f && forward && !g_bfc4a0)
         m_bFixingBeta = 1;
     char look;
-    if (((CPad*)GetPad(0))->Func_550850() || ((CPad*)GetPad(0))->Func_5508a0() || ((CPad*)GetPad(0))->Func_5507b0() || ((CPad*)GetPad(0))->Func_5507f0() || m_nDirectionWasLooking == 3) {
+    if (((CPad*)CPad::GetPad(0))->Func_550850() || ((CPad*)CPad::GetPad(0))->Func_5508a0() || ((CPad*)CPad::GetPad(0))->Func_5507b0() || ((CPad*)CPad::GetPad(0))->Func_5507f0() || m_nDirectionWasLooking == 3) {
         look = g_bfc462;
     } else {
         look = 1;

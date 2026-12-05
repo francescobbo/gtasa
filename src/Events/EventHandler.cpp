@@ -15,6 +15,7 @@
 #include "Task.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "Common.h"
 #include <math.h>
 #include "BaseModelInfo.h"
 #include "Speech.h"
@@ -1381,7 +1382,6 @@ leave:
     field_24 = t;
 }
 
-char* FindPlayerPed(int player); // 0x560ee0
 static CTask* FleeScene_4cca(char* veh) {
     CTask* t = new CTaskComplexCarDriveMission((int)veh, 0, 1, 2, 40.0f);
     if (t) {
@@ -1430,7 +1430,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
             if (type != 3 && type != 2)
                 return;
             void* src = ev->GetSourceEntity();
-            if (FindPlayerPed(-1) == src && Func_469de0() && *(char*)(ped + 0x484) == 1 && e->field_1c == 0x31) {
+            if ((char*)FindPlayerPed(-1) == src && Func_469de0() && *(char*)(ped + 0x484) == 1 && e->field_1c == 0x31) {
                 field_24 = FleeScene_4cca(*(char**)(ped + 0x58c));
                 return;
             }

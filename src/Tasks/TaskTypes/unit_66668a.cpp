@@ -1,4 +1,5 @@
 // units.txt row 0x66668a-0x667c00 (car drive task helpers). Placeholder names.
+#include "Common.h"
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -24,7 +25,6 @@ bool Func_675530(void* veh, int door);                                          
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
 float RandomFloat(float lo, float hi);                                                  // 0x41cc40
 int RandomRange(int lo, int hi);                                                        // 0x407320
-CPed* FindPlayerPed(int player);                                                        // 0x560ee0
 extern float g_d0d074;                                                                  // 0xd0d074
 extern const CVector g_8b9c00_667;                                                      // 0x8b9c00 (0, 0, 1)
 extern const CVector g_8b9c0c_667;                                                      // 0x8b9c0c (1, 0, 0)
@@ -247,7 +247,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
 // player drives it, the ped is a cop or has a 0x338 task
 // 0x6675d0
 void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
-    CPed* player = FindPlayerPed(0);
+    CPed* player = (CPed*)FindPlayerPed(0);
     if (ped->field_58c->m_driver == player)
         return;
     if (ped->m_pedType == 6)

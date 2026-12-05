@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "AEAudioPlatform.h"
 #include "AEAudioGameState.h"
 #include "AEAudioHardware.h"

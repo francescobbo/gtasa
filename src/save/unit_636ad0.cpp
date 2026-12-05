@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Common.h"
 #include "Pickups.h"
 #include "DataGlobals.h"
 #include "Camera.h"
@@ -204,7 +205,6 @@ extern unsigned char g_c1021f;                  // 0xc1021f
 extern unsigned char g_c100bc;                  // 0xc100bc: current player index
 extern char g_c10214[];                         // 0xc10214
 extern char g_9e2631;                           // 0x9e2631
-char* FindPlayerPed(int player);                // 0x560ee0
 void LoadCollisionAroundCamera();                             // 0x410790
 void LoadSceneCollision(char* pos);                    // 0x40ff50
 void Func_40fd60(char* pos);                    // 0x40fd60

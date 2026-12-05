@@ -1,3 +1,5 @@
+#include "Common.h"
+#include "Pad.h"
 #include "Placeable.h"
 #include "AEAudioPlatform.h"
 #include "RdataConsts.h"
@@ -313,7 +315,7 @@ void Func_765b40(int a, int b, const char* c) {
     while (g_ca3dbc == 0) {
         Func_765890(a, b, c);
         Func_552d70();
-        GetPad(0);
+        CPad::GetPad(0);
         if (g_c00748 != 0 && g_c004d8 == 0) break;
     }
     g_ca3dbc = 0;

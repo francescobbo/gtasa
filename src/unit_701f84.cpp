@@ -8,7 +8,9 @@
 #include "events/EventClasses.h"
 #include <math.h>
 #include "Vector.h"
+#include "Common.h"
 #include "Ped.h"
+#include "PlayerPed.h"
 #include "Vehicle.h"
 #include "Plane.h"
 #include "Automobile.h"
@@ -28,8 +30,6 @@ extern int gPlaneModel_cb9184;                     // 0xcb9184
 extern char g_bd6f3e;                              // 0xbd6f3e
 extern char g_c98fcc;                              // 0xc98fcc
 extern short gWeatherRegion;                       // 0xd0d064
-CPed* FindPlayerPed(int n);                        // 0x560ee0
-CVehicle* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
 int CountAircraft_7018c0();                        // 0x7018c0
 bool Func_701910();                                // 0x701910
 bool Func_701a30();                                // 0x701a30
@@ -226,11 +226,11 @@ static void CreateAircraft_702() {
 
 // player vehicle kind (0x70b040) 3 or 5
 static inline bool PlayerVehicleKind35_702() {
-    if (!FindPlayerVehicle_560da0(-1, false))
+    if (!FindPlayerVehicle(-1, false))
         return false;
-    if (FindPlayerVehicle_560da0(-1, false)->Func_70b040() == 3)
+    if (FindPlayerVehicle(-1, false)->Func_70b040() == 3)
         return true;
-    return FindPlayerVehicle_560da0(-1, false)->Func_70b040() == 5;
+    return FindPlayerVehicle(-1, false)->Func_70b040() == 5;
 }
 
 // every 32 frames: creates the chosen aircraft once its model is loaded, or chooses one: a police
@@ -255,11 +255,11 @@ void PlaneGeneration() {
         gLastPlaneTime = gTimeMs;
         return;
     }
-    if (FindPlayerPed(-1)->GetWantedLevel() > 3 && FindPlayerVehicle_560da0(-1, false)) {
-        int t = ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_nVehicleSubType;
-        if ((t == 4 || ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_nVehicleSubType == 3) &&
-            ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_modelIndex != 0x241 &&
-            ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_modelIndex != 0x250 &&
+    if (FindPlayerPed(-1)->GetWantedLevel() > 3 && FindPlayerVehicle(-1, false)) {
+        int t = ((CVehicle*)FindPlayerVehicle(-1, false))->m_nVehicleSubType;
+        if ((t == 4 || ((CVehicle*)FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3) &&
+            ((CVehicle*)FindPlayerVehicle(-1, false))->m_modelIndex != 0x241 &&
+            ((CVehicle*)FindPlayerVehicle(-1, false))->m_modelIndex != 0x250 &&
             gTimeMs > gLastPlaneTime + 60000) {
             int k = 0;
             for (int i = gVehiclePool->size; i != 0;) {

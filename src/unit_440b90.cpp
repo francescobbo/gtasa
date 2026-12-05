@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Matrix.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -682,7 +683,6 @@ extern float gCastDraft_8a2460;           // 0x8a2460
 extern int gCastDraft_d19d28;             // 0xd19d28
 extern unsigned int gCastDraft_9e2218;    // 0x9e2218
 int CastBulkCall_56ae40(int, float, int); // 0x56ae40
-void* FindPlayerPed(int);           // 0x560ee0
 
 // 0x441770
 void Func_441770() {
@@ -694,7 +694,7 @@ void Func_441770() {
 
     piVar5 = &gCastDraft_d19d28;
     iVar2 = CastBulkCall_56ae40((intptr_t)(piVar5), (float)(gCastDraft_8a2460), (int)(0));
-    pvVar3 = FindPlayerPed((int)(-1));
+    pvVar3 = FindPlayerPed(-1);
     iVar4 = 0;
     g_9e22b4 = 0;
     if (iVar2 != 0) {

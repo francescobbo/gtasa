@@ -4,6 +4,7 @@
 #include "PedGroup.h"
 #include "RdataConsts.h"
 #include "Clothes.h"
+#include "Common.h"
 #include <new>
 #include "DamageCalc.h"
 #include "AttractorScanner.h"
@@ -77,7 +78,6 @@ void CEntityScanner::Clear() {
 
 extern unsigned short gScanCode;         // 0xc100c0
 void ClearScanCodes();                   // 0x57c660 (when the scan code wraps)
-char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
 // every `period` frames: the 16 nearest entities of list `list` (0..2) within the ped's range
 // (the larger of intelligence +0xbc / +0xc0), from the repeat sectors round the ped
 // 0x61bc40
@@ -90,7 +90,7 @@ void CEntityScanner::ScanForEntitiesInRange(int list, CPed* ped) {
     if (!due)
         return;
     this->Clear();
-    bool isPlayer = (char*)ped == FindPlayerPed(-1);
+    bool isPlayer = (char*)ped == (char*)FindPlayerPed(-1);
     char* in = (char*)ped->m_intelligence;
     float range = *(float*)(in + 0xc0) < *(float*)(in + 0xbc) ? *(float*)(in + 0xbc) : *(float*)(in + 0xc0);
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1056,7 +1056,6 @@ CInterestingEvents::CInterestingEvents() {
 extern unsigned char gActiveCam;                                                                         // 0xbfc4a1 the active camera
 extern char g_bfc758_61e[];                                                                              // 0xbfc758 the cameras' source (+ 0x238 each)
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
-char* FindPlayerPed(int player);                                                                         // 0x560ee0
 // 0x61e970
 void CInterestingEvents::Add(int what, CPed* ped) {
     if (!(field_12c & 1) || !ped)

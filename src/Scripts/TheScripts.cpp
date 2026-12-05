@@ -64,6 +64,7 @@
 #include "Brains.h"
 #include "Weapon.h"
 #include "Pad.h"
+#include "Common.h"
 #include "Object.h"
 #include "AttrMgr.h"
 #include "AnimManager.h"
@@ -157,7 +158,6 @@ char Func_43d6d0_89b(char* ped, int a);                                         
 int Func_5bbd20(int a);                                                             // 0x5bbd20
 extern CPlayerInfo gPlayers_c100d0_8f7[];                                           // 0xc100d0
 char* FindSmallestZone(float* pos, char skipFlagged);                               // 0x585d70
-CPad* GetPad(int i);                                                                // 0x550530
 void Func_59ee00_8ee(int menu, int col, int row, const char* text, int n1, int n2); // 0x59ee00 menu item text
 void Func_43d030_89c(char* ped, int a);                                             // 0x43d030
 void ReleaseMissionObject(char* o);                                             // 0x48bbe0 object no longer needed
@@ -192,7 +192,6 @@ void IncrementStat_a10(unsigned short stat, float v);                    // 0x57
 void Func_707630_a07(char* v);                                           // 0x707630
 extern CText gText_a19;                                                  // 0x949960
 void Func_594c80(int v, int force);                                      // 0x594c80
-CWanted* FindPlayerWanted(int i);                                    // 0x560f00
 void Func_59eca0_a23(unsigned char a, unsigned char b, unsigned char c); // 0x59eca0
 void Func_43d3e0(int a);                                                 // 0x43d3e0
 extern char g_c3396c;                                                    // 0xc3396c
@@ -219,7 +218,6 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
 int Func_586840(const char* name, int type);            // 0x586840 navigation zone index by name
 extern int g_9147a8_8b3;                                // 0x9147a8
 extern char g_9e2212;                                   // 0x9e2212
-CPed* FindPlayerPed(int i);                         // 0x560ee0
 void SetCoordBlipAppearance(unsigned handle, char v); // 0x5a1030
 // 0x47a1c0
 char CRunningScript::ProcessCommands2200To2299(int command) {
@@ -431,9 +429,9 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
         }
         case 0x8f4: { // player's record +0x43 = param; then followers of the player's group beyond (count - record +0x43) removed
             CollectParameters(1);
-            (*(char*)&((FindPlayerPed(-1))->m_playerData)->m_nScriptLimitToGangSize) = (char)gScriptParams[0].iParam;
-            int idx = ((FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup;
-            CPlayerPedData* rec = (FindPlayerPed(-1))->m_playerData;
+            (*(char*)&(((CPed*)FindPlayerPed(-1))->m_playerData)->m_nScriptLimitToGangSize) = (char)gScriptParams[0].iParam;
+            int idx = (((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup;
+            CPlayerPedData* rec = ((CPed*)FindPlayerPed(-1))->m_playerData;
             CPedGroupMembership* g = &gPedGroups[idx].membership;
             int n = g->CountFollowers() - (unsigned char)(*(char*)&rec->m_nScriptLimitToGangSize);
             if (n > 0)
@@ -444,7 +442,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             ((CPlayerPed*)FindPlayerPed(-1))->Func_6270d0();
             return 0;
         case 0x8f6: // 0x627140 on the current player ped
-            FindPlayerPed(-1)->Func_627140();
+            ((CPed*)FindPlayerPed(-1))->Func_627140();
             return 0;
         case 0x8fb: // 0x5a1030 (param 0, param 1 as a byte)
             CollectParameters(2);
@@ -1448,7 +1446,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             return 0;
         case 0x901: // pad (param 0) +0x11e = param 1 ? 0 : 1
             CollectParameters(2);
-            ((CPad*)GetPad(gScriptParams[0].iParam))->m_bDisablePlayerJump = gScriptParams[1].iParam ? 0 : 1;
+            ((CPad*)CPad::GetPad(gScriptParams[0].iParam))->m_bDisablePlayerJump = gScriptParams[1].iParam ? 0 : 1;
             return 0;
         case 0x947: // ped (handle) says phrase (param 1) -> the result
             CollectParameters(2);
@@ -1966,7 +1964,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         }
         case 0x960: // pad (param 0) +0x11f = param 1 ? 0 : 1
             CollectParameters(2);
-            ((CPad*)GetPad(gScriptParams[0].iParam))->m_bDisablePlayerDisplayVitalStats = gScriptParams[1].iParam ? 0 : 1;
+            ((CPad*)CPad::GetPad(gScriptParams[0].iParam))->m_bDisablePlayerDisplayVitalStats = gScriptParams[1].iParam ? 0 : 1;
             return 0;
         case 0x964: { // a menu (title label, "DUMMY" none; x, y, width scaled from 640x448; 4 more) -> its id
             char label[8];
@@ -2209,7 +2207,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         }
         case 0x992: // pad (param 0) +0x11d = param 1 ? 0 : 1
             CollectParameters(2);
-            ((CPad*)GetPad(gScriptParams[0].iParam))->m_bDisablePlayerCycleWeapon = gScriptParams[1].iParam ? 0 : 1;
+            ((CPad*)CPad::GetPad(gScriptParams[0].iParam))->m_bDisablePlayerCycleWeapon = gScriptParams[1].iParam ? 0 : 1;
             return 0;
         case 0x9a2: { // object (handle) no longer needed, its atomics through 0x4cf2e0, +0x140 |= 0x400000
             CollectParameters(1);
@@ -2653,7 +2651,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
         }
         case 0xa31: // player ped (param 0) 0x6298c0(param 1 != 0)
             CollectParameters(2);
-            FindPlayerPed(gScriptParams[0].iParam)->Func_6298c0(gScriptParams[1].iParam != 0);
+            ((CPed*)FindPlayerPed(gScriptParams[0].iParam))->Func_6298c0(gScriptParams[1].iParam != 0);
             return 0;
         case 0xa35: { // vehicle (param 4) 0x445170 at position (x, y, z), heading param 3 (flag 0, arg 1)
             CollectParameters(5);
@@ -2751,9 +2749,9 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
                 gBrains.SwitchAllObjectBrainsWithThisID((unsigned char)gScriptParams[0].iParam, 0);
             return 0;
         case 0xa4a: // results: the floats 0xc007c4 and 0xc007c8 (after two reads of pad 0, sic)
-            GetPad(0);
+            CPad::GetPad(0);
             gScriptParams[0].fParam = g_c007c4_a4a;
-            GetPad(0);
+            CPad::GetPad(0);
             gScriptParams[1].fParam = g_c007c8_a4a;
             StoreParameters(2);
             return 0;
@@ -2851,10 +2849,8 @@ void Func_56be00(CVector* pos, float heading);                                  
 void LoadScene_f(float* pos);                                                           // 0x40fd60
 void StreamingEnableTimer();                                                            // 0x57a920
 extern char gSubtitles;                                                                 // 0xc3397c
-char* GetPad_f(int i);                                                                  // 0x550530 (the 0x134-byte pad record)
 extern char gRecs_cacafc_9e1[];                                                         // 0xcacafc (0xe0-byte records)
 char Func_7075a0_a06(char* v);                                                          // 0x7075a0
-CPed* FindPlayerPed(int i);                                                         // 0x560ee0
 extern CAudioEngine gAudio_9f1;                                                         // 0x93c998
 unsigned char Func_59f330_a22(unsigned char a, unsigned char b); // 0x59f330
 void DisableAllPedSpeech();                                      // 0x4eed40
@@ -2869,7 +2865,6 @@ extern char g_bffc44_47a;                      // 0xbffc44 (script-set flag; als
 // ---- commands 0x9c4.. (part 1 of 2): declarations (placeholder names, address-resolved)
 int Func_675820_9c(void* veh, void* ped);                                                                                    // 0x675820 the ped's door
 void ClearVehicleTarget(void* target);                                                                                   // 0x57f360
-CPed* FindPlayerPed(int i);                                                                                              // 0x560ee0
 void Func_445170_9e0(CVector pos, float heading, unsigned char flag, char* veh, char arg7);                                  // 0x445170
 void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
 void Func_441cc0_9e6(char flag);                                                                                             // 0x441cc0
@@ -2890,7 +2885,6 @@ void Func_44bb30_x1(int a);                                                     
 void Func_465120_x1(CVector v);                                                       // 0x465120
 void InsertNumbers(char* text, int a, int b, int c, int d, int e, int f, char* out); // 0x6cb9c0
 float Func_737a70_x1(const char* s, bool full, bool scriptText);                      // 0x737a70
-char* Func_560da0_x1(int player, bool b);                                             // 0x560da0
 // 0x47fef0
 char CRunningScript::ProcessCommands2500To2599(int command) {
     static const unsigned kCases_47fef0[100] = {
@@ -3175,10 +3169,10 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
                 CPed* p = (CPed*)(char*)FindPlayerPed(-1);
                 float* pos = p->m_matrix ? (float*)&p->m_matrix->pos : (float*)&p->m_placement;
                 gCamera.m_cams[gActiveCam_x1].Process_FollowPed_SA((CVector*)pos, 0.0f, 0.0f, 0.0f, true);
-            } else if (Func_560da0_x1(-1, false)) {
+            } else if (FindPlayerVehicle(-1, false)) {
                 unsigned short mode = gCamera.m_cams[gActiveCam_x1].m_nMode;
                 if (mode == 0x12 || mode == 0x16 || mode == 3) {
-                    CVehicle* p = (CVehicle*)Func_560da0_x1(-1, false);
+                    CVehicle* p = (CVehicle*)FindPlayerVehicle(-1, false);
                     float* pos = p->m_matrix ? (float*)&p->m_matrix->pos : (float*)&p->m_placement;
                     gCamera.m_cams[gActiveCam_x1].Process_FollowCar_SA((CVector*)pos, 0.0f, 0.0f, 0.0f, true);
                 }
@@ -3240,12 +3234,12 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             return 0;
         case 0x9d9: // clear the vehicle target of the current player ped
             CollectParameters(1);
-            ClearVehicleTarget(FindPlayerPed(-1));
+            ClearVehicleTarget((CPed*)FindPlayerPed(-1));
             return 0;
         case 0x9dd: { // remove followers of the player's group beyond (count - record +0x43 - param) (original: when > 0)
             CollectParameters(1);
-            int idx = ((FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup;
-            CPlayerPedData* rec = (FindPlayerPed(-1))->m_playerData;
+            int idx = (((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup;
+            CPlayerPedData* rec = ((CPed*)FindPlayerPed(-1))->m_playerData;
             CPedGroupMembership* g = &gPedGroups[idx].membership;
             int n = g->CountFollowers() - (unsigned char)(*(char*)&rec->m_nScriptLimitToGangSize) - gScriptParams[0].iParam;
             if (n > 0)
@@ -3404,7 +3398,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             return 0;
         case 0xa20: // player (param 0) ped 0x629740 (param 1 != 0)
             CollectParameters(2);
-            FindPlayerPed(gScriptParams[0].iParam)->Func_629740(gScriptParams[1].iParam != 0);
+            ((CPed*)FindPlayerPed(gScriptParams[0].iParam))->Func_629740(gScriptParams[1].iParam != 0);
             return 0;
         case 0x9f1: // audio 0x513520 (sound param 1, ped handle param 0)
             CollectParameters(2);
@@ -3489,7 +3483,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             g_c354d3 = (char)gScriptParams[0].iParam;
             return 0;
         case 0x9fa: // condition: pad 0 +0x117 == 1
-            UpdateCompareFlag(((CPad*)GetPad_f(0))->m_JustOutOfFrontEnd == 1);
+            UpdateCompareFlag(((CPad*)CPad::GetPad(0))->m_JustOutOfFrontEnd == 1);
             return 0;
         case 0x9e1: // model (param) info +0x4a record of 0xcacafc (0xe0 each)
             CollectParameters(1);
@@ -3554,7 +3548,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             return 0;
         case 0x9e7: // condition: pad (param) +0x10e bit 5 clear
             CollectParameters(1);
-            UpdateCompareFlag(~((*(char*)&((CPad*)GetPad_f(gScriptParams[0].iParam))->field_10e) >> 5) & 1);
+            UpdateCompareFlag(~((*(char*)&((CPad*)CPad::GetPad(gScriptParams[0].iParam))->field_10e) >> 5) & 1);
             return 0;
         case 0x9f5: // param ? 0x4eed40 : 0x4eed50
             CollectParameters(1);
@@ -3657,7 +3651,6 @@ static inline float HeadingRad_b3(float d) { // 0..360 degrees to radians
 }
 extern char gFadeInAfterMission; // 0xabb8f7
 // declarations for the commands written from the full linear decode (suffix _la)
-char* GetPad_la(int i);              // 0x550530
 extern CText gText_la;               // 0x949960
 void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5,
                  int n6); // 0x6cc080
@@ -3668,7 +3661,6 @@ __declspec(noinline) bool IsVehicleStopped(char* veh);                     // 0x
 short FindGarageIndex(const char* name);                              // 0x44a550
 void ClearGarageFlag2(short garage);                                  // 0x44abc0
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
-char* FindPlayerPed_la(int player);                                   // 0x560ee0
 extern unsigned short gScriptRectIndex;                               // 0xabc4cc
 extern unsigned short gScriptTextIndex;                               // 0xabc4d8
 float FindGroundZFor2DCoord(float x, float y);                        // 0x5829f0
@@ -3682,7 +3674,6 @@ int SetEntityBlip(int type, int handle, int colour, int display, const char* nam
 void ChangeBlipScale(int blip, int scale);                                            // 0x5a0ea0
 void StoreClock();                                                            // 0x53b130
 void Func_53b180();                                                               // 0x53b180
-char* FindPlayerWanted_la(int player);                                            // 0x560f00
 extern char g_bfc46d_la;                                                          // 0xbfc46d
 extern float gCamPos_bfcbc8_la[3];                                                // 0xbfcbc8
 extern CAudioEngine gAudio_la;                                                    // 0x93c998
@@ -4096,7 +4087,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
             return 0;
         case 0x15b: // pad (param 0) shake (duration, frequency)
             CollectParameters(3);
-            ((CPad*)GetPad_la(gScriptParams[0].iParam))->StartShake((unsigned short)gScriptParams[1].iParam, (unsigned char)gScriptParams[2].iParam, 0);
+            ((CPad*)CPad::GetPad(gScriptParams[0].iParam))->StartShake((unsigned short)gScriptParams[1].iParam, (unsigned char)gScriptParams[2].iParam, 0);
             return 0;
         case 0x165: // 0x5a0c80 (param 0, param 1)
             CollectParameters(2);
@@ -4971,7 +4962,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
         }
         case 0x221: // pad (param 0) +0x118 = param 1 != 0
             CollectParameters(2);
-            ((CPad*)GetPad_la(gScriptParams[0].iParam))->m_bApplyBrakes = gScriptParams[1].iParam != 0;
+            ((CPad*)CPad::GetPad(gScriptParams[0].iParam))->m_bApplyBrakes = gScriptParams[1].iParam != 0;
             return 0;
         case 0x227: // vehicle (handle) health (+0x4c0) as int
             CollectParameters(1);
@@ -5319,7 +5310,6 @@ void Func_5cc460();                                                             
 bool Func_5cb480();                                                                               // 0x5cb480
 void Func_4e0060();                                                                               // 0x4e0060
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e);                           // 0x48bfe0
-char* FindPlayerPed_c7(int player);                                                               // 0x560ee0 (-1: the current player)
 extern CSurfaceInfos gSurfaceInfos;                                                               // 0xc0c750
 extern char gNoPhoto;                                                                             // 0xc33997
 extern short gFlashItem;                                                                          // 0xc36300
@@ -6672,7 +6662,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
         case 0x337: { // ped (handle) +0x1c bit 7 = param 1 (for the player also 0x93ea10)
             CollectParameters(2);
             CPed* p = (CPed*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            if (p == (CPed*)(CPed*)FindPlayerPed_la(-1))
+            if (p == (CPed*)FindPlayerPed(-1))
                 g_93ea10 = gScriptParams[1].iParam != 0;
             if (gScriptParams[1].iParam)
                 p->m_flags |= 0x80;
@@ -7335,16 +7325,16 @@ char CRunningScript::ProcessCommands900To999(int command) {
             return 0;
         }
         case 0x3d8: { // player ped (not in a car): stopped (move / turn speed 0), 0xc33997 set
-            if (!FindPlayerPed_c7(-1))
+            if (!FindPlayerPed(-1))
                 return 0;
-            if (((CPed*)FindPlayerPed_c7(-1))->field_46c & 0x100)
+            if (((CPed*)FindPlayerPed(-1))->field_46c & 0x100)
                 return 0;
             gNoPhoto = 1;
-            CPed* p = (CPed*)FindPlayerPed_c7(-1);
+            CPed* p = (CPed*)FindPlayerPed(-1);
             p->m_vecMoveSpeed.x = 0.0f;
             p->m_vecMoveSpeed.y = 0.0f;
             p->m_vecMoveSpeed.z = 0.0f;
-            p = (CPed*)FindPlayerPed_c7(-1);
+            p = (CPed*)FindPlayerPed(-1);
             p->m_vecTurnSpeed.x = 0.0f;
             p->m_vecTurnSpeed.y = 0.0f;
             p->m_vecTurnSpeed.z = 0.0f;
@@ -7518,7 +7508,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
         }
         case 0x3c7: // player wanted +0x14 = param (float)
             CollectParameters(1);
-            ((CWanted*)FindPlayerWanted_la(-1))->m_Multiplier = gScriptParams[0].fParam;
+            ((CWanted*)FindPlayerWanted(-1))->m_Multiplier = gScriptParams[0].fParam;
             return 0;
         case 0x3c8: // camera 0x5184c0
             gCamera.Func_5184c0();
@@ -7616,11 +7606,10 @@ void CRunningScript::DoDeathArrestCheck() {
     wakeTime = 0;
 }
 
-char* GetPad_g1(int i); // 0x550530 (the 0x134-byte pad record)
 // the state of a pad's button (0..19: the words at +0..+0x26 of the pad's new state), 0 otherwise
 // 0x48b040
 short CRunningScript::GetPadState(unsigned short pad, unsigned short button) {
-    short* s = (short*)GetPad_g1(pad);
+    short* s = (short*)CPad::GetPad(pad);
     switch (button) {
         case 0: return s[0];
         case 1: return s[1];
@@ -8692,7 +8681,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
         }
         case 0x3fd: // pad (index) 0x550470 (param)
             CollectParameters(2);
-            ((CPad*)GetPad_la(gScriptParams[0].iParam))->Func_550470(gScriptParams[1].iParam);
+            ((CPad*)CPad::GetPad(gScriptParams[0].iParam))->Func_550470(gScriptParams[1].iParam);
             return 0;
         case 0x407: { // get offset from vehicle in world coords (vehicle, dx, dy, dz) -> x, y, z
             CollectParameters(4);
@@ -8991,7 +8980,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
         }
         case 0x3ef: // player (index): pad +0x10e bit 7 set, 0x561590 (1, 10000), 0xbd6f3e = 1
             CollectParameters(1);
-            *(unsigned short*)&((CPad*)GetPad_la(gScriptParams[0].iParam))->field_10e |= 0x80;
+            *(unsigned short*)&((CPad*)CPad::GetPad(gScriptParams[0].iParam))->field_10e |= 0x80;
             gPlayers_b3[gScriptParams[0].iParam].Func_561590(1, 10000.0f);
             g_bd6f3e = 1;
             return 0;
@@ -9409,7 +9398,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
         }
         case 0x494: { // get joystick (pad) -> the 4 shorts at the pad record (the last negated)
             CollectParameters(1);
-            short* s = (short*)GetPad(gScriptParams[0].iParam);
+            short* s = (short*)CPad::GetPad(gScriptParams[0].iParam);
             gScriptParams[0].iParam = s[0];
             gScriptParams[1].iParam = s[1];
             gScriptParams[2].iParam = s[2];

@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Door.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -305,7 +306,6 @@ CTrain::~CTrain() {
 
 // 0x7065f0 target: ??_GCTrain@@UAEPAXI@Z
 
-char* FindPlayerVehicle_706(int n, bool b);       // 0x560da0
 void WorldRemove(char* e);                    // 0x57c480
 // Draft: callee names are placeholders where the binary gives no name.
 extern float gFlt_8a2564;                                                                 // 0x8a2564
@@ -323,7 +323,6 @@ void UpdateRW();                                                                
 void Func_5b1130();                                                                   // 0x5b1130
 void __fastcall CleanUpOldReference(void* ent, int, void* ref); // 0x568cf0 CEntity::CleanUpOldReference (ecx = the referenced entity); kept: the member call worsens 0x706b10
 void __fastcall RegisterReference(void* ent, int, void* ref); // 0x568e60 CEntity::RegisterReference
-char* FindPlayerPed(int player);                                                      // 0x560ee0
 int RandomRange(int lo, int hi);                                                      // 0x407320
 int Call_853e0c_d();                                                                  // 0x853e0c
 char* Func_631570_70b(char* veh, int a, int b, int c, int d, int e);                  // 0x631570
@@ -383,7 +382,7 @@ tail:
 // 0x706b10
 void __fastcall Func_706b10(char* train) {
     if (gReplayMode == 1) return;
-    char* pl = FindPlayerPed(-1);
+    char* pl = (char*)FindPlayerPed(-1);
     if (*(char**)(pl + 0x58c) == train) return;
     char* piVar2 = *(char**)(*(char**)(pl + 0x47c) + 0x10);
     if (piVar2) {
@@ -394,7 +393,7 @@ void __fastcall Func_706b10(char* train) {
         }
     }
     unsigned char bVar1 = (unsigned char)train[0x5b8] >> 6;
-    pl = FindPlayerPed(-1);
+    pl = (char*)FindPlayerPed(-1);
     if ((*(unsigned*)(pl + 0x46c) & 0x100) && *(char**)(pl + 0x58c) == train) {
         if ((bVar1 & 1) == 1) {
             if (*(char**)(train + 0x460) == pl) return;
@@ -437,7 +436,7 @@ void Func_706ce0() {
         char* v = (char*)gVehiclePool->GetAt(i);
         if (!v || *(int*)(v + 0x590) != 6)
             continue;
-        if (v != FindPlayerVehicle_706(-1, false) && (v[0x5b8] & 0x20)) {
+        if (v != (char*)FindPlayerVehicle(-1, false) && (v[0x5b8] & 0x20)) {
             WorldRemove(v);
             delete (CVehicle*)v;
         }
@@ -461,7 +460,7 @@ void Func_706d60() {
                 char* puVar6 = puVar8;
                 char* puVar5;
                 do {
-                    puVar5 = FindPlayerVehicle_706(-1, false);
+                    puVar5 = (char*)FindPlayerVehicle(-1, false);
                     if (puVar6 == puVar5)
                         bVar2 = true;
                     puVar6 = *(char**)(puVar6 + 0x5d0);
@@ -469,7 +468,7 @@ void Func_706d60() {
                 } while (puVar6 != 0);
                 char** piVar1;
                 do {
-                    puVar6 = FindPlayerVehicle_706(-1, false);
+                    puVar6 = (char*)FindPlayerVehicle(-1, false);
                     if (puVar5 == puVar6)
                         bVar2 = true;
                     piVar1 = (char**)(puVar5 + 0x5d4);
@@ -492,7 +491,7 @@ void Func_706e20() {
         char* v = (char*)gVehiclePool->GetAt(i);
         if (!v || *(int*)(v + 0x590) != 6)
             continue;
-        if (v != FindPlayerVehicle_706(-1, false))
+        if (v != (char*)FindPlayerVehicle(-1, false))
             v[0x5b8] &= 0xdf;
     }
 }
@@ -637,7 +636,6 @@ extern int gLastTrainConfig_cb9204;               // 0xcb9204
 extern short gWeatherRegion;                      // 0xd0d064
 extern int gTrainModels_94b528[][16];             // 0x94b528 (0-terminated model lists, one per config)
 float* FindPlayerCoors_560ce0(float* out, int n); // 0x560ce0
-char* FindPlayerVehicle_707(int n, bool b);       // 0x560da0
 void WorldRemove(char* e);                    // 0x57c480
 void RequestModel(int id, int flags);             // 0x408b00
 void SetModelIsDeletable(int id);                 // 0x40a060
@@ -823,7 +821,7 @@ void TrainGeneration() {
             CVector* cam = CamPos_707();
             float dx = cam->x - p->x;
             float dy = cam->y - p->y;
-            if (c == FindPlayerVehicle_707(-1, false) || !(sqrtf(dx * dx + dy * dy) >= 220.0))
+            if (c == (char*)FindPlayerVehicle(-1, false) || !(sqrtf(dx * dx + dy * dy) >= 220.0))
                 isFar = false;
         }
         if (isFar)
@@ -1143,7 +1141,7 @@ void RemovePed_62e8f0(char* ped);                                               
 // 0x708510
 void CTrain::Func_708510() {
     char* train = (char*)this;
-    CPed* player = (CPed*)(FindPlayerPed(-1));
+    CPed* player = (CPed*)(char*)FindPlayerPed(-1);
     if (*(char**)(((char*)player) + 0x58c) == train)
         return;
     char* ped = *(char**)(*(char**)(((char*)player) + 0x47c) + 0x10);

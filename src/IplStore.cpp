@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "ColAccel.h"
 #include "Entity.h"
 #include "DataGlobals.h"
@@ -71,12 +72,11 @@ void SetIfIplIsRequiredReducedBB_4046e0(float* pos, void* item) {
         ((char*)d)[0x2e] = 1;
     }
 }
-char* FindPlayerPed(int player);    // 0x560ee0
 // marks the IPLs around pos as required (area -1: the player's)
 // 0x404760
 void SetIplsRequired_404760(float* pos, int area) {
     if (area == -1) {
-        char* p = FindPlayerPed(-1);
+        char* p = (char*)FindPlayerPed(-1);
         area = gCurrArea;
         if (p)
             area = (unsigned char)p[0x2f];
@@ -316,7 +316,6 @@ void RemoveRelatedIpls(int lodArray) {
 }
 
 void RemoveModel_4058(int id);                           // 0x408cd0
-char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 void RemoveModel_405(int id);                            // 0x408cd0
 void RequestModel_405(int id, int flags);                // 0x408b00
 extern char gIplLoadingDisabled;                         // 0x95c796
@@ -327,7 +326,7 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
     if (gIplLoadingDisabled)
         return;
     if (FindPlayerPed(-1) && !noLookAhead) {
-        CVehicle* v = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
+        CVehicle* v = FindPlayerVehicle(-1, false);
         if (v) {
             float d = (float)(v->m_moveSpeed[0] * 80.0);
             if (40.0 < d)
@@ -400,7 +399,7 @@ extern float gIplLoadMargin_8a1be0; // 0x8a1be0
 void LoadIplsNow(float* pos) {
     if (gIplLoadingDisabled)
         return;
-    if (FindPlayerPed(-1) && (unsigned char)FindPlayerPed(-1)[0x2f] != gCurrArea)
+    if (FindPlayerPed(-1) && (unsigned char)((char*)FindPlayerPed(-1))[0x2f] != gCurrArea)
         return;
     SetIplsRequired_404760(pos, -1);
     for (int i = 1; i < 0x100; i++) {

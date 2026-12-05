@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Vector.h"
 #include "RdataConsts.h"
 #include <windows.h>
@@ -597,7 +598,6 @@ void FurnitureManager_c::Exit() {
 // implicit member destruction (m_freeList, then m_nodes, then m_groups); the original's element dtors are thunks to 0x4b02f0 / 0x4b02d0
 FurnitureManager_c::~FurnitureManager_c() {}
 
-char* FindPlayerPed(int player);     // 0x560ee0 the player's ped (-1: the current player)
 void WorldRemove(char* e);           // 0x57c480
 struct CDeletable_5a6a60 {
     virtual void Delete(int flags); // slot 0 (the deleting dtor)
@@ -611,7 +611,7 @@ void Interior_c::Unfurnish() {
     CListNode_4b0300* node = list->head;
     while (node) {
         CListNode_4b0300* next = node->next;
-        char* ped = FindPlayerPed(-1);
+        char* ped = (char*)FindPlayerPed(-1);
         char* held = 0;
         if (ped) held = (char*)((CPed*)ped)->GetHeldEntity();
         if (held && held == *(char**)((char*)node + 8) && (held[0x36] & 7) == 4 && (*(unsigned*)(held + 0x140) & 0x2000)) {

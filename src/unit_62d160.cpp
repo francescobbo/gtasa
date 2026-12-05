@@ -51,6 +51,7 @@
 #include "PedPool.h"
 #include "VehPool.h"
 #include "ObjectPool.h"
+#include "Common.h"
 extern float g_c98fb0_62d4, g_c98fb4_62d4, g_c98fb8, g_c9bce8;                                                                 // 0xc98fb0 0xc98fb4 0xc98fb8 0xc9bce8 quotas
 extern float g_c98fb0_62e1, g_c98fb4_62e1, g_c98fb8, g_c9bce8;             // 0xc98fb0 0xc98fb4 0xc98fb8 0xc9bce8
 extern char g_c9d00b, g_c9d00c, g_c9d00e;                                                                                      // 0xc9d00b 0xc9d00c 0xc9d00e
@@ -66,7 +67,6 @@ CVector* FindPlayerCoors_560f20(int player);                                    
 void Func_633c40(CEntity* obj, CVector* player);                                // 0x633c40
 void Func_633ef0(CEntity* dummy, CVector* player);                              // 0x633ef0
 void Func_62fa50(CPed* ped, CVector* player);                                   // 0x62fa50
-void* FindPlayerVehicle_560da0(int player, int a);                              // 0x560da0: player's vehicle?
 extern short gWeatherRegion;                                                    // 0xd0d064
 extern int g_c9d014;                                                            // 0xc9d014
 extern char g_bd6f3e;                                                           // 0xbd6f3e
@@ -318,7 +318,6 @@ bool IsModelInGroupOfType(int model, int type) {
 extern float g_d0d074;                 // 0xd0d074
 extern double g_8b7fa0_62d;            // 0x8b7fa0 0.8
 bool Func_469de0();                    // 0x469de0
-char* FindPlayerPed(int player);       // 0x560ee0 the player's ped
 // the table's ped count scaled down by sqrt(0xd0d074) (not while the player drives 0x1a4 / 0x1b6
 // with 0x469de0, nor with 0x43fa60)
 // 0x62dcf0
@@ -733,11 +732,11 @@ void PedStatsInit(char* ped, char remove) {
 // 1, or the player vehicle's speed-based factor clamped to 1..1.5
 // 0x62f090
 float Func_62f090() {
-    if (FindPlayerVehicle_560da0(-1, 0)) {
-        float* a = (float*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x44);
-        float* b = (float*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x44);
-        float* c = (float*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x44);
-        float* d = (float*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x44);
+    if (FindPlayerVehicle(-1, false)) {
+        float* a = (float*)((char*)FindPlayerVehicle(-1, false) + 0x44);
+        float* b = (float*)((char*)FindPlayerVehicle(-1, false) + 0x44);
+        float* c = (float*)((char*)FindPlayerVehicle(-1, false) + 0x44);
+        float* d = (float*)((char*)FindPlayerVehicle(-1, false) + 0x44);
         float s = sqrt(d[1] * c[1] + b[0] * a[0]);
         float r = s - 0.1 + 1.0;
         if (r < 1.0)
@@ -2038,7 +2037,6 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
 float RandomFloat(float lo, float hi);                                                                                                      // 0x41cc40
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                    // 0x5b3220
-char* FindPlayerWanted(int i);                                                                                                              // 0x560f00 (+0x2c)
 bool IsPlayerInSpecialArea();                                                                                                               // 0x4449a0
 bool DontCreateCivilians();                                                                                                                         // 0x446840
 bool Func_7608b0();                                                                                                                         // 0x7608b0
@@ -2164,7 +2162,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         r3 = far1 + 0.0f;
         r4 = far2 + 0.0f;
     }
-    bool cops = type == 6 && *(int*)(FindPlayerWanted(-1) + 0x2c) > 0;
+    bool cops = type == 6 && *(int*)((char*)FindPlayerWanted(-1) + 0x2c) > 0;
     CVector pos;
     float dir;
     if (!gPaths.GeneratePedCreationCoors(player.x, player.y, r1, r2, r3, r4, &pos, &nodeA, &nodeB, &dir, cops, 0))
@@ -2649,7 +2647,7 @@ void Func_633ef0(CEntity* dummy, CVector* player) {
 void CreatePopulationAround() {
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     CEntity* held = 0;
-    CTask* t = (*(CPedIntelligence**)(FindPlayerPed(0) + 0x47c))->GetTaskHold(0);
+    CTask* t = (*(CPedIntelligence**)((char*)FindPlayerPed(0) + 0x47c))->GetTaskHold(0);
     if (t && t->GetTaskType() == 0x133) {
         CEntity* e = ((CTaskSimpleHoldEntity*)t)->field_8;
         if ((*((unsigned char*)e + 0x36) & 7) == 4)

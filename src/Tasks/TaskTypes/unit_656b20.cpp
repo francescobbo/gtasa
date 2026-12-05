@@ -29,6 +29,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "ScriptRecs.h"
 #include "DataGlobalsC.h"
+#include "Common.h"
 // CTaskSimpleStandStill's ctor and dtor: the original defines them in the object that spans
 // 0x6513d0-0x65d753 (out-of-line copies 0x651550/0x6515a0, inlined into Clone 0x658270, the
 // local at 0x657b35 and ??_G 0x659e00). Our split units can't share a TU, so they're inline here.
@@ -863,7 +864,6 @@ void* CTaskComplexUseScriptedBrain::ControlSubTask(void* ped) {
     return m_pSubTask;
 }
 
-char* FindPlayerPed(int player);                                                               // 0x560ee0 the player's ped (-1: the current player)
 void IncrementStat(unsigned short stat, float v);                                              // 0x572cd0
 void Func_651e20(void* anim, void* task);                                                      // 0x651e20 the death anim's finish callback
 void Func_653fe0(void* anim, void* task);                                                      // 0x653fe0 the turn anim's finish callback

@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Rect.h"
 #include "Pickups.h"
 #include "Darkel.h"
@@ -558,15 +559,13 @@ CFire::CFire() {
 // +4, entity on fire +0x10 (a reference), creator +0x14, end time +0x18, strength +0x1c (grows
 // towards 3), generations +0x20 (signed byte), visibility radius +0x21, fx system +0x24
 extern float gTimeStep;        // 0xc0fd50
-char* FindPlayerVehicle_560da0(int player, bool b);                                                                      // 0x560da0
-char* FindPlayerPed(int player);                                                                                    // 0x560ee0
 CVector* MultiplyMatrixWithVector(CVector* out, CVector* m, CVector* v);                                                 // 0x5b3320
 char StartFireAt(CVector pos, int gen, int a, char script, float strength);                                              // 0x54a170
 void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
 static CVector* EntityPos_54a2(char* e) { return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4); }
 static void SetOnFireFromPlayerNear_54a2(CFire* f) {
-    ((CPed*)FindPlayerPed(-1))->Func_626c80();
-    g_bff250.StartFire(FindPlayerPed(-1), (char*)f->field_14, 0.8f, 1, 7000, 100);
+    ((CPed*)(char*)FindPlayerPed(-1))->Func_626c80();
+    g_bff250.StartFire((char*)FindPlayerPed(-1), (char*)f->field_14, 0.8f, 1, 7000, 100);
 }
 // burns on: follows its entity (and sets it alight), spreads to the player, vehicles and objects
 // near it, now and then starts new fires around it or merges with a weak one, keeps its fx
@@ -622,8 +621,8 @@ void CFire::Func_54a290() {
             ((CFxSystem*)field_24)->Func_4b1ca0(&p);
         }
     }
-    if ((!field_10 || (((char*)field_10)[0x36] & 7) != 2) && !FindPlayerVehicle_560da0(-1, false) && !*(int*)(FindPlayerPed(-1) + 0x730) && !(*(unsigned*)(FindPlayerPed(-1) + 0x40) & 0x80000) && !*(int*)(FindPlayerPed(-1) + 0xfc)) {
-        CVector* pp = EntityPos_54a2(FindPlayerPed(-1));
+    if ((!field_10 || (((char*)field_10)[0x36] & 7) != 2) && !(char*)FindPlayerVehicle(-1, false) && !*(int*)((char*)FindPlayerPed(-1) + 0x730) && !(*(unsigned*)((char*)FindPlayerPed(-1) + 0x40) & 0x80000) && !*(int*)((char*)FindPlayerPed(-1) + 0xfc)) {
+        CVector* pp = EntityPos_54a2((char*)FindPlayerPed(-1));
         float dx = pp->x - pos.x, dy = pp->y - pos.y, dz = pp->z - pos.z;
         if (dz * dz + dx * dx + dy * dy < 1.2f)
             SetOnFireFromPlayerNear_54a2(this);
@@ -1011,7 +1010,6 @@ void Func_54b9c0() {
         g_c3396b = 1;
 }
 
-char* FindPlayerPed(int player);                                   // 0x560ee0
 void Func_7646e0(int n);                                             // 0x7646e0
 void Func_764920(int n);                                             // 0x764920
 void Func_5dd000(const char* dat);                                   // 0x5dd000
@@ -1442,13 +1440,12 @@ void CLoadMonitor::StartTimer(int i) { m_iStartTimes[i] = TimerRead(); }
 // 0x54d1e0
 void CLoadMonitor::EndTimer(int i) { m_iCyclesThisFrame[i] += TimerRead() - m_iStartTimes[i]; }
 
-char* FindPlayerPed(int i);   // 0x560ee0
 // Once a second: averages of the four counters (+0x3c: three timing brackets and the player's
 // speed * 50), an 8-entry history, peaks (+0x4c), and the load level +0x14 (0..2) from the
 // ratios to the limits +0x6c (above 2/3: 2, above 1/3: 1)
 // 0x54d210
 void CLoadMonitor::EndFrame() {
-    char* ped = FindPlayerPed(-1);
+    char* ped = (char*)FindPlayerPed(-1);
     if (ped) {
         float* v = (float*)(ped + 0x44);
         if (*(unsigned*)(ped + 0x46c) & 0x100) {
@@ -1875,8 +1872,6 @@ void RenderPostEffects();      // 0x743b00
 struct CFx_54e {
     void Func_4a4c00(void* cam, bool b); // 0x4a4c00
 };
-CPad* GetPad(int i);             // 0x550530
-char* FindPlayerPed(int player); // 0x560ee0
 extern int g_93fd60[];               // 0x93fd60
 // 0x54e230
 int Func_54e230(int index) { return g_93fd60[index]; }
@@ -1903,8 +1898,8 @@ void Func_54e510() {
         Func_6f8ff0();
     }
     RenderWeaponEffects();
-    if (gReplayMode != 1 && !*(short*)((char*)GetPad(0) + 0x10e))
-        ((CPed*)FindPlayerPed(-1))->RenderAimedAtPedMarker();
+    if (gReplayMode != 1 && !*(short*)((char*)CPad::GetPad(0) + 0x10e))
+        ((CPed*)(char*)FindPlayerPed(-1))->RenderAimedAtPedMarker();
     Func_7531a0();
     Func_45e5a0();
     RenderFogEffect_73f370();
@@ -1936,7 +1931,7 @@ void Func_54e5d0() {
     CPickups::RenderPickUpText();
     if (gCameraWideScreenOn && !g_c33983)
         gCamera.DrawBorders_521770();
-    char* ped = FindPlayerPed(-1);
+    char* ped = (char*)FindPlayerPed(-1);
     int weapon; // sic: no ped means the original reads an uninitialised local here
     if (ped)
         weapon = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
@@ -4425,7 +4420,7 @@ CFire* CFireMgr::StartFire(char* entityP, char* creatorP, float size, int a4, in
     t = *(unsigned char*)(entity + 0x36) & 7;
     if (t == 3) {
         *(unsigned char**)(entity + 0x730) = (unsigned char*)p;
-        FindPlayerPed(-1);
+        (char*)FindPlayerPed(-1);
         if (creator != 0) {
             if (*(int*)(entity + 0x598) == 6)
                 ReportCrime(0xe, (CEntity*)entity, (CPed*)creator);
@@ -4638,8 +4633,8 @@ void Draft_54ba50() {
         gCamera.Func_5397c0();
         InitTrains();
     }
-    GetPad(0)->Clear(1, 1);
-    GetPad(1)->Clear(1, 1);
+    CPad::GetPad(0)->Clear(1, 1);
+    CPad::GetPad(1)->Clear(1, 1);
 }
 
 // 0x54c010
@@ -5484,7 +5479,7 @@ static __forceinline float Draft_552810_Dist2(const float* a, const float* b, co
 // 0x552810
 void CPad::Func_552810(float param_2, float param_3) {
     if (gDraft_c33958 != 0 && gDraft_bd6f3d == 0) {
-        if (FindPlayerVehicle_560da0(-1, 0) == 0 || *(int*)(FindPlayerVehicle_560da0(-1, 0) + 0x590) != 6) {
+        if ((char*)FindPlayerVehicle(-1, false) == 0 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) != 6) {
             float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : (&gCamera.m_placement.x);
             param_3 = Draft_552810_Dist2(camPos, camPos, camPos, camPos, param_2, param_3);
             if (4.9e+03f > param_3 && 100 > (*(short*)&this->pad_10c)) {

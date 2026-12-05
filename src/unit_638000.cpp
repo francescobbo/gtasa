@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "Object.h"
 #include "Ped.h"
+#include "Common.h"
 #include "Vehicle.h"
 #include <new>
 #include <math.h>
@@ -30,7 +31,6 @@ class CTask;
 extern unsigned short gScanCode;                   // 0xc100c0
 void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-void* FindPlayerVehicle_560da0(int player, int a);         // 0x560da0: player's vehicle?
 void Func_6c7bc0(CTask* t, char* a, char* b);              // 0x6c7bc0
 char* Func_6c7bf0(int a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
 
@@ -400,7 +400,7 @@ void Func_6391f0() {
             }
             n = next;
         }
-        if (FindPlayerVehicle_560da0(-1, 0))
+        if (FindPlayerVehicle(-1, false))
             return;
         CVector tmp;
         float x0 = FindPlayerCoors_560ce0(&tmp, -1)->x - 30.0;

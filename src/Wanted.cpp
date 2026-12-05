@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Vector.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
@@ -222,7 +223,6 @@ void CWanted::Func_57b140() {
     }
 }
 
-char* FindPlayerWanted(int i); // 0x560f00
 extern char g_c0fee4;          // 0xc0fee4
 // 0x57b430
 bool CWanted::Func_57b430(CPed* cop) {
@@ -236,7 +236,7 @@ bool CWanted::Func_57b430(CPed* cop) {
 
 // 0x57b460
 void Func_57b460() {
-    char* w = FindPlayerWanted(-1); // the player record's +4: the object 0x57b100 and friends read
+    char* w = (char*)FindPlayerWanted(-1); // the player record's +4: the object 0x57b100 and friends read
     if (w[0x1e] & 7 || *(int*)(w + 0x2c) != 3 && (unsigned)(*(int*)(w + 0x2c) - 4) > 2)
         g_c0fee4 = 1;
 }
@@ -268,7 +268,6 @@ void CWanted::Func_57b510() { Func_57b490(); }
 // 0x57b520
 void CWanted::Func_57b520(int type, CVector* pos, CPed* victim, bool policeVictim) { Func_57b160(type, victim, pos, 0, policeVictim); }
 
-void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 // peds with +0x598 == 6 that pass 0x5fbea0, and vehicles (flag +0x428 bit 0 or model 0x1f1, not the
 // player's, status not 4/5) closer than radius to (x, y, z)
 // 0x57b690
@@ -318,7 +317,7 @@ int Func_57b710(float x, float y, float z, float radius) {
             continue;
         if (!(e[0x428] & 1) && *(short*)(e + 0x22) != 0x1f1)
             continue;
-        if (e == FindPlayerVehicle_560da0(-1, 0))
+        if (e == (char*)FindPlayerVehicle(-1, false))
             continue;
         unsigned char st = (unsigned char)e[0x36] >> 3;
         if (st == 4 || st == 5)
@@ -348,7 +347,6 @@ void CWanted::Func_57b8c0() {
     }
 }
 
-char* FindPlayerPed(int player); // 0x560ee0 the player's ped (-1: the current player)
 extern float g_8a3e6c;           // 0x8a3e6c FLT_MAX
 // the a1 slots (+0x1f4..) nearest to the player whose entity is at a0 (up to 10 slots):
 // bool: a0 is among those a1 nearest (the squared distance is from the player's position)
@@ -438,7 +436,7 @@ void CWanted::Func_57beb0() {
     if (gTimeMs - this->field_8 > 1000) {
         bool calm = gWeatherRegion == 0 || gWeatherRegion == 4;
         if (this->field_2c <= 1 || calm && !gCurrArea) {
-            if (FindPlayerVehicle_560da0(-1, 0) && (((CVehicle*)FindPlayerVehicle_560da0(-1, 0))->IsLawEnforcementVehicle() || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 4 || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 3)) {
+            if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->IsLawEnforcementVehicle() || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 4 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 3)) {
                 this->field_8 = gTimeMs;
             } else {
                 float tmp[3];
@@ -628,7 +626,6 @@ bool CWanted::Func_57c250(void* ped) {
     return true;
 }
 
-unsigned int FindPlayerPed(unsigned int); // 0x560ee0
 
 // 0x57bce0
 int Func_57bce0(int param_1, int param_2) {
@@ -648,7 +645,7 @@ int Func_57bce0(int param_1, int param_2) {
         if (*(int*)(param_1 + 0x14) == 0) {
             pfVar5 = (float*)(param_1 + 4);
         }
-        uVar3 = FindPlayerPed((unsigned int)(0xffffffff));
+        uVar3 = (unsigned int)(intptr_t)FindPlayerPed(-1);
         if (*(int*)(uVar3 + 0x14) == 0) {
             pfVar4 = (float*)(uVar3 + 4);
         } else {
@@ -674,7 +671,7 @@ int Func_57bce0(int param_1, int param_2) {
             if (*(int*)(iVar1 + 0x14) == 0) {
                 pfVar5 = (float*)(iVar1 + 4);
             }
-            uVar3 = FindPlayerPed((unsigned int)(0xffffffff));
+            uVar3 = (unsigned int)(intptr_t)FindPlayerPed(-1);
             if (*(int*)(uVar3 + 0x14) == 0) {
                 pfVar4 = (float*)(uVar3 + 4);
             } else {

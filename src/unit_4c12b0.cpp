@@ -1,4 +1,5 @@
 #define TASK_DTOR_EXTERN // ~CTaskComplexJump / ~CTaskComplexUseClosestFreeScriptedAttractor are called, not inlined, here
+#include "Common.h"
 #include <stdlib.h>
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -585,7 +586,6 @@ done:
 extern unsigned char gField_c100bc;                // 0xc100bc: current player index
 extern int g_c10210[];                             // 0xc10210 (0x190 bytes per player)
 void Func_6139a0();                                // 0x6139a0
-void* FindPlayerVehicle_560da0(int player, int a); // 0x560da0
 void IncrementStat(unsigned short stat, float v);  // 0x572cd0
 void RegisterKillNotByPlayer(void* a, int b);                  // 0x43fa80
 
@@ -602,7 +602,7 @@ void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
             Func_6139a0();
             return;
         }
-        if ((by->m_typeStatus & 7) == 2 && by == FindPlayerVehicle_560da0(-1, 0)) {
+        if ((by->m_typeStatus & 7) == 2 && by == (void*)FindPlayerVehicle(-1, false)) {
             IncrementStat(0x79, 1.0f);
             return;
         }
@@ -994,7 +994,6 @@ void CEventHandler::ComputeReallyLowHealthResponse(CEvent* ev, CTask* active, CT
     }
 }
 
-char* FindPlayerPed(int player); // 0x560ee0
 
 // flee from / attack the player (responses 0x38f, 0x1ab duck, 1000 kill)
 // 0x4c3c00

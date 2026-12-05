@@ -1901,7 +1901,7 @@ void CAEVehicleAudioEntity::PlayerAboutToExitVehicleAsDriver() {
 // (the up vector's z) and, for the player's, the pad's two pedals
 // 0x50c2b0
 void CAEVehicleAudioEntity::ProcessDummyTrainEngine(tVehicleAudioParams* params) {
-    CPad* pad = GetPad(0);
+    CPad* pad = CPad::GetPad(0);
     if (m_DummySlot == -1) {
         m_DummySlot = RequestBankSlot(m_DummyEngineBank);
         if (m_DummySlot == -1)
@@ -2403,7 +2403,7 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(tVehicleAudioParams* params) {
 // while moving, while +0x5b8 bit 3 and not +0x5b9 bit 0
 // 0x50c650
 void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(tVehicleAudioParams* params) {
-    CPad* pad = GetPad(0);
+    CPad* pad = CPad::GetPad(0);
     CVehicle* v = params->Vehicle;
     float sp = (((CTrain*)v)->trainFlags.bNotOnARailRoad) ? 0.0f : ((CTrain*)v)->m_fTrainSpeed;
     if (!(((CTrain*)v)->trainFlags.bClockwiseDirection))
@@ -3688,7 +3688,7 @@ void CAEVehicleAudioEntity::ProcessDummyGolfCart(tVehicleAudioParams* params) {
 // (+0x988) and pad 0's pedals when the player drives, eased by 0.00533 a frame (+0x22c)
 // 0x50cb40
 void CAEVehicleAudioEntity::ProcessDummyHovercraft(tVehicleAudioParams* params) {
-    CPad* pad = GetPad(0);
+    CPad* pad = CPad::GetPad(0);
     // IsEngineBankReady, inlined here as in the original
     if (m_DummySlot == -1) {
         m_DummySlot = RequestBankSlot((unsigned short&)m_DummyEngineBank);

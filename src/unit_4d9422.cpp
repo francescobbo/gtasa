@@ -23,6 +23,7 @@
 #include "LinkList.h"
 #include "DataGlobalsC.h"
 #include "KeyboardState.h"
+#include "Common.h"
 // bit views of a flag byte (the original reads them as bitfields: shr + test)
 struct FlagBit3_4db {
     unsigned char lo : 3, b3 : 1;
@@ -377,7 +378,6 @@ void Func_4dfe90() {
     }
 }
 
-char* GetPad(int i);          // 0x550530
 bool IsAppActive();           // 0x77a100
 extern char gMouseCur;        // 0xc007b8
 extern char gMouseOld;        // 0xc007cc
@@ -392,18 +392,18 @@ bool CPad::IsCutsceneSkipKeyPressed() {
 // a "skip" press this frame (pad cross, left mouse, enter / return / space keys), or the window lost focus
 // 0x4dfea0
 bool IsSkipPressed() {
-    char* pad = GetPad(0);
+    char* pad = (char*)CPad::GetPad(0);
     if (*(short*)(pad + 0x20) && !*(short*)(pad + 0x50))
         goto yes;
-    GetPad(0);
+    CPad::GetPad(0);
     if (gMouseCur && !gMouseOld)
         goto yes;
-    GetPad(0);
+    CPad::GetPad(0);
     if (gNewKeyState.extended[18] && !gOldKeyState.extended[18])
         goto yes;
     if (gNewKeyState.extended[33] && !gOldKeyState.extended[33])
         goto yes;
-    GetPad(0);
+    CPad::GetPad(0);
     if (gNewKeyState.standardKeys[32] && !gOldKeyState.standardKeys[32])
         goto yes;
     if (IsAppActive())
@@ -413,7 +413,6 @@ yes: // one shared "return true" exit, as in the original
     return true;
 }
 
-char* FindPlayerPed(int player);                // 0x560ee0
 void Func_5bc2b0(char* ped);                    // 0x5bc2b0 rebuilds the player for the current stats
 void Func_5bc170(char* ped, int model);         // 0x5bc170
 void RequestModel(int id, int flags);           // 0x408b00
@@ -423,7 +422,7 @@ void Func_5cc3e0(const char* name);             // 0x5cc3e0 starts loading the c
 // the player rebuilt and loaded for the cutscene name, the cutscene directory read once
 // 0x4e0010
 void Func_4e0010(const char* name) {
-    char* p = FindPlayerPed(-1);
+    char* p = (char*)FindPlayerPed(-1);
     Func_5bc2b0(p);
     RequestModel(1, 0x1c);
     LoadAllRequestedModels(true);
@@ -3393,7 +3392,7 @@ void Func_4dfc70() {
     SetModelTxdIsDeletable(0x14e);
     SetModelIsDeletable(0x159);
     SetModelTxdIsDeletable(0x159);
-    char* ped = FindPlayerPed(-1);
+    char* ped = (char*)FindPlayerPed(-1);
     ((CPlayerPed*)ped)->Func_60bf60(0, g_8a2478);
     int n = 0;
     g_bd6248 = n;
@@ -3416,7 +3415,7 @@ void Func_4dfda0() {
     g_bd6f42 = 0;
     Func_40e580();
     Func_40a5b0();
-    char* ped = FindPlayerPed(-1);
+    char* ped = (char*)FindPlayerPed(-1);
     for (int i = 0; i < g_bd6248; i++) {
         char* winfo = Func_7771e0(g_bd6280[i], 1);
         int modelId = *(int*)(winfo + 0xc);

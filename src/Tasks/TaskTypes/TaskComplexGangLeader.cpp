@@ -7,7 +7,9 @@
 #include "EventGroup.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Common.h"
 #include "Ped.h"
+#include "PlayerPed.h"
 #include "PedGroup.h"
 #include <stdlib.h>
 #include <new>
@@ -97,7 +99,6 @@ void* CTaskComplexGangLeader::CreateNextSubTask(void* p) {
 void* CTaskComplexGangLeader::CreateFirstSubTask(void* p) { return CreateNextSubTask(p); }
 
 // ---- 0x686860
-CPed* FindPlayerPed(int player); // 0x560ee0
 int RandomRange(int lo, int hi); // 0x407320
 // the leader's 10 s look-around (when the +0x1c timer ran out): 5 %: a gang member to lean on each
 // near unused automobile (a group event, then 60 s); 1 %: a random ped of the leader's ped type

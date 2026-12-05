@@ -8,4 +8,4 @@ class-in-header 580
 no-global-view 736
 one-owner 339
 one-global-type 403
-one-function-name 1517
+one-function-name 1455

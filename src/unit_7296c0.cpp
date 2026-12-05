@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Entity.h"
 #include "RdataConsts.h"
 #include "Object.h"
@@ -1525,7 +1526,6 @@ void UpdateFogBalls_72eda0() { FogBallsStep_72eda0(); }
 
 extern float gLowFogFade_94c400;         // 0x94c400
 extern float gUnderWaterLevel;           // 0x94d274
-char* FindPlayerPed(int player);         // 0x560ee0
 bool WheelEffectsInterior();             // 0x7608d0
 bool PlayerNoRain();                     // 0x7608e0
 void SaveRenderStates();                 // 0x73fe40
@@ -1536,7 +1536,7 @@ void RestoreRenderStates();              // 0x73ffa0
 // 0x72eda0 updates them
 // 0x72ef20
 void RenderLowFog() {
-    if (gLowFog == 0.0f || gCurrArea || FindPlayerPed(-1)[0x2f])
+    if (gLowFog == 0.0f || gCurrArea || ((char*)FindPlayerPed(-1))[0x2f])
         return;
     float step = (float)(gTimeStep * 0.0033333334140479565);
     if (WheelEffectsInterior() && PlayerNoRain()) {
@@ -1646,7 +1646,6 @@ extern char gCloudsFadeHigh_94bfee;                     // 0x94bfee
 extern CVector gLastCamPos_ccdf84;                      // 0xccdf84
 extern CVector gLastPlayerPos_ccdf78;                   // 0xccdf78
 extern float gWindY;                                    // 0xd0d09c
-char* FindPlayerVehicle_560da0(int n, bool b);          // 0x560da0
 float* FindPlayerCoors_560ce0(float* out, int n);       // 0x560ce0
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 float RandomFloat(float lo, float hi);                  // 0x41cc40
@@ -1657,7 +1656,7 @@ float RandomFloat(float lo, float hi);                  // 0x41cc40
 void RenderVolumetricClouds() {
     if (gCurrArea)
         return;
-    if (FindPlayerPed(-1)[0x2f])
+    if (((char*)FindPlayerPed(-1))[0x2f])
         return;
     int q = gFx.GetFxQuality();
     gCloudAmount_94c000 = 1.0f;
@@ -1690,7 +1689,7 @@ void RenderVolumetricClouds() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(*(int*)gCloudHighTex));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)(2));
-    CVehicle* veh = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
+    CVehicle* veh = (CVehicle*)(FindPlayerVehicle(-1, false));
     CVector pl;
     FindPlayerCoors_560ce0(&pl.x, -1);
     bool moved = false;

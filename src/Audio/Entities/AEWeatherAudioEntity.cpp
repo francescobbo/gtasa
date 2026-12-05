@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "AEAudioUtility.h"
 #include "AEAudioPlatform.h"
 #include "AEWeatherAudioState.h"
@@ -308,7 +309,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     {
         float base = (float)(int)gFrontendVolumes[0x90];
         CVector P = *CamPos_511();
-        char* ped = FindPlayerPed(-1);
+        char* ped = (char*)FindPlayerPed(-1);
         if (ped)
             P.z = EntPos_511(ped)->z;
         CVector F;

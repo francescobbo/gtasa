@@ -15,6 +15,7 @@
 #include <float.h>
 #include "Timer.h"
 #include "InterestingEvents.h"
+#include "Common.h"
 
 extern ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
@@ -22,7 +23,6 @@ extern char g_ca70b4;                                                          /
 extern float g_8a3120;                                                         // 0x8a3120 30.0
 extern double g_8a8d20;                                                        // 0x8a8d20 -1000.0
 extern float g_8a3e6c;                                                         // 0x8a3e6c FLT_MAX
-CPed* FindPlayerPed(int i);                                                    // 0x560ee0
 __declspec(noinline) void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 (the original never inlines it)
 int RandomRange(int lo, int hi);                                               // 0x407320
 
@@ -168,7 +168,7 @@ void CTaskAllocatorAttack::AllocateTasks(int a0) {
 
 // 0x6c9e50
 CTaskAllocatorPlayerCommandAttack::CTaskAllocatorPlayerCommandAttack(CPed* t, int group, int pedType)
-    : CTaskAllocatorAttack(t, group, FindPlayerPed(-1)) {
+    : CTaskAllocatorAttack(t, group, (CPed*)FindPlayerPed(-1)) {
     field_1c = pedType;
 }
 

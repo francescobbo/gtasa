@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Entity.h"
 #include "Sprite2d.h"
 #include "Camera.h"
@@ -599,7 +600,6 @@ void Func_74f780() {
     gMirrorFlags = 0;
 }
 
-char* FindPlayerPed(int player); // 0x560ee0
 void* RwFrameGetLTM(void* frame);    // 0x8251a0
 void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az,
                  float bx, float by, float bz); // 0x74e200
@@ -607,9 +607,9 @@ void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsi
 // 0x74f7e0
 void Func_74f7e0(int weaponType) {
     static CMatrix m; // (its guarded init clears +0x40 / +0x44; zero in .bss anyway)
-    if (!FindPlayerPed(-1) || !*(char**)(FindPlayerPed(-1) + 0x4f4))
+    if (!FindPlayerPed(-1) || !*(char**)((char*)FindPlayerPed(-1) + 0x4f4))
         return;
-    char* obj = *(char**)(FindPlayerPed(-1) + 0x4f4);
+    char* obj = *(char**)((char*)FindPlayerPed(-1) + 0x4f4);
     CVector a, b, l;
     if (weaponType == 5) {
         m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(*(void**)(obj + 4)), false));
@@ -2174,19 +2174,18 @@ void PlaceMarkerSet(int id, unsigned short type, CVector* pos, float size, unsig
 extern unsigned char g_94d3db_753; // 0x94d3db: marker cone alpha
 // a marker cone (type 5, or 6 without e) at pos unless within 1.6 of the camera; the alpha is the global
 // 0x94d3db and rot is unused
-char* FindPlayerVehicle_753(int player, bool remote);                                                         // 0x560da0
 extern unsigned char gActiveCam_753;                                                                          // 0xbfc4a1
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha); // 0x74fb10
 // a random part of a shot from -> to as a bullet line (none from the player, nearly standing, in an
 // aiming / first person camera)
 // 0x7531f0
 void Func_7531f0(CVector* from, CVector* to, int unused, char* shooter) {
-    if (shooter == FindPlayerPed(-1) ||
-        (FindPlayerVehicle_753(-1, false) && FindPlayerVehicle_753(-1, false) == shooter)) {
+    if (shooter == (char*)FindPlayerPed(-1) ||
+        ((char*)FindPlayerVehicle(-1, false) && (char*)FindPlayerVehicle(-1, false) == shooter)) {
         short mode = gCamera.m_cams[gActiveCam_753].GetMode();
         if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a || mode == 0x27 ||
             mode == 0x28 || mode == 0x34 || mode == 0x2d) {
-            char* e = FindPlayerVehicle_753(-1, false) ? FindPlayerVehicle_753(-1, false) : FindPlayerPed(-1);
+            char* e = (char*)FindPlayerVehicle(-1, false) ? (char*)FindPlayerVehicle(-1, false) : (char*)FindPlayerPed(-1);
             float* v = (float*)(e + 0x44);
             if (sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) < 0.05f)
                 return;
@@ -2257,7 +2256,6 @@ void RenderMirror() {
 }
 
 CMirrorZone* Func_7603b0(CVector p);                     // 0x7603b0 the mirror zone containing p
-char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 extern char g_bfcdb8;                                    // 0xbfcdb8
 extern char gCamMat_bfce94[];                            // 0xbfce94
 extern char gCamMatrix2[];                               // 0xbfcedc
@@ -2292,7 +2290,7 @@ void SetupMirrors() {
         (*(char*)&gMirrorsInit) = 0;
         FreeMirrorRasters_753();
     }
-    CVehicle* veh = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
+    CVehicle* veh = (CVehicle*)(FindPlayerVehicle(-1, false));
     CMirrorZone* z;
     if (((char*)veh) && (*(int*)(((char*)veh) + 0x594) == 3 || *(int*)(((char*)veh) + 0x594) == 4))
         goto none;

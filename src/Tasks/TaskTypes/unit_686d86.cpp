@@ -1,4 +1,5 @@
 // units.txt row 0x686d86-0x6871a0 (class unknown).
+#include "Common.h"
 #include "Ped.h"
 #include "DataGlobals.h"
 #include <stdlib.h>
@@ -114,8 +115,6 @@ CPed* Func_687150(CPed* ped, CPedGroup* g) {
     return 0;
 }
 
-char* FindPlayerPed(int player); // 0x560ee0
-
 // 0x687090
 void Func_687090(int param_1, int param_2) {
     int iVar1;
@@ -124,7 +123,7 @@ void Func_687090(int param_1, int param_2) {
     if ((((param_1 != 0) && (param_2 != 0)) && (6 < *(int*)(param_1 + 0x598))) &&
         ((*(int*)(param_1 + 0x598) < 0x11 &&
           (((6 < *(int*)(param_2 + 0x598) && (*(int*)(param_2 + 0x598) < 0x11)) ||
-            (pvVar2 = FindPlayerPed((int)(0)), (void*)param_2 == pvVar2)))))) {
+            (pvVar2 = FindPlayerPed(0),(void*)param_2 == pvVar2)))))) {
         iVar1 = *(int*)(param_2 + 0x598);
         if (iVar1 == 7) {
             ((CPed*)((void*)param_1))->Say((short)(0x11), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));

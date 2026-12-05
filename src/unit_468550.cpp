@@ -1,3 +1,5 @@
+#include "Common.h"
+#include "Pad.h"
 #include "ScriptParam.h"
 #include "RunningScript.h"
 #include "Matrix.h"
@@ -663,7 +665,6 @@ bool FindChunk() { return true; }
 
 extern char gFadeInAfterMission; // 0xabb8f7
 extern char g_c101ac;            // 0xc101ac
-char* GetPad(int i);             // 0x550530
 // the mission's pending fade-in (0xabb8f7): a 0.5 s fade in unless 0xc101ac is 1 or 2, and pad bit 5
 // of +0x10e cleared
 // 0x46a080
@@ -675,7 +676,7 @@ void Func_46a080() {
     if (s == 2 || s == 1)
         return;
     gCamera.Fade(0.5f, 1);
-    *(unsigned short*)(GetPad(0) + 0x10e) &= 0xffdf;
+    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xffdf;
 }
 
 // ---- decision makers singleton (0xc97e78, see 0x5dcab0)

@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "ColModel.h"
 #include "DataGlobals.h"
@@ -671,7 +672,6 @@ bool CPed::Func_5ffde0() {
     return reached;
 }
 
-char* FindPlayerPed(int player); // 0x560ee0
 
 // 0x600030
 bool CPed::Func_600030() {
@@ -679,7 +679,7 @@ bool CPed::Func_600030() {
     int idx = (int)((char*)this - pool[0]) / 0x7c4;
     int handle = (int)((unsigned char*)pool[1])[idx] + idx * 0x100;
     bool ok = (unsigned)(handle >> 8) <= 0x8b;
-    if (ok && ((*(int*)&this->m_pCollisionList) != 0 || (char*)this == FindPlayerPed(-1)))
+    if (ok && ((*(int*)&this->m_pCollisionList) != 0 || (char*)this == (char*)FindPlayerPed(-1)))
         return true;
     return false;
 }
@@ -2166,7 +2166,6 @@ void CPed::MarkForRemoval() {
 
 void* GetPedDecisionMaker(int type);     // 0x625370
 int GetPedTypeBit(int type);             // 0x6251d0
-char* FindPlayerPed(int player);     // 0x560ee0
 // CPed ctor: physical base, audio entities, weapons, flags, ped type's acquaintances, intelligence
 // and its default tasks (non-player peds hate the player when 0x9e0c67). The member objects
 // (audio entities, +0x50c, weapons) are constructed before the body, in offset order as in the original.
@@ -2405,7 +2404,6 @@ void SetClumpPluginInt(void* clump, int a);                                     
 int ProcessColModels(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
 extern char gColPoints_c96190_605[];                                                                             // 0xc96190
 unsigned DrivingStatFrameTime();                                                                                 // 0x41cbe0
-char* FindPlayerPed(int player);                                                                             // 0x560ee0
 extern char bForceProcessControl;                                                                                // 0xc100b6
 bool BloodOn();                                                                                                  // 0x54d750
 void AddParticle_605(int type, void* tex, CVector* pos, float size, float a, float b, float c, int alpha, int d,
@@ -2505,7 +2503,7 @@ void CPed::ProcessControl() {
     if (!(field_46c & 1))
         field_470 &= ~0x200000u;
     if (m_createdBy == 2 && (CPed*)FindPlayerPed(-1) != this) {
-        char* pd = *(char**)(FindPlayerPed(-1) + 0x480);
+        char* pd = *(char**)((char*)FindPlayerPed(-1) + 0x480);
         if (gPedGroups[*(int*)(((char*)pd + 0x38))].membership.IsMember(this))
             field_478 &= ~0x100u;
     }
@@ -2647,7 +2645,7 @@ bool IsPedPointerValid(CPed* ped) {
             return IsEntityPointerValid(vehicle);
     }
     if (ped->m_pCollisionList.first == 0) {
-        if ((char*)ped != FindPlayerPed(-1))
+        if ((char*)ped != (char*)FindPlayerPed(-1))
             return false;
     }
     return true;

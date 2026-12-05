@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "PlayerPed.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -76,7 +77,6 @@ int CGameLogic_IsCoopGameGoingOn() {
 }
 
 extern int gGameLogicState;  // 0x9e2358
-char* GetPad(int i);         // 0x550530
 // leaves the game-logic state (2: restores the camera with a fade-in) unless keep and state 4
 // 0x4441f0
 void ResetGameLogicState(char keep) {
@@ -87,13 +87,11 @@ void ResetGameLogicState(char keep) {
         gCamera.Fade(g_8a1e20, 1);
     }
     gGameLogicState = 0;
-    *(unsigned short*)(GetPad(0) + 0x10e) &= 0xfeff;
+    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xfeff;
 }
 
 extern char g_bfc499_4442;                             // 0xbfc499
 extern char* gSkipVehicle_9e2350_4442;                 // 0x9e2350 (0: any)
-char* FindPlayerVehicle_4442(int player, bool remote); // 0x560da0
-char* FindPlayerPed(int player);                  // 0x560ee0
 // the "skip" prompt may show: outside, in game-logic state 1 or 4, in a car / bike / boat-like vehicle
 // (kinds 9, 0, 1, 2, 10; the given one if set), or in state 4 with the player's intelligence 0x61d410 task
 // 0x444250
@@ -104,11 +102,11 @@ bool SkipCanBeActivated() {
     if (s != 1 && s != 4)
         return false;
     // the original looks the vehicle up again for each kind test (no cached local)
-    if (FindPlayerVehicle_4442(-1, false) && (*(int*)(FindPlayerVehicle_4442(-1, false) + 0x594) == 9 || *(int*)(FindPlayerVehicle_4442(-1, false) + 0x594) == 0 || *(int*)(FindPlayerVehicle_4442(-1, false) + 0x594) == 1 || *(int*)(FindPlayerVehicle_4442(-1, false) + 0x594) == 2 || *(int*)(FindPlayerVehicle_4442(-1, false) + 0x594) == 10)) {
-        if (!gSkipVehicle_9e2350_4442 || gSkipVehicle_9e2350_4442 == FindPlayerVehicle_4442(-1, false))
+    if ((char*)FindPlayerVehicle(-1, false) && (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 9 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 0 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 1 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 2 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 10)) {
+        if (!gSkipVehicle_9e2350_4442 || gSkipVehicle_9e2350_4442 == (char*)FindPlayerVehicle(-1, false))
             return true;
     }
-    if (gGameLogicState == 4 && ((CPedIntelligence*)*(char**)(FindPlayerPed(-1) + 0x47c))->GetTaskSwim())
+    if (gGameLogicState == 4 && ((CPedIntelligence*)*(char**)((char*)FindPlayerPed(-1) + 0x47c))->GetTaskSwim())
         return true;
     return false;
 }
@@ -146,7 +144,6 @@ int IsPointWithinLineArea(const float* v, int n, float x, float y, float) {
 }
 
 float GetStatValue(unsigned short stat); // 0x56f540
-char* FindPlayerWanted(int player);      // 0x560f00
 extern float gArea1_914730[10][3];       // 0x914730
 extern float gArea2_9146c0[9][3];        // 0x9146c0
 // (forced, or every 32 frames) a player below 950 m, not busy (0x61d410) and with a wanted level under 4
@@ -158,26 +155,26 @@ void CheckRestrictedAreas(char force) {
     CVector t;
     if (!(FindPlayerCoors(&t, -1)->z <= 950.0))
         return;
-    if (((CPedIntelligence*)*(char**)(FindPlayerPed(-1) + 0x47c))->GetTaskSwim())
+    if (((CPedIntelligence*)*(char**)((char*)FindPlayerPed(-1) + 0x47c))->GetTaskSwim())
         return;
-    char* pd = FindPlayerPed(-1);
+    char* pd = (char*)FindPlayerPed(-1);
     char* w = *(char***)(pd + 0x480) ? **(char***)(pd + 0x480) : 0;
     if (*(int*)(w + 0x2c) >= 4)
         return;
     if (GetStatValue(0xb5) < 1.0f) {
         CVector* p = FindPlayerCoors(&t, -1);
         if (IsPointWithinLineArea(&gArea1_914730[0][0], 10, p->x, p->y, p->z)) {
-            ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
+            ((CPed*)(char*)FindPlayerPed(-1))->SetWantedLevel(4);
             if (force)
-                *(int*)(FindPlayerWanted(-1) + 0xc) = 0;
+                *(int*)((char*)FindPlayerWanted(-1) + 0xc) = 0;
         }
     }
     if (GetStatValue(0xb5) <= 0.0f) {
         CVector* p = FindPlayerCoors(&t, -1);
         if (IsPointWithinLineArea(&gArea2_9146c0[0][0], 9, p->x, p->y, p->z)) {
-            ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
+            ((CPed*)(char*)FindPlayerPed(-1))->SetWantedLevel(4);
             if (force)
-                *(int*)(FindPlayerWanted(-1) + 0xc) = 0;
+                *(int*)((char*)FindPlayerWanted(-1) + 0xc) = 0;
         }
     }
 }
@@ -403,7 +400,6 @@ extern unsigned char gActiveCam;                                 // 0xbfc4a1
 extern char gCams_bfc678[][0x238];                               // 0xbfc678 (TheCamera's cams, a heading at +0)
 bool Func_444250_445();                                          // 0x444250
 CVector* FindPlayerCoors(CVector* out, int player);         // 0x560ce0
-char* FindPlayerVehicle_4452(int player, bool b);                // 0x560da0
 void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 void SuspendCounter();                                           // 0x57a7e0
 void ResumeCounter();                                            // 0x57a810
@@ -443,14 +439,14 @@ sw:
         case 4: {
             if (!Func_444250_445())
                 return;
-            char* pad = GetPad(0);
+            char* pad = (char*)CPad::GetPad(0);
             if (!*(short*)(pad + 0x16) || *(short*)(pad + 0x46))
                 return;
-            char* ped = FindPlayerPed(-1);
+            char* ped = (char*)FindPlayerPed(-1);
             if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2c0))
                 return;
             gGameLogicState = 2;
-            *(unsigned short*)(GetPad(0) + 0x10e) |= 0x100;
+            *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) |= 0x100;
             gCamera.RestoreWithJumpCut(0, 0, 0);
             gCamera.Fade(2.5f, 0);
             gSkipTimer_9e2354 = gTimeMs + 3000;
@@ -467,29 +463,29 @@ sw:
             CVector* p = FindPlayerCoors(&t, -1);
             float dx = gSkipPos_9e2374.x - p->x, dy = gSkipPos_9e2374.y - p->y;
             float d = (float)sqrt(dx * dx + dy * dy);
-            if (FindPlayerVehicle_4452(-1, false)) {
-                ClearSpaceForMissionEntity(&gSkipPos_9e2374, (CEntity*)FindPlayerVehicle_4452(-1, false));
-                char* v = FindPlayerVehicle_4452(-1, false);
+            if ((char*)FindPlayerVehicle(-1, false)) {
+                ClearSpaceForMissionEntity(&gSkipPos_9e2374, (CEntity*)(char*)FindPlayerVehicle(-1, false));
+                char* v = (char*)FindPlayerVehicle(-1, false);
                 ((void(__thiscall*)(char*, CVector, int))(*(void***)v)[0x38 / 4])(v, gSkipPos_9e2374, 0);
                 float h = (float)(gSkipHeading_9e235c * 3.1415927410125732 / 180.0);
-                ((CPlaceable*)FindPlayerVehicle_4452(-1, false))->SetHeading(h);
-                if (*(int*)(FindPlayerVehicle_4452(-1, false) + 0x590) == 9)
-                    ((CVehicle*)FindPlayerVehicle_4452(-1, false))->BikeSetup();
-                else if (*(int*)(FindPlayerVehicle_4452(-1, false) + 0x590) == 0)
-                    ((CVehicle*)FindPlayerVehicle_4452(-1, false))->AutomobileSetup();
-                char* m = *(char**)(FindPlayerVehicle_4452(-1, false) + 0x14);
+                ((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->SetHeading(h);
+                if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) == 9)
+                    ((CVehicle*)(char*)FindPlayerVehicle(-1, false))->BikeSetup();
+                else if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) == 0)
+                    ((CVehicle*)(char*)FindPlayerVehicle(-1, false))->AutomobileSetup();
+                char* m = *(char**)((char*)FindPlayerVehicle(-1, false) + 0x14);
                 CVector sp;
                 sp.x = *(float*)(m + 0x10) * 0.4000000059604645;
                 sp.y = *(float*)(m + 0x14) * 0.4000000059604645;
                 sp.z = 0.4000000059604645 * *(float*)(m + 0x18);
-                *(CVector*)(FindPlayerVehicle_4452(-1, false) + 0x44) = sp;
+                *(CVector*)((char*)FindPlayerVehicle(-1, false) + 0x44) = sp;
                 *(float*)gCams_bfc678[gActiveCam] =
-                    (float)(((CPlaceable*)FindPlayerVehicle_4452(-1, false))->GetHeading() - 1.5707963705062866);
+                    (float)(((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->GetHeading() - 1.5707963705062866);
             } else {
-                ClearSpaceForMissionEntity(&gSkipPos_9e2374, (CEntity*)FindPlayerPed(-1));
-                char* e = FindPlayerPed(-1);
+                ClearSpaceForMissionEntity(&gSkipPos_9e2374, (CEntity*)(char*)FindPlayerPed(-1));
+                char* e = (char*)FindPlayerPed(-1);
                 ((void(__thiscall*)(char*, CVector, int))(*(void***)e)[0x38 / 4])(e, gSkipPos_9e2374, 0);
-                CVector* q = PosOf_445(FindPlayerPed(-1));
+                CVector* q = PosOf_445((char*)FindPlayerPed(-1));
                 q->z = (float)(FindGroundZFor2DCoord(gSkipPos_9e2374.x, gSkipPos_9e2374.y) + 1.0);
             }
             gSkipTimer_9e2354 = gTimeMs + 1500;
@@ -498,7 +494,7 @@ sw:
             Func_444150_445((int)(d / 20.0 + 23.0));
             if (g_9e2305_445) {
                 gGameLogicState = 5;
-                *(unsigned short*)(GetPad(0) + 0x10e) &= 0xfeff;
+                *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xfeff;
                 return;
             }
             gCamera.RestoreWithJumpCut(0, 0, 0);
@@ -509,7 +505,7 @@ sw:
         case 3:
             if (gTimeMs > gSkipTimer_9e2354) {
                 gGameLogicState = 0;
-                *(unsigned short*)(GetPad(0) + 0x10e) &= 0xfeff;
+                *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xfeff;
             }
             return;
     }
@@ -553,7 +549,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     if (gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
         heading = g_9e2300 * 180.0 / 3.1415927410125732;
         rp = g_9e244c;
-        Func_444ac0_445(FindPlayerPed(0));
+        Func_444ac0_445((char*)FindPlayerPed(0));
     }
     Func_444030_445();
     if (kind != 3)
@@ -566,11 +562,11 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     Func_4440c0_445(p, ((CHeading_445*)ped)->GetHeading());
     g_bfc574 = 0.0f;
     gCamera.Func_5186d0(0, 0, 0, 0, 0);
-    ((CPad*)GetPad(0))->Func_550510(0);
+    ((CPad*)(char*)CPad::GetPad(0))->Func_550510(0);
     Func_568dc0_445();
     g_9e0c00 = 10;
     g_c9bd1f = 10;
-    *(short*)(GetPad(gPlayerIndex) + 0x10e) = 0;
+    *(short*)((char*)CPad::GetPad(gPlayerIndex) + 0x10e) = 0;
 }
 
 // wasted / busted cost: money (+0xb8) down by fine, not below 0 (skipped once when +0x151/+0x152 is set)
@@ -1152,7 +1148,7 @@ void UpdateGangWars() {
         case 0:
             if (Func_469de0() || g_9e2631)
                 break;
-            if (FindPlayerVehicle_4452(-1, false) && (*(int*)(FindPlayerVehicle_4452(-1, false) + 0x594) == 3 || *(int*)(FindPlayerVehicle_4452(-1, false) + 0x594) == 4))
+            if ((char*)FindPlayerVehicle(-1, false) && (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 3 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 4))
                 break;
             if (g_9e2604 == 0) {
                 double e = g_9e25e8_449;
@@ -1405,7 +1401,7 @@ void Func_4456e0(char param_1) {
     int iVar8;
     int iVar9;
 
-    pvVar1 = FindPlayerPed((int)(0));
+    pvVar1 = (char*)FindPlayerPed((int)(0));
     puVar2 = (unsigned int*)((intptr_t)pvVar1 + 0x5a0);
     puVar4 = &gLayoutDraft_9e2458;
     do {
@@ -1417,23 +1413,23 @@ void Func_4456e0(char param_1) {
     if (param_1 != '\0') {
         iVar3 = 0;
         do {
-            pvVar1 = FindPlayerPed((int)(0));
+            pvVar1 = (char*)FindPlayerPed((int)(0));
             if (*(int*)((intptr_t)pvVar1 + iVar3 + 0x5a0) != 0) {
                 iVar9 = 1;
-                pvVar1 = FindPlayerPed((int)(0));
+                pvVar1 = (char*)FindPlayerPed((int)(0));
                 iVar8 = *(int*)((intptr_t)pvVar1 + iVar3 + 0x5ac);
-                pvVar1 = FindPlayerPed((int)(0));
+                pvVar1 = (char*)FindPlayerPed((int)(0));
                 iVar7 = *(int*)((intptr_t)pvVar1 + iVar3 + 0x5a0);
-                pvVar1 = FindPlayerPed((int)(1));
+                pvVar1 = (char*)FindPlayerPed((int)(1));
                 ((CPed*)(pvVar1))->GiveWeapon((int)(iVar9), (int)(iVar7), (int)(iVar8));
             }
             iVar3 = iVar3 + 0x1c;
         } while (iVar3 < 0x16c);
-        pvVar1 = FindPlayerPed((int)(0));
+        pvVar1 = (char*)FindPlayerPed((int)(0));
         ((CPlayerPed*)(pvVar1))->Func_626390();
-        pvVar1 = FindPlayerPed((int)(0));
+        pvVar1 = (char*)FindPlayerPed((int)(0));
         iVar3 = *(int*)((intptr_t)pvVar1 + 0x480);
-        pvVar1 = FindPlayerPed((int)(1));
+        pvVar1 = (char*)FindPlayerPed((int)(1));
         unsigned char* dst = (unsigned char*)*(int*)((intptr_t)pvVar1 + 0x480);
         dst[0x20] = *(unsigned char*)(iVar3 + 0x20);
     }
@@ -1657,7 +1653,7 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
         gCamera.Fade(0.5f, 1);
     }
     gGameLogicState = 0;
-    *(unsigned short*)(GetPad(0) + 0x10e) &= 0xfeff;
+    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xfeff;
     if (*(float*)&ped[0x150] <= 0.0f) {
         Call_573df0_d();
     }
@@ -1760,7 +1756,7 @@ void SetUpSkip(CVector pos, float heading, unsigned char flag, char* veh, char a
         gCamera.Fade(g_8a1e20, 1);
     }
     gGameLogicState = 0;
-    *(unsigned short*)(GetPad(0) + 0x10e) &= 0xfeff;
+    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xfeff;
     gSkipHeading_9e235c = heading;
     gGameLogicState = flag ? 4 : 1;
     gSkipPos_9e2374 = pos;
@@ -1792,11 +1788,11 @@ void ResetStuffUponResurrection() {
     SortOutStreamingAndMemory(p2, h);
     g_bfc574 = 0.0f;
     gCamera.Func_5186d0(0, 0, 0, 0, 0);
-    ((CPad*)GetPad(0))->Func_550510(0);
+    ((CPad*)(char*)CPad::GetPad(0))->Func_550510(0);
     Func_568dc0_445();
     g_9e0c00 = 10;
     g_c9bd1f = 10;
-    *(unsigned short*)(GetPad(gPlayerIndex) + 0x10e) = 0;
+    *(unsigned short*)((char*)CPad::GetPad(gPlayerIndex) + 0x10e) = 0;
     ((CPlayerPed*)ped2)->RemoveAllWeapons();
     g_9e2307 = 0;
     g_9e2360 = 0;
@@ -1905,7 +1901,7 @@ unsigned int CalculateTimeTillNextAttack() {
 // 0x446f50
 void CheerVictory() {
     CPed* flag = 0;
-    CPed* ped = (CPed*)FindPlayerPed(-1);
+    CPed* ped = (CPed*)(char*)FindPlayerPed(-1);
     // the ped's group record (ped->m_playerData->group index) gives the out-param ped
     gPedGroups[ped->m_playerData->m_nPlayerGroup].Func_616ae0(&flag);
     if (flag != 0) {
@@ -2016,7 +2012,7 @@ void TellGangMembersTo(int mode) {
                     continue;
                 }
                 if (mode == 0) {
-                    char* player = FindPlayerPed(-1);
+                    char* player = (char*)FindPlayerPed(-1);
                     CTask* task = new CTaskComplexKillPedOnFoot((CPed*)player, -1, 0, 0, 0, 2);
                     CEventScriptCommand ev(3, task, false);
                     ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
@@ -2049,7 +2045,7 @@ void TellGangMembersTo(int mode) {
 bool CreateAttackWave(int difficulty, int wave) {
     CVector playerPos;
     FindPlayerCoors(&playerPos, -1);
-    char* playerPed = FindPlayerPed(-1);
+    char* playerPed = (char*)FindPlayerPed(-1);
     if (gCurrArea != 0 || playerPos.z > (float)950.0) {
         return false;
     }
@@ -2237,7 +2233,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                     *(unsigned char*)(g_9e25c8_d + 0x42d) |= 8;
                     *(unsigned char*)(g_9e25c8_d + 0x3ba) = 0x3d;
                     *(unsigned char*)(g_9e25c8_d + 0x3d0) = 10;
-                    *(char**)(g_9e25c8_d + 0x41c) = FindPlayerPed(-1);
+                    *(char**)(g_9e25c8_d + 0x41c) = (char*)FindPlayerPed(-1);
                     *(unsigned char*)(g_9e25c8_d + 0x3b9) = 2;
                     *(unsigned char*)(g_9e25c8_d + 0x36) = (*(unsigned char*)(g_9e25c8_d + 0x36) & 7) | 0x18;
                     *(unsigned char*)(g_9e25c8_d + 0x42c) |= 0x40;
@@ -2251,7 +2247,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                         if (pass != 0) {
                             ((CPed*)pass)->SetPendingWeapon(0x1c, 0x5dc);
                             ((CPed*)pass)->SetCurrentWeapon(0x1c);
-                            CTask* task = new CTaskSimpleGangDriveBy((CEntity*)FindPlayerPed(-1), 0, 1e+02f, 0x32, 8, (char)(~seat & 1));
+                            CTask* task = new CTaskSimpleGangDriveBy((CEntity*)(char*)FindPlayerPed(-1), 0, 1e+02f, 0x32, 8, (char)(~seat & 1));
                             CEventScriptCommand ev(3, task, false);
                             ((CEventGroup*)(*(char**)(pass + 0x47c) + 0x68))->Add(&ev, false);
                         }
@@ -2330,7 +2326,7 @@ bool CreateDefendingGroup() {
             }
             ((CPed*)newPed)->SetCharCreatedBy(2);
             WorldAdd(newPed);
-            CTask* task = new CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 2);
+            CTask* task = new CTaskComplexKillPedOnFoot((CPed*)(char*)FindPlayerPed(-1), -1, 0, 0, 0, 2);
             CEventScriptCommand ev(3, task, false);
             ((CEventGroup*)(*(char**)(newPed + 0x47c) + 0x68))->Add(&ev, false);
             *(unsigned char*)(newPed + 0x71a) = (unsigned char)(int)((float)90.0 - g_9e2620_d * (float)60.0);

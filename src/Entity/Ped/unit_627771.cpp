@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Vehicle.h"
 #include "Darkel.h"
 #include "AnimBlendAssoc.h"
@@ -659,11 +660,9 @@ struct CWeaponInfoView_62a5 {
 };
 CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
 bool Func_625f00();                                             // 0x625f00
-int Func_560da0_62a5(int a, int b);                             // 0x560da0
 unsigned GetRealFrameMilliseconds();                                         // 0x468270
 int CGameLogic_IsCoopGameGoingOn();                                              // 0x444000
 int GetPedTypeBit(int pedType);                                 // 0x6251d0 the ped type's bit
-char* FindPlayerPed(int player);                                // 0x560ee0 the player's ped
 extern float gTimeStep_c0fd4c;  // 0xc0fd4c
 static inline CPedGroupIntelligence* GroupIntel_62a5(char* pd) { return (CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroups)[*(int*)(((char*)pd + 0x38))] + 0x30); }
 static inline CPedGroupMembership* GroupMembers_62a5(char* pd) { return (CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[*(int*)(((char*)pd + 0x38))] + 8); }
@@ -679,8 +678,8 @@ void CPlayerPed::Func_62a550(void* p) {
     CEntity* tgt = (CEntity*)field_71c;
     if (g_bfc063 && !tgt)
         tgt = (CEntity*)field_79c;
-    if (!Func_560da0_62a5(-1, 0)) {
-        if (pad->Func_551bf0()) {
+    if (!FindPlayerVehicle(-1, false)) {
+if (pad->Func_551bf0()) {
             CPlayerPedData* pd = m_playerData;
             pd->m_nPadUpPressedInMilliseconds += (short)(int)(gTimeStep_c0fd4c / 50.0 * 1000.0);
             pd = m_playerData;
@@ -723,8 +722,8 @@ void CPlayerPed::Func_62a550(void* p) {
     }
     if (m_playerData->m_nPlayerFlags & 0x100)
         return;
-    if (!Func_560da0_62a5(-1, 0)) {
-        if (pad->Func_551c10()) {
+    if (!FindPlayerVehicle(-1, false)) {
+if (pad->Func_551c10()) {
             CPlayerPedData* pd = m_playerData;
             pd->m_nPadDownPressedInMilliseconds += GetRealFrameMilliseconds();
             if (m_playerData->m_nPadDownPressedInMilliseconds >= 1200)
@@ -758,7 +757,7 @@ void CPlayerPed::Func_62a550(void* p) {
         CPed* ped = (CPed*)(pool->objects + i * 0x7c4);
         if (!ped || ped->m_pedType != 8)
             continue;
-        char* pp = FindPlayerPed(-1);
+        char* pp = (char*)FindPlayerPed(-1);
         char* w = ((CPed*)pp)->m_playerData ? *(char**)((CPed*)pp)->m_playerData : 0;
         if (*(int*)(w + 0x2c) > 0)
             ped->m_acquaintance.SetAsAcquaintance(4, GetPedTypeBit(6));
@@ -946,7 +945,6 @@ float GetStatModifier(int stat);                                                
 int Func_57d1a0(CPed* ped);                                                      // 0x57d1a0 the player index
 void Func_4255a0(int veh);                                                       // 0x4255a0
 bool GetWaterLevel(float x, float y, float z, float* level, bool a, CVector* n); // 0x725b30
-int Func_560da0(int a, int b);                                                   // 0x560da0
 unsigned DrivingStatFrameTime();                                                 // 0x41cbe0
 float RandomFloat(float lo, float hi);                                           // 0x41cc40 random float
 int RandomRange(int lo, int hi);                                                 // 0x407320
@@ -990,9 +988,9 @@ void CPlayerPed::ProcessControl() {
         return;
     CPad* pad;
     if (m_pedType == 0)
-        pad = ::GetPad(0);
+        pad = CPad::GetPad(0);
     else if (m_pedType == 1)
-        pad = ::GetPad(1);
+        pad = CPad::GetPad(1);
     else
         pad = 0;
     ((CPlayerPed*)(m_playerData ? *(char**)m_playerData : 0))->Func_57beb0();
@@ -1109,7 +1107,7 @@ void CPlayerPed::ProcessControl() {
             m_playerData->m_nPlayerFlags &= ~1;
         }
     }
-    if (((char*)m_playerData)[0x85] && IsPlayer() && !::GetPad(0)->Func_5510a0())
+    if (((char*)m_playerData)[0x85] && IsPlayer() && !CPad::GetPad(0)->Func_5510a0())
         ((char*)m_playerData)[0x85] = 0;
     if (m_pedState != 0xc && m_weapons[m_currentWeaponSlot].state == 1)
         m_playerData->m_nLastTimeFiring = gTimeMs;
@@ -1119,10 +1117,10 @@ void CPlayerPed::ProcessControl() {
     if (!(m_flags & 0x80))
         self->UpdateRpHAnim();
     if (field_46c & 0x100) {
-        CPad* p0 = ::GetPad(0);
+        CPad* p0 = CPad::GetPad(0);
         if (p0->field_12 && !p0->field_42)
             ((char*)m_playerData)[0x8d] = 0;
-        else if (::GetPad(0)->Func_54f9d0())
+        else if (CPad::GetPad(0)->Func_54f9d0())
             ((char*)m_playerData)[0x8d] = 1;
     }
     // how far under water (+0x8e, 0..100)
@@ -1149,7 +1147,7 @@ void CPlayerPed::ProcessControl() {
         ((char*)m_playerData)[0x8e] = 0;
     }
     // now and then a remark to the group, and its followers answer
-    if (!(gFrameCounter & 0x7f) && !Func_560da0(-1, 0)) {
+    if (!(gFrameCounter & 0x7f) && !FindPlayerVehicle(-1, false)) {
         int g = m_playerData->m_nPlayerGroup;
         if (((char(*)[0x2d4])&gPedGroups)[g][4]) {
             int n = ((CMembership*)(((char(*)[0x2d4])&gPedGroups)[g] + 8))->Func_6121a0();
@@ -1482,9 +1480,9 @@ void CPed::AcquireTarget() {
     float heading = GetATanOfXY(*(float*)(*(int*)(self + 0x14) + 0x10), *(float*)(*(int*)(self + 0x14) + 0x14));
     CPad* pad = 0; // sic: the original calls through a null pad for a non-player ped
     if (*(int*)(self + 0x598) == 0)
-        pad = ::GetPad(0);
+        pad = CPad::GetPad(0);
     else if (*(int*)(self + 0x598) == 1)
-        pad = ::GetPad(1);
+        pad = CPad::GetPad(1);
     short s = pad->Func_550650();
     float a = (float)s < 0 ? -(float)s : (float)s;
     if (a <= gC_8a1d30) {

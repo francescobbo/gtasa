@@ -1,4 +1,5 @@
 // Group event responses in the 0x614eb0–0x617381 range.
+#include "Common.h"
 #include "PedGroup.h"
 #include "Ped.h"
 #include "tasks/TaskComplexClasses.h"
@@ -130,7 +131,6 @@ CTaskAllocator* Func_615490(CEvent* e, CPedGroup* group, CPed*) {
     return 0;
 }
 
-char* FindPlayerPed(int player); // 0x560ee0
 // the event's ped (+0xc), when a member: leaves any car, joins (0x689fa0) and, in the player's group,
 // goes to the player
 // 0x6155a0
@@ -148,8 +148,8 @@ CTaskAllocator* Func_6155a0(CEvent* e, CPedGroup* group, CPed*) {
     CTaskComplexSequence seq;
     seq.AddTask(new CTaskComplexLeaveAnyCar(0, false, true));
     seq.AddTask(new CTaskComplexGangJoinRespond(1));
-    if (group->membership.leader == (CPed*)FindPlayerPed(0)) {
-        CPed* player = (CPed*)FindPlayerPed(0);
+    if (group->membership.leader == (CPed*)(char*)FindPlayerPed(0)) {
+        CPed* player = (CPed*)(char*)FindPlayerPed(0);
         CVector* pos = player->m_matrix ? &player->m_matrix->pos : (CVector*)&player->m_placement;
         seq.AddTask(new CTaskSimpleGoToPoint(6, pos, 3.0f, true, false));
     }

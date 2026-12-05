@@ -594,10 +594,10 @@ long double CPed::Func_5fd6a0(float param_2) {
 
     if (((this->m_pedType == 0) || (this->m_pedType == 1)) &&
         ((*(int*)&this->m_playerData) != 0)) {
-        pvVar4 = ::GetPad(0);
+        pvVar4 = CPad::GetPad(0);
         sVar3 = pvVar4->Func_550650();
         fVar2 = (float)(int)sVar3;
-        pvVar4 = ::GetPad(0);
+        pvVar4 = CPad::GetPad(0);
         sVar3 = pvVar4->Func_550700();
         if ((float)(int)sVar3 == 0.0) {
             if (fVar2 <= 0.0) {

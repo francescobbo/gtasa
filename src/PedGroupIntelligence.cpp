@@ -1,13 +1,11 @@
 // units.txt row 0x614135-0x614eb0: ped group intelligence (group + 0x30), see include/PedGroup.h.
+#include "Common.h"
 #include "PedGroup.h"
 #include "Ped.h"
 #include "Task.h"
 #include "events/EventClasses.h"
 #include "PedGroupDefaultTaskAllocator.h"
 #include "DataGlobalsC.h"
-
-char* FindPlayerPed(int player); // 0x560ee0 the player's ped (-1: the current player)
-char* FindPlayerWanted(int i);   // 0x560f00 (+0x1e flags)
 
 // the task of p's pair in one of the 8-pair lists (0 when p has none)
 static inline CTask* FindTask_614(CPedTaskPair* pairs, CPed* p) {
@@ -116,14 +114,14 @@ void CPedGroupIntelligence::FlushTasks_614450() {
 // group: its leader is the player, or the event's source is in a group the player leads
 // 0x6144b0
 void CPedGroupIntelligence::Func_6144b0() {
-    if (!(FindPlayerWanted(-1)[0x1e] & 4))
+    if (!(((char*)FindPlayerWanted(-1))[0x1e] & 4)) // +0x1e flags
         return;
     CPedGroup* g = group;
     if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->field_10)->GetEventType() == 0x4d)
         return;
     if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->field_10)->GetEventType() == 0x36)
         return;
-    if ((char*)g->membership.leader != FindPlayerPed(-1)) {
+    if ((char*)g->membership.leader != (char*)FindPlayerPed(-1)) {
         if (!field_4)
             return;
         CEntity* src = (CEntity*)((CEvent*)((CEventGroupEvent*)field_4)->field_10)->GetSourceEntity();
@@ -132,7 +130,7 @@ void CPedGroupIntelligence::Func_6144b0() {
         CPedGroup* other = FindPedGroupOf((CPed*)src);
         if (!other)
             return;
-        if ((char*)other->membership.leader != FindPlayerPed(-1))
+        if ((char*)other->membership.leader != (char*)FindPlayerPed(-1))
             return;
     }
     if (!field_4)

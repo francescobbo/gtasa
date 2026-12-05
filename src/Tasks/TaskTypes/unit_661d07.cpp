@@ -1,6 +1,7 @@
 // units.txt row 0x661d07-0x664120: CTaskComplexEnterCar's subtask factory (and, later, its other
 // big slots). Class names from RTTI; slot names are placeholders (see the base headers).
 // Bring-up code (behavioural, by raw offsets).
+#include "Common.h"
 #include "Task.h"
 #include "IkMgr.h"
 #include "DriveTarget.h"
@@ -22,7 +23,6 @@
 #include "PointRoute.h"
 #include "DamageMgr.h"
 
-char* FindPlayerPed(int player);                                                // 0x560ee0
 extern unsigned char gPlayerIndex_661;                                              // 0xc100bc
 void Func_66ca90(CPed* ped, CVehicle* veh, int door);                               // 0x66ca90
 extern char gJackHelpShown_661;                                                     // 0xc98f99 the "JCK_HLP" help was shown
@@ -200,7 +200,6 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
 // "events/EventClasses.h")
 bool Func_6755e0(void* veh);                           // 0x6755e0
 int Func_675600(void* ped);                            // 0x675600
-char* FindPlayerPed(int player);                    // 0x560ee0 the player's ped
 extern unsigned char gPlayerIndex_6627;                // 0xc100bc
 bool Func_6753b0(void* veh, int doorA, int doorB);     // 0x6753b0 either door marked in use
 bool Func_6754b0(CVehicle* veh, int door);             // 0x6754b0

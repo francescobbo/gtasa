@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "ColModel.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -790,7 +791,6 @@ extern float gF_940134_56a;                         // 0x940134
 extern float gCamHeading;                           // 0xc077a8
 extern CEntity* gEntity_c07790_56a;                 // 0xc07790
 float LimitAngle(float a);                          // 0x54ca40
-void* FindPlayerVehicle_56a(int player, bool b);    // 0x560da0
 void SetCurrentSector_56a(int x, int y);            // 0x569590
 static inline void* MiVirt_56a(void* mi, int slot) { return (*(void***)mi)[slot]; }
 static inline void* AtomicInfo_56a(void* mi) { return ((void*(__thiscall*)(void*))MiVirt_56a(mi, 1))(mi); }
@@ -912,9 +912,9 @@ int Func_56a350(CEntity* e, float* dist) {
         return 0;
     if (!atomic) {
         if (MiType_56a((char*)mi) != 5 && MiType_56a((char*)mi) != 4) {
-            if ((CEntity*)FindPlayerVehicle_56a(-1, false) == e && g_bfc060 && g_abaa48 != 1) {
+            if ((CEntity*)FindPlayerVehicle(-1, false) == e && g_bfc060 && g_abaa48 != 1) {
                 int mode = gCamera.m_cams[(unsigned char)g_bfc4a1].m_nDirectionWasLooking;
-                if (!(*(int*)((char*)FindPlayerVehicle_56a(-1, false) + 0x590) == 9 && (((unsigned char*)FindPlayerVehicle_56a(-1, false))[0x614] & 0x80))) {
+                if (!(*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) == 9 && (((unsigned char*)FindPlayerVehicle(-1, false))[0x614] & 0x80))) {
                     if (mode == 3)
                         return 2;
                     short m = e->m_modelIndex;
@@ -1273,7 +1273,6 @@ void RequestModelsInList_56b730(CPtrNode** list) {
 }
 
 int CullZoneAttribs(CVector pos);                                   // 0x760270 (zone flags of the point)
-void* FindPlayerVehicle_56b8(int player, bool b);                   // 0x560da0
 void SetupMirrors();                                                // 0x753560
 void UpdateOccluders();                                             // 0x73e4f0
 void ResetRwObjectListCursor();                                     // 0x409af0
@@ -1300,14 +1299,14 @@ void Func_56b890() {
         g_c07781 = 1;
     gF_940134 = 1.0f;
     g_c09aa0 = 0;
-    char* ped = FindPlayerPed(-1);
+    char* ped = (char*)FindPlayerPed(-1);
     if (ped && !ped[0x2f]) {
         float h0 = gCamera.Func_521af0(0);
         float h2 = gCamera.Func_521af0(2);
         CVector* pp = *(char**)(ped + 0x14) ? (CVector*)(*(char**)(ped + 0x14) + 0x30) : (CVector*)(ped + 4);
         if (pp->z - h0 > 50.0) {
             pp = *(char**)(ped + 0x14) ? (CVector*)(*(char**)(ped + 0x14) + 0x30) : (CVector*)(ped + 4);
-            if (pp->z - h2 > 10.0 && FindPlayerVehicle_56b8(-1, false))
+            if (pp->z - h2 > 10.0 && FindPlayerVehicle(-1, false))
                 g_c09aa0 = 1;
         }
         float cz = CamPos_56b8()->z;
@@ -1764,7 +1763,7 @@ void CChain::Func_56da80() {
     {
         bool controlled = (t == 4 && gChainControl == 1) || (t == 5 && gChainControl == 2) || (t == 7 && gChainControl == 3) || (t == 6 && gChainControl == 4);
         if (t == 1 || t == 2 || t == 3) {
-            short s = GetPad(0)->GetCarGunUpDown();
+            short s = CPad::GetPad(0)->GetCarGunUpDown();
             if ((s < 0 && gChainUp) || (s > 0 && gChainDown))
                 c->field_31c = c->field_31c - s * gTimeStep * 0.00001f;
             float v = c->field_31c;
@@ -1772,14 +1771,14 @@ void CChain::Func_56da80() {
         } else if (controlled) {
             if (gChainUp) {
                 float ts = gTimeStep;
-                float d = (*(short*)&(GetPad(0))->pad_18[4]) * ts * 0.00001f;
+                float d = (*(short*)&(CPad::GetPad(0))->pad_18[4]) * ts * 0.00001f;
                 if (d > 0 && c->field_31c + d < 0.9f)
                     gAudio_56d.ReportMissionAudioEventAtEntity(0x68, c->attached, 0, 1.0f);
                 c->field_31c = d + c->field_31c;
             }
             if (gChainDown) {
                 float ts = gTimeStep;
-                float d = (*(short*)&(GetPad(0))->pad_18[8]) * ts * 0.00001f;
+                float d = (*(short*)&(CPad::GetPad(0))->pad_18[8]) * ts * 0.00001f;
                 if (d > 0 && c->field_31c - d > 0.01f)
                     gAudio_56d.ReportMissionAudioEventAtEntity(0x68, c->attached, 0, 1.0f);
                 c->field_31c = c->field_31c - d;
@@ -1894,7 +1893,7 @@ void CChain::Func_56da80() {
         CVector hook = c->pos[31];
         if (c->held) {
             bool controlled = (t == 4 && gChainControl == 1) || (t == 5 && gChainControl == 2) || (t == 7 && gChainControl == 3) || (t == 6 && gChainControl == 4) || t == 1 || t == 3 || t == 2;
-            if (controlled && g_abb9fb && GetPad(0)->GetCarGunFired())
+            if (controlled && g_abb9fb && CPad::GetPad(0)->GetCarGunFired())
                 Func_56c140();
             CPhysical* h = (CPhysical*)c->held;
             if (h && (h->m_physicalFlags & 0x20000000)) {
@@ -2196,7 +2195,7 @@ extern CStatMessage_56f gStatMessages_c0b428[0x80]; // 0xc0b428
 __declspec(noinline) void CheckStatMessages_56fed0();
 // 0x56fed0
 void CheckStatMessages_56fed0() {
-    if (((char*)GetPad(0))[0x117] || !g_940296 || gCameraWideScreenOn || g_bd6f3e || Func_594c10() || g_c3647b)
+    if (((char*)CPad::GetPad(0))[0x117] || !g_940296 || gCameraWideScreenOn || g_bd6f3e || Func_594c10() || g_c3647b)
         return;
     for (unsigned i = 0; i < gNumStatMessages_c0c6f8 && i < 0x80; i++) {
         CStatMessage_56f& m = gStatMessages_c0b428[i];
@@ -2474,7 +2473,7 @@ void ShowStatChange_572(int how, int stat, float value, float max); // 0x594e20
 // the HUD's "stat increased" message for a changed stat (with the stat's display maximum)
 // 0x572370
 void DisplayStatUpdate(int how, unsigned stat, float value) {
-    if (((char*)GetPad(0))[0x117] || !g_940296 || gCameraWideScreenOn || Func_594c10() || gStatMessageShown_c0c6fc || g_c3647b) {
+    if (((char*)CPad::GetPad(0))[0x117] || !g_940296 || gCameraWideScreenOn || Func_594c10() || gStatMessageShown_c0c6fc || g_c3647b) {
         gStatMessageShown_c0c6fc = 0;
         return;
     }
@@ -2525,10 +2524,10 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
             return;
         case 0x150:
             if (FindPlayerPed(-1)) {
-                char* pd = *(char**)(FindPlayerPed(-1) + 0x480); // the original keeps it in edx across the call
+                char* pd = *(char**)((char*)FindPlayerPed(-1) + 0x480); // the original keeps it in edx across the call
                 unsigned v = GetFatAndMuscle_572();
                 if ((int)*(unsigned char*)(pd + 0x43) <= (int)v)
-                    v = *(unsigned char*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x43);
+                    v = *(unsigned char*)(*(char**)((char*)FindPlayerPed(-1) + 0x480) + 0x43);
                 ShowStatChange_572(how, 0x150, value, (float)(int)v);
             }
             return;
@@ -2604,7 +2603,6 @@ extern int gStatsC_c0bc28[2];                              // 0xc0bc28
 extern int gRadioStats_c0c080[14];                         // 0xc0c080 (to 0xc0c0b8)
 extern int gStatsD_c0c700[11];                             // 0xc0c700 (to 0xc0c72c; +8 / +0x10 kept)
 extern CAudioEngine gAudioEngine_572;                      // 0x93c998
-CEntity* FindPlayerVehicle_572(int player, bool b);        // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern CEntity* gLastVehicle_c0c744;                       // 0xc0c744 (registered reference)
 extern char g_9e0ca8_572;                                  // 0x9e0ca8 (stat 25 forced to 1000 while set)
@@ -2615,8 +2613,8 @@ void Func_572980() {
     float v = gStats_c0c5a8_570[80];
     v = v * 0.5 + 0.0;
     float veh = 0;
-    if (FindPlayerVehicle_572(-1, false)) {
-        gLastVehicle_c0c744 = FindPlayerVehicle_572(-1, false);
+    if ((CEntity*)FindPlayerVehicle(-1, false)) {
+        gLastVehicle_c0c744 = (CEntity*)FindPlayerVehicle(-1, false);
         gLastVehicle_c0c744->RegisterReference((CEntity**)&gLastVehicle_c0c744);
     }
     if (gLastVehicle_c0c744) {
@@ -4111,7 +4109,6 @@ void Func_573e70(int param_1) {
 }
 
 // ---- 21 drafted functions for unit_568ca0.cpp ----
-CEntity* FindPlayerVehicle_568d(int player, bool b);                            // 0x560da0
 void ResetScanCodes_568d();                                                     // 0x57c660
 void ScanSectors_568d(float* pts, int count, void (*cb)(int, int));             // 0x75f180
 void Func_7612a0_568d();                                                        // 0x7612a0
@@ -4208,9 +4205,9 @@ extern float g_c0c1b8_568d;                  // 0xc0c1b8
 
 // 0x568dc0
 void Func_568dc0() {
-    CEntity* veh = FindPlayerVehicle_568d(-1, false);
+    CEntity* veh = (CEntity*)FindPlayerVehicle(-1, false);
     if (veh)
-        FindPlayerVehicle_568d(-1, false)->ResolveReferences();
+        ((CEntity*)FindPlayerVehicle(-1, false))->ResolveReferences();
     CEntity* ped = (CEntity*)FindPlayerPed(-1);
     if (ped) {
         ((CEntity*)FindPlayerPed(-1))->ResolveReferences();

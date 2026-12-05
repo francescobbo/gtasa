@@ -25,6 +25,7 @@
 #include "Zone.h"
 #include "GangFollowerOffsets.h"
 #include "RwCamera.h"
+#include "Pad.h"
 
 extern void* g_8a2ab4[];                             // 0x8a2ab4
 extern float g_8a1b0c;                               // 0x8a1b0c
@@ -481,7 +482,7 @@ bool CEntryExit::TransitionStarted(char* ped) {
             g_9e2211 = 1;
         }
     }
-    char* playerInfo = (char*)GetPad(0);
+    char* playerInfo = (char*)CPad::GetPad(0);
     *(unsigned short*)(playerInfo + 0x10e) |= 8;
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
         CTask* task = new CTaskSimpleUninterruptable();
@@ -594,7 +595,7 @@ finish_transition:
     ped[0x1e3] = (gCurrArea != 0) ? (intptr_t)self : 0;
     Func_440e00(self);
     ped[0x11d] |= 0x4000000;
-    char* playerInfo = (char*)GetPad(0);
+    char* playerInfo = (char*)CPad::GetPad(0);
     *(unsigned short*)(playerInfo + 0x10e) &= 0xfff7;
     Func_5bc2b0(ped);
     if (((*(unsigned short*)&this->field_30) & 0x200) != 0) {

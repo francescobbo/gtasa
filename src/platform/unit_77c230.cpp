@@ -135,7 +135,6 @@ CStruct_82f570* Func_82f570();                                    // 0x82f570
 void Func_77b5d0(int nShow, const char* movie);                   // 0x77b5d0, plays a movie (strings)
 void ReleaseMovieObjects();                                       // 0x77a8c0
 void Func_552d70();                                               // 0x552d70
-CClass_c007e8* GetPad(int i);                                     // 0x550530, &array_c007e8[i]
 void InitLoadingScreen(int a);                                    // 0x59cba0
 void Func_59d160(int a);                                          // 0x59d160
 bool Func_5d7580();                                               // 0x5d7580, al
@@ -255,8 +254,8 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                 Func_637a10(0x26, 1);
                 gField_94db20 = 1;
             }
-            ((CPad*)GetPad(0))->Clear(0, 1);
-            ((CPad*)GetPad(1))->Clear(0, 1);
+            ((CPad*)CPad::GetPad(0))->Clear(0, 1);
+            ((CPad*)CPad::GetPad(1))->Clear(0, 1);
             break;
         case WM_DESTROY:
         case WM_CLOSE:
@@ -311,8 +310,8 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                     break;
                 }
             }
-            ((CPad*)GetPad(0))->Clear(0, 1);
-            ((CPad*)GetPad(1))->Clear(0, 1);
+            ((CPad*)CPad::GetPad(0))->Clear(0, 1);
+            ((CPad*)CPad::GetPad(1))->Clear(0, 1);
             return 0;
         case WM_SETCURSOR:
             ShowCursor(FALSE);
@@ -453,7 +452,7 @@ HRESULT Func_77c950(int pad) {
     SendKeyboardEvent_637400(0x20, &pad);
     SendKeyboardEvent_637400(0x1f, &pad);
     pad = g_c007a0 != 0;
-    CClass_c007e8* p = GetPad(pad);
+    CClass_c007e8* p = (CClass_c007e8*)CPad::GetPad(pad);
     if (fabs(gField_d18b18) > 0.3f) {
         if (gField_c339e5)
             gField_d18b18 = -gField_d18b18;
@@ -670,7 +669,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     case 2:
                     case 4:
                         Func_552d70();
-                        if (gField_d1dc2c || gControls.Func_53b320() || GetPad(0)->HasInput() || GetPad(0)->Inline_c007b8() || ((CPad*)GetPad(0))->IsCutsceneSkipKeyPressed() || GetPad(0)->IsStdKeyJustDown(0x20) || GetPad(0)->Func_778d50() || GetPad(0)->Func_778d90())
+                        if (gField_d1dc2c || gControls.Func_53b320() || ((CClass_c007e8*)CPad::GetPad(0))->HasInput() || ((CClass_c007e8*)CPad::GetPad(0))->Inline_c007b8() || ((CPad*)CPad::GetPad(0))->IsCutsceneSkipKeyPressed() || ((CClass_c007e8*)CPad::GetPad(0))->IsStdKeyJustDown(0x20) || ((CClass_c007e8*)CPad::GetPad(0))->Func_778d50() || ((CClass_c007e8*)CPad::GetPad(0))->Func_778d90())
                             gField_d19020++;
                         break;
                     case 5:

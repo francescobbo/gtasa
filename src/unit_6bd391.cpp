@@ -1,3 +1,4 @@
+#include "Common.h"
 #include <stddef.h>
 #include "RdataConsts.h"
 #include <math.h>
@@ -71,7 +72,6 @@ void* CTaskComplexPolicePursuit::CreateFirstSubTask(void* ped) {
     return CreateSubTask_6be9c0(this, 0x516, (CPed*)ped);
 }
 
-CWanted* FindPlayerWanted(int player); // 0x560f00
 // the next choice: 0x44d (draw the weapon type 0x16 first when bit 0), then by the cop's car:
 // on foot 0xcb, a stealable one (wanted +0x2c clear) the steal event and a scratch-head, within 5
 // of it 0x38b, else 0xcb; in a car 0x516; 200 keeps the subtask

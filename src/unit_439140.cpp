@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Acquaintance.h"
 #include "DataGlobals.h"
 #include "Pool.h"
@@ -605,7 +606,7 @@ void Func_43b230() {
 
     gPlayerInfos[(unsigned int)gPlayerIndex].field_b8 = gPlayerInfos[(unsigned int)gPlayerIndex].field_b8 + 250000;
     uVar1 = (int)gPlayerInfos[0].m_nMaxArmour;
-    *(float*)(FindPlayerPed((unsigned int)(0xffffffff)) + 0x548) = (float)uVar1;
+    *(float*)((char*)FindPlayerPed(-1) + 0x548) = (float)uVar1;
     MoreBulkCall_43b160();
     return;
 }
@@ -633,11 +634,11 @@ void Func_43b7f0() {
         local[6] = 0xcf;
         local[7] = 0xfffffffe;
         SetPedSlots((intptr_t)local);
-        uVar1 = (unsigned int)FindPlayerPed((unsigned int)(0xffffffff));
+        uVar1 = (unsigned int)FindPlayerPed(-1);
         ((CClothes*)(*(int*)(*(int*)(uVar1 + 0x480) + 4)))->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
-        uVar1 = (unsigned int)FindPlayerPed((unsigned int)(0xffffffff));
+        uVar1 = (unsigned int)FindPlayerPed(-1);
         if (*(int*)(uVar1 + 0x530) != 0x32) {
-            GlobalBulkCall_5bc1d0((int*)(FindPlayerPed((unsigned int)(0xffffffff))), (char)('\0'));
+            GlobalBulkCall_5bc1d0((int*)(FindPlayerPed(-1)), (char)('\0'));
         }
     }
     return;
@@ -735,15 +736,15 @@ void Func_43c4e0() {
         local_24[6] = 0xa0;
         local_24[7] = 0xa1;
         SetPedSlots((int)((intptr_t)&local_24));
-        pvVar1 = FindPlayerPed((int)(-1));
+        pvVar1 = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("timberfawn", "bask1", 3);
-        pvVar1 = FindPlayerPed((int)(-1));
+        pvVar1 = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("captruck", "captruck", 0x10);
-        pvVar1 = FindPlayerPed((int)(-1));
+        pvVar1 = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("countrytr", "countrytr", 0x11);
-        pvVar1 = FindPlayerPed((int)(-1));
+        pvVar1 = FindPlayerPed(-1);
         if (*(int*)((intptr_t)pvVar1 + 0x530) != 0x32) {
-            BranchBulkCall_5bc1d0((intptr_t)FindPlayerPed((int)(-1)), (char)0);
+            BranchBulkCall_5bc1d0((intptr_t)FindPlayerPed(-1), (char)0);
         }
         if (g_9e0c81 != '\0') {
             BranchBulkCall_43b630();
@@ -771,7 +772,6 @@ extern unsigned char g_9e0c66;   // 0x9e0c66
 void SetModelIsDeletable(int);           // 0x40a060
 void ResortCarLists();              // 0x40bc10
 void Func_40fc00(int);           // 0x40fc00
-void* Func_560da0(int, int);     // 0x560da0
 unsigned int GetPedTypeBit(int);   // 0x6251d0
 void SetPedRelationship(int, int, int); // 0x625890
 void* Func_639c00(unsigned int); // 0x639c00
@@ -915,18 +915,18 @@ void MoreBulkCall_43b160() {
     float value = (float)g_c1021f;
     void* ped = FindPlayerPed(-1);
     *(float*)((char*)ped + 0x540) = value;
-    // the original calls Func_560da0(-1, 0) again for every access below (no value is kept)
-    if (Func_560da0(-1, 0)) {
-        *(float*)((char*)Func_560da0(-1, 0) + 0x4c0) = gNextDraft_8a2444;
-        if (*(int*)((char*)Func_560da0(-1, 0) + 0x590) != 0) {
-            if (*(int*)((char*)Func_560da0(-1, 0) + 0x590) != 9)
+    // the original calls FindPlayerVehicle(-1, false) again for every access below (no value is kept)
+    if (FindPlayerVehicle(-1, false)) {
+        *(float*)((char*)FindPlayerVehicle(-1, false) + 0x4c0) = gNextDraft_8a2444;
+        if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) != 0) {
+            if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) != 9)
                 return;
         }
-        if (*(int*)((char*)Func_560da0(-1, 0) + 0x590) == 0)
-            *(float*)((char*)Func_560da0(-1, 0) + 0x8e4) = 0.0f;
+        if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) == 0)
+            *(float*)((char*)FindPlayerVehicle(-1, false) + 0x8e4) = 0.0f;
         else
-            *(float*)((char*)Func_560da0(-1, 0) + 0x7bc) = 0.0f;
-        void* veh = Func_560da0(-1, 0);
+            *(float*)((char*)FindPlayerVehicle(-1, false) + 0x7bc) = 0.0f;
+        void* veh = FindPlayerVehicle(-1, false);
         typedef void(__thiscall * FixFn)(void*);
         (*(FixFn*)(*(char**)veh + 200))(veh);
     }

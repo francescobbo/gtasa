@@ -1,6 +1,7 @@
 // Static initializers (and their globals) of unit 0x6eb39e, whose file is being split:
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
+#include "Common.h"
 #include "Vector.h"
 #include "Darkel.h"
 #include "RdataConsts.h"
@@ -492,8 +493,6 @@ bool CBike::ProcessAI(int* flags) {
 }
 
 // the rider's pad (0x550530, unit_5483f0.cpp): stick, pedal and button readers
-CPad* GetPad(int i);                   // 0x550530
-char* FindPlayerPed(int player);       // 0x560ee0
 extern char g_cb92d2;                  // 0xcb92d2
 extern float g_c007c4;                 // 0xc007c4 (mouse x)
 extern float g_c007c8;                 // 0xc007c8 (mouse y)
@@ -516,18 +515,18 @@ void CBike::ProcessControlInputs(int a0) {
     float& gas = this->m_gasPedal;
     float& brake = this->m_brakePedal;
     float forward = m_matrix->up.y * speed.y + m_matrix->up.x * speed.x + m_matrix->up.z * speed.z;
-    if (GetPad(padIndex)->GetExitVehicle())
+    if (CPad::GetPad(padIndex)->GetExitVehicle())
         input |= 0x20;
     else
-        input ^= (((GetPad(padIndex)->GetHandBrake() != 0) << 5) ^ input) & 0x20;
+        input ^= (((CPad::GetPad(padIndex)->GetHandBrake() != 0) << 5) ^ input) & 0x20;
 
     if (g_bfc063 && g_cb92d2) {
-        GetPad(padIndex);
+        CPad::GetPad(padIndex);
         bool mouse = true;
-        if (g_c007c4 == 0.0f && (GetPad(padIndex), g_c007c8 == 0.0f)) {
+        if (g_c007c4 == 0.0f && (CPad::GetPad(padIndex), g_c007c8 == 0.0f)) {
             if (!(0.0f < fabsf(steer)) || d6c_cb92d4 != 2 ||
-                GetPad(padIndex)->GetSteeringLeftRight() || GetPad(padIndex)->Func_550590()) {
-                if (!GetPad(padIndex)->GetSteeringLeftRight() && !GetPad(padIndex)->Func_550590() &&
+                CPad::GetPad(padIndex)->GetSteeringLeftRight() || CPad::GetPad(padIndex)->Func_550590()) {
+                if (!CPad::GetPad(padIndex)->GetSteeringLeftRight() && !CPad::GetPad(padIndex)->Func_550590() &&
                     d6c_cb92d4 == 2)
                     goto clamp;
                 mouse = false;
@@ -535,15 +534,15 @@ void CBike::ProcessControlInputs(int a0) {
         }
         if (mouse) {
             d6c_cb92d4 = 2;
-            if (!PAD_SHORT(GetPad(padIndex), 0x2c)) {
-                GetPad(padIndex);
+            if (!PAD_SHORT(CPad::GetPad(padIndex), 0x2c)) {
+                CPad::GetPad(padIndex);
                 steer = (float)(steer - g_c007c4 * gBikeMouseScale_8bc5f0);
-                GetPad(padIndex);
+                CPad::GetPad(padIndex);
                 lean = (float)(lean - g_c007c8 * gBikeMouseScale_8bc5f0);
             }
-            if (fabsf(steer) < 0.35f || PAD_SHORT(GetPad(padIndex), 0x2c))
+            if (fabsf(steer) < 0.35f || PAD_SHORT(CPad::GetPad(padIndex), 0x2c))
                 steer *= (float)pow((double)0.98f, (double)gTimeStep);
-            if (fabsf(lean) < 0.35f || PAD_SHORT(GetPad(padIndex), 0x2c))
+            if (fabsf(lean) < 0.35f || PAD_SHORT(CPad::GetPad(padIndex), 0x2c))
                 lean *= (float)pow((double)0.98f, (double)gTimeStep);
             goto clamp;
         }
@@ -551,9 +550,9 @@ void CBike::ProcessControlInputs(int a0) {
     }
     {
         float step = gTimeStep;
-        steer = (float)((-GetPad(padIndex)->GetSteeringLeftRight() / 128.0 - steer) * 0.2f * step + steer);
+        steer = (float)((-CPad::GetPad(padIndex)->GetSteeringLeftRight() / 128.0 - steer) * 0.2f * step + steer);
         step = gTimeStep;
-        lean = (float)((-GetPad(padIndex)->Func_550590() / 128.0 - lean) * 0.2f * step + lean);
+        lean = (float)((-CPad::GetPad(padIndex)->Func_550590() / 128.0 - lean) * 0.2f * step + lean);
     }
 clamp:
     if (steer <= -1.0f)
@@ -565,13 +564,13 @@ clamp:
     else if (lean >= 1.0f)
         lean = 1.0f;
 
-    float pedal = (float)((GetPad(padIndex)->GetAccelerate() - GetPad(padIndex)->GetBrake()) / 255.0);
+    float pedal = (float)((CPad::GetPad(padIndex)->GetAccelerate() - CPad::GetPad(padIndex)->GetBrake()) / 255.0);
     float absForward = forward < 0.0f ? -forward : forward;
     if (absForward < 0.01f) {
-        if (GetPad(padIndex)->GetAccelerate() > 150.0 && GetPad(padIndex)->GetBrake() > 150.0 &&
+        if (CPad::GetPad(padIndex)->GetAccelerate() > 150.0 && CPad::GetPad(padIndex)->GetBrake() > 150.0 &&
             this->m_nVehicleSubType != 10) {
-            gas = (float)(GetPad(padIndex)->GetAccelerate() / 255.0);
-            brake = (float)(GetPad(padIndex)->GetBrake() / 255.0);
+            gas = (float)(CPad::GetPad(padIndex)->GetAccelerate() / 255.0);
+            brake = (float)(CPad::GetPad(padIndex)->GetBrake() / 255.0);
             this->m_nBrakesOn = 1;
         } else {
             gas = pedal;
@@ -601,7 +600,7 @@ clamp:
         else
             this->m_steerAngle = (float)(this->m_steerAngle - 0.03f);
     }
-    if (PAD_SHORT(GetPad(0), 0x10e) && gGameLogicState != 2) {
+    if (PAD_SHORT(CPad::GetPad(0), 0x10e) && gGameLogicState != 2) {
         input |= 0x20;
         brake = 1.0f;
         gas = 0.0f;

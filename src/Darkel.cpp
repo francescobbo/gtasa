@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "StaticObjects.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
@@ -157,7 +158,6 @@ short CDarkel::QueryModelsKilledByPlayer(int a0, int a1) { return CDarkel::Regis
 
 extern int g_945cb4;                              // 0x945cb4
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
-CPed* FindPlayerPed(int player);                  // 0x560ee0
 // the running timer (states 1 / 4): ticks the seconds (beeps under 12), runs out into state 3; then, unless
 // 0x9e21dc is positive, state 2 (stat 0xa8 with 0x9e1538, 0x626b30(0) on the player)
 // 0x440380
@@ -301,7 +301,6 @@ CStatic_440de0::~CStatic_440de0() {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a2478;               // 0x8a2478
 unsigned int* BranchBulkCall_7771e0(int, char); // 0x7771e0
-void* BranchBulkCall_560da0(int, bool);         // 0x560da0
 
 // 0x440040
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -358,7 +357,7 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
     pvVar1 = FindPlayerPed((int)(-1));
     ((CPed*)(pvVar1))->GiveWeapon((int)(iVar6), (int)(iVar2), (int)(iVar5));
 LAB_0044019f:
-    pvVar1 = BranchBulkCall_560da0((int)(-1), (bool)(false));
+    pvVar1 = FindPlayerVehicle(-1, false);
     if (pvVar1 != (void*)0x0) {
         pvVar1 = FindPlayerPed((int)(-1));
         pvVar1 = BranchBulkCall_7771e0((int)(*(int*)((intptr_t)pvVar1 + *(char*)((intptr_t)pvVar1 + 0x718) * 0x1c + 0x5a0)), (char)('\x01'));
@@ -490,7 +489,7 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
             }
         }
 
-        if (BranchBulkCall_560da0(-1, false) != 0) {
+        if (FindPlayerVehicle(-1, false) != 0) {
             player = FindPlayerPed(-1);
             int savedSlot = (int)*(char*)((*(int*)&player->m_playerData) + 0x20);
             ((CPed*)FindPlayerPed(-1))->SetCurrentWeaponSlot(savedSlot);

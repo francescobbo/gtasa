@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Vector.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
@@ -220,7 +221,6 @@ static void RenderLoadingFrame() {
     RwCameraEndUpdate(((char*)gRwCamera));
     Func_637290(((char*)gRwCamera));
 }
-void* Func_560da0(int i, bool b); // (unit_56061a.cpp)
 extern float gTimeStep_c0fd4c;    // 0xc0fd4c: frame time / 20 ms
 extern char g_ce94eb;             // 0xce94eb
 void Func_57a6a0(float ticks);    // (Timer.cpp)
@@ -817,7 +817,6 @@ long CreateMouseDevice(bool exclusive);                                       //
 void Func_59d750(unsigned char i);                                            // 0x59d750
 void Func_57a910();                                                           // 0x57a910
 void StreamingEnableTimer();                                                  // 0x57a920: timer update
-char* FindPlayerPed(int player);                                              // 0x560ee0: player ped
 bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a); // 0x54da10: begin a cleared frame
 void Func_54dbc0();                                                           // 0x54dbc0: end the frame
 extern unsigned g_c35470;                                                     // 0xc35470
@@ -2242,17 +2241,17 @@ void CMenuMgr::Func_58f510() {
         if (!gNewKeyState.extended[0] || gOldKeyState.extended[0])
             return;
     }
-    if (gTime2 - g_c3547c_m < 3001 && !GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
+    if (gTime2 - g_c3547c_m < 3001 && !CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
         return;
     int st = gUserTrackState, ev;
     if (st >= 2 && st < 4)
         gUserTrackState = 0;
-    if (st == 2 && !GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0()) {
+    if (st == 2 && !CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0()) {
         gUserTracks.Initialise();
         ev = 5;
     } else {
         st = gUserTrackState;
-        if (st != 3 && !GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
+        if (st != 3 && !CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
             goto done; // sic: keeps the original's code layout once 0x590b30 is defined in this unit
         ev = 4;
     }
@@ -3136,20 +3135,20 @@ bool CMenuMgr::Func_592560() {
             (*(int*)&this->pad_e8[4]) = (intptr_t)Func_551ef0((int*)(*(int*)&this->pad_e8[4]));
             this->field_1adc = 0;
             this->field_1ae0 = 0;
-            GetPad(0);
+            CPad::GetPad(0);
             if (gMouseCur[0] && !gMouseOld[0])
                 this->field_1adc = 1;
-            else if (GetPad(0), gMouseCur[1] && !gMouseOld[1])
+            else if (CPad::GetPad(0), gMouseCur[1] && !gMouseOld[1])
                 this->field_1adc = 3;
-            else if (GetPad(0), gMouseCur[2] && !gMouseOld[2])
+            else if (CPad::GetPad(0), gMouseCur[2] && !gMouseOld[2])
                 this->field_1adc = 2;
-            else if (GetPad(0)->Func_590230())
+            else if (CPad::GetPad(0)->Func_590230())
                 this->field_1adc = 4;
-            else if (GetPad(0)->Func_590250())
+            else if (CPad::GetPad(0)->Func_590250())
                 this->field_1adc = 5;
-            else if (GetPad(0)->Func_590270())
+            else if (CPad::GetPad(0)->Func_590270())
                 this->field_1adc = 6;
-            else if (GetPad(0)->Func_590290())
+            else if (CPad::GetPad(0)->Func_590290())
                 this->field_1adc = 7;
             int joy = gControls.Func_53b320();
             this->field_1ae0 = joy;
@@ -3992,7 +3991,7 @@ void Func_5a59f0();                 // 0x5a59f0: radar blips
 static CVector* EntPos_5966(char* e) {
     return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
 }
-#define VEH_5966 ((char*)Func_560da0(-1, false))
+#define VEH_5966 ((char*)FindPlayerVehicle(-1, false))
 // the radar: map (0x5a3fb0); in a plane (+0x594 4, not model 0x21b) the horizon quad turned by its roll;
 // in a plane or heli (or with weapon 0x2e) the altimeter bar (z / 200, above 200 z / 950); the four
 // black disc quarters; then the blips (0x5a59f0)
@@ -4030,7 +4029,7 @@ void Func_5966f0() {
         }
         if (VEH_5966 && (*(int*)(VEH_5966 + 0x594) == 4 || *(int*)(VEH_5966 + 0x594) == 3) &&
                 *(short*)(VEH_5966 + 0x22) != 0x21b ||
-            *(int*)(FindPlayerPed(-1) + 0x5a0 + *(signed char*)(FindPlayerPed(-1) + 0x718) * 0x1c) == 0x2e) {
+            *(int*)((char*)FindPlayerPed(-1) +0x5a0 + *(signed char*)((char*)FindPlayerPed(-1) +0x718) * 0x1c) == 0x2e) {
             double w = gScreenW / 640.0;
             double h = gScreenH / 448.0;
             CRect r;
@@ -4039,7 +4038,7 @@ void Func_5966f0() {
             r.right = (float)(w * 50.0 - w * 10.0);
             r.bottom = (float)(gScreenH - h * 104.0 + h * 76.0);
             DrawRect(r, CRGBA(10, 10, 10, 100));
-            CVector* p = VEH_5966 ? EntPos_5966(VEH_5966) : EntPos_5966(FindPlayerPed(-1));
+            CVector* p = VEH_5966 ? EntPos_5966(VEH_5966) : EntPos_5966((char*)FindPlayerPed(-1));
             float z = p->z;
             float bar;
             if (z <= 200.0)
@@ -4550,7 +4549,7 @@ void Func_597b40() {
         if ((unsigned short)gW_c35598 != 0x150)
             v = GetStatValue((unsigned short)gW_c35598);
         else {
-            int g = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
+            int g = *(int*)(*(char**)((char*)FindPlayerPed(-1) +0x480) + 0x38);
             v = (float)((CGroupMembers*)gPedGroups_c96788[g])->Func_6121a0();
         }
         float maxv = (float)(unsigned short)gW_c35594;
@@ -4930,8 +4929,8 @@ void Func_599b80() {
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 0);
     if (gUserPause || gReplayMode == 1 || g_d16229)
         return;
-    if ((!Func_560da0(-1, false) || (*(int*)((char*)Func_560da0(-1, false) + 0x594) != 4 &&
-                                     *(int*)((char*)Func_560da0(-1, false) + 0x594) != 3)) &&
+    if ((!FindPlayerVehicle(-1, false) || (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) != 4 &&
+                                     *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) != 3)) &&
         !g_bd6f3e && !g_c33994 && !gCameraWideScreenOn && !g_c354bb)
         Func_596e00();
     if (!g_c35de8)
@@ -4983,7 +4982,6 @@ void Func_599ee0(char* ped, int x, int y, float alpha) {
     }
 }
 
-char* FindPlayerWanted(int player);          // 0x560f00
 extern char gStarsShown_c36338;              // 0xc36338
 extern unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
 // the wanted stars (top right): the 6 stars fade in when the level changes, hold 10 s and fade out; a star of
@@ -4991,8 +4989,8 @@ extern unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
 // +0x30) or show as a faint outline
 // 0x59a0f0
 void Func_59a0f0() {
-    int level = *(int*)(FindPlayerWanted(-1) + 0x2c);
-    int chaos = *(int*)(FindPlayerWanted(-1) + 0x30);
+    int level = *(int*)((char*)FindPlayerWanted(-1) +0x2c);
+    int chaos = *(int*)((char*)FindPlayerWanted(-1) +0x30);
     float alpha = 255.0f;
     int time = gD_c3554c, fade = gD_c35548, state = gD_c35544;
     bool changed = gD_c35550 != level;
@@ -5066,7 +5064,7 @@ void Func_59a0f0() {
         Font_736db0(CRGBA(0, 0, 0, a));
         FontSetScale((float)(SW / 640.0 * 0.6050000190734863), (float)(SH / 448.0 * 1.2100000381469727));
         if (i < level) {
-            if ((unsigned)gTimeMs > *(unsigned*)(FindPlayerWanted(-1) + 0xc) + 2000 || (gFrameCounter & 4)) {
+            if ((unsigned)gTimeMs > *(unsigned*)((char*)FindPlayerWanted(-1) +0xc) + 2000 || (gFrameCounter & 4)) {
                 CRGBA c(0, 0, 0, 0);
                 FontSetColor(*gHudColours.GetRGB(&c, 6, a));
                 double hh = SH / 448.0;
@@ -5104,7 +5102,6 @@ extern int g_abbe14;                                   // 0xabbe14 (crosshair fo
 extern float gNearClip;                                // 0xccef2c (sprite near z)
 extern CSprite2d gScopeSprite_c36310_59a;         // 0xc36310
 extern char** g_c36314_59a;                            // 0xc36314 (the default crosshair texture)
-void* FindPlayerVehicle_59a(int i, bool b);            // 0x560da0
 CWeaponInfo* GetWeaponInfo_59a(int type, char skill);  // 0x7771e0
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void DrawSprite_59a(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
@@ -5126,9 +5123,9 @@ void Func_59a7f0() {
     bool show = false;
     bool scope = false;
     if (mode == 7 || mode == 0x10 || mode == 8 || mode == 0x33 || mode == 0x22 || mode == 0x2d || mode == 0x2e) {
-        if (mode == 0x10 && FindPlayerVehicle_59a(-1, false) &&
-            (*(short*)((char*)FindPlayerVehicle_59a(-1, false) + 0x22) == 0x208 ||
-             *(short*)((char*)FindPlayerVehicle_59a(-1, false) + 0x22) == 0x1a9))
+        if (mode == 0x10 && FindPlayerVehicle(-1, false) &&
+            (*(short*)((char*)FindPlayerVehicle(-1, false) + 0x22) == 0x208 ||
+             *(short*)((char*)FindPlayerVehicle(-1, false) + 0x22) == 0x1a9))
             show = true;
         if (CAMMODE_59A != 0x10 && ped && !((CWeapon*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c))->Func_76dcb0())
             show = true;
@@ -5516,7 +5513,7 @@ void Func_59c440() {
         Func_597560();
     }
     if (!g_c35528 && !gCameraWideScreenOn) {
-        if (GetPad(0)->Func_5512e0(FindPlayerPed(-1)) && !Func_560da0(-1, false)) {
+        if (CPad::GetPad(0)->Func_5512e0((char*)FindPlayerPed(-1)) &&!FindPlayerVehicle(-1, false)) {
             g_c36302 = 1;
             Func_595890();
         } else {
@@ -7449,7 +7446,7 @@ static inline void StatBar_595(float x, short y, short barX, short barOff, float
 void Func_595890() {
     if (gReplayMode == 1 || gCameraWideScreenOn)
         return;
-    char* ped = FindPlayerPed(-1);
+    char* ped = (char*)FindPlayerPed(-1);
     int weapon = *(int*)(ped + 0x5a0 + ped[0x718] * 0x1c); // the current slot's weapon type
     if (weapon == 0x20)
         weapon = 0x1c;

@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Ped.h"
 #include "RdataConsts.h"
 #include "Fx.h"
@@ -924,8 +925,6 @@ extern unsigned char g_bfc4a1;                                 // 0xbfc4a1 (inde
 extern float g_bfc74c[];                                       // 0xbfc74c (stride 0x8e floats)
 extern float g_bfcdcc;                                         // 0xbfcdcc
 extern float g_bfcdd0;                                         // 0xbfcdd0
-char* FindPlayerVehicle_560da0(int n, bool b);                 // 0x560da0
-CPad* GetPad(int n);                                           // 0x550530
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
 float Func_8547ea();                                           // 0x8547ea
@@ -953,7 +952,7 @@ void CAutomobile::Func_75bf90(void* fire) {
     // The draft below still reads it as its first-pass `dt`.
     char* self = (char*)this;
     float dt = *(float*)&fire;
-    if (self != FindPlayerVehicle_560da0(-1, false)) {
+    if (self != (char*)FindPlayerVehicle(-1, false)) {
         if ((self[0x36] & 0xf8) != 0x18 || dt == 0.0f)
             return;
         int ref = (*(int*)&this->m_matrix);
@@ -1001,9 +1000,9 @@ void CAutomobile::Func_75bf90(void* fire) {
         } else {
             float ts = gTimeStep;
             this->m_fDoomVerticalRotation = this->m_fDoomVerticalRotation -
-                                            ts * g_8a1e28 * (float)GetPad(0)->GetCarGunLeftRight() * g_8a1db0;
+                                            ts * g_8a1e28 * (float)CPad::GetPad(0)->GetCarGunLeftRight() * g_8a1db0;
             ts = gTimeStep;
-            (*(float*)&this->pad_950[0]) = ts * g_8a2490 * (float)GetPad(0)->GetCarGunUpDown() * g_8a1db0 +
+            (*(float*)&this->pad_950[0]) = ts * g_8a2490 * (float)CPad::GetPad(0)->GetCarGunUpDown() * g_8a1db0 +
                                            (*(float*)&this->pad_950[0]);
             fpi = g_8a1fa8;
         }
@@ -1026,7 +1025,7 @@ void CAutomobile::Func_75bf90(void* fire) {
         } else {
             s95 = lo;
         }
-        if (GetPad(0)->Func_5509a0() == 0)
+        if (CPad::GetPad(0)->Func_5509a0() == 0)
             return;
     }
     // LAB_0075c49f: the placement / velocity part, for both branches
@@ -1255,9 +1254,6 @@ extern unsigned g_d0d0f4;                          // 0xd0d0f4 (static guards)
 extern CVector gStaticA_d0d0e8;                    // 0xd0d0e8
 extern CVector gStaticB_d0d0dc;                    // 0xd0d0dc
 extern CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
-CPad* GetPad(int n);                               // 0x550530
-char* FindPlayerVehicle_560da0(int n, bool b);     // 0x560da0
-char* FindPlayerPed(int player);                    // 0x560ee0
 void SetWeatherRegion_75cc60(CVector* p);             // 0x75cc60
 signed char* Func_75cb80();                           // 0x75cb80 the weather cycle of the current region
 void Func_75ce50();                                   // 0x75ce50
@@ -1326,12 +1322,12 @@ extern CFxSystem* gFxRain_b125fc;                            // 0xb125fc
 void Func_75d000() {
     if (WheelEffectsInterior() || PlayerNoRain() || !(0.0f >= gUnderWaterness) || gCurrArea != 0)
         return;
-    if (FindPlayerPed(-1) && FindPlayerPed(-1)[0x2f])
+    if (FindPlayerPed(-1) && ((char*)FindPlayerPed(-1))[0x2f])
         return;
     if (CamPos_75d()->z > 900.0)
         return;
     if (gCamera.Func_517580()) {
-        char* v = FindPlayerVehicle_560da0(-1, false);
+        char* v = (char*)FindPlayerVehicle(-1, false);
         if (v && ((CVeh*)v)->Func_70c730())
             return;
     }
@@ -1669,7 +1665,7 @@ void UpdateWeather_75df20() {
     }
     if ((unsigned int)g_d0d014 && gTimeMs > (unsigned int)g_d0d014) {
         gWeatherAudio_94d6c8.Func_511fc0(0x8d);
-        GetPad(0)->StartShake(gLightningFlashLength * 40 + 100, (unsigned char)((gLightningFlashLength + 40) * 2), 0);
+        CPad::GetPad(0)->StartShake(gLightningFlashLength * 40 + 100, (unsigned char)((gLightningFlashLength + 40) * 2), 0);
         g_d0d014 = 0;
     }
 
@@ -1750,7 +1746,7 @@ void UpdateWeather_75df20() {
         bool out = hour >= gSandHourTo_94d208;
         if (gCurrArea == 0) {
             g_d0d028 = 0.0f;
-            char* ped = FindPlayerPed(-1);
+            char* ped = (char*)FindPlayerPed(-1);
             if (ped[0x2f] || WheelEffectsInterior() || PlayerNoRain()) {
                 amount = gSandOut_94d210;
                 out = true;
@@ -1881,8 +1877,8 @@ heatDone:
 
     Func_75d000();
     bool sheltered = false;
-    if (((CTaskManager*)(*(char**)(FindPlayerPed(-1) + 0x47c) + 4))->GetSimplestActiveTask() &&
-        ((CTaskManager*)(*(char**)(FindPlayerPed(-1) + 0x47c) + 4))->GetSimplestActiveTask()->GetTaskType() == 0xfe)
+    if (((CTaskManager*)(*(char**)((char*)FindPlayerPed(-1) + 0x47c) + 4))->GetSimplestActiveTask() &&
+        ((CTaskManager*)(*(char**)((char*)FindPlayerPed(-1) + 0x47c) + 4))->GetSimplestActiveTask()->GetTaskType() == 0xfe)
         sheltered = true;
     if (IsSunnyish_75d(g_d0d06c) && gCurrArea == 0 && g_bd6f3d == 0 && !(gFrameCounter & 7) && sheltered)
         FindPlayerPed(-1); // sic: result unused

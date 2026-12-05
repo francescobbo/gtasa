@@ -1,4 +1,5 @@
 #include "ScriptParam.h"
+#include "Pad.h"
 #include "Darkel.h"
 #include "Object.h"
 #include "DataGlobals.h"
@@ -545,7 +546,6 @@ void Func_53b1c0_88e(int a);                 // 0x53b1c0
 void Func_45e6d0_873(int a);                 // 0x45e6d0
 extern unsigned char gClockMonth;            // 0xbfd4c9
 extern unsigned char gClockDay;              // 0xbfd4c8
-char* GetPad(int i);                         // 0x550530
 void* TaskNew_859(unsigned size);            // 0x639c00
 int GetActualScriptThingIndex(int handle, unsigned char type);        // 0x488d00
 extern CFxSystem* gScriptFx_abbaa4[][2];                        // 0xabbaa4 (8-byte records, the fx system first)
@@ -1121,7 +1121,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x881: // pad (param 0) +0x11b = param 1 ? 0 : 1
             CollectParameters(2);
-            GetPad(gScriptParams[0].iParam)[0x11b] = gScriptParams[1].iParam ? 0 : 1;
+            ((char*)CPad::GetPad(gScriptParams[0].iParam))[0x11b] = gScriptParams[1].iParam ? 0 : 1;
             return 0;
         case 0x859:
         case 0x850: { // ped (param 0) task: walk alongside / follow the footsteps of ped (param 1)
@@ -1571,9 +1571,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x82a: // pad (param 0) byte +0x11a = !param 1
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                GetPad(gScriptParams[0].iParam)[0x11a] = 0;
+                ((char*)CPad::GetPad(gScriptParams[0].iParam))[0x11a] = 0;
             else
-                GetPad(gScriptParams[0].iParam)[0x11a] = 1;
+                ((char*)CPad::GetPad(gScriptParams[0].iParam))[0x11a] = 1;
             return 0;
         case 0x830: // six floats stored at 0x9408b8: params 3..5, then params 0..2
             CollectParameters(6);

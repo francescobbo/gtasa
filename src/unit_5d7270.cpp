@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "AudioEngine.h"
 #include "Pickups.h"
 #include "Sprite2d.h"
@@ -133,7 +134,6 @@ extern CSpriteName gHudSpriteNames[6]; // 0x943f4c
 
 // 0xbfc448 (the main camera object, set up with the RenderWare camera by 0x5dac70). Its layout
 // isn't reconstructed yet: fields are written by offset (B/W/D/F = byte/short/int/float at this+off).
-void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 extern unsigned char g_c33995;                 // 0xc33995
 extern float g_bfc050;                         // 0xbfc050
 extern float g_bfc054;                         // 0xbfc054
@@ -430,13 +430,12 @@ bool Func_5d75c0(const char*) {
 }
 
 void Func_764d40(int a);                 // 0x764d40
-CPad* GetPad(int i);                     // 0x550530
 // "Load scene": both pads cleared, then the procedural interiors and three more inits
 // 0x5d7830
 bool Func_5d7830() {
     LoadingScreen_5d7("Loading the Game", "Load scene", 0);
-    GetPad(0)->Clear(true, true);
-    GetPad(1)->Clear(true, true);
+    CPad::GetPad(0)->Clear(true, true);
+    CPad::GetPad(1)->Clear(true, true);
     Func_764d40(1);
     LoadingScreen_5d7("Loading the Game", "Procedural Interiors", 0);
     g_interiorMan.Init();
@@ -1331,10 +1330,10 @@ void CCamera::Func_5d99d0() {
     (*(int*)&this->pad_5a[90]) = 0x2;
     (*(int*)&this->pad_5a[110]) = 0x2;
     (*(int*)&this->field_958) = 0;
-    if (!FindPlayerVehicle_560da0(-1, 0))
+    if (!FindPlayerVehicle(-1, false))
         (*(int*)&this->field_958) = (intptr_t)gPlayerInfos[gPlayerIndex].m_ped;
     else
-        (*(int*)&this->field_958) = (intptr_t)FindPlayerVehicle_560da0(-1, 0);
+        (*(int*)&this->field_958) = (intptr_t)FindPlayerVehicle(-1, false);
     if ((*(int*)&this->field_958))
         ((CEntity*)(*(int*)&this->field_958))->RegisterReference((CEntity**)(this_ + 0x958));
     (*(unsigned char*)&this->pad_18[11]) = 0;

@@ -6,11 +6,11 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "PedGroup.h"
 #include "Matrix.h"
+#include "Common.h"
 #include "Vehicle.h"
 #include "Timer.h"
 
 bool PedsInSameGroup(CPed* a, CPed* b);                                       // 0x613ac0
-CPed* FindPlayerPed(int player);                                                  // 0x560ee0
 bool Func_624a40(CVector* pos);                                                   // 0x624a40
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
@@ -250,7 +250,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
     }
     e = entity;
     if (e && e->m_type == 3 && ((CPed*)e)->IsPlayer()) {
-        CPed* pl = FindPlayerPed(-1);
+        CPed* pl = (CPed*)FindPlayerPed(-1);
         int g = pl->m_playerData->m_nPlayerGroup;
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->field_534;

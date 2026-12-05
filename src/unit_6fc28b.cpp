@@ -1,5 +1,6 @@
 // units.txt row 0x6fc28b-0x6fc670 (between CHeli and CMonsterTruck): the two script-less helicopters
 // (police model 497 / news model 488) that follow the player. Placeholder names; layouts by offset.
+#include "Common.h"
 #include "Vector.h"
 #include "Wanted.h"
 #include "Entity.h"
@@ -13,8 +14,6 @@ extern char g_94b360;                                  // 0x94b360
 extern char g_c0fee4;                                  // 0xc0fee4
 extern char g_95ef84_6fc;                              // 0x95ef84
 extern char g_95eed0_6fc;                              // 0x95eed0
-CWanted* FindPlayerWanted(int player);                 // 0x560f00
-char* FindPlayerPed(int player);                       // 0x560ee0
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 char* Func_6fad60(char* ped, bool police);             // 0x6fad60 creates a helicopter
 void WorldRemove(char* e);                             // 0x57c480
@@ -61,7 +60,7 @@ void UpdateHelis() {
     if (enabled == 1 && gTimeMs > gNextHeliTime_cb9038) {
         gNextHeliTime_cb9038 = gTimeMs + 15000;
         if (count < allowed) {
-            char* h = Func_6fad60(FindPlayerPed(-1), makePolice);
+            char* h = Func_6fad60((char*)FindPlayerPed(-1), makePolice);
             if (((char**)&gHelis)[0] == 0) {
                 ((char**)&gHelis)[0] = h;
                 ((CEntity*)h)->RegisterReference((CEntity**)(&((char**)&gHelis)[0]));

@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "AEAudioUtility.h"
 #include "AEAudioPlatform.h"
 #include "AEAudioGameState.h"
@@ -131,7 +132,7 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
         CPlaceable* camera = &gCamera;
         CVector cameraOffset;
         if (cameraMode < 7 || (cameraMode > 8 && cameraMode != 0x10)) {
-            char* player = FindPlayerPed(-1);
+            char* player = (char*)FindPlayerPed(-1);
             float playerDistance = gListenerMinPlayerDistance;
             if (player) {
                 CVector* cameraPosition = camera->m_matrix ? &camera->m_matrix->pos : (CVector*)&camera->m_placement;
@@ -954,8 +955,8 @@ float GetPiecewiseLinear(float x, short n, float* t) {
 // the player's vehicle, else the vehicle the player ped stands on
 // 0x4e4470
 void* FindVehicleOfPlayer() {
-    void* v = FindPlayerVehicle_560da0(gPlayerIndex, true);
-    char* p = FindPlayerPed(-1);
+    void* v = FindPlayerVehicle(gPlayerIndex, true);
+    char* p = (char*)FindPlayerPed(-1);
     char* s;
     if (v || !p || !(s = *(char**)(p + 0xfc)) || (s[0x36] & 7) != 2)
         return v;

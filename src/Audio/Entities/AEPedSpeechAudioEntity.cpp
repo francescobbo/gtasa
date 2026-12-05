@@ -28,6 +28,7 @@
 #include "Speech.h"
 #include "PedModelInfo.h"
 #include "Timer.h"
+#include "Common.h"
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 
@@ -766,7 +767,6 @@ CStatic_4ee150 g_bf1258[6]; // 0xbf1258
 // initialised, +0x92 voice type, +0x94 voice, +0x96 gender, +0x98 speaking, +0x99 / +0x9a disabled,
 // +0x9b frontend, +0x9c a flag for the slot, +0xa0 the playing sound, +0xa4 / +0xa6 sfx / bank,
 // +0xa8 the speech slot, +0xac volume, +0xb0 the phrase, +0xb4 the 0x13 per-entity repeat times)
-CPed* FindPlayerPed_4ps(int player);         // 0x560ee0
 float GetStatValue_4ps(unsigned short stat); // 0x56f540
 int GetCollectableArea_4448b0(CVector v);    // 0x4448b0 (1: gang territory)
 
@@ -837,7 +837,7 @@ bool RequestPlayerConversation(CPed* ped) {
         return false;
     if (((char*)ped)[0x32e] || ((char*)ped)[0x32d])
         return false;
-    if (!FindPlayerPed_4ps(-1) || ((char*)FindPlayerPed_4ps(-1) + 0x294)[0x99] || ((char*)FindPlayerPed_4ps(-1) + 0x294)[0x9a] || g_bf0a1a || g_bf0a17 || ped->IsSpeaking())
+    if (!FindPlayerPed(-1) || ((char*)FindPlayerPed(-1) + 0x294)[0x99] || ((char*)FindPlayerPed(-1) + 0x294)[0x9a] || g_bf0a1a || g_bf0a17 || ped->IsSpeaking())
         return false;
     if (ReservePlayerConversationSpeechSlot()) {
         g_bf0a38 = ped;
@@ -919,7 +919,7 @@ bool CAEPedSpeechAudioEntity::Func_4ef0c0(int model) {
 // is the player in gang colours on gang territory
 // 0x4ef120
 bool IsCJDressedInForGangSpeech() {
-    CPed* p = FindPlayerPed_4ps(0);
+    CPed* p = (CPed*)FindPlayerPed(0);
     if (!p)
         return false;
     char* clothes = (*(char**)&p->m_playerData->m_pPedClothesDesc);
@@ -1157,17 +1157,17 @@ void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int f
 // 0x4f03c0
 short GetCurrentCJMood() {
     unsigned now = gTimeMs;
-    CPed* player = FindPlayerPed_4ps(-1);
+    CPed* player = (CPed*)FindPlayerPed(-1);
     if (!player)
         return 5;
     char cool = GetStatValue_4ps(0x42) > gSpeech_9382c8 && GetStatValue_4ps(0xe) > gSpeech_9382cc;
     char gang = 0;
-    CPedGroupMembership* g = &gPedGroups[((FindPlayerPed_4ps(-1))->m_playerData)->m_nPlayerGroup].membership;
+    CPedGroupMembership* g = &gPedGroups[(((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup].membership;
     short n = g->CountFollowers();
     if (n >= 2)
         gang = 1;
     else if (n == 1) {
-        g = &gPedGroups[((FindPlayerPed_4ps(-1))->m_playerData)->m_nPlayerGroup].membership;
+        g = &gPedGroups[(((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup].membership;
         for (int i = 0; i < 8; i++) {
             CPed* m = (CPed*)((char*)g->GetMember(i));
             if (m && (m->m_pedType == 8 || m->m_speechAudio.m_PedAudioType == 3 && (m->m_speechAudio.m_VoiceID == 0x1a || m->m_speechAudio.m_VoiceID == 0x25 || m->m_speechAudio.m_VoiceID == 0x20)))
@@ -1589,9 +1589,9 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
     } else if (gNumRequests > 0xf && gVehicleAudioRadioDriver)
         return -1;
     if (this->m_PedAudioType == 2) {
-        if (g_bf0a13 && !this->m_IsPlayingSpeech && (*(char**)&this->m_Entity) == FindPlayerPed(0))
+        if (g_bf0a13 && !this->m_IsPlayingSpeech && (*(char**)&this->m_Entity) == (char*)FindPlayerPed(0))
             return -1;
-        if ((*(char**)&this->m_Entity) != FindPlayerPed(0))
+        if ((*(char**)&this->m_Entity) != (char*)FindPlayerPed(0))
             return -1;
     }
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;

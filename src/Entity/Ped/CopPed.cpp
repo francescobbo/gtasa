@@ -1,4 +1,5 @@
 // units.txt row 0x5f9c50-0x5fa281: CCopPed (RTTI, vtable 0x8b6d04).
+#include "Common.h"
 #include "Ped.h"
 #include "Vehicle.h"
 #include "PedIntelligence.h"
@@ -98,8 +99,6 @@ void CCopPed::Func_5fa030() {
     }
 }
 
-char* FindPlayerPed(int player);       // 0x560ee0
-CWanted* FindPlayerWanted(int player); // 0x560f00
 // 0x5fa080
 CCopPed::~CCopPed() {
     if (FindPlayerPed(-1))

@@ -1,5 +1,6 @@
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) from these
 #define CEVENT_DTOR_OUT_OF_LINE // the original calls the CEvent dtor (0x4b3770) from these
+#include "Common.h"
 #include <new>
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -34,7 +35,6 @@ int GetScriptedBrainTask(CPed* ped);                                            
 extern char gVtblCEventOnFire_8b79c4[];                                 // 0x8b79c4
 extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7a0c
 extern int g_c97e80_623;                                                // 0xc97e80
-char* FindPlayerPed(int player);                                        // 0x560ee0
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 void GenerateDamageEvent(CPed* ped, int a, int b, int c, int d, int e); // 0x76d6f0
 extern int g_94571c_623;                                                // 0x94571c scan interval (ms)
@@ -367,7 +367,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     }
     if ((*f46c & 0x100) && (((char*)pped->field_58c)) && pped->field_58c->m_nVehicleType == 5 && !((CPed*)ped)->IsPlayer()) {
         char* veh = (((char*)pped->field_58c));
-        if (*(char**)(FindPlayerPed(-1) + 0x584) == veh) {
+        if (*(char**)((char*)FindPlayerPed(-1) + 0x584) == veh) {
             CEventPedEnteredMyVehicle ev((CEntity*)FindPlayerPed(-1), (CEntity*)veh, 10);
             ev.field_e = 0x2c2;
             ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add(&ev, 0);

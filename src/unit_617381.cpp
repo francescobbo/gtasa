@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Vehicle.h"
 #include "RdataConsts.h"
 #include "IkMgr.h"
@@ -26,7 +27,6 @@
 #include "DataGlobalsC.h"
 #include "Pools.h"
 char __stdcall Func_619130(int pedType, int n, CVector* pos, int type);                                       // 0x619130
-char* FindPlayerPed(int player);                                                                              // 0x560ee0 the player's ped
 float Func_62f090();                                                                                          // 0x62f090
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
 int Func_62ef20(short type);                                                                                  // 0x62ef20 a model for the ped type
@@ -102,7 +102,7 @@ class CTaskAllocator* Func_6171a0(CPedGroup* g, CPed* o, CPed* p, int b);       
 class CTaskAllocator* Func_617280(CPedGroup* g, CPed* o, CPed* p, int b);           // 0x617280
 int RandomRange(int lo, int hi);                                                    // 0x407320 random int in [lo, hi)
 static inline CPedGroup* PlayerGroup_617() {
-    return &gPedGroups[*(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38)];
+    return &gPedGroups[*(int*)(*(char**)((char*)FindPlayerPed(-1) + 0x480) + 0x38)];
 }
 static inline bool InGroup_617(CPedGroup* g, CPed* o) {
     for (int i = 0; i < 7; i++)
@@ -898,7 +898,7 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
         if (!Func_624980(pos, r, -1, 0, 1, 1, 1))
             return false;
     } else {
-        char* player = FindPlayerPed(-1);
+        char* player = (char*)FindPlayerPed(-1);
         CVector* pp = ((CEntity*)player)->m_matrix ? &((CEntity*)player)->m_matrix->pos : (CVector*)&((CEntity*)player)->m_placement;
         float dx = pos->x - pp->x;
         float dy = pos->y - pp->y;
@@ -1555,7 +1555,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
     if (g < 0)
         return 0;
     if (gCamera.IsSphereVisibleM((CVector*)p, g_8a1d44, g_bfce94) || (g_bfcdb8 && gCamera.IsSphereVisibleM((CVector*)p, g_8a1d44, g_bfcedc))) {
-        float* pp = EntityPos_617(FindPlayerPed(-1));
+        float* pp = EntityPos_617((char*)FindPlayerPed(-1));
         float dx = p[0] - pp[0], dy = p[1] - pp[1];
         if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
             return 0;
@@ -1649,7 +1649,7 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
     float r = g_8a1dd0 / (1.0f - (float)cos(0.0f /* x87 operand lost in the draft */)) /* _CIcos */;
     float len = (float)sqrt(r);
     if (gCamera.IsSphereVisible((CVector*)p, len)) {
-        float* pp = EntityPos_617(FindPlayerPed(-1));
+        float* pp = EntityPos_617((char*)FindPlayerPed(-1));
         float dx = p[0] - pp[0], dy = p[1] - pp[1];
         if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
             return 0;

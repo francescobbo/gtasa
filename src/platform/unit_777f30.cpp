@@ -1,3 +1,4 @@
+#include "Pad.h"
 #include "Placeable.h"
 #include "Vector.h"
 #include <windows.h>
@@ -40,14 +41,13 @@ void __stdcall Func_53bde0(int, int); // 0x53bde0 (stdcall, ret 8: no object)
 extern char g_c007a0;            // 0xc007a0: debug pad on the keyboard
 extern unsigned char gActiveCam; // 0xbfc4a1
 extern char g_bfe044[];          // 0xbfe044 per-pad byte (index 1..16)
-void* GetPad(int i);             // 0x550530
 
 // 0x777f70
 int PadDown_777f70(void) {
     unsigned int* in;
     __asm mov in, eax;
     bool local = false;
-    GetPad((int)*in);
+    CPad::GetPad((int)*in);
     bool flag;
     if (g_c007a0 != 0) {
         flag = true;
@@ -71,7 +71,7 @@ int PadUp_778000(void) {
     unsigned int* in;
     __asm mov in, eax;
     bool camFlag = false;
-    GetPad((int)*in);
+    CPad::GetPad((int)*in);
     bool flag;
     if (g_c007a0 != 0)
         flag = true;

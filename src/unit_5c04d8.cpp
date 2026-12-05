@@ -1,3 +1,5 @@
+#include "Common.h"
+#include "Pad.h"
 #include <string.h>
 #include "ColModel.h"
 #include "RdataConsts.h"
@@ -79,8 +81,6 @@ extern CCutAudioEntry gCutAudio_9436e8[];                   // 0x9436e8 (cutscen
 extern CAudioEngine gAudio_93c998_5cb;                         // 0x93c998
 extern unsigned char gPlayerIndex;                             // 0xc100bc
 extern CDirectory* gCutDir_bd62b4;                             // 0xbd62b4
-char* FindPlayerPed(int player);                               // 0x560ee0
-char* GetPad(int i);                                           // 0x550530
 void RemoveModel(int id);                                      // 0x408cd0
 unsigned HashKeyUpper(const char* s);                          // 0x54d090
 void Func_746350(int a0);                                      // 0x746350
@@ -3777,7 +3777,7 @@ void Func_5caa90() {
     FileClose(f);
     gCutsceneTime_c50f78 = 0.0f;
     g_bd6f38 = 2;
-    char* pd = *(char**)(FindPlayerPed(-1) + 0x480);
+    char* pd = *(char**)((char*)FindPlayerPed(-1) + 0x480);
     ((CWanted*)(pd ? *(char**)pd : 0))->Func_57b140();
 }
 
@@ -3857,8 +3857,8 @@ void Func_5cac20() {
     ClearIplExtraPos();
     g_bd6f38 = 0;
     g_bd6f3d = 0;
-    *(unsigned*)(FindPlayerPed(-1) + 0x1c) |= 0x80;
-    *(unsigned short*)(GetPad(0) + 0x10e) &= 0xff7f;
+    *(unsigned*)((char*)FindPlayerPed(-1) + 0x1c) |= 0x80;
+    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xff7f;
     gPlayerInfos[gPlayerIndex].Func_561590(0, 10000.0f);
     if (_stricmp(gCutsceneName_c50f7c, "finale")) {
         AudioEngine.StopCutsceneTrack(1);
@@ -3869,13 +3869,13 @@ void Func_5cac20() {
     g_c100b5 = 0;
     if (gCutCamLoaded)
         Func_54c670(gCamera.Func_517530() == 2);
-    ((CPad*)GetPad(0))->Clear(false, false);
+    CPad::GetPad(0)->Clear(false, false);
     if (g_c51075) {
         Func_40e580();
         Func_40a5b0();
         Func_408200();
         g_c51075 = 0;
-        char* ped = FindPlayerPed(-1);
+        char* ped = (char*)FindPlayerPed(-1);
         for (int i = 0; i < gNumSavedWeapons_c4ed6c; i++) {
             int model = *(int*)(GetWeaponInfo_5ca(gSavedWeaponTypes_c4eda4[i], 1) + 0xc);
             unsigned char flags = g_95c8a6[model * 0x14];
@@ -3899,8 +3899,8 @@ void Func_5cac20() {
     StreamZonePeds((CVector*)FindPlayerCoors_560ce0(p, -1));
     ResumeCounter();
     SetLoadSceneArg(1);
-    GetPad(0)[0x117] = 1;
-    GetPad(1)[0x117] = 1;
+    ((char*)CPad::GetPad(0))[0x117] = 1;
+    ((char*)CPad::GetPad(1))[0x117] = 1;
 }
 
 void RpAtomicResyncSphere(void* atomic);                                          // 0x77d9e0 (when the atomic's flag 2 is set)
@@ -4004,7 +4004,7 @@ void Func_5cb3c0() {
         gCutsceneTime_c50f78 = (float)(gCamera.Func_5174a0() / 1000.0);
         gCamera.Func_521860();
     }
-    *(unsigned*)(FindPlayerPed(-1) + 0x1c) |= 0x80;
+    *(unsigned*)((char*)FindPlayerPed(-1) + 0x1c) |= 0x80;
     gPlayerInfos[gPlayerIndex].Func_561590(0, 10000.0f);
 }
 
@@ -4066,7 +4066,7 @@ void Func_5cb4b0() {
     ((CWanted*)(pd ? *(char**)pd : 0))->Func_57b140();
     ped->m_flags &= ~0x80u;
     ((CPlayerPed*)((char*)ped))->Func_6271c0();
-    *(unsigned short*)(GetPad(0) + 0x10e) |= 0x80;
+    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) |= 0x80;
     info->Func_561590(1, 10000.0f);
     sprintf(g_bfe9b0, "%s.CUT", gCutsceneName_c50f7c);
     unsigned offset, size;

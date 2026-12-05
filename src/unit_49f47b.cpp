@@ -1,3 +1,4 @@
+#include "Common.h"
 #include <stdlib.h>
 #include "AnimManager.h"
 #include "rw_min.h"
@@ -210,8 +211,6 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
 }
 
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-char* FindPlayerPed(int player);                   // 0x560ee0
-void* FindPlayerVehicle_49f(int player, bool b);       // 0x560da0
 CVector* FindPlayerSpeed(int player);                  // 0x560d60
 void Func_41cf20(char* veh, bool b);                   // 0x41cf20
 float FindGroundZFor2DCoord(float x, float y);         // 0x5829f0
@@ -294,7 +293,7 @@ void CSetPiece::Update() {
         case 8: { // on foot: two cars from A to C and from B to D, driving to C / D
             if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() < 1)
                 return;
-            if (FindPlayerVehicle_49f(-1, false))
+            if (FindPlayerVehicle(-1, false))
                 return;
             CVector2D_49f c = GetTargetCoord1(), a = GetSpawnCoord1();
             char* v1 = TryToGenerateCopCar(a.x, a.y, c.x, c.y);
@@ -317,7 +316,7 @@ void CSetPiece::Update() {
         case 3: { // in a car, driving towards A: one car from A to C
             if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() < 2)
                 return;
-            if (!FindPlayerVehicle_49f(-1, false))
+            if (!FindPlayerVehicle(-1, false))
                 return;
             if (Towards_49f(m_spawnCoord1[0], m_spawnCoord1[1]) >= 0.0)
                 return;
@@ -333,7 +332,7 @@ void CSetPiece::Update() {
         case 5: { // on foot: a cop at A walking to C (type 5: and one at B, also walking to C)
             if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() < 1)
                 return;
-            if (FindPlayerVehicle_49f(-1, false))
+            if (FindPlayerVehicle(-1, false))
                 return;
             CVector2D_49f a = GetSpawnCoord1();
             char* p1 = (char*)TryToGenerateCopPed(a.x, a.y);
@@ -357,7 +356,7 @@ void CSetPiece::Update() {
         case 7: { // in a car: a car from A to C when driving towards A, one from B to D when towards B
             if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() < 2)
                 return;
-            if (!FindPlayerVehicle_49f(-1, false))
+            if (!FindPlayerVehicle(-1, false))
                 return;
             unsigned short mission = m_nType == 6 ? 0x1a03 : 0x302;
             if (Towards_49f(m_spawnCoord1[0], m_spawnCoord1[1]) < 0.0) {
@@ -503,7 +502,7 @@ void Func_4a1060() {
     __asm mov model, edi
                      // clang-format on
                      // clang-format on
-                     CVehicle *veh = (CVehicle*)FindPlayerVehicle_49f(-1, false);
+                     CVehicle *veh = (CVehicle*)FindPlayerVehicle(-1, false);
     CBaseModelInfo* mi_model = gModelInfos[model];
     char* mi_veh = (char*)gModelInfos[veh->m_modelIndex];
     veh->Func_71d740(model);
@@ -571,7 +570,7 @@ void __fastcall SetDoorStatus(char* self, int, int a0, char a1); // 0x6f54c0 (ec
 
 // 0x4a1350
 void Func_4a1350_96c() {
-    char* v = (char*)FindPlayerVehicle_49f(-1, false);
+    char* v = (char*)FindPlayerVehicle(-1, false);
     for (int i = 0; i < 15; i++) {
         short* slot = (short*)(v + 0x43a) + i;
         if (*slot != -1)
@@ -652,7 +651,6 @@ void Func_4a1f60(int a, char b);                // 0x4a1f60
 void Func_4a1850_lb8(const char* name);         // 0x4a1850
 int Func_853e30();                              // 0x853e30
 int Func_5bbd20(int a);                         // 0x5bbd20
-CWanted* FindPlayerWanted(int player);      // 0x560f00
 
 // 0x4a1b80
 // Loads the shop list for `name` from data\shopping.dat ("shops" section, then the section
@@ -687,7 +685,7 @@ void Func_4a1b80(char* name) {
             Func_4a1850_lb8(buf);
         } else if (!strcmp(tok, "item")) {
             unsigned int id = Func_4a09d0((uintptr_t)strtok(NULL, " \t"), (int)gNextDraft_b12010);
-            if (gNextDraft_b12010 == 1 && !Func_4a0f90((int)id, (CEntity*)FindPlayerVehicle_49f(-1, false)))
+            if (gNextDraft_b12010 == 1 && !Func_4a0f90((int)id, (CEntity*)FindPlayerVehicle(-1, false)))
                 continue;
             g_b11b60[g_b12038++] = id;
         }
@@ -881,8 +879,6 @@ extern char g_b120c0;                                                           
 extern CPoolSlot_4a2* gUSJCurrent_b120bc;                                                                           // 0xb120bc
 extern float gTimeScale;                                                                                            // 0xc0fd58
 extern ObjectPool<CPoolSlot_4a2>* gPool_b120b8_2;                                                                   // 0xb120b8
-char* FindPlayerPed(int player);                                                                                // 0x560ee0
-char* FindPlayerVehicle_4a2(int player, bool b);                                                                    // 0x560da0
 unsigned DrivingStatFrameTime();                                                                                    // 0x41cbe0
 void IncrementStat(unsigned short stat, float v);                                                                   // 0x572cd0
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);                                 // 0x594cb0
@@ -896,7 +892,7 @@ extern CText gText;                                                             
 void Func_4a2820() {
     if (!gPool_b120b8_2 || gReplayMode == 1)
         return;
-    char* ped = FindPlayerPed(-1);
+    char* ped = (char*)FindPlayerPed(-1);
     CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
     CVehicle* veh = (CVehicle*)(*(char**)(ped + 0x58c));
     switch (gUSJState_b120c8) {
@@ -960,8 +956,8 @@ void Func_4a2820() {
                     before = gUSJTimer_b120c4;
             }
             gUSJTimer_b120c4 = before + DrivingStatFrameTime();
-            if (gUSJTimer_b120c4 > 1000 && before <= 1000 && FindPlayerVehicle_4a2(-1, false)) {
-                CPed* p = ((CVehicle*)FindPlayerVehicle_4a2(-1, false))->PickRandomPassenger();
+            if (gUSJTimer_b120c4 > 1000 && before <= 1000 && FindPlayerVehicle(-1, false)) {
+                CPed* p = ((CVehicle*)FindPlayerVehicle(-1, false))->PickRandomPassenger();
                 if (p)
                     p->Say(0x25, 0, 1.0f, 0, 0, 0);
             }
@@ -1885,7 +1881,7 @@ void CFx_b125e0::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
 // The argument layout (force byte, submerged flag, brightness) follows the 0x1c ret.
 void CFx_b125e0::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness) {
     CVehicle* ent = vehicle;
-    bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
+    bool playerVehicle = FindPlayerVehicle(-1, false) != nullptr;
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
@@ -1925,9 +1921,9 @@ extern void* g_b1261c;  // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
 static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float brightness,
                                      float p1, float p2, float p3) {
     char* ent = (char*)vehicle;
-    if ((*(char**)&vehicle->m_driver) != FindPlayerPed(0) && (*(char**)&vehicle->m_driver) != FindPlayerPed(1))
+    if ((*(char**)&vehicle->m_driver) != (char*)FindPlayerPed(0) && (*(char**)&vehicle->m_driver) != (char*)FindPlayerPed(1))
         return;
-    bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
+    bool playerVehicle = FindPlayerVehicle(-1, false) != nullptr;
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
@@ -1997,7 +1993,7 @@ int Func_853e0c();      // 0x853e0c (rand-like CRT call)
 static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector point, bool slow, float brightness,
                                      float k1, float k2, float k3) {
     char* ent = (char*)vehicle;
-    bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
+    bool playerVehicle = FindPlayerVehicle(-1, false) != nullptr;
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
@@ -2878,7 +2874,6 @@ extern unsigned short gBranchDraft_b0eac4;     // 0xb0eac4
 extern void* gNextData_9151f0;                 // 0x9151f0
 unsigned int BranchBulkCall_853e0c();          // 0x853e0c
 void* GetModelInfoByName(void*, int*);      // 0x4cf9a0
-void* BranchBulkCall_560da0(int, bool);        // 0x560da0
 void BranchBulkCall_4a0c50(int);               // 0x4a0c50
 void BranchBulkCall_4a1dc0(int, unsigned int); // 0x4a1dc0
 
@@ -2901,7 +2896,7 @@ void Func_4a1210() {
     unsigned char* puVar7;
     int local_8;
 
-    pvVar2 = BranchBulkCall_560da0((int)(-1), (bool)(false));
+    pvVar2 = FindPlayerVehicle((int)(-1), (bool)(false));
     puVar3 = &gBranchDraft_b0eac4;
     puVar5 = (unsigned short*)((intptr_t)pvVar2 + 0x43a);
     do {

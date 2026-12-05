@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "UpgradeLinks.h"
 #include "DataGlobals.h"
 #include "Wanted.h"
@@ -498,11 +499,10 @@ extern CIdList gSpecialCars_c9bcf0;                 // 0xc9bcf0
 extern CIdList gAppropriateCars_c9bd50;             // 0xc9bd50
 extern CIdList gInappropriateCars_c9bd20;           // 0xc9bd20
 extern CIdList gLoadedVehicles_4083;                // 0x95c80c
-char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 // the player's vehicle is of type 4, or of type 3 and faster than 0x8a1d10 (2D)
 // 0x408210
 bool IsPlayerVehicleFast() {
-    CVehicle* v = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
+    CVehicle* v = (CVehicle*)(FindPlayerVehicle(-1, false));
     if (((char*)v)) {
         int t = *(int*)(((char*)v) + 0x594);
         if (t == 4)
@@ -1089,7 +1089,6 @@ void RemoveTxdRef_409b50(CLinkNode<CEntity*>* n) {
 }
 
 extern unsigned short gScanCode_c100c0; // 0xc100c0
-CPed* FindPlayerPed(int player);        // 0x560ee0
 // 0x409db0
 bool RemoveUnusedSectorModels_409db0(CPtrList* list, int limit) {
     CPtrNode* node = list->head;
@@ -1104,7 +1103,7 @@ bool RemoveUnusedSectorModels_409db0(CPtrList* list, int limit) {
                     scanned = code;
                 } else if ((scanned = code, entity->m_rwObject)) {
                     int model = entity->m_modelIndex;
-                    if (gStreamingInfo[model].next != -1 && ((intptr_t)FindPlayerPed(-1)->field_584) != (intptr_t)entity) {
+                    if (gStreamingInfo[model].next != -1 && ((intptr_t)((CPed*)FindPlayerPed(-1))->field_584) != (intptr_t)entity) {
                         entity->DeleteRwObject();
                         if (!gModelInfos[model]->m_nRefCount) {
                             RemoveModel_408cd0(model);
@@ -1347,7 +1346,6 @@ extern int gCopCars[5];         // 0x914080
 extern int gCopPeds[5];         // 0x914094
 extern char g_9dd09a;           // 0x9dd09a
 extern char g_9dd09b;           // 0x9dd09b
-char* FindPlayerPed_40a(int i); // 0x560f00
 // keeps the cop ped and car of the level loaded (with wanted level <= 2 the level switches to the
 // country-cop set 4 now and then), the other levels' ones may go
 // SetModelIsDeletable_40a060 as the original inlines it in StreamCopModels (streaming index id)
@@ -1368,7 +1366,7 @@ void StreamCopModels_40a5e0(int level) {
     unsigned now;
     if (gCurrArea)
         return;
-    if (!FindPlayerPed_40a(-1) || *(int*)(FindPlayerPed_40a(-1) + 0x2c) >= 3 || !level || g_9dd09b)
+    if (!FindPlayerWanted(-1) || *(int*)((char*)FindPlayerWanted(-1) + 0x2c) >= 3 || !level || g_9dd09b)
         g_9dd09a = 0;
     else {
         now = gTimeMs;
@@ -1757,7 +1755,6 @@ void StreamVehiclesAndPeds_40c600(int a) {
 void SetModelIsDeletable_40ca(int id); // 0x40a060
 void StreamZoneModels_40c6(int level); // 0x40a5e0
 void SetModelIsDeletable_40c6(int id); // 0x40a060 (called, not inlined)
-char* FindPlayerWanted(int i); // 0x560f00
 // 0x95ea0c / 0x95eef8 / 0x95ea84 / 0x95ea70 = gStreamingInfo[427 / 490 / 433 / 432].loadState (one name)
 extern char g_c0fee4;                     // 0xc0fee4
 extern float g_c9bce8;                    // 0xc9bce8
@@ -2537,7 +2534,6 @@ extern CStreamingInfo_407* g_95c844;            // 0x95c844
 extern char gStreamedScriptRefs_abf4d4[][0x20]; // 0xabf4d4
 extern char g_9dd098;                           // 0x9dd098
 extern CIdList gBoats_c9bcf0;               // 0xc9bcf0
-CPed* FindPlayerPed(int player);                // 0x560ee0
 extern float g_bfc538;                          // 0xbfc538
 extern float gEvictBigScale;                    // 0x940134
 
@@ -2590,7 +2586,7 @@ bool RemoveLoadedVehicle_40d220() {
 // 0x409ba0
 bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char flags) {
     CLinkNode<CEntity*>* node = gRwObjectList.usedTail.prev;
-    CPed* player = FindPlayerPed(-1);
+    CPed* player = (CPed*)FindPlayerPed(-1);
     float farClip = g_bfcd9c->farPlane;
     for (; node != &gRwObjectList.usedHead;) {
         CEntity* entity = node->data;

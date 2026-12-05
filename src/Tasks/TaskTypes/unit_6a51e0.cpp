@@ -932,7 +932,6 @@ int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, vo
 extern char g_ca66c0_6a8[];                                                                                         // 0xca66c0 col points
 extern float gTimeStep;                                                                                             // 0xc0fd50 time step
 extern float g_8a2444;                                                                                              // 0x8a2444 1000
-char* GetPad(int i);                                                                                                // 0x550530
 void* FirstAssocWithFlag(void* clump, int flags);                                                                   // 0x4e09a0 first anim association with the flags
 void Func_6a3770(CAnimBlendAssociation* assoc, CTaskSimpleGetUp* t);                                                // 0x6a3770 (unit_6a35d0.cpp)
 CTaskSimpleFall* Func_6a3de0(int a0, CTaskSimpleFall* p1);                                                          // 0x6a3de0 CTaskSimpleFall's anim finish callback
@@ -1020,7 +1019,7 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
             if (!(0.0f < dmg))
                 return false;
         } else {
-            if (!*(short*)(GetPad(0) + 0x10e))
+            if (!*(short*)((char*)CPad::GetPad(0) + 0x10e))
                 return false;
             dmg = g_8a2444;
         }

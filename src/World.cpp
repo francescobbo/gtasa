@@ -1,3 +1,4 @@
+#include "Common.h"
 #include "Vector.h"
 #include "Pickups.h"
 #include "DataGlobals.h"
@@ -279,14 +280,13 @@ bool IsObjectIgnored(CEntity* e) {
     return true;
 }
 
-CEntity* FindPlayerPed(int player); // 0x560ee0
 void RemovePed_62e8f0(char* ped);   // 0x62e8f0
 // 0x57cbd0
 void RemoveEntityFromWorld_57cbd0(CEntity* entity) {
     if ((entity->m_typeStatus & 7) != 3) {
         WorldRemove(entity);
         delete entity;
-    } else if (FindPlayerPed(-1) == entity) {
+    } else if ((CEntity*)FindPlayerPed(-1) == entity) {
         WorldRemove(entity);
     } else {
         RemovePed_62e8f0((char*)entity);
@@ -587,7 +587,6 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
     }
 }
 
-void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 
 extern char* gPathNodes[];   // 0x9e7294 per area, 0x1c-byte nodes, position shorts * 1/8 at +8
 void RemovePed_62e8f0(char* ped); // 0x62e8f0
@@ -646,7 +645,7 @@ void Func_57f140() {
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         if (!(p->z < -100.0))
             continue;
-        if (((CVehicle*)e)->m_nCreatedBy == 2 && !(((CVehicle*)e)->m_physicalFlags & 0x20000000) || e == FindPlayerVehicle_560da0(-1, 0) || ((CVehicle*)e)->m_driver && ((CVehicle*)e)->m_driver->IsPlayer()) {
+        if (((CVehicle*)e)->m_nCreatedBy == 2 && !(((CVehicle*)e)->m_physicalFlags & 0x20000000) || e == FindPlayerVehicle(-1, false) || ((CVehicle*)e)->m_driver && ((CVehicle*)e)->m_driver->IsPlayer()) {
             p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             CNodeAddress a = gPaths.FindNodeClosestToCoors(*p, 0, 999999.88f, 0, 0, 0, 0, 0);
             CVector v;
@@ -1018,7 +1017,6 @@ extern char bForceProcessControl;       // 0xc100b6
 extern char g_c100ba;                   // 0xc100ba
 extern float gTimeStep;                 // 0xc0fd50
 extern float g_94089c_581;              // 0x94089c (base of the per-step speed damping)
-CEntity* FindPlayerPed(int player);     // 0x560ee0
 // one entity of the moving list in the control pass: flagged for removal (0x800) it goes (peds other
 // than the player's through 0x62e8f0, the player's only out of the world), else slot 10 runs and
 // static / 0x40000 entities leave the moving list
@@ -1029,7 +1027,7 @@ static inline void ControlOne_581(CEntity* e) {
             if ((e->m_typeStatus & 7) > 1 && (e->m_typeStatus & 7) < 5)
                 ((CPhysical*)e)->RemoveFromMovingList();
             delete e;
-        } else if (FindPlayerPed(-1) == e) {
+        } else if ((CEntity*)FindPlayerPed(-1) == e) {
             e->Remove();
             if ((e->m_typeStatus & 7) > 1 && (e->m_typeStatus & 7) < 5)
                 ((CPhysical*)e)->RemoveFromMovingList();
@@ -1104,7 +1102,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                         }
                     }
                 }
-                if (e->m_modelIndex == (int)gMI_93ff98_580 && creator == FindPlayerPed(-1)) {
+                if (e->m_modelIndex == (int)gMI_93ff98_580 && creator == (CEntity*)FindPlayerPed(-1)) {
                     float f = ((radius - dist) * 2.0f) / radius;
                     if (f > 1.0f) f = 1.0f;
                     ((CObject*)e)->m_health -= (f + f);
@@ -1905,7 +1903,6 @@ CStatic_57d240::~CStatic_57d240() {} // the members' destructors flush the lists
 
 extern int gNumColPoints_c100c4;       // 0xc100c4 hits stored in gColPoints_c2e588 (max 32)
 extern int gCutsceneState_57d;         // 0xbd6f38
-CWanted* FindPlayerWanted(int player); // 0x560f00 (the wanted record)
 extern char g_bfe9b0[];                // 0xbfe9b0 debug message buffer
 void ShutdownIplStore();                    // 0x406060
 void Func_634370();                    // 0x634370
@@ -2047,7 +2044,7 @@ void Func_57cc50(CPtrNode** list, float x1, float y1, float x2, float y2, float 
         if (ScanCode_57c(v) == gScanCode)
             continue;
         ScanCode_57c(v) = gScanCode;
-        if (v == FindPlayerVehicle_560da0(-1, 0))
+        if (v == FindPlayerVehicle(-1, false))
             continue;
         if (!((v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->x > bx1 && (v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->x < bx2 && (v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->y > by1 && (v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->y < by2))
             continue;
@@ -2097,7 +2094,7 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
         ScanCode_57c(ped) = gScanCode;
         char* g = FindPedGroupOf((char*)ped);
         void* leader = g ? ((CMembership*)(g + 8))->GetLeader() : 0;
-        if ((CEntity*)ped == FindPlayerPed(-1) || (CEntity*)leader == FindPlayerPed(-1))
+        if ((CEntity*)ped == (CEntity*)FindPlayerPed(-1) || (CEntity*)leader == (CEntity*)FindPlayerPed(-1))
             continue;
         CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         if (!(x1 < p->x && p->x < x2 && y1 < p->y && p->y < y2))
@@ -2106,7 +2103,7 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
         CEntity* target1 = t ? ((CTaskComplexKillPedOnFoot*)t)->field_10 : 0;
         t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x3eb);
         CEntity* target2 = t ? (CEntity*)((CTaskComplexDestroyCar*)t)->field_10 : 0;
-        if (target1 != FindPlayerPed(-1) && !(target2 && target2 == FindPlayerVehicle_560da0(-1, 0)))
+        if (target1 != (CEntity*)FindPlayerPed(-1) && !(target2 && target2 == FindPlayerVehicle(-1, false)))
             continue;
         if (!ped->IsAlive())
             continue;

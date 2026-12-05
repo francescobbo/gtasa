@@ -82,10 +82,10 @@ void ReactivatePlayerPed(int a0) { WorldAdd((intptr_t)gPlayerInfos[a0].m_ped); }
 // 0x6260e0
 CPad* CPlayerPed::GetPad() {
     if (!m_pedType) {
-        return ::GetPad(m_pedType);
+        return CPad::GetPad(m_pedType);
     }
     if (m_pedType == 1) {
-        return ::GetPad(m_pedType);
+        return CPad::GetPad(m_pedType);
     }
     return 0;
 }
@@ -135,7 +135,7 @@ static void LoadAnimBlock_626(unsigned* slot, int id) {
 // 0x6262a0
 char CPed::CanPickUpWeapon(int wt, int b) {
     if (m_pedType == 0 || m_pedType == 1)
-        ::GetPad(m_pedType);
+        CPad::GetPad(m_pedType);
     int slot = (GetWeaponInfo_7771e0(wt, 1))->slot;
     int cur = m_weapons[slot].type;
     if (cur == wt || cur == 0)
@@ -513,9 +513,9 @@ float CPlayerPed::Func_6272f0(int type) {
         return 0.0f;
     CPad* pad;
     if (m_pedType == 0)
-        pad = ::GetPad(m_pedType);
+        pad = CPad::GetPad(m_pedType);
     else if (m_pedType == 1)
-        pad = ::GetPad(m_pedType);
+        pad = CPad::GetPad(m_pedType);
     else
         pad = 0;
     CPlayerPedData* pd = m_playerData;

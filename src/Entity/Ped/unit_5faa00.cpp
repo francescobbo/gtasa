@@ -1,3 +1,4 @@
+#include "Common.h"
 #include <math.h>
 #include "RdataConsts.h"
 #include "TaskManager.h"
@@ -167,13 +168,12 @@ bool CPed::Func_5fb160() {
     return true;
 }
 
-CPed* FindPlayerPed(int player);        // 0x560ee0
 // false in a vehicle (flag 0x100), for a follower of the player's group and for peds created by 2 or 3
 // 0x5fb1d0
 bool CPed::CanBeRemoved() {
     if (field_46c & 0x100)
         return false;
-    CPed* player = FindPlayerPed(-1);
+    CPed* player = (CPed*)FindPlayerPed(-1);
     if (((CPedGroupMembership*)gPedGroups_c96788[player->m_playerData->m_nPlayerGroup])->IsFollower(this))
         return false;
     switch (m_createdBy) {

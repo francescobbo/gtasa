@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include "Vector.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -32,7 +33,6 @@ void SetHelpMessage(const char*, char, bool, bool);                             
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
 void* GetAnimHierarchyFromSkinClump(void*);                                                                    // 0x761890
 int PedNodeToBoneTag_4dfa10(int);                                                                              // 0x4dfa10
-char* FindPlayerPed(int);                                                                                      // 0x560ee0 (also in AEAudioPlatform.h, which unit_427520 cannot include: windows.h defines `near`)
 FILE* FileOpenWrite(const char*);                                                                             // 0x5488b0 (unit_45f3e0.cpp / unit_4ce300.cpp declare it as int: not shared)
 unsigned Func_41cbe0();                                                                                        // 0x41cbe0
 // Auto-generated draft declarations for src/unit_516ff4.cpp
