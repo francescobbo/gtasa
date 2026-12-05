@@ -76,6 +76,10 @@ details in `docs/binary-facts.md`.
 - **Unit files** are named after their class once it's clear (`AEWaveDecoder.cpp`, "name inferred"
   comment unless a string proves it). `wip` until every function in the range matches, then `done`.
 - Unidiomatic code that only exists to match gets a comment saying so; original bugs get `// sic`.
+- **A call the original makes and our build inlines is a unit boundary**, not a case for `__declspec(noinline)`,
+  `#pragma inline_depth(0)` or a view that calls by address: the caller could not see the callee's body (it also
+  reloads `this` after the call instead of keeping it in `ecx`). Move the callee to its own `.cpp`, add the
+  `units.txt` row with the proof, and expect neighbours to start matching (`tools/lint.py --rule no-inline-control`).
 - Don't reconstruct library code (CRT, D3DX, libpng, QuickTime glue): it gets linked.
 
 ## Bringing up our exe (the current main track)

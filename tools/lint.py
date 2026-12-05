@@ -27,6 +27,12 @@ Rules:
   class-in-header  a class or struct is defined in a header (include/), never in a .cpp: a definition in
                  a source file is private to its unit, so the next unit that needs the class writes a copy.
                  Counted: the definitions in .cpp files.
+  no-inline-control  no `__declspec(noinline)`, `#pragma inline_depth(0)`, `#pragma auto_inline(off)` and no
+                 `gta_emit_...` wrapper. The original was built without them: where the original calls a
+                 function that our build inlines (or keeps `this` in a register across the call), the caller
+                 could not see the callee's body, so the two were in different object files. The fix is a unit
+                 boundary (move the callee to its own .cpp, row in units.txt), not a compiler switch.
+                 Counted: every use in code (comments do not count).
   one-global-type  a global (`extern T name; // 0x...`, no parentheses) has one type at its address.
                  Counted: the declarations whose type differs from the owner's (the shared header's
                  declaration first, else the most frequent type). Array sizes are not compared.
@@ -259,6 +265,18 @@ def check_no_ctor_names(path, lines):
                                           or re.search(r"(?:\.|->)Construct\(", c)))]
 
 
+# ---------------------------------------------------------------- rule: no-inline-control
+
+INLINE_CONTROL = re.compile(r"__declspec\s*\(\s*noinline\s*\)|#\s*pragma\s+inline_depth\s*\(\s*0\s*\)"
+                            r"|#\s*pragma\s+auto_inline\s*\(\s*off\s*\)|\bgta_emit_\w+\s*\([^;]*\)\s*\{")
+
+
+def check_no_inline_control(path, lines):
+    code = code_lines(lines)
+    return [(i + 1, "inline control `%s`: a unit boundary is missing" % re.sub(r"\s*\([^)]*\)\s*\{$", "", m))
+            for i, c in enumerate(code) for m in INLINE_CONTROL.findall(c)]
+
+
 # ---------------------------------------------------------------- rule: no-address-class-names
 
 ADDR_NAME = re.compile(r"(?:_|^[A-Z]{1,2})[0-9a-f]{3,6}(?:_\w+)?$")
@@ -446,7 +464,8 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-ctor-names": (check_no_ctor_names, None),
          "no-address-class-names": (check_no_address_class_names, None),
          "class-in-header": (check_class_in_header, None),
-         "no-global-view": (check_no_global_view, None)}
+         "no-global-view": (check_no_global_view, None),
+         "no-inline-control": (check_no_inline_control, None)}
 TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_type,
               "one-function-name": check_one_function_name}
 BASELINE = os.path.join(HERE, "lint-baseline.txt")
